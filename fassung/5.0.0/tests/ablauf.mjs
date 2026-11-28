@@ -2347,7 +2347,8 @@ export async function checkSheet(p, { open, change = null, field = null, ok = nu
         const ring = eval(RI)(f), unten = Math.min(br.bottom, window.__safari ? __safari.top() + __safari.hoehe() : innerHeight), oben = Math.max(r.top, br.top);
         const hoch = f.tagName === 'TEXTAREA' && r.height > unten - br.top - ring;
         return { gerollt: Math.round(b.scrollTop), tastatur: !!window.__safari?.offen, fokus: document.activeElement === f, abstand: Math.round(r.top - br.top), ring, hoch,
-          feldUnten: Math.round(r.bottom - (window.__safari ? __safari.top() : o)),
+          feldUnten: Math.round(r.bottom - (window.__safari ? __safari.top() : o)), feldOben: Math.round(r.top - (window.__safari ? __safari.top() : o)),
+          inhaltOben: Math.round(br.top - (window.__safari ? __safari.top() : o)), feldH: Math.round(r.height),
           feld: { x: Math.round(r.left + Math.min(40, r.width / 2)), y: Math.round(oben + Math.min(14, (Math.min(r.bottom, unten) - oben) / 2)) },
           daneben: t && !t.closest('input, textarea, select, button') && b.contains(t) ? { x, y } : null };
       }, { sel: field, RI: RING });
@@ -2361,7 +2362,11 @@ export async function checkSheet(p, { open, change = null, field = null, ok = nu
       if (!g.fokus || !g.tastatur) E45(`${nr('D-10', 'M-8')} Vorbereitung: nach dem Antippen von ${field} ${g.fokus ? '' : 'kein Fokus '}${g.tastatur ? '' : 'keine Tastatur'}`);
       else {
         if (k.bottom > k.sichtbar + 1) E45(`${nr('', 'M-8')} bei offener Tastatur endet das Fenster unter ihr (unten ${k.bottom} px, Tastatur ab ${k.sichtbar} px)`);
-        if (!g.hoch && g.feldUnten > k.sichtbar - 16 + 1) E45(`${nr('', 'M-8')} ${field} endet ${k.sichtbar - g.feldUnten} px über der Tastatur statt mindestens 16 px`);
+        // reicht der Platz über der Tastatur nicht für 16 px Abstand (iPhone quer), steht das Feld oben im Inhalt mit Platz für Umrandung und Schatten
+        // (R-4.5, wie checkFieldVisible APD-34/F-1a) – dann ganz über der Tastatur
+        const eng = g.feldH > k.sichtbar - 16 - g.inhaltOben - g.ring;
+        if (!g.hoch && !eng && g.feldUnten > k.sichtbar - 16 + 1) E45(`${nr('', 'M-8')} ${field} endet ${k.sichtbar - g.feldUnten} px über der Tastatur statt mindestens 16 px`);
+        if (!g.hoch && eng && (g.feldUnten > k.sichtbar + 1 || g.feldOben < g.inhaltOben - 1)) E45(`${nr('', 'M-8')} ${field} steht bei offener Tastatur nicht ganz über ihr (${g.feldOben}–${g.feldUnten} px, Inhalt ab ${g.inhaltOben}, Tastatur ab ${k.sichtbar} px)`);
         if (k.height > vor.height + 1 || Math.abs(k.width - vor.width) > 1 || Math.abs(k.left - (k.w - k.right)) > 2 || k.top < k.oben - 1) E45(`${nr('', 'M-8')} bei offener Tastatur wird das Fenster nicht nur niedriger bzw. steht nicht mittig darüber (${vor.height} → ${k.height} px hoch, ${text(k)})`);
         // APD-151/M-9, M-19: Tastatur schließen – das Fenster gleitet zurück in die Mitte, kein Sprung (je Bild höchstens 60 px), so hoch wie vorher
         // (±2 px), kein leerer Platz unter dem Inhalt (bis 4.71.1 im Safari-Modell iPad hoch 454 → 1160 px)

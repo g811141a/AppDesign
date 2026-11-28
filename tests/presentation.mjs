@@ -4,6 +4,8 @@
 // (katalog/index.html#presentation, Arbeitsstand vN/), nach jedem Schritt die Grundregeln (pruefe.mjs schritt, dieselben Prüfungen wie hig.mjs).
 //   iPad quer: S-1 bis S-16 (S-10 nach H-9: Escape fragt, Antippen der Abdunkelung tut nichts), L-1 bis L-4, S-17 (navPush leert vorher den Stapel)
 //   iPhone hoch: #presentation öffnet die Startliste; S-17 mit navPush (Menü auf dem Stapel) und navPop (Sprechblase bzw. Menü), Fokus auf dem Seitentitel
+//   iPhone hoch, seit 5.0.0 (APD-151/M-1 bis M-15): das Fenster des Stapels steht wie am iPad in der Mitte – checkSheet (ablauf.mjs) mit ‚Bearbeiten‘,
+//   dazu Fenster ersetzen (M-13, H-3: das alte gleitet als Abbild hinaus, das neue herein)
 //   S-18: commands und presentation stehen im Katalog (gebaut, kein Entwurf) – die Liste der AD-Beans ↔ katalog/ prüft checkBeans (doku.mjs)
 // Der Katalog kommt über einen eigenen Ursprung (http://katalog.test/, p.route liefert die Dateien aus AppDesign) – so lässt sich für die Gegenproben
 // ui.js per Textersetzung ändern (wie pruefseite.mjs). Gegenproben: PRUEF_GEGENPROBE=presentation:<fall> (lauf.mjs --gegenprobe presentation):
@@ -14,6 +16,7 @@
 import { readFileSync } from 'node:fs';
 import { pruefung, warteBis, navFertig } from './pruefe.mjs';
 import { createCheck } from './hig.mjs';
+import { checkSheet } from './ablauf.mjs';
 import { arbeitsOrdner } from './version.mjs';
 
 const ORDNER = new URL(import.meta.url.includes('/fassung/') ? '../../../' : '../', import.meta.url), V = arbeitsOrdner(ORDNER);
@@ -346,6 +349,12 @@ export async function presentation(pw, { out } = {}) {
       n.s17 && !n.s17.menu && !n.s17.pop && !n.s17.on && !n.s17.liste && n.liste && !n.menu && !n.pop && !n.stack && n.fokus === 'h2');
     await q.evaluate(() => [...AD.presentation.stack].reverse().forEach(h => AD.presentation.dismiss(h)));
   }
+  // APD-151/M-1 bis M-15 am Fenster des Stapels (iPhone hoch): ‚Mehr › Bearbeiten‘, Fenster ersetzen mit ‚Anderes Fenster öffnen‘ (M-13)
+  await t.schritt(q, 'APD-151 zur Bean', async () => { await q.evaluate(() => AD.navPush(() => window.__katalog.showBean('presentation'))); await navFertig(q); await q.waitForTimeout(600); });
+  { const bearbeiten = async () => { await q.tap('#adLeiste [data-command="more"]'); await q.waitForTimeout(450); await q.tap('.menu .mi:first-of-type'); };
+    for (const x of await checkSheet(q, { open: bearbeiten, change: () => q.fill('#adTitel', 'Rom und Florenz'), field: '#adTitel', replace: () => q.tap('#adAnderes'), where: 'iPhone hoch · Bearbeiten' }))
+      t.fehler('APD-151', x);
+    await q.evaluate(() => [...AD.presentation.stack].reverse().forEach(h => AD.presentation.dismiss(h))); }
   await q.close();
 
   for (const k of konsole) t.fehler('APD-149', `Konsolenfehler: ${k}`);

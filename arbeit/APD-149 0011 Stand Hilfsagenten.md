@@ -4,8 +4,14 @@ Jeder Hilfsagent trägt hier seinen Stand ein (Abschnitt je Auftrag), damit nach
 
 ## Auftrag 3 – APD-151
 
-- **Erledigt:** Grundlagen gelesen (Wortlaut 0007, Testfall-Liste M-1 bis M-18, Testfall-Listen v5 Abschnitt 5, Muster aus `katalog/entwurf/presentation-commands.js` vor 01b0793).
-- **Gerade dran:** `v5/ui.js` und `v5/design.css` – der iPad-Weg für alle Fenster am iPhone, ohne Weiche.
-- **Nächste Schritte:** Korrektur M-19 (Höhe nach dem Schließen der Tastatur), `checkSheet` in `tests/ablauf.mjs`, Reiselogbuch `ablauf-blatt`, `ablauf-fenster`, M-20, `hig.mjs`; Gegenprobe M-18; M-19 rot gegen alt; Wortlaut eintragen.
-- **Prüfungen:** noch keine.
-- **Besonderheiten:** Hilfsdateien in `scratchpad/a3/` (Notizordner), nichts im Repo.
+- **Erledigt:**
+  - `v5/ui.js`: Blatt-Teil auf den iPad-Weg für alle Fenster (kein `blattOben`, keine zurückweichende Seite, Abdunkelung 0,35, Antippen der Abdunkelung schließt nicht), `placeDialogs` ohne Blatt-Zweig (Stelle ‚Mitte‘ für M-18), Tastatur ohne `isPhone()`-Ausnahmen, `trimDialogSpace()` (M-19).
+  - `v5/design.css`: Blatt-CSS am iPhone weg, Maße wie `dialog` (R-4.8), Kopf kompakt.
+  - `tests/ablauf.mjs`: `checkSheet` neu (eine Prüfung iPad und iPhone, APD-72/D-n · APD-151/M-n), `FENSTER_GEGENPROBEN` und `fensterGegenprobe` (PRUEF_GEGENPROBE=fenster:M-18), `checkFieldVisible` für Felder im Fenster.
+  - `tests/hig.mjs`: R-4.5 ‚bildschirmbreit‘ entfällt, R-4.8 auch am iPhone.
+  - Reiselogbuch `tests/ablauf-blatt.mjs` (rebuild, Gegenprobe), `tests/ablauf-fenster.mjs` (M-20).
+- **Auch erledigt:** `--dlg-max` mindestens 80 statt 200 px (Fenster am iPhone quer über der Tastatur); M-8 im `checkSheet` kennt den engen Fall (wie APD-34/F-1a); `tests/presentation.mjs` mit `checkSheet` am Fenster des Stapels (iPhone hoch, ersetzen M-13); Wortlaut in der Designrichtlinie allgemein eingetragen (R-4.6, R-4.5, 15.17, 7, Folgestellen, R-1.4, R-1.12, R-4.8); `tests/README.md` beider Repos.
+- **Gerade dran:** Prüfläufe Chromium und WebKit.
+- **Nächste Schritte:** Prüfungen laut Auftrag, Gegenprobe M-18, `hig` im Hintergrund, Bericht.
+- **Prüfungen:** `ablauf-blatt` iPhone hoch grün (Chromium); iPhone quer M-8 (eng) – Prüfung angepasst; `ablauf-fenster` Chromium 1 Fehler (derselbe enge Fall). M-19 rot gegen alt: gezeigt (iPad hoch 1142 → 1160 px, 18 px leer; Skript `scratchpad/a3/m19.mjs`, neu grün).
+- **Besonderheiten:** Hilfsdateien in `scratchpad/a3/` (Notizordner, u. a. Kopie Reiselogbuch 3.59.3 in `a3/alt/`), nichts im Repo.

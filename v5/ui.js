@@ -3635,7 +3635,9 @@ function placeDialogs() {
   // Home-Leiste (bei offener Tastatur liegt die Home-Leiste unter ihr)
   const s = safeRand(), oben = Math.max(10, s.top), unten = Math.max(10, kbOffen() ? 0 : s.bottom);
   const max = h - oben - unten;
-  root.setProperty('--dlg-max', Math.max(200, dlgFest ? Math.min(max, dlgFest) : max) + 'px');
+  // seit 5.0.0 (APD-151/M-8, M-20): das Fenster steht bei offener Tastatur über ihr, auch am iPhone quer (sichtbar etwa 126 px) – bis 4.71.1 war es
+  // mindestens 200 px hoch und reichte dort unter die Tastatur; jetzt mindestens so hoch wie Kopf und eine Zeile (80 px)
+  root.setProperty('--dlg-max', Math.max(80, dlgFest ? Math.min(max, dlgFest) : max) + 'px');
   // Die Meldung (#msg, AD-Bean alert) stellt sich seit 4.70.2 (P-124/F-1) selbst (layout(): Breite, Höhe, Lage) – hier nur das Fenster (#dlg)
   [dlg].forEach(d => {
     if (!d.open) return;
