@@ -34,13 +34,15 @@
   nach ‚Abbrechen‘ ist keine Kachel mehr blau (vorher blieb sie blau und gehalten).
 
 ### Gerade dran
-- Prüfläufe `hig` hell Chromium/WebKit (grün erwartet), danach der Sammellauf.
+- Sammellauf `node tests/alle.mjs --alle --nur hig,ablauf-seitenleiste-drehen,ablauf-seitenleiste-kontextmenue,ablauf-zuletzt-geloescht,ablauf-wischen`.
 
 ### Nächste Schritte
-- `hig` rot festhalten (hell Chromium, hell WebKit – laufen), dann Berichtigung, `fassung`, `hig` + `ablauf-seitenleiste-drehen` +
-  `ablauf-seitenleiste-kontextmenue` in beiden Browsern, Gegenprobe drehen:springt, `doku-regeln`.
+- Gegenprobe drehen:springt (muss rot bleiben), Bericht.
 
 ### Prüfungen
 - Rot vorher: `hig` hell Chromium (4:26) – 1 Abweichung: ‚R-8.1 Menü offen, obwohl seine Kachel nach dem Drehen nicht mehr im sichtbaren Teil der
-  Liste steht (1180×820) – APD-154 Kontextmenü an der untersten Kachel (hell hoch) – gedreht‘. WebKit rot läuft gegen eine Kopie mit der alten
-  `ui.js` im Notizordner (`e1/alt/`).
+  Liste steht (1180×820) – APD-154 Kontextmenü an der untersten Kachel (hell hoch) – gedreht‘. WebKit rot (4:41, gegen eine Kopie mit der alten
+  `ui.js` im Notizordner `e1/alt/`) – dieselbe eine Abweichung.
+- Grün nachher: `hig` hell Chromium 4:32, hell WebKit 4:44 – keine Abweichungen (die Sprechblase ‚Endgültig löschen‘ wird jetzt wirklich gedreht
+  gemessen: vorher hatte sie nach dem gedrehten Menü keine blaue Kachel, measure drehte sie nicht).
+- `doku-regeln`: nur der bekannte Fehler der Hauptsitzung (CHANGELOG /0); die Funde zu meinen Verweisen (bloßes ‚E-1‘) sind berichtigt.
