@@ -120,7 +120,7 @@ export async function checkSync(page, { gegenprobe = '' } = {}) {
     // wandert mit ganzem Inhalt als { id, item, at, on } in das Feld, Wiederherstellen holt item zurück und nimmt den Eintrag aus deleted.
     const rdField = sync.config.recentlyDeleted;
     if (rdField) {
-      const F24 = (nr, msg) => errors.push(`Abgleich Fall 24 (auf dem iPad gelöscht und wiederhergestellt, auf dem iPhone dazwischen geändert) – APD-152/${nr} ${msg}`);
+      const F24 = (nr, msg) => errors.push(`Abgleich Fall 24 (auf dem iPad gelöscht und wiederhergestellt, auf dem iPhone dazwischen geändert) – ${nr} ${msg}`);
       // Gegenprobe APD-152/T-9: der gemerkte Stand ohne die Einträge aus ‚Zuletzt gelöscht‘ (deleted: true)
       const keep = m => gegenprobe === 'abgleich:24' ? new Map([...m].filter(([, v]) => !v.deleted)) : m;
       const snap = data => keep(sync.snapshot(data));
@@ -135,29 +135,29 @@ export async function checkSync(page, { gegenprobe = '' } = {}) {
       { const ipad = devR('iPad'), iphone = devR('iPhone'), before = clone(E(ipad.data, 'x'));
         actR(ipad, T('10:00'), trash('x'));
         const d1 = ipad.data.deleted.filter(y => y.id === 'x');
-        if (d1.length !== 1 || d1[0].at !== T('10:00') || d1[0].on !== 'iPad') F24('T-6', `Löschen schreibt deleted nicht ({ id, at, on } vom Löschen): ${J(d1)}`);
+        if (d1.length !== 1 || d1[0].at !== T('10:00') || d1[0].on !== 'iPad') F24('APD-152/T-6', `Löschen schreibt deleted nicht ({ id, at, on } vom Löschen): ${J(d1)}`);
         actR(iphone, T('10:30'), d => { setF('x', 'b', 'B iPhone')(d); setS('x', 'k1', 'p', 'P iPhone')(d); });
         actR(ipad, T('11:00'), restore('x'));
         const e = E(ipad.data, 'x');
-        if (J(e?.metaAt) !== J(before.metaAt) || J(e?.[subAt]) !== J(before[subAt])) F24('T-3', `nach dem Wiederherstellen metaAt ${J(e?.metaAt)} und ${subAt} ${J(e?.[subAt])} – sollen wie vor dem Löschen sein (${J(before.metaAt)}, ${J(before[subAt])})`);
-        if (e?.changedAt !== T('11:00') || e?.changedOn !== 'iPad') F24('T-3', `nach dem Wiederherstellen changedAt/changedOn ${e?.changedAt}/${e?.changedOn} – sollen neu sein (${T('11:00')}/iPad)`);
-        for (const [nr, who, here, there] of [['T-1', 'iPhone', iphone, ipad], ['T-2', 'iPad', ipad, iphone]]) {
+        if (J(e?.metaAt) !== J(before.metaAt) || J(e?.[subAt]) !== J(before[subAt])) F24('APD-152/T-3', `nach dem Wiederherstellen metaAt ${J(e?.metaAt)} und ${subAt} ${J(e?.[subAt])} – sollen wie vor dem Löschen sein (${J(before.metaAt)}, ${J(before[subAt])})`);
+        if (e?.changedAt !== T('11:00') || e?.changedOn !== 'iPad') F24('APD-152/T-3', `nach dem Wiederherstellen changedAt/changedOn ${e?.changedAt}/${e?.changedOn} – sollen neu sein (${T('11:00')}/iPad)`);
+        for (const [nr, who, here, there] of [['APD-152/T-1', 'iPhone', iphone, ipad], ['APD-152/T-2', 'iPad', ipad, iphone]]) {
           const x = E(sync.merge(clone(here.data), clone(there.data)).data, 'x');
           if (x?.b !== 'B iPhone' || S(x, 'k1').p !== 'P iPhone') F24(nr, `${who} lädt das Backup vom ${there.name}: Feld ‚${x?.b}‘, Unterdatum ‚${S(x, 'k1').p}‘ – die Änderungen vom iPhone (‚B iPhone‘, ‚P iPhone‘) sollen gelten (R-9.3)`);
         }
         actR(ipad, T('11:30'), setF('x', 'a', 'später'));
         const e2 = E(ipad.data, 'x'), neu = Object.keys(e2.metaAt).filter(k => e2.metaAt[k] !== before.metaAt?.[k]);
-        if (neu.join() !== 'a' || e2.metaAt.a !== T('11:30') || J(e2[subAt]) !== J(before[subAt])) F24('T-5', `nach dem Wiederherstellen ein Feld geändert: neu gestempelt ${neu.join(', ') || '–'}${J(e2[subAt]) !== J(before[subAt]) ? ` und Unterdaten ${J(e2[subAt])}` : ''} – soll nur ‚a‘ sein`);
+        if (neu.join() !== 'a' || e2.metaAt.a !== T('11:30') || J(e2[subAt]) !== J(before[subAt])) F24('APD-152/T-5', `nach dem Wiederherstellen ein Feld geändert: neu gestempelt ${neu.join(', ') || '–'}${J(e2[subAt]) !== J(before[subAt]) ? ` und Unterdaten ${J(e2[subAt])}` : ''} – soll nur ‚a‘ sein`);
       }
       // APD-152/T-4: das iPhone kennt die Löschung schon (hat abgeglichen) – nach dem Abgleich ist der Eintrag zurück, ‚Zuletzt gelöscht‘ leer
       { const ipad = devR('iPad'), iphone = devR('iPhone');
         actR(ipad, T('10:00'), trash('x'));
         iphone.data = sync.merge(clone(iphone.data), clone(ipad.data)).data; iphone.snap = snap(iphone.data);
-        if (E(iphone.data, 'x') || !(iphone.data[rdField] || []).some(y => y.id === 'x')) F24('T-4', 'Vorbedingung: das iPhone übernimmt die Löschung nicht (Eintrag in der Liste bzw. nicht in ‚Zuletzt gelöscht‘)');
+        if (E(iphone.data, 'x') || !(iphone.data[rdField] || []).some(y => y.id === 'x')) F24('APD-152/T-4', 'Vorbedingung: das iPhone übernimmt die Löschung nicht (Eintrag in der Liste bzw. nicht in ‚Zuletzt gelöscht‘)');
         actR(ipad, T('11:00'), restore('x'));
         for (const [who, here, there] of [['iPhone', iphone, ipad], ['iPad', ipad, iphone]]) {
           const { data } = sync.merge(clone(here.data), clone(there.data));
-          if (!E(data, 'x') || (data[rdField] || []).length) F24('T-4', `${who} lädt das Backup vom ${there.name} (das iPhone kannte die Löschung): Eintrag ${E(data, 'x') ? 'zurück' : 'fehlt'}, ‚Zuletzt gelöscht‘ ${J((data[rdField] || []).map(y => y.id))} – soll zurück und leer sein`);
+          if (!E(data, 'x') || (data[rdField] || []).length) F24('APD-152/T-4', `${who} lädt das Backup vom ${there.name} (das iPhone kannte die Löschung): Eintrag ${E(data, 'x') ? 'zurück' : 'fehlt'}, ‚Zuletzt gelöscht‘ ${J((data[rdField] || []).map(y => y.id))} – soll zurück und leer sein`);
         }
       }
       // APD-152/T-6: endgültig löschen und Ablauf der Frist schreiben keinen neuen Eintrag in deleted
@@ -166,8 +166,8 @@ export async function checkSync(page, { gegenprobe = '' } = {}) {
         actR(ipad, T('11:00'), data => { data[rdField] = data[rdField].filter(y => y.id !== 'x'); const t = data.deleted.find(y => y.id === 'x'); if (t) t.purged = true; });
         actR(ipad, T('11:30'), data => { data[rdField] = data[rdField].filter(y => y.id !== 'y'); });
         const dx = ipad.data.deleted.filter(z => z.id === 'x'), dy = ipad.data.deleted.filter(z => z.id === 'y');
-        if (dx.length !== 1 || dx[0].at !== T('10:00') || dx[0].purged !== true) F24('T-6', `endgültig löschen: deleted ${J(dx)} – soll der Eintrag vom Löschen bleiben, mit purged`);
-        if (dy.length !== 1 || dy[0].at !== T('10:00') || dy[0].purged) F24('T-6', `Ablauf der Frist: deleted ${J(dy)} – soll der Eintrag vom Löschen bleiben`);
+        if (dx.length !== 1 || dx[0].at !== T('10:00') || dx[0].purged !== true) F24('APD-152/T-6', `endgültig löschen: deleted ${J(dx)} – soll der Eintrag vom Löschen bleiben, mit purged`);
+        if (dy.length !== 1 || dy[0].at !== T('10:00') || dy[0].purged) F24('APD-152/T-6', `Ablauf der Frist: deleted ${J(dy)} – soll der Eintrag vom Löschen bleiben`);
       }
       // APD-152/T-10, T-11 (15.18 Fall 2): auf dem iPad gelöscht, im Backup vom iPhone noch vorhanden – Hinweis je nach ‚Zuletzt gelöscht‘ (Löschzeit heute bzw.
       // Tage zurück, Frist der App: N aus dem Hinweis von heute, gestern muss es N − 1 sein)
@@ -180,17 +180,17 @@ export async function checkSync(page, { gegenprobe = '' } = {}) {
       const restoreRe = /\(gelöscht am [^)]*\) – bleibt gelöscht\. Zurückholen in ‚Zuletzt gelöscht‘ → ‚Wiederherstellen‘ \(noch (\d+) Tage?\)\./;
       const replaceText = ') – bleibt gelöscht. Zurückholen nur mit ‚Backup laden‘ → ‚Ersetzen‘ (ersetzt alle Daten auf diesem iPad).';
       const h0 = hint(0), m0 = restoreRe.exec(h0), n = m0 ? +m0[1] : 0;
-      if (!h0.includes(head) || !m0 || n < 2 || h0.includes('Zurückholen nur mit')) F24('T-10', `Hinweis mit ‚Zuletzt gelöscht‘ fehlt – soll ‚… (gelöscht am …) – bleibt gelöscht. Zurückholen in ‚Zuletzt gelöscht‘ → ‚Wiederherstellen‘ (noch N Tage).‘: ${(h0.match(/Auf diesem iPad gelöscht[^]*?<\/p>/) || ['–'])[0]}`);
-      else if (!hint(1).includes(`Wiederherstellen‘ (noch ${n - 1 === 1 ? '1 Tag' : `${n - 1} Tage`}).`)) F24('T-10', `einen Tag nach dem Löschen nicht ‚noch ${n - 1} Tage‘`);
+      if (!h0.includes(head) || !m0 || n < 2 || h0.includes('Zurückholen nur mit')) F24('APD-152/T-10', `Hinweis mit ‚Zuletzt gelöscht‘ fehlt – soll ‚… (gelöscht am …) – bleibt gelöscht. Zurückholen in ‚Zuletzt gelöscht‘ → ‚Wiederherstellen‘ (noch N Tage).‘: ${(h0.match(/Auf diesem iPad gelöscht[^]*?<\/p>/) || ['–'])[0]}`);
+      else if (!hint(1).includes(`Wiederherstellen‘ (noch ${n - 1 === 1 ? '1 Tag' : `${n - 1} Tage`}).`)) F24('APD-152/T-10', `einen Tag nach dem Löschen nicht ‚noch ${n - 1} Tage‘`);
       if (n) {
         const last = hint(n - 1), over = hint(n);
-        if (!last.includes('Wiederherstellen‘ (noch 1 Tag).')) F24('T-10', 'am letzten Tag der Frist nicht ‚(noch 1 Tag)‘');
-        if (!over.includes(head) || !over.includes(replaceText) || restoreRe.test(over)) F24('T-11', 'nach der Frist nicht der Hinweis ‚… Zurückholen nur mit ‚Backup laden‘ → ‚Ersetzen‘ …‘');
+        if (!last.includes('Wiederherstellen‘ (noch 1 Tag).')) F24('APD-152/T-10', 'am letzten Tag der Frist nicht ‚(noch 1 Tag)‘');
+        if (!over.includes(head) || !over.includes(replaceText) || restoreRe.test(over)) F24('APD-152/T-11', 'nach der Frist nicht der Hinweis ‚… Zurückholen nur mit ‚Backup laden‘ → ‚Ersetzen‘ …‘');
       }
       const empty = hint(0, { empty: true });
-      if (!empty.includes(head) || !empty.includes(replaceText) || restoreRe.test(empty)) F24('T-11', 'nicht in ‚Zuletzt gelöscht‘: nicht der Hinweis ‚… Zurückholen nur mit ‚Backup laden‘ → ‚Ersetzen‘ …‘');
+      if (!empty.includes(head) || !empty.includes(replaceText) || restoreRe.test(empty)) F24('APD-152/T-11', 'nicht in ‚Zuletzt gelöscht‘: nicht der Hinweis ‚… Zurückholen nur mit ‚Backup laden‘ → ‚Ersetzen‘ …‘');
       const plain = (typeof AD === 'object' ? AD : self).createSync({ ...sync.config, recentlyDeleted: null }), ohne = hint(0, { s: plain });
-      if (!ohne.includes(head) || !ohne.includes(replaceText) || restoreRe.test(ohne)) F24('T-11', 'ohne recentlyDeleted: nicht der Hinweis ‚… Zurückholen nur mit ‚Backup laden‘ → ‚Ersetzen‘ …‘');
+      if (!ohne.includes(head) || !ohne.includes(replaceText) || restoreRe.test(ohne)) F24('APD-152/T-11', 'ohne recentlyDeleted: nicht der Hinweis ‚… Zurückholen nur mit ‚Backup laden‘ → ‚Ersetzen‘ …‘');
     }
     // R-9.4 (seit 4.11.0): kurzes Fenster mit Schaltfläche ‚Abgleichbericht anzeigen‘ (nur, wenn es etwas zu berichten gibt),
     // Bericht wie die Ausgabe: Kopf (abgeglichen am, Backup mit Gerät, Ergebnis), Tabelle der Änderungen (Eintrag · Tag · Feld ·

@@ -22,16 +22,23 @@ Jeder Hilfsagent trägt hier seinen Stand ein (Abschnitt je Auftrag), damit nach
 
 - **A (APD-152) erledigt:**
   - `v5/ui.js`: `createSync` – `snapshot` merkt sich ‚Zuletzt gelöscht‘ (deleted: true), `stamp` behält beim Wiederherstellen die Zeitpunkte (nur changedAt/changedOn neu), Löschen schreibt deleted auch beim Verschieben nach ‚Zuletzt gelöscht‘, endgültig/Frist nicht; Hinweis keptDeleted mit ‚Zurückholen in ‚Zuletzt gelöscht‘ → ‚Wiederherstellen‘ (noch N Tage)‘ (`recentlyDeletedLeft`, `recentlyDeletedDays` innen, Bean nutzt sie).
-  - `tests/abgleich.mjs`: Fall 24 (APD-152/T-1 bis T-6, T-10, T-11), Gegenprobe `abgleich:24`; `tests/ablauf.mjs`: `checkRecentlyDeleted` Teil ‚Wiederherstellen und Abgleich‘, Gegenprobe `zuletzt:frist` auf neue Stelle.
-  - Reiselogbuch `tests/ablauf-zuletzt-geloescht.mjs`: neuer Teil zwei Geräte (APD-152/T-8, T-4).
+  - `tests/abgleich.mjs`: Fall 24 (APD-152/T-1 bis APD-152/T-6, APD-152/T-10, APD-152/T-11), Gegenprobe `abgleich:24`; `tests/ablauf.mjs`: `checkRecentlyDeleted` Teil ‚Wiederherstellen und Abgleich‘, Gegenprobe `zuletzt:frist` auf neue Stelle.
+  - Reiselogbuch `tests/ablauf-zuletzt-geloescht.mjs`: neuer Teil zwei Geräte (APD-152/T-8, APD-152/T-4).
   - Wortlaut R-7.10, R-9.3, 15.18 Fall 2 und 24, 15.24 eingetragen; `tests/README.md` beider Repos.
-- **Prüfungen A:** `abgleich-regeln` Chromium und WebKit grün; Gegenprobe `abgleich:24` rot (T-1, T-2, T-3, T-5) in beiden; rot gegen 4.71.1/3.59.3: T-1, T-2, T-3, T-5, T-10 (beide Browser); `ablauf-zuletzt-geloescht` Chromium grün (vor dem Teil in `checkRecentlyDeleted`); neuer App-Teil rot gegen 3.59.3 (T-8, mit AD-Hilfsbrücke).
+- **Prüfungen A:** `abgleich-regeln` Chromium und WebKit grün; Gegenprobe `abgleich:24` rot (APD-152/T-1, APD-152/T-2, APD-152/T-3, APD-152/T-5) in beiden; rot gegen 4.71.1/3.59.3: APD-152/T-1, APD-152/T-2, APD-152/T-3, APD-152/T-5, APD-152/T-10 (beide Browser); `ablauf-zuletzt-geloescht` Chromium grün (vor dem Teil in `checkRecentlyDeleted`); neuer App-Teil rot gegen 3.59.3 (APD-152/T-8, mit AD-Hilfsbrücke).
 - **A fertig:** `ablauf-zuletzt-geloescht` Chromium und WebKit grün (2:49 / 2:54); Teil ‚Wiederherstellen und Abgleich‘ rot gegen 3.59.3 (metaAt).
 - **B (APD-154) erledigt:**
-  - `tests/hig.mjs`: `sideListState`, `sideStands`, `rotate` mit ‚beside‘ (T-1 bis T-5, T-8, Vergleich mit der Lage vor dem ersten Drehen), `sideTopKeep` (topKeep für die Seitenleiste, T-6, T-7, automatisch in measure je Liste), Gegenproben `ROTATE_COUNTERCHECKS` / `rotateCountercheck` (drehen:beside, drehen:oben).
+  - `tests/hig.mjs`: `sideListState`, `sideStands`, `rotate` mit ‚beside‘ (APD-154/T-1 bis APD-154/T-5, APD-154/T-8, Vergleich mit der Lage vor dem ersten Drehen), `sideTopKeep` (topKeep für die Seitenleiste, APD-154/T-6, APD-154/T-7, automatisch in measure je Liste), Gegenproben `ROTATE_COUNTERCHECKS` / `rotateCountercheck` (drehen:beside, drehen:oben).
   - Reiselogbuch `tests/hig.mjs`: `sideMany` (14 Reiselogbücher, 14 gelöschte) im iPad-Teil; Gegenprobe drehen:springt (Stelle in `sideRestore`, index.html); bei drehen:* läuft nur dieser Teil.
   - Wortlaut Spalte Prüfung R-8.1 eingetragen; `tests/README.md` beider Repos.
-- **Prüfungen B:** hig hell Chromium (4:25): 1 Fund – echter App-Fehler: nach Kontextmenü und Sprechblase an der obersten Kachel (gedreht) bleibt ein Kontextmenü an der untersten Kachel beim Drehen hoch → quer offen, die Kachel liegt außerhalb der Liste (nachgestellt, Chromium und WebKit, `scratchpad/a4/dbg/t3e.mjs`) → Bericht ‚Offen‘. Gegenproben drehen:beside, drehen:oben, drehen:springt rot wie verlangt. Rot gegen 3.59.0 (Kopie `scratchpad/a4/alt359/`): T-7, T-8 (T-5-Meldung), T-1 Liste springt; T-6 rot mit `sideTopKeep` direkt.
-- **Gerade dran:** C (APD-153).
+- **Prüfungen B:** hig hell Chromium (4:25): 1 Fund – echter App-Fehler: nach Kontextmenü und Sprechblase an der obersten Kachel (gedreht) bleibt ein Kontextmenü an der untersten Kachel beim Drehen hoch → quer offen, die Kachel liegt außerhalb der Liste (nachgestellt, Chromium und WebKit, `scratchpad/a4/dbg/t3e.mjs`) → Bericht ‚Offen‘. Gegenproben drehen:beside, drehen:oben, drehen:springt rot wie verlangt. Rot gegen 3.59.0 (Kopie `scratchpad/a4/alt359/`): APD-154/T-7, APD-154/T-8 (APD-154/T-5-Meldung), APD-154/T-1 Liste springt; APD-154/T-6 rot mit `sideTopKeep` direkt.
+- **C (APD-153) erledigt:**
+  - `tests/ablauf.mjs`: W-97 sucht `gap: 11, margin: 11,`; Tabellen `WISCH_GEGENPROBEN`, `ZULETZT_GEGENPROBEN`, `GLEITEN_456` exportiert.
+  - `tests/doku.mjs`: `checkGegenproben` (alle Tabellen mit Stellen in ui.js/design.css, genau einmal im Arbeitsstand), Gegenprobe `schema:APD-153/T-2` in `GEGENPROBEN_SCHEMA`; `tests/schnittstelle.mjs`: `INTERFACE_MISSING_LINE` exportiert.
+  - `tests/pruefseite.mjs`: Stelle von `menue:listeRueckt` berichtigt (fand sie seit 4.68.0 nicht – von `checkGegenproben` gefunden).
+  - Reiselogbuch `tests/doku-regeln.mjs`: ruft `checkGegenproben` (Vorlauf).
+  - Zusammenarbeit 0 Nr. 2: freigegebener Wortlaut eingetragen (wörtlich mit `v4/`).
+- **Prüfungen C:** `checkGegenproben` grün; `schema:APD-153/T-2` rot (W-97); `doku-regeln` sonst nur die bekannten Fehler der Hauptsitzung (Versionen, CHANGELOG /0, PROMPT, alte Nummern in `arbeit/APD-149 0011 Berichte Hilfsagenten.md`).
+- **Gerade dran:** Gegenproben wischen:W-97 (Chromium, WebKit) und pruefseite:listeRueckt laufen; danach Sammellauf `--nur …` und `hig` im Hintergrund.
 - **Besonderheiten:** Hilfskopien `scratchpad/a4/alt/` (3.59.3) und `scratchpad/a4/alt359/` (3.59.0), Skripte `scratchpad/a4/dbg/` (Notizordner).
 - **Besonderheiten:** Hilfskopie Reiselogbuch 3.59.3 in `scratchpad/a4/alt/` (Notizordner, nicht im Repo).

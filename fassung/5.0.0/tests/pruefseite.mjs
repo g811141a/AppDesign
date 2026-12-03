@@ -103,7 +103,8 @@ menue: {
     [['  wachsen(menu, anchor);   // R-4.13', '  // R-4.13']], /R-4\.13 APD-62\/M-[17] Menü #/),
   // seit 4.67.0 (APD-143, Gegenprobe zu L-1 und L-2): das alte Rollen – die Liste rückt, damit das Menü unter der Kachel Platz hat
   listeRueckt: fall('Kontextmenü', 'die Liste rückt für das Menü unter der Kachel (bis 4.66.0), statt es darüber zu stellen',
-    [['    if (r.bottom + 8 + el.offsetHeight <= limit || r.top - 8 - el.offsetHeight >= T) {', '    if (r.bottom + 8 + el.offsetHeight <= limit) {']],
+    // seit 5.0.0 (APD-153): die Stelle mit ‚sichtbar &&‘ (seit 4.68.0) – vorher fand die Gegenprobe ihre Stelle nicht
+    [['    if (sichtbar && (r.bottom + 8 + el.offsetHeight <= limit || r.top - 8 - el.offsetHeight >= T)) {', '    if (sichtbar && r.bottom + 8 + el.offsetHeight <= limit) {']],
     /R-4\.2 APD-143\/L-[12] /),
   // seit 4.68.0 (RLB-125/T-13, R-4.14): ein nicht verfügbarer Menüpunkt verliert `disabled` – er ist antippbar
   punktNichtGesperrt: fall('Menü', 'nicht verfügbarer Menüpunkt ohne `disabled` (antippbar)',

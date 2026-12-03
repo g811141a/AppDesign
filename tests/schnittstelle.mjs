@@ -57,6 +57,8 @@ export const GEGENPROBEN_SCHNITTSTELLE = {
   englisch: { zeichen: /R-1\.14 APD-145\/T-6 .*menuOeffnen/, was: 'ein deutscher Name in schnittstelle.json (APD-145/T-6)' },
 };
 const gpFall = () => (process.env.PRUEF_GEGENPROBE || '').match(/^schnittstelle:(\w+)$/)?.[1] || '';
+// Stelle der Gegenprobe ‚fehlt‘ in ui.js (genau einmal im Arbeitsstand, doku.mjs – checkGegenproben)
+export const INTERFACE_MISSING_LINE = '  get openMenu() { return openMenu; }, set openMenu(v) { openMenu = v; },\n';
 
 // Namen, die eine Datei selbst vergibt (Deklarationen, Parameter, Importe) – ein solcher Name ist kein Name von ui.js
 export function lokaleNamen(s) {
@@ -168,7 +170,7 @@ export async function checkSchnittstelle(appDir, {
   if (gp === 'englisch') L.app = L.app.map(n => n === 'openMenu' ? 'menuOeffnen' : n);
   if (gp === 'global') uiSrc += '\nwindow.openMenu = AD.openMenu;\n';
   if (gp === 'fehlt') {
-    const z = '  get openMenu() { return openMenu; }, set openMenu(v) { openMenu = v; },\n';
+    const z = INTERFACE_MISSING_LINE;
     if (uiSrc.split(z).length !== 2) fehler.push('R-1.14 Gegenprobe fehlt: die Zeile von openMenu im Block AD steht nicht genau einmal in ui.js');
     uiSrc = uiSrc.replace(z, '');
   }

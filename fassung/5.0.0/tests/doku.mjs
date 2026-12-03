@@ -430,7 +430,9 @@ export const GEGENPROBEN_SCHEMA = Object.fromEntries([
 ].map(([t, was, z]) => ['APD-135/' + t, { was, zeichen: new RegExp('APD-135/' + t + ' .*' + z) }])).concat([
   // seit 4.63.0 (APD-135/Z-8, Z-9, C-6): eine Regelnummer zählt nur in einer Meldung einer Prüfdatei des Prüflaufs (checkCatalog)
   ['APD-135/Z-8', { was: 'R-5.6 nur noch im Kommentar', zeichen: /Katalog R-5\.6 hat keine Meldung in einer Prüfdatei des Prüflaufs/ }],
-  ['APD-135/Z-9', { was: 'R-5.6 nur außerhalb des Prüflaufs', zeichen: /Katalog R-5\.6 hat keine Meldung in einer Prüfdatei des Prüflaufs/ }]]));
+  ['APD-135/Z-9', { was: 'R-5.6 nur außerhalb des Prüflaufs', zeichen: /Katalog R-5\.6 hat keine Meldung in einer Prüfdatei des Prüflaufs/ }]]).concat([
+  // seit 5.0.0 (APD-153/T-2): eine Stelle der Gegenprobe-Tabellen umbenannt (checkGegenproben)
+  ['APD-153/T-2', { was: 'Stelle der Gegenprobe wischen:W-97 umbenannt', zeichen: /APD-153\/T-2 .*W-97/ }]]));
 export function checkSchema(appDir, app, gp = (process.env.PRUEF_GEGENPROBE || '').match(/^schema:APD-78\/(S-\d+)$/)?.[1]) {
   const errors = [], E = t => errors.push(t);
   const ad = new URL('../AppDesign/', appDir);
@@ -722,5 +724,36 @@ function checkDrafts(appDir, { ad, kat, index, listed, built }) {
   for (const d of (() => { try { return readdirSync(new URL('fassung/', ad)).filter(d => /^\d+\.\d+\.\d+$/.test(d)); } catch { return []; } })())
     targets.push(...walk(new URL(`fassung/${d}/`, ad), `fassung/${d}/`, n => n === 'tests'));
   for (const [u, name] of targets) if (read(u).includes('katalog/entwurf/')) E(5, `${name} nennt katalog/entwurf/ – keine App und keine Fassung lädt einen Entwurf`);
+  return errors;
+}
+
+// Stellen der Gegenproben (seit 5.0.0, APD-153/T-2 und T-3, Zusammenarbeit 0 Nr. 2): jede Stelle einer Gegenprobe-Tabelle, die eine Stelle in ui.js bzw.
+// design.css ersetzt, steht genau einmal im Arbeitsstand (arbeitsOrdner, z. B. v5/) – eine Umbenennung macht eine Gegenprobe sonst still unbrauchbar
+// (sie bricht mit ‚Stelle nicht gefunden‘ ab, statt rot zu werden; Aufgefallen Punkt 2 in 0168: wischen:W-97). Tabellen: WISCH_GEGENPROBEN,
+// ZULETZT_GEGENPROBEN, FENSTER_GEGENPROBEN, GLEITEN_456 (ablauf.mjs), ROTATE_COUNTERCHECKS (hig.mjs), GEGENPROBEN_PRESENTATION (presentation.mjs),
+// GEGENPROBEN_PRUEFSEITE (pruefseite.mjs) und die Zeile der Gegenprobe schnittstelle:fehlt (schnittstelle.mjs). Gegenproben, die ihren Fehler im Code
+// der Prüfung bzw. der App einbauen (abgleich:23, beans:entwurf, schnittstelle:global …), haben keine Stelle im Arbeitsstand. Läuft im Vorlauf
+// (doku-regeln der App). Gegenprobe: PRUEF_GEGENPROBE=schema:APD-153/T-2 benennt die Stelle von wischen:W-97 um (lauf.mjs --gegenprobe schema).
+export async function checkGegenproben(appDir, gp = process.env.PRUEF_GEGENPROBE === 'schema:APD-153/T-2') {
+  const errors = [], ad = new URL('../AppDesign/', appDir), V = arbeitsOrdner(ad);
+  const [ablauf, hig, presentation, pruefseite, schnittstelle] = await Promise.all(['./ablauf.mjs', './hig.mjs', './presentation.mjs', './pruefseite.mjs', './schnittstelle.mjs'].map(m => import(m)));
+  const stellen = [];   // [Tabelle, Fall, Datei, Stelle (Text oder RegExp)]
+  for (const [fall, [datei, alt]] of Object.entries(ablauf.WISCH_GEGENPROBEN)) stellen.push(['WISCH_GEGENPROBEN', fall, datei, alt]);
+  for (const [fall, [alt]] of Object.entries(ablauf.ZULETZT_GEGENPROBEN)) stellen.push(['ZULETZT_GEGENPROBEN', fall, 'ui.js', alt]);
+  for (const [fall, [datei, alt]] of Object.entries(ablauf.FENSTER_GEGENPROBEN)) stellen.push(['FENSTER_GEGENPROBEN', fall, datei, alt]);
+  for (const [datei, liste] of Object.entries(ablauf.GLEITEN_456)) liste.forEach(([alt], i) => { if (typeof alt === 'string') stellen.push(['GLEITEN_456', `B-10 (${i + 1})`, datei, alt]); });
+  for (const [fall, [alt]] of Object.entries(hig.ROTATE_COUNTERCHECKS)) stellen.push(['ROTATE_COUNTERCHECKS', fall, 'ui.js', alt]);
+  for (const [fall, g] of Object.entries(presentation.GEGENPROBEN_PRESENTATION)) for (const [alt] of g.ersetze) stellen.push(['GEGENPROBEN_PRESENTATION', fall, 'ui.js', alt]);
+  for (const [teil, t] of Object.entries(pruefseite.GEGENPROBEN_PRUEFSEITE)) for (const [fall, g] of Object.entries(t)) for (const [alt] of g.ersetze || []) stellen.push(['GEGENPROBEN_PRUEFSEITE', `${teil}:${fall}`, 'ui.js', alt]);
+  stellen.push(['GEGENPROBEN_SCHNITTSTELLE', 'fehlt', 'ui.js', schnittstelle.INTERFACE_MISSING_LINE]);
+  const texte = {};
+  const text = datei => texte[datei] ??= (() => { let t = readFileSync(new URL(`${V}/${datei}`, ad), 'utf8');
+    if (gp && datei === 'ui.js') t = t.replace(ablauf.WISCH_GEGENPROBEN['W-97'][1], 'gap: 11, rand: 11,');   // Gegenprobe: die Stelle von W-97 umbenannt
+    return t; })();
+  if (!stellen.length) errors.push('APD-153/T-2 keine Stellen der Gegenproben gefunden – checkGegenproben prüft nichts');
+  for (const [tabelle, fall, datei, alt] of stellen) {
+    const t = text(datei), n = typeof alt === 'string' ? t.split(alt).length - 1 : (t.match(new RegExp(alt.source, alt.flags.includes('g') ? alt.flags : alt.flags + 'g')) || []).length;
+    if (n !== 1) errors.push(`APD-153/T-2 Gegenprobe ${tabelle} ${fall}: die Stelle ‚${String(alt).replace(/\s+/g, ' ').trim().slice(0, 70)}‘ steht ${n}-mal in ${V}/${datei} – genau einmal (Zusammenarbeit 0 Nr. 2)`);
+  }
   return errors;
 }

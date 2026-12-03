@@ -3997,7 +3997,7 @@ export async function checkErstFragen(p, { menues = [], zustaende = [], key, tra
 // Ende steht der ganze Speicher wieder wie vorher (Seite neu geladen, start()). Meldungen beginnen mit ‚R-7.10 ‘.
 // Gegenproben (RLB-126/T-15): PRUEF_GEGENPROBE=zuletzt:frage (Löschen fragt erst) bzw. zuletzt:frist (Frist 31 statt 30 Tage) – recentlyDeletedGegenprobe(p)
 // vor dem Laden der Seite schleust den Fehler in die Prüfkopie von ui.js ein; RLB-126/T-1 bzw. RLB-126/T-3 und T-8 werden rot.
-const ZULETZT_GEGENPROBEN = {
+export const ZULETZT_GEGENPROBEN = {
   frage: ['    remove(item) {\n      const d = store(); if (!d || !item) return;',
     "    async remove(item) {\n      if (!await confirmPop(root, 'Gegenprobe: wirklich löschen?', { label: 'Löschen', icon: 'trash' })) return;\n      const d = store(); if (!d || !item) return;"],
   frist: ['\n  return days - Math.round(', '\n  return days + 1 - Math.round('],   // seit 5.0.0 in recentlyDeletedLeft (APD-152)
@@ -4222,7 +4222,7 @@ const kurveZahlen = e => (String(e || '').match(/[\d.]+/g) || []).map(Number).jo
 // B-10: die Bewegungen wie in 4.56.0 – ui.js und design.css der geladenen Fassung, nur die Stellen von APD-127 zurückgesetzt (die ganze Fassung
 // 4.56.0 passt nicht zur App 3.55.0). Fehlt eine Stelle, meldet checkGleiten das (die Gegenprobe wäre sonst wertlos).
 const K456 = "'cubic-bezier(.32,.72,0,1)'";
-const GLEITEN_456 = { 'ui.js': [
+export const GLEITEN_456 = { 'ui.js': [
   ['dauer = GLEIT_AUF_MS, lauf = titelRollt', 'dauer = Math.min(700, 300 + y0 / 20), lauf = titelRollt'],
   ['el.scrollTop = y0 * (1 - gleitFeder(k));', 'el.scrollTop = y0 * Math.pow(1 - k, 3);'],
   ['Math.max(GLEIT_MIN_MS, (auf ? GLEIT_AUF_MS : GLEIT_ZU_MS) * Math.abs(nach - von))', 'Math.max(150, 350 * Math.abs(nach - von))'],
@@ -5224,13 +5224,13 @@ export async function checkWischen(p, { bean, aktionen, liste = '#side', kacheln
 // W-89 Kapseln rücken nach rechts hinaus → W-84 · W-90 Kapseln fest 66 × 44 → W-86 · seit 4.60.2 (P-108): W-97 Abstand 8 px → W-92 · W-98 kein
 // Widerstand über der offenen Breite → W-93 (W-68 ‚Durchwischen‘ entfällt) · seit 4.60.3 (P-109): W-87 alle Kapseln erscheinen zugleich → W-81 ·
 // W-96 Kapsel ohne eigene Zeit (sofort da) → W-101 · W-103 schnelle Kurve (0,25 s) → W-100, W-102 · W-104 Schließen nicht zugleich → W-102
-const WISCH_GEGENPROBEN = {
+export const WISCH_GEGENPROBEN = {
   'W-87': ['ui.js', 'const ziel = !u.alleAus && u.r >= d.von + d.w - 0.5 ? 1 : 0;', 'const ziel = !u.alleAus && u.r >= u.breite - 0.5 ? 1 : 0;'],
   'W-88': ['ui.js', 'const dx = ruhig ? 0 : -ueber * (d.von + d.w) / u.breite, s = ruhig ? 1 : g *', 'const dx = -ueber * (d.von + d.w) / u.breite, s = (ruhig ? 0.7 : g) *'],
   'W-89': ['ui.js', 'const dx = ruhig ? 0 : -ueber * (d.von + d.w) / u.breite,', 'const dx = ruhig ? 0 : (1 - g) * (u.breite - d.von),'],
   'W-90': ['design.css', 'width: calc(66px * var(--fb)); min-width: calc(66px * var(--fb)); height: calc(44px * var(--fb));\n  min-height: calc(44px * var(--fb));', 'width: 66px; min-width: 66px; height: 44px;\n  min-height: 44px;'],
   'W-96': ['ui.js', 'SW_EIN_MS = 250, SW_DECK_MS = 100,', 'SW_EIN_MS = 1, SW_DECK_MS = 1,'],
-  'W-97': ['ui.js', 'abstand: 11, rand: 11,', 'abstand: 8, rand: 11,'],
+  'W-97': ['ui.js', 'gap: 11, margin: 11,', 'gap: 8, margin: 11,'],   // seit 5.0.0 (APD-153/T-1): die Stelle heißt englisch
   'W-98': ['ui.js', 'z.r = roh > B ? B + (1 - 1 / ((roh - B) * 0.55 / M + 1)) * M : roh;', 'z.r = Math.min(roh, ui.bw - 20);'],
   'W-103': ['ui.js', 'const SW_OMEGA = 12.6, SW_FEDER_MS = 750,', 'const SW_OMEGA = 30, SW_FEDER_MS = 250,'],
   'W-104': ['ui.js', 'const ziel = !u.alleAus && u.r >= d.von + d.w - 0.5 ? 1 : 0;', 'const ziel = u.r >= d.von + d.w - 0.5 ? 1 : 0;'],
