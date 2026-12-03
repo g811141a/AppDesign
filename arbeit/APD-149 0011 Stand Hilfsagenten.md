@@ -39,6 +39,7 @@ Jeder Hilfsagent trägt hier seinen Stand ein (Abschnitt je Auftrag), damit nach
   - Reiselogbuch `tests/doku-regeln.mjs`: ruft `checkGegenproben` (Vorlauf).
   - Zusammenarbeit 0 Nr. 2: freigegebener Wortlaut eingetragen (wörtlich mit `v4/`).
 - **Prüfungen C:** `checkGegenproben` grün; `schema:APD-153/T-2` rot (W-97); `doku-regeln` sonst nur die bekannten Fehler der Hauptsitzung (Versionen, CHANGELOG /0, PROMPT, alte Nummern in `arbeit/APD-149 0011 Berichte Hilfsagenten.md`).
-- **Gerade dran:** Gegenproben wischen:W-97 (Chromium, WebKit) und pruefseite:listeRueckt laufen; danach Sammellauf `--nur …` und `hig` im Hintergrund.
+- **Gegenproben C:** wischen:W-97 macht W-92 rot (Chromium 14:09, WebKit 14:46; dazu W-1, W-39); pruefseite:listeRueckt rot mit APD-143/L-1 (Chromium, zweite Stelle: Weg ‚rechtsbündig auf der Kachel‘ aus); `lauf-selbsttest` grün (0:41).
+- **Gerade dran:** Sammellauf `alle.mjs --alle --nur abgleich-regeln,ablauf-abgleich,ablauf-abgleich-faelle,ablauf-zuletzt-geloescht,ablauf-verwerfen-abgleich,ablauf-seitenleiste-kontextmenue,ablauf-seitenleiste-drehen,ablauf-wischen,bausteine-pruefseite,schnittstelle-regeln`, danach `hig` im Hintergrund.
 - **Besonderheiten:** Hilfskopien `scratchpad/a4/alt/` (3.59.3) und `scratchpad/a4/alt359/` (3.59.0), Skripte `scratchpad/a4/dbg/` (Notizordner).
 - **Besonderheiten:** Hilfskopie Reiselogbuch 3.59.3 in `scratchpad/a4/alt/` (Notizordner, nicht im Repo).
