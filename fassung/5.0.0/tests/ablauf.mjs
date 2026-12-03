@@ -2342,10 +2342,11 @@ export async function checkSheet(p, { open, change = null, field = null, ok = nu
       return p.evaluate(({ sel, RI }) => {
         const f = document.querySelector(`#dlg ${sel}`) || document.querySelector(sel), b = f.closest('.dlg-body'), r = f.getBoundingClientRect(), br = b.getBoundingClientRect();
         const x = Math.round(br.left + 4), y = Math.round((r.top + r.bottom) / 2), t = document.elementFromPoint(x, y), o = visualViewport?.offsetTop || 0;
-        // seit 4.56.0 (APD-115/V-3, R-4.5): ein mehrzeiliges Feld, höher als der sichtbare Inhalt, zeigt die Cursorzeile – sein oberer Rand darf
-        // dann über dem Inhalt liegen (hoch); gezogen wird im sichtbaren Teil des Felds
+        // seit 4.56.0 (APD-115/V-3, R-4.5): ein mehrzeiliges Feld, das nicht ganz über die Tastatur passt (16 px darüber, oben Platz für Umrandung und
+        // Schatten – wie noetig in ui.js; seit 5.0.0 mit den 16 px, APD-151), zeigt die Cursorzeile – sein oberer Rand darf dann über dem Inhalt liegen
+        // (hoch); gezogen wird im sichtbaren Teil des Felds
         const ring = eval(RI)(f), unten = Math.min(br.bottom, window.__safari ? __safari.top() + __safari.hoehe() : innerHeight), oben = Math.max(r.top, br.top);
-        const hoch = f.tagName === 'TEXTAREA' && r.height > unten - br.top - ring;
+        const hoch = f.tagName === 'TEXTAREA' && r.height > unten - 16 - br.top - ring;
         return { gerollt: Math.round(b.scrollTop), tastatur: !!window.__safari?.offen, fokus: document.activeElement === f, abstand: Math.round(r.top - br.top), ring, hoch,
           feldUnten: Math.round(r.bottom - (window.__safari ? __safari.top() : o)), feldOben: Math.round(r.top - (window.__safari ? __safari.top() : o)),
           inhaltOben: Math.round(br.top - (window.__safari ? __safari.top() : o)), feldH: Math.round(r.height),
@@ -2362,11 +2363,11 @@ export async function checkSheet(p, { open, change = null, field = null, ok = nu
       if (!g.fokus || !g.tastatur) E45(`${nr('D-10', 'M-8')} Vorbereitung: nach dem Antippen von ${field} ${g.fokus ? '' : 'kein Fokus '}${g.tastatur ? '' : 'keine Tastatur'}`);
       else {
         if (k.bottom > k.sichtbar + 1) E45(`${nr('', 'M-8')} bei offener Tastatur endet das Fenster unter ihr (unten ${k.bottom} px, Tastatur ab ${k.sichtbar} px)`);
-        // reicht der Platz über der Tastatur nicht für 16 px Abstand (iPhone quer), steht das Feld oben im Inhalt mit Platz für Umrandung und Schatten
-        // (R-4.5, wie checkFieldVisible APD-34/F-1a) – dann ganz über der Tastatur
+        // reicht der Platz über der Tastatur nicht für 16 px Abstand (iPhone quer), steht das Feld oben im Inhalt, so weit unter dem Rand wie Umrandung
+        // und Schatten reichen (R-4.5, wie checkFieldVisible APD-34/F-1a und checkTastaturStill)
         const eng = g.feldH > k.sichtbar - 16 - g.inhaltOben - g.ring;
         if (!g.hoch && !eng && g.feldUnten > k.sichtbar - 16 + 1) E45(`${nr('', 'M-8')} ${field} endet ${k.sichtbar - g.feldUnten} px über der Tastatur statt mindestens 16 px`);
-        if (!g.hoch && eng && (g.feldUnten > k.sichtbar + 1 || g.feldOben < g.inhaltOben - 1)) E45(`${nr('', 'M-8')} ${field} steht bei offener Tastatur nicht ganz über ihr (${g.feldOben}–${g.feldUnten} px, Inhalt ab ${g.inhaltOben}, Tastatur ab ${k.sichtbar} px)`);
+        if (!g.hoch && eng && Math.abs(g.feldOben - g.inhaltOben - g.ring) > 1) E45(`${nr('', 'M-8')} ${field} steht bei offener Tastatur ${g.feldOben - g.inhaltOben} px unter dem oberen Rand des Inhalts statt ${g.ring} px – es passt nicht ganz darüber (${g.feldOben}–${g.feldUnten} px, Tastatur ab ${k.sichtbar} px)`);
         if (k.height > vor.height + 1 || Math.abs(k.width - vor.width) > 1 || Math.abs(k.left - (k.w - k.right)) > 2 || k.top < k.oben - 1) E45(`${nr('', 'M-8')} bei offener Tastatur wird das Fenster nicht nur niedriger bzw. steht nicht mittig darüber (${vor.height} → ${k.height} px hoch, ${text(k)})`);
         // APD-151/M-9, M-19: Tastatur schließen – das Fenster gleitet zurück in die Mitte, kein Sprung (je Bild höchstens 60 px), so hoch wie vorher
         // (±2 px), kein leerer Platz unter dem Inhalt (bis 4.71.1 im Safari-Modell iPad hoch 454 → 1160 px)
