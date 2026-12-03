@@ -18,6 +18,10 @@ Sprechblase), Sperre und modale Fenster (R-1.4), Fokus-Rahmen nur mit Tastatur, 
 Seit 5.0.0 (APD-149/J-5) kennt die Sperre (R-1.4) den Durchlass: liegt die Schaltfläche des offenen Menüs in einer Kopfzeile `[data-ad-toolbar]`
 (AD-Bean `commands`), bleibt der Weg bis zu ihr frei, jedes andere Kind auf diesem Weg ist gesperrt, die Kopfzeile selbst frei (Gegenprobe
 `PRUEF_GEGENPROBE=presentation:durchlass`, `presentation.mjs`).
+Seit 5.0.0 (APD-154) kennt die Drehprüfung (`rotate`, R-8.1) Menü und Sprechblase neben einer Kachel der Seitenleiste am iPad (‚beside‘: daneben oben
+bündig bzw. unten bündig über der Backup-Kachel, ohne Platz linksbündig darunter bzw. darüber; ‚sichtbar‘ heißt im sichtbaren Teil der Liste; die Liste steht
+wie vor dem ersten Drehen), und `topKeep` gilt auch für die Seitenleiste (`sideTopKeep`, einmal je Liste). Gegenproben `PRUEF_GEGENPROBE=drehen:beside` und
+`drehen:oben` (`ROTATE_COUNTERCHECKS`, `rotateCountercheck(p)` vor dem Laden der Seite).
 
 ```js
 import { createCheck } from '../../AppDesign/tests/hig.mjs';

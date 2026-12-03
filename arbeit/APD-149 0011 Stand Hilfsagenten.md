@@ -26,5 +26,12 @@ Jeder Hilfsagent trägt hier seinen Stand ein (Abschnitt je Auftrag), damit nach
   - Reiselogbuch `tests/ablauf-zuletzt-geloescht.mjs`: neuer Teil zwei Geräte (APD-152/T-8, T-4).
   - Wortlaut R-7.10, R-9.3, 15.18 Fall 2 und 24, 15.24 eingetragen; `tests/README.md` beider Repos.
 - **Prüfungen A:** `abgleich-regeln` Chromium und WebKit grün; Gegenprobe `abgleich:24` rot (T-1, T-2, T-3, T-5) in beiden; rot gegen 4.71.1/3.59.3: T-1, T-2, T-3, T-5, T-10 (beide Browser); `ablauf-zuletzt-geloescht` Chromium grün (vor dem Teil in `checkRecentlyDeleted`); neuer App-Teil rot gegen 3.59.3 (T-8, mit AD-Hilfsbrücke).
-- **Gerade dran:** `ablauf-zuletzt-geloescht` in beiden Browsern mit dem neuen Teil von `checkRecentlyDeleted`; danach B (APD-154).
+- **A fertig:** `ablauf-zuletzt-geloescht` Chromium und WebKit grün (2:49 / 2:54); Teil ‚Wiederherstellen und Abgleich‘ rot gegen 3.59.3 (metaAt).
+- **B (APD-154) erledigt:**
+  - `tests/hig.mjs`: `sideListState`, `sideStands`, `rotate` mit ‚beside‘ (T-1 bis T-5, T-8, Vergleich mit der Lage vor dem ersten Drehen), `sideTopKeep` (topKeep für die Seitenleiste, T-6, T-7, automatisch in measure je Liste), Gegenproben `ROTATE_COUNTERCHECKS` / `rotateCountercheck` (drehen:beside, drehen:oben).
+  - Reiselogbuch `tests/hig.mjs`: `sideMany` (14 Reiselogbücher, 14 gelöschte) im iPad-Teil; Gegenprobe drehen:springt (Stelle in `sideRestore`, index.html); bei drehen:* läuft nur dieser Teil.
+  - Wortlaut Spalte Prüfung R-8.1 eingetragen; `tests/README.md` beider Repos.
+- **Prüfungen B:** hig hell Chromium (4:25): 1 Fund – echter App-Fehler: nach Kontextmenü und Sprechblase an der obersten Kachel (gedreht) bleibt ein Kontextmenü an der untersten Kachel beim Drehen hoch → quer offen, die Kachel liegt außerhalb der Liste (nachgestellt, Chromium und WebKit, `scratchpad/a4/dbg/t3e.mjs`) → Bericht ‚Offen‘. Gegenproben drehen:beside, drehen:oben, drehen:springt rot wie verlangt. Rot gegen 3.59.0 (Kopie `scratchpad/a4/alt359/`): T-7, T-8 (T-5-Meldung), T-1 Liste springt; T-6 rot mit `sideTopKeep` direkt.
+- **Gerade dran:** C (APD-153).
+- **Besonderheiten:** Hilfskopien `scratchpad/a4/alt/` (3.59.3) und `scratchpad/a4/alt359/` (3.59.0), Skripte `scratchpad/a4/dbg/` (Notizordner).
 - **Besonderheiten:** Hilfskopie Reiselogbuch 3.59.3 in `scratchpad/a4/alt/` (Notizordner, nicht im Repo).
