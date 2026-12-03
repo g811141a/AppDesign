@@ -3612,6 +3612,9 @@ function safeRand() {
 function drehRestWeg() {
   if (window.visualViewport && scrollY > 0 && (scrollView.el || document.documentElement.scrollHeight <= innerHeight + 1) && !kbOffen() && !document.activeElement?.matches?.(FELD)) scrollTo(0, 0);
 }
+// Abstand des Fensters über der offenen Tastatur: 10 px; ist der sichtbare Bereich sehr niedrig (iPhone quer, etwa 120 px), 0 – sonst passten ein Feld
+// und seine Fokus-Umrandung nicht mehr in den Inhalt (R-4.5; seit 5.0.0, APD-151/M-8, M-20 – bis 4.71.1 reichte das Blatt dort unter die Tastatur)
+const kbAbstand = h => h < 200 ? 0 : 10;
 function placeDialogs() {
   const vv = window.visualViewport;
   // APD-129 (seit 4.59.1, Messung 14.11.2026 arbeit/APD-129/messung-2026-11-14-0948.txt, iPhone vom Home-Bildschirm): nach dem Zurückdrehen auf hoch
@@ -3633,7 +3636,7 @@ function placeDialogs() {
   root.setProperty('--vv-bottom', Math.max(0, Math.round(seitenHoehe() - top - h)) + 'px');
   // Fenster (seit 4.29.0, 3 APD-63/S-6; seit 5.0.0 auch am iPhone, APD-151): oben und unten mindestens 10 px, aber nie unter Statusleiste oder
   // Home-Leiste (bei offener Tastatur liegt die Home-Leiste unter ihr)
-  const s = safeRand(), oben = Math.max(10, s.top), unten = Math.max(10, kbOffen() ? 0 : s.bottom);
+  const s = safeRand(), oben = Math.max(10, s.top), unten = kbOffen() ? kbAbstand(h) : Math.max(10, s.bottom);
   const max = h - oben - unten;
   // seit 5.0.0 (APD-151/M-8, M-20): das Fenster steht bei offener Tastatur über ihr, auch am iPhone quer (sichtbar etwa 126 px) – bis 4.71.1 war es
   // mindestens 200 px hoch und reichte dort unter die Tastatur; jetzt mindestens so hoch wie Kopf und eine Zeile (80 px)
@@ -3750,8 +3753,8 @@ function noetig(f, c) {
   // Fenster: es gleitet mit der Tastatur in die Mitte darüber (placeDialogs) – zählt dort; Safari liest die Lage aber jetzt (APD-36/S-7)
   let dy = 0, untenNachher = Math.min(sichtbar, b.bottom);
   if (d && !offen) {
-    const s = safeRand(), o = Math.max(10, s.top), dr = d.getBoundingClientRect(), dh = Math.min(d.offsetHeight, sichtbar - o - 10);   // placeDialogs: unten 10 px bei offener Tastatur
-    const neu = o + Math.max(0, (sichtbar - o - 10 - dh) / 2);
+    const s = safeRand(), o = Math.max(10, s.top), dr = d.getBoundingClientRect(), u = kbAbstand(sichtbar), dh = Math.min(d.offsetHeight, sichtbar - o - u);   // wie placeDialogs bei offener Tastatur
+    const neu = o + Math.max(0, (sichtbar - o - u - dh) / 2);
     dy = neu - dr.top; untenNachher = Math.min(sichtbar, neu + dh - (dr.bottom - b.bottom));
   }
   const oben = b.top + dy + rand, unten = untenNachher - abstand, jetzt = Math.min(sichtbar, b.bottom) - (d ? 0 : abstand);
