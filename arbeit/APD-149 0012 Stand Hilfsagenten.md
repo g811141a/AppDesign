@@ -25,12 +25,22 @@
   auf 570 (z13 ganz sichtbar, Lücke 6 px), nach ‚Abbrechen‘ ist keine Kachel mehr blau.
 - Dieselbe Stelle steht schon in 4.71.1 (`adSourcehighlight.hold(row)`): der Fehler ist auch in Reiselogbuch 3.59.3 vorhanden.
 
+### Berichtigt (`v5/ui.js`, Bean `recentlydeleted`, `actions(row)`, Aktion ‚Endgültig löschen‘)
+- Die Aktion sucht die Kachel vor `hold` und `confirmPop` über `wiederFinden(row)` neu (alte Kachel nach einem Neuaufbau); hält nur eine eingehängte
+  Kachel. `index.html` bleibt unverändert (die Gegenprobe drehen:springt trifft ihre Stelle in `sideRestore` weiter genau einmal).
+- `node werkzeug/veroeffentlichen.mjs fassung` gelaufen (fassung/5.0.0/ui.js, PRUEFSUMMEN).
+- Nachstellung mit der Berichtigung (`e1/nach2.mjs`, iPad hoch und quer als Start, Chromium und WebKit): Liste rückt quer nur so weit, dass die
+  unterste Kachel ganz sichtbar ist (Lücke 6 px), zurück hoch wieder z2 oben; Sprechblase nach gedrehtem Menü neben ihrer Kachel (vorher mittig);
+  nach ‚Abbrechen‘ ist keine Kachel mehr blau (vorher blieb sie blau und gehalten).
+
 ### Gerade dran
-- Berichtigung in `v5/ui.js` (Bean `recentlydeleted`, Aktion ‚Endgültig löschen‘), danach `node werkzeug/veroeffentlichen.mjs fassung`.
+- Prüfläufe `hig` hell Chromium/WebKit (grün erwartet), danach der Sammellauf.
 
 ### Nächste Schritte
 - `hig` rot festhalten (hell Chromium, hell WebKit – laufen), dann Berichtigung, `fassung`, `hig` + `ablauf-seitenleiste-drehen` +
   `ablauf-seitenleiste-kontextmenue` in beiden Browsern, Gegenprobe drehen:springt, `doku-regeln`.
 
 ### Prüfungen
-- (laufen)
+- Rot vorher: `hig` hell Chromium (4:26) – 1 Abweichung: ‚R-8.1 Menü offen, obwohl seine Kachel nach dem Drehen nicht mehr im sichtbaren Teil der
+  Liste steht (1180×820) – APD-154 Kontextmenü an der untersten Kachel (hell hoch) – gedreht‘. WebKit rot läuft gegen eine Kopie mit der alten
+  `ui.js` im Notizordner (`e1/alt/`).
