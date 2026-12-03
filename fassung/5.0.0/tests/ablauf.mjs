@@ -3992,14 +3992,15 @@ export async function checkErstFragen(p, { menues = [], zustaende = [], key, tra
 // ‚Wiederherstellen‘ · ‚Endgültig löschen‘ (rot, zuletzt), dessen Sprechblase (rot und ‚Abbrechen‘); ‚Abbrechen‘ und Esc ändern nichts (R-4.12) ·
 // RLB-126/T-4 Antippen: Hinweis mit Löschdatum, ‚in N Tagen‘ und ‚Wiederherstellen‘ · RLB-126/T-5 Wiederherstellen: wieder in der Liste, aus field und
 // aus deleted entfernt · RLB-126/T-8 Frist: Löschdatum 29 Kalendertage zurück → ‚noch 1 Tag‘ und ‚in 1 Tag‘, 30 Tage → endgültig weg (nach dem Neuladen) ·
-// RLB-126/T-7 Bestätigen entfernt und vermerkt purged in deleted (Abgleich). Das Löschdatum wird im Speicher zurückgesetzt und die Seite neu geladen; am
+// RLB-126/T-7 Bestätigen entfernt und vermerkt purged in deleted (Abgleich) · Teil ‚Wiederherstellen und Abgleich‘ (seit 5.0.0, APD-152, R-7.10): nach
+// ‚Wiederherstellen‘ ist jedes Feld wie beim Löschen, auch die Zeitpunkte des Abgleichs (metaAt, Unterdaten); nur changedAt/changedOn sind neu. Das Löschdatum wird im Speicher zurückgesetzt und die Seite neu geladen; am
 // Ende steht der ganze Speicher wieder wie vorher (Seite neu geladen, start()). Meldungen beginnen mit ‚R-7.10 ‘.
 // Gegenproben (RLB-126/T-15): PRUEF_GEGENPROBE=zuletzt:frage (Löschen fragt erst) bzw. zuletzt:frist (Frist 31 statt 30 Tage) – recentlyDeletedGegenprobe(p)
 // vor dem Laden der Seite schleust den Fehler in die Prüfkopie von ui.js ein; RLB-126/T-1 bzw. RLB-126/T-3 und T-8 werden rot.
 const ZULETZT_GEGENPROBEN = {
   frage: ['    remove(item) {\n      const d = store(); if (!d || !item) return;',
     "    async remove(item) {\n      if (!await confirmPop(root, 'Gegenprobe: wirklich löschen?', { label: 'Löschen', icon: 'trash' })) return;\n      const d = store(); if (!d || !item) return;"],
-  frist: ['    return days - Math.round(', '    return days + 1 - Math.round('],
+  frist: ['\n  return days - Math.round(', '\n  return days + 1 - Math.round('],   // seit 5.0.0 in recentlyDeletedLeft (APD-152)
 };
 export async function recentlyDeletedGegenprobe(p) {
   const m = /^zuletzt:(frage|frist)$/.exec(process.env.PRUEF_GEGENPROBE || ''), g = m && ZULETZT_GEGENPROBEN[m[1]];
@@ -4123,8 +4124,16 @@ export async function checkRecentlyDeleted(p, { key, list, field = 'recentlyDele
       if (h.knopf !== 'Wiederherstellen') E(`RLB-126/T-4 Schaltfläche im Hinweis ‚${h.knopf}‘ – soll ‚Wiederherstellen‘`);
       await messe('RLB-126/T-4 Vorschau eines gelöschten');
       // RLB-126/T-5: Wiederherstellen aus dem Hinweis
+      const geloescht = (d[field] || []).find(x => x.id === a)?.item, t5 = await p.evaluate(() => Date.now());
       await p.click('.ad-recentlydeleted-restore'); await wait(p, 300); await still();
       d = await daten();
+      // Teil ‚Wiederherstellen und Abgleich‘ (APD-152): Felder und ihre Zeitpunkte wie beim Löschen, nur changedAt/changedOn neu (leere Zeitpunkt-Felder dürfen dazukommen)
+      const zurueck = d[list].find(x => x.id === a), NEU = ['changedAt', 'changedOn'], leer = v => v && typeof v === 'object' && !Object.keys(v).length;
+      if (geloescht && zurueck) {
+        const anders = [...new Set([...Object.keys(geloescht), ...Object.keys(zurueck)])].filter(f => !NEU.includes(f) && ordne(geloescht[f]) !== ordne(zurueck[f]) && !(geloescht[f] === undefined && leer(zurueck[f])));
+        if (anders.length) E(`Wiederherstellen und Abgleich (APD-152): nach ‚Wiederherstellen‘ anders als beim Löschen: ${anders.join(', ')} – Felder und ihre Zeitpunkte bleiben, nur ‚geändert am‘ ist neu`);
+        if (!(zurueck.changedAt >= t5)) E(`Wiederherstellen und Abgleich (APD-152): changedAt ${zurueck.changedAt} nach ‚Wiederherstellen‘ nicht neu (soll ≥ ${t5})`);
+      }
       const st = [d[list].some(x => x.id === a), (d[field] || []).some(x => x.id === a), (d.deleted || []).some(x => x.id === a)];
       if (ordne(st) !== ordne([true, false, false])) E(`RLB-126/T-5 nach ‚Wiederherstellen‘: in ${list} ${st[0]}, in ${field} ${st[1]}, in deleted ${st[2]} – soll true, false, false`);
       if (await hinweis()) E('RLB-126/T-5 nach ‚Wiederherstellen‘ steht der Hinweis ‚gelöscht‘ noch da');

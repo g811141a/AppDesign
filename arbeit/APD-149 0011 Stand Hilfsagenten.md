@@ -17,3 +17,14 @@ Jeder Hilfsagent trägt hier seinen Stand ein (Abschnitt je Auftrag), damit nach
 - **Nächste Schritte:** keine (Bericht).
 - **Prüfungen:** `--alle --nur ablauf-blatt,ablauf-fenster,ablauf-fenster-breite,ablauf-feld-tastatur,ablauf-tastatur-still,ablauf-iphone,oeffnen-position,bean-katalog` (29:43): alles grün außer `ablauf-tastatur-still` (iPhone quer, Feld wechseln APD-36/T-5) und `ablauf-fenster (Text 53)` (M-8 iPhone quer) in beiden Browsern – Ursache: Fenster 10 px über der Tastatur bei nur 117 px sichtbar; behoben mit `kbAbstand` (0 px, wenn sichtbar < 200 px). `ablauf-iphone.mjs` erwartete noch das Blatt – angepasst. M-19 rot gegen alt gezeigt (iPad hoch 1142 → 1160 px). `doku-regeln` einzeln: nur Versions- und Versionsgeschichte-Fehler der Hauptsitzung.
 - **Besonderheiten:** Hilfsdateien in `scratchpad/a3/` (Notizordner, u. a. Kopie Reiselogbuch 3.59.3 in `a3/alt/`), nichts im Repo.
+
+## Auftrag 4 – APD-152, APD-154, APD-153
+
+- **A (APD-152) erledigt:**
+  - `v5/ui.js`: `createSync` – `snapshot` merkt sich ‚Zuletzt gelöscht‘ (deleted: true), `stamp` behält beim Wiederherstellen die Zeitpunkte (nur changedAt/changedOn neu), Löschen schreibt deleted auch beim Verschieben nach ‚Zuletzt gelöscht‘, endgültig/Frist nicht; Hinweis keptDeleted mit ‚Zurückholen in ‚Zuletzt gelöscht‘ → ‚Wiederherstellen‘ (noch N Tage)‘ (`recentlyDeletedLeft`, `recentlyDeletedDays` innen, Bean nutzt sie).
+  - `tests/abgleich.mjs`: Fall 24 (APD-152/T-1 bis T-6, T-10, T-11), Gegenprobe `abgleich:24`; `tests/ablauf.mjs`: `checkRecentlyDeleted` Teil ‚Wiederherstellen und Abgleich‘, Gegenprobe `zuletzt:frist` auf neue Stelle.
+  - Reiselogbuch `tests/ablauf-zuletzt-geloescht.mjs`: neuer Teil zwei Geräte (APD-152/T-8, T-4).
+  - Wortlaut R-7.10, R-9.3, 15.18 Fall 2 und 24, 15.24 eingetragen; `tests/README.md` beider Repos.
+- **Prüfungen A:** `abgleich-regeln` Chromium und WebKit grün; Gegenprobe `abgleich:24` rot (T-1, T-2, T-3, T-5) in beiden; rot gegen 4.71.1/3.59.3: T-1, T-2, T-3, T-5, T-10 (beide Browser); `ablauf-zuletzt-geloescht` Chromium grün (vor dem Teil in `checkRecentlyDeleted`); neuer App-Teil rot gegen 3.59.3 (T-8, mit AD-Hilfsbrücke).
+- **Gerade dran:** `ablauf-zuletzt-geloescht` in beiden Browsern mit dem neuen Teil von `checkRecentlyDeleted`; danach B (APD-154).
+- **Besonderheiten:** Hilfskopie Reiselogbuch 3.59.3 in `scratchpad/a4/alt/` (Notizordner, nicht im Repo).

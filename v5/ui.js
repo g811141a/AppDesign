@@ -1639,6 +1639,14 @@ function whenText(ms) {
   return `${two(d.getDate())}.${two(d.getMonth() + 1)}.${d.getFullYear()} um ${two(d.getHours())}:${two(d.getMinutes())}`;
 }
 
+// ‚Zuletzt gelöscht‘ (seit 5.0.0, APD-152): Restzeit in ganzen Kalendertagen (auch über die Zeitumstellung) – am Tag des Löschens `days`, danach je
+// Tag einer weniger, bei 0 endgültig weg; recentlyDeletedDays: Frist je Feld aus der AD-Bean recentlydeleted (für den Hinweis im Abgleichbericht).
+const recentlyDeletedDays = new Map();
+function recentlyDeletedLeft(at, days = 30) {
+  const d = new Date(at), n = new Date();
+  return days - Math.round((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+}
+
 // Gemeinsamer Baustein für den Abgleich zwischen iPad und iPhone über ein Backup. Die App beschreibt ihre Daten:
 //   const sync = createSync({ list: 'trips', sub: 'days', subAt: 'dayAt', maxFields: ['outputCounter'],
 //                             nouns: ['Reiselogbuch', 'Reiselogbücher', 'Reiselogbüchern'] });
@@ -1658,6 +1666,12 @@ function whenText(ms) {
 // Seit 4.71.0 (RLB-126, R-7.10): recentlyDeleted – Name des Felds mit ‚Zuletzt gelöscht‘ (AD-Bean recentlydeleted, z. B. 'recentlyDeleted'). Beim Abgleich
 // gilt je Eintrag der jüngere Löschzeitpunkt beider Geräte; er bleibt in ‚Zuletzt gelöscht‘, solange er nach dem Abgleich nicht in der Liste steht
 // (wiederhergestellt, danach geändert oder gesperrt), sein Eintrag in deleted besteht und nicht endgültig gelöscht ist (purged – gleich alt: purged gilt).
+// Seit 5.0.0 (APD-152, R-7.10, 15.24): snapshot merkt sich mit recentlyDeleted auch die Einträge in ‚Zuletzt gelöscht‘ (deleted: true). Kommt einer von
+// dort in die Liste zurück, vergleicht stamp ihn mit seinem Stand beim Löschen: Felder und Unterdaten behalten ihre Zeitpunkte, nur changedAt/changedOn
+// sind neu (damit das Wiederherstellen die Löschung auf dem anderen Gerät schlägt); was danach geändert wird, bekommt wie sonst einen neuen Zeitpunkt.
+// Löschen schreibt deleted; endgültig löschen und das Ende der Frist schreiben keinen neuen Eintrag. Hinweis keptDeleted (15.18 Fall 2): liegt der
+// Eintrag hier noch in ‚Zuletzt gelöscht‘, heißt es ‚Zurückholen in ‚Zuletzt gelöscht‘ → ‚Wiederherstellen‘ (noch N Tage)‘ (Frist aus der AD-Bean
+// recentlydeleted desselben Felds, sonst 30 Tage), sonst wie bisher ‚Zurückholen nur mit ‚Backup laden‘ → ‚Ersetzen‘‘.
 function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['Eintrag', 'Einträge', 'Einträgen'], labels = {}, values = {}, subLabel = null, protect = null, recentlyDeleted = null, app = document.title }) {
   const STAMPS = [sub, subAt, 'metaAt', 'changedAt', 'changedOn', ...maxFields];
   const metaKeys = e => Object.keys(e).filter(k => !STAMPS.includes(k));
@@ -1669,8 +1683,14 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
   // Ältere Daten mit nur einem Zeitpunkt je Eintrag bzw. Unterdatum: der gilt für alle Felder.
   const metaTime = (e, k) => typeof e.metaAt === 'number' ? e.metaAt : e.metaAt?.[k] || 0;
   const subTime = (e, key, k) => { const a = e[subAt]?.[key]; return typeof a === 'number' ? a : a?.[k] || 0; };
-  const snapshot = data => new Map(data[list].map(e => [e.id, { meta: fieldsOf(metaObj(e)),
-    subs: Object.fromEntries(Object.entries(e[sub] || {}).map(([key, d]) => [key, fieldsOf(d)])) }]));
+  const fieldState = e => ({ meta: fieldsOf(metaObj(e)), subs: Object.fromEntries(Object.entries(e[sub] || {}).map(([key, d]) => [key, fieldsOf(d)])) });
+  // Seit 5.0.0 (APD-152): mit recentlyDeleted auch die Einträge in ‚Zuletzt gelöscht‘, mit ihrem Stand beim Löschen (deleted: true)
+  const snapshot = data => {
+    const states = new Map();
+    if (recentlyDeleted) for (const x of data[recentlyDeleted] || []) if (x?.id && x.item && typeof x.item === 'object') states.set(x.id, { ...fieldState(x.item), deleted: true });
+    for (const e of data[list]) states.set(e.id, fieldState(e));
+    return states;
+  };
   // Vergleicht mit dem zuletzt gespeicherten Stand und stempelt jedes geänderte Feld; gibt den neuen Stand zurück.
   function stamp(data, before, now = Date.now(), on = deviceName()) {
     data.deleted ||= [];
@@ -1679,7 +1699,8 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
       const b = before.get(e.id), a = next.get(e.id);
       e[subAt] ||= {};
       if (typeof e.metaAt !== 'object' || !e.metaAt) e.metaAt = {};
-      let changed = false;
+      // APD-152: kommt aus ‚Zuletzt gelöscht‘ zurück – die Zeitpunkte der Felder bleiben, nur changedAt/changedOn sind neu
+      let changed = !!b?.deleted;
       for (const k of new Set([...Object.keys(b?.meta || {}), ...Object.keys(a.meta)])) {
         if (!b || b.meta[k] !== a.meta[k]) { e.metaAt[k] = now; changed = true; }
       }
@@ -1691,7 +1712,8 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
       }
       if (changed) { e.changedAt = now; e.changedOn = on; }
     }
-    for (const id of before.keys()) if (!next.has(id)) data.deleted = [...data.deleted.filter(x => x.id !== id), { id, at: now, on }];
+    // gelöscht: vorher in der Liste, jetzt nicht mehr (auch nach ‚Zuletzt gelöscht‘ verschoben); endgültig löschen und Ablauf der Frist schreiben nichts
+    for (const [id, b] of before) if (!b.deleted && (!next.has(id) || next.get(id).deleted)) data.deleted = [...data.deleted.filter(x => x.id !== id), { id, at: now, on }];
     return next;
   }
   // Letzte Änderung eines Datenbestands (geändert oder gelöscht).
@@ -1713,8 +1735,8 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
     return { out, at, taken, cleared, kept, fromR: taken.length + cleared.length > 0 };
   }
   // Abgleichen: Ergebnis { data, stats } – stats: updated [{ title, subs, rows }] (rows: [{ key (null = Kopfdaten), fields:
-  // [{ k, v, at, cleared }], at, on }]), added [{ title, subs, at, on }], removed [{ title, at, on }], keptDeleted [{ title, at,
-  // on }], keptChanged [{ title, on }], newer [{ title, rows, only, at, on }] (hier neuer als im Backup), same (Anzahl unverändert),
+  // [{ k, v, at, cleared }], at, on }]), added [{ title, subs, at, on }], removed [{ title, at, on }], keptDeleted [{ id, title, at,
+  // on, left }] (left seit 5.0.0, APD-152: Tage in ‚Zuletzt gelöscht‘, nur mit recentlyDeleted), keptChanged [{ title, on }], newer [{ title, rows, only, at, on }] (hier neuer als im Backup), same (Anzahl unverändert),
   // restored [{ title, on }] (hier gelöscht, drüben gesperrt – kommt zurück), keptProtected [{ title, on }] (drüben gelöscht, hier gesperrt).
   // on = Gerät der Änderung, soweit bekannt (sonst null: das Gerät des Backups bzw. dieses Gerät).
   function merge(local, remote) {
@@ -1758,7 +1780,7 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
           else stats.newer.push({ title: l.title, rows: [], only: true, subs: Object.keys(l[sub] || {}).length, at: l.changedAt, on: l.changedOn });   // nur hier
         }
       } else if (gone && gone.at >= (r.changedAt || 0) && !locked(r)) {
-        stats.keptDeleted.push({ title: r.title, at: gone.at, on: gone.on });
+        stats.keptDeleted.push({ id, title: r.title, at: gone.at, on: gone.on });
       } else {
         if (gone && gone.at >= (r.changedAt || 0)) { stats.restored.push({ title: r.title, on: r.changedOn }); del.delete(id); }   // Fall 23: hier gelöscht, drüben gesperrt – kommt zurück
         out.push(structuredClone(r)); stats.added.push({ title: r.title, subs: Object.keys(r[sub] || {}).length, at: r.changedAt, on: r.changedOn });
@@ -1769,6 +1791,9 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
       const rd = new Map(), inList = new Set(out.map(e => e.id));
       for (const x of [...(local[recentlyDeleted] || []), ...(remote[recentlyDeleted] || [])]) if (x?.id && (!rd.has(x.id) || rd.get(x.id).at < x.at)) rd.set(x.id, x);
       result[recentlyDeleted] = [...rd.values()].filter(x => !inList.has(x.id) && del.has(x.id) && !del.get(x.id).purged).map(x => structuredClone(x));
+      // APD-152: hier gelöscht und noch in ‚Zuletzt gelöscht‘ – Restzeit für den Hinweis (left > 0: ‚Wiederherstellen‘ statt ‚Ersetzen‘)
+      const kept = new Map(result[recentlyDeleted].map(x => [x.id, x]));
+      for (const k of stats.keptDeleted) if (kept.has(k.id)) k.left = recentlyDeletedLeft(kept.get(k.id).at, recentlyDeletedDays.get(recentlyDeleted));
     }
     return { data: result, stats };
   }
@@ -1855,7 +1880,13 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
     const count = (n, w) => n ? [`${n} ${w}`] : [];
     const result = [...count(updated.length, 'aktualisiert'), ...count(added.length, 'neu'), ...count(removed.length, 'gelöscht'), ...count(same, 'unverändert')].join(' · ') || '–';
     const notes = [];
-    if (keptDeleted.length) notes.push(`<b>Auf diesem ${esc(here)} gelöscht, im Backup vom ${savedOn ? esc(savedOn) : 'anderen Gerät'} noch vorhanden:</b> ${keptDeleted.map(k => `${esc(k.title)} (gelöscht am ${whenText(k.at)})`).join(', ')} – ${keptDeleted.length === 1 ? 'bleibt' : 'bleiben'} gelöscht. Zurückholen nur mit ‚Backup laden‘ → ‚Ersetzen‘ (ersetzt alle Daten auf diesem ${esc(here)}).`);
+    // Seit 5.0.0 (APD-152, 15.18 Fall 2): liegt der Eintrag hier noch in ‚Zuletzt gelöscht‘ (left: Tage bis zum Ende der Frist), geht er mit
+    // ‚Wiederherstellen‘ zurück – je Restzeit ein Hinweis; sonst nur mit ‚Ersetzen‘
+    const keptHead = `<b>Auf diesem ${esc(here)} gelöscht, im Backup vom ${savedOn ? esc(savedOn) : 'anderen Gerät'} noch vorhanden:</b>`;
+    const keptList = l => `${l.map(k => `${esc(k.title)} (gelöscht am ${whenText(k.at)})`).join(', ')} – ${l.length === 1 ? 'bleibt' : 'bleiben'} gelöscht.`;
+    for (const left of [...new Set(keptDeleted.filter(k => k.left > 0).map(k => k.left))]) notes.push(`${keptHead} ${keptList(keptDeleted.filter(k => k.left === left))} Zurückholen in ‚Zuletzt gelöscht‘ → ‚Wiederherstellen‘ (noch ${left === 1 ? '1 Tag' : `${left} Tage`}).`);
+    const replaceOnly = keptDeleted.filter(k => !(k.left > 0));
+    if (replaceOnly.length) notes.push(`${keptHead} ${keptList(replaceOnly)} Zurückholen nur mit ‚Backup laden‘ → ‚Ersetzen‘ (ersetzt alle Daten auf diesem ${esc(here)}).`);
     for (const on of [...new Set(keptChanged.map(k => k.on))]) {
       const l = keptChanged.filter(k => k.on === on), other = !(on || savedOn) ? 'dem anderen Gerät' : (on || savedOn) === here ? `dem anderen ${esc(on || savedOn)}` : `dem ${esc(on || savedOn)}`;
       notes.push(`<b>Auf ${other} gelöscht, auf diesem ${esc(here)} danach noch geändert:</b> ${l.map(k => esc(k.title)).join(', ')} – ${l.length === 1 ? 'bleibt' : 'bleiben'} erhalten.`);
@@ -2085,10 +2116,9 @@ function createRecentlydeleted(root, { data, list, field = 'recentlyDeleted', da
   const hoerer = { change: new Set(), restore: new Set(), purge: new Set(), open: new Set(), close: new Set() };
   const melde = (name, info) => hoerer[name].forEach(fn => { try { fn(info); } catch (e) { console.error(e); } });
   const store = () => { const d = data?.(); if (!d) return null; if (!Array.isArray(d[field])) d[field] = []; return d; };
-  const DAY = 86400000;
   // Restzeit in ganzen Kalendertagen (auch über die Zeitumstellung): am Tag des Löschens `days`, danach je Tag einer weniger, bei 0 endgültig weg
-  const left = at => { const d = new Date(at), n = new Date();
-    return days - Math.round((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / DAY); };
+  const left = at => recentlyDeletedLeft(at, days);
+  recentlyDeletedDays.set(field, days);   // APD-152: Frist für den Hinweis im Abgleichbericht (createSync)
   const dateText = at => { const d = new Date(at); return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`; };
   const countText = n => `${n} ${n === 1 ? nouns[0] : nouns[1]}`;
   const leftText = n => n === 1 ? 'noch 1 Tag' : `noch ${n} Tage`;
