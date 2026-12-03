@@ -2098,14 +2098,15 @@ export async function checkSheet(p, { open, change = null, field = null, ok = nu
     return true; };
   // Form und Lage (APD-72/D-1, APD-151/M-1, M-2, M-10): in der Mitte, Höhe nach Inhalt, Breite nach R-4.8, Ecken rundum, Abdunkelung, die Seite bleibt
   const form = (l, was) => {
-    if (!mitte(l)) E(`${nr('D-1', 'M-1')} ${was}: das Fenster steht nicht in der Mitte des sichtbaren Bereichs bzw. nicht ganz darin (${text(l)}, Rand oben ${l.oben}, unten ${l.unten} px)`);
-    if (!l.rollt && l.leer > 4) E(`${nr('', 'M-1')} ${was}: das Fenster ist höher als sein Inhalt (${l.leer} px leer unter dem Inhalt, ${text(l)})`);
+    const M = l.phone && l.quer ? 'M-10' : 'M-1';   // APD-151/M-10: iPhone quer
+    if (!mitte(l)) E(`${nr('D-1', M)} ${was}: das Fenster steht nicht in der Mitte des sichtbaren Bereichs bzw. nicht ganz darin (${text(l)}, Rand oben ${l.oben}, unten ${l.unten} px)`);
+    if (!l.rollt && l.leer > 4) E(`${nr('', M)} ${was}: das Fenster ist höher als sein Inhalt (${l.leer} px leer unter dem Inhalt, ${text(l)})`);
     const min = Math.min(Math.max(480, 480 * l.fBody), 0.9 * l.w);
-    if (l.wide ? l.width > Math.min(1100, l.w - 24) + 1 : l.width > 0.9 * l.w + 1 || l.width < min - 1) E(`${nr('', 'M-1')} ${was}: das Fenster ist ${l.width} px breit – R-4.8: ${l.wide ? `höchstens ${Math.min(1100, l.w - 24)}` : `${Math.round(min)} bis ${Math.round(0.9 * l.w)}`} px bei ${l.w} px`);
-    if (!l.radien.every(x => x >= 12)) E(`${nr('', 'M-1')} ${was}: das Fenster hat nicht rundum runde Ecken (${l.radien.join(' ')} px)`);
-    if (Math.abs(l.schleier - 0.35) > 0.02) E(`${nr('D-1', 'M-1')} ${was}: Abdunkelung ${l.schleier} statt 0,35`);
+    if (l.wide ? l.width > Math.min(1100, l.w - 24) + 1 : l.width > 0.9 * l.w + 1 || l.width < min - 1) E(`${nr('', M)} ${was}: das Fenster ist ${l.width} px breit – R-4.8: ${l.wide ? `höchstens ${Math.min(1100, l.w - 24)}` : `${Math.round(min)} bis ${Math.round(0.9 * l.w)}`} px bei ${l.w} px`);
+    if (!l.radien.every(x => x >= 12)) E(`${nr('', M)} ${was}: das Fenster hat nicht rundum runde Ecken (${l.radien.join(' ')} px)`);
+    if (Math.abs(l.schleier - 0.35) > 0.02) E(`${nr('D-1', M)} ${was}: Abdunkelung ${l.schleier} statt 0,35`);
     if (!/rgba\(0, 0, 0, 0\)|transparent/.test(l.backdrop)) E(`${nr('D-1')} ${was}: ::backdrop dunkelt zusätzlich ab (${l.backdrop})`);
-    if (l.zurueck || l.seiteBewegt) E(`${nr('D-2', 'M-1')} ${was}: die Seite dahinter weicht zurück bzw. bewegt sich`);
+    if (l.zurueck || l.seiteBewegt) E(`${nr('D-2', M)} ${was}: die Seite dahinter weicht zurück bzw. bewegt sich`);
   };
 
   // APD-72/D-1, APD-151/M-1, M-2, M-10 Form und Öffnen
