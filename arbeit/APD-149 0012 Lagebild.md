@@ -18,7 +18,7 @@
 ## Backlog-Spitze
 
 - **AppDesign – Nächste Version 5.0.0: 7 Punkte gebaut:** APD-149/J-1, APD-152, APD-153, APD-151, APD-145, APD-149 (Beans), APD-154.
-- **Vor `los` fehlt:** die Berichtigung E-1 im Reiselogbuch. `hig` ist in allen Teilen mit `sideMany` rot (Kontextmenü an der untersten Kachel in ‚Zuletzt gelöscht‘, iPad hoch → quer).
+- **Vor `los` fehlt:** die Berichtigung APD-149/E-1 im Reiselogbuch. `hig` ist in allen Teilen mit `sideMany` rot (Kontextmenü an der untersten Kachel in ‚Zuletzt gelöscht‘, iPad hoch → quer).
 - **Offen im Backlog AppDesign:**
   - Prio 1: APD-135, APD-136, APD-149, APD-148
   - Prio 2: APD-139, APD-141, APD-142, APD-150, APD-155, APD-157
@@ -40,7 +40,7 @@
 
 ## Nächster Schritt (UEBERGABE.md Abschnitt 3)
 
-1. **E-1 berichtigen** mit einem Hilfsagenten (Opus 5.5, Aufwand hoch, 2-h-Erinnerung): Reiselogbuch `index.html`, Seitenleiste beim Drehen mit offenem Menü.
+1. **APD-149/E-1 berichtigen** mit einem Hilfsagenten (Opus 5.5, Aufwand hoch, 2-h-Erinnerung): Reiselogbuch `index.html`, Seitenleiste beim Drehen mit offenem Menü.
    - `hig` vorher rot zeigen, danach grün in Chromium und WebKit.
    - Dazu `ablauf-seitenleiste-drehen` und `ablauf-seitenleiste-kontextmenue`; die Gegenprobe drehen:springt bleibt rot.
 2. `doku-regeln`-Funde (alte Nummern in den Berichten der Hilfsagenten).
