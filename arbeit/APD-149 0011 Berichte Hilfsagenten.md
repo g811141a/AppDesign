@@ -191,3 +191,100 @@ Fertig. Es gibt keine offenen Änderungen gegenüber dem Zwischenstand-Commit de
 - Am Gerät noch nicht geprüft: iPhone quer mit offener Tastatur.
 
 **5. `fassung`** ist zuletzt gelaufen; danach hat sich in AppDesign nichts mehr geändert. Beide Repos sind committet und gepusht (AppDesign e0ff55d, ReiseLogBuch b5fa0f4).
+
+## Bericht Auftrag 4 – APD-152, APD-154, APD-153 (AppDesign `b429352`, Reiselogbuch `de02654`, beide gepusht)
+
+*Eingegangen 2026-12-03 21:33 UTC*
+
+Kurz vorweg: A und C sind fertig und grün. B ist gebaut, aber `hig` ist rot. Die neue Drehprüfung hat einen echten Fehler im Reiselogbuch gefunden (siehe Offen 1); vor `los` muss die Hauptsitzung entscheiden.
+
+**A. APD-152 – Wiederherstellen behält die Zeitpunkte**
+- Geändert:
+  - `v5/ui.js`, `createSync`:
+    - `snapshot` merkt sich die Einträge in ‚Zuletzt gelöscht‘ (deleted: true).
+    - `stamp` behält beim Wiederherstellen die Zeitpunkte der Felder; nur changedAt/changedOn sind neu.
+    - deleted wird auch beim Verschieben nach ‚Zuletzt gelöscht‘ geschrieben, nicht beim endgültigen Löschen oder Ablauf der Frist.
+    - Neuer Hinweis keptDeleted ‚Zurückholen in ‚Zuletzt gelöscht‘ → ‚Wiederherstellen‘ (noch N Tage)‘, sonst der alte.
+    - Die Frist liefert die Bean recentlydeleted über die inneren Helfer `recentlyDeletedLeft`/`recentlyDeletedDays`. Keine neue Schnittstelle.
+  - `tests/abgleich.mjs`: Fall 24 und die Gegenprobe `abgleich:24`.
+  - `tests/ablauf.mjs`:
+    - `checkRecentlyDeleted` hat den neuen Teil ‚Wiederherstellen und Abgleich‘.
+    - Die Stelle der Gegenprobe `zuletzt:frist` ist nachgezogen, weil die Fristrechnung umgezogen ist.
+  - Reiselogbuch `tests/ablauf-zuletzt-geloescht.mjs`: neuer Teil mit zwei Geräten über ‚Backup laden‘.
+  - Wortlaut R-7.10, R-9.3, 15.18 Fall 2 und Fall 24, 15.24 eingetragen; `tests/README.md` in beiden Repos.
+  - `index.html` ist unverändert.
+- Geprüft:
+  - `abgleich-regeln` grün in Chromium und WebKit (je ~1 s).
+  - `ablauf-zuletzt-geloescht` grün: Chromium 2:49, WebKit 2:54.
+  - Gegenprobe `abgleich:24` rot (APD-152/T-1, T-2, T-3, T-5) in beiden Browsern.
+  - Rot gegen 4.71.1 mit 3.59.3:
+    - abgleich: APD-152/T-1, T-2, T-3, T-5, T-10 in beiden Browsern;
+    - App-Teil APD-152/T-8 (6 Meldungen);
+    - der neue Teil von `checkRecentlyDeleted` (metaAt).
+    - APD-152/T-4, T-6 und T-11 sind gegen alt grün, wie erwartet.
+- Für das CHANGELOG:
+  - APD-152/T-1 bis T-6, T-10, T-11: `abgleich.mjs` Fall 24 (`abgleich-regeln`).
+  - APD-152/T-7: Fälle 1–23 und RLB-126/T-10 grün.
+  - APD-152/T-4, T-8: `ablauf-zuletzt-geloescht`.
+  - APD-152/T-9: Gegenprobe `abgleich:24`.
+  - AD-Bean: `createSync` (Option `recentlyDeleted`, erweitertes Verhalten).
+
+**B. APD-154 – Drehprüfung kennt ‚beside‘**
+- Geändert:
+  - `tests/hig.mjs`:
+    - `rotate` misst Menü und Sprechblase neben einer Kachel der Seitenleiste am iPad: daneben oben bündig bzw. unten bündig über der Backup-Kachel; ohne Platz daneben linksbündig darunter bzw. darüber.
+    - ‚Sichtbar‘ heißt im sichtbaren Teil der Liste.
+    - Verglichen wird mit der Lage vor dem ersten Drehen: Kachel ganz sichtbar, Liste steht.
+    - Neu `sideTopKeep`: topKeep auch für die Seitenleiste, automatisch in measure, einmal je Liste.
+    - Neue Gegenproben `ROTATE_COUNTERCHECKS` (drehen:beside, drehen:oben).
+  - Reiselogbuch `tests/hig.mjs`:
+    - `sideMany` am iPad mit 14 Reiselogbüchern und 14 gelöschten; damit wird die Sprechblase ‚Endgültig löschen‘ am iPad mit Drehen gemessen.
+    - Gegenprobe drehen:springt mit der Stelle in `sideRestore`.
+    - Bei drehen:* läuft nur dieser Teil.
+  - Wortlaut der Spalte Prüfung bei R-8.1 eingetragen; READMEs ergänzt.
+- Geprüft:
+  - drehen:beside rot (‚nicht neben der Kachel‘), drehen:oben rot (‚nicht oben bündig mit der Kachel‘), drehen:springt rot (‚in der Seitenleiste steht oben ein anderer Eintrag‘), je Chromium.
+  - Rot gegen 3.59.0 (Kopie mit 4.71.0): APD-154/T-7, T-8 (mit der Meldung von T-5) und T-1 (Liste springt); T-6 rot, wenn `sideTopKeep` direkt aufgerufen wird. RLB-128 ist in 3.59.x behoben, deshalb habe ich gegen 3.59.0 geprüft und zusätzlich mit der Gegenprobe springt.
+  - `hig` einzeln: in allen Teilen mit `sideMany` steht nur der Fund aus Offen 1, in Chromium (hell, dunkel, hell Bedienungshilfen, Text 14) und WebKit (hell, dunkel); je ~4:30. Text 33 und Text 53 sind grün, seit `sideMany` dort nicht mehr läuft (Offen 2).
+- Für das CHANGELOG:
+  - APD-154/T-1 bis T-5 und T-8: `hig` – `rotate`.
+  - APD-154/T-6, T-7: `hig` – `sideTopKeep`.
+  - APD-154/T-9, T-10: drehen:beside, drehen:oben.
+  - APD-154/T-11: drehen:springt.
+  - AD-Bean: keine, weil nur Prüfungen.
+
+**C. APD-153 – Gegenprobe W-97 und `checkGegenproben`**
+- Geändert:
+  - `tests/ablauf.mjs`: W-97 sucht `gap: 11, margin: 11,`; die Tabellen sind exportiert.
+  - `tests/doku.mjs`: neu `checkGegenproben`. Es prüft alle Tabellen mit Stellen in ui.js bzw. design.css darauf, dass jede Stelle genau einmal im Arbeitsstand `v5/` steht. Dazu die Gegenprobe `schema:APD-153/T-2`.
+  - Reiselogbuch `tests/doku-regeln.mjs`: ruft `checkGegenproben` im Vorlauf auf.
+  - `checkGegenproben` fand eine weitere tote Gegenprobe: `pruefseite:listeRueckt` traf seit 4.68.0 nichts mehr. Berichtigt in `tests/pruefseite.mjs`, mit einer zweiten Stelle; sie wird jetzt rot mit R-4.2 APD-143/L-1.
+  - Zusammenarbeit 0 Nr. 2: der Wortlaut fehlte, ich habe ihn wörtlich eingetragen (Zeile 87–89).
+- Geprüft:
+  - `checkGegenproben` grün; `schema:APD-153/T-2` rot (W-97).
+  - wischen:W-97 macht W-92 rot: Chromium 14:09, WebKit 14:46.
+  - `lauf-selbsttest` grün (0:41).
+- Für das CHANGELOG:
+  - APD-153/T-1: wischen:W-97.
+  - APD-153/T-2: `checkGegenproben` und `schema:APD-153/T-2`.
+  - APD-153/T-3: `doku-regeln` im Vorlauf.
+  - AD-Bean: keine, weil nur Prüfungen.
+
+**Sammellauf:** `--alle --nur abgleich-regeln,ablauf-abgleich,ablauf-abgleich-faelle,ablauf-zuletzt-geloescht,ablauf-verwerfen-abgleich,ablauf-seitenleiste-kontextmenue,ablauf-seitenleiste-drehen,ablauf-wischen,bausteine-pruefseite,schnittstelle-regeln`: alle 41 Läufe grün in 18:13, Chromium und WebKit. Er war vor dem Abbruch schon fertig, nicht abgebrochen; ich habe ihn deshalb nicht wiederholt.
+
+**Offen**
+1. **Fehler im Reiselogbuch (RLB), nicht behoben, weil nicht mein Auftrag:**
+   - Ablauf: am iPad hoch in ‚Zuletzt gelöscht‘ erst Kontextmenü und Sprechblase an der obersten Kachel öffnen und drehen. Danach ein Kontextmenü an der untersten Kachel öffnen und nach quer drehen.
+   - Ergebnis: die Liste hält oben z2, die Kachel liegt außerhalb der Liste, das Menü bleibt offen. Das verletzt R-8.1 und 15.6.
+   - Nachgestellt in Chromium und WebKit: `scratchpad/a4/dbg/t3e.mjs`.
+   - Folge: `hig` ist in allen Teilen mit `sideMany` rot. Die Hauptsitzung entscheidet: App berichtigen oder den Schritt APD-154/T-3 in `sideMany` herausnehmen.
+2. **Große Schrift:** Bei Text 33 und 53 meldete `sideMany` dass die Liste anders steht (z4 statt z3) und die Kachel nicht ganz sichtbar ist; bei AX5 quer schlägt das lange Drücken fehl.
+   - `sideMany` läuft deshalb vorerst nur ohne PRUEF_TEXT, und APD-154/T-4 (kein Platz daneben) ist nicht abgedeckt.
+   - `sideStands` erlaubt bei hohen Kacheln jetzt, dass ihr Anfang 0–8 px unter dem Listenkopf steht.
+3. **Wortlaut 0 Nr. 2:** Er nennt wörtlich `v4/`; geprüft wird im Arbeitsstand `v5/`. Soll das ‚v5/‘ (oder ‚Arbeitsstand‘) heißen?
+4. **Alte Nummern:** `doku-regeln` meldet in `arbeit/APD-149 0011 Berichte Hilfsagenten.md` alte Nummern (APD-78/S-2, z. B. Zeile 26 und 43). Das gehört zur Hauptsitzung, die Datei ist unverändert. Sonst nur die bekannten Fehler der Hauptsitzung (Version 3.21.0 in der README und im PROMPT, CHANGELOG /0).
+5. **Tote Gegenproben `PRUEF_V=alt`** (Reiselogbuch `ablauf-feld-cursor`, `regeln-ablauf`): `checkGegenproben` sieht sie nicht, weil es nur die AppDesign-Tabellen prüft. Unverändert.
+6. **Nicht geändert:** `ablauf-abgleich-faelle` hat keinen Fall 24, weil der Vorschlag ihn dort nicht vorsieht.
+7. **Notizordner:** Die Hilfskopien `scratchpad/a4/alt/` (3.59.3) und `alt359/` (3.59.0) liegen dort, nicht im Repo.
+
+**Fassung:** `node werkzeug/veroeffentlichen.mjs fassung` ist zuletzt gelaufen; danach hat sich in AppDesign nichts mehr geändert.
