@@ -21,7 +21,7 @@ Berichte `arbeit/APD-149 0011 Berichte Hilfsagenten.md`, Entscheidungen `arbeit/
 - **Werkzeug und Prüfungen auf den Arbeitsstand:** `veroeffentlichen.mjs` setzt die Version in `v5/` (`v4/` bleibt unberührt), `fassung` kopiert aus `v5/`; `arbeitsOrdner()` in `pruefseite.mjs`, `katalog.mjs`, `doku.mjs`, `schnittstelle.mjs`; `version.mjs` simuliert die ältere `ui.js` mit `AD_VERSION = '0.0.0'`.
 - **Regeln (Wortlaut freigegeben, APD-145/J-3):** R-1.14 ‚Schnittstelle von ui.js – Namensraum `AD`‘, R-1.13 (Anlegen mit `AD.create<Kennung>(…)`), Designrichtlinie 14 und 15, R-10.3, R-10.9, alte Namen an allen Stellen ersetzt; `CLAUDE.md` 2.15.0; `README.md` mit Dateitabelle `v5/`.
 - **Prüfungen:** neu `tests/schnittstelle.mjs` – `checkSchnittstelle` (APD-145/T-1 bis T-7: nur `AD` global, `AD` gegen die Liste, App, Vorlage und Prüfdateien nur `AD.<Name>`, Namen englisch, alte Namen weg), Gegenprobe `--gegenprobe schnittstelle` (global, fehlt, ohneAD, englisch); APD-145/T-8 `checkSpeicherAlt` (`start.mjs`) und `checkBackupAlt` (`backup.mjs`) mit der Vorlage `alt-3.59.3.json` (nur erfundene Daten); APD-145/T-9 bis T-12 `version.mjs`, `katalog.mjs`, `pruefseite.mjs`, `veroeffentlichen-selbsttest.mjs`. Rot gegen 4.71.1 mit Reiselogbuch 3.59.3: APD-145/T-1, T-2, T-3, T-4, T-6, T-7.
-- AD-Bean: keine neue; alle Beans werden unter `AD` angelegt (`AD.createSync` …), Katalog und Liste 15 ziehen mit (R-1.13).
+- AD-Bean: keine, weil keine neue Bean dazukommt; alle Beans werden unter `AD` angelegt (`AD.createRecentlydeleted` …), Katalog und Liste 15 ziehen mit (R-1.13).
 
 **APD-149 – Beans `presentation` und `commands`, Beans im Entwurf im Katalog** (Nutzer 26.11.2026, Sitzung 0162; Testfall-Liste APD-149/S-1 bis S-18 und L-1 bis L-4 freigegeben 27.11.2026, Sitzung
 AppDesign 0008; APD-149/J-1 Wortlaut freigegeben 26.11.2026, Sitzung AppDesign 0001; APD-149/J-5 und J-7).
@@ -52,7 +52,7 @@ Wortlaut freigegeben 27.11.2026, Sitzung Reiselogbuch 0168 – `arbeit/0168 Punk
 - **Hinweis `keptDeleted`:** ‚Zurückholen in ‚Zuletzt gelöscht‘ → ‚Wiederherstellen‘ (noch N Tage)‘ (APD-152/T-10, T-11); die Frist liefert die Bean `recentlydeleted` über innere Helfer, keine neue Schnittstelle.
 - **Regeln (Wortlaut freigegeben):** R-7.10, R-9.3, 15.18 Fall 2 und Fall 24, 15.24.
 - **Prüfungen:** `tests/abgleich.mjs` Fall 24 (APD-152/T-1 bis T-6, T-10, T-11) mit Gegenprobe `abgleich:24` (APD-152/T-9); `checkRecentlyDeleted` Teil ‚Wiederherstellen und Abgleich‘; Stelle der Gegenprobe `zuletzt:frist` nachgezogen. Rot gegen 4.71.1: APD-152/T-1, T-2, T-3, T-5, T-10.
-- AD-Bean: `createSync` (Option `recentlyDeleted`, erweitertes Verhalten).
+- AD-Bean: keine, weil `createSync` keine AD-Bean der Liste 15 ist – erweitertes Verhalten der Option `recentlyDeleted`, die Frist kommt aus der Bean `recentlydeleted` (innere Helfer, keine neue Schnittstelle).
 
 **APD-153 – Korrektur: Gegenprobe APD-30/W-97 und Wache für die Stellen der Gegenproben** (Aufgefallen Punkt 2 aus `arbeit/0167 Bericht 4.71.0 – 3.59.0.md`; Testfall-Liste
 APD-153/T-1 bis T-3 und Wortlaut 0 Nr. 2 freigegeben 27.11.2026, Sitzung Reiselogbuch 0168 – `arbeit/0168 Aufgefallen Punkt 2.md`; APD-149/E-4).
