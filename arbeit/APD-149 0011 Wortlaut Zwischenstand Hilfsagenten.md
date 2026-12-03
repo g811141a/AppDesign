@@ -27,3 +27,12 @@
 - Der Abschnitt ‚Zwischenstand sichern‘ steht in den gemeinsamen Regeln der Aufträge.
 - Hilfsagent 3 (APD-151) hält sich ab sofort daran, und für den letzten Auftrag (APD-152, APD-154, APD-153) gilt er auch.
 - **Freigegeben** (Nutzer 28.11.2026, Sitzung AppDesign 0011, im Fenster: „Ja, übernehmen“), eingetragen in Zusammenarbeit 3.21.0.
+
+## Nachtrag 03.12.2026: Erinnerung zur Rücksetzzeit
+
+- Anlass: Hilfsagent 3 stand nach der Rücksetzung der 5-Stunden-Grenze (13:00 UTC) still, bis der Nutzer schrieb – Claude wird nur durch Ereignisse geweckt.
+- Neu am Ende von 0 Nr. 30, vor ‚Prüfung: Selbstkontrolle.‘:
+
+> Nennt der Abbruch eine Rücksetzzeit, legt Claude sofort eine Erinnerung (`send_later`) auf diese Zeit plus 5 min an und setzt den Hilfsagenten dann ohne Rückfrage fort.
+
+- **Freigegeben** (Nutzer 03.12.2026, Sitzung AppDesign 0011: „Ja, so in 0 Nr. 30 übernehmen“), eingetragen in Zusammenarbeit 3.21.0.
