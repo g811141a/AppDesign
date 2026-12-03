@@ -166,10 +166,13 @@ export function masseStile() {
     if (+cs(e).fontWeight !== 400) R('R-3.8', `‚Abbrechen‘ Schrift ${cs(e).fontWeight} statt normal (400)`); });
   // R-4.8 Fensterbreite (iPad und iPhone, hoch und quer – seit 5.0.0 auch im iPhone-Aufbau, APD-151; bis 4.71.1 war das Fenster dort ein Blatt): höchstens
   // 90 % und mindestens 480 px (wächst mit der Textgröße, schmaler nur, wenn der Bildschirm es verlangt); Erfassung und Vorschau (dialog.wide) bis 1100 px.
-  // Meldungen (#msg) sind kleine Fenster (R-4.3).
+  // Meldungen (#msg) sind kleine Fenster (R-4.3). Seit 5.0.0 (APD-151, R-1.7): ‚schmaler, wenn der Bildschirm es verlangt‘ heißt auch: links und rechts bleibt
+  // das Fenster außerhalb der sicheren Ränder (iPhone quer: Aussparung), mindestens 12 px
+  const frei = (() => { const pr = document.body.appendChild(document.createElement('i')); pr.style.cssText = 'position:fixed;visibility:hidden;padding:0 var(--safe-right) 0 var(--safe-left)';
+    const c = cs(pr), n = Math.max(12, parseFloat(c.paddingLeft) || 0, parseFloat(c.paddingRight) || 0); pr.remove(); return innerWidth - 2 * n; })();
   document.querySelectorAll('dialog[open]:not(#msg):not(.blatt-geist)').forEach(d => {
     if (!vis(d)) return;
-    const w = d.getBoundingClientRect().width, W = innerWidth, min = Math.min(Math.max(480, 480 * fBody), 0.9 * W), wo = `Fenster ‚${name(d.querySelector('h3') || d)}‘`;
+    const w = d.getBoundingClientRect().width, W = innerWidth, min = Math.min(Math.max(480, 480 * fBody), 0.9 * W, frei), wo = `Fenster ‚${name(d.querySelector('h3') || d)}‘`;
     if (d.classList.contains('wide')) { if (w > 1100.5) R('R-4.8', `${wo} (Erfassung/Vorschau) ${r1(w)} px breit statt höchstens 1100`); }
     else if (w > 0.9 * W + 0.6) R('R-4.8', `${wo} ${r1(w)} px breit statt höchstens 90 % (${r1(0.9 * W)})`);
     if (w < min - 0.6) R('R-4.8', `${wo} ${r1(w)} px breit statt mindestens ${r1(min)}`);

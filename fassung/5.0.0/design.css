@@ -808,6 +808,11 @@ html.phone body { padding-top: var(--pnav-h, 60px); }
    bleibt groß. .blatt-geist = Abbild beim Schließen. Bis 4.71.1 war das Fenster am iPhone ein Blatt (APD-61 Teil 2): bildschirmbreit von knapp unter
    der Statusleiste bis unten, oben 26 px rund, die Seite wich verkleinert zurück (html.blatt-zurueck). Am iPhone bleibt die Kopfzeile kompakt (15.17). */
 html.blatt #dlg::backdrop { background: transparent; }
+/* R-1.7 (seit 5.0.0, APD-151): am iPhone bleibt das Fenster außerhalb der Aussparung und der sicheren Ränder (quer 62 px) – höchstens so breit, dass links
+   und rechts gleich viel Rand bleibt, mindestens 12 px (R-4.8: schmaler nur, wenn der Bildschirm es verlangt) */
+html.phone dialog#dlg { --dlg-frei: calc(100vw - 2 * max(12px, var(--safe-left), var(--safe-right)));
+  min-width: min(max(480px, calc(480px * var(--f-body))), 90vw, var(--dlg-frei)); max-width: min(90vw, var(--dlg-frei)); }
+html.phone dialog#dlg.wide { width: min(1100px, var(--dlg-frei)); max-width: none; }
 .blatt-schleier { position: fixed; inset: 0; z-index: 45; background: #000; opacity: 0; pointer-events: none; display: none; }
 html.blatt .blatt-schleier { display: block; }
 .blatt-geist { z-index: 46; pointer-events: none; overflow: hidden; }

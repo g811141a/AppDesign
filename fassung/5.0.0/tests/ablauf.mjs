@@ -2022,8 +2022,9 @@ export async function checkSheet(p, { open, change = null, field = null, ok = nu
     const seite = [document.getElementById('app'), document.getElementById('side')].filter(e => e && e.getClientRects().length && getComputedStyle(e).position === 'fixed');
     const t = cs.translate && cs.translate !== 'none' ? parseFloat(cs.translate.split(' ')[1]) || 0 : 0;
     const probe = document.body.appendChild(document.createElement('i'));
-    probe.style.cssText = 'position:fixed;visibility:hidden;padding:var(--safe-top) 0 var(--safe-bottom);background-color:var(--dlg-bg)';
-    const pc = getComputedStyle(probe), soll = pc.backgroundColor, safeTop = parseFloat(pc.paddingTop) || 0, safeBottom = parseFloat(pc.paddingBottom) || 0; probe.remove();
+    probe.style.cssText = 'position:fixed;visibility:hidden;padding:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);background-color:var(--dlg-bg)';
+    const pc = getComputedStyle(probe), soll = pc.backgroundColor, safeTop = parseFloat(pc.paddingTop) || 0, safeBottom = parseFloat(pc.paddingBottom) || 0;
+    const seitlich = Math.max(12, parseFloat(pc.paddingLeft) || 0, parseFloat(pc.paddingRight) || 0); probe.remove();
     // leerer Platz unter dem Inhalt: Unterkante des letzten Elements (mit Rand) bis zur Unterkante des Inhalts (ohne Innenabstand)
     let leer = 0;
     if (body && d.open) {
@@ -2037,7 +2038,7 @@ export async function checkSheet(p, { open, change = null, field = null, ok = nu
       radien: ['TopLeft', 'TopRight', 'BottomLeft', 'BottomRight'].map(k => parseFloat(cs[`border${k}Radius`]) || 0), wide: d.classList.contains('wide'),
       phone: H.classList.contains('phone'), blatt: H.classList.contains('blatt'), faehrt: H.classList.contains('blatt-faehrt'),
       zurueck: H.classList.contains('blatt-zurueck') || seite.some(e => { const s = getComputedStyle(e).scale; return s && s !== 'none' && parseFloat(s) < 0.99; }),
-      sichtbar, h: innerHeight, w: innerWidth, oben: Math.max(10, safeTop), unten: Math.max(10, kb ? 0 : safeBottom), kb, leer,
+      sichtbar, h: innerHeight, w: innerWidth, frei: innerWidth - 2 * seitlich, oben: Math.max(10, safeTop), unten: Math.max(10, kb ? 0 : safeBottom), kb, leer,
       rollt: body ? body.scrollHeight > body.clientHeight + 1 : false, kopfTop: kopf ? Math.round(kopf.top - o) : null,
       pop: [...document.querySelectorAll('.pop button')].map(b => b.textContent.trim()), geist: !!document.querySelector('.blatt-geist'),
       bg: cs.backgroundColor, soll, quer: matchMedia('(orientation: landscape) and (max-height: 500px)').matches,
@@ -2101,8 +2102,9 @@ export async function checkSheet(p, { open, change = null, field = null, ok = nu
     const M = l.phone && l.quer ? 'M-10' : 'M-1';   // APD-151/M-10: iPhone quer
     if (!mitte(l)) E(`${nr('D-1', M)} ${was}: das Fenster steht nicht in der Mitte des sichtbaren Bereichs bzw. nicht ganz darin (${text(l)}, Rand oben ${l.oben}, unten ${l.unten} px)`);
     if (!l.rollt && l.leer > 4) E(`${nr('', M)} ${was}: das Fenster ist höher als sein Inhalt (${l.leer} px leer unter dem Inhalt, ${text(l)})`);
-    const min = Math.min(Math.max(480, 480 * l.fBody), 0.9 * l.w);
-    if (l.wide ? l.width > Math.min(1100, l.w - 24) + 1 : l.width > 0.9 * l.w + 1 || l.width < min - 1) E(`${nr('', M)} ${was}: das Fenster ist ${l.width} px breit – R-4.8: ${l.wide ? `höchstens ${Math.min(1100, l.w - 24)}` : `${Math.round(min)} bis ${Math.round(0.9 * l.w)}`} px bei ${l.w} px`);
+    // R-4.8; schmaler, wenn der Bildschirm es verlangt – auch außerhalb der sicheren Ränder (R-1.7, iPhone quer), mindestens 12 px Rand
+    const min = Math.min(Math.max(480, 480 * l.fBody), 0.9 * l.w, l.frei), max = l.wide ? Math.min(1100, l.frei) : Math.min(0.9 * l.w, l.frei);
+    if (l.width > max + 1 || (!l.wide && l.width < min - 1)) E(`${nr('', M)} ${was}: das Fenster ist ${l.width} px breit – R-4.8: ${l.wide ? `höchstens ${Math.round(max)}` : `${Math.round(min)} bis ${Math.round(max)}`} px bei ${l.w} px (frei ${l.frei} px)`);
     if (!l.radien.every(x => x >= 12)) E(`${nr('', M)} ${was}: das Fenster hat nicht rundum runde Ecken (${l.radien.join(' ')} px)`);
     if (Math.abs(l.schleier - 0.35) > 0.02) E(`${nr('D-1', M)} ${was}: Abdunkelung ${l.schleier} statt 0,35`);
     if (!/rgba\(0, 0, 0, 0\)|transparent/.test(l.backdrop)) E(`${nr('D-1')} ${was}: ::backdrop dunkelt zusätzlich ab (${l.backdrop})`);
