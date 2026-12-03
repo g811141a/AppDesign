@@ -382,6 +382,49 @@ export function dateinameFehler(n) {
   return f.map(x => 'R-10.7 ' + x);
 }
 
+// R-8.1 (seit 5.0.0, APD-154): Lage der Liste der Seitenleiste – scrollTop, Rollweg, oberster sichtbarer Eintrag (data-id) und sein Abstand zur
+// Oberkante der Liste; sichtbar ist der Teil zwischen Listenkopf und Backup-Kachel (bzw. Offline-Zeile). Mit sel die Kachel: sichtbarer Teil (teil, px),
+// ganz sichtbar (ganz; bei großer Schrift genügt ihr Anfang), Abstand ihrer Unterkante zum Ende des sichtbaren Teils (luecke); mit id: ob dieser
+// Eintrag ganz sichtbar ist (vorSichtbar). Läuft in der Seite: p.evaluate(sideListState, [sel, id]); ohne Liste null.
+export function sideListState([sel, id] = []) {
+  const k = sel ? document.querySelector(sel) : null, l = k ? k.closest('#side .side-list') : document.querySelector('#side .side-list');
+  if (!l || !l.clientHeight || !l.getClientRects().length) return null;
+  const lr = l.getBoundingClientRect(), f = l.closest('#side')?.querySelector('.side-foot .bhint, .side-foot .offl:not([hidden])')?.getBoundingClientRect();
+  const unten = Math.min(lr.bottom, f && f.height ? f.top : lr.bottom);
+  const rows = [...l.querySelectorAll('[data-id]')].filter(r => r.getClientRects().length);
+  const oben = rows.find(r => r.getBoundingClientRect().bottom > lr.top + 1);
+  const ganz = b => b.top >= lr.top - 1 && (b.bottom <= unten + 1 || (b.height > unten - lr.top - 12 && b.top < unten - 40));
+  const kb = k?.getBoundingClientRect(), vor = id ? rows.find(r => r.dataset.id === id) : null;
+  return { top: Math.round(l.scrollTop), max: Math.round(l.scrollHeight - l.clientHeight), n: rows.length, oben: oben?.dataset.id || null,
+    ab: oben ? Math.round(oben.getBoundingClientRect().top - lr.top) : 0, listeOben: lr.top, unten, fussOben: f && f.height ? f.top : null, fussRechts: f && f.height ? f.right : null,
+    kachel: kb && k.getClientRects().length ? { teil: Math.min(kb.bottom, unten) - Math.max(kb.top, lr.top), ganz: ganz(kb), luecke: Math.round(unten - kb.bottom) } : null,
+    vorSichtbar: !!vor && ganz(vor.getBoundingClientRect()) };
+}
+// R-8.1 (APD-154/T-6 bis T-8, T-11): die Liste steht nach dem Drehen wie vor dem ersten Drehen – oben derselbe Eintrag im selben Abstand (±2 px);
+// nur in der anderen Lage (nicht der Ausgangslage) und nur, wenn der Rollweg dort nicht reicht: Liste am Ende, der vorige oberste Eintrag sichtbar;
+// mit offenem Menü an einer Kachel darf die Liste nur so weit rücken, dass die Kachel sichtbar ist (luecke 0 bis 8 px)
+const sideStands = (vor0, nach, ausgang, { idOnly = false } = {}) => !vor0 || !nach || (nach.oben === vor0.oben && (idOnly || Math.abs(nach.ab - vor0.ab) <= 2))
+  || (!ausgang && nach.top >= nach.max - 2 && nach.vorSichtbar)
+  || (nach.kachel && nach.top > vor0.top && nach.kachel.luecke >= 0 && nach.kachel.luecke <= 8);
+// Gegenproben der Drehprüfung (APD-154/T-9, T-10): PRUEF_GEGENPROBE=drehen:beside (Menü bzw. Sprechblase steht unter der Kachel statt daneben) bzw.
+// drehen:oben (30 px tiefer als die Kachel) – rotateCountercheck(p) vor dem Laden der Seite schleust den Fehler in die Prüfkopie von ui.js ein (die Stelle
+// in placeAt, Zweig ‚beside‘); rotate muss mit ‚nicht neben der Kachel‘ bzw. ‚nicht oben bündig mit der Kachel‘ rot werden.
+export const ROTATE_COUNTERCHECKS = {
+  beside: ['    top = Math.max(T, Math.min(r.top, bottom - el.offsetHeight));\n  } else {', "    top = r.bottom + 8; align = 'left';\n  } else {"],
+  oben: ['    top = Math.max(T, Math.min(r.top, bottom - el.offsetHeight));\n  } else {', '    top = Math.max(T, Math.min(r.top, bottom - el.offsetHeight)) + 30;\n  } else {'],
+};
+export async function rotateCountercheck(p) {
+  const m = /^drehen:(beside|oben)$/.exec(process.env.PRUEF_GEGENPROBE || ''), g = m && ROTATE_COUNTERCHECKS[m[1]];
+  if (!g) return false;
+  const [alt, neu] = g, { readFileSync } = await import('node:fs');
+  await p.route(/\/(fassung\/\d+\.\d+\.\d+|v\d+)\/ui\.js(\?.*)?$/, r => {
+    const text = readFileSync(decodeURIComponent(new URL(r.request().url()).pathname), 'utf8');
+    if (text.split(alt).length !== 2) throw new Error(`Gegenprobe drehen:${m[1]}: Stelle in ui.js nicht gefunden`);
+    return r.fulfill({ body: text.replace(alt, neu), contentType: 'text/javascript' });
+  });
+  return true;
+}
+
 export function createCheck({ skipTargets = [] } = {}) {
 const found = new Map(), icons = new Map();
   let rotating = false;
@@ -393,22 +436,58 @@ const found = new Map(), icons = new Map();
   
   // R-8.1: Ein offenes Menü (mit Untermenü) bzw. eine Sprechblase bleibt beim Drehen (quer ↔ hoch) an ihrer
   // Schaltfläche: darunter, an ihr ausgerichtet, ganz sichtbar; das Untermenü neben seinem Eintrag. Danach zurückdrehen.
+  // Seit 5.0.0 (APD-154/T-1 bis T-5, T-8): an einer Kachel der Seitenleiste am iPad (placeAt ‚beside‘) steht es daneben – links bei rechter Rand der
+  // Kachel − 40 px (höchstens bis zum rechten Rand), oben bündig mit der Kachel (±2 px), passt es nicht, unten bündig über der Backup-Kachel (nie über
+  // den oberen Rand, sein Inhalt rollt); ohne Platz daneben linksbündig darunter bzw. darüber; immer ganz sichtbar und über der Backup-Kachel. ‚Sichtbar‘
+  // heißt im sichtbaren Teil der Liste (zwischen Listenkopf und Backup-Kachel): ist die Kachel dort nicht mehr, ist das Menü zu und die Sprechblase steht
+  // mittig und ganz sichtbar. Verglichen wird mit der Lage vor dem ersten Drehen: war die Kachel ganz sichtbar, bleibt sie es, und die Liste steht
+  // (sideStands). Gegenproben: rotateCountercheck (ROTATE_COUNTERCHECKS).
   const rotate = async (p, anchorSel, where) => {
     const vp = p.viewportSize();
+    const beside = await p.evaluate(sel => { const a = document.querySelector(sel);
+      return !!a && !document.documentElement.classList.contains('phone') && !!a.closest('#side .side-list') && !!document.querySelector('.menu.kontext:not(.submenu), .pop'); }, anchorSel);
+    const vor0 = beside ? await p.evaluate(sideListState, [anchorSel, null]) : null;
     for (const size of [{ width: vp.height, height: vp.width }, vp]) {
       await p.setViewportSize(size); await p.waitForTimeout(700);
-      const bad = await p.evaluate(sel => {
+      const st = beside ? await p.evaluate(sideListState, [anchorSel, vor0?.oben]) : null;
+      const bad = await p.evaluate(([sel, beside, st, vor0]) => {
         const out = [], a = document.querySelector(sel), m = document.querySelector('.menu:not(.submenu), .pop'), s = document.querySelector('.menu.submenu');
         const inside = r => r.top >= -1 && r.left >= -1 && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1;
+        // APD-154/T-5: neben einer Kachel der Seitenleiste zählt nur der sichtbare Teil der Liste
+        const da = a && a.getClientRects().length && (!beside || (st?.kachel && st.kachel.teil > 1));
         // Ist die Schaltfläche nach dem Drehen nicht mehr zu sehen (z. B. Seitenleiste ausgeblendet), muss das Menü zu sein.
-        // Eine Abfrage (Sprechblase) bleibt dann offen und muss ganz zu sehen sein.
-        if (!a || !a.getClientRects().length) return !m ? [] : m.classList.contains('pop') ? (inside(m.getBoundingClientRect()) ? [] : ['Sprechblase ohne Schaltfläche nicht ganz sichtbar']) : ['Menü offen, obwohl seine Schaltfläche nach dem Drehen nicht mehr zu sehen ist'];
+        // Eine Abfrage (Sprechblase) bleibt dann offen und muss ganz zu sehen sein (neben einer Kachel: mittig).
+        if (!da) {
+          if (!m) return [];
+          const r = m.getBoundingClientRect(), mittig = !beside || Math.abs(r.left + r.width / 2 - innerWidth / 2) <= 2;
+          return m.classList.contains('pop') ? (inside(r) && mittig ? [] : [`Sprechblase ohne ${beside ? 'sichtbare Kachel nicht mittig und' : 'Schaltfläche nicht'} ganz sichtbar`])
+            : [beside ? 'Menü offen, obwohl seine Kachel nach dem Drehen nicht mehr im sichtbaren Teil der Liste steht' : 'Menü offen, obwohl seine Schaltfläche nach dem Drehen nicht mehr zu sehen ist'];
+        }
         if (!m) return ['Menü bzw. Sprechblase nach dem Drehen verschwunden'];
         const mr = m.getBoundingClientRect();
         if (!inside(mr)) out.push('Menü bzw. Sprechblase nach dem Drehen nicht ganz sichtbar');
-        {
-          const ar = a.getBoundingClientRect();
-          if (!a.classList.contains('on')) out.push('aufrufende Schaltfläche nach dem Drehen nicht mehr blau');
+        const ar = a.getBoundingClientRect();
+        if (!a.classList.contains('on')) out.push('aufrufende Schaltfläche nach dem Drehen nicht mehr blau');
+        if (beside) {
+          const g = typeof AD === 'object' && typeof AD.popoverMargins === 'function' ? AD.popoverMargins() : { L: 12, R: 12, T: 12, B: 12 };
+          const left0 = Math.max(g.L, Math.min(ar.right - 40, innerWidth - mr.width - g.R)), rollt = getComputedStyle(m).overflowY === 'auto';
+          const fuss = st.fussOben !== null, R = x => Math.round(x);
+          if (innerWidth - (ar.right - 40) - g.R >= mr.width - 1) {
+            // daneben, oben bündig – passt es nicht, unten bündig über der Backup-Kachel (APD-154/T-1 bis T-3)
+            const bottom = fuss && left0 < st.fussRechts ? st.fussOben - 12 : innerHeight - g.B, soll = Math.max(g.T, Math.min(ar.top, bottom - mr.height));
+            if (Math.abs(mr.left - left0) > 2) out.push(`Menü bzw. Sprechblase nach dem Drehen nicht neben der Kachel (links ${R(mr.left)} statt ${R(left0)} px)`);
+            if (Math.abs(mr.top - soll) > 2) out.push(soll >= ar.top - 2 ? `Menü bzw. Sprechblase nach dem Drehen nicht oben bündig mit der Kachel (oben ${R(mr.top)} statt ${R(ar.top)} px)`
+              : `Menü bzw. Sprechblase nach dem Drehen nicht unten bündig über der Backup-Kachel (oben ${R(mr.top)} statt ${R(soll)} px)`);
+            if (mr.bottom > bottom + 2) out.push(`Menü bzw. Sprechblase nach dem Drehen nicht über der Backup-Kachel (unten ${R(mr.bottom)} statt höchstens ${R(bottom)} px)`);
+          } else {
+            // kein Platz daneben: linksbündig darunter bzw. darüber, über der Backup-Kachel (APD-154/T-4)
+            const left = Math.max(g.L, Math.min(ar.left, innerWidth - mr.width - g.R)), bottom = fuss ? st.fussOben - 12 : innerHeight - g.B;
+            if (Math.abs(mr.left - left) > 2) out.push(`Menü bzw. Sprechblase nach dem Drehen nicht linksbündig an der Kachel (links ${R(mr.left)} statt ${R(left)} px)`);
+            if (!rollt && !(mr.top >= ar.bottom - 2 || mr.bottom <= ar.top + 2)) out.push('Menü bzw. Sprechblase nach dem Drehen nicht unter bzw. über der Kachel');
+            if (mr.bottom > bottom + 2) out.push(`Menü bzw. Sprechblase nach dem Drehen nicht über der Backup-Kachel (unten ${R(mr.bottom)} statt höchstens ${R(bottom)} px)`);
+          }
+          if (vor0?.kachel?.ganz && !st.kachel.ganz) out.push('Kachel nach dem Drehen nicht mehr ganz im sichtbaren Teil der Liste');
+        } else {
           if (ar.top < innerHeight / 2 && mr.top < ar.bottom) out.push('Menü nach dem Drehen nicht unterhalb der Schaltfläche');
           if (!(mr.right > ar.left - 1 && mr.left < ar.right + 1)) out.push('Menü nach dem Drehen nicht an der Schaltfläche ausgerichtet');
         }
@@ -418,7 +497,9 @@ const found = new Map(), icons = new Map();
           if (it) { const ir = it.getBoundingClientRect(); if (Math.abs(sr.top - Math.max(12, Math.min(ir.top, innerHeight - sr.height - 12))) > 2) out.push('Untermenü nach dem Drehen nicht neben seinem Eintrag'); }
         }
         return out;
-      }, anchorSel);
+      }, [anchorSel, beside, st, vor0]);
+      // APD-154/T-8: mit offenem Menü an einer Kachel steht die Liste wie vor dem ersten Drehen
+      if (beside && st && !sideStands(vor0, st, size === vp)) bad.push(`in der Seitenleiste steht oben ein anderer Eintrag (${st.oben} bei ${st.ab} px statt ${vor0.oben} bei ${vor0.ab} px wie vor dem ersten Drehen)`);
       for (const x of bad) note('Regel', `R-8.1 ${x} (${size.width}×${size.height})`, where);
     }
   };
@@ -472,6 +553,30 @@ const found = new Map(), icons = new Map();
       if (now !== before) note('Regel', `R-8.1 nach dem Drehen auf ${size.width}×${size.height} steht oben ein anderer Eintrag`, where);
     }
     await rolle(p, y0); await p.waitForTimeout(200);
+  };
+  // R-8.1 (seit 5.0.0, APD-154/T-6, T-7): topKeep auch für die Seitenleiste (iPad) – die Liste so gerollt, dass der gewählte Eintrag weggerollt ist
+  // (sonst auf 45 %), drehen (mit Zwischengröße) und zurück: oben steht derselbe Eintrag (data-id) wie vor dem ersten Drehen (sideStands). Einmal je
+  // Seite und Liste (Titel im Kopf der Seitenleiste, z. B. ‚Zuletzt gelöscht‘), wenn sie mehr als 3 Einträge hat und rollt.
+  const sideTopChecked = new WeakMap();
+  const sideTopKeep = async (p, where) => {
+    const vp = p.viewportSize(), turned = { width: vp.height, height: vp.width };
+    await p.addStyleTag({ content: '* { overflow-anchor: none !important; }' });
+    const setze = y => p.evaluate(y => { const l = document.querySelector('#side .side-list'); if (!l) return; l.scrollTop = y; l.dispatchEvent(new Event('scroll')); }, y);
+    const y0 = await p.evaluate(() => document.querySelector('#side .side-list')?.scrollTop || 0);
+    await setze(await p.evaluate(() => {
+      const l = document.querySelector('#side .side-list'), max = l.scrollHeight - l.clientHeight, cur = l.querySelector('.side-row.current');
+      const oben = cur ? cur.getBoundingClientRect().top - l.getBoundingClientRect().top + l.scrollTop : 0, h = cur?.offsetHeight || 0;
+      return [Math.round(max * 0.45), max, 0].find(y => !cur || oben + h <= y || oben >= y + l.clientHeight) ?? Math.round(max * 0.45);
+    }));
+    await p.waitForTimeout(300);
+    const vor0 = await p.evaluate(sideListState, [null, null]);
+    for (const [mid, size] of [[{ width: turned.width, height: vp.height }, turned], [{ width: vp.width, height: turned.height }, vp]]) {
+      await p.setViewportSize(mid); await p.waitForTimeout(60);
+      await p.setViewportSize(size); await p.waitForTimeout(700); await ruhe(p);
+      const nach = await p.evaluate(sideListState, [null, vor0?.oben]);
+      if (nach && !sideStands(vor0, nach, size === vp, { idOnly: true })) note('Regel', `R-8.1 nach dem Drehen auf ${size.width}×${size.height} steht in der Seitenleiste oben ein anderer Eintrag (${nach.oben} statt ${vor0.oben} wie vor dem ersten Drehen)`, where);
+    }
+    await setze(y0); await p.waitForTimeout(200);
   };
   // Misst die sichtbare, oberste Ebene (Menü/Sprechblase, sonst offenes Fenster, sonst Seite).
   // schnell (seit 4.13.0): nur messen, nicht drehen – für die Grundregeln nach jedem Schritt eines Ablauf-Tests (pruefe.mjs).
@@ -1006,6 +1111,14 @@ const found = new Map(), icons = new Map();
     if (!rotating && !topChecked.has(p) && await p.evaluate(([sel, R]) => { const r = eval(R); return document.querySelectorAll(sel).length > 3 && r.max > r.h && !document.querySelector('.menu, .pop, dialog[open]'); }, ['#app [data-day], #app [data-keep]', ROLL])) {
       topChecked.add(p); rotating = true; try { await topKeep(p, `${where} – oberster Eintrag gedreht`); } finally { rotating = false; }
     }
+    // R-8.1 automatisch (seit 5.0.0, APD-154/T-6, T-7): einmal je Seite und Liste der Seitenleiste (iPad), die rollt und mehr als 3 Einträge hat
+    if (!rotating) {
+      const liste = await p.evaluate(() => { const l = document.querySelector('#side .side-list');
+        return !document.documentElement.classList.contains('phone') && !!l && l.clientHeight > 0 && l.getClientRects().length && l.querySelectorAll('[data-id]').length > 3
+          && l.scrollHeight - l.clientHeight > 40 && !document.querySelector('.menu, .pop, dialog[open]') ? document.querySelector('#side .side-head h2')?.textContent.trim() || '-' : null; });
+      const done = sideTopChecked.get(p) || new Set();
+      if (liste !== null && !done.has(liste)) { done.add(liste); sideTopChecked.set(p, done); rotating = true; try { await sideTopKeep(p, `${where} – Seitenleiste oben gedreht`); } finally { rotating = false; } }
+    }
     // R-8.1 automatisch: ist ein Menü, Untermenü oder eine Sprechblase offen, wird jedes Mal gedreht (quer ↔ hoch) und zurück.
     if (!rotating) {
       const anchor = await p.evaluate(() => { const a = [...document.querySelectorAll('.on')].find(e => !e.closest('.menu, .pop, dialog') && e.getClientRects().length && document.querySelector('.menu, .pop'));
@@ -1220,5 +1333,5 @@ const found = new Map(), icons = new Map();
   };
   // seit 4.50.0 (APD-85 Teil 4): die bisherigen Funde als Liste (‚Art: Text‘) – für Prüfungen, die selbst messen und auswerten
   const funde = () => [...found.keys()];
-  return { measure, stays, shape, barStill, rotate, sideKeep, safe, note, report, checkText, funde };
+  return { measure, stays, shape, barStill, rotate, sideKeep, sideTopKeep, safe, note, report, checkText, funde };
 }
