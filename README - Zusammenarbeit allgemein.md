@@ -185,7 +185,8 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
     nächste Schritte, Prüfungen mit Ergebnis) und nach Änderungen an AppDesign `node werkzeug/veroeffentlichen.mjs fassung`. Danach kommen Commit und Push
     auf den Vorbereitungs- bzw. Arbeitszweig. Bricht ein Hilfsagent ab (z. B. an der Nutzungsgrenze), setzt Claude ihn fort (`SendMessage`), statt neu zu beginnen. Der Hilfsagent
     liest dann zuerst die Stand-Datei und `git status`. Nennt der Abbruch eine Rücksetzzeit, legt Claude sofort eine Erinnerung (`send_later`) auf diese Zeit
-    plus 5 min an und setzt den Hilfsagenten dann ohne Rückfrage fort. Prüfung: Selbstkontrolle.
+    plus 5 min an und setzt den Hilfsagenten dann ohne Rückfrage fort. Beim Start eines Hilfsagenten legt Claude zusätzlich alle 2 h eine Erinnerung
+    (`send_later`) an, solange er läuft; sie greift auch dann, wenn die Nutzungsgrenze Claude selbst blockiert. Prüfung: Selbstkontrolle.
 
 **F. Widerspruch**
 

@@ -397,15 +397,16 @@ export function sideListState([sel, id] = []) {
   const kb = k?.getBoundingClientRect(), vor = id ? rows.find(r => r.dataset.id === id) : null;
   return { top: Math.round(l.scrollTop), max: Math.round(l.scrollHeight - l.clientHeight), n: rows.length, oben: oben?.dataset.id || null,
     ab: oben ? Math.round(oben.getBoundingClientRect().top - lr.top) : 0, listeOben: lr.top, unten, fussOben: f && f.height ? f.top : null, fussRechts: f && f.height ? f.right : null,
-    kachel: kb && k.getClientRects().length ? { teil: Math.min(kb.bottom, unten) - Math.max(kb.top, lr.top), ganz: ganz(kb), luecke: Math.round(unten - kb.bottom) } : null,
+    kachel: kb && k.getClientRects().length ? { teil: Math.min(kb.bottom, unten) - Math.max(kb.top, lr.top), ganz: ganz(kb), luecke: Math.round(unten - kb.bottom), oben: Math.round(kb.top - lr.top) } : null,
     vorSichtbar: !!vor && ganz(vor.getBoundingClientRect()) };
 }
 // R-8.1 (APD-154/T-6 bis T-8, T-11): die Liste steht nach dem Drehen wie vor dem ersten Drehen – oben derselbe Eintrag im selben Abstand (±2 px);
 // nur in der anderen Lage (nicht der Ausgangslage) und nur, wenn der Rollweg dort nicht reicht: Liste am Ende, der vorige oberste Eintrag sichtbar;
-// mit offenem Menü an einer Kachel darf die Liste nur so weit rücken, dass die Kachel sichtbar ist (luecke 0 bis 8 px)
+// mit offenem Menü an einer Kachel darf die Liste nur so weit rücken, dass die Kachel sichtbar ist (unten luecke 0 bis 8 px; ist sie höher als der
+// sichtbare Teil – große Schrift –, ihr Anfang 0 bis 8 px unter dem Listenkopf)
 const sideStands = (vor0, nach, ausgang, { idOnly = false } = {}) => !vor0 || !nach || (nach.oben === vor0.oben && (idOnly || Math.abs(nach.ab - vor0.ab) <= 2))
   || (!ausgang && nach.top >= nach.max - 2 && nach.vorSichtbar)
-  || (nach.kachel && nach.top > vor0.top && nach.kachel.luecke >= 0 && nach.kachel.luecke <= 8);
+  || (nach.kachel && nach.top > vor0.top && nach.kachel.ganz && ((nach.kachel.luecke >= 0 && nach.kachel.luecke <= 8) || (nach.kachel.oben >= 0 && nach.kachel.oben <= 8)));
 // Gegenproben der Drehprüfung (APD-154/T-9, T-10): PRUEF_GEGENPROBE=drehen:beside (Menü bzw. Sprechblase steht unter der Kachel statt daneben) bzw.
 // drehen:oben (30 px tiefer als die Kachel) – rotateCountercheck(p) vor dem Laden der Seite schleust den Fehler in die Prüfkopie von ui.js ein (die Stelle
 // in placeAt, Zweig ‚beside‘); rotate muss mit ‚nicht neben der Kachel‘ bzw. ‚nicht oben bündig mit der Kachel‘ rot werden.

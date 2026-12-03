@@ -36,3 +36,12 @@
 > Nennt der Abbruch eine Rücksetzzeit, legt Claude sofort eine Erinnerung (`send_later`) auf diese Zeit plus 5 min an und setzt den Hilfsagenten dann ohne Rückfrage fort.
 
 - **Freigegeben** (Nutzer 03.12.2026, Sitzung AppDesign 0011: „Ja, so in 0 Nr. 30 übernehmen“), eingetragen in Zusammenarbeit 3.21.0.
+
+## Nachtrag 03.12.2026 (abends): Erinnerung schon beim Start
+
+- Anlass: Hilfsagent 4 brach um 15:30 UTC an der 5-Stunden-Grenze ab; die Grenze blockierte auch die Hauptsitzung, so dass keine Erinnerung angelegt werden konnte; fortgesetzt erst um 20:53 UTC, als der Nutzer schrieb.
+- Neu in 0 Nr. 30, vor ‚Prüfung: Selbstkontrolle.‘:
+
+> Beim Start eines Hilfsagenten legt Claude zusätzlich alle 2 h eine Erinnerung (`send_later`) an, solange er läuft; sie greift auch dann, wenn die Nutzungsgrenze Claude selbst blockiert.
+
+- **Freigegeben** (Nutzer 03.12.2026, Sitzung AppDesign 0011: „Verbessere den Start eines Hilfsagenten permanent, also immer“), eingetragen in Zusammenarbeit 3.21.0.
