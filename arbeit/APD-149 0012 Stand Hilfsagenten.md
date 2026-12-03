@@ -45,7 +45,7 @@
   `ui.js` im Notizordner `e1/alt/`) – dieselbe eine Abweichung.
 - Grün nachher: `hig` hell Chromium 4:32, hell WebKit 4:44 – keine Abweichungen (die Sprechblase ‚Endgültig löschen‘ wird jetzt wirklich gedreht
   gemessen: vorher hatte sie nach dem gedrehten Menü keine blaue Kachel, measure drehte sie nicht).
-- `doku-regeln`: nur der bekannte Fehler der Hauptsitzung (CHANGELOG /0); die Funde zu meinen Verweisen (bloßes ‚E-1‘) sind berichtigt.
+- `doku-regeln`: nur der bekannte Fehler der Hauptsitzung (CHANGELOG /0); die Funde zu meinen Verweisen (APD-149/E-1 stand als bloßes ‚E-1‘ da) sind berichtigt.
 - Sammellauf `--alle --nur hig,ablauf-seitenleiste-drehen,ablauf-seitenleiste-kontextmenue,ablauf-zuletzt-geloescht,ablauf-wischen`: alle 28 Läufe
   grün in 29:54 (Chromium und WebKit, alle 8 Teile von `hig`).
 - Gegenprobe drehen:springt rot in Chromium (2:23, 7 Abweichungen, u. a. ‚R-8.1 in der Seitenleiste steht oben ein anderer Eintrag (z0 … statt z2 …)‘)

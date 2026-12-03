@@ -67,9 +67,18 @@ Wortlaut Spalte Prüfung R-8.1 freigegeben 27.11.2026, Sitzung AppDesign 0008 �
 
 - **`tests/hig.mjs` – `rotate`:** misst Menü und Sprechblase neben einer Kachel der Seitenleiste am iPad – daneben oben bündig bzw. unten bündig über der Backup-Kachel, ohne Platz daneben darunter bzw. darüber; ‚sichtbar‘ heißt im sichtbaren Teil der Liste; verglichen wird mit der Lage vor dem ersten Drehen (APD-154/T-1 bis T-5, T-8).
 - **Neu `sideTopKeep`:** `topKeep` auch für die Seitenleiste, automatisch je Liste (APD-154/T-6, T-7); Gegenproben drehen:beside und drehen:oben (APD-154/T-9, T-10).
-- **Fund im Reiselogbuch (APD-149/E-1):** die neue Prüfung fand einen Fehler beim Drehen mit offenem Kontextmenü in ‚Zuletzt gelöscht‘ – berichtigt in Reiselogbuch 3.60.0.
+- **Fund (APD-149/E-1):** die neue Prüfung fand einen Fehler beim Drehen mit offenem Kontextmenü in ‚Zuletzt gelöscht‘ – berichtigt in der AD-Bean `recentlydeleted` (nächstes Thema).
 - **Große Schrift:** die Drehprüfung mit vielen Einträgen (`sideMany`) läuft vorerst nur ohne große Schrift; APD-154/T-4 (kein Platz daneben) ist damit noch nicht abgedeckt (Backlog).
 - AD-Bean: keine, weil nur Prüfungen.
+
+**APD-149/E-1 – Korrektur: AD-Bean `recentlydeleted` – ‚Endgültig löschen‘ nach einem Neuaufbau der Liste** (gefunden von der Drehprüfung APD-154/T-3 im Reiselogbuch; im Bau berichtigen,
+Nutzer 03.12.2026, Sitzung AppDesign 0011, im Fenster – `arbeit/APD-149 0011 Entscheidungen.md`; gebaut in Sitzung AppDesign 0012 – Bericht `arbeit/APD-149 0011 Berichte Hilfsagenten.md`, Abschnitt ‚Auftrag APD-149/E-1‘).
+
+- **Vorher (auch 4.71.1):** baute die App die Liste nach dem langen Drücken neu auf (z. B. Drehen mit offenem Kontextmenü), arbeitete die Aktion ‚Endgültig löschen‘ mit dem alten Element der Kachel: die Sprechblase stand mittig statt neben der Kachel, die Bean gab die Kachel nie frei, und nach ‚Abbrechen‘ blieb eine Kachel blau (R-3.3). Das Reiselogbuch hielt beim nächsten Drehen diese blaue Kachel im Bild statt der Kachel des offenen Menüs – die lag außerhalb der Liste, das Menü blieb offen (R-8.1).
+- **Jetzt `v5/ui.js` – `actions(row)`:** die Aktion sucht die Kachel vor `sourcehighlight.hold` und `confirmPop` über `data-id` neu (`wiederFinden(row) || row`) und hält nur eine Kachel, die im Dokument steht.
+- **Prüfungen:** `hig` (APD-154/T-2, T-3, alle Teile) – rot vorher in Chromium und WebKit, jetzt grün; dazu grün `ablauf-seitenleiste-drehen`, `ablauf-seitenleiste-kontextmenue`, `ablauf-zuletzt-geloescht`, `ablauf-wischen`; Gegenprobe drehen:springt bleibt rot. APD-154/T-2 (Sprechblase nach gedrehtem Menü) war vorher faktisch ungemessen, weil die Sprechblase keine blaue Kachel hatte.
+- **Warum die Prüfung den Fehler übersah:** bis 4.71.1 drehte `hig` die Sprechblase ‚Endgültig löschen‘ am iPad nicht (APD-154).
+- AD-Bean: `recentlydeleted` (Verhalten der Aktion ‚Endgültig löschen‘ berichtigt, keine neue Eigenschaft).
 
 Usertest im Reiselogbuch: P-130 (Backlog des Reiselogbuchs).
 

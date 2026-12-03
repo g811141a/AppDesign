@@ -288,3 +288,29 @@ Kurz vorweg: A und C sind fertig und grün. B ist gebaut, aber `hig` ist rot. Di
 7. **Notizordner:** Die Hilfskopien `scratchpad/a4/alt/` (3.59.3) und `alt359/` (3.59.0) liegen dort, nicht im Repo.
 
 **Fassung:** `node werkzeug/veroeffentlichen.mjs fassung` ist zuletzt gelaufen; danach hat sich in AppDesign nichts mehr geändert.
+
+## Bericht Auftrag APD-149/E-1 – Seitenleiste beim Drehen mit offenem Menü (R-8.1, Sitzung AppDesign 0012)
+
+*Eingegangen 2026-12-03 (Sitzung AppDesign 0012); gekürzt auf das Wesentliche, Nummern mit Präfix*
+
+**1. Geändert**
+- Die Ursache lag nachweislich in `v5/ui.js` (AD-Bean `recentlydeleted`), nicht in `index.html`; vorher in `arbeit/APD-149 0012 Stand Hilfsagenten.md` begründet. `index.html` ist unverändert.
+- `v5/ui.js`, `actions(row)`, Aktion ‚Endgültig löschen‘ (etwa Zeile 2190): `const kachel = wiederFinden(row) || row;` vor `sourcehighlight.hold` und `confirmPop`; gehalten wird nur eine Kachel, die im Dokument steht. `fassung/5.0.0/ui.js` und `PRUEFSUMMEN` nachgezogen.
+- Ursache: Dreht man mit offenem Kontextmenü, baut das Reiselogbuch die Seitenleiste neu auf. Die Aktion arbeitete danach mit dem alten Element: Sprechblase mittig statt neben der Kachel, die Bean gab das alte Element nie frei, beim nächsten Neuaufbau tönte sie die neue Kachel – nach ‚Abbrechen‘ blieb sie blau (R-3.3). `sideMenuRow()` in `index.html` nahm dann diese erste blaue Kachel (z3) statt der Kachel des offenen Menüs (z13); `sideRestore` hielt z3 im Bild, z13 lag außerhalb.
+- Dieselbe Stelle steht schon in 4.71.1, der Fehler ist also auch in Reiselogbuch 3.59.3.
+
+**2. Geprüft**
+- Rot vorher: ‚R-8.1 Menü offen, obwohl seine Kachel nach dem Drehen nicht mehr im sichtbaren Teil der Liste steht (1180×820) – APD-154 Kontextmenü an der untersten Kachel (hell hoch) – gedreht‘; `hig` hell Chromium 4:26 und WebKit 4:41, je eine Abweichung (gegen eine Kopie mit der alten `ui.js`).
+- Grün nachher: `hig` hell Chromium 4:32, WebKit 4:44; Sammellauf `--alle --nur hig,ablauf-seitenleiste-drehen,ablauf-seitenleiste-kontextmenue,ablauf-zuletzt-geloescht,ablauf-wischen`: alle 28 Läufe grün in 29:54, Chromium und WebKit, alle 8 Teile von `hig`.
+- Gegenprobe drehen:springt rot in Chromium (2:23, 7 Abweichungen) und WebKit (2:27); ihre Stelle in `sideRestore` ist unverändert.
+- `doku-regeln`: nur der bekannte Fehler der Hauptsitzung (CHANGELOG /0).
+
+**3. Gleiche Lücke anderswo**
+- An derselben Stelle zwei weitere Folgen (Sprechblase mittig, Kachel blau), mit derselben Berichtigung behoben; APD-154/T-2 war vorher faktisch ungemessen, jetzt gemessen und grün.
+- Keine Lücke: Start quer statt hoch, Liste der Reiselogbücher, Wischaktionen, weitere Aufrufer von `confirmPop` (Smiley-Leiste, Fenster-x, Bean `presentation` mit `sourceFinder`), `openMenu` und Untermenü.
+
+**4. Offen**
+- `sideMenuRow()` in `index.html` nimmt die erste blaue Kachel; mit der Berichtigung gibt es nur noch eine, deshalb unverändert – robuster wäre die Kachel des offenen Menüs.
+- Eine eigene Prüfung ‚nach Abbrechen ist keine Kachel blau‘ gibt es nicht; `hig` deckt den Fehler indirekt ab (Vorschlag für später: `ablauf-zuletzt-geloescht`).
+
+**5. Commits** AppDesign `9393484`, `1e4b39c`, `fa37946`, `11dc612`, `247ae9d` (gepusht); ReiseLogBuch keine Änderung; `fassung` zuletzt gelaufen.
