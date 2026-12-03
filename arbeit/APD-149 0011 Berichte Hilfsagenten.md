@@ -128,3 +128,66 @@ Fertig. Es gibt keine offenen Änderungen gegenüber dem Zwischenstand-Commit de
 - **S-17 Fokus:** Den Fokus auf den Seitentitel prüfe ich nur am iPhone. Am iPad setzt `navPush` keinen Fokus; daran habe ich nichts geändert.
 
 **5. `fassung`** ist zuletzt gelaufen. Danach hat sich in AppDesign nichts mehr geändert. Ich habe nicht committet. Die Löschung der Entwurfsdatei steht nur im Arbeitsbaum, nicht im Index.
+
+## Bericht Auftrag 3 – APD-151: Fenster am iPhone wie am iPad (alle Fenster in v5/)
+
+*Eingegangen 2026-12-03 14:12 UTC*
+
+**1. Geändert**
+- `v5/ui.js`: Der iPad-Weg gilt jetzt ohne Weiche für alle Fenster, auch auf dem iPhone, hoch und quer.
+  - Das Fenster steht in der Mitte, so hoch wie sein Inhalt. Die Abdunkelung ist 0,35, die Seite bleibt groß, Antippen der Abdunkelung schließt nicht.
+  - Entfernt: `blattOben`, `blattQuer`, die zurückweichende Seite und die Blatt-Ausnahmen in `placeDialogs`, `noetig`, `feldZeigen` und `viewportResized`.
+  - Die Stelle ‚Mitte‘ in `placeDialogs` steht genau einmal in `v5/` (für die Gegenprobe M-18).
+  - Neu `trimDialogSpace()` (M-19): Nach dem Schließen der Tastatur fällt der Platz unter dem Inhalt weg.
+  - Neu `kbAbstand`: Ist der sichtbare Bereich niedriger als 200 px, endet das Fenster direkt an der Tastatur statt 10 px darüber.
+  - `--dlg-max` ist jetzt mindestens 80 statt 200 px. Sonst lag das Fenster am iPhone quer unter der Tastatur.
+- `v5/design.css`: Die Blatt-Regeln für das iPhone sind weg. Es gelten die Maße von `dialog` (R-4.8, Ecken 18 px rundum), der Kopf bleibt kompakt.
+  - Neu `--dlg-frei` (R-1.7): Am iPhone quer bleibt das Fenster außerhalb der Aussparung.
+- `tests/ablauf.mjs`: `checkSheet` ist neu, eine Prüfung für iPad und iPhone.
+  - Meldungen heißen APD-72/D-n bzw. APD-151/M-n. Neue Optionen sind `rebuild` (M-16) und `replace` (M-13).
+  - Neu `FENSTER_GEGENPROBEN` und `fensterGegenprobe` (`PRUEF_GEGENPROBE=fenster:M-18`).
+  - `checkFieldVisible` misst ein Feld in einem Fenster jetzt gegen `.dlg-body`.
+- `tests/hig.mjs`: R-4.5 ‚Fenster nicht bildschirmbreit‘ entfällt. R-4.8 (`masseStile`) prüft auch am iPhone und rechnet die sicheren Ränder mit.
+- `tests/presentation.mjs`: `checkSheet` läuft jetzt auch am Fenster des Stapels (iPhone hoch, mit Ersetzen).
+- Reiselogbuch-Prüfungen:
+  - `tests/ablauf-blatt.mjs`: `rebuild: render()` und die Gegenprobe M-18.
+  - `tests/ablauf-fenster.mjs`: M-20 Tageserfassung am iPhone hoch und quer (M-3, `checkFieldVisible`, `checkTastaturStill`) und `checkSheet`.
+  - `tests/ablauf-iphone.mjs`: erwartet das Fenster in der Mitte statt des Blatts.
+  - `tests/README.md` in beiden Repos ist angepasst.
+- Wortlaut aus `APD-151 0007 Wortlaut.md` in die Designrichtlinie allgemein eingetragen: 3 Radien, 7 (Breite, Escape, Ziehen, Tastatur), 10, 13, 15.17, 15.22, R-1.4, R-1.12, R-4.5, R-4.6, R-4.8 (Regelkatalog 17). Die Reiselogbuch-Richtlinie braucht nichts.
+
+**2. Geprüft**
+- Prüfungen in der App, Chromium und WebKit:
+  - `--alle --nur hig,ablauf-blatt,ablauf-fenster,ablauf-fenster-breite,bean-katalog` (Endstand, 27:18): alles grün, auch alle 16 Teile von `hig` und `bean-katalog` mit den Teilen `''` und `presentation`.
+  - `--alle --nur ablauf-tastatur-still,ablauf-feld-tastatur,ablauf-iphone,oeffnen-position` (7:08): grün. `ablauf-iphone (Text 53)` in Chromium wackelte unter Last (Klick auf `#back` nach 30 s abgebrochen), allein war es grün.
+  - Davor waren diese Prüfungen rot und sind behoben: `hig` (R-1.7 am iPhone quer), `ablauf-tastatur-still` und `ablauf-fenster (Text 53)` (iPhone quer mit Tastatur).
+- `doku-regeln` einzeln: nur die bekannten Fehler aus dem Bereich der Hauptsitzung (Versionen, Versionsgeschichten, CHANGELOG /0, Zusammenarbeit 3.21.0). Keiner kommt aus diesem Auftrag.
+- `lauf-selbsttest`: grün.
+- **Gegenprobe M-18** (`PRUEF_GEGENPROBE=fenster:M-18`, `ablauf-blatt` iPhone): rot wie verlangt, in Chromium und WebKit gleich.
+  - hoch: M-1 13-mal rot;
+  - quer: M-10 5-mal rot;
+  - dazu rot: M-4, M-9, M-11.
+- **M-19 rot gegen alt** (`fassung/4.71.1/` mit Reiselogbuch 3.59.3, ‚Reiselogbuch einstellen‘, Chromium): Am iPad hoch wird das Fenster 1142 → 1160 px hoch, 18 px leer unter dem Inhalt. Mit dem neuen Stand ist M-19 grün. Die temporäre Kopie ist weggeräumt.
+
+**3. Für das CHANGELOG**
+- Neue Prüfungen im Reiselogbuch:
+  - APD-151/M-1 bis M-12, M-14, M-15, M-16, M-19: `ablauf.mjs` – `checkSheet`, aus `ablauf-blatt` und `ablauf-fenster`.
+  - M-13: `checkSheet` (Meldung darüber), Ersetzen in `presentation.mjs` (`bean-katalog`).
+  - M-17: `checkSheet`, iPad quer und hoch.
+  - M-18: Gegenprobe `fensterGegenprobe` (`PRUEF_GEGENPROBE=fenster:M-18`).
+  - M-20: `ablauf-fenster` (`checkFieldVisible`, `checkTastaturStill`, `checkSheet`).
+- In `hig.mjs` entfällt R-4.5 ‚bildschirmbreit‘, R-4.8 gilt auch am iPhone.
+- AD-Bean: `presentation` (Fenster des Stapels, das Verhalten gilt für alle Fenster von `ui.js`).
+
+**4. Offen**
+- Drei Ergänzungen über die Muster-Liste hinaus, alle für iPhone quer. Bitte bestätigen:
+  - `kbAbstand`: 0 px statt 10 px über der Tastatur, wenn sichtbar < 200 px.
+  - `--dlg-max` mindestens 80 statt 200 px.
+  - `--dlg-frei` gegen die Aussparung (R-1.7).
+- Die Schwelle ‚zu hoch‘ für mehrzeilige Felder in `checkSheet` (D-10/M-8) rechnet jetzt wie `noetig` mit 16 px Abstand über der Tastatur.
+- Noch ‚Blatt‘ im Text, nicht im freigegebenen Wortlaut, deshalb unverändert: R-1.8, R-1.9 und R-4.13 im Regelkatalog sowie 13 (Zeilen um 476 und 508).
+- Die inneren Namen `blatt…` in `ui.js` und die Klassen `html.blatt`, `.blatt-schleier`, `.blatt-geist` sind geblieben, weil die Prüfungen der Apps sie lesen. Das steht im Kommentar.
+- Auftrag 4 (`checkGegenproben`) soll `FENSTER_GEGENPROBEN` aus `tests/ablauf.mjs` aufnehmen.
+- Am Gerät noch nicht geprüft: iPhone quer mit offener Tastatur.
+
+**5. `fassung`** ist zuletzt gelaufen; danach hat sich in AppDesign nichts mehr geändert. Beide Repos sind committet und gepusht (AppDesign e0ff55d, ReiseLogBuch b5fa0f4).
