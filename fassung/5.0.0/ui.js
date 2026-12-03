@@ -2188,7 +2188,7 @@ function createRecentlydeleted(root, { data, list, field = 'recentlyDeleted', da
         { icon: 'rotate-ccw', label: 'Wiederherstellen', shortTitle: 'Wiederherstellen', act: () => bean.restore(id, 'menu') },
         'sep',
         { icon: 'trash', label: 'Endgültig löschen', shortTitle: 'Löschen', red: true, act: async w => {
-          // seit 5.0.0 (E-1, APD-154/T-3, R-8.1, R-3.3): hat die App die Liste seit dem langen Drücken neu aufgebaut (z. B. Drehen mit offenem Menü),
+          // seit 5.0.0 (APD-149/E-1, APD-154/T-3, R-8.1, R-3.3): hat die App die Liste seit dem langen Drücken neu aufgebaut (z. B. Drehen mit offenem Menü),
           // ist row ein altes Element – die Kachel wird über data-id neu gesucht (wiederFinden). Bis 4.71.1 hielt die Bean das alte Element: die
           // Sprechblase stand mittig, die Kachel blieb danach blau und gehalten, und die App hielt beim nächsten Drehen sie im Bild statt der Kachel
           // des offenen Menüs (Reiselogbuch sideMenuRow).

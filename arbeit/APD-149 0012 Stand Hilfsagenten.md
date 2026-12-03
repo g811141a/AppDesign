@@ -1,6 +1,6 @@
 # Stand der Hilfsagenten – Sitzung AppDesign 0012 (Bau v5/ fertigstellen)
 
-## Auftrag E-1 – Seitenleiste beim Drehen mit offenem Menü (R-8.1)
+## Auftrag APD-149/E-1 – Seitenleiste beim Drehen mit offenem Menü (R-8.1)
 
 **Stand 03.12.2026**
 
@@ -20,7 +20,7 @@
   - Beim nächsten Neuaufbau findet `sourcehighlight.refresh` das alte Element über `data-id` wieder und tönt die neue Kachel z3 – sie bleibt nach
     ‚Abbrechen‘ dauerhaft blau und gehalten (R-3.3 verletzt).
 - Folge in `index.html`: `sideMenuRow()` nimmt die erste blaue Kachel (z3) statt der Kachel des offenen Menüs (z13); `sideRestore`/`keepSideScroll`
-  halten darum z3 im Bild, z13 bleibt außerhalb (E-1).
+  halten darum z3 im Bild, z13 bleibt außerhalb (APD-149/E-1).
 - Gegenprobe der Ursache: mit einer Prüfkopie von `ui.js`, in der die Aktion die Kachel vor `hold` über `wiederFinden` neu sucht, rollt die Liste quer
   auf 570 (z13 ganz sichtbar, Lücke 6 px), nach ‚Abbrechen‘ ist keine Kachel mehr blau.
 - Dieselbe Stelle steht schon in 4.71.1 (`adSourcehighlight.hold(row)`): der Fehler ist auch in Reiselogbuch 3.59.3 vorhanden.
