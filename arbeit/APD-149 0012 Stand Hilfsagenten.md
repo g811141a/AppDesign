@@ -34,10 +34,10 @@
   nach ‚Abbrechen‘ ist keine Kachel mehr blau (vorher blieb sie blau und gehalten).
 
 ### Gerade dran
-- Sammellauf `node tests/alle.mjs --alle --nur hig,ablauf-seitenleiste-drehen,ablauf-seitenleiste-kontextmenue,ablauf-zuletzt-geloescht,ablauf-wischen`.
+- Fertig; Bericht an die Hauptsitzung.
 
 ### Nächste Schritte
-- Gegenprobe drehen:springt (muss rot bleiben), Bericht.
+- Keine (Texte CHANGELOG/Backlog macht die Hauptsitzung).
 
 ### Prüfungen
 - Rot vorher: `hig` hell Chromium (4:26) – 1 Abweichung: ‚R-8.1 Menü offen, obwohl seine Kachel nach dem Drehen nicht mehr im sichtbaren Teil der
@@ -46,3 +46,7 @@
 - Grün nachher: `hig` hell Chromium 4:32, hell WebKit 4:44 – keine Abweichungen (die Sprechblase ‚Endgültig löschen‘ wird jetzt wirklich gedreht
   gemessen: vorher hatte sie nach dem gedrehten Menü keine blaue Kachel, measure drehte sie nicht).
 - `doku-regeln`: nur der bekannte Fehler der Hauptsitzung (CHANGELOG /0); die Funde zu meinen Verweisen (bloßes ‚E-1‘) sind berichtigt.
+- Sammellauf `--alle --nur hig,ablauf-seitenleiste-drehen,ablauf-seitenleiste-kontextmenue,ablauf-zuletzt-geloescht,ablauf-wischen`: alle 28 Läufe
+  grün in 29:54 (Chromium und WebKit, alle 8 Teile von `hig`).
+- Gegenprobe drehen:springt rot in Chromium (2:23, 7 Abweichungen, u. a. ‚R-8.1 in der Seitenleiste steht oben ein anderer Eintrag (z0 … statt z2 …)‘)
+  und WebKit (2:27); die Stelle in `sideRestore` (`index.html`) ist unverändert und wird genau einmal getroffen.
