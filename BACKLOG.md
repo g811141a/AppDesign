@@ -11,11 +11,9 @@ Aufbau und Regeln wie in `README - Zusammenarbeit allgemein.md`, 0 Nr. 24 und 2.
 
 | Nr. | Prio | Thema | bereit seit |
 |---|---|---|---|
-| APD-164 | 2 | **`vorbereiten` hebt eine App auf eine schon veröffentlichte Fassung (Lücke aus Reiselogbuch 3.61.0, `UEBERGABE.md` 0019; übernommen Nutzer 04.12.2026, Sitzung AppDesign 0020, im Fenster):** in `werkzeug/veroeffentlichen.mjs` gilt für die App `F = X || appFassung(a)` – mit `--ad X` die neue Fassung X, ohne `--ad` die bisherige; eine schon veröffentlichte Fassung (z. B. 5.2.0 aus dem Probe-Prüflauf, APD-162) lässt sich nicht wählen, in 0019 wurden Pfade, `AD_NEEDED`, README, PROMPT, BACKLOG-Kopf und App-Richtlinie von Hand gehoben; auch der Hinweis in `aeltereFassungen` nennt nur `vorbereiten --ad … --app …`. Vorschlag: `vorbereiten --app name=X.Y.Z --fassung A.B.C` (ohne `--ad`) setzt `F = A.B.C`, Abbruch, wenn `fassung/A.B.C/` nicht auf `main` liegt oder nicht neuer als die bisherige Fassung der App ist; der Hinweis nennt den neuen Aufruf; Fall im Selbsttest `werkzeug/veroeffentlichen-selbsttest.mjs`; Aufruf in der AppDesign-`CLAUDE.md` (Wortlaut nach 0 Nr. 29) – **bereit** (Nutzer 04.12.2026, Sitzung AppDesign 0020, im Fenster): Möglichkeit a, Testfall-Liste und Wortlaut `CLAUDE.md` in `arbeit/APD-164 APD-163 0020 Klärung.md`; AD-Bean: keine, weil nur das Werkzeug | 04.12.2026 |
-| APD-163 | 2 | **Wackler-Ausgaben des Probe-Prüflaufs retten (Auffällig aus `arbeit/APD-162 0017 Bericht 5.2.0.md`; übernommen Nutzer 04.12.2026, Sitzung AppDesign 0018, im Fenster):** im Probe-Prüflauf (APD-162) wackelten `ablauf-drehen-iphone` und `ablauf-blatt (iPhone)` in WebKit; ihre Ausgaben `tests/out/wackelt-<Name>-<Browser>.txt` lagen in der Kopie `.probe-<name>/` und gingen mit deren Löschen verloren. Vorschlag: `veroeffentlichen.mjs` kopiert sie vor dem Löschen ins App-Repo nach `tests/out/` (von Git ignoriert) und nennt sie in der Zusammenfassung; Fall im Selbsttest `werkzeug/veroeffentlichen-selbsttest.mjs` – **bereit** (Nutzer 04.12.2026, Sitzung AppDesign 0020, im Fenster): Möglichkeit a, Testfall-Liste und Wortlaut `CLAUDE.md` in `arbeit/APD-164 APD-163 0020 Klärung.md`; AD-Bean: keine, weil nur das Werkzeug | 04.12.2026 |
+| – | – | – | – |
 
-2 Punkte bereit (APD-164, APD-163) – AppDesign 5.3.0, nur Werkzeug; Bau-Frage in Sitzung 0021.
-
+Keine Punkte bereit.
 
 ## 1. Auf iPad und iPhone prüfen
 
@@ -72,6 +70,8 @@ Aufbau und Regeln wie in `README - Zusammenarbeit allgemein.md`, 0 Nr. 24 und 2.
 
 | Nr. | Thema | Version | Datum |
 |---|---|---|---|
+| APD-164 | **`vorbereiten` hebt eine App auf eine schon veröffentlichte Fassung:** `vorbereiten --app name=X.Y.Z --fassung A.B.C` (ohne `--ad`), Abbrüche (mit `--ad`, nicht auf `origin/main`, nicht neuer); Hinweis in `aeltereFassungen` nennt beide Wege; Selbsttest APD-164/V-1 bis V-6; `CLAUDE.md` 2.17.0; kein Usertest (App unverändert) | 5.3.0 | 05.12.2026 |
+| APD-163 | **Wackler-Ausgaben des Probe-Prüflaufs retten:** `keepWobblyOutput` kopiert `tests/out/wackelt-*.txt` der Kopie vor dem Löschen ins App-Repo, auch bei Rot; Zusammenfassung bzw. Abbruchmeldung nennt sie; Selbsttest APD-163/W-1 bis W-4; kein Usertest (App unverändert) | 5.3.0 | 05.12.2026 |
 | APD-162 | **`los` ohne App prüft:** Probe-Prüflauf über eine Kopie jeder App mit `fassung/X/` (`.probe-<name>/`, `AD_NEEDED`, Doku-Versionen, leeres `git init`), voll, rot → nichts veröffentlicht, Kopie danach weg; Handbefehl `probe`; Selbsttest APD-162/F-1 bis F-4; `CLAUDE.md` 2.16.0; Tokenvergleich 0011 bis 0016 (`arbeit/APD-162 0017 Tokenvergleich.md`) | 5.2.0 | 04.12.2026 |
 | APD-158 | **Backlog-Köpfe mit `werkzeug/backlog.mjs`:** Kopfzeile, ‚Nächste Version‘, offene Usertests, Themen je eine Zeile, ‚Später‘ nur Nummern, Einzelabruf `APD-n`; `doku.mjs` – `checkBacklogHeads` (APD-158/T-1 bis T-5, Gegenprobe `--gegenprobe backlog`); Zusammenarbeit 3.22.0 (0 Nr. 15, 19, 2.4); kein Usertest (App unverändert) | 5.1.0 | 04.12.2026 |
 | APD-159 | **Kürzere Sitzungen:** Übergabe ab 200.000 Token (`messung.mjs`, `tests/messung.mjs` APD-20/H-2/K-3), große Umsetzung an Hilfsagenten (0 Nr. 30); Zusammenarbeit 3.22.0 (0 Nr. 13, 2.2, 30); offen: Token-Vergleich mit einer früheren Sitzung; kein Usertest (App unverändert) | 5.1.0 | 04.12.2026 |

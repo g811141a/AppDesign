@@ -3,6 +3,40 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.3.0 – 05.12.2026
+
+AppDesign 5.3.0 · Designrichtlinie allgemein 5.3.0 · Zusammenarbeit allgemein 3.22.0 · Reiselogbuch 3.61.0 (Fassung 5.2.0)
+
+Nebenversion nur für AppDesign: zwei Punkte im Veröffentlichungs-Skript (APD-164, APD-163). Das Reiselogbuch bleibt auf 3.61.0 mit Fassung 5.2.0. Bau-Frage mit Ja
+beantwortet 04.12.2026, Sitzung AppDesign 0021 (‚Prüflauf voll, Probe-Prüflauf‘); gebaut in Sitzung AppDesign 0021 mit einem Hilfsagenten –
+`arbeit/APD-164 0021 Stand Hilfsagenten.md`.
+
+**APD-164 – `vorbereiten` hebt eine App auf eine schon veröffentlichte Fassung** (Lücke aus Reiselogbuch 3.61.0; Möglichkeit a, Testfall-Liste APD-164/V-1 bis V-6
+und Wortlaut `CLAUDE.md` freigegeben 04.12.2026, Sitzung AppDesign 0020, im Fenster – `arbeit/APD-164 APD-163 0020 Klärung.md`).
+
+- **`werkzeug/veroeffentlichen.mjs`:** `vorbereiten --app name=X.Y.Z --fassung A.B.C` (ohne `--ad`) setzt die Fassung der App auf A.B.C:
+  `F = X || --fassung || bisherige Fassung`. Abbruch, ohne etwas zu ändern: `--ad` und `--fassung` zusammen, A.B.C keine Version, `fassung/A.B.C/` nicht auf
+  `origin/main`, A.B.C nicht neuer als die bisherige Fassung der App. AppDesign bleibt dabei unverändert. Der Hinweis in `aeltereFassungen` nennt beide Wege
+  (`--fassung <neueste>` bzw. zusammen mit `--ad`). Kopf und Aufrufzeile des Skripts nennen `--fassung`.
+- **Prüfungen:** `werkzeug/veroeffentlichen-selbsttest.mjs` – APD-164/V-1 (Pfade in `index.html`, `sw.js`, `tests/`, `AD_NEEDED`, README, `PROMPT.md`, eigene
+  Designrichtlinie, BACKLOG-Kopf, AppDesign unverändert), V-2 (nicht auf `origin/main`), V-3 (gleich alt und älter), V-4 (mit `--ad`), V-5 (Hinweis, am vorhandenen
+  Lauf APD-5/D-4); Gegenprobe V-6 `VEROEFF_GEGENPROBE=fassung` → V-1 rot.
+- **AppDesign-`CLAUDE.md` 2.17.0** (Wortlaut freigegeben): Punkt ‚Veröffentlichen‘ – `--app reiselogbuch=X.Y.Z --fassung A.B.C`.
+- AD-Bean: keine, weil nur das Werkzeug.
+
+**APD-163 – Wackler-Ausgaben des Probe-Prüflaufs retten** (Auffällig aus `arbeit/APD-162 0017 Bericht 5.2.0.md`; Möglichkeit a und Testfall-Liste APD-163/W-1 bis W-4
+freigegeben 04.12.2026, Sitzung AppDesign 0020, im Fenster – `arbeit/APD-164 APD-163 0020 Klärung.md`).
+
+- **`werkzeug/veroeffentlichen.mjs`:** neue Funktion `keepWobblyOutput` – vor `removeProbe` kommen die `tests/out/wackelt-*.txt` der Kopie ins App-Repo nach
+  `tests/out/` (von Git ignoriert), auch bei rotem Probe-Prüflauf. Die Zusammenfassung (grün) bzw. die Abbruchmeldung (rot) nennt die Dateien. APD-162/F-3 gilt weiter.
+- **Prüfungen:** `werkzeug/veroeffentlichen-selbsttest.mjs` – APD-163/W-1 (grün mit Wackler, am vorhandenen Lauf APD-162/F-1), W-2 (rot mit Wackler-Datei, neuer Lauf),
+  W-3 (ohne Wackler, am vorhandenen Lauf APD-162/F-2); Gegenprobe W-4 `VEROEFF_GEGENPROBE=wackler` → W-1 rot.
+- AD-Bean: keine, weil nur das Werkzeug.
+
+Selbsttest grün: 78 Fälle in 207 s (vorher 68 Fälle in 217 s).
+
+Usertest: keiner, weil sich keine App ändert – das Reiselogbuch bleibt auf 3.61.0 mit Fassung 5.2.0 und zeigt weiter AppDesign 5.2.0.
+
 ## 5.2.0 – 04.12.2026
 
 AppDesign 5.2.0 · Designrichtlinie allgemein 5.2.0 · Zusammenarbeit allgemein 3.22.0 · Reiselogbuch 3.60.0 (Fassung 5.0.0)
