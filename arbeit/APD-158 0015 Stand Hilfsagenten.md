@@ -9,17 +9,26 @@ Auftrag: Bau AppDesign 5.1.0 – Werkzeug `werkzeug/backlog.mjs` (APD-158), `che
 - Wortlaut Zusammenarbeit: 0 Nr. 13, 15, 19, 30, 2.2, 2.4 (**Lesen:**-Absatz) genau nach der Klärung; Kopfzeile, Version und
   Versionsgeschichte unverändert (macht die Hauptsitzung).
 
+- APD-158: `werkzeug/backlog.mjs` (Köpfe aller Repos, Einzelabruf, exportierte Funktionen); `tests/doku.mjs` `checkBacklogHeads`
+  (APD-158/T-1 bis T-4, Unterprozess wie aus der App, aufgerufen in `checkCollab`), `GEGENPROBEN_BACKLOG` (APD-158/T-5);
+  `tests/lauf.mjs` `--gegenprobe backlog`.
+
 ## Gerade dran
 
-- `werkzeug/backlog.mjs` (APD-158).
+- Selbsttest `werkzeug/veroeffentlichen-selbsttest.mjs` (betroffen: ruft `checkCollab` auf).
 
 ## Nächste Schritte
 
-1. `werkzeug/backlog.mjs` bauen und von Hand prüfen.
-2. `checkBacklogHeads` (APD-158/T-1 bis T-5) in `tests/doku.mjs`, Gegenprobe `--gegenprobe backlog` in `tests/lauf.mjs`.
-3. Prüfen: `doku`-Prüfung gegen den Arbeitsstand, Gegenproben `backlog` und `schema`.
+1. Ergebnis des Selbsttests eintragen, Bericht an die Hauptsitzung.
 
 ## Prüfungen
 
 - `node tests/messung.mjs` → ‚messung: alles in Ordnung‘ (rc 0).
 - `node tests/messung.mjs --gegenprobe` → ‚messung (Gegenprobe): 3 Fehler‘ (rc 0 = wie erwartet rot).
+- Probe-Lauf `doku-regeln` mit den Prüfungen des Arbeitsstands (Notizordner `probe/tests/doku-regeln.mjs`, dir = ReiseLogBuch) → nur
+  ‚APD-135/M-2 Designrichtlinie allgemein: erste Zeile … ist 5.0.0, die Datei hat Version 5.1.0‘ (Versionsgeschichte schreibt die Hauptsitzung).
+- Dasselbe mit `PRUEF_GEGENPROBE=backlog:APD-158/T-5` → zusätzlich ‚APD-158/T-1 AppDesign: APD-158 (Abschnitt 0.) steht 0-mal …‘ (rot wie erwartet).
+- Probe über `lauf.mjs` des Arbeitsstands: `--gegenprobe backlog` → ‚alle 1 Läufe wurden rot‘; `--gegenprobe schema` → ‚alle 23 Läufe wurden rot‘.
+- Von Hand verfälschtes Werkzeug (Titel 200, Zeile ‚Nächste Version‘ verändert, unbekannte Nummer rc 0) → T-2, T-3, T-4 rot; danach zurückgesetzt.
+- Reiselogbuch (Fassung 5.0.0): `node tests/doku-regeln.mjs` → nur dieselbe M-2-Meldung; `node tests/alle.mjs --gegenprobe schema --browser chromium`
+  → ‚alle 23 Läufe wurden rot‘. `--gegenprobe backlog` kennt `lauf.mjs` der Fassung 5.0.0 nicht (startete die volle Gegenprobe, abgebrochen).

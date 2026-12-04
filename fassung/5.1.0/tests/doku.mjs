@@ -254,6 +254,77 @@ export function checkCollab(appDir, app) {
   errors.push(...checkVersionsgeschichte(appDir, app));
   // Seit 4.67.2 (P-118/F-2): ‚Schaltfläche‘, nie das Sperrwort (R-10.9)
   errors.push(...checkBegriffe(appDir, app));
+  // Seit 5.1.0 (APD-158): die Backlog-Köpfe aus werkzeug/backlog.mjs (Zusammenarbeit 0 Nr. 15, 2.4 ‚Lesen‘)
+  errors.push(...checkBacklogHeads(appDir, app));
+  return errors;
+}
+
+// Seit 5.1.0 (APD-158, Klärung arbeit/APD-158 0014 Klärung.md, Testfall-Liste APD-158/T-1 bis T-5; Zusammenarbeit 0 Nr. 15, 2.4 ‚Lesen‘): die Ausgabe von
+// werkzeug/backlog.mjs – aufgerufen wie aus der App (node ../AppDesign/werkzeug/backlog.mjs, Unterprozess im Ordner der App; das Werkzeug gehört nicht zur
+// festen Fassung) – gegen die Backlogs selbst gelesen (AppDesign, die App, ReiseLogBuch-Import, soweit vorhanden):
+// APD-158/T-1 jede Nummer aus 0.–3. steht genau einmal in der Ausgabe (als Zeile ‚Nr · …‘, als ganze Zeile eines Usertests oder in ‚Später‘);
+// APD-158/T-2 ‚Nächste Version: ‘ mit der Zeile ‚N Punkte bereit‘ wörtlich, jeder Usertest aus 1. mit seiner ganzen Zeile (sonst ‚keine‘);
+// APD-158/T-3 jeder Titel höchstens 90 Zeichen, ohne Klammerzusatz mit Leerzeichen davor, nie leer;
+// APD-158/T-4 Einzelabruf: die ganze Zeile; unbekannte Nummer: Abbruch mit Meldung und Rückgabewert ≠ 0.
+// APD-158/T-5 Gegenprobe: PRUEF_GEGENPROBE=backlog:APD-158/T-5 nimmt einen Eintrag aus der Ausgabe – T-1 wird rot (lauf.mjs --gegenprobe backlog).
+export const GEGENPROBEN_BACKLOG = { 'APD-158/T-5': { was: 'ein Eintrag fehlt in der Ausgabe', zeichen: /APD-158\/T-1 .*0-mal/ } };
+export function checkBacklogHeads(appDir, app, gp = (process.env.PRUEF_GEGENPROBE || '').match(/^backlog:(APD-158\/T-5)$/)?.[1]) {
+  const errors = [], E = (t, text) => errors.push(`${t} ${text} (Zusammenarbeit 2.4 ‚Lesen‘)`);
+  const ad = new URL('../AppDesign/', appDir), werkzeug = fileURLToPath(new URL('werkzeug/backlog.mjs', ad));
+  if (!existsSync(werkzeug)) { E('APD-158/T-1', 'werkzeug/backlog.mjs fehlt in AppDesign'); return errors; }
+  const rufe = (...args) => { try { return { rc: 0, out: execFileSync(process.execPath, [werkzeug, ...args], { cwd: fileURLToPath(appDir), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }), err: '' }; }
+    catch (e) { return { rc: e.status ?? 1, out: String(e.stdout ?? ''), err: String(e.stderr ?? e.message) }; } };
+  const r = rufe();
+  if (r.rc) { E('APD-158/T-1', `node ../AppDesign/werkzeug/backlog.mjs bricht ab (Rückgabewert ${r.rc}): ${r.err.trim().slice(0, 200)}`); return errors; }
+  let ausgabe = r.out;
+  if (gp) ausgabe = ausgabe.replace(/^ {4}[A-Z]+-\d+ · .*\n/m, '');   // Gegenprobe: ein Eintrag fällt weg
+  const bloecke = new Map(ausgabe.split(/\n\n+/).map(b => [b.split('\n')[0].split(' · ')[0], b]));
+  const flucht = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const read = u => { try { return readFileSync(u, 'utf8'); } catch { return null; } };
+  const repos = [['AppDesign', ad], [app, appDir], ['ReiseLogBuch-Import', new URL('../ReiseLogBuch-Import/', appDir)]]
+    .filter(([, u], i, a) => existsSync(fileURLToPath(u)) && a.findIndex(x => x[1].href === u.href) === i);
+  let einzel = null, hoechste = 0;
+  for (const [name, u] of repos) {
+    const text = read(new URL('BACKLOG.md', u)), block = bloecke.get(name);
+    if (!block) { E('APD-158/T-1', `${name}: kein Block in der Ausgabe von werkzeug/backlog.mjs`); continue; }
+    if (text === null) { if (block !== `${name} · noch kein Backlog`) E('APD-158/T-1', `${name} ohne BACKLOG.md: statt ‚${name} · noch kein Backlog‘ steht ‚${block.split('\n')[0]}‘`); continue; }
+    for (const m of text.matchAll(/\bAPD-(\d+)\b/g)) hoechste = Math.max(hoechste, +m[1]);
+    // die Backlog-Datei selbst gelesen – unabhängig vom Werkzeug
+    const teile = {};
+    for (const a of text.split(/\n## Erledigt/)[0].split(/\n## (?=[0-3]\. )/).slice(1)) teile[a[0]] = a.split('\n');
+    const zeilen = block.split('\n');
+    const nrZeilen = k => (teile[k] || []).filter(z => /^\| [A-Z]+-\d+/.test(z));
+    const nr = z => z.match(/^\| ([^|]+?) \|/)[1];
+    // APD-158/T-1
+    const spaeter = (zeilen.find(z => /^ {2}Später \(\d+\): /.test(z)) || '').replace(/^ {2}Später \(\d+\): /, '').split(', ');
+    for (const k of ['0', '1', '2', '3']) for (const z of nrZeilen(k)) {
+      const n = nr(z), re = new RegExp(`^ {4}(?:\\| )?${flucht(n)}(?: ·| \\|)`);
+      const anzahl = zeilen.filter(x => re.test(x)).length + spaeter.filter(x => x === n).length;
+      if (anzahl !== 1) E('APD-158/T-1', `${name}: ${n} (Abschnitt ${k}.) steht ${anzahl}-mal in der Ausgabe von werkzeug/backlog.mjs – genau einmal`);
+      if (!einzel && k !== '1') einzel = [n, z];
+    }
+    // APD-158/T-2
+    const bereit = (teile['0'] || []).find(z => /^\S.*\bPunkte? bereit\b/.test(z))?.trim();
+    if (!bereit) E('APD-158/T-2', `${name}: BACKLOG.md ohne Zeile ‚N Punkte bereit‘ in ‚0. Nächste Version‘`);
+    else if (!zeilen.includes(`  Nächste Version: ${bereit}`)) E('APD-158/T-2', `${name}: ‚Nächste Version: ${bereit}‘ fehlt wörtlich in der Ausgabe`);
+    const tests = nrZeilen('1');
+    if (!tests.length && !zeilen.includes('  Auf iPad und iPhone prüfen: keine')) E('APD-158/T-2', `${name}: ohne Usertest fehlt ‚Auf iPad und iPhone prüfen: keine‘`);
+    for (const z of tests) if (!zeilen.includes(`    ${z.trim()}`)) E('APD-158/T-2', `${name}: Usertest ${nr(z)} steht nicht mit seiner ganzen Zeile in der Ausgabe`);
+    // APD-158/T-3
+    for (const z of zeilen.filter(x => /^ {4}[A-Z]+-\d+ · /.test(x))) {
+      const t = z.trim().split(' · ').slice(2, -1).join(' · ');
+      if (!t.trim()) E('APD-158/T-3', `${name}: ${z.trim().split(' · ')[0]} ohne Titel`);
+      if ([...t].length > 90) E('APD-158/T-3', `${name}: Titel von ${z.trim().split(' · ')[0]} hat ${[...t].length} Zeichen – höchstens 90`);
+      if (/ \(/.test(t)) E('APD-158/T-3', `${name}: Titel von ${z.trim().split(' · ')[0]} mit Klammerzusatz: ‚${t}‘`);
+    }
+  }
+  // APD-158/T-4
+  if (einzel) {
+    const e = rufe(einzel[0]);
+    if (e.rc || e.out.trim() !== einzel[1].trim()) E('APD-158/T-4', `node ../AppDesign/werkzeug/backlog.mjs ${einzel[0]} gibt nicht die ganze Zeile aus (Rückgabewert ${e.rc}): ‚${e.out.trim().slice(0, 80)}‘`);
+  }
+  const fehlt = `APD-${hoechste + 1}`, f = rufe(fehlt);
+  if (!f.rc || !f.err.includes(fehlt)) E('APD-158/T-4', `node ../AppDesign/werkzeug/backlog.mjs ${fehlt} (unbekannt) bricht nicht mit Meldung ab (Rückgabewert ${f.rc})`);
   return errors;
 }
 
