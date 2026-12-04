@@ -1,12 +1,12 @@
 // AppDesign 4.14.1 · Selbsttest des Veröffentlichungs-Skripts (APD-5 Testfall-Liste Teil E und APD-5/D-4) in Kopien der Repos
 // AppDesign und Reiselogbuch, mit lokalen Schein-Remotes (kein echter Push) und nachgebildetem Pages-Lauf.
 // Aufruf in AppDesign: node werkzeug/veroeffentlichen-selbsttest.mjs (AppDesign und ReiseLogBuch liegen nebeneinander).
-import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, readFileSync, rmSync, cpSync, existsSync, realpathSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, readFileSync, rmSync, cpSync, existsSync, realpathSync, readdirSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { arbeitsOrdner } from '../tests/version.mjs';
+import { arbeitsOrdner, checkVersions as checkVersionsQuelle } from '../tests/version.mjs';
 
 const QUELLE = fileURLToPath(new URL('../../', import.meta.url)), TMP = mkdtempSync(join(tmpdir(), 'veroeff-'));
 let r;   // letzte Ausgabe des Skripts – bei einem roten Fall mit ausgegeben
@@ -76,6 +76,7 @@ const X0 = lies(join(QUELLE, 'AppDesign'), `${V0}/ui.js`).match(/const AD_VERSIO
 const Y0 = lies(join(QUELLE, 'ReiseLogBuch'), 'index.html').match(/const APP_VERSION = '([\d.]+)'/)[1];
 const hoch = v => v.replace(/^(\d+)\.(\d+)\.\d+$/, (_, a, b) => `${a}.${+b + 1}.0`);
 const X = hoch(X0), Y = hoch(Y0);
+const esc = v => v.replace(/\./g, '\\.');
 
 try {
   // ——— Kopie 1: APD-5/D-4 und APD-5/E-2 (Fassung gibt es schon) ———
@@ -85,10 +86,59 @@ try {
   const F0 = lies(join(QUELLE, 'ReiseLogBuch'), 'index.html').match(/const AD_NEEDED = '([\d.]+)'/)[1];
   pruefe(r.code === 0 && new RegExp(`Reiselogbuch nutzt die Fassung ${F0.replace(/\./g, '\\.')}`).test(r.text) && lies(k.app, 'index.html').includes(`AD_NEEDED = '${F0}'`),
     'APD-5/D-4 nur AppDesign erhöht: Skript nennt die App auf der älteren Fassung und hebt sie nicht');
+  // APD-164/V-5 (seit 5.3.0): derselbe Hinweis nennt beide Wege – --fassung (schon veröffentlicht) und zusammen mit --ad
+  pruefe(new RegExp(`Reiselogbuch nutzt die Fassung ${esc(F0)} .*: vorbereiten --app reiselogbuch=X\\.Y\\.Z --fassung ${esc(X)} \\(schon veröffentlicht\\) bzw\\. zusammen mit --ad: vorbereiten --ad … --app reiselogbuch=X\\.Y\\.Z`).test(r.text),
+    'APD-164/V-5 der Hinweis auf die ältere Fassung nennt --fassung (schon veröffentlicht) und den Weg mit --ad');
+
+  // ——— APD-164 (seit 5.3.0): vorbereiten --app … --fassung A hebt die App auf eine schon veröffentlichte Fassung (V-1 bis V-4, V-6) ———
+  // AppDesign X wie veröffentlicht: der Stand von D-4 kommt auf main der Kopie (fassung/X/ auf origin/main, neuer als F0)
+  git(k.ad, 'add', '-A'); git(k.ad, 'commit', '-qm', `AppDesign ${X} veröffentlicht`); git(k.ad, 'push', '-q', 'origin', 'HEAD:main');
+  const beide = () => [git(k.ad, 'status', '--porcelain'), git(k.app, 'status', '--porcelain')].join('|'), fassungen = () => readdirSync(join(k.ad, 'fassung')).join();
+  let stand164 = beide();
+  r = skript(k, {}, 'vorbereiten', '--ad', hoch(X), '--app', `reiselogbuch=${Y}`, '--fassung', X);
+  pruefe(r.code === 1 && /--ad [\d.]+ und --fassung [\d.]+ zusammen/.test(r.text) && beide() === stand164 && !existsSync(join(k.ad, 'fassung', hoch(X))),
+    'APD-164/V-4 --ad und --fassung zusammen → Abbruch, nichts geändert');
+  // V-1: index.html (AD_NEEDED, beide Pfade), sw.js und tests/*.mjs laden fassung/X/; README, PROMPT.md, eigene Designrichtlinie und BACKLOG-Kopf
+  // nennen AppDesign X und die Richtlinien-Versionen der Fassung X; AppDesign bleibt unverändert (keine neue Fassung, git status leer)
+  const versionIn = f => lies(k.ad, `fassung/${X}/${f}`).match(/\*\*Version (\d+\.\d+\.\d+)\*\*/)[1];
+  const RA = versionIn('README - Designrichtlinie allgemein.md'), ZUS = versionIn('README - Zusammenarbeit allgemein.md');
+  const v1 = async env => {
+    const f0 = fassungen();
+    r = skript(k, env, 'vorbereiten', '--app', `reiselogbuch=${Y}`, '--fassung', X);
+    const h = lies(k.app, 'index.html'), sw = lies(k.app, 'sw.js'), ref = `../AppDesign/fassung/${X}/`, readme = lies(k.app, 'README.md');
+    const tests = git(k.app, 'ls-files', 'tests/*.mjs').split('\n').filter(Boolean).map(f => lies(k.app, f)).join('\n');
+    const v = await checkVersionsQuelle(pathToFileURL(k.app + '/'));
+    return r.code === 0 && new RegExp(`Reiselogbuch → ${esc(Y)} \\(Fassung ${esc(X)}\\)`).test(r.text) && !v.length &&
+      h.includes(`const AD_NEEDED = '${X}';`) && h.includes(`"${ref}ui.js"`) && h.includes(`"${ref}design.css"`) && !h.includes(`fassung/${F0}/`) &&
+      sw.includes(`'${ref}ui.js'`) && sw.includes(`'${ref}design.css'`) && !sw.includes(`fassung/${F0}/`) &&
+      tests.includes(`'../../AppDesign/fassung/${X}/tests/`) && !tests.includes(`AppDesign/fassung/${F0}/tests/`) &&
+      readme.includes(`| AppDesign | ${X} |`) && readme.includes(`| Designrichtlinie allgemein | ${RA} |`) && readme.includes(`| Zusammenarbeit allgemein | ${ZUS} |`) &&
+      readme.includes(`AppDesign/blob/main/fassung/${X}/README%20-%20Designrichtlinie%20allgemein.md`) &&
+      lies(k.app, 'PROMPT.md').includes(`Reiselogbuch ${Y} · AppDesign ${X} (Designrichtlinie allgemein ${RA}) · Designrichtlinie Reiselogbuch ${Y} · Zusammenarbeit allgemein ${ZUS}`) &&
+      lies(k.app, 'README - Designrichtlinie Reiselogbuch.md').includes(`Designrichtlinie allgemein aus AppDesign (Version ${RA})`) &&
+      new RegExp(`Aktuelle Version: Reiselogbuch ${esc(Y)} · AppDesign ${esc(X)}$`, 'm').test(lies(k.app, 'BACKLOG.md')) &&
+      !git(k.ad, 'status', '--porcelain') && fassungen() === f0;
+  };
+  // V-6 zuerst (danach die App zurück auf den Ausgangsstand), dann V-1
+  pruefe(!(await v1({ VEROEFF_GEGENPROBE: 'fassung' })), 'APD-164/V-6 Gegenprobe: übernimmt die Zeile F = … --fassung nicht, ist V-1 rot');
+  git(k.app, 'checkout', '-q', '--', '.');
+  pruefe(await v1({}), `APD-164/V-1 vorbereiten --app reiselogbuch=${Y} --fassung ${X}: index.html, sw.js und tests/ laden fassung/${X}/, AD_NEEDED = ${X}, ` +
+    `README, PROMPT.md, eigene Designrichtlinie und BACKLOG nennen AppDesign ${X} (Designrichtlinie allgemein ${RA}, Zusammenarbeit allgemein ${ZUS}), version.mjs grün, AppDesign unverändert`);
+  // V-3: die App steht jetzt auf X – X (gleich alt) und F0 (älter) brechen ab
+  stand164 = beide();
+  const v3 = [X, F0].map(A => { r = skript(k, {}, 'vorbereiten', '--app', `reiselogbuch=${hoch(Y)}`, '--fassung', A);
+    return r.code === 1 && new RegExp(`Fassung ${esc(A)} ist nicht neuer als ihre bisherige Fassung ${esc(X)} – nichts geändert`).test(r.text); });
+  pruefe(v3.every(Boolean) && beide() === stand164, `APD-164/V-3 --fassung gleich alt (${X}) bzw. älter (${F0}) als die Fassung der App → Abbruch, nichts geändert`);
+
   mkdirSync(join(k.ad, 'fassung', hoch(X)), { recursive: true }); schreibe(k.ad, `fassung/${hoch(X)}/ui.js`, '');
   const vorher = git(k.ad, 'status', '--porcelain');
   r = skript(k, {}, 'vorbereiten', '--ad', hoch(X));
   pruefe(r.code === 1 && /gibt es schon/.test(r.text) && git(k.ad, 'status', '--porcelain') === vorher, 'APD-5/E-2 Fassung gibt es schon → Abbruch, nichts geändert');
+  // APD-164/V-2: fassung/<hoch(X)>/ liegt jetzt nur im Arbeitsordner, nicht auf origin/main
+  stand164 = beide();
+  r = skript(k, {}, 'vorbereiten', '--app', `reiselogbuch=${hoch(Y)}`, '--fassung', hoch(X));
+  pruefe(r.code === 1 && new RegExp(`Fassung ${esc(hoch(X))} liegt nicht auf origin/main`).test(r.text) && beide() === stand164,
+    `APD-164/V-2 --fassung ${hoch(X)} nur im Arbeitsordner, nicht auf origin/main → Abbruch, nichts geändert`);
 
   // ——— Kopie 1b: APD-145/T-12 (seit 5.0.0) Hauptversion – vorbereiten setzt die Version nur im neuen Ordner, der alte bleibt unberührt ———
   k = kopie();
@@ -406,6 +456,7 @@ writeFileSync(${JSON.stringify(merk)}, JSON.stringify({ cwd: process.cwd(), argv
   prompt: lies('PROMPT.md').match(/ · AppDesign ([\\d.]+) \\(/)?.[1], p0: (lies('CHANGELOG.md').split('\\n## ')[1] || '').match(/\\*\\*P-\\d+\\/0 – [^*]+\\*\\*\\n[\\s\\S]*?AppDesign ([\\d.]+)/)?.[1],
   alt: existsSync('alt') }));
 mkdirSync('tests/out', { recursive: true }); writeFileSync('tests/out/wackelt.json', JSON.stringify(process.env.SCHEIN_WACKELT ? ['ablauf-blatt · webkit'] : []));
+if (process.env.SCHEIN_WACKELT) writeFileSync('tests/out/wackelt-ablauf-blatt-webkit.txt', 'Ausgabe des roten Laufs in ' + process.cwd() + '\\n');
 process.exit(+(process.env.SCHEIN_ROT || 0));
 `;
     // AppDesign X vorbereitet, die App nicht (Version wie auf main); tests/node_modules der App mit einer Marke (ignoriert, wie Playwright)
@@ -443,6 +494,11 @@ process.exit(+(process.env.SCHEIN_ROT || 0));
       /⚠ 1 Prüfung wackelt .*Reiselogbuch \(Probe\): ablauf-blatt · webkit/.test(t),
       `APD-162/F-1 danach veröffentlicht los AppDesign ${X} (App unverändert), die Zusammenfassung nennt die Probe und ihren Wackler`);
     pruefe(sauber(p), 'APD-162/F-3 nach grünem Probe-Prüflauf: Kopie weg, App-Repo unverändert (git status leer, HEAD gleich), index.html lädt weiter die alte Fassung');
+    // APD-163 (seit 5.3.0): die Ausgabe des Wacklers aus der Kopie liegt im App-Repo unter tests/out/ (von Git ignoriert), die Meldung nennt den Pfad
+    const WDATEI = 'tests/out/wackelt-ablauf-blatt-webkit.txt', wInhalt = p => { try { return lies(p.k.app, WDATEI); } catch { return null; } };
+    const w1 = (p, r) => r.code === 0 && wInhalt(p) === `Ausgabe des roten Laufs in ${p.probe}\n` && sauber(p) &&
+      new RegExp(`Fertig[\\s\\S]*\\n  Ausgabe der Wackler aus dem Probe-Prüflauf Reiselogbuch gesichert \\(APD-163\\): ${esc(join(p.k.app, WDATEI))}\\n`).test(r.text);
+    pruefe(w1(p, r), `APD-163/W-1 grüner Probe-Prüflauf mit Wackler: ${WDATEI} liegt im App-Repo mit dem Inhalt aus der Kopie, die Zusammenfassung nennt den Pfad, F-3 gilt weiter`);
     // F-2: Probe rot
     p = probeBereit();
     { const vorher = [remote(p.k, 'ad'), remote(p.k, 'app')].join();
@@ -450,6 +506,19 @@ process.exit(+(process.env.SCHEIN_ROT || 0));
       pruefe(r.code === 1 && new RegExp(`Probe-Prüflauf Reiselogbuch mit Fassung ${Xre} rot – nichts veröffentlicht`).test(r.text) && (p.lauf() || {}).cwd === p.probe &&
         [remote(p.k, 'ad'), remote(p.k, 'app')].join() === vorher, 'APD-162/F-2 Probe-Prüflauf rot: Abbruch ‚… rot – nichts veröffentlicht‘, origin/main beider Repos unverändert'); }
     pruefe(sauber(p), 'APD-162/F-3 nach rotem Probe-Prüflauf: Kopie weg, App-Repo unverändert (git status leer, HEAD gleich), index.html lädt weiter die alte Fassung');
+    // APD-163/W-3: derselbe Lauf ohne Wackler – nichts gesichert, keine Zeile dazu
+    { let out = []; try { out = readdirSync(join(p.k.app, 'tests/out')).filter(f => f.startsWith('wackelt-')); } catch {}
+      pruefe(r.code === 1 && !out.length && !/Ausgabe der Wackler/.test(r.text), `APD-163/W-3 Probe-Prüflauf ohne Wackler: nichts nach tests/out/ gesichert, keine Zeile dazu${out.length ? ` (${out.join(', ')})` : ''}`); }
+    // APD-163/W-2: roter Probe-Prüflauf mit Wackler-Datei – ebenso gesichert, die Abbruchmeldung nennt sie
+    p = probeBereit();
+    r = skript(p.k, { SCHEIN_ROT: '1', SCHEIN_WACKELT: '1' }, 'los');
+    pruefe(r.code === 1 && wInhalt(p) === `Ausgabe des roten Laufs in ${p.probe}\n` && sauber(p) &&
+      new RegExp(`✗ Abbruch: Probe-Prüflauf Reiselogbuch mit Fassung ${Xre} rot – nichts veröffentlicht[^\\n]*\\n  Ausgabe der Wackler aus dem Probe-Prüflauf Reiselogbuch gesichert \\(APD-163\\): ${esc(join(p.k.app, WDATEI))}$`, 'm').test(r.text),
+      `APD-163/W-2 roter Probe-Prüflauf mit Wackler-Datei: ${WDATEI} ebenso im App-Repo, die Abbruchmeldung nennt sie, F-3 gilt weiter`);
+    // APD-163/W-4: Gegenprobe – ohne das Sichern (VEROEFF_GEGENPROBE=wackler) ist W-1 rot
+    p = probeBereit();
+    r = skript(p.k, { SCHEIN_WACKELT: '1', VEROEFF_GEGENPROBE: 'wackler' }, 'los');
+    pruefe(r.code === 0 && !w1(p, r), 'APD-163/W-4 Gegenprobe: sichert das Skript die Ausgabe nicht, ist W-1 rot');
   }
 } finally { rmSync(TMP, { recursive: true, force: true }); }
 

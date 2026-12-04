@@ -9,15 +9,19 @@
   zählt nur die Tabellen der App-Prüfungen, nicht das Werkzeug.
 - `tests/out/` ist im Reiselogbuch über `tests/.gitignore` (`out/`) ignoriert (geprüft mit `git check-ignore`).
 
+- APD-164 im Skript: `vorbereiten` – `--fassung` mit drei Abbrüchen (mit `--ad`; nicht auf `origin/main`; nicht neuer als die Fassung der App),
+  `F = X || FA || altF` mit Gegenprobe `VEROEFF_GEGENPROBE=fassung`; Hinweis in `aeltereFassungen` nennt beide Wege; Kopf und Aufrufzeile ergänzt.
+- APD-163 im Skript: `keepWobblyOutput(a)` (Gegenprobe `VEROEFF_GEGENPROBE=wackler`) im `finally` vor `removeProbe(a)`; Zeile in der
+  Zusammenfassung bzw. an der Abbruchmeldung.
+- Selbsttest: V-5 am Lauf von D-4, V-4/V-6/V-1/V-3 in Kopie 1 danach, V-2 nach E-2; W-1 am Lauf von F-1, W-3 am Lauf von F-2, W-2 und W-4 neu.
+
 ## Gerade dran
 
-- APD-164 (`--fassung`) im Skript.
+- erster ganzer Lauf des Selbsttests (vor dem langen Lauf committet).
 
 ## Nächste Schritte
 
-- APD-163 (Wackler-Ausgaben vor `removeProbe` sichern) im Skript.
-- Selbsttest: V-1 bis V-6 in Kopie 1 (D-4 erweitert um V-5), W-1/W-3 an F-1/F-2, W-2 und W-4 neu.
-- Selbsttest ganz laufen lassen, Bericht.
+- Rote Fälle beheben, Bericht.
 
 ## Prüfungen
 

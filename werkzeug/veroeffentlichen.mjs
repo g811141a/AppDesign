@@ -3,6 +3,9 @@
 //   node werkzeug/veroeffentlichen.mjs vorbereiten --ad 4.14.0 --app reiselogbuch=3.13.0
 //        erhöht alle Versionsnummern (AppDesign und App) und legt die feste Fassung fassung/4.14.0/ an (APD-5/D-1);
 //        ohne --ad bleibt die App auf ihrer Fassung, ohne --app bleiben alle Apps unverändert (heben nur nach Rückfrage, APD-5/D-4).
+//   node werkzeug/veroeffentlichen.mjs vorbereiten --app reiselogbuch=3.62.0 --fassung 5.3.0
+//        (seit 5.3.0, APD-164) hebt die App auf eine schon veröffentlichte Fassung (fassung/5.3.0/ auf origin/main, neuer als ihre bisherige);
+//        nicht zusammen mit --ad. AppDesign bleibt unverändert; danach los --nur-app.
 //   node werkzeug/veroeffentlichen.mjs fassung
 //        legt die Fassung der aktuellen AppDesign-Version neu an (nach Änderungen am Arbeitsstand vN/ oder tests/, nur vor dem Veröffentlichen).
 // Seit 5.0.0 (APD-145/T-12): der Arbeitsstand ist der Ordner vN/ mit der höchsten Hauptversion (tests/version.mjs – arbeitsOrdner); eine
@@ -28,8 +31,9 @@
 // Für den Selbsttest: --ad-dir <Ordner>, VEROEFF_PAGES=success|failure|haengt (Pages-Lauf nachgebildet), VEROEFF_PAGES_MAX_S,
 // VEROEFF_WARTE_MS (Grundzeit der Wiederholungen, Standard 1000 → 2, 4, 8, 16 s); seit 4.47.0 (APD-102) VEROEFF_FETCH_FEHLT=n (die ersten
 // n git fetch scheitern, APD-102/M-7) und VEROEFF_OHNE_VORHER=1 (Gegenprobe APD-102/M-8: kein Zusammenführen vor dem Prüflauf); seit 4.58.0
-// VEROEFF_GEGENPROBE=stufe (Gegenprobe APD-128/M-17: Code wird nicht verglichen).
-import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, copyFileSync, lstatSync, unlinkSync, symlinkSync } from 'node:fs';
+// VEROEFF_GEGENPROBE=stufe (Gegenprobe APD-128/M-17: Code wird nicht verglichen); seit 5.3.0 VEROEFF_GEGENPROBE=fassung (Gegenprobe APD-164/V-6:
+// --fassung wird nicht übernommen) und VEROEFF_GEGENPROBE=wackler (Gegenprobe APD-163/W-4: Wackler-Ausgaben der Kopie werden nicht gesichert).
+import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, copyFileSync, lstatSync, unlinkSync, symlinkSync, readdirSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
@@ -95,7 +99,9 @@ function legeFassungAn() {
 function aeltereFassungen(neueste) {
   for (const a of APPS) if (existsSync(new URL('index.html', a.dir))) {
     const f = appFassung(a);
-    if (f && vergleiche(f, neueste) < 0) console.log(`ℹ ${a.titel} nutzt die Fassung ${f} (neueste ${neueste}) – heben nur nach Rückfrage (Zusammenarbeit 0 Nr. 10): vorbereiten --ad … --app ${a.name}=X.Y.Z`);
+    // seit 5.3.0 (APD-164/V-5) beide Wege: auf eine schon veröffentlichte Fassung mit --fassung, sonst zusammen mit --ad
+    if (f && vergleiche(f, neueste) < 0) console.log(`ℹ ${a.titel} nutzt die Fassung ${f} (neueste ${neueste}) – heben nur nach Rückfrage (Zusammenarbeit 0 Nr. 10): ` +
+      `vorbereiten --app ${a.name}=X.Y.Z --fassung ${neueste} (schon veröffentlicht) bzw. zusammen mit --ad: vorbereiten --ad … --app ${a.name}=X.Y.Z`);
   }
 }
 
@@ -113,6 +119,13 @@ function vorbereiten() {
   if (!X && !apps.length) abbruch('Nichts zu tun: --ad X.Y.Z und/oder --app name=X.Y.Z');
   const re = /^\d+\.\d+\.\d+$/, ch = aenderungen(), d = heute();
   const altX = adVersion();
+  // APD-164 (seit 5.3.0): --fassung A.B.C hebt die Apps auf eine schon veröffentlichte Fassung – nur ohne --ad, A.B.C auf origin/main
+  const FA = opt('--fassung');
+  if (FA !== undefined) {
+    if (X) abbruch(`--ad ${X} und --fassung ${FA} zusammen: mit --ad bekommt die App die neue Fassung ${X}, --fassung nur ohne --ad – nichts geändert`);
+    if (!re.test(FA)) abbruch(`--fassung ${FA}: keine Version X.Y.Z – nichts geändert`);
+    if (!online(FA)) abbruch(`Fassung ${FA} liegt nicht auf origin/main (fassung/${FA}/ fehlt) – --fassung nur mit einer schon veröffentlichten Fassung; nichts geändert`);
+  }
   if (X) {
     if (!re.test(X)) abbruch(`--ad ${X}: keine Version X.Y.Z`);
     if (vergleiche(X, altX) <= 0) abbruch(`AppDesign ${X} ist nicht höher als ${altX} – nichts geändert`);
@@ -126,10 +139,13 @@ function vorbereiten() {
     ch.ersetze(AD, 'vorlage/index.html', [[/\(AppDesign [\d.]+\)/, `(AppDesign ${X})`], [/\.\.\/(?:v\d+|fassung\/[\d.]+)\/(ui\.js|design\.css)(?:\?v=[\d.]+)?"/g, `../fassung/${X}/$1"`, 2],
       [/const AD_NEEDED = '[\d.]+';/, `const AD_NEEDED = '${X}';`]]);
   }
-  // Texte so, wie sie in der Fassung der App stehen (ohne --ad: ihre bisherige Fassung; mit --ad: der Arbeitsstand, der die Fassung wird).
+  // Texte so, wie sie in der Fassung der App stehen (ohne --ad: ihre bisherige Fassung bzw. die mit --fassung; mit --ad: der Arbeitsstand, der die Fassung wird).
   const text = (F, f) => { try { if (F !== X) return lies(AD, `fassung/${F}/${f}`); } catch {} return lies(AD, f); };
   for (const a of apps) {
-    const altY = appVersion(a), F = X || appFassung(a), T = a.titel;
+    const altF = appFassung(a), T = a.titel;
+    if (FA && vergleiche(FA, altF) <= 0) abbruch(`${T}: Fassung ${FA} ist nicht neuer als ihre bisherige Fassung ${altF} – nichts geändert`);
+    // Gegenprobe APD-164/V-6 (VEROEFF_GEGENPROBE=fassung): ohne --fassung in dieser Zeile behält die App ihre Fassung – dann ist V-1 rot
+    const altY = appVersion(a), F = X || (process.env.VEROEFF_GEGENPROBE === 'fassung' ? undefined : FA) || altF;
     if (!re.test(a.Y)) abbruch(`--app ${a.name}=${a.Y}: keine Version X.Y.Z`);
     if (vergleiche(a.Y, altY) <= 0) abbruch(`${T} ${a.Y} ist nicht höher als ${altY} – nichts geändert`);
     const RA = X || version(text(F, 'README - Designrichtlinie allgemein.md')), zus = version(text(F, 'README - Zusammenarbeit allgemein.md'));
@@ -310,6 +326,16 @@ function removeProbe(a) {
   try { if (lstatSync(modules).isSymbolicLink()) unlinkSync(modules); } catch {}
   rmSync(dir, { recursive: true, force: true });
 }
+// APD-163 (seit 5.3.0): vor removeProbe die Ausgaben der Wackler (tests/out/wackelt-*.txt, APD-135/Z-6) aus der Kopie ins App-Repo nach tests/out/
+// (von Git ignoriert) – auch bei rotem Probe-Prüflauf. Gibt die Pfade im App-Repo zurück. Gegenprobe VEROEFF_GEGENPROBE=wackler: nichts gesichert (W-4).
+function keepWobblyOutput(a) {
+  if (process.env.VEROEFF_GEGENPROBE === 'wackler') return [];
+  const from = join(pfad(probeDir(a)), 'tests', 'out'), to = join(pfad(a.dir), 'tests', 'out'), kept = [];
+  let files = []; try { files = readdirSync(from).filter(f => /^wackelt-.*\.txt$/.test(f)); } catch {}
+  for (const f of files) try { mkdirSync(to, { recursive: true }); copyFileSync(join(from, f), join(to, f)); kept.push(join(to, f)); }
+    catch (e) { console.log(`⚠ ${a.titel}: Ausgabe ${f} aus der Kopie nicht gesichert – ${e.message}`); }
+  return kept;
+}
 function createProbe(a, X) {
   const from = pfad(a.dir), dir = probeDir(a), to = pfad(dir), alt = appFassung(a);
   if (!alt) abbruch(`${a.titel}: AD_NEEDED fehlt in index.html – kein Probe-Prüflauf möglich`);
@@ -426,9 +452,11 @@ async function los() {
     // APD-85/W-11 (seit 4.42.0): Wackler (rot unter Last, allein grün) zählen als grün und stehen in der Zusammenfassung
     for (const w of r.wobbly) wackler.push(`${a.titel}: ${w}`);
   }
-  // APD-162 (seit 5.2.0): Probe-Prüflauf – voll (ohne --nur) in der Kopie mit Fassung X, dieselbe Wackler-Regel; die Kopie wird in jedem Fall gelöscht
+  // APD-162 (seit 5.2.0): Probe-Prüflauf – voll (ohne --nur) in der Kopie mit Fassung X, dieselbe Wackler-Regel; die Kopie wird in jedem Fall gelöscht.
+  // APD-163 (seit 5.3.0): vorher die Ausgaben der Wackler ins App-Repo; die Zusammenfassung bzw. die Abbruchmeldung nennt die Dateien
   const probeResults = [];
   for (const a of probes) {
+    let error;
     try {
       const { dir, alt } = createProbe(a, X);
       console.log(`\n— Probe-Prüflauf ${a.titel} mit Fassung ${X} statt ${alt} (Kopie ${pfad(dir)}, node tests/alle.mjs) —`);
@@ -436,7 +464,12 @@ async function los() {
       if (!r.ok) abbruch(`Probe-Prüflauf ${a.titel} mit Fassung ${X} rot – nichts veröffentlicht (App unverändert auf ${alt})`);
       for (const w of r.wobbly) wackler.push(`${a.titel} (Probe): ${w}`);
       probeResults.push(`Probe-Prüflauf ${a.titel} mit Fassung ${X}: grün (App bleibt auf ${alt})`);
-    } finally { removeProbe(a); }
+    } catch (e) { error = e; throw e; } finally {
+      const kept = keepWobblyOutput(a), line = `Ausgabe der Wackler aus dem Probe-Prüflauf ${a.titel} gesichert (APD-163): ${kept.join(' · ')}`;
+      if (kept.length && error instanceof Abbruch) error.message += `\n  ${line}`;
+      else if (kept.length && !error) probeResults.push(line);
+      removeProbe(a);
+    }
   }
   const ergebnis = [];
   if (!nurApp) try {
@@ -476,7 +509,7 @@ try {
   else if (befehl === 'los') await los();
   else if (befehl === 'stufe') stufe();
   else if (befehl === 'probe') probe();
-  else abbruch('Aufruf: node werkzeug/veroeffentlichen.mjs vorbereiten --ad X.Y.Z --app name=X.Y.Z | fassung | stufe [--app name] | los [--app name] [--nur-app] [--stufe text] [--jobs N]' +
+  else abbruch('Aufruf: node werkzeug/veroeffentlichen.mjs vorbereiten --ad X.Y.Z --app name=X.Y.Z (oder --app name=X.Y.Z --fassung A.B.C, APD-164) | fassung | stufe [--app name] | los [--app name] [--nur-app] [--stufe text] [--jobs N]' +
     ' (ohne vorbereitete App: Probe-Prüflauf über eine Kopie, APD-162) | probe [--app name] [--loeschen]');
 } catch (e) {
   if (!(e instanceof Abbruch)) throw e;
