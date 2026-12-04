@@ -19,8 +19,8 @@ und Wortlaut `CLAUDE.md` freigegeben 04.12.2026, Sitzung AppDesign 0020, im Fens
   `origin/main`, A.B.C nicht neuer als die bisherige Fassung der App. AppDesign bleibt dabei unverändert. Der Hinweis in `aeltereFassungen` nennt beide Wege
   (`--fassung <neueste>` bzw. zusammen mit `--ad`). Kopf und Aufrufzeile des Skripts nennen `--fassung`.
 - **Prüfungen:** `werkzeug/veroeffentlichen-selbsttest.mjs` – APD-164/V-1 (Pfade in `index.html`, `sw.js`, `tests/`, `AD_NEEDED`, README, `PROMPT.md`, eigene
-  Designrichtlinie, BACKLOG-Kopf, AppDesign unverändert), V-2 (nicht auf `origin/main`), V-3 (gleich alt und älter), V-4 (mit `--ad`), V-5 (Hinweis, am vorhandenen
-  Lauf APD-5/D-4); Gegenprobe V-6 `VEROEFF_GEGENPROBE=fassung` → V-1 rot.
+  Designrichtlinie, BACKLOG-Kopf, AppDesign unverändert), APD-164/V-2 (nicht auf `origin/main`), V-3 (gleich alt und älter), V-4 (mit `--ad`), V-5 (Hinweis, am vorhandenen
+  Lauf APD-5/D-4); Gegenprobe APD-164/V-6 `VEROEFF_GEGENPROBE=fassung` → V-1 rot.
 - **AppDesign-`CLAUDE.md` 2.17.0** (Wortlaut freigegeben): Punkt ‚Veröffentlichen‘ – `--app reiselogbuch=X.Y.Z --fassung A.B.C`.
 - AD-Bean: keine, weil nur das Werkzeug.
 
@@ -30,7 +30,7 @@ freigegeben 04.12.2026, Sitzung AppDesign 0020, im Fenster – `arbeit/APD-164 A
 - **`werkzeug/veroeffentlichen.mjs`:** neue Funktion `keepWobblyOutput` – vor `removeProbe` kommen die `tests/out/wackelt-*.txt` der Kopie ins App-Repo nach
   `tests/out/` (von Git ignoriert), auch bei rotem Probe-Prüflauf. Die Zusammenfassung (grün) bzw. die Abbruchmeldung (rot) nennt die Dateien. APD-162/F-3 gilt weiter.
 - **Prüfungen:** `werkzeug/veroeffentlichen-selbsttest.mjs` – APD-163/W-1 (grün mit Wackler, am vorhandenen Lauf APD-162/F-1), W-2 (rot mit Wackler-Datei, neuer Lauf),
-  W-3 (ohne Wackler, am vorhandenen Lauf APD-162/F-2); Gegenprobe W-4 `VEROEFF_GEGENPROBE=wackler` → W-1 rot.
+  APD-163/W-3 (ohne Wackler, am vorhandenen Lauf APD-162/F-2); Gegenprobe W-4 `VEROEFF_GEGENPROBE=wackler` → W-1 rot.
 - AD-Bean: keine, weil nur das Werkzeug.
 
 Selbsttest grün: 78 Fälle in 207 s (vorher 68 Fälle in 217 s).
