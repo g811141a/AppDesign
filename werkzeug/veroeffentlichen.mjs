@@ -15,6 +15,11 @@
 //        Zweig zusammen und prüft genau diesen Stand – bei einem Konflikt Abbruch vor dem Prüflauf (Zweig unverändert, nichts gepusht).
 //        Seit 4.58.0 (APD-128): --stufe text (nur mit --nur-app) prüft nur die Prüfungen der Stufe Text (werkzeug/pruefstufe.mjs); passt die
 //        Stufe nicht, Abbruch vor dem Prüflauf. Der Merge-Commit auf main trägt dann ‚(Prüfstufe Text)‘ – die nächste Version läuft voll (D-4).
+//        Seit 5.2.0 (APD-162): ist keine App vorbereitet (und nicht --nur-app), prüft los AppDesign X mit einem Probe-Prüflauf – je App neben
+//        AppDesign eine Kopie .probe-<name>/ neben AppDesign mit fassung/X/ statt ihrer Fassung (index.html, sw.js, tests/, AD_NEEDED, Doku-Versionen),
+//        darin node tests/alle.mjs voll; rot → nichts veröffentlicht; die Kopie wird danach immer gelöscht, das App-Repo bleibt unverändert.
+//   node werkzeug/veroeffentlichen.mjs probe [--app reiselogbuch] [--loeschen]
+//        (seit 5.2.0, APD-162, Handwerkzeug) legt nur die Kopie des Probe-Prüflaufs an (wie los, ohne Prüfung) bzw. löscht sie mit --loeschen.
 //   node werkzeug/veroeffentlichen.mjs stufe [--app reiselogbuch]
 //        (seit 4.58.0, APD-128) nur lesen: schlägt die Prüfstufe vor (Text mit Liste der Prüfungen oder voll mit Grund) – Vergleich des
 //        Arbeitsordners mit dem gemeinsamen Stand von origin/main; für die Bau-Frage (Zusammenarbeit 0 Nr. 2 und 21).
@@ -24,10 +29,10 @@
 // VEROEFF_WARTE_MS (Grundzeit der Wiederholungen, Standard 1000 → 2, 4, 8, 16 s); seit 4.47.0 (APD-102) VEROEFF_FETCH_FEHLT=n (die ersten
 // n git fetch scheitern, APD-102/M-7) und VEROEFF_OHNE_VORHER=1 (Gegenprobe APD-102/M-8: kein Zusammenführen vor dem Prüflauf); seit 4.58.0
 // VEROEFF_GEGENPROBE=stufe (Gegenprobe APD-128/M-17: Code wird nicht verglichen).
-import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, copyFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, copyFileSync, lstatSync, unlinkSync, symlinkSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { join } from 'node:path';
+import { join, dirname } from 'node:path';
 import { vergleiche, fassungQuellen, fassungListe, pruefsummen, checkFassungen, arbeitsOrdner } from '../tests/version.mjs';
 import { bewerte, pruefungenAusListe } from './pruefstufe.mjs';
 
@@ -94,6 +99,15 @@ function aeltereFassungen(neueste) {
   }
 }
 
+// README einer App (R-10.4): Zeile ‚| Name | Version |‘; Zeilen und Links der Fassung F – gemeinsam für vorbereiten und den Probe-Prüflauf (APD-162)
+const readmeRow = (name, v) => [new RegExp(`^(\\| ${name} \\| )[\\d.]+( \\|)`, 'm'), `$1${v}$2`];
+const readmeFassungPairs = (F, RA, zus) => [readmeRow('AppDesign', F), readmeRow('Designrichtlinie allgemein', RA), readmeRow('Zusammenarbeit allgemein', zus),
+  // APD-5/D-6 (seit 4.14.1): Richtlinien und Bausteine aus dem Ordner der benutzten Fassung auf main
+  [/(github\.com\/g811141a\/AppDesign\/blob\/)(?:main|v[\d.]+)\//g, '$1main/', 2],
+  [/(AppDesign\/blob\/main\/)(?:v\d+\/|fassung\/[\d.]+\/)?(ui\.js|design\.css|README%20-%20(?:Designrichtlinie|Zusammenarbeit)%20allgemein\.md)\)/g, `$1fassung/${F}/$2)`, 2],
+  [/\[(?:v\d+|fassung\/[\d.]+)\/(ui\.js|design\.css)\]/g, `[fassung/${F}/$1]`, 2]];
+const ownGuidePair = RA => [/(Designrichtlinie allgemein aus AppDesign \(Version )[\d.]+\)/, `$1${RA})`];
+
 function vorbereiten() {
   const X = opt('--ad'), apps = opts('--app').map(s => { const [n, v] = s.split('='); const a = APPS.find(x => x.name === n); if (!a) abbruch(`App ‚${n}‘ steht nicht in werkzeug/apps.json`); return { ...a, Y: v }; });
   if (!X && !apps.length) abbruch('Nichts zu tun: --ad X.Y.Z und/oder --app name=X.Y.Z');
@@ -128,14 +142,9 @@ function vorbereiten() {
       const t = lies(a.dir, f), r = /((?:from|import\()\s*)'\.\.\/\.\.\/AppDesign\/(?:tests|fassung\/[\d.]+\/tests)\//g;
       if (r.test(t)) ch.ersetze(a.dir, f, [[r, `$1'../../AppDesign/fassung/${F}/tests/`, 2]]);
     }
-    const row = (name, v) => [new RegExp(`^(\\| ${name} \\| )[\\d.]+( \\|)`, 'm'), `$1${v}$2`];
-    ch.ersetze(a.dir, 'README.md', [row(T, a.Y), row('AppDesign', F), row('Designrichtlinie allgemein', RA), row(`Designrichtlinie ${T}`, a.Y), row('Zusammenarbeit allgemein', zus),
-      // APD-5/D-6 (seit 4.14.1): Richtlinien und Bausteine aus dem Ordner der benutzten Fassung auf main
-      [/(github\.com\/g811141a\/AppDesign\/blob\/)(?:main|v[\d.]+)\//g, '$1main/', 2],
-      [/(AppDesign\/blob\/main\/)(?:v\d+\/|fassung\/[\d.]+\/)?(ui\.js|design\.css|README%20-%20(?:Designrichtlinie|Zusammenarbeit)%20allgemein\.md)\)/g, `$1fassung/${F}/$2)`, 2],
-      [/\[(?:v\d+|fassung\/[\d.]+)\/(ui\.js|design\.css)\]/g, `[fassung/${F}/$1]`, 2]]);
+    ch.ersetze(a.dir, 'README.md', [readmeRow(T, a.Y), readmeRow(`Designrichtlinie ${T}`, a.Y), ...readmeFassungPairs(F, RA, zus)]);
     const own = `README - Designrichtlinie ${T}.md`;
-    ch.ersetze(a.dir, own, [[/\*\*Version [\d.]+\*\* · Stand [\d.]+/, `**Version ${a.Y}** · Stand ${d}`], [/(Designrichtlinie allgemein aus AppDesign \(Version )[\d.]+\)/, `$1${RA})`]]);
+    ch.ersetze(a.dir, own, [[/\*\*Version [\d.]+\*\* · Stand [\d.]+/, `**Version ${a.Y}** · Stand ${d}`], ownGuidePair(RA)]);
     ch.ersetze(a.dir, 'PROMPT.md', [[/\(Stand [\d.]+, Version [\d.]+\)/, `(Stand ${d}, Version ${a.Y})`],
       [new RegExp(`^${T} [\\d.]+ · AppDesign .*$`, 'm'), `${T} ${a.Y} · AppDesign ${F} (Designrichtlinie allgemein ${RA}) · Designrichtlinie ${T} ${a.Y} · Zusammenarbeit allgemein ${zus}`]]);
     ch.ersetze(a.dir, 'BACKLOG.md', [[/\*\*Stand [\d.]+\*\* · Aktuelle Version: .*$/m, `**Stand ${d}** · Aktuelle Version: ${T} ${a.Y} · AppDesign ${F}`]]);
@@ -291,6 +300,62 @@ function adBeanFehlt(X) {
     .map(t => `${t} (geändert: ${geaendert.join(', ')})`);
 }
 
+// APD-162 (seit 5.2.0): Probe-Prüflauf ohne vorbereitete App (Testfall-Liste arbeit/APD-162 Testfall-Liste.md, F-1 bis F-3). Die neue Fassung X
+// wird in einer Kopie jeder App geprüft, die neben AppDesign liegt; das App-Repo bleibt unverändert und wird nicht gehoben. Die Kopie liegt
+// neben AppDesign (.probe-<name>/), damit ../AppDesign/… und ../../AppDesign/… wie im App-Repo auflösen.
+const probeDir = a => new URL(`../.probe-${a.name}/`, AD);
+function removeProbe(a) {
+  const dir = probeDir(a), modules = new URL('tests/node_modules', dir);
+  // zuerst den Verweis auf tests/node_modules lösen – das Löschen greift so nie in den Ordner des App-Repos
+  try { if (lstatSync(modules).isSymbolicLink()) unlinkSync(modules); } catch {}
+  rmSync(dir, { recursive: true, force: true });
+}
+function createProbe(a, X) {
+  const from = pfad(a.dir), dir = probeDir(a), to = pfad(dir), alt = appFassung(a);
+  if (!alt) abbruch(`${a.titel}: AD_NEEDED fehlt in index.html – kein Probe-Prüflauf möglich`);
+  removeProbe(a);   // alte Kopie eines abgebrochenen Laufs
+  // Arbeitsstand ohne .git und ohne ignorierte Dateien (tests/node_modules, tests/out); Bilder gehören zum Repo und kommen mit
+  const files = execFileSync('git', ['-C', from, 'ls-files', '-z', '-co', '--exclude-standard'], { encoding: 'utf8', maxBuffer: 1e8 }).split('\0')
+    .filter(f => f && existsSync(join(from, f)));
+  for (const f of files) { mkdirSync(dirname(join(to, f)), { recursive: true }); copyFileSync(join(from, f), join(to, f)); }
+  // Playwright der App: tests/node_modules als Verweis, nicht als Kopie
+  if (existsSync(join(from, 'tests', 'node_modules'))) { mkdirSync(join(to, 'tests'), { recursive: true }); symlinkSync(join(from, 'tests', 'node_modules'), join(to, 'tests', 'node_modules'), 'dir'); }
+  // fassung/<alt>/ → fassung/X/ in index.html, sw.js und tests/, AD_NEEDED → X (R-10.3); dazu die Versionsstellen der Doku wie bei vorbereiten
+  // (README R-10.4, PROMPT.md und eigene Designrichtlinie, Designrichtlinie 11) – sonst wäre doku-regeln allein wegen der Kopie rot
+  const ch = aenderungen(), altRe = alt.replace(/\./g, '\\.'), ref = [new RegExp(`fassung/${altRe}/`, 'g'), `fassung/${X}/`, 2];
+  ch.ersetze(dir, 'index.html', [ref, [new RegExp(`const AD_NEEDED = '${altRe}';`), `const AD_NEEDED = '${X}';`]]);
+  ch.ersetze(dir, 'sw.js', [ref]);
+  for (const f of files.filter(f => f.startsWith('tests/'))) if (readFileSync(join(to, f), 'utf8').includes(`fassung/${alt}/`)) ch.ersetze(dir, f, [ref]);
+  const RA = version(lies(AD, `fassung/${X}/README - Designrichtlinie allgemein.md`)), zus = version(lies(AD, `fassung/${X}/README - Zusammenarbeit allgemein.md`));
+  ch.ersetze(dir, 'README.md', readmeFassungPairs(X, RA, zus));
+  ch.ersetze(dir, 'PROMPT.md', [[new RegExp(`^(${a.titel} [\\d.]+ · AppDesign )[\\d.]+ \\(Designrichtlinie allgemein [\\d.]+\\)(.* · Zusammenarbeit allgemein )[\\d.]+`, 'm'),
+    `$1${X} (Designrichtlinie allgemein ${RA})$2${zus}`]]);
+  ch.ersetze(dir, `README - Designrichtlinie ${a.titel}.md`, [ownGuidePair(RA)]);
+  ch.schreibe();
+  return { dir, alt };
+}
+
+// Handwerkzeug (seit 5.2.0): nur die Kopie anlegen bzw. löschen – zum Nachsehen oder für einzelne Prüfungen von Hand
+function probe() {
+  const namen = opts('--app'), apps = namen.length ? namen.map(n => APPS.find(a => a.name === n) || abbruch(`App ‚${n}‘ steht nicht in werkzeug/apps.json`))
+    : APPS.filter(a => existsSync(new URL('index.html', a.dir)));
+  for (const a of apps) {
+    if (argv.includes('--loeschen')) { removeProbe(a); console.log(`✓ ${pfad(probeDir(a))} gelöscht`); continue; }
+    let made; try { made = createProbe(a, adVersion()); } catch (e) { removeProbe(a); throw e; }
+    const { dir, alt } = made;
+    console.log(`✓ Kopie ${pfad(dir)} – ${a.titel} mit Fassung ${adVersion()} statt ${alt} (löschen: probe --loeschen)`);
+  }
+}
+
+// node tests/alle.mjs in einem App-Ordner (App-Repo oder Kopie der Probe); gibt den Rückgabewert und die Wackler zurück (APD-85/W-11)
+function runAllTests(dir, nur) {
+  const wobbly = join(pfad(dir), 'tests', 'out', 'wackelt.json');
+  rmSync(wobbly, { force: true });
+  const r = spawnSync(process.execPath, ['tests/alle.mjs', ...(nur ? ['--nur', nur.join(',')] : []), ...(opt('--jobs') ? ['--jobs', opt('--jobs')] : [])], { cwd: pfad(dir), stdio: 'inherit' });
+  let list = []; try { list = JSON.parse(readFileSync(wobbly, 'utf8')); } catch {}
+  return { ok: r.status === 0, wobbly: list };
+}
+
 async function los() {
   const nurApp = argv.includes('--nur-app'), namen = opts('--app');
   const X = adVersion(), apps = (namen.length ? namen.map(n => APPS.find(a => a.name === n) || abbruch(`App ‚${n}‘ steht nicht in werkzeug/apps.json`)) :
@@ -333,7 +398,9 @@ async function los() {
     if (!fassungListe(AD).includes(appFassung(a))) abbruch(`${a.titel} braucht die Fassung ${appFassung(a)}, die es in AppDesign nicht gibt`);
   });
   if (!apps.length && nurApp) abbruch('--nur-app, aber keine App ist vorbereitet (Version wie auf origin/main)');
-  if (!apps.length) console.log(`ℹ Keine App vorbereitet – nur AppDesign ${X} (Apps bleiben auf ihrer Fassung)`);
+  // APD-162 (seit 5.2.0): ohne vorbereitete App (und ohne --nur-app) der Probe-Prüflauf über eine Kopie jeder App neben AppDesign
+  const probes = !apps.length && !nurApp ? APPS.filter(a => existsSync(new URL('index.html', a.dir))) : [];
+  if (!apps.length) console.log(`ℹ Keine App vorbereitet – nur AppDesign ${X} (Apps bleiben auf ihrer Fassung)${probes.length ? ` – Probe-Prüflauf über eine Kopie (${probes.map(a => a.titel).join(', ')})` : ' – keine App neben AppDesign, kein Probe-Prüflauf'}`);
   // Seit 4.39.0 (APD-84): zuerst die Werkzeuge von AppDesign – sie laufen in keiner App mit. Seit 4.55.0 (APD-123/D-10) ohne den Regelwächter
   // (abgeschaltet; tests/regelwaechter.mjs bleibt im Repo). Seit 4.63.0 (APD-135/Z-11 bis Z-13, C-47): die Selbsttests der Werkzeuge, die sich seit
   // origin/main geändert haben – lauf.mjs → lauf-selbsttest, Veröffentlichungs-Skript bzw. pruefstufe.mjs → veroeffentlichen-selbsttest,
@@ -349,12 +416,22 @@ async function los() {
   for (const a of apps) {
     const nur = auswahl.get(a.name);
     console.log(`\n— Prüfungen ${a.titel} (node tests/alle.mjs${nur ? ' --nur …, Prüfstufe Text' : ''}) —`);
-    const wDatei = join(pfad(a.dir), 'tests', 'out', 'wackelt.json');
-    rmSync(wDatei, { force: true });
-    const r = spawnSync(process.execPath, ['tests/alle.mjs', ...(nur ? ['--nur', nur.join(',')] : []), ...(opt('--jobs') ? ['--jobs', opt('--jobs')] : [])], { cwd: pfad(a.dir), stdio: 'inherit' });
-    if (r.status !== 0) abbruch(`Prüfungen von ${a.titel} rot – nichts veröffentlicht`);
+    const r = runAllTests(a.dir, nur);
+    if (!r.ok) abbruch(`Prüfungen von ${a.titel} rot – nichts veröffentlicht`);
     // APD-85/W-11 (seit 4.42.0): Wackler (rot unter Last, allein grün) zählen als grün und stehen in der Zusammenfassung
-    try { for (const w of JSON.parse(readFileSync(wDatei, 'utf8'))) wackler.push(`${a.titel}: ${w}`); } catch {}
+    for (const w of r.wobbly) wackler.push(`${a.titel}: ${w}`);
+  }
+  // APD-162 (seit 5.2.0): Probe-Prüflauf – voll (ohne --nur) in der Kopie mit Fassung X, dieselbe Wackler-Regel; die Kopie wird in jedem Fall gelöscht
+  const probeResults = [];
+  for (const a of probes) {
+    try {
+      const { dir, alt } = createProbe(a, X);
+      console.log(`\n— Probe-Prüflauf ${a.titel} mit Fassung ${X} statt ${alt} (Kopie ${pfad(dir)}, node tests/alle.mjs) —`);
+      const r = runAllTests(dir);
+      if (!r.ok) abbruch(`Probe-Prüflauf ${a.titel} mit Fassung ${X} rot – nichts veröffentlicht (App unverändert auf ${alt})`);
+      for (const w of r.wobbly) wackler.push(`${a.titel} (Probe): ${w}`);
+      probeResults.push(`Probe-Prüflauf ${a.titel} mit Fassung ${X}: grün (App bleibt auf ${alt})`);
+    } finally { removeProbe(a); }
   }
   const ergebnis = [];
   if (!nurApp) try {
@@ -380,6 +457,7 @@ async function los() {
   }
   console.log('\n✓ Fertig – alle Pages-Läufe ‚success‘, main enthält die neuen Versionen:');
   for (const r of ergebnis) console.log(`  ${r.name}: Commit ${r.sha.slice(0, 7)}, Pages ${r.pages} s, zusammen ${r.dauer} s`);
+  for (const p of probeResults) console.log(`  ${p}`);
   for (const r of ergebnis) if (r.geaendert) console.log(`  ⚠ ${r.name}: main hat sich während des Prüflaufs geändert – zusammengeführt ohne neue Prüfung (APD-102)`);
   for (const [n, l] of auswahl) console.log(`  Prüfstufe Text: ${l.length} Prüfungen (${APPS.find(a => a.name === n).titel}: ${l.join(', ')}) – die nächste Version läuft voll (APD-128/D-4)`);
   if (wackler.length) console.log(`  ⚠ ${wackler.length} Prüfung${wackler.length > 1 ? 'en' : ''} wackelt (rot unter Last, allein grün – APD-85): ${wackler.join(' · ')}`);
@@ -392,7 +470,9 @@ try {
   else if (befehl === 'fassung') { legeFassungAn(); const f = checkFassungen(AD); if (f.length) abbruch(f.join('\n')); }
   else if (befehl === 'los') await los();
   else if (befehl === 'stufe') stufe();
-  else abbruch('Aufruf: node werkzeug/veroeffentlichen.mjs vorbereiten --ad X.Y.Z --app name=X.Y.Z | fassung | stufe [--app name] | los [--app name] [--nur-app] [--stufe text]');
+  else if (befehl === 'probe') probe();
+  else abbruch('Aufruf: node werkzeug/veroeffentlichen.mjs vorbereiten --ad X.Y.Z --app name=X.Y.Z | fassung | stufe [--app name] | los [--app name] [--nur-app] [--stufe text] [--jobs N]' +
+    ' (ohne vorbereitete App: Probe-Prüflauf über eine Kopie, APD-162) | probe [--app name] [--loeschen]');
 } catch (e) {
   if (!(e instanceof Abbruch)) throw e;
   console.log(`✗ Abbruch: ${e.message}`); process.exit(1);

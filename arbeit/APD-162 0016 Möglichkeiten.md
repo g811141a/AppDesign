@@ -37,5 +37,5 @@
 
 ## Weiter
 
-- Den Einbau macht ein Hilfsagent (0 Nr. 30), mit Opus 5.5, Aufwand hoch, 2-h-Erinnerung und Stand-Datei `arbeit/APD-162 0016 Stand Hilfsagenten.md`. Er macht den genauen Tokenvergleich mit (0011, 0012, 0013, 0015).
+- Den Einbau macht ein Hilfsagent (0 Nr. 30), mit Opus 5.5, Aufwand hoch, 2-h-Erinnerung und Stand-Datei (angelegt in 0017 als `arbeit/APD-162 0017 Stand Hilfsagenten.md`). Er macht den genauen Tokenvergleich mit (0011, 0012, 0013, 0015).
 - **Kontext:** Diese Sitzung steht schon nahe an der Übergabegrenze von 200.000. Wahrscheinlich übergebe ich nach deiner Entscheidung an 0017. Dort gibt es dann Testfall-Liste, Auftrag an den Hilfsagenten, Bau-Frage (AppDesign 5.2.0) und `los`.
