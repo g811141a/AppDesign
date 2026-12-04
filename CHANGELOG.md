@@ -3,6 +3,33 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.2.0 – 04.12.2026
+
+AppDesign 5.2.0 · Designrichtlinie allgemein 5.2.0 · Zusammenarbeit allgemein 3.22.0 · Reiselogbuch 3.60.0 (Fassung 5.0.0)
+
+Nebenversion nur für AppDesign: Probe-Prüflauf ohne vorbereitete App (APD-162). Das Reiselogbuch bleibt auf 3.60.0 mit Fassung 5.0.0. Gebaut in Sitzung
+AppDesign 0017 mit einem Hilfsagenten – `arbeit/APD-162 0017 Stand Hilfsagenten.md`.
+
+**APD-162 – `los` ohne App prüft** (Fund beim Bau 5.1.0; Möglichkeit a entschieden 04.12.2026, Sitzung AppDesign 0016 – `arbeit/APD-162 0016 Möglichkeiten.md`;
+Testfall-Liste APD-162/F-1 bis APD-162/F-4 und Wortlaut `CLAUDE.md` freigegeben, Ergänzungen beim Einbau und Handbefehl `probe` bestätigt 04.12.2026, Sitzung AppDesign 0017,
+im Fenster – `arbeit/APD-162 Testfall-Liste.md`; Bau-Frage mit Ja beantwortet 04.12.2026, Sitzung AppDesign 0017).
+
+- **`werkzeug/veroeffentlichen.mjs`:** Ist keine App vorbereitet (und nicht `--nur-app`), legt `los` je App aus `werkzeug/apps.json`, die neben AppDesign liegt,
+  eine Kopie `.probe-<name>/` neben AppDesign an (Arbeitsstand ohne `.git`, `tests/node_modules` als Verweis, eine alte Kopie wird vorher gelöscht). In der Kopie
+  wird `fassung/<alt>/` durch `fassung/X/` ersetzt (`index.html`, `sw.js`, `tests/`), `AD_NEEDED` auf X gesetzt, dazu die Versionsstellen der Doku wie bei `vorbereiten`
+  (README R-10.4, `PROMPT.md`, eigene Designrichtlinie, im CHANGELOG der Block /0 der neuesten Version) und ein leeres `git init` (sonst wäre `doku-regeln` allein
+  wegen der Kopie rot). Dort läuft `node tests/alle.mjs` voll mit derselben Wackler-Regel; rot → ‚Probe-Prüflauf … rot – nichts veröffentlicht‘. Die Kopie wird
+  danach immer gelöscht, das App-Repo bleibt unverändert. Die Zusammenfassung nennt ‚Probe-Prüflauf <App> mit Fassung X: grün (App bleibt auf <alt>)‘.
+  Neuer Handbefehl `probe [--app name] [--loeschen]`: legt nur die Kopie an bzw. löscht sie.
+- **Prüfungen:** `werkzeug/veroeffentlichen-selbsttest.mjs` – neu APD-162/F-1 (Lauf in der Kopie ohne `--nur`, nur `fassung/X/`, `AD_NEEDED` X), APD-162/F-2 (Probe rot →
+  nichts veröffentlicht), APD-162/F-3 (Kopie weg, App-Repo unverändert, nach Grün und nach Rot); APD-162/F-4 (mit vorbereiteter App keine Probe) erweitert den grünen Lauf.
+  Gegenprobe: ohne Ersetzen wird nur APD-162/F-1 rot. Selbsttest grün, 68 Fälle.
+- **AppDesign-`CLAUDE.md` 2.16.0** (Wortlaut freigegeben): Punkt ‚Veröffentlichen‘ – Probe-Prüflauf ohne vorbereitete App.
+- **Tokenvergleich** der Sitzungen 0011 bis 0016 (Ergebnis-Meldungen, Listenpreis): `arbeit/APD-162 0017 Tokenvergleich.md`.
+- AD-Bean: keine, weil nur ein Werkzeug geändert wird.
+
+Usertest: keiner, weil sich keine App ändert – das Reiselogbuch bleibt auf 3.60.0 mit Fassung 5.0.0 und zeigt weiter AppDesign 5.0.0.
+
 ## 5.1.0 – 04.12.2026
 
 AppDesign 5.1.0 · Designrichtlinie allgemein 5.1.0 · Zusammenarbeit allgemein 3.22.0 · Reiselogbuch 3.60.0 (Fassung 5.0.0)

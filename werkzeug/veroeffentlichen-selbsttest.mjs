@@ -1,7 +1,7 @@
 // AppDesign 4.14.1 · Selbsttest des Veröffentlichungs-Skripts (APD-5 Testfall-Liste Teil E und APD-5/D-4) in Kopien der Repos
 // AppDesign und Reiselogbuch, mit lokalen Schein-Remotes (kein echter Push) und nachgebildetem Pages-Lauf.
 // Aufruf in AppDesign: node werkzeug/veroeffentlichen-selbsttest.mjs (AppDesign und ReiseLogBuch liegen nebeneinander).
-import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, readFileSync, rmSync, cpSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, readFileSync, rmSync, cpSync, existsSync, realpathSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
@@ -173,6 +173,10 @@ try {
   pruefe(r.code === 0 && new RegExp(`AppDesign ${X.replace(/\./g, '\\.')}: Commit`).test(r.text) && new RegExp(`Reiselogbuch ${Y.replace(/\./g, '\\.')}: Commit`).test(r.text) &&
     r.text.indexOf(`✓ AppDesign ${X}: `) < r.text.indexOf(`✓ Reiselogbuch ${Y}: `) && r.text.indexOf(`✓ AppDesign ${X}: `) >= 0, 'APD-5/E-7 los: erst AppDesign, dann die App, ‚Fertig‘ mit Versionen, Commits und Pages-Läufen');
   pruefe(r.code === 0 && !/main ist neuer/.test(r.text) && !/main hat sich während/.test(r.text), 'APD-102/M-1 main nicht neuer: kein Zusammenführen vor dem Prüflauf, kein Hinweis');
+  // APD-162/F-4 (seit 5.2.0): derselbe grüne Lauf mit vorbereiteter App – keine Probe, keine Kopie, der Prüflauf läuft im App-Repo
+  pruefe(r.code === 0 && !/Probe-Prüflauf|Keine App vorbereitet/.test(r.text) && /— Prüfungen Reiselogbuch \(node tests\/alle\.mjs\) —/.test(r.text) &&
+    geprueft(k) === git(k.app, 'rev-parse', 'vorbereitung-test^{tree}') && !existsSync(join(dirname(k.ad), '.probe-reiselogbuch')),
+    'APD-162/F-4 mit vorbereiteter App: kein Probe-Prüflauf, keine Kopie, Prüflauf im App-Repo wie bisher');
 
   // ——— APD-102: main ist neuer als der Vorbereitungs-Zweig (M-2 bis M-7) und Gegenprobe (M-8) ———
   const bereit = () => { const k = kopie(); skript(k, {}, 'vorbereiten', '--ad', X, '--app', `reiselogbuch=${Y}`); texte(k, X, Y); commitAlle(k, 'bereit'); return k; };
@@ -389,6 +393,63 @@ try {
     r = skript(k, { SCHEIN_ROT: '1' }, 'los');
     pruefe(r.code === 1 && /rot – nichts veröffentlicht/.test(r.text) && !/AD-Bean: .*fehlt/.test(r.text), 'APD-138/D-17 nur die Versionsstellen in ui.js und design.css geändert → keine Zeile verlangt');
     pruefe(!d15({ VEROEFF_GEGENPROBE: 'adbean' }), 'APD-138/D-18 Gegenprobe: prüft das Skript die Zeile nicht, ist D-15 rot');
+  }
+
+  // ——— APD-162 (seit 5.2.0): Probe-Prüflauf ohne vorbereitete App – Testfall-Liste arbeit/APD-162 Testfall-Liste.md (F-1 bis F-3) ———
+  {
+    // nachgebildete Prüfungen der App: merken, wo und mit welchen Parametern sie laufen und was die Kopie zu diesem Zeitpunkt lädt
+    const scheinAlle = merk => `import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+const lies = f => readFileSync(f, 'utf8'), refs = t => [...t.matchAll(/fassung\\/([\\d.]+)\\//g)].map(m => m[1]), html = lies('index.html');
+writeFileSync(${JSON.stringify(merk)}, JSON.stringify({ cwd: process.cwd(), argv: process.argv.slice(2), html: refs(html), sw: refs(lies('sw.js')),
+  tests: readdirSync('tests').filter(f => f.endsWith('.mjs')).flatMap(f => refs(lies('tests/' + f))), needed: html.match(/const AD_NEEDED = '([\\d.]+)'/)?.[1],
+  readme: lies('README.md').match(/^\\| AppDesign \\| ([\\d.]+) \\|/m)?.[1], marke: existsSync('tests/node_modules/schein/marke') ? lies('tests/node_modules/schein/marke') : null,
+  prompt: lies('PROMPT.md').match(/ · AppDesign ([\\d.]+) \\(/)?.[1], p0: (lies('CHANGELOG.md').split('\\n## ')[1] || '').match(/\\*\\*P-\\d+\\/0 – [^*]+\\*\\*\\n[\\s\\S]*?AppDesign ([\\d.]+)/)?.[1],
+  alt: existsSync('alt') }));
+mkdirSync('tests/out', { recursive: true }); writeFileSync('tests/out/wackelt.json', JSON.stringify(process.env.SCHEIN_WACKELT ? ['ablauf-blatt · webkit'] : []));
+process.exit(+(process.env.SCHEIN_ROT || 0));
+`;
+    // AppDesign X vorbereitet, die App nicht (Version wie auf main); tests/node_modules der App mit einer Marke (ignoriert, wie Playwright)
+    const probeBereit = () => {
+      const k = kopie(), merk = join(TMP, `probe-${++nr}.json`);
+      schreibe(k.app, 'tests/alle.mjs', scheinAlle(merk));
+      mkdirSync(join(k.app, 'tests/node_modules/schein'), { recursive: true }); schreibe(k.app, 'tests/node_modules/schein/marke', 'da');
+      git(k.app, 'add', '-A'); git(k.app, 'commit', '-qm', 'Prüfungen nachgebildet'); git(k.app, 'push', '-q', 'origin', 'HEAD:main'); git(k.app, 'fetch', '-q', 'origin');
+      skript(k, {}, 'vorbereiten', '--ad', X);
+      ersetze(k.ad, 'CHANGELOG.md', /\n## /, `\n## ${X} – 01.01.2030 (Neben)\n\n**Selbsttest**\n\n- AD-Bean: keine, weil Selbsttest (0 Nr. 25, seit 4.64.0)\n\n## `);
+      git(k.ad, 'add', '-A'); git(k.ad, 'commit', '-qm', 'bereit');
+      return { k, probe: join(realpathSync(dirname(k.ad)), '.probe-reiselogbuch'), lauf: () => { try { return JSON.parse(lies(merk, '')); } catch { return null; } },
+        kopf: git(k.app, 'rev-parse', 'HEAD'), zweig: git(k.app, 'rev-parse', '--abbrev-ref', 'HEAD'), html: lies(k.app, 'index.html') };
+    };
+    // F-3: Kopie weg, App-Repo unverändert (git status leer, HEAD und Zweig wie vorher, index.html lädt weiter fassung/<alt>/, node_modules unberührt)
+    const sauber = p => !existsSync(p.probe) && !git(p.k.app, 'status', '--porcelain') && git(p.k.app, 'rev-parse', 'HEAD') === p.kopf &&
+      git(p.k.app, 'rev-parse', '--abbrev-ref', 'HEAD') === p.zweig && lies(p.k.app, 'index.html') === p.html &&
+      p.html.includes(`../AppDesign/fassung/${F0}/ui.js"`) && p.html.includes(`const AD_NEEDED = '${F0}';`) && lies(p.k.app, 'tests/node_modules/schein/marke') === 'da';
+    // tests/: die eigene Fassung ist überall ersetzt; ältere Fassungen, die einzelne Prüfungen absichtlich laden (Gegenproben, z. B. 4.56.0), bleiben
+    const nurX = a => Array.isArray(a) && a.length > 0 && a.every(v => v === X), mitX = a => Array.isArray(a) && a.includes(X) && !a.includes(F0);
+    const Xre = X.replace(/\./g, '\\.');
+    // F-1: Probe grün – eine alte Kopie eines abgebrochenen Laufs liegt noch da
+    let p = probeBereit();
+    mkdirSync(join(p.probe, 'alt'), { recursive: true }); schreibe(p.probe, 'alt/rest', 'x');
+    const app0 = remote(p.k, 'app');
+    r = skript(p.k, { SCHEIN_WACKELT: '1' }, 'los');
+    const l = p.lauf() || {}, t = r.text;
+    const ok1 = r.code === 0 && l.cwd === p.probe && Array.isArray(l.argv) && !l.argv.includes('--nur') && nurX(l.html) && nurX(l.sw) && mitX(l.tests) && l.needed === X &&
+      l.readme === X && l.prompt === X && l.p0 === X && l.marke === 'da' && l.alt === false;
+    pruefe(ok1, `APD-162/F-1 ohne vorbereitete App: tests/alle.mjs läuft in .probe-reiselogbuch/ ohne --nur; dort laden index.html, sw.js und tests/ fassung/${X}/ statt ${F0}, AD_NEEDED = ${X}, Doku-Versionen (README, PROMPT.md, /0) ${X}` +
+      (ok1 ? '' : ` (${JSON.stringify({ ...l, tests: [...new Set(l.tests || [])] })})`));
+    pruefe(r.code === 0 && /ℹ Keine App vorbereitet – .* – Probe-Prüflauf über eine Kopie/.test(t) && t.indexOf('— Probe-Prüflauf Reiselogbuch') >= 0 &&
+      t.indexOf('— Probe-Prüflauf Reiselogbuch') < t.indexOf(`✓ AppDesign ${X}: `) && git(p.k.ad, 'show', `origin/main:fassung/${X}/ui.js`).includes(`'${X}'`) && remote(p.k, 'app') === app0 &&
+      new RegExp(`Fertig[\\s\\S]*Probe-Prüflauf Reiselogbuch mit Fassung ${Xre}: grün \\(App bleibt auf ${F0.replace(/\./g, '\\.')}\\)`).test(t) &&
+      /⚠ 1 Prüfung wackelt .*Reiselogbuch \(Probe\): ablauf-blatt · webkit/.test(t),
+      `APD-162/F-1 danach veröffentlicht los AppDesign ${X} (App unverändert), die Zusammenfassung nennt die Probe und ihren Wackler`);
+    pruefe(sauber(p), 'APD-162/F-3 nach grünem Probe-Prüflauf: Kopie weg, App-Repo unverändert (git status leer, HEAD gleich), index.html lädt weiter die alte Fassung');
+    // F-2: Probe rot
+    p = probeBereit();
+    { const vorher = [remote(p.k, 'ad'), remote(p.k, 'app')].join();
+      r = skript(p.k, { SCHEIN_ROT: '1' }, 'los');
+      pruefe(r.code === 1 && new RegExp(`Probe-Prüflauf Reiselogbuch mit Fassung ${Xre} rot – nichts veröffentlicht`).test(r.text) && (p.lauf() || {}).cwd === p.probe &&
+        [remote(p.k, 'ad'), remote(p.k, 'app')].join() === vorher, 'APD-162/F-2 Probe-Prüflauf rot: Abbruch ‚… rot – nichts veröffentlicht‘, origin/main beider Repos unverändert'); }
+    pruefe(sauber(p), 'APD-162/F-3 nach rotem Probe-Prüflauf: Kopie weg, App-Repo unverändert (git status leer, HEAD gleich), index.html lädt weiter die alte Fassung');
   }
 } finally { rmSync(TMP, { recursive: true, force: true }); }
 
