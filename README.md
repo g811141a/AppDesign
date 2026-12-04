@@ -19,6 +19,8 @@ Jede Komponente ist hier einmal beschrieben **und** einmal programmiert; alle Ap
 | `v4/` | Fassung 4.71.1 (Hauptversion 4, bleibt so stehen) |
 | `fassung/X.Y.Z/` | feste, unveränderliche Fassung je Version seit 4.14.0: `design.css`, `ui.js`, `tests/`, seit 4.64.0 `schnittstelle.json` und `vorlage/index.html`, seit 4.14.1 auch Designrichtlinie und Zusammenarbeit dieser Version; Prüfsummen in `fassung/PRUEFSUMMEN` |
 | `werkzeug/veroeffentlichen.mjs` | Veröffentlichungs-Skript: `vorbereiten` (Versionen erhöhen, Fassung anlegen), `stufe` (Prüfstufe Text oder voll vorschlagen, seit 4.58.0), `los` (prüfen – mit `--stufe text` nur die Prüfungen der Stufe Text –, erst AppDesign, dann die App, Pages abwarten) |
+| `werkzeug/backlog.mjs` | Backlog-Köpfe aller vorhandenen Repos (seit 5.1.0, APD-158, Zusammenarbeit 2.4); `… backlog.mjs APD-n` gibt einen Eintrag ganz aus |
+| `werkzeug/messung.mjs` | Kontextstand der Sitzung, ‚⚠ Übergabe fällig‘ ab 200.000 Token (Zusammenarbeit 0 Nr. 13, 2.2) |
 | `werkzeug/pruefstufe.mjs` | Prüfstufe einer App-Version (APD-128, Zusammenarbeit 0 Nr. 2): erkennt ‚nur Texte‘ und wählt die Prüfungen der Stufe Text |
 | `apple-referenz/` | Vergleichsbilder aus Apple-Apps (private Inhalte verpixelt) |
 | `tests/` | Prüfungen des Regelkatalogs (`hig.mjs`, `ablauf.mjs` u. a.), werden von den Prüfskripten jeder App eingebunden |

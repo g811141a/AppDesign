@@ -30,7 +30,7 @@ Auftrag: Bau AppDesign 5.1.0 – Werkzeug `werkzeug/backlog.mjs` (APD-158), `che
   ‚APD-135/M-2 Designrichtlinie allgemein: erste Zeile … ist 5.0.0, die Datei hat Version 5.1.0‘ (Versionsgeschichte schreibt die Hauptsitzung).
 - Dasselbe mit `PRUEF_GEGENPROBE=backlog:APD-158/T-5` → zusätzlich ‚APD-158/T-1 AppDesign: APD-158 (Abschnitt 0.) steht 0-mal …‘ (rot wie erwartet).
 - Probe über `lauf.mjs` des Arbeitsstands: `--gegenprobe backlog` → ‚alle 1 Läufe wurden rot‘; `--gegenprobe schema` → ‚alle 23 Läufe wurden rot‘.
-- Von Hand verfälschtes Werkzeug (Titel 200, Zeile ‚Nächste Version‘ verändert, unbekannte Nummer rc 0) → T-2, T-3, T-4 rot; danach zurückgesetzt.
+- Von Hand verfälschtes Werkzeug (Titel 200, Zeile ‚Nächste Version‘ verändert, unbekannte Nummer rc 0) → APD-158/T-2, T-3, T-4 rot; danach zurückgesetzt.
 - Reiselogbuch (Fassung 5.0.0): `node tests/doku-regeln.mjs` → nur dieselbe M-2-Meldung; `node tests/alle.mjs --gegenprobe schema --browser chromium`
   → ‚alle 23 Läufe wurden rot‘. `--gegenprobe backlog` kennt `lauf.mjs` der Fassung 5.0.0 nicht (startete die volle Gegenprobe, abgebrochen).
 - `node werkzeug/veroeffentlichen-selbsttest.mjs` → ‚Selbsttest Veröffentlichungs-Skript: alle Fälle grün‘ (62 ✓).

@@ -1,6 +1,6 @@
 # Zusammenarbeit allgemein
 
-**Version 3.21.0** · Stand 28.11.2026
+**Version 3.22.0** · Stand 04.12.2026
 
 Regeln für die Zusammenarbeit mit Claude bei allen Web-Apps für iPad und iPhone von g811141a. Die Datei liegt im Design-Repo **AppDesign**
 (g811141a/AppDesign); App-Eigenes steht in der `CLAUDE.md` des App-Repos. **Abschnitt 0 ist das Arbeitsmodell** (oben der Kasten ‚Immer‘ und ‚Jede
