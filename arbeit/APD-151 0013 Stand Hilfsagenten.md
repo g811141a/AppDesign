@@ -7,12 +7,18 @@
 
 - Behebung in v5/ui.js (focusin-Hörer von V-3, Zeile ~3848): n ≤ 0, Tastatur offen und Feld reicht mit fokusRand über den oberen Rand des Bereichs → gleich feldZeigen(f), im selben Schub wie das Rollen des Browsers. Hilfsskript: jetzt ein scroll-Ereignis (−37 px), die spätere Meldung (vv scroll 0 → 7) rollt nichts mehr. fassung nachgezogen.
 
+- Sammellauf 1 (nur focusin-Änderung) `--alle --nur ablauf-feld-rollen,ablauf-fenster,ablauf-blatt,ablauf-tastatur-still,ablauf-feld-tastatur,ablauf-iphone`: alle 22 Läufe grün in 21:27.
+- Gegenprobe APD-151/M-18 (`PRUEF_GEGENPROBE=fenster:M-18 PRUEF_BLATT=iPhone node tests/ablauf-blatt.mjs`): rot wie verlangt, Chromium 80 Fehler (7:31), WebKit 80 Fehler (7:14) – M-1 8×, M-10 5×, M-4 13×, M-9 10×, M-11 44×.
+- Suche anderswo (Hilfsskript, Quartier/Ort → Feld über dem oberen Rand, Fokus wie Pfeil, vorher/neu, alle vier Ansichten): iPhone hoch und iPad quer gleiche Lücke für Kommentar (vorher blieb das Feld halb verdeckt bzw. rollte erst bei der nächsten Meldung); iPad hoch nicht erreichbar (Inhalt rollt nicht). Dabei gefunden: am iPhone quer Kommentar (Textfeld, zu hoch für 74 px) zwei Schübe [28, 4] schon vorher, mit der focusin-Änderung auch [−7, 4] – feldZeigen (Zweig mehrzeilig) rollte erst nach oben, beim nächsten Aufruf wieder nach unten. Behoben: feldZeigen nimmt wie noetig das Kleinere (oben gewinnt). Danach überall höchstens ein Schub.
+
 ## Gerade dran
-- Sammellauf Chromium/WebKit: ablauf-feld-rollen, ablauf-fenster, ablauf-blatt, ablauf-tastatur-still, ablauf-feld-tastatur, ablauf-iphone.
+- Sammellauf 2 mit beiden Änderungen.
 
 ## Nächste Schritte
-- fassung, Commit, Push; Sammellauf Chromium/WebKit; Gegenprobe fenster:M-18; CHANGELOG; Bericht.
+- CHANGELOG-Satz, fassung, Commit, Push; Bericht anhängen; Worktree entfernen.
 
 ## Prüfungen
 - ablauf-feld-rollen iPhone quer, neu: Chromium rot 0:55, WebKit grün 1:17
 - ablauf-feld-rollen iPhone quer, alt (3.59.3/4.71.1): Chromium grün 0:54
+- Sammellauf 1: 22/22 grün, 21:27
+- Gegenprobe M-18: rot (Chromium 7:31, WebKit 7:14)

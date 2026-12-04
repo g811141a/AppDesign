@@ -3813,8 +3813,10 @@ function feldZeigen(f) {
   const rand = fokusRand(f);
   if (f.tagName === 'TEXTAREA' && r.height > unten - oben - rand) {
     // APD-115 V-3: mehrzeilig, passt nicht ganz – die Zeile mit dem Cursor und eine halbe Zeile darunter über der Tastatur
+    // Reicht der Platz nicht für beides (am iPhone quer, Inhalt etwa 74 px), bleibt die Zeile mit dem Cursor oben unter Umrandung und Schatten – wie
+    // noetig (seit 5.0.0, APD-151); sonst rollte jeder Aufruf wieder anders, ein zweiter Schub bei der nächsten Meldung von Safari
     const z = cursorZeile(f), zo = z.top + dy, zu = z.bottom + z.lh / 2 + dy, u = Math.min(unten, visualViewport.offsetTop + visualViewport.height - 16);
-    if (zu > u) scrollBy(c, zu - u); else if (zo < oben + rand) scrollBy(c, zo - oben - rand);
+    if (zu > u) scrollBy(c, Math.min(zu - u, zo - oben - rand)); else if (zo < oben + rand) scrollBy(c, zo - oben - rand);
   }
   else if (r.height > unten - oben - rand) { if (Math.abs(ro - oben - rand) > 1) scrollBy(c, ro - oben - rand); }
   else if (ru > unten) scrollBy(c, ru - unten);
