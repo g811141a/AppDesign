@@ -1,6 +1,6 @@
 # Zusammenarbeit allgemein
 
-**Version 3.21.0** · Stand 28.11.2026
+**Version 3.22.0** · Stand 04.12.2026
 
 Regeln für die Zusammenarbeit mit Claude bei allen Web-Apps für iPad und iPhone von g811141a. Die Datei liegt im Design-Repo **AppDesign**
 (g811141a/AppDesign); App-Eigenes steht in der `CLAUDE.md` des App-Repos. **Abschnitt 0 ist das Arbeitsmodell** (oben der Kasten ‚Immer‘ und ‚Jede
@@ -160,7 +160,7 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
 
 12. **Ein Thema je Sitzung.** Lange Sitzungen werden langsam und automatisch zusammengefasst – dabei gehen Einzelheiten
     verloren. Prüfung: Selbstkontrolle.
-13. **Automatische Übergabe ab etwa 300.000 Token:** Hat der Kontext etwa **300.000 Token** erreicht (‚⚠ Übergabe fällig‘ meldet
+13. **Automatische Übergabe ab etwa 200.000 Token:** Hat der Kontext etwa **200.000 Token** erreicht (‚⚠ Übergabe fällig‘ meldet
     `messung.mjs`) oder wurde die Sitzung schon zusammengefasst, übergibt Claude **ohne Rückfrage**, sobald der laufende Schritt
     abgeschlossen ist (Version veröffentlicht und Bericht gegeben bzw. Auswertung eingetragen) – nie mitten in einem Bau oder
     Prüflauf: Übergabe schreiben (Nr. 14) und die neue Sitzung selbst starten (2.5). Eine offene Frage an den Nutzer (z. B. Rückmeldung zu Usertests) geht mit in die
@@ -169,8 +169,8 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
 14. **Übergabe** sofort nach `UEBERGABE.md` im Repo AppDesign schreiben und veröffentlichen, mit Starttext (2.5); am Ende der
     Antwort fett **‚Die Sitzung (Chat) ist damit beendet!‘**. Prüfung: Selbstkontrolle.
 15. **Beginn einer Sitzung:** lesen – `UEBERGABE.md`, **diese ganze Datei** (einmal je Sitzung), die Überschriften der
-    Designrichtlinien; alles Weitere (Katalog, Backlog bis ‚## Erledigt‘, vom CHANGELOG der neueste Eintrag, PROMPT.md) nur, soweit
-    die Aufgabe es braucht. Dann das **Lagebild** (Versionen, offene Usertests, Backlog-Spitze, Modell und Aufwand, Nutzungsgrenze –
+    Designrichtlinien, die Backlog-Köpfe (`node werkzeug/backlog.mjs`, 2.4); alles Weitere (Katalog, einzelne Backlog-Einträge, vom
+    CHANGELOG der neueste Eintrag, PROMPT.md) nur, soweit die Aufgabe es braucht. Dann das **Lagebild** (Versionen, offene Usertests, Backlog-Spitze, Modell und Aufwand, Nutzungsgrenze –
     2.5) als **eigene Antwort** vor jeder
     Arbeit, auch wenn der Starttext einen Auftrag hat: das Lagebild im Chat und als Datei, danach das
     Fenster (2.1); die Arbeit beginnt erst nach der
@@ -180,7 +180,10 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
     steht, gibt es in der nächsten Sitzung nicht. Prüfung: Selbstkontrolle.
 17. **Rückmeldung kurz:** Nummer, ‚nicht ok‘ und ein Stichwort genügen; bei Unklarem fragt Claude nach. Prüfung:
     Selbstkontrolle.
-30. **Hilfsagenten sichern Zwischenstände:** Jeder Auftrag an einen Hilfsagenten verlangt, den Stand nach jedem fertigen Teilschritt (spätestens alle
+30. **Hilfsagenten für große Umsetzung, mit Zwischenständen:** Braucht eine Umsetzung mehr als einen kurzen Schritt (Code oder Prüfungen
+    ändern – `v5/`, `tests/`, `index.html`, Werkzeuge – und dafür prüfen), übernimmt sie ein Hilfsagent mit eigenem Kontext. Die
+    Hauptsitzung klärt, fragt, schreibt die Texte (CHANGELOG, Backlog, Regeln), wertet den Bericht aus und startet `los`. Jeder Auftrag
+    an einen Hilfsagenten verlangt, den Stand nach jedem fertigen Teilschritt (spätestens alle
     20–30 min) und vor jedem langen Prüflauf zu sichern. Dazu gehören eine Stand-Datei `arbeit/<Thema> <Chatnummer> Stand Hilfsagenten.md` (erledigt, gerade dran,
     nächste Schritte, Prüfungen mit Ergebnis) und nach Änderungen an AppDesign `node werkzeug/veroeffentlichen.mjs fassung`. Danach kommen Commit und Push
     auf den Vorbereitungs- bzw. Arbeitszweig. Bricht ein Hilfsagent ab (z. B. an der Nutzungsgrenze), setzt Claude ihn fort (`SendMessage`), statt neu zu beginnen. Der Hilfsagent
@@ -199,7 +202,7 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
 **G. Start einer Sitzung**
 
 19. **Startfrage:** Beginnt eine Sitzung ohne konkreten Auftrag (‚Start‘, ‚Hallo‘ oder nur angehängte Repos), liest Claude
-    wie in Nr. 15 und dazu die Backlog-Köpfe; das Fenster nach dem Lagebild ist dann ‚Was möchtest du als Nächstes tun?‘:
+    wie in Nr. 15; das Fenster nach dem Lagebild ist dann ‚Was möchtest du als Nächstes tun?‘:
     je angehängtem Repo eine Möglichkeit mit Version und Backlog-Spitze (offene Usertests zuerst), bei
     **ReiseLogBuch-Import** ‚Reiselogbücher konvertieren‘, die Empfehlung zuerst mit ‚(Empfohlen)‘, dazu ‚Ich schreibe im Chat‘; bei mehr als 3 Repos die mit der höchsten
     Priorität, der Rest über ‚Ich schreibe im Chat‘. Eine Sitzung beginnt erst mit einer Nachricht des Nutzers (ein Wort genügt); hat sie einen Starttext mit Auftrag, gilt der Auftrag. Prüfung:
@@ -270,7 +273,7 @@ Prüfung: Selbstkontrolle; Namen der AD-Beans `checkBeans` (R-1.13).
   unmittelbar vor jedem Fenster, nie geschätzt – und setzt ihn als ‚(Kontext N)‘ ans Ende jeder Frage im Fenster (Kasten Punkt 5);
   meldet das Werkzeug einen Fehler, steht der Fehler statt der Zahl da. Die Zeitzeile des Werkzeugs und die Uhrzeitzeile stehen nicht
   in der Antwort.
-- **Kontext:** Größe der Sitzung = Eingabe + Zwischenspeicher + geschrieben des letzten eigenen Modell-Aufrufs. Ab 300.000 oder
+- **Kontext:** Größe der Sitzung = Eingabe + Zwischenspeicher + geschrieben des letzten eigenen Modell-Aufrufs. Ab 200.000 oder
   nach einer automatischen Zusammenfassung hängt das Werkzeug ‚⚠ Übergabe fällig‘ an; dann übergibt Claude nach dem laufenden
   Schritt von selbst (0 Nr. 13). Läuft der letzte Aufruf mit einem anderen Modell als die Sitzung eingestellt hat (Rückfall bei hoher Last,
   `model_fallback`), hängt es ‚⚠ Modell …‘ an (2.5).
@@ -314,8 +317,12 @@ gebauten Punkte aus ‚0.‘ entfernen, den Usertest unter ‚1.‘ im Backlog d
 der Zeile des Themas), ‚Erledigt‘ ergänzen. Neue Themen: ‚Ins Backlog übernehmen? Ja/Nein‘ und ‚Mit welcher Priorität? a) 1 hoch ·
 b) 2 mittel · c) 3 niedrig‘, mit ‚So macht es Apple‘ und Empfehlung. **Erinnerung:** zu Beginn einer Sitzung (kurze Liste) und am
 Ende jeder Antwort, in der etwas gebaut oder entschieden wurde – zuerst ‚Nächste Version X.Y.Z: N Punkte bereit (…)‘, dann ‚Offen
-im Backlog: …‘. Gelesen wird ein Backlog bis ‚## Erledigt‘; ‚Erledigt‘ nur bei Bedarf. Prüfung: Selbstkontrolle; Nummern
-`checkSchema` (unten).
+im Backlog: …‘.
+
+**Lesen:** `node werkzeug/backlog.mjs` (in einer App `node ../AppDesign/werkzeug/backlog.mjs`) gibt die Backlog-Köpfe aller
+vorhandenen Repos aus: Kopfzeile, ‚Nächste Version‘ und offene Usertests vollständig, die Themen in Klärung je eine Zeile ‚Nr · Prio ·
+Titel · Status‘, ‚Später‘ nur mit Nummern. Einen Eintrag ganz gibt `node werkzeug/backlog.mjs APD-n` aus; ‚Erledigt‘ nur bei Bedarf.
+Prüfung: Selbstkontrolle; Nummern `checkSchema` (unten); Ausgabe `doku.mjs` – `checkBacklogHeads` (Gegenprobe `--gegenprobe backlog`).
 
 **Nummern und Präfixe** – eine Nummer bezeichnet überall genau eine Sache · nie wiederverwenden, nie
 umnummerieren (Ersatz = neue Nummer mit ‚ersetzt …‘ / ‚ersetzt durch …‘) · das Präfix sagt Ort oder Art, nie den Zustand (Status,

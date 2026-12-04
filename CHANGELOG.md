@@ -3,6 +3,38 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.1.0 – 04.12.2026
+
+AppDesign 5.1.0 · Designrichtlinie allgemein 5.1.0 · Zusammenarbeit allgemein 3.22.0 · Reiselogbuch 3.60.0 (Fassung 5.0.0)
+
+Nebenversion nur für AppDesign: zwei Sparvorschläge (APD-149/V-1, V-2). Das Reiselogbuch bleibt auf 3.60.0 mit Fassung 5.0.0. Bau-Frage mit Ja beantwortet 04.12.2026,
+Sitzung AppDesign 0014 (‚Prüflauf Stufe voll, in 0015‘); gebaut in Sitzung AppDesign 0015 mit einem Hilfsagenten – `arbeit/APD-158 0015 Stand Hilfsagenten.md`.
+
+**APD-158 – Backlog-Köpfe mit `werkzeug/backlog.mjs`** (Sparvorschlag APD-149/V-1, Nutzer 03.12.2026, Sitzung AppDesign 0011; Möglichkeit a, Muster, Testfall-Liste
+APD-158/T-1 bis T-5 und Wortlaut freigegeben 04.12.2026, Sitzung AppDesign 0014 – `arbeit/APD-158 0014 Klärung.md`).
+
+- **`werkzeug/backlog.mjs` (neu):** gibt je vorhandenem Repo (AppDesign, die Apps aus `werkzeug/apps.json`, ReiseLogBuch-Import) die Kopfzeile aus, ‚Nächste Version‘ mit
+  der Zeile ‚N Punkte bereit‘ und den bereiten Punkten, die offenen Usertests mit ihrer ganzen Zeile, die Themen in Klärung je eine Zeile ‚Nr · Prio · Titel · Status‘
+  (nach Priorität, dann Nummer; Titel ohne Klammerzusatz, höchstens 90 Zeichen) und ‚Später‘ nur mit Nummern. Ein Repo ohne `BACKLOG.md` gibt ‚… · noch kein Backlog‘.
+  `node werkzeug/backlog.mjs APD-n` gibt die ganze Zeile eines Eintrags aus; eine unbekannte Nummer bricht mit Meldung ab. Aufruf auch aus einer App
+  (`node ../AppDesign/werkzeug/backlog.mjs`). Die Ausgabe hat heute 1.960 Zeichen statt rund 35.000 Zeichen der offenen Teile beider Backlogs.
+- **Prüfungen:** `tests/doku.mjs` – neu `checkBacklogHeads` in `checkCollab` (APD-158/T-1 jede Nummer aus 0.–3. genau einmal, T-2 ‚N Punkte bereit‘ und Usertests
+  vollständig, APD-158/T-3 Titel, APD-158/T-4 Einzelabruf und unbekannte Nummer), Gegenprobe `--gegenprobe backlog` in `tests/lauf.mjs` (APD-158/T-5: ein Eintrag fällt weg → T-1 rot).
+  Die Prüfung läuft in einer App, sobald sie auf Fassung 5.1.0 geht.
+- **Zusammenarbeit allgemein 3.22.0** (Wortlaut freigegeben): 0 Nr. 15 (Backlog-Köpfe mit dem Werkzeug, einzelne Einträge bei Bedarf), 0 Nr. 19, 2.4 Absatz ‚Lesen‘.
+- AD-Bean: keine, weil nur Werkzeug, Prüfung und Richtlinien.
+
+**APD-159 – Kürzere Sitzungen** (Sparvorschlag APD-149/V-2, Nutzer 03.12.2026, Sitzung AppDesign 0011; Möglichkeit b und Wortlaut freigegeben 04.12.2026, Sitzung AppDesign
+0014 – `arbeit/APD-158 0014 Klärung.md`).
+
+- **`werkzeug/messung.mjs`:** `GRENZE = 200000` – ‚⚠ Übergabe fällig‘ ab 200.000 statt 300.000 Token.
+- **Prüfungen:** `tests/messung.mjs` APD-20/H-2/K-3 – 199.999 nicht fällig, 200.000 fällig (geänderter Testfall, kein neuer).
+- **Zusammenarbeit allgemein 3.22.0** (Wortlaut freigegeben): 0 Nr. 13 und 2.2 (200.000), 0 Nr. 30 ‚Hilfsagenten für große Umsetzung, mit Zwischenständen‘.
+- **Erster Bau nach der neuen Regel:** Einbau durch einen Hilfsagenten (206.683 Token, 45 Werkzeugaufrufe); der Vergleich mit einer früheren Sitzung folgt nach dem Bau.
+- AD-Bean: keine, weil nur Werkzeug und Regeln.
+
+Usertest: keiner, weil sich keine App ändert – das Reiselogbuch bleibt auf 3.60.0 mit Fassung 5.0.0 und zeigt weiter AppDesign 5.0.0.
+
 ## 5.0.0 – 03.12.2026
 
 AppDesign 5.0.0 · Designrichtlinie allgemein 5.0.0 · Zusammenarbeit allgemein 3.21.0 · Reiselogbuch 3.60.0 (Fassung 5.0.0)

@@ -1,6 +1,6 @@
 # AppDesign – Backlog (allgemeine Themen)
 
-**Stand 04.12.2026** · Aktuelle Version: AppDesign 5.0.0
+**Stand 04.12.2026** · Aktuelle Version: AppDesign 5.1.0
 
 Allgemeine Themen, die alle Apps betreffen. App-Themen stehen im Backlog der jeweiligen App.
 Aufbau und Regeln wie in `README - Zusammenarbeit allgemein.md`, 0 Nr. 24 und 2.4.
@@ -11,10 +11,9 @@ Aufbau und Regeln wie in `README - Zusammenarbeit allgemein.md`, 0 Nr. 24 und 2.
 
 | Nr. | Prio | Thema | bereit seit |
 |---|---|---|---|
-| APD-158 | 1 | **Backlog beim Start nur mit Titelzeilen lesen (Sparvorschlag APD-149/V-1, Nutzer 03.12.2026, Sitzung AppDesign 0011; geklärt Nutzer 04.12.2026, Sitzung AppDesign 0014, im Fenster):** Möglichkeit a – neues Werkzeug `werkzeug/backlog.mjs`: je vorhandenem Repo Kopfzeile, ‚Nächste Version‘ und offene Usertests vollständig, Themen in Klärung je eine Zeile ‚Nr · Prio · Titel · Status‘ (nach Priorität, Titel ohne Klammerzusatz, höchstens 90 Zeichen), ‚Später‘ nur mit Nummern; `… backlog.mjs APD-n` gibt einen Eintrag ganz aus (Muster bestätigt). Prüfung `doku.mjs` – `checkBacklogHeads` (APD-158/T-1 bis T-5, Gegenprobe `--gegenprobe backlog`). Wortlaut 0 Nr. 15, 0 Nr. 19 und 2.4 freigegeben (0 Nr. 29); `CLAUDE.md` unverändert; keine AD-Bean (Werkzeug) – `arbeit/APD-158 0014 Klärung.md` | 04.12.2026 |
-| APD-159 | 1 | **Kürzere Sitzungen (Sparvorschlag APD-149/V-2, Nutzer 03.12.2026, Sitzung AppDesign 0011; geklärt Nutzer 04.12.2026, Sitzung AppDesign 0014, im Fenster):** Möglichkeit b – Übergabe ab 200.000 statt 300.000 Token (`werkzeug/messung.mjs` `GRENZE = 200000`, `tests/messung.mjs` APD-20/H-2/K-3 geändert) und große Umsetzung (Code oder Prüfungen ändern und dafür prüfen) an einen Hilfsagenten; die Hauptsitzung klärt, fragt, schreibt die Texte, wertet aus und startet `los`. Wortlaut 0 Nr. 13, 2.2 und 0 Nr. 30 freigegeben (0 Nr. 29); keine AD-Bean (Werkzeug und Regeln). Nach dem ersten großen Bau mit Hilfsagent die Token gegen eine vergleichbare frühere Sitzung vergleichen (Schätzung Grenze 200.000: ≈ 17 % weniger) – `arbeit/APD-158 0014 Klärung.md` | 04.12.2026 |
+| – | – | – | – |
 
-2 Punkte bereit.
+Keine Punkte bereit.
 
 
 ## 1. Auf iPad und iPhone prüfen
@@ -72,6 +71,8 @@ Aufbau und Regeln wie in `README - Zusammenarbeit allgemein.md`, 0 Nr. 24 und 2.
 
 | Nr. | Thema | Version | Datum |
 |---|---|---|---|
+| APD-158 | **Backlog-Köpfe mit `werkzeug/backlog.mjs`:** Kopfzeile, ‚Nächste Version‘, offene Usertests, Themen je eine Zeile, ‚Später‘ nur Nummern, Einzelabruf `APD-n`; `doku.mjs` – `checkBacklogHeads` (APD-158/T-1 bis T-5, Gegenprobe `--gegenprobe backlog`); Zusammenarbeit 3.22.0 (0 Nr. 15, 19, 2.4); kein Usertest (App unverändert) | 5.1.0 | 04.12.2026 |
+| APD-159 | **Kürzere Sitzungen:** Übergabe ab 200.000 Token (`messung.mjs`, `tests/messung.mjs` APD-20/H-2/K-3), große Umsetzung an Hilfsagenten (0 Nr. 30); Zusammenarbeit 3.22.0 (0 Nr. 13, 2.2, 30); offen: Token-Vergleich mit einer früheren Sitzung; kein Usertest (App unverändert) | 5.1.0 | 04.12.2026 |
 | APD-145 | **Namensraum `AD`, englische Namen, `v5/`:** global nur `AD`, 23 + 15 Namen englisch (`arbeit/APD-145 0011 Namen.md`), `tests/schnittstelle.mjs`, Werkzeug und Prüfungen auf den Arbeitsstand, R-1.14, R-1.13, 14, 15, R-10.3, R-10.9, `CLAUDE.md` 2.15.0; Usertest P-130 im Reiselogbuch | 5.0.0 | 03.12.2026 |
 | APD-149 (Beans), APD-149/J-1 | **Beans `presentation` und `commands` in `v5/`, Beans im Entwurf im Katalog:** `AD.createPresentation`, `AD.createCommands`, Katalogdateien, `tests/presentation.mjs`, `checkDrafts`, R-1.4 Durchlass (APD-149/J-5), J-7; das Reiselogbuch nutzt sie noch nicht (APD-149/J-9); Usertest P-130 im Reiselogbuch | 5.0.0 | 03.12.2026 |
 | APD-151 | **Fenster am iPhone wie am iPad:** in der Mitte, Höhe nach Inhalt, ohne Weiche für alle Fenster; `trimDialogSpace` (APD-151/M-19), iPhone quer mit Tastatur (APD-149/E-2), `checkSheet`; Feldwechsel mit Tastatur rollt in einem Schub (Fund `ablauf-feld-rollen`, Sitzung AppDesign 0013), ein Feld mit oben abgeschnittenem Schatten rollt dabei bis unter den Schatten – so lassen (Nutzer 04.12.2026, Sitzung AppDesign 0013, im Fenster); Usertest P-130 im Reiselogbuch: alles in Ordnung (04.12.2026) | 5.0.0 | 03.12.2026 |
