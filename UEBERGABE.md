@@ -50,7 +50,7 @@
 ## 3. Nächster Schritt (für AppDesign 0013)
 
 1. Lagebild als eigene Antwort mit Kachel (0 Nr. 15).
-2. **Fund `ablauf-feld-rollen` beheben** mit einem Hilfsagenten (Opus 5.5, Aufwand hoch, 2-h-Erinnerung, Stand-Datei `arbeit/APD-149 0013 Stand Hilfsagenten.md`):
+2. **Fund `ablauf-feld-rollen` beheben** mit einem Hilfsagenten (Opus 5.5, Aufwand hoch, 2-h-Erinnerung, Stand-Datei nach 0 Nr. 30 mit Chatnummer 0013):
    - **Erst rot gegen alt:** Mit `fassung/4.71.1` und Reiselogbuch 3.59.3 ist die Prüfung vermutlich grün; das zeigen. Dann die Ursache in `v5/ui.js` bzw. `v5/design.css` suchen (iPhone quer, Fenster mit Tastatur, Feld wechseln Quartier → Ort).
    - **Beheben**, ohne die Prüfung abzuschwächen. Danach `fassung`, Commit, Push.
    - **Grün in Chromium und WebKit:** `ablauf-feld-rollen`, dazu `ablauf-fenster`, `ablauf-blatt`, `ablauf-tastatur-still`, `ablauf-feld-tastatur`, `ablauf-iphone` (alle Teile) und die Gegenprobe APD-151/M-18 (`fenster:M-18`).
