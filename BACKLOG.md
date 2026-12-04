@@ -1,6 +1,6 @@
 # AppDesign – Backlog (allgemeine Themen)
 
-**Stand 03.12.2026** · Aktuelle Version: AppDesign 5.0.0
+**Stand 04.12.2026** · Aktuelle Version: AppDesign 5.0.0
 
 Allgemeine Themen, die alle Apps betreffen. App-Themen stehen im Backlog der jeweiligen App.
 Aufbau und Regeln wie in `README - Zusammenarbeit allgemein.md`, 0 Nr. 24 und 2.4.
@@ -73,7 +73,7 @@ Aufbau und Regeln wie in `README - Zusammenarbeit allgemein.md`, 0 Nr. 24 und 2.
 |---|---|---|---|
 | APD-145 | **Namensraum `AD`, englische Namen, `v5/`:** global nur `AD`, 23 + 15 Namen englisch (`arbeit/APD-145 0011 Namen.md`), `tests/schnittstelle.mjs`, Werkzeug und Prüfungen auf den Arbeitsstand, R-1.14, R-1.13, 14, 15, R-10.3, R-10.9, `CLAUDE.md` 2.15.0; Usertest P-130 im Reiselogbuch | 5.0.0 | 03.12.2026 |
 | APD-149 (Beans), APD-149/J-1 | **Beans `presentation` und `commands` in `v5/`, Beans im Entwurf im Katalog:** `AD.createPresentation`, `AD.createCommands`, Katalogdateien, `tests/presentation.mjs`, `checkDrafts`, R-1.4 Durchlass (APD-149/J-5), J-7; das Reiselogbuch nutzt sie noch nicht (APD-149/J-9); Usertest P-130 im Reiselogbuch | 5.0.0 | 03.12.2026 |
-| APD-151 | **Fenster am iPhone wie am iPad:** in der Mitte, Höhe nach Inhalt, ohne Weiche für alle Fenster; `trimDialogSpace` (APD-151/M-19), iPhone quer mit Tastatur (APD-149/E-2), `checkSheet`; Usertest P-130 im Reiselogbuch | 5.0.0 | 03.12.2026 |
+| APD-151 | **Fenster am iPhone wie am iPad:** in der Mitte, Höhe nach Inhalt, ohne Weiche für alle Fenster; `trimDialogSpace` (APD-151/M-19), iPhone quer mit Tastatur (APD-149/E-2), `checkSheet`; Feldwechsel mit Tastatur rollt in einem Schub (Fund `ablauf-feld-rollen`, Sitzung AppDesign 0013), ein Feld mit oben abgeschnittenem Schatten rollt dabei bis unter den Schatten – so lassen (Nutzer 04.12.2026, Sitzung AppDesign 0013, im Fenster); Usertest P-130 im Reiselogbuch: alles in Ordnung (04.12.2026) | 5.0.0 | 03.12.2026 |
 | APD-152 | **Korrektur: Wiederherstellen behält die Zeitpunkte der Felder:** `createSync` (`snapshot`, `stamp`), Hinweis `keptDeleted`, `abgleich.mjs` Fall 24; Usertest P-130 im Reiselogbuch | 5.0.0 | 03.12.2026 |
 | APD-153 | **Korrektur: Gegenprobe APD-30/W-97 und `checkGegenproben`:** jede Stelle der Gegenproben genau einmal im Arbeitsstand, `pruefseite:listeRueckt` berichtigt; Zusammenarbeit 3.21.0 (0 Nr. 2, neu 0 Nr. 30) | 5.0.0 | 03.12.2026 |
 | APD-154 | **Drehprüfung kennt ‚beside‘:** `rotate` mit Menü und Sprechblase neben einer Kachel der Seitenleiste, `sideTopKeep`, Gegenproben drehen:beside und drehen:oben; Fund (APD-149/E-1) berichtigt in der AD-Bean `recentlydeleted` – ‚Endgültig löschen‘ sucht die Kachel nach einem Neuaufbau der Liste neu; Usertest P-130 im Reiselogbuch | 5.0.0 | 03.12.2026 |
