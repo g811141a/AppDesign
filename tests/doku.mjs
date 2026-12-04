@@ -9,6 +9,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { arbeitsOrdner } from './version.mjs';
 // Seit 4.14.1 (APD-5/D-6): Richtlinie und Zusammenarbeit so, wie sie in der Fassung der App stehen (fassung/X.Y.Z/) –
 // spätere AppDesign-Versionen ändern die Prüfung einer App nicht. Fassung ohne Text (4.14.0): der Arbeitsstand.
 export function adText(appDir, f, needed) {
@@ -162,7 +163,7 @@ export function checkCatalog(appDir, app) {
     [`Designrichtlinie ${app}`]: noHistory(read(appDir, readdirSync(appDir).find(f => /^README - Designrichtlinie (?!allgemein)/.test(f)) || 'x')),
     [`${app} PROMPT.md`]: noHistory(read(appDir, 'PROMPT.md')), 'Prüfskripte': tests,
     // Seit 4.12.1: auch die Kommentare im Code (Bausteine, Vorlage, App) – dort standen nach dem Umnummerieren dreistellige Nummern.
-    'Bausteine v4/': read(ad, 'v4/ui.js') + read(ad, 'v4/design.css') + read(ad, 'vorlage/index.html'), [`${app} index.html, sw.js`]: read(appDir, 'index.html') + read(appDir, 'sw.js') };
+    [`Bausteine ${arbeitsOrdner(ad)}/`]: read(ad, `${arbeitsOrdner(ad)}/ui.js`) + read(ad, `${arbeitsOrdner(ad)}/design.css`) + read(ad, 'vorlage/index.html'), [`${app} index.html, sw.js`]: read(appDir, 'index.html') + read(appDir, 'sw.js') };
   for (const [name, text] of Object.entries(docs)) {
     const o = [...new Set(text.match(/\bR-\d{2}(?![.\d])/g) || [])];
     if (o.length) E(`${name}: alte Nummern ${o.slice(0, 6).join(', ')}${o.length > 6 ? ' …' : ''}`);
@@ -319,13 +320,13 @@ export function checkKachel(collab, gp = (process.env.PRUEF_GEGENPROBE || '') ==
 
 // Seit 4.67.2 (P-118/F-2, R-10.9, Designrichtlinie 6; Testfall-Liste arbeit/0150 Bau-Frage 4.67.2.md P-118/Z-1 bis Z-6): ein antippbares
 // Bedienelement heißt in allen Texten ‚Schaltfläche‘ – nie ‚Knopf‘ bzw. ‚Knöpfe‘, auch nicht in Zusammensetzungen. Geprüft werden die lebenden
-// Texte von AppDesign (Doku, v4/, Katalog, Prüfungen, Werkzeug, Vorlage) und der App (Doku, index.html, Prüfungen); ausgenommen sind
+// Texte von AppDesign (Doku, Arbeitsstand vN/ – seit 5.0.0 v5/ –, Katalog, Prüfungen, Werkzeug, Vorlage) und der App (Doku, index.html, Prüfungen); ausgenommen sind
 // Geschichte (CHANGELOG, Versionsgeschichten, VERLAUF, ‚Erledigt‘ im Backlog, ZUORDNUNG.md), die festen Fassungen, arbeit/ und Namen im Code
 // (in Doku zwischen Backticks; im Code ein Name ohne Umlaut, der nicht mit dem großen Wort beginnt – `checkMehrKnopf`, `bk-knoepfe`), Dateinamen
 // (Messungen) und das Sperrwort in Anführungszeichen (Regeltext). Gegenprobe: PRUEF_GEGENPROBE=begriffe:P-118/Z-3a bis Z-3c (lauf.mjs --gegenprobe begriffe).
 const SPERR = 'Kn' + 'opf', SPERR_RE = /[\p{L}\w-]*[Kk]n(?:o|ö|oe)pf[\p{L}\w-]*/gu;
 export const GEGENPROBEN_BEGRIFFE = Object.fromEntries([
-  ['P-118/Z-3a', 'Kommentar in v4/ui.js', 'v4/ui.js'], ['P-118/Z-3b', 'Mehrzahl in der Designrichtlinie', 'Designrichtlinie allgemein'],
+  ['P-118/Z-3a', 'Kommentar in v5/ui.js', 'v5/ui.js'], ['P-118/Z-3b', 'Mehrzahl in der Designrichtlinie', 'Designrichtlinie allgemein'],
   ['P-118/Z-3c', 'Zusammensetzung im Katalog', 'katalog/'],
 ].map(([f, was, wo]) => [f, { was, zeichen: new RegExp('R-10.9 .*' + wo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) }]));
 export function begriffTreffer(text, doku) {
@@ -351,7 +352,7 @@ export function checkBegriffe(appDir, app, gp = (process.env.PRUEF_GEGENPROBE ||
   const geschichte = /CHANGELOG|Versionsgeschichte|VERLAUF|ZUORDNUNG/;
   const dateien = [];
   for (const [base, name] of [[ad, 'AppDesign'], [appDir, app]]) {
-    const liste = [...ls(base, '', /\.md$/), ...ls(base, '', /^index\.html$/), ...ls(base, 'v4/', /\.(js|css)$/), ...ls(base, 'katalog/', /\.(js|html|css|md)$/),
+    const liste = [...ls(base, '', /\.md$/), ...ls(base, '', /^index\.html$/), ...(name === 'AppDesign' ? ls(base, arbeitsOrdner(base) + '/', /\.(js|css)$/) : []), ...ls(base, 'katalog/', /\.(js|html|css|md)$/),
       ...ls(base, 'tests/', /\.(mjs|md|sh)$/), ...ls(base, 'werkzeug/', /\.(mjs|md)$/), ...ls(base, 'vorlage/', /\.(html|md|js)$/)];
     for (const f of liste) if (!geschichte.test(f) && !(name !== 'AppDesign' && /README - (Designrichtlinie|Zusammenarbeit) allgemein\.md$/.test(f))) dateien.push([base, name, f]);
   }
@@ -360,7 +361,7 @@ export function checkBegriffe(appDir, app, gp = (process.env.PRUEF_GEGENPROBE ||
     const u = new URL(f, base).href; if (seen.has(u)) continue; seen.add(u);
     let text = read(new URL(f, base));
     if (/BACKLOG\.md$/.test(f)) text = text.split(/\n## Erledigt/)[0];
-    if (name === 'AppDesign' && gp === 'P-118/Z-3a' && f === 'v4/ui.js') text += `\n// Gegenprobe: der ${SPERR} der Kopfzeile`;
+    if (name === 'AppDesign' && gp === 'P-118/Z-3a' && f === `${arbeitsOrdner(base)}/ui.js`) text += `\n// Gegenprobe: der ${SPERR} der Kopfzeile`;
     if (name === 'AppDesign' && gp === 'P-118/Z-3b' && f === 'README - Designrichtlinie allgemein.md') text += `\nGegenprobe: alle Kn` + `öpfe heben sich.`;
     if (name === 'AppDesign' && gp === 'P-118/Z-3c' && f === 'katalog/sourcehighlight.js') text += `\n// Gegenprobe: der Mehr-${SPERR}`;
     for (const t of begriffTreffer(text, /\.md$/.test(f)))
@@ -429,7 +430,9 @@ export const GEGENPROBEN_SCHEMA = Object.fromEntries([
 ].map(([t, was, z]) => ['APD-135/' + t, { was, zeichen: new RegExp('APD-135/' + t + ' .*' + z) }])).concat([
   // seit 4.63.0 (APD-135/Z-8, Z-9, C-6): eine Regelnummer zählt nur in einer Meldung einer Prüfdatei des Prüflaufs (checkCatalog)
   ['APD-135/Z-8', { was: 'R-5.6 nur noch im Kommentar', zeichen: /Katalog R-5\.6 hat keine Meldung in einer Prüfdatei des Prüflaufs/ }],
-  ['APD-135/Z-9', { was: 'R-5.6 nur außerhalb des Prüflaufs', zeichen: /Katalog R-5\.6 hat keine Meldung in einer Prüfdatei des Prüflaufs/ }]]));
+  ['APD-135/Z-9', { was: 'R-5.6 nur außerhalb des Prüflaufs', zeichen: /Katalog R-5\.6 hat keine Meldung in einer Prüfdatei des Prüflaufs/ }]]).concat([
+  // seit 5.0.0 (APD-153/T-2): eine Stelle der Gegenprobe-Tabellen umbenannt (checkGegenproben)
+  ['APD-153/T-2', { was: 'Stelle der Gegenprobe wischen:W-97 umbenannt', zeichen: /APD-153\/T-2 .*W-97/ }]]));
 export function checkSchema(appDir, app, gp = (process.env.PRUEF_GEGENPROBE || '').match(/^schema:APD-78\/(S-\d+)$/)?.[1]) {
   const errors = [], E = t => errors.push(t);
   const ad = new URL('../AppDesign/', appDir);
@@ -540,7 +543,7 @@ export function checkSchema(appDir, app, gp = (process.env.PRUEF_GEGENPROBE || '
 //         camelCase); Grenze: nur Wörter der Sperrliste, den Rest deckt die Selbstkontrolle ab. Gegenprobe PRUEF_GEGENPROBE=beans:englisch
 //         (in der ersten Zeile wird ein Name zu ‚schliessen‘) – rot.
 // Sperrliste deutscher Namen (R-1.13, Zusammenarbeit 1): Wörter, die als Name oder Teil eines Namens der Liste der AD-Beans nicht vorkommen dürfen
-const SPERRLISTE = new Set(['offen', 'zu', 'zeigen', 'schliessen', 'oeffnen', 'entfernen', 'kachel', 'kacheln', 'aktion', 'aktionen', 'masse', 'breite',
+export const SPERRLISTE = new Set(['offen', 'zu', 'zeigen', 'schliessen', 'oeffnen', 'entfernen', 'kachel', 'kacheln', 'aktion', 'aktionen', 'masse', 'breite',
   'breit', 'hinweis', 'gedrueckt', 'anker', 'quelle', 'kurz', 'rot', 'fenster', 'liste', 'eintrag', 'kapsel', 'wort', 'umbruch', 'traeger', 'fabrik',
   'anlegen', 'nach', 'dateiname', 'halten', 'frei', 'lesen', 'setzen', 'satz', 'knopf', 'knoepfe', 'kopf', 'titel', 'gehalten', 'quellen']);
 export function checkBeans(appDir, app) {
@@ -550,7 +553,8 @@ export function checkBeans(appDir, app) {
   const needed = html.match(/AD_NEEDED = '([\d.]+)'/)?.[1];
   if (process.env.PRUEF_GEGENPROBE === 'beans:W-80') html = html.replace('</style>', '.ad-swipeactions-button { color: red; }\n</style>');
   const guide = adText(appDir, 'README - Designrichtlinie allgemein.md', needed);
-  const ui = adText(appDir, needed ? 'ui.js' : 'v4/ui.js', needed) || adText(appDir, 'v4/ui.js'), css = adText(appDir, needed ? 'design.css' : 'v4/design.css', needed) || adText(appDir, 'v4/design.css');
+  const V = arbeitsOrdner(new URL('../AppDesign/', appDir));   // Arbeitsstand (seit 5.0.0 v5/), wenn die Fassung fehlt
+  const ui = adText(appDir, needed ? 'ui.js' : `${V}/ui.js`, needed) || adText(appDir, `${V}/ui.js`), css = adText(appDir, needed ? 'design.css' : `${V}/design.css`, needed) || adText(appDir, `${V}/design.css`);
   const abschnitt = guide.split('\n## 15. ')[1]?.split('\n### ')[0] || '';
   const tabelle = abschnitt.split('**Liste der AD-Beans**')[1] || '';
   if (!tabelle) { E('Designrichtlinie 15: ‚Liste der AD-Beans‘ fehlt'); return errors; }
@@ -580,7 +584,8 @@ export function checkBeans(appDir, app) {
     const f = createList.find(x => x.name === create);
     if (!f) { E(`W-72 ${kennung}: ${create} fehlt in ui.js`); continue; }
     // W-95 (seit 4.60.2, P-108/M-12): die Eigenschaften der Liste (ohne Klammern) = die Parameter von Anlegen ({ … } im Kopf der Funktion)
-    const param = (f.text.match(/function \w+\([^,{)]*,\s*\{([^}]*)\}/)?.[1] || '').split(',').map(x => x.split('=')[0].trim()).filter(Boolean).sort();
+    // seit 5.0.0 (APD-149): auch ohne ersten Parameter (createCommands({ presentation, context }))
+    const param = (f.text.match(/function \w+\((?:[^,{)]*,\s*)?\{([^}]*)\}/)?.[1] || '').split(',').map(x => x.split('=')[0].trim()).filter(Boolean).sort();
     const inListe = namen(String(spalten[2] || '').replace(/\([^()]*\)/g, '')).sort();
     if (param.join() !== inListe.join()) E(`W-95 ${kennung}: Eigenschaften in der Liste ${inListe.join(', ') || '–'} – Parameter von ${create} ${param.join(', ') || '–'}`);
     if (!new RegExp(`adBean\\s*=\\s*'${kennung}'`).test(f.text)) E(`W-72 ${kennung}: ${create} setzt data-ad-bean="${kennung}" nicht`);
@@ -619,6 +624,13 @@ export function checkBeans(appDir, app) {
 //        Anlegen (Name), Eigenschaften, Nur lesen, Methoden, Ereignisse (Namen) und Regeln (Nummern) wie in der Liste
 // Gegenprobe Z-5: PRUEF_GEGENPROBE=beans:katalog – die Katalogdatei der ersten Bean fehlt, Anlegen der zweiten weicht ab → rot.
 // Felder der Katalogdateien englisch seit 4.67.0 (APD-136): id, area, create, properties, readOnly, methods, events, rules …
+// Beans im Entwurf (seit 5.0.0, APD-149/J-1, Designrichtlinie 14 ‚Beans im Entwurf‘; arbeit/APD-149 0001 Wortlaut Entwurf im Katalog.md Abschnitt 4) – checkDrafts:
+//   1 jede Datei katalog/entwurf/*.js lässt sich lesen und meldet mindestens eine Bean an · 2 katalog/index.html lädt jede (<script src="entwurf/<name>.js">) ·
+//   3 die Kennung steht nicht in der Liste (15), ui.js des Arbeitsstands hat kein create<Kennung>, im Katalog nur einmal · 4 Namen der Schnittstelle englisch
+//   (wie die Liste: kein Umlaut, kein ß, kein Wort der Sperrliste) · 5 keine App (index.html, sw.js), kein vN/ und keine Fassung (ihr Code: ui.js, design.css,
+//   schnittstelle.json, vorlage/) nennt katalog/entwurf/ · 6 in katalog/entwurf/ nur Beans mit draft: true, oben keine mit draft: true.
+//   Gegenprobe 7: PRUEF_GEGENPROBE=beans:entwurf – die Kennung eines Entwurfs (gibt es keinen, eines eingeschleusten) steht zusätzlich in der Liste und
+//   seine Datei fehlt in index.html → beide Meldungen (Punkt 2 und 3) rot.
 export function checkKatalog(appDir) {
   const errors = [], E = t => errors.push(`R-1.13 Z-1 ${t}`);
   const ad = new URL('../AppDesign/', appDir), kat = new URL('katalog/', ad);
@@ -630,7 +642,8 @@ export function checkKatalog(appDir) {
   try { index = readFileSync(new URL('index.html', kat), 'utf8'); dateien = readdirSync(kat).filter(f => /^[a-z]+\.js$/.test(f)); } catch { E('katalog/index.html fehlt'); return errors; }
   const gp = process.env.PRUEF_GEGENPROBE === 'beans:katalog';
   if (gp) dateien = dateien.filter(f => f !== `${zeilen[0].kennung}.js`);
-  const namen = s => [...String(s).matchAll(/`?([A-Za-z]\w*)/g)].map(m => m[1]);
+  // seit 5.0.0 (APD-145, R-1.13): Anlegen heißt AD.create<Kennung>(…) – der Name nach AD. zählt
+  const namen = s => [...String(s).matchAll(/`?(?:AD\.)?([A-Za-z]\w*)/g)].map(m => m[1]);
   const liste = (a, i = 0) => (a || []).map(x => namen(Array.isArray(x) ? x[i] : x)[0]).filter(Boolean).sort().join(', ');
   const nummern = s => [...String(s).matchAll(/R-\d+\.\d+/g)].map(m => m[0]).sort().join(', ');
   const beans = new Map();
@@ -641,6 +654,7 @@ export function checkKatalog(appDir) {
     if (gemeldet.length !== 1) { E(`katalog/${f} meldet ${gemeldet.length} Beans an statt einer`); continue; }
     const b = gemeldet[0];
     if (b.id !== f.slice(0, -3)) E(`katalog/${f}: Kennung ‚${b.id}‘ statt ‚${f.slice(0, -3)}‘`);
+    if (b.draft) errors.push(`R-1.13 APD-149/J-1 Punkt 6: katalog/${f} meldet ${b.id} mit draft: true an – ein Entwurf gehört nach katalog/entwurf/`);
     beans.set(f.slice(0, -3), b);
   }
   if (gp && zeilen[1] && beans.has(zeilen[1].kennung)) beans.get(zeilen[1].kennung).create = 'createAnders()';
@@ -655,5 +669,91 @@ export function checkKatalog(appDir) {
     for (const [was, [l, k]] of Object.entries(soll)) if (l !== k) E(`${kennung}: ${was} im Katalog ‚${k || '–'}‘ – in der Liste ‚${l || '–'}‘`);
   }
   for (const k of beans.keys()) if (!zeilen.some(z => z.kennung === k)) E(`katalog/${k}.js gehört zu keiner Bean der Liste der AD-Beans`);
+  errors.push(...checkDrafts(appDir, { ad, kat, index, listed: zeilen.map(z => z.kennung), built: [...beans.keys()] }));
+  return errors;
+}
+
+// Beans im Entwurf (APD-149/J-1) – Punkte 1 bis 7 oben bei checkKatalog. Ein Entwurf greift beim Laden auf DOM und ui.js zu: gelesen wird er mit einem
+// Platzhalter, der jeden Zugriff schluckt; nur catalogBean zählt.
+function checkDrafts(appDir, { ad, kat, index, listed, built }) {
+  const errors = [], E = (nr, t) => errors.push(`R-1.13 APD-149/J-1 Punkt ${nr}: ${t}`);
+  const read = u => { try { return readFileSync(u, 'utf8'); } catch { return ''; } };
+  const draftDir = new URL('entwurf/', kat);
+  let files = [];
+  try { files = readdirSync(draftDir).filter(f => f.endsWith('.js')).map(f => ({ name: f, text: read(new URL(f, draftDir)) })); } catch { /* kein Entwurf */ }
+  const listedIds = new Set(listed);
+  if (process.env.PRUEF_GEGENPROBE === 'beans:entwurf') {
+    if (!files.length) files.push({ name: 'gegenprobe.js', text: "catalogBean({ id: 'probe', draft: true, area: 'Dienste', create: 'AD.createProbe()', properties: [], readOnly: [], methods: [], events: [], rules: [] });" });
+    const probe = files[0], id = probe.text.match(/\bid:\s*'([a-z]+)'/)?.[1];
+    if (id) listedIds.add(id);
+    index = index.split(`<script src="entwurf/${probe.name}"></script>`).join('');
+  }
+  const ui = read(new URL(`${arbeitsOrdner(ad)}/ui.js`, ad));
+  const placeholder = new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => '' : k === Symbol.iterator ? function* () {} : placeholder,
+    apply: () => placeholder, construct: () => placeholder, set: () => true, has: () => true });
+  const seen = new Set(built);
+  for (const { name, text } of files) {
+    const announced = [];
+    const ctx = new Proxy({ catalogBean: b => announced.push(b) }, { has: () => true,
+      get: (t, k) => k in t ? t[k] : k in globalThis ? globalThis[k] : k === Symbol.unscopables ? undefined : placeholder });
+    try { runInNewContext(text, ctx, { filename: `katalog/entwurf/${name}` }); } catch (e) { E(1, `katalog/entwurf/${name} lässt sich nicht lesen: ${e.message}`); continue; }
+    if (!announced.length) E(1, `katalog/entwurf/${name} meldet keine Bean an`);
+    if (!index.includes(`<script src="entwurf/${name}"></script>`)) E(2, `katalog/index.html lädt entwurf/${name} nicht`);
+    for (const b of announced) {
+      if (b.draft !== true) E(6, `katalog/entwurf/${name}: ${b.id} ohne draft: true`);
+      if (listedIds.has(b.id)) E(3, `${b.id} (Entwurf) steht in der Liste der AD-Beans (15)`);
+      const create = 'create' + String(b.id)[0].toUpperCase() + String(b.id).slice(1);
+      if (new RegExp(`\\bfunction ${create}\\b|\\bconst ${create}\\b`).test(ui)) E(3, `${b.id} (Entwurf): ${create} steht in ui.js`);
+      if (seen.has(b.id)) E(3, `${b.id} kommt im Katalog doppelt vor`);
+      seen.add(b.id);
+      const names = [b.id, b.create, ...[b.properties, b.readOnly, b.methods, b.events].flatMap(l => (l || []).map(x => x[0]))]
+        .flatMap(x => String(x).replace(/'[^']*'/g, '').match(/[A-Za-zÄÖÜäöüß_$][\wÄÖÜäöüß$]*/g) || []);
+      for (const n of new Set(names)) {
+        const parts = n.replace(/([a-zäöüß])([A-ZÄÖÜ])/g, '$1 $2').toLowerCase().split(/[\s_]+/);
+        const word = [n.toLowerCase(), ...parts].find(w => SPERRLISTE.has(w));
+        if (/[ÄÖÜäöüß]/.test(n) || word) E(4, `${b.id} (Entwurf): Name ‚${n}‘ ist nicht englisch${word ? ` (‚${word}‘ steht in der Sperrliste deutscher Namen)` : ' (Umlaut bzw. ß)'}`);
+      }
+    }
+  }
+  // Punkt 5: keine App, kein Arbeitsstand vN/ und keine Fassung lädt oder nennt einen Entwurf
+  const code = f => /\.(js|css|html|json)$/.test(f);
+  const walk = (u, rel, skip = () => false) => { let out = []; let list = []; try { list = readdirSync(u, { withFileTypes: true }); } catch { return out; }
+    for (const d of list) { if (skip(d.name)) continue; if (d.isDirectory()) out = out.concat(walk(new URL(d.name + '/', u), rel + d.name + '/', skip)); else if (code(d.name)) out.push([new URL(d.name, u), rel + d.name]); } return out; };
+  const targets = [[new URL('index.html', appDir), 'index.html der App'], [new URL('sw.js', appDir), 'sw.js der App']];
+  for (const d of readdirSync(ad).filter(d => /^v\d+$/.test(d))) targets.push(...walk(new URL(d + '/', ad), d + '/'));
+  for (const d of (() => { try { return readdirSync(new URL('fassung/', ad)).filter(d => /^\d+\.\d+\.\d+$/.test(d)); } catch { return []; } })())
+    targets.push(...walk(new URL(`fassung/${d}/`, ad), `fassung/${d}/`, n => n === 'tests'));
+  for (const [u, name] of targets) if (read(u).includes('katalog/entwurf/')) E(5, `${name} nennt katalog/entwurf/ – keine App und keine Fassung lädt einen Entwurf`);
+  return errors;
+}
+
+// Stellen der Gegenproben (seit 5.0.0, APD-153/T-2 und T-3, Zusammenarbeit 0 Nr. 2): jede Stelle einer Gegenprobe-Tabelle, die eine Stelle in ui.js bzw.
+// design.css ersetzt, steht genau einmal im Arbeitsstand (arbeitsOrdner, z. B. v5/) – eine Umbenennung macht eine Gegenprobe sonst still unbrauchbar
+// (sie bricht mit ‚Stelle nicht gefunden‘ ab, statt rot zu werden; Aufgefallen Punkt 2 in 0168: wischen:W-97). Tabellen: WISCH_GEGENPROBEN,
+// ZULETZT_GEGENPROBEN, FENSTER_GEGENPROBEN, GLEITEN_456 (ablauf.mjs), ROTATE_COUNTERCHECKS (hig.mjs), GEGENPROBEN_PRESENTATION (presentation.mjs),
+// GEGENPROBEN_PRUEFSEITE (pruefseite.mjs) und die Zeile der Gegenprobe schnittstelle:fehlt (schnittstelle.mjs). Gegenproben, die ihren Fehler im Code
+// der Prüfung bzw. der App einbauen (abgleich:23, beans:entwurf, schnittstelle:global …), haben keine Stelle im Arbeitsstand. Läuft im Vorlauf
+// (doku-regeln der App). Gegenprobe: PRUEF_GEGENPROBE=schema:APD-153/T-2 benennt die Stelle von wischen:W-97 um (lauf.mjs --gegenprobe schema).
+export async function checkGegenproben(appDir, gp = process.env.PRUEF_GEGENPROBE === 'schema:APD-153/T-2') {
+  const errors = [], ad = new URL('../AppDesign/', appDir), V = arbeitsOrdner(ad);
+  const [ablauf, hig, presentation, pruefseite, schnittstelle] = await Promise.all(['./ablauf.mjs', './hig.mjs', './presentation.mjs', './pruefseite.mjs', './schnittstelle.mjs'].map(m => import(m)));
+  const stellen = [];   // [Tabelle, Fall, Datei, Stelle (Text oder RegExp)]
+  for (const [fall, [datei, alt]] of Object.entries(ablauf.WISCH_GEGENPROBEN)) stellen.push(['WISCH_GEGENPROBEN', fall, datei, alt]);
+  for (const [fall, [alt]] of Object.entries(ablauf.ZULETZT_GEGENPROBEN)) stellen.push(['ZULETZT_GEGENPROBEN', fall, 'ui.js', alt]);
+  for (const [fall, [datei, alt]] of Object.entries(ablauf.FENSTER_GEGENPROBEN)) stellen.push(['FENSTER_GEGENPROBEN', fall, datei, alt]);
+  for (const [datei, liste] of Object.entries(ablauf.GLEITEN_456)) liste.forEach(([alt], i) => { if (typeof alt === 'string') stellen.push(['GLEITEN_456', `B-10 (${i + 1})`, datei, alt]); });
+  for (const [fall, [alt]] of Object.entries(hig.ROTATE_COUNTERCHECKS)) stellen.push(['ROTATE_COUNTERCHECKS', fall, 'ui.js', alt]);
+  for (const [fall, g] of Object.entries(presentation.GEGENPROBEN_PRESENTATION)) for (const [alt] of g.ersetze) stellen.push(['GEGENPROBEN_PRESENTATION', fall, 'ui.js', alt]);
+  for (const [teil, t] of Object.entries(pruefseite.GEGENPROBEN_PRUEFSEITE)) for (const [fall, g] of Object.entries(t)) for (const [alt] of g.ersetze || []) stellen.push(['GEGENPROBEN_PRUEFSEITE', `${teil}:${fall}`, 'ui.js', alt]);
+  stellen.push(['GEGENPROBEN_SCHNITTSTELLE', 'fehlt', 'ui.js', schnittstelle.INTERFACE_MISSING_LINE]);
+  const texte = {};
+  const text = datei => texte[datei] ??= (() => { let t = readFileSync(new URL(`${V}/${datei}`, ad), 'utf8');
+    if (gp && datei === 'ui.js') t = t.replace(ablauf.WISCH_GEGENPROBEN['W-97'][1], 'gap: 11, rand: 11,');   // Gegenprobe: die Stelle von W-97 umbenannt
+    return t; })();
+  if (!stellen.length) errors.push('APD-153/T-2 keine Stellen der Gegenproben gefunden – checkGegenproben prüft nichts');
+  for (const [tabelle, fall, datei, alt] of stellen) {
+    const t = text(datei), n = typeof alt === 'string' ? t.split(alt).length - 1 : (t.match(new RegExp(alt.source, alt.flags.includes('g') ? alt.flags : alt.flags + 'g')) || []).length;
+    if (n !== 1) errors.push(`APD-153/T-2 Gegenprobe ${tabelle} ${fall}: die Stelle ‚${String(alt).replace(/\s+/g, ' ').trim().slice(0, 70)}‘ steht ${n}-mal in ${V}/${datei} – genau einmal (Zusammenarbeit 0 Nr. 2)`);
+  }
   return errors;
 }

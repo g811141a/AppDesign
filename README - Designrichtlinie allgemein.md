@@ -1,6 +1,6 @@
 # Designrichtlinie allgemein
 
-**Version 4.71.1** · Stand 28.11.2026
+**Version 5.0.0** · Stand 28.11.2026
 
 Allgemeine Gestaltungs- und Bedienregeln für alle Web-Apps von g811141a auf iPad und iPhone. Die Datei liegt im Design-Repo
 **AppDesign** (g811141a/AppDesign); ihre Versionsnummer ist die des Repos. Die Komponenten sind dort einmal programmiert und
@@ -46,7 +46,7 @@ Regeltext nicht; was dort ohne automatische Prüfung gilt, listet 17 als G-1 …
 - **Kein Fokus-Rahmen** (R-3.4): Fokus-Rahmen nur bei Bedienung mit Tastatur (eigener Ring in der Akzentfarbe, 2 px Abstand,
   folgt dem Radius); Textfelder nie – der Cursor zeigt den Fokus; ein Fenster öffnet ohne vorausgewählte Schaltfläche.
 - **Bedienungshilfen**: VoiceOver (R-1.8) – jedes Bedienelement mit Namen, Rolle und Zustand, der Fokus
-  geht in Menü, Sprechblase und Fenster und zurück, Ergebnisse werden angesagt (`ansagen`); Hardware-Tastatur am iPad (R-4.7) – Esc,
+  geht in Menü, Sprechblase und Fenster und zurück, Ergebnisse werden angesagt (`announce`); Hardware-Tastatur am iPad (R-4.7) – Esc,
   ⌘., Pfeile, Eingabe, Tab; ‚Kontrast erhöhen‘ und ‚Bewegung reduzieren‘ des Geräts (R-1.9). Testfall-Liste
   `arbeit/APD-43 Teil 1 Testfall-Liste.md`.
 - Bewusst verworfen: eigene Kennzeichnung von Pflichtfeldern; harte, schmale Schatten; Glas-Leiste (schlechter lesbar). Was aus Glas ist: R-3.9.
@@ -120,7 +120,7 @@ heller).
   Druck); Größen ohne Apple-Stil wachsen mit dem Faktor des nächsten Stils (`calc(19px * var(--f-title3))`).
 - **Icon und Text bleiben zusammen** (R-10.5), z. B. Reisemittel. **Technisch:** `iconText(icon, text)` (ui.js) – `.ict` (design.css,
   auch in `outputCss`). **Aufzählungen mit Trennpunkt** (R-10.5; z. B. Wetter und Smileys der Statistik, ‚8×☀️ · 6×🌧️‘, Quartiere
-  ‚Hotel Krone (120,00 €) · …‘): der ‚·‘ bleibt beim letzten Wort. **Technisch:** `aufzaehlung(liste)` (ui.js) – jeder Eintrag als Block
+  ‚Hotel Krone (120,00 €) · …‘): der ‚·‘ bleibt beim letzten Wort. **Technisch:** `listHtml(liste)` (ui.js) – jeder Eintrag als Block
   (`.az`, `inline-block`, höchstens so breit wie die Zeile), der ‚·‘ mit geschütztem Leerzeichen im Block des Eintrags davor, Zusatz in
   Klammern ohne Umbruch.
 - **Leisten** (Kopfzeile, Seitenkopf, Suchzeile, Seitenleisten-Kopf, Fensterkopf, untere Leiste, Backup-Kachel, Kapsel unten,
@@ -152,7 +152,7 @@ Body = Grundgröße der Stufe (14 … 53). Zeilenabstände und Werte wörtlich a
 - Seitenrand 16 px bzw. iPad-Safe-Area.
 - **Abstand zwischen Schaltflächen 12 px** (wie bei Apple), in Leisten, Reihen und Listen.
 - Radien: Schaltflächen und Suchfelder Kapsel (22 px), Icon-Schaltflächen rund, Kacheln und Listen 22 px, Kästen und Menüs 14 px,
-  Eingabefelder 10 px, Tabelle 12 px, Fenster 18 px (Blatt oben 26 px, 15.17).
+  Eingabefelder 10 px, Tabelle 12 px, Fenster 18 px.
 - Feldränder und Trennlinien in Listen als Haarlinie (0,5 px), Trennlinien in Menüs und im Kasten mit Feldern 1 px (15.6, 15.10);
   Kästen und Tabelle ohne Rand.
 - Keine klassischen Checkboxen: Ein/Aus-Einstellungen als **Schalter** (15.15), Optionen beim Erfassen als **Options-Kapsel**
@@ -255,19 +255,19 @@ Body = Grundgröße der Stufe (14 … 53). Zeilenabstände und Werte wörtlich a
 **Apple:** [HIG – Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets) · [HIG – Modality](https://developer.apple.com/design/human-interface-guidelines/modality)
 
 - Aufbau: Kopfzeile (15.8) · Inhalt (rollbar).
-- Breite passt sich dem Inhalt an: höchstens 90 % der Bildschirmbreite, Mindestbreite 480 px. Erfassungs- und
-  Vorschaufenster fast bildschirmbreit (bis 1100 px); auf dem iPhone ein **Blatt** von unten (R-4.6, 15.17).
+- Breite passt sich dem Inhalt an: höchstens 90 % der Bildschirmbreite, Mindestbreite 480 px (schmaler nur, wenn der Bildschirm es verlangt). Erfassungs- und
+  Vorschaufenster fast bildschirmbreit (bis 1100 px). Auf dem iPhone gilt dasselbe (R-4.6, R-4.8, 15.17).
 - **Breite und Lage bleiben:** Ist das Fenster offen, ändern Eingaben seine Breite und Lage nicht, solange die Ansicht gleich bleibt
   (Drehen darf sie neu bestimmen); Meldungen, die beim Tippen erscheinen (z. B. ‚Zeitraum überschneidet sich …‘), brechen in der
   vorhandenen Breite um – technisch `dialog .warn { contain: inline-size; }` (R-4.6).
 - Hintergrund `--dlg-bg`, Kästen darin `--dlg-card`, Radius 18 px, Schatten, abgedunkelter Hintergrund dahinter.
-- Escape wirkt wie das x.
-- **iPhone: Blatt, iPad: Fenster nach unten ziehen** (R-4.6, wie ‚Neuer Termin‘ bzw. ein Formblatt in iPadOS; Bau 15.17).
+- Escape wirkt wie das x. Antippen der Abdunkelung schließt nicht, auf iPad und iPhone (R-4.6, wie iPadOS).
+- **Fenster in der Mitte, nach unten ziehen – auf iPad und iPhone gleich** (R-4.6, wie ein Formblatt in iPadOS; Bau 15.17).
 - Solange ein Fenster offen ist, steht die Liste dahinter still (R-7.3, Technik 15.9).
 - **Bei sichtbarer Tastatur** passt sich jedes Fenster dem sichtbaren Bereich über der Tastatur an: die Kopfzeile bleibt immer
   sichtbar, nur der Inhalt rollt, und das Feld mit Fokus steht ganz über der Tastatur, ohne Springen (R-4.5; ebenso für Kopf- und
-  Suchzeile und Felder der Hauptansicht). Das iPad-Fenster gleitet mit der Tastatur in die Mitte darüber und zurück (R-1.12); ist
-  es ganz sichtbar, bleibt es stehen. Technik und Safari-Eigenheiten: 13.
+  Suchzeile und Felder der Hauptansicht). Das Fenster gleitet mit der Tastatur in die Mitte darüber und zurück (R-1.12); ist
+  es ganz sichtbar, bleibt es stehen. Nach dem Schließen der Tastatur ist es wieder so hoch wie vorher, ohne leeren Platz unter dem Inhalt. Technik und Safari-Eigenheiten: 13.
 - Gibt es noch keinen Eintrag, öffnet sich „Neues …“ einmal von selbst; mit x bleibt die leere Seite mit dem leeren Zustand (15.23).
 - **Erfassungsfenster** (Einträge erfassen): fast bildschirmbreit; Kopfzeile x · Titel mit Zusatzzeile „Automatisch gespeichert
   um hh:mm“ · Kapsel [chevron-left | chevron-right] zum Blättern · Häkchen; automatisches Speichern (8).
@@ -361,8 +361,7 @@ Body = Grundgröße der Stufe (14 … 53). Zeilenabstände und Werte wörtlich a
   Vorschau in voller Breite und seitlich wischbar, Kapsel [PDF · Teilen] (R-6.4, Fenster 7).
 - Vorschau vor dem Sichern im App-Fenster; sie erhöht keinen Zähler.
 - Speichern immer über das Teilen-Menü („In Dateien sichern“); PDF über das Drucken-Menü. Die App meldet ehrlich, dass das Menü
-  geöffnet bzw. abgebrochen wurde – **auf jedem Weg im Hinweisfenster** (AD-Bean `alert`, so hoch wie nötig, kein Blatt in voller
-  Höhe; aus der Vorschau darüber); **der Dateiname steht dabei allein in einer Zeile unter dem Satz (R-10.8).**
+  geöffnet bzw. abgebrochen wurde – **auf jedem Weg im Hinweisfenster** (AD-Bean `alert`, so hoch wie nötig; aus der Vorschau darüber); **der Dateiname steht dabei allein in einer Zeile unter dem Satz (R-10.8).**
 - **Ausgabe-Design** (HTML und PDF) = **Mustertabelle der Ausgabe** (R-6.2), ein Baustein `outputCss(scope)` in ui.js für jede
   Ausgabe, Vorschau und jeden Bericht (z. B. HTML-Ausgabe des Reiselogbuchs, Abgleichbericht), keine eigenen Nachbildungen:
   Systemschrift 11 pt, h1 20 pt, h2 14 pt, schwarzer Text auf Weiß, Links `#1a5fb4` ohne Unterstreichung, Tabellen wie in der App
@@ -569,19 +568,19 @@ Gemessene bzw. belegte Eigenheiten mit Quelle; sie gelten für alle Apps, die Pr
   Geste entschieden ist (nicht passiver Hörer); vorher nie, damit senkrecht weiter der Browser rollt. Nachgebildet in `safari.mjs`
   (APD-67/S-10, `safariWischen`). Quelle: Messung P-65 (iOS 26.6.2, Home-Bildschirm): 22 von 25 Zügen bei 10–21 px senkrecht abgebrochen.
   Quelle: [Apple-Forum – iOS 26 swipe to navigate back](https://developer.apple.com/forums/thread/791605), Muster APD-61 am Gerät.
-  **Blatt ziehen** (R-4.6): dieselbe Technik senkrecht – ui.js verhindert `touchmove` erst, wenn der Zug nach unten
+  **Fenster ziehen** (R-4.6): dieselbe Technik senkrecht – ui.js verhindert `touchmove` erst, wenn der Zug nach unten
   entschieden ist (am Kopf, im Inhalt ganz oben oder bei offener Tastatur auf einem Feld); im gerollten Inhalt
   rollt Safari weiter. **Rollt Safari den Inhalt, schickt es die Zeigerbewegungen weiter** (kein `pointercancel`; Messung P-69/3,
-  iOS 26.6.2): ein Zug, der das Blatt nicht zieht (zuerst nach oben oder waagerecht), bleibt bei offener Tastatur beobachtet – geht
+  iOS 26.6.2): ein Zug, der das Fenster nicht zieht (zuerst nach oben oder waagerecht), bleibt bei offener Tastatur beobachtet – geht
   der Finger danach mindestens 8 px unter seinen höchsten Punkt, deutlich senkrecht, schließt die Tastatur; `touchmove` bleibt
-  dabei frei. Das Blatt ist `<dialog>` mit
-  `showModal` (APD-36/S-9), bewegt wird es mit `translate` statt `transform`, die Seite dahinter mit `translate` und `scale` – so bleiben
+  dabei frei. Das Fenster ist `<dialog>` mit
+  `showModal` (APD-36/S-9), bewegt wird es mit `translate` statt `transform` – so bleiben
   die Lagen der Navigation (`transform`) unberührt. `dlg.close()` bleibt sofort (die App baut gleich danach neu auf); was beim
-  Schließen hinausgleitet, ist ein Abbild des Blatts (`.blatt-geist`, ohne ids). Muster APD-61 Teil 2 am Gerät (Rückmeldungen
+  Schließen hinausgleitet, ist ein Abbild des Fensters (ohne ids). Muster APD-61 Teil 2 am Gerät (Rückmeldungen
   23.10.2026: Feld bei offener Tastatur, Ziehen auf einem Feld, Erfassen mit Änderung).
 - **Weiches Rollen anhalten:** WebKit hält ein laufendes `scrollTo({ behavior: 'smooth' })` bei einem neuen `scrollTo` ohne
   Bewegung nicht an (gemessen im Prüf-WebKit beim Bau von 4.30.0, am Gerät nicht gemessen); es endet, wenn der Rollbereich kurz
-  `overflow: hidden` bekommt – `rolle.halt()` (ui.js).
+  `overflow: hidden` bekommt – `scrollView.stop()` (ui.js).
 - **Klick nur mit Hörer (Messung P-90 vom 02.11.2026):** Safari auf iPad und iPhone schickt nach einem Tipp auf ein
   nicht antippbares Element (Text, Überschrift) nur dann `click`, wenn das Element, eines darüber oder das `document` einen Hörer hat; ein
   Hörer am `window` genügt nicht – gemessen: mit den Hörern des Messmodus am `document` kam der Klick, ohne nicht. `pointerdown`/`pointerup`
@@ -604,17 +603,29 @@ Gemessene bzw. belegte Eigenheiten mit Quelle; sie gelten für alle Apps, die Pr
 
 ## 14. Design-Repo AppDesign
 
-- **Inhalt:** diese Richtlinie, `README - Zusammenarbeit allgemein.md`, `v4/design.css` (Farben, Schrift, Schaltflächen,
+- **Inhalt:** diese Richtlinie, `README - Zusammenarbeit allgemein.md`, `v5/design.css` (Farben, Schrift, Schaltflächen,
   Suchfeld, Kapsel, Eingabe- und Datumsfelder, Kopfzeile, Seitenleiste, Menü, Sprechblase, schwebende Schaltflächen, Fenster,
   Kasten, Auswahl-Kapsel, Schalter, Options-Kapsel, Rahmen und Rollbereich; iPhone-Ansicht: Seitenkopf, großer Titel, Liste,
-  Kasten, untere Leiste), `v4/ui.js` (Icons, Menüs mit Untermenü, Sprechblase, gedrückte Schaltflächen, Meldung, Fenster,
+  Kasten, untere Leiste), `v5/ui.js` (Icons, Menüs mit Untermenü, Sprechblase, gedrückte Schaltflächen, Meldung, Fenster,
   Darstellung, Auswahl-Kapsel, Tastatur/sichtbarer Bereich, Beträge, Backup und Abgleich, Offline, Messmodus, Rollbereich,
   iPhone-Erkennung `isPhone()`), `apple-referenz/` (Vergleichsbilder), `tests/` (Prüfungen des Regelkatalogs, Messdateien in
   `tests/messungen/` zum Abspielen, 15.21 – nie umbenennen oder löschen: die Prüfungen jeder App lesen sie aus dem Arbeitsstand, nicht aus
   ihrer Fassung), `vorlage/index.html` (Startpunkt für neue Apps und Prüfseite der Bausteine), `katalog/` (Bean-Katalog: `index.html` als Split View mit den Beans
   nach Bereichen in der Seitenleiste – geplante Beans grau, nicht antippbar –, je Bean der Liste (15) eine Datei `<kennung>.js` mit Beschreibung,
-  Ausprobieren, Ereignissen, Regeln, Schnittstelle und Verlauf; lädt immer `v4/`, gehört nicht zur festen Fassung; R-1.13), `werkzeug/` (Veröffentlichen,
+  Ausprobieren, Ereignissen, Regeln, Schnittstelle und Verlauf; lädt immer `v5/`, gehört nicht zur festen Fassung; R-1.13), `werkzeug/` (Veröffentlichen,
   Kontextstand), `arbeit/` (Muster, Testfall-Listen, Auswertungen).
+- **Beans im Entwurf:** Das Muster einer neuen AD-Bean entsteht als Entwurf im Bean-Katalog, in einer Datei
+  `katalog/entwurf/<name>.js`.
+  - Die Datei bringt den Code der Beans selbst mit. Er baut auf `v5/` auf, das CSS steht nur unter `.ad-<kennung>…`.
+  - Sie meldet jede Bean wie eine Katalogdatei an, dazu mit `draft: true`.
+  - Eine Datei darf mehrere Beans anmelden, die zusammen entstehen.
+  - Der Katalog zeigt sie in der Seitenleiste unter ‚Entwurf‘, nach den Bereichen. Statt ‚seit …‘ steht ‚Entwurf‘ da.
+  - Ein Entwurf steht nicht in der Liste (15), nicht in `ui.js`, `design.css` oder `schnittstelle.json` und in keiner Fassung.
+    Keine App lädt ihn.
+  - Er ändert sich ohne AppDesign-Version. Auf `main` kommt er nur nach Rückfrage (Pages). Vorher müssen grün sein:
+    `katalog.mjs` in Chromium und WebKit, `checkBeans` und die Fälle seiner Testfall-Liste.
+  - Wird die Bean gebaut, wandert sie in `ui.js` bzw. `design.css`, in die Liste (15) und nach `katalog/<kennung>.js`. Die Entwurfsdatei
+    wird in derselben Version gelöscht.
 - **Einbindung:** Jede App lädt die Bausteine von GitHub Pages aus **ihrer** Fassung:
   `<link rel="stylesheet" href="../AppDesign/fassung/X.Y.Z/design.css">` im `<head>` vor dem eigenen `<style>`,
   `<script src="../AppDesign/fassung/X.Y.Z/ui.js"></script>` am Ende von `<body>` vor dem Skript der App. Der Service Worker der
@@ -623,12 +634,12 @@ Gemessene bzw. belegte Eigenheiten mit Quelle; sie gelten für alle Apps, die Pr
 - **Feste Fassung** (R-10.3): Jede AppDesign-Version liegt zusätzlich unveränderlich in `fassung/X.Y.Z/` (`design.css`, `ui.js`,
   `schnittstelle.json`, `tests/`, `vorlage/index.html`, der Text dieser Richtlinie und der Zusammenarbeit; Prüfsummen in `fassung/PRUEFSUMMEN`); die README der App verlinkt
   die Richtlinien in ihrer Fassung (eine Git-Markierung ist aus der Cloud nicht möglich). Eine neue AppDesign-Version ändert eine
-  App **nicht**; gehoben wird eine App nur nach Rückfrage (Zusammenarbeit 0 Nr. 10). `v4/` ist der Arbeitsstand und zeigt die
-  neueste 4er-Fassung; eine Hauptversion (5.0.0) bekommt einen neuen Ordner `v5/`. Veröffentlicht wird mit
+  App **nicht**; gehoben wird eine App nur nach Rückfrage (Zusammenarbeit 0 Nr. 10). `v5/` ist der Arbeitsstand und zeigt die
+  neueste 5er-Fassung; `v4/` bleibt auf 4.71.1 stehen; eine Hauptversion (6.0.0) bekommt einen neuen Ordner `v6/`. Veröffentlicht wird mit
   `werkzeug/veroeffentlichen.mjs` (Zusammenarbeit 0 Nr. 9).
 - **Schnittstelle von ui.js:** Die App stellt bereit: `<dialog id="dlg">`, `<dialog id="msg">`, `db.settings.appearance`
   (`auto` | `light` | `dark`), `save()`, `render()`; optional `onDialogOpen()` (wird bei jedem `openDialog` aufgerufen). Von `ui.js` nutzt
-  die App nur die Namen aus `v4/schnittstelle.json` (R-1.14); von einer AD-Bean nur Anlegen, Eigenschaften, Methoden und Ereignisse (R-1.13, Liste in 15).
+  die App nur `AD.<Name>` mit den Namen aus `v5/schnittstelle.json` (R-1.14); von einer AD-Bean nur Anlegen, Eigenschaften, Methoden und Ereignisse (R-1.13, Liste in 15).
 - **Prüfen:** Jede App hat eigene Prüfskripte, die ihre Ansichten und Fenster durchgehen und mit den Bausteinen aus
   `AppDesign/tests/` messen (AppDesign liegt beim Testen neben dem App-Repo): Fehler mit Sollwerten und Rückgabewert
   (`pruefe.mjs`), nach jedem Schritt die Grundregeln (dieselben Prüfungen wie `hig.mjs`, ohne Drehen), Chromium **und WebKit**;
@@ -640,7 +651,7 @@ Gemessene bzw. belegte Eigenheiten mit Quelle; sie gelten für alle Apps, die Pr
 ## 15. Komponenten
 
 Jede Komponente ist hier einmal beschrieben (Zweck · Aufbau · Maße · Aussehen · Zustände · Verhalten · technischer Name ·
-Regel). In AppDesign ist jede Komponente einmal programmiert (`v4/design.css`, `v4/ui.js`) und wird von allen Apps übernommen.
+Regel). In AppDesign ist jede Komponente einmal programmiert (`v5/design.css`, `v5/ui.js`) und wird von allen Apps übernommen.
 Komponenten, die als in sich geschlossener Baustein gebaut sind – analog einer Java Bean –, heißen **AD-Beans** (R-1.13); die
 folgende Liste ist ihre einzige Aufzählung, `checkBeans` liest sie; der Bean-Katalog (14) zeigt jede Bean zum Ansehen und Ausprobieren, `checkBeans`
 hält ihn gleich mit der Liste. Bereiche: Aktionen und Menüs · Navigation und Suche · Fenster
@@ -650,11 +661,13 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
 
 | Kennung | Bereich | Anlegen | Eigenschaften (Standard) | Nur lesen | Methoden | Ereignisse | Regeln | Abschnitt |
 |---|---|---|---|---|---|---|---|---|
-| `swipeactions` | Aktionen und Menüs | `createSwipeactions(list, …)` | `rows` (Pflicht) · `actions` (Pflicht, dieselbe Funktion wie für das Kontextmenü; Einträge wie bei `openMenu` mit `shortTitle`) | `openRow` · `metrics` | `close()` · `disconnect()` | `toggle` | R-7.8, R-4.12, R-4.13, R-1.4, R-1.8 | 15.4 |
-| `alert` | Fenster und Meldungen | `createAlert(dialog, …)` | `fitFileName` (ein; wirkt nur am iPad) | `open` | `showModal(title, message, { wide, action })` · `close()` | `close` | R-10.8, R-1.8, R-4.3 | 7, 10; ersetzt `hinweis` (4.67.0) |
-| `sourcehighlight` | Aktionen und Menüs | `createSourcehighlight(root)` | `sourceItem` (`''` – Auswahl der Quelle des offenen Fensters; setzen tönt sie und gibt die vorige frei, `''` gibt frei) | `heldItems` | `hold(item)` · `release(item)` · `refresh(root)` | `change` | R-3.3, R-4.13, R-8.1 | 4, 15.6 |
-| `notice` | Fenster und Meldungen | `createNotice(element, …)` | `message` (`''`, HTML) · `detail` (`''`, grau darunter) · `buttons` (`[]`, je `{ id, label, icon, primary }`) | – | `remove()` | `action` | R-3.10, R-1.13 | 4, 7 |
-| `recentlydeleted` | Inhalt | `createRecentlydeleted(root, …)` | `data` (Pflicht, Funktion → Daten der App) · `list` (Pflicht, Feld der Liste, z. B. `'trips'`) · `field` (`'recentlyDeleted'`) · `days` (30) · `nouns` (`[Einzahl, Mehrzahl, ‚Dieser …‘]`, Standard Eintrag · Einträge · Dieser Eintrag) · `label` (Titel der Kachel) · `detail` (Zeile darunter, `''`) · `question` (Text der Abfrage beim endgültigen Löschen) | `items` | `remove(item)` · `restore(id)` · `purge(id)` · `purgeAll()` · `daysLeft(id)` · `entryHtml()` · `listHtml({ current, end })` · `noticeHtml(id)` · `actions(row)` | `change` · `restore` · `purge` · `open` · `close` | R-7.10, R-4.12, R-7.8, R-1.13 | 15.24 |
+| `swipeactions` | Aktionen und Menüs | `AD.createSwipeactions(list, …)` | `rows` (Pflicht) · `actions` (Pflicht, dieselbe Funktion wie für das Kontextmenü; Einträge wie bei `openMenu` mit `shortTitle`) | `openRow` · `metrics` | `close()` · `disconnect()` | `toggle` | R-7.8, R-4.12, R-4.13, R-1.4, R-1.8 | 15.4 |
+| `alert` | Fenster und Meldungen | `AD.createAlert(dialog, …)` | `fitFileName` (ein; wirkt nur am iPad) | `open` | `showModal(title, message, { wide, action })` · `close()` | `close` | R-10.8, R-1.8, R-4.3 | 7, 10; ersetzt `hinweis` (4.67.0) |
+| `sourcehighlight` | Aktionen und Menüs | `AD.createSourcehighlight(root)` | `sourceItem` (`''` – Auswahl der Quelle des offenen Fensters; setzen tönt sie und gibt die vorige frei, `''` gibt frei) | `heldItems` | `hold(item)` · `release(item)` · `refresh(root)` | `change` | R-3.3, R-4.13, R-8.1 | 4, 15.6 |
+| `notice` | Fenster und Meldungen | `AD.createNotice(element, …)` | `message` (`''`, HTML) · `detail` (`''`, grau darunter) · `buttons` (`[]`, je `{ id, label, icon, primary }`) | – | `remove()` | `action` | R-3.10, R-1.13 | 4, 7 |
+| `recentlydeleted` | Inhalt | `AD.createRecentlydeleted(root, …)` | `data` (Pflicht, Funktion → Daten der App) · `list` (Pflicht, Feld der Liste, z. B. `'trips'`) · `field` (`'recentlyDeleted'`) · `days` (30) · `nouns` (`[Einzahl, Mehrzahl, ‚Dieser …‘]`, Standard Eintrag · Einträge · Dieser Eintrag) · `label` (Titel der Kachel) · `detail` (Zeile darunter, `''`) · `question` (Text der Abfrage beim endgültigen Löschen) | `items` | `remove(item)` · `restore(id)` · `purge(id)` · `purgeAll()` · `daysLeft(id)` · `entryHtml()` · `listHtml({ current, end })` · `noticeHtml(id)` · `actions(row)` | `change` · `restore` · `purge` · `open` · `close` | R-7.10, R-4.12, R-7.8, R-1.13 | 15.24 |
+| `presentation` | Dienste | `AD.createPresentation(root)` | – | `stack` · `top` | `present(kind, content, { command, sourceItem, from, shouldDismiss, dirty, align })` · `dismiss(handle, { reason })` · `refresh()` | `change` · `reject` | R-1.4, R-1.8, R-3.3, R-4.1, R-4.9, R-4.13, R-7.3, R-8.1, R-1.13 | 15.6, 15.7, 15.9; ui.js legt die eine Bean der Seite an (`AD.presentation`) |
+| `commands` | Aktionen und Menüs | `AD.createCommands(…)` | `presentation` (`AD.presentation`, der Stapel, über den die Menüs der Kopfzeile erscheinen) · `context` (`{}`, Zustand der App, den `validate` und `execute` bekommen) | `ids` | `add(command)` · `menu(id, children, { label, icon })` · `execute(id, ctx)` · `validate(id, ctx)` · `revalidate(id)` · `items(id, { place, ctx })` · `toolbar(element, ids, { label })` | `change` · `execute` | R-3.8, R-4.1, R-4.10, R-4.12, R-7.8, R-1.13 | 15.3, 15.6 |
 
 ### 15.1 Schwebende Schaltfläche
 - **Apple:** [HIG – Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)
@@ -833,7 +846,7 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
   mit Text links und Schalter rechts wie in den Einstellungen (15.15), Rolle ‚Schalter‘; Umschalten lässt das Menü offen.
 - **Verhalten:** erscheint unter der Schaltfläche und wächst aus ihr (R-4.13; darf über die Seitenleiste hinausragen); die Schaltfläche ist so lange gedrückt
   (blau getönt); die Mehr-Schaltfläche zeigt dabei drei senkrechte Punkte (`ellipsis-vertical`) statt der waagrechten – der Wechsel sofort,
-  ohne Bewegung, beim Schließen zurück; daneben tippen schließt. Reicht der Platz darunter nicht, rollt das Menü in sich (erst unter 200 px Platz öffnet
+  ohne Bewegung, beim Schließen zurück; daneben tippen schließt; eine andere Schaltfläche derselben Kopfzeile wirkt beim ersten Tipp (öffnet ihr Menü bzw. führt ihren Befehl aus), die eigene schließt (Durchlass, R-1.4). Reicht der Platz darunter nicht, rollt das Menü in sich (erst unter 200 px Platz öffnet
   es nach oben).
 - **Beim Drehen** (R-8.1): offenes Menü, Untermenü und Sprechblase werden neu ausgerichtet – das Menü unter der aufrufenden
   Schaltfläche, das Untermenü neben seinem Eintrag, ganz sichtbar. Liegt die Schaltfläche in der Seitenleiste, bleibt die
@@ -897,8 +910,8 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
   Zahlenfelder), Radius 10 px, 44 px hoch – Textfelder ebenso, solange sie leer sind oder eine Zeile haben, mit jeder weiteren Zeile wachsen sie (8),
   Schrift mindestens 16 px (R-1.3); Fehler: 1 px roter Rand und rote Meldung darunter (8, R-5.3). Datumsfelder so breit wie das Datum. Kein Fokus-Rahmen,
   auch nicht mit Tab (R-3.4).
-- **Technisch** (R-5.3): `feldFehler(felder, zeile, text)` setzt Meldung, roten Rand, `aria-invalid` und
-  `aria-describedby` und sagt eine neue Meldung einmal an (leerer Text nimmt alles weg); `ersterFehler(fenster)` beim Häkchen –
+- **Technisch** (R-5.3): `setFieldError(felder, zeile, text)` setzt Meldung, roten Rand, `aria-invalid` und
+  `aria-describedby` und sagt eine neue Meldung einmal an (leerer Text nimmt alles weg); `focusFirstInvalid(fenster)` beim Häkchen –
   der Abschnitt des ersten fehlerhaften Felds rollt in die Mitte (‚Bewegung reduzieren‘: springt), dann hat das Feld den Fokus.
 - **ⓧ zum Leeren** (R-5.6, wie Apple ‚whileEditing‘): das ⓧ wie im Suchfeld; wächst das Feld oder rollt es in sich, bleibt es oben
   rechts am Feld; keine Sprechblase. Das Rückgängig ist Lucide `undo-2` in `--muted` und wächst mit der Textgröße; nach dem Zurückholen
@@ -925,7 +938,7 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
   in Nachrichten. Technisch `.cap` > `.scroll` + `.pf` (`capHtml`, `mountCap`).
 - **Wischzeile** (R-5.4): Jeder andere Bereich, der seitlich wischt (z. B. die Zeile ‚Reisemittel‘ im Kopf am iPhone), zeigt genauso
   mit Verlauf und Pfeil am Rand, wo es weitergeht – nie ein harter Schnitt mitten im Wort. Technisch `.weiter` > `.scroll` + `.pf`
-  (`wischHtml`, `mountCap` nach dem Aufbau der Seite). Ausgenommen sind Flächen, die höher als etwa zwei Zeilen sind (Vorschau,
+  (`scrollRowHtml`, `mountCap` nach dem Aufbau der Seite). Ausgenommen sind Flächen, die höher als etwa zwei Zeilen sind (Vorschau,
   breite Tabellen) – dort zeigt der angeschnittene Inhalt selbst, dass es weitergeht.
 - **Langes Drücken** (R-3.5) auf einem Smiley entfernt ihn (8) nach 1 s; beim Halten hebt sich das Emoji auf einem hellen Kreis mit Schatten
   über die Leiste – Ziehen ist kein langes Drücken: wandert der Finger mehr als 10 px oder rollt die Leiste, ist es abgebrochen und er senkt
@@ -935,7 +948,7 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
 - **Apple:** [HIG – Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)
 - Siehe 9; Regeln R-6.1 bis R-6.3.
 - Im Inhalt zeigt jede Tabelle ihre Zeilen als Kästen (15.17, `.box` mit `.kv`), wenn der Inhalt schmaler als 700 px ist (R-6.6,
-  `inhaltSchmal(#app)`) oder ab AX1 (R-1.10); Vorschau und Ausgabe bleiben Tabellen (R-6.2). Ein Wechsel wirkt wie das Drehen (R-8.1).
+  `compactWidth(#app)`) oder ab AX1 (R-1.10); Vorschau und Ausgabe bleiben Tabellen (R-6.2). Ein Wechsel wirkt wie das Drehen (R-8.1).
 
 ### 15.14 Info-Icon mit Hinweis
 - **Apple:** [HIG – Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)
@@ -984,7 +997,7 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
   Kein Wischen bei offenem Fenster, Menü oder offener Sprechblase. Bei offener Tastatur schließt das Wischen sie und geht zurück.
   Der Rollstand der Startliste bleibt, der zuletzt geöffnete Eintrag ist blau (R-7.2). ‚Bewegung reduzieren‘: Überblenden statt
   Schieben, auch beim Wischen. VoiceOver: Zurück-Schaltfläche, ‚Zurück‘-Geste (Escape). Wischen tippt nie an, worauf es begann.
-  **Technisch:** `navAnmelden({ zurueck, seite })` meldet die App an, `navVor(change)`, `navZurueck()`, `navSeite(an)` (ui.js); je
+  **Technisch:** `navRegister({ back, sidebar })` meldet die App an, `navPush(change)`, `navPop()`, `navSidebar(an)` (ui.js); je
   Bild nur `transform` und `opacity` (Web-Animation), wo gewischt werden kann `touch-action: pan-y pinch-zoom` (`html.wischt`);
   ist die Geste entschieden, verhindert ui.js `touchmove` – Safari rollt dann nicht mehr dazwischen (13 Wischgesten).
 - **Titel einer Inhaltsseite** steht wie am iPad **immer in der Leiste** (`.pnav-title`, ohne großen Titel darüber, R-2.2);
@@ -1003,19 +1016,18 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
 - **Fester Hinweis unten** (`.bbar` mit `.bnote`): z. B. der Backup-Hinweis – gelb getönte Karte (`--focus`) mit blau gefülltem
   Schaltfläche, fest am unteren Rand; die Liste läuft dahinter durch (Verlauf), bei offener Tastatur wandert die Leiste über die Tastatur
   (`--vv-bottom`); Suchfeld und runde Schaltflächen der unteren Leiste aus Glas (R-3.9). Am iPad steht derselbe Hinweis ebenso gelb fest am unteren Rand der Seitenleiste.
-- **Fenster als Blatt** (R-4.6, Variante A ‚nur groß‘ wie ‚Neuer Termin‘): von 10 px unter der Statusleiste (quer 8 px) bis zum
-  unteren Rand bzw. zur Tastatur (R-4.5), oben runde Ecken (26 px, quer 18 px); die Seite dahinter hoch um 7 % verkleinert mit runden
-  Ecken vor Schwarz, abgedunkelt mit 30 % Schwarz. Ziehen: entschieden nach 8 px, deutlich senkrecht (1,2 × so weit wie waagerecht);
-  beim Loslassen zählt der Punkt, an dem das Blatt mit dem Tempo der letzten 100 ms auslaufen würde (Tempo × 400 ms) – liegt er näher
-  am unteren Rand, schließt es, sonst federt es zurück; über ‚groß‘ hinaus Gummiband. Mit Änderungen (`dlgDirty`, auch beim Erfassen)
-  zieht es sich zäh (30 %). Ein Zug auf einem Feld zieht das Blatt auch, wenn R-4.5 den Inhalt dafür gerollt hat. ‚Bewegung
-  reduzieren‘: das Ziehen folgt weiter dem Finger. Kopfzeile kompakt mit einzeiligem Titel (kurze Form, z. B. ‚Di, 25.08.2026‘);
-  Options-Kapseln stehen unter dem Kasten-Titel. Meldungen bleiben kleine Fenster in der Mitte.
-  **Am iPad** (Variante B wie ein Formblatt in iPadOS, z. B. ‚Neuer Kontakt‘): das Ziehen beginnt und entscheidet wie am iPhone;
-  Abdunkelung 35 % Schwarz (statt `::backdrop`); dass Antippen der Abdunkelung nicht schließt, sperrt iPadOS bei Formblättern
-  ebenso; kein Griff (wie iPadOS).
-  **Technisch:** `blattAuf()` aus `openDialog` (iPhone und iPad), Lage `blattOben()` in `placeDialogs` (iPad 0: das Fenster steht, wo `placeDialogs` es hinstellt), Klassen `html.blatt`, `.blatt-zurueck`,
-  `.blatt-faehrt`, `.blatt-zieht`, an den zurückweichenden Elementen `.blatt-seite`; die App braucht nichts weiter (Schließen über x bzw. `dlg.close()`).
+- **Fenster wie am iPad** (R-4.6, wie ein Formblatt in iPadOS, z. B. ‚Neuer Kontakt‘): in der Mitte des sichtbaren Bereichs, so hoch wie der
+  Inhalt, oben und unten mindestens 10 px vom Rand und nie unter Statusleiste oder Home-Leiste; Breite nach R-4.8 (quer mindestens 480 px),
+  Ecken 18 px rundum. Abdunkelung 35 % Schwarz (statt `::backdrop`), die Seite dahinter bleibt groß; Antippen der Abdunkelung schließt nicht,
+  wie iPadOS bei Formblättern; kein Griff. Ziehen: entschieden nach 8 px, deutlich senkrecht (1,2 × so weit wie waagerecht); beim Loslassen
+  zählt der Punkt, an dem das Fenster mit dem Tempo der letzten 100 ms auslaufen würde (Tempo × 400 ms) – liegt er näher am unteren Rand,
+  schließt es, sonst federt es zurück in die Mitte. Mit Änderungen (`dlgDirty`, auch beim Erfassen) zieht es sich zäh (30 %). Ein Zug auf
+  einem Feld zieht das Fenster auch, wenn R-4.5 den Inhalt dafür gerollt hat. ‚Bewegung reduzieren‘: das Ziehen folgt weiter dem Finger.
+  Kopfzeile kompakt mit einzeiligem Titel (kurze Form, z. B. ‚Di, 25.08.2026‘); Options-Kapseln stehen unter dem Kasten-Titel. Meldungen
+  bleiben kleine Fenster in der Mitte.
+  **Abweichung von Apple, bewusst:** Bei Apple liegen Blätter am iPhone unten an; hier gilt dieselbe Bedienung wie am iPad (R-1.1, APD-151/J-2).
+  **Technisch:** ein Weg für iPad und iPhone in `ui.js` (öffnen aus `openDialog`, Lage in `placeDialogs`); die App braucht nichts weiter
+  (Schließen über x bzw. `dlg.close()`).
 - **Abfragen** wie auf dem iPad als Sprechblase an der angetippten Schaltfläche (iOS 26 zeigt Abfragen ebenfalls an der
   Schaltfläche). Menüs, Kapseln und Schaltflächen wie auf dem iPad (44 pt).
 
@@ -1056,7 +1068,7 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
 | Nr. | Anwendungsfall | iPhone lädt das Backup vom iPad → ‚Abgleichen‘ | iPad lädt das Backup vom iPhone → ‚Abgleichen‘ |
 |---|---|---|---|
 | 1 | Eintrag nur auf dem iPad neu angelegt | kommt dazu – Zeile ‚neu angelegt‘ im Abgleichbericht | bleibt – ‚nichts geändert‘, im Abgleichbericht unter ‚Auf diesem iPad neuer als im Backup‘ als ‚nur hier vorhanden‘ |
-| 2 | Auf dem iPad gelöscht, auf dem iPhone seitdem nicht geändert | wird gelöscht – Zeile ‚gelöscht‘ im Abgleichbericht | bleibt gelöscht – Hinweis ‚Auf diesem iPad gelöscht, im Backup vom iPhone noch vorhanden: … (gelöscht am …) – bleibt gelöscht. Zurückholen nur mit Ersetzen‘ |
+| 2 | Auf dem iPad gelöscht, auf dem iPhone seitdem nicht geändert | wird gelöscht – Zeile ‚gelöscht‘ im Abgleichbericht | bleibt gelöscht – Hinweis ‚Auf diesem iPad gelöscht, im Backup vom iPhone noch vorhanden: … (gelöscht am …) – bleibt gelöscht. Zurückholen in ‚Zuletzt gelöscht‘ (noch N Tage)‘ bzw. ohne ‚Zuletzt gelöscht‘ oder nach der Frist ‚… Zurückholen nur mit Ersetzen‘ |
 | 3 | Auf dem iPad gelöscht, auf dem iPhone **danach** noch geändert | bleibt erhalten – Hinweis ‚Auf dem iPad gelöscht, auf diesem iPhone danach noch geändert: … – bleibt erhalten‘ | kommt mit den Änderungen vom iPhone zurück – Zeile ‚neu angelegt‘ im Abgleichbericht |
 | 4 | Auf dem iPad gelöscht, auf dem iPhone **vorher** geändert | wird gelöscht – Zeile ‚gelöscht‘ im Abgleichbericht | bleibt gelöscht – Hinweis wie Fall 2 |
 | 5 | Auf beiden Geräten gelöscht | bleibt weg, keine Meldung | bleibt weg, keine Meldung |
@@ -1078,6 +1090,7 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
 | 21 | Auf dem iPad gesperrt, iPhone unverändert | wird gesperrt – Zeile ‚Gesperrt: ja‘ im Abgleichbericht | bleibt gesperrt – ‚nichts geändert‘, im Abgleichbericht unter ‚Auf diesem iPad neuer als im Backup – bleibt so‘ |
 | 22 | Auf dem iPad gesperrt, auf dem iPhone **danach** entsperrt | bleibt entsperrt – ‚nichts geändert‘, im Abgleichbericht unter ‚Auf diesem iPhone neuer als im Backup – bleibt so‘ | wird entsperrt – Zeile ‚Gesperrt: –‘ im Abgleichbericht |
 | 23 | Auf dem iPad gesperrt, auf dem iPhone **danach** gelöscht (das iPhone kannte die Sperre noch nicht) | kommt gesperrt zurück – Zeile ‚neu angelegt‘ im Abgleichbericht und Hinweis ‚Auf dem iPad gesperrt, auf diesem iPhone gelöscht: … – wiederhergestellt‘; danach sind beide Geräte gleich | bleibt erhalten und gesperrt – Hinweis ‚Auf dem iPhone gelöscht, auf diesem iPad gesperrt: … – bleibt erhalten‘ |
+| 24 | Auf dem iPad gelöscht und wiederhergestellt, auf dem iPhone **dazwischen** geändert (das iPhone kannte die Löschung noch nicht) | die Änderung vom iPhone bleibt | übernimmt die Änderung vom iPhone |
 
 ### 15.19 Backup erstellen und Backup laden
 - **Apple:** [HIG – Activity views](https://developer.apple.com/design/human-interface-guidelines/activity-views) (Teilen-Menü) ·
@@ -1089,7 +1102,7 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
   - **Wo:** Backup-Kachel unten in der Seitenleiste bzw. Startliste – **nur, solange heute auf diesem Gerät noch kein Backup
     erstellt wurde** und es Einträge gibt: gelb, ‚Letztes Backup erstellt am …‘ bzw. ‚Noch kein Backup erstellt.‘ und die blaue
     Schaltfläche ‚Backup erstellen‘, Text und Schaltfläche mittig (R-3.10); danach verschwindet sie (wie die Hinweise ‚iPhone nicht gesichert‘ in den Einstellungen), um 0:00
-    und bei der Rückkehr am nächsten Tag kommt sie von selbst wieder (`onNeuerTag()`). Immer im Mehr-Menü der Seitenleiste: ‚Backup erstellen‘ (Icon `save`, darunter grau ‚Letztes Backup
+    und bei der Rückkehr am nächsten Tag kommt sie von selbst wieder (`onDayChange()`). Immer im Mehr-Menü der Seitenleiste: ‚Backup erstellen‘ (Icon `save`, darunter grau ‚Letztes Backup
     erstellt am …‘), direkt darunter ‚Backup laden‘ (Icon `folder-open`).
   - **Ablauf:** Teilen-Menü (iOS) → ‚In Dateien sichern‘ (z. B. iCloud Drive). Datei ‚Ω Backup <App> JJJJ.MM.TT hh.mm.json‘ mit
     allen Daten, Zeitpunkt und Gerät.
@@ -1140,7 +1153,7 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
   (`activity`, grau ‚Für Claude: Bewegungen aufzeichnen‘) – versteckt, bis **langes Drücken** (R-3.5) auf die graue Versionszeile im
   selben Menü ihn freischaltet; das Menü bleibt dabei offen, die Freischaltung gilt bis zum Neustart der App (nichts gespeichert),
   kurzes Tippen tut nichts. So macht es Apple: Diagnose und Entwickler-Werkzeuge sind versteckt, bis man sie bewusst freischaltet.
-  Technisch `{ note, halten: true }` im Menü, `messungMenuItems` liefert bis dahin nur einen Platzhalter. Während und nach der Messung ‚Messung beenden und teilen‘
+  Technisch `{ note, longPress: true }` im Menü, `measureMenuItems` liefert bis dahin nur einen Platzhalter. Während und nach der Messung ‚Messung beenden und teilen‘
   (`circle-stop`, grau ‚läuft · 0:42 · 1.318 Zeilen‘ bzw. ‚beendet · …‘). Kein Zeichen auf dem Bildschirm – es würde selbst
   mitrutschen. Teilen-Menü mit `messung-JJJJ-MM-TT-hhmm.txt` (ohne Teilen-Menü: laden); abgebrochen bleibt die Messung.
 - **Inhalt:** Kopf mit App, AppDesign, Gerät, Home-Bildschirm/Safari, Bildschirm, Darstellung, Startzeit; dann je Bild eine
@@ -1161,7 +1174,7 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
   (Weg in px).
 - **Grenzen:** aus, solange nicht gestartet (kein `requestAnimationFrame`, keine Hörer); keine Texte; nichts gespeichert (neu laden
   verwirft); Ende nach 5 Minuten oder 20 000 Zeilen.
-- **Technisch:** `ui.js` – `messungMenuItems({ app, teile, rollen })` ins Menü der Seitenleiste; `teile`/`rollen` = Spalte →
+- **Technisch:** `ui.js` – `measureMenuItems({ app, elements, scrollers })` ins Menü der Seitenleiste; `elements`/`scrollers` = Spalte →
   Selektor (erstes sichtbares Element). Prüfung `checkMessung` (Testfall-Liste `arbeit/APD-27 Testfall-Liste.md`, F1–F12), Berührungen und
   Gesten `checkNavigation` APD-67/F-22 und F-23 (`arbeit/APD-67 Testfall-Liste.md`).
 - **Abspielen:** Messdateien liegen in `tests/messungen/` (nur Zahlen, Längen und ids, keine Texte) und laufen in den Prüfungen
@@ -1186,13 +1199,13 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
   Ergebnis lässt sich bis über die Tastatur rollen; die Kapsel ‚Nach oben / Ans Ende‘ steht über der Tastatur (`--vv-bottom`,
   15.1). Der Platz unter dem Inhalt ist ein Platzhalter am Ende (`.rolle::after`), kein Innenabstand – so wird der Rollbereich nie
   höher als sein Platz. Beim Antippen eines Felds verlängert ui.js ihn um `--platz` (ebenso `.dlg-body::after` im Fenster), damit
-  das Feld so weit wie nötig über die Tastatur rollen kann (R-4.5, 13); `rolle.ende()` zählt diesen Platz nicht.
+  das Feld so weit wie nötig über die Tastatur rollen kann (R-4.5, 13); `scrollView.end()` zählt diesen Platz nicht. Schließt sich die Tastatur und passt der Inhalt eines Fensters ohne diesen Platz, fällt er sofort weg – das Fenster wird nicht höher (R-4.5).
 - **Verhalten:** Treffer, Nach oben / Ans Ende, Schnellroll-Griff, Öffnen (R-7.4), Drehen (R-8.1), Liste steht still (R-7.3) und
   der Messmodus rollen bzw. messen nur den Rollbereich. Beim Neuaufbau bleibt der Rollbereich dasselbe Element (`setHtml`), der Rollstand bleibt.
   Solange ein Fenster offen ist, steht er still (`html.locked`). Im Druck ist nichts auf Bildschirmhöhe begrenzt (R-6.4).
-- **Technisch:** `design.css` (`#app:has(> .rolle)`, `.rolle`), `ui.js` – `rolle` (`rolle.y`, `rolle.max`, `rolle.rest`,
-  `rolle.to(y, weich)`, `rolle.by(d)`, `rolle.ende()`, `rolle.halt()`), `onRoll(fn)`, `fabTop()`/`fabEnd()`. Die App ruft **nie**
-  `window.scrollTo`. Ohne Rollbereich (`#app` ohne `.rolle`, z. B. die Startliste am iPhone) beziehen sich `rolle` und `onRoll` auf das Fenster. In Prüfungen rollen und messen `rolle(p, y)` und
+- **Technisch:** `design.css` (`#app:has(> .rolle)`, `.rolle`), `ui.js` – `scrollView` (`scrollView.y`, `scrollView.max`, `scrollView.remaining`,
+  `scrollView.to(y, weich)`, `scrollView.by(d)`, `scrollView.end()`, `scrollView.stop()`), `onRoll(fn)`, `fabTop()`/`fabEnd()`. Die App ruft **nie**
+  `window.scrollTo`. Ohne Rollbereich (`#app` ohne `.rolle`, z. B. die Startliste am iPhone) beziehen sich `scrollView` und `onRoll` auf das Fenster. In Prüfungen rollen und messen `rolle(p, y)` und
   `rollstand(p)` (`pruefe.mjs`); die Regeln dazu prüft der Katalog (R-2.1, R-2.3, R-3.2, R-4.5, R-6.4). Testfall-Liste und Muster:
   `arbeit/APD-28 Testfall-Liste.md`, `arbeit/APD-28 Muster.html`.
 
@@ -1200,7 +1213,7 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
 
 - **Apple:** SwiftUI `ContentUnavailableView` – Symbol, Titel, Beschreibung, optional Aktionen; für die Suche `.search(text:)`.
 - **Zweck:** Ein leerer Bereich (keine Einträge, keine Treffer, alles ausgeblendet) sagt, warum er leer ist und wie es weitergeht. Regel R-7.7.
-- **Aufbau:** `leerHtml({ icon, titel, satz, aktion })` in ui.js → `.leer`: Symbol (grau, 36 pt, `aria-hidden`), Titel 17 pt halbfett als
+- **Aufbau:** `contentUnavailableHtml({ icon, title, description, actions })` in ui.js → `.leer`: Symbol (grau, 36 pt, `aria-hidden`), Titel 17 pt halbfett als
   Überschrift, Satz grau 15 pt, optional eine getönte Schaltfläche (Systemblau hell hinterlegt, 44 pt hoch). Mittig im freien Bereich unter
   Kopf, Inhalt und Suchzeile; die Textstile wachsen mit der Textgröße. Symbol und Titel sind überall gleich groß – im Inhalt, in der
   Startliste und in der Seitenleiste. In der Seitenleiste (`.leer.klein`) nur kleinere Abstände.
@@ -1220,7 +1233,7 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
   ‚Wiederherstellen‘ (`noticeHtml()`); Kontextmenü und Wischen ‚Wiederherstellen‘ · ‚Endgültig löschen‘ (`actions()`). Den Inhalt der Vorschau
   zeichnet die App.
 - **Verhalten:** Frist in Kalendertagen (am Tag des Löschens `days`, nach `days` Tagen weg – beim Start, um 0:00 und beim Lesen); Daten
-  `{ id, item, at, on }` im Feld `field` der Daten der App, damit im Backup; Abgleich über `createSync({ …, recentlyDeleted: 'recentlyDeleted' })`.
+  `{ id, item, at, on }` im Feld `field` der Daten der App, damit im Backup; Abgleich über `createSync({ …, recentlyDeleted: 'recentlyDeleted' })`; beim Wiederherstellen behalten Felder und Unterdaten ihre Zeitpunkte, nur ‚geändert am‘ ist neu.
 - **Gerät:** Wischgefühl, Abgleich zweier Geräte, VoiceOver.
 
 ## 16. HIG-Checkliste
@@ -1288,17 +1301,17 @@ Testfall (User) in den Usertest, wenn eine Version es betrifft.
 | R-1.1 | **Gleiche Funktion = gleicher Baustein, gleiche Bedienung** auf iPad und iPhone: eine Umsetzung, nur die Anordnung unterscheidet sich (Seitenleiste = Startliste); Aktionen und Suche oben in der Kapsel, unten nur feste Hinweise (Backup-Kachel) | hig.mjs – Gerätevergleich des Aufbaus | – | 1, 15.17 |
 | R-1.2 | **Darstellung** folgt dem Gerät (‚Automatisch‘), im Mehr-Menü der Seitenleiste übersteuerbar (Automatisch · Hell · Dunkel), nie im Menü eines Eintrags | hig.mjs | – | 2 |
 | R-1.3 | **Nie ungewollt vergrößern:** Doppeltippen vergrößert nicht; Eingabefelder mindestens 16 px (sonst vergrößert iOS beim Antippen) | hig.mjs | iOS-Tastatur | 1, 15.11 |
-| R-1.4 | **Nur der Vordergrund reagiert – auch für VoiceOver und Tastatur:** offenes Fenster sperrt die Seite (Fenster, Meldung und Blatt sind modal), Menü und Sprechblase fangen Wischen ab; daneben tippen schließt das Menü, bei der Sprechblase ändert es nichts – dort ist alles daneben eingegraut (Schwarz 20 %), bis eine ihrer Schaltflächen gewählt ist; bei offenem Menü und offener Sprechblase ist alles daneben gesperrt (`inert` – Seite bzw. übriger Fensterinhalt), nach jedem Schließen (auch beim Drehen, R-8.1) wieder frei und ohne Grau | hig.mjs (Sperre, modal, nach dem Schließen frei, eingegraut, daneben tippen ändert nichts) | – | 1 |
+| R-1.4 | **Nur der Vordergrund reagiert – auch für VoiceOver und Tastatur:** offenes Fenster sperrt die Seite (Fenster und Meldung sind modal), Menü und Sprechblase fangen Wischen ab; daneben tippen schließt das Menü, bei der Sprechblase ändert es nichts – dort ist alles daneben eingegraut (Schwarz 20 %), bis eine ihrer Schaltflächen gewählt ist; bei offenem Menü und offener Sprechblase ist alles daneben gesperrt (`inert` – Seite bzw. übriger Fensterinhalt), beim Menü außer der Kopfzeile seiner Schaltfläche (Durchlass: dort wirkt jede andere Schaltfläche beim ersten Tipp, das Menü geht dabei zu); nach jedem Schließen (auch beim Drehen, R-8.1) wieder frei und ohne Grau | hig.mjs (Sperre, modal, nach dem Schließen frei, eingegraut, daneben tippen ändert nichts, Durchlass: frei nur die Kopfzeile der Schaltfläche); Prüfung der Bean `presentation` – `presentation.mjs` (Durchlass beim ersten Tipp, aus APD-149/S-5) | – | 1 |
 | R-1.5 | **Offline nutzbar und erkennbar:** die App startet ohne Netz aus dem Speicher – auch unter anderer Adresse und bei hängendem Netz nach höchstens 3 s, nie eine weiße Seite; arbeitet sie offline, steht unten in Seitenleiste bzw. Startliste (unter der Backup-Kachel bzw. ohne sie) grau ‚Offline – alles bleibt auf diesem Gerät‘, beim Wechsel und beim Start ohne Netz kurz die Meldung ‚Du bist offline‘ bzw. ‚Wieder online‘ | offline.mjs | Gerät (Flugmodus) | 11, 15.20 |
 | R-1.6 | **Messmodus:** im Mehr-Menü der Seitenleiste bzw. Startliste ‚Messung starten‘ (grau ‚Für Claude: Bewegungen aufzeichnen‘) erst nach langem Drücken auf die graue Versionszeile (bis zum Neustart) und ‚Messung beenden und teilen‘ (grau ‚läuft · m:ss · N Zeilen‘); aus, solange nicht gestartet; je Bild eine Zeile nur bei Änderung, dazu jedes Ereignis; keine Texte (nur Längen und ids); endet nach 5 min bzw. 20 000 Zeilen; Datei `messung-JJJJ-MM-TT-hhmm.txt` über das Teilen-Menü; neu laden verwirft | ablauf.mjs – `checkMessung` | Gerät (Messung, Teilen) | 15.21 |
 | R-1.7 | **Sichere Ränder:** nichts fest Stehendes (Schaltfläche, Feld, Titel, Kachel, Leiste) liegt unter Statusleiste bzw. Dynamic Island, Aussparung oder Home-Leiste; Fenster, Menüs und Sprechblasen bleiben ganz innerhalb (am iPad mindestens 10 px bzw. der sichere Rand, das iPhone-Fenster füllt den Bildschirm); Inhalt darf darunter rollen, sein Ende lässt sich bis über die Home-Leiste rollen. `env(safe-area-inset-*)` nur in `--safe-top/-bottom/-left/-right` | hig.mjs – `safe` in jeder gemessenen Ansicht mit Gerätewerten (iPhone hoch 62/34, quer 62 links und rechts/20 unten, iPad 24/20); doku.mjs – nur die vier Festlegungen | Dynamic Island, Home-Leiste | 13 |
-| R-1.8 | **VoiceOver:** jedes Bedienelement hat Namen, Rolle und Zustand – Icon-Schaltflächen `aria-label`, Felder über ihr `label`, Icons `aria-hidden`; Menü-Schaltflächen ‚öffnet Menü‘ mit offen/zu (`aria-haspopup`, `aria-expanded`), Einträge mit Häkchen ‚ausgewählt‘ (`menuitemcheckbox`, `aria-checked`), Untermenü-Einträge wie Menü-Schaltflächen; Fenster, Meldung und Blatt heißen wie ihr Titel, die Zusatzzeile ist ihre Beschreibung; die Sprechblase ist eine modale Abfrage mit ihrem Text als Namen. **Fokus:** ins Menü auf den ersten wählbaren Eintrag, in die Sprechblase auf die Blase, ins Fenster auf das Fenster – danach zurück auf die Schaltfläche (fehlt er: Kopfzeile), immer ohne Rollen; iPhone: Eintrag öffnen → Seitentitel, zurück → blaue Zeile bzw. Titel der Startliste. **Ansagen** höflich über `ansagen()` (im obersten Fenster, sonst auf der Seite): Treffer der Suche nach 0,7 s Pause, ‚Treffer 2 von 3‘, Filter der Liste, Fehlermeldungen (R-5.3), offline/online; ‚Automatisch gespeichert‘ nicht | hig.mjs – Namen, Rollen, Zustände in jeder Ansicht; ablauf.mjs – `checkFokus`, `ansage` (Ansage-Bereich), `checkFieldErrors` | – (keine VoiceOver-Prüfung am Gerät, Nutzer 23.10.2026) | 1, 15.6, 15.7, 15.9 |
+| R-1.8 | **VoiceOver:** jedes Bedienelement hat Namen, Rolle und Zustand – Icon-Schaltflächen `aria-label`, Felder über ihr `label`, Icons `aria-hidden`; Menü-Schaltflächen ‚öffnet Menü‘ mit offen/zu (`aria-haspopup`, `aria-expanded`), Einträge mit Häkchen ‚ausgewählt‘ (`menuitemcheckbox`, `aria-checked`), Untermenü-Einträge wie Menü-Schaltflächen; Fenster, Meldung und Blatt heißen wie ihr Titel, die Zusatzzeile ist ihre Beschreibung; die Sprechblase ist eine modale Abfrage mit ihrem Text als Namen. **Fokus:** ins Menü auf den ersten wählbaren Eintrag, in die Sprechblase auf die Blase, ins Fenster auf das Fenster – danach zurück auf die Schaltfläche (fehlt er: Kopfzeile), immer ohne Rollen; iPhone: Eintrag öffnen → Seitentitel, zurück → blaue Zeile bzw. Titel der Startliste. **Ansagen** höflich über `announce()` (im obersten Fenster, sonst auf der Seite): Treffer der Suche nach 0,7 s Pause, ‚Treffer 2 von 3‘, Filter der Liste, Fehlermeldungen (R-5.3), offline/online; ‚Automatisch gespeichert‘ nicht | hig.mjs – Namen, Rollen, Zustände in jeder Ansicht; ablauf.mjs – `checkFokus`, `ansage` (Ansage-Bereich), `checkFieldErrors` | – (keine VoiceOver-Prüfung am Gerät, Nutzer 23.10.2026) | 1, 15.6, 15.7, 15.9 |
 | R-1.9 | **Bedienungshilfen des Geräts:** ‚Kontrast erhöhen‘ schaltet sofort und ohne Neuladen auf die zweite Farbtabelle (2, hell und dunkel), jeder Text und jedes Icon mindestens 4,5 : 1, die Ausgabe bleibt unverändert hell. ‚Bewegung reduzieren‘: erlaubt sind Überblenden (nur Deckkraft bzw. Farbe, bis 0,3 s), kleine Rückmeldungen unter 30 px und Bewegung direkt mit dem Finger; nicht erlaubt sind selbstständige Lageänderungen über 30 px, Zoomen bzw. Verkleinern, Federn, sanftes Rollen durch die App und Dauerschleifen – ‚Nach oben / Ans Ende‘ springen (Überblenden 0,15 s; Apple rollt an der Statusleiste auch dann, WCAG 2.3.3), das Blatt blendet über und die Seite dahinter bleibt groß, das Mikrofon pulsiert nicht | hig.mjs (4,5 : 1 mit ‚Kontrast erhöhen‘, Teile ‚Bedienungshilfen‘); ablauf.mjs – `checkKontrast`, `checkRuhig`; Bewegungswächter in pruefe.mjs (`PRUEF_BEDIENUNG=beide`, Gegenprobe `--gegenprobe bedienung`) | Aussehen mit ‚Kontrast erhöhen‘, Gefühl mit ‚Bewegung reduzieren‘ | 2, 13 |
 | R-1.10 | **Textgröße folgt dem Gerät:** die Schrift folgt der Einstellung ‚Textgröße‘ (14–53 pt) sofort und ohne Neuladen, alle Textstile nach Apples Tabelle (3), keine Schrift und keine Zeilenhöhe in px; Leisten wachsen nur bis XXXL (iPhone quer gar nicht); ab AX1 (bei schmalem Inhalt unter 600 px – iPhone hoch, iPad hoch neben der Seitenleiste – ab XXL) steht Nebeneinanderliegendes untereinander, Tabellen im Inhalt als Kästen; nichts ragt hinaus, **nichts überlappt** (Grundregel); der letzte Eintrag bleibt erreichbar; ein Wechsel wirkt wie das Drehen (R-8.1); Ausgabe und Vorschau unverändert (R-6.2). R-10.2 (mind. 11 pt) und R-1.3 (Felder mind. 16 px) bleiben Untergrenzen. | hig.mjs – `checkText` (Wechsel 17 → 53 px: Apples Wert je Stil, Leisten, Tabellen, Umbau, Ausgabe, letzter Eintrag), Stile ohne px, Grundregel ‚nichts überlappt‘ in jeder Größe; `PRUEF_TEXT` (hig bei 14, 23, 33, 53, Abläufe mit Bewegung bei 53), Gegenprobe `--gegenprobe text` | Aussehen in mehreren Stufen, Wechsel über das Kontrollzentrum | 3, 13 |
 | R-1.11 | **Verborgen heißt unsichtbar:** jedes Element mit `hidden` ist nicht zu sehen – eine eigene `display`-Regel hebt `[hidden]` nie auf | hig.mjs – `masseStile` (jede Ansicht, nach jedem Schritt, alle `[hidden]`) | – | 13 |
-| R-1.12 | **Gleitbewegungen wie die Seitenleiste in Notizen:** jede Bewegung, mit der die App selbst etwas an einen anderen Ort bringt – Fenster und Blatt (R-4.6), Navigation und Seitenleiste (R-7.5), das Fenster mit der Tastatur am iPad, ‚Titel antippen = nach oben‘ –: öffnen, hinein und nach oben mit einer Feder ohne Nachschwingen, Antwortzeit 0,35 s (gemessen an der Seitenleiste in Notizen, APD-127; CSS `linear()` über 0,5 s); schließen und hinaus mit `ease-in-out` in 0,25 s; nach einer Geste (Ziehen, Zurückwischen) der Rest anteilig, mindestens 0,15 s. Keine Gleitbewegung ist schneller als das Mehr-Menü (R-4.13). Ausgenommen: das Feld beim Antippen springt (Safari, 13, APD-127/W-4), die Wischaktionen (R-7.8: Feder mit 0,5 s Antwortzeit auf und zu, gemessen in Notizen, P-109), Rückmeldungen beim Drücken und Überblenden; ‚Bewegung reduzieren‘ nach R-1.9 | ablauf.mjs – `checkGleiten` (Dauer und Kurve jeder Bewegung, Endlage unverändert) | Gefühl am Gerät | 15 |
-| R-1.13 | **AD-Beans – allgemeine Elemente gekapselt:** ein allgemeines Element, das neu entsteht oder umgebaut wird, ist eine **AD-Bean** in `ui.js` – die App legt sie mit `create<Kennung>(…)` an (**Anlegen**), mit Eigenschaften und Standardwerten, Methoden und Ereignissen (`on(…)`), eigenem Zustand und eigenem CSS nur unter `.ad-<kennung>…`; die Liste der AD-Beans (15) nennt je Bean Kennung, Bereich, Anlegen, Schnittstelle, Regeln und Abschnitt. Jede Bean der Liste hat im Bean-Katalog (14) eine Datei `katalog/<kennung>.js` mit derselben Kennung, demselben Bereich, demselben Anlegen, Schnittstelle (Eigenschaften, Nur lesen, Methoden, Ereignisse) und denselben Regeln wie in der Liste; jede Katalogdatei gehört zu einer Bean der Liste. Wer eine Bean neu baut oder ändert, zieht ihre Katalogdatei in derselben AppDesign-Version nach. Die **Kennung** ist englisch wie die ganze Schnittstelle: der Name des Vorbilds (Zusammenarbeit 1, z. B. `swipeactions` nach Apples *swipe actions*), ohne Vorbild sprechend nach der Aufgabe (nie nach Geste oder Technik); keine Nummer, fest und nie wiederverwendet: gleiche Aufgabe in anderer Ausprägung = Eigenschaft, andere Aufgabe = eigene Bean, Ablösung mit ‚ersetzt …‘. Feldarten bauen auf der Grund-Bean `field` auf; ihre Gültigkeitsregeln, Meldungen und Prüfbeispiele stehen in der Bean. Maße und Schwellen der Bedienung legt die Bean fest (nur lesbar); Maße von Schaltflächen wachsen dabei mit der Textgröße wie alle Schaltflächen (R-1.10). Die App nutzt nur die Schnittstelle – kein CSS und keine inneren Namen einer Bean | doku.mjs – `checkBeans` (Liste ↔ `ui.js` und `design.css`, Kennung einmal, CSS nur unter dem Präfix, Namen in der App, Liste ↔ `katalog/`; Namen der Liste – Kennung, Anlegen, Eigenschaften, Nur lesen, Methoden, Ereignisse – ohne Umlaut und ß und ohne ein Wort der Sperrliste deutscher Namen, Gegenprobe `beans:englisch`) · `katalog.mjs` (Katalog lädt fehlerfrei, jede Bean geöffnet, Grundregeln, Versionszeile = `AD_VERSION`) | – | 14, 15 |
-| R-1.14 | **Schnittstelle von ui.js:** die App nutzt von `ui.js` nur die Namen aus `v4/schnittstelle.json` (Teil `app`), ihre Prüfungen dazu den Teil `pruefungen`; keine Deklaration der App trägt den Namen eines Bausteins von `ui.js` | schnittstelle.mjs – `checkSchnittstelle` (App, Vorlage, Prüfdateien, Namensgleichheit, Liste gegen `ui.js`; Gegenprobe) | – | 14 |
+| R-1.12 | **Gleitbewegungen wie die Seitenleiste in Notizen:** jede Bewegung, mit der die App selbst etwas an einen anderen Ort bringt – Fenster (R-4.6), Navigation und Seitenleiste (R-7.5), das Fenster mit der Tastatur, ‚Titel antippen = nach oben‘ –: öffnen, hinein und nach oben mit einer Feder ohne Nachschwingen, Antwortzeit 0,35 s (gemessen an der Seitenleiste in Notizen, APD-127; CSS `linear()` über 0,5 s); schließen und hinaus mit `ease-in-out` in 0,25 s; nach einer Geste (Ziehen, Zurückwischen) der Rest anteilig, mindestens 0,15 s. Keine Gleitbewegung ist schneller als das Mehr-Menü (R-4.13). Ausgenommen: das Feld beim Antippen springt (Safari, 13, APD-127/W-4), die Wischaktionen (R-7.8: Feder mit 0,5 s Antwortzeit auf und zu, gemessen in Notizen, P-109), Rückmeldungen beim Drücken und Überblenden; ‚Bewegung reduzieren‘ nach R-1.9 | ablauf.mjs – `checkGleiten` (Dauer und Kurve jeder Bewegung, Endlage unverändert) | Gefühl am Gerät | 15 |
+| R-1.13 | **AD-Beans – allgemeine Elemente gekapselt:** ein allgemeines Element, das neu entsteht oder umgebaut wird, ist eine **AD-Bean** in `ui.js` – die App legt sie mit `AD.create<Kennung>(…)` an (**Anlegen**), mit Eigenschaften und Standardwerten, Methoden und Ereignissen (`on(…)`), eigenem Zustand und eigenem CSS nur unter `.ad-<kennung>…`; die Liste der AD-Beans (15) nennt je Bean Kennung, Bereich, Anlegen, Schnittstelle, Regeln und Abschnitt. Jede Bean der Liste hat im Bean-Katalog (14) eine Datei `katalog/<kennung>.js` mit derselben Kennung, demselben Bereich, demselben Anlegen, Schnittstelle (Eigenschaften, Nur lesen, Methoden, Ereignisse) und denselben Regeln wie in der Liste; jede Katalogdatei gehört zu einer Bean der Liste. Beans im Entwurf (14) stehen nur in `katalog/entwurf/`, mit einer Kennung, die nicht in der Liste steht. Wer eine Bean neu baut oder ändert, zieht ihre Katalogdatei in derselben AppDesign-Version nach. Die **Kennung** ist englisch wie die ganze Schnittstelle: der Name des Vorbilds (Zusammenarbeit 1, z. B. `swipeactions` nach Apples *swipe actions*), ohne Vorbild sprechend nach der Aufgabe (nie nach Geste oder Technik); keine Nummer, fest und nie wiederverwendet: gleiche Aufgabe in anderer Ausprägung = Eigenschaft, andere Aufgabe = eigene Bean, Ablösung mit ‚ersetzt …‘. Feldarten bauen auf der Grund-Bean `field` auf; ihre Gültigkeitsregeln, Meldungen und Prüfbeispiele stehen in der Bean. Maße und Schwellen der Bedienung legt die Bean fest (nur lesbar); Maße von Schaltflächen wachsen dabei mit der Textgröße wie alle Schaltflächen (R-1.10). Die App nutzt nur die Schnittstelle – kein CSS und keine inneren Namen einer Bean | doku.mjs – `checkBeans` (Liste ↔ `ui.js` und `design.css`, Kennung einmal, CSS nur unter dem Präfix, Namen in der App, Liste ↔ `katalog/`; Beans im Entwurf ↔ `katalog/entwurf/`, Gegenprobe `beans:entwurf`; Namen der Liste – Kennung, Anlegen, Eigenschaften, Nur lesen, Methoden, Ereignisse – ohne Umlaut und ß und ohne ein Wort der Sperrliste deutscher Namen, Gegenprobe `beans:englisch`) · `katalog.mjs` (Katalog lädt fehlerfrei, jede Bean geöffnet – auch die im Entwurf –, Grundregeln, Versionszeile = `AD_VERSION`) | – | 14, 15 |
+| R-1.14 | **Schnittstelle von ui.js – Namensraum `AD`:** `ui.js` stellt global nur `AD` bereit, alles andere hängt daran (`AD.openMenu(…)`, `AD.createSync(…)`, Bean-Exemplare wie `AD.alert`); die App nutzt nur `AD.<Name>` mit den Namen aus `v5/schnittstelle.json` (Teil `app`), ihre Prüfungen dazu den Teil `pruefungen`; alle Namen sind englisch (Zusammenarbeit 1); keine Deklaration der App heißt `AD` | schnittstelle.mjs – `checkSchnittstelle` (nur `AD` global, `AD` gegen die Liste, App, Vorlage und Prüfdateien nur `AD.<Name>` aus ihrem Teil, kein alter Name, Namen englisch; Gegenprobe) | – | 14 |
 | R-1.15 | **Text nur in Eingabefeldern auswählbar:** langes Drücken, Doppeltippen und Ziehen markieren Text und zeigen Lupe und Callout nur in Eingabefeldern (Textfeld, Textbereich, Suchfeld) und in der Vorschau der Ausgabe (Lesetext zum Kopieren, HIG ‚Labels‘); alles andere – Leisten, Titel, Kacheln, Listen und ihre Köpfe, Hinweise und Backup-Kachel, Menüs, Sprechblasen, Beschriftungen in Fenstern, Schaltflächen und die Flächen dazwischen – markiert nichts | hig.mjs – jeder sichtbare Text (jede Ansicht, nach jedem Schritt); ablauf-p120 der App | Lupe beim langen Drücken | 1, 13 |
 
 ### 2. Leisten, Suche, Rollen
@@ -1336,10 +1349,10 @@ Testfall (User) in den Usertest, wenn eine Version es betrifft.
 | R-4.2 | **Kontextmenü** einer Kachel: daneben bzw. (iPhone) darunter, reicht der Platz darunter nicht, darüber, passt es auch darüber nicht und ist die Kachel mindestens doppelt so breit wie das Menü (iPhone quer), rechtsbündig auf der Kachel, oben bündig mit ihr – immer vollständig und ganz über der Backup-Kachel (ohne Kachel über der Offline-Zeile bzw. dem Rand); die Liste bleibt dabei stehen, auch beim Schließen; nur wenn das Menü auf keine dieser Arten ganz passt (z. B. große Schrift), rückt sie dafür; ohne ‚Öffnen‘ | kontextmenue.mjs – `checkContextMenus` (Lage, Liste bleibt stehen) · pruefseite.mjs – Teil `menue` (zweite Kachel, Schließen ohne Sprung) | – | 15.4 |
 | R-4.3 | **Abfragen und Meldungen:** keine Systemfenster; Abfrage als Sprechblase an der Schaltfläche, rote Schaltfläche mit dem Verb, ‚Abbrechen‘ zuletzt; mehrere Wege: empfohlener blau zuerst, zerstörender rot; Meldung im kleinen Fenster mit höchstens einer Schaltfläche zu den Einzelheiten | hig.mjs | – | 6, 10, 15.7 |
 | R-4.4 | **Fenster-Kopfzeile:** x links, Häkchen rechts – grau, nach einer Änderung blau; x mit Änderungen fragt ‚Änderungen verwerfen‘ / ‚Weiter bearbeiten‘ | ablauf.mjs – `checkDialogHead` | – | 6, 15.8 |
-| R-4.5 | **Passt immer auf den Bildschirm:** Menü, Sprechblase und Fenster ganz sichtbar (auch iPhone quer), zu hoher Inhalt rollt darin; Fenster auf dem iPhone als Blatt bis zum unteren Rand bzw. zur Tastatur (R-4.6). Ein Feld mit Fokus steht immer über der Tastatur, **wie bei Apple nur so weit gerollt wie nötig**: es endet 16 px über ihr (im Inhalt 28 px); ein mehrzeiliges Feld, das nicht ganz passt, zeigt die Zeile mit dem Cursor und eine halbe Zeile darunter, auch beim Tippen; liegt es schon darüber, rollt nichts; beim Wechsel bei offener Tastatur höchstens bis zur Mitte des sichtbaren Teils. Das alles **ohne Springen**: Safari verschiebt nichts; Kopfzeile, Suchzeile, Seitenleiste und Fensterkopf stehen in jedem Bild still, das Feld springt nicht, das iPad-Fenster gleitet mit der Tastatur | hig.mjs, ablauf.mjs – `checkFieldVisible` (Safari-Modell: Feld unter der Tastatur antippen), `checkTastaturStill` (jedes Bild), `checkSheet` B10 (Abstand über dem Feld ≥ `RING`), Reiselogbuch `ablauf-feld-rollen` (APD-115/M-1 bis M-11) | – | 7, 13, 15.7 |
-| R-4.6 | **Blatt auf dem iPhone, Fenster am iPad ziehen:** im iPhone-Aufbau (hoch und quer) ist jedes Fenster außer Meldungen ein Blatt ‚nur groß‘ wie ‚Neuer Termin‘ – gleitet von unten bis knapp unter die Statusleiste, oben runde Ecken, die Seite dahinter weicht verkleinert und abgedunkelt zurück (quer volle Höhe, die Seite bleibt); nach unten ziehen schließt wie x – am Kopf immer, im Inhalt, wenn er ganz oben steht, auch kurz und schnell gewischt; waagerecht und im gerollten Inhalt bleibt es; mit Änderungen seit dem Öffnen zieht es sich zäh, federt zurück und fragt am x (R-4.4); ein Zug nach unten schließt zuerst die Tastatur, auch nach einem Stück nach oben – beginnt er auf einem Feld, zieht er im selben Zug das Blatt wie am Kopf (ein Feld, das selbst gerollt ist, rollt weiter), im gerollten Inhalt daneben rollt er weiter; Abdunkelung antippen und Escape wie x; Drehen lässt es offen; ‚Bewegung reduzieren‘: Überblenden, die Seite bleibt groß, nach dem Loslassen steht es sofort am Ziel (R-1.9). Am iPad bleibt das Fenster in der Mitte, gleitet beim Öffnen und Schließen von unten und lässt sich ebenso nach unten ziehen – nur das Fenster fährt mit, die Abdunkelung wird heller, die Seite bleibt, Antippen der Abdunkelung schließt nicht (wie iPadOS); ein offenes Fenster ändert durch Eingaben weder Breite noch Lage, Meldungen brechen in der vorhandenen Breite um | ablauf.mjs – `checkSheet` (iPhone B1–B24, iPad APD-72/D-1 bis APD-72/D-15, APD-72/D-21 Breite und Lage nach einer Eingabe); App-Ablauf Buchstabe für Buchstabe (Reiselogbuch `ablauf-fenster-breite`) | Gerät (Wischgefühl, Tastatur) | 7, 13, 15.17 |
+| R-4.5 | **Passt immer auf den Bildschirm:** Menü, Sprechblase und Fenster ganz sichtbar (auch iPhone quer), zu hoher Inhalt rollt darin; ein Fenster steht bei offener Tastatur über ihr (R-4.6). Ein Feld mit Fokus steht immer über der Tastatur, **wie bei Apple nur so weit gerollt wie nötig**: es endet 16 px über ihr (im Inhalt 28 px); ein mehrzeiliges Feld, das nicht ganz passt, zeigt die Zeile mit dem Cursor und eine halbe Zeile darunter, auch beim Tippen; liegt es schon darüber, rollt nichts; beim Wechsel bei offener Tastatur höchstens bis zur Mitte des sichtbaren Teils. Das alles **ohne Springen**: Safari verschiebt nichts; Kopfzeile, Suchzeile, Seitenleiste und Fensterkopf stehen in jedem Bild still, das Feld springt nicht, das Fenster gleitet mit der Tastatur; nach dem Schließen der Tastatur ist es wieder so hoch wie vorher, ohne leeren Platz unter dem Inhalt | hig.mjs, ablauf.mjs – `checkFieldVisible` (Safari-Modell: Feld unter der Tastatur antippen), `checkTastaturStill` (jedes Bild), `checkSheet` (Abstand über dem Feld ≥ `RING`, Höhe nach dem Schließen der Tastatur), Reiselogbuch `ablauf-feld-rollen` (APD-115/M-1 bis M-11) | – | 7, 13, 15.7 |
+| R-4.6 | **Fenster in der Mitte, nach unten ziehen – auf iPad und iPhone gleich:** jedes Fenster außer Meldungen steht im sichtbaren Bereich in der Mitte, hoch und quer, wie ein Formblatt in iPadOS. Es ist so hoch wie sein Inhalt, oben und unten mindestens 10 px vom Rand und nie unter Statusleiste oder Home-Leiste; zu hoher Inhalt rollt, der Kopf steht still. Ecken rundum, Breite nach R-4.8, Abdunkelung 35 %, die Seite dahinter bleibt groß. Es gleitet beim Öffnen und Schließen von unten; ein ersetztes Fenster gleitet hinaus, das neue herein (R-1.12). Nach unten ziehen schließt wie x: Nur das Fenster fährt mit, die Abdunkelung wird heller, die Seite bleibt – am Kopf immer, im Inhalt, wenn er ganz oben steht, auch kurz und schnell gewischt; waagerecht und im gerollten Inhalt bleibt es; mit Änderungen seit dem Öffnen zieht es sich zäh, federt zurück und fragt am x (R-4.4); ein Zug nach unten schließt zuerst die Tastatur, auch nach einem Stück nach oben – beginnt er auf einem Feld, zieht er im selben Zug das Fenster wie am Kopf (ein Feld, das selbst gerollt ist, rollt weiter), im gerollten Inhalt daneben rollt er weiter. Antippen der Abdunkelung schließt nicht (wie iPadOS), Escape wirkt wie x. Drehen lässt es offen: danach steht es in der Mitte, mit Fokus in einem Feld bleibt es, wo es ganz sichtbar ist. ‚Bewegung reduzieren‘: Überblenden, nach dem Loslassen steht es sofort am Ziel (R-1.9). Ein offenes Fenster ändert durch Eingaben weder Breite noch Lage, Meldungen brechen in der vorhandenen Breite um | ablauf.mjs – `checkSheet` (iPad und iPhone, hoch und quer: Lage und Höhe, Gleiten, Ziehen, Abdunkelung, Tastatur, Drehen; Breite und Lage nach einer Eingabe); App-Ablauf Buchstabe für Buchstabe (Reiselogbuch `ablauf-fenster-breite`) | Gerät (Wischgefühl, Tastatur) | 7, 13, 15.17 |
 | R-4.7 | **Hardware-Tastatur (Grundlagen):** Esc und ⌘. schließen das oberste Menü (offenes Untermenü zuerst), die Sprechblase (= Abbrechen) und das Fenster (wie x, mit Änderungen die Rückfrage) – die Taste ist damit verbraucht; ↑ ↓ (Tab wie ↓) mit Umlauf, Pos1/Ende in Menüs und Untermenüs, → öffnet und ← schließt das Untermenü, Eingabe bzw. Leertaste wählt; in der Sprechblase löst Eingabe den empfohlenen bzw. den Weg zurück – **nie die rote** Aktion, Tab und Pfeile markieren, die Leertaste drückt die markierte Schaltfläche; Tab bleibt im Vordergrund (Fenster mit Umlauf) und folgt der sichtbaren Reihenfolge (Leiste → Suche → Inhalt → Kapsel); Esc auf der Seite geht im iPhone-Aufbau zurück; **⌘F** öffnet die Suche im offenen Eintrag, ohne offenen Eintrag die Suche in allen; ist die Suche offen, setzt ⌘F nur den Cursor ins Feld; bei offenem Fenster oder Menü wirkt ⌘F nicht; sonst keine Kurzbefehle | ablauf.mjs – `checkFokus`, `checkCmdF` | Esc, ⌘. (gibt Safari es weiter?), Pfeile, Eingabe, Tab (Tastatursteuerung) | 15.6, 15.7, 15.9 |
-| R-4.8 | **Fensterbreite:** ein Fenster (außer Meldungen, R-4.3) ist höchstens 90 % der Breite und mindestens 480 px breit (schmaler nur, wenn der Bildschirm es verlangt); Erfassung und Vorschau bis 1100 px | hig.mjs – `masseStile` (jedes Fenster nach jedem Schritt, iPad quer und hoch; im iPhone-Aufbau gilt das Blatt, R-4.6) | – | 7 |
+| R-4.8 | **Fensterbreite:** ein Fenster (außer Meldungen, R-4.3) ist höchstens 90 % der Breite und mindestens 480 px breit (schmaler nur, wenn der Bildschirm es verlangt); Erfassung und Vorschau bis 1100 px | hig.mjs – `masseStile` (jedes Fenster nach jedem Schritt, iPad und iPhone, quer und hoch) | – | 7 |
 | R-4.9 | **Menümaße:** Menü 340 px breit, Einträge 46 px hoch; ein Untermenü hat höchstens 5 Einträge | hig.mjs – `masseStile` (jedes offene Menü und Untermenü, nach jedem Schritt der Abläufe) | – | 15.6 |
 | R-4.10 | **Menütexte:** kein ‚…‘ am Ende eines Menüpunkts; in einer Gruppe haben alle Punkte ein Icon oder keiner; ein Kontextmenü hat höchstens 3 Gruppen und zeigt keine gesperrten Punkte (ausblenden statt grau) | hig.mjs – `texteMenues` (jedes offene Menü und Untermenü nach jedem Schritt; jedes Kontextmenü in kontextmenue.mjs) | – | 15.6, 16 |
 | R-4.11 | **Menüpunkt und Fenster heißen gleich:** öffnet ein Menüpunkt ein Fenster, ist der Fenstertitel der Text des Menüpunkts; Systembeschriftungen bleiben | ablauf.mjs – `checkMenueFenster` (jeden Menüpunkt mit Fenster antippen) | – | 6 |
@@ -1353,7 +1366,7 @@ Testfall (User) in den Usertest, wenn eine Version es betrifft.
 |---|---|---|---|---|
 | R-5.1 | **Felder:** Bezeichnung und Feld gehören zusammen (Umbruch nur davor); Schaltflächen im Schrittkopf bleiben als Gruppe zusammen und stehen neben dem Titel, wenn alles in eine Zeile passt; Datumsfelder so breit wie das Datum mit Kalender-Icon; Betragsfelder rechtsbündig, ‚4.850,00 €‘, der Tausenderpunkt schon beim Tippen, fehlende Nachkommastellen ergänzt das Feld beim Verlassen (‚,00‘) | hig.mjs; Tippen und Verlassen in den Abläufen der App (Reiselogbuch `ablauf-gesamt.mjs`, `ablauf-preis-km.mjs`) – bis die AD-Bean `decimal` (APD-136) es allgemein prüft | – | 8, 15.10 |
 | R-5.2 | **Texteingabe:** Großbuchstabe am Zeilenanfang, nicht nach einer Korrektur von Hand; nach einem Vorschlag klein weiter; keine doppelten Leerzeichen (Tippen und Einfügen, alle Textfelder); Textfelder leer einzeilig, wachsen mit; Diktieren nur über die Mikrofon-Taste der Tastatur (keine eigene Schaltfläche) | ablauf.mjs – `checkCapital`, `checkSpaces`, dazu `checkFeldCursor` für ‚leer einzeilig, wächst und schrumpft‘ | iOS-Tastatur, Kurzbefehl ‚.‘ | 8 |
-| R-5.3 | **Fehlermeldungen:** rot direkt unter dem Feld (Feld rot umrandet), erst nach einer Eingabe bzw. beim Häkchen; Pflichtfelder werden nicht gekennzeichnet; **auch hörbar** – Feld `aria-invalid`, Meldung mit dem Feld verknüpft (`aria-describedby`) und einmal angesagt; beim Häkchen hat das erste fehlerhafte Feld den Fokus (Baustein `feldFehler`, `ersterFehler`) | ablauf.mjs – `checkFieldErrors` | – | 8, 15.11 |
+| R-5.3 | **Fehlermeldungen:** rot direkt unter dem Feld (Feld rot umrandet), erst nach einer Eingabe bzw. beim Häkchen; Pflichtfelder werden nicht gekennzeichnet; **auch hörbar** – Feld `aria-invalid`, Meldung mit dem Feld verknüpft (`aria-describedby`) und einmal angesagt; beim Häkchen hat das erste fehlerhafte Feld den Fokus (Baustein `setFieldError`, `focusFirstInvalid`) | ablauf.mjs – `checkFieldErrors` | – | 8, 15.11 |
 | R-5.4 | **Auswahl-Kapsel und Wischzeile:** mehrere Auswahl-Schaltflächen in einer Kapsel, seitlich wischbar; jeder seitlich wischbare Bereich bis etwa zwei Zeilen Höhe (Kapsel oder Wischzeile) zeigt, wo es weitergeht, mit Verlauf und kleinem Pfeil am Rand (nur Anzeige), am jeweiligen Ende verschwinden beide; Markierung als eigene Form innen, Breite ändert sich nicht | hig.mjs – Verlauf und Pfeile am Rand, kein wischbarer Bereich ohne sie, Breite beim Wählen (Ablauf: `checkKapsel`) | Wischen, Pfeile verständlich | 15.12 |
 | R-5.5 | **Eingabetaste:** einzeilige Felder – ‚Fertig‘, die Eingabetaste schließt die Tastatur, ein Fenster bleibt offen; mehrzeilige Felder – Zeilenumbruch; Suchfeld – ‚Suchen‘ | ablauf.mjs – `checkEnterDone` | iOS-Tastatur (Beschriftung, iPhone-Ziffernfeld) | 8 |
 | R-5.6 | **ⓧ in Textfeldern (ein- und mehrzeilig), Rückgängig nach dem Leeren:** solange ein Textfeld den Fokus hat und etwas drinsteht, rechts darin ein graues ⓧ (44 × 44, Text läuft nicht darunter) – mehrzeilig oben rechts auf Höhe der ersten Zeile, der Text läuft in allen Zeilen nicht darunter; Antippen leert sofort, auch mehrzeilig; Fokus und Tastatur bleiben, die App erfährt es; der geleerte Text kommt in die Zwischenablage; **an Stelle des ⓧ steht dann ein graues Rückgängig** (Lucide `undo-2` als Linie, 44 × 44) – Antippen holt den ganzen Text zurück, der Cursor steht am Ende, danach wieder das ⓧ; mit der ersten Eingabe oder wenn das Feld den Fokus verliert, verfällt es (der Text bleibt in der Zwischenablage); geleert und zurückgeholt über den Bearbeiten-Befehl, die Undo-Taste und drei Finger holen den Text ebenso zurück; rollt mit, bleibt nach dem Drehen am Feld; nicht in Datums- und Suchfeldern, je Feld abschaltbar (`data-noclear`) | ablauf.mjs – `checkClear` (dazu Rückgängig, Verfallen, Zwischenablage in Chromium) | Antippen, Tastatur bleibt, Rückgängig im Feld, Zwischenablage (in Notizen einsetzen), Undo-Taste, drei Finger, iPhone schütteln | 15.11 |
@@ -1388,13 +1401,13 @@ Testfall (User) in den Usertest, wenn eine Version es betrifft.
 | R-7.7 | **Leerer Zustand:** jeder leere Bereich (keine Einträge, keine Treffer, alles ausgeblendet) zeigt den Baustein 15.23 – Symbol, Titel, Satz, optional eine getönte Schaltfläche –, mittig im freien Bereich; bei der Suche ‚Keine Treffer für ‚…‘‘ mit dem Begriff; in der Seitenleiste neben dem Inhalt nur Symbol und Titel; Symbol (36 pt) und Titel (17 pt halbfett) überall gleich groß | hig.mjs | – | 15.23 |
 | R-7.8 | **Wischaktionen der Kacheln:** Wischen nach links auf einer Kachel der zentralen Liste zeigt rechts neben ihr die Aktionen ihres Kontextmenüs (R-4.2) – gleiche Aktionen, gleiche Reihenfolge, die zerstörende rot und ganz außen – als Kapseln 66 × 44 mit Symbol und dem Wort darunter (Kapsel, Symbol und Wort wachsen mit der Textgröße wie die Schaltflächen der Leisten, das Wort nie abgeschnitten), ein Abstand von 11 pt zwischen Kachel und Kapsel, zwischen den Kapseln und rechts außen; nichts ragt aus Seitenleiste oder Bild. Die Kachel folgt dem Finger, bleibt ab halber Aktionsbreite offen, sonst federt sie zurück; die Kachel gleitet auf und zu mit einer Feder ohne Nachschwingen, Antwortzeit 0,5 s, unabhängig vom Weg (gemessen in Notizen, Ausnahme von R-1.12); jede Kapsel steht an ihrem Platz und wächst, sobald die Kachel sie ganz freigibt, mit eigener Zeit aus ihrer Mitte (0,25 s, Deckkraft voll nach 0,1 s); beim Zurückwischen und Tippen auf die offene Kachel vergeht jede, sobald die Kachel sie erreicht, beim Schließen durch Tippen daneben oder auf eine andere Kachel alle zugleich (je 0,23 s); keine rückt dabei nach rechts über ihren Platz hinaus. **Kein Durchwischen:** über die offene Breite hinaus folgt die Kachel nur mit starkem Widerstand (höchstens 60 px), die Kapseln rücken anteilig mit und werden höchstens 6 % größer, keine wird langgezogen; Loslassen federt auf ‚offen‘ und löst nichts aus. Fragt die rote Aktion beim Antippen zuerst (R-4.12), bleibt die Kachel bis zur Entscheidung offen. Höchstens eine Kachel ist offen; sie schließt bei Tippen auf die Kachel oder daneben in der Liste (das Tippen löst sonst nichts aus; Schaltflächen außerhalb der Liste wirken sofort und schließen sie dabei), Rollen, Wischen an einer anderen Kachel, Neuaufbau der Liste, Drehen, Ausblenden der Seitenleiste und Esc. Entschieden wird die Geste wie in R-7.5 (nach 10 px, deutlich waagrecht – sonst rollt die Liste); eine geschlossene Kachel bewegt sich nicht nach rechts; kein Wischen nach langem Drücken, bei offenem Fenster, Menü oder offener Sprechblase und an allem, was kein Kontextmenü hat; Wischen tippt nie an; Drehen oder Abbruch beim Ziehen = Zustand wie vorher. Geschlossen sind die Kapseln für VoiceOver und Tastatur nicht erreichbar (die Aktionen bleiben im Kontextmenü), offen sind sie Schaltflächen mit dem Namen der Aktion. ‚Bewegung reduzieren‘: die Kachel folgt dem Finger, die Kapseln stehen an ihrem Platz in voller Größe und blenden zu denselben Zeitpunkten nur ein und aus; je Bild nur transform und opacity | ablauf.mjs – `checkWischen` | Wischgefühl, Widerstand und Zurückfedern, Rollen gegen Wischen, VoiceOver | 15.4 |
 | R-7.9 | **Filter auf ‚Alle‘:** ein Filter der Liste (z. B. ‚Alle / Nur erfasste‘) steht beim Start und beim Öffnen eines Eintrags immer auf ‚Alle‘ | ablauf.mjs – `checkFilterAlle` (die App nennt Filter setzen, Eintrag öffnen und ‚steht auf Alle‘) | – | 15.3 |
-| R-7.10 | **Zuletzt gelöscht:** Löschen eines Eintrags der zentralen Liste verschiebt ihn ohne Abfrage nach ‚Zuletzt gelöscht‘ (R-4.12); dort bleibt er mit ganzem Inhalt eine feste Zahl von Tagen (Standard 30, je App), danach wird er endgültig gelöscht. ‚Zuletzt gelöscht‘ ist die letzte Kachel der Liste, mit Papierkorb und Anzahl, nur wenn nicht leer; sie öffnet die Liste der gelöschten Einträge – Kopf mit ‹ und ‚Zuletzt gelöscht‘, darunter der Hinweis zur Frist, zuletzt gelöschte oben, je Kachel ‚Gelöscht am … · noch N Tage‘. Antippen zeigt den Eintrag nur zum Lesen, darüber der Hinweis mit Löschdatum, Restzeit und ‚Wiederherstellen‘. Kontextmenü und Wischen: ‚Wiederherstellen‘ · ‚Endgültig löschen‘ (rot, mit Abfrage). Wiederherstellen setzt den Eintrag an seinen Platz zurück. Löschen, Wiederherstellen und endgültig Löschen gelten beim Abgleich auf beiden Geräten; ‚Zuletzt gelöscht‘ kommt mit Löschdatum ins Backup | ablauf.mjs – `checkRecentlyDeleted` (neu: RLB-126/T-1 bis T-15) | Wischgefühl, Abgleich zweier Geräte | 15.24 (neu) |
+| R-7.10 | **Zuletzt gelöscht:** Löschen eines Eintrags der zentralen Liste verschiebt ihn ohne Abfrage nach ‚Zuletzt gelöscht‘ (R-4.12); dort bleibt er mit ganzem Inhalt eine feste Zahl von Tagen (Standard 30, je App), danach wird er endgültig gelöscht. ‚Zuletzt gelöscht‘ ist die letzte Kachel der Liste, mit Papierkorb und Anzahl, nur wenn nicht leer; sie öffnet die Liste der gelöschten Einträge – Kopf mit ‹ und ‚Zuletzt gelöscht‘, darunter der Hinweis zur Frist, zuletzt gelöschte oben, je Kachel ‚Gelöscht am … · noch N Tage‘. Antippen zeigt den Eintrag nur zum Lesen, darüber der Hinweis mit Löschdatum, Restzeit und ‚Wiederherstellen‘. Kontextmenü und Wischen: ‚Wiederherstellen‘ · ‚Endgültig löschen‘ (rot, mit Abfrage). Wiederherstellen setzt den Eintrag an seinen Platz zurück. Löschen, Wiederherstellen und endgültig Löschen gelten beim Abgleich auf beiden Geräten; Wiederherstellen behält die Zeitpunkte der Felder (beim Abgleich gilt je Feld weiter das Neuere, R-9.3); ‚Zuletzt gelöscht‘ kommt mit Löschdatum ins Backup | ablauf.mjs – `checkRecentlyDeleted` (RLB-126/T-1 bis T-15, Teil ‚Wiederherstellen und Abgleich‘); abgleich.mjs Fall 24 | Wischgefühl, Abgleich zweier Geräte | 15.24 (neu) |
 
 ### 8. Drehen
 
 | Nr. | Regel | Prüfung | Gerät | Bau |
 |---|---|---|---|---|
-| R-8.1 | **Drehen ändert nur die Anordnung:** offene Menüs, Untermenüs und Sprechblasen werden neu ausgerichtet (Schaltfläche bleibt blau); die Seitenleiste behält ihren Zustand; oben bleibt derselbe Eintrag stehen, ganz zu sehen unter der Leiste und einem haftenden Tabellenkopf (Safari nachgebildet) – ebenso bei jeder anderen Änderung der Anordnung, z. B. Seitenleiste ein/aus | hig.mjs – Drehprüfung jeder Ansicht, hin und zurück, mit Zwischengrößen; ablauf.mjs – `checkSideToggle` | Drehen | 13, 15.4, 15.6 |
+| R-8.1 | **Drehen ändert nur die Anordnung:** offene Menüs, Untermenüs und Sprechblasen werden neu ausgerichtet (Schaltfläche bleibt blau); die Seitenleiste behält ihren Zustand; oben bleibt derselbe Eintrag stehen, ganz zu sehen unter der Leiste und einem haftenden Tabellenkopf (Safari nachgebildet) – ebenso bei jeder anderen Änderung der Anordnung, z. B. Seitenleiste ein/aus | hig.mjs – Drehprüfung jeder Ansicht, hin und zurück, mit Zwischengrößen (Menü und Sprechblase an ihrer Schaltfläche bzw. neben ihrer Kachel, ‚beside‘), `topKeep` (Inhalt und Seitenleiste); ablauf.mjs – `checkSideToggle` | Drehen | 13, 15.4, 15.6 |
 
 ### 9. Backup und Abgleich
 
@@ -1402,7 +1415,7 @@ Testfall (User) in den Usertest, wenn eine Version es betrifft.
 |---|---|---|---|---|
 | R-9.1 | **Backup erstellen:** Backup-Kachel nur, solange heute auf diesem Gerät keines erstellt wurde und es Einträge gibt (kommt um 0:00 wieder), Mehr-Menü mit ‚Letztes Backup …‘; Teilen-Menü; Dateiname; Fenster ✅/⚠️; zählt nur abgeschlossen, je Gerät | backup.mjs | iCloud, Teilen | 15.19 |
 | R-9.2 | **Backup laden:** Abfrage mit Zeitpunkt, Gerät und ‚neuer/älter‘; Kacheln Abgleichen (blau) und Ersetzen (rot) mit Erklärung; unlesbare Datei ⚠️; Abbrechen ändert nichts | backup.mjs | – | 15.19 |
-| R-9.3 | **Abgleichen:** je Feld gilt das Neuere; leere Felder überschreiben nichts; Gelöschtes bleibt gelöscht, solange danach nicht geändert (Hinweis nennt die Geräte); ein gesperrter Eintrag (`protect`) wird nie gelöscht und kommt auf dem Gerät, das ihn gelöscht hat, gesperrt zurück; Zähler: größerer Wert; Einstellungen je Gerät | abgleich.mjs (Fälle 1–23, Gegenprobe Fall 23) | – | 15.18 |
+| R-9.3 | **Abgleichen:** je Feld gilt das Neuere; leere Felder überschreiben nichts; Gelöschtes bleibt gelöscht, solange danach nicht geändert (Hinweis nennt die Geräte); ein gesperrter Eintrag (`protect`) wird nie gelöscht und kommt auf dem Gerät, das ihn gelöscht hat, gesperrt zurück; Zähler: größerer Wert; Einstellungen je Gerät | abgleich.mjs (Fälle 1–24, Gegenproben Fall 23 und 24) | – | 15.18 |
 | R-9.4 | **Ergebnis:** kleines Fenster ohne Einzelheiten, Schaltfläche ‚Abgleichbericht anzeigen‘ nur bei Inhalt; Bericht als Vorschau wie die Ausgabe | abgleich.mjs | – | 15.18 |
 
 ### 10. Texte und Versionen
@@ -1411,13 +1424,13 @@ Testfall (User) in den Usertest, wenn eine Version es betrifft.
 |---|---|---|---|---|
 | R-10.1 | **Texte:** deutsch, kein ‚OK‘/‚Close‘/‚Cancel‘; Anführungszeichen ‚…‘; gleiche Aktion = gleiche Bezeichnung und gleiches Icon überall; Teilen nur als Icon; die Feldnamen des Abgleichberichts heißen wie in der App | hig.mjs – auch Icon je Bezeichnung über alle Ansichten; Feldnamen: doku.mjs | – | 5, 6, 12 |
 | R-10.2 | **Lesbarkeit:** Schrift mindestens 11 pt; Kontrast 4,5 : 1 bzw. 3 : 1, hell und dunkel | hig.mjs | – | 3, 16 |
-| R-10.3 | **Versionskopplung:** ui.js/design.css aus der festen Fassung `fassung/X.Y.Z/` (index.html, sw.js), Fassungen unverändert (Prüfsummen), `v4/` = neueste Fassung; Versionen stimmen überein, sonst Hinweis beim Start; Versionszeile nennt AppDesign | version.mjs | – | 11, 14 |
+| R-10.3 | **Versionskopplung:** ui.js/design.css aus der festen Fassung `fassung/X.Y.Z/` (index.html, sw.js), Fassungen unverändert (Prüfsummen), `v5/` = neueste Fassung, `v4/` = Fassung 4.71.1; Versionen stimmen überein, sonst Hinweis beim Start; Versionszeile nennt AppDesign | version.mjs | – | 11, 14 |
 | R-10.4 | **README ‚Verwendete Versionen‘** ganz oben, je Version und Link | doku.mjs – `checkDocs`; Katalog selbst: `checkCatalog` | – | 11 |
 | R-10.5 | **Icon und Text** eines Eintrags bleiben zusammen – Umbruch nur zwischen Einträgen; **in einer Aufzählung mit ‚·‘ (z. B. ‚8×☀️ · 6×🌧️‘) bleibt jeder Eintrag am Stück, wenn er in die Zeile passt, umgebrochen wird nur nach dem ‚·‘ – die neue Zeile beginnt mit dem nächsten Eintrag; ein Eintrag, der allein nicht passt, bricht im Text um, ein Zusatz in Klammern bleibt ganz, nichts ragt hinaus** | ablauf.mjs – `checkIconText` (Icon und erstes Wort auf derselben Zeile), **`checkAufzaehlung` (keine Zeile endet mit der Anzahl oder beginnt mit ‚·‘; ein Eintrag, der passt, ist nicht getrennt; Klammern nie getrennt; nichts ragt hinaus)** | – | 3 |
 | R-10.6 | **Ansprache:** sichtbare Texte ohne ‚wir/uns/unser‘ und ohne ‚klicken‘ (‚tippen‘) | hig.mjs – `texteMenues` (Texte der App, `title`, `aria-label`, Platzhalter) | – | 16 |
 | R-10.7 | **Datum und Dateinamen:** Datum in Texten TT.MM.JJJJ, Uhrzeit hh:mm; Dateinamen nach den Mustern aus 10 (Ausgabe, Backup, Abgleichbericht; Datum JJJJ.MM.TT, Uhrzeit hh.mm, nie zwei Leerzeichen) | hig.mjs – `texteMenues` (Datumsangaben und angezeigte Dateinamen nach jedem Schritt); backup.mjs (`dateinameFehler`) | – | 10 |
 | R-10.8 | **Dateiname im Hinweisfenster:** steht allein in einer eigenen Zeile unter dem Satz, fett und zentriert, ohne Punkt danach. Am iPad wird das Fenster so breit, dass der Name in einer Zeile steht – mindestens so breit wie sonst, höchstens Bildschirmbreite − 32 px (quer also breiter als hoch); passt er auch dann nicht, bricht er nur nach einem Leerzeichen um – nur ein Wort, das länger ist als die Zeile, bricht in sich (R-6.3). Am iPhone bleibt die Breite wie bei jedem Hinweisfenster | ablauf.mjs – `checkDateiname` (Backup, Ausgabe, Abgleichbericht; vier Lagen, große Schrift; iPad: eine Zeile und Höchstbreite; Gegenprobe) | – | 10, 15.19 |
-| R-10.9 | **Begriff ‚Schaltfläche‘:** in Texten, Kommentaren und Prüfmeldungen nie ‚Knopf‘ bzw. ‚Knöpfe‘ (auch nicht in Zusammensetzungen), Ausnahmen wie in 6 | doku.mjs – `checkBegriffe` (AppDesign und App: Doku, `v4/`, Katalog, Prüfungen, `index.html`; Namen im Code ausgenommen; Gegenprobe `--gegenprobe begriffe`) | – | 6 |
+| R-10.9 | **Begriff ‚Schaltfläche‘:** in Texten, Kommentaren und Prüfmeldungen nie ‚Knopf‘ bzw. ‚Knöpfe‘ (auch nicht in Zusammensetzungen), Ausnahmen wie in 6 | doku.mjs – `checkBegriffe` (AppDesign und App: Doku, `v5/`, Katalog, Prüfungen, `index.html`; Namen im Code ausgenommen; Gegenprobe `--gegenprobe begriffe`) | – | 6 |
 
 ### Regeln ohne automatische Prüfung
 

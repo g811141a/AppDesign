@@ -3,6 +3,86 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.0.0 – 03.12.2026
+
+AppDesign 5.0.0 · Designrichtlinie allgemein 5.0.0 · Zusammenarbeit allgemein 3.21.0 · Reiselogbuch 3.60.0 (Fassung 5.0.0)
+
+Hauptversion: neuer Arbeitsstand `v5/`; `v4/` bleibt auf 4.71.1, die festen Fassungen 4.x bleiben unverändert. Das Reiselogbuch ist nach Rückfrage auf 5.0.0 gehoben
+(Bau-Frage mit Ja beantwortet 27.11.2026, Sitzung AppDesign 0008 – `arbeit/APD-149 0008 Bau-Frage.md`; gebaut in den Sitzungen AppDesign 0011 und 0012 mit Hilfsagenten –
+Berichte `arbeit/APD-149 0011 Berichte Hilfsagenten.md`, Entscheidungen `arbeit/APD-149 0011 Entscheidungen.md`).
+
+**APD-145 – Namensraum `AD`, englische Namen, `v5/`** (Nutzer 20.11.2026, Sitzung 0145; APD-145/J-1 bis J-4, Wortlaut und Testfall-Liste freigegeben 27.11.2026, Sitzung AppDesign 0008 –
+`arbeit/APD-149 0008 Testfall-Listen v5.md` Abschnitt 2).
+
+- **`v5/ui.js`:** global steht nur noch `AD`; alles, was die App nutzt, hängt daran (`AD.openMenu(…)`, `AD.createSync(…)`, Bean-Exemplare `AD.alert` und `AD.sourcehighlight` – vorher `adAlert`, `adSourcehighlight`, APD-149/E-3). `AD` ist versiegelt; Funktionen und `let`-Werte, die die App ersetzt oder setzt (z. B. `AD.dlgDirty`, `AD.shareFiles`, `AD.confirmPop`), haben einen Setter.
+- **Namen englisch (APD-145/J-4):** 23 Namen im Teil `app` (z. B. `navVor` → `navPush`, `leerHtml` → `contentUnavailableHtml`, `rolle` → `scrollView`) mit ihren Optionsschlüsseln und 15 Namen im Teil `pruefungen`; der Menüeintrag `{ halten: true }` heißt `{ longPress: true }`. Vollständige Liste alt → neu: `arbeit/APD-145 0011 Namen.md`. Gespeicherte Daten und Backups bleiben (R-9.2).
+- **`v5/schnittstelle.json`:** Teil `app` 71 Namen, Teil `pruefungen` 25 Namen (neu `ICONS` und `popoverMargins`, vorher `rand12` – APD-149/E-3).
+- **Vorlage, Katalog, Prüfseite** auf `AD.<Name>`; `katalog/alert.js` baut den Dateinamen selbst. Der leere Ordner `katalog/entwurf/` entfällt, bis es wieder einen Entwurf gibt (APD-149/E-3).
+- **Werkzeug und Prüfungen auf den Arbeitsstand:** `veroeffentlichen.mjs` setzt die Version in `v5/` (`v4/` bleibt unberührt), `fassung` kopiert aus `v5/`; `arbeitsOrdner()` in `pruefseite.mjs`, `katalog.mjs`, `doku.mjs`, `schnittstelle.mjs`; `version.mjs` simuliert die ältere `ui.js` mit `AD_VERSION = '0.0.0'`.
+- **Regeln (Wortlaut freigegeben, APD-145/J-3):** R-1.14 ‚Schnittstelle von ui.js – Namensraum `AD`‘, R-1.13 (Anlegen mit `AD.create<Kennung>(…)`), Designrichtlinie 14 und 15, R-10.3, R-10.9, alte Namen an allen Stellen ersetzt; `CLAUDE.md` 2.15.0; `README.md` mit Dateitabelle `v5/`.
+- **Prüfungen:** neu `tests/schnittstelle.mjs` – `checkSchnittstelle` (APD-145/T-1 bis T-7: nur `AD` global, `AD` gegen die Liste, App, Vorlage und Prüfdateien nur `AD.<Name>`, Namen englisch, alte Namen weg), Gegenprobe `--gegenprobe schnittstelle` (global, fehlt, ohneAD, englisch); APD-145/T-8 `checkSpeicherAlt` (`start.mjs`) und `checkBackupAlt` (`backup.mjs`) mit der Vorlage `alt-3.59.3.json` (nur erfundene Daten); APD-145/T-9 bis T-12 `version.mjs`, `katalog.mjs`, `pruefseite.mjs`, `veroeffentlichen-selbsttest.mjs`. Rot gegen 4.71.1 mit Reiselogbuch 3.59.3: APD-145/T-1, T-2, T-3, T-4, T-6, T-7.
+- AD-Bean: keine, weil keine neue Bean dazukommt; alle Beans werden unter `AD` angelegt (`AD.createRecentlydeleted` …), Katalog und Liste 15 ziehen mit (R-1.13).
+
+**APD-149 – Beans `presentation` und `commands`, Beans im Entwurf im Katalog** (Nutzer 26.11.2026, Sitzung 0162; Testfall-Liste APD-149/S-1 bis S-18 und L-1 bis L-4 freigegeben 27.11.2026, Sitzung
+AppDesign 0008; APD-149/J-1 Wortlaut freigegeben 26.11.2026, Sitzung AppDesign 0001; APD-149/J-5 und J-7).
+
+- **`v5/ui.js` – `AD.createPresentation(root)` (neu, Exemplar `AD.presentation`):** ein Stapel für alles, was erscheint (Fenster, Menü, Sprechblase), mit Tönung, `shouldDismiss` vor jedem Schließen durch den Nutzer (Escape, Ziehen nach unten, x) und Ersetzen mit Gleiten. Vor `navPush` und `navPop` wird der Stapel geleert (APD-149/J-7, S-17).
+- **`v5/ui.js` – `AD.createCommands({ presentation, context })` (neu):** Aktionen und Menüs aus einer Beschreibung (Leiste, Kontextmenü), mit Freigabe und Ableitung der Einträge; `v5/design.css` neu `.ad-commands-toolbar`.
+- **Das Reiselogbuch nutzt die beiden Beans noch nicht** (APD-149/J-9); die bestehenden Fenster und Menüs bleiben.
+- **Katalog:** `katalog/presentation.js` und `katalog/commands.js` (neu); `katalog/entwurf/presentation-commands.js` entfällt.
+- **Regeln:** Liste 15 mit `presentation` und `commands`; Designrichtlinie 14 neuer Punkt ‚Beans im Entwurf im Bean-Katalog‘ und ein Satz in R-1.13 (APD-149/J-1, Arbeitsstand `v5/` statt `v4/` – APD-149/E-3); R-1.4 Durchlass über `[data-ad-toolbar]` und 15.6 (APD-149/J-5).
+- **Prüfungen:** neu `tests/presentation.mjs` (APD-149/S-1 bis S-18, L-1 bis L-4 am Katalog, Grundregeln nach jedem Schritt; S-17 am iPad und iPhone hoch), Gegenproben `--gegenprobe presentation` (ableitung, freigabe, navPop, durchlass); `doku.mjs` – `checkDrafts` statt `checkKatalog` (APD-149/J-1, Gegenprobe `beans:entwurf`); `hig.mjs` R-1.4 mit Durchlass; `katalog.mjs` Teil `presentation`.
+- AD-Bean: `presentation` (neu) und `commands` (neu).
+
+**APD-151 – Fenster am iPhone wie am iPad** (Rückmeldung am Gerät 27.11.2026, Sitzung AppDesign 0003; APD-151/J-2, J-3; Testfall-Liste APD-151/M-1 bis M-20 und Wortlaut freigegeben 27.11.2026,
+Sitzungen AppDesign 0005, 0007, 0008 – `arbeit/APD-151 Testfall-Liste.md`, `arbeit/APD-151 0007 Wortlaut.md`).
+
+- **`v5/ui.js`:** der iPad-Weg gilt ohne Weiche für alle Fenster, auch am iPhone hoch und quer – das Fenster steht in der Mitte, so hoch wie sein Inhalt, Abdunkelung 0,35, Antippen der Abdunkelung schließt nicht; entfallen sind das Blatt, die zurückweichende Seite und die Blatt-Ausnahmen in `placeDialogs`, `noetig`, `feldZeigen` und `viewportResized`.
+- **Neu `trimDialogSpace()` (APD-151/M-19):** nach dem Schließen der Tastatur fällt der Platz unter dem Inhalt weg – vorher wurde das Fenster am iPad hoch 18 px höher als sein Inhalt (1142 → 1160 px, auch in 4.71.1).
+- **iPhone quer mit Tastatur (APD-149/E-2, am Gerät in P-130):** ist der sichtbare Bereich niedriger als 200 px, endet das Fenster direkt an der Tastatur statt 10 px darüber (`kbAbstand`); `--dlg-max` mindestens 80 statt 200 px; `v5/design.css` neu `--dlg-frei`, damit das Fenster außerhalb der Aussparung bleibt (R-1.7).
+- **Berichtigung (Fund im Prüflauf, `ablauf-feld-rollen` APD-115/M-7 am iPhone quer):** wechselt man bei offener Tastatur in ein Feld, das mit Umrandung und Schatten über den oberen Rand des Fensterinhalts reicht, rollt `ui.js` es jetzt gleich beim Fokus zurecht wie `feldZeigen` (vorher erst bei der nächsten Meldung von Safari – zwei Schübe, −12 und −25 px), und bei einem Textfeld, das für den Platz zu hoch ist, bleibt in `feldZeigen` wie in `noetig` die Zeile mit dem Cursor oben (vorher rollte der nächste Aufruf 4 px zurück).
+- **`v5/design.css`:** die Blatt-Regeln am iPhone entfallen, es gelten die Maße von `dialog` (R-4.8, Ecken 18 px rundum), der Kopf bleibt kompakt. Innere Namen `blatt…` und Klassen wie `html.blatt` bleiben, weil die Prüfungen der Apps sie lesen.
+- **Regeln (Wortlaut freigegeben):** 3 (Radien), 7, 10, 13, 15.17, 15.22, R-1.4, R-1.12, R-4.5, R-4.6, R-4.8.
+- **Prüfungen:** `tests/ablauf.mjs` – neu `checkSheet`, eine Prüfung für iPad und iPhone (APD-72/D-1 bis D-21, APD-151/M-1 bis M-20; Optionen `rebuild`, `replace`), Gegenprobe `PRUEF_GEGENPROBE=fenster:M-18` (APD-151/M-18: M-1 und M-10 rot); `checkFieldVisible` misst Felder im Fenster gegen `.dlg-body`; `hig.mjs` – R-4.5 ‚bildschirmbreit‘ entfällt, R-4.8 auch am iPhone; `presentation.mjs` mit `checkSheet` am Fenster des Stapels (APD-151/M-13).
+- AD-Bean: `presentation` (Fenster des Stapels); das Verhalten gilt für alle Fenster von `ui.js`.
+
+**APD-152 – Korrektur: Wiederherstellen behält die Zeitpunkte der Felder** (Aufgefallen Punkt 1 aus `arbeit/0167 Bericht 4.71.0 – 3.59.0.md`; Testfall-Liste APD-152/T-1 bis T-11 und
+Wortlaut freigegeben 27.11.2026, Sitzung Reiselogbuch 0168 – `arbeit/0168 Punkt 1 Vorschlag.md`, `arbeit/0168 Aufgefallen Punkt 6.md`).
+
+- **`v5/ui.js` – `createSync`:** `snapshot` merkt sich die Einträge in ‚Zuletzt gelöscht‘; `stamp` behält beim Wiederherstellen die Zeitpunkte der Felder und Tage, nur `changedAt`/`changedOn` sind neu – eine Änderung des anderen Geräts von vor dem Abgleich geht nicht mehr verloren. `deleted` wird auch beim Verschieben nach ‚Zuletzt gelöscht‘ geschrieben, nicht beim endgültigen Löschen oder Ablauf der Frist.
+- **Hinweis `keptDeleted`:** ‚Zurückholen in ‚Zuletzt gelöscht‘ → ‚Wiederherstellen‘ (noch N Tage)‘ (APD-152/T-10, T-11); die Frist liefert die Bean `recentlydeleted` über innere Helfer, keine neue Schnittstelle.
+- **Regeln (Wortlaut freigegeben):** R-7.10, R-9.3, 15.18 Fall 2 und Fall 24, 15.24.
+- **Prüfungen:** `tests/abgleich.mjs` Fall 24 (APD-152/T-1 bis T-6, T-10, T-11) mit Gegenprobe `abgleich:24` (APD-152/T-9); `checkRecentlyDeleted` Teil ‚Wiederherstellen und Abgleich‘; Stelle der Gegenprobe `zuletzt:frist` nachgezogen. Rot gegen 4.71.1: APD-152/T-1, T-2, T-3, T-5, T-10.
+- AD-Bean: keine, weil `createSync` keine AD-Bean der Liste 15 ist – erweitertes Verhalten der Option `recentlyDeleted`, die Frist kommt aus der Bean `recentlydeleted` (innere Helfer, keine neue Schnittstelle).
+
+**APD-153 – Korrektur: Gegenprobe APD-30/W-97 und Wache für die Stellen der Gegenproben** (Aufgefallen Punkt 2 aus `arbeit/0167 Bericht 4.71.0 – 3.59.0.md`; Testfall-Liste
+APD-153/T-1 bis T-3 und Wortlaut 0 Nr. 2 freigegeben 27.11.2026, Sitzung Reiselogbuch 0168 – `arbeit/0168 Aufgefallen Punkt 2.md`; APD-149/E-4).
+
+- **`tests/ablauf.mjs`:** APD-30/W-97 sucht `gap: 11, margin: 11,` statt des alten `abstand: 11, rand: 11,` (APD-153/T-1, Gegenprobe wischen:W-97 macht W-92 rot); die Tabellen der Gegenproben sind exportiert.
+- **`tests/doku.mjs` – `checkGegenproben` (neu, APD-153/T-2):** jede Stelle der Gegenprobe-Tabellen steht genau einmal im Arbeitsstand `v5/`; Gegenprobe `schema:APD-153/T-2`; im Vorlauf von `doku-regeln` (APD-153/T-3). Sie fand eine weitere tote Gegenprobe: `pruefseite:listeRueckt` traf seit 4.68.0 nichts mehr – berichtigt in `tests/pruefseite.mjs`.
+- **Zusammenarbeit allgemein 3.21.0:** 0 Nr. 2 mit ‚jede Stelle genau einmal im Arbeitsstand (heute `v5/`)‘ (APD-149/E-4); neu 0 Nr. 30 ‚Hilfsagenten sichern Zwischenstände‘ (freigegeben 28.11.2026 und 03.12.2026, Sitzung AppDesign 0011).
+- AD-Bean: keine, weil nur Prüfungen und Richtlinien.
+
+**APD-154 – Drehprüfung kennt ‚beside‘** (Aufgefallen Punkt 3 aus `arbeit/0167 Bericht 4.71.0 – 3.59.0.md`; Testfall-Liste APD-154/T-1 bis T-11 freigegeben 27.11.2026, Sitzung Reiselogbuch 0169;
+Wortlaut Spalte Prüfung R-8.1 freigegeben 27.11.2026, Sitzung AppDesign 0008 – APD-154/J-1).
+
+- **`tests/hig.mjs` – `rotate`:** misst Menü und Sprechblase neben einer Kachel der Seitenleiste am iPad – daneben oben bündig bzw. unten bündig über der Backup-Kachel, ohne Platz daneben darunter bzw. darüber; ‚sichtbar‘ heißt im sichtbaren Teil der Liste; verglichen wird mit der Lage vor dem ersten Drehen (APD-154/T-1 bis T-5, T-8).
+- **Neu `sideTopKeep`:** `topKeep` auch für die Seitenleiste, automatisch je Liste (APD-154/T-6, T-7); Gegenproben drehen:beside und drehen:oben (APD-154/T-9, T-10).
+- **Fund (APD-149/E-1):** die neue Prüfung fand einen Fehler beim Drehen mit offenem Kontextmenü in ‚Zuletzt gelöscht‘ – berichtigt in der AD-Bean `recentlydeleted` (nächstes Thema).
+- **Große Schrift:** die Drehprüfung mit vielen Einträgen (`sideMany`) läuft vorerst nur ohne große Schrift; APD-154/T-4 (kein Platz daneben) ist damit noch nicht abgedeckt (Backlog).
+- AD-Bean: keine, weil nur Prüfungen.
+
+**APD-149/E-1 – Korrektur: AD-Bean `recentlydeleted` – ‚Endgültig löschen‘ nach einem Neuaufbau der Liste** (gefunden von der Drehprüfung APD-154/T-3 im Reiselogbuch; im Bau berichtigen,
+Nutzer 03.12.2026, Sitzung AppDesign 0011, im Fenster – `arbeit/APD-149 0011 Entscheidungen.md`; gebaut in Sitzung AppDesign 0012 – Bericht `arbeit/APD-149 0011 Berichte Hilfsagenten.md`, Abschnitt ‚Auftrag APD-149/E-1‘).
+
+- **Vorher (auch 4.71.1):** baute die App die Liste nach dem langen Drücken neu auf (z. B. Drehen mit offenem Kontextmenü), arbeitete die Aktion ‚Endgültig löschen‘ mit dem alten Element der Kachel: die Sprechblase stand mittig statt neben der Kachel, die Bean gab die Kachel nie frei, und nach ‚Abbrechen‘ blieb eine Kachel blau (R-3.3). Das Reiselogbuch hielt beim nächsten Drehen diese blaue Kachel im Bild statt der Kachel des offenen Menüs – die lag außerhalb der Liste, das Menü blieb offen (R-8.1).
+- **Jetzt `v5/ui.js` – `actions(row)`:** die Aktion sucht die Kachel vor `sourcehighlight.hold` und `confirmPop` über `data-id` neu (`wiederFinden(row) || row`) und hält nur eine Kachel, die im Dokument steht.
+- **Prüfungen:** `hig` (APD-154/T-2, T-3, alle Teile) – rot vorher in Chromium und WebKit, jetzt grün; dazu grün `ablauf-seitenleiste-drehen`, `ablauf-seitenleiste-kontextmenue`, `ablauf-zuletzt-geloescht`, `ablauf-wischen`; Gegenprobe drehen:springt bleibt rot. APD-154/T-2 (Sprechblase nach gedrehtem Menü) war vorher faktisch ungemessen, weil die Sprechblase keine blaue Kachel hatte.
+- **Warum die Prüfung den Fehler übersah:** bis 4.71.1 drehte `hig` die Sprechblase ‚Endgültig löschen‘ am iPad nicht (APD-154).
+- AD-Bean: `recentlydeleted` (Verhalten der Aktion ‚Endgültig löschen‘ berichtigt, keine neue Eigenschaft).
+
+Usertest im Reiselogbuch: P-130 (Backlog des Reiselogbuchs).
+
 ## 4.71.1 – 28.11.2026
 
 AppDesign 4.71.1 · Designrichtlinie allgemein 4.71.1 · Zusammenarbeit allgemein 3.20.0 · Reiselogbuch 3.59.3 (Fassung 4.71.1)

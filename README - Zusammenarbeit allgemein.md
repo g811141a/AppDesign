@@ -1,6 +1,6 @@
 # Zusammenarbeit allgemein
 
-**Version 3.20.0** · Stand 28.11.2026
+**Version 3.21.0** · Stand 28.11.2026
 
 Regeln für die Zusammenarbeit mit Claude bei allen Web-Apps für iPad und iPhone von g811141a. Die Datei liegt im Design-Repo **AppDesign**
 (g811141a/AppDesign); App-Eigenes steht in der `CLAUDE.md` des App-Repos. **Abschnitt 0 ist das Arbeitsmodell** (oben der Kasten ‚Immer‘ und ‚Jede
@@ -85,7 +85,8 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
    arbeiten parallel, **wenn möglich und sinnvoll**. **Eine Bean wird einmal geprüft** (gilt, sobald APD-147 das Werkzeug dafür gebaut
    hat): Ihre Prüfungen laufen nur, wenn eine AppDesign-Version sie ändert, oder wenn die App eine falsche oder fehlende Reaktion von ihr
    zeigt; der Prüflauf einer App-Version prüft das Ergebnis in der App. Prüfung: `lauf.mjs` (Selbsttest `tests/lauf-selbsttest.mjs`), Stufe
-   `veroeffentlichen.mjs` (Selbsttest `werkzeug/veroeffentlichen-selbsttest.mjs`).
+   `veroeffentlichen.mjs` (Selbsttest `werkzeug/veroeffentlichen-selbsttest.mjs`), Stellen der Gegenproben `doku.mjs` – `checkGegenproben` (jede
+   Stelle genau einmal im Arbeitsstand (heute `v5/`), Gegenprobe `--gegenprobe schema`).
 3. **Regeln schlank halten:** Jede Regel steht an genau einer Stelle und nennt ihre Prüfung (Prüfdatei und Funktion; prüfen
    mehrere Funktionen Teile derselben Regel, nennt sie alle); eine neue Regel ersetzt oder ergänzt eine bestehende, Regeln zum
    selben Thema werden zusammengefasst. Neue allgemeine Design-Regeln bekommen sofort eine Nummer im Katalog (Designrichtlinie 17)
@@ -179,6 +180,13 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
     steht, gibt es in der nächsten Sitzung nicht. Prüfung: Selbstkontrolle.
 17. **Rückmeldung kurz:** Nummer, ‚nicht ok‘ und ein Stichwort genügen; bei Unklarem fragt Claude nach. Prüfung:
     Selbstkontrolle.
+30. **Hilfsagenten sichern Zwischenstände:** Jeder Auftrag an einen Hilfsagenten verlangt, den Stand nach jedem fertigen Teilschritt (spätestens alle
+    20–30 min) und vor jedem langen Prüflauf zu sichern. Dazu gehören eine Stand-Datei `arbeit/<Thema> <Chatnummer> Stand Hilfsagenten.md` (erledigt, gerade dran,
+    nächste Schritte, Prüfungen mit Ergebnis) und nach Änderungen an AppDesign `node werkzeug/veroeffentlichen.mjs fassung`. Danach kommen Commit und Push
+    auf den Vorbereitungs- bzw. Arbeitszweig. Bricht ein Hilfsagent ab (z. B. an der Nutzungsgrenze), setzt Claude ihn fort (`SendMessage`), statt neu zu beginnen. Der Hilfsagent
+    liest dann zuerst die Stand-Datei und `git status`. Nennt der Abbruch eine Rücksetzzeit, legt Claude sofort eine Erinnerung (`send_later`) auf diese Zeit
+    plus 5 min an und setzt den Hilfsagenten dann ohne Rückfrage fort. Beim Start eines Hilfsagenten legt Claude zusätzlich alle 2 h eine Erinnerung
+    (`send_later`) an, solange er läuft; sie greift auch dann, wenn die Nutzungsgrenze Claude selbst blockiert. Prüfung: Selbstkontrolle.
 
 **F. Widerspruch**
 
