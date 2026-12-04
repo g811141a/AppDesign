@@ -98,7 +98,7 @@ pruefe(m.kontext === 3501 && m.faellig && zeile(m).endsWith('Kontext 3.501 ⚠ �
 m = messe([nutzer(0, 'Hallo')], Date.parse(T(1)));
 pruefe(m.kontext === null && !m.faellig && zeile(m) === '<sub>⏱ 00:01 · Token vorige Antwort: – · Kontext –</sub>', `APD-20/H-8 noch kein Aufruf: ${zeile(m)}`);
 const grenze = g => messe([nutzer(0, 'Hallo'), ...modell(1, [{ type: 'text' }], [1, g - 1001, 1000, 50])], Date.parse(T(2)));
-pruefe(GRENZE === 300000 && !grenze(299999).faellig && grenze(300000).faellig, 'APD-20/H-2/K-3 Grenze 300.000');
+pruefe(GRENZE === 200000 && !grenze(199999).faellig && grenze(200000).faellig, 'APD-20/H-2/K-3 Grenze 200.000');   // seit 5.1.0 (APD-159): 200.000 statt 300.000
 pruefe(zeile({ ms: 0, token: null, kontext: 312400, faellig: true }) === '<sub>⏱ 00:00 · Token vorige Antwort: – · Kontext 312.400 ⚠ Übergabe fällig</sub>', 'APD-20/H-11 Darstellung');
 
 // APD-20/M-7/M-8/M-9 Dateien

@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const PROJEKTE = '/root/.claude/projects';
-export const GRENZE = 300000;
+export const GRENZE = 200000;   // seit 5.1.0 (APD-159): 200.000 statt 300.000 (Zusammenarbeit 0 Nr. 13, 2.2)
 
 // APD-20/M-7/M-8: Datei der Sitzung – bei mehreren Ordnern (Neustart) die zuletzt geänderte; ohne Kennung die neueste überhaupt.
 export function sitzungsdatei(kennung = process.env.CLAUDE_CODE_SESSION_ID, wurzel = PROJEKTE) {
