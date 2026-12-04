@@ -15,9 +15,16 @@
 - `arbeit/APD-162 0016 Möglichkeiten.md`: toter Verweis auf die Stand-Datei 0016 (APD-78/S-9) auf 0017 gerichtet.
 - A3 Selbsttest grün, Gegenprobe rot wie erwartet. A4 Echtprobe. A5 Hilfe/Kopf.
 
+- B Tokenvergleich: `arbeit/APD-162 0017 Tokenvergleich.md` (0011 bis 0016; Hilfsagenten zählen mit; Summen über die ganze Sitzung, auch über Neustarts).
+
 ## Gerade dran
 
-- B Tokenvergleich (`arbeit/APD-162 0017 Tokenvergleich.md`).
+- nichts – Auftrag A und B fertig, Bericht an die Hauptsitzung.
+
+## Nächste Schritte (Hauptsitzung)
+
+- Texte 5.2.0 (CHANGELOG, Backlog, Versionsgeschichte der Designrichtlinie allgemein – sonst bleibt APD-135/M-2 im Vorlauf rot), Abweichung von der
+  Testfall-Liste (Doku-Versionen und `git init` in der Kopie) bestätigen lassen, dann Bau-Frage und `los`.
 
 ## Prüfungen
 
@@ -27,3 +34,4 @@
   `ablauf-leer` grün (01:52); `doku-regeln` 1 Fehler: APD-135/M-2 – Versionsgeschichte der Designrichtlinie allgemein beginnt mit 5.1.0, Datei hat 5.2.0.
   Derselbe Fehler kommt im unveränderten ReiseLogBuch (Fassung 5.0.0) – er liegt an der Vorbereitung 5.2.0 (Text noch nicht geschrieben), nicht an der Probe.
   Kopie danach gelöscht, ReiseLogBuch unverändert.
+- `doku-regeln` (ReiseLogBuch, Fassung 5.0.0) nach dem Tokenvergleich: nur APD-135/M-2.
