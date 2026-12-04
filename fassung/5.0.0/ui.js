@@ -3842,7 +3842,10 @@ document.addEventListener('focusin', e => {
   if (!c) return;
   const n = noetig(f, c);
   measureLine(`V-3 ${messId(f)} rollt ${Math.round(n)}`);
-  if (n <= 0) return;
+  // seit 5.0.0 (APD-115/M-7, APD-151): Feld wechseln bei offener Tastatur, das neue Feld reicht mit Umrandung und Schatten über den oberen Rand des
+  // Bereichs (am iPhone quer endet das Fenster an der Tastatur, sein Inhalt ist nur etwa 74 px hoch) – gleich hier zurückrollen wie feldZeigen, im
+  // selben Schub wie das Rollen des Browsers beim Fokus; sonst rollte erst die nächste Meldung von Safari (viewportResized) es zurück, ein zweiter Schub
+  if (n <= 0) { if (kbOffen() && f.getBoundingClientRect().top < c.getBoundingClientRect().top + fokusRand(f) - 1) feldZeigen(f); return; }
   if (c.closest('dialog') === dlg && !dlgFest) { dlgFest = Math.round(dlg.offsetHeight); placeDialogs(); }
   reserveSpace(c, seitenHoehe());   // reichlich – gleich danach wieder knapp
   c.scrollTop += n;

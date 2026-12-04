@@ -5,8 +5,10 @@
 - Gegen alt (Reiselogbuch 3.59.3 = origin/main, Worktree /home/user/alt/ReiseLogBuch, fassung/4.71.1): Chromium grün (0:54). Dort ist das Fenster 200 px hoch und reicht unter die Tastatur (Inhalt bis 208 px, Tastatur ab 117) – ‚geschoben‘ rollt nicht (Inhalt am Ende), Ort bleibt 66–112 px und wird angetippt.
 - Ursache (Messung mit Hilfsskript): neu endet der Inhalt an der Tastatur (43–117 px, 74 px hoch). ‚geschoben‘ bringt Ort auf 31–77 px, teils unter den Fensterkopf. Ort bekommt den Fokus (Pfeil = focus()): Schub 1 −12 px = Chromium rollt beim focus() selbst bis an den oberen Rand; focusin (V-3) rechnet noetig = −25 (Ort höher als der Platz → oben an Kopf + fokusRand), rollt aber bei n ≤ 0 nie; 30 ms später meldet das Safari-Modell eine Verschiebung (vv scroll, offsetTop 0 → 7), viewportResized → feldZeigen rollt −25 = Schub 2.
 
+- Behebung in v5/ui.js (focusin-Hörer von V-3, Zeile ~3848): n ≤ 0, Tastatur offen und Feld reicht mit fokusRand über den oberen Rand des Bereichs → gleich feldZeigen(f), im selben Schub wie das Rollen des Browsers. Hilfsskript: jetzt ein scroll-Ereignis (−37 px), die spätere Meldung (vv scroll 0 → 7) rollt nichts mehr. fassung nachgezogen.
+
 ## Gerade dran
-- Behebung in v5/ui.js (focusin, V-3): bei offener Tastatur und Feld über dem oberen Rand des Bereichs gleich feldZeigen – ein Schub.
+- Sammellauf Chromium/WebKit: ablauf-feld-rollen, ablauf-fenster, ablauf-blatt, ablauf-tastatur-still, ablauf-feld-tastatur, ablauf-iphone.
 
 ## Nächste Schritte
 - fassung, Commit, Push; Sammellauf Chromium/WebKit; Gegenprobe fenster:M-18; CHANGELOG; Bericht.
