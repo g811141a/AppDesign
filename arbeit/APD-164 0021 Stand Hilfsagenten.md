@@ -17,13 +17,14 @@
 
 ## Gerade dran
 
-- zweiter ganzer Lauf des Selbsttests.
+- nichts – Auftrag fertig, Bericht an die Hauptsitzung.
 
 ## Nächste Schritte
 
-- Bericht an die Hauptsitzung.
+- Hauptsitzung: CHANGELOG 5.3.0 mit Testfällen, Backlog, ggf. `stufe` und `los`.
 
 ## Prüfungen
 
 - Selbsttest 1. Lauf: 78 Fälle, 77 grün, 196 s. Rot nur APD-5/E-1 (doku.mjs, APD-78/S-2): diese Stand-Datei nannte eine alte Nummer ohne
   Thema – behoben. Alle neuen Fälle V-1 bis V-6 und W-1 bis W-4 grün, beide Gegenproben (V-6, W-4) rot wie verlangt.
+- Selbsttest 2. Lauf: 78 Fälle, alle grün, 207 s (vorher 68 Fälle in 217 s). ReiseLogBuch danach unverändert (`git status` leer), keine `.probe-*` übrig.
