@@ -11,7 +11,8 @@ Nebenversion nur für AppDesign: Probe-Prüflauf ohne vorbereitete App (APD-162)
 AppDesign 0017 mit einem Hilfsagenten – `arbeit/APD-162 0017 Stand Hilfsagenten.md`.
 
 **APD-162 – `los` ohne App prüft** (Fund beim Bau 5.1.0; Möglichkeit a entschieden 04.12.2026, Sitzung AppDesign 0016 – `arbeit/APD-162 0016 Möglichkeiten.md`;
-Testfall-Liste F-1 bis F-4 und Wortlaut `CLAUDE.md` freigegeben 04.12.2026, Sitzung AppDesign 0017, im Fenster – `arbeit/APD-162 Testfall-Liste.md`).
+Testfall-Liste F-1 bis F-4 und Wortlaut `CLAUDE.md` freigegeben, Ergänzungen beim Einbau und Handbefehl `probe` bestätigt 04.12.2026, Sitzung AppDesign 0017,
+im Fenster – `arbeit/APD-162 Testfall-Liste.md`; Bau-Frage mit Ja beantwortet 04.12.2026, Sitzung AppDesign 0017).
 
 - **`werkzeug/veroeffentlichen.mjs`:** Ist keine App vorbereitet (und nicht `--nur-app`), legt `los` je App aus `werkzeug/apps.json`, die neben AppDesign liegt,
   eine Kopie `.probe-<name>/` neben AppDesign an (Arbeitsstand ohne `.git`, `tests/node_modules` als Verweis, eine alte Kopie wird vorher gelöscht). In der Kopie

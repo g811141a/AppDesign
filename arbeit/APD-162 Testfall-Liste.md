@@ -33,3 +33,9 @@ Gerät, Lage, Darstellung und Handlung gibt es hier nicht, weil nur ein Werkzeug
 
 - `los` für AppDesign 5.2.0 ist der erste Probe-Prüflauf: eine Kopie des Reiselogbuchs 3.60.0 mit Fassung 5.2.0.
 - Weil 5.1.0 nie voll geprüft wurde (APD-162), zeigt dieser Lauf auch Brüche aus 5.1.0.
+
+## Ergänzung beim Einbau (bestätigt 04.12.2026, Sitzung AppDesign 0017, im Fenster)
+
+- Die Kopie bekommt zusätzlich die Versionsstellen der Doku wie bei `vorbereiten` (README R-10.4, `PROMPT.md`, eigene Designrichtlinie, im CHANGELOG der
+  Block /0 der neuesten Version) und ein leeres `git init` – sonst wäre `doku-regeln` allein wegen der Kopie rot.
+- Neuer Handbefehl `probe [--app name] [--loeschen]` (legt nur die Kopie an bzw. löscht sie) – bleibt.
