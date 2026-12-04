@@ -25,7 +25,7 @@
 
 - Lagebild und Bericht 5.2.0 gezeigt.
 - **APD-163** ‚Wackler-Ausgaben des Probe-Prüflaufs retten‘ ins AppDesign-Backlog, Priorität 2 (Nutzer im Fenster).
-- `UEBERGABE.md` Zeile 26 (aus 0017) nannte ‚F-1‘ ohne Elternnummer – `doku-regeln` war deshalb rot; berichtigt (offensichtlicher Fehler, im Chat genannt).
+- `UEBERGABE.md` Zeile 26 (aus 0017) nannte eine Testfall-Nummer ohne Elternnummer – `doku-regeln` war deshalb rot; berichtigt (offensichtlicher Fehler, im Chat genannt).
 - **Startfrage:** Reiselogbuch auf Fassung 5.2.0 heben, mit RLB-132 und RLB-133 (Rückfrage nach 0 Nr. 10 damit beantwortet).
 - **Klärung** `arbeit/RLB-132 0018 Klärung.md`: Der Backlog-Vorschlag `AD.presentation.top?.source` geht nicht – das Reiselogbuch öffnet Menüs und Sprechblasen mit `AD.openMenu`/`AD.confirmPop`, die nicht über den Stapel laufen. Entschieden: **Möglichkeit a** – `sideMenuRow()` nimmt die zuletzt gehaltene Quelle aus `AD.sourcehighlight.heldItems`, die eine Kachel der Seitenleiste ist. Testfall-Liste RLB-132/T-1, T-2 (`ablauf-seitenleiste-drehen`) und RLB-133/T-1, T-2 (`ablauf-zuletzt-geloescht`) freigegeben.
 - RLB-132 und RLB-133 stehen im Reiselogbuch-Backlog unter ‚0. Nächste Version‘ (bereit).
@@ -36,7 +36,7 @@
 1. Lagebild mit Kachel (0 Nr. 15) als eigene Antwort; der Auftrag steht fest (Bau-Frage schon mit Ja beantwortet) – das Fenster fragt, ob du mit dem Bau beginnen kannst.
 2. **Reiselogbuch 3.61.0 bauen** nach `arbeit/RLB-132 0018 Klärung.md`:
    - Vorbereitungs-Zweig `vorbereitung-3.61.0` im Reiselogbuch, `node ../AppDesign/werkzeug/veroeffentlichen.mjs vorbereiten --app reiselogbuch=3.61.0` (ohne `--ad`).
-   - Umsetzung durch **einen Hilfsagenten** (Opus 5.5, Aufwand hoch) mit Stand-Datei `arbeit/RLB-132 0019 Stand Hilfsagenten.md` und 2-h-Erinnerung (`send_later`, 0 Nr. 30): `sideMenuRow()` in `index.html` (Zeile 1488), die vier Testfälle (automatisch) mit Gegenproben (RLB-132/T-1, T-2 rot gegen 3.60.0; RLB-133/T-2 rot gegen 3.59.3 mit 4.71.1, `tests/alt-3.59.3.json`).
+   - Umsetzung durch **einen Hilfsagenten** (Opus 5.5, Aufwand hoch) mit Stand-Datei nach 0 Nr. 30 (Thema RLB-132, Chatnummer 0019) und 2-h-Erinnerung (`send_later`, 0 Nr. 30): `sideMenuRow()` in `index.html` (Zeile 1488), die vier Testfälle (automatisch) mit Gegenproben (RLB-132/T-1, T-2 rot gegen 3.60.0; RLB-133/T-2 rot gegen 3.59.3 mit 4.71.1, `tests/alt-3.59.3.json`).
    - Texte: CHANGELOG 3.61.0 mit Testfällen P-131 (Entwurf in der Klärung), Backlog, Versionsgeschichten; `stufe --app reiselogbuch` (erwartet voll), dann `los --app reiselogbuch` im Hintergrund (voll, zuletzt 103 min).
    - Bericht nach 0 Nr. 11 mit Usertest P-131.
 3. Danach: APD-163 oder ein Thema mit Priorität 1 (Startfrage).
