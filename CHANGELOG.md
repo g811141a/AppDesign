@@ -11,7 +11,7 @@ Nebenversion nur für AppDesign: Probe-Prüflauf ohne vorbereitete App (APD-162)
 AppDesign 0017 mit einem Hilfsagenten – `arbeit/APD-162 0017 Stand Hilfsagenten.md`.
 
 **APD-162 – `los` ohne App prüft** (Fund beim Bau 5.1.0; Möglichkeit a entschieden 04.12.2026, Sitzung AppDesign 0016 – `arbeit/APD-162 0016 Möglichkeiten.md`;
-Testfall-Liste F-1 bis F-4 und Wortlaut `CLAUDE.md` freigegeben, Ergänzungen beim Einbau und Handbefehl `probe` bestätigt 04.12.2026, Sitzung AppDesign 0017,
+Testfall-Liste APD-162/F-1 bis APD-162/F-4 und Wortlaut `CLAUDE.md` freigegeben, Ergänzungen beim Einbau und Handbefehl `probe` bestätigt 04.12.2026, Sitzung AppDesign 0017,
 im Fenster – `arbeit/APD-162 Testfall-Liste.md`; Bau-Frage mit Ja beantwortet 04.12.2026, Sitzung AppDesign 0017).
 
 - **`werkzeug/veroeffentlichen.mjs`:** Ist keine App vorbereitet (und nicht `--nur-app`), legt `los` je App aus `werkzeug/apps.json`, die neben AppDesign liegt,
@@ -21,9 +21,9 @@ im Fenster – `arbeit/APD-162 Testfall-Liste.md`; Bau-Frage mit Ja beantwortet 
   wegen der Kopie rot). Dort läuft `node tests/alle.mjs` voll mit derselben Wackler-Regel; rot → ‚Probe-Prüflauf … rot – nichts veröffentlicht‘. Die Kopie wird
   danach immer gelöscht, das App-Repo bleibt unverändert. Die Zusammenfassung nennt ‚Probe-Prüflauf <App> mit Fassung X: grün (App bleibt auf <alt>)‘.
   Neuer Handbefehl `probe [--app name] [--loeschen]`: legt nur die Kopie an bzw. löscht sie.
-- **Prüfungen:** `werkzeug/veroeffentlichen-selbsttest.mjs` – neu APD-162/F-1 (Lauf in der Kopie ohne `--nur`, nur `fassung/X/`, `AD_NEEDED` X), F-2 (Probe rot →
-  nichts veröffentlicht), F-3 (Kopie weg, App-Repo unverändert, nach Grün und nach Rot); F-4 (mit vorbereiteter App keine Probe) erweitert den grünen Lauf.
-  Gegenprobe: ohne Ersetzen wird nur F-1 rot. Selbsttest grün, 68 Fälle.
+- **Prüfungen:** `werkzeug/veroeffentlichen-selbsttest.mjs` – neu APD-162/F-1 (Lauf in der Kopie ohne `--nur`, nur `fassung/X/`, `AD_NEEDED` X), APD-162/F-2 (Probe rot →
+  nichts veröffentlicht), APD-162/F-3 (Kopie weg, App-Repo unverändert, nach Grün und nach Rot); APD-162/F-4 (mit vorbereiteter App keine Probe) erweitert den grünen Lauf.
+  Gegenprobe: ohne Ersetzen wird nur APD-162/F-1 rot. Selbsttest grün, 68 Fälle.
 - **AppDesign-`CLAUDE.md` 2.16.0** (Wortlaut freigegeben): Punkt ‚Veröffentlichen‘ – Probe-Prüflauf ohne vorbereitete App.
 - **Tokenvergleich** der Sitzungen 0011 bis 0016 (Ergebnis-Meldungen, Listenpreis): `arbeit/APD-162 0017 Tokenvergleich.md`.
 - AD-Bean: keine, weil nur ein Werkzeug geändert wird.
