@@ -15,11 +15,12 @@ Auftrag: Bau AppDesign 5.1.0 – Werkzeug `werkzeug/backlog.mjs` (APD-158), `che
 
 ## Gerade dran
 
-- Selbsttest `werkzeug/veroeffentlichen-selbsttest.mjs` (betroffen: ruft `checkCollab` auf).
+- nichts – Auftrag fertig, Bericht an die Hauptsitzung.
 
-## Nächste Schritte
+## Nächste Schritte (Hauptsitzung)
 
-1. Ergebnis des Selbsttests eintragen, Bericht an die Hauptsitzung.
+1. Kopfzeile, Version und Versionsgeschichte der Zusammenarbeit; Versionsgeschichte der Designrichtlinie (M-2); CHANGELOG, Backlog.
+2. `werkzeug/backlog.mjs` in der Werkzeug-Tabelle von `README.md` nennen (fehlt dort, wie auch `messung.mjs`)?
 
 ## Prüfungen
 
@@ -32,3 +33,5 @@ Auftrag: Bau AppDesign 5.1.0 – Werkzeug `werkzeug/backlog.mjs` (APD-158), `che
 - Von Hand verfälschtes Werkzeug (Titel 200, Zeile ‚Nächste Version‘ verändert, unbekannte Nummer rc 0) → T-2, T-3, T-4 rot; danach zurückgesetzt.
 - Reiselogbuch (Fassung 5.0.0): `node tests/doku-regeln.mjs` → nur dieselbe M-2-Meldung; `node tests/alle.mjs --gegenprobe schema --browser chromium`
   → ‚alle 23 Läufe wurden rot‘. `--gegenprobe backlog` kennt `lauf.mjs` der Fassung 5.0.0 nicht (startete die volle Gegenprobe, abgebrochen).
+- `node werkzeug/veroeffentlichen-selbsttest.mjs` → ‚Selbsttest Veröffentlichungs-Skript: alle Fälle grün‘ (62 ✓).
+- `node ../AppDesign/tests/lauf-selbsttest.mjs` (aus ReiseLogBuch) → ‚lauf-selbsttest: alles in Ordnung‘.
