@@ -23,7 +23,7 @@
 ## 2. Ergebnisse der Sitzung 0017
 
 - **AppDesign 5.2.0 veröffentlicht (APD-162 erledigt):** `los` ohne vorbereitete App prüft mit einem Probe-Prüflauf über eine Kopie der App (`.probe-<name>/`, `fassung/X/`, `AD_NEEDED`, Doku-Versionen, leeres `git init`); Handbefehl `probe [--app] [--loeschen]`; Selbsttest APD-162/F-1 bis F-4 (68 Fälle grün); `CLAUDE.md` 2.16.0. Testfall-Liste, Wortlaut, Ergänzungen und Bau-Frage im Fenster freigegeben.
-- **Erster echter Probe-Prüflauf:** Der erste `los` brach nach 1 s im Vorlauf ab (CHANGELOG zitierte F-1 ohne ‚APD-162/‘, APD-78/S-1) – nichts veröffentlicht. Der zweite: alle 200 Läufe grün in 103:13 min, 2 Wackler (WebKit: `ablauf-drehen-iphone`, `ablauf-blatt (iPhone)`).
+- **Erster echter Probe-Prüflauf:** Der erste `los` brach nach 1 s im Vorlauf ab (im CHANGELOG fehlte ‚APD-162/‘ vor den Testfall-Nummern, APD-78/S-1) – nichts veröffentlicht. Der zweite: alle 200 Läufe grün in 103:13 min, 2 Wackler (WebKit: `ablauf-drehen-iphone`, `ablauf-blatt (iPhone)`).
 - **Bericht:** `arbeit/APD-162 0017 Bericht 5.2.0.md` (dem Nutzer noch nicht im Fenster zur Rückmeldung vorgelegt – siehe 3.).
 - **Tokenvergleich:** `arbeit/APD-162 0017 Tokenvergleich.md` – Hilfsagenten zählen in `modelUsage` mit, die letzte Ergebnis-Meldung enthält die Summe der ganzen Sitzung (belegt). 0011 151,82 USD · 0012 20,03 · 0013 15,83 · 0014 4,84 · 0015 6,96 · 0016 2,66. Hilfsagent 0017: 368.301 Token, 91 Werkzeugaufrufe.
 
