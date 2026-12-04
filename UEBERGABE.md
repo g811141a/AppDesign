@@ -1,63 +1,71 @@
 # Übergabe an die nächste Sitzung
 
-**Stand 04.12.2026** · geschrieben in ‚AppDesign 0013 – Bau v5/ fertigstellen, Teil 2 (AppDesign 5.0.0, Reiselogbuch 3.60.0)‘ bei Kontext 205.224 (`messung.mjs`). Das Thema ist abgeschlossen, und der Nutzer hat ‚Übergabe an 0014‘ gewählt.
-- Vorige Fassung dieser Datei (AppDesign 0012): Git-Verlauf, Commit `c9a4c69`.
+**Stand 04.12.2026** · geschrieben in ‚AppDesign 0014 – Backlog-Vorschläge und Sparvorschläge (APD-158, APD-159)‘ bei Kontext 209.228 (`messung.mjs`). Das Thema ist abgeschlossen. Der Nutzer hat den Bau von AppDesign 5.1.0 in 0015 gewählt.
+- Vorige Fassung dieser Datei (AppDesign 0013): Git-Verlauf, Commit `d39dbbd`.
 
 ## 1. Lagebild
 
 | Teil | Version |
 |---|---|
-| Reiselogbuch | **3.60.0** veröffentlicht (`dd2856c`, Backlog danach `760ae38`) |
-| AppDesign | **5.0.0** veröffentlicht (`8484e68`, Backlog danach `e60663f`); Arbeitsstand `v5/`, `v4/` bleibt auf 4.71.1 |
+| Reiselogbuch | **3.60.0** veröffentlicht; Backlog danach `8b19b8b` |
+| AppDesign | **5.0.0** veröffentlicht; Backlog danach `bba9ccc`; Arbeitsstand `v5/`, `v4/` bleibt auf 4.71.1 |
 | Zusammenarbeit allgemein | 3.21.0 |
 | `CLAUDE.md` | AppDesign 2.15.0 · Reiselogbuch 3.10.0 |
 
-- **Chatnummer:** Die nächste Sitzung heißt **AppDesign 0014 – Backlog-Vorschläge und Sparvorschläge (APD-158, APD-159)**, danach 0015.
+- **Chatnummer:** Die nächste Sitzung heißt **AppDesign 0015 – Bau AppDesign 5.1.0 (APD-158, APD-159)**, danach 0016.
 - **Modell und Aufwand:**
-  - 0013 lief mit Opus 5.5, Aufwand hoch, ohne `model_fallback`. `CLAUDE_CODE_EFFORT_LEVEL` war ungesetzt.
+  - 0014 lief mit Opus 5.5, Aufwand hoch (eingestellt und tatsächlich), ohne `model_fallback`. `CLAUDE_CODE_EFFORT_LEVEL` war ungesetzt.
   - Hilfsagenten nur mit Opus 5.5 und Aufwand hoch, einzeln nacheinander, mit 2-h-Erinnerung (0 Nr. 30); Fable 5.2 vorerst nicht.
 - **Nutzungsgrenze:** 5-Stunden-Fenster, Status ‚allowed‘, setzt am 04.12.2026 um 20:40 UTC zurück.
-- **Sitzungskette:** 0013 hatte `lineage` Tiefe 4 von 8 und startet 0014 selbst.
-- **Hooks:** nur der Stop-Hook der Umgebung.
+- **Sitzungskette:** 0014 hatte `lineage` Tiefe 5 von 8 und startet 0015 selbst.
+- **Hooks:** in den Einstellungsdateien keine; Stop-Hook der Umgebung.
 - **Einstellungen:** `"autoContinueAtUsageLimit"` und `"idleCompaction"` sind weiter nicht gesetzt. Nicht wieder versuchen, außer der Nutzer erlaubt es ausdrücklich.
-- **Container:** Der Arbeitsprozess ist in 0013 mehrmals neu gestartet. Repos, Playwright und die Chromium-Verweise blieben erhalten, der laufende `los` auch.
-- **Offene Usertests:** keine (P-130 ist erledigt).
+- **Prüfumgebung:** Chromium ist jetzt Version 158 (die `CLAUDE.md` nennt 153). Die Verweise auf Revision 1243 funktionieren unverändert.
+- **Offene Usertests:** keine.
 
-## 2. Ergebnisse der Sitzung 0013
+## 2. Ergebnisse der Sitzung 0014
 
-- **Fund `ablauf-feld-rollen` behoben** (Hilfsagent; Bericht als letzter Abschnitt in `arbeit/APD-149 0011 Berichte Hilfsagenten.md`, Stand-Datei `arbeit/APD-151 0013 Stand Hilfsagenten.md`):
-  - **Ursache:** Seit APD-151 ist der Fensterinhalt am iPhone quer mit Tastatur nur noch 74 px hoch. Beim Feldwechsel rollte Chromium selbst um −12 px. Der Hörer `focusin` (V-3) rollte bei einem Wert ≤ 0 nie; erst `viewportResized` → `feldZeigen` rollte nach, noch einmal −25 px.
-  - **Berichtigung in `v5/ui.js`:** `focusin` ruft `feldZeigen` sofort auf, wenn das Feld mit Schatten über den oberen Rand reicht. `feldZeigen` behält bei einem zu hohen Textfeld die Cursorzeile oben, wie `noetig`.
-  - **Prüfungen:** grün gegen 3.59.3 mit 4.71.1; Sammellauf 22 von 22 grün; Gegenprobe `fenster:M-18` rot. Dieselbe Lücke am iPhone hoch und am iPad quer (Feld ‚Kommentar‘) ist mitbehoben.
-- **`los` voll:** 200 von 200 Läufen grün in 95:56, beide Pages-Läufe ‚success‘. Damit sind **AppDesign 5.0.0 und Reiselogbuch 3.60.0 veröffentlicht**.
-- **Usertest P-130:** alles in Ordnung (Nutzer 04.12.2026, im Fenster).
-- **Entscheidung (Nutzer 04.12.2026, im Fenster):** Ein Feld mit oben abgeschnittenem Schatten rollt beim Feldwechsel bis unter den Schatten – so lassen. Steht im AppDesign-Backlog beim Eintrag APD-151 unter ‚Erledigt‘.
-- Die lokalen Vorbereitungs-Zweige sind gelöscht.
+- **Neu im Backlog** (je Priorität 2, Nutzer 04.12.2026, im Fenster):
+  - RLB-132: robusteres `sideMenuRow()` (Kachel über `AD.presentation.top?.source`).
+  - RLB-133: Prüfung ‚nach Abbrechen ist keine Kachel blau‘ (`ablauf-zuletzt-geloescht` erweitern).
+  - APD-161: Prüfung ‚Feldwechsel mit Tastatur zu einem Feld über dem oberen Rand‘ (`ablauf-feld-rollen` erweitern).
+  - Einzelheiten stehen in `arbeit/APD-158 0014 Vorschläge Backlog.md`.
+- **APD-158 geklärt, bereit:** Möglichkeit a. Neues Werkzeug `werkzeug/backlog.mjs`, Muster der Ausgabe bestätigt. Prüfung `doku.mjs` – `checkBacklogHeads` mit APD-158/T-1 bis T-5 und Gegenprobe `--gegenprobe backlog`. Der Wortlaut von 0 Nr. 15, 0 Nr. 19 und 2.4 ist freigegeben. `CLAUDE.md` bleibt unverändert.
+- **APD-159 geklärt, bereit:** Möglichkeit b.
+  - `GRENZE = 200000` in `werkzeug/messung.mjs`, dazu `tests/messung.mjs` APD-20/H-2/K-3.
+  - Große Umsetzung geht an einen Hilfsagenten.
+  - Der Wortlaut von 0 Nr. 13, 2.2 und 0 Nr. 30 ist freigegeben.
+  - Nach dem ersten großen Bau mit Hilfsagent die Token vergleichen.
+- Alle Wortlaute alt und neu, das Muster und die Testfall-Liste stehen in `arbeit/APD-158 0014 Klärung.md`.
 
-## 3. Nächster Schritt (für AppDesign 0014)
+## 3. Nächster Schritt (für AppDesign 0015)
 
 1. Lagebild als eigene Antwort mit Kachel (0 Nr. 15).
-2. **Drei Vorschläge einzeln fürs Backlog** (0 Nr. 24: ‚Ins Backlog übernehmen?‘ und Priorität, mit Empfehlung):
-   1. Ein robusteres `sideMenuRow()` im Reiselogbuch: Es nimmt die Kachel des offenen Menüs statt der ersten blauen.
-   2. Eine Prüfung ‚nach Abbrechen ist keine Kachel blau‘ (`ablauf-zuletzt-geloescht`).
-   3. Eine Prüfung ‚Feldwechsel mit Tastatur zu einem Feld über dem oberen Rand‘. Ein Hilfsskript dazu gab es nur im Notizordner von 0013, es ist verloren.
-3. Danach **APD-158 und APD-159** (Priorität 1, Sparvorschläge) nach 0 Nr. 25 klären.
+2. **Bau AppDesign 5.1.0 mit APD-158 und APD-159.** Die Bau-Frage hat der Nutzer am 04.12.2026 im Fenster mit Ja beantwortet: ‚Prüflauf Stufe voll, in 0015‘.
+   - Nur AppDesign, das Reiselogbuch bleibt auf 3.60.0. Das Skript erlaubt es: ohne `--app` ‚nur AppDesign‘.
+   - Die Stufe vor `los` mit `veroeffentlichen.mjs stufe` bestätigen. Weicht sie von ‚voll‘ ab, nachfragen.
+   - Den Einbau macht nach APD-159 ein Hilfsagent (0 Nr. 30): Werkzeug, `checkBacklogHeads`, `GRENZE`, Wortlaut genau wie in `arbeit/APD-158 0014 Klärung.md`.
+   - Die Hauptsitzung schreibt CHANGELOG, Versionsgeschichten und Backlog, dann folgt `los`.
+   - Kein Usertest am Gerät: Die App ändert sich nicht.
+3. Danach Bericht (0 Nr. 11).
 
 ## 4. Danach
 
 - APD-142 mit der Bestandsaufnahme `index.html` → Beans auf Stand v5/; APD-147 (Priorität 2).
 - Weitere Priorität 1: APD-135, APD-136, APD-148, APD-149.
+- Priorität 2 neu: APD-161, RLB-132, RLB-133 (die beiden RLB zusammen in einer Reiselogbuch-Version).
 
 ## 5. Neue Vereinbarungen
 
-- Keine neuen Regeln.
+- Die Wortlaute zu APD-158 und APD-159 sind freigegeben, aber noch nicht in der Zusammenarbeit. Sie kommen mit 5.1.0.
 
 ## 6. Zuerst lesen
 
 - Diese Datei.
 - Die **ganze Zusammenarbeit 3.21.0**.
 - Die Überschriften der Designrichtlinien.
-- Die Backlog-Köpfe; im AppDesign-Backlog APD-158 und APD-159.
+- Die Backlog-Köpfe. Im AppDesign-Backlog ‚0. Nächste Version‘ (APD-158, APD-159).
+- `arbeit/APD-158 0014 Klärung.md`.
 - Mehr erst bei Bedarf (0 Nr. 15).
 
 ## 7. Starttext für die neue Sitzung
@@ -65,9 +73,9 @@
 In der Sitzung müssen **AppDesign** und **ReiseLogBuch** verfügbar sein.
 
 ```
-AppDesign 0014 – Backlog-Vorschläge und Sparvorschläge (APD-158, APD-159)
+AppDesign 0015 – Bau AppDesign 5.1.0 (APD-158, APD-159)
 
-Lies im Repo g811141a/AppDesign zuerst UEBERGABE.md (Branch main), dann die GANZE Zusammenarbeit allgemein (3.21.0), die Überschriften der Designrichtlinien und die Backlog-Köpfe. Prüfe Modell und Aufwand (get_session, Sitzungsdatei, CLAUDE_CODE_EFFORT_LEVEL) und Hooks; hole g811141a/ReiseLogBuch dazu (Branch main) und richte die Tests ein wie in der AppDesign-CLAUDE.md unter ‚Arbeitsumgebung‘. Lagebild als eigene Antwort (im Chat und als Markdown-Datei) mit Kachel; danach nach UEBERGABE.md Abschnitt 3: die drei Vorschläge einzeln fürs Backlog fragen, dann APD-158 und APD-159 klären. Hilfsagenten nur mit Opus 5.5 und Aufwand hoch, einzeln nacheinander, mit 2-h-Erinnerung nach 0 Nr. 30; Fable 5.2 vorerst nicht verwenden.
+Lies im Repo g811141a/AppDesign zuerst UEBERGABE.md (Branch main), dann die GANZE Zusammenarbeit allgemein (3.21.0), die Überschriften der Designrichtlinien, die Backlog-Köpfe und arbeit/APD-158 0014 Klärung.md. Prüfe Modell und Aufwand (get_session, Sitzungsdatei, CLAUDE_CODE_EFFORT_LEVEL) und Hooks; hole g811141a/ReiseLogBuch dazu (Branch main) und richte die Tests ein wie in der AppDesign-CLAUDE.md unter ‚Arbeitsumgebung‘. Lagebild als eigene Antwort (im Chat und als Markdown-Datei) mit Kachel; danach nach UEBERGABE.md Abschnitt 3: AppDesign 5.1.0 mit APD-158 und APD-159 bauen (Bau-Ja liegt vor, Prüflauf voll, nur AppDesign), Einbau durch einen Hilfsagenten. Hilfsagenten nur mit Opus 5.5 und Aufwand hoch, einzeln nacheinander, mit 2-h-Erinnerung nach 0 Nr. 30; Fable 5.2 vorerst nicht verwenden.
 ```
 
-**Name der neuen Sitzung:** ‚AppDesign 0014 – Backlog-Vorschläge und Sparvorschläge (APD-158, APD-159)‘.
+**Name der neuen Sitzung:** ‚AppDesign 0015 – Bau AppDesign 5.1.0 (APD-158, APD-159)‘.
