@@ -1,85 +1,92 @@
 # Übergabe an die nächste Sitzung
 
-**Stand 03.12.2026** · geschrieben in ‚AppDesign 0011 – Bau v5/ (AppDesign 5.0.0, Reiselogbuch 3.60.0)‘ bei Kontext rund 260.000 (`messung.mjs`), nach einer Zusammenfassung der Sitzung (0 Nr. 12, 13). Alle vier Aufträge des Baus sind gebaut, vor `los` fehlt die Berichtigung APD-149/E-1.
-- **Der Bau liegt auf den Vorbereitungs-Zweigen, nicht auf `main`:** AppDesign `vorbereitung-5.0.0` (`13930b4`), Reiselogbuch `vorbereitung-3.60.0` (`de02654`). Beide sind gepusht.
-- Auch Zusammenarbeit **3.21.0**, `CLAUDE.md` 2.15.0 und alle `arbeit/…0011…`-Dateien liegen nur auf `vorbereitung-5.0.0`.
-- Vorige Fassung dieser Datei (AppDesign 0010): Git-Verlauf, Commit `c906069`.
+**Stand 04.12.2026** · geschrieben in ‚AppDesign 0012 – Bau v5/ fertigstellen (AppDesign 5.0.0, Reiselogbuch 3.60.0)‘ bei Kontext 353.379 (`messung.mjs`, ‚⚠ Übergabe fällig‘).
+- `los` ist rot: In `ablauf-feld-rollen` steht ein echter Fund. Nichts ist veröffentlicht, `main` ist in beiden Repos unverändert. Deshalb übergebe ich nach dem fehlgeschlagenen Schritt (0 Nr. 13).
+- **Der Bau liegt auf den Vorbereitungs-Zweigen:** AppDesign `vorbereitung-5.0.0` (`06dba1a`), Reiselogbuch `vorbereitung-3.60.0` (`2670132`). Beide sind gepusht.
+- Vorige Fassung dieser Datei (AppDesign 0011): Git-Verlauf, Commit `f3843de`.
 
 ## 1. Lagebild
 
 | Teil | Version |
 |---|---|
 | Reiselogbuch | **3.59.3** veröffentlicht; **3.60.0** gebaut auf `vorbereitung-3.60.0`, nicht veröffentlicht |
-| AppDesign | **4.71.1** veröffentlicht; **5.0.0** gebaut auf `vorbereitung-5.0.0` (neuer Arbeitsstand `v5/`, `v4/` bleibt 4.71.1), nicht veröffentlicht |
-| ReiseLogBuch-Import | 1.4.1 (nicht angehängt) |
-| Zusammenarbeit allgemein | **3.20.0** auf `main`, **3.21.0** auf `vorbereitung-5.0.0` |
-| `CLAUDE.md` | AppDesign 2.14.0 auf `main` (2.15.0 auf dem Zweig) · Reiselogbuch 3.10.0 · Import 1.2.0 |
+| AppDesign | **4.71.1** veröffentlicht; **5.0.0** gebaut auf `vorbereitung-5.0.0` (Arbeitsstand `v5/`), nicht veröffentlicht |
+| Zusammenarbeit allgemein | 3.20.0 auf `main`, **3.21.0** auf `vorbereitung-5.0.0` |
+| `CLAUDE.md` | AppDesign 2.14.0 auf `main` (2.15.0 auf dem Zweig) · Reiselogbuch 3.10.0 |
 
-- **Chatnummer:** Die nächste Sitzung heißt **AppDesign 0012 – Bau v5/ fertigstellen (AppDesign 5.0.0, Reiselogbuch 3.60.0)**, danach 0013.
-- **Modell und Aufwand:** 0011 lief mit Opus 5.5, Aufwand hoch, ohne `model_fallback`.
-  - Hilfsagenten nur mit Opus 5.5 und Aufwand hoch, einzeln nacheinander (Nutzer 03.12.2026: gleichzeitig nur, wenn sie sich nicht behindern und das Kontingent nicht stärker beansprucht wird – beim Bau nicht gegeben); Fable 5.2 vorerst nicht.
-- **Nutzungsgrenze:** 7 Tage, ‚allowed_warning‘, setzt am **10.12.2026 um 07:00 UTC** zurück. Die 5-Stunden-Grenze hat die Hilfsagenten in 0011 dreimal gestoppt.
-- **Sitzungskette:** 0011 hatte `lineage` Tiefe 2 von 8 und startet 0012 selbst.
-- **Hooks:** Stop-Hook der Umgebung (meldet ungesicherte Änderungen und nicht hochgeladene Zweige).
-- **Offene Usertests:** keine; der nächste ist **P-130** mit diesem Bau.
+- **Chatnummer:** Die nächste Sitzung heißt **AppDesign 0013 – Bau v5/ fertigstellen, Teil 2 (AppDesign 5.0.0, Reiselogbuch 3.60.0)**, danach 0014.
+- **Modell und Aufwand:**
+  - 0012 lief mit Opus 5.5, Aufwand hoch, ohne `model_fallback`. `CLAUDE_CODE_EFFORT_LEVEL` war ungesetzt.
+  - Hilfsagenten nur mit Opus 5.5 und Aufwand hoch, einzeln nacheinander, mit 2-h-Erinnerung (0 Nr. 30); Fable 5.2 vorerst nicht.
+- **Nutzungsgrenze:** 7 Tage, ‚allowed_warning‘, setzt am **10.12.2026 um 07:00 UTC** zurück.
+- **Sitzungskette:** 0012 hatte `lineage` Tiefe 3 von 8 und startet 0013 selbst.
+- **Hooks:** nur der Stop-Hook der Umgebung.
+- **Einstellungen:** `"autoContinueAtUsageLimit": true` und `"idleCompaction": false` in `~/.claude/settings.json` sind **nicht gesetzt**. Die Rechteprüfung des Auto-Modus hat sie zweimal abgelehnt. Deshalb nicht wieder versuchen, außer der Nutzer erlaubt es ausdrücklich.
+- **Container:** In 0012 ist er einmal neu gestartet. Dabei ging ein laufender `los` verloren. Repos, Playwright und die Chromium-Verweise blieben erhalten.
+- **Offene Usertests:** keine; der nächste ist **P-130** mit diesem Bau (Testfälle stehen im CHANGELOG 3.60.0).
 
-## 2. Ergebnisse der Sitzung 0011
+## 2. Ergebnisse der Sitzung 0012
 
-- **Bau v5/ mit vier Hilfsagenten**, alle Berichte wörtlich in `arbeit/APD-149 0011 Berichte Hilfsagenten.md` (je Abschnitt ‚Für das CHANGELOG‘ mit Testfällen und Zeile ‚AD-Bean: …‘):
-  1. **APD-145:** Namensraum `AD`, englische Namen (Liste `arbeit/APD-145 0011 Namen.md`), `tests/schnittstelle.mjs`, Werkzeug und Prüfungen auf den Arbeitsstand (`arbeitsOrdner()`).
-  2. **APD-149:** Beans `commands` und `presentation` in `v5/`, Katalog, `tests/presentation.mjs`, APD-149/J-1 (`checkDrafts`), J-5, J-7.
-  3. **APD-151:** Fenster am iPhone wie am iPad, `checkSheet`, APD-151/M-19 (Höhe nach der Tastatur), M-20.
-  4. **APD-152, APD-154, APD-153:** Wiederherstellen behält die Zeitpunkte; Drehprüfung kennt ‚beside‘ (`sideTopKeep`, `sideMany`); `checkGegenproben`.
-- **Prüfungen:** alle betroffenen grün in Chromium und WebKit, Gegenproben rot wie verlangt, ‚rot gegen alt‘ gezeigt – **außer `hig`**: rot in allen Teilen mit `sideMany` wegen APD-149/E-1.
-- **Entscheidungen APD-149/E-1 bis E-4** (`arbeit/APD-149 0011 Entscheidungen.md`):
-  - **APD-149/E-1 – im Bau berichtigen:** Fehler im Reiselogbuch, gefunden von APD-154/T-3: am iPad hoch in ‚Zuletzt gelöscht‘ erst Kontextmenü und Sprechblase an der obersten Kachel öffnen und drehen, dann Kontextmenü an der untersten Kachel öffnen und nach quer drehen → die Liste hält oben z2, die Kachel liegt außerhalb der Liste, das Menü bleibt offen (R-8.1, 15.6). Die Prüfung bleibt.
-  - **APD-149/E-2:** drei Ergänzungen am iPhone quer bleiben (Fenster direkt an der Tastatur unter 200 px, Höchsthöhe mindestens 80 px, `--dlg-frei` gegen die Aussparung) – am Gerät in P-130.
-  - **APD-149/E-3:** Abweichungen im Wortlaut bestätigt (J-1 `v5/`, 4.71.1, `AD.alert`/`AD.sourcehighlight`, `ICONS`/`popoverMargins` im Teil `pruefungen`, `katalog/entwurf/` entfällt bis zum nächsten Entwurf).
-  - **APD-149/E-4:** 0 Nr. 2 sagt ‚jede Stelle genau einmal im Arbeitsstand (heute `v5/`)‘.
-- **Sparvorschläge** APD-149/V-1 bis V-6 (`arbeit/APD-149 0011 Sparvorschläge.md`): alle in den Backlog, geschrieben mit den Texten des Baus.
-- **GitHub bleibt, wie es ist** (Nutzer 03.12.2026): AppDesign und ReiseLogBuch öffentlich, Pages unverändert.
+- **APD-149/E-1 berichtigt** (Hilfsagent, Bericht in `arbeit/APD-149 0011 Berichte Hilfsagenten.md`, letzter Abschnitt):
+  - Die Ursache lag in der AD-Bean `recentlydeleted` (`v5/ui.js`, ‚Endgültig löschen‘ hielt nach dem Neuaufbau der Liste das alte Element der Kachel). Jetzt wird die Kachel über `data-id` neu gesucht.
+  - Im Reiselogbuch heißt das RLB-131. `index.html` ist unverändert.
+  - Sammellauf: `hig` und vier `ablauf`-Prüfungen, 28 von 28 grün. Gegenprobe drehen:springt rot.
+- **Texte fertig:**
+  - CHANGELOG AppDesign 5.0.0 mit sieben Themen; CHANGELOG Reiselogbuch 3.60.0 mit Testfällen P-130/0 bis P-130/7.
+  - Backlogs: 7 Punkte unter ‚Erledigt‘; APD-142 und APD-147 ergänzt; neu APD-158 und APD-159 (Priorität 1) und APD-160 (‚Später‘); im Reiselogbuch P-130 und RLB-131.
+  - Versionsgeschichten; `PROMPT.md` ‚Fenster wie am iPad‘.
+  - `doku-regeln`: alles in Ordnung.
+- **Entscheidungen des Nutzers** (03.12.2026, im Fenster – `arbeit/APD-149 0012 Bau-Frage.md` Abschnitt 6):
+  - **Bau-Frage Ja:** AppDesign 5.0.0 mit Reiselogbuch 3.60.0, Prüflauf voll.
+  - **Wortlaut `PROMPT.md`:** freigegeben.
+  - **APD-158, APD-159:** Priorität 1.
+- **`los` (voll, 49:48, Abbruch ab dem 3. roten Lauf, 93 Läufe nicht mehr gestartet)** – drei rote Läufe:
+  1. **`ablauf-feld-rollen` Chromium – echt rot, auch allein:** ‚iPhone quer hell: APD-115/M-7 (APD-115/W-4), Fenster geschoben, Ort vorher 31–77 px, Tastatur ab 117 (Pfeil): rollt in 2 Schüben (-12, -25 px) statt in einem‘.
+     - Vermutung: Folge von APD-151 am iPhone quer (`kbAbstand` 0 px unter 200 px sichtbar, `--dlg-max` 80 px, `trimDialogSpace`, `--dlg-frei`).
+     - Hilfsagent 3 hatte `ablauf-feld-rollen` nicht laufen lassen.
+  2. **`ablauf-iphone (Text 53)` Chromium:** Zeitüberschreitung im Lauf, allein grün – wackelt (wie schon in 0011 unter Last).
+  3. **`offline-regeln` WebKit:** ‚Prüfumgebung – Netzprozess abgestürzt, nicht prüfbar‘, allein grün – wackelt.
 
-## 3. Nächster Schritt (für AppDesign 0012)
+## 3. Nächster Schritt (für AppDesign 0013)
 
 1. Lagebild als eigene Antwort mit Kachel (0 Nr. 15).
-2. **APD-149/E-1 berichtigen** mit einem Hilfsagenten (Opus 5.5, Aufwand hoch, 2-h-Erinnerung nach 0 Nr. 30) in Reiselogbuch `index.html` (Seitenleiste beim Drehen, vermutlich `sideRestore`/Halten der Liste bei offenem Menü):
-   - Rot zeigen: `hig` im Reiselogbuch ist heute in den Teilen mit `sideMany` rot (iPad, Chromium und WebKit) – das ist die feste Prüfung; nach der Berichtigung grün in Chromium und WebKit.
-   - Dazu einzeln `ablauf-seitenleiste-drehen`, `ablauf-seitenleiste-kontextmenue`; Gegenprobe drehen:springt bleibt rot.
-   - Das Nachstell-Skript aus 0011 lag im Notizordner und ist weg – der Ablauf steht oben bei APD-149/E-1.
-3. **`doku-regeln`-Funde der Hauptsitzung:** alte bzw. kurze Nummern in `arbeit/APD-149 0011 Berichte Hilfsagenten.md` (APD-78/S-2, z. B. Nummern ohne das Präfix ‚APD-149/‘ – mit vollem Präfix ergänzen), dazu CHANGELOG /0 und die Versionsgeschichten (Schritt 4).
-4. **Texte:**
-   - CHANGELOG AppDesign 5.0.0 und Reiselogbuch 3.60.0 im Format von 4.71.1 / 3.59.3: je Thema ein fetter Absatz mit Zeile ‚AD-Bean: …‘, Testfälle aus den Berichten; **Usertest P-130** beginnt mit /0 ‚Version prüfen‘ (Reiselogbuch 3.60.0, AppDesign 5.0.0), dann ein Rundgang durch alle Fenster und Menüs am iPad und iPhone (Fenster am iPhone in der Mitte, hoch und quer, mit Tastatur – APD-149/E-2), Wiederherstellen nach ‚Zuletzt gelöscht‘ mit zwei Geräten, Drehen mit offenem Menü in der Seitenleiste (E-1).
-   - Backlog AppDesign: die 7 Punkte nach ‚Erledigt‘; Sparvorschläge APD-149/V-1, V-2 neu, APD-142 um V-3/V-4 und APD-147 um V-5 (Priorität höher) und V-6 ergänzen; ‚Für später‘ aus `arbeit/APD-149 0011 Entscheidungen.md`. Backlog Reiselogbuch: P-130 und die Berichtigung APD-149/E-1.
-   - Versionsgeschichten: Designrichtlinie 5.0.0, Zusammenarbeit 3.21.0 (APD-153/0 Nr. 2 mit APD-149/E-4, 0 Nr. 30 mit den Nachträgen Rücksetzzeit und 2-h-Erinnerung), `CLAUDE.md` 2.15.0.
-5. `node werkzeug/veroeffentlichen.mjs fassung`, committen, `stufe --app reiselogbuch` (voll erwartet), Bau-Frage, dann `los --app reiselogbuch` im Hintergrund (~90 min).
-6. Bericht nach 0 Nr. 11 mit P-130 und Kachel; danach lokale Vorbereitungs-Zweige löschen.
+2. **Fund `ablauf-feld-rollen` beheben** mit einem Hilfsagenten (Opus 5.5, Aufwand hoch, 2-h-Erinnerung, Stand-Datei `arbeit/APD-149 0013 Stand Hilfsagenten.md`):
+   - **Erst rot gegen alt:** Mit `fassung/4.71.1` und Reiselogbuch 3.59.3 ist die Prüfung vermutlich grün; das zeigen. Dann die Ursache in `v5/ui.js` bzw. `v5/design.css` suchen (iPhone quer, Fenster mit Tastatur, Feld wechseln Quartier → Ort).
+   - **Beheben**, ohne die Prüfung abzuschwächen. Danach `fassung`, Commit, Push.
+   - **Grün in Chromium und WebKit:** `ablauf-feld-rollen`, dazu `ablauf-fenster`, `ablauf-blatt`, `ablauf-tastatur-still`, `ablauf-feld-tastatur`, `ablauf-iphone` (alle Teile) und die Gegenprobe APD-151/M-18 (`fenster:M-18`).
+   - **CHANGELOG AppDesign 5.0.0, Thema APD-151:** einen Satz ergänzen; ändert sich `ui.js`, gilt die Zeile ‚AD-Bean: …‘ dort schon.
+3. **Bau-Frage:** Sie ist mit Ja beantwortet. Wird nur dieser Fund im Rahmen des Baus behoben, ist keine neue Frage nötig – im Lagebild nennen.
+   - Dann `node werkzeug/veroeffentlichen.mjs stufe --app reiselogbuch` (voll) und `los --app reiselogbuch` im Hintergrund (etwa 90 min).
+   - Zusätzlich `send_later` auf etwa 110 min, falls der Container neu startet.
+4. Bericht nach 0 Nr. 11 mit P-130 und Kachel; danach die lokalen Vorbereitungs-Zweige löschen.
 
 ## 4. Danach
 
-- APD-142 mit der Bestandsaufnahme `index.html` → Beans auf Stand v5/ (APD-149/V-3, V-4), dabei ‚Lage der Seitenleiste beim Drehen behalten‘ als Bean (`sideRestore`/`ResizeObserver`).
-- APD-147 mit 0 Nr. 2 ‚Eine Bean wird einmal geprüft‘ (APD-149/V-5, V-6); vorher zählen, wie viel Zeit es spart.
-- Die Regel zu parallelen Ketten klären (`arbeit/APD-149 0004 Parallele Ketten.md`).
+- APD-158 und APD-159 (Priorität 1, Sparvorschläge).
+- APD-142 mit der Bestandsaufnahme `index.html` → Beans auf Stand v5/; APD-147 (Priorität 2).
+- **Robusteres `sideMenuRow()`** im Reiselogbuch (nimmt die erste blaue Kachel statt der Kachel des offenen Menüs) – Vorschlag des Hilfsagenten, noch nicht im Backlog.
+- Eine Prüfung ‚nach Abbrechen ist keine Kachel blau‘ (`ablauf-zuletzt-geloescht`) – Vorschlag, noch nicht im Backlog.
 
-## 5. Neue Vereinbarungen (stehen schon in den Richtlinien auf `vorbereitung-5.0.0`)
+## 5. Neue Vereinbarungen
 
-- **0 Nr. 30 Hilfsagenten sichern Zwischenstände** (neu in 3.21.0): Stand-Datei, `fassung`, Commit und Push nach jedem Teilschritt; Fortsetzen statt neu beginnen; bei genannter Rücksetzzeit sofort eine Erinnerung (`send_later`) auf Rücksetzzeit plus 5 min; **beim Start eines Hilfsagenten alle 2 h eine Erinnerung**, solange er läuft (greift auch, wenn die Grenze Claude selbst blockiert). Wortlaut und Freigaben: `arbeit/APD-149 0011 Wortlaut Zwischenstand Hilfsagenten.md`.
-- **0 Nr. 2:** Wortlaut aus APD-153 eingetragen, Teil Prüfung mit ‚Arbeitsstand (heute `v5/`)‘ (APD-149/E-4).
-- **Einstellungen der Sitzung** (Nutzer 03.12.2026): in `~/.claude/settings.json` `"autoContinueAtUsageLimit": true` und `"idleCompaction": false` – sie liegen im Container und gehen mit jeder Sitzung verloren, deshalb im Starttext. Ob `autoContinueAtUsageLimit` in der Cloud greift, ist offen (in 0011 nicht).
+- Keine neuen Regeln. Freigegeben wurde der Wortlaut in `PROMPT.md` (App-Beschreibung, eingetragen auf `vorbereitung-3.60.0`).
 
 ## 6. Zuerst lesen
 
-- Diese Datei; die **ganze Zusammenarbeit 3.21.0 vom Zweig `vorbereitung-5.0.0`** (auf `main` steht noch 3.20.0); die Überschriften der Designrichtlinien.
-- Vom Zweig `vorbereitung-5.0.0`: `arbeit/APD-149 0011 Entscheidungen.md`, `arbeit/APD-149 0011 Berichte Hilfsagenten.md` (für APD-149/E-1 und die Texte), `arbeit/APD-149 0011 Sparvorschläge.md`, `arbeit/APD-149 0011 Stand Hilfsagenten.md`.
-- Die Backlogs bis ‚## Erledigt‘ erst bei Schritt 4.
+- Diese Datei.
+- Die **ganze Zusammenarbeit 3.21.0 vom Zweig `vorbereitung-5.0.0`** (auf `main` steht 3.20.0).
+- Die Überschriften der Designrichtlinien.
+- Vom Zweig `vorbereitung-5.0.0`: `arbeit/APD-149 0012 Bau-Frage.md`, den letzten Abschnitt von `arbeit/APD-149 0011 Berichte Hilfsagenten.md` und die Stand-Datei `arbeit/APD-149 0012 Stand Hilfsagenten.md`.
+- Mehr erst bei Bedarf (0 Nr. 15, APD-158).
 
 ## 7. Starttext für die neue Sitzung
 
 In der Sitzung müssen **AppDesign** und **ReiseLogBuch** verfügbar sein.
 
 ```
-AppDesign 0012 – Bau v5/ fertigstellen (AppDesign 5.0.0, Reiselogbuch 3.60.0)
+AppDesign 0013 – Bau v5/ fertigstellen, Teil 2 (AppDesign 5.0.0, Reiselogbuch 3.60.0)
 
-Lies im Repo g811141a/AppDesign zuerst UEBERGABE.md (Branch main), dann vom Branch vorbereitung-5.0.0 die GANZE Zusammenarbeit allgemein (3.21.0), die Überschriften der Designrichtlinien und die in UEBERGABE.md Abschnitt 6 genannten arbeit-Dateien. Prüfe Modell und Aufwand (get_session, Sitzungsdatei, CLAUDE_CODE_EFFORT_LEVEL) und Hooks; setze in ~/.claude/settings.json "autoContinueAtUsageLimit": true (bei einer Nutzungsgrenze warten und von selbst fortsetzen) und "idleCompaction": false (in Pausen nicht zusammenfassen); hole g811141a/ReiseLogBuch dazu (Branch vorbereitung-3.60.0) und richte die Tests ein wie in der AppDesign-CLAUDE.md unter ‚Arbeitsumgebung‘. Lagebild als eigene Antwort (im Chat und als Markdown-Datei) mit Kachel; danach nach UEBERGABE.md Abschnitt 3: APD-149/E-1 mit einem Hilfsagenten berichtigen (Entscheidung des Nutzers liegt vor), Texte, fassung, stufe, Bau-Frage, los, Bericht mit Usertest P-130. Hilfsagenten nur mit Opus 5.5 und Aufwand hoch, einzeln nacheinander, mit 2-h-Erinnerung nach 0 Nr. 30; Fable 5.2 vorerst nicht verwenden.
+Lies im Repo g811141a/AppDesign zuerst UEBERGABE.md (Branch main), dann vom Branch vorbereitung-5.0.0 die GANZE Zusammenarbeit allgemein (3.21.0), die Überschriften der Designrichtlinien und die in UEBERGABE.md Abschnitt 6 genannten arbeit-Dateien. Prüfe Modell und Aufwand (get_session, Sitzungsdatei, CLAUDE_CODE_EFFORT_LEVEL) und Hooks; hole g811141a/ReiseLogBuch dazu (Branch vorbereitung-3.60.0) und richte die Tests ein wie in der AppDesign-CLAUDE.md unter ‚Arbeitsumgebung‘. Lagebild als eigene Antwort (im Chat und als Markdown-Datei) mit Kachel; danach nach UEBERGABE.md Abschnitt 3: den Fund in ablauf-feld-rollen (iPhone quer, rollt in 2 Schüben) mit einem Hilfsagenten beheben, stufe, los (Bau-Frage ist mit Ja beantwortet), Bericht mit Usertest P-130. Hilfsagenten nur mit Opus 5.5 und Aufwand hoch, einzeln nacheinander, mit 2-h-Erinnerung nach 0 Nr. 30; Fable 5.2 vorerst nicht verwenden.
 ```
 
-**Name der neuen Sitzung:** ‚AppDesign 0012 – Bau v5/ fertigstellen (AppDesign 5.0.0, Reiselogbuch 3.60.0)‘.
+**Name der neuen Sitzung:** ‚AppDesign 0013 – Bau v5/ fertigstellen, Teil 2 (AppDesign 5.0.0, Reiselogbuch 3.60.0)‘.
