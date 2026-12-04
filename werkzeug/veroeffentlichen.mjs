@@ -318,6 +318,8 @@ function createProbe(a, X) {
   const files = execFileSync('git', ['-C', from, 'ls-files', '-z', '-co', '--exclude-standard'], { encoding: 'utf8', maxBuffer: 1e8 }).split('\0')
     .filter(f => f && existsSync(join(from, f)));
   for (const f of files) { mkdirSync(dirname(join(to, f)), { recursive: true }); copyFileSync(join(from, f), join(to, f)); }
+  // leeres Git-Repo ohne Commit: doku.mjs (checkSchema) liest Backlog und Texte nur aus Ordnern mit .git – die Dateien bleiben unversioniert
+  execFileSync('git', ['init', '-q'], { cwd: to, stdio: 'ignore' });
   // Playwright der App: tests/node_modules als Verweis, nicht als Kopie
   if (existsSync(join(from, 'tests', 'node_modules'))) { mkdirSync(join(to, 'tests'), { recursive: true }); symlinkSync(join(from, 'tests', 'node_modules'), join(to, 'tests', 'node_modules'), 'dir'); }
   // fassung/<alt>/ → fassung/X/ in index.html, sw.js und tests/, AD_NEEDED → X (R-10.3); dazu die Versionsstellen der Doku wie bei vorbereiten
@@ -331,6 +333,9 @@ function createProbe(a, X) {
   ch.ersetze(dir, 'PROMPT.md', [[new RegExp(`^(${a.titel} [\\d.]+ · AppDesign )[\\d.]+ \\(Designrichtlinie allgemein [\\d.]+\\)(.* · Zusammenarbeit allgemein )[\\d.]+`, 'm'),
     `$1${X} (Designrichtlinie allgemein ${RA})$2${zus}`]]);
   ch.ersetze(dir, `README - Designrichtlinie ${a.titel}.md`, [ownGuidePair(RA)]);
+  // CHANGELOG: der Testfall /0 ‚Version prüfen‘ der neuesten Version nennt die Fassung (Zusammenarbeit 2.3) – nur der erste Eintrag, nur der Block /0
+  ch.ersetze(dir, 'CHANGELOG.md', [[/\n## [\s\S]*?(?=\n## |$)/, entry => entry.replace(/\*\*P-\d+\/0 – [^*]+\*\*\n[\s\S]*?(?=\n\*\*P-\d+\/|$)/,
+    block => block.replaceAll(`AppDesign ${alt}`, `AppDesign ${X}`)), 2]]);
   ch.schreibe();
   return { dir, alt };
 }

@@ -403,6 +403,7 @@ const lies = f => readFileSync(f, 'utf8'), refs = t => [...t.matchAll(/fassung\\
 writeFileSync(${JSON.stringify(merk)}, JSON.stringify({ cwd: process.cwd(), argv: process.argv.slice(2), html: refs(html), sw: refs(lies('sw.js')),
   tests: readdirSync('tests').filter(f => f.endsWith('.mjs')).flatMap(f => refs(lies('tests/' + f))), needed: html.match(/const AD_NEEDED = '([\\d.]+)'/)?.[1],
   readme: lies('README.md').match(/^\\| AppDesign \\| ([\\d.]+) \\|/m)?.[1], marke: existsSync('tests/node_modules/schein/marke') ? lies('tests/node_modules/schein/marke') : null,
+  prompt: lies('PROMPT.md').match(/ · AppDesign ([\\d.]+) \\(/)?.[1], p0: (lies('CHANGELOG.md').split('\\n## ')[1] || '').match(/\\*\\*P-\\d+\\/0 – [^*]+\\*\\*\\n[\\s\\S]*?AppDesign ([\\d.]+)/)?.[1],
   alt: existsSync('alt') }));
 mkdirSync('tests/out', { recursive: true }); writeFileSync('tests/out/wackelt.json', JSON.stringify(process.env.SCHEIN_WACKELT ? ['ablauf-blatt · webkit'] : []));
 process.exit(+(process.env.SCHEIN_ROT || 0));
@@ -433,8 +434,8 @@ process.exit(+(process.env.SCHEIN_ROT || 0));
     r = skript(p.k, { SCHEIN_WACKELT: '1' }, 'los');
     const l = p.lauf() || {}, t = r.text;
     const ok1 = r.code === 0 && l.cwd === p.probe && Array.isArray(l.argv) && !l.argv.includes('--nur') && nurX(l.html) && nurX(l.sw) && mitX(l.tests) && l.needed === X &&
-      l.readme === X && l.marke === 'da' && l.alt === false;
-    pruefe(ok1, `APD-162/F-1 ohne vorbereitete App: tests/alle.mjs läuft in .probe-reiselogbuch/ ohne --nur; dort laden index.html, sw.js und tests/ fassung/${X}/ statt ${F0}, AD_NEEDED = ${X}` +
+      l.readme === X && l.prompt === X && l.p0 === X && l.marke === 'da' && l.alt === false;
+    pruefe(ok1, `APD-162/F-1 ohne vorbereitete App: tests/alle.mjs läuft in .probe-reiselogbuch/ ohne --nur; dort laden index.html, sw.js und tests/ fassung/${X}/ statt ${F0}, AD_NEEDED = ${X}, Doku-Versionen (README, PROMPT.md, /0) ${X}` +
       (ok1 ? '' : ` (${JSON.stringify({ ...l, tests: [...new Set(l.tests || [])] })})`));
     pruefe(r.code === 0 && /ℹ Keine App vorbereitet – .* – Probe-Prüflauf über eine Kopie/.test(t) && t.indexOf('— Probe-Prüflauf Reiselogbuch') >= 0 &&
       t.indexOf('— Probe-Prüflauf Reiselogbuch') < t.indexOf(`✓ AppDesign ${X}: `) && git(p.k.ad, 'show', `origin/main:fassung/${X}/ui.js`).includes(`'${X}'`) && remote(p.k, 'app') === app0 &&

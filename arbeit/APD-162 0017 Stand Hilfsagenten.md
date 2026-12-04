@@ -4,21 +4,26 @@
 
 ## Erledigt
 
-- A1 `werkzeug/veroeffentlichen.mjs`: Probe-Prüflauf in `los()` (neu `probeDir`, `removeProbe`, `createProbe`, `runAllTests`, Handwerkzeug `probe`);
-  README-Ersetzungen aus `vorbereiten` als `readmeRow`, `readmeFassungPairs`, `ownGuidePair` gemeinsam genutzt.
-  Abweichung von der Testfall-Liste: die Kopie bekommt auch die Doku-Versionsstellen der Fassung X (README-Tabelle und Links, PROMPT.md-Versionszeile,
-  eigene Designrichtlinie), sonst wäre `doku-regeln` (R-10.4, Designrichtlinie 11) allein wegen der Kopie rot.
-- A2 `werkzeug/veroeffentlichen-selbsttest.mjs`: APD-162/F-1, F-2, F-3 (nach grün und rot) neu, F-4 im grünen Lauf mit vorbereiteter App (Kopie 4).
-- `arbeit/APD-162 0016 Möglichkeiten.md`: toter Verweis auf die Stand-Datei 0016 (APD-78/S-9, machte den Selbsttest APD-5/E-1 rot) auf 0017 gerichtet.
+- A1 `werkzeug/veroeffentlichen.mjs`: Probe-Prüflauf in `los()` (neu `probeDir`, `removeProbe`, `createProbe`, `runAllTests`, Handwerkzeug-Befehl
+  `probe [--app name] [--loeschen]`); README-Ersetzungen aus `vorbereiten` als `readmeRow`, `readmeFassungPairs`, `ownGuidePair` gemeinsam genutzt.
+  Kopfkommentar und Aufrufzeile ergänzt.
+- **Abweichung von der Testfall-Liste (belegt mit der Echtprobe):** die Kopie bekommt außer `index.html`, `sw.js`, `tests/` und `AD_NEEDED` auch
+  die Doku-Versionsstellen der Fassung X (README-Tabelle und Links R-10.4, PROMPT.md-Versionszeile Designrichtlinie 11, eigene Designrichtlinie,
+  im CHANGELOG nur der Block /0 der neuesten Version, Zusammenarbeit 2.3) und ein leeres `git init` (ohne Commit; `checkSchema` liest Backlog und
+  Texte nur aus Ordnern mit `.git`). Ohne das war `doku-regeln` in der Kopie allein wegen der Kopie rot (12 bzw. 127 Fehler).
+- A2 `werkzeug/veroeffentlichen-selbsttest.mjs`: APD-162/F-1 (2 Fälle), F-2, F-3 (nach grün und rot) neu, F-4 im grünen Lauf mit vorbereiteter App (Kopie 4).
+- `arbeit/APD-162 0016 Möglichkeiten.md`: toter Verweis auf die Stand-Datei 0016 (APD-78/S-9) auf 0017 gerichtet.
+- A3 Selbsttest grün, Gegenprobe rot wie erwartet. A4 Echtprobe. A5 Hilfe/Kopf.
 
 ## Gerade dran
 
-- A3 Gegenprobe (Probe ohne Ersetzen → F-1 rot).
-
-## Nächste Schritte
-
-- A4 Echtprobe (Kopie mit 5.2.0: Vorlauf und `ablauf-leer` in Chromium), A5 Hilfe/Kopf (erledigt), B Tokenvergleich.
+- B Tokenvergleich (`arbeit/APD-162 0017 Tokenvergleich.md`).
 
 ## Prüfungen
 
-- Selbsttest 2. Lauf: grün, 68 Fälle (davon 6 APD-162). 1. Lauf: F-1 rot (ältere Fassungen in tests/ absichtlich, Prüfung angepasst), APD-5/E-1 rot (tote Verweise in arbeit/, siehe oben).
+- Selbsttest `node werkzeug/veroeffentlichen-selbsttest.mjs`: grün, 68 Fälle (6 davon APD-162).
+- Gegenprobe (Probe ohne Ersetzen von `fassung/<alt>/` und `AD_NEEDED`): nur APD-162/F-1 rot, danach zurückgesetzt.
+- Echtprobe (Kopie `.probe-reiselogbuch/`, Reiselogbuch 3.60.0 mit Fassung 5.2.0, Chromium): `schnittstelle-regeln`, `version-regeln` grün,
+  `ablauf-leer` grün (01:52); `doku-regeln` 1 Fehler: APD-135/M-2 – Versionsgeschichte der Designrichtlinie allgemein beginnt mit 5.1.0, Datei hat 5.2.0.
+  Derselbe Fehler kommt im unveränderten ReiseLogBuch (Fassung 5.0.0) – er liegt an der Vorbereitung 5.2.0 (Text noch nicht geschrieben), nicht an der Probe.
+  Kopie danach gelöscht, ReiseLogBuch unverändert.
