@@ -11,14 +11,18 @@
 - Gegenprobe APD-151/M-18 (`PRUEF_GEGENPROBE=fenster:M-18 PRUEF_BLATT=iPhone node tests/ablauf-blatt.mjs`): rot wie verlangt, Chromium 80 Fehler (7:31), WebKit 80 Fehler (7:14) – M-1 8×, M-10 5×, M-4 13×, M-9 10×, M-11 44×.
 - Suche anderswo (Hilfsskript, Quartier/Ort → Feld über dem oberen Rand, Fokus wie Pfeil, vorher/neu, alle vier Ansichten): iPhone hoch und iPad quer gleiche Lücke für Kommentar (vorher blieb das Feld halb verdeckt bzw. rollte erst bei der nächsten Meldung); iPad hoch nicht erreichbar (Inhalt rollt nicht). Dabei gefunden: am iPhone quer Kommentar (Textfeld, zu hoch für 74 px) zwei Schübe [28, 4] schon vorher, mit der focusin-Änderung auch [−7, 4] – feldZeigen (Zweig mehrzeilig) rollte erst nach oben, beim nächsten Aufruf wieder nach unten. Behoben: feldZeigen nimmt wie noetig das Kleinere (oben gewinnt). Danach überall höchstens ein Schub.
 
+- Sammellauf 2 (beide Änderungen): 22/22 grün in 21:58, ablauf-blatt (iPhone) WebKit wackelte unter Last (M-9), allein und dreimal gleichzeitig grün.
+- Gegenprobe M-18 mit Endstand: rot (80 Fehler je Browser).
+- CHANGELOG 5.0.0 APD-151: Punkt ‚Berichtigung‘ ergänzt. Bericht an ‚APD-149 0011 Berichte Hilfsagenten.md‘ angehängt. Worktree /home/user/alt entfernt.
+
 ## Gerade dran
-- Sammellauf 2 mit beiden Änderungen.
+- nichts – Auftrag fertig.
 
 ## Nächste Schritte
-- CHANGELOG-Satz, fassung, Commit, Push; Bericht anhängen; Worktree entfernen.
+- Hauptsitzung: Offenes aus dem Bericht (Schatten-Fall bestätigen, ggf. Prüfung).
 
 ## Prüfungen
-- ablauf-feld-rollen iPhone quer, neu: Chromium rot 0:55, WebKit grün 1:17
+- ablauf-feld-rollen iPhone quer, neu vorher: Chromium rot 0:55, WebKit grün 1:17
 - ablauf-feld-rollen iPhone quer, alt (3.59.3/4.71.1): Chromium grün 0:54
-- Sammellauf 1: 22/22 grün, 21:27
-- Gegenprobe M-18: rot (Chromium 7:31, WebKit 7:14)
+- Sammellauf 1: 22/22 grün, 21:27; Sammellauf 2: 22/22 grün, 21:58 (1 Wackler)
+- Gegenprobe M-18: rot (Chromium 7:30, WebKit 7:14)

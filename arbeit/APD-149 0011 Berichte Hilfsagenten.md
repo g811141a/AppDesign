@@ -314,3 +314,66 @@ Kurz vorweg: A und C sind fertig und grün. B ist gebaut, aber `hig` ist rot. Di
 - Eine eigene Prüfung ‚nach Abbrechen ist keine Kachel blau‘ gibt es nicht; `hig` deckt den Fehler indirekt ab (Vorschlag für später: `ablauf-zuletzt-geloescht`).
 
 **5. Commits** AppDesign `9393484`, `1e4b39c`, `fa37946`, `11dc612`, `247ae9d` (gepusht); ReiseLogBuch keine Änderung; `fassung` zuletzt gelaufen.
+
+## Bericht Auftrag APD-151/ablauf-feld-rollen – Sitzung AppDesign 0013
+
+*Eingegangen 2026-12-04*
+
+**1. Ursache (belegt mit Messung durch ein Hilfsskript, scroll-Ereignisse und Aufrufer von `scrollTop`)**
+- Seit APD-151 endet das Fenster am iPhone quer an der Tastatur. Sein Inhalt ist nur noch 43–117 px hoch (74 px).
+- Bis 4.71.1 war das Fenster 200 px hoch und reichte unter die Tastatur (Inhalt bis 208 px). ‚geschoben‘ konnte dort nicht weiter rollen, weil der Inhalt am Ende war: Ort blieb bei 66–112 px und wurde angetippt.
+- Neu bringt ‚geschoben‘ Ort auf 31–77 px, also teils unter den Fensterkopf. Ort bekommt den Fokus dann wie mit dem Pfeil.
+  - Schub 1 (−12 px): Chromium rollt beim `focus()` selbst bis an den oberen Rand.
+  - `focusin` (V-3) rechnet `noetig` = −25: Ort ist mit fokusRand 25 zu hoch für den Platz. Bei n ≤ 0 rollt `focusin` aber nie.
+  - Schub 2 (−25 px), 30 ms später: Das Safari-Modell meldet eine Verschiebung (vv scroll, offsetTop 0 → 7), und `viewportResized` → `feldZeigen` rollt zurück.
+- In WebKit rollt der Browser beim Fokus nicht, und das Modell verschiebt nicht. Dort blieb Ort halb verdeckt, die Prüfung zeigte nur ℹ und war grün.
+- Die Lücke selbst ist älter (seit 4.56.0): `focusin` und `feldZeigen` behandeln ein Feld über dem oberen Rand verschieden. APD-151 macht sie erreichbar.
+
+**2. Änderung (`v5/ui.js`, R-4.5, keine Bean – Tastaturverhalten von `ui.js` für alle Fenster und den Inhalt)**
+- `focusin`-Hörer von V-3 (Zeile 3847–3850): Ist n ≤ 0, die Tastatur offen und reicht das Feld mit `fokusRand` über den oberen Rand seines Bereichs, ruft er gleich `feldZeigen(f)` auf. Das ist derselbe Schub wie das Rollen des Browsers, eine spätere Meldung rollt nichts mehr.
+- `feldZeigen`, Zweig mehrzeilig und zu hoch (Zeile 3816–3819): Passen die Zeile mit dem Cursor plus eine halbe Zeile nicht unter Kopf und Schatten, gewinnt wie in `noetig` oben: `Math.min(zu - u, zo - oben - rand)`. Vorher rollte jeder Aufruf wieder anders.
+- Die zweite Änderung kam aus der Suche nach derselben Lücke anderswo (siehe Punkt 4).
+- Die Prüfungen sind unverändert.
+
+**3. Prüfungen**
+- Vorher (Bau): `ablauf-feld-rollen`, nur iPhone quer:
+  - Chromium rot, 0:55;
+  - WebKit grün, 1:17 (Ort blieb halb verdeckt, nur ℹ).
+- Alt (Reiselogbuch 3.59.3 = origin/main mit `fassung/4.71.1`, Worktree mit Verweisen auf AppDesign und node_modules – trägt): Chromium grün, 0:54.
+- Nachher, Sammellauf `--alle --nur ablauf-feld-rollen,ablauf-fenster,ablauf-blatt,ablauf-tastatur-still,ablauf-feld-tastatur,ablauf-iphone` (alle Teile, Chromium und WebKit):
+  - nur mit der `focusin`-Änderung: 22/22 grün in 21:27;
+  - mit beiden Änderungen: 22/22 grün in 21:58. `ablauf-blatt (iPhone)` in WebKit wackelte unter Last (APD-151/M-9, Fazit: größter Schritt 105 px nach dem Schließen der Tastatur), allein grün (7:10) und danach dreimal gleichzeitig grün.
+  - `ablauf-feld-rollen`: Chromium 3:33, WebKit 4:21.
+- Gegenprobe APD-151/M-18 (`PRUEF_GEGENPROBE=fenster:M-18 PRUEF_BLATT=iPhone node tests/ablauf-blatt.mjs`, Endstand): rot wie verlangt.
+  - Chromium: 80 Fehler, 7:30; WebKit: 80 Fehler, 7:14.
+  - Je Prüfung: M-1 8×, M-10 5×, M-4 13×, M-9 10×, M-11 44×.
+
+**4. Gleiche Lücke anderswo** (Hilfsskript: Tastatur offen, Feld so gerollt, dass seine Oberkante −10, 5 bzw. 40 px unter dem oberen Rand des Inhalts steht, Fokus wie Pfeil, vorher/nachher, alle vier Ansichten, beide Browser)
+- iPhone hoch und iPad quer, Kommentar:
+  - Bei −10 px blieb das Feld vorher halb verdeckt. Jetzt rollt es in einem Schub (−35 px) bis unter Kopf und Schatten.
+  - Bei 5 px rollte vorher nichts. Jetzt rollt es −20 px, weil der Schatten abgeschnitten war (wie `feldZeigen` es bei jeder Meldung von Safari ohnehin tut).
+  - Bei 40 px rollt wie vorher nichts.
+- iPad hoch: nicht erreichbar, der Inhalt rollt nicht. Ort in den anderen Ansichten: nicht erreichbar, der Inhalt ist am Ende.
+- iPhone quer, Kommentar (Textfeld, für 74 px zu hoch):
+  - Schon vorher zwei Schübe [28, 4] (`noetig` und `feldZeigen` uneins). Mit der ersten Änderung zusätzlich [−7, 4].
+  - Mit der zweiten Änderung überall höchstens ein Schub (−22, −7 bzw. 28 px).
+- Andere Fenster und der Inhalt (`#app > .rolle`): derselbe Code-Pfad, nicht eigens gemessen.
+
+**5. CHANGELOG 5.0.0, Thema APD-151 (neuer Punkt, wörtlich)**
+> - **Berichtigung (Fund im Prüflauf, `ablauf-feld-rollen` APD-115/M-7 am iPhone quer):** wechselt man bei offener Tastatur in ein Feld, das mit Umrandung und Schatten über den oberen Rand des Fensterinhalts reicht, rollt `ui.js` es jetzt gleich beim Fokus zurecht wie `feldZeigen` (vorher erst bei der nächsten Meldung von Safari – zwei Schübe, −12 und −25 px), und bei einem Textfeld, das für den Platz zu hoch ist, bleibt in `feldZeigen` wie in `noetig` die Zeile mit dem Cursor oben (vorher rollte der nächste Aufruf 4 px zurück).
+
+Die Zeile ‚AD-Bean: `presentation` …‘ bleibt; es ist keine weitere Bean betroffen.
+
+**6. Commits (AppDesign, `vorbereitung-5.0.0`, gepusht)**
+- f46dbd3: Stand
+- 065a13a: focusin
+- f88a79f: feldZeigen
+- der Commit mit CHANGELOG, Stand und diesem Bericht
+- ReiseLogBuch: unverändert.
+
+**7. Offen**
+- Bitte bestätigen: Ein Feld, das geometrisch ganz sichtbar ist, dessen Schatten aber oben abgeschnitten ist (unter 25 px vom Rand), rollt beim Feldwechsel jetzt sofort bis unter den Schatten.
+  - Das folgt der Regel V-3 ‚nie höher als Umrandung und Schatten unter dem oberen Rand‘ und dem, was `feldZeigen` bei jeder Meldung von Safari schon tat.
+  - Es weicht aber vom Wortlaut ‚ganz sichtbar: nichts‘ (APD-115/N-5) ab, wenn man ‚sichtbar‘ ohne Schatten liest. M-7 prüft diesen Fall nicht.
+- Am Gerät nicht geprüft: Pfeil über der Tastatur am iPhone quer.
+- Keine neue Prüfung für den Feldwechsel zu einem Feld über dem oberen Rand (Kommentar, iPhone hoch und iPad quer). Das Hilfsskript liegt nur im Notizordner. Ob eine Prüfung dazukommt, entscheidet die Hauptsitzung.
