@@ -219,6 +219,14 @@ export async function checkWerte(p) {
   if (v.js !== FASSUNG || v.css !== FASSUNG) E('R-10.3', 'Version', `AD_VERSION ${v.js}, --ad-version ${v.css || '–'}, soll beide ${FASSUNG}`);
   const needed = lies(VORLAGE).match(/const AD_NEEDED = '([\d.]+)'/)?.[1];
   if (needed !== FASSUNG) E('R-10.3', 'Version', `Vorlage braucht AppDesign ${needed || '–'}, soll ${FASSUNG}`);
+  // APD-142/A-8 (seit 5.4.0): die Vorlage nutzt die AD-Bean application – direkt nach AD_NEEDED angelegt (ohne sw.js: serviceWorker ''), Versionszeile
+  // und Start über die Bean; kein eigenes adLoaded, keine eigene Versionsprüfung, kein eigenes applyTheme beim Start
+  const vtext = lies(VORLAGE), nachNeeded = vtext.split(/^const AD_NEEDED = '[\d.]+';[^\n]*\n/m)[1] ?? '';
+  if (!/^(?:\s*\/\/[^\n]*\n|\s*\n)*\s*const application = AD\.createApplication\(\{[^\n]*serviceWorker: ''[^\n]*\}\);/.test(nachNeeded))
+    E('R-10.3', 'application', 'die Vorlage legt die AD-Bean application nicht direkt nach AD_NEEDED an (const application = AD.createApplication({ …, serviceWorker: \'\' }))');
+  if (/adLoaded|Neue Version wird geladen/.test(vtext)) E('R-10.3', 'application', 'die Vorlage prüft die Version noch selbst (adLoaded bzw. eigener Hinweis) – das macht die AD-Bean application');
+  if (!/application\.versionItem\(\)/.test(vtext)) E('R-10.3', 'application', 'die Versionszeile der Vorlage kommt nicht aus application.versionItem()');
+  if (!/^application\.launch\(\);$/m.test(vtext) || /^AD\.applyTheme\(\);$/m.test(vtext)) E('R-10.3', 'application', 'der Start der Vorlage läuft nicht über application.launch()');
 
   const r = await p.evaluate(() => {
     const dom = html => { const d = document.createElement('div'); d.innerHTML = html; return d; };

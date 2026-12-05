@@ -5,6 +5,7 @@ Regelnummern (R-01 bis R-52) stehen hier und in der Zuordnung des Katalogs (17).
 
 | Version | Datum | Art | Inhalt |
 |---|---|---|---|
+| 5.4.0 | 05.12.2026 | Neben | Neue AD-Bean `application` (APD-142 Schritt 1): Abschnitt 11 – Service Worker meldet die Bean an (`launch()`), Versionsprüfung über die Bean ganz oben im Skript, ein Text zum Schließen für alle Apps, Versionszeile `versionItem()`; Liste der AD-Beans (15) um `application` ergänzt (Wortlaut freigegeben APD-142/J-4). |
 | 5.3.0 | 05.12.2026 | Neben | Keine Regeländerung – nur die Version (AppDesign 5.3.0: APD-164 `vorbereiten --fassung` und APD-163 Wackler-Ausgaben des Probe-Prüflaufs in `werkzeug/veroeffentlichen.mjs`; AppDesign-`CLAUDE.md` 2.17.0). |
 | 5.2.0 | 04.12.2026 | Neben | Keine Regeländerung – nur die Version (AppDesign 5.2.0: APD-162 Probe-Prüflauf ohne vorbereitete App in `werkzeug/veroeffentlichen.mjs`; AppDesign-`CLAUDE.md` 2.16.0). |
 | 5.1.0 | 04.12.2026 | Neben | Keine Regeländerung – nur die Version (AppDesign 5.1.0: APD-158 Werkzeug `werkzeug/backlog.mjs` mit `checkBacklogHeads`, APD-159 Übergabe ab 200.000 Token; Zusammenarbeit allgemein 3.22.0). |

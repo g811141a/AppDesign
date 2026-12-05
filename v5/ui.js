@@ -1,4 +1,4 @@
-// AppDesign 5.3.0 · ui.js – gemeinsame Bausteine der iPad-Web-Apps von g811141a (Apple-like)
+// AppDesign 5.4.0 · ui.js – gemeinsame Bausteine der iPad-Web-Apps von g811141a (Apple-like)
 // Einbinden am Ende von <body>, vor dem Skript der App:  <script src="../AppDesign/fassung/X.Y.Z/ui.js"></script> (feste Fassung, R-10.3)
 // Klassisches Skript. Seit 5.0.0 (APD-145, R-1.14) steht global nur AD: die App ruft AD.<Name>, z. B. AD.openMenu(…), AD.createSync(…), AD.alert.
 //
@@ -11,7 +11,7 @@
 //
 // Inhalt: Icons (ic) · esc · Beträge (money, formatEuro) · autoGrow · onLongPress · Darstellung
 // (applyTheme, setAppearance) · Menüs (openMenu mit Untermenü) · Sprechblase (confirmPop) · gekürzter Titel (Sprechblase, seit 4.47.0) ·
-// hervorgehobene Quelle (AD-Bean sourcehighlight, seit 4.67.0) · Stapel und Befehle (AD-Beans presentation und commands, seit 5.0.0) · Meldung (inform) · Hinweis-Kasten (AD-Bean notice, seit 4.70.0) · Fenster (openDialog, dlgHead) ·
+// hervorgehobene Quelle (AD-Bean sourcehighlight, seit 4.67.0) · Stapel und Befehle (AD-Beans presentation und commands, seit 5.0.0) · Meldung (inform) · Hinweis-Kasten (AD-Bean notice, seit 4.70.0) · App: Versionsprüfung und Start (AD-Bean application, seit 5.4.0) · Fenster (openDialog, dlgHead) ·
 // Berühren (R-3.6) und Großanzeige (R-2.6, seit 4.48.0) · Auswahl-Kapsel (capHtml, mountCap) · Tastatur/sichtbarer Bereich (placeDialogs) · iPhone (isPhone, applyLayout) ·
 // Messmodus (measureMenuItems, seit 4.26.0) · Schnellroll-Griff (seit 4.30.0) · Navigation und Gesten (navRegister, navPush,
 // navPop, navSidebar, seit 4.30.0) · Bedienungshilfen (announce, setFieldError, focusFirstInvalid, Fokus und Tasten in Menüs, Sprechblasen
@@ -23,7 +23,7 @@
 // Zeilen und Stellen der Gegenproben gleich bleiben. Am Ende gibt sie AD zurück – das Einzige, was global wird.
 const AD = (() => {
 // Version der Bausteine (R-10.3): die App vergleicht sie beim Start mit der benötigten Fassung.
-const AD_VERSION = '5.3.0';
+const AD_VERSION = '5.4.0';
 // ‚Bewegung reduzieren‘ (R-1.9) – die eine Abfrage für alle Bausteine (seit 4.64.0, APD-135/B-4.2; vorher fünfmal eigens gebaut)
 const bewegungRuhig = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 // APD-129 Teil 2 (seit 4.59.2, Messung 14.11.2026 arbeit/APD-129/messung-2026-11-14-2137.txt, Zeilen 9–17, 207–216, 263–272; Designrichtlinie 13
@@ -2089,6 +2089,57 @@ function createNotice(element, { message = '', detail = '', buttons = [] } = {})
   element.dataset.adBean = 'notice';
   element.classList.add('ad-notice');
   aufbauen();
+  return bean;
+}
+
+/* ---------- AD-Bean application: App (seit 5.4.0, APD-142/J-3, R-10.3, R-1.5, R-1.13) ---------- */
+
+// Seit 5.4.0 (APD-142 Schritt 1, Klärung arbeit/APD-142 0023 Klärung application.md, Entscheidungen APD-142/J-3 und APD-142/J-4): was jede App beim Start
+// gleich braucht – Versionsprüfung (R-10.3), Versionszeile im Mehr-Menü und der Start (Darstellung, scrollRestoration, Service Worker, R-1.5). Vorbild
+// UIApplication und application(_:didFinishLaunchingWithOptions:) (UIKit); version und built wie CFBundleShortVersionString und CFBundleVersion.
+// Die App legt die Bean ganz oben im Skript an: die Versionsprüfung läuft über setTimeout, der Hinweis erscheint so auch dann, wenn später im Skript
+// ein Fehler auftritt (z. B. weil eine andere Fassung einen Namen nicht kennt). Ohne eigene Oberfläche – der Hinweis kommt über die AD-Bean alert (inform).
+// Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
+//   createApplication({ name, version, built, requires, serviceWorker }) – eine Bean je Seite; name, version, requires Pflicht; built '' = ohne
+//     ‚erstellt am‘; serviceWorker 'sw.js', '' = keiner (die Vorlage)
+//   a.loaded (nur lesen: { script, style } – geladene Fassung von ui.js und design.css) · a.outdated (nur lesen: wahr, wenn eine andere Fassung geladen ist)
+//   a.versionItem() → { note: '<name> · Version <version>[ · erstellt am <built>] · AppDesign <Fassung>', longPress: true } (Eintrag fürs Mehr-Menü)
+//   a.launch() – Darstellung anwenden, history.scrollRestoration 'manual', Service Worker anmelden (nur unter https, updateViaCache 'none')
+//   a.on('mismatch', ({ requires, loaded }) => …) → abmelden – der Hinweis ‚Neue Version wird geladen‘ erscheint
+// Kein eigenes CSS.
+function createApplication({ name, version, built = '', requires, serviceWorker = 'sw.js' } = {}) {
+  const hoerer = { mismatch: new Set() };
+  // design.css nennt ihre Fassung in --ad-version; fehlt sie, ist die Datei älter
+  const geladen = () => ({ script: AD_VERSION,
+    style: getComputedStyle(document.documentElement).getPropertyValue('--ad-version').trim().replace(/"/g, '') || 'älter' });
+  const anders = l => l.script !== requires || l.style !== requires;
+  const bean = {
+    get name() { return name; }, get version() { return version; }, get built() { return built; },
+    get requires() { return requires; }, get serviceWorker() { return serviceWorker; },
+    get loaded() { return geladen(); },
+    get outdated() { return anders(geladen()); },
+    versionItem() { return { note: `${name} · Version ${version}${built ? ` · erstellt am ${built}` : ''} · AppDesign ${AD_VERSION}`, longPress: true }; },
+    launch() {
+      applyTheme();
+      // Beim Start immer am Anfang beginnen (den Sprung an eine Stelle macht die App, nicht Safari)
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      // R-1.5: Service Worker ‚network first‘ – nur unter https (GitHub Pages); ein Fehler beim Anmelden hält die App nicht auf
+      if (serviceWorker && 'serviceWorker' in navigator && location.protocol === 'https:') {
+        try { navigator.serviceWorker.register(serviceWorker, { updateViaCache: 'none' }).catch(() => {}); } catch (e) { /* ohne Service Worker */ }
+      }
+    },
+    on(ereignis, fn) { const h = hoerer[ereignis]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
+  };
+  (document.body || document.documentElement).dataset.adBean = 'application';
+  // R-10.3: Versionsprüfung beim Start – nach dem Skript der App, auch wenn es mit einem Fehler abbricht
+  setTimeout(() => {
+    const l = geladen();
+    if (!anders(l)) return;
+    inform('Neue Version wird geladen',
+      `⚠️ ${esc(name)} ${esc(version)} braucht AppDesign ${esc(requires)}, geladen ist ${l.script === l.style ? l.script : `${l.script} / ${l.style}`}.<br><br>` +
+      'Bitte die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und nach ein paar Minuten neu öffnen.');
+    hoerer.mismatch.forEach(fn => { try { fn({ requires, loaded: l }); } catch (e) { console.error(e); } });
+  });
   return bean;
 }
 
@@ -4457,6 +4508,7 @@ return Object.seal({
   get confirmPop() { return confirmPop; }, set confirmPop(v) { confirmPop = v; },
   get contentUnavailableHtml() { return contentUnavailableHtml; }, set contentUnavailableHtml(v) { contentUnavailableHtml = v; },
   get createAlert() { return createAlert; }, set createAlert(v) { createAlert = v; },
+  get createApplication() { return createApplication; }, set createApplication(v) { createApplication = v; },
   get createCommands() { return createCommands; }, set createCommands(v) { createCommands = v; },
   get createNotice() { return createNotice; }, set createNotice(v) { createNotice = v; },
   get createPresentation() { return createPresentation; }, set createPresentation(v) { createPresentation = v; },

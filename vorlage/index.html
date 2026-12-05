@@ -9,13 +9,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f2f2f7">
 <title>Neue App</title>
-<!-- Vorlage für eine neue App (AppDesign 5.3.0) und zugleich die Prüfseite der Bausteine (Designrichtlinie 14, tests/pruefseite.mjs).
+<!-- Vorlage für eine neue App (AppDesign 5.4.0) und zugleich die Prüfseite der Bausteine (Designrichtlinie 14, tests/pruefseite.mjs).
      Eine kleine neutrale App mit Einträgen und Unterpunkten, gebaut wie das Reiselogbuch: Seitenleiste bzw. Startliste, Kopfzeile mit
      Teilen und Mehr, Rollbereich, ‚Nach oben / Ans Ende‘, Menüs, Kontextmenü, Löschen mit Sprechblase, Fenster, Suche, Backup und Abgleich,
      iPhone-Navigation. Daten in localStorage (neueapp.v1). Von ui.js nur AD.<Name> mit den Namen aus schnittstelle.json, Teil app (R-1.14).
      Im App-Repo liegt AppDesign daneben: ../AppDesign/fassung/X.Y.Z/… (R-10.3: ui.js und design.css aus der festen Fassung einbinden,
      auch in sw.js, AD_NEEDED = X.Y.Z). Für eine neue App: Namen, Daten und Texte ersetzen, manifest.json, Icons und sw.js ergänzen. -->
-<link rel="stylesheet" href="../fassung/5.3.0/design.css">
+<link rel="stylesheet" href="../fassung/5.4.0/design.css">
 <style>
   /* Nur, was zur App gehört – alles Gemeinsame kommt aus design.css */
   @media print { #app, #side, .side-shade, dialog, .fab { display: none !important; } }
@@ -32,22 +32,17 @@
 <dialog id="msg"></dialog>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 
-<script src="../fassung/5.3.0/ui.js"></script>
+<script src="../fassung/5.4.0/ui.js"></script>
 <script>
 'use strict';
 
 const APP_NAME = 'Neue App';
 const APP_VERSION = '0.1.0';
 // R-10.3: benötigte AppDesign-Fassung; ist eine andere geladen, erscheint beim Start ein Hinweis.
-const AD_NEEDED = '5.3.0';
-const adLoaded = () => ({ js: typeof AD === 'object' && typeof AD.AD_VERSION === 'string' ? AD.AD_VERSION : 'älter',
-  css: getComputedStyle(document.documentElement).getPropertyValue('--ad-version').trim().replace(/"/g, '') || 'älter' });
-setTimeout(() => {
-  const { js, css } = adLoaded();
-  if (js !== AD_NEEDED || css !== AD_NEEDED) AD.inform('Neue Version wird geladen',
-    `⚠️ ${APP_NAME} ${APP_VERSION} braucht AppDesign ${AD_NEEDED}, geladen ist ${js === css ? js : `${js} / ${css}`}.<br><br>` +
-    'Bitte die App ganz schließen und nach ein paar Minuten neu öffnen.');
-});
+const AD_NEEDED = '5.4.0';
+// seit 5.4.0 (APD-142/J-3): AD-Bean application ganz oben – prüft beim Start die Fassung, auch wenn danach im Skript ein Fehler kommt; liefert die
+// Versionszeile im Mehr-Menü und startet die App (application.launch() unten). Die Vorlage hat kein sw.js (serviceWorker: '').
+const application = AD.createApplication({ name: APP_NAME, version: APP_VERSION, requires: AD_NEEDED, serviceWorker: '' });
 
 const app = document.getElementById('app');
 const side = document.getElementById('side');
@@ -230,7 +225,7 @@ const listMenuItems = sel => [
   ...AD.measureMenuItems({ app: `${APP_NAME} ${APP_VERSION}`, elements: { kopf: '#bar', such: '#app .nb2', tag: '#app [data-day]', lkopf: '.side-head', lsuch: '.side-search' },
     scrollers: { lroll: '.side-list' } }),
   'line',
-  { note: `${APP_NAME} · Version ${APP_VERSION} · AppDesign ${adLoaded().js}`, longPress: true },
+  application.versionItem(),
 ];
 // Mehr-Menü des Eintrags: zuerst ‚Suchen‘ mit Strich darunter (R-2.3), zuletzt rot ‚Eintrag löschen‘ (erst fragen, dann löschen).
 function openMainMenu(anchor, item) {
@@ -505,7 +500,8 @@ AD.searchRegister(() => {
 
 /* ---------- Start ---------- */
 
-AD.applyTheme();
+// seit 5.4.0 (APD-142/J-3): Darstellung, Anfang der Seite und Service Worker (hier keiner) übernimmt die AD-Bean application
+application.launch();
 // Dauerhaften Speicher anfordern (einmalig, ohne Rückfrage), damit Safari die Daten nicht von selbst löscht.
 if (navigator.storage?.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {});
 // R-7.2: das iPad öffnet den zuletzt geöffneten Eintrag; im iPhone-Aufbau beginnt jedes Neuladen in der Startliste, ohne blauen Eintrag.

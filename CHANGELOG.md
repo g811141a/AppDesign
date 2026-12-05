@@ -3,6 +3,34 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.4.0 – 05.12.2026
+
+AppDesign 5.4.0 · Designrichtlinie allgemein 5.4.0 · Zusammenarbeit allgemein 3.22.0 · Reiselogbuch 3.62.0 (Fassung 5.4.0)
+
+Nebenversion: APD-142 Schritt 1 (APD-142/J-2). Möglichkeit a, Schnittstelle, ein Text zum Schließen und Namen entschieden 05.12.2026 (APD-142/J-3), Wortlaut
+Designrichtlinie 11 und 15 sowie Bau-Frage mit Ja beantwortet 05.12.2026 (APD-142/J-4), Sitzung AppDesign 0023, im Fenster – `arbeit/APD-142 0023 Klärung application.md`;
+gebaut in Sitzung AppDesign 0023 mit einem Hilfsagenten – `arbeit/APD-142 0023 Stand Hilfsagenten.md`.
+
+**APD-142 Schritt 1 – AD-Bean `application`: Versionsprüfung, Versionszeile, Start** (Blöcke APD-142/B-13, B-86 teils, B-90 und die Versionszeile aus B-64 der
+Bestandsaufnahme `arbeit/APD-142 0022 Bestandsaufnahme.md`).
+
+- **`v5/ui.js`:** neu `AD.createApplication({ name, version, built, requires, serviceWorker })` (Bereich ‚Dienste‘). Beim Anlegen prüft die Bean per `setTimeout`, ob
+  `ui.js` und `design.css` die Fassung `requires` haben; sonst das Fenster ‚Neue Version wird geladen‘ (⚠️ benötigt/geladen, ‚Bitte die App ganz schließen (vom unteren
+  Rand nach oben wischen und wegschieben) und nach ein paar Minuten neu öffnen.‘ – derselbe Text in jeder App), auch wenn danach im Skript ein Fehler auftritt.
+  Nur lesen `loaded` (`{ script, style }`) und `outdated`, Ereignis `mismatch`. `versionItem()` gibt die Versionszeile des Mehr-Menüs (langes Drücken: Messmodus),
+  `launch()` wendet die Darstellung an, setzt `history.scrollRestoration = 'manual'` und meldet den Service Worker an (nur unter https, `updateViaCache: 'none'`).
+  `navigator.storage.persist` bleibt bis zur Bean `storage` in der App. Name in `v5/schnittstelle.json`, Katalogdatei `katalog/application.js`.
+- **`vorlage/index.html`:** nutzt die Bean (`serviceWorker: ''`, die Vorlage hat kein `sw.js`), kein eigenes `adLoaded` mehr.
+- **Designrichtlinie allgemein 5.4.0** (Wortlaut freigegeben, APD-142/J-4): Abschnitt 11, Absätze ‚Service Worker‘ und ‚Versionskopplung‘; neue Zeile `application`
+  in der Liste der AD-Beans (15). Der Regelkatalog bleibt unverändert.
+- **Prüfungen:** `tests/version.mjs` – APD-142/A-1 bis APD-142/A-4 (passende Fassung ohne Hinweis; ältere `ui.js` mit wörtlichem Text auf iPad quer und iPhone hoch; nur
+  `design.css` anders; Fehler später im Skript – Hinweis trotzdem); `tests/start.mjs` und `tests/offline.mjs` – APD-142/A-5 (Darstellung, `scrollRestoration`, Anmeldung des
+  Service Workers nur unter https); `tests/pruefseite.mjs` – APD-142/A-8 (Vorlage); APD-142/A-6 (Versionszeile) und APD-142/A-7 (Liste, Katalog, Schnittstelle) in den vorhandenen Prüfungen.
+  Gegenprobe APD-142/G-1 `--gegenprobe version` (`tests/lauf.mjs`, Stelle in `checkGegenproben`) → APD-142/A-2 rot.
+- AD-Bean: `application` (neu).
+
+Usertest P-132 im Backlog des Reiselogbuchs (Reiselogbuch 3.62.0).
+
 ## 5.3.0 – 05.12.2026
 
 AppDesign 5.3.0 · Designrichtlinie allgemein 5.3.0 · Zusammenarbeit allgemein 3.22.0 · Reiselogbuch 3.61.0 (Fassung 5.2.0)

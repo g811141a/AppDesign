@@ -19,6 +19,7 @@
   "confirmPop",
   "contentUnavailableHtml",
   "createAlert",
+  "createApplication",
   "createCommands",
   "createNotice",
   "createPresentation",
