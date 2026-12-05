@@ -38,3 +38,16 @@ Dein Wunsch passt also zur **Liste** (iPhone bzw. iPad mit großer Schrift): sch
 1. RLB-134 ins Backlog übernehmen?
 2. Mit welcher Priorität?
 3. Auf welchem Gerät hast du die Quartierliste gesehen?
+
+## Entschieden (05.12.2026, im Fenster)
+
+- RLB-134 ins Backlog übernommen, **Priorität 2**, gesehen auf **iPhone und iPad** (Backlog Reiselogbuch, Commit `09f9093`).
+
+## Nächste Frage: Versuch `arbeit/APD-142/` löschen?
+
+- **Inhalt:** `app/` (index.html, manifest.json, sw.js), `basis-1/` und `basis-2/` (je probe.js, serviceworker.js), zusammen 7 Dateien und 44 KB.
+- **Wozu er diente:** Versuch in Safari für die AD-Bean `serviceworker`. V/1–V/5 sind am iPhone bestätigt, die Bean ist in 5.5.0 gebaut,
+  und P-133 ist jetzt auf iPad und iPhone ok.
+- **Verweise:** Der Kommentar in `v5/serviceworker.js` (auch in der festen Fassung 5.5.0) und der Backlog-Eintrag APD-142 nennen
+  `arbeit/APD-142/basis-2/`. Nach dem Löschen findet man die Dateien weiter im Git-Verlauf (letzter Stand Commit `d120ac0`). Den Commit nenne ich in der Übergabe.
+- **Meine Empfehlung: löschen.** Der Versuch ist abgeschlossen und am Gerät bestätigt. Für `searchfield` und `scrollanchor` (APD-142 Schritte 2 und 3) brauchen wir ihn nicht.
