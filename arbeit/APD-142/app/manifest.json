@@ -1,0 +1,9 @@
+{
+  "name": "Versuch Service Worker",
+  "short_name": "Versuch SW",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f2f7",
+  "theme_color": "#f2f2f7"
+}
