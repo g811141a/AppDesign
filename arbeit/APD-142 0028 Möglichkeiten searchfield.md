@@ -2,6 +2,8 @@
 
 **Stand 05.12.2026** · Sitzung AppDesign 0028 · nach 0 Nr. 25. Nichts gebaut.
 
+**APD-142/J-7 (Nutzer 05.12.2026, im Fenster): Möglichkeit a** – eine Bean für Suchzeile und Trefferführung.
+
 ## 1. Was heute wo steht (gelesen in dieser Sitzung)
 
 | Teil | Reiselogbuch `index.html` (3.63.0) | Vorlage `vorlage/index.html` | `v5/ui.js` / `design.css` (5.5.0) |
