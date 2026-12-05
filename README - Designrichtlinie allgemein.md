@@ -1,6 +1,6 @@
 # Designrichtlinie allgemein
 
-**Version 5.3.0** · Stand 05.12.2026
+**Version 5.4.0** · Stand 05.12.2026
 
 Allgemeine Gestaltungs- und Bedienregeln für alle Web-Apps von g811141a auf iPad und iPhone. Die Datei liegt im Design-Repo
 **AppDesign** (g811141a/AppDesign); ihre Versionsnummer ist die des Repos. Die Komponenten sind dort einmal programmiert und
@@ -399,13 +399,16 @@ Body = Grundgröße der Stufe (14 … 53). Zeilenabstände und Werte wörtlich a
   nach einem Neustart sofort da. Das Netz wird höchstens 3 s abgewartet, dann kommt die App aus dem Speicher (sonst bliebe die
   Seite bei schlechtem oder abgeschaltetem Netz weiß); die feste Fassung (unveränderlich) zuerst aus dem Speicher; ohne Netz unter
   anderer Adresse geöffnet → die gespeicherte App; beim Einrichten alle Dateien frisch holen. Der Service Worker meldet der Seite,
-  ob die App offline arbeitet (`{ netz: 'aus' | 'an' }`, 15.20). Regel R-1.5.
+  ob die App offline arbeitet (`{ netz: 'aus' | 'an' }`, 15.20). **Angemeldet wird er beim Start von der AD-Bean `application` (`launch()`, nur
+  unter https).** Regel R-1.5.
 - **Versionskopplung App ↔ AppDesign** (R-10.3): `ui.js` und `design.css` kommen aus der festen Fassung der App,
   `../AppDesign/fassung/X.Y.Z/` – in `index.html` und in der Dateiliste von `sw.js`, ohne Versionsanhang (der Pfad enthält die
   Version; kein alter Zwischenspeicher). Eine neue AppDesign-Version ändert die App nicht. `ui.js` nennt ihre Version in
-  `AD_VERSION`, `design.css` in `--ad-version`; die App nennt die benötigte in `AD_NEEDED` und zeigt beim Start ein kleines Fenster
-  ‚Neue Version wird geladen‘ (⚠️ benötigt/geladen, ‚App ganz schließen und nach ein paar Minuten neu öffnen‘), wenn eine andere
-  Fassung geladen ist (z. B. GitHub Pages noch nicht fertig). Die Versionszeile im Mehr-Menü nennt auch ‚AppDesign X.Y.Z‘.
+  `AD_VERSION`, `design.css` in `--ad-version`; die App nennt die benötigte in `AD_NEEDED` und legt **ganz oben im Skript die AD-Bean
+  `application`** an (15). Sie zeigt beim Start ein kleines Fenster ‚Neue Version wird geladen‘ (⚠️ benötigt/geladen, ‚Bitte die App ganz
+  schließen (vom unteren Rand nach oben wischen und wegschieben) und nach ein paar Minuten neu öffnen.‘ – derselbe Text in jeder App), wenn
+  eine andere Fassung geladen ist (z. B. GitHub Pages noch nicht fertig), **auch wenn danach im Skript ein Fehler auftritt**. Die Versionszeile
+  im Mehr-Menü (`versionItem()`) nennt auch ‚AppDesign X.Y.Z‘.
 - **Verwendete Versionen** (R-10.4): ganz oben in der README jeder App eine Tabelle mit App, AppDesign, Designrichtlinie
   allgemein, Designrichtlinie <App> und Zusammenarbeit allgemein – je Version und Link (GitHub, Richtlinien und Bausteine aus dem
   Ordner der Fassung). Dieselben Versionen nennen die Versionszeile in `PROMPT.md` und der CHANGELOG-Eintrag. So ist auf GitHub
@@ -668,6 +671,7 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
 | `recentlydeleted` | Inhalt | `AD.createRecentlydeleted(root, …)` | `data` (Pflicht, Funktion → Daten der App) · `list` (Pflicht, Feld der Liste, z. B. `'trips'`) · `field` (`'recentlyDeleted'`) · `days` (30) · `nouns` (`[Einzahl, Mehrzahl, ‚Dieser …‘]`, Standard Eintrag · Einträge · Dieser Eintrag) · `label` (Titel der Kachel) · `detail` (Zeile darunter, `''`) · `question` (Text der Abfrage beim endgültigen Löschen) | `items` | `remove(item)` · `restore(id)` · `purge(id)` · `purgeAll()` · `daysLeft(id)` · `entryHtml()` · `listHtml({ current, end })` · `noticeHtml(id)` · `actions(row)` | `change` · `restore` · `purge` · `open` · `close` | R-7.10, R-4.12, R-7.8, R-1.13 | 15.24 |
 | `presentation` | Dienste | `AD.createPresentation(root)` | – | `stack` · `top` | `present(kind, content, { command, sourceItem, from, shouldDismiss, dirty, align })` · `dismiss(handle, { reason })` · `refresh()` | `change` · `reject` | R-1.4, R-1.8, R-3.3, R-4.1, R-4.9, R-4.13, R-7.3, R-8.1, R-1.13 | 15.6, 15.7, 15.9; ui.js legt die eine Bean der Seite an (`AD.presentation`) |
 | `commands` | Aktionen und Menüs | `AD.createCommands(…)` | `presentation` (`AD.presentation`, der Stapel, über den die Menüs der Kopfzeile erscheinen) · `context` (`{}`, Zustand der App, den `validate` und `execute` bekommen) | `ids` | `add(command)` · `menu(id, children, { label, icon })` · `execute(id, ctx)` · `validate(id, ctx)` · `revalidate(id)` · `items(id, { place, ctx })` · `toolbar(element, ids, { label })` | `change` · `execute` | R-3.8, R-4.1, R-4.10, R-4.12, R-7.8, R-1.13 | 15.3, 15.6 |
+| `application` | Dienste | `AD.createApplication({ … })` | `name` (Pflicht) · `version` (Pflicht) · `built` (`''`, leer = ohne ‚erstellt am‘) · `requires` (Pflicht, benötigte AppDesign-Fassung) · `serviceWorker` (`'sw.js'`, `''` = keiner) | `loaded` · `outdated` | `launch()` · `versionItem()` | `mismatch` | R-10.3, R-1.5, R-1.13 | 11 |
 
 ### 15.1 Schwebende Schaltfläche
 - **Apple:** [HIG – Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)

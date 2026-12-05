@@ -807,7 +807,7 @@ function checkDrafts(appDir, { ad, kat, index, listed, built }) {
 // (doku-regeln der App). Gegenprobe: PRUEF_GEGENPROBE=schema:APD-153/T-2 benennt die Stelle von wischen:W-97 um (lauf.mjs --gegenprobe schema).
 export async function checkGegenproben(appDir, gp = process.env.PRUEF_GEGENPROBE === 'schema:APD-153/T-2') {
   const errors = [], ad = new URL('../AppDesign/', appDir), V = arbeitsOrdner(ad);
-  const [ablauf, hig, presentation, pruefseite, schnittstelle] = await Promise.all(['./ablauf.mjs', './hig.mjs', './presentation.mjs', './pruefseite.mjs', './schnittstelle.mjs'].map(m => import(m)));
+  const [ablauf, hig, presentation, pruefseite, schnittstelle, version] = await Promise.all(['./ablauf.mjs', './hig.mjs', './presentation.mjs', './pruefseite.mjs', './schnittstelle.mjs', './version.mjs'].map(m => import(m)));
   const stellen = [];   // [Tabelle, Fall, Datei, Stelle (Text oder RegExp)]
   for (const [fall, [datei, alt]] of Object.entries(ablauf.WISCH_GEGENPROBEN)) stellen.push(['WISCH_GEGENPROBEN', fall, datei, alt]);
   for (const [fall, [alt]] of Object.entries(ablauf.ZULETZT_GEGENPROBEN)) stellen.push(['ZULETZT_GEGENPROBEN', fall, 'ui.js', alt]);
@@ -817,6 +817,7 @@ export async function checkGegenproben(appDir, gp = process.env.PRUEF_GEGENPROBE
   for (const [fall, g] of Object.entries(presentation.GEGENPROBEN_PRESENTATION)) for (const [alt] of g.ersetze) stellen.push(['GEGENPROBEN_PRESENTATION', fall, 'ui.js', alt]);
   for (const [teil, t] of Object.entries(pruefseite.GEGENPROBEN_PRUEFSEITE)) for (const [fall, g] of Object.entries(t)) for (const [alt] of g.ersetze || []) stellen.push(['GEGENPROBEN_PRUEFSEITE', `${teil}:${fall}`, 'ui.js', alt]);
   stellen.push(['GEGENPROBEN_SCHNITTSTELLE', 'fehlt', 'ui.js', schnittstelle.INTERFACE_MISSING_LINE]);
+  for (const [fall, g] of Object.entries(version.GEGENPROBEN_VERSION)) for (const [alt] of g.ersetze) stellen.push(['GEGENPROBEN_VERSION', fall, 'ui.js', alt]);   // seit 5.4.0 (APD-142/G-1)
   const texte = {};
   const text = datei => texte[datei] ??= (() => { let t = readFileSync(new URL(`${V}/${datei}`, ad), 'utf8');
     if (gp && datei === 'ui.js') t = t.replace(ablauf.WISCH_GEGENPROBEN['W-97'][1], 'gap: 11, rand: 11,');   // Gegenprobe: die Stelle von W-97 umbenannt

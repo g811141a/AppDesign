@@ -5,11 +5,23 @@
 // (design.css) der Fassung; Cache-Name in sw.js mit der App-Version. checkFassungen: Prüfsummen (fassung/PRUEFSUMMEN) –
 // keine Datei geändert, keine fehlt, keine dazu; der Arbeitsstand vN/ und tests/ = neueste Fassung (APD-5/D-5). Seit 4.14.1 mit dem Richtlinien-Text.
 // Mit einer Seite (page) zusätzlich: Hinweis beim Start bei einer älteren ui.js; kein Abruf aus dem Arbeitsstand vN/ (APD-5/D-3).
+// Seit 5.4.0 (APD-142 Schritt 1, AD-Bean application; Testfall-Liste arbeit/APD-142 0023 Klärung application.md Abschnitt 5): die App legt die Bean
+// direkt nach AD_NEEDED an (ganz oben im Skript, Designrichtlinie 11); APD-142/A-1 passende Fassung: kein Hinweis, application.outdated falsch ·
+// APD-142/A-2 ältere ui.js (0.0.0), iPad quer und iPhone hoch: Fenster ‚Neue Version wird geladen‘, Text wörtlich (App, Version, benötigt, geladen) ·
+// APD-142/A-3 nur design.css anders: ‚geladen ist <Fassung> / 0.0.0‘ · APD-142/A-4 ältere ui.js und ein Fehler später im Skript der App: der Hinweis
+// erscheint trotzdem. Gegenprobe APD-142/G-1 (lauf.mjs --gegenprobe version, PRUEF_GEGENPROBE=version:<fall>): die Bean prüft nicht → A-2 rot.
 // Einbinden im Prüfskript der App (Repo-Ordner der App, AppDesign daneben):
 //   import { checkVersions } from '../../AppDesign/fassung/4.14.0/tests/version.mjs';
 //   const fehler = await checkVersions(new URL('..', import.meta.url), browser);   // [] = alles richtig
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { ANSICHTEN } from './pruefe.mjs';
+
+// Gegenproben (seit 5.4.0, APD-142/G-1): Fehler per Textersetzung in der ui.js, die die Seite bekommt; checkGegenproben (doku.mjs) prüft, dass die Stelle
+// genau einmal in vN/ui.js steht.
+export const GEGENPROBEN_VERSION = {
+  pruefung: { was: 'APD-142/G-1: die Bean application prüft die Fassung nicht', ersetze: [['    if (!anders(l)) return;\n', '    return;\n']], zeichen: /APD-142\/A-2 /u },
+};
 
 export const vergleiche = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; };
 const hash = buf => createHash('sha256').update(buf).digest('hex');
@@ -109,16 +121,62 @@ export async function checkVersions(appDir, browser = null) {
   }
   if (app && !sw.includes(`-${app}'`)) E(`Cache-Name in sw.js passt nicht zur App-Version ${app}`);
   errors.push(...checkFassungen(ad));
+  // APD-142 (seit 5.4.0): die AD-Bean application steht direkt nach AD_NEEDED – nur Kommentare dazwischen (ganz oben im Skript, Designrichtlinie 11)
+  const nach = html.split(/^const AD_NEEDED = '[\d.]+';[^\n]*\n/m)[1] ?? '';
+  const anlegen = nach.match(/^(?:\s*\/\/[^\n]*\n|\s*\n)*\s*const (\w+) = AD\.createApplication\(\{\s*name:\s*(?:'([^']*)'|(\w+))/);
+  if (!anlegen) E('APD-142 index.html legt die AD-Bean application nicht direkt nach AD_NEEDED an (const … = AD.createApplication({ name: … }), ganz oben im Skript – Designrichtlinie 11)');
+  const appName = anlegen?.[2] ?? html.match(new RegExp(`const ${anlegen?.[3] || 'APP_NAME'} = '([^']*)'`))?.[1], beanName = anlegen?.[1] || 'application';
   if (browser && needed && existsSync(fdir)) {
-    const ui = readFileSync(new URL('ui.js', fdir), 'utf8');
+    let ui = readFileSync(new URL('ui.js', fdir), 'utf8');
+    const css = readFileSync(new URL('design.css', fdir), 'utf8');
+    // Gegenprobe APD-142/G-1: eine Stelle, die nicht genau einmal vorkommt, ist ein Fehler (die Gegenprobe wäre sonst wertlos)
+    const gpName = (process.env.PRUEF_GEGENPROBE || '').match(/^version:(\w+)$/)?.[1] || '', gp = gpName ? GEGENPROBEN_VERSION[gpName] : null;
+    if (gpName && !gp) E(`unbekannte Gegenprobe ‚${gpName}‘`);
+    for (const [alt, neu] of gp?.ersetze || []) {
+      const n = ui.split(alt).length - 1;
+      if (n !== 1) E(`Gegenprobe ${gpName}: Stelle ‚${alt.trim().slice(0, 60)}‘ steht ${n}-mal in ui.js der Fassung`); else ui = ui.replace(alt, () => neu);
+    }
+    const uiAlt = ui.replace(/const AD_VERSION = '[\d.]+';/, "const AD_VERSION = '0.0.0';"), cssAlt = css.replace(/--ad-version:\s*"[\d.]+"/, '--ad-version: "0.0.0"');
+    const SCHLIESSEN = 'Bitte die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und nach ein paar Minuten neu öffnen.';
+    const soll = geladen => `⚠️ ${appName} ${app} braucht AppDesign ${needed}, geladen ist ${geladen}.<br><br>${SCHLIESSEN}`;
+    const hinweis = p => p.evaluate(() => { const m = document.querySelector('#msg[open]'); return m ? { titel: m.querySelector('#msgTitel')?.textContent || '', text: m.querySelector('#msgText')?.innerHTML || '' } : null; });
+    // Seite mit untergeschobener ui.js bzw. design.css (und auf Wunsch einem Fehler im Skript der App gleich nach dem Anlegen der Bean)
+    const seite = async (ansicht, { js = ui, style = css, fehler = false } = {}) => {
+      const p = await browser.newPage({ ...ANSICHTEN[ansicht] });
+      p.fehler = []; p.on('pageerror', e => p.fehler.push(e.message));
+      await p.route(/AppDesign\/fassung\/[\d.]+\/ui\.js/, r => r.fulfill({ contentType: 'text/javascript', body: js }));
+      await p.route(/AppDesign\/fassung\/[\d.]+\/design\.css/, r => r.fulfill({ contentType: 'text/css', body: style }));
+      if (fehler) await p.route(u => /\/index\.html$/.test(u.pathname), r => r.fulfill({ contentType: 'text/html; charset=utf-8',
+        body: html.replace(/(AD\.createApplication\([^\n]*\n)/, "$1throw new Error('Prüfung APD-142/A-4: Fehler später im Skript');\n") }));
+      await p.goto(new URL('index.html', appDir).href);
+      await p.waitForFunction(() => document.querySelector('#msg[open]'), null, { timeout: 2000 }).catch(() => {});
+      await p.waitForTimeout(200);
+      return p;
+    };
     // Ältere ui.js simulieren: beim Start muss der Hinweis erscheinen. Seit 5.0.0 (APD-145) mit der Version 0.0.0 statt ohne AD_VERSION – im
     // Namensraum AD fiele ohne die Bindung AD.AD_VERSION selbst aus (Fehler beim Lesen statt ‚älter‘).
-    const p = await browser.newPage();
-    await p.route(/AppDesign\/fassung\/[\d.]+\/ui\.js/, async r => r.fulfill({ contentType: 'text/javascript', body: ui.replace(/const AD_VERSION = '[\d.]+';/, "const AD_VERSION = '0.0.0';") }));
-    await p.goto(new URL('index.html', appDir).href); await p.waitForTimeout(400);
-    const t = await p.evaluate(() => document.querySelector('#msg[open]')?.textContent || '');
-    if (!/AppDesign/.test(t) || !/neu öffnen/.test(t)) E('kein Hinweis beim Start, obwohl eine ältere AppDesign-Fassung geladen ist');
-    await p.close();
+    // APD-142/A-2 (seit 5.4.0): iPad quer und iPhone hoch, Titel und Text wörtlich, application.outdated wahr, loaded { script: 0.0.0, style: Fassung }
+    for (const ansicht of ['iPad quer', 'iPhone hoch']) {
+      const p = await seite(ansicht, { js: uiAlt });
+      const h = await hinweis(p);
+      if (!h) E(`APD-142/A-2 ${ansicht}: kein Hinweis beim Start, obwohl eine ältere AppDesign-Fassung geladen ist`);
+      else {
+        if (h.titel !== 'Neue Version wird geladen') E(`APD-142/A-2 ${ansicht}: Titel des Hinweises ‚${h.titel}‘ statt ‚Neue Version wird geladen‘`);
+        if (h.text !== soll(`0.0.0 / ${needed}`)) E(`APD-142/A-2 ${ansicht}: Text des Hinweises ‚${h.text}‘ statt ‚${soll(`0.0.0 / ${needed}`)}‘`);
+      }
+      const b = await p.evaluate(n => { try { const a = eval(n); return { outdated: a.outdated, loaded: a.loaded }; } catch (e) { return { fehler: e.message }; } }, beanName);
+      if (b.outdated !== true || JSON.stringify(b.loaded) !== JSON.stringify({ script: '0.0.0', style: needed })) E(`APD-142/A-2 ${ansicht}: ${beanName}.outdated bzw. .loaded ${JSON.stringify(b)} statt true bzw. { script: '0.0.0', style: '${needed}' }`);
+      await p.close();
+    }
+    // APD-142/A-3 (seit 5.4.0): nur design.css anders – der Hinweis nennt beide Fassungen
+    { const p = await seite('iPad quer', { style: cssAlt }), h = await hinweis(p);
+      if (h?.text !== soll(`${needed} / 0.0.0`)) E(`APD-142/A-3 nur design.css anders: Hinweis ‚${h?.text ?? 'keiner'}‘ statt ‚${soll(`${needed} / 0.0.0`)}‘`);
+      await p.close(); }
+    // APD-142/A-4 (seit 5.4.0): ältere ui.js und ein Fehler im Skript der App gleich nach dem Anlegen der Bean – der Hinweis erscheint trotzdem
+    { const p = await seite('iPad quer', { js: uiAlt, fehler: true }), h = await hinweis(p);
+      if (h?.text !== soll(`0.0.0 / ${needed}`)) E(`APD-142/A-4 Fehler später im Skript: Hinweis ‚${h?.text ?? 'keiner'}‘ statt ‚${soll(`0.0.0 / ${needed}`)}‘`);
+      if (!p.fehler.some(f => f.includes('APD-142/A-4'))) E('APD-142/A-4 der eingeschleuste Fehler im Skript der App trat nicht auf – der Fall prüft nichts');
+      await p.close(); }
     // Frische Seite (WebKit nähme sonst die untergeschobene alte ui.js aus dem Zwischenspeicher). APD-5/D-3: ein geänderter
     // Arbeitsstand vN/ (andere Schaltfläche, Skriptfehler) darf die App nicht erreichen – sie ruft vN/ gar nicht ab.
     const q = await browser.newPage(), v4 = [], fehler = [];
@@ -129,6 +187,9 @@ export async function checkVersions(appDir, browser = null) {
     if (await q.evaluate(() => /AppDesign/.test(document.querySelector('#msg[open]')?.textContent || ''))) E('Hinweis erscheint, obwohl die passende Fassung geladen ist');
     const geladen = await q.evaluate(() => typeof AD.AD_VERSION === 'string' ? AD.AD_VERSION : '');
     if (geladen !== needed) E(`geladen ist AppDesign ${geladen || '–'} statt der Fassung ${needed}`);
+    // APD-142/A-1 (seit 5.4.0): passende Fassung – application.outdated falsch, loaded = Fassung
+    const a1 = await q.evaluate(n => { try { const a = eval(n); return { outdated: a.outdated, loaded: a.loaded }; } catch (e) { return { fehler: e.message }; } }, beanName);
+    if (a1.outdated !== false || JSON.stringify(a1.loaded) !== JSON.stringify({ script: needed, style: needed })) E(`APD-142/A-1 passende Fassung: ${beanName}.outdated bzw. .loaded ${JSON.stringify(a1)} statt false bzw. { script: '${needed}', style: '${needed}' }`);
     if (v4.length) E(`die App ruft den Arbeitsstand vN/ ab (${v4.map(u => u.split('/AppDesign/')[1]).join(', ')}) – eine neue AppDesign-Version würde sie ändern (APD-5/D-3)`);
     if (fehler.length) E(`Skriptfehler beim Start: ${fehler.join('; ')}`);
     await q.close();
