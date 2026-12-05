@@ -20,14 +20,31 @@
 // unter https (Ursprung https://offline.test/, Dateien über p.route) genau eine Anmeldung von sw.js mit updateViaCache 'none', unter http (der eigene
 // Webserver) keine. Aufgezeichnet wird nur der Aufruf von register (kein echter Service Worker); die Ansichten melden ihn wie bisher selbst an,
 // weil der Webserver http spricht.
+// Seit 5.5.0 (APD-142, AD-Bean serviceworker; Testfall-Liste arbeit/APD-142 0025 Muster serviceworker.md Abschnitt 6): APD-6/F-1 bis F-17 laufen unverändert gegen
+// die sw.js mit 5 Zeilen (APD-142/S-3), dazu
+//   APD-142/S-4 je Ansicht: nach dem Einrichten liegt genau ein Speicher (CACHE) mit genau stored der Bean – die Dateien der App, ui.js und design.css der
+//       eigenen Fassung; stored liest die Prüfung aus der Bean selbst (sw.js und serviceworker.js der Fassung in node:vm), timeout 3000
+//   APD-142/S-5 einmal: Update auf eine neue Fassung – der Webserver liefert sw.js und index.html danach mit der Fassung B (9.9.9, Dateien der eigenen Fassung
+//       mit Version B) und einem neuen Cache-Namen; ein Abruf über den alten Service Worker hängt, bis der neue die Seite steuert, und kommt dann an
+//       (später Abruf); danach nur der neue Speicher, ohne Netz ui.js aus B
+//   Gegenprobe APD-142/S-6 (lauf.mjs --gegenprobe offline, PRUEF_GEGENPROBE=offline:S-6): sw.js bindet eine fehlende serviceworker.js ein → kein Service Worker → rot
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { basename, join, extname } from 'node:path';
 import { warteBis } from './pruefe.mjs';
 const RUHE = '!document.getAnimations().some(a => a.playState === "running")';
 // nach dem Drehen: neue Breite, keine Bewegung und mindestens drei Bilder seitdem (resize-Ereignis und das Platzieren im nächsten Bild sind durch)
 const GEDREHT = w => `innerWidth === ${w} && ${RUHE} && (window.__gedreht = (window.__gedreht || 0) + 1) > 3`;
+
+// Gegenproben (seit 5.5.0, APD-142/S-6): Fehler in der sw.js, die der Webserver liefert – ohne Stelle in vN/
+export const GEGENPROBEN_OFFLINE = {
+  'S-6': { was: 'APD-142/S-6: sw.js bindet eine fehlende serviceworker.js ein', zeichen: /R-1\.5 .*: kein Service Worker – /u },
+};
+// Fassung B des Updates (APD-142/S-5): die Dateien der eigenen Fassung mit dieser Version
+const FASSUNG_B = '9.9.9';
 
 const TYP = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
 
@@ -36,16 +53,40 @@ export async function checkOffline(appDir, browser, { ansichten, grenze = 4500, 
   const wurzel = fileURLToPath(new URL('..', appDir)), repo = basename(fileURLToPath(appDir));
   let netz = 'an';
   const offen = new Set();
+  // APD-142/S-5: update = { A, cache } → sw.js und index.html mit Fassung B; halten = Abrufe, die warten, bis loslassen() sie beantwortet
+  let update = null, halten = null;
+  const gehalten = [];
+  const gpFall = (process.env.PRUEF_GEGENPROBE || '').match(/^offline:(.+)$/)?.[1] || '';
+  if (gpFall && !GEGENPROBEN_OFFLINE[gpFall]) errors.push(`R-1.5 unbekannte Gegenprobe ‚${gpFall}‘`);
+  const antworte = async (req, res) => {
+    const url = new URL(req.url, 'http://x');
+    let pfad = decodeURIComponent(url.pathname);
+    if (pfad.endsWith('/')) pfad += 'index.html';
+    try {
+      const appDatei = pfad === `/${repo}/sw.js` || pfad === `/${repo}/index.html`;
+      // Fassung B: dieselben Dateien wie die eigene Fassung A, mit der Version B
+      if (update && pfad.startsWith(`/AppDesign/fassung/${FASSUNG_B}/`)) pfad = pfad.replace(`/fassung/${FASSUNG_B}/`, `/fassung/${update.A}/`);
+      const datei = join(wurzel, pfad);
+      if (!datei.startsWith(wurzel)) throw new Error('außerhalb');
+      let body = await readFile(datei);
+      if (update && (appDatei || pfad.startsWith(`/AppDesign/fassung/${update.A}/`) && url.pathname.includes(`/fassung/${FASSUNG_B}/`))) {
+        const A = update.A.replace(/\./g, '\\.');
+        body = String(body).replace(new RegExp(`fassung/${A}/`, 'g'), `fassung/${FASSUNG_B}/`).replace(new RegExp(`const AD_NEEDED = '${A}';`), `const AD_NEEDED = '${FASSUNG_B}';`)
+          .replace(new RegExp(`const AD_VERSION = '${A}';`), `const AD_VERSION = '${FASSUNG_B}';`).replace(new RegExp(`--ad-version: "${A}";`), `--ad-version: "${FASSUNG_B}";`)
+          .replace(/const CACHE = '([^']*)';/, `const CACHE = '${update.cache}';`);
+      }
+      // Gegenprobe APD-142/S-6: sw.js bindet eine fehlende Datei ein
+      if (gpFall === 'S-6' && pfad === `/${repo}/sw.js`) body = String(body).replace("'serviceworker.js'", "'serviceworker-fehlt.js'");
+      res.writeHead(200, { 'content-type': TYP[extname(datei)] || 'application/octet-stream', 'cache-control': 'no-cache' }).end(body);
+    } catch { res.writeHead(404).end(); }
+  };
   const server = createServer(async (req, res) => {
     if (netz === 'aus') return req.socket.destroy();
     if (netz === 'haengt') { offen.add(res); return; }
-    const pfad = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-    try {
-      const datei = join(wurzel, pfad.endsWith('/') ? pfad + 'index.html' : pfad);
-      if (!datei.startsWith(wurzel)) throw new Error('außerhalb');
-      res.writeHead(200, { 'content-type': TYP[extname(datei)] || 'application/octet-stream', 'cache-control': 'no-cache' }).end(await readFile(datei));
-    } catch { res.writeHead(404).end(); }
+    if (halten?.test(req.url)) { gehalten.push([req, res]); return; }
+    await antworte(req, res);
   });
+  const loslassen = async () => { halten = null; for (const [q, r] of gehalten.splice(0)) await antworte(q, r); };
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const basis = `http://127.0.0.1:${server.address().port}/${repo}/`;
   // Jede Abfrage höchstens 0,5 s: solange die Seite auf das Netz wartet, kehrt evaluate nicht zurück.
@@ -203,8 +244,104 @@ export async function checkOffline(appDir, browser, { ansichten, grenze = 4500, 
     }
   }
   const speicherWeg = p => Promise.race([p.evaluate(async () => (await caches.keys()).length === 0).catch(() => true), new Promise(r => setTimeout(() => r(true), 3000))]);
+  // Speicher des Service Workers: { Name: [Pfade, sortiert] } (APD-142/S-4, S-5)
+  const speicher = p => Promise.race([p.evaluate(async () => { const r = {}; for (const k of await caches.keys()) r[k] = (await (await caches.open(k)).keys()).map(q => new URL(q.url).pathname).sort(); return r; })
+    .catch(e => ({ fehler: e.message })), new Promise(r => setTimeout(() => r({ fehler: 'keine Antwort in 3 s' }), 3000))]);
+  // APD-142/S-4: die Bean, wie sw.js sie anlegt – sw.js mit serviceworker.js ihrer Fassung in node:vm (ohne Ereignisse); liefert Argumente, stored, timeout
+  const swUrl = new URL('sw.js', basis), swText = readFileSync(join(wurzel, repo, 'sw.js'), 'utf8');
+  const bean = (() => {
+    const ctx = { URL, console, setTimeout, self: { location: swUrl, addEventListener() {}, skipWaiting() {}, clients: {} } };
+    ctx.importScripts = (...u) => { for (const f of u) runInNewContext(readFileSync(join(wurzel, decodeURIComponent(new URL(f, swUrl).pathname)), 'utf8'), ctx, { filename: f }); };
+    try {
+      runInNewContext(swText.replace(/AD\.createServiceWorker\(/, 'globalThis.__bean = ((f, o) => (globalThis.__args = o, f(o)))(AD.createServiceWorker, '), ctx, { filename: 'sw.js' });
+      return { args: ctx.__args, stored: [...(ctx.__bean?.stored || [])], timeout: ctx.__bean?.timeout };
+    } catch (e) { return { fehler: e.message }; }
+  })();
+  // APD-142/S-5 (ohne Browser): der späte Abruf mit der echten Bean in node:vm, Schritt für Schritt – im Browser lässt er sich nicht sicher nachstellen (Chromium
+  // wartet mit dem Wechsel, bis der alte Service Worker keinen Abruf mehr offen hat, und beendet ihn danach; das Rennen aus 0024 ist eine Frage von Millisekunden).
+  // Der alte Service Worker bekommt einen Abruf; während er auf das Netz wartet, löscht der neue den alten Speicher (activate); dann kommt die Antwort – der
+  // alte Speicher darf nicht wieder entstehen.
+  async function spaeterAbruf() {
+    const namen = new Map(), handler = {};
+    const cacheObj = () => ({ put: async () => {}, match: async () => undefined, keys: async () => [], addAll: async () => {} });
+    const caches = { has: async n => namen.has(n), open: async n => { if (!namen.has(n)) namen.set(n, cacheObj()); return namen.get(n); }, delete: async n => namen.delete(n),
+      keys: async () => [...namen.keys()], match: async () => undefined };
+    let antwort; const netzAbruf = new Promise(r => { antwort = r; });
+    const ctx = { URL, console, caches, fetch: () => netzAbruf, setTimeout: () => 0, Request: class { constructor(u) { this.url = u; } },
+      self: { location: swUrl, addEventListener: (t, f) => { handler[t] = f; }, skipWaiting() {}, clients: { matchAll: async () => [], claim: async () => {} } } };
+    ctx.importScripts = (...u) => { for (const f of u) runInNewContext(readFileSync(join(wurzel, decodeURIComponent(new URL(f, swUrl).pathname)), 'utf8'), ctx, { filename: f }); };
+    try { runInNewContext(swText, ctx, { filename: 'sw.js' }); } catch (e) { return E(`APD-142/S-5 später Abruf: sw.js lässt sich nicht lesen – ${e.message}`); }
+    const alt = bean.args?.cache;
+    await caches.open(alt);
+    let geantwortet = null;
+    handler.fetch?.({ request: { method: 'GET', url: new URL('manifest.json?spaet=1', swUrl).href, mode: 'cors' }, respondWith: p => { geantwortet = p; } });
+    if (!geantwortet) return E('APD-142/S-5 später Abruf: der Service Worker beantwortet den Abruf nicht');
+    await caches.delete(alt);   // activate des neuen Service Workers
+    antwort({ ok: true, clone() { return this; } });
+    await geantwortet;
+    for (let i = 0; i < 10; i++) await new Promise(r => setImmediate(r));
+    if (namen.has(alt)) E(`APD-142/S-5 später Abruf: der alte Service Worker legt die Antwort in seinen schon gelöschten Speicher ${alt} und legt ihn damit neu an (vor put caches.has prüfen)`);
+  }
+  // APD-142/S-4 (ohne Browser): stored = files der App, ui.js und design.css der eigenen Fassung; timeout 3000
+  let sollS4 = null;
+  if (bean.fehler) E(`APD-142/S-4 sw.js mit serviceworker.js der Fassung lässt sich nicht lesen: ${bean.fehler}`);
+  else {
+    const f = bean.args?.fassung || '', erwartet = [...(bean.args?.files || []), f + 'ui.js', f + 'design.css'].sort();
+    if (JSON.stringify([...bean.stored].sort()) !== JSON.stringify(erwartet)) E(`APD-142/S-4 stored der Bean ${JSON.stringify(bean.stored)} statt files, ui.js und design.css der eigenen Fassung ${JSON.stringify(erwartet)}`);
+    if (bean.timeout !== 3000) E(`APD-142/S-4 timeout der Bean ${bean.timeout} statt 3000`);
+    sollS4 = [...new Set(bean.stored.map(x => decodeURIComponent(new URL(x, swUrl).pathname)))].sort();
+  }
+  // APD-142/S-5: Update auf eine neue Fassung – einmal, in der ersten Ansicht. Bis loslassen() hängt ein Abruf über den alten Service Worker (später Abruf);
+  // er kommt an, nachdem der neue die Seite übernommen und den alten Speicher gelöscht hat. Danach darf nur der neue Speicher stehen (der alte Service Worker
+  // legt seinen gelöschten Speicher nicht neu an), und ohne Netz kommt ui.js aus B.
+  async function aktualisieren() {
+    const A = swText.match(/const AD_FASSUNG = '[^']*fassung\/([\d.]+)\/';/)?.[1], alt = bean.args?.cache, neu = `${alt}-update`;
+    if (!A || !alt) return E('APD-142/S-5 sw.js ohne AD_FASSUNG bzw. Cache-Namen – Update nicht prüfbar');
+    const c = await browser.newContext({ ...Object.values(ansichten)[0], serviceWorkers: 'allow' }), p = await c.newPage();
+    try {
+      await p.goto(basis);
+      const sw = await p.evaluate(async () => {
+        await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
+        await Promise.race([navigator.serviceWorker.ready, new Promise((_, x) => setTimeout(() => x(new Error('kein Service Worker nach 10 s')), 10000))]);
+        return 'ok';
+      }).catch(e => e.message);
+      if (sw !== 'ok') return E(`APD-142/S-5: kein Service Worker – ${sw}`);
+      await p.reload(); await wartet(p, 3000);
+      if (!(await p.evaluate(() => !!navigator.serviceWorker.controller))) return E('APD-142/S-5 vor dem Update steuert der Service Worker die Seite nicht');
+      // ab jetzt Fassung B; der späte Abruf hängt am Webserver
+      update = { A, cache: neu }; halten = /\/manifest\.json\?spaet=1$/;
+      await p.evaluate(() => { window.__spaet = fetch('manifest.json?spaet=1').then(r => r.status, e => 'Fehler: ' + e.message); });
+      for (let i = 0; i < 30 && !gehalten.length; i++) await p.waitForTimeout(50);
+      if (!gehalten.length) E('APD-142/S-5 der späte Abruf kam nicht am Webserver an – der Fall prüft den alten Speicher nicht');
+      const t0 = Date.now();
+      const gewechselt = await p.evaluate(async () => {
+        const wechsel = new Promise(r => navigator.serviceWorker.addEventListener('controllerchange', () => r(true), { once: true }));
+        await (await navigator.serviceWorker.getRegistration()).update();
+        return Promise.race([wechsel, new Promise(r => setTimeout(() => r(false), 10000))]);
+      }).catch(e => 'Fehler: ' + e.message);
+      log('S-5 Update', gewechselt, Date.now() - t0, 'ms');
+      await loslassen();
+      if (gewechselt !== true) return E(`APD-142/S-5 nach dem Update steuert der neue Service Worker die Seite nicht (${gewechselt === false ? 'kein Wechsel in 10 s' : gewechselt})`);
+      const spaet = await Promise.race([p.evaluate(() => window.__spaet), new Promise(r => setTimeout(() => r('keine Antwort in 5 s'), 5000))]);
+      if (spaet !== 200) E(`APD-142/S-5 der späte Abruf über den alten Service Worker endete mit ${spaet} statt 200`);
+      // der alte Service Worker legt die späte Antwort nicht mehr ab: nach einer Pause nur der neue Speicher
+      await p.waitForTimeout(1000);
+      let sp = {};
+      for (let i = 0; i < 20; i++) { sp = await speicher(p); if (!sp.fehler && Object.keys(sp).join() === neu) break; await p.waitForTimeout(100); }
+      if (sp.fehler || Object.keys(sp).join() !== neu) E(`APD-142/S-5 nach dem Update ${sp.fehler ? `Speicher nicht lesbar (${sp.fehler})` : `die Speicher ${Object.keys(sp).join(', ') || 'keine'}`} statt nur ${neu}`);
+      else if (!sp[neu].includes(`/AppDesign/fassung/${FASSUNG_B}/ui.js`)) E(`APD-142/S-5 im neuen Speicher fehlt ui.js der Fassung ${FASSUNG_B}: ${sp[neu].join(', ')}`);
+      // ohne Netz: die App kommt aus dem neuen Speicher, mit ui.js aus B
+      netz = 'aus';
+      await p.evaluate(u => { window.__alteSeite = true; location.href = u; }, basis).catch(() => {});
+      if (await wartet(p, 6000) === null) E('APD-142/S-5 nach dem Update erscheint die App ohne Netz nicht (weiße Seite)');
+      else { const v = await p.evaluate(() => AD.AD_VERSION).catch(e => e.message);
+        if (v !== FASSUNG_B) E(`APD-142/S-5 nach dem Update ohne Netz ui.js ${v} statt der Fassung ${FASSUNG_B}`); }
+    } finally { netz = 'an'; update = null; await loslassen(); await c.close(); }
+  }
   try {
     await anmeldung();
+    await spaeterAbruf();
+    await aktualisieren();
     ansicht: for (const [name, a] of Object.entries(ansichten)) for (let versuch = 1; versuch <= 2; versuch++) {
       netz = 'an';
       const vorher = errors.length; let verloren = false;
@@ -217,10 +354,14 @@ export async function checkOffline(appDir, browser, { ansichten, grenze = 4500, 
           await Promise.race([navigator.serviceWorker.ready, new Promise((_, x) => setTimeout(() => x(new Error('kein Service Worker nach 10 s')), 10000))]);
           return 'ok';
         }).catch(e => e.message);
-        if (sw !== 'ok') { E(`${name}: ${sw}`); continue ansicht; }
+        if (sw !== 'ok') { E(`${name}: kein Service Worker – ${sw}`); continue ansicht; }
         await p.reload(); await wartet(p, 3000);
         if (!(await p.evaluate(() => !!navigator.serviceWorker.controller))) { E(`${name}: Service Worker steuert die App nach dem Neuladen nicht`); continue ansicht; }
         if (await speicherWeg(p)) { E(`${name}: nach der Installation ist der Speicher des Service Workers leer`); continue ansicht; }
+        // APD-142/S-4: genau ein Speicher (CACHE) mit genau stored der Bean
+        if (sollS4) { const sp = await speicher(p), k = Object.keys(sp);
+          if (sp.fehler || k.length !== 1 || k[0] !== bean.args.cache || JSON.stringify(sp[k[0]]) !== JSON.stringify(sollS4))
+            E(`APD-142/S-4 ${name}: nach dem Einrichten im Speicher ${JSON.stringify(sp)} statt genau { ${bean.args.cache}: ${JSON.stringify(sollS4)} }`); }
         for (const [fall, adresse, modus] of [['ohne Netz', basis, 'aus'], ['ohne Netz, andere Adresse (index.html?start=1)', basis + 'index.html?start=1', 'aus'], ['Netz hängt', basis, 'haengt']]) {
           netz = modus; log(name, fall, 'los');
           // Neu öffnen, ohne auf das Netz zu warten; die alte Seite ist markiert und zählt nicht (WebKit lässt sie stehen).

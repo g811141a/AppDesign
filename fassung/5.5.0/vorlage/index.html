@@ -14,7 +14,13 @@
      Teilen und Mehr, Rollbereich, ‚Nach oben / Ans Ende‘, Menüs, Kontextmenü, Löschen mit Sprechblase, Fenster, Suche, Backup und Abgleich,
      iPhone-Navigation. Daten in localStorage (neueapp.v1). Von ui.js nur AD.<Name> mit den Namen aus schnittstelle.json, Teil app (R-1.14).
      Im App-Repo liegt AppDesign daneben: ../AppDesign/fassung/X.Y.Z/… (R-10.3: ui.js und design.css aus der festen Fassung einbinden,
-     auch in sw.js, AD_NEEDED = X.Y.Z). Für eine neue App: Namen, Daten und Texte ersetzen, manifest.json, Icons und sw.js ergänzen. -->
+     AD_NEEDED = X.Y.Z). Für eine neue App: Namen, Daten und Texte ersetzen, manifest.json, Icons und sw.js ergänzen – sw.js hat 5 Zeilen
+     wie im Reiselogbuch; den gemeinsamen Teil bringt die AD-Bean serviceworker aus derselben Fassung mit (Designrichtlinie 11, 15; seit 5.5.0):
+       // Offline-Speicher der App (R-1.5): der gemeinsame Teil kommt aus der festen Fassung – AD-Bean serviceworker (Designrichtlinie 11, 15).
+       const CACHE = '<app>-X.Y.Z';
+       const AD_FASSUNG = '../AppDesign/fassung/X.Y.Z/';
+       importScripts(AD_FASSUNG + 'serviceworker.js');
+       AD.createServiceWorker({ cache: CACHE, fassung: AD_FASSUNG, files: ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-512.png'] }); -->
 <link rel="stylesheet" href="../fassung/5.5.0/design.css">
 <style>
   /* Nur, was zur App gehört – alles Gemeinsame kommt aus design.css */

@@ -10,6 +10,9 @@
 // APD-142/A-2 ältere ui.js (0.0.0), iPad quer und iPhone hoch: Fenster ‚Neue Version wird geladen‘, Text wörtlich (App, Version, benötigt, geladen) ·
 // APD-142/A-3 nur design.css anders: ‚geladen ist <Fassung> / 0.0.0‘ · APD-142/A-4 ältere ui.js und ein Fehler später im Skript der App: der Hinweis
 // erscheint trotzdem. Gegenprobe APD-142/G-1 (lauf.mjs --gegenprobe version, PRUEF_GEGENPROBE=version:<fall>): die Bean prüft nicht → APD-142/A-2 rot.
+// Seit 5.5.0 (APD-142/S-1, AD-Bean serviceworker; Testfall-Liste arbeit/APD-142 0025 Muster serviceworker.md Abschnitt 6): sw.js nennt die Fassung genau einmal in
+// AD_FASSUNG = ../AppDesign/fassung/<AD_NEEDED>/, bindet AD_FASSUNG + 'serviceworker.js' ein (fassung: AD_FASSUNG) und nennt ui.js/design.css nicht mehr;
+// serviceworker.js der Fassung hat AD_VERSION = AD_NEEDED. Gegenprobe APD-142/S-2 (lauf.mjs --gegenprobe version, PRUEF_GEGENPROBE=version:fassung).
 // Einbinden im Prüfskript der App (Repo-Ordner der App, AppDesign daneben):
 //   import { checkVersions } from '../../AppDesign/fassung/4.14.0/tests/version.mjs';
 //   const fehler = await checkVersions(new URL('..', import.meta.url), browser);   // [] = alles richtig
@@ -19,8 +22,10 @@ import { ANSICHTEN } from './pruefe.mjs';
 
 // Gegenproben (seit 5.4.0, APD-142/G-1): Fehler per Textersetzung in der ui.js, die die Seite bekommt; checkGegenproben (doku.mjs) prüft, dass die Stelle
 // genau einmal in vN/ui.js steht.
+// Seit 5.5.0 (APD-142/S-2): fassung – AD_FASSUNG in der gelesenen sw.js zeigt auf eine andere Fassung (die vorige, sonst 0.0.0); ohne Stelle in vN/ (swFassung statt ersetze).
 export const GEGENPROBEN_VERSION = {
   pruefung: { was: 'APD-142/G-1: die Bean application prüft die Fassung nicht', ersetze: [['    if (!anders(l)) return;\n', '    return;\n']], zeichen: /APD-142\/A-2 /u },
+  fassung: { was: 'APD-142/S-2: AD_FASSUNG in sw.js zeigt auf eine andere Fassung', swFassung: true, zeichen: /APD-142\/S-1 sw\.js: AD_FASSUNG /u },
 };
 
 export const vergleiche = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; };
@@ -40,6 +45,8 @@ export function fassungQuellen(ad) {
   const q = { 'design.css': `${V}/design.css`, 'ui.js': `${V}/ui.js`, ...Object.fromEntries(TEXTE.map(f => [f, f])) };
   // seit 4.64.0 (APD-135/B-4.1, R-1.14): die Schnittstellenliste gehört zur Fassung – tests/schnittstelle.mjs liest sie neben ui.js
   if (existsSync(new URL(`${V}/schnittstelle.json`, ad))) q['schnittstelle.json'] = `${V}/schnittstelle.json`;
+  // seit 5.5.0 (APD-142, Designrichtlinie 14): der gemeinsame Teil des Service Workers (AD-Bean serviceworker) – sw.js der App bindet ihn aus derselben Fassung ein
+  if (existsSync(new URL(`${V}/serviceworker.js`, ad))) q['serviceworker.js'] = `${V}/serviceworker.js`;
   // seit 4.64.0 (APD-135/B-3.1, APD-135/U-32): die Vorlage ist die Prüfseite der Bausteine – tests/pruefseite.mjs öffnet sie aus derselben Fassung
   if (existsSync(new URL('vorlage/index.html', ad))) q['vorlage/index.html'] = 'vorlage/index.html';
   for (const f of readdirSync(new URL('tests/', ad))) if (statSync(new URL('tests/' + f, ad)).isFile()) q['tests/' + f] = 'tests/' + f;
@@ -71,6 +78,8 @@ export function checkFassungen(ad) {
     const read = f => { try { return readFileSync(new URL(`fassung/${v}/${f}`, ad), 'utf8'); } catch { return ''; } };
     const js = read('ui.js').match(/const AD_VERSION = '([\d.]+)'/)?.[1], css = read('design.css').match(/--ad-version:\s*"([\d.]+)"/)?.[1];
     if (js !== v || css !== v) E(`fassung/${v}: AD_VERSION ${js || 'fehlt'} bzw. --ad-version ${css || 'fehlt'} statt ${v}`);
+    // seit 5.5.0 (APD-142): serviceworker.js (ab dieser Fassung) nennt dieselbe Version
+    const swv = read('serviceworker.js'); if (swv && swv.match(/const AD_VERSION = '([\d.]+)'/)?.[1] !== v) E(`fassung/${v}/serviceworker.js: AD_VERSION ${swv.match(/const AD_VERSION = '([\d.]+)'/)?.[1] || 'fehlt'} statt ${v}`);
   }
   // APD-5/D-5: der Arbeitsstand vN/ (und tests/) zeigt die neueste Fassung – oder ist schon weiter (neue Version in Arbeit, noch ohne Fassung).
   const V = arbeitsOrdner(ad);
@@ -98,17 +107,36 @@ export function checkFassungen(ad) {
 export async function checkVersions(appDir, browser = null) {
   const errors = [], E = t => errors.push(`R-10.3 ${t}`);
   const read = f => readFileSync(new URL(f, appDir), 'utf8');
-  const html = read('index.html'), sw = read('sw.js'), ad = new URL('../AppDesign/', appDir);
+  const html = read('index.html'), ad = new URL('../AppDesign/', appDir);
+  let sw = read('sw.js');
   const needed = html.match(/const AD_NEEDED = '([\d.]+)'/)?.[1], app = html.match(/const APP_VERSION = '([\d.]+)'/)?.[1];
   if (!needed) E('AD_NEEDED fehlt in index.html');
+  // Gegenproben (APD-142/G-1, APD-142/S-2): PRUEF_GEGENPROBE=version:<fall>
+  const gpName = (process.env.PRUEF_GEGENPROBE || '').match(/^version:(\w+)$/)?.[1] || '', gp = gpName ? GEGENPROBEN_VERSION[gpName] : null;
+  if (gpName && !gp) E(`unbekannte Gegenprobe ‚${gpName}‘`);
+  if (gp?.swFassung && needed) { const andere = fassungListe(ad).filter(v => vergleiche(v, needed) < 0).at(-1) || '0.0.0';
+    sw = sw.replace(/const AD_FASSUNG = '[^']*';/, `const AD_FASSUNG = '../AppDesign/fassung/${andere}/';`); }
   // APD-5/D-2, APD-5/D-8: genau die eigene Fassung, in index.html und sw.js, ohne ?v=; nichts mehr aus dem Arbeitsstand vN/
   const refs = (text, q) => [...text.matchAll(new RegExp(`\\.\\./AppDesign/([^"'\\s]+?)(\\?[^"'\\s]*)?${q}`, 'g'))].map(m => m[1] + (m[2] || ''));
   for (const f of ['ui.js', 'design.css']) {
     const soll = `fassung/${needed}/${f}`;
-    const inHtml = refs(html, '"').filter(r => r.split('?')[0].endsWith('/' + f)), inSw = refs(sw, "'").filter(r => r.split('?')[0].endsWith('/' + f));
+    const inHtml = refs(html, '"').filter(r => r.split('?')[0].endsWith('/' + f));
     if (!inHtml.length) E(`${f} nicht in index.html eingebunden`);
     if (inHtml.some(r => r !== soll)) E(`${f} in index.html nicht aus der eigenen Fassung ${soll} (${inHtml.join(', ')})`);
-    if (inSw.length !== 1 || inSw[0] !== soll) E(`${f} in sw.js nicht genau einmal aus ${soll} (${inSw.join(', ') || 'keins'})`);
+  }
+  // APD-142/S-1 (seit 5.5.0, AD-Bean serviceworker, Designrichtlinie 11): sw.js nennt die Fassung genau einmal in AD_FASSUNG, bindet serviceworker.js derselben
+  // Fassung ein, übergibt sie der Bean und nennt ui.js und design.css nicht mehr (die nimmt serviceworker.js in den Speicher); serviceworker.js der Fassung hat
+  // AD_VERSION = AD_NEEDED. Gegenprobe APD-142/S-2: PRUEF_GEGENPROBE=version:fassung.
+  const swCode = sw.replace(/^\s*\/\/.*$/gm, ''), swFassungen = [...swCode.matchAll(/const AD_FASSUNG = '([^']*)';/g)].map(m => m[1]), sollF = `../AppDesign/fassung/${needed}/`;
+  if (swFassungen.length !== 1 || swFassungen[0] !== sollF) E(`APD-142/S-1 sw.js: AD_FASSUNG ${swFassungen.length ? swFassungen.map(f => `‚${f}‘`).join(', ') : 'fehlt'} statt genau einmal ‚${sollF}‘ (Designrichtlinie 11)`);
+  if (!/^importScripts\(AD_FASSUNG \+ 'serviceworker\.js'\);$/m.test(swCode)) E("APD-142/S-1 sw.js bindet serviceworker.js nicht mit importScripts(AD_FASSUNG + 'serviceworker.js') ein (AD-Bean serviceworker, Designrichtlinie 11)");
+  if (!/\bAD\.createServiceWorker\(\{[^}]*\bfassung: AD_FASSUNG\b/.test(swCode)) E('APD-142/S-1 sw.js legt die AD-Bean serviceworker nicht mit fassung: AD_FASSUNG an (AD.createServiceWorker({ cache, fassung: AD_FASSUNG, files }))');
+  if (/\b(?:ui\.js|design\.css)\b/.test(swCode)) E('APD-142/S-1 sw.js nennt ui.js bzw. design.css – beide nimmt serviceworker.js derselben Fassung in den Speicher (Designrichtlinie 11)');
+  if (needed) {
+    const swAd = (() => { try { return readFileSync(new URL(`fassung/${needed}/serviceworker.js`, ad), 'utf8'); } catch { return null; } })();
+    const swVer = swAd?.match(/const AD_VERSION = '([\d.]+)'/)?.[1];
+    if (swAd === null) E(`APD-142/S-1 AppDesign/fassung/${needed}/serviceworker.js fehlt`);
+    else if (swVer !== needed) E(`APD-142/S-1 fassung/${needed}/serviceworker.js nennt AD_VERSION ${swVer || '–'} statt ${needed}`);
   }
   if (/AppDesign\/v\d+\//.test(html.replace(/<!--[\s\S]*?-->/g, '').replace(/^\s*\/\/.*$/gm, '')) || /AppDesign\/v\d+\//.test(sw.replace(/^\s*\/\/.*$/gm, '')))
     E('index.html bzw. sw.js lädt noch aus einem Arbeitsstand vN/ – die App lädt nur ihre Fassung (APD-5/D-2)');
@@ -130,8 +158,6 @@ export async function checkVersions(appDir, browser = null) {
     let ui = readFileSync(new URL('ui.js', fdir), 'utf8');
     const css = readFileSync(new URL('design.css', fdir), 'utf8');
     // Gegenprobe APD-142/G-1: eine Stelle, die nicht genau einmal vorkommt, ist ein Fehler (die Gegenprobe wäre sonst wertlos)
-    const gpName = (process.env.PRUEF_GEGENPROBE || '').match(/^version:(\w+)$/)?.[1] || '', gp = gpName ? GEGENPROBEN_VERSION[gpName] : null;
-    if (gpName && !gp) E(`unbekannte Gegenprobe ‚${gpName}‘`);
     for (const [alt, neu] of gp?.ersetze || []) {
       const n = ui.split(alt).length - 1;
       if (n !== 1) E(`Gegenprobe ${gpName}: Stelle ‚${alt.trim().slice(0, 60)}‘ steht ${n}-mal in ui.js der Fassung`); else ui = ui.replace(alt, () => neu);
