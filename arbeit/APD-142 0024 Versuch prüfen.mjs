@@ -21,8 +21,9 @@ const server = createServer(async (req, res) => {
   if (pfad.endsWith('/')) pfad += 'index.html';
   try {
     let body = await readFile(join(root, pfad));
-    if (stufe === 2 && /\/arbeit\/APD-142\/app\/(sw\.js|index\.html)$/.test(pfad))
-      body = String(body).replaceAll('basis-1', 'basis-2').replaceAll('versuch-apd142-1', 'versuch-apd142-2');
+    // Die Dateien stehen seit Stufe 2 auf basis-2; Stufe 1 bildet der Server nach (basis-2 → basis-1)
+    if (stufe === 1 && /\/arbeit\/APD-142\/app\/(sw\.js|index\.html)$/.test(pfad))
+      body = String(body).replaceAll('basis-2', 'basis-1').replaceAll('versuch-apd142-2', 'versuch-apd142-1');
     // Gegenprobe (GEGENPROBE=1): sw.js bindet eine fehlende Basis ein – V/1 muss rot werden
     if (process.env.GEGENPROBE && pfad.endsWith('/arbeit/APD-142/app/sw.js')) body = String(body).replace("'../basis-1/'", "'../basis-fehlt/'");
     res.writeHead(200, { 'content-type': TYP[extname(pfad)] || 'application/octet-stream', 'cache-control': 'no-cache' });
