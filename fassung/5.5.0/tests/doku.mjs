@@ -746,7 +746,8 @@ export function checkKatalog(appDir) {
     if (!index.includes(`<script src="${kennung}.js"></script>`)) E(`${kennung}: katalog/index.html lädt ${kennung}.js nicht`);
     const soll = { Bereich: [spalten[0], b.area], Anlegen: [namen(spalten[1])[0], namen(b.create)[0]],
       Eigenschaften: [namen(String(spalten[2]).replace(/\([^()]*\)/g, '')).sort().join(', '), liste(b.properties)],
-      'Nur lesen': [namen(String(spalten[3]).replace(/\([^()]*\)/g, '')).sort().join(', '), liste(b.readOnly)],   // seit 5.5.0 mit Klammern wie Eigenschaften (serviceworker: `timeout` (3000 ms)) Methoden: [namen(spalten[4].replace(/\([^()]*\)/g, '')).sort().join(', '), liste(b.methods)],
+      'Nur lesen': [namen(String(spalten[3]).replace(/\([^()]*\)/g, '')).sort().join(', '), liste(b.readOnly)],   // seit 5.5.0 mit Klammern wie Eigenschaften (serviceworker: `timeout` (3000 ms))
+      Methoden: [namen(spalten[4].replace(/\([^()]*\)/g, '')).sort().join(', '), liste(b.methods)],
       Ereignisse: [namen(spalten[5]).sort().join(', '), liste(b.events)], Regeln: [nummern(spalten[6]), nummern((b.rules || []).map(r => r[0]).join(' '))] };
     for (const [was, [l, k]] of Object.entries(soll)) if (l !== k) E(`${kennung}: ${was} im Katalog ‚${k || '–'}‘ – in der Liste ‚${l || '–'}‘`);
   }
