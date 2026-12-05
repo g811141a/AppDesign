@@ -16,6 +16,10 @@
 // Einbinden im Prüfskript der App:
 //   import { checkOffline } from '../../AppDesign/fassung/X.Y.Z/tests/offline.mjs';
 //   const fehler = await checkOffline(new URL('..', import.meta.url), browser, { ansichten: { 'iPad quer': {…} } });
+// Seit 5.4.0 (APD-142/A-5, AD-Bean application): die App meldet ihren Service Worker selbst an (launch(), nur unter https) – vorweg einmal geprüft:
+// unter https (Ursprung https://offline.test/, Dateien über p.route) genau eine Anmeldung von sw.js mit updateViaCache 'none', unter http (der eigene
+// Webserver) keine. Aufgezeichnet wird nur der Aufruf von register (kein echter Service Worker); die Ansichten melden ihn wie bisher selbst an,
+// weil der Webserver http spricht.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -175,8 +179,32 @@ export async function checkOffline(appDir, browser, { ansichten, grenze = 4500, 
   // kein Fehler der App (am Gerät liegt der Speicher dauerhaft). Erscheint die App nicht und ist der Speicher leer, wird die
   // Ansicht einmal in einem frischen Kontext neu geprüft; geschieht es zweimal, ist die Prüfung rot. Erscheint die App nicht,
   // obwohl der Speicher gefüllt ist, bleibt es sofort ein Fehler (weiße Seite).
+  // APD-142/A-5 (seit 5.4.0): Anmeldung durch die App – https genau einmal sw.js, http keine
+  async function anmeldung() {
+    for (const [art, adresse] of [['https', `https://offline.test/${repo}/`], ['http', basis]]) {
+      const c = await browser.newContext({ ...Object.values(ansichten)[0], serviceWorkers: 'allow' });
+      try {
+        if (art === 'https') await c.route(u => u.href.startsWith('https://offline.test/'), async r => {
+          const pfad = decodeURIComponent(new URL(r.request().url()).pathname), datei = join(wurzel, pfad.endsWith('/') ? pfad + 'index.html' : pfad);
+          try { if (!datei.startsWith(wurzel)) throw new Error('außerhalb'); await r.fulfill({ status: 200, contentType: TYP[extname(datei)] || 'application/octet-stream', body: await readFile(datei) }); }
+          catch { await r.fulfill({ status: 404, body: '' }); }
+        });
+        await c.addInitScript(() => { window.__swAnmeldungen = []; const sw = navigator.serviceWorker;
+          if (sw) sw.register = (u, o) => { window.__swAnmeldungen.push([String(u), o?.updateViaCache ?? null]); return new Promise(() => {}); }; });
+        const p = await c.newPage();
+        await p.goto(adresse);
+        if (await wartet(p, 6000) === null) { E(`APD-142/A-5 ${art}: App lädt nicht`); continue; }
+        await p.waitForTimeout(200);
+        const r = await p.evaluate(() => ({ sw: !!navigator.serviceWorker, liste: window.__swAnmeldungen || [] }));
+        if (art === 'https' && !r.sw) E('APD-142/A-5 https: navigator.serviceWorker fehlt – Anmeldung nicht prüfbar');
+        else if (art === 'https' && JSON.stringify(r.liste) !== JSON.stringify([['sw.js', 'none']])) E(`APD-142/A-5 https: die App meldet ${JSON.stringify(r.liste)} an statt genau einmal sw.js mit updateViaCache 'none' (application.launch())`);
+        else if (art === 'http' && r.liste.length) E(`APD-142/A-5 http: die App meldet einen Service Worker an (${JSON.stringify(r.liste)}) – nur unter https`);
+      } finally { await c.close(); }
+    }
+  }
   const speicherWeg = p => Promise.race([p.evaluate(async () => (await caches.keys()).length === 0).catch(() => true), new Promise(r => setTimeout(() => r(true), 3000))]);
   try {
+    await anmeldung();
     ansicht: for (const [name, a] of Object.entries(ansichten)) for (let versuch = 1; versuch <= 2; versuch++) {
       netz = 'an';
       const vorher = errors.length; let verloren = false;

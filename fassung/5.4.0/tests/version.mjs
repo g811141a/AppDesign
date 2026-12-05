@@ -9,7 +9,7 @@
 // direkt nach AD_NEEDED an (ganz oben im Skript, Designrichtlinie 11); APD-142/A-1 passende Fassung: kein Hinweis, application.outdated falsch ·
 // APD-142/A-2 ältere ui.js (0.0.0), iPad quer und iPhone hoch: Fenster ‚Neue Version wird geladen‘, Text wörtlich (App, Version, benötigt, geladen) ·
 // APD-142/A-3 nur design.css anders: ‚geladen ist <Fassung> / 0.0.0‘ · APD-142/A-4 ältere ui.js und ein Fehler später im Skript der App: der Hinweis
-// erscheint trotzdem. Gegenprobe APD-142/G-1 (lauf.mjs --gegenprobe version, PRUEF_GEGENPROBE=version:<fall>): die Bean prüft nicht → A-2 rot.
+// erscheint trotzdem. Gegenprobe APD-142/G-1 (lauf.mjs --gegenprobe version, PRUEF_GEGENPROBE=version:<fall>): die Bean prüft nicht → APD-142/A-2 rot.
 // Einbinden im Prüfskript der App (Repo-Ordner der App, AppDesign daneben):
 //   import { checkVersions } from '../../AppDesign/fassung/4.14.0/tests/version.mjs';
 //   const fehler = await checkVersions(new URL('..', import.meta.url), browser);   // [] = alles richtig

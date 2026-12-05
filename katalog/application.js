@@ -16,7 +16,7 @@ catalogBean({
     ['versionItem()', 'Eintrag fürs Mehr-Menü: { note: ‚<name> · Version … · erstellt am … · AppDesign …‘, longPress: true } – langes Drücken schaltet den Messmodus frei.']],
   events: [['mismatch', 'Das Fenster ‚Neue Version wird geladen‘ erscheint – { requires, loaded }.']],
   rules: [['R-10.3', 'Versionskopplung'], ['R-1.5', 'Service Worker'], ['R-1.13', 'AD-Beans']],
-  history: [['5.4.0', 'Neu als AD-Bean (APD-142 Schritt 1, Entscheidungen APD-142/J-3 und J-4): Versionsprüfung, Versionszeile und Start aus dem Reiselogbuch und der Vorlage übernommen; ein Text zum Schließen für alle Apps.']],
+  history: [['5.4.0', 'Neu als AD-Bean (APD-142 Schritt 1, Entscheidungen APD-142/J-3 und APD-142/J-4): Versionsprüfung, Versionszeile und Start aus dem Reiselogbuch und der Vorlage übernommen; ein Text zum Schließen für alle Apps.']],
   howTo: 'Oben steht die Versionszeile dieser Seite. ‚Andere Fassung‘ legt eine zweite Bean an, die AppDesign 0.0.0 verlangt – das Fenster ‚Neue Version wird geladen‘ geht auf und meldet mismatch.',
   demo(el, log) {
     const a = AD.createApplication({ name: 'Bean-Katalog', version: AD.AD_VERSION, requires: AD.AD_VERSION, serviceWorker: '' });

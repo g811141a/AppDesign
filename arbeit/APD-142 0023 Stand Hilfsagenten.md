@@ -13,15 +13,17 @@
 - `tests/version.mjs`: APD-142/A-1 bis A-4, Lage der Bean direkt nach `AD_NEEDED`, Gegenprobe APD-142/G-1 (`GEGENPROBEN_VERSION`);
   `tests/lauf.mjs` `--gegenprobe version`; `tests/doku.mjs` `checkGegenproben` kennt die Stelle.
 
+- `tests/start.mjs` (APD-142/A-5: data-theme, scrollRestoration), `tests/offline.mjs` (APD-142/A-5: Anmeldung https genau einmal sw.js, http keine –
+  aufgezeichnet über einen Ersatz für register), `tests/pruefseite.mjs` (APD-142/A-8: Vorlage nutzt die Bean).
+
 ## Gerade dran
 
-- Prüfungen `start.mjs` (A-5), `offline.mjs` (A-5, Anmeldung), `pruefseite.mjs` (A-8).
+- Prüfungen der Versionszeile (APD-142/A-6) und `lauf-selbsttest.mjs`.
 
 ## Nächste Schritte
 
-1. start.mjs, offline.mjs, pruefseite.mjs erweitern.
-2. Betroffene Prüfungen einzeln laufen lassen (Chromium und WebKit), `lauf-selbsttest.mjs`.
-3. Bericht an die Hauptsitzung.
+1. ablauf-markierung-menues, ablauf-seitenleiste-kontextmenue (Chromium und WebKit), lauf-selbsttest.
+2. Bericht an die Hauptsitzung.
 
 ## Prüfungen
 
@@ -30,3 +32,13 @@
 | version-regeln | chromium | grün |
 | version-regeln | webkit | grün |
 | alle.mjs --gegenprobe version (G-1) | chromium + webkit | beide rot mit passender Meldung (gewollt) |
+| doku-regeln | chromium | rot, nur 2 Texte der Hauptsitzung: CHANGELOG /0 und erste Zeile der Versionsgeschichte der Designrichtlinie (5.4.0 fehlt) |
+| schnittstelle-regeln | chromium | grün |
+| start-regeln | chromium | grün |
+| start-regeln | webkit | grün |
+| offline-regeln | chromium | grün |
+| offline-regeln | webkit | grün (ein Mal ‚Speicher verloren‘, Ansicht neu geprüft – bekannt) |
+| bean-katalog | chromium | grün |
+| bean-katalog | webkit | grün |
+| bausteine-pruefseite (werte) | chromium | grün |
+| bausteine-pruefseite (werte) | webkit | grün |
