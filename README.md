@@ -48,8 +48,8 @@ Jede Komponente ist hier einmal beschrieben **und** einmal programmiert; alle Ap
 - **Feste Fassung (seit 4.14.0, R-10.3):** Jede App lädt genau ihre Fassung `fassung/X.Y.Z/` (ohne `?v=`, der Pfad
   enthält die Version); `AD_NEEDED` in der App = X.Y.Z. Ihre Prüfskripte binden die Prüfungen derselben Fassung ein
   (`../../AppDesign/fassung/X.Y.Z/tests/…`).
-- Der Service Worker der App nimmt `design.css` und `ui.js` ihrer Fassung in seinen Cache auf, damit die App offline
-  funktioniert.
+- Der Service Worker der App bindet `serviceworker.js` ihrer Fassung ein (AD-Bean `serviceworker`); diese nimmt `design.css` und
+  `ui.js` in seinen Cache auf, damit die App offline funktioniert.
 - **Schnittstelle:** Die App stellt bereit: `db.settings.appearance` (`auto` | `light` | `dark`),
   `save()`, `render()`; optional `onDialogOpen()`. Von `ui.js` nutzt sie nur `AD.<Name>` mit den Namen aus `v5/schnittstelle.json` (R-1.14).
 

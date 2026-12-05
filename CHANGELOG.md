@@ -3,6 +3,42 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.5.0 – 05.12.2026
+
+AppDesign 5.5.0 · Designrichtlinie allgemein 5.5.0 · Zusammenarbeit allgemein 3.22.0 · Reiselogbuch 3.63.0 (Fassung 5.5.0)
+
+Nebenversion: APD-142, `sw.js`-Basis. Versuch in Safari (V/1–V/5) am iPhone alles ok, Muster, Schnittstelle, Behebung des alten Speichers und Wortlaut freigegeben
+05.12.2026 (APD-142/J-6), Bau-Frage mit Ja beantwortet 05.12.2026, Sitzung AppDesign 0025, im Fenster – `arbeit/APD-142 0025 Muster serviceworker.md`; gebaut in Sitzung
+AppDesign 0026 mit einem Hilfsagenten – `arbeit/APD-142 0026 Stand Hilfsagenten.md`. Name `createServiceWorker` und Wortlaut `README.md` bzw. Reiselogbuch-`CLAUDE.md`
+bestätigt 05.12.2026, Sitzung AppDesign 0026, im Fenster – `arbeit/APD-142 0026 Zwischenbericht.md`.
+
+**APD-142 – AD-Bean `serviceworker`: der gemeinsame Teil des Service Workers aus der festen Fassung**
+
+- **`v5/serviceworker.js` (neu, eigene Datei der Fassung – im Service Worker gibt es kein DOM):** `AD.createServiceWorker({ cache, fassung, files })` (Bereich ‚Dienste‘),
+  nur lesen `timeout` (3000 ms) und `stored` (`files` + `ui.js` + `design.css` der eigenen Fassung). Verhalten wie bisher die `sw.js` des Reiselogbuchs: Frist 3 s,
+  `install` holt alle Dateien frisch, `activate` löscht fremde Speicher und übernimmt die Seite, ‚network first‘, ohne Netz unter anderer Adresse die gespeicherte App,
+  die feste Fassung zuerst aus dem Speicher; die Nachrichten `{ netz: '?' | 'pruefe' }` → `{ netz: 'an' | 'aus', id }` bleiben wörtlich gleich. **Neu:** eine Antwort
+  kommt nur in einen Speicher, den es noch gibt (`caches.has`) – nach einem Update bleibt kein alter Speicher stehen. `AD_VERSION` setzt das Skript.
+- **`katalog/serviceworker.js`** (neu) und `katalog/index.html`: eine Bean ohne ‚Ausprobieren‘ zeigt den Abschnitt ‚Einbinden‘ mit dem Code der `sw.js`.
+- **`vorlage/index.html`:** der Kommentar ‚sw.js ergänzen‘ zeigt die 5 Zeilen der `sw.js`.
+- **`werkzeug/veroeffentlichen.mjs`:** `vorbereiten` setzt in `sw.js` der App `AD_FASSUNG` (alter Aufbau ohne `AD_FASSUNG`: wie bisher die Dateiliste) und `AD_VERSION` in
+  `v5/serviceworker.js`; die Stufe erkennt `CACHE` weiter (nur `CACHE` geändert → Text, `AD_FASSUNG` geändert → voll).
+- **Designrichtlinie allgemein 5.5.0** (Wortlaut freigegeben, APD-142/J-6): Abschnitt 11 (Service Worker, Versionskopplung), 14 (Einbindung, Dateien der festen
+  Fassung), 15.20 (die Bean beantwortet die Nachrichten), neue Zeile `serviceworker` in der Liste der AD-Beans (15), R-1.13 und R-10.3 im Katalog.
+- **`README.md`** (Wortlaut bestätigt): der Service Worker der App bindet `serviceworker.js` ihrer Fassung ein.
+- **Prüfungen:** `tests/version.mjs` – APD-142/S-1 (`AD_FASSUNG` genau einmal = Fassung der App, `importScripts`, keine `ui.js`/`design.css` in `sw.js`; `AD_VERSION` von
+  `serviceworker.js` = `AD_NEEDED`, auch in `checkFassungen`), Gegenprobe APD-142/S-2 (Fall `fassung` in `--gegenprobe version`); `tests/offline.mjs` – APD-142/S-3 (APD-6/F-1
+  bis F-17 unverändert), S-4 (genau `stored` in genau einem Speicher je Ansicht), S-5 (Update auf eine neue Fassung im Browser; der späte Abruf über den alten Service
+  Worker zusätzlich mit der echten Bean in Node, rot ohne `caches.has`), Gegenprobe APD-142/S-6 (`--gegenprobe offline`, neu in `tests/lauf.mjs`, fehlende
+  `serviceworker.js` → kein Service Worker); `tests/doku.mjs` – `checkBeans` liest auch `serviceworker.js`, der Name zum Anlegen gilt ohne Rücksicht auf Groß- und
+  Kleinschreibung (`createServiceWorker` zur Kennung `serviceworker`), W-73 prüft für sie die `sw.js` der App; `checkKatalog` entfernt Klammern auch in ‚Nur lesen‘ (APD-142/S-7);
+  `tests/schnittstelle.mjs` – `sw.js` nutzt nur `AD.createServiceWorker` (S-7); `werkzeug/veroeffentlichen-selbsttest.mjs` – APD-164/V-1 und APD-162/F-1 mit `AD_FASSUNG`
+  (S-8); `tests/katalog.mjs` – Z-2 für eine Bean ohne ‚Ausprobieren‘ (S-9); `tests/README.md` nennt die neuen Fälle.
+- **Nebenbei:** Nummern ohne Elternnummer in `UEBERGABE.md` und `arbeit/APD-142 0023 Bericht 5.4.0.md` ergänzt (`doku-regeln`, `checkSchema`).
+- AD-Bean: `serviceworker` (neu).
+
+Usertest P-133 im Backlog des Reiselogbuchs (Reiselogbuch 3.63.0).
+
 ## 5.4.0 – 05.12.2026
 
 AppDesign 5.4.0 · Designrichtlinie allgemein 5.4.0 · Zusammenarbeit allgemein 3.22.0 · Reiselogbuch 3.62.0 (Fassung 5.4.0)
