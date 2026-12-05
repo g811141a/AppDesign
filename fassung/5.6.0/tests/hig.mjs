@@ -211,7 +211,7 @@ export function masseStile() {
     if (Math.abs(a - 0.75) > 0.011) R('R-3.9', `APD-62/L-1 ‚${n}‘ Grundfarbe ${Math.round(a * 100)} % deckend statt 75 %`);
     if (cs(e).boxShadow === 'none') R('R-3.9', `APD-62/L-1 ‚${n}‘ ohne Schatten`);
   });
-  document.querySelectorAll('button, input, dialog, .pop, .nb, .nb2, .pnav, .bbar, .cap, .grp, .navgrp, #side, .side-head, .dlg-head, .titel-blase').forEach(e => {
+  document.querySelectorAll('button, input, dialog, .pop, .nb, .ad-searchfield, .pnav, .bbar, .cap, .grp, .ad-searchfield-navigator, #side, .side-head, .dlg-head, .titel-blase').forEach(e => {
     if (!visG(e) || e.matches(GLAS) || e.closest('.zu-geist')) return;
     if (filt(e) !== 'none') R('R-3.9', `APD-62/L-7 ‚${nameG(e)}‘ aus Glas – Leisten, Fenster, Sprechblasen und übrige Schaltflächen bleiben deckend`);
   });
@@ -608,7 +608,7 @@ const found = new Map(), icons = new Map();
         // seit 4.50.0 (APD-85 Teil 4, Testfall-Liste arbeit/APD-85 Teil 4 Testfall-Liste.md V-1 bis V-4): ein Schalter ist, was [switch] oder
         // role="switch" hat (bzw. die Klasse switch/toggle) – nicht mehr die Größe 51 × 31: gleitet ein Fenster herein, maß ein Schalter knapp darunter
         const schalter = e.type === 'checkbox' && (e.hasAttribute('switch') || e.getAttribute('role') === 'switch' || /switch|toggle/.test(e.className + e.parentElement.className));
-        const inCap = e.closest('.cap, .grp, .navgrp') || e.closest('html.phone .pnav .searchbox') && matchMedia('(orientation: landscape) and (max-height: 500px)').matches || schalter;
+        const inCap = e.closest('.cap, .grp, .ad-searchfield-navigator') || e.closest('html.phone .pnav .ad-searchfield-box') && matchMedia('(orientation: landscape) and (max-height: 500px)').matches || schalter;
         const min = inCap ? 28 : 44;
         // seit 4.38.0 (APD-72): 0,05 px Spielraum – WebKit misst ein gleitendes Fenster (translate, Gerätefaktor 2) mit Rundungsfehlern
         // (44 × 43,99998 px); unter Volllast fiel die Messung in das Hereingleiten am iPad (ablauf-markierung-menues · webkit, ‚Tag öffnen‘)
@@ -730,7 +730,7 @@ const found = new Map(), icons = new Map();
       if (phone) {
         const quer = matchMedia('(orientation: landscape) and (max-height: 500px)').matches;
         // seit 4.32.0 (R-4.6): Höhe ohne Verkleinerung – hinter dem Blatt weicht die Seite verkleinert zurück
-        document.querySelectorAll('.pnav .grp, .pnav .navgrp, .pnav > span > .round, .pnav .searchbox input, #dlg[open] .dlg-head .grp, #dlg[open] .dlg-head .round').forEach(e => {
+        document.querySelectorAll('.pnav .grp, .pnav .ad-searchfield-navigator, .pnav > span > .round, .pnav .ad-searchfield-input, #dlg[open] .dlg-head .grp, #dlg[open] .dlg-head .round').forEach(e => {
           // seit 4.37.0 (R-1.10, L1): hoch wachsen die Leisten mit der Textgröße bis XXXL (44 × --fb, höchstens 60 px), quer nie (L2)
           const h = e.offsetHeight, soll = quer ? 32 : Math.round(44 * (parseFloat(cs(e).getPropertyValue('--fb')) || 1));
           if (vis(e) && Math.abs(h - soll) > 1) R('R-2.4', `iPhone ${quer ? 'quer' : 'hoch'}: ${label(e) || '.' + e.classList[0]} in der Leiste ${Math.round(h)} statt ${soll} px hoch`);
@@ -765,7 +765,7 @@ const found = new Map(), icons = new Map();
       if (side && vis(side)) {
         const bh = side.querySelector('.bhint'), two = n => String(n).padStart(2, '0'), d = new Date(), heute = `${two(d.getDate())}.${two(d.getMonth() + 1)}.${d.getFullYear()}`;
         if (bh && bh.textContent.includes(`Letztes Backup erstellt am ${heute}`)) R('R-9.1', 'Backup-Kachel steht, obwohl heute schon ein Backup erstellt wurde');
-        if (bh && !side.querySelector('.side-row') && !side.querySelector('.side-search')) R('R-9.1', 'Backup-Kachel steht bei leerer Liste');
+        if (bh && !side.querySelector('.side-row') && !side.querySelector('.ad-searchfield')) R('R-9.1', 'Backup-Kachel steht bei leerer Liste');
         if (!side.querySelector('.side-foot')) R('R-1.5', 'Fuß der Seitenleiste fehlt (Offline-Zeile nicht möglich)');
         if (typeof AD.isOffline === 'function' && AD.isOffline() && !vis(side.querySelector('.side-foot .offl'))) R('R-1.5', 'offline, aber die Zeile ‚Offline – …‘ fehlt unten');
       }
@@ -790,7 +790,7 @@ const found = new Map(), icons = new Map();
         if (!vis(e)) return;
         const b = e.getBoundingClientRect();
         if (cs(e).borderRadius === '50%' && Math.abs(b.width - b.height) >= 0.5) R('R-3.1', `runde Schaltfläche ‚${label(e)}‘ ist kein Kreis (${Math.round(b.width)} × ${Math.round(b.height)} px)`);
-        if (!e.closest('.grp, .navgrp, .emoji-row .cap') || e.classList.contains('txt')) return;
+        if (!e.closest('.grp, .ad-searchfield-navigator, .emoji-row .cap') || e.classList.contains('txt')) return;
         const f = getComputedStyle(e, '::before');
         if (f.content === 'none' || f.position !== 'absolute') return;
         const w = /px$/.test(f.width) ? parseFloat(f.width) : b.width - parseFloat(f.left) - parseFloat(f.right);
@@ -798,7 +798,7 @@ const found = new Map(), icons = new Map();
         if (Math.abs(w - h) >= 0.5) R('R-3.1', `Markierung von ‚${label(e)}‘ ist kein Kreis (${Math.round(w)} × ${Math.round(h)} px, eiförmig)`);
       });
       // R-3.1/R-3.2 (P-115/5): eine Kapsel mit nur einer Icon-Schaltfläche ist oval (48 × 44) – eine einzelne Schaltfläche ist eine runde Schaltfläche (.round)
-      document.querySelectorAll('.grp, .navgrp').forEach(g => {
+      document.querySelectorAll('.grp, .ad-searchfield-navigator').forEach(g => {
         if (!vis(g)) return;
         const knoepfe = [...g.querySelectorAll('button')].filter(vis);
         if (knoepfe.length === 1 && !knoepfe[0].classList.contains('txt')) {
@@ -810,7 +810,7 @@ const found = new Map(), icons = new Map();
       // ist ein Kreis – gleiche Breite und Höhe, Radius mindestens die halbe Höhe (runde Schaltfläche .round). Vorher sah die Prüfung nur Schaltflächen mit
       // border-radius 50 % und übersah eine Icon-Schaltfläche in der Kapselform der Grundschaltfläche (Mehr-Schaltfläche der Katalogseite, 66 × 44).
       document.querySelectorAll('button').forEach(e => {
-        if (!vis(e) || e.textContent.trim() || !e.querySelector('svg, .ic') || e.closest('.grp, .navgrp, .cap, .fab, .menu, .irow, .side-row, .ad-swipeactions-actions')) return;   // Wischaktionen: Kapseln 66 × 44 (15.4)
+        if (!vis(e) || e.textContent.trim() || !e.querySelector('svg, .ic') || e.closest('.grp, .ad-searchfield-navigator, .cap, .fab, .menu, .irow, .side-row, .ad-swipeactions-actions')) return;   // Wischaktionen: Kapseln 66 × 44 (15.4)
         const b = e.getBoundingClientRect(), r = cs(e).borderTopLeftRadius;
         const rund = r.endsWith('%') ? parseFloat(r) >= 50 : parseFloat(r) >= Math.min(b.width, b.height) / 2 - .5;
         if (Math.abs(b.width - b.height) >= 0.5 || !rund) R('R-3.1', `Icon-Schaltfläche ‚${label(e)}‘ ist kein Kreis (${Math.round(b.width)} × ${Math.round(b.height)} px, Radius ${r}) – runde Schaltfläche (.round)`);
@@ -837,8 +837,8 @@ const found = new Map(), icons = new Map();
       document.querySelectorAll('.side-head, .pnav-head').forEach(h => { if (vis(h) && !h.querySelector('small')) R('R-2.2', 'Anzahl unter dem Titel fehlt'); });
       // R-3.2 Schaltflächen und Suchfelder schweben (außer innerhalb von Kapseln, Menüs, Listen und als Link; seit 4.50.0 die getönte Schaltfläche des leeren
       // Zustands – wie Apple ohne Schatten, 15.23)
-      document.querySelectorAll('button, .searchbox input').forEach(e => {
-        if (!vis(e) || !onTop(e) || e.closest('.grp, .navgrp, .cap, .menu, .pop .btns, #side .side-row, .irow, .fab, .smeta, .chips') || e.matches('.link, .mi, .side-row, .irow, .sclear, .fclear, .fazit-box, [data-day], .leer-knopf')) return;
+      document.querySelectorAll('button, .ad-searchfield-input').forEach(e => {
+        if (!vis(e) || !onTop(e) || e.closest('.grp, .ad-searchfield-navigator, .cap, .menu, .pop .btns, #side .side-row, .irow, .fab, .ad-searchfield-status, .chips') || e.matches('.link, .mi, .side-row, .irow, .ad-searchfield-clear, .fclear, .fazit-box, [data-day], .leer-knopf')) return;
         if (cs(e).boxShadow === 'none') R('R-3.2', `Schaltfläche ohne Schatten (schwebt nicht): ‚${label(e)}‘`);
       });
       // R-10.1 Keine englischen Systemtexte
@@ -907,7 +907,7 @@ const found = new Map(), icons = new Map();
       });
       document.querySelectorAll('.emptymain, .side-empty, .empty-note').forEach(e => { if (vis(e)) R('R-7.7', `leerer Bereich mit grauem Hinweis ‚${e.textContent.trim().slice(0, 30)}‘ statt des leeren Zustands (15.23)`); });
       // R-1.1 Aktionen und Suche oben – unten nur feste Hinweise
-      document.querySelectorAll('.bbar').forEach(b => { if (!vis(b)) return; if ([...b.querySelectorAll('button')].some(x => !x.closest('.bnote')) || b.querySelector('.searchbox')) R('R-1.1', 'Aktion oder Suche in der unteren Leiste statt oben in der Kapsel'); });
+      document.querySelectorAll('.bbar').forEach(b => { if (!vis(b)) return; if ([...b.querySelectorAll('button')].some(x => !x.closest('.bnote')) || b.querySelector('.searchbox, .ad-searchfield')) R('R-1.1', 'Aktion oder Suche in der unteren Leiste statt oben in der Kapsel'); });
       // R-1.2 Darstellung folgt dem Gerät
       try { if (typeof db !== 'undefined' && db.settings?.appearance === 'auto') { const want = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; if (document.documentElement.dataset.theme !== want) R('R-1.2', 'Darstellung folgt nicht dem Gerät'); } } catch (e) {}
       // R-1.2 (seit 4.43.0, APD-92): ‚Darstellung‘ nur im Mehr-Menü der Seitenleiste (iPhone: Startliste), nie im Menü eines Eintrags
@@ -1203,7 +1203,7 @@ const found = new Map(), icons = new Map();
     for (const e of document.querySelectorAll(oben === 'body' ? 'body *' : `:is(${oben}) *`)) {
       if (!vis(e) || ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
       const k0 = pfad(e) + '|' + e.textContent.trim().slice(0, 24), n = zaehl[k0] = (zaehl[k0] || 0) + 1;
-      out[k0 + '#' + n] = { fs: parseFloat(getComputedStyle(e).fontSize), leiste: !!e.closest('.nb, .pnav, .dlg-head, .side-head, .bbar, .fab, .schnell, .nettoast, #side .side-foot, #side .side-search, #side .side-sec'),   // .side-sec: R-7.6, Schrift wie die Überschrift des Kopfs (seit 4.46.0)
+      out[k0 + '#' + n] = { fs: parseFloat(getComputedStyle(e).fontSize), leiste: !!e.closest('.nb, .pnav, .dlg-head, .side-head, .bbar, .fab, .schnell, .nettoast, #side .side-foot, #side .ad-searchfield, #side .side-sec'),   // .side-sec: R-7.6, Schrift wie die Überschrift des Kopfs (seit 4.46.0)
         feld: e.matches('input, textarea, select'), rt: !!e.closest('.rt'), name: pfad(e).split('>').pop() + ' ‚' + e.textContent.trim().slice(0, 30) + '‘' };
     }
     return out;
@@ -1227,7 +1227,7 @@ const found = new Map(), icons = new Map();
     const bad = await p.evaluate(() => {
       const out = [], vis = e => { const s = getComputedStyle(e), b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && b.bottom > 0 && b.top < innerHeight; };
       const quer = matchMedia('(orientation: landscape) and (max-height: 500px)').matches && document.documentElement.classList.contains('phone');
-      document.querySelectorAll(':is(.nb, .pnav, .dlg-head, .side-head, .bbar) :is(.grp, .navgrp, .round, .searchbox input)').forEach(e => {
+      document.querySelectorAll(':is(.nb, .pnav, .dlg-head, .side-head, .bbar) :is(.grp, .ad-searchfield-navigator, .round, .ad-searchfield-input)').forEach(e => {
         if (!vis(e)) return; const h = e.getBoundingClientRect().height, max = quer && e.closest('.pnav, .dlg-head') ? 32.5 : 60.5;
         if (h > max) out.push(`R-1.10 Leiste: ${e.className || e.tagName.toLowerCase()} ${Math.round(h)} px hoch (höchstens ${Math.floor(max)})`); });
       document.querySelectorAll('#app table').forEach(t => { if (vis(t) && !t.closest('.rt, #printout')) out.push(`R-1.10 Tabelle bei AX5 im Inhalt (${t.className || 'table'}) – Zeilen als Kästen`); });
@@ -1290,7 +1290,7 @@ const found = new Map(), icons = new Map();
     const bad = await p.evaluate(async R => {
       const roll = eval(R);
       const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-      const sel = '.nb, .pnav, .nb2, .searchbox, #side .side-head, #side .side-foot';
+      const sel = '.nb, .pnav, .ad-searchfield, .ad-searchfield-box, #side .side-head, #side .side-foot';
       const snap = () => new Map([...document.querySelectorAll(sel)].filter(e => e.getBoundingClientRect().height > 0)
         .map(e => { const b = e.getBoundingClientRect(); return [e, [b.top, b.left, b.height]]; }));
       const base = snap(), out = new Set(), y0 = roll.y;

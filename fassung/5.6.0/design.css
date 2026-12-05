@@ -111,7 +111,8 @@ html[data-ts="ax4"] { --t-large: 56px; --f-large: 1.6471; --t-title1: 53px; --f-
 html[data-ts="ax5"] { --t-large: 60px; --f-large: 1.7647; --t-title1: 58px; --f-title1: 2.0714; --t-title2: 56px; --f-title2: 2.5455; --t-title3: 55px; --f-title3: 2.75; --t-headline: 53px; --f-headline: 3.1176; --t-body: 53px; --f-body: 3.1176; --t-callout: 51px; --f-callout: 3.1875; --t-subhead: 49px; --f-subhead: 3.2667; --t-footnote: 44px; --f-footnote: 3.3846; --t-caption1: 43px; --f-caption1: 3.5833; --t-caption2: 40px; --f-caption2: 3.6364; --tb-body: 23px; --tb-title3: 26px; --tb-subhead: 21px; --tb-footnote: 19px; --fb: 1.3529; --lh: 1.3107; }
 /* --k = Faktor des Bereichs für Icons und Höhen: im Inhalt Body, in Leisten --fb; Leisten haben als Grundschrift Body bis XXXL */
 :root { --k: var(--f-body); }
-.nb, .pnav, .bbar, .dlg-head, .side-head, #side .side-search, #side .side-foot, .fab, .schnell, .nettoast { --k: var(--fb); font-size: var(--tb-body); }
+.nb, .pnav, .bbar, .dlg-head, .side-head, #side .side-foot, .fab, .schnell, .nettoast { --k: var(--fb); font-size: var(--tb-body); }
+#side .ad-searchfield { --k: var(--fb); font-size: var(--tb-body); }   /* Suchzeile der Liste wie die Leisten (AD-Bean searchfield, seit 5.6.0) */
 /* Umbau bei großer Schrift (U1, U2): html.ts-um ab AX1, auf dem iPhone hoch schon ab XXL – Nebeneinanderliegendes steht untereinander */
 html.ts-um .menu .mi { flex-wrap: wrap; padding-top: 6px; padding-bottom: 6px; }
 html.ts-um .menu .mi .val { order: 9; flex: 1 0 100%; margin-left: 0; padding-left: calc(10px + 20px * var(--k)); }
@@ -183,20 +184,23 @@ dialog, .dlg-body, .menu, #side { overscroll-behavior: contain; }
 .ic { width: calc(20px * var(--k)); height: calc(20px * var(--k)); flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .ic.red { color: var(--danger); }
 button.primary .ic.red { color: inherit; }
-/* Komponente Suchfeld: schwebende Kapsel mit Lupe, Trefferanzeige "3 von 57" und x; daneben Treffer-Navigation */
-.searchbox { position: relative; display: inline-flex; align-items: center; flex: 0 1 200px; }
-.searchbox.active { flex-basis: 300px; }
-.searchbox > .ic { position: absolute; left: 12px; color: var(--muted); pointer-events: none; }
-.searchbox input[type=search] { width: 100%; height: calc(44px * var(--fb)); border-radius: 999px; padding: 0 14px 0 calc(18px + 20px * var(--k)); font-size: max(16px, var(--tb-body));
+/* Komponente Suchfeld – AD-Bean searchfield (seit 5.6.0, APD-142/J-7, R-2.3, R-1.13; bis 5.5.0 .searchbox, .smeta, .scount, .sclear in jeder App): schwebende
+   Kapsel mit Lupe, Trefferanzeige "3 von 57" und x; daneben Treffer-Navigation – CSS nur unter .ad-searchfield…, Werte wie bis 5.5.0 */
+.ad-searchfield-box { position: relative; display: inline-flex; align-items: center; flex: 0 1 200px; }
+.ad-searchfield-box > .ad-searchfield-icon { position: absolute; left: 12px; color: var(--muted); pointer-events: none; }
+.ad-searchfield-box .ad-searchfield-input { width: 100%; height: calc(44px * var(--fb)); border-radius: 999px; padding: 0 14px 0 calc(18px + 20px * var(--k)); font-size: max(16px, var(--tb-body));
   background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--float); -webkit-appearance: none; appearance: none; }
-.searchbox input[type=search]::-webkit-search-cancel-button { display: none; }
+.ad-searchfield-box .ad-searchfield-input::-webkit-search-cancel-button { display: none; }
 /* Wie Apple: kein blauer Fokus-Rahmen – der Cursor zeigt, dass man tippen kann */
-.searchbox input[type=search]:focus, .searchbox input[type=search]:focus-visible { outline: none; }
-.searchbox .smeta { position: absolute; right: 6px; display: flex; align-items: center; gap: 4px; }
-.searchbox .scount { font-size: var(--tb-subhead); color: var(--muted); font-variant-numeric: tabular-nums; pointer-events: none; }
+.ad-searchfield-box .ad-searchfield-input:focus, .ad-searchfield-box .ad-searchfield-input:focus-visible { outline: none; }
+.ad-searchfield-box .ad-searchfield-status { position: absolute; right: 6px; display: flex; align-items: center; gap: 4px; }
+.ad-searchfield-box .ad-searchfield-count { font-size: var(--tb-subhead); color: var(--muted); font-variant-numeric: tabular-nums; pointer-events: none; }
 /* Antippfläche 44 px (unsichtbar), das Zeichen bleibt so groß und am selben Platz wie bisher */
-.searchbox .sclear { width: calc(44px * var(--fb)); height: calc(44px * var(--fb)); margin: -6px; min-height: 0; min-width: 0; padding: 0; border: none; box-shadow: none; background: none; color: #a1a1a6; border-radius: 50%; }
-.searchbox .sclear svg { width: calc(20px * var(--k)); height: calc(20px * var(--k)); }
+.ad-searchfield-box .ad-searchfield-clear { width: calc(44px * var(--fb)); height: calc(44px * var(--fb)); margin: -6px; min-height: 0; min-width: 0; padding: 0; border: none; box-shadow: none; background: none; color: #a1a1a6; border-radius: 50%; }
+.ad-searchfield-clear .ad-searchfield-clear-icon { width: calc(20px * var(--k)); height: calc(20px * var(--k)); }
+/* Treffer gelb (markWords), der aktuelle hellorange (bis 5.5.0 mark und mark.cur in jeder App) */
+mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 1px; }
+mark.ad-searchfield-current { background: var(--mark-cur); color: var(--mark-cur-ink); }
 /* Komponente ⓧ in Textfeldern (seit 4.29.0, APD-63 C3, R-5.6): wie im Suchfeld – rechts im Feld, solange es den Fokus
    hat und etwas drinsteht (ui.js setzt die Schaltfläche hinter das Feld); der Text läuft nicht darunter. Seit 4.41.0 (APD-81) auch in
    mehrzeiligen Feldern, dort oben rechts auf Höhe der ersten Zeile; der Text läuft in allen Zeilen nicht darunter */
@@ -213,23 +217,27 @@ input.zahl-schmal[type=text] { --ziffern: 2; width: calc(var(--ziffern) * 1ch + 
 input.zahl-schmal.mitx[type=text] { padding-right: calc(16px + 20px * var(--k)); }
 .zahl-einheit { display: flex; align-items: center; gap: 10px; }
 /* Komponente Kapsel: mehrere Schaltflächen in einer schwebenden Kapsel */
-.grp, .navgrp { display: inline-flex; flex: none; height: calc(44px * var(--fb)); border-radius: 999px; background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--float); }
+.grp { display: inline-flex; flex: none; height: calc(44px * var(--fb)); border-radius: 999px; background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--float); }
+.ad-searchfield-navigator { display: inline-flex; flex: none; height: calc(44px * var(--fb)); border-radius: 999px; background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--float); }   /* Treffer-Pfeile wie die Kapsel (15.5) */
 /* Alle Kapseln gleich gebaut: Schaltflächen genau so hoch wie der Innenraum (44 px minus Rand); die Markierung
    „gedrückt“ ist eine eigene Kapsel mit 3 px Luft und liegt damit immer innerhalb des Randes. */
-.grp button, .navgrp button { background: none; border: none; box-shadow: none; width: calc(48px * var(--fb)); min-width: calc(48px * var(--fb)); padding: 0; border-radius: 999px;
+.grp button { background: none; border: none; box-shadow: none; width: calc(48px * var(--fb)); min-width: calc(48px * var(--fb)); padding: 0; border-radius: 999px;
+  height: 100%; min-height: 0; position: relative; isolation: isolate; }
+.ad-searchfield-navigator .ad-searchfield-step { background: none; border: none; box-shadow: none; width: calc(48px * var(--fb)); min-width: calc(48px * var(--fb)); padding: 0; border-radius: 999px;
   height: 100%; min-height: 0; position: relative; isolation: isolate; }
 .grp button.txt { width: auto; padding: 0 14px; }
 .grp button.fill { background: none; color: var(--accent-ink); }
 .grp button.fill::before { content: ''; position: absolute; z-index: -1; inset: 3px; border-radius: 999px; background: var(--accent-fill); }
-.grp button:disabled, .navgrp button:disabled { opacity: .4; }   /* R-3.8 (seit 4.51.0, APD-40 Paket A): gesperrt 40 % wie jede Schaltfläche */
+.grp button:disabled { opacity: .4; }
+.ad-searchfield-navigator .ad-searchfield-step:disabled { opacity: .4; }   /* R-3.8 (seit 4.51.0, APD-40 Paket A): gesperrt 40 % wie jede Schaltfläche */
 /* Gedrückt: Die Schaltfläche, von der ein offenes Menü, eine Sprechblase oder ein Fenster kommt, ist blau hinterlegt. */
 button.on { background: var(--sel-bg); border-color: var(--accent); }
-.grp button.on, .navgrp button.on { background: none; box-shadow: none; }
-.grp button.on::before, .navgrp button.on::before { content: ''; position: absolute; z-index: -1; inset: 3px; border-radius: 999px;
+.grp button.on { background: none; box-shadow: none; }
+.grp button.on::before { content: ''; position: absolute; z-index: -1; inset: 3px; border-radius: 999px;
   background: var(--sel-bg); box-shadow: inset 0 0 0 .5px var(--accent); }
 /* Seit 4.25.1 (APD-25): bei Icons ist die Markierung ein Kreis 36 × 36 wie bei Wetter und Smileys (Tapback), bei Text eine Kapsel –
    vorher 42 × 36 (eiförmig). */
-.grp button:not(.txt).on::before, .navgrp button:not(.txt).on::before, .grp button:not(.txt).fill::before {
+.grp button:not(.txt).on::before, .grp button:not(.txt).fill::before {
   inset: 50% auto auto 50%; width: calc(36px * var(--fb)); height: calc(36px * var(--fb)); transform: translate(-50%, -50%); }
 .round { width: calc(44px * var(--fb)); min-width: calc(44px * var(--fb)); height: calc(44px * var(--fb)); padding: 0; border-radius: 50%; flex: none; }
 /* Grün gefüllt = Hauptaktion; grün getönt mit Rand = eingeschaltet; rot gefüllt = Löschen (jeweils mit farbigem Schein) */
@@ -290,8 +298,9 @@ body.docked .nb { left: calc(var(--side-w) + max(10px, var(--safe-left)) + 4px);
 .nb1 { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; min-height: calc(44px * var(--fb)); }
 .nb1 > .r { justify-self: end; }
 .nb-title { font-weight: 600; font-size: var(--tb-body); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nb2 { display: flex; gap: 12px; align-items: center; margin-top: 10px; }
-.nb2 .searchbox { flex: 1 1 auto; }
+/* Suchzeile (AD-Bean searchfield, bis 5.5.0 .nb2): zweite Zeile der Kopfzeile, das Feld über die volle Breite */
+.ad-searchfield { display: flex; gap: 12px; align-items: center; margin-top: 10px; }
+.ad-searchfield .ad-searchfield-box { flex: 1 1 auto; }
 /* Leerer Zustand (seit 4.50.0, APD-30, Designrichtlinie 15.23, R-7.7) wie Apple ContentUnavailableView: Symbol (grau, 36 pt, aria-hidden), Titel
    17 pt halbfett als Überschrift, Satz grau 15 pt, optional eine getönte Schaltfläche (Systemblau hell hinterlegt, 44 pt hoch) – mittig im freien Bereich;
    die Textstile wachsen mit der Textgröße (R-1.10). Symbol und Titel überall gleich groß (seit 4.50.1, APD-111; vorher im Inhalt 52 pt und 22 pt
@@ -402,7 +411,7 @@ body.docked { padding-left: calc(var(--side-w) + max(10px, var(--safe-left)) + 2
 .side-head .ttl h2 { margin: 0; }
 .side-head small, .pnav-head small { display: block; font-size: var(--tb-footnote); font-weight: 400; color: var(--muted); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Seit 4.23.0 (APD-19, R-2.3): Suchzeile der zentralen Liste unter dem Kopf (wie 15.2, ohne Pfeile); bleibt stehen wie der Kopf */
-#side .side-search { flex: none; margin: 0 0 8px; }
+#side .ad-searchfield { flex: none; margin: 0 0 8px; }
 
 /* Komponente Menü: Karte mit Schatten wie die Schaltflächen, Icons vor dem Text; antippen daneben schließt */
 .layer { position: fixed; inset: 0; z-index: 29; }
@@ -511,7 +520,8 @@ html, html * { -webkit-tap-highlight-color: transparent; }
   backdrop-filter: blur(20px); box-shadow: 0 8px 40px rgba(0,0,0,.25); pointer-events: none; font-size: 1rem; font-weight: 600; line-height: 1.2;
   overflow-wrap: anywhere; -webkit-user-select: none; user-select: none; }
 .grossanzeige svg { flex: none; width: min(2.6em, 30vh); height: min(2.6em, 30vh); stroke-width: 1.6; color: var(--ink); }
-:is(.nb, .pnav, .bbar, .dlg-head, .side-head, .side-search, .fab) button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+:is(.nb, .pnav, .bbar, .dlg-head, .side-head, .fab) button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.ad-searchfield-clear, .ad-searchfield-step, .ad-searchfield-cancel { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 
 
 /* Seit 4.3.0: Nach oben / Ans Ende in einer senkrechten Kapsel */
@@ -749,7 +759,7 @@ html.phone body { padding-top: var(--pnav-h, 60px); }
 /* Wie Notizen: Beim Hochschieben wandert der große Titel als kleiner Titel (17 pt halbfett) in die Leiste und bleibt dort */
 .pnav-title { font-size: var(--tb-body); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 50vw; opacity: 0; transition: opacity .15s; }
 .pnav.titled .pnav-title { opacity: 1; }
-.pnav .nb2 { grid-column: 1 / -1; margin-top: 2px; }
+.pnav .ad-searchfield { grid-column: 1 / -1; margin-top: 2px; }
 /* Startliste (iPhone) wie die Seitenleiste: Titel links in der Leiste, 20 pt fett */
 .pnav-head { margin: 0; font-size: var(--tb-title3); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; padding-left: 4px; line-height: 1.25; }
 .pnav + .ilist.tiles { margin-top: 8px; }
@@ -872,22 +882,25 @@ dialog.gleitet.runter { transition: top .25s ease-in-out; }
   /* L2 (R-1.10): iPhone quer wachsen die Leisten nicht – Titel 17, Icons 20, Höhe 32 wie bei Standard; der Inhalt wächst */
   html.phone :is(.pnav, #dlg .dlg-head, .blatt-geist .dlg-head) { --fb: 1; --k: 1; --tb-body: 17px; --tb-title3: 20px; --tb-subhead: 15px; --tb-footnote: 13px; }
   html.phone .pnav { min-height: 32px; padding-top: var(--safe-top); padding-bottom: 0; }
-  html.phone .pnav .nb2 { margin: 0 0 3px; }
+  html.phone .pnav .ad-searchfield { margin: 0 0 3px; }
   html.phone :is(#dlg, .blatt-geist) .dlg-head { padding-top: 0; padding-bottom: 0; min-height: 32px; }
-  html.phone :is(.pnav, :is(#dlg, .blatt-geist) .dlg-head) :is(.grp, .navgrp) { height: 32px; border-radius: 16px; }
-  html.phone :is(.pnav, :is(#dlg, .blatt-geist) .dlg-head) :is(.grp, .navgrp) button { border-radius: 16px; }
-  html.phone :is(.pnav, :is(#dlg, .blatt-geist) .dlg-head) :is(.grp, .navgrp) button:not(.txt):is(.on, .fill)::before { width: 25px; height: 25px; }
+  html.phone :is(.pnav, :is(#dlg, .blatt-geist) .dlg-head) .grp { height: 32px; border-radius: 16px; }
+  html.phone :is(.pnav, :is(#dlg, .blatt-geist) .dlg-head) .grp button { border-radius: 16px; }
+  html.phone :is(.pnav, :is(#dlg, .blatt-geist) .dlg-head) .grp button:not(.txt):is(.on, .fill)::before { width: 25px; height: 25px; }
+  html.phone .pnav .ad-searchfield-navigator { height: 32px; border-radius: 16px; }
+  html.phone .pnav .ad-searchfield-navigator .ad-searchfield-step { border-radius: 16px; }
   html.phone :is(.pnav, :is(#dlg, .blatt-geist) .dlg-head) .round, html.phone :is(#dlg, .blatt-geist) .dlg-head .grp button:not(.txt) { min-height: 0; }
   html.phone :is(.pnav, :is(#dlg, .blatt-geist) .dlg-head) .round { width: 32px; min-width: 32px; height: 32px; position: relative; }
   html.phone :is(.pnav, :is(#dlg, .blatt-geist) .dlg-head) .round::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
-  html.phone .pnav .searchbox input[type=search] { height: 32px; min-height: 0; border-radius: 16px; }
+  html.phone .pnav .ad-searchfield-box .ad-searchfield-input { height: 32px; min-height: 0; border-radius: 16px; }
   html.phone .pnav { row-gap: 0; }
   html.phone :is(#dlg, .blatt-geist) .dlg-head h3 { min-height: 0; }
 }
 /* R-1.9 (seit 4.35.0, APD-43 H3): mit ‚Kontrast erhöhen‘ stehen Icons, die sonst nur Linienfarbe haben (› in Listen, ⓧ in Feldern und
    im Suchfeld), in Grau Text – am Ende, damit es die Farben der Bauteile übersteuert */
 @media (prefers-contrast: more) {
-  #side .side-row > .ic, .irow > .ic, .searchbox .sclear, .fclear { color: var(--muted); }
+  #side .side-row > .ic, .irow > .ic, .fclear { color: var(--muted); }
+  .ad-searchfield-box .ad-searchfield-clear { color: var(--muted); }
   /* auf der gewählten Kachel ganz weiß (sonst 4,49 : 1 auf dem dunklen Blau), der Schnellroll-Griff in Textfarbe */
   #side .side-row.current small, #side .side-row.current > .ic, .irow.current small, .irow.current > .ic { color: #ffffff; }
   .schnell .griff > span { color: var(--ink); }

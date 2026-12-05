@@ -101,7 +101,7 @@ export async function spieleAb(p, m, { ziele = {}, woerter = {}, bis = Infinity,
   const vorrat = Object.fromEntries(Object.entries(ziele).map(([k, v]) => [k, Array.isArray(v) ? [...v] : v]));
   let lage = m.lage;
   const lagen = () => p.evaluate(() => { const o = __safari.top(), top = sel => { const e = [...document.querySelectorAll(sel)].find(x => x.getClientRects().length); return e ? Math.round(e.getBoundingClientRect().top - o) : null; };
-    return { kopf: top('#app .nb, #app .pnav'), such: top('#app .searchbox') }; });
+    return { kopf: top('#app .nb, #app .pnav'), such: top('#app .ad-searchfield-box') }; });
   for (const s of schritte(m, bis, { ende })) {
     const z = s.zeile, [art, arg] = [s.ereignis.split(' ')[0], s.ereignis.split(' ').slice(1).join(' ')];
     // APD-36/T-8: Schritt mit Tastatur – Höhe aus der Meldung, jedes Bild aufnehmen
@@ -156,7 +156,7 @@ export async function spieleAb(p, m, { ziele = {}, woerter = {}, bis = Infinity,
       const a = document.activeElement, fokus = !a || a === document.body ? null : a.id || a.tagName.toLowerCase();
       // seit 4.35.0 (APD-43 R-1.8): der Fokus geht nach Menü, Sprechblase und Seitenwechsel auf Schaltfläche bzw. Kopfzeile – das zeichneten
       // ältere Messungen nicht auf (dort ‚–‘); verglichen wird dann nur, ob ein Textfeld den Fokus hat
-      return { kopf: top('#app .nb, #app .pnav'), such: top('#app .searchbox'), fokus, feld: !!a?.matches?.('input, textarea') };
+      return { kopf: top('#app .nb, #app .pnav'), such: top('#app .ad-searchfield-box'), fokus, feld: !!a?.matches?.('input, textarea') };
     });
     for (const k of ['kopf', 'such']) {
       if ((soll[k] == null) !== (ist[k] == null)) E(soll, `${k === 'kopf' ? 'Kopfzeile' : 'Suchzeile'} ${soll[k] == null ? 'gemessen nicht da, nachgespielt bei ' + ist[k] + ' px' : 'gemessen bei ' + soll[k] + ' px, nachgespielt nicht da'}`);

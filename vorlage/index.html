@@ -98,8 +98,20 @@ let currentId = null;     // offener Eintrag
 let sideOpen = true;      // R-8.1: ein Zustand für quer und hoch – nur Tippen ändert ihn, nie das Drehen
 let phoneList = false;    // iPhone: Startliste statt eines Eintrags
 let startList = false;    // R-7.2: Startliste nach dem Neuladen – noch nichts geöffnet, daher kein Eintrag blau
-let searchOpen = false, searchTerm = '', searchIndex = 0, searchJump = null;   // Suche im Eintrag (R-2.3)
-let listOpen = false, listTerm = '';                                          // Suche in allen (Seitenleiste bzw. Startliste)
+// Suche (R-2.3, 15.2) – AD-Bean searchfield, zwei Exemplare (seit 5.6.0, APD-142/J-7): im Eintrag die Suchzeile unter der Kopfzeile mit ‚3 von 57‘, ⓧ,
+// Pfeilen ohne Umlauf und rechts x ‚Suche beenden‘ – gezeigt werden nur Unterpunkte mit allen Wörtern, die Treffer sind gelb (markWords), der aktuelle
+// hellorange; in allen (Seitenleiste bzw. Startliste) ohne Pfeile – die Liste zeigt nur Einträge mit Treffer.
+const itemSearch = AD.createSearchfield(app, { hits: () => [...app.querySelectorAll('#rolle mark')], row: '.irow', sourceItem: '#mainMore' });
+const listSearch = AD.createSearchfield(side, {
+  placeholder: 'In allen suchen', navigator: false, prefix: 'l', sourceItem: '#sideMore', scrollView: null,
+  announcement: () => side.querySelector('.side-row') ? side.querySelector('.side-head small').textContent : 'Keine Treffer',
+});
+itemSearch.on('present', () => render());
+itemSearch.on('dismiss', () => render());
+itemSearch.on('input', () => render());
+listSearch.on('present', () => renderSide());
+listSearch.on('dismiss', () => renderSide());
+listSearch.on('input', () => renderSide());
 let importAnchor = '#sideMore';                                               // Schaltfläche, von der ‚Backup laden‘ kommt
 
 /* ---------- Hauptansicht ---------- */
@@ -110,25 +122,25 @@ let importAnchor = '#sideMore';                                               //
 function render() {
   const item = getItem(currentId), phone = AD.isPhone();
   if (phone && (phoneList || !item)) {   // iPhone: Startliste = Seitenleiste als ganze Seite (derselbe Baustein, R-1.1)
-    fab.hidden = true; searchOpen = false; app.innerHTML = ''; renderSide(); return;
+    fab.hidden = true; itemSearch.active = false; app.innerHTML = ''; renderSide(); return;
   }
   renderSide();
   if (!item) return renderEmpty();
   fab.hidden = false;
-  const words = searchOpen ? AD.searchWords(searchTerm) : [];
+  const words = itemSearch.active ? itemSearch.words : [];
   const keys = subKeys(item).filter(k => !words.length || AD.findsAll(item.sub[k].text, words));
   const kapsel = `<span class="r"><span class="grp">
       <button type="button" id="shareBtn" aria-label="Ausgabe">${AD.ic('share')}</button>
       <button type="button" id="mainMore" aria-label="Mehr">${AD.ic('ellipsis')}</button></span></span>`;
-  const leerInhalt = words.length ? AD.searchUnavailableHtml(searchTerm.trim())
+  const leerInhalt = words.length ? AD.searchUnavailableHtml(itemSearch.text.trim())
     : AD.contentUnavailableHtml({ icon: 'list-chevrons-up-down', title: 'Noch keine Unterpunkte', description: 'Einen Unterpunkt über das Mehr-Menü anlegen.', actions: { id: 'leerPunkt', label: 'Neuer Unterpunkt' } });
   AD.setHtml(app, `
     ${phone ? `<div class="pnav" id="bar">
       <span><button type="button" class="round" id="back" aria-label="Einträge">${AD.ic('chevron-left')}</button></span>
       <span class="pnav-title">${AD.esc(item.title)}</span>${kapsel}
-      ${searchOpen ? searchRowHtml() : ''}</div>` : `<div class="nb" id="bar">
+      ${itemSearch.html()}</div>` : `<div class="nb" id="bar">
       <div class="nb1"><span>${sideToggleHtml()}</span><span class="nb-title">${AD.esc(item.title)}</span>${kapsel}</div>
-      ${searchOpen ? searchRowHtml() : ''}</div>`}
+      ${itemSearch.html()}</div>`}
     <div class="rolle" id="rolle">
       <h1>${AD.esc(item.title)}</h1>
       <p class="hint">${subCount(Object.keys(item.sub).length)}</p>
@@ -144,14 +156,14 @@ function render() {
   app.querySelector('#mainMore').onclick = e => openMainMenu(e.currentTarget, item);
   const lp = app.querySelector('#leerPunkt'); if (lp) lp.onclick = () => { AD.sourcehighlight.sourceItem = '#leerPunkt'; openSubDialog(item, null); };
   app.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { AD.sourcehighlight.sourceItem = `#app [data-day="${b.dataset.day}"]`; openSubDialog(item, b.dataset.day); });
-  bindSearch();
+  itemSearch.refresh();
   AD.sourcehighlight.refresh();
 }
 
 // Ohne Eintrag: leerer Zustand mit getönter Schaltfläche (R-7.7, 15.23) – sie löst dasselbe aus wie ‚plus‘ in der Seitenleiste.
 function renderEmpty() {
   fab.hidden = true;
-  searchOpen = false;
+  itemSearch.active = false;
   app.innerHTML = `<div class="nb" id="bar"><div class="nb1"><span>${sideToggleHtml()}</span><span></span><span></span></div></div>
     <div class="rolle" id="rolle">${AD.contentUnavailableHtml({ icon: 'book-open', title: 'Noch kein Eintrag', description: 'Einen neuen mit ‚plus‘ in der Seitenleiste anlegen.', actions: { id: 'leerNeu', label: 'Neuer Eintrag' } })}</div>`;
   bindSideToggle(app);
@@ -163,10 +175,10 @@ function showItem(id, term = '') {
   if (id && db.settings.lastItem !== id) { db.settings.lastItem = id; save(); }
   phoneList = false;
   startList = false;
-  searchTerm = term; searchIndex = 0; searchOpen = Boolean(term);
+  itemSearch.active = Boolean(term); itemSearch.text = term;
   render();
   AD.openAt(null);   // R-7.4: ein geöffneter Eintrag beginnt ganz oben
-  if (term) showHit(true);
+  if (term) itemSearch.scrollToResult();
 }
 
 /* ---------- Seitenleiste bzw. Startliste ---------- */
@@ -191,18 +203,18 @@ function renderSide() {
   document.body.classList.toggle('docked', show && !page);
   if (!show) return;
   const all = sortedItems();
-  if (!all.length) { listOpen = false; listTerm = ''; }
-  const words = listOpen ? AD.searchWords(listTerm) : [];
+  if (!all.length) { listSearch.active = false; listSearch.text = ''; }
+  const words = listSearch.active ? listSearch.words : [];
   const items = words.length ? all.filter(e => AD.findsAll([e.title, ...Object.values(e.sub).map(s => s.text)].join('\n'), words)) : all;
   AD.setHtml(side, `
     <div class="side-head"><div class="ttl"><h2>Einträge</h2><small>${words.length ? `${items.length} von ${all.length} ${all.length === 1 ? 'Eintrag' : 'Einträgen'}` : itemCount(all.length)}</small></div>
       <span class="grp"><button type="button" id="newItem" aria-label="Neuer Eintrag">${AD.ic('plus')}</button><button type="button" id="sideMore" aria-label="Mehr">${AD.ic('ellipsis')}</button></span>
       <button type="button" class="round" id="sideHide" aria-label="Seitenleiste ausblenden">${AD.ic('panel-left')}</button>
     </div>
-    ${listOpen ? listSearchHtml() : ''}
+    ${listSearch.html()}
     <div class="side-list">${items.length ? items.map(e => `<button type="button" class="side-row ${e.id === currentId && !(page && startList) ? 'current' : ''}" data-id="${e.id}">
         <span class="t"><b>${AD.esc(e.title)}</b><small>${subCount(Object.keys(e.sub).length)}</small>${sync.changedLine(e)}</span>${AD.ic('chevron-right')}</button>`).join('')
-      : words.length ? AD.searchUnavailableHtml(listTerm.trim(), !page) : page ? AD.contentUnavailableHtml({ icon: 'book-open', title: 'Noch kein Eintrag', description: 'Einen neuen mit ‚plus‘ anlegen.' })
+      : words.length ? AD.searchUnavailableHtml(listSearch.text.trim(), !page) : page ? AD.contentUnavailableHtml({ icon: 'book-open', title: 'Noch kein Eintrag', description: 'Einen neuen mit ‚plus‘ anlegen.' })
       : AD.contentUnavailableHtml({ icon: 'book-open', title: 'Noch kein Eintrag', compact: true })}</div>
     ${AD.backupTileHtml(db.settings.lastBackup, !all.length)}`);
   side.querySelector('#newItem').onclick = () => { AD.sourcehighlight.sourceItem = '#newItem'; openItemDialog(null); };
@@ -212,8 +224,8 @@ function renderSide() {
   AD.sourcehighlight.refresh();   // seit 4.67.0 (AppDesign APD-136): AD-Bean sourcehighlight statt markHeld und markOpener
   // Kurz tippen öffnet (iPhone: der Eintrag schiebt sich herein, AD.navPush); lange drücken zeigt das Kontextmenü (R-4.2).
   side.querySelectorAll('[data-id]').forEach(b => AD.onLongPress(b, () => itemContextMenu(b),
-    () => AD.navPush(() => { if (AD.isPhone()) AD.scrollView.to(0); showItem(b.dataset.id, words.length ? listTerm : ''); })));
-  bindListSearch();
+    () => AD.navPush(() => { if (AD.isPhone()) AD.scrollView.to(0); showItem(b.dataset.id, words.length ? listSearch.text : ''); })));
+  listSearch.refresh();
   document.documentElement.style.setProperty('--side-w', side.offsetWidth + 'px');
 }
 
@@ -222,13 +234,13 @@ function renderSide() {
 // Mehr-Menü der Seitenleiste bzw. Startliste: Suchen (nur mit Einträgen), Backup, Darstellung (R-1.2), Messmodus (R-1.6) und die
 // graue Versionszeile – langes Drücken darauf schaltet den Messmodus frei (halten).
 const listMenuItems = sel => [
-  ...(db.items.length ? AD.searchMenuItems(openListSearch) : []),
+  ...(db.items.length ? AD.searchMenuItems(() => listSearch.present()) : []),
   ...AD.backupMenuEntries({ last: db.settings.lastBackup, disabled: !db.items.length, onSave: () => saveBackup(sel),
     onLoad: () => { importAnchor = sel; AD.sourcehighlight.hold(sel); importFile.click(); } }),
   'sep',
   AD.appearanceMenuItem(),
   'sep',
-  ...AD.measureMenuItems({ app: `${APP_NAME} ${APP_VERSION}`, elements: { kopf: '#bar', such: '#app .nb2', tag: '#app [data-day]', lkopf: '.side-head', lsuch: '.side-search' },
+  ...AD.measureMenuItems({ app: `${APP_NAME} ${APP_VERSION}`, elements: { kopf: '#bar', such: '#app [data-ad-bean=searchfield]', tag: '#app [data-day]', lkopf: '.side-head', lsuch: '#side [data-ad-bean=searchfield]' },
     scrollers: { lroll: '.side-list' } }),
   'line',
   application.versionItem(),
@@ -236,7 +248,7 @@ const listMenuItems = sel => [
 // Mehr-Menü des Eintrags: zuerst ‚Suchen‘ mit Strich darunter (R-2.3), zuletzt rot ‚Eintrag löschen‘ (erst fragen, dann löschen).
 function openMainMenu(anchor, item) {
   AD.openMenu(anchor, [
-    ...AD.searchMenuItems(openItemSearch),
+    ...AD.searchMenuItems(() => itemSearch.present()),
     { icon: 'plus', label: 'Neuer Unterpunkt', act: () => { AD.sourcehighlight.sourceItem = '#mainMore'; openSubDialog(item, null); } },
     { icon: 'pencil', label: 'Eintrag bearbeiten', act: () => { AD.sourcehighlight.sourceItem = '#mainMore'; openItemDialog(item); } },
     'sep',
@@ -336,99 +348,6 @@ function openSubDialog(item, key) {
   };
 }
 
-/* ---------- Suche ---------- */
-
-// Suchzeile unter der Kopfzeile (R-2.3): Treffer ‚3 von 57‘, ⓧ, Pfeile ohne Umlauf, rechts x ‚Suche beenden‘; gezeigt werden nur
-// Unterpunkte mit allen Wörtern, die Treffer sind gelb (markWords), der aktuelle hellorange.
-const searchRowHtml = () => {
-  const t = searchTerm.trim();
-  return `<div class="nb2">
-    <span class="searchbox active">${AD.ic('search')}<input type="search" id="search" placeholder="Suchen" value="${AD.esc(searchTerm)}" autocomplete="off" autocapitalize="off" enterkeyhint="search">${t ? `
-      <span class="smeta"><span class="scount" id="scount"></span><button type="button" class="sclear" id="sclear" aria-label="Suche löschen">${AD.FX_SVG}</button></span>` : ''}</span>
-    <span class="navgrp"><button type="button" id="sprev" aria-label="Voriger Treffer" ${t ? '' : 'disabled'}>${AD.ic('chevron-up')}</button><button type="button" id="snext" aria-label="Nächster Treffer" ${t ? '' : 'disabled'}>${AD.ic('chevron-down')}</button></span>
-    ${AD.searchCancelHtml('sclose')}
-  </div>`;
-};
-// ‚Suchen‘ im Mehr-Menü bzw. ⌘F öffnet die Suche; der Inhalt steht ganz oben. x ‚Suche beenden‘: Filter weg, Fokus auf ‚Mehr‘ (R-4.7).
-function openItemSearch() {
-  if (!searchOpen) { searchOpen = true; render(); AD.scrollView.to(0); }
-  app.querySelector('#search')?.focus();
-}
-function closeItemSearch() {
-  clearTimeout(searchJump);
-  searchOpen = false; searchTerm = ''; searchIndex = 0;
-  render(); AD.scrollView.to(0);
-  AD.focus(app.querySelector('#mainMore'));
-}
-const hitMarks = () => [...app.querySelectorAll('#rolle mark')];
-function showHit(scroll) {
-  const marks = hitMarks(), n = marks.length;
-  if (searchIndex >= n) searchIndex = Math.max(0, n - 1);
-  marks.forEach((m, i) => m.classList.toggle('cur', i === searchIndex));
-  const count = app.querySelector('#scount');
-  if (!count) return;
-  count.textContent = n ? `${searchIndex + 1} von ${n}` : '0';
-  app.querySelector('#search').style.paddingRight = (app.querySelector('.smeta').offsetWidth + 14) + 'px';
-  app.querySelector('#sprev').disabled = !n || searchIndex <= 0;
-  app.querySelector('#snext').disabled = !n || searchIndex >= n - 1;
-  // nach kurzer Pause steht der Treffer direkt unter der Suchzeile (nur der Rollbereich rollt)
-  if (scroll && n && AD.scrollView.el) AD.scrollView.to(AD.scrollView.y + (marks[searchIndex].closest('.irow') || marks[searchIndex]).getBoundingClientRect().top - AD.scrollView.el.getBoundingClientRect().top - 12);
-}
-function stepHit(dir) {
-  const n = hitMarks().length, next = searchIndex + dir;
-  if (next < 0 || next >= n) return;
-  searchIndex = next;
-  showHit(true);
-  AD.announce(`Treffer ${searchIndex + 1} von ${n}`);   // R-1.8: höflich für VoiceOver
-}
-function bindSearch() {
-  const close = app.querySelector('#sclose'); if (close) close.onclick = closeItemSearch;
-  const search = app.querySelector('#search');
-  if (!search) return;
-  const refocus = () => { const s = app.querySelector('#search'); s.focus(); s.selectionStart = s.selectionEnd = s.value.length; };
-  search.oninput = () => {
-    searchTerm = search.value; searchIndex = 0;
-    render(); refocus();
-    clearTimeout(searchJump);
-    searchJump = setTimeout(() => showHit(true), 500);
-    if (searchTerm.trim()) { const n = hitMarks().length; AD.announce(n ? `${n} Treffer` : 'Keine Treffer', { delay: 700 }); }
-  };
-  search.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); stepHit(1); } };   // Eingabetaste: nächster Treffer
-  if (!searchTerm.trim()) return;
-  app.querySelector('#sclear').onclick = () => { clearTimeout(searchJump); searchTerm = ''; searchIndex = 0; render(); AD.scrollView.to(0); refocus(); };
-  app.querySelector('#sprev').onclick = () => stepHit(-1);
-  app.querySelector('#snext').onclick = () => stepHit(1);
-  showHit(false);
-}
-// Suche in allen (Seitenleiste bzw. Startliste): ohne Pfeile – die Liste zeigt nur Einträge mit Treffer.
-const listSearchHtml = () => `<div class="nb2 side-search">
-    <span class="searchbox active">${AD.ic('search')}<input type="search" id="lsearch" placeholder="In allen suchen" value="${AD.esc(listTerm)}" autocomplete="off" autocapitalize="off" enterkeyhint="search">${listTerm ? `
-      <span class="smeta"><button type="button" class="sclear" id="lsclear" aria-label="Suche löschen">${AD.FX_SVG}</button></span>` : ''}</span>
-    ${AD.searchCancelHtml('lsclose')}
-  </div>`;
-function openListSearch() {
-  if (!listOpen) { listOpen = true; listTerm = ''; renderSide(); }
-  side.querySelector('#lsearch')?.focus();
-}
-function closeListSearch() {
-  listOpen = false; listTerm = '';
-  renderSide();
-  AD.focus(side.querySelector('#sideMore'));
-}
-function bindListSearch() {
-  const close = side.querySelector('#lsclose'); if (close) close.onclick = closeListSearch;
-  const input = side.querySelector('#lsearch');
-  if (!input) return;
-  const update = () => {
-    renderSide();
-    const s = side.querySelector('#lsearch'); s.focus(); s.selectionStart = s.selectionEnd = s.value.length;
-    if (listTerm.trim()) AD.announce(side.querySelector('.side-row') ? side.querySelector('.side-head small').textContent : 'Keine Treffer', { delay: 700 });
-  };
-  input.oninput = () => { listTerm = input.value; update(); };
-  input.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); input.blur(); } };   // ‚Suchen‘ schließt nur die Tastatur (R-5.5)
-  const lc = side.querySelector('#lsclear'); if (lc) lc.onclick = () => { listTerm = ''; update(); };
-}
-
 /* ---------- Backup ---------- */
 
 // Backup erstellen (R-9.1): Datei über das Teilen-Menü; zählt nur abgeschlossen, je Gerät – danach ist die Backup-Kachel weg.
@@ -494,14 +413,14 @@ AD.navRegister({
       if (an) { phoneList = true; renderSide(); phoneList = false; }
       else if (!phoneList && AD.isPhone()) { side.hidden = true; side.classList.remove('page'); }
     },
-    go: () => { phoneList = true; searchOpen = false; searchTerm = ''; AD.scrollView.to(0); render(); },
+    go: () => { phoneList = true; itemSearch.active = false; itemSearch.text = ''; AD.scrollView.to(0); render(); },
   },
   sidebar: { possible: () => false, fixed: sideFest, shown: () => sideOpen, show: an => { sideOpen = an; renderSide(); }, refresh: () => render() },
 });
 // ⌘F sucht im offenen Eintrag, ohne offenen Eintrag (iPhone-Startliste) in allen.
 AD.searchRegister(() => {
-  if (getItem(currentId) && !(AD.isPhone() && phoneList)) openItemSearch();
-  else if (db.items.length) openListSearch();
+  if (getItem(currentId) && !(AD.isPhone() && phoneList)) itemSearch.present();
+  else if (db.items.length) listSearch.present();
 });
 
 /* ---------- Start ---------- */
