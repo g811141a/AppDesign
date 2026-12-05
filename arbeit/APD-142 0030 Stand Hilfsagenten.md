@@ -20,9 +20,16 @@
 - Q-10: `katalog.mjs` `searchfieldAusprobieren`.
 - Q-11: `schnittstelle.mjs` `sucheNurBean` (App und Vorlage), Gegenprobe `schnittstelle:markCss`.
 
+- Reiselogbuch-Prüfungen, die alte Namen der App nutzten (`hitMarks`, `openTripSearch`, `openListSearch`, `listTerm`, `listOpen`, `searchTerm`,
+  `searchOpen`), auf `tripSearch` bzw. `listSearch` umgestellt: `ablauf-bedienung`, `ablauf-beruehren`, `ablauf-jahre`, `ablauf-leer`, `ablauf-wischen`,
+  `ablauf-zuletzt-geloescht`.
+- Q-12 erledigt: 4 Bilder × hell und dunkel × Chromium und WebKit, alt (3.63.0, Fassung 5.5.0) gegen neu – alle 16 Paare Pixel für Pixel gleich (0 Pixel);
+  dazu die berechneten Stile aller Elemente der Suchzeilen und der ersten Treffer in 5 Ansichten × 2 Browsern gleich (0 Unterschiede).
+  Skripte: Notizordner `q12.mjs`, `q12-dunkel.mjs`, `stile.mjs` (nicht im Repo).
+
 ## Gerade dran
 
-- Betroffene Prüfungen in Chromium und WebKit, danach Q-12 Bilder.
+- Fertig – Bericht an die Hauptsitzung.
 
 ## Prüfungen (Ergebnis)
 
@@ -36,3 +43,6 @@
 | Gegenprobe pruefseite:umlauf | Chromium | rot (2 Fehler) – wie verlangt |
 | bean-katalog | Chromium | grün (2:06 min) |
 | schnittstelle-regeln | Chromium, WebKit | grün; Gegenprobe schnittstelle:markCss rot – wie verlangt |
+| Lauf `alle.mjs --nur` (version-regeln, bausteine-pruefseite alle 10 Teile, ablauf-suche-tabelle/-woerter/-liste (3 Teile)/-menue/-iphone, ablauf-bedienung, hig (8 Teile), ablauf-tastatur-still, ablauf-abspielen, ablauf-beruehren, ablauf-bausteine, kapsel-iphone, regeln-ablauf, ablauf-feld-tastatur, ablauf-iphone (3 Teile), bean-katalog (2 Teile)) | Chromium, WebKit | 80 Läufe grün in 45:22; ablauf-beruehren und ablauf-bedienung (Chromium) erst rot, weil sie vor der Umstellung der Testdateien starteten – allein wiederholt grün |
+| Lauf `alle.mjs --nur` ablauf-jahre, ablauf-leer, ablauf-wischen (3 Teile), ablauf-zuletzt-geloescht | Chromium, WebKit | 12 Läufe grün in 13:10 |
+| Q-12 Bilder und Stile | Chromium, WebKit | gleich |
