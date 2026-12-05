@@ -18,15 +18,24 @@ Stand 05.12.2026 · AppDesign `vorbereitung-5.5.0`, Reiselogbuch `vorbereitung-3
 - `tests/katalog.mjs` Z-2: Bean ohne ‚Ausprobieren‘ zeigt ‚Einbinden‘
 - `vorlage/index.html`: Kommentar mit den 5 Zeilen
 
+- Selbsttest `veroeffentlichen-selbsttest.mjs`: V-1 und F-1 nachgezogen (AD_FASSUNG), neu APD-142/S-8 (AD_VERSION in `v5/serviceworker.js`)
+- `tests/README.md` (S-1 bis S-9, Gegenproben `version:fassung`, `--gegenprobe offline`)
+- Texte mit Nummern ohne Elternnummer behoben (doku-regeln war rot): `UEBERGABE.md` Z. 31, 34, 44, 75 (S-n → APD-142/S-n),
+  `arbeit/APD-142 0023 Bericht 5.4.0.md` Z. 21, 22 (A-5, A-8 → APD-142/A-5, APD-142/A-8)
+
 ## Gerade dran
 
-- Selbsttest `veroeffentlichen-selbsttest.mjs` (V-1, F-1), `tests/README.md`, dann die Prüfungen einzeln
+- Prüfungen einzeln in Chromium und WebKit (offline voll, Gegenprobe offline WebKit, doku, lauf-selbsttest)
 
 ## Prüfungen bisher
 
 - offline-regeln Chromium (alle Ansichten): ‚offline-regeln (chromium): alles in Ordnung‘
 - S-4/S-5 (eine Ansicht) Chromium und WebKit grün; S-5 ohne `caches.has` von Hand rot (später Abruf), danach zurück
 - Gegenprobe offline (S-6) Chromium: ‚alle 1 Läufe wurden rot – jeder mit der passenden Meldung‘
+- version-regeln Chromium und WebKit: ‚alles in Ordnung‘; Gegenprobe version (G-1, S-2) beide Browser: ‚alle 4 Läufe wurden rot – jeder mit der passenden Meldung‘
+- schnittstelle-regeln: ‚alles in Ordnung‘; doku-regeln: ‚alles in Ordnung‘ (nach der Textbehebung)
+- bean-katalog Chromium und WebKit: ‚alles in Ordnung‘
+- veroeffentlichen-selbsttest: alle grün außer APD-5/E-1 doku (die Texte oben, inzwischen behoben) – Lauf wiederholen
 
 ## Auffällig
 

@@ -28,10 +28,10 @@
 - **Versuch in Safari:** Stufe 1 und 2 (V/1–V/5) am iPhone alles ok (Nutzer 05.12.2026, im Fenster), im Backlog eingetragen.
 - **APD-142/J-6 (Nutzer 05.12.2026, im Fenster):**
   - Muster und Schnittstelle der AD-Bean `serviceworker` bestätigt: `AD.createServiceWorker({ cache, fassung, files })`, nur lesen `timeout`, `stored`.
-  - Befund ‚alter Speicher nach dem Update‘ wird in der Bean mit behoben (S-5).
+  - Befund ‚alter Speicher nach dem Update‘ wird in der Bean mit behoben (APD-142/S-5).
   - Der Versuch `arbeit/APD-142/basis-2/` gilt als Entwurf (Designrichtlinie 14); die Katalogdatei entsteht beim Bau.
   - Wortlaut für Designrichtlinie 11, 14, 15.20, R-1.13, R-10.3 und Liste 15 freigegeben.
-  - Alles in `arbeit/APD-142 0025 Muster serviceworker.md` (Schnittstelle 2, `sw.js` 3, Verhalten 4, Anpassungen 5, Testfall-Liste S-1 bis S-9 in 6, Wortlaut 7).
+  - Alles in `arbeit/APD-142 0025 Muster serviceworker.md` (Schnittstelle 2, `sw.js` 3, Verhalten 4, Anpassungen 5, Testfall-Liste APD-142/S-1 bis APD-142/S-9 in 6, Wortlaut 7).
 - **Bau-Frage mit ‚Ja‘ beantwortet (Nutzer 05.12.2026, im Fenster):** AppDesign 5.5.0 mit Reiselogbuch 3.63.0, Prüflauf voll (`arbeit/APD-142 0025 Bau-Frage.md`).
   Im Backlog unter ‚0. Nächste Version‘ (1 Punkt bereit).
 
@@ -41,7 +41,7 @@
 2. Vorbereitungs-Zweige `vorbereitung-5.5.0` (AppDesign) bzw. `vorbereitung-3.63.0` (Reiselogbuch) und
    `node werkzeug/veroeffentlichen.mjs vorbereiten --ad 5.5.0 --app reiselogbuch=3.63.0`.
 3. Umsetzung über **einen** Hilfsagenten (0 Nr. 30: Opus 5.5, Aufwand hoch, Stand-Datei `arbeit/APD-142 0026 Stand Hilfsagenten.md`, alle 2 h `send_later`)
-   nach dem Muster, Abschnitte 3 bis 7, mit allen Testfällen S-1 bis S-9 und den Gegenproben S-2 und S-6.
+   nach dem Muster, Abschnitte 3 bis 7, mit allen Testfällen APD-142/S-1 bis APD-142/S-9 und den Gegenproben APD-142/S-2 und APD-142/S-6.
 4. Texte (CHANGELOG mit Testfällen P-133, Zeile ‚AD-Bean: `serviceworker` (neu)‘, Backlog, Versionsgeschichten), `… fassung`, committen,
    `… stufe --app reiselogbuch`, dann `… los --app reiselogbuch` im Hintergrund.
 5. Bericht mit Usertest P-133 (/0 Version prüfen; Update von 3.62.0, Start ohne Netz, Netz kommt zurück – iPad und iPhone).
@@ -72,7 +72,7 @@ In der Sitzung müssen **AppDesign** und **ReiseLogBuch** verfügbar sein.
 ```
 AppDesign 0026 – Bau serviceworker (AppDesign 5.5.0, Reiselogbuch 3.63.0)
 
-Lies im Repo g811141a/AppDesign zuerst UEBERGABE.md (Branch main), dann die GANZE Zusammenarbeit allgemein (3.22.0), die Überschriften der Designrichtlinien und die Backlog-Köpfe mit node werkzeug/backlog.mjs. Prüfe Modell und Aufwand (get_session, Sitzungsdatei, CLAUDE_CODE_EFFORT_LEVEL) und Hooks. Hole g811141a/ReiseLogBuch dazu (Branch main). Gib das Lagebild als eigene Antwort (im Chat und als Markdown-Datei) mit Kachel. Die Bau-Frage AppDesign 5.5.0 mit Reiselogbuch 3.63.0 (AD-Bean serviceworker, Prüflauf voll) ist in AppDesign 0025 mit Ja beantwortet: vorbereiten, Umsetzung nach arbeit/APD-142 0025 Muster serviceworker.md (Abschnitte 3 bis 7, Testfälle S-1 bis S-9) über einen Hilfsagenten, Texte, fassung, stufe, los, Bericht mit Usertest P-133. Hilfsagenten nur mit Opus 5.5 und Aufwand hoch, einzeln nacheinander, mit 2-h-Erinnerung nach 0 Nr. 30; Fable 5.2 vorerst nicht verwenden.
+Lies im Repo g811141a/AppDesign zuerst UEBERGABE.md (Branch main), dann die GANZE Zusammenarbeit allgemein (3.22.0), die Überschriften der Designrichtlinien und die Backlog-Köpfe mit node werkzeug/backlog.mjs. Prüfe Modell und Aufwand (get_session, Sitzungsdatei, CLAUDE_CODE_EFFORT_LEVEL) und Hooks. Hole g811141a/ReiseLogBuch dazu (Branch main). Gib das Lagebild als eigene Antwort (im Chat und als Markdown-Datei) mit Kachel. Die Bau-Frage AppDesign 5.5.0 mit Reiselogbuch 3.63.0 (AD-Bean serviceworker, Prüflauf voll) ist in AppDesign 0025 mit Ja beantwortet: vorbereiten, Umsetzung nach arbeit/APD-142 0025 Muster serviceworker.md (Abschnitte 3 bis 7, Testfälle APD-142/S-1 bis APD-142/S-9) über einen Hilfsagenten, Texte, fassung, stufe, los, Bericht mit Usertest P-133. Hilfsagenten nur mit Opus 5.5 und Aufwand hoch, einzeln nacheinander, mit 2-h-Erinnerung nach 0 Nr. 30; Fable 5.2 vorerst nicht verwenden.
 ```
 
 **Name der neuen Sitzung:** ‚AppDesign 0026 – Bau `serviceworker` (AppDesign 5.5.0, Reiselogbuch 3.63.0)‘.
