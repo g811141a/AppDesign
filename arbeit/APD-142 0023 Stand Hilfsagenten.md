@@ -18,12 +18,13 @@
 
 ## Gerade dran
 
-- Prüfungen der Versionszeile (APD-142/A-6) und `lauf-selbsttest.mjs`.
+- nichts – Bau fertig, Bericht an die Hauptsitzung.
 
-## Nächste Schritte
+## Nächste Schritte (Hauptsitzung)
 
-1. ablauf-markierung-menues, ablauf-seitenleiste-kontextmenue (Chromium und WebKit), lauf-selbsttest.
-2. Bericht an die Hauptsitzung.
+1. CHANGELOG beider Repos (je Thema ‚AD-Bean: `application` (neu)‘, Testfälle /0 mit App- und AppDesign-Version), BACKLOG ‚Erledigt‘,
+   Versionsgeschichten (Designrichtlinie allgemein 5.4.0, Reiselogbuch-Richtlinie, CLAUDE falls nötig) – doku-regeln ist erst dann grün.
+2. Nach den Texten `node werkzeug/veroeffentlichen.mjs fassung`, committen, `stufe --app reiselogbuch` (voll erwartet), dann `los`.
 
 ## Prüfungen
 
@@ -42,3 +43,8 @@
 | bean-katalog | webkit | grün |
 | bausteine-pruefseite (werte) | chromium | grün |
 | bausteine-pruefseite (werte) | webkit | grün |
+| ablauf-markierung-menues | chromium | grün |
+| ablauf-markierung-menues | webkit | grün |
+| ablauf-seitenleiste-kontextmenue | chromium | grün |
+| ablauf-seitenleiste-kontextmenue | webkit | grün |
+| lauf-selbsttest | chromium | grün |
