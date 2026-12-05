@@ -126,3 +126,37 @@ Korrekturversion wird, frage ich mit der Bau-Frage (0 Nr. 10). Die Prüfstufe is
 ## 8. Entscheidungen
 
 - **APD-142/J-3 (Nutzer 05.12.2026, im Fenster):** Möglichkeit a (mit Start) · ein Text zum Schließen für alle Apps (der des Reiselogbuchs) · Namen der Schnittstelle bestätigt.
+
+## 9. Wortlaut zur Freigabe (0 Nr. 29)
+
+### 9.1 Designrichtlinie 11, Absatz ‚Service Worker‘ – ein Satz dazu am Ende
+
+**Alt (Ende des Absatzes):** … Der Service Worker meldet der Seite, ob die App offline arbeitet (`{ netz: 'aus' | 'an' }`, 15.20). Regel R-1.5.
+
+**Neu:** … Der Service Worker meldet der Seite, ob die App offline arbeitet (`{ netz: 'aus' | 'an' }`, 15.20). **Angemeldet wird er beim Start von
+der AD-Bean `application` (`launch()`, nur unter https).** Regel R-1.5.
+
+### 9.2 Designrichtlinie 11, Absatz ‚Versionskopplung‘ – zweiter Teil
+
+**Alt:** … die App nennt die benötigte in `AD_NEEDED` und zeigt beim Start ein kleines Fenster ‚Neue Version wird geladen‘ (⚠️ benötigt/geladen,
+‚App ganz schließen und nach ein paar Minuten neu öffnen‘), wenn eine andere Fassung geladen ist (z. B. GitHub Pages noch nicht fertig). Die
+Versionszeile im Mehr-Menü nennt auch ‚AppDesign X.Y.Z‘.
+
+**Neu:** … die App nennt die benötigte in `AD_NEEDED` und legt **ganz oben im Skript die AD-Bean `application`** an (15). Sie zeigt beim Start ein
+kleines Fenster ‚Neue Version wird geladen‘ (⚠️ benötigt/geladen, ‚Bitte die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben)
+und nach ein paar Minuten neu öffnen.‘ – derselbe Text in jeder App), wenn eine andere Fassung geladen ist (z. B. GitHub Pages noch nicht fertig),
+**auch wenn danach im Skript ein Fehler auftritt**. Die Versionszeile im Mehr-Menü (`versionItem()`) nennt auch ‚AppDesign X.Y.Z‘.
+
+### 9.3 Designrichtlinie 15, Liste der AD-Beans – neue Zeile
+
+| Kennung | Bereich | Anlegen | Eigenschaften (Standard) | Nur lesen | Methoden | Ereignisse | Regeln | Abschnitt |
+|---|---|---|---|---|---|---|---|---|
+| `application` | Dienste | `AD.createApplication({ … })` | `name` (Pflicht) · `version` (Pflicht) · `built` (`''`, leer = ohne ‚erstellt am‘) · `requires` (Pflicht, benötigte AppDesign-Fassung) · `serviceWorker` (`'sw.js'`, `''` = keiner) | `loaded` · `outdated` | `launch()` · `versionItem()` | `mismatch` | R-10.3, R-1.5, R-1.13 | 11 |
+
+Der Regelkatalog (17) bleibt unverändert; R-10.3 und R-1.5 nennen schon `version.mjs` bzw. `offline.mjs`.
+
+## 10. Version
+
+AppDesign **5.4.0** mit **Reiselogbuch 3.62.0** (lädt Fassung 5.4.0). Empfehlung Nebenversion, weil die App eine neue Fassung mit neuer Bean
+einbindet und keinen Fehler behebt. Prüflauf **voll** (`v5/` ändert sich), den Bau übernimmt ein Hilfsagent (Opus 5.5, Aufwand hoch, 0 Nr. 30).
+- **APD-142/J-4 (Nutzer 05.12.2026, im Fenster):** Wortlaut aus Abschnitt 9 freigegeben · Reiselogbuch 3.62.0 (Nebenversion) · Bau AppDesign 5.4.0 mit Prüflauf voll: Ja.
