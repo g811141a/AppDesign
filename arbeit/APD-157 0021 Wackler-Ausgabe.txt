@@ -1,0 +1,23 @@
+ablauf-markierung-menues · webkit – rot unter Last (Rückgabewert 1), allein grün
+
+HIG- und Regel-Prüfung: 9 Abweichung(en)
+
+- Regel: R-3.1 Antippfläche button ‚Suchen‘ 267×36 px (mind. 44)
+    webkit · iPad hoch hell · Mehr-Menü der Seitenleiste
+- Regel: R-3.1 Antippfläche button ‚Backup erstellen‘ 267×36 px (mind. 44)
+    webkit · iPad hoch hell · Mehr-Menü der Seitenleiste
+- Regel: R-3.1 Antippfläche button ‚Backup laden‘ 267×36 px (mind. 44)
+    webkit · iPad hoch hell · Mehr-Menü der Seitenleiste
+- Regel: R-3.1 Antippfläche button ‚DarstellungAutomatisch‘ 267×36 px (mind. 44)
+    webkit · iPad hoch hell · Mehr-Menü der Seitenleiste
+- Regel: R-4.9 Menü 268.1 px breit statt 340 (340 px)
+    webkit · iPad hoch hell · Mehr-Menü der Seitenleiste
+- Regel: R-4.9 Menüeintrag ‚Suchen‘ 36.3 px hoch statt 46 (46 px)
+    webkit · iPad hoch hell · Mehr-Menü der Seitenleiste
+- Regel: R-4.9 Menüeintrag ‚Backup erstellen‘ 36.3 px hoch statt 46 (46 px)
+    webkit · iPad hoch hell · Mehr-Menü der Seitenleiste
+- Regel: R-4.9 Menüeintrag ‚Backup laden‘ 36.3 px hoch statt 46 (46 px)
+    webkit · iPad hoch hell · Mehr-Menü der Seitenleiste
+- Regel: R-4.9 Menüeintrag ‚DarstellungAutomatisch‘ 36.3 px hoch statt 46 (46 px)
+    webkit · iPad hoch hell · Mehr-Menü der Seitenleiste
+ablauf-markierung-menues (webkit): 0 Fehler und Abweichungen der Grundregeln (oben)
