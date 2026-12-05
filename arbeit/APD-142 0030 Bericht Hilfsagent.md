@@ -52,3 +52,18 @@
 
 Texte (CHANGELOG mit Testfällen, Backlog, Versionsgeschichten) → `fassung` → `stufe` → `los` (voll, im Hintergrund) → Bericht. Der Kontext hat 200.000
 überschritten (‚⚠ Übergabe fällig‘). Übergeben wird nach 0 Nr. 13 erst, wenn die Version veröffentlicht und der Bericht gegeben ist.
+
+## Nachtrag 22:05 UTC – Vorlage ergänzt (Entscheidung 2 b)
+
+- `vorlage/index.html` 446 → 453 Zeilen. Neu sind (a) ‚N Treffer‘ je Kachel bei offener Suche, gezählt wie ‚1 von N‘ im Eintrag, und (b) beide Suchfelder
+  offen = 1:1, in beide Richtungen und auch bei ⓧ. Die Schnittstelle der Bean bleibt unverändert.
+- `checkListSearch` ist wieder ohne `hits: null` und `both: false`; die Prüfseite ruft es auf wie die App.
+- Prüfungen: Prüfseite (alle 10 Teile), `schnittstelle-regeln` und `bean-katalog` in Chromium und WebKit, **27 von 27 Läufen grün** (9:11 min). Die Gegenprobe
+  `pruefseite:umlauf` wird rot, wie verlangt. Commit `28627e3`.
+
+### Zu entscheiden
+
+**3. ‚0 Treffer‘-Kacheln in der Vorlage:** Die Liste der Vorlage filtert über den Titel und über alle Unterpunkte zusammen.
+- Passt ein Eintrag nur über seinen Titel, oder stehen die Wörter in verschiedenen Unterpunkten, erscheint seine Kachel mit ‚0 Treffer‘.
+- Das Reiselogbuch zeigt nur Kacheln mit mindestens 1 Treffer.
+- a) als eigenes Thema ins Backlog, diese Version so abschließen (Empfohlen) · b) jetzt angleichen (noch ein Bauschritt).
