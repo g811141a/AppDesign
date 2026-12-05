@@ -11,9 +11,9 @@ Aufbau und Regeln wie in `README - Zusammenarbeit allgemein.md`, 0 Nr. 24 und 2.
 
 | Nr. | Prio | Thema | bereit seit |
 |---|---|---|---|
-| – | – | – | – |
+| APD-142 | 1 | Schritt 2: AD-Bean `searchfield` (neu) – Suchzeile und Trefferführung aus Reiselogbuch und Vorlage; Muster `arbeit/APD-142 0029 Muster searchfield.md` (F-1 a, F-2 a), Wortlaut `arbeit/APD-142 0030 Wortlaut searchfield.md` (W-1 bis W-5) | 05.12.2026 |
 
-Keine Punkte bereit.
+1 Punkt bereit.
 
 ## 1. Auf iPad und iPhone prüfen
 
