@@ -25,7 +25,7 @@ Stand 05.12.2026 · AppDesign `vorbereitung-5.5.0`, Reiselogbuch `vorbereitung-3
 
 ## Gerade dran
 
-- Prüfungen einzeln in Chromium und WebKit (offline voll, Gegenprobe offline WebKit, doku, lauf-selbsttest)
+- fertig – Bericht an die Hauptsitzung
 
 ## Prüfungen bisher
 
@@ -35,7 +35,10 @@ Stand 05.12.2026 · AppDesign `vorbereitung-5.5.0`, Reiselogbuch `vorbereitung-3
 - version-regeln Chromium und WebKit: ‚alles in Ordnung‘; Gegenprobe version (G-1, S-2) beide Browser: ‚alle 4 Läufe wurden rot – jeder mit der passenden Meldung‘
 - schnittstelle-regeln: ‚alles in Ordnung‘; doku-regeln: ‚alles in Ordnung‘ (nach der Textbehebung)
 - bean-katalog Chromium und WebKit: ‚alles in Ordnung‘
-- veroeffentlichen-selbsttest: alle grün außer APD-5/E-1 doku (die Texte oben, inzwischen behoben) – Lauf wiederholen
+- offline-regeln Chromium und WebKit (alle Ansichten, S-3 bis S-5): ‚alles in Ordnung‘; Gegenprobe offline beide Browser: ‚alle 2 Läufe wurden rot – jeder mit der passenden Meldung‘
+- lauf-selbsttest: ‚alles in Ordnung‘
+- veroeffentlichen-selbsttest: ‚alle Fälle grün‘ (79 Fälle, darunter APD-142/S-8, APD-164/V-1, APD-162/F-1)
+- Prüfstufe: nur CACHE in sw.js geändert → Stufe Text; AD_FASSUNG geändert → voll (‚sw.js außerhalb von CACHE geändert‘)
 
 ## Auffällig
 
