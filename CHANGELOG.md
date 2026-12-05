@@ -28,12 +28,12 @@ bestätigt 05.12.2026, Sitzung AppDesign 0026, im Fenster – `arbeit/APD-142 00
 - **`README.md`** (Wortlaut bestätigt): der Service Worker der App bindet `serviceworker.js` ihrer Fassung ein.
 - **Prüfungen:** `tests/version.mjs` – APD-142/S-1 (`AD_FASSUNG` genau einmal = Fassung der App, `importScripts`, keine `ui.js`/`design.css` in `sw.js`; `AD_VERSION` von
   `serviceworker.js` = `AD_NEEDED`, auch in `checkFassungen`), Gegenprobe APD-142/S-2 (Fall `fassung` in `--gegenprobe version`); `tests/offline.mjs` – APD-142/S-3 (APD-6/F-1
-  bis F-17 unverändert), S-4 (genau `stored` in genau einem Speicher je Ansicht), S-5 (Update auf eine neue Fassung im Browser; der späte Abruf über den alten Service
+  bis APD-6/F-17 unverändert), APD-142/S-4 (genau `stored` in genau einem Speicher je Ansicht), APD-142/S-5 (Update auf eine neue Fassung im Browser; der späte Abruf über den alten Service
   Worker zusätzlich mit der echten Bean in Node, rot ohne `caches.has`), Gegenprobe APD-142/S-6 (`--gegenprobe offline`, neu in `tests/lauf.mjs`, fehlende
   `serviceworker.js` → kein Service Worker); `tests/doku.mjs` – `checkBeans` liest auch `serviceworker.js`, der Name zum Anlegen gilt ohne Rücksicht auf Groß- und
-  Kleinschreibung (`createServiceWorker` zur Kennung `serviceworker`), W-73 prüft für sie die `sw.js` der App; `checkKatalog` entfernt Klammern auch in ‚Nur lesen‘ (APD-142/S-7);
-  `tests/schnittstelle.mjs` – `sw.js` nutzt nur `AD.createServiceWorker` (S-7); `werkzeug/veroeffentlichen-selbsttest.mjs` – APD-164/V-1 und APD-162/F-1 mit `AD_FASSUNG`
-  (S-8); `tests/katalog.mjs` – Z-2 für eine Bean ohne ‚Ausprobieren‘ (S-9); `tests/README.md` nennt die neuen Fälle.
+  Kleinschreibung (`createServiceWorker` zur Kennung `serviceworker`), APD-30/W-73 prüft für sie die `sw.js` der App; `checkKatalog` entfernt Klammern auch in ‚Nur lesen‘ (APD-142/S-7);
+  `tests/schnittstelle.mjs` – `sw.js` nutzt nur `AD.createServiceWorker` (APD-142/S-7); `werkzeug/veroeffentlichen-selbsttest.mjs` – APD-164/V-1 und APD-162/F-1 mit `AD_FASSUNG`
+  (APD-142/S-8); `tests/katalog.mjs` – eine Bean ohne ‚Ausprobieren‘ zeigt ‚Einbinden‘ (APD-142/S-9); `tests/README.md` nennt die neuen Fälle.
 - **Nebenbei:** Nummern ohne Elternnummer in `UEBERGABE.md` und `arbeit/APD-142 0023 Bericht 5.4.0.md` ergänzt (`doku-regeln`, `checkSchema`).
 - AD-Bean: `serviceworker` (neu).
 

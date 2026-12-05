@@ -45,7 +45,7 @@ S-6 (`--gegenprobe offline`) werden rot, wie sie sollen. Zwei Punkte brauchen de
 
 ## Weitere Punkte (zur Kenntnis, keine Entscheidung nötig)
 
-- **Nummern mit Elternnummer:** Der Hilfsagent hat in `UEBERGABE.md` S-n zu APD-142/S-n gemacht und im Bericht 0023 A-5/A-8 zu APD-142/A-5/A-8.
+- **Nummern mit Elternnummer:** Der Hilfsagent hat in `UEBERGABE.md` S-n zu APD-142/S-n gemacht und im Bericht 0023 zwei Nummern um APD-142/ ergänzt.
   Ohne das war `doku-regeln` rot, und damit auch der Vorlauf von `los`.
 - **Gebaut, aber nicht in der Liste des Musters:** `tests/lauf.mjs` hat die neue Option `--gegenprobe offline`, und `katalog/index.html` zeigt bei einer Bean ohne
   ‚Ausprobieren‘ den Abschnitt ‚Einbinden‘ mit dem Code.
