@@ -27,8 +27,8 @@
 
 - **Lagebild:** `arbeit/APD-142 0029 Lagebild.md`; Nutzer: ‚Ja, Muster‘.
 - **Muster der AD-Bean `searchfield` mit Testfall-Liste:** `arbeit/APD-142 0029 Muster searchfield.md` – Schnittstelle im Einzelnen, Ablauf ‚wer macht
-  was‘, HTML und Klassen alt → neu, Einbau in App (Code nachher) und Vorlage, Katalogseite, Testfall-Liste APD-142/Q-1 bis Q-13 (keine neue Prüfdatei, 4
-  erweitert, Q-12 einmalig Pixelvergleich beim Bau; Schätzung +2–3 min), zwei offene Fragen F-1 und F-2, Auffälliges.
+  was‘, HTML und Klassen alt → neu, Einbau in App (Code nachher) und Vorlage, Katalogseite, Testfall-Liste APD-142/Q-1 bis APD-142/Q-13 (keine neue Prüfdatei, 4
+  erweitert, APD-142/Q-12 einmalig Pixelvergleich beim Bau; Schätzung +2–3 min), zwei offene Fragen APD-142/F-1 und APD-142/F-2, Auffälliges.
 - **Bilder vorher (= nachher):** `arbeit/APD-142 0029 Bilder/` (1 iPad quer leer, 2 iPad quer beide Suchfelder ‚Sydney‘, 3 iPhone quer Reiselogbuch, 4 iPhone
   quer Startliste), gemacht mit Playwright aus Reiselogbuch 3.63.0. Das Skript lag im Notizordner (nicht im Repo); die Daten stehen nicht im Muster –
   bei Bedarf neu bauen (40 Tage, ‚Hafenrundfahrt in Sydney‘ jeden 7., ‚Abends Oper in Sydney‘ jeden 9. Tag, drei Reiselogbücher).
@@ -38,13 +38,13 @@
 
 1. Lagebild mit Kachel (0 Nr. 15), darin der Hinweis, dass das Muster vorliegt.
 2. **Fragen zum Muster** (Datei `arbeit/APD-142 0029 Muster searchfield.md` vorher erneut im Seitenbereich zeigen, Kasten Punkt 4), in **einem** Fenster:
-   - **F-1** ‚nach oben rollen‘ und Fokus auf ‚Mehr‘: a) die Bean (`scrollView`, `sourceItem`; die Liste rollt die App, `scrollView: null`) (Empfohlen) ·
+   - **APD-142/F-1** ‚nach oben rollen‘ und Fokus auf ‚Mehr‘: a) die Bean (`scrollView`, `sourceItem`; die Liste rollt die App, `scrollView: null`) (Empfohlen) ·
      b) die App in `present`/`dismiss`.
-   - **F-2** Klassen nach `.ad-searchfield…` umbenennen (Prüfungen ändern ~35 Zeilen nur im Selektor): a) ja (Empfohlen, R-1.13, Zusammenarbeit 1) ·
+   - **APD-142/F-2** Klassen nach `.ad-searchfield…` umbenennen (Prüfungen ändern ~35 Zeilen nur im Selektor): a) ja (Empfohlen, R-1.13, Zusammenarbeit 1) ·
      b) alte Klassen behalten.
    - **Muster und Testfall-Liste ok?** Ja / Änderungen.
 3. Danach **Wortlaut** für Designrichtlinie 15.2, die Zeile in der Liste der AD-Beans (15), R-2.3 und R-1.13 nur, falls nötig (0 Nr. 29: alt und neu in
-   Datei und Chat, dann Ja/Nein) – nach den Antworten auf F-1 und F-2.
+   Datei und Chat, dann Ja/Nein) – nach den Antworten auf APD-142/F-1 und APD-142/F-2.
 4. Dann Bau-Frage: ‚Soll ich Version AppDesign 5.6.0 mit Reiselogbuch 3.64.0 mit der AD-Bean `searchfield` (neu) erstellen (Prüflauf voll)? (Kontext N)‘;
    Bau mit Hilfsagent (0 Nr. 30, Opus 5.5, Aufwand hoch, 2-h-Erinnerung, Stand-Datei `arbeit/APD-142 0030 Stand Hilfsagenten.md`).
 
@@ -80,7 +80,7 @@ In der Sitzung müssen **AppDesign** und **ReiseLogBuch** verfügbar sein.
 ```
 AppDesign 0030 – APD-142 Schritt 2 searchfield Fragen und Wortlaut
 
-Lies im Repo g811141a/AppDesign zuerst UEBERGABE.md (Branch main), dann die GANZE Zusammenarbeit allgemein (3.22.0), die Überschriften der Designrichtlinien und die Backlog-Köpfe mit node werkzeug/backlog.mjs. Prüfe Modell und Aufwand (get_session, Sitzungsdatei, CLAUDE_CODE_EFFORT_LEVEL) und Hooks. Hole g811141a/ReiseLogBuch dazu (Branch main). Gib das Lagebild als eigene Antwort (im Chat und als Markdown-Datei) mit Kachel. Danach die Fragen F-1, F-2 und ‚Muster ok?‘ zum Muster arbeit/APD-142 0029 Muster searchfield.md (Datei vorher zeigen), dann der Wortlaut nach 0 Nr. 29 und die Bau-Frage – bauen nur nach Bau-Frage mit Ja. Hilfsagenten nur mit Opus 5.5 und Aufwand hoch, einzeln nacheinander, mit 2-h-Erinnerung nach 0 Nr. 30; Fable 5.2 vorerst nicht verwenden.
+Lies im Repo g811141a/AppDesign zuerst UEBERGABE.md (Branch main), dann die GANZE Zusammenarbeit allgemein (3.22.0), die Überschriften der Designrichtlinien und die Backlog-Köpfe mit node werkzeug/backlog.mjs. Prüfe Modell und Aufwand (get_session, Sitzungsdatei, CLAUDE_CODE_EFFORT_LEVEL) und Hooks. Hole g811141a/ReiseLogBuch dazu (Branch main). Gib das Lagebild als eigene Antwort (im Chat und als Markdown-Datei) mit Kachel. Danach die Fragen APD-142/F-1, APD-142/F-2 und ‚Muster ok?‘ zum Muster arbeit/APD-142 0029 Muster searchfield.md (Datei vorher zeigen), dann der Wortlaut nach 0 Nr. 29 und die Bau-Frage – bauen nur nach Bau-Frage mit Ja. Hilfsagenten nur mit Opus 5.5 und Aufwand hoch, einzeln nacheinander, mit 2-h-Erinnerung nach 0 Nr. 30; Fable 5.2 vorerst nicht verwenden.
 ```
 
 **Name der neuen Sitzung:** ‚AppDesign 0030 – APD-142 Schritt 2 `searchfield` Fragen und Wortlaut‘.
