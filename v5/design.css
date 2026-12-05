@@ -201,6 +201,10 @@ button.primary .ic.red { color: inherit; }
 /* Treffer gelb (markWords), der aktuelle hellorange (bis 5.5.0 mark und mark.cur in jeder App) */
 mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 1px; }
 mark.ad-searchfield-current { background: var(--mark-cur); color: var(--mark-cur-ink); }
+/* Treffer in grauer Schrift (small, z. B. die Unterpunkte der Vorlage) in Textfarbe, der aktuelle schwarz – Grau auf Gelb bzw. Orange hätte zu wenig
+   Kontrast (R-10.2; seit 5.6.0 – bis 5.5.0 zeigte die Vorlage ohne eigenes mark-CSS die Farben des Browsers, schwarz auf Gelb) */
+small mark { color: var(--ink); }
+small mark.ad-searchfield-current { color: #000; }
 /* Komponente ⓧ in Textfeldern (seit 4.29.0, APD-63 C3, R-5.6): wie im Suchfeld – rechts im Feld, solange es den Fokus
    hat und etwas drinsteht (ui.js setzt die Schaltfläche hinter das Feld); der Text läuft nicht darunter. Seit 4.41.0 (APD-81) auch in
    mehrzeiligen Feldern, dort oben rechts auf Höhe der ersten Zeile; der Text läuft in allen Zeilen nicht darunter */

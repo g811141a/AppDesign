@@ -12,7 +12,8 @@
 //                                           seit 4.65.0 (APD-135/B-3.3 Schritt 1, Testfall-Liste arbeit/APD-135 Paket 7 Schritt 1 Vorschlag.md APD-135/Q-1
 //                                           bis Q-10) ‚menue‘ (ablaufMenue), ‚sprechblase‘ (ablaufSprechblase) und ‚fenster‘ (ablaufFenster);
 //                                           seit 4.69.0 (APD-135/B-3.3 Schritt 2, Testfall-Liste arbeit/0149 APD-135 B-3.3 Schritt 2 Vorschlag.md
-//                                           APD-135/F-1 bis F-10) ‚felder‘ (ablaufFelder)
+//                                           APD-135/F-1 bis F-10) ‚felder‘ (ablaufFelder);
+//                                           seit 5.6.0 (APD-142/Q-9, AD-Bean searchfield) ‚suche‘ (ablaufSuche)
 // Gegenprobe (lauf.mjs --gegenprobe pruefseite): PRUEF_GEGENPROBE=pruefseite:<fall> schleust den Fehler eines Bausteins per Textersetzung in
 // ui.js ein (wie gleitenGegenprobe in ablauf.mjs); der Teil muss mit der Meldung dieses Bausteins rot werden (GEGENPROBEN_PRUEFSEITE).
 // Die Vorlage in der Fassung (fassung/X.Y.Z/vorlage/index.html) nennt ../fassung/X.Y.Z/… – geladen wird trotzdem nur, was p.route liefert.
@@ -25,7 +26,8 @@ import { createCheck } from './hig.mjs';
 import { checkSync } from './abgleich.mjs';
 import { checkSearchWords, langDruecken, checkMessung, sucheAuf, checkTitelBlase, titelLang, titelBlaseOffen, checkTitelOben, checkSafariKlick,
   checkSafariWischKlick, checkGleiten, checkSchichtOben, checkGrossanzeige, finger, checkWachsen, checkMehrKnopf, checkFokus, checkFokusZurueck, checkRuhig,
-  checkDialogHead, checkFieldErrors, checkCapital, checkSpaces, checkEnterDone, checkClear, checkCursorEnde, checkFeldCursor } from './ablauf.mjs';
+  checkDialogHead, checkFieldErrors, checkCapital, checkSpaces, checkEnterDone, checkClear, checkCursorEnde, checkFeldCursor, checkSearch, checkListSearch,
+  checkSucheBeenden, checkCmdF } from './ablauf.mjs';
 import { lies as liesMessung, ansicht as messAnsicht } from './abspielen.mjs';
 import { obenOhneKlick } from './safari.mjs';
 import { checkContextMenus } from './kontextmenue.mjs';
@@ -144,6 +146,13 @@ felder: {
   doppelLeer: fall('Leerzeichen', 'doppelte Leerzeichen beim Tippen', [["if (blank(f.value.charAt(f.selectionStart - 1)) || blank(f.value.charAt(f.selectionEnd))) e.preventDefault();", ""]],
     /R-5\.2 doppelte Leerzeichen/),
   waechstNicht: fall('Textfeld wächst', 'Textfeld wächst nicht mit', [["ta.style.height = (ta.scrollHeight + 2) + 'px';", "ta.style.height = '';"]], /R-5\.2 APD-126\/B-[4-7] /),
+},
+// seit 5.6.0 (APD-142/Q-9): die Pfeile der AD-Bean searchfield sind am Rand nicht gesperrt und laufen vom letzten zum ersten Treffer um (und umgekehrt) –
+// checkSearch meldet den Umlauf
+suche: {
+  umlauf: fall('Suche', 'Pfeile der Suche laufen um', [['const n = treffer().length, next = stand.index + dir;', 'const n = treffer().length, next = (stand.index + dir + n) % n;'],
+    ["teil('sprev').disabled = !n || stand.index <= 0;\n    teil('snext').disabled = !n || stand.index >= n - 1;", "teil('sprev').disabled = !n;\n    teil('snext').disabled = !n;"]],
+    /R-2\.3 Pfeil nach (oben|unten) beim (ersten|letzten) Treffer springt um/),
 } };
 const gpFall = () => (process.env.PRUEF_GEGENPROBE || '').match(/^pruefseite:(.+)$/)?.[1] || null;
 const gpSuche = name => name && Object.values(GEGENPROBEN_PRUEFSEITE).map(t => t[name]).find(Boolean);
@@ -974,8 +983,36 @@ export async function ablaufFelder(t, b) {
     await p.close();
   }
 }
+// APD-142/Q-9 (seit 5.6.0, R-2.3, R-4.7, Testfall-Liste arbeit/APD-142 0029 Muster searchfield.md Abschnitt 8): die Suche der Vorlage – AD-Bean searchfield, zwei
+// Exemplare – mit denselben Prüfungen wie in den Apps (checkSucheBeenden für Liste und Eintrag, checkCmdF, checkListSearch, checkSearch), iPad quer und iPhone
+// quer. Die Vorlage zeigt je Kachel kein ‚N Treffer‘ und hat kein ‚beide Suchfelder offen = 1:1‘ (RLB-92, App-Regel): checkListSearch mit hits: null, both: false.
+export async function ablaufSuche(t, b) {
+  const daten = datenEintraege([{ id: 'a', title: 'Erster Eintrag', n: 60, text: i => i % 2 ? `Text ${i}` : `Hafen ${i} in Sydney` },
+    { id: 'b', title: 'Zweiter Eintrag', n: 5, text: i => i === 2 ? 'Oper in Sydney' : `Text ${i}` }, { id: 'c', title: 'Dritter Eintrag', n: 3 }]);
+  for (const ansicht of ['iPad quer', 'iPhone quer']) {
+    const p = await t.seite(b, ansicht, { theme: 'light' });
+    p.setDefaultTimeout(8000);
+    const phone = ansicht.startsWith('iPhone'), wo = x => `${ansicht} ${x}`;
+    try {
+      await vorlageStart(p, daten, phone ? null : 'a');
+      await t.schritt(p, 'Suche in allen öffnen und beenden', async () => t.liste(await checkSucheBeenden(p, { mehr: '#sideMore', input: '#lsearch', close: '#lsclose',
+        row: '#side [data-ad-bean=searchfield]', item: '#side .side-row', scroll: '#side .side-list', term: 'Sydney', where: wo('Liste') })));
+      if (phone) await t.schritt(p, '⌘F in der Startliste', async () => t.liste(await checkCmdF(p, { input: '#lsearch', close: '#lsclose', mehr: '#sideMore', where: wo('Liste') })));
+      const zurueck = phone ? async () => { await p.click('#back'); await bis(p, `phoneList && !!document.querySelector('#side.page .side-row') && ${RUHE}`, 'Startliste'); await navFertig(p); } : null;
+      await t.schritt(p, 'Suche in allen', async () => t.liste(await checkListSearch(p, { term: 'Sydney', hits: null, both: false, back: zurueck, where: wo('') })));
+      if (phone) { await p.locator('#side .side-row[data-id="a"]').click(); await bis(p, `currentId === 'a' && !phoneList && !!document.querySelector('#shareBtn') && ${RUHE}`, 'Eintrag offen'); await navFertig(p); }
+      // iPad: der Eintrag ist aus der gefilterten Liste mit gefüllter Suche offen – erst beenden
+      if (await p.locator('#sclose').count()) { await p.click('#sclose'); await bis(p, `!document.querySelector('#search') && ${RUHE}`, 'Suche im Eintrag zu'); }
+      await t.schritt(p, 'Suche im Eintrag', async () => t.liste(await checkSearch(p, { term: 'Sydney', where: wo('Eintrag') })));
+      await t.schritt(p, 'Suche im Eintrag öffnen und beenden', async () => t.liste(await checkSucheBeenden(p, { term: 'Sydney', where: wo('Eintrag') })));
+      await t.schritt(p, '⌘F im Eintrag', async () => t.liste(await checkCmdF(p, { where: wo('Eintrag') })));
+    } catch (e) { t.fehler('', `Ablauf bricht ab: ${e.message.split('\n')[0]}`); }
+    await p.close();
+  }
+}
+
 const ABLAEUFE = { messung: ablaufMessung, 'titel-blase': ablaufTitelBlase, 'titel-oben': ablaufTitelOben, 'schicht-oben': ablaufSchichtOben, grossanzeige: ablaufGrossanzeige,
-  menue: ablaufMenue, sprechblase: ablaufSprechblase, fenster: ablaufFenster, felder: ablaufFelder };
+  menue: ablaufMenue, sprechblase: ablaufSprechblase, fenster: ablaufFenster, felder: ablaufFelder, suche: ablaufSuche };
 
 export async function pruefseite(pw, { out, teil = process.env.PRUEF_TEIL || 'werte' } = {}) {
   const t = pruefung('bausteine-pruefseite', pw, { hig: createCheck(), out });

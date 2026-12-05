@@ -14,9 +14,15 @@
 - `doku.mjs`: geschachtelte Klammern in der Liste der AD-Beans (`ohneKlammern`), Gegenprobe-Tabelle `SUCHE_GEGENPROBEN` in `checkGegenproben`.
 - Q-13: `SUCHE_GEGENPROBEN` und `searchfieldGegenprobe` in `ablauf.mjs`; `ablauf-suche-tabelle` mit stehender Uhr beim Tippen (sonst blieb die Gegenprobe grün).
 
+- Q-9: Teil ‚suche‘ in `pruefseite.mjs` (`ablaufSuche`, Gegenprobe `pruefseite:umlauf`), im Reiselogbuch `alle.mjs` Teil `suche`; `checkListSearch` mit
+  `hits: null` und `both: false` (die Vorlage hat kein ‚N Treffer‘ je Kachel und kein RLB-92).
+- `design.css`: `small mark` in Textfarbe, `small mark.ad-searchfield-current` schwarz (Kontrast R-10.2 in der Vorlage – Unterpunkte stehen in `small`).
+- Q-10: `katalog.mjs` `searchfieldAusprobieren`.
+- Q-11: `schnittstelle.mjs` `sucheNurBean` (App und Vorlage), Gegenprobe `schnittstelle:markCss`.
+
 ## Gerade dran
 
-- Q-9 (`pruefseite.mjs`), Q-10 (`katalog.mjs`), Q-11 (`schnittstelle.mjs`), danach betroffene Prüfungen, Q-12 Bilder.
+- Betroffene Prüfungen in Chromium und WebKit, danach Q-12 Bilder.
 
 ## Prüfungen (Ergebnis)
 
@@ -26,3 +32,7 @@
 | schnittstelle-regeln, version-regeln | Chromium | grün |
 | ablauf-suche-tabelle | Chromium, WebKit | grün |
 | Gegenprobe suche:sprung (ablauf-suche-tabelle) | Chromium, WebKit | rot (2 Fehler je Browser) – wie verlangt |
+| bausteine-pruefseite Teil suche | Chromium, WebKit | grün |
+| Gegenprobe pruefseite:umlauf | Chromium | rot (2 Fehler) – wie verlangt |
+| bean-katalog | Chromium | grün (2:06 min) |
+| schnittstelle-regeln | Chromium, WebKit | grün; Gegenprobe schnittstelle:markCss rot – wie verlangt |
