@@ -1,6 +1,6 @@
 # AppDesign – Hinweise für Claude
 
-**Version 2.16.0** · Stand 04.12.2026
+**Version 2.17.0** · Stand 05.12.2026
 
 ## Zuerst lesen (gezielt, Zusammenarbeit 0 Nr. 15)
 
@@ -56,7 +56,7 @@ Wiederholung.
   Nach einem Neustart des Arbeitsprozesses kann der Notizordner einen neuen Pfad bekommen. AppDesign ist nach dem Klonen ohne Zweig
   (HEAD lose): committen und mit `git push origin HEAD:main` hochladen.
 - **Veröffentlichen** (Zusammenarbeit 0 Nr. 9): Vorbereitungs-Zweige `vorbereitung-X.Y.Z` in beiden Repos;
-  `node werkzeug/veroeffentlichen.mjs vorbereiten --ad X.Y.Z --app reiselogbuch=X.Y.Z` (ohne `--ad`, wenn nur die App); Texte
+  `node werkzeug/veroeffentlichen.mjs vorbereiten --ad X.Y.Z --app reiselogbuch=X.Y.Z` (ohne `--ad`, wenn nur die App; die App auf eine schon veröffentlichte Fassung heben: `--app reiselogbuch=X.Y.Z --fassung A.B.C`, APD-164); Texte
   schreiben (CHANGELOG mit Testfällen, Backlog, Versionsgeschichten); nach Änderungen an `v5/` oder `tests/` bzw. an Designrichtlinie
   oder Zusammenarbeit nach `vorbereiten`: `node werkzeug/veroeffentlichen.mjs fassung`; committen; vor der Bau-Frage
   `node werkzeug/veroeffentlichen.mjs stufe --app reiselogbuch` (schlägt die Stufe vor und nennt die Prüfungen); dann
