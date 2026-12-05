@@ -163,14 +163,13 @@ export async function checkSearch(p, { term, open = '#mainMore', close = '#sclos
 // bleiben nur Einträge mit Treffer, jede Kachel zeigt ‚N Treffer‘ (je Fundstelle); Antippen öffnet den Eintrag mit gefüllter
 // Suche ‚1 von N‘ (gleiches N); sind beide Suchfelder offen, laufen sie 1:1 mit; zurück bleibt die Liste gefiltert; x zeigt
 // wieder alle; ohne Treffer ‚Keine Treffer‘; x ‚Suche beenden‘ schließt sie. term: kommt in einigen, nicht allen Einträgen vor. back(): zurück zur Liste
-// (iPhone-Aufbau), sonst ist die Liste neben dem Eintrag sichtbar. Seit 5.6.0 (APD-142/Q-9, Vorlage): hits: null – die Kacheln zeigen kein ‚N Treffer‘
-// (im Eintrag dann nur ‚1 von n‘); both: false – ohne ‚beide Suchfelder offen = 1:1‘ (RLB-92, App-Regel des Reiselogbuchs).
+// (iPhone-Aufbau), sonst ist die Liste neben dem Eintrag sichtbar.
 export async function checkListSearch(p, { term, open = '#sideMore', close = '#lsclose', input = '#lsearch', clear = '#lsclear', row = '#side .side-row',
-  hits = 'small.hits', inner = '#search', innerCount = '#scount', back = null, both = true, where = '' } = {}) {
+  hits = 'small.hits', inner = '#search', innerCount = '#scount', back = null, where = '' } = {}) {
   const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-2.3 Liste: ${t}`);
   const list = () => p.evaluate(({ row, hits, input }) => ({ value: document.querySelector(input)?.value ?? null,
     focus: document.activeElement?.id || '', rows: [...document.querySelectorAll(row)].filter(e => e.getClientRects().length)
-      .map(e => ({ hits: hits ? e.querySelector(hits)?.textContent.trim() || '' : '' })),
+      .map(e => ({ hits: e.querySelector(hits)?.textContent.trim() || '' })),
     empty: /Keine Treffer/.test(document.querySelector('#side')?.textContent || '') }), { row, hits, input });
   const all = (await list()).rows.length;
   await sucheAuf(p, open); await wait(p);
@@ -181,22 +180,22 @@ export async function checkListSearch(p, { term, open = '#sideMore', close = '#l
   l = await list();
   if (!l.rows.length) E(`‚${term}‘ findet keinen Eintrag`);
   else if (l.rows.length >= all) E(`nicht gefiltert – ${l.rows.length} von ${all} Einträgen sichtbar`);
-  const bad = hits ? l.rows.filter(r => !/^\d+ Treffer$/.test(r.hits)) : [];
+  const bad = l.rows.filter(r => !/^\d+ Treffer$/.test(r.hits));
   if (bad.length) E(`${bad.length} Kacheln ohne ‚N Treffer‘ (${bad.map(r => r.hits || 'leer').join(', ')})`);
-  const n = hits ? +(l.rows[0]?.hits.match(/^\d+/)?.[0] || 0) : null;
+  const n = +(l.rows[0]?.hits.match(/^\d+/)?.[0] || 0);
   await p.locator(row).first().click(); await wait(p, 800);
   const inside = await p.evaluate(({ inner, innerCount }) => ({ v: document.querySelector(inner)?.value ?? null,
     c: document.querySelector(innerCount)?.textContent.trim() || '' }), { inner, innerCount });
   if (inside.v !== term) E(`Eintrag öffnet ohne den Begriff (Suchfeld ‚${inside.v ?? 'zu'}‘)`);
-  else if (n === null ? !/^1 von \d+$/.test(inside.c) : inside.c !== `1 von ${n}`) E(n === null ? `im Eintrag ‚${inside.c}‘ statt ‚1 von n‘` : `Zählung weicht ab: Kachel ‚${n} Treffer‘, im Eintrag ‚${inside.c}‘`);
-  if (!back && both) {
+  else if (inside.c !== `1 von ${n}`) E(`Zählung weicht ab: Kachel ‚${n} Treffer‘, im Eintrag ‚${inside.c}‘`);
+  if (!back) {
     // Beide Suchfelder offen: Eingaben laufen 1:1 in das andere Feld (beide Richtungen, auch x).
     await p.locator(input).focus(); await p.keyboard.press('End'); await p.keyboard.type('x', { delay: 20 }); await wait(p, 300);
     if (await p.inputValue(inner) !== term + 'x') E('Eingabe in der Liste kommt nicht 1:1 im Suchfeld des Eintrags an');
     if (await p.evaluate(() => document.activeElement?.id) !== input.replace('#', '')) E('Fokus springt beim Tippen aus dem Suchfeld der Liste');
     await p.locator(inner).focus(); await p.keyboard.press('End'); await p.keyboard.press('Backspace'); await wait(p, 300);
     if (await p.inputValue(input) !== term) E('Eingabe im Eintrag kommt nicht 1:1 im Suchfeld der Liste an');
-  } else if (back) {
+  } else {
     await back(); await wait(p, 400);
     l = await list();
     if (l.value !== term || !l.rows.length || l.rows.length >= all) E('zurück in der Liste ist der Filter weg');
@@ -204,7 +203,7 @@ export async function checkListSearch(p, { term, open = '#sideMore', close = '#l
   await p.click(clear); await wait(p, 300);
   l = await list();
   if (l.rows.length !== all || l.rows.some(r => r.hits)) E('x zeigt nicht wieder alle Einträge ohne Trefferzahl');
-  if (!back && both && await p.inputValue(inner) !== '') E('x in der Liste leert das offene Suchfeld des Eintrags nicht');
+  if (!back && await p.inputValue(inner) !== '') E('x in der Liste leert das offene Suchfeld des Eintrags nicht');
   await p.locator(input).pressSequentially('zqxzqx', { delay: 10 }); await wait(p, 300);
   l = await list();
   if (l.rows.length || !l.empty) E('ohne Treffer nicht ‚Keine Treffer‘');

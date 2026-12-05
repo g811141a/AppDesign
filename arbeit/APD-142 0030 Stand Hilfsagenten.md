@@ -27,6 +27,10 @@
   dazu die berechneten Stile aller Elemente der Suchzeilen und der ersten Treffer in 5 Ansichten × 2 Browsern gleich (0 Unterschiede).
   Skripte: Notizordner `q12.mjs`, `q12-dunkel.mjs`, `stile.mjs` (nicht im Repo).
 
+- Teilauftrag (Entscheidung des Nutzers): `small mark` bleibt; die Vorlage erfüllt 15.4 ‚Suche in der Liste‘ ganz – je Kachel ‚N Treffer‘ (gezählt wie
+  ‚1 von N‘ im Eintrag) und beide Suchfelder offen = 1:1 (`both()`, wie im Reiselogbuch); Vorlage 446 → 453 Zeilen. `checkListSearch` wieder ohne
+  `hits: null` und `both: false` (Optionen entfernt), `pruefseite.mjs` Teil `suche` ruft es wie die App auf.
+
 ## Gerade dran
 
 - Fertig – Bericht an die Hauptsitzung.
@@ -46,3 +50,5 @@
 | Lauf `alle.mjs --nur` (version-regeln, bausteine-pruefseite alle 10 Teile, ablauf-suche-tabelle/-woerter/-liste (3 Teile)/-menue/-iphone, ablauf-bedienung, hig (8 Teile), ablauf-tastatur-still, ablauf-abspielen, ablauf-beruehren, ablauf-bausteine, kapsel-iphone, regeln-ablauf, ablauf-feld-tastatur, ablauf-iphone (3 Teile), bean-katalog (2 Teile)) | Chromium, WebKit | 80 Läufe grün in 45:22; ablauf-beruehren und ablauf-bedienung (Chromium) erst rot, weil sie vor der Umstellung der Testdateien starteten – allein wiederholt grün |
 | Lauf `alle.mjs --nur` ablauf-jahre, ablauf-leer, ablauf-wischen (3 Teile), ablauf-zuletzt-geloescht | Chromium, WebKit | 12 Läufe grün in 13:10 |
 | Q-12 Bilder und Stile | Chromium, WebKit | gleich |
+| Nach dem Teilauftrag: Lauf `alle.mjs --nur` bausteine-pruefseite (10 Teile), schnittstelle-regeln, bean-katalog (2 Teile) | Chromium, WebKit | 27 Läufe grün in 09:11 |
+| Gegenprobe pruefseite:umlauf (nach dem Teilauftrag) | Chromium, WebKit | rot (2 Fehler je Browser) – wie verlangt |

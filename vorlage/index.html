@@ -108,10 +108,15 @@ const listSearch = AD.createSearchfield(side, {
 });
 itemSearch.on('present', () => render());
 itemSearch.on('dismiss', () => render());
-itemSearch.on('input', () => render());
+// Ein Begriff für beide Suchen (15.4): sind beide Suchfelder offen (iPad, Eintrag offen), wird jede Eingabe – auch ⓧ – 1:1 übernommen, in beide Richtungen;
+// ist im offenen Eintrag die Suche zu, bleibt er, wie er ist. Markierung sofort, Sprung zum ersten Treffer nach der Tipp-Pause.
+const both = () => itemSearch.active && !AD.isPhone() && getItem(currentId);
+itemSearch.on('input', ({ text }) => { if (listSearch.active) listSearch.text = text; render(); });
 listSearch.on('present', () => renderSide());
 listSearch.on('dismiss', () => renderSide());
-listSearch.on('input', () => renderSide());
+listSearch.on('input', ({ text }) => {
+  if (both()) { itemSearch.text = text; render(); itemSearch.scrollToResult({ pause: true }); } else renderSide();
+});
 let importAnchor = '#sideMore';                                               // Schaltfläche, von der ‚Backup laden‘ kommt
 
 /* ---------- Hauptansicht ---------- */
@@ -206,6 +211,8 @@ function renderSide() {
   if (!all.length) { listSearch.active = false; listSearch.text = ''; }
   const words = listSearch.active ? listSearch.words : [];
   const items = words.length ? all.filter(e => AD.findsAll([e.title, ...Object.values(e.sub).map(s => s.text)].join('\n'), words)) : all;
+  // 15.4: je Kachel ‚N Treffer‘ statt ‚geändert am …‘ – gezählt wie ‚1 von N‘ im Eintrag (die Markierungen der Unterpunkte, die der Eintrag zeigt)
+  const treffer = e => Object.values(e.sub).filter(s => AD.findsAll(s.text, words)).reduce((n, s) => n + (AD.markWords(AD.esc(s.text), words).match(/<mark>/g) || []).length, 0);
   AD.setHtml(side, `
     <div class="side-head"><div class="ttl"><h2>Einträge</h2><small>${words.length ? `${items.length} von ${all.length} ${all.length === 1 ? 'Eintrag' : 'Einträgen'}` : itemCount(all.length)}</small></div>
       <span class="grp"><button type="button" id="newItem" aria-label="Neuer Eintrag">${AD.ic('plus')}</button><button type="button" id="sideMore" aria-label="Mehr">${AD.ic('ellipsis')}</button></span>
@@ -213,7 +220,7 @@ function renderSide() {
     </div>
     ${listSearch.html()}
     <div class="side-list">${items.length ? items.map(e => `<button type="button" class="side-row ${e.id === currentId && !(page && startList) ? 'current' : ''}" data-id="${e.id}">
-        <span class="t"><b>${AD.esc(e.title)}</b><small>${subCount(Object.keys(e.sub).length)}</small>${sync.changedLine(e)}</span>${AD.ic('chevron-right')}</button>`).join('')
+        <span class="t"><b>${AD.esc(e.title)}</b><small>${subCount(Object.keys(e.sub).length)}</small>${words.length ? `<small class="chg hits">${treffer(e)} Treffer</small>` : sync.changedLine(e)}</span>${AD.ic('chevron-right')}</button>`).join('')
       : words.length ? AD.searchUnavailableHtml(listSearch.text.trim(), !page) : page ? AD.contentUnavailableHtml({ icon: 'book-open', title: 'Noch kein Eintrag', description: 'Einen neuen mit ‚plus‘ anlegen.' })
       : AD.contentUnavailableHtml({ icon: 'book-open', title: 'Noch kein Eintrag', compact: true })}</div>
     ${AD.backupTileHtml(db.settings.lastBackup, !all.length)}`);

@@ -985,7 +985,7 @@ export async function ablaufFelder(t, b) {
 }
 // APD-142/Q-9 (seit 5.6.0, R-2.3, R-4.7, Testfall-Liste arbeit/APD-142 0029 Muster searchfield.md Abschnitt 8): die Suche der Vorlage – AD-Bean searchfield, zwei
 // Exemplare – mit denselben Prüfungen wie in den Apps (checkSucheBeenden für Liste und Eintrag, checkCmdF, checkListSearch, checkSearch), iPad quer und iPhone
-// quer. Die Vorlage zeigt je Kachel kein ‚N Treffer‘ und hat kein ‚beide Suchfelder offen = 1:1‘ (RLB-92, App-Regel): checkListSearch mit hits: null, both: false.
+// quer – wie im Reiselogbuch mit ‚N Treffer‘ je Kachel und ‚beide Suchfelder offen = 1:1‘ (15.4; in der Vorlage seit 5.6.0).
 export async function ablaufSuche(t, b) {
   const daten = datenEintraege([{ id: 'a', title: 'Erster Eintrag', n: 60, text: i => i % 2 ? `Text ${i}` : `Hafen ${i} in Sydney` },
     { id: 'b', title: 'Zweiter Eintrag', n: 5, text: i => i === 2 ? 'Oper in Sydney' : `Text ${i}` }, { id: 'c', title: 'Dritter Eintrag', n: 3 }]);
@@ -999,9 +999,9 @@ export async function ablaufSuche(t, b) {
         row: '#side [data-ad-bean=searchfield]', item: '#side .side-row', scroll: '#side .side-list', term: 'Sydney', where: wo('Liste') })));
       if (phone) await t.schritt(p, '⌘F in der Startliste', async () => t.liste(await checkCmdF(p, { input: '#lsearch', close: '#lsclose', mehr: '#sideMore', where: wo('Liste') })));
       const zurueck = phone ? async () => { await p.click('#back'); await bis(p, `phoneList && !!document.querySelector('#side.page .side-row') && ${RUHE}`, 'Startliste'); await navFertig(p); } : null;
-      await t.schritt(p, 'Suche in allen', async () => t.liste(await checkListSearch(p, { term: 'Sydney', hits: null, both: false, back: zurueck, where: wo('') })));
+      await t.schritt(p, 'Suche in allen', async () => t.liste(await checkListSearch(p, { term: 'Sydney', back: zurueck, where: wo('') })));
       if (phone) { await p.locator('#side .side-row[data-id="a"]').click(); await bis(p, `currentId === 'a' && !phoneList && !!document.querySelector('#shareBtn') && ${RUHE}`, 'Eintrag offen'); await navFertig(p); }
-      // iPad: der Eintrag ist aus der gefilterten Liste mit gefüllter Suche offen – erst beenden
+      // iPad: der Eintrag ist aus der gefilterten Liste mit gefüllter Suche offen (danach 1:1 mit der Liste) – erst beenden
       if (await p.locator('#sclose').count()) { await p.click('#sclose'); await bis(p, `!document.querySelector('#search') && ${RUHE}`, 'Suche im Eintrag zu'); }
       await t.schritt(p, 'Suche im Eintrag', async () => t.liste(await checkSearch(p, { term: 'Sydney', where: wo('Eintrag') })));
       await t.schritt(p, 'Suche im Eintrag öffnen und beenden', async () => t.liste(await checkSucheBeenden(p, { term: 'Sydney', where: wo('Eintrag') })));
