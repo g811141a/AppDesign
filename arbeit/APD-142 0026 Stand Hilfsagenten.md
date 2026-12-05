@@ -21,7 +21,7 @@ Stand 05.12.2026 · AppDesign `vorbereitung-5.5.0`, Reiselogbuch `vorbereitung-3
 - Selbsttest `veroeffentlichen-selbsttest.mjs`: V-1 und F-1 nachgezogen (AD_FASSUNG), neu APD-142/S-8 (AD_VERSION in `v5/serviceworker.js`)
 - `tests/README.md` (S-1 bis S-9, Gegenproben `version:fassung`, `--gegenprobe offline`)
 - Texte mit Nummern ohne Elternnummer behoben (doku-regeln war rot): `UEBERGABE.md` Z. 31, 34, 44, 75 (S-n → APD-142/S-n),
-  `arbeit/APD-142 0023 Bericht 5.4.0.md` Z. 21, 22 (A-5, A-8 → APD-142/A-5, APD-142/A-8)
+  `arbeit/APD-142 0023 Bericht 5.4.0.md` Z. 21, 22 (zwei Nummern der Reihe A ohne Elternnummer → mit APD-142/)
 
 ## Gerade dran
 
