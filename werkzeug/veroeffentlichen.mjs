@@ -3,6 +3,7 @@
 //   node werkzeug/veroeffentlichen.mjs vorbereiten --ad 4.14.0 --app reiselogbuch=3.13.0
 //        erhöht alle Versionsnummern (AppDesign und App) und legt die feste Fassung fassung/4.14.0/ an (APD-5/D-1);
 //        ohne --ad bleibt die App auf ihrer Fassung, ohne --app bleiben alle Apps unverändert (heben nur nach Rückfrage, APD-5/D-4).
+//        Seit 5.5.0 (APD-142): in sw.js der App CACHE und AD_FASSUNG (AD-Bean serviceworker), dazu AD_VERSION in vN/serviceworker.js.
 //   node werkzeug/veroeffentlichen.mjs vorbereiten --app reiselogbuch=3.62.0 --fassung 5.3.0
 //        (seit 5.3.0, APD-164) hebt die App auf eine schon veröffentlichte Fassung (fassung/5.3.0/ auf origin/main, neuer als ihre bisherige);
 //        nicht zusammen mit --ad. AppDesign bleibt unverändert; danach los --nur-app.
@@ -134,6 +135,8 @@ function vorbereiten() {
     if (X.split('.')[0] !== altX.split('.')[0] && V() !== `v${X.split('.')[0]}`) abbruch(`Hauptversion ${X}: zuerst den Ordner v${X.split('.')[0]}/ als Kopie von ${V()}/ anlegen (Designrichtlinie 14) – nichts geändert`);
     ch.ersetze(AD, `${V()}/ui.js`, [[/^\/\/ AppDesign [\d.]+ ·/m, `// AppDesign ${X} ·`], [/const AD_VERSION = '[\d.]+';/, `const AD_VERSION = '${X}';`]]);
     ch.ersetze(AD, `${V()}/design.css`, [[/^\/\* AppDesign [\d.]+ ·/m, `/* AppDesign ${X} ·`], [/--ad-version: "[\d.]+";/, `--ad-version: "${X}";`]]);
+    // seit 5.5.0 (APD-142, AD-Bean serviceworker): serviceworker.js nennt ihre Version wie ui.js (Designrichtlinie 14)
+    if (existsSync(new URL(`${V()}/serviceworker.js`, AD))) ch.ersetze(AD, `${V()}/serviceworker.js`, [[/^\/\/ AppDesign [\d.]+ ·/m, `// AppDesign ${X} ·`], [/const AD_VERSION = '[\d.]+';/, `const AD_VERSION = '${X}';`]]);
     for (const f of ['README.md', 'README - Designrichtlinie allgemein.md']) ch.ersetze(AD, f, [[/\*\*Version [\d.]+\*\* · Stand [\d.]+/, `**Version ${X}** · Stand ${d}`]]);
     ch.ersetze(AD, 'BACKLOG.md', [[/\*\*Stand [\d.]+\*\* · Aktuelle Version: AppDesign [\d.]+/, `**Stand ${d}** · Aktuelle Version: AppDesign ${X}`]]);
     ch.ersetze(AD, 'vorlage/index.html', [[/\(AppDesign [\d.]+\)/, `(AppDesign ${X})`], [/\.\.\/(?:v\d+|fassung\/[\d.]+)\/(ui\.js|design\.css)(?:\?v=[\d.]+)?"/g, `../fassung/${X}/$1"`, 2],
@@ -152,7 +155,11 @@ function vorbereiten() {
     const ref = /\.\.\/AppDesign\/(?:v\d+|fassung\/[\d.]+)\/(ui\.js|design\.css)(?:\?v=[\d.]+)?(["'])/g;
     ch.ersetze(a.dir, 'index.html', [[/const APP_VERSION = '[\d.]+';/, `const APP_VERSION = '${a.Y}';`], [/const APP_BUILT = '[^']*';/, `const APP_BUILT = '${jetzt()}';`],
       [/const AD_NEEDED = '[\d.]+';/, `const AD_NEEDED = '${F}';`], [ref, `../AppDesign/fassung/${F}/$1$2`, 2]]);
-    ch.ersetze(a.dir, 'sw.js', [[new RegExp(`const CACHE = '${a.cache}-[\\d.]+';`), `const CACHE = '${a.cache}-${a.Y}';`], [ref, `../AppDesign/fassung/${F}/$1$2`, 2]]);
+    // seit 5.5.0 (APD-142, Designrichtlinie 11): sw.js nennt die Fassung einmal in AD_FASSUNG (AD-Bean serviceworker); eine sw.js ohne AD_FASSUNG
+    // (alter Aufbau, Dateiliste mit ui.js und design.css) wie bisher
+    const swFassung = /const AD_FASSUNG = '\.\.\/AppDesign\/(?:v\d+|fassung\/[\d.]+)\/';/;
+    ch.ersetze(a.dir, 'sw.js', [[new RegExp(`const CACHE = '${a.cache}-[\\d.]+';`), `const CACHE = '${a.cache}-${a.Y}';`],
+      swFassung.test(lies(a.dir, 'sw.js')) ? [swFassung, `const AD_FASSUNG = '../AppDesign/fassung/${F}/';`] : [ref, `../AppDesign/fassung/${F}/$1$2`, 2]]);
     // Die App wird mit den Prüfungen ihrer Fassung geprüft (APD-5/D-1).
     for (const f of execFileSync('git', ['-C', pfad(a.dir), 'ls-files', 'tests/*.mjs'], { encoding: 'utf8' }).split('\n').filter(Boolean)) {
       const t = lies(a.dir, f), r = /((?:from|import\()\s*)'\.\.\/\.\.\/AppDesign\/(?:tests|fassung\/[\d.]+\/tests)\//g;

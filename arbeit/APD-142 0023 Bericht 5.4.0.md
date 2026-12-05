@@ -18,8 +18,8 @@ Neu ist die AD-Bean `application`. Sie übernimmt Versionsprüfung, Versionszeil
 - **Designrichtlinie allgemein 5.4.0:** Abschnitt 11 (Service Worker, Versionskopplung) und die neue Zeile `application` in der Liste der AD-Beans (15), Wortlaut wie freigegeben.
 - **Prüfungen:**
   - `version.mjs`: APD-142/A-1 bis A-4.
-  - `start.mjs` und `offline.mjs`: A-5.
-  - `pruefseite.mjs`: A-8.
+  - `start.mjs` und `offline.mjs`: APD-142/A-5.
+  - `pruefseite.mjs`: APD-142/A-8.
   - Neue Gegenprobe `--gegenprobe version` (G-1). Sie wurde vor der Veröffentlichung rot, wie sie soll.
 
 ## Apple-Review

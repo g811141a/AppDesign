@@ -613,6 +613,9 @@ export function checkSchema(appDir, app, gp = (process.env.PRUEF_GEGENPROBE || '
 //         Nur lesen, Methoden, Ereignisse) ohne Umlaut und ß und ohne ein Wort der Sperrliste deutscher Namen (auch als Teil eines Namens in
 //         camelCase); Grenze: nur Wörter der Sperrliste, den Rest deckt die Selbstkontrolle ab. Gegenprobe PRUEF_GEGENPROBE=beans:englisch
 //         (in der ersten Zeile wird ein Name zu ‚schliessen‘) – rot.
+//   Seit 5.5.0 (APD-142/S-7, R-1.13): auch serviceworker.js derselben Fassung – ein Dienst im Service Worker (kein DOM): jedes create… dort ist eine Bean und
+//         steht in der Liste, Anlegen der Liste steht in ui.js oder serviceworker.js, ohne data-ad-bean; W-73 prüft für eine Bean aus serviceworker.js die
+//         sw.js der App (keine inneren Namen).
 // Sperrliste deutscher Namen (R-1.13, Zusammenarbeit 1): Wörter, die als Name oder Teil eines Namens der Liste der AD-Beans nicht vorkommen dürfen
 export const SPERRLISTE = new Set(['offen', 'zu', 'zeigen', 'schliessen', 'oeffnen', 'entfernen', 'kachel', 'kacheln', 'aktion', 'aktionen', 'masse', 'breite',
   'breit', 'hinweis', 'gedrueckt', 'anker', 'quelle', 'kurz', 'rot', 'fenster', 'liste', 'eintrag', 'kapsel', 'wort', 'umbruch', 'traeger', 'fabrik',
@@ -626,6 +629,9 @@ export function checkBeans(appDir, app) {
   const guide = adText(appDir, 'README - Designrichtlinie allgemein.md', needed);
   const V = arbeitsOrdner(new URL('../AppDesign/', appDir));   // Arbeitsstand (seit 5.0.0 v5/), wenn die Fassung fehlt
   const ui = adText(appDir, needed ? 'ui.js' : `${V}/ui.js`, needed) || adText(appDir, `${V}/ui.js`), css = adText(appDir, needed ? 'design.css' : `${V}/design.css`, needed) || adText(appDir, `${V}/design.css`);
+  // seit 5.5.0 (APD-142/S-7): der gemeinsame Teil des Service Workers (AD-Bean serviceworker) aus derselben Fassung
+  const swBeans = adText(appDir, needed ? 'serviceworker.js' : `${V}/serviceworker.js`, needed) || adText(appDir, `${V}/serviceworker.js`), swApp = read('sw.js');
+  const quelle = { 'ui.js': ui, 'serviceworker.js': swBeans };
   const abschnitt = guide.split('\n## 15. ')[1]?.split('\n### ')[0] || '';
   const tabelle = abschnitt.split('**Liste der AD-Beans**')[1] || '';
   if (!tabelle) { E('Designrichtlinie 15: ‚Liste der AD-Beans‘ fehlt'); return errors; }
@@ -647,19 +653,22 @@ export function checkBeans(appDir, app) {
   const kennungen = zeilen.map(z => z.kennung);
   for (const k of new Set(kennungen)) if (kennungen.filter(x => x === k).length > 1) E(`W-72 Kennung ‚${k}‘ steht ${kennungen.filter(x => x === k).length}-mal in der Liste der AD-Beans`);
   // create… in ui.js, die Beans sind (setzen data-ad-bean)
-  const createList = [...ui.matchAll(/\nfunction (create[A-Z]\w*)\(/g)].map(m => { const i = m.index, ende = ui.indexOf('\n}\n', i); return { name: m[1], text: ui.slice(i, ende) }; });
-  for (const f of createList) if (/adBean\s*=|data-ad-bean/.test(f.text) && !zeilen.some(z => `create${gross(z.kennung)}` === f.name)) E(`W-72 ${f.name} in ui.js ist eine Bean (setzt data-ad-bean), steht aber nicht in der Liste der AD-Beans`);
+  const createList = Object.entries(quelle).flatMap(([datei, text]) => [...text.matchAll(/\nfunction (create[A-Z]\w*)\(/g)].map(m => { const i = m.index, ende = text.indexOf('\n}\n', i); return { name: m[1], text: text.slice(i, ende), datei }; }));
+  // seit 5.5.0 (APD-142): Anlegen = create<Kennung> ohne Rücksicht auf Groß- und Kleinschreibung – createServiceWorker zur Kennung serviceworker (Liste 15)
+  const gleich = (name, kennung) => name.toLowerCase() === `create${kennung}`;
+  for (const f of createList) if (f.datei === 'ui.js' && /adBean\s*=|data-ad-bean/.test(f.text) && !zeilen.some(z => gleich(f.name, z.kennung))) E(`W-72 ${f.name} in ui.js ist eine Bean (setzt data-ad-bean), steht aber nicht in der Liste der AD-Beans`);
+  // APD-142/S-7: in serviceworker.js ist jedes create… eine Bean (Dienst ohne DOM)
+  for (const f of createList) if (f.datei === 'serviceworker.js' && !zeilen.some(z => gleich(f.name, z.kennung))) E(`APD-142/S-7 ${f.name} in serviceworker.js steht nicht in der Liste der AD-Beans`);
   for (const { kennung, spalten } of zeilen) {
-    const create = `create${gross(kennung)}`;
+    const f = createList.find(x => gleich(x.name, kennung)), create = f?.name || `create${gross(kennung)}`;
     if (!spalten[1]?.includes(create)) E(`W-72 ${kennung}: Anlegen in der Liste ‚${spalten[1]}‘ statt ${create}(…)`);
-    const f = createList.find(x => x.name === create);
-    if (!f) { E(`W-72 ${kennung}: ${create} fehlt in ui.js`); continue; }
+    if (!f) { E(`W-72 ${kennung}: ${create} fehlt in ui.js${swBeans ? ' und serviceworker.js' : ''}`); continue; }
     // W-95 (seit 4.60.2, P-108/M-12): die Eigenschaften der Liste (ohne Klammern) = die Parameter von Anlegen ({ … } im Kopf der Funktion)
     // seit 5.0.0 (APD-149): auch ohne ersten Parameter (createCommands({ presentation, context }))
     const param = (f.text.match(/function \w+\((?:[^,{)]*,\s*)?\{([^}]*)\}/)?.[1] || '').split(',').map(x => x.split('=')[0].trim()).filter(Boolean).sort();
     const inListe = namen(String(spalten[2] || '').replace(/\([^()]*\)/g, '')).sort();
     if (param.join() !== inListe.join()) E(`W-95 ${kennung}: Eigenschaften in der Liste ${inListe.join(', ') || '–'} – Parameter von ${create} ${param.join(', ') || '–'}`);
-    if (!new RegExp(`adBean\\s*=\\s*'${kennung}'`).test(f.text)) E(`W-72 ${kennung}: ${create} setzt data-ad-bean="${kennung}" nicht`);
+    if (f.datei === 'ui.js' && !new RegExp(`adBean\\s*=\\s*'${kennung}'`).test(f.text)) E(`W-72 ${kennung}: ${create} setzt data-ad-bean="${kennung}" nicht`);
     // CSS nur unter .ad-<kennung>…: jede Regel, die die Bean nennt, zielt mit jedem Selektor auf eine Klasse der Bean
     for (const m of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{[^{}]*\}/g)) {
       const sel = m[1].trim();
@@ -677,13 +686,15 @@ export function checkBeans(appDir, app) {
     // W-73: der Code der App nennt keine Klasse und keinen inneren Namen der Bean
     const klassen = [...new Set(html.match(new RegExp(`ad-${kennung}(?:-[\\w-]+)?`, 'g')) || [])];
     if (klassen.length) E(`W-73 ${app} index.html nennt CSS bzw. Klassen der Bean ${kennung}: ${klassen.join(', ')}`);
-    const start = ui.indexOf(`/* ---------- AD-Bean ${kennung}`), teil = start >= 0 ? ui.slice(start, ui.indexOf('\n}\n', ui.indexOf(`function ${create}(`)) + 3) : '';
-    if (!teil) { E(`W-73 ${kennung}: Abschnitt ‚/* ---------- AD-Bean ${kennung}‘ fehlt in ui.js`); continue; }
+    const src = quelle[f.datei], start = src.indexOf(`/* ---------- AD-Bean ${kennung}`), teil = start >= 0 ? src.slice(start, src.indexOf('\n}\n', src.indexOf(`function ${create}(`)) + 3) : '';
+    if (!teil) { E(`W-73 ${kennung}: Abschnitt ‚/* ---------- AD-Bean ${kennung}‘ fehlt in ${f.datei}`); continue; }
     const erlaubt = new Set([create, ...namen(spalten[2]), ...namen(spalten[3]), ...namen(spalten[4]), ...namen(spalten[5])]);
     const innen = [...teil.matchAll(/^(?:let|const|var|function)\s+(\w+)/gm)].map(m => m[1]).filter(n => !erlaubt.has(n));
-    const code = html.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\/[^\n]*/g, '');
+    // Bean im Service Worker (APD-142/S-7): der Code der App ist sw.js
+    const appDatei = f.datei === 'serviceworker.js' ? 'sw.js' : 'index.html';
+    const code = (appDatei === 'sw.js' ? swApp : html).replace(/<!--[\s\S]*?-->/g, '').replace(/\/\/[^\n]*/g, '');
     const genannt = innen.filter(n => new RegExp(`\\b${n}\\b`).test(code));
-    if (genannt.length) E(`W-73 ${app} index.html nennt innere Namen der Bean ${kennung}: ${genannt.join(', ')}`);
+    if (genannt.length) E(`W-73 ${app} ${appDatei} nennt innere Namen der Bean ${kennung}: ${genannt.join(', ')}`);
   }
   errors.push(...checkKatalog(appDir));
   return errors;
@@ -735,7 +746,8 @@ export function checkKatalog(appDir) {
     if (!index.includes(`<script src="${kennung}.js"></script>`)) E(`${kennung}: katalog/index.html lädt ${kennung}.js nicht`);
     const soll = { Bereich: [spalten[0], b.area], Anlegen: [namen(spalten[1])[0], namen(b.create)[0]],
       Eigenschaften: [namen(String(spalten[2]).replace(/\([^()]*\)/g, '')).sort().join(', '), liste(b.properties)],
-      'Nur lesen': [namen(spalten[3]).sort().join(', '), liste(b.readOnly)], Methoden: [namen(spalten[4].replace(/\([^()]*\)/g, '')).sort().join(', '), liste(b.methods)],
+      'Nur lesen': [namen(String(spalten[3]).replace(/\([^()]*\)/g, '')).sort().join(', '), liste(b.readOnly)],   // seit 5.5.0 mit Klammern wie Eigenschaften (serviceworker: `timeout` (3000 ms))
+      Methoden: [namen(spalten[4].replace(/\([^()]*\)/g, '')).sort().join(', '), liste(b.methods)],
       Ereignisse: [namen(spalten[5]).sort().join(', '), liste(b.events)], Regeln: [nummern(spalten[6]), nummern((b.rules || []).map(r => r[0]).join(' '))] };
     for (const [was, [l, k]] of Object.entries(soll)) if (l !== k) E(`${kennung}: ${was} im Katalog ‚${k || '–'}‘ – in der Liste ‚${l || '–'}‘`);
   }
@@ -817,7 +829,7 @@ export async function checkGegenproben(appDir, gp = process.env.PRUEF_GEGENPROBE
   for (const [fall, g] of Object.entries(presentation.GEGENPROBEN_PRESENTATION)) for (const [alt] of g.ersetze) stellen.push(['GEGENPROBEN_PRESENTATION', fall, 'ui.js', alt]);
   for (const [teil, t] of Object.entries(pruefseite.GEGENPROBEN_PRUEFSEITE)) for (const [fall, g] of Object.entries(t)) for (const [alt] of g.ersetze || []) stellen.push(['GEGENPROBEN_PRUEFSEITE', `${teil}:${fall}`, 'ui.js', alt]);
   stellen.push(['GEGENPROBEN_SCHNITTSTELLE', 'fehlt', 'ui.js', schnittstelle.INTERFACE_MISSING_LINE]);
-  for (const [fall, g] of Object.entries(version.GEGENPROBEN_VERSION)) for (const [alt] of g.ersetze) stellen.push(['GEGENPROBEN_VERSION', fall, 'ui.js', alt]);   // seit 5.4.0 (APD-142/G-1)
+  for (const [fall, g] of Object.entries(version.GEGENPROBEN_VERSION)) for (const [alt] of g.ersetze || []) stellen.push(['GEGENPROBEN_VERSION', fall, 'ui.js', alt]);   // seit 5.4.0 (APD-142/G-1)
   const texte = {};
   const text = datei => texte[datei] ??= (() => { let t = readFileSync(new URL(`${V}/${datei}`, ad), 'utf8');
     if (gp && datei === 'ui.js') t = t.replace(ablauf.WISCH_GEGENPROBEN['W-97'][1], 'gap: 11, rand: 11,');   // Gegenprobe: die Stelle von W-97 umbenannt

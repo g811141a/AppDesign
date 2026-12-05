@@ -4,7 +4,7 @@
 //       Bindungen const/let/class), im Browser (ohne browser: nur der Teil ohne Browser)
 //   APD-145/T-2 AD hat genau die Namen aus schnittstelle.json (Teile app und pruefungen), nicht mehr und nicht weniger; jeder Name steht in ui.js
 //   APD-145/T-3 die App (index.html mit Skripten und on…-Attributen, sw.js) nutzt nur AD.<Name aus app>: kein Name von ui.js ohne AD., kein Name aus
-//       pruefungen, keine Deklaration AD
+//       pruefungen, keine Deklaration AD; seit 5.5.0 (APD-142/S-7) nutzt sw.js nur AD.createServiceWorker (serviceworker.js derselben Fassung, SW_NAMEN)
 //   APD-145/T-4 ebenso die Vorlage derselben Fassung (vorlage/index.html, Prüfseite) und der Bean-Katalog (katalog/index.html und katalog/*.js)
 //   APD-145/T-5 die Prüfdateien (App und AppDesign) nutzen nur AD.<Name> aus app und pruefungen
 //   APD-145/T-6 alle Namen der Liste englisch: kein Umlaut, kein ß, kein Wort der Sperrliste deutscher Namen (checkBeans, doku.mjs) – auch als Teil
@@ -57,6 +57,8 @@ export const GEGENPROBEN_SCHNITTSTELLE = {
   englisch: { zeichen: /R-1\.14 APD-145\/T-6 .*menuOeffnen/, was: 'ein deutscher Name in schnittstelle.json (APD-145/T-6)' },
 };
 const gpFall = () => (process.env.PRUEF_GEGENPROBE || '').match(/^schnittstelle:(\w+)$/)?.[1] || '';
+// Namen, die sw.js der App von AD nutzen darf (seit 5.5.0, APD-142/S-7): nur Anlegen der AD-Bean serviceworker
+export const SW_NAMEN = new Set(['createServiceWorker']);
 // Stelle der Gegenprobe ‚fehlt‘ in ui.js (genau einmal im Arbeitsstand, doku.mjs – checkGegenproben)
 export const INTERFACE_MISSING_LINE = '  get openMenu() { return openMenu; }, set openMenu(v) { openMenu = v; },\n';
 
@@ -91,7 +93,7 @@ function seitenCode(htmlSrc) {
 
 // Nutzer von ui.js prüfen (APD-145/T-3, APD-145/T-4, APD-145/T-5, Code von APD-145/T-7). erlaubt: Namen nach AD.; uiN: Namen von ui.js (Deklarationen und alte Namen);
 // teile: [{ code, start }]; eigene: Namen, die die Datei bzw. Seite selbst vergibt.
-function nutzer(name, teile, { erlaubt, uiN, eigene, nurPruef = new Set(), tc, app = false }) {
+function nutzer(name, teile, { erlaubt, uiN, eigene, nurPruef = new Set(), tc, app = false, wo = '' }) {
   const out = [];
   for (const { code, start } of teile) {
     const lokal = new Set([...eigene, ...lokaleNamen(code)]);
@@ -101,7 +103,7 @@ function nutzer(name, teile, { erlaubt, uiN, eigene, nurPruef = new Set(), tc, a
       if (w.ad) {
         if (w.name in ALTE_NAMEN) out.push(`R-1.14 APD-145/T-7 ${z}: alter Name AD.${w.name} – heißt seit 5.0.0 AD.${ALTE_NAMEN[w.name]}`);
         else if (nurPruef.has(w.name)) out.push(`R-1.14 ${tc} ${z}: AD.${w.name} steht nur im Teil pruefungen von schnittstelle.json (nur für Prüfungen)`);
-        else if (!erlaubt.has(w.name)) out.push(`R-1.14 ${tc} ${z}: AD.${w.name} steht nicht in schnittstelle.json${app ? ' (Teil app)' : ''}`);
+        else if (!erlaubt.has(w.name)) out.push(`R-1.14 ${tc} ${z}: AD.${w.name} ${wo || `steht nicht in schnittstelle.json${app ? ' (Teil app)' : ''}`}`);
       } else if (uiN.has(w.name) && !lokal.has(w.name) && w.name !== 'AD')
         out.push(w.name in ALTE_NAMEN ? `R-1.14 APD-145/T-7 ${z}: alter Name ‚${w.name}‘ ohne AD. – heißt seit 5.0.0 AD.${ALTE_NAMEN[w.name]}`
           : `R-1.14 ${tc} ${z}: ‚${w.name}‘ ohne AD. – ein Name von ui.js steht nur im Namensraum AD`);
@@ -212,8 +214,11 @@ export async function checkSchnittstelle(appDir, {
     return [...nutzer(name, teile, { erlaubt, uiN, eigene, nurPruef, tc, app: true }), ...alteImText(name, src)];
   };
   fehler.push(...seite(htmlSrc, path.basename(html), 'APD-145/T-3'));
-  const swSrc = lies(sw);
-  if (swSrc) fehler.push(...nutzer('sw.js', [{ code: swSrc, start: 0 }], { erlaubt: app, uiN, eigene: new Set(deklarationen(swSrc).map(d => d.name)), nurPruef, tc: 'APD-145/T-3', app: true }), ...alteImText('sw.js', swSrc));
+  // seit 5.5.0 (APD-142/S-7): sw.js nutzt nur AD.createServiceWorker – die AD-Bean serviceworker aus serviceworker.js derselben Fassung (im Service Worker gibt es ui.js nicht)
+  const swSrc = lies(sw), swBean = lies(path.join(basis, 'serviceworker.js'));
+  if (swSrc) fehler.push(...nutzer('sw.js', [{ code: swSrc, start: 0 }], { erlaubt: SW_NAMEN, uiN, eigene: new Set(deklarationen(swSrc).map(d => d.name)), tc: 'APD-142/S-7', app: true,
+    wo: 'gibt es im Service Worker nicht – sw.js nutzt nur AD.createServiceWorker (AD-Bean serviceworker, serviceworker.js derselben Fassung)' }), ...alteImText('sw.js', swSrc));
+  if (swSrc && swBean) for (const n of SW_NAMEN) if (!new RegExp(`\\bget ${n}\\(\\)`).test(swBean)) fehler.push(`R-1.14 APD-142/S-7 serviceworker.js der Fassung stellt AD.${n} nicht bereit`);
   // APD-145/T-4: Vorlage (Prüfseite) und Bean-Katalog
   if (vorlage) {
     const v = fs.readFileSync(vorlage, 'utf8');

@@ -86,6 +86,9 @@ try {
   const F0 = lies(join(QUELLE, 'ReiseLogBuch'), 'index.html').match(/const AD_NEEDED = '([\d.]+)'/)[1];
   pruefe(r.code === 0 && new RegExp(`Reiselogbuch nutzt die Fassung ${F0.replace(/\./g, '\\.')}`).test(r.text) && lies(k.app, 'index.html').includes(`AD_NEEDED = '${F0}'`),
     'APD-5/D-4 nur AppDesign erhöht: Skript nennt die App auf der älteren Fassung und hebt sie nicht');
+  // APD-142/S-8 (seit 5.5.0): vorbereiten --ad setzt AD_VERSION auch in vN/serviceworker.js, die Fassung X enthält serviceworker.js mit dieser Version
+  pruefe(lies(k.ad, `${V0}/serviceworker.js`).includes(`const AD_VERSION = '${X}';`) && lies(k.ad, `${V0}/serviceworker.js`).startsWith(`// AppDesign ${X} ·`) &&
+    lies(k.ad, `fassung/${X}/serviceworker.js`).includes(`const AD_VERSION = '${X}';`), `APD-142/S-8 vorbereiten --ad ${X}: ${V0}/serviceworker.js und fassung/${X}/serviceworker.js nennen AD_VERSION ${X}`);
   // APD-164/V-5 (seit 5.3.0): derselbe Hinweis nennt beide Wege – --fassung (schon veröffentlicht) und zusammen mit --ad
   pruefe(new RegExp(`Reiselogbuch nutzt die Fassung ${esc(F0)} .*: vorbereiten --app reiselogbuch=X\\.Y\\.Z --fassung ${esc(X)} \\(schon veröffentlicht\\) bzw\\. zusammen mit --ad: vorbereiten --ad … --app reiselogbuch=X\\.Y\\.Z`).test(r.text),
     'APD-164/V-5 der Hinweis auf die ältere Fassung nennt --fassung (schon veröffentlicht) und den Weg mit --ad');
@@ -110,7 +113,9 @@ try {
     const v = await checkVersionsQuelle(pathToFileURL(k.app + '/'));
     return r.code === 0 && new RegExp(`Reiselogbuch → ${esc(Y)} \\(Fassung ${esc(X)}\\)`).test(r.text) && !v.length &&
       h.includes(`const AD_NEEDED = '${X}';`) && h.includes(`"${ref}ui.js"`) && h.includes(`"${ref}design.css"`) && !h.includes(`fassung/${F0}/`) &&
-      sw.includes(`'${ref}ui.js'`) && sw.includes(`'${ref}design.css'`) && !sw.includes(`fassung/${F0}/`) &&
+      // seit 5.5.0 (APD-142/S-8): sw.js mit 5 Zeilen – CACHE und AD_FASSUNG gesetzt, serviceworker.js eingebunden, ui.js und design.css nicht genannt
+      sw.includes(`const CACHE = 'reiselogbuch-${Y}';`) && sw.includes(`const AD_FASSUNG = '${ref}';`) && sw.includes("importScripts(AD_FASSUNG + 'serviceworker.js');") &&
+      !/ui\.js|design\.css/.test(sw) && !sw.includes(`fassung/${F0}/`) &&
       tests.includes(`'../../AppDesign/fassung/${X}/tests/`) && !tests.includes(`AppDesign/fassung/${F0}/tests/`) &&
       readme.includes(`| AppDesign | ${X} |`) && readme.includes(`| Designrichtlinie allgemein | ${RA} |`) && readme.includes(`| Zusammenarbeit allgemein | ${ZUS} |`) &&
       readme.includes(`AppDesign/blob/main/fassung/${X}/README%20-%20Designrichtlinie%20allgemein.md`) &&
@@ -122,7 +127,7 @@ try {
   // V-6 zuerst (danach die App zurück auf den Ausgangsstand), dann V-1
   pruefe(!(await v1({ VEROEFF_GEGENPROBE: 'fassung' })), 'APD-164/V-6 Gegenprobe: übernimmt die Zeile F = … --fassung nicht, ist V-1 rot');
   git(k.app, 'checkout', '-q', '--', '.');
-  pruefe(await v1({}), `APD-164/V-1 vorbereiten --app reiselogbuch=${Y} --fassung ${X}: index.html, sw.js und tests/ laden fassung/${X}/, AD_NEEDED = ${X}, ` +
+  pruefe(await v1({}), `APD-164/V-1 vorbereiten --app reiselogbuch=${Y} --fassung ${X}: index.html, sw.js (CACHE, AD_FASSUNG – APD-142/S-8) und tests/ laden fassung/${X}/, AD_NEEDED = ${X}, ` +
     `README, PROMPT.md, eigene Designrichtlinie und BACKLOG nennen AppDesign ${X} (Designrichtlinie allgemein ${RA}, Zusammenarbeit allgemein ${ZUS}), version.mjs grün, AppDesign unverändert`);
   // V-3: die App steht jetzt auf X – X (gleich alt) und F0 (älter) brechen ab
   stand164 = beide();
@@ -451,6 +456,7 @@ try {
     const scheinAlle = merk => `import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 const lies = f => readFileSync(f, 'utf8'), refs = t => [...t.matchAll(/fassung\\/([\\d.]+)\\//g)].map(m => m[1]), html = lies('index.html');
 writeFileSync(${JSON.stringify(merk)}, JSON.stringify({ cwd: process.cwd(), argv: process.argv.slice(2), html: refs(html), sw: refs(lies('sw.js')),
+  swFassung: lies('sw.js').match(/const AD_FASSUNG = '\\.\\.\\/AppDesign\\/fassung\\/([\\d.]+)\\/';/)?.[1],
   tests: readdirSync('tests').filter(f => f.endsWith('.mjs')).flatMap(f => refs(lies('tests/' + f))), needed: html.match(/const AD_NEEDED = '([\\d.]+)'/)?.[1],
   readme: lies('README.md').match(/^\\| AppDesign \\| ([\\d.]+) \\|/m)?.[1], marke: existsSync('tests/node_modules/schein/marke') ? lies('tests/node_modules/schein/marke') : null,
   prompt: lies('PROMPT.md').match(/ · AppDesign ([\\d.]+) \\(/)?.[1], p0: (lies('CHANGELOG.md').split('\\n## ')[1] || '').match(/\\*\\*P-\\d+\\/0 – [^*]+\\*\\*\\n[\\s\\S]*?AppDesign ([\\d.]+)/)?.[1],
@@ -484,9 +490,10 @@ process.exit(+(process.env.SCHEIN_ROT || 0));
     const app0 = remote(p.k, 'app');
     r = skript(p.k, { SCHEIN_WACKELT: '1' }, 'los');
     const l = p.lauf() || {}, t = r.text;
-    const ok1 = r.code === 0 && l.cwd === p.probe && Array.isArray(l.argv) && !l.argv.includes('--nur') && nurX(l.html) && nurX(l.sw) && mitX(l.tests) && l.needed === X &&
+    // seit 5.5.0 (APD-142/S-8): die Kopie lädt fassung/X/ auch in sw.js über AD_FASSUNG
+    const ok1 = r.code === 0 && l.cwd === p.probe && Array.isArray(l.argv) && !l.argv.includes('--nur') && nurX(l.html) && nurX(l.sw) && l.swFassung === X && mitX(l.tests) && l.needed === X &&
       l.readme === X && l.prompt === X && l.p0 === X && l.marke === 'da' && l.alt === false;
-    pruefe(ok1, `APD-162/F-1 ohne vorbereitete App: tests/alle.mjs läuft in .probe-reiselogbuch/ ohne --nur; dort laden index.html, sw.js und tests/ fassung/${X}/ statt ${F0}, AD_NEEDED = ${X}, Doku-Versionen (README, PROMPT.md, /0) ${X}` +
+    pruefe(ok1, `APD-162/F-1 ohne vorbereitete App: tests/alle.mjs läuft in .probe-reiselogbuch/ ohne --nur; dort laden index.html, sw.js (AD_FASSUNG) und tests/ fassung/${X}/ statt ${F0}, AD_NEEDED = ${X}, Doku-Versionen (README, PROMPT.md, /0) ${X}` +
       (ok1 ? '' : ` (${JSON.stringify({ ...l, tests: [...new Set(l.tests || [])] })})`));
     pruefe(r.code === 0 && /ℹ Keine App vorbereitet – .* – Probe-Prüflauf über eine Kopie/.test(t) && t.indexOf('— Probe-Prüflauf Reiselogbuch') >= 0 &&
       t.indexOf('— Probe-Prüflauf Reiselogbuch') < t.indexOf(`✓ AppDesign ${X}: `) && git(p.k.ad, 'show', `origin/main:fassung/${X}/ui.js`).includes(`'${X}'`) && remote(p.k, 'app') === app0 &&

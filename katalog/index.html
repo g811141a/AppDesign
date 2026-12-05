@@ -32,6 +32,8 @@
   .bk-zeile b code { font-weight: 600; }
   .ilist .swlist { margin: 0 0 0 16px; padding-right: 16px; border-top: .5px solid var(--line); }
   .bk-anleitung { margin: 8px 16px 0; }
+  /* Einbinden (seit 5.5.0, Bean ohne Ausprobieren): Code umbrechen statt seitlich rollen */
+  .bk-code { margin: 0; padding: 12px 16px; white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; }
   .bk-protokoll { list-style: none; margin: 0; padding: 4px 16px 8px; text-align: left; }
   .bk-protokoll li { padding: 8px 0; border-bottom: .5px solid var(--line); font-size: var(--t-body); }
   .bk-protokoll li:last-child { border-bottom: none; }
@@ -81,6 +83,7 @@ function catalogBean(b) { BEANS.push(b); }
 <script src="presentation.js"></script>
 <script src="commands.js"></script>
 <script src="application.js"></script>
+<script src="serviceworker.js"></script>
 <!-- Beans im Entwurf (Designrichtlinie 14, APD-149/J-1): je Datei entwurf/<name>.js eine Zeile <script src="entwurf/<name>.js"></script> hier, nach den
      gebauten Beans; eigener Code auf v5/, in der Seitenleiste unter ‚Entwurf‘, in keiner Fassung (checkKatalog, tests/doku.mjs). Seit 5.0.0 (APD-149)
      sind commands und presentation gebaut (v5/ui.js, presentation.js, commands.js) – zurzeit gibt es keinen Entwurf. -->
@@ -127,7 +130,12 @@ function protokoll(text, dazu = '') {
   const p = app.querySelector('#bkProt'); if (p) p.outerHTML = protokollHtml();
 }
 
-function teilProbe(b) { return `${abschnitt('Ausprobieren')}<div id="bkProbe"></div><p class="hint bk-anleitung">${AD.esc(b.howTo)}</p>${abschnitt('Ereignisse')}<div class="ilist">${protokollHtml()}</div>`; }
+// Seit 5.5.0 (APD-142): eine Bean ohne demo (AD-Bean serviceworker – läuft im Service Worker, nichts zum Ausprobieren) zeigt statt ‚Ausprobieren‘ und
+// ‚Ereignisse‘ unter ‚Einbinden‘ ihren Code in der App (code)
+function teilProbe(b) {
+  if (!b.demo) return `${abschnitt('Einbinden')}<div class="ilist"><pre class="bk-code" id="bkCode"><code>${AD.esc(b.code || '')}</code></pre></div><p class="hint bk-anleitung">${AD.esc(b.howTo)}</p>`;
+  return `${abschnitt('Ausprobieren')}<div id="bkProbe"></div><p class="hint bk-anleitung">${AD.esc(b.howTo)}</p>${abschnitt('Ereignisse')}<div class="ilist">${protokollHtml()}</div>`;
+}
 function teilRegeln(b) { return `${abschnitt('Regeln')}${textZeilen(b.rules)}`; }
 function teilSchnittstelle(b) {
   return `${abschnitt('Schnittstelle')}<div class="ilist"><div class="irow bk-zeile"><span class="t"><b><code>${AD.esc(b.create)}</code></b><small>Anlegen – die App nutzt nur Anlegen, Eigenschaften, Methoden und Ereignisse (R-1.13)</small></span></div></div>
@@ -155,7 +163,7 @@ function render() {
   const back = app.querySelector('#back'); if (back) back.onclick = AD.navPop;
   abmelden?.(); abmelden = null;
   const probe = app.querySelector('#bkProbe');
-  if (probe) abmelden = b.demo(probe, protokoll);
+  if (probe && b.demo) abmelden = b.demo(probe, protokoll);
 }
 
 function showBean(id) {
