@@ -27,13 +27,13 @@
 
 - **Lagebild:** `arbeit/APD-142 0030 Lagebild.md`.
 - **Entscheidungen (Nutzer 05.12.2026, im Fenster):** APD-142/F-1 a (die Bean rollt nach oben und setzt den Fokus auf ‚Mehr‘, die Liste rollt die App), APD-142/F-2 a (Klassen
-  `.ad-searchfield…`), Muster und Testfall-Liste ok; Wortlaut APD-142/W-1 bis W-5 genehmigt (`arbeit/APD-142 0030 Wortlaut searchfield.md`) und eingetragen; Bau-Frage
+  `.ad-searchfield…`), Muster und Testfall-Liste ok; Wortlaut APD-142/W-1 bis APD-142/W-5 genehmigt (`arbeit/APD-142 0030 Wortlaut searchfield.md`) und eingetragen; Bau-Frage
   ‚AppDesign 5.6.0 mit Reiselogbuch 3.64.0, AD-Bean `searchfield` (neu), Prüflauf voll‘ mit **Ja** (`arbeit/APD-142 0030 Bau-Frage.md`).
 - **Während des Baus entschieden:** `small mark` in `design.css` übernehmen (Kontrast der Vorlage); die Vorlage um ‚N Treffer‘ je Kachel und ‚beide Suchfelder offen
   = 1:1‘ ergänzen; ‚0 Treffer‘-Kacheln der Vorlage als **APD-166** ins Backlog (Priorität vorläufig 3 – **noch fragen**, 0 Nr. 24).
 - **Gebaut** (Hilfsagent, `arbeit/APD-142 0030 Stand Hilfsagenten.md`, Bericht `arbeit/APD-142 0030 Bericht Hilfsagent.md`): Bean in `v5/ui.js`/`design.css`, Katalogseite,
-  Vorlage 527 → 453 Zeilen, Reiselogbuch 2441 → 2315 Zeilen, Prüfungen Q-9 bis Q-13 (APD-142/Q-n). Alle betroffenen Prüfungen grün, die Gegenproben rot wie verlangt;
-  Q-12 Bilder 3.63.0 ↔ 3.64.0: 16 von 16 Paaren ohne abweichendes Pixel.
+  Vorlage 527 → 453 Zeilen, Reiselogbuch 2441 → 2315 Zeilen, Prüfungen APD-142/Q-9 bis Q-13. Alle betroffenen Prüfungen grün, die Gegenproben rot wie verlangt;
+  APD-142/Q-12 Bilder 3.63.0 ↔ 3.64.0: 16 von 16 Paaren ohne abweichendes Pixel.
 - **Texte fertig** auf den Vorbereitungs-Zweigen: CHANGELOG 5.6.0 und 3.64.0 (Testfälle P-134/0 bis P-134/3), beide Backlogs, Versionsgeschichte der Designrichtlinie;
   `doku-regeln` grün, `stufe` = voll. `ReiseLogBuch/tests/package.json` und `package-lock.json` gelöscht (nicht hochladen).
 
@@ -41,7 +41,7 @@
 
 | Lauf | rot | einzeln wiederholt |
 |---|---|---|
-| 1 (52:24 min) | `ablauf-markierung-menues` (WebKit, Menü 300 statt 340 px, Einträge 40,6 px – ‚Menü im Aufgehen gemessen‘, APD-157) · `ablauf-drehen-iphone` (WebKit, M-12 Blatt ‚Kopf 15 statt 10‘) · `offline-regeln` (WebKit, ‚Prüfumgebung – Netzprozess abgestürzt – nicht prüfbar‘) | `ablauf-markierung-menues` grün (Chromium und WebKit), `ablauf-drehen-iphone` grün, `offline-regeln` 1× rot, 1× grün; gegen 3.63.0 grün |
+| 1 (52:24 min) | `ablauf-markierung-menues` (WebKit, Menü 300 statt 340 px, Einträge 40,6 px – ‚Menü im Aufgehen gemessen‘, APD-157) · `ablauf-drehen-iphone` (WebKit, Blatt-Messung ‚Kopf 15 statt 10‘) · `offline-regeln` (WebKit, ‚Prüfumgebung – Netzprozess abgestürzt – nicht prüfbar‘) | `ablauf-markierung-menues` grün (Chromium und WebKit), `ablauf-drehen-iphone` grün, `offline-regeln` 1× rot, 1× grün; gegen 3.63.0 grün |
 | 2 (66:06 min, über Mitternacht UTC) | `ablauf-zuletzt-geloescht` (Chromium, ‚wird in 29 Tagen‘ und Kachel ‚Zuletzt gelöscht‘ – Vermutung: Datumswechsel während des Laufs) · `ablauf-drehen-iphone` (Chromium, ‚Kopf 12 statt 10‘) · `ablauf-blatt (iPhone)` (WebKit, R-4.5 APD-151/M-9 Fenster springt nach dem Schließen der Tastatur, 64 px) | **noch nicht wiederholt** |
 
 - Logs: Ausgabe der Hintergrundläufe in 0030 (nicht im Repo). `ablauf-drehen-iphone` war in **beiden** Läufen rot – genauer ansehen (gegen 3.63.0 bzw. `main` vergleichen),
