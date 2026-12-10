@@ -1,96 +1,81 @@
 # Übergabe an die nächste Sitzung
 
-**Stand 06.12.2026** · geschrieben in ‚AppDesign 0030 – APD-142 Schritt 2 `searchfield` Fragen und Wortlaut‘. Übergabe nach 0 Nr. 13: Kontext 321.054 (`messung.mjs`,
-‚⚠ Übergabe fällig‘). Der Bau ist fertig und auf den Vorbereitungs-Zweigen gesichert, aber **noch nicht veröffentlicht**: beide `los`-Läufe brachen an Wacklern ab.
-- Die vorige Fassung dieser Datei (AppDesign 0029) steht im Git-Verlauf, Commit `c0ca176`.
+**Stand 10.12.2026** · geschrieben in ‚AppDesign 0031 – APD-142 Schritt 2 `searchfield` veröffentlichen‘. Übergabe nach 0 Nr. 13: Kontext über 220.000 (`messung.mjs`,
+‚⚠ Übergabe fällig‘), nach Veröffentlichung und Bericht.
+- Die vorige Fassung dieser Datei (AppDesign 0030) steht im Git-Verlauf, Commit `b4cba39`.
 
 ## 1. Lagebild
 
 | Teil | Version |
 |---|---|
-| Reiselogbuch | **3.63.0** veröffentlicht (`main`); **3.64.0** vorbereitet auf `vorbereitung-3.64.0` (`5057dd6`) |
-| AppDesign | **5.5.0** veröffentlicht (`main`); **5.6.0** vorbereitet auf `vorbereitung-5.6.0` (`6e16a8c` + diese Übergabe) |
-| ReiseLogBuch-Import | 1.4.1 laut 0029 (in 0028 bis 0030 nicht geholt) |
-| Zusammenarbeit allgemein | 3.22.0 |
+| Reiselogbuch | **3.64.0** veröffentlicht (`main`, `3bbf98a`, Pages success) |
+| AppDesign | **5.6.0** veröffentlicht (`main`, `080ddc9`, Pages success) |
+| ReiseLogBuch-Import | 1.4.1 laut 0029 (in 0028 bis 0031 nicht geholt) |
+| Zusammenarbeit allgemein | 3.22.0 (W-1 bis W-5 genehmigt, noch nicht eingetragen – Abschnitt 6) |
 | `CLAUDE.md` | AppDesign **2.17.0** · Reiselogbuch **3.11.0** · Import 1.2.0 |
 
-- **Chatnummer:** Die nächste Sitzung heißt **AppDesign 0031 – APD-142 Schritt 2 `searchfield` veröffentlichen**, danach kommt 0032.
-- **Modell und Aufwand:** 0030 lief mit Opus 5.5 und Aufwand hoch, eingestellt und tatsächlich gleich, ohne `model_fallback`; `CLAUDE_CODE_EFFORT_LEVEL`
-  ungesetzt. Hilfsagenten nur mit Opus 5.5 und Aufwand hoch, einzeln nacheinander, mit 2-h-Erinnerung (0 Nr. 30); Fable 5.2 vorerst nicht verwenden.
-- **Nutzungsgrenze:** 7-Tage-Fenster, Status Warnung (`allowed_warning`), Rücksetzung **10.12.2026 07:00 UTC** (Stand 06.12.2026 00:45 UTC). Der Hilfsagent
-  traf in 0030 einmal das 5-Stunden-Limit (Rücksetzung 21:40 UTC) und wurde danach fortgesetzt.
-- **Sitzungskette:** 0030 hatte Tiefe 3 von 8 und startet 0031 selbst.
-- **Hooks:** keine eigenen; nur der Stop-Hook der Umgebung (`stop-hook-git-check.sh`, meldet ‚unpushed‘ bzw. ungetrackte Dateien).
-- **Offene Usertests:** keine veröffentlichten; P-134 (Reiselogbuch 3.64.0) ist im Backlog des Vorbereitungs-Zweigs angelegt und wird erst nach dem Veröffentlichen gültig.
+- **Chatnummer:** Die nächste Sitzung heißt **AppDesign 0032 – P-134 und Wackler (APD-157)**, danach kommt 0033.
+- **Modell und Aufwand:** 0031 lief mit Opus 5.5 und Aufwand hoch, eingestellt und tatsächlich gleich, ohne `model_fallback`; `CLAUDE_CODE_EFFORT_LEVEL` ungesetzt.
+  Hilfsagenten nur mit Opus 5.5 und Aufwand hoch, einzeln nacheinander, mit 2-h-Erinnerung (0 Nr. 30); Fable 5.2 vorerst nicht verwenden.
+- **Nutzungsgrenze:** 7-Tage-Fenster, Status Warnung (`allowed_warning`), Rücksetzung 10.12.2026 07:00 UTC laut Stand 06.12. – in 0032 neu lesen.
+- **Sitzungskette:** 0031 hatte Tiefe 4 von 8 und startet 0032 selbst.
+- **Hooks:** keine eigenen; nur der Stop-Hook der Umgebung (`stop-hook-git-check.sh`).
+- **Offene Usertests:** **P-134** (Reiselogbuch 3.64.0 · AppDesign 5.6.0), Testfälle P-134/0 bis P-134/3 im CHANGELOG des Reiselogbuchs und in
+  `arbeit/APD-142 0031 Bericht 5.6.0.md`. Rückmeldung in 0032 zuerst einholen (0 Nr. 22).
 
-## 2. Ergebnisse der Sitzung 0030
+## 2. Ergebnisse der Sitzung 0031
 
-- **Lagebild:** `arbeit/APD-142 0030 Lagebild.md`.
-- **Entscheidungen (Nutzer 05.12.2026, im Fenster):** APD-142/F-1 a (die Bean rollt nach oben und setzt den Fokus auf ‚Mehr‘, die Liste rollt die App), APD-142/F-2 a (Klassen
-  `.ad-searchfield…`), Muster und Testfall-Liste ok; Wortlaut APD-142/W-1 bis APD-142/W-5 genehmigt (`arbeit/APD-142 0030 Wortlaut searchfield.md`) und eingetragen; Bau-Frage
-  ‚AppDesign 5.6.0 mit Reiselogbuch 3.64.0, AD-Bean `searchfield` (neu), Prüflauf voll‘ mit **Ja** (`arbeit/APD-142 0030 Bau-Frage.md`).
-- **Während des Baus entschieden:** `small mark` in `design.css` übernehmen (Kontrast der Vorlage); die Vorlage um ‚N Treffer‘ je Kachel und ‚beide Suchfelder offen
-  = 1:1‘ ergänzen; ‚0 Treffer‘-Kacheln der Vorlage als **APD-166** ins Backlog (Priorität vorläufig 3 – **noch fragen**, 0 Nr. 24).
-- **Gebaut** (Hilfsagent, `arbeit/APD-142 0030 Stand Hilfsagenten.md`, Bericht `arbeit/APD-142 0030 Bericht Hilfsagent.md`): Bean in `v5/ui.js`/`design.css`, Katalogseite,
-  Vorlage 527 → 453 Zeilen, Reiselogbuch 2441 → 2315 Zeilen, Prüfungen APD-142/Q-9 bis Q-13. Alle betroffenen Prüfungen grün, die Gegenproben rot wie verlangt;
-  APD-142/Q-12 Bilder 3.63.0 ↔ 3.64.0: 16 von 16 Paaren ohne abweichendes Pixel.
-- **Texte fertig** auf den Vorbereitungs-Zweigen: CHANGELOG 5.6.0 und 3.64.0 (Testfälle P-134/0 bis P-134/3), beide Backlogs, Versionsgeschichte der Designrichtlinie;
-  `doku-regeln` grün, `stufe` = voll. `ReiseLogBuch/tests/package.json` und `package-lock.json` gelöscht (nicht hochladen).
+- **Veröffentlicht:** AppDesign 5.6.0 und Reiselogbuch 3.64.0 (APD-142 Schritt 2, AD-Bean `searchfield`). Bericht mit Apple-Review und P-134: `arbeit/APD-142 0031 Bericht 5.6.0.md`.
+- **Prüfläufe:** Lauf 3 (4 gleichzeitig, 87:34 min) rot an `ablauf-markierung-menues`, `ablauf-blatt (iPhone)`, `hig (Text 23)` (alle WebKit); Lauf 4 mit
+  `los --app reiselogbuch --jobs 3`: **alle 202 Läufe grün in 129:01 min**.
+- **Befund:** `hig (Text 23)` in WebKit ist mit 4 gleichzeitigen Browsern auch bei 3.63.0 mit dessen eigenen Prüfdateien rot (6 von 6), allein und mit 3 gleichzeitig
+  grün (5 von 5). Die anderen roten Prüfungen sind allein und unter Last grün (gegen 3.64.0 und `main`). Ursache der Wackler: Volllast + feste Wartezeiten.
+- **Analyse und Entscheidungen** (Nutzer 10.12.2026, im Fenster): `arbeit/APD-147 0031 Prüflauf Analyse und Maßnahmen.md`; Backlog APD-147 und APD-157 ergänzt.
+  Reihenfolge: **F** (Warten auf den Zustand an den vier Wacklern, APD-157) → **A** (rote Läufe sofort allein wiederholen, Meldepflicht) → **B** (grüne Ergebnisse
+  wiederverwenden) → E/G erst messen → D2 (GitHub Actions) zurückgestellt; D1 verworfen.
+- **Wortlaut genehmigt** (im Fenster): APD-147/W-1 Prioritäten (0 Nr. 31 neu), W-2 höchstens Kerne − 1 gleichzeitig (0 Nr. 2), W-3 Messen nach einer Bewegung (0 Nr. 1),
+  W-4 Kein blinder Neustart (0 Nr. 2), W-5 Fehlverhalten der Prüfungen (0 Nr. 1); dazu mit F zu bauen: `los` bricht den dritten Start nach zwei roten Läufen ab,
+  solange die Ursachen-Datei fehlt. Wortlaut: `arbeit/APD-147 0031 Wortlaut Regeln.md`.
 
-## 3. Prüfläufe `los` (beide rot, nichts veröffentlicht)
+## 3. Nächster Schritt (für AppDesign 0032)
 
-| Lauf | rot | einzeln wiederholt |
-|---|---|---|
-| 1 (52:24 min) | `ablauf-markierung-menues` (WebKit, Menü 300 statt 340 px, Einträge 40,6 px – ‚Menü im Aufgehen gemessen‘, APD-157) · `ablauf-drehen-iphone` (WebKit, Blatt-Messung ‚Kopf 15 statt 10‘) · `offline-regeln` (WebKit, ‚Prüfumgebung – Netzprozess abgestürzt – nicht prüfbar‘) | `ablauf-markierung-menues` grün (Chromium und WebKit), `ablauf-drehen-iphone` grün, `offline-regeln` 1× rot, 1× grün; gegen 3.63.0 grün |
-| 2 (66:06 min, über Mitternacht UTC) | `ablauf-zuletzt-geloescht` (Chromium, ‚wird in 29 Tagen‘ und Kachel ‚Zuletzt gelöscht‘ – Vermutung: Datumswechsel während des Laufs) · `ablauf-drehen-iphone` (Chromium, ‚Kopf 12 statt 10‘) · `ablauf-blatt (iPhone)` (WebKit, R-4.5 APD-151/M-9 Fenster springt nach dem Schließen der Tastatur, 64 px) | **noch nicht wiederholt** |
+1. Lagebild mit Kachel (0 Nr. 15); Rückmeldung zu **P-134** einholen (ohne Empfehlung, 2.1).
+2. Bis W-2 im Werkzeug gilt: **jeder `los` mit `--jobs 3`**.
+3. **F (APD-157)** klären: Möglichkeiten, Testfall-Liste (vier Wackler, Gegenproben), dazu W-1 bis W-5 in die Zusammenarbeit 3.23.0 und die Absicherung von W-4 in
+   `veroeffentlichen.mjs` (Selbsttest); Bau-Frage (0 Nr. 21) – Bau mit Hilfsagent (0 Nr. 30).
+4. Priorität von APD-147 fragen (Empfehlung 1) und von APD-166 (Empfehlung 3) – 0 Nr. 24.
+5. Danach A, dann B (Wortlaut je mit dem Bau, 0 Nr. 29).
 
-- Logs: Ausgabe der Hintergrundläufe in 0030 (nicht im Repo). `ablauf-drehen-iphone` war in **beiden** Läufen rot – genauer ansehen (gegen 3.63.0 bzw. `main` vergleichen),
-  bevor es als Wackler gilt.
+## 4. Danach
 
-## 4. Nächster Schritt (für AppDesign 0031)
+- APD-142 Schritt 3 `scrollanchor` (Priorität 1); RLB-134 (Priorität 2).
+- Einzeln vorschlagen (‚Ins Backlog übernehmen?‘, 0 Nr. 24) – unverändert aus 0030 Abschnitt 5 (Git-Verlauf `b4cba39`): `.bbar .searchbox` ungenutzt · ⓧ bei nur
+  Leerzeichen · ⌘G / ⇧⌘G · `ablauf-zuletzt-geloescht` über Mitternacht UTC · Prüfung ‚AD-Bean‘-Zeile ohne `serviceworker.js` · Gegenprobe je Spalte in `checkKatalog` ·
+  Wackler `bean-katalog (presentation)`, `bausteine-pruefseite (titel-oben)` · Befunde aus 0022 und 0023.
+- `CLAUDE.md` ‚voll ~75 min‘ ist veraltet (zuletzt 87:34 mit 4, 129:01 mit 3 gleichzeitig) – mit W-2 nach 0 Nr. 29 anpassen.
 
-1. Lagebild mit Kachel (0 Nr. 15).
-2. Repos holen, Tests einrichten (AppDesign-`CLAUDE.md`), auf die Zweige `vorbereitung-5.6.0` (AppDesign) und `vorbereitung-3.64.0` (Reiselogbuch) wechseln (flacher Klon:
-   Fetch-Zeile für den Zweig ergänzen).
-3. Die drei roten Prüfungen aus Lauf 2 einzeln in ihrem Browser wiederholen, `ablauf-drehen-iphone` in beiden Browsern mehrmals und gegen `main` (3.63.0) vergleichen. Ist etwas
-   echt rot: Ursache suchen (Hilfsagent nach 0 Nr. 30), beheben, betroffene Prüfungen, `fassung`, Commit.
-4. Dann `node werkzeug/veroeffentlichen.mjs los --app reiselogbuch` im Hintergrund (voll; nicht über Mitternacht UTC starten, wegen `ablauf-zuletzt-geloescht`). Die Bau-Frage
-   ist schon mit Ja beantwortet; neu fragen nur, wenn sich am Umfang etwas ändert.
-5. Nach grünem Lauf und beiden Pages-Läufen: Bericht nach 0 Nr. 11 mit Usertest P-134 vollständig und Apple-Review; lokale Vorbereitungs-Zweige löschen.
-6. APD-166: Priorität fragen (Empfehlung 3).
+## 5. Arbeitsweise (aus 0031, für jede Sitzung)
 
-## 5. Danach
-
-- APD-142 Schritt 3 `scrollanchor` (Priorität 1); RLB-134 (Priorität 2) – vor dem Muster allgemein/App klären (Linien von `.ilist` gelten für alle Listen).
-- Einzeln vorschlagen (‚Ins Backlog übernehmen?‘, 0 Nr. 24):
-  - **Aus 0030 (Bericht Hilfsagent):** `.bbar .searchbox` hat keine Grundregeln mehr und wird von nichts genutzt · ⓧ erscheint im Inhalt erst bei einem Begriff, in der
-    Liste schon bei nur Leerzeichen · ⌘G / ⇧⌘G in der Suche · Wackler `ablauf-drehen-iphone`, `ablauf-blatt (iPhone)`, `offline-regeln` (Absturz des WebKit-Netzprozesses)
-    und `ablauf-zuletzt-geloescht` über Mitternacht.
-  - **Aus 0026:** Die Prüfung der Zeile ‚AD-Bean: …‘ im CHANGELOG (0 Nr. 25, `veroeffentlichen.mjs`) schaut nur auf `ui.js` und `design.css`, nicht auf `serviceworker.js`.
-  - **Aus 0026:** Kein Schutz dagegen, dass ein Vergleich in einer Prüfung wegfällt (z. B. auskommentiert) – Gegenprobe je Spalte in `checkKatalog`?
-  - **Aus 0026:** Wackler `bean-katalog (presentation)` und `bausteine-pruefseite (titel-oben)` in WebKit.
-  - Befunde aus 0022: `ui.js` liest globale Namen der App, `--bar-h`/`--side-w`, totes `sideOver`, Linkfarbe in `outputCss`.
-  - Befunde aus 0023: kein Hinweis bei fehlender bzw. zu alter `ui.js`; Ereignis `mismatch` nicht automatisch geprüft; `tests/README.md` nennt die neuen Fälle von `version.mjs` und die Gegenprobe `version` nicht.
-- Die AppDesign-`CLAUDE.md` schätzt ‚voll ~75 min‘; gemessen wurden zuletzt 103, 95, 94:59, 105:44 und 100:31 min (in 0030 beide Läufe abgebrochen). Den Wortlaut nur nach 0 Nr. 29 ändern.
+- Lange Läufe losgelöst starten (`setsid nohup …`) und mit einem Wächter (`while pgrep …; do sleep 30; done`, höchstens 120 min) warten; still warten, keine Zwischenschritte.
+- Prioritäten 1. Qualität · 2. Token · 3. Zeit; jeder Vorschlag nennt die Wirkung auf alle drei.
 
 ## 6. Neue Vereinbarungen
 
-- Keine neue Regel.
+- APD-147/W-1 bis W-5 genehmigt, **noch nicht** in der Zusammenarbeit – mit F eintragen (Abschnitt 3).
 
 ## 7. Zuerst lesen
 
-- Diese Datei, die **ganze Zusammenarbeit 3.22.0**, die Überschriften der Designrichtlinien und `node werkzeug/backlog.mjs` (auf `main` noch ohne 5.6.0-Texte; die
-  Texte stehen auf `vorbereitung-5.6.0`).
-- Für das Thema: `arbeit/APD-142 0030 Bericht Hilfsagent.md` und `arbeit/APD-142 0030 Stand Hilfsagenten.md` (auf `vorbereitung-5.6.0`); alles Weitere bei Bedarf (0 Nr. 15).
+- Diese Datei, die **ganze Zusammenarbeit 3.22.0**, die Überschriften der Designrichtlinien und `node werkzeug/backlog.mjs`.
+- Für das Thema: `arbeit/APD-147 0031 Wortlaut Regeln.md`, `arbeit/APD-147 0031 Prüflauf Analyse und Maßnahmen.md`, `node werkzeug/backlog.mjs APD-157`.
 
 ## 8. Starttext für die neue Sitzung
 
 In der Sitzung müssen **AppDesign** und **ReiseLogBuch** verfügbar sein.
 
 ```
-AppDesign 0031 – APD-142 Schritt 2 searchfield veröffentlichen
+AppDesign 0032 – P-134 und Wackler (APD-157)
 
-Lies im Repo g811141a/AppDesign zuerst UEBERGABE.md (Branch main), dann die GANZE Zusammenarbeit allgemein (3.22.0), die Überschriften der Designrichtlinien und die Backlog-Köpfe mit node werkzeug/backlog.mjs. Prüfe Modell und Aufwand (get_session, Sitzungsdatei, CLAUDE_CODE_EFFORT_LEVEL) und Hooks. Hole g811141a/ReiseLogBuch dazu. Gib das Lagebild als eigene Antwort (im Chat und als Markdown-Datei) mit Kachel. Danach: AppDesign 5.6.0 und Reiselogbuch 3.64.0 liegen fertig auf den Zweigen vorbereitung-5.6.0 und vorbereitung-3.64.0 (Bau-Frage schon mit Ja beantwortet); die roten Prüfungen aus UEBERGABE Abschnitt 3 einzeln wiederholen, ablauf-drehen-iphone gegen main vergleichen, dann los (voll) im Hintergrund, danach Bericht mit Usertest P-134. Hilfsagenten nur mit Opus 5.5 und Aufwand hoch, einzeln nacheinander, mit 2-h-Erinnerung nach 0 Nr. 30; Fable 5.2 vorerst nicht verwenden.
+Lies im Repo g811141a/AppDesign zuerst UEBERGABE.md (Branch main), dann die GANZE Zusammenarbeit allgemein (3.22.0), die Überschriften der Designrichtlinien und die Backlog-Köpfe mit node werkzeug/backlog.mjs. Prüfe Modell und Aufwand (get_session, Sitzungsdatei, CLAUDE_CODE_EFFORT_LEVEL) und Hooks. Hole g811141a/ReiseLogBuch dazu. Gib das Lagebild als eigene Antwort (im Chat und als Markdown-Datei) mit Kachel und hole die Rückmeldung zu Usertest P-134 ein. Danach: F an den vier Wacklern (APD-157) klären – Möglichkeiten, Testfall-Liste, Wortlaut APD-147/W-1 bis W-5 (genehmigt, arbeit/APD-147 0031 Wortlaut Regeln.md) eintragen, Bau-Frage. Jeder los mit --jobs 3. Prioritäten: 1. Qualität, 2. Token, 3. Zeit. Hilfsagenten nur mit Opus 5.5 und Aufwand hoch, einzeln nacheinander, mit 2-h-Erinnerung nach 0 Nr. 30; Fable 5.2 vorerst nicht verwenden.
 ```
 
-**Name der neuen Sitzung:** ‚AppDesign 0031 – APD-142 Schritt 2 `searchfield` veröffentlichen‘.
+**Name der neuen Sitzung:** ‚AppDesign 0032 – P-134 und Wackler (APD-157)‘.
