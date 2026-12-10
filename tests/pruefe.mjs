@@ -96,6 +96,29 @@ export async function warteBis(p, bedingung, { was = 'Bedingung', max = 3000, ar
   clearTimeout(uhr);
   return ok ? null : `${was} – nach ${max} ms nicht erreicht`;
 }
+// ANIMATION_ACTIVE (seit 5.7.0, APD-157): Ausdruck für warteBis – läuft eine Animation (running oder pending) oder steht eine beendete ohne fill noch
+// in getAnimations()? Letzteres heißt in WebKit unter Volllast: das letzte Bild zeigt noch einen Zwischenwert (Maße und transform veraltet), erst das
+// nächste gezeichnete Bild setzt das Endmaß. Dieselbe Bedingung steht in ruhe(), rotateTo() und measurePage (hig.mjs).
+export const ANIMATION_ACTIVE = `document.getAnimations().some(a => a.playState === 'running' || a.pending || (a.playState === 'finished' && !/forwards|both/.test(a.effect?.getTiming?.().fill)))`;
+// rotateTo(p, size, { sel, max }) (seit 5.7.0, APD-157/T-7, APD-147/W-3): dreht (setViewportSize) und wartet, bis die neue Größe in der Seite angekommen
+// ist – die Seite hat ‚resize‘ mit innerWidth × innerHeight der neuen Größe gemeldet (Chromium ändert innerWidth vor dem Ereignis; ein Zustand, den die
+// App erst im resize setzt, z. B. --safe-top, kam sonst zu spät) –, keine Animation läuft (running oder pending) und die Lage von `sel` (Standard:
+// Kopfzeilen, Seitenleiste, Mehr-Schaltflächen, Menüs, Fenster, Rollstand) in zwei aufeinanderfolgenden Bildern gleich ist – statt fester 400–600 ms,
+// die unter Volllast in WebKit zu kurz sein können. Rückgabe wie warteBis (null oder Meldung). Prüfungen auf Springen messen davor, während der Bewegung.
+export const ROTATION_LAYOUT = '#side, #side .side-head, .nb, .pnav, #mainMore, #sideMore, .menu, .pop, dialog[open]';
+export async function rotateTo(p, size, { sel = ROTATION_LAYOUT, max = 5000 } = {}) {
+  const old = p.viewportSize(), changed = old.width !== size.width || old.height !== size.height;
+  await p.evaluate(() => { window.__rotation = { seen: '', layout: null };
+    if (!window.__rotationListener) { window.__rotationListener = true; addEventListener('resize', () => { if (window.__rotation) window.__rotation.seen = `${innerWidth}x${innerHeight}`; }, true); } }).catch(() => {});
+  await p.setViewportSize(size);
+  return warteBis(p, ([w, h, sel, changed]) => {
+    const r = window.__rotation || {};
+    if (innerWidth !== w || innerHeight !== h || (changed && r.seen !== `${w}x${h}`) || document.getAnimations().some(a => a.playState === 'running' || a.pending || (a.playState === 'finished' && !/forwards|both/.test(a.effect?.getTiming?.().fill)))) { r.layout = null; return false; }
+    const l = JSON.stringify([scrollY, document.querySelector('#app > .rolle')?.scrollTop ?? 0, ...[...document.querySelectorAll(sel)].map(e => {
+      const b = e.getBoundingClientRect(); return [Math.round(b.x * 10), Math.round(b.y * 10), Math.round(b.width * 10), Math.round(b.height * 10)]; })]);
+    const same = r.layout === l; r.layout = l; return same;
+  }, { was: `nach dem Drehen: Größe ${size.width}×${size.height} angekommen (resize gemeldet) und Lage über zwei Bilder gleich`, max, arg: [size.width, size.height, sel, changed] });
+}
 export async function ruhe(p) {
   // Ruhig = keine laufende Animation, Fenster, Menüs, Sprechblasen und Scroll-Lage dreimal hintereinander gleich (je 100 ms)
   // und ein offenes Fenster ganz auf dem Bildschirm – höchstens 2 s; bleibt es danach falsch, meldet die Regel es (R-4.5).
@@ -110,7 +133,9 @@ export async function ruhe(p) {
   let vorher = '', gleich = 0;
   for (let i = 0; i < 40 && gleich < 2; i++) {
     const jetzt = await Promise.race([p.evaluate(() => new Promise(r => requestAnimationFrame(() => {
-      if (document.getAnimations().some(a => a.playState === 'running')) return r('läuft');
+      // seit 5.7.0 (APD-157): auch eine beendete Animation ohne fill, die noch in getAnimations() steht – WebKit unter Volllast meldet sie ‚finished‘,
+      // Maße und transform stehen aber noch auf dem Wert des letzten gezeichneten Bilds (gemessen: Menü 79 px, transform scale(0,23), finished/657 ms)
+      if (document.getAnimations().some(a => a.playState === 'running' || a.pending || (a.playState === 'finished' && !/forwards|both/.test(a.effect?.getTiming?.().fill)))) return r('läuft');
       const d = document.querySelector('dialog[open]')?.getBoundingClientRect();
       if (d && (d.top < -1 || d.bottom > innerHeight + 1)) return r('Fenster noch nicht an seinem Platz');
       r(JSON.stringify([scrollY, document.querySelector('#app > .rolle')?.scrollTop ?? 0, ...[...document.querySelectorAll('dialog[open], .menu, .pop')].map(e => { const r = e.getBoundingClientRect(); return [r.top, r.left, r.width, r.height]; })]));
@@ -260,6 +285,10 @@ export const GEGENPROBEN_MASSE = {
   glasleiste: { zeichen: /R-3\.9 APD-62\/L-7 /, was: 'Kopfzeile aus Glas (APD-62/L-7)' },
   // seit 4.65.1 (P-115/5): eine Kapsel mit nur einer Icon-Schaltfläche ist oval
   einzelkapsel: { zeichen: /R-3\.1 Kapsel mit nur einer Schaltfläche/, was: 'Kapsel der Seitenleiste nur mit ‚Mehr‘ (P-115/5)' },
+  // seit 5.7.0 (APD-157/T-2, T-8, APD-147/W-3): die auf Warten auf den Zustand umgestellten Prüfungen bleiben rot – das Mehr-Menü 300 px breit
+  // (ablauf-markierung-menues, R-4.9) bzw. der Kopf springt nach jedem resize 250 ms lang um 30 px (ablauf-drehen-iphone, Bilder während der Bewegung)
+  menue300: { zeichen: /R-4\.9 Menü 300 px breit statt 340/, was: 'Mehr-Menü 300 px (APD-157/T-2)', test: 'ablauf-markierung-menues' },
+  drehsprung: { zeichen: /R-8\.1 .*M-1[0-3] [^\n]*kein Sprung/, was: 'Kopf springt nach dem Drehen 250 ms um 30 px (APD-157/T-8)', test: 'ablauf-drehen-iphone' },
 };
 function gegenprobeMasse(fall) {
   const beob = fn => new MutationObserver(() => fn()).observe(document, { subtree: true, childList: true });
@@ -297,6 +326,9 @@ function gegenprobeMasse(fall) {
     glas: () => stil('.fab, .menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }'),
     glasleiste: () => stil('.nb, .pnav { -webkit-backdrop-filter: blur(20px) !important; backdrop-filter: blur(20px) !important; }'),
     einzelkapsel: () => stil('.side-head .grp > button:not(:last-child) { display: none !important; }'),
+    menue300: () => stil('.menu:not(.submenu) { width: 300px !important; }'),
+    drehsprung: () => addEventListener('resize', () => { const r = document.documentElement.style; r.translate = '0 30px'; clearTimeout(window.__drehsprung);
+      window.__drehsprung = setTimeout(() => { r.translate = ''; }, 250); }),
     sofort: () => addEventListener('load', () => { AD.confirmPop = async () => true; }),
     abbrechen2: () => addEventListener('load', () => { const alt = AD.confirmPop; AD.confirmPop = async (...a) => { await alt(...a); return true; }; }),
   }[fall];

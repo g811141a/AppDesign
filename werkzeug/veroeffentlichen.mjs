@@ -14,7 +14,7 @@
 //   node werkzeug/veroeffentlichen.mjs los [--app reiselogbuch] [--nur-app] [--jobs N]
 //        prüft (Zweig, keine offenen Änderungen, Texte, Fassung, alle Tests der App) und veröffentlicht: erst AppDesign
 //        (--no-ff nach main, Push, Pages-Lauf abwarten), dann die App genauso. --nur-app: AppDesign ist schon online.
-//        --jobs N (seit 4.39.0, APD-85): so viele Prüfungen gleichzeitig (Standard: Kerne) – weniger Last für WebKit.
+//        --jobs N (seit 4.39.0, APD-85): so viele Prüfungen gleichzeitig (Standard seit 5.7.0: Kerne − 1, tests/lauf.mjs, APD-147/W-2) – weniger Last für WebKit.
 //        Seit 4.47.0 (APD-102): vor dem Prüflauf holt los origin/main; ist main neuer als der Vorbereitungs-Zweig, führt es main in den
 //        Zweig zusammen und prüft genau diesen Stand – bei einem Konflikt Abbruch vor dem Prüflauf (Zweig unverändert, nichts gepusht).
 //        Seit 4.58.0 (APD-128): --stufe text (nur mit --nur-app) prüft nur die Prüfungen der Stufe Text (werkzeug/pruefstufe.mjs); passt die
@@ -22,6 +22,10 @@
 //        Seit 5.2.0 (APD-162): ist keine App vorbereitet (und nicht --nur-app), prüft los AppDesign X mit einem Probe-Prüflauf – je App neben
 //        AppDesign eine Kopie .probe-<name>/ neben AppDesign mit fassung/X/ statt ihrer Fassung (index.html, sw.js, tests/, AD_NEEDED, Doku-Versionen),
 //        darin node tests/alle.mjs voll; rot → nichts veröffentlicht; die Kopie wird danach immer gelöscht, das App-Repo bleibt unverändert.
+//        Seit 5.7.0 (APD-147/W-4, Zusammenarbeit 0 Nr. 2 ‚Kein blinder Neustart‘): los merkt sich rote Prüfläufe je Version (AppDesign X und die
+//        vorbereiteten Apps, z. B. ‚AppDesign 5.7.0 · Reiselogbuch 3.65.0‘) in werkzeug/out/rote-prueflaeufe.json (von Git ignoriert); nach zwei roten
+//        bricht ein weiterer Start vor dem Prüflauf ab (nichts geprüft, nichts geändert), solange keine Datei arbeit/<Thema> <Chatnummer> Ursache
+//        Prüflauf.md da ist, die eine dieser Versionen nennt. Eine neue Version beginnt bei 0.
 //   node werkzeug/veroeffentlichen.mjs probe [--app reiselogbuch] [--loeschen]
 //        (seit 5.2.0, APD-162, Handwerkzeug) legt nur die Kopie des Probe-Prüflaufs an (wie los, ohne Prüfung) bzw. löscht sie mit --loeschen.
 //   node werkzeug/veroeffentlichen.mjs stufe [--app reiselogbuch]
@@ -385,6 +389,30 @@ function probe() {
   }
 }
 
+// APD-147/W-4 (seit 5.7.0): rote Prüfläufe je Version. Ablage werkzeug/out/rote-prueflaeufe.json – im Repo-Ordner, aber von Git ignoriert: los verlangt
+// einen Arbeitsordner ohne offene Änderungen (pruefeRepo), eine eingecheckte Zähldatei machte ihn nach jedem roten Lauf ‚offen‘; der Zähler gilt für die
+// Sitzung, die die Läufe startet. Die Ursachen-Datei dagegen liegt eingecheckt in arbeit/ und muss eine der Versionen nennen – sonst höbe eine alte
+// Datei einer früheren Version die Sperre für immer auf. Gegenprobe im Selbsttest: mit Ursachen-Datei läuft der dritte Start (APD-157/T-11).
+const FAILED_RUNS_FILE = () => new URL('werkzeug/out/rote-prueflaeufe.json', AD);
+const failedRuns = () => { try { return JSON.parse(readFileSync(FAILED_RUNS_FILE(), 'utf8')); } catch { return {}; } };
+function noteFailedRun(key) {
+  const runs = failedRuns(); runs[key] = (runs[key] || 0) + 1;
+  mkdirSync(new URL('werkzeug/out/', AD), { recursive: true }); writeFileSync(FAILED_RUNS_FILE(), JSON.stringify(runs, null, 1) + '\n');
+  return `${runs[key]}. roter Prüflauf von ${key}${runs[key] >= 2 ? ' – kein blinder Neustart: vor dem nächsten los die Ursache klären, Ergebnis in arbeit/<Thema> <Chatnummer> Ursache Prüflauf.md (APD-147/W-4)' : ''}`;
+}
+const causeFiles = versions => { let names = []; try { names = readdirSync(new URL('arbeit/', AD)).filter(n => / Ursache Prüflauf\.md$/.test(n)); } catch {}
+  return names.filter(n => versions.some(v => lies(AD, `arbeit/${n}`).includes(v))); };
+function checkRestart(key, versions) {
+  const n = failedRuns()[key] || 0;
+  if (n < 2) return;
+  const found = causeFiles(versions);
+  if (found.length) { console.log(`ℹ ${key}: schon ${n} rote Prüfläufe – Ursache in ${found.map(x => 'arbeit/' + x).join(', ')} (APD-147/W-4)`); return; }
+  abbruch(`${key}: der Prüflauf war schon ${n}-mal rot – kein blinder Neustart (Zusammenarbeit 0 Nr. 2, APD-147/W-4).\n` +
+    `  Erst die Ursache klären: Muster über alle Läufe (welche Prüfungen, Browser, Art), jede rote Prüfung allein und unter Last gegen main.\n` +
+    `  Ergebnis und Vorschlag in arbeit/<Thema> <Chatnummer> Ursache Prüflauf.md (nennt die Version ${versions.join(' bzw. ')}, eingecheckt) und im Fenster – dann los.\n` +
+    `  Nichts geprüft, nichts geändert, nichts gepusht.`);
+}
+
 // node tests/alle.mjs in einem App-Ordner (App-Repo oder Kopie der Probe); gibt den Rückgabewert und die Wackler zurück (APD-85/W-11)
 function runAllTests(dir, nur) {
   const wobbly = join(pfad(dir), 'tests', 'out', 'wackelt.json');
@@ -409,6 +437,10 @@ async function los() {
   const adBranch = nurApp ? null : pruefeRepo(AD, 'AppDesign', `vorbereitung-${X}`);
   if (nurApp) { if (!online(X)) abbruch(`--nur-app: AppDesign ${X} ist noch nicht veröffentlicht (fassung/${X}/ fehlt auf main)`); }
   const appBranches = apps.map(a => pruefeRepo(a.dir, a.titel, `vorbereitung-${appVersion(a)}`));
+  // APD-147/W-4 (seit 5.7.0): nach zwei roten Prüfläufen derselben Version kein dritter Start ohne Ursachen-Datei – vor allem, was etwas ändert
+  const runVersions = [...(nurApp ? [] : [X]), ...apps.map(a => appVersion(a))];
+  const runKey = [...(nurApp ? [] : [`AppDesign ${X}`]), ...apps.map(a => `${a.titel} ${appVersion(a)}`)].join(' · ');
+  checkRestart(runKey, runVersions);
   // APD-128 (seit 4.58.0): --stufe text – vor allem anderen prüfen, ob die Stufe passt (Zweig unverändert, nichts geprüft, nichts gepusht)
   if (nurText) {
     for (const a of apps) {
@@ -455,7 +487,7 @@ async function los() {
     const nur = auswahl.get(a.name);
     console.log(`\n— Prüfungen ${a.titel} (node tests/alle.mjs${nur ? ' --nur …, Prüfstufe Text' : ''}) —`);
     const r = runAllTests(a.dir, nur);
-    if (!r.ok) abbruch(`Prüfungen von ${a.titel} rot – nichts veröffentlicht`);
+    if (!r.ok) abbruch(`Prüfungen von ${a.titel} rot – nichts veröffentlicht (${noteFailedRun(runKey)})`);
     // APD-85/W-11 (seit 4.42.0): Wackler (rot unter Last, allein grün) zählen als grün und stehen in der Zusammenfassung
     for (const w of r.wobbly) wackler.push(`${a.titel}: ${w}`);
   }
@@ -468,7 +500,7 @@ async function los() {
       const { dir, alt } = createProbe(a, X);
       console.log(`\n— Probe-Prüflauf ${a.titel} mit Fassung ${X} statt ${alt} (Kopie ${pfad(dir)}, node tests/alle.mjs) —`);
       const r = runAllTests(dir);
-      if (!r.ok) abbruch(`Probe-Prüflauf ${a.titel} mit Fassung ${X} rot – nichts veröffentlicht (App unverändert auf ${alt})`);
+      if (!r.ok) abbruch(`Probe-Prüflauf ${a.titel} mit Fassung ${X} rot – nichts veröffentlicht (App unverändert auf ${alt}; ${noteFailedRun(runKey)})`);
       for (const w of r.wobbly) wackler.push(`${a.titel} (Probe): ${w}`);
       probeResults.push(`Probe-Prüflauf ${a.titel} mit Fassung ${X}: grün (App bleibt auf ${alt})`);
     } catch (e) { error = e; throw e; } finally {

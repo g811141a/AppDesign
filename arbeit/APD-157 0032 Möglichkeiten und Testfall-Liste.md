@@ -2,7 +2,7 @@
 
 Stand 10.12.2026 · Sitzung AppDesign 0032 · Grundlage: `arbeit/APD-147 0031 Prüflauf Analyse und Maßnahmen.md`, Wortlaut `arbeit/APD-147 0031 Wortlaut Regeln.md`
 
-**P-134:** alles ok (Nutzer, im Fenster) – im Backlog des Reiselogbuchs unter ‚Erledigt‘ (`c6a55b8`).
+Usertest P-134 ist alles ok (Nutzer, im Fenster) – im Backlog des Reiselogbuchs unter ‚Erledigt‘ (`c6a55b8`).
 
 ## 1. Was ich im Code gefunden habe
 

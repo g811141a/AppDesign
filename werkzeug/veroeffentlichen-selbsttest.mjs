@@ -425,6 +425,40 @@ try {
     pruefe(r.code === 0 && !s.gelaufen().length && !/— Selbsttest AppDesign|— Prüfung AppDesign/.test(r.text), `APD-135/Z-13 ohne Änderung an den Werkzeugen: kein Selbsttest (gelaufen: ${s.gelaufen().join(', ') || '–'})`);
   }
 
+  // ——— APD-157/T-11, T-12 (seit 5.7.0, APD-147/W-4 ‚Kein blinder Neustart‘): los merkt sich rote Prüfläufe je Version (werkzeug/out/rote-prueflaeufe.json,
+  // von Git ignoriert); nach zwei roten bricht der dritte Start vor dem Prüflauf ab, solange arbeit/<Thema> <Chatnummer> Ursache Prüflauf.md mit der Version
+  // fehlt; Gegenprobe: mit der Datei läuft er; eine neue Version beginnt bei 0 ———
+  {
+    const k = kopie(), key = `AppDesign ${X} · Reiselogbuch ${Y}`, ursache = ['arbeit', 'APD-999 0001 Ursache Prüflauf.md'].join('/');
+    skript(k, {}, 'vorbereiten', '--ad', X, '--app', `reiselogbuch=${Y}`); texte(k, X, Y); commitAlle(k, 'bereit');
+    const vorher = [remote(k, 'ad'), remote(k, 'app')].join(), lief = t => /— Prüfungen Reiselogbuch/.test(t);
+    const r1 = skript(k, { SCHEIN_ROT: '1' }, 'los'), r2 = skript(k, { SCHEIN_ROT: '1' }, 'los');
+    r = r2;
+    pruefe(r1.code === 1 && r2.code === 1 && lief(r1.text) && lief(r2.text) && r1.text.includes(`(1. roter Prüflauf von ${key})`) &&
+      r2.text.includes(`(2. roter Prüflauf von ${key} – kein blinder Neustart`) && !git(k.ad, 'status', '--porcelain'),
+      'APD-157/T-11 zwei rote Prüfläufe derselben Version: los zählt sie (1., 2. – mit Hinweis auf die Ursachen-Datei), Arbeitsordner bleibt ohne offene Änderungen');
+    r = skript(k, {}, 'los');
+    const t11 = r.code === 1 && new RegExp(`${esc(key)}: der Prüflauf war schon 2-mal rot – kein blinder Neustart`).test(r.text) && /arbeit\/<Thema> <Chatnummer> Ursache Prüflauf\.md/.test(r.text) &&
+      !lief(r.text) && [remote(k, 'ad'), remote(k, 'app')].join() === vorher;
+    pruefe(t11, 'APD-157/T-11 dritter Start ohne Ursachen-Datei → Abbruch vor dem Prüflauf mit dem Weg (arbeit/… Ursache Prüflauf.md), nichts gepusht');
+    // eine Ursachen-Datei einer anderen Version hebt die Sperre nicht auf
+    schreibe(k.ad, ursache, '# Ursache Prüflauf AppDesign 0.0.1\n'); commitAlle(k, 'alte Ursache');
+    r = skript(k, {}, 'los');
+    pruefe(r.code === 1 && /kein blinder Neustart/.test(r.text) && !lief(r.text), 'APD-157/T-11 Ursachen-Datei ohne die Version → weiter Abbruch vor dem Prüflauf');
+    // Gegenprobe: mit Ursachen-Datei, die die Version nennt, läuft der Prüflauf
+    schreibe(k.ad, ursache, `# Ursache Prüflauf AppDesign ${X}\n\nMuster, Prüfungen allein und unter Last, Vorschlag.\n`); commitAlle(k, 'Ursache');
+    r = skript(k, { SCHEIN_ROT: '1' }, 'los');
+    pruefe(r.code === 1 && lief(r.text) && r.text.includes(`Ursache in ${ursache}`) && r.text.includes(`(3. roter Prüflauf von ${key}`),
+      'APD-157/T-11 Gegenprobe: mit arbeit/… Ursache Prüflauf.md (nennt die Version) startet der Prüflauf wieder (3. roter gezählt)');
+    // APD-157/T-12: neue Version nach den roten der alten – der Zähler beginnt bei 0 (ohne Ursachen-Datei)
+    rmSync(join(k.ad, ursache)); commitAlle(k, 'Ursache weg');
+    const X2 = hoch(X), Y2 = hoch(Y);
+    r = skript(k, {}, 'vorbereiten', '--ad', X2, '--app', `reiselogbuch=${Y2}`);
+    if (r.code === 0) { texte(k, X2, Y2); commitAlle(k, 'neue Version'); r = skript(k, { SCHEIN_ROT: '1' }, 'los'); }
+    pruefe(r.code === 1 && lief(r.text) && r.text.includes(`(1. roter Prüflauf von AppDesign ${X2} · Reiselogbuch ${Y2})`) && !/kein blinder Neustart: der/.test(r.text),
+      `APD-157/T-12 neue Version (${X2}, ${Y2}) nach drei roten der alten: der Prüflauf startet, der Zähler beginnt bei 0`);
+  }
+
   // ——— APD-138/D-15 bis D-18 (seit 4.64.0, Zusammenarbeit 0 Nr. 25): ändert sich ui.js oder design.css, verlangt los je Thema ‚AD-Bean: …‘ ———
   {
     const beanBereit = (aendere, changelog) => {

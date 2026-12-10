@@ -1,0 +1,100 @@
+APD-157 – Nachstellen der vier Wackler (Sitzung 0032, Hilfsagent) · 10.12.2026
+Stand der Prüfungen: unverändert (Reiselogbuch 3.65.0 vorbereitet = Prüfdateien von 3.64.0, fassung/5.7.0/tests = Prüfungen von AppDesign 5.6.0).
+Browser WebKit, Volllast: 4 Läufe gleichzeitig auf 4 Kernen (eigener Läufer, je Runde die vier Prüfungen, freie Plätze sofort neu belegt).
+Lauf 1 11:50–12:01 (4 Runden geplant), Lauf 2 12:01–12:13 (3 Runden geplant, gegen eine unveränderte Kopie beider Stände in /home/user/alt).
+
+Ergebnis (nur gültige Läufe unter Volllast):
+| Prüfung                         | rot | von | Meldung |
+|---------------------------------|-----|-----|---------|
+| ablauf-markierung-menues        |  3  |  5  | iPad hoch hell · ‚Mehr-Menü der Seitenleiste‘: R-3.1/R-4.9 Zwischenmaß beim Wachsen (s. u.) |
+| hig (Text 23)                   |  0  |  6  | – nicht nachgestellt |
+| ablauf-blatt (iPhone)           |  0  |  4  | – nicht nachgestellt |
+| ablauf-drehen-iphone            |  0  |  6  | – nicht nachgestellt |
+Nicht gezählt: Lauf 1 ablauf-markierung-menues r4 (grün; die Prüfdatei wurde während des Laufs geändert – ob vorher geladen, unsicher),
+Lauf 1 ablauf-drehen-iphone r4 (rot, aber Importfehler der schon geänderten Prüfdatei – kein Wackler), Lauf 1 hig r4 und ablauf-blatt r3/r4
+sowie Lauf 2 ablauf-blatt r3 abgebrochen (Last nicht mehr voll).
+
+Ursache ablauf-markierung-menues (belegt): nach dem Klick auf #sideMore wartete die Prüfdatei fest 150 ms, dann t.schritt → hig.measure():
+ruhe() meldete ‚ruhig‘, das Wachsen des Menüs (0,35 s von 20 % auf 100 %) lief aber erst danach – gemessen wurden 24 %, 79 % bzw. 86 % der
+vollen Größe. In Lauf 2 r1 waren nur die Antippflächen (R-3.1, Messung im ersten Aufruf von measure) zu klein, R-4.9 (masseStile, eigener
+späterer Aufruf) schon richtig: die Messungen liefen in verschiedenen Bildern.
+
+=== Lauf 1: Zeitstempel ===
+2026-12-10T11:50:54.768Z start: 16 Läufe, 4 gleichzeitig, webkit
+11:51:10 ✓ ablauf-drehen-iphone r1 15s
+11:52:35 ✗ ablauf-markierung-menues r1 101s
+11:52:45 ✗ ablauf-markierung-menues r2 96s
+11:55:03 ✓ hig:Text 23 r1 249s
+11:55:16 ✓ ablauf-drehen-iphone r2 13s
+11:56:34 ✓ hig:Text 23 r2 239s
+11:56:39 ✓ ablauf-markierung-menues r3 83s
+11:58:19 ✓ ablauf-blatt:iPhone r1 445s
+11:58:31 ✓ ablauf-drehen-iphone r3 12s
+11:59:48 ✓ ablauf-markierung-menues r4 77s
+12:00:03 ✓ ablauf-blatt:iPhone r2 437s
+12:00:33 ✓ hig:Text 23 r3 239s
+12:00:33 ✗ ablauf-drehen-iphone r4 0s
+=== Lauf 2: Zeitstempel ===
+2026-12-10T12:01:43.534Z start: 12 Läufe, 4 gleichzeitig, webkit
+12:01:56 ✓ ablauf-drehen-iphone r1 13s
+12:03:09 ✗ ablauf-markierung-menues r1 86s
+12:05:45 ✓ hig:Text 23 r1 242s
+12:05:55 ✓ hig:Text 23 r2 239s
+12:05:58 ✓ ablauf-drehen-iphone r2 13s
+12:07:18 ✓ ablauf-markierung-menues r2 83s
+12:09:03 ✓ ablauf-blatt:iPhone r1 440s
+12:09:15 ✓ ablauf-drehen-iphone r3 13s
+12:09:58 ✓ hig:Text 23 r3 240s
+12:10:28 ✓ ablauf-blatt:iPhone r2 439s
+12:10:32 ✓ ablauf-markierung-menues r3 77s
+
+=== v1/ablauf-markierung-menues-r1-rot.txt (webkit, Volllast) ===
+HIG- und Regel-Prüfung: 9 Abweichung(en)
+
+- Regel: R-3.1 Antippfläche button ‚Suchen‘ 82×11 px (mind. 44)
+    webkit · iPad hoch hell · Mehr-Menü der Seitenleiste
+- Regel: R-3.1 Antippfläche button ‚Backup erstellen‘ 82×11 px (mind. 44)
+    webkit · iPad hoch hell · Mehr-Menü der Seitenleiste
+- Regel: R-3.1 Antippfläche button ‚Backup laden‘ 82×11 px (mind. 44)
+    webkit · iPad hoch hell · Mehr-Menü der Seitenleiste
+- Regel: R-3.1 Antippfläche button ‚DarstellungAutomatisch‘ 82×11 px (mind. 44)
+    webkit · iPad hoch hell · Mehr-Menü der Seitenleiste
+- Regel: R-4.9 Menü 82.5 px breit statt 340 (340 px)
+    webkit · iPad hoch hell · Mehr-Menü der Seitenleiste
+- Regel: R-4.9 Menüeintrag ‚Suchen‘ 11.2 px hoch statt 46 (46 px)
+    webkit · iPad hoch hell · Mehr-Menü der Seitenleiste
+- Regel: R-4.9 Menüeintrag ‚Backup erstellen‘ 11.2 px hoch statt 46 (46 px)
+    webkit · iPad hoch hell · Mehr-Menü der Seitenleiste
+- Regel: R-4.9 Menüeintrag ‚Backup laden‘ 11.2 px hoch statt 46 (46 px)
+    webkit · iPad hoch hell · Mehr-Menü der Seitenleiste
+- Regel: R-4.9 Menüeintrag ‚DarstellungAutomatisch‘ 11.2 px hoch statt 46 (46 px)
+    webkit · iPad hoch hell · Mehr-Menü der Seitenleiste
+ablauf-markierung-menues (webkit): 0 Fehler und Abweichungen der Grundregeln (oben)
+
+=== v1/ablauf-markierung-menues-r2-rot.txt (webkit, Volllast) ===
+HIG- und Regel-Prüfung: 5 Abweichung(en)
+
+- Regel: R-4.9 Menü 326.4 px breit statt 340 (340 px)
+    webkit · iPad hoch hell · Mehr-Menü der Seitenleiste
+- Regel: R-4.9 Menüeintrag ‚Suchen‘ 44.2 px hoch statt 46 (46 px)
+    webkit · iPad hoch hell · Mehr-Menü der Seitenleiste
+- Regel: R-4.9 Menüeintrag ‚Backup erstellen‘ 44.2 px hoch statt 46 (46 px)
+    webkit · iPad hoch hell · Mehr-Menü der Seitenleiste
+- Regel: R-4.9 Menüeintrag ‚Backup laden‘ 44.2 px hoch statt 46 (46 px)
+    webkit · iPad hoch hell · Mehr-Menü der Seitenleiste
+- Regel: R-4.9 Menüeintrag ‚DarstellungAutomatisch‘ 44.2 px hoch statt 46 (46 px)
+    webkit · iPad hoch hell · Mehr-Menü der Seitenleiste
+ablauf-markierung-menues (webkit): 0 Fehler und Abweichungen der Grundregeln (oben)
+
+=== v2/ablauf-markierung-menues-r1-rot.txt (webkit, Volllast) ===
+HIG- und Regel-Prüfung: 4 Abweichung(en)
+
+- Regel: R-3.1 Antippfläche button ‚Suchen‘ 291×40 px (mind. 44)
+    webkit · iPad hoch hell · Mehr-Menü der Seitenleiste
+- Regel: R-3.1 Antippfläche button ‚Backup erstellen‘ 291×40 px (mind. 44)
+    webkit · iPad hoch hell · Mehr-Menü der Seitenleiste
+- Regel: R-3.1 Antippfläche button ‚Backup laden‘ 291×40 px (mind. 44)
+    webkit · iPad hoch hell · Mehr-Menü der Seitenleiste
+- Regel: R-3.1 Antippfläche button ‚DarstellungAutomatisch‘ 291×40 px (mind. 44)
+    webkit · iPad hoch hell · Mehr-Menü der Seitenleiste
+ablauf-markierung-menues (webkit): 0 Fehler und Abweichungen der Grundregeln (oben)
