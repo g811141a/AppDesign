@@ -2128,7 +2128,7 @@ e52db60c7cf9d709b82be55d40c2e24aaff05905ef528c85b5922ad2caf10ec4  5.6.0/tests/st
 b78dd3943a4c55402a777e45350639fa99b458f82ebec0daf56f0e5fd00fb17e  5.6.0/vorlage/index.html
 7485e68bee4793533f85aa4333b0055bc693b473554e295a632af559e7fea559  5.7.0/design.css
 71b323f4fab074690588b45eccbc5f6ec3dd310e26d48b224af6416e863131cf  5.7.0/README - Designrichtlinie allgemein.md
-8adbc2bcd0a792bb6e5e5fdb1e4ace5e3acf5932452896f1e7c49a9cc13d8399  5.7.0/README - Zusammenarbeit allgemein.md
+35c04b670480f9b48eb299accf420d8760f27a0aa0bf7f2946d844fdbf729ed0  5.7.0/README - Zusammenarbeit allgemein.md
 4787b566364e1fa3cdf4078e934f9aed2a6442358c744edff43d347fc1db1069  5.7.0/schnittstelle.json
 2d986289df5ace77a9850124097acda73d8ab6b0f17672ff19d9eb1fe28293dc  5.7.0/serviceworker.js
 3d335fd88521e1d9347d33a1df720084e995818dfef656832cd26ee905abbf14  5.7.0/tests/abgleich.mjs

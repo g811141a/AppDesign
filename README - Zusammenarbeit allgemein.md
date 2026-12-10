@@ -1,6 +1,6 @@
 # Zusammenarbeit allgemein
 
-**Version 3.22.0** · Stand 04.12.2026
+**Version 3.23.0** · Stand 10.12.2026
 
 Regeln für die Zusammenarbeit mit Claude bei allen Web-Apps für iPad und iPhone von g811141a. Die Datei liegt im Design-Repo **AppDesign**
 (g811141a/AppDesign); App-Eigenes steht in der `CLAUDE.md` des App-Repos. **Abschnitt 0 ist das Arbeitsmodell** (oben der Kasten ‚Immer‘ und ‚Jede
@@ -16,7 +16,7 @@ oder **Selbstkontrolle** (Claude prüft vor dem Senden selbst).
 
 > **Immer:** nie ohne ‚Ja‘ bauen (Nr. 21) · erst Usertests, dann Neues (Nr. 22) · Testfall-Liste vor jedem Bau (Nr. 1) ·
 > allgemein = AD-Bean (R-1.13, Nr. 25) · Sammelversionen (Nr. 8) · nur Belegtes (Nr. 27) · Regeln nur mit Genehmigung (Nr. 29) ·
-> ohne Auftrag nach dem Lagebild die Startfrage (Nr. 19).
+> ohne Auftrag nach dem Lagebild die Startfrage (Nr. 19) · Qualität vor Token vor Zeit (Nr. 31).
 >
 > **Jede Antwort** (Selbstkontrolle vor dem Senden):
 > 1. Per du, deutsch, kurz (Abschnitt 1).
@@ -60,6 +60,9 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
 29. **Regeln nur mit Genehmigung:** Claude löscht, ändert oder ergänzt keine Regel – Zusammenarbeit, Designrichtlinien mit
     Regelkatalog, App-Richtlinien, `CLAUDE.md` – ohne dein ausdrückliches ‚Ja‘ zum Wortlaut. Alter und neuer Text stehen in der Datei (Kasten Punkt 4) und im Chat, danach das Fenster mit ‚Ja/Nein‘ (2.1). Das gilt auch für Korrekturen und Zusammenfassungen (Nr. 3).
     Prüfung: Selbstkontrolle.
+31. **Prioritäten:** 1. Qualitätssicherung · 2. Token sparen · 3. Geschwindigkeit. Jede Abwägung (Werkzeuge, Prüfläufe, Arbeitsweise) folgt dieser
+    Reihenfolge: schneller nur, wenn es die Qualität nicht senkt und nicht mehr Token kostet. Vorschläge nennen die Wirkung auf alle drei. Prüfung:
+    Selbstkontrolle.
 
 **A. Testen und Qualität**
 
@@ -71,11 +74,20 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
    Testfall (User) in den Usertest. **‚Nicht ok‘ vom Gerät:** zuerst genau den Ablauf des Nutzers als feste Prüfung nachbauen (Ausgangszustand,
    Handgriffe, Safari-Eigenheiten einzeln und zusammen) – rot gegen den veröffentlichten Stand, für immer im vollen Lauf; dann
    beheben, dieselbe Lücke überall suchen und im Bericht nennen (Nr. 11). Gelingt das Nachstellen nicht,
-   fragt Claude nach. Prüfung: Selbstkontrolle; Grundregeln nach jedem Schritt `pruefe.mjs`.
+   fragt Claude nach. **Messen nach einer Bewegung:** Eine Prüfung misst einen Endzustand (Maß, Lage, oberster Eintrag) erst, wenn die Bewegung fertig ist. Sie wartet
+   auf den Zustand (keine laufende Animation, Maß über zwei Bilder gleich, Obergrenze), nicht nur eine feste Zeit. Prüfungen auf Springen oder Zittern
+   messen absichtlich während der Bewegung. Jede Umstellung mit Gegenprobe (falsches Maß bleibt rot). Prüfung: Selbstkontrolle; Grundregeln nach jedem
+   Schritt `pruefe.mjs`. **Fehlverhalten der Prüfungen:** Zeigt eine Prüfung oder ein Werkzeug Fehlalarme, Lücken oder einen Abbruch ohne Aussage, sucht
+   Claude von selbst die Ursache, nennt sie im nächsten Bericht und schlägt die Behebung vor: als Korrektur mit Bau-Frage (Nr. 8, 21), als Backlog-Punkt
+   (Nr. 24) oder als Regel (Nr. 29). Prüfung: Selbstkontrolle; Neustart nach rotem Lauf `veroeffentlichen.mjs` (APD-147/W-4).
 2. **Prüfen parallel und sparsam:** `node tests/alle.mjs` in der App (Werkzeug `tests/lauf.mjs`: zuerst der Vorlauf `doku-regeln` (einmal) und
-   `version-regeln` – rot bricht sofort ab; dann parallel, die längsten zuerst, Abbruch ab dem dritten roten Lauf, jeder rote Lauf am
+   `version-regeln` – rot bricht sofort ab; dann parallel mit **höchstens Kerne − 1 Läufen gleichzeitig** (unter Volllast erzeugt WebKit Fehlalarme; im
+   Veröffentlichungs-Skript `--jobs`), die längsten zuerst, Abbruch ab dem dritten roten Lauf, jeder rote Lauf am
    Ende einmal allein – grün heißt ‚wackelt‘, wird gemeldet und seine Ausgabe bleibt in `tests/out/wackelt-<Name>-<Browser>.txt`;
-   Gegenprobe `--gegenprobe`). Während der Arbeit nur die betroffenen Prüfungen; im Veröffentlichungs-Skript genau **ein Prüflauf je Version**,
+   Gegenprobe `--gegenprobe`). **Kein blinder Neustart:** Ist der Prüflauf einer Version zum zweiten Mal rot, startet Claude ihn nicht neu, bevor die
+   Ursache geklärt ist: Muster über alle Läufe (welche Prüfungen, Browser, Art), jede rote Prüfung allein **und** unter Last gegen `main`. Ergebnis und
+   Vorschlag kommen vorher in einer Datei und im Fenster. Prüfung: `veroeffentlichen.mjs` (`los` startet den dritten Prüflauf einer Version nach zwei roten
+   nur mit `arbeit/<Thema> <Chatnummer> Ursache Prüflauf.md`, Selbsttest `werkzeug/veroeffentlichen-selbsttest.mjs`). Während der Arbeit nur die betroffenen Prüfungen; im Veröffentlichungs-Skript genau **ein Prüflauf je Version**,
    nicht zusätzlich vorher, in einer von zwei Stufen: **Stufe Text**, wenn sich nur Texte der App geändert haben (`index.html` ohne die
    Inhalte der Zeichenketten und die Kommentare unverändert, sonst nur Doku und Versionsstellen, AppDesign unverändert) und die vorige
    Version voll geprüft wurde – dann die Grundprüfungen (Doku, Versionen, Texte) und alle Prüfungen, die den alten oder neuen Text
