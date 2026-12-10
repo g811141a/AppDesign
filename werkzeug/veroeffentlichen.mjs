@@ -30,6 +30,11 @@
 //        nach werkzeug/out/wackler.json (von Git ignoriert; ohne Wackler leer) und nennt am Schluss ‚Meldepflicht: Bericht und Backlog (0 Nr. 2)‘;
 //        vorbereiten bricht ab (nichts geändert), solange ein Wackler daraus in keinem offenen Backlog-Punkt steht (BACKLOG.md von AppDesign oder der App,
 //        Abschnitte vor ‚## Erledigt‘; Name der Prüfung mit Teil und Browser in derselben Zeile). Gilt nur im selben Container.
+//        Seit 5.9.0 (APD-147 B, Testfall APD-147/T-28, Zusammenarbeit 0 Nr. 2 ‚Grüne Ergebnisse gelten weiter‘): los startet tests/alle.mjs immer mit
+//        --gruen-uebernehmen (auch im Probe-Prüflauf und mit --stufe text) – tests/lauf.mjs startet eine Prüfung nicht, die in einem früheren Prüflauf
+//        dieser Version beim ersten Versuch grün war und deren Prüfsumme gleich ist (tests/out/gruen.json); los nennt im Ergebnis je App ‚N übernommen‘
+//        (aus tests/out/uebernommen.json). Für den Probe-Prüflauf liegt gruen.json der Kopie im App-Repo als tests/out/gruen-probe.json (von Git ignoriert)
+//        und kommt beim nächsten Probe-Prüflauf zurück in die Kopie – die Kopie wird nach jedem Lauf gelöscht.
 //   node werkzeug/veroeffentlichen.mjs probe [--app reiselogbuch] [--loeschen]
 //        (seit 5.2.0, APD-162, Handwerkzeug) legt nur die Kopie des Probe-Prüflaufs an (wie los, ohne Prüfung) bzw. löscht sie mit --loeschen.
 //   node werkzeug/veroeffentlichen.mjs stufe [--app reiselogbuch]
@@ -352,6 +357,13 @@ function keepWobblyOutput(a) {
     catch (e) { console.log(`⚠ ${a.titel}: Ausgabe ${f} aus der Kopie nicht gesichert – ${e.message}`); }
   return kept;
 }
+// APD-147 B (seit 5.9.0): vor removeProbe tests/out/gruen.json der Kopie als tests/out/gruen-probe.json ins App-Repo (von Git ignoriert) – sonst ginge sie mit
+// der Kopie verloren und ein neuer Probe-Prüflauf derselben Version könnte nichts übernehmen
+function keepProbeGreen(a) {
+  const from = join(pfad(probeDir(a)), 'tests', 'out', 'gruen.json'), to = join(pfad(a.dir), 'tests', 'out');
+  if (!existsSync(from)) return;
+  try { mkdirSync(to, { recursive: true }); copyFileSync(from, join(to, 'gruen-probe.json')); } catch (e) { console.log(`⚠ ${a.titel}: gruen.json aus der Kopie nicht gesichert – ${e.message}`); }
+}
 function createProbe(a, X) {
   const from = pfad(a.dir), dir = probeDir(a), to = pfad(dir), alt = appFassung(a);
   if (!alt) abbruch(`${a.titel}: AD_NEEDED fehlt in index.html – kein Probe-Prüflauf möglich`);
@@ -360,6 +372,9 @@ function createProbe(a, X) {
   const files = execFileSync('git', ['-C', from, 'ls-files', '-z', '-co', '--exclude-standard'], { encoding: 'utf8', maxBuffer: 1e8 }).split('\0')
     .filter(f => f && existsSync(join(from, f)));
   for (const f of files) { mkdirSync(dirname(join(to, f)), { recursive: true }); copyFileSync(join(from, f), join(to, f)); }
+  // APD-147 B (seit 5.9.0): gruen.json des letzten Probe-Prüflaufs zurück in die Kopie (Version und Prüfsumme entscheiden in tests/lauf.mjs)
+  const green = join(from, 'tests', 'out', 'gruen-probe.json');
+  if (existsSync(green)) { mkdirSync(join(to, 'tests', 'out'), { recursive: true }); copyFileSync(green, join(to, 'tests', 'out', 'gruen.json')); }
   // leeres Git-Repo ohne Commit: doku.mjs (checkSchema) liest Backlog und Texte nur aus Ordnern mit .git – die Dateien bleiben unversioniert
   execFileSync('git', ['init', '-q'], { cwd: to, stdio: 'ignore' });
   // Playwright der App: tests/node_modules als Verweis, nicht als Kopie
@@ -450,13 +465,16 @@ function checkWobbly() {
     `(Frage nach 0 Nr. 24) – Name der Prüfung mit Teil und Browser in derselben Zeile; Liste: werkzeug/out/wackler.json.\n  Nichts geändert.`);
 }
 
-// node tests/alle.mjs in einem App-Ordner (App-Repo oder Kopie der Probe); gibt den Rückgabewert und die Wackler zurück (APD-85/W-11)
+// node tests/alle.mjs in einem App-Ordner (App-Repo oder Kopie der Probe); gibt den Rückgabewert, die Wackler (APD-85/W-11) und seit 5.9.0 die Zahl der
+// übernommenen Prüfungen zurück (APD-147 B: immer mit --gruen-uebernehmen – nur los übernimmt grüne Ergebnisse, node tests/alle.mjs bei der Arbeit nie)
 function runAllTests(dir, nur) {
-  const wobbly = join(pfad(dir), 'tests', 'out', 'wackelt.json');
-  rmSync(wobbly, { force: true });
-  const r = spawnSync(process.execPath, ['tests/alle.mjs', ...(nur ? ['--nur', nur.join(',')] : []), ...(opt('--jobs') ? ['--jobs', opt('--jobs')] : [])], { cwd: pfad(dir), stdio: 'inherit' });
-  let list = []; try { list = JSON.parse(readFileSync(wobbly, 'utf8')); } catch {}
-  return { ok: r.status === 0, wobbly: list };
+  const wobbly = join(pfad(dir), 'tests', 'out', 'wackelt.json'), reusedFile = join(pfad(dir), 'tests', 'out', 'uebernommen.json');
+  rmSync(wobbly, { force: true }); rmSync(reusedFile, { force: true });
+  const r = spawnSync(process.execPath, ['tests/alle.mjs', ...(nur ? ['--nur', nur.join(',')] : []), ...(opt('--jobs') ? ['--jobs', opt('--jobs')] : []), '--gruen-uebernehmen'],
+    { cwd: pfad(dir), stdio: 'inherit' });
+  let list = [], reused = []; try { list = JSON.parse(readFileSync(wobbly, 'utf8')); } catch {}
+  try { reused = JSON.parse(readFileSync(reusedFile, 'utf8')); } catch {}
+  return { ok: r.status === 0, wobbly: list, reused: Array.isArray(reused) ? reused.length : 0 };
 }
 
 async function los() {
@@ -520,14 +538,14 @@ async function los() {
   }
   // APD-5/E-4: alle Tests jeder App – einer rot: nichts veröffentlichen
   // APD-147 A, M-2 (seit 5.8.0): die Wackler auch maschinenlesbar – werkzeug/out/wackler.json nach dem Prüflauf, auch wenn er rot ist (dann die bis dahin erkannten)
-  const wackler = [], wobblyList = [];
+  const wackler = [], wobblyList = [], reusedLines = [];
   const merke = (a, list, probe) => { for (const w of list) { wackler.push(`${a.titel}${probe ? ' (Probe)' : ''}: ${w}`); wobblyList.push({ app: a.name, titel: a.titel, probe, pruefung: w }); } };
   for (const a of apps) {
     const nur = auswahl.get(a.name);
     console.log(`\n— Prüfungen ${a.titel} (node tests/alle.mjs${nur ? ' --nur …, Prüfstufe Text' : ''}) —`);
     const r = runAllTests(a.dir, nur);
     // APD-85/W-11 (seit 4.42.0): Wackler (rot unter Last, allein grün) zählen als grün und stehen in der Zusammenfassung
-    merke(a, r.wobbly, false);
+    merke(a, r.wobbly, false); reusedLines.push(`${a.titel}: ${r.reused} übernommen`);
     if (!r.ok) { noteWobbly(wobblyList); abbruch(`Prüfungen von ${a.titel} rot – nichts veröffentlicht (${noteFailedRun(runKey)})`); }
   }
   // APD-162 (seit 5.2.0): Probe-Prüflauf – voll (ohne --nur) in der Kopie mit Fassung X, dieselbe Wackler-Regel; die Kopie wird in jedem Fall gelöscht.
@@ -539,10 +557,11 @@ async function los() {
       const { dir, alt } = createProbe(a, X);
       console.log(`\n— Probe-Prüflauf ${a.titel} mit Fassung ${X} statt ${alt} (Kopie ${pfad(dir)}, node tests/alle.mjs) —`);
       const r = runAllTests(dir);
-      merke(a, r.wobbly, true);
+      merke(a, r.wobbly, true); reusedLines.push(`${a.titel} (Probe): ${r.reused} übernommen`);
       if (!r.ok) { noteWobbly(wobblyList); abbruch(`Probe-Prüflauf ${a.titel} mit Fassung ${X} rot – nichts veröffentlicht (App unverändert auf ${alt}; ${noteFailedRun(runKey)})`); }
       probeResults.push(`Probe-Prüflauf ${a.titel} mit Fassung ${X}: grün (App bleibt auf ${alt})`);
     } catch (e) { error = e; throw e; } finally {
+      keepProbeGreen(a);
       const kept = keepWobblyOutput(a), line = `Ausgabe der Wackler aus dem Probe-Prüflauf ${a.titel} gesichert (APD-163): ${kept.join(' · ')}`;
       if (kept.length && error instanceof Abbruch) error.message += `\n  ${line}`;
       else if (kept.length && !error) probeResults.push(line);
@@ -575,6 +594,8 @@ async function los() {
   console.log('\n✓ Fertig – alle Pages-Läufe ‚success‘, main enthält die neuen Versionen:');
   for (const r of ergebnis) console.log(`  ${r.name}: Commit ${r.sha.slice(0, 7)}, Pages ${r.pages} s, zusammen ${r.dauer} s`);
   for (const p of probeResults) console.log(`  ${p}`);
+  // APD-147 B (seit 5.9.0): wie viele Prüfungen aus einem früheren Prüflauf dieser Version übernommen wurden (Zusammenarbeit 0 Nr. 2 – Claude nennt sie im Bericht)
+  if (reusedLines.length) console.log(`  Grüne Ergebnisse übernommen (früherer Prüflauf dieser Version, Prüfsumme gleich – APD-147 B): ${reusedLines.join(' · ')}`);
   for (const r of ergebnis) if (r.geaendert) console.log(`  ⚠ ${r.name}: main hat sich während des Prüflaufs geändert – zusammengeführt ohne neue Prüfung (APD-102)`);
   for (const [n, l] of auswahl) console.log(`  Prüfstufe Text: ${l.length} Prüfungen (${APPS.find(a => a.name === n).titel}: ${l.join(', ')}) – die nächste Version läuft voll (APD-128/D-4)`);
   if (wackler.length) console.log(`  ⚠ ${wackler.length} Prüfung${wackler.length > 1 ? 'en' : ''} wackelt (rot unter Last, allein grün – APD-85): ${wackler.join(' · ')}`);

@@ -5,9 +5,12 @@
 // Ausgabe eines Wacklers in tests/out/wackelt-…txt, Abdeckung je Teil. Seit 4.64.0 APD-135/S-6: schnittstelle-regeln im Vorlauf; APD-135/E-15:
 // --gegenprobe pruefseite. Seit 5.7.0 APD-157/T-10: ohne --jobs höchstens Kerne − 1 gleichzeitig (APD-147/W-2). Seit 5.8.0 APD-147/T-1 bis T-9: ein roter
 // Lauf läuft sofort allein (Schein-Tests mit Start/Ende-Protokoll), Abbruch ab dem dritten bestätigt roten; ersetzt APD-85/W-3, W-4, W-5, W-8, W-9.
+// Seit 5.9.0 (APD-147/T-13 bis T-27): grüne Ergebnisse wiederverwenden (tests/out/gruen.json, --gruen-uebernehmen) mit einer Schein-App und AppDesign daneben;
+// dazu die Gegenprobe: ohne Lesespur (PRUEF_LESESPUR_AUS=1) müssen APD-147/T-15 und T-16 rot werden – der Selbsttest führt sie selbst aus.
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir, cpus } from 'node:os';
-import { join } from 'node:path';
+import { join, dirname } from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { lauf } from './lauf.mjs';
 
@@ -251,6 +254,135 @@ pruefe(/^Seite nicht zur Ruhe gekommen \(zuletzt: läuft\)$/.test(f5 || ''), `AP
 const ruhigeSeite = { evaluate: async () => '[0,0]', waitForTimeout: () => new Promise(r => setTimeout(r, 1)) };
 const f5g = await ruhe(ruhigeSeite);
 pruefe(f5g === null, `APD-85/F-5 Gegenprobe: ruhige Seite, Rückgabe ${f5g}`);
+
+// ——— APD-147 B (seit 5.9.0, Testfall-Liste APD-147/T-13 bis T-27): grüne Ergebnisse innerhalb einer Version wiederverwenden. Ordner auf Zeit mit einer
+// Schein-App (index.html mit APP_VERSION und AD_NEEDED, sw.js, manifest.json, Doku) und AppDesign daneben (fassung/9.9.9/, katalog/, Arbeitsstand v9/);
+// Schein-Prüfungen schreiben beim Start ‚Name|Teil|Browser‘ in ein Protokoll (gestartet = läuft neu), rot mit PRUEF_ROT im Teil. Erster Lauf ohne Schalter
+// (schreibt tests/out/gruen.json), dann die Änderung, dann der zweite Lauf mit --gruen-uebernehmen.
+{
+  const gw = mkdtempSync(join(tmpdir(), 'gruen-')), app = join(gw, 'App'), adw = join(gw, 'AppDesign'), START = join(gw, 'start.txt');
+  const put = (f, t) => { mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, t); };
+  const add = (f, t) => writeFileSync(f, readFileSync(f, 'utf8') + t);
+  put(join(app, 'index.html'), "<script>const APP_VERSION = '1.0.0';\nconst AD_NEEDED = '9.9.9';</script>\n"); put(join(app, 'sw.js'), '// sw\n');
+  put(join(app, 'manifest.json'), '{}\n'); put(join(app, 'README.md'), 'Doku\n');
+  put(join(adw, 'fassung/9.9.9/ui.js'), "const AD_VERSION = '9.9.9';\n"); put(join(adw, 'katalog/index.html'), 'Katalog\n'); put(join(adw, 'v9/ui.js'), "const AD_VERSION = '9.9.9';\n");
+  put(join(app, 'tests/hilfe.mjs'), 'export const wert = 1;\n'); put(join(app, 'tests/daten.txt'), 'eins\n');
+  const gTest = (name, body = '') => put(join(app, 'tests', `${name}.mjs`), `import { appendFileSync } from 'node:fs';
+appendFileSync(${JSON.stringify(START)}, '${name}|' + (process.env.PRUEF_TEIL || '') + '|' + process.env.PRUEF_BROWSER + '\\n');
+${body}
+if (process.env.PRUEF_ROT) { console.log('✗ Schein-Fehler'); process.exit(1); }\n`);
+  gTest('g-einfach'); gTest('doku-regeln');
+  gTest('g-import', "import { wert } from './hilfe.mjs'; if (wert !== 1) process.exit(1);");
+  gTest('g-liest', "import { readFileSync } from 'node:fs'; readFileSync(new URL('daten.txt', import.meta.url), 'utf8');");
+  gTest('g-wackel', `import { existsSync, writeFileSync } from 'node:fs'; const f = ${JSON.stringify(join(gw, 'merk-wackel'))}; if (!existsSync(f)) { writeFileSync(f, '1'); console.log('✗ Schein-Wackler'); process.exit(1); }`);
+  gTest('g-abbruch', `import { existsSync, writeFileSync } from 'node:fs'; const f = ${JSON.stringify(join(gw, 'merk-abbruch'))}; if (!existsSync(f)) { writeFileSync(f, '1'); process.kill(process.ppid, 'SIGKILL'); await new Promise(r => setTimeout(r, 500)); }`);
+  const ROT = { name: 'g-rot', teile: { '': { PRUEF_ROT: '1' } } }, TEILE = { name: 'g-teile', teile: { A: {}, B: { PRUEF_ROT: '1' } } };
+  gTest('g-rot'); gTest('g-teile');
+  const appUrl = pathToFileURL(app + '/'), GRUEN = join(app, 'tests/out/gruen.json'), UE = ['--gruen-uebernehmen'];
+  const gLauf = (tests, extra = [], p = pw) => mitschreiben(() => lauf({ dir: appUrl, pw: p, tests, argv: ['--browser', 'chromium', ...extra] }));
+  const gestartet = () => { try { return readFileSync(START, 'utf8').trim().split('\n').filter(Boolean); } catch { return []; } };
+  const reEsc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const ueb = (out, label) => new RegExp(`^= übernommen: ${reEsc(label)} \\(grün am \\d\\d\\.\\d\\d\\.\\d{4} \\d\\d:\\d\\d\\)$`, 'm').test(out);
+  const lief = (name, teil = '') => gestartet().includes(`${name}|${teil}|chromium`);
+  const gruen = () => { try { return JSON.parse(readFileSync(GRUEN, 'utf8')); } catch { return null; } };
+  // erster Lauf ohne Schalter (gruen.json neu), Änderung, zweiter Lauf mit Schalter; Rückgabe: zweiter Lauf
+  const zweimal = async (tests, aendere = () => {}, p1 = pw, p2 = p1) => {
+    rmSync(GRUEN, { force: true }); const [rc1, out1] = await gLauf(tests, [], p1);
+    aendere(); rmSync(START, { force: true });
+    const [rc, out] = await gLauf(tests, UE, p2);
+    return { rc1, out1, rc, out };
+  };
+  const E = 'g-einfach · chromium';
+  // APD-147/T-13: nichts geändert → startet nicht, ‚= übernommen‘, Schlusszeile ‚davon 1 übernommen‘; gruen.json mit Prüfsumme, Version, Zeit und Dateien
+  let g = await zweimal(['g-einfach']);
+  { const e = (gruen() || {})['g-einfach|chromium'] || {};
+    pruefe(g.rc === 0 && !lief('g-einfach') && ueb(g.out, E) && /Alle 1 Läufe grün in .* – davon 1 übernommen/.test(g.out) && /^[0-9a-f]{64}$/.test(e.sum || '') &&
+      e.version === 'App 1.0.0 · Fassung 9.9.9 · AppDesign 9.9.9' && !isNaN(Date.parse(e.time)) && (e.files || []).includes('tests/g-einfach.mjs'),
+      `APD-147/T-13 nichts geändert: übernommen, nicht gestartet, ‚davon 1 übernommen‘, gruen.json vollständig: Rückgabewert ${g.rc}, gestartet ${gestartet()}, Eintrag ${JSON.stringify(e)}\n${g.out}`); }
+  // APD-147/T-14: Prüfdatei geändert → läuft neu
+  g = await zweimal(['g-einfach'], () => add(join(app, 'tests/g-einfach.mjs'), '// geändert\n'));
+  pruefe(g.rc === 0 && lief('g-einfach') && !ueb(g.out, E) && /^✓ g-einfach · chromium /m.test(g.out), `APD-147/T-14 Prüfdatei geändert: läuft neu\n${g.out}`);
+  // APD-147/T-15, T-16 (auch für die Gegenprobe ohne Lesespur): importiertes Hilfsmodul bzw. nur gelesene Datei geändert → läuft neu
+  const t15 = async () => { const r = await zweimal(['g-import'], () => add(join(app, 'tests/hilfe.mjs'), '// geändert\n'));
+    return { ok: r.rc === 0 && lief('g-import') && !ueb(r.out, 'g-import · chromium'), r }; };
+  const t16 = async () => { const r = await zweimal(['g-liest'], () => add(join(app, 'tests/daten.txt'), 'zwei\n'));
+    return { ok: r.rc === 0 && lief('g-liest') && !ueb(r.out, 'g-liest · chromium'), r }; };
+  let t = await t15();
+  pruefe(t.ok && (gruen()['g-import|chromium']?.files || []).includes('tests/hilfe.mjs'), `APD-147/T-15 importiertes Hilfsmodul geändert: läuft neu (Lesespur nennt tests/hilfe.mjs)\n${t.r.out}\n${JSON.stringify(gruen())}`);
+  t = await t16();
+  pruefe(t.ok && (gruen()['g-liest|chromium']?.files || []).includes('tests/daten.txt'), `APD-147/T-16 nur gelesene Datei (readFileSync) geändert: läuft neu (Lesespur nennt tests/daten.txt)\n${t.r.out}\n${JSON.stringify(gruen())}`);
+  // Gegenprobe (Zusammenarbeit 0 Nr. 2, APD-147/W-7): ohne Lesespur (PRUEF_LESESPUR_AUS=1) werden APD-147/T-15 und T-16 rot – sie werden fälschlich übernommen
+  process.env.PRUEF_LESESPUR_AUS = '1';
+  try {
+    const a = await t15(), b = await t16();
+    pruefe(!a.ok && !b.ok && ueb(a.r.out, 'g-import · chromium') && ueb(b.r.out, 'g-liest · chromium'),
+      `APD-147 Gegenprobe ohne Lesespur: APD-147/T-15 ${a.ok ? 'grün' : 'rot'}, T-16 ${b.ok ? 'grün' : 'rot'} (beide müssen rot sein)\n${a.r.out}\n${b.r.out}`);
+  } finally { delete process.env.PRUEF_LESESPUR_AUS; }
+  // APD-147/T-17: ausgelieferte Datei der App (index.html) geändert → alle laufen neu; Doku (README.md) gehört nicht dazu → übernommen
+  g = await zweimal(['g-einfach', 'g-liest'], () => add(join(app, 'index.html'), '<!-- geändert -->\n'));
+  pruefe(g.rc === 0 && lief('g-einfach') && lief('g-liest') && !/übernommen/.test(g.out), `APD-147/T-17 index.html geändert: alle laufen neu\n${g.out}`);
+  g = await zweimal(['g-einfach'], () => add(join(app, 'README.md'), 'mehr Doku\n'));
+  pruefe(g.rc === 0 && !lief('g-einfach') && ueb(g.out, E), `APD-147/T-17 Gegenstück: README.md (Doku, nicht ausgeliefert) geändert → übernommen\n${g.out}`);
+  // APD-147/T-18: Datei in fassung/9.9.9/ bzw. katalog/ geändert → läuft neu
+  g = await zweimal(['g-einfach'], () => add(join(adw, 'fassung/9.9.9/ui.js'), '// geändert\n'));
+  const t18a = g.rc === 0 && lief('g-einfach') && !ueb(g.out, E);
+  g = await zweimal(['g-einfach'], () => put(join(adw, 'katalog/neu.js'), '// neu\n'));
+  pruefe(t18a && g.rc === 0 && lief('g-einfach') && !ueb(g.out, E), `APD-147/T-18 Datei in fassung/9.9.9/ bzw. neue Datei in katalog/: läuft neu\n${g.out}`);
+  // APD-147/T-19: Playwright-Version (tests/node_modules/playwright/package.json) bzw. Browser-Revision (Pfad des Browsers) anders → läuft neu
+  put(join(app, 'tests/node_modules/playwright/package.json'), '{"version":"1.0.0"}');
+  g = await zweimal(['g-einfach'], () => put(join(app, 'tests/node_modules/playwright/package.json'), '{"version":"1.0.1"}'));
+  const t19a = g.rc === 0 && lief('g-einfach') && !ueb(g.out, E);
+  put(join(gw, 'chromium-1/chrome'), ''); put(join(gw, 'chromium-2/chrome'), '');
+  const pwRev = n => ({ chromium: { executablePath: () => join(gw, `chromium-${n}/chrome`) } });
+  g = await zweimal(['g-einfach'], () => {}, pwRev(1), pwRev(2));
+  const t19b = g.rc === 0 && lief('g-einfach') && !ueb(g.out, E);
+  g = await zweimal(['g-einfach'], () => {}, pwRev(1), pwRev(1));
+  pruefe(t19a && t19b && g.rc === 0 && !lief('g-einfach') && ueb(g.out, E), `APD-147/T-19 Playwright-Version ${t19a ? 'ok' : 'übernommen'}, Browser-Revision ${t19b ? 'ok' : 'übernommen'} (gleiche Revision: übernommen)\n${g.out}`);
+  // APD-147/T-20: andere Version (Eintrag in gruen.json mit anderer Version, Prüfsumme gleich) → läuft neu
+  g = await zweimal(['g-einfach'], () => { const j = gruen(); j['g-einfach|chromium'].version = 'App 0.9.0 · Fassung 9.9.9 · AppDesign 9.9.9'; writeFileSync(GRUEN, JSON.stringify(j)); });
+  const t20a = g.rc === 0 && lief('g-einfach') && !ueb(g.out, E);
+  g = await zweimal(['g-einfach'], () => { const j = gruen(); j['g-einfach|chromium'].version = 'App 1.0.0 · Fassung 9.9.8 · AppDesign 9.9.9'; writeFileSync(GRUEN, JSON.stringify(j)); });
+  pruefe(t20a && g.rc === 0 && lief('g-einfach') && !ueb(g.out, E), `APD-147/T-20 andere Version (App bzw. Fassung), Prüfsumme gleich: läuft neu\n${g.out}`);
+  // APD-147/T-21: Wackler im ersten Lauf (rot unter Last, allein grün) → läuft im zweiten Lauf neu; der grüne daneben wird übernommen
+  rmSync(join(gw, 'merk-wackel'), { force: true });
+  g = await zweimal(['g-wackel', 'g-einfach'], () => {});
+  pruefe(/⚠ wackelt: g-wackel · chromium/.test(g.out1) && g.rc === 0 && lief('g-wackel') && !ueb(g.out, 'g-wackel · chromium') && ueb(g.out, E) && !!gruen()['g-wackel|chromium'],
+    `APD-147/T-21 Wackler läuft im zweiten Lauf neu\n${g.out1}\n${g.out}`);
+  // APD-147/T-22: rote Prüfung im ersten Lauf → läuft neu (wieder rot), die grüne daneben wird übernommen; Schlusszeile nennt ‚davon 1 übernommen‘
+  g = await zweimal([ROT, 'g-einfach']);
+  pruefe(g.rc1 === 1 && g.rc === 1 && lief('g-rot') && ueb(g.out, E) && /1 Test\(s\) rot nach .* · davon 1 übernommen/.test(g.out), `APD-147/T-22 rote Prüfung läuft neu\n${g.out}`);
+  // APD-147/T-23: Vorlauf (doku-regeln) läuft immer
+  g = await zweimal(['doku-regeln', 'g-einfach']);
+  pruefe(g.rc === 0 && lief('doku-regeln') && !ueb(g.out, 'doku-regeln · chromium') && /^✓ doku-regeln · chromium /m.test(g.out) && ueb(g.out, E) && !gruen()['doku-regeln|chromium'],
+    `APD-147/T-23 Vorlauf läuft immer (kein Eintrag in gruen.json)\n${g.out}`);
+  // APD-147/T-24: ohne Schalter nichts übernommen, gruen.json trotzdem geschrieben
+  rmSync(GRUEN, { force: true }); await gLauf(['g-einfach']); rmSync(START, { force: true });
+  [rc, out] = await gLauf(['g-einfach']);
+  pruefe(rc === 0 && lief('g-einfach') && !/übernommen/.test(out) && !!gruen()?.['g-einfach|chromium'], `APD-147/T-24 ohne Schalter: nichts übernommen, gruen.json geschrieben\n${out}`);
+  // APD-147/T-25: --gegenprobe (mit Schalter) → nie übernommen, gruen.json unverändert
+  { const vorher = readFileSync(GRUEN, 'utf8'); rmSync(START, { force: true });
+    [rc, out] = await gLauf(['g-einfach'], ['--gegenprobe', ...UE]);
+    pruefe(lief('g-einfach') && !/übernommen/.test(out) && readFileSync(GRUEN, 'utf8') === vorher, `APD-147/T-25 Gegenprobe: nie übernommen, gruen.json unverändert\n${out}`); }
+  // APD-147/T-26: zwei Teile – A grün, B rot → nur B läuft neu
+  g = await zweimal([TEILE]);
+  pruefe(g.rc === 1 && !lief('g-teile', 'A') && lief('g-teile', 'B') && ueb(g.out, 'g-teile (A) · chromium'), `APD-147/T-26 Teil A grün, Teil B rot: nur B läuft neu\n${g.out}`);
+  // APD-147/T-27: Abbruch mitten im Lauf (der Prozess von lauf wird beendet), Neustart mit Schalter → was vorher grün war, wird übernommen. lauf in einem eigenen
+  // Prozess, --jobs 1, Reihenfolge über dauer.json: g-einfach, g-liest, dann g-abbruch (beendet beim ersten Mal den Prozess von lauf)
+  { rmSync(GRUEN, { force: true }); rmSync(join(gw, 'merk-abbruch'), { force: true }); rmSync(START, { force: true });
+    const dauerDatei = join(app, 'tests/out/dauer.json'), d = JSON.parse(readFileSync(dauerDatei, 'utf8'));
+    Object.assign(d, { 'g-einfach|chromium': 900000, 'g-liest|chromium': 800000, 'g-abbruch|chromium': 1 }); writeFileSync(dauerDatei, JSON.stringify(d));
+    const skript = join(gw, 'abbruch.mjs');
+    writeFileSync(skript, `import { lauf } from ${JSON.stringify(new URL('./lauf.mjs', import.meta.url).href)};
+process.exit(await lauf({ dir: new URL(${JSON.stringify(appUrl.href)}), pw: { chromium: { executablePath: () => process.execPath } }, tests: ['g-einfach', 'g-liest', 'g-abbruch'],
+  argv: ['--browser', 'chromium', '--jobs', '1', ...process.argv.slice(2)] }));\n`);
+    const r1 = spawnSync(process.execPath, [skript], { encoding: 'utf8' }), nach1 = Object.keys(gruen() || {}).sort().join();
+    rmSync(START, { force: true });
+    const r2 = spawnSync(process.execPath, [skript, ...UE], { encoding: 'utf8' });
+    pruefe(r1.signal === 'SIGKILL' && nach1 === 'g-einfach|chromium,g-liest|chromium' && r2.status === 0 && ueb(r2.stdout, E) && ueb(r2.stdout, 'g-liest · chromium') &&
+      lief('g-abbruch') && !lief('g-einfach') && /Alle 3 Läufe grün in .* – davon 2 übernommen/.test(r2.stdout),
+      `APD-147/T-27 Abbruch, Neustart: vorher grüne übernommen (nach dem Abbruch in gruen.json: ${nach1}, Signal ${r1.signal})\n${r1.stdout}\n${r2.stdout}${r2.stderr}`); }
+  rmSync(gw, { recursive: true, force: true });
+}
 
 rmSync(dir, { recursive: true, force: true });
 for (const f of fehler) console.log('✗ ' + f);

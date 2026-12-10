@@ -2,6 +2,8 @@
 // AppDesign und Reiselogbuch, mit lokalen Schein-Remotes (kein echter Push) und nachgebildetem Pages-Lauf.
 // Aufruf in AppDesign: node werkzeug/veroeffentlichen-selbsttest.mjs (AppDesign und ReiseLogBuch liegen nebeneinander).
 // Seit 5.8.0 (APD-147/T-10 bis T-12): Meldepflicht M-2 – los schreibt werkzeug/out/wackler.json, vorbereiten bricht ab, solange ein Wackler nicht im Backlog steht.
+// Seit 5.9.0 (APD-147/T-28): los startet tests/alle.mjs mit --gruen-uebernehmen (im App-Repo, im Probe-Prüflauf und mit --stufe text) und nennt ‚N übernommen‘;
+// gruen.json der Kopie bleibt als tests/out/gruen-probe.json im App-Repo und kommt mit der nächsten Kopie zurück.
 import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, readFileSync, rmSync, cpSync, existsSync, realpathSync, readdirSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -46,6 +48,7 @@ function texte(k, X, Y) {
   ersetze(k.ad, 'CHANGELOG.md', /\n## /, `\n## ${X} – 01.01.2030 (Neben)\n\n**Selbsttest**\n\n- AD-Bean: keine, weil Selbsttest (0 Nr. 25, seit 4.64.0)\n\n## `);
   ersetze(k.app, 'CHANGELOG.md', /\n## /, `\n## ${Y} – 01.01.2030 (Neben)\n\nTestfälle P-99\n\n**P-99/0 – Version prüfen**\n1. Versionszeile ansehen. Erwartet: Reiselogbuch ${Y} · AppDesign ${X}\n\n## `);
   // seit 4.42.0 (APD-85/W-11): SCHEIN_WACKELT=1 → ein Wackler in tests/out/wackelt.json (seit 5.8.0, APD-147/T-10 bis T-12: ein anderer Wert ist der Name des Wacklers)
+  // seit 5.9.0 (APD-147/T-28): tests/out/argv-los = Aufrufparameter, SCHEIN_UEBERNOMMEN=n → n übernommene Prüfungen in tests/out/uebernommen.json
   // seit 4.47.0 (APD-102): tests/out/geprueft = geprüfter Stand (Baum von HEAD); SCHEIN_MAIN_NEU=[origin, datei, inhalt] → während des
   // Prüflaufs kommt ein neuer Commit auf main dieses Remotes (APD-102/M-5, M-6)
   schreibe(k.app, 'tests/alle.mjs', `import { mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
@@ -55,6 +58,8 @@ import { join } from 'node:path';
 mkdirSync('tests/out', { recursive: true });
 writeFileSync('tests/out/wackelt.json', JSON.stringify(process.env.SCHEIN_WACKELT ? [process.env.SCHEIN_WACKELT === '1' ? 'ablauf-blatt · webkit' : process.env.SCHEIN_WACKELT] : []));
 writeFileSync('tests/out/geprueft', execFileSync('git', ['rev-parse', 'HEAD^{tree}'], { encoding: 'utf8' }).trim());
+writeFileSync('tests/out/argv-los', JSON.stringify(process.argv.slice(2)));
+writeFileSync('tests/out/uebernommen.json', JSON.stringify(Array.from({ length: +(process.env.SCHEIN_UEBERNOMMEN || 0) }, (_, i) => 'schein-' + i + ' · chromium')));
 if (process.env.SCHEIN_MAIN_NEU) { const [origin, datei, inhalt] = JSON.parse(process.env.SCHEIN_MAIN_NEU), d = mkdtempSync(join(tmpdir(), 'main-neu-'));
   const g = (...a) => execFileSync('git', ['-C', d, ...a], { stdio: 'ignore' });
   execFileSync('git', ['clone', '-q', origin, d], { stdio: 'ignore' }); g('config', 'user.email', 'test@example.com'); g('config', 'user.name', 'Selbsttest');
@@ -224,8 +229,13 @@ try {
   pruefe(r.code === 1 && /lädt weiter ihre bisherige Fassung/.test(r.text) && /los --nur-app/.test(r.text), 'APD-5/E-8 AppDesign online, App scheitert → Hinweis, die App lädt weiter ihre alte Fassung');
   k = kopie();
   skript(k, {}, 'vorbereiten', '--ad', X, '--app', `reiselogbuch=${Y}`); texte(k, X, Y); commitAlle(k, 'bereit');
-  r = skript(k, { SCHEIN_WACKELT: '1' }, 'los');
+  r = skript(k, { SCHEIN_WACKELT: '1', SCHEIN_UEBERNOMMEN: '2' }, 'los');
   pruefe(r.code === 0 && /⚠ 1 Prüfung wackelt \(rot unter Last, allein grün – APD-85\): Reiselogbuch: ablauf-blatt · webkit/.test(r.text), 'APD-85/W-11 Wackler in der Zusammenfassung, Version trotzdem veröffentlicht');
+  // APD-147/T-28 (seit 5.9.0): los gibt tests/alle.mjs den Schalter --gruen-uebernehmen und nennt im Ergebnis ‚Reiselogbuch: 2 übernommen‘ (tests/out/uebernommen.json)
+  { let av = null; try { av = JSON.parse(lies(k.app, 'tests/out/argv-los')); } catch {}
+    pruefe(r.code === 0 && Array.isArray(av) && av.includes('--gruen-uebernehmen') &&
+      /Fertig[\s\S]*\n  Grüne Ergebnisse übernommen \(früherer Prüflauf dieser Version, Prüfsumme gleich – APD-147 B\): Reiselogbuch: 2 übernommen\n/.test(r.text),
+      `APD-147/T-28 los: tests/alle.mjs mit --gruen-uebernehmen (${JSON.stringify(av)}), Ergebnis nennt ‚Reiselogbuch: 2 übernommen‘`); }
   pruefe(r.code === 0 && new RegExp(`AppDesign ${X.replace(/\./g, '\\.')}: Commit`).test(r.text) && new RegExp(`Reiselogbuch ${Y.replace(/\./g, '\\.')}: Commit`).test(r.text) &&
     r.text.indexOf(`✓ AppDesign ${X}: `) < r.text.indexOf(`✓ Reiselogbuch ${Y}: `) && r.text.indexOf(`✓ AppDesign ${X}: `) >= 0, 'APD-5/E-7 los: erst AppDesign, dann die App, ‚Fertig‘ mit Versionen, Commits und Pages-Läufen');
   pruefe(r.code === 0 && !/main ist neuer/.test(r.text) && !/main hat sich während/.test(r.text), 'APD-102/M-1 main nicht neuer: kein Zusammenführen vor dem Prüflauf, kein Hinweis');
@@ -420,6 +430,7 @@ try {
     const av = argvVon(k) || [], subj = git(k.app, 'log', '-1', '--format=%s', 'origin/main');
     pruefe(r.code === 0 && av[0] === '--nur' && av[1] === liste.join(',') && subj.endsWith('(Prüfstufe Text)') && new RegExp(`Prüfstufe Text: ${liste.length} Prüfungen`).test(r.text) &&
       !/— Prüfung AppDesign/.test(r.text), `APD-128/M-15 los --stufe text: genau die Liste, ohne messung, Merge-Commit ‚${subj}‘`);
+    pruefe(r.code === 0 && av.at(-1) === '--gruen-uebernehmen', `APD-147/T-28 los --stufe text: tests/alle.mjs auch mit --gruen-uebernehmen (${JSON.stringify(av)})`);
     // M-13 im echten Ablauf: die nächste Version schlägt voll vor
     skript(k, {}, 'vorbereiten', '--app', `reiselogbuch=${hoch(Y)}`);
     r = skript(k, {}, 'stufe', '--app', 'reiselogbuch');
@@ -427,8 +438,9 @@ try {
     // M-16: ohne --stufe voll wie bisher
     k = appBereit(textAenderung);
     r = skript(k, {}, 'los', '--nur-app', '--app', 'reiselogbuch');
-    pruefe(r.code === 0 && (argvVon(k) || ['x']).length === 0 && !/Prüfstufe/.test(git(k.app, 'log', '-1', '--format=%s', 'origin/main')),
-      'APD-128/M-16 los ohne --stufe: voll wie bisher, Merge-Commit ohne Zusatz');
+    // seit 5.9.0 (APD-147/T-28) mit --gruen-uebernehmen als einzigem Parameter
+    pruefe(r.code === 0 && JSON.stringify(argvVon(k)) === '["--gruen-uebernehmen"]' && !/Prüfstufe/.test(git(k.app, 'log', '-1', '--format=%s', 'origin/main')),
+      'APD-128/M-16 los ohne --stufe: voll wie bisher (nur --gruen-uebernehmen), Merge-Commit ohne Zusatz');
   }
 
   // ——— APD-135/Z-11 bis Z-13 (C-47, seit 4.63.0): los startet die Selbsttests der Werkzeuge, die sich seit main geändert haben ———
@@ -534,6 +546,7 @@ writeFileSync(${JSON.stringify(merk)}, JSON.stringify({ cwd: process.cwd(), argv
   prompt: lies('PROMPT.md').match(/ · AppDesign ([\\d.]+) \\(/)?.[1], p0: (lies('CHANGELOG.md').split('\\n## ')[1] || '').match(/\\*\\*P-\\d+\\/0 – [^*]+\\*\\*\\n[\\s\\S]*?AppDesign ([\\d.]+)/)?.[1],
   alt: existsSync('alt') }));
 mkdirSync('tests/out', { recursive: true }); writeFileSync('tests/out/wackelt.json', JSON.stringify(process.env.SCHEIN_WACKELT ? ['ablauf-blatt · webkit'] : []));
+writeFileSync('tests/out/gruen.json', JSON.stringify({ lauf: (existsSync('tests/out/gruen.json') ? JSON.parse(lies('tests/out/gruen.json')).lauf : 0) + 1 }));
 if (process.env.SCHEIN_WACKELT) writeFileSync('tests/out/wackelt-ablauf-blatt-webkit.txt', 'Ausgabe des roten Laufs in ' + process.cwd() + '\\n');
 process.exit(+(process.env.SCHEIN_ROT || 0));
 `;
@@ -578,6 +591,14 @@ process.exit(+(process.env.SCHEIN_ROT || 0));
     const w1 = (p, r) => r.code === 0 && wInhalt(p) === `Ausgabe des roten Laufs in ${p.probe}\n` && sauber(p) &&
       new RegExp(`Fertig[\\s\\S]*\\n  Ausgabe der Wackler aus dem Probe-Prüflauf Reiselogbuch gesichert \\(APD-163\\): ${esc(join(p.k.app, WDATEI))}\\n`).test(r.text);
     pruefe(w1(p, r), `APD-163/W-1 grüner Probe-Prüflauf mit Wackler: ${WDATEI} liegt im App-Repo mit dem Inhalt aus der Kopie, die Zusammenfassung nennt den Pfad, F-3 gilt weiter`);
+    // APD-147/T-28 (seit 5.9.0): Probe-Prüflauf mit --gruen-uebernehmen, Ergebnis nennt ‚Reiselogbuch (Probe): 0 übernommen‘; gruen.json der Kopie liegt danach als
+    // tests/out/gruen-probe.json im App-Repo und kommt mit der nächsten Kopie (probe) zurück nach tests/out/gruen.json
+    { const gp = (() => { try { return lies(p.k.app, 'tests/out/gruen-probe.json'); } catch { return null; } })();
+      const rp = skript(p.k, {}, 'probe'), zurueck = (() => { try { return lies(p.probe, 'tests/out/gruen.json'); } catch { return null; } })();
+      skript(p.k, {}, 'probe', '--loeschen');
+      pruefe(l.argv?.includes('--gruen-uebernehmen') && /Grüne Ergebnisse übernommen \(.*\): Reiselogbuch \(Probe\): 0 übernommen/.test(t) && gp === '{"lauf":1}' &&
+        rp.code === 0 && zurueck === gp && sauber(p),
+        `APD-147/T-28 Probe-Prüflauf: --gruen-uebernehmen (${JSON.stringify(l.argv)}), ‚0 übernommen‘, gruen-probe.json ${gp}, in der nächsten Kopie ${zurueck}`); }
     // F-2: Probe rot
     p = probeBereit();
     { const vorher = [remote(p.k, 'ad'), remote(p.k, 'app')].join();
