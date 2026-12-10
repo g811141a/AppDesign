@@ -3,6 +3,44 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.7.0 – 10.12.2026
+
+AppDesign 5.7.0 · Designrichtlinie allgemein 5.7.0 · Zusammenarbeit allgemein 3.23.0 · Reiselogbuch 3.65.0 (Fassung 5.7.0)
+
+Nebenversion: APD-157 (F aus APD-147) und APD-147/W-1 bis W-5. Möglichkeiten und Testfall-Liste APD-157/T-1 bis T-12 – `arbeit/APD-157 0032 Möglichkeiten und Testfall-Liste.md`;
+Möglichkeit a und Bau-Frage mit Ja beantwortet 10.12.2026, Sitzung AppDesign 0032, im Fenster – `arbeit/APD-157 0032 Bau-Frage.md`; Wortlaut APD-147/W-1 bis W-5 genehmigt 10.12.2026,
+Sitzung AppDesign 0031 – `arbeit/APD-147 0031 Wortlaut Regeln.md`; gebaut in Sitzung AppDesign 0032 mit einem Hilfsagenten – `arbeit/APD-157 0032 Stand Hilfsagenten.md`,
+Nachstellen `arbeit/APD-157 0032 Nachstellen.txt`.
+
+**APD-157 – Warten auf den Zustand statt fester Zeit (APD-147/W-3)**
+
+- **Ursache belegt** (Nachstellen in WebKit, 4 gleichzeitig, `ablauf-markierung-menues` 3 von 5 rot): WebKit führt die Wachsen-Animation des Menüs unter Volllast in
+  `getAnimations()` schon als `finished`, Maße und `transform` stehen aber noch auf dem letzten gezeichneten Bild (Menü 79 bis 328 px, scale 0,23 bis 0,96); `ruhe()` fragte nur
+  nach `running`, und `measure()` maß in getrennten Aufrufen. `hig (Text 23)` (0 von 6), `ablauf-blatt (iPhone)` (0 von 4) und `ablauf-drehen-iphone` (0 von 6) ließen sich
+  nicht nachstellen.
+- **`tests/pruefe.mjs`:** `ANIMATION_ACTIVE` – als laufend gilt auch eine wartende und eine beendete Animation ohne fill, die noch gelistet ist; verwendet in `ruhe()`. Neu
+  `rotateTo` – dreht, wartet auf `resize` mit der neuen Größe und auf gleiche Lage über zwei Bilder. Gegenproben `menue300` (APD-157/T-2) und `drehsprung` (APD-157/T-8) in
+  `GEGENPROBEN_MASSE`.
+- **`tests/hig.mjs`:** Seitenfunktion `measurePage` – prüft im selben Aufruf (Bild), dass keine Animation läuft und kein `.zu-geist` da ist, und misst alle Grundregeln in
+  diesem Aufruf; `measure()` höchstens 3 Versuche, danach ‚Seite nicht zur Ruhe gekommen …‘; `createCheck({ frameCheck })`, `measure(…, { beforeMeasure })`.
+- **`tests/pruefseite.mjs`:** Teil ‚menue‘ `checkMeasureAfterSettle` (APD-157/T-3: das Menü öffnet genau zwischen `ruhe()` und dem Messen, ohne Last), Gegenprobe
+  `noFrameCheck` (APD-157/T-4: ohne die Prüfung im selben Bild ‚R-4.9 Menü 68 px breit statt 340‘).
+- **Nachweis APD-157/T-9:** WebKit, 4 gleichzeitig, je 5 Runden – `ablauf-markierung-menues` 0 von 5 rot (vorher 7 von 8), `hig (Text 23)` 0, `ablauf-drehen-iphone` 0,
+  `ablauf-blatt (iPhone)` 1 von 5 (APD-151/M-9 Sprung je Bild nach dem Schließen der Tastatur, Ursache nicht belegt); allein in Chromium und WebKit alle grün. Dauer der
+  geänderten Prüfungen praktisch unverändert.
+
+**APD-147 – Gleichzeitigkeit und kein blinder Neustart (APD-147/W-2, W-4)**
+
+- **`tests/lauf.mjs`:** `--jobs` Standard höchstens Kerne − 1 (mindestens 1), Selbsttest `tests/lauf-selbsttest.mjs` (APD-157/T-10).
+- **`werkzeug/veroeffentlichen.mjs`:** `los` merkt sich rote Prüfläufe je Version (`werkzeug/out/rote-prueflaeufe.json`, von Git ignoriert); nach zwei roten bricht ein weiterer
+  Start vor dem Prüflauf ab, solange keine eingecheckte `arbeit/* Ursache Prüflauf.md` die Version nennt. Selbsttest `werkzeug/veroeffentlichen-selbsttest.mjs`
+  (APD-157/T-11, T-12).
+- **Zusammenarbeit allgemein 3.23.0:** 0 Nr. 31 ‚Prioritäten‘ (neu, mit Kasten ‚Immer‘), 0 Nr. 2 höchstens Kerne − 1 gleichzeitig und ‚Kein blinder Neustart‘, 0 Nr. 1 ‚Messen
+  nach einer Bewegung‘ und ‚Fehlverhalten der Prüfungen‘.
+- AD-Bean: keine, weil nur Prüfungen, Werkzeuge und die Zusammenarbeit geändert werden (`ui.js` und `design.css` nur mit den Versionsstellen).
+
+Usertest P-135 im Backlog des Reiselogbuchs (Reiselogbuch 3.65.0).
+
 ## 5.6.0 – 05.12.2026
 
 AppDesign 5.6.0 · Designrichtlinie allgemein 5.6.0 · Zusammenarbeit allgemein 3.22.0 · Reiselogbuch 3.64.0 (Fassung 5.6.0)
