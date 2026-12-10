@@ -23,7 +23,7 @@
 // Schalter: --alle (trotz Fehler weiter, am Ende alle roten) · --browser chromium,webkit · --nur name,name ·
 // --gegenprobe [grundregeln | bedienung | schema | begriffe | backlog | text | masse | pruefseite | schnittstelle | presentation | version | offline] (jeder Test muss rot werden; zusammen mit --alle; bedienung seit 4.35.0: je eingeschleustem
 // Fehler der Bedienungshilfen ein Lauf der Prüfung ‚bedienung‘ der App, genau die passende Meldung muss rot werden, APD-43 P2;
-// schema seit 4.36.0: je Fall APD-78/S-1 bis APD-78/S-10 ein Lauf der Doku-Prüfung der App mit genau dieser Verletzung; text seit 4.37.0: je eingeschleustem Fehler der Textgröße ein Lauf der Prüfung ‚text-regeln‘ der App, APD-43 Teil 2 P3) · --jobs N (Standard seit 4.16.1: so viele wie Kerne – APD-10, unter Volllast mit 2 × Kernen schwankte WebKit) · --zeit S (Zeitgrenze je Test, Standard 300) · --abdeckung (Test × Ansicht ausgeben). masse seit 4.51.0: je eingeschleustem Fehler der Maße und Stile (APD-40/A-1 bis APD-40/A-8) ein Lauf der Prüfung ‚hig‘ der App;
+// schema seit 4.36.0: je Fall APD-78/S-1 bis APD-78/S-10 ein Lauf der Doku-Prüfung der App mit genau dieser Verletzung; text seit 4.37.0: je eingeschleustem Fehler der Textgröße ein Lauf der Prüfung ‚text-regeln‘ der App, APD-43 Teil 2 P3) · --jobs N (Standard seit 5.7.0: höchstens Kerne − 1, mindestens 1 – APD-147/W-2; bis 5.6.0 so viele wie Kerne, APD-10 – unter Volllast mit 4 Läufen auf 4 Kernen meldete WebKit Fehlalarme, APD-157) · --zeit S (Zeitgrenze je Test, Standard 300) · --abdeckung (Test × Ansicht ausgeben). masse seit 4.51.0: je eingeschleustem Fehler der Maße und Stile (APD-40/A-1 bis APD-40/A-8) ein Lauf der Prüfung ‚hig‘ der App;
 // Rote Läufe (seit 4.42.0, APD-85 Teil 1): kein Abbruch beim ersten, erst ab dem dritten roten Lauf; am Ende jeder rote einmal allein –
 // grün = ‚⚠ wackelt‘ (gilt als grün, steht in der Schlusszeile), wieder rot = Fehler; nicht in der Gegenprobe.
 // Rückgabewert: 0 alles grün (auch mit Wacklern), 1 mindestens ein Test rot, 2 Browser fehlt (APD-5/B-8).
@@ -48,7 +48,9 @@ export async function lauf({ dir, pw, tests, bedienung = 'ablauf-bedienung', tex
   const alleLaufen = alle || !!gegenprobe;   // die Gegenprobe läuft immer ganz durch
   const browsers = arg('--browser', 'chromium,webkit').split(',');
   const nur = arg('--nur', '') ? arg('--nur', '').split(',') : null;
-  const jobs = +arg('--jobs', cpus().length), zeit = +arg('--zeit', 300) * 1000;
+  // seit 5.7.0 (APD-147/W-2, Zusammenarbeit 0 Nr. 2): Standard höchstens Kerne − 1 gleichzeitig (mindestens 1) – ein Kern bleibt frei für Browser-Prozesse
+  // und Node; mit allen Kernen belegt kamen Bildwechsel in WebKit so spät, dass Prüfungen Zwischenzustände maßen (APD-157)
+  const jobs = +arg('--jobs', Math.max(1, cpus().length - 1)), zeit = +arg('--zeit', 300) * 1000;
   const root = fileURLToPath(dir), out = new URL('tests/out/', dir), dauerDatei = new URL('dauer.json', out);
   mkdirSync(out, { recursive: true });
 

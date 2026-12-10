@@ -3,9 +3,9 @@
 // (schnell, langsam, rot, hängt) in einem Ordner auf Zeit. Aufruf: node tests/lauf-selbsttest.mjs (braucht kein Playwright).
 // Seit 4.63.0 (APD-135 Paket 5): APD-135/Z-1 bis Z-7 – Vorlauf mit sofortigem Abbruch, die längsten zuerst, doku-regeln einmal,
 // Ausgabe eines Wacklers in tests/out/wackelt-…txt, Abdeckung je Teil. Seit 4.64.0 APD-135/S-6: schnittstelle-regeln im Vorlauf; APD-135/E-15:
-// --gegenprobe pruefseite.
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+// --gegenprobe pruefseite. Seit 5.7.0 APD-157/T-10: ohne --jobs höchstens Kerne − 1 gleichzeitig (APD-147/W-2).
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, readdirSync } from 'node:fs';
+import { tmpdir, cpus } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { lauf } from './lauf.mjs';
@@ -84,6 +84,18 @@ merkWeg();
 [rc, out] = await mitschreiben(() => lauf({ dir: url, pw: { ...pw, webkit: pw.chromium }, tests: ['wackel', 'langsam'], argv: ['--jobs', '4'] }));
 const zeilen = out.split('\n'), letzterLauf = Math.max(...zeilen.map((z, i) => /^[✓✗] /.test(z) ? i : -1)), ersteWdh = zeilen.findIndex(z => /^⚠ wackelt/.test(z));
 pruefe(rc === 0 && ersteWdh > letzterLauf && (out.match(/⚠ wackelt/g) || []).length === 2, `APD-85/W-9 Wiederholung nach allen, einzeln: Rückgabewert ${rc}\n${out}`);
+// APD-157/T-10 (seit 5.7.0, APD-147/W-2): ohne --jobs höchstens Kerne − 1 Läufe gleichzeitig (mindestens 1) – Kopfzeile und gemessene Überlappung;
+// je Schein-Lauf Start und Ende in eine Datei, Kerne + 1 Läufe à 400 ms
+{ const cores = cpus().length, expected = Math.max(1, cores - 1), times = join(dir, 'zeiten');
+  mkdirSync(times, { recursive: true });
+  writeFileSync(join(dir, 'tests', 'parallel.mjs'), `import { writeFileSync } from 'node:fs'; const t0 = Date.now();
+setTimeout(() => { writeFileSync(${JSON.stringify(times)} + '/' + process.env.PRUEF_TEIL, JSON.stringify([t0, Date.now()])); process.exit(0); }, 400);`);
+  const parts = Object.fromEntries(Array.from({ length: cores + 1 }, (_, i) => [`p${i}`, {}]));
+  [rc, out] = await mitschreiben(() => lauf({ dir: url, pw, tests: [{ name: 'parallel', teile: parts }], argv: ['--browser', 'chromium'] }));
+  const spans = readdirSync(times).map(f => JSON.parse(readFileSync(join(times, f), 'utf8')));
+  const maxParallel = Math.max(...spans.map(([a]) => spans.filter(([b, e]) => b <= a && a < e).length));
+  pruefe(rc === 0 && new RegExp(`bis zu ${expected} gleichzeitig`).test(out) && spans.length === cores + 1 && maxParallel <= expected && (cores < 3 || maxParallel >= 2),
+    `APD-157/T-10 ohne --jobs höchstens Kerne − 1 gleichzeitig (${cores} Kerne, soll ${expected}): gemessen ${maxParallel} gleichzeitig, ${spans.length} Läufe, Rückgabewert ${rc}\n${out}`); }
 // APD-5/B-4 --alle läuft weiter und zeigt am Ende alle roten
 [rc, out] = await mitschreiben(() => lauf({ dir: url, pw, tests: ['rot', 'langsam'], argv: ['--browser', 'chromium', '--alle'] }));
 pruefe(rc === 1 && /✓ langsam/.test(out) && /1 Test\(s\) rot/.test(out), `APD-5/B-4 --alle: Rückgabewert ${rc}\n${out}`);

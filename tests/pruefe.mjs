@@ -96,6 +96,21 @@ export async function warteBis(p, bedingung, { was = 'Bedingung', max = 3000, ar
   clearTimeout(uhr);
   return ok ? null : `${was} – nach ${max} ms nicht erreicht`;
 }
+// afterRotation(p, { sel, max }) (seit 5.7.0, APD-157/T-7, APD-147/W-3): nach dem Drehen (setViewportSize) warten, bis die neue Größe in der Seite
+// angekommen ist (innerWidth × innerHeight wie die Ansicht), keine Animation läuft (running oder pending) und die Lage von `sel` (Standard: Kopfzeilen,
+// Seitenleiste, Mehr-Schaltflächen, Menüs, Fenster, Rollstand) in zwei aufeinanderfolgenden Bildern gleich ist – statt fester 400–600 ms, die unter
+// Volllast in WebKit zu kurz sein können. Rückgabe wie warteBis (null oder Meldung). Prüfungen auf Springen messen davor, während der Bewegung.
+export const ROTATION_LAYOUT = '#side, #side .side-head, .nb, .pnav, #mainMore, #sideMore, .menu, .pop, dialog[open]';
+export async function afterRotation(p, { sel = ROTATION_LAYOUT, max = 5000 } = {}) {
+  const { width, height } = p.viewportSize();
+  await p.evaluate(() => { window.__rotationLayout = null; }).catch(() => {});
+  return warteBis(p, ([w, h, sel]) => {
+    if (innerWidth !== w || innerHeight !== h || document.getAnimations().some(a => a.playState === 'running' || a.pending)) { window.__rotationLayout = null; return false; }
+    const l = JSON.stringify([scrollY, document.querySelector('#app > .rolle')?.scrollTop ?? 0, ...[...document.querySelectorAll(sel)].map(e => {
+      const r = e.getBoundingClientRect(); return [Math.round(r.x * 10), Math.round(r.y * 10), Math.round(r.width * 10), Math.round(r.height * 10)]; })]);
+    const gleich = window.__rotationLayout === l; window.__rotationLayout = l; return gleich;
+  }, { was: `nach dem Drehen: Größe ${width}×${height} angekommen und Lage über zwei Bilder gleich`, max, arg: [width, height, sel] });
+}
 export async function ruhe(p) {
   // Ruhig = keine laufende Animation, Fenster, Menüs, Sprechblasen und Scroll-Lage dreimal hintereinander gleich (je 100 ms)
   // und ein offenes Fenster ganz auf dem Bildschirm – höchstens 2 s; bleibt es danach falsch, meldet die Regel es (R-4.5).
@@ -260,6 +275,10 @@ export const GEGENPROBEN_MASSE = {
   glasleiste: { zeichen: /R-3\.9 APD-62\/L-7 /, was: 'Kopfzeile aus Glas (APD-62/L-7)' },
   // seit 4.65.1 (P-115/5): eine Kapsel mit nur einer Icon-Schaltfläche ist oval
   einzelkapsel: { zeichen: /R-3\.1 Kapsel mit nur einer Schaltfläche/, was: 'Kapsel der Seitenleiste nur mit ‚Mehr‘ (P-115/5)' },
+  // seit 5.7.0 (APD-157/T-2, T-8, APD-147/W-3): die auf Warten auf den Zustand umgestellten Prüfungen bleiben rot – das Mehr-Menü 300 px breit
+  // (ablauf-markierung-menues, R-4.9) bzw. der Kopf springt nach jedem resize 250 ms lang um 30 px (ablauf-drehen-iphone, Bilder während der Bewegung)
+  menue300: { zeichen: /R-4\.9 Menü 300 px breit statt 340/, was: 'Mehr-Menü 300 px (APD-157/T-2)', test: 'ablauf-markierung-menues' },
+  drehsprung: { zeichen: /R-8\.1 .*M-1[0-3] [^\n]*kein Sprung/, was: 'Kopf springt nach dem Drehen 250 ms um 30 px (APD-157/T-8)', test: 'ablauf-drehen-iphone' },
 };
 function gegenprobeMasse(fall) {
   const beob = fn => new MutationObserver(() => fn()).observe(document, { subtree: true, childList: true });
@@ -297,6 +316,9 @@ function gegenprobeMasse(fall) {
     glas: () => stil('.fab, .menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }'),
     glasleiste: () => stil('.nb, .pnav { -webkit-backdrop-filter: blur(20px) !important; backdrop-filter: blur(20px) !important; }'),
     einzelkapsel: () => stil('.side-head .grp > button:not(:last-child) { display: none !important; }'),
+    menue300: () => stil('.menu:not(.submenu) { width: 300px !important; }'),
+    drehsprung: () => addEventListener('resize', () => { const r = document.documentElement.style; r.translate = '0 30px'; clearTimeout(window.__drehsprung);
+      window.__drehsprung = setTimeout(() => { r.translate = ''; }, 250); }),
     sofort: () => addEventListener('load', () => { AD.confirmPop = async () => true; }),
     abbrechen2: () => addEventListener('load', () => { const alt = AD.confirmPop; AD.confirmPop = async (...a) => { await alt(...a); return true; }; }),
   }[fall];

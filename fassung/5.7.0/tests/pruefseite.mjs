@@ -113,6 +113,9 @@ menue: {
   // seit 4.68.0 (RLB-125/T-13, R-4.14): ein nicht verfügbarer Menüpunkt verliert `disabled` – er ist antippbar
   punktNichtGesperrt: fall('Menü', 'nicht verfügbarer Menüpunkt ohne `disabled` (antippbar)',
     [["data-i=\"${i}\" ${it.disabled ? 'disabled' : ''} role=", "data-i=\"${i}\" role="]], /R-4\.14 RLB-125\/T-13 /),
+  // seit 5.7.0 (APD-157/T-4): kein Fehler in ui.js – measure() prüft nicht mehr im selben Bild, ob eine Animation läuft (createCheck({ frameCheck: false })
+  // in checkMeasureAfterSettle); das Menü wächst nach ‚ruhig‘, das Zwischenmaß muss gemeldet werden
+  noFrameCheck: fall('Messen', 'measure() ohne Prüfung ‚im selben Bild keine Animation‘ (wie bis 5.6.0)', [], /R-4\.9 APD-157\/T-3 /),
 },
 sprechblase: {
   blaseWaechstNicht: fall('Sprechblase', 'Sprechblase wächst nicht aus ihrer Schaltfläche (erscheint ohne Bewegung)',
@@ -726,6 +729,24 @@ const zurListe = async p => { if (await zuSehen(p, '#sideMore')) return;
 // Mehr → ‚Eintrag bearbeiten‘ bzw. ‚Eintrag löschen‘ (angetippt)
 const ausMehr = (p, punkt) => async () => { await menueAuf(p, '#mainMore'); await p.locator('.menu:not(.submenu) .mi', { hasText: punkt }).click(); };
 
+// APD-157/T-3 (seit 5.7.0, APD-147/W-3): das Menü wächst erst, nachdem ruhe() ‚ruhig‘ gemeldet hat – wie unter Volllast in WebKit, wenn der Klick spät
+// verarbeitet wird (Wackler ablauf-markierung-menues: Mehr-Menü 268 bzw. 82 statt 340 px). Ohne Last und ohne feste Zeit nachgestellt: measure() ruft
+// beforeMeasure zwischen ruhe() und dem Messen auf, beim ersten Versuch öffnet sie das Menü (Klick in der Seite, das Wachsen beginnt sofort).
+// Erwartet: measure() erkennt im selben Bild die laufende Animation, wartet erneut und misst das Endmaß – kein Fund R-3.1 bzw. R-4.9.
+// Gegenprobe APD-157/T-4 (Fall noFrameCheck): createCheck({ frameCheck: false }) – das Zwischenmaß wird gemeldet.
+export async function checkMeasureAfterSettle(p, { button = '#mainMore', where = '', frameCheck = gpFall() !== 'noFrameCheck' } = {}) {
+  const errors = [], check = createCheck({ frameCheck });
+  let growing = null;
+  await check.measure(p, where, { schnell: true, beforeMeasure: async attempt => { if (attempt > 1) return;
+    growing = await p.evaluate(sel => { document.querySelector(sel).click(); return document.getAnimations().some(a => a.playState === 'running' || a.pending); }, button); } });
+  const open = await p.evaluate(() => !!document.querySelector('.menu:not(.submenu) .mi'));
+  if (!growing || !open) errors.push(`APD-157/T-3 ${where}: das Menü ${open ? 'wuchs nicht' : 'ging nicht auf'} – der Nachweis prüft nichts`);
+  const intermediate = check.funde().filter(f => /R-3\.1|R-4\.9|nicht zur Ruhe/.test(f)).sort((x, y) => /R-4\.9 Menü /.test(y) - /R-4\.9 Menü /.test(x));
+  if (intermediate.length) errors.push(`R-4.9 APD-157/T-3 ${where}: Zwischenmaß gemessen, obwohl das Menü noch wuchs – ${intermediate.slice(0, 3).join(' · ')}`);
+  await allesZu(p);
+  return errors;
+}
+
 // RLB-125/T-13 (seit 4.68.0, R-4.14): Menü der Kopfzeile mit einem nicht verfügbaren Punkt (openMenu, `disabled`, `sub`) und einem verfügbaren.
 // Erwartet: der Punkt steht sichtbar an seiner Stelle, blass (Deckkraft < 1), mit `disabled` und der grauen Unterzeile ‚Gesperrt‘ als Beschreibung;
 // Antippen und Eingabetaste (Fokus darauf) lösen nichts aus, der Fokus beginnt beim ersten verfügbaren Punkt.
@@ -784,6 +805,8 @@ export async function ablaufMenue(t, b) {
     try {
       await vorlageStart(p, daten, 'a');
       const { width: w, height: h } = p.viewportSize(), ipad = ansicht.startsWith('iPad'), wo = x => `${x}${ruhig ? ' (Bewegung reduzieren)' : ''}`;
+      // APD-157/T-3 (seit 5.7.0): Messen, wenn das Menü erst nach ‚ruhig‘ wächst – iPad quer hell, ohne Last (Chromium und WebKit)
+      if (ansicht === 'iPad quer' && !ruhig) await t.schritt(p, 'APD-157/T-3 Menü wächst erst nach ‚ruhig‘', async () => t.liste(await checkMeasureAfterSettle(p, { where: wo('Kopfzeile') })));
       // Kopfzeile
       await t.schritt(p, 'Q-2 Mehr der Kopfzeile', async () => t.liste(await checkMehrKnopf(p, { sel: '#mainMore', where: wo('Mehr der Kopfzeile') })));
       await t.schritt(p, 'Q-1 Menü der Kopfzeile wächst', async () => t.liste(await checkWachsen(p, { menue: '#mainMore', where: wo('Kopfzeile') })));

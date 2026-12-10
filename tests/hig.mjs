@@ -426,7 +426,531 @@ export async function rotateCountercheck(p) {
   return true;
 }
 
-export function createCheck({ skipTargets = [] } = {}) {
+// Messen der Grundregeln in der Seite (seit 5.7.0 eigene Funktion, APD-157; bis 5.6.0 im Aufruf von measure): mit frameCheck zuerst ‚läuft eine
+// Animation?‘ – dann nur { running } zurück, gemessen wird nichts; sonst alle Messungen in diesem einen Aufruf (dasselbe Bild), dazu die Quelltexte
+// der übrigen Messungen (MEASURE_SOURCES) in res.extra. Läuft in der Seite: p.evaluate(measurePage, [skipTargets, MEASURE_SOURCES, frameCheck]).
+export function measurePage([skip, sources, frameCheck]) {
+  if (frameCheck) {
+    const name = e => e ? `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}${e.classList?.length ? '.' + [...e.classList].join('.') : ''}` : 'Seite';
+    const running = document.getAnimations().filter(a => a.playState === 'running' || a.pending).map(a => name(a.effect?.target));
+    if (document.querySelector('.zu-geist')) running.push('Abbild .zu-geist');
+    if (running.length) return { running: [...new Set(running)].slice(0, 4).join(', ') };
+  }
+  const vis = e => { const s = getComputedStyle(e), b = e.getBoundingClientRect();
+    return b.width > 0 && b.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && b.bottom > 0 && b.top < innerHeight && b.right > 0 && b.left < innerWidth; };
+  const onTop = e => { if (document.querySelector('.layer')) return !!e.closest('.menu, .pop');
+    const d = document.querySelector('dialog[open]'); return d ? d.contains(e) : true; };
+  const label = e => Array.from(((e.id ? '#' + e.id + ' ' : '') + (e.getAttribute('aria-label') || e.textContent || e.placeholder || '')).trim().replace(/\s+/g, ' ')).slice(0, 40).join('');
+  const res = { target: [], font: [], contrast: [], quotes: [], menu: [], rules: [] };
+  // Antippflächen: 44 pt Standard; Schaltflächen in Kapseln und Schalter wie bei Apple ab 28 pt.
+  document.querySelectorAll('button, a[href], input:not([type=hidden]):not([type=file]), textarea, select, [role=menuitem]').forEach(e => {
+    if (!vis(e) || !onTop(e)) return;
+    // Bewusste Abweichungen der App (Selektoren), werden nicht gezählt
+    if (skip.some(sel => e.matches(sel))) return;
+    const b = e.getBoundingClientRect(), s = getComputedStyle(e);
+    // Inline-Links: die Antippfläche schließt den (unsichtbaren) Innenabstand ein.
+    let h = s.display === 'inline' ? b.height + parseFloat(s.paddingTop) + parseFloat(s.paddingBottom) : b.height, wd = b.width;
+    // Seit 4.13.0: eine unsichtbare, absolut gesetzte Fläche (::after) gehört zur Antippfläche – so vergrößert iOS kurze Links.
+    const af = getComputedStyle(e, '::after');
+    if (af.content !== 'none' && af.position === 'absolute') { wd = Math.max(wd, parseFloat(af.width) || 0); h = Math.max(h, parseFloat(af.height) || 0); }
+    // seit 4.28.1 (R-2.4): das Suchfeld der niedrigen Leiste (iPhone quer, 32 px) ist eine Kapsel
+    // seit 4.50.0 (APD-85 Teil 4, Testfall-Liste arbeit/APD-85 Teil 4 Testfall-Liste.md V-1 bis V-4): ein Schalter ist, was [switch] oder
+    // role="switch" hat (bzw. die Klasse switch/toggle) – nicht mehr die Größe 51 × 31: gleitet ein Fenster herein, maß ein Schalter knapp darunter
+    const schalter = e.type === 'checkbox' && (e.hasAttribute('switch') || e.getAttribute('role') === 'switch' || /switch|toggle/.test(e.className + e.parentElement.className));
+    const inCap = e.closest('.cap, .grp, .ad-searchfield-navigator') || e.closest('html.phone .pnav .ad-searchfield-box') && matchMedia('(orientation: landscape) and (max-height: 500px)').matches || schalter;
+    const min = inCap ? 28 : 44;
+    // seit 4.38.0 (APD-72): 0,05 px Spielraum – WebKit misst ein gleitendes Fenster (translate, Gerätefaktor 2) mit Rundungsfehlern
+    // (44 × 43,99998 px); unter Volllast fiel die Messung in das Hereingleiten am iPad (ablauf-markierung-menues · webkit, ‚Tag öffnen‘)
+    if (Math.min(wd, h) < min - 0.05) res.target.push(`${e.tagName.toLowerCase()} ‚${label(e)}‘ ${Math.round(wd)}×${Math.round(h)} px (mind. ${min})`);
+  });
+  // Schrift und Kontrast
+  const rgb = c => (c.match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number);
+  const lum = ([r, g, b]) => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
+  const bgOf = e => { for (let x = e; x; x = x.parentElement) { const c = rgb(getComputedStyle(x).backgroundColor); if ((c[3] ?? 1) > .5) return c; } return rgb(getComputedStyle(document.body).backgroundColor); };
+  const root = getComputedStyle(document.documentElement);
+  const accent = rgb(root.getPropertyValue('--accent').trim().replace(/^#(..)(..)(..)$/, (m, a, b, c) => `rgb(${parseInt(a, 16)},${parseInt(b, 16)},${parseInt(c, 16)})`));
+  const warn = rgb(root.getPropertyValue('--warn').trim().replace(/^#(..)(..)(..)$/, (m, a, b, c) => `rgb(${parseInt(a, 16)},${parseInt(b, 16)},${parseInt(c, 16)})`));
+  const same = (a, b) => a.slice(0, 3).every((v, i) => Math.abs(v - b[i]) < 3);
+  const seen = new Set(), mehr = matchMedia('(prefers-contrast: more)').matches;
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let t; (t = w.nextNode());) {
+    const e = t.parentElement, txt = t.textContent.trim().replace(/\s+/g, ' ');
+    if (!e || !txt || seen.has(e)) continue; seen.add(e);
+    if (!vis(e) || !onTop(e) || e.closest('#printout, .rt, script, style, [disabled], .ansage')) continue;
+    if (/[„“]/.test(txt)) res.quotes.push(`‚${txt.slice(0, 40)}‘`);
+    if (/^\p{Extended_Pictographic}/u.test(txt)) continue;
+    const s = getComputedStyle(e), fs = parseFloat(s.fontSize);
+    if (fs < 11) res.font.push(`${fs} px ‚${txt.slice(0, 30)}‘`);
+    const fg = rgb(s.color), bg = bgOf(e), a = fg[3] ?? 1;
+    const mix = [0, 1, 2].map(i => fg[i] * a + bg[i] * (1 - a));
+    const L1 = lum(mix), L2 = lum(bg), cr = (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05);
+    // R-1.9 (seit 4.35.0, APD-43 H3): mit ‚Kontrast erhöhen‘ jeder Text mindestens 4,5 : 1, ohne Ausnahmen
+    const need = mehr ? 4.5 : fs >= 18 || parseInt(s.fontWeight) >= 700 ? 3 : 4.5;
+    // Bewusste Abweichungen: Weiß auf Systemblau, Orange --warn
+    if (!mehr && (same(bg, accent) || same(mix, accent) || same(mix, warn))) continue;
+    if (cr < need) res.contrast.push(`${cr.toFixed(2)} : 1 (mind. ${need}) ${fs} px ‚${txt.slice(0, 30)}‘`);
+  }
+  // R-1.9 (seit 4.35.0, APD-43 H3): mit ‚Kontrast erhöhen‘ auch jedes Icon mindestens 4,5 : 1 zu seinem Hintergrund (gefüllte Flächen
+  // aus ::before zählen mit – Schaltflächen in Kapseln)
+  if (mehr) document.querySelectorAll('svg.ic').forEach(i => {
+    if (!vis(i) || !onTop(i) || i.closest('#printout, .rt, [disabled], .pf:not(.an)')) return;
+    const b = i.closest('button'), vor = b && getComputedStyle(b, '::before'), fl = vor && vor.content !== 'none' && rgb(vor.backgroundColor);
+    const fg = rgb(getComputedStyle(i).color), bg = fl && (fl[3] ?? 1) > .5 ? fl : bgOf(i), a = fg[3] ?? 1;
+    const mix = [0, 1, 2].map(k => fg[k] * a + bg[k] * (1 - a)), L1 = lum(mix), L2 = lum(bg), cr = (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05);
+    if (cr < 4.5) res.contrast.push(`${cr.toFixed(2)} : 1 (mind. 4.5, Icon) ‚${label(b || i.parentElement)}‘`);
+  });
+  // Menüs: Löschen (rot) steht am Ende
+  document.querySelectorAll('.menu').forEach(m => {
+    const items = [...m.querySelectorAll('.mi')]; const i = items.findIndex(x => x.classList.contains('red'));
+    if (i >= 0 && i !== items.length - 1) res.menu.push(`‚${items[i].textContent.trim()}‘ steht nicht am Ende`);
+    // Wie Apple: keine Linien zwischen einzelnen Punkten
+    if ([...m.querySelectorAll('.mi, .sub')].some(x => parseFloat(getComputedStyle(x).borderBottomWidth) > 0)) res.menu.push('Linie zwischen einzelnen Menüpunkten');
+  });
+  // Regelkatalog (Designrichtlinie allgemein, Abschnitt 17): alle automatisch prüfbaren Regeln
+  const R = (nr, t) => res.rules.push(`${nr} ${t}`);
+  const cs = e => getComputedStyle(e);
+  const phone = document.documentElement.classList.contains('phone');
+  const hex = v => rgb(v.trim().replace(/^#(..)(..)(..)$/, (m, a, b, c) => `rgb(${parseInt(a, 16)},${parseInt(b, 16)},${parseInt(c, 16)})`));
+  const openDlg = [...document.querySelectorAll('dialog')].some(d => d.open);
+  // R-1.4 Nur der Vordergrund reagiert
+  if (openDlg && !document.documentElement.classList.contains('locked')) R('R-1.4', 'Seite hinter dem Fenster nicht gesperrt');
+  document.querySelectorAll('.layer').forEach(l => { if (cs(l).touchAction !== 'none') R('R-1.4', 'Ebene hinter Menü/Sprechblase fängt Wischen nicht ab'); });
+  // R-3.4 Kein Fokus-Rahmen: Textfelder nie (seit 4.35.0, APD-43 K9 – auch nicht Safaris outline: auto), anderes nur bei Bedienung
+  // mit der Tastatur (html.tastatur); ob ein Fenster ohne vorausgewählte Schaltfläche öffnet, prüft checkFokus
+  { const a = document.activeElement, feld = a?.matches?.('input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, [contenteditable]');
+    if (a && a !== document.body && cs(a).outlineStyle !== 'none' && parseFloat(cs(a).outlineWidth) > 0 && (feld || !document.documentElement.classList.contains('tastatur')))
+      R('R-3.4', `${feld ? 'Textfeld' : 'Schaltfläche'} ‚${label(a)}‘ mit Fokus-Rahmen${feld ? '' : ' ohne Tastatur'} (${cs(a).outlineStyle} ${cs(a).outlineWidth})`); }
+  // R-1.8 (seit 4.35.0, APD-43 V1–V4, V6, V11, V13, checkNamen): jedes Bedienelement hat einen Namen, Icons sind aria-hidden;
+  // Fenster mit Titel und Zusatzzeile, Menüknopf ‚öffnet Menü‘ mit offen/zu, Häkchen = ausgewählt, Sprechblase als alertdialog
+  { const text = id => (document.getElementById(id)?.textContent || '').trim();
+    const name = e => (e.getAttribute('aria-label') || '').trim() || (e.getAttribute('aria-labelledby') || '').split(/\s+/).map(text).join(' ').trim()
+      || (e.matches('input, textarea, select') ? [...(e.labels || [])].map(l => l.textContent.trim()).join(' ') || (e.type === 'search' ? e.placeholder : '')
+        : [...e.childNodes].filter(n => n.nodeType === 3 || !n.closest?.('[aria-hidden="true"]')).map(n => n.textContent).join('').trim()) || (e.getAttribute('title') || '').trim();
+    document.querySelectorAll('button, a[href], input:not([type=hidden]):not([type=file]), textarea, select, [role=menuitem], [role=menuitemcheckbox], [role=slider], [role=switch]').forEach(e => {
+      if (!vis(e) || !onTop(e) || e.closest('#printout, .rt, .blatt-geist')) return;
+      if (!name(e)) R('R-1.8', `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : e.classList[0] ? '.' + e.classList[0] : ''} ohne Namen für VoiceOver`);
+      e.querySelectorAll('svg').forEach(g => { if (g.getAttribute('aria-hidden') !== 'true' && !g.querySelector('title')) R('R-1.8', `Icon in ‚${label(e)}‘ nicht aria-hidden (VoiceOver liest es)`); });
+    });
+    document.querySelectorAll('dialog[open]').forEach(d => {
+      if (d.classList.contains('blatt-geist')) return;
+      const n = (d.getAttribute('aria-labelledby') || '').split(/\s+/).map(text).join(' ').trim() || (d.getAttribute('aria-label') || '').trim();
+      if (!n) R('R-1.8', `Fenster #${d.id} ohne Titel für VoiceOver (aria-labelledby)`);
+      const sub = d.querySelector('.dlg-head .sub, .ad-alert-message');
+      if (sub && !(d.getAttribute('aria-describedby') || '').split(/\s+/).includes(sub.id)) R('R-1.8', `Fenster #${d.id}: Zusatzzeile nicht als Beschreibung verknüpft (aria-describedby)`);
+      if (!d.matches(':modal')) R('R-1.4', `Fenster #${d.id} nicht modal – die Seite dahinter ist für VoiceOver und Tastatur erreichbar`);
+    });
+    document.querySelectorAll('.menu').forEach(m => {
+      if (m.getAttribute('role') !== 'menu') R('R-1.8', 'Menü ohne role="menu"');
+      m.querySelectorAll('.mi').forEach(i => {
+        const tick = i.querySelector('.tick');
+        if (tick && (i.getAttribute('role') !== 'menuitemcheckbox' || (i.getAttribute('aria-checked') === 'true') !== !!tick.querySelector('svg'))) R('R-1.8', `Menüpunkt ‚${label(i)}‘: Häkchen und ‚ausgewählt‘ (aria-checked) stimmen nicht überein`);
+        if (i.querySelector('.chev') && (i.getAttribute('aria-haspopup') !== 'menu' || !i.hasAttribute('aria-expanded'))) R('R-1.8', `Menüpunkt ‚${label(i)}‘ mit Untermenü ohne aria-haspopup/aria-expanded`);
+      });
+    });
+    if (document.querySelector('.menu:not(.submenu)') && !document.querySelector('[aria-haspopup="menu"][aria-expanded="true"]:not(.mi)')) R('R-1.8', 'Schaltfläche des offenen Menüs ohne aria-haspopup="menu" und aria-expanded="true"');
+    document.querySelectorAll('.pop').forEach(b => { if (b.getAttribute('role') !== 'alertdialog' || b.getAttribute('aria-modal') !== 'true' || !text(b.getAttribute('aria-labelledby') || '-')) R('R-1.8', 'Sprechblase nicht als alertdialog mit Text als Name (aria-labelledby, aria-modal)'); });
+    // V11: ‚Automatisch gespeichert‘ wird nicht angesagt; V13: die Offline-Meldung ohne role="status" (sie sagt der Ansage-Bereich an)
+    document.querySelectorAll('[aria-live], [role=status], [role=alert]').forEach(l => { if (/gespeichert um/i.test(l.textContent)) R('R-1.8', '‚Automatisch gespeichert‘ wird angesagt (aria-live) – es ist nur im Fensterkopf lesbar'); });
+    if (document.querySelector('.nettoast[role]')) R('R-1.8', 'Offline-Meldung mit eigener Rolle – sie wird über den Ansage-Bereich angesagt');
+    // R-1.4 (V7): bei offenem Menü bzw. offener Sprechblase ist alles daneben gesperrt (inert), nach dem Schließen wieder frei.
+    // Seit 5.0.0 (APD-149/J-5, Durchlass): liegt die Schaltfläche des offenen Menüs in einer Kopfzeile [data-ad-toolbar], ist der Weg vom Elternteil
+    // des Menüs bis zu ihr frei – auf diesem Weg ist jedes andere Kind gesperrt, die Kopfzeile selbst frei. Ohne [data-ad-toolbar] wie bisher.
+    const oben = document.querySelector('.pop') || document.querySelector('.menu');
+    if (oben) {
+      const host = oben.parentElement, quelle = oben.matches('.menu') ? document.querySelector('[aria-haspopup="menu"][aria-expanded="true"]:not(.mi)') : null;
+      const bar = quelle?.closest('[data-ad-toolbar]'), path = new Set();
+      if (bar && host.contains(bar)) for (let e = bar; e && e !== host; e = e.parentElement) path.add(e);
+      const kinder = [host, ...[...path].filter(e => e !== bar)].flatMap(e => [...e.children]).filter(c => !path.has(c));
+      kinder.forEach(c => { if (!c.matches('.menu, .pop, .layer, .ansage, script, style') && !c.closest('[inert]') && c.getClientRects().length) R('R-1.4', `bei offenem ${oben.matches('.pop') ? 'Abfrage' : 'Menü'} ist ${c.id ? '#' + c.id : c.tagName.toLowerCase() + (c.classList[0] ? '.' + c.classList[0] : '')} nicht gesperrt (inert) – VoiceOver und Tastatur erreichen es`); });
+      if (path.size && bar.closest('[inert]')) R('R-1.4', 'Durchlass: die Kopfzeile der Schaltfläche des offenen Menüs ist gesperrt (inert) – ihre anderen Schaltflächen wirken nicht beim ersten Tipp');
+    }
+    else document.querySelectorAll('[inert]').forEach(c => { if (!c.closest('.blatt-geist')) R('R-1.4', `${c.id ? '#' + c.id : c.tagName.toLowerCase()} bleibt nach dem Schließen gesperrt (inert)`); });
+  }
+  // R-1.3 Doppeltippen vergrößert nie
+  if ([...document.querySelectorAll('button, a[href], input, textarea, [role=button]')].some(e => vis(e) && !['manipulation', 'none'].includes(cs(e).touchAction))) R('R-1.3', 'Doppeltippen kann die Ansicht vergrößern');
+  // R-2.1 Leisten bewegen sich nie
+  // Seit 4.27.0 (APD-28): fest heißt position: fixed oder feste Zeile im festen Rahmen (#app fest, die Leiste nicht im Rollbereich).
+  const scroller = e => { for (let x = e.parentElement; x && x !== document.body; x = x.parentElement) if (/auto|scroll/.test(cs(x).overflowY)) return x; return null; };
+  document.querySelectorAll('.nb, .pnav').forEach(b => { if (vis(b) && cs(b).position !== 'fixed' && (scroller(b) || cs(b.parentElement).position !== 'fixed'))
+    R('R-2.1', `Leiste .${b.classList[0]} ist ${cs(b).position} ${scroller(b) ? 'im Rollbereich' : 'ohne festen Rahmen'} statt fest – sie federt mit`); });
+  if (cs(document.documentElement).overscrollBehaviorY !== 'none') R('R-2.1', 'Seite federt am Rand nach');
+  // R-2.4 (seit 4.28.1, APD-36): iPhone quer niedrige Leisten wie iOS – Schaltflächen und Suchfeld in Kopfzeile und Fensterkopf 32 px hoch
+  // (die Kopfzeile damit 32 statt 44 px); hoch die gewohnten 44 px
+  if (phone) {
+    const quer = matchMedia('(orientation: landscape) and (max-height: 500px)').matches;
+    // seit 4.32.0 (R-4.6): Höhe ohne Verkleinerung – hinter dem Blatt weicht die Seite verkleinert zurück
+    document.querySelectorAll('.pnav .grp, .pnav .ad-searchfield-navigator, .pnav > span > .round, .pnav .ad-searchfield-input, #dlg[open] .dlg-head .grp, #dlg[open] .dlg-head .round').forEach(e => {
+      // seit 4.37.0 (R-1.10, L1): hoch wachsen die Leisten mit der Textgröße bis XXXL (44 × --fb, höchstens 60 px), quer nie (L2)
+      const h = e.offsetHeight, soll = quer ? 32 : Math.round(44 * (parseFloat(cs(e).getPropertyValue('--fb')) || 1));
+      if (vis(e) && Math.abs(h - soll) > 1) R('R-2.4', `iPhone ${quer ? 'quer' : 'hoch'}: ${label(e) || '.' + e.classList[0]} in der Leiste ${Math.round(h)} statt ${soll} px hoch`);
+    });
+  }
+  const side = document.getElementById('side');
+  if (side && vis(side)) side.querySelectorAll('.side-head, .bhint').forEach(e => { if (scroller(e)) R('R-2.1', `.${e.classList[0]} liegt im Scrollbereich der Seitenleiste – federt mit`); });
+  // R-5.1 Bezeichnung und Feld gehören zusammen
+  // R-5.1 (seit 4.14.2, P-37/2): Schaltflächen im Schrittkopf bleiben als Gruppe zusammen; passt alles in eine Zeile, steht
+  // es in der Zeile der Überschrift (gemessen mit der Textbreite der Überschrift und den Abständen des Kopfs).
+  // Auch außerhalb des Ausschnitts (die Anordnung hängt nicht vom Scrollen ab) – nur angezeigt muss der Kopf sein.
+  const shown = e => { const b = e.getBoundingClientRect(), s = getComputedStyle(e); return b.width > 0 && b.height > 0 && s.display !== 'none' && s.visibility !== 'hidden'; };
+  document.querySelectorAll('.step-head').forEach(h => {
+    const chips = [...h.querySelectorAll('.head-check')].filter(shown), lab = h.querySelector(':scope > label');
+    if (!shown(h) || !chips.length || !lab) return;
+    const rg = document.createRange(); rg.selectNodeContents(lab);
+    const gap = parseFloat(cs(h).columnGap) || 0, hw = h.clientWidth - parseFloat(cs(h).paddingLeft) - parseFloat(cs(h).paddingRight);
+    const cw = chips.reduce((a, c) => a + c.getBoundingClientRect().width, 0) + gap * (chips.length - 1);
+    const tops = chips.map(c => Math.round(c.getBoundingClientRect().top)), lr = lab.getBoundingClientRect();
+    const zusammen = Math.max(...tops) - Math.min(...tops) < 4, inZeile = tops.every(t => t < lr.bottom - 4);
+    const name = (lab.textContent || '').replace(/^\d+/, '').trim().slice(0, 20);
+    if (!document.documentElement.classList.contains('ts-um') && rg.getBoundingClientRect().width + gap + cw <= hw + 1 && !(zusammen && inZeile)) R('R-5.1', `Schrittkopf ‚${name}‘: Schaltflächen brechen um, obwohl alles in die Zeile der Überschrift passt`);
+    else if (cw <= hw + 1 && !zusammen) R('R-5.1', `Schrittkopf ‚${name}‘: Schaltflächen nicht zusammen in einer Zeile`);
+  });
+  document.querySelectorAll('.dates .dl').forEach(d => { if (vis(d) && !d.parentElement.classList.contains('pair')) R('R-5.1', 'Bezeichnung nicht mit ihrem Feld verbunden'); });
+  // R-6.1 Gelbe Markierung ohne blauen Rand
+  const focus = hex(root.getPropertyValue('--focus'));
+  document.querySelectorAll('tr, .box, .irow, .side-row').forEach(e => { if (vis(e) && same(rgb(cs(e).backgroundColor), focus) && /inset/.test(cs(e).boxShadow)) R('R-6.1', 'gelbe Markierung mit blauem Rand'); });
+  // R-2.2 Titel steht in der Leiste (ohne großen Titel)
+  document.querySelectorAll('.pnav-title').forEach(t => { if (vis(t.parentElement) && !document.querySelector('.ltitle') && cs(t).opacity !== '1') R('R-2.2', 'Titel nicht in der Leiste'); });
+  // R-9.1 (seit 4.34.0, APD-74): Backup-Kachel nur, solange heute kein Backup erstellt wurde und es Einträge gibt; der Fuß steht immer da
+  if (side && vis(side)) {
+    const bh = side.querySelector('.bhint'), two = n => String(n).padStart(2, '0'), d = new Date(), heute = `${two(d.getDate())}.${two(d.getMonth() + 1)}.${d.getFullYear()}`;
+    if (bh && bh.textContent.includes(`Letztes Backup erstellt am ${heute}`)) R('R-9.1', 'Backup-Kachel steht, obwohl heute schon ein Backup erstellt wurde');
+    if (bh && !side.querySelector('.side-row') && !side.querySelector('.ad-searchfield')) R('R-9.1', 'Backup-Kachel steht bei leerer Liste');
+    if (!side.querySelector('.side-foot')) R('R-1.5', 'Fuß der Seitenleiste fehlt (Offline-Zeile nicht möglich)');
+    if (typeof AD.isOffline === 'function' && AD.isOffline() && !vis(side.querySelector('.side-foot .offl'))) R('R-1.5', 'offline, aber die Zeile ‚Offline – …‘ fehlt unten');
+  }
+  if (document.querySelector('.pnav-head') && document.querySelector('.irow') && !document.querySelector('.bnote')) R('R-9.1', 'Backup-Kachel fehlt in der Startliste');
+  // R-4.5 ‚Fenster auf dem iPhone bildschirmbreit‘ (4.32.0 bis 4.71.1, das Blatt) entfällt seit 5.0.0 (APD-151): am iPhone steht das Fenster wie am
+  // iPad in der Mitte – die Breite prüft R-4.8 (masseStile), Lage und Höhe checkSheet (R-4.6)
+  // R-3.2 Nach oben / Ans Ende in einer senkrechten Kapsel
+  document.querySelectorAll('.fab').forEach(f => { if (vis(f) && parseFloat(cs(f).borderTopLeftRadius) < 10) R('R-3.2', 'Nach oben / Ans Ende nicht in einer Kapsel'); });
+  // R-3.2 (seit 4.27.1, APD-33): die Kapsel überdeckt nie Kopf- oder Suchzeile (Leisten und feste Zeilen des Rahmens)
+  document.querySelectorAll('.fab').forEach(f => {
+    const k = f.getBoundingClientRect();
+    if (cs(f).display === 'none' || f.hidden || !k.height) return;
+    new Set([...document.querySelectorAll('.nb, .pnav, #app > :not(.rolle):not(.fab)')]).forEach(l => {
+      const b = l.getBoundingClientRect();
+      if (cs(l).display !== 'none' && b.height && k.top < b.bottom - .5 && k.bottom > b.top + .5 && k.left < b.right - .5 && k.right > b.left + .5)
+        R('R-3.2', `Kapsel Nach oben / Ans Ende überdeckt die Leiste ${l.id ? '#' + l.id : '.' + l.classList[0]} (APD-33)`);
+    });
+  });
+  // R-3.1 (seit 4.25.1, APD-25) Rund ist ein Kreis: runde Schaltflächen und die Markierung (gedrückt, blau gefüllt) bei Icons und
+  // Emojis in Kapseln haben gleiche Breite und Höhe; Text in Kapseln (.txt, Auswahl-Kapsel mit Text) bleibt eine Kapsel.
+  document.querySelectorAll('button').forEach(e => {
+    if (!vis(e)) return;
+    const b = e.getBoundingClientRect();
+    if (cs(e).borderRadius === '50%' && Math.abs(b.width - b.height) >= 0.5) R('R-3.1', `runde Schaltfläche ‚${label(e)}‘ ist kein Kreis (${Math.round(b.width)} × ${Math.round(b.height)} px)`);
+    if (!e.closest('.grp, .ad-searchfield-navigator, .emoji-row .cap') || e.classList.contains('txt')) return;
+    const f = getComputedStyle(e, '::before');
+    if (f.content === 'none' || f.position !== 'absolute') return;
+    const w = /px$/.test(f.width) ? parseFloat(f.width) : b.width - parseFloat(f.left) - parseFloat(f.right);
+    const h = /px$/.test(f.height) ? parseFloat(f.height) : b.height - parseFloat(f.top) - parseFloat(f.bottom);
+    if (Math.abs(w - h) >= 0.5) R('R-3.1', `Markierung von ‚${label(e)}‘ ist kein Kreis (${Math.round(w)} × ${Math.round(h)} px, eiförmig)`);
+  });
+  // R-3.1/R-3.2 (P-115/5): eine Kapsel mit nur einer Icon-Schaltfläche ist oval (48 × 44) – eine einzelne Schaltfläche ist eine runde Schaltfläche (.round)
+  document.querySelectorAll('.grp, .ad-searchfield-navigator').forEach(g => {
+    if (!vis(g)) return;
+    const knoepfe = [...g.querySelectorAll('button')].filter(vis);
+    if (knoepfe.length === 1 && !knoepfe[0].classList.contains('txt')) {
+      const b = g.getBoundingClientRect();
+      R('R-3.1', `Kapsel mit nur einer Schaltfläche ‚${label(knoepfe[0])}‘ ist kein Kreis (${Math.round(b.width)} × ${Math.round(b.height)} px, oval) – einzeln als runde Schaltfläche`);
+    }
+  });
+  // R-3.1 (P-117/1, P-117/F-1): eine Schaltfläche nur mit Icon, die für sich allein steht (nicht in einer Kapsel, einem Menü oder einer Zeile),
+  // ist ein Kreis – gleiche Breite und Höhe, Radius mindestens die halbe Höhe (runde Schaltfläche .round). Vorher sah die Prüfung nur Schaltflächen mit
+  // border-radius 50 % und übersah eine Icon-Schaltfläche in der Kapselform der Grundschaltfläche (Mehr-Schaltfläche der Katalogseite, 66 × 44).
+  document.querySelectorAll('button').forEach(e => {
+    if (!vis(e) || e.textContent.trim() || !e.querySelector('svg, .ic') || e.closest('.grp, .ad-searchfield-navigator, .cap, .fab, .menu, .irow, .side-row, .ad-swipeactions-actions')) return;   // Wischaktionen: Kapseln 66 × 44 (15.4)
+    const b = e.getBoundingClientRect(), r = cs(e).borderTopLeftRadius;
+    const rund = r.endsWith('%') ? parseFloat(r) >= 50 : parseFloat(r) >= Math.min(b.width, b.height) / 2 - .5;
+    if (Math.abs(b.width - b.height) >= 0.5 || !rund) R('R-3.1', `Icon-Schaltfläche ‚${label(e)}‘ ist kein Kreis (${Math.round(b.width)} × ${Math.round(b.height)} px, Radius ${r}) – runde Schaltfläche (.round)`);
+  });
+  // R-1.15 (seit 4.68.1, P-120/F-1; schließt die Schaltflächen-Prüfung von R-3.6 ein, P-117/F-2): Text ist nur in Eingabefeldern und in der Vorschau
+  // der Ausgabe (.rt) wählbar – jeder sichtbare Text sonst: user-select des Elements mit dem Text none (wie safariHalten, safari.mjs: Safari markiert
+  // sonst samt Lupe), bei Schaltflächen auch -webkit-touch-callout none (Callout).
+  const feld = 'input, textarea, [contenteditable="true"], [contenteditable=""], .rt, style, script, template, noscript';
+  const wahlbar = new Set(), tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (tw.nextNode()) {
+    const n = tw.currentNode, e = n.parentElement;
+    if (!n.textContent.trim() || !e || e.closest(feld) || !vis(e)) continue;
+    const r = e.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth || r.width < 2 || r.height < 2) continue;
+    const c = cs(e); if (c.visibility === 'hidden' || +c.opacity === 0) continue;
+    if ((c.webkitUserSelect || c.userSelect) !== 'none') wahlbar.add(e);
+  }
+  [...wahlbar].slice(0, 6).forEach(e => R('R-1.15', `Text ‚${e.textContent.trim().replace(/\s+/g, ' ').slice(0, 30)}‘ (${e.tagName.toLowerCase()}${typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/)[0] : ''}) ist wählbar – Safari markiert ihn beim langen Drücken und zeigt die Lupe`));
+  document.querySelectorAll('button').forEach(e => {
+    if (vis(e) && (cs(e).webkitTouchCallout ?? 'none') !== 'none') R('R-1.15', `langes Drücken auf ‚${label(e)}‘ würde in Safari das Callout zeigen`);
+  });
+  // R-1.3 Eingabefelder mindestens 16 px (sonst vergrößert iOS beim Antippen)
+  document.querySelectorAll('input:not([type=checkbox]):not([type=hidden]):not([type=file]), textarea').forEach(e => { if (vis(e) && parseFloat(cs(e).fontSize) < 16) R('R-1.3', `Eingabefeld ${e.id ? '#' + e.id : ''} unter 16 px – iOS vergrößert beim Antippen`); });
+  // R-2.2 Anzahl unter dem Titel der Liste
+  document.querySelectorAll('.side-head, .pnav-head').forEach(h => { if (vis(h) && !h.querySelector('small')) R('R-2.2', 'Anzahl unter dem Titel fehlt'); });
+  // R-3.2 Schaltflächen und Suchfelder schweben (außer innerhalb von Kapseln, Menüs, Listen und als Link; seit 4.50.0 die getönte Schaltfläche des leeren
+  // Zustands – wie Apple ohne Schatten, 15.23)
+  document.querySelectorAll('button, .ad-searchfield-input').forEach(e => {
+    if (!vis(e) || !onTop(e) || e.closest('.grp, .ad-searchfield-navigator, .cap, .menu, .pop .btns, #side .side-row, .irow, .fab, .ad-searchfield-status, .chips') || e.matches('.link, .mi, .side-row, .irow, .ad-searchfield-clear, .fclear, .fazit-box, [data-day], .leer-knopf')) return;
+    if (cs(e).boxShadow === 'none') R('R-3.2', `Schaltfläche ohne Schatten (schwebt nicht): ‚${label(e)}‘`);
+  });
+  // R-10.1 Keine englischen Systemtexte
+  const ui = [...document.querySelectorAll('button, .pop, dialog[open] .dlg-head, .menu')].filter(vis).map(e => e.textContent).join(' ');
+  const en = ui.match(/\b(OK|Close|Cancel|Done|Delete|Share)\b/);
+  if (en) R('R-10.1', `englischer Text ‚${en[1]}‘`);
+  // R-6.1 Tabellen: Trennlinien zwischen allen Spalten (App-Tabellen)
+  // (seit 4.68.0 ohne Tabellen der Ausgabe – .rt, z. B. die Vorschau-Seite eines gesperrten Reiselogbuchs; für sie gilt R-6.2 unten)
+  document.querySelectorAll('#app table td + td').forEach(td => { if (vis(td) && !td.closest('.rt') && parseFloat(cs(td).borderLeftWidth) === 0) R('R-6.1', 'Tabelle ohne Trennlinie zwischen Spalten'); });
+  // R-5.1 Datumsfelder so breit wie das Datum
+  document.querySelectorAll('input[type=date]').forEach(e => { if (vis(e) && e.getBoundingClientRect().width > 220 * (parseFloat(cs(document.documentElement).getPropertyValue('--f-body')) || 1)) R('R-5.1', `Datumsfeld zu breit (${Math.round(e.getBoundingClientRect().width)} px)`); });
+  // R-5.1 Betragsfelder rechtsbündig
+  document.querySelectorAll('input[inputmode=decimal]').forEach(e => { if (vis(e) && !['right', 'end'].includes(cs(e).textAlign)) R('R-5.1', 'Betragsfeld nicht rechtsbündig'); });
+  // R-6.3 Hängender Einzug
+  document.querySelectorAll('#app .ln').forEach(e => { if (vis(e) && cs(e).display !== 'flex') R('R-6.3', 'Zeile ohne hängenden Einzug'); });
+  // R-6.1 Kasten mit Feldern: Linien waagrecht und senkrecht
+  document.querySelectorAll('.box .kv').forEach(kv => {
+    if (!vis(kv)) return;
+    if (kv.previousElementSibling?.classList.contains('kv') && parseFloat(cs(kv).borderTopWidth) === 0) R('R-6.1', 'keine waagrechte Linie zwischen den Feldern');
+    const k = kv.querySelector('.k'); if (k && !document.documentElement.classList.contains('ts-um') && parseFloat(cs(k).borderRightWidth) === 0) R('R-6.1', 'keine senkrechte Linie zwischen Bezeichnung und Inhalt');
+  });
+  // R-7.1 Zentrale Liste als Kacheln, höchstens ein Eintrag blau
+  document.querySelectorAll('#side .side-row, .ilist.tiles .irow').forEach(e => { if (vis(e) && parseFloat(cs(e).borderTopLeftRadius) < 12) R('R-7.1', 'Eintrag der Liste ist keine Kachel'); });
+  [document.getElementById('side'), document.querySelector('.ilist.tiles')].forEach(l => { if (l && l.querySelectorAll('.current').length > 1) R('R-7.1', 'mehr als ein Eintrag blau'); });
+  // R-7.6 (seit 4.46.0, APD-100) Abschnittsköpfe in der Liste: hat die Liste Köpfe, steht einer auch über der ersten Gruppe; jeder Kopf
+  // hat Einträge unter sich (bei der Suche nur Gruppen mit Treffern), Schrift wie die Überschrift des Kopfs, rollt mit, ist eine
+  // Überschrift und nicht antippbar
+  document.querySelectorAll('#side .side-list').forEach(l => {
+    const ks = [...l.querySelectorAll(':scope > .side-sec')]; if (!ks.length) return;
+    if (!l.firstElementChild?.matches('.side-sec')) R('R-7.6', 'über der ersten Gruppe der Liste fehlt der Kopf');
+    const h = l.closest('#side')?.querySelector('.side-head h2'), f = e => { const c = cs(e); return [c.fontSize, c.fontWeight, c.color, c.fontFamily].join(' | '); };
+    ks.forEach(k => {
+      const n = `‚${k.textContent.trim().slice(0, 20)}‘`;
+      if (!k.nextElementSibling || k.nextElementSibling.matches('.side-sec')) R('R-7.6', `Kopf ${n} ohne Einträge darunter`);
+      if (!vis(k)) return;
+      if (h && f(k) !== f(h)) R('R-7.6', `Kopf ${n} nicht wie die Überschrift des Kopfs (${f(k)} statt ${f(h)})`);
+      if (/sticky|fixed/.test(cs(k).position)) R('R-7.6', `Kopf ${n} haftet (rollt nicht mit)`);
+      if (!/^H[1-6]$/.test(k.tagName) && k.getAttribute('role') !== 'heading') R('R-7.6', `Kopf ${n} ist keine Überschrift`);
+      if (k.closest('button, a[href], [data-id]') || k.matches('[onclick], [tabindex]')) R('R-7.6', `Kopf ${n} ist antippbar`);
+    });
+  });
+  // R-7.7 (seit 4.50.0, APD-30, Designrichtlinie 15.23; Testfall-Liste arbeit/APD-30 Testfall-Liste.md): leerer Zustand – Symbol für VoiceOver
+  // verborgen, Titel als Überschrift, höchstens eine Schaltfläche, mittig in seinem Bereich; bei der Suche ‚Keine Treffer für ‚…‘‘ mit dem Begriff; in der
+  // Seitenleiste neben dem Inhalt (iPad-Aufbau) nur Symbol und Titel (außer der Suche); kein Hinweis der alten Art mehr (.emptymain, .side-empty, .empty-note)
+  document.querySelectorAll('.leer').forEach(l => {
+    if (!vis(l)) return;
+    const h = l.querySelector(':scope > h1, :scope > h2, :scope > h3, :scope > h4'), n = `‚${(h?.textContent || l.textContent).trim().slice(0, 30)}‘`;
+    const sym = l.querySelector(':scope > svg');
+    if (!sym || sym.getAttribute('aria-hidden') !== 'true') R('R-7.7', `leerer Zustand ${n}: Symbol fehlt oder ist für VoiceOver nicht verborgen`);
+    if (!h) R('R-7.7', `leerer Zustand ${n}: der Titel ist keine Überschrift`);
+    if (l.querySelectorAll(':scope > button').length > 1) R('R-7.7', `leerer Zustand ${n}: mehr als eine Schaltfläche`);
+    if (l.matches('.suche') && !/^Keine Treffer für ‚.+‘$/s.test(h?.textContent.trim() || '')) R('R-7.7', `leerer Zustand ${n}: bei der Suche ‚Keine Treffer für ‚Begriff‘‘`);
+    const lb = l.getBoundingClientRect(), pe = l.parentElement, pb = pe.getBoundingClientRect(), pc = cs(pe);
+    const mitte = (pb.left + parseFloat(pc.paddingLeft) + pb.right - parseFloat(pc.paddingRight)) / 2;
+    const sb = sym?.getBoundingClientRect();
+    if (Math.abs(lb.left + lb.width / 2 - mitte) > 4 || (sb && Math.abs(sb.left + sb.width / 2 - mitte) > 4) || cs(l).textAlign !== 'center')
+      R('R-7.7', `leerer Zustand ${n} steht nicht mittig in seinem Bereich`);
+    // seit 4.50.1 (APD-111, Usertest P-92/4 und P-92/5): Symbol (36 pt) und Titel (17 pt halbfett) überall gleich groß – im Inhalt, in der
+    // Startliste und in der Seitenleiste; beide wachsen mit der Textgröße (--f-headline, --t-headline)
+    const rs = cs(document.documentElement), fH = parseFloat(rs.getPropertyValue('--f-headline')) || 1, tH = parseFloat(rs.getPropertyValue('--t-headline')) || 17;
+    const sw = sym ? parseFloat(cs(sym).width) : 0;   // berechnete Breite: das Blatt am iPhone verkleinert die Seite dahinter (R-4.6)
+    if (sym && Math.abs(sw - 36 * fH) > 1) R('R-7.7', `leerer Zustand ${n}: Symbol ${Math.round(sw)} px statt ${Math.round(36 * fH)} (36 pt, überall gleich groß)`);
+    if (h && (Math.abs(parseFloat(cs(h).fontSize) - tH) > 0.5 || +cs(h).fontWeight !== 600)) R('R-7.7', `leerer Zustand ${n}: Titel ${cs(h).fontSize} ${cs(h).fontWeight} statt ${tH}px 600 (17 pt halbfett, überall gleich groß)`);
+    if (l.closest('#side') && !document.documentElement.classList.contains('phone') && !l.matches('.suche') && l.querySelector(':scope > p, :scope > button'))
+      R('R-7.7', `leerer Zustand ${n} in der Seitenleiste neben dem Inhalt: nur Symbol und Titel (Satz und Schaltfläche stehen rechts)`);
+  });
+  document.querySelectorAll('.emptymain, .side-empty, .empty-note').forEach(e => { if (vis(e)) R('R-7.7', `leerer Bereich mit grauem Hinweis ‚${e.textContent.trim().slice(0, 30)}‘ statt des leeren Zustands (15.23)`); });
+  // R-1.1 Aktionen und Suche oben – unten nur feste Hinweise
+  document.querySelectorAll('.bbar').forEach(b => { if (!vis(b)) return; if ([...b.querySelectorAll('button')].some(x => !x.closest('.bnote')) || b.querySelector('.searchbox, .ad-searchfield')) R('R-1.1', 'Aktion oder Suche in der unteren Leiste statt oben in der Kapsel'); });
+  // R-1.2 Darstellung folgt dem Gerät
+  try { if (typeof db !== 'undefined' && db.settings?.appearance === 'auto') { const want = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; if (document.documentElement.dataset.theme !== want) R('R-1.2', 'Darstellung folgt nicht dem Gerät'); } } catch (e) {}
+  // R-1.2 (seit 4.43.0, APD-92): ‚Darstellung‘ nur im Mehr-Menü der Seitenleiste (iPhone: Startliste), nie im Menü eines Eintrags
+  document.querySelectorAll('.menu:not(.submenu)').forEach(m => { if (!vis(m) || ![...m.querySelectorAll('.mi')].some(b => /^Darstellung/.test(b.textContent.trim()))) return;
+    const a = document.querySelector('button[aria-haspopup="menu"][aria-expanded="true"]');
+    if (!a?.closest('#side')) R('R-1.2', `‚Darstellung‘ im Menü ${a ? `‚${a.getAttribute('aria-label') || a.id}‘ ` : ''}außerhalb der Seitenleiste – gehört ins Mehr-Menü der Seitenleiste`); });
+  // R-10.1 Teilen nur als Icon
+  document.querySelectorAll('button').forEach(b => { if (vis(b) && b.querySelector('svg') && /teilen|share/i.test(b.getAttribute('aria-label') || '') && b.textContent.trim()) R('R-10.1', 'Teilen mit Text'); });
+  // R-1.1 Gleiche Funktion = gleicher Baustein: die Kacheln laufen unter der Backup-Kachel durch (iPad wie iPhone)
+  document.querySelectorAll('.side-foot').forEach(f => { const l = f.parentElement.querySelector('.side-list');
+    if (vis(f) && l && l.getBoundingClientRect().bottom < f.getBoundingClientRect().bottom - 2) R('R-1.1', 'Liste endet über der Backup-Kachel (starre Begrenzung statt durchlaufen)'); });
+  // R-4.3 Abfrage mit mehreren Wegen: empfohlene Aktion blau zuerst, zerstörende rot, Abbrechen zuletzt
+  document.querySelectorAll('.pop .btns').forEach(g => { const bs = [...g.querySelectorAll('button')]; if (bs.length < 3 || !vis(g)) return;
+    if (!bs[0].classList.contains('primary')) R('R-4.3', 'empfohlene Aktion nicht blau gefüllt an erster Stelle');
+    if (!/Abbrechen|Weiter bearbeiten/.test(bs[bs.length - 1].textContent)) R('R-4.3', '‚Abbrechen‘ nicht zuletzt');
+    bs.slice(1, -1).forEach(b => { if (/Ersetzen|löschen|Löschen/.test(b.textContent) && !b.classList.contains('danger-text')) R('R-4.3', `zerstörende Aktion ‚${b.textContent}‘ nicht in roter Schrift`); }); });
+  // R-4.5 Menü, Sprechblase und Fenster passen ganz auf den Bildschirm (sonst wären Schaltflächen unerreichbar)
+  document.querySelectorAll('.pop, .menu, dialog[open]').forEach(e => { const b = e.getBoundingClientRect(); if (!b.width || !b.height) return;
+    if (b.top < -1 || b.left < -1 || b.bottom > innerHeight + 1 || b.right > innerWidth + 1) R('R-4.5', `${e.classList[0] || e.tagName.toLowerCase()} ragt über den Bildschirm hinaus (${Math.round(b.top)}–${Math.round(b.bottom)} von ${innerHeight} px)`); });
+  // R-3.3 (seit 4.12.0): blau gefüllt nur die Hauptaktion – höchstens eine je Fenster bzw. Sprechblase.
+  document.querySelectorAll('dialog[open], .pop').forEach(d => { const n = [...d.querySelectorAll('button.primary')].filter(vis).length;
+    if (n > 1) R('R-3.3', `${n} blau gefüllte Schaltflächen in einem ${d.tagName === 'DIALOG' ? 'Fenster' : 'Abfrage'} – höchstens eine Hauptaktion`); });
+  // R-5.4 (seit 4.12.0): Auswahl-Kapsel – wischbar mit Verlauf am Rand; die Markierung ändert die Breite nicht.
+  // Seit 4.33.0 (APD-75 K1–K5, K8, K15): im freien Rand ein kleiner Pfeil (chevron, 14 px, --muted, 9 px vom Rand, nur Anzeige,
+  // aria-hidden) genau dann, wenn es auf seiner Seite weitergeht – passt alles, weder Verlauf noch Pfeil.
+  // Seit 4.40.0 (APD-86, Testfall-Liste arbeit/APD-86 Testfall-Liste.md W10, W11): ebenso die Wischzeile .weiter (eine Zeile Text), und
+  // jeder andere sichtbare Bereich bis etwa zwei Zeilen Höhe, der seitlich überläuft und wischt, ist ein Fehler – er zeigt nicht, wo es
+  // weitergeht. Flächen (Vorschau, Tabellen) sind höher und bleiben frei; sie zeigen ihren Rand selbst.
+  const wisch = [...document.querySelectorAll('.cap .scroll, .weiter > .scroll')];
+  document.querySelectorAll('body *').forEach(e => { if (wisch.includes(e) || !/auto|scroll/.test(cs(e).overflowX) || e.scrollWidth <= e.clientWidth + 2) return;
+    if (!vis(e) || !onTop(e) || e.clientHeight > 2.5 * (parseFloat(cs(e).lineHeight) || 1.3 * parseFloat(cs(e).fontSize)) || e.matches('input, textarea, select')) return;
+    R('R-5.4', `seitlich wischbar ohne Verlauf und Pfeil am Rand (${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}${e.classList[0] ? '.' + e.classList[0] : ''}: ‚${label(e)}‘) – Wischzeile .weiter bzw. Auswahl-Kapsel verwenden`); });
+  wisch.forEach(s => { if (!vis(s) || !onTop(s)) return;
+    const name = s.closest('.cap') ? 'Auswahl-Kapsel' : 'Wischzeile';
+    const more = s.scrollLeft + s.clientWidth < s.scrollWidth - 2, mask = (cs(s).maskImage || cs(s).webkitMaskImage || 'none');
+    if (more && mask === 'none') R('R-5.4', `${name} geht rechts weiter, aber ohne Verlauf am Rand`);
+    const cap = s.parentElement, kr = cap.getBoundingClientRect(), weiter = { l: s.scrollLeft > 2, r: more };
+    if (!weiter.l && !weiter.r && mask !== 'none') R('R-5.4', `${name} passt ganz, hat aber einen Verlauf am Rand`);
+    for (const seite of ['l', 'r']) { const f = cap.querySelector(`:scope > .pf.${seite}`), wo = seite === 'l' ? 'links' : 'rechts';
+      if (!f) { R('R-5.4', `${name} ohne Pfeil ${wo}`); continue; }
+      if (f.classList.contains('an') !== weiter[seite]) R('R-5.4', `Pfeil ${wo} ${weiter[seite] ? 'fehlt, obwohl es weitergeht' : 'steht, obwohl dort das Ende erreicht ist'}`);
+      const fr = f.getBoundingClientRect(), rand = seite === 'l' ? fr.left - kr.left : kr.right - fr.right;
+      if (Math.abs(fr.width - 14) > 0.5 || Math.abs(rand - 9) > 1 || Math.abs((fr.top + fr.bottom) / 2 - (kr.top + kr.bottom) / 2) > 1) R('R-5.4', `Pfeil ${wo} nicht 14 px groß, 9 px vom Rand, mittig (${Math.round(fr.width)} px, Rand ${Math.round(rand)} px)`);
+      if (cs(f).pointerEvents !== 'none' || f.getAttribute('aria-hidden') !== 'true') R('R-5.4', `Pfeil ${wo} ist nicht nur Anzeige (pointer-events ${cs(f).pointerEvents}, aria-hidden ${f.getAttribute('aria-hidden')})`);
+      const muted = (() => { const x = document.createElement('i'); x.style.color = 'var(--muted)'; cap.append(x); const c = cs(x).color; x.remove(); return c; })();
+      if (cs(f).color !== muted) R('R-5.4', `Pfeil ${wo} nicht in --muted (${cs(f).color} statt ${muted})`); }
+    s.querySelectorAll('button[aria-pressed]').forEach(b => { const was = b.getAttribute('aria-pressed'), w0 = b.getBoundingClientRect().width;
+      b.setAttribute('aria-pressed', was === 'true' ? 'false' : 'true'); const w1 = b.getBoundingClientRect().width; b.setAttribute('aria-pressed', was);
+      if (Math.abs(w1 - w0) > 0.5) R('R-5.4', `Auswahl ‚${label(b)}‘ ändert beim Wählen ihre Breite (${Math.round(w0)} → ${Math.round(w1)} px)`); }); });
+  // R-6.1 (seit 4.12.0): Zebra je Tabellenzeile auch in den Tabellen der App – eine Tabellenzeile sind alle Zeilen unter einer
+  // zusammengefassten bzw. leeren ersten Zelle; sie ist einheitlich gefärbt, weiß und grau wechseln sich ab. Gelb markierte
+  // Zeilen (--focus) zählen nicht.
+  document.querySelectorAll('#app table').forEach(t => { if (!vis(t) || t.closest('.rt')) return;   // Ausgabe (.rt): R-6.2
+    const bgc = c => { const own = cs(c).backgroundColor; return own !== 'rgba(0, 0, 0, 0)' ? own : cs(c.parentElement).backgroundColor; };
+    const units = []; let cover = 0;
+    for (const r of t.querySelectorAll('tbody tr')) { if (!r.getClientRects().length) continue;
+      if (cover > 0) { cover--; units[units.length - 1].push(r); continue; }
+      if (units.length && !r.cells[0]?.textContent.trim()) { units[units.length - 1].push(r); continue; }
+      units.push([r]); cover = (+r.cells[0]?.getAttribute('rowspan') || 1) - 1; }
+    const col = units.map(u => [...new Set(u.flatMap(r => [...r.cells].map(bgc)).filter(c => !same(rgb(c), focus)))]);
+    col.forEach((c, k) => { if (c.length > 1) R('R-6.1', `Tabellenzeile ${k + 1} nicht einheitlich gefärbt – Zebra gilt für die ganze Tabellenzeile`);
+      else if (k && c.length === 1 && col[k - 1].length === 1 && c[0] === col[k - 1][0]) R('R-6.1', `Tabellenzeilen ${k} und ${k + 1} gleich gefärbt – weiß und grau wechseln sich ab`); }); });
+  // R-6.2 (seit 4.11.3): Tabellen in Ausgaben, Vorschauen und Berichten = Mustertabelle der Ausgabe (outputCss in ui.js).
+  // Verglichen wird Eigenschaft für Eigenschaft mit einer unsichtbar aufgebauten Mustertabelle: Schrift, Kopf (Farbe,
+  // Schriftstärke, Rand), Linien (überall gleich stark), Innenabstände, jede zweite Zeile grau.
+  const grids = [...document.querySelectorAll('.rt table.grid, .sync-report table.grid')].filter(vis);
+  if (grids.length && typeof AD.outputCss === 'function') {
+    const ref = document.createElement('div'); ref.className = 'r52ref'; ref.style.cssText = 'position:absolute;left:-9999px;top:0;width:600px';
+    ref.innerHTML = `<style>${AD.outputCss('.r52ref')}</style><table class="grid"><thead><tr><th>K</th><th>K</th></tr></thead><tbody><tr><td>a</td><td>b</td></tr><tr><td>c</td><td>d</td></tr></tbody></table>`;
+    document.body.append(ref);
+    const pick = (e, ks) => e ? ks.map(k => cs(e)[k]).join(' | ') : '–';
+    // seit 4.57.0 (RLB-120/B-7): auch der Verlauf des Kopfs (background-image); die Mustertabelle selbst hat ihn von oben Weiß nach unten #d9d9d9
+    const head = ['backgroundColor', 'backgroundImage', 'fontWeight', 'borderTopColor', 'borderTopWidth', 'paddingTop', 'paddingLeft', 'fontSize', 'fontFamily'];
+    const kopfBild = cs(ref.querySelector('thead th')).backgroundImage;
+    if (!/^linear-gradient\((to bottom, )?rgb\(255, 255, 255\) 0%, rgb\(255, 255, 255\) 25%, .*rgb\(217, 217, 217\) 100%\)$/.test(kopfBild)) R('R-6.2', `Mustertabelle: Kopf ohne Kopfverlauf von oben Weiß nach unten #d9d9d9 (${kopfBild.slice(0, 60)}) – RLB-120/B-7`);
+    const cell = ['borderTopWidth', 'borderTopColor', 'paddingTop', 'paddingLeft', 'fontSize', 'fontFamily', 'verticalAlign'];
+    const want = { head: pick(ref.querySelector('thead th'), head), cell: pick(ref.querySelector('tbody tr:first-child td'), cell),
+      odd: cs(ref.querySelector('tbody tr:nth-child(1)')).backgroundColor, even: cs(ref.querySelector('tbody tr:nth-child(2)')).backgroundColor };
+    ref.remove();
+    grids.forEach(t => {
+      const name = t.closest('.sync-report') ? 'Bericht' : 'Ausgabe';
+      if (pick(t.querySelector('thead th'), head) !== want.head) R('R-6.2', `${name}: Tabellenkopf anders als die Mustertabelle (${pick(t.querySelector('thead th'), head)})`);
+      const td = [...t.querySelectorAll('tbody td')].find(c => !c.closest('tr').querySelector('th'));
+      if (td && pick(td, cell) !== want.cell) R('R-6.2', `${name}: Zellen anders als die Mustertabelle (${pick(td, cell)})`);
+      const widths = new Set();
+      t.querySelectorAll('th, td').forEach(c => { const x = cs(c); for (const side of ['Top', 'Right', 'Bottom', 'Left']) { const w = parseFloat(x[`border${side}Width`]); if (w) widths.add(w); } });
+      t.querySelectorAll('tbody').forEach(b => { const w = parseFloat(cs(b).borderTopWidth); if (w) widths.add(w); });
+      if (widths.size > 1) R('R-6.2', `${name}: verschiedene Linienstärken (${[...widths].join(', ')} px) – wie die Mustertabelle überall gleich`);
+      // Datenzellen nur weiß oder grau wie die Mustertabelle; ab zwei Zeilen bzw. Tagen kommen beide vor (Zebra).
+      const bg = c => { const own = cs(c).backgroundColor; return own !== 'rgba(0, 0, 0, 0)' ? own : cs(c.parentElement).backgroundColor; };
+      const white = want.odd === 'rgba(0, 0, 0, 0)' ? ['rgba(0, 0, 0, 0)', 'rgb(255, 255, 255)'] : [want.odd];
+      const tds = [...t.querySelectorAll('tbody td')], colors = new Set(tds.map(bg).map(c => white.includes(c) ? 'weiß' : c === want.even ? 'grau' : c));
+      [...colors].filter(c => c !== 'weiß' && c !== 'grau').forEach(c => R('R-6.2', `${name}: Zeilenfarbe ${c} nicht wie die Mustertabelle`));
+      // Zebra gilt für die ganze Tabellenzeile (allgemeiner Standard): alle Zellen einer Zeile gleich, keine zusammengefasste
+      // Zelle über verschieden gefärbte Zeilen.
+      t.querySelectorAll('tbody [rowspan]').forEach(x => { const n = +x.getAttribute('rowspan'); if (n > 1) { const r0 = x.parentElement, rows = [...r0.parentElement.children], i0 = rows.indexOf(r0);
+        if (new Set(rows.slice(i0, i0 + n).map(r => cs(r).backgroundColor === 'rgba(0, 0, 0, 0)' ? bg(r.querySelector('td') || r) : cs(r).backgroundColor)).size > 1) R('R-6.2', `${name}: zusammengefasste Zelle über weiße und graue Zeilen – Zebra gilt für die ganze Zeile`); } });
+      // Tabellenzeilen zählen (seit 4.11.4): eine Zeile beginnt dort, wo die erste Spalte einen Inhalt hat und nicht von einer
+      // zusammengefassten Zelle darüber bedeckt ist – zusammengefasste Zellen in der ersten Spalte gelten als eine Tabellenzeile.
+      const trs = [...t.querySelectorAll('tbody tr')], units = []; let cover = 0;
+      // Eine leere erste Zelle setzt die Zeile darüber fort (wirkt wie zusammengefasst).
+      for (const r of trs) { if (cover > 0) { cover--; units[units.length - 1].push(r); continue; }
+        if (units.length && !r.cells[0]?.textContent.trim()) { units[units.length - 1].push(r); continue; }
+        units.push([r]); cover = (+r.cells[0]?.getAttribute('rowspan') || 1) - 1; }
+      if (units.length >= 2 && !colors.has('grau')) R('R-6.2', `${name}: keine grauen Zeilen wie die Mustertabelle (jede zweite Zeile grau)`);
+      // Alle Zellen einer Tabellenzeile in derselben Farbe wie ihre erste Spalte; die Farben wechseln von Zeile zu Zeile.
+      const unitColor = u => new Set(u.flatMap(r => [...r.cells].map(bg)));
+      units.forEach((u, k) => { const c = unitColor(u);
+        if (c.size > 1) R('R-6.2', `${name}: Tabellenzeile ${k + 1} nicht einheitlich gefärbt – alle Zellen wie die erste Spalte`);
+        if (k && c.size === 1 && [...c][0] === [...unitColor(units[k - 1])][0]) R('R-6.2', `${name}: Tabellenzeilen ${k} und ${k + 1} gleich gefärbt – weiß und grau wechseln sich ab`); });
+    });
+  }
+  // R-6.3 Kein Text ragt über Zelle oder Kachel hinaus – zu lange Wörter brechen im Wort um
+  // Seit 4.11.2: jede Tabellenzelle überall – auch in Fenstern, Vorschauen und Berichten (vorher nur #app).
+  document.querySelectorAll('td, th, #app dd, #app .box, .box .kv .v, .box .ln, .irow, .side-row, .bhint, .bnote, .ad-alert-message, .pop p, .fazit-box').forEach(e => {
+    if (!vis(e) || e.closest('#printout') || cs(e).textOverflow === 'ellipsis') return;
+    const right = e.getBoundingClientRect().right;
+    if (e.scrollWidth > e.clientWidth + 1 || [...e.querySelectorAll('*')].some(c => vis(c) && c.getBoundingClientRect().right > right + 1)) R('R-6.3', `Text ragt über ${e.tagName.toLowerCase()}${e.classList[0] ? '.' + e.classList[0] : ''} hinaus: ‚${label(e)}‘`);
+  });
+  document.querySelectorAll('#app table').forEach(t => { if (vis(t) && !t.closest('.rt') && t.offsetWidth > t.parentElement.clientWidth + 1 && !/auto|scroll/.test(cs(t.parentElement).overflowX)) R('R-6.3', `Tabelle breiter als ihr Platz (${t.offsetWidth} statt ${t.parentElement.clientWidth} px)`); });
+  if (document.documentElement.scrollWidth > innerWidth + 1) R('R-6.3', 'Seite breiter als der Bildschirm');
+  // seit 4.45.0 (R-6.6, APD-97): im iPad-Aufbau zeigt ein Inhalt unter 700 px (z. B. hoch neben der Seitenleiste) keine Tabelle, sondern Kästen
+  { const a = document.querySelector('#app'); if (a && vis(a) && !document.documentElement.classList.contains('phone') && a.clientWidth < 700)
+    document.querySelectorAll('#app table').forEach(t => { if (vis(t) && !t.closest('.rt, dialog')) R('R-6.6', `Tabelle im schmalen Inhalt (${a.clientWidth} px) statt Kästen: ${t.tagName.toLowerCase()}${t.classList[0] ? '.' + t.classList[0] : ''}`); }); }
+  // seit 4.37.0 (R-1.10): auch der Rollbereich wird nie breiter – sonst gehört ihm das waagrechte Wischen (Navigation, R-7.5)
+  document.querySelectorAll('#app > .rolle, #side .side-list').forEach(r => { if (vis(r) && r.scrollWidth > r.clientWidth + 1) R('R-6.3', `Inhalt breiter als sein Rollbereich (${r.scrollWidth} statt ${r.clientWidth} px)`); });
+  // R-1.10 (seit 4.37.0, APD-43 Teil 2, P2 Punkt 1, G4, G6): keine Schrift und keine Zeilenhöhe in px in den Stilen (außer Ausgabe .rt und
+  // Druck; html trägt den Rückfall der Grundgröße) – jede Größe ist ein Textstil (--t-…) oder wächst mit seinem Faktor. Einmal je Seite.
+  if (!window.__textStile) {
+    window.__textStile = true;
+    const geh = (regeln, druck) => { for (const r of regeln) {
+      if (r.cssRules && !r.selectorText) { geh(r.cssRules, druck || /print/.test(r.media?.mediaText || r.conditionText || '')); continue; }
+      if (!r.style || druck || r.selectorText === 'html' || /\.rt\b|#printout/.test(r.selectorText || '')) continue;
+      for (const [eig, wort] of [['font-size', 'Schrift'], ['line-height', 'Zeilenhöhe'], ['font', 'Schrift']]) {
+        const v = r.style.getPropertyValue(eig); if (/\dpx/.test(v) && !/var\(/.test(v)) R('R-1.10', `${wort} in px: ${r.selectorText} { ${eig}: ${v} }`); }
+    } };
+    for (const sh of document.styleSheets) { try { geh(sh.cssRules, false); } catch {} }
+  }
+  // Grundregel ‚nichts überlappt‘ (seit 4.37.0, APD-43 Teil 2, P2 Punkt 5) in jeder Textgröße: die Zeilen eines Textes liegen nicht
+  // übereinander (Zeilenhöhe mindestens die Schriftgröße), Schaltflächen derselben Ebene schneiden sich nicht (sichtbarer Teil gemessen).
+  const zeilenGemeldet = new Set();
+  document.querySelectorAll('button, label, h1, h2, h3, b, small, p, .t, td, th, .nb-title, .pnav-title').forEach(e => {
+    if (!vis(e) || !onTop(e) || !e.textContent.trim() || e.closest('#printout, .rt')) return;
+    const c = cs(e), lh = parseFloat(c.lineHeight), fs = parseFloat(c.fontSize), k = e.tagName + '.' + e.classList[0];
+    if (lh && lh < fs * .95 && !zeilenGemeldet.has(k)) { zeilenGemeldet.add(k); R('R-1.10', `Zeilen überlappen: ${e.tagName.toLowerCase()}${e.classList[0] ? '.' + e.classList[0] : ''} ‚${label(e)}‘ – Zeilenhöhe ${Math.round(lh)} px bei Schrift ${Math.round(fs)} px`); }
+  });
+  const ebene = e => { for (let x = e; x; x = x.parentElement) if (/fixed|sticky|absolute/.test(cs(x).position) || x.matches('dialog, .menu, .pop')) return x; return null; };
+  const sichtbar = e => { let b = e.getBoundingClientRect(), r = { l: b.left, t: b.top, rr: b.right, bb: b.bottom };
+    for (let x = e.parentElement; x && x !== document.documentElement; x = x.parentElement) { const c = cs(x);
+      if (/hidden|auto|scroll|clip/.test(c.overflowX + c.overflowY)) { const a = x.getBoundingClientRect(); r = { l: Math.max(r.l, a.left), t: Math.max(r.t, a.top), rr: Math.min(r.rr, a.right), bb: Math.min(r.bb, a.bottom) }; } }
+    return r; };
+  const knoepfe = [...document.querySelectorAll('button')].filter(b => vis(b) && onTop(b) && !b.matches('.fclear') && +cs(b).opacity > 0 && !b.closest('#printout'));
+  const kb = knoepfe.map(b => b.getBoundingClientRect());
+  for (let i = 0; i < knoepfe.length; i++) for (let j = i + 1; j < knoepfe.length; j++) {
+    const a = kb[i], b = kb[j];
+    if (Math.min(a.right, b.right) - Math.max(a.left, b.left) < 2 || Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) < 2) continue;
+    const x = knoepfe[i], y = knoepfe[j];
+    if (x.contains(y) || y.contains(x) || ebene(x) !== ebene(y)) continue;
+    const sa = sichtbar(x), sb = sichtbar(y);
+    if (Math.min(sa.rr, sb.rr) - Math.max(sa.l, sb.l) < 2 || Math.min(sa.bb, sb.bb) - Math.max(sa.t, sb.t) < 2) continue;
+    R('R-1.10', `Schaltflächen überlappen: ‚${label(x)}‘ und ‚${label(y)}‘`);
+  }
+  // R-2.1 (seit 4.27.0, APD-28): Die Seite rollt nie, nur der Inhalt – nach jedem Schritt steht das Fenster bei 0.
+  if (Math.round(scrollY) !== 0) R('R-2.1', `Die Seite rollt (scrollY ${Math.round(scrollY)}) – nur der Inhalt darf rollen (Rollbereich .rolle)`);
+  // R-5.7 (seit 4.29.0, APD-63 C4): Schalter sind Safaris eingebauter Schalter (Attribut switch, role="switch" – VoiceOver sagt
+  // ‚Schalter‘). Kennt der Browser ihn nicht (alle Prüfbrowser), ist es unser Schalter 51 × 31; kennt er ihn (html.natsw, hier
+  // nachgebildet), zeichnet ihn Safari selbst (appearance nicht none) in Grün (accent-color = --sw-on).
+  document.querySelectorAll('.check.sw input').forEach(e => {
+    if (!vis(e)) return;
+    const name = label(e.closest('label') || e), root = document.documentElement, nat = root.classList.contains('natsw');
+    if (!e.hasAttribute('switch') || e.getAttribute('role') !== 'switch') R('R-5.7', `Schalter ‚${name}‘ ohne switch und role="switch"`);
+    const b = e.getBoundingClientRect();
+    if (!nat && (Math.round(b.width) !== 51 || Math.round(b.height) !== 31)) R('R-5.7', `Schalter ‚${name}‘ ${Math.round(b.width)} × ${Math.round(b.height)} statt 51 × 31`);
+    const gruen = document.createElement('span'); gruen.style.color = 'var(--sw-on)'; e.parentElement.append(gruen);
+    root.classList.add('natsw');
+    const x = cs(e), soll = cs(gruen).color, ap = x.appearance || x.webkitAppearance, ac = x.accentColor;
+    if (!nat) root.classList.remove('natsw');
+    gruen.remove();
+    if (e.hasAttribute('switch') && (ap === 'none' || ac !== soll)) R('R-5.7', `Schalter ‚${name}‘ mit Safaris Schalter nicht im Systemaussehen (appearance ${ap}, accent-color ${ac} statt ${soll})`);
+  });
+  // R-10.1 (seit 4.12.0): gleiche Aktion = gleiches Icon – Bezeichnung und Icon jeder sichtbaren Schaltfläche, verglichen in report()
+  // seit 4.42.0 (APD-87): die Mehr-Schaltfläche (data-mehr) zeigt offen senkrechte Punkte – das ist dasselbe Icon
+  res.icons = [...document.querySelectorAll('button[aria-label]')].filter(b => vis(b) && b.querySelector('svg.ic')).map(b => [b.getAttribute('aria-label'), b.querySelector('svg.ic').hasAttribute('data-mehr') ? 'ellipsis' : b.querySelector('svg.ic').innerHTML.slice(0, 80)]);
+  // seit 5.7.0 (APD-157): die übrigen Messungen der Grundregeln im selben Aufruf (bis 5.6.0 je ein eigener)
+  res.extra = sources.map(src => (0, eval)(`(${src})`)());
+  return res;
+}
+
+// Quelltexte der übrigen Messungen der Grundregeln – measurePage führt sie im selben Aufruf aus (APD-157)
+const MEASURE_SOURCES = [bezeichnungen, kastenBezeichnung, kopfVerlauf, masseStile, texteMenues].map(f => f.toString());
+
+// frameCheck (seit 5.7.0, APD-157/T-4): false schaltet in measure() die Prüfung ‚im selben Bild keine Animation‘ ab – nur für die Gegenprobe
+// (pruefseite.mjs, checkMeasureAfterSettle; lauf.mjs --gegenprobe pruefseite, Fall noFrameCheck).
+export function createCheck({ skipTargets = [], frameCheck = true } = {}) {
 const found = new Map(), icons = new Map();
   let rotating = false;
   const note = (kind, text, where) => {
@@ -581,526 +1105,36 @@ const found = new Map(), icons = new Map();
   };
   // Misst die sichtbare, oberste Ebene (Menü/Sprechblase, sonst offenes Fenster, sonst Seite).
   // schnell (seit 4.13.0): nur messen, nicht drehen – für die Grundregeln nach jedem Schritt eines Ablauf-Tests (pruefe.mjs).
-  async function measure(p, where, { schnell = false } = {}) {
+  // beforeMeasure (seit 5.7.0, nur für den Nachweis APD-157/T-3): läuft vor jedem Messen nach ‚ruhig‘ – so beginnt eine Bewegung genau in der Lücke
+  // zwischen ruhe() und dem Messen, ohne Last und ohne feste Zeit.
+  async function measure(p, where, { schnell = false, beforeMeasure = null } = {}) {
     // Seit 4.13.0: erst messen, wenn keine Animation mehr läuft (sonst zufällige Funde bei Last, z. B. Titel halb eingeblendet).
     // seit 4.59.3 (APD-85/B-4): ruht die Seite nicht, nur das melden – keine Regelfunde mit Zwischenmaßen
-    const unruhig = await ruhe(p);
-    if (unruhig) { note('Regel', unruhig, where); return; }
-    const r = await p.evaluate(skip => {
-      const vis = e => { const s = getComputedStyle(e), b = e.getBoundingClientRect();
-        return b.width > 0 && b.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && b.bottom > 0 && b.top < innerHeight && b.right > 0 && b.left < innerWidth; };
-      const onTop = e => { if (document.querySelector('.layer')) return !!e.closest('.menu, .pop');
-        const d = document.querySelector('dialog[open]'); return d ? d.contains(e) : true; };
-      const label = e => Array.from(((e.id ? '#' + e.id + ' ' : '') + (e.getAttribute('aria-label') || e.textContent || e.placeholder || '')).trim().replace(/\s+/g, ' ')).slice(0, 40).join('');
-      const res = { target: [], font: [], contrast: [], quotes: [], menu: [], rules: [] };
-      // Antippflächen: 44 pt Standard; Schaltflächen in Kapseln und Schalter wie bei Apple ab 28 pt.
-      document.querySelectorAll('button, a[href], input:not([type=hidden]):not([type=file]), textarea, select, [role=menuitem]').forEach(e => {
-        if (!vis(e) || !onTop(e)) return;
-        // Bewusste Abweichungen der App (Selektoren), werden nicht gezählt
-        if (skip.some(sel => e.matches(sel))) return;
-        const b = e.getBoundingClientRect(), s = getComputedStyle(e);
-        // Inline-Links: die Antippfläche schließt den (unsichtbaren) Innenabstand ein.
-        let h = s.display === 'inline' ? b.height + parseFloat(s.paddingTop) + parseFloat(s.paddingBottom) : b.height, wd = b.width;
-        // Seit 4.13.0: eine unsichtbare, absolut gesetzte Fläche (::after) gehört zur Antippfläche – so vergrößert iOS kurze Links.
-        const af = getComputedStyle(e, '::after');
-        if (af.content !== 'none' && af.position === 'absolute') { wd = Math.max(wd, parseFloat(af.width) || 0); h = Math.max(h, parseFloat(af.height) || 0); }
-        // seit 4.28.1 (R-2.4): das Suchfeld der niedrigen Leiste (iPhone quer, 32 px) ist eine Kapsel
-        // seit 4.50.0 (APD-85 Teil 4, Testfall-Liste arbeit/APD-85 Teil 4 Testfall-Liste.md V-1 bis V-4): ein Schalter ist, was [switch] oder
-        // role="switch" hat (bzw. die Klasse switch/toggle) – nicht mehr die Größe 51 × 31: gleitet ein Fenster herein, maß ein Schalter knapp darunter
-        const schalter = e.type === 'checkbox' && (e.hasAttribute('switch') || e.getAttribute('role') === 'switch' || /switch|toggle/.test(e.className + e.parentElement.className));
-        const inCap = e.closest('.cap, .grp, .ad-searchfield-navigator') || e.closest('html.phone .pnav .ad-searchfield-box') && matchMedia('(orientation: landscape) and (max-height: 500px)').matches || schalter;
-        const min = inCap ? 28 : 44;
-        // seit 4.38.0 (APD-72): 0,05 px Spielraum – WebKit misst ein gleitendes Fenster (translate, Gerätefaktor 2) mit Rundungsfehlern
-        // (44 × 43,99998 px); unter Volllast fiel die Messung in das Hereingleiten am iPad (ablauf-markierung-menues · webkit, ‚Tag öffnen‘)
-        if (Math.min(wd, h) < min - 0.05) res.target.push(`${e.tagName.toLowerCase()} ‚${label(e)}‘ ${Math.round(wd)}×${Math.round(h)} px (mind. ${min})`);
-      });
-      // Schrift und Kontrast
-      const rgb = c => (c.match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number);
-      const lum = ([r, g, b]) => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
-      const bgOf = e => { for (let x = e; x; x = x.parentElement) { const c = rgb(getComputedStyle(x).backgroundColor); if ((c[3] ?? 1) > .5) return c; } return rgb(getComputedStyle(document.body).backgroundColor); };
-      const root = getComputedStyle(document.documentElement);
-      const accent = rgb(root.getPropertyValue('--accent').trim().replace(/^#(..)(..)(..)$/, (m, a, b, c) => `rgb(${parseInt(a, 16)},${parseInt(b, 16)},${parseInt(c, 16)})`));
-      const warn = rgb(root.getPropertyValue('--warn').trim().replace(/^#(..)(..)(..)$/, (m, a, b, c) => `rgb(${parseInt(a, 16)},${parseInt(b, 16)},${parseInt(c, 16)})`));
-      const same = (a, b) => a.slice(0, 3).every((v, i) => Math.abs(v - b[i]) < 3);
-      const seen = new Set(), mehr = matchMedia('(prefers-contrast: more)').matches;
-      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      for (let t; (t = w.nextNode());) {
-        const e = t.parentElement, txt = t.textContent.trim().replace(/\s+/g, ' ');
-        if (!e || !txt || seen.has(e)) continue; seen.add(e);
-        if (!vis(e) || !onTop(e) || e.closest('#printout, .rt, script, style, [disabled], .ansage')) continue;
-        if (/[„“]/.test(txt)) res.quotes.push(`‚${txt.slice(0, 40)}‘`);
-        if (/^\p{Extended_Pictographic}/u.test(txt)) continue;
-        const s = getComputedStyle(e), fs = parseFloat(s.fontSize);
-        if (fs < 11) res.font.push(`${fs} px ‚${txt.slice(0, 30)}‘`);
-        const fg = rgb(s.color), bg = bgOf(e), a = fg[3] ?? 1;
-        const mix = [0, 1, 2].map(i => fg[i] * a + bg[i] * (1 - a));
-        const L1 = lum(mix), L2 = lum(bg), cr = (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05);
-        // R-1.9 (seit 4.35.0, APD-43 H3): mit ‚Kontrast erhöhen‘ jeder Text mindestens 4,5 : 1, ohne Ausnahmen
-        const need = mehr ? 4.5 : fs >= 18 || parseInt(s.fontWeight) >= 700 ? 3 : 4.5;
-        // Bewusste Abweichungen: Weiß auf Systemblau, Orange --warn
-        if (!mehr && (same(bg, accent) || same(mix, accent) || same(mix, warn))) continue;
-        if (cr < need) res.contrast.push(`${cr.toFixed(2)} : 1 (mind. ${need}) ${fs} px ‚${txt.slice(0, 30)}‘`);
+    // seit 5.7.0 (APD-157, APD-147/W-3): ‚ruhig‘ allein genügt nicht – beginnt eine Bewegung erst danach (WebKit verarbeitet einen Klick unter
+    // Volllast spät), maß ein eigener Aufruf ein Zwischenmaß (Mehr-Menü 268 statt 340 px, Einträge 36 statt 46 px: 79 % gewachsen). Deshalb prüft
+    // das Messen im selben Aufruf und damit im selben Bild, dass keine Animation läuft (playState running oder pending) und kein Abbild
+    // (.zu-geist) schrumpft; alle Messungen der Grundregeln laufen in diesem einen Aufruf. Läuft etwas, wartet es erneut auf ruhe() und misst neu,
+    // höchstens 3-mal; danach nur die Meldung ‚Seite nicht zur Ruhe gekommen …‘ statt Regelfunden mit Zwischenmaßen.
+    let r = null;
+    for (let attempt = 1; !r; attempt++) {
+      const unruhig = await ruhe(p);
+      if (unruhig) { note('Regel', unruhig, where); return; }
+      if (beforeMeasure) await beforeMeasure(attempt);
+      r = await p.evaluate(measurePage, [skipTargets, MEASURE_SOURCES, frameCheck]);
+      if (r.running) {
+        if (attempt >= 3) { note('Regel', `Seite nicht zur Ruhe gekommen (beim Messen lief nach ${attempt} Versuchen noch: ${r.running})`, where); return; }
+        r = null;
       }
-      // R-1.9 (seit 4.35.0, APD-43 H3): mit ‚Kontrast erhöhen‘ auch jedes Icon mindestens 4,5 : 1 zu seinem Hintergrund (gefüllte Flächen
-      // aus ::before zählen mit – Schaltflächen in Kapseln)
-      if (mehr) document.querySelectorAll('svg.ic').forEach(i => {
-        if (!vis(i) || !onTop(i) || i.closest('#printout, .rt, [disabled], .pf:not(.an)')) return;
-        const b = i.closest('button'), vor = b && getComputedStyle(b, '::before'), fl = vor && vor.content !== 'none' && rgb(vor.backgroundColor);
-        const fg = rgb(getComputedStyle(i).color), bg = fl && (fl[3] ?? 1) > .5 ? fl : bgOf(i), a = fg[3] ?? 1;
-        const mix = [0, 1, 2].map(k => fg[k] * a + bg[k] * (1 - a)), L1 = lum(mix), L2 = lum(bg), cr = (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05);
-        if (cr < 4.5) res.contrast.push(`${cr.toFixed(2)} : 1 (mind. 4.5, Icon) ‚${label(b || i.parentElement)}‘`);
-      });
-      // Menüs: Löschen (rot) steht am Ende
-      document.querySelectorAll('.menu').forEach(m => {
-        const items = [...m.querySelectorAll('.mi')]; const i = items.findIndex(x => x.classList.contains('red'));
-        if (i >= 0 && i !== items.length - 1) res.menu.push(`‚${items[i].textContent.trim()}‘ steht nicht am Ende`);
-        // Wie Apple: keine Linien zwischen einzelnen Punkten
-        if ([...m.querySelectorAll('.mi, .sub')].some(x => parseFloat(getComputedStyle(x).borderBottomWidth) > 0)) res.menu.push('Linie zwischen einzelnen Menüpunkten');
-      });
-      // Regelkatalog (Designrichtlinie allgemein, Abschnitt 17): alle automatisch prüfbaren Regeln
-      const R = (nr, t) => res.rules.push(`${nr} ${t}`);
-      const cs = e => getComputedStyle(e);
-      const phone = document.documentElement.classList.contains('phone');
-      const hex = v => rgb(v.trim().replace(/^#(..)(..)(..)$/, (m, a, b, c) => `rgb(${parseInt(a, 16)},${parseInt(b, 16)},${parseInt(c, 16)})`));
-      const openDlg = [...document.querySelectorAll('dialog')].some(d => d.open);
-      // R-1.4 Nur der Vordergrund reagiert
-      if (openDlg && !document.documentElement.classList.contains('locked')) R('R-1.4', 'Seite hinter dem Fenster nicht gesperrt');
-      document.querySelectorAll('.layer').forEach(l => { if (cs(l).touchAction !== 'none') R('R-1.4', 'Ebene hinter Menü/Sprechblase fängt Wischen nicht ab'); });
-      // R-3.4 Kein Fokus-Rahmen: Textfelder nie (seit 4.35.0, APD-43 K9 – auch nicht Safaris outline: auto), anderes nur bei Bedienung
-      // mit der Tastatur (html.tastatur); ob ein Fenster ohne vorausgewählte Schaltfläche öffnet, prüft checkFokus
-      { const a = document.activeElement, feld = a?.matches?.('input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, [contenteditable]');
-        if (a && a !== document.body && cs(a).outlineStyle !== 'none' && parseFloat(cs(a).outlineWidth) > 0 && (feld || !document.documentElement.classList.contains('tastatur')))
-          R('R-3.4', `${feld ? 'Textfeld' : 'Schaltfläche'} ‚${label(a)}‘ mit Fokus-Rahmen${feld ? '' : ' ohne Tastatur'} (${cs(a).outlineStyle} ${cs(a).outlineWidth})`); }
-      // R-1.8 (seit 4.35.0, APD-43 V1–V4, V6, V11, V13, checkNamen): jedes Bedienelement hat einen Namen, Icons sind aria-hidden;
-      // Fenster mit Titel und Zusatzzeile, Menüknopf ‚öffnet Menü‘ mit offen/zu, Häkchen = ausgewählt, Sprechblase als alertdialog
-      { const text = id => (document.getElementById(id)?.textContent || '').trim();
-        const name = e => (e.getAttribute('aria-label') || '').trim() || (e.getAttribute('aria-labelledby') || '').split(/\s+/).map(text).join(' ').trim()
-          || (e.matches('input, textarea, select') ? [...(e.labels || [])].map(l => l.textContent.trim()).join(' ') || (e.type === 'search' ? e.placeholder : '')
-            : [...e.childNodes].filter(n => n.nodeType === 3 || !n.closest?.('[aria-hidden="true"]')).map(n => n.textContent).join('').trim()) || (e.getAttribute('title') || '').trim();
-        document.querySelectorAll('button, a[href], input:not([type=hidden]):not([type=file]), textarea, select, [role=menuitem], [role=menuitemcheckbox], [role=slider], [role=switch]').forEach(e => {
-          if (!vis(e) || !onTop(e) || e.closest('#printout, .rt, .blatt-geist')) return;
-          if (!name(e)) R('R-1.8', `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : e.classList[0] ? '.' + e.classList[0] : ''} ohne Namen für VoiceOver`);
-          e.querySelectorAll('svg').forEach(g => { if (g.getAttribute('aria-hidden') !== 'true' && !g.querySelector('title')) R('R-1.8', `Icon in ‚${label(e)}‘ nicht aria-hidden (VoiceOver liest es)`); });
-        });
-        document.querySelectorAll('dialog[open]').forEach(d => {
-          if (d.classList.contains('blatt-geist')) return;
-          const n = (d.getAttribute('aria-labelledby') || '').split(/\s+/).map(text).join(' ').trim() || (d.getAttribute('aria-label') || '').trim();
-          if (!n) R('R-1.8', `Fenster #${d.id} ohne Titel für VoiceOver (aria-labelledby)`);
-          const sub = d.querySelector('.dlg-head .sub, .ad-alert-message');
-          if (sub && !(d.getAttribute('aria-describedby') || '').split(/\s+/).includes(sub.id)) R('R-1.8', `Fenster #${d.id}: Zusatzzeile nicht als Beschreibung verknüpft (aria-describedby)`);
-          if (!d.matches(':modal')) R('R-1.4', `Fenster #${d.id} nicht modal – die Seite dahinter ist für VoiceOver und Tastatur erreichbar`);
-        });
-        document.querySelectorAll('.menu').forEach(m => {
-          if (m.getAttribute('role') !== 'menu') R('R-1.8', 'Menü ohne role="menu"');
-          m.querySelectorAll('.mi').forEach(i => {
-            const tick = i.querySelector('.tick');
-            if (tick && (i.getAttribute('role') !== 'menuitemcheckbox' || (i.getAttribute('aria-checked') === 'true') !== !!tick.querySelector('svg'))) R('R-1.8', `Menüpunkt ‚${label(i)}‘: Häkchen und ‚ausgewählt‘ (aria-checked) stimmen nicht überein`);
-            if (i.querySelector('.chev') && (i.getAttribute('aria-haspopup') !== 'menu' || !i.hasAttribute('aria-expanded'))) R('R-1.8', `Menüpunkt ‚${label(i)}‘ mit Untermenü ohne aria-haspopup/aria-expanded`);
-          });
-        });
-        if (document.querySelector('.menu:not(.submenu)') && !document.querySelector('[aria-haspopup="menu"][aria-expanded="true"]:not(.mi)')) R('R-1.8', 'Schaltfläche des offenen Menüs ohne aria-haspopup="menu" und aria-expanded="true"');
-        document.querySelectorAll('.pop').forEach(b => { if (b.getAttribute('role') !== 'alertdialog' || b.getAttribute('aria-modal') !== 'true' || !text(b.getAttribute('aria-labelledby') || '-')) R('R-1.8', 'Sprechblase nicht als alertdialog mit Text als Name (aria-labelledby, aria-modal)'); });
-        // V11: ‚Automatisch gespeichert‘ wird nicht angesagt; V13: die Offline-Meldung ohne role="status" (sie sagt der Ansage-Bereich an)
-        document.querySelectorAll('[aria-live], [role=status], [role=alert]').forEach(l => { if (/gespeichert um/i.test(l.textContent)) R('R-1.8', '‚Automatisch gespeichert‘ wird angesagt (aria-live) – es ist nur im Fensterkopf lesbar'); });
-        if (document.querySelector('.nettoast[role]')) R('R-1.8', 'Offline-Meldung mit eigener Rolle – sie wird über den Ansage-Bereich angesagt');
-        // R-1.4 (V7): bei offenem Menü bzw. offener Sprechblase ist alles daneben gesperrt (inert), nach dem Schließen wieder frei.
-        // Seit 5.0.0 (APD-149/J-5, Durchlass): liegt die Schaltfläche des offenen Menüs in einer Kopfzeile [data-ad-toolbar], ist der Weg vom Elternteil
-        // des Menüs bis zu ihr frei – auf diesem Weg ist jedes andere Kind gesperrt, die Kopfzeile selbst frei. Ohne [data-ad-toolbar] wie bisher.
-        const oben = document.querySelector('.pop') || document.querySelector('.menu');
-        if (oben) {
-          const host = oben.parentElement, quelle = oben.matches('.menu') ? document.querySelector('[aria-haspopup="menu"][aria-expanded="true"]:not(.mi)') : null;
-          const bar = quelle?.closest('[data-ad-toolbar]'), path = new Set();
-          if (bar && host.contains(bar)) for (let e = bar; e && e !== host; e = e.parentElement) path.add(e);
-          const kinder = [host, ...[...path].filter(e => e !== bar)].flatMap(e => [...e.children]).filter(c => !path.has(c));
-          kinder.forEach(c => { if (!c.matches('.menu, .pop, .layer, .ansage, script, style') && !c.closest('[inert]') && c.getClientRects().length) R('R-1.4', `bei offenem ${oben.matches('.pop') ? 'Abfrage' : 'Menü'} ist ${c.id ? '#' + c.id : c.tagName.toLowerCase() + (c.classList[0] ? '.' + c.classList[0] : '')} nicht gesperrt (inert) – VoiceOver und Tastatur erreichen es`); });
-          if (path.size && bar.closest('[inert]')) R('R-1.4', 'Durchlass: die Kopfzeile der Schaltfläche des offenen Menüs ist gesperrt (inert) – ihre anderen Schaltflächen wirken nicht beim ersten Tipp');
-        }
-        else document.querySelectorAll('[inert]').forEach(c => { if (!c.closest('.blatt-geist')) R('R-1.4', `${c.id ? '#' + c.id : c.tagName.toLowerCase()} bleibt nach dem Schließen gesperrt (inert)`); });
-      }
-      // R-1.3 Doppeltippen vergrößert nie
-      if ([...document.querySelectorAll('button, a[href], input, textarea, [role=button]')].some(e => vis(e) && !['manipulation', 'none'].includes(cs(e).touchAction))) R('R-1.3', 'Doppeltippen kann die Ansicht vergrößern');
-      // R-2.1 Leisten bewegen sich nie
-      // Seit 4.27.0 (APD-28): fest heißt position: fixed oder feste Zeile im festen Rahmen (#app fest, die Leiste nicht im Rollbereich).
-      const scroller = e => { for (let x = e.parentElement; x && x !== document.body; x = x.parentElement) if (/auto|scroll/.test(cs(x).overflowY)) return x; return null; };
-      document.querySelectorAll('.nb, .pnav').forEach(b => { if (vis(b) && cs(b).position !== 'fixed' && (scroller(b) || cs(b.parentElement).position !== 'fixed'))
-        R('R-2.1', `Leiste .${b.classList[0]} ist ${cs(b).position} ${scroller(b) ? 'im Rollbereich' : 'ohne festen Rahmen'} statt fest – sie federt mit`); });
-      if (cs(document.documentElement).overscrollBehaviorY !== 'none') R('R-2.1', 'Seite federt am Rand nach');
-      // R-2.4 (seit 4.28.1, APD-36): iPhone quer niedrige Leisten wie iOS – Schaltflächen und Suchfeld in Kopfzeile und Fensterkopf 32 px hoch
-      // (die Kopfzeile damit 32 statt 44 px); hoch die gewohnten 44 px
-      if (phone) {
-        const quer = matchMedia('(orientation: landscape) and (max-height: 500px)').matches;
-        // seit 4.32.0 (R-4.6): Höhe ohne Verkleinerung – hinter dem Blatt weicht die Seite verkleinert zurück
-        document.querySelectorAll('.pnav .grp, .pnav .ad-searchfield-navigator, .pnav > span > .round, .pnav .ad-searchfield-input, #dlg[open] .dlg-head .grp, #dlg[open] .dlg-head .round').forEach(e => {
-          // seit 4.37.0 (R-1.10, L1): hoch wachsen die Leisten mit der Textgröße bis XXXL (44 × --fb, höchstens 60 px), quer nie (L2)
-          const h = e.offsetHeight, soll = quer ? 32 : Math.round(44 * (parseFloat(cs(e).getPropertyValue('--fb')) || 1));
-          if (vis(e) && Math.abs(h - soll) > 1) R('R-2.4', `iPhone ${quer ? 'quer' : 'hoch'}: ${label(e) || '.' + e.classList[0]} in der Leiste ${Math.round(h)} statt ${soll} px hoch`);
-        });
-      }
-      const side = document.getElementById('side');
-      if (side && vis(side)) side.querySelectorAll('.side-head, .bhint').forEach(e => { if (scroller(e)) R('R-2.1', `.${e.classList[0]} liegt im Scrollbereich der Seitenleiste – federt mit`); });
-      // R-5.1 Bezeichnung und Feld gehören zusammen
-      // R-5.1 (seit 4.14.2, P-37/2): Schaltflächen im Schrittkopf bleiben als Gruppe zusammen; passt alles in eine Zeile, steht
-      // es in der Zeile der Überschrift (gemessen mit der Textbreite der Überschrift und den Abständen des Kopfs).
-      // Auch außerhalb des Ausschnitts (die Anordnung hängt nicht vom Scrollen ab) – nur angezeigt muss der Kopf sein.
-      const shown = e => { const b = e.getBoundingClientRect(), s = getComputedStyle(e); return b.width > 0 && b.height > 0 && s.display !== 'none' && s.visibility !== 'hidden'; };
-      document.querySelectorAll('.step-head').forEach(h => {
-        const chips = [...h.querySelectorAll('.head-check')].filter(shown), lab = h.querySelector(':scope > label');
-        if (!shown(h) || !chips.length || !lab) return;
-        const rg = document.createRange(); rg.selectNodeContents(lab);
-        const gap = parseFloat(cs(h).columnGap) || 0, hw = h.clientWidth - parseFloat(cs(h).paddingLeft) - parseFloat(cs(h).paddingRight);
-        const cw = chips.reduce((a, c) => a + c.getBoundingClientRect().width, 0) + gap * (chips.length - 1);
-        const tops = chips.map(c => Math.round(c.getBoundingClientRect().top)), lr = lab.getBoundingClientRect();
-        const zusammen = Math.max(...tops) - Math.min(...tops) < 4, inZeile = tops.every(t => t < lr.bottom - 4);
-        const name = (lab.textContent || '').replace(/^\d+/, '').trim().slice(0, 20);
-        if (!document.documentElement.classList.contains('ts-um') && rg.getBoundingClientRect().width + gap + cw <= hw + 1 && !(zusammen && inZeile)) R('R-5.1', `Schrittkopf ‚${name}‘: Schaltflächen brechen um, obwohl alles in die Zeile der Überschrift passt`);
-        else if (cw <= hw + 1 && !zusammen) R('R-5.1', `Schrittkopf ‚${name}‘: Schaltflächen nicht zusammen in einer Zeile`);
-      });
-      document.querySelectorAll('.dates .dl').forEach(d => { if (vis(d) && !d.parentElement.classList.contains('pair')) R('R-5.1', 'Bezeichnung nicht mit ihrem Feld verbunden'); });
-      // R-6.1 Gelbe Markierung ohne blauen Rand
-      const focus = hex(root.getPropertyValue('--focus'));
-      document.querySelectorAll('tr, .box, .irow, .side-row').forEach(e => { if (vis(e) && same(rgb(cs(e).backgroundColor), focus) && /inset/.test(cs(e).boxShadow)) R('R-6.1', 'gelbe Markierung mit blauem Rand'); });
-      // R-2.2 Titel steht in der Leiste (ohne großen Titel)
-      document.querySelectorAll('.pnav-title').forEach(t => { if (vis(t.parentElement) && !document.querySelector('.ltitle') && cs(t).opacity !== '1') R('R-2.2', 'Titel nicht in der Leiste'); });
-      // R-9.1 (seit 4.34.0, APD-74): Backup-Kachel nur, solange heute kein Backup erstellt wurde und es Einträge gibt; der Fuß steht immer da
-      if (side && vis(side)) {
-        const bh = side.querySelector('.bhint'), two = n => String(n).padStart(2, '0'), d = new Date(), heute = `${two(d.getDate())}.${two(d.getMonth() + 1)}.${d.getFullYear()}`;
-        if (bh && bh.textContent.includes(`Letztes Backup erstellt am ${heute}`)) R('R-9.1', 'Backup-Kachel steht, obwohl heute schon ein Backup erstellt wurde');
-        if (bh && !side.querySelector('.side-row') && !side.querySelector('.ad-searchfield')) R('R-9.1', 'Backup-Kachel steht bei leerer Liste');
-        if (!side.querySelector('.side-foot')) R('R-1.5', 'Fuß der Seitenleiste fehlt (Offline-Zeile nicht möglich)');
-        if (typeof AD.isOffline === 'function' && AD.isOffline() && !vis(side.querySelector('.side-foot .offl'))) R('R-1.5', 'offline, aber die Zeile ‚Offline – …‘ fehlt unten');
-      }
-      if (document.querySelector('.pnav-head') && document.querySelector('.irow') && !document.querySelector('.bnote')) R('R-9.1', 'Backup-Kachel fehlt in der Startliste');
-      // R-4.5 ‚Fenster auf dem iPhone bildschirmbreit‘ (4.32.0 bis 4.71.1, das Blatt) entfällt seit 5.0.0 (APD-151): am iPhone steht das Fenster wie am
-      // iPad in der Mitte – die Breite prüft R-4.8 (masseStile), Lage und Höhe checkSheet (R-4.6)
-      // R-3.2 Nach oben / Ans Ende in einer senkrechten Kapsel
-      document.querySelectorAll('.fab').forEach(f => { if (vis(f) && parseFloat(cs(f).borderTopLeftRadius) < 10) R('R-3.2', 'Nach oben / Ans Ende nicht in einer Kapsel'); });
-      // R-3.2 (seit 4.27.1, APD-33): die Kapsel überdeckt nie Kopf- oder Suchzeile (Leisten und feste Zeilen des Rahmens)
-      document.querySelectorAll('.fab').forEach(f => {
-        const k = f.getBoundingClientRect();
-        if (cs(f).display === 'none' || f.hidden || !k.height) return;
-        new Set([...document.querySelectorAll('.nb, .pnav, #app > :not(.rolle):not(.fab)')]).forEach(l => {
-          const b = l.getBoundingClientRect();
-          if (cs(l).display !== 'none' && b.height && k.top < b.bottom - .5 && k.bottom > b.top + .5 && k.left < b.right - .5 && k.right > b.left + .5)
-            R('R-3.2', `Kapsel Nach oben / Ans Ende überdeckt die Leiste ${l.id ? '#' + l.id : '.' + l.classList[0]} (APD-33)`);
-        });
-      });
-      // R-3.1 (seit 4.25.1, APD-25) Rund ist ein Kreis: runde Schaltflächen und die Markierung (gedrückt, blau gefüllt) bei Icons und
-      // Emojis in Kapseln haben gleiche Breite und Höhe; Text in Kapseln (.txt, Auswahl-Kapsel mit Text) bleibt eine Kapsel.
-      document.querySelectorAll('button').forEach(e => {
-        if (!vis(e)) return;
-        const b = e.getBoundingClientRect();
-        if (cs(e).borderRadius === '50%' && Math.abs(b.width - b.height) >= 0.5) R('R-3.1', `runde Schaltfläche ‚${label(e)}‘ ist kein Kreis (${Math.round(b.width)} × ${Math.round(b.height)} px)`);
-        if (!e.closest('.grp, .ad-searchfield-navigator, .emoji-row .cap') || e.classList.contains('txt')) return;
-        const f = getComputedStyle(e, '::before');
-        if (f.content === 'none' || f.position !== 'absolute') return;
-        const w = /px$/.test(f.width) ? parseFloat(f.width) : b.width - parseFloat(f.left) - parseFloat(f.right);
-        const h = /px$/.test(f.height) ? parseFloat(f.height) : b.height - parseFloat(f.top) - parseFloat(f.bottom);
-        if (Math.abs(w - h) >= 0.5) R('R-3.1', `Markierung von ‚${label(e)}‘ ist kein Kreis (${Math.round(w)} × ${Math.round(h)} px, eiförmig)`);
-      });
-      // R-3.1/R-3.2 (P-115/5): eine Kapsel mit nur einer Icon-Schaltfläche ist oval (48 × 44) – eine einzelne Schaltfläche ist eine runde Schaltfläche (.round)
-      document.querySelectorAll('.grp, .ad-searchfield-navigator').forEach(g => {
-        if (!vis(g)) return;
-        const knoepfe = [...g.querySelectorAll('button')].filter(vis);
-        if (knoepfe.length === 1 && !knoepfe[0].classList.contains('txt')) {
-          const b = g.getBoundingClientRect();
-          R('R-3.1', `Kapsel mit nur einer Schaltfläche ‚${label(knoepfe[0])}‘ ist kein Kreis (${Math.round(b.width)} × ${Math.round(b.height)} px, oval) – einzeln als runde Schaltfläche`);
-        }
-      });
-      // R-3.1 (P-117/1, P-117/F-1): eine Schaltfläche nur mit Icon, die für sich allein steht (nicht in einer Kapsel, einem Menü oder einer Zeile),
-      // ist ein Kreis – gleiche Breite und Höhe, Radius mindestens die halbe Höhe (runde Schaltfläche .round). Vorher sah die Prüfung nur Schaltflächen mit
-      // border-radius 50 % und übersah eine Icon-Schaltfläche in der Kapselform der Grundschaltfläche (Mehr-Schaltfläche der Katalogseite, 66 × 44).
-      document.querySelectorAll('button').forEach(e => {
-        if (!vis(e) || e.textContent.trim() || !e.querySelector('svg, .ic') || e.closest('.grp, .ad-searchfield-navigator, .cap, .fab, .menu, .irow, .side-row, .ad-swipeactions-actions')) return;   // Wischaktionen: Kapseln 66 × 44 (15.4)
-        const b = e.getBoundingClientRect(), r = cs(e).borderTopLeftRadius;
-        const rund = r.endsWith('%') ? parseFloat(r) >= 50 : parseFloat(r) >= Math.min(b.width, b.height) / 2 - .5;
-        if (Math.abs(b.width - b.height) >= 0.5 || !rund) R('R-3.1', `Icon-Schaltfläche ‚${label(e)}‘ ist kein Kreis (${Math.round(b.width)} × ${Math.round(b.height)} px, Radius ${r}) – runde Schaltfläche (.round)`);
-      });
-      // R-1.15 (seit 4.68.1, P-120/F-1; schließt die Schaltflächen-Prüfung von R-3.6 ein, P-117/F-2): Text ist nur in Eingabefeldern und in der Vorschau
-      // der Ausgabe (.rt) wählbar – jeder sichtbare Text sonst: user-select des Elements mit dem Text none (wie safariHalten, safari.mjs: Safari markiert
-      // sonst samt Lupe), bei Schaltflächen auch -webkit-touch-callout none (Callout).
-      const feld = 'input, textarea, [contenteditable="true"], [contenteditable=""], .rt, style, script, template, noscript';
-      const wahlbar = new Set(), tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      while (tw.nextNode()) {
-        const n = tw.currentNode, e = n.parentElement;
-        if (!n.textContent.trim() || !e || e.closest(feld) || !vis(e)) continue;
-        const r = e.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth || r.width < 2 || r.height < 2) continue;
-        const c = cs(e); if (c.visibility === 'hidden' || +c.opacity === 0) continue;
-        if ((c.webkitUserSelect || c.userSelect) !== 'none') wahlbar.add(e);
-      }
-      [...wahlbar].slice(0, 6).forEach(e => R('R-1.15', `Text ‚${e.textContent.trim().replace(/\s+/g, ' ').slice(0, 30)}‘ (${e.tagName.toLowerCase()}${typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/)[0] : ''}) ist wählbar – Safari markiert ihn beim langen Drücken und zeigt die Lupe`));
-      document.querySelectorAll('button').forEach(e => {
-        if (vis(e) && (cs(e).webkitTouchCallout ?? 'none') !== 'none') R('R-1.15', `langes Drücken auf ‚${label(e)}‘ würde in Safari das Callout zeigen`);
-      });
-      // R-1.3 Eingabefelder mindestens 16 px (sonst vergrößert iOS beim Antippen)
-      document.querySelectorAll('input:not([type=checkbox]):not([type=hidden]):not([type=file]), textarea').forEach(e => { if (vis(e) && parseFloat(cs(e).fontSize) < 16) R('R-1.3', `Eingabefeld ${e.id ? '#' + e.id : ''} unter 16 px – iOS vergrößert beim Antippen`); });
-      // R-2.2 Anzahl unter dem Titel der Liste
-      document.querySelectorAll('.side-head, .pnav-head').forEach(h => { if (vis(h) && !h.querySelector('small')) R('R-2.2', 'Anzahl unter dem Titel fehlt'); });
-      // R-3.2 Schaltflächen und Suchfelder schweben (außer innerhalb von Kapseln, Menüs, Listen und als Link; seit 4.50.0 die getönte Schaltfläche des leeren
-      // Zustands – wie Apple ohne Schatten, 15.23)
-      document.querySelectorAll('button, .ad-searchfield-input').forEach(e => {
-        if (!vis(e) || !onTop(e) || e.closest('.grp, .ad-searchfield-navigator, .cap, .menu, .pop .btns, #side .side-row, .irow, .fab, .ad-searchfield-status, .chips') || e.matches('.link, .mi, .side-row, .irow, .ad-searchfield-clear, .fclear, .fazit-box, [data-day], .leer-knopf')) return;
-        if (cs(e).boxShadow === 'none') R('R-3.2', `Schaltfläche ohne Schatten (schwebt nicht): ‚${label(e)}‘`);
-      });
-      // R-10.1 Keine englischen Systemtexte
-      const ui = [...document.querySelectorAll('button, .pop, dialog[open] .dlg-head, .menu')].filter(vis).map(e => e.textContent).join(' ');
-      const en = ui.match(/\b(OK|Close|Cancel|Done|Delete|Share)\b/);
-      if (en) R('R-10.1', `englischer Text ‚${en[1]}‘`);
-      // R-6.1 Tabellen: Trennlinien zwischen allen Spalten (App-Tabellen)
-      // (seit 4.68.0 ohne Tabellen der Ausgabe – .rt, z. B. die Vorschau-Seite eines gesperrten Reiselogbuchs; für sie gilt R-6.2 unten)
-      document.querySelectorAll('#app table td + td').forEach(td => { if (vis(td) && !td.closest('.rt') && parseFloat(cs(td).borderLeftWidth) === 0) R('R-6.1', 'Tabelle ohne Trennlinie zwischen Spalten'); });
-      // R-5.1 Datumsfelder so breit wie das Datum
-      document.querySelectorAll('input[type=date]').forEach(e => { if (vis(e) && e.getBoundingClientRect().width > 220 * (parseFloat(cs(document.documentElement).getPropertyValue('--f-body')) || 1)) R('R-5.1', `Datumsfeld zu breit (${Math.round(e.getBoundingClientRect().width)} px)`); });
-      // R-5.1 Betragsfelder rechtsbündig
-      document.querySelectorAll('input[inputmode=decimal]').forEach(e => { if (vis(e) && !['right', 'end'].includes(cs(e).textAlign)) R('R-5.1', 'Betragsfeld nicht rechtsbündig'); });
-      // R-6.3 Hängender Einzug
-      document.querySelectorAll('#app .ln').forEach(e => { if (vis(e) && cs(e).display !== 'flex') R('R-6.3', 'Zeile ohne hängenden Einzug'); });
-      // R-6.1 Kasten mit Feldern: Linien waagrecht und senkrecht
-      document.querySelectorAll('.box .kv').forEach(kv => {
-        if (!vis(kv)) return;
-        if (kv.previousElementSibling?.classList.contains('kv') && parseFloat(cs(kv).borderTopWidth) === 0) R('R-6.1', 'keine waagrechte Linie zwischen den Feldern');
-        const k = kv.querySelector('.k'); if (k && !document.documentElement.classList.contains('ts-um') && parseFloat(cs(k).borderRightWidth) === 0) R('R-6.1', 'keine senkrechte Linie zwischen Bezeichnung und Inhalt');
-      });
-      // R-7.1 Zentrale Liste als Kacheln, höchstens ein Eintrag blau
-      document.querySelectorAll('#side .side-row, .ilist.tiles .irow').forEach(e => { if (vis(e) && parseFloat(cs(e).borderTopLeftRadius) < 12) R('R-7.1', 'Eintrag der Liste ist keine Kachel'); });
-      [document.getElementById('side'), document.querySelector('.ilist.tiles')].forEach(l => { if (l && l.querySelectorAll('.current').length > 1) R('R-7.1', 'mehr als ein Eintrag blau'); });
-      // R-7.6 (seit 4.46.0, APD-100) Abschnittsköpfe in der Liste: hat die Liste Köpfe, steht einer auch über der ersten Gruppe; jeder Kopf
-      // hat Einträge unter sich (bei der Suche nur Gruppen mit Treffern), Schrift wie die Überschrift des Kopfs, rollt mit, ist eine
-      // Überschrift und nicht antippbar
-      document.querySelectorAll('#side .side-list').forEach(l => {
-        const ks = [...l.querySelectorAll(':scope > .side-sec')]; if (!ks.length) return;
-        if (!l.firstElementChild?.matches('.side-sec')) R('R-7.6', 'über der ersten Gruppe der Liste fehlt der Kopf');
-        const h = l.closest('#side')?.querySelector('.side-head h2'), f = e => { const c = cs(e); return [c.fontSize, c.fontWeight, c.color, c.fontFamily].join(' | '); };
-        ks.forEach(k => {
-          const n = `‚${k.textContent.trim().slice(0, 20)}‘`;
-          if (!k.nextElementSibling || k.nextElementSibling.matches('.side-sec')) R('R-7.6', `Kopf ${n} ohne Einträge darunter`);
-          if (!vis(k)) return;
-          if (h && f(k) !== f(h)) R('R-7.6', `Kopf ${n} nicht wie die Überschrift des Kopfs (${f(k)} statt ${f(h)})`);
-          if (/sticky|fixed/.test(cs(k).position)) R('R-7.6', `Kopf ${n} haftet (rollt nicht mit)`);
-          if (!/^H[1-6]$/.test(k.tagName) && k.getAttribute('role') !== 'heading') R('R-7.6', `Kopf ${n} ist keine Überschrift`);
-          if (k.closest('button, a[href], [data-id]') || k.matches('[onclick], [tabindex]')) R('R-7.6', `Kopf ${n} ist antippbar`);
-        });
-      });
-      // R-7.7 (seit 4.50.0, APD-30, Designrichtlinie 15.23; Testfall-Liste arbeit/APD-30 Testfall-Liste.md): leerer Zustand – Symbol für VoiceOver
-      // verborgen, Titel als Überschrift, höchstens eine Schaltfläche, mittig in seinem Bereich; bei der Suche ‚Keine Treffer für ‚…‘‘ mit dem Begriff; in der
-      // Seitenleiste neben dem Inhalt (iPad-Aufbau) nur Symbol und Titel (außer der Suche); kein Hinweis der alten Art mehr (.emptymain, .side-empty, .empty-note)
-      document.querySelectorAll('.leer').forEach(l => {
-        if (!vis(l)) return;
-        const h = l.querySelector(':scope > h1, :scope > h2, :scope > h3, :scope > h4'), n = `‚${(h?.textContent || l.textContent).trim().slice(0, 30)}‘`;
-        const sym = l.querySelector(':scope > svg');
-        if (!sym || sym.getAttribute('aria-hidden') !== 'true') R('R-7.7', `leerer Zustand ${n}: Symbol fehlt oder ist für VoiceOver nicht verborgen`);
-        if (!h) R('R-7.7', `leerer Zustand ${n}: der Titel ist keine Überschrift`);
-        if (l.querySelectorAll(':scope > button').length > 1) R('R-7.7', `leerer Zustand ${n}: mehr als eine Schaltfläche`);
-        if (l.matches('.suche') && !/^Keine Treffer für ‚.+‘$/s.test(h?.textContent.trim() || '')) R('R-7.7', `leerer Zustand ${n}: bei der Suche ‚Keine Treffer für ‚Begriff‘‘`);
-        const lb = l.getBoundingClientRect(), pe = l.parentElement, pb = pe.getBoundingClientRect(), pc = cs(pe);
-        const mitte = (pb.left + parseFloat(pc.paddingLeft) + pb.right - parseFloat(pc.paddingRight)) / 2;
-        const sb = sym?.getBoundingClientRect();
-        if (Math.abs(lb.left + lb.width / 2 - mitte) > 4 || (sb && Math.abs(sb.left + sb.width / 2 - mitte) > 4) || cs(l).textAlign !== 'center')
-          R('R-7.7', `leerer Zustand ${n} steht nicht mittig in seinem Bereich`);
-        // seit 4.50.1 (APD-111, Usertest P-92/4 und P-92/5): Symbol (36 pt) und Titel (17 pt halbfett) überall gleich groß – im Inhalt, in der
-        // Startliste und in der Seitenleiste; beide wachsen mit der Textgröße (--f-headline, --t-headline)
-        const rs = cs(document.documentElement), fH = parseFloat(rs.getPropertyValue('--f-headline')) || 1, tH = parseFloat(rs.getPropertyValue('--t-headline')) || 17;
-        const sw = sym ? parseFloat(cs(sym).width) : 0;   // berechnete Breite: das Blatt am iPhone verkleinert die Seite dahinter (R-4.6)
-        if (sym && Math.abs(sw - 36 * fH) > 1) R('R-7.7', `leerer Zustand ${n}: Symbol ${Math.round(sw)} px statt ${Math.round(36 * fH)} (36 pt, überall gleich groß)`);
-        if (h && (Math.abs(parseFloat(cs(h).fontSize) - tH) > 0.5 || +cs(h).fontWeight !== 600)) R('R-7.7', `leerer Zustand ${n}: Titel ${cs(h).fontSize} ${cs(h).fontWeight} statt ${tH}px 600 (17 pt halbfett, überall gleich groß)`);
-        if (l.closest('#side') && !document.documentElement.classList.contains('phone') && !l.matches('.suche') && l.querySelector(':scope > p, :scope > button'))
-          R('R-7.7', `leerer Zustand ${n} in der Seitenleiste neben dem Inhalt: nur Symbol und Titel (Satz und Schaltfläche stehen rechts)`);
-      });
-      document.querySelectorAll('.emptymain, .side-empty, .empty-note').forEach(e => { if (vis(e)) R('R-7.7', `leerer Bereich mit grauem Hinweis ‚${e.textContent.trim().slice(0, 30)}‘ statt des leeren Zustands (15.23)`); });
-      // R-1.1 Aktionen und Suche oben – unten nur feste Hinweise
-      document.querySelectorAll('.bbar').forEach(b => { if (!vis(b)) return; if ([...b.querySelectorAll('button')].some(x => !x.closest('.bnote')) || b.querySelector('.searchbox, .ad-searchfield')) R('R-1.1', 'Aktion oder Suche in der unteren Leiste statt oben in der Kapsel'); });
-      // R-1.2 Darstellung folgt dem Gerät
-      try { if (typeof db !== 'undefined' && db.settings?.appearance === 'auto') { const want = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; if (document.documentElement.dataset.theme !== want) R('R-1.2', 'Darstellung folgt nicht dem Gerät'); } } catch (e) {}
-      // R-1.2 (seit 4.43.0, APD-92): ‚Darstellung‘ nur im Mehr-Menü der Seitenleiste (iPhone: Startliste), nie im Menü eines Eintrags
-      document.querySelectorAll('.menu:not(.submenu)').forEach(m => { if (!vis(m) || ![...m.querySelectorAll('.mi')].some(b => /^Darstellung/.test(b.textContent.trim()))) return;
-        const a = document.querySelector('button[aria-haspopup="menu"][aria-expanded="true"]');
-        if (!a?.closest('#side')) R('R-1.2', `‚Darstellung‘ im Menü ${a ? `‚${a.getAttribute('aria-label') || a.id}‘ ` : ''}außerhalb der Seitenleiste – gehört ins Mehr-Menü der Seitenleiste`); });
-      // R-10.1 Teilen nur als Icon
-      document.querySelectorAll('button').forEach(b => { if (vis(b) && b.querySelector('svg') && /teilen|share/i.test(b.getAttribute('aria-label') || '') && b.textContent.trim()) R('R-10.1', 'Teilen mit Text'); });
-      // R-1.1 Gleiche Funktion = gleicher Baustein: die Kacheln laufen unter der Backup-Kachel durch (iPad wie iPhone)
-      document.querySelectorAll('.side-foot').forEach(f => { const l = f.parentElement.querySelector('.side-list');
-        if (vis(f) && l && l.getBoundingClientRect().bottom < f.getBoundingClientRect().bottom - 2) R('R-1.1', 'Liste endet über der Backup-Kachel (starre Begrenzung statt durchlaufen)'); });
-      // R-4.3 Abfrage mit mehreren Wegen: empfohlene Aktion blau zuerst, zerstörende rot, Abbrechen zuletzt
-      document.querySelectorAll('.pop .btns').forEach(g => { const bs = [...g.querySelectorAll('button')]; if (bs.length < 3 || !vis(g)) return;
-        if (!bs[0].classList.contains('primary')) R('R-4.3', 'empfohlene Aktion nicht blau gefüllt an erster Stelle');
-        if (!/Abbrechen|Weiter bearbeiten/.test(bs[bs.length - 1].textContent)) R('R-4.3', '‚Abbrechen‘ nicht zuletzt');
-        bs.slice(1, -1).forEach(b => { if (/Ersetzen|löschen|Löschen/.test(b.textContent) && !b.classList.contains('danger-text')) R('R-4.3', `zerstörende Aktion ‚${b.textContent}‘ nicht in roter Schrift`); }); });
-      // R-4.5 Menü, Sprechblase und Fenster passen ganz auf den Bildschirm (sonst wären Schaltflächen unerreichbar)
-      document.querySelectorAll('.pop, .menu, dialog[open]').forEach(e => { const b = e.getBoundingClientRect(); if (!b.width || !b.height) return;
-        if (b.top < -1 || b.left < -1 || b.bottom > innerHeight + 1 || b.right > innerWidth + 1) R('R-4.5', `${e.classList[0] || e.tagName.toLowerCase()} ragt über den Bildschirm hinaus (${Math.round(b.top)}–${Math.round(b.bottom)} von ${innerHeight} px)`); });
-      // R-3.3 (seit 4.12.0): blau gefüllt nur die Hauptaktion – höchstens eine je Fenster bzw. Sprechblase.
-      document.querySelectorAll('dialog[open], .pop').forEach(d => { const n = [...d.querySelectorAll('button.primary')].filter(vis).length;
-        if (n > 1) R('R-3.3', `${n} blau gefüllte Schaltflächen in einem ${d.tagName === 'DIALOG' ? 'Fenster' : 'Abfrage'} – höchstens eine Hauptaktion`); });
-      // R-5.4 (seit 4.12.0): Auswahl-Kapsel – wischbar mit Verlauf am Rand; die Markierung ändert die Breite nicht.
-      // Seit 4.33.0 (APD-75 K1–K5, K8, K15): im freien Rand ein kleiner Pfeil (chevron, 14 px, --muted, 9 px vom Rand, nur Anzeige,
-      // aria-hidden) genau dann, wenn es auf seiner Seite weitergeht – passt alles, weder Verlauf noch Pfeil.
-      // Seit 4.40.0 (APD-86, Testfall-Liste arbeit/APD-86 Testfall-Liste.md W10, W11): ebenso die Wischzeile .weiter (eine Zeile Text), und
-      // jeder andere sichtbare Bereich bis etwa zwei Zeilen Höhe, der seitlich überläuft und wischt, ist ein Fehler – er zeigt nicht, wo es
-      // weitergeht. Flächen (Vorschau, Tabellen) sind höher und bleiben frei; sie zeigen ihren Rand selbst.
-      const wisch = [...document.querySelectorAll('.cap .scroll, .weiter > .scroll')];
-      document.querySelectorAll('body *').forEach(e => { if (wisch.includes(e) || !/auto|scroll/.test(cs(e).overflowX) || e.scrollWidth <= e.clientWidth + 2) return;
-        if (!vis(e) || !onTop(e) || e.clientHeight > 2.5 * (parseFloat(cs(e).lineHeight) || 1.3 * parseFloat(cs(e).fontSize)) || e.matches('input, textarea, select')) return;
-        R('R-5.4', `seitlich wischbar ohne Verlauf und Pfeil am Rand (${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}${e.classList[0] ? '.' + e.classList[0] : ''}: ‚${label(e)}‘) – Wischzeile .weiter bzw. Auswahl-Kapsel verwenden`); });
-      wisch.forEach(s => { if (!vis(s) || !onTop(s)) return;
-        const name = s.closest('.cap') ? 'Auswahl-Kapsel' : 'Wischzeile';
-        const more = s.scrollLeft + s.clientWidth < s.scrollWidth - 2, mask = (cs(s).maskImage || cs(s).webkitMaskImage || 'none');
-        if (more && mask === 'none') R('R-5.4', `${name} geht rechts weiter, aber ohne Verlauf am Rand`);
-        const cap = s.parentElement, kr = cap.getBoundingClientRect(), weiter = { l: s.scrollLeft > 2, r: more };
-        if (!weiter.l && !weiter.r && mask !== 'none') R('R-5.4', `${name} passt ganz, hat aber einen Verlauf am Rand`);
-        for (const seite of ['l', 'r']) { const f = cap.querySelector(`:scope > .pf.${seite}`), wo = seite === 'l' ? 'links' : 'rechts';
-          if (!f) { R('R-5.4', `${name} ohne Pfeil ${wo}`); continue; }
-          if (f.classList.contains('an') !== weiter[seite]) R('R-5.4', `Pfeil ${wo} ${weiter[seite] ? 'fehlt, obwohl es weitergeht' : 'steht, obwohl dort das Ende erreicht ist'}`);
-          const fr = f.getBoundingClientRect(), rand = seite === 'l' ? fr.left - kr.left : kr.right - fr.right;
-          if (Math.abs(fr.width - 14) > 0.5 || Math.abs(rand - 9) > 1 || Math.abs((fr.top + fr.bottom) / 2 - (kr.top + kr.bottom) / 2) > 1) R('R-5.4', `Pfeil ${wo} nicht 14 px groß, 9 px vom Rand, mittig (${Math.round(fr.width)} px, Rand ${Math.round(rand)} px)`);
-          if (cs(f).pointerEvents !== 'none' || f.getAttribute('aria-hidden') !== 'true') R('R-5.4', `Pfeil ${wo} ist nicht nur Anzeige (pointer-events ${cs(f).pointerEvents}, aria-hidden ${f.getAttribute('aria-hidden')})`);
-          const muted = (() => { const x = document.createElement('i'); x.style.color = 'var(--muted)'; cap.append(x); const c = cs(x).color; x.remove(); return c; })();
-          if (cs(f).color !== muted) R('R-5.4', `Pfeil ${wo} nicht in --muted (${cs(f).color} statt ${muted})`); }
-        s.querySelectorAll('button[aria-pressed]').forEach(b => { const was = b.getAttribute('aria-pressed'), w0 = b.getBoundingClientRect().width;
-          b.setAttribute('aria-pressed', was === 'true' ? 'false' : 'true'); const w1 = b.getBoundingClientRect().width; b.setAttribute('aria-pressed', was);
-          if (Math.abs(w1 - w0) > 0.5) R('R-5.4', `Auswahl ‚${label(b)}‘ ändert beim Wählen ihre Breite (${Math.round(w0)} → ${Math.round(w1)} px)`); }); });
-      // R-6.1 (seit 4.12.0): Zebra je Tabellenzeile auch in den Tabellen der App – eine Tabellenzeile sind alle Zeilen unter einer
-      // zusammengefassten bzw. leeren ersten Zelle; sie ist einheitlich gefärbt, weiß und grau wechseln sich ab. Gelb markierte
-      // Zeilen (--focus) zählen nicht.
-      document.querySelectorAll('#app table').forEach(t => { if (!vis(t) || t.closest('.rt')) return;   // Ausgabe (.rt): R-6.2
-        const bgc = c => { const own = cs(c).backgroundColor; return own !== 'rgba(0, 0, 0, 0)' ? own : cs(c.parentElement).backgroundColor; };
-        const units = []; let cover = 0;
-        for (const r of t.querySelectorAll('tbody tr')) { if (!r.getClientRects().length) continue;
-          if (cover > 0) { cover--; units[units.length - 1].push(r); continue; }
-          if (units.length && !r.cells[0]?.textContent.trim()) { units[units.length - 1].push(r); continue; }
-          units.push([r]); cover = (+r.cells[0]?.getAttribute('rowspan') || 1) - 1; }
-        const col = units.map(u => [...new Set(u.flatMap(r => [...r.cells].map(bgc)).filter(c => !same(rgb(c), focus)))]);
-        col.forEach((c, k) => { if (c.length > 1) R('R-6.1', `Tabellenzeile ${k + 1} nicht einheitlich gefärbt – Zebra gilt für die ganze Tabellenzeile`);
-          else if (k && c.length === 1 && col[k - 1].length === 1 && c[0] === col[k - 1][0]) R('R-6.1', `Tabellenzeilen ${k} und ${k + 1} gleich gefärbt – weiß und grau wechseln sich ab`); }); });
-      // R-6.2 (seit 4.11.3): Tabellen in Ausgaben, Vorschauen und Berichten = Mustertabelle der Ausgabe (outputCss in ui.js).
-      // Verglichen wird Eigenschaft für Eigenschaft mit einer unsichtbar aufgebauten Mustertabelle: Schrift, Kopf (Farbe,
-      // Schriftstärke, Rand), Linien (überall gleich stark), Innenabstände, jede zweite Zeile grau.
-      const grids = [...document.querySelectorAll('.rt table.grid, .sync-report table.grid')].filter(vis);
-      if (grids.length && typeof AD.outputCss === 'function') {
-        const ref = document.createElement('div'); ref.className = 'r52ref'; ref.style.cssText = 'position:absolute;left:-9999px;top:0;width:600px';
-        ref.innerHTML = `<style>${AD.outputCss('.r52ref')}</style><table class="grid"><thead><tr><th>K</th><th>K</th></tr></thead><tbody><tr><td>a</td><td>b</td></tr><tr><td>c</td><td>d</td></tr></tbody></table>`;
-        document.body.append(ref);
-        const pick = (e, ks) => e ? ks.map(k => cs(e)[k]).join(' | ') : '–';
-        // seit 4.57.0 (RLB-120/B-7): auch der Verlauf des Kopfs (background-image); die Mustertabelle selbst hat ihn von oben Weiß nach unten #d9d9d9
-        const head = ['backgroundColor', 'backgroundImage', 'fontWeight', 'borderTopColor', 'borderTopWidth', 'paddingTop', 'paddingLeft', 'fontSize', 'fontFamily'];
-        const kopfBild = cs(ref.querySelector('thead th')).backgroundImage;
-        if (!/^linear-gradient\((to bottom, )?rgb\(255, 255, 255\) 0%, rgb\(255, 255, 255\) 25%, .*rgb\(217, 217, 217\) 100%\)$/.test(kopfBild)) R('R-6.2', `Mustertabelle: Kopf ohne Kopfverlauf von oben Weiß nach unten #d9d9d9 (${kopfBild.slice(0, 60)}) – RLB-120/B-7`);
-        const cell = ['borderTopWidth', 'borderTopColor', 'paddingTop', 'paddingLeft', 'fontSize', 'fontFamily', 'verticalAlign'];
-        const want = { head: pick(ref.querySelector('thead th'), head), cell: pick(ref.querySelector('tbody tr:first-child td'), cell),
-          odd: cs(ref.querySelector('tbody tr:nth-child(1)')).backgroundColor, even: cs(ref.querySelector('tbody tr:nth-child(2)')).backgroundColor };
-        ref.remove();
-        grids.forEach(t => {
-          const name = t.closest('.sync-report') ? 'Bericht' : 'Ausgabe';
-          if (pick(t.querySelector('thead th'), head) !== want.head) R('R-6.2', `${name}: Tabellenkopf anders als die Mustertabelle (${pick(t.querySelector('thead th'), head)})`);
-          const td = [...t.querySelectorAll('tbody td')].find(c => !c.closest('tr').querySelector('th'));
-          if (td && pick(td, cell) !== want.cell) R('R-6.2', `${name}: Zellen anders als die Mustertabelle (${pick(td, cell)})`);
-          const widths = new Set();
-          t.querySelectorAll('th, td').forEach(c => { const x = cs(c); for (const side of ['Top', 'Right', 'Bottom', 'Left']) { const w = parseFloat(x[`border${side}Width`]); if (w) widths.add(w); } });
-          t.querySelectorAll('tbody').forEach(b => { const w = parseFloat(cs(b).borderTopWidth); if (w) widths.add(w); });
-          if (widths.size > 1) R('R-6.2', `${name}: verschiedene Linienstärken (${[...widths].join(', ')} px) – wie die Mustertabelle überall gleich`);
-          // Datenzellen nur weiß oder grau wie die Mustertabelle; ab zwei Zeilen bzw. Tagen kommen beide vor (Zebra).
-          const bg = c => { const own = cs(c).backgroundColor; return own !== 'rgba(0, 0, 0, 0)' ? own : cs(c.parentElement).backgroundColor; };
-          const white = want.odd === 'rgba(0, 0, 0, 0)' ? ['rgba(0, 0, 0, 0)', 'rgb(255, 255, 255)'] : [want.odd];
-          const tds = [...t.querySelectorAll('tbody td')], colors = new Set(tds.map(bg).map(c => white.includes(c) ? 'weiß' : c === want.even ? 'grau' : c));
-          [...colors].filter(c => c !== 'weiß' && c !== 'grau').forEach(c => R('R-6.2', `${name}: Zeilenfarbe ${c} nicht wie die Mustertabelle`));
-          // Zebra gilt für die ganze Tabellenzeile (allgemeiner Standard): alle Zellen einer Zeile gleich, keine zusammengefasste
-          // Zelle über verschieden gefärbte Zeilen.
-          t.querySelectorAll('tbody [rowspan]').forEach(x => { const n = +x.getAttribute('rowspan'); if (n > 1) { const r0 = x.parentElement, rows = [...r0.parentElement.children], i0 = rows.indexOf(r0);
-            if (new Set(rows.slice(i0, i0 + n).map(r => cs(r).backgroundColor === 'rgba(0, 0, 0, 0)' ? bg(r.querySelector('td') || r) : cs(r).backgroundColor)).size > 1) R('R-6.2', `${name}: zusammengefasste Zelle über weiße und graue Zeilen – Zebra gilt für die ganze Zeile`); } });
-          // Tabellenzeilen zählen (seit 4.11.4): eine Zeile beginnt dort, wo die erste Spalte einen Inhalt hat und nicht von einer
-          // zusammengefassten Zelle darüber bedeckt ist – zusammengefasste Zellen in der ersten Spalte gelten als eine Tabellenzeile.
-          const trs = [...t.querySelectorAll('tbody tr')], units = []; let cover = 0;
-          // Eine leere erste Zelle setzt die Zeile darüber fort (wirkt wie zusammengefasst).
-          for (const r of trs) { if (cover > 0) { cover--; units[units.length - 1].push(r); continue; }
-            if (units.length && !r.cells[0]?.textContent.trim()) { units[units.length - 1].push(r); continue; }
-            units.push([r]); cover = (+r.cells[0]?.getAttribute('rowspan') || 1) - 1; }
-          if (units.length >= 2 && !colors.has('grau')) R('R-6.2', `${name}: keine grauen Zeilen wie die Mustertabelle (jede zweite Zeile grau)`);
-          // Alle Zellen einer Tabellenzeile in derselben Farbe wie ihre erste Spalte; die Farben wechseln von Zeile zu Zeile.
-          const unitColor = u => new Set(u.flatMap(r => [...r.cells].map(bg)));
-          units.forEach((u, k) => { const c = unitColor(u);
-            if (c.size > 1) R('R-6.2', `${name}: Tabellenzeile ${k + 1} nicht einheitlich gefärbt – alle Zellen wie die erste Spalte`);
-            if (k && c.size === 1 && [...c][0] === [...unitColor(units[k - 1])][0]) R('R-6.2', `${name}: Tabellenzeilen ${k} und ${k + 1} gleich gefärbt – weiß und grau wechseln sich ab`); });
-        });
-      }
-      // R-6.3 Kein Text ragt über Zelle oder Kachel hinaus – zu lange Wörter brechen im Wort um
-      // Seit 4.11.2: jede Tabellenzelle überall – auch in Fenstern, Vorschauen und Berichten (vorher nur #app).
-      document.querySelectorAll('td, th, #app dd, #app .box, .box .kv .v, .box .ln, .irow, .side-row, .bhint, .bnote, .ad-alert-message, .pop p, .fazit-box').forEach(e => {
-        if (!vis(e) || e.closest('#printout') || cs(e).textOverflow === 'ellipsis') return;
-        const right = e.getBoundingClientRect().right;
-        if (e.scrollWidth > e.clientWidth + 1 || [...e.querySelectorAll('*')].some(c => vis(c) && c.getBoundingClientRect().right > right + 1)) R('R-6.3', `Text ragt über ${e.tagName.toLowerCase()}${e.classList[0] ? '.' + e.classList[0] : ''} hinaus: ‚${label(e)}‘`);
-      });
-      document.querySelectorAll('#app table').forEach(t => { if (vis(t) && !t.closest('.rt') && t.offsetWidth > t.parentElement.clientWidth + 1 && !/auto|scroll/.test(cs(t.parentElement).overflowX)) R('R-6.3', `Tabelle breiter als ihr Platz (${t.offsetWidth} statt ${t.parentElement.clientWidth} px)`); });
-      if (document.documentElement.scrollWidth > innerWidth + 1) R('R-6.3', 'Seite breiter als der Bildschirm');
-      // seit 4.45.0 (R-6.6, APD-97): im iPad-Aufbau zeigt ein Inhalt unter 700 px (z. B. hoch neben der Seitenleiste) keine Tabelle, sondern Kästen
-      { const a = document.querySelector('#app'); if (a && vis(a) && !document.documentElement.classList.contains('phone') && a.clientWidth < 700)
-        document.querySelectorAll('#app table').forEach(t => { if (vis(t) && !t.closest('.rt, dialog')) R('R-6.6', `Tabelle im schmalen Inhalt (${a.clientWidth} px) statt Kästen: ${t.tagName.toLowerCase()}${t.classList[0] ? '.' + t.classList[0] : ''}`); }); }
-      // seit 4.37.0 (R-1.10): auch der Rollbereich wird nie breiter – sonst gehört ihm das waagrechte Wischen (Navigation, R-7.5)
-      document.querySelectorAll('#app > .rolle, #side .side-list').forEach(r => { if (vis(r) && r.scrollWidth > r.clientWidth + 1) R('R-6.3', `Inhalt breiter als sein Rollbereich (${r.scrollWidth} statt ${r.clientWidth} px)`); });
-      // R-1.10 (seit 4.37.0, APD-43 Teil 2, P2 Punkt 1, G4, G6): keine Schrift und keine Zeilenhöhe in px in den Stilen (außer Ausgabe .rt und
-      // Druck; html trägt den Rückfall der Grundgröße) – jede Größe ist ein Textstil (--t-…) oder wächst mit seinem Faktor. Einmal je Seite.
-      if (!window.__textStile) {
-        window.__textStile = true;
-        const geh = (regeln, druck) => { for (const r of regeln) {
-          if (r.cssRules && !r.selectorText) { geh(r.cssRules, druck || /print/.test(r.media?.mediaText || r.conditionText || '')); continue; }
-          if (!r.style || druck || r.selectorText === 'html' || /\.rt\b|#printout/.test(r.selectorText || '')) continue;
-          for (const [eig, wort] of [['font-size', 'Schrift'], ['line-height', 'Zeilenhöhe'], ['font', 'Schrift']]) {
-            const v = r.style.getPropertyValue(eig); if (/\dpx/.test(v) && !/var\(/.test(v)) R('R-1.10', `${wort} in px: ${r.selectorText} { ${eig}: ${v} }`); }
-        } };
-        for (const sh of document.styleSheets) { try { geh(sh.cssRules, false); } catch {} }
-      }
-      // Grundregel ‚nichts überlappt‘ (seit 4.37.0, APD-43 Teil 2, P2 Punkt 5) in jeder Textgröße: die Zeilen eines Textes liegen nicht
-      // übereinander (Zeilenhöhe mindestens die Schriftgröße), Schaltflächen derselben Ebene schneiden sich nicht (sichtbarer Teil gemessen).
-      const zeilenGemeldet = new Set();
-      document.querySelectorAll('button, label, h1, h2, h3, b, small, p, .t, td, th, .nb-title, .pnav-title').forEach(e => {
-        if (!vis(e) || !onTop(e) || !e.textContent.trim() || e.closest('#printout, .rt')) return;
-        const c = cs(e), lh = parseFloat(c.lineHeight), fs = parseFloat(c.fontSize), k = e.tagName + '.' + e.classList[0];
-        if (lh && lh < fs * .95 && !zeilenGemeldet.has(k)) { zeilenGemeldet.add(k); R('R-1.10', `Zeilen überlappen: ${e.tagName.toLowerCase()}${e.classList[0] ? '.' + e.classList[0] : ''} ‚${label(e)}‘ – Zeilenhöhe ${Math.round(lh)} px bei Schrift ${Math.round(fs)} px`); }
-      });
-      const ebene = e => { for (let x = e; x; x = x.parentElement) if (/fixed|sticky|absolute/.test(cs(x).position) || x.matches('dialog, .menu, .pop')) return x; return null; };
-      const sichtbar = e => { let b = e.getBoundingClientRect(), r = { l: b.left, t: b.top, rr: b.right, bb: b.bottom };
-        for (let x = e.parentElement; x && x !== document.documentElement; x = x.parentElement) { const c = cs(x);
-          if (/hidden|auto|scroll|clip/.test(c.overflowX + c.overflowY)) { const a = x.getBoundingClientRect(); r = { l: Math.max(r.l, a.left), t: Math.max(r.t, a.top), rr: Math.min(r.rr, a.right), bb: Math.min(r.bb, a.bottom) }; } }
-        return r; };
-      const knoepfe = [...document.querySelectorAll('button')].filter(b => vis(b) && onTop(b) && !b.matches('.fclear') && +cs(b).opacity > 0 && !b.closest('#printout'));
-      const kb = knoepfe.map(b => b.getBoundingClientRect());
-      for (let i = 0; i < knoepfe.length; i++) for (let j = i + 1; j < knoepfe.length; j++) {
-        const a = kb[i], b = kb[j];
-        if (Math.min(a.right, b.right) - Math.max(a.left, b.left) < 2 || Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) < 2) continue;
-        const x = knoepfe[i], y = knoepfe[j];
-        if (x.contains(y) || y.contains(x) || ebene(x) !== ebene(y)) continue;
-        const sa = sichtbar(x), sb = sichtbar(y);
-        if (Math.min(sa.rr, sb.rr) - Math.max(sa.l, sb.l) < 2 || Math.min(sa.bb, sb.bb) - Math.max(sa.t, sb.t) < 2) continue;
-        R('R-1.10', `Schaltflächen überlappen: ‚${label(x)}‘ und ‚${label(y)}‘`);
-      }
-      // R-2.1 (seit 4.27.0, APD-28): Die Seite rollt nie, nur der Inhalt – nach jedem Schritt steht das Fenster bei 0.
-      if (Math.round(scrollY) !== 0) R('R-2.1', `Die Seite rollt (scrollY ${Math.round(scrollY)}) – nur der Inhalt darf rollen (Rollbereich .rolle)`);
-      // R-5.7 (seit 4.29.0, APD-63 C4): Schalter sind Safaris eingebauter Schalter (Attribut switch, role="switch" – VoiceOver sagt
-      // ‚Schalter‘). Kennt der Browser ihn nicht (alle Prüfbrowser), ist es unser Schalter 51 × 31; kennt er ihn (html.natsw, hier
-      // nachgebildet), zeichnet ihn Safari selbst (appearance nicht none) in Grün (accent-color = --sw-on).
-      document.querySelectorAll('.check.sw input').forEach(e => {
-        if (!vis(e)) return;
-        const name = label(e.closest('label') || e), root = document.documentElement, nat = root.classList.contains('natsw');
-        if (!e.hasAttribute('switch') || e.getAttribute('role') !== 'switch') R('R-5.7', `Schalter ‚${name}‘ ohne switch und role="switch"`);
-        const b = e.getBoundingClientRect();
-        if (!nat && (Math.round(b.width) !== 51 || Math.round(b.height) !== 31)) R('R-5.7', `Schalter ‚${name}‘ ${Math.round(b.width)} × ${Math.round(b.height)} statt 51 × 31`);
-        const gruen = document.createElement('span'); gruen.style.color = 'var(--sw-on)'; e.parentElement.append(gruen);
-        root.classList.add('natsw');
-        const x = cs(e), soll = cs(gruen).color, ap = x.appearance || x.webkitAppearance, ac = x.accentColor;
-        if (!nat) root.classList.remove('natsw');
-        gruen.remove();
-        if (e.hasAttribute('switch') && (ap === 'none' || ac !== soll)) R('R-5.7', `Schalter ‚${name}‘ mit Safaris Schalter nicht im Systemaussehen (appearance ${ap}, accent-color ${ac} statt ${soll})`);
-      });
-      // R-10.1 (seit 4.12.0): gleiche Aktion = gleiches Icon – Bezeichnung und Icon jeder sichtbaren Schaltfläche, verglichen in report()
-      // seit 4.42.0 (APD-87): die Mehr-Schaltfläche (data-mehr) zeigt offen senkrechte Punkte – das ist dasselbe Icon
-      res.icons = [...document.querySelectorAll('button[aria-label]')].filter(b => vis(b) && b.querySelector('svg.ic')).map(b => [b.getAttribute('aria-label'), b.querySelector('svg.ic').hasAttribute('data-mehr') ? 'ellipsis' : b.querySelector('svg.ic').innerHTML.slice(0, 80)]);
-      return res;
-    }, skipTargets);
+    }
     for (const [lbl, sig] of r.icons) { if (!icons.has(lbl)) icons.set(lbl, new Map()); if (!icons.get(lbl).has(sig)) icons.get(lbl).set(sig, where); }
     delete r.icons;
+    const [bez, kasten, kopf, masse, texte] = r.extra; delete r.extra;
     for (const [k, list] of Object.entries(r)) for (const x of list) note('Regel', { target: 'R-3.1 Antippfläche ', font: 'R-10.2 Schrift ', contrast: 'R-10.2 Kontrast ', quotes: 'R-10.1 Anführungszeichen ', menu: 'R-4.1 Menü: ', rules: '' }[k] + x, where);
-    for (const x of await p.evaluate(bezeichnungen)) note('Regel', `R-5.8 ${x}`, where);
-    for (const x of await p.evaluate(kastenBezeichnung)) note('Regel', `R-6.5 ${x}`, where);
-    for (const x of await p.evaluate(kopfVerlauf)) note('Regel', x, where);   // seit 4.57.0 (RLB-120): R-6.1 Kopfverlauf
-    for (const x of await p.evaluate(masseStile)) note('Regel', x, where);   // APD-40 Paket A: R-1.11, R-3.7, R-3.8, R-4.8, R-4.9, R-5.9, R-6.7; seit 4.53.0 R-3.9
-    for (const x of await p.evaluate(texteMenues)) note('Regel', x, where);  // APD-40 Paket B: R-4.10, R-10.6, R-10.7
+    for (const x of bez) note('Regel', `R-5.8 ${x}`, where);
+    for (const x of kasten) note('Regel', `R-6.5 ${x}`, where);
+    for (const x of kopf) note('Regel', x, where);   // seit 4.57.0 (RLB-120): R-6.1 Kopfverlauf
+    for (const x of masse) note('Regel', x, where);   // APD-40 Paket A: R-1.11, R-3.7, R-3.8, R-4.8, R-4.9, R-5.9, R-6.7; seit 4.53.0 R-3.9
+    for (const x of texte) note('Regel', x, where);  // APD-40 Paket B: R-4.10, R-10.6, R-10.7
     if (schnell) return;
     await safe(p, where);
     // R-8.1 automatisch: einmal je Seite, wenn eine Seitenleiste da ist und nichts darüber offen ist (nur iPad).
