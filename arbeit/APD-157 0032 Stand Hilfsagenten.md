@@ -10,7 +10,7 @@ Stand 10.12.2026 · Auftrag: Möglichkeit a, Testfall-Liste APD-157/T-1 bis APD-
 - AppDesign `tests/hig.mjs`: `measurePage` prüft im selben Aufruf (Bild), dass keine Animation läuft, misst alle Grundregeln in diesem Aufruf;
   `measure()` höchstens 3 Versuche; `createCheck({ frameCheck })`, `measure(…, { beforeMeasure })`.
 - AppDesign `tests/pruefseite.mjs`: `checkMeasureAfterSettle` (APD-157/T-3, Teil ‚menue‘), Gegenprobe `noFrameCheck` (APD-157/T-4).
-- AppDesign `tests/pruefe.mjs`: `afterRotation` (neue Größe angekommen, Lage über zwei Bilder gleich); Gegenproben `menue300` (APD-157/T-2) und
+- AppDesign `tests/pruefe.mjs`: `rotateTo` (dreht, wartet auf resize mit der neuen Größe und Lage über zwei Bilder gleich); Gegenproben `menue300` (APD-157/T-2) und
   `drehsprung` (APD-157/T-8) in `GEGENPROBEN_MASSE`.
 - AppDesign `tests/lauf.mjs`: `--jobs` Standard Kerne − 1 (APD-157/T-10).
 - AppDesign `werkzeug/veroeffentlichen.mjs`: rote Prüfläufe je Version (`werkzeug/out/rote-prueflaeufe.json`), Sperre nach zwei roten
@@ -19,7 +19,7 @@ Stand 10.12.2026 · Auftrag: Möglichkeit a, Testfall-Liste APD-157/T-1 bis APD-
 
 ## Gerade dran
 
-- Nachweise: APD-157/T-1, APD-157/T-7 allein, Gegenproben APD-157/T-2 und APD-157/T-8, dann APD-157/T-9 (je 5× unter Volllast).
+- APD-157/T-9 läuft (je 5× WebKit unter Volllast). Erledigt: APD-157/T-1 und T-7 allein grün (T-7 Chromium: M-12 wackelt, auch im alten Stand 1 von 10), Gegenproben APD-157/T-2 und T-8 rot (4 von 4).
 
 ## Nächste Schritte
 

@@ -96,20 +96,24 @@ export async function warteBis(p, bedingung, { was = 'Bedingung', max = 3000, ar
   clearTimeout(uhr);
   return ok ? null : `${was} – nach ${max} ms nicht erreicht`;
 }
-// afterRotation(p, { sel, max }) (seit 5.7.0, APD-157/T-7, APD-147/W-3): nach dem Drehen (setViewportSize) warten, bis die neue Größe in der Seite
-// angekommen ist (innerWidth × innerHeight wie die Ansicht), keine Animation läuft (running oder pending) und die Lage von `sel` (Standard: Kopfzeilen,
-// Seitenleiste, Mehr-Schaltflächen, Menüs, Fenster, Rollstand) in zwei aufeinanderfolgenden Bildern gleich ist – statt fester 400–600 ms, die unter
-// Volllast in WebKit zu kurz sein können. Rückgabe wie warteBis (null oder Meldung). Prüfungen auf Springen messen davor, während der Bewegung.
+// rotateTo(p, size, { sel, max }) (seit 5.7.0, APD-157/T-7, APD-147/W-3): dreht (setViewportSize) und wartet, bis die neue Größe in der Seite angekommen
+// ist – die Seite hat ‚resize‘ mit innerWidth × innerHeight der neuen Größe gemeldet (Chromium ändert innerWidth vor dem Ereignis; ein Zustand, den die
+// App erst im resize setzt, z. B. --safe-top, kam sonst zu spät) –, keine Animation läuft (running oder pending) und die Lage von `sel` (Standard:
+// Kopfzeilen, Seitenleiste, Mehr-Schaltflächen, Menüs, Fenster, Rollstand) in zwei aufeinanderfolgenden Bildern gleich ist – statt fester 400–600 ms,
+// die unter Volllast in WebKit zu kurz sein können. Rückgabe wie warteBis (null oder Meldung). Prüfungen auf Springen messen davor, während der Bewegung.
 export const ROTATION_LAYOUT = '#side, #side .side-head, .nb, .pnav, #mainMore, #sideMore, .menu, .pop, dialog[open]';
-export async function afterRotation(p, { sel = ROTATION_LAYOUT, max = 5000 } = {}) {
-  const { width, height } = p.viewportSize();
-  await p.evaluate(() => { window.__rotationLayout = null; }).catch(() => {});
-  return warteBis(p, ([w, h, sel]) => {
-    if (innerWidth !== w || innerHeight !== h || document.getAnimations().some(a => a.playState === 'running' || a.pending)) { window.__rotationLayout = null; return false; }
+export async function rotateTo(p, size, { sel = ROTATION_LAYOUT, max = 5000 } = {}) {
+  const old = p.viewportSize(), changed = old.width !== size.width || old.height !== size.height;
+  await p.evaluate(() => { window.__rotation = { seen: '', layout: null };
+    if (!window.__rotationListener) { window.__rotationListener = true; addEventListener('resize', () => { if (window.__rotation) window.__rotation.seen = `${innerWidth}x${innerHeight}`; }, true); } }).catch(() => {});
+  await p.setViewportSize(size);
+  return warteBis(p, ([w, h, sel, changed]) => {
+    const r = window.__rotation || {};
+    if (innerWidth !== w || innerHeight !== h || (changed && r.seen !== `${w}x${h}`) || document.getAnimations().some(a => a.playState === 'running' || a.pending)) { r.layout = null; return false; }
     const l = JSON.stringify([scrollY, document.querySelector('#app > .rolle')?.scrollTop ?? 0, ...[...document.querySelectorAll(sel)].map(e => {
-      const r = e.getBoundingClientRect(); return [Math.round(r.x * 10), Math.round(r.y * 10), Math.round(r.width * 10), Math.round(r.height * 10)]; })]);
-    const gleich = window.__rotationLayout === l; window.__rotationLayout = l; return gleich;
-  }, { was: `nach dem Drehen: Größe ${width}×${height} angekommen und Lage über zwei Bilder gleich`, max, arg: [width, height, sel] });
+      const b = e.getBoundingClientRect(); return [Math.round(b.x * 10), Math.round(b.y * 10), Math.round(b.width * 10), Math.round(b.height * 10)]; })]);
+    const same = r.layout === l; r.layout = l; return same;
+  }, { was: `nach dem Drehen: Größe ${size.width}×${size.height} angekommen (resize gemeldet) und Lage über zwei Bilder gleich`, max, arg: [size.width, size.height, sel, changed] });
 }
 export async function ruhe(p) {
   // Ruhig = keine laufende Animation, Fenster, Menüs, Sprechblasen und Scroll-Lage dreimal hintereinander gleich (je 100 ms)
