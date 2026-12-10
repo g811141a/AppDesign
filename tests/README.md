@@ -88,8 +88,9 @@ quer (170 px sichtbar); ein Feld im Rollbereich unter der Tastatur antippen vers
 ## Alle Prüfungen einer App `lauf.mjs`
 
 Startet alle Prüfskripte in Chromium und WebKit: nach dem Vorlauf (`doku-regeln`, `version-regeln`, seit 4.64.0 `schnittstelle-regeln` – einmal, im ersten Browser; rot bricht sofort ab) parallel, die
-längsten zuerst (gemessene Dauer in `tests/out/dauer.json` der App); ab dem dritten roten Lauf werden die übrigen beendet, jeder rote
-Lauf läuft am Ende einmal allein (Zusammenarbeit 0 Nr. 2), die Fehlerzeilen der roten Läufe werden gezeigt; die Ausgabe eines Wacklers
+längsten zuerst (gemessene Dauer in `tests/out/dauer.json` der App); ein roter Lauf läuft sofort allein (keine neuen Läufe, bis er
+fertig ist): grün = ‚⚠ wackelt‘, wieder rot = bestätigt rot; ab dem dritten bestätigt roten Lauf werden die übrigen beendet
+(Zusammenarbeit 0 Nr. 2), die Fehlerzeilen der roten Läufe werden gezeigt; die Ausgabe eines Wacklers
 bleibt in `tests/out/wackelt-<Name>-<Browser>.txt`. Aufruf über `tests/alle.mjs` der App:
 `node tests/alle.mjs [--alle] [--browser chromium] [--nur hig] [--abdeckung] [--gegenprobe [grundregeln | bedienung | text | pruefseite | schnittstelle | presentation | version | offline]] [--jobs N] [--zeit S]`.
 `--gegenprobe bedienung` (seit 4.35.0) läuft die Prüfung der Bedienungshilfen der App (`ablauf-bedienung`) je eingeschleustem Fehler

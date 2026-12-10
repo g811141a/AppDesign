@@ -158,9 +158,9 @@ export async function lauf({ dir, pw, tests, bedienung = 'ablauf-bedienung', tex
     return c;
   };
   // APD-147 A (seit 5.8.0, Zusammenarbeit 0 Nr. 2): ein roter Lauf unter Last kommt in die Warteschlange ‚allein‘ – solange sie nicht leer ist, startet kein
-  // neuer Lauf; sind die laufenden fertig, läuft der rote ohne Last (T-1, T-5), mehrere nacheinander, jeder genau einmal (T-6); erst dann geht es weiter, auch
-  // vor dem Wechsel zum nächsten Browser (T-9, APD-11). Grün heißt ‚wackelt‘ (gemeldet, gilt als grün), wieder rot heißt bestätigt rot (T-2); Abbruch erst ab dem
-  // dritten bestätigt roten Lauf (ohne --alle, T-3, T-4, T-7) – zu diesem Zeitpunkt läuft nichts anderes, die übrigen werden nicht mehr gestartet. Nicht in der
+  // neuer Lauf; sind die laufenden fertig, läuft der rote ohne Last (APD-147/T-1, T-5), mehrere nacheinander, jeder genau einmal (T-6); erst dann geht es weiter, auch
+  // vor dem Wechsel zum nächsten Browser (APD-147/T-9, APD-11). Grün heißt ‚wackelt‘ (gemeldet, gilt als grün), wieder rot heißt bestätigt rot (T-2); Abbruch erst ab dem
+  // dritten bestätigt roten Lauf (ohne --alle, APD-147/T-3, T-4, T-7) – zu diesem Zeitpunkt läuft nichts anderes, die übrigen werden nicht mehr gestartet. Nicht in der
   // Gegenprobe (rot ist dort gewollt, APD-85/W-6). Die Dauer einer Wiederholung ersetzt nicht die gemessene Dauer unter Last (APD-85/W-10).
   // Bis 5.7.0 (APD-85 Teil 1): rote nur vorgemerkt, Abbruch ab dem dritten roten unter Last, die übrigen am Ende einmal allein – drei Wackler brachen so
   // jedes Mal einen ganzen Lauf ab, bevor einer erkannt war (APD-147, Analyse 0031).
