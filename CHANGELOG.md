@@ -3,6 +3,40 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.6.0 – 05.12.2026
+
+AppDesign 5.6.0 · Designrichtlinie allgemein 5.6.0 · Zusammenarbeit allgemein 3.22.0 · Reiselogbuch 3.64.0 (Fassung 5.6.0)
+
+Nebenversion: APD-142 Schritt 2 (APD-142/J-7). Muster mit Testfall-Liste aus Sitzung AppDesign 0029 – `arbeit/APD-142 0029 Muster searchfield.md`; APD-142/F-1 a, F-2 a, Muster und
+Testfall-Liste ok, Wortlaut APD-142/W-1 bis W-5 und Bau-Frage mit Ja beantwortet 05.12.2026, Sitzung AppDesign 0030, im Fenster – `arbeit/APD-142 0030 Wortlaut searchfield.md`; gebaut
+in Sitzung AppDesign 0030 mit einem Hilfsagenten – `arbeit/APD-142 0030 Stand Hilfsagenten.md`, `arbeit/APD-142 0030 Bericht Hilfsagent.md`. Während des Baus entschieden
+(Nutzer 05.12.2026, im Fenster): `small mark` übernehmen, die Vorlage um ‚N Treffer‘ je Kachel und ‚beide Suchfelder offen = 1:1‘ ergänzen, ‚0 Treffer‘-Kacheln der Vorlage
+ins Backlog (APD-166).
+
+**APD-142 Schritt 2 – AD-Bean `searchfield`: Suchzeile und Trefferführung aus App und Vorlage**
+
+- **`v5/ui.js`:** neu `AD.createSearchfield(root, { placeholder, navigator, hits, row, offset, prefix, sourceItem, scrollView, announcement, text, active })` (Bereich
+  ‚Navigation und Suche‘), nur lesen `resultCount`, `highlightedResultIndex`, `words`, Methoden `html()`, `refresh()`, `present()`, `dismiss()`, `findNext()`,
+  `findPrevious()`, `scrollToResult({ pause })`, Ereignisse `input`, `present`, `dismiss`. Die Bean rollt beim Öffnen, bei ⓧ und beim Beenden ganz nach oben (`scrollView`,
+  `null` = die App rollt selbst) und gibt nach x ‚Suche beenden‘ den Fokus an `sourceItem` (APD-142/F-1 a). Tipp-Pause `SEARCHFIELD_PAUSE` (500 ms). Name in
+  `v5/schnittstelle.json`, Katalogdatei `katalog/searchfield.js`.
+- **`v5/design.css`:** CSS der Bean nur unter `.ad-searchfield…` (APD-142/F-2 a): `.nb2`/`.side-search` → `.ad-searchfield`, `.searchbox` → `-box` (dazu `-icon`, `-input`),
+  `.smeta`/`.scount`/`.sclear` → `-status`/`-count`/`-clear` (`-clear-icon`), `.navgrp` → `-navigator` (`-step`), `.sclose` → `-cancel`, `mark.cur` →
+  `mark.ad-searchfield-current`; Werte gleich. `mark` (gelb) kommt aus App und Vorlage nach `design.css`; neu `small mark` in Textfarbe (Kontrast R-10.2 in der Vorlage).
+  Die ids bleiben (`#search`, `#lsearch` …). Aussehen der App unverändert: APD-142/Q-12, vier Bilder hell und dunkel in Chromium und WebKit, 16 von 16 Paaren ohne
+  abweichendes Pixel.
+- **`vorlage/index.html`:** zwei Exemplare (`itemSearch`, `listSearch`), 527 → 453 Zeilen; neu nach 15.4 ‚N Treffer‘ je Kachel und ‚beide Suchfelder offen = 1:1‘.
+- **Designrichtlinie allgemein 5.6.0** (Wortlaut freigegeben, APD-142/W-1 bis W-5): neue Zeile `searchfield` in der Liste der AD-Beans (15); 15.2 ‚Technisch‘; 15.4 ‚Suche in der
+  Liste‘; 15.5 Kapsel; R-2.3 Spalte ‚Prüfung‘ mit `pruefseite.mjs`.
+- **Prüfungen:** Selektoren auf die neuen Klassen in `tests/ablauf.mjs`, `hig.mjs`, `safari.mjs`, `abspielen.mjs`, `tests/README.md`; `tests/pruefseite.mjs` – Teil
+  `suche` (APD-142/Q-9: `checkSearch`, `checkListSearch`, `checkSucheBeenden`, `checkCmdF` in der Vorlage, iPad quer und iPhone quer, Gegenprobe `pruefseite:umlauf`);
+  `tests/katalog.mjs` – `searchfieldAusprobieren` (APD-142/Q-10); `tests/schnittstelle.mjs` – `sucheNurBean` (APD-142/Q-11, Gegenprobe `schnittstelle:markCss`);
+  `tests/ablauf.mjs` – `SUCHE_GEGENPROBEN`, `searchfieldGegenprobe` (APD-142/Q-13, Gegenprobe `suche:sprung`: ohne Pause wird `ablauf-suche-tabelle` rot);
+  `tests/doku.mjs` – `ohneKlammern` (geschachtelte Klammern in der Liste der AD-Beans) und `checkGegenproben` mit `SUCHE_GEGENPROBEN`.
+- AD-Bean: `searchfield` (neu).
+
+Usertest P-134 im Backlog des Reiselogbuchs (Reiselogbuch 3.64.0).
+
 ## 5.5.0 – 05.12.2026
 
 AppDesign 5.5.0 · Designrichtlinie allgemein 5.5.0 · Zusammenarbeit allgemein 3.22.0 · Reiselogbuch 3.63.0 (Fassung 5.5.0)

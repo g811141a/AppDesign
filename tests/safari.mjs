@@ -96,7 +96,7 @@ export const SAFARI = {
   'iPad hoch': { tastatur: 340, fokusRollen: 0, fokusSchub: 0, wechselVerzug: 135 },
 };
 
-export async function safariModell(p, ansicht, { leisten = { bar: '.nb, .pnav', box: '.searchbox' }, links = {}, auto = false, abstand = ABSTAND, abstandFenster = ABSTAND_FENSTER, apd115 = true, fokusSelbst = true } = {}) {   // seit 4.56.0 (APD-115) apd115 Standard; apd115: false = Modell bis 4.55.0 (Gegenprobe)
+export async function safariModell(p, ansicht, { leisten = { bar: '.nb, .pnav', box: '.ad-searchfield-box' }, links = {}, auto = false, abstand = ABSTAND, abstandFenster = ABSTAND_FENSTER, apd115 = true, fokusSelbst = true } = {}) {   // seit 4.56.0 (APD-115) apd115 Standard; apd115: false = Modell bis 4.55.0 (Gegenprobe)
   const werte = { abstand, abstandFenster, ...SAFARI[ansicht], apd115, fokusSelbst: apd115 && fokusSelbst, zuVerzug: apd115 ? (SAFARI[ansicht]?.zuVerzug ?? 0) : 0,
     wechselVerzug: apd115 ? (SAFARI[ansicht]?.wechselVerzug ?? 0) : 0, aufVerzug: apd115 ? (SAFARI[ansicht]?.aufVerzug ?? 0) : 0 };   // aufVerzug seit 4.57.0 (APD-127/W-3)
   if (!werte) throw new Error(`Safari-Modell: keine Werte für ${ansicht}`);

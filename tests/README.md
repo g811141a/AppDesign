@@ -30,7 +30,7 @@ await hig.measure(page, 'Mehr-Menü (hell quer)');
 process.exit(hig.report());
 ```
 
-Seit 4.66.0 (P-115/F-1) meldet `hig.mjs` eine sichtbare Kapsel (`.grp`, `.navgrp`) mit nur einer Icon-Schaltfläche (R-3.1, oval statt rund – eine
+Seit 4.66.0 (P-115/F-1) meldet `hig.mjs` eine sichtbare Kapsel (`.grp`, seit 5.6.0 `.ad-searchfield-navigator` statt `.navgrp`) mit nur einer Icon-Schaltfläche (R-3.1, oval statt rund – eine
 einzelne Schaltfläche ist eine runde Schaltfläche `.round`); Gegenprobe `einzelkapsel` in `--gegenprobe masse`.
 
 Seit 4.57.0 prüft `hig.mjs` mit `kopfVerlauf` den Kopfverlauf (`--kopf-verlauf`) der Tabellen-Kopfzeile und der Bezeichnung im Kasten mit Feldern

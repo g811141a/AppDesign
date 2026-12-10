@@ -24,6 +24,7 @@
   "createNotice",
   "createPresentation",
   "createRecentlydeleted",
+  "createSearchfield",
   "createSourcehighlight",
   "createSwipeactions",
   "createSync",

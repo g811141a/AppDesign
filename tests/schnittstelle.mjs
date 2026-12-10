@@ -12,9 +12,12 @@
 //   APD-145/T-7 kein alter Name (ALTE_NAMEN) in ui.js, App, Vorlage, Katalog, Prüfungen und Richtlinien – im Code als Name (AD.<alt> oder ohne
 //       eigene Deklaration), unverwechselbare alte Namen (camelCase, _ oder ae/oe/ue) auch in Kommentaren; in den Richtlinien als Name im Code
 //       (zwischen Backticks). Ausgenommen: Versionsgeschichten, CHANGELOG.md, die festen Fassungen, v4/, der Ordner ‚arbeit‘ und ZUORDNUNG
+//   APD-142/Q-11 (seit 5.6.0, R-1.13, AD-Bean searchfield) App und Vorlage bauen keine eigene Suchzeile: kein input type="search", keine Klassen der Suchzeile bis
+//       5.5.0 (.searchbox, .nb2, .navgrp, .smeta, .scount, .sclear, .sclose, .side-search, mark.cur), kein eigenes CSS für mark (steht in design.css); wer
+//       markWords bzw. searchWords nutzt, nutzt AD.createSearchfield
 // Gegenproben (PRUEF_GEGENPROBE=schnittstelle:<fall>, lauf.mjs --gegenprobe schnittstelle): global (window.openMenu bleibt global, APD-145/T-1),
 // fehlt (openMenu fehlt in AD, APD-145/T-2), ohneAD (ein Aufruf openMenu( ohne AD. in der App, APD-145/T-3), englisch (ein deutscher Name in der Liste,
-// APD-145/T-6).
+// APD-145/T-6), markCss (seit 5.6.0: mark { … } im Stil der App, APD-142/Q-11).
 // Dazu wie bisher (APD-135/E-1): eine Kopie der Vorlage mit setAppearance (innerer Name) muss rot werden – sonst meldet die Prüfung sich selbst.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -55,6 +58,7 @@ export const GEGENPROBEN_SCHNITTSTELLE = {
   fehlt: { zeichen: /R-1\.14 APD-145\/T-2 .*fehlt in AD: openMenu/, was: 'openMenu fehlt in AD (APD-145/T-2)' },
   ohneAD: { zeichen: /R-1\.14 APD-145\/T-3 index\.html .*‚openMenu‘ ohne AD\./, was: 'ein Aufruf openMenu( ohne AD. in der App (APD-145/T-3)' },
   englisch: { zeichen: /R-1\.14 APD-145\/T-6 .*menuOeffnen/, was: 'ein deutscher Name in schnittstelle.json (APD-145/T-6)' },
+  markCss: { zeichen: /R-1\.13 APD-142\/Q-11 index\.html: eigenes CSS für mark/, was: 'eigenes mark-CSS in der App (APD-142/Q-11)' },   // seit 5.6.0
 };
 const gpFall = () => (process.env.PRUEF_GEGENPROBE || '').match(/^schnittstelle:(\w+)$/)?.[1] || '';
 // Namen, die sw.js der App von AD nutzen darf (seit 5.5.0, APD-142/S-7): nur Anlegen der AD-Bean serviceworker
@@ -89,6 +93,21 @@ function seitenCode(htmlSrc) {
   const ohneSkripte = htmlSrc.replace(/<script[\s\S]*?<\/script>/g, s => s.replace(/[^\n]/g, ' '));
   for (const m of ohneSkripte.matchAll(/\son[a-z]+="([^"]*)"/g)) teile.push({ code: m[1], start: ohneSkripte.slice(0, m.index).split('\n').length - 1 });
   return teile;
+}
+
+// APD-142/Q-11 (seit 5.6.0): die Suchzeile nur über die AD-Bean searchfield – Meldungen ‚R-1.13 APD-142/Q-11 <name>: …‘
+const ALTE_SUCHKLASSEN = ['searchbox', 'nb2', 'navgrp', 'smeta', 'scount', 'sclear', 'sclose', 'side-search'];
+export function sucheNurBean(name, src) {
+  const fehler = [], E = t => fehler.push(`R-1.13 APD-142/Q-11 ${name}: ${t}`);
+  const code = src.replace(/<!--[\s\S]*?-->/g, '');
+  const stil = [...code.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1].replace(/\/\*[\s\S]*?\*\//g, '')).join('\n');
+  if (/<input\b[^>]*type=["']?search/i.test(code.replace(/<style[\s\S]*?<\/style>/g, ''))) E('eigenes Suchfeld (input type="search") – die Suchzeile kommt von AD.createSearchfield');
+  for (const m of stil.matchAll(/([^{}]+)\{[^{}]*\}/g)) if (m[1].split(',').some(x => /(^|[\s>+~(])mark\b/.test(x.trim()))) E(`eigenes CSS für mark (‚${m[1].trim().slice(0, 40)}‘) – steht seit 5.6.0 in design.css`);
+  const alt = ALTE_SUCHKLASSEN.filter(k => new RegExp(`\\.${k}\\b|class="[^"]*\\b${k}\\b`).test(code));
+  if (/mark\.cur\b|classList\.(?:toggle|add|contains)\(['"]cur['"]/.test(code)) alt.push('mark.cur');
+  if (alt.length) E(`Klassen der Suchzeile bis 5.5.0: ${alt.join(', ')} – heißen seit 5.6.0 .ad-searchfield… und gehören der Bean`);
+  if (/\bAD\.(markWords|searchWords)\b/.test(code) && !/\bAD\.createSearchfield\(/.test(code)) E('markiert Treffer (AD.markWords bzw. AD.searchWords) ohne AD.createSearchfield');
+  return fehler;
 }
 
 // Nutzer von ui.js prüfen (APD-145/T-3, APD-145/T-4, APD-145/T-5, Code von APD-145/T-7). erlaubt: Namen nach AD.; uiN: Namen von ui.js (Deklarationen und alte Namen);
@@ -209,11 +228,12 @@ export async function checkSchnittstelle(appDir, {
     if (!htmlSrc.includes('AD.openMenu(')) fehler.push('R-1.14 Gegenprobe ohneAD: AD.openMenu( fehlt in index.html');
     htmlSrc = htmlSrc.replace('AD.openMenu(', 'openMenu(');
   }
+  if (gp === 'markCss') htmlSrc = htmlSrc.replace('</style>', '  mark { color: red; }\n</style>');
   const seite = (src, name, tc, erlaubt = app) => {
     const teile = seitenCode(src), eigene = new Set(teile.flatMap(t => deklarationen(t.code).map(d => d.name)));
     return [...nutzer(name, teile, { erlaubt, uiN, eigene, nurPruef, tc, app: true }), ...alteImText(name, src)];
   };
-  fehler.push(...seite(htmlSrc, path.basename(html), 'APD-145/T-3'));
+  fehler.push(...seite(htmlSrc, path.basename(html), 'APD-145/T-3'), ...sucheNurBean(path.basename(html), htmlSrc));
   // seit 5.5.0 (APD-142/S-7): sw.js nutzt nur AD.createServiceWorker – die AD-Bean serviceworker aus serviceworker.js derselben Fassung (im Service Worker gibt es ui.js nicht)
   const swSrc = lies(sw), swBean = lies(path.join(basis, 'serviceworker.js'));
   if (swSrc) fehler.push(...nutzer('sw.js', [{ code: swSrc, start: 0 }], { erlaubt: SW_NAMEN, uiN, eigene: new Set(deklarationen(swSrc).map(d => d.name)), tc: 'APD-142/S-7', app: true,
@@ -222,7 +242,7 @@ export async function checkSchnittstelle(appDir, {
   // APD-145/T-4: Vorlage (Prüfseite) und Bean-Katalog
   if (vorlage) {
     const v = fs.readFileSync(vorlage, 'utf8');
-    fehler.push(...seite(v, 'vorlage/index.html', 'APD-145/T-4'));
+    fehler.push(...seite(v, 'vorlage/index.html', 'APD-145/T-4'), ...sucheNurBean('vorlage/index.html', v));
     // Gegenprobe (APD-135/E-1): dieselbe Prüfung muss einen inneren Namen in der Vorlage finden
     const kopie = v.replace(/(<script(?![^>]*\bsrc=)[^>]*>)/, "$1setAppearance('auto');");
     if (!seite(kopie, 'Kopie', 'APD-145/T-4').some(f => /^R-1\.14 APD-145\/T-4 Kopie Z\. \d+: ‚setAppearance‘ ohne AD\./.test(f)))

@@ -58,7 +58,7 @@ export async function checkSearchPlace(p, { mehr = '#mainMore', kapsel = null, o
 // APD-91 S-4 bis S-6, S-15, S-18 (R-2.3): ‚Suchen‘ im Menü schließt das Menü und öffnet die Suchzeile mit dem Cursor im Feld; bei offener
 // Suche bleibt die Mehr-Schaltfläche normal (waagrecht, nicht hervorgehoben); das runde x ‚Suche beenden‘ rechts in der Suchzeile schließt sie –
 // Filter und Markierung weg, der Inhalt (scroll: Rollbereich bzw. Liste) steht ganz oben. term: ein Begriff mit Treffern.
-export async function checkSucheBeenden(p, { mehr = '#mainMore', input = '#search', close = '#sclose', row = '#app .nb2', item = '#app [data-day]',
+export async function checkSucheBeenden(p, { mehr = '#mainMore', input = '#search', close = '#sclose', row = '#app .ad-searchfield', item = '#app [data-day]',
   scroll = null, term, where = '' } = {}) {
   const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-2.3 ${t}`);
   const lage = () => p.evaluate(({ mehr, input, close, row, item, scroll, R }) => {
@@ -122,7 +122,7 @@ export async function checkCmdF(p, { input = '#search', close = '#sclose', mehr 
 // R-2.3 Suche: Suchzeile unter der Leiste über die volle Breite; Treffer ‚3 von 57‘ bzw. ‚0‘; nach kurzer Pause steht der
 // Treffer direkt unter der Suchzeile; Pfeile ohne Umlauf; nur Einträge mit Treffern. term: ein Begriff, der weit unten steht.
 export async function checkSearch(p, { term, open = '#mainMore', close = '#sclose', input = '#search', count = '#scount', prev = '#sprev', next = '#snext',
-  bar = '#bar', row = '.nb2', item = '#app [data-day]', where = '' } = {}) {
+  bar = '#bar', row = '.ad-searchfield', item = '#app [data-day]', where = '' } = {}) {
   const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-2.3 ${t}`);
   await rolle(p, 0);
   await sucheAuf(p, open); await wait(p);
@@ -130,7 +130,7 @@ export async function checkSearch(p, { term, open = '#mainMore', close = '#sclos
   const state = () => p.evaluate(({ count, bar, row, item }) => {
     const c = document.querySelector(count)?.textContent.trim() || '';
     const edge = Math.max(...[bar, row].map(s => document.querySelector(s)?.getBoundingClientRect().bottom || 0));
-    const hit = document.querySelector('mark.cur');
+    const hit = document.querySelector('mark.ad-searchfield-current');
     const items = [...document.querySelectorAll(item)].filter(e => e.getClientRects().length);
     const r = document.querySelector(row)?.getBoundingClientRect(), b = document.querySelector(bar)?.getBoundingClientRect();
     return { c, edge, top: hit ? hit.getBoundingClientRect().top : null, empty: items.filter(e => !e.querySelector('mark')).length,
@@ -393,7 +393,7 @@ export async function checkClear(p, { open, fields = [], ohne = [], where = '' }
     const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2;
     const soll = f.tagName === 'TEXTAREA' ? fr.top + parseFloat(cs.borderTopWidth) + parseFloat(cs.paddingTop) + lh / 2 : (fr.top + fr.bottom) / 2;
     // grau wie das ⓧ im Suchfeld (15.2, mit ‚Kontrast erhöhen‘ --muted, R-1.9)
-    const m = document.createElement('div'); m.className = 'searchbox'; m.style.cssText = 'position:absolute;visibility:hidden'; m.innerHTML = '<button class="sclear"></button>';
+    const m = document.createElement('div'); m.className = 'ad-searchfield-box'; m.style.cssText = 'position:absolute;visibility:hidden'; m.innerHTML = '<button class="ad-searchfield-clear"></button>';
     document.body.append(m); const grau = getComputedStyle(m.firstChild).color; m.remove();
     return { x: true, fokus: document.activeElement === f, wert: f.value, w: Math.round(xr.width), h: Math.round(xr.height), rechts: Math.round(fr.right - xr.right),
       mitte: Math.round((xr.top + xr.bottom) / 2 - soll), platz: parseFloat(cs.paddingRight), farbe: getComputedStyle(x).color, grau,
@@ -1017,7 +1017,7 @@ export async function checkMessung(p, { menu, search, secret = [], where = '' } 
   const rows = () => p.evaluate(() => AD.measurement?.zeilen.length ?? 0);
   // F1: aus – nichts läuft
   if (await p.evaluate(() => AD.measurement !== null)) E('Messung läuft, ohne gestartet zu sein');
-  const bar = () => p.evaluate(() => [...document.querySelectorAll('#bar, .side-head, .nb2')].filter(e => e.getClientRects().length).map(e => Math.round(e.getBoundingClientRect().top)).join(','));
+  const bar = () => p.evaluate(() => [...document.querySelectorAll('#bar, .side-head, .ad-searchfield')].filter(e => e.getClientRects().length).map(e => Math.round(e.getBoundingClientRect().top)).join(','));
   const vorher = await bar();
   // APD-77 (seit 4.40.0, Testfall-Liste arbeit/APD-77 Testfall-Liste.md F-1 bis F-6, F-8, F-9): ‚Messung starten‘ ist versteckt, bis langes
   // Drücken auf die graue Versionszeile ihn freischaltet – das Menü bleibt offen; kurz tippen bzw. dabei wegziehen schaltet nicht frei.
@@ -1463,7 +1463,7 @@ export async function checkFieldVisible(p, { field, vorher = null, where = '' } 
 // - wischen (nur Chromium, APD-36/B-14): Wischen über das Feld fokussiert nicht und rollt nichts vorab.
 // Gegen 4.28.0 rot: Safari verschiebt bei einem Feld unter der künftigen Tastatur den sichtbaren Bereich, ui.js gleicht erst 2 Bilder
 // später aus (P-60). Braucht safariModell(p, ansicht, { auto: true, leisten: STILL_LEISTEN, links: STILL_LINKS }).
-export const STILL_LEISTEN = { bar: '.nb, .pnav', box: '.searchbox', side: '#side', kopf: 'dialog[open] .dlg-head' };
+export const STILL_LEISTEN = { bar: '.nb, .pnav', box: '.ad-searchfield-box', side: '#side', kopf: 'dialog[open] .dlg-head' };
 export const STILL_LINKS = { links: 'dialog[open]' };
 const STILL_NAME = { bar: 'Kopfzeile', box: 'Suchzeile', side: 'Seitenleiste', kopf: 'Fensterkopf', links: 'Fenster (linker Rand)' };
 export async function checkTastaturStill(p, { field, vorher = null, wechsel = null, fab = '.fab', taste = false, kapsel = null, wischen = false, where = '' } = {}) {
@@ -1594,7 +1594,7 @@ export async function checkPrint(p, { print, mehr = 2, where = '' } = {}) {
   const r = await p.evaluate(() => { const cs = e => getComputedStyle(e), sichtbar = e => e && cs(e).display !== 'none' && e.getClientRects().length > 0;
     const inhalt = Math.max(...[...document.body.children].filter(sichtbar).map(e => e.getBoundingClientRect().bottom), 0);
     return { inhalt: Math.round(inhalt), h: innerHeight, html: cs(document.documentElement).overflowY + '/' + cs(document.documentElement).height,
-      body: cs(document.body).overflowY, leisten: ['.nb', '.pnav', '.fab', '.searchbox'].filter(s => [...document.querySelectorAll(s)].some(sichtbar)) }; });
+      body: cs(document.body).overflowY, leisten: ['.nb', '.pnav', '.fab', '.ad-searchfield-box'].filter(s => [...document.querySelectorAll(s)].some(sichtbar)) }; });
   if (/hidden/.test(r.html) || /hidden/.test(r.body)) E(`im Druck ist die Seite auf eine Bildschirmhöhe begrenzt (html ${r.html}, body ${r.body}) – es druckt nur ein Bildschirm`);
   if (r.leisten.length) E(`im Druck sind Leisten sichtbar: ${r.leisten.join(', ')}`);
   if (r.inhalt <= r.h) E(`Vorbereitung: der Druckinhalt ist nicht länger als ein Bildschirm (${r.inhalt} px)`);
@@ -1810,7 +1810,7 @@ export async function checkNavigation(p, { eintrag, titel, zurueck = '#back', wa
     // APD-61/F-16: Tastatur offen (Suche) – Wischen schließt sie und geht zurück
     if (suche) {
       await sucheAuf(p, suche); await wait(p, 300);
-      await p.evaluate(() => document.querySelector('#app input[type=search], #app .searchbox input')?.focus());
+      await p.evaluate(() => document.querySelector('#app input[type=search], #app .ad-searchfield-input')?.focus());
       await ziehe(w * 0.3, h * 0.7, w * 0.95, h * 0.7);
       l = await lage();
       if (l.fokus) E('APD-61/F-16 nach dem Zurückwischen hat das Suchfeld noch den Fokus (Tastatur offen)');
@@ -2711,7 +2711,7 @@ export async function checkFokus(p, { menue = null, untermenue = null, fenster =
       await p.keyboard.press('Tab'); await wait(p, 40);
       const x = await p.evaluate(() => { const a = document.activeElement; if (!a || a === document.body) return null;
         const c = getComputedStyle(a), r = a.getBoundingClientRect();
-        const teil = a.closest('.fab') ? 3 : a.closest('.searchbox, .nb2') ? 1 : a.closest('.nb, .pnav') ? 0 : a.closest('#app > .rolle') ? 2 : a.closest('#side') ? -1 : 9;
+        const teil = a.closest('.fab') ? 3 : a.closest('.ad-searchfield') ? 1 : a.closest('.nb, .pnav') ? 0 : a.closest('#app > .rolle') ? 2 : a.closest('#side') ? -1 : 9;
         return { teil, sichtbar: r.width > 0 && r.height > 0 && c.visibility !== 'hidden', feld: a.matches('input:not([type=checkbox]), textarea'), ring: c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) > 0,
           wer: a.id ? '#' + a.id : a.tagName.toLowerCase() + (a.classList[0] ? '.' + a.classList[0] : '') }; });
       if (!x || folge.some(y => y.wer === x.wer && y.teil === x.teil) && folge.length > 3) break;
@@ -3539,7 +3539,7 @@ const durchsichtig = c => !c || /rgba\(0, 0, 0, 0\)|transparent/.test(c);
 // Wachsen), und senkt sich beim Loslassen in 0,2 s; andere Schaltflächen werden blass wie bisher (S-11). Wegziehen und 1 s liegen lassen, dann
 // loslassen – wie Safari ohne pointercancel, mit Klick – löst nichts aus (S-1, S-2, S-4); danach löst Antippen genau einmal aus (S-5), nach einem
 // Abbruch die Tastatur sofort (S-6).
-const LEISTE_SEL = ':is(.nb, .pnav, .bbar, .dlg-head, .side-head, .side-search, .fab) button';
+const LEISTE_SEL = ':is(.nb, .pnav, .bbar, .dlg-head, .side-head, #side .ad-searchfield, .fab) button';
 const skalaVon = t => { const m = /matrix\(([-\d.e]+)/.exec(t || ''); return m ? +m[1] : 1; };
 export async function checkBeruehren(p, { knopf = null, zeile = null, rollen = null, gesperrt = null, kapsel = null, where = '' } = {}) {
   const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-3.6 ${t}`), E15 = t => errors.push(`${where ? where + ': ' : ''}R-1.15 ${t}`);   // Textauswahl seit 4.68.1 R-1.15
@@ -4009,6 +4009,23 @@ export async function recentlyDeletedGegenprobe(p) {
   await p.route(/\/(fassung\/\d+\.\d+\.\d+|v\d+)\/ui\.js(\?.*)?$/, r => {
     const text = readFileSync(decodeURIComponent(new URL(r.request().url()).pathname), 'utf8');
     if (text.split(alt).length !== 2) throw new Error(`Gegenprobe zuletzt:${m[1]}: Stelle in ui.js nicht gefunden`);
+    return r.fulfill({ body: text.replace(alt, neu), contentType: 'text/javascript' });
+  });
+  return true;
+}
+// APD-142/Q-13 Gegenprobe (seit 5.6.0, AD-Bean searchfield): PRUEF_GEGENPROBE=suche:sprung – die Bean springt ohne Tipp-Pause (0,5 s → 0) zum ersten
+// Treffer; searchfieldGegenprobe(p) vor dem Laden der Seite schleust den Fehler in die Prüfkopie von ui.js ein – ‚Inhalt bleibt während des Tippens
+// stehen‘ (R-2.3) in ablauf-suche-tabelle des Reiselogbuchs wird rot. checkGegenproben (doku.mjs) verlangt die Stelle genau einmal in v5/ui.js.
+export const SUCHE_GEGENPROBEN = {
+  sprung: ['const SEARCHFIELD_PAUSE = 500;', 'const SEARCHFIELD_PAUSE = 0;'],
+};
+export async function searchfieldGegenprobe(p) {
+  const m = /^suche:(sprung)$/.exec(process.env.PRUEF_GEGENPROBE || ''), g = m && SUCHE_GEGENPROBEN[m[1]];
+  if (!g) return false;
+  const [alt, neu] = g, { readFileSync } = await import('node:fs');
+  await p.route(/\/(fassung\/\d+\.\d+\.\d+|v\d+)\/ui\.js(\?.*)?$/, r => {
+    const text = readFileSync(decodeURIComponent(new URL(r.request().url()).pathname), 'utf8');
+    if (text.split(alt).length !== 2) throw new Error(`Gegenprobe suche:${m[1]}: Stelle in ui.js nicht gefunden`);
     return r.fulfill({ body: text.replace(alt, neu), contentType: 'text/javascript' });
   });
   return true;

@@ -1,4 +1,4 @@
-// AppDesign 5.5.0 · ui.js – gemeinsame Bausteine der iPad-Web-Apps von g811141a (Apple-like)
+// AppDesign 5.6.0 · ui.js – gemeinsame Bausteine der iPad-Web-Apps von g811141a (Apple-like)
 // Einbinden am Ende von <body>, vor dem Skript der App:  <script src="../AppDesign/fassung/X.Y.Z/ui.js"></script> (feste Fassung, R-10.3)
 // Klassisches Skript. Seit 5.0.0 (APD-145, R-1.14) steht global nur AD: die App ruft AD.<Name>, z. B. AD.openMenu(…), AD.createSync(…), AD.alert.
 //
@@ -11,7 +11,7 @@
 //
 // Inhalt: Icons (ic) · esc · Beträge (money, formatEuro) · autoGrow · onLongPress · Darstellung
 // (applyTheme, setAppearance) · Menüs (openMenu mit Untermenü) · Sprechblase (confirmPop) · gekürzter Titel (Sprechblase, seit 4.47.0) ·
-// hervorgehobene Quelle (AD-Bean sourcehighlight, seit 4.67.0) · Stapel und Befehle (AD-Beans presentation und commands, seit 5.0.0) · Meldung (inform) · Hinweis-Kasten (AD-Bean notice, seit 4.70.0) · App: Versionsprüfung und Start (AD-Bean application, seit 5.4.0) · Fenster (openDialog, dlgHead) ·
+// hervorgehobene Quelle (AD-Bean sourcehighlight, seit 4.67.0) · Stapel und Befehle (AD-Beans presentation und commands, seit 5.0.0) · Meldung (inform) · Hinweis-Kasten (AD-Bean notice, seit 4.70.0) · Suchfeld (AD-Bean searchfield, seit 5.6.0) · App: Versionsprüfung und Start (AD-Bean application, seit 5.4.0) · Fenster (openDialog, dlgHead) ·
 // Berühren (R-3.6) und Großanzeige (R-2.6, seit 4.48.0) · Auswahl-Kapsel (capHtml, mountCap) · Tastatur/sichtbarer Bereich (placeDialogs) · iPhone (isPhone, applyLayout) ·
 // Messmodus (measureMenuItems, seit 4.26.0) · Schnellroll-Griff (seit 4.30.0) · Navigation und Gesten (navRegister, navPush,
 // navPop, navSidebar, seit 4.30.0) · Bedienungshilfen (announce, setFieldError, focusFirstInvalid, Fokus und Tasten in Menüs, Sprechblasen
@@ -23,7 +23,7 @@
 // Zeilen und Stellen der Gegenproben gleich bleiben. Am Ende gibt sie AD zurück – das Einzige, was global wird.
 const AD = (() => {
 // Version der Bausteine (R-10.3): die App vergleicht sie beim Start mit der benötigten Fassung.
-const AD_VERSION = '5.5.0';
+const AD_VERSION = '5.6.0';
 // ‚Bewegung reduzieren‘ (R-1.9) – die eine Abfrage für alle Bausteine (seit 4.64.0, APD-135/B-4.2; vorher fünfmal eigens gebaut)
 const bewegungRuhig = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 // APD-129 Teil 2 (seit 4.59.2, Messung 14.11.2026 arbeit/APD-129/messung-2026-11-14-2137.txt, Zeilen 9–17, 207–216, 263–272; Designrichtlinie 13
@@ -1313,7 +1313,7 @@ function klickSperre() {
 // die Schaltflächen, wechselt die Anzeige; Loslassen über einer Schaltfläche löst sie aus, daneben schließt sie nur. Unter AX1 und bei kurzem Antippen
 // nichts davon. Esc und Drehen schließen sie ohne Auslösen. Die Anzeige ist nur zu sehen (aria-hidden) – VoiceOver nennt jede Schaltfläche (R-1.8).
 // Solange sie offen ist, rollt die Seite nicht mit (touchmove), damit Safari den Finger nicht übernimmt.
-const GROSS_SEL = ':is(.nb, .pnav, .bbar, .dlg-head, .side-head, .side-search, .fab) button';
+const GROSS_SEL = ':is(.nb, .pnav, .bbar, .dlg-head, .side-head, #side .ad-searchfield, .fab) button';
 let largeContent = null, grossEl = null, grossKlickWeg = 0, grossSelbst = false;
 const grossName = k => (k.getAttribute('aria-label') || k.textContent || '').trim();
 function grossKnopfBei(x, y) {
@@ -2834,7 +2834,7 @@ window.addEventListener('resize', textUm);
 // bei diesem Wischen nicht (seit 4.8.1; 4.8.0 ließ die Seite dabei schon scrollen). Das nächste Wischen scrollt.
 document.addEventListener('touchmove', e => {
   const a = document.activeElement;
-  if (!a?.matches?.('.searchbox input') || e.target.closest?.('.searchbox, dialog')) return;
+  if (!a?.matches?.('.ad-searchfield-input') || e.target.closest?.('.ad-searchfield-box, dialog')) return;
   if (e.cancelable) e.preventDefault();
   a.blur();
 }, { passive: false });
@@ -2864,7 +2864,7 @@ document.addEventListener('touchmove', e => {
 // Aufrufe der App: navPush(change) beim Öffnen eines Eintrags aus der Startliste, navPop() für die Zurück-Schaltfläche,
 // navSidebar(an) für panel-left (iPad hoch und quer) und die Abdunkelung am iPad hoch.
 const NAV_ENTSCHEID = 10, NAV_WAAGRECHT = 1.2, NAV_TEMPO = 0.3, NAV_HALTEN = 500, NAV_DUNKEL = 0.1;
-const NAV_EIGEN = 'input, textarea, select, [contenteditable], .cap, .fab, .schnell, .searchbox, [data-eigene-geste], button:not(.side-row)';
+const NAV_EIGEN = 'input, textarea, select, [contenteditable], .cap, .fab, .schnell, .ad-searchfield-box, [data-eigene-geste], button:not(.side-row)';
 const navSchleier = document.createElement('div');
 navSchleier.className = 'nav-schleier';
 document.body.append(navSchleier);
@@ -3432,6 +3432,133 @@ document.addEventListener('keydown', e => {
 });
 // Runde Schaltfläche x rechts in der Suchzeile (15.2): schließt die Suchzeile – Filter und Markierung weg, der Inhalt steht ganz oben.
 const searchCancelHtml = id => `<button type="button" class="round sclose" id="${id}" aria-label="Suche beenden">${ic('x')}</button>`;
+
+/* ---------- AD-Bean searchfield: Suchfeld (seit 5.6.0, APD-142/J-7, R-2.3, R-2.4, R-1.8, R-4.7, R-5.5, R-1.13) ---------- */
+
+// Seit 5.6.0 (APD-142/J-7, Muster arbeit/APD-142 0029 Muster searchfield.md, Antworten F-1 a und F-2 a): Suchzeile und Trefferführung (15.2, 15.4) als
+// AD-Bean (Navigation und Suche) – bis 5.5.0 baute jede App sie selbst (.nb2, .searchbox, .navgrp). Vorbild Apple UIFindInteraction (‚3 von 57‘
+// mit ⌃ ⌄) und die Suche in Notizen und Mail (die Liste filtert ohne Pfeile). Die App legt zwei Exemplare an: im Inhalt mit Trefferführung, in der Liste
+// navigator: false. Sie setzt html() in ihren Aufbau (setHtml – das Feld bleibt beim Tippen dasselbe Element mit Fokus) und ruft danach refresh(); was
+// ein Eintrag ist und wie gefiltert wird, legt sie fest (input, present, dismiss: neu aufbauen). Markiert wird sofort, gesprungen erst nach der
+// Tipp-Pause (SEARCHFIELD_PAUSE, 0,5 s) – der aktuelle Treffer direkt unter der Suchzeile (und offset(), z. B. dem Tabellenkopf); angesagt nach 0,7 s
+// (R-1.8). Öffnen, ⓧ und x ‚Suche beenden‘ rollen scrollView ganz nach oben (null = die App rollt selbst, z. B. die Liste der Seitenleiste); nach x
+// bekommt sourceItem den Fokus (‚Mehr‘, R-4.7). ⓧ steht im Inhalt erst bei einem Begriff ohne Leerzeichen am Rand, in der Liste schon bei einem
+// Zeichen (wie bis 5.5.0).
+// Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen, kein CSS der Bean:
+//   createSearchfield(root, { placeholder, navigator, hits, row, offset, prefix, sourceItem, scrollView, announcement, text, active }) – root: Bereich
+//   der Suchzeile (Inhalt bzw. Seitenleiste); ids mit prefix wie bis 5.5.0 (#search, #scount, #sclear, #sprev, #snext, #sclose; 'l': #lsearch …)
+//   s.text · s.active (lesen und setzen – ohne Ereignis, Sprung, Ansage, Rollen und Fokus) · s.resultCount · s.highlightedResultIndex · s.words
+//   s.html() · s.refresh() · s.present() · s.dismiss() · s.findNext() · s.findPrevious() · s.scrollToResult({ pause })
+//   s.on('input' | 'present' | 'dismiss', fn) → abmelden; input meldet { text }
+// CSS nur unter .ad-searchfield… (Zeile, Feld, Anzeige, ⓧ, Pfeile, x) und mark.ad-searchfield-current (aktueller Treffer); mark (gelb) für markWords.
+const SEARCHFIELD_PAUSE = 500;   // ms bis zum Sprung zum ersten Treffer (15.2 ‚kurze Tipp-Pause‘); Gegenprobe APD-142/Q-13: 0
+const searchfieldScrollView = scrollView;   // Standard von scrollView (der Name des Parameters verdeckt den Rollbereich)
+function createSearchfield(root, { placeholder = 'Suchen', navigator = true, hits = () => [], row = '', offset = () => 0, prefix = '', sourceItem = '',
+  scrollView = searchfieldScrollView, announcement = null, text = '', active = false } = {}) {
+  const hoerer = { input: new Set(), present: new Set(), dismiss: new Set() };
+  const melde = (name, info) => hoerer[name].forEach(fn => { try { fn(info); } catch (e) { console.error(e); } });
+  const stand = { text: String(text ?? ''), active: Boolean(active), index: 0 };
+  let sprung = null;   // Zeitgeber für den Sprung nach der Tipp-Pause
+  const id = name => prefix + name;
+  const teil = name => root?.querySelector?.('#' + id(name)) || null;
+  const treffer = () => [...(hits?.() || [])];
+  // ⓧ: im Inhalt erst bei einem Begriff (ohne Leerzeichen am Rand), in der Liste schon bei einem Zeichen
+  const gefuellt = () => navigator ? Boolean(stand.text.trim()) : Boolean(stand.text);
+  const ansage = () => { if (announcement) return announcement(); const n = treffer().length; return n ? `${n} Treffer` : 'Keine Treffer'; };
+  // Fokus und Cursor ans Ende zurück (nach dem Neuaufbau der App)
+  const zurueck = () => { const s = teil('search'); if (!s) return; s.focus(); s.selectionStart = s.selectionEnd = s.value.length; };
+  function html() {
+    if (!stand.active) return '';
+    const t = gefuellt();
+    const pfeil = (name, label, icon) => `<button type="button" class="ad-searchfield-step" id="${id(name)}" aria-label="${label}" ${t ? '' : 'disabled'}>${ic(icon)}</button>`;
+    return `<div class="ad-searchfield" data-ad-bean="searchfield">
+    <span class="ad-searchfield-box">${ic('search', 'ad-searchfield-icon')}<input type="search" class="ad-searchfield-input" id="${id('search')}" placeholder="${esc(placeholder)}" value="${esc(stand.text)}" autocomplete="off" autocapitalize="off" enterkeyhint="search">${t ? `
+      <span class="ad-searchfield-status">${navigator ? `<span class="ad-searchfield-count" id="${id('scount')}"></span>` : ''}<button type="button" class="ad-searchfield-clear" id="${id('sclear')}" aria-label="Suche löschen">${FX_SVG.replace('<svg ', '<svg class="ad-searchfield-clear-icon" ')}</button></span>` : ''}</span>
+    ${navigator ? `<span class="ad-searchfield-navigator">${pfeil('sprev', 'Voriger Treffer', 'chevron-up')}${pfeil('snext', 'Nächster Treffer', 'chevron-down')}</span>` : ''}
+    <button type="button" class="round ad-searchfield-cancel" id="${id('sclose')}" aria-label="Suche beenden">${ic('x')}</button>
+  </div>`;
+  }
+  // Anzeige ‚3 von 57‘ bzw. ‚0‘, Pfeile am Rand gesperrt, aktueller Treffer hellorange; scroll: ihn direkt unter die Suchzeile rollen
+  function zeigen(scroll) {
+    const marks = treffer(), n = marks.length;
+    if (stand.index >= n) stand.index = Math.max(0, n - 1);
+    marks.forEach((m, i) => m.classList.toggle('ad-searchfield-current', i === stand.index));
+    const count = teil('scount');
+    if (!count) return;
+    count.textContent = n ? `${stand.index + 1} von ${n}` : '0';
+    teil('search').style.paddingRight = (count.parentElement.offsetWidth + 14) + 'px';
+    teil('sprev').disabled = !n || stand.index <= 0;
+    teil('snext').disabled = !n || stand.index >= n - 1;
+    if (scroll && n) unterDieZeile(marks[stand.index]);
+  }
+  // Seit 4.27.0 (APD-28) rollt nur der Rollbereich – gemessen ab seiner Oberkante (= Unterkante der Leiste), mit 12 px Abstand
+  function unterDieZeile(m) {
+    if (!scrollView) return;
+    const ziel = (row && m.closest(row)) || m;
+    const oben = scrollView.el?.getBoundingClientRect().top ?? teil('search')?.closest('.ad-searchfield')?.parentElement?.getBoundingClientRect().bottom ?? 0;
+    scrollView.to(scrollView.y + ziel.getBoundingClientRect().top - oben - (offset?.() || 0) - 12);
+  }
+  function schritt(dir) {
+    const n = treffer().length, next = stand.index + dir;
+    if (next < 0 || next >= n) return;
+    stand.index = next;
+    zeigen(true);
+    announce(`Treffer ${stand.index + 1} von ${n}`);   // RLB-100 (R-1.8, V9)
+  }
+  function scrollToResult({ pause = false } = {}) {
+    if (!pause) return zeigen(true);
+    clearTimeout(sprung);
+    sprung = setTimeout(() => zeigen(true), SEARCHFIELD_PAUSE);
+  }
+  function refresh() {
+    const feld = teil('search');
+    const close = teil('sclose'); if (close) close.onclick = () => bean.dismiss();
+    if (!feld) return;
+    feld.closest('.ad-searchfield').dataset.adBean = 'searchfield';
+    feld.oninput = () => {
+      stand.text = feld.value; stand.index = 0;
+      melde('input', { text: stand.text });
+      zurueck();
+      if (navigator) scrollToResult({ pause: true });
+      if (stand.text.trim()) announce(ansage(), { delay: 700 });   // RLB-100 (R-1.8, V9): nach der Tipp-Pause
+    };
+    // Eingabetaste: mit Pfeilen der nächste Treffer (wie Safari), sonst schließt ‚Suchen‘ nur die Tastatur (R-5.5)
+    feld.onkeydown = e => { if (e.key !== 'Enter') return; e.preventDefault(); if (navigator) schritt(1); else feld.blur(); };
+    // APD-29: ⓧ leert die Suche und rollt ganz nach oben; der Fokus bleibt im Feld
+    const clear = teil('sclear');
+    if (clear) clear.onclick = () => { clearTimeout(sprung); stand.text = ''; stand.index = 0; melde('input', { text: '' }); scrollView?.to(0); zurueck(); };
+    if (!navigator || !gefuellt()) return;
+    teil('sprev').onclick = () => schritt(-1);
+    teil('snext').onclick = () => schritt(1);
+    zeigen(false);
+  }
+  const bean = {
+    get text() { return stand.text; }, set text(v) { stand.text = String(v ?? ''); stand.index = 0; },
+    get active() { return stand.active; }, set active(v) { stand.active = Boolean(v); },
+    get resultCount() { return treffer().length; },
+    get highlightedResultIndex() { return stand.index; },
+    get words() { return searchWords(stand.text); },
+    html, refresh, scrollToResult,
+    // Seit 3.41.0 der Apps (APD-91, R-2.3): ‚Suchen‘ im Mehr-Menü bzw. ⌘F – ist die Suche offen, kommt nur der Cursor ins Feld
+    present() {
+      if (!stand.active) { stand.active = true; melde('present'); scrollView?.to(0); }
+      teil('search')?.focus();
+    },
+    // x ‚Suche beenden‘: Suchzeile zu, Begriff leer, ganz oben; der Fokus geht auf sourceItem (R-4.7)
+    dismiss() {
+      clearTimeout(sprung);
+      stand.active = false; stand.text = ''; stand.index = 0;
+      melde('dismiss');
+      scrollView?.to(0);
+      if (sourceItem) focus(root?.querySelector?.(sourceItem) || document.querySelector(sourceItem));
+    },
+    findNext() { schritt(1); },
+    findPrevious() { schritt(-1); },
+    on(name, fn) { const h = hoerer[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
+  };
+  if (!(root instanceof Element)) console.error('searchfield: root fehlt');
+  return bean;
+}
 
 // APD-61/F-20 (VoiceOver): die ‚Zurück‘-Geste (Z) bzw. Escape geht zurück bzw. schließt die darübergelegte Seitenleiste
 document.addEventListener('keydown', e => {
@@ -4513,6 +4640,7 @@ return Object.seal({
   get createNotice() { return createNotice; }, set createNotice(v) { createNotice = v; },
   get createPresentation() { return createPresentation; }, set createPresentation(v) { createPresentation = v; },
   get createRecentlydeleted() { return createRecentlydeleted; }, set createRecentlydeleted(v) { createRecentlydeleted = v; },
+  get createSearchfield() { return createSearchfield; }, set createSearchfield(v) { createSearchfield = v; },
   get createSourcehighlight() { return createSourcehighlight; }, set createSourcehighlight(v) { createSourcehighlight = v; },
   get createSwipeactions() { return createSwipeactions; }, set createSwipeactions(v) { createSwipeactions = v; },
   get createSync() { return createSync; }, set createSync(v) { createSync = v; },
