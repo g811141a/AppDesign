@@ -1,0 +1,317 @@
+
+— Selbsttest AppDesign (node tests/lauf-selbsttest.mjs) – geändert seit main: tests/lauf.mjs —
+lauf-selbsttest: alles in Ordnung
+
+— Selbsttest AppDesign (node werkzeug/veroeffentlichen-selbsttest.mjs) – geändert seit main: werkzeug/veroeffentlichen.mjs, werkzeug/veroeffentlichen-selbsttest.mjs, werkzeug/pruefstufe.mjs —
+✓ APD-5/D-4 nur AppDesign erhöht: Skript nennt die App auf der älteren Fassung und hebt sie nicht
+✓ APD-142/S-8 vorbereiten --ad 5.9.0: v5/serviceworker.js und fassung/5.9.0/serviceworker.js nennen AD_VERSION 5.9.0
+✓ APD-164/V-5 der Hinweis auf die ältere Fassung nennt --fassung (schon veröffentlicht) und den Weg mit --ad
+✓ APD-164/V-4 --ad und --fassung zusammen → Abbruch, nichts geändert
+✓ APD-164/V-6 Gegenprobe: übernimmt die Zeile F = … --fassung nicht, ist V-1 rot
+✓ APD-164/V-1 vorbereiten --app reiselogbuch=3.67.0 --fassung 5.9.0: index.html, sw.js (CACHE, AD_FASSUNG – APD-142/S-8) und tests/ laden fassung/5.9.0/, AD_NEEDED = 5.9.0, README, PROMPT.md, eigene Designrichtlinie und BACKLOG nennen AppDesign 5.9.0 (Designrichtlinie allgemein 5.9.0, Zusammenarbeit allgemein 3.24.0), version.mjs grün, AppDesign unverändert
+✓ APD-164/V-3 --fassung gleich alt (5.9.0) bzw. älter (5.8.0) als die Fassung der App → Abbruch, nichts geändert
+✓ APD-5/E-2 Fassung gibt es schon → Abbruch, nichts geändert
+✓ APD-164/V-2 --fassung 5.10.0 nur im Arbeitsordner, nicht auf origin/main → Abbruch, nichts geändert
+✓ APD-145/T-12 Hauptversion 6.0.0 ohne Ordner v6/ → Abbruch, nichts geändert
+✓ APD-145/T-12 Hauptversion 6.0.0: Version in v6/, v5/ unberührt, fassung/6.0.0/ aus v6/
+✓ APD-5/E-1 vorbereiten --ad 5.9.0 --app reiselogbuch=3.67.0 läuft durch
+✓ APD-5/E-1 danach version.mjs grün
+✓ APD-5/E-1 danach doku.mjs grün (außer CHANGELOG)
+✓ APD-5/E-1 App lädt die Fassung, Prüfskripte binden ihre Prüfungen ein, README verlinkt den Richtlinien-Text der Fassung (APD-5/D-2, APD-5/D-6)
+✓ APD-5/E-2 Version nicht höher → Abbruch, nichts geändert
+✓ APD-5/E-3 offene Änderungen ohne Commit → Abbruch
+✓ APD-5/E-3 CHANGELOG-Eintrag fehlt → Abbruch
+✓ APD-5/E-3 falscher Zweig (main) → Abbruch vor dem Push
+✓ APD-5/E-3 v5/ nach dem Anlegen der Fassung geändert → Abbruch (APD-5/D-5)
+✓ Fassung neu angelegt (vor dem Veröffentlichen erlaubt)
+✓ APD-5/E-4 eine Prüfung rot → Abbruch, nichts veröffentlicht
+✓ APD-5/E-6 Pages-Lauf von AppDesign hängt → Abbruch nach der Zeitgrenze, App unverändert, Hinweis ‚--nur-app‘
+✓ APD-5/E-5 AppDesign mit Fassung --no-ff auf main, ohne Markierung (Schein-Remote)
+✓ APD-5/E-2 AppDesign schon veröffentlicht → los ohne --nur-app bricht ab
+✓ APD-5/E-7/E-8 los --nur-app: App mit --no-ff auf main, ‚Fertig‘ mit Zusammenfassung
+✓ APD-5/E-6 Pages-Lauf von AppDesign ‚failure‘ → Abbruch, App unverändert
+✓ APD-5/E-8 AppDesign online, App scheitert → Hinweis, die App lädt weiter ihre alte Fassung
+✓ APD-85/W-11 Wackler in der Zusammenfassung, Version trotzdem veröffentlicht
+✓ APD-5/E-7 los: erst AppDesign, dann die App, ‚Fertig‘ mit Versionen, Commits und Pages-Läufen
+✓ APD-102/M-1 main nicht neuer: kein Zusammenführen vor dem Prüflauf, kein Hinweis
+✓ APD-162/F-4 mit vorbereiteter App: kein Probe-Prüflauf, keine Kopie, Prüflauf im App-Repo wie bisher
+✓ APD-147/T-12 los mit Wackler: werkzeug/out/wackler.json nennt ihn (App, Prüfung), der Schluss nennt ‚Meldepflicht: Bericht und Backlog (0 Nr. 2)‘, Arbeitsordner ohne offene Änderungen
+✓ APD-147/T-10 Wackler nicht im Backlog: vorbereiten --ad 5.10.0 bricht ab, nennt ‚Reiselogbuch: ablauf-schein-wackler (Text 53) · webkit‘, nichts geändert
+✓ APD-147/T-11 Gegenprobe: derselbe Name mit Teil und Browser nur unter ‚Erledigt‘ → vorbereiten bricht ab
+✓ APD-147/T-11 offener Punkt nennt Name und Browser, aber nicht den Teil (Text 53) → vorbereiten bricht ab
+✓ APD-147/T-11 Wackler im offenen Backlog-Punkt (Name, Teil und Browser in einer Zeile): vorbereiten --ad 5.10.0 läuft
+✓ APD-147/T-12 los ohne Wackler: werkzeug/out/wackler.json leer ([]), keine Meldepflicht im Schluss
+✓ APD-102/M-2 AppDesign-main neuer ohne Konflikt: vor dem Prüflauf in den Zweig zusammengeführt, veröffentlicht genau der geprüfte Stand, main enthält beides
+✓ APD-102/M-3 AppDesign-main neuer mit Konflikt: Abbruch vor dem Prüflauf, Meldung mit Datei und Weg, Zweig und Arbeitsordner unverändert, nichts gepusht
+✓ APD-102/M-4 App-main neuer ohne Konflikt: zusammengeführt, geprüft und veröffentlicht derselbe Stand
+✓ APD-102/M-4 App-main neuer mit Konflikt: Abbruch vor allem, AppDesign nicht veröffentlicht, Zweig der App unverändert
+✓ APD-102/M-5 main während des Prüflaufs geändert: beim Veröffentlichen zusammengeführt, Hinweis im Ergebnis
+✓ APD-102/M-6 main während des Prüflaufs geändert mit Konflikt: Abbruch ohne Push, Meldung mit Datei und Weg, zurück auf dem Zweig
+✓ APD-102/M-7 git fetch scheitert zuerst: Wiederholung, danach veröffentlicht
+✓ APD-102/M-8 Gegenprobe: ohne Zusammenführen vor dem Prüflauf sind M-2 und M-3 rot
+✓ APD-128/M-1 Menütext ‚PDF‘ → ‚PDF (mit iOS 27 …)‘: Stufe Text, Grundprüfungen + Texttreffer + geänderte Prüfdatei, ohne hig (text: doku-regeln, version-regeln, text-regeln, ablauf-gesamt, link-name, ablauf-abgleich, regeln-ablauf, ablauf-texte-ablaeufe)
+✓ APD-128/M-2 nur Doku und Versionsstellen: Stufe Text, nur die drei Grundprüfungen (doku-regeln, version-regeln, text-regeln)
+✓ APD-128/M-3 Text und neue Kommentarzeile: Stufe Text (V-4) ()
+✓ APD-128/M-4 Textteil einer Vorlage geändert: Stufe Text ()
+✓ APD-128/M-5 Ausdruck in ${…} geändert: voll – Code geändert (index.html Zeile 1446: Code geändert)
+✓ APD-128/M-6 Vergleich geändert: voll – ‚index.html Zeile 1446: Code geändert‘ (index.html Zeile 1446: Code geändert)
+✓ APD-128/M-7 HTML bzw. CSS in einer Zeichenkette: voll (index.html: Zeichenkette ‚Im Drucken-Menü Teilen, dann ‚In Date…‘ → ‚Im Drucken-Menü <b>Teilen</b>, dann ‚…‘ ist kein Text | index.html: Zeichenkette ‚
+  body { font: 11pt/1.4 -apple-syste…‘ → ‚
+  body { font: 11pt/1.4 -apple-syste…‘ ist kein Text)
+✓ APD-128/M-8 Schlüssel, Ereignis, Klasse: je voll (voll, voll, voll)
+✓ APD-128/M-9 Änderung in <style>: voll (index.html: <style> geändert)
+✓ APD-128/M-10 manifest.json bzw. Icon geändert: voll, Datei genannt
+✓ APD-128/M-11 AD_NEEDED geändert bzw. AppDesign vorbereitet: voll – ‚AppDesign geändert‘ (AppDesign geändert (AD_NEEDED bzw. Fassungs-Pfad in index.html) | AppDesign geändert (Version vorbereitet, noch nicht veröffentlicht))
+✓ APD-128/M-12 sw.js außerhalb von CACHE: voll (sw.js außerhalb von CACHE geändert)
+✓ APD-128/M-13 vorige Version mit Stufe Text: voll (D-4)
+✓ APD-128/M-18 \', URL mit // und Regex mit ' richtig zerlegt (text text, kommentar text, url voll, regex voll)
+✓ APD-128/M-17 Gegenprobe: ohne Codevergleich wären M-5, M-6 und M-9 Stufe Text (rot)
+✓ APD-128/M-14 los --stufe text bei Code-Änderung: Abbruch vor dem Prüflauf mit Grund, Zweig unverändert, nichts gepusht
+✓ APD-128/M-14 los --stufe text ohne --nur-app: Abbruch
+✓ APD-128/M-15 stufe: ‚Vorschlag Stufe Text‘ mit Liste (doku-regeln, version-regeln, text-regeln, ablauf-gesamt)
+✓ APD-128/M-15 los --stufe text: genau die Liste, ohne messung, Merge-Commit ‚Merge vorbereitung-test: Reiselogbuch 3.67.0 (Prüfstufe Text)‘
+✓ APD-128/M-13 nach einer Version mit Stufe Text schlägt stufe voll vor (Merge-Commit auf main)
+✓ APD-128/M-16 los ohne --stufe: voll wie bisher, Merge-Commit ohne Zusatz
+✓ APD-135/Z-11 lauf.mjs geändert: los startet lauf-selbsttest vor den Prüfungen, nur ihn (gelaufen: tests/lauf-selbsttest.mjs)
+✓ APD-135/Z-11 lauf-selbsttest rot: Abbruch vor den Prüfungen, nichts veröffentlicht
+✓ APD-135/Z-12 pruefstufe.mjs geändert: los startet veroeffentlichen-selbsttest, rot → Abbruch (gelaufen: werkzeug/veroeffentlichen-selbsttest.mjs)
+✓ APD-135/Z-13 ohne Änderung an den Werkzeugen: kein Selbsttest (gelaufen: –)
+✓ APD-157/T-11 zwei rote Prüfläufe derselben Version: los zählt sie (1., 2. – mit Hinweis auf die Ursachen-Datei), Arbeitsordner bleibt ohne offene Änderungen
+✓ APD-157/T-11 dritter Start ohne Ursachen-Datei → Abbruch vor dem Prüflauf mit dem Weg (arbeit/… Ursache Prüflauf.md), nichts gepusht
+✓ APD-157/T-11 Ursachen-Datei ohne die Version → weiter Abbruch vor dem Prüflauf
+✓ APD-157/T-11 Gegenprobe: mit arbeit/… Ursache Prüflauf.md (nennt die Version) startet der Prüflauf wieder (3. roter gezählt)
+✓ APD-157/T-12 neue Version (5.10.0, 3.68.0) nach drei roten der alten: der Prüflauf startet, der Zähler beginnt bei 0
+✓ APD-138/D-15 ui.js geändert, ein Thema ohne ‚AD-Bean: …‘ → Abbruch vor dem Prüflauf mit dem Thema, nichts gepusht
+✓ APD-138/D-16 jedes Thema mit ‚AD-Bean: …‘ → weiter bis zum Prüflauf
+✓ APD-138/D-17 nur die Versionsstellen in ui.js und design.css geändert → keine Zeile verlangt
+✓ APD-138/D-18 Gegenprobe: prüft das Skript die Zeile nicht, ist D-15 rot
+✓ APD-162/F-1 ohne vorbereitete App: tests/alle.mjs läuft in .probe-reiselogbuch/ ohne --nur; dort laden index.html, sw.js (AD_FASSUNG) und tests/ fassung/5.9.0/ statt 5.8.0, AD_NEEDED = 5.9.0, Doku-Versionen (README, PROMPT.md, /0) 5.9.0
+✓ APD-162/F-1 danach veröffentlicht los AppDesign 5.9.0 (App unverändert), die Zusammenfassung nennt die Probe und ihren Wackler
+✓ APD-162/F-3 nach grünem Probe-Prüflauf: Kopie weg, App-Repo unverändert (git status leer, HEAD gleich), index.html lädt weiter die alte Fassung
+✓ APD-163/W-1 grüner Probe-Prüflauf mit Wackler: tests/out/wackelt-ablauf-blatt-webkit.txt liegt im App-Repo mit dem Inhalt aus der Kopie, die Zusammenfassung nennt den Pfad, F-3 gilt weiter
+✓ APD-162/F-2 Probe-Prüflauf rot: Abbruch ‚… rot – nichts veröffentlicht‘, origin/main beider Repos unverändert
+✓ APD-162/F-3 nach rotem Probe-Prüflauf: Kopie weg, App-Repo unverändert (git status leer, HEAD gleich), index.html lädt weiter die alte Fassung
+✓ APD-163/W-3 Probe-Prüflauf ohne Wackler: nichts nach tests/out/ gesichert, keine Zeile dazu
+✓ APD-163/W-2 roter Probe-Prüflauf mit Wackler-Datei: tests/out/wackelt-ablauf-blatt-webkit.txt ebenso im App-Repo, die Abbruchmeldung nennt sie, F-3 gilt weiter
+✓ APD-163/W-4 Gegenprobe: sichert das Skript die Ausgabe nicht, ist W-1 rot
+
+✓ Selbsttest Veröffentlichungs-Skript: alle Fälle grün
+
+— Prüfungen Reiselogbuch (node tests/alle.mjs) —
+202 Läufe (chromium + webkit), bis zu 3 gleichzeitig, Browser nacheinander, ein roter Lauf sofort allein, Abbruch ab dem dritten bestätigt roten Lauf
+
+Vorlauf: doku-regeln · chromium, schnittstelle-regeln · chromium, version-regeln · chromium, version-regeln · webkit
+✓ doku-regeln · chromium  00:02
+✓ schnittstelle-regeln · chromium  00:01
+✓ version-regeln · chromium  00:03
+✓ version-regeln · webkit  00:15
+
+✓ ablauf-suche-menue · chromium  00:56
+✓ ablauf-preis-km · chromium  02:10
+✓ offline-regeln · chromium  02:00
+✓ abgleich-regeln · chromium  00:01
+✓ ablauf-liste-still · chromium  03:04
+✓ ablauf-suche-tabelle · chromium  00:12
+✓ start-regeln · chromium  01:31
+✓ tastatur · chromium  00:35
+✓ ablauf-suche-iphone · chromium  01:33
+✓ ablauf-abgleich · chromium  00:28
+✓ ablauf-seitenleiste-kontextmenue · chromium  00:28
+✓ ablauf-seitenleiste-hoch · chromium  00:48
+✓ ablauf-einstellen · chromium  00:47
+✓ ablauf-drehen-iphone · chromium  00:10
+✓ ablauf-glas · chromium  00:39
+✓ ablauf-suche-woerter · chromium  03:47
+✓ ablauf-leer · chromium  01:52
+✓ ablauf-fremdtext · chromium  00:44
+✓ ablauf-drehen-luecke · chromium  00:19
+✓ ablauf-feld-cursor · chromium  02:08
+✓ ablauf-jahre · chromium  00:36
+✓ ablauf-abgleich-faelle · chromium  00:12
+✓ ablauf-feld-rollen · chromium  03:38
+✓ ablauf-beruehren · chromium  02:09
+✓ verlauf-vorschlaege · chromium  00:15
+✓ ablauf-markierung-menues · chromium  01:01
+✓ ablauf-gesamt · chromium  02:28
+✓ ablauf-abgleich-ui · chromium  00:50
+✓ backup-regeln · chromium  02:10
+✓ ablauf-verwerfen-abgleich · chromium  00:19
+✓ link-name · chromium  00:13
+✓ ablauf-texte-ablaeufe · chromium  00:59
+✓ ablauf-feld-tastatur · chromium  00:26
+✓ ablauf-abspielen · chromium  01:03
+✓ regeln-ablauf · chromium  04:04
+✓ kapsel-iphone · chromium  03:31
+✓ ablauf-fenster-breite · chromium  00:42
+✓ ablauf-tastatur-still · chromium  03:13
+✓ ablauf-kapsel-pfeile · chromium  01:14
+✓ ablauf-reisemittel-zeile · chromium  00:22
+✓ ablauf-smiley-leiste · chromium  01:58
+✓ ablauf-bedienung · chromium  01:09
+✓ text-regeln · chromium  01:14
+✓ ablauf-bausteine · chromium  01:09
+✓ ablauf-sperre · chromium  01:40
+✓ ablauf-backup-kachel · chromium  03:35
+✓ ablauf-zuletzt-geloescht · chromium  03:09
+✓ ablauf-seitenleiste-drehen · chromium  03:07
+✓ ablauf-navigation · chromium  04:20
+✓ ablauf-navigation (Bedienungshilfen) · chromium  04:05
+✓ ablauf-fenster · chromium  02:08
+✓ ablauf-navigation (Text 53) · chromium  04:18
+✓ ablauf-iphone · chromium  00:33
+✓ ablauf-fenster (Bedienungshilfen) · chromium  01:41
+✓ ablauf-iphone (Bedienungshilfen) · chromium  00:29
+✓ ablauf-iphone (Text 53) · chromium  00:33
+✓ ablauf-fenster (Text 53) · chromium  02:07
+✓ ablauf-suche-liste · chromium  01:36
+✓ ablauf-suche-liste (Bedienungshilfen) · chromium  01:35
+✓ ablauf-suche-liste (Text 53) · chromium  01:37
+✓ ablauf-seitenleiste-position (Bedienungshilfen) · chromium  00:13
+✓ ablauf-seitenleiste-position · chromium  00:18
+✓ ablauf-p120 (F-1) · chromium  00:15
+✓ ablauf-seitenleiste-position (Text 53) · chromium  00:18
+✓ ablauf-p120 (F-3) · chromium  00:11
+✓ ablauf-p120 (F-4) · chromium  00:15
+✓ ablauf-p120 (P-121/F-1) · chromium  00:11
+✓ ablauf-p120 (P-121/F-2) · chromium  00:20
+✓ ablauf-p120 (F-2) · chromium  01:03
+✓ oeffnen-position · chromium  02:54
+✓ oeffnen-position (Text 23) · chromium  02:55
+✓ hig (hell) · chromium  04:26
+✓ ablauf-blatt (iPad) · chromium  04:42
+✓ ablauf-blatt (iPhone) · chromium  07:29
+✓ hig (hell Bedienungshilfen) · chromium  04:09
+✓ hig (dunkel) · chromium  04:27
+✓ hig (dunkel Bedienungshilfen) · chromium  04:09
+✓ hig (Text 14) · chromium  03:40
+✓ hig (Text 23) · chromium  03:43
+✓ hig (Text 33) · chromium  03:45
+✓ kontextmenue-regeln (iPhone) · chromium  01:19
+✓ kontextmenue-regeln (iPad) · chromium  01:49
+✓ hig (Text 53) · chromium  03:48
+✓ ablauf-wischen (Zuletzt) · chromium  02:18
+✓ ablauf-wischen (iPad) · chromium  06:06
+✓ ablauf-wischen (iPhone) · chromium  05:43
+✓ bean-katalog · chromium  02:05
+✓ bean-katalog (presentation) · chromium  01:41
+✓ bausteine-pruefseite (grossanzeige) · chromium  02:34
+✓ bausteine-pruefseite (titel-oben) · chromium  01:22
+✓ bausteine-pruefseite (menue) · chromium  02:45
+✓ bausteine-pruefseite (messung) · chromium  00:46
+✓ bausteine-pruefseite (fenster) · chromium  01:20
+✓ bausteine-pruefseite (schicht-oben) · chromium  01:02
+✓ bausteine-pruefseite (sprechblase) · chromium  00:30
+✓ bausteine-pruefseite (titel-blase) · chromium  00:57
+✓ bausteine-pruefseite (suche) · chromium  00:38
+✓ bausteine-pruefseite (werte) · chromium  00:18
+✓ bausteine-pruefseite (felder) · chromium  01:25
+✓ ablauf-suche-menue · webkit  01:03
+✓ ablauf-preis-km · webkit  02:25
+✓ ablauf-liste-still · webkit  03:18
+✓ abgleich-regeln · webkit  00:01
+✓ ablauf-suche-tabelle · webkit  00:14
+✓ offline-regeln · webkit  02:45
+✓ start-regeln · webkit  01:41
+✓ tastatur · webkit  00:46
+✓ ablauf-abgleich · webkit  00:30
+✓ ablauf-suche-iphone · webkit  01:39
+✓ ablauf-seitenleiste-kontextmenue · webkit  00:32
+✓ ablauf-seitenleiste-hoch · webkit  00:50
+✓ ablauf-einstellen · webkit  00:50
+✓ ablauf-drehen-iphone · webkit  00:11
+✓ ablauf-glas · webkit  00:42
+✓ ablauf-suche-woerter · webkit  04:06
+✓ ablauf-leer · webkit  01:58
+✓ ablauf-fremdtext · webkit  00:45
+✓ ablauf-drehen-luecke · webkit  00:21
+✓ ablauf-feld-cursor · webkit  02:23
+✓ ablauf-jahre · webkit  00:42
+✓ ablauf-abgleich-faelle · webkit  00:20
+✓ ablauf-beruehren · webkit  02:12
+✓ ablauf-feld-rollen · webkit  04:06
+✓ verlauf-vorschlaege · webkit  00:19
+✓ ablauf-markierung-menues · webkit  01:29
+✓ ablauf-gesamt · webkit  02:44
+✓ ablauf-abgleich-ui · webkit  00:58
+✓ backup-regeln · webkit  02:20
+✓ ablauf-verwerfen-abgleich · webkit  00:26
+✓ link-name · webkit  00:15
+✓ ablauf-texte-ablaeufe · webkit  01:05
+✓ ablauf-feld-tastatur · webkit  00:28
+✓ ablauf-abspielen · webkit  01:08
+✓ kapsel-iphone · webkit  02:51
+✓ regeln-ablauf · webkit  04:11
+✓ ablauf-fenster-breite · webkit  00:44
+✓ ablauf-kapsel-pfeile · webkit  01:16
+✓ ablauf-smiley-leiste · webkit  02:00
+✓ ablauf-tastatur-still · webkit  03:13
+✓ ablauf-reisemittel-zeile · webkit  00:25
+✓ ablauf-bedienung · webkit  01:11
+✓ text-regeln · webkit  01:14
+✓ ablauf-bausteine · webkit  01:11
+✓ ablauf-sperre · webkit  01:44
+✓ ablauf-backup-kachel · webkit  04:03
+✓ ablauf-zuletzt-geloescht · webkit  03:15
+✓ ablauf-seitenleiste-drehen · webkit  03:22
+✓ ablauf-navigation · webkit  04:16
+✓ ablauf-navigation (Bedienungshilfen) · webkit  04:02
+✓ ablauf-fenster · webkit  02:11
+✓ ablauf-navigation (Text 53) · webkit  04:18
+✓ ablauf-iphone · webkit  00:36
+✓ ablauf-fenster (Bedienungshilfen) · webkit  01:49
+✓ ablauf-iphone (Bedienungshilfen) · webkit  00:32
+✓ ablauf-iphone (Text 53) · webkit  00:36
+✓ ablauf-fenster (Text 53) · webkit  02:14
+✓ ablauf-suche-liste · webkit  01:42
+✓ ablauf-suche-liste (Bedienungshilfen) · webkit  01:40
+✓ ablauf-seitenleiste-position · webkit  00:21
+✓ ablauf-seitenleiste-position (Bedienungshilfen) · webkit  00:16
+✓ ablauf-p120 (F-1) · webkit  00:16
+✓ ablauf-seitenleiste-position (Text 53) · webkit  00:22
+✓ ablauf-suche-liste (Text 53) · webkit  01:41
+✓ ablauf-p120 (F-3) · webkit  00:12
+✓ ablauf-p120 (F-4) · webkit  00:17
+✓ ablauf-p120 (P-121/F-1) · webkit  00:13
+✓ ablauf-p120 (P-121/F-2) · webkit  00:22
+✓ ablauf-p120 (F-2) · webkit  01:09
+✓ oeffnen-position · webkit  03:18
+✓ oeffnen-position (Text 23) · webkit  03:22
+✓ ablauf-blatt (iPad) · webkit  04:45
+✓ ablauf-blatt (iPhone) · webkit  07:23
+✓ hig (hell) · webkit  04:47
+✓ hig (hell Bedienungshilfen) · webkit  04:29
+✓ hig (dunkel) · webkit  04:47
+✓ hig (dunkel Bedienungshilfen) · webkit  04:28
+✓ hig (Text 14) · webkit  03:58
+✓ hig (Text 23) · webkit  04:03
+✓ hig (Text 33) · webkit  04:05
+✓ kontextmenue-regeln (iPhone) · webkit  01:25
+✓ kontextmenue-regeln (iPad) · webkit  01:57
+✓ hig (Text 53) · webkit  04:08
+✓ ablauf-wischen (Zuletzt) · webkit  02:30
+✓ ablauf-wischen (iPhone) · webkit  06:09
+✓ ablauf-wischen (iPad) · webkit  06:44
+✓ bean-katalog · webkit  02:15
+✓ bean-katalog (presentation) · webkit  01:46
+✓ bausteine-pruefseite (grossanzeige) · webkit  02:39
+✓ bausteine-pruefseite (titel-oben) · webkit  01:27
+✓ bausteine-pruefseite (menue) · webkit  02:54
+✓ bausteine-pruefseite (messung) · webkit  00:50
+✓ bausteine-pruefseite (fenster) · webkit  01:25
+✓ bausteine-pruefseite (schicht-oben) · webkit  01:06
+✓ bausteine-pruefseite (sprechblase) · webkit  00:34
+✓ bausteine-pruefseite (titel-blase) · webkit  01:00
+✓ bausteine-pruefseite (suche) · webkit  00:42
+✓ bausteine-pruefseite (werte) · webkit  00:25
+✓ bausteine-pruefseite (felder) · webkit  01:32
+
+Alle 202 Läufe grün in 127:23
+✓ AppDesign 5.8.0: d6225b6 auf main
+  warte auf den Pages-Lauf von AppDesign 5.8.0 (d6225b6) .....→ success (78 s)
+✓ Reiselogbuch 3.66.0: 6886382 auf main
+  warte auf den Pages-Lauf von Reiselogbuch 3.66.0 (6886382) ....→ success (63 s)
+
+✓ Fertig – alle Pages-Läufe ‚success‘, main enthält die neuen Versionen:
+  AppDesign 5.8.0: Commit d6225b6, Pages 78 s, zusammen 82 s
+  Reiselogbuch 3.66.0: Commit 6886382, Pages 63 s, zusammen 65 s
+  Die echte Seite (github.io) prüft der Nutzer mit /0 ‚Version prüfen‘ (APD-5/E-9).
