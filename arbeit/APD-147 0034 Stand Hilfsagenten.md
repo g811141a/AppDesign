@@ -19,7 +19,7 @@ Grundlage: `arbeit/APD-147 0033 A Möglichkeiten und Testfall-Liste.md` (APD-147
   (BACKLOG.md von AppDesign **oder** der App, vor ‚## Erledigt‘, Name als ganzes Wort, Teil und Browser in einer Zeile). Selbsttest APD-147/T-10 bis T-12.
 - Teil 3: Doku – AppDesign `tests/README.md`, ReiseLogBuch `tests/README.md` und `tests/alle.mjs` (Wortlaut ‚Zur Info‘). `fassung` neu angelegt.
 
-## Gerade dran
+## Gerade dran (Stand nach dem Hilfsagenten)
 
 - Hilfsagent fertig – Bericht an die Hauptsitzung.
 
@@ -41,3 +41,10 @@ Grundlage: `arbeit/APD-147 0033 A Möglichkeiten und Testfall-Liste.md` (APD-147
   Zusammenarbeit 3.23.0 statt 3.24.0, CHANGELOG /0 fehlt, Versionsgeschichte Designrichtlinie ohne 5.8.0, Nummernschema wie oben, APD-158/T-1 (Import).
 - **Gegenprobe APD-147/T-3** (testweise eingebaut, wieder entfernt): alte Grenze – Abbruch ab dem dritten roten Lauf unter Last → rot: APD-147/T-3 (Rückgabewert 1), T-4. Nach
   dem Zurücknehmen grün.
+
+## Hauptsitzung nach dem Hilfsagenten
+
+- CHANGELOG (AppDesign 5.8.0, Reiselogbuch 3.66.0, P-136/0), Backlogs, Versionsgeschichte Designrichtlinie 5.8.0, README/PROMPT Reiselogbuch 3.24.0, Nummern in `UEBERGABE.md`.
+- Korrektur `tests/doku.mjs` `checkBacklogHeads` (Zeilenumbruch am Ende des letzten Blocks, APD-158/T-1).
+- Prüfungen: `doku-regeln` (Reiselogbuch, Chromium) grün, `veroeffentlichen-selbsttest` grün, `lauf-selbsttest` grün.
+- Als Nächstes: `stufe`, `los` (voll).

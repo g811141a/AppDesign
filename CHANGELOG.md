@@ -3,6 +3,35 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.8.0 – 10.12.2026
+
+AppDesign 5.8.0 · Designrichtlinie allgemein 5.8.0 · Zusammenarbeit allgemein 3.24.0 · Reiselogbuch 3.66.0 (Fassung 5.8.0)
+
+Nebenversion: APD-147 A. Möglichkeiten und Testfall-Liste APD-147/T-1 bis T-12, Entscheidung (Möglichkeit a, Meldepflicht APD-147/M-1 und M-2) 10.12.2026, Sitzung AppDesign 0033,
+im Fenster – `arbeit/APD-147 0033 A Möglichkeiten und Testfall-Liste.md`; Wortlaut APD-147/W-1 und W-2 freigegeben und Bau-Frage mit Ja beantwortet 10.12.2026, Sitzung
+AppDesign 0034, im Fenster – `arbeit/APD-147 0034 A Wortlaut.md`; gebaut in Sitzung AppDesign 0034 mit einem Hilfsagenten – `arbeit/APD-147 0034 Stand Hilfsagenten.md`.
+
+**APD-147 A – rote Läufe sofort allein, Meldepflicht für Wackler**
+
+- **`tests/lauf.mjs`:** Wird ein Lauf unter Last rot (auch an der Zeitgrenze), startet kein neuer Lauf; die laufenden laufen zu Ende, dann läuft der rote allein (ohne Last),
+  dann geht es weiter. Allein grün → ‚⚠ wackelt‘ (gilt als grün, Ausgabe in `tests/out/wackelt-<Name>-<Browser>.txt`), allein wieder rot → bestätigt rot. Abbruch erst ab dem
+  dritten bestätigt roten Lauf; die Wiederholung am Ende entfällt. Mehrere gleichzeitig rote laufen nacheinander allein; die Wiederholung eines Chromium-Laufs ist fertig,
+  bevor WebKit beginnt; Gegenprobe ohne Wiederholung, Vorlauf und `dauer.json` wie bisher. Neue Meldungen: ‚– rot unter Last: keine neuen Läufe, dann allein wiederholen‘,
+  ‚↻ … – allein wiederholen (ohne Last)‘, ‚allein wieder rot (bestätigt, Rückgabewert N)‘, Schluss ‚Abbruch ab dem 3. bestätigt roten Lauf‘.
+- **`tests/lauf-selbsttest.mjs`:** APD-147/T-1 bis T-9 mit Schein-Tests (Start/Ende-Protokoll), ersetzt APD-85/W-3, W-4, W-5, W-8, W-9; Gegenproben T-3 (alte Grenze → rot) und T-5
+  (Wiederholung neben laufenden Läufen bzw. erst am Ende → rot).
+- **`werkzeug/veroeffentlichen.mjs` (APD-147/M-2):** `los` schreibt die Wackler nach `werkzeug/out/wackler.json` (von Git ignoriert, ohne Wackler leer) und nennt am Schluss
+  ‚Meldepflicht: Bericht und Backlog (0 Nr. 2)‘; `vorbereiten` bricht ab und ändert nichts, solange ein Wackler in keinem offenen Punkt der `BACKLOG.md` von AppDesign oder der
+  App steht (Name der Prüfung mit Teil und Browser in derselben Zeile). Selbsttest APD-147/T-10 bis T-12, Gegenprobe T-11 (nur unter ‚Erledigt‘ → Abbruch).
+- **`tests/doku.mjs` – Korrektur `checkBacklogHeads` (APD-158/T-1):** Liegt ReiseLogBuch-Import ohne `BACKLOG.md` daneben, ist sein Block der letzte der Ausgabe und endet mit einem
+  Zeilenumbruch – der Vergleich meldete fälschlich ‚statt … steht …‘ mit gleichem Text. Jetzt ohne Zeilenumbruch am Ende verglichen. Übersehen, weil ReiseLogBuch-Import seit
+  der Prüfung nicht mehr neben den Repos lag.
+- **Zusammenarbeit allgemein 3.24.0:** 0 Nr. 2 – ein roter Lauf läuft sofort allein, bestätigt rot, Abbruch ab dem dritten bestätigt roten, jeder Wackler in Bericht und Backlog,
+  Prüfung `veroeffentlichen.mjs`. **AppDesign-`CLAUDE.md` 2.18.0:** voller Lauf rund 130 min mit `--jobs` = Kerne − 1, höchstens Kerne − 1 Browser gleichzeitig. `tests/README.md`.
+- AD-Bean: keine, weil nur Prüfungen, Werkzeuge und die Zusammenarbeit geändert werden (`ui.js` und `design.css` nur mit den Versionsstellen).
+
+Usertest P-136 im Backlog des Reiselogbuchs (Reiselogbuch 3.66.0).
+
 ## 5.7.0 – 10.12.2026
 
 AppDesign 5.7.0 · Designrichtlinie allgemein 5.7.0 · Zusammenarbeit allgemein 3.23.0 · Reiselogbuch 3.65.0 (Fassung 5.7.0)

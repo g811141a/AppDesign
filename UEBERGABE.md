@@ -28,7 +28,7 @@ Wortlaut, Bau-Frage und Bau brauchen viel Kontext und laufen sparsamer in einer 
 - **A (APD-147) geklärt** (im Fenster) – `arbeit/APD-147 0033 A Möglichkeiten und Testfall-Liste.md` mit APD-147/T-1 bis T-12 und Abschnitt ‚Entscheidung‘:
   - **Möglichkeit a:** Ein roter Lauf unter Last läuft **sofort allein** – `lauf.mjs` startet keine neuen Läufe, die laufenden laufen zu Ende, dann der rote allein, dann
     weiter. Grün = ‚⚠ wackelt‘ (wie heute), wieder rot = **bestätigt rot**; Abbruch ab dem **dritten bestätigt roten** Lauf; die Wiederholung am Ende entfällt.
-  - **Meldepflicht M-1** (jeder Wackler in Bericht und Backlog, neuer Punkt oder beim vorhandenen ergänzt) **und M-2** (`los` schreibt `werkzeug/out/wackler.json`,
+  - **Meldepflicht APD-147/M-1** (jeder Wackler in Bericht und Backlog, neuer Punkt oder beim vorhandenen ergänzt) **und M-2** (`los` schreibt `werkzeug/out/wackler.json`,
     von Git ignoriert; `vorbereiten` bricht ab, solange ein Wackler in keinem offenen Backlog-Punkt steht – Name mit Teil und Browser in derselben Zeile; `los` nennt die Pflicht am Schluss).
   - **Version:** AppDesign **5.8.0** und Reiselogbuch **3.66.0** auf Fassung 5.8.0 (Rückfrage R-10.3 beantwortet: ja). Mit dabei: Texte in `tests/README.md` (beide Repos),
     Kopfkommentare `tests/lauf.mjs` und `tests/alle.mjs` der App, Zahlen der AppDesign-`CLAUDE.md` (‚voll ~75 min‘ veraltet – zuletzt 124:21 und 129:01 min; Standard
@@ -44,8 +44,8 @@ Wortlaut, Bau-Frage und Bau brauchen viel Kontext und laufen sparsamer in einer 
    `tests/README.md` Z. 91–92, `tests/lauf.mjs` Z. 3 und 27, ReiseLogBuch `tests/README.md` Z. 9–10, `tests/alle.mjs` Z. 2).
 3. **Bau-Frage** (0 Nr. 21): ‚Soll ich AppDesign 5.8.0 mit Reiselogbuch 3.66.0 mit APD-147 A … erstellen (Prüflauf Stufe voll)?‘
 4. Bau mit **einem Hilfsagenten** (0 Nr. 30; Stand-Datei `arbeit/APD-147 0034 Stand Hilfsagenten.md`, 2-h-Erinnerung): `tests/lauf.mjs` + `tests/lauf-selbsttest.mjs`
-   (T-1 bis T-9, ändert APD-85/W-4, W-5, W-8, W-9), `werkzeug/veroeffentlichen.mjs` + `werkzeug/veroeffentlichen-selbsttest.mjs` (T-10 bis T-12). T-5 (wirklich allein) und
-   T-3 (keine Abbruch an drei Wacklern) brauchen eine Gegenprobe.
+   (APD-147/T-1 bis T-9, ändert APD-85/W-4, W-5, W-8, W-9), `werkzeug/veroeffentlichen.mjs` + `werkzeug/veroeffentlichen-selbsttest.mjs` (APD-147/T-10 bis T-12). T-5 (wirklich allein) und
+   APD-147/T-3 (keine Abbruch an drei Wacklern) brauchen eine Gegenprobe.
 5. Danach **B** (grüne Ergebnisse wiederverwenden), dann E/G erst messen; D2 zurückgestellt.
 
 ## 4. Danach
@@ -79,7 +79,7 @@ In der Sitzung müssen **AppDesign** und **ReiseLogBuch** verfügbar sein.
 ```
 AppDesign 0034 – Prüfen schneller A bauen (APD-147)
 
-Lies im Repo g811141a/AppDesign zuerst UEBERGABE.md (Branch main), dann die GANZE Zusammenarbeit allgemein (3.23.0), die Überschriften der Designrichtlinien und die Backlog-Köpfe mit node werkzeug/backlog.mjs. Prüfe Modell und Aufwand (get_session, Sitzungsdatei, CLAUDE_CODE_EFFORT_LEVEL) und Hooks. Hole g811141a/ReiseLogBuch dazu. Gib das Lagebild als eigene Antwort (im Chat und als Markdown-Datei) mit Kachel; kein offener Usertest. Danach A aus APD-147 (in 0033 geklärt: Möglichkeit a, Meldepflicht M-1 und M-2, mit Reiselogbuch 3.66.0 und den CLAUDE.md-Zahlen – arbeit/APD-147 0033 A Möglichkeiten und Testfall-Liste.md): Wortlaut alt/neu (Zusammenarbeit 0 Nr. 2, CLAUDE.md) zur Freigabe, Bau-Frage, Bau mit einem Hilfsagenten, Veröffentlichen, Bericht; danach B. Prioritäten: 1. Qualität, 2. Token, 3. Zeit. Hilfsagenten nur mit Opus 5.5 und Aufwand hoch, einzeln nacheinander, mit 2-h-Erinnerung nach 0 Nr. 30; Fable 5.2 vorerst nicht verwenden.
+Lies im Repo g811141a/AppDesign zuerst UEBERGABE.md (Branch main), dann die GANZE Zusammenarbeit allgemein (3.23.0), die Überschriften der Designrichtlinien und die Backlog-Köpfe mit node werkzeug/backlog.mjs. Prüfe Modell und Aufwand (get_session, Sitzungsdatei, CLAUDE_CODE_EFFORT_LEVEL) und Hooks. Hole g811141a/ReiseLogBuch dazu. Gib das Lagebild als eigene Antwort (im Chat und als Markdown-Datei) mit Kachel; kein offener Usertest. Danach A aus APD-147 (in 0033 geklärt: Möglichkeit a, Meldepflicht APD-147/M-1 und M-2, mit Reiselogbuch 3.66.0 und den CLAUDE.md-Zahlen – arbeit/APD-147 0033 A Möglichkeiten und Testfall-Liste.md): Wortlaut alt/neu (Zusammenarbeit 0 Nr. 2, CLAUDE.md) zur Freigabe, Bau-Frage, Bau mit einem Hilfsagenten, Veröffentlichen, Bericht; danach B. Prioritäten: 1. Qualität, 2. Token, 3. Zeit. Hilfsagenten nur mit Opus 5.5 und Aufwand hoch, einzeln nacheinander, mit 2-h-Erinnerung nach 0 Nr. 30; Fable 5.2 vorerst nicht verwenden.
 ```
 
 **Name der neuen Sitzung:** ‚AppDesign 0034 – Prüfen schneller A bauen (APD-147)‘.

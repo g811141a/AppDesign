@@ -287,7 +287,7 @@ export function checkBacklogHeads(appDir, app, gp = (process.env.PRUEF_GEGENPROB
   for (const [name, u] of repos) {
     const text = read(new URL('BACKLOG.md', u)), block = bloecke.get(name);
     if (!block) { E('APD-158/T-1', `${name}: kein Block in der Ausgabe von werkzeug/backlog.mjs`); continue; }
-    if (text === null) { if (block !== `${name} · noch kein Backlog`) E('APD-158/T-1', `${name} ohne BACKLOG.md: statt ‚${name} · noch kein Backlog‘ steht ‚${block.split('\n')[0]}‘`); continue; }
+    if (text === null) { if (block.trimEnd() !== `${name} · noch kein Backlog`) E('APD-158/T-1', `${name} ohne BACKLOG.md: statt ‚${name} · noch kein Backlog‘ steht ‚${block.split('\n')[0]}‘`); continue; }
     for (const m of text.matchAll(/\bAPD-(\d+)\b/g)) hoechste = Math.max(hoechste, +m[1]);
     // die Backlog-Datei selbst gelesen – unabhängig vom Werkzeug
     const teile = {};
