@@ -25,7 +25,7 @@ Stand 10.12.2026, 13:55 · Auftrag: Möglichkeit a, Testfall-Liste APD-157/T-1 b
 
 ## Nächste Schritte (Hauptsitzung)
 
-1. Texte (CHANGELOG mit APD-157/T-1 bis T-12, Backlog), dann `los`.
+1. Texte (CHANGELOG mit APD-157/T-1 bis APD-157/T-12, Backlog), dann `los`.
 2. Offen: `ablauf-blatt (iPhone)` APD-151/M-9 (Fazit, iPhone hoch hell) wackelt unter Last (Vermutung: Schritt je Bild bei seltenen Bildern);
    `ablauf-drehen-iphone` Chromium M-12 (Bild 1 Kopf 12 statt 10, auch im alten Stand).
 
