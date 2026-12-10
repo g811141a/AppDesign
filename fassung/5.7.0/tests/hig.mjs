@@ -432,7 +432,8 @@ export async function rotateCountercheck(p) {
 export function measurePage([skip, sources, frameCheck]) {
   if (frameCheck) {
     const name = e => e ? `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}${e.classList?.length ? '.' + [...e.classList].join('.') : ''}` : 'Seite';
-    const running = document.getAnimations().filter(a => a.playState === 'running' || a.pending).map(a => name(a.effect?.target));
+    // running, pending oder beendet ohne fill und noch gelistet (WebKit unter Volllast: Maße noch vom letzten Bild – ANIMATION_ACTIVE in pruefe.mjs)
+    const running = document.getAnimations().filter(a => a.playState === 'running' || a.pending || (a.playState === 'finished' && !/forwards|both/.test(a.effect?.getTiming?.().fill))).map(a => `${name(a.effect?.target)} (${a.playState})`);
     if (document.querySelector('.zu-geist')) running.push('Abbild .zu-geist');
     if (running.length) return { running: [...new Set(running)].slice(0, 4).join(', ') };
   }
@@ -1110,11 +1111,13 @@ const found = new Map(), icons = new Map();
   async function measure(p, where, { schnell = false, beforeMeasure = null } = {}) {
     // Seit 4.13.0: erst messen, wenn keine Animation mehr läuft (sonst zufällige Funde bei Last, z. B. Titel halb eingeblendet).
     // seit 4.59.3 (APD-85/B-4): ruht die Seite nicht, nur das melden – keine Regelfunde mit Zwischenmaßen
-    // seit 5.7.0 (APD-157, APD-147/W-3): ‚ruhig‘ allein genügt nicht – beginnt eine Bewegung erst danach (WebKit verarbeitet einen Klick unter
-    // Volllast spät), maß ein eigener Aufruf ein Zwischenmaß (Mehr-Menü 268 statt 340 px, Einträge 36 statt 46 px: 79 % gewachsen). Deshalb prüft
-    // das Messen im selben Aufruf und damit im selben Bild, dass keine Animation läuft (playState running oder pending) und kein Abbild
-    // (.zu-geist) schrumpft; alle Messungen der Grundregeln laufen in diesem einen Aufruf. Läuft etwas, wartet es erneut auf ruhe() und misst neu,
-    // höchstens 3-mal; danach nur die Meldung ‚Seite nicht zur Ruhe gekommen …‘ statt Regelfunden mit Zwischenmaßen.
+    // seit 5.7.0 (APD-157, APD-147/W-3): ‚ruhig‘ allein genügt nicht. Unter Volllast in WebKit maß measure das Mehr-Menü mitten im Wachsen (79 bis
+    // 328 statt 340 px): die Animation stand schon als ‚finished‘ in getAnimations(), Maße und transform aber noch auf dem Wert des letzten gezeichneten
+    // Bilds; ruhe() fragte nur nach ‚running‘. Ebenso kann eine Bewegung erst nach ‚ruhig‘ beginnen, und bis 5.6.0 maßen die Teile der Grundregeln in
+    // verschiedenen Aufrufen. Deshalb prüft das Messen im selben Aufruf und damit im selben Bild, dass keine Animation läuft (running, pending oder
+    // beendet ohne fill und noch gelistet – ANIMATION_ACTIVE in pruefe.mjs) und kein Abbild (.zu-geist) schrumpft; alle Messungen der Grundregeln laufen
+    // in diesem einen Aufruf. Läuft etwas, wartet es erneut auf ruhe() und misst neu, höchstens 3-mal; danach nur die Meldung ‚Seite nicht zur Ruhe
+    // gekommen …‘ statt Regelfunden mit Zwischenmaßen.
     let r = null;
     for (let attempt = 1; !r; attempt++) {
       const unruhig = await ruhe(p);

@@ -96,6 +96,10 @@ export async function warteBis(p, bedingung, { was = 'Bedingung', max = 3000, ar
   clearTimeout(uhr);
   return ok ? null : `${was} – nach ${max} ms nicht erreicht`;
 }
+// ANIMATION_ACTIVE (seit 5.7.0, APD-157): Ausdruck für warteBis – läuft eine Animation (running oder pending) oder steht eine beendete ohne fill noch
+// in getAnimations()? Letzteres heißt in WebKit unter Volllast: das letzte Bild zeigt noch einen Zwischenwert (Maße und transform veraltet), erst das
+// nächste gezeichnete Bild setzt das Endmaß. Dieselbe Bedingung steht in ruhe(), rotateTo() und measurePage (hig.mjs).
+export const ANIMATION_ACTIVE = `document.getAnimations().some(a => a.playState === 'running' || a.pending || (a.playState === 'finished' && !/forwards|both/.test(a.effect?.getTiming?.().fill)))`;
 // rotateTo(p, size, { sel, max }) (seit 5.7.0, APD-157/T-7, APD-147/W-3): dreht (setViewportSize) und wartet, bis die neue Größe in der Seite angekommen
 // ist – die Seite hat ‚resize‘ mit innerWidth × innerHeight der neuen Größe gemeldet (Chromium ändert innerWidth vor dem Ereignis; ein Zustand, den die
 // App erst im resize setzt, z. B. --safe-top, kam sonst zu spät) –, keine Animation läuft (running oder pending) und die Lage von `sel` (Standard:
@@ -109,7 +113,7 @@ export async function rotateTo(p, size, { sel = ROTATION_LAYOUT, max = 5000 } = 
   await p.setViewportSize(size);
   return warteBis(p, ([w, h, sel, changed]) => {
     const r = window.__rotation || {};
-    if (innerWidth !== w || innerHeight !== h || (changed && r.seen !== `${w}x${h}`) || document.getAnimations().some(a => a.playState === 'running' || a.pending)) { r.layout = null; return false; }
+    if (innerWidth !== w || innerHeight !== h || (changed && r.seen !== `${w}x${h}`) || document.getAnimations().some(a => a.playState === 'running' || a.pending || (a.playState === 'finished' && !/forwards|both/.test(a.effect?.getTiming?.().fill)))) { r.layout = null; return false; }
     const l = JSON.stringify([scrollY, document.querySelector('#app > .rolle')?.scrollTop ?? 0, ...[...document.querySelectorAll(sel)].map(e => {
       const b = e.getBoundingClientRect(); return [Math.round(b.x * 10), Math.round(b.y * 10), Math.round(b.width * 10), Math.round(b.height * 10)]; })]);
     const same = r.layout === l; r.layout = l; return same;
@@ -129,7 +133,9 @@ export async function ruhe(p) {
   let vorher = '', gleich = 0;
   for (let i = 0; i < 40 && gleich < 2; i++) {
     const jetzt = await Promise.race([p.evaluate(() => new Promise(r => requestAnimationFrame(() => {
-      if (document.getAnimations().some(a => a.playState === 'running')) return r('läuft');
+      // seit 5.7.0 (APD-157): auch eine beendete Animation ohne fill, die noch in getAnimations() steht – WebKit unter Volllast meldet sie ‚finished‘,
+      // Maße und transform stehen aber noch auf dem Wert des letzten gezeichneten Bilds (gemessen: Menü 79 px, transform scale(0,23), finished/657 ms)
+      if (document.getAnimations().some(a => a.playState === 'running' || a.pending || (a.playState === 'finished' && !/forwards|both/.test(a.effect?.getTiming?.().fill)))) return r('läuft');
       const d = document.querySelector('dialog[open]')?.getBoundingClientRect();
       if (d && (d.top < -1 || d.bottom > innerHeight + 1)) return r('Fenster noch nicht an seinem Platz');
       r(JSON.stringify([scrollY, document.querySelector('#app > .rolle')?.scrollTop ?? 0, ...[...document.querySelectorAll('dialog[open], .menu, .pop')].map(e => { const r = e.getBoundingClientRect(); return [r.top, r.left, r.width, r.height]; })]));
