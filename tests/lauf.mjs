@@ -1,6 +1,7 @@
 // AppDesign 4.13.0 · Lauf-Werkzeug (APD-5, seit 4.13.0): alle Prüfskripte einer App in Chromium und WebKit – zuerst der Vorlauf
 // `doku-regeln` (einmal) und `version-regeln`, rot bricht sofort ab; dann parallel, die längsten zuerst (nach der zuletzt gemessenen
-// Dauer); ab dem dritten roten Lauf werden die übrigen beendet, jeder rote Lauf läuft am Ende einmal allein (Zusammenarbeit 0 Nr. 2).
+// Dauer); ein roter Lauf läuft sofort allein (keine neuen Läufe, bis er fertig ist): grün = ‚⚠ wackelt‘, wieder rot = bestätigt rot; ab dem
+// dritten bestätigt roten Lauf werden die übrigen nicht mehr gestartet (Zusammenarbeit 0 Nr. 2, seit 5.8.0 APD-147 A).
 // Seit 4.63.0 (APD-135 Paket 5, Testfall-Liste APD-135/Z-1 bis Z-7): Vorlauf mit sofortigem Abbruch (C-44, nicht in der Gegenprobe),
 // die längsten zuerst (C-43), `doku-regeln` nur im ersten Browser (C-37), die Ausgabe eines Wacklers bleibt in
 // tests/out/wackelt-<Name>[-<Teil>]-<Browser>.txt (C-68), --abdeckung je Teil (PRUEF_TEIL, C-29).
@@ -24,8 +25,10 @@
 // --gegenprobe [grundregeln | bedienung | schema | begriffe | backlog | text | masse | pruefseite | schnittstelle | presentation | version | offline] (jeder Test muss rot werden; zusammen mit --alle; bedienung seit 4.35.0: je eingeschleustem
 // Fehler der Bedienungshilfen ein Lauf der Prüfung ‚bedienung‘ der App, genau die passende Meldung muss rot werden, APD-43 P2;
 // schema seit 4.36.0: je Fall APD-78/S-1 bis APD-78/S-10 ein Lauf der Doku-Prüfung der App mit genau dieser Verletzung; text seit 4.37.0: je eingeschleustem Fehler der Textgröße ein Lauf der Prüfung ‚text-regeln‘ der App, APD-43 Teil 2 P3) · --jobs N (Standard seit 5.7.0: höchstens Kerne − 1, mindestens 1 – APD-147/W-2; bis 5.6.0 so viele wie Kerne, APD-10 – unter Volllast mit 4 Läufen auf 4 Kernen meldete WebKit Fehlalarme, APD-157) · --zeit S (Zeitgrenze je Test, Standard 300) · --abdeckung (Test × Ansicht ausgeben). masse seit 4.51.0: je eingeschleustem Fehler der Maße und Stile (APD-40/A-1 bis APD-40/A-8) ein Lauf der Prüfung ‚hig‘ der App;
-// Rote Läufe (seit 4.42.0, APD-85 Teil 1): kein Abbruch beim ersten, erst ab dem dritten roten Lauf; am Ende jeder rote einmal allein –
-// grün = ‚⚠ wackelt‘ (gilt als grün, steht in der Schlusszeile), wieder rot = Fehler; nicht in der Gegenprobe.
+// Rote Läufe (seit 5.8.0, APD-147 A, Testfall-Liste APD-147/T-1 bis T-9): ein roter Lauf unter Last (auch Zeitgrenze) läuft sofort allein – keine neuen Läufe,
+// die laufenden laufen zu Ende, dann der rote ohne Last, dann geht es weiter; grün = ‚⚠ wackelt‘ (gilt als grün, steht in der Schlusszeile, Liste in
+// tests/out/wackelt.json für veroeffentlichen.mjs), wieder rot = bestätigt rot; Abbruch erst ab dem dritten bestätigt roten Lauf (ohne --alle); nicht in der
+// Gegenprobe. Bis 5.7.0 (APD-85 Teil 1): Abbruch ab dem dritten roten unter Last, die übrigen roten erst am Ende einmal allein.
 // Rückgabewert: 0 alles grün (auch mit Wacklern), 1 mindestens ein Test rot, 2 Browser fehlt (APD-5/B-8).
 import { spawn } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
@@ -139,13 +142,13 @@ export async function lauf({ dir, pw, tests, bedienung = 'ablauf-bedienung', tex
   // (eine falsche Versionstabelle kostet sonst einen ganzen Lauf). Nicht in der Gegenprobe: dort ist rot gewollt, sie läuft ganz durch.
   const vor = gegenprobe ? [] : liste.filter(j => vorlauf.includes(j.name));
   for (const j of vor) liste.splice(liste.indexOf(j), 1);
-  console.log(`${vor.length + liste.length} Läufe (${browsers.join(' + ')}), bis zu ${jobs} gleichzeitig${browsers.length > 1 ? ', Browser nacheinander' : ''}${alleLaufen ? ', ohne Abbruch' : ', Abbruch ab dem dritten roten Lauf'}${gegenprobe ? ` – Gegenprobe${gegenprobe === 'grundregeln' ? ' der Grundregeln' : ''}` : ''}\n`);
+  console.log(`${vor.length + liste.length} Läufe (${browsers.join(' + ')}), bis zu ${jobs} gleichzeitig${browsers.length > 1 ? ', Browser nacheinander' : ''}${gegenprobe ? ', ohne Abbruch' : `, ein roter Lauf sofort allein${alle ? ', ohne Abbruch' : ', Abbruch ab dem dritten bestätigt roten Lauf'}`}${gegenprobe ? ` – Gegenprobe${gegenprobe === 'grundregeln' ? ' der Grundregeln' : ''}` : ''}\n`);
 
-  const start = Date.now(), laufend = new Set(), rot = [], wackelt = [];
+  const start = Date.now(), laufend = new Set(), rot = [], wackelt = [], allein = [];
   const dateiName = j => `${j.name}${j.teil ? '-' + j.teil : ''}-${j.br}`.replace(/[^\wäöüÄÖÜß.-]+/g, '_');
-  let abbruch = false, next = 0;
+  let abbruch = false, next = 0, bestaetigt = 0, solo = null;
   const beende = c => { try { process.kill(-c.pid, 'SIGKILL'); } catch {} };
-  // Ein Lauf als eigener Prozess; Zeitgrenze zählt wie rot (APD-85/W-8).
+  // Ein Lauf als eigener Prozess; Zeitgrenze zählt wie rot (APD-85/W-8, APD-147/T-8).
   const starte = (j, bei) => {
     const t0 = Date.now(); let text = '';
     const c = spawn(process.execPath, [`tests/${j.name}.mjs`], { cwd: root, detached: true, env: { ...process.env, PRUEF_BROWSER: j.br, ...(gegenprobe ? { PRUEF_GEGENPROBE: gegenprobe } : {}), ...j.env } });
@@ -154,8 +157,13 @@ export async function lauf({ dir, pw, tests, bedienung = 'ablauf-bedienung', tex
     c.on('close', code => { clearTimeout(uhr); bei(c, code, text, Date.now() - t0); });
     return c;
   };
-  // APD-85 Teil 1 (seit 4.42.0): ein roter Lauf bricht nicht mehr sofort ab – erst ab dem dritten roten (ohne --alle);
-  // am Ende läuft jeder rote Lauf einmal allein (W-9); grün heißt ‚wackelt‘ (gemeldet, gilt als grün), wieder rot heißt Fehler.
+  // APD-147 A (seit 5.8.0, Zusammenarbeit 0 Nr. 2): ein roter Lauf unter Last kommt in die Warteschlange ‚allein‘ – solange sie nicht leer ist, startet kein
+  // neuer Lauf; sind die laufenden fertig, läuft der rote ohne Last (T-1, T-5), mehrere nacheinander, jeder genau einmal (T-6); erst dann geht es weiter, auch
+  // vor dem Wechsel zum nächsten Browser (T-9, APD-11). Grün heißt ‚wackelt‘ (gemeldet, gilt als grün), wieder rot heißt bestätigt rot (T-2); Abbruch erst ab dem
+  // dritten bestätigt roten Lauf (ohne --alle, T-3, T-4, T-7) – zu diesem Zeitpunkt läuft nichts anderes, die übrigen werden nicht mehr gestartet. Nicht in der
+  // Gegenprobe (rot ist dort gewollt, APD-85/W-6). Die Dauer einer Wiederholung ersetzt nicht die gemessene Dauer unter Last (APD-85/W-10).
+  // Bis 5.7.0 (APD-85 Teil 1): rote nur vorgemerkt, Abbruch ab dem dritten roten unter Last, die übrigen am Ende einmal allein – drei Wackler brachen so
+  // jedes Mal einen ganzen Lauf ab, bevor einer erkannt war (APD-147, Analyse 0031).
   const GRENZE = 3;
   if (vor.length) {
     console.log(`Vorlauf: ${vor.map(j => j.label).join(', ')}`);
@@ -174,6 +182,28 @@ export async function lauf({ dir, pw, tests, bedienung = 'ablauf-bedienung', tex
   }
   await new Promise(fertig => {
     const weiter = () => {
+      if (solo) return;   // eine Wiederholung läuft – wirklich allein
+      if (allein.length && !abbruch) {
+        if (laufend.size) return;   // keine neuen Läufe, bis die laufenden fertig sind
+        const r = allein.shift();
+        console.log(`↻ ${r.j.label} – allein wiederholen (ohne Last)`);
+        solo = starte(r.j, (c, code, text, ms) => {
+          solo = null;
+          if (code === 0) {
+            // APD-135/Z-6 (C-68): die Ausgabe des roten Laufs unter Last bleibt erhalten – sonst lässt sich ein Wackler nie klären (APD-134)
+            const datei = `tests/out/wackelt-${dateiName(r.j)}.txt`;
+            writeFileSync(new URL(datei, dir), `${r.j.label} – rot unter Last (Rückgabewert ${r.code}), allein grün\n\n${r.text}`);
+            wackelt.push({ ...r.j, datei });
+            console.log(`⚠ wackelt: ${r.j.name}${r.j.teil ? ' (' + r.j.teil + ')' : ''} · ${r.j.br} (rot unter Last, allein grün)  ${mmss(ms)} – Ausgabe: ${datei}`);
+          } else {
+            r.text = text; r.code = code; rot.push(r); bestaetigt++;
+            console.log(`✗ ${r.j.label}  ${mmss(ms)}  allein wieder rot (bestätigt, Rückgabewert ${code})`);
+            if (!alleLaufen && bestaetigt >= GRENZE) abbruch = true;
+          }
+          weiter();
+        });
+        return;
+      }
       if (!laufend.size && (abbruch || next >= liste.length)) return fertig();
       while (!abbruch && laufend.size < jobs && next < liste.length) {
         // APD-11: der nächste Browser beginnt erst, wenn alle Läufe des vorigen fertig sind.
@@ -181,12 +211,11 @@ export async function lauf({ dir, pw, tests, bedienung = 'ablauf-bedienung', tex
         const j = liste[next++];
         laufend.add(starte(j, (c, code, text, ms) => {
           laufend.delete(c);
-          if (c.killedByUs) return weiter();
           if (code === 0) { dauer[j.key] = ms; console.log(`✓ ${j.label}  ${mmss(ms)}`); }
+          else if (gegenprobe) { rot.push({ j, text, code }); console.log(`✗ ${j.label}  ${mmss(ms)}  (Rückgabewert ${code})`); }
           else {
-            rot.push({ j, text, code });
-            console.log(`✗ ${j.label}  ${mmss(ms)}  (Rückgabewert ${code})`);
-            if (!alleLaufen && !abbruch && rot.length >= GRENZE) { abbruch = true; for (const o of laufend) { o.killedByUs = true; beende(o); } }
+            allein.push({ j, text, code });
+            console.log(`✗ ${j.label}  ${mmss(ms)}  (Rückgabewert ${code}) – rot unter Last: keine neuen Läufe, dann allein wiederholen`);
           }
           weiter();
         }));
@@ -194,22 +223,8 @@ export async function lauf({ dir, pw, tests, bedienung = 'ablauf-bedienung', tex
     };
     weiter();
   });
-  // Wiederholung: nicht in der Gegenprobe (rot ist dort gewollt, W-6) und nicht nach dem Abbruch (W-4); einer nach dem anderen, ohne Last;
-  // die Dauer eines Wiederholungslaufs ersetzt nicht die gemessene Dauer unter Last (W-10).
-  if (!gegenprobe && !abbruch && rot.length) {
-    console.log(`\n${rot.length} ${rot.length > 1 ? 'rote Läufe' : 'roter Lauf'} – einmal allein wiederholen (ohne Last):`);
-    for (const r of [...rot]) {
-      const [code, text, ms] = await new Promise(ok => starte(r.j, (c, code, text, ms) => ok([code, text, ms])));
-      if (code === 0) {
-        // APD-135/Z-6 (C-68): die Ausgabe des roten Laufs unter Last bleibt erhalten – sonst lässt sich ein Wackler nie klären (APD-134)
-        const datei = `tests/out/wackelt-${dateiName(r.j)}.txt`;
-        writeFileSync(new URL(datei, dir), `${r.j.label} – rot unter Last (Rückgabewert ${r.code}), allein grün\n\n${r.text}`);
-        rot.splice(rot.indexOf(r), 1); wackelt.push({ ...r.j, datei });
-        console.log(`⚠ wackelt: ${r.j.name}${r.j.teil ? ' (' + r.j.teil + ')' : ''} · ${r.j.br} (rot unter Last, allein grün)  ${mmss(ms)} – Ausgabe: ${datei}`);
-      }
-      else { r.text = text; r.code = code; console.log(`✗ ${r.j.label}  ${mmss(ms)}  allein wieder rot (Rückgabewert ${code})`); }
-    }
-  }
+  // nach dem Abbruch nicht mehr allein wiederholt: zählen als rot (rot unter Last ist kein Beleg für grün)
+  for (const r of allein) { r.ohneWiederholung = true; rot.push(r); }
   writeFileSync(dauerDatei, JSON.stringify(dauer, null, 1));
   // APD-85/W-11: die Wackler für die Zusammenfassung des Veröffentlichungs-Skripts
   if (!gegenprobe) writeFileSync(new URL('wackelt.json', out), JSON.stringify(wackelt.map(j => j.label)));
@@ -235,13 +250,13 @@ export async function lauf({ dir, pw, tests, bedienung = 'ablauf-bedienung', tex
     return gruen.length ? 1 : 0;
   }
   if (rot.length) {
-    for (const { j, text } of rot) {
+    for (const { j, text, ohneWiederholung } of rot) {
       const zeilen = text.trim().split('\n'), wichtig = zeilen.filter(z => /✗|Abweichung|^- |^\s{4}|Error|error/.test(z));
-      console.log(`\n── ${j.label} ──\n${(wichtig.length ? wichtig : zeilen).slice(0, 60).join('\n')}`);
+      console.log(`\n── ${j.label}${ohneWiederholung ? ' (rot unter Last, nach dem Abbruch nicht mehr allein wiederholt)' : ''} ──\n${(wichtig.length ? wichtig : zeilen).slice(0, 60).join('\n')}`);
     }
     const offen = liste.length - next;
     const w = wackelt.length ? ` · ${wackelt.length} wackelt: ${wackelt.map(j => `${j.label} (Ausgabe: ${j.datei})`).join(', ')}` : '';
-    console.log(`\n${rot.length} Test(s) rot nach ${zeitGesamt}${abbruch && offen ? ` – ${offen} nicht mehr gestartet` : ''}${abbruch ? ` (Abbruch ab dem ${GRENZE}. roten Lauf; alle sehen: --alle)` : ''}${w}`);
+    console.log(`\n${rot.length} Test(s) rot nach ${zeitGesamt}${abbruch && offen ? ` – ${offen} nicht mehr gestartet` : ''}${abbruch ? ` (Abbruch ab dem ${GRENZE}. bestätigt roten Lauf; alle sehen: --alle)` : ''}${w}`);
     return 1;
   }
   console.log(`\nAlle ${vor.length + liste.length} Läufe grün in ${zeitGesamt}${wackelt.length ? ` – davon ${wackelt.length} wackelt: ${wackelt.map(j => `${j.label} (Ausgabe: ${j.datei})`).join(', ')}` : ''}`);

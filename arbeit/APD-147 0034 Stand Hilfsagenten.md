@@ -8,9 +8,15 @@ Grundlage: `arbeit/APD-147 0033 A Möglichkeiten und Testfall-Liste.md` (T-1 bis
 - `vorbereiten --ad 5.8.0 --app reiselogbuch=3.66.0`, Commit und Push.
 - Regeltexte eingetragen: Zusammenarbeit 3.24.0 (0 Nr. 2), `CLAUDE.md` 2.18.0, beide Versionsgeschichten.
 
+## Erledigt (Hilfsagent)
+
+- Teil 1: `tests/lauf.mjs` – roter Lauf sofort allein (Warteschlange ‚allein‘, keine neuen Läufe, bis die laufenden fertig sind), bestätigt rot, Abbruch ab dem
+  dritten bestätigt roten; Wiederholung am Ende entfällt; Kopfkommentare und Meldungen angepasst. `tests/lauf-selbsttest.mjs` – APD-147/T-1 bis T-9 (ersetzt
+  APD-85/W-3, W-4, W-5, W-8, W-9; W-10 mit gesetzter Dauer verschärft). `fassung` neu angelegt.
+
 ## Gerade dran
 
-- Hilfsagent: `tests/lauf.mjs` + Selbsttest (T-1 bis T-9), `werkzeug/veroeffentlichen.mjs` + Selbsttest (T-10 bis T-12), Doku-Texte.
+- Hilfsagent: `werkzeug/veroeffentlichen.mjs` + Selbsttest (T-10 bis T-12, M-2), danach Doku-Texte und Prüfungen im Reiselogbuch.
 
 ## Nächste Schritte
 
@@ -19,4 +25,9 @@ Grundlage: `arbeit/APD-147 0033 A Möglichkeiten und Testfall-Liste.md` (T-1 bis
 
 ## Prüfungen mit Ergebnis
 
-- (noch keine)
+- `node tests/lauf-selbsttest.mjs` → grün (alles in Ordnung).
+- **Gegenprobe T-5** (testweise eingebaut, wieder entfernt): (1) ohne Anhalten – Wiederholung startet sofort, obwohl noch Läufe laufen (Zeile
+  `if (laufend.size) return;` entfernt) → rot: T-5 (‚gestört von p-mittel, p-lang‘), T-6, T-9 (APD-11); (2) Wiederholung erst am Ende (alte Art, neue Läufe
+  starten weiter) → rot: T-1, T-2, T-4, T-5 (‚danach keiner‘), T-7, T-8, T-9. Nach dem Zurücknehmen grün.
+- **Gegenprobe T-3** (testweise eingebaut, wieder entfernt): alte Grenze – Abbruch ab dem dritten roten Lauf unter Last → rot: T-3 (Rückgabewert 1), T-4. Nach
+  dem Zurücknehmen grün.
