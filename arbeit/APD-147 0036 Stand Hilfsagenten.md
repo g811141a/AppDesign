@@ -21,5 +21,5 @@
 ## Gerade dran / nächste Schritte
 
 - Echter Versuch im Reiselogbuch (`ablauf-suche-menue`, zweimal, dann `doku-regeln`), danach `tests/out/gruen.json` dort löschen.
-- Offener Punkt für die Hauptsitzung: `arbeit/APD-147 0036 B Möglichkeiten und Testfall-Liste.md` Zeile 53 nennt ‚T-15 und T-16‘ ohne `APD-147/` –
+- Offener Punkt für die Hauptsitzung: `arbeit/APD-147 0036 B Möglichkeiten und Testfall-Liste.md` Zeile 53 nennt die Fälle 15 und 16 ohne Elternnummer (statt ‚APD-147/T-15 und T-16‘) –
   doku-regeln meldet APD-78/S-2 (betrifft auch APD-5/E-1 im Veröffentlichungs-Selbsttest).

@@ -6,18 +6,20 @@
 //   d <Pfad>  Ordner gelistet (fs.readdirSync, fs.readdir, fs.promises.readdir) – die Namensliste kommt in die Prüfsumme
 //   w <Pfad>  selbst geschrieben (writeFileSync, appendFileSync, copyFileSync-Ziel, createWriteStream, promises.writeFile/appendFile) – lauf.mjs
 //             nimmt solche Pfade aus der Prüfsumme (Ausgaben sind keine Eingaben)
-// Nicht aufgezeichnet: Pfade unter node_modules (Playwright-Version und Browser-Revision gehen getrennt in die Prüfsumme), /proc, /dev, /sys;
+// Nicht aufgezeichnet: Pfade unter node_modules (Playwright-Version und Browser-Revision gehen getrennt in die Prüfsumme), /proc, /dev, /sys,
+// gelistete Ordner im Ordner für temporäre Dateien (Browser-Profile von Playwright);
 // Dateien, die der Browser selbst lädt (file://-Seiten – dafür nimmt lauf.mjs die ausgelieferten Dateien der App, die Fassung, katalog/ und den
 // Arbeitsstand vN/ immer in die Prüfsumme); bloße Abfragen wie existsSync/statSync; Datei-Handles aus fs.open mit Rückruf (openSync und
 // promises.open werden erfasst); Git-Befehle und andere Programme, die keine Node-Prozesse sind.
 import fs from 'node:fs';
 import module from 'node:module';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const target = process.env.PRUEF_LESESPUR;
 if (target) {
-  const seen = new Set();
+  const seen = new Set(), tmp = path.resolve(tmpdir()) + path.sep;
   const original = { appendFileSync: fs.appendFileSync };
   const toPath = p => {
     try {
@@ -31,7 +33,7 @@ if (target) {
   const skip = p => !p || p === target || p.includes(`${path.sep}node_modules${path.sep}`) || /^\/(proc|dev|sys)\//.test(p);
   const note = (kind, p) => {
     const abs = toPath(p);
-    if (skip(abs) || /[\n\r]/.test(abs)) return;
+    if (skip(abs) || /[\n\r]/.test(abs) || (kind === 'd' && abs.startsWith(tmp))) return;   // Ordner auf Zeit (z. B. Browser-Profil von Playwright) sind keine Eingaben
     const line = `${kind} ${abs}`;
     if (seen.has(line)) return;
     seen.add(line);
