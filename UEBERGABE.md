@@ -11,7 +11,7 @@
 | Reiselogbuch | **3.64.0** veröffentlicht (`main`, `3bbf98a`, Pages success) |
 | AppDesign | **5.6.0** veröffentlicht (`main`, `080ddc9`, Pages success) |
 | ReiseLogBuch-Import | 1.4.1 laut 0029 (in 0028 bis 0031 nicht geholt) |
-| Zusammenarbeit allgemein | 3.22.0 (W-1 bis W-5 genehmigt, noch nicht eingetragen – Abschnitt 6) |
+| Zusammenarbeit allgemein | 3.22.0 (APD-147/W-1 bis W-5 genehmigt, noch nicht eingetragen – Abschnitt 6) |
 | `CLAUDE.md` | AppDesign **2.17.0** · Reiselogbuch **3.11.0** · Import 1.2.0 |
 
 - **Chatnummer:** Die nächste Sitzung heißt **AppDesign 0032 – P-134 und Wackler (APD-157)**, danach kommt 0033.
@@ -33,15 +33,15 @@
 - **Analyse und Entscheidungen** (Nutzer 10.12.2026, im Fenster): `arbeit/APD-147 0031 Prüflauf Analyse und Maßnahmen.md`; Backlog APD-147 und APD-157 ergänzt.
   Reihenfolge: **F** (Warten auf den Zustand an den vier Wacklern, APD-157) → **A** (rote Läufe sofort allein wiederholen, Meldepflicht) → **B** (grüne Ergebnisse
   wiederverwenden) → E/G erst messen → D2 (GitHub Actions) zurückgestellt; D1 verworfen.
-- **Wortlaut genehmigt** (im Fenster): APD-147/W-1 Prioritäten (0 Nr. 31 neu), W-2 höchstens Kerne − 1 gleichzeitig (0 Nr. 2), W-3 Messen nach einer Bewegung (0 Nr. 1),
-  W-4 Kein blinder Neustart (0 Nr. 2), W-5 Fehlverhalten der Prüfungen (0 Nr. 1); dazu mit F zu bauen: `los` bricht den dritten Start nach zwei roten Läufen ab,
+- **Wortlaut genehmigt** (im Fenster): APD-147/W-1 Prioritäten (0 Nr. 31 neu), APD-147/W-2 höchstens Kerne − 1 gleichzeitig (0 Nr. 2), APD-147/W-3 Messen nach einer Bewegung (0 Nr. 1),
+  APD-147/W-4 Kein blinder Neustart (0 Nr. 2), APD-147/W-5 Fehlverhalten der Prüfungen (0 Nr. 1); dazu mit F zu bauen: `los` bricht den dritten Start nach zwei roten Läufen ab,
   solange die Ursachen-Datei fehlt. Wortlaut: `arbeit/APD-147 0031 Wortlaut Regeln.md`.
 
 ## 3. Nächster Schritt (für AppDesign 0032)
 
 1. Lagebild mit Kachel (0 Nr. 15); Rückmeldung zu **P-134** einholen (ohne Empfehlung, 2.1).
-2. Bis W-2 im Werkzeug gilt: **jeder `los` mit `--jobs 3`**.
-3. **F (APD-157)** klären: Möglichkeiten, Testfall-Liste (vier Wackler, Gegenproben), dazu W-1 bis W-5 in die Zusammenarbeit 3.23.0 und die Absicherung von W-4 in
+2. Bis APD-147/W-2 im Werkzeug gilt: **jeder `los` mit `--jobs 3`**.
+3. **F (APD-157)** klären: Möglichkeiten, Testfall-Liste (vier Wackler, Gegenproben), dazu APD-147/W-1 bis W-5 in die Zusammenarbeit 3.23.0 und die Absicherung von APD-147/W-4 in
    `veroeffentlichen.mjs` (Selbsttest); Bau-Frage (0 Nr. 21) – Bau mit Hilfsagent (0 Nr. 30).
 4. Priorität von APD-147 fragen (Empfehlung 1) und von APD-166 (Empfehlung 3) – 0 Nr. 24.
 5. Danach A, dann B (Wortlaut je mit dem Bau, 0 Nr. 29).
@@ -52,7 +52,7 @@
 - Einzeln vorschlagen (‚Ins Backlog übernehmen?‘, 0 Nr. 24) – unverändert aus 0030 Abschnitt 5 (Git-Verlauf `b4cba39`): `.bbar .searchbox` ungenutzt · ⓧ bei nur
   Leerzeichen · ⌘G / ⇧⌘G · `ablauf-zuletzt-geloescht` über Mitternacht UTC · Prüfung ‚AD-Bean‘-Zeile ohne `serviceworker.js` · Gegenprobe je Spalte in `checkKatalog` ·
   Wackler `bean-katalog (presentation)`, `bausteine-pruefseite (titel-oben)` · Befunde aus 0022 und 0023.
-- `CLAUDE.md` ‚voll ~75 min‘ ist veraltet (zuletzt 87:34 mit 4, 129:01 mit 3 gleichzeitig) – mit W-2 nach 0 Nr. 29 anpassen.
+- `CLAUDE.md` ‚voll ~75 min‘ ist veraltet (zuletzt 87:34 mit 4, 129:01 mit 3 gleichzeitig) – mit APD-147/W-2 nach 0 Nr. 29 anpassen.
 
 ## 5. Arbeitsweise (aus 0031, für jede Sitzung)
 
