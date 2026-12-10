@@ -50,7 +50,7 @@ Grundlage im Code: `tests/lauf.mjs` (264 Zeilen) startet jede Prüfung als eigen
 | APD-147/T-26 | zwei Teile einer Prüfung: Teil A grün, Teil B rot | nur Teil B läuft neu |
 | APD-147/T-27 | Abbruch mitten im Lauf (Prozess beendet), Neustart | was vor dem Abbruch grün war, wird übernommen |
 
-- **Gegenprobe:** Selbsttest mit abgeschalteter Lesespur – T-15 und T-16 müssen rot werden.
+- **Gegenprobe:** Selbsttest mit abgeschalteter Lesespur – APD-147/T-15 und T-16 müssen rot werden.
 - **`veroeffentlichen.mjs`:** `los` gibt den Schalter mit und nennt ‚N übernommen‘ – ein Fall im Selbsttest `werkzeug/veroeffentlichen-selbsttest.mjs`
   (APD-147/T-28).
 - **Testfälle (User):** keine – nur Werkzeug; /0 ‚Version prüfen‘ wie immer.
