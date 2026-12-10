@@ -1,6 +1,6 @@
 # AppDesign – Hinweise für Claude
 
-**Version 2.17.0** · Stand 05.12.2026
+**Version 2.18.0** · Stand 10.12.2026
 
 ## Zuerst lesen (gezielt, Zusammenarbeit 0 Nr. 15)
 
@@ -41,8 +41,8 @@ Wiederholung.
 - **Tests einrichten:** im Ordner `ReiseLogBuch/tests` `npm install playwright@1.56.1` (die entstehenden `package.json` und
   `package-lock.json` nicht hochladen – löschen); WebKit kommt über das Setup-Skript der Umgebung. Dann im App-Ordner
   `node tests/alle.mjs` (`--alle`, `--gegenprobe [grundregeln]`, `--abdeckung`); einzeln in WebKit
-  `PRUEF_BROWSER=webkit node tests/<datei>.mjs`; AppDesign-Selbsttest `node tests/lauf-selbsttest.mjs`. Es laufen höchstens so
-  viele Browser wie Kerne, erst Chromium, dann WebKit; `offline.mjs` erkennt den Absturz des WebKit-Netzprozesses der
+  `PRUEF_BROWSER=webkit node tests/<datei>.mjs`; AppDesign-Selbsttest `node tests/lauf-selbsttest.mjs`. Es laufen höchstens
+  Kerne − 1 Browser gleichzeitig (Standard `--jobs`, bei 4 Kernen 3), erst Chromium, dann WebKit; `offline.mjs` erkennt den Absturz des WebKit-Netzprozesses der
   Prüfumgebung und prüft die Ansicht einmal neu.
   Bringt die Umgebung einen neueren Chromium als die Revision zu Playwright 1.56.1 (1194; zurzeit Chrome 153 = 1243), danach Verweise
   anlegen, sonst meldet die Prüfung ‚chromium fehlt‘: `mkdir -p /opt/pw-browsers/chromium-1194 /opt/pw-browsers/chromium_headless_shell-1194 &&
@@ -62,7 +62,7 @@ Wiederholung.
   `node werkzeug/veroeffentlichen.mjs stufe --app reiselogbuch` (schlägt die Stufe vor und nennt die Prüfungen); dann
   `node werkzeug/veroeffentlichen.mjs los --app reiselogbuch [--stufe text]` im Hintergrund (prüft, führt eine neuere `main` vorher in die
   Vorbereitungs-Zweige zusammen – bei Konflikt Abbruch vor dem Prüflauf –, Prüflauf in der Stufe – `--stufe text` nur, wenn das Skript
-  sie bestätigt, sonst Abbruch vor dem Prüflauf –, erst AppDesign, dann die App, wartet auf Pages; voll ~75 min, Text deutlich kürzer). **Ohne vorbereitete App** (`los` ohne `--app`) prüft `los` AppDesign X voll in einer Kopie jeder App aus `werkzeug/apps.json` mit `fassung/X/` (Probe-Prüflauf, APD-162): rot → nichts veröffentlicht; die Kopie wird danach gelöscht, das App-Repo bleibt unverändert. **Nie `… fassung` für eine schon veröffentlichte Version** – erst `vorbereiten` (neue Version),
+  sie bestätigt, sonst Abbruch vor dem Prüflauf –, erst AppDesign, dann die App, wartet auf Pages; voll rund 130 min mit dem Standard `--jobs` = Kerne − 1, Text deutlich kürzer). **Ohne vorbereitete App** (`los` ohne `--app`) prüft `los` AppDesign X voll in einer Kopie jeder App aus `werkzeug/apps.json` mit `fassung/X/` (Probe-Prüflauf, APD-162): rot → nichts veröffentlicht; die Kopie wird danach gelöscht, das App-Repo bleibt unverändert. **Nie `… fassung` für eine schon veröffentlichte Version** – erst `vorbereiten` (neue Version),
   dann ändern. Danach die lokalen Vorbereitungs-Zweige löschen (sonst meldet der Stop-Hook ‚unpushed‘). Zweige auf GitHub löschen
   geht aus der Cloud nicht (403) – alte Vorbereitungs-Zweige dort schaden nicht.
 

@@ -1,6 +1,6 @@
 # Zusammenarbeit allgemein
 
-**Version 3.23.0** · Stand 10.12.2026
+**Version 3.24.0** · Stand 10.12.2026
 
 Regeln für die Zusammenarbeit mit Claude bei allen Web-Apps für iPad und iPhone von g811141a. Die Datei liegt im Design-Repo **AppDesign**
 (g811141a/AppDesign); App-Eigenes steht in der `CLAUDE.md` des App-Repos. **Abschnitt 0 ist das Arbeitsmodell** (oben der Kasten ‚Immer‘ und ‚Jede
@@ -82,9 +82,10 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
    (Nr. 24) oder als Regel (Nr. 29). Prüfung: Selbstkontrolle; Neustart nach rotem Lauf `veroeffentlichen.mjs` (APD-147/W-4).
 2. **Prüfen parallel und sparsam:** `node tests/alle.mjs` in der App (Werkzeug `tests/lauf.mjs`: zuerst der Vorlauf `doku-regeln` (einmal) und
    `version-regeln` – rot bricht sofort ab; dann parallel mit **höchstens Kerne − 1 Läufen gleichzeitig** (unter Volllast erzeugt WebKit Fehlalarme; im
-   Veröffentlichungs-Skript `--jobs`), die längsten zuerst, Abbruch ab dem dritten roten Lauf, jeder rote Lauf am
-   Ende einmal allein – grün heißt ‚wackelt‘, wird gemeldet und seine Ausgabe bleibt in `tests/out/wackelt-<Name>-<Browser>.txt`;
-   Gegenprobe `--gegenprobe`). **Kein blinder Neustart:** Ist der Prüflauf einer Version zum zweiten Mal rot, startet Claude ihn nicht neu, bevor die
+   Veröffentlichungs-Skript `--jobs`), die längsten zuerst; **ein roter Lauf läuft sofort allein** (keine neuen Läufe, die laufenden laufen zu
+   Ende, dann der rote ohne Last, dann weiter) – grün heißt ‚wackelt‘, seine Ausgabe bleibt in `tests/out/wackelt-<Name>-<Browser>.txt`; wieder rot
+   heißt **bestätigt rot**; Abbruch ab dem dritten bestätigt roten Lauf; Gegenprobe `--gegenprobe`). **Jeder Wackler wird gemeldet:** im Bericht
+   (Nr. 11) und im Backlog – beim vorhandenen Punkt ergänzt (wie oft, welche Version) oder als neuer Punkt (Frage nach Nr. 24). **Kein blinder Neustart:** Ist der Prüflauf einer Version zum zweiten Mal rot, startet Claude ihn nicht neu, bevor die
    Ursache geklärt ist: Muster über alle Läufe (welche Prüfungen, Browser, Art), jede rote Prüfung allein **und** unter Last gegen `main`. Ergebnis und
    Vorschlag kommen vorher in einer Datei und im Fenster. Prüfung: `veroeffentlichen.mjs` (`los` startet den dritten Prüflauf einer Version nach zwei roten
    nur mit `arbeit/<Thema> <Chatnummer> Ursache Prüflauf.md`, Selbsttest `werkzeug/veroeffentlichen-selbsttest.mjs`). Während der Arbeit nur die betroffenen Prüfungen; im Veröffentlichungs-Skript genau **ein Prüflauf je Version**,
@@ -97,7 +98,8 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
    arbeiten parallel, **wenn möglich und sinnvoll**. **Eine Bean wird einmal geprüft** (gilt, sobald APD-147 das Werkzeug dafür gebaut
    hat): Ihre Prüfungen laufen nur, wenn eine AppDesign-Version sie ändert, oder wenn die App eine falsche oder fehlende Reaktion von ihr
    zeigt; der Prüflauf einer App-Version prüft das Ergebnis in der App. Prüfung: `lauf.mjs` (Selbsttest `tests/lauf-selbsttest.mjs`), Stufe
-   `veroeffentlichen.mjs` (Selbsttest `werkzeug/veroeffentlichen-selbsttest.mjs`), Stellen der Gegenproben `doku.mjs` – `checkGegenproben` (jede
+   und Meldepflicht `veroeffentlichen.mjs` (`los` merkt sich die Wackler, `vorbereiten` bricht ab, solange einer in keinem offenen Backlog-Punkt
+   steht – nur im selben Container, sonst Selbstkontrolle; Selbsttest `werkzeug/veroeffentlichen-selbsttest.mjs`), Stellen der Gegenproben `doku.mjs` – `checkGegenproben` (jede
    Stelle genau einmal im Arbeitsstand (heute `v5/`), Gegenprobe `--gegenprobe schema`).
 3. **Regeln schlank halten:** Jede Regel steht an genau einer Stelle und nennt ihre Prüfung (Prüfdatei und Funktion; prüfen
    mehrere Funktionen Teile derselben Regel, nennt sie alle); eine neue Regel ersetzt oder ergänzt eine bestehende, Regeln zum

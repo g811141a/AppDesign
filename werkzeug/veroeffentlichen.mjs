@@ -26,6 +26,10 @@
 //        vorbereiteten Apps, z. B. ‚AppDesign 5.7.0 · Reiselogbuch 3.65.0‘) in werkzeug/out/rote-prueflaeufe.json (von Git ignoriert); nach zwei roten
 //        bricht ein weiterer Start vor dem Prüflauf ab (nichts geprüft, nichts geändert), solange keine Datei arbeit/<Thema> <Chatnummer> Ursache
 //        Prüflauf.md da ist, die eine dieser Versionen nennt. Eine neue Version beginnt bei 0.
+//        Seit 5.8.0 (APD-147 A, Meldepflicht M-2, Zusammenarbeit 0 Nr. 2): los schreibt die Wackler des Prüflaufs (rot unter Last, allein grün – tests/lauf.mjs)
+//        nach werkzeug/out/wackler.json (von Git ignoriert; ohne Wackler leer) und nennt am Schluss ‚Meldepflicht: Bericht und Backlog (0 Nr. 2)‘;
+//        vorbereiten bricht ab (nichts geändert), solange ein Wackler daraus in keinem offenen Backlog-Punkt steht (BACKLOG.md von AppDesign oder der App,
+//        Abschnitte vor ‚## Erledigt‘; Name der Prüfung mit Teil und Browser in derselben Zeile). Gilt nur im selben Container.
 //   node werkzeug/veroeffentlichen.mjs probe [--app reiselogbuch] [--loeschen]
 //        (seit 5.2.0, APD-162, Handwerkzeug) legt nur die Kopie des Probe-Prüflaufs an (wie los, ohne Prüfung) bzw. löscht sie mit --loeschen.
 //   node werkzeug/veroeffentlichen.mjs stufe [--app reiselogbuch]
@@ -122,6 +126,7 @@ const ownGuidePair = RA => [/(Designrichtlinie allgemein aus AppDesign \(Version
 function vorbereiten() {
   const X = opt('--ad'), apps = opts('--app').map(s => { const [n, v] = s.split('='); const a = APPS.find(x => x.name === n); if (!a) abbruch(`App ‚${n}‘ steht nicht in werkzeug/apps.json`); return { ...a, Y: v }; });
   if (!X && !apps.length) abbruch('Nichts zu tun: --ad X.Y.Z und/oder --app name=X.Y.Z');
+  checkWobbly();   // APD-147 A, M-2 (seit 5.8.0): vor jeder Änderung
   const re = /^\d+\.\d+\.\d+$/, ch = aenderungen(), d = heute();
   const altX = adVersion();
   // APD-164 (seit 5.3.0): --fassung A.B.C hebt die Apps auf eine schon veröffentlichte Fassung – nur ohne --ad, A.B.C auf origin/main
@@ -413,6 +418,38 @@ function checkRestart(key, versions) {
     `  Nichts geprüft, nichts geändert, nichts gepusht.`);
 }
 
+// APD-147 A, Meldepflicht M-2 (seit 5.8.0, Zusammenarbeit 0 Nr. 2 ‚Jeder Wackler wird gemeldet‘, Testfall-Liste APD-147/T-10 bis T-12): los merkt sich die
+// Wackler des Prüflaufs in werkzeug/out/wackler.json – von Git ignoriert wie die Zähldatei der roten Läufe (APD-147/W-4), ohne Wackler leer; je Wackler App,
+// Titel, Probe ja/nein und die Prüfung, wie tests/lauf.mjs sie in tests/out/wackelt.json nennt (‚Name (Teil) · Browser‘). vorbereiten bricht ab, solange
+// einer in keinem offenen Backlog-Punkt steht: BACKLOG.md von AppDesign oder der App (die Wackler der App-Prüfungen stehen oft beim Thema in AppDesign,
+// z. B. APD-167), nur die Abschnitte vor ‚## Erledigt‘, in einer Zeile der Name der Prüfung (als ganzes Wort), ihr Teil und der Browser (Groß-/Kleinschreibung
+// egal). Grenze: die Datei gilt nur im selben Container – sonst bleibt die Meldepflicht Selbstkontrolle (Übergabe, Bericht).
+const WOBBLY_FILE = () => new URL('werkzeug/out/wackler.json', AD);
+function noteWobbly(list) {
+  mkdirSync(new URL('werkzeug/out/', AD), { recursive: true }); writeFileSync(WOBBLY_FILE(), JSON.stringify(list, null, 1) + '\n');
+}
+const openBacklogLines = dir => { try { return lies(dir, 'BACKLOG.md').split(/^## Erledigt/m)[0].split('\n'); } catch { return []; } };
+const reEsc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function wobblyInBacklog(w, lines) {
+  const m = String(w.pruefung).match(/^(\S+)(?: \((.+)\))? · (\w+)$/);
+  if (!m) return false;
+  const [, name, teil, br] = m, nameRe = new RegExp(`(^|[^\\w-])${reEsc(name)}([^\\w-]|$)`), brRe = new RegExp(`\\b${reEsc(br)}\\b`, 'i');
+  return lines.some(l => nameRe.test(l) && (!teil || l.includes(teil)) && brRe.test(l));
+}
+function checkWobbly() {
+  let list = []; try { list = JSON.parse(readFileSync(WOBBLY_FILE(), 'utf8')); } catch {}
+  const missing = (Array.isArray(list) ? list : []).filter(w => {
+    const a = APPS.find(x => x.name === w.app);
+    return ![AD, ...(a ? [a.dir] : [])].some(d => wobblyInBacklog(w, openBacklogLines(d)));
+  });
+  if (!missing.length) return;
+  const titel = [...new Set(missing.map(w => w.titel).filter(Boolean))];
+  abbruch(`Meldepflicht (Zusammenarbeit 0 Nr. 2, APD-147 M-2): ${missing.length} Wackler aus dem letzten los ${missing.length > 1 ? 'stehen' : 'steht'} in keinem offenen Backlog-Punkt – ` +
+    `${missing.map(w => `${w.titel}${w.probe ? ' (Probe)' : ''}: ${w.pruefung}`).join(' · ')}.\n` +
+    `  Jeden ins Backlog (BACKLOG.md von AppDesign${titel.length ? ' oder ' + titel.join(', ') : ''}, vor ‚Erledigt‘): beim vorhandenen Punkt ergänzen (wie oft, welche Version) oder als neuer Punkt ` +
+    `(Frage nach 0 Nr. 24) – Name der Prüfung mit Teil und Browser in derselben Zeile; Liste: werkzeug/out/wackler.json.\n  Nichts geändert.`);
+}
+
 // node tests/alle.mjs in einem App-Ordner (App-Repo oder Kopie der Probe); gibt den Rückgabewert und die Wackler zurück (APD-85/W-11)
 function runAllTests(dir, nur) {
   const wobbly = join(pfad(dir), 'tests', 'out', 'wackelt.json');
@@ -482,14 +519,16 @@ async function los() {
     if (r.status !== 0) abbruch(`AppDesign ${t} rot – nichts veröffentlicht`);
   }
   // APD-5/E-4: alle Tests jeder App – einer rot: nichts veröffentlichen
-  const wackler = [];
+  // APD-147 A, M-2 (seit 5.8.0): die Wackler auch maschinenlesbar – werkzeug/out/wackler.json nach dem Prüflauf, auch wenn er rot ist (dann die bis dahin erkannten)
+  const wackler = [], wobblyList = [];
+  const merke = (a, list, probe) => { for (const w of list) { wackler.push(`${a.titel}${probe ? ' (Probe)' : ''}: ${w}`); wobblyList.push({ app: a.name, titel: a.titel, probe, pruefung: w }); } };
   for (const a of apps) {
     const nur = auswahl.get(a.name);
     console.log(`\n— Prüfungen ${a.titel} (node tests/alle.mjs${nur ? ' --nur …, Prüfstufe Text' : ''}) —`);
     const r = runAllTests(a.dir, nur);
-    if (!r.ok) abbruch(`Prüfungen von ${a.titel} rot – nichts veröffentlicht (${noteFailedRun(runKey)})`);
     // APD-85/W-11 (seit 4.42.0): Wackler (rot unter Last, allein grün) zählen als grün und stehen in der Zusammenfassung
-    for (const w of r.wobbly) wackler.push(`${a.titel}: ${w}`);
+    merke(a, r.wobbly, false);
+    if (!r.ok) { noteWobbly(wobblyList); abbruch(`Prüfungen von ${a.titel} rot – nichts veröffentlicht (${noteFailedRun(runKey)})`); }
   }
   // APD-162 (seit 5.2.0): Probe-Prüflauf – voll (ohne --nur) in der Kopie mit Fassung X, dieselbe Wackler-Regel; die Kopie wird in jedem Fall gelöscht.
   // APD-163 (seit 5.3.0): vorher die Ausgaben der Wackler ins App-Repo; die Zusammenfassung bzw. die Abbruchmeldung nennt die Dateien
@@ -500,8 +539,8 @@ async function los() {
       const { dir, alt } = createProbe(a, X);
       console.log(`\n— Probe-Prüflauf ${a.titel} mit Fassung ${X} statt ${alt} (Kopie ${pfad(dir)}, node tests/alle.mjs) —`);
       const r = runAllTests(dir);
-      if (!r.ok) abbruch(`Probe-Prüflauf ${a.titel} mit Fassung ${X} rot – nichts veröffentlicht (App unverändert auf ${alt}; ${noteFailedRun(runKey)})`);
-      for (const w of r.wobbly) wackler.push(`${a.titel} (Probe): ${w}`);
+      merke(a, r.wobbly, true);
+      if (!r.ok) { noteWobbly(wobblyList); abbruch(`Probe-Prüflauf ${a.titel} mit Fassung ${X} rot – nichts veröffentlicht (App unverändert auf ${alt}; ${noteFailedRun(runKey)})`); }
       probeResults.push(`Probe-Prüflauf ${a.titel} mit Fassung ${X}: grün (App bleibt auf ${alt})`);
     } catch (e) { error = e; throw e; } finally {
       const kept = keepWobblyOutput(a), line = `Ausgabe der Wackler aus dem Probe-Prüflauf ${a.titel} gesichert (APD-163): ${kept.join(' · ')}`;
@@ -510,6 +549,7 @@ async function los() {
       removeProbe(a);
     }
   }
+  if (apps.length || probes.length) noteWobbly(wobblyList);
   const ergebnis = [];
   if (!nurApp) try {
     ergebnis.push(await veroeffentliche(AD, `AppDesign ${X}`, adBranch, show => {
@@ -538,6 +578,8 @@ async function los() {
   for (const r of ergebnis) if (r.geaendert) console.log(`  ⚠ ${r.name}: main hat sich während des Prüflaufs geändert – zusammengeführt ohne neue Prüfung (APD-102)`);
   for (const [n, l] of auswahl) console.log(`  Prüfstufe Text: ${l.length} Prüfungen (${APPS.find(a => a.name === n).titel}: ${l.join(', ')}) – die nächste Version läuft voll (APD-128/D-4)`);
   if (wackler.length) console.log(`  ⚠ ${wackler.length} Prüfung${wackler.length > 1 ? 'en' : ''} wackelt (rot unter Last, allein grün – APD-85): ${wackler.join(' · ')}`);
+  // APD-147 A, M-2 (seit 5.8.0): vorbereiten bricht ab, solange ein Wackler in keinem offenen Backlog-Punkt steht
+  if (wackler.length) console.log('  Meldepflicht: Bericht und Backlog (0 Nr. 2) – vor dem nächsten vorbereiten jeden Wackler in einen offenen Backlog-Punkt (Name, Teil und Browser in einer Zeile; werkzeug/out/wackler.json)');
   console.log('  Die echte Seite (github.io) prüft der Nutzer mit /0 ‚Version prüfen‘ (APD-5/E-9).');
   aeltereFassungen(X);
 }

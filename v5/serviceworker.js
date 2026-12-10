@@ -1,4 +1,4 @@
-// AppDesign 5.7.0 · serviceworker.js – der gemeinsame Teil des Service Workers der iPad-Web-Apps von g811141a (AD-Bean serviceworker, R-1.5, R-10.3, R-1.13)
+// AppDesign 5.8.0 · serviceworker.js – der gemeinsame Teil des Service Workers der iPad-Web-Apps von g811141a (AD-Bean serviceworker, R-1.5, R-10.3, R-1.13)
 // Einbinden in der sw.js der App (Designrichtlinie 11, 15; Vorbild Reiselogbuch) – die App nennt nur Cache-Name, Pfad ihrer Fassung und ihre eigenen Dateien:
 //   const CACHE = '<app>-X.Y.Z';
 //   const AD_FASSUNG = '../AppDesign/fassung/X.Y.Z/';
@@ -11,7 +11,7 @@
 'use strict';
 const AD = (() => {
 // Version dieser Datei (R-10.3): gleich der Fassung, in der sie liegt – setzt das Skript (veroeffentlichen.mjs vorbereiten).
-const AD_VERSION = '5.7.0';
+const AD_VERSION = '5.8.0';
 
 /* ---------- AD-Bean serviceworker: Service Worker (seit 5.5.0, APD-142, R-1.5, R-10.3, R-1.13) ---------- */
 

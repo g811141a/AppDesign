@@ -1,6 +1,7 @@
 // AppDesign 4.14.1 · Selbsttest des Veröffentlichungs-Skripts (APD-5 Testfall-Liste Teil E und APD-5/D-4) in Kopien der Repos
 // AppDesign und Reiselogbuch, mit lokalen Schein-Remotes (kein echter Push) und nachgebildetem Pages-Lauf.
 // Aufruf in AppDesign: node werkzeug/veroeffentlichen-selbsttest.mjs (AppDesign und ReiseLogBuch liegen nebeneinander).
+// Seit 5.8.0 (APD-147/T-10 bis T-12): Meldepflicht M-2 – los schreibt werkzeug/out/wackler.json, vorbereiten bricht ab, solange ein Wackler nicht im Backlog steht.
 import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, readFileSync, rmSync, cpSync, existsSync, realpathSync, readdirSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -44,7 +45,7 @@ const commitAlle = (k, t) => { for (const d of [k.ad, k.app]) { git(d, 'add', '-
 function texte(k, X, Y) {
   ersetze(k.ad, 'CHANGELOG.md', /\n## /, `\n## ${X} – 01.01.2030 (Neben)\n\n**Selbsttest**\n\n- AD-Bean: keine, weil Selbsttest (0 Nr. 25, seit 4.64.0)\n\n## `);
   ersetze(k.app, 'CHANGELOG.md', /\n## /, `\n## ${Y} – 01.01.2030 (Neben)\n\nTestfälle P-99\n\n**P-99/0 – Version prüfen**\n1. Versionszeile ansehen. Erwartet: Reiselogbuch ${Y} · AppDesign ${X}\n\n## `);
-  // seit 4.42.0 (APD-85/W-11): SCHEIN_WACKELT=1 → ein Wackler in tests/out/wackelt.json
+  // seit 4.42.0 (APD-85/W-11): SCHEIN_WACKELT=1 → ein Wackler in tests/out/wackelt.json (seit 5.8.0, APD-147/T-10 bis T-12: ein anderer Wert ist der Name des Wacklers)
   // seit 4.47.0 (APD-102): tests/out/geprueft = geprüfter Stand (Baum von HEAD); SCHEIN_MAIN_NEU=[origin, datei, inhalt] → während des
   // Prüflaufs kommt ein neuer Commit auf main dieses Remotes (APD-102/M-5, M-6)
   schreibe(k.app, 'tests/alle.mjs', `import { mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
@@ -52,7 +53,7 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 mkdirSync('tests/out', { recursive: true });
-writeFileSync('tests/out/wackelt.json', JSON.stringify(process.env.SCHEIN_WACKELT ? ['ablauf-blatt · webkit'] : []));
+writeFileSync('tests/out/wackelt.json', JSON.stringify(process.env.SCHEIN_WACKELT ? [process.env.SCHEIN_WACKELT === '1' ? 'ablauf-blatt · webkit' : process.env.SCHEIN_WACKELT] : []));
 writeFileSync('tests/out/geprueft', execFileSync('git', ['rev-parse', 'HEAD^{tree}'], { encoding: 'utf8' }).trim());
 if (process.env.SCHEIN_MAIN_NEU) { const [origin, datei, inhalt] = JSON.parse(process.env.SCHEIN_MAIN_NEU), d = mkdtempSync(join(tmpdir(), 'main-neu-'));
   const g = (...a) => execFileSync('git', ['-C', d, ...a], { stdio: 'ignore' });
@@ -232,6 +233,43 @@ try {
   pruefe(r.code === 0 && !/Probe-Prüflauf|Keine App vorbereitet/.test(r.text) && /— Prüfungen Reiselogbuch \(node tests\/alle\.mjs\) —/.test(r.text) &&
     geprueft(k) === git(k.app, 'rev-parse', 'vorbereitung-test^{tree}') && !existsSync(join(dirname(k.ad), '.probe-reiselogbuch')),
     'APD-162/F-4 mit vorbereiteter App: kein Probe-Prüflauf, keine Kopie, Prüflauf im App-Repo wie bisher');
+
+  // ——— APD-147/T-10 bis T-12 (seit 5.8.0, APD-147 A, Meldepflicht M-2): los schreibt die Wackler nach werkzeug/out/wackler.json (von Git ignoriert) und nennt
+  // die Meldepflicht; vorbereiten bricht ab, solange ein Wackler in keinem offenen Backlog-Punkt steht (Name mit Teil und Browser in einer Zeile, vor ‚Erledigt‘).
+  // Ein erfundener Name, damit kein echter Backlog-Punkt der Kopie (z. B. APD-167 ‚ablauf-blatt (iPhone)‘) ihn zufällig nennt ———
+  {
+    const k = kopie(), W = 'ablauf-schein-wackler (Text 53) · webkit', liste = () => { try { return JSON.parse(lies(k.ad, 'werkzeug/out/wackler.json')); } catch { return null; } };
+    skript(k, {}, 'vorbereiten', '--ad', X, '--app', `reiselogbuch=${Y}`); texte(k, X, Y); commitAlle(k, 'bereit');
+    r = skript(k, { SCHEIN_WACKELT: W }, 'los');
+    const l = liste();
+    pruefe(r.code === 0 && Array.isArray(l) && l.length === 1 && l[0].pruefung === W && l[0].app === 'reiselogbuch' && l[0].probe === false &&
+      /\n  ⚠ 1 Prüfung wackelt [^\n]*\n  Meldepflicht: Bericht und Backlog \(0 Nr\. 2\)/.test(r.text) && !git(k.ad, 'status', '--porcelain'),
+      'APD-147/T-12 los mit Wackler: werkzeug/out/wackler.json nennt ihn (App, Prüfung), der Schluss nennt ‚Meldepflicht: Bericht und Backlog (0 Nr. 2)‘, Arbeitsordner ohne offene Änderungen');
+    // nach dem Veröffentlichen steht los auf main – die nächste Version auf einem neuen Vorbereitungs-Zweig
+    for (const d of [k.ad, k.app]) git(d, 'checkout', '-q', '-b', 'vorbereitung-zwei');
+    // APD-147/T-10: Wackler in keinem Backlog-Punkt → vorbereiten bricht ab, nennt ihn, ändert nichts (Arbeitsordner beider Repos, Fassungen)
+    const X2 = hoch(X), Y2 = hoch(Y), vorb = () => skript(k, {}, 'vorbereiten', '--ad', X2, '--app', `reiselogbuch=${Y2}`);
+    const stand = () => [k.ad, k.app].map(d => git(d, 'status', '--porcelain') + git(d, 'diff')).join('|') + readdirSync(join(k.ad, 'fassung')).join();
+    const bricht = () => { const s0 = stand(); r = vorb(); return r.code === 1 && r.text.includes(`Meldepflicht (Zusammenarbeit 0 Nr. 2, APD-147 M-2): 1 Wackler aus dem letzten los steht in keinem offenen Backlog-Punkt – Reiselogbuch: ${W}`) &&
+      /Nichts geändert\./.test(r.text) && stand() === s0; };
+    pruefe(bricht(), `APD-147/T-10 Wackler nicht im Backlog: vorbereiten --ad ${X2} bricht ab, nennt ‚Reiselogbuch: ${W}‘, nichts geändert`);
+    // APD-147/T-11 Gegenprobe: derselbe Name mit Teil und Browser nur unter ‚Erledigt‘ (Ende der Datei) → weiter Abbruch; ebenso offen, aber ohne den Teil
+    const zeile = teil => `| APD-999 | 2 | **Prüfung \`ablauf-schein-wackler${teil ? ' (Text 53)' : ''}\` wackelt in WebKit** (Selbsttest) | offen |`;
+    ersetze(k.ad, 'BACKLOG.md', /\n*$/, `\n${zeile(true)}\n`);
+    pruefe(/^## Erledigt[\s\S]*ablauf-schein-wackler \(Text 53\)/m.test(lies(k.ad, 'BACKLOG.md')) && bricht(), 'APD-147/T-11 Gegenprobe: derselbe Name mit Teil und Browser nur unter ‚Erledigt‘ → vorbereiten bricht ab');
+    ersetze(k.ad, 'BACKLOG.md', /\n## Erledigt/, `\n${zeile(false)}\n\n## Erledigt`);
+    pruefe(bricht(), 'APD-147/T-11 offener Punkt nennt Name und Browser, aber nicht den Teil (Text 53) → vorbereiten bricht ab');
+    // APD-147/T-11: im offenen Punkt mit Teil und Browser → vorbereiten läuft
+    ersetze(k.ad, 'BACKLOG.md', zeile(false), zeile(true));
+    r = vorb();
+    pruefe(r.code === 0 && new RegExp(`Versionen erhöht – AppDesign ${esc(X)} → ${esc(X2)}`).test(r.text) && !/Meldepflicht/.test(r.text),
+      `APD-147/T-11 Wackler im offenen Backlog-Punkt (Name, Teil und Browser in einer Zeile): vorbereiten --ad ${X2} läuft`);
+    // APD-147/T-12: los ohne Wackler leert die Datei, keine Meldepflicht
+    texte(k, X2, Y2); commitAlle(k, 'neue Version');
+    r = skript(k, {}, 'los');
+    const l2 = liste();
+    pruefe(r.code === 0 && Array.isArray(l2) && !l2.length && !/Meldepflicht|wackelt/.test(r.text), 'APD-147/T-12 los ohne Wackler: werkzeug/out/wackler.json leer ([]), keine Meldepflicht im Schluss');
+  }
 
   // ——— APD-102: main ist neuer als der Vorbereitungs-Zweig (M-2 bis M-7) und Gegenprobe (M-8) ———
   const bereit = () => { const k = kopie(); skript(k, {}, 'vorbereiten', '--ad', X, '--app', `reiselogbuch=${Y}`); texte(k, X, Y); commitAlle(k, 'bereit'); return k; };
