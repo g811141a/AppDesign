@@ -112,3 +112,41 @@ Dazu im Code (kein Regeltext): `werkzeug/messung.mjs` `GRENZE = 500000`, `tests/
 
 - Zusammenarbeit 3.26.0 und `messung.mjs` als **zweites Thema in AppDesign 5.10.0** (0 Nr. 8: höchstens 2 Themen) – neue Bau-Frage, weil sich der
   Inhalt ändert. Bis zur Veröffentlichung gilt die Vereinbarung schon (0 Nr. 16): 0039 übergibt nicht wegen 200.000, sondern nach dem Bericht zu 5.10.0.
+
+## 8. Automatisches Zusammenfassen (Autocompact) – auf Frage des Nutzers
+
+**Gemessen in dieser Sitzung** (`get_session`, `env`, `get_environment`):
+
+| Was | Wert |
+|---|---|
+| Autocompact | **an** (`autocompact_state.enabled`, `enforced`) |
+| Kontextfenster (wirksam) | 980.000 (`effective_window`; Modell 1.000.000) |
+| **Schwelle** | **784.000** = 80 % (`threshold`; Umgebungsvariable `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=80`, kommt von der Cloud, nicht aus unserer Umgebung ‚Standard‘ – die setzt keine Variablen) |
+| Quelle | `model-default` |
+| Diese Sitzung bisher | 0,196 Mio. Kontext · 5,69 Mio. aus Zwischenspeicher · 0,17 Mio. geschrieben · 37.000 Ausgabe · 3,27 $ (`usage`) |
+
+**Ja, beim Zusammenfassen gehen Einzelheiten verloren** – es bleibt eine Zusammenfassung statt des Wortlauts (Dateiinhalte, genaue Ausgaben,
+Zwischenstände). Darum ist es nur ein Notnetz.
+
+**Meinung:** Die Schwelle 784.000 liegt weit über unserer neuen Grenze 500.000 (0 Nr. 13). Damit kommt das Zusammenfassen bei uns praktisch nie –
+wir übergeben vorher geordnet. Ein Lauf mit 400.000 ist so kein Problem mehr.
+
+| Möglichkeit | Qualität | Token | Zeit |
+|---|---|---|---|
+| **a) So lassen (784.000), im Lagebild nennen (Empfohlen)** | + Notnetz bleibt, greift erst weit nach unserer Übergabe; das Lagebild zeigt, wenn sich die Schwelle ändert | 0 | 0 |
+| b) Schwelle senken (z. B. 600.000 mit `CLAUDE_CODE_AUTO_COMPACT_WINDOW` bzw. `/autocompact`) | − das Zusammenfassen käme früher, also eher Verlust | ± | ± |
+| c) Ausschalten | − ohne Notnetz endet eine Sitzung am vollen Fenster mit Fehler | ± | − |
+
+Eine Einstellung beim Start braucht es bei a) nicht. Vorab einstellen lohnt nur, falls die Cloud die Schwelle einmal unter 500.000 setzt – das zeigt
+dann das Lagebild.
+
+### Wortlaut 2.5 (zu a)
+
+**Alt:** ‚Die Nutzungsgrenze liest Claude mit `get_session` (`rate_limit_info`) und nennt sie im Lagebild.‘
+
+**Neu:** ‚Die Nutzungsgrenze (`rate_limit_info`) und das automatische Zusammenfassen (`autocompact_state`: an/aus und `threshold`) liest Claude mit
+`get_session` und nennt beide im Lagebild; liegt die Schwelle unter der Grenze für die Übergabe (0 Nr. 13), sagt Claude es mit Empfehlung.‘
+
+Einbau: mit APD-170 in Zusammenarbeit 3.26.0 (AppDesign 5.10.0).
+
+- **APD-170/J-3 (Nutzer 11.12.2026, Sitzung AppDesign 0038, im Fenster):** Autocompact **so lassen** (Schwelle 784.000); Wortlaut 2.5 **Ja**, mit Zusammenarbeit 3.26.0 in AppDesign 5.10.0.
