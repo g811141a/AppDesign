@@ -33,8 +33,8 @@
 - hig hell, dunkel, Text 53; ablauf-wischen (iPad, iPhone, Zuletzt), ablauf-backup-kachel, ablauf-iphone, ablauf-suche-iphone, ablauf-einstellen,
   start-regeln, backup-regeln, offline-regeln (WebKit beim ersten Mal ‚Netzprozess abgestürzt – nicht prüfbar‘, allein grün), kontextmenue-regeln (iPad, iPhone).
 - Gegenprobe hig `PRUEF_GEGENPROBE=drehen:springt` (Chromium): rot wie erwartet (6 Meldungen R-8.1 Seitenleiste).
-- Gegenproben von Hand (Kopie der App mit veränderter ui.js, ablauf-seitenleiste-drehen, Chromium): ResizeObserver aus → 18 Fehler (RLB-129/T-2 bis T-5,
-  T-7, RLB-128/T-4); kept-Bedingung entfernt → RLB-129/T-6 rot; Rollen beim Drehen mitgezählt → RLB-129/T-4, T-5 rot. RLB-129/T-1 blieb in allen drei grün.
+- Gegenproben von Hand (Kopie der App mit veränderter ui.js, ablauf-seitenleiste-drehen, Chromium): ResizeObserver aus → 18 Fehler (RLB-129/T-2 bis RLB-129/T-5,
+  RLB-129/T-7, RLB-128/T-4); kept-Bedingung entfernt → RLB-129/T-6 rot; Rollen beim Drehen mitgezählt → RLB-129/T-4, RLB-129/T-5 rot. RLB-129/T-1 blieb in allen drei grün.
 
 ## veroeffentlichen-selbsttest (91 grün, 2 rot) – Ursache
 - APD-5/E-1 ‚danach doku.mjs grün (außer CHANGELOG)‘: nur Meldungen aus Texten der Hauptsitzung (UEBERGABE.md T-n/W-n, arbeit/APD-142 0038 Bau-Frage.md,
