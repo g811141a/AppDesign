@@ -32,6 +32,11 @@
 - **Sitzungskette:** Tiefe 3 von 8.
 - **Prüfumgebung:** 4 Kerne (Standard `--jobs` 3); Playwright richte ich beim Vorbereiten ein.
 
+## Nachtrag aus 0038 (Commit `12adf08`, nach dem Start dieser Sitzung)
+
+- **APD-170/J-2 (Nutzer 11.12.2026):** gilt sofort – Übergabe erst nach dem Thema bzw. ab 500.000 oder nach einer Zusammenfassung; kein Halt nach dem Lagebild bei Auftrag ohne offenen Usertest.
+- **Neue Bau-Frage Ja:** 5.10.0 / 3.67.0 bekommt APD-170 als zweites Thema (Zusammenarbeit 3.26.0, `messung.mjs` `GRENZE = 500000`, `tests/messung.mjs`), Stufe voll.
+
 ## Nächster Schritt (Auftrag aus dem Starttext, Ja zur Bau-Frage liegt vor)
 
 Bau von **AppDesign 5.10.0 mit Reiselogbuch 3.67.0** – APD-142 Schritt 3, AD-Bean `scrollanchor` (neu), Prüflauf **Stufe voll**:
