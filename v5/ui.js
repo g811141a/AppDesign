@@ -1,4 +1,4 @@
-// AppDesign 5.9.0 · ui.js – gemeinsame Bausteine der iPad-Web-Apps von g811141a (Apple-like)
+// AppDesign 5.10.0 · ui.js – gemeinsame Bausteine der iPad-Web-Apps von g811141a (Apple-like)
 // Einbinden am Ende von <body>, vor dem Skript der App:  <script src="../AppDesign/fassung/X.Y.Z/ui.js"></script> (feste Fassung, R-10.3)
 // Klassisches Skript. Seit 5.0.0 (APD-145, R-1.14) steht global nur AD: die App ruft AD.<Name>, z. B. AD.openMenu(…), AD.createSync(…), AD.alert.
 //
@@ -23,7 +23,7 @@
 // Zeilen und Stellen der Gegenproben gleich bleiben. Am Ende gibt sie AD zurück – das Einzige, was global wird.
 const AD = (() => {
 // Version der Bausteine (R-10.3): die App vergleicht sie beim Start mit der benötigten Fassung.
-const AD_VERSION = '5.9.0';
+const AD_VERSION = '5.10.0';
 // ‚Bewegung reduzieren‘ (R-1.9) – die eine Abfrage für alle Bausteine (seit 4.64.0, APD-135/B-4.2; vorher fünfmal eigens gebaut)
 const bewegungRuhig = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 // APD-129 Teil 2 (seit 4.59.2, Messung 14.11.2026 arbeit/APD-129/messung-2026-11-14-2137.txt, Zeilen 9–17, 207–216, 263–272; Designrichtlinie 13
@@ -2687,7 +2687,16 @@ let keepTop = null, keepWidth = innerWidth, keepHeight = innerHeight, keepBusy =
 // erledigt; baute die App danach um und rutschte der Rollbereich ans Ende, überschrieb rememberTop das Gedächtnis mit ‚ganz am Ende‘.
 // restoreTop übernimmt deshalb nur die gemeldete Größe – bis das resize da ist, bleibt keepTurned() wahr und rememberTop gesperrt.
 let keepMeldW = innerWidth, keepMeldH = innerHeight;
-const keepTurned = () => innerWidth !== keepWidth || Math.abs(innerHeight - keepHeight) > 150;
+// Seit 5.10.0 (APD-142/W-3, AD-Bean scrollanchor): eine Erkennung des Drehens für ui.js – die Grenze 150 px steht nur hier (keepTurnedFrom: Fenster
+// anders als die Größe w × h), ebenso KEEP_TURN_MS. Ein Drehen meldet mehrere resize (gemessen am iPhone 14.11.2026, arbeit/APD-129/messung-2026-11-14-2137.txt:
+// über 326 ms verteilt); bis KEEP_TURN_MS nach dem letzten resize eines Drehens gilt keepTurning() – ebenso, solange das Fenster schon anders ist als die
+// zuletzt mit resize gemeldete Größe (Designrichtlinie 13). keepTurned() allein reicht dafür nicht: es wird schon zwei Bilder nach dem resize wieder
+// falsch (restoreTop setzt keepWidth). Bis 5.9.0 hatte das Reiselogbuch eine eigene Erkennung (sideTurning, 3.59.2, RLB-129).
+const KEEP_TURN_MS = 600;
+let keepTurnEnd = 0;
+const keepTurnedFrom = (w, h) => innerWidth !== w || Math.abs(innerHeight - h) > 150;
+const keepTurned = () => keepTurnedFrom(keepWidth, keepHeight);
+const keepTurning = () => performance.now() < keepTurnEnd || keepTurnedFrom(keepMeldW, keepMeldH);
 const keepEdge = () => document.querySelector('.pnav, .nb')?.getBoundingClientRect().bottom || 0;
 // Seit 4.48.1 (RLB-115, R-8.1): Kante für einen Eintrag – unter der Leiste und, steht er in einer Tabelle mit haftendem Kopf, unter dem
 // Tabellenkopf; vorher zog nur openAt den Kopf ab, nach dem Aus- und Einblenden der Seitenleiste stand der oberste Tag halb darunter
@@ -2766,7 +2775,8 @@ function openAt(el) {
   keepFrei();
 }
 // Seit 4.23.2: bei offenem bzw. gerade geschlossenem Fenster ändert nur die Tastatur die Höhe – das ist kein Drehen (R-7.3).
-window.addEventListener('resize', () => { keepMeldW = innerWidth; keepMeldH = innerHeight; if ((lockY !== null || holdTop) && innerWidth === keepWidth) { keepHeight = innerHeight; return; } if (!keepTurned()) return; requestAnimationFrame(() => requestAnimationFrame(restoreTop)); setTimeout(restoreTop, 350); });
+// Seit 5.10.0 (APD-142/W-3): vor dem Übernehmen der gemeldeten Größe das Ende des Drehens merken (keepTurning, AD-Bean scrollanchor).
+window.addEventListener('resize', () => { if (keepTurnedFrom(keepMeldW, keepMeldH)) keepTurnEnd = performance.now() + KEEP_TURN_MS; keepMeldW = innerWidth; keepMeldH = innerHeight; if ((lockY !== null || holdTop) && innerWidth === keepWidth) { keepHeight = innerHeight; return; } if (!keepTurned()) return; requestAnimationFrame(() => requestAnimationFrame(restoreTop)); setTimeout(restoreTop, 350); });
 
 /* ---------- Textgröße (seit 4.37.0, APD-43 Teil 2, R-1.10) ---------- */
 
@@ -3095,7 +3105,7 @@ window.addEventListener('click', e => { if (navSperre.nimm()) { e.preventDefault
 // APD-67/F-14 (R-8.1): Drehen bricht ein Ziehen ab – Zustand wie vor dem Ziehen; eine laufende Bewegung springt an ihr Ziel
 window.addEventListener('resize', () => {
   const z = navZug;
-  if (z?.aktiv && (innerWidth !== z.breite || Math.abs(innerHeight - z.hoehe) > 150)) {
+  if (z?.aktiv && keepTurnedFrom(z.breite, z.hoehe)) {   // seit 5.10.0 (APD-142/W-3): dieselbe Erkennung wie keepTurned
     navZug = null;
     navMess('abgebrochen drehen');
     // das Loslassen danach tippt nichts an: navSperre bleibt bis zum Loslassen (navAktiv), dann noch 400 ms (APD-108/W-12)
@@ -3571,6 +3581,128 @@ document.addEventListener('keydown', e => {
     focus([...document.querySelectorAll('[data-side-toggle]')].find(b => b.getClientRects().length && !b.closest('#side')));
   }
 });
+
+/* ---------- AD-Bean scrollanchor: Lage einer Liste (seit 5.10.0, APD-142/J-8, J-9, R-7.1, R-8.1, R-1.13) ---------- */
+
+// Seit 5.10.0 (APD-142 Schritt 3, Wortlaut arbeit/APD-142 0038 Wortlaut scrollanchor.md, Designrichtlinie 15.4 ‚Lage der Liste‘ und 13): die Lage der Liste
+// der Seitenleiste (iPhone: Startliste) als AD-Bean (Navigation und Suche) – bis 5.9.0 im Reiselogbuch (3.66.0: keepSideScroll, sideHold, sideTop, sideKept,
+// sideFollow, sideRestore, sideTurning), die Vorlage hatte keine. Vorbild der Kennung: CSS Scroll Anchoring (overflow-anchor), das Safari nicht kann.
+// Verhalten wie Reiselogbuch 3.66.0 (Umzug, kein neues Verhalten):
+// - restore() nach jedem Aufbau: die Liste steht, wo sie stand; der gewählte Eintrag (current) rückt ganz ins Bild – nicht unter Kopf oder das feste
+//   Element insetBottom (z. B. die Backup-Kachel); bei großer Schrift genügt sein Anfang (seit Reiselogbuch 3.35.0, RLB-101).
+// - hold(change): die Liste bleibt genau stehen, auch wenn der gewählte Eintrag außerhalb liegt (seit Reiselogbuch 3.58.1, P-120/F-2); gilt nur für den
+//   Neuaufbau in change. Läuft er, während turning gilt (Neuaufbau beim Wechsel des Aufbaus nach einem Drehen, W-4), bleibt oben derselbe Eintrag im
+//   selben Abstand (top – auch wenn sich bei großer Schrift mit der Breite die Höhen der Kacheln ändern), sichtbar gehalten wird nur die Kachel eines
+//   offenen Menüs bzw. einer Sprechblase (die zuletzt gehaltene Quelle der AD-Bean sourcehighlight in der Liste; seit Reiselogbuch 3.61.0, RLB-132).
+// - reset(): beim nächsten Aufbau ganz nach oben.
+// - Gemerkt wird nur, wohin du rollst bzw. die Bean bewusst rollt (seit Reiselogbuch 3.59.2, RLB-129): kürzt der Browser beim Drehen den Rollweg,
+//   ändert das die gemerkte Lage nicht (kept) – zurück in der alten Lage steht oben wieder derselbe Eintrag; reicht der Rollweg nicht, bleibt der
+//   vorige oberste Eintrag ganz sichtbar. Ein Rollen gilt nicht als deines, solange turning gilt (keepTurning, KEEP_TURN_MS nach dem letzten resize).
+// - Wählst du nach einem Drehen einen Eintrag, solange die Liste noch steht, wo das Drehen sie hingestellt hat (kept), hält das nächste Drehen ihn im
+//   Bild, bis du rollst (follow, RLB-129/T-6); sonst bleibt oben derselbe Eintrag (RLB-114/Y-7).
+// - Ohne Neuaufbau stellt die Bean die Liste in ihrem resize-Hörer zurück; am iPad meldet Safari resize, bevor die feste Seitenleiste ihre neue Höhe
+//   hat – darum noch einmal, sobald die Liste ihre neue Größe hat (ResizeObserver, solange turning gilt; seit Reiselogbuch 3.59.3, RLB-130).
+// Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
+//   createScrollanchor(list, { rows, current, insetBottom }) – list: Selektor der Liste; rows ('[data-id]', Selektor der Kacheln, ihr data-id ist der
+//   Schlüssel), current ('.current', der gewählte Eintrag), insetBottom ('', festes Element über dem unteren Rand der Liste) – alle bei jedem Messen
+//   frisch gesucht (die App schreibt die Liste bei jedem Aufbau neu)
+//   a.top (nur lesen) – oberster sichtbarer Eintrag { id, offset }, null = keiner · a.turning (nur lesen) – gerade gedreht
+//   a.hold(change) · a.restore() · a.reset() · a.reveal(row)
+function createScrollanchor(list, { rows = '[data-id]', current = '.current', insetBottom = '' } = {}) {
+  let scroll = 0, holding = false, turn = false, anchor = null, top = null, kept = false, follow = null;
+  const listEl = () => { const l = typeof list === 'string' && list ? document.querySelector(list) : null; if (l) l.dataset.adBean = 'scrollanchor'; return l; };
+  const rowOf = (l, id) => id == null ? null : [...l.querySelectorAll(rows)].find(r => r.dataset.id === id) || null;
+  // oberster sichtbarer Eintrag der Liste und sein Abstand zur Oberkante – merken bzw. wiederherstellen (seit Reiselogbuch 3.59.1, RLB-128)
+  const note = l => {
+    if (!l.clientHeight) return;   // Liste ausgeblendet: nichts zu messen, es bleibt der letzte Stand
+    const t = l.getBoundingClientRect().top, r = [...l.querySelectorAll(rows)].find(x => x.getBoundingClientRect().bottom > t + 1);
+    top = r ? { id: r.dataset.id, offset: r.getBoundingClientRect().top - t } : null;
+  };
+  const topHold = l => {
+    const r = top && l.clientHeight && rowOf(l, top.id);
+    if (!r) return;
+    const at = () => r.getBoundingClientRect().top - l.getBoundingClientRect().top;
+    l.scrollTop += at() - top.offset;
+    // reicht der Rollweg nicht (der Browser kürzt scrollTop), bleibt der Eintrag ganz sichtbar (RLB-129)
+    if (Math.abs(at() - top.offset) > 1 && at() < 0) l.scrollTop += at();
+  };
+  // Rollt die Liste nur so weit, dass die Kachel ganz sichtbar ist (nicht unter Kopf oder insetBottom)
+  const reveal = (l, r) => {
+    const lr = l.getBoundingClientRect(), b = r.getBoundingClientRect();
+    const tile = insetBottom ? document.querySelector(insetBottom)?.getBoundingClientRect() : null;
+    const bottom = Math.min(lr.bottom, tile ? tile.top : lr.bottom);
+    // ist die Kachel bei großer Schrift höher als der Platz, genügt ihr Anfang – steht er im Bild, bleibt die Liste (RLB-101)
+    if (b.height > bottom - lr.top - 12) { if (b.top < lr.top + 6 || b.top > bottom - 40) l.scrollTop += b.top - lr.top - 6; }
+    else if (b.top < lr.top + 6) l.scrollTop += b.top - lr.top - 6;
+    else if (b.bottom > bottom - 6) l.scrollTop += b.bottom - bottom + 6;
+  };
+  // der zuletzt gewählte Eintrag bleibt nach dem Drehen im Bild, solange du seither nicht gerollt hast (RLB-129/T-6)
+  const followInView = l => { const r = follow && rowOf(l, follow); if (r && l.clientHeight) reveal(l, r); };
+  // Kachel der Liste, an der ein Menü bzw. eine Sprechblase offen ist: die zuletzt gehaltene Quelle der AD-Bean sourcehighlight, die eine Kachel der
+  // Liste ist; ist das Element nach einem Neuaufbau nicht mehr im Dokument, gilt die Kachel mit derselben data-id (RLB-132)
+  const menuRow = l => {
+    if (!l || !document.querySelector('.menu, .pop')) return null;
+    for (const item of sourcehighlight.heldItems.reverse()) {
+      let e = typeof item === 'string' ? document.querySelector(item) : item;
+      if (e instanceof Element && !e.isConnected) e = e.dataset.id ? rowOf(l, e.dataset.id) : null;
+      if (e instanceof Element && l.contains(e) && e.matches(rows)) return e;
+    }
+    return null;
+  };
+  const onScroll = e => {
+    const l = e.currentTarget;
+    if (Math.abs(l.scrollTop - scroll) < 1) return;   // eigenes Setzen bzw. keine Bewegung
+    scroll = l.scrollTop;
+    if (keepTurning()) return;   // beim Drehen vom Browser erzwungen: die gemerkte Lage bleibt (RLB-129)
+    kept = false; follow = null; note(l);
+  };
+  // ohne Neuaufbau nach einer Größenänderung: oben derselbe Eintrag, die gemerkte Lage bleibt (bis 5.9.0 sideRestore im Reiselogbuch)
+  const settle = () => {
+    const l = listEl();
+    if (!l?.clientHeight) return;
+    topHold(l);
+    followInView(l);
+    const r = menuRow(l); if (r) reveal(l, r);
+    scroll = l.scrollTop; kept = true;
+  };
+  const seen = new WeakMap();   // Liste → Größe beim Beobachten (die erste Meldung des ResizeObserver ist keine Größenänderung)
+  const size = l => `${l.clientWidth}x${l.clientHeight}`;
+  const ro = window.ResizeObserver ? new ResizeObserver(entries => {
+    let changed = false;
+    for (const { target } of entries) if (seen.get(target) !== size(target)) { seen.set(target, size(target)); changed = true; }
+    if (changed && keepTurning()) settle();
+  }) : null;
+  const watch = l => { if (seen.has(l)) return; seen.set(l, size(l)); ro?.observe(l); l.addEventListener('scroll', onScroll); };
+  function restore() {
+    const l = listEl();
+    if (!l) return;
+    watch(l);
+    l.scrollTop = scroll;
+    if (turn) topHold(l);
+    const before = l.scrollTop;
+    const cur = holding ? (anchor ? rowOf(l, anchor) : null) : l.querySelector(current);
+    if (cur) reveal(l, cur);
+    if (!holding) follow = kept ? l.querySelector(current)?.dataset.id || null : null;
+    if (turn) followInView(l);
+    scroll = l.scrollTop;
+    if (turn) kept = true;
+    else if (!keepTurning() && (!kept || Math.abs(l.scrollTop - before) > 1)) { kept = false; note(l); }
+  }
+  addEventListener('resize', settle);
+  return {
+    get top() { return top && { ...top }; },
+    get turning() { return keepTurning(); },
+    hold(change) {
+      const t = keepTurning();
+      anchor = t ? menuRow(listEl())?.dataset.id || null : null;
+      holding = true; turn = t;
+      try { return change(); } finally { holding = turn = false; anchor = null; }
+    },
+    restore,
+    reset() { scroll = 0; },
+    reveal(row) { const l = listEl(), r = typeof row === 'string' ? l?.querySelector(row) : row; if (l && r instanceof Element && l.contains(r)) reveal(l, r); },
+  };
+}
 
 /* ---------- Fenster in der Mitte, nach unten ziehen – auf iPad und iPhone gleich (R-4.6; seit 5.0.0, APD-151) ---------- */
 
@@ -4640,6 +4772,7 @@ return Object.seal({
   get createNotice() { return createNotice; }, set createNotice(v) { createNotice = v; },
   get createPresentation() { return createPresentation; }, set createPresentation(v) { createPresentation = v; },
   get createRecentlydeleted() { return createRecentlydeleted; }, set createRecentlydeleted(v) { createRecentlydeleted = v; },
+  get createScrollanchor() { return createScrollanchor; }, set createScrollanchor(v) { createScrollanchor = v; },
   get createSearchfield() { return createSearchfield; }, set createSearchfield(v) { createSearchfield = v; },
   get createSourcehighlight() { return createSourcehighlight; }, set createSourcehighlight(v) { createSourcehighlight = v; },
   get createSwipeactions() { return createSwipeactions; }, set createSwipeactions(v) { createSwipeactions = v; },

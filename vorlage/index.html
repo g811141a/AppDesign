@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f2f2f7">
 <title>Neue App</title>
-<!-- Vorlage für eine neue App (AppDesign 5.9.0) und zugleich die Prüfseite der Bausteine (Designrichtlinie 14, tests/pruefseite.mjs).
+<!-- Vorlage für eine neue App (AppDesign 5.10.0) und zugleich die Prüfseite der Bausteine (Designrichtlinie 14, tests/pruefseite.mjs).
      Eine kleine neutrale App mit Einträgen und Unterpunkten, gebaut wie das Reiselogbuch: Seitenleiste bzw. Startliste, Kopfzeile mit
      Teilen und Mehr, Rollbereich, ‚Nach oben / Ans Ende‘, Menüs, Kontextmenü, Löschen mit Sprechblase, Fenster, Suche, Backup und Abgleich,
      iPhone-Navigation. Daten in localStorage (neueapp.v1). Von ui.js nur AD.<Name> mit den Namen aus schnittstelle.json, Teil app (R-1.14).
@@ -21,7 +21,7 @@
        const AD_FASSUNG = '../AppDesign/fassung/X.Y.Z/';
        importScripts(AD_FASSUNG + 'serviceworker.js');
        AD.createServiceWorker({ cache: CACHE, fassung: AD_FASSUNG, files: ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-512.png'] }); -->
-<link rel="stylesheet" href="../fassung/5.9.0/design.css">
+<link rel="stylesheet" href="../fassung/5.10.0/design.css">
 <style>
   /* Nur, was zur App gehört – alles Gemeinsame kommt aus design.css */
   @media print { #app, #side, .side-shade, dialog, .fab { display: none !important; } }
@@ -38,14 +38,14 @@
 <dialog id="msg"></dialog>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 
-<script src="../fassung/5.9.0/ui.js"></script>
+<script src="../fassung/5.10.0/ui.js"></script>
 <script>
 'use strict';
 
 const APP_NAME = 'Neue App';
 const APP_VERSION = '0.1.0';
 // R-10.3: benötigte AppDesign-Fassung; ist eine andere geladen, erscheint beim Start ein Hinweis.
-const AD_NEEDED = '5.9.0';
+const AD_NEEDED = '5.10.0';
 // seit 5.4.0 (APD-142/J-3): AD-Bean application ganz oben – prüft beim Start die Fassung, auch wenn danach im Skript ein Fehler kommt; liefert die
 // Versionszeile im Mehr-Menü und startet die App (application.launch() unten). Die Vorlage hat kein sw.js (serviceWorker: '').
 const application = AD.createApplication({ name: APP_NAME, version: APP_VERSION, requires: AD_NEEDED, serviceWorker: '' });
@@ -112,9 +112,14 @@ itemSearch.on('dismiss', () => render());
 // ist im offenen Eintrag die Suche zu, bleibt er, wie er ist. Markierung sofort, Sprung zum ersten Treffer nach der Tipp-Pause.
 const both = () => itemSearch.active && !AD.isPhone() && getItem(currentId);
 itemSearch.on('input', ({ text }) => { if (listSearch.active) listSearch.text = text; render(); });
-listSearch.on('present', () => renderSide());
-listSearch.on('dismiss', () => renderSide());
+// Lage der Liste (15.4, R-8.1) – AD-Bean scrollanchor (seit 5.10.0, APD-142 Schritt 3): nach jedem Aufbau restore() (die Liste steht, wo sie stand, der
+// gewählte Eintrag ganz im Bild; beim Drehen oben derselbe Eintrag), reset() bei Suche ein/aus und jeder Eingabe in der Suche (ganz nach oben),
+// hold(render) beim Neuaufbau nach dem Drehen.
+const listAnchor = AD.createScrollanchor('#side .side-list', { insetBottom: '.side-foot .bhint' });
+listSearch.on('present', () => { listAnchor.reset(); renderSide(); });
+listSearch.on('dismiss', () => { listAnchor.reset(); renderSide(); });
 listSearch.on('input', ({ text }) => {
+  listAnchor.reset();
   if (both()) { itemSearch.text = text; render(); itemSearch.scrollToResult({ pause: true }); } else renderSide();
 });
 let importAnchor = '#sideMore';                                               // Schaltfläche, von der ‚Backup laden‘ kommt
@@ -234,6 +239,7 @@ function renderSide() {
     () => AD.navPush(() => { if (AD.isPhone()) AD.scrollView.to(0); showItem(b.dataset.id, words.length ? listSearch.text : ''); })));
   listSearch.refresh();
   document.documentElement.style.setProperty('--side-w', side.offsetWidth + 'px');
+  listAnchor.restore();
 }
 
 /* ---------- Menüs ---------- */
@@ -443,7 +449,7 @@ if (AD.isPhone()) { phoneList = true; startList = true; AD.scrollView.to(0); ren
 let wasPhone = AD.isPhone();
 window.addEventListener('resize', () => {
   if (document.querySelector('#side .on') && document.querySelector('.menu, .pop')) sideOpen = true;   // R-8.1: Menü aus der Seitenleiste offen
-  if (AD.isPhone() !== wasPhone) { wasPhone = AD.isPhone(); render(); return; }
+  if (AD.isPhone() !== wasPhone) { wasPhone = AD.isPhone(); listAnchor.hold(render); return; }   // seit 5.10.0: die Liste bleibt stehen (scrollanchor)
   const bar = document.getElementById('bar');
   if (bar) document.documentElement.style.setProperty('--bar-h', bar.offsetHeight + 'px');
   if (!side.hidden) document.documentElement.style.setProperty('--side-w', side.offsetWidth + 'px');

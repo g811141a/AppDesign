@@ -5,6 +5,7 @@ Regelnummern (R-01 bis R-52) stehen hier und in der Zuordnung des Katalogs (17).
 
 | Version | Datum | Art | Inhalt |
 |---|---|---|---|
+| 5.10.0 | 11.12.2026 | Neben | Neue AD-Bean `scrollanchor` (APD-142 Schritt 3, Wortlaut APD-142/W-1 bis W-5, freigegeben APD-142/J-9): Zeile `scrollanchor` in der Liste der AD-Beans (15); 15.4 ‚Technisch‘ – die Lage der Liste hält die Bean, neuer Absatz ‚Lage der Liste‘ (`restore`, `hold`, `reset`, Drehen über `top` und `turning`); 13 – ‚Feste Elemente bekommen ihre neue Größe erst nach `resize`‘ nennt die Bean, neuer Eintrag ‚Ein Drehen meldet mehrere `resize`‘. Dazu Zusammenarbeit allgemein 3.26.0 (APD-170). |
 | 5.9.0 | 10.12.2026 | Neben | Keine Regeländerung – nur die Version (AppDesign 5.9.0: APD-147 B – grüne Ergebnisse innerhalb einer Version wiederverwenden, Lesespur in `tests/lauf.mjs`, Schalter in `werkzeug/veroeffentlichen.mjs`; Zusammenarbeit allgemein 3.25.0). |
 | 5.8.0 | 10.12.2026 | Neben | Keine Regeländerung – nur die Version (AppDesign 5.8.0: APD-147 A – rote Läufe sofort allein, Meldepflicht für Wackler in `tests/lauf.mjs` und `werkzeug/veroeffentlichen.mjs`; Zusammenarbeit allgemein 3.24.0). |
 | 5.7.0 | 10.12.2026 | Neben | Keine Regeländerung – nur die Version (AppDesign 5.7.0: APD-157 Warten auf den Zustand in den Prüfungen, APD-147/W-2 und W-4 in `tests/lauf.mjs` und `werkzeug/veroeffentlichen.mjs`; Zusammenarbeit allgemein 3.23.0). |

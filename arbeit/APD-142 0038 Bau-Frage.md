@@ -7,7 +7,7 @@
     Designrichtlinie 15 (Zeile), 15.4, 13 im freigegebenen Wortlaut.
   - Reiselogbuch: der eigene Block (`sideScroll` … `sideRestore`, `ResizeObserver` auf `#side`) entfällt, die App legt die Bean an; Verhalten wie 3.66.0;
     lädt danach die Fassung 5.10.0.
-  - Prüfungen: T-1, T-9, T-10, T-11 neu; Gegenprobe `SPRUNG` zieht nach `v5/ui.js` um.
+  - Prüfungen: APD-142/T-1, T-9, T-10, T-11 neu; Gegenprobe `SPRUNG` zieht nach `v5/ui.js` um.
 - **Stufe:** voll (Code in `v5/` und `index.html` geändert).
 - **Ablauf:** Bau durch einen Hilfsagenten (Opus 5.5, Aufwand hoch, Stand-Datei, 2-h-Erinnerung), danach `los`.
 - **Kontext:** 186.978 – die Übergabe ist bald fällig (200.000).

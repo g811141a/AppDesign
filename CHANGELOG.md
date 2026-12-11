@@ -3,6 +3,56 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.10.0 – 11.12.2026
+
+AppDesign 5.10.0 · Designrichtlinie allgemein 5.10.0 · Zusammenarbeit allgemein 3.26.0 · Reiselogbuch 3.67.0 (Fassung 5.10.0)
+
+Nebenversion mit zwei Themen. APD-142 Schritt 3: Möglichkeit a mit Testfall-Liste APD-142/T-1 bis T-11 gewählt (APD-142/J-8, 11.12.2026, Sitzung AppDesign 0037, im Fenster –
+`arbeit/APD-142 0037 Möglichkeiten scrollanchor.md`); Schnittstelle und Wortlaut APD-142/W-1 bis W-5 freigegeben (APD-142/J-9) und Bau-Frage mit Ja beantwortet 11.12.2026,
+Sitzung AppDesign 0038, im Fenster – `arbeit/APD-142 0038 Wortlaut scrollanchor.md`, `arbeit/APD-142 0038 Bau-Frage.md`. APD-170: Wortlaut und Bau als zweites Thema mit Ja
+beantwortet (APD-170/J-2 bis J-5, 11.12.2026, Sitzung AppDesign 0038, im Fenster – `arbeit/APD-170 0038 Sitzungen und Token.md`). Gebaut in Sitzung AppDesign 0039 mit
+einem Hilfsagenten – `arbeit/APD-142 0039 Stand Hilfsagenten.md`.
+
+**APD-142 Schritt 3 – AD-Bean `scrollanchor`: Lage der Liste aus der App nach AppDesign**
+
+- **`v5/ui.js`:** neue AD-Bean `scrollanchor` – `AD.createScrollanchor(list, { rows, current, insetBottom })` (`list` und `insetBottom` als Selektor, weil die App die Liste
+  bei jedem Aufbau neu schreibt), nur lesen `top` (oberster sichtbarer Eintrag `{ id, offset }`) und `turning`, Methoden `hold(change)`, `restore()`, `reset()`, `reveal(row)`.
+  Eigener `resize`-Hörer (ersetzt `sideRestore` der App) und `ResizeObserver` auf die Liste, der nur bei echter Größenänderung und nur während `turning` zurückstellt
+  (Safari-Eigenheit ‚Feste Elemente bekommen ihre neue Größe erst nach `resize`‘). Verhalten wie Reiselogbuch 3.66.0.
+- **Eine Erkennung des Drehens (`v5/ui.js`):** `KEEP_TURN_MS` = 600, `keepTurnEnd`, `keepTurnedFrom(w, h)` mit der einzigen 150-px-Grenze, `keepTurned`, `keepTurning`; der
+  `resize`-Hörer setzt das Ende des Drehens, bevor er `keepMeldW`/`keepMeldH` übernimmt. Der Abbruch des Ziehens beim Drehen (`navZug`) nutzt jetzt `keepTurnedFrom` statt
+  einer zweiten 150-px-Prüfung – Verhalten gleich.
+- **`v5/schnittstelle.json`:** `createScrollanchor` (R-1.14). **`katalog/scrollanchor.js` (neu):** Ausprobieren mit 30 Kacheln (hold, Neu aufbauen mit restore, reset, reveal,
+  top); `katalog/index.html` lädt die Datei.
+- **Vorlage (`vorlage/index.html`):** legt die Bean an – `restore()` am Ende des Aufbaus der Seitenleiste, `reset()` bei Suche ein/aus und jeder Eingabe, `hold(render)` beim
+  Neuaufbau iPad ↔ iPhone.
+- **Designrichtlinie allgemein 5.10.0** im freigegebenen Wortlaut APD-142/W-1 bis W-5: Zeile `scrollanchor` in der Liste der AD-Beans (15), 15.4 ‚Technisch‘ und neuer Absatz
+  ‚Lage der Liste‘, 13 – ‚Feste Elemente …‘ nennt die Bean, neuer Eintrag ‚Ein Drehen meldet mehrere `resize`‘.
+- **Prüfungen:** APD-142/T-1 `tests/katalog.mjs` – `scrollanchorAusprobieren` (Gegenprobe von Hand: kaputtes `hold` bzw. `reset` → rot in allen 4 Ansichten); APD-142/T-9
+  `tests/schnittstelle.mjs` – `scrollanchorNurBean` für App und Vorlage (Gegenprobe `schnittstelle:scrollanchor`); APD-142/T-10 `tests/pruefseite.mjs` Teil `werte` –
+  `vorlageDrehen`, Vorlage drehen mit dem Modell `festNachResize` (Gegenprobe `werte:drehen`; gegen die alte Vorlage schon grün, weil sie beim Drehen am iPad nicht neu
+  aufbaut); APD-142/T-11 `tests/schnittstelle.mjs` – `eineDrehErkennung` (Gegenprobe `schnittstelle:drehen`); die Gegenprobe `drehen:springt` (APD-154/T-11) ist aus dem
+  Reiselogbuch nach `tests/hig.mjs` (`ROTATE_COUNTERCHECKS.springt`, Stelle in der Bean) umgezogen. Gegenproben von Hand für die Bean (Reiselogbuch
+  `ablauf-seitenleiste-drehen`): `ResizeObserver` aus → 18 Fehler (RLB-129/T-2 bis T-5, T-7, RLB-128/T-4); Bedingung für das Merken entfernt → RLB-129/T-6 rot; Rollen beim
+  Drehen mitgezählt → RLB-129/T-4 und T-5 rot. `tests/doku.mjs` – `checkKachel` prüft 0 Nr. 15 am neuen Wortlaut (APD-170).
+- AD-Bean: `scrollanchor` (neu).
+
+**APD-170 – Sitzungen und Token**
+
+- **Zusammenarbeit allgemein 3.26.0** im freigegebenen Wortlaut (APD-170/J-2, J-3, J-5): 0 Nr. 13 ‚Übergabe nach dem Thema‘ (vorher ohne Rückfrage nur nach einer
+  Zusammenfassung oder ab etwa 500.000 Token), 2.2 Grenze 500.000, 0 Nr. 15 – mit Auftrag und ohne offenen Usertest beginnt die Arbeit sofort, 0 Nr. 25 ‚Kleines Thema in einem
+  Fenster‘, 2.5 – Nutzungsgrenze und Autocompact im Lagebild, neuer Absatz ‚Lagebild per Werkzeug‘.
+- **`werkzeug/messung.mjs`:** `GRENZE = 500000`; `tests/messung.mjs` APD-20/H-2/K-3 mit 499.999 / 500.000 (Gegenprobe rot).
+- **`werkzeug/lagebild.mjs` (neu):** `node werkzeug/lagebild.mjs <Chatnummer>` schreibt `arbeit/Lagebild <Chatnummer>.md` – Versionen, offene Usertests vollständig,
+  Backlog-Spitze, `main` und Pages-Lauf (ohne Netz ‚⚠ Pages nicht lesbar‘), Modell, Aufwand und Rückfall aus der Sitzungsdatei, Autocompact aus der Umgebung, ‚⚠‘ vor jeder
+  Auffälligkeit, Zeile ‚(aus get_session ergänzen)‘; nutzt `backlog.mjs` und `messung.mjs` mit; `--stdout` gibt nur aus. Prüfung `tests/lagebild.mjs` (APD-170/L-1 bis L-10,
+  Gegenprobe: fehlender Usertest bzw. Rückfall bleibt rot). `werkzeug/veroeffentlichen.mjs`: `tests/lagebild.mjs` in `WERKZEUG_SELBSTTESTS` (läuft in `los`, wenn sich
+  `lagebild.mjs`, `backlog.mjs` oder `messung.mjs` geändert haben).
+- **`README.md`, `tests/README.md`:** Zeilen für `lagebild.mjs`; die Zeile `messung.mjs` nennt 500.000 statt 200.000.
+- AD-Bean: keine, weil nur Zusammenarbeit, Werkzeuge und Prüfungen.
+
+Usertest P-137 im Backlog des Reiselogbuchs (Reiselogbuch 3.67.0).
+
 ## 5.9.0 – 10.12.2026
 
 AppDesign 5.9.0 · Designrichtlinie allgemein 5.9.0 · Zusammenarbeit allgemein 3.25.0 · Reiselogbuch 3.66.0 (Fassung 5.8.0)
