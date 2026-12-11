@@ -37,6 +37,8 @@ Nutzer im Fenster zur Bau-Frage: ‚Ja, neue Sitzung‘.
   Reiselogbuch 3.67.0 bekommt APD-170 als **zweites Thema** (Zusammenarbeit 3.26.0, `messung.mjs` `GRENZE = 500000`, `tests/messung.mjs` 499.999/500.000).
   **APD-170/J-3:** Autocompact so lassen (Schwelle 784.000, `get_session` `autocompact_state`); 2.5 – das Lagebild nennt Autocompact und Schwelle (Wortlaut
   Abschnitt 8 der Datei, Ja) – ebenfalls in Zusammenarbeit 3.26.0.
+  **APD-170/J-4, J-5:** Lagebild per Werkzeug `node werkzeug/lagebild.mjs <Chatnummer>` mit Prüfung `tests/lagebild.mjs` (Gegenprobe) – ebenfalls
+  mit 5.10.0; Wortlaut 2.5 freigegeben (Abschnitt 9 der Datei). Bau durch den Hilfsagenten zusammen mit `messung.mjs`.
 
 ## 3. Nächster Schritt (für AppDesign 0039)
 

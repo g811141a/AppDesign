@@ -150,3 +150,46 @@ dann das Lagebild.
 Einbau: mit APD-170 in Zusammenarbeit 3.26.0 (AppDesign 5.10.0).
 
 - **APD-170/J-3 (Nutzer 11.12.2026, Sitzung AppDesign 0038, im Fenster):** Autocompact **so lassen** (Schwelle 784.000); Wortlaut 2.5 **Ja**, mit Zusammenarbeit 3.26.0 in AppDesign 5.10.0.
+
+## 9. Was kostet das Lagebild? (auf Frage des Nutzers)
+
+**Gemessen in dieser Sitzung** (Sitzungsdatei, Kontext je Modell-Aufruf, Uhrzeit):
+
+| Abschnitt beim Start | Kontext danach | Zuwachs | Zeit |
+|---|---|---|---|
+| Systemtext und Werkzeuge (fest) | 50.794 | – | – |
+| `UEBERGABE.md` lesen, dazu die Liste der Cloud-Werkzeuge (kommt von selbst) | 87.460 | 36.666 | ~5 s |
+| Zusammenarbeit ganz lesen (41 KB) | 111.050 | **22.365** | ~5 s |
+| Überschriften, Backlog-Köpfe, `get_session`, ReiseLogBuch holen | 116.721 | 5.671 | ~10 s |
+| **Nur fürs Lagebild:** Versionen, Aufwand in der Sitzungsdatei, Hooks, Pages, Datei schreiben und senden, `messung.mjs`, Fenster | 124.905 | **rund 8.200** | **rund 50 s** (07:54:48 → 07:55:39) |
+
+**Einschätzung:** Das Lagebild selbst kostet wenig – rund 8.000 Kontext (unter 7 % des Starts) und knapp eine Minute. Diese 8.000 liest danach
+jeder Aufruf aus dem Zwischenspeicher mit (billig). Teuer war bisher vor allem die **Runde mit dem Fenster** (warten auf dich) – die fällt mit M-2 schon
+weg, wenn der Starttext einen Auftrag hat. Die großen Brocken des Starts sind fest (Systemtext, Werkzeugliste) bzw. die ganze Zusammenarbeit (22.365).
+
+**Was das Lagebild schützt:** offener Usertest zuerst (0 Nr. 22), Modell-Rückfall, Aufwand anders als eingestellt, Nutzungsgrenze, jetzt auch die
+Schwelle für das Zusammenfassen. Fällt es ganz weg, merkt das niemand mehr am Anfang.
+
+| Möglichkeit | Qualität | Token | Zeit |
+|---|---|---|---|
+| **a) Lagebild per Werkzeug** `node werkzeug/lagebild.mjs`: sammelt Versionen, offene Usertests, Backlog-Spitze, `main`/Pages, Modell und Aufwand (Sitzungsdatei), Autocompact (Umgebung) und schreibt die Datei selbst; Claude ergänzt nur `get_session` (Nutzungsgrenze) und zeigt sie. Am Start kurz, auf Abruf jederzeit (‚Lagebild‘). **(Empfohlen)** | + immer gleich vollständig und belegt, mit Prüfung | − rund 4.000–5.000 je Sitzung (ein Aufruf statt rund zehn) | − rund 30 s |
+| b) Am Start nur **eine Warnzeile** (offener Usertest, Rückfall, Aufwand, Grenze, Schwelle – nur wenn etwas auffällt), das ganze Lagebild nur auf Abruf | ± Schutz bleibt, Übersicht nur auf Wunsch | − rund 6.000 | − rund 40 s |
+| c) Lagebild ganz weglassen | − keine Prüfung mehr am Anfang | − rund 8.000 | − rund 50 s |
+
+**Größerer Hebel daneben:** die ganze Zusammenarbeit (22.365 je Sitzung). Mit weniger Übergaben (M-1) fällt sie seltener an; kürzer würde sie mit
+APD-135 (Konsolidierung 3).
+
+- **APD-170/J-4 (Nutzer 11.12.2026, Sitzung AppDesign 0038, im Fenster):** Möglichkeit **a) Lagebild per Werkzeug**, Einbau **mit 5.10.0** (Teil von APD-170).
+
+### Wortlaut 2.5 – neuer Absatz (zu J-4)
+
+**Alt:** keiner.
+
+**Neu** (nach ‚Lagebild prüft Modell und Aufwand‘):
+> - **Lagebild per Werkzeug:** `node werkzeug/lagebild.mjs <Chatnummer>` schreibt das Lagebild als `arbeit/Lagebild <Chatnummer>.md` – Versionen (App,
+>   AppDesign, Fassung, Zusammenarbeit, `CLAUDE.md`), offene Usertests vollständig, Backlog-Spitze, `main` und Pages-Lauf, Modell, Aufwand und Rückfall
+>   aus der Sitzungsdatei, Autocompact aus der Umgebung – und setzt ‚⚠ …‘ vor jede Auffälligkeit. Claude ergänzt nur, was nur `get_session` weiß
+>   (Nutzungsgrenze, Schwelle), zeigt die Datei und nennt die Auffälligkeiten im Chat. Auf Abruf (‚Lagebild‘) jederzeit. Prüfung: `tests/lagebild.mjs`
+>   (Gegenprobe: fehlender Usertest bzw. Rückfall bleibt rot).
+
+- **APD-170/J-5 (Nutzer 11.12.2026, Sitzung AppDesign 0038, im Fenster):** Wortlaut 2.5 ‚Lagebild per Werkzeug‘ **Ja**, Bau mit 5.10.0.
