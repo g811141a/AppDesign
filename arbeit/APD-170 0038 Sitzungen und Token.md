@@ -1,0 +1,114 @@
+# Warum wir langsamer werden – Sitzungen, Übergaben, Token
+
+**Sitzung AppDesign 0038 · 11.12.2026** · auf Frage des Nutzers. Quellen: Sitzungsdatei dieser Sitzung, `git log`, `arbeit/APD-158 0014 Klärung.md`,
+Zusammenarbeit 0 Nr. 13, 15, 2.2, `werkzeug/messung.mjs`, `get_session`.
+
+## 1. Befund (gemessen)
+
+| Was | Zahl | Quelle |
+|---|---|---|
+| Kontext beim ersten Aufruf (Systemtext, Werkzeuge – fest) | 50.794 | Sitzungsdatei |
+| Kontext nach dem Pflichtlesen und dem Lagebild | rund 119.000 | `messung.mjs` |
+| Grenze für die Übergabe | 200.000 (seit 04.12.2026, 0014, Zusammenarbeit 3.22.0) | `GRENZE` in `messung.mjs` |
+| **Raum für echte Arbeit je Sitzung** | **rund 80.000** | Differenz |
+| Kontextfenster dieser Sitzung | 1.000.000 | `get_session` (`max_tokens`) |
+| Sitzungen 0023 bis 0038 | 16 Sitzungen für 6 Versionen (5.4.0 bis 5.9.0) – rund 2,7 je Version | `git log` |
+| `searchfield` (APD-142 Schritt 2) | 0027 bis 0031: Möglichkeiten, Fragen, Wortlaut, Bau – je eine Sitzung | `git log` |
+| `scrollanchor` (Schritt 3) | 0037 Möglichkeiten, 0038 Wortlaut, 0039 Bau | `git log` |
+
+**Du hast recht:** Diese Sitzung hat 77 Modell-Aufrufe gebraucht, für drei Entscheidungen von dir. Rund 60 % des Kontexts gingen für den Start drauf
+(Pflichtlesen, Lagebild, Rückfrage), nicht für die Arbeit.
+
+## 2. Ursachen
+
+1. **Die 200.000-Grenze rechnet falsch (meine Rechnung aus 0014).** Sie nahm an, jeder Aufruf kostet den ganzen Kontext voll. Tatsächlich wird der
+   gleichbleibende Teil zwischengespeichert und kostet beim Wiederlesen nur einen Bruchteil (Vermutung zur genauen Höhe – die Preise habe ich in
+   dieser Sitzung nicht nachgesehen). Teuer sind der **Neuaufbau** des Speichers beim Start und neues Lesen. Jede Übergabe erzeugt beides neu
+   (rund 120.000 Start) und wirft das Verständnis des Codes weg, das die nächste Sitzung wieder lesen muss. Die Schätzung ‚17 % weniger‘ hat also
+   die Ersparnis überschätzt und die Kosten des Neustarts unterschätzt.
+2. **Der Start ist schwer und hat einen Pflicht-Halt:** Nach dem Lagebild beginnt die Arbeit erst nach deiner Antwort (0 Nr. 15), auch wenn
+   der Starttext einen klaren Auftrag hat. Das ist jedes Mal eine Runde mehr.
+3. **Ein Schritt je Sitzung:** Möglichkeiten, Wortlaut und Bau-Frage sind getrennte Fenster; mit 80.000 Raum passt oft nur einer davon in eine Sitzung.
+   Bei einem Umzug ohne neues Verhalten (wie `scrollanchor`) hätten alle drei in eine gepasst.
+4. **Das Zusammenfassen:** Bei einem Fenster von 1.000.000 sollte es erst sehr spät kommen. Wann es in deinen Chats kam, kann ich von hier nicht
+   sehen (weiß ich nicht – Vermutung: Sitzungen mit kleinerem Fenster oder sehr großen Werkzeug-Ausgaben).
+
+## 3. Maßnahmen (Vorschlag)
+
+| Nr. | Maßnahme | Qualität | Token | Zeit |
+|---|---|---|---|---|
+| M-1 | **Übergabe nach Thema statt nach Zahl:** eine Sitzung arbeitet ein Thema bis zur veröffentlichten Version mit Bericht; übergeben wird danach, nach einer automatischen Zusammenfassung oder ab 500.000 (`GRENZE`) | + kein Verlust des Code-Verständnisses mitten im Thema | **−** viel weniger Neustarts (je rund 120.000 neu) | **+** etwa eine Sitzung je Version statt 2–3 |
+| M-2 | **Kein Halt nach dem Lagebild, wenn der Starttext einen Auftrag hat:** Lagebild kurz an den Anfang der ersten Arbeitsantwort; das Fenster kommt erst bei der ersten echten Frage | ± Lagebild bleibt, nur ohne eigene Runde | − eine Runde je Sitzung | + |
+| M-3 | **Kleine Themen in einem Fenster:** bei einem Umzug ohne neues Verhalten Möglichkeiten (mit Empfehlung), Wortlaut und Bau-Frage in **einer** Datei und einem Fenster mit bis zu 3 Fragen | ± jede Entscheidung bleibt deine | − | + |
+| M-4 | **Weniger Ballast im Kontext:** große Werkzeug-Ausgaben nur gekürzt lesen; Code liest der Hilfsagent, nicht die Hauptsitzung | ± | − | ± |
+
+Empfehlung: **M-1, M-2 und M-3 zusammen** (M-4 ist Arbeitsweise, keine Regel). Die Regeln (0 Nr. 13, 15, 2.2, 2.5) und `messung.mjs` (`GRENZE`,
+Prüfung `tests/messung.mjs`) ändere ich erst nach Wortlaut und deinem Ja (0 Nr. 29); `messung.mjs` braucht dazu eine AppDesign-Version.
+
+## 4. Sitzung 0039
+
+Sie läuft schon und liest gerade nach den alten Regeln ein (rund 120.000). Sie hält danach mit dem Lagebild an und wartet auf dich. Wenn du die
+Maßnahmen willst, schlage ich vor: Wortlaut **hier** schreiben, du gibst frei, und 0039 baut 5.10.0 mit M-1 (dann ohne neue Übergabe bis zum Bericht).
+
+## 5. Entscheidung
+
+- **APD-170/J-1 (Nutzer 11.12.2026, Sitzung AppDesign 0038, im Fenster):** Wortlaut für M-1 bis M-3 schreiben; ins Backlog als APD-170, Priorität 1.
+
+- **APD-170/J-2 (Nutzer 11.12.2026, Sitzung AppDesign 0038, im Fenster):** Wortlaut 6a bis 6d **Ja**; Bau als zweites Thema in AppDesign 5.10.0 mit Reiselogbuch 3.67.0, Stufe voll, in 0039 **Ja**.
+
+## 6. Wortlaut (0 Nr. 29)
+
+### 6a. Zusammenarbeit 0 Nr. 13 (M-1)
+
+**Alt:**
+> 13. **Automatische Übergabe ab etwa 200.000 Token:** Hat der Kontext etwa **200.000 Token** erreicht (‚⚠ Übergabe fällig‘ meldet
+>     `messung.mjs`) oder wurde die Sitzung schon zusammengefasst, übergibt Claude **ohne Rückfrage**, sobald der laufende Schritt
+>     abgeschlossen ist (Version veröffentlicht und Bericht gegeben bzw. Auswertung eingetragen) – nie mitten in einem Bau oder
+>     Prüflauf: Übergabe schreiben (Nr. 14) und die neue Sitzung selbst starten (2.5). Eine offene Frage an den Nutzer (z. B. Rückmeldung zu Usertests) geht mit in die
+>     Übergabe und wird in der neuen Sitzung gestellt. Ist ein Thema vorher abgeschlossen, schlägt Claude die Übergabe vor. Prüfung:
+>     Selbstkontrolle anhand von `messung.mjs`.
+
+**Neu:**
+> 13. **Übergabe nach dem Thema:** Eine Sitzung arbeitet ihr Thema bis zum Ende (Version veröffentlicht und Bericht gegeben bzw. Entscheidung
+>     eingetragen); ist es abgeschlossen, schlägt Claude die Übergabe vor. Vorher übergibt Claude **ohne Rückfrage** nur, wenn die Sitzung
+>     zusammengefasst wurde oder der Kontext etwa **500.000 Token** erreicht hat (beides meldet `messung.mjs` mit ‚⚠ Übergabe fällig‘) – dann
+>     nach dem laufenden Schritt, nie mitten in einem Bau oder Prüflauf: Übergabe schreiben (Nr. 14) und die neue Sitzung selbst starten (2.5).
+>     Eine offene Frage an den Nutzer (z. B. Rückmeldung zu Usertests) geht mit in die Übergabe und wird in der neuen Sitzung gestellt.
+>     Prüfung: Selbstkontrolle anhand von `messung.mjs`.
+
+### 6b. Zusammenarbeit 2.2, Absatz ‚Kontext‘ (M-1) – nur der zweite Satz
+
+**Alt:** ‚Ab 200.000 oder nach einer automatischen Zusammenfassung hängt das Werkzeug ‚⚠ Übergabe fällig‘ an; dann übergibt Claude nach dem laufenden
+Schritt von selbst (0 Nr. 13).‘
+
+**Neu:** ‚Ab 500.000 oder nach einer automatischen Zusammenfassung hängt das Werkzeug ‚⚠ Übergabe fällig‘ an; dann übergibt Claude nach dem laufenden
+Schritt von selbst (0 Nr. 13).‘
+
+Dazu im Code (kein Regeltext): `werkzeug/messung.mjs` `GRENZE = 500000`, `tests/messung.mjs` APD-20/H-2/K-3 mit 499.999 / 500.000.
+
+### 6c. Zusammenarbeit 0 Nr. 15 (M-2) – Satz ab ‚Dann das Lagebild‘
+
+**Alt:**
+> Dann das **Lagebild** (Versionen, offene Usertests, Backlog-Spitze, Modell und Aufwand, Nutzungsgrenze – 2.5) als **eigene Antwort** vor jeder
+> Arbeit, auch wenn der Starttext einen Auftrag hat: das Lagebild im Chat und als Datei, danach das Fenster (2.1); die Arbeit beginnt erst nach der
+> Antwort des Nutzers.
+
+**Neu:**
+> Dann das **Lagebild** (Versionen, offene Usertests, Backlog-Spitze, Modell und Aufwand, Nutzungsgrenze – 2.5) im Chat und als Datei. Ohne Auftrag
+> ist es eine **eigene Antwort** mit der Startfrage (Nr. 19). Hat der Starttext einen Auftrag und gibt es keinen offenen Usertest, beginnt die Arbeit
+> sofort: das Lagebild steht kurz am Anfang der ersten Antwort und in ihrer Datei, das Fenster kommt mit der ersten Frage zur Arbeit. Gibt es
+> offene Usertests, fragt das Lagebild als eigene Antwort zuerst danach (Nr. 22).
+
+### 6d. Zusammenarbeit 0 Nr. 25 (M-3) – neuer Satz nach ‚… die Empfehlung zuerst‘
+
+**Alt:** keiner.
+
+**Neu:**
+> **Kleines Thema in einem Fenster:** Bei einem Umzug ohne neues Verhalten oder einem einfachen Einbau stehen Möglichkeiten (mit Empfehlung),
+> Testfall-Liste, Wortlaut (Nr. 29) und Bau-Frage (Nr. 21) in **einer** Datei und **einem** Fenster mit je einer Frage; der Wortlaut gilt für die
+> empfohlene Möglichkeit – wählt der Nutzer eine andere, folgen neuer Wortlaut und neue Bau-Frage.
+
+## 7. Einbau
+
+- Zusammenarbeit 3.26.0 und `messung.mjs` als **zweites Thema in AppDesign 5.10.0** (0 Nr. 8: höchstens 2 Themen) – neue Bau-Frage, weil sich der
+  Inhalt ändert. Bis zur Veröffentlichung gilt die Vereinbarung schon (0 Nr. 16): 0039 übergibt nicht wegen 200.000, sondern nach dem Bericht zu 5.10.0.

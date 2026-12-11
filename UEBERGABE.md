@@ -31,6 +31,10 @@ Nutzer im Fenster zur Bau-Frage: ‚Ja, neue Sitzung‘.
 - **Bau-Frage beantwortet (Nutzer 11.12.2026, im Fenster): ‚Ja‘** – AppDesign **5.10.0** mit Reiselogbuch **3.67.0**, AD-Bean `scrollanchor` (neu),
   Prüflauf **Stufe voll**, Bau in neuer Sitzung (`arbeit/APD-142 0038 Bau-Frage.md`). Backlog ‚0. Nächste Version‘: APD-142 Schritt 3, 1 Punkt bereit.
 - Keine Regeländerung geschrieben – der freigegebene Wortlaut kommt im Bau in die Designrichtlinie.
+- **Nachtrag (nach dem Start von 0039): APD-170 Sitzungen und Token** – auf Frage des Nutzers (zu viele Übergaben): `arbeit/APD-170 0038 Sitzungen und Token.md`.
+  **APD-170/J-2 (Nutzer 11.12.2026, im Fenster):** Wortlaut M-1 bis M-3 **Ja** (Abschnitt 6 der Datei: 0 Nr. 13 Übergabe nach dem Thema, ab 500.000;
+  Nr. 15 kein Halt nach dem Lagebild bei Auftrag; Nr. 25 kleines Thema in einem Fenster; 2.2) und **neue Bau-Frage Ja**: AppDesign 5.10.0 mit
+  Reiselogbuch 3.67.0 bekommt APD-170 als **zweites Thema** (Zusammenarbeit 3.26.0, `messung.mjs` `GRENZE = 500000`, `tests/messung.mjs` 499.999/500.000).
 
 ## 3. Nächster Schritt (für AppDesign 0039)
 
@@ -47,8 +51,9 @@ Nutzer im Fenster zur Bau-Frage: ‚Ja, neue Sitzung‘.
    - Vorlage legt die Bean an; T-10 **zuerst** gegen die heutige Vorlage laufen lassen und das Ergebnis berichten.
    - Gegenprobe `SPRUNG` (Reiselogbuch `tests/hig.mjs` Z. 41) nach `v5/ui.js` umziehen; neue Prüfungen T-1, T-9, T-11.
    - `schnittstelle.json`, `katalog/scrollanchor.js`, Designrichtlinie im freigegebenen Wortlaut.
-4. Hauptsitzung: CHANGELOG mit Testfällen (AD-Bean-Zeile ‚AD-Bean: `scrollanchor` (neu)‘), Backlog, Versionsgeschichten; `fassung`; `stufe`; `los` (voll).
-5. Bericht nach 0 Nr. 11 mit Usertest.
+4. Dazu APD-170 (Abschnitt 2, Nachtrag): Zusammenarbeit 3.26.0 im freigegebenen Wortlaut, `messung.mjs` und `tests/messung.mjs` (kleiner Schritt, Hauptsitzung oder Hilfsagent).
+5. Hauptsitzung: CHANGELOG mit Testfällen (AD-Bean-Zeile ‚AD-Bean: `scrollanchor` (neu)‘), Backlog, Versionsgeschichten; `fassung`; `stufe`; `los` (voll).
+6. Bericht nach 0 Nr. 11 mit Usertest. Übergabe erst danach (APD-170/J-2 gilt sofort, 0 Nr. 16), nicht wegen 200.000.
 
 ## 4. Danach
 
@@ -71,7 +76,8 @@ Nutzer im Fenster zur Bau-Frage: ‚Ja, neue Sitzung‘.
 
 ## 6. Neue Vereinbarungen
 
-- Keine Regeländerung in 0038 geschrieben (Wortlaut freigegeben, kommt im Bau).
+- **APD-170/J-2 gilt sofort** (0 Nr. 16): Übergabe nach dem Thema bzw. ab 500.000 oder nach einer Zusammenfassung; kein Halt nach dem Lagebild,
+  wenn der Starttext einen Auftrag hat und kein Usertest offen ist; kleines Thema in einem Fenster. In die Zusammenarbeit kommt es mit 5.10.0.
 
 ## 7. Zuerst lesen
 
