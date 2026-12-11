@@ -17,7 +17,7 @@
 - **Chatnummer:** Die nächste Sitzung heißt **AppDesign 0037 – Nächstes Thema wählen**, danach kommt 0038.
 - **Modell und Aufwand:** 0036 lief mit Opus 5.5 und Aufwand hoch, eingestellt und tatsächlich gleich, kein Rückfall, `CLAUDE_CODE_EFFORT_LEVEL` ungesetzt.
   Hilfsagenten nur mit Opus 5.5 und Aufwand hoch, einzeln nacheinander, mit 2-h-Erinnerung (0 Nr. 30). Fable 5.2 vorerst nicht verwenden.
-- **Sitzungskette:** 0036 hatte Tiefe 0 von 8. **Der Nutzer öffnet 0037 selbst** mit dem Starttext (Abschnitt 8).
+- **Sitzungskette:** 0036 hatte Tiefe 0 von 8 und startet 0037 selbst mit `create_session` (Starttext Abschnitt 8). In der Übergabe 0035 stand ‚Der Nutzer öffnet …‘ nur wegen Tiefe 8 von 8 – den Satz bei jeder Übergabe nach der aktuellen Tiefe schreiben.
 - **Hooks:** keine eigenen, nur SessionStart- und Stop-Hook der Umgebung.
 - **Offene Usertests:** keine.
 - **Nutzungsgrenze:** in 0037 neu lesen.
@@ -81,7 +81,7 @@
 
 ## 8. Starttext für die neue Sitzung
 
-Der Nutzer öffnet einen neuen Chat in derselben Umgebung (Repo **AppDesign** angehängt) und fügt ein:
+Erste Nachricht der neuen Sitzung (Claude startet sie mit `create_session`; scheitert das, öffnet der Nutzer einen neuen Chat in derselben Umgebung und fügt ein):
 
 ```
 AppDesign 0037 – Nächstes Thema wählen
