@@ -86,7 +86,7 @@ pruefe(gut.includes('Schwelle 784.000 (80 % von 980.000)') && gut.includes('Page
 const fe = console.error, fl = console.log; console.error = () => {}; console.log = () => {};
 const rc0 = hauptprogramm([], {}, ad), rc1 = hauptprogramm(['0003', '--datei', join(wurzel, 'c.jsonl'), '--ohne-netz'], {}, ad);
 console.error = fe; console.log = fl;
-const ziel = join(wurzel, 'AppDesign/arbeit/Lagebild 0003.md');
+const ziel = join(wurzel, 'AppDesign', 'arbeit', 'Lagebild 0003.md');
 pruefe(rc0 === 1 && rc1 === 0 && existsSync(ziel) && readFileSync(ziel, 'utf8').startsWith('# Lagebild – AppDesign 0003'), `APD-170/L-10 Datei geschrieben, ohne Chatnummer Rückgabewert 1 (rc ${rc0}/${rc1})`);
 rmSync(wurzel, { recursive: true, force: true });
 

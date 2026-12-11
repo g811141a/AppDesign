@@ -27,10 +27,24 @@
   ‚Lagebild per Werkzeug‘ wörtlich; Selbsttest-Liste in veroeffentlichen.mjs (WERKZEUG_SELBSTTESTS), tests/README.md, README.md (dabei messung-Zeile 500.000).
 
 ## Gerade dran
-- Prüflauf der betroffenen Prüfungen (werkzeug/out/lauf1, Chromium und WebKit); veroeffentlichen-selbsttest.
+- fertig – Bericht an die Hauptsitzung.
 
-## Nächste Schritte
-- APD-142/T-10 schreiben und gegen alte Vorlage laufen lassen; Bean in v5/ui.js; Reiselogbuch umstellen; Vorlage; SPRUNG umziehen; APD-142/T-1, APD-142/T-9, APD-142/T-11; schnittstelle.json, Katalog, Designrichtlinie.
+## Weitere Prüfungen (Lauf 2 und 3, Chromium und WebKit, alle grün)
+- hig hell, dunkel, Text 53; ablauf-wischen (iPad, iPhone, Zuletzt), ablauf-backup-kachel, ablauf-iphone, ablauf-suche-iphone, ablauf-einstellen,
+  start-regeln, backup-regeln, offline-regeln (WebKit beim ersten Mal ‚Netzprozess abgestürzt – nicht prüfbar‘, allein grün), kontextmenue-regeln (iPad, iPhone).
+- Gegenprobe hig `PRUEF_GEGENPROBE=drehen:springt` (Chromium): rot wie erwartet (6 Meldungen R-8.1 Seitenleiste).
+- Gegenproben von Hand (Kopie der App mit veränderter ui.js, ablauf-seitenleiste-drehen, Chromium): ResizeObserver aus → 18 Fehler (RLB-129/T-2 bis T-5,
+  T-7, RLB-128/T-4); kept-Bedingung entfernt → RLB-129/T-6 rot; Rollen beim Drehen mitgezählt → RLB-129/T-4, T-5 rot. RLB-129/T-1 blieb in allen drei grün.
+
+## veroeffentlichen-selbsttest (91 grün, 2 rot) – Ursache
+- APD-5/E-1 ‚danach doku.mjs grün (außer CHANGELOG)‘: nur Meldungen aus Texten der Hauptsitzung (UEBERGABE.md T-n/W-n, arbeit/APD-142 0038 Bau-Frage.md,
+  Wortlaut-Datei, Lagebild 0039.md, BACKLOG.md APD-142/APD-170 doppelt) – nicht aus dem Bau.
+- APD-162/F-1: `p0` liest die /0-Zeile des neuesten CHANGELOG-Eintrags der App – das ist noch 3.66.0 mit AppDesign 5.8.0 (Eintrag 3.67.0 schreibt die
+  Hauptsitzung). Nicht aus dem Bau.
 
 ## Prüfungen
-- `node tests/messung.mjs` (AppDesign): grün; `--gegenprobe`: rot (erwartet, Rückgabe 0).
+- `node tests/messung.mjs` (AppDesign): grün; `--gegenprobe`: rot (erwartet).
+- `node tests/lagebild.mjs`: grün; `--gegenprobe`: rot (4 Fehler, erwartet).
+- Lauf 1 (werkzeug/out/lauf1/summary.txt), Chromium und WebKit alle grün außer doku-regeln (nur Meldungen der Hauptsitzung):
+  ablauf-seitenleiste-hoch, -kontextmenue, -position, -drehen, ablauf-drehen-iphone, -luecke, ablauf-liste-still, ablauf-zuletzt-geloescht,
+  ablauf-suche-liste, ablauf-jahre, ablauf-p120, version-regeln, schnittstelle-regeln, bausteine-pruefseite (alle 11 Teile), bean-katalog (ohne Teil und presentation).
