@@ -402,6 +402,11 @@ Elternnummer.
   nächsten Ausgabe. Die Nutzungsgrenze (`rate_limit_info`) und das automatische Zusammenfassen
   (`autocompact_state`: an/aus und `threshold`) liest Claude mit `get_session` und nennt beide im Lagebild; liegt die Schwelle unter der Grenze für
   die Übergabe (0 Nr. 13), sagt Claude es mit Empfehlung.
+- **Lagebild per Werkzeug:** `node werkzeug/lagebild.mjs <Chatnummer>` schreibt das Lagebild als `arbeit/Lagebild <Chatnummer>.md` – Versionen (App,
+  AppDesign, Fassung, Zusammenarbeit, `CLAUDE.md`), offene Usertests vollständig, Backlog-Spitze, `main` und Pages-Lauf, Modell, Aufwand und Rückfall
+  aus der Sitzungsdatei, Autocompact aus der Umgebung – und setzt ‚⚠ …‘ vor jede Auffälligkeit. Claude ergänzt nur, was nur `get_session` weiß
+  (Nutzungsgrenze, Schwelle), zeigt die Datei und nennt die Auffälligkeiten im Chat. Auf Abruf (‚Lagebild‘) jederzeit. Prüfung: `tests/lagebild.mjs`
+  (Gegenprobe: fehlender Usertest bzw. Rückfall bleibt rot).
 - Prüfung: Selbstkontrolle (Modell, Aufwand und Nutzungsgrenze mit `get_session`).
 
 ### 2.6 Apple-Abgleich, Apple-Review, Vergleichsbilder

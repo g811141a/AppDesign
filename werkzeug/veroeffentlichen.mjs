@@ -318,7 +318,8 @@ async function veroeffentliche(dir, name, branch, pruefe, zusatz = '') {
 // APD-135/Z-11 bis Z-13 (C-47): Selbsttest → die Werkzeuge, deren Änderung ihn nötig macht
 const WERKZEUG_SELBSTTESTS = [['tests/lauf-selbsttest.mjs', ['tests/lauf.mjs']],
   ['werkzeug/veroeffentlichen-selbsttest.mjs', ['werkzeug/veroeffentlichen.mjs', 'werkzeug/veroeffentlichen-selbsttest.mjs', 'werkzeug/pruefstufe.mjs']],
-  ['tests/messung.mjs', ['werkzeug/messung.mjs', 'tests/messung.mjs']]];
+  ['tests/messung.mjs', ['werkzeug/messung.mjs', 'tests/messung.mjs']],
+  ['tests/lagebild.mjs', ['werkzeug/lagebild.mjs', 'tests/lagebild.mjs', 'werkzeug/backlog.mjs', 'werkzeug/messung.mjs']]];   // seit 5.10.0 (APD-170/J-4)
 // geändert = der Arbeitsstand weicht von origin/main ab (auch noch nicht committet); ohne origin/main lieber prüfen
 const geaendertSeitMain = (dir, dateien) => { try { execFileSync('git', ['-C', pfad(dir), 'diff', '--quiet', 'origin/main', '--', ...dateien]); return false; } catch { return true; } };
 
@@ -530,7 +531,7 @@ async function los() {
   // Seit 4.39.0 (APD-84): zuerst die Werkzeuge von AppDesign – sie laufen in keiner App mit. Seit 4.55.0 (APD-123/D-10) ohne den Regelwächter
   // (abgeschaltet; tests/regelwaechter.mjs bleibt im Repo). Seit 4.63.0 (APD-135/Z-11 bis Z-13, C-47): die Selbsttests der Werkzeuge, die sich seit
   // origin/main geändert haben – lauf.mjs → lauf-selbsttest, Veröffentlichungs-Skript bzw. pruefstufe.mjs → veroeffentlichen-selbsttest,
-  // messung.mjs → messung; ohne Änderung keiner.
+  // messung.mjs → messung, seit 5.10.0 lagebild.mjs (und die Werkzeuge, die es nutzt) → lagebild; ohne Änderung keiner.
   if (!nurApp) for (const [t, quellen] of WERKZEUG_SELBSTTESTS) {
     if (!existsSync(new URL(t, AD)) || !geaendertSeitMain(AD, quellen)) continue;
     console.log(`\n— Selbsttest AppDesign (node ${t}) – geändert seit main: ${quellen.join(', ')} —`);

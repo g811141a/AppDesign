@@ -16,8 +16,18 @@
 - Gegenprobe drehen:springt nach AppDesign `ROTATE_COUNTERCHECKS.springt` (ui.js); pruefseite werte:drehen (gleiche Stelle).
 - Prüfungen: ablauf-seitenleiste-drehen C+W grün; ablauf-seitenleiste-position C grün; ablauf-p120 C grün; pruefseite werte C+W grün; Gegenprobe werte:drehen rot (4 Meldungen APD-142/T-10).
 
+- schnittstelle.json (createScrollanchor); APD-142/T-9 und APD-142/T-11 in tests/schnittstelle.mjs (scrollanchorNurBean, eineDrehErkennung) mit Gegenproben
+  schnittstelle:scrollanchor und schnittstelle:drehen (beide rot bestätigt; gegen den alten Stand ebenfalls rot).
+- Katalog: katalog/scrollanchor.js, index.html lädt es (+ CSS .bk-rollliste, .bk-kachel.current); APD-142/T-1 in tests/katalog.mjs (scrollanchorAusprobieren),
+  Gegenprobe von Hand (hold bzw. reset in ui.js kaputt) rot, danach grün in Chromium und WebKit.
+- Designrichtlinie im freigegebenen Wortlaut (Liste 15, 15.4 Technisch und ‚Lage der Liste‘, 13 zwei Stellen).
+- doku.mjs checkKachel: 0 Nr. 15 auf den neuen Wortlaut (APD-170/M-2) – sonst rot.
+
+- Auftrag B Teil 3 (APD-170/J-4, J-5): `werkzeug/lagebild.mjs`, `tests/lagebild.mjs` (APD-170/L-1 bis L-10; grün, Gegenprobe rot), Zusammenarbeit 2.5
+  ‚Lagebild per Werkzeug‘ wörtlich; Selbsttest-Liste in veroeffentlichen.mjs (WERKZEUG_SELBSTTESTS), tests/README.md, README.md (dabei messung-Zeile 500.000).
+
 ## Gerade dran
-- schnittstelle.json, APD-142/T-9/T-11 (schnittstelle.mjs), Katalog (APD-142/T-1), Designrichtlinie.
+- Prüflauf der betroffenen Prüfungen (werkzeug/out/lauf1, Chromium und WebKit); veroeffentlichen-selbsttest.
 
 ## Nächste Schritte
 - APD-142/T-10 schreiben und gegen alte Vorlage laufen lassen; Bean in v5/ui.js; Reiselogbuch umstellen; Vorlage; SPRUNG umziehen; APD-142/T-1, APD-142/T-9, APD-142/T-11; schnittstelle.json, Katalog, Designrichtlinie.
