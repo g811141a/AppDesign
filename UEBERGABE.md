@@ -25,7 +25,7 @@ Nutzer im Fenster zur Bau-Frage: ‚Ja, neue Sitzung‘.
 ## 2. Ergebnisse der Sitzung 0038
 
 - Lagebild: `arbeit/Lagebild 0038.md`.
-- **Schnittstelle und Wortlaut** `scrollanchor`: `arbeit/APD-142 0038 Wortlaut scrollanchor.md` (W-1 bis W-5, Zeile der Liste in 15, 15.4 Technisch und neuer
+- **Schnittstelle und Wortlaut** `scrollanchor`: `arbeit/APD-142 0038 Wortlaut scrollanchor.md` (APD-142/W-1 bis W-5, Zeile der Liste in 15, 15.4 Technisch und neuer
   Absatz ‚Lage der Liste‘, 13 ‚Feste Elemente …‘ ein Satz und neuer Eintrag ‚Ein Drehen meldet mehrere `resize`‘, Hinweise für den Bau).
 - **APD-142/J-9 (Nutzer 11.12.2026, im Fenster):** `insetBottom` als Selektor; Wortlaut **Ja**. Im Backlog bei APD-142 eingetragen.
 - **Bau-Frage beantwortet (Nutzer 11.12.2026, im Fenster): ‚Ja‘** – AppDesign **5.10.0** mit Reiselogbuch **3.67.0**, AD-Bean `scrollanchor` (neu),
@@ -52,8 +52,8 @@ Nutzer im Fenster zur Bau-Frage: ‚Ja, neue Sitzung‘.
      eigener `resize`-Hörer und `ResizeObserver` der Bean ersetzen `sideRestore`.
    - Reiselogbuch: Block entfernen, `AD.createScrollanchor('#side .side-list', { insetBottom: '.side-foot .bhint' })`, `hold` statt `sideHold` (4×),
      `reset()` statt `sideScroll = 0` (6×), `restore()` statt `keepSideScroll()`.
-   - Vorlage legt die Bean an; T-10 **zuerst** gegen die heutige Vorlage laufen lassen und das Ergebnis berichten.
-   - Gegenprobe `SPRUNG` (Reiselogbuch `tests/hig.mjs` Z. 41) nach `v5/ui.js` umziehen; neue Prüfungen T-1, T-9, T-11.
+   - Vorlage legt die Bean an; APD-142/T-10 **zuerst** gegen die heutige Vorlage laufen lassen und das Ergebnis berichten.
+   - Gegenprobe `SPRUNG` (Reiselogbuch `tests/hig.mjs` Z. 41) nach `v5/ui.js` umziehen; neue Prüfungen APD-142/T-1, T-9, T-11.
    - `schnittstelle.json`, `katalog/scrollanchor.js`, Designrichtlinie im freigegebenen Wortlaut.
 4. Dazu APD-170 (Abschnitt 2, Nachtrag): Zusammenarbeit 3.26.0 im freigegebenen Wortlaut, `messung.mjs` und `tests/messung.mjs` (kleiner Schritt, Hauptsitzung oder Hilfsagent).
 5. Hauptsitzung: CHANGELOG mit Testfällen (AD-Bean-Zeile ‚AD-Bean: `scrollanchor` (neu)‘), Backlog, Versionsgeschichten; `fassung`; `stufe`; `los` (voll).

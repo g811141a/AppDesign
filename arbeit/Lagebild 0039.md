@@ -42,6 +42,6 @@
 Bau von **AppDesign 5.10.0 mit Reiselogbuch 3.67.0** – APD-142 Schritt 3, AD-Bean `scrollanchor` (neu), Prüflauf **Stufe voll**:
 
 1. Vorbereiten: Zweige `vorbereitung-5.10.0` in beiden Repos, `veroeffentlichen.mjs vorbereiten`, Prüfumgebung.
-2. Bau durch **einen** Hilfsagenten (Opus 5.5, Aufwand hoch, Stand-Datei, 2-h-Erinnerung) nach dem freigegebenen Wortlaut (`arbeit/APD-142 0038 Wortlaut scrollanchor.md`) und der Testfall-Liste (`arbeit/APD-142 0037 Möglichkeiten scrollanchor.md` Abschnitt 3); T-10 zuerst gegen die heutige Vorlage.
+2. Bau durch **einen** Hilfsagenten (Opus 5.5, Aufwand hoch, Stand-Datei, 2-h-Erinnerung) nach dem freigegebenen Wortlaut (`arbeit/APD-142 0038 Wortlaut scrollanchor.md`) und der Testfall-Liste (`arbeit/APD-142 0037 Möglichkeiten scrollanchor.md` Abschnitt 3); APD-142/T-10 zuerst gegen die heutige Vorlage.
 3. Texte (CHANGELOG mit Testfällen, Backlog, Versionsgeschichten), `fassung`, `stufe`, `los` (voll, rund 130 min).
 4. Bericht mit Usertest.

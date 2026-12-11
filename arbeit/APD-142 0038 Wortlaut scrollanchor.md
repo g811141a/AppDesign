@@ -11,7 +11,7 @@ Code Reiselogbuch 3.66.0 `index.html` (Z. 1287–1365, 2273–2310), `v5/ui.js` 
 | W-2 | Wie spielt `hold(change)` mit `keepPlace` (ui.js) zusammen? | **Gar nicht – beide sind unabhängig.** `keepPlace` hält den obersten Eintrag des **Inhalts** (`#app`, `KEEP_SEL`), `hold` die Lage der **Liste**. Sie lassen sich in beliebiger Reihenfolge schachteln (`AD.keepPlace(() => anchor.hold(render))`); keine kennt die andere. Heute ruft die App `keepPlace` nur bei Seitenleiste ein/aus (`toggleSide`), dort ohne `sideHold` – das bleibt so. |
 | W-3 | Erkennung fürs Drehen: wie aus `ui.js`? | **Eine Erkennung in ui.js, eine 150-px-Grenze.** Heute hat die App eine zweite (`sideTurning`, gleiche 150 px, dazu 600 ms nach dem letzten `resize`). `keepTurned` allein reicht nicht: es wird schon zwei Bilder nach dem `resize` wieder falsch (`restoreTop` setzt `keepWidth`), die App braucht aber die 600 ms (gemessen am iPhone 14.11.2026: die `resize` eines Drehens kamen über 326 ms, `arbeit/APD-129/messung-2026-11-14-2137.txt`). Darum: der `resize`-Hörer in ui.js merkt sich vor dem Übernehmen von `keepMeldW`/`keepMeldH` das Ende des Drehens (+ 600 ms); `turning` der Bean = innerhalb dieser 600 ms **oder** Fenster schon anders als die zuletzt gemeldete Größe (neue Breite bzw. > 150 px Höhe – wie heute in der App). Grenze 150 px und 600 ms je einmal in ui.js. |
 | W-4 | Wann gilt ein Neuaufbau als ‚Drehen‘? | **`hold(change)`, während `turning` wahr ist.** Heute setzt die App dafür eigens `sideTurn`; der Neuaufbau beim Wechsel des Aufbaus (iPad ↔ iPhone, fest ↔ darübergelegt, Tabelle ↔ Kästen) kommt immer aus einem `resize` mit neuer Breite, also gilt `turning`. Damit braucht `hold` keine Option. Ohne Neuaufbau stellt die Bean die Liste im eigenen `resize`-Hörer und im `ResizeObserver` zurück (heute `sideRestore` der App). |
-| W-5 | Erfüllt die Vorlage R-8.1 für die Liste heute (T-10)? | **Nach dem Code nicht gesichert:** die Vorlage hat für die Liste kein Gedächtnis (kein `scrollTop`, kein `ResizeObserver`; im `resize` baut sie nur beim Wechsel iPad ↔ iPhone neu auf). Gemessen habe ich es nicht. Im Bau schreibt der Hilfsagent die Prüfung T-10 **zuerst** und lässt sie gegen die heutige Vorlage laufen – das Ergebnis (rot oder grün) steht im Bericht. |
+| W-5 | Erfüllt die Vorlage R-8.1 für die Liste heute (APD-142/T-10)? | **Nach dem Code nicht gesichert:** die Vorlage hat für die Liste kein Gedächtnis (kein `scrollTop`, kein `ResizeObserver`; im `resize` baut sie nur beim Wechsel iPad ↔ iPhone neu auf). Gemessen habe ich es nicht. Im Bau schreibt der Hilfsagent die Prüfung T-10 **zuerst** und lässt sie gegen die heutige Vorlage laufen – das Ergebnis (rot oder grün) steht im Bericht. |
 
 ## 2. Schnittstelle (Zeile der Liste der AD-Beans, Designrichtlinie 15)
 
@@ -86,7 +86,7 @@ Code Reiselogbuch 3.66.0 `index.html` (Z. 1287–1365, 2273–2310), `v5/ui.js` 
 
 - Die Gegenprobe `SPRUNG` in Reiselogbuch `tests/hig.mjs` (Z. 41) ändert heute den Text von `sideRestore` in `index.html`; sie zieht in die Bean
   in `v5/ui.js` um (sonst greift sie ins Leere).
-- Neue Prüfungen nach der Testfall-Liste aus 0037: T-1 (`katalog.mjs`), T-9 und T-11 (`schnittstelle.mjs` bzw. `doku.mjs`), T-10 (Vorlage, zuerst
+- Neue Prüfungen nach der Testfall-Liste aus 0037: APD-142/T-1 (`katalog.mjs`), T-9 und T-11 (`schnittstelle.mjs` bzw. `doku.mjs`), T-10 (Vorlage, zuerst
   gegen den heutigen Stand).
 
 ## 7. Entscheidung
