@@ -1,51 +1,48 @@
 # Übergabe an die nächste Sitzung
 
-**Stand 11.12.2026** · geschrieben in ‚AppDesign 0036 – Prüfen schneller entscheiden (APD-147)‘. Übergabe nach 0 Nr. 13: `messung.mjs` zeigte
-‚⚠ Übergabe fällig‘ nach der Veröffentlichung von AppDesign 5.9.0 und dem Bericht.
-- Die vorige Fassung dieser Datei (AppDesign 0035) steht im Git-Verlauf, Commit `538d930`.
+**Stand 11.12.2026** · geschrieben in ‚AppDesign 0037 – Nächstes Thema wählen‘. Übergabe nach 0 Nr. 13 auf Vorschlag (Kontext 163.454 vor dem
+nächsten Schritt; Wortlaut und Bau mit leerem Kontext), Nutzer im Fenster: ‚Ja, jetzt übergeben‘.
+- Die vorige Fassung dieser Datei (AppDesign 0036) steht im Git-Verlauf, Commit `d78d998`.
 
 ## 1. Lagebild
 
 | Teil | Version |
 |---|---|
 | Reiselogbuch | **3.66.0** veröffentlicht, lädt weiter die Fassung 5.8.0 (heben nur nach Rückfrage) |
-| AppDesign | **5.9.0** veröffentlicht (`main`, `f9c8ce9`, Pages ‚success‘); danach auf `main` nur Bericht, Backlog und diese Übergabe |
-| ReiseLogBuch-Import | **1.4.1** (in 0036 nicht geholt) |
+| AppDesign | **5.9.0** veröffentlicht; danach auf `main` nur Lagebild, Arbeitsdatei, Backlog und diese Übergabe |
+| ReiseLogBuch-Import | **1.4.1** (in 0036 und 0037 nicht geholt) |
 | Zusammenarbeit allgemein | **3.25.0** |
 | `CLAUDE.md` | AppDesign **2.18.0** · Reiselogbuch **3.11.0** · Import 1.2.0 |
 
-- **Chatnummer:** Die nächste Sitzung heißt **AppDesign 0037 – Nächstes Thema wählen**, danach kommt 0038.
-- **Modell und Aufwand:** 0036 lief mit Opus 5.5 und Aufwand hoch, eingestellt und tatsächlich gleich, kein Rückfall, `CLAUDE_CODE_EFFORT_LEVEL` ungesetzt.
+- **Chatnummer:** Die nächste Sitzung heißt **AppDesign 0038 – scrollanchor Wortlaut und Bau**, danach kommt 0039.
+- **Modell und Aufwand:** 0037 lief mit Opus 5.5 und Aufwand hoch, eingestellt und tatsächlich gleich, kein Rückfall, `CLAUDE_CODE_EFFORT_LEVEL` ungesetzt.
   Hilfsagenten nur mit Opus 5.5 und Aufwand hoch, einzeln nacheinander, mit 2-h-Erinnerung (0 Nr. 30). Fable 5.2 vorerst nicht verwenden.
-- **Sitzungskette:** 0036 hatte Tiefe 0 von 8 und startet 0037 selbst mit `create_session` (Starttext Abschnitt 8). In der Übergabe 0035 stand ‚Der Nutzer öffnet …‘ nur wegen Tiefe 8 von 8 – den Satz bei jeder Übergabe nach der aktuellen Tiefe schreiben.
-- **Hooks:** keine eigenen, nur SessionStart- und Stop-Hook der Umgebung.
+- **Sitzungskette:** 0037 hatte Tiefe 1 von 8 und startet 0038 selbst mit `create_session` (Starttext Abschnitt 8).
+- **Hooks:** keine eigenen; in `launcher-settings.json` steht nur der Stop-Hook der Umgebung (einen SessionStart-Hook fand 0037 dort nicht).
 - **Offene Usertests:** keine.
-- **Nutzungsgrenze:** in 0037 neu lesen.
+- **Nutzungsgrenze:** in 0037 ‚erlaubt‘; in 0038 neu lesen.
 
-## 2. Ergebnisse der Sitzung 0036
+## 2. Ergebnisse der Sitzung 0037
 
-- **APD-147 entschieden** (`arbeit/APD-147 0036 Entscheidung B E Ausmustern.md`):
-  - B Variante a: grüne Ergebnisse nur innerhalb derselben Version wiederverwenden.
-  - E zurückgestellt, bis B läuft. Danach über B Variante b (über Versionen) entscheiden.
-  - Kein Ausmustern doppelter App-Prüfungen; nach B neu bewerten.
-- **Wortlaut APD-147/W-6 und W-7 freigegeben** (`arbeit/APD-147 0036 B Wortlaut.md`), jetzt in Zusammenarbeit 3.25.0, 0 Nr. 2 ‚Grüne Ergebnisse gelten weiter‘.
-- **Gebaut mit AppDesign 5.9.0:** Möglichkeit 1 ‚Lesespur‘ (`arbeit/APD-147 0036 B Möglichkeiten und Testfall-Liste.md`, APD-147/T-13 bis T-28).
-  - `tests/read-trace.mjs` (neu), `tests/lauf.mjs` mit `tests/out/gruen.json` und `--gruen-uebernehmen` (nur `los`).
-  - Probe-Prüflauf: `gruen.json` wird als `tests/out/gruen-probe.json` im App-Repo gesichert.
-- **Bewährt im echten Fall:** Der erste `los` brach beim Neustart des Containers ab. Der zweite brauchte für alle 202 Läufe 69:34; 89 davon wurden übernommen.
-- **Lücke gefunden und behoben:** `los` hätte die liegengebliebene Kopie gelöscht, ohne ihre grünen Ergebnisse zu sichern. Behoben, mit Testfall
-  ‚APD-147/T-28 nach Abbruch‘ und Gegenprobe.
-- **Wackler** `ablauf-fenster (Text 53) · webkit` (R-4.5 APD-151/M-8 `#fPlace` bei offener Tastatur): neu im Backlog als **APD-169** (Priorität 2).
-- Bericht: `arbeit/APD-147 0036 Bericht 5.9.0.md`. Lokaler Zweig `vorbereitung-5.9.0` gelöscht; auf GitHub bleibt er (403).
+- Lagebild: `arbeit/Lagebild 0037.md`.
+- **Thema gewählt** (Nutzer im Fenster): APD-142 Schritt 3 `scrollanchor`.
+- **Möglichkeiten mit Testfall-Liste** geschrieben: `arbeit/APD-142 0037 Möglichkeiten scrollanchor.md` (Ist-Stand mit Zeilen, Möglichkeiten a/b/c,
+  Testfall-Liste APD-142/T-1 bis T-11 – Nummern gelten nur in dieser Datei –, Gegenproben, Testfälle (User)).
+- **APD-142/J-8 (Nutzer 11.12.2026, im Fenster):** Möglichkeit **a** – eine AD-Bean `scrollanchor` für eine Liste, die App legt sie an
+  (`AD.createScrollanchor(list, { rows, current, insetBottom })`, `hold(change)`, `restore()`, `reset()`, `reveal(row)`, nur lesen `top`, `turning`),
+  Erkennung fürs Drehen aus `ui.js` (`keepTurned`), die Vorlage nutzt sie auch; Verhalten bleibt wie Reiselogbuch 3.66.0. Im Backlog bei APD-142 eingetragen.
+- Ergänzt im Backlog-Eintrag APD-142: ‚Schritt 2 gebaut in AppDesign 5.6.0‘ (fehlte).
 
-## 3. Nächster Schritt (für AppDesign 0037)
+## 3. Nächster Schritt (für AppDesign 0038)
 
 1. Lagebild mit Kachel (0 Nr. 15). Kein offener Usertest.
-2. **Nächstes Thema mit dem Nutzer wählen** (im Fenster, je mit Wirkung auf Qualität, Token und Zeit). Meine Empfehlung: **APD-142 Schritt 3 `scrollanchor`**
-   (Priorität 1).
-   - Weitere Kandidaten: APD-147 E bzw. B Variante b (erst sinnvoll, wenn B in einigen `los`-Läufen Zahlen geliefert hat), RLB-134,
-     APD-167, APD-168, APD-169 (je Priorität 2).
-3. Danach Möglichkeiten mit Testfall-Liste (0 Nr. 1, 25); bauen nur nach Bau-Frage (0 Nr. 21).
+2. **Schnittstelle und Wortlaut** für `scrollanchor` festlegen (0 Nr. 29: alt und neu in Datei und Chat, dann Ja/Nein):
+   - Zeile `scrollanchor` in der Liste der AD-Beans (Designrichtlinie 15; Vorbild die Zeilen `serviceworker` und `searchfield`).
+   - Hinweis in 15.4 (Seitenleiste, technisch) und 13 (Eintrag ‚Feste Elemente bekommen ihre neue Größe erst nach `resize`‘: Prüfung/Ort jetzt die Bean).
+   - Katalogdatei `katalog/scrollanchor.js` (Vorbild `katalog/searchfield.js`) gilt als Entwurf bis zum Bau.
+   - Offen zu klären: ob die Bean `insetBottom` als Selektor oder Funktion nimmt; wie `hold(change)` mit `keepPlace` von `ui.js` zusammenspielt.
+   - Prüfen, ob die Vorlage R-8.1 für die Liste heute erfüllt (T-10) – in 0037 nicht geprüft.
+3. **Bau-Frage** (0 Nr. 21): AppDesign 5.10.0 mit Reiselogbuch 3.67.0, Stufe voll; Bau durch einen Hilfsagenten (0 Nr. 30).
 
 ## 4. Danach
 
@@ -59,8 +56,8 @@
   - Befunde aus 0022 und 0023
 - Aus 0034, einzeln vorschlagen: Haupt-`README.md` Z. 21 und `tests/README.md` Z. 175 beschreiben die Wiederholung noch allgemein.
 - Aus 0035, einzeln vorschlagen: `bean-katalog` prüft den Arbeitsstand `AppDesign/katalog/`, nicht die Fassung der App. Wichtig für E und B.
-- Neu aus 0036, einzeln vorschlagen: `tests/README.md` und Haupt-`README.md` nennen B (‚übernommen‘, `gruen.json`, `gruen-probe.json`) noch nicht.
-  Nicht geprüft, ob ein Absatz fehlt.
+- Aus 0036, einzeln vorschlagen: `tests/README.md` und Haupt-`README.md` nennen B (‚übernommen‘, `gruen.json`, `gruen-probe.json`) noch nicht.
+- Später (aus 0037, Möglichkeit c): das Gedächtnis des Inhalts (`KEEP_SEL`, `rememberTop`) auf `scrollanchor` – erst, wenn a läuft.
 
 ## 5. Arbeitsweise (für jede Sitzung)
 
@@ -72,21 +69,22 @@
 
 ## 6. Neue Vereinbarungen
 
-- Zusammenarbeit 3.25.0: 0 Nr. 2 ‚Grüne Ergebnisse gelten weiter‘ (APD-147/W-6, W-7).
+- Keine Regeländerung in 0037.
 
 ## 7. Zuerst lesen
 
 - Diese Datei, die **ganze Zusammenarbeit 3.25.0**, die Überschriften der Designrichtlinien und `node werkzeug/backlog.mjs`.
-- Erst wenn das Thema gewählt ist: der Backlog-Punkt (`node werkzeug/backlog.mjs APD-142`) und seine Arbeitsdateien.
+- Dann `arbeit/APD-142 0037 Möglichkeiten scrollanchor.md` und `arbeit/APD-142 0022 Bestandsaufnahme.md` Abschnitt 4; Code Reiselogbuch `index.html`
+  (Block ‚Die Liste der Seitenleiste … behält beim Neuaufbau ihre Position‘ und `sideRestore`), `v5/ui.js` (`KEEP_SEL` bis `resize`-Hörer, `keepTurned`).
 
 ## 8. Starttext für die neue Sitzung
 
 Erste Nachricht der neuen Sitzung (Claude startet sie mit `create_session`; scheitert das, öffnet der Nutzer einen neuen Chat in derselben Umgebung und fügt ein):
 
 ```
-AppDesign 0037 – Nächstes Thema wählen
+AppDesign 0038 – scrollanchor Wortlaut und Bau
 
-Lies im Repo g811141a/AppDesign zuerst UEBERGABE.md (Branch main), dann die GANZE Zusammenarbeit allgemein (3.25.0), die Überschriften der Designrichtlinien und die Backlog-Köpfe mit node werkzeug/backlog.mjs. Prüfe Modell und Aufwand (get_session, Sitzungsdatei, CLAUDE_CODE_EFFORT_LEVEL) und Hooks. Hole g811141a/ReiseLogBuch dazu. Gib das Lagebild als eigene Antwort (im Chat und als Markdown-Datei) mit Kachel; kein offener Usertest. Danach mit mir das nächste Thema wählen (UEBERGABE Abschnitt 3; deine Empfehlung APD-142 Schritt 3 scrollanchor) – je mit Wirkung auf Qualität, Token und Zeit; keine Regeländerung ohne Wortlaut und Ja, kein Bau ohne Bau-Frage. Prioritäten: 1. Qualität, 2. Token, 3. Zeit. Hilfsagenten nur mit Opus 5.5 und Aufwand hoch, einzeln nacheinander, mit 2-h-Erinnerung nach 0 Nr. 30; Fable 5.2 vorerst nicht verwenden.
+Lies im Repo g811141a/AppDesign zuerst UEBERGABE.md (Branch main), dann die GANZE Zusammenarbeit allgemein (3.25.0), die Überschriften der Designrichtlinien und die Backlog-Köpfe mit node werkzeug/backlog.mjs. Prüfe Modell und Aufwand (get_session, Sitzungsdatei, CLAUDE_CODE_EFFORT_LEVEL) und Hooks. Hole g811141a/ReiseLogBuch dazu. Gib das Lagebild als eigene Antwort (im Chat und als Markdown-Datei) mit Kachel; kein offener Usertest. Danach APD-142 Schritt 3 scrollanchor weiter nach APD-142/J-8 (Möglichkeit a, arbeit/APD-142 0037 Möglichkeiten scrollanchor.md): Schnittstelle und Wortlaut (alt und neu, Ja/Nein), dann Bau-Frage für AppDesign 5.10.0 mit Reiselogbuch 3.67.0, Stufe voll. Keine Regeländerung ohne Wortlaut und Ja, kein Bau ohne Bau-Frage. Prioritäten: 1. Qualität, 2. Token, 3. Zeit. Hilfsagenten nur mit Opus 5.5 und Aufwand hoch, einzeln nacheinander, mit 2-h-Erinnerung nach 0 Nr. 30; Fable 5.2 vorerst nicht verwenden.
 ```
 
-**Name der neuen Sitzung:** ‚AppDesign 0037 – Nächstes Thema wählen‘.
+**Name der neuen Sitzung:** ‚AppDesign 0038 – scrollanchor Wortlaut und Bau‘.
