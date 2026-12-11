@@ -404,18 +404,22 @@ export function sideListState([sel, id] = []) {
 // nur in der anderen Lage (nicht der Ausgangslage) und nur, wenn der Rollweg dort nicht reicht: Liste am Ende, der vorige oberste Eintrag sichtbar;
 // mit offenem Menü an einer Kachel darf die Liste nur so weit rücken, dass die Kachel sichtbar ist (unten luecke 0 bis 8 px; ist sie höher als der
 // sichtbare Teil – große Schrift –, ihr Anfang 0 bis 8 px unter dem Listenkopf)
-const sideStands = (vor0, nach, ausgang, { idOnly = false } = {}) => !vor0 || !nach || (nach.oben === vor0.oben && (idOnly || Math.abs(nach.ab - vor0.ab) <= 2))
+export const sideStands = (vor0, nach, ausgang, { idOnly = false } = {}) => !vor0 || !nach || (nach.oben === vor0.oben && (idOnly || Math.abs(nach.ab - vor0.ab) <= 2))
   || (!ausgang && nach.top >= nach.max - 2 && nach.vorSichtbar)
   || (nach.kachel && nach.top > vor0.top && nach.kachel.ganz && ((nach.kachel.luecke >= 0 && nach.kachel.luecke <= 8) || (nach.kachel.oben >= 0 && nach.kachel.oben <= 8)));
 // Gegenproben der Drehprüfung (APD-154/T-9, T-10): PRUEF_GEGENPROBE=drehen:beside (Menü bzw. Sprechblase steht unter der Kachel statt daneben) bzw.
 // drehen:oben (30 px tiefer als die Kachel) – rotateCountercheck(p) vor dem Laden der Seite schleust den Fehler in die Prüfkopie von ui.js ein (die Stelle
 // in placeAt, Zweig ‚beside‘); rotate muss mit ‚nicht neben der Kachel‘ bzw. ‚nicht oben bündig mit der Kachel‘ rot werden.
+// Seit 5.10.0 (APD-142 Schritt 3): drehen:springt (APD-154/T-11) – die AD-Bean scrollanchor rollt nach dem Drehen ohne Neuaufbau (settle) zum gewählten
+// Eintrag statt oben denselben Eintrag zu halten, wie bis Reiselogbuch 3.59.0; bis Reiselogbuch 3.66.0 stand die Stelle (sideRestore) in dessen
+// index.html. topKeep der Seitenleiste (sideTopKeep) bzw. die Prüfung der App muss mit ‚steht in der Seitenleiste oben ein anderer Eintrag‘ rot werden.
 export const ROTATE_COUNTERCHECKS = {
   beside: ['    top = Math.max(T, Math.min(r.top, bottom - el.offsetHeight));\n  } else {', "    top = r.bottom + 8; align = 'left';\n  } else {"],
   oben: ['    top = Math.max(T, Math.min(r.top, bottom - el.offsetHeight));\n  } else {', '    top = Math.max(T, Math.min(r.top, bottom - el.offsetHeight)) + 30;\n  } else {'],
+  springt: ['    topHold(l);\n    followInView(l);\n', '    { const c = l.querySelector(current); if (c) reveal(l, c); }\n    followInView(l);\n'],
 };
 export async function rotateCountercheck(p) {
-  const m = /^drehen:(beside|oben)$/.exec(process.env.PRUEF_GEGENPROBE || ''), g = m && ROTATE_COUNTERCHECKS[m[1]];
+  const m = /^drehen:(beside|oben|springt)$/.exec(process.env.PRUEF_GEGENPROBE || ''), g = m && ROTATE_COUNTERCHECKS[m[1]];
   if (!g) return false;
   const [alt, neu] = g, { readFileSync } = await import('node:fs');
   await p.route(/\/(fassung\/\d+\.\d+\.\d+|v\d+)\/ui\.js(\?.*)?$/, r => {

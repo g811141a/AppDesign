@@ -13,7 +13,8 @@
 //                                           bis Q-10) ‚menue‘ (ablaufMenue), ‚sprechblase‘ (ablaufSprechblase) und ‚fenster‘ (ablaufFenster);
 //                                           seit 4.69.0 (APD-135/B-3.3 Schritt 2, Testfall-Liste arbeit/0149 APD-135 B-3.3 Schritt 2 Vorschlag.md
 //                                           APD-135/F-1 bis F-10) ‚felder‘ (ablaufFelder);
-//                                           seit 5.6.0 (APD-142/Q-9, AD-Bean searchfield) ‚suche‘ (ablaufSuche)
+//                                           seit 5.6.0 (APD-142/Q-9, AD-Bean searchfield) ‚suche‘ (ablaufSuche);
+//                                           seit 5.10.0 (APD-142/T-10, AD-Bean scrollanchor) im Teil ‚werte‘ zusätzlich die Vorlage am iPad drehen (vorlageDrehen)
 // Gegenprobe (lauf.mjs --gegenprobe pruefseite): PRUEF_GEGENPROBE=pruefseite:<fall> schleust den Fehler eines Bausteins per Textersetzung in
 // ui.js ein (wie gleitenGegenprobe in ablauf.mjs); der Teil muss mit der Meldung dieses Bausteins rot werden (GEGENPROBEN_PRUEFSEITE).
 // Die Vorlage in der Fassung (fassung/X.Y.Z/vorlage/index.html) nennt ../fassung/X.Y.Z/… – geladen wird trotzdem nur, was p.route liefert.
@@ -22,14 +23,14 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { pruefung, navFertig, warteBis, ruhe } from './pruefe.mjs';
 import { arbeitsOrdner } from './version.mjs';
-import { createCheck } from './hig.mjs';
+import { createCheck, sideListState, sideStands } from './hig.mjs';
 import { checkSync } from './abgleich.mjs';
 import { checkSearchWords, langDruecken, checkMessung, sucheAuf, checkTitelBlase, titelLang, titelBlaseOffen, checkTitelOben, checkSafariKlick,
   checkSafariWischKlick, checkGleiten, checkSchichtOben, checkGrossanzeige, finger, checkWachsen, checkMehrKnopf, checkFokus, checkFokusZurueck, checkRuhig,
   checkDialogHead, checkFieldErrors, checkCapital, checkSpaces, checkEnterDone, checkClear, checkCursorEnde, checkFeldCursor, checkSearch, checkListSearch,
   checkSucheBeenden, checkCmdF } from './ablauf.mjs';
 import { lies as liesMessung, ansicht as messAnsicht } from './abspielen.mjs';
-import { obenOhneKlick } from './safari.mjs';
+import { obenOhneKlick, festNachResize } from './safari.mjs';
 import { checkContextMenus } from './kontextmenue.mjs';
 
 const hier = path.dirname(fileURLToPath(import.meta.url));
@@ -70,6 +71,9 @@ export const GEGENPROBEN_PRUEFSEITE = { werte: {
   abgleich: fall('Abgleich', 'ältere Änderung gewinnt', [['const useR = ra > la ||', 'const useR = ra < la ||']]),
   // seit 4.66.0 (APD-136/V-3, V-5)
   subat: fall('Abgleich', 'createSync ohne Standardwert für subAt', [['subAt = `${sub}At`, maxFields', 'subAt, maxFields']]),
+  // seit 5.10.0 (APD-142/T-10): die AD-Bean scrollanchor rollt nach dem Drehen zum gewählten Eintrag (Stelle wie ROTATE_COUNTERCHECKS.springt, hig.mjs)
+  drehen: fall('Drehen', 'scrollanchor rollt nach dem Drehen zum gewählten Eintrag statt oben denselben Eintrag zu halten',
+    [['    topHold(l);\n    followInView(l);\n', '    { const c = l.querySelector(current); if (c) reveal(l, c); }\n    followInView(l);\n']], /R-8\.1 .*APD-142\/T-10 Vorlage, Liste gerollt/),
   iconname: fall('Icons', 'ic(\'gibtsnicht\') im Code von ui.js', [["${ic('x')}</button></div>\n          <div class=\"mid\"><h3 id=\"msgTitel\">", "${ic('gibtsnicht')}</button></div>\n          <div class=\"mid\"><h3 id=\"msgTitel\">"]]),
 },
 // B-3.2 (APD-135/E-12): je Ablauf ein Fehler, der den alten Fehler nachbildet; derselbe muss auch die bisherige Prüfdatei der App rot machen
@@ -343,6 +347,54 @@ async function vorlageAnsichten(t, b) {
         t.ist('nichts gelöscht', await p.evaluate(() => JSON.parse(localStorage.getItem('neueapp.v1')).items.length), 3, 'R-4.4');
       }
     } else t.ist(`leerer Zustand (${wo})`, await p.evaluate(() => document.querySelector('.leer h3')?.textContent ?? null), 'Noch kein Eintrag', 'R-7.7');
+    await p.close();
+  }
+}
+
+// APD-142/T-10 (seit 5.10.0, R-8.1, AD-Bean scrollanchor; Testfall-Liste arbeit/APD-142 0037 Möglichkeiten scrollanchor.md Abschnitt 3): die Liste der Vorlage
+// (30 Einträge) gerollt, am iPad drehen – quer → hoch → quer und hoch → quer → hoch, Fenster wie am iPad gemessen und die Seitenleiste mit ihrer neuen
+// Höhe erst nach resize (Safari-Modell festNachResize, wie Reiselogbuch ablauf-seitenleiste-drehen): oben steht derselbe Eintrag im selben Abstand (±2 px)
+// wie vor dem ersten Drehen (sideStands, hig.mjs; in der anderen Lage genügt bei zu kurzem Rollweg: Liste am Ende, der Eintrag ganz sichtbar). Gemessen
+// im Endzustand: keine Animation, Lage der Liste über zwei Bilder gleich (höchstens 3 s). Grundregeln nach jedem Drehen. Gegenprobe werte:drehen.
+const IPAD_GEMESSEN = { quer: { width: 1194, height: 802 }, hoch: { width: 834, height: 1162 } };
+async function vorlageDrehen(t, b) {
+  const daten = datenEintraege(Array.from({ length: 30 }, (_, i) => ({ id: `e${String(i + 1).padStart(2, '0')}`, title: `Eintrag ${String(i + 1).padStart(2, '0')}`, n: 2 })));
+  const still = p => p.evaluate(async () => {
+    const lage = () => { const l = document.querySelector('#side .side-list'); return l ? `${l.scrollTop}|${l.clientHeight}|${l.querySelector('[data-id]')?.getBoundingClientRect().top}` : '-'; };
+    const bild = () => new Promise(r => requestAnimationFrame(() => r()));
+    const ende = performance.now() + 3000;
+    for (let vor = lage(); performance.now() < ende;) {
+      await bild(); await bild();
+      const jetzt = lage();
+      if (jetzt === vor && !document.getAnimations().some(a => a.playState === 'running')) return true;
+      vor = jetzt;
+    }
+    return false;
+  });
+  for (const start of ['quer', 'hoch']) {
+    const p = await t.seite(b, `iPad ${start}`, { theme: 'light' });
+    p.setDefaultTimeout(8000);
+    const anders = start === 'quer' ? 'hoch' : 'quer';
+    try {
+      await p.setViewportSize(IPAD_GEMESSEN[start]);
+      await vorlageStart(p, daten);
+      if (!await p.locator('#side .side-list').isVisible().catch(() => false)) {
+        await p.click('[data-side-toggle]'); await bis(p, `!!document.querySelector('#side .side-list')?.clientHeight && ${RUHE}`, 'Seitenleiste offen'); await navFertig(p);
+      }
+      await p.locator('#side .side-list').evaluate(l => { l.scrollTop = 400; l.dispatchEvent(new Event('scroll')); });
+      await still(p);
+      const vor0 = await p.evaluate(sideListState, [null, null]);
+      t.wahr(`APD-142/T-10 iPad ${start}: die Liste ist gerollt (${vor0 ? `scrollTop ${vor0.top} von ${vor0.max}` : 'keine Liste'})`, !!vor0 && vor0.top > 100, 'R-8.1');
+      for (const [i, lage] of [[1, anders], [2, start]]) {
+        await t.schritt(p, `APD-142/T-10 ${start} → ${anders} → ${start}: ${i}. Drehen (${lage})`, async () => {
+          await festNachResize(p, IPAD_GEMESSEN[lage]);
+          if (!await still(p)) throw new Error('die Liste kommt nach dem Drehen nicht zur Ruhe (3 s)');
+        });
+        const nach = await p.evaluate(sideListState, [null, vor0?.oben]);
+        t.ist(`APD-142/T-10 Vorlage, Liste gerollt, iPad ${start} → ${anders} → ${start}, ${i}. Drehen: Liste steht (oben derselbe Eintrag wie vor dem ersten Drehen, ±2 px) – vor dem ersten Drehen ${JSON.stringify(vor0 && { top: vor0.top, oben: vor0.oben, ab: vor0.ab })}`,
+          nach && { top: nach.top, max: nach.max, oben: nach.oben, ab: nach.ab, vorSichtbar: nach.vorSichtbar }, x => !!x && sideStands(vor0, { ...nach }, i === 2), 'R-8.1');
+      }
+    } catch (e) { t.fehler('', `APD-142/T-10 iPad ${start}: Ablauf bricht ab – ${e.message.split('\n')[0]}`); }
     await p.close();
   }
 }
@@ -1049,6 +1101,7 @@ export async function pruefseite(pw, { out, teil = process.env.PRUEF_TEIL || 'we
     await p.close();
     // bricht ein Schritt ab (z. B. mit eingeschleustem Fehler), bleiben die Meldungen bis dahin – der Abbruch ist selbst ein Fehler
     try { await vorlageAnsichten(t, b); } catch (e) { t.fehler('', `Vorlage: Ablauf bricht ab – ${e.message.split('\n')[0]}`); }
+    try { await vorlageDrehen(t, b); } catch (e) { t.fehler('', `APD-142/T-10 Vorlage drehen: Ablauf bricht ab – ${e.message.split('\n')[0]}`); }   // seit 5.10.0
   } else if (ABLAEUFE[teil]) await ABLAEUFE[teil](t, b);
   else t.fehler('', `unbekannter Teil ‚${teil}‘ (werte, ${Object.keys(ABLAEUFE).join(', ')})`);
   await t.ende(b);
