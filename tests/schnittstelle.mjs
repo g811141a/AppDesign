@@ -15,9 +15,15 @@
 //   APD-142/Q-11 (seit 5.6.0, R-1.13, AD-Bean searchfield) App und Vorlage bauen keine eigene Suchzeile: kein input type="search", keine Klassen der Suchzeile bis
 //       5.5.0 (.searchbox, .nb2, .navgrp, .smeta, .scount, .sclear, .sclose, .side-search, mark.cur), kein eigenes CSS für mark (steht in design.css); wer
 //       markWords bzw. searchWords nutzt, nutzt AD.createSearchfield
+//   APD-142/T-9 (seit 5.10.0, R-1.13, AD-Bean scrollanchor) App und Vorlage halten die Lage der Liste nur über die Bean: kein Name des alten Blocks des
+//       Reiselogbuchs bis 3.66.0 (keepSideScroll, sideHold, sideTop, sideKept, sideFollow, sideTurning, sideRestore … – SCROLLANCHOR_ALT) im Code, kein
+//       ResizeObserver auf #side, wer eine Liste .side-list baut, nutzt AD.createScrollanchor
+//   APD-142/T-11 (seit 5.10.0, Designrichtlinie 13, W-3) eine Erkennung des Drehens: die Grenze 150 px (Math.abs(innerHeight - …) > 150) steht genau einmal
+//       in ui.js (keepTurnedFrom) und nie in App und Vorlage; der Abschnitt der AD-Bean scrollanchor nutzt keepTurning() und hat keine eigene Grenze bzw. Zeit
 // Gegenproben (PRUEF_GEGENPROBE=schnittstelle:<fall>, lauf.mjs --gegenprobe schnittstelle): global (window.openMenu bleibt global, APD-145/T-1),
 // fehlt (openMenu fehlt in AD, APD-145/T-2), ohneAD (ein Aufruf openMenu( ohne AD. in der App, APD-145/T-3), englisch (ein deutscher Name in der Liste,
-// APD-145/T-6), markCss (seit 5.6.0: mark { … } im Stil der App, APD-142/Q-11).
+// APD-145/T-6), markCss (seit 5.6.0: mark { … } im Stil der App, APD-142/Q-11), scrollanchor (seit 5.10.0: eine Zeile des alten Blocks – sideTurning – in der
+// App, APD-142/T-9), drehen (seit 5.10.0: eine zweite 150-px-Grenze im Abschnitt der Bean scrollanchor, APD-142/T-11).
 // Dazu wie bisher (APD-135/E-1): eine Kopie der Vorlage mit setAppearance (innerer Name) muss rot werden – sonst meldet die Prüfung sich selbst.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -59,6 +65,8 @@ export const GEGENPROBEN_SCHNITTSTELLE = {
   ohneAD: { zeichen: /R-1\.14 APD-145\/T-3 index\.html .*‚openMenu‘ ohne AD\./, was: 'ein Aufruf openMenu( ohne AD. in der App (APD-145/T-3)' },
   englisch: { zeichen: /R-1\.14 APD-145\/T-6 .*menuOeffnen/, was: 'ein deutscher Name in schnittstelle.json (APD-145/T-6)' },
   markCss: { zeichen: /R-1\.13 APD-142\/Q-11 index\.html: eigenes CSS für mark/, was: 'eigenes mark-CSS in der App (APD-142/Q-11)' },   // seit 5.6.0
+  scrollanchor: { zeichen: /R-1\.13 APD-142\/T-9 index\.html: .*sideTurning/, was: 'eine Zeile des alten Blocks (sideTurning) in der App (APD-142/T-9)' },   // seit 5.10.0
+  drehen: { zeichen: /R-1\.13 APD-142\/T-11 ui\.js: .*150/, was: 'eine zweite 150-px-Grenze in der AD-Bean scrollanchor (APD-142/T-11)' },   // seit 5.10.0
 };
 const gpFall = () => (process.env.PRUEF_GEGENPROBE || '').match(/^schnittstelle:(\w+)$/)?.[1] || '';
 // Namen, die sw.js der App von AD nutzen darf (seit 5.5.0, APD-142/S-7): nur Anlegen der AD-Bean serviceworker
@@ -107,6 +115,38 @@ export function sucheNurBean(name, src) {
   if (/mark\.cur\b|classList\.(?:toggle|add|contains)\(['"]cur['"]/.test(code)) alt.push('mark.cur');
   if (alt.length) E(`Klassen der Suchzeile bis 5.5.0: ${alt.join(', ')} – heißen seit 5.6.0 .ad-searchfield… und gehören der Bean`);
   if (/\bAD\.(markWords|searchWords)\b/.test(code) && !/\bAD\.createSearchfield\(/.test(code)) E('markiert Treffer (AD.markWords bzw. AD.searchWords) ohne AD.createSearchfield');
+  return fehler;
+}
+
+// APD-142/T-9 (seit 5.10.0): die Lage der Liste nur über die AD-Bean scrollanchor – Meldungen ‚R-1.13 APD-142/T-9 <name>: …‘; T-11: keine eigene Erkennung
+// des Drehens (150-px-Grenze) in App bzw. Vorlage
+export const SCROLLANCHOR_ALT = ['keepSideScroll', 'sideScroll', 'sideHold', 'sideTurn', 'sideTop', 'sideKept', 'sideFollow', 'sideTurning', 'sideTurnEnd',
+  'sideMeldW', 'sideMeldH', 'SIDE_TURN_MS', 'sideRestore', 'sideMenuRow', 'sideRowInView', 'sideTopHold', 'sideTopNote', 'sideFollowInView'];
+const DREH_GRENZE = /Math\.abs\(innerHeight\s*-\s*[\w.]+\)\s*>\s*150/g;
+const ohneKommentare = src => src.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
+export function scrollanchorNurBean(name, src) {
+  const fehler = [], E = t => fehler.push(`R-1.13 ${t}`), code = ohneKommentare(src);
+  const alt = SCROLLANCHOR_ALT.filter(n => new RegExp(`\\b${n}\\b`).test(code));
+  if (alt.length) E(`APD-142/T-9 ${name}: Namen des alten Blocks der Liste: ${alt.join(', ')} – die Lage der Liste hält seit 5.10.0 die AD-Bean scrollanchor`);
+  if (/\.observe\(\s*(?:side\b|[^)]*['"][^'"]*#side\b)/.test(code)) E(`APD-142/T-9 ${name}: ResizeObserver auf #side – das Zurückstellen nach dem Drehen macht die AD-Bean scrollanchor`);
+  if (/class=["'][^"']*\bside-list\b/.test(code) && !/\bAD\.createScrollanchor\(/.test(code)) E(`APD-142/T-9 ${name}: baut eine Liste .side-list ohne AD.createScrollanchor`);
+  const n = (code.match(DREH_GRENZE) || []).length;
+  if (n) E(`APD-142/T-11 ${name}: eigene Erkennung des Drehens (${n}× Math.abs(innerHeight - …) > 150) – es gilt die eine Erkennung in ui.js (AD-Bean scrollanchor, turning)`);
+  return fehler;
+}
+// APD-142/T-11 (seit 5.10.0): in ui.js genau eine 150-px-Grenze; der Abschnitt der AD-Bean scrollanchor nutzt keepTurning() ohne eigene Grenze bzw. Zeit
+export function eineDrehErkennung(uiSrc) {
+  const fehler = [], E = t => fehler.push(`R-1.13 APD-142/T-11 ui.js: ${t}`), code = ohneKommentare(uiSrc);
+  const n = (code.match(DREH_GRENZE) || []).length;
+  if (n !== 1) E(`die Grenze fürs Drehen (Math.abs(innerHeight - …) > 150) steht ${n}-mal statt einmal (keepTurnedFrom)`);
+  if ((code.match(/\bKEEP_TURN_MS\s*=/g) || []).length !== 1) E('KEEP_TURN_MS ist nicht genau einmal festgelegt');
+  const start = code.indexOf('function createScrollanchor('), teil = start >= 0 ? code.slice(start, code.indexOf('\n}\n', start) + 3) : '';
+  if (!teil) E('createScrollanchor fehlt');
+  else {
+    if (!/\bkeepTurning\(\)/.test(teil)) E('die AD-Bean scrollanchor nutzt keepTurning() nicht');
+    const eigen = [/\b150\b/, /\b600\b/, /\binnerHeight\b/, /\binnerWidth\b/, /performance\.now\(\)/].filter(re => re.test(teil)).map(re => re.source.replace(/\\b|\\/g, ''));
+    if (eigen.length) E(`die AD-Bean scrollanchor hat eine eigene Erkennung des Drehens (${eigen.join(', ')}) – sie nutzt keepTurning() (Grenze 150 px)`);
+  }
   return fehler;
 }
 
@@ -190,6 +230,7 @@ export async function checkSchnittstelle(appDir, {
   const L = JSON.parse(fs.readFileSync(liste, 'utf8'));
   if (gp === 'englisch') L.app = L.app.map(n => n === 'openMenu' ? 'menuOeffnen' : n);
   if (gp === 'global') uiSrc += '\nwindow.openMenu = AD.openMenu;\n';
+  if (gp === 'drehen') uiSrc = uiSrc.replace('    get turning() { return keepTurning(); },', '    get turning() { return keepTurning() || Math.abs(innerHeight - scroll) > 150; },');
   if (gp === 'fehlt') {
     const z = INTERFACE_MISSING_LINE;
     if (uiSrc.split(z).length !== 2) fehler.push('R-1.14 Gegenprobe fehlt: die Zeile von openMenu im Block AD steht nicht genau einmal in ui.js');
@@ -203,6 +244,7 @@ export async function checkSchnittstelle(appDir, {
   for (const n of alle) if (n in ALTE_NAMEN) fehler.push(`R-1.14 APD-145/T-7 schnittstelle.json: alter Name ‚${n}‘ – heißt seit 5.0.0 ${ALTE_NAMEN[n]}`);
   for (const n of new Set(uiDekl)) if (n in ALTE_NAMEN) fehler.push(`R-1.14 APD-145/T-7 ui.js: Bindung mit dem alten Namen ‚${n}‘ – heißt seit 5.0.0 ${ALTE_NAMEN[n]}`);
   fehler.push(...alteImText('ui.js', uiSrc));
+  fehler.push(...eineDrehErkennung(uiSrc));   // APD-142/T-11 (seit 5.10.0)
   // APD-145/T-6: Namen englisch
   for (const n of alle) {
     const teile = n.replace(/([a-zäöüß])([A-ZÄÖÜ])/g, '$1 $2').toLowerCase().split(/[\s_]+/);
@@ -229,11 +271,12 @@ export async function checkSchnittstelle(appDir, {
     htmlSrc = htmlSrc.replace('AD.openMenu(', 'openMenu(');
   }
   if (gp === 'markCss') htmlSrc = htmlSrc.replace('</style>', '  mark { color: red; }\n</style>');
+  if (gp === 'scrollanchor') htmlSrc = htmlSrc.replace(/<\/script>(?![\s\S]*<\/script>)/, 'const sideTurning = () => false;\n</script>');
   const seite = (src, name, tc, erlaubt = app) => {
     const teile = seitenCode(src), eigene = new Set(teile.flatMap(t => deklarationen(t.code).map(d => d.name)));
     return [...nutzer(name, teile, { erlaubt, uiN, eigene, nurPruef, tc, app: true }), ...alteImText(name, src)];
   };
-  fehler.push(...seite(htmlSrc, path.basename(html), 'APD-145/T-3'), ...sucheNurBean(path.basename(html), htmlSrc));
+  fehler.push(...seite(htmlSrc, path.basename(html), 'APD-145/T-3'), ...sucheNurBean(path.basename(html), htmlSrc), ...scrollanchorNurBean(path.basename(html), htmlSrc));
   // seit 5.5.0 (APD-142/S-7): sw.js nutzt nur AD.createServiceWorker – die AD-Bean serviceworker aus serviceworker.js derselben Fassung (im Service Worker gibt es ui.js nicht)
   const swSrc = lies(sw), swBean = lies(path.join(basis, 'serviceworker.js'));
   if (swSrc) fehler.push(...nutzer('sw.js', [{ code: swSrc, start: 0 }], { erlaubt: SW_NAMEN, uiN, eigene: new Set(deklarationen(swSrc).map(d => d.name)), tc: 'APD-142/S-7', app: true,
@@ -242,7 +285,7 @@ export async function checkSchnittstelle(appDir, {
   // APD-145/T-4: Vorlage (Prüfseite) und Bean-Katalog
   if (vorlage) {
     const v = fs.readFileSync(vorlage, 'utf8');
-    fehler.push(...seite(v, 'vorlage/index.html', 'APD-145/T-4'), ...sucheNurBean('vorlage/index.html', v));
+    fehler.push(...seite(v, 'vorlage/index.html', 'APD-145/T-4'), ...sucheNurBean('vorlage/index.html', v), ...scrollanchorNurBean('vorlage/index.html', v));
     // Gegenprobe (APD-135/E-1): dieselbe Prüfung muss einen inneren Namen in der Vorlage finden
     const kopie = v.replace(/(<script(?![^>]*\bsrc=)[^>]*>)/, "$1setAppearance('auto');");
     if (!seite(kopie, 'Kopie', 'APD-145/T-4').some(f => /^R-1\.14 APD-145\/T-4 Kopie Z\. \d+: ‚setAppearance‘ ohne AD\./.test(f)))

@@ -471,7 +471,10 @@ Gemessene bzw. belegte Eigenheiten mit Quelle; sie gelten für alle Apps, die Pr
   ankommt (gemessen rund 200 ms). Ein Zeitgeber, der in dieser Lücke läuft, sieht die neue Größe, die App hat aber noch nicht umgebaut. ui.js
   übernimmt als ‚fertig gedreht‘ deshalb nur die mit `resize` gemeldete Größe (`keepMeldW`, `keepMeldH`); bis dahin bleibt das Gedächtnis für
   den obersten Eintrag gesperrt. Am Gerät nicht gemessen. Prüfung: Reiselogbuch `tests/ablauf-drehen-luecke.mjs` (hält `resize` zurück).
-- **Feste Elemente bekommen ihre neue Größe erst nach `resize` (iPad, Home-Bildschirm)** (R-8.1, Messung 28.11.2026, iPad Pro 2024, Safari 27.2, RLB-130 – `arbeit/RLB-130/`): Beim Drehen meldet Safari `resize` mit der neuen Fenstergröße, während feste Elemente (`position: fixed`, z. B. die Seitenleiste) noch die alte Höhe haben; die neue haben sie kurz danach (`visualViewport` meldet 4 ms später). Ein Rollstand, den die App im `resize` setzt, wird vom alten Rollweg gekürzt. Darum stellt die App die Liste noch einmal zurück, sobald die Leiste ihre neue Größe hat (`ResizeObserver`, solange gedreht wird). Ursache als Vermutung: Das Modell bildet beide Messungen genau nach. Safari-Modell `festNachResize`. Prüfung: Reiselogbuch `tests/ablauf-seitenleiste-drehen.mjs` (RLB-129/T-2 bis T-5 mit dem Modell).
+- **Ein Drehen meldet mehrere `resize`** (R-8.1, gemessen am iPhone 14.11.2026 – `arbeit/APD-129/messung-2026-11-14-2137.txt`): die `resize`
+  eines Drehens kamen über 326 ms verteilt; dazwischen kürzt der Browser Rollwege. Ein Rollen der Liste gilt deshalb bis 600 ms nach dem letzten
+  `resize` eines Drehens nicht als deines (ui.js, AD-Bean `scrollanchor`, `turning`). Prüfung: Reiselogbuch `tests/ablauf-seitenleiste-drehen.mjs`.
+- **Feste Elemente bekommen ihre neue Größe erst nach `resize` (iPad, Home-Bildschirm)** (R-8.1, Messung 28.11.2026, iPad Pro 2024, Safari 27.2, RLB-130 – `arbeit/RLB-130/`): Beim Drehen meldet Safari `resize` mit der neuen Fenstergröße, während feste Elemente (`position: fixed`, z. B. die Seitenleiste) noch die alte Höhe haben; die neue haben sie kurz danach (`visualViewport` meldet 4 ms später). Ein Rollstand, den die App im `resize` setzt, wird vom alten Rollweg gekürzt. Darum stellt die AD-Bean `scrollanchor` die Liste noch einmal zurück, sobald die Leiste ihre neue Größe hat (`ResizeObserver`, solange `turning` gilt). Ursache als Vermutung: Das Modell bildet beide Messungen genau nach. Safari-Modell `festNachResize`. Prüfung: Reiselogbuch `tests/ablauf-seitenleiste-drehen.mjs` (RLB-129/T-2 bis T-5 mit dem Modell).
 - **Verschiebung nach dem Drehen (iPhone, Home-Bildschirm):** quer → hoch meldet Safari kurz die ganze Bildschirmhöhe (874 statt 812), dann
   wieder 812, und lässt die Seite danach um die Statusleiste verschoben (`scrollY` und `visualViewport.offsetTop` 62) – ohne Tastatur, obwohl
   die Seite nicht rollen kann. Das Bild bleibt dabei unverschoben, Antippen trifft 62 px daneben; erst `scrollTo(0, 0)` bzw. ein Neuaufbau der
@@ -676,6 +679,7 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
 | `application` | Dienste | `AD.createApplication({ … })` | `name` (Pflicht) · `version` (Pflicht) · `built` (`''`, leer = ohne ‚erstellt am‘) · `requires` (Pflicht, benötigte AppDesign-Fassung) · `serviceWorker` (`'sw.js'`, `''` = keiner) | `loaded` · `outdated` | `launch()` · `versionItem()` | `mismatch` | R-10.3, R-1.5, R-1.13 | 11 |
 | `serviceworker` | Dienste | `AD.createServiceWorker({ … })` | `cache` (Pflicht, Name des Speichers mit der App-Version) · `fassung` (Pflicht, Pfad der eigenen Fassung) · `files` (Pflicht, eigene Dateien der App) | `timeout` (3000 ms) · `stored` (alle Dateien im Speicher) | – | – | R-1.5, R-10.3, R-1.13 | 11, 15.20 |
 | `searchfield` | Navigation und Suche | `AD.createSearchfield(root, …)` | `placeholder` (`'Suchen'`) · `navigator` (ein; aus = Listen-Form ohne Pfeile, die Eingabetaste schließt nur die Tastatur) · `hits` (`() => []`, Funktion → die markierten Treffer in Reihenfolge) · `row` (`''`, Selektor der Zeile, die beim Sprung unter die Suchzeile rollt; leer = der Treffer) · `offset` (`() => 0`, Höhe über dem Treffer, z. B. ein haftender Tabellenkopf) · `prefix` (`''`, Vorsilbe der ids) · `sourceItem` (`''`, Schaltfläche, die nach `dismiss()` den Fokus bekommt) · `scrollView` (`AD.scrollView`; `null` = die App rollt selbst) · `announcement` (Funktion → Text der Ansage, Standard ‚N Treffer‘ bzw. ‚Keine Treffer‘) · `text` (`''`, setzen ohne Ereignis, Sprung und Ansage) · `active` (aus, setzen ohne Ereignis, Rollen und Fokus) | `resultCount` · `highlightedResultIndex` · `words` | `html()` · `refresh()` · `present()` · `dismiss()` · `findNext()` · `findPrevious()` · `scrollToResult({ pause })` | `input` · `present` · `dismiss` | R-2.3, R-2.4, R-1.8, R-4.7, R-5.5, R-1.13 | 15.2, 15.4 |
+| `scrollanchor` | Navigation und Suche | `AD.createScrollanchor(list, …)` | `rows` (`'[data-id]'`, Selektor der Kacheln; ihr `data-id` ist der Schlüssel) · `current` (`'.current'`, Selektor des gewählten Eintrags) · `insetBottom` (`''`, Selektor eines festen Elements über dem unteren Rand der Liste, z. B. der Backup-Kachel; eine Kachel ist erst über seiner Oberkante ganz sichtbar) | `top` (oberster sichtbarer Eintrag `{ id, offset }`, `null` = keiner) · `turning` (gerade gedreht) | `hold(change)` · `restore()` · `reset()` · `reveal(row)` | – | R-7.1, R-8.1, R-1.13 | 15.4, 13 |
 
 ### 15.1 Schwebende Schaltfläche
 - **Apple:** [HIG – Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)
@@ -763,7 +767,8 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
 ### 15.4 Seitenleiste
 - **Apple:** [HIG – Sidebars](https://developer.apple.com/design/human-interface-guidelines/sidebars)
 - **Zweck:** zentrale Liste der App; im iPhone-Aufbau dieselbe als Startliste (15.17). **Technisch:** `#side`, Kacheln
-  `.side-row` in `.side-list`, Backup-Kachel `.side-foot`. Regeln R-7.1, R-7.2, R-8.1.
+  `.side-row` in `.side-list`, Backup-Kachel `.side-foot`; die Lage der Liste hält die AD-Bean `scrollanchor`
+  (Liste in 15). Regeln R-7.1, R-7.2, R-8.1.
 - **Aufbau:** Kopf: Überschrift (Title 3, fett, linksbündig) · Kapsel [plus | ellipsis] – im Mehr-Menü zuerst ‚Suchen‘ (nur, wenn es
   Einträge gibt), darunter ein Strich · runde Schaltfläche panel-left (ausblenden); unter der Überschrift klein und grau die Anzahl (‚5 Reiselogbücher‘); der
   Kopf bleibt oben stehen. Darunter die Einträge als **Kacheln** (wie auf dem iPhone): Titel fett, darunter grau Zeitraum ·
@@ -801,6 +806,15 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
   ausgeblendet bleibt ausgeblendet; technisch **ein einziger Zustand** für quer und hoch, den nur Tippen bzw. ein fertiges Wischen
   ändert (Schaltfläche panel-left bzw. Hereinwischen, R-7.5) – nie das Drehen und keine Zwischengrößen, die iOS beim
   Drehen meldet; Drehen während des Ziehens bricht es ab.
+- **Lage der Liste** (R-7.1, R-8.1; AD-Bean `scrollanchor`): Nach jedem Aufbau ruft die App `restore()`: die Liste steht, wo sie stand, und der
+  gewählte Eintrag rückt ganz ins Bild – nicht unter Kopf oder Backup-Kachel; bei großer Schrift genügt sein Anfang. `hold(change)` baut so um,
+  dass die Liste genau stehen bleibt, auch wenn der gewählte Eintrag außerhalb liegt (Einstellen abgebrochen, anderer Eintrag gelöscht, in
+  ‚Zuletzt gelöscht‘ wiederhergestellt oder endgültig gelöscht). `reset()` stellt die Liste beim nächsten Aufbau ganz nach oben (Suche ein/aus,
+  Eingabe in der Suche, ‚Zuletzt gelöscht‘ hin und zurück). **Drehen:** oben bleibt derselbe Eintrag im selben Abstand (`top`); kürzt der Browser
+  den Rollweg, bleibt dieser Eintrag ganz sichtbar, und die gemerkte Lage gilt weiter – zurück in der alten Lage steht oben wieder derselbe
+  Eintrag. Gemerkt wird nur, wohin du rollst bzw. die Bean bewusst rollt, nie was der Browser beim Drehen erzwingt (`turning`, 13). Die Kachel
+  eines offenen Menüs bzw. einer Sprechblase bleibt im Bild; hast du nach einem Drehen einen Eintrag gewählt, ohne zu rollen, bleibt er beim
+  nächsten Drehen im Bild. Vorbild der Kennung: CSS Scroll Anchoring (`overflow-anchor`), das Safari nicht kann.
 - **Mehr-Menü der Seitenleiste:** Suchen (nur mit Einträgen) · Strich · Backup erstellen (darunter grau „Letztes Backup erstellt
   am …“) · Backup laden · Abstand · Darstellung › (2) · Abstand · Messung starten (15.21) · durchgehender Strich · darunter ohne
   Leerzeilen grau die Versionszeile „<App> · Version X.Y.Z ·

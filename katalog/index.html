@@ -47,6 +47,9 @@
   .bk-kachel .t { flex: 1; min-width: 0; } .bk-kachel b { display: block; font-weight: 600; } .bk-kachel small { display: block; color: var(--muted); font-size: var(--t-subhead); }
   .bk-kachel > .ic { color: var(--th-line); }
   .bk-kachel.on { background: var(--sel-bg); box-shadow: inset 0 0 0 .5px var(--accent); }
+  /* Vorführung der Lage der Liste (scrollanchor, seit 5.10.0): eigener Rollbereich, der gewählte Eintrag wie in der Seitenleiste */
+  .bk-rollliste { max-height: 300px; overflow-y: auto; padding: 4px 16px; overscroll-behavior: contain; }
+  .bk-kachel.current { background: var(--sel-bg); box-shadow: inset 0 0 0 .5px var(--accent); } .bk-kachel.current small { color: inherit; }
   /* Seitenleiste: Symbol vor dem Namen wie in Einstellungen; geplante Beans grau, ohne Pfeil */
   .side-row .bk-sym { flex: none; width: calc(30px * var(--f-body)); height: calc(30px * var(--f-body)); border-radius: 8px; background: var(--accent-fill);
     color: #fff; display: flex; align-items: center; justify-content: center; }
@@ -85,6 +88,7 @@ function catalogBean(b) { BEANS.push(b); }
 <script src="application.js"></script>
 <script src="serviceworker.js"></script>
 <script src="searchfield.js"></script>
+<script src="scrollanchor.js"></script>
 <!-- Beans im Entwurf (Designrichtlinie 14, APD-149/J-1): je Datei entwurf/<name>.js eine Zeile <script src="entwurf/<name>.js"></script> hier, nach den
      gebauten Beans; eigener Code auf v5/, in der Seitenleiste unter ‚Entwurf‘, in keiner Fassung (checkKatalog, tests/doku.mjs). Seit 5.0.0 (APD-149)
      sind commands und presentation gebaut (v5/ui.js, presentation.js, commands.js) – zurzeit gibt es keinen Entwurf. -->
