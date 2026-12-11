@@ -595,7 +595,12 @@ process.exit(+(process.env.SCHEIN_ROT || 0));
     // tests/out/gruen-probe.json im App-Repo und kommt mit der nächsten Kopie (probe) zurück nach tests/out/gruen.json
     { const gp = (() => { try { return lies(p.k.app, 'tests/out/gruen-probe.json'); } catch { return null; } })();
       const rp = skript(p.k, {}, 'probe'), zurueck = (() => { try { return lies(p.probe, 'tests/out/gruen.json'); } catch { return null; } })();
+      // Abbruch (z. B. Neustart des Containers): die Kopie bleibt mit neueren grünen Ergebnissen liegen, gruen-probe.json fehlt oder ist älter – die nächste
+      // Kopie übernimmt die gruen.json der liegengebliebenen (sonst gingen die grünen Ergebnisse des abgebrochenen Laufs verloren)
+      writeFileSync(join(p.probe, 'tests', 'out', 'gruen.json'), '{"lauf":2}'); rmSync(join(p.k.app, 'tests', 'out', 'gruen-probe.json'), { force: true });
+      const ra = skript(p.k, {}, 'probe'), nachAbbruch = (() => { try { return lies(p.probe, 'tests/out/gruen.json'); } catch { return null; } })();
       skript(p.k, {}, 'probe', '--loeschen');
+      pruefe(ra.code === 0 && nachAbbruch === '{"lauf":2}', `APD-147/T-28 nach Abbruch: die liegengebliebene Kopie gibt ihre gruen.json an die neue weiter (in der neuen Kopie ${nachAbbruch})`);
       pruefe(l.argv?.includes('--gruen-uebernehmen') && /Grüne Ergebnisse übernommen \(.*\): Reiselogbuch \(Probe\): 0 übernommen/.test(t) && gp === '{"lauf":1}' &&
         rp.code === 0 && zurueck === gp && sauber(p),
         `APD-147/T-28 Probe-Prüflauf: --gruen-uebernehmen (${JSON.stringify(l.argv)}), ‚0 übernommen‘, gruen-probe.json ${gp}, in der nächsten Kopie ${zurueck}`); }

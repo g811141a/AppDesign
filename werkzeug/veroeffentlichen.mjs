@@ -367,7 +367,8 @@ function keepProbeGreen(a) {
 function createProbe(a, X) {
   const from = pfad(a.dir), dir = probeDir(a), to = pfad(dir), alt = appFassung(a);
   if (!alt) abbruch(`${a.titel}: AD_NEEDED fehlt in index.html – kein Probe-Prüflauf möglich`);
-  removeProbe(a);   // alte Kopie eines abgebrochenen Laufs
+  // alte Kopie eines abgebrochenen Laufs (z. B. Neustart des Containers): ihre grünen Ergebnisse zuerst sichern (APD-147/T-28 nach Abbruch), dann löschen
+  keepProbeGreen(a); removeProbe(a);
   // Arbeitsstand ohne .git und ohne ignorierte Dateien (tests/node_modules, tests/out); Bilder gehören zum Repo und kommen mit
   const files = execFileSync('git', ['-C', from, 'ls-files', '-z', '-co', '--exclude-standard'], { encoding: 'utf8', maxBuffer: 1e8 }).split('\0')
     .filter(f => f && existsSync(join(from, f)));
