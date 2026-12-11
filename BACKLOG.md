@@ -1,6 +1,6 @@
 # AppDesign – Backlog (allgemeine Themen)
 
-**Stand 10.12.2026** · Aktuelle Version: AppDesign 5.9.0
+**Stand 11.12.2026** · Aktuelle Version: AppDesign 5.9.0
 
 Allgemeine Themen, die alle Apps betreffen. App-Themen stehen im Backlog der jeweiligen App.
 Aufbau und Regeln wie in `README - Zusammenarbeit allgemein.md`, 0 Nr. 24 und 2.4.
@@ -41,6 +41,7 @@ Keine Punkte bereit.
 | APD-166 | 3 | **Vorlage: Kacheln mit ‚0 Treffer‘ in der Suche in allen** – die Liste der Vorlage filtert über Titel und alle Unterpunkte zusammen; passt ein Eintrag nur über den Titel oder stehen die Wörter in verschiedenen Unterpunkten, zeigt seine Kachel ‚0 Treffer‘. Das Reiselogbuch zeigt nur Kacheln mit mindestens 1 Treffer. Gefunden beim Bau von APD-142 Schritt 2 (Sitzung AppDesign 0030), ins Backlog: Nutzer 05.12.2026, im Fenster; Priorität vorläufig 3; AppDesign (Vorlage) | offen |
 | APD-167 | 2 | **Prüfung `ablauf-blatt (iPhone)` APD-151/M-9 wackelt in WebKit unter Last** – mit 4 Läufen gleichzeitig 1 von 5 rot (‚mehr als 60 px Sprung je Bild‘ beim Schließen der Tastatur), im Stand vor 5.7.0 0 von 4; im vollen Prüflauf 5.7.0 grün. Vermutung (nicht geprüft): unter Last fallen Bilder aus, dann trifft die feste Grenze je Bild. Vorschlag: den Sprung auf die Zeit zwischen den Bildern beziehen. Gefunden vom Hilfsagenten zu APD-157 (`arbeit/APD-157 0032 Bericht 5.7.0.md`), ins Backlog: Nutzer 10.12.2026, Sitzung AppDesign 0032, im Fenster; Priorität 2 (Nutzer 10.12.2026, Sitzung AppDesign 0033, im Fenster); allgemein (Prüfungen) | offen |
 | APD-168 | 2 | **Prüfung `ablauf-drehen-iphone` APD-129/M-12 wackelt in Chromium** – ‚Bild 1 Kopf 12 statt 10‘, auch allein und schon im Stand vor 5.7.0 (1 von 10); Ursache unklar, zuerst klären. Gefunden vom Hilfsagenten zu APD-157 (`arbeit/APD-157 0032 Bericht 5.7.0.md`), ins Backlog: Nutzer 10.12.2026, Sitzung AppDesign 0032, im Fenster; Priorität 2 (Nutzer 10.12.2026, Sitzung AppDesign 0033, im Fenster); Reiselogbuch (Prüfung) | offen |
+| APD-169 | 2 | **Prüfung `ablauf-fenster (Text 53)` APD-151/M-8 wackelt in WebKit unter Last** – im Probe-Prüflauf von AppDesign 5.9.0 (Reiselogbuch 3.66.0 mit Fassung 5.9.0) unter Last rot, allein grün: ‚iPhone quer hell · Text 53 · Tageserfassung, langer Inhalt: R-4.5 `#fPlace` steht bei offener Tastatur −4 px unter dem oberen Rand des Inhalts statt 25 px – es passt nicht ganz darüber (39–131 px, Tastatur ab 117 px)‘; 1 von 1 unter Last; Ursache unklar, zuerst klären (verwandt APD-161, APD-167). Ausgabe `ReiseLogBuch/tests/out/wackelt-ablauf-fenster-Text_53-webkit.txt`, Bericht `arbeit/APD-147 0036 Bericht 5.9.0.md`; ins Backlog: Nutzer 11.12.2026, Sitzung AppDesign 0036, im Fenster; Priorität 2; allgemein (Prüfungen) | offen |
 
 ## 3. Später
 
