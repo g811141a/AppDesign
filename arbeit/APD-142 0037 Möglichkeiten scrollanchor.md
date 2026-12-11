@@ -79,3 +79,8 @@ Gerät × Lage × Handlung × Daten; nach jeder Handlung die Grundregeln (`pruef
 1. Du wählst die Möglichkeit (Empfehlung a).
 2. Ich lege Schnittstelle und Wortlaut fest (Zeile der Liste in 15, Hinweise in 13 und 15.4) – Wortlaut alt und neu zur Freigabe (0 Nr. 29).
 3. Bau-Frage: AppDesign 5.10.0 mit Reiselogbuch 3.67.0, Stufe voll; Bau durch einen Hilfsagenten (Opus 5.5, Aufwand hoch, 2-h-Erinnerung).
+
+## 5. Entscheidung
+
+- **APD-142/J-8 (Nutzer 11.12.2026, Sitzung AppDesign 0037, im Fenster):** Möglichkeit **a** – eine AD-Bean `scrollanchor` für eine Liste, die App legt sie
+  an; die Vorlage nutzt sie auch. Nächster Schritt: Schnittstelle und Wortlaut (0 Nr. 29), dann Bau-Frage (0 Nr. 21).
