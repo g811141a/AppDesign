@@ -156,7 +156,7 @@ export function hauptprogramm(argv = process.argv.slice(2), env = process.env, a
   const opt = n => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : undefined; };
   const text = lagebild(sammle({ ad, datei: opt('--datei') || sitzungsdatei(env.CLAUDE_CODE_SESSION_ID), env, ohneNetz: argv.includes('--ohne-netz') }), { chat });
   if (argv.includes('--stdout')) { process.stdout.write(text); return 0; }
-  const ziel = new URL(`arbeit/Lagebild ${chat}.md`, ad);
+  const ziel = new URL('arbeit/' + `Lagebild ${chat}.md`, ad);
   writeFileSync(ziel, text);
   console.log(`✓ lagebild: ${fileURLToPath(ziel)} geschrieben${text.includes(WARN) ? ` – Auffälligkeiten: ${(text.split('## Auffälligkeiten')[1].match(/^- ⚠ .*$/gm) || []).length}` : ''}; Nutzungsgrenze und Schwelle aus get_session ergänzen`);
   return 0;
