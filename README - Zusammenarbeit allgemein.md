@@ -1,6 +1,6 @@
 # Zusammenarbeit allgemein
 
-**Version 3.24.0** · Stand 10.12.2026
+**Version 3.25.0** · Stand 10.12.2026
 
 Regeln für die Zusammenarbeit mit Claude bei allen Web-Apps für iPad und iPhone von g811141a. Die Datei liegt im Design-Repo **AppDesign**
 (g811141a/AppDesign); App-Eigenes steht in der `CLAUDE.md` des App-Repos. **Abschnitt 0 ist das Arbeitsmodell** (oben der Kasten ‚Immer‘ und ‚Jede
@@ -93,11 +93,14 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
    Inhalte der Zeichenketten und die Kommentare unverändert, sonst nur Doku und Versionsstellen, AppDesign unverändert) und die vorige
    Version voll geprüft wurde – dann die Grundprüfungen (Doku, Versionen, Texte) und alle Prüfungen, die den alten oder neuen Text
    enthalten, in Chromium und WebKit; sonst **voll** – **alle** (Chromium und WebKit, alle Ansichten, alle automatisch prüfbaren Regeln des
-   Katalogs). Das Skript schlägt die Stufe aus dem Unterschied vor, Claude nennt sie in der Bau-Frage (Nr. 21), im Zweifel voll.
+   Katalogs). **Grüne Ergebnisse gelten weiter:** Startet `los` dieselbe Version noch einmal (nach Rot oder Abbruch), läuft eine Prüfung
+   nicht neu, wenn sie in einem früheren Prüflauf dieser Version beim ersten Versuch grün war und ihre Prüfsumme gleich ist (Prüfdatei mit
+   allen geladenen Modulen, ausgelieferte Dateien der App, Fassung, `katalog/`, Playwright und Browser mit Revision); Wackler laufen immer
+   neu, der Bericht nennt die übernommenen Prüfungen. Das Skript schlägt die Stufe aus dem Unterschied vor, Claude nennt sie in der Bau-Frage (Nr. 21), im Zweifel voll.
    Geräte-Regeln des Katalogs kommen als Testfall (User) in den Usertest, wenn die Version sie betrifft. Hilfsagenten bzw. eigene Sitzungen
    arbeiten parallel, **wenn möglich und sinnvoll**. **Eine Bean wird einmal geprüft** (gilt, sobald APD-147 das Werkzeug dafür gebaut
    hat): Ihre Prüfungen laufen nur, wenn eine AppDesign-Version sie ändert, oder wenn die App eine falsche oder fehlende Reaktion von ihr
-   zeigt; der Prüflauf einer App-Version prüft das Ergebnis in der App. Prüfung: `lauf.mjs` (Selbsttest `tests/lauf-selbsttest.mjs`), Stufe
+   zeigt; der Prüflauf einer App-Version prüft das Ergebnis in der App. Prüfung: `lauf.mjs` (Selbsttest `tests/lauf-selbsttest.mjs`, für die übernommenen Ergebnisse mit Gegenprobe), Stufe
    und Meldepflicht `veroeffentlichen.mjs` (`los` merkt sich die Wackler, `vorbereiten` bricht ab, solange einer in keinem offenen Backlog-Punkt
    steht – nur im selben Container, sonst Selbstkontrolle; Selbsttest `werkzeug/veroeffentlichen-selbsttest.mjs`), Stellen der Gegenproben `doku.mjs` – `checkGegenproben` (jede
    Stelle genau einmal im Arbeitsstand (heute `v5/`), Gegenprobe `--gegenprobe schema`).

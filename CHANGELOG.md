@@ -3,6 +3,38 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.9.0 – 10.12.2026
+
+AppDesign 5.9.0 · Designrichtlinie allgemein 5.9.0 · Zusammenarbeit allgemein 3.25.0 · Reiselogbuch 3.66.0 (Fassung 5.8.0)
+
+Nebenversion nur für AppDesign: APD-147 B. Das Reiselogbuch bleibt auf 3.66.0 mit Fassung 5.8.0. Entscheidung (B Variante a, E zurückgestellt, kein Ausmustern)
+10.12.2026, Sitzung AppDesign 0036, im Fenster – `arbeit/APD-147 0036 Entscheidung B E Ausmustern.md`; Wortlaut APD-147/W-6 und W-7 freigegeben – `arbeit/APD-147 0036 B Wortlaut.md`;
+Möglichkeit 1 ‚Lesespur‘ mit Testfall-Liste APD-147/T-13 bis T-28 gewählt – `arbeit/APD-147 0036 B Möglichkeiten und Testfall-Liste.md`; Bau-Frage mit Ja beantwortet
+(‚nur AppDesign, Prüflauf voll, Probe-Prüflauf‘); gebaut in Sitzung AppDesign 0036 mit einem Hilfsagenten – `arbeit/APD-147 0036 Stand Hilfsagenten.md`.
+
+**APD-147 B – grüne Ergebnisse innerhalb einer Version wiederverwenden**
+
+- **`tests/read-trace.mjs` (neu):** Vorlademodul, das `lauf.mjs` jedem Prüfprozess über `NODE_OPTIONS=--import` mitgibt (gilt auch für Node-Kindprozesse). Es zeichnet jede
+  gelesene Datei auf: Modul-Importe (`module.registerHooks`: import, import(), require, auch über createRequire), `readFileSync`, `readFile`, `promises.readFile`,
+  `createReadStream`, `openSync`/`promises.open` zum Lesen, gelistete Ordner (Namensliste); selbst geschriebene Dateien und `tests/out/` bleiben aus der Prüfsumme.
+- **`tests/lauf.mjs`:** je Lauf eine Prüfsumme über die Lesespur, die Prüfdatei, die ausgelieferten Dateien der App (Hauptordner ohne `*.md`, `.*`, `_*`, Unterordner ohne
+  `tests/`), die ganze Fassung aus `AD_NEEDED`, `katalog/` und den Arbeitsstand `v5/` (lädt `katalog/index.html` im Browser), Playwright- und playwright-core-Version,
+  Browser-Revision, Schlüssel und Umgebung des Teils; Version = `APP_VERSION`, `AD_NEEDED`, `AD_VERSION`. Ablage `tests/out/gruen.json`, sofort nach jedem grünen Lauf (ein
+  Abbruch verliert nichts); nur beim ersten Versuch grüne Läufe, Wackler und rote fliegen heraus, Einträge einer anderen Version beim Start. Mit `--gruen-uebernehmen` startet ein
+  Lauf mit gleicher Prüfsumme nicht neu: ‚= übernommen: … (grün am …)‘, Schlusszeile ‚davon N übernommen‘, Liste in `tests/out/uebernommen.json`. Nie übernommen: Vorlauf,
+  Gegenproben, Wackler, rote, andere Version. Nicht in der Lesespur: Dateien, die der Browser selbst lädt (dafür App, Fassung, `katalog/`, `v5/` immer in der Summe),
+  `node_modules` (dafür die Versionen), Programme außer Node (betrifft nur `doku-regeln` im Vorlauf, der immer läuft).
+- **`werkzeug/veroeffentlichen.mjs`:** `los` gibt `--gruen-uebernehmen` an `tests/alle.mjs` – im App-Repo, im Probe-Prüflauf und mit Stufe Text – und nennt ‚Grüne Ergebnisse
+  übernommen (…): <App>: N übernommen‘. Die Kopie des Probe-Prüflaufs wird gelöscht; ihre `gruen.json` liegt danach als `tests/out/gruen-probe.json` im App-Repo (von Git
+  ignoriert) und kommt mit der nächsten Kopie zurück (sonst könnte der Probe-Prüflauf nie etwas übernehmen – über die Testfall-Liste hinaus, vom Hilfsagenten ergänzt). Bleibt eine Kopie nach einem Abbruch liegen (z. B. Neustart des Containers), sichert `los` ihre `gruen.json` vor dem Löschen – Lücke beim ersten `los` von 5.9.0 gefunden (Container-Neustart nach 89 grünen Läufen des Probe-Prüflaufs), behoben mit Gegenprobe (APD-147/T-28 ‚nach Abbruch‘ ohne Korrektur rot).
+- **Prüfungen:** `tests/lauf-selbsttest.mjs` – APD-147/T-13 bis T-27 mit Schein-Tests, Gegenprobe `PRUEF_LESESPUR_AUS=1` (APD-147/T-15 und T-16 werden dann fälschlich
+  übernommen → rot), vom Selbsttest selbst ausgeführt; `werkzeug/veroeffentlichen-selbsttest.mjs` – APD-147/T-28 (los, Stufe Text, Probe-Prüflauf mit `gruen-probe.json`, liegengebliebene Kopie nach Abbruch),
+  APD-128/M-16 auf den neuen Schalter angepasst.
+- **Zusammenarbeit allgemein 3.25.0:** 0 Nr. 2 ‚Grüne Ergebnisse gelten weiter‘ (APD-147/W-6), Prüfung `lauf.mjs` mit Gegenprobe (APD-147/W-7).
+- AD-Bean: keine, weil nur Werkzeuge, Prüfungen und die Zusammenarbeit geändert werden (`ui.js` und `design.css` nur mit den Versionsstellen).
+
+Kein Usertest: keine neue App-Version.
+
 ## 5.8.0 – 10.12.2026
 
 AppDesign 5.8.0 · Designrichtlinie allgemein 5.8.0 · Zusammenarbeit allgemein 3.24.0 · Reiselogbuch 3.66.0 (Fassung 5.8.0)

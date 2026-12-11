@@ -24,25 +24,105 @@
 // Schalter: --alle (trotz Fehler weiter, am Ende alle roten) · --browser chromium,webkit · --nur name,name ·
 // --gegenprobe [grundregeln | bedienung | schema | begriffe | backlog | text | masse | pruefseite | schnittstelle | presentation | version | offline] (jeder Test muss rot werden; zusammen mit --alle; bedienung seit 4.35.0: je eingeschleustem
 // Fehler der Bedienungshilfen ein Lauf der Prüfung ‚bedienung‘ der App, genau die passende Meldung muss rot werden, APD-43 P2;
-// schema seit 4.36.0: je Fall APD-78/S-1 bis APD-78/S-10 ein Lauf der Doku-Prüfung der App mit genau dieser Verletzung; text seit 4.37.0: je eingeschleustem Fehler der Textgröße ein Lauf der Prüfung ‚text-regeln‘ der App, APD-43 Teil 2 P3) · --jobs N (Standard seit 5.7.0: höchstens Kerne − 1, mindestens 1 – APD-147/W-2; bis 5.6.0 so viele wie Kerne, APD-10 – unter Volllast mit 4 Läufen auf 4 Kernen meldete WebKit Fehlalarme, APD-157) · --zeit S (Zeitgrenze je Test, Standard 300) · --abdeckung (Test × Ansicht ausgeben). masse seit 4.51.0: je eingeschleustem Fehler der Maße und Stile (APD-40/A-1 bis APD-40/A-8) ein Lauf der Prüfung ‚hig‘ der App;
+// schema seit 4.36.0: je Fall APD-78/S-1 bis APD-78/S-10 ein Lauf der Doku-Prüfung der App mit genau dieser Verletzung; text seit 4.37.0: je eingeschleustem Fehler der Textgröße ein Lauf der Prüfung ‚text-regeln‘ der App, APD-43 Teil 2 P3) · --jobs N (Standard seit 5.7.0: höchstens Kerne − 1, mindestens 1 – APD-147/W-2; bis 5.6.0 so viele wie Kerne, APD-10 – unter Volllast mit 4 Läufen auf 4 Kernen meldete WebKit Fehlalarme, APD-157) · --zeit S (Zeitgrenze je Test, Standard 300) · --abdeckung (Test × Ansicht ausgeben) · --gruen-uebernehmen (seit 5.9.0, nur für los: grüne Läufe dieser Version übernehmen, APD-147 B). masse seit 4.51.0: je eingeschleustem Fehler der Maße und Stile (APD-40/A-1 bis APD-40/A-8) ein Lauf der Prüfung ‚hig‘ der App;
 // Rote Läufe (seit 5.8.0, APD-147 A, Testfall-Liste APD-147/T-1 bis T-9): ein roter Lauf unter Last (auch Zeitgrenze) läuft sofort allein – keine neuen Läufe,
 // die laufenden laufen zu Ende, dann der rote ohne Last, dann geht es weiter; grün = ‚⚠ wackelt‘ (gilt als grün, steht in der Schlusszeile, Liste in
 // tests/out/wackelt.json für veroeffentlichen.mjs), wieder rot = bestätigt rot; Abbruch erst ab dem dritten bestätigt roten Lauf (ohne --alle); nicht in der
 // Gegenprobe. Bis 5.7.0 (APD-85 Teil 1): Abbruch ab dem dritten roten unter Last, die übrigen roten erst am Ende einmal allein.
+// Seit 5.9.0 (APD-147 B, Testfall-Liste APD-147/T-13 bis T-27): grüne Ergebnisse gelten innerhalb einer Version weiter – jeder Lauf lädt die Lesespur
+// tests/read-trace.mjs (Vorlademodul, zeichnet jede gelesene Datei auf); die Prüfsumme je Lauf (Name, Teil, Browser, Umgebung des Teils) geht über die Dateien
+// der Spur, die ausgelieferten Dateien der App, die ganze Fassung, katalog/ und vN/ von AppDesign, Playwright-Version und Browser-Revision; Ablage
+// tests/out/gruen.json (nur Läufe, die beim ersten Versuch grün waren, sofort nach jedem). --gruen-uebernehmen (setzt nur los in werkzeug/veroeffentlichen.mjs):
+// ein Lauf mit gleicher Version und gleicher Prüfsumme startet nicht – ‚= übernommen: <Lauf> (grün am …)‘, Schlusszeile ‚davon N übernommen‘, Liste in
+// tests/out/uebernommen.json. Nie übernommen: Vorlauf, Gegenproben, Wackler, rote, andere Version.
 // Rückgabewert: 0 alles grün (auch mit Wacklern), 1 mindestens ein Test rot, 2 Browser fehlt (APD-5/B-8).
 import { spawn } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, realpathSync, rmSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { cpus } from 'node:os';
+import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GEGENPROBEN_BEDIENUNG, GEGENPROBEN_TEXT, GEGENPROBEN_MASSE } from './pruefe.mjs';
 import { GEGENPROBEN_SCHEMA, GEGENPROBEN_BEGRIFFE, GEGENPROBEN_BACKLOG } from './doku.mjs';
 import { GEGENPROBEN_PRUEFSEITE } from './pruefseite.mjs';
 import { GEGENPROBEN_SCHNITTSTELLE } from './schnittstelle.mjs';
 import { GEGENPROBEN_PRESENTATION } from './presentation.mjs';
-import { GEGENPROBEN_VERSION } from './version.mjs';
+import { GEGENPROBEN_VERSION, arbeitsOrdner } from './version.mjs';
 import { GEGENPROBEN_OFFLINE } from './offline.mjs';
 
 const mmss = ms => { const s = Math.round(ms / 1000); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+
+// ——— APD-147 B (seit 5.9.0, Möglichkeit 1 ‚Lesespur‘): grüne Ergebnisse innerhalb einer Version wiederverwenden ———
+// Lesespur: tests/read-trace.mjs (Vorlademodul über NODE_OPTIONS=--import, Spur je Lauf in tests/out/lesespur/<Lauf>.txt). PRUEF_LESESPUR_AUS=1 schaltet sie ab –
+// nur für die Gegenprobe im Selbsttest (dann müssen APD-147/T-15 und T-16 rot werden).
+const READ_TRACE = new URL('./read-trace.mjs', import.meta.url).href;
+// Rekursive, sortierte Dateiliste eines Ordners (ohne node_modules und versteckte Einträge); fehlt der Ordner: leer
+function listFiles(dir) {
+  let entries = []; try { entries = readdirSync(dir, { withFileTypes: true }); } catch { return []; }
+  return entries.filter(e => !e.name.startsWith('.') && e.name !== 'node_modules').sort((a, b) => a.name < b.name ? -1 : 1)
+    .flatMap(e => e.isDirectory() ? listFiles(join(dir, e.name)) : e.isFile() ? [join(dir, e.name)] : []);
+}
+// Ausgelieferte Dateien der App (immer in der Prüfsumme – der Browser lädt sie, die Lesespur sieht das nicht): alle Dateien im Hauptordner der App außer
+// Doku (*.md), versteckten (.*) und lokalen (_*, z. B. _alt.html für pixelvergleich.mjs), dazu alle Unterordner außer tests/, node_modules/ und versteckten.
+// Im Reiselogbuch: index.html, sw.js, manifest.json, icon-180.png, icon-512.png.
+function appFiles(root) {
+  let entries = []; try { entries = readdirSync(root, { withFileTypes: true }); } catch { return []; }
+  return entries.filter(e => !/^[._]/.test(e.name) && e.name !== 'tests' && e.name !== 'node_modules').sort((a, b) => a.name < b.name ? -1 : 1)
+    .flatMap(e => e.isDirectory() ? listFiles(join(root, e.name)) : e.isFile() && !/\.md$/i.test(e.name) ? [join(root, e.name)] : []);
+}
+const readText = f => { try { return readFileSync(f, 'utf8'); } catch { return ''; } };
+// AppDesign liegt neben der App (../AppDesign, auch für die Kopie des Probe-Prüflaufs); die Fassung nennt AD_NEEDED in index.html (R-10.3)
+function appContext(root) {
+  const html = readText(join(root, 'index.html')), ad = resolve(root, '..', 'AppDesign');
+  const app = html.match(/const APP_VERSION = '([^']+)'/)?.[1] || '–', fassung = html.match(/const AD_NEEDED = '([^']+)'/)?.[1] || '';
+  let work = ''; try { work = arbeitsOrdner(ad); } catch {}
+  if (!/^v\d+$/.test(work)) work = '';
+  const adVersion = (work && readText(join(ad, work, 'ui.js')).match(/const AD_VERSION = '([^']+)'/)?.[1]) || '–';
+  return { ad, fassung, work, version: `App ${app} · Fassung ${fassung || '–'} · AppDesign ${adVersion}` };
+}
+// Playwright-Version (playwright und playwright-core, wie Node sie von tests/ aus findet) und Browser-Revision (Pfad des Browsers und sein Ziel nach
+// Auflösen der Verweise – die Prüfumgebung legt chromium-1194 als Verweis auf eine neuere Revision an)
+function playwrightVersion(root) {
+  let paths = []; try { paths = createRequire(join(root, 'tests', 'alle.mjs')).resolve.paths('playwright') || []; } catch {}
+  const v = name => { for (const p of paths) { const t = readText(join(p, name, 'package.json')); if (t) try { return JSON.parse(t).version; } catch {} } return 'fehlt'; };
+  return `playwright ${v('playwright')} · playwright-core ${v('playwright-core')}`;
+}
+function browserRevision(pw, br) {
+  try { const p = pw[br].executablePath(); let real = p; try { real = realpathSync(p); } catch {} return `${br} ${p} → ${real}`; } catch { return `${br} fehlt`; }
+}
+// Einträge in die Prüfsumme: Pfad (relativ zur App) und Inhalt; ein Eintrag mit / am Ende ist ein gelisteter Ordner (seine Namensliste)
+function hashEntries(h, root, entries) {
+  for (const e of entries) {
+    h.update(e + '\0');
+    try { h.update(e.endsWith('/') ? readdirSync(resolve(root, e)).sort().join('\n') : readFileSync(resolve(root, e))); } catch { h.update('\0fehlt'); }
+    h.update('\0');
+  }
+}
+// Summe über alles, was jeder Lauf der App braucht: ausgelieferte Dateien, ganze Fassung, katalog/ und der Arbeitsstand vN/ von AppDesign (katalog/index.html
+// lädt ../vN/ui.js und design.css im Browser – bean-katalog), Playwright-Version. Einmal je Aufruf von lauf (Stand beim Start).
+function baseSum(root, ctx) {
+  const rel = f => relative(root, f), dirs = [...(ctx.fassung ? [join(ctx.ad, 'fassung', ctx.fassung)] : []), join(ctx.ad, 'katalog'), ...(ctx.work ? [join(ctx.ad, ctx.work)] : [])];
+  const entries = [...appFiles(root).map(rel), ...dirs.flatMap(d => [rel(d) + '/', ...listFiles(d).map(rel)])];
+  const h = createHash('sha256'); h.update(playwrightVersion(root) + '\0'); hashEntries(h, root, entries);
+  return h.digest('hex');
+}
+// Dateien der Lesespur eines Laufs (relativ zur App, sortiert): gelesene Dateien und gelistete Ordner, ohne selbst geschriebene und ohne tests/out/;
+// die Prüfdatei immer dabei
+function traceEntries(root, file, name) {
+  const read = new Set([join(root, 'tests', `${name}.mjs`)]), dirs = new Set(), written = new Set(), out = join(root, 'tests', 'out');
+  for (const l of readText(file).split('\n')) { const p = l.slice(2); if (p) ({ r: read, d: dirs, w: written })[l[0]]?.add(p); }
+  const keep = p => !written.has(p) && p !== out && !p.startsWith(out + sep);
+  return [...new Set([...[...read].filter(keep).map(p => relative(root, p)), ...[...dirs].filter(keep).map(p => (relative(root, p) || '.') + '/')])].sort();
+}
+// Prüfsumme eines Laufs: Summe der App (baseSum), Schlüssel (Name, Teil, Browser), Umgebung des Teils, Browser-Revision, Dateien der Lesespur
+function runSum(root, base, j, rev, entries) {
+  const env = Object.fromEntries(Object.entries(j.env || {}).sort());
+  const h = createHash('sha256'); h.update([base, j.key, JSON.stringify(env), rev].join('\0') + '\0'); hashEntries(h, root, entries);
+  return h.digest('hex');
+}
+const greenDate = iso => { const d = new Date(iso), z = n => String(n).padStart(2, '0');
+  return isNaN(d) ? '?' : `${z(d.getDate())}.${z(d.getMonth() + 1)}.${d.getFullYear()} ${z(d.getHours())}:${z(d.getMinutes())}`; };
 
 export async function lauf({ dir, pw, tests, bedienung = 'ablauf-bedienung', text = 'text-regeln', doku = 'doku-regeln', masse = 'hig', schnittstelle = 'schnittstelle-regeln', pruefseite = 'bausteine-pruefseite', katalog = 'bean-katalog', version = 'version-regeln', offline = 'offline-regeln', vorlauf = [doku, version, schnittstelle], argv = process.argv.slice(2) }) {
   const arg = (n, d) => { const i = argv.indexOf(n); return i < 0 ? d : argv[i + 1]; };
@@ -146,12 +226,44 @@ export async function lauf({ dir, pw, tests, bedienung = 'ablauf-bedienung', tex
 
   const start = Date.now(), laufend = new Set(), rot = [], wackelt = [], allein = [];
   const dateiName = j => `${j.name}${j.teil ? '-' + j.teil : ''}-${j.br}`.replace(/[^\wäöüÄÖÜß.-]+/g, '_');
+  // APD-147 B (seit 5.9.0, Zusammenarbeit 0 Nr. 2 ‚Grüne Ergebnisse gelten weiter‘, Testfall-Liste APD-147/T-13 bis T-27): tests/out/gruen.json – je Schlüssel
+  // (Name, Teil, Browser) die Prüfsumme, die Version (App, Fassung, AppDesign), die Zeit und die Dateien der Lesespur. Geschrieben in jedem Lauf ohne Gegenprobe,
+  // sofort nach jedem Lauf, der beim ersten Versuch grün war (ein Abbruch verliert nichts, APD-147/T-27); ein roter Lauf unter Last fällt sofort heraus – auch wenn er
+  // allein grün wird (Wackler, APD-147/T-21) –, Einträge einer anderen Version beim Start (T-20). Übernommen nur mit --gruen-uebernehmen (setzt nur
+  // werkzeug/veroeffentlichen.mjs in los, APD-147/T-24): ein Lauf startet nicht, wenn sein Eintrag dieselbe Version hat und die Prüfsumme über seine Dateien heute
+  // gleich ist. Nie übernommen: Vorlauf (APD-147/T-23), Gegenproben (T-25, gruen.json bleibt unverändert), --abdeckung (die Abdeckung käme sonst nicht zustande).
+  const total = vor.length + liste.length, reused = [], takeOver = argv.includes('--gruen-uebernehmen') && !gegenprobe && !abdeckung;
+  const traceOn = !gegenprobe && process.env.PRUEF_LESESPUR_AUS !== '1', traceDir = join(root, 'tests', 'out', 'lesespur'), greenFile = new URL('gruen.json', out);
+  const traceFile = j => join(traceDir, `${dateiName(j)}.txt`);
+  let ctx = null, base = '', green = {};
+  const saveGreen = () => writeFileSync(greenFile, JSON.stringify(green, null, 1));
+  if (!gegenprobe) {
+    ctx = appContext(root); base = baseSum(root, ctx);
+    try { green = JSON.parse(readFileSync(greenFile, 'utf8')) || {}; } catch {}
+    for (const k of Object.keys(green)) if (green[k]?.version !== ctx.version) delete green[k];
+    saveGreen(); mkdirSync(traceDir, { recursive: true });
+    if (takeOver) for (const j of [...liste]) {
+      const e = green[j.key];
+      if (!e || !Array.isArray(e.files) || e.sum !== runSum(root, base, j, browserRevision(pw, j.br), e.files)) continue;
+      reused.push({ j, time: e.time }); liste.splice(liste.indexOf(j), 1);
+    }
+  }
+  const noteGreen = j => {
+    const files = traceEntries(root, traceOn ? traceFile(j) : '', j.name);
+    green[j.key] = { sum: runSum(root, base, j, browserRevision(pw, j.br), files), version: ctx.version, time: new Date().toISOString(), files };
+    saveGreen();
+  };
+  const dropGreen = j => { if (green[j.key]) { delete green[j.key]; saveGreen(); } };
+  const noteReused = () => { if (!gegenprobe) writeFileSync(new URL('uebernommen.json', out), JSON.stringify(reused.map(r => r.j.label))); };
   let abbruch = false, next = 0, bestaetigt = 0, solo = null;
   const beende = c => { try { process.kill(-c.pid, 'SIGKILL'); } catch {} };
   // Ein Lauf als eigener Prozess; Zeitgrenze zählt wie rot (APD-85/W-8, APD-147/T-8).
   const starte = (j, bei) => {
     const t0 = Date.now(); let text = '';
-    const c = spawn(process.execPath, [`tests/${j.name}.mjs`], { cwd: root, detached: true, env: { ...process.env, PRUEF_BROWSER: j.br, ...(gegenprobe ? { PRUEF_GEGENPROBE: gegenprobe } : {}), ...j.env } });
+    // APD-147 B: die Lesespur über NODE_OPTIONS – so auch in Node-Kindprozessen der Prüfung (Playwright startet die Browser ohne Node)
+    if (!gegenprobe) rmSync(traceFile(j), { force: true });   // nie die Spur eines früheren Laufs lesen
+    const trace = traceOn ? { NODE_OPTIONS: `${process.env.NODE_OPTIONS ? process.env.NODE_OPTIONS + ' ' : ''}--import=${READ_TRACE}`, PRUEF_LESESPUR: traceFile(j) } : {};
+    const c = spawn(process.execPath, [`tests/${j.name}.mjs`], { cwd: root, detached: true, env: { ...process.env, ...trace, PRUEF_BROWSER: j.br, ...(gegenprobe ? { PRUEF_GEGENPROBE: gegenprobe } : {}), ...j.env } });
     c.stdout.on('data', d => text += d); c.stderr.on('data', d => text += d);
     const uhr = setTimeout(() => { text += `\n✗ Zeitgrenze ${zeit / 1000} s überschritten – Test abgebrochen`; beende(c); }, zeit);
     c.on('close', code => { clearTimeout(uhr); bei(c, code, text, Date.now() - t0); });
@@ -172,7 +284,7 @@ export async function lauf({ dir, pw, tests, bedienung = 'ablauf-bedienung', tex
       if (code === 0) { dauer[j.key] = ms; console.log(`✓ ${j.label}  ${mmss(ms)}`); continue; }
       console.log(`✗ ${j.label}  ${mmss(ms)}  (Rückgabewert ${code})`);
       writeFileSync(dauerDatei, JSON.stringify(dauer, null, 1));
-      if (!gegenprobe) writeFileSync(new URL('wackelt.json', out), '[]');
+      if (!gegenprobe) { writeFileSync(new URL('wackelt.json', out), '[]'); reused.length = 0; noteReused(); }
       const zeilen = text.trim().split('\n');
       console.log(`\n── ${j.label} ──\n${zeilen.slice(0, 60).join('\n')}`);
       console.log(`\nVorlauf rot: ${j.label} – Abbruch vor den übrigen ${liste.length} Läufen nach ${mmss(Date.now() - start)} (APD-135/Z-1)`);
@@ -180,6 +292,7 @@ export async function lauf({ dir, pw, tests, bedienung = 'ablauf-bedienung', tex
     }
     console.log('');
   }
+  if (reused.length) console.log(`${reused.map(({ j, time }) => `= übernommen: ${j.label} (grün am ${greenDate(time)})`).join('\n')}${liste.length ? '\n' : ''}`);
   await new Promise(fertig => {
     const weiter = () => {
       if (solo) return;   // eine Wiederholung läuft – wirklich allein
@@ -211,10 +324,10 @@ export async function lauf({ dir, pw, tests, bedienung = 'ablauf-bedienung', tex
         const j = liste[next++];
         laufend.add(starte(j, (c, code, text, ms) => {
           laufend.delete(c);
-          if (code === 0) { dauer[j.key] = ms; console.log(`✓ ${j.label}  ${mmss(ms)}`); }
+          if (code === 0) { dauer[j.key] = ms; console.log(`✓ ${j.label}  ${mmss(ms)}`); if (!gegenprobe) noteGreen(j); }
           else if (gegenprobe) { rot.push({ j, text, code }); console.log(`✗ ${j.label}  ${mmss(ms)}  (Rückgabewert ${code})`); }
           else {
-            allein.push({ j, text, code });
+            dropGreen(j); allein.push({ j, text, code });
             console.log(`✗ ${j.label}  ${mmss(ms)}  (Rückgabewert ${code}) – rot unter Last: keine neuen Läufe, dann allein wiederholen`);
           }
           weiter();
@@ -228,6 +341,7 @@ export async function lauf({ dir, pw, tests, bedienung = 'ablauf-bedienung', tex
   writeFileSync(dauerDatei, JSON.stringify(dauer, null, 1));
   // APD-85/W-11: die Wackler für die Zusammenfassung des Veröffentlichungs-Skripts
   if (!gegenprobe) writeFileSync(new URL('wackelt.json', out), JSON.stringify(wackelt.map(j => j.label)));
+  noteReused();   // APD-147 B: die übernommenen für die Zusammenfassung von veroeffentlichen.mjs
 
   const zeitGesamt = mmss(Date.now() - start);
   if (abdeckung) {
@@ -256,9 +370,9 @@ export async function lauf({ dir, pw, tests, bedienung = 'ablauf-bedienung', tex
     }
     const offen = liste.length - next;
     const w = wackelt.length ? ` · ${wackelt.length} wackelt: ${wackelt.map(j => `${j.label} (Ausgabe: ${j.datei})`).join(', ')}` : '';
-    console.log(`\n${rot.length} Test(s) rot nach ${zeitGesamt}${abbruch && offen ? ` – ${offen} nicht mehr gestartet` : ''}${abbruch ? ` (Abbruch ab dem ${GRENZE}. bestätigt roten Lauf; alle sehen: --alle)` : ''}${w}`);
+    console.log(`\n${rot.length} Test(s) rot nach ${zeitGesamt}${abbruch && offen ? ` – ${offen} nicht mehr gestartet` : ''}${abbruch ? ` (Abbruch ab dem ${GRENZE}. bestätigt roten Lauf; alle sehen: --alle)` : ''}${w}${reused.length ? ` · davon ${reused.length} übernommen` : ''}`);
     return 1;
   }
-  console.log(`\nAlle ${vor.length + liste.length} Läufe grün in ${zeitGesamt}${wackelt.length ? ` – davon ${wackelt.length} wackelt: ${wackelt.map(j => `${j.label} (Ausgabe: ${j.datei})`).join(', ')}` : ''}`);
+  console.log(`\nAlle ${total} Läufe grün in ${zeitGesamt}${reused.length ? ` – davon ${reused.length} übernommen` : ''}${wackelt.length ? ` – davon ${wackelt.length} wackelt: ${wackelt.map(j => `${j.label} (Ausgabe: ${j.datei})`).join(', ')}` : ''}`);
   return 0;
 }

@@ -5,6 +5,7 @@ Regelnummern (R-01 bis R-52) stehen hier und in der Zuordnung des Katalogs (17).
 
 | Version | Datum | Art | Inhalt |
 |---|---|---|---|
+| 5.9.0 | 10.12.2026 | Neben | Keine Regeländerung – nur die Version (AppDesign 5.9.0: APD-147 B – grüne Ergebnisse innerhalb einer Version wiederverwenden, Lesespur in `tests/lauf.mjs`, Schalter in `werkzeug/veroeffentlichen.mjs`; Zusammenarbeit allgemein 3.25.0). |
 | 5.8.0 | 10.12.2026 | Neben | Keine Regeländerung – nur die Version (AppDesign 5.8.0: APD-147 A – rote Läufe sofort allein, Meldepflicht für Wackler in `tests/lauf.mjs` und `werkzeug/veroeffentlichen.mjs`; Zusammenarbeit allgemein 3.24.0). |
 | 5.7.0 | 10.12.2026 | Neben | Keine Regeländerung – nur die Version (AppDesign 5.7.0: APD-157 Warten auf den Zustand in den Prüfungen, APD-147/W-2 und W-4 in `tests/lauf.mjs` und `werkzeug/veroeffentlichen.mjs`; Zusammenarbeit allgemein 3.23.0). |
 | 5.6.0 | 05.12.2026 | Neben | Neue AD-Bean `searchfield` (APD-142 Schritt 2, Wortlaut APD-142/W-1 bis W-5): Zeile `searchfield` in der Liste der AD-Beans (15); 15.2 ‚Technisch‘ – die Bean, zwei Exemplare, nach oben rollen und Fokus auf ‚Mehr‘; 15.4 ‚Suche in der Liste‘ – Bean mit `navigator: false`; 15.5 – Treffer-Pfeile `.ad-searchfield-navigator`; R-2.3 Prüfung zusätzlich `pruefseite.mjs` |

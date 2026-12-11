@@ -2186,3 +2186,34 @@ e52db60c7cf9d709b82be55d40c2e24aaff05905ef528c85b5922ad2caf10ec4  5.8.0/tests/st
 9a31cdb45bab264bca58712361df8efbe6c20ab6ecf35c7e67a365d24d701ca2  5.8.0/tests/version.mjs
 01759d7023e5ad4757e01fa2db3ed015c20b3b07b37ca920dfaf0040c00cf06f  5.8.0/ui.js
 0a1badcdefa5285a79443b6975849ff92c1a9415a9fc91a13782b96f5f793e1a  5.8.0/vorlage/index.html
+bae43a6d88447a62d8dd37d983f60d56f69dc57ef70b2e62e6bed6e9cef7b0f1  5.9.0/design.css
+fbbff1dbaf75991954e7585655329f02a847817cccd6deafbc466e91f704e1e4  5.9.0/README - Designrichtlinie allgemein.md
+822f0a0d0dc24facda7167bfd44c74c814b7ce3b6d82040e077e302bf22178b5  5.9.0/README - Zusammenarbeit allgemein.md
+4787b566364e1fa3cdf4078e934f9aed2a6442358c744edff43d347fc1db1069  5.9.0/schnittstelle.json
+ec09a737c25172a20d12e30ce68e32a97979a2eba0dc138794ba9d5f06fd5e18  5.9.0/serviceworker.js
+3d335fd88521e1d9347d33a1df720084e995818dfef656832cd26ee905abbf14  5.9.0/tests/abgleich.mjs
+f6f9568b9778054dfad96414dff49bc94d41847a613a1b34fa70f02a0d84fae8  5.9.0/tests/ablauf.mjs
+0db1ed4da0149e530c58bbd03def14c120ebe54a1f1c00c9c3289c5c819cdb97  5.9.0/tests/abspielen.mjs
+48d741a47a7bbfadd833b5e38475d91ebedff25f29b2dc0b4647beb74965e40f  5.9.0/tests/backup.mjs
+956bd65eeecb7804e79a4ee1d9e3f4f89cbaef6833ef716ec1e6e32b7669ce9c  5.9.0/tests/doku.mjs
+c66b29831a34ecc8468d54fbab70ac0b367a9849d35149c253d0cd8d994e1d6b  5.9.0/tests/hig.mjs
+0334ea26c3fe985b27dba78971fdbe9e42830eaea34bf6f94d8cfd541a0e53c3  5.9.0/tests/katalog.mjs
+dd34331d9b86ac13b7b1fd5423212f592839b2fed6271b2706ec3c91e62627f3  5.9.0/tests/kontextmenue.mjs
+f0e54b150e12448f856f8327fbd6f09c399218b6c0f04ba1412fd6813ccec062  5.9.0/tests/lauf-selbsttest.mjs
+9acff32b1ca2caebf0aad5af8630809bedef3db547f02eca6b7002af8bfb7164  5.9.0/tests/lauf.mjs
+a5c1e0114b478fef8e0638fadda51e80daa736089cfcd439caaf156bab744a4d  5.9.0/tests/messung.mjs
+972dd270a4e14115c1a86b76757c322eaeaaa377263de5b6aea8ea744eb736f8  5.9.0/tests/offline.mjs
+5e5dcd90444383a816b1eb2fca008f0a16ba1efcee6b015c8222555a3fdecbfa  5.9.0/tests/presentation.mjs
+daa44f3fef69607490351c3aa3cb3939d7de0abdcb7afa9cbea86654186be62a  5.9.0/tests/pruefe.mjs
+03e8f60396f4e314c45e90a34a7b6d058222484e1e679103c6f15ab7ceaebcaf  5.9.0/tests/pruefseite.mjs
+81f68b521011d3c11404d5e6090664bfa3390763718b5f1258e6242c179e5730  5.9.0/tests/read-trace.mjs
+98092ca827fa8b43c69abbdc1814cd3ca48c9b96e94583b14e8b60fe0ba69267  5.9.0/tests/README.md
+9a53f605c9e219b8e65451993520e175290548638c522b61679b5f9df42c29ce  5.9.0/tests/regelwaechter-faelle.json
+34493959e91a13be492d0f059e4b552adc5075e99fd9dcf05cce65a8a10158d0  5.9.0/tests/regelwaechter.mjs
+bb54ee911f3b27d7427fc6611e323a751420ac863c04982648ce35581368b89c  5.9.0/tests/safari.mjs
+87896935886a92342af056f2f22c8a3b007437adcd7bea86d1e85f1c1e7424f1  5.9.0/tests/schnittstelle-zerleger.mjs
+f737ed14bd72842ae1d16f440c02a93ff36c5d65fd92b19e0462a6587f87a6f6  5.9.0/tests/schnittstelle.mjs
+e52db60c7cf9d709b82be55d40c2e24aaff05905ef528c85b5922ad2caf10ec4  5.9.0/tests/start.mjs
+9a31cdb45bab264bca58712361df8efbe6c20ab6ecf35c7e67a365d24d701ca2  5.9.0/tests/version.mjs
+6b7cfecf535f7a99b8d805a2559e62bbec754b1d69fb0cf72daeaebd5be406ad  5.9.0/ui.js
+92a086fcb105a823aed2efde545adb9a4f19c1cd68694b29cfd24588c8cd07ef  5.9.0/vorlage/index.html
