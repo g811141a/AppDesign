@@ -15,7 +15,7 @@
 //                                           APD-135/F-1 bis F-10) ‚felder‘ (ablaufFelder);
 //                                           seit 5.6.0 (APD-142/Q-9, AD-Bean searchfield) ‚suche‘ (ablaufSuche);
 //                                           seit 5.10.0 (APD-142/T-10, AD-Bean scrollanchor) im Teil ‚werte‘ zusätzlich die Vorlage am iPad drehen (vorlageDrehen)
-//                                           seit 5.11.0 (APD-142/T-15, AD-Beans storage und backup) im Teil ‚werte‘ zusätzlich Backup der Vorlage (vorlageBackup)
+//                                           seit 5.11.0 (APD-142/T-35, AD-Beans storage und backup) im Teil ‚werte‘ zusätzlich Backup der Vorlage (vorlageBackup)
 // Gegenprobe (lauf.mjs --gegenprobe pruefseite): PRUEF_GEGENPROBE=pruefseite:<fall> schleust den Fehler eines Bausteins per Textersetzung in
 // ui.js ein (wie gleitenGegenprobe in ablauf.mjs); der Teil muss mit der Meldung dieses Bausteins rot werden (GEGENPROBEN_PRUEFSEITE).
 // Die Vorlage in der Fassung (fassung/X.Y.Z/vorlage/index.html) nennt ../fassung/X.Y.Z/… – geladen wird trotzdem nur, was p.route liefert.
@@ -76,11 +76,11 @@ export const GEGENPROBEN_PRUEFSEITE = { werte: {
   // seit 5.10.0 (APD-142/T-10): die AD-Bean scrollanchor rollt nach dem Drehen zum gewählten Eintrag (Stelle wie ROTATE_COUNTERCHECKS.springt, hig.mjs)
   drehen: fall('Drehen', 'scrollanchor rollt nach dem Drehen zum gewählten Eintrag statt oben denselben Eintrag zu halten',
     [['    topHold(l);\n    followInView(l);\n', '    { const c = l.querySelector(current); if (c) reveal(l, c); }\n    followInView(l);\n']], /R-8\.1 .*APD-142\/T-10 Vorlage, Liste gerollt/),
-  // seit 5.11.0 (APD-142/T-12, T-7, AD-Beans storage und backup): die Meldung ‚Speichern fehlgeschlagen‘ fehlt bzw. die Werte je Gerät bleiben beim Laden nicht
+  // seit 5.11.0 (APD-142/T-32, T-27, AD-Beans storage und backup): die Meldung ‚Speichern fehlgeschlagen‘ fehlt bzw. die Werte je Gerät bleiben beim Laden nicht
   speicher: fall('Speicher', 'storage.save meldet ‚Speichern fehlgeschlagen‘ nicht',
-    [["        inform('Speichern fehlgeschlagen', 'Der Speicher ist voll oder nicht verfügbar. Bitte ein Backup erstellen.');\n", '']], /APD-142\/T-12 .*Speichern fehlgeschlagen/),
+    [["        inform('Speichern fehlgeschlagen', 'Der Speicher ist voll oder nicht verfügbar. Bitte ein Backup erstellen.');\n", '']], /APD-142\/T-32 .*Speichern fehlgeschlagen/),
   geraet: fall('Backup', 'backup setzt die Werte je Gerät beim Laden nicht zurück',
-    [["      for (const [k, v] of [['lastBackup', lastBackup], ...eigene]) if (v === undefined) delete jetzt[k]; else jetzt[k] = v;\n", '']], /APD-142\/T-7 nach/),
+    [["      for (const [k, v] of [['lastBackup', lastBackup], ...eigene]) if (v === undefined) delete jetzt[k]; else jetzt[k] = v;\n", '']], /APD-142\/T-27 nach/),
   iconname: fall('Icons', 'ic(\'gibtsnicht\') im Code von ui.js', [["${ic('x')}</button></div>\n          <div class=\"mid\"><h3 id=\"msgTitel\">", "${ic('gibtsnicht')}</button></div>\n          <div class=\"mid\"><h3 id=\"msgTitel\">"]]),
 },
 // B-3.2 (APD-135/E-12): je Ablauf ein Fehler, der den alten Fehler nachbildet; derselbe muss auch die bisherige Prüfdatei der App rot machen
@@ -186,7 +186,7 @@ function uiText(fehler) {
 }
 
 // Mindestseite aus dem Text der Vorlage (APD-135/E-4): <head>, #dlg, #msg und ui.js bleiben, das Skript der App wird durch die Platzhalter
-// ersetzt, die ui.js braucht (render; seit 5.11.0 ohne db und save – ui.js liest die Darstellung aus der AD-Bean storage, ohne sie gilt ‚auto‘, W-1), und ein globales sync für checkSync – seit 4.66.0 ohne subAt (Standardwert `${sub}At`, APD-136 b2,
+// ersetzt, die ui.js braucht (render; seit 5.11.0 ohne db und save – ui.js liest die Darstellung aus der AD-Bean storage, ohne sie gilt ‚auto‘, APD-142/W-21), und ein globales sync für checkSync – seit 4.66.0 ohne subAt (Standardwert `${sub}At`, APD-136 b2,
 // APD-136/V-3; ohne Standardwert landen die Zeitpunkte der Unterpunkte unter ‚undefined‘ und der Abgleichbericht zeigt sie als Feld, R-9.4).
 // Fehlt #dlg oder #msg, wirft sie.
 export function mindestseiteHtml(vorlage = lies(VORLAGE)) {
@@ -406,16 +406,16 @@ async function vorlageDrehen(t, b) {
   }
 }
 
-// APD-142/T-15 (seit 5.11.0, AD-Beans storage und backup; Testfall-Liste arbeit/APD-142 0040 Möglichkeiten backup und storage.md Abschnitt 3): die Vorlage
+// APD-142/T-35 (seit 5.11.0, AD-Beans storage und backup; Testfall-Liste arbeit/APD-142 0040 Möglichkeiten backup und storage.md Abschnitt 3): die Vorlage
 // mit 3 Einträgen – Backup erstellen und laden wie im Reiselogbuch (checkBackup: Mehr-Menü, Fenster ‚Backup‘, Kachel weg, Abfrage, Abbrechen, unlesbare Datei;
 // Dateiname im Fenster am iPad quer), iPad quer und iPhone hoch. Am iPad quer vorher: der Satz zum Speicher im Mehr-Menü (noteItem, 15.4) und nach der Ausgabe
 // ‚HTML‘ die Erinnerung an ein Backup (Designrichtlinie 10, backup.remind) mit ‚Backup erstellen‘ – danach das Ergebnis im Kasten; nachher ‚Letztes Backup‘
-// bleibt beim Laden (APD-142/T-7) und Speicher voll (APD-142/T-12). Gegenproben werte:geraet und werte:speicher.
+// bleibt beim Laden (APD-142/T-27) und Speicher voll (APD-142/T-32). Gegenproben werte:geraet und werte:speicher.
 async function vorlageBackup(t, b) {
   for (const ansicht of ['iPad quer', 'iPhone hoch']) {
     const p = await t.seite(b, ansicht, { theme: 'light' });
     p.setDefaultTimeout(8000);
-    const wo = `APD-142/T-15 Vorlage ${ansicht}`, ipad = ansicht === 'iPad quer';
+    const wo = `APD-142/T-35 Vorlage ${ansicht}`, ipad = ansicht === 'iPad quer';
     try {
       const daten = datenNeutral(3);
       await vorlageStart(p, daten, null);
@@ -1157,7 +1157,7 @@ export async function pruefseite(pw, { out, teil = process.env.PRUEF_TEIL || 'we
     // bricht ein Schritt ab (z. B. mit eingeschleustem Fehler), bleiben die Meldungen bis dahin – der Abbruch ist selbst ein Fehler
     try { await vorlageAnsichten(t, b); } catch (e) { t.fehler('', `Vorlage: Ablauf bricht ab – ${e.message.split('\n')[0]}`); }
     try { await vorlageDrehen(t, b); } catch (e) { t.fehler('', `APD-142/T-10 Vorlage drehen: Ablauf bricht ab – ${e.message.split('\n')[0]}`); }   // seit 5.10.0
-    try { await vorlageBackup(t, b); } catch (e) { t.fehler('', `APD-142/T-15 Vorlage Backup: Ablauf bricht ab – ${e.message.split('\n')[0]}`); }   // seit 5.11.0
+    try { await vorlageBackup(t, b); } catch (e) { t.fehler('', `APD-142/T-35 Vorlage Backup: Ablauf bricht ab – ${e.message.split('\n')[0]}`); }   // seit 5.11.0
   } else if (ABLAEUFE[teil]) await ABLAEUFE[teil](t, b);
   else t.fehler('', `unbekannter Teil ‚${teil}‘ (werte, ${Object.keys(ABLAEUFE).join(', ')})`);
   await t.ende(b);

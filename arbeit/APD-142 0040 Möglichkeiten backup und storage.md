@@ -4,6 +4,9 @@
 `arbeit/APD-142 0022 Bestandsaufnahme.md` (B-15 bis B-19, B-83 bis B-86, Abschnitt 5 Schritt 4), Code Reiselogbuch 3.67.0 (`index.html`),
 `v5/ui.js` 5.10.0, `vorlage/index.html`, Designrichtlinie 15.19, R-9.1 bis R-9.4.
 
+
+> **Nummern (berichtigt in Sitzung 0040):** Die Testfall-Liste beginnt bei T-21 und die offenen Punkte des Wortlauts bei W-21, weil APD-142/T-1 bis T-11 (Liste 0037, `scrollanchor`) und APD-142/W-1 bis W-5 (0038) schon vergeben sind.
+
 ## 1. Ist-Stand (aus dem Code dieser Sitzung)
 
 - **`ui.js` hat heute nur Einzelteile ohne Bean:** `backupFileOf`, `backupLastText`, `backupToday`, `backupTileHtml`, `backupMenuEntries`, `readBackup`,
@@ -63,7 +66,7 @@
   - `index.html`: rund 130 Zeilen weg.
   - Vorlage: rund 55 Zeilen weg.
   - `ui.js`: rund 110 Zeilen dazu. Die heutigen Einzelteile wandern in die Beans; was andere Teile nutzen (`shareFiles`, `shareResultText`), bleibt.
-- **Neue Testfälle (automatisch):** 6 (Abschnitt 3: T-1, T-2, T-12, T-13, T-15, T-16). T-7, T-8 und T-14 erweitern vorhandene Prüfungen, die übrigen
+- **Neue Testfälle (automatisch):** 6 (Abschnitt 3: T-21, T-22, T-32, T-33, T-35, T-36). T-27, T-28 und T-34 erweitern vorhandene Prüfungen, die übrigen
   laufen unverändert.
 - **Voller Prüflauf:** rund 2–3 min länger (Schätzung: zwei Katalog-Prüfungen, Speicher voll, alter Schlüssel und die Backup-Prüfung der Vorlage in
   Chromium und WebKit).
@@ -98,28 +101,28 @@ Gerät × Lage × Handlung × Daten. Nach jeder Handlung gelten die Grundregeln 
 
 | Nr. | Gerät, Lage | Handlung | Daten | Prüfung |
 |---|---|---|---|---|
-| T-1 | – | Bean `storage` im Katalog ausprobieren: anlegen mit eigenem Schlüssel, `save`, neu laden, `replace`, `note` | 3 Einträge | **neu** `katalog.mjs` – `storageAusprobieren` |
-| T-2 | – | Bean `backup` im Katalog ausprobieren: Kachel, Menüeinträge, `create` (Fenster ✅), `open` (Abfrage) | 3 Einträge | **neu** `katalog.mjs` – `backupAusprobieren` |
-| T-3 | iPad quer und hoch, iPhone | Backup erstellen über Kachel und Mehr-Menü: Teilen, Fenster ✅ bzw. ⚠️ bei Abbruch, Kachel weg ohne Bewegung, Fokus auf ‚Mehr‘, ‚Letztes Backup …‘ | leer, viele | vorhanden AppDesign `backup.mjs` über ReiseLogBuch `backup-regeln.mjs`, `ablauf-backup-kachel.mjs` |
-| T-4 | iPad, iPhone | Backup-Erinnerung nach einer Ausgabe: Kasten im Hinweisfenster, ‚Backup erstellen‘ im Kasten, danach das Ergebnis statt der Erinnerung | viele | vorhanden `ablauf-p120.mjs` |
-| T-5 | iPad, iPhone | Backup laden: Abfrage mit Zeitpunkt, Gerät, neuer/älter; Abbrechen ändert nichts; unlesbare Datei ⚠️ | viele | vorhanden `backup.mjs` (`backup-regeln.mjs`) |
-| T-6 | iPad, iPhone | Abgleichen und Ersetzen mit Ergebnis und Abgleichbericht; Fälle 1–24 | viele | vorhanden `abgleich.mjs`, `ablauf-abgleich.mjs`, `ablauf-abgleich-faelle.mjs`, `ablauf-abgleich-ui.mjs` |
-| T-7 | iPad, iPhone | Werte je Gerät bleiben beim Laden: `lastBackup`, zuletzt verwendetes Reiselogbuch, Glas | viele | vorhanden: Glas `ablauf-glas.mjs`, zuletzt verwendetes Reiselogbuch `start-regeln.mjs` (RLB-88 S7, S8); **erweitert** `backup.mjs`: `lastBackup` bleibt nach Abgleichen und Ersetzen (dafür fand ich keine Prüfung) |
-| T-8 | iPad | Nach dem Laden: Abgleichen bleibt in der Ansicht, Ersetzen beginnt wie beim Start | viele | **erweitert** `backup-regeln.mjs` (dafür fand ich keine Prüfung) |
-| T-9 | iPad | Backup einer älteren Version mit ‚Ersetzen‘ laden | Datei `alt-3.59.3.json` | vorhanden `backup.mjs` – `checkBackupAlt` (APD-145/T-8) |
-| T-10 | iPad | ‚Änderungen verwerfen‘ nach automatischem Sichern stellt die Zeitstempel zurück (RLB-118), jetzt über `createSync.restoreStamps` | 1 Reiselogbuch | vorhanden `ablauf-verwerfen-abgleich.mjs` |
-| T-11 | iPad, iPhone | Sperre, ‚Zuletzt gelöscht‘, fremder Text im Backup | viele | vorhanden `ablauf-sperre.mjs`, `ablauf-zuletzt-geloescht.mjs`, `ablauf-fremdtext.mjs` |
-| T-12 | iPad | Speicher voll: `save` scheitert, Fenster ‚Speichern fehlgeschlagen‘ mit dem Text, Rückgabe `false`, Daten im Speicher unverändert | 1 Eintrag, `setItem` wirft `QuotaExceededError` | **neu** `backup.mjs` – `checkSpeicherVoll` (Gegenprobe: Meldung entfernt → rot) |
-| T-13 | iPad | Erster Start mit dem alten Schlüssel `reisetagebuch.v1`: Daten werden übernommen und unter `reiselogbuch.v1` gespeichert | 2 Reiselogbücher | **neu** `start-regeln.mjs` – alter Schlüssel (Gegenprobe: `formerKeys` leer → rot) |
-| T-14 | iPad | Dauerhafter Speicher: `persist()` wird beim Start genau einmal angefordert (nicht, wenn schon `persisted`); der Hinweis im Mehr-Menü folgt dem Ergebnis | `navigator.storage` nachgebildet | **erweitert** AppDesign `start.mjs` (Anforderung); Text vorhanden `ablauf-markierung-menues.mjs`, `ablauf-seitenleiste-kontextmenue.mjs` |
-| T-15 | iPad, iPhone | Vorlage: Backup erstellen und laden wie T-3 und T-5 | 3 Einträge | **neu** `pruefseite.mjs` ruft `checkBackup` für die Vorlage auf |
-| T-16 | – | Die App nutzt nur die Schnittstelle: kein `localStorage`, `readBackup`, `importFile`, `SYNC_STAMPS` in `index.html` und Vorlage; `ui.js` liest kein globales `db` und kein `save()` mehr | – | **neu** `schnittstelle.mjs` – `backupNurBean` (Gegenprobe: alter Block bleibt → rot); Liste ↔ `ui.js` ↔ Katalog `doku.mjs` – `checkBeans` (läuft ohnehin) |
-| T-17 | iPad, iPhone | Darstellung und Glas umschalten, neu laden: Wert bleibt (jetzt über `storage`) | – | vorhanden `ablauf-glas.mjs`, Darstellung in `ablauf-markierung-menues.mjs` |
+| T-21 | – | Bean `storage` im Katalog ausprobieren: anlegen mit eigenem Schlüssel, `save`, neu laden, `replace`, `note` | 3 Einträge | **neu** `katalog.mjs` – `storageAusprobieren` |
+| T-22 | – | Bean `backup` im Katalog ausprobieren: Kachel, Menüeinträge, `create` (Fenster ✅), `open` (Abfrage) | 3 Einträge | **neu** `katalog.mjs` – `backupAusprobieren` |
+| T-23 | iPad quer und hoch, iPhone | Backup erstellen über Kachel und Mehr-Menü: Teilen, Fenster ✅ bzw. ⚠️ bei Abbruch, Kachel weg ohne Bewegung, Fokus auf ‚Mehr‘, ‚Letztes Backup …‘ | leer, viele | vorhanden AppDesign `backup.mjs` über ReiseLogBuch `backup-regeln.mjs`, `ablauf-backup-kachel.mjs` |
+| T-24 | iPad, iPhone | Backup-Erinnerung nach einer Ausgabe: Kasten im Hinweisfenster, ‚Backup erstellen‘ im Kasten, danach das Ergebnis statt der Erinnerung | viele | vorhanden `ablauf-p120.mjs` |
+| T-25 | iPad, iPhone | Backup laden: Abfrage mit Zeitpunkt, Gerät, neuer/älter; Abbrechen ändert nichts; unlesbare Datei ⚠️ | viele | vorhanden `backup.mjs` (`backup-regeln.mjs`) |
+| T-26 | iPad, iPhone | Abgleichen und Ersetzen mit Ergebnis und Abgleichbericht; Fälle 1–24 | viele | vorhanden `abgleich.mjs`, `ablauf-abgleich.mjs`, `ablauf-abgleich-faelle.mjs`, `ablauf-abgleich-ui.mjs` |
+| T-27 | iPad, iPhone | Werte je Gerät bleiben beim Laden: `lastBackup`, zuletzt verwendetes Reiselogbuch, Glas | viele | vorhanden: Glas `ablauf-glas.mjs`, zuletzt verwendetes Reiselogbuch `start-regeln.mjs` (RLB-88 S7, S8); **erweitert** `backup.mjs`: `lastBackup` bleibt nach Abgleichen und Ersetzen (dafür fand ich keine Prüfung) |
+| T-28 | iPad | Nach dem Laden: Abgleichen bleibt in der Ansicht, Ersetzen beginnt wie beim Start | viele | **erweitert** `backup-regeln.mjs` (dafür fand ich keine Prüfung) |
+| T-29 | iPad | Backup einer älteren Version mit ‚Ersetzen‘ laden | Datei `alt-3.59.3.json` | vorhanden `backup.mjs` – `checkBackupAlt` (APD-145/T-8) |
+| T-30 | iPad | ‚Änderungen verwerfen‘ nach automatischem Sichern stellt die Zeitstempel zurück (RLB-118), jetzt über `createSync.restoreStamps` | 1 Reiselogbuch | vorhanden `ablauf-verwerfen-abgleich.mjs` |
+| T-31 | iPad, iPhone | Sperre, ‚Zuletzt gelöscht‘, fremder Text im Backup | viele | vorhanden `ablauf-sperre.mjs`, `ablauf-zuletzt-geloescht.mjs`, `ablauf-fremdtext.mjs` |
+| T-32 | iPad | Speicher voll: `save` scheitert, Fenster ‚Speichern fehlgeschlagen‘ mit dem Text, Rückgabe `false`, Daten im Speicher unverändert | 1 Eintrag, `setItem` wirft `QuotaExceededError` | **neu** `backup.mjs` – `checkSpeicherVoll` (Gegenprobe: Meldung entfernt → rot) |
+| T-33 | iPad | Erster Start mit dem alten Schlüssel `reisetagebuch.v1`: Daten werden übernommen und unter `reiselogbuch.v1` gespeichert | 2 Reiselogbücher | **neu** `start-regeln.mjs` – alter Schlüssel (Gegenprobe: `formerKeys` leer → rot) |
+| T-34 | iPad | Dauerhafter Speicher: `persist()` wird beim Start genau einmal angefordert (nicht, wenn schon `persisted`); der Hinweis im Mehr-Menü folgt dem Ergebnis | `navigator.storage` nachgebildet | **erweitert** AppDesign `start.mjs` (Anforderung); Text vorhanden `ablauf-markierung-menues.mjs`, `ablauf-seitenleiste-kontextmenue.mjs` |
+| T-35 | iPad, iPhone | Vorlage: Backup erstellen und laden wie T-23 und T-25 | 3 Einträge | **neu** `pruefseite.mjs` ruft `checkBackup` für die Vorlage auf |
+| T-36 | – | Die App nutzt nur die Schnittstelle: kein `localStorage`, `readBackup`, `importFile`, `SYNC_STAMPS` in `index.html` und Vorlage; `ui.js` liest kein globales `db` und kein `save()` mehr | – | **neu** `schnittstelle.mjs` – `backupNurBean` (Gegenprobe: alter Block bleibt → rot); Liste ↔ `ui.js` ↔ Katalog `doku.mjs` – `checkBeans` (läuft ohnehin) |
+| T-37 | iPad, iPhone | Darstellung und Glas umschalten, neu laden: Wert bleibt (jetzt über `storage`) | – | vorhanden `ablauf-glas.mjs`, Darstellung in `ablauf-markierung-menues.mjs` |
 
 - **Gegenprobe für die Beans:**
-  - Gerätewerte in `backup` nicht mehr zurückgesetzt → T-7 rot.
-  - `restoreStamps` ohne Wirkung → T-10 rot.
-  - Meldung in `storage.save` entfernt → T-12 rot.
+  - Gerätewerte in `backup` nicht mehr zurückgesetzt → T-27 rot.
+  - `restoreStamps` ohne Wirkung → T-30 rot.
+  - Meldung in `storage.save` entfernt → T-32 rot.
 - **Testfälle (User) am Gerät** (das kann nur das Gerät zeigen):
   - Backup über das Teilen-Menü in iCloud Drive sichern.
   - Das Backup am anderen Gerät mit ‚Abgleichen‘ laden.

@@ -104,7 +104,7 @@ const app = document.getElementById('app');
 const side = document.getElementById('side');
 const fab = document.getElementById('fab');
 
-// Nur die Darstellung wird gespeichert (R-1.2); sonst hat der Katalog keine Daten. Seit 5.11.0 über die AD-Bean storage (W-1: ui.js liest daraus Darstellung
+// Nur die Darstellung wird gespeichert (R-1.2); sonst hat der Katalog keine Daten. Seit 5.11.0 über die AD-Bean storage (APD-142/W-21: ui.js liest daraus Darstellung
 // und Glas); bis 5.10.0 stand unter adkatalog.v1 nur das Objekt settings – normalize übernimmt es.
 const store = AD.createStorage({ key: 'adkatalog.v1', title: 'der Bean-Katalog',
   normalize: d => { const n = d.settings && typeof d.settings === 'object' ? d : { settings: { ...d } }; n.settings = { appearance: 'auto', ...n.settings }; return n; } });

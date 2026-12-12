@@ -124,11 +124,11 @@ export async function backupLaden(page, { menu = '#sideMore', content, wahl = 'A
   for (let i = 0; i < 3 && await page.locator('#msg[open]').count(); i++) { await page.click('#msg [data-x]').catch(() => {}); await page.waitForTimeout(250); }
   return true;
 }
-// APD-142/T-7 (seit 5.11.0, R-9.2, 15.19 ‚Werte je Gerät‘): ‚Letztes Backup‘ gilt je Gerät – ein Backup mit einem anderen lastBackup ändert ihn weder mit
+// APD-142/T-27 (seit 5.11.0, R-9.2, 15.19 ‚Werte je Gerät‘): ‚Letztes Backup‘ gilt je Gerät – ein Backup mit einem anderen lastBackup ändert ihn weder mit
 // ‚Abgleichen‘ noch mit ‚Ersetzen‘ (der Speicher der App, schluessel). Gegenprobe pruefseite:geraet (die AD-Bean backup setzt die Werte je Gerät nicht zurück).
 //   t.liste(await checkBackupGeraet(p, { list: 'trips', schluessel: 'reiselogbuch.v1', where: t.ort }));
 export async function checkBackupGeraet(page, { menu = '#sideMore', list, schluessel, where = '' }) {
-  const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-9.2 APD-142/T-7 ${t}`);
+  const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-9.2 APD-142/T-27 ${t}`);
   const hier = new Date('2026-03-01T09:15:00').getTime(), dort = new Date('2026-02-01T18:40:00').getTime();
   // dieses Gerät: lastBackup = hier (über den Speicher, dann neu laden)
   await page.evaluate(([k, at]) => { const d = JSON.parse(localStorage.getItem(k) || '{}'); d.settings = { ...(d.settings || {}), lastBackup: at }; localStorage.setItem(k, JSON.stringify(d)); }, [schluessel, hier]);
@@ -142,13 +142,13 @@ export async function checkBackupGeraet(page, { menu = '#sideMore', list, schlue
   }
   return errors;
 }
-// APD-142/T-12 (seit 5.11.0, R-9.1, AD-Bean storage): Speicher voll – setItem wirft QuotaExceededError. AD.storage.save() gibt false zurück und zeigt das
+// APD-142/T-32 (seit 5.11.0, R-9.1, AD-Bean storage): Speicher voll – setItem wirft QuotaExceededError. AD.storage.save() gibt false zurück und zeigt das
 // Fenster ‚Speichern fehlgeschlagen‘ mit dem Text; ebenso eine Änderung über die Oberfläche (Mehr-Menü → Darstellung → Dunkel); der Speicher (schluessel)
 // bleibt unverändert. Danach gilt wieder die Darstellung ‚Automatisch‘. Gegenprobe pruefseite:speicher (Meldung in storage.save entfernt).
 //   t.liste(await checkSpeicherVoll(p, { schluessel: 'reiselogbuch.v1', where: t.ort }));
 export const SPEICHER_VOLL = { title: 'Speichern fehlgeschlagen', text: 'Der Speicher ist voll oder nicht verfügbar. Bitte ein Backup erstellen.' };
 export async function checkSpeicherVoll(page, { menu = '#sideMore', schluessel, where = '' }) {
-  const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-9.1 APD-142/T-12 ${t}`);
+  const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-9.1 APD-142/T-32 ${t}`);
   const meldung = async was => {
     await page.waitForSelector('#msg[open]', { timeout: 3000 }).catch(() => {});
     const m = await page.locator('#msg[open]').count() ? await page.locator('#msg').evaluate(d => ({ title: d.querySelector('h3')?.textContent || '', text: d.querySelector('.ad-alert-message')?.textContent || '' })) : null;

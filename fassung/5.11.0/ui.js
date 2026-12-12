@@ -576,7 +576,7 @@ const istAbbruch = e => e.key === 'Escape' || (e.metaKey && e.key === '.');
 /* ---------- Darstellung ---------- */
 
 // Wie Apple: die App folgt der Darstellung des iPads; im Mehr-Menü lässt sie sich übersteuern.
-// Seit 5.11.0 (APD-142 Schritt 4, W-1): Darstellung und Glas stehen in den Daten der AD-Bean storage – das eine Exemplar der Seite (AD.storage, unten
+// Seit 5.11.0 (APD-142 Schritt 4, APD-142/W-21): Darstellung und Glas stehen in den Daten der AD-Bean storage – das eine Exemplar der Seite (AD.storage, unten
 // im Abschnitt der Bean angelegt). Ohne storage (Prüfseite ohne App) gilt ‚auto‘, Glas ein, und nichts wird gespeichert.
 let storage = null;
 const pageStorage = () => storage;   // für createBackup (dort heißt die Eigenschaft ebenso storage)
@@ -1949,7 +1949,7 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
   // R-9.4: kleines Fenster nach dem Abgleichen; mit Schaltfläche zum Bericht, wenn es etwas zu berichten gibt.
   const showResult = (stats, savedAt, savedOn, title = 'Abgleichen') => inform(title, resultText(stats, savedAt, savedOn),
     worthReport(stats) ? { action: { label: 'Abgleichbericht anzeigen', icon: 'eye', run: () => openReport(stats, savedAt, savedOn) } } : {});
-  // Seit 5.11.0 (APD-142 Schritt 4, W-4, RLB-118): ‚Änderungen verwerfen‘ nach dem automatischen Sichern – stamps(item) merkt beim Öffnen die Zeitstempel
+  // Seit 5.11.0 (APD-142 Schritt 4, APD-142/W-24, RLB-118): ‚Änderungen verwerfen‘ nach dem automatischen Sichern – stamps(item) merkt beim Öffnen die Zeitstempel
   // eines Eintrags, restoreStamps(item, stamps) stellt sie wieder her (die App: storage.save(), restoreStamps, storage.save() – 15.18). Bis 5.10.0 kannte
   // die App dafür die inneren Felder (SYNC_STAMPS im Reiselogbuch).
   const STAMP_FIELDS = [subAt, 'metaAt', 'changedAt', 'changedOn'];
@@ -2157,12 +2157,12 @@ function createApplication({ name, version, built = '', requires, serviceWorker 
 // Seit 5.11.0 (APD-142 Schritt 4 mit APD-148, Möglichkeit a, Wortlaut arbeit/APD-142 0040 Wortlaut backup und storage.md, freigegeben APD-142/J-11): Laden
 // und Speichern der Daten der App im localStorage – bis Reiselogbuch 3.67.0 und zur Vorlage von 5.10.0 schrieb jede App load(), save(), db, lastSnap und die
 // Anforderung des dauerhaften Speichers selbst. Vorbild die Web-Plattform (Web Storage, navigator.storage; Bestandsaufnahme B-19). Ein Exemplar je Seite
-// (AD.storage): ui.js liest daraus Darstellung und Glas (W-1), die AD-Bean backup sichert und lädt seine Daten.
+// (AD.storage): ui.js liest daraus Darstellung und Glas (APD-142/W-21), die AD-Bean backup sichert und lädt seine Daten.
 //   - Laden: key, ohne key die früheren Schlüssel (formerKeys, in dieser Reihenfolge); unlesbar = leer; dann normalize der App. Beim Laden wird nichts
 //     geschrieben – unter key steht es mit dem ersten save().
-//   - data ist immer dasselbe Objekt (W-2): die App hält es als const db = store.data; replace(data) tauscht den Inhalt darin aus.
+//   - data ist immer dasselbe Objekt (APD-142/W-22): die App hält es als const db = store.data; replace(data) tauscht den Inhalt darin aus.
 //   - Mit sync (createSync) merkt sich die Bean den Stand beim Laden; save() stempelt jede Änderung (sync.stamp), replace(data) übernimmt einen Stand
-//     ohne neue Zeitstempel – übernommene Änderungen behalten Zeitpunkt und Gerät von drüben (W-3). Ohne sync speichert save() ohne Stempel.
+//     ohne neue Zeitstempel – übernommene Änderungen behalten Zeitpunkt und Gerät von drüben (APD-142/W-23). Ohne sync speichert save() ohne Stempel.
 //   - Beim Anlegen fordert die Bean einmal den dauerhaften Speicher an (navigator.storage.persist(), nicht, wenn er schon gewährt ist); das Ergebnis
 //     steht in persisted und im Satz zum Speicher (noteItem(), 15.4).
 // Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
@@ -2229,15 +2229,15 @@ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, 
 // Vorbild bei Apple, nach der Aufgabe benannt (Bestandsaufnahme B-84); Teilen-Menü und Dateien-App wie HIG ‚Activity views‘ und ‚File management‘.
 // Die Daten kommen aus der AD-Bean storage, Abfrage, Abgleich und Ergebnis aus createSync (15.18).
 //   - Kachel und Mehr-Menü (R-9.1): tileHtml() setzt die App in den Fuß der Seitenleiste bzw. Startliste – die Kachel steht nur, solange heute auf diesem
-//     Gerät noch kein Backup erstellt wurde und die Liste list nicht leer ist; ihre Schaltfläche (#hintBackup) bindet die Bean selbst (W-7).
+//     Gerät noch kein Backup erstellt wurde und die Liste list nicht leer ist; ihre Schaltfläche (#hintBackup) bindet die Bean selbst (APD-142/W-27).
 //     menuItems(anchor): ‚Backup erstellen‘ (darunter ‚Letztes Backup …‘, bei leerer Liste gesperrt) und ‚Backup laden‘.
 //   - create(anchor, { inBox }): Teilen-Menü (shareFiles); ‚Letztes Backup‘ (settings.lastBackup, je Gerät) zählt nur, wenn das Teilen abgeschlossen
 //     wurde – dann speichert die Bean und meldet change (die App baut die Liste neu); ohne inBox danach das Fenster ‚Backup‘. anchor bleibt bis dahin blau;
 //     ist anchor danach weg (die Kachel), geht der Fokus auf focus. → Text des Ergebnisses (für inBox).
 //   - remind(box): Erinnerung nach einer Ausgabe im Kasten box (AD-Bean notice, Designrichtlinie 10) mit ‚Backup erstellen‘ (#backupNow); danach steht dort
 //     das Ergebnis statt der Erinnerung.
-//   - open(anchor): eigene Dateiauswahl (W-5) → readBackup → normalize der AD-Bean storage → Abfrage (sync.ask) → Abgleichen (sync.merge) oder Ersetzen
-//     → storage.replace (ohne neue Zeitstempel) → Werte je Gerät zurück (W-8: lastBackup, Glas aus der Datei nur, wenn hier noch nicht gewählt, perDevice)
+//   - open(anchor): eigene Dateiauswahl (APD-142/W-25) → readBackup → normalize der AD-Bean storage → Abfrage (sync.ask) → Abgleichen (sync.merge) oder Ersetzen
+//     → storage.replace (ohne neue Zeitstempel) → Werte je Gerät zurück (APD-142/W-28: lastBackup, Glas aus der Datei nur, wenn hier noch nicht gewählt, perDevice)
 //     → Darstellung, das offene Fenster dlg zu → load ({ choice }) → Ergebnis (sync.showResult). anchor bleibt blau bis zum Ende, bei Abbrechen wird er
 //     frei; unlesbare Datei: Fenster ‚Backup laden‘ mit ⚠️ und dem Grund.
 // Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
@@ -2271,7 +2271,7 @@ function createBackup({ app, storage = null, sync, list, perDevice = [], focus =
       // Abfrage (R-9.2): Zeitpunkt und Gerät des Backups, neuer oder älter – Abgleichen · Ersetzen · Abbrechen
       const choice = await sync.ask(element(anchor), s.data, incoming, savedAt, savedOn);
       if (!choice) return sourcehighlight.release(anchor);
-      // Werte je Gerät (W-8): das letzte Backup und perDevice bleiben die dieses Geräts; Glas (seit 4.54.0, APD-120) aus der Datei nur, wenn hier noch
+      // Werte je Gerät (APD-142/W-28): das letzte Backup und perDevice bleiben die dieses Geräts; Glas (seit 4.54.0, APD-120) aus der Datei nur, wenn hier noch
       // nicht gewählt (Neuinstallation)
       const vorher = s.data.settings || {}, lastBackup = vorher.lastBackup, glas = vorher.glas, eigene = perDevice.map(k => [k, vorher[k]]);
       let stats = null, next = incoming;
@@ -2283,7 +2283,7 @@ function createBackup({ app, storage = null, sync, list, perDevice = [], focus =
       s.save();
       applyTheme();
       if (dlg.open) dlg.close();
-      // die App baut ihre Ansicht neu: Abgleichen bleibt in der aktuellen Ansicht, Ersetzen beginnt wie beim Start (W-6)
+      // die App baut ihre Ansicht neu: Abgleichen bleibt in der aktuellen Ansicht, Ersetzen beginnt wie beim Start (APD-142/W-26)
       melde('load', { choice });
       // R-9.4: Ergebnis mit Tabelle der Änderungen auf diesem Gerät (breites Fenster)
       if (stats) await sync.showResult(stats, savedAt, savedOn);
@@ -2328,7 +2328,7 @@ function createBackup({ app, storage = null, sync, list, perDevice = [], focus =
     },
     on(name, fn) { const h = hoerer[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
   };
-  // Die Schaltfläche der Kachel (#hintBackup, aus tileHtml) – ein Hörer am Dokument (W-7)
+  // Die Schaltfläche der Kachel (#hintBackup, aus tileHtml) – ein Hörer am Dokument (APD-142/W-27)
   document.addEventListener('click', e => { if (e.target.closest?.('#hintBackup')) bean.create('#hintBackup'); });
   return bean;
 }

@@ -20,13 +20,13 @@
 //       ResizeObserver auf #side, wer eine Liste .side-list baut, nutzt AD.createScrollanchor
 //   APD-142/T-11 (seit 5.10.0, Designrichtlinie 13, W-3) eine Erkennung des Drehens: die Grenze 150 px (Math.abs(innerHeight - …) > 150) steht genau einmal
 //       in ui.js (keepTurnedFrom) und nie in App und Vorlage; der Abschnitt der AD-Bean scrollanchor nutzt keepTurning() und hat keine eigene Grenze bzw. Zeit
-//   APD-142/T-16 (seit 5.11.0, R-1.13, AD-Beans storage und backup) App und Vorlage speichern und sichern nur über die Beans: kein localStorage, readBackup,
-//       importFile, SYNC_STAMPS im Code (backupNurBean); ui.js liest kein globales db und ruft kein globales save() mehr (keinGlobalesDb, W-1)
+//   APD-142/T-36 (seit 5.11.0, R-1.13, AD-Beans storage und backup) App und Vorlage speichern und sichern nur über die Beans: kein localStorage, readBackup,
+//       importFile, SYNC_STAMPS im Code (backupNurBean); ui.js liest kein globales db und ruft kein globales save() mehr (keinGlobalesDb, APD-142/W-21)
 // Gegenproben (PRUEF_GEGENPROBE=schnittstelle:<fall>, lauf.mjs --gegenprobe schnittstelle): global (window.openMenu bleibt global, APD-145/T-1),
 // fehlt (openMenu fehlt in AD, APD-145/T-2), ohneAD (ein Aufruf openMenu( ohne AD. in der App, APD-145/T-3), englisch (ein deutscher Name in der Liste,
 // APD-145/T-6), markCss (seit 5.6.0: mark { … } im Stil der App, APD-142/Q-11), scrollanchor (seit 5.10.0: eine Zeile des alten Blocks – sideTurning – in der
 // App, APD-142/T-9), drehen (seit 5.10.0: eine zweite 150-px-Grenze im Abschnitt der Bean scrollanchor, APD-142/T-11), backup (seit 5.11.0: eine Zeile
-// des alten Blocks – SYNC_STAMPS – in der App, APD-142/T-16), globaldb (seit 5.11.0: ui.js liest db.settings, APD-142/T-16).
+// des alten Blocks – SYNC_STAMPS – in der App, APD-142/T-36), globaldb (seit 5.11.0: ui.js liest db.settings, APD-142/T-36).
 // Dazu wie bisher (APD-135/E-1): eine Kopie der Vorlage mit setAppearance (innerer Name) muss rot werden – sonst meldet die Prüfung sich selbst.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -70,8 +70,8 @@ export const GEGENPROBEN_SCHNITTSTELLE = {
   markCss: { zeichen: /R-1\.13 APD-142\/Q-11 index\.html: eigenes CSS für mark/, was: 'eigenes mark-CSS in der App (APD-142/Q-11)' },   // seit 5.6.0
   scrollanchor: { zeichen: /R-1\.13 APD-142\/T-9 index\.html: .*sideTurning/, was: 'eine Zeile des alten Blocks (sideTurning) in der App (APD-142/T-9)' },   // seit 5.10.0
   drehen: { zeichen: /R-1\.13 APD-142\/T-11 ui\.js: .*150/, was: 'eine zweite 150-px-Grenze in der AD-Bean scrollanchor (APD-142/T-11)' },   // seit 5.10.0
-  backup: { zeichen: /R-1\.13 APD-142\/T-16 index\.html: .*SYNC_STAMPS/, was: 'eine Zeile des alten Blocks (SYNC_STAMPS) in der App (APD-142/T-16)' },   // seit 5.11.0
-  globaldb: { zeichen: /R-1\.13 APD-142\/T-16 ui\.js: .*db/, was: 'ui.js liest das globale db der App (APD-142/T-16)' },   // seit 5.11.0
+  backup: { zeichen: /R-1\.13 APD-142\/T-36 index\.html: .*SYNC_STAMPS/, was: 'eine Zeile des alten Blocks (SYNC_STAMPS) in der App (APD-142/T-36)' },   // seit 5.11.0
+  globaldb: { zeichen: /R-1\.13 APD-142\/T-36 ui\.js: .*db/, was: 'ui.js liest das globale db der App (APD-142/T-36)' },   // seit 5.11.0
 };
 const gpFall = () => (process.env.PRUEF_GEGENPROBE || '').match(/^schnittstelle:(\w+)$/)?.[1] || '';
 // Namen, die sw.js der App von AD nutzen darf (seit 5.5.0, APD-142/S-7): nur Anlegen der AD-Bean serviceworker
@@ -155,18 +155,18 @@ export function eineDrehErkennung(uiSrc) {
   return fehler;
 }
 
-// APD-142/T-16 (seit 5.11.0): Speichern und Backup nur über die AD-Beans storage und backup – Meldungen ‚R-1.13 APD-142/T-16 <name>: …‘
+// APD-142/T-36 (seit 5.11.0): Speichern und Backup nur über die AD-Beans storage und backup – Meldungen ‚R-1.13 APD-142/T-36 <name>: …‘
 export const SPEICHER_ALT = ['localStorage', 'readBackup', 'importFile', 'SYNC_STAMPS'];
 export function backupNurBean(name, src) {
   const code = ohneKommentare(src), alt = SPEICHER_ALT.filter(n => new RegExp(`\\b${n}\\b`).test(code));
-  return alt.length ? [`R-1.13 APD-142/T-16 ${name}: ${alt.join(', ')} – Speichern und Backup macht seit 5.11.0 die AD-Bean storage bzw. backup`] : [];
+  return alt.length ? [`R-1.13 APD-142/T-36 ${name}: ${alt.join(', ')} – Speichern und Backup macht seit 5.11.0 die AD-Bean storage bzw. backup`] : [];
 }
-// ui.js liest Darstellung und Glas aus AD.storage (W-1): kein globales db (db.…) und kein Aufruf save() ohne Objekt davor
+// ui.js liest Darstellung und Glas aus AD.storage (APD-142/W-21): kein globales db (db.…) und kein Aufruf save() ohne Objekt davor
 export function keinGlobalesDb(uiSrc) {
   const code = ohneKommentare(uiSrc).replace(/(['"`])(?:\\.|(?!\1)[^\\\n])*\1/g, "''"), f = [];
   if (/(?<![\w$.])db\s*\./.test(code)) f.push('liest das globale db der App (db.…) – Darstellung und Glas stehen seit 5.11.0 in AD.storage');
   if (/(?<![\w$.])save\(\s*\)(?!\s*\{)/.test(code)) f.push('ruft das globale save() der App – seit 5.11.0 AD.storage.save()');
-  return f.map(t => `R-1.13 APD-142/T-16 ui.js: ${t}`);
+  return f.map(t => `R-1.13 APD-142/T-36 ui.js: ${t}`);
 }
 
 // Nutzer von ui.js prüfen (APD-145/T-3, APD-145/T-4, APD-145/T-5, Code von APD-145/T-7). erlaubt: Namen nach AD.; uiN: Namen von ui.js (Deklarationen und alte Namen);
@@ -265,7 +265,7 @@ export async function checkSchnittstelle(appDir, {
   for (const n of new Set(uiDekl)) if (n in ALTE_NAMEN) fehler.push(`R-1.14 APD-145/T-7 ui.js: Bindung mit dem alten Namen ‚${n}‘ – heißt seit 5.0.0 ${ALTE_NAMEN[n]}`);
   fehler.push(...alteImText('ui.js', uiSrc));
   fehler.push(...eineDrehErkennung(uiSrc));   // APD-142/T-11 (seit 5.10.0)
-  fehler.push(...keinGlobalesDb(uiSrc));       // APD-142/T-16 (seit 5.11.0)
+  fehler.push(...keinGlobalesDb(uiSrc));       // APD-142/T-36 (seit 5.11.0)
   // APD-145/T-6: Namen englisch
   for (const n of alle) {
     const teile = n.replace(/([a-zäöüß])([A-ZÄÖÜ])/g, '$1 $2').toLowerCase().split(/[\s_]+/);
