@@ -109,13 +109,13 @@ async function storageAusprobieren(t, p) {
   const tippe = (sel, was) => t.schritt(p, `storage: ${was}`, async () => { await p.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center' }), sel); await p.click(sel); await p.waitForTimeout(200); });
   await tippe('#bkStDrei', 'Drei Einträge (replace)');
   let l = await lage();
-  E('replace – drei Einträge, gespeichert', [l.daten, l.gespeichert, l.prot.includes('replace – 3 Einträge')], ['Sydney · Uluru · Cairns', 3, true]);
+  E('replace – drei Einträge, gespeichert', [l.daten, l.gespeichert, l.prot.some(x => x.startsWith('replace – 3 Einträge'))], ['Sydney · Uluru · Cairns', 3, true]);
   await tippe('#bkStDazu', 'Eintrag dazu (save)');
   l = await lage();
-  E('save – vier Einträge gespeichert', [l.gespeichert, l.prot.includes('save – gespeichert')], [4, true]);
+  E('save – vier Einträge gespeichert', [l.gespeichert, l.prot.some(x => x.startsWith('save – gespeichert'))], [4, true]);
   await tippe('#bkStNeu', 'Neu anlegen');
   l = await lage();
-  E('neu angelegt – liest den Schlüssel wie beim Start', l.prot.includes('neu angelegt – 4 Einträge'), true);
+  E('neu angelegt – liest den Schlüssel wie beim Start', l.prot.some(x => x.startsWith('neu angelegt – 4 Einträge')), true);
   E('Satz zum Speicher (noteItem)', l.note, /^(Die Daten bleiben in Safari gespeichert, solange der Bean-Katalog auf dem Home-Bildschirm nicht entfernt wird\.|Safari kann die Daten bei Speichermangel löschen – bitte regelmäßig ein Backup erstellen\.)$/);
   E('AD.storage bleibt die des Katalogs (das erste Exemplar der Seite)', l.seite, 'adkatalog.v1');
 }
@@ -141,7 +141,7 @@ async function backupAusprobieren(t, p) {
   E('create – Fenster ‚Backup‘ mit ✅', l.msg && [l.msg.title, l.msg.text.startsWith('✅')], ['Backup', true]);
   await zu();
   l = await lage();
-  E('create – Kachel weg, Fokus auf ‚Mehr‘, change', [l.kachel, l.fokus, l.prot.includes('change')], [0, 'bkBuMehr', true]);
+  E('create – Kachel weg, Fokus auf ‚Mehr‘, change', [l.kachel, l.fokus, l.prot.some(x => x.startsWith('change'))], [0, 'bkBuMehr', true]);
   const datei = await p.evaluate(() => JSON.stringify({ ...JSON.parse(localStorage.getItem('adkatalog.backup.v1')), savedAt: Date.now() - 3600e3, savedOn: 'iPhone' }));
   await mitte('#bkBuMehr');
   await t.schritt(p, 'backup: ‚Backup laden‘ → Abfrage', async () => {
@@ -152,7 +152,7 @@ async function backupAusprobieren(t, p) {
   E('open – Abfrage mit Abgleichen und Ersetzen', await p.locator('.pop .tile button').allTextContents(), ['Abgleichen', 'Ersetzen'], 'R-9.2');
   await t.schritt(p, 'backup: Abgleichen', async () => { await p.locator('.pop .tile button', { hasText: 'Abgleichen' }).click(); await p.waitForTimeout(600); });
   l = await lage();
-  E('open – Ergebnis und load – merge', [l.msg?.title || '', l.prot.includes('load – merge')], ['Abgleichen', true], 'R-9.2');
+  E('open – Ergebnis und load – merge', [l.msg?.title || '', l.prot.some(x => x.startsWith('load – merge'))], ['Abgleichen', true], 'R-9.2');
   await zu();
   await mitte('#bkBuZurueck');
   await t.schritt(p, 'backup: Kachel zurück', async () => { await p.click('#bkBuZurueck'); await p.waitForTimeout(250); });

@@ -30,7 +30,7 @@
   readBackup, importFile; ui.js: globales db und save().
 
 ## Gerade dran
-- Prüfungen gegen den neuen Stand.
+- WebKit-Lauf (2 gleichzeitig) und Gegenproben von Hand (Kopie /home/user/gp, 1 gleichzeitig); danach bean-katalog Chromium noch einmal.
 
 ## Nächste Schritte
 - AppDesign doku, schnittstelle, katalog, backup, abgleich, pruefseite, start; RLB 19 Dateien + hig (Chromium und WebKit); Gegenproben von Hand
@@ -38,4 +38,12 @@
 - tests/README.md, README.md wo die geänderten Prüfungen beschrieben sind.
 
 ## Prüfungen (neuer Stand)
+- Vorlauf (RLB, Chromium): version-regeln, schnittstelle-regeln grün; doku-regeln 7 Fehler – nur Texte der Hauptsitzung (CHANGELOG /0, Wortlaut-Datei
+  T-1/T-2 ohne Elternnummer, Versionsgeschichte Designrichtlinie, backlog.mjs APD-142, APD-148). Dabei behoben: checkKatalog las Ereignisse mit Klammern
+  (`load` (`{ choice }`) → ‚choice‘) – jetzt ohneKlammern wie die anderen Spalten.
+- Chromium (werkzeug/out/neu1): alle grün – hig hell, dunkel, dunkel Text 53; ablauf-wischen iPad, iPhone, Zuletzt; ablauf-zuletzt-geloescht,
+  bausteine-pruefseite werte, start-regeln, backup-regeln, ablauf-abgleich, -abgleich-faelle, -abgleich-ui, -backup-kachel, -verwerfen-abgleich, -glas,
+  -fremdtext, -sperre, -p120 (alle 6 Teile), -markierung-menues, -seitenleiste-kontextmenue, -iphone, -jahre, -gesamt, -preis-km, -texte-ablaeufe,
+  regeln-ablauf, abgleich-regeln – außer bean-katalog (4 Fehler: Fehler der neuen Prüfung – Protokollzeile hat ‚ · Zusatz‘, includes statt startsWith;
+  behoben, Lauf folgt).
 - `node tests/schnittstelle.mjs ../ReiseLogBuch` (ohne Browser): alles in Ordnung; Gegenproben backup und globaldb rot wie erwartet.
