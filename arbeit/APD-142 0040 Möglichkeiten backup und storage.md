@@ -26,7 +26,8 @@
   - Dass `lastBackup` beim Laden bleibt und welche Ansicht nach dem Laden kommt, prüft nach meiner Suche niemand.
   - Für die Übernahme des alten Schlüssels `reisetagebuch.v1` gibt es keine Prüfung.
   - Ob `persist()` angefordert wird, prüft niemand (geprüft wird nur der Text des Hinweises).
-  - Den Backup-Ablauf der Vorlage prüft niemand: `tests/backup.mjs` nutzt nur das Reiselogbuch (`backup-regeln.mjs`).
+  - Den Backup-Ablauf der Vorlage prüft niemand: `tests/backup.mjs` nutzt nur das Reiselogbuch (`backup-regeln.mjs`); `pruefseite.mjs` prüft an der
+    Vorlage nur Bausteine (`backupFileOf`, `backupTileHtml`, `readBackup`), nicht den Ablauf (nachgetragen beim Wortlaut, Sitzung 0040).
 - **Verhalten bleibt gleich:** Schritt 4 ist ein Umzug ohne neues Verhalten (wie Schritt 2 und 3). Deshalb nur ein kurzer Apple-Abgleich:
   - 15.19 nennt die Vorbilder (HIG ‚Activity views‘ für das Teilen-Menü, ‚File management‘ für die Dateien-App).
   - Vorbild der Kennung `storage` ist die Web-Plattform (Web Storage, `navigator.storage`, Bestandsaufnahme B-19).
