@@ -50,6 +50,8 @@
   /* Vorführung der Lage der Liste (scrollanchor, seit 5.10.0): eigener Rollbereich, der gewählte Eintrag wie in der Seitenleiste */
   .bk-rollliste { max-height: 300px; overflow-y: auto; padding: 4px 16px; overscroll-behavior: contain; }
   .bk-kachel.current { background: var(--sel-bg); box-shadow: inset 0 0 0 .5px var(--accent); } .bk-kachel.current small { color: inherit; }
+  /* AD-Bean backup (seit 5.11.0): der Fuß aus tileHtml() unter ‚Ausprobieren‘ – die Kachel gelb wie in der Seitenleiste */
+  .bk-fuss { padding: 0 16px 12px; } .bk-fuss .bhint { margin: 0; padding: 12px 16px; border-radius: 22px; background: var(--focus); color: var(--ink); }
   /* Seitenleiste: Symbol vor dem Namen wie in Einstellungen; geplante Beans grau, ohne Pfeil */
   .side-row .bk-sym { flex: none; width: calc(30px * var(--f-body)); height: calc(30px * var(--f-body)); border-radius: 8px; background: var(--accent-fill);
     color: #fff; display: flex; align-items: center; justify-content: center; }
@@ -89,6 +91,8 @@ function catalogBean(b) { BEANS.push(b); }
 <script src="serviceworker.js"></script>
 <script src="searchfield.js"></script>
 <script src="scrollanchor.js"></script>
+<script src="storage.js"></script>
+<script src="backup.js"></script>
 <!-- Beans im Entwurf (Designrichtlinie 14, APD-149/J-1): je Datei entwurf/<name>.js eine Zeile <script src="entwurf/<name>.js"></script> hier, nach den
      gebauten Beans; eigener Code auf v5/, in der Seitenleiste unter ‚Entwurf‘, in keiner Fassung (checkKatalog, tests/doku.mjs). Seit 5.0.0 (APD-149)
      sind commands und presentation gebaut (v5/ui.js, presentation.js, commands.js) – zurzeit gibt es keinen Entwurf. -->
@@ -100,11 +104,10 @@ const app = document.getElementById('app');
 const side = document.getElementById('side');
 const fab = document.getElementById('fab');
 
-// Nur die Darstellung wird gespeichert (R-1.2); sonst hat der Katalog keine Daten.
-const STORAGE_KEY = 'adkatalog.v1';
-let db = { settings: { appearance: 'auto' } };
-try { Object.assign(db.settings, JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')); } catch (e) { /* Standard */ }
-function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db.settings)); } catch (e) { /* ohne Speicher */ } return true; }
+// Nur die Darstellung wird gespeichert (R-1.2); sonst hat der Katalog keine Daten. Seit 5.11.0 über die AD-Bean storage (W-1: ui.js liest daraus Darstellung
+// und Glas); bis 5.10.0 stand unter adkatalog.v1 nur das Objekt settings – normalize übernimmt es.
+const store = AD.createStorage({ key: 'adkatalog.v1', title: 'der Bean-Katalog',
+  normalize: d => { const n = d.settings && typeof d.settings === 'object' ? d : { settings: { ...d } }; n.settings = { appearance: 'auto', ...n.settings }; return n; } });
 
 /* ---------- Bereiche (Designrichtlinie 15) ---------- */
 

@@ -4,14 +4,17 @@
 //
 // Die App muss bereitstellen (Schnittstelle):
 //   <dialog id="dlg"></dialog> und <dialog id="msg"></dialog> im Dokument
-//   db.settings.appearance ('auto' | 'light' | 'dark'), save(), render()     – für Darstellung
+//   render()                                                                – nach dem Umschalten der Darstellung
 //   optional: function onDialogOpen()                                       – wird bei jedem openDialog aufgerufen
+// Ihre Daten legt die App mit der AD-Bean storage an (AD.createStorage, seit 5.11.0, APD-142 Schritt 4); daraus liest ui.js settings.appearance
+// ('auto' | 'light' | 'dark') und settings.glas und speichert sie – bis 5.10.0 über die globalen Namen db und save() der App.
 // Von ui.js nutzt die App nur AD.<Name> mit den Namen aus schnittstelle.json (Teil app; R-1.14, Prüfung tests/schnittstelle.mjs, seit 4.64.0;
 // Namensraum AD seit 5.0.0).
 //
 // Inhalt: Icons (ic) · esc · Beträge (money, formatEuro) · autoGrow · onLongPress · Darstellung
 // (applyTheme, setAppearance) · Menüs (openMenu mit Untermenü) · Sprechblase (confirmPop) · gekürzter Titel (Sprechblase, seit 4.47.0) ·
 // hervorgehobene Quelle (AD-Bean sourcehighlight, seit 4.67.0) · Stapel und Befehle (AD-Beans presentation und commands, seit 5.0.0) · Meldung (inform) · Hinweis-Kasten (AD-Bean notice, seit 4.70.0) · Suchfeld (AD-Bean searchfield, seit 5.6.0) · App: Versionsprüfung und Start (AD-Bean application, seit 5.4.0) · Fenster (openDialog, dlgHead) ·
+// Speicher und Backup (AD-Beans storage und backup, seit 5.11.0) ·
 // Berühren (R-3.6) und Großanzeige (R-2.6, seit 4.48.0) · Auswahl-Kapsel (capHtml, mountCap) · Tastatur/sichtbarer Bereich (placeDialogs) · iPhone (isPhone, applyLayout) ·
 // Messmodus (measureMenuItems, seit 4.26.0) · Schnellroll-Griff (seit 4.30.0) · Navigation und Gesten (navRegister, navPush,
 // navPop, navSidebar, seit 4.30.0) · Bedienungshilfen (announce, setFieldError, focusFirstInvalid, Fokus und Tasten in Menüs, Sprechblasen
@@ -573,25 +576,29 @@ const istAbbruch = e => e.key === 'Escape' || (e.metaKey && e.key === '.');
 /* ---------- Darstellung ---------- */
 
 // Wie Apple: die App folgt der Darstellung des iPads; im Mehr-Menü lässt sie sich übersteuern.
+// Seit 5.11.0 (APD-142 Schritt 4, W-1): Darstellung und Glas stehen in den Daten der AD-Bean storage – das eine Exemplar der Seite (AD.storage, unten
+// im Abschnitt der Bean angelegt). Ohne storage (Prüfseite ohne App) gilt ‚auto‘, Glas ein, und nichts wird gespeichert.
+let storage = null;
+const pageStorage = () => storage;   // für createBackup (dort heißt die Eigenschaft ebenso storage)
+const settingsOf = () => storage?.data?.settings || {};
+const appearanceOf = () => settingsOf().appearance || 'auto';
 const darkQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
 function applyTheme() {
-  const a = db.settings.appearance;
+  const a = appearanceOf();
   document.documentElement.setAttribute('data-theme', a === 'auto' ? (darkQuery?.matches ? 'dark' : 'light') : a);
   applyGlas();
 }
 // Seit 4.54.0 (APD-120, Testfall-Liste arbeit/APD-120 Testfall-Liste.md APD-120/J-1 bis J-13): Schalter ‚Glas‘ im Untermenü ‚Darstellung‘ – aus macht
-// Schwebendes deckend wie ‚Transparenz reduzieren‘ (R-3.9; die Einstellung des iPads kommt in Safari nicht an, Designrichtlinie 13). db.settings.glas:
-// fehlt = noch keine Wahl auf diesem Gerät (Glas ein); die App übernimmt beim Laden eines Backups den Wert aus der Datei nur dann (glassFromBackup).
-const glasAn = () => db.settings.glas !== false;
+// Schwebendes deckend wie ‚Transparenz reduzieren‘ (R-3.9; die Einstellung des iPads kommt in Safari nicht an, Designrichtlinie 13). settings.glas:
+// fehlt = noch keine Wahl auf diesem Gerät (Glas ein); beim Laden eines Backups gilt der Wert aus der Datei nur dann (AD-Bean backup, seit 5.11.0).
+const glasAn = () => settingsOf().glas !== false;
 function applyGlas() { document.documentElement.classList.toggle('ohne-glas', !glasAn()); }
-function setGlas(an) { db.settings.glas = !!an; save(); applyGlas(); }
-// Beim Laden eines Backups (Abgleichen oder Ersetzen): vorher = db.settings.glas dieses Geräts vor dem Laden – gilt weiter, wenn hier schon gewählt.
-function glassFromBackup(vorher) { if (typeof vorher === 'boolean') db.settings.glas = vorher; else if (typeof db.settings.glas !== 'boolean') delete db.settings.glas; applyGlas(); }
-darkQuery?.addEventListener?.('change', () => { if (db.settings.appearance === 'auto') applyTheme(); });
+function setGlas(an) { const s = storage?.data?.settings; if (s) { s.glas = !!an; storage.save(); } applyGlas(); }
+darkQuery?.addEventListener?.('change', () => { if (appearanceOf() === 'auto') applyTheme(); });
 
 function setAppearance(a) {
-  db.settings.appearance = a;
-  save();
+  const s = storage?.data?.settings;
+  if (s) { s.appearance = a; storage.save(); }
   applyTheme();
   render();
 }
@@ -599,8 +606,8 @@ const APPEARANCES = { auto: 'Automatisch', light: 'Hell', dark: 'Dunkel' };
 // Seit 4.43.0 (APD-92, R-1.2): ‚Darstellung ›‘ steht im Mehr-Menü der Seitenleiste (iPhone: Startliste) nach Backup erstellen und
 // Backup laden – nie im Menü eines Eintrags, denn sie gilt für die ganze App; rechts grau der aktuelle Wert, Untermenü mit Häkchen.
 // Seit 4.54.0 (APD-120, Variante A): darunter als eigene Gruppe der Schalter ‚Glas‘ – das Menü bleibt beim Umschalten offen.
-const appearanceMenuItem = () => ({ icon: 'sun-moon', label: 'Darstellung', value: APPEARANCES[db.settings.appearance],
-  submenu: [...Object.entries(APPEARANCES).map(([k, l]) => ({ tick: db.settings.appearance === k, label: l, act: () => setAppearance(k) })),
+const appearanceMenuItem = () => ({ icon: 'sun-moon', label: 'Darstellung', value: APPEARANCES[appearanceOf()],
+  submenu: [...Object.entries(APPEARANCES).map(([k, l]) => ({ tick: appearanceOf() === k, label: l, act: () => setAppearance(k) })),
     'sep', { schalter: glasAn(), label: 'Glas', act: setGlas }] });
 
 /* ---------- Rahmen und Rollbereich (seit 4.27.0, APD-28, R-2.1) ---------- */
@@ -1617,10 +1624,6 @@ setInterval(() => { if (document.visibilityState === 'visible') netAsk('pruefe')
 const netStart = () => { if (navigator.onLine === false) setNet('aus'); else netAsk('?'); };
 // Nicht erst bei ‚load‘ – das wartet bei hängendem Netz zusätzlich auf Manifest und Icons.
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', netStart); else setTimeout(netStart);
-// Die beiden Einträge im Mehr-Menü der Seitenleiste.
-const backupMenuEntries = ({ last, disabled, onSave, onLoad }) => [
-  { icon: 'save', label: 'Backup erstellen', sub: backupLastText(last), disabled, act: onSave },
-  { icon: 'folder-open', label: 'Backup laden', act: onLoad }];
 // Backup-Datei lesen und prüfen; Ergebnis { data, savedAt, savedOn } – Fehler mit verständlichem Grund.
 async function readBackup(file, list) {
   let data;
@@ -1946,7 +1949,13 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
   // R-9.4: kleines Fenster nach dem Abgleichen; mit Schaltfläche zum Bericht, wenn es etwas zu berichten gibt.
   const showResult = (stats, savedAt, savedOn, title = 'Abgleichen') => inform(title, resultText(stats, savedAt, savedOn),
     worthReport(stats) ? { action: { label: 'Abgleichbericht anzeigen', icon: 'eye', run: () => openReport(stats, savedAt, savedOn) } } : {});
-  return { snapshot, stamp, latest, merge, question, choices, ask, resultText, reportHtml, openReport, showResult, changedLine, config: { list, sub, subAt, maxFields, nouns, labels, values, protect, recentlyDeleted, app } };
+  // Seit 5.11.0 (APD-142 Schritt 4, W-4, RLB-118): ‚Änderungen verwerfen‘ nach dem automatischen Sichern – stamps(item) merkt beim Öffnen die Zeitstempel
+  // eines Eintrags, restoreStamps(item, stamps) stellt sie wieder her (die App: storage.save(), restoreStamps, storage.save() – 15.18). Bis 5.10.0 kannte
+  // die App dafür die inneren Felder (SYNC_STAMPS im Reiselogbuch).
+  const STAMP_FIELDS = [subAt, 'metaAt', 'changedAt', 'changedOn'];
+  const stamps = item => structuredClone(Object.fromEntries(STAMP_FIELDS.map(k => [k, item[k]])));
+  function restoreStamps(item, saved) { for (const k of STAMP_FIELDS) if (saved?.[k] === undefined) delete item[k]; else item[k] = structuredClone(saved[k]); }
+  return { snapshot, stamp, stamps, restoreStamps, latest, merge, question, choices, ask, resultText, reportHtml, openReport, showResult, changedLine, config: { list, sub, subAt, maxFields, nouns, labels, values, protect, recentlyDeleted, app } };
 }
 
 /* ---------- Meldungen und Sicherheitsabfragen ---------- */
@@ -2140,6 +2149,187 @@ function createApplication({ name, version, built = '', requires, serviceWorker 
       'Bitte die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und nach ein paar Minuten neu öffnen.');
     hoerer.mismatch.forEach(fn => { try { fn({ requires, loaded: l }); } catch (e) { console.error(e); } });
   });
+  return bean;
+}
+
+/* ---------- AD-Bean storage: Speicher (seit 5.11.0, APD-142/J-10, J-11, R-1.13, R-9.1) ---------- */
+
+// Seit 5.11.0 (APD-142 Schritt 4 mit APD-148, Möglichkeit a, Wortlaut arbeit/APD-142 0040 Wortlaut backup und storage.md, freigegeben APD-142/J-11): Laden
+// und Speichern der Daten der App im localStorage – bis Reiselogbuch 3.67.0 und zur Vorlage von 5.10.0 schrieb jede App load(), save(), db, lastSnap und die
+// Anforderung des dauerhaften Speichers selbst. Vorbild die Web-Plattform (Web Storage, navigator.storage; Bestandsaufnahme B-19). Ein Exemplar je Seite
+// (AD.storage): ui.js liest daraus Darstellung und Glas (W-1), die AD-Bean backup sichert und lädt seine Daten.
+//   - Laden: key, ohne key die früheren Schlüssel (formerKeys, in dieser Reihenfolge); unlesbar = leer; dann normalize der App. Beim Laden wird nichts
+//     geschrieben – unter key steht es mit dem ersten save().
+//   - data ist immer dasselbe Objekt (W-2): die App hält es als const db = store.data; replace(data) tauscht den Inhalt darin aus.
+//   - Mit sync (createSync) merkt sich die Bean den Stand beim Laden; save() stempelt jede Änderung (sync.stamp), replace(data) übernimmt einen Stand
+//     ohne neue Zeitstempel – übernommene Änderungen behalten Zeitpunkt und Gerät von drüben (W-3). Ohne sync speichert save() ohne Stempel.
+//   - Beim Anlegen fordert die Bean einmal den dauerhaften Speicher an (navigator.storage.persist(), nicht, wenn er schon gewährt ist); das Ergebnis
+//     steht in persisted und im Satz zum Speicher (noteItem(), 15.4).
+// Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
+//   createStorage({ key, formerKeys, normalize, sync, title }) – key Pflicht; formerKeys []; normalize d => d; sync null; title 'die App' (Name im Satz,
+//     mit Artikel) – ein Exemplar je Seite, danach AD.storage (das erste, das die Seite anlegt)
+//   s.data · s.persisted (nur lesen) · s.save() → true, scheitert es: Hinweis ‚Speichern fehlgeschlagen‘, → false · s.replace(data) (gespeichert, → wie save())
+//   s.noteItem() → { note } – der Satz zum Speicher fürs Mehr-Menü
+// Kein eigenes CSS.
+function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, title = 'die App' } = {}) {
+  const data = {};
+  let snap = null, persisted = false;
+  if (!key) console.error('storage: key fehlt');
+  // normalize der App; settings ist immer ein Objekt (Darstellung, Glas, letztes Backup)
+  const prepare = d => {
+    const n = normalize(d && typeof d === 'object' && !Array.isArray(d) ? d : {}) || d;
+    if (!n.settings || typeof n.settings !== 'object') n.settings = {};
+    return n;
+  };
+  const fill = d => { for (const k of Object.keys(data)) delete data[k]; Object.assign(data, d); };
+  try {
+    let raw = localStorage.getItem(key);
+    for (const k of formerKeys) { if (raw !== null) break; raw = localStorage.getItem(k); }
+    fill(prepare(raw ? JSON.parse(raw) : {}));
+  } catch (e) { fill(prepare({})); }   // leer starten
+  if (sync) snap = sync.snapshot(data);
+  const bean = {
+    get key() { return key; }, get formerKeys() { return [...formerKeys]; }, get normalize() { return normalize; }, get sync() { return sync; },
+    get title() { return title; },
+    get data() { return data; },
+    get persisted() { return persisted; },
+    save() {
+      if (sync) snap = sync.stamp(data, snap);
+      try {
+        localStorage.setItem(key, JSON.stringify(data));
+        return true;
+      } catch (e) {
+        inform('Speichern fehlgeschlagen', 'Der Speicher ist voll oder nicht verfügbar. Bitte ein Backup erstellen.');
+        return false;
+      }
+    },
+    replace(next) {
+      fill(prepare(next === data ? { ...data } : next));
+      if (sync) snap = sync.snapshot(data);   // ohne neue Zeitstempel
+      return bean.save();
+    },
+    noteItem() {
+      return { note: persisted ? `Die Daten bleiben in Safari gespeichert, solange ${title} auf dem Home-Bildschirm nicht entfernt wird.`
+        : 'Safari kann die Daten bei Speichermangel löschen – bitte regelmäßig ein Backup erstellen.' };
+    },
+  };
+  // Dauerhaften Speicher anfordern (einmalig, ohne Rückfrage), damit Safari die Daten nicht von selbst löscht
+  try {
+    if (navigator.storage?.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()).then(p => { persisted = Boolean(p); }).catch(() => {});
+  } catch (e) { /* ohne navigator.storage */ }
+  document.documentElement.dataset.adBean = 'storage';
+  storage ||= bean;   // das erste Exemplar der Seite ist AD.storage – ein weiteres (z. B. im Bean-Katalog) bekommt die AD-Bean backup über ihre Eigenschaft storage
+  return bean;
+}
+
+/* ---------- AD-Bean backup: Backup erstellen und Backup laden (seit 5.11.0, APD-142/J-10, J-11, APD-148, R-9.1, R-9.2, R-1.13) ---------- */
+
+// Seit 5.11.0 (APD-142 Schritt 4 mit APD-148, Wortlaut freigegeben APD-142/J-11): der ganze Ablauf von 15.19 – bis Reiselogbuch 3.67.0 und zur Vorlage von
+// 5.10.0 schrieb jede App ihn selbst mit den Bausteinen backupFileOf, backupTileHtml, backupMenuEntries, readBackup und glassFromBackup. Kein direktes
+// Vorbild bei Apple, nach der Aufgabe benannt (Bestandsaufnahme B-84); Teilen-Menü und Dateien-App wie HIG ‚Activity views‘ und ‚File management‘.
+// Die Daten kommen aus der AD-Bean storage, Abfrage, Abgleich und Ergebnis aus createSync (15.18).
+//   - Kachel und Mehr-Menü (R-9.1): tileHtml() setzt die App in den Fuß der Seitenleiste bzw. Startliste – die Kachel steht nur, solange heute auf diesem
+//     Gerät noch kein Backup erstellt wurde und die Liste list nicht leer ist; ihre Schaltfläche (#hintBackup) bindet die Bean selbst (W-7).
+//     menuItems(anchor): ‚Backup erstellen‘ (darunter ‚Letztes Backup …‘, bei leerer Liste gesperrt) und ‚Backup laden‘.
+//   - create(anchor, { inBox }): Teilen-Menü (shareFiles); ‚Letztes Backup‘ (settings.lastBackup, je Gerät) zählt nur, wenn das Teilen abgeschlossen
+//     wurde – dann speichert die Bean und meldet change (die App baut die Liste neu); ohne inBox danach das Fenster ‚Backup‘. anchor bleibt bis dahin blau;
+//     ist anchor danach weg (die Kachel), geht der Fokus auf focus. → Text des Ergebnisses (für inBox).
+//   - remind(box): Erinnerung nach einer Ausgabe im Kasten box (AD-Bean notice, Designrichtlinie 10) mit ‚Backup erstellen‘ (#backupNow); danach steht dort
+//     das Ergebnis statt der Erinnerung.
+//   - open(anchor): eigene Dateiauswahl (W-5) → readBackup → normalize der AD-Bean storage → Abfrage (sync.ask) → Abgleichen (sync.merge) oder Ersetzen
+//     → storage.replace (ohne neue Zeitstempel) → Werte je Gerät zurück (W-8: lastBackup, Glas aus der Datei nur, wenn hier noch nicht gewählt, perDevice)
+//     → Darstellung, das offene Fenster dlg zu → load ({ choice }) → Ergebnis (sync.showResult). anchor bleibt blau bis zum Ende, bei Abbrechen wird er
+//     frei; unlesbare Datei: Fenster ‚Backup laden‘ mit ⚠️ und dem Grund.
+// Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
+//   createBackup({ app, storage, sync, list, perDevice, focus }) – app, sync, list Pflicht; storage AD.storage; perDevice []; focus '#sideMore'
+//   b.last · b.today (nur lesen) · b.create(anchor, { inBox }) · b.open(anchor) · b.menuItems(anchor) · b.tileHtml() · b.remind(box)
+//   b.on('change' | 'load', fn) → abmelden; load meldet { choice: 'merge' | 'replace' }
+// Kein eigenes CSS (die Kachel .bhint im Fuß .side-foot wie bisher).
+function createBackup({ app, storage = null, sync, list, perDevice = [], focus = '#sideMore' } = {}) {
+  const hoerer = { change: new Set(), load: new Set() };
+  const melde = (name, info) => hoerer[name].forEach(fn => { try { fn(info); } catch (e) { console.error(e); } });
+  const store = () => storage || pageStorage();
+  const data = () => store()?.data || {};
+  const last = () => data().settings?.lastBackup || 0;
+  const empty = () => !(data()[list] || []).length;
+  const element = a => typeof a === 'string' ? document.querySelector(a) : a instanceof Element ? a : null;
+  // Dateiauswahl der Bean (bis 5.10.0 <input id="importFile"> der App)
+  const input = document.createElement('input');
+  Object.assign(input, { type: 'file', accept: 'application/json,.json', hidden: true });
+  input.dataset.adBean = 'backup';
+  (document.body || document.documentElement).append(input);
+  let loadAnchor = null;   // Schaltfläche, von der ‚Backup laden‘ kommt – bleibt bis zum Ende blau
+  input.addEventListener('cancel', () => sourcehighlight.release(loadAnchor));
+  input.onchange = async () => {
+    const file = input.files[0], anchor = loadAnchor;
+    input.value = '';
+    if (!file) return sourcehighlight.release(anchor);
+    try {
+      const s = store();
+      const { data: d, savedAt, savedOn } = await readBackup(file, list);
+      const incoming = s.normalize(d) || d;
+      // Abfrage (R-9.2): Zeitpunkt und Gerät des Backups, neuer oder älter – Abgleichen · Ersetzen · Abbrechen
+      const choice = await sync.ask(element(anchor), s.data, incoming, savedAt, savedOn);
+      if (!choice) return sourcehighlight.release(anchor);
+      // Werte je Gerät (W-8): das letzte Backup und perDevice bleiben die dieses Geräts; Glas (seit 4.54.0, APD-120) aus der Datei nur, wenn hier noch
+      // nicht gewählt (Neuinstallation)
+      const vorher = s.data.settings || {}, lastBackup = vorher.lastBackup, glas = vorher.glas, eigene = perDevice.map(k => [k, vorher[k]]);
+      let stats = null, next = incoming;
+      if (choice === 'merge') ({ data: next, stats } = sync.merge(s.data, incoming));
+      s.replace(next);   // übernommene Änderungen behalten Zeitpunkt und Gerät von drüben
+      const jetzt = s.data.settings;
+      for (const [k, v] of [['lastBackup', lastBackup], ...eigene]) if (v === undefined) delete jetzt[k]; else jetzt[k] = v;
+      if (typeof glas === 'boolean') jetzt.glas = glas; else if (typeof jetzt.glas !== 'boolean') delete jetzt.glas;
+      s.save();
+      applyTheme();
+      if (dlg.open) dlg.close();
+      // die App baut ihre Ansicht neu: Abgleichen bleibt in der aktuellen Ansicht, Ersetzen beginnt wie beim Start (W-6)
+      melde('load', { choice });
+      // R-9.4: Ergebnis mit Tabelle der Änderungen auf diesem Gerät (breites Fenster)
+      if (stats) await sync.showResult(stats, savedAt, savedOn);
+      sourcehighlight.release(anchor);
+    } catch (e) {
+      await inform('Backup laden', '⚠️ Die Datei konnte nicht gelesen werden. ' + esc(e.message));
+      sourcehighlight.release(anchor);
+    }
+  };
+  const bean = {
+    get last() { return last(); },
+    get today() { return backupToday(last()); },
+    async create(anchor, { inBox = false } = {}) {
+      sourcehighlight.hold(anchor);
+      const file = backupFileOf(app, data());
+      const result = await shareFiles([file]);
+      if (result === 'shared' || result === 'downloaded') {
+        const s = store();
+        if (s) { s.data.settings.lastBackup = Date.now(); s.save(); }
+        melde('change');
+      }
+      const text = shareResultText(result, file.name);
+      if (!inBox) await inform('Backup', text);
+      sourcehighlight.release(anchor);
+      // RLB-105: nach dem Backup ist die Kachel weg – der Fokus geht auf focus (‚Mehr‘) statt ins Leere
+      if (anchor && !element(anchor)?.isConnected) document.querySelector(focus)?.focus({ preventScroll: true });
+      return text;
+    },
+    open(anchor = focus) { loadAnchor = anchor; sourcehighlight.hold(anchor); input.click(); },
+    menuItems(anchor = focus) {
+      return [{ icon: 'save', label: 'Backup erstellen', sub: backupLastText(last()), disabled: empty(), act: () => bean.create(anchor) },
+        { icon: 'folder-open', label: 'Backup laden', act: () => bean.open(anchor) }];
+    },
+    tileHtml() { return backupTileHtml(last(), empty()); },
+    remind(box) {
+      const n = createNotice(box, { message: '<strong>💾 Denk daran, auch ein Backup zu erstellen.</strong>', detail: backupLastText(last()),
+        buttons: [{ id: 'backupNow', label: 'Backup erstellen', icon: 'save', primary: true }] });
+      n.on('action', async () => {
+        const text = await bean.create(undefined, { inBox: true });
+        if (text && box.isConnected) { n.detail = ''; n.buttons = []; n.message = text; }
+      });
+    },
+    on(name, fn) { const h = hoerer[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
+  };
+  // Die Schaltfläche der Kachel (#hintBackup, aus tileHtml) – ein Hörer am Dokument (W-7)
+  document.addEventListener('click', e => { if (e.target.closest?.('#hintBackup')) bean.create('#hintBackup'); });
   return bean;
 }
 
@@ -4755,11 +4945,6 @@ return Object.seal({
   get appearanceMenuItem() { return appearanceMenuItem; },
   get applyTheme() { return applyTheme; }, set applyTheme(v) { applyTheme = v; },
   get autoGrow() { return autoGrow; }, set autoGrow(v) { autoGrow = v; },
-  get backupFileOf() { return backupFileOf; }, set backupFileOf(v) { backupFileOf = v; },
-  get backupLastText() { return backupLastText; },
-  get backupMenuEntries() { return backupMenuEntries; },
-  get backupTileHtml() { return backupTileHtml; },
-  get backupToday() { return backupToday; },
   get breakable() { return breakable; }, set breakable(v) { breakable = v; },
   get capHtml() { return capHtml; },
   get choosePop() { return choosePop; }, set choosePop(v) { choosePop = v; },
@@ -4768,6 +4953,7 @@ return Object.seal({
   get contentUnavailableHtml() { return contentUnavailableHtml; }, set contentUnavailableHtml(v) { contentUnavailableHtml = v; },
   get createAlert() { return createAlert; }, set createAlert(v) { createAlert = v; },
   get createApplication() { return createApplication; }, set createApplication(v) { createApplication = v; },
+  get createBackup() { return createBackup; }, set createBackup(v) { createBackup = v; },
   get createCommands() { return createCommands; }, set createCommands(v) { createCommands = v; },
   get createNotice() { return createNotice; }, set createNotice(v) { createNotice = v; },
   get createPresentation() { return createPresentation; }, set createPresentation(v) { createPresentation = v; },
@@ -4775,6 +4961,7 @@ return Object.seal({
   get createScrollanchor() { return createScrollanchor; }, set createScrollanchor(v) { createScrollanchor = v; },
   get createSearchfield() { return createSearchfield; }, set createSearchfield(v) { createSearchfield = v; },
   get createSourcehighlight() { return createSourcehighlight; }, set createSourcehighlight(v) { createSourcehighlight = v; },
+  get createStorage() { return createStorage; }, set createStorage(v) { createStorage = v; },
   get createSwipeactions() { return createSwipeactions; }, set createSwipeactions(v) { createSwipeactions = v; },
   get createSync() { return createSync; }, set createSync(v) { createSync = v; },
   get dlg() { return dlg; },
@@ -4788,7 +4975,6 @@ return Object.seal({
   get focus() { return focus; }, set focus(v) { focus = v; },
   get focusFirstInvalid() { return focusFirstInvalid; }, set focusFirstInvalid(v) { focusFirstInvalid = v; },
   get formatEuro() { return formatEuro; }, set formatEuro(v) { formatEuro = v; },
-  get glassFromBackup() { return glassFromBackup; }, set glassFromBackup(v) { glassFromBackup = v; },
   get ic() { return ic; },
   get iconText() { return iconText; },
   get inform() { return inform; },
@@ -4810,7 +4996,6 @@ return Object.seal({
   get openMenu() { return openMenu; }, set openMenu(v) { openMenu = v; },
   get outputCss() { return outputCss; },
   get presentation() { return presentation; },
-  get readBackup() { return readBackup; }, set readBackup(v) { readBackup = v; },
   get scrollBy() { return scrollBy; }, set scrollBy(v) { scrollBy = v; },
   get scrollRowHtml() { return scrollRowHtml; },
   get scrollView() { return scrollView; },
@@ -4824,12 +5009,15 @@ return Object.seal({
   get shareFiles() { return shareFiles; }, set shareFiles(v) { shareFiles = v; },
   get shareResultText() { return shareResultText; },
   get sourcehighlight() { return sourcehighlight; },
+  get storage() { return storage; },
   get thousands() { return thousands; }, set thousands(v) { thousands = v; },
   get updateBar() { return updateBar; }, set updateBar(v) { updateBar = v; },
   get ICONS() { return ICONS; },
   get MEASURE_MAX_MS() { return MEASURE_MAX_MS; },
   get SHARE_RESULT() { return SHARE_RESULT; },
   get alert() { return alert; },
+  get backupFileOf() { return backupFileOf; }, set backupFileOf(v) { backupFileOf = v; },
+  get backupTileHtml() { return backupTileHtml; },
   get blank() { return blank; },
   get fastScroll() { return fastScroll; },
   get isOffline() { return isOffline; },
@@ -4843,6 +5031,7 @@ return Object.seal({
   get navCandidate() { return navCandidate; }, set navCandidate(v) { navCandidate = v; },
   get netState() { return netState; }, set netState(v) { netState = v; },
   get popoverMargins() { return popoverMargins; }, set popoverMargins(v) { popoverMargins = v; },
+  get readBackup() { return readBackup; }, set readBackup(v) { readBackup = v; },
   get reserveSpace() { return reserveSpace; },
   get restoreTop() { return restoreTop; }, set restoreTop(v) { restoreTop = v; },
   get scrolled() { return scrolled; }, set scrolled(v) { scrolled = v; },

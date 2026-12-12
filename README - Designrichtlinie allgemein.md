@@ -25,8 +25,8 @@ Regeltext nicht; was dort ohne automatische Prüfung gilt, listet 17 als G-1 …
 
 - Zielgeräte iPad und iPhone (Safari, zum Home-Bildschirm hinzugefügt, PWA, offline nutzbar – R-1.5; iPhone-Ansicht 15.17);
   eine Person nutzt die App auf ihren Geräten, kein Login; abgeglichen wird über das Backup (15.18).
-- Daten bleiben lokal (localStorage); beim Start fordert die App **dauerhaften Speicher** an (`navigator.storage.persist()`),
-  damit Safari die Daten nicht von selbst löscht; Sicherung über eine Backup-Datei (15.19).
+- Daten bleiben lokal (localStorage, AD-Bean `storage`); beim Start fordert die App **dauerhaften Speicher** an (`navigator.storage.persist()`),
+  damit Safari die Daten nicht von selbst löscht; Sicherung über eine Backup-Datei (AD-Bean `backup`, 15.19).
 - Oberfläche Deutsch, schlicht und klar.
 - Eine HTML-Datei (HTML + CSS + JS), dazu `sw.js`, `manifest.json`, Icons 180/512 px.
 - **Kein UI-Framework:** reines HTML, CSS und JavaScript – ohne Framework, Build-Werkzeug und CDN; die Bausteine sind einmal in
@@ -645,9 +645,10 @@ Gemessene bzw. belegte Eigenheiten mit Quelle; sie gelten für alle Apps, die Pr
   App **nicht**; gehoben wird eine App nur nach Rückfrage (Zusammenarbeit 0 Nr. 10). `v5/` ist der Arbeitsstand und zeigt die
   neueste 5er-Fassung; `v4/` bleibt auf 4.71.1 stehen; eine Hauptversion (6.0.0) bekommt einen neuen Ordner `v6/`. Veröffentlicht wird mit
   `werkzeug/veroeffentlichen.mjs` (Zusammenarbeit 0 Nr. 9).
-- **Schnittstelle von ui.js:** Die App stellt bereit: `<dialog id="dlg">`, `<dialog id="msg">`, `db.settings.appearance`
-  (`auto` | `light` | `dark`), `save()`, `render()`; optional `onDialogOpen()` (wird bei jedem `openDialog` aufgerufen). Von `ui.js` nutzt
-  die App nur `AD.<Name>` mit den Namen aus `v5/schnittstelle.json` (R-1.14); von einer AD-Bean nur Anlegen, Eigenschaften, Methoden und Ereignisse (R-1.13, Liste in 15).
+- **Schnittstelle von ui.js:** Die App stellt bereit: `<dialog id="dlg">`, `<dialog id="msg">`, `render()`; optional `onDialogOpen()` (wird bei
+  jedem `openDialog` aufgerufen). Ihre Daten legt sie mit der AD-Bean `storage` an; daraus liest `ui.js` `settings.appearance`
+  (`auto` | `light` | `dark`) und `settings.glas` und speichert sie. Von `ui.js` nutzt die App nur `AD.<Name>` mit den Namen aus
+  `v5/schnittstelle.json` (R-1.14); von einer AD-Bean nur Anlegen, Eigenschaften, Methoden und Ereignisse (R-1.13, Liste in 15).
 - **Prüfen:** Jede App hat eigene Prüfskripte, die ihre Ansichten und Fenster durchgehen und mit den Bausteinen aus
   `AppDesign/tests/` messen (AppDesign liegt beim Testen neben dem App-Repo): Fehler mit Sollwerten und Rückgabewert
   (`pruefe.mjs`), nach jedem Schritt die Grundregeln (dieselben Prüfungen wie `hig.mjs`, ohne Drehen), Chromium **und WebKit**;
@@ -678,6 +679,8 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
 | `commands` | Aktionen und Menüs | `AD.createCommands(…)` | `presentation` (`AD.presentation`, der Stapel, über den die Menüs der Kopfzeile erscheinen) · `context` (`{}`, Zustand der App, den `validate` und `execute` bekommen) | `ids` | `add(command)` · `menu(id, children, { label, icon })` · `execute(id, ctx)` · `validate(id, ctx)` · `revalidate(id)` · `items(id, { place, ctx })` · `toolbar(element, ids, { label })` | `change` · `execute` | R-3.8, R-4.1, R-4.10, R-4.12, R-7.8, R-1.13 | 15.3, 15.6 |
 | `application` | Dienste | `AD.createApplication({ … })` | `name` (Pflicht) · `version` (Pflicht) · `built` (`''`, leer = ohne ‚erstellt am‘) · `requires` (Pflicht, benötigte AppDesign-Fassung) · `serviceWorker` (`'sw.js'`, `''` = keiner) | `loaded` · `outdated` | `launch()` · `versionItem()` | `mismatch` | R-10.3, R-1.5, R-1.13 | 11 |
 | `serviceworker` | Dienste | `AD.createServiceWorker({ … })` | `cache` (Pflicht, Name des Speichers mit der App-Version) · `fassung` (Pflicht, Pfad der eigenen Fassung) · `files` (Pflicht, eigene Dateien der App) | `timeout` (3000 ms) · `stored` (alle Dateien im Speicher) | – | – | R-1.5, R-10.3, R-1.13 | 11, 15.20 |
+| `storage` | Dienste | `AD.createStorage({ … })` – ein Exemplar je Seite, danach `AD.storage` | `key` (Pflicht, Schlüssel im `localStorage`) · `formerKeys` (`[]`, frühere Schlüssel, gelesen nur ohne `key`) · `normalize` (`d => d`, Funktion der App: Standardwerte, Unbrauchbares weg) · `sync` (`null`, ein `createSync`; dann stempelt `save()` jede Änderung) · `title` (`'die App'`, Name im Satz zum Speicher, mit Artikel) | `data` (die Daten, immer dasselbe Objekt) · `persisted` (dauerhafter Speicher gewährt) | `save()` (→ `true`; scheitert es: Hinweis ‚Speichern fehlgeschlagen‘, → `false`) · `replace(data)` (neuer Inhalt im selben Objekt, ohne neue Zeitstempel, gespeichert) · `noteItem()` (Satz zum Speicher fürs Mehr-Menü) | – | R-1.13, R-9.1 | 1, 14, 15.4 |
+| `backup` | Dienste | `AD.createBackup({ … })` | `app` (Pflicht, Name in der Datei ‚Ω Backup <App> …‘) · `storage` (`AD.storage`) · `sync` (Pflicht, für Abfrage, Abgleich und Ergebnis) · `list` (Pflicht, Feld der Liste, z. B. `'trips'`; leer = nichts zu sichern) · `perDevice` (`[]`, weitere Felder in `settings`, die je Gerät gelten) · `focus` (`'#sideMore'`, Fokus, wenn die Kachel nach dem Backup weg ist) | `last` (Zeitpunkt des letzten Backups auf diesem Gerät) · `today` (heute schon eins) | `create(anchor, { inBox })` (Teilen; → Text des Ergebnisses; ohne `inBox` im Fenster ‚Backup‘) · `open(anchor)` (Dateiauswahl → Abfrage → Abgleichen oder Ersetzen → Ergebnis) · `menuItems(anchor)` (‚Backup erstellen‘, ‚Backup laden‘) · `tileHtml()` (Fuß mit Kachel und Offline-Zeile) · `remind(box)` (Erinnerung im Kasten, danach das Ergebnis) | `change` · `load` (`{ choice }`) | R-9.1, R-9.2, R-1.13 | 15.19 |
 | `searchfield` | Navigation und Suche | `AD.createSearchfield(root, …)` | `placeholder` (`'Suchen'`) · `navigator` (ein; aus = Listen-Form ohne Pfeile, die Eingabetaste schließt nur die Tastatur) · `hits` (`() => []`, Funktion → die markierten Treffer in Reihenfolge) · `row` (`''`, Selektor der Zeile, die beim Sprung unter die Suchzeile rollt; leer = der Treffer) · `offset` (`() => 0`, Höhe über dem Treffer, z. B. ein haftender Tabellenkopf) · `prefix` (`''`, Vorsilbe der ids) · `sourceItem` (`''`, Schaltfläche, die nach `dismiss()` den Fokus bekommt) · `scrollView` (`AD.scrollView`; `null` = die App rollt selbst) · `announcement` (Funktion → Text der Ansage, Standard ‚N Treffer‘ bzw. ‚Keine Treffer‘) · `text` (`''`, setzen ohne Ereignis, Sprung und Ansage) · `active` (aus, setzen ohne Ereignis, Rollen und Fokus) | `resultCount` · `highlightedResultIndex` · `words` | `html()` · `refresh()` · `present()` · `dismiss()` · `findNext()` · `findPrevious()` · `scrollToResult({ pause })` | `input` · `present` · `dismiss` | R-2.3, R-2.4, R-1.8, R-4.7, R-5.5, R-1.13 | 15.2, 15.4 |
 | `scrollanchor` | Navigation und Suche | `AD.createScrollanchor(list, …)` | `rows` (`'[data-id]'`, Selektor der Kacheln; ihr `data-id` ist der Schlüssel) · `current` (`'.current'`, Selektor des gewählten Eintrags) · `insetBottom` (`''`, Selektor eines festen Elements über dem unteren Rand der Liste, z. B. der Backup-Kachel; eine Kachel ist erst über seiner Oberkante ganz sichtbar) | `top` (oberster sichtbarer Eintrag `{ id, offset }`, `null` = keiner) · `turning` (gerade gedreht) | `hold(change)` · `restore()` · `reset()` · `reveal(row)` | – | R-7.1, R-8.1, R-1.13 | 15.4, 13 |
 
@@ -818,7 +821,7 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
 - **Mehr-Menü der Seitenleiste:** Suchen (nur mit Einträgen) · Strich · Backup erstellen (darunter grau „Letztes Backup erstellt
   am …“) · Backup laden · Abstand · Darstellung › (2) · Abstand · Messung starten (15.21) · durchgehender Strich · darunter ohne
   Leerzeilen grau die Versionszeile „<App> · Version X.Y.Z ·
-  erstellt am …“ (mit ‚AppDesign X.Y.Z‘, 11) und ein verständlicher Satz zum Speicher: „Die Daten bleiben in Safari gespeichert,
+  erstellt am …“ (mit ‚AppDesign X.Y.Z‘, 11) und ein verständlicher Satz zum Speicher (AD-Bean `storage`, `noteItem()`): „Die Daten bleiben in Safari gespeichert,
   solange <App> auf dem Home-Bildschirm nicht entfernt wird.“ bzw. (nicht dauerhaft) „Safari kann die Daten bei Speichermangel
   löschen – bitte regelmäßig ein Backup erstellen.“ Backup laden = Abgleich zwischen den Geräten (15.18, 15.19).
 - **Kontextmenü** (R-4.2): langes Drücken (ca. 0,6 s, R-3.5) auf einen Eintrag öffnet ein Menü (15.6) rechts neben der Kachel, ohne
@@ -1063,6 +1066,9 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
   Eintrag wird beim Abgleich nie gelöscht, auch nicht, wenn das andere Gerät ihn gelöscht hat, ohne die Sperre zu kennen (Fall 23). Beim Speichern stempelt `sync.stamp()` jedes geänderte Feld mit
   Zeitpunkt und Gerät (Kopfdaten `metaAt`, Unterdaten wie Tage `subAt`), gelöschte Einträge kommen nach `data.deleted`; das
   Backup enthält `savedAt` und `savedOn`.
+  **Änderungen verwerfen** nach einem automatischen Sichern: `sync.stamps(item)` merkt beim Öffnen die Zeitstempel eines Eintrags; beim Verwerfen
+  `storage.save()`, `sync.restoreStamps(item, stamps)`, `storage.save()` – sonst gilt der alte Text beim Abgleich als neuer (RLB-118). Die App kennt
+  die inneren Felder (`metaAt`, `changedAt`, `changedOn`, `subAt`) nicht.
 - **Weg:** auf dem einen Gerät ‚Backup erstellen‘ → ‚In Dateien sichern‘ → iCloud Drive; auf dem anderen ‚Backup laden‘ → Datei
   wählen → Abfrage (15.19) → ‚Abgleichen‘ → Ergebnis.
 - **Ergebnis in zwei Stufen** – `sync.showResult(stats, savedAt, savedOn)`:
@@ -1119,9 +1125,10 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
 ### 15.19 Backup erstellen und Backup laden
 - **Apple:** [HIG – Activity views](https://developer.apple.com/design/human-interface-guidelines/activity-views) (Teilen-Menü) ·
   [HIG – File management](https://developer.apple.com/design/human-interface-guidelines/file-management) (Dateien-App, iCloud Drive)
-- **Technisch:** gemeinsame Bausteine in `ui.js` – `backupFileOf(app, data)`, `shareFiles()`, `shareResultText()`,
-  `backupLastText()`, `backupToday()`, `backupTileHtml()`, `backupMenuEntries()`, `readBackup()`; für den Abgleich `createSync()`
-  (15.18). Jede App mit Backup nutzt sie – keine eigene Umsetzung (R-1.1). Regeln R-9.1, R-9.2.
+- **Technisch:** AD-Bean `backup` (Liste in 15) – Kachel, Mehr-Menü, Backup erstellen, Erinnerung nach einer Ausgabe und Backup laden mit
+  Abgleichen oder Ersetzen; Werte je Gerät (`lastBackup`, Glas, `perDevice`) bleiben beim Laden. Die Daten kommen aus der AD-Bean `storage`,
+  der Abgleich aus `createSync()` (15.18). Die App baut nach den Ereignissen `change` und `load` nur ihre Ansicht neu. Jede App mit Backup
+  nutzt die Bean – keine eigene Umsetzung (R-1.1). Regeln R-9.1, R-9.2.
 - **Backup erstellen:**
   - **Wo:** Backup-Kachel unten in der Seitenleiste bzw. Startliste – **nur, solange heute auf diesem Gerät noch kein Backup
     erstellt wurde** und es Einträge gibt: gelb, ‚Letztes Backup erstellt am …‘ bzw. ‚Noch kein Backup erstellt.‘ und die blaue

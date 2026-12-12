@@ -10,6 +10,10 @@
 //   APD-142/T-1 (seit 5.10.0): AD-Bean scrollanchor unter ‚Ausprobieren‘ (30 Kacheln, bei jedem Aufbau neu geschrieben) – gerollt merkt top den obersten
 //        Eintrag, hold baut neu auf und die Liste bleibt stehen (der gewählte Eintrag bleibt weggerollt), Neuaufbau mit restore holt ihn ganz ins Bild,
 //        reset stellt die Liste beim Aufbau ganz nach oben (gewählt Eintrag 3), reveal zeigt Eintrag 25 ganz; gemessen im Endzustand (Lage über zwei Bilder gleich)
+//   APD-142/T-1 (seit 5.11.0): AD-Bean storage unter ‚Ausprobieren‘ (eigener Schlüssel adkatalog.probe.v1) – replace setzt 3 Einträge und speichert, save hängt
+//        einen an, ‚Neu anlegen‘ liest den Schlüssel wie beim Start (4 Einträge), der Satz zum Speicher (noteItem) steht da; AD.storage bleibt die des Katalogs
+//   APD-142/T-2 (seit 5.11.0): AD-Bean backup unter ‚Ausprobieren‘ (3 Einträge) – Kachel und Mehr-Menü (menuItems), ‚Backup erstellen‘ in der Kachel → Fenster
+//        ‚Backup‘ mit ✅, Kachel weg, Fokus auf ‚Mehr‘, change; ‚Backup laden‘ → Abfrage → Abgleichen → load – merge; ‚Kachel zurück‘; Erinnerung mit ‚Backup erstellen‘
 //   Z-4: lädt vN/ui.js und vN/design.css des Arbeitsstands; AD.AD_VERSION = --ad-version = AD_VERSION in vN/ui.js; Versionszeile im Mehr-Menü nennt AD_VERSION
 // Die Liste ↔ katalog/ (Z-1, Gegenprobe Z-5) prüft checkBeans (doku.mjs, checkKatalog).
 // Seit 5.0.0 (APD-149) mit Teilen: teil 'presentation' prüft die AD-Beans presentation und commands an ihrer Vorführung im Katalog (tests/presentation.mjs,
@@ -96,6 +100,70 @@ async function scrollanchorAusprobieren(t, p) {
   E('reveal – Eintrag 25 ganz sichtbar', l.ganz.includes('k25'), true);
 }
 
+// APD-142/T-1 (seit 5.11.0): ‚Ausprobieren‘ der AD-Bean storage (katalog/storage.js: Schaltflächen #bkSt…, Zeilen #bkStDaten, #bkStNote)
+async function storageAusprobieren(t, p) {
+  const E = (was, ist, soll) => t.ist(`APD-142/T-1 storage: ${was}`, ist, soll, 'R-1.13');
+  const lage = () => p.evaluate(() => ({ daten: document.querySelector('#bkStDaten small')?.textContent || '', note: document.querySelector('#bkStNote small')?.textContent || '',
+    gespeichert: JSON.parse(localStorage.getItem('adkatalog.probe.v1') || '{}').items?.length ?? 0, seite: AD.storage?.key || null,
+    prot: [...document.querySelectorAll('#bkProt li')].map(li => li.firstChild?.textContent.trim() || '') }));
+  const tippe = (sel, was) => t.schritt(p, `storage: ${was}`, async () => { await p.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center' }), sel); await p.click(sel); await p.waitForTimeout(200); });
+  await tippe('#bkStDrei', 'Drei Einträge (replace)');
+  let l = await lage();
+  E('replace – drei Einträge, gespeichert', [l.daten, l.gespeichert, l.prot.includes('replace – 3 Einträge')], ['Sydney · Uluru · Cairns', 3, true]);
+  await tippe('#bkStDazu', 'Eintrag dazu (save)');
+  l = await lage();
+  E('save – vier Einträge gespeichert', [l.gespeichert, l.prot.includes('save – gespeichert')], [4, true]);
+  await tippe('#bkStNeu', 'Neu anlegen');
+  l = await lage();
+  E('neu angelegt – liest den Schlüssel wie beim Start', l.prot.includes('neu angelegt – 4 Einträge'), true);
+  E('Satz zum Speicher (noteItem)', l.note, /^(Die Daten bleiben in Safari gespeichert, solange der Bean-Katalog auf dem Home-Bildschirm nicht entfernt wird\.|Safari kann die Daten bei Speichermangel löschen – bitte regelmäßig ein Backup erstellen\.)$/);
+  E('AD.storage bleibt die des Katalogs (das erste Exemplar der Seite)', l.seite, 'adkatalog.v1');
+}
+
+// APD-142/T-2 (seit 5.11.0): ‚Ausprobieren‘ der AD-Bean backup (katalog/backup.js: #bkBuMehr, #bkBuErinnerung, #bkBuZurueck, Fuß #bkBuFuss; Schlüssel adkatalog.backup.v1)
+async function backupAusprobieren(t, p) {
+  const E = (was, ist, soll, regel = 'R-9.1') => t.ist(`APD-142/T-2 backup: ${was}`, ist, soll, regel);
+  const lage = () => p.evaluate(() => ({ kachel: document.querySelectorAll('#bkBuFuss .bhint #hintBackup').length, offl: document.querySelectorAll('#bkBuFuss .offl').length,
+    msg: document.querySelector('#msg[open]') ? { title: document.querySelector('#msg h3')?.textContent || '', text: document.querySelector('#msg .ad-alert-message')?.textContent.trim() || '' } : null,
+    fokus: document.activeElement?.id || '', prot: [...document.querySelectorAll('#bkProt li')].map(li => li.firstChild?.textContent.trim() || '') }));
+  const zu = async () => { for (let i = 0; i < 3 && await p.locator('#msg[open]').count(); i++) { await p.click('#msg [data-x]').catch(() => {}); await p.waitForTimeout(300); } };
+  const mitte = sel => p.evaluate(s => document.querySelector(s)?.scrollIntoView({ block: 'center' }), sel);
+  let l = await lage();
+  E('Kachel und Offline-Zeile im Fuß (tileHtml)', [l.kachel, l.offl], [1, 1]);
+  await mitte('#bkBuMehr');
+  await t.schritt(p, 'backup: Mehr', async () => { await p.click('#bkBuMehr'); await p.waitForTimeout(250); });
+  const menue = await p.evaluate(() => [...document.querySelectorAll('.menu .mi')].map(e => e.textContent.trim() + (e.nextElementSibling?.classList.contains('sub') ? ' | ' + e.nextElementSibling.textContent.trim() : '')));
+  E('Mehr-Menü (menuItems)', menue, ['Backup erstellen | Noch kein Backup erstellt.', 'Backup laden']);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(250);
+  await mitte('#bkBuFuss');
+  await t.schritt(p, 'backup: ‚Backup erstellen‘ in der Kachel', async () => { await p.click('#bkBuFuss #hintBackup'); await p.waitForSelector('#msg[open]', { timeout: 4000 }); await p.waitForTimeout(300); });
+  l = await lage();
+  E('create – Fenster ‚Backup‘ mit ✅', l.msg && [l.msg.title, l.msg.text.startsWith('✅')], ['Backup', true]);
+  await zu();
+  l = await lage();
+  E('create – Kachel weg, Fokus auf ‚Mehr‘, change', [l.kachel, l.fokus, l.prot.includes('change')], [0, 'bkBuMehr', true]);
+  const datei = await p.evaluate(() => JSON.stringify({ ...JSON.parse(localStorage.getItem('adkatalog.backup.v1')), savedAt: Date.now() - 3600e3, savedOn: 'iPhone' }));
+  await mitte('#bkBuMehr');
+  await t.schritt(p, 'backup: ‚Backup laden‘ → Abfrage', async () => {
+    await p.click('#bkBuMehr'); await p.waitForTimeout(250);
+    const [ch] = await Promise.all([p.waitForEvent('filechooser'), p.locator('.menu .mi', { hasText: 'Backup laden' }).click()]);
+    await ch.setFiles({ name: 'Ω Backup Bean-Katalog.json', mimeType: 'application/json', buffer: Buffer.from(datei) }); await p.waitForTimeout(400);
+  });
+  E('open – Abfrage mit Abgleichen und Ersetzen', await p.locator('.pop .tile button').allTextContents(), ['Abgleichen', 'Ersetzen'], 'R-9.2');
+  await t.schritt(p, 'backup: Abgleichen', async () => { await p.locator('.pop .tile button', { hasText: 'Abgleichen' }).click(); await p.waitForTimeout(600); });
+  l = await lage();
+  E('open – Ergebnis und load – merge', [l.msg?.title || '', l.prot.includes('load – merge')], ['Abgleichen', true], 'R-9.2');
+  await zu();
+  await mitte('#bkBuZurueck');
+  await t.schritt(p, 'backup: Kachel zurück', async () => { await p.click('#bkBuZurueck'); await p.waitForTimeout(250); });
+  E('Kachel zurück – die Kachel steht wieder', (await lage()).kachel, 1);
+  await mitte('#bkBuErinnerung');
+  await t.schritt(p, 'backup: Erinnerung (remind)', async () => { await p.click('#bkBuErinnerung'); await p.waitForSelector('#msg[open]', { timeout: 4000 }); await p.waitForTimeout(300); });
+  E('remind – Erinnerung mit ‚Backup erstellen‘', await p.evaluate(() => ({ text: document.querySelector('#msg #reminder')?.textContent.trim().slice(0, 44) || '', knopf: !!document.querySelector('#msg #reminder #backupNow') })),
+    { text: '💾 Denk daran, auch ein Backup zu erstellen.', knopf: true });
+  await zu();
+}
+
 export async function katalog(pw, { out, teil = '' } = {}) {
   if (teil === 'presentation') return presentation(pw, { out });
   if (teil) { console.log(`✗ R-1.13 bean-katalog: unbekannter Teil ‚${teil}‘ (presentation oder ohne)`); process.exit(1); }
@@ -153,6 +221,8 @@ export async function katalog(pw, { out, teil = '' } = {}) {
       }
       if (kennung === 'searchfield') await searchfieldAusprobieren(t, p);
       if (kennung === 'scrollanchor') await scrollanchorAusprobieren(t, p);   // seit 5.10.0 (APD-142/T-1)
+      if (kennung === 'storage' && ansicht === 'iPad quer') await storageAusprobieren(t, p);   // seit 5.11.0 (APD-142/T-1)
+      if (kennung === 'backup' && ansicht === 'iPad quer') await backupAusprobieren(t, p);     // seit 5.11.0 (APD-142/T-2)
     }
     if (phone) {
       await t.schritt(p, 'Zurück zur Startliste', async () => { await p.click('#back'); await p.waitForTimeout(900); });

@@ -15,6 +15,7 @@
 //                                           APD-135/F-1 bis F-10) ‚felder‘ (ablaufFelder);
 //                                           seit 5.6.0 (APD-142/Q-9, AD-Bean searchfield) ‚suche‘ (ablaufSuche);
 //                                           seit 5.10.0 (APD-142/T-10, AD-Bean scrollanchor) im Teil ‚werte‘ zusätzlich die Vorlage am iPad drehen (vorlageDrehen)
+//                                           seit 5.11.0 (APD-142/T-15, AD-Beans storage und backup) im Teil ‚werte‘ zusätzlich Backup der Vorlage (vorlageBackup)
 // Gegenprobe (lauf.mjs --gegenprobe pruefseite): PRUEF_GEGENPROBE=pruefseite:<fall> schleust den Fehler eines Bausteins per Textersetzung in
 // ui.js ein (wie gleitenGegenprobe in ablauf.mjs); der Teil muss mit der Meldung dieses Bausteins rot werden (GEGENPROBEN_PRUEFSEITE).
 // Die Vorlage in der Fassung (fassung/X.Y.Z/vorlage/index.html) nennt ../fassung/X.Y.Z/… – geladen wird trotzdem nur, was p.route liefert.
@@ -32,6 +33,7 @@ import { checkSearchWords, langDruecken, checkMessung, sucheAuf, checkTitelBlase
 import { lies as liesMessung, ansicht as messAnsicht } from './abspielen.mjs';
 import { obenOhneKlick, festNachResize } from './safari.mjs';
 import { checkContextMenus } from './kontextmenue.mjs';
+import { checkBackup, checkBackupGeraet, checkSpeicherVoll } from './backup.mjs';
 
 const hier = path.dirname(fileURLToPath(import.meta.url));
 // in der festen Fassung liegen ui.js und vorlage/ neben tests/, im Arbeitsstand ui.js unter vN/ (seit 5.0.0 v5/, arbeitsOrdner)
@@ -74,6 +76,11 @@ export const GEGENPROBEN_PRUEFSEITE = { werte: {
   // seit 5.10.0 (APD-142/T-10): die AD-Bean scrollanchor rollt nach dem Drehen zum gewählten Eintrag (Stelle wie ROTATE_COUNTERCHECKS.springt, hig.mjs)
   drehen: fall('Drehen', 'scrollanchor rollt nach dem Drehen zum gewählten Eintrag statt oben denselben Eintrag zu halten',
     [['    topHold(l);\n    followInView(l);\n', '    { const c = l.querySelector(current); if (c) reveal(l, c); }\n    followInView(l);\n']], /R-8\.1 .*APD-142\/T-10 Vorlage, Liste gerollt/),
+  // seit 5.11.0 (APD-142/T-12, T-7, AD-Beans storage und backup): die Meldung ‚Speichern fehlgeschlagen‘ fehlt bzw. die Werte je Gerät bleiben beim Laden nicht
+  speicher: fall('Speicher', 'storage.save meldet ‚Speichern fehlgeschlagen‘ nicht',
+    [["        inform('Speichern fehlgeschlagen', 'Der Speicher ist voll oder nicht verfügbar. Bitte ein Backup erstellen.');\n", '']], /APD-142\/T-12 .*Speichern fehlgeschlagen/),
+  geraet: fall('Backup', 'backup setzt die Werte je Gerät beim Laden nicht zurück',
+    [["      for (const [k, v] of [['lastBackup', lastBackup], ...eigene]) if (v === undefined) delete jetzt[k]; else jetzt[k] = v;\n", '']], /APD-142\/T-7 nach/),
   iconname: fall('Icons', 'ic(\'gibtsnicht\') im Code von ui.js', [["${ic('x')}</button></div>\n          <div class=\"mid\"><h3 id=\"msgTitel\">", "${ic('gibtsnicht')}</button></div>\n          <div class=\"mid\"><h3 id=\"msgTitel\">"]]),
 },
 // B-3.2 (APD-135/E-12): je Ablauf ein Fehler, der den alten Fehler nachbildet; derselbe muss auch die bisherige Prüfdatei der App rot machen
@@ -179,7 +186,7 @@ function uiText(fehler) {
 }
 
 // Mindestseite aus dem Text der Vorlage (APD-135/E-4): <head>, #dlg, #msg und ui.js bleiben, das Skript der App wird durch die Platzhalter
-// ersetzt, die ui.js braucht (db, save, render), und ein globales sync für checkSync – seit 4.66.0 ohne subAt (Standardwert `${sub}At`, APD-136 b2,
+// ersetzt, die ui.js braucht (render; seit 5.11.0 ohne db und save – ui.js liest die Darstellung aus der AD-Bean storage, ohne sie gilt ‚auto‘, W-1), und ein globales sync für checkSync – seit 4.66.0 ohne subAt (Standardwert `${sub}At`, APD-136 b2,
 // APD-136/V-3; ohne Standardwert landen die Zeitpunkte der Unterpunkte unter ‚undefined‘ und der Abgleichbericht zeigt sie als Feld, R-9.4).
 // Fehlt #dlg oder #msg, wirft sie.
 export function mindestseiteHtml(vorlage = lies(VORLAGE)) {
@@ -188,7 +195,7 @@ export function mindestseiteHtml(vorlage = lies(VORLAGE)) {
   const dlg = teil(/<dialog id="dlg"[^>]*><\/dialog>/, '#dlg'), msg = teil(/<dialog id="msg"[^>]*><\/dialog>/, '#msg');
   const ui = teil(/<script src="[^"]*ui\.js"><\/script>/, 'ui.js');
   return `<!doctype html>\n<html lang="de">\n${head}\n<body>\n${dlg}\n${msg}\n${ui}\n<script>\n'use strict';\n` +
-    "let db = { settings: { appearance: 'auto' } }; function save() {} function render() {}\nconst sync = AD.createSync({ list: 'items', sub: 'sub' });\n</script>\n</body>\n</html>\n";
+    "function render() {}\nconst sync = AD.createSync({ list: 'items', sub: 'sub' });\n</script>\n</body>\n</html>\n";
 }
 
 // Prüfseite über einen eigenen Ursprung (http://pruefseite.test/), damit localStorage gilt und p.route jede Datei liefern kann.
@@ -223,8 +230,8 @@ export async function checkWerte(p) {
   for (const f of gegenFehlt.splice(0)) E('R-10.3', 'Gegenprobe', f);
   // Mindestseite: nur #dlg, #msg, Platzhalter und sync; ohne #dlg wirft die Ableitung
   const m = await p.evaluate(() => ({ dlg: !!document.getElementById('dlg'), msg: !!document.getElementById('msg'), app: !!document.getElementById('app'),
-    sync: typeof sync === 'object' && !!sync.config, db: typeof db === 'object' }));
-  if (!m.dlg || !m.msg || m.app || !m.sync || !m.db) E('R-10.3', 'Mindestseite', `Aufbau ${JSON.stringify(m)}, soll #dlg, #msg, db, sync und kein #app`);
+    sync: typeof sync === 'object' && !!sync.config, storage: !!AD.storage, theme: document.documentElement.getAttribute('data-theme') }));
+  if (!m.dlg || !m.msg || m.app || !m.sync || m.storage) E('R-10.3', 'Mindestseite', `Aufbau ${JSON.stringify(m)}, soll #dlg, #msg, sync, keine AD-Bean storage und kein #app`);
   let wirft = '';
   try { mindestseiteHtml(lies(VORLAGE).replace(/<dialog id="dlg"[^>]*><\/dialog>/, '')); } catch (e) { wirft = e.message; }
   if (!/fehlt #dlg/.test(wirft)) E('R-10.3', 'Mindestseite', `Vorlage ohne #dlg ergibt keinen Fehler (${wirft || 'keiner'})`);
@@ -395,6 +402,54 @@ async function vorlageDrehen(t, b) {
           nach && { top: nach.top, max: nach.max, oben: nach.oben, ab: nach.ab, vorSichtbar: nach.vorSichtbar }, x => !!x && sideStands(vor0, { ...nach }, i === 2), 'R-8.1');
       }
     } catch (e) { t.fehler('', `APD-142/T-10 iPad ${start}: Ablauf bricht ab – ${e.message.split('\n')[0]}`); }
+    await p.close();
+  }
+}
+
+// APD-142/T-15 (seit 5.11.0, AD-Beans storage und backup; Testfall-Liste arbeit/APD-142 0040 Möglichkeiten backup und storage.md Abschnitt 3): die Vorlage
+// mit 3 Einträgen – Backup erstellen und laden wie im Reiselogbuch (checkBackup: Mehr-Menü, Fenster ‚Backup‘, Kachel weg, Abfrage, Abbrechen, unlesbare Datei;
+// Dateiname im Fenster am iPad quer), iPad quer und iPhone hoch. Am iPad quer vorher: der Satz zum Speicher im Mehr-Menü (noteItem, 15.4) und nach der Ausgabe
+// ‚HTML‘ die Erinnerung an ein Backup (Designrichtlinie 10, backup.remind) mit ‚Backup erstellen‘ – danach das Ergebnis im Kasten; nachher ‚Letztes Backup‘
+// bleibt beim Laden (APD-142/T-7) und Speicher voll (APD-142/T-12). Gegenproben werte:geraet und werte:speicher.
+async function vorlageBackup(t, b) {
+  for (const ansicht of ['iPad quer', 'iPhone hoch']) {
+    const p = await t.seite(b, ansicht, { theme: 'light' });
+    p.setDefaultTimeout(8000);
+    const wo = `APD-142/T-15 Vorlage ${ansicht}`, ipad = ansicht === 'iPad quer';
+    try {
+      const daten = datenNeutral(3);
+      await vorlageStart(p, daten, null);
+      if (ipad) {
+        await t.schritt(p, `${wo}: Mehr-Menü`, async () => { await p.click('#sideMore'); await p.waitForTimeout(250); });
+        t.ist(`${wo}: Satz zum Speicher im Mehr-Menü (15.4)`, await p.evaluate(() => document.querySelector('.menu')?.textContent || ''),
+          /Die Daten bleiben in Safari gespeichert, solange die App auf dem Home-Bildschirm nicht entfernt wird\.|Safari kann die Daten bei Speichermangel löschen – bitte regelmäßig ein Backup erstellen\./, 'R-1.13');
+        await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+        await t.schritt(p, `${wo}: Teilen → HTML`, async () => { await p.click('#shareBtn'); await p.waitForTimeout(250); await p.locator('.menu .mi', { hasText: 'HTML' }).click();
+          await p.waitForSelector('#msg[open]'); await p.waitForTimeout(300); });
+        const vor = await p.evaluate(() => ({ ergebnis: document.querySelector('#msg #result')?.textContent.trim() || '', erinnerung: document.querySelector('#msg #reminder')?.textContent.trim() || '',
+          knopf: !!document.querySelector('#msg #reminder #backupNow') }));
+        t.ist(`${wo}: nach ‚HTML‘ Ergebnis und Erinnerung an ein Backup mit ‚Backup erstellen‘ (Designrichtlinie 10)`, vor,
+          x => x.ergebnis.startsWith('✅') && x.erinnerung.startsWith('💾 Denk daran, auch ein Backup zu erstellen.') && x.knopf, 'R-9.1');
+        if (vor.knopf) {
+          await t.schritt(p, `${wo}: ‚Backup erstellen‘ in der Erinnerung`, async () => { await p.click('#msg #backupNow'); await p.waitForTimeout(500); });
+          const nach = await p.evaluate(() => ({ text: document.querySelector('#msg #reminder')?.textContent.trim() || '', knopf: !!document.querySelector('#msg #reminder button'),
+            last: JSON.parse(localStorage.getItem('neueapp.v1')).settings.lastBackup || 0 }));
+          t.ist(`${wo}: nach ‚Backup erstellen‘ steht im Kasten das Ergebnis, ‚Letztes Backup‘ ist heute`, nach,
+            x => /^✅ .*Ω Backup Neue App/.test(x.text) && !x.knopf && new Date(x.last).toDateString() === new Date().toDateString(), 'R-9.1');
+        }
+        for (let i = 0; i < 2 && await p.locator('#msg[open]').count(); i++) { await p.click('#msg [data-x]').catch(() => {}); await p.waitForTimeout(250); }
+        // für checkBackup wieder ohne Backup heute (Kachel da)
+        await p.evaluate(() => { const d = JSON.parse(localStorage.getItem('neueapp.v1')); delete d.settings.lastBackup; localStorage.setItem('neueapp.v1', JSON.stringify(d)); });
+        await p.reload(); await p.waitForTimeout(500); await navFertig(p);
+      }
+      t.wahr(`${wo}: Backup-Kachel in der Seitenleiste`, await p.locator('#side .bhint #hintBackup').count() === 1, 'R-9.1');
+      t.liste(await checkBackup(p, { menu: '#sideMore', list: 'items', dateiname: ipad, where: wo }));
+      await t.schritt(p, `${wo}: nach Backup erstellen und laden`, async () => {});
+      if (ipad) {
+        t.liste(await checkBackupGeraet(p, { list: 'items', schluessel: SPEICHER, where: wo }));
+        t.liste(await checkSpeicherVoll(p, { schluessel: SPEICHER, where: wo }));
+      }
+    } catch (e) { t.fehler('', `${wo}: Ablauf bricht ab – ${e.message.split('\n')[0]}`); }
     await p.close();
   }
 }
@@ -1102,6 +1157,7 @@ export async function pruefseite(pw, { out, teil = process.env.PRUEF_TEIL || 'we
     // bricht ein Schritt ab (z. B. mit eingeschleustem Fehler), bleiben die Meldungen bis dahin – der Abbruch ist selbst ein Fehler
     try { await vorlageAnsichten(t, b); } catch (e) { t.fehler('', `Vorlage: Ablauf bricht ab – ${e.message.split('\n')[0]}`); }
     try { await vorlageDrehen(t, b); } catch (e) { t.fehler('', `APD-142/T-10 Vorlage drehen: Ablauf bricht ab – ${e.message.split('\n')[0]}`); }   // seit 5.10.0
+    try { await vorlageBackup(t, b); } catch (e) { t.fehler('', `APD-142/T-15 Vorlage Backup: Ablauf bricht ab – ${e.message.split('\n')[0]}`); }   // seit 5.11.0
   } else if (ABLAEUFE[teil]) await ABLAEUFE[teil](t, b);
   else t.fehler('', `unbekannter Teil ‚${teil}‘ (werte, ${Object.keys(ABLAEUFE).join(', ')})`);
   await t.ende(b);

@@ -12,7 +12,8 @@
 <!-- Vorlage für eine neue App (AppDesign 5.11.0) und zugleich die Prüfseite der Bausteine (Designrichtlinie 14, tests/pruefseite.mjs).
      Eine kleine neutrale App mit Einträgen und Unterpunkten, gebaut wie das Reiselogbuch: Seitenleiste bzw. Startliste, Kopfzeile mit
      Teilen und Mehr, Rollbereich, ‚Nach oben / Ans Ende‘, Menüs, Kontextmenü, Löschen mit Sprechblase, Fenster, Suche, Backup und Abgleich,
-     iPhone-Navigation. Daten in localStorage (neueapp.v1). Von ui.js nur AD.<Name> mit den Namen aus schnittstelle.json, Teil app (R-1.14).
+     iPhone-Navigation. Daten in localStorage (neueapp.v1, AD-Bean storage), Backup über die AD-Bean backup. Von ui.js nur AD.<Name> mit den
+     Namen aus schnittstelle.json, Teil app (R-1.14).
      Im App-Repo liegt AppDesign daneben: ../AppDesign/fassung/X.Y.Z/… (R-10.3: ui.js und design.css aus der festen Fassung einbinden,
      AD_NEEDED = X.Y.Z). Für eine neue App: Namen, Daten und Texte ersetzen, manifest.json, Icons und sw.js ergänzen – sw.js hat 5 Zeilen
      wie im Reiselogbuch; den gemeinsamen Teil bringt die AD-Bean serviceworker aus derselben Fassung mit (Designrichtlinie 11, 15; seit 5.5.0):
@@ -36,7 +37,6 @@
 </div>
 <dialog id="dlg"></dialog>
 <dialog id="msg"></dialog>
-<input type="file" id="importFile" accept="application/json,.json" hidden>
 
 <script src="../fassung/5.11.0/ui.js"></script>
 <script>
@@ -53,13 +53,12 @@ const application = AD.createApplication({ name: APP_NAME, version: APP_VERSION,
 const app = document.getElementById('app');
 const side = document.getElementById('side');
 const fab = document.getElementById('fab');
-const importFile = document.getElementById('importFile');
-const STORAGE_KEY = 'neueapp.v1';
 
 /* ---------- Daten ---------- */
 
 // db = { items: [{ id, title, sub: { u001: { text } } }], deleted: [], settings: { appearance, lastBackup, lastItem } }.
-// settings.appearance ('auto' | 'light' | 'dark') nutzt ui.js für die Darstellung; save() und render() ruft ui.js beim Umschalten.
+// Laden und Speichern (localStorage neueapp.v1) über die AD-Bean storage (seit 5.11.0, APD-142 Schritt 4): db ist immer dasselbe Objekt, store.save()
+// stempelt jede Änderung für den Abgleich. ui.js liest daraus settings.appearance ('auto' | 'light' | 'dark') und settings.glas und ruft render() beim Umschalten.
 // Abgleich zwischen iPad und iPhone über ein Backup (R-9.2 bis R-9.4): je Feld Zeitpunkt und Gerät (createSync).
 const sync = AD.createSync({ list: 'items', sub: 'sub', nouns: ['Eintrag', 'Einträge', 'Einträgen'], app: APP_NAME,
   labels: { title: 'Titel', text: 'Text' }, subLabel: key => `Unterpunkt ${Number(key.slice(1))}` });
@@ -71,17 +70,11 @@ function normalize(data) {
   for (const e of data.items) { e.title = String(e.title ?? ''); if (!e.sub || typeof e.sub !== 'object') e.sub = {}; }
   return data;
 }
-function load() {
-  try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) return normalize(JSON.parse(raw)); } catch (e) { /* leer starten */ }
-  return normalize({});
-}
-function save() {
-  lastSnap = sync.stamp(db, lastSnap);
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); return true; }
-  catch (e) { AD.inform('Speichern fehlgeschlagen', 'Der Speicher ist voll oder nicht verfügbar. Bitte ein Backup erstellen.'); return false; }
-}
-let db = load();
-let lastSnap = sync.snapshot(db);
+const store = AD.createStorage({ key: 'neueapp.v1', normalize, sync });
+const db = store.data;
+// Backup erstellen und laden (R-9.1, R-9.2, 15.19) – AD-Bean backup (seit 5.11.0): Kachel, Mehr-Menü, Erinnerung nach der Ausgabe, Abgleichen oder Ersetzen;
+// je Gerät bleiben das letzte Backup, die Wahl ‚Glas‘ und der zuletzt geöffnete Eintrag (perDevice). Die App baut danach nur ihre Ansicht neu.
+const backup = AD.createBackup({ app: APP_NAME, sync, list: 'items', perDevice: ['lastItem'] });
 
 const getItem = id => db.items.find(e => e.id === id);
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -122,7 +115,6 @@ listSearch.on('input', ({ text }) => {
   listAnchor.reset();
   if (both()) { itemSearch.text = text; render(); itemSearch.scrollToResult({ pause: true }); } else renderSide();
 });
-let importAnchor = '#sideMore';                                               // Schaltfläche, von der ‚Backup laden‘ kommt
 
 /* ---------- Hauptansicht ---------- */
 
@@ -182,7 +174,7 @@ function renderEmpty() {
 
 function showItem(id, term = '') {
   currentId = id || null;
-  if (id && db.settings.lastItem !== id) { db.settings.lastItem = id; save(); }
+  if (id && db.settings.lastItem !== id) { db.settings.lastItem = id; store.save(); }
   phoneList = false;
   startList = false;
   itemSearch.active = Boolean(term); itemSearch.text = term;
@@ -228,11 +220,10 @@ function renderSide() {
         <span class="t"><b>${AD.esc(e.title)}</b><small>${subCount(Object.keys(e.sub).length)}</small>${words.length ? `<small class="chg hits">${treffer(e)} Treffer</small>` : sync.changedLine(e)}</span>${AD.ic('chevron-right')}</button>`).join('')
       : words.length ? AD.searchUnavailableHtml(listSearch.text.trim(), !page) : page ? AD.contentUnavailableHtml({ icon: 'book-open', title: 'Noch kein Eintrag', description: 'Einen neuen mit ‚plus‘ anlegen.' })
       : AD.contentUnavailableHtml({ icon: 'book-open', title: 'Noch kein Eintrag', compact: true })}</div>
-    ${AD.backupTileHtml(db.settings.lastBackup, !all.length)}`);
+    ${backup.tileHtml()}`);
   side.querySelector('#newItem').onclick = () => { AD.sourcehighlight.sourceItem = '#newItem'; openItemDialog(null); };
   side.querySelector('#sideMore').onclick = e => AD.openMenu(e.currentTarget, listMenuItems('#sideMore'), 'left');
   side.querySelector('#sideHide').onclick = toggleSide;
-  const hb = side.querySelector('#hintBackup'); if (hb) hb.onclick = () => saveBackup('#hintBackup');   // Backup-Kachel (R-9.1)
   AD.sourcehighlight.refresh();   // seit 4.67.0 (AppDesign APD-136): AD-Bean sourcehighlight statt markHeld und markOpener
   // Kurz tippen öffnet (iPhone: der Eintrag schiebt sich herein, AD.navPush); lange drücken zeigt das Kontextmenü (R-4.2).
   side.querySelectorAll('[data-id]').forEach(b => AD.onLongPress(b, () => itemContextMenu(b),
@@ -245,11 +236,10 @@ function renderSide() {
 /* ---------- Menüs ---------- */
 
 // Mehr-Menü der Seitenleiste bzw. Startliste: Suchen (nur mit Einträgen), Backup, Darstellung (R-1.2), Messmodus (R-1.6) und die
-// graue Versionszeile – langes Drücken darauf schaltet den Messmodus frei (halten).
+// graue Versionszeile – langes Drücken darauf schaltet den Messmodus frei (halten) –, darunter der Satz zum Speicher (seit 5.11.0, AD-Bean storage, 15.4).
 const listMenuItems = sel => [
   ...(db.items.length ? AD.searchMenuItems(() => listSearch.present()) : []),
-  ...AD.backupMenuEntries({ last: db.settings.lastBackup, disabled: !db.items.length, onSave: () => saveBackup(sel),
-    onLoad: () => { importAnchor = sel; AD.sourcehighlight.hold(sel); importFile.click(); } }),
+  ...backup.menuItems(sel),
   'sep',
   AD.appearanceMenuItem(),
   'sep',
@@ -257,6 +247,7 @@ const listMenuItems = sel => [
     scrollers: { lroll: '.side-list' } }),
   'line',
   application.versionItem(),
+  store.noteItem(),
 ];
 // Mehr-Menü des Eintrags: zuerst ‚Suchen‘ mit Strich darunter (R-2.3), zuletzt rot ‚Eintrag löschen‘ (erst fragen, dann löschen).
 function openMainMenu(anchor, item) {
@@ -285,14 +276,15 @@ async function deleteItem(item, anchor = app.querySelector('#mainMore')) {
   AD.sourcehighlight.release(anchor);
   if (!ja) return;
   db.items = db.items.filter(x => x.id !== item.id);
-  save();
+  store.save();
   showItem(startItem()?.id);
   if (AD.isPhone()) { phoneList = true; render(); }   // iPhone: zurück zur Startliste
 }
 
 /* ---------- Teilen ---------- */
 
-// Ausgabe als HTML mit der Mustertabelle (outputCss, R-6.2) über das Teilen-Menü; danach das Hinweisfenster mit dem Dateinamen (R-10.8).
+// Ausgabe als HTML mit der Mustertabelle (outputCss, R-6.2) über das Teilen-Menü; danach das Hinweisfenster mit dem Dateinamen (R-10.8) – seit 5.11.0
+// (Designrichtlinie 10) als Hinweis-Kasten (AD-Bean notice), darunter die Erinnerung an ein Backup, solange heute keins erstellt wurde (backup.remind).
 const outputName = item => `${item.title || APP_NAME}.html`;
 function openShareMenu(anchor, item) {
   AD.openMenu(anchor, [
@@ -309,7 +301,11 @@ async function exportHtml(item) {
 <body><div class="rt"><h1>${AD.esc(item.title)}</h1><table class="grid"><thead><tr><th>Unterpunkt</th><th>Text</th></tr></thead><tbody>${zeilen}</tbody></table>
 <p class="created">${APP_NAME} ${APP_VERSION}</p></div></body></html>`;
   const result = await AD.shareFiles([{ name, type: 'html', content }]);
-  await AD.inform('HTML', AD.shareResultText(result, name));
+  const boxes = document.createDocumentFragment();
+  const box = id => { const b = document.createElement('div'); b.className = 'step'; b.id = id; boxes.append(b); return b; };
+  AD.createNotice(box('result'), { message: AD.shareResultText(result, name) });
+  if (!backup.today && result !== 'aborted' && result !== 'error') backup.remind(box('reminder'));
+  await AD.inform('HTML', boxes);
   AD.sourcehighlight.release('#shareBtn');
 }
 
@@ -339,7 +335,7 @@ function openItemDialog(item) {
     const ziel = item || { id: newId(), title: '', sub: {} };
     ziel.title = f.value.trim();
     if (neu) db.items.push(ziel);
-    save();
+    store.save();
     if (neu) return AD.navPush(() => showItem(ziel.id));
     render();
   };
@@ -356,58 +352,16 @@ function openSubDialog(item, key) {
   AD.dlg.onclose = () => {
     if (AD.dlg.returnValue !== 'ok' || !AD.dlgDirty()) return render();
     if (f.value.trim()) item.sub[key] = { text: f.value.trim() }; else delete item.sub[key];
-    save();
+    store.save();
     render();
   };
 }
 
 /* ---------- Backup ---------- */
 
-// Backup erstellen (R-9.1): Datei über das Teilen-Menü; zählt nur abgeschlossen, je Gerät – danach ist die Backup-Kachel weg.
-async function saveBackup(anchor) {
-  AD.sourcehighlight.hold(anchor);
-  const file = AD.backupFileOf(APP_NAME, db);
-  const result = await AD.shareFiles([file]);
-  if (result === 'shared' || result === 'downloaded') {
-    db.settings.lastBackup = Date.now();
-    save();
-    if (AD.isPhone()) render(); else renderSide();
-  }
-  await AD.inform('Backup', AD.shareResultText(result, file.name));
-  AD.sourcehighlight.release(anchor);
-  if (anchor && !document.querySelector(anchor)) AD.focus(side.querySelector('#sideMore'));   // Kachel weg: Fokus auf ‚Mehr‘
-}
-// Backup laden (R-9.2): Abfrage Abgleichen · Ersetzen · Abbrechen, danach das Ergebnis mit Abgleichbericht (R-9.4).
-importFile.addEventListener('cancel', () => AD.sourcehighlight.release(importAnchor));
-importFile.onchange = async () => {
-  const file = importFile.files[0];
-  importFile.value = '';
-  if (!file) return AD.sourcehighlight.release(importAnchor);
-  try {
-    const { data, savedAt, savedOn } = await AD.readBackup(file, 'items');
-    normalize(data);
-    const choice = await sync.ask(document.querySelector(importAnchor), db, data, savedAt, savedOn);
-    if (!choice) return AD.sourcehighlight.release(importAnchor);
-    // je Gerät: das letzte Backup, der zuletzt geöffnete Eintrag und die Wahl ‚Glas‘ bleiben (AD.glassFromBackup)
-    const { lastBackup, lastItem, glas } = db.settings;
-    let stats = null;
-    if (choice === 'merge') ({ data: db, stats } = sync.merge(db, data));
-    else db = data;
-    db = normalize(db);
-    db.settings.lastBackup = lastBackup;
-    if (lastItem) db.settings.lastItem = lastItem; else delete db.settings.lastItem;
-    AD.glassFromBackup(glas);
-    lastSnap = sync.snapshot(db);   // übernommene Änderungen behalten Zeitpunkt und Gerät von drüben
-    save();
-    AD.applyTheme();
-    if (choice === 'merge' && getItem(currentId)) render(); else showItem(startItem()?.id);
-    if (stats) await sync.showResult(stats, savedAt, savedOn);
-    AD.sourcehighlight.release(importAnchor);
-  } catch (e) {
-    await AD.inform('Backup laden', '⚠️ Die Datei konnte nicht gelesen werden. ' + AD.esc(e.message));
-    AD.sourcehighlight.release(importAnchor);
-  }
-};
+// Nach einem Backup die Liste neu (die Kachel ist weg); nach dem Laden bleibt ‚Abgleichen‘ in der Ansicht, ‚Ersetzen‘ beginnt wie beim Start.
+backup.on('change', () => AD.isPhone() ? render() : renderSide());
+backup.on('load', ({ choice }) => choice === 'merge' && getItem(currentId) ? render() : showItem(startItem()?.id));
 // um 0:00 und bei der Rückkehr am nächsten Tag die Liste neu zeichnen – die Backup-Kachel kommt wieder
 AD.onDayChange(() => { if (AD.isPhone()) render(); else renderSide(); });
 
@@ -440,8 +394,6 @@ AD.searchRegister(() => {
 
 // seit 5.4.0 (APD-142/J-3): Darstellung, Anfang der Seite und Service Worker (hier keiner) übernimmt die AD-Bean application
 application.launch();
-// Dauerhaften Speicher anfordern (einmalig, ohne Rückfrage), damit Safari die Daten nicht von selbst löscht.
-if (navigator.storage?.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {});
 // R-7.2: das iPad öffnet den zuletzt geöffneten Eintrag; im iPhone-Aufbau beginnt jedes Neuladen in der Startliste, ohne blauen Eintrag.
 showItem(startItem()?.id);
 if (AD.isPhone()) { phoneList = true; startList = true; AD.scrollView.to(0); render(); }

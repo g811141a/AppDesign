@@ -112,3 +112,69 @@ export async function checkBackupAlt(page, { menu = '#sideMore', list, schluesse
   if (kanon(jetzt?.[list]) !== kanon(v.speicher[list])) E(`Backup aus ${v.app} (AppDesign ${v.appdesign}) lädt mit ‚Ersetzen‘ nicht mit denselben Daten (${list})`);
   return errors;
 }
+// Seit 5.11.0 (APD-142 Schritt 4, AD-Beans storage und backup; Testfall-Liste arbeit/APD-142 0040 Möglichkeiten backup und storage.md Abschnitt 3):
+// backupLaden – lädt content (Text der Datei) über das Mehr-Menü mit ‚Abgleichen‘ bzw. ‚Ersetzen‘ und schließt das Ergebnis; → false, wenn keine Abfrage kam.
+export async function backupLaden(page, { menu = '#sideMore', content, wahl = 'Abgleichen', name = 'Ω Backup Probe.json' }) {
+  await page.click(menu); await page.waitForTimeout(200);
+  const [ch] = await Promise.all([page.waitForEvent('filechooser'), page.locator('.menu .mi', { hasText: 'Backup laden' }).click()]);
+  await ch.setFiles({ name, mimeType: 'application/json', buffer: Buffer.from(content) }); await page.waitForTimeout(400);
+  const knopf = page.locator('.pop .tile button', { hasText: wahl });
+  if (!await knopf.count()) return false;
+  await knopf.click(); await page.waitForTimeout(600);
+  for (let i = 0; i < 3 && await page.locator('#msg[open]').count(); i++) { await page.click('#msg [data-x]').catch(() => {}); await page.waitForTimeout(250); }
+  return true;
+}
+// APD-142/T-7 (seit 5.11.0, R-9.2, 15.19 ‚Werte je Gerät‘): ‚Letztes Backup‘ gilt je Gerät – ein Backup mit einem anderen lastBackup ändert ihn weder mit
+// ‚Abgleichen‘ noch mit ‚Ersetzen‘ (der Speicher der App, schluessel). Gegenprobe pruefseite:geraet (die AD-Bean backup setzt die Werte je Gerät nicht zurück).
+//   t.liste(await checkBackupGeraet(p, { list: 'trips', schluessel: 'reiselogbuch.v1', where: t.ort }));
+export async function checkBackupGeraet(page, { menu = '#sideMore', list, schluessel, where = '' }) {
+  const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-9.2 APD-142/T-7 ${t}`);
+  const hier = new Date('2026-03-01T09:15:00').getTime(), dort = new Date('2026-02-01T18:40:00').getTime();
+  // dieses Gerät: lastBackup = hier (über den Speicher, dann neu laden)
+  await page.evaluate(([k, at]) => { const d = JSON.parse(localStorage.getItem(k) || '{}'); d.settings = { ...(d.settings || {}), lastBackup: at }; localStorage.setItem(k, JSON.stringify(d)); }, [schluessel, hier]);
+  await page.reload(); await page.waitForTimeout(500);
+  const datei = await page.evaluate(([k, at]) => { const d = JSON.parse(localStorage.getItem(k)); d.settings = { ...d.settings, lastBackup: at }; return JSON.stringify({ ...d, savedAt: at, savedOn: 'iPhone' }); }, [schluessel, dort]);
+  if (!(JSON.parse(datei)[list] || []).length) E(`die App hat keine Einträge in ${list} – nichts zu laden`);
+  for (const wahl of ['Abgleichen', 'Ersetzen']) {
+    if (!await backupLaden(page, { menu, content: datei, wahl })) { E(`Backup laden: keine Abfrage mit ‚${wahl}‘`); continue; }
+    const jetzt = await page.evaluate(k => JSON.parse(localStorage.getItem(k) || '{}').settings?.lastBackup ?? null, schluessel);
+    if (jetzt !== hier) E(`nach ‚${wahl}‘ ist ‚Letztes Backup‘ ${jetzt ? new Date(jetzt).toISOString() : 'leer'} statt ${new Date(hier).toISOString()} dieses Geräts (aus der Datei: ${new Date(dort).toISOString()})`);
+  }
+  return errors;
+}
+// APD-142/T-12 (seit 5.11.0, R-9.1, AD-Bean storage): Speicher voll – setItem wirft QuotaExceededError. AD.storage.save() gibt false zurück und zeigt das
+// Fenster ‚Speichern fehlgeschlagen‘ mit dem Text; ebenso eine Änderung über die Oberfläche (Mehr-Menü → Darstellung → Dunkel); der Speicher (schluessel)
+// bleibt unverändert. Danach gilt wieder die Darstellung ‚Automatisch‘. Gegenprobe pruefseite:speicher (Meldung in storage.save entfernt).
+//   t.liste(await checkSpeicherVoll(p, { schluessel: 'reiselogbuch.v1', where: t.ort }));
+export const SPEICHER_VOLL = { title: 'Speichern fehlgeschlagen', text: 'Der Speicher ist voll oder nicht verfügbar. Bitte ein Backup erstellen.' };
+export async function checkSpeicherVoll(page, { menu = '#sideMore', schluessel, where = '' }) {
+  const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-9.1 APD-142/T-12 ${t}`);
+  const meldung = async was => {
+    await page.waitForSelector('#msg[open]', { timeout: 3000 }).catch(() => {});
+    const m = await page.locator('#msg[open]').count() ? await page.locator('#msg').evaluate(d => ({ title: d.querySelector('h3')?.textContent || '', text: d.querySelector('.ad-alert-message')?.textContent || '' })) : null;
+    if (!m || m.title !== SPEICHER_VOLL.title || m.text.trim() !== SPEICHER_VOLL.text) E(`${was}: kein Fenster ‚${SPEICHER_VOLL.title}‘ mit ‚${SPEICHER_VOLL.text}‘ (gesehen: ${m ? `‚${m.title}‘ – ‚${m.text.trim()}‘` : 'keins'})`);
+    for (let i = 0; i < 3 && await page.locator('#msg[open]').count(); i++) { await page.click('#msg [data-x]').catch(() => {}); await page.waitForTimeout(250); }
+  };
+  const vorher = await page.evaluate(k => localStorage.getItem(k), schluessel);
+  await page.evaluate(() => { window.__setItem = Storage.prototype.setItem; Storage.prototype.setItem = function () { throw new DOMException('Speicher voll', 'QuotaExceededError'); }; });
+  try {
+    const r = await page.evaluate(() => AD.storage ? AD.storage.save() : 'AD.storage fehlt');
+    if (r !== false) E(`AD.storage.save() ergibt ${JSON.stringify(r)} statt false`);
+    if (r !== 'AD.storage fehlt') await meldung('AD.storage.save()');
+    await page.click(menu); await page.waitForTimeout(200);
+    await page.locator('.menu .mi', { hasText: 'Darstellung' }).click(); await page.waitForTimeout(250);
+    await page.locator('.menu .mi', { hasText: 'Dunkel' }).last().click(); await page.waitForTimeout(250);
+    await meldung('Darstellung → Dunkel');
+    if (await page.locator('.menu').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(200); }
+    if (await page.locator('.menu').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(200); }
+    if (await page.evaluate(k => localStorage.getItem(k), schluessel) !== vorher) E('der Speicher hat sich geändert, obwohl Speichern fehlschlug');
+  } finally {
+    await page.evaluate(() => { if (window.__setItem) Storage.prototype.setItem = window.__setItem; });
+  }
+  // aufräumen: wieder ‚Automatisch‘ (jetzt gespeichert)
+  await page.click(menu); await page.waitForTimeout(200);
+  await page.locator('.menu .mi', { hasText: 'Darstellung' }).click(); await page.waitForTimeout(250);
+  await page.locator('.menu .mi', { hasText: 'Automatisch' }).last().click(); await page.waitForTimeout(250);
+  for (let i = 0; i < 2 && await page.locator('.menu').count(); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(200); }
+  return errors;
+}

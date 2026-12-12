@@ -72,3 +72,34 @@ export async function checkSpeicherAlt(p, { vorlage, schluessel, where = '' }) {
   if (kanonisch(JSON.parse(r.wert || 'null')) !== kanonisch(v.speicher)) E(`Speicher ‚${schluessel}‘ nach dem Start anders als mit ${v.app} (AppDesign ${v.appdesign})`);
   return errors;
 }
+// APD-142/T-14 (seit 5.11.0, AD-Bean storage, Designrichtlinie 1 und 15.4): beim Start fordert die App den dauerhaften Speicher an – genau einmal
+// (navigator.storage.persist()), nicht, wenn er schon gewährt ist (persisted); der Satz zum Speicher im Mehr-Menü (menu) folgt dem Ergebnis. navigator.storage
+// ist nachgebildet (addInitScript), je Fall eine neue Seite in einem eigenen Kontext (gleiche Größe) mit der Adresse und dem localStorage von p.
+//   t.liste(await checkPersist(p, { where: 'iPad quer' }));
+export async function checkPersist(p, { url = p.url(), menu = '#sideMore', where = '' } = {}) {
+  const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-1.13 APD-142/T-14 ${t}`);
+  const GESPEICHERT = /Die Daten bleiben in Safari gespeichert, solange .+ auf dem Home-Bildschirm nicht entfernt wird\./, LOESCHEN = /Safari kann die Daten bei Speichermangel löschen – bitte regelmäßig ein Backup erstellen\./;
+  const speicher = await p.evaluate(() => Object.fromEntries(Object.entries(localStorage))), groesse = p.viewportSize();
+  for (const [schon, antwort, soll, satz, fall] of [[false, true, 1, GESPEICHERT, 'nicht gewährt, persist() gewährt'], [false, false, 1, LOESCHEN, 'nicht gewährt, persist() abgelehnt'],
+    [true, true, 0, GESPEICHERT, 'schon gewährt']]) {
+    const ctx = await p.context().browser().newContext({ viewport: groesse }), q = await ctx.newPage();
+    try {
+      await q.addInitScript(([schon, antwort, speicher]) => {
+        if (!sessionStorage.getItem('__persistDaten')) { for (const [k, v] of Object.entries(speicher)) localStorage.setItem(k, v); sessionStorage.setItem('__persistDaten', '1'); }
+        const n = window.__persist = { persisted: 0, persist: 0 };
+        const s = { persisted: () => { n.persisted++; return Promise.resolve(schon); }, persist: () => { n.persist++; return Promise.resolve(antwort); },
+          estimate: () => Promise.resolve({ usage: 0, quota: 1e9 }) };
+        Object.defineProperty(Navigator.prototype, 'storage', { get: () => s, configurable: true });
+      }, [schon, antwort, speicher]);
+      await q.goto(url); await q.waitForTimeout(600);
+      const z = await q.evaluate(() => window.__persist);
+      if (z.persist !== soll) E(`${fall}: persist() ${z.persist}-mal angefordert statt ${soll}-mal`);
+      if (!z.persisted) E(`${fall}: persisted() nicht gefragt`);
+      await q.click(menu); await q.waitForTimeout(300);
+      const text = await q.evaluate(() => document.querySelector('.menu')?.textContent || '');
+      if (!satz.test(text)) E(`${fall}: im Mehr-Menü fehlt ‚${satz.source.replace(/\\/g, '').replace('.+', '<App>')}‘`);
+    } catch (e) { E(`${fall}: Ablauf bricht ab – ${e.message.split('\n')[0]}`); }
+    await ctx.close();
+  }
+  return errors;
+}
