@@ -1159,7 +1159,7 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
 - **Start:** der Service Worker wartet höchstens 3 s auf das Netz, dann aus dem Speicher (11).
 - **Zeile:** solange die App offline arbeitet, unten in Seitenleiste (iPad) bzw. Startliste (iPhone) – unter der Backup-Kachel
   bzw., ohne Kachel und bei leerer Liste, allein am unteren Rand – grau, 13 pt, Icon `wifi-off`: ‚Offline – alles bleibt auf
-  diesem Gerät‘ (`.offl` im Fuß aus `backupTileHtml()`, den die App immer setzt); die Liste läuft auch hinter der Zeile durch,
+  diesem Gerät‘ (`.offl` im Fuß aus `tileHtml()` der AD-Bean `backup`, den die App immer setzt); die Liste läuft auch hinter der Zeile durch,
   der letzte Eintrag endet darüber.
 - **Meldung beim Wechsel und beim Start ohne Netz:** weiße Karte unten (`.nettoast`), Icon grau, ‚Du bist offline‘ und darunter
   grau ‚Die App arbeitet weiter; alles bleibt auf diesem Gerät.‘ bzw. ‚Wieder online‘ (`wifi`); mittig im freien Bereich neben

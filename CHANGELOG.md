@@ -30,7 +30,8 @@ Hilfsagenten – `arbeit/APD-142 0040 Stand Hilfsagenten.md`. Die Nummern der Li
   dauerhaften Speicher an); neu `katalog/storage.js` und `katalog/backup.js` mit ‚Ausprobieren‘.
 - **Designrichtlinie allgemein 5.11.0** im freigegebenen Wortlaut (APD-142/J-11): 1 (Daten lokal mit `storage`, Sicherung mit `backup`), 14 ‚Schnittstelle von ui.js‘ (ohne
   `db` und `save()`), Zeilen `storage` und `backup` in der Liste der AD-Beans (15), 15.4 Satz zum Speicher (`noteItem()`), 15.18 ‚Änderungen verwerfen‘ (`stamps`,
-  `restoreStamps`), 15.19 ‚Technisch‘.
+  `restoreStamps`), 15.19 ‚Technisch‘; dazu 15.20 ‚Zeile‘ – die Offline-Zeile kommt aus `tileHtml()` der AD-Bean `backup` (gemeldet vom Hilfsagenten,
+  Wortlaut freigegeben 12.12.2026, Sitzung AppDesign 0040, im Fenster).
 - **Prüfungen:** APD-142/T-21 und T-22 `tests/katalog.mjs` – `storageAusprobieren`, `backupAusprobieren`; APD-142/T-27 `tests/backup.mjs` – `checkBackupGeraet`
   (‚Letztes Backup‘ bleibt beim Laden; Gegenprobe `pruefseite:geraet`); APD-142/T-32 `tests/backup.mjs` – `checkSpeicherVoll` (Gegenprobe `pruefseite:speicher`);
   APD-142/T-34 `tests/start.mjs` – `checkPersist` (dauerhafter Speicher genau einmal angefordert); APD-142/T-35 `tests/pruefseite.mjs` Teil `werte` – `vorlageBackup`
