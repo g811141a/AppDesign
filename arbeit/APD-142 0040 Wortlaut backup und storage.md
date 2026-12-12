@@ -5,21 +5,24 @@ Code Reiselogbuch 3.67.0 `index.html` (Z. 183–184, 222–321, 1050–1051, 127
 `v5/schnittstelle.json`, `vorlage/index.html` (Z. 56–84, 231–252, 367–410, 444), `katalog/index.html` (Z. 105–107),
 Designrichtlinie 1, 14, 15.4, 15.18, 15.19.
 
+
+> **Nummern (berichtigt in Sitzung 0040):** Die Testfall-Liste beginnt bei APD-142/T-21 und die offenen Punkte des Wortlauts bei W-21, weil APD-142/T-1 bis T-11 (Liste 0037, `scrollanchor`) und APD-142/W-1 bis W-5 (0038) schon vergeben sind.
+
 ## 1. Offene Punkte – Ergebnis
 
 | Nr. | Frage | Ergebnis (Empfehlung) |
 |---|---|---|
-| W-1 | Wie kommt `ui.js` an die Daten, wenn `db` und `save()` nicht mehr global sind? | **Über das Exemplar `AD.storage`.** `AD.createStorage(…)` legt das eine Exemplar der Seite an (wie `AD.alert`, `AD.presentation`); `ui.js` liest Darstellung und Glas aus `AD.storage.data.settings` und speichert mit `AD.storage.save()`. Ohne `storage` (Prüfseiten ohne App) gilt die Darstellung ‚auto‘, Glas ein, nichts wird gespeichert. Der Bean-Katalog legt eine eigene an (heute eigenes `db` und `save()`, Z. 105–107). |
-| W-2 | Bleibt `db` in der App? Nach ‚Ersetzen‘ ist es heute ein neues Objekt (Z. 2156–2157). | **Ja, als feste Referenz:** `const db = store.data`. `replace(data)` tauscht den Inhalt im selben Objekt aus. So bleiben die 57 Stellen mit `db` im Reiselogbuch (31 in der Vorlage) unverändert, und keine Funktion hält einen alten Stand. |
-| W-3 | Wer hält `lastSnap` (Stand für die Zeitstempel)? | **`storage`**, wenn es mit `sync` angelegt ist: Schnappschuss beim Laden, `save()` stempelt (`sync.stamp`), `replace(data)` übernimmt einen Stand **ohne** neue Zeitstempel (übernommene Änderungen behalten Zeitpunkt und Gerät von drüben). Ohne `sync` speichert `save()` ohne Stempel. |
-| W-4 | RLB-118 (‚Änderungen verwerfen‘ stellt Zeitstempel zurück): was macht die App noch? | `const stamps = sync.stamps(trip)` beim Öffnen; beim Verwerfen `store.save(); sync.restoreStamps(trip, stamps); store.save();` – die Reihenfolge steht in 15.18. Die App kennt keine inneren Felder mehr (`dayAt`, `metaAt`, `changedAt`, `changedOn`). |
-| W-5 | Dateiauswahl für ‚Backup laden‘: bleibt `<input id="importFile">` in der App? | **Nein.** `backup` legt seine Dateiauswahl selbst an; die Schaltfläche, von der es kommt, bleibt bis zum Ende blau (`sourcehighlight`), bei Abbrechen wird sie frei. |
-| W-6 | Was baut die App nach Backup und Laden neu? | Ereignisse: **`change`** nach einem abgeschlossenen Backup (die App baut Liste bzw. Startliste neu); **`load`** (`{ choice }`) nach Abgleichen oder Ersetzen, bevor das Ergebnis erscheint (die App: Abgleichen bleibt in der Ansicht, Ersetzen beginnt wie beim Start). Das offene Fenster `dlg` schließt die Bean vorher. |
-| W-7 | Die Kachel bindet heute die App (`#hintBackup`, 2× im Reiselogbuch, 1× in der Vorlage). | **Die Bean bindet sie selbst** (ein Hörer am Dokument). Die App setzt nur `tileHtml(…)` in den Fuß. Ist die Kachel nach dem Backup weg, geht der Fokus auf `focus` (z. B. `'#sideMore'`). |
-| W-8 | Welche Werte gelten je Gerät beim Laden? | `lastBackup` und Glas kennt die Bean selbst (bleiben immer, Glas nach `glassFromBackup`); weitere nennt die App in `perDevice` (Reiselogbuch `['lastTrip']`, Vorlage `['lastItem']`). |
-| W-9 | Die einzelnen Bausteine (`backupFileOf`, `backupTileHtml`, `readBackup` …) | Sie werden innere Teile der Beans und wandern in `v5/schnittstelle.json` vom Teil `app` in den Teil `pruefungen`, soweit Prüfungen sie nutzen (`pruefseite.mjs`, `backup.mjs`); `glassFromBackup`, `backupLastText`, `backupToday`, `backupMenuEntries` fallen aus `app` weg. `createSync`, `shareFiles` und `shareResultText` bleiben in `app` (Abgleich, Ausgabe). |
-| W-10 | Satz zum Speicher im Mehr-Menü: der Name der App steht mit Artikel (‚solange das Reiselogbuch …‘). | Eigenschaft **`title`** (`'die App'`) – der Name im Satz, mit Artikel. Die Bean liefert den ganzen Eintrag (`noteItem()`); die Vorlage bekommt ihn auch. |
-| W-11 | Korrektur zur Datei ‚Möglichkeiten‘ | Dort steht als betroffene Stelle ‚11 (Speicherhinweis)‘. Der Satz zum Speicher steht aber in **1** und **15.4**; dazu kommen **14** (Schnittstelle von ui.js) und **15.18** (Zeitstempel). |
+| W-21 | Wie kommt `ui.js` an die Daten, wenn `db` und `save()` nicht mehr global sind? | **Über das Exemplar `AD.storage`.** `AD.createStorage(…)` legt das eine Exemplar der Seite an (wie `AD.alert`, `AD.presentation`); `ui.js` liest Darstellung und Glas aus `AD.storage.data.settings` und speichert mit `AD.storage.save()`. Ohne `storage` (Prüfseiten ohne App) gilt die Darstellung ‚auto‘, Glas ein, nichts wird gespeichert. Der Bean-Katalog legt eine eigene an (heute eigenes `db` und `save()`, Z. 105–107). |
+| W-22 | Bleibt `db` in der App? Nach ‚Ersetzen‘ ist es heute ein neues Objekt (Z. 2156–2157). | **Ja, als feste Referenz:** `const db = store.data`. `replace(data)` tauscht den Inhalt im selben Objekt aus. So bleiben die 57 Stellen mit `db` im Reiselogbuch (31 in der Vorlage) unverändert, und keine Funktion hält einen alten Stand. |
+| W-23 | Wer hält `lastSnap` (Stand für die Zeitstempel)? | **`storage`**, wenn es mit `sync` angelegt ist: Schnappschuss beim Laden, `save()` stempelt (`sync.stamp`), `replace(data)` übernimmt einen Stand **ohne** neue Zeitstempel (übernommene Änderungen behalten Zeitpunkt und Gerät von drüben). Ohne `sync` speichert `save()` ohne Stempel. |
+| W-24 | RLB-118 (‚Änderungen verwerfen‘ stellt Zeitstempel zurück): was macht die App noch? | `const stamps = sync.stamps(trip)` beim Öffnen; beim Verwerfen `store.save(); sync.restoreStamps(trip, stamps); store.save();` – die Reihenfolge steht in 15.18. Die App kennt keine inneren Felder mehr (`dayAt`, `metaAt`, `changedAt`, `changedOn`). |
+| W-25 | Dateiauswahl für ‚Backup laden‘: bleibt `<input id="importFile">` in der App? | **Nein.** `backup` legt seine Dateiauswahl selbst an; die Schaltfläche, von der es kommt, bleibt bis zum Ende blau (`sourcehighlight`), bei Abbrechen wird sie frei. |
+| W-26 | Was baut die App nach Backup und Laden neu? | Ereignisse: **`change`** nach einem abgeschlossenen Backup (die App baut Liste bzw. Startliste neu); **`load`** (`{ choice }`) nach Abgleichen oder Ersetzen, bevor das Ergebnis erscheint (die App: Abgleichen bleibt in der Ansicht, Ersetzen beginnt wie beim Start). Das offene Fenster `dlg` schließt die Bean vorher. |
+| W-27 | Die Kachel bindet heute die App (`#hintBackup`, 2× im Reiselogbuch, 1× in der Vorlage). | **Die Bean bindet sie selbst** (ein Hörer am Dokument). Die App setzt nur `tileHtml(…)` in den Fuß. Ist die Kachel nach dem Backup weg, geht der Fokus auf `focus` (z. B. `'#sideMore'`). |
+| W-28 | Welche Werte gelten je Gerät beim Laden? | `lastBackup` und Glas kennt die Bean selbst (bleiben immer, Glas nach `glassFromBackup`); weitere nennt die App in `perDevice` (Reiselogbuch `['lastTrip']`, Vorlage `['lastItem']`). |
+| W-29 | Die einzelnen Bausteine (`backupFileOf`, `backupTileHtml`, `readBackup` …) | Sie werden innere Teile der Beans und wandern in `v5/schnittstelle.json` vom Teil `app` in den Teil `pruefungen`, soweit Prüfungen sie nutzen (`pruefseite.mjs`, `backup.mjs`); `glassFromBackup`, `backupLastText`, `backupToday`, `backupMenuEntries` fallen aus `app` weg. `createSync`, `shareFiles` und `shareResultText` bleiben in `app` (Abgleich, Ausgabe). |
+| W-30 | Satz zum Speicher im Mehr-Menü: der Name der App steht mit Artikel (‚solange das Reiselogbuch …‘). | Eigenschaft **`title`** (`'die App'`) – der Name im Satz, mit Artikel. Die Bean liefert den ganzen Eintrag (`noteItem()`); die Vorlage bekommt ihn auch. |
+| W-31 | Korrektur zur Datei ‚Möglichkeiten‘ | Dort steht als betroffene Stelle ‚11 (Speicherhinweis)‘. Der Satz zum Speicher steht aber in **1** und **15.4**; dazu kommen **14** (Schnittstelle von ui.js) und **15.18** (Zeitstempel). |
 
 ## 2. Schnittstelle (Zeilen der Liste der AD-Beans, Designrichtlinie 15)
 
@@ -44,7 +47,7 @@ Designrichtlinie 1, 14, 15.4, 15.18, 15.19.
 
   Die Vorlage legt beide genauso an (`'neueapp.v1'`, `list: 'items'`, `perDevice: ['lastItem']`).
 - Dazu kommen `createStorage` und `createBackup` in `v5/schnittstelle.json` (Teil `app`, R-1.14), die Katalogdateien `katalog/storage.js` und
-  `katalog/backup.js` (mit ‚Ausprobieren‘, T-1, T-2) – beides entsteht im Bau, kein Regeltext.
+  `katalog/backup.js` (mit ‚Ausprobieren‘, APD-142/T-21, APD-142/T-22) – beides entsteht im Bau, kein Regeltext.
 - **Verhalten bleibt wie Reiselogbuch 3.67.0** (Texte, Fenster, Reihenfolge, Werte je Gerät). Neu nur für die Vorlage (wie in der Datei
   ‚Möglichkeiten‘ angekündigt): Nach der Ausgabe ‚HTML‘ (`vorlage/index.html` Z. 312) erinnert das Ergebnisfenster an ein Backup, wie es
   Designrichtlinie 10 verlangt (`backup.remind`), und das Mehr-Menü bekommt den Satz zum Speicher (`noteItem()`).
@@ -115,4 +118,4 @@ Designrichtlinie 1, 14, 15.4, 15.18, 15.19.
 
 - **AppDesign 5.11.0** (Nebenversion: zwei neue Beans) mit **Reiselogbuch 3.68.0**, **Prüflauf Stufe voll** (`v5/` und App ändern sich).
 - Bau durch einen Hilfsagenten (Opus 5.5, Aufwand hoch, 2-h-Erinnerung, Stand-Datei `arbeit/APD-142 0040 Stand Hilfsagenten.md`, 0 Nr. 30), nach
-  dieser Datei und der Testfall-Liste der Datei ‚Möglichkeiten‘ (T-1 bis T-17, neue Prüfungen zuerst rot gegen den heutigen Stand, wo es geht).
+  dieser Datei und der Testfall-Liste der Datei ‚Möglichkeiten‘ (APD-142/T-21 bis APD-142/T-37, neue Prüfungen zuerst rot gegen den heutigen Stand, wo es geht).

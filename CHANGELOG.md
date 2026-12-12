@@ -3,6 +3,48 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.11.0 – 12.12.2026
+
+AppDesign 5.11.0 · Designrichtlinie allgemein 5.11.0 · Zusammenarbeit allgemein 3.26.0 · Reiselogbuch 3.68.0 (Fassung 5.11.0)
+
+Nebenversion mit einem Thema: APD-142 Schritt 4 zusammen mit APD-148. Möglichkeit a mit Testfall-Liste APD-142/T-21 bis T-37 gewählt (APD-142/J-10, 12.12.2026, Sitzung
+AppDesign 0040, im Fenster – `arbeit/APD-142 0040 Möglichkeiten backup und storage.md`); Schnittstelle und Wortlaut APD-142/W-21 bis W-31 freigegeben und Bau-Frage mit Ja
+beantwortet (APD-142/J-11, 12.12.2026, Sitzung AppDesign 0040, im Fenster – `arbeit/APD-142 0040 Wortlaut backup und storage.md`). Gebaut in Sitzung AppDesign 0040 mit einem
+Hilfsagenten – `arbeit/APD-142 0040 Stand Hilfsagenten.md`. Die Nummern der Liste beginnen bei APD-142/T-21 bzw. APD-142/W-21, weil APD-142/T-1 bis T-11 (0037) und APD-142/W-1 bis W-5
+(0038) schon vergeben sind.
+
+**APD-142 Schritt 4 mit APD-148 – AD-Beans `storage` und `backup`: Speichern und Backup aus der App nach AppDesign**
+
+- **`v5/ui.js`:** neue AD-Bean `storage` – `AD.createStorage({ key, formerKeys, normalize, sync, title })`, das erste Exemplar der Seite ist `AD.storage`; nur lesen `data`
+  (immer dasselbe Objekt) und `persisted`; Methoden `save()` (stempelt mit `sync`, meldet ‚Speichern fehlgeschlagen‘, → `false`), `replace(data)` (neuer Inhalt im selben
+  Objekt, ohne neue Zeitstempel) und `noteItem()` (Satz zum Speicher im Mehr-Menü); fordert beim Anlegen den dauerhaften Speicher an. Neue AD-Bean `backup` –
+  `AD.createBackup({ app, storage, sync, list, perDevice, focus })`; nur lesen `last`, `today`; Methoden `create(anchor, { inBox })`, `open(anchor)` (eigene Dateiauswahl),
+  `menuItems(anchor)`, `tileHtml()`, `remind(box)`; Ereignisse `change` und `load` (`{ choice }`); die Kachel bindet die Bean selbst. `createSync` bekommt `stamps(item)` und
+  `restoreStamps(item, stamps)` (RLB-118). Darstellung und Glas liest `ui.js` über `AD.storage` statt über die globalen `db` und `save()` der App (ohne `storage`: ‚auto‘, Glas
+  ein, nichts gespeichert). `backupMenuEntries` und `glassFromBackup` entfallen. Verhalten wie Reiselogbuch 3.67.0.
+- **`v5/schnittstelle.json`:** Teil `app` neu `createStorage`, `createBackup`, `storage`; aus `app` entfernt `backupFileOf`, `backupLastText`, `backupMenuEntries`,
+  `backupTileHtml`, `backupToday`, `glassFromBackup`, `readBackup`; Teil `pruefungen` neu `backupFileOf`, `backupTileHtml`, `readBackup` (R-1.14).
+- **Vorlage (`vorlage/index.html`):** nutzt beide Beans (`store.save()`, `backup.menuItems`, `backup.tileHtml`, `backup.open`); neu die Backup-Erinnerung nach der Ausgabe
+  ‚HTML‘ (`backup.remind`, Designrichtlinie 10) und der Satz zum Speicher im Mehr-Menü (`store.noteItem()`).
+- **Bean-Katalog:** `katalog/index.html` legt eine `storage` an (`adkatalog.v1`, das alte Format mit nur `settings` wird übernommen; der Katalog fordert damit beim Start
+  dauerhaften Speicher an); neu `katalog/storage.js` und `katalog/backup.js` mit ‚Ausprobieren‘.
+- **Designrichtlinie allgemein 5.11.0** im freigegebenen Wortlaut (APD-142/J-11): 1 (Daten lokal mit `storage`, Sicherung mit `backup`), 14 ‚Schnittstelle von ui.js‘ (ohne
+  `db` und `save()`), Zeilen `storage` und `backup` in der Liste der AD-Beans (15), 15.4 Satz zum Speicher (`noteItem()`), 15.18 ‚Änderungen verwerfen‘ (`stamps`,
+  `restoreStamps`), 15.19 ‚Technisch‘; dazu 15.20 ‚Zeile‘ – die Offline-Zeile kommt aus `tileHtml()` der AD-Bean `backup` (gemeldet vom Hilfsagenten,
+  Wortlaut freigegeben 12.12.2026, Sitzung AppDesign 0040, im Fenster).
+- **Prüfungen:** APD-142/T-21 und T-22 `tests/katalog.mjs` – `storageAusprobieren`, `backupAusprobieren`; APD-142/T-27 `tests/backup.mjs` – `checkBackupGeraet`
+  (‚Letztes Backup‘ bleibt beim Laden; Gegenprobe `pruefseite:geraet`); APD-142/T-32 `tests/backup.mjs` – `checkSpeicherVoll` (Gegenprobe `pruefseite:speicher`);
+  APD-142/T-34 `tests/start.mjs` – `checkPersist` (dauerhafter Speicher genau einmal angefordert); APD-142/T-35 `tests/pruefseite.mjs` Teil `werte` – `vorlageBackup`
+  (Backup der Vorlage iPad quer und iPhone hoch, dazu Erinnerung nach ‚HTML‘ und Satz zum Speicher); APD-142/T-36 `tests/schnittstelle.mjs` – `backupNurBean` und
+  `keinGlobalesDb` (Gegenproben `schnittstelle:backup`, `schnittstelle:globaldb`). Gegen den alten Stand: APD-142/T-27, T-34 grün (das Verhalten gab es, die Prüfung hält es fest),
+  APD-142/T-32, T-35, T-36 rot. Gegenproben von Hand (Kopie, gelöscht): `restoreStamps` ohne Wirkung → Reiselogbuch `ablauf-verwerfen-abgleich` rot; kaputtes `replace` bzw.
+  ungebundene Kachel → APD-142/T-21, T-22 rot; kein `persist()` → APD-142/T-34 rot. `tests/doku.mjs` – `checkKatalog` liest die Ereignisse ohne Klammern (sonst wurde aus `load`
+  (`{ choice }`) ein Ereignis ‚choice‘). Die Mindestseite von `pruefseite.mjs` hat kein `db` und `save()` mehr.
+- **`tests/README.md`, `README.md`:** Zeilen der geänderten Prüfungen.
+- AD-Bean: `storage` (neu), `backup` (neu).
+
+Usertest P-138 im Backlog des Reiselogbuchs (Reiselogbuch 3.68.0).
+
 ## 5.10.0 – 11.12.2026
 
 AppDesign 5.10.0 · Designrichtlinie allgemein 5.10.0 · Zusammenarbeit allgemein 3.26.0 · Reiselogbuch 3.67.0 (Fassung 5.10.0)

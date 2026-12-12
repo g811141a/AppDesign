@@ -752,7 +752,8 @@ export function checkKatalog(appDir) {
       Eigenschaften: [namen(ohneKlammern(spalten[2])).sort().join(', '), liste(b.properties)],
       'Nur lesen': [namen(ohneKlammern(spalten[3])).sort().join(', '), liste(b.readOnly)],   // seit 5.5.0 mit Klammern wie Eigenschaften (serviceworker: `timeout` (3000 ms))
       Methoden: [namen(ohneKlammern(spalten[4])).sort().join(', '), liste(b.methods)],
-      Ereignisse: [namen(spalten[5]).sort().join(', '), liste(b.events)], Regeln: [nummern(spalten[6]), nummern((b.rules || []).map(r => r[0]).join(' '))] };
+      Ereignisse: [namen(ohneKlammern(spalten[5])).sort().join(', '), liste(b.events)],   // seit 5.11.0 mit Klammern wie Eigenschaften (backup: `load` (`{ choice }`))
+      Regeln: [nummern(spalten[6]), nummern((b.rules || []).map(r => r[0]).join(' '))] };
     for (const [was, [l, k]] of Object.entries(soll)) if (l !== k) E(`${kennung}: ${was} im Katalog ‚${k || '–'}‘ – in der Liste ‚${l || '–'}‘`);
   }
   for (const k of beans.keys()) if (!zeilen.some(z => z.kennung === k)) E(`katalog/${k}.js gehört zu keiner Bean der Liste der AD-Beans`);
