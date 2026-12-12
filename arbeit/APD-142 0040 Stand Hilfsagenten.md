@@ -30,16 +30,15 @@
   readBackup, importFile; ui.js: globales db und save().
 
 ## Gerade dran
-- WebKit-Lauf (2 gleichzeitig) und Gegenproben von Hand (Kopie /home/user/gp, 1 gleichzeitig); danach bean-katalog Chromium noch einmal.
+- fertig – Bericht an die Hauptsitzung.
 
-## Nächste Schritte
-- AppDesign doku, schnittstelle, katalog, backup, abgleich, pruefseite, start; RLB 19 Dateien + hig (Chromium und WebKit); Gegenproben von Hand
-  (APD-142/T-8, APD-142/T-10, APD-142/T-13, APD-142/T-14) und über lauf (pruefseite:speicher, :geraet, schnittstelle:backup, :globaldb).
-- tests/README.md, README.md wo die geänderten Prüfungen beschrieben sind.
+## Nächste Schritte (Hauptsitzung)
+- CHANGELOG (/0 mit App- und AppDesign-Version), Versionsgeschichte der Designrichtlinie 5.11.0, Backlog APD-142/APD-148 (backlog.mjs), Testfall-Nummern
+  in der Wortlaut-Datei mit Elternnummer – das sind die übrigen Meldungen von doku-regeln.
 
 ## Prüfungen (neuer Stand)
 - Vorlauf (RLB, Chromium): version-regeln, schnittstelle-regeln grün; doku-regeln 7 Fehler – nur Texte der Hauptsitzung (CHANGELOG /0, Wortlaut-Datei
-  T-1/T-2 ohne Elternnummer, Versionsgeschichte Designrichtlinie, backlog.mjs APD-142, APD-148). Dabei behoben: checkKatalog las Ereignisse mit Klammern
+  Nummern der Testfälle ohne Elternnummer, Versionsgeschichte Designrichtlinie, backlog.mjs APD-142, APD-148). Dabei behoben: checkKatalog las Ereignisse mit Klammern
   (`load` (`{ choice }`) → ‚choice‘) – jetzt ohneKlammern wie die anderen Spalten.
 - Chromium (werkzeug/out/neu1): alle grün – hig hell, dunkel, dunkel Text 53; ablauf-wischen iPad, iPhone, Zuletzt; ablauf-zuletzt-geloescht,
   bausteine-pruefseite werte, start-regeln, backup-regeln, ablauf-abgleich, -abgleich-faelle, -abgleich-ui, -backup-kachel, -verwerfen-abgleich, -glas,
@@ -47,3 +46,24 @@
   regeln-ablauf, abgleich-regeln – außer bean-katalog (4 Fehler: Fehler der neuen Prüfung – Protokollzeile hat ‚ · Zusatz‘, includes statt startsWith;
   behoben, Lauf folgt).
 - `node tests/schnittstelle.mjs ../ReiseLogBuch` (ohne Browser): alles in Ordnung; Gegenproben backup und globaldb rot wie erwartet.
+- WebKit (werkzeug/out/neu1w, vor dem Abbruch): grün – hig hell; ablauf-wischen iPad, iPhone, Zuletzt; ablauf-zuletzt-geloescht, bausteine-pruefseite
+  werte, bean-katalog, start-regeln, backup-regeln, ablauf-abgleich, -abgleich-faelle, -iphone, -jahre, -p120 (alle 6 Teile), -seitenleiste-kontextmenue,
+  -markierung-menues, -gesamt, -texte-ablaeufe, regeln-ablauf. (Bei bausteine-pruefseite in WebKit meldete der Proxy 20 abgelehnte Verbindungen zu
+  pruefseite.test:443 – die Prüfung war grün; Vermutung: Anfragen, die p.route in WebKit nicht abfängt.)
+
+## Gegenproben (Chromium, werkzeug/out/gegenproben; von Hand in der Kopie /home/user/gp)
+- APD-142/T-8a (load baut immer nur neu auf): backup-regeln rot – ‚nach Ersetzen wie beim Start (Rollstand 1555) – ist top 4325‘.
+- APD-142/T-8b (load beginnt immer wie beim Start): backup-regeln rot – ‚nach Abgleichen bleibt die Ansicht – ist top 1555‘.
+- APD-142/T-10 (sync.restoreStamps ohne Wirkung): ablauf-verwerfen-abgleich rot (V-1, V-2, V-3).
+- APD-142/T-13 (ohne formerKeys): start-regeln rot (Seitenleiste leer, reiselogbuch.v1 ohne Reiselogbücher).
+- APD-142/T-14 (storage fordert keinen dauerhaften Speicher an): start-regeln rot (persist() 0-mal, persisted() nicht gefragt, falscher Satz).
+- APD-142/T-1, T-2 (replace speichert nicht; Kachel nicht gebunden): bean-katalog rot (3 Fehler).
+- pruefseite:speicher (APD-142/T-12) rot; pruefseite:geraet (APD-142/T-7) rot (nach ‚Ersetzen‘ – nach ‚Abgleichen‘ bleibt lastBackup ohnehin, Fall 18).
+- schnittstelle:backup und schnittstelle:globaldb (APD-142/T-16) rot.
+
+## Nach dem Neustart (14:10 UTC)
+- Chromium-Verweise aus CLAUDE.md standen noch; Playwright 1.56.1 in ReiseLogBuch/tests noch da.
+- Chromium (out/neu2c): bean-katalog, start-regeln grün. WebKit (out/neu2w): hig dunkel, dunkel Text 53, ablauf-backup-kachel, -preis-km, -sperre,
+  -glas, -abgleich-ui, -verwerfen-abgleich, -fremdtext, abgleich-regeln, bean-katalog, start-regeln grün.
+- version-regeln WebKit grün, schnittstelle-regeln grün; doku-regeln 7 Fehler – nur Texte der Hauptsitzung (siehe Nächste Schritte).
+- Wackler: keiner (jede Prüfung beim ersten Lauf grün; bean-katalog war wegen eines Fehlers der neuen Prüfung rot, nach der Korrektur grün).
