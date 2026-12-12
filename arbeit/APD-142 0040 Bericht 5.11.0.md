@@ -83,4 +83,4 @@ braucht ein iPad, auf dem heute noch kein Backup erstellt wurde, P-138/3 das Bac
 
 Bitte zuerst alle Testfälle des Usertests prüfen – neue Punkte setze ich erst um, wenn der Usertest erledigt und gefundene Fehler beseitigt sind.
 
-Nächste Version: keine Punkte bereit · Usertest offen: P-138 · Offen im Backlog AppDesign: APD-135, APD-136, APD-147, APD-149 (Priorität 1), APD-171 und weitere; Reiselogbuch: RLB-134, RLB-6
+Nächste Version: keine Punkte bereit · Usertest offen: P-138 · Offen im Backlog AppDesign: APD-135, APD-136, APD-142, APD-147, APD-149 (Priorität 1), APD-171 und weitere; Reiselogbuch: RLB-134, RLB-6
