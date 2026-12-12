@@ -12,9 +12,9 @@
 - Reiselogbuch `index.html`: storage + backup wie im Wortlaut (`save()` bleibt als Hülle `store.save()`), `sync.stamps`/`sync.restoreStamps`, kein
   `importFile`, `localStorage`, `SYNC_STAMPS`, `storagePersistent`, `saveBackup`, `showBackupReminder`, `backupFile`.
 - Katalog: `katalog/index.html` legt `storage` an (adkatalog.v1, übernimmt das alte Format), lädt `storage.js` und `backup.js` (neu).
-- Prüfungen geschrieben: APD-142/T-1, T-2 (`katalog.mjs`), T-7, T-12 (`backup.mjs`: `checkBackupGeraet`, `checkSpeicherVoll`, Hilfe `backupLaden`),
-  T-8 (RLB `backup-regeln.mjs`), T-13 (RLB `start-regeln.mjs`), T-14 (`start.mjs` `checkPersist`, aus `start-regeln.mjs`), T-15 (`pruefseite.mjs`
-  `vorlageBackup`, Teil werte, mit Gegenproben werte:speicher, werte:geraet), T-16 (`schnittstelle.mjs` `backupNurBean`, `keinGlobalesDb`, Gegenproben
+- Prüfungen geschrieben: APD-142/T-1, APD-142/T-2 (`katalog.mjs`), APD-142/T-7, APD-142/T-12 (`backup.mjs`: `checkBackupGeraet`, `checkSpeicherVoll`, Hilfe `backupLaden`),
+  APD-142/T-8 (RLB `backup-regeln.mjs`), APD-142/T-13 (RLB `start-regeln.mjs`), APD-142/T-14 (`start.mjs` `checkPersist`, aus `start-regeln.mjs`), APD-142/T-15 (`pruefseite.mjs`
+  `vorlageBackup`, Teil werte, mit Gegenproben werte:speicher, werte:geraet), APD-142/T-16 (`schnittstelle.mjs` `backupNurBean`, `keinGlobalesDb`, Gegenproben
   schnittstelle:backup, schnittstelle:globaldb). Mindestseite ohne `db`/`save`.
 - RLB-Prüfungen an die Schnittstelle angepasst: `mergeData(` → `sync.merge(`, `backupFile()` → `AD.backupFileOf('Reiselogbuch', db)`,
   `localStorage.setItem(…); lastSnap = snapshot(…)` → `store.replace(db)` (ablauf-abgleich*, -fremdtext, -glas, -jahre, -sperre, -verwerfen-abgleich,
@@ -22,11 +22,11 @@
 - `node werkzeug/veroeffentlichen.mjs fassung` gelaufen.
 
 ## Gegen den alten Stand (Reiselogbuch 3.67.0, Vorlage und ui.js wie 5.10.0; neue Prüfdateien vorher in fassung/5.11.0/tests kopiert), Chromium
-- `backup-regeln`: 1 Fehler – nur APD-142/T-12 ‚AD.storage.save() ergibt "AD.storage fehlt"‘; T-7, T-8 und der Teil von T-12 über die Oberfläche grün.
-- `start-regeln`: alles in Ordnung (T-13 alter Schlüssel, T-14 persist – das Verhalten gab es schon).
-- `bausteine-pruefseite` (werte): 3 Fehler – Satz zum Speicher fehlt in der Vorlage, keine Erinnerung nach ‚HTML‘, AD.storage fehlt (T-12); checkBackup
-  der Vorlage (iPad quer, iPhone hoch) und T-7 grün.
-- T-16 (Funktionen direkt auf die alten Dateien): rot – index.html 3.67.0: localStorage, readBackup, importFile, SYNC_STAMPS; Vorlage: localStorage,
+- `backup-regeln`: 1 Fehler – nur APD-142/T-12 ‚AD.storage.save() ergibt "AD.storage fehlt"‘; APD-142/T-7, APD-142/T-8 und der Teil von APD-142/T-12 über die Oberfläche grün.
+- `start-regeln`: alles in Ordnung (APD-142/T-13 alter Schlüssel, APD-142/T-14 persist – das Verhalten gab es schon).
+- `bausteine-pruefseite` (werte): 3 Fehler – Satz zum Speicher fehlt in der Vorlage, keine Erinnerung nach ‚HTML‘, AD.storage fehlt (APD-142/T-12); checkBackup
+  der Vorlage (iPad quer, iPhone hoch) und APD-142/T-7 grün.
+- APD-142/T-16 (Funktionen direkt auf die alten Dateien): rot – index.html 3.67.0: localStorage, readBackup, importFile, SYNC_STAMPS; Vorlage: localStorage,
   readBackup, importFile; ui.js: globales db und save().
 
 ## Gerade dran
@@ -34,7 +34,7 @@
 
 ## Nächste Schritte
 - AppDesign doku, schnittstelle, katalog, backup, abgleich, pruefseite, start; RLB 19 Dateien + hig (Chromium und WebKit); Gegenproben von Hand
-  (T-8, T-10, T-13, T-14) und über lauf (pruefseite:speicher, :geraet, schnittstelle:backup, :globaldb).
+  (APD-142/T-8, APD-142/T-10, APD-142/T-13, APD-142/T-14) und über lauf (pruefseite:speicher, :geraet, schnittstelle:backup, :globaldb).
 - tests/README.md, README.md wo die geänderten Prüfungen beschrieben sind.
 
 ## Prüfungen (neuer Stand)
