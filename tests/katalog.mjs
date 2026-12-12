@@ -221,8 +221,12 @@ export async function katalog(pw, { out, teil = '' } = {}) {
       }
       if (kennung === 'searchfield') await searchfieldAusprobieren(t, p);
       if (kennung === 'scrollanchor') await scrollanchorAusprobieren(t, p);   // seit 5.10.0 (APD-142/T-1)
-      if (kennung === 'storage' && ansicht === 'iPad quer') await storageAusprobieren(t, p);   // seit 5.11.0 (APD-142/T-1)
-      if (kennung === 'backup' && ansicht === 'iPad quer') await backupAusprobieren(t, p);     // seit 5.11.0 (APD-142/T-2)
+      // seit 5.11.0 (APD-142/T-1, T-2); bricht ein Schritt ab, bleibt es eine Meldung und die übrigen Beans werden noch geprüft
+      if (kennung === 'storage' && ansicht === 'iPad quer') await storageAusprobieren(t, p).catch(e => t.fehler('R-1.13', `APD-142/T-1 storage: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+      if (kennung === 'backup' && ansicht === 'iPad quer') {
+        await backupAusprobieren(t, p).catch(e => t.fehler('R-9.1', `APD-142/T-2 backup: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+        for (let i = 0; i < 3 && await p.locator('#msg[open], .menu, .pop').count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
+      }
     }
     if (phone) {
       await t.schritt(p, 'Zurück zur Startliste', async () => { await p.click('#back'); await p.waitForTimeout(900); });
