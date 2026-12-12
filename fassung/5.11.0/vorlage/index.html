@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Neue App">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f2f2f7">
+<title>Neue App</title>
+<!-- Vorlage für eine neue App (AppDesign 5.11.0) und zugleich die Prüfseite der Bausteine (Designrichtlinie 14, tests/pruefseite.mjs).
+     Eine kleine neutrale App mit Einträgen und Unterpunkten, gebaut wie das Reiselogbuch: Seitenleiste bzw. Startliste, Kopfzeile mit
+     Teilen und Mehr, Rollbereich, ‚Nach oben / Ans Ende‘, Menüs, Kontextmenü, Löschen mit Sprechblase, Fenster, Suche, Backup und Abgleich,
+     iPhone-Navigation. Daten in localStorage (neueapp.v1). Von ui.js nur AD.<Name> mit den Namen aus schnittstelle.json, Teil app (R-1.14).
+     Im App-Repo liegt AppDesign daneben: ../AppDesign/fassung/X.Y.Z/… (R-10.3: ui.js und design.css aus der festen Fassung einbinden,
+     AD_NEEDED = X.Y.Z). Für eine neue App: Namen, Daten und Texte ersetzen, manifest.json, Icons und sw.js ergänzen – sw.js hat 5 Zeilen
+     wie im Reiselogbuch; den gemeinsamen Teil bringt die AD-Bean serviceworker aus derselben Fassung mit (Designrichtlinie 11, 15; seit 5.5.0):
+       // Offline-Speicher der App (R-1.5): der gemeinsame Teil kommt aus der festen Fassung – AD-Bean serviceworker (Designrichtlinie 11, 15).
+       const CACHE = '<app>-X.Y.Z';
+       const AD_FASSUNG = '../AppDesign/fassung/X.Y.Z/';
+       importScripts(AD_FASSUNG + 'serviceworker.js');
+       AD.createServiceWorker({ cache: CACHE, fassung: AD_FASSUNG, files: ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-512.png'] }); -->
+<link rel="stylesheet" href="../fassung/5.11.0/design.css">
+<style>
+  /* Nur, was zur App gehört – alles Gemeinsame kommt aus design.css */
+  @media print { #app, #side, .side-shade, dialog, .fab { display: none !important; } }
+</style>
+</head>
+<body>
+<aside id="side" hidden></aside>
+<main id="app"></main>
+<div class="fab" id="fab" hidden>
+  <button type="button" id="toTop" aria-label="Nach oben"></button>
+  <button type="button" id="toEnd" aria-label="Ans Ende"></button>
+</div>
+<dialog id="dlg"></dialog>
+<dialog id="msg"></dialog>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script src="../fassung/5.11.0/ui.js"></script>
+<script>
+'use strict';
+
+const APP_NAME = 'Neue App';
+const APP_VERSION = '0.1.0';
+// R-10.3: benötigte AppDesign-Fassung; ist eine andere geladen, erscheint beim Start ein Hinweis.
+const AD_NEEDED = '5.11.0';
+// seit 5.4.0 (APD-142/J-3): AD-Bean application ganz oben – prüft beim Start die Fassung, auch wenn danach im Skript ein Fehler kommt; liefert die
+// Versionszeile im Mehr-Menü und startet die App (application.launch() unten). Die Vorlage hat kein sw.js (serviceWorker: '').
+const application = AD.createApplication({ name: APP_NAME, version: APP_VERSION, requires: AD_NEEDED, serviceWorker: '' });
+
+const app = document.getElementById('app');
+const side = document.getElementById('side');
+const fab = document.getElementById('fab');
+const importFile = document.getElementById('importFile');
+const STORAGE_KEY = 'neueapp.v1';
+
+/* ---------- Daten ---------- */
+
+// db = { items: [{ id, title, sub: { u001: { text } } }], deleted: [], settings: { appearance, lastBackup, lastItem } }.
+// settings.appearance ('auto' | 'light' | 'dark') nutzt ui.js für die Darstellung; save() und render() ruft ui.js beim Umschalten.
+// Abgleich zwischen iPad und iPhone über ein Backup (R-9.2 bis R-9.4): je Feld Zeitpunkt und Gerät (createSync).
+const sync = AD.createSync({ list: 'items', sub: 'sub', nouns: ['Eintrag', 'Einträge', 'Einträgen'], app: APP_NAME,
+  labels: { title: 'Titel', text: 'Text' }, subLabel: key => `Unterpunkt ${Number(key.slice(1))}` });
+function normalize(data) {
+  data.items = Array.isArray(data.items) ? data.items : [];
+  data.deleted ||= [];
+  data.settings = { appearance: 'auto', ...(data.settings || {}) };
+  if (!['auto', 'light', 'dark'].includes(data.settings.appearance)) data.settings.appearance = 'auto';
+  for (const e of data.items) { e.title = String(e.title ?? ''); if (!e.sub || typeof e.sub !== 'object') e.sub = {}; }
+  return data;
+}
+function load() {
+  try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) return normalize(JSON.parse(raw)); } catch (e) { /* leer starten */ }
+  return normalize({});
+}
+function save() {
+  lastSnap = sync.stamp(db, lastSnap);
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); return true; }
+  catch (e) { AD.inform('Speichern fehlgeschlagen', 'Der Speicher ist voll oder nicht verfügbar. Bitte ein Backup erstellen.'); return false; }
+}
+let db = load();
+let lastSnap = sync.snapshot(db);
+
+const getItem = id => db.items.find(e => e.id === id);
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const subKeys = item => Object.keys(item.sub).sort();
+const subName = key => `Unterpunkt ${Number(key.slice(1))}`;
+const itemCount = n => n ? `${n} ${n === 1 ? 'Eintrag' : 'Einträge'}` : '';
+const subCount = n => `${n} ${n === 1 ? 'Unterpunkt' : 'Unterpunkte'}`;
+const sortedItems = () => [...db.items].sort((a, b) => a.title.localeCompare(b.title, 'de'));
+const startItem = () => getItem(db.settings.lastItem) || sortedItems()[0];
+
+/* ---------- Zustand der Ansicht ---------- */
+
+let currentId = null;     // offener Eintrag
+let sideOpen = true;      // R-8.1: ein Zustand für quer und hoch – nur Tippen ändert ihn, nie das Drehen
+let phoneList = false;    // iPhone: Startliste statt eines Eintrags
+let startList = false;    // R-7.2: Startliste nach dem Neuladen – noch nichts geöffnet, daher kein Eintrag blau
+// Suche (R-2.3, 15.2) – AD-Bean searchfield, zwei Exemplare (seit 5.6.0, APD-142/J-7): im Eintrag die Suchzeile unter der Kopfzeile mit ‚3 von 57‘, ⓧ,
+// Pfeilen ohne Umlauf und rechts x ‚Suche beenden‘ – gezeigt werden nur Unterpunkte mit allen Wörtern, die Treffer sind gelb (markWords), der aktuelle
+// hellorange; in allen (Seitenleiste bzw. Startliste) ohne Pfeile – die Liste zeigt nur Einträge mit Treffer.
+const itemSearch = AD.createSearchfield(app, { hits: () => [...app.querySelectorAll('#rolle mark')], row: '.irow', sourceItem: '#mainMore' });
+const listSearch = AD.createSearchfield(side, {
+  placeholder: 'In allen suchen', navigator: false, prefix: 'l', sourceItem: '#sideMore', scrollView: null,
+  announcement: () => side.querySelector('.side-row') ? side.querySelector('.side-head small').textContent : 'Keine Treffer',
+});
+itemSearch.on('present', () => render());
+itemSearch.on('dismiss', () => render());
+// Ein Begriff für beide Suchen (15.4): sind beide Suchfelder offen (iPad, Eintrag offen), wird jede Eingabe – auch ⓧ – 1:1 übernommen, in beide Richtungen;
+// ist im offenen Eintrag die Suche zu, bleibt er, wie er ist. Markierung sofort, Sprung zum ersten Treffer nach der Tipp-Pause.
+const both = () => itemSearch.active && !AD.isPhone() && getItem(currentId);
+itemSearch.on('input', ({ text }) => { if (listSearch.active) listSearch.text = text; render(); });
+// Lage der Liste (15.4, R-8.1) – AD-Bean scrollanchor (seit 5.10.0, APD-142 Schritt 3): nach jedem Aufbau restore() (die Liste steht, wo sie stand, der
+// gewählte Eintrag ganz im Bild; beim Drehen oben derselbe Eintrag), reset() bei Suche ein/aus und jeder Eingabe in der Suche (ganz nach oben),
+// hold(render) beim Neuaufbau nach dem Drehen.
+const listAnchor = AD.createScrollanchor('#side .side-list', { insetBottom: '.side-foot .bhint' });
+listSearch.on('present', () => { listAnchor.reset(); renderSide(); });
+listSearch.on('dismiss', () => { listAnchor.reset(); renderSide(); });
+listSearch.on('input', ({ text }) => {
+  listAnchor.reset();
+  if (both()) { itemSearch.text = text; render(); itemSearch.scrollToResult({ pause: true }); } else renderSide();
+});
+let importAnchor = '#sideMore';                                               // Schaltfläche, von der ‚Backup laden‘ kommt
+
+/* ---------- Hauptansicht ---------- */
+
+// Kopfzeile (iPad .nb, iPhone .pnav mit Zurück) mit Kapsel [share | ellipsis], darunter der Inhalt im Rollbereich .rolle
+// (die Seite rollt nie, nur der Inhalt – R-2.1). Seite immer mit setHtml aufbauen (Feld mit Fokus und Rollstand bleiben, R-2.3);
+// rollen nur über rolle (nie window.scrollTo).
+function render() {
+  const item = getItem(currentId), phone = AD.isPhone();
+  if (phone && (phoneList || !item)) {   // iPhone: Startliste = Seitenleiste als ganze Seite (derselbe Baustein, R-1.1)
+    fab.hidden = true; itemSearch.active = false; app.innerHTML = ''; renderSide(); return;
+  }
+  renderSide();
+  if (!item) return renderEmpty();
+  fab.hidden = false;
+  const words = itemSearch.active ? itemSearch.words : [];
+  const keys = subKeys(item).filter(k => !words.length || AD.findsAll(item.sub[k].text, words));
+  const kapsel = `<span class="r"><span class="grp">
+      <button type="button" id="shareBtn" aria-label="Ausgabe">${AD.ic('share')}</button>
+      <button type="button" id="mainMore" aria-label="Mehr">${AD.ic('ellipsis')}</button></span></span>`;
+  const leerInhalt = words.length ? AD.searchUnavailableHtml(itemSearch.text.trim())
+    : AD.contentUnavailableHtml({ icon: 'list-chevrons-up-down', title: 'Noch keine Unterpunkte', description: 'Einen Unterpunkt über das Mehr-Menü anlegen.', actions: { id: 'leerPunkt', label: 'Neuer Unterpunkt' } });
+  AD.setHtml(app, `
+    ${phone ? `<div class="pnav" id="bar">
+      <span><button type="button" class="round" id="back" aria-label="Einträge">${AD.ic('chevron-left')}</button></span>
+      <span class="pnav-title">${AD.esc(item.title)}</span>${kapsel}
+      ${itemSearch.html()}</div>` : `<div class="nb" id="bar">
+      <div class="nb1"><span>${sideToggleHtml()}</span><span class="nb-title">${AD.esc(item.title)}</span>${kapsel}</div>
+      ${itemSearch.html()}</div>`}
+    <div class="rolle" id="rolle">
+      <h1>${AD.esc(item.title)}</h1>
+      <p class="hint">${subCount(Object.keys(item.sub).length)}</p>
+      ${keys.length ? `<div class="ilist">${keys.map(k => `<button type="button" class="irow" data-day="${k}"><span class="t"><b>${subName(k)}</b>
+        <small>${AD.markWords(AD.esc(item.sub[k].text), words) || '–'}</small></span>${AD.ic('chevron-right')}</button>`).join('')}</div>` : leerInhalt}
+    </div>`);
+  const bar = app.querySelector('#bar');
+  document.documentElement.style.setProperty('--bar-h', bar.offsetHeight + 'px');
+  AD.updateBar();
+  bindSideToggle(app);
+  const back = app.querySelector('#back'); if (back) back.onclick = AD.navPop;   // der Inhalt schiebt sich hinaus (R-7.5)
+  app.querySelector('#shareBtn').onclick = e => openShareMenu(e.currentTarget, item);
+  app.querySelector('#mainMore').onclick = e => openMainMenu(e.currentTarget, item);
+  const lp = app.querySelector('#leerPunkt'); if (lp) lp.onclick = () => { AD.sourcehighlight.sourceItem = '#leerPunkt'; openSubDialog(item, null); };
+  app.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { AD.sourcehighlight.sourceItem = `#app [data-day="${b.dataset.day}"]`; openSubDialog(item, b.dataset.day); });
+  itemSearch.refresh();
+  AD.sourcehighlight.refresh();
+}
+
+// Ohne Eintrag: leerer Zustand mit getönter Schaltfläche (R-7.7, 15.23) – sie löst dasselbe aus wie ‚plus‘ in der Seitenleiste.
+function renderEmpty() {
+  fab.hidden = true;
+  itemSearch.active = false;
+  app.innerHTML = `<div class="nb" id="bar"><div class="nb1"><span>${sideToggleHtml()}</span><span></span><span></span></div></div>
+    <div class="rolle" id="rolle">${AD.contentUnavailableHtml({ icon: 'book-open', title: 'Noch kein Eintrag', description: 'Einen neuen mit ‚plus‘ in der Seitenleiste anlegen.', actions: { id: 'leerNeu', label: 'Neuer Eintrag' } })}</div>`;
+  bindSideToggle(app);
+  app.querySelector('#leerNeu').onclick = () => { AD.sourcehighlight.sourceItem = '#leerNeu'; openItemDialog(null); };
+}
+
+function showItem(id, term = '') {
+  currentId = id || null;
+  if (id && db.settings.lastItem !== id) { db.settings.lastItem = id; save(); }
+  phoneList = false;
+  startList = false;
+  itemSearch.active = Boolean(term); itemSearch.text = term;
+  render();
+  AD.openAt(null);   // R-7.4: ein geöffneter Eintrag beginnt ganz oben
+  if (term) itemSearch.scrollToResult();
+}
+
+/* ---------- Seitenleiste bzw. Startliste ---------- */
+
+// iPad: die Seitenleiste steht quer und hoch fest links neben dem Inhalt und lässt sich mit panel-left aus- und einblenden (AD.navSidebar).
+// iPhone: sie ist die Startliste und füllt den Bildschirm (.page); im Eintrag ist sie aus.
+const sideFest = () => !AD.isPhone() && Boolean(getItem(currentId));
+const sideToggleHtml = () => sideOpen && !AD.isPhone() ? ''
+  : `<button type="button" class="round" data-side-toggle aria-label="Seitenleiste einblenden">${AD.ic('panel-left')}</button>`;
+function toggleSide() {
+  if (sideFest()) return AD.navSidebar(!sideOpen);
+  AD.keepPlace(() => { sideOpen = !sideOpen; render(); });   // R-8.1: oben bleibt derselbe Unterpunkt
+}
+const bindSideToggle = root => root.querySelectorAll('[data-side-toggle]').forEach(b => b.onclick = toggleSide);
+
+function renderSide() {
+  const page = AD.isPhone();
+  if (page && !(phoneList || !getItem(currentId))) { side.hidden = true; side.classList.remove('page'); return; }
+  const show = page || sideOpen;
+  side.hidden = !show;
+  side.classList.toggle('page', page);
+  document.body.classList.toggle('docked', show && !page);
+  if (!show) return;
+  const all = sortedItems();
+  if (!all.length) { listSearch.active = false; listSearch.text = ''; }
+  const words = listSearch.active ? listSearch.words : [];
+  const items = words.length ? all.filter(e => AD.findsAll([e.title, ...Object.values(e.sub).map(s => s.text)].join('\n'), words)) : all;
+  // 15.4: je Kachel ‚N Treffer‘ statt ‚geändert am …‘ – gezählt wie ‚1 von N‘ im Eintrag (die Markierungen der Unterpunkte, die der Eintrag zeigt)
+  const treffer = e => Object.values(e.sub).filter(s => AD.findsAll(s.text, words)).reduce((n, s) => n + (AD.markWords(AD.esc(s.text), words).match(/<mark>/g) || []).length, 0);
+  AD.setHtml(side, `
+    <div class="side-head"><div class="ttl"><h2>Einträge</h2><small>${words.length ? `${items.length} von ${all.length} ${all.length === 1 ? 'Eintrag' : 'Einträgen'}` : itemCount(all.length)}</small></div>
+      <span class="grp"><button type="button" id="newItem" aria-label="Neuer Eintrag">${AD.ic('plus')}</button><button type="button" id="sideMore" aria-label="Mehr">${AD.ic('ellipsis')}</button></span>
+      <button type="button" class="round" id="sideHide" aria-label="Seitenleiste ausblenden">${AD.ic('panel-left')}</button>
+    </div>
+    ${listSearch.html()}
+    <div class="side-list">${items.length ? items.map(e => `<button type="button" class="side-row ${e.id === currentId && !(page && startList) ? 'current' : ''}" data-id="${e.id}">
+        <span class="t"><b>${AD.esc(e.title)}</b><small>${subCount(Object.keys(e.sub).length)}</small>${words.length ? `<small class="chg hits">${treffer(e)} Treffer</small>` : sync.changedLine(e)}</span>${AD.ic('chevron-right')}</button>`).join('')
+      : words.length ? AD.searchUnavailableHtml(listSearch.text.trim(), !page) : page ? AD.contentUnavailableHtml({ icon: 'book-open', title: 'Noch kein Eintrag', description: 'Einen neuen mit ‚plus‘ anlegen.' })
+      : AD.contentUnavailableHtml({ icon: 'book-open', title: 'Noch kein Eintrag', compact: true })}</div>
+    ${AD.backupTileHtml(db.settings.lastBackup, !all.length)}`);
+  side.querySelector('#newItem').onclick = () => { AD.sourcehighlight.sourceItem = '#newItem'; openItemDialog(null); };
+  side.querySelector('#sideMore').onclick = e => AD.openMenu(e.currentTarget, listMenuItems('#sideMore'), 'left');
+  side.querySelector('#sideHide').onclick = toggleSide;
+  const hb = side.querySelector('#hintBackup'); if (hb) hb.onclick = () => saveBackup('#hintBackup');   // Backup-Kachel (R-9.1)
+  AD.sourcehighlight.refresh();   // seit 4.67.0 (AppDesign APD-136): AD-Bean sourcehighlight statt markHeld und markOpener
+  // Kurz tippen öffnet (iPhone: der Eintrag schiebt sich herein, AD.navPush); lange drücken zeigt das Kontextmenü (R-4.2).
+  side.querySelectorAll('[data-id]').forEach(b => AD.onLongPress(b, () => itemContextMenu(b),
+    () => AD.navPush(() => { if (AD.isPhone()) AD.scrollView.to(0); showItem(b.dataset.id, words.length ? listSearch.text : ''); })));
+  listSearch.refresh();
+  document.documentElement.style.setProperty('--side-w', side.offsetWidth + 'px');
+  listAnchor.restore();
+}
+
+/* ---------- Menüs ---------- */
+
+// Mehr-Menü der Seitenleiste bzw. Startliste: Suchen (nur mit Einträgen), Backup, Darstellung (R-1.2), Messmodus (R-1.6) und die
+// graue Versionszeile – langes Drücken darauf schaltet den Messmodus frei (halten).
+const listMenuItems = sel => [
+  ...(db.items.length ? AD.searchMenuItems(() => listSearch.present()) : []),
+  ...AD.backupMenuEntries({ last: db.settings.lastBackup, disabled: !db.items.length, onSave: () => saveBackup(sel),
+    onLoad: () => { importAnchor = sel; AD.sourcehighlight.hold(sel); importFile.click(); } }),
+  'sep',
+  AD.appearanceMenuItem(),
+  'sep',
+  ...AD.measureMenuItems({ app: `${APP_NAME} ${APP_VERSION}`, elements: { kopf: '#bar', such: '#app [data-ad-bean=searchfield]', tag: '#app [data-day]', lkopf: '.side-head', lsuch: '#side [data-ad-bean=searchfield]' },
+    scrollers: { lroll: '.side-list' } }),
+  'line',
+  application.versionItem(),
+];
+// Mehr-Menü des Eintrags: zuerst ‚Suchen‘ mit Strich darunter (R-2.3), zuletzt rot ‚Eintrag löschen‘ (erst fragen, dann löschen).
+function openMainMenu(anchor, item) {
+  AD.openMenu(anchor, [
+    ...AD.searchMenuItems(() => itemSearch.present()),
+    { icon: 'plus', label: 'Neuer Unterpunkt', act: () => { AD.sourcehighlight.sourceItem = '#mainMore'; openSubDialog(item, null); } },
+    { icon: 'pencil', label: 'Eintrag bearbeiten', act: () => { AD.sourcehighlight.sourceItem = '#mainMore'; openItemDialog(item); } },
+    'sep',
+    { icon: 'trash', label: 'Eintrag löschen', red: true, act: () => deleteItem(item) },
+  ]);
+}
+// Kontextmenü eines Eintrags in der Liste (wie in Notizen) – ohne ‚Öffnen‘, weil Tippen öffnet.
+function itemContextMenu(row) {
+  const item = getItem(row.dataset.id);
+  if (!item) return;
+  AD.openMenu(row, [
+    { icon: 'pencil', label: 'Eintrag bearbeiten', act: () => { AD.sourcehighlight.sourceItem = `#side .side-row[data-id="${item.id}"]`; openItemDialog(item); } },
+    'sep',
+    { icon: 'trash', label: 'Eintrag löschen', red: true, act: () => { AD.sourcehighlight.hold(row); deleteItem(item, row); } },
+  ], 'beside');
+}
+// Löschen fragt mit einer Sprechblase an der angetippten Schaltfläche (R-4.4); ‚Abbrechen‘ ändert nichts.
+async function deleteItem(item, anchor = app.querySelector('#mainMore')) {
+  const ja = await AD.confirmPop(anchor, `‚${AD.esc(item.title)}‘ mit allen Unterpunkten löschen? Das kann nicht rückgängig gemacht werden.`,
+    { label: 'Eintrag löschen', icon: 'trash' });
+  AD.sourcehighlight.release(anchor);
+  if (!ja) return;
+  db.items = db.items.filter(x => x.id !== item.id);
+  save();
+  showItem(startItem()?.id);
+  if (AD.isPhone()) { phoneList = true; render(); }   // iPhone: zurück zur Startliste
+}
+
+/* ---------- Teilen ---------- */
+
+// Ausgabe als HTML mit der Mustertabelle (outputCss, R-6.2) über das Teilen-Menü; danach das Hinweisfenster mit dem Dateinamen (R-10.8).
+const outputName = item => `${item.title || APP_NAME}.html`;
+function openShareMenu(anchor, item) {
+  AD.openMenu(anchor, [
+    { icon: 'file-code', label: 'HTML', sub: 'Im Teilen-Menü ‚In Dateien sichern‘ wählen', act: () => exportHtml(item) },
+    'line',
+    { note: `${subCount(Object.keys(item.sub).length)} · Dateiname: ${outputName(item)}` },
+  ]);
+}
+async function exportHtml(item) {
+  AD.sourcehighlight.hold('#shareBtn');
+  const name = outputName(item);
+  const zeilen = subKeys(item).map(k => `<tr><td class="nw">${subName(k)}</td><td>${AD.esc(item.sub[k].text)}</td></tr>`).join('');
+  const content = `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${AD.esc(item.title)}</title><style>${AD.outputCss('.rt')}</style></head>
+<body><div class="rt"><h1>${AD.esc(item.title)}</h1><table class="grid"><thead><tr><th>Unterpunkt</th><th>Text</th></tr></thead><tbody>${zeilen}</tbody></table>
+<p class="created">${APP_NAME} ${APP_VERSION}</p></div></body></html>`;
+  const result = await AD.shareFiles([{ name, type: 'html', content }]);
+  await AD.inform('HTML', AD.shareResultText(result, name));
+  AD.sourcehighlight.release('#shareBtn');
+}
+
+/* ---------- Fenster ---------- */
+
+// Fenster mit Kopfzeile (dlgHead: x, Titel, Häkchen – R-4.4); das Häkchen wird blau, sobald etwas geändert ist (dlgDirty).
+// Pflichtfeld: Fehlermeldung rot unter dem Feld (AD.setFieldError, R-5.3), das Häkchen setzt den Fokus aufs erste fehlerhafte Feld.
+function openItemDialog(item) {
+  const neu = !item;
+  AD.openDialog(`<form method="dialog">${AD.dlgHead(neu ? 'Neuer Eintrag' : 'Eintrag bearbeiten')}
+    <div class="dlg-body"><div class="step"><label for="fTitle">Titel</label>
+      <input type="text" id="fTitle" autocapitalize="sentences" autocorrect="on" spellcheck="true" value="${AD.esc(item?.title ?? '')}" placeholder="z. B. Erster Eintrag">
+      <div class="warn" id="titleWarn" hidden></div></div></div></form>`);
+  const f = AD.dlg.querySelector('#fTitle'), warn = AD.dlg.querySelector('#titleWarn'), start = f.value;
+  let angefasst = false;
+  const pruefe = () => { const t = f.value.trim() ? '' : 'Bitte einen Titel eingeben.'; AD.setFieldError([f], warn, angefasst ? t : ''); return !t; };
+  f.oninput = () => { if (!f.value.trim()) angefasst = true; pruefe(); };
+  f.onblur = () => { angefasst = true; pruefe(); };
+  AD.dlgDirty = () => f.value !== start;
+  AD.dlg.querySelector('#dlgOk').addEventListener('click', ev => {
+    if (!AD.dlgDirty()) { ev.preventDefault(); AD.dlg.close('cancel'); return; }
+    if (pruefe()) return;
+    ev.preventDefault(); angefasst = true; pruefe(); AD.focusFirstInvalid(AD.dlg);
+  });
+  AD.dlg.onclose = () => {
+    if (AD.dlg.returnValue !== 'ok' || !pruefe()) return render();
+    const ziel = item || { id: newId(), title: '', sub: {} };
+    ziel.title = f.value.trim();
+    if (neu) db.items.push(ziel);
+    save();
+    if (neu) return AD.navPush(() => showItem(ziel.id));
+    render();
+  };
+}
+// Unterpunkt: mehrzeiliges Feld (wächst mit, autoGrow über ui.js); Titel ‚Unterpunkt n‘, darunter grau der Eintrag.
+function openSubDialog(item, key) {
+  const neu = !key;
+  if (neu) key = 'u' + String(Math.max(0, ...subKeys(item).map(k => Number(k.slice(1)))) + 1).padStart(3, '0');
+  AD.openDialog(`<form method="dialog">${AD.dlgHead(neu ? 'Neuer Unterpunkt' : subName(key), { sub: AD.esc(item.title) })}
+    <div class="dlg-body"><div class="step"><label for="fText">Text</label>
+      <textarea id="fText" autocapitalize="sentences" autocorrect="on" spellcheck="true" placeholder="Etwas eingeben">${AD.esc(item.sub[key]?.text ?? '')}</textarea></div></div></form>`);
+  const f = AD.dlg.querySelector('#fText'), start = f.value;
+  AD.dlgDirty = () => f.value !== start;
+  AD.dlg.onclose = () => {
+    if (AD.dlg.returnValue !== 'ok' || !AD.dlgDirty()) return render();
+    if (f.value.trim()) item.sub[key] = { text: f.value.trim() }; else delete item.sub[key];
+    save();
+    render();
+  };
+}
+
+/* ---------- Backup ---------- */
+
+// Backup erstellen (R-9.1): Datei über das Teilen-Menü; zählt nur abgeschlossen, je Gerät – danach ist die Backup-Kachel weg.
+async function saveBackup(anchor) {
+  AD.sourcehighlight.hold(anchor);
+  const file = AD.backupFileOf(APP_NAME, db);
+  const result = await AD.shareFiles([file]);
+  if (result === 'shared' || result === 'downloaded') {
+    db.settings.lastBackup = Date.now();
+    save();
+    if (AD.isPhone()) render(); else renderSide();
+  }
+  await AD.inform('Backup', AD.shareResultText(result, file.name));
+  AD.sourcehighlight.release(anchor);
+  if (anchor && !document.querySelector(anchor)) AD.focus(side.querySelector('#sideMore'));   // Kachel weg: Fokus auf ‚Mehr‘
+}
+// Backup laden (R-9.2): Abfrage Abgleichen · Ersetzen · Abbrechen, danach das Ergebnis mit Abgleichbericht (R-9.4).
+importFile.addEventListener('cancel', () => AD.sourcehighlight.release(importAnchor));
+importFile.onchange = async () => {
+  const file = importFile.files[0];
+  importFile.value = '';
+  if (!file) return AD.sourcehighlight.release(importAnchor);
+  try {
+    const { data, savedAt, savedOn } = await AD.readBackup(file, 'items');
+    normalize(data);
+    const choice = await sync.ask(document.querySelector(importAnchor), db, data, savedAt, savedOn);
+    if (!choice) return AD.sourcehighlight.release(importAnchor);
+    // je Gerät: das letzte Backup, der zuletzt geöffnete Eintrag und die Wahl ‚Glas‘ bleiben (AD.glassFromBackup)
+    const { lastBackup, lastItem, glas } = db.settings;
+    let stats = null;
+    if (choice === 'merge') ({ data: db, stats } = sync.merge(db, data));
+    else db = data;
+    db = normalize(db);
+    db.settings.lastBackup = lastBackup;
+    if (lastItem) db.settings.lastItem = lastItem; else delete db.settings.lastItem;
+    AD.glassFromBackup(glas);
+    lastSnap = sync.snapshot(db);   // übernommene Änderungen behalten Zeitpunkt und Gerät von drüben
+    save();
+    AD.applyTheme();
+    if (choice === 'merge' && getItem(currentId)) render(); else showItem(startItem()?.id);
+    if (stats) await sync.showResult(stats, savedAt, savedOn);
+    AD.sourcehighlight.release(importAnchor);
+  } catch (e) {
+    await AD.inform('Backup laden', '⚠️ Die Datei konnte nicht gelesen werden. ' + AD.esc(e.message));
+    AD.sourcehighlight.release(importAnchor);
+  }
+};
+// um 0:00 und bei der Rückkehr am nächsten Tag die Liste neu zeichnen – die Backup-Kachel kommt wieder
+AD.onDayChange(() => { if (AD.isPhone()) render(); else renderSide(); });
+
+/* ---------- Bausteine anmelden ---------- */
+
+document.getElementById('toTop').innerHTML = AD.ic('arrow-up-to-line');
+document.getElementById('toEnd').innerHTML = AD.ic('arrow-down-to-line');
+document.getElementById('toTop').onclick = AD.fabTop;   // ‚Nach oben / Ans Ende‘ rollen den Inhalt (R-3.2)
+document.getElementById('toEnd').onclick = AD.fabEnd;
+// Navigation und Gesten (R-7.5): iPhone Seitenwechsel als Schieben und Zurückwischen; iPad die Seitenleiste mit panel-left.
+// darunter: die Startliste unter dem Inhalt aufbauen, ohne den Zustand zu ändern.
+AD.navRegister({
+  back: {
+    shown: () => AD.isPhone() && !phoneList && Boolean(getItem(currentId)),
+    below: an => {
+      if (an) { phoneList = true; renderSide(); phoneList = false; }
+      else if (!phoneList && AD.isPhone()) { side.hidden = true; side.classList.remove('page'); }
+    },
+    go: () => { phoneList = true; itemSearch.active = false; itemSearch.text = ''; AD.scrollView.to(0); render(); },
+  },
+  sidebar: { possible: () => false, fixed: sideFest, shown: () => sideOpen, show: an => { sideOpen = an; renderSide(); }, refresh: () => render() },
+});
+// ⌘F sucht im offenen Eintrag, ohne offenen Eintrag (iPhone-Startliste) in allen.
+AD.searchRegister(() => {
+  if (getItem(currentId) && !(AD.isPhone() && phoneList)) itemSearch.present();
+  else if (db.items.length) listSearch.present();
+});
+
+/* ---------- Start ---------- */
+
+// seit 5.4.0 (APD-142/J-3): Darstellung, Anfang der Seite und Service Worker (hier keiner) übernimmt die AD-Bean application
+application.launch();
+// Dauerhaften Speicher anfordern (einmalig, ohne Rückfrage), damit Safari die Daten nicht von selbst löscht.
+if (navigator.storage?.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {});
+// R-7.2: das iPad öffnet den zuletzt geöffneten Eintrag; im iPhone-Aufbau beginnt jedes Neuladen in der Startliste, ohne blauen Eintrag.
+showItem(startItem()?.id);
+if (AD.isPhone()) { phoneList = true; startList = true; AD.scrollView.to(0); render(); }
+// Wechsel iPad ↔ iPhone-Aufbau: neu aufbauen (der Zustand sideOpen bleibt, R-8.1); sonst nur die Maße nachführen.
+let wasPhone = AD.isPhone();
+window.addEventListener('resize', () => {
+  if (document.querySelector('#side .on') && document.querySelector('.menu, .pop')) sideOpen = true;   // R-8.1: Menü aus der Seitenleiste offen
+  if (AD.isPhone() !== wasPhone) { wasPhone = AD.isPhone(); listAnchor.hold(render); return; }   // seit 5.10.0: die Liste bleibt stehen (scrollanchor)
+  const bar = document.getElementById('bar');
+  if (bar) document.documentElement.style.setProperty('--bar-h', bar.offsetHeight + 'px');
+  if (!side.hidden) document.documentElement.style.setProperty('--side-w', side.offsetWidth + 'px');
+});
+</script>
+</body>
+</html>
