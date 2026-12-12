@@ -131,3 +131,8 @@ Gerät × Lage × Handlung × Daten. Nach jeder Handlung gelten die Grundregeln 
 2. Ich lege die Schnittstelle beider Beans fest, dazu den Wortlaut für die Liste in 15, 15.19 und 11, zur Freigabe alt und neu (0 Nr. 29).
 3. Danach kommt die Bau-Frage: AppDesign 5.11.0 mit Reiselogbuch 3.68.0, Stufe voll. Den Bau übernimmt ein Hilfsagent (Opus 5.5, Aufwand hoch,
    2-h-Erinnerung, 0 Nr. 30).
+
+## 5. Entscheidung
+
+- **APD-142/J-10 (Nutzer 12.12.2026, Sitzung AppDesign 0040, im Fenster):** Möglichkeit **a** – zwei AD-Beans `storage` und `backup`, zusammen mit
+  APD-148. Nächster Schritt: Schnittstelle und Wortlaut (0 Nr. 29), dann Bau-Frage (0 Nr. 21).
