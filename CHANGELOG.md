@@ -57,6 +57,7 @@ beantwortet (13.12.2026, im Fenster). Gebaut in Sitzung AppDesign 0041 mit einem
 
 **Werkzeug:** `tests/lauf-selbsttest.mjs` APD-135/E-15 – die Zahl der Fälle der Prüfseite kommt aus `GEGENPROBEN_PRUEFSEITE` statt fest 10, Fälle mit eigenem Zeichen (seit 5.10.0 `drehen`,
 seit 5.11.0 `speicher`, `geraet`) melden ein passendes Beispiel (der Selbsttest war seit 5.10.0 rot, ohne dass ein Prüflauf ihn ausführte).
+- AD-Bean: keine, weil nur ein Selbsttest geändert wird.
 
 Usertest P-139 im Backlog des Reiselogbuchs (Testfälle im CHANGELOG des Reiselogbuchs 3.69.0).
 
