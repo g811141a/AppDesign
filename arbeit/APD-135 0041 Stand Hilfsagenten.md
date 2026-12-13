@@ -46,3 +46,8 @@ BACKLOG, Versionsgeschichten (Hauptsitzung).
 | Versuch APD-169/T-7 (Notizordner x/t7.mjs) | Chromium | 874×402, Text xl: Ort Verzug 110–113 ms, sichtbar 110, scrollY 36 (Messung 37); Programm 0 statt 26 (Feldhöhe am Gerät unbekannt) |
 | ablauf-abspielen (mit APD-169/T-7) | Chromium | grün (Messung im allgemeinen Nachspielen `aus: true`, eigener Block T-7) |
 | `alle.mjs --gegenprobe katalog` (APD-135/T-9) | Chromium | alle 4 rot mit passender Meldung; beruehren macht T-2 und T-3 rot, klicksperre nur T-7 |
+| ablauf-blatt (PRUEF_BLATT=iPhone) | Chromium, WebKit | grün, grün (vor dem Ausbau der Mitschrift M-9) |
+| ablauf-beruehren, ablauf-smiley-leiste | Chromium, WebKit | grün |
+| Gegenprobe fenster:APD-167/T-2 | Chromium | zuerst grün (Lücke: Sprung vor dem ersten Bild, auch bis 5.11.0) → M-9 schreibt die Lage vor dem Schließen mit; danach rot (‚größter Schritt 201 px‘) |
+| Gegenprobe fenster:APD-167/T-3 | Chromium | rot (‚Übergang von 10 ms und 200 ms Verzögerung‘) |
+| Gegenprobe fenster:APD-167/T-4 | Chromium | rot (M-9, dazu M-1/M-4/M-11 – die Stelle wirkt auch beim Öffnen) |

@@ -2381,10 +2381,11 @@ export async function checkSheet(p, { open, change = null, field = null, ok = nu
         // Lageänderung ohne laufenden Übergang zählt voll. Läuft ein Übergang, dauert er mindestens 150 ms (GLEIT_MIN_MS in ui.js) und beginnt sofort (delay 0).
         // Gegenproben PRUEF_GEGENPROBE=fenster:APD-167/T-2 (kein Übergang), T-3 (200 ms Verzögerung, 10 ms Dauer), T-4 (Endlage falsch) – FENSTER_GEGENPROBEN.
         await p.evaluate(() => { window.__m9 = []; const o = () => window.__safari ? __safari.top() : visualViewport.offsetTop, d = document.getElementById('dlg');
-          const lauf = () => { if (!window.__m9) return;
-            const a = d.getAnimations().find(x => x.transitionProperty === 'top' && x.playState === 'running'), tm = a?.effect?.getTiming?.();
-            window.__m9.push({ y: d.getBoundingClientRect().top - o(), an: a ? { dauer: Number(tm?.duration) || 0, delay: Number(tm?.delay) || 0 } : null });
-            requestAnimationFrame(lauf); }; requestAnimationFrame(lauf); });
+          const bild = () => { const a = d.getAnimations().find(x => x.transitionProperty === 'top' && x.playState === 'running'), tm = a?.effect?.getTiming?.();
+            window.__m9.push({ y: d.getBoundingClientRect().top - o(), an: a ? { dauer: Number(tm?.duration) || 0, delay: Number(tm?.delay) || 0 } : null }); };
+          // die Lage vor dem Schließen gleich mitschreiben – sonst fehlt ein Sprung, der vor dem ersten Bild geschieht (Gegenprobe APD-167/T-2: ohne Übergang
+          // stand das Fenster im ersten Bild schon am Ziel, der Sprung von etwa 200 px blieb unbemerkt; bis 5.11.0 ebenso)
+          const lauf = () => { if (!window.__m9) return; bild(); requestAnimationFrame(lauf); }; bild(); requestAnimationFrame(lauf); });
         await p.evaluate(() => { document.activeElement?.blur(); __safari.tastatur(false); }); await wait(p, 900); await ruhig();
         const bilder = await p.evaluate(() => { const b = window.__m9; window.__m9 = null; return b; }), z = await lage();
         let sprung = 0, gestockt = 0, gestocktMax = 0;
