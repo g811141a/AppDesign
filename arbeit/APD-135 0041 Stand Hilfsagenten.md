@@ -22,16 +22,13 @@ BACKLOG, Versionsgeschichten (Hauptsitzung).
 
 ## Gerade dran
 
-- APD-169/T-7: Block in Reiselogbuch `tests/ablauf-abspielen.mjs` geschrieben (noch nicht gelaufen); Messung kopiert nach
-  `tests/messungen/2026-12-13 iPhone quer Tastatur Ort Programm.txt` (läuft damit auch im allgemeinen Nachspielen – prüfen, sonst `aus: true`).
-- Gegenprobe APD-168/T-2 (`fenster:APD-168/T-2`, `fensterGegenprobe` jetzt auch in ablauf-drehen-iphone) – rot wie erwartet.
+- nichts – Umsetzung fertig, Bericht an die Hauptsitzung.
 
-## Nächste Schritte
+## Nächste Schritte (Hauptsitzung)
 
-1. (erledigt) Gegenproben katalog, ablauf-abspielen.
-3. ablauf-blatt (M-9, M-8, Gegenproben APD-167/T-2…T-4, APD-169/T-3, T-4), ablauf-fenster, ablauf-tastatur-still, ablauf-beruehren,
-   ablauf-bedienung, ablauf-smiley-leiste, bausteine-pruefseite, doku-regeln, schnittstelle-regeln, regeln-ablauf.
-4. APD-169/T-7 Block in Reiselogbuch `tests/ablauf-abspielen.mjs`.
+1. CHANGELOG (mit Testfällen und Zeile ‚AD-Bean: …‘), Backlog, Versionsgeschichten (Designrichtlinie: Abschnitte 1, 13, 15, 15.12), dann `los` (Stufe voll).
+2. Offen: APD-135/T-14 ohne eigene automatische Prüfung (nur grep dieser Sitzung); APD-169/T-7 nur ‚Ort‘ (‚Programm‘ 26 px nicht nachbildbar);
+   Regelkatalog R-1.8 nennt noch `announce()` (Wortlaut nicht freigegeben); lauf-selbsttest APD-135/E-15 rot schon mit 5.11.0.
 
 ## Prüfungen mit Ergebnis
 
@@ -54,3 +51,9 @@ BACKLOG, Versionsgeschichten (Hauptsitzung).
 | Gegenproben fenster:APD-169/T-3, T-4 | Chromium | rot (M-8 iPhone quer: Feld 0 bzw. −35 px unter dem Rand statt 25) |
 | ablauf-blatt (iPhone, nach Ausbau M-9) | Chromium, WebKit | grün, grün |
 | ablauf-fenster, ablauf-fenster (Text 53), ablauf-tastatur-still | Chromium | grün (tastatur-still nimmt die neue Messung aus, sie beginnt hoch) |
+| bausteine-pruefseite (alle 11 Teile), ablauf-bedienung, regeln-ablauf, ablauf-fenster | Chromium, WebKit | grün |
+| bean-katalog (nach Umbenennen der Nummern), bean-katalog Teil presentation | Chromium, WebKit | grün |
+| ablauf-wischen, ablauf-sperre, ablauf-navigation, ablauf-seitenleiste-kontextmenue, ablauf-zuletzt-geloescht, ablauf-iphone | Chromium | grün |
+| ablauf-tastatur-still, ablauf-fenster (Text 53), ablauf-abspielen | WebKit | grün |
+| doku-regeln | Chromium | nur noch die 5 Texte der Hauptsitzung (CHANGELOG /0, BACKLOG APD-135 doppelt ×3, Versionsgeschichte 5.12.0) |
+| lauf-selbsttest | – | 1 Fehler APD-135/E-15 (erwartet 10 Fälle der Prüfseite, es sind 13) – ebenso mit fassung/5.11.0, nicht von diesem Bau |
