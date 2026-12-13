@@ -33,10 +33,12 @@ catalogBean({
     ];
     const w = AD.createSwipeactions(list, { rows: '[data-k]', actions });
     w.on('toggle', ({ row, newState }) => log(`toggle · ${newState}`, row.querySelector('b').textContent));
-    list.querySelectorAll('[data-k]').forEach(k => AD.onLongPress(k, () => {
-      const e = actions(k); if (!e.length) return;
-      AD.openMenu(k, e, 'beside');
-    }, () => log('Kachel angetippt', k.querySelector('b').textContent)));
+    list.querySelectorAll('[data-k]').forEach(k => { const l = AD.createLongpress(k);   // seit 5.12.0 AD-Bean longpress (APD-135/B-3.3)
+      l.on('longpress', () => {
+        const e = actions(k); if (!e.length) return;
+        AD.openMenu(k, e, 'beside');
+      });
+      l.on('tap', () => log('Kachel angetippt', k.querySelector('b').textContent)); });
     return () => w.disconnect();
   },
 });

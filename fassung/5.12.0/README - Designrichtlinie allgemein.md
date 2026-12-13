@@ -46,7 +46,7 @@ Regeltext nicht; was dort ohne automatische Prüfung gilt, listet 17 als G-1 …
 - **Kein Fokus-Rahmen** (R-3.4): Fokus-Rahmen nur bei Bedienung mit Tastatur (eigener Ring in der Akzentfarbe, 2 px Abstand,
   folgt dem Radius); Textfelder nie – der Cursor zeigt den Fokus; ein Fenster öffnet ohne vorausgewählte Schaltfläche.
 - **Bedienungshilfen**: VoiceOver (R-1.8) – jedes Bedienelement mit Namen, Rolle und Zustand, der Fokus
-  geht in Menü, Sprechblase und Fenster und zurück, Ergebnisse werden angesagt (`announce`); Hardware-Tastatur am iPad (R-4.7) – Esc,
+  geht in Menü, Sprechblase und Fenster und zurück, Ergebnisse werden angesagt (AD-Bean `liveregion`, 15); Hardware-Tastatur am iPad (R-4.7) – Esc,
   ⌘., Pfeile, Eingabe, Tab; ‚Kontrast erhöhen‘ und ‚Bewegung reduzieren‘ des Geräts (R-1.9). Testfall-Liste
   `arbeit/APD-43 Teil 1 Testfall-Liste.md`.
 - Bewusst verworfen: eigene Kennzeichnung von Pflichtfeldern; harte, schmale Schatten; Glas-Leiste (schlechter lesbar). Was aus Glas ist: R-3.9.
@@ -564,7 +564,7 @@ Gemessene bzw. belegte Eigenheiten mit Quelle; sie gelten für alle Apps, die Pr
   ihr Wischen. Ein Antippen nach einer Bewegung über 10 px unterdrückt ui.js (Maus und Zeichenstift lösen es sonst aus).
   **Langes Drücken in einem waagrechten Rollbereich** (R-3.5): zieht der Finger die Smiley-Leiste seitlich, meldet Safari der Seite
   kein `pointercancel` – ein Zeitgeber für langes Drücken lief weiter und fragte nach 0,6 s (Fehler am Gerät, 24.10.2026, APD-76).
-  `onLongPress` bricht deshalb selbst ab: bei mehr als 10 px Weg (`pointermove`) und beim `scroll` einer Fläche, die die Schaltfläche
+  Die AD-Bean `longpress` bricht deshalb selbst ab: bei mehr Weg als `allowableMovement` (10 px, `pointermove`) und beim `scroll` einer Fläche, die die Schaltfläche
   enthält (Hörer in der Einfangphase, nur solange der Zeitgeber läuft).
   **Antipp-Markierung und Textauswahl** (R-3.6, APD-106): Safari legt beim Berühren ein eigenes Grau über antippbare Elemente
   (`-webkit-tap-highlight-color`) und wählt beim langen Drücken Text samt Lupe, wenn `user-select` es zulässt; ein `drop-shadow` an einem
@@ -683,6 +683,9 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
 | `backup` | Dienste | `AD.createBackup({ … })` | `app` (Pflicht, Name in der Datei ‚Ω Backup <App> …‘) · `storage` (`AD.storage`) · `sync` (Pflicht, für Abfrage, Abgleich und Ergebnis) · `list` (Pflicht, Feld der Liste, z. B. `'trips'`; leer = nichts zu sichern) · `perDevice` (`[]`, weitere Felder in `settings`, die je Gerät gelten) · `focus` (`'#sideMore'`, Fokus, wenn die Kachel nach dem Backup weg ist) | `last` (Zeitpunkt des letzten Backups auf diesem Gerät) · `today` (heute schon eins) | `create(anchor, { inBox })` (Teilen; → Text des Ergebnisses; ohne `inBox` im Fenster ‚Backup‘) · `open(anchor)` (Dateiauswahl → Abfrage → Abgleichen oder Ersetzen → Ergebnis) · `menuItems(anchor)` (‚Backup erstellen‘, ‚Backup laden‘) · `tileHtml()` (Fuß mit Kachel und Offline-Zeile) · `remind(box)` (Erinnerung im Kasten, danach das Ergebnis) | `change` · `load` (`{ choice }`) | R-9.1, R-9.2, R-1.13 | 15.19 |
 | `searchfield` | Navigation und Suche | `AD.createSearchfield(root, …)` | `placeholder` (`'Suchen'`) · `navigator` (ein; aus = Listen-Form ohne Pfeile, die Eingabetaste schließt nur die Tastatur) · `hits` (`() => []`, Funktion → die markierten Treffer in Reihenfolge) · `row` (`''`, Selektor der Zeile, die beim Sprung unter die Suchzeile rollt; leer = der Treffer) · `offset` (`() => 0`, Höhe über dem Treffer, z. B. ein haftender Tabellenkopf) · `prefix` (`''`, Vorsilbe der ids) · `sourceItem` (`''`, Schaltfläche, die nach `dismiss()` den Fokus bekommt) · `scrollView` (`AD.scrollView`; `null` = die App rollt selbst) · `announcement` (Funktion → Text der Ansage, Standard ‚N Treffer‘ bzw. ‚Keine Treffer‘) · `text` (`''`, setzen ohne Ereignis, Sprung und Ansage) · `active` (aus, setzen ohne Ereignis, Rollen und Fokus) | `resultCount` · `highlightedResultIndex` · `words` | `html()` · `refresh()` · `present()` · `dismiss()` · `findNext()` · `findPrevious()` · `scrollToResult({ pause })` | `input` · `present` · `dismiss` | R-2.3, R-2.4, R-1.8, R-4.7, R-5.5, R-1.13 | 15.2, 15.4 |
 | `scrollanchor` | Navigation und Suche | `AD.createScrollanchor(list, …)` | `rows` (`'[data-id]'`, Selektor der Kacheln; ihr `data-id` ist der Schlüssel) · `current` (`'.current'`, Selektor des gewählten Eintrags) · `insetBottom` (`''`, Selektor eines festen Elements über dem unteren Rand der Liste, z. B. der Backup-Kachel; eine Kachel ist erst über seiner Oberkante ganz sichtbar) | `top` (oberster sichtbarer Eintrag `{ id, offset }`, `null` = keiner) · `turning` (gerade gedreht) | `hold(change)` · `restore()` · `reset()` · `reveal(row)` | – | R-7.1, R-8.1, R-1.13 | 15.4, 13 |
+| `highlight` | Dienste | ui.js legt die eine Bean der Seite an (`AD.highlight`) | `delay` (80 ms, Verzug in Rollbereichen) · `rows` (`'.side-row, .irow, .menu .mi, tr, .box, li'`, Zeilen, die mit `onclick` grau werden) · `exclude` (`'input, textarea, select, label, a, dialog, .layer, .side-shade, .nav-schleier, .menu .note'`) · `allowableMovement` (10 px, mehr Weg bricht ab) | `current` (das berührte Element oder `null`) | `cancel()` (bricht ab; der Klick danach löst nichts aus) · `clear()` (nimmt die Hervorhebung sofort weg) · `clickLock()` → Sperre `{ begin(), end(), release(), active, take() }` (Wischen tippt nie an) · `click(element)` (Klick von ui.js selbst, ohne Sperre) | – | R-3.6, R-1.15 | 4, 13 |
+| `longpress` | Aktionen und Menüs | `AD.createLongpress(element, …)` | `minimumPressDuration` (600 ms; 1000 für ‚Entfernen‘) · `allowableMovement` (10 px) · `liftDelay` (150 ms, danach hebt sich das Element; in einer Kapsel auf einem hellen Kreis über der Leiste) | – | `disconnect()` | `longpress` (Frist erreicht) · `tap` (kurz angetippt) | R-3.5, R-1.15, R-3.6 | 4, 13, 15.12 |
+| `liveregion` | Dienste | ui.js legt die eine Bean der Seite an (`AD.liveregion`) | – | – | `announce(text, { delay })` (höflich ansagen, im obersten offenen Fenster, sonst auf der Seite; eine neue Ansage ersetzt eine wartende; derselbe Text wird noch einmal gelesen) | – | R-1.8 | 1, 8 |
 
 ### 15.1 Schwebende Schaltfläche
 - **Apple:** [HIG – Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)
@@ -969,7 +972,7 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
   breite Tabellen) – dort zeigt der angeschnittene Inhalt selbst, dass es weitergeht.
 - **Langes Drücken** (R-3.5) auf einem Smiley entfernt ihn (8) nach 1 s; beim Halten hebt sich das Emoji auf einem hellen Kreis mit Schatten
   über die Leiste – Ziehen ist kein langes Drücken: wandert der Finger mehr als 10 px oder rollt die Leiste, ist es abgebrochen und er senkt
-  sich wieder (`onLongPress` mit `{ entfernen: true }`).
+  sich wieder (AD-Bean `longpress` mit `minimumPressDuration: 1000`).
 
 ### 15.13 Tabelle
 - **Apple:** [HIG – Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)

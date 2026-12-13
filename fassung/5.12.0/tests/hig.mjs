@@ -481,7 +481,7 @@ export function measurePage([skip, sources, frameCheck]) {
   for (let t; (t = w.nextNode());) {
     const e = t.parentElement, txt = t.textContent.trim().replace(/\s+/g, ' ');
     if (!e || !txt || seen.has(e)) continue; seen.add(e);
-    if (!vis(e) || !onTop(e) || e.closest('#printout, .rt, script, style, [disabled], .ansage')) continue;
+    if (!vis(e) || !onTop(e) || e.closest('#printout, .rt, script, style, [disabled], .live-region')) continue;
     if (/[„“]/.test(txt)) res.quotes.push(`‚${txt.slice(0, 40)}‘`);
     if (/^\p{Extended_Pictographic}/u.test(txt)) continue;
     const s = getComputedStyle(e), fs = parseFloat(s.fontSize);
@@ -566,7 +566,7 @@ export function measurePage([skip, sources, frameCheck]) {
       const bar = quelle?.closest('[data-ad-toolbar]'), path = new Set();
       if (bar && host.contains(bar)) for (let e = bar; e && e !== host; e = e.parentElement) path.add(e);
       const kinder = [host, ...[...path].filter(e => e !== bar)].flatMap(e => [...e.children]).filter(c => !path.has(c));
-      kinder.forEach(c => { if (!c.matches('.menu, .pop, .layer, .ansage, script, style') && !c.closest('[inert]') && c.getClientRects().length) R('R-1.4', `bei offenem ${oben.matches('.pop') ? 'Abfrage' : 'Menü'} ist ${c.id ? '#' + c.id : c.tagName.toLowerCase() + (c.classList[0] ? '.' + c.classList[0] : '')} nicht gesperrt (inert) – VoiceOver und Tastatur erreichen es`); });
+      kinder.forEach(c => { if (!c.matches('.menu, .pop, .layer, .live-region, script, style') && !c.closest('[inert]') && c.getClientRects().length) R('R-1.4', `bei offenem ${oben.matches('.pop') ? 'Abfrage' : 'Menü'} ist ${c.id ? '#' + c.id : c.tagName.toLowerCase() + (c.classList[0] ? '.' + c.classList[0] : '')} nicht gesperrt (inert) – VoiceOver und Tastatur erreichen es`); });
       if (path.size && bar.closest('[inert]')) R('R-1.4', 'Durchlass: die Kopfzeile der Schaltfläche des offenen Menüs ist gesperrt (inert) – ihre anderen Schaltflächen wirken nicht beim ersten Tipp');
     }
     else document.querySelectorAll('[inert]').forEach(c => { if (!c.closest('.blatt-geist')) R('R-1.4', `${c.id ? '#' + c.id : c.tagName.toLowerCase()} bleibt nach dem Schließen gesperrt (inert)`); });

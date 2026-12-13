@@ -11,7 +11,7 @@
 // Das Modell (Chromium kennt nur einen Bereich; Safari hat zwei):
 // - Layout-Bereich (L, Höhe innerHeight): an ihm hängen feste Leisten (position: fixed). Sichtbarer Bereich (V, Höhe
 //   visualViewport.height): das, was der Bildschirm zeigt; scrollY ist seine Lage. In der Prüfung ist Chromiums Rollstand V.
-// - Tastatur offen (APD-27 2, 3): sichtbare Höhe 409 statt 812 (hoch, 403 px Tastatur) bzw. 126 statt 402 (quer, 276 px).
+// - Tastatur offen (APD-27 2, 3): sichtbare Höhe 409 statt 812 (hoch, 403 px Tastatur) bzw. 126 statt 402 (quer, 276 px; seit 5.12.0 gemessen 110, 292 px, APD-169).
 // - Rollt die App (scrollTo) oder Safari, bewegt sich zuerst nur V innerhalb von L; L folgt erst, wenn V an seinen Rand stößt.
 //   offsetTop = V − L. Gemessen (APD-27 2): 110 → 230 ergibt offsetTop 120 (L bleibt 110), 230 → 109 ergibt 0 (L folgt auf 109).
 // - Feste Leisten stehen auf dem Bildschirm bei ihrer Lage im Layout-Bereich minus offsetTop, sofort im selben Bild.
@@ -88,10 +88,17 @@
 //   Seitenleiste #side) noch die alte Höhe haben; die neue bekommen sie FEST_NACH ms danach (visualViewport meldet 4 ms nach resize). Ein Rollstand,
 //   den die App im resize setzt, wird vom alten Rollweg gekürzt (gemessen: zurück quer 231 → 0, 339 → 0, 303 → 135 = Rollweg hoch). Ohne
 //   safariModell nutzbar (iPad, offsetTop 0). Die Ursache ist eine Vermutung: das Modell ergibt beide Messungen genau.
+// Seit 5.12.0 (APD-169, Messung 13.12.2026 iPhone quer, Home-Bildschirm, arbeit/APD-169/messung-2026-12-13-0007.txt, Auswertung arbeit/APD-169 0041 Auswertung
+// Messung quer.md; Testfall-Liste APD-169/T-1 bis T-7):
+// - iPhone quer öffnet sich die Tastatur nach dem Fokus wie hoch erst nach aufVerzug 100 ms (gemessen 99–128 ms, Zeilen 223/226, 240/243, 257/260, 596/599,
+//   693/696) – bis 5.11.0 im nächsten Bild; dann rollte WebKit das Feld im Fenster über den oberen Rand (APD-169, nur im Modell).
+// - Tastatur quer 292 px (innerHeight 402, sichtbar 110, alle fünf Male) statt 276 (APD-27 3, iOS 26.6.2).
+// - Safaris Verschiebung bei offener Tastatur quer (scrollY und offsetTop 37 px bei ‚Ort‘, 26 px bei ‚Programm‘, innerHeight 365 bzw. 376) folgt aus der Regel
+//   ‚bis zur Mitte‘ (APD-36/S-1, S-5, S-8: das Feld nach dem Rollen der App beim neuen Fokus, sichtbar 110) – kein eigener Wert (fokusSchub bleibt 0).
 export const ABSTAND = 24, ABSTAND_FENSTER = 0;
 export const SAFARI = {
   'iPhone hoch': { tastatur: 403, ziffern: 376, fokusRollen: -120, fokusSchub: 0, zuVerzug: 400, wechselVerzug: 88, aufVerzug: 100 },
-  'iPhone quer': { tastatur: 276, ziffern: 232, fokusRollen: 0, fokusSchub: 0, zuVerzug: 400, wechselVerzug: 88 },
+  'iPhone quer': { tastatur: 292, ziffern: 232, fokusRollen: 0, fokusSchub: 0, zuVerzug: 400, wechselVerzug: 88, aufVerzug: 100 },
   'iPad quer': { tastatur: 428, fokusRollen: 0, fokusSchub: 0, wechselVerzug: 135 },
   'iPad hoch': { tastatur: 340, fokusRollen: 0, fokusSchub: 0, wechselVerzug: 135 },
 };
@@ -329,6 +336,9 @@ export async function safariModell(p, ansicht, { leisten = { bar: '.nb, .pnav', 
 // erst mit der Verschiebung 0. Die Prüfumgebung kennt keine sicheren Ränder (env(…) ist 0): safeOben setzt --safe-top über eine Stilregel, die
 // jede Angabe der App am Element (style) überstimmt. Dazu wie gemessen Home-Bildschirm (navigator.standalone) und Bildschirmhöhe = Fensterhöhe +
 // Statusleiste. Mit { rand: false } ohne den Rand (wie bis 4.59.1). Ergebnis: die Bilder ab der Meldung der Fensterhöhe (bilder, falls an).
+// Seit 5.12.0 (APD-168, Testfall-Liste APD-168/T-1 bis T-6 in arbeit/APD-167 0041 Ursachen Wackler.md): { phase } – Dauer der Zwischenphase mit der ganzen
+// Bildschirmhöhe in ms, Standard 30 (am Gerät 27 ms, arbeit/APD-129/messung-2026-11-14-0948.txt Zeilen 22–25); eine lange Phase (100 ms) deckt ein Gleiten
+// des Fensters beim Drehen sicher auf (gegen 5.11.0 bei 80 ms 4 von 5 rot).
 export const DREH_REST = 62;
 export const RAND_NACH = 280;
 export async function safeOben(p, px) {
@@ -336,14 +346,14 @@ export async function safeOben(p, px) {
     if (!st) { st = document.createElement('style'); st.id = '__safeOben'; document.head.append(st); }
     st.textContent = px ? `html:root { --safe-top: ${px}px; }` : ''; }, px);
 }
-export async function safariDrehenHoch(p, { rand = true, bilder = null } = {}) {
+export async function safariDrehenHoch(p, { rand = true, bilder = null, phase = 30 } = {}) {
   const hoch = p.viewportSize();
   await p.evaluate(([w, h]) => { Object.defineProperty(navigator, 'standalone', { configurable: true, get: () => true });
     Object.defineProperty(screen, 'width', { configurable: true, get: () => w }); Object.defineProperty(screen, 'height', { configurable: true, get: () => h }); },
     [hoch.width, hoch.height + DREH_REST]);
   await p.setViewportSize({ width: hoch.height, height: hoch.width }); await p.waitForTimeout(500);
   if (rand) await safeOben(p, DREH_REST);
-  await p.setViewportSize({ width: hoch.width, height: hoch.height + DREH_REST }); await p.waitForTimeout(30);
+  await p.setViewportSize({ width: hoch.width, height: hoch.height + DREH_REST }); await p.waitForTimeout(phase);
   if (bilder) await p.evaluate(bilder.start);
   await p.setViewportSize(hoch); await p.waitForTimeout(rand ? RAND_NACH : 250);
   // wie gemessen (Zeilen 13, 211, 266): Safari meldet die sichtbare Höhe 812 lange vor der Verschiebung – erst danach drehRest

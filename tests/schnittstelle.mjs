@@ -54,7 +54,7 @@ export const ALTE_NAMEN = {
   platz: 'reserveSpace', schnell: 'fastScroll', tipp: 'tap', adAlert: 'alert', adSourcehighlight: 'sourcehighlight', rand12: 'popoverMargins',
 };
 // unverwechselbar: kommt so in deutschem Text nicht vor (camelCase, _, ae/oe/ue für Umlaute) – wird auch in Kommentaren gesucht
-// (ohne beruehrt: so heißt auch die Klasse des berührten Elements in design.css)
+// (ohne beruehrt: so heißt auch die Farbe --beruehrt in design.css)
 const UNVERWECHSELBAR = Object.keys(ALTE_NAMEN).filter(n => /[A-Z_\d]|ae|oe|ue/.test(n) && n !== 'beruehrt');
 // Sperrliste deutscher Namen: die von checkBeans (R-1.13) und die Wörter der alten Namen
 const SPERR = new Set([...SPERRLISTE, 'ansagen', 'aufzaehlung', 'darstellung', 'erster', 'fehler', 'feld', 'fokus', 'glas', 'inhalt', 'schmal', 'leer',

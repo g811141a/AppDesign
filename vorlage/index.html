@@ -226,8 +226,10 @@ function renderSide() {
   side.querySelector('#sideHide').onclick = toggleSide;
   AD.sourcehighlight.refresh();   // seit 4.67.0 (AppDesign APD-136): AD-Bean sourcehighlight statt markHeld und markOpener
   // Kurz tippen öffnet (iPhone: der Eintrag schiebt sich herein, AD.navPush); lange drücken zeigt das Kontextmenü (R-4.2).
-  side.querySelectorAll('[data-id]').forEach(b => AD.onLongPress(b, () => itemContextMenu(b),
-    () => AD.navPush(() => { if (AD.isPhone()) AD.scrollView.to(0); showItem(b.dataset.id, words.length ? listSearch.text : ''); })));
+  // seit 5.12.0 (AppDesign APD-135/B-3.3): AD-Bean longpress statt AD.onLongPress
+  side.querySelectorAll('[data-id]').forEach(b => { const l = AD.createLongpress(b);
+    l.on('longpress', () => itemContextMenu(b));
+    l.on('tap', () => AD.navPush(() => { if (AD.isPhone()) AD.scrollView.to(0); showItem(b.dataset.id, words.length ? listSearch.text : ''); })); });
   listSearch.refresh();
   document.documentElement.style.setProperty('--side-w', side.offsetWidth + 'px');
   listAnchor.restore();

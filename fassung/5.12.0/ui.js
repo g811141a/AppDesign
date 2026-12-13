@@ -11,13 +11,13 @@
 // Von ui.js nutzt die App nur AD.<Name> mit den Namen aus schnittstelle.json (Teil app; R-1.14, Prüfung tests/schnittstelle.mjs, seit 4.64.0;
 // Namensraum AD seit 5.0.0).
 //
-// Inhalt: Icons (ic) · esc · Beträge (money, formatEuro) · autoGrow · onLongPress · Darstellung
+// Inhalt: Icons (ic) · esc · Beträge (money, formatEuro) · autoGrow · Langes Drücken (AD-Bean longpress, seit 5.12.0) · Darstellung
 // (applyTheme, setAppearance) · Menüs (openMenu mit Untermenü) · Sprechblase (confirmPop) · gekürzter Titel (Sprechblase, seit 4.47.0) ·
 // hervorgehobene Quelle (AD-Bean sourcehighlight, seit 4.67.0) · Stapel und Befehle (AD-Beans presentation und commands, seit 5.0.0) · Meldung (inform) · Hinweis-Kasten (AD-Bean notice, seit 4.70.0) · Suchfeld (AD-Bean searchfield, seit 5.6.0) · App: Versionsprüfung und Start (AD-Bean application, seit 5.4.0) · Fenster (openDialog, dlgHead) ·
 // Speicher und Backup (AD-Beans storage und backup, seit 5.11.0) ·
 // Berühren (R-3.6) und Großanzeige (R-2.6, seit 4.48.0) · Auswahl-Kapsel (capHtml, mountCap) · Tastatur/sichtbarer Bereich (placeDialogs) · iPhone (isPhone, applyLayout) ·
 // Messmodus (measureMenuItems, seit 4.26.0) · Schnellroll-Griff (seit 4.30.0) · Navigation und Gesten (navRegister, navPush,
-// navPop, navSidebar, seit 4.30.0) · Bedienungshilfen (announce, setFieldError, focusFirstInvalid, Fokus und Tasten in Menüs, Sprechblasen
+// navPop, navSidebar, seit 4.30.0) · Bedienungshilfen (Ansage: AD-Bean liveregion, seit 5.12.0; setFieldError, focusFirstInvalid, Fokus und Tasten in Menüs, Sprechblasen
 // und Fenstern, seit 4.35.0)
 // Regeln dazu: README - Designrichtlinie allgemein.md
 
@@ -171,54 +171,74 @@ function autoGrow(ta) {
 }
 const growAll = () => dlg.querySelectorAll('textarea').forEach(autoGrow);
 
-// R-3.5 (seit 4.33.0, APD-76): langes Drücken gilt nur, solange der Finger still steht – wandert er mehr als LANG_WEG oder rollt die
+/* ---------- AD-Bean longpress: Langes Drücken (seit 5.12.0, APD-135/B-3.3 Schritt 3, R-3.5, R-1.15, R-3.6, R-1.13) ---------- */
+
+// R-3.5 (seit 4.33.0, APD-76): langes Drücken gilt nur, solange der Finger still steht – wandert er mehr als allowableMovement oder rollt die
 // Fläche um ihn herum (Smiley-Leiste seitlich ziehen), ist es abgebrochen (wie Apple). Safari meldet beim Ziehen der Leiste kein
 // pointercancel – vorher fragte die Leiste nach 0,6 s, ob das Smiley unter dem Finger entfernt werden soll.
-// Seit 4.48.0 (APD-105, R-3.5 ‚Anheben‘): ab LANG_HEBEN hebt sich der Eintrag an (Klasse .hebt: wächst, Schatten; ‚Bewegung reduzieren‘:
-// nur Schatten) und senkt sich bei Abbruch wieder; löst das lange Drücken aus, senkt er sich und die Rückmeldung beim Berühren endet.
-// Seit 4.48.1 (APD-106 Variante C, R-3.5): { entfernen: true } – langes Drücken, das etwas entfernt (Smiley), löst erst nach LANG_ENTFERNEN aus
-// (Apple: Kontextmenü nach etwa 0,5 s; länger, weil Entfernen nicht rückgängig zu machen ist – Nutzer 01.11.2026). In der Kapsel hebt sich
-// das Zeichen auf einem hellen Kreis mit Schatten als eigene Ebene (.schwebt) über die Leiste – die Kapsel schneidet sonst ab.
+// Seit 4.48.0 (APD-105, R-3.5 ‚Anheben‘): ab liftDelay hebt sich der Eintrag an (Klasse .lifted: wächst, Schatten; ‚Bewegung reduzieren‘:
+// nur Schatten) und senkt sich bei Abbruch wieder; löst das lange Drücken aus, senkt er sich und die Rückmeldung beim Berühren endet (AD-Bean highlight).
+// Seit 4.48.1 (APD-106 Variante C, R-3.5): langes Drücken, das etwas entfernt (Smiley), löst erst nach 1000 ms aus (minimumPressDuration: 1000;
+// Apple: Kontextmenü nach etwa 0,5 s; länger, weil Entfernen nicht rückgängig zu machen ist – Nutzer 01.11.2026). In der Kapsel hebt sich
+// das Zeichen auf einem hellen Kreis mit Schatten als eigene Ebene (.lift-layer, sichtbar mit .up, beim Senken .gone) über die Leiste – die
+// Kapsel schneidet sonst ab.
 // Seit 4.48.2 (APD-107/S-7): der Kreis hängt im offenen Fenster (wie die Großanzeige) – an body lag er hinter dem modalen Fenster (P-88/4);
 // gemessen und nachgerückt, falls das Fenster selbst verschoben ist.
-const LANG_WEG = 10, LANG_HEBEN = 150, LANG_DAUER = 600, LANG_ENTFERNEN = 1000;
-function onLongPress(btn, onLong, onTap, { entfernen = false } = {}) {
+// Seit 5.12.0 (APD-135/B-3.3 Schritt 3, Wortlaut arbeit/APD-135 0041 B-3.3 Schritt 3 Wortlaut Beans.md, Testfall-Liste APD-135/T-1 bis T-16): AD-Bean
+// longpress, ersetzt onLongPress(btn, onLong, onTap, { entfernen }); Klassen englisch (.hebt → .lifted, .schwebt/.hoch/.weg → .lift-layer/.up/.gone).
+// Namen nach Vorbild (Zusammenarbeit 1): UIKit UILongPressGestureRecognizer mit minimumPressDuration und allowableMovement.
+// Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
+//   createLongpress(element, { minimumPressDuration, allowableMovement, liftDelay }) – je Element (AD.createLongpress)
+//   l.disconnect() – nimmt alle Hörer ab
+//   l.on('longpress', ({ element }) => …) – Frist erreicht · l.on('tap', ({ element }) => …) – kurz angetippt; on gibt eine Abmelde-Funktion zurück
+const LANG_WEG = 10, LANG_HEBEN = 150, LANG_DAUER = 600;
+function createLongpress(element, { minimumPressDuration = LANG_DAUER, allowableMovement = LANG_WEG, liftDelay = LANG_HEBEN } = {}) {
+  const hoerer = { longpress: new Set(), tap: new Set() }, btn = element, weg = [];
+  const melde = name => hoerer[name].forEach(fn => { try { fn({ element }); } catch (e) { console.error(e); } });
+  const bean = {
+    disconnect() { if (!(btn instanceof Element)) return; stop(); weg.forEach(([ev, fn]) => btn.removeEventListener(ev, fn)); weg.length = 0; delete btn.dataset.adBean; },
+    on(name, fn) { const h = hoerer[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
+  };
+  if (!(btn instanceof Element)) { console.error('longpress: element fehlt'); return bean; }
   let timer = null, heben = null, ebene = null;
   let fired = false, x0 = 0, y0 = 0;
   const rollt = e => { if (e.target.contains?.(btn)) stop(); };
   const senken = () => {
-    btn.classList.remove('hebt');
-    if (ebene) { const e = ebene; ebene = null; e.classList.add('weg'); setTimeout(() => e.remove(), 200); }
+    btn.classList.remove('lifted');
+    if (ebene) { const e = ebene; ebene = null; e.classList.add('gone'); setTimeout(() => e.remove(), 200); }
   };
   const anheben = () => {
-    btn.classList.add('hebt');
+    btn.classList.add('lifted');
     if (!btn.closest('.cap')) return;
     const r = btn.getBoundingClientRect(), d = Math.max(44, Math.min(r.width, r.height));
     ebene = document.createElement('div');
-    ebene.className = 'schwebt'; ebene.setAttribute('aria-hidden', 'true');
+    ebene.className = 'lift-layer'; ebene.setAttribute('aria-hidden', 'true');
     ebene.style.cssText = `left:${r.left + r.width / 2 - d / 2}px;top:${r.top + r.height / 2 - d / 2}px;width:${d}px;height:${d}px;font-size:${getComputedStyle(btn).fontSize}`;
     ebene.textContent = btn.textContent;
     (btn.closest('dialog') || document.body).append(ebene);
     const r1 = ebene.getBoundingClientRect(), x1 = r.left + r.width / 2 - d / 2, y1 = r.top + r.height / 2 - d / 2;
     if (Math.abs(r1.left - x1) > 0.5 || Math.abs(r1.top - y1) > 0.5) { ebene.style.left = `${2 * x1 - r1.left}px`; ebene.style.top = `${2 * y1 - r1.top}px`; }
-    requestAnimationFrame(() => requestAnimationFrame(() => ebene?.classList.add('hoch')));
+    requestAnimationFrame(() => requestAnimationFrame(() => ebene?.classList.add('up')));
   };
-  const stop = () => { clearTimeout(timer); clearTimeout(heben); timer = heben = null; senken(); removeEventListener('scroll', rollt, true); };
-  btn.addEventListener('pointerdown', e => {
+  function stop() { clearTimeout(timer); clearTimeout(heben); timer = heben = null; senken(); removeEventListener('scroll', rollt, true); }
+  const hoere = (ev, fn) => { btn.addEventListener(ev, fn); weg.push([ev, fn]); };
+  hoere('pointerdown', e => {
     stop();
     fired = false; x0 = e.clientX; y0 = e.clientY;
     addEventListener('scroll', rollt, { capture: true, passive: true });
-    heben = setTimeout(() => { heben = null; if (!navZug?.aktiv && !swipeZieht) anheben(); }, LANG_HEBEN);
-    timer = setTimeout(() => { stop(); if (navZug?.aktiv || swipeZieht) return; fired = true; beruehrAus(true); onLong(); }, entfernen ? LANG_ENTFERNEN : LANG_DAUER);   // seit 4.30.0: nicht während einer Wischgeste (APD-61)
+    heben = setTimeout(() => { heben = null; if (!navZug?.aktiv && !swipeZieht) anheben(); }, liftDelay);
+    timer = setTimeout(() => { stop(); if (navZug?.aktiv || swipeZieht) return; fired = true; highlight.clear(); melde('longpress'); }, minimumPressDuration);   // seit 4.30.0: nicht während einer Wischgeste (APD-61)
   });
-  btn.addEventListener('pointermove', e => { if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > LANG_WEG) stop(); });
-  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, stop));
-  btn.addEventListener('contextmenu', e => e.preventDefault());
-  btn.addEventListener('click', e => {
+  hoere('pointermove', e => { if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > allowableMovement) stop(); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => hoere(ev, stop));
+  hoere('contextmenu', e => e.preventDefault());
+  hoere('click', e => {
     e.preventDefault();
     if (fired) { fired = false; return; }
-    onTap();
+    melde('tap');
   });
+  btn.dataset.adBean = 'longpress';
+  return bean;
 }
 
 // R-2.3 (seit 4.25.0, APD-21): Suche mit mehreren Begriffen wie Mail und Notizen – Leerzeichen trennt Wörter, ein Eintrag passt,
@@ -467,25 +487,37 @@ addEventListener('focusout', e => { if (e.target === ceFeld) { ceFeld = null; ce
 
 /* ---------- Bedienungshilfen (seit 4.35.0, APD-43 Teil 1: R-1.8 VoiceOver, R-4.7 Hardware-Tastatur, R-5.3, R-3.4) ---------- */
 
-// R-1.8 (V9, V13): Ergebnisse höflich ansagen – VoiceOver liest sie, sobald es fertig gesprochen hat. Der Ansage-Bereich liegt im
-// obersten offenen Fenster (Meldung bzw. Fenster – außerhalb eines modalen Fensters hört VoiceOver nichts), sonst auf der
+/* ---------- AD-Bean liveregion: Ansage (seit 5.12.0, APD-135/B-3.3 Schritt 3, R-1.8, R-1.13) ---------- */
+
+// R-1.8 (V9, V13): Ergebnisse höflich ansagen – VoiceOver liest sie, sobald es fertig gesprochen hat. Der Ansage-Bereich (.live-region,
+// aria-live="polite") liegt im obersten offenen Fenster (Meldung bzw. Fenster – außerhalb eines modalen Fensters hört VoiceOver nichts), sonst auf der
 // Seite. delay (ms, seit 5.0.0; vorher warten): erst nach einer Pause (Suche beim Tippen: 700); eine neue Ansage ersetzt eine wartende. Gleicher Text noch
 // einmal: der Bereich wird erst geleert, damit VoiceOver ihn wieder liest. ‚Automatisch gespeichert‘ wird nie angesagt (V11).
-let ansageUhr = 0;
-function ansageBereich() {
-  const host = msg.open ? msg : dlg.open ? dlg : document.body;
-  let a = host.querySelector(':scope > .ansage');
-  if (!a) { a = document.createElement('div'); a.className = 'ansage'; a.setAttribute('aria-live', 'polite'); a.setAttribute('aria-atomic', 'true'); host.append(a); }
-  return a;
+// Seit 5.12.0 (APD-135/B-3.3 Schritt 3, Wortlaut arbeit/APD-135 0041 B-3.3 Schritt 3 Wortlaut Beans.md, APD-135/T-8): AD-Bean liveregion, ersetzt
+// announce(text, { delay }); Klasse englisch (.ansage → .live-region). Vorbild (Zusammenarbeit 1): ARIA ‚live region‘ mit aria-live="polite".
+// Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
+//   createLiveregion(root) – ui.js legt die eine Bean der Seite an (AD.liveregion); root: der Ort ohne offenes Fenster (document.body)
+//   l.announce(text, { delay }) – höflich ansagen
+function createLiveregion(root) {
+  let ansageUhr = 0;
+  const ansageBereich = () => {
+    const host = msg.open ? msg : dlg.open ? dlg : root;
+    let a = host.querySelector(':scope > .live-region');
+    if (!a) { a = document.createElement('div'); a.className = 'live-region'; a.dataset.adBean = 'liveregion'; a.setAttribute('aria-live', 'polite'); a.setAttribute('aria-atomic', 'true'); host.append(a); }
+    return a;
+  };
+  return {
+    announce(text, { delay = 0 } = {}) {
+      clearTimeout(ansageUhr);
+      ansageUhr = setTimeout(() => {
+        const a = ansageBereich();
+        a.textContent = '';
+        ansageUhr = setTimeout(() => { ansageBereich().textContent = text; }, 50);
+      }, delay);
+    },
+  };
 }
-function announce(text, { delay = 0 } = {}) {
-  clearTimeout(ansageUhr);
-  ansageUhr = setTimeout(() => {
-    const a = ansageBereich();
-    a.textContent = '';
-    ansageUhr = setTimeout(() => { ansageBereich().textContent = text; }, 50);
-  }, delay);
-}
+const liveregion = createLiveregion(document.body);
 
 // R-5.3 (V10): Fehlermeldung eines oder mehrerer Felder (felder: Feld oder Liste, zeile: Element der Meldung). Mit Text: roter Rand,
 // aria-invalid, die Meldung mit den Feldern verknüpft (aria-describedby) und einmal angesagt – beim Erscheinen und bei neuem Text.
@@ -504,7 +536,7 @@ function setFieldError(felder, zeile, text = '') {
     if (text) ids.push(zeile.id);
     if (ids.length) f.setAttribute('aria-describedby', ids.join(' ')); else f.removeAttribute('aria-describedby');
   }
-  if (text && text !== alt) announce(text);
+  if (text && text !== alt) liveregion.announce(text);
   return !!text;
 }
 // Häkchen mit Fehler: der Abschnitt des ersten fehlerhaften Felds rollt in die Mitte (‚Bewegung reduzieren‘: springt, R-1.9),
@@ -983,12 +1015,12 @@ function openMenu(anchor, items, align = 'right') {
   binde();
   // R-1.6 (seit 4.40.0, APD-77): langes Drücken auf die graue Zeile mit der Version schaltet den Messmodus bis zum Neustart frei –
   // das Menü bleibt offen und zeigt ‚Messung starten‘ an seinem Platz; kurzes Tippen tut nichts
-  menu.querySelectorAll('.note.halten').forEach(n => onLongPress(n, () => {
+  menu.querySelectorAll('.note.halten').forEach(n => createLongpress(n).on('longpress', () => {   // seit 5.12.0 AD-Bean longpress (APD-135/B-3.3)
     if (measureAllowed) return;
     measureAllowed = true;
     items = items.flatMap(it => it?.messPlatz ? measureMenuItems(it.messPlatz) : [it]);
     menu.innerHTML = menuHtml(items); binde(); place();
-  }, () => {}));
+  }));
   // R-4.7 (K1–K3): Esc bzw. ⌘. schließt das oberste (Untermenü zuerst), ↑ ↓ Tab wandern mit Umlauf (Ausgegrautes, Striche und
   // graue Zeilen übersprungen), Pos1/Ende, Eingabe bzw. Leertaste wählt; → öffnet das Untermenü, ← schließt es (wie am Mac)
   const tasten = e => {
@@ -1230,89 +1262,111 @@ document.addEventListener('click', e => {
   else los(!bewegungRuhig());
 });
 
+/* ---------- AD-Bean highlight: Rückmeldung beim Berühren und Klicksperre (seit 5.12.0, APD-135/B-3.3 Schritt 3, R-3.6, R-1.15, R-1.13) ---------- */
+
 // R-3.6 (seit 4.48.0, APD-105 Variante C, Testfall-Liste arbeit/APD-105 Testfall-Liste.md B-1 bis B-8): Rückmeldung beim Berühren wie Apple –
-// solange der Finger liegt, wird eine Schaltfläche blass (Klasse .beruehrt: Icon und Text 35 %), eine Listen- oder Tabellenzeile grau
-// (BERUEHR_ZEILE; Zeilen ohne <button> zählen, wenn die App ihnen ein onclick gibt). Schaltflächen sofort, in Rollbereichen (Liste,
-// Smiley-Leiste, Kapsel – jede Fläche, die rollen kann) erst nach BERUEHR_VERZUG, damit beim Rollen nichts aufblitzt. Wandert der Finger
-// mehr als LANG_WEG oder rollt die Fläche, verschwindet sie, und der Klick danach löst nichts aus. Loslassen blendet in 0,15 s aus
-// (.beruehrt-aus). Gesperrte Schaltflächen zeigen nichts. ‚Blau getönt = gedrückt‘ (.on, offenes Menü) bleibt davon unberührt.
+// solange der Finger liegt, wird eine Schaltfläche blass (Klasse .highlighted: Icon und Text 35 %), eine Listen- oder Tabellenzeile grau
+// (rows; Zeilen ohne <button> zählen, wenn die App ihnen ein onclick gibt). Schaltflächen sofort, in Rollbereichen (Liste,
+// Smiley-Leiste, Kapsel – jede Fläche, die rollen kann) erst nach delay, damit beim Rollen nichts aufblitzt. Wandert der Finger
+// mehr als allowableMovement oder rollt die Fläche, verschwindet sie, und der Klick danach löst nichts aus. Loslassen blendet in 0,15 s aus
+// (.highlight-fade). Gesperrte Schaltflächen zeigen nichts. ‚Blau getönt = gedrückt‘ (.on, offenes Menü) bleibt davon unberührt.
 // Seit 4.48.2 (APD-107 Variante C, Testfall-Liste arbeit/APD-107 Testfall-Liste.md S-1 bis S-13): eine Schaltfläche einer Leiste (GROSS_SEL) hebt sich
 // stattdessen als helle Fläche mit Schatten 1,3-fach über seine Kapsel (design.css); das Loslassen nach dem Abbruch ist gesperrt, wie lange
 // der Finger auch liegt – Safari meldet beim Wegziehen in einer Leiste kein pointercancel und schickt beim Loslassen den Klick (Messung P-88/1:
 // 843 ms nach dem Abbruch öffnete sich das Menü, die Sperre galt nur 600 ms).
+// Seit 5.12.0 (APD-135/B-3.3 Schritt 3, Wortlaut arbeit/APD-135 0041 B-3.3 Schritt 3 Wortlaut Beans.md, Testfall-Liste APD-135/T-1 bis T-16): AD-Bean
+// highlight mit der Klicksperre (clickLock, bis 5.11.0 klickSperre mit an, los, frei, aktiv, nimm) und dem eigenen Klick (click, bis 5.11.0 eigenKlick);
+// Klassen englisch (.beruehrt → .highlighted, .beruehrt-aus → .highlight-fade, .tippziel → .tap-target). Namen nach Vorbild (Zusammenarbeit 1): UIKit
+// UIControl.isHighlighted (Zustand ‚highlighted‘, ohne is) und allowableMovement wie bei der AD-Bean longpress.
+// Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
+//   createHighlight(root, { delay, rows, exclude, allowableMovement }) – ui.js legt die eine Bean der Seite an (AD.highlight); root: Grenze der Suche
+//     nach dem berührten Element (document.body)
+//   h.current (nur lesen) – das berührte Element oder null
+//   h.cancel() – bricht ab, der Klick danach löst nichts aus · h.clear() – nimmt die Hervorhebung sofort weg
+//   h.clickLock() → Sperre { begin(), end(), release(), active, take() } – Wischen tippt nie an (Erklärung unten) · h.click(element) – Klick von ui.js
+//     selbst, ohne Sperre
 const BERUEHR_VERZUG = 80;
 const BERUEHR_ZEILE = '.side-row, .irow, .menu .mi, tr, .box, li';
 const BERUEHR_NICHT = 'input, textarea, select, label, a, dialog, .layer, .side-shade, .nav-schleier, .menu .note';
-let beruehr = null, beruehrWeg = null;
 // R-3.6 (seit 4.67.2, P-118/F-1 Variante B): Maß des Hebens aus der Breite – 1,3-fach, höchstens aber 24 px breiter (design.css --press-scale)
 function pressScale(el) { const w = el.offsetWidth; if (w > 0) el.style.setProperty('--press-scale', Math.min(1.3, (w + 24) / w).toFixed(3)); }
-function beruehrZiel(t) {
-  for (let el = t?.nodeType === 1 ? t : t?.parentElement; el && el !== document.body; el = el.parentElement) {
-    if (el.matches('button')) return el.disabled || el.getAttribute('aria-disabled') === 'true' || el.closest('.menu .note') ? null : el;
-    if (el.matches(BERUEHR_NICHT)) return null;
-    if (typeof el.onclick === 'function' && el.matches(BERUEHR_ZEILE)) return el;
-  }
-  return null;
+function createHighlight(root, { delay = BERUEHR_VERZUG, rows = BERUEHR_ZEILE, exclude = BERUEHR_NICHT, allowableMovement = LANG_WEG } = {}) {
+  let beruehr = null, beruehrWeg = null, klickEigen = false;
+  const beruehrZiel = t => {
+    for (let el = t?.nodeType === 1 ? t : t?.parentElement; el && el !== root; el = el.parentElement) {
+      if (el.matches('button')) return el.disabled || el.getAttribute('aria-disabled') === 'true' || el.closest('.menu .note') ? null : el;
+      if (el.matches(exclude)) return null;
+      if (typeof el.onclick === 'function' && el.matches(rows)) return el;
+    }
+    return null;
+  };
+  // Rollbereich: eine Fläche über dem Element ist zum Rollen gemacht (overflow auto/scroll – wie Apple auch, solange sie noch nicht voll
+  // ist); eine feste oder haftende Leiste bzw. ein Fenster davor beendet die Suche (Leisten-Schaltflächen: sofort)
+  const imRollbereich = el => {
+    for (let p = el.parentElement; p && p !== root && p !== document.documentElement; p = p.parentElement) {
+      const c = getComputedStyle(p);
+      if (c.position === 'fixed' || c.position === 'sticky' || p.matches('dialog')) return false;
+      if (/auto|scroll/.test(c.overflowY + ' ' + c.overflowX)) return true;
+    }
+    const d = document.scrollingElement;
+    return !!d && d.scrollHeight > d.clientHeight + 1;
+  };
+  const beruehrAus = (sofort = false) => {
+    const b = beruehr; if (!b) return;
+    beruehr = null; clearTimeout(b.timer);
+    const el = b.el;
+    if (!el.classList.contains('highlighted')) return;
+    if (!sofort) { el.classList.add('highlight-fade'); setTimeout(() => el.classList.remove('highlight-fade'), 200); }
+    el.classList.remove('highlighted');
+  };
+  // der Klick nach einem abgebrochenen Berühren (gewandert, gerollt) löst nichts aus – nur dieser eine: gesperrt bis zum Loslassen, dann noch
+  // 400 ms für den Klick, der ihm folgt (seit 4.48.2, APD-107/S-1, S-5); die Tastatur gibt sofort frei (S-6)
+  const beruehrAbbruch = () => { if (!beruehr) return; beruehrWeg = { el: beruehr.el, bis: Infinity }; beruehrAus(true); };
+  addEventListener('pointerdown', e => {
+    beruehrAus(true); beruehrWeg = null;
+    if (!e.isPrimary || e.button > 0) return;
+    const el = beruehrZiel(e.target); if (!el) return;
+    if (!el.matches('button')) el.classList.add('tap-target');   // R-3.6 (seit 4.48.1, APD-106): keine Textauswahl und Lupe beim Halten
+    else pressScale(el);
+    const an = () => { if (beruehr?.el === el && el.isConnected && !el.classList.contains('lifted')) { el.classList.remove('highlight-fade'); el.classList.add('highlighted'); } };
+    beruehr = { el, x0: e.clientX, y0: e.clientY, timer: 0 };
+    if (imRollbereich(el)) beruehr.timer = setTimeout(an, delay); else an();
+  }, true);
+  addEventListener('pointermove', e => {
+    if (beruehr && Math.hypot(e.clientX - beruehr.x0, e.clientY - beruehr.y0) > allowableMovement) beruehrAbbruch();
+  }, true);
+  addEventListener('pointerup', () => beruehrAus(), true);
+  addEventListener('pointercancel', () => beruehrAbbruch(), true);
+  addEventListener('scroll', e => { if (beruehr && (e.target === document || e.target.contains?.(beruehr.el))) beruehrAbbruch(); }, { capture: true, passive: true });
+  ['pointerup', 'pointercancel'].forEach(t => addEventListener(t, () => { if (beruehrWeg?.bis === Infinity) beruehrWeg.bis = performance.now() + 400; }, true));
+  addEventListener('keydown', () => { beruehrWeg = null; }, true);
+  addEventListener('click', e => {
+    const w = beruehrWeg; beruehrWeg = null;
+    if (w && performance.now() < w.bis && w.el.contains(e.target) && !grossSelbst) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+  const bean = {
+    get current() { return beruehr?.el || null; },
+    cancel() { beruehrAbbruch(); },
+    clear() { beruehrAus(true); },
+    // Seit 4.50.0 (APD-108, Testfall-Liste arbeit/APD-108 Testfall-Liste.md W-1 bis W-13; Designrichtlinie 13 ‚Klick nach dem Wischen‘): Safari
+    // schickt nach dem Loslassen einen Klick an das Element unter dem Aufsetzen, auch nach weitem Weg, als eigene Aufgabe 1–4 ms nach pointerup –
+    // nach einem setTimeout 0 (Messung APD-106, Fall 3). Eine Sperre ‚Wischen tippt nie an‘ gilt darum wie nach dem Abbruch oben: begin() bis zum
+    // Loslassen, end() danach noch 400 ms für genau einen Klick (der erste verbraucht ihn: take()); das nächste Aufsetzen (release()) und jede Taste
+    // geben frei. Klicks, die ui.js selbst auslöst (click(element), z. B. das x nach dem Ziehen des Fensters), sperrt sie nicht.
+    clickLock() {
+      let bis = 0;
+      const s = { begin() { bis = Infinity; }, end() { if (bis === Infinity) bis = performance.now() + 400; }, release() { bis = 0; },
+        get active() { return performance.now() < bis; },
+        take() { if (klickEigen || performance.now() >= bis) return false; bis = 0; return true; } };
+      addEventListener('keydown', s.release, true);
+      return s;
+    },
+    click(element) { klickEigen = true; try { element.click(); } finally { klickEigen = false; } },
+  };
+  if (root instanceof Element) root.dataset.adBean = 'highlight';
+  return bean;
 }
-// Rollbereich: eine Fläche über dem Element ist zum Rollen gemacht (overflow auto/scroll – wie Apple auch, solange sie noch nicht voll
-// ist); eine feste oder haftende Leiste bzw. ein Fenster davor beendet die Suche (Leisten-Schaltflächen: sofort)
-function imRollbereich(el) {
-  for (let p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
-    const c = getComputedStyle(p);
-    if (c.position === 'fixed' || c.position === 'sticky' || p.matches('dialog')) return false;
-    if (/auto|scroll/.test(c.overflowY + ' ' + c.overflowX)) return true;
-  }
-  const d = document.scrollingElement;
-  return !!d && d.scrollHeight > d.clientHeight + 1;
-}
-function beruehrAus(sofort = false) {
-  const b = beruehr; if (!b) return;
-  beruehr = null; clearTimeout(b.timer);
-  const el = b.el;
-  if (!el.classList.contains('beruehrt')) return;
-  if (!sofort) { el.classList.add('beruehrt-aus'); setTimeout(() => el.classList.remove('beruehrt-aus'), 200); }
-  el.classList.remove('beruehrt');
-}
-addEventListener('pointerdown', e => {
-  beruehrAus(true); beruehrWeg = null;
-  if (!e.isPrimary || e.button > 0) return;
-  const el = beruehrZiel(e.target); if (!el) return;
-  if (!el.matches('button')) el.classList.add('tippziel');   // R-3.6 (seit 4.48.1, APD-106): keine Textauswahl und Lupe beim Halten
-  else pressScale(el);
-  const an = () => { if (beruehr?.el === el && el.isConnected && !el.classList.contains('hebt')) { el.classList.remove('beruehrt-aus'); el.classList.add('beruehrt'); } };
-  beruehr = { el, x0: e.clientX, y0: e.clientY, timer: 0 };
-  if (imRollbereich(el)) beruehr.timer = setTimeout(an, BERUEHR_VERZUG); else an();
-}, true);
-addEventListener('pointermove', e => {
-  if (beruehr && Math.hypot(e.clientX - beruehr.x0, e.clientY - beruehr.y0) > LANG_WEG) beruehrAbbruch();
-}, true);
-addEventListener('pointerup', () => beruehrAus(), true);
-addEventListener('pointercancel', () => beruehrAbbruch(), true);
-addEventListener('scroll', e => { if (beruehr && (e.target === document || e.target.contains?.(beruehr.el))) beruehrAbbruch(); }, { capture: true, passive: true });
-// der Klick nach einem abgebrochenen Berühren (gewandert, gerollt) löst nichts aus – nur dieser eine: gesperrt bis zum Loslassen, dann noch
-// 400 ms für den Klick, der ihm folgt (seit 4.48.2, APD-107/S-1, S-5); die Tastatur gibt sofort frei (S-6)
-function beruehrAbbruch() { if (!beruehr) return; beruehrWeg = { el: beruehr.el, bis: Infinity }; beruehrAus(true); }
-['pointerup', 'pointercancel'].forEach(t => addEventListener(t, () => { if (beruehrWeg?.bis === Infinity) beruehrWeg.bis = performance.now() + 400; }, true));
-addEventListener('keydown', () => { beruehrWeg = null; }, true);
-addEventListener('click', e => {
-  const w = beruehrWeg; beruehrWeg = null;
-  if (w && performance.now() < w.bis && w.el.contains(e.target) && !grossSelbst) { e.preventDefault(); e.stopImmediatePropagation(); }
-}, true);
-// Seit 4.50.0 (APD-108, Testfall-Liste arbeit/APD-108 Testfall-Liste.md W-1 bis W-13; Designrichtlinie 13 ‚Klick nach dem Wischen‘): Safari
-// schickt nach dem Loslassen einen Klick an das Element unter dem Aufsetzen, auch nach weitem Weg, als eigene Aufgabe 1–4 ms nach pointerup –
-// nach einem setTimeout 0 (Messung APD-106, Fall 3). Eine Sperre ‚Wischen tippt nie an‘ gilt darum wie beruehrWeg: an() bis zum Loslassen,
-// los() danach noch 400 ms für genau einen Klick (der erste verbraucht sie); das nächste Aufsetzen (frei()) und jede Taste geben frei.
-// Klicks, die ui.js selbst auslöst (eigenKlick, z. B. das x nach dem Ziehen des Fensters), sperrt sie nicht.
-let klickEigen = false;
-function eigenKlick(el) { klickEigen = true; try { el.click(); } finally { klickEigen = false; } }
-function klickSperre() {
-  let bis = 0;
-  const s = { an() { bis = Infinity; }, los() { if (bis === Infinity) bis = performance.now() + 400; }, frei() { bis = 0; },
-    aktiv: () => performance.now() < bis,
-    nimm() { if (klickEigen || performance.now() >= bis) return false; bis = 0; return true; } };
-  addEventListener('keydown', s.frei, true);
-  return s;
-}
+const highlight = createHighlight(document.body);
 
 // R-2.6 (seit 4.48.0, APD-104 Variante A, Testfall-Liste arbeit/APD-104 Testfall-Liste.md L-1 bis L-9): Großanzeige für Leisten-Schaltflächen wie
 // Apple (WWDC19 Session 261) – ab der Textgröße AX1 (html.ts-ax) zeigt langes Drücken (R-3.5: still, 0,6 s) auf eine Schaltfläche einer Leiste
@@ -1329,12 +1383,12 @@ function grossKnopfBei(x, y) {
 }
 function grossAnzeigeZu() {
   grossEl?.remove(); grossEl = null;
-  if (largeContent?.k) largeContent.k.classList.remove('beruehrt');
+  if (largeContent?.k) largeContent.k.classList.remove('highlighted');
 }
 function grossZu() { if (!largeContent) return; clearTimeout(largeContent.timer); grossAnzeigeZu(); largeContent = null; }
 function grossZeige(k) {
-  if (largeContent.k && largeContent.k !== k) largeContent.k.classList.remove('beruehrt');
-  largeContent.k = k; pressScale(k); k.classList.add('beruehrt');
+  if (largeContent.k && largeContent.k !== k) largeContent.k.classList.remove('highlighted');
+  largeContent.k = k; pressScale(k); k.classList.add('highlighted');
   const host = k.closest('dialog') || document.body;
   if (!grossEl || grossEl.parentNode !== host) {
     grossEl?.remove();
@@ -1359,7 +1413,7 @@ addEventListener('pointerdown', e => {
   largeContent = { k: null, x0: e.clientX, y0: e.clientY, offen: false, timer: setTimeout(() => {
     if (!largeContent || navZug?.aktiv || blattZug?.aktiv || !k.isConnected) { largeContent = null; return; }
     largeContent.offen = true; grossKlickWeg = Infinity;   // der Klick nach dem Loslassen gehört der Großanzeige
-    if (beruehr) { clearTimeout(beruehr.timer); beruehr = null; }   // die Rückmeldung beim Berühren übernimmt die Großanzeige
+    highlight.clear();   // die Rückmeldung beim Berühren übernimmt die Großanzeige (seit 5.12.0 über die AD-Bean highlight)
     grossZeige(k);
   }, 600) };
 }, true);
@@ -1377,8 +1431,8 @@ function grossEnde(e) {
   const k = e.type === 'pointerup' ? grossKnopfBei(e.clientX, e.clientY) : null;
   grossAnzeigeZu(); largeContent = null;
   grossKlickWeg = performance.now() + 400;
-  // seit 4.50.0 (APD-108): eigener Klick – die Sperre ‚Wischen tippt nie an‘ (klickSperre) gilt für ihn nicht, der Finger glitt über die Schaltflächen
-  if (k && !k.disabled) { grossSelbst = true; klickEigen = true; try { k.click(); } finally { grossSelbst = false; klickEigen = false; } }
+  // seit 4.50.0 (APD-108): eigener Klick – die Sperre ‚Wischen tippt nie an‘ (clickLock der AD-Bean highlight) gilt für ihn nicht, der Finger glitt über die Schaltflächen
+  if (k && !k.disabled) { grossSelbst = true; try { highlight.click(k); } finally { grossSelbst = false; } }
 }
 addEventListener('pointerup', grossEnde, true);
 addEventListener('pointercancel', grossEnde, true);
@@ -1593,7 +1647,7 @@ function showNetToast(state) {
   t.onclick = weg;
   netTimer = setTimeout(weg, 4000);
   // R-1.8 (seit 4.35.0, V13): angesagt über den Ansage-Bereich (auch bei offenem Fenster), die Meldung selbst ohne role="status"
-  announce(state === 'aus' ? 'Du bist offline. Die App arbeitet weiter; alles bleibt auf diesem Gerät.' : 'Wieder online');
+  liveregion.announce(state === 'aus' ? 'Du bist offline. Die App arbeitet weiter; alles bleibt auf diesem Gerät.' : 'Wieder online');
 }
 function setNet(state) {
   if (state !== 'aus' && state !== 'an') return;
@@ -2382,7 +2436,7 @@ function createRecentlydeleted(root, { data, list, field = 'recentlyDeleted', da
       d[list] = (d[list] || []).filter(e => e.id !== item.id);
       d[field] = [{ id: item.id, item: structuredClone(item), at: Date.now(), on: deviceName() }, ...d[field].filter(x => x.id !== item.id)];
       expire();
-      announce(`‚${label(item)}‘ nach ‚Zuletzt gelöscht‘ verschoben`);
+      liveregion.announce(`‚${label(item)}‘ nach ‚Zuletzt gelöscht‘ verschoben`);
       melde('change');
     },
     restore(id, origin = 'menu') {
@@ -2390,7 +2444,7 @@ function createRecentlydeleted(root, { data, list, field = 'recentlyDeleted', da
       d[field] = d[field].filter(y => y.id !== id);
       d.deleted = (d.deleted || []).filter(y => y.id !== id);
       d[list] = [...(d[list] || []).filter(e => e.id !== id), x.item];
-      announce(`‚${label(x.item)}‘ wiederhergestellt`);
+      liveregion.announce(`‚${label(x.item)}‘ wiederhergestellt`);
       melde('change'); melde('restore', { id, item: x.item, origin });
     },
     purge(id) {
@@ -3069,7 +3123,7 @@ const navSchleier = document.createElement('div');
 navSchleier.className = 'nav-schleier';
 document.body.append(navSchleier);
 let navApp = null, navZug = null, navLauf = null;
-const navSperre = klickSperre();   // seit 4.50.0 (APD-108) statt navKlickWeg
+const navSperre = highlight.clickLock();   // seit 4.50.0 (APD-108) statt navKlickWeg; seit 5.12.0 Sperre der AD-Bean highlight
 // seit 4.30.1 (APD-67): die Entscheidungen der Gestenstelle stehen in der Messung (15.21) – ‚nav kandidat‘, ‚nav verworfen‘, ‚nav aktiv‘,
 // ‚nav fertig‘, ‚nav zurück gefedert‘, ‚nav abgebrochen‘ mit Weg (Anteil der Breite) und Tempo (px/ms)
 const navMess = t => { if (measurement?.an) messEreignis('nav ' + t); };
@@ -3215,18 +3269,18 @@ function navCandidate(e) {
 let navStart = null;
 window.addEventListener('pointerdown', e => {
   if (!e.isPrimary) return;
-  navSperre.frei();
+  navSperre.release();
   navStart = { x: e.clientX, y: e.clientY, id: e.pointerId, feld: !!e.target.closest?.('input, textarea, select, [contenteditable]') };
 }, true);
 const navWeit = (a, e) => !!a && a.id === e.pointerId && !a.feld && !e.target.closest?.('input, textarea, select, [contenteditable]')
   && Math.hypot(e.clientX - a.x, e.clientY - a.y) > NAV_ENTSCHEID;
-window.addEventListener('pointermove', e => { if (navWeit(navStart, e)) navSperre.an(); }, true);
+window.addEventListener('pointermove', e => { if (navWeit(navStart, e)) navSperre.begin(); }, true);
 ['pointerup', 'pointercancel'].forEach(t => window.addEventListener(t, e => {
   const a = navStart;
   if (!a || a.id !== e.pointerId) return;
   navStart = null;
-  if (t === 'pointerup' && navWeit(a, e)) navSperre.an();
-  navSperre.los();
+  if (t === 'pointerup' && navWeit(a, e)) navSperre.begin();
+  navSperre.end();
 }, true));
 window.addEventListener('pointerdown', e => {
   const k = navCandidate(e);
@@ -3236,7 +3290,7 @@ window.addEventListener('pointerdown', e => {
 }, true);
 function navAktiv(z, e) {
   z.aktiv = true;
-  navSperre.an();
+  navSperre.begin();
   navMess(`aktiv ${z.art} ${Math.round(e.clientX - z.x0)} ${Math.round(e.clientY - z.y0)}`);
   if (kbOffen()) document.activeElement?.blur?.();   // APD-68/F-16: die Tastatur schließt, zurück geht es danach
   scrollView.stop();                                         // APD-68/F-10: ein weiches Rollen endet, das Wischen gilt
@@ -3270,7 +3324,7 @@ function navLoslassen(e, abbruch) {
   if (!z || e.pointerId !== z.id) return;
   navZug = null;
   if (!z.aktiv) { if (abbruch) navMess('abgebrochen vor der entscheidung'); return; }
-  navSperre.los();
+  navSperre.end();
   const spur = z.spur.filter(([t]) => t >= e.timeStamp - 100);
   const tempo = spur.length > 1 && spur.at(-1)[0] > spur[0][0] ? (spur.at(-1)[1] - spur[0][1]) / (spur.at(-1)[0] - spur[0][0]) * z.richtung : 0;
   const weg = Math.abs((z.p ?? z.von) - z.von);
@@ -3291,7 +3345,7 @@ window.addEventListener('touchmove', e => { if (navZug?.aktiv && e.cancelable) e
 window.addEventListener('pointerup', e => navLoslassen(e, false), true);
 window.addEventListener('pointercancel', e => navLoslassen(e, true), true);
 // Nach einer Wischgeste kein Antippen dessen, worauf sie begann
-window.addEventListener('click', e => { if (navSperre.nimm()) { e.preventDefault(); e.stopPropagation(); } }, true);
+window.addEventListener('click', e => { if (navSperre.take()) { e.preventDefault(); e.stopPropagation(); } }, true);
 // APD-67/F-14 (R-8.1): Drehen bricht ein Ziehen ab – Zustand wie vor dem Ziehen; eine laufende Bewegung springt an ihr Ziel
 window.addEventListener('resize', () => {
   const z = navZug;
@@ -3333,7 +3387,7 @@ window.addEventListener('resize', () => {
 //   w.openRow (offene Kachel oder null) · w.metrics (Maße bei Textgröße ‚groß‘ und Schwellen, nur lesen) · w.close() · w.disconnect() ·
 //   w.on('toggle', ({ row, newState: 'open' | 'closed' }) => …) → abmelden
 // Messmodus (15.21): ‚wisch kandidat‘, ‚wisch verworfen dx dy‘, ‚wisch offen|zurück gefedert|abgebrochen weg W‘ (Weg in px).
-let swipeZieht = false;                 // eine Kachel folgt gerade dem Finger – langes Drücken löst dann nicht aus (onLongPress)
+let swipeZieht = false;                 // eine Kachel folgt gerade dem Finger – langes Drücken löst dann nicht aus (AD-Bean longpress)
 const swipeBeans = new Set();           // angemeldete Listen – die Gestenstelle (navCandidate) überlässt ihnen das Wischen auf ihren Kacheln
 const swipeFaengt = t => [...swipeBeans].some(f => f(t));
 const SWIPE_BEDIENBAR = 'button, a[href], input, select, textarea, label, summary, [contenteditable], [role=button], [role=link], [role=menuitem], [role=switch]';
@@ -3368,7 +3422,7 @@ function createSwipeactions(list, { rows, actions } = {}) {
   const nurSchliessen = (t, k) => !!k || (t instanceof Element && liste.contains(t) && !t.closest(SWIPE_BEDIENBAR));
   const eigene = new WeakSet();   // Bausteine der Bean in der Liste (zählen nicht als Neuaufbau)
   let ui = null, z = null, warten = false;
-  const sperre = klickSperre();   // das schließende Tippen löst sonst nichts aus (D-3)
+  const sperre = highlight.clickLock();   // das schließende Tippen löst sonst nichts aus (D-3)
 
   // Aufbau: die Kapseln liegen neben der Kachel (nie darin, W-64) in einem Kasten so groß wie die Kachel, hinter ihr; die Kachel rückt nach links.
   function aufbauen(k, e) {
@@ -3492,7 +3546,7 @@ function createSwipeactions(list, { rows, actions } = {}) {
     if (u) { u.box.inert = true; if (sofort || !u.k.isConnected) abbauen(); else { u.alleAus = alle; fahre(u, u.r, 0, abbauen); } }
     if (war) melde('closed', war);
   }
-  function ziehenAus() { if (z?.aktiv) { swipeZieht = false; sperre.los(); } z = null; }
+  function ziehenAus() { if (z?.aktiv) { swipeZieht = false; sperre.end(); } z = null; }
   // Aktion: act bekommt die Kapsel als sourceView (die Sprechblase wächst aus ihr, D-6); ein Promise hält die Kachel offen, bis es erfüllt ist
   function ausloesen(u, i) {
     const d = u.ein[i];
@@ -3518,9 +3572,9 @@ function createSwipeactions(list, { rows, actions } = {}) {
   // (W-42, W-43); auf die offene Kachel entscheidet das Loslassen
   const druck = e => {
     if (!e.isPrimary) { if (z?.aktiv) los(e, true, true); return; }   // zweiter Finger = Abbruch (W-39)
-    sperre.frei();
+    sperre.release();
     const k = kachelVon(e.target), inBox = !!ui?.box.contains(e.target);
-    if (offen && !warten && !inBox && k !== offen) { zumachen(); if (nurSchliessen(e.target, k)) sperre.an(); }
+    if (offen && !warten && !inBox && k !== offen) { zumachen(); if (nurSchliessen(e.target, k)) sperre.begin(); }
     z = null;
     if (e.button > 0 || !k || inBox || warten || gesperrt()) return;
     if (ui?.k === k) stoppe();   // P-109/F-2: nur die eigene Bewegung anhalten – das Schließen einer anderen Kachel gleitet weiter
@@ -3537,7 +3591,7 @@ function createSwipeactions(list, { rows, actions } = {}) {
       if (!eintr.length) { wm(`verworfen ${Math.round(dx)} ${Math.round(dy)}`); z = null; return; }
       if (offen && offen !== z.k) zumachen(true);
       if (ui?.k !== z.k) aufbauen(z.k, eintr);
-      z.aktiv = true; swipeZieht = true; sperre.an();
+      z.aktiv = true; swipeZieht = true; sperre.begin();
       if (kbOffen()) document.activeElement?.blur?.();   // wie R-7.5: die Tastatur schließt zuerst
       try { e.target.setPointerCapture?.(e.pointerId); } catch {}
     }
@@ -3548,14 +3602,14 @@ function createSwipeactions(list, { rows, actions } = {}) {
     setze(ui, z.r);
   };
   function los(e, abbruch, egal = false) {
-    if (!egal) sperre.los();
+    if (!egal) sperre.end();
     if (!z || (!egal && e.pointerId !== z.id)) return;
     const a = z;
     ziehenAus();
     const u = ui;
     if (!a.aktiv) {
       // Tippen auf die offene Kachel schließt sie und öffnet nichts (W-4)
-      if (!abbruch && a.tipp && offen === a.k && !warten) { sperre.an(); sperre.los(); zumachen(false, false); }
+      if (!abbruch && a.tipp && offen === a.k && !warten) { sperre.begin(); sperre.end(); zumachen(false, false); }
       return;
     }
     if (!u || u.k !== a.k) return;
@@ -3565,7 +3619,7 @@ function createSwipeactions(list, { rows, actions } = {}) {
     else { wm(`zurück gefedert ${weg}`); if (offen === u.k) zumachen(false, false); else fahre(u, r, 0, abbauen); }
   }
   const hoch = e => los(e, false), abbruch = e => los(e, true);
-  const klick = e => { if (sperre.nimm()) { e.preventDefault(); e.stopImmediatePropagation(); } };
+  const klick = e => { if (sperre.take()) { e.preventDefault(); e.stopImmediatePropagation(); } };
   const touch = e => { if (z?.aktiv && e.cancelable) e.preventDefault(); };   // Safari nimmt dem Finger die Geste sonst weg (W-65)
   const taste = e => {
     if (!offen || warten || !istAbbruch(e) || e.defaultPrevented || tastenStapel.length || dlg.open || msg.open) return;
@@ -3703,7 +3757,7 @@ function createSearchfield(root, { placeholder = 'Suchen', navigator = true, hit
     if (next < 0 || next >= n) return;
     stand.index = next;
     zeigen(true);
-    announce(`Treffer ${stand.index + 1} von ${n}`);   // RLB-100 (R-1.8, V9)
+    liveregion.announce(`Treffer ${stand.index + 1} von ${n}`);   // RLB-100 (R-1.8, V9)
   }
   function scrollToResult({ pause = false } = {}) {
     if (!pause) return zeigen(true);
@@ -3720,7 +3774,7 @@ function createSearchfield(root, { placeholder = 'Suchen', navigator = true, hit
       melde('input', { text: stand.text });
       zurueck();
       if (navigator) scrollToResult({ pause: true });
-      if (stand.text.trim()) announce(ansage(), { delay: 700 });   // RLB-100 (R-1.8, V9): nach der Tipp-Pause
+      if (stand.text.trim()) liveregion.announce(ansage(), { delay: 700 });   // RLB-100 (R-1.8, V9): nach der Tipp-Pause
     };
     // Eingabetaste: mit Pfeilen der nächste Treffer (wie Safari), sonst schließt ‚Suchen‘ nur die Tastatur (R-5.5)
     feld.onkeydown = e => { if (e.key !== 'Enter') return; e.preventDefault(); if (navigator) schritt(1); else feld.blur(); };
@@ -3918,7 +3972,7 @@ blattSchleier.className = 'blatt-schleier';
 blattSchleier.setAttribute('aria-hidden', 'true');
 document.body.append(blattSchleier);
 let blattY = 0, blattZug = null, blattLauf = null, blattGeistEl = null;
-const blattSperre = klickSperre();   // seit 4.50.0 (APD-108) statt blattKlickWeg
+const blattSperre = highlight.clickLock();   // seit 4.50.0 (APD-108) statt blattKlickWeg; seit 5.12.0 Sperre der AD-Bean highlight
 // Versatz, bei dem das Fenster unten ganz hinaus ist – vom Platz des Fensters in der Mitte aus (APD-72; seit 5.0.0 auch am iPhone, APD-151)
 const blattZu = () => Math.max(innerHeight, seitenHoehe()) - Math.min(innerHeight - 1, parseFloat(dlg.style.top) || 0);
 // Bild zum Versatz o (0 = offen, blattZu() = unten hinaus): Fenster und Abdunkelung – die Seite dahinter bleibt (seit 5.0.0 auch am iPhone, APD-151)
@@ -3961,7 +4015,7 @@ function blattFahre(nach, fertig, dauer) {
   const von = blattY;
   // R-1.9 (seit 4.35.0, M5): mit ‚Bewegung reduzieren‘ gleitet das Blatt nach dem Loslassen nicht (kein Nachfedern) – es steht sofort am Ziel
   if (Math.abs(von - nach) < 1) { blattSetze(nach); fertig?.(); return; }
-  // erst nach dem Loslassen; das x kommt trotz blattSperre an (eigenKlick in blattWieX, APD-108)
+  // erst nach dem Loslassen; das x kommt trotz blattSperre an (highlight.click in blattWieX, APD-108)
   if (bewegungRuhig()) { blattSetze(nach); setTimeout(() => fertig?.()); return; }
   // R-1.12 (seit 4.57.0, APD-127/B-1): hinauf (öffnen, zurück nach dem Loslassen) mit der Feder in 0,5 s, hinunter (zu) ease-in-out in 0,25 s –
   // je nach Weg anteilig, mindestens 0,15 s (bis 4.56.0 0,22–0,48 s je nach Weg, Kurve BLATT_KURVE)
@@ -4039,12 +4093,12 @@ window.addEventListener('resize', () => {
 });
 const blattX = () => dlg.querySelector('#dlgX');
 // wie das x (Ziehen): mit Änderungen fragt die Sprechblase am x
-function blattWieX() { const x = blattX(); if (x) eigenKlick(x); else dlg.close('cancel'); }
+function blattWieX() { const x = blattX(); if (x) highlight.click(x); else dlg.close('cancel'); }
 const blattDraussen = e => { if (e.target !== dlg) return false; const r = dlg.getBoundingClientRect();
   return e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right; };
 // Antippen der Abdunkelung schließt nicht, auf iPad und iPhone (wie iPadOS; seit 5.0.0, APD-151/J-3 Nr. 4 – bis 4.71.1 am iPhone wie x)
-window.addEventListener('click', e => { if (blattSperre.nimm()) { e.preventDefault(); e.stopPropagation(); } }, true);
-window.addEventListener('pointerdown', e => { if (e.isPrimary) blattSperre.frei(); }, true);
+window.addEventListener('click', e => { if (blattSperre.take()) { e.preventDefault(); e.stopPropagation(); } }, true);
+window.addEventListener('pointerdown', e => { if (e.isPrimary) blattSperre.release(); }, true);
 // steht der Inhalt unter dem Finger schon ganz oben? (auch Bereiche mit eigenem senkrechten Rollen)
 function blattGanzOben(t) {
   for (let e = t; e && e !== dlg; e = e.parentElement) if (e.scrollTop > 0 && e.scrollHeight > e.clientHeight + 1) return false;
@@ -4089,7 +4143,7 @@ window.addEventListener('pointermove', e => {
     if (dy > Math.abs(dx) * BLATT_SENKRECHT) blattFeld()?.blur();
     if (!blattErlaubt(z, dx, dy)) { blattZug = blattFeld() ? Object.assign(z, { nurTastatur: true, hx: e.clientX, hy: Math.min(e.clientY, z.y0) }) : null; return; }
     z.aktiv = true;
-    blattSperre.an();
+    blattSperre.begin();
     blattStopp();
     z.o = blattY;
     document.documentElement.classList.add('blatt-zieht');
@@ -4112,7 +4166,7 @@ function blattLos(e, abbruch) {
   if (!z.aktiv) return;
   document.documentElement.classList.remove('blatt-zieht');
   blattFeld()?.blur();
-  blattSperre.an(); blattSperre.los();   // APD-108: bis 400 ms nach dem Loslassen genau ein Klick
+  blattSperre.begin(); blattSperre.end();   // APD-108: bis 400 ms nach dem Loslassen genau ein Klick
   const spur = z.spur.filter(([t]) => t >= e.timeStamp - 100);
   const tempo = spur.length > 1 && spur.at(-1)[0] > spur[0][0] ? (spur.at(-1)[1] - spur[0][1]) / (spur.at(-1)[0] - spur[0][0]) : 0;   // px/ms nach unten
   const wohin = (z.roh ?? blattY) + tempo * BLATT_AUSLAUF, zu = blattZu();
@@ -4150,7 +4204,8 @@ function drehRestWeg() {
 // Abstand des Fensters über der offenen Tastatur: 10 px; ist der sichtbare Bereich sehr niedrig (iPhone quer, etwa 120 px), 0 – sonst passten ein Feld
 // und seine Fokus-Umrandung nicht mehr in den Inhalt (R-4.5; seit 5.0.0, APD-151/M-8, M-20 – bis 4.71.1 reichte das Blatt dort unter die Tastatur)
 const kbAbstand = h => h < 200 ? 0 : 10;
-function placeDialogs() {
+// turning (seit 5.12.0, APD-168): aufgerufen vom resize beim Drehen (keepTurning) – das Fenster steht sofort an der neuen Lage, ein Gleiten (.gleitet) endet
+function placeDialogs({ turning = false } = {}) {
   const vv = window.visualViewport;
   // APD-129 (seit 4.59.1, Messung 14.11.2026 arbeit/APD-129/messung-2026-11-14-0948.txt, iPhone vom Home-Bildschirm): nach dem Zurückdrehen auf hoch
   // lässt Safari die Seite um die Statusleiste verschoben (scrollY und offsetTop 62) – ohne Tastatur. Mit Rollbereich rollt die Seite nie; ohne
@@ -4183,6 +4238,7 @@ function placeDialogs() {
     // schon ganz, bleibt es stehen – auch nach dem Schließen der Tastatur, solange ein Feld darin den Fokus hat.
     d.style.margin = '0 auto';
     d.style.bottom = 'auto';
+    if (turning && d.classList.contains('gleitet')) { clearTimeout(viewportResized.t); d.classList.remove('gleitet', 'runter'); }   // APD-168: beim Drehen nicht gleiten
     // APD-115/N-11: eine Verschiebung durch Safari (offsetTop ändert sich) gleicht das Fenster im selben Augenblick aus – gleiten (.gleitet) nur
     // für den Rest (Tastatur auf und zu); sonst springt es erst mit Safari weg und gleitet dann zurück
     if (dTop && d.style.top) { const g = d.classList.contains('gleitet'); d.classList.remove('gleitet');
@@ -4395,8 +4451,12 @@ document.addEventListener('input', e => {
 function viewportResized() {
   const cs = [scrollView.el, dlg.open ? dlg.querySelector('.dlg-body') : null].filter(Boolean), y = cs.map(c => c.scrollTop);
   const offen = kbOffen(), f = document.activeElement, feld = f?.matches?.(FELD) ? f : null;
-  // R-1.12 (seit 4.57.0, APD-127/B-2): hoch (Tastatur auf) mit der Feder 0,5 s, runter (.runter, Tastatur zu) ease-in-out 0,25 s (design.css)
-  if (dlg.open) { dlg.classList.add('gleitet'); dlg.classList.toggle('runter', !offen); clearTimeout(viewportResized.t); viewportResized.t = setTimeout(() => dlg.classList.remove('gleitet', 'runter'), GLEIT_AUF_MS + 50); }
+  // R-1.12 (seit 4.57.0, APD-127/B-2): hoch (Tastatur auf) mit der Feder 0,5 s, runter (.runter, Tastatur zu) ease-in-out 0,25 s (design.css).
+  // APD-168 (seit 5.12.0, Möglichkeit 1 in arbeit/APD-167 0041 Ursachen Wackler.md, Testfall-Liste APD-168/T-1 bis T-6): gleiten nur mit der Tastatur – wenn
+  // sie auf- oder zugeht oder offen ist (Safari verschiebt dann den sichtbaren Bereich); beim Drehen ändert sich nur die Größe, dann nicht. Bis 5.11.0 glitt
+  // das Fenster in der kurzen Zwischenphase des Drehens (iPhone vom Home-Bildschirm quer → hoch) Richtung Zwischenlage und von dort zurück. Ein Gleiten,
+  // das schon läuft (Tastatur eben zu, Safari meldet die Verschiebung später), läuft weiter.
+  if (dlg.open && (offen || kbWar !== offen)) { dlg.classList.add('gleitet'); dlg.classList.toggle('runter', !offen); clearTimeout(viewportResized.t); viewportResized.t = setTimeout(() => dlg.classList.remove('gleitet', 'runter'), GLEIT_AUF_MS + 50); }
   // APD-115/N-13: wächst der Rahmen (Tastatur geht zu), bekommt jeder Rollbereich vorher Platz – sonst nur, wo schon Platz steht; Platz bei jeder
   // Meldung bräche das sanfte Rollen ab (‚Nach oben‘ bei offener Tastatur, APD-36/B-8)
   const waechst = kbWar && !offen, mit = cs.map(c => waechst || platzVon(c) > 0);
@@ -4931,7 +4991,8 @@ function measureMenuItems(opt) {
 }
 // Bei jedem resize stellt ui.js die Fenster selbst neu (placeDialogs; seit 4.64.0, APD-135/B-4.2 – bis dahin die erste Zeile im resize-Hörer
 // der App). Als letzter Hörer von ui.js beim Laden: er läuft wie bisher nach allen anderen von ui.js und direkt vor dem der App.
-window.addEventListener('resize', () => placeDialogs());
+// Seit 5.12.0 (APD-168): beim Drehen (keepTurning, Erkennung der AD-Bean scrollanchor – ihr resize-Hörer läuft vorher) ohne Gleiten.
+window.addEventListener('resize', () => placeDialogs({ turning: keepTurning() }));
 
 /* ---------- Namensraum AD (seit 5.0.0, APD-145, R-1.14) ---------- */
 // Global steht nur AD; daran hängen genau die Namen aus schnittstelle.json (Teile app und pruefungen) – nicht mehr und nicht weniger
@@ -4941,7 +5002,6 @@ window.addEventListener('resize', () => placeDialogs());
 return Object.seal({
   get AD_VERSION() { return AD_VERSION; },
   get FX_SVG() { return FX_SVG; },
-  get announce() { return announce; }, set announce(v) { announce = v; },
   get appearanceMenuItem() { return appearanceMenuItem; },
   get applyTheme() { return applyTheme; }, set applyTheme(v) { applyTheme = v; },
   get autoGrow() { return autoGrow; }, set autoGrow(v) { autoGrow = v; },
@@ -4955,6 +5015,7 @@ return Object.seal({
   get createApplication() { return createApplication; }, set createApplication(v) { createApplication = v; },
   get createBackup() { return createBackup; }, set createBackup(v) { createBackup = v; },
   get createCommands() { return createCommands; }, set createCommands(v) { createCommands = v; },
+  get createLongpress() { return createLongpress; }, set createLongpress(v) { createLongpress = v; },
   get createNotice() { return createNotice; }, set createNotice(v) { createNotice = v; },
   get createPresentation() { return createPresentation; }, set createPresentation(v) { createPresentation = v; },
   get createRecentlydeleted() { return createRecentlydeleted; }, set createRecentlydeleted(v) { createRecentlydeleted = v; },
@@ -4975,12 +5036,14 @@ return Object.seal({
   get focus() { return focus; }, set focus(v) { focus = v; },
   get focusFirstInvalid() { return focusFirstInvalid; }, set focusFirstInvalid(v) { focusFirstInvalid = v; },
   get formatEuro() { return formatEuro; }, set formatEuro(v) { formatEuro = v; },
+  get highlight() { return highlight; },
   get ic() { return ic; },
   get iconText() { return iconText; },
   get inform() { return inform; },
   get isPhone() { return isPhone; },
   get keepPlace() { return keepPlace; }, set keepPlace(v) { keepPlace = v; },
   get listHtml() { return listHtml; }, set listHtml(v) { listHtml = v; },
+  get liveregion() { return liveregion; },
   get markWords() { return markWords; }, set markWords(v) { markWords = v; },
   get measureMenuItems() { return measureMenuItems; }, set measureMenuItems(v) { measureMenuItems = v; },
   get money() { return money; }, set money(v) { money = v; },
@@ -4990,7 +5053,6 @@ return Object.seal({
   get navRegister() { return navRegister; }, set navRegister(v) { navRegister = v; },
   get navSidebar() { return navSidebar; }, set navSidebar(v) { navSidebar = v; },
   get onDayChange() { return onDayChange; }, set onDayChange(v) { onDayChange = v; },
-  get onLongPress() { return onLongPress; }, set onLongPress(v) { onLongPress = v; },
   get openAt() { return openAt; }, set openAt(v) { openAt = v; },
   get openDialog() { return openDialog; }, set openDialog(v) { openDialog = v; },
   get openMenu() { return openMenu; }, set openMenu(v) { openMenu = v; },
