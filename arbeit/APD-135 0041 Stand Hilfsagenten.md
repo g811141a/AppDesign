@@ -11,7 +11,7 @@ BACKLOG, Versionsgeschichten (Hauptsitzung).
   (`begin/end/release/take`) bzw. `highlight.click()`; `v5/design.css` Klassen englisch; `v5/schnittstelle.json`; Katalog `katalog/highlight.js`,
   `longpress.js`, `liveregion.js` (+ `index.html`); `katalog/presentation.js`, `swipeactions.js`, `recentlydeleted.js`, `vorlage/index.html` auf
   AD.createLongpress; Designrichtlinie 15 (3 Zeilen), 1, 13, 15.12 (Wortlaut wörtlich); Prüfungen: `tests/katalog.mjs` (APD-135/T-2 bis T-8, T-16,
-  Gegenproben GEGENPROBEN_KATALOG, T-9), `tests/lauf.mjs` (`--gegenprobe katalog`), `tests/doku.mjs` (checkBeans/checkKatalog: ‚ui.js legt die eine
+  Gegenproben GEGENPROBEN_KATALOG, APD-135/T-9), `tests/lauf.mjs` (`--gegenprobe katalog`), `tests/doku.mjs` (checkBeans/checkKatalog: ‚ui.js legt die eine
   Bean der Seite an (`AD.x`)‘, Namen in der Liste nur in Backticks; checkGegenproben mit GEGENPROBEN_KATALOG), Klassen in `tests/ablauf.mjs`,
   `tests/hig.mjs`; Reiselogbuch `index.html` (3× AD.createLongpress), `tests/ablauf-beruehren.mjs` (.lift-layer).
 - **APD-167:** `tests/ablauf.mjs` checkSheet M-9 (gestockte Bilder, Übergang ≥ 150 ms, delay 0); FENSTER_GEGENPROBEN APD-167/T-2 bis T-4.
@@ -39,7 +39,7 @@ BACKLOG, Versionsgeschichten (Hauptsitzung).
 |---|---|---|
 | doku-regeln | Chromium | nur Texte der Hauptsitzung offen (CHANGELOG /0, BACKLOG APD-135 doppelt, Versionsgeschichte 5.12.0) – keine Meldung aus checkBeans/checkKatalog/checkGegenproben |
 | schnittstelle-regeln | Chromium | grün |
-| bean-katalog (1. Lauf) | Chromium | 4 Meldungen (R-10.6 ‚Klick‘ im Katalog, T-7 am iPhone nach rechts gewischt = Zurück, T-8 Mitschrift) – behoben |
+| bean-katalog (1. Lauf) | Chromium | 4 Meldungen (R-10.6 ‚Klick‘ im Katalog, APD-135/T-7 am iPhone nach rechts gewischt = Zurück, APD-135/T-8 Mitschrift) – behoben |
 | bean-katalog (2. Lauf) | Chromium, WebKit | grün, grün (Chromium etwa 4 min) |
 | ablauf-drehen-iphone | Chromium, WebKit | grün, grün |
 | Gegenprobe fenster:APD-168/T-2 | Chromium | rot wie erwartet (M-12 und APD-168/T-2: ‚Bild 1/40 Kopf 62 statt 10‘) |

@@ -14,13 +14,13 @@
 //        einen an, ‚Neu anlegen‘ liest den Schlüssel wie beim Start (4 Einträge), der Satz zum Speicher (noteItem) steht da; AD.storage bleibt die des Katalogs
 //   APD-142/T-22 (seit 5.11.0): AD-Bean backup unter ‚Ausprobieren‘ (3 Einträge) – Kachel und Mehr-Menü (menuItems), ‚Backup erstellen‘ in der Kachel → Fenster
 //        ‚Backup‘ mit ✅, Kachel weg, Fokus auf ‚Mehr‘, change; ‚Backup laden‘ → Abfrage → Abgleichen → load – merge; ‚Kachel zurück‘; Erinnerung mit ‚Backup erstellen‘
-//   APD-135/T-2 bis T-8, T-16 (seit 5.12.0, APD-135/B-3.3 Schritt 3; Testfall-Liste arbeit/APD-135 0041 B-3.3 Schritt 3 Möglichkeiten.md und … Zuschnitt Beans.md):
+//   APD-135/T-2 bis APD-135/T-8, APD-135/T-16 (seit 5.12.0, APD-135/B-3.3 Schritt 3; Testfall-Liste arbeit/APD-135 0041 B-3.3 Schritt 3 Möglichkeiten.md und … Zuschnitt Beans.md):
 //        AD-Beans highlight, longpress und liveregion unter ‚Ausprobieren‘, iPad quer und iPhone hoch, nach jedem Schritt die Grundregeln (Z-3) –
-//        T-2 Schaltfläche hebt sich sofort, Loslassen blendet aus (checkBeruehren knopf) · T-3 Zeile im Rollbereich erst nach dem Verzug grau, Rollen bzw.
-//        20 px Wegziehen heben es auf (zeile, rollen) · T-4 gesperrte Schaltfläche zeigt nichts · T-5 langes Drücken auf eine Kachel: ab 0,15 s angehoben,
-//        nach 0,6 s Kontextmenü, Wegziehen senkt sie (checkLangDruecken, checkAnheben), nach disconnect() kein Kontextmenü · T-6 ‚Bewegung reduzieren‘: nur
-//        Schatten (checkAnheben) · T-7 Klicksperre: 30 px über die Wischfläche (clickLock) bzw. eine Zeile (cancel) gewischt – der Klick wie in Safari danach
-//        löst nichts aus, Antippen gleich danach genau einmal; click(element) kommt trotz Sperre an · T-8 Ansage wörtlich im Ansage-Bereich .live-region
+//        APD-135/T-2 Schaltfläche hebt sich sofort, Loslassen blendet aus (checkBeruehren knopf) · APD-135/T-3 Zeile im Rollbereich erst nach dem Verzug grau, Rollen bzw.
+//        20 px Wegziehen heben es auf (zeile, rollen) · APD-135/T-4 gesperrte Schaltfläche zeigt nichts · APD-135/T-5 langes Drücken auf eine Kachel: ab 0,15 s angehoben,
+//        nach 0,6 s Kontextmenü, Wegziehen senkt sie (checkLangDruecken, checkAnheben), nach disconnect() kein Kontextmenü · APD-135/T-6 ‚Bewegung reduzieren‘: nur
+//        Schatten (checkAnheben) · APD-135/T-7 Klicksperre: 30 px über die Wischfläche (clickLock) bzw. eine Zeile (cancel) gewischt – der Klick wie in Safari danach
+//        löst nichts aus, Antippen gleich danach genau einmal; click(element) kommt trotz Sperre an · APD-135/T-8 Ansage wörtlich im Ansage-Bereich .live-region
 //        (aria-live polite), derselbe Text wird geleert und neu gesetzt, delay wartet, eine neue Ansage ersetzt eine wartende, im Hinweisfenster dort.
 //        Gegenproben APD-135/T-9 (GEGENPROBEN_KATALOG, lauf.mjs --gegenprobe katalog): je ein eingeschleuster Fehler in ui.js für Berühren, Langes
 //        Drücken, Klicksperre und Ansage – genau sein Testfall wird rot; mit Gegenprobe prüft der Katalog nur diese 3 Beans in iPad quer.
@@ -56,33 +56,33 @@ const gpKatalog = () => (process.env.PRUEF_GEGENPROBE || '').match(/^katalog:(\w
 
 // APD-135/T-2 bis T-4, T-7 (seit 5.12.0): ‚Ausprobieren‘ der AD-Bean highlight (katalog/highlight.js: #bkHlKnopf, #bkHlAus, #bkHlListe [data-z], #bkHlWisch, #bkHlEigen)
 async function highlightAusprobieren(t, p) {
-  const E = (was, ist, soll, regel = 'R-3.6') => t.ist(`APD-135/${was}`, ist, soll, regel);
+  const E = (was, ist, soll, regel = 'R-3.6') => t.ist(was, ist, soll, regel);
   const mitte = async sel => { await p.evaluate(s => document.querySelector(s)?.scrollIntoView({ block: 'center' }), sel); await p.waitForTimeout(300); };
-  await t.schritt(p, 'highlight: Schaltfläche berühren (T-2)', async () => { await mitte('#bkHlKnopf'); t.liste(await checkBeruehren(p, { knopf: '#bkHlKnopf', where: 'APD-135/T-2 highlight' })); });
-  await t.schritt(p, 'highlight: Zeile im Rollbereich berühren (T-3)', async () => { await mitte('#bkHlListe');
+  await t.schritt(p, 'highlight: Schaltfläche berühren (APD-135/T-2)', async () => { await mitte('#bkHlKnopf'); t.liste(await checkBeruehren(p, { knopf: '#bkHlKnopf', where: 'APD-135/T-2 highlight' })); });
+  await t.schritt(p, 'highlight: Zeile im Rollbereich berühren (APD-135/T-3)', async () => { await mitte('#bkHlListe');
     t.liste(await checkBeruehren(p, { zeile: '#bkHlListe [data-z="2"]', rollen: '#bkHlListe', where: 'APD-135/T-3 highlight' })); });
-  await t.schritt(p, 'highlight: gesperrte Schaltfläche (T-4)', async () => { await mitte('#bkHlAus'); t.liste(await checkBeruehren(p, { gesperrt: '#bkHlAus', where: 'APD-135/T-4 highlight' })); });
-  // T-7: wischen wie Safari (der Klick kommt KLICK_NACH ms nach dem Loslassen), danach kurz antippen – nach links (nach rechts ist am iPhone Zurückwischen)
+  await t.schritt(p, 'highlight: gesperrte Schaltfläche (APD-135/T-4)', async () => { await mitte('#bkHlAus'); t.liste(await checkBeruehren(p, { gesperrt: '#bkHlAus', where: 'APD-135/T-4 highlight' })); });
+  // APD-135/T-7: wischen wie Safari (der Klick kommt KLICK_NACH ms nach dem Loslassen), danach kurz antippen – nach links (nach rechts ist am iPhone Zurückwischen)
   let w;
-  await t.schritt(p, 'highlight: über die Wischfläche wischen (T-7)', async () => { await mitte('#bkHlWisch'); w = await wischKlick(p, '#bkHlWisch', [[-10, 0], [-20, 0], [-30, 0]], { tipp: true }); });
-  E('T-7 highlight: clickLock – 30 px gewischt, Klick danach gesperrt; Antippen gleich danach genau einmal', [w.wisch, w.tipp], [0, 1]);
-  await t.schritt(p, 'highlight: über eine Zeile wischen (T-7)', async () => { await mitte('#bkHlListe'); w = await wischKlick(p, '#bkHlListe [data-z="3"]', [[-10, 0], [-20, 0], [-30, 0]], { tipp: true }); });
-  E('T-7 highlight: cancel – 30 px über eine Zeile gewischt, Klick danach gesperrt; Antippen gleich danach genau einmal', [w.wisch, w.tipp], [0, 1]);
+  await t.schritt(p, 'highlight: über die Wischfläche wischen (APD-135/T-7)', async () => { await mitte('#bkHlWisch'); w = await wischKlick(p, '#bkHlWisch', [[-10, 0], [-20, 0], [-30, 0]], { tipp: true }); });
+  E('APD-135/T-7 highlight: clickLock – 30 px gewischt, Klick danach gesperrt; Antippen gleich danach genau einmal', [w.wisch, w.tipp], [0, 1]);
+  await t.schritt(p, 'highlight: über eine Zeile wischen (APD-135/T-7)', async () => { await mitte('#bkHlListe'); w = await wischKlick(p, '#bkHlListe [data-z="3"]', [[-10, 0], [-20, 0], [-30, 0]], { tipp: true }); });
+  E('APD-135/T-7 highlight: cancel – 30 px über eine Zeile gewischt, Klick danach gesperrt; Antippen gleich danach genau einmal', [w.wisch, w.tipp], [0, 1]);
   const eigen = await p.evaluate(() => { const z = document.querySelector('#bkHlWisch'); let n = 0; const h = () => n++; z.addEventListener('click', h);
     document.querySelector('#bkHlEigen').click(); z.removeEventListener('click', h); return n; });
-  E('T-7 highlight: clickLock – click(element) kommt trotz Sperre an', eigen, 1);
-  E('T-2 highlight: current ohne Finger', await p.evaluate(() => AD.highlight.current), null);
+  E('APD-135/T-7 highlight: clickLock – click(element) kommt trotz Sperre an', eigen, 1);
+  E('APD-135/T-2 highlight: current ohne Finger', await p.evaluate(() => AD.highlight.current), null);
 }
 
-// APD-135/T-5, T-6 (seit 5.12.0): ‚Ausprobieren‘ der AD-Bean longpress (katalog/longpress.js: Kacheln #bkLp1 bis #bkLp3, #bkLpAb)
+// APD-135/T-5, APD-135/T-6 (seit 5.12.0): ‚Ausprobieren‘ der AD-Bean longpress (katalog/longpress.js: Kacheln #bkLp1 bis #bkLp3, #bkLpAb)
 async function longpressAusprobieren(t, p) {
   const mitte = async sel => { await p.evaluate(s => document.querySelector(s)?.scrollIntoView({ block: 'center' }), sel); await p.waitForTimeout(300); };
   const where = 'APD-135/T-5 longpress';
-  await t.schritt(p, 'longpress: langes Drücken und Wegziehen (T-5)', async () => { await mitte('#bkLp1');
+  await t.schritt(p, 'longpress: langes Drücken und Wegziehen (APD-135/T-5)', async () => { await mitte('#bkLp1');
     t.liste(await checkLangDruecken(p, { sel: '#bkLp1', frage: '.menu', where }));
     for (let i = 0; i < 3 && await p.locator('.menu').count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
     t.liste(await checkAnheben(p, { sel: '#bkLp1', frage: '.menu', where })); });
-  await t.schritt(p, 'longpress: ‚Bewegung reduzieren‘ (T-6)', async () => { await p.emulateMedia({ reducedMotion: 'reduce' });
+  await t.schritt(p, 'longpress: ‚Bewegung reduzieren‘ (APD-135/T-6)', async () => { await p.emulateMedia({ reducedMotion: 'reduce' });
     try { t.liste(await checkAnheben(p, { sel: '#bkLp2', frage: '.menu', where: 'APD-135/T-6 longpress' })); } finally { await p.emulateMedia({ reducedMotion: null }); } });
   for (let i = 0; i < 3 && await p.locator('.menu').count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
   await t.schritt(p, 'longpress: Kachel 3 abmelden (disconnect)', async () => { await mitte('#bkLpAb'); await p.click('#bkLpAb'); await p.waitForTimeout(200); });
