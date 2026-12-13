@@ -51,3 +51,6 @@ BACKLOG, Versionsgeschichten (Hauptsitzung).
 | Gegenprobe fenster:APD-167/T-2 | Chromium | zuerst grün (Lücke: Sprung vor dem ersten Bild, auch bis 5.11.0) → M-9 schreibt die Lage vor dem Schließen mit; danach rot (‚größter Schritt 201 px‘) |
 | Gegenprobe fenster:APD-167/T-3 | Chromium | rot (‚Übergang von 10 ms und 200 ms Verzögerung‘) |
 | Gegenprobe fenster:APD-167/T-4 | Chromium | rot (M-9, dazu M-1/M-4/M-11 – die Stelle wirkt auch beim Öffnen) |
+| Gegenproben fenster:APD-169/T-3, T-4 | Chromium | rot (M-8 iPhone quer: Feld 0 bzw. −35 px unter dem Rand statt 25) |
+| ablauf-blatt (iPhone, nach Ausbau M-9) | Chromium, WebKit | grün, grün |
+| ablauf-fenster, ablauf-fenster (Text 53), ablauf-tastatur-still | Chromium | grün (tastatur-still nimmt die neue Messung aus, sie beginnt hoch) |
