@@ -212,7 +212,7 @@ langer Verlauf mit 14 Zeilen (Tag 4).
 | APD-115/M-2 | ebenso ‚Wie war was?‘ | wie APD-115/M-1 |
 | APD-115/M-3 | ebenso Quartier und Preis | wie APD-115/M-1 |
 | APD-115/M-4 | Verlauf oben im Fenster antippen (iPhone hoch, iPad hoch) | lag das Feld über der künftigen Tastatur, rollt nichts |
-| APD-115/M-5 | langer Verlauf, eine Zeile unten antippen | Cursorzeile und eine halbe Zeile darunter zwischen Fensterkopf und Tastatur; verschiebt Safari im Modell, wird es berichtet (APD-115/A-3) |
+| APD-115/M-5 | langer Verlauf, eine Zeile unten antippen | Cursorzeile und eine halbe Zeile darunter zwischen Fensterkopf und Tastatur; passen Fokus-Schatten, Cursorzeile und halbe Zeile nicht dazwischen (iPhone quer, Tastatur 292 px), die Cursorzeile ganz über der Tastatur und oben unter dem Schatten (Rangfolge `ui.js`, APD-151; seit Reiselogbuch 3.69.0, `arbeit/APD-115 0042 Ursache Prüflauf.md`); verschiebt Safari im Modell, wird es berichtet (APD-115/A-3) |
 | APD-115/M-6 | am Ende des langen Verlaufs zwei Zeilen tippen | die neue Zeile mit einer halben Zeile darunter bleibt über der Tastatur |
 | APD-115/M-7 | Quartier antippen, dann Ort (Feld wechseln) | kein Sprung, Ort ganz über der Tastatur (APD-115/A-2) |
 | APD-115/M-11 | wie am Gerät (Schritte 6 bis 8): Quartier, ‚Hotel‘, Ort antippen (unter der Tastatur: vorher hochgeschoben), ‚Rom‘ tippen, x | in jedem Bild Kopfzeile still, Fensterkopf nur zwischen vorher und nachher (Befund APD-115/N-11); beim Schließen bleibt der Rollstand des Fensters (± 2 px, APD-115/N-13) |
