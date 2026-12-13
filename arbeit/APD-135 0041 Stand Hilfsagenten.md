@@ -28,8 +28,7 @@ BACKLOG, Versionsgeschichten (Hauptsitzung).
 
 ## Nächste Schritte
 
-1. Gegenproben `--gegenprobe katalog` (APD-135/T-9).
-2. ablauf-abspielen (APD-169/T-7).
+1. (erledigt) Gegenproben katalog, ablauf-abspielen.
 3. ablauf-blatt (M-9, M-8, Gegenproben APD-167/T-2…T-4, APD-169/T-3, T-4), ablauf-fenster, ablauf-tastatur-still, ablauf-beruehren,
    ablauf-bedienung, ablauf-smiley-leiste, bausteine-pruefseite, doku-regeln, schnittstelle-regeln, regeln-ablauf.
 4. APD-169/T-7 Block in Reiselogbuch `tests/ablauf-abspielen.mjs`.
@@ -45,3 +44,5 @@ BACKLOG, Versionsgeschichten (Hauptsitzung).
 | ablauf-drehen-iphone | Chromium, WebKit | grün, grün |
 | Gegenprobe fenster:APD-168/T-2 | Chromium | rot wie erwartet (M-12 und APD-168/T-2: ‚Bild 1/40 Kopf 62 statt 10‘) |
 | Versuch APD-169/T-7 (Notizordner x/t7.mjs) | Chromium | 874×402, Text xl: Ort Verzug 110–113 ms, sichtbar 110, scrollY 36 (Messung 37); Programm 0 statt 26 (Feldhöhe am Gerät unbekannt) |
+| ablauf-abspielen (mit APD-169/T-7) | Chromium | grün (Messung im allgemeinen Nachspielen `aus: true`, eigener Block T-7) |
+| `alle.mjs --gegenprobe katalog` (APD-135/T-9) | Chromium | alle 4 rot mit passender Meldung; beruehren macht T-2 und T-3 rot, klicksperre nur T-7 |

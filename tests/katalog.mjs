@@ -79,9 +79,12 @@ async function longpressAusprobieren(t, p) {
   const mitte = async sel => { await p.evaluate(s => document.querySelector(s)?.scrollIntoView({ block: 'center' }), sel); await p.waitForTimeout(300); };
   const where = 'APD-135/T-5 longpress';
   await t.schritt(p, 'longpress: langes Drücken und Wegziehen (T-5)', async () => { await mitte('#bkLp1');
-    t.liste(await checkLangDruecken(p, { sel: '#bkLp1', frage: '.menu', where })); t.liste(await checkAnheben(p, { sel: '#bkLp1', frage: '.menu', where })); });
+    t.liste(await checkLangDruecken(p, { sel: '#bkLp1', frage: '.menu', where }));
+    for (let i = 0; i < 3 && await p.locator('.menu').count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
+    t.liste(await checkAnheben(p, { sel: '#bkLp1', frage: '.menu', where })); });
   await t.schritt(p, 'longpress: ‚Bewegung reduzieren‘ (T-6)', async () => { await p.emulateMedia({ reducedMotion: 'reduce' });
     try { t.liste(await checkAnheben(p, { sel: '#bkLp2', frage: '.menu', where: 'APD-135/T-6 longpress' })); } finally { await p.emulateMedia({ reducedMotion: null }); } });
+  for (let i = 0; i < 3 && await p.locator('.menu').count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
   await t.schritt(p, 'longpress: Kachel 3 abmelden (disconnect)', async () => { await mitte('#bkLpAb'); await p.click('#bkLpAb'); await p.waitForTimeout(200); });
   const r = await finger(p, '#bkLp3', [['warte', 750], ['merke', 'lang']]);
   t.wahr('APD-135/T-5 longpress: nach disconnect() kein Anheben und kein Kontextmenü', !r.gemerkt?.lang.frage && !r.gemerkt?.lang.lifted, 'R-3.5');
@@ -316,7 +319,10 @@ export async function katalog(pw, { out, teil = '' } = {}) {
       }
       // seit 5.12.0 (APD-135/T-2 bis T-8): iPad quer und iPhone hoch; bricht ein Schritt ab, bleibt es eine Meldung und die übrigen Beans werden noch geprüft
       const bedienung = { highlight: highlightAusprobieren, longpress: longpressAusprobieren, liveregion: liveregionAusprobieren }[kennung];
-      if (bedienung && ['iPad quer', 'iPhone hoch'].includes(ansicht)) await bedienung(t, p).catch(e => t.fehler('R-1.13', `APD-135 ${kennung}: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+      if (bedienung && ['iPad quer', 'iPhone hoch'].includes(ansicht)) {
+        await bedienung(t, p).catch(e => t.fehler('R-1.13', `APD-135 ${kennung}: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+        for (let i = 0; i < 3 && await p.locator('.menu, .pop, #msg[open]').count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
+      }
       if (kennung === 'searchfield') await searchfieldAusprobieren(t, p);
       if (kennung === 'scrollanchor') await scrollanchorAusprobieren(t, p);   // seit 5.10.0 (APD-142/T-1)
       // seit 5.11.0 (APD-142/T-21, T-22); bricht ein Schritt ab, bleibt es eine Meldung und die übrigen Beans werden noch geprüft
