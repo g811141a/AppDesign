@@ -85,3 +85,7 @@ Die Änderungen am Modell sind danach wieder zurückgenommen (`git status` saube
 4. Nach Grün: Bericht mit Usertest P-139, dann die lokalen Vorbereitungs-Zweige löschen.
 
 **Zu 0 Nr. 1 ‚Fehlverhalten der Prüfungen‘:** Die Ursache ist eine Lücke der Prüfung (Glückstreffer durch 16 px Spielraum), kein Wackler. Die Behebung ist Möglichkeit a als Korrektur in derselben Version.
+
+## Nachtrag 17.12.2026: Abbruch des Neustarts im Vorlauf
+
+Der Neustart am 13.12. brach nach 1 min im Vorlauf ab. `doku-regeln` beanstandete eine Nummer ohne Elternnummer in `UEBERGABE.md` Zeile 31; die Datei kam erst beim Zusammenführen von `main` in den Zweig. Das ist kein Befund an App oder Prüfungen. Behoben in `UEBERGABE.md`, der Vorlauf ist danach grün. Einzelheiten: `arbeit/APD-115 0042 Behebung und Prüflauf 2.md`.
