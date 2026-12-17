@@ -1,6 +1,6 @@
 # AppDesign – Backlog (allgemeine Themen)
 
-**Stand 13.12.2026** · Aktuelle Version: AppDesign 5.12.0
+**Stand 17.12.2026** · Aktuelle Version: AppDesign 5.12.0
 
 Allgemeine Themen, die alle Apps betreffen. App-Themen stehen im Backlog der jeweiligen App.
 Aufbau und Regeln wie in `README - Zusammenarbeit allgemein.md`, 0 Nr. 24 und 2.4.
@@ -11,9 +11,9 @@ Aufbau und Regeln wie in `README - Zusammenarbeit allgemein.md`, 0 Nr. 24 und 2.
 
 | Nr. | Prio | Thema | bereit seit |
 |---|---|---|---|
-| – | – | – | – |
+| APD-172 | 1 | **Zusammenarbeit 3.27.0 – 0 Nr. 30 Erinnerung auf die Rücksetzzeit:** beim Start eines Hilfsagenten zusätzlich eine Erinnerung auf die nächste Rücksetzzeit der Nutzungsgrenze plus 5 min (`rate_limit_info.resetsAt` aus `get_session`), wenn sie vor der nächsten 2-h-Erinnerung liegt. Wortlaut freigegeben 13.12.2026 (Sitzung AppDesign 0041, im Fenster), `arbeit/0041 Nr. 30 Erinnerung Rücksetzzeit Wortlaut.md`; gilt schon (UEBERGABE 0041 Abschnitt 6) | 13.12.2026 |
 
-Keine Punkte bereit.
+1 Punkt bereit.
 
 ## 1. Auf iPad und iPhone prüfen
 
