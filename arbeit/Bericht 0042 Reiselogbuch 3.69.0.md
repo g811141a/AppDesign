@@ -22,7 +22,7 @@ Reiselogbuch 3.69.0 und AppDesign 5.12.0 sind veröffentlicht. Laut `veroeffentl
 
 ## Warum nichts zum Nutzer durchrutschte
 
-Die Funde lagen alle in den Prüfungen selbst. M-5 war mit dem alten Modell nur zufällig grün, T-7 maß die Verspätung des Hauptthreads mit. Beide sind vor der Veröffentlichung behoben.
+Die Funde lagen alle in den Prüfungen selbst. M-5 war mit dem alten Modell nur zufällig grün, APD-169/T-7 maß die Verspätung des Hauptthreads mit. Beide sind vor der Veröffentlichung behoben.
 
 ## Apple-Review
 
@@ -53,7 +53,7 @@ zuerst die App ganz schließen und neu öffnen. Am Gerät soll alles so bleiben 
 1. iPad quer, hell; Seitenleiste ‚Reiselogbücher‘ mit mindestens einem Reiselogbuch.
 2. Eine Kachel kurz berühren und loslassen. Erwartet: Die Kachel wird beim Berühren grau, das Reiselogbuch öffnet sich.
 3. Eine Kachel gedrückt halten. Erwartet: Sie hebt sich an, nach etwa 0,6 s öffnet sich ihr Kontextmenü.
-4. Auf ‚…‘ (Mehr) oben drücken, den Finger zur Seite wegziehen und loslassen. Erwartet: Es öffnet sich nichts. Automatisch geprüft in `bean-katalog` (APD-135/T-2 bis T-7) und
+4. Auf ‚…‘ (Mehr) oben drücken, den Finger zur Seite wegziehen und loslassen. Erwartet: Es öffnet sich nichts. Automatisch geprüft in `bean-katalog` (APD-135/T-2 bis APD-169/T-7) und
    `ablauf-beruehren`.
 
 **P-139/2 – Smiley entfernen (iPhone)**
