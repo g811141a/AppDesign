@@ -26,6 +26,65 @@ Umgesetzt in der Hauptsitzung ohne Hilfsagent (0 Nr. 30 neu).
 - 0 Nr. 21: Die Bau-Frage nennt, wer umsetzt, und fragt die Vorprüfungen vor `los` ab (a voll, b knapp, c keine); jede Frage zu Prüfungen mit Empfehlung und geschätzter Dauer.
 - 0 Nr. 1: Umfang der Vorprüfungen nach Nr. 21.
 
+**Dazu aus Sitzung AppDesign 0043** (Bau-Frage 3 mit Ja, drei Themen in einer Version als Abweichung von 0 Nr. 8 mit Ja, Vorprüfungen a voll, 17.12.2026, im Fenster –
+`arbeit/APD-147 0043 Bau-Frage 3.md`). APD-147/M-3 und APD-135/B-3.3 je durch einen Hilfsagenten (nacheinander, beide ändern `tests/katalog.mjs`), R-1.8 in der Hauptsitzung.
+
+**APD-147/M-3 – auf den Zustand warten statt fester Wartezeiten**
+
+Messung (`arbeit/APD-147 0043 Messung Wartezeiten und Möglichkeiten.md`): in einer Stichprobe von 9 Läufen (2.219 s) waren 61 % feste Wartezeiten, der Rechner zur Hälfte bis
+vier Fünfteln untätig. Umgebaut wurden die größten Stellen:
+
+- **`tests/pruefe.mjs` `ruhe()`:** prüft in jedem Bild statt alle 100 ms; ruhig ist die Lage nach mindestens 100 ms und 3 Bildern ohne Änderung (`RUHE_MIN_MS`, vorsichtig in Node
+  gezählt), Obergrenze 5 s (`RUHE_MAX_MS`; vorher bis zu 84 s, wenn kein Bild kam). Wächter, Erkennung der Animationen (APD-157) und ‚Fenster an seinem Platz‘ unverändert.
+- **`tests/pruefe.mjs` `rotateTo`:** neue Option `nachResize` (ohne sie wie bisher); `GEGENPROBEN_MASSE` bekommt den Fall `sicherrand` (R-1.7).
+- **`tests/ablauf.mjs` `checkNavigation` → `ruhig`:** wartet in jedem Bild auf das Ende einer gesehenen Navigation, ohne Navigation frühestens nach 100 ms, Obergrenze 3 s. Bewusst
+  geblieben: 150 ms Stillstand vor dem Loslassen (sonst schnelles Wischen), 100 ms nach `ruhig` in `ziehe` (`keinTippen` prüft ein Ausbleiben), 100 ms in `oeffne`, die
+  Fingerbewegung in 16-ms-Schritten.
+- **`tests/hig.mjs` `rotate`:** statt fest 700 ms `rotateTo` mit Ziel `ROTATION_LAYOUT` und der aufrufenden Schaltfläche, mindestens 400 ms nach dem resize, weil die App Menüs und
+  den obersten Eintrag 350 ms danach ein zweites Mal einstellt (`replaceSoon`, `restoreTop`). Läuft `rotateTo` in die Obergrenze, meldet die Prüfung jetzt R-8.1 (vorher wurde
+  einfach gemessen).
+- **`tests/hig.mjs` `safe`:** statt je 120 ms drei Bildwechsel, danach `ruhe()`.
+- **`tests/katalog.mjs`:** statt fest 900 ms nach dem Öffnen einer Bean, nach `navPop` und bei ‚Zurück zur Startliste‘ warten `beanDa` und `startlisteDa` auf Adresse, Kopf und Inhalt
+  (Obergrenze je 5 s).
+- **`tests/pruefseite.mjs`:** neuer Nachweis `nachweisRuhe` im Teil werte; `tests/lauf-selbsttest.mjs` zwei Beispiele mehr.
+- Nicht angefasst (laut Messung klein): `hig.mjs` sideKeep/topKeep (je 4–6 s), `ablauf.mjs:702`, `katalog.mjs` 400 ms nach `goto`.
+
+Testfälle (alle Gegenproben rot in Chromium und WebKit, mit der erwarteten Meldung):
+
+| Testfall | Prüft | Gegenprobe |
+|---|---|---|
+| APD-147/T-29 | `ruhe()` meldet nicht vor der Mindestzeit ruhig | `pruefseite:ruheOhneMindestzeit` (Sprung 70 ms nach der ersten Probe; auch unter Last rot) |
+| APD-147/T-30 | `ruhe()` wartet laufende Animationen ab | `pruefseite:ruheOhneAnimation` |
+| APD-147/T-31 | `ruhig` wartet das Ende der Navigation ab | `navigation:ruhig` (R-7.5 ‚nicht zurück in der Startliste‘ / ‚Inhalt nicht offen‘) |
+| APD-147/T-32 | Drehen misst erst nach dem zweiten Einstellen | `drehen:beside`, `drehen:oben`, `drehen:springt` |
+| APD-147/T-33 | Sicherer Rand und Katalog weiter geprüft | `masse:sicherrand` (neu, je 17× R-1.7), `--gegenprobe katalog` (4 von 4) |
+| APD-147/T-34 | Stichprobe vorher/nachher | Messung, Tabelle unten |
+
+Stichprobe APD-147/T-34 (9 Läufe, je 3 gleichzeitig; vorher Fassung 5.12.0), alle grün:
+
+| Lauf | Browser | vorher | nachher | Änderung | feste Wartezeit vorher → nachher |
+|---|---|---:|---:|---:|---|
+| `hig` hell | Chromium | 263 s | 201 s | −23 % | 214 s → 77 s |
+| `hig` hell | WebKit | 277 s | 209 s | −25 % | 215 s → 77 s |
+| `hig` Text 53 | Chromium | 221 s | 167 s | −24 % | 178 s → 63 s |
+| `ablauf-navigation` | Chromium | 255 s | 241 s | −5 % | 194 s → 122 s |
+| `ablauf-navigation` | WebKit | 257 s | 241 s | −6 % | 192 s → 122 s |
+| `ablauf-blatt` iPad | Chromium | 282 s | 278 s | −1 % | 135 s → 131 s |
+| `ablauf-wischen` iPad | Chromium | 363 s | 359 s | −1 % | 43 s → 39 s |
+| `bausteine-pruefseite` werte | Chromium | 50 s | 46 s | −8 % | 33 s → 21 s |
+| `bean-katalog` | Chromium | 251 s | 177 s | −30 % | 151 s → 31 s |
+| **Summe** | | **2.219 s** | **1.919 s** | **−14 %** | **1.355 s → 682 s** (61 % → 36 %) |
+
+`ablauf-navigation` wird kaum kürzer: `ruhig` wartet jetzt das echte Ende der Navigation ab (bis 500 ms, `GLEIT_AUF_MS`); der Rest ist die gewollte Fingerbewegung. Wirkung auf den
+vollen Lauf: siehe Dauer des Prüflaufs dieser Version.
+
+- AD-Bean: keine, weil nur Prüfungen (`tests/`) geändert sind, nicht `v5/ui.js` oder `v5/design.css`.
+
+**R-1.8 – Wortlaut der Ansagen (Designrichtlinie allgemein 5.12.1)**
+
+- R-1.8: Ansagen ‚über die AD-Bean `liveregion` (`AD.liveregion.announce()`)‘ statt ‚über `announce()`‘ – nur der Wortlaut, das Verhalten ist unverändert (Wortlaut freigegeben
+  17.12.2026, Sitzung AppDesign 0043, im Fenster – `arbeit/0043 Vorschlag 3 Wortlaut R-1.8.md`).
+
 ## 5.12.0 – 13.12.2026
 
 AppDesign 5.12.0 · Designrichtlinie allgemein 5.12.0 · Zusammenarbeit allgemein 3.26.0 · Reiselogbuch 3.69.0 (Fassung 5.12.0)
