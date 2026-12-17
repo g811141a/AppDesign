@@ -4,14 +4,14 @@
 
 ## Der Unterschied zu vorhin
 
-| | vorhin (T-7, 4. Start von `los`) | jetzt (P-139/1) |
+| | vorhin (APD-169/T-7, 4. Start von `los`) | jetzt (P-139/1) |
 |---|---|---|
 | Was sich ändert | eine **Prüfdatei** im Reiselogbuch (`ablauf-abspielen.mjs`) | eine Zeile in **`design.css`** von AppDesign |
 | Wen das betrifft | nur diese eine Prüfung | **jede** Prüfung, denn jede lädt `design.css`, und die Fassung ist Teil der Prüfsumme (0 Nr. 2) |
 | Übernommene grüne Ergebnisse | 177 von 202 | keines, alle 202 laufen neu |
 | Prüflauf | **16:14** (belegt) | etwa **137 min** (belegt: voller Lauf 13.12.: 137:15) |
 
-Vorhin war es keine CSS-Änderung: Die Prüfung T-7 hat jetzt mehr Spielraum, die App blieb gleich. Deshalb liefen nur wenige Prüfungen neu.
+Vorhin war es keine CSS-Änderung: Die Prüfung APD-169/T-7 hat jetzt mehr Spielraum, die App blieb gleich. Deshalb liefen nur wenige Prüfungen neu.
 
 ## Warum die Regel so ist
 
