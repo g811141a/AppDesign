@@ -18,13 +18,16 @@
 - `ablauf-navigation`: Chromium grün, WebKit grün
 - Gegenprobe `navigation:ruhig` (APD-147/T-31): Chromium rot, WebKit rot (‚nicht zurück in der Startliste‘, ‚Inhalt nicht offen‘); erster Versuch brach mit Timeout ab (ruhig wartete nirgends) – seitdem nur nach dem Wischen (ziehe)
 - `drehen:beside`, `drehen:oben`, `drehen:springt` (APD-147/T-32): Chromium rot, WebKit rot, je mit der erwarteten Meldung
-- `masse:sicherrand` (APD-147/T-33): Chromium rot (17× ‚R-1.7 … liegt N px oben‘)
+- `masse:sicherrand` (APD-147/T-33): Chromium rot, WebKit rot (je 17× ‚R-1.7 … liegt N px oben‘)
+- `--gegenprobe katalog` (APD-147/T-33): alle 8 Läufe rot, jeder mit der passenden Meldung (Chromium und WebKit)
+- `lauf-selbsttest`: alles in Ordnung; `doku-regeln` (mit `checkGegenproben`): alles in Ordnung
+- Unter Last (3 gleichzeitig): `bausteine-pruefseite` werte WebKit grün, `pruefseite:ruheOhneMindestzeit` Chromium und WebKit rot
+- Stichprobe APD-147/T-34 (9 Läufe, je 3 gleichzeitig, alle grün): 2.219 s → 1.919 s (−14 %); feste kurze Wartezeit 1.355 s → 682 s (61 % → 36 %)
+
+- WebKit (zu den Läufen der Stichprobe): `bean-katalog`, `ablauf-blatt` iPad, `hig` Text 53, `ablauf-wischen` iPad – alle grün
 
 ## Gerade dran
-- `masse:sicherrand` WebKit, `--gegenprobe katalog`, dann Stichprobe (APD-147/T-34)
+- fertig; Bericht an die Hauptsitzung
 
 ## Nächste Schritte
-1. Gegenprobe `navigation:ruhig` (APD-147/T-31) Chromium und WebKit; `ablauf-navigation` grün in beiden
-2. `drehen:beside`, `drehen:oben`, `drehen:springt` (APD-147/T-32) Chromium und WebKit
-3. `masse:sicherrand`, `--gegenprobe katalog` (APD-147/T-33) Chromium und WebKit
-4. Stichprobe nachher (APD-147/T-34), `lauf-selbsttest`
+- keine (Hilfsagent 2: APD-135/B-3.3 kann auf diesem Stand aufsetzen)
