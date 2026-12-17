@@ -1607,6 +1607,12 @@ export async function checkPrint(p, { print, mehr = 2, where = '' } = {}) {
   return errors;
 }
 
+// Gegenprobe zu ruhig in checkNavigation (seit 5.12.1, APD-147/T-31): PRUEF_GEGENPROBE=navigation:ruhig – ruhig wartet nicht auf das Ende der Navigation;
+// checkNavigation (Reiselogbuch tests/ablauf-navigation.mjs) muss mit dem Zeichen rot werden. Keine Stelle in ui.js (nur die Prüfung ändert sich).
+export const NAVIGATION_GEGENPROBEN = { ruhig: { was: 'ruhig wartet nicht auf das Ende der Navigation (APD-147/T-31)', zeichen: /R-7\.5 APD-6[17]\/F-\d+ [^\n]*(nicht offen|nicht zurück)/ } };
+const navigationGegenprobe = () => { const m = /^navigation:(\w+)$/.exec(process.env.PRUEF_GEGENPROBE || '');
+  if (m && !NAVIGATION_GEGENPROBEN[m[1]]) throw new Error(`unbekannte Gegenprobe navigation:${m[1]}`); return m?.[1] || ''; };
+
 // R-7.5 Navigation und Gesten (seit 4.30.0, APD-61 Teil 1, Variante ‚Überall‘, Testfall-Liste arbeit/APD-61 Teil 1 Testfall-Liste.md APD-61/F-1 bis APD-61/F-21).
 // iPhone-Aufbau (Start in der Startliste): Öffnen schiebt den Inhalt herein (APD-61/F-1), Zurück-Schaltfläche hinaus, zuletzt geöffneter Eintrag blau,
 // Rollstand der Liste bleibt (APD-61/F-2); Zurückwischen vom Rand langsam über die halbe Breite (APD-61/F-3), halb ziehen folgt dem Finger und federt
@@ -1659,7 +1665,16 @@ export async function checkNavigation(p, { eintrag, titel, zurueck = '#back', wa
   const listeWeicht = b => b.some(x => x.sideX < -1) || b.some(x => schiebt(x.sideA));
   const ueberblendet = b => (b.some(x => x.appT === 'none' && x.appO > 0.02 && x.appO < 0.98) || b.some(x => x.appA && x.appA.o[0] !== x.appA.o[1] && x.appA.t.every(t => t === 'none')))
     && b.every(x => x.appT === 'none');
-  const ruhig = async () => { for (let i = 0; i < 30; i++) { await wait(p, 100); if (!(await lage()).nav) return; } };
+  // ruhig: wartet auf das Ende der Navigation (nav-Klasse an html weg). Seit 5.12.1 (APD-147/M-3, APD-147/T-31) in jedem Bild geprüft (warteBis) statt alle 100 ms
+  // nach erst 100 ms: fertig, sobald eine gesehene Navigation zu Ende ist; ohne Navigation erst nach 100 ms (so lange darf sie wie bisher auf sich warten
+  // lassen, z. B. nach dem Schließen der Tastatur), höchstens 3 s. Gegenprobe PRUEF_GEGENPROBE=navigation:ruhig (NAVIGATION_GEGENPROBEN): ruhig wartet
+  // nicht – gemessen wird mitten in der Navigation, R-7.5 muss rot werden (z. B. ‚Inhalt nicht offen‘).
+  const ruhig = async () => {
+    if (navigationGegenprobe() === 'ruhig') return;
+    await p.evaluate(() => { window.__navRuhig = { seit: performance.now(), gesehen: false }; });
+    await warteBis(p, () => { const r = window.__navRuhig, nav = /nav-\w+/.test(document.documentElement.className); r.gesehen ||= nav;
+      return !nav && (r.gesehen || performance.now() - r.seit >= 100); }, { was: 'Navigation zu Ende', max: 3000 });
+  };
   // seit 4.45.0 (APD-68/Q-8): kein Ziehen-und-Ablegen, wenn ein Zug auf einem Link beginnt (safari.mjs mausWieFinger)
   // seit 4.31.0: vorher keine Textmarkierung – ein senkrechter Mauszug markiert in WebKit Text, der nächste Zug darauf würde ein
   // Ziehen-und-Ablegen beginnen und WebKit verschluckt die Mausereignisse (am Gerät mit dem Finger gibt es das nicht)

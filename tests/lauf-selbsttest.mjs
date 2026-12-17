@@ -211,7 +211,9 @@ const { GEGENPROBEN_PRUEFSEITE } = await import('./pruefseite.mjs');
 // seit 5.12.0: Fälle mit eigenem Zeichen (seit 5.10.0 drehen, seit 5.11.0 speicher, geraet) melden ein Beispiel, das ihr Zeichen trifft; jedes Beispiel
 // muss sein Zeichen treffen, ein neuer Fall mit eigenem Zeichen ohne Beispiel macht diesen Selbsttest rot
 const BEISPIEL = { drehen: 'R-8.1 Drehen: APD-142/T-10 Vorlage, Liste gerollt – eingeschleust', speicher: 'APD-142/T-32 Speicher: Speichern fehlgeschlagen fehlt – eingeschleust',
-  geraet: 'APD-142/T-27 nach dem Laden – eingeschleust' };
+  geraet: 'APD-142/T-27 nach dem Laden – eingeschleust',
+  // seit 5.12.1 (APD-147/T-29, T-30)
+  ruheOhneMindestzeit: 'R-4.5 Ruhe: APD-147/T-29 vor dem Sprung – eingeschleust', ruheOhneAnimation: 'R-4.5 Ruhe: APD-147/T-30 Animation lief – eingeschleust' };
 const bausteine = Object.fromEntries(Object.entries(GEGENPROBEN_PRUEFSEITE.werte).map(([f, g]) => [f, BEISPIEL[f] ?? `R-9.3 ${g.baustein}: eingeschleust`]));
 pruefe(Object.entries(GEGENPROBEN_PRUEFSEITE.werte).every(([f, g]) => g.zeichen.test(bausteine[f])),
   `APD-135/E-15 Beispielmeldung trifft das Zeichen nicht: ${Object.entries(GEGENPROBEN_PRUEFSEITE.werte).filter(([f, g]) => !g.zeichen.test(bausteine[f])).map(([f]) => f).join(', ')}`);

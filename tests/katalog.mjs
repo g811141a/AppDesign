@@ -31,7 +31,7 @@
 // Einbinden in der App (tests/bean-katalog.mjs):  import { katalog } from '../../AppDesign/fassung/X.Y.Z/tests/katalog.mjs';
 //                                                 await katalog(pw, { out: new URL('out/', import.meta.url), teil: process.env.PRUEF_TEIL });
 import { readFileSync } from 'node:fs';
-import { pruefung } from './pruefe.mjs';
+import { pruefung, warteBis } from './pruefe.mjs';
 import { createCheck } from './hig.mjs';
 import { safariHalten } from './safari.mjs';
 import { checkBeruehren, checkLangDruecken, checkAnheben, wischKlick, ansage, finger } from './ablauf.mjs';
@@ -53,6 +53,14 @@ export const GEGENPROBEN_KATALOG = {
     zeichen: /APD-135\/T-8 liveregion: ‚Jetzt ansagen‘/ },
 };
 const gpKatalog = () => (process.env.PRUEF_GEGENPROBE || '').match(/^katalog:(\w+)$/)?.[1] || '';
+
+// Seit 5.12.1 (APD-147/M-3, APD-147/T-33): nach dem Öffnen einer Bean bzw. dem Zurück zur Startliste statt fest 900 ms warten, bis der Zustand da ist – keine
+// Navigation mehr (nav-…, blatt-… an html; wie navFertig) und die Bean-Seite (Adresse #<kennung>, Name im Kopf, ‚Ausprobieren‘ bzw. ‚Einbinden‘ gefüllt) bzw.
+// die Startliste; höchstens 5 s (danach melden die folgenden Prüfungen, was fehlt).
+const NAV_FERTIG = `!/(^|\\s)(nav-|blatt-faehrt|blatt-zieht)/.test(document.documentElement.className)`;
+const beanDa = (p, kennung) => warteBis(p, `${NAV_FERTIG} && location.hash === ${JSON.stringify('#' + kennung)} && !!document.querySelector('.bk-kopf h1')?.textContent
+  && (!!document.querySelector('#bkProbe')?.children.length || !!document.querySelector('#bkCode')?.textContent.trim())`, { max: 5000 });
+const startlisteDa = p => warteBis(p, `${NAV_FERTIG} && side.classList.contains('page') && !side.hidden`, { max: 5000 });
 
 // APD-135/T-2 bis T-4, T-7 (seit 5.12.0): ‚Ausprobieren‘ der AD-Bean highlight (katalog/highlight.js: #bkHlKnopf, #bkHlAus, #bkHlListe [data-z], #bkHlWisch, #bkHlEigen)
 async function highlightAusprobieren(t, p) {
@@ -288,8 +296,8 @@ export async function katalog(pw, { out, teil = '' } = {}) {
     // Z-2: jede Bean öffnen
     for (const kennung of gp ? v.beans.filter(k => ['highlight', 'longpress', 'liveregion'].includes(k)) : v.beans) {
       await t.schritt(p, `Bean ${kennung} öffnen`, async () => {
-        if (phone && !(await p.evaluate(() => side.classList.contains('page') && !side.hidden))) { await p.evaluate(() => AD.navPop()); await p.waitForTimeout(900); }
-        await p.click(`#side [data-bean="${kennung}"]`); await p.waitForTimeout(900);
+        if (phone && !(await p.evaluate(() => side.classList.contains('page') && !side.hidden))) { await p.evaluate(() => AD.navPop()); await startlisteDa(p); }
+        await p.click(`#side [data-bean="${kennung}"]`); await beanDa(p, kennung);
       });
       const s = await p.evaluate(k => ({ titel: document.querySelector('#bar .nb-title, #bar .pnav-title')?.textContent || '', hash: location.hash,
         name: document.querySelector('.bk-kopf h1')?.textContent || '', probe: document.querySelector('#bkProbe')?.children.length || 0,
@@ -333,7 +341,7 @@ export async function katalog(pw, { out, teil = '' } = {}) {
       }
     }
     if (phone) {
-      await t.schritt(p, 'Zurück zur Startliste', async () => { await p.click('#back'); await p.waitForTimeout(900); });
+      await t.schritt(p, 'Zurück zur Startliste', async () => { await p.click('#back'); await startlisteDa(p); });
       t.wahr('Z-2 iPhone: Zurück führt zur Startliste', await p.evaluate(() => side.classList.contains('page') && !side.hidden), 'R-7.2');
     }
     await p.close();
