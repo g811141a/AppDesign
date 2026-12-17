@@ -23,3 +23,29 @@ Stand: 17.12.2026 (Sitzung AppDesign 0043, Hilfsagent)
 
 - Zeitmessung je Aufruf (Chromium, Lade-Hook über `node --import` im Notizordner, Repos unverändert), alle grün: `regeln-ablauf` 232 s, `ablauf-beruehren` 128 s, `kontextmenue-regeln` 184 s, `ablauf-bedienung` 66 s, `ablauf-feld-cursor` 120 s, `ablauf-smiley-leiste` 117 s, `ablauf-backup-kachel` 207 s (Dateizeit; Summen je Aufrufstelle in der Nachweis-Tabelle)
 - `doku-regeln` (Reiselogbuch, Chromium): alles in Ordnung
+
+## Hilfsagent 2 (Bau, 0043)
+
+Auftrag: APD-135/B-3.3 Möglichkeit b (reine Doppelungen streichen) und APD-135/T-14 umsetzen, prüfen, committen, pushen – kein Veröffentlichen. Zweige: AppDesign
+`vorbereitung-5.12.1` (auf `bb2631a` von Hilfsagent 1), Reiselogbuch `vorbereitung-3.69.1`.
+
+### Erledigt
+
+- Nachweis-Tabelle, Stand-Datei, Backlog APD-135, `arbeit/0043 Vorschlag 2 Prüfung alte CSS-Klassen.md` gelesen
+- Dauer vorher (Chromium, je ein Lauf, alle grün, Stand `2419104`): `regeln-ablauf` 229 s, `ablauf-beruehren` 130 s, `kontextmenue-regeln` 183 s
+- Reiselogbuch umgesetzt: `tests/regeln-ablauf.mjs` (Zeile 57 gestrichen, 56, 59, 61, 85, 86, 90, 92, 95, 98, 107 nur noch iPad quer), `tests/ablauf-beruehren.mjs`
+  (Kopfzeile und Tage, Seitenleiste, ‚Nach oben‘, gesperrte Schaltfläche, Vorschlag außerhalb der Leisten nur noch dunkel), `tests/kontextmenue-regeln.mjs`
+  (ohne 3 Einträge), `tests/README.md`
+- AppDesign umgesetzt: `tests/katalog.mjs` (neue Gegenprobe `katalog:gesperrt` APD-135/T-24; `katalog:beruehren` verlangt APD-135/T-2 und APD-135/T-3),
+  `tests/schnittstelle.mjs` (APD-135/T-14: `ALTE_KLASSEN`, `alteKlassen`, Gegenprobe `alteKlasse`), `tests/README.md`; `veroeffentlichen.mjs fassung`
+- Abweichungen von der Nachweis-Tabelle: in `ablauf-beruehren` sind die Zeilennummern verschoben (P-139/1 kam dazu): 47 → 49, 50 → 52, 54 → 69, 67 → 82, 74 → 89;
+  in `regeln-ablauf` stimmen die Zeilen. Die Grundregeln-Schritte nach den gestrichenen Fällen (‚nach dem ⓧ …‘) entfallen in iPhone hoch mit.
+
+### Gerade dran
+
+- Prüfen: die 3 App-Dateien, `bean-katalog`, `schnittstelle-regeln` in Chromium und WebKit; Gegenproben APD-135/T-14, T-17 bis T-25, T-27
+
+### Prüfungen mit Ergebnis
+
+- `node tests/schnittstelle.mjs ../ReiseLogBuch` (ohne Browser): alles in Ordnung; mit `PRUEF_GEGENPROBE=schnittstelle:alteKlasse` rot mit
+  ‚R-1.14 APD-135/T-14 index.html Z. 147: alte Klasse .tippziel (Selektor)‘
