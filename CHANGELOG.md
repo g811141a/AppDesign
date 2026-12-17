@@ -3,6 +3,64 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.12.0 – 13.12.2026
+
+AppDesign 5.12.0 · Designrichtlinie allgemein 5.12.0 · Zusammenarbeit allgemein 3.26.0 · Reiselogbuch 3.69.0 (Fassung 5.12.0)
+
+Nebenversion mit zwei Themen: APD-135/B-3.3 Schritt 3 und die Wackler APD-167, APD-168, APD-169. APD-135: Möglichkeit c (AD-Beans statt Teil der Prüfseite), Zuschnitt c1, Testfall-Liste
+APD-135/T-1 bis T-16 und Wortlaut freigegeben (12.12.2026, Sitzung AppDesign 0041, im Fenster – `arbeit/APD-135 0041 B-3.3 Schritt 3 Möglichkeiten.md`, `… Zuschnitt Beans.md`, `… Wortlaut Beans.md`).
+Wackler: Ursachen von einem Hilfsagenten geklärt (`arbeit/APD-167 0041 Ursachen Wackler.md`), APD-167 Möglichkeit 1, APD-168 Möglichkeit a (nach Rückfrage zum Messen jedes Bilds –
+`arbeit/APD-168 0041 Warum jedes Bild beim Drehen.md`), APD-169 Möglichkeit 1 Umfang a nach der Messung am iPhone quer (`arbeit/APD-169 0041 Auswertung Messung quer.md`); Bau-Frage mit Ja
+beantwortet (13.12.2026, im Fenster). Gebaut in Sitzung AppDesign 0041 mit einem Hilfsagenten – `arbeit/APD-135 0041 Stand Hilfsagenten.md`.
+
+**APD-135/B-3.3 Schritt 3 – AD-Beans `highlight`, `longpress`, `liveregion`**
+
+- **`v5/ui.js`:** `createHighlight` (ui.js legt die eine Bean der Seite an, `AD.highlight`; Eigenschaften `delay`, `rows`, `exclude`, `allowableMovement`; nur lesen `current`;
+  `cancel()`, `clear()`, `clickLock()` → `{ begin, end, release, active, take }`, `click(element)`) – Rückmeldung beim Berühren und Klicksperre, genutzt von Großanzeige, Navigation,
+  Wischaktionen und Fenster; `createLongpress(element, { minimumPressDuration, allowableMovement, liftDelay })` mit `disconnect()` und den Ereignissen `longpress`, `tap` (ersetzt
+  `onLongPress`, `LANG_ENTFERNEN` entfällt); `createLiveregion` (`AD.liveregion.announce`, ersetzt `announce`, alle Ansagen in ui.js darüber). Verhalten unverändert.
+- **CSS-Klassen englisch** (`v5/design.css`, alle Prüfungen): `.beruehrt` → `.highlighted`, `.beruehrt-aus` → `.highlight-fade`, `.tippziel` → `.tap-target`, `.hebt` → `.lifted`,
+  `.schwebt`/`.hoch`/`.weg` → `.lift-layer`/`.up`/`.gone`, `.ansage` → `.live-region`.
+- **`v5/schnittstelle.json`:** neu `createLongpress`, `highlight`, `liveregion`; entfallen `announce`, `onLongPress` (R-1.14).
+- **Bean-Katalog:** neu `katalog/highlight.js`, `longpress.js`, `liveregion.js`; `presentation.js`, `swipeactions.js`, `recentlydeleted.js` und die Vorlage nutzen `AD.createLongpress`.
+- **Designrichtlinie allgemein 5.12.0** im freigegebenen Wortlaut: 3 Zeilen der Liste der AD-Beans (15), 1 (Bedienungshilfen: `liveregion`), 13 (Langes Drücken in einem waagrechten
+  Rollbereich: `longpress`, `allowableMovement`), 15.12 (`longpress` mit `minimumPressDuration: 1000`).
+- **Prüfungen:** `tests/katalog.mjs` – `highlightAusprobieren` (APD-135/T-2 bis T-4, T-7), `longpressAusprobieren` (APD-135/T-5, T-6), `liveregionAusprobieren` (APD-135/T-8), Grundregeln
+  nach jedem Schritt (APD-135/T-16); Gegenproben APD-135/T-9 `GEGENPROBEN_KATALOG` mit `lauf.mjs --gegenprobe katalog` (beruehren, klicksperre, ansage, langdruecken – alle rot mit
+  passender Meldung). `doku.mjs` `checkBeans`/`checkKatalog` kennen die Anlegen-Form ‚ui.js legt die eine Bean der Seite an (`AD.x`)‘ und zählen in der Liste nur Namen in Backticks;
+  `checkGegenproben` prüft auch `GEGENPROBEN_KATALOG`. APD-135/T-14 (keine alte Klasse) belegt per grep, ohne eigene Prüfung.
+- AD-Bean: `highlight` (neu), `longpress` (neu), `liveregion` (neu).
+
+**APD-167 – `checkSheet` APD-151/M-9: gestockte Bilder**
+
+- **`tests/ablauf.mjs`:** APD-151/M-9 erkennt gestockte Bilder (Lage gleich, während der Übergang `top` läuft) und teilt den folgenden Schritt durch ihre Zahl; ein laufender Übergang muss
+  mindestens 150 ms dauern und ohne Verzögerung beginnen; APD-151/M-9 zeichnet jetzt auch die Lage vor dem Schließen auf (vorher blieb ein Sprung vor dem ersten Bild unbemerkt – auch mit
+  5.11.0; gefunden, weil die Gegenprobe APD-167/T-2 zuerst grün war). Gegenproben APD-167/T-2 (ohne Übergang: ‚größter Schritt 201 px‘), APD-167/T-3 (10 ms mit 200 ms Verzögerung)
+  und APD-167/T-4 (falsche Endlage) rot.
+- AD-Bean: keine, weil nur eine Prüfung geändert wird.
+
+**APD-168 – Fenster gleitet beim Drehen nicht mehr mit**
+
+- **`v5/ui.js`:** `viewportResized` setzt `.gleitet` nur, wenn die Tastatur offen ist oder auf- bzw. zugeht; `placeDialogs({ turning })` nimmt beim Drehen `.gleitet` weg (echter kleiner
+  Fehler: das Fenster glitt in der Zwischenphase des Drehens Richtung Statusleiste und zurück).
+- **`tests/safari.mjs`:** `safariDrehenHoch` mit Option `phase` (Standard 30 ms). Reiselogbuch `ablauf-drehen-iphone` prüft zusätzlich mit 100 ms (APD-168/T-2, T-6); Gegenprobe
+  `fenster:APD-168/T-2` (Verhalten wie 5.11.0) rot: ‚Bild 1/40 Kopf 62 statt 10‘.
+- AD-Bean: keine, weil die Lage der Fenster kein eigener Baustein ist.
+
+**APD-169 – Safari-Modell iPhone quer nach der Messung am Gerät**
+
+- **`tests/safari.mjs`:** iPhone quer `aufVerzug: 100` (Tastatur 99–128 ms nach dem Fokus, Messung 13.12.2026, `arbeit/APD-169/messung-2026-12-13-0007.txt`) und `tastatur: 292` (vorher 276);
+  die Verschiebung durch Safari (37 px bei ‚Ort‘) folgt aus der vorhandenen Regel ‚bis zur Mitte‘ (`fokusSchub` bleibt 0). Messung zusätzlich als
+  `tests/messungen/2026-12-13 iPhone quer Tastatur Ort Programm.txt`; Reiselogbuch `ablauf-abspielen` APD-169/T-7. Gegenproben APD-169/T-3 (`fokusRand` 0), T-4 (30 px nachgerollt) rot.
+- Nicht nachgebildet: die 26 px bei ‚Programm‘ (das Modell rollt das Feld ganz über die Tastatur; die Messung zeigt die Feldhöhe nicht) – Befund für das Backlog.
+- AD-Bean: keine, weil nur das Safari-Modell der Prüfungen geändert wird.
+
+**Werkzeug:** `tests/lauf-selbsttest.mjs` APD-135/E-15 – die Zahl der Fälle der Prüfseite kommt aus `GEGENPROBEN_PRUEFSEITE` statt fest 10, Fälle mit eigenem Zeichen (seit 5.10.0 `drehen`,
+seit 5.11.0 `speicher`, `geraet`) melden ein passendes Beispiel (der Selbsttest war seit 5.10.0 rot, ohne dass ein Prüflauf ihn ausführte).
+- AD-Bean: keine, weil nur ein Selbsttest geändert wird.
+
+Usertest P-139 im Backlog des Reiselogbuchs (Testfälle im CHANGELOG des Reiselogbuchs 3.69.0).
+
 ## 5.11.0 – 12.12.2026
 
 AppDesign 5.11.0 · Designrichtlinie allgemein 5.11.0 · Zusammenarbeit allgemein 3.26.0 · Reiselogbuch 3.68.0 (Fassung 5.11.0)

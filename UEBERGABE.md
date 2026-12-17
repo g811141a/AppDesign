@@ -28,7 +28,7 @@ Die vorige Fassung dieser Datei (AppDesign 0040) steht im Git-Verlauf, Commit `9
 
 - **APD-135/B-3.3 Schritt 3:** Möglichkeit c (AD-Beans statt Prüfseite), Zuschnitt c1, Wortlaut freigegeben, gebaut.
   - Die AD-Beans sind `highlight`, `longpress` und `liveregion`.
-  - Dateien in `arbeit/`: `APD-135 0041 B-3.3 Schritt 3 Möglichkeiten.md`, `… Zuschnitt Beans.md`, `… Wortlaut Beans.md`.
+  - Dateien in `arbeit/`: die drei Dateien `APD-135 0041 …` (Möglichkeiten, Zuschnitt Beans, Wortlaut Beans).
 - **Wackler APD-167 bis APD-169:** zweites Thema derselben Version, Ursachen geklärt (Hilfsagent, `arbeit/APD-167 0041 Ursachen Wackler.md`).
   - **APD-167**, Möglichkeit 1: Die Prüfung erkennt gestockte Bilder. WebKit hält unter Last die Übergangs-Animation an.
   - **APD-168**, Möglichkeit a: echter kleiner Fehler, das Fenster glitt beim Drehen mit. `ui.js` ist behoben, die Drehprüfung hat zusätzlich 100 ms Zwischenphase. Zur Frage des Nutzers, warum jedes Bild gemessen wird: `arbeit/APD-168 0041 Warum jedes Bild beim Drehen.md` und `arbeit/Drehen 0041 bisherige Fehlerursachen.md`.

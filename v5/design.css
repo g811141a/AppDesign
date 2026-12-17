@@ -1,4 +1,4 @@
-/* AppDesign 5.11.0 · design.css – gemeinsame Gestaltung der iPad-Web-Apps von g811141a (Apple-like)
+/* AppDesign 5.12.0 · design.css – gemeinsame Gestaltung der iPad-Web-Apps von g811141a (Apple-like)
    Einbinden im <head> vor dem eigenen <style> der App:  <link rel="stylesheet" href="../AppDesign/fassung/X.Y.Z/design.css"> (feste Fassung, R-10.3)
    Farben als Variablen auf :root, Dunkelmodus über data-theme="dark" (setzt ui.js / applyTheme).
    Komponenten: Schaltflächen, Suchfeld, Kapsel, Eingabefelder, Datumsfelder, Kopfzeile, Seitenleiste,
@@ -6,7 +6,7 @@
    Options-Kapsel; seit 4.1.0 iPhone-Ansicht (html.phone: Seitenkopf, großer Titel, Liste, Kasten, untere Leiste). Regeln dazu: README - Designrichtlinie allgemein.md */
 /* Farben im Apple-Look: Hintergrund Hellgrau, Kästen weiß ohne Rand, schwebende Schaltflächen */
 :root {
-  --ad-version: "5.11.0";   /* R-10.3: Version der Bausteine, die App prüft sie beim Start */
+  --ad-version: "5.12.0";   /* R-10.3: Version der Bausteine, die App prüft sie beim Start */
   --bg: #f2f2f7;
   --card: #ffffff;
   --ink: #1c1c1e;
@@ -174,8 +174,8 @@ html.tastatur :is(button, a[href], summary, [role=slider], [role=switch], input[
   outline: 2px solid var(--accent); outline-offset: 2px; }
 html.tastatur .check.chip:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 html.tastatur .menu .mi:focus-visible { outline: none; background: var(--sel-bg); }
-/* R-1.8 (seit 4.35.0): Ansage-Bereich für VoiceOver (ui.js ansagen) – unsichtbar, aber vorgelesen */
-.ansage { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* R-1.8 (seit 4.35.0): Ansage-Bereich für VoiceOver (AD-Bean liveregion, seit 5.12.0) – unsichtbar, aber vorgelesen */
+.live-region { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Seit 4.2.0: Was im Vordergrund ist, bekommt jedes Wischen – die Seite dahinter bewegt sich nicht */
 html.locked, html.locked body { overflow: hidden; }
 html.locked .rolle { overflow: hidden; }   /* seit 4.27.0 (APD-28): auch der Rollbereich steht still, solange ein Fenster offen ist */
@@ -484,38 +484,38 @@ html.ts-ax .pop .btns, html.ts-ax .pop .tiles { flex-direction: column; }
    Schaltfläche hebt sich als helle Fläche mit Schatten und wird größer, 1,3-fach, höchstens aber 24 px breiter (--press-scale setzt ui.js aus
    der Breite); eine Leisten-Schaltfläche hebt sich über ihre Kapsel, neben dem Finger zu sehen wie Liquid Glass in iOS 26; Icon und Text
    bleiben kräftig (blass war am Gerät nicht zu sehen, P-88/1, P-118/1); gefüllte Schaltflächen (Hauptaktion, Löschen) behalten ihre Farbe;
-   senkt sich in 0,2 s (.beruehrt-aus setzt ui.js). Ausgenommen die Auswahl-Kapsel (15.12): blass (35 %), ihr Anheben regelt R-3.5.
+   senkt sich in 0,2 s (.highlight-fade setzt die AD-Bean highlight, seit 5.12.0). Ausgenommen die Auswahl-Kapsel (15.12): blass (35 %), ihr Anheben regelt R-3.5.
    Listen- und Tabellenzeile grau (--beruehrt), beim Loslassen in 0,15 s aus; gesperrte Schaltflächen zeigen nichts (ui.js).
    Lage und Ebene nur mit :where – eine Schaltfläche mit eigener Lage (absolute, fixed) oder Ebene behält sie */
-:where(button.beruehrt, button.beruehrt-aus):not(:is(.side-row, .irow, .mi, .cap .scroll button)) { position: relative; z-index: 3; }
-button.beruehrt:not(:is(.side-row, .irow, .mi, .cap .scroll button)) { opacity: 1; transform: scale(var(--press-scale, 1.3));
+:where(button.highlighted, button.highlight-fade):not(:is(.side-row, .irow, .mi, .cap .scroll button)) { position: relative; z-index: 3; }
+button.highlighted:not(:is(.side-row, .irow, .mi, .cap .scroll button)) { opacity: 1; transform: scale(var(--press-scale, 1.3));
   box-shadow: 0 6px 20px rgba(0,0,0,.22), 0 0 0 .5px rgba(0,0,0,.08); transition: transform .25s cubic-bezier(.2,.9,.3,1.25), box-shadow .2s; }
-button.beruehrt:not(:is(.side-row, .irow, .mi, .cap .scroll button, .primary, .danger)) { background: var(--heben); }
-button.beruehrt-aus:not(:is(.side-row, .irow, .mi, .cap .scroll button)) { transition: transform .2s, box-shadow .2s, background-color .2s, opacity .15s; }
-.cap .scroll button.beruehrt { opacity: .35; transition: none; }
-.cap .scroll button.beruehrt-aus { transition: opacity .15s; }
-:is(.side-row, .irow, .menu .mi, .box).beruehrt:not(.current), tr.beruehrt > :is(td, th) { background-color: var(--beruehrt) !important; transition: none; }
-:is(.side-row, .irow, .menu .mi, .box).beruehrt-aus, tr.beruehrt-aus > :is(td, th) { transition: opacity .15s, background-color .15s; }
-@media (prefers-reduced-motion: reduce) { button.beruehrt:not(:is(.side-row, .irow, .mi, .cap .scroll button)) { transform: none; transition: box-shadow .2s; } }
-/* R-3.5 Anheben (seit 4.48.0, APD-105): ein Eintrag mit eigener Aktion für langes Drücken hebt sich ab 0,15 s an – wächst, Schatten;
+button.highlighted:not(:is(.side-row, .irow, .mi, .cap .scroll button, .primary, .danger)) { background: var(--heben); }
+button.highlight-fade:not(:is(.side-row, .irow, .mi, .cap .scroll button)) { transition: transform .2s, box-shadow .2s, background-color .2s, opacity .15s; }
+.cap .scroll button.highlighted { opacity: .35; transition: none; }
+.cap .scroll button.highlight-fade { transition: opacity .15s; }
+:is(.side-row, .irow, .menu .mi, .box).highlighted:not(.current), tr.highlighted > :is(td, th) { background-color: var(--beruehrt) !important; transition: none; }
+:is(.side-row, .irow, .menu .mi, .box).highlight-fade, tr.highlight-fade > :is(td, th) { transition: opacity .15s, background-color .15s; }
+@media (prefers-reduced-motion: reduce) { button.highlighted:not(:is(.side-row, .irow, .mi, .cap .scroll button)) { transform: none; transition: box-shadow .2s; } }
+/* R-3.5 Anheben (seit 4.48.0, APD-105; seit 5.12.0 .lifted der AD-Bean longpress): ein Eintrag mit eigener Aktion für langes Drücken hebt sich ab 0,15 s an – wächst, Schatten;
    in der Kapsel (Smiley) wächst das Zeichen und wirft Schatten, damit nichts am Rand der Kapsel abgeschnitten wird */
-.hebt { position: relative; z-index: 2; transform: scale(1.03); box-shadow: 0 6px 18px rgba(0,0,0,.22) !important; opacity: 1 !important;
+.lifted { position: relative; z-index: 2; transform: scale(1.03); box-shadow: 0 6px 18px rgba(0,0,0,.22) !important; opacity: 1 !important;
   transition: transform .45s ease-out, box-shadow .45s; }
 /* Seit 4.48.1 (APD-106 Variante C, Muster arbeit/APD-106 Smiley Muster.html): in der Kapsel (Smiley) hebt sich das Zeichen auf einem hellen
-   Kreis mit Schatten als eigene Ebene über die Leiste (.schwebt, setzt ui.js) – die Kapsel schneidet nichts ab; der drop-shadow am Emoji war
+   Kreis mit Schatten als eigene Ebene über die Leiste (.lift-layer, setzt die AD-Bean longpress) – die Kapsel schneidet nichts ab; der drop-shadow am Emoji war
    am Gerät nicht zu sehen (Messung 01.11.2026) */
-.cap .scroll button.hebt { transform: none; box-shadow: none !important; filter: none; }
-.schwebt { position: fixed; z-index: 60; pointer-events: none; display: grid; place-items: center; border-radius: 50%; background: #fff;
+.cap .scroll button.lifted { transform: none; box-shadow: none !important; filter: none; }
+.lift-layer { position: fixed; z-index: 60; pointer-events: none; display: grid; place-items: center; border-radius: 50%; background: #fff;
   box-shadow: 0 8px 20px rgba(0,0,0,.25), 0 1px 3px rgba(0,0,0,.15), 0 0 0 .5px rgba(0,0,0,.06); transform: scale(1); opacity: 1;
   transition: transform .35s cubic-bezier(.2,.9,.3,1.2), opacity .15s; -webkit-user-select: none; user-select: none; }
-.schwebt.hoch { transform: scale(1.3); }
-.schwebt.weg { opacity: 0; transform: scale(1); }
-@media (prefers-reduced-motion: reduce) { .hebt, .cap .scroll button.hebt, .schwebt, .schwebt.hoch { transform: none; transition: opacity .15s; } }
+.lift-layer.up { transform: scale(1.3); }
+.lift-layer.gone { opacity: 0; transform: scale(1); }
+@media (prefers-reduced-motion: reduce) { .lifted, .cap .scroll button.lifted, .lift-layer, .lift-layer.up { transform: none; transition: opacity .15s; } }
 /* R-3.6 (seit 4.48.1, APD-106): Safaris eigene Antipp-Markierung ist aus (das Grau beim Berühren war sie, Messung 01.11.2026); langes
-   Drücken auf antippbare Zeilen, Kacheln, Leisten und die Smiley-Leiste markiert keinen Text und zeigt keine Lupe (.tippziel setzt ui.js
+   Drücken auf antippbare Zeilen, Kacheln, Leisten und die Smiley-Leiste markiert keinen Text und zeigt keine Lupe (.tap-target setzt die AD-Bean highlight
    beim Berühren jeder Zeile mit eigener Aktion) */
 html, html * { -webkit-tap-highlight-color: transparent; }
-:is(.side-row, .irow, .menu .mi, #app [data-day], .tippziel, .cap, .emoji-row, .chips, .weiter) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+:is(.side-row, .irow, .menu .mi, #app [data-day], .tap-target, .cap, .emoji-row, .chips, .weiter) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 /* R-2.6 (seit 4.48.0, APD-104 Variante A): Großanzeige ab AX1 – Icon und Name der Leisten-Schaltfläche groß in der Mitte (setzt ui.js), wächst
    mit der Textgröße, bleibt ganz auf dem Bildschirm; nur zu sehen (aria-hidden) */
 .grossanzeige { position: fixed; z-index: 50; box-sizing: border-box; min-width: min(180px, calc(100vw - 48px)); max-width: calc(100vw - 48px);

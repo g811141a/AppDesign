@@ -14,6 +14,16 @@
 //        einen an, ‚Neu anlegen‘ liest den Schlüssel wie beim Start (4 Einträge), der Satz zum Speicher (noteItem) steht da; AD.storage bleibt die des Katalogs
 //   APD-142/T-22 (seit 5.11.0): AD-Bean backup unter ‚Ausprobieren‘ (3 Einträge) – Kachel und Mehr-Menü (menuItems), ‚Backup erstellen‘ in der Kachel → Fenster
 //        ‚Backup‘ mit ✅, Kachel weg, Fokus auf ‚Mehr‘, change; ‚Backup laden‘ → Abfrage → Abgleichen → load – merge; ‚Kachel zurück‘; Erinnerung mit ‚Backup erstellen‘
+//   APD-135/T-2 bis APD-135/T-8, APD-135/T-16 (seit 5.12.0, APD-135/B-3.3 Schritt 3; Testfall-Liste arbeit/APD-135 0041 B-3.3 Schritt 3 Möglichkeiten.md und … Zuschnitt Beans.md):
+//        AD-Beans highlight, longpress und liveregion unter ‚Ausprobieren‘, iPad quer und iPhone hoch, nach jedem Schritt die Grundregeln (Z-3) –
+//        APD-135/T-2 Schaltfläche hebt sich sofort, Loslassen blendet aus (checkBeruehren knopf) · APD-135/T-3 Zeile im Rollbereich erst nach dem Verzug grau, Rollen bzw.
+//        20 px Wegziehen heben es auf (zeile, rollen) · APD-135/T-4 gesperrte Schaltfläche zeigt nichts · APD-135/T-5 langes Drücken auf eine Kachel: ab 0,15 s angehoben,
+//        nach 0,6 s Kontextmenü, Wegziehen senkt sie (checkLangDruecken, checkAnheben), nach disconnect() kein Kontextmenü · APD-135/T-6 ‚Bewegung reduzieren‘: nur
+//        Schatten (checkAnheben) · APD-135/T-7 Klicksperre: 30 px über die Wischfläche (clickLock) bzw. eine Zeile (cancel) gewischt – der Klick wie in Safari danach
+//        löst nichts aus, Antippen gleich danach genau einmal; click(element) kommt trotz Sperre an · APD-135/T-8 Ansage wörtlich im Ansage-Bereich .live-region
+//        (aria-live polite), derselbe Text wird geleert und neu gesetzt, delay wartet, eine neue Ansage ersetzt eine wartende, im Hinweisfenster dort.
+//        Gegenproben APD-135/T-9 (GEGENPROBEN_KATALOG, lauf.mjs --gegenprobe katalog): je ein eingeschleuster Fehler in ui.js für Berühren, Langes
+//        Drücken, Klicksperre und Ansage – genau sein Testfall wird rot; mit Gegenprobe prüft der Katalog nur diese 3 Beans in iPad quer.
 //   Z-4: lädt vN/ui.js und vN/design.css des Arbeitsstands; AD.AD_VERSION = --ad-version = AD_VERSION in vN/ui.js; Versionszeile im Mehr-Menü nennt AD_VERSION
 // Die Liste ↔ katalog/ (Z-1, Gegenprobe Z-5) prüft checkBeans (doku.mjs, checkKatalog).
 // Seit 5.0.0 (APD-149) mit Teilen: teil 'presentation' prüft die AD-Beans presentation und commands an ihrer Vorführung im Katalog (tests/presentation.mjs,
@@ -24,11 +34,92 @@ import { readFileSync } from 'node:fs';
 import { pruefung } from './pruefe.mjs';
 import { createCheck } from './hig.mjs';
 import { safariHalten } from './safari.mjs';
-import { checkBeruehren } from './ablauf.mjs';
+import { checkBeruehren, checkLangDruecken, checkAnheben, wischKlick, ansage, finger } from './ablauf.mjs';
 import { arbeitsOrdner } from './version.mjs';
 import { presentation } from './presentation.mjs';
 
 const ORDNER = new URL(import.meta.url.includes('/fassung/') ? '../../../' : '../', import.meta.url), V = arbeitsOrdner(ORDNER);
+
+// Gegenproben APD-135/T-9 (seit 5.12.0): je ein eingeschleuster Fehler in vN/ui.js – genau die Meldung seines Testfalls muss rot werden (lauf.mjs --gegenprobe katalog);
+// jede Stelle steht genau einmal im Arbeitsstand (doku.mjs, checkGegenproben)
+export const GEGENPROBEN_KATALOG = {
+  beruehren: { was: 'APD-135/T-2: Berühren setzt .highlighted nicht', ersetze: [["el.classList.remove('highlight-fade'); el.classList.add('highlighted');", "el.classList.remove('highlight-fade');"]],
+    zeichen: /APD-135\/T-2 highlight: R-3\.6 B-1/ },
+  langdruecken: { was: 'APD-135/T-5: langes Drücken bricht beim Wandern nicht ab', ersetze: [['  hoere(\'pointermove\', e => { if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > allowableMovement) stop(); });\n', '']],
+    zeichen: /APD-135\/T-5 longpress: R-3\.5 L1/ },
+  klicksperre: { was: 'APD-135/T-7: die Sperre (clickLock) verbraucht keinen Klick', ersetze: [['take() { if (klickEigen || performance.now() >= bis) return false;', 'take() { if (klickEigen || true) return false;']],
+    zeichen: /APD-135\/T-7 highlight: clickLock/ },
+  ansage: { was: 'APD-135/T-8: announce setzt den Text nicht', ersetze: [['ansageUhr = setTimeout(() => { ansageBereich().textContent = text; }, 50);', 'ansageUhr = setTimeout(() => {}, 50);']],
+    zeichen: /APD-135\/T-8 liveregion: ‚Jetzt ansagen‘/ },
+};
+const gpKatalog = () => (process.env.PRUEF_GEGENPROBE || '').match(/^katalog:(\w+)$/)?.[1] || '';
+
+// APD-135/T-2 bis T-4, T-7 (seit 5.12.0): ‚Ausprobieren‘ der AD-Bean highlight (katalog/highlight.js: #bkHlKnopf, #bkHlAus, #bkHlListe [data-z], #bkHlWisch, #bkHlEigen)
+async function highlightAusprobieren(t, p) {
+  const E = (was, ist, soll, regel = 'R-3.6') => t.ist(was, ist, soll, regel);
+  const mitte = async sel => { await p.evaluate(s => document.querySelector(s)?.scrollIntoView({ block: 'center' }), sel); await p.waitForTimeout(300); };
+  await t.schritt(p, 'highlight: Schaltfläche berühren (APD-135/T-2)', async () => { await mitte('#bkHlKnopf'); t.liste(await checkBeruehren(p, { knopf: '#bkHlKnopf', where: 'APD-135/T-2 highlight' })); });
+  await t.schritt(p, 'highlight: Zeile im Rollbereich berühren (APD-135/T-3)', async () => { await mitte('#bkHlListe');
+    t.liste(await checkBeruehren(p, { zeile: '#bkHlListe [data-z="2"]', rollen: '#bkHlListe', where: 'APD-135/T-3 highlight' })); });
+  await t.schritt(p, 'highlight: gesperrte Schaltfläche (APD-135/T-4)', async () => { await mitte('#bkHlAus'); t.liste(await checkBeruehren(p, { gesperrt: '#bkHlAus', where: 'APD-135/T-4 highlight' })); });
+  // APD-135/T-7: wischen wie Safari (der Klick kommt KLICK_NACH ms nach dem Loslassen), danach kurz antippen – nach links (nach rechts ist am iPhone Zurückwischen)
+  let w;
+  await t.schritt(p, 'highlight: über die Wischfläche wischen (APD-135/T-7)', async () => { await mitte('#bkHlWisch'); w = await wischKlick(p, '#bkHlWisch', [[-10, 0], [-20, 0], [-30, 0]], { tipp: true }); });
+  E('APD-135/T-7 highlight: clickLock – 30 px gewischt, Klick danach gesperrt; Antippen gleich danach genau einmal', [w.wisch, w.tipp], [0, 1]);
+  await t.schritt(p, 'highlight: über eine Zeile wischen (APD-135/T-7)', async () => { await mitte('#bkHlListe'); w = await wischKlick(p, '#bkHlListe [data-z="3"]', [[-10, 0], [-20, 0], [-30, 0]], { tipp: true }); });
+  E('APD-135/T-7 highlight: cancel – 30 px über eine Zeile gewischt, Klick danach gesperrt; Antippen gleich danach genau einmal', [w.wisch, w.tipp], [0, 1]);
+  const eigen = await p.evaluate(() => { const z = document.querySelector('#bkHlWisch'); let n = 0; const h = () => n++; z.addEventListener('click', h);
+    document.querySelector('#bkHlEigen').click(); z.removeEventListener('click', h); return n; });
+  E('APD-135/T-7 highlight: clickLock – click(element) kommt trotz Sperre an', eigen, 1);
+  E('APD-135/T-2 highlight: current ohne Finger', await p.evaluate(() => AD.highlight.current), null);
+}
+
+// APD-135/T-5, APD-135/T-6 (seit 5.12.0): ‚Ausprobieren‘ der AD-Bean longpress (katalog/longpress.js: Kacheln #bkLp1 bis #bkLp3, #bkLpAb)
+async function longpressAusprobieren(t, p) {
+  const mitte = async sel => { await p.evaluate(s => document.querySelector(s)?.scrollIntoView({ block: 'center' }), sel); await p.waitForTimeout(300); };
+  const where = 'APD-135/T-5 longpress';
+  await t.schritt(p, 'longpress: langes Drücken und Wegziehen (APD-135/T-5)', async () => { await mitte('#bkLp1');
+    t.liste(await checkLangDruecken(p, { sel: '#bkLp1', frage: '.menu', where }));
+    for (let i = 0; i < 3 && await p.locator('.menu').count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
+    t.liste(await checkAnheben(p, { sel: '#bkLp1', frage: '.menu', where })); });
+  await t.schritt(p, 'longpress: ‚Bewegung reduzieren‘ (APD-135/T-6)', async () => { await p.emulateMedia({ reducedMotion: 'reduce' });
+    try { t.liste(await checkAnheben(p, { sel: '#bkLp2', frage: '.menu', where: 'APD-135/T-6 longpress' })); } finally { await p.emulateMedia({ reducedMotion: null }); } });
+  for (let i = 0; i < 3 && await p.locator('.menu').count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
+  await t.schritt(p, 'longpress: Kachel 3 abmelden (disconnect)', async () => { await mitte('#bkLpAb'); await p.click('#bkLpAb'); await p.waitForTimeout(200); });
+  const r = await finger(p, '#bkLp3', [['warte', 750], ['merke', 'lang']]);
+  t.wahr('APD-135/T-5 longpress: nach disconnect() kein Anheben und kein Kontextmenü', !r.gemerkt?.lang.frage && !r.gemerkt?.lang.lifted, 'R-3.5');
+  for (let i = 0; i < 2 && await p.locator('.menu').count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
+}
+
+// APD-135/T-8 (seit 5.12.0): ‚Ausprobieren‘ der AD-Bean liveregion (katalog/liveregion.js: #bkLrJetzt, #bkLrPause, #bkLrFenster)
+async function liveregionAusprobieren(t, p) {
+  const E = (was, ist, soll) => t.ist(`APD-135/T-8 liveregion: ${was}`, ist, soll, 'R-1.8');
+  const tippe = (sel, was) => t.schritt(p, `liveregion: ${was}`, async () => { await p.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center' }), sel); await p.click(sel); });
+  // Verlauf des Ansage-Bereichs der Seite (MutationObserver): jeder neue Text
+  const mitschreiben = () => p.evaluate(() => { window.__lr = []; window.__lrObs?.disconnect();
+    const a = document.body.querySelector(':scope > .live-region'); if (!a) return;
+    const o = window.__lrObs = new MutationObserver(() => window.__lr.push(a.textContent));
+    o.observe(a, { subtree: true, childList: true, characterData: true }); });
+  const verlauf = () => p.evaluate(() => window.__lr || []);
+  await mitschreiben();
+  await tippe('#bkLrJetzt', '‚Jetzt ansagen‘');
+  E('‚Jetzt ansagen‘ – Text im Ansage-Bereich', await ansage(p, 300), 'Drei Treffer');
+  E('Ansage-Bereich höflich (aria-live polite, .live-region)', await p.evaluate(() => document.body.querySelector(':scope > .live-region')?.getAttribute('aria-live') ?? null), 'polite');
+  await mitschreiben();
+  await tippe('#bkLrJetzt', '‚Jetzt ansagen‘ noch einmal');
+  await p.waitForTimeout(300);
+  E('derselbe Text noch einmal – erst geleert, dann neu gesetzt', (await verlauf()).filter((x, i, a) => x !== a[i - 1]), ['', 'Drei Treffer']);
+  await tippe('#bkLrPause', '‚Nach 0,7 s ansagen‘');
+  E('delay 700 – nach 0,3 s noch der alte Text', await ansage(p, 300), 'Drei Treffer');
+  E('delay 700 – nach 1,5 s der neue Text', await ansage(p, 1200), 'Zwei Treffer');
+  await tippe('#bkLrPause', '‚Nach 0,7 s ansagen‘, gleich danach ‚Jetzt ansagen‘');
+  await p.click('#bkLrJetzt');
+  E('eine neue Ansage ersetzt eine wartende', await ansage(p, 1500), 'Drei Treffer');
+  await tippe('#bkLrFenster', '‚Im Hinweisfenster ansagen‘');
+  E('im offenen Hinweisfenster – Ansage-Bereich im Fenster', await ansage(p, 400), 'Im Hinweisfenster angesagt');
+  for (let i = 0; i < 3 && await p.locator('#msg[open]').count(); i++) { await p.click('#msg [data-x]').catch(() => p.keyboard.press('Escape')); await p.waitForTimeout(300); }
+  await p.evaluate(() => window.__lrObs?.disconnect());
+}
 
 // APD-142/Q-10 (seit 5.6.0): ‚Ausprobieren‘ der AD-Bean searchfield (katalog/searchfield.js: ids mit prefix bk bzw. bkl)
 async function searchfieldAusprobieren(t, p) {
@@ -169,11 +260,18 @@ export async function katalog(pw, { out, teil = '' } = {}) {
   if (teil) { console.log(`✗ R-1.13 bean-katalog: unbekannter Teil ‚${teil}‘ (presentation oder ohne)`); process.exit(1); }
   const t = pruefung('bean-katalog', pw, { hig: createCheck(), out });
   const url = new URL('katalog/index.html', ORDNER).href;
+  // Gegenprobe APD-135/T-9 (seit 5.12.0): vN/ui.js mit eingeschleustem Fehler; eine Stelle, die nicht genau einmal vorkommt, ist ein Fehler
+  const gpName = gpKatalog(), gp = gpName ? GEGENPROBEN_KATALOG[gpName] : null;
+  if (gpName && !gp) t.fehler('R-1.13', `unbekannte Gegenprobe ‚${gpName}‘`);
+  const ersetzt = gp && (() => { let text = readFileSync(new URL(`${V}/ui.js`, ORDNER), 'utf8');
+    for (const [alt, neu] of gp.ersetze) { if (text.split(alt).length !== 2) t.fehler('R-1.13', `Gegenprobe ${gpName}: Stelle nicht genau einmal in ${V}/ui.js`); text = text.replace(alt, neu); }
+    return text; })();
   const ver = readFileSync(new URL(`${V}/ui.js`, ORDNER), 'utf8').match(/const AD_VERSION = '([\d.]+)'/)?.[1];
   const b = await t.browser();
-  for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch', 'iPhone quer']) {
+  for (const ansicht of gp ? ['iPad quer'] : ['iPad quer', 'iPad hoch', 'iPhone hoch', 'iPhone quer']) {
     const phone = ansicht.startsWith('iPhone');
     const p = await t.seite(b, ansicht);
+    if (ersetzt) await p.route(new RegExp(`/${V}/ui\\.js(\\?.*)?$`), r => r.fulfill({ body: ersetzt, contentType: 'text/javascript' }));
     p.on('console', m => { if (m.type() === 'error') t.fehler('R-1.13', `Z-2 Konsolenfehler: ${m.text().split('\n')[0]}`); });
     await t.schritt(p, 'Katalog öffnen', async () => { await p.goto(url); await p.waitForFunction(() => window.__katalog); await p.waitForTimeout(400); });
     // Z-4: Arbeitsstand vN
@@ -188,7 +286,7 @@ export async function katalog(pw, { out, teil = '' } = {}) {
     t.ist('Z-4 Versionszeile', await p.evaluate(() => document.querySelector('.menu')?.textContent || ''), new RegExp(`AppDesign ${ver.replace(/\./g, '\\.')}`), 'R-1.13');
     await t.schritt(p, 'Mehr-Menü schließen', () => p.keyboard.press('Escape'));
     // Z-2: jede Bean öffnen
-    for (const kennung of v.beans) {
+    for (const kennung of gp ? v.beans.filter(k => ['highlight', 'longpress', 'liveregion'].includes(k)) : v.beans) {
       await t.schritt(p, `Bean ${kennung} öffnen`, async () => {
         if (phone && !(await p.evaluate(() => side.classList.contains('page') && !side.hidden))) { await p.evaluate(() => AD.navPop()); await p.waitForTimeout(900); }
         await p.click(`#side [data-bean="${kennung}"]`); await p.waitForTimeout(900);
@@ -218,6 +316,12 @@ export async function katalog(pw, { out, teil = '' } = {}) {
         const h = await safariHalten(p, `#bkProbe [data-pruef-halten="${i}"]`);
         const name = await p.evaluate(i => document.querySelector(`#bkProbe [data-pruef-halten="${i}"]`)?.textContent.trim().slice(0, 40) || 'Icon', i);
         if (h.markiert || h.callout) t.fehler('R-1.15', `Z-6 ${kennung}: langes Drücken auf ‚${name}‘ würde in Safari ${[h.markiert && 'Text markieren (Lupe)', h.callout && 'das Callout zeigen'].filter(Boolean).join(' und ')}`);
+      }
+      // seit 5.12.0 (APD-135/T-2 bis T-8): iPad quer und iPhone hoch; bricht ein Schritt ab, bleibt es eine Meldung und die übrigen Beans werden noch geprüft
+      const bedienung = { highlight: highlightAusprobieren, longpress: longpressAusprobieren, liveregion: liveregionAusprobieren }[kennung];
+      if (bedienung && ['iPad quer', 'iPhone hoch'].includes(ansicht)) {
+        await bedienung(t, p).catch(e => t.fehler('R-1.13', `APD-135 ${kennung}: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+        for (let i = 0; i < 3 && await p.locator('.menu, .pop, #msg[open]').count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
       }
       if (kennung === 'searchfield') await searchfieldAusprobieren(t, p);
       if (kennung === 'scrollanchor') await scrollanchorAusprobieren(t, p);   // seit 5.10.0 (APD-142/T-1)

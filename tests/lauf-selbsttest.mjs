@@ -208,15 +208,21 @@ pruefe(rc === 0 && folge6.filter(f => f.startsWith('schnittstelle-regeln')).join
 // PRUEF_GEGENPROBE=pruefseite:<fall>; rot zählt nur mit der Meldung des Bausteins. Schein-Prüfung meldet den Baustein des Falls (außer ‚abgleich‘ in
 // der falschen Fassung); ein Teil ohne eingeschleusten Fehler bricht ab.
 const { GEGENPROBEN_PRUEFSEITE } = await import('./pruefseite.mjs');
-const bausteine = Object.fromEntries(Object.entries(GEGENPROBEN_PRUEFSEITE.werte).map(([f, g]) => [f, g.baustein]));
+// seit 5.12.0: Fälle mit eigenem Zeichen (seit 5.10.0 drehen, seit 5.11.0 speicher, geraet) melden ein Beispiel, das ihr Zeichen trifft; jedes Beispiel
+// muss sein Zeichen treffen, ein neuer Fall mit eigenem Zeichen ohne Beispiel macht diesen Selbsttest rot
+const BEISPIEL = { drehen: 'R-8.1 Drehen: APD-142/T-10 Vorlage, Liste gerollt – eingeschleust', speicher: 'APD-142/T-32 Speicher: Speichern fehlgeschlagen fehlt – eingeschleust',
+  geraet: 'APD-142/T-27 nach dem Laden – eingeschleust' };
+const bausteine = Object.fromEntries(Object.entries(GEGENPROBEN_PRUEFSEITE.werte).map(([f, g]) => [f, BEISPIEL[f] ?? `R-9.3 ${g.baustein}: eingeschleust`]));
+pruefe(Object.entries(GEGENPROBEN_PRUEFSEITE.werte).every(([f, g]) => g.zeichen.test(bausteine[f])),
+  `APD-135/E-15 Beispielmeldung trifft das Zeichen nicht: ${Object.entries(GEGENPROBEN_PRUEFSEITE.werte).filter(([f, g]) => !g.zeichen.test(bausteine[f])).map(([f]) => f).join(', ')}`);
 const scheinSeite = falsch => writeFileSync(join(dir, 'tests', 'bausteine-pruefseite.mjs'), `const b = ${JSON.stringify(bausteine)}, f = (process.env.PRUEF_GEGENPROBE || '').split(':')[1];
 if (process.env.PRUEF_TEIL !== 'werte' || !b[f]) { console.log('✗ falscher Aufruf ' + process.env.PRUEF_TEIL + ' ' + process.env.PRUEF_GEGENPROBE); process.exit(1); }
-console.log(${falsch ? `f === 'abgleich' ? '✗ R-1.1 Anderes: x' : ` : ''}'✗ R-9.3 ' + b[f] + ': eingeschleust'); process.exit(1);`);
+console.log(${falsch ? `f === 'abgleich' ? '✗ R-1.1 Anderes: x' : ` : ''}'✗ ' + b[f]); process.exit(1);`);
 scheinSeite(false);
 const nFaelle = Object.keys(bausteine).length;
 [rc, out] = await mitschreiben(() => lauf({ dir: url, pw, tests: ['schnell', { name: 'bausteine-pruefseite', teile: { werte: {} } }], argv: ['--browser', 'chromium', '--gegenprobe', 'pruefseite'] }));
-pruefe(rc === 0 && nFaelle === 10 && (out.match(/✗ bausteine-pruefseite \(werte: /g) || []).length === 10 && !/schnell/.test(out) && new RegExp(`Gegenprobe der Prüfseite: alle ${nFaelle} Läufe wurden rot`).test(out),
-  `APD-135/E-15 Gegenprobe der Prüfseite (10 Fälle – seit 4.66.0 mit subat und iconname, APD-136/V-3, V-5): Rückgabewert ${rc}\n${out}`);
+pruefe(rc === 0 && nFaelle >= 10 && (out.match(/✗ bausteine-pruefseite \(werte: /g) || []).length === nFaelle && !/schnell/.test(out) && new RegExp(`Gegenprobe der Prüfseite: alle ${nFaelle} Läufe wurden rot`).test(out),
+  `APD-135/E-15 Gegenprobe der Prüfseite (je Fall ein roter Lauf, mindestens 10 – seit 4.66.0 mit subat und iconname, APD-136/V-3, V-5; seit 5.12.0 Zahl aus GEGENPROBEN_PRUEFSEITE statt fest 10): Rückgabewert ${rc}\n${out}`);
 scheinSeite(true);
 [rc, out] = await mitschreiben(() => lauf({ dir: url, pw, tests: [{ name: 'bausteine-pruefseite', teile: { werte: {} } }], argv: ['--browser', 'chromium', '--gegenprobe', 'pruefseite'] }));
 pruefe(rc === 1 && /meldeten die Gegenprobe nicht.*bausteine-pruefseite \(werte: Abgleich/.test(out), `APD-135/E-15 falsche Meldung zählt nicht als rot: Rückgabewert ${rc}\n${out}`);

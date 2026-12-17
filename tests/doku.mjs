@@ -621,6 +621,8 @@ export function checkSchema(appDir, app, gp = (process.env.PRUEF_GEGENPROBE || '
 export const SPERRLISTE = new Set(['offen', 'zu', 'zeigen', 'schliessen', 'oeffnen', 'entfernen', 'kachel', 'kacheln', 'aktion', 'aktionen', 'masse', 'breite',
   'breit', 'hinweis', 'gedrueckt', 'anker', 'quelle', 'kurz', 'rot', 'fenster', 'liste', 'eintrag', 'kapsel', 'wort', 'umbruch', 'traeger', 'fabrik',
   'anlegen', 'nach', 'dateiname', 'halten', 'frei', 'lesen', 'setzen', 'satz', 'knopf', 'knoepfe', 'kopf', 'titel', 'gehalten', 'quellen']);
+// Anlegen eines Dienstes, den ui.js selbst einmal anlegt (seit 5.12.0, APD-135/B-3.3 Schritt 3: highlight, liveregion) – in der Liste mit Backticks, im Katalog ohne
+const EINE_BEAN_DER_SEITE = /legt die eine Bean der Seite an \(`?AD\.([a-z]\w*)`?\)/;
 // Text ohne Klammern, auch ineinander geschachtelte (seit 5.6.0, APD-142: ‚`sourceItem` (`''`, … nach `dismiss()` …)‘ – vorher blieb nach `()` der Rest
 // der äußeren Klammer stehen und `dismiss` zählte als Eigenschaft)
 const ohneKlammern = s => { let t = String(s ?? ''); for (let v = t.replace(/\([^()]*\)/g, ''); v !== t; v = t.replace(/\([^()]*\)/g, '')) t = v; return t; };
@@ -665,7 +667,14 @@ export function checkBeans(appDir, app) {
   for (const f of createList) if (f.datei === 'serviceworker.js' && !zeilen.some(z => gleich(f.name, z.kennung))) E(`APD-142/S-7 ${f.name} in serviceworker.js steht nicht in der Liste der AD-Beans`);
   for (const { kennung, spalten } of zeilen) {
     const f = createList.find(x => gleich(x.name, kennung)), create = f?.name || `create${gross(kennung)}`;
-    if (!spalten[1]?.includes(create)) E(`W-72 ${kennung}: Anlegen in der Liste ‚${spalten[1]}‘ statt ${create}(…)`);
+    // seit 5.12.0 (APD-135/B-3.3 Schritt 3, APD-135/T-11): ein Dienst, den ui.js selbst einmal anlegt, steht als ‚ui.js legt die eine Bean der Seite an
+    // (`AD.<kennung>`)‘ in der Liste (highlight, liveregion) – dann steht in ui.js const <kennung> = create<Kennung>(…) und AD.<kennung> (get)
+    const seite = EINE_BEAN_DER_SEITE.exec(spalten[1] || '')?.[1];
+    if (seite) {
+      if (seite !== kennung) E(`W-72 ${kennung}: Anlegen in der Liste nennt AD.${seite} statt AD.${kennung}`);
+      else if (f && f.datei === 'ui.js' && !(new RegExp(`\\nconst ${kennung} = ${create}\\(`).test(ui) && new RegExp(`\\bget ${kennung}\\(\\) \\{ return ${kennung}; \\}`).test(ui)))
+        E(`W-72 ${kennung}: ‚ui.js legt die eine Bean der Seite an‘ – in ui.js fehlt const ${kennung} = ${create}(…) bzw. AD.${kennung}`);
+    } else if (!spalten[1]?.includes(create)) E(`W-72 ${kennung}: Anlegen in der Liste ‚${spalten[1]}‘ statt ${create}(…)`);
     if (!f) { E(`W-72 ${kennung}: ${create} fehlt in ui.js${swBeans ? ' und serviceworker.js' : ''}`); continue; }
     // W-95 (seit 4.60.2, P-108/M-12): die Eigenschaften der Liste (ohne Klammern) = die Parameter von Anlegen ({ … } im Kopf der Funktion)
     // seit 5.0.0 (APD-149): auch ohne ersten Parameter (createCommands({ presentation, context }))
@@ -730,6 +739,10 @@ export function checkKatalog(appDir) {
   if (gp) dateien = dateien.filter(f => f !== `${zeilen[0].kennung}.js`);
   // seit 5.0.0 (APD-145, R-1.13): Anlegen heißt AD.create<Kennung>(…) – der Name nach AD. zählt
   const namen = s => [...String(s).matchAll(/`?(?:AD\.)?([A-Za-z]\w*)/g)].map(m => m[1]);
+  // seit 5.12.0 (APD-135/B-3.3 Schritt 3): in der Liste zählen nur Namen in Backticks – ‚`clickLock()` → Sperre `{ begin(), … }`‘ (highlight) nennt ein Wort
+  // außerhalb der Backticks und ein Objekt; im Katalog stehen die Namen ohne Backticks. Anlegen eines Dienstes der Seite: der Name nach AD. (EINE_BEAN_DER_SEITE)
+  const namenListe = s => [...String(s).matchAll(/`(?:AD\.)?([A-Za-z]\w*)/g)].map(m => m[1]);
+  const anlegen = (s, n) => EINE_BEAN_DER_SEITE.exec(String(s))?.[1] || n(s)[0];
   const liste = (a, i = 0) => (a || []).map(x => namen(Array.isArray(x) ? x[i] : x)[0]).filter(Boolean).sort().join(', ');
   const nummern = s => [...String(s).matchAll(/R-\d+\.\d+/g)].map(m => m[0]).sort().join(', ');
   const beans = new Map();
@@ -748,11 +761,11 @@ export function checkKatalog(appDir) {
     const b = beans.get(kennung);
     if (!b) { E(`${kennung}: katalog/${kennung}.js fehlt`); continue; }
     if (!index.includes(`<script src="${kennung}.js"></script>`)) E(`${kennung}: katalog/index.html lädt ${kennung}.js nicht`);
-    const soll = { Bereich: [spalten[0], b.area], Anlegen: [namen(spalten[1])[0], namen(b.create)[0]],
-      Eigenschaften: [namen(ohneKlammern(spalten[2])).sort().join(', '), liste(b.properties)],
-      'Nur lesen': [namen(ohneKlammern(spalten[3])).sort().join(', '), liste(b.readOnly)],   // seit 5.5.0 mit Klammern wie Eigenschaften (serviceworker: `timeout` (3000 ms))
-      Methoden: [namen(ohneKlammern(spalten[4])).sort().join(', '), liste(b.methods)],
-      Ereignisse: [namen(ohneKlammern(spalten[5])).sort().join(', '), liste(b.events)],   // seit 5.11.0 mit Klammern wie Eigenschaften (backup: `load` (`{ choice }`))
+    const soll = { Bereich: [spalten[0], b.area], Anlegen: [anlegen(spalten[1], namenListe), anlegen(b.create, namen)],
+      Eigenschaften: [namenListe(ohneKlammern(spalten[2])).sort().join(', '), liste(b.properties)],
+      'Nur lesen': [namenListe(ohneKlammern(spalten[3])).sort().join(', '), liste(b.readOnly)],   // seit 5.5.0 mit Klammern wie Eigenschaften (serviceworker: `timeout` (3000 ms))
+      Methoden: [namenListe(ohneKlammern(spalten[4])).sort().join(', '), liste(b.methods)],
+      Ereignisse: [namenListe(ohneKlammern(spalten[5])).sort().join(', '), liste(b.events)],   // seit 5.11.0 mit Klammern wie Eigenschaften (backup: `load` (`{ choice }`))
       Regeln: [nummern(spalten[6]), nummern((b.rules || []).map(r => r[0]).join(' '))] };
     for (const [was, [l, k]] of Object.entries(soll)) if (l !== k) E(`${kennung}: ${was} im Katalog ‚${k || '–'}‘ – in der Liste ‚${l || '–'}‘`);
   }
@@ -819,12 +832,12 @@ function checkDrafts(appDir, { ad, kat, index, listed, built }) {
 // design.css ersetzt, steht genau einmal im Arbeitsstand (arbeitsOrdner, z. B. v5/) – eine Umbenennung macht eine Gegenprobe sonst still unbrauchbar
 // (sie bricht mit ‚Stelle nicht gefunden‘ ab, statt rot zu werden; Aufgefallen Punkt 2 in 0168: wischen:W-97). Tabellen: WISCH_GEGENPROBEN,
 // ZULETZT_GEGENPROBEN, SUCHE_GEGENPROBEN (seit 5.6.0, APD-142/Q-13), FENSTER_GEGENPROBEN, GLEITEN_456 (ablauf.mjs), ROTATE_COUNTERCHECKS (hig.mjs), GEGENPROBEN_PRESENTATION (presentation.mjs),
-// GEGENPROBEN_PRUEFSEITE (pruefseite.mjs) und die Zeile der Gegenprobe schnittstelle:fehlt (schnittstelle.mjs). Gegenproben, die ihren Fehler im Code
+// GEGENPROBEN_PRUEFSEITE (pruefseite.mjs), GEGENPROBEN_KATALOG (seit 5.12.0, APD-135/T-9, katalog.mjs) und die Zeile der Gegenprobe schnittstelle:fehlt (schnittstelle.mjs). Gegenproben, die ihren Fehler im Code
 // der Prüfung bzw. der App einbauen (abgleich:23, beans:entwurf, schnittstelle:global …), haben keine Stelle im Arbeitsstand. Läuft im Vorlauf
 // (doku-regeln der App). Gegenprobe: PRUEF_GEGENPROBE=schema:APD-153/T-2 benennt die Stelle von wischen:W-97 um (lauf.mjs --gegenprobe schema).
 export async function checkGegenproben(appDir, gp = process.env.PRUEF_GEGENPROBE === 'schema:APD-153/T-2') {
   const errors = [], ad = new URL('../AppDesign/', appDir), V = arbeitsOrdner(ad);
-  const [ablauf, hig, presentation, pruefseite, schnittstelle, version] = await Promise.all(['./ablauf.mjs', './hig.mjs', './presentation.mjs', './pruefseite.mjs', './schnittstelle.mjs', './version.mjs'].map(m => import(m)));
+  const [ablauf, hig, presentation, pruefseite, schnittstelle, version, katalog] = await Promise.all(['./ablauf.mjs', './hig.mjs', './presentation.mjs', './pruefseite.mjs', './schnittstelle.mjs', './version.mjs', './katalog.mjs'].map(m => import(m)));
   const stellen = [];   // [Tabelle, Fall, Datei, Stelle (Text oder RegExp)]
   for (const [fall, [datei, alt]] of Object.entries(ablauf.WISCH_GEGENPROBEN)) stellen.push(['WISCH_GEGENPROBEN', fall, datei, alt]);
   for (const [fall, [alt]] of Object.entries(ablauf.ZULETZT_GEGENPROBEN)) stellen.push(['ZULETZT_GEGENPROBEN', fall, 'ui.js', alt]);
@@ -836,6 +849,7 @@ export async function checkGegenproben(appDir, gp = process.env.PRUEF_GEGENPROBE
   for (const [teil, t] of Object.entries(pruefseite.GEGENPROBEN_PRUEFSEITE)) for (const [fall, g] of Object.entries(t)) for (const [alt] of g.ersetze || []) stellen.push(['GEGENPROBEN_PRUEFSEITE', `${teil}:${fall}`, 'ui.js', alt]);
   stellen.push(['GEGENPROBEN_SCHNITTSTELLE', 'fehlt', 'ui.js', schnittstelle.INTERFACE_MISSING_LINE]);
   for (const [fall, g] of Object.entries(version.GEGENPROBEN_VERSION)) for (const [alt] of g.ersetze || []) stellen.push(['GEGENPROBEN_VERSION', fall, 'ui.js', alt]);   // seit 5.4.0 (APD-142/G-1)
+  for (const [fall, g] of Object.entries(katalog.GEGENPROBEN_KATALOG)) for (const [alt] of g.ersetze) stellen.push(['GEGENPROBEN_KATALOG', fall, 'ui.js', alt]);   // seit 5.12.0 (APD-135/T-9)
   const texte = {};
   const text = datei => texte[datei] ??= (() => { let t = readFileSync(new URL(`${V}/${datei}`, ad), 'utf8');
     if (gp && datei === 'ui.js') t = t.replace(ablauf.WISCH_GEGENPROBEN['W-97'][1], 'gap: 11, rand: 11,');   // Gegenprobe: die Stelle von W-97 umbenannt

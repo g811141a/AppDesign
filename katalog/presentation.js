@@ -68,10 +68,12 @@ function presentationDemo(el, log) {
   el.querySelector('#adNeu').onchange = e => { clearInterval(timer); timer = e.target.checked ? setInterval(() => c.revalidate(), 2000) : null; };
   const list = el.querySelector('#adListe');
   const swipe = AD.createSwipeactions(list, { rows: '[data-id]', actions: k => c.items('row', { place: 'swipe', ctx: rowCtx(k) }) });
-  list.querySelectorAll('[data-id]').forEach(k => AD.onLongPress(k, () => {
-    const items = c.items('row', { place: 'context', ctx: rowCtx(k) });
-    if (items.length) p.present('menu', items, { sourceItem: k, align: 'beside' });
-  }, () => log('Kachel angetippt', k.querySelector('b').textContent)));
+  list.querySelectorAll('[data-id]').forEach(k => { const l = AD.createLongpress(k);   // seit 5.12.0 AD-Bean longpress (APD-135/B-3.3)
+    l.on('longpress', () => {
+      const items = c.items('row', { place: 'context', ctx: rowCtx(k) });
+      if (items.length) p.present('menu', items, { sourceItem: k, align: 'beside' });
+    });
+    l.on('tap', () => log('Kachel angetippt', k.querySelector('b').textContent)); });
   const stackText = el.querySelector('#adStapel');
   const off = [p.on('change', ({ stack }) => { stackText.textContent = stack.length ? stack.join(' › ') : 'leer'; log('Stapel', stack.join(' › ') || 'leer'); }),
     p.on('reject', ({ kind }) => log('abgelehnt', kind)), c.on('execute', ({ id }) => log('execute', id))];

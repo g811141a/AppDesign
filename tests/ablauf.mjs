@@ -276,10 +276,10 @@ export async function checkFieldErrors(p, { open, field, where = '' } = {}) {
     const a = await p.evaluate(sel => { const f = document.querySelector(sel), d = document.getElementById('dlg');
       const w = [...d.querySelectorAll('.warn')].find(x => !x.hidden && x.textContent.trim());
       return { invalid: f.getAttribute('aria-invalid'), verknuepft: !!w?.id && (f.getAttribute('aria-describedby') || '').split(/\s+/).includes(w.id),
-        text: w?.textContent.trim(), ansage: d.querySelector(':scope > .ansage')?.textContent.trim() || '' }; }, field);
+        text: w?.textContent.trim(), liveRegion: d.querySelector(':scope > .live-region')?.textContent.trim() || '' }; }, field);
     if (a.invalid !== 'true') E('fehlerhaftes Feld ohne aria-invalid="true" (VoiceOver: ‚ungültig‘)');
     if (!a.verknuepft) E('Fehlermeldung nicht mit dem Feld verknüpft (aria-describedby)');
-    if (a.ansage !== a.text) E(`Fehlermeldung nicht angesagt (Ansage-Bereich: ‚${a.ansage}‘)`);
+    if (a.liveRegion !== a.text) E(`Fehlermeldung nicht angesagt (Ansage-Bereich: ‚${a.liveRegion}‘)`);
     if (await p.locator('#dlgOk').count()) {
       await p.locator(field).blur(); await p.click('#dlgOk'); await wait(p, 600);
       const fokus = await p.evaluate(sel => document.activeElement === document.querySelector(sel), field);
@@ -689,7 +689,7 @@ export async function checkFeldCursor(p, { open = null, felder = [], tab = null,
 
 // Langes Drücken mit Warten auf die Endlage (seit 4.59.3, APD-85 Teil 6, APD-85/B-1 bis B-3, F-1 bis F-4): drückt bei (x, y) bzw. auf
 // `ziel` (Selektor oder Locator; Punkt 40 px von links, 20 px von oben, mit `mitte` in der Mitte), hält `ms`, lässt los und wartet, bis die
-// Endlage erreicht ist: kein angehobener Eintrag (.hebt), keine laufende Bewegung, mindestens 350 ms und zwei Bildwechsel nach dem
+// Endlage erreicht ist: kein angehobener Eintrag (.lifted), keine laufende Bewegung, mindestens 350 ms und zwei Bildwechsel nach dem
 // Loslassen (ui.js richtet Menüs dann neu aus – replaceSoon) und – mit `offen` (Vorgabe '.menu.kontext', null = nichts erwartet) – das
 // Erwartete sichtbar und zweimal hintereinander an derselben Stelle. Ersetzt die feste Pause nach dem Loslassen, die unter Last zu kurz
 // war (Wackler in WebKit). Rückgabe: null oder die Meldung mit den Maßen (nach `max` ms, Vorgabe 10 s) – ein echter Fehler bleibt sichtbar.
@@ -703,7 +703,7 @@ export async function langDruecken(p, ziel, { ms = 750, offen = '.menu.kontext',
   await p.evaluate(() => { const w = window.__langEnde = { t: performance.now(), bilder: 0, lage: '', gleich: 0 };
     const f = () => { if (window.__langEnde !== w) return; w.bilder++; requestAnimationFrame(f); }; requestAnimationFrame(f); }).catch(() => {});
   const m = await warteBis(p, offen => { const w = window.__langEnde; if (!w || performance.now() - w.t < 350 || w.bilder < 2) return false;
-    if (document.querySelector('.hebt') || document.getAnimations().some(a => a.playState === 'running')) { w.gleich = 0; return false; }
+    if (document.querySelector('.lifted') || document.getAnimations().some(a => a.playState === 'running')) { w.gleich = 0; return false; }
     if (!offen) return true;
     const e = [...document.querySelectorAll(offen)].find(e => e.getBoundingClientRect().height > 0); if (!e) { w.gleich = 0; return false; }
     const r = e.getBoundingClientRect(), lage = [r.left, r.top, r.width, r.height].map(v => v.toFixed(1)).join(' ');
@@ -711,7 +711,7 @@ export async function langDruecken(p, ziel, { ms = 750, offen = '.menu.kontext',
   { was: `Endlage nach dem langen Drücken${offen ? ' (' + offen + ')' : ''}`, max, arg: offen });
   if (!m) return null;
   const stand = await p.evaluate(offen => { const e = offen && document.querySelector(offen), r = e?.getBoundingClientRect();
-    return `${offen || 'nichts erwartet'}: ${r ? `${r.left.toFixed(1)}/${r.top.toFixed(1)} ${r.width.toFixed(1)}×${r.height.toFixed(1)}` : 'fehlt'}, .hebt ${document.querySelectorAll('.hebt').length}, Bewegungen ${
+    return `${offen || 'nichts erwartet'}: ${r ? `${r.left.toFixed(1)}/${r.top.toFixed(1)} ${r.width.toFixed(1)}×${r.height.toFixed(1)}` : 'fehlt'}, .lifted ${document.querySelectorAll('.lifted').length}, Bewegungen ${
       document.getAnimations().filter(a => a.playState === 'running').length}`; }, offen).catch(() => 'Seite antwortet nicht');
   return `${m} – ${stand}`;
 }
@@ -2374,14 +2374,33 @@ export async function checkSheet(p, { open, change = null, field = null, ok = nu
         if (k.height > vor.height + 1 || Math.abs(k.width - vor.width) > 1 || Math.abs(k.left - (k.w - k.right)) > 2 || k.top < k.oben - 1) E45(`${nr('', 'M-8')} bei offener Tastatur wird das Fenster nicht nur niedriger bzw. steht nicht mittig darüber (${vor.height} → ${k.height} px hoch, ${text(k)})`);
         // APD-151/M-9, M-19: Tastatur schließen – das Fenster gleitet zurück in die Mitte, kein Sprung (je Bild höchstens 60 px), so hoch wie vorher
         // (±2 px), kein leerer Platz unter dem Inhalt (bis 4.71.1 im Safari-Modell iPad hoch 454 → 1160 px)
-        await p.evaluate(() => { window.__m9 = []; const o = () => window.__safari ? __safari.top() : visualViewport.offsetTop;
-          const lauf = () => { if (!window.__m9) return; window.__m9.push(document.getElementById('dlg').getBoundingClientRect().top - o()); requestAnimationFrame(lauf); }; requestAnimationFrame(lauf); });
+        // APD-167 (seit 5.12.0, Möglichkeit 1 in arbeit/APD-167 0041 Ursachen Wackler.md; Testfall-Liste APD-167/T-1 bis T-6): je Bild auch der laufende
+        // Übergang top am Fenster (Dauer, Verzögerung). WebKit zeichnet ihn unter Last mehrere Bilder lang nicht weiter (die Lage bleibt am Start, die Bilder
+        // kommen pünktlich alle 16 ms) und holt dann mit einem großen Schritt auf. Ein Bild ist gestockt, wenn die Lage gleich bleibt, während der Übergang
+        // läuft; der Schritt nach k gestockten Bildern zählt geteilt durch k + 1 (px je Bild), wenn der Übergang in diesem oder dem Bild davor läuft – eine
+        // Lageänderung ohne laufenden Übergang zählt voll. Läuft ein Übergang, dauert er mindestens 150 ms (GLEIT_MIN_MS in ui.js) und beginnt sofort (delay 0).
+        // Gegenproben PRUEF_GEGENPROBE=fenster:APD-167/T-2 (kein Übergang), T-3 (200 ms Verzögerung, 10 ms Dauer), T-4 (Endlage falsch) – FENSTER_GEGENPROBEN.
+        await p.evaluate(() => { window.__m9 = []; const o = () => window.__safari ? __safari.top() : visualViewport.offsetTop, d = document.getElementById('dlg');
+          const bild = () => { const a = d.getAnimations().find(x => x.transitionProperty === 'top' && x.playState === 'running'), tm = a?.effect?.getTiming?.();
+            window.__m9.push({ y: d.getBoundingClientRect().top - o(), an: a ? { dauer: Number(tm?.duration) || 0, delay: Number(tm?.delay) || 0 } : null }); };
+          // die Lage vor dem Schließen gleich mitschreiben – sonst fehlt ein Sprung, der vor dem ersten Bild geschieht (Gegenprobe APD-167/T-2: ohne Übergang
+          // stand das Fenster im ersten Bild schon am Ziel, der Sprung von etwa 200 px blieb unbemerkt; bis 5.11.0 ebenso)
+          const lauf = () => { if (!window.__m9) return; bild(); requestAnimationFrame(lauf); }; bild(); requestAnimationFrame(lauf); });
         await p.evaluate(() => { document.activeElement?.blur(); __safari.tastatur(false); }); await wait(p, 900); await ruhig();
         const bilder = await p.evaluate(() => { const b = window.__m9; window.__m9 = null; return b; }), z = await lage();
-        const sprung = bilder.slice(1).reduce((mx, y, i) => Math.max(mx, Math.abs(y - bilder[i])), 0);
+        let sprung = 0, gestockt = 0, gestocktMax = 0;
+        for (let i = 1; i < bilder.length; i++) {
+          const d = Math.abs(bilder[i].y - bilder[i - 1].y);
+          if (d < 0.5 && bilder[i].an) { gestockt++; continue; }
+          gestocktMax = Math.max(gestocktMax, gestockt);
+          sprung = Math.max(sprung, bilder[i].an || bilder[i - 1].an ? d / (gestockt + 1) : d);
+          gestockt = 0;
+        }
+        const falsch = bilder.map(b => b.an).find(a => a && (a.dauer < 150 || a.delay !== 0));
         if (!z.open) E45(`${nr('', 'M-9')} Tastatur schließen schließt das Fenster`);
         else {
-          if (!mitte(z) || Math.abs(z.top - vor.top) > 2 || sprung > 60) E45(`${nr('', 'M-9')} nach dem Schließen der Tastatur steht das Fenster nicht wie vorher in der Mitte bzw. springt (größter Schritt ${Math.round(sprung)} px, ${text(z)} statt ${text(vor)})`);
+          if (falsch) E45(`${nr('', 'M-9')} APD-167 das Fenster gleitet nach dem Schließen der Tastatur mit einem Übergang von ${Math.round(falsch.dauer)} ms und ${Math.round(falsch.delay)} ms Verzögerung – mindestens 150 ms, ohne Verzögerung`);
+          if (!mitte(z) || Math.abs(z.top - vor.top) > 2 || sprung > 60) E45(`${nr('', 'M-9')} nach dem Schließen der Tastatur steht das Fenster nicht wie vorher in der Mitte bzw. springt (größter Schritt ${Math.round(sprung)} px${gestocktMax ? `, bis ${gestocktMax} Bilder gestockt` : ''}, ${text(z)} statt ${text(vor)})`);
           if (Math.abs(z.height - vor.height) > 2 || (!z.rollt || !vor.rollt) && z.leer > 4) E45(`${nr('', 'M-19')} nach dem Schließen der Tastatur ist das Fenster ${z.height} px hoch statt ${vor.height} px${z.leer > 4 ? `, ${z.leer} px leer unter dem Inhalt` : ''}`);
         }
       }
@@ -2436,12 +2455,26 @@ export async function checkSheet(p, { open, change = null, field = null, ok = nu
 }
 // Gegenprobe APD-151/M-18 (PRUEF_GEGENPROBE=fenster:M-18, vor dem Laden der Seite fensterGegenprobe(p)): die Stelle ‚Mitte‘ in placeDialogs setzt
 // das Fenster am iPhone wieder unten an – APD-151/M-1 (und im iPhone quer M-10) muss rot werden. Die Stelle steht genau einmal im Arbeitsstand.
+// Seit 5.12.0 ebenso PRUEF_GEGENPROBE=fenster:APD-167/T-2, T-3, T-4 (APD-151/M-9 rot, z. B. Reiselogbuch tests/ablauf-blatt.mjs, Fazit iPhone hoch) und
+// fenster:APD-169/T-3, T-4 (APD-151/M-8 rot, Reiselogbuch PRUEF_BLATT=iPhone tests/ablauf-blatt.mjs, iPhone quer).
 export const FENSTER_GEGENPROBEN = {
   'M-18': ['ui.js', "    d.style.top = Math.round(top + oben + Math.max(0, (h - oben - unten - d.offsetHeight) / 2)) + 'px';",
     "    d.style.top = Math.round(isPhone() ? top + h - d.offsetHeight : top + oben + Math.max(0, (h - oben - unten - d.offsetHeight) / 2)) + 'px';"],
+  // APD-167/T-2 bis T-4 (seit 5.12.0): M-9 muss rot werden – ohne Übergang springt das Fenster etwa 200 px in einem Bild; ein Übergang mit 200 ms
+  // Verzögerung und 10 ms Dauer ist kein Gleiten; bleibt das Fenster nach dem Schließen der Tastatur oben stehen, ist es nicht in der Mitte
+  'APD-167/T-2': ['design.css', 'dialog.gleitet.runter { transition: top .25s ease-in-out; }', 'dialog.gleitet.runter { transition: none; }'],
+  'APD-167/T-3': ['design.css', 'dialog.gleitet.runter { transition: top .25s ease-in-out; }', 'dialog.gleitet.runter { transition: top 10ms ease-in-out 200ms; }'],
+  'APD-167/T-4': ['ui.js', '    if (ganz && (kbOffen() || d.contains(document.activeElement) && document.activeElement.matches(FELD))) return;', '    if (ganz) return;'],
+  // APD-169/T-3, T-4 (seit 5.12.0, Safari-Modell iPhone quer mit aufVerzug 100 und Tastatur 292 px): M-8 muss rot werden – ohne Umrandung und Schatten
+  // (fokusRand 0) steht das Feld nur 4 px unter dem oberen Rand des Inhalts; rollt der Inhalt nach dem Öffnen der Tastatur 30 px weiter, liegt das Feld darüber
+  // APD-168/T-2 (seit 5.12.0): wie bis 5.11.0 gleitet das Fenster bei jeder Meldung von Safari, auch beim Drehen – Reiselogbuch tests/ablauf-drehen-iphone.mjs,
+  // APD-168/T-2 (Blatt, Zwischenphase 100 ms) muss rot werden
+  'APD-168/T-2': ['ui.js', '  if (dlg.open && (offen || kbWar !== offen)) { dlg.classList.add(\'gleitet\');', '  if (dlg.open) { dlg.classList.add(\'gleitet\');'],
+  'APD-169/T-3': ['ui.js', '  return Math.ceil(n);\n}', '  return 0;\n}'],
+  'APD-169/T-4': ['ui.js', '  if (offen && feld) { kbMerken(feld); feldZeigen(feld); }', '  if (offen && feld) { kbMerken(feld); feldZeigen(feld); const c = behaelter(feld); if (c) setTimeout(() => { c.scrollTop += 30; }, 150); }'],
 };
 export async function fensterGegenprobe(p) {
-  const m = /^fenster:(M-\d+)$/.exec(process.env.PRUEF_GEGENPROBE || ''), g = m && FENSTER_GEGENPROBEN[m[1]];
+  const m = /^fenster:((?:APD-\d+\/T-|M-)\d+)$/.exec(process.env.PRUEF_GEGENPROBE || ''), g = m && FENSTER_GEGENPROBEN[m[1]];
   if (!g) return false;
   const [datei, alt, neu] = g, { readFileSync } = await import('node:fs');
   await p.route(new RegExp(`/(fassung/\\d+\\.\\d+\\.\\d+|v\\d+)/${datei.replace('.', '\\.')}(\\?.*)?$`), r => {
@@ -2573,7 +2606,7 @@ export async function checkKapsel(p, { sel, drehen = false, schmaler = null, whe
 export async function ansage(p, warten = 0) {
   if (warten) await wait(p, warten);
   return p.evaluate(() => { const h = document.querySelector('#msg[open]') || document.querySelector('#dlg[open]') || document.body;
-    return h.querySelector(':scope > .ansage')?.textContent.trim() ?? null; });
+    return h.querySelector(':scope > .live-region')?.textContent.trim() ?? null; });
 }
 const aktiv = p => p.evaluate(() => { const a = document.activeElement; if (!a || a === document.body) return { id: '', tag: 'body' };
   const c = getComputedStyle(a);
@@ -3420,17 +3453,17 @@ export function finger(p, sel, schritte = [], { pointerType = 'touch', fangen = 
         mitteX: Math.round(r.left + r.width / 2 - innerWidth / 2), mitteY: Math.round(r.top + r.height / 2 - (vv ? vv.offsetTop + vv.height / 2 : innerHeight / 2)),
         drin: r.left >= -0.5 && r.top >= -0.5 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5, schrift: parseFloat(getComputedStyle(g).fontSize),
         icon: Math.round(g.querySelector('svg')?.getBoundingClientRect().width || 0) } : null,
-        beruehrt: el.classList.contains('beruehrt'), hebt: el.classList.contains('hebt'), opacity: +getComputedStyle(el).opacity,
+        highlighted: el.classList.contains('highlighted'), lifted: el.classList.contains('lifted'), opacity: +getComputedStyle(el).opacity,
         hg: getComputedStyle(el.matches('tr') ? el.firstElementChild : el).backgroundColor, transform: getComputedStyle(el).transform,
         frage: !!document.querySelector('.pop, .menu'), uebergang: getComputedStyle(el).transitionDuration, ms: Math.round(performance.now() - t0),
         // seit 4.48.1 (APD-106): Antipp-Markierung, Textauswahl, Callout des Elements und die schwebende Ebene beim Anheben in der Kapsel
         tap: getComputedStyle(el).webkitTapHighlightColor, auswahl: getComputedStyle(el).webkitUserSelect || getComputedStyle(el).userSelect,
-        callout: getComputedStyle(el).webkitTouchCallout, gewaehlt: String(getSelection() || '').length, schwebt: schwebtStand(),
+        callout: getComputedStyle(el).webkitTouchCallout, gewaehlt: String(getSelection() || '').length, liftLayer: liftLayerStand(),
         // seit 4.48.2 (APD-107/S-10): Schatten und ob das Element zuoberst liegt – an den vier Rändern (2 px innen) trifft das Antippen es selbst,
         // also schneidet weder Kapsel noch Leiste es ab und kein Nachbar liegt darüber
         schatten: getComputedStyle(el).boxShadow, oben: (() => { const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
           return [[r.left + 2, cy], [r.right - 2, cy], [cx, r.top + 2], [cx, r.bottom - 2]].every(([px, py]) => el.contains(document.elementFromPoint(px, py))); })() }; };
-    const schwebtStand = () => { const s = document.querySelector('.schwebt:not(.weg)'); if (!s) return null;
+    const liftLayerStand = () => { const s = document.querySelector('.lift-layer:not(.gone)'); if (!s) return null;
       const c = getComputedStyle(s), r = s.getBoundingClientRect(), [ex, ey] = mitte(el);
       return { schatten: c.boxShadow, transform: c.transform, hg: c.backgroundColor, zeiger: c.pointerEvents, hidden: s.getAttribute('aria-hidden'),
         dx: Math.round(r.left + r.width / 2 - ex), dy: Math.round(r.top + r.height / 2 - ey), text: s.textContent,
@@ -3554,8 +3587,8 @@ export async function checkBeruehren(p, { knopf = null, zeile = null, rollen = n
     // im Rollbereich (Inhalt der Seite) erst nach 80 ms (R-3.6) – dann gilt der Stand nach 100 ms als ‚sofort‘
     const imRoll = await p.evaluate(s => { for (let e = document.querySelector(s)?.parentElement; e; e = e.parentElement) if (/auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight) return true; return false; }, knopf);
     const r = await finger(p, knopf, [['warte', 15], ['merke', 'sofort'], ['warte', 90], ['merke', 'frueh'], ['warte', 400], ['merke', 'gehoben']]);
-    const s = imRoll && !r.gemerkt.sofort.beruehrt ? r.gemerkt.frueh : r.gemerkt.sofort, g = r.gemerkt.gehoben;
-    if (!s.beruehrt) E(`B-1 ${knopf} zeigt beim Berühren nicht ${imRoll ? 'nach 80 ms' : 'sofort'} eine Rückmeldung`);
+    const s = imRoll && !r.gemerkt.sofort.highlighted ? r.gemerkt.frueh : r.gemerkt.sofort, g = r.gemerkt.gehoben;
+    if (!s.highlighted) E(`B-1 ${knopf} zeigt beim Berühren nicht ${imRoll ? 'nach 80 ms' : 'sofort'} eine Rückmeldung`);
     else if (leiste) {
       if (s.opacity !== 1 || g.opacity !== 1) E(`P-118/F-1 ${knopf}: die Schaltfläche wird blass (Deckkraft ${Math.min(s.opacity, g.opacity)}) – sie hebt sich hell, Icon und Text bleiben kräftig`);
       if (s.hg !== hell) E(`APD-107/S-10 ${knopf}: keine helle Fläche beim Berühren (${s.hg} statt ${hell})`);
@@ -3564,19 +3597,19 @@ export async function checkBeruehren(p, { knopf = null, zeile = null, rollen = n
       if (ruhig && g.transform !== 'none') E(`APD-107/S-12 ${knopf}: ‚Bewegung reduzieren‘ – Fläche und Schatten ohne Wachsen, trotzdem ${g.transform}`);
       if (!g.oben) E(`APD-107/S-10 ${knopf}: die Fläche liegt nicht zuoberst (von Kapsel, Leiste oder Nachbar abgeschnitten)`);
     } else if (Math.abs(s.opacity - 0.35) > 0.02) E(`B-1 ${knopf} wird beim Berühren nicht sofort blass (Deckkraft ${s.opacity})`);
-    if (r.gemerkt.ende.beruehrt) E(`B-2 ${knopf} bleibt nach dem Loslassen ${leiste ? 'angehoben' : 'blass'}`);
+    if (r.gemerkt.ende.highlighted) E(`B-2 ${knopf} bleibt nach dem Loslassen ${leiste ? 'angehoben' : 'blass'}`);
     if (!(leiste ? /0\.2s/ : /0\.15s/).test(r.gemerkt.ende.uebergang)) E(`${leiste ? 'APD-107/S-13' : 'B-2'} ${knopf} blendet nicht in ${leiste ? '0,2' : '0,15'} s aus (Übergang ${r.gemerkt.ende.uebergang})`);
     if (r.gemerkt.danach.opacity !== 1) E(`B-2 ${knopf} ist 0,45 s nach dem Loslassen noch blass (${r.gemerkt.danach.opacity})`);
-    if (leiste && (r.gemerkt.danach.transform !== 'none' || r.gemerkt.danach.beruehrt)) E(`APD-107/S-13 ${knopf}: 0,45 s nach dem Loslassen noch angehoben (${r.gemerkt.danach.transform})`);
+    if (leiste && (r.gemerkt.danach.transform !== 'none' || r.gemerkt.danach.highlighted)) E(`APD-107/S-13 ${knopf}: 0,45 s nach dem Loslassen noch angehoben (${r.gemerkt.danach.transform})`);
     if (r.klicks.length !== 1) E(`B-2 Loslassen auf ${knopf} löst ${r.klicks.length}-mal aus`);
     if (!durchsichtig(s.tap)) E(`APD-106/H-1 ${knopf}: Safaris Antipp-Markierung ist an (${s.tap}) – das Grau beim Berühren (APD-106)`);
     // B-4 nach dem Berühren 20 px wegziehen: Rückmeldung weg, nichts ausgelöst
     const w = await finger(p, knopf, [['warte', 40], ['zu', 20, 0], ['merke', 'weg']]);
-    if (w.gemerkt.weg.beruehrt) E(`B-4 ${knopf}: 20 px weggezogen, die Rückmeldung bleibt`);
+    if (w.gemerkt.weg.highlighted) E(`B-4 ${knopf}: 20 px weggezogen, die Rückmeldung bleibt`);
     if (w.klicks.length) E(`B-4 ${knopf}: 20 px weggezogen, trotzdem ausgelöst`);
     // S-1 (S-2 Seitenleiste): wegziehen, 1 s liegen lassen, loslassen – Safari meldet kein pointercancel und schickt den Klick (Messung P-88/1)
     const l = await finger(p, knopf, [['warte', 40], ['zu', 20, 0], ['warte', 1000], ['merke', 'liegen'], ['klickNach', 30]]);
-    if (l.gemerkt.liegen.beruehrt) E(`APD-107/S-1 ${knopf}: 20 px weggezogen und 1 s liegen gelassen – die Rückmeldung bleibt`);
+    if (l.gemerkt.liegen.highlighted) E(`APD-107/S-1 ${knopf}: 20 px weggezogen und 1 s liegen gelassen – die Rückmeldung bleibt`);
     if (l.klicks.length) E(`APD-107/S-1 ${knopf}: 20 px weggezogen, 1 s liegen gelassen, losgelassen – trotzdem ausgelöst (Safari ohne pointercancel)`);
     // S-5: danach kurz antippen – löst genau einmal aus (die Sperre gilt nur für das eine Loslassen)
     const t2 = await finger(p, knopf, [['warte', 60]]);
@@ -3595,8 +3628,8 @@ export async function checkBeruehren(p, { knopf = null, zeile = null, rollen = n
   if (zeile) {
     // B-3 in einem Rollbereich: nach 30 ms noch nichts, nach 80 ms grau
     const r = await finger(p, zeile, [['warte', 30], ['merke', 'frueh'], ['warte', 90], ['merke', 'spaeter']]);
-    if (r.gemerkt.frueh.beruehrt && r.gemerkt.frueh.ms < 75) E(`B-3 ${zeile} wird schon nach ${r.gemerkt.frueh.ms} ms grau – im Rollbereich erst nach 80 ms`);
-    if (!r.gemerkt.spaeter.beruehrt || r.gemerkt.spaeter.hg !== grau) E(`B-3 ${zeile} wird nach 120 ms nicht grau (${r.gemerkt.spaeter.hg} statt ${grau})`);
+    if (r.gemerkt.frueh.highlighted && r.gemerkt.frueh.ms < 75) E(`B-3 ${zeile} wird schon nach ${r.gemerkt.frueh.ms} ms grau – im Rollbereich erst nach 80 ms`);
+    if (!r.gemerkt.spaeter.highlighted || r.gemerkt.spaeter.hg !== grau) E(`B-3 ${zeile} wird nach 120 ms nicht grau (${r.gemerkt.spaeter.hg} statt ${grau})`);
     if (r.gemerkt.spaeter.opacity !== 1) E(`B-3 ${zeile} wird blass statt grau (Deckkraft ${r.gemerkt.spaeter.opacity})`);
     // APD-106/H-1, APD-106/H-2 (seit 4.48.1, APD-106): keine Antipp-Markierung; langes Halten markiert keinen Text und zeigt keine Lupe (Safari-Modell: safari.mjs)
     if (!durchsichtig(r.gemerkt.spaeter.tap)) E(`APD-106/H-1 ${zeile}: Safaris Antipp-Markierung ist an (${r.gemerkt.spaeter.tap})`);
@@ -3605,54 +3638,54 @@ export async function checkBeruehren(p, { knopf = null, zeile = null, rollen = n
     const s = await safariHalten(p, zeile);   // Safari-Modell: Grau und Markierung, die nur das Gerät zeichnet
     if (s.grau) E(`APD-106/H-2 ${zeile}: Safari würde beim Halten grau markieren`);
     if (s.markiert) E15(`APD-106/H-2 ${zeile}: Safari würde beim Halten Text markieren und die Lupe zeigen`);
-    if (r.gemerkt.ende.beruehrt) E(`B-2 ${zeile} bleibt nach dem Loslassen grau`);
+    if (r.gemerkt.ende.highlighted) E(`B-2 ${zeile} bleibt nach dem Loslassen grau`);
     if (r.klicks.length !== 1) E(`B-2 Loslassen auf ${zeile} löst ${r.klicks.length}-mal aus`);
     const w = await finger(p, zeile, [['warte', 120], ['zu', 0, 20], ['merke', 'weg']]);
-    if (w.gemerkt.weg.beruehrt) E(`B-4 ${zeile}: 20 px weggezogen, die Zeile bleibt grau`);
+    if (w.gemerkt.weg.highlighted) E(`B-4 ${zeile}: 20 px weggezogen, die Zeile bleibt grau`);
     if (w.klicks.length) E(`B-4 ${zeile}: 20 px weggezogen, trotzdem ausgelöst`);
     // S-4: wegziehen, 1 s liegen lassen, loslassen (Safari ohne pointercancel, mit Klick) – kein Fenster des Tages
     const l = await finger(p, zeile, [['warte', 120], ['zu', 0, 20], ['warte', 1000], ['merke', 'liegen'], ['klickNach', 30]]);
     if (l.klicks.length) E(`APD-107/S-4 ${zeile}: 20 px weggezogen, 1 s liegen gelassen, losgelassen – trotzdem ausgelöst`);
     if (rollen) {   // Rollen hebt es auf, ohne auszulösen
       const s = await finger(p, zeile, [['warte', 120], ['rolle', rollen, 30], ['merke', 'rollt']]);
-      if (s.gemerkt.rollt.beruehrt) E(`B-4 ${zeile}: der Bereich rollt, die Zeile bleibt grau`);
+      if (s.gemerkt.rollt.highlighted) E(`B-4 ${zeile}: der Bereich rollt, die Zeile bleibt grau`);
       if (s.klicks.length) E(`B-4 ${zeile}: der Bereich rollte, trotzdem ausgelöst`);
       await p.evaluate(sel => { const f = document.querySelector(sel); if (f) f.scrollTop = Math.max(0, f.scrollTop - 30); }, rollen); await wait(p, 100);
     }
   }
   if (kapsel) {
     const r = await finger(p, kapsel, [['warte', 30], ['merke', 'frueh'], ['warte', 90], ['merke', 'spaeter'], ['ohneKlick']]);
-    if (r.gemerkt.frueh.beruehrt && r.gemerkt.frueh.ms < 75) E(`B-3 ${kapsel} (Kapsel) wird schon nach ${r.gemerkt.frueh.ms} ms blass`);
-    if (!r.gemerkt.spaeter.beruehrt || Math.abs(r.gemerkt.spaeter.opacity - 0.35) > 0.02) E(`B-3 ${kapsel} (Kapsel) wird nach 120 ms nicht blass`);
+    if (r.gemerkt.frueh.highlighted && r.gemerkt.frueh.ms < 75) E(`B-3 ${kapsel} (Kapsel) wird schon nach ${r.gemerkt.frueh.ms} ms blass`);
+    if (!r.gemerkt.spaeter.highlighted || Math.abs(r.gemerkt.spaeter.opacity - 0.35) > 0.02) E(`B-3 ${kapsel} (Kapsel) wird nach 120 ms nicht blass`);
     if (r.gemerkt.spaeter.transform !== 'none' || !durchsichtig(hell) && r.gemerkt.spaeter.hg === hell) E(`APD-107/S-11 ${kapsel} (Kapsel, keine Leiste) hebt sich an statt blass zu werden (${r.gemerkt.spaeter.transform})`);
   }
   if (gesperrt) {
     const r = await finger(p, gesperrt, [['warte', 120], ['merke', 'g'], ['ohneKlick']]);
-    if (r.gemerkt.g.beruehrt) E(`gesperrte Schaltfläche ${gesperrt} zeigt beim Berühren eine Rückmeldung`);
+    if (r.gemerkt.g.highlighted) E(`gesperrte Schaltfläche ${gesperrt} zeigt beim Berühren eine Rückmeldung`);
   }
   return errors;
 }
 
-// R-3.5 Anheben (seit 4.48.0, APD-105/B-5, B-6, B-8): ein Eintrag mit eigener Aktion für langes Drücken (onLongPress) hebt sich ab 0,15 s an,
+// R-3.5 Anheben (seit 4.48.0, APD-105/B-5, B-6, B-8): ein Eintrag mit eigener Aktion für langes Drücken (AD-Bean longpress) hebt sich ab 0,15 s an,
 // senkt sich bei Abbruch wieder; nach 0,6 s die Frage, das Loslassen löst kein Antippen aus. sel: der Eintrag; frage: was langes Drücken zeigt;
 // feld: Feld, das Antippen ändern würde (bleibt nach dem langen Drücken gleich).
 // Seit 4.48.1 (APD-106 Variante C, Testfall-Liste arbeit/APD-106 Testfall-Liste.md APD-106/H-4 bis APD-106/H-6): entfernen – die Frage kommt erst nach 1 s
-// (nach 0,9 s noch nicht); in der Kapsel hebt sich das Zeichen auf einem hellen Kreis mit Schatten als eigene Ebene (.schwebt) über die Leiste.
+// (nach 0,9 s noch nicht); in der Kapsel hebt sich das Zeichen auf einem hellen Kreis mit Schatten als eigene Ebene (.lift-layer) über die Leiste.
 export async function checkAnheben(p, { sel, frage = '.pop, .menu', feld = null, entfernen = false, where = '' } = {}) {
   const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-3.5 ${t}`), E15 = t => errors.push(`${where ? where + ': ' : ''}R-1.15 ${t}`);   // Textauswahl seit 4.68.1 R-1.15
   const skala = t => { const m = /matrix\(([-\d.e]+)/.exec(t || ''); return m ? +m[1] : 1; };
   const ruhig = await p.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
   // B-5: nach 0,06 s noch nicht (gemessen, unter 0,14 s), ab 0,15 s angehoben (größer, Schatten); B-8: nach 0,3 s weggezogen – senkt sich, keine Frage
-  let r = await finger(p, sel, [['warte', 60], ['merke', 'frueh'], ['warte', 390], ['merke', 'hebt'], ['zu', 24, 0], ['warte', 50], ['merke', 'weg'], ['warte', 500], ['merke', 'spaeter']]);
-  if (r.gemerkt.frueh.hebt && r.gemerkt.frueh.ms < 140) E(`B-5 ${sel} hebt sich schon nach ${r.gemerkt.frueh.ms} ms an – erst ab 0,15 s`);
+  let r = await finger(p, sel, [['warte', 60], ['merke', 'frueh'], ['warte', 390], ['merke', 'lifted'], ['zu', 24, 0], ['warte', 50], ['merke', 'weg'], ['warte', 500], ['merke', 'spaeter']]);
+  if (r.gemerkt.frueh.lifted && r.gemerkt.frueh.ms < 140) E(`B-5 ${sel} hebt sich schon nach ${r.gemerkt.frueh.ms} ms an – erst ab 0,15 s`);
   const inKapsel = await p.evaluate(sel => !!document.querySelector(sel)?.closest('.cap'), sel);
-  const h = r.gemerkt.hebt, form = inKapsel ? h.schwebt?.transform : h.transform;
-  if (!h.hebt) E(`B-5 ${sel} hebt sich nach 0,45 s Halten nicht an`);
-  else if (inKapsel && !h.schwebt) E(`APD-106/H-4 ${sel}: in der Kapsel hebt sich kein Kreis über die Leiste (.schwebt fehlt) – ein Schatten am Emoji ist am Gerät nicht zu sehen`);
+  const h = r.gemerkt.lifted, form = inKapsel ? h.liftLayer?.transform : h.transform;
+  if (!h.lifted) E(`B-5 ${sel} hebt sich nach 0,45 s Halten nicht an`);
+  else if (inKapsel && !h.liftLayer) E(`APD-106/H-4 ${sel}: in der Kapsel hebt sich kein Kreis über die Leiste (.lift-layer fehlt) – ein Schatten am Emoji ist am Gerät nicht zu sehen`);
   else if (!ruhig && skala(form) < 1.02) E(`B-5 ${sel} wächst beim Anheben nicht (${form})`);
   else if (ruhig && form !== 'none') E(`B-5 ${sel}: ‚Bewegung reduzieren‘ – Anheben nur mit Schatten, trotzdem ${form}`);
-  if (inKapsel && h.schwebt) {
-    const s = h.schwebt;
+  if (inKapsel && h.liftLayer) {
+    const s = h.liftLayer;
     if (!s.schatten || s.schatten === 'none') E(`APD-106/H-4 ${sel}: der Kreis wirft keinen Schatten`);
     if (!/rgb\(255, 255, 255\)/.test(s.hg)) E(`APD-106/H-4 ${sel}: der Kreis ist nicht hell (${s.hg})`);
     if (Math.abs(s.dx) > 2 || Math.abs(s.dy) > 2) E(`APD-106/H-4 ${sel}: der Kreis steht nicht mittig über dem Smiley (${s.dx}/${s.dy} px)`);
@@ -3663,8 +3696,8 @@ export async function checkAnheben(p, { sel, frage = '.pop, .menu', feld = null,
     if (!durchsichtig(h.tap)) E(`APD-106/H-6 ${sel}: Safaris Antipp-Markierung ist an (${h.tap})`);
     if (h.auswahl !== 'none') E15(`APD-106/H-6 ${sel}: Text der Smiley-Leiste ist beim Halten wählbar (user-select ${h.auswahl}) – Safari markiert das Fenster und zeigt die Lupe`);
   }
-  if (r.gemerkt.weg.schwebt) E(`B-8 ${sel}: nach dem Wegziehen bleibt der Kreis stehen`);
-  if (r.gemerkt.weg.hebt) E(`B-8 ${sel}: nach dem Wegziehen bleibt der Eintrag angehoben`);
+  if (r.gemerkt.weg.liftLayer) E(`B-8 ${sel}: nach dem Wegziehen bleibt der Kreis stehen`);
+  if (r.gemerkt.weg.lifted) E(`B-8 ${sel}: nach dem Wegziehen bleibt der Eintrag angehoben`);
   if (r.gemerkt.spaeter.frage) E(`B-8 ${sel}: nach dem Wegziehen kommt trotzdem die Frage`);
   if (r.klicks.length) E(`B-8 ${sel}: nach dem Wegziehen ausgelöst (${r.klicks.join(', ')})`);
   // B-6: 0,6 s halten – die Frage kommt, der Eintrag senkt sich, Loslassen löst kein Antippen aus
@@ -3672,7 +3705,7 @@ export async function checkAnheben(p, { sel, frage = '.pop, .menu', feld = null,
   r = await finger(p, sel, entfernen ? [['warte', 900], ['merke', 'frueh'], ['warte', 250], ['merke', 'lang']] : [['warte', 750], ['merke', 'lang']], { fangen: false });
   if (entfernen && r.gemerkt.frueh.frage && r.gemerkt.frueh.ms < 980) E(`APD-106/H-5 ${sel}: die Frage kommt schon nach ${r.gemerkt.frueh.ms} ms – Entfernen erst nach 1 s`);
   if (!r.gemerkt.lang.frage) E(`B-6 ${sel}: ${entfernen ? '1,15' : '0,75'} s gehalten, keine Frage`);
-  if (r.gemerkt.lang.hebt || r.gemerkt.lang.schwebt) E(`B-6 ${sel}: mit der Frage bleibt der Eintrag angehoben`);
+  if (r.gemerkt.lang.lifted || r.gemerkt.lang.liftLayer) E(`B-6 ${sel}: mit der Frage bleibt der Eintrag angehoben`);
   if (r.gemerkt.lang.gewaehlt) E(`APD-106/H-6 ${sel}: mit der Frage ist Text markiert (${r.gemerkt.lang.gewaehlt} Zeichen)`);
   if (feld && await wert() !== vorher) E(`B-6 ${sel}: das Loslassen nach dem langen Drücken löst Antippen aus (${feld} geändert)`);
   await wait(p, 100);
@@ -4724,7 +4757,7 @@ const WISCH_HELFER = () => {
   window.__wischStand = sel => {
     const k = el(sel), b = (0, eval)(window.__wischBean), l = el(window.__wischListe).getBoundingClientRect(), m = matrix(k);
     return { offen: !!b.openRow, offenIst: b.openRow === k, tx: Math.round(m.e), boxen: document.querySelectorAll('.ad-swipeactions-actions').length,
-      liste: { l: l.left, r: l.right, t: l.top, b: l.bottom }, beruehrt: k.classList.contains('beruehrt') || k.classList.contains('hebt'),
+      liste: { l: l.left, r: l.right, t: l.top, b: l.bottom }, highlighted: k.classList.contains('highlighted') || k.classList.contains('lifted'),
       kachel: (r => ({ l: r.left, r: r.right, t: r.top, b: r.bottom }))(k.getBoundingClientRect()),
       kapseln: [...document.querySelectorAll('.ad-swipeactions-button')].map(c => { const r = c.getBoundingClientRect(), e = c.parentElement, w = e.querySelector('.ad-swipeactions-title'), me = matrix(e);
         return { label: c.getAttribute('aria-label'), rot: c.classList.contains('destructive'), l: r.left, r: r.right, t: r.top, b: r.bottom, w: c.offsetWidth, h: c.offsetHeight,
@@ -4799,7 +4832,7 @@ export async function checkWischen(p, { bean, aktionen, liste = '#side', kacheln
       const tt = await p.evaluate(([k, t, l]) => { const e = document.querySelector(k)?.querySelector(t), r = e?.getBoundingClientRect(), L = document.querySelector(l).getBoundingClientRect(); return e ? r.right > L.left + 4 && r.width > 0 : null; }, [kachel, titel, liste]);
       if (tt === false) E('W-1 vom Titel der offenen Kachel ist nichts mehr zu sehen');
       // W-9: Wischen tippt nie an
-      if (r1.klicks || st.dlg || st.menu || st.beruehrt || st.titel !== titel0) E(`W-9 Wischen tippt an (Klicks ${r1.klicks}, Fenster ${st.dlg}, Menü ${st.menu}, gedrückt ${st.beruehrt}, Titel ‚${st.titel}‘)`);
+      if (r1.klicks || st.dlg || st.menu || st.highlighted || st.titel !== titel0) E(`W-9 Wischen tippt an (Klicks ${r1.klicks}, Fenster ${st.dlg}, Menü ${st.menu}, gedrückt ${st.highlighted}, Titel ‚${st.titel}‘)`);
       // W-62: zwischen zwei Lagen ändern sich nur transform und opacity
       const z1 = r1.merk.w40, z2 = r1.merk.w100;
       if (!(z1?.tx < 0)) E(`W-1 die Kachel folgt dem Finger nicht (nach 50 px: tx ${z1?.tx})`);
@@ -5041,7 +5074,7 @@ export async function checkWischen(p, { bean, aktionen, liste = '#side', kacheln
     await menueZu(p);
     // W-31: 30 px wischen, dann 1 s halten – kein Kontextmenü, nicht angehoben
     const r31 = await wisch(kachel, [...weg(W(-30), 0, 3), { warte: 1000 }, { merke: 'm' }]);
-    if (r31.merk.m?.menu || r31.merk.m?.beruehrt) E(`W-31 nach 30 px und 1 s Halten ${r31.merk.m?.menu ? 'Kontextmenü' : 'angehoben'}`, 'R-4.2');
+    if (r31.merk.m?.menu || r31.merk.m?.highlighted) E(`W-31 nach 30 px und 1 s Halten ${r31.merk.m?.menu ? 'Kontextmenü' : 'angehoben'}`, 'R-4.2');
     if ((await stand()).menu) { E('W-31 Kontextmenü nach dem Wischen', 'R-4.2'); await p.keyboard.press('Escape'); await ruhig(); }
     await zu();
     // W-39: Abbruch (pointercancel) bzw. zweiter Finger – Zustand wie vorher
