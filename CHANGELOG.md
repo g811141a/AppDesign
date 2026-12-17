@@ -3,6 +3,29 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.12.1 – 17.12.2026
+
+AppDesign 5.12.1 · Designrichtlinie allgemein 5.12.1 · Zusammenarbeit allgemein 3.27.0 · Reiselogbuch 3.69.1 (Fassung 5.12.1)
+
+Korrekturversion nach der Rückmeldung P-139/1 (17.12.2026), dazu APD-172 und die Zusammenarbeit 3.27.0. Möglichkeit a, Wortlaut R-7.1 und der Zusammenarbeit, Vorprüfung b und
+Bau-Frage mit Ja beantwortet (17.12.2026, Sitzung AppDesign 0042, im Fenster – `arbeit/P-139 0042 Korrektur gewählte Kachel.md`, `arbeit/0042 Workflow Hilfsagent und Vorprüfungen.md`).
+Umgesetzt in der Hauptsitzung ohne Hilfsagent (0 Nr. 30 neu).
+
+**P-139/1 – gewählte Kachel behält mit offenem Kontextmenü ihre Farben**
+
+- **`v5/design.css`:** `.side-row.current small` gilt auch als `#side .side-row.current small` – bis 5.12.0 gewann bei offenem Kontextmenü `#side .side-row.on small` (grau auf Blau,
+  hell `rgb(110,110,115)`, dunkel `rgb(152,152,157)`; schon in 5.11.0 so). Dieselbe Lücke anderswo gesucht: `.irow.on` setzt nur den Hintergrund, mit ‚Kontrast erhöhen‘ nennt
+  die Regel schon `#side`.
+- **Designrichtlinie allgemein 5.12.1:** R-7.1 – der blaue Eintrag behält Hintergrund und Schriftfarben, auch während sein Kontextmenü offen ist.
+- **Prüfung:** Reiselogbuch `ablauf-beruehren` P-139/F-1 bis P-139/F-3 (iPad quer hell und dunkel) – vor der Korrektur rot (Vorprüfung b, Chromium: kleiner Text grau statt weiß 85 %).
+- AD-Bean: keine, weil es eine Farbregel der Seitenleiste ist (Baustein 15.4), keine neue Funktion.
+
+**Zusammenarbeit allgemein 3.27.0 (mit APD-172)**
+
+- 0 Nr. 30: Hilfsagent nur, wenn er sich lohnt (bis etwa 30 min und 3 Dateien setzt die Hauptsitzung selbst um); Erinnerung auf die Rücksetzzeit plus 5 min (APD-172).
+- 0 Nr. 21: Die Bau-Frage nennt, wer umsetzt, und fragt die Vorprüfungen vor `los` ab (a voll, b knapp, c keine); jede Frage zu Prüfungen mit Empfehlung und geschätzter Dauer.
+- 0 Nr. 1: Umfang der Vorprüfungen nach Nr. 21.
+
 ## 5.12.0 – 13.12.2026
 
 AppDesign 5.12.0 · Designrichtlinie allgemein 5.12.0 · Zusammenarbeit allgemein 3.26.0 · Reiselogbuch 3.69.0 (Fassung 5.12.0)

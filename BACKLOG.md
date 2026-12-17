@@ -1,6 +1,6 @@
 # AppDesign – Backlog (allgemeine Themen)
 
-**Stand 17.12.2026** · Aktuelle Version: AppDesign 5.12.0
+**Stand 17.12.2026** · Aktuelle Version: AppDesign 5.12.1
 
 Allgemeine Themen, die alle Apps betreffen. App-Themen stehen im Backlog der jeweiligen App.
 Aufbau und Regeln wie in `README - Zusammenarbeit allgemein.md`, 0 Nr. 24 und 2.4.
@@ -11,9 +11,9 @@ Aufbau und Regeln wie in `README - Zusammenarbeit allgemein.md`, 0 Nr. 24 und 2.
 
 | Nr. | Prio | Thema | bereit seit |
 |---|---|---|---|
-| APD-172 | 1 | **Zusammenarbeit 3.27.0 – 0 Nr. 30 Erinnerung auf die Rücksetzzeit:** beim Start eines Hilfsagenten zusätzlich eine Erinnerung auf die nächste Rücksetzzeit der Nutzungsgrenze plus 5 min (`rate_limit_info.resetsAt` aus `get_session`), wenn sie vor der nächsten 2-h-Erinnerung liegt. Wortlaut freigegeben 13.12.2026 (Sitzung AppDesign 0041, im Fenster), `arbeit/0041 Nr. 30 Erinnerung Rücksetzzeit Wortlaut.md`; gilt schon (UEBERGABE 0041 Abschnitt 6) | 13.12.2026 |
+| – | – | – | – |
 
-1 Punkt bereit.
+Keine Punkte bereit.
 
 ## 1. Auf iPad und iPhone prüfen
 
@@ -38,6 +38,7 @@ Aufbau und Regeln wie in `README - Zusammenarbeit allgemein.md`, 0 Nr. 24 und 2.
 | APD-156 | 3 | **Seitenleiste behält ihre Breite beim Wechsel nach ‚Zuletzt gelöscht‘ (Aufgefallen Punkt 5 aus `arbeit/0167 Bericht 4.71.0 – 3.59.0.md`; übernommen Nutzer 27.11.2026, Sitzung Reiselogbuch 0168, im Fenster):** `#side` ist `width: max-content` (340–420 px, `v4/design.css:341`) – gemessen springt sie von 353 px (‚Reiselogbücher‘) auf 340 px (‚Zuletzt gelöscht‘), hoch und quer; Ziel: gleiche Breite beim Wechsel; der Umbruch des Hinweises bei großer Schrift bleibt (R-6.3); vorher Apple-Abgleich mit Quelle, Testfall-Liste – `arbeit/0168 Aufgefallen Punkt 5.md` | offen |
 | APD-165 | 3 | **Feinschliff `vorbereiten --fassung` (Auffälliges des Hilfsagenten zu APD-164, `arbeit/APD-164 0021 Bericht 5.3.0.md`; übernommen Nutzer 05.12.2026, Sitzung AppDesign 0021, im Fenster):** 1. `vorbereiten --fassung` liest die Richtlinien-Versionen aus dem lokalen `fassung/A.B.C/` und nimmt still den Arbeitsstand, wenn der Ordner dort fehlt (Zweig hinter `origin/main`); 2. `--fassung` ohne `--app` meldet ‚Nichts zu tun: --ad X.Y.Z und/oder --app name=X.Y.Z‘ ohne `--fassung`; 3. direkt nach `vorbereiten --ad X` nennt der Hinweis ‚--fassung X (schon veröffentlicht)‘, obwohl X noch nicht online ist; allgemein (Werkzeug) | offen |
 | APD-166 | 3 | **Vorlage: Kacheln mit ‚0 Treffer‘ in der Suche in allen** – die Liste der Vorlage filtert über Titel und alle Unterpunkte zusammen; passt ein Eintrag nur über den Titel oder stehen die Wörter in verschiedenen Unterpunkten, zeigt seine Kachel ‚0 Treffer‘. Das Reiselogbuch zeigt nur Kacheln mit mindestens 1 Treffer. Gefunden beim Bau von APD-142 Schritt 2 (Sitzung AppDesign 0030), ins Backlog: Nutzer 05.12.2026, im Fenster; Priorität vorläufig 3; AppDesign (Vorlage) | offen |
+| APD-173 | 2 | **Wackler `hig (Text 23)` in WebKit** – im 3. Start des Prüflaufs 5.12.0 / 3.69.0 (17.12.2026) unter Last rot, die Wiederholung allein brach der Neustart des Containers ab; allein danach grün (‚keine Abweichungen‘), im 4. Start grün. Die Ausgabe des roten Versuchs ist nicht erhalten (`arbeit/APD-169 0042 Ursache Prüflauf.md`). Ins Backlog im Fenster, Priorität 2 (17.12.2026, Sitzung AppDesign 0042); AppDesign (Prüfung) | offen |
 | APD-171 | 3 | **`lagebild.mjs` holt `main` vorher selbst** – beim ersten Lauf in Sitzung AppDesign 0040 las das Werkzeug einen veralteten `origin/main` (`4e9294a`, AppDesign 0032, statt `2ce6e89`), weil es nicht vorher `git fetch origin main` ausführt; nach dem Holen stimmte die Zeile. Vorschlag: vor `mainStand` je Repo `git fetch origin main` (ohne Netz ‚⚠ main nicht geholt‘), Prüfung `tests/lagebild.mjs` mit Gegenprobe (veralteter `origin/main` bleibt rot). Ins Backlog: Nutzer 12.12.2026, Sitzung AppDesign 0040, im Fenster; AppDesign (Werkzeug) | offen |
 
 ## 3. Später
@@ -71,6 +72,7 @@ Aufbau und Regeln wie in `README - Zusammenarbeit allgemein.md`, 0 Nr. 24 und 2.
 
 | Nr. | Thema | Version | Datum |
 |---|---|---|---|
+| P-139/1, APD-172 | **Gewählte Kachel mit Kontextmenü und Zusammenarbeit 3.27.0:** `design.css` – der kleine Text der blauen Kachel bleibt weiß, auch mit offenem Kontextmenü (R-7.1, Prüfung `ablauf-beruehren` P-139/F-1 bis P-139/F-3); 0 Nr. 30 Hilfsagent nur, wenn er sich lohnt, und Erinnerung auf die Rücksetzzeit (APD-172); 0 Nr. 21 Vorprüfungen in der Bau-Frage; Usertest P-140 im Reiselogbuch | 5.12.1 | 17.12.2026 |
 | APD-135, APD-167, APD-168, APD-169 | **APD-135/B-3.3 Schritt 3 und Wackler:** AD-Beans `highlight` (Berühren, Klicksperre), `longpress` (ersetzt `onLongPress`), `liveregion` (ersetzt `announce`) mit Prüfung im Bean-Katalog, CSS-Klassen englisch, Designrichtlinie 1, 13, 15, 15.12; APD-167 `checkSheet` M-9 erkennt gestockte Bilder und prüft den Übergang; APD-168 das Fenster gleitet beim Drehen nicht mehr mit (`ui.js`), Drehprüfung mit 100 ms Zwischenphase; APD-169 Safari-Modell iPhone quer nach der Messung (`aufVerzug` 100, Tastatur 292 px); Testfall-Listen APD-135/T-1 bis T-16, APD-167/T-1 bis T-6, APD-168/T-1 bis T-6, APD-169/T-1 bis T-7 – `arbeit/APD-135 0041 B-3.3 Schritt 3 Wortlaut Beans.md`, `arbeit/APD-167 0041 Ursachen Wackler.md`, `arbeit/APD-169 0041 Auswertung Messung quer.md`; Usertest P-139 | AppDesign 5.12.0 | 13.12.2026 |
 | APD-142, APD-148 | **Schritt 4 – AD-Beans `storage` und `backup`:** Speichern (`AD.createStorage({ key, formerKeys, normalize, sync, title })`, `AD.storage`, `save`, `replace`, `noteItem`, dauerhafter Speicher) und der ganze Backup-Ablauf (`AD.createBackup({ app, storage, sync, list, perDevice, focus })`, `create`, `open`, `menuItems`, `tileHtml`, `remind`, Ereignisse `change` und `load`) aus dem Reiselogbuch und der Vorlage nach AppDesign; `createSync` mit `stamps` und `restoreStamps`; `ui.js` ohne globales `db` und `save()`; Vorlage mit Erinnerung nach ‚HTML‘ und Satz zum Speicher; Designrichtlinie 1, 14, 15, 15.4, 15.18, 15.19; Prüfungen APD-142/T-21, T-22, T-27, T-28, T-32 bis T-36 – `arbeit/APD-142 0040 Wortlaut backup und storage.md` | AppDesign 5.11.0 | 12.12.2026 |
 | APD-170 | **Sitzungen und Token:** Zusammenarbeit 3.26.0 – 0 Nr. 13 Übergabe nach dem Thema (vorher ohne Rückfrage nur nach einer Zusammenfassung oder ab 500.000), 2.2 Grenze 500.000, 0 Nr. 15 kein Halt nach dem Lagebild bei Auftrag ohne offenen Usertest, 0 Nr. 25 kleines Thema in einem Fenster, 2.5 Nutzungsgrenze und Autocompact im Lagebild und ‚Lagebild per Werkzeug‘; `werkzeug/messung.mjs` `GRENZE = 500000` (`tests/messung.mjs`), neues Werkzeug `werkzeug/lagebild.mjs` mit Prüfung `tests/lagebild.mjs` (Gegenprobe), Selbsttest in `los` (APD-170/J-1 bis J-5, Sitzung AppDesign 0038 – `arbeit/APD-170 0038 Sitzungen und Token.md`) | AppDesign 5.10.0 | 11.12.2026 |

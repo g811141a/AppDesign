@@ -1,6 +1,6 @@
 # Zusammenarbeit allgemein
 
-**Version 3.26.0** · Stand 11.12.2026
+**Version 3.27.0** · Stand 17.12.2026
 
 Regeln für die Zusammenarbeit mit Claude bei allen Web-Apps für iPad und iPhone von g811141a. Die Datei liegt im Design-Repo **AppDesign**
 (g811141a/AppDesign); App-Eigenes steht in der `CLAUDE.md` des App-Repos. **Abschnitt 0 ist das Arbeitsmodell** (oben der Kasten ‚Immer‘ und ‚Jede
@@ -42,8 +42,11 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
 
 21. **Nie ohne ‚Ja‘ bauen:** Claude entscheidet nie selbst, eine Version zu bauen oder hochzuladen – auch nicht bei kleinen
     Korrekturen oder wenn die Bitte ‚korrigieren‘, ‚verbessern‘, ‚ausbessern‘ lautet. Vorher immer ‚Soll ich Version X.Y.Z mit …
-    erstellen (Prüflauf Stufe Text bzw. voll)? (Kontext N)‘ mit Ja/Nein – Stufe nach Nr. 2, der Kontextstand steht **in der Frage
-    selbst** (2.2).
+    erstellen (Prüflauf Stufe Text bzw. voll)? (Kontext N)‘ mit Ja/Nein – Stufe nach Nr. 2, der Kontextstand steht **in der Frage selbst** (2.2).
+    Die Datei davor nennt, wer umsetzt (selbst oder Hilfsagent, Nr. 30). Jede Frage zu Prüfungen – die Stufe des Prüflaufs und die **Vorprüfungen vor `los`**,
+    die der Nutzer in einer zweiten Frage wählt – nennt eine Empfehlung und eine geschätzte Dauer: a) voll – die neue bzw. geänderte Prüfung rot gegen den
+    veröffentlichten Stand, nach der Änderung die betroffenen Prüfungen in Chromium und WebKit, Gegenproben; b) knapp – nur rot gegen den veröffentlichten Stand
+    in einem Browser; c) keine. Ein Grün nach der Änderung zeigt der Prüflauf selbst, denn ein Neustart übernimmt die grünen Ergebnisse (Nr. 2).
     Gebaut wird erst nach einem
     ausdrücklichen ‚Ja‘ (eine Bitte um Korrektur ist keins). Bis dahin:
     erklären, Vorschlag machen, ins Backlog eintragen. Prüfung: Selbstkontrolle.
@@ -72,7 +75,7 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
    bleiben oberster Eintrag, Seitenleiste und Menüs). Die
    Liste kommt mit dem Muster; was nur das Gerät zeigt (Teilen-Menü, iCloud, Drucken, Silbentrennung, Wischgefühl), kommt als
    Testfall (User) in den Usertest. **‚Nicht ok‘ vom Gerät:** zuerst genau den Ablauf des Nutzers als feste Prüfung nachbauen (Ausgangszustand,
-   Handgriffe, Safari-Eigenheiten einzeln und zusammen) – rot gegen den veröffentlichten Stand, für immer im vollen Lauf; dann
+   Handgriffe, Safari-Eigenheiten einzeln und zusammen) – rot gegen den veröffentlichten Stand (Umfang der Vorprüfungen nach Nr. 21), für immer im vollen Lauf; dann
    beheben, dieselbe Lücke überall suchen und im Bericht nennen (Nr. 11). Gelingt das Nachstellen nicht,
    fragt Claude nach. **Messen nach einer Bewegung:** Eine Prüfung misst einen Endzustand (Maß, Lage, oberster Eintrag) erst, wenn die Bewegung fertig ist. Sie wartet
    auf den Zustand (keine laufende Animation, Maß über zwei Bilder gleich, Obergrenze), nicht nur eine feste Zeit. Prüfungen auf Springen oder Zittern
@@ -199,8 +202,10 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
     steht, gibt es in der nächsten Sitzung nicht. Prüfung: Selbstkontrolle.
 17. **Rückmeldung kurz:** Nummer, ‚nicht ok‘ und ein Stichwort genügen; bei Unklarem fragt Claude nach. Prüfung:
     Selbstkontrolle.
-30. **Hilfsagenten für große Umsetzung, mit Zwischenständen:** Braucht eine Umsetzung mehr als einen kurzen Schritt (Code oder Prüfungen
-    ändern – `v5/`, `tests/`, `index.html`, Werkzeuge – und dafür prüfen), übernimmt sie ein Hilfsagent mit eigenem Kontext. Die
+30. **Hilfsagenten nur, wenn sie sich lohnen, mit Zwischenständen:** Vor jeder Umsetzung (Code oder Prüfungen ändern – `v5/`, `tests/`, `index.html`,
+    Werkzeuge – und dafür prüfen) schätzt Claude ihre Dauer ohne Prüflauf und entscheidet selbst: Bei höchstens etwa 30 min und höchstens 3 Dateien setzt
+    die Hauptsitzung sie selbst um. Sonst, oder wenn der Kontext der Hauptsitzung dadurch die Grenze für die Übergabe (Nr. 13) erreichen würde, übernimmt sie
+    ein Hilfsagent mit eigenem Kontext. Das Einlesen eines Hilfsagenten kostet selbst Zeit und Token. Die Bau-Frage nennt die Wahl mit Grund (Nr. 21). Die
     Hauptsitzung klärt, fragt, schreibt die Texte (CHANGELOG, Backlog, Regeln), wertet den Bericht aus und startet `los`. Jeder Auftrag
     an einen Hilfsagenten verlangt, den Stand nach jedem fertigen Teilschritt (spätestens alle
     20–30 min) und vor jedem langen Prüflauf zu sichern. Dazu gehören eine Stand-Datei `arbeit/<Thema> <Chatnummer> Stand Hilfsagenten.md` (erledigt, gerade dran,
@@ -208,7 +213,8 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
     auf den Vorbereitungs- bzw. Arbeitszweig. Bricht ein Hilfsagent ab (z. B. an der Nutzungsgrenze), setzt Claude ihn fort (`SendMessage`), statt neu zu beginnen. Der Hilfsagent
     liest dann zuerst die Stand-Datei und `git status`. Nennt der Abbruch eine Rücksetzzeit, legt Claude sofort eine Erinnerung (`send_later`) auf diese Zeit
     plus 5 min an und setzt den Hilfsagenten dann ohne Rückfrage fort. Beim Start eines Hilfsagenten legt Claude zusätzlich alle 2 h eine Erinnerung
-    (`send_later`) an, solange er läuft; sie greift auch dann, wenn die Nutzungsgrenze Claude selbst blockiert. Prüfung: Selbstkontrolle.
+    (`send_later`) an, solange er läuft, und eine auf die nächste Rücksetzzeit der Nutzungsgrenze plus 5 min (`rate_limit_info.resetsAt` aus `get_session`), wenn
+    sie vor der nächsten 2-h-Erinnerung liegt; beide greifen auch dann, wenn die Nutzungsgrenze Claude selbst blockiert. Prüfung: Selbstkontrolle.
 
 **F. Widerspruch**
 
