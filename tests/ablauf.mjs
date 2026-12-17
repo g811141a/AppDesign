@@ -1668,9 +1668,10 @@ export async function checkNavigation(p, { eintrag, titel, zurueck = '#back', wa
   // ruhig: wartet auf das Ende der Navigation (nav-Klasse an html weg). Seit 5.12.1 (APD-147/M-3, APD-147/T-31) in jedem Bild geprüft (warteBis) statt alle 100 ms
   // nach erst 100 ms: fertig, sobald eine gesehene Navigation zu Ende ist; ohne Navigation erst nach 100 ms (so lange darf sie wie bisher auf sich warten
   // lassen, z. B. nach dem Schließen der Tastatur), höchstens 3 s. Gegenprobe PRUEF_GEGENPROBE=navigation:ruhig (NAVIGATION_GEGENPROBEN): ruhig wartet
-  // nicht – gemessen wird mitten in der Navigation, R-7.5 muss rot werden (z. B. ‚Inhalt nicht offen‘).
-  const ruhig = async () => {
-    if (navigationGegenprobe() === 'ruhig') return;
+  // nach dem Wischen (ziehe) nicht – gemessen wird mitten in der Navigation, R-7.5 muss rot werden (‚nicht zurück in der Startliste‘ bzw. ‚Inhalt nicht offen‘);
+  // die übrigen Aufrufe warten weiter, sonst bräche der Ablauf beim nächsten Antippen ab, statt zu melden.
+  const ruhig = async ({ gegenprobe = false } = {}) => {
+    if (gegenprobe && navigationGegenprobe() === 'ruhig') return;
     await p.evaluate(() => { window.__navRuhig = { seit: performance.now(), gesehen: false }; });
     await warteBis(p, () => { const r = window.__navRuhig, nav = /nav-\w+/.test(document.documentElement.className); r.gesehen ||= nav;
       return !nav && (r.gesehen || performance.now() - r.seit >= 100); }, { was: 'Navigation zu Ende', max: 3000 });
@@ -1698,7 +1699,7 @@ export async function checkNavigation(p, { eintrag, titel, zurueck = '#back', wa
     if (!schnell) await wait(p, 150);
     await p.mouse.up();
     if (schnell) tempo = await spurTempo();
-    await ruhig(); await wait(p, 100);
+    await ruhig({ gegenprobe: true }); await wait(p, 100);
     await keinTippen(`Wischen von ${Math.round(x0)}/${Math.round(y0)} nach ${Math.round(x1)}/${Math.round(y1)}`);
   };
   // Schnelles Wischen (seit 4.37.0, APD-82): unter Last kommen die Bewegungen langsamer bei der Seite an, als sie geschickt werden – dann

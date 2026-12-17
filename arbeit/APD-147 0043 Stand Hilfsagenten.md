@@ -15,9 +15,13 @@
 - `bausteine-pruefseite` werte: Chromium grün, WebKit grün
 - Gegenprobe `pruefseite:ruheOhneMindestzeit` (APD-147/T-29): Chromium rot, WebKit rot (richtige Meldung)
 - Gegenprobe `pruefseite:ruheOhneAnimation` (APD-147/T-30): Chromium rot, WebKit rot (richtige Meldung)
+- `ablauf-navigation`: Chromium grün, WebKit grün
+- Gegenprobe `navigation:ruhig` (APD-147/T-31): Chromium rot, WebKit rot (‚nicht zurück in der Startliste‘, ‚Inhalt nicht offen‘); erster Versuch brach mit Timeout ab (ruhig wartete nirgends) – seitdem nur nach dem Wischen (ziehe)
+- `drehen:beside`, `drehen:oben`, `drehen:springt` (APD-147/T-32): Chromium rot, WebKit rot, je mit der erwarteten Meldung
+- `masse:sicherrand` (APD-147/T-33): Chromium rot (17× ‚R-1.7 … liegt N px oben‘)
 
 ## Gerade dran
-- doku-regeln, Commit, dann Gegenproben APD-147/T-31 bis APD-147/T-33 und Stichprobe (APD-147/T-34)
+- `masse:sicherrand` WebKit, `--gegenprobe katalog`, dann Stichprobe (APD-147/T-34)
 
 ## Nächste Schritte
 1. Gegenprobe `navigation:ruhig` (APD-147/T-31) Chromium und WebKit; `ablauf-navigation` grün in beiden
