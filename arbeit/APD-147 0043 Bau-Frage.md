@@ -24,7 +24,7 @@
 ## Wer setzt um (0 Nr. 30)
 
 Ein **Hilfsagent** (Opus 5.5, Aufwand hoch). Grund: 4 Dateien und geschätzt 1,5–2,5 h, also mehr als die Grenze von etwa 30 min und 3 Dateien. Er sichert seinen Stand
-in `arbeit/APD-147 0043 Stand Hilfsagenten.md` und auf `vorbereitung-5.12.1`. Die Erinnerung kommt alle 2 h (`send_later`). Die Rücksetzzeit der Nutzungsgrenze
+in einer Stand-Datei unter `arbeit/` (0 Nr. 30) und auf `vorbereitung-5.12.1`. Die Erinnerung kommt alle 2 h (`send_later`). Die Rücksetzzeit der Nutzungsgrenze
 (20:00 UTC) liegt nach der ersten 2-h-Erinnerung, also keine eigene Erinnerung dafür. Die Texte (CHANGELOG 5.12.1, Backlog, Versionsgeschichten) schreibe ich selbst.
 
 ## Vorprüfungen vor `los` (0 Nr. 21) – zweite Frage
