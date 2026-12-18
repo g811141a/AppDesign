@@ -4,7 +4,6 @@
 //
 // Die App muss bereitstellen (Schnittstelle):
 //   <dialog id="dlg"></dialog> und <dialog id="msg"></dialog> im Dokument
-//   render()                                                                – nach dem Umschalten der Darstellung
 //   optional: function onDialogOpen()                                       – wird bei jedem openDialog aufgerufen
 // Ihre Daten legt die App mit der AD-Bean storage an (AD.createStorage, seit 5.11.0, APD-142 Schritt 4); daraus liest ui.js settings.appearance
 // ('auto' | 'light' | 'dark') und settings.glas und speichert sie – bis 5.10.0 über die globalen Namen db und save() der App.
@@ -12,10 +11,10 @@
 // Namensraum AD seit 5.0.0).
 //
 // Inhalt: Icons (ic) · esc · Beträge (money, formatEuro) · autoGrow · Langes Drücken (AD-Bean longpress, seit 5.12.0) · Darstellung
-// (applyTheme, setAppearance) · Menüs (openMenu mit Untermenü) · Sprechblase (confirmPop) · gekürzter Titel (Sprechblase, seit 4.47.0) ·
+// (AD-Bean appearance mit Glas, seit 5.13.0) · Menüs (openMenu mit Untermenü) · Sprechblase (confirmPop) · gekürzter Titel (Sprechblase, seit 4.47.0) ·
 // hervorgehobene Quelle (AD-Bean sourcehighlight, seit 4.67.0) · Stapel und Befehle (AD-Beans presentation und commands, seit 5.0.0) · Meldung (inform) · Hinweis-Kasten (AD-Bean notice, seit 4.70.0) · Suchfeld (AD-Bean searchfield, seit 5.6.0) · App: Versionsprüfung und Start (AD-Bean application, seit 5.4.0) · Fenster (openDialog, dlgHead) ·
 // Speicher und Backup (AD-Beans storage und backup, seit 5.11.0) ·
-// Berühren (R-3.6) und Großanzeige (R-2.6, seit 4.48.0) · Auswahl-Kapsel (capHtml, mountCap) · Tastatur/sichtbarer Bereich (placeDialogs) · iPhone (isPhone, applyLayout) ·
+// Berühren (R-3.6) und Großanzeige (R-2.6, seit 4.48.0) · Auswahl-Kapsel und Wischzeile (AD-Bean segmentedcontrol, seit 5.13.0) · Tastatur/sichtbarer Bereich (placeDialogs) · iPhone (isPhone, applyLayout) ·
 // Messmodus (measureMenuItems, seit 4.26.0) · Schnellroll-Griff (seit 4.30.0) · Navigation und Gesten (navRegister, navPush,
 // navPop, navSidebar, seit 4.30.0) · Bedienungshilfen (Ansage: AD-Bean liveregion, seit 5.12.0; setFieldError, focusFirstInvalid, Fokus und Tasten in Menüs, Sprechblasen
 // und Fenstern, seit 4.35.0)
@@ -209,7 +208,7 @@ function createLongpress(element, { minimumPressDuration = LANG_DAUER, allowable
   };
   const anheben = () => {
     btn.classList.add('lifted');
-    if (!btn.closest('.cap')) return;
+    if (!btn.closest('.ad-segmentedcontrol')) return;
     const r = btn.getBoundingClientRect(), d = Math.max(44, Math.min(r.width, r.height));
     ebene = document.createElement('div');
     ebene.className = 'lift-layer'; ebene.setAttribute('aria-hidden', 'true');
@@ -605,42 +604,79 @@ document.addEventListener('keydown', e => { const h = tastenStapel.at(-1); if (h
 const verbrauchen = e => { e.preventDefault(); e.stopImmediatePropagation(); };
 const istAbbruch = e => e.key === 'Escape' || (e.metaKey && e.key === '.');
 
-/* ---------- Darstellung ---------- */
+/* ---------- Speicher der Seite (AD-Bean storage, seit 5.11.0) ---------- */
 
-// Wie Apple: die App folgt der Darstellung des iPads; im Mehr-Menü lässt sie sich übersteuern.
 // Seit 5.11.0 (APD-142 Schritt 4, APD-142/W-21): Darstellung und Glas stehen in den Daten der AD-Bean storage – das eine Exemplar der Seite (AD.storage, unten
 // im Abschnitt der Bean angelegt). Ohne storage (Prüfseite ohne App) gilt ‚auto‘, Glas ein, und nichts wird gespeichert.
 let storage = null;
 const pageStorage = () => storage;   // für createBackup (dort heißt die Eigenschaft ebenso storage)
-const settingsOf = () => storage?.data?.settings || {};
-const appearanceOf = () => settingsOf().appearance || 'auto';
-const darkQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
-function applyTheme() {
-  const a = appearanceOf();
-  document.documentElement.setAttribute('data-theme', a === 'auto' ? (darkQuery?.matches ? 'dark' : 'light') : a);
-  applyGlas();
-}
-// Seit 4.54.0 (APD-120, Testfall-Liste arbeit/APD-120 Testfall-Liste.md APD-120/J-1 bis J-13): Schalter ‚Glas‘ im Untermenü ‚Darstellung‘ – aus macht
-// Schwebendes deckend wie ‚Transparenz reduzieren‘ (R-3.9; die Einstellung des iPads kommt in Safari nicht an, Designrichtlinie 13). settings.glas:
-// fehlt = noch keine Wahl auf diesem Gerät (Glas ein); beim Laden eines Backups gilt der Wert aus der Datei nur dann (AD-Bean backup, seit 5.11.0).
-const glasAn = () => settingsOf().glas !== false;
-function applyGlas() { document.documentElement.classList.toggle('ohne-glas', !glasAn()); }
-function setGlas(an) { const s = storage?.data?.settings; if (s) { s.glas = !!an; storage.save(); } applyGlas(); }
-darkQuery?.addEventListener?.('change', () => { if (appearanceOf() === 'auto') applyTheme(); });
 
-function setAppearance(a) {
-  const s = storage?.data?.settings;
-  if (s) { s.appearance = a; storage.save(); }
-  applyTheme();
-  render();
-}
-const APPEARANCES = { auto: 'Automatisch', light: 'Hell', dark: 'Dunkel' };
+/* ---------- AD-Bean appearance: Darstellung mit Glas (seit 5.13.0, APD-135 Schritt 4, R-1.2, R-3.9, R-1.13) ---------- */
+
+// Wie Apple: die App folgt der Darstellung des iPads; im Mehr-Menü lässt sie sich übersteuern.
 // Seit 4.43.0 (APD-92, R-1.2): ‚Darstellung ›‘ steht im Mehr-Menü der Seitenleiste (iPhone: Startliste) nach Backup erstellen und
 // Backup laden – nie im Menü eines Eintrags, denn sie gilt für die ganze App; rechts grau der aktuelle Wert, Untermenü mit Häkchen.
-// Seit 4.54.0 (APD-120, Variante A): darunter als eigene Gruppe der Schalter ‚Glas‘ – das Menü bleibt beim Umschalten offen.
-const appearanceMenuItem = () => ({ icon: 'sun-moon', label: 'Darstellung', value: APPEARANCES[appearanceOf()],
-  submenu: [...Object.entries(APPEARANCES).map(([k, l]) => ({ tick: appearanceOf() === k, label: l, act: () => setAppearance(k) })),
-    'sep', { schalter: glasAn(), label: 'Glas', act: setGlas }] });
+// Seit 4.54.0 (APD-120, Testfall-Liste arbeit/APD-120 Testfall-Liste.md APD-120/J-1 bis J-13, Variante A): darunter als eigene Gruppe der Schalter ‚Glas‘ –
+// das Menü bleibt beim Umschalten offen; aus macht Schwebendes deckend wie ‚Transparenz reduzieren‘ (R-3.9; die Einstellung des iPads kommt in Safari nicht
+// an, Designrichtlinie 13). settings.glas: fehlt = noch keine Wahl auf diesem Gerät (Glas ein); beim Laden eines Backups gilt der Wert aus der Datei nur
+// dann (AD-Bean backup, seit 5.11.0).
+// Seit 5.13.0 (APD-135 Schritt 4, Wortlaut arbeit/APD-135 0045 Schritt 4 Wortlaut Beans.md, Testfall-Liste APD-135/T-33 bis T-46): AD-Bean appearance, ersetzt
+// AD.appearanceMenuItem und AD.applyTheme; statt render() der App aufzurufen meldet sie das Ereignis change (die App: AD.appearance.on('change', render)).
+// Klassen an <html> (R-1.13): ad-appearance-light bzw. ad-appearance-dark – genau eine (bis 5.12.1 das Attribut data-theme) – und
+// ad-appearance-reduced-transparency (bis 5.12.1 ohne-glas). Gespeichert bleibt wie bisher settings.appearance ('auto' | 'light' | 'dark') und settings.glas
+// (R-9.2). Namen nach Vorbild (Zusammenarbeit 1): CSS color-scheme und prefers-color-scheme, SwiftUI colorScheme und preferredColorScheme(_:) ('auto' statt
+// nil, der gespeicherte Wert), prefers-reduced-transparency bzw. navigator.preferences.reducedTransparency (ein = Glas aus).
+// Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
+//   createAppearance(root, { preferredColorScheme, reducedTransparency }) – ui.js legt die eine Bean der Seite an (AD.appearance); root: <html>, dort stehen
+//     die Klassen; preferredColorScheme ('auto') und reducedTransparency (aus) gelten, solange nichts gewählt bzw. kein storage da ist
+//   a.preferredColorScheme – 'auto' (folgt dem Gerät) · 'light' · 'dark'; setzen speichert über AD.storage (ohne storage nur auf dieser Seite) und meldet change
+//   a.reducedTransparency – ein = Schwebendes deckend (Schalter ‚Glas‘ aus); gilt je Gerät; setzen speichert und meldet change
+//   a.colorScheme (nur lesen) – 'light' oder 'dark', was gerade gilt
+//   a.menuItem() – ‚Darstellung ›‘ fürs Mehr-Menü · a.refresh() – Darstellung aus den Einstellungen neu anwenden (Start, nach dem Laden eines Backups)
+//   a.on('change', fn) – nach jedem Umschalten und wenn das Gerät bei ‚Automatisch‘ wechselt; fn bekommt { colorScheme, preferredColorScheme, reducedTransparency }
+const APPEARANCES = { auto: 'Automatisch', light: 'Hell', dark: 'Dunkel' };
+const darkQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
+function createAppearance(root, { preferredColorScheme = 'auto', reducedTransparency = false } = {}) {
+  const hoerer = { change: new Set() };
+  // ohne storage gilt die Wahl nur auf dieser Seite – nichts wird gespeichert
+  const eigen = { preferredColorScheme, reducedTransparency };
+  const einstellungen = () => storage?.data?.settings;
+  const anwenden = () => {
+    const dunkel = bean.colorScheme === 'dark';
+    root.classList.toggle('ad-appearance-dark', dunkel);
+    root.classList.toggle('ad-appearance-light', !dunkel);
+    root.classList.toggle('ad-appearance-reduced-transparency', bean.reducedTransparency);
+  };
+  const melde = () => { const e = { colorScheme: bean.colorScheme, preferredColorScheme: bean.preferredColorScheme, reducedTransparency: bean.reducedTransparency };
+    hoerer.change.forEach(fn => { try { fn(e); } catch (x) { console.error(x); } }); };
+  const bean = {
+    get preferredColorScheme() { const s = einstellungen(), v = s ? s.appearance : eigen.preferredColorScheme; return v in APPEARANCES ? v : preferredColorScheme; },
+    set preferredColorScheme(v) {
+      if (!(v in APPEARANCES)) return;
+      const s = einstellungen();
+      if (s) { s.appearance = v; storage.save(); } else eigen.preferredColorScheme = v;
+      anwenden(); melde();
+    },
+    get reducedTransparency() { const s = einstellungen(); return s ? (typeof s.glas === 'boolean' ? !s.glas : reducedTransparency) : eigen.reducedTransparency; },
+    set reducedTransparency(v) {
+      const s = einstellungen();
+      if (s) { s.glas = !v; storage.save(); } else eigen.reducedTransparency = !!v;
+      anwenden(); melde();
+    },
+    get colorScheme() { const p = bean.preferredColorScheme; return p === 'auto' ? (darkQuery?.matches ? 'dark' : 'light') : p; },
+    menuItem() {
+      return { icon: 'sun-moon', label: 'Darstellung', value: APPEARANCES[bean.preferredColorScheme],
+        submenu: [...Object.entries(APPEARANCES).map(([k, l]) => ({ tick: bean.preferredColorScheme === k, label: l, act: () => { bean.preferredColorScheme = k; } })),
+          'sep', { schalter: !bean.reducedTransparency, label: 'Glas', act: an => { bean.reducedTransparency = !an; } }] };
+    },
+    refresh() { anwenden(); },
+    on(name, fn) { const h = hoerer[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
+  };
+  darkQuery?.addEventListener?.('change', () => { if (bean.preferredColorScheme === 'auto') { anwenden(); melde(); } });
+  root.dataset.adBean = 'appearance';
+  return bean;
+}
+const appearance = createAppearance(document.documentElement);
 
 /* ---------- Rahmen und Rollbereich (seit 4.27.0, APD-28, R-2.1) ---------- */
 
@@ -2183,7 +2219,7 @@ function createApplication({ name, version, built = '', requires, serviceWorker 
     get outdated() { return anders(geladen()); },
     versionItem() { return { note: `${name} · Version ${version}${built ? ` · erstellt am ${built}` : ''} · AppDesign ${AD_VERSION}`, longPress: true }; },
     launch() {
-      applyTheme();
+      appearance.refresh();
       // Beim Start immer am Anfang beginnen (den Sprung an eine Stelle macht die App, nicht Safari)
       if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
       // R-1.5: Service Worker ‚network first‘ – nur unter https (GitHub Pages); ein Fehler beim Anmelden hält die App nicht auf
@@ -2335,7 +2371,7 @@ function createBackup({ app, storage = null, sync, list, perDevice = [], focus =
       for (const [k, v] of [['lastBackup', lastBackup], ...eigene]) if (v === undefined) delete jetzt[k]; else jetzt[k] = v;
       if (typeof glas === 'boolean') jetzt.glas = glas; else if (typeof jetzt.glas !== 'boolean') delete jetzt.glas;
       s.save();
-      applyTheme();
+      appearance.refresh();
       if (dlg.open) dlg.close();
       // die App baut ihre Ansicht neu: Abgleichen bleibt in der aktuellen Ansicht, Ersetzen beginnt wie beim Start (APD-142/W-26)
       melde('load', { choice });
@@ -2534,7 +2570,7 @@ function openDialog(html, wide = false) {
     dlg.close('cancel');
   };
   sourcehighlight.refresh(document);
-  mountCap(dlg);
+  segmentedcontrol.refresh(dlg);
   growAll();
   requestAnimationFrame(growAll);
 }
@@ -2833,31 +2869,49 @@ function revealRow(sel) {
       { duration: REVEAL_HOLD + REVEAL_FADE });
 }
 
-// Auswahl-Kapsel (R-5.4): Schaltflächen in einer Kapsel; ist sie zu schmal, lässt sich der Inhalt wischen,
-// ein Verlauf am Rand zeigt, wo es weitergeht. Seit 4.33.0 (APD-75) steht im freien Rand dazu ein kleiner Pfeil (nur Anzeige,
-// aria-hidden) – nur, solange es auf seiner Seite weitergeht; Drehen und andere Größenänderungen stellen beides neu.
-const capHtml = (buttons, id = '') => `<div class="cap"><div class="scroll" ${id ? `id="${id}"` : ''}>${buttons}</div>${ic('chevron-left', 'pf l')}${ic('chevron-right', 'pf r')}</div>`;
-// Wischzeile (seit 4.40.0, APD-86, R-5.4): eine Zeile Text, die seitlich wischt (z. B. Reisemittel im Kopf am iPhone) – Verlauf und Pfeile
-// wie in der Auswahl-Kapsel, ohne Kapsel-Form; mountCap stellt beide, die App ruft es nach dem Aufbau der Seite.
-const scrollRowHtml = (inhalt, id = '') => `<div class="weiter"><div class="scroll" ${id ? `id="${id}"` : ''}>${inhalt}</div>${ic('chevron-left', 'pf l')}${ic('chevron-right', 'pf r')}</div>`;
-const capFertig = new WeakSet();
-function mountCap(root) {
-  root.querySelectorAll('.cap .scroll, .weiter > .scroll').forEach(strip => {
-    if (capFertig.has(strip)) return;
-    capFertig.add(strip);
-    const cap = strip.parentElement;
-    const fade = () => {
-      const l = strip.scrollLeft > 2, r = strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 2;
-      strip.classList.toggle('fl', l);
-      strip.classList.toggle('fr', r);
-      cap.querySelector(':scope > .pf.l')?.classList.toggle('an', l);
-      cap.querySelector(':scope > .pf.r')?.classList.toggle('an', r);
-    };
-    strip.addEventListener('scroll', fade, { passive: true });
-    new ResizeObserver(fade).observe(strip);
-    requestAnimationFrame(fade);
-  });
+/* ---------- AD-Bean segmentedcontrol: Auswahl-Kapsel und Wischzeile (seit 5.13.0, APD-135 Schritt 4, R-5.4, R-1.13) ---------- */
+
+// Auswahl-Kapsel (R-5.4, 15.12): Schaltflächen in einer Kapsel; ist sie zu schmal, lässt sich der Inhalt wischen, ein Verlauf am Rand zeigt, wo es
+// weitergeht. Seit 4.33.0 (APD-75) steht im freien Rand dazu ein kleiner Pfeil (nur Anzeige, aria-hidden) – nur, solange es auf seiner Seite weitergeht;
+// Rollen, Drehen und andere Größenänderungen stellen beides neu. Wischzeile (seit 4.40.0, APD-86): eine Zeile Text, die seitlich wischt (z. B. Reisemittel
+// im Kopf am iPhone) – Verlauf und Pfeile wie in der Kapsel, ohne Kapsel-Form; die App stellt beide nach dem Aufbau der Seite (refresh).
+// Seit 5.13.0 (APD-135 Schritt 4, Wortlaut arbeit/APD-135 0045 Schritt 4 Wortlaut Beans.md, Testfall-Liste APD-135/T-38 bis T-41): AD-Bean segmentedcontrol,
+// ersetzt AD.capHtml, AD.scrollRowHtml und AD.mountCap; Klassen englisch (.cap → .ad-segmentedcontrol, .weiter → .ad-segmentedcontrol-row, .scroll →
+// .ad-segmentedcontrol-scroll, .pf mit .l/.r → .ad-segmentedcontrol-arrow mit .leading/.trailing, Verlauf .fl/.fr → .fade-leading/.fade-trailing, Pfeil
+// sichtbar .an → .visible). Vorbild (Zusammenarbeit 1): Apple HIG ‚Segmented controls‘ – Apples Kapsel wischt nicht, unsere schon (Tapback-Leiste); die
+// Wischzeile ist eine Form derselben Bean (row: true), weil beide genau einen Mechanismus teilen.
+// Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
+//   createSegmentedcontrol(root) – ui.js legt die eine Bean der Seite an (AD.segmentedcontrol); root: Ort, den refresh() ohne Angabe durchsucht (document.body)
+//   s.html(buttons, { id, row }) – Kapsel mit den Schaltflächen (HTML); id an der Rollfläche; row: true = Wischzeile ohne Kapsel-Form
+//   s.refresh(root) – Verlauf und Pfeile für neue Kapseln und Zeilen in root, nach dem Aufbau (ein Fenster stellt openDialog selbst)
+function createSegmentedcontrol(root) {
+  const fertig = new WeakSet();
+  return {
+    html(buttons, { id = '', row = false } = {}) {
+      return `<div class="${row ? 'ad-segmentedcontrol-row' : 'ad-segmentedcontrol'}"><div class="ad-segmentedcontrol-scroll" ${id ? `id="${id}"` : ''}>${buttons}</div>`
+        + `${ic('chevron-left', 'ad-segmentedcontrol-arrow leading')}${ic('chevron-right', 'ad-segmentedcontrol-arrow trailing')}</div>`;
+    },
+    refresh(el = root) {
+      el.querySelectorAll(':is(.ad-segmentedcontrol, .ad-segmentedcontrol-row) > .ad-segmentedcontrol-scroll').forEach(strip => {
+        if (fertig.has(strip)) return;
+        fertig.add(strip);
+        const box = strip.parentElement;
+        box.dataset.adBean = 'segmentedcontrol';
+        const fade = () => {
+          const l = strip.scrollLeft > 2, r = strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 2;
+          strip.classList.toggle('fade-leading', l);
+          strip.classList.toggle('fade-trailing', r);
+          box.querySelector(':scope > .ad-segmentedcontrol-arrow.leading')?.classList.toggle('visible', l);
+          box.querySelector(':scope > .ad-segmentedcontrol-arrow.trailing')?.classList.toggle('visible', r);
+        };
+        strip.addEventListener('scroll', fade, { passive: true });
+        new ResizeObserver(fade).observe(strip);
+        requestAnimationFrame(fade);
+      });
+    },
+  };
 }
+const segmentedcontrol = createSegmentedcontrol(document.body);
 
 /* ---------- iPhone ---------- */
 
@@ -3118,7 +3172,7 @@ document.addEventListener('touchmove', e => {
 // Aufrufe der App: navPush(change) beim Öffnen eines Eintrags aus der Startliste, navPop() für die Zurück-Schaltfläche,
 // navSidebar(an) für panel-left (iPad hoch und quer) und die Abdunkelung am iPad hoch.
 const NAV_ENTSCHEID = 10, NAV_WAAGRECHT = 1.2, NAV_TEMPO = 0.3, NAV_HALTEN = 500, NAV_DUNKEL = 0.1;
-const NAV_EIGEN = 'input, textarea, select, [contenteditable], .cap, .fab, .schnell, .ad-searchfield-box, [data-eigene-geste], button:not(.side-row)';
+const NAV_EIGEN = 'input, textarea, select, [contenteditable], .ad-segmentedcontrol, .fab, .schnell, .ad-searchfield-box, [data-eigene-geste], button:not(.side-row)';
 const navSchleier = document.createElement('div');
 navSchleier.className = 'nav-schleier';
 document.body.append(navSchleier);
@@ -5002,11 +5056,9 @@ window.addEventListener('resize', () => placeDialogs({ turning: keepTurning() })
 return Object.seal({
   get AD_VERSION() { return AD_VERSION; },
   get FX_SVG() { return FX_SVG; },
-  get appearanceMenuItem() { return appearanceMenuItem; },
-  get applyTheme() { return applyTheme; }, set applyTheme(v) { applyTheme = v; },
+  get appearance() { return appearance; },
   get autoGrow() { return autoGrow; }, set autoGrow(v) { autoGrow = v; },
   get breakable() { return breakable; }, set breakable(v) { breakable = v; },
-  get capHtml() { return capHtml; },
   get choosePop() { return choosePop; }, set choosePop(v) { choosePop = v; },
   get compactWidth() { return compactWidth; },
   get confirmPop() { return confirmPop; }, set confirmPop(v) { confirmPop = v; },
@@ -5047,7 +5099,6 @@ return Object.seal({
   get markWords() { return markWords; }, set markWords(v) { markWords = v; },
   get measureMenuItems() { return measureMenuItems; }, set measureMenuItems(v) { measureMenuItems = v; },
   get money() { return money; }, set money(v) { money = v; },
-  get mountCap() { return mountCap; }, set mountCap(v) { mountCap = v; },
   get navPop() { return navPop; }, set navPop(v) { navPop = v; },
   get navPush() { return navPush; }, set navPush(v) { navPush = v; },
   get navRegister() { return navRegister; }, set navRegister(v) { navRegister = v; },
@@ -5059,13 +5110,13 @@ return Object.seal({
   get outputCss() { return outputCss; },
   get presentation() { return presentation; },
   get scrollBy() { return scrollBy; }, set scrollBy(v) { scrollBy = v; },
-  get scrollRowHtml() { return scrollRowHtml; },
   get scrollView() { return scrollView; },
   get searchCancelHtml() { return searchCancelHtml; },
   get searchMenuItems() { return searchMenuItems; },
   get searchRegister() { return searchRegister; },
   get searchUnavailableHtml() { return searchUnavailableHtml; },
   get searchWords() { return searchWords; }, set searchWords(v) { searchWords = v; },
+  get segmentedcontrol() { return segmentedcontrol; },
   get setFieldError() { return setFieldError; }, set setFieldError(v) { setFieldError = v; },
   get setHtml() { return setHtml; }, set setHtml(v) { setHtml = v; },
   get shareFiles() { return shareFiles; }, set shareFiles(v) { shareFiles = v; },

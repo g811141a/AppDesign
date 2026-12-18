@@ -7,8 +7,9 @@
 //   import { checkStart, checkRueckkehr } from '../../AppDesign/fassung/X.Y.Z/tests/start.mjs';
 //   t.liste(await checkStart(p, { inhalt: '.pnav-title', leer: false }));   // inhalt: Merkmal eines geöffneten Eintrags
 //   t.liste(await checkRueckkehr(p));                                        // Zustand vorher = Zustand nachher
-// Seit 5.4.0 (APD-142/A-5, AD-Bean application): checkStart prüft zusätzlich den Start durch application.launch() – data-theme gesetzt (light oder
-// dark) und history.scrollRestoration = 'manual'.
+// Seit 5.4.0 (APD-142/A-5, AD-Bean application): checkStart prüft zusätzlich den Start durch application.launch() – die Darstellung angewendet und
+// history.scrollRestoration = 'manual'. Seit 5.13.0 (APD-135 Schritt 4, AD-Bean appearance): genau eine der Klassen ad-appearance-light und ad-appearance-dark
+// an <html> (bis 5.12.1 das Attribut data-theme mit light oder dark).
 
 const zustand = p => p.evaluate(() => {
   const side = document.getElementById('side'), r = side?.getBoundingClientRect();
@@ -26,8 +27,8 @@ export async function checkStart(p, { inhalt, leer = false } = {}) {
   const errors = [], E = t => errors.push(`R-7.2 ${t}`);
   const z = await zustand(p);
   // APD-142/A-5 (seit 5.4.0): application.launch() hat die Darstellung angewendet und den Anfang der Seite festgelegt
-  const s = await p.evaluate(() => ({ theme: document.documentElement.getAttribute('data-theme'), scroll: history.scrollRestoration }));
-  if (!['light', 'dark'].includes(s.theme)) errors.push(`R-1.13 APD-142/A-5 nach dem Start data-theme ‚${s.theme ?? 'fehlt'}‘ statt light oder dark (application.launch())`);
+  const s = await p.evaluate(() => ({ theme: ['ad-appearance-light', 'ad-appearance-dark'].filter(k => document.documentElement.classList.contains(k)), scroll: history.scrollRestoration }));
+  if (s.theme.length !== 1) errors.push(`R-1.13 APD-142/A-5 nach dem Start Klassen der Darstellung an <html> ‚${s.theme.join(' ') || 'keine'}‘ statt genau einer von ad-appearance-light und ad-appearance-dark (application.launch())`);
   if (s.scroll !== 'manual') errors.push(`R-1.13 APD-142/A-5 nach dem Start history.scrollRestoration ‚${s.scroll}‘ statt ‚manual‘ (application.launch())`);
   const offen = inhalt ? await p.locator(inhalt).first().isVisible().catch(() => false) : false;
   if (z.phone) {

@@ -234,7 +234,7 @@ export async function checkWerte(p) {
   for (const f of gegenFehlt.splice(0)) E('R-10.3', 'Gegenprobe', f);
   // Mindestseite: nur #dlg, #msg, Platzhalter und sync; ohne #dlg wirft die Ableitung
   const m = await p.evaluate(() => ({ dlg: !!document.getElementById('dlg'), msg: !!document.getElementById('msg'), app: !!document.getElementById('app'),
-    sync: typeof sync === 'object' && !!sync.config, storage: !!AD.storage, theme: document.documentElement.getAttribute('data-theme') }));
+    sync: typeof sync === 'object' && !!sync.config, storage: !!AD.storage }));
   if (!m.dlg || !m.msg || m.app || !m.sync || m.storage) E('R-10.3', 'Mindestseite', `Aufbau ${JSON.stringify(m)}, soll #dlg, #msg, sync, keine AD-Bean storage und kein #app`);
   let wirft = '';
   try { mindestseiteHtml(lies(VORLAGE).replace(/<dialog id="dlg"[^>]*><\/dialog>/, '')); } catch (e) { wirft = e.message; }
@@ -247,13 +247,13 @@ export async function checkWerte(p) {
   const needed = lies(VORLAGE).match(/const AD_NEEDED = '([\d.]+)'/)?.[1];
   if (needed !== FASSUNG) E('R-10.3', 'Version', `Vorlage braucht AppDesign ${needed || '–'}, soll ${FASSUNG}`);
   // APD-142/A-8 (seit 5.4.0): die Vorlage nutzt die AD-Bean application – direkt nach AD_NEEDED angelegt (ohne sw.js: serviceWorker ''), Versionszeile
-  // und Start über die Bean; kein eigenes adLoaded, keine eigene Versionsprüfung, kein eigenes applyTheme beim Start
+  // und Start über die Bean; kein eigenes adLoaded, keine eigene Versionsprüfung, kein eigener Aufruf der Darstellung beim Start (bis 5.12.1 AD.applyTheme)
   const vtext = lies(VORLAGE), nachNeeded = vtext.split(/^const AD_NEEDED = '[\d.]+';[^\n]*\n/m)[1] ?? '';
   if (!/^(?:\s*\/\/[^\n]*\n|\s*\n)*\s*const application = AD\.createApplication\(\{[^\n]*serviceWorker: ''[^\n]*\}\);/.test(nachNeeded))
     E('R-10.3', 'application', 'die Vorlage legt die AD-Bean application nicht direkt nach AD_NEEDED an (const application = AD.createApplication({ …, serviceWorker: \'\' }))');
   if (/adLoaded|Neue Version wird geladen/.test(vtext)) E('R-10.3', 'application', 'die Vorlage prüft die Version noch selbst (adLoaded bzw. eigener Hinweis) – das macht die AD-Bean application');
   if (!/application\.versionItem\(\)/.test(vtext)) E('R-10.3', 'application', 'die Versionszeile der Vorlage kommt nicht aus application.versionItem()');
-  if (!/^application\.launch\(\);$/m.test(vtext) || /^AD\.applyTheme\(\);$/m.test(vtext)) E('R-10.3', 'application', 'der Start der Vorlage läuft nicht über application.launch()');
+  if (!/^application\.launch\(\);$/m.test(vtext) || /^AD\.appearance\.refresh\(\);$/m.test(vtext)) E('R-10.3', 'application', 'der Start der Vorlage läuft nicht über application.launch()');
 
   const r = await p.evaluate(() => {
     const dom = html => { const d = document.createElement('div'); d.innerHTML = html; return d; };

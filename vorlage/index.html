@@ -58,7 +58,8 @@ const fab = document.getElementById('fab');
 
 // db = { items: [{ id, title, sub: { u001: { text } } }], deleted: [], settings: { appearance, lastBackup, lastItem } }.
 // Laden und Speichern (localStorage neueapp.v1) über die AD-Bean storage (seit 5.11.0, APD-142 Schritt 4): db ist immer dasselbe Objekt, store.save()
-// stempelt jede Änderung für den Abgleich. ui.js liest daraus settings.appearance ('auto' | 'light' | 'dark') und settings.glas und ruft render() beim Umschalten.
+// stempelt jede Änderung für den Abgleich. Die AD-Bean appearance (seit 5.13.0) liest daraus settings.appearance ('auto' | 'light' | 'dark') und settings.glas;
+// nach dem Umschalten meldet sie change – die App baut neu auf (AD.appearance.on unten).
 // Abgleich zwischen iPad und iPhone über ein Backup (R-9.2 bis R-9.4): je Feld Zeitpunkt und Gerät (createSync).
 const sync = AD.createSync({ list: 'items', sub: 'sub', nouns: ['Eintrag', 'Einträge', 'Einträgen'], app: APP_NAME,
   labels: { title: 'Titel', text: 'Text' }, subLabel: key => `Unterpunkt ${Number(key.slice(1))}` });
@@ -72,6 +73,8 @@ function normalize(data) {
 }
 const store = AD.createStorage({ key: 'neueapp.v1', normalize, sync });
 const db = store.data;
+// Darstellung umgeschaltet (AD-Bean appearance, seit 5.13.0; bis 5.12.1 rief ui.js render() der App selbst)
+AD.appearance.on('change', render);
 // Backup erstellen und laden (R-9.1, R-9.2, 15.19) – AD-Bean backup (seit 5.11.0): Kachel, Mehr-Menü, Erinnerung nach der Ausgabe, Abgleichen oder Ersetzen;
 // je Gerät bleiben das letzte Backup, die Wahl ‚Glas‘ und der zuletzt geöffnete Eintrag (perDevice). Die App baut danach nur ihre Ansicht neu.
 const backup = AD.createBackup({ app: APP_NAME, sync, list: 'items', perDevice: ['lastItem'] });
@@ -243,7 +246,7 @@ const listMenuItems = sel => [
   ...(db.items.length ? AD.searchMenuItems(() => listSearch.present()) : []),
   ...backup.menuItems(sel),
   'sep',
-  AD.appearanceMenuItem(),
+  AD.appearance.menuItem(),
   'sep',
   ...AD.measureMenuItems({ app: `${APP_NAME} ${APP_VERSION}`, elements: { kopf: '#bar', such: '#app [data-ad-bean=searchfield]', tag: '#app [data-day]', lkopf: '.side-head', lsuch: '#side [data-ad-bean=searchfield]' },
     scrollers: { lroll: '.side-list' } }),

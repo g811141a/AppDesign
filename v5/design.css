@@ -1,6 +1,6 @@
 /* AppDesign 5.13.0 · design.css – gemeinsame Gestaltung der iPad-Web-Apps von g811141a (Apple-like)
    Einbinden im <head> vor dem eigenen <style> der App:  <link rel="stylesheet" href="../AppDesign/fassung/X.Y.Z/design.css"> (feste Fassung, R-10.3)
-   Farben als Variablen auf :root, Dunkelmodus über data-theme="dark" (setzt ui.js / applyTheme).
+   Farben als Variablen auf :root, Dunkelmodus über die Klasse ad-appearance-dark an <html> (setzt die AD-Bean appearance, seit 5.13.0; bis 5.12.1 data-theme="dark").
    Komponenten: Schaltflächen, Suchfeld, Kapsel, Eingabefelder, Datumsfelder, Kopfzeile, Seitenleiste,
    Menü, Sprechblase, schwebende Schaltflächen, Fenster, Kasten (Schritt), Auswahl-Kapsel, Schalter,
    Options-Kapsel; seit 4.1.0 iPhone-Ansicht (html.phone: Seitenkopf, großer Titel, Liste, Kasten, untere Leiste). Regeln dazu: README - Designrichtlinie allgemein.md */
@@ -60,7 +60,7 @@
   --safe-right: env(safe-area-inset-right, 0px);
   color-scheme: light;
 }
-:root[data-theme="dark"] {
+:root.ad-appearance-dark {
   --bg: #000000; --card: #1c1c1e; --ink: #ffffff; --muted: #98989d; --line: #38383a;
   --accent: #0a84ff; --accent-ink: #ffffff; --sw-on: #30d158; --sw-off: #39393d; --danger: #ff6961; --danger-fill: #d70015; --warn: #e2a64b;
   --focus: #45391a; --row-hover: #2c2c2e;
@@ -89,7 +89,7 @@
   :root { --accent: #0040dd; --accent-fill: #0040dd; --danger: #b3261e; --danger-fill: #d70015; --sw-on: #248a3d; --warn: #c93400;
     --muted: #3c3c43; --ink: #000000; --line: #8e8e93; --th-line: #8e8e93; --field-line: #8e8e93;
     --btn-rim: rgba(0,0,0,.45); --rim-color: rgba(0,0,0,.25); }
-  :root[data-theme="dark"] { --accent: #409cff; --accent-fill: #0060df; --danger: #ff6961; --danger-fill: #d70015; --sw-on: #30db5b; --warn: #ffb340;
+  :root.ad-appearance-dark { --accent: #409cff; --accent-fill: #0060df; --danger: #ff6961; --danger-fill: #d70015; --sw-on: #30db5b; --warn: #ffb340;
     --muted: #c7c7cc; --ink: #ffffff; --line: #636366; --th-line: #636366; --field-line: #636366;
     --btn-rim: rgba(255,255,255,.5); --rim-color: rgba(255,255,255,.5); }
 }
@@ -251,7 +251,7 @@ button.danger { background: var(--danger-fill); color: #fff; border: .5px solid 
 button.danger .ic.red { color: inherit; }
 /* Seit 4.9.0: zerstörende Aktion in einer Abfrage mit mehreren Wegen (rote Schrift, wie bei Apple) */
 button.danger-text { color: var(--danger); }
-:root[data-theme="dark"] button.danger-text { color: #ff8a82; }   /* Kontrast 4,5 : 1 auf der dunklen Schaltfläche */
+:root.ad-appearance-dark button.danger-text { color: #ff8a82; }   /* Kontrast 4,5 : 1 auf der dunklen Schaltfläche */
 button[aria-pressed="true"] { background: var(--sel-bg); border: .5px solid var(--accent); color: var(--ink); box-shadow: var(--glow-accent); }
 input[type=text], input[type=search], input[type=date], input[type=number], textarea {
   width: 100%; border: .5px solid var(--btn-rim); border-radius: 10px; background: var(--card); box-shadow: var(--float);
@@ -316,7 +316,7 @@ body.docked .nb { left: calc(var(--side-w) + max(10px, var(--safe-left)) + 4px);
 .leer > p { margin: 6px 0 0; max-width: 30em; font-size: var(--t-subhead); color: var(--muted); overflow-wrap: anywhere; }
 .leer > .leer-knopf { margin-top: 16px; min-height: calc(44px * var(--fb)); padding: 6px 18px; border-radius: 999px; border: none; box-shadow: none;
   background: rgba(0, 122, 255, .12); color: var(--accent); font: inherit; font-size: var(--t-body); font-weight: 600; max-width: 100%; }
-:root[data-theme="dark"] .leer > .leer-knopf { background: rgba(10, 132, 255, .2); }
+:root.ad-appearance-dark .leer > .leer-knopf { background: rgba(10, 132, 255, .2); }
 .leer.klein { flex: 0 0 auto; padding: 32px 12px; }
 /* Suche: oben im freien Bereich, damit Titel und Satz auch bei offener Tastatur zu sehen sind (L-16) */
 .leer.suche { justify-content: flex-start; padding-top: 40px; }
@@ -463,7 +463,7 @@ body.docked { padding-left: calc(var(--side-w) + max(10px, var(--safe-left)) + 2
 @media (max-height: 500px) { .pop, .pop.wide { width: min(640px, calc(100vw - 24px)); } .pop .btns, .pop .tiles { flex-direction: row; } .pop .tile { flex: 1; display: flex; flex-direction: column; justify-content: space-between; } }
 /* B2: ab AX1 stehen Schaltflächen und Kacheln immer untereinander (auch iPhone quer) */
 html.ts-ax .pop .btns, html.ts-ax .pop .tiles { flex-direction: column; }
-:root[data-theme="dark"] .menu, :root[data-theme="dark"] .pop { background: #2c2c2e; }
+:root.ad-appearance-dark .menu, :root.ad-appearance-dark .pop { background: #2c2c2e; }
 /* Seit 4.60.0 (APD-30/V-7, V-8, R-1.4): solange eine Sprechblase offen ist, ist alles daneben leicht eingegraut (Schwarz 20 %, hell und dunkel)
    und gesperrt – daneben tippen ändert nichts. Gehört sie zu einer offenen Kachel der Wischaktionen, bleibt diese frei (Loch im Grau, ui.js) */
 .layer.schleier { background: rgba(0,0,0,.2); }
@@ -478,7 +478,7 @@ html.ts-ax .pop .btns, html.ts-ax .pop .tiles { flex-direction: column; }
   box-shadow: var(--float); pointer-events: none; -webkit-user-select: none; user-select: none; }
 .titel-blase::before { content: ''; position: absolute; top: -7px; left: calc(var(--pfeil, 50%) - 7px); width: 14px; height: 14px;
   background: inherit; border-left: .5px solid var(--btn-rim); border-top: .5px solid var(--btn-rim); transform: rotate(45deg); border-top-left-radius: 3px; }
-:root[data-theme="dark"] .titel-blase { background: #2c2c2e; }
+:root.ad-appearance-dark .titel-blase { background: #2c2c2e; }
 /* langes Drücken auf den Titel: ohne Textauswahl, Lupe und Safari-Menü (wie .menu .note.halten) */
 :is(.dlg-head h3, .nb-title, .pnav-title) { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 /* R-3.6 (seit 4.48.0, APD-105 Variante C; seit 4.67.2 P-118/F-1 Variante B, Muster arbeit/0147 P-118 Muster.html): Berühren – jede
@@ -488,16 +488,16 @@ html.ts-ax .pop .btns, html.ts-ax .pop .tiles { flex-direction: column; }
    senkt sich in 0,2 s (.highlight-fade setzt die AD-Bean highlight, seit 5.12.0). Ausgenommen die Auswahl-Kapsel (15.12): blass (35 %), ihr Anheben regelt R-3.5.
    Listen- und Tabellenzeile grau (--beruehrt), beim Loslassen in 0,15 s aus; gesperrte Schaltflächen zeigen nichts (ui.js).
    Lage und Ebene nur mit :where – eine Schaltfläche mit eigener Lage (absolute, fixed) oder Ebene behält sie */
-:where(button.highlighted, button.highlight-fade):not(:is(.side-row, .irow, .mi, .cap .scroll button)) { position: relative; z-index: 3; }
-button.highlighted:not(:is(.side-row, .irow, .mi, .cap .scroll button)) { opacity: 1; transform: scale(var(--press-scale, 1.3));
+:where(button.highlighted, button.highlight-fade):not(:is(.side-row, .irow, .mi, .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button)) { position: relative; z-index: 3; }
+button.highlighted:not(:is(.side-row, .irow, .mi, .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button)) { opacity: 1; transform: scale(var(--press-scale, 1.3));
   box-shadow: 0 6px 20px rgba(0,0,0,.22), 0 0 0 .5px rgba(0,0,0,.08); transition: transform .25s cubic-bezier(.2,.9,.3,1.25), box-shadow .2s; }
-button.highlighted:not(:is(.side-row, .irow, .mi, .cap .scroll button, .primary, .danger)) { background: var(--heben); }
-button.highlight-fade:not(:is(.side-row, .irow, .mi, .cap .scroll button)) { transition: transform .2s, box-shadow .2s, background-color .2s, opacity .15s; }
-.cap .scroll button.highlighted { opacity: .35; transition: none; }
-.cap .scroll button.highlight-fade { transition: opacity .15s; }
+button.highlighted:not(:is(.side-row, .irow, .mi, .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button, .primary, .danger)) { background: var(--heben); }
+button.highlight-fade:not(:is(.side-row, .irow, .mi, .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button)) { transition: transform .2s, box-shadow .2s, background-color .2s, opacity .15s; }
+.ad-segmentedcontrol > .ad-segmentedcontrol-scroll button.highlighted { opacity: .35; transition: none; }
+.ad-segmentedcontrol > .ad-segmentedcontrol-scroll button.highlight-fade { transition: opacity .15s; }
 :is(.side-row, .irow, .menu .mi, .box).highlighted:not(.current), tr.highlighted > :is(td, th) { background-color: var(--beruehrt) !important; transition: none; }
 :is(.side-row, .irow, .menu .mi, .box).highlight-fade, tr.highlight-fade > :is(td, th) { transition: opacity .15s, background-color .15s; }
-@media (prefers-reduced-motion: reduce) { button.highlighted:not(:is(.side-row, .irow, .mi, .cap .scroll button)) { transform: none; transition: box-shadow .2s; } }
+@media (prefers-reduced-motion: reduce) { button.highlighted:not(:is(.side-row, .irow, .mi, .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button)) { transform: none; transition: box-shadow .2s; } }
 /* R-3.5 Anheben (seit 4.48.0, APD-105; seit 5.12.0 .lifted der AD-Bean longpress): ein Eintrag mit eigener Aktion für langes Drücken hebt sich ab 0,15 s an – wächst, Schatten;
    in der Kapsel (Smiley) wächst das Zeichen und wirft Schatten, damit nichts am Rand der Kapsel abgeschnitten wird */
 .lifted { position: relative; z-index: 2; transform: scale(1.03); box-shadow: 0 6px 18px rgba(0,0,0,.22) !important; opacity: 1 !important;
@@ -505,18 +505,18 @@ button.highlight-fade:not(:is(.side-row, .irow, .mi, .cap .scroll button)) { tra
 /* Seit 4.48.1 (APD-106 Variante C, Muster arbeit/APD-106 Smiley Muster.html): in der Kapsel (Smiley) hebt sich das Zeichen auf einem hellen
    Kreis mit Schatten als eigene Ebene über die Leiste (.lift-layer, setzt die AD-Bean longpress) – die Kapsel schneidet nichts ab; der drop-shadow am Emoji war
    am Gerät nicht zu sehen (Messung 01.11.2026) */
-.cap .scroll button.lifted { transform: none; box-shadow: none !important; filter: none; }
+.ad-segmentedcontrol > .ad-segmentedcontrol-scroll button.lifted { transform: none; box-shadow: none !important; filter: none; }
 .lift-layer { position: fixed; z-index: 60; pointer-events: none; display: grid; place-items: center; border-radius: 50%; background: #fff;
   box-shadow: 0 8px 20px rgba(0,0,0,.25), 0 1px 3px rgba(0,0,0,.15), 0 0 0 .5px rgba(0,0,0,.06); transform: scale(1); opacity: 1;
   transition: transform .35s cubic-bezier(.2,.9,.3,1.2), opacity .15s; -webkit-user-select: none; user-select: none; }
 .lift-layer.up { transform: scale(1.3); }
 .lift-layer.gone { opacity: 0; transform: scale(1); }
-@media (prefers-reduced-motion: reduce) { .lifted, .cap .scroll button.lifted, .lift-layer, .lift-layer.up { transform: none; transition: opacity .15s; } }
+@media (prefers-reduced-motion: reduce) { .lifted, .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button.lifted, .lift-layer, .lift-layer.up { transform: none; transition: opacity .15s; } }
 /* R-3.6 (seit 4.48.1, APD-106): Safaris eigene Antipp-Markierung ist aus (das Grau beim Berühren war sie, Messung 01.11.2026); langes
    Drücken auf antippbare Zeilen, Kacheln, Leisten und die Smiley-Leiste markiert keinen Text und zeigt keine Lupe (.tap-target setzt die AD-Bean highlight
    beim Berühren jeder Zeile mit eigener Aktion) */
 html, html * { -webkit-tap-highlight-color: transparent; }
-:is(.side-row, .irow, .menu .mi, #app [data-day], .tap-target, .cap, .emoji-row, .chips, .weiter) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+:is(.side-row, .irow, .menu .mi, #app [data-day], .tap-target, .ad-segmentedcontrol, .emoji-row, .chips, .ad-segmentedcontrol-row) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 /* R-2.6 (seit 4.48.0, APD-104 Variante A): Großanzeige ab AX1 – Icon und Name der Leisten-Schaltfläche groß in der Mitte (setzt ui.js), wächst
    mit der Textgröße, bleibt ganz auf dem Bildschirm; nur zu sehen (aria-hidden) */
 .grossanzeige { position: fixed; z-index: 50; box-sizing: border-box; min-width: min(180px, calc(100vw - 48px)); max-width: calc(100vw - 48px);
@@ -620,7 +620,7 @@ dialog form { display: flex; flex-direction: column; max-height: var(--dlg-max, 
 .ad-recentlydeleted-count { color: var(--muted); margin-left: auto; font-variant-numeric: tabular-nums; }
 .ad-recentlydeleted-note { color: var(--muted); font-size: var(--t-footnote, 13px); margin: 0 16px 10px; contain: inline-size; }
 .ad-recentlydeleted-notice { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; background: #fff7ea; border: 1px solid #f3d7a6; border-radius: 16px; padding: 12px 14px; margin: 0; }
-:root[data-theme="dark"] .ad-recentlydeleted-notice { background: #2b2112; border-color: #5e4519; }
+:root.ad-appearance-dark .ad-recentlydeleted-notice { background: #2b2112; border-color: #5e4519; }
 .ad-recentlydeleted-noticeicon { color: var(--warn); display: inline-flex; flex: none; }
 .ad-recentlydeleted-text { flex: 1 1 14em; min-width: 0; }
 .ad-recentlydeleted-restore { flex: none; max-width: 100%; overflow-wrap: anywhere; }   /* größte Schrift: das Wort bricht in sich statt über den Rand (R-6.3) */
@@ -675,35 +675,36 @@ dialog input[type=text], dialog input[type=date], dialog textarea { background: 
 .emoji-row button { border-radius: 50%; }
 /* Komponente Auswahl-Kapsel: Smileys, Wetter, Reisemittel in einer Kapsel; bei knappem Platz wischbar */
 .emoji-row.strip { flex-wrap: nowrap; align-items: center; }
-.cap { flex: 0 1 auto; min-width: 0; display: flex; height: max(44px, calc(44px * var(--f-body))); border-radius: 999px; overflow: hidden;
+.ad-segmentedcontrol { flex: 0 1 auto; min-width: 0; display: flex; height: max(44px, calc(44px * var(--f-body))); border-radius: 999px; overflow: hidden;
   background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--float); }
-.cap .scroll { display: flex; min-width: 0; height: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-.cap .scroll::-webkit-scrollbar { display: none; }
+.ad-segmentedcontrol > .ad-segmentedcontrol-scroll { display: flex; min-width: 0; height: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.ad-segmentedcontrol > .ad-segmentedcontrol-scroll::-webkit-scrollbar { display: none; }
 /* Schaltflächen füllen genau den Innenraum der Kapsel (44 px minus Rand), damit nichts abgeschnitten wird */
-.cap .scroll button { flex: none; background: none; border: none; box-shadow: none; border-radius: 999px; min-height: 0; height: 100%; }
+.ad-segmentedcontrol > .ad-segmentedcontrol-scroll button { flex: none; background: none; border: none; box-shadow: none; border-radius: 999px; min-height: 0; height: 100%; }
 /* Markierung wie bei Apple (Tapback): eigene Form innerhalb der Schaltfläche, mit Luft rundherum –
    bei Emojis ein Kreis (36 px), bei Text eine Kapsel; markierte Nachbarn stoßen nie aneinander. */
-.cap .scroll button { position: relative; isolation: isolate; }
-.cap .scroll button[aria-pressed="true"]::before { content: ''; position: absolute; z-index: -1; inset: 3px; border-radius: 999px;
+.ad-segmentedcontrol > .ad-segmentedcontrol-scroll button { position: relative; isolation: isolate; }
+.ad-segmentedcontrol > .ad-segmentedcontrol-scroll button[aria-pressed="true"]::before { content: ''; position: absolute; z-index: -1; inset: 3px; border-radius: 999px;
   background: var(--sel-bg); box-shadow: inset 0 0 0 .5px var(--accent); }
-.emoji-row .cap .scroll button[aria-pressed="true"]::before { inset: 50% auto auto 50%; width: max(36px, calc(36px * var(--f-body))); height: max(36px, calc(36px * var(--f-body))); transform: translate(-50%, -50%); }
-.emoji-row .cap .scroll button { width: max(48px, calc(48px * var(--f-body))); min-width: max(48px, calc(48px * var(--f-body))); }
-.chips .cap .scroll button { padding: 0 14px; white-space: nowrap; }
+.emoji-row .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button[aria-pressed="true"]::before { inset: 50% auto auto 50%; width: max(36px, calc(36px * var(--f-body))); height: max(36px, calc(36px * var(--f-body))); transform: translate(-50%, -50%); }
+.emoji-row .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button { width: max(48px, calc(48px * var(--f-body))); min-width: max(48px, calc(48px * var(--f-body))); }
+.chips .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button { padding: 0 14px; white-space: nowrap; }
 .strip > .reset { margin-left: auto; }
 /* Verlauf am Rand, wo es weitergeht (R-5.4): --fade lang, die äußeren 28 px ganz frei – dort steht der Pfeil (seit 4.33.0, APD-75);
-   seit 4.40.0 (APD-86) ebenso in der Wischzeile .weiter – eine Zeile Text, die seitlich wischt (wischHtml in ui.js) */
-.cap, .weiter { position: relative; --fade: 48px; }
-.weiter > .scroll { overflow-x: auto; overflow-y: hidden; white-space: nowrap; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-.weiter > .scroll::-webkit-scrollbar { display: none; }
-.weiter > .scroll.fr, .cap .scroll.fr { -webkit-mask-image: linear-gradient(to left, transparent 28px, #000 var(--fade)); mask-image: linear-gradient(to left, transparent 28px, #000 var(--fade)); }
-.weiter > .scroll.fl, .cap .scroll.fl { -webkit-mask-image: linear-gradient(to right, transparent 28px, #000 var(--fade)); mask-image: linear-gradient(to right, transparent 28px, #000 var(--fade)); }
-.weiter > .scroll.fl.fr, .cap .scroll.fl.fr { -webkit-mask-image: linear-gradient(to right, transparent 28px, #000 var(--fade), #000 calc(100% - var(--fade)), transparent calc(100% - 28px)); mask-image: linear-gradient(to right, transparent 28px, #000 var(--fade), #000 calc(100% - var(--fade)), transparent calc(100% - 28px)); }
+   seit 4.40.0 (APD-86) ebenso in der Wischzeile – eine Zeile Text, die seitlich wischt; seit 5.13.0 AD-Bean segmentedcontrol (.ad-segmentedcontrol, Wischzeile
+   .ad-segmentedcontrol-row mit row: true; bis 5.12.1 .cap bzw. .weiter, .scroll, .pf mit .l/.r, Verlauf .fl/.fr, Pfeil sichtbar .an) */
+.ad-segmentedcontrol, .ad-segmentedcontrol-row { position: relative; --fade: 48px; }
+.ad-segmentedcontrol-row > .ad-segmentedcontrol-scroll { overflow-x: auto; overflow-y: hidden; white-space: nowrap; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.ad-segmentedcontrol-row > .ad-segmentedcontrol-scroll::-webkit-scrollbar { display: none; }
+.ad-segmentedcontrol-row > .ad-segmentedcontrol-scroll.fade-trailing, .ad-segmentedcontrol > .ad-segmentedcontrol-scroll.fade-trailing { -webkit-mask-image: linear-gradient(to left, transparent 28px, #000 var(--fade)); mask-image: linear-gradient(to left, transparent 28px, #000 var(--fade)); }
+.ad-segmentedcontrol-row > .ad-segmentedcontrol-scroll.fade-leading, .ad-segmentedcontrol > .ad-segmentedcontrol-scroll.fade-leading { -webkit-mask-image: linear-gradient(to right, transparent 28px, #000 var(--fade)); mask-image: linear-gradient(to right, transparent 28px, #000 var(--fade)); }
+.ad-segmentedcontrol-row > .ad-segmentedcontrol-scroll.fade-leading.fade-trailing, .ad-segmentedcontrol > .ad-segmentedcontrol-scroll.fade-leading.fade-trailing { -webkit-mask-image: linear-gradient(to right, transparent 28px, #000 var(--fade), #000 calc(100% - var(--fade)), transparent calc(100% - 28px)); mask-image: linear-gradient(to right, transparent 28px, #000 var(--fade), #000 calc(100% - var(--fade)), transparent calc(100% - 28px)); }
 /* Pfeil im freien Rand: nur Anzeige (fängt nichts ab), blendet am Ende in 0,2 s aus; ‚Bewegung reduzieren‘ ohne Überblenden */
-.cap > .pf, .weiter > .pf { position: absolute; top: 50%; width: 14px; height: 14px; margin-top: -7px; color: var(--muted); stroke-width: 2.5; pointer-events: none;
+.ad-segmentedcontrol > .ad-segmentedcontrol-arrow, .ad-segmentedcontrol-row > .ad-segmentedcontrol-arrow { position: absolute; top: 50%; width: 14px; height: 14px; margin-top: -7px; color: var(--muted); stroke-width: 2.5; pointer-events: none;
   opacity: 0; transition: opacity .2s; }
-.cap > .pf.l, .weiter > .pf.l { left: 9px; } .cap > .pf.r, .weiter > .pf.r { right: 9px; }
-.cap > .pf.an, .weiter > .pf.an { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .cap > .pf, .weiter > .pf { transition: none; } }
+.ad-segmentedcontrol > .ad-segmentedcontrol-arrow.leading, .ad-segmentedcontrol-row > .ad-segmentedcontrol-arrow.leading { left: 9px; } .ad-segmentedcontrol > .ad-segmentedcontrol-arrow.trailing, .ad-segmentedcontrol-row > .ad-segmentedcontrol-arrow.trailing { right: 9px; }
+.ad-segmentedcontrol > .ad-segmentedcontrol-arrow.visible, .ad-segmentedcontrol-row > .ad-segmentedcontrol-arrow.visible { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .ad-segmentedcontrol > .ad-segmentedcontrol-arrow, .ad-segmentedcontrol-row > .ad-segmentedcontrol-arrow { transition: none; } }
 .mic { font-size: calc(18px * var(--k)); padding: 0; min-height: 44px; }
 .mic[aria-pressed="true"] { animation: pulse 1s infinite; }
 @keyframes pulse { 50% { opacity: .5; } }
@@ -917,18 +918,18 @@ dialog.gleitet.runter { transition: top .25s ease-in-out; }
 .fab, .menu, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"]) {
   -webkit-backdrop-filter: var(--glas-filter); backdrop-filter: var(--glas-filter); box-shadow: var(--float), var(--glas-licht); }
 .fab, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"]) { background: var(--glas-knopf); }
-.menu, :root[data-theme="dark"] .menu { background: var(--glas-karte); }
+.menu, :root.ad-appearance-dark .menu { background: var(--glas-karte); }
 @media (prefers-reduced-transparency: reduce) {
   .fab, .menu, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"]) { -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--float); }
   .fab, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"]) { background: var(--btn); }
   .menu { background: var(--card); }
-  :root[data-theme="dark"] .menu { background: #2c2c2e; }
+  :root.ad-appearance-dark .menu { background: #2c2c2e; }
 }
-/* Seit 4.54.0 (APD-120): Schalter ‚Glas‘ aus (html.ohne-glas, setzt ui.js) – deckend wie ‚Transparenz reduzieren‘ */
-:root.ohne-glas :is(.fab, .menu, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"])) { -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--float); }
-:root.ohne-glas :is(.fab, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"])) { background: var(--btn); }
-:root.ohne-glas .menu { background: var(--card); }
-:root.ohne-glas[data-theme="dark"] .menu { background: #2c2c2e; }
+/* Seit 4.54.0 (APD-120): Schalter ‚Glas‘ aus (seit 5.13.0 html.ad-appearance-reduced-transparency, setzt die AD-Bean appearance; bis 5.12.1 ohne-glas) – deckend wie ‚Transparenz reduzieren‘ */
+:root.ad-appearance-reduced-transparency :is(.fab, .menu, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"])) { -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--float); }
+:root.ad-appearance-reduced-transparency :is(.fab, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"])) { background: var(--btn); }
+:root.ad-appearance-reduced-transparency .menu { background: var(--card); }
+:root.ad-appearance-reduced-transparency.ad-appearance-dark .menu { background: #2c2c2e; }
 @media print { .fab, .menu, .bbar .searchbox input[type=search], .bbar > button, .zu-geist { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } .zu-geist { display: none !important; } }
 /* R-4.13 (seit 4.53.0, APD-38/T-16): Abbild eines schließenden Menüs bzw. einer Sprechblase – schrumpft zur Schaltfläche, nicht bedienbar (Stile setzt ui.js) */
 .zu-geist { pointer-events: none !important; }

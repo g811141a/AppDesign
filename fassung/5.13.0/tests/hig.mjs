@@ -201,8 +201,8 @@ export function masseStile() {
   const nameG = e => (e.getAttribute('aria-label') || (e.matches('.menu') ? 'Menü' : '') || e.id || e.className || e.tagName).toString().replace(/\s+/g, ' ').trim().slice(0, 30);
   const filt = e => cs(e).backdropFilter || cs(e).webkitBackdropFilter || 'none';
   const alpha = c => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return 1; const q = m[1].split(/[\s,\/]+/).filter(Boolean); return q.length > 3 ? parseFloat(q[3]) * (q[3].endsWith('%') ? 0.01 : 1) : 1; };
-  // seit 4.54.0 (APD-120/J-1, J-4, J-5): Schalter ‚Glas‘ aus (html.ohne-glas) wie ‚Transparenz reduzieren‘
-  const rt = matchMedia('(prefers-reduced-transparency: reduce)').matches || document.documentElement.classList.contains('ohne-glas');
+  // seit 4.54.0 (APD-120/J-1, J-4, J-5): Schalter ‚Glas‘ aus wie ‚Transparenz reduzieren‘ (seit 5.13.0 html.ad-appearance-reduced-transparency der AD-Bean appearance)
+  const rt = matchMedia('(prefers-reduced-transparency: reduce)').matches || document.documentElement.classList.contains('ad-appearance-reduced-transparency');
   document.querySelectorAll(GLAS).forEach(e => {
     if (!visG(e)) return;
     const f = filt(e), a = alpha(cs(e).backgroundColor), n = nameG(e);
@@ -211,7 +211,7 @@ export function masseStile() {
     if (Math.abs(a - 0.75) > 0.011) R('R-3.9', `APD-62/L-1 ‚${n}‘ Grundfarbe ${Math.round(a * 100)} % deckend statt 75 %`);
     if (cs(e).boxShadow === 'none') R('R-3.9', `APD-62/L-1 ‚${n}‘ ohne Schatten`);
   });
-  document.querySelectorAll('button, input, dialog, .pop, .nb, .ad-searchfield, .pnav, .bbar, .cap, .grp, .ad-searchfield-navigator, #side, .side-head, .dlg-head, .titel-blase').forEach(e => {
+  document.querySelectorAll('button, input, dialog, .pop, .nb, .ad-searchfield, .pnav, .bbar, .ad-segmentedcontrol, .grp, .ad-searchfield-navigator, #side, .side-head, .dlg-head, .titel-blase').forEach(e => {
     if (!visG(e) || e.matches(GLAS) || e.closest('.zu-geist')) return;
     if (filt(e) !== 'none') R('R-3.9', `APD-62/L-7 ‚${nameG(e)}‘ aus Glas – Leisten, Fenster, Sprechblasen und übrige Schaltflächen bleiben deckend`);
   });
@@ -284,7 +284,7 @@ async function checkGlasSchalter(p, { menue, schalter, E }) {
   const auf = async () => { await p.click(menue); await p.waitForTimeout(150); await p.locator('.menu:not(.submenu) .mi', { hasText: schalter }).first().click(); await ruhe(); };
   const sw = () => p.evaluate(() => { const b = [...document.querySelectorAll('.menu.submenu [role="switch"]')].find(x => x.textContent.trim() === 'Glas');
     return b && { an: b.getAttribute('aria-checked'), name: b.textContent.trim(), ganz: (r => r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight)(b.getBoundingClientRect()),
-      klasse: document.documentElement.classList.contains('ohne-glas') }; });
+      klasse: document.documentElement.classList.contains('ad-appearance-reduced-transparency') }; });
   const glas = () => p.evaluate(masseStile).then(l => l.filter(x => x.startsWith('R-3.9')));
   await auf();
   let x = await sw();
@@ -294,14 +294,14 @@ async function checkGlasSchalter(p, { menue, schalter, E }) {
   await p.locator('.menu.submenu [role="switch"]').click(); await ruhe();
   x = await sw();
   if (!x) E('R-3.9 APD-120/J-6 Umschalten schließt das Menü (soll offen bleiben)');
-  else if (x.an !== 'false' || !x.klasse) E(`R-3.9 APD-120/J-1 Schalter aus: aria-checked ${x.an}, Klasse ohne-glas ${x.klasse}`);
+  else if (x.an !== 'false' || !x.klasse) E(`R-3.9 APD-120/J-1 Schalter aus: aria-checked ${x.an}, Klasse ad-appearance-reduced-transparency ${x.klasse}`);
   for (const f of await glas()) E(`APD-120/J-1 Glas aus: ${f}`);
   const n = await p.evaluate(() => [...document.querySelectorAll('.fab, .menu')].filter(e => e.getClientRects().length).length);
   if (n < 1) E('R-3.9 APD-120/J-1 kein Baustein aus Glas zu sehen – die Prüfung prüft nichts');
   await zu();
   for (const f of await glas()) E(`APD-120/J-1 Glas aus (Kapsel, Leiste): ${f}`);
   await p.reload(); await p.waitForTimeout(400); await ruhe();
-  if (!await p.evaluate(() => document.documentElement.classList.contains('ohne-glas'))) E('R-3.9 APD-120/J-3 nach dem Neuladen ist Glas wieder ein (Wahl nicht gespeichert)');
+  if (!await p.evaluate(() => document.documentElement.classList.contains('ad-appearance-reduced-transparency'))) E('R-3.9 APD-120/J-3 nach dem Neuladen ist Glas wieder ein (Wahl nicht gespeichert)');
   await auf();
   x = await sw();
   if (x?.an !== 'false') E(`R-3.9 APD-120/J-3 nach dem Neuladen zeigt der Schalter ${x?.an} statt aus`);
@@ -309,7 +309,7 @@ async function checkGlasSchalter(p, { menue, schalter, E }) {
   await p.locator('.menu.submenu [role="switch"]').focus(); await p.keyboard.press(' '); await ruhe();
   x = await sw();
   if (!x) E('R-3.9 APD-120/J-6 Leertaste auf dem Schalter schließt das Menü');
-  else if (x.an !== 'true' || x.klasse) E(`R-3.9 APD-120/J-2 Schalter wieder ein: aria-checked ${x.an}, Klasse ohne-glas ${x.klasse}`);
+  else if (x.an !== 'true' || x.klasse) E(`R-3.9 APD-120/J-2 Schalter wieder ein: aria-checked ${x.an}, Klasse ad-appearance-reduced-transparency ${x.klasse}`);
   for (const f of await glas()) E(`APD-120/J-2 Glas wieder ein: ${f}`);
   await zu();
   return [];
@@ -462,7 +462,7 @@ export function measurePage([skip, sources, frameCheck]) {
     // seit 4.50.0 (APD-85 Teil 4, Testfall-Liste arbeit/APD-85 Teil 4 Testfall-Liste.md V-1 bis V-4): ein Schalter ist, was [switch] oder
     // role="switch" hat (bzw. die Klasse switch/toggle) – nicht mehr die Größe 51 × 31: gleitet ein Fenster herein, maß ein Schalter knapp darunter
     const schalter = e.type === 'checkbox' && (e.hasAttribute('switch') || e.getAttribute('role') === 'switch' || /switch|toggle/.test(e.className + e.parentElement.className));
-    const inCap = e.closest('.cap, .grp, .ad-searchfield-navigator') || e.closest('html.phone .pnav .ad-searchfield-box') && matchMedia('(orientation: landscape) and (max-height: 500px)').matches || schalter;
+    const inCap = e.closest('.ad-segmentedcontrol, .grp, .ad-searchfield-navigator') || e.closest('html.phone .pnav .ad-searchfield-box') && matchMedia('(orientation: landscape) and (max-height: 500px)').matches || schalter;
     const min = inCap ? 28 : 44;
     // seit 4.38.0 (APD-72): 0,05 px Spielraum – WebKit misst ein gleitendes Fenster (translate, Gerätefaktor 2) mit Rundungsfehlern
     // (44 × 43,99998 px); unter Volllast fiel die Messung in das Hereingleiten am iPad (ablauf-markierung-menues · webkit, ‚Tag öffnen‘)
@@ -498,7 +498,7 @@ export function measurePage([skip, sources, frameCheck]) {
   // R-1.9 (seit 4.35.0, APD-43 H3): mit ‚Kontrast erhöhen‘ auch jedes Icon mindestens 4,5 : 1 zu seinem Hintergrund (gefüllte Flächen
   // aus ::before zählen mit – Schaltflächen in Kapseln)
   if (mehr) document.querySelectorAll('svg.ic').forEach(i => {
-    if (!vis(i) || !onTop(i) || i.closest('#printout, .rt, [disabled], .pf:not(.an)')) return;
+    if (!vis(i) || !onTop(i) || i.closest('#printout, .rt, [disabled], .ad-segmentedcontrol-arrow:not(.visible)')) return;
     const b = i.closest('button'), vor = b && getComputedStyle(b, '::before'), fl = vor && vor.content !== 'none' && rgb(vor.backgroundColor);
     const fg = rgb(getComputedStyle(i).color), bg = fl && (fl[3] ?? 1) > .5 ? fl : bgOf(i), a = fg[3] ?? 1;
     const mix = [0, 1, 2].map(k => fg[k] * a + bg[k] * (1 - a)), L1 = lum(mix), L2 = lum(bg), cr = (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05);
@@ -644,7 +644,7 @@ export function measurePage([skip, sources, frameCheck]) {
     if (!vis(e)) return;
     const b = e.getBoundingClientRect();
     if (cs(e).borderRadius === '50%' && Math.abs(b.width - b.height) >= 0.5) R('R-3.1', `runde Schaltfläche ‚${label(e)}‘ ist kein Kreis (${Math.round(b.width)} × ${Math.round(b.height)} px)`);
-    if (!e.closest('.grp, .ad-searchfield-navigator, .emoji-row .cap') || e.classList.contains('txt')) return;
+    if (!e.closest('.grp, .ad-searchfield-navigator, .emoji-row .ad-segmentedcontrol') || e.classList.contains('txt')) return;
     const f = getComputedStyle(e, '::before');
     if (f.content === 'none' || f.position !== 'absolute') return;
     const w = /px$/.test(f.width) ? parseFloat(f.width) : b.width - parseFloat(f.left) - parseFloat(f.right);
@@ -664,7 +664,7 @@ export function measurePage([skip, sources, frameCheck]) {
   // ist ein Kreis – gleiche Breite und Höhe, Radius mindestens die halbe Höhe (runde Schaltfläche .round). Vorher sah die Prüfung nur Schaltflächen mit
   // border-radius 50 % und übersah eine Icon-Schaltfläche in der Kapselform der Grundschaltfläche (Mehr-Schaltfläche der Katalogseite, 66 × 44).
   document.querySelectorAll('button').forEach(e => {
-    if (!vis(e) || e.textContent.trim() || !e.querySelector('svg, .ic') || e.closest('.grp, .ad-searchfield-navigator, .cap, .fab, .menu, .irow, .side-row, .ad-swipeactions-actions')) return;   // Wischaktionen: Kapseln 66 × 44 (15.4)
+    if (!vis(e) || e.textContent.trim() || !e.querySelector('svg, .ic') || e.closest('.grp, .ad-searchfield-navigator, .ad-segmentedcontrol, .fab, .menu, .irow, .side-row, .ad-swipeactions-actions')) return;   // Wischaktionen: Kapseln 66 × 44 (15.4)
     const b = e.getBoundingClientRect(), r = cs(e).borderTopLeftRadius;
     const rund = r.endsWith('%') ? parseFloat(r) >= 50 : parseFloat(r) >= Math.min(b.width, b.height) / 2 - .5;
     if (Math.abs(b.width - b.height) >= 0.5 || !rund) R('R-3.1', `Icon-Schaltfläche ‚${label(e)}‘ ist kein Kreis (${Math.round(b.width)} × ${Math.round(b.height)} px, Radius ${r}) – runde Schaltfläche (.round)`);
@@ -692,7 +692,7 @@ export function measurePage([skip, sources, frameCheck]) {
   // R-3.2 Schaltflächen und Suchfelder schweben (außer innerhalb von Kapseln, Menüs, Listen und als Link; seit 4.50.0 die getönte Schaltfläche des leeren
   // Zustands – wie Apple ohne Schatten, 15.23)
   document.querySelectorAll('button, .ad-searchfield-input').forEach(e => {
-    if (!vis(e) || !onTop(e) || e.closest('.grp, .ad-searchfield-navigator, .cap, .menu, .pop .btns, #side .side-row, .irow, .fab, .ad-searchfield-status, .chips') || e.matches('.link, .mi, .side-row, .irow, .ad-searchfield-clear, .fclear, .fazit-box, [data-day], .leer-knopf')) return;
+    if (!vis(e) || !onTop(e) || e.closest('.grp, .ad-searchfield-navigator, .ad-segmentedcontrol, .menu, .pop .btns, #side .side-row, .irow, .fab, .ad-searchfield-status, .chips') || e.matches('.link, .mi, .side-row, .irow, .ad-searchfield-clear, .fclear, .fazit-box, [data-day], .leer-knopf')) return;
     if (cs(e).boxShadow === 'none') R('R-3.2', `Schaltfläche ohne Schatten (schwebt nicht): ‚${label(e)}‘`);
   });
   // R-10.1 Keine englischen Systemtexte
@@ -762,8 +762,8 @@ export function measurePage([skip, sources, frameCheck]) {
   document.querySelectorAll('.emptymain, .side-empty, .empty-note').forEach(e => { if (vis(e)) R('R-7.7', `leerer Bereich mit grauem Hinweis ‚${e.textContent.trim().slice(0, 30)}‘ statt des leeren Zustands (15.23)`); });
   // R-1.1 Aktionen und Suche oben – unten nur feste Hinweise
   document.querySelectorAll('.bbar').forEach(b => { if (!vis(b)) return; if ([...b.querySelectorAll('button')].some(x => !x.closest('.bnote')) || b.querySelector('.searchbox, .ad-searchfield')) R('R-1.1', 'Aktion oder Suche in der unteren Leiste statt oben in der Kapsel'); });
-  // R-1.2 Darstellung folgt dem Gerät
-  try { if (typeof db !== 'undefined' && db.settings?.appearance === 'auto') { const want = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; if (document.documentElement.dataset.theme !== want) R('R-1.2', 'Darstellung folgt nicht dem Gerät'); } } catch (e) {}
+  // R-1.2 Darstellung folgt dem Gerät (seit 5.13.0 die Klasse der AD-Bean appearance an <html>, bis 5.12.1 data-theme)
+  try { if (typeof db !== 'undefined' && db.settings?.appearance === 'auto') { const want = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; if (['light', 'dark'].find(x => document.documentElement.classList.contains('ad-appearance-' + x)) !== want) R('R-1.2', 'Darstellung folgt nicht dem Gerät'); } } catch (e) {}
   // R-1.2 (seit 4.43.0, APD-92): ‚Darstellung‘ nur im Mehr-Menü der Seitenleiste (iPhone: Startliste), nie im Menü eines Eintrags
   document.querySelectorAll('.menu:not(.submenu)').forEach(m => { if (!vis(m) || ![...m.querySelectorAll('.mi')].some(b => /^Darstellung/.test(b.textContent.trim()))) return;
     const a = document.querySelector('button[aria-haspopup="menu"][aria-expanded="true"]');
@@ -787,22 +787,23 @@ export function measurePage([skip, sources, frameCheck]) {
   // R-5.4 (seit 4.12.0): Auswahl-Kapsel – wischbar mit Verlauf am Rand; die Markierung ändert die Breite nicht.
   // Seit 4.33.0 (APD-75 K1–K5, K8, K15): im freien Rand ein kleiner Pfeil (chevron, 14 px, --muted, 9 px vom Rand, nur Anzeige,
   // aria-hidden) genau dann, wenn es auf seiner Seite weitergeht – passt alles, weder Verlauf noch Pfeil.
-  // Seit 4.40.0 (APD-86, Testfall-Liste arbeit/APD-86 Testfall-Liste.md W10, W11): ebenso die Wischzeile .weiter (eine Zeile Text), und
+  // Seit 4.40.0 (APD-86, Testfall-Liste arbeit/APD-86 Testfall-Liste.md W10, W11): ebenso die Wischzeile (eine Zeile Text), und
   // jeder andere sichtbare Bereich bis etwa zwei Zeilen Höhe, der seitlich überläuft und wischt, ist ein Fehler – er zeigt nicht, wo es
   // weitergeht. Flächen (Vorschau, Tabellen) sind höher und bleiben frei; sie zeigen ihren Rand selbst.
-  const wisch = [...document.querySelectorAll('.cap .scroll, .weiter > .scroll')];
+  // Seit 5.13.0 (APD-135 Schritt 4): AD-Bean segmentedcontrol – Kapsel .ad-segmentedcontrol, Wischzeile .ad-segmentedcontrol-row (bis 5.12.1 .cap bzw. .weiter)
+  const wisch = [...document.querySelectorAll(':is(.ad-segmentedcontrol, .ad-segmentedcontrol-row) > .ad-segmentedcontrol-scroll')];
   document.querySelectorAll('body *').forEach(e => { if (wisch.includes(e) || !/auto|scroll/.test(cs(e).overflowX) || e.scrollWidth <= e.clientWidth + 2) return;
     if (!vis(e) || !onTop(e) || e.clientHeight > 2.5 * (parseFloat(cs(e).lineHeight) || 1.3 * parseFloat(cs(e).fontSize)) || e.matches('input, textarea, select')) return;
-    R('R-5.4', `seitlich wischbar ohne Verlauf und Pfeil am Rand (${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}${e.classList[0] ? '.' + e.classList[0] : ''}: ‚${label(e)}‘) – Wischzeile .weiter bzw. Auswahl-Kapsel verwenden`); });
+    R('R-5.4', `seitlich wischbar ohne Verlauf und Pfeil am Rand (${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}${e.classList[0] ? '.' + e.classList[0] : ''}: ‚${label(e)}‘) – Wischzeile bzw. Auswahl-Kapsel (AD-Bean segmentedcontrol) verwenden`); });
   wisch.forEach(s => { if (!vis(s) || !onTop(s)) return;
-    const name = s.closest('.cap') ? 'Auswahl-Kapsel' : 'Wischzeile';
+    const name = s.parentElement.matches('.ad-segmentedcontrol') ? 'Auswahl-Kapsel' : 'Wischzeile';
     const more = s.scrollLeft + s.clientWidth < s.scrollWidth - 2, mask = (cs(s).maskImage || cs(s).webkitMaskImage || 'none');
     if (more && mask === 'none') R('R-5.4', `${name} geht rechts weiter, aber ohne Verlauf am Rand`);
     const cap = s.parentElement, kr = cap.getBoundingClientRect(), weiter = { l: s.scrollLeft > 2, r: more };
     if (!weiter.l && !weiter.r && mask !== 'none') R('R-5.4', `${name} passt ganz, hat aber einen Verlauf am Rand`);
-    for (const seite of ['l', 'r']) { const f = cap.querySelector(`:scope > .pf.${seite}`), wo = seite === 'l' ? 'links' : 'rechts';
+    for (const seite of ['l', 'r']) { const f = cap.querySelector(`:scope > .ad-segmentedcontrol-arrow.${seite === 'l' ? 'leading' : 'trailing'}`), wo = seite === 'l' ? 'links' : 'rechts';
       if (!f) { R('R-5.4', `${name} ohne Pfeil ${wo}`); continue; }
-      if (f.classList.contains('an') !== weiter[seite]) R('R-5.4', `Pfeil ${wo} ${weiter[seite] ? 'fehlt, obwohl es weitergeht' : 'steht, obwohl dort das Ende erreicht ist'}`);
+      if (f.classList.contains('visible') !== weiter[seite]) R('R-5.4', `Pfeil ${wo} ${weiter[seite] ? 'fehlt, obwohl es weitergeht' : 'steht, obwohl dort das Ende erreicht ist'}`);
       const fr = f.getBoundingClientRect(), rand = seite === 'l' ? fr.left - kr.left : kr.right - fr.right;
       if (Math.abs(fr.width - 14) > 0.5 || Math.abs(rand - 9) > 1 || Math.abs((fr.top + fr.bottom) / 2 - (kr.top + kr.bottom) / 2) > 1) R('R-5.4', `Pfeil ${wo} nicht 14 px groß, 9 px vom Rand, mittig (${Math.round(fr.width)} px, Rand ${Math.round(rand)} px)`);
       if (cs(f).pointerEvents !== 'none' || f.getAttribute('aria-hidden') !== 'true') R('R-5.4', `Pfeil ${wo} ist nicht nur Anzeige (pointer-events ${cs(f).pointerEvents}, aria-hidden ${f.getAttribute('aria-hidden')})`);

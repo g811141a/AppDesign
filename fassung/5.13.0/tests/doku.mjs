@@ -617,10 +617,42 @@ export function checkSchema(appDir, app, gp = (process.env.PRUEF_GEGENPROBE || '
 //   Seit 5.5.0 (APD-142/S-7, R-1.13): auch serviceworker.js derselben Fassung – ein Dienst im Service Worker (kein DOM): jedes create… dort ist eine Bean und
 //         steht in der Liste, Anlegen der Liste steht in ui.js oder serviceworker.js, ohne data-ad-bean; W-73 prüft für eine Bean aus serviceworker.js die
 //         sw.js der App (keine inneren Namen).
+//   Seit 5.13.0 (APD-135 Schritt 4, AD-Beans appearance und segmentedcontrol; Wortlaut arbeit/APD-135 0045 Schritt 4 Wortlaut Beans.md): ‚CSS nur unter
+//         .ad-<kennung>…‘ (W-72) gilt je Selektor – Listen an den Kommas der obersten Ebene getrennt, die Argumente von :is(), :not(), :where(), :has() je
+//         für sich; erlaubt sind (a) eine Klasse der Bean als letzter Teil (wie bisher), (b) ein Zustand der Seite, den die Bean an <html> setzt –
+//         der Selektor beginnt mit :root.ad-<kennung>-… (z. B. :root.ad-appearance-dark .menu) –, (c) Elemente, die die App in die Bean gibt: nach einer
+//         Klasse der Bean nur noch ein Element mit Typ-Selektor (z. B. .ad-segmentedcontrol-scroll button[aria-pressed="true"]::before). W-73: im Stil der App
+//         (<style>) darf nur der Zustand der Seite :root.ad-<kennung>-… stehen, sonst keine Klasse der Bean. Gegenprobe PRUEF_GEGENPROBE=beans:praefix –
+//         eine Regel .ad-segmentedcontrol-scroll .reset in design.css (W-72) und .ad-appearance-dark #app im Stil der App (W-73) → beide rot.
 // Sperrliste deutscher Namen (R-1.13, Zusammenarbeit 1): Wörter, die als Name oder Teil eines Namens der Liste der AD-Beans nicht vorkommen dürfen
 export const SPERRLISTE = new Set(['offen', 'zu', 'zeigen', 'schliessen', 'oeffnen', 'entfernen', 'kachel', 'kacheln', 'aktion', 'aktionen', 'masse', 'breite',
   'breit', 'hinweis', 'gedrueckt', 'anker', 'quelle', 'kurz', 'rot', 'fenster', 'liste', 'eintrag', 'kapsel', 'wort', 'umbruch', 'traeger', 'fabrik',
   'anlegen', 'nach', 'dateiname', 'halten', 'frei', 'lesen', 'setzen', 'satz', 'knopf', 'knoepfe', 'kopf', 'titel', 'gehalten', 'quellen']);
+// W-72 (seit 5.13.0): Selektoren einer Regel, die die Bean <kennung> nennen, aber nicht unter .ad-<kennung>… stehen – Liste an den Kommas der obersten Ebene
+// getrennt, die Argumente von :is(), :not(), :where(), :has() je für sich. Erlaubt: (a) eine Klasse der Bean als letzter Teil, (b) Zustand der Seite
+// :root.ad-<kennung>-… am Anfang, (c) nach einer Klasse der Bean nur noch ein Element mit Typ-Selektor (Schaltflächen, die die App in die Bean gibt), auch mit
+// Klassen, Attributen und Pseudoklassen (button.highlighted, button[aria-pressed="true"]::before), ohne id.
+export function cssUnterPraefix(liste, kennung) {
+  const teile = s => { const out = []; let tiefe = 0, a = 0; for (let i = 0; i < s.length; i++) { const c = s[i];
+    if (c === '(') tiefe++; else if (c === ')') tiefe--; else if (c === ',' && !tiefe) { out.push(s.slice(a, i)); a = i + 1; } } out.push(s.slice(a)); return out.map(x => x.trim()).filter(Boolean); };
+  const falsch = [];
+  for (const s of teile(liste)) {
+    // Argumente der Klammern heraus: aussen ohne Inhalt, innen je für sich
+    let aussen = '', tiefe = 0, a = 0; const innen = [];
+    for (let i = 0; i < s.length; i++) { const c = s[i];
+      if (c === '(') { if (!tiefe) { aussen += s.slice(a, i + 1); a = i + 1; } tiefe++; }
+      else if (c === ')') { tiefe--; if (!tiefe) { innen.push(s.slice(a, i)); a = i; } } }
+    aussen += s.slice(a);
+    for (const x of innen) falsch.push(...cssUnterPraefix(x, kennung));
+    if (!aussen.includes(`ad-${kennung}`)) continue;
+    const klasse = `\\.ad-${kennung}(?:-[\\w-]+)?`;
+    if (new RegExp(`${klasse}(?:[.:\\[][^\\s>+~]*)?$`).test(aussen)) continue;                       // (a)
+    if (new RegExp(`^:root\\.ad-${kennung}-[\\w-]+(?![\\w-])`).test(aussen)) continue;                // (b)
+    if (new RegExp(`${klasse}(?:[.:\\[][^\\s>+~]*)?\\s*[>+~\\s]\\s*[a-z][\\w-]*(?:[.:\\[][^\\s>+~#]*)?$`).test(aussen)) continue;   // (c)
+    falsch.push(s);
+  }
+  return falsch;
+}
 // Anlegen eines Dienstes, den ui.js selbst einmal anlegt (seit 5.12.0, APD-135/B-3.3 Schritt 3: highlight, liveregion) – in der Liste mit Backticks, im Katalog ohne
 const EINE_BEAN_DER_SEITE = /legt die eine Bean der Seite an \(`?AD\.([a-z]\w*)`?\)/;
 // Text ohne Klammern, auch ineinander geschachtelte (seit 5.6.0, APD-142: ‚`sourceItem` (`''`, … nach `dismiss()` …)‘ – vorher blieb nach `()` der Rest
@@ -632,9 +664,12 @@ export function checkBeans(appDir, app) {
   let html = read('index.html');
   const needed = html.match(/AD_NEEDED = '([\d.]+)'/)?.[1];
   if (process.env.PRUEF_GEGENPROBE === 'beans:W-80') html = html.replace('</style>', '.ad-swipeactions-button { color: red; }\n</style>');
+  if (process.env.PRUEF_GEGENPROBE === 'beans:praefix') html = html.replace('</style>', '.ad-appearance-dark #app { color: red; }\n</style>');   // seit 5.13.0 (W-73)
   const guide = adText(appDir, 'README - Designrichtlinie allgemein.md', needed);
   const V = arbeitsOrdner(new URL('../AppDesign/', appDir));   // Arbeitsstand (seit 5.0.0 v5/), wenn die Fassung fehlt
-  const ui = adText(appDir, needed ? 'ui.js' : `${V}/ui.js`, needed) || adText(appDir, `${V}/ui.js`), css = adText(appDir, needed ? 'design.css' : `${V}/design.css`, needed) || adText(appDir, `${V}/design.css`);
+  const ui = adText(appDir, needed ? 'ui.js' : `${V}/ui.js`, needed) || adText(appDir, `${V}/ui.js`);
+  let css = adText(appDir, needed ? 'design.css' : `${V}/design.css`, needed) || adText(appDir, `${V}/design.css`);
+  if (process.env.PRUEF_GEGENPROBE === 'beans:praefix') css += '\n.ad-segmentedcontrol-scroll .reset { color: red; }\n';   // seit 5.13.0 (W-72)
   // seit 5.5.0 (APD-142/S-7): der gemeinsame Teil des Service Workers (AD-Bean serviceworker) aus derselben Fassung
   const swBeans = adText(appDir, needed ? 'serviceworker.js' : `${V}/serviceworker.js`, needed) || adText(appDir, `${V}/serviceworker.js`), swApp = read('sw.js');
   const quelle = { 'ui.js': ui, 'serviceworker.js': swBeans };
@@ -682,11 +717,12 @@ export function checkBeans(appDir, app) {
     const inListe = namen(ohneKlammern(spalten[2])).sort();
     if (param.join() !== inListe.join()) E(`W-95 ${kennung}: Eigenschaften in der Liste ${inListe.join(', ') || '–'} – Parameter von ${create} ${param.join(', ') || '–'}`);
     if (f.datei === 'ui.js' && !new RegExp(`adBean\\s*=\\s*'${kennung}'`).test(f.text)) E(`W-72 ${kennung}: ${create} setzt data-ad-bean="${kennung}" nicht`);
-    // CSS nur unter .ad-<kennung>…: jede Regel, die die Bean nennt, zielt mit jedem Selektor auf eine Klasse der Bean
+    // CSS nur unter .ad-<kennung>…: jede Regel, die die Bean nennt, zielt mit jedem Selektor auf eine Klasse der Bean – seit 5.13.0 auch Zustand der Seite und
+    // Elemente der App in der Bean (cssUnterPraefix, oben)
     for (const m of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{[^{}]*\}/g)) {
       const sel = m[1].trim();
       if (!sel.includes(`ad-${kennung}`) || sel.startsWith('@')) continue;
-      for (const s of sel.split(',').map(x => x.trim())) if (!new RegExp(`\\.ad-${kennung}(?:-[\\w-]+)?(?:[.:\\[][^\\s>+~]*)?$`).test(s)) E(`W-72 ${kennung}: CSS ‚${s}‘ zielt nicht auf eine Klasse .ad-${kennung}…`);
+      for (const s of cssUnterPraefix(sel, kennung)) E(`W-72 ${kennung}: CSS ‚${s}‘ zielt nicht auf eine Klasse .ad-${kennung}…`);
     }
     // APD-136/V-2 (seit 4.66.0): kein CSS über die id des Elements, auf dem ui.js die Bean anlegt (z. B. createAlert(msg) → #msg) –
     // das CSS der Bean steht nur unter .ad-<kennung>…; Gegenprobe PRUEF_GEGENPROBE=beans:V-2 (Regel ‚#msg .msg-text‘ in design.css)
@@ -697,7 +733,9 @@ export function checkBeans(appDir, app) {
     for (const m of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{[^{}]*\}/g)) for (const s of m[1].split(',').map(x => x.trim()))
       if (/\.ad-[a-z]+/.test(s) && !s.includes(`ad-${kennung}`) && !kennungen.some(k => s.includes(`ad-${k}`))) E(`W-72 CSS ‚${s}‘ nennt eine Bean, die nicht in der Liste steht`);
     // W-73: der Code der App nennt keine Klasse und keinen inneren Namen der Bean
-    const klassen = [...new Set(html.match(new RegExp(`ad-${kennung}(?:-[\\w-]+)?`, 'g')) || [])];
+    // seit 5.13.0: im Stil der App darf der Zustand der Seite :root.ad-<kennung>-… stehen (z. B. :root.ad-appearance-dark #app .lockinfo)
+    const ohneZustand = html.replace(/<style[^>]*>[\s\S]*?<\/style>/g, st => st.replace(new RegExp(`:root\\.ad-${kennung}-[\\w-]+`, 'g'), ':root'));
+    const klassen = [...new Set(ohneZustand.match(new RegExp(`ad-${kennung}(?:-[\\w-]+)?`, 'g')) || [])];
     if (klassen.length) E(`W-73 ${app} index.html nennt CSS bzw. Klassen der Bean ${kennung}: ${klassen.join(', ')}`);
     const src = quelle[f.datei], start = src.indexOf(`/* ---------- AD-Bean ${kennung}`), teil = start >= 0 ? src.slice(start, src.indexOf('\n}\n', src.indexOf(`function ${create}(`)) + 3) : '';
     if (!teil) { E(`W-73 ${kennung}: Abschnitt ‚/* ---------- AD-Bean ${kennung}‘ fehlt in ${f.datei}`); continue; }

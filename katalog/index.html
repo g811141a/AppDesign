@@ -52,6 +52,8 @@
   .bk-kachel.current { background: var(--sel-bg); box-shadow: inset 0 0 0 .5px var(--accent); } .bk-kachel.current small { color: inherit; }
   /* AD-Bean backup (seit 5.11.0): der Fuß aus tileHtml() unter ‚Ausprobieren‘ – die Kachel gelb wie in der Seitenleiste */
   .bk-fuss { padding: 0 16px 12px; } .bk-fuss .bhint { margin: 0; padding: 12px 16px; border-radius: 22px; background: var(--focus); color: var(--ink); }
+  /* AD-Bean segmentedcontrol (seit 5.13.0): Kapseln und Wischzeile unter ‚Ausprobieren‘ mit Rand wie die Schaltflächen */
+  .bk-sc { padding: 4px 16px 12px; }
   /* Seitenleiste: Symbol vor dem Namen wie in Einstellungen; geplante Beans grau, ohne Pfeil */
   .side-row .bk-sym { flex: none; width: calc(30px * var(--f-body)); height: calc(30px * var(--f-body)); border-radius: 8px; background: var(--accent-fill);
     color: #fff; display: flex; align-items: center; justify-content: center; }
@@ -96,6 +98,8 @@ function catalogBean(b) { BEANS.push(b); }
 <script src="highlight.js"></script>
 <script src="longpress.js"></script>
 <script src="liveregion.js"></script>
+<script src="appearance.js"></script>
+<script src="segmentedcontrol.js"></script>
 <!-- Beans im Entwurf (Designrichtlinie 14, APD-149/J-1): je Datei entwurf/<name>.js eine Zeile <script src="entwurf/<name>.js"></script> hier, nach den
      gebauten Beans; eigener Code auf v5/, in der Seitenleiste unter ‚Entwurf‘, in keiner Fassung (checkKatalog, tests/doku.mjs). Seit 5.0.0 (APD-149)
      sind commands und presentation gebaut (v5/ui.js, presentation.js, commands.js) – zurzeit gibt es keinen Entwurf. -->
@@ -213,7 +217,7 @@ function renderSide() {
          <span class="t"><b>${AD.esc(b.name)}</b><small><code>${b.id}</code> · ${b.draft ? 'Entwurf' : `seit ${b.since}`}</small></span>${AD.ic('chevron-right')}</button>`).join('')}`).join('')}</div>
     ${AD.backupTileHtml(0, true)}`);   // Fuß der Seitenleiste mit der Offline-Zeile (R-1.5); der Katalog hat nichts zu sichern
   side.querySelector('#sideMore').onclick = e => AD.openMenu(e.currentTarget, [
-    AD.appearanceMenuItem(), 'line', { note: `${APP_NAME} · AppDesign ${AD.AD_VERSION} (v5, neueste Fassung)` }], 'left');
+    AD.appearance.menuItem(), 'line', { note: `${APP_NAME} · AppDesign ${AD.AD_VERSION} (v5, neueste Fassung)` }], 'left');
   const hide = side.querySelector('#sideHide'); if (hide) hide.onclick = toggleSide;
   side.querySelectorAll('[data-bean]').forEach(x => x.onclick = () => AD.navPush(() => showBean(x.dataset.bean)));
   document.documentElement.style.setProperty('--side-w', side.offsetWidth + 'px');
@@ -233,7 +237,8 @@ AD.navRegister({
   },
   sidebar: { possible: () => false, fixed: sideFest, shown: () => sideOpen, show: an => { sideOpen = an; renderSide(); }, refresh: () => render() },
 });
-AD.applyTheme();
+AD.appearance.on('change', render);   // Darstellung umgeschaltet (AD-Bean appearance, seit 5.13.0)
+AD.appearance.refresh();
 render();
 let wasPhone = AD.isPhone();
 window.addEventListener('resize', () => {
