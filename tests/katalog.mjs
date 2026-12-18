@@ -27,17 +27,22 @@
 //        Seit 5.12.1 (APD-135/B-3.3 Möglichkeit b, Nachweis-Tabelle arbeit/APD-135 0043 Baustein-Anteil Nachweis-Tabelle.md): die App prüft Berühren hell nicht mehr
 //        selbst – Gegenprobe gesperrt (APD-135/T-24: die gesperrte Schaltfläche zeigt eine Rückmeldung → APD-135/T-4 rot); beruehren muss APD-135/T-2 und
 //        APD-135/T-3 (Zeile im Rollbereich) rot machen (APD-135/T-23).
+//   APD-135/T-33 bis T-36, T-38 bis T-42 (seit 5.13.0, APD-135 Schritt 4; Testfall-Liste arbeit/APD-135 0045 Schritt 4 Zuschnitt Beans.md): AD-Beans appearance und
+//        segmentedcontrol unter ‚Ausprobieren‘, iPad quer und iPhone hoch, Grundregeln nach jedem Schritt (APD-135/T-33) – APD-135/T-34 Automatisch folgt dem Gerät, Hell und
+//        Dunkel übersteuern, genau eine Klasse an <html>, change im Protokoll · APD-135/T-35 Menüpunkt ‚Darstellung‘ (Wert grau rechts, Untermenü mit Häkchen, Schalter
+//        ‚Glas‘ im Mehr-Menü der Seitenleiste, iPad quer; checkGlas) · APD-135/T-36 Seite ohne App und ohne storage (iPad quer) · APD-135/T-38 bis T-41 checkKapsel an Kapsel, Kapsel die passt und Zeile, mit
+//        ‚Bewegung reduzieren‘, Markierung ::before innen · Gegenproben APD-135/T-42 glas und pfeil (beans: nur diese Bean, iPad quer).
 //   Z-4: lädt vN/ui.js und vN/design.css des Arbeitsstands; AD.AD_VERSION = --ad-version = AD_VERSION in vN/ui.js; Versionszeile im Mehr-Menü nennt AD_VERSION
 // Die Liste ↔ katalog/ (Z-1, Gegenprobe Z-5) prüft checkBeans (doku.mjs, checkKatalog).
 // Seit 5.0.0 (APD-149) mit Teilen: teil 'presentation' prüft die AD-Beans presentation und commands an ihrer Vorführung im Katalog (tests/presentation.mjs,
 // APD-149/S-1 bis S-18, L-1 bis L-4); ohne Teil der Katalog wie bisher.
 // Einbinden in der App (tests/bean-katalog.mjs):  import { katalog } from '../../AppDesign/fassung/X.Y.Z/tests/katalog.mjs';
 //                                                 await katalog(pw, { out: new URL('out/', import.meta.url), teil: process.env.PRUEF_TEIL });
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { pruefung, warteBis } from './pruefe.mjs';
-import { createCheck } from './hig.mjs';
+import { createCheck, checkGlas } from './hig.mjs';
 import { safariHalten } from './safari.mjs';
-import { checkBeruehren, checkLangDruecken, checkAnheben, wischKlick, ansage, finger } from './ablauf.mjs';
+import { checkBeruehren, checkLangDruecken, checkAnheben, checkKapsel, wischKlick, ansage, finger } from './ablauf.mjs';
 import { arbeitsOrdner } from './version.mjs';
 import { presentation } from './presentation.mjs';
 
@@ -59,6 +64,13 @@ export const GEGENPROBEN_KATALOG = {
     zeichen: /APD-135\/T-7 highlight: clickLock/ },
   ansage: { was: 'APD-135/T-8: announce setzt den Text nicht', ersetze: [['ansageUhr = setTimeout(() => { ansageBereich().textContent = text; }, 50);', 'ansageUhr = setTimeout(() => {}, 50);']],
     zeichen: /APD-135\/T-8 liveregion: ‚Jetzt ansagen‘/ },
+  // seit 5.13.0 (APD-135/T-42, APD-135 Schritt 4): je AD-Bean ein Fehler; beans: welche Beans der Katalog dann prüft (sonst highlight, longpress, liveregion)
+  glas: { was: 'APD-135/T-42: Glas bleibt bei ‚aus‘ (appearance setzt ad-appearance-reduced-transparency nicht)', beans: ['appearance'],
+    ersetze: [["root.classList.toggle('ad-appearance-reduced-transparency', bean.reducedTransparency);", "root.classList.toggle('ad-appearance-reduced-transparency', false);"]],
+    zeichen: /APD-135\/T-35 appearance: R-3\.9 APD-120\/J-1 Schalter aus/ },
+  pfeil: { was: 'APD-135/T-42: der Pfeil › bleibt am Ende (segmentedcontrol)', beans: ['segmentedcontrol'],
+    ersetze: [["box.querySelector(':scope > .ad-segmentedcontrol-arrow.trailing')?.classList.toggle('visible', r);", "box.querySelector(':scope > .ad-segmentedcontrol-arrow.trailing')?.classList.toggle('visible', true);"]],
+    zeichen: /APD-135\/T-38 bis APD-135\/T-40 segmentedcontrol: R-5\.4 K3 Ende/ },
 };
 const gpKatalog = () => (process.env.PRUEF_GEGENPROBE || '').match(/^katalog:(\w+)$/)?.[1] || '';
 
@@ -271,6 +283,122 @@ async function backupAusprobieren(t, p) {
   await zu();
 }
 
+// APD-135/T-34, APD-135/T-35 (seit 5.13.0, APD-135 Schritt 4): ‚Ausprobieren‘ der AD-Bean appearance (katalog/appearance.js: #bkApAuto, #bkApHell, #bkApDunkel,
+// #bkApGlas, Werte #bkApWerte) – Automatisch folgt dem Gerät, Hell und Dunkel übersteuern, an <html> genau eine Klasse, change im Protokoll; am iPad (mit
+// Seitenleiste) im Mehr-Menü der Seitenleiste #sideMore (dort steht er in einer App, R-1.2) der Menüpunkt ‚Darstellung‘ mit dem Wert grau rechts, Untermenü
+// mit Häkchen und dem Schalter ‚Glas‘ (checkGlas: Menü bleibt offen, deckend, neu laden → Wahl bleibt).
+const darstellung = p => p.evaluate(() => { const c = document.documentElement.classList;
+  return { klassen: ['ad-appearance-light', 'ad-appearance-dark'].filter(k => c.contains(k)).join(' '), gilt: AD.appearance.colorScheme, wahl: AD.appearance.preferredColorScheme,
+    hell: (m => m && (+m[1] + +m[2] + +m[3]) / 3 > 128)(getComputedStyle(document.body).backgroundColor.match(/(\d+), (\d+), (\d+)/)) }; });
+async function appearanceAusprobieren(t, p, { menue = true } = {}) {
+  const where = 'APD-135/T-34 appearance', geraet = await p.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const soll = async (was, schema, wahl) => { const d = await darstellung(p);
+    t.ist(`${where}: ${was} – Klasse an <html> (genau eine)`, d.klassen, `ad-appearance-${schema}`, 'R-1.2');
+    t.ist(`${where}: ${was} – colorScheme · preferredColorScheme · Seite hell`, [d.gilt, d.wahl, d.hell], [schema, wahl, schema === 'light'], 'R-1.2'); };
+  const tippe = (sel, was) => t.schritt(p, `appearance: ${was}`, async () => { await p.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center' }), sel); await p.click(sel); await p.waitForTimeout(250); });
+  const geraetWird = async schema => { await p.emulateMedia({ colorScheme: schema }); await p.waitForTimeout(250); };
+  try {
+    await tippe('#bkApAuto', '‚Automatisch‘');
+    await geraetWird('dark'); await soll('Automatisch, Gerät dunkel', 'dark', 'auto');
+    await geraetWird('light'); await soll('Automatisch, Gerät hell', 'light', 'auto');
+    t.ist(`${where}: Gerät wechselt bei ‚Automatisch‘ – change im Protokoll`, await p.evaluate(() => document.querySelector('#bkProt')?.textContent || ''), /change · auto · gilt light/, 'R-1.13');
+    await tippe('#bkApDunkel', '‚Dunkel‘ bei hellem Gerät'); await soll('Dunkel übersteuert das helle Gerät', 'dark', 'dark');
+    t.ist(`${where}: Dunkel – change im Protokoll`, await p.evaluate(() => document.querySelector('#bkProt')?.textContent || ''), /change · dark · gilt dark/, 'R-1.13');
+    await geraetWird('dark'); await tippe('#bkApHell', '‚Hell‘ bei dunklem Gerät'); await soll('Hell übersteuert das dunkle Gerät', 'light', 'light');
+    await geraetWird('light'); await soll('Hell bleibt, wenn das Gerät wechselt', 'light', 'light');
+    await tippe('#bkApAuto', 'zurück auf ‚Automatisch‘'); await soll('wieder Automatisch', 'light', 'auto');
+    if (!menue) return;
+    // APD-135/T-35: der Menüpunkt im Mehr-Menü der Seitenleiste, wie eine App ihn dorthin stellt
+    const w35 = 'APD-135/T-35 appearance';
+    await t.schritt(p, 'appearance: Mehr-Menü der Seitenleiste', async () => { await p.click('#sideMore'); await p.waitForTimeout(250); });
+    const m = await p.evaluate(() => { const mi = [...document.querySelectorAll('.menu:not(.submenu) .mi')].find(b => /^Darstellung/.test(b.textContent.trim())), v = mi?.querySelector('.val');
+      const probe = document.body.appendChild(Object.assign(document.createElement('span'), { style: 'color: var(--muted)' })), grau = getComputedStyle(probe).color; probe.remove();
+      return mi && { wert: v?.textContent.trim() || '', farbe: v ? getComputedStyle(v).color : '', grau, rechts: !!v && v.getBoundingClientRect().left > mi.getBoundingClientRect().left + mi.getBoundingClientRect().width / 2,
+        unter: mi.getAttribute('aria-haspopup') }; });
+    if (!m) t.fehler('R-1.2', `${w35}: kein Menüpunkt ‚Darstellung‘ im Mehr-Menü der Seitenleiste`);
+    else t.ist(`${w35}: Menüpunkt ‚Darstellung‘ – Wert, grau (--muted), rechts, Untermenü`, [m.wert, m.farbe, m.rechts, m.unter], ['Automatisch', m.grau, true, 'menu'], 'R-1.2');
+    await t.schritt(p, 'appearance: Untermenü Darstellung', async () => { await p.locator('.menu:not(.submenu) .mi', { hasText: 'Darstellung' }).first().click(); await p.waitForTimeout(300); });
+    const u = await p.evaluate(() => { const sub = document.querySelector('.menu.submenu'); if (!sub) return null;
+      const mis = [...sub.querySelectorAll('.mi')], name = b => b.textContent.replace(/\s+/g, ' ').trim();
+      return { punkte: mis.filter(b => b.hasAttribute('aria-checked') && b.getAttribute('role') !== 'switch').map(b => `${name(b)}${b.getAttribute('aria-checked') === 'true' ? ' ✓' : ''}`).join(' · '),
+        glas: mis.filter(b => b.getAttribute('role') === 'switch').map(b => `${name(b)} ${b.getAttribute('aria-checked')}`).join(' · '),
+        glasZuletzt: mis.at(-1)?.getAttribute('role') === 'switch' }; });
+    if (!u) t.fehler('R-1.2', `${w35}: Untermenü ‚Darstellung‘ öffnet sich nicht`);
+    else t.ist(`${w35}: Untermenü – Häkchen bei der Wahl, darunter der Schalter ‚Glas‘`, [u.punkte, u.glas, u.glasZuletzt], ['Automatisch ✓ · Hell · Dunkel', 'Glas true', true], 'R-3.9');
+    if (u) { await t.schritt(p, 'appearance: im Untermenü ‚Dunkel‘ wählen', async () => { await p.locator('.menu.submenu .mi', { hasText: 'Dunkel' }).first().click(); await p.waitForTimeout(300); });
+      await soll('im Untermenü ‚Dunkel‘ gewählt', 'dark', 'dark'); }
+    for (let i = 0; i < 3 && await p.locator('.menu').count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(200); }
+    await tippe('#bkApAuto', 'zurück auf ‚Automatisch‘');
+    // Schalter ‚Glas‘: Menü bleibt offen, aus → deckend, neu laden → Wahl bleibt (gespeichert in den Daten des Katalogs), wieder ein → Glas
+    t.liste(await checkGlas(p, { menue: '#sideMore', schalter: 'Darstellung', where: w35 }));
+  } finally { await p.emulateMedia({ colorScheme: geraet }); }
+}
+
+// APD-135/T-36 (seit 5.13.0): eine Seite ohne App (nur ui.js und design.css, ohne AD-Bean storage) – Automatisch und Glas ein; die Wahl gilt auf der Seite,
+// gespeichert wird nichts, nach dem Neuladen wieder Automatisch und Glas ein. Die Seite liegt in out/ und lädt den Arbeitsstand bzw. die Gegenprobe (route).
+async function appearanceOhneStorage(t, b, ansicht, out, route) {
+  const where = 'APD-135/T-36 appearance ohne storage', datei = new URL('katalog-ohne-storage.html', out);
+  mkdirSync(new URL('./', datei), { recursive: true });
+  // Gerüst wie die Vorlage (ui.js braucht #side, #app, #fab mit #toTop/#toEnd, #dlg, #msg), ohne Skript der App
+  writeFileSync(datei, `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ohne storage</title>
+<link rel="stylesheet" href="${new URL(`${V}/design.css`, ORDNER).href}"></head><body><aside id="side" hidden></aside>
+<main id="app"><button type="button" id="mehr" aria-haspopup="menu" aria-expanded="false">Mehr</button></main>
+<div class="fab" id="fab" hidden><button type="button" id="toTop" aria-label="Nach oben"></button><button type="button" id="toEnd" aria-label="Ans Ende"></button></div>
+<dialog id="dlg"></dialog><dialog id="msg"></dialog>
+<script src="${new URL(`${V}/ui.js`, ORDNER).href}"></script>
+<script>document.getElementById('mehr').onclick = e => AD.openMenu(e.currentTarget, [AD.appearance.menuItem()]); AD.appearance.refresh();</script></body></html>`);
+  const p = await t.seite(b, ansicht, { colorScheme: 'dark' });
+  try {
+    if (route) await route(p);
+    p.on('pageerror', e => t.fehler('R-1.13', `${where}: Skriptfehler ${e.message.split('\n')[0]}`));
+    const stand = () => p.evaluate(() => ({ klassen: ['ad-appearance-light', 'ad-appearance-dark', 'ad-appearance-reduced-transparency'].filter(k => document.documentElement.classList.contains(k)).join(' '),
+      wahl: AD.appearance.preferredColorScheme, deckend: AD.appearance.reducedTransparency, speicher: JSON.stringify(Object.entries(localStorage)) }));
+    await p.goto(datei.href); await p.waitForFunction(() => typeof AD !== 'undefined' && !!AD.appearance); await p.waitForTimeout(200);
+    const vor = await stand();
+    t.ist(`${where}: beim Start – Klassen, preferredColorScheme, reducedTransparency`, [vor.klassen, vor.wahl, vor.deckend], ['ad-appearance-dark', 'auto', false], 'R-3.9');
+    await p.click('#mehr'); await p.waitForTimeout(250);
+    await p.locator('.menu:not(.submenu) .mi', { hasText: 'Darstellung' }).first().click(); await p.waitForTimeout(250);
+    await p.locator('.menu.submenu [role="switch"]').click(); await p.waitForTimeout(250);
+    await p.locator('.menu.submenu .mi', { hasText: 'Hell' }).first().click(); await p.waitForTimeout(250);
+    const da = await stand();
+    t.ist(`${where}: Hell und Glas aus gelten auf der Seite`, [da.klassen, da.wahl, da.deckend], ['ad-appearance-light ad-appearance-reduced-transparency', 'light', true], 'R-3.9');
+    t.ist(`${where}: nichts gespeichert (localStorage)`, da.speicher, vor.speicher, 'R-3.9');
+    await p.reload(); await p.waitForFunction(() => typeof AD !== 'undefined' && !!AD.appearance); await p.waitForTimeout(200);
+    const neu = await stand();
+    t.ist(`${where}: nach dem Neuladen wieder Automatisch und Glas ein`, [neu.klassen, neu.wahl, neu.deckend], ['ad-appearance-dark', 'auto', false], 'R-3.9');
+  } finally { await p.close(); }
+}
+
+// APD-135/T-38 bis T-41 (seit 5.13.0): ‚Ausprobieren‘ der AD-Bean segmentedcontrol (katalog/segmentedcontrol.js: Rollflächen #bkScKapsel, #bkScPasst, #bkScZeile) –
+// checkKapsel (K1–K3 Pfeile, K12 Überblenden 0,2 s bzw. mit ‚Bewegung reduzieren‘ sofort, K9/K10 unter dem Pfeil wählen, K6 drehen bzw. K7 schmaler, K5 alles passt),
+// die Markierung als eigene Form innen (::before, inset 3px), die Zeile ohne Kapsel-Form; passt alles, weder Verlauf noch Pfeil.
+async function segmentedcontrolAusprobieren(t, p, ansicht) {
+  const mitte = async sel => { await p.evaluate(s => document.querySelector(s)?.scrollIntoView({ block: 'center' }), sel); await p.waitForTimeout(300); };
+  const iPad = ansicht.startsWith('iPad'), w38 = 'APD-135/T-38 bis APD-135/T-40 segmentedcontrol';
+  await t.schritt(p, 'segmentedcontrol: Kapsel wischen (APD-135/T-38 bis T-40)', async () => { await mitte('#bkScKapsel');
+    t.wahr(`${w38}: die Kapsel mit 14 Tagen wischt nicht – die Prüfung prüft nichts`, await p.evaluate(() => { const s = document.querySelector('#bkScKapsel'); return s.scrollWidth > s.clientWidth + 2; }), 'R-5.4');
+    t.liste(await checkKapsel(p, { sel: '#bkScKapsel', drehen: !iPad, schmaler: iPad ? 700 : null, where: w38 })); });
+  await t.schritt(p, 'segmentedcontrol: Kapsel mit ‚Bewegung reduzieren‘ (APD-135/T-38)', async () => { await p.emulateMedia({ reducedMotion: 'reduce' });
+    try { t.liste(await checkKapsel(p, { sel: '#bkScKapsel', where: 'APD-135/T-38 segmentedcontrol, Bewegung reduzieren' })); } finally { await p.emulateMedia({ reducedMotion: null }); } });
+  // APD-135/T-39: die Markierung ist eine eigene Form innen (::before, 3 px Abstand), keine Fläche der Schaltfläche
+  const mark = await p.evaluate(() => { const k = document.querySelector('#bkScKapsel [aria-pressed="true"]'); if (!k) return null; const v = getComputedStyle(k, '::before');
+    return [v.content !== 'none' && v.position === 'absolute', [v.top, v.right, v.bottom, v.left].join(' '), /rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(k).backgroundColor)]; });
+  t.ist('APD-135/T-39 segmentedcontrol: Markierung der gewählten Schaltfläche – eigene Form (::before), innen 3 px, Schaltfläche ohne Fläche', mark, [true, '3px 3px 3px 3px', true], 'R-5.4');
+  // APD-135/T-40: passt alles, gibt es weder Verlauf noch Pfeil
+  await t.schritt(p, 'segmentedcontrol: Kapsel, die passt (APD-135/T-40)', async () => { await mitte('#bkScPasst');
+    t.liste(await checkKapsel(p, { sel: '#bkScPasst', where: 'APD-135/T-40 segmentedcontrol, passt' }));
+    const v = await p.evaluate(() => { const s = document.querySelector('#bkScPasst'), c = getComputedStyle(s);
+      return { passt: s.scrollWidth <= s.clientWidth + 2, verlauf: s.classList.contains('fade-leading') || s.classList.contains('fade-trailing') || (c.maskImage || c.webkitMaskImage || 'none') !== 'none' }; });
+    t.ist('APD-135/T-40 segmentedcontrol: Kapsel mit 3 Einträgen passt ganz – ohne Verlauf', [v.passt, v.verlauf], [true, false], 'R-5.4'); });
+  // APD-135/T-41: die Zeile (row: true) – ohne Kapsel-Form, dieselben Verläufe und Pfeile
+  await t.schritt(p, 'segmentedcontrol: Wischzeile (APD-135/T-41)', async () => { await mitte('#bkScZeile');
+    const z = await p.evaluate(() => { const s = document.querySelector('#bkScZeile'), box = s.parentElement, c = getComputedStyle(box);
+      return { row: box.matches('.ad-segmentedcontrol-row:not(.ad-segmentedcontrol)'), form: c.borderRadius !== '0px' || !/rgba\(0, 0, 0, 0\)|transparent/.test(c.backgroundColor), wischt: s.scrollWidth > s.clientWidth + 2 }; });
+    t.ist('APD-135/T-41 segmentedcontrol: Zeile (row: true) ohne Kapsel-Form', [z.row, z.form], [true, false], 'R-5.4');
+    if (!iPad) t.wahr('APD-135/T-41 segmentedcontrol: die Zeile wischt am iPhone nicht – die Prüfung prüft nichts', z.wischt, 'R-5.4');
+    t.liste(await checkKapsel(p, { sel: '#bkScZeile', drehen: !iPad, where: 'APD-135/T-41 segmentedcontrol, Zeile' })); });
+}
+
 export async function katalog(pw, { out, teil = '' } = {}) {
   if (teil === 'presentation') return presentation(pw, { out });
   if (teil) { console.log(`✗ R-1.13 bean-katalog: unbekannter Teil ‚${teil}‘ (presentation oder ohne)`); process.exit(1); }
@@ -302,7 +430,7 @@ export async function katalog(pw, { out, teil = '' } = {}) {
     t.ist('Z-4 Versionszeile', await p.evaluate(() => document.querySelector('.menu')?.textContent || ''), new RegExp(`AppDesign ${ver.replace(/\./g, '\\.')}`), 'R-1.13');
     await t.schritt(p, 'Mehr-Menü schließen', () => p.keyboard.press('Escape'));
     // Z-2: jede Bean öffnen
-    for (const kennung of gp ? v.beans.filter(k => ['highlight', 'longpress', 'liveregion'].includes(k)) : v.beans) {
+    for (const kennung of gp ? v.beans.filter(k => (gp.beans || ['highlight', 'longpress', 'liveregion']).includes(k)) : v.beans) {
       await t.schritt(p, `Bean ${kennung} öffnen`, async () => {
         if (phone && !(await p.evaluate(() => side.classList.contains('page') && !side.hidden))) { await p.evaluate(() => AD.navPop()); await startlisteDa(p); }
         await p.click(`#side [data-bean="${kennung}"]`); await beanDa(p, kennung);
@@ -339,6 +467,15 @@ export async function katalog(pw, { out, teil = '' } = {}) {
         await bedienung(t, p).catch(e => t.fehler('R-1.13', `APD-135 ${kennung}: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
         for (let i = 0; i < 3 && await p.locator('.menu, .pop, #msg[open]').count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
       }
+      // seit 5.13.0 (APD-135/T-34 bis T-36, T-38 bis T-41): AD-Beans appearance und segmentedcontrol, iPad quer und iPhone hoch
+      if (kennung === 'appearance' && ['iPad quer', 'iPhone hoch'].includes(ansicht)) {
+        await appearanceAusprobieren(t, p, { menue: !phone }).catch(e => t.fehler('R-1.2', `APD-135/T-34 appearance: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+        for (let i = 0; i < 3 && await p.locator('.menu, .pop, #msg[open]').count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
+        if (ansicht === 'iPad quer') await appearanceOhneStorage(t, b, ansicht, out, ersetzt && (q => q.route(new RegExp(`/${V}/ui\\.js(\\?.*)?$`), r => r.fulfill({ body: ersetzt, contentType: 'text/javascript' }))))
+          .catch(e => t.fehler('R-3.9', `APD-135/T-36 appearance ohne storage: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+      }
+      if (kennung === 'segmentedcontrol' && ['iPad quer', 'iPhone hoch'].includes(ansicht))
+        await segmentedcontrolAusprobieren(t, p, ansicht).catch(e => t.fehler('R-5.4', `APD-135/T-38 segmentedcontrol: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
       if (kennung === 'searchfield') await searchfieldAusprobieren(t, p);
       if (kennung === 'scrollanchor') await scrollanchorAusprobieren(t, p);   // seit 5.10.0 (APD-142/T-1)
       // seit 5.11.0 (APD-142/T-21, T-22); bricht ein Schritt ab, bleibt es eine Meldung und die übrigen Beans werden noch geprüft

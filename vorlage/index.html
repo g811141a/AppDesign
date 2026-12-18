@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f2f2f7">
 <title>Neue App</title>
-<!-- Vorlage für eine neue App (AppDesign 5.12.1) und zugleich die Prüfseite der Bausteine (Designrichtlinie 14, tests/pruefseite.mjs).
+<!-- Vorlage für eine neue App (AppDesign 5.13.0) und zugleich die Prüfseite der Bausteine (Designrichtlinie 14, tests/pruefseite.mjs).
      Eine kleine neutrale App mit Einträgen und Unterpunkten, gebaut wie das Reiselogbuch: Seitenleiste bzw. Startliste, Kopfzeile mit
      Teilen und Mehr, Rollbereich, ‚Nach oben / Ans Ende‘, Menüs, Kontextmenü, Löschen mit Sprechblase, Fenster, Suche, Backup und Abgleich,
      iPhone-Navigation. Daten in localStorage (neueapp.v1, AD-Bean storage), Backup über die AD-Bean backup. Von ui.js nur AD.<Name> mit den
@@ -22,7 +22,7 @@
        const AD_FASSUNG = '../AppDesign/fassung/X.Y.Z/';
        importScripts(AD_FASSUNG + 'serviceworker.js');
        AD.createServiceWorker({ cache: CACHE, fassung: AD_FASSUNG, files: ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-512.png'] }); -->
-<link rel="stylesheet" href="../fassung/5.12.1/design.css">
+<link rel="stylesheet" href="../fassung/5.13.0/design.css">
 <style>
   /* Nur, was zur App gehört – alles Gemeinsame kommt aus design.css */
   @media print { #app, #side, .side-shade, dialog, .fab { display: none !important; } }
@@ -38,14 +38,14 @@
 <dialog id="dlg"></dialog>
 <dialog id="msg"></dialog>
 
-<script src="../fassung/5.12.1/ui.js"></script>
+<script src="../fassung/5.13.0/ui.js"></script>
 <script>
 'use strict';
 
 const APP_NAME = 'Neue App';
 const APP_VERSION = '0.1.0';
 // R-10.3: benötigte AppDesign-Fassung; ist eine andere geladen, erscheint beim Start ein Hinweis.
-const AD_NEEDED = '5.12.1';
+const AD_NEEDED = '5.13.0';
 // seit 5.4.0 (APD-142/J-3): AD-Bean application ganz oben – prüft beim Start die Fassung, auch wenn danach im Skript ein Fehler kommt; liefert die
 // Versionszeile im Mehr-Menü und startet die App (application.launch() unten). Die Vorlage hat kein sw.js (serviceWorker: '').
 const application = AD.createApplication({ name: APP_NAME, version: APP_VERSION, requires: AD_NEEDED, serviceWorker: '' });
@@ -58,7 +58,8 @@ const fab = document.getElementById('fab');
 
 // db = { items: [{ id, title, sub: { u001: { text } } }], deleted: [], settings: { appearance, lastBackup, lastItem } }.
 // Laden und Speichern (localStorage neueapp.v1) über die AD-Bean storage (seit 5.11.0, APD-142 Schritt 4): db ist immer dasselbe Objekt, store.save()
-// stempelt jede Änderung für den Abgleich. ui.js liest daraus settings.appearance ('auto' | 'light' | 'dark') und settings.glas und ruft render() beim Umschalten.
+// stempelt jede Änderung für den Abgleich. Die AD-Bean appearance (seit 5.13.0) liest daraus settings.appearance ('auto' | 'light' | 'dark') und settings.glas;
+// nach dem Umschalten meldet sie change – die App baut neu auf (AD.appearance.on unten).
 // Abgleich zwischen iPad und iPhone über ein Backup (R-9.2 bis R-9.4): je Feld Zeitpunkt und Gerät (createSync).
 const sync = AD.createSync({ list: 'items', sub: 'sub', nouns: ['Eintrag', 'Einträge', 'Einträgen'], app: APP_NAME,
   labels: { title: 'Titel', text: 'Text' }, subLabel: key => `Unterpunkt ${Number(key.slice(1))}` });
@@ -72,6 +73,8 @@ function normalize(data) {
 }
 const store = AD.createStorage({ key: 'neueapp.v1', normalize, sync });
 const db = store.data;
+// Darstellung umgeschaltet (AD-Bean appearance, seit 5.13.0; bis 5.12.1 rief ui.js render() der App selbst)
+AD.appearance.on('change', render);
 // Backup erstellen und laden (R-9.1, R-9.2, 15.19) – AD-Bean backup (seit 5.11.0): Kachel, Mehr-Menü, Erinnerung nach der Ausgabe, Abgleichen oder Ersetzen;
 // je Gerät bleiben das letzte Backup, die Wahl ‚Glas‘ und der zuletzt geöffnete Eintrag (perDevice). Die App baut danach nur ihre Ansicht neu.
 const backup = AD.createBackup({ app: APP_NAME, sync, list: 'items', perDevice: ['lastItem'] });
@@ -243,7 +246,7 @@ const listMenuItems = sel => [
   ...(db.items.length ? AD.searchMenuItems(() => listSearch.present()) : []),
   ...backup.menuItems(sel),
   'sep',
-  AD.appearanceMenuItem(),
+  AD.appearance.menuItem(),
   'sep',
   ...AD.measureMenuItems({ app: `${APP_NAME} ${APP_VERSION}`, elements: { kopf: '#bar', such: '#app [data-ad-bean=searchfield]', tag: '#app [data-day]', lkopf: '.side-head', lsuch: '#side [data-ad-bean=searchfield]' },
     scrollers: { lroll: '.side-list' } }),

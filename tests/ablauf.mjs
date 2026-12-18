@@ -2514,7 +2514,7 @@ export async function checkLangDruecken(p, { sel, frage = '.pop, .menu', dauer =
   // (ohne pointermove, wenn zeiger false – Safari kann den Finger zum Rollen übernehmen, ohne der Seite Bewegungen zu melden).
   const geste = (art, schritte, { zeiger = true, ende = dauer + 300 } = {}) => p.evaluate(async ({ sel, frage, art, schritte, zeiger, ende }) => {
     const warte = ms => new Promise(r => setTimeout(r, ms));
-    const b = document.querySelector(sel), roll = b.closest('.scroll') || b.parentElement;
+    const b = document.querySelector(sel), roll = b.closest('.ad-segmentedcontrol-scroll') || b.parentElement;   // seit 5.13.0 Klasse der AD-Bean segmentedcontrol (bis 5.12.1 .scroll)
     roll.scrollLeft = 0; await warte(50);
     const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, s0 = roll.scrollLeft;
     const ev = (typ, dx, dy) => b.dispatchEvent(new PointerEvent(typ, { pointerId: 4076, pointerType: art, isPrimary: true, clientX: x + dx, clientY: y + dy,
@@ -2560,23 +2560,27 @@ export async function checkLangDruecken(p, { sel, frage = '.pop, .menu', dauer =
 }
 
 // R-5.4 (seit 4.33.0, APD-75; Testfall-Liste arbeit/APD-75 Testfall-Liste.md K1–K3, K6, K7, K9, K10, K12): Auswahl-Kapsel mit Pfeilen am Rand,
-// seit 4.40.0 (APD-86) ebenso die Wischzeile .weiter (sel: ihre .scroll) –
+// seit 4.40.0 (APD-86) ebenso die Wischzeile (sel: ihre Rollfläche) – seit 5.13.0 AD-Bean segmentedcontrol (Pfeile .ad-segmentedcontrol-arrow mit .leading/.trailing,
+// sichtbar .visible; bis 5.12.1 .pf mit .l/.r und .an) –
 // am Anfang nur ›, in der Mitte beide, am Ende nur ‹ (und zurück am Anfang wieder nur ›); ein Pfeil blendet in 0,2 s aus (‚Bewegung
 // reduzieren‘: sofort); Antippen unter dem Pfeil wählt den Eintrag darunter (der Pfeil fängt nichts ab), Wählen ändert weder Breite
-// noch Pfeile; Drehen bzw. ein schmaleres Fenster stellt Verlauf und Pfeile neu, der Rollstand bleibt. sel: die Rollfläche (.cap .scroll);
+// noch Pfeile; Drehen bzw. ein schmaleres Fenster stellt Verlauf und Pfeile neu, der Rollstand bleibt. sel: die Rollfläche (.ad-segmentedcontrol-scroll);
 // drehen: true dreht die Ansicht hin und zurück; schmaler: Breite in px für K7 (Fenster schmaler, iPad geteilt). Gibt Fehler zurück.
 export async function checkKapsel(p, { sel, drehen = false, schmaler = null, where = '' } = {}) {
   const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-5.4 ${t}`);
-  const lage = () => p.evaluate(sel => { const s = document.querySelector(sel), cap = s.parentElement, pf = x => cap.querySelector(`:scope > .pf.${x}`);
-    return { sl: Math.round(s.scrollLeft), max: Math.round(s.scrollWidth - s.clientWidth), l: pf('l')?.classList.contains('an'), r: pf('r')?.classList.contains('an'),
-      ol: +getComputedStyle(pf('l')).opacity, or: +getComputedStyle(pf('r')).opacity, dauer: getComputedStyle(pf('r')).transitionDuration, breite: Math.round(cap.getBoundingClientRect().width) }; }, sel);
+  const lage = () => p.evaluate(sel => { const s = document.querySelector(sel), cap = s.parentElement, pf = x => cap.querySelector(`:scope > .ad-segmentedcontrol-arrow.${x === 'l' ? 'leading' : 'trailing'}`);
+    // seit 5.13.0: fehlen die Pfeile (andere Klassen), meldet soll ‚Pfeile – –‘ und pfeile false statt abzubrechen
+    const deck = e => e ? +getComputedStyle(e).opacity : NaN;
+    return { sl: Math.round(s.scrollLeft), max: Math.round(s.scrollWidth - s.clientWidth), l: !!pf('l')?.classList.contains('visible'), r: !!pf('r')?.classList.contains('visible'),
+      ol: deck(pf('l')), or: deck(pf('r')), dauer: pf('r') ? getComputedStyle(pf('r')).transitionDuration : '', pfeile: !!pf('l') && !!pf('r'), breite: Math.round(cap.getBoundingClientRect().width) }; }, sel);
   const rolle = async x => { await p.evaluate(([sel, x]) => { const s = document.querySelector(sel); s.scrollLeft = x === 'ende' ? s.scrollWidth : x === 'mitte' ? (s.scrollWidth - s.clientWidth) / 2 : x; }, [sel, x]); await wait(p, 300);
     // seit 4.37.0: unter Last läuft das Überblenden (0,2 s, geprüft über ‚dauer‘) später zu Ende – auf sein Ende warten, dann messen
-    await p.evaluate(sel => Promise.all([...document.querySelector(sel).parentElement.querySelectorAll(':scope > .pf')].flatMap(e => e.getAnimations()).map(a => a.finished.catch(() => {}))), sel);
+    await p.evaluate(sel => Promise.all([...document.querySelector(sel).parentElement.querySelectorAll(':scope > .ad-segmentedcontrol-arrow')].flatMap(e => e.getAnimations()).map(a => a.finished.catch(() => {}))), sel);
     return lage(); };
   const soll = (k, x, l, r) => { if (x.l !== l || x.r !== r) E(`${k}: Pfeile ${x.l ? '‹' : '–'} ${x.r ? '›' : '–'} statt ${l ? '‹' : '–'} ${r ? '›' : '–'} (Rollstand ${x.sl} von ${x.max} px)`);
     if (Math.round(x.ol) !== +l || Math.round(x.or) !== +r) E(`${k}: Pfeil nach 0,3 s nicht ein- bzw. ausgeblendet (Deckkraft ‹ ${x.ol} › ${x.or})`); };
   let x = await rolle(0);
+  if (!x.pfeile) E('K1: an der Rollfläche fehlen die Pfeile ‹ › (.ad-segmentedcontrol-arrow mit .leading und .trailing)');
   const ruhig = await p.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
   if (x.dauer !== (ruhig ? '0s' : '0.2s')) E(`K12: Pfeil blendet in ${x.dauer} aus, soll ${ruhig ? 'ohne Überblenden (Bewegung reduzieren)' : '0,2 s'}`);
   if (x.max <= 2) { soll('K5 alles passt', x, false, false); }
@@ -2586,7 +2590,8 @@ export async function checkKapsel(p, { sel, drehen = false, schmaler = null, whe
     soll('K3 Ende', await rolle('ende'), true, false);
     soll('K3 zurück am Anfang', await rolle(0), false, true);
     // K9 + K10: Antippen unter dem Pfeil › wählt den Eintrag darunter; Breite und Pfeile bleiben
-    const ziel = await p.evaluate(sel => { const s = document.querySelector(sel), f = s.parentElement.querySelector(':scope > .pf.r').getBoundingClientRect();
+    const ziel = await p.evaluate(sel => { const s = document.querySelector(sel), f = s.parentElement.querySelector(':scope > .ad-segmentedcontrol-arrow.trailing')?.getBoundingClientRect();
+      if (!f) return { im: true, druck: null };   // ohne Pfeil meldet K1 (seit 5.13.0)
       // seit 4.40.0 (APD-86): in der Wischzeile (Text ohne Schaltflächen) genügt, dass die Rollfläche selbst unter dem Pfeil liegt
       const x = (f.left + f.right) / 2, y = (f.top + f.bottom) / 2, u = document.elementFromPoint(x, y), e = u?.closest('button');
       return { x, y, im: !!u && s.contains(u) && (!e || s.contains(e)), druck: e?.getAttribute('aria-pressed') ?? null }; }, sel);
@@ -2821,7 +2826,8 @@ export async function checkKontrast(p, { vorschau = null, fenster = null, where 
   const errors = [], E = (r, t) => errors.push(`${where ? where + ': ' : ''}${r} ${t}`);
   const anfang = await p.evaluate(() => ({ c: matchMedia('(prefers-contrast: more)').matches ? 'more' : 'no-preference', s: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light' }));
   const vars = () => p.evaluate(ks => { const c = getComputedStyle(document.documentElement); return Object.fromEntries(ks.map(k => [k, c.getPropertyValue(k).trim().toLowerCase()])); }, [...new Set([...Object.keys(KONTRAST.hell), ...Object.keys(KONTRAST.dunkel)])]);
-  const thema = () => p.evaluate(() => document.documentElement.dataset.theme);
+  // seit 5.13.0 die Klasse der AD-Bean appearance an <html> (bis 5.12.1 data-theme)
+  const thema = () => p.evaluate(() => ['light', 'dark'].find(x => document.documentElement.classList.contains('ad-appearance-' + x)));
   const setze = async (contrast, colorScheme) => { await p.emulateMedia({ contrast, colorScheme }); await wait(p, 150); };
   for (const [name, scheme] of [['hell', 'light'], ['dunkel', 'dark']]) {
     await setze('more', scheme);
@@ -3694,7 +3700,7 @@ export async function checkAnheben(p, { sel, frage = '.pop, .menu', feld = null,
   // B-5: nach 0,06 s noch nicht (gemessen, unter 0,14 s), ab 0,15 s angehoben (größer, Schatten); B-8: nach 0,3 s weggezogen – senkt sich, keine Frage
   let r = await finger(p, sel, [['warte', 60], ['merke', 'frueh'], ['warte', 390], ['merke', 'lifted'], ['zu', 24, 0], ['warte', 50], ['merke', 'weg'], ['warte', 500], ['merke', 'spaeter']]);
   if (r.gemerkt.frueh.lifted && r.gemerkt.frueh.ms < 140) E(`B-5 ${sel} hebt sich schon nach ${r.gemerkt.frueh.ms} ms an – erst ab 0,15 s`);
-  const inKapsel = await p.evaluate(sel => !!document.querySelector(sel)?.closest('.cap'), sel);
+  const inKapsel = await p.evaluate(sel => !!document.querySelector(sel)?.closest('.ad-segmentedcontrol'), sel);
   const h = r.gemerkt.lifted, form = inKapsel ? h.liftLayer?.transform : h.transform;
   if (!h.lifted) E(`B-5 ${sel} hebt sich nach 0,45 s Halten nicht an`);
   else if (inKapsel && !h.liftLayer) E(`APD-106/H-4 ${sel}: in der Kapsel hebt sich kein Kreis über die Leiste (.lift-layer fehlt) – ein Schatten am Emoji ist am Gerät nicht zu sehen`);
