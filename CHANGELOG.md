@@ -25,9 +25,12 @@ Umgesetzt in der Hauptsitzung ohne Hilfsagent (0 Nr. 30 neu).
 - 0 Nr. 30: Hilfsagent nur, wenn er sich lohnt (bis etwa 30 min und 3 Dateien setzt die Hauptsitzung selbst um); Erinnerung auf die Rücksetzzeit plus 5 min (APD-172).
 - 0 Nr. 21: Die Bau-Frage nennt, wer umsetzt, und fragt die Vorprüfungen vor `los` ab (a voll, b knapp, c keine); jede Frage zu Prüfungen mit Empfehlung und geschätzter Dauer.
 - 0 Nr. 1: Umfang der Vorprüfungen nach Nr. 21.
+- AD-Bean: keine, weil nur Regeln der Zusammenarbeit geändert sind.
 
 **Dazu aus Sitzung AppDesign 0043** (Bau-Frage 3 mit Ja, drei Themen in einer Version als Abweichung von 0 Nr. 8 mit Ja, Vorprüfungen a voll, 17.12.2026, im Fenster –
 `arbeit/APD-147 0043 Bau-Frage 3.md`). APD-147/M-3 und APD-135/B-3.3 je durch einen Hilfsagenten (nacheinander, beide ändern `tests/katalog.mjs`), R-1.8 in der Hauptsitzung.
+
+- AD-Bean: keine, weil die drei Themen nur Prüfungen und einen Wortlaut ändern (je Thema unten).
 
 **APD-147/M-3 – auf den Zustand warten statt fester Wartezeiten**
 
@@ -132,6 +135,7 @@ Testfälle (Gegenproben rot in Chromium und WebKit mit der erwarteten Meldung, w
 
 - R-1.8: Ansagen ‚über die AD-Bean `liveregion` (`AD.liveregion.announce()`)‘ statt ‚über `announce()`‘ – nur der Wortlaut, das Verhalten ist unverändert (Wortlaut freigegeben
   17.12.2026, Sitzung AppDesign 0043, im Fenster – `arbeit/0043 Vorschlag 3 Wortlaut R-1.8.md`).
+- AD-Bean: keine, weil nur der Wortlaut der Regel geändert ist; `liveregion` gibt es schon.
 
 ## 5.12.0 – 13.12.2026
 
