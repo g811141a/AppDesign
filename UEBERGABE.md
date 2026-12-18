@@ -1,86 +1,68 @@
 # Übergabe an die nächste Sitzung
 
-**Stand 18.12.2026** · geschrieben in ‚AppDesign 0045 – APD-135 Schritt 4‘. Übergabe auf Wunsch des Nutzers vor dem Bau (‚Bau in einem neuen Chat‘). Den Kontextstand konnte ich nicht messen, siehe Abschnitt 1.
+**Stand 18.12.2026** · geschrieben in ‚AppDesign 0046 – APD-135 Schritt 4 Bau‘. Übergabe ohne Rückfrage nach 0 Nr. 13: `messung.mjs` meldete ‚⚠ Übergabe fällig‘ (Sitzung zusammengefasst, Kontext danach 178.882), nach dem fertigen Schritt ‚Umsetzung durch den Hilfsagenten‘. **Mitten im Bau: veröffentlicht ist noch nichts.**
 
-Die vorige Fassung dieser Datei (AppDesign 0044) steht im Git-Verlauf, Commit `b174dec`.
+Die vorige Fassung dieser Datei (AppDesign 0045) steht im Git-Verlauf, Commit `657bc91`.
 
 ## 1. Lagebild
 
 | Teil | Version |
 |---|---|
-| Reiselogbuch | veröffentlicht **3.69.1** (Fassung 5.12.1), `main` `579a2ad` |
-| AppDesign | veröffentlicht **5.12.1**, `main` mit dieser Übergabe (seit `b174dec` nur Backlog und `arbeit/`) |
-| ReiseLogBuch-Import | 1.4.1 (nicht geholt) |
-| Zusammenarbeit allgemein | veröffentlicht **3.27.0** |
+| Reiselogbuch | veröffentlicht **3.69.1** (Fassung 5.12.1); **3.70.0 vorbereitet** auf Zweig `claude/gracious-albattani-vwau19` (`695158d`) |
+| AppDesign | veröffentlicht **5.12.1**; **5.13.0 vorbereitet** auf Zweig `claude/gracious-albattani-vwau19` (`74c46b2`), `fassung/5.13.0/` angelegt |
+| Zusammenarbeit allgemein | **3.27.0** |
 | `CLAUDE.md` | AppDesign **2.18.0** · Reiselogbuch **3.12.0** |
 
-- **Chatnummer:** Die nächste Sitzung heißt **AppDesign 0046 – APD-135 Schritt 4 Bau**, danach 0047.
-- **Modell und Aufwand:** 0045 begann mit Sonnet 5.5. Der Nutzer wechselte auf **Opus 5.5**. Den Aufwand konnte ich nicht lesen.
-- **Umgebung von 0045:** Das war die Claude-App mit Arbeitsbereich in der Cloud, nicht die Umgebung ‚Standard‘:
-  - `get_session` fehlt.
-  - Es gibt keine Sitzungsdatei (`/root/.claude/projects` fehlt). `messung.mjs` und `lagebild.mjs` können Kontext, Modell und Aufwand nicht lesen (neu **APD-174**).
-  - **Kein Playwright-WebKit** in `/opt/pw-browsers`, kein Netz für Installationen.
-  - Playwright 1.63.0 nur global (`/opt/npm-tools`), 2 Kerne.
-  - Repos lagen unter `/home/claude` (mit Verweisen `ReiseLogBuch` und `g811141a/AppDesign`).
-- **Der Bau braucht WebKit:** 0046 deshalb in der Umgebung ‚Standard‘ (Setup-Skript mit WebKit) starten (`arbeit/APD-135 0045 Umgebung ohne WebKit.md`).
-- **Autocompact:** laut Umgebung 80 % (`lagebild.mjs`), Schwelle nicht ablesbar.
+- **Chatnummer:** nächste Sitzung **AppDesign 0047 – APD-135 Schritt 4 Bau (Fortsetzung)**, danach 0048.
+- **Modell und Aufwand (get_session):** `claude-opus-5-5`, Aufwand hoch, kein Rückfall. Umgebung ‚anthropic_cloud‘ mit WebKit (`/opt/pw-browsers/webkit-2215`), 4 Kerne.
+- **Autocompact (get_session):** an, `threshold` 367.000 (Fenster 400.000) – **unter** der Übergabe-Grenze 500.000. Nutzer 18.12.2026: ‚Beachte, dass du dem Zusammenfassen zuvorkommst‘ → Arbeitsgrenze der Hauptsitzung **330.000**, vorher übergeben. In 0046 kam die Zusammenfassung trotzdem schon bei rund 179.000 (Ursache nicht belegt; Vermutung: Neustart des Arbeitsprozesses nach der Nutzungsgrenze).
+- **Nutzungsgrenze:** Fünf-Stunden-Grenze; der Hilfsagent brach einmal daran ab (Rücksetzung 12:20 UTC) und wurde mit `SendMessage` fortgesetzt. Nächste Rücksetzung laut get_session 17:50 UTC.
 - **Offene Usertests:** keine.
 
-## 2. Ergebnisse der Sitzung 0045
+## 2. Ergebnisse der Sitzung 0046
 
-- **Klärung:** ‚APD-135 Schritt 4 Rest‘ = Neuaufbau, Darstellung, Auswahl-Kapsel (so im Vorschlag zu Schritt 2 aus Sitzung 0149). APD-135/B-3.4 bleibt ein eigener Schritt. Die Streichung aus der Nachweis-Tabelle und APD-135/T-14 waren schon in 5.12.1 gebaut, der Backlog ist nachgetragen. Datei: `arbeit/APD-135 0045 Schritt 4 Möglichkeiten.md`.
-- **Gewählt (alles im Fenster):**
-  - Möglichkeit b (AD-Beans mit Prüfung im Bean-Katalog), nur die drei Bausteine.
-  - Zuschnitt z1: zwei Beans `appearance` (Darstellung mit Glas) und `segmentedcontrol` (Kapsel, Wischzeile als `row: true`). `setHtml` bleibt eine Funktion mit Gegenprobe. Datei: `arbeit/APD-135 0045 Schritt 4 Zuschnitt Beans.md`.
-  - Testfall-Liste APD-135/T-33 bis T-46 (T-45 erweitert um `data-theme`).
-- **Wortlaut ganz freigegeben:** `arbeit/APD-135 0045 Schritt 4 Wortlaut Beans.md`, mit Nachtrag Abschnitt 6.
-  - Ereignis `change` statt `render()`, Name `segmentedcontrol`.
-  - `data-theme` wird zu den Klassen `ad-appearance-light` / `ad-appearance-dark` (Möglichkeit a).
-  - Klassen alt → neu, 2 Zeilen der Liste der AD-Beans, Abschnitt 2, 15.12, Prüfspalten R-1.2, R-3.9, R-5.4.
-- **Bau-Frage: Ja** – AppDesign 5.13.0 / Reiselogbuch 3.70.0, **mit RLB-136**, Prüflauf Stufe voll, **Vorprüfungen a voll**. Umsetzung durch einen Hilfsagenten (Opus 5.5, Aufwand hoch). Datei: `arbeit/APD-135 0045 Bau-Frage.md`.
-- **Neu im Backlog (Priorität 2):** **APD-174** (`messung.mjs`/`lagebild.mjs`: ‚in dieser Umgebung nicht messbar‘) und **APD-175** (`backlog.mjs`: Einzelabruf für Schritt-Nummern).
-- **Backlog-Hinweis:** APD-135 Schritt 4 steht **nicht** unter ‚0. Nächste Version‘. Mit `APD-135` meldet `doku-regeln` APD-158/T-1 (zweimal), mit `APD-135/B-3.3` APD-158/T-4. ‚Bereit‘ steht als Vermerk bei APD-135 (bis APD-175).
+- `vorbereiten --ad 5.13.0 --app reiselogbuch=3.70.0` gelaufen; **Vorbereitungs-Zweig ist `claude/gracious-albattani-vwau19`** in beiden Repos (das Skript nimmt jeden Zweig außer `main`).
+- Designrichtlinie: freigegebener Wortlaut eingetragen (`554a3c0`: 2 Zeilen der Liste der AD-Beans, Abschnitt 2, 15.12, Prüfspalten R-1.2, R-3.9, R-5.4).
+- **Hilfsagent fertig** (Opus 5.5, hoch): AD-Beans `appearance` und `segmentedcontrol`, Katalog, Vorlage, Prüfungen, Reiselogbuch (7 Aufrufe), RLB-136, Testfälle APD-135/T-33 bis T-46 und RLB-136/T-1 bis T-3. Alles in `arbeit/APD-135 0046 Stand Hilfsagenten.md` (Zweig) – dort Änderungen je Datei, Zuordnung Testfall → Prüfung und die Ergebnisse.
+- **Vorprüfungen a (laut Bericht des Hilfsagenten):** rot gegen 5.12.1 / 3.69.1 mit Meldungen (schnittstelle-regeln, checkBeans, suche-tabelle, reisemittel-zeile, glas, kapsel-pfeile, start-regeln, bedienung:esc); danach 73 Läufe in Chromium und WebKit grün, kein Wackler; Gegenproben `katalog:glas`, `katalog:pfeil`, `pruefseite:setHtml`, `schnittstelle:dataTheme`, `beans:praefix` rot; `bedienung` 44 von 44 rot (esc mit R-4.7). `hig` nicht gelaufen. `doku-regeln` meldet nur die 2 fehlenden Texte (CHANGELOG /0, Zeile 5.13.0 der Versionsgeschichte der Designrichtlinie).
+- **Neu zur Freigabe:** `arbeit/APD-135 0046 Wortlaut Nachtrag.md` (Zweig) – R-1.13 (CSS-Prüfung W-72/W-73 lässt Zustand der Seite und Elemente der App in der Bean zu, schon so gebaut), Designrichtlinie 14 (`render()` nicht mehr Schnittstelle), Reiselogbuch-`CLAUDE.md` Zeile 38.
 
-## 3. Nächster Schritt (für AppDesign 0046)
+## 3. Nächster Schritt (für AppDesign 0047)
 
-1. Lagebild mit `node werkzeug/lagebild.mjs 0046` (vorher `git fetch origin main`). Kein offener Usertest. Der Starttext hat einen Auftrag. Prüfen, dass WebKit da ist (`/opt/pw-browsers/webkit-*`).
-2. **Bau AppDesign 5.13.0 / Reiselogbuch 3.70.0** nach `CLAUDE.md` ‚Veröffentlichen‘. Die Bau-Frage ist schon mit Ja beantwortet, nicht neu stellen.
-   - `vorbereiten --ad 5.13.0 --app reiselogbuch=3.70.0` (die Nummern schlägt das Skript vor).
-   - Hilfsagent (Opus 5.5, Aufwand hoch, einzeln) mit Stand-Datei und Erinnerungen (0 Nr. 30):
-     - setzt den Wortlaut aus `arbeit/APD-135 0045 Schritt 4 Wortlaut Beans.md` um, dazu RLB-136 nach `arbeit/RLB-136 0044 Vorschlag Gegenprobe Esc.md`;
-     - Testfälle APD-135/T-33 bis T-46;
-     - Vorprüfungen a voll: rot gegen 5.12.1, betroffene Prüfungen in Chromium und WebKit, Gegenproben.
-   - Hauptsitzung: Designrichtlinie nach dem freigegebenen Wortlaut, CHANGELOG mit Testfällen und Nachweis, Backlog, Versionsgeschichten, `fassung`, `stufe`, dann `los` (voll) im Hintergrund.
-   - Danach Bericht mit Usertest: /0 und je ein kurzer Blick auf Darstellung, Glas und eine Kapsel.
-3. Danach laut Reihenfolge: APD-149, APD-142 mit APD-136, APD-147 b/c; dann Priorität 2 (APD-173 zuerst, APD-174, APD-175), dann Priorität 3.
+1. Zweig in beiden Repos auschecken: `git fetch origin claude/gracious-albattani-vwau19 && git checkout -b claude/gracious-albattani-vwau19 FETCH_HEAD` (bzw. den Zweig der neuen Sitzung darauf setzen und den Namen in der Bau-Ausgabe nennen). Prüfumgebung nach `CLAUDE.md` einrichten. Lagebild kurz.
+2. **Fenster (0 Nr. 29):** Nachtrag zum Wortlaut aus `arbeit/APD-135 0046 Wortlaut Nachtrag.md` (Abschnitte 1–3) zur Freigabe; Datei davor. Bei Nein zu Abschnitt 1: Prüfung streng lassen und CSS umbauen (Hilfsagent fortsetzen oder neu).
+3. Nach der Freigabe: die Texte eintragen; CHANGELOG AppDesign 5.13.0 und Reiselogbuch 3.70.0 mit Testfällen und ‚AD-Bean: `appearance` (neu)‘ / ‚AD-Bean: `segmentedcontrol` (neu)‘ bzw. RLB-136 ‚AD-Bean: keine, weil nur eine Prüfung der App‘; **Usertest P-141** (im Reiselogbuch): /0 Version prüfen, /1 Darstellung umschalten, /2 Glas aus und ein, /3 eine Kapsel wischen – ‚sieht aus wie vorher‘; Backlog (APD-135 Schritt 4 erledigt, RLB-136 erledigt, P-141 unter 1.); Versionsgeschichten (Designrichtlinie 5.13.0, ggf. Reiselogbuch-`CLAUDE.md`); `tests/README.md` Zeile 175 prüfen (Abschnitt 4 des Nachtrags).
+4. `node werkzeug/veroeffentlichen.mjs fassung`, committen, `stufe --app reiselogbuch` (erwartet voll), dann `los --app reiselogbuch` im Hintergrund (Stufe voll, Bau-Frage ist beantwortet). Danach Bericht mit Usertest P-141.
+5. Danach laut Reihenfolge: APD-149, APD-142 mit APD-136, APD-147 b/c; dann Priorität 2 (APD-173 zuerst, APD-174, APD-175), dann Priorität 3.
 
 ## 4. Danach
 
-- RLB-Themen erst nach den APD-Themen. Ausnahme: RLB-136 kommt mit 3.70.0 (Nutzer 18.12.2026, im Fenster).
+- RLB-Themen erst nach den APD-Themen.
 - ‚APD-169 Programm 26 px‘ nur auf Nachfrage.
+- Vorschlag an den Nutzer (noch nicht gestellt): Regel für die Übergabe vor dem automatischen Zusammenfassen (0 Nr. 13 und 2.2: liegt die Autocompact-Schwelle unter 500.000, gilt eine Grenze von etwa 90 % der Schwelle) – Wortlaut mit dem Bericht vorlegen.
 
 ## 5. Arbeitsweise
 
 - Wie UEBERGABE 0043 Abschnitt 5 (Git-Verlauf `c996888`): `los` losgelöst mit Wächter, AD-Bean-Zeile je fettem CHANGELOG-Abschnitt.
-- **Unter ‚0.‘ keine Schrägstrich-Nummer und keine Nummer, die auch in ‚2.‘ steht**, bis APD-175 gebaut ist (APD-158/T-1, T-4).
-- `doku-regeln` vor jedem Push von Backlog oder `arbeit/` laufen lassen. In 0045 war `main` kurz mit einem Doku-Fehler oben (`f34c02f`, behoben in `635c91d`).
+- Unter ‚0.‘ keine Schrägstrich-Nummer und keine Nummer, die auch in ‚2.‘ steht, bis APD-175 gebaut ist.
+- `doku-regeln` vor jedem Push von Backlog oder `arbeit/`.
+- Den Kontext vor jedem größeren Schritt mit `messung.mjs` ablesen; Bericht von Hilfsagenten und `los`-Ausgabe nur gekürzt lesen.
 
 ## 6. Neue Vereinbarungen
 
-- RLB-136 kommt mit Reiselogbuch 3.70.0, als Ausnahme von ‚RLB-Themen zurückgestellt‘.
-- Bau, wenn der Kontext zu hoch ist, in einem neuen Chat (Nutzer 18.12.2026).
+- Dem automatischen Zusammenfassen zuvorkommen (Nutzer 18.12.2026): Arbeitsgrenze 330.000 bei Schwelle 367.000 – als Regel noch nicht freigegeben (Abschnitt 4).
 
 ## 7. Zuerst lesen
 
 - Diese Datei, die ganze Zusammenarbeit (3.27.0), die Überschriften der Designrichtlinien, `node werkzeug/backlog.mjs`.
-- Dann `arbeit/APD-135 0045 Schritt 4 Wortlaut Beans.md`, `arbeit/APD-135 0045 Bau-Frage.md`, `arbeit/APD-135 0045 Schritt 4 Zuschnitt Beans.md` (Testfall-Liste) und `arbeit/RLB-136 0044 Vorschlag Gegenprobe Esc.md`.
+- Auf dem Zweig: `arbeit/APD-135 0046 Wortlaut Nachtrag.md`, `arbeit/APD-135 0046 Stand Hilfsagenten.md`; bei Bedarf `arbeit/APD-135 0045 Schritt 4 Wortlaut Beans.md`, `arbeit/APD-135 0045 Bau-Frage.md`.
 
 ## 8. Starttext für die neue Sitzung
 
 ```
-AppDesign 0046 – APD-135 Schritt 4 Bau
+AppDesign 0047 – APD-135 Schritt 4 Bau (Fortsetzung)
 
-Lies im Repo g811141a/AppDesign zuerst UEBERGABE.md (Branch main), dann die GANZE Zusammenarbeit allgemein (main 3.27.0), die Überschriften der Designrichtlinien und die Backlog-Köpfe mit node werkzeug/backlog.mjs. Hole g811141a/ReiseLogBuch dazu. Gib das Lagebild mit node werkzeug/lagebild.mjs 0046 (vorher git fetch origin main), ergänzt aus get_session (Modell, Aufwand, Nutzungsgrenze, Autocompact), als Markdown-Datei und kurz am Anfang der ersten Antwort – kein offener Usertest; prüfe, dass WebKit für Playwright da ist. Auftrag: Bau AppDesign 5.13.0 / Reiselogbuch 3.70.0 mit APD-135 Schritt 4 Rest (AD-Beans appearance und segmentedcontrol, Wortlaut freigegeben in arbeit/APD-135 0045 Schritt 4 Wortlaut Beans.md) und RLB-136 – Bau-Frage schon mit Ja beantwortet, Vorprüfungen a voll, Prüflauf Stufe voll (arbeit/APD-135 0045 Bau-Frage.md). Umsetzung durch einen Hilfsagenten mit Opus 5.5 und Aufwand hoch, einzeln; Fable 5.2 nicht verwenden. Prioritäten: 1. Qualität, 2. Token, 3. Zeit.
+Lies im Repo g811141a/AppDesign zuerst UEBERGABE.md (Branch main), dann die GANZE Zusammenarbeit allgemein (main 3.27.0), die Überschriften der Designrichtlinien und die Backlog-Köpfe mit node werkzeug/backlog.mjs. Hole g811141a/ReiseLogBuch dazu. Der Bau AppDesign 5.13.0 / Reiselogbuch 3.70.0 liegt umgesetzt und vorgeprüft auf dem Zweig claude/gracious-albattani-vwau19 in beiden Repos (noch nicht veröffentlicht). Gib das Lagebild kurz (lagebild.mjs 0047, ergänzt aus get_session), richte die Prüfumgebung ein (WebKit), dann lege den Nachtrag zum Wortlaut aus arbeit/APD-135 0046 Wortlaut Nachtrag.md (auf dem Zweig) zur Freigabe vor. Danach CHANGELOG mit Usertest P-141, Backlog, Versionsgeschichten, fassung, stufe und los (voll) – die Bau-Frage ist schon mit Ja beantwortet. Komm dem automatischen Zusammenfassen zuvor (Grenze 330.000). Prioritäten: 1. Qualität, 2. Token, 3. Zeit.
 ```
 
-**Name der neuen Sitzung:** ‚AppDesign 0046 – APD-135 Schritt 4 Bau‘. **Umgebung:** ‚Standard‘ (mit WebKit), nicht die Claude-App mit Cloud-Arbeitsbereich wie 0045.
+**Name der neuen Sitzung:** ‚AppDesign 0047 – APD-135 Schritt 4 Bau (Fortsetzung)‘. **Umgebung:** dieselbe wie 0046 (mit WebKit).
