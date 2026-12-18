@@ -41,11 +41,28 @@ Auftrag: APD-135/B-3.3 Möglichkeit b (reine Doppelungen streichen) und APD-135/
 - Abweichungen von der Nachweis-Tabelle: in `ablauf-beruehren` sind die Zeilennummern verschoben (P-139/1 kam dazu): 47 → 49, 50 → 52, 54 → 69, 67 → 82, 74 → 89;
   in `regeln-ablauf` stimmen die Zeilen. Die Grundregeln-Schritte nach den gestrichenen Fällen (‚nach dem ⓧ …‘) entfallen in iPhone hoch mit.
 
+- Commits: AppDesign `864a117`, Reiselogbuch `9e9bf10` (gepusht)
+- Geprüft (Ergebnisse unten): die 3 App-Dateien, `bean-katalog`, `schnittstelle-regeln` grün in Chromium und WebKit; Gegenproben APD-135/T-14, APD-135/T-17
+  bis APD-135/T-25 rot in beiden Browsern mit der erwarteten Meldung
+- Abweichung APD-135/T-25: `pruefseite:listeRueckt` wird im Teil `menue` nur in iPhone quer rot, nicht in allen 4 Ansichten. Gegenprobe dazu: dieselbe
+  eingeschleuste Stelle gegen den alten Fall der App mit 3 Einträgen (Kopie von `kontextmenue-regeln` vor dem Streichen, nur 3 Einträge, im Notizordner gelöscht)
+  wird ebenfalls nur in iPhone quer rot (8 Meldungen, Chromium und WebKit) – die Prüfseite deckt also genau das ab, was der gestrichene Fall fand
+
 ### Gerade dran
 
-- Prüfen: die 3 App-Dateien, `bean-katalog`, `schnittstelle-regeln` in Chromium und WebKit; Gegenproben APD-135/T-14, T-17 bis T-25, T-27
+- Gegenprobe APD-135/T-27 (`node tests/alle.mjs --gegenprobe bedienung`, 22 Fälle × 2 Browser), danach `doku-regeln`
 
 ### Prüfungen mit Ergebnis
 
 - `node tests/schnittstelle.mjs ../ReiseLogBuch` (ohne Browser): alles in Ordnung; mit `PRUEF_GEGENPROBE=schnittstelle:alteKlasse` rot mit
   ‚R-1.14 APD-135/T-14 index.html Z. 147: alte Klasse .tippziel (Selektor)‘
+- Dauer nachher (Chromium, je ein Lauf, 3 gleichzeitig wie vorher): `regeln-ablauf` 165 s (−64 s), `ablauf-beruehren` 90 s (−40 s), `kontextmenue-regeln` 158 s
+  (−25 s); zusammen −129 s (Nachweis-Tabelle geschätzt −122,8 s). WebKit nachher: 168 s, 91 s, 164 s (vorher nicht gemessen)
+- grün in Chromium und WebKit: `regeln-ablauf`, `ablauf-beruehren`, `kontextmenue-regeln`, `bean-katalog` (175 s / 182 s), `schnittstelle-regeln`
+- Gegenproben (direkt mit `PRUEF_GEGENPROBE`, je Browser ein Lauf, alle rot mit dem Zeichen der Gegenprobe):
+  `schnittstelle:alteKlasse` (APD-135/T-14), `pruefseite:ohneInvalid` (APD-135/T-17), `pruefseite:haekchenGrau` (APD-135/T-18, alle 4 Ansichten),
+  `pruefseite:enterBleibt` (APD-135/T-19), `pruefseite:keinX` (APD-135/T-20), `pruefseite:kleinAmAnfang` (APD-135/T-21), `pruefseite:doppelLeer` (APD-135/T-22)
+  – Teil `felder` je rot in iPad quer und iPhone hoch; `katalog:beruehren` (APD-135/T-23: APD-135/T-2 und APD-135/T-3 rot), `katalog:gesperrt` (APD-135/T-24:
+  nur APD-135/T-4 rot), `pruefseite:listeRueckt` (APD-135/T-25, nur iPhone quer, siehe oben)
+- Hinweis: während der Gegenproben der Prüfseite meldete der Proxy 6 abgewiesene Verbindungen zu `pruefseite.test` – die Läufe waren rot mit dem
+  erwarteten Zeichen, die Meldungen betreffen keine Prüfung
