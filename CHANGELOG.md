@@ -3,6 +3,76 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.13.0 – 18.12.2026
+
+AppDesign 5.13.0 · Designrichtlinie allgemein 5.13.0 · Zusammenarbeit allgemein 3.27.0 · Reiselogbuch 3.70.0 (Fassung 5.13.0)
+
+APD-135 Schritt 4 Rest: Darstellung und Auswahl-Kapsel als AD-Beans; dazu RLB-136 im Reiselogbuch. Möglichkeit b, Zuschnitt z1, Testfall-Liste APD-135/T-33 bis T-46 und Wortlaut
+freigegeben (18.12.2026, Sitzung AppDesign 0045, im Fenster – `arbeit/APD-135 0045 Schritt 4 Zuschnitt Beans.md`, `arbeit/APD-135 0045 Schritt 4 Wortlaut Beans.md`); Bau-Frage
+mit Ja, Vorprüfungen a voll (18.12.2026, Sitzung AppDesign 0045, im Fenster – `arbeit/APD-135 0045 Bau-Frage.md`); Nachtrag zum Wortlaut nach dem Bau freigegeben (18.12.2026,
+Sitzung AppDesign 0047, im Fenster – `arbeit/APD-135 0046 Wortlaut Nachtrag.md`). Umgesetzt durch einen Hilfsagenten (Sitzung AppDesign 0046, Stand
+`arbeit/APD-135 0046 Stand Hilfsagenten.md`), Texte in der Hauptsitzung.
+
+**APD-135 Schritt 4 – AD-Bean `appearance` (Darstellung mit Glas)**
+
+- **`v5/ui.js`:** neue AD-Bean `appearance` (`AD.appearance`, von ui.js einmal je Seite angelegt): `preferredColorScheme` (`'auto'` · `'light'` · `'dark'`), `reducedTransparency`,
+  nur lesen `colorScheme`, Methoden `menuItem()` (‚Darstellung ›‘ mit Untermenü und Schalter ‚Glas‘; das Menü bleibt beim Umschalten offen) und `refresh()`, Ereignis `change`
+  nach jedem Umschalten, beim Glas-Schalter und wenn das Gerät bei ‚Automatisch‘ wechselt. `ui.js` ruft `render()` der App nicht mehr auf – die App meldet sich mit
+  `AD.appearance.on('change', render)` an. Ohne AD-Bean `storage` gilt die Wahl auf der Seite (bis 5.12.1 ohne Wirkung), gespeichert wird nichts.
+- **Dunkelmodus** über die Klasse `ad-appearance-dark` an `<html>` statt `data-theme="dark"`, Glas aus über `ad-appearance-reduced-transparency` (`v5/design.css`, alle Regeln
+  umgestellt).
+- **Schnittstelle** (`v5/schnittstelle.json`): neu `appearance`; weg `appearanceMenuItem`, `applyTheme`.
+- **Katalog:** neue Datei `katalog/appearance.js` (Ausprobieren, Schnittstelle), Vorlage mit `AD.appearance.on('change', render)` und `AD.appearance.menuItem()`.
+- **Designrichtlinie allgemein 5.13.0:** Zeile `appearance` in der Liste der AD-Beans (15); 2 – Dunkelmodus über `ad-appearance-dark`; Prüfspalte R-1.2; 14 ‚Schnittstelle von
+  ui.js‘ ohne `render()`, Darstellung und Glas über die AD-Bean `appearance` mit `change` (Nachtrag 0047); R-1.13 – CSS der Bean auch für einen Zustand der Seite an `<html>`
+  und für Elemente der App in der Bean (Nachtrag 0047, so schon in APD-30/W-72 und W-73 geprüft).
+- AD-Bean: `appearance` (neu)
+
+**APD-135 Schritt 4 – AD-Bean `segmentedcontrol` (Auswahl-Kapsel und Wischzeile)**
+
+- **`v5/ui.js`, `v5/design.css`:** neue AD-Bean `segmentedcontrol` (`AD.segmentedcontrol`): `html(buttons, { id, row })` baut die Kapsel (`row: true` = Wischzeile ohne
+  Kapsel-Form), `refresh(root)` stellt Verlauf und Pfeile nach dem Aufbau; Rollen, Drehen und Größenänderung stellt die Bean selbst neu. CSS-Klassen `.ad-segmentedcontrol`,
+  `.ad-segmentedcontrol-scroll`, `.ad-segmentedcontrol-arrow`, `.ad-segmentedcontrol-row` statt `.cap`, `.weiter`, `.scroll`, `.pf`.
+- **Schnittstelle:** neu `segmentedcontrol`; weg `capHtml`, `scrollRowHtml`, `mountCap`.
+- **Katalog:** neue Datei `katalog/segmentedcontrol.js` (Kapsel, Kapsel die passt, Wischzeile).
+- **Designrichtlinie allgemein 5.13.0:** Zeile `segmentedcontrol` in der Liste der AD-Beans (15); 15.12 und R-5.4 ‚Technisch‘ über die Bean; Prüfspalten R-3.9, R-5.4.
+- **Neuaufbau** (`setHtml`) bleibt eine Funktion, neu mit Gegenprobe (APD-135/T-43).
+- AD-Bean: `segmentedcontrol` (neu)
+
+**Prüfungen**
+
+- `tests/katalog.mjs`: Ausprobieren der beiden Beans, Seite ohne `storage`, Gegenproben `katalog:glas` und `katalog:pfeil`; `tests/pruefseite.mjs`: Gegenprobe `pruefseite:setHtml`.
+- `tests/schnittstelle.mjs`: `BEAN_UMBAU` (alte Namen der beiden Beans gemeldet), `keinDataTheme` mit Gegenprobe `schnittstelle:dataTheme`, `ALTE_KLASSEN` um `.ohne-glas`, `.cap`,
+  `.weiter`, `.pf` ergänzt.
+- `tests/doku.mjs`: APD-30/W-72 und W-73 prüfen das CSS der Bean mit `cssUnterPraefix` (Zustand der Seite und Elemente der App zugelassen), Gegenprobe `beans:praefix`.
+- `tests/hig.mjs`, `tests/ablauf.mjs`, `tests/pruefe.mjs`, `tests/start.mjs`: auf die neuen Klassen umgestellt; `hig` R-1.2 und `checkKontrast` lasen noch `dataset.theme`
+  (Fund durch APD-135/T-45). `checkKapsel` meldet fehlende Pfeile, statt abzubrechen.
+- `tests/README.md`: Gegenprobe von `schnittstelle.mjs` heißt ‚Kopie der Vorlage mit `pageStorage`‘ (bis 5.12.1 `setAppearance`).
+- Hinweis: `ALTE_NAMEN` in `tests/schnittstelle.mjs` nennt als Ziel noch `darstellungMenuItem → appearanceMenuItem` und `wischHtml → scrollRowHtml` – Namen, die es jetzt nicht
+  mehr gibt; die Prüfung meldet die alten Namen weiter richtig, nur das genannte Ziel ist veraltet.
+- AD-Bean: keine, weil nur Prüfungen zu den beiden Beans oben.
+
+Testfälle (Testfall-Liste `arbeit/APD-135 0045 Schritt 4 Zuschnitt Beans.md`; Vorprüfungen a: rot gegen 5.12.1 / 3.69.1, danach 73 Läufe in Chromium und WebKit grün, kein Wackler):
+
+| Testfall | Prüft | Prüfung |
+|---|---|---|
+| APD-135/T-33 | Bean-Katalog mit `appearance` und `segmentedcontrol` grün, Grundregeln nach jedem Schritt | `bean-katalog` (`tests/katalog.mjs`) |
+| APD-135/T-34 | ‚Automatisch‘ folgt dem Gerät, ‚Hell‘ und ‚Dunkel‘ übersteuern (R-1.2) | `bean-katalog` |
+| APD-135/T-35 | Menüpunkt ‚Darstellung‘ mit Wert, Untermenü mit Häkchen, Schalter ‚Glas‘; das Menü bleibt offen (R-1.2, R-3.9) | `bean-katalog` (`checkGlas`) |
+| APD-135/T-36 | Glas aus macht Schwebendes deckend; ohne `storage` Automatisch und Glas ein, nichts gespeichert (R-3.9) | `bean-katalog`, Reiselogbuch `ablauf-glas` |
+| APD-135/T-37 | Ein Backup bringt die Glas-Wahl nur mit, wenn das Gerät noch keine hat (R-3.9) | Reiselogbuch `ablauf-glas` |
+| APD-135/T-38 | Pfeile am Anfang, in der Mitte, am Ende; Ausblenden 0,2 s, mit ‚Bewegung reduzieren‘ sofort (R-5.4) | `bean-katalog` (`checkKapsel`) |
+| APD-135/T-39 | Antippen unter dem Pfeil wählt; Wählen ändert weder Breite noch Pfeile; Markierung eigene Form innen | `bean-katalog` |
+| APD-135/T-40 | Drehen und schmaleres Fenster stellen Verlauf und Pfeile neu; passt alles, weder Verlauf noch Pfeil | `bean-katalog` |
+| APD-135/T-41 | Wischzeile (`row: true`) mit denselben Verläufen und Pfeilen | `bean-katalog` |
+| APD-135/T-42 | Gegenproben je Bean rot in Chromium und WebKit | `--gegenprobe katalog:glas`, `katalog:pfeil` |
+| APD-135/T-43 | Gegenprobe Neuaufbau: `setHtml` ersetzt das Feld mit dem Fokus → Teil `suche` rot (R-2.3) | `--gegenprobe pruefseite:setHtml` |
+| APD-135/T-44 | Liste, Katalog und `v5/` stimmen überein; alte Namen weg, neue da (R-1.13, R-1.14) | `doku-regeln` (`checkBeans`), `schnittstelle-regeln` (`BEAN_UMBAU`) |
+| APD-135/T-45 | Alte Klassen der Kapsel und des Glases in `ALTE_KLASSEN`, keine kommt mehr vor; kein `data-theme` | `schnittstelle-regeln` (Gegenprobe `dataTheme`) |
+| APD-135/T-46 | Reiselogbuch über die Beans; `ablauf-kapsel-pfeile`, `ablauf-glas`, `ablauf-smiley-leiste`, `hig` grün | voller Prüflauf Reiselogbuch 3.70.0 |
+
+Usertest P-141 im Backlog des Reiselogbuchs (Testfälle im CHANGELOG des Reiselogbuchs 3.70.0).
+
 ## 5.12.1 – 17.12.2026
 
 AppDesign 5.12.1 · Designrichtlinie allgemein 5.12.1 · Zusammenarbeit allgemein 3.27.0 · Reiselogbuch 3.69.1 (Fassung 5.12.1)
