@@ -1,83 +1,77 @@
 # Übergabe an die nächste Sitzung
 
-**Stand 18.12.2026** · geschrieben in ‚AppDesign 0043 – nächstes Thema‘. Übergabe ohne Rückfrage nach 0 Nr. 13 (Sitzung automatisch zusammengefasst, `messung.mjs` ‚⚠ Übergabe
-fällig‘, Kontext 187.464), nach dem Bau und dem Bericht.
+**Stand 18.12.2026** · geschrieben in ‚AppDesign 0044 – Usertest P-140‘. Übergabe nach dem Thema (0 Nr. 13, Nutzer im Fenster), Kontext 213.083 (`messung.mjs`).
 
-Die vorige Fassung dieser Datei (AppDesign 0042) steht im Git-Verlauf, Commit `bda2ef1`.
+Die vorige Fassung dieser Datei (AppDesign 0043) steht im Git-Verlauf, Commit `c996888`.
 
 ## 1. Lagebild
 
 | Teil | Version |
 |---|---|
-| Reiselogbuch | veröffentlicht **3.69.1** (Fassung 5.12.1, `main` `1ed735a`, Pages ‚success‘) |
-| AppDesign | veröffentlicht **5.12.1** (`main` `c13e0aa`, Pages ‚success‘) |
+| Reiselogbuch | veröffentlicht **3.69.1** (Fassung 5.12.1), `main` `579a2ad` (nur Backlog seit `1ed735a`) |
+| AppDesign | veröffentlicht **5.12.1**, `main` `d764e7b` (nur Doku seit `c13e0aa`), Pages ‚success‘ |
 | ReiseLogBuch-Import | 1.4.1 (nicht geholt) |
 | Zusammenarbeit allgemein | veröffentlicht **3.27.0** |
 | `CLAUDE.md` | AppDesign **2.18.0** · Reiselogbuch **3.12.0** |
 
-- **Chatnummer:** Die nächste Sitzung heißt **AppDesign 0044 – Usertest P-140**, danach 0045.
-- **Modell und Aufwand:** 0043 lief mit Opus 5.5, Aufwand hoch, ohne Rückfall (`get_session`).
-- **Sitzungskette:** 0043 hat Tiefe 7 von 8 – 0044 hat Tiefe 8, die Grenze. 0044 kann 0045 voraussichtlich nicht selbst starten: dann öffnet der Nutzer einen neuen Chat in
-  derselben Umgebung und fügt den Starttext ein (2.5).
-- **Autocompact:** an, Schwelle 784.000 (`get_session`), über der Übergabegrenze von 500.000.
-- **Nutzungsgrenze:** zuletzt ‚allowed‘ im 5-h-Fenster (`get_session`, 18.12.2026); Hilfsagent 2 lief einmal in die Grenze und wurde nach dem Zurücksetzen fortgesetzt.
-- **Offene Usertests:** **P-140** (Reiselogbuch 3.69.1) – Testfälle in `arbeit/0043 Bericht 5.12.1.md` und im CHANGELOG des Reiselogbuchs.
+- **Chatnummer:** Die nächste Sitzung heißt **AppDesign 0045 – APD-135 Schritt 4**, danach 0046.
+- **Modell und Aufwand:** 0044 lief mit Opus 5.5, Aufwand hoch, ohne Rückfall (`get_session`, `lagebild.mjs`).
+- **Sitzungskette:** 0044 hatte Tiefe 8 von 8 (`get_session`, `lineage`) – der Nutzer öffnet 0045 selbst als neuen Chat in derselben Umgebung mit dem Starttext (2.5). Die neue Kette
+  beginnt wieder bei Tiefe 1.
+- **Autocompact:** an (`CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` 92 %); `get_session` lieferte in 0044 **kein `autocompact_state`**, nur `context_usage.max_tokens` 400.000 – Schwelle
+  nicht ablesbar (Vermutung ≈ 368.000, unter der Übergabegrenze). In 0045 erneut prüfen und im Lagebild nennen.
+- **Nutzungsgrenze:** ‚allowed‘ im 5-h-Fenster (`get_session`, 18.12.2026).
+- **Offene Usertests:** keine (P-140 alles ok).
 
-## 2. Ergebnisse der Sitzung 0043
+## 2. Ergebnisse der Sitzung 0044
 
-- **AppDesign 5.12.1 / Reiselogbuch 3.69.1 veröffentlicht** mit P-139/1, APD-172 (Zusammenarbeit 3.27.0), APD-147/M-3, APD-135/B-3.3 Möglichkeit b mit APD-135/T-14 und R-1.8.
-  Drei Themen in einer Version als Abweichung von 0 Nr. 8 (Nutzer, im Fenster). Voller Prüflauf: 202 Läufe grün in 109:03 min, davon 15 übernommen (vorher etwa 137 min).
-  Bericht: `arbeit/0043 Bericht 5.12.1.md`.
-- **APD-147:** Messung der Wartezeiten (`arbeit/APD-147 0043 Messung Wartezeiten und Möglichkeiten.md`); Möglichkeit a gewählt und als APD-147/M-3 gebaut (Stichprobe −14 %). Offen im
-  Backlog: APD-147 b und c.
-- **APD-135/B-3.3:** Nachweis-Tabelle (`arbeit/APD-135 0043 Baustein-Anteil Nachweis-Tabelle.md`); Nutzer wählte b (reine Doppelungen) statt der empfohlenen c. Gebaut: 24 Aufrufe an
-  17 Stellen gestrichen, −129 s. Weiter offen: APD-135 Schritt 4.
-- **Verworfen:** Vorschlag APD-174 (Modell ‚Programm‘ quer) – Nutzer ‚Nein/Verworfen‘, keine Nummer vergeben.
-- **Neustart des Containers** um 03:13 UTC beendete den ersten, losgelösten `los` (01:27 UTC). Erkenntnis: Ein mit `setsid nohup` gestarteter Lauf hält den Container nicht wach.
-  Zweiter Start mit zusätzlichem Wächter `while kill -0 <pid>; do sleep 60; done` über Bash `run_in_background` (Grenze 2 h) – lief durch.
+- **Usertest P-140:** alles ok (Nutzer, im Fenster) – im Backlog des Reiselogbuchs erledigt.
+- **RLB-136** Gegenprobe `bedienung:esc` prüft nichts: Möglichkeit a gewählt (nach dem Esc in `ablauf-bedienung.mjs` Zeile 35 prüfen, ob das Menü zu ist, sonst R-4.7 melden und über
+  die Ebene schließen), Priorität 2, **bereit** unter ‚0. Nächste Version‘ des Reiselogbuchs – `arbeit/RLB-136 0044 Vorschlag Gegenprobe Esc.md`. Bau-Frage 3.69.2 nur damit: Nein.
+- **`checkMehrKnopf`/`checkWachsen`:** keine Stichprobe in der App (Nutzer: ‚Reicht es nicht, dass man dieses Thema sauber in der Bean implementiert‘). Stattdessen **Vermerk bei
+  APD-142**: Mehr-Schaltfläche mit Menü als **eine** AD-Bean, die Schaltfläche hält ihr Menü (wie `menu`/`showsMenuAsPrimaryAction` in UIKit) – dann prüft die Bean Anker, Kippen
+  und Wachsen einmal, eine Prüfung in der App entfällt. `arbeit/0044 Vorschlag Mehr und Wachsen in der App.md`, `arbeit/0044 Antwort Bean statt Stichprobe.md` (keine Nummer
+  vergeben).
+- **Reihenfolge der APD-Themen** vorgeschlagen und Start mit APD-135 Schritt 4 gewählt – `arbeit/0044 Reihenfolge APD-Themen.md`.
 
-## 3. Nächster Schritt (für AppDesign 0044)
+## 3. Nächster Schritt (für AppDesign 0045)
 
-1. Lagebild mit `node werkzeug/lagebild.mjs 0044` (vorher `git fetch origin main`), als **eigene Antwort** mit der Frage nach **Usertest P-140** (0 Nr. 22) – Testfälle wörtlich aus
-   `arbeit/0043 Bericht 5.12.1.md`.
-2. Nach der Rückmeldung einzeln vorschlagen (je mit Fenster):
-   - **Backlog-Punkt `bedienung:esc`:** Die Gegenprobe prüft nichts – `ablauf-bedienung` bricht mit der eingeschleusten Stelle vorher ab (Zeile 35 schließt das Mehr-Menü mit
-     Esc; bleibt es offen, fängt seine Ebene den Klick auf `#sideMore` in Zeile 36, Timeout 30 s). Schon mit 5.12.0 so. Bericht Hilfsagent 2 in
-     `arbeit/APD-135 0043 Stand Hilfsagenten.md`.
-   - **`checkMehrKnopf` und `checkWachsen`:** seit 4.65.0 ruft keine App-Prüfung sie mehr auf (Befund aus der Nachweis-Tabelle APD-135) – mögliche Lücke nach 0 Nr. 2, noch
-     nicht vorgeschlagen.
-3. Mögliche Themen danach: APD-135 Schritt 4, APD-147 b/c, APD-149 (Priorität 1), RLB-135.
+1. Lagebild mit `node werkzeug/lagebild.mjs 0045` (vorher `git fetch origin main`) – kein offener Usertest, der Starttext hat einen Auftrag: die Arbeit beginnt sofort, das Lagebild steht
+   kurz am Anfang der ersten Antwort und in ihrer Datei (0 Nr. 15).
+2. **APD-135 Schritt 4 Rest:** zuerst `node werkzeug/backlog.mjs APD-135` ganz lesen und klären, was ‚Schritt 4 Rest‘ genau umfasst (im Backlog nur als Stichwort nach den Schritten 1–3
+   von B-3.3); Grundlage die Nachweis-Tabelle `arbeit/APD-135 0043 Baustein-Anteil Nachweis-Tabelle.md`. Dann Möglichkeiten nach 0 Nr. 25.
+3. Danach laut gewählter Reihenfolge: APD-149, APD-142 mit APD-136 (mit der Menü-Bean), APD-147 b/c; dann Priorität 2 (APD-173 zuerst), dann Priorität 3.
 
 ## 4. Danach
 
-- Die Punkte aus UEBERGABE 0041 Abschnitt 4 sind erledigt bzw. entschieden (APD-135/T-14 gebaut, R-1.8 gebaut, APD-174 verworfen) bis auf ‚APD-169 Programm 26 px‘ – nur auf
-  Nachfrage wieder aufnehmen.
+- RLB-Themen erst nach den APD-Themen (Abschnitt 6).
+- ‚APD-169 Programm 26 px‘ – nur auf Nachfrage wieder aufnehmen (wie 0043).
 
 ## 5. Arbeitsweise
 
-- Wie UEBERGABE 0042 Abschnitt 5 (Git-Verlauf `bda2ef1`), Zusammenarbeit 3.27.0 gilt jetzt veröffentlicht.
-- **`los` starten:** losgelöst (`setsid nohup node werkzeug/veroeffentlichen.mjs los … > <Notizordner>/los.log 2>&1 < /dev/null &`) **und** sofort einen Wächter über Bash
-  `run_in_background` (`while kill -0 <pid>; do sleep 60; done; tail …`, Grenze 7.200.000 ms) – endet der Wächter nach 2 h, neu starten. Grüne Ergebnisse übernimmt `los` nach
-  einem Abbruch (`tests/out/gruen.json`).
-- Jeder fette Abschnitt des CHANGELOG-Eintrags braucht die Zeile ‚AD-Bean: … ‘, sonst bricht `los` vor dem Prüflauf ab.
-- Backlog auf einem Vorbereitungs-Zweig: Nummern mit Schrägstrich (z. B. APD-147/M-3) kann `backlog.mjs` nicht nachschlagen – als erster Eintrag unter ‚0. Nächste Version‘
-  bricht `doku-regeln` (APD-158/T-4) ab; gebaute Punkte gleich in die Erledigt-Zeile.
+- Wie UEBERGABE 0043 Abschnitt 5 (Git-Verlauf `c996888`): `los` losgelöst mit Wächter, AD-Bean-Zeile je fettem CHANGELOG-Abschnitt, keine Schrägstrich-Nummern als erster Eintrag
+  unter ‚0.‘.
+- **Arbeitsdateien ohne vergebene Nummer** nicht nach einer Themennummer benennen (z. B. ‚RLB-137 …‘ für einen verworfenen Vorschlag) – `checkSchema` prüft Verweise in `arbeit/`; in 0044
+  umbenannt.
+- Playwright für `doku-regeln`: in `ReiseLogBuch/tests` `npm install playwright@1.56.1`, danach `package.json` und `package-lock.json` löschen (`CLAUDE.md`).
 
 ## 6. Neue Vereinbarungen
 
-- **R-1.8 Wortlaut** (Nutzer 17.12.2026, im Fenster) – eingetragen in Designrichtlinie allgemein 5.12.1.
-- **APD-135/T-14** als Nachtrag zu APD-135 (Nutzer 17.12.2026, im Fenster) – gebaut in 5.12.1.
+- **Zuerst alle APD-Themen, die RLB-Themen zurückstellen** (Nutzer 18.12.2026, im Fenster). RLB-134, RLB-135, RLB-136 (bereit) und RLB-6 bleiben unverändert im Backlog des
+  Reiselogbuchs und werden bis dahin nicht bearbeitet.
+- **Reihenfolge der Priorität 1:** APD-135 Schritt 4 → APD-149 → APD-142 mit APD-136 → APD-147 b/c (Vorschlag 0044; der Nutzer wählte den Start mit APD-135 Schritt 4).
 
 ## 7. Zuerst lesen
 
-- Diese Datei, die ganze Zusammenarbeit (3.27.0), die Überschriften der Designrichtlinien, `node werkzeug/backlog.mjs`, dann `arbeit/0043 Bericht 5.12.1.md`.
+- Diese Datei, die ganze Zusammenarbeit (3.27.0), die Überschriften der Designrichtlinien, `node werkzeug/backlog.mjs`, dann `node werkzeug/backlog.mjs APD-135` und
+  `arbeit/APD-135 0043 Baustein-Anteil Nachweis-Tabelle.md`.
 
 ## 8. Starttext für die neue Sitzung
 
 ```
-AppDesign 0044 – Usertest P-140
+AppDesign 0045 – APD-135 Schritt 4
 
-Lies im Repo g811141a/AppDesign zuerst UEBERGABE.md (Branch main), dann die GANZE Zusammenarbeit allgemein (main 3.27.0), die Überschriften der Designrichtlinien und die Backlog-Köpfe mit node werkzeug/backlog.mjs. Hole g811141a/ReiseLogBuch dazu. Gib das Lagebild mit node werkzeug/lagebild.mjs 0044 (vorher git fetch origin main), ergänzt aus get_session (Modell, Aufwand, Nutzungsgrenze, Autocompact), als Markdown-Datei und im Chat – als eigene Antwort mit der Frage nach Usertest P-140 (Reiselogbuch 3.69.1 / AppDesign 5.12.1, Testfälle in arbeit/0043 Bericht 5.12.1.md). Danach die Vorschläge aus UEBERGABE Abschnitt 3 einzeln. Prioritäten: 1. Qualität, 2. Token, 3. Zeit. Kleine Umsetzungen ohne Hilfsagent (0 Nr. 30); Hilfsagenten nur mit Opus 5.5 und Aufwand hoch, einzeln nacheinander; Fable 5.2 vorerst nicht verwenden.
+Lies im Repo g811141a/AppDesign zuerst UEBERGABE.md (Branch main), dann die GANZE Zusammenarbeit allgemein (main 3.27.0), die Überschriften der Designrichtlinien und die Backlog-Köpfe mit node werkzeug/backlog.mjs. Hole g811141a/ReiseLogBuch dazu. Gib das Lagebild mit node werkzeug/lagebild.mjs 0045 (vorher git fetch origin main), ergänzt aus get_session (Modell, Aufwand, Nutzungsgrenze, Autocompact), als Markdown-Datei und kurz am Anfang der ersten Antwort – kein offener Usertest. Auftrag: APD-135 Schritt 4 Rest – zuerst node werkzeug/backlog.mjs APD-135 und arbeit/APD-135 0043 Baustein-Anteil Nachweis-Tabelle.md lesen, klären, was Schritt 4 umfasst, dann Möglichkeiten nach 0 Nr. 25. Vereinbarung: zuerst alle APD-Themen, RLB-Themen zurückgestellt. Prioritäten: 1. Qualität, 2. Token, 3. Zeit. Kleine Umsetzungen ohne Hilfsagent (0 Nr. 30); Hilfsagenten nur mit Opus 5.5 und Aufwand hoch, einzeln nacheinander; Fable 5.2 vorerst nicht verwenden.
 ```
 
-**Name der neuen Sitzung:** ‚AppDesign 0044 – Usertest P-140‘.
+**Name der neuen Sitzung:** ‚AppDesign 0045 – APD-135 Schritt 4‘.
