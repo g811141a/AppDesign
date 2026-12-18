@@ -1,6 +1,12 @@
 # APD-135 Schritt 4 Rest – Bau-Frage (AppDesign 0045)
 
-**Stand 18.12.2026** · Wortlaut ganz freigegeben (`arbeit/APD-135 0045 Schritt 4 Wortlaut Beans.md`, mit Nachtrag Abschnitt 6). Im Backlog bereit unter ‚0. Nächste Version‘.
+**Stand 18.12.2026** · Wortlaut ganz freigegeben (`arbeit/APD-135 0045 Schritt 4 Wortlaut Beans.md`, mit Nachtrag Abschnitt 6). Im Backlog bei APD-135 als bereit vermerkt. Unter ‚0. Nächste Version‘ steht der Punkt nicht, siehe Abschnitt 1b.
+
+## 1b. Zweiter Fund: Schritt eines Themas lässt sich nicht unter ‚0.‘ eintragen
+
+- **Belegt:** Ich hatte ‚APD-135‘ unter ‚0.‘ eingetragen und hochgeladen (`f34c02f`). Danach meldete `doku-regeln` **APD-158/T-1**: APD-135 steht zweimal in der Ausgabe von `backlog.mjs` (in 0. und 2.). Mit ‚APD-135/B-3.3‘ meldete es **APD-158/T-4**: `node werkzeug/backlog.mjs APD-135/B-3.3` gibt nichts aus. Das Werkzeug nimmt beim Einzelabruf nur `APD-n` (Zeile 120). Das war der Hinweis ‚keine Schrägstrich-Nummern als erster Eintrag unter 0.‘ aus UEBERGABE 0044.
+- **Behoben für jetzt:** ‚0.‘ wieder leer, der Vermerk ‚bereit‘ steht bei APD-135. `doku-regeln`: alles in Ordnung. Das geht mit diesem Commit hoch. Bis dahin war `main` kurz mit einem Doku-Fehler oben.
+- **Vorschlag, neuer Backlog-Punkt (Priorität 2):** `backlog.mjs` gibt beim Einzelabruf auch Nummern wie `APD-135/B-3.3` aus, die Zeile aus ‚0.‘. Dann kann ein Schritt eines offenen Themas unter ‚0.‘ stehen. Gegenprobe über APD-158/T-5 bzw. T-4.
 
 ## 1. Warum ‚Kontext: Fehler‘? (deine Frage)
 
