@@ -171,6 +171,10 @@ suche: {
   umlauf: fall('Suche', 'Pfeile der Suche laufen um', [['const n = treffer().length, next = stand.index + dir;', 'const n = treffer().length, next = (stand.index + dir + n) % n;'],
     ["teil('sprev').disabled = !n || stand.index <= 0;\n    teil('snext').disabled = !n || stand.index >= n - 1;", "teil('sprev').disabled = !n;\n    teil('snext').disabled = !n;"]],
     /R-2\.3 Pfeil nach (oben|unten) beim (ersten|letzten) Treffer springt um/),
+  // seit 5.13.0 (APD-135/T-43, APD-135 Schritt 4): Neuaufbau – setHtml ersetzt auch das Feld mit dem Fokus (das Suchfeld); setHtml bleibt eine Funktion der Schnittstelle
+  setHtml: fall('Neuaufbau', 'setHtml ersetzt das Feld mit dem Fokus (Suchfeld)',
+    [["  if (!f?.matches?.('input, textarea') || !el.contains(f) || !f.id || !tpl.content.getElementById(f.id)) {", '  if (true) {']],
+    /R-2\.3 .*beim Tippen .*wird das Suchfeld ersetzt/),
 } };
 const gpFall = () => (process.env.PRUEF_GEGENPROBE || '').match(/^pruefseite:(.+)$/)?.[1] || null;
 const gpSuche = name => name && Object.values(GEGENPROBEN_PRUEFSEITE).map(t => t[name]).find(Boolean);

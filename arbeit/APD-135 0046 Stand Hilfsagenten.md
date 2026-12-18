@@ -5,12 +5,12 @@
 ## Erledigt
 - `v5/ui.js`, `v5/design.css`: AD-Beans `appearance` und `segmentedcontrol`; `schnittstelle.json` (+appearance, +segmentedcontrol; −appearanceMenuItem, applyTheme, capHtml, scrollRowHtml, mountCap)
 - Katalog: `index.html`, neu `appearance.js`, `segmentedcontrol.js`; Vorlage (`AD.appearance.on('change', render)`, `AD.appearance.menuItem()`)
-- Prüfungen AppDesign umgestellt: hig, ablauf, pruefe, pruefseite, start; schnittstelle (ALTE_KLASSEN +ohne-glas/cap/weiter/pf, `keinDataTheme` T-45 mit Gegenprobe `dataTheme`, BEAN_UMBAU T-44); doku (W-72/W-73 `cssUnterPraefix`, Gegenprobe `beans:praefix`)
+- Prüfungen AppDesign umgestellt: hig, ablauf, pruefe, pruefseite, start; schnittstelle (ALTE_KLASSEN +ohne-glas/cap/weiter/pf, `keinDataTheme` APD-135/T-45 mit Gegenprobe `dataTheme`, BEAN_UMBAU APD-135/T-44); doku (W-72/W-73 `cssUnterPraefix`, Gegenprobe `beans:praefix`)
 - Reiselogbuch `index.html` (7 Aufrufe, 1 CSS-Zeile, `AD.appearance.on('change', render)`, Rollfläche der Smiley-Leiste über id `<id>Strip`); Prüfungen glas, kapsel-pfeile, reisemittel-zeile, suche-tabelle, gesamt, preis-km; RLB-136 in ablauf-bedienung
-- Fund durch T-45: hig R-1.2, checkKontrast (ablauf.mjs), ablauf-gesamt, ablauf-preis-km lasen noch `dataset.theme` – umgestellt
+- Fund durch APD-135/T-45: hig R-1.2, checkKontrast (ablauf.mjs), ablauf-gesamt, ablauf-preis-km lasen noch `dataset.theme` – umgestellt
 
 ## Gerade dran
-- katalog.mjs (T-34 bis T-36, T-42 Gegenproben glas/pfeil), pruefseite.mjs (T-43 Gegenprobe setHtml)
+- katalog.mjs (APD-135/T-34 bis APD-135/T-36, APD-135/T-42 Gegenproben glas/pfeil), pruefseite.mjs (APD-135/T-43 Gegenprobe setHtml)
 
 ## Nächste Schritte
 1. katalog.mjs, pruefseite.mjs

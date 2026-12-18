@@ -3,7 +3,8 @@
 // checkBeans (R-1.13, tests/doku.mjs) vergleicht beides. Wer die Bean ändert, zieht diese Datei in derselben AppDesign-Version nach.
 // demo(el, log) baut ‚Ausprobieren‘ mit der echten Bean aus v5/ (eine für die ganze Seite; gespeichert in den Daten des Katalogs, AD.storage) und gibt eine
 // Abmelde-Funktion zurück. Geprüft in tests/katalog.mjs (APD-135/T-34, T-35): #bkApAuto, #bkApHell, #bkApDunkel (preferredColorScheme), #bkApGlas
-// (reducedTransparency), #bkApMenu (Menü mit menuItem()), darunter die Werte #bkApWerte; jedes change steht im Protokoll.
+// (reducedTransparency), darunter die Werte #bkApWerte; jedes change steht im Protokoll. Den Menüpunkt (menuItem()) zeigt das Mehr-Menü der Seitenleiste des
+// Katalogs – dort steht er in einer App (R-1.2), geprüft mit APD-135/T-35.
 'use strict';
 catalogBean({
   id: 'appearance', name: 'Darstellung', area: 'Dienste', icon: 'sun-moon', since: '5.13.0', section: '2, 4, 15.6',
@@ -19,7 +20,7 @@ catalogBean({
   events: [['change', 'Nach jedem Umschalten und wenn das Gerät bei ‚Automatisch‘ wechselt – { colorScheme, preferredColorScheme, reducedTransparency }; die App baut neu auf.']],
   rules: [['R-1.2', 'Darstellung'], ['R-3.9', 'Schwebendes aus Glas'], ['R-1.13', 'AD-Beans']],
   history: [['5.13.0', 'Neu als AD-Bean (APD-135 Schritt 4); ersetzt AD.appearanceMenuItem und AD.applyTheme, meldet change statt render() der App aufzurufen; Klassen englisch: ad-appearance-light bzw. ad-appearance-dark (statt eines Attributs) und ad-appearance-reduced-transparency; Reiselogbuch 3.70.0.']],
-  howTo: '‚Automatisch‘, ‚Hell‘, ‚Dunkel‘ schalten die ganze Seite um – bei ‚Automatisch‘ folgt sie dem Gerät · ‚Glas‘ aus macht Menü und Kapsel ‚Nach oben / Ans Ende‘ deckend · ‚Menü Darstellung‘ zeigt den Menüpunkt, wie die App ihn ins Mehr-Menü stellt. Die Wahl gilt für den ganzen Katalog.',
+  howTo: '‚Automatisch‘, ‚Hell‘, ‚Dunkel‘ schalten die ganze Seite um – bei ‚Automatisch‘ folgt sie dem Gerät · ‚Glas‘ aus macht Menü und Kapsel ‚Nach oben / Ans Ende‘ deckend · den Menüpunkt ‚Darstellung‘ zeigt das Mehr-Menü der Seitenleiste (am iPhone in der Startliste), wie eine App ihn dorthin stellt. Die Wahl gilt für den ganzen Katalog.',
   demo(el, log) {
     const a = AD.appearance;
     const WERTE = { auto: 'Automatisch', light: 'Hell', dark: 'Dunkel' };
@@ -28,8 +29,7 @@ catalogBean({
       ${zeile('bkApGilt', 'Gilt gerade (colorScheme)', a.colorScheme)}${zeile('bkApDeckend', 'Glas aus (reducedTransparency)', a.reducedTransparency ? 'ein – deckend' : 'aus – Glas')}`;
     el.innerHTML = `<div class="bk-knoepfe">${Object.entries({ bkApAuto: 'auto', bkApHell: 'light', bkApDunkel: 'dark' })
       .map(([id, k]) => `<button type="button" id="${id}" aria-pressed="${a.preferredColorScheme === k}">${WERTE[k]}</button>`).join('')}
-      <button type="button" id="bkApGlas" aria-pressed="${!a.reducedTransparency}">Glas</button>
-      <button type="button" id="bkApMenu" aria-haspopup="menu" aria-expanded="false">${AD.ic('sun-moon')}Menü Darstellung</button></div>
+      <button type="button" id="bkApGlas" aria-pressed="${!a.reducedTransparency}">Glas</button></div>
       <div class="ilist" id="bkApWerte">${werte()}</div>`;
     const zeichne = () => {
       for (const [id, k] of Object.entries({ bkApAuto: 'auto', bkApHell: 'light', bkApDunkel: 'dark' })) el.querySelector(`#${id}`)?.setAttribute('aria-pressed', String(a.preferredColorScheme === k));
@@ -38,7 +38,6 @@ catalogBean({
     };
     for (const [id, k] of Object.entries({ bkApAuto: 'auto', bkApHell: 'light', bkApDunkel: 'dark' })) el.querySelector(`#${id}`).onclick = () => { a.preferredColorScheme = k; };
     el.querySelector('#bkApGlas').onclick = () => { a.reducedTransparency = !a.reducedTransparency; };
-    el.querySelector('#bkApMenu').onclick = e => AD.openMenu(e.currentTarget, [a.menuItem()]);
     const ab = a.on('change', e => { log('change', `${e.preferredColorScheme} · gilt ${e.colorScheme} · Glas ${e.reducedTransparency ? 'aus' : 'ein'}`); zeichne(); });
     return () => { ab(); };
   },
