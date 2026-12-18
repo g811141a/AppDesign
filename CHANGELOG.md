@@ -3,6 +3,140 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.12.1 – 17.12.2026
+
+AppDesign 5.12.1 · Designrichtlinie allgemein 5.12.1 · Zusammenarbeit allgemein 3.27.0 · Reiselogbuch 3.69.1 (Fassung 5.12.1)
+
+Korrekturversion nach der Rückmeldung P-139/1 (17.12.2026), dazu APD-172 und die Zusammenarbeit 3.27.0. Möglichkeit a, Wortlaut R-7.1 und der Zusammenarbeit, Vorprüfung b und
+Bau-Frage mit Ja beantwortet (17.12.2026, Sitzung AppDesign 0042, im Fenster – `arbeit/P-139 0042 Korrektur gewählte Kachel.md`, `arbeit/0042 Workflow Hilfsagent und Vorprüfungen.md`).
+Umgesetzt in der Hauptsitzung ohne Hilfsagent (0 Nr. 30 neu).
+
+**P-139/1 – gewählte Kachel behält mit offenem Kontextmenü ihre Farben**
+
+- **`v5/design.css`:** `.side-row.current small` gilt auch als `#side .side-row.current small` – bis 5.12.0 gewann bei offenem Kontextmenü `#side .side-row.on small` (grau auf Blau,
+  hell `rgb(110,110,115)`, dunkel `rgb(152,152,157)`; schon in 5.11.0 so). Dieselbe Lücke anderswo gesucht: `.irow.on` setzt nur den Hintergrund, mit ‚Kontrast erhöhen‘ nennt
+  die Regel schon `#side`.
+- **Designrichtlinie allgemein 5.12.1:** R-7.1 – der blaue Eintrag behält Hintergrund und Schriftfarben, auch während sein Kontextmenü offen ist.
+- **Prüfung:** Reiselogbuch `ablauf-beruehren` P-139/F-1 bis P-139/F-3 (iPad quer hell und dunkel) – vor der Korrektur rot (Vorprüfung b, Chromium: kleiner Text grau statt weiß 85 %).
+- AD-Bean: keine, weil es eine Farbregel der Seitenleiste ist (Baustein 15.4), keine neue Funktion.
+
+**Zusammenarbeit allgemein 3.27.0 (mit APD-172)**
+
+- 0 Nr. 30: Hilfsagent nur, wenn er sich lohnt (bis etwa 30 min und 3 Dateien setzt die Hauptsitzung selbst um); Erinnerung auf die Rücksetzzeit plus 5 min (APD-172).
+- 0 Nr. 21: Die Bau-Frage nennt, wer umsetzt, und fragt die Vorprüfungen vor `los` ab (a voll, b knapp, c keine); jede Frage zu Prüfungen mit Empfehlung und geschätzter Dauer.
+- 0 Nr. 1: Umfang der Vorprüfungen nach Nr. 21.
+- AD-Bean: keine, weil nur Regeln der Zusammenarbeit geändert sind.
+
+**Dazu aus Sitzung AppDesign 0043** (Bau-Frage 3 mit Ja, drei Themen in einer Version als Abweichung von 0 Nr. 8 mit Ja, Vorprüfungen a voll, 17.12.2026, im Fenster –
+`arbeit/APD-147 0043 Bau-Frage 3.md`). APD-147/M-3 und APD-135/B-3.3 je durch einen Hilfsagenten (nacheinander, beide ändern `tests/katalog.mjs`), R-1.8 in der Hauptsitzung.
+
+- AD-Bean: keine, weil die drei Themen nur Prüfungen und einen Wortlaut ändern (je Thema unten).
+
+**APD-147/M-3 – auf den Zustand warten statt fester Wartezeiten**
+
+Messung (`arbeit/APD-147 0043 Messung Wartezeiten und Möglichkeiten.md`): in einer Stichprobe von 9 Läufen (2.219 s) waren 61 % feste Wartezeiten, der Rechner zur Hälfte bis
+vier Fünfteln untätig. Umgebaut wurden die größten Stellen:
+
+- **`tests/pruefe.mjs` `ruhe()`:** prüft in jedem Bild statt alle 100 ms; ruhig ist die Lage nach mindestens 100 ms und 3 Bildern ohne Änderung (`RUHE_MIN_MS`, vorsichtig in Node
+  gezählt), Obergrenze 5 s (`RUHE_MAX_MS`; vorher bis zu 84 s, wenn kein Bild kam). Wächter, Erkennung der Animationen (APD-157) und ‚Fenster an seinem Platz‘ unverändert.
+- **`tests/pruefe.mjs` `rotateTo`:** neue Option `nachResize` (ohne sie wie bisher); `GEGENPROBEN_MASSE` bekommt den Fall `sicherrand` (R-1.7).
+- **`tests/ablauf.mjs` `checkNavigation` → `ruhig`:** wartet in jedem Bild auf das Ende einer gesehenen Navigation, ohne Navigation frühestens nach 100 ms, Obergrenze 3 s. Bewusst
+  geblieben: 150 ms Stillstand vor dem Loslassen (sonst schnelles Wischen), 100 ms nach `ruhig` in `ziehe` (`keinTippen` prüft ein Ausbleiben), 100 ms in `oeffne`, die
+  Fingerbewegung in 16-ms-Schritten.
+- **`tests/hig.mjs` `rotate`:** statt fest 700 ms `rotateTo` mit Ziel `ROTATION_LAYOUT` und der aufrufenden Schaltfläche, mindestens 400 ms nach dem resize, weil die App Menüs und
+  den obersten Eintrag 350 ms danach ein zweites Mal einstellt (`replaceSoon`, `restoreTop`). Läuft `rotateTo` in die Obergrenze, meldet die Prüfung jetzt R-8.1 (vorher wurde
+  einfach gemessen).
+- **`tests/hig.mjs` `safe`:** statt je 120 ms drei Bildwechsel, danach `ruhe()`.
+- **`tests/katalog.mjs`:** statt fest 900 ms nach dem Öffnen einer Bean, nach `navPop` und bei ‚Zurück zur Startliste‘ warten `beanDa` und `startlisteDa` auf Adresse, Kopf und Inhalt
+  (Obergrenze je 5 s).
+- **`tests/pruefseite.mjs`:** neuer Nachweis `nachweisRuhe` im Teil werte; `tests/lauf-selbsttest.mjs` zwei Beispiele mehr.
+- Nicht angefasst (laut Messung klein): `hig.mjs` sideKeep/topKeep (je 4–6 s), `ablauf.mjs:702`, `katalog.mjs` 400 ms nach `goto`.
+
+Testfälle (alle Gegenproben rot in Chromium und WebKit, mit der erwarteten Meldung):
+
+| Testfall | Prüft | Gegenprobe |
+|---|---|---|
+| APD-147/T-29 | `ruhe()` meldet nicht vor der Mindestzeit ruhig | `pruefseite:ruheOhneMindestzeit` (Sprung 70 ms nach der ersten Probe; auch unter Last rot) |
+| APD-147/T-30 | `ruhe()` wartet laufende Animationen ab | `pruefseite:ruheOhneAnimation` |
+| APD-147/T-31 | `ruhig` wartet das Ende der Navigation ab | `navigation:ruhig` (R-7.5 ‚nicht zurück in der Startliste‘ / ‚Inhalt nicht offen‘) |
+| APD-147/T-32 | Drehen misst erst nach dem zweiten Einstellen | `drehen:beside`, `drehen:oben`, `drehen:springt` |
+| APD-147/T-33 | Sicherer Rand und Katalog weiter geprüft | `masse:sicherrand` (neu, je 17× R-1.7), `--gegenprobe katalog` (4 von 4) |
+| APD-147/T-34 | Stichprobe vorher/nachher | Messung, Tabelle unten |
+
+Stichprobe APD-147/T-34 (9 Läufe, je 3 gleichzeitig; vorher Fassung 5.12.0), alle grün:
+
+| Lauf | Browser | vorher | nachher | Änderung | feste Wartezeit vorher → nachher |
+|---|---|---:|---:|---:|---|
+| `hig` hell | Chromium | 263 s | 201 s | −23 % | 214 s → 77 s |
+| `hig` hell | WebKit | 277 s | 209 s | −25 % | 215 s → 77 s |
+| `hig` Text 53 | Chromium | 221 s | 167 s | −24 % | 178 s → 63 s |
+| `ablauf-navigation` | Chromium | 255 s | 241 s | −5 % | 194 s → 122 s |
+| `ablauf-navigation` | WebKit | 257 s | 241 s | −6 % | 192 s → 122 s |
+| `ablauf-blatt` iPad | Chromium | 282 s | 278 s | −1 % | 135 s → 131 s |
+| `ablauf-wischen` iPad | Chromium | 363 s | 359 s | −1 % | 43 s → 39 s |
+| `bausteine-pruefseite` werte | Chromium | 50 s | 46 s | −8 % | 33 s → 21 s |
+| `bean-katalog` | Chromium | 251 s | 177 s | −30 % | 151 s → 31 s |
+| **Summe** | | **2.219 s** | **1.919 s** | **−14 %** | **1.355 s → 682 s** (61 % → 36 %) |
+
+`ablauf-navigation` wird kaum kürzer: `ruhig` wartet jetzt das echte Ende der Navigation ab (bis 500 ms, `GLEIT_AUF_MS`); der Rest ist die gewollte Fingerbewegung. Wirkung auf den
+vollen Lauf: siehe Dauer des Prüflaufs dieser Version.
+
+- AD-Bean: keine, weil nur Prüfungen (`tests/`) geändert sind, nicht `v5/ui.js` oder `v5/design.css`.
+
+**APD-135/B-3.3 – Baustein-Anteil der App: reine Doppelungen gestrichen (Möglichkeit b), dazu APD-135/T-14**
+
+Grundlage: `arbeit/APD-135 0043 Baustein-Anteil Nachweis-Tabelle.md` (44 Aufrufstellen in 8 Dateien geprüft). Gestrichen ist nur, was ein Katalog- oder Prüfseiten-Nachweis mit
+Gegenprobe schon belegt; in jeder Stelle der App bleibt mindestens eine Ansicht. Umgesetzt im Reiselogbuch (`tests/regeln-ablauf.mjs`, `tests/ablauf-beruehren.mjs`,
+`tests/kontextmenue-regeln.mjs`) – 24 Aufrufe an 17 Stellen:
+
+| Datei | Stelle | Ansichten alt → neu | abgedeckt durch |
+|---|---|---|---|
+| regeln-ablauf | checkDialogHead | iPad quer, iPhone hoch → iPad quer | Prüfseite fenster APD-135/Q-6, `pruefseite:haekchenGrau` |
+| regeln-ablauf | checkFieldErrors | iPad quer, iPhone hoch → weg | `ablauf-bedienung` (`bedienung:beschreibung`), felder APD-135/F-4 (`pruefseite:ohneInvalid`) |
+| regeln-ablauf | checkEnterDone (2 Stellen) | iPad quer, iPhone hoch → iPad quer | felder APD-135/F-8, `pruefseite:enterBleibt` |
+| regeln-ablauf | checkClear (5 Stellen) | iPad quer, iPhone hoch → iPad quer | felder APD-135/F-2, `pruefseite:keinX` |
+| regeln-ablauf | checkCapital | iPad quer, iPhone hoch → iPad quer | felder APD-135/F-5, `pruefseite:kleinAmAnfang` |
+| regeln-ablauf | checkSpaces | iPad quer, iPhone hoch → iPad quer (Suchfeld bleibt) | felder APD-135/F-6, `pruefseite:doppelLeer` |
+| ablauf-beruehren | Kopfzeile und Tage | 4 Ansichten → nur dunkel | Katalog APD-135/T-2 und APD-135/T-3, `katalog:beruehren` |
+| ablauf-beruehren | Seitenleiste | hell und dunkel → dunkel | wie Kopfzeile |
+| ablauf-beruehren | ‚Nach oben‘ | hell und dunkel → dunkel | Katalog APD-135/T-2, `katalog:beruehren` |
+| ablauf-beruehren | gesperrte Schaltfläche | 4 Ansichten → nur dunkel | Katalog APD-135/T-4, **neu** `katalog:gesperrt` |
+| ablauf-beruehren | Vorschlag außerhalb der Leisten | 4 Ansichten → nur dunkel | Katalog APD-135/T-2 (`#bkHlKnopf`), `katalog:beruehren` |
+| kontextmenue-regeln | Listen mit 3 Einträgen | 4 Ansichten → weg (bleiben 6, 8, 9, 12) | Prüfseite menue, `pruefseite:listeRueckt` |
+
+- **`tests/katalog.mjs`:** neue Gegenprobe `gesperrt` (`beruehrZiel` lässt eine gesperrte Schaltfläche zu); `katalog:beruehren` verlangt jetzt die Meldungen von APD-135/T-2 und
+  APD-135/T-3.
+- **`tests/schnittstelle.mjs` (APD-135/T-14):** `ALTE_KLASSEN` und `alteKlassen` – keine alten CSS-Klassen mehr in `ui.js`, `design.css`, App, Vorlage, Katalog und Prüfdateien
+  (Selektoren, `class`/`className`, `classList`; Kommentare ausgenommen; `.hoch` und `.weg` als zu allgemein nicht in der Liste). Gegenprobe `schnittstelle:alteKlasse`
+  (eingeschleuste Regel `.tippziel`).
+- Dauer (Chromium, je ein Lauf): `regeln-ablauf` 229 s → 165 s, `ablauf-beruehren` 130 s → 90 s, `kontextmenue-regeln` 183 s → 158 s – zusammen 129 s weniger (geschätzt 122,8 s).
+
+Testfälle (Gegenproben rot in Chromium und WebKit mit der erwarteten Meldung, wo nicht anders vermerkt):
+
+| Testfall | Prüft | Gegenprobe |
+|---|---|---|
+| APD-135/T-14 | keine alten CSS-Klassen | `schnittstelle:alteKlasse` |
+| APD-135/T-17 | Fehler am Feld weiter erkannt | `pruefseite:ohneInvalid`, `bedienung:beschreibung` |
+| APD-135/T-18 | Häkchen im Fensterkopf | `pruefseite:haekchenGrau` (4 Ansichten) |
+| APD-135/T-19 | Enter schließt die Eingabe | `pruefseite:enterBleibt` |
+| APD-135/T-20 | Löschen-Knopf im Feld | `pruefseite:keinX` |
+| APD-135/T-21 | Großschreibung am Anfang | `pruefseite:kleinAmAnfang` |
+| APD-135/T-22 | doppelte Leerzeichen | `pruefseite:doppelLeer` |
+| APD-135/T-23 | Berühren im Katalog | `katalog:beruehren` (APD-135/T-2 und APD-135/T-3) |
+| APD-135/T-24 | gesperrte Schaltfläche reagiert nicht | `katalog:gesperrt` (neu) |
+| APD-135/T-25 | Liste rückt im Menü ein | `pruefseite:listeRueckt` – rot nur in iPhone quer; der gestrichene App-Fall mit demselben Fehler ebenso (8 Meldungen), die Abdeckung ist gleich |
+| APD-135/T-26 | die 3 geänderten App-Dateien, `bean-katalog`, `schnittstelle-regeln` grün | voller Prüflauf dieser Version |
+| APD-135/T-27 | Bedienung weiter geprüft | `--gegenprobe bedienung`: 21 von 22 rot; `bedienung:esc` nicht – schon mit 5.12.0 so (`ablauf-bedienung` bricht vorher ab), nicht aus dieser Version |
+
+- Für Leerzeichen im Suchfeld gibt es weiter keine Gegenprobe; der Fall bleibt in `regeln-ablauf` iPad quer.
+- AD-Bean: keine, weil nur Prüfungen (`tests/`) geändert sind.
+
+**R-1.8 – Wortlaut der Ansagen (Designrichtlinie allgemein 5.12.1)**
+
+- R-1.8: Ansagen ‚über die AD-Bean `liveregion` (`AD.liveregion.announce()`)‘ statt ‚über `announce()`‘ – nur der Wortlaut, das Verhalten ist unverändert (Wortlaut freigegeben
+  17.12.2026, Sitzung AppDesign 0043, im Fenster – `arbeit/0043 Vorschlag 3 Wortlaut R-1.8.md`).
+- AD-Bean: keine, weil nur der Wortlaut der Regel geändert ist; `liveregion` gibt es schon.
+
 ## 5.12.0 – 13.12.2026
 
 AppDesign 5.12.0 · Designrichtlinie allgemein 5.12.0 · Zusammenarbeit allgemein 3.26.0 · Reiselogbuch 3.69.0 (Fassung 5.12.0)

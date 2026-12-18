@@ -105,47 +105,63 @@ export const ANIMATION_ACTIVE = `document.getAnimations().some(a => a.playState 
 // App erst im resize setzt, z. B. --safe-top, kam sonst zu spät) –, keine Animation läuft (running oder pending) und die Lage von `sel` (Standard:
 // Kopfzeilen, Seitenleiste, Mehr-Schaltflächen, Menüs, Fenster, Rollstand) in zwei aufeinanderfolgenden Bildern gleich ist – statt fester 400–600 ms,
 // die unter Volllast in WebKit zu kurz sein können. Rückgabe wie warteBis (null oder Meldung). Prüfungen auf Springen messen davor, während der Bewegung.
+// nachResize (seit 5.12.1, APD-147/M-3, APD-147/T-32): zusätzlich mindestens so viele ms nach dem resize (Uhr der Seite) – die App stellt Menüs und Sprechblasen
+// (replaceSoon) und den obersten Eintrag (restoreTop) 350 ms nach dem resize ein zweites Mal; hig.mjs rotate wartet 400 ms (bis 5.12.0 fest 700 ms).
 export const ROTATION_LAYOUT = '#side, #side .side-head, .nb, .pnav, #mainMore, #sideMore, .menu, .pop, dialog[open]';
-export async function rotateTo(p, size, { sel = ROTATION_LAYOUT, max = 5000 } = {}) {
+export async function rotateTo(p, size, { sel = ROTATION_LAYOUT, max = 5000, nachResize = 0 } = {}) {
   const old = p.viewportSize(), changed = old.width !== size.width || old.height !== size.height;
-  await p.evaluate(() => { window.__rotation = { seen: '', layout: null };
-    if (!window.__rotationListener) { window.__rotationListener = true; addEventListener('resize', () => { if (window.__rotation) window.__rotation.seen = `${innerWidth}x${innerHeight}`; }, true); } }).catch(() => {});
+  await p.evaluate(() => { window.__rotation = { seen: '', layout: null, at: 0 };
+    if (!window.__rotationListener) { window.__rotationListener = true; addEventListener('resize', () => { if (window.__rotation) { window.__rotation.seen = `${innerWidth}x${innerHeight}`; window.__rotation.at = performance.now(); } }, true); } }).catch(() => {});
   await p.setViewportSize(size);
-  return warteBis(p, ([w, h, sel, changed]) => {
+  return warteBis(p, ([w, h, sel, changed, nachResize]) => {
     const r = window.__rotation || {};
     if (innerWidth !== w || innerHeight !== h || (changed && r.seen !== `${w}x${h}`) || document.getAnimations().some(a => a.playState === 'running' || a.pending || (a.playState === 'finished' && !/forwards|both/.test(a.effect?.getTiming?.().fill)))) { r.layout = null; return false; }
     const l = JSON.stringify([scrollY, document.querySelector('#app > .rolle')?.scrollTop ?? 0, ...[...document.querySelectorAll(sel)].map(e => {
       const b = e.getBoundingClientRect(); return [Math.round(b.x * 10), Math.round(b.y * 10), Math.round(b.width * 10), Math.round(b.height * 10)]; })]);
-    const same = r.layout === l; r.layout = l; return same;
-  }, { was: `nach dem Drehen: Größe ${size.width}×${size.height} angekommen (resize gemeldet) und Lage über zwei Bilder gleich`, max, arg: [size.width, size.height, sel, changed] });
+    const same = r.layout === l; r.layout = l; return same && (!changed || performance.now() - r.at >= nachResize);
+  }, { was: `nach dem Drehen: Größe ${size.width}×${size.height} angekommen (resize gemeldet)${nachResize ? `, ${nachResize} ms nach dem resize` : ''} und Lage über zwei Bilder gleich`, max, arg: [size.width, size.height, sel, changed, nachResize] });
 }
-export async function ruhe(p) {
-  // Ruhig = keine laufende Animation, Fenster, Menüs, Sprechblasen und Scroll-Lage dreimal hintereinander gleich (je 100 ms)
-  // und ein offenes Fenster ganz auf dem Bildschirm – höchstens 2 s; bleibt es danach falsch, meldet die Regel es (R-4.5).
-  // WebKit setzt unter Last ein Fenster erst nach bis zu 100 ms an seinen Platz (gemessen: 4 von 12 Öffnungen, danach richtig).
-  // Nur Zeitgeber von Node: in der Seite können Uhr und Bildwechsel nachgebildet sein (page.clock.install).
+// ruhe(p, { mindestRuhe, animationen }) – Mindest-Ruhezeit RUHE_MIN_MS (seit 5.12.1, APD-147/M-3, Testfall-Liste APD-147/T-29, T-30): die Lage muss in jedem
+// Bild mindestens so lange gleich bleiben. Die Optionen sind nur für die Gegenproben (pruefseite.mjs, nachweisRuhe: pruefseite:ruheOhneMindestzeit bzw.
+// ruheOhneAnimation) – mindestRuhe 0 bzw. animationen false; alle Prüfungen rufen ruhe(p) ohne Optionen.
+export const RUHE_MIN_MS = 100, RUHE_MAX_MS = 5000;
+export async function ruhe(p, { mindestRuhe = RUHE_MIN_MS, animationen = true } = {}) {
+  // Ruhig = keine laufende Animation, Fenster, Menüs, Sprechblasen und Scroll-Lage in jedem Bild gleich, mindestens RUHE_MIN_MS (100 ms) lang und über mindestens
+  // drei Bilder, und ein offenes Fenster ganz auf dem Bildschirm – höchstens RUHE_MAX_MS; bleibt es danach falsch, meldet die Regel es (R-4.5).
+  // WebKit setzt unter Last ein Fenster erst nach bis zu 100 ms an seinen Platz (gemessen: 4 von 12 Öffnungen, danach richtig) – darum die Mindest-Ruhezeit.
+  // Bis 5.12.0 alle 100 ms abgefragt, dreimal gleich (mindestens 200 ms, im Mittel rund 260 ms je Aufruf); seit 5.12.1 (APD-147/M-3) in jedem Bild.
+  // Nur Zeitgeber von Node: in der Seite können Uhr und Bildwechsel nachgebildet sein (page.clock.install). Die Ruhezeit zählt darum in Node, und zwar
+  // vorsichtig: von der Ankunft der ersten Antwort mit der jetzigen Lage bis zum Absenden der letzten Abfrage – so liegen die Bilder der ersten und der
+  // letzten Probe in der Seite sicher mindestens mindestRuhe auseinander.
   // Zuerst zwei Bildwechsel abwarten (höchstens 2 s): manches setzt die App erst im nächsten Bild (z. B. den Verlauf der
   // Auswahl-Kapsel); WebKit verzögert Bildwechsel unter Last deutlich (gemessen: Verlauf kommt immer, aber verspätet).
   await Promise.race([p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))).catch(() => {}), p.waitForTimeout(2000)]);
   // Seit 4.14.1: jede Messung erst im nächsten Bild – unter Volllast (8 Browser parallel) kamen in WebKit Bildwechsel so spät,
   // dass dreimal ‚gleich‘ nach je 100 ms erreicht war, bevor die App Titel-Einblendung (R-2.2) und Verlauf der Kapsel (R-5.4)
   // gesetzt hatte (tastatur · webkit, Einstellungen iPhone). Kommt kein Bild innerhalb 2 s, gilt die Seite nicht als ruhig.
-  let vorher = '', gleich = 0;
-  for (let i = 0; i < 40 && gleich < 2; i++) {
-    const jetzt = await Promise.race([p.evaluate(() => new Promise(r => requestAnimationFrame(() => {
+  let vorher = '', gleich = 0, seit = 0, uhr;
+  const start = Date.now();
+  for (let i = 0; ; i++) {
+    const gesendet = Date.now();
+    const jetzt = await Promise.race([p.evaluate(animationen => new Promise(r => requestAnimationFrame(() => {
       // seit 5.7.0 (APD-157): auch eine beendete Animation ohne fill, die noch in getAnimations() steht – WebKit unter Volllast meldet sie ‚finished‘,
       // Maße und transform stehen aber noch auf dem Wert des letzten gezeichneten Bilds (gemessen: Menü 79 px, transform scale(0,23), finished/657 ms)
-      if (document.getAnimations().some(a => a.playState === 'running' || a.pending || (a.playState === 'finished' && !/forwards|both/.test(a.effect?.getTiming?.().fill)))) return r('läuft');
+      if (animationen && document.getAnimations().some(a => a.playState === 'running' || a.pending || (a.playState === 'finished' && !/forwards|both/.test(a.effect?.getTiming?.().fill)))) return r('läuft');
       const d = document.querySelector('dialog[open]')?.getBoundingClientRect();
       if (d && (d.top < -1 || d.bottom > innerHeight + 1)) return r('Fenster noch nicht an seinem Platz');
       r(JSON.stringify([scrollY, document.querySelector('#app > .rolle')?.scrollTop ?? 0, ...[...document.querySelectorAll('dialog[open], .menu, .pop')].map(e => { const r = e.getBoundingClientRect(); return [r.top, r.left, r.width, r.height]; })]));
-    }))).catch(() => ''), new Promise(r => setTimeout(() => r('kein Bild'), 2000))]);
-    gleich = jetzt.startsWith('[') && jetzt === vorher ? gleich + 1 : 0;
-    vorher = jetzt; if (gleich < 2) await p.waitForTimeout(100);
+    })), animationen).catch(() => ''), new Promise(r => { uhr = setTimeout(() => r('kein Bild'), 2000); })]);
+    clearTimeout(uhr);
+    const an = Date.now();
+    if (jetzt.startsWith('[') && jetzt === vorher) gleich++; else { gleich = 0; seit = an; }
+    vorher = jetzt;
+    if (gleich >= 2 && gesendet - seit >= mindestRuhe) return null;
+    // Obergrenze: RUHE_MAX_MS (bis 5.12.0: 40 Abfragen im 100-ms-Takt, rund 4,6–4,8 s), mindestens drei Proben
+    if (an - start >= RUHE_MAX_MS && i >= 2) break;
   }
   // seit 4.59.3 (APD-85 Teil 6, APD-85/B-4, F-5): Rückgabe null, wenn die Seite ruht, sonst die Meldung – wer danach misst (hig.mjs –
   // measure), meldet sie, statt Zwischenmaße einer laufenden Bewegung als Regelverstöße zu melden.
-  return gleich >= 2 ? null : `Seite nicht zur Ruhe gekommen (zuletzt: ${String(vorher).slice(0, 120) || 'keine Antwort'})`;
+  return `Seite nicht zur Ruhe gekommen (zuletzt: ${String(vorher).slice(0, 120) || 'keine Antwort'})`;
 }
 
 // R-1.9 (seit 4.35.0, APD-43 M6, M7): Bewegungswächter – läuft mit ‚Bewegung reduzieren‘ in der Seite und misst jede Bewegung an der
@@ -289,6 +305,8 @@ export const GEGENPROBEN_MASSE = {
   // (ablauf-markierung-menues, R-4.9) bzw. der Kopf springt nach jedem resize 250 ms lang um 30 px (ablauf-drehen-iphone, Bilder während der Bewegung)
   menue300: { zeichen: /R-4\.9 Menü 300 px breit statt 340/, was: 'Mehr-Menü 300 px (APD-157/T-2)', test: 'ablauf-markierung-menues' },
   drehsprung: { zeichen: /R-8\.1 .*M-1[0-3] [^\n]*kein Sprung/, was: 'Kopf springt nach dem Drehen 250 ms um 30 px (APD-157/T-8)', test: 'ablauf-drehen-iphone' },
+  // seit 5.12.1 (APD-147/T-33): safe (hig.mjs) wartet auf den Zustand statt fest 120 ms – die Kopfzeilen ohne sicheren Rand oben müssen weiter gemeldet werden
+  sicherrand: { zeichen: /R-1\.7 .*liegt \d+ px oben/, was: 'Kopfzeilen ohne sicheren Rand oben (APD-147/T-33)' },
 };
 function gegenprobeMasse(fall) {
   const beob = fn => new MutationObserver(() => fn()).observe(document, { subtree: true, childList: true });
@@ -327,6 +345,7 @@ function gegenprobeMasse(fall) {
     glasleiste: () => stil('.nb, .pnav { -webkit-backdrop-filter: blur(20px) !important; backdrop-filter: blur(20px) !important; }'),
     einzelkapsel: () => stil('.side-head .grp > button:not(:last-child) { display: none !important; }'),
     menue300: () => stil('.menu:not(.submenu) { width: 300px !important; }'),
+    sicherrand: () => stil('.nb, .pnav, #side .side-head, #side.page .side-head { padding-top: 6px !important; } #side { top: 6px !important; }'),
     drehsprung: () => addEventListener('resize', () => { const r = document.documentElement.style; r.translate = '0 30px'; clearTimeout(window.__drehsprung);
       window.__drehsprung = setTimeout(() => { r.translate = ''; }, 250); }),
     sofort: () => addEventListener('load', () => { AD.confirmPop = async () => true; }),

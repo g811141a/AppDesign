@@ -73,7 +73,7 @@ Beim Hintergrund und beim Titel hat die Regel für `.current` dagegen `#side` un
 Empfehlung: **Ja**, als Ergänzung von R-7.1 (Designrichtlinie allgemein 17), mit dem Test als Prüfung.
 
 - **alt:** `| R-7.1 | **Zentrale Liste als Kacheln:** höchstens ein Eintrag blau; je Kachel ‚geändert am … · Gerät‘; Kacheln laufen unter dem Kopf und hinter der Backup-Kachel durch; Position bleibt beim Neuaufbau, der gewählte Eintrag bleibt sichtbar | hig.mjs | – | 15.4 |`
-- **neu:** `| R-7.1 | **Zentrale Liste als Kacheln:** höchstens ein Eintrag blau; je Kachel ‚geändert am … · Gerät‘; Kacheln laufen unter dem Kopf und hinter der Backup-Kachel durch; Position bleibt beim Neuaufbau, der gewählte Eintrag bleibt sichtbar; **der blaue Eintrag behält Hintergrund und Schriftfarben, auch während sein Kontextmenü offen ist** | hig.mjs; Reiselogbuch `ablauf-beruehren` (P-139/F-1 bis F-3) | – | 15.4 |`
+- **neu:** `| R-7.1 | **Zentrale Liste als Kacheln:** höchstens ein Eintrag blau; je Kachel ‚geändert am … · Gerät‘; Kacheln laufen unter dem Kopf und hinter der Backup-Kachel durch; Position bleibt beim Neuaufbau, der gewählte Eintrag bleibt sichtbar; **der blaue Eintrag behält Hintergrund und Schriftfarben, auch während sein Kontextmenü offen ist** | hig.mjs; Reiselogbuch `ablauf-beruehren` (P-139/F-1 bis P-139/F-3) | – | 15.4 |`
 
 ## Noch offen von vorher
 

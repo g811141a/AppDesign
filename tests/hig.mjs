@@ -10,7 +10,7 @@
 // Geprüft: Antippflächen (R-3.1), Schrift und Kontrast (R-10.2), doppelte Anführungszeichen (R-10.1), Menüs (R-4.1),
 // gedrückte Schaltfläche bleibt blau (R-3.3) und alle weiteren Regeln mit ‚hig.mjs‘ im Regelkatalog. Jede Meldung trägt
 // ihre Regelnummer (seit 4.12.0). Bewusste Abweichungen allgemein: Weiß auf Systemblau, Orange --warn.
-import { ruhe, ROLL, rolle, rollstand } from './pruefe.mjs';
+import { ruhe, ROLL, rolle, rollstand, rotateTo, ROTATION_LAYOUT } from './pruefe.mjs';
 // R-5.8 (seit 4.44.0, APD-95): Bezeichnungen von Feldern in normaler Schrift (400), halbfett nur Überschriften (Schritt-Titel
 // .step-head label, Kasten-Überschrift .step > label); die Einheit nach einem Feld (‚€‘, ‚km‘: .kosten > span, .zahl-einheit > span) normal
 // und so groß wie das Feld. Läuft in der Seite (p.evaluate(bezeichnungen)) – nach jedem Schritt in measure, einzeln für die Gegenprobe.
@@ -972,13 +972,17 @@ const found = new Map(), icons = new Map();
   // heißt im sichtbaren Teil der Liste (zwischen Listenkopf und Backup-Kachel): ist die Kachel dort nicht mehr, ist das Menü zu und die Sprechblase steht
   // mittig und ganz sichtbar. Verglichen wird mit der Lage vor dem ersten Drehen: war die Kachel ganz sichtbar, bleibt sie es, und die Liste steht
   // (sideStands). Gegenproben: rotateCountercheck (ROTATE_COUNTERCHECKS).
+  // Seit 5.12.1 (APD-147/M-3, APD-147/T-32): nach jedem Drehen statt fest 700 ms rotateTo (pruefe.mjs) – neue Größe angekommen (resize gemeldet), keine Animation,
+  // Lage von Kopfzeilen, Seitenleiste, Menüs, Sprechblasen, Fenstern, Rollstand und der aufrufenden Schaltfläche über zwei Bilder gleich, und mindestens
+  // 400 ms nach dem resize (die App stellt Menüs und den obersten Eintrag 350 ms danach ein zweites Mal); höchstens 5 s, sonst die Meldung.
   const rotate = async (p, anchorSel, where) => {
     const vp = p.viewportSize();
     const beside = await p.evaluate(sel => { const a = document.querySelector(sel);
       return !!a && !document.documentElement.classList.contains('phone') && !!a.closest('#side .side-list') && !!document.querySelector('.menu.kontext:not(.submenu), .pop'); }, anchorSel);
     const vor0 = beside ? await p.evaluate(sideListState, [anchorSel, null]) : null;
     for (const size of [{ width: vp.height, height: vp.width }, vp]) {
-      await p.setViewportSize(size); await p.waitForTimeout(700);
+      const unruhig = await rotateTo(p, size, { sel: `${ROTATION_LAYOUT}, ${anchorSel}`, nachResize: 400 });
+      if (unruhig) note('Regel', `R-8.1 ${unruhig}`, where);
       const st = beside ? await p.evaluate(sideListState, [anchorSel, vor0?.oben]) : null;
       const bad = await p.evaluate(([sel, beside, st, vor0]) => {
         const out = [], a = document.querySelector(sel), m = document.querySelector('.menu:not(.submenu), .pop'), s = document.querySelector('.menu.submenu');
@@ -1175,6 +1179,11 @@ const found = new Map(), icons = new Map();
   // iPhone-Fenster) bleiben ganz innerhalb; Inhalt darf darunter rollen, sein Ende lässt sich aber bis über die Home-Leiste rollen.
   // Werte: iPhone 16 Pro / 17 Pro (402 × 874) und iPad; oben 62 am iPhone hoch ist streng (vom Home-Bildschirm liegt die Statusleiste
   // über der App, dann 0) – so bleibt auch Safari mit durchscheinender Statusleiste geprüft. Danach wieder die Werte des Browsers.
+  // Seit 5.12.1 (APD-147/M-3, APD-147/T-33): nach dem Setzen bzw. Entfernen der Ränder statt fest 120 ms drei Bildwechsel (bilder) – die App stellt Menüs und
+  // Sprechblasen auf das resize des sichtbaren Bereichs zwei Bilder später neu (replaceSoon), die Leisten folgen den Variablen sofort (CSS) –, danach wie
+  // bisher ruhe() (Lage in jedem Bild mindestens 100 ms gleich). Gegenprobe: PRUEF_GEGENPROBE=masse:sicherrand (R-1.7 muss rot werden).
+  const bilder = (p, n = 3) => { let uhr; return Promise.race([p.evaluate(n => new Promise(r => { const f = k => k ? requestAnimationFrame(() => f(k - 1)) : r(); f(n); }), n).catch(() => {}),
+    new Promise(r => { uhr = setTimeout(r, 2000); })]).finally(() => clearTimeout(uhr)); };
   const SAFE = { 'iPhone hoch': { top: 62, bottom: 34, left: 0, right: 0 }, 'iPhone quer': { top: 0, bottom: 20, left: 62, right: 62 }, iPad: { top: 24, bottom: 20, left: 0, right: 0 } };
   async function safe(p, where) {
     const vp = p.viewportSize(), wert = Math.min(vp.width, vp.height) < 500 ? SAFE[vp.width > vp.height ? 'iPhone quer' : 'iPhone hoch'] : SAFE.iPad;
@@ -1182,7 +1191,7 @@ const found = new Map(), icons = new Map();
     const setze = v => p.evaluate(v => { const r = document.documentElement.style;
       for (const k of ['top', 'bottom', 'left', 'right']) v ? r.setProperty('--safe-' + k, v[k] + 'px') : r.removeProperty('--safe-' + k);
       window.visualViewport?.dispatchEvent(new Event('resize')); }, v);
-    await setze(wert); await p.waitForTimeout(120); await ruhe(p);
+    await setze(wert); await bilder(p); await ruhe(p);
     const bad = await p.evaluate(s => {
       const W = innerWidth, H = innerHeight, out = [], cs = e => getComputedStyle(e);
       const vis = e => { const b = e.getBoundingClientRect(), c = cs(e); return b.width > 0 && b.height > 0 && c.visibility !== 'hidden' && c.display !== 'none' && +c.opacity > 0 && b.bottom > 0 && b.top < H && b.right > 0 && b.left < W; };
@@ -1224,7 +1233,7 @@ const found = new Map(), icons = new Map();
       });
       return out;
     }, wert);
-    await setze(null); await p.waitForTimeout(120); await ruhe(p);
+    await setze(null); await bilder(p); await ruhe(p);
     const lage = `${Math.min(vp.width, vp.height) < 500 ? 'iPhone' : 'iPad'}, Ränder ${wert.top}/${wert.bottom}/${wert.left}/${wert.right}`;
     for (const x of bad) note('Regel', `R-1.7 ${x} (${lage})`, where);
   }

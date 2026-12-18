@@ -81,6 +81,10 @@ export const GEGENPROBEN_PRUEFSEITE = { werte: {
     [["        inform('Speichern fehlgeschlagen', 'Der Speicher ist voll oder nicht verfügbar. Bitte ein Backup erstellen.');\n", '']], /APD-142\/T-32 .*Speichern fehlgeschlagen/),
   geraet: fall('Backup', 'backup setzt die Werte je Gerät beim Laden nicht zurück',
     [["      for (const [k, v] of [['lastBackup', lastBackup], ...eigene]) if (v === undefined) delete jetzt[k]; else jetzt[k] = v;\n", '']], /APD-142\/T-27 nach/),
+  // seit 5.12.1 (APD-147/T-29, T-30): kein Fehler in ui.js – ruhe() (pruefe.mjs) ohne Mindest-Ruhezeit bzw. ohne Erkennung laufender Animationen
+  // (nachweisRuhe); das springende Fenster bzw. die laufende Animation muss gemeldet werden
+  ruheOhneMindestzeit: fall('Ruhe', 'ruhe() ohne Mindest-Ruhezeit (nur drei gleiche Bilder)', [], /R-4\.5 Ruhe: APD-147\/T-29 /),
+  ruheOhneAnimation: fall('Ruhe', 'ruhe() ohne Erkennung laufender Animationen', [], /R-4\.5 Ruhe: APD-147\/T-30 /),
   iconname: fall('Icons', 'ic(\'gibtsnicht\') im Code von ui.js', [["${ic('x')}</button></div>\n          <div class=\"mid\"><h3 id=\"msgTitel\">", "${ic('gibtsnicht')}</button></div>\n          <div class=\"mid\"><h3 id=\"msgTitel\">"]]),
 },
 // B-3.2 (APD-135/E-12): je Ablauf ein Fehler, der den alten Fehler nachbildet; derselbe muss auch die bisherige Prüfdatei der App rot machen
@@ -854,6 +858,34 @@ export async function checkMeasureAfterSettle(p, { button = '#mainMore', where =
   return errors;
 }
 
+// APD-147/T-29, T-30 (seit 5.12.1, APD-147/M-3): ruhe() prüft in jedem Bild und verlangt eine Mindest-Ruhezeit von 100 ms (pruefe.mjs, RUHE_MIN_MS).
+// APD-147/T-29: ein Fenster springt 70 ms nach der ersten Probe von ruhe() (gut 100 ms nach dem Öffnen) an seinen Platz – wie in WebKit unter Last (bis zu 100 ms spät);
+// ruhe() muss den Sprung abwarten. APD-147/T-30: eine laufende Animation (600 ms, ohne fill) gilt als unruhig – nach ruhe() läuft keine mehr. Auf der Mindestseite,
+// ohne Last und ohne App. Gegenproben pruefseite:ruheOhneMindestzeit (mindestRuhe 0) bzw. pruefseite:ruheOhneAnimation (animationen false).
+export async function nachweisRuhe(p, { fall = gpFall() } = {}) {
+  const errors = [], E = (t, x) => errors.push(`R-4.5 Ruhe: ${t} ${x}`);
+  const opts = fall === 'ruheOhneMindestzeit' ? { mindestRuhe: 0 } : fall === 'ruheOhneAnimation' ? { animationen: false } : {};
+  // APD-147/T-29: das Fenster merkt sich die erste Messung seiner Lage (getBoundingClientRect in ruhe()) und springt 70 ms danach 60 px nach unten
+  await p.evaluate(() => { const d = document.createElement('dialog'); d.id = 'nachweisRuhe';
+    d.style.cssText = 'margin:0;position:fixed;top:100px;left:100px;width:200px;height:100px;padding:0;border:0';
+    document.body.append(d); d.showModal(); window.__ruheSprung = 0; let erst = 0;
+    const lage = d.getBoundingClientRect.bind(d);
+    d.getBoundingClientRect = () => { if (!erst) { erst = performance.now(); setTimeout(() => { d.style.top = '160px'; window.__ruheSprung = performance.now() - erst; }, 70); } return lage(); }; });
+  const m29 = await ruhe(p, opts);
+  const r29 = await p.evaluate(() => { const d = document.getElementById('nachweisRuhe'), r = { sprung: window.__ruheSprung, top: Math.round(d.getBoundingClientRect().top) }; d.close(); d.remove(); return r; });
+  if (m29) E('APD-147/T-29', `ruhe() meldet ‚${m29}‘ – das Fenster steht nach dem Sprung still`);
+  else if (!r29.sprung) E('APD-147/T-29', `ruhe() meldete ‚ruhig‘ vor dem Sprung des Fensters (70 ms nach der ersten Probe) – gemessen würde die alte Lage`);
+  else if (r29.top !== 160) E('APD-147/T-29', `das Fenster steht nach ruhe() bei ${r29.top} statt 160 px – der Nachweis prüft nichts`);
+  // APD-147/T-30: eine Bewegung, die kein Fenster, Menü und keinen Rollstand ändert – nur die Erkennung der Animation hält ruhe() an
+  await p.evaluate(() => { const e = document.createElement('div'); e.id = 'nachweisAnimation'; e.style.cssText = 'position:fixed;left:0;top:300px;width:40px;height:40px;background:#888';
+    document.body.append(e); e.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(300px)' }], { duration: 600 }); });
+  const m30 = await ruhe(p, opts);
+  const r30 = await p.evaluate(() => { const e = document.getElementById('nachweisAnimation'), a = e.getAnimations().map(x => x.playState); e.remove(); return a; });
+  if (m30) E('APD-147/T-30', `ruhe() meldet ‚${m30}‘ – die Animation endet nach 600 ms`);
+  else if (r30.some(x => x === 'running')) E('APD-147/T-30', `ruhe() meldete ‚ruhig‘, während die Animation noch lief (${r30.join(', ')})`);
+  return errors;
+}
+
 // RLB-125/T-13 (seit 4.68.0, R-4.14): Menü der Kopfzeile mit einem nicht verfügbaren Punkt (openMenu, `disabled`, `sub`) und einem verfügbaren.
 // Erwartet: der Punkt steht sichtbar an seiner Stelle, blass (Deckkraft < 1), mit `disabled` und der grauen Unterzeile ‚Gesperrt‘ als Beschreibung;
 // Antippen und Eingabetaste (Fokus darauf) lösen nichts aus, der Fokus beginnt beim ersten verfügbaren Punkt.
@@ -1153,6 +1185,7 @@ export async function pruefseite(pw, { out, teil = process.env.PRUEF_TEIL || 'we
     const p = await t.seite(b, 'iPad quer');
     await oeffneMindestseite(p);
     t.liste(await checkWerte(p));
+    t.liste(await nachweisRuhe(p));   // seit 5.12.1 (APD-147/T-29, T-30)
     await p.close();
     // bricht ein Schritt ab (z. B. mit eingeschleustem Fehler), bleiben die Meldungen bis dahin – der Abbruch ist selbst ein Fehler
     try { await vorlageAnsichten(t, b); } catch (e) { t.fehler('', `Vorlage: Ablauf bricht ab – ${e.message.split('\n')[0]}`); }

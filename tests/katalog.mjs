@@ -24,6 +24,9 @@
 //        (aria-live polite), derselbe Text wird geleert und neu gesetzt, delay wartet, eine neue Ansage ersetzt eine wartende, im Hinweisfenster dort.
 //        Gegenproben APD-135/T-9 (GEGENPROBEN_KATALOG, lauf.mjs --gegenprobe katalog): je ein eingeschleuster Fehler in ui.js für Berühren, Langes
 //        Drücken, Klicksperre und Ansage – genau sein Testfall wird rot; mit Gegenprobe prüft der Katalog nur diese 3 Beans in iPad quer.
+//        Seit 5.12.1 (APD-135/B-3.3 Möglichkeit b, Nachweis-Tabelle arbeit/APD-135 0043 Baustein-Anteil Nachweis-Tabelle.md): die App prüft Berühren hell nicht mehr
+//        selbst – Gegenprobe gesperrt (APD-135/T-24: die gesperrte Schaltfläche zeigt eine Rückmeldung → APD-135/T-4 rot); beruehren muss APD-135/T-2 und
+//        APD-135/T-3 (Zeile im Rollbereich) rot machen (APD-135/T-23).
 //   Z-4: lädt vN/ui.js und vN/design.css des Arbeitsstands; AD.AD_VERSION = --ad-version = AD_VERSION in vN/ui.js; Versionszeile im Mehr-Menü nennt AD_VERSION
 // Die Liste ↔ katalog/ (Z-1, Gegenprobe Z-5) prüft checkBeans (doku.mjs, checkKatalog).
 // Seit 5.0.0 (APD-149) mit Teilen: teil 'presentation' prüft die AD-Beans presentation und commands an ihrer Vorführung im Katalog (tests/presentation.mjs,
@@ -31,7 +34,7 @@
 // Einbinden in der App (tests/bean-katalog.mjs):  import { katalog } from '../../AppDesign/fassung/X.Y.Z/tests/katalog.mjs';
 //                                                 await katalog(pw, { out: new URL('out/', import.meta.url), teil: process.env.PRUEF_TEIL });
 import { readFileSync } from 'node:fs';
-import { pruefung } from './pruefe.mjs';
+import { pruefung, warteBis } from './pruefe.mjs';
 import { createCheck } from './hig.mjs';
 import { safariHalten } from './safari.mjs';
 import { checkBeruehren, checkLangDruecken, checkAnheben, wischKlick, ansage, finger } from './ablauf.mjs';
@@ -43,8 +46,13 @@ const ORDNER = new URL(import.meta.url.includes('/fassung/') ? '../../../' : '..
 // Gegenproben APD-135/T-9 (seit 5.12.0): je ein eingeschleuster Fehler in vN/ui.js – genau die Meldung seines Testfalls muss rot werden (lauf.mjs --gegenprobe katalog);
 // jede Stelle steht genau einmal im Arbeitsstand (doku.mjs, checkGegenproben)
 export const GEGENPROBEN_KATALOG = {
-  beruehren: { was: 'APD-135/T-2: Berühren setzt .highlighted nicht', ersetze: [["el.classList.remove('highlight-fade'); el.classList.add('highlighted');", "el.classList.remove('highlight-fade');"]],
-    zeichen: /APD-135\/T-2 highlight: R-3\.6 B-1/ },
+  // seit 5.12.1 (APD-135/T-23): rot mit APD-135/T-2 (Schaltfläche) und APD-135/T-3 (Zeile im Rollbereich) – beide Meldungen müssen in der Ausgabe stehen
+  beruehren: { was: 'APD-135/T-2, APD-135/T-3: Berühren setzt .highlighted nicht', ersetze: [["el.classList.remove('highlight-fade'); el.classList.add('highlighted');", "el.classList.remove('highlight-fade');"]],
+    zeichen: /^(?=[\s\S]*APD-135\/T-2 highlight: R-3\.6 B-1)(?=[\s\S]*APD-135\/T-3 highlight: R-3\.6 B-3)/ },
+  // seit 5.12.1 (APD-135/T-24): die gesperrte Schaltfläche gilt als Ziel des Berührens – sie zeigt eine Rückmeldung
+  gesperrt: { was: 'APD-135/T-4: eine gesperrte Schaltfläche zeigt beim Berühren eine Rückmeldung',
+    ersetze: [["if (el.matches('button')) return el.disabled || el.getAttribute('aria-disabled') === 'true' || el.closest('.menu .note') ? null : el;", "if (el.matches('button')) return el.closest('.menu .note') ? null : el;"]],
+    zeichen: /APD-135\/T-4 highlight: R-3\.6 gesperrte Schaltfläche #bkHlAus zeigt beim Berühren eine Rückmeldung/ },
   langdruecken: { was: 'APD-135/T-5: langes Drücken bricht beim Wandern nicht ab', ersetze: [['  hoere(\'pointermove\', e => { if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > allowableMovement) stop(); });\n', '']],
     zeichen: /APD-135\/T-5 longpress: R-3\.5 L1/ },
   klicksperre: { was: 'APD-135/T-7: die Sperre (clickLock) verbraucht keinen Klick', ersetze: [['take() { if (klickEigen || performance.now() >= bis) return false;', 'take() { if (klickEigen || true) return false;']],
@@ -53,6 +61,14 @@ export const GEGENPROBEN_KATALOG = {
     zeichen: /APD-135\/T-8 liveregion: ‚Jetzt ansagen‘/ },
 };
 const gpKatalog = () => (process.env.PRUEF_GEGENPROBE || '').match(/^katalog:(\w+)$/)?.[1] || '';
+
+// Seit 5.12.1 (APD-147/M-3, APD-147/T-33): nach dem Öffnen einer Bean bzw. dem Zurück zur Startliste statt fest 900 ms warten, bis der Zustand da ist – keine
+// Navigation mehr (nav-…, blatt-… an html; wie navFertig) und die Bean-Seite (Adresse #<kennung>, Name im Kopf, ‚Ausprobieren‘ bzw. ‚Einbinden‘ gefüllt) bzw.
+// die Startliste; höchstens 5 s (danach melden die folgenden Prüfungen, was fehlt).
+const NAV_FERTIG = `!/(^|\\s)(nav-|blatt-faehrt|blatt-zieht)/.test(document.documentElement.className)`;
+const beanDa = (p, kennung) => warteBis(p, `${NAV_FERTIG} && location.hash === ${JSON.stringify('#' + kennung)} && !!document.querySelector('.bk-kopf h1')?.textContent
+  && (!!document.querySelector('#bkProbe')?.children.length || !!document.querySelector('#bkCode')?.textContent.trim())`, { max: 5000 });
+const startlisteDa = p => warteBis(p, `${NAV_FERTIG} && side.classList.contains('page') && !side.hidden`, { max: 5000 });
 
 // APD-135/T-2 bis T-4, T-7 (seit 5.12.0): ‚Ausprobieren‘ der AD-Bean highlight (katalog/highlight.js: #bkHlKnopf, #bkHlAus, #bkHlListe [data-z], #bkHlWisch, #bkHlEigen)
 async function highlightAusprobieren(t, p) {
@@ -288,8 +304,8 @@ export async function katalog(pw, { out, teil = '' } = {}) {
     // Z-2: jede Bean öffnen
     for (const kennung of gp ? v.beans.filter(k => ['highlight', 'longpress', 'liveregion'].includes(k)) : v.beans) {
       await t.schritt(p, `Bean ${kennung} öffnen`, async () => {
-        if (phone && !(await p.evaluate(() => side.classList.contains('page') && !side.hidden))) { await p.evaluate(() => AD.navPop()); await p.waitForTimeout(900); }
-        await p.click(`#side [data-bean="${kennung}"]`); await p.waitForTimeout(900);
+        if (phone && !(await p.evaluate(() => side.classList.contains('page') && !side.hidden))) { await p.evaluate(() => AD.navPop()); await startlisteDa(p); }
+        await p.click(`#side [data-bean="${kennung}"]`); await beanDa(p, kennung);
       });
       const s = await p.evaluate(k => ({ titel: document.querySelector('#bar .nb-title, #bar .pnav-title')?.textContent || '', hash: location.hash,
         name: document.querySelector('.bk-kopf h1')?.textContent || '', probe: document.querySelector('#bkProbe')?.children.length || 0,
@@ -333,7 +349,7 @@ export async function katalog(pw, { out, teil = '' } = {}) {
       }
     }
     if (phone) {
-      await t.schritt(p, 'Zurück zur Startliste', async () => { await p.click('#back'); await p.waitForTimeout(900); });
+      await t.schritt(p, 'Zurück zur Startliste', async () => { await p.click('#back'); await startlisteDa(p); });
       t.wahr('Z-2 iPhone: Zurück führt zur Startliste', await p.evaluate(() => side.classList.contains('page') && !side.hidden), 'R-7.2');
     }
     await p.close();

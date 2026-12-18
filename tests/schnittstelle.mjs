@@ -22,11 +22,15 @@
 //       in ui.js (keepTurnedFrom) und nie in App und Vorlage; der Abschnitt der AD-Bean scrollanchor nutzt keepTurning() und hat keine eigene Grenze bzw. Zeit
 //   APD-142/T-36 (seit 5.11.0, R-1.13, AD-Beans storage und backup) App und Vorlage speichern und sichern nur über die Beans: kein localStorage, readBackup,
 //       importFile, SYNC_STAMPS im Code (backupNurBean); ui.js liest kein globales db und ruft kein globales save() mehr (keinGlobalesDb, APD-142/W-21)
+//   APD-135/T-14 (seit 5.12.1, Nachtrag des Nutzers 17.12.2026, arbeit/0043 Vorschlag 2 Prüfung alte CSS-Klassen.md) keine alte CSS-Klasse der AD-Beans highlight,
+//       longpress und liveregion bis 5.11.0 (ALTE_KLASSEN: .beruehrt, .beruehrt-aus, .tippziel, .hebt, .schwebt, .ansage) in ui.js, design.css, App, Vorlage,
+//       Katalog und Prüfdateien – in Selektoren (CSS, Zeichenketten im Code), class-Attributen und classList; Kommentare ausgenommen (alteKlassen)
 // Gegenproben (PRUEF_GEGENPROBE=schnittstelle:<fall>, lauf.mjs --gegenprobe schnittstelle): global (window.openMenu bleibt global, APD-145/T-1),
 // fehlt (openMenu fehlt in AD, APD-145/T-2), ohneAD (ein Aufruf openMenu( ohne AD. in der App, APD-145/T-3), englisch (ein deutscher Name in der Liste,
 // APD-145/T-6), markCss (seit 5.6.0: mark { … } im Stil der App, APD-142/Q-11), scrollanchor (seit 5.10.0: eine Zeile des alten Blocks – sideTurning – in der
 // App, APD-142/T-9), drehen (seit 5.10.0: eine zweite 150-px-Grenze im Abschnitt der Bean scrollanchor, APD-142/T-11), backup (seit 5.11.0: eine Zeile
-// des alten Blocks – SYNC_STAMPS – in der App, APD-142/T-36), globaldb (seit 5.11.0: ui.js liest db.settings, APD-142/T-36).
+// des alten Blocks – SYNC_STAMPS – in der App, APD-142/T-36), globaldb (seit 5.11.0: ui.js liest db.settings, APD-142/T-36), alteKlasse (seit 5.12.1: eine Regel
+// .tippziel im Stil der App, APD-135/T-14).
 // Dazu wie bisher (APD-135/E-1): eine Kopie der Vorlage mit setAppearance (innerer Name) muss rot werden – sonst meldet die Prüfung sich selbst.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -72,6 +76,7 @@ export const GEGENPROBEN_SCHNITTSTELLE = {
   drehen: { zeichen: /R-1\.13 APD-142\/T-11 ui\.js: .*150/, was: 'eine zweite 150-px-Grenze in der AD-Bean scrollanchor (APD-142/T-11)' },   // seit 5.10.0
   backup: { zeichen: /R-1\.13 APD-142\/T-36 index\.html: .*SYNC_STAMPS/, was: 'eine Zeile des alten Blocks (SYNC_STAMPS) in der App (APD-142/T-36)' },   // seit 5.11.0
   globaldb: { zeichen: /R-1\.13 APD-142\/T-36 ui\.js: .*db/, was: 'ui.js liest das globale db der App (APD-142/T-36)' },   // seit 5.11.0
+  alteKlasse: { zeichen: /R-1\.14 APD-135\/T-14 index\.html Z\. \d+: alte Klasse \.tippziel/, was: 'eine Regel .tippziel im Stil der App (APD-135/T-14)' },   // seit 5.12.1
 };
 const gpFall = () => (process.env.PRUEF_GEGENPROBE || '').match(/^schnittstelle:(\w+)$/)?.[1] || '';
 // Namen, die sw.js der App von AD nutzen darf (seit 5.5.0, APD-142/S-7): nur Anlegen der AD-Bean serviceworker
@@ -167,6 +172,34 @@ export function keinGlobalesDb(uiSrc) {
   if (/(?<![\w$.])db\s*\./.test(code)) f.push('liest das globale db der App (db.…) – Darstellung und Glas stehen seit 5.11.0 in AD.storage');
   if (/(?<![\w$.])save\(\s*\)(?!\s*\{)/.test(code)) f.push('ruft das globale save() der App – seit 5.11.0 AD.storage.save()');
   return f.map(t => `R-1.13 APD-142/T-36 ui.js: ${t}`);
+}
+
+// APD-135/T-14 (seit 5.12.1): die deutschen CSS-Klassen der AD-Beans highlight, longpress und liveregion bis 5.11.0, alt → neu (APD-135/B-3.3 Schritt 3,
+// arbeit/APD-135 0041 B-3.3 Schritt 3 Wortlaut Beans.md); .hoch und .weg (an .schwebt) sind zu allgemein und fehlen hier
+export const ALTE_KLASSEN = { beruehrt: 'highlighted', 'beruehrt-aus': 'highlight-fade', tippziel: 'tap-target', hebt: 'lifted', schwebt: 'lift-layer', ansage: 'live-region' };
+// Meldungen ‚R-1.14 APD-135/T-14 <name> Z. <n>: alte Klasse .<alt> (Selektor, class, classList) – heißt seit 5.12.0 .<neu>‘. Gesucht wird ohne Kommentare (dort
+// beschreiben die alten Namen den Wechsel): Selektor – .<alt> in CSS (Datei .css bzw. <style>), in einer Zeichenkette des Codes oder nicht hinter einem Namen
+// (kein Zugriff obj.<alt>); class – class="…", className = '…'; classList – classList.add('<alt>') usw. Die Farbe --beruehrt ist keine Klasse.
+export function alteKlassen(name, src, { css = /\.css$/.test(name) } = {}) {
+  const fehler = [], leer = m => m.replace(/[^\n]/g, ' ');
+  let code = src.replace(/<!--[\s\S]*?-->/g, leer).replace(/\/\*[\s\S]*?\*\//g, leer);
+  if (!css) code = code.replace(/(^|[^:'"`\\])\/\/[^\n]*/g, (m, a) => a + leer(m.slice(a.length)));
+  const stil = css ? [[0, code.length]] : [...code.matchAll(/<style[^>]*>[\s\S]*?<\/style>/g)].map(m => [m.index, m.index + m[0].length]);
+  const drin = (bereiche, i) => bereiche.some(([a, b]) => i >= a && i < b);
+  let pos = 0;
+  code.split('\n').forEach((z, i) => {
+    const zeichenketten = [...z.matchAll(/(['"`])(?:\\.|(?!\1)[^\\\n])*\1/g)].map(m => [m.index, m.index + m[0].length]);
+    for (const [alt, neu] of Object.entries(ALTE_KLASSEN)) {
+      const k = alt.replace(/-/g, '\\-'), wie = new Set();
+      for (const m of z.matchAll(new RegExp(`\\.${k}(?![\\w-])`, 'g')))
+        if (!/[\w$)\]]/.test(z[m.index - 1] || '') || drin(zeichenketten, m.index) || drin(stil, pos + m.index)) wie.add('Selektor');
+      if (new RegExp(`\\bclass(?:Name)?\\s*[=:]\\s*\\\\?["'\`][^"'\`]*(?<![\\w-])${k}(?![\\w-])`).test(z)) wie.add('class');
+      if (new RegExp(`\\bclassList\\.\\w+\\([^)]*["'\`]${k}["'\`]`).test(z)) wie.add('classList');
+      if (wie.size) fehler.push(`R-1.14 APD-135/T-14 ${name} Z. ${i + 1}: alte Klasse .${alt} (${[...wie].join(', ')}) – heißt seit 5.12.0 .${neu}`);
+    }
+    pos += z.length + 1;
+  });
+  return fehler;
 }
 
 // Nutzer von ui.js prüfen (APD-145/T-3, APD-145/T-4, APD-145/T-5, Code von APD-145/T-7). erlaubt: Namen nach AD.; uiN: Namen von ui.js (Deklarationen und alte Namen);
@@ -266,6 +299,7 @@ export async function checkSchnittstelle(appDir, {
   fehler.push(...alteImText('ui.js', uiSrc));
   fehler.push(...eineDrehErkennung(uiSrc));   // APD-142/T-11 (seit 5.10.0)
   fehler.push(...keinGlobalesDb(uiSrc));       // APD-142/T-36 (seit 5.11.0)
+  fehler.push(...alteKlassen('ui.js', uiSrc), ...alteKlassen('design.css', lies(path.join(path.dirname(ui), 'design.css'))));   // APD-135/T-14 (seit 5.12.1)
   // APD-145/T-6: Namen englisch
   for (const n of alle) {
     const teile = n.replace(/([a-zäöüß])([A-ZÄÖÜ])/g, '$1 $2').toLowerCase().split(/[\s_]+/);
@@ -294,12 +328,13 @@ export async function checkSchnittstelle(appDir, {
   if (gp === 'markCss') htmlSrc = htmlSrc.replace('</style>', '  mark { color: red; }\n</style>');
   if (gp === 'scrollanchor') htmlSrc = htmlSrc.replace(/<\/script>(?![\s\S]*<\/script>)/, 'const sideTurning = () => false;\n</script>');
   if (gp === 'backup') htmlSrc = htmlSrc.replace(/<\/script>(?![\s\S]*<\/script>)/, "const SYNC_STAMPS = ['dayAt'];\n</script>");
+  if (gp === 'alteKlasse') htmlSrc = htmlSrc.replace('</style>', '  .tippziel { -webkit-user-select: none; }\n</style>');   // seit 5.12.1 (APD-135/T-14)
   const seite = (src, name, tc, erlaubt = app) => {
     const teile = seitenCode(src), eigene = new Set(teile.flatMap(t => deklarationen(t.code).map(d => d.name)));
     return [...nutzer(name, teile, { erlaubt, uiN, eigene, nurPruef, tc, app: true }), ...alteImText(name, src)];
   };
   fehler.push(...seite(htmlSrc, path.basename(html), 'APD-145/T-3'), ...sucheNurBean(path.basename(html), htmlSrc), ...scrollanchorNurBean(path.basename(html), htmlSrc),
-    ...backupNurBean(path.basename(html), htmlSrc));
+    ...backupNurBean(path.basename(html), htmlSrc), ...alteKlassen(path.basename(html), htmlSrc));
   // seit 5.5.0 (APD-142/S-7): sw.js nutzt nur AD.createServiceWorker – die AD-Bean serviceworker aus serviceworker.js derselben Fassung (im Service Worker gibt es ui.js nicht)
   const swSrc = lies(sw), swBean = lies(path.join(basis, 'serviceworker.js'));
   if (swSrc) fehler.push(...nutzer('sw.js', [{ code: swSrc, start: 0 }], { erlaubt: SW_NAMEN, uiN, eigene: new Set(deklarationen(swSrc).map(d => d.name)), tc: 'APD-142/S-7', app: true,
@@ -309,7 +344,7 @@ export async function checkSchnittstelle(appDir, {
   if (vorlage) {
     const v = fs.readFileSync(vorlage, 'utf8');
     fehler.push(...seite(v, 'vorlage/index.html', 'APD-145/T-4'), ...sucheNurBean('vorlage/index.html', v), ...scrollanchorNurBean('vorlage/index.html', v),
-      ...backupNurBean('vorlage/index.html', v));
+      ...backupNurBean('vorlage/index.html', v), ...alteKlassen('vorlage/index.html', v));
     // Gegenprobe (APD-135/E-1): dieselbe Prüfung muss einen inneren Namen in der Vorlage finden
     const kopie = v.replace(/(<script(?![^>]*\bsrc=)[^>]*>)/, "$1setAppearance('auto');");
     if (!seite(kopie, 'Kopie', 'APD-145/T-4').some(f => /^R-1\.14 APD-145\/T-4 Kopie Z\. \d+: ‚setAppearance‘ ohne AD\./.test(f)))
@@ -320,8 +355,8 @@ export async function checkSchnittstelle(appDir, {
     const js = fs.readdirSync(katalog).filter(f => f.endsWith('.js')).map(f => ({ f, code: fs.readFileSync(path.join(katalog, f), 'utf8') }));
     const eigene = new Set([...seitenCode(idx), ...js].flatMap(t => deklarationen(t.code).map(d => d.name)));
     // der Katalog führt die Beans vor – auch ihre Exemplare aus dem Teil pruefungen (AD.alert)
-    fehler.push(...nutzer('katalog/index.html', seitenCode(idx), { erlaubt: alle, uiN, eigene, tc: 'APD-145/T-4', app: true }), ...alteImText('katalog/index.html', idx));
-    for (const { f, code } of js) fehler.push(...nutzer(`katalog/${f}`, [{ code, start: 0 }], { erlaubt: alle, uiN, eigene, tc: 'APD-145/T-4', app: true }), ...alteImText(`katalog/${f}`, code));
+    fehler.push(...nutzer('katalog/index.html', seitenCode(idx), { erlaubt: alle, uiN, eigene, tc: 'APD-145/T-4', app: true }), ...alteImText('katalog/index.html', idx), ...alteKlassen('katalog/index.html', idx));
+    for (const { f, code } of js) fehler.push(...nutzer(`katalog/${f}`, [{ code, start: 0 }], { erlaubt: alle, uiN, eigene, tc: 'APD-145/T-4', app: true }), ...alteImText(`katalog/${f}`, code), ...alteKlassen(`katalog/${f}`, code));
     // Entwurf (Designrichtlinie 14, APD-149/J-1): Code, der nach ui.js wandert – nur ohne alte Namen
     const ent = path.join(katalog, 'entwurf');
     if (fs.existsSync(ent)) for (const f of fs.readdirSync(ent).filter(f => f.endsWith('.js'))) fehler.push(...alteImText(`katalog/entwurf/${f}`, fs.readFileSync(path.join(ent, f), 'utf8')));
@@ -330,7 +365,7 @@ export async function checkSchnittstelle(appDir, {
   for (const f of [...pruefdateien, ...adPruefdateien]) {
     const s = fs.readFileSync(f, 'utf8'), name = `${path.basename(path.dirname(path.dirname(f))) === 'AppDesign' || f.startsWith(hier) ? 'AppDesign ' : ''}tests/${path.basename(f)}`;
     if (path.basename(f) === 'schnittstelle.mjs') continue;   // diese Datei nennt die alten Namen
-    fehler.push(...nutzer(name, [{ code: s, start: 0 }], { erlaubt: alle, uiN, eigene: new Set(), tc: 'APD-145/T-5' }), ...alteImText(name, s));
+    fehler.push(...nutzer(name, [{ code: s, start: 0 }], { erlaubt: alle, uiN, eigene: new Set(), tc: 'APD-145/T-5' }), ...alteImText(name, s), ...alteKlassen(name, s));
   }
   // APD-145/T-7: Richtlinien und Doku (ohne Versionsgeschichte); Designrichtlinie und Zusammenarbeit aus derselben Fassung
   const ad = path.join(appDir, '..', 'AppDesign');
