@@ -80,6 +80,54 @@ vollen Lauf: siehe Dauer des Prüflaufs dieser Version.
 
 - AD-Bean: keine, weil nur Prüfungen (`tests/`) geändert sind, nicht `v5/ui.js` oder `v5/design.css`.
 
+**APD-135/B-3.3 – Baustein-Anteil der App: reine Doppelungen gestrichen (Möglichkeit b), dazu APD-135/T-14**
+
+Grundlage: `arbeit/APD-135 0043 Baustein-Anteil Nachweis-Tabelle.md` (44 Aufrufstellen in 8 Dateien geprüft). Gestrichen ist nur, was ein Katalog- oder Prüfseiten-Nachweis mit
+Gegenprobe schon belegt; in jeder Stelle der App bleibt mindestens eine Ansicht. Umgesetzt im Reiselogbuch (`tests/regeln-ablauf.mjs`, `tests/ablauf-beruehren.mjs`,
+`tests/kontextmenue-regeln.mjs`) – 24 Aufrufe an 17 Stellen:
+
+| Datei | Stelle | Ansichten alt → neu | abgedeckt durch |
+|---|---|---|---|
+| regeln-ablauf | checkDialogHead | iPad quer, iPhone hoch → iPad quer | Prüfseite fenster APD-135/Q-6, `pruefseite:haekchenGrau` |
+| regeln-ablauf | checkFieldErrors | iPad quer, iPhone hoch → weg | `ablauf-bedienung` (`bedienung:beschreibung`), felder APD-135/F-4 (`pruefseite:ohneInvalid`) |
+| regeln-ablauf | checkEnterDone (2 Stellen) | iPad quer, iPhone hoch → iPad quer | felder APD-135/F-8, `pruefseite:enterBleibt` |
+| regeln-ablauf | checkClear (5 Stellen) | iPad quer, iPhone hoch → iPad quer | felder APD-135/F-2, `pruefseite:keinX` |
+| regeln-ablauf | checkCapital | iPad quer, iPhone hoch → iPad quer | felder APD-135/F-5, `pruefseite:kleinAmAnfang` |
+| regeln-ablauf | checkSpaces | iPad quer, iPhone hoch → iPad quer (Suchfeld bleibt) | felder APD-135/F-6, `pruefseite:doppelLeer` |
+| ablauf-beruehren | Kopfzeile und Tage | 4 Ansichten → nur dunkel | Katalog APD-135/T-2 und APD-135/T-3, `katalog:beruehren` |
+| ablauf-beruehren | Seitenleiste | hell und dunkel → dunkel | wie Kopfzeile |
+| ablauf-beruehren | ‚Nach oben‘ | hell und dunkel → dunkel | Katalog APD-135/T-2, `katalog:beruehren` |
+| ablauf-beruehren | gesperrte Schaltfläche | 4 Ansichten → nur dunkel | Katalog APD-135/T-4, **neu** `katalog:gesperrt` |
+| ablauf-beruehren | Vorschlag außerhalb der Leisten | 4 Ansichten → nur dunkel | Katalog APD-135/T-2 (`#bkHlKnopf`), `katalog:beruehren` |
+| kontextmenue-regeln | Listen mit 3 Einträgen | 4 Ansichten → weg (bleiben 6, 8, 9, 12) | Prüfseite menue, `pruefseite:listeRueckt` |
+
+- **`tests/katalog.mjs`:** neue Gegenprobe `gesperrt` (`beruehrZiel` lässt eine gesperrte Schaltfläche zu); `katalog:beruehren` verlangt jetzt die Meldungen von APD-135/T-2 und
+  APD-135/T-3.
+- **`tests/schnittstelle.mjs` (APD-135/T-14):** `ALTE_KLASSEN` und `alteKlassen` – keine alten CSS-Klassen mehr in `ui.js`, `design.css`, App, Vorlage, Katalog und Prüfdateien
+  (Selektoren, `class`/`className`, `classList`; Kommentare ausgenommen; `.hoch` und `.weg` als zu allgemein nicht in der Liste). Gegenprobe `schnittstelle:alteKlasse`
+  (eingeschleuste Regel `.tippziel`).
+- Dauer (Chromium, je ein Lauf): `regeln-ablauf` 229 s → 165 s, `ablauf-beruehren` 130 s → 90 s, `kontextmenue-regeln` 183 s → 158 s – zusammen 129 s weniger (geschätzt 122,8 s).
+
+Testfälle (Gegenproben rot in Chromium und WebKit mit der erwarteten Meldung, wo nicht anders vermerkt):
+
+| Testfall | Prüft | Gegenprobe |
+|---|---|---|
+| APD-135/T-14 | keine alten CSS-Klassen | `schnittstelle:alteKlasse` |
+| APD-135/T-17 | Fehler am Feld weiter erkannt | `pruefseite:ohneInvalid`, `bedienung:beschreibung` |
+| APD-135/T-18 | Häkchen im Fensterkopf | `pruefseite:haekchenGrau` (4 Ansichten) |
+| APD-135/T-19 | Enter schließt die Eingabe | `pruefseite:enterBleibt` |
+| APD-135/T-20 | Löschen-Knopf im Feld | `pruefseite:keinX` |
+| APD-135/T-21 | Großschreibung am Anfang | `pruefseite:kleinAmAnfang` |
+| APD-135/T-22 | doppelte Leerzeichen | `pruefseite:doppelLeer` |
+| APD-135/T-23 | Berühren im Katalog | `katalog:beruehren` (APD-135/T-2 und APD-135/T-3) |
+| APD-135/T-24 | gesperrte Schaltfläche reagiert nicht | `katalog:gesperrt` (neu) |
+| APD-135/T-25 | Liste rückt im Menü ein | `pruefseite:listeRueckt` – rot nur in iPhone quer; der gestrichene App-Fall mit demselben Fehler ebenso (8 Meldungen), die Abdeckung ist gleich |
+| APD-135/T-26 | die 3 geänderten App-Dateien, `bean-katalog`, `schnittstelle-regeln` grün | voller Prüflauf dieser Version |
+| APD-135/T-27 | Bedienung weiter geprüft | `--gegenprobe bedienung`: 21 von 22 rot; `bedienung:esc` nicht – schon mit 5.12.0 so (`ablauf-bedienung` bricht vorher ab), nicht aus dieser Version |
+
+- Für Leerzeichen im Suchfeld gibt es weiter keine Gegenprobe; der Fall bleibt in `regeln-ablauf` iPad quer.
+- AD-Bean: keine, weil nur Prüfungen (`tests/`) geändert sind.
+
 **R-1.8 – Wortlaut der Ansagen (Designrichtlinie allgemein 5.12.1)**
 
 - R-1.8: Ansagen ‚über die AD-Bean `liveregion` (`AD.liveregion.announce()`)‘ statt ‚über `announce()`‘ – nur der Wortlaut, das Verhalten ist unverändert (Wortlaut freigegeben
