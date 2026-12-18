@@ -48,9 +48,23 @@ Auftrag: APD-135/B-3.3 Möglichkeit b (reine Doppelungen streichen) und APD-135/
   eingeschleuste Stelle gegen den alten Fall der App mit 3 Einträgen (Kopie von `kontextmenue-regeln` vor dem Streichen, nur 3 Einträge, im Notizordner gelöscht)
   wird ebenfalls nur in iPhone quer rot (8 Meldungen, Chromium und WebKit) – die Prüfseite deckt also genau das ab, was der gestrichene Fall fand
 
+- Gegenprobe APD-135/T-27 (`node tests/alle.mjs --gegenprobe bedienung`, 44 Läufe): 21 von 22 Fällen rot mit passender Meldung in Chromium und WebKit
+  (darunter `beschreibung`, APD-135/T-17); **`esc` (K1) meldet die Gegenprobe nicht** – in beiden Browsern bricht `ablauf-bedienung` vorher ab
+  (‚Mehr-Menü der Seitenleiste offen: page.click: Timeout 30000ms‘): Zeile 35 schließt das Mehr-Menü mit Esc, mit dem eingeschleusten Fehler bleibt es offen und
+  seine Ebene fängt den Klick auf `#sideMore` in Zeile 36. **Schon auf `main` so** (Reiselogbuch `origin/main` mit Fassung 5.12.0 in einem Arbeitsbaum im
+  Notizordner, danach entfernt: derselbe Abbruch) – nicht durch APD-135/B-3.3 oder APD-147/M-3; `ablauf-bedienung` ist unverändert. Offen, Entscheidung
+  der Hauptsitzung bzw. des Nutzers.
+- `doku-regeln` (Reiselogbuch): alles in Ordnung
+
 ### Gerade dran
 
-- Gegenprobe APD-135/T-27 (`node tests/alle.mjs --gegenprobe bedienung`, 22 Fälle × 2 Browser), danach `doku-regeln`
+- nichts – Bericht an die Hauptsitzung
+
+### Offen
+
+- Gegenprobe `bedienung:esc` prüft nichts (siehe oben, schon auf `main`)
+- Gegenprobe für Leerzeichen im Suchfeld gibt es weiterhin nicht (APD-135/T-22: das Suchfeld bleibt in `regeln-ablauf` iPad quer)
+- Voller Prüflauf (APD-135/T-26) mit `los` durch die Hauptsitzung
 
 ### Prüfungen mit Ergebnis
 
