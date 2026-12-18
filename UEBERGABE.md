@@ -25,7 +25,7 @@ Die vorige Fassung dieser Datei (AppDesign 0045) steht im Git-Verlauf, Commit `6
 - Designrichtlinie: freigegebener Wortlaut eingetragen (`554a3c0`: 2 Zeilen der Liste der AD-Beans, Abschnitt 2, 15.12, Prüfspalten R-1.2, R-3.9, R-5.4).
 - **Hilfsagent fertig** (Opus 5.5, hoch): AD-Beans `appearance` und `segmentedcontrol`, Katalog, Vorlage, Prüfungen, Reiselogbuch (7 Aufrufe), RLB-136, Testfälle APD-135/T-33 bis T-46 und RLB-136/T-1 bis T-3. Alles in `arbeit/APD-135 0046 Stand Hilfsagenten.md` (Zweig) – dort Änderungen je Datei, Zuordnung Testfall → Prüfung und die Ergebnisse.
 - **Vorprüfungen a (laut Bericht des Hilfsagenten):** rot gegen 5.12.1 / 3.69.1 mit Meldungen (schnittstelle-regeln, checkBeans, suche-tabelle, reisemittel-zeile, glas, kapsel-pfeile, start-regeln, bedienung:esc); danach 73 Läufe in Chromium und WebKit grün, kein Wackler; Gegenproben `katalog:glas`, `katalog:pfeil`, `pruefseite:setHtml`, `schnittstelle:dataTheme`, `beans:praefix` rot; `bedienung` 44 von 44 rot (esc mit R-4.7). `hig` nicht gelaufen. `doku-regeln` meldet nur die 2 fehlenden Texte (CHANGELOG /0, Zeile 5.13.0 der Versionsgeschichte der Designrichtlinie).
-- **Neu zur Freigabe:** `arbeit/APD-135 0046 Wortlaut Nachtrag.md` (Zweig) – R-1.13 (CSS-Prüfung W-72/W-73 lässt Zustand der Seite und Elemente der App in der Bean zu, schon so gebaut), Designrichtlinie 14 (`render()` nicht mehr Schnittstelle), Reiselogbuch-`CLAUDE.md` Zeile 38.
+- **Neu zur Freigabe:** `arbeit/APD-135 0046 Wortlaut Nachtrag.md` (Zweig) – R-1.13 (CSS-Prüfung APD-30/W-72 und W-73 lässt Zustand der Seite und Elemente der App in der Bean zu, schon so gebaut), Designrichtlinie 14 (`render()` nicht mehr Schnittstelle), Reiselogbuch-`CLAUDE.md` Zeile 38.
 
 ## 3. Nächster Schritt (für AppDesign 0047)
 
