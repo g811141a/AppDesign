@@ -39,7 +39,7 @@ Die vorige Fassung dieser Datei (AppDesign 0043) steht im Git-Verlauf, Commit `c
 1. Lagebild mit `node werkzeug/lagebild.mjs 0045` (vorher `git fetch origin main`) – kein offener Usertest, der Starttext hat einen Auftrag: die Arbeit beginnt sofort, das Lagebild steht
    kurz am Anfang der ersten Antwort und in ihrer Datei (0 Nr. 15).
 2. **APD-135 Schritt 4 Rest:** zuerst `node werkzeug/backlog.mjs APD-135` ganz lesen und klären, was ‚Schritt 4 Rest‘ genau umfasst (im Backlog nur als Stichwort nach den Schritten 1–3
-   von B-3.3); Grundlage die Nachweis-Tabelle `arbeit/APD-135 0043 Baustein-Anteil Nachweis-Tabelle.md`. Dann Möglichkeiten nach 0 Nr. 25.
+   von APD-135/B-3.3); Grundlage die Nachweis-Tabelle `arbeit/APD-135 0043 Baustein-Anteil Nachweis-Tabelle.md`. Dann Möglichkeiten nach 0 Nr. 25.
 3. Danach laut gewählter Reihenfolge: APD-149, APD-142 mit APD-136 (mit der Menü-Bean), APD-147 b/c; dann Priorität 2 (APD-173 zuerst), dann Priorität 3.
 
 ## 4. Danach
