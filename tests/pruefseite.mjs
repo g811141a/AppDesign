@@ -117,7 +117,8 @@ menue: {
     [["if (s) s.innerHTML = ICONS[offen ? 'ellipsis-vertical' : 'ellipsis'];", "if (s) s.innerHTML = ICONS['ellipsis'];"]],
     /R-4\.1 APD-87\/E-1: Mehr-Schaltfläche bei offenem Menü nicht mit drei senkrechten Punkten/),
   menueWaechstNicht: fall('Menü', 'Menü wächst nicht aus seiner Schaltfläche (erscheint ohne Bewegung)',
-    [['  wachsen(menu, anchor);   // R-4.13', '  // R-4.13']], /R-4\.13 APD-62\/M-[17] Menü #/),
+    // seit 5.14.0 (APD-149/J-10): die Stelle im Stapel (AD-Bean presentation) – openMenu legt sein Menü dort ab
+    [["if (a && h.kind === 'menu') { placeAt(h.el, a, h.align); wachsen(h.el, a); }", "if (a && h.kind === 'menu') { placeAt(h.el, a, h.align); }"]], /R-4\.13 APD-62\/M-[17] Menü #/),
   // seit 4.67.0 (APD-143, Gegenprobe zu L-1 und L-2): das alte Rollen – die Liste rückt, damit das Menü unter der Kachel Platz hat
   listeRueckt: fall('Kontextmenü', 'die Liste rückt für das Menü unter der Kachel (bis 4.66.0), statt es darüber zu stellen',
     // seit 5.0.0 (APD-153): die Stelle mit ‚sichtbar &&‘ (seit 4.68.0) – vorher fand die Gegenprobe ihre Stelle nicht; ohne den Weg ‚rechtsbündig auf der

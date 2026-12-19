@@ -600,6 +600,10 @@ function sperreAusser(host, frei) {
 }
 // R-4.7: Tasten für das oberste Menü bzw. die oberste Sprechblase – solange eins offen ist, bekommt es jede Taste zuerst
 const tastenStapel = [];
+// seit 5.14.0 (APD-149/J-10): Kennzeichen der alten Wege (openMenu, openDialog, confirmPop, choosePop, inform, Dateiauswahl und Teilen der AD-Bean backup) –
+// sie legen ihren Eintrag auf den Stapel der Seite (AD-Bean presentation) und behalten dabei ihr Verhalten bis 5.13.0 (Auswahl schließt das Menü zuerst,
+// openDialog bei offenem Fenster nur neuer Inhalt, inform ersetzt einen offenen Hinweis, Sprechblase ohne aria-expanded). Nur innen, nicht in der Schnittstelle.
+const ALTER_WEG = Symbol('alter Weg'), OHNE_STAPEL = Symbol('ohne Stapel');
 document.addEventListener('keydown', e => { const h = tastenStapel.at(-1); if (h && !e.defaultPrevented) h(e); }, true);
 const verbrauchen = e => { e.preventDefault(); e.stopImmediatePropagation(); };
 const istAbbruch = e => e.key === 'Escape' || (e.metaKey && e.key === '.');
@@ -968,132 +972,13 @@ function schrumpfen(el, anchor) {
   a.onfinish = weg; a.oncancel = weg;
   setTimeout(weg, SCHRUMPF_MS + 500);   // falls der Bildwechsel ausbleibt (Seite im Hintergrund)
 }
+// Seit 5.14.0 (APD-149/J-10): openMenu legt das Menü auf den Stapel der Seite (AD-Bean presentation, Art menu, ein Untermenü als submenu) – Tönung,
+// aria-expanded, Mehr-Icon, Sperre (R-1.4), Escape und Tasten (R-4.7), Fokus (V5), Lage beim Drehen (R-8.1), Wachsen (R-4.13), die Versionszeile mit langem
+// Drücken (R-1.6) und das neue Ausrichten des Kontextmenüs nach dem Loslassen (R-4.2) leitet nur noch der Stapel ab. Bis 5.13.0 tat openMenu das selbst
+// und tönte von Hand (hold und release der AD-Bean sourcehighlight). Wie bisher: eine Auswahl schließt das Menü zuerst, dann läuft act; baut die App die Schaltfläche neu auf,
+// trägt die neue den Zustand (APD-150).
 function openMenu(anchor, items, align = 'right') {
-  const host = anchor.closest('dialog') || document.body;
-  const layer = blockingLayer(() => close());
-  const menu = document.createElement('div');
-  menu.className = 'menu';
-  // seit 4.52.0 (R-4.10, APD-40 Paket B): ein Kontextmenü (neben einer Zeile bzw. Kachel) ist erkennbar – höchstens 3 Gruppen, nichts Gesperrtes
-  if (align === 'beside') menu.classList.add('kontext');
-  menu.setAttribute('role', 'menu');
-  menu.innerHTML = menuHtml(items);
-  // R-1.8 (seit 4.35.0, V3): das Menü trägt den Namen seiner Schaltfläche; die Schaltfläche sagt ‚öffnet Menü‘ und ob es offen ist
-  const name = anchor.getAttribute('aria-label') || anchor.textContent.trim();
-  if (name) menu.setAttribute('aria-label', name);
-  let subMenu = null, subItem = null;
-  const closeSub = (zurueck = false) => {
-    if (subMenu) schrumpfen(subMenu, subItem);   // R-4.13: das Untermenü schrumpft zu seinem Eintrag zurück
-    subMenu?.remove(); subMenu = null;
-    const it = subItem; subItem = null;
-    if (it) sourcehighlight.release(it);
-    if (it) { it.setAttribute('aria-expanded', 'false'); if (zurueck) focus(it); }
-  };
-  sourcehighlight.hold(anchor);   // seit 4.67.0 (APD-136/U-1): die Schaltfläche des offenen Menüs ist eine gehaltene Quelle
-  mehrKippen(anchor, true);
-  anchor.setAttribute('aria-haspopup', 'menu');
-  anchor.setAttribute('aria-expanded', 'true');
-  // Untermenü neben dem Menü, oben bündig mit seinem Eintrag; passt es links nicht hin, rechts daneben.
-  const placeSub = () => {
-    if (!subMenu) return;
-    subMenu.style.maxHeight = ''; subMenu.style.overflowY = '';
-    const { L, R, T, B } = popoverMargins(), room = innerHeight - T - B;
-    if (subMenu.scrollHeight > room) { subMenu.style.maxHeight = room + 'px'; subMenu.style.overflowY = 'auto'; }
-    // R-4.13: Lage des Menüs aus left/top und Breite – während es wächst, wäre getBoundingClientRect verkleinert
-    const waechst = menu.getAnimations?.().length, ml = parseFloat(menu.style.left), w = subMenu.offsetWidth;
-    const mr = waechst ? { left: ml, right: ml + menu.offsetWidth } : menu.getBoundingClientRect();
-    const br = waechst ? { top: parseFloat(menu.style.top) + menu.clientTop + subItem.offsetTop - menu.scrollTop } : subItem.getBoundingClientRect();
-    subMenu.style.left = Math.max(L, mr.left - w - 8 >= L ? mr.left - w - 8 : Math.min(mr.right + 8, innerWidth - w - R)) + 'px';
-    subMenu.style.top = Math.max(T, Math.min(br.top, innerHeight - subMenu.offsetHeight - B)) + 'px';
-  };
-  const place = () => {
-    const a = liveAnchor(anchor);
-    if (!a) return close();
-    anchor = a;
-    mehrKippen(anchor, true);
-    anchor.setAttribute('aria-haspopup', 'menu');   // baut die App die Leiste neu auf (Drehen), trägt die neue Schaltfläche den Zustand
-    anchor.setAttribute('aria-expanded', 'true');
-    placeAt(menu, anchor, align);
-    placeSub();
-  };
-  let entsperren = null;
-  // APD-120 (seit 4.54.0): ein Schalter im Menü schaltet um, das Menü bleibt offen
-  const schalten = (b, it) => { it.schalter = !it.schalter; b.setAttribute('aria-checked', it.schalter ? 'true' : 'false'); it.act(it.schalter); };
-  const close = () => {
-    if (!menu.isConnected) return;
-    closeSub(); schrumpfen(menu, anchor); layer.remove(); menu.remove(); sourcehighlight.release(anchor); mehrKippen(anchor, false); anchor.setAttribute('aria-expanded', 'false'); floating.delete(place);
-    entsperren?.(); tastenStapel.splice(tastenStapel.indexOf(tasten) >>> 0, 1);
-    // Seit 4.11.0: den für das Kontextmenü dazugegebenen Platz unter der Liste wieder entfernen.
-    document.querySelectorAll('.side-list[data-padded]').forEach(l => { l.style.paddingBottom = ''; delete l.dataset.padded; });
-    fokusZurueck(anchor, host);   // V5: zurück auf die Schaltfläche, ohne Rollen
-  };
-  const binde = () => menu.querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
-    const it = items[b.dataset.i];
-    if ('schalter' in it) { schalten(b, it); return; }
-    if (!it.submenu) { close(); it.act(); return; }
-    // Untermenü neben dem Menü, oben bündig mit dem Eintrag; der Eintrag bleibt blau.
-    const again = b.classList.contains('on');
-    closeSub(again);
-    if (again) return;
-    sourcehighlight.hold(b);
-    b.setAttribute('aria-expanded', 'true');
-    subMenu = document.createElement('div');
-    subMenu.className = 'menu submenu';
-    subMenu.setAttribute('role', 'menu');
-    subMenu.setAttribute('aria-label', it.label);
-    subMenu.innerHTML = menuHtml(it.submenu);
-    subMenu.querySelectorAll('[data-i]').forEach(sb => sb.onclick = () => { const x = it.submenu[sb.dataset.i]; if ('schalter' in x) { schalten(sb, x); return; } close(); x.act(); });
-    host.append(subMenu);
-    subItem = b;
-    placeSub();
-    wachsen(subMenu, b);   // R-4.13: wächst aus seinem Menüpunkt
-    focus(subMenu.querySelector('.mi:not(:disabled)'));   // K3: Fokus auf den ersten Eintrag des Untermenüs
-  });
-  binde();
-  // R-1.6 (seit 4.40.0, APD-77): langes Drücken auf die graue Zeile mit der Version schaltet den Messmodus bis zum Neustart frei –
-  // das Menü bleibt offen und zeigt ‚Messung starten‘ an seinem Platz; kurzes Tippen tut nichts
-  menu.querySelectorAll('.note.halten').forEach(n => createLongpress(n).on('longpress', () => {   // seit 5.12.0 AD-Bean longpress (APD-135/B-3.3)
-    if (measureAllowed) return;
-    measureAllowed = true;
-    items = items.flatMap(it => it?.messPlatz ? measureMenuItems(it.messPlatz) : [it]);
-    menu.innerHTML = menuHtml(items); binde(); place();
-  }));
-  // R-4.7 (K1–K3): Esc bzw. ⌘. schließt das oberste (Untermenü zuerst), ↑ ↓ Tab wandern mit Umlauf (Ausgegrautes, Striche und
-  // graue Zeilen übersprungen), Pos1/Ende, Eingabe bzw. Leertaste wählt; → öffnet das Untermenü, ← schließt es (wie am Mac)
-  const tasten = e => {
-    if (istAbbruch(e)) { verbrauchen(e); if (subMenu) closeSub(true); else close(); return; }
-    const liste = subMenu || menu, mis = [...liste.querySelectorAll('.mi:not(:disabled)')];
-    if (!mis.length) return;
-    const i = mis.indexOf(document.activeElement);
-    const geh = j => {
-      verbrauchen(e);
-      const m = mis[(j + mis.length) % mis.length];
-      focus(m);
-      if (m.offsetTop < liste.scrollTop) liste.scrollTop = m.offsetTop;   // langes Menü rollt mit
-      else if (m.offsetTop + m.offsetHeight > liste.scrollTop + liste.clientHeight) liste.scrollTop = m.offsetTop + m.offsetHeight - liste.clientHeight;
-    };
-    const k = e.key;
-    if (k === 'ArrowDown' || (k === 'Tab' && !e.shiftKey)) return geh(i + 1);
-    if (k === 'ArrowUp' || (k === 'Tab' && e.shiftKey)) return geh(i < 0 ? -1 : i - 1);
-    if (k === 'Home') return geh(0);
-    if (k === 'End') return geh(-1);
-    if (k === 'ArrowLeft' && subMenu) { verbrauchen(e); closeSub(true); return; }
-    if (i < 0) return;
-    if ((k === 'ArrowRight' && !subMenu && mis[i].getAttribute('aria-haspopup')) || k === 'Enter' || k === ' ') { verbrauchen(e); mis[i].click(); }
-  };
-  host.append(layer, menu);
-  placeAt(menu, anchor, align);
-  wachsen(menu, anchor);   // R-4.13: wächst aus der Schaltfläche bzw. der Kachel (Kontextmenü)
-  floating.add(place);
-  entsperren = sperreAusser(host, [layer, menu]);
-  tastenStapel.push(tasten);
-  focus(menu.querySelector('.mi:not(:disabled)'));   // V5: Fokus auf den ersten wählbaren Eintrag
-  // Seit 4.11.0: Kontextmenü (lange drücken) – nach dem Loslassen noch einmal ausrichten; erst dann lässt iOS
-  // die Liste sicher rücken (R-4.2).
-  if (align === 'beside') {
-    const again = () => { document.removeEventListener('pointerup', again, true); document.removeEventListener('touchend', again, true); replaceSoon(); };
-    document.addEventListener('pointerup', again, true);
-    document.addEventListener('touchend', again, true);
-  }
+  presentation.present('menu', items, { sourceItem: anchor, align, [ALTER_WEG]: true });
 }
 
 // Abfrage als Sprechblase an der angetippten Schaltfläche. Seit 4.60.0 (APD-30/V-7, V-8, R-1.4): alles daneben ist eingegraut (Schwarz 20 %)
@@ -1111,8 +996,15 @@ function confirmPop(anchor, html, act, back = { label: 'Abbrechen' }, opts) {
 // Wischaktionen (schleierFrei), bleiben Kachel und Kapseln frei (ein Loch im Grau, APD-30/W-22).
 // Seit 4.41.0 (APD-81/F-2): feld – die Abfrage gehört zu diesem Textfeld (ⓧ); Fokus und Tastatur bleiben darin, solange sie offen ist
 // (nichts wird gesperrt oder fokussiert, Antippen der Blase und daneben nimmt dem Feld den Fokus nicht).
+// Seit 5.14.0 (APD-149/J-10): die Sprechblase liegt auf dem Stapel der Seite (Art popover); der Stapel tönt die Schaltfläche, solange sie offen ist
+// (bis 5.13.0 hold/release hier). choosePopInner zeichnet sie ohne Stapel (der Stapel ruft sie); zu(v) schließt sie mit dem Ergebnis v.
 function choosePop(anchor, html, buttons, { feld = null } = {}) {
-  return new Promise(resolve => {
+  const visible = anchor?.isConnected && anchor.getClientRects().length;
+  return presentation.present('popover', { message: html, buttons, anchor, feld }, { sourceItem: visible ? anchor : null, [ALTER_WEG]: true }).result;
+}
+function choosePopInner(anchor, html, buttons, { feld = null } = {}) {
+  let zu = null;
+  const r = new Promise(resolve => {
     const visible = anchor?.isConnected && anchor.getClientRects().length;
     const host = (visible && anchor.closest('dialog')) || (dlg.open ? dlg : document.body);
     const layer = blockingLayer();   // daneben tippen ändert nichts (APD-30/V-7)
@@ -1137,7 +1029,6 @@ function choosePop(anchor, html, buttons, { feld = null } = {}) {
     pop.setAttribute('aria-labelledby', pid);
     pop.tabIndex = -1;
     if (tiles) pop.classList.add('wide');
-    if (visible) sourcehighlight.hold(anchor);
     const place = () => {
       lochSetzen();
       if (!visible) { pop.style.left = (innerWidth - pop.offsetWidth) / 2 + 'px'; return; }
@@ -1151,11 +1042,12 @@ function choosePop(anchor, html, buttons, { feld = null } = {}) {
     let entsperren = null;
     const done = v => {
       if (!pop.isConnected) return;
-      floating.delete(place); schrumpfen(pop, visible ? anchor : null); layer.remove(); pop.remove(); if (visible) sourcehighlight.release(anchor);
+      floating.delete(place); schrumpfen(pop, visible ? anchor : null); layer.remove(); pop.remove();
       entsperren?.(); tastenStapel.splice(tastenStapel.indexOf(tasten) >>> 0, 1);
       if (!feld) fokusZurueck(visible ? anchor : null, host);   // V6: zurück auf die Schaltfläche bzw. die Kopfzeile, ohne Rollen
       resolve(v);
     };
+    zu = done;
     pop.querySelectorAll('[data-i]').forEach(b => b.onclick = () => done(buttons[b.dataset.i].value));
     // R-4.7 (K4): Eingabe = der blaue Weg, sonst der Weg zurück – nie die rote Aktion; Esc bzw. ⌘. = Abbrechen (das Fenster bleibt);
     // Tab und Pfeile markieren mit Umlauf, die Leertaste drückt die markierte Schaltfläche (auch die rote)
@@ -1185,6 +1077,8 @@ function choosePop(anchor, html, buttons, { feld = null } = {}) {
     entsperren = sperreAusser(host, [layer, pop]);
     focus(pop);
   });
+  r.zu = v => zu?.(v);
+  return r;
 }
 let popNr = 0;
 
@@ -2070,9 +1964,10 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
 // Textgröße – textWechsel meldet resize), über placeDialogs (Tastatur, sichtbarer Bereich), wenn die AD-Bean notice im Fenster neu aufbaut, und
 // wenn sich die Größe sonst ändert (ResizeObserver, im nächsten Bild – im Rückruf selbst meldete Safari eine ResizeObserver-Schleife).
 // Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
-//   inform(title, message, { wide, action }) → Promise (erfüllt beim Schließen) – message: HTML oder Element
+//   inform(title, message, { wide, action, sourceItem }) → Promise (erfüllt beim Schließen) – message: HTML oder Element; sourceItem (seit 5.14.0, APD-149/J-10):
+//   Quelle der Meldung, getönt bis sie schließt
 //   createAlert(dialog, { fitFileName = true }) – ui.js legt die eine Bean für #msg an
-//   a.fitFileName (lesen und setzen) · a.open (nur lesen) · a.showModal(title, message, { wide, action }) → Promise · a.close() · a.on('close', fn) → abmelden
+//   a.fitFileName (lesen und setzen) · a.open (nur lesen) · a.showModal(title, message, { wide, action, sourceItem }) → Promise · a.close() · a.on('close', fn) → abmelden
 // CSS nur unter .ad-alert (Fenster), .ad-alert-wide, -form, -head, -message, -buttons, -button (seit 4.66.0 unter der Bean, APD-136 b1; englisch seit 4.67.0).
 const ALERT_RAND = 16;
 const alertLayouts = new Map();   // dialog → layout() jeder AD-Bean alert (placeDialogs und AD-Bean notice rufen sie)
@@ -2083,7 +1978,14 @@ function createAlert(dialog, { fitFileName = true } = {}) {
     get fitFileName() { return fitFileName; },
     set fitFileName(v) { fitFileName = !!v; layout(); },
     get open() { return !!dialog?.open; },
-    showModal, close() { fertig?.(); },
+    // seit 5.14.0 (APD-149/J-10): das Hinweisfenster der Seite (#msg) liegt auf dem Stapel (AD-Bean presentation, Art alert) – sourceItem: Quelle, die der
+    // Stapel tönt, bis es zu ist; ein zweites ersetzt das offene wie bisher. Ein anderes Fenster zeigt die Bean ohne Stapel.
+    showModal(title, message, opts = {}) {
+      return dialog === msg ? presentation.present('alert', { title, message, wide: !!opts.wide, action: opts.action || null }, { sourceItem: opts.sourceItem || null, [ALTER_WEG]: true }).result
+        : showModal(title, message, opts);
+    },
+    [OHNE_STAPEL]: (title, message, opts) => showModal(title, message, opts),
+    close() { fertig?.(); },
     on(name, fn) { const h = hoerer[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
   };
   if (!(dialog instanceof HTMLDialogElement)) { console.error('alert: dialog fehlt'); return bean; }
@@ -2153,7 +2055,9 @@ function createAlert(dialog, { fitFileName = true } = {}) {
   return bean;
 }
 const alert = createAlert(msg);
-const inform = (title, message, { wide = false, action = null } = {}) => alert.showModal(title, message, { wide, action });
+// seit 5.14.0 (APD-149/J-10): sourceItem – Schaltfläche bzw. Auswahl, aus der die Meldung kommt; der Stapel tönt sie, bis die Meldung schließt (bis 5.13.0
+// tönte und gab die App von Hand frei, z. B. Reiselogbuch outputSource, P-122/F-1, P-124/F-2)
+const inform = (title, message, { wide = false, action = null, sourceItem = null } = {}) => alert.showModal(title, message, { wide, action, sourceItem });
 
 /* ---------- AD-Bean notice: Hinweis-Kasten (seit 4.70.0, P-122/F-2, R-3.10, R-1.13) ---------- */
 
@@ -2348,19 +2252,22 @@ function createBackup({ app, storage = null, sync, list, perDevice = [], focus =
   Object.assign(input, { type: 'file', accept: 'application/json,.json', hidden: true });
   input.dataset.adBean = 'backup';
   (document.body || document.documentElement).append(input);
-  let loadAnchor = null;   // Schaltfläche, von der ‚Backup laden‘ kommt – bleibt bis zum Ende blau
-  input.addEventListener('cancel', () => sourcehighlight.release(loadAnchor));
+  // Schaltfläche, von der ‚Backup laden‘ kommt – bleibt bis zum Ende blau: seit 5.14.0 (APD-149/J-10) eine laufende Aktion auf dem Stapel der Seite (AD-Bean
+  // presentation, Art activity), die mit loadEnd endet (abgebrochen, keine Wahl, fertig); bis 5.13.0 hold/release hier
+  let loadAnchor = null, loadDone = null;
+  const loadEnd = () => { const f = loadDone; loadDone = null; f?.(); };
+  input.addEventListener('cancel', loadEnd);
   input.onchange = async () => {
     const file = input.files[0], anchor = loadAnchor;
     input.value = '';
-    if (!file) return sourcehighlight.release(anchor);
+    if (!file) return loadEnd();
     try {
       const s = store();
       const { data: d, savedAt, savedOn } = await readBackup(file, list);
       const incoming = s.normalize(d) || d;
       // Abfrage (R-9.2): Zeitpunkt und Gerät des Backups, neuer oder älter – Abgleichen · Ersetzen · Abbrechen
       const choice = await sync.ask(element(anchor), s.data, incoming, savedAt, savedOn);
-      if (!choice) return sourcehighlight.release(anchor);
+      if (!choice) return loadEnd();
       // Werte je Gerät (APD-142/W-28): das letzte Backup und perDevice bleiben die dieses Geräts; Glas (seit 4.54.0, APD-120) aus der Datei nur, wenn hier noch
       // nicht gewählt (Neuinstallation)
       const vorher = s.data.settings || {}, lastBackup = vorher.lastBackup, glas = vorher.glas, eigene = perDevice.map(k => [k, vorher[k]]);
@@ -2377,32 +2284,44 @@ function createBackup({ app, storage = null, sync, list, perDevice = [], focus =
       melde('load', { choice });
       // R-9.4: Ergebnis mit Tabelle der Änderungen auf diesem Gerät (breites Fenster)
       if (stats) await sync.showResult(stats, savedAt, savedOn);
-      sourcehighlight.release(anchor);
+      loadEnd();
     } catch (e) {
       await inform('Backup laden', '⚠️ Die Datei konnte nicht gelesen werden. ' + esc(e.message));
-      sourcehighlight.release(anchor);
+      loadEnd();
     }
   };
   const bean = {
     get last() { return last(); },
     get today() { return backupToday(last()); },
     async create(anchor, { inBox = false } = {}) {
-      sourcehighlight.hold(anchor);
       const file = backupFileOf(app, data());
-      const result = await shareFiles([file]);
-      if (result === 'shared' || result === 'downloaded') {
-        const s = store();
-        if (s) { s.data.settings.lastBackup = Date.now(); s.save(); }
-        melde('change');
-      }
-      const text = shareResultText(result, file.name);
-      if (!inBox) await inform('Backup', text);
-      sourcehighlight.release(anchor);
+      const sharing = shareFiles([file]);   // direkt aus dem Antippen heraus, sonst blockiert Safari das Teilen-Menü
+      const run = async () => {
+        const result = await sharing;
+        if (result === 'shared' || result === 'downloaded') {
+          const s = store();
+          if (s) { s.data.settings.lastBackup = Date.now(); s.save(); }
+          melde('change');
+        }
+        const text = shareResultText(result, file.name);
+        if (!inBox) await inform('Backup', text);
+        return text;
+      };
+      // seit 5.14.0 (APD-149/J-10): anchor bleibt blau als laufende Aktion auf dem Stapel (Art activity) bis zum Ende, auch über dem Fenster ‚Backup‘
+      // (bis 5.13.0 hold/release hier); läuft schon eine Aktion (H-8), läuft das Backup ohne Tönung
+      const h = presentation.present('activity', run, { sourceItem: anchor || null, [ALTER_WEG]: true });
+      const text = await (h ? h.result : run());
       // RLB-105: nach dem Backup ist die Kachel weg – der Fokus geht auf focus (‚Mehr‘) statt ins Leere
       if (anchor && !element(anchor)?.isConnected) document.querySelector(focus)?.focus({ preventScroll: true });
       return text;
     },
-    open(anchor = focus) { loadAnchor = anchor; sourcehighlight.hold(anchor); input.click(); },
+    open(anchor = focus) {
+      loadEnd();   // eine vorige Auswahl ohne ‚cancel‘ (älteres Safari) endet hier
+      loadAnchor = anchor;
+      const fertig = new Promise(r => { loadDone = r; });
+      presentation.present('activity', () => fertig, { sourceItem: anchor || null, [ALTER_WEG]: true });
+      input.click();   // direkt aus dem Antippen heraus (Safari)
+    },
     menuItems(anchor = focus) {
       return [{ icon: 'save', label: 'Backup erstellen', sub: backupLastText(last()), disabled: empty(), act: () => bean.create(anchor) },
         { icon: 'folder-open', label: 'Backup laden', act: () => bean.open(anchor) }];
@@ -2523,8 +2442,8 @@ function createRecentlydeleted(root, { data, list, field = 'recentlyDeleted', da
           // ist row ein altes Element – die Kachel wird über data-id neu gesucht (wiederFinden). Bis 4.71.1 hielt die Bean das alte Element: die
           // Sprechblase stand mittig, die Kachel blieb danach blau und gehalten, und die App hielt beim nächsten Drehen sie im Bild statt der Kachel
           // des offenen Menüs (Reiselogbuch sideMenuRow).
+          // seit 5.14.0 (APD-149/J-10): die Kachel tönt der Stapel als Quelle der Sprechblase (bis 5.13.0 zusätzlich hold hier)
           const kachel = wiederFinden(row) || row;
-          if (!w?.sourceView && kachel.isConnected) sourcehighlight.hold(kachel);
           const frage = question ? question(x.item) : `‚${esc(label(x.item))}‘ endgültig löschen? Das kann nicht rückgängig gemacht werden.`;
           if (await confirmPop(w?.sourceView || kachel, frage, { label: 'Endgültig löschen', icon: 'trash' })) bean.purge(id);
         } },
@@ -2546,8 +2465,14 @@ function createRecentlydeleted(root, { data, list, field = 'recentlyDeleted', da
 
 /* ---------- Dialoge ---------- */
 
-// Der Dialog bleibt offen und bekommt nur neuen Inhalt; so kommt kein verspätetes Schließ-Ereignis an.
+// Seit 5.14.0 (APD-149/J-10): das Fenster liegt auf dem Stapel der Seite (AD-Bean presentation, Art sheet); Quelle ist sourcehighlight.sourceItem – die App
+// wählt sie dort, der Stapel tönt sie, solange das Fenster offen ist. Bei offenem Fenster bekommt es nur neuen Inhalt (wie bisher). openDialogInner zeichnet
+// das Fenster ohne Stapel (der Stapel ruft es).
 function openDialog(html, wide = false) {
+  presentation.present('sheet', html, { wide, [ALTER_WEG]: true });
+}
+// Der Dialog bleibt offen und bekommt nur neuen Inhalt; so kommt kein verspätetes Schließ-Ereignis an.
+function openDialogInner(html, wide = false) {
   if (typeof onDialogOpen === 'function') onDialogOpen(); // App-Haken, z. B. automatisches Speichern beenden
   dlg.classList.toggle('wide', wide);
   dlg.onclose = null;
@@ -4574,35 +4499,41 @@ function createPresentation(root = document.body) {
   };
   const isShown = el => !!el?.isConnected && el.getClientRects().length > 0;
   const notifyChange = () => presentationEmit(listeners.change, { stack: stack.map(h => h.kind) });
+  // seit 5.14.0 (APD-149/J-10): die Sprechblase der alten Wege (confirmPop, choosePop) setzt kein aria-expanded an ihrer Schaltfläche – wie bis 5.13.0
+  const expands = h => PRESENTATION_EXPANDS.has(h.kind) && !(h.legacy && h.kind === 'popover');
 
-  // Folgen aus dem Stapel: Tönung, aria-expanded, Mehr-Icon, Sperre und Lage – nach jeder Änderung und jedem Neuaufbau
-  function derive() {
+  // Folgen aus dem Stapel: Tönung, aria-expanded, Mehr-Icon, Sperre und Lage – nach jeder Änderung und jedem Neuaufbau. all (Drehen, Größe, Tastatur): alle
+  // Einträge neu legen und ein Menü ohne Schaltfläche schließen. Seit 5.14.0 (APD-149/J-10) legt derive einen Eintrag der alten Wege sonst nur neu, wenn seine
+  // Quelle neu aufgebaut wurde, und schließt sein Menü nur bei all – wie openMenu bis 5.13.0 (liveAnchor beim Drehen)
+  function derive(all = false) {
+    const moved = new Set();
     for (const h of stack) {
       const el = h.find();
-      if (el !== h.source) { if (h.source) releaseSource(h); h.source = el; }
+      if (el !== h.source) { if (h.source) releaseSource(h); h.source = el; moved.add(h); }
       if (!el) continue;
       highlightSource(h, el);
     }
     root.querySelectorAll('[data-ad-presentation-source][aria-expanded="true"]').forEach(x => {
-      if (!stack.some(h => h.source === x && PRESENTATION_EXPANDS.has(h.kind))) { x.setAttribute('aria-expanded', 'false'); toggleMore(x, false); }
+      if (!stack.some(h => h.source === x && expands(h))) { x.setAttribute('aria-expanded', 'false'); toggleMore(x, false); }
     });
     // ein Menü ohne Schaltfläche schließt (wie openMenu, R-8.1)
-    for (const h of stack.filter(h => PRESENTATION_MENUS.has(h.kind) && !isShown(h.source))) remove(h, 'app');
+    for (const h of stack.filter(h => PRESENTATION_MENUS.has(h.kind) && (all || !h.legacy) && !isShown(h.source))) remove(h, 'app');
     lockOthers();
-    layout();
+    layout(h => all || !h.legacy || moved.has(h) || moved.has(h.parent));
   }
   function highlightSource(h, el) {
     sourcehighlight.hold(el);
     el.dataset.adPresentationSource = '';
     if (PRESENTATION_MENUS.has(h.kind)) el.setAttribute('aria-haspopup', 'menu');   // R-1.8: auch eine Kachel mit Kontextmenü sagt ‚öffnet Menü‘
-    if (PRESENTATION_EXPANDS.has(h.kind)) el.setAttribute('aria-expanded', 'true');
+    if (expands(h)) el.setAttribute('aria-expanded', 'true');
     if (h.kind === 'menu') toggleMore(el, true);
   }
   function releaseSource(h) {
     const el = h.source; if (!el) return;
-    sourcehighlight.release(el);
+    // seit 5.14.0 (APD-149/J-10): hält ein anderer Eintrag dieselbe Quelle (z. B. die Abfrage beim Backup laden über der laufenden Aktion), bleibt sie getönt
     if (stack.some(o => o !== h && o.source === el)) return;
-    if (PRESENTATION_EXPANDS.has(h.kind)) el.setAttribute('aria-expanded', 'false');
+    sourcehighlight.release(el);
+    if (expands(h)) el.setAttribute('aria-expanded', 'false');
     if (h.kind === 'menu') toggleMore(el, false);
   }
   // Mehr-Icon (R-4.1) nur bei Wechsel setzen – sonst meldet der MutationObserver den eigenen Tausch immer wieder
@@ -4621,9 +4552,10 @@ function createPresentation(root = document.body) {
     path.forEach(e => { if (free.includes(e)) return; for (const c of e.children) if (!path.has(c) && !c.inert && !/^(SCRIPT|STYLE)$/.test(c.tagName)) { c.inert = true; locked.push(c); } });
     unlock = () => locked.forEach(c => { c.inert = false; });
   }
-  // Lage: eine layout() für alle Arten im Stapel; Fenster und Hinweisfenster legt ui.js selbst (placeDialogs, alert)
-  function layout() {
+  // Lage: eine layout() für alle Arten im Stapel; Fenster und Hinweisfenster legt ui.js selbst (placeDialogs, alert), die Sprechblase legt choosePopInner
+  function layout(which = () => true) {
     for (const h of stack) {
+      if (!which(h)) continue;
       if (h.kind === 'menu' && h.source) { placeAt(h.el, h.source, h.align); cutOut(h); }
       if (h.kind === 'submenu' && h.source) placeSubmenu(h);
     }
@@ -4660,6 +4592,14 @@ function createPresentation(root = document.body) {
     if (name) el.setAttribute('aria-label', name);
     el.innerHTML = menuHtml(items);
     el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => choose(h, items[b.dataset.i], b));
+    // R-1.6 (seit 4.40.0 in openMenu, APD-77; im Stapel seit 5.14.0, APD-149/J-10): langes Drücken auf die graue Zeile mit der Version schaltet den Messmodus
+    // bis zum Neustart frei – das Menü bleibt offen und zeigt ‚Messung starten‘ an seinem Platz; kurzes Tippen tut nichts
+    if (!measureAllowed) el.querySelectorAll('.note.halten').forEach(n => createLongpress(n).on('longpress', () => {   // AD-Bean longpress (APD-135/B-3.3)
+      if (measureAllowed || !h.open) return;
+      measureAllowed = true;
+      renderMenu(h, h.items.flatMap(it => it?.messPlatz ? measureMenuItems(it.messPlatz) : [it]));
+      if (h.source) layout(o => o === h || o.parent === h);
+    }));
     if (!h.el) {
       h.el = el;
       if (h.kind === 'menu') { h.layer = blockingLayer(() => requestDismiss(h)); host.append(h.layer); }
@@ -4681,13 +4621,16 @@ function createPresentation(root = document.body) {
     derive();
   }
   function choose(h, it, b) {
-    if ('schalter' in it) { it.schalter = !it.schalter; b.setAttribute('aria-checked', String(it.schalter)); it.act(it.schalter); return; }
+    if ('schalter' in it) { it.schalter = !it.schalter; b.setAttribute('aria-checked', String(it.schalter)); it.act(it.schalter); return; }   // Schalter, auch im Untermenü: das Menü bleibt offen
     if (it.submenu) {
       const open = stack.find(o => o.kind === 'submenu' && o.parent === h);
       if (open) remove(open, open.source === b ? 'user' : 'replaced', { restoreFocus: open.source === b });
-      if (open?.source !== b) bean.present('submenu', it.submenu, { sourceItem: b, label: it.label });
+      if (open?.source !== b) bean.present('submenu', it.submenu, { sourceItem: b, label: it.label, [ALTER_WEG]: h.legacy });
       return;
     }
+    // seit 5.14.0 (APD-149/J-10): ein Menü der alten Wege (openMenu) schließt zuerst, dann läuft act – wie bis 5.13.0; Fenster, Abfrage oder Teilen danach
+    // wählen ihre Quelle selbst (sourceItem bzw. die Schaltfläche der Abfrage)
+    if (h.legacy) { const m = stack.find(o => o.kind === 'menu'); if (m) remove(m, 'user', { restoreFocus: true }); it.act(); return; }
     // Auswahl: der Befehl läuft, solange das Menü noch offen ist – ein Fenster, Hinweis oder eine Abfrage daraus schließt es (H-5, reason
     // 'replaced') und übernimmt seine Quelle; zeigt der Befehl nichts, schließt das Menü danach (reason 'user', Fokus zurück).
     try { it.act(); } finally { const m = stack.find(o => o.kind === 'menu'); if (m) remove(m, 'user', { restoreFocus: true }); }
@@ -4698,7 +4641,14 @@ function createPresentation(root = document.body) {
     if (istAbbruch(e)) { verbrauchen(e); requestDismiss(h); return; }
     const mis = [...h.el.querySelectorAll('.mi:not(:disabled)')]; if (!mis.length) return;
     const i = mis.indexOf(document.activeElement), k = e.key;
-    const go = j => { verbrauchen(e); focus(mis[(j + mis.length) % mis.length]); };
+    const go = j => {
+      verbrauchen(e);
+      const m = mis[(j + mis.length) % mis.length], l = h.el;
+      focus(m);
+      // R-4.7 (seit 5.14.0 auch im Stapel, APD-149/J-10, S-24): ein langes Menü rollt mit – der gewählte Eintrag ist immer ganz sichtbar (wie openMenu)
+      if (m.offsetTop < l.scrollTop) l.scrollTop = m.offsetTop;
+      else if (m.offsetTop + m.offsetHeight > l.scrollTop + l.clientHeight) l.scrollTop = m.offsetTop + m.offsetHeight - l.clientHeight;
+    };
     if (k === 'ArrowDown' || (k === 'Tab' && !e.shiftKey)) return go(i + 1);
     if (k === 'ArrowUp' || (k === 'Tab' && e.shiftKey)) return go(i < 0 ? -1 : i - 1);
     if (k === 'Home') return go(0);
@@ -4730,15 +4680,17 @@ function createPresentation(root = document.body) {
       tastenStapel.splice(tastenStapel.indexOf(keys) >>> 0, stack.some(o => PRESENTATION_MENUS.has(o.kind)) ? 0 : 1);
       document.querySelectorAll('.side-list[data-padded]').forEach(l => { l.style.paddingBottom = ''; delete l.dataset.padded; });
     }
-    if (h.kind === 'popover' && h.pop?.isConnected) tastenStapel.at(-1)?.({ key: 'Escape', preventDefault() {}, stopImmediatePropagation() {} });   // choosePop schließt mit Esc
-    // R-1.8: nach Fenster und Hinweisfenster zurück auf die Quelle – nach dem Fokus von ui.js (dessen close-Hörer läuft zuerst)
-    if ((h.kind === 'sheet' || h.kind === 'alert') && reason !== 'replaced') focusTarget = h.find();
+    if (h.kind === 'popover' && h.pop?.isConnected) h.closePop?.(null);   // seit 5.14.0 schließt choosePopInner sie selbst (bis 5.13.0 über ein nachgebildetes Esc)
+    // R-1.8: nach Fenster und Hinweisfenster zurück auf die Quelle – nach dem Fokus von ui.js (dessen close-Hörer läuft zuerst); ein Fenster der alten Wege gibt
+    // den Fokus wie bisher über ui.js zurück (fokusNachFenster mit sourceItem)
+    if ((h.kind === 'sheet' || h.kind === 'alert') && reason !== 'replaced' && !(h.legacy && h.kind === 'sheet')) focusTarget = h.find();
     if (h.kind === 'sheet') { sheetEntry = null; if (reason !== 'replaced' && dlg.open && !h.closed) dlg.close('cancel'); }
     if (h.kind === 'alert' && !h.closed) alert.close();
     releaseSource(h);
     lockOthers();
     presentationEmit(h.listeners.dismiss, { reason, kind: h.kind });
-    if (restoreFocus && PRESENTATION_MENUS.has(h.kind)) fokusZurueck(h.source, h.host);
+    // ein Menü der alten Wege gibt den Fokus auch dann zurück, wenn es ohne Schaltfläche schließt (wie openMenu bis 5.13.0)
+    if ((restoreFocus || (h.legacy && reason === 'app')) && PRESENTATION_MENUS.has(h.kind)) fokusZurueck(h.source, h.host);
     if (h.kind === 'alert' && queue.length) { const [q, content, opts] = queue.shift(); show(q, content, opts); }
     notifyChange();
   }
@@ -4746,10 +4698,15 @@ function createPresentation(root = document.body) {
   function createHandle(kind, opts) {
     const h = { kind, command: opts.command || '', open: false, queued: false, source: null, el: null, layer: null, parent: null,
       align: opts.align || 'right', label: opts.label || '', shouldDismiss: opts.shouldDismiss || null, listeners: { dismiss: new Set() },
+      legacy: !!opts[ALTER_WEG],   // seit 5.14.0 (APD-149/J-10): Eintrag eines alten Wegs
       dismiss: () => remove(h, 'app'), on: (name, fn) => name === 'dismiss' ? presentationListen(h.listeners.dismiss)(fn) : () => {} };
-    h.find = sourceFinder(opts.command, opts.sourceItem);
+    // ein Fenster der alten Wege (openDialog): Quelle ist das jeweilige sourcehighlight.sourceItem (die App wählt sie dort, auch beim Blättern)
+    h.find = h.legacy && kind === 'sheet' ? () => sourceFinder('', sourcehighlight.sourceItem)() : sourceFinder(opts.command, opts.sourceItem);
     return h;
   }
+  // Hinweisfenster zeigen (AD-Bean alert der Seite ohne Stapel); erfüllt, wenn es zu ist
+  const showAlert = (h, content) => alert[OHNE_STAPEL](content.title, content.message, { wide: !!content.wide, action: content.action || null })
+    .then(() => { h.closed = true; if (h.open) remove(h, 'user'); });
   function show(h, content, opts) {
     h.open = true; h.queued = false;
     stack.push(h);
@@ -4761,27 +4718,40 @@ function createPresentation(root = document.body) {
       if (typeof content === 'string' && !cmds) console.error(`presentation: Menü ‚${content}‘ ohne commands`);
       if (typeof content === 'string' && cmds) { h.commands = cmds; h.rerender = () => rerenderMenu(h, cmds.items(content, { place })); }
       renderMenu(h, typeof content === 'string' ? (cmds ? cmds.items(content, { place }) : []) : content);
-      if (a) { if (h.kind === 'menu') placeAt(h.el, a, h.align); else placeSubmenu(h); wachsen(h.el, a); }
+      if (a && h.kind === 'menu') { placeAt(h.el, a, h.align); wachsen(h.el, a); }   // R-4.13: wächst aus der Schaltfläche bzw. der Kachel (Kontextmenü)
+      if (a && h.kind === 'submenu') { placeSubmenu(h); wachsen(h.el, a); }   // R-4.13: wächst aus seinem Menüpunkt
       if (!tastenStapel.includes(keys)) tastenStapel.push(keys);
-      focus(h.el.querySelector('.mi:not(:disabled)'));
+      focus(h.el.querySelector('.mi:not(:disabled)'));   // V5: Fokus auf den ersten wählbaren Eintrag
+      // R-4.2 (seit 4.11.0 in openMenu, im Stapel seit 5.14.0, APD-149/J-10): Kontextmenü (lange drücken) – nach dem Loslassen noch einmal ausrichten; erst
+      // dann lässt iOS die Liste sicher rücken
+      if (h.kind === 'menu' && h.align === 'beside') {
+        const again = () => { document.removeEventListener('pointerup', again, true); document.removeEventListener('touchend', again, true); replaceSoon(); };
+        document.addEventListener('pointerup', again, true);
+        document.addEventListener('touchend', again, true);
+      }
     } else if (h.kind === 'popover') {
-      const a = h.find();
-      h.result = choosePop(a, content.message, content.buttons || [{ label: 'Ok', value: true }]).then(v => { if (h.open) remove(h, 'user'); return v; });
+      // die Sprechblase der alten Wege steht an ihrer Schaltfläche, auch wenn diese nicht zu sehen ist (dann mittig, wie bis 5.13.0)
+      const r = choosePopInner(h.legacy ? content.anchor : h.find(), content.message, content.buttons || [{ label: 'Ok', value: true }], { feld: content.feld || null });
+      h.closePop = r.zu;
+      h.result = r.then(v => { if (h.open) remove(h, 'user'); return v; });
       h.pop = [...document.querySelectorAll('.pop')].at(-1);
     } else if (h.kind === 'sheet') {
       sheetEntry = h;
       // H-3 mit Gleiten: das alte Fenster gleitet als Abbild hinaus, das neue gleitet wie beim Öffnen herein; die Abdunkelung bleibt
       const replaced = dlg.open;
       if (replaced) blattGeist();
-      openDialog(content, !!opts.wide);
+      openDialogInner(content, !!opts.wide);
       if (replaced && dlg.open) dlg.animate(bewegungRuhig() ? [{ opacity: 0 }, { opacity: 1 }] : [{ translate: `0 ${Math.round(blattZu())}px` }, { translate: '0 0' }],
         bewegungRuhig() ? { duration: 200, easing: 'ease-out' } : { duration: GLEIT_AUF_MS, easing: GLEIT_FEDER });
-      dlgDirty = opts.dirty || null;
-      const x = dlg.querySelector('#dlgX');
-      if (x) x.onclick = () => requestDismiss(h);   // x, Escape und ⌘. (ui.js drückt dann x) und Ziehen mit Änderungen fragen über shouldDismiss
+      // ein Fenster der alten Wege behält x mit der Frage nach Änderungen (dlgDirty, confirmPop) und Escape über ui.js – wie bis 5.13.0
+      if (!h.legacy) {
+        dlgDirty = opts.dirty || null;
+        const x = dlg.querySelector('#dlgX');
+        if (x) x.onclick = () => requestDismiss(h);   // x, Escape und ⌘. (ui.js drückt dann x) und Ziehen mit Änderungen fragen über shouldDismiss
+      }
     } else if (h.kind === 'alert') {
-      h.result = alert.showModal(content.title, content.message, { wide: !!content.wide, action: content.action || null })
-        .then(() => { h.closed = true; if (h.open) remove(h, 'user'); });
+      const shown = showAlert(h, content);
+      if (h.settle) shown.then(h.settle); else h.result = shown;
     } else if (h.kind === 'activity') {
       h.result = Promise.resolve().then(content).finally(() => { if (h.open) remove(h, 'app'); });
     }
@@ -4800,16 +4770,24 @@ function createPresentation(root = document.body) {
       if (kind === 'activity' && stack.some(h => h.kind === 'activity')) { presentationEmit(listeners.reject, { kind, command: opts.command || '' }); return null; }   // H-8
       const h = createHandle(kind, opts);
       if (kind === 'submenu') { h.parent = top; h.host = top.host; }
-      // H-5: aus einem offenen Menü übernimmt alles außer einem Untermenü bzw. Menü die Quelle des Menüs; Menüs schließen (replaced)
+      // H-5: aus einem offenen Menü übernimmt alles außer einem Untermenü bzw. Menü die Quelle des Menüs; Menüs schließen (replaced). Ein alter Weg behält seine
+      // eigene Quelle und nimmt die des Menüs nur, wenn er keine hat (seit 5.14.0, APD-149/J-10)
       const menu = stack.find(o => o.kind === 'menu');
       if (menu && kind !== 'submenu') {
-        if (kind !== 'menu') { const f = menu.find; h.find = () => f(); h.command ||= menu.command; }
+        if (kind !== 'menu') { const f = menu.find, own = h.find; h.find = h.legacy ? () => own() || f() : () => f(); h.command ||= menu.command; }
         remove(menu, 'replaced');
       }
       if (opts.from) { const f = opts.from.find; h.find = () => f(); }
       if (kind === 'popover') for (const o of stack.filter(o => o.kind === 'popover')) remove(o, 'replaced');   // H-1
+      // seit 5.14.0 (APD-149/J-10): openDialog bei offenem Fenster der alten Wege – nur neuer Inhalt, ohne Gleiten (wie bis 5.13.0); die Quelle folgt sourceItem
+      if (kind === 'sheet' && h.legacy && sheetEntry?.legacy && sheetEntry.open) { openDialogInner(content, !!opts.wide); derive(); return sheetEntry; }
       if (kind === 'sheet') { const old = stack.find(o => o.kind === 'sheet'); if (old) remove(old, 'replaced'); }   // H-3
-      if (kind === 'alert' && stack.some(o => o.kind === 'alert')) { h.queued = true; queue.push([h, content, opts]); notifyChange(); return h; }   // H-4
+      // seit 5.14.0 (APD-149/J-10): inform bei offenem Hinweis der alten Wege ersetzt ihn (wie bis 5.13.0); sonst warten Hinweisfenster nacheinander (H-4)
+      const shownAlert = kind === 'alert' && h.legacy ? stack.findLast(o => o.kind === 'alert') : null;
+      if (shownAlert?.legacy) { shownAlert.find = h.find; shownAlert.closed = false; shownAlert.result = showAlert(shownAlert, content); derive(); return shownAlert; }
+      if (kind === 'alert' && stack.some(o => o.kind === 'alert')) {   // H-4
+        h.queued = true; h.result = new Promise(r => { h.settle = r; }); queue.push([h, content, opts]); notifyChange(); return h;
+      }
       return show(h, content, opts);
     },
     dismiss(handle = stack.at(-1), { reason = 'app' } = {}) { if (handle) remove(handle, reason, { restoreFocus: reason === 'user' }); },
@@ -4817,10 +4795,11 @@ function createPresentation(root = document.body) {
     on(name, fn) { const s = listeners[name]; return s ? presentationListen(s)(fn) : () => {}; },
   };
   new MutationObserver(() => { if (stack.length) derive(); }).observe(root, { childList: true, subtree: true });
-  floating.add(() => { if (stack.length) layout(); });   // Drehen, Größe, Tastatur (R-8.1)
+  floating.add(() => { if (stack.length) derive(true); });   // Drehen, Größe, Tastatur (R-8.1); seit 5.14.0 mit neuer Suche der Quelle (liveAnchor wie openMenu)
   // Fenster: neben das Fenster tippen schließt nicht (wie am iPad und bei Apple – Schließen über x, Escape und Ziehen nach unten). Schließt ui.js
-  // es selbst (Häkchen, Ziehen), ist es zu (reason 'user'). Escape geht an das oberste (Grobentwurf 2.2): beim Fenster über shouldDismiss
-  dlg.addEventListener('cancel', e => { if (!sheetEntry) return; e.preventDefault(); if (stack.at(-1) === sheetEntry) requestDismiss(sheetEntry); });
+  // es selbst (Häkchen, Ziehen), ist es zu (reason 'user'). Escape geht an das oberste (Grobentwurf 2.2): beim Fenster über shouldDismiss; beim Fenster der
+  // alten Wege drückt ui.js x (wie bis 5.13.0)
+  dlg.addEventListener('cancel', e => { if (!sheetEntry || sheetEntry.legacy) return; e.preventDefault(); if (stack.at(-1) === sheetEntry) requestDismiss(sheetEntry); });
   dlg.addEventListener('close', () => {
     const h = sheetEntry; if (!h?.open) return;
     h.closed = true; remove(h, 'user');
@@ -4830,8 +4809,9 @@ function createPresentation(root = document.body) {
   return bean;
 }
 const presentation = createPresentation(document.body);
-// APD-149/J-7 (S-17): vor jedem Ebenenwechsel der Navigation (navPush, navPop) ist der Stapel leer – von oben nach unten geschlossen (reason 'app')
-function dismissPresented() { for (const h of [...presentation.stack].reverse()) presentation.dismiss(h); }
+// APD-149/J-7 (S-17): vor jedem Ebenenwechsel der Navigation (navPush, navPop) ist der Stapel leer – von oben nach unten geschlossen (reason 'app'); die
+// Einträge der alten Wege bleiben wie bis 5.13.0 (seit 5.14.0, APD-149/J-10)
+function dismissPresented() { for (const h of [...presentation.stack].reverse()) if (!h.legacy) presentation.dismiss(h); }
 
 /* ---------- AD-Bean commands: Befehle (seit 5.0.0, APD-149, R-3.8, R-4.1, R-4.10, R-4.12, R-7.8, R-1.13) ---------- */
 
