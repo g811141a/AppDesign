@@ -2,8 +2,8 @@
 // katalog/entwurf/presentation-commands.js). Kennung, Bereich, Anlegen, Schnittstelle (properties, readOnly, methods, events) und Regeln wie in der
 // Liste der AD-Beans (Designrichtlinie 15); checkBeans (R-1.13, tests/doku.mjs) vergleicht beides. Wer die Bean ändert, zieht diese Datei in derselben
 // AppDesign-Version nach. demo(el, log) baut ‚Ausprobieren‘ mit den echten Beans aus v5/ (AD.presentation und AD.createCommands) und gibt eine
-// Abmelde-Funktion zurück; dieselbe Vorführung zeigt die Bean commands (katalog/commands.js). Prüfung: tests/presentation.mjs (APD-149/S-1 bis S-18,
-// L-1 bis L-4) gegen katalog/index.html#presentation.
+// Abmelde-Funktion zurück; dieselbe Vorführung zeigt die Bean commands (katalog/commands.js). Prüfung: tests/presentation.mjs (APD-149/S-1 bis S-19,
+// S-24, L-1 bis L-4) gegen katalog/index.html#presentation.
 'use strict';
 // Vorführung für beide Beans: Kopfzeile aus Befehlen (+, Ausgabe, Mehr mit Untermenü), Fenster, Hinweisfenster, Teilen, Kacheln wie ‚Zuletzt gelöscht‘
 // (RLB-126) mit Kontextmenü und Wischen. Die Prüfung erreicht die Befehle über window.__catalogCommands.
@@ -90,7 +90,8 @@ catalogBean({
   events: [['change', 'Der Stapel hat sich geändert – { stack }.'], ['reject', 'Eine zweite laufende Aktion wurde abgelehnt (H-8) – { kind, command }.']],
   rules: [['R-1.4', 'Nur der Vordergrund reagiert'], ['R-1.8', 'VoiceOver'], ['R-3.3', 'Jede Farbe hat eine Bedeutung'], ['R-4.1', 'Menüs'], ['R-4.9', 'Menümaße'],
     ['R-4.13', 'Menüs und Sprechblasen wachsen aus der Schaltfläche'], ['R-7.3', 'Liste steht still'], ['R-8.1', 'Drehen ändert nur die Anordnung'], ['R-1.13', 'AD-Beans']],
-  history: [['5.0.0', 'Neu als AD-Bean in ui.js (APD-149): Grobentwurf V-3 mit H-1 bis H-9, Durchlass in der Kopfzeile (J-3, R-1.4); navPush und navPop leeren vorher den Stapel (J-7). Vorher Muster im Bean-Katalog als Entwurf (Sitzungen AppDesign 0002 bis 0006).']],
+  history: [['5.14.0', 'Auch openMenu, openDialog, confirmPop, choosePop, inform und die Dateiauswahl der AD-Bean backup legen ihren Eintrag auf den Stapel – getönt und freigegeben wird nur dort; dazu Versionszeile mit langem Drücken, Kontextmenü nach dem Loslassen neu ausgerichtet, langes Menü rollt mit den Pfeiltasten mit (APD-149/J-10).'],
+    ['5.0.0', 'Neu als AD-Bean in ui.js (APD-149): Grobentwurf V-3 mit H-1 bis H-9, Durchlass in der Kopfzeile (J-3, R-1.4); navPush und navPop leeren vorher den Stapel (J-7). Vorher Muster im Bean-Katalog als Entwurf (Sitzungen AppDesign 0002 bis 0006).']],
   howTo: '‚Mehr‘ öffnen und gleich auf ‚Ausgabe‘ oder ‚+‘ tippen – ein Tipp genügt · Ansicht im Untermenü · ‚Bearbeiten‘: Fenster, darin Hinweis, zwei Hinweise, anderes Fenster, langes Fenster · Titel ändern und nach unten ziehen oder Escape – es fragt; neben das Fenster tippen schließt nicht · ‚Ausgabe › Teilen‘ · Kachel lange drücken oder wischen · Schalter ‚Eintrag ausgewählt‘ aus: Löschen gedimmt bzw. weg.',
   demo: (el, log) => presentationDemo(el, log),
 });
