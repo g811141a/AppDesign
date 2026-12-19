@@ -28,10 +28,26 @@ export const GEGENPROBEN_PRESENTATION = {
   navPop: { was: 'S-17: navPop leert den Stapel nicht', ersetze: [['function navPop() {\n  dismissPresented();', 'function navPop() {']], zeichen: /APD-149 .*S-17 navPop/ },
   durchlass: { was: 'APD-149/J-5: neben der Kopfzeile bleibt ein Geschwister frei', ersetze: [['    if (bar) free.push(bar);\n', '    if (bar) free.push(bar.parentElement);\n']], zeichen: /R-1\.4 .*nicht gesperrt \(inert\)/ },
 };
+// APD-149/S-25 (seit 5.14.0): dieselben eingeschleusten Fehler in einer Prüfung der App – PRUEF_GEGENPROBE=presentation:<fall> ersetzt die Stellen in ui.js
+// der Fassung, die die App lädt (p.route, wie wischenGegenprobe in ablauf.mjs); vor dem Laden der Seite aufrufen. Ein Fall mit app: { test, zeichen }
+// läuft in lauf.mjs --gegenprobe presentation zusätzlich mit dieser Prüfung der App (z. B. alte-wege mit ablauf-markierung-menues, APD-149/S-20).
+export async function presentationGegenprobe(p) {
+  const fall = (process.env.PRUEF_GEGENPROBE || '').match(/^presentation:([\w-]+)$/)?.[1], g = fall && GEGENPROBEN_PRESENTATION[fall];
+  if (!g) return false;
+  await p.route(/\/(fassung\/\d+\.\d+\.\d+|v\d+)\/ui\.js(\?.*)?$/, r => {
+    let text = readFileSync(decodeURIComponent(new URL(r.request().url()).pathname), 'utf8');
+    for (const [alt, neu] of g.ersetze) {
+      if (text.split(alt).length !== 2) throw new Error(`Gegenprobe presentation:${fall}: Stelle ‚${alt.slice(0, 60)}‘ nicht genau einmal in ui.js`);
+      text = text.replace(alt, () => neu);
+    }
+    return r.fulfill({ body: text, contentType: 'text/javascript; charset=utf-8' });
+  });
+  return true;
+}
 const TYPEN = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', png: 'image/png' };
 
 export async function presentation(pw, { out } = {}) {
-  const gpName = (process.env.PRUEF_GEGENPROBE || '').match(/^presentation:(\w+)$/)?.[1] || '';
+  const gpName = (process.env.PRUEF_GEGENPROBE || '').match(/^presentation:([\w-]+)$/)?.[1] || '';
   const gp = gpName ? GEGENPROBEN_PRESENTATION[gpName] : null;
   const t = pruefung('presentation', pw, { hig: createCheck(), out });
   if (gpName && !gp) t.fehler('R-1.13', `unbekannte Gegenprobe ‚${gpName}‘`);
@@ -299,6 +315,53 @@ export async function presentation(pw, { out } = {}) {
   fall('L-4', 'die neue Kachel ist getönt, das Kontextmenü bleibt', s.menu && await kOn());
   await p.keyboard.press('Escape'); await ruhe();
   fall('L-4', 'nach dem Schließen frei', !await kOn());
+
+  // S-19 (seit 5.14.0, APD-149/J-10): jeder alte Weg legt seinen Eintrag auf den Stapel – je genau ein Eintrag der passenden Art, nach dem Schließen
+  // leer; danach hält sourcehighlight nichts mehr und kein Element trägt aria-expanded="true". Quelle ist ‚Mehr‘ der Seitenleiste des Katalogs.
+  // Rot gegen 5.13.0: die alten Wege tönten und gaben von Hand frei, der Stapel blieb leer.
+  const nachher = () => cmd(() => ({ stack: AD.presentation.stack.map(h => h.kind).join(' › '), held: AD.sourcehighlight.heldItems.length, exp: document.querySelectorAll('[aria-expanded="true"]').length,
+    on: !!document.querySelector('#sideMore.on'), quelle: AD.sourcehighlight.sourceItem }));
+  const ohneBewegung = () => warteBis(p, () => !document.querySelector('.zu-geist, .blatt-geist') && !document.getAnimations().some(a => a.playState === 'running'), { max: 3000 });
+  const alterWeg = async (was, art, oeffnen, schliessen) => {
+    await t.schritt(p, `S-19 ${was} öffnen`, async () => { await oeffnen(); await ohneBewegung(); });
+    s = await z();
+    fall('S-19', `${was}: ein Eintrag der Art ‚${art}‘ auf dem Stapel (ist ‚${s.stack}‘)`, s.stack === art);
+    await t.schritt(p, `S-19 ${was} schließen`, async () => { await schliessen(); await ohneBewegung(); });
+    const f = await nachher();
+    fall('S-19', `${was} zu: Stapel leer, nichts gehalten, kein aria-expanded="true", Quelle frei (${JSON.stringify(f)})`, !f.stack && !f.held && !f.exp && !f.on && !f.quelle);
+  };
+  const escape = async (n = 1) => { for (let i = 0; i < n; i++) { await p.keyboard.press('Escape'); await ruhe(); } };
+  await alterWeg('openMenu', 'menu', () => tippe('#sideMore'), () => escape());
+  await alterWeg('Untermenü', 'menu › submenu', async () => { await tippe('#sideMore'); await tippe('.menu .mi[aria-haspopup]'); }, () => escape(2));
+  await alterWeg('openDialog', 'sheet', () => cmd(() => { AD.sourcehighlight.sourceItem = '#sideMore';
+    AD.openDialog(`<form method="dialog">${AD.dlgHead('Probe S-19', { check: false })}<div class="dlg-body"><p>Nur Probe.</p></div></form>`); }), () => tippe('#dlgX'));
+  await alterWeg('confirmPop', 'popover', () => cmd(() => { window.__s19 = AD.confirmPop(document.querySelector('#sideMore'), 'Probe S-19?', { label: 'Löschen', icon: 'trash' }); }), () => tippe('.pop [data-i="1"]'));
+  fall('S-19', 'confirmPop: ‚Abbrechen‘ ergibt false', await cmd(() => window.__s19) === false);
+  await alterWeg('choosePop', 'popover', () => cmd(() => { window.__s19 = AD.choosePop(document.querySelector('#sideMore'), 'Probe S-19', [{ label: 'Eins', cls: 'primary', value: 1 }, { label: 'Zwei', value: 2 }, { label: 'Abbrechen', value: 0 }]); }), () => escape());
+  fall('S-19', 'choosePop: Escape ergibt null', await cmd(() => window.__s19) === null);
+  await alterWeg('inform', 'alert', () => cmd(() => { window.__s19 = AD.inform('Probe S-19', 'Nur Probe.').then(() => 'zu'); }), () => tippe('#msg [data-x]'));
+  fall('S-19', 'inform: erfüllt beim Schließen', await cmd(() => window.__s19) === 'zu');
+  // Dateiauswahl der AD-Bean backup: die Prüfung fängt die Auswahl ab (filechooser) und bricht sie ab (cancel an der Dateiauswahl der Bean)
+  { let auswahl = null;
+    await alterWeg('backup.open', 'activity', async () => { auswahl = p.waitForEvent('filechooser', { timeout: 4000 }).catch(() => null);
+      await cmd(() => { window.__s19bk ||= AD.createBackup({ app: 'Probe', sync: {}, list: 'probe' }); window.__s19bk.open('#sideMore'); }); await auswahl; },
+    () => cmd(() => [...document.querySelectorAll('input[type=file][data-ad-bean="backup"]')].at(-1).dispatchEvent(new Event('cancel')))); }
+
+  // S-24 (seit 5.14.0, APD-149/J-10, R-4.7): ein langes Menü des Stapels rollt beim Wandern mit Pfeil ab mit – der fokussierte Eintrag ist immer ganz
+  // sichtbar (wie openMenu bis 5.13.0). Rot gegen 5.13.0: das Menü des Stapels rollte nicht mit.
+  await t.schritt(p, 'S-24 langes Menü des Stapels', async () => {
+    await cmd(() => AD.presentation.present('menu', Array.from({ length: 40 }, (_, i) => ({ label: `Eintrag ${i + 1}`, act() {} })), { sourceItem: '#sideMore' })); await ohneBewegung(); });
+  const lang = await cmd(() => { const m = document.querySelector('.menu'); return m ? { rollt: m.scrollHeight > m.clientHeight + 1, n: m.querySelectorAll('.mi').length } : { rollt: false, n: 0 }; });
+  fall('S-24', `das Menü ist länger als der Platz (${JSON.stringify(lang)})`, lang.rollt);
+  const unsichtbar = [];
+  for (let i = 1; i < lang.n; i++) {
+    await p.keyboard.press('ArrowDown');
+    const v = await cmd(() => { const m = document.querySelector('.menu'), a = document.activeElement, r = a.getBoundingClientRect(), mr = m.getBoundingClientRect(), oben = mr.top + m.clientTop;
+      return { t: a.textContent.trim(), ok: a.closest('.menu') === m && r.top >= oben - 1 && r.bottom <= oben + m.clientHeight + 1 }; });
+    if (!v.ok) unsichtbar.push(v.t);
+  }
+  fall('S-24', `der fokussierte Eintrag ist immer ganz sichtbar (nicht: ${unsichtbar.slice(0, 4).join(', ')}${unsichtbar.length > 4 ? ` … ${unsichtbar.length} Fälle` : ''})`, !unsichtbar.length);
+  await escape();
 
   // S-17 iPad: navPush mit offenem Menü – zuerst ist der Stapel leer, dann wechselt die Ebene
   await tippe('#adLeiste [data-command="more"]');
