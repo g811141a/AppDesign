@@ -15,13 +15,14 @@
 
 ## Gerade dran
 
-- Reiselogbuch `index.html` über commands/presentation (keine alten Wege), Kopfleiste gleich nach dem Aufbau (Mehr bleibt bei render offen)
-- APD-149/T-1 bis T-15 geschrieben; Breitenlauf der betroffenen Prüfungen des Reiselogbuchs (`alle.mjs --alle --nur …`, Chromium und WebKit) läuft
+- Breitenlauf (2. Versuch nach Neustart der Umgebung) der betroffenen Prüfungen des Reiselogbuchs: `node tests/alle.mjs --alle --nur …` (54 Prüfungen, Chromium und WebKit)
+- im 1. Versuch rot und behoben (ui.js): ablauf-liste-still (Seite beim Schließen per x erst nach dem Neuaufbau frei; Zeile nicht hervorgehoben),
+  ablauf-suche-menue, ablauf-suche-woerter, regeln-ablauf (‚Suchen‘ aus dem Menü des Stapels: Fokus nicht im Suchfeld) – einzeln jetzt grün
 
 ## Nächste Schritte
 
-1. Ergebnis des Breitenlaufs auswerten, Rote beheben
-2. Gegenproben (presentation, pruefseite, schnittstelle:alte-wege), Bericht
+1. Breitenlauf auswerten, Rote beheben
+2. Gegenproben (presentation, pruefseite, schnittstelle, katalog), Bericht
 
 ## Prüfungen mit Ergebnis
 
