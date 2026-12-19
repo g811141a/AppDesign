@@ -1424,9 +1424,14 @@ function createSourcehighlight(root, { sourceItem = '' } = {}) {
       freigeben(item); melde(item, false);
     },
     refresh(r = root) {
-      for (const item of [...gehalten]) if (item instanceof Element && !item.isConnected) {
-        const neu = wiederFinden(item); if (neu && neu !== item) { gehalten.delete(item); gehalten.add(neu); getauscht.set(item, neu); }
-      }
+      // seit 5.15.0 (APD-149/J-13): die wiedergefundene Quelle behält ihren Platz in der Reihenfolge (bis 5.14.0 ans Ende – dann galt z. B. für scrollanchor
+      // eine früher gehaltene Kachel als die zuletzt gehaltene, RLB-132/T-2, wenn der Stapel die Quelle des Menüs schon vorher neu gefunden hatte)
+      const liste = [...gehalten].map(item => {
+        if (!(item instanceof Element) || item.isConnected) return item;
+        const neu = wiederFinden(item); if (!neu || neu === item) return item;
+        getauscht.set(item, neu); return neu;
+      });
+      gehalten.clear(); liste.forEach(item => gehalten.add(item));
       [...gehalten, quelle].forEach(item => { if (item instanceof Element) { if (item.isConnected && (r === document || r.contains(item))) item.classList.add('on'); } else if (item) r.querySelector?.(item)?.classList.add('on'); });
     },
     on(name, fn) { const h = hoerer[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
@@ -4667,7 +4672,7 @@ function createPresentation(root = document.body) {
     try { it.act(); } finally {
       acting = false;
       const m = stack.find(o => o.kind === 'menu'), jetzt = document.activeElement;
-      const woanders = jetzt !== vorher && jetzt !== document.body && !m?.el?.contains(jetzt);
+      const woanders = jetzt !== vorher && jetzt !== document.body && !stack.some(o => PRESENTATION_MENUS.has(o.kind) && o.el?.contains(jetzt));
       if (m) remove(m, 'user', { restoreFocus: !woanders }); else lockOthers();
     }
   }
@@ -4871,6 +4876,27 @@ function createPresentation(root = document.body) {
     on(name, fn) { const s = listeners[name]; return s ? presentationListen(s)(fn) : () => {}; },
   };
   new MutationObserver(() => { if (stack.length) derive(); }).observe(root, { childList: true, subtree: true });
+  // seit 5.15.0 (APD-149/J-13, Designrichtlinie 13 ‚Am oberen Rand kein Klick‘, APD-118/X-1, X-2): im Loch der Ebene (Kopfzeile der Quelle, H-6) schließt
+  // ein Tipp auf die Schaltfläche des Menüs bzw. auf eine freie Stelle der Kopfzeile wie auf der Ebene schon beim Loslassen – am oberen Rand schickt Safari
+  // keinen click; der Klick danach entfällt (klickVerschlucken), sonst öffnete er das Menü wieder. Eine andere Schaltfläche der Kopfzeile öffnet ihr Menü
+  // wie bisher über den Klick (Durchlass)
+  let lochTipp = null;
+  addEventListener('pointerdown', e => {
+    lochTipp = null;
+    const h = stack.find(o => o.kind === 'menu' && !o.legacy && o.layer);
+    const bar = h?.source?.closest('[data-ad-toolbar]');
+    if (!bar || !e.isPrimary || e.button > 0 || !bar.contains(e.target)) return;
+    const k = e.target.closest('button, a, input');
+    if (k && k !== h.source) return;
+    lochTipp = { h, id: e.pointerId, x: e.clientX, y: e.clientY };
+  }, true);
+  addEventListener('pointercancel', () => { lochTipp = null; }, true);
+  addEventListener('pointerup', e => {
+    const t = lochTipp; lochTipp = null;
+    if (!t || t.id !== e.pointerId || !t.h.open || Math.hypot(e.clientX - t.x, e.clientY - t.y) > SCHICHT_WEG) return;
+    klickVerschlucken(e.clientX, e.clientY);
+    remove(t.h, 'user', { restoreFocus: true });
+  }, true);
   floating.add(() => { if (stack.length) derive(true); });   // Drehen, Größe, Tastatur (R-8.1); seit 5.14.0 mit neuer Suche der Quelle (liveAnchor wie openMenu)
   // Fenster: neben das Fenster tippen schließt nicht (wie am iPad und bei Apple – Schließen über x, Escape und Ziehen nach unten). Schließt ui.js
   // es selbst (Häkchen, Ziehen), ist es zu (reason 'user'). Escape geht an das oberste (Grobentwurf 2.2): beim Fenster über shouldDismiss; beim Fenster der
