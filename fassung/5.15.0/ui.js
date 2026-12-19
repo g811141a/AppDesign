@@ -2759,12 +2759,14 @@ document.addEventListener('keydown', e => {
   if (i < 0 || j < 0 || j >= z.length) { e.preventDefault(); focus(z[(j + z.length) % z.length]); }
 });
 msg.addEventListener('close', unlockPage);
+// seit 5.15.0 (APD-149/J-13): Quelle eines Fensters des Stapels als Selektor (sourceItem) – nach dem Schließen wie bei den alten Wegen hervorheben (R-7.3)
+let sheetRevealSel = '';
 dlg.addEventListener('close', () => {
   dlgFest = 0;
   unlockPage();
   if (dlg.open) return;
-  const sel = sourcehighlight.sourceItem;
-  sourcehighlight.sourceItem = '';
+  const sel = sourcehighlight.sourceItem || sheetRevealSel;
+  sourcehighlight.sourceItem = ''; sheetRevealSel = '';
   // R-7.3: nach dem Neuaufbau durch die App die oberste Zeile zurück an ihren Platz, die Zeile aus dem Fenster kurz hervorheben
   // (seit 4.23.2 rollt nichts mehr – auch nach ‹ › nicht)
   requestAnimationFrame(() => { holdAlign(); if (sel) revealRow(sel); });
@@ -4501,7 +4503,7 @@ const presentationEmit = (set, data) => set.forEach(fn => { try { fn(data); } ca
 const presentationListen = set => fn => { if (typeof fn !== 'function') return () => {}; set.add(fn); return () => { set.delete(fn); }; };
 function createPresentation(root = document.body) {
   const stack = [], queue = [], listeners = { change: new Set(), reject: new Set() };
-  let unlock = null, sheetEntry = null, focusTarget = null;
+  let unlock = null, sheetEntry = null, focusTarget = null, acting = false;
   let chosenFrom = null;   // seit 5.15.0: Schaltfläche des Menüs der alten Wege, während act läuft
 
   // Quelle über die Kennung (data-command) bzw. sourceItem – nach jedem Neuaufbau neu gesucht (APD-150)
@@ -4558,6 +4560,7 @@ function createPresentation(root = document.body) {
   // Sperre bei offenem Menü (R-1.4): alles inert außer Menüs, Ebene und der Kopfzeile der Quelle ([data-ad-toolbar]) – Durchlass (H-6, APD-149/J-3, J-5)
   function lockOthers() {
     unlock?.(); unlock = null;
+    if (acting) return;   // seit 5.15.0: während act eines Menüeintrags bleibt die Seite frei (choose)
     const menu = stack.find(h => h.kind === 'menu');
     if (!menu) return;
     const free = [menu.layer, ...stack.filter(h => PRESENTATION_MENUS.has(h.kind)).map(h => h.el)];
@@ -4657,7 +4660,16 @@ function createPresentation(root = document.body) {
     }
     // Auswahl: der Befehl läuft, solange das Menü noch offen ist – ein Fenster, Hinweis oder eine Abfrage daraus schließt es (H-5, reason
     // 'replaced') und übernimmt seine Quelle; zeigt der Befehl nichts, schließt das Menü danach (reason 'user', Fokus zurück).
-    try { it.act(); } finally { const m = stack.find(o => o.kind === 'menu'); if (m) remove(m, 'user', { restoreFocus: true }); }
+    // seit 5.15.0 (APD-149/J-13): während act ist die Seite frei, damit der Befehl den Fokus setzen kann (z. B. ‚Suchen‘ ins Suchfeld, Einträge aus Lieferanten
+    // im Format von openMenu); der Fokus geht danach nur zurück auf die Schaltfläche, wenn act ihn nicht woandershin gesetzt hat
+    unlock?.(); unlock = null; acting = true;
+    const vorher = document.activeElement;
+    try { it.act(); } finally {
+      acting = false;
+      const m = stack.find(o => o.kind === 'menu'), jetzt = document.activeElement;
+      const woanders = jetzt !== vorher && jetzt !== document.body && !m?.el?.contains(jetzt);
+      if (m) remove(m, 'user', { restoreFocus: !woanders }); else lockOthers();
+    }
   }
   // R-4.7: Tasten für das oberste Menü (über den Tastenstapel von ui.js)
   function keys(e) {
@@ -4710,7 +4722,10 @@ function createPresentation(root = document.body) {
     // seit 5.15.0 (APD-149/J-13): die Quelle wird erst beim Zurückgeben gesucht – baut die App in ihrem Hörer dismiss neu auf (z. B. render), bekommt die neue
     // Schaltfläche den Fokus (bis 5.14.0 die beim Schließen gefundene, dann schon ersetzte)
     if ((h.kind === 'sheet' || h.kind === 'alert') && reason !== 'replaced' && !(h.legacy && h.kind === 'sheet')) focusTarget = h;
-    if (h.kind === 'sheet') { sheetEntry = null; if (reason !== 'replaced' && dlg.open && !h.closed) dlg.close('cancel'); }
+    // seit 5.15.0 (APD-149/J-13): schließt der Stapel das Fenster selbst (x, Escape, dismiss der App), gibt er die Seite gleich frei – das close-Ereignis kommt
+    // erst später, die App baut aber schon in ihrem Hörer dismiss neu auf; wie beim Häkchen (und bis 5.14.0 bei dlg.onclose) zuerst Rollstand und oberste Zeile
+    // zurück, dann der Neuaufbau (R-7.3)
+    if (h.kind === 'sheet') { sheetEntry = null; if (reason !== 'replaced' && dlg.open && !h.closed) { dlg.close('cancel'); unlockPage(); } }
     if (h.kind === 'alert' && !h.closed) alert.close();
     releaseSource(h);
     lockOthers();
@@ -4730,6 +4745,7 @@ function createPresentation(root = document.body) {
     h.command = opts.command || '';
     h.find = opts.from ? (f => () => f())(opts.from.find) : sourceFinder(opts.command, opts.sourceItem);
     h.dirty = opts.dirty || null;
+    h.revealSel = typeof opts.sourceItem === 'string' ? opts.sourceItem : '';   // seit 5.15.0: Zeile zum Hervorheben nach dem Schließen (R-7.3)
     h.shouldDismiss = opts.shouldDismiss || (h.dirty ? askDiscard(h) : null);
   }
   // seit 5.15.0 (L-7): neuer Inhalt im offenen Fenster – ohne Gleiten, die Abdunkelung bleibt, der Inhalt beginnt oben (openDialogInner bei offenem Fenster)
@@ -4749,6 +4765,8 @@ function createPresentation(root = document.body) {
   // x, Escape und ⌘. (ui.js drückt dann x) und Ziehen mit Änderungen fragen über shouldDismiss; dlgDirty für das Häkchen (refreshOk) und das zähe Ziehen
   function wireSheet(h) {
     dlgDirty = h.dirty;
+    sheetRevealSel = h.revealSel;
+    endReveal();   // wie bei den alten Wegen (APD-23): eine laufende Hervorhebung endet, sobald das nächste Fenster aufgeht
     const x = dlg.querySelector('#dlgX');
     if (x) x.onclick = () => requestDismiss(h);
   }
