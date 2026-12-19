@@ -1,6 +1,6 @@
 # Zusammenarbeit allgemein
 
-**Version 3.27.0** · Stand 17.12.2026
+**Version 3.28.0** · Stand 19.12.2026
 
 Regeln für die Zusammenarbeit mit Claude bei allen Web-Apps für iPad und iPhone von g811141a. Die Datei liegt im Design-Repo **AppDesign**
 (g811141a/AppDesign); App-Eigenes steht in der `CLAUDE.md` des App-Repos. **Abschnitt 0 ist das Arbeitsmodell** (oben der Kasten ‚Immer‘ und ‚Jede
@@ -58,7 +58,8 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
     einer Datei oder einer Quelle **dieser** Sitzung; sonst ‚weiß ich nicht – ich prüfe es‘; Vermutungen heißen ‚Vermutung‘.
     Prüfung: Selbstkontrolle mit Quelle im Bericht.
 28. **Jede Frage im Fenster:** Jede Frage an den Nutzer kommt ins Auswahlfenster, und jede Antwort, nach der der Nutzer etwas tun
-    soll, endet mit einem (Kasten Punkt 3) – nie ‚Sag Bescheid …‘ oder eine offene Frage im Text; Ausnahme: die Übergabe (Nr. 14). Am
+    soll, endet mit einem (Kasten Punkt 3) – nie ‚Sag Bescheid …‘ oder eine offene Frage im Text; Ausnahme: die Übergabe (Nr. 14). In der Vorarbeit (Nr. 25) sammelt Claude die
+    Fragen und stellt sie gemeinsam. Am
     Ende jeder Frage im Fenster steht ‚(Kontext N)‘ (2.2). Format 2.1. Prüfung: Selbstkontrolle.
 29. **Regeln nur mit Genehmigung:** Claude löscht, ändert oder ergänzt keine Regel – Zusammenarbeit, Designrichtlinien mit
     Regelkatalog, App-Richtlinien, `CLAUDE.md` – ohne dein ausdrückliches ‚Ja‘ zum Wortlaut. Alter und neuer Text stehen in der Datei (Kasten Punkt 4) und im Chat, danach das Fenster mit ‚Ja/Nein‘ (2.1). Das gilt auch für Korrekturen und Zusammenfassungen (Nr. 3).
@@ -143,7 +144,8 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
     übernehmen?‘ und die Priorität – mit Empfehlung. Wünsche, Fragen und Usertests trägt Claude sofort ein und erinnert an Offenes
     (2.4). Prüfung: Selbstkontrolle; Kopfzeile `veroeffentlichen.mjs` (vorbereiten), Themennummern `checkSchema`.
 25. **Ablauf einer Änderung:** nachfragen, bis alles geklärt ist → **Möglichkeiten der Umsetzung** – bei einem einfachen Einbau eine
-    oder zwei, sonst drei –, je mit dem, was sie kann, wie sie eingebaut wird (neue Funktionen **vorrangig als AD-Bean**, R-1.13), wie
+    oder zwei, sonst drei –, je mit dem, was sie kann, wie sie eingebaut wird (neue Funktionen **vorrangig als AD-Bean**, R-1.13; vorher sieht Claude im Bean-Katalog nach, ob eine vorhandene Bean und ihre
+    Vorführung den Fall schon lösen – dann empfiehlt Claude diesen Weg, statt einen neuen zu bauen), wie
     viele neue Testfälle (automatisch) dazukommen und wie viel länger der volle Prüflauf damit dauert (Schätzung), die Empfehlung zuerst.
     **Kleines Thema in einem Fenster:** Bei einem Umzug ohne neues Verhalten oder einem einfachen Einbau stehen Möglichkeiten (mit Empfehlung),
     Testfall-Liste, Wortlaut (Nr. 29) und Bau-Frage (Nr. 21) in **einer** Datei und **einem** Fenster mit je einer Frage; der Wortlaut gilt für die
@@ -152,7 +154,14 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
     (Nr. 4) → bei allgemein: welche AD-Bean – eine bestehende mit neuer Eigenschaft oder eine neue mit Kennung (R-1.13); das steht
     im Muster und in der Bau-Frage → in ‚0. Nächste Version‘ eintragen, nicht ohne Bau-Frage bauen (Fehler aus dem Testen als
     Korrekturversion nach Nr. 8) → bauen nur nach Nr. 8 und 21. Nur ändern, was besprochen wurde; Auffälliges nennen statt eigenmächtig ändern (offensichtliche Fehler beheben und
-    ausdrücklich erwähnen). Prüfung: Selbstkontrolle; ändert eine AppDesign-Version `ui.js` oder `design.css`, nennt ihr
+    ausdrücklich erwähnen). **Vorarbeit:** Ordnet der Nutzer sie an (Starttext oder Fenster), bereitet Claude die offenen Themen des Backlogs
+    der Reihe nach vor, ohne Zwischenfenster: zuerst die, die ohne Gestaltungs- oder Geräteentscheidung auskommen (Befund, Werkzeuge, Prüfungen),
+    danach die übrigen, jeweils nach Priorität. Je Thema entsteht eine Entscheidungsvorlage `arbeit/<Thema> <Chatnummer> Entscheidungsvorlage.md`:
+    Befund mit Quellen, Blick in den Bean-Katalog, Apple-Abgleich, Möglichkeiten mit Empfehlung; bei einem kleinen Thema dazu Testfall-Liste,
+    Wortlaut-Entwurf und Bau-Frage. Ein Thema, das auf einem noch nicht gebauten aufbaut, bekommt nur Befund und Möglichkeiten. Die Entscheidungen
+    legt Claude gesammelt vor – eine Datei mit allen Vorlagen, dann ein Fenster (bis 4 Fragen; bei mehr als 4 Fragen die Antwortzeile, 2.1) –, sobald die selbständigen
+    Themen vorbereitet sind, vor jeder Übergabe und sofort, wenn eine Bau-Frage einen offenen Usertest behebt (Nr. 22). Bauen, Wortlaut und Regeln
+    bleiben bei Nr. 21 und 29; die Bau-Fragen bündelt Claude nach Nr. 8. Prüfung: Selbstkontrolle; ändert eine AppDesign-Version `ui.js` oder `design.css`, nennt ihr
     CHANGELOG-Eintrag je Thema (fetter Absatz) eine Zeile ‚AD-Bean: `<kennung>` (neu | neue Eigenschaft …)‘ oder ‚AD-Bean: keine,
     weil …‘ – sonst bricht `veroeffentlichen.mjs` (`los`) vor dem Prüflauf ab (Selbsttest).
 
@@ -181,14 +190,16 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
 
 **E. Sitzungen und Übergabe**
 
-12. **Ein Thema je Sitzung.** Lange Sitzungen werden langsam und automatisch zusammengefasst – dabei gehen Einzelheiten
+12. **Ein Thema je Sitzung** – in der Vorarbeit (Nr. 25) mehrere nacheinander bis zur Arbeitsgrenze (Nr. 13). Lange Sitzungen werden langsam und automatisch zusammengefasst – dabei gehen Einzelheiten
     verloren. Prüfung: Selbstkontrolle.
 13. **Übergabe nach dem Thema:** Eine Sitzung arbeitet ihr Thema bis zum Ende (Version veröffentlicht und Bericht gegeben bzw. Entscheidung
-    eingetragen); ist es abgeschlossen, schlägt Claude die Übergabe vor. Vorher übergibt Claude **ohne Rückfrage** nur, wenn die Sitzung
-    zusammengefasst wurde oder der Kontext etwa **500.000 Token** erreicht hat (beides meldet `messung.mjs` mit ‚⚠ Übergabe fällig‘) – dann
-    nach dem laufenden Schritt, nie mitten in einem Bau oder Prüflauf: Übergabe schreiben (Nr. 14) und die neue Sitzung selbst starten (2.5).
+    eingetragen); ist es abgeschlossen, schlägt Claude die Übergabe vor – in der Vorarbeit (Nr. 25) übergibt Claude dann selbst. Vorher übergibt Claude
+    **ohne Rückfrage**, wenn die Sitzung zusammengefasst wurde oder der Kontext die **Arbeitsgrenze** erreicht hat: etwa 90 % der
+    Autocompact-Schwelle (`get_session`, sonst aus der Umgebung), höchstens 500.000 Token (beides meldet `messung.mjs` mit ‚⚠ Übergabe fällig‘).
+    Würde der nächste Schritt (z. B. eine Schnittstelle mit viel Lesearbeit oder `los`) die Arbeitsgrenze voraussichtlich überschreiten, übergibt
+    Claude vor diesem Schritt. Immer nach dem laufenden Schritt, nie mitten in einem Bau oder Prüflauf: Übergabe schreiben (Nr. 14) und die neue Sitzung selbst starten (2.5).
     Eine offene Frage an den Nutzer (z. B. Rückmeldung zu Usertests) geht mit in die Übergabe und wird in der neuen Sitzung gestellt.
-    Prüfung: Selbstkontrolle anhand von `messung.mjs`.
+    Prüfung: Selbstkontrolle anhand von `messung.mjs` und `get_session`.
 14. **Übergabe** sofort nach `UEBERGABE.md` im Repo AppDesign schreiben und veröffentlichen, mit Starttext (2.5); am Ende der
     Antwort fett **‚Die Sitzung (Chat) ist damit beendet!‘**. Prüfung: Selbstkontrolle.
 15. **Beginn einer Sitzung:** lesen – `UEBERGABE.md`, **diese ganze Datei** (einmal je Sitzung), die Überschriften der
@@ -298,8 +309,8 @@ Prüfung: Selbstkontrolle; Namen der AD-Beans `checkBeans` (R-1.13).
   unmittelbar vor jedem Fenster, nie geschätzt – und setzt ihn als ‚(Kontext N)‘ ans Ende jeder Frage im Fenster (Kasten Punkt 5);
   meldet das Werkzeug einen Fehler, steht der Fehler statt der Zahl da. Die Zeitzeile des Werkzeugs und die Uhrzeitzeile stehen nicht
   in der Antwort.
-- **Kontext:** Größe der Sitzung = Eingabe + Zwischenspeicher + geschrieben des letzten eigenen Modell-Aufrufs. Ab 500.000 oder
-  nach einer automatischen Zusammenfassung hängt das Werkzeug ‚⚠ Übergabe fällig‘ an; dann übergibt Claude nach dem laufenden
+- **Kontext:** Größe der Sitzung = Eingabe + Zwischenspeicher + geschrieben des letzten eigenen Modell-Aufrufs. Ab der Arbeitsgrenze
+  (0 Nr. 13) oder nach einer automatischen Zusammenfassung hängt das Werkzeug ‚⚠ Übergabe fällig‘ an; dann übergibt Claude nach dem laufenden
   Schritt von selbst (0 Nr. 13). Läuft der letzte Aufruf mit einem anderen Modell als die Sitzung eingestellt hat (Rückfall bei hoher Last,
   `model_fallback`), hängt es ‚⚠ Modell …‘ an (2.5).
 - Prüfung: `tests/messung.mjs` (Gegenprobe `--gegenprobe`).
@@ -395,7 +406,9 @@ Elternnummer.
   App-Repos holt die neue Sitzung selbst dazu (`add_repo`), der Starttext ist ihre erste Nachricht. Scheitert das Starten, öffnet
   der Nutzer einen neuen Chat in derselben Umgebung und fügt den Starttext ein. **Name** `<App> <Chatnummer> – <Thema>` mit
   vierstelliger, aufsteigender Nummer (z. B. ‚Reiselogbuch 0001 – AppDesign 4.12.0‘); jede Sitzung, die die nächste startet,
-  erhöht die Nummer um 1, die nächste steht in `UEBERGABE.md`; Claude nennt dem Nutzer den Namen.
+  erhöht die Nummer um 1, die nächste steht in `UEBERGABE.md`; Claude nennt dem Nutzer den Namen. Die Kette selbst gestarteter Sitzungen ist
+  begrenzt (`lineage` in `get_session`: `depth` und `limit`); bei der letzten möglichen Sitzung sagt Claude es im Lagebild, und ist das Limit
+  erreicht, schreibt Claude die Übergabe und bittet den Nutzer, einen neuen Chat mit dem Starttext zu öffnen.
 - **Aufwand:** `create_session` übernimmt ihn nicht von selbst – Claude gibt ihn mit (`effort`). Die Umgebungsvariable
   `CLAUDE_CODE_EFFORT_LEVEL` bleibt ungesetzt: Sie übergeht die Einstellung im Chat.
 - **Lagebild prüft Modell und Aufwand:** Modell und eingestellten Aufwand mit `get_session` (`session_context.model`,
