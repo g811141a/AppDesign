@@ -15,17 +15,13 @@
 
 ## Gerade dran
 
-- Reiselogbuch `index.html` umgebaut (commands/presentation, keine alten Wege mehr; Zwischenstand gesichert, Prüfungen laufen noch)
-- Prüfungen T-1 ff. geschrieben: RLB `ablauf-markierung-menues` (T-1–T-4, T-6, T-8, T-9, T-13, T-14), `ablauf-abgleich` (T-5),
-  `ablauf-fenster` (T-10–T-12); AppDesign `tests/ablauf.mjs` (T-7)
-- `v5/ui.js`: Fokus nach dem Schließen sucht die Quelle erst beim Zurückgeben (App baut in dismiss neu auf)
-- offen: Mehr-Menü schloss bei render() (iPad hoch) – Kopfleiste jetzt gleich nach dem Aufbau gefüllt; neu prüfen
+- Reiselogbuch `index.html` über commands/presentation (keine alten Wege), Kopfleiste gleich nach dem Aufbau (Mehr bleibt bei render offen)
+- T-1 bis T-15 geschrieben; Breitenlauf der betroffenen Prüfungen des Reiselogbuchs (`alle.mjs --alle --nur …`, Chromium und WebKit) läuft
 
 ## Nächste Schritte
 
-1. ablauf-markierung-menues neu (S-20, E-7, S-21), T-1 rot gegen 3.71.0 (Worktree /home/user/rlb-371), T9_SOLL eintragen
-2. ablauf-fenster, ablauf-abgleich, bausteine-pruefseite (messung), schnittstelle-regeln (T-15), doku-regeln, weitere Prüfungen mit Menüs/Fenstern – Chromium und WebKit
-3. Gegenproben, Bericht
+1. Ergebnis des Breitenlaufs auswerten, Rote beheben
+2. Gegenproben (presentation, pruefseite, schnittstelle:alte-wege), Bericht
 
 ## Prüfungen mit Ergebnis
 
@@ -33,3 +29,7 @@
 - T-17 `node tests/messung.mjs`: gegen 5.14.0 rot (Export arbeitsgrenze fehlt, rc 1); jetzt grün; Gegenprobe `--gegenprobe` rot (3 Fehler, rc 0), `--gegenprobe arbeitsgrenze` rot (T-17, rc 0)
 - S-26 bis S-34 gegen 5.14.0 (nur Block S-26–S-34): 67 Fehler, alle Fälle rot außer Teile ‚ohne Untertitel‘ in S-26
 - S-26 bis S-34 `PRUEF_TEIL=presentation node tests/bean-katalog.mjs` (im Reiselogbuch): Chromium alles in Ordnung, WebKit alles in Ordnung
+- T-1 bis T-4, T-8 (`ablauf-markierung-menues`): gegen 3.71.0 rot (7 Fehler mit T-9 ohne Soll); jetzt Chromium und WebKit alles in Ordnung (T-9 mit T9_SOLL aus 3.71.0 gleich)
+- T-5 (`ablauf-abgleich`), T-10 bis T-12 (`ablauf-fenster`): Chromium und WebKit alles in Ordnung
+- T-7 (`bausteine-pruefseite` Teil messung): gegen 5.14.0 rot (3 Ansichten); jetzt Chromium und WebKit alles in Ordnung
+- T-15 (`schnittstelle-regeln`): gegen 3.71.0 rot (8 alte Wege); jetzt grün; Gegenprobe `PRUEF_GEGENPROBE=schnittstelle:alte-wege` rot
