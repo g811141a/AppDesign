@@ -3,6 +3,38 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.14.0 – 19.12.2026
+
+AppDesign 5.14.0 · Designrichtlinie allgemein 5.14.0 · Zusammenarbeit allgemein 3.27.0 · Reiselogbuch 3.71.0 (Fassung 5.14.0)
+
+APD-149 Schritt 1: ein Stapel für alles. Möglichkeit c (APD-149/J-10), Testfall-Liste APD-149/S-19 bis S-25, Wortlaut und Bau-Frage mit Ja, Vorprüfungen b knapp
+(19.12.2026, Sitzung AppDesign 0049, im Fenster – `arbeit/APD-149 0049 Möglichkeiten.md`, `arbeit/APD-149 0049 Testfall-Liste Wortlaut Bau-Frage.md`); Nachtrag zum Wortlaut
+(Zeile `alert`) nach dem Bau freigegeben (19.12.2026, Sitzung AppDesign 0049, im Fenster). Umgesetzt durch einen Hilfsagenten (Stand `arbeit/APD-149 0049 Stand Hilfsagenten.md`),
+Texte in der Hauptsitzung.
+
+**APD-149 Schritt 1 – die alten Wege von `ui.js` über die AD-Bean `presentation`**
+
+- **`v5/ui.js`:** `openMenu` (mit Untermenü), `confirmPop`/`choosePop`, `openDialog`, `alert.showModal`/`inform`, die Dateiauswahl der AD-Bean `backup` (`open`, `create`)
+  und das Wischen in `recentlydeleted` legen ihren Eintrag auf `AD.presentation`. Getönt und freigegeben wird nur noch im Stapel (bis 5.13.0 an 15 Stellen von Hand);
+  die alten Abläufe heißen innen `choosePopInner`, `openDialogInner` und `alert[OHNE_STAPEL]`. Namen, Signaturen und Rückgabewerte der Schnittstelle bleiben.
+- **Neu im Stapel** (bisher nur in `openMenu`): langes Drücken auf die Versionszeile → ‚Messung starten‘ (R-1.6), Kontextmenü nach dem Loslassen neu ausrichten (R-4.2),
+  Mitrollen eines langen Menüs mit den Pfeiltasten (R-4.7), Schalter im Untermenü, die Quelle nach einem Neuaufbau neu suchen.
+- **APD-150 gelöst:** nach einem Neuaufbau bei offenem Menü trägt die neue Schaltfläche `aria-expanded="true"` und das gekippte Mehr-Icon (R-1.8, R-4.1).
+- **Fund, mit behoben:** eine Quelle, die zwei Einträge halten (Dateiauswahl und Abfrage beim Backup laden), bleibt getönt, bis der letzte schließt – bis 5.13.0 ging die Tönung
+  bei der Abfrage verloren (R-3.3).
+- **Neue Option** `sourceItem` für `AD.inform` und `AD.alert.showModal` (Quelle der Meldung); keine neuen Namen, `v5/schnittstelle.json` unverändert.
+- **Prüfungen:** `tests/presentation.mjs` mit APD-149/S-19 (jeder alte Weg legt genau einen Eintrag auf den Stapel) und S-24 (Mitrollen), Gegenprobe `presentation:alte-wege`
+  (APD-149/S-25, auch mit der App-Prüfung `ablauf-markierung-menues`); `tests/lauf.mjs` startet bei einer Gegenprobe aus `presentation` auch die App-Prüfung; `tests/pruefseite.mjs` –
+  Stelle der Gegenprobe `menue:menueWaechstNicht` im Stapel. Vorprüfung knapp: APD-149/S-19, S-20 und S-24 rot gegen 5.13.0/3.70.0 in Chromium. Testfall-Liste mit Prüfung je Fall:
+  `arbeit/APD-149 0049 Testfall-Liste Wortlaut Bau-Frage.md`.
+- **Katalog:** `katalog/presentation.js` und `katalog/alert.js` mit dem Stand 5.14.0.
+- **Designrichtlinie allgemein 5.14.0:** Liste der AD-Beans (15), Zeile `presentation` (die alten Wege legen ihren Eintrag auf den Stapel, getönt wird nur dort) und Zeile `alert`
+  (Option `sourceItem`).
+- AD-Bean: `presentation` (neue Eigenschaft: trägt die alten Wege von `ui.js`), `alert` (neue Option `sourceItem`)
+
+**Hinweis zu 5.13.0, Zeile APD-135/T-35:** ‚das Menü bleibt offen‘ gilt nur für den Schalter ‚Glas‘. Eine Wahl im Untermenü ‚Darstellung‘ schließt das Menü – wie seit 4.43.0
+und wie bei Apple (`UIMenuElement.Attributes` ohne `keepsMenuPresented`); Rückmeldung P-141/1 (Sitzung AppDesign 0048).
+
 ## 5.13.0 – 18.12.2026
 
 AppDesign 5.13.0 · Designrichtlinie allgemein 5.13.0 · Zusammenarbeit allgemein 3.27.0 · Reiselogbuch 3.70.0 (Fassung 5.13.0)
