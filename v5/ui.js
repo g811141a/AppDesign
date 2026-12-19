@@ -4482,7 +4482,11 @@ function nachTastatur(fn) {
 // ein Fenster (H-3), Hinweisfenster in einer Warteschlange (H-4), Menü schließt vor Fenster und Hinweis daraus (H-5), Durchlass (H-6, APD-149/J-3),
 // nur eine laufende Aktion (H-8), shouldDismiss vor jedem Schließen durch den Nutzer – Escape, Ziehen nach unten, x (H-9).
 // Die Navigation (Ebenen mit ‹, navPush/navPop) ist kein Eintrag im Stapel; vor jedem Ebenenwechsel leert sie ihn (APD-149/J-7, S-17).
-// ui.js legt die eine Bean für die Seite an (AD.presentation). Prüfung: tests/presentation.mjs (APD-149/S-1 bis S-18, L-1 bis L-4).
+// ui.js legt die eine Bean für die Seite an (AD.presentation). Prüfung: tests/presentation.mjs (APD-149/S-1 bis S-19, S-24, L-1 bis L-4).
+// Seit 5.14.0 (APD-149/J-10): auch die alten Wege – openMenu, openDialog, confirmPop, choosePop, inform (alert.showModal des Hinweisfensters der Seite) und die
+// Dateiauswahl und das Teilen der AD-Bean backup – legen ihren Eintrag auf diesen Stapel (Kennzeichen ALTER_WEG, h.legacy); getönt und freigegeben
+// (sourcehighlight hold/release) wird nur hier. Dazu kamen die Teile, die bis 5.13.0 nur openMenu hatte: Versionszeile mit langem Drücken (R-1.6), Kontextmenü
+// nach dem Loslassen neu ausrichten (R-4.2), langes Menü rollt mit den Pfeiltasten mit (R-4.7), Schalter auch im Untermenü, neue Suche der Quelle beim Drehen.
 const PRESENTATION_KINDS = ['sheet', 'alert', 'menu', 'submenu', 'popover', 'activity'];
 const PRESENTATION_MENUS = new Set(['menu', 'submenu']), PRESENTATION_EXPANDS = new Set(['menu', 'submenu', 'popover']);
 const presentationEmit = (set, data) => set.forEach(fn => { try { fn(data); } catch (e) { console.error(e); } });
@@ -4521,8 +4525,11 @@ function createPresentation(root = document.body) {
     lockOthers();
     layout(h => all || !h.legacy || moved.has(h) || moved.has(h.parent));
   }
+  // seit 5.14.0 (APD-149/J-10): die Quelle eines Fensters der alten Wege (openDialog) tönt sourcehighlight.sourceItem – die App wählt sie dort, wie bis 5.13.0;
+  // der Stapel hält sie nicht zusätzlich (sonst zählte sie in heldItems als Quelle eines Menüs bzw. einer Sprechblase, z. B. für scrollanchor beim Drehen)
+  const holds = h => !(h.legacy && h.kind === 'sheet');
   function highlightSource(h, el) {
-    sourcehighlight.hold(el);
+    if (holds(h)) sourcehighlight.hold(el);
     el.dataset.adPresentationSource = '';
     if (PRESENTATION_MENUS.has(h.kind)) el.setAttribute('aria-haspopup', 'menu');   // R-1.8: auch eine Kachel mit Kontextmenü sagt ‚öffnet Menü‘
     if (expands(h)) el.setAttribute('aria-expanded', 'true');
@@ -4531,8 +4538,8 @@ function createPresentation(root = document.body) {
   function releaseSource(h) {
     const el = h.source; if (!el) return;
     // seit 5.14.0 (APD-149/J-10): hält ein anderer Eintrag dieselbe Quelle (z. B. die Abfrage beim Backup laden über der laufenden Aktion), bleibt sie getönt
-    if (stack.some(o => o !== h && o.source === el)) return;
-    sourcehighlight.release(el);
+    if (stack.some(o => o !== h && o.source === el && holds(o))) return;
+    if (holds(h)) sourcehighlight.release(el);
     if (expands(h)) el.setAttribute('aria-expanded', 'false');
     if (h.kind === 'menu') toggleMore(el, false);
   }

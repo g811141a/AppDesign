@@ -20,15 +20,18 @@
 3. Reiselogbuch `index.html`: `outputSource` nennt nur die Quelle, `AD.inform(…, { sourceItem })` statt hold/release.
 4. Grün in Chromium: bean-katalog Teil presentation (S-1 bis S-19, S-24, L-1 bis L-4) 1 min 46 s; ablauf-markierung-menues (mit S-20) 58 s.
 
+5. S-21, S-22 (`ablauf-markierung-menues.mjs`) und S-23 (`ablauf-smiley-leiste.mjs`) geschrieben, grün in Chromium (80 s bzw. 131 s).
+6. S-25: Gegenprobe `presentation:alte-wege` (presentation.mjs, lauf.mjs prüft dazu `ablauf-markierung-menues`) – rot wie verlangt:
+   bean-katalog mit den S-19-Meldungen (106 s), ablauf-markierung-menues mit den S-20-Meldungen zu aria-expanded (80 s).
+7. Doku: Liste 15 (Zeile presentation wörtlich, alert mit `sourceItem`), Katalog alert.js und presentation.js, tests/README.md beider Repos.
+8. Nachtrag ui.js: die Quelle eines Fensters der alten Wege (openDialog) hält der Stapel nicht zusätzlich (sie tönt wie bis 5.13.0
+   `sourcehighlight.sourceItem`; sonst stünde sie in `heldItems`, das scrollanchor für Menü-Kacheln liest). Danach grün in Chromium:
+   bean-katalog Teil presentation 106 s, ablauf-markierung-menues 79 s, ablauf-seitenleiste-drehen 162 s, ablauf-smiley-leiste 131 s,
+   ablauf-zuletzt-geloescht 158 s, hig 399 s.
+
 ## Gerade dran
 
-S-21 bis S-23 (App-Prüfungen auf Gleichheit), dann S-25 Gegenprobe `alte-wege`, Doku.
-
-## Nächste Schritte
-
-- S-21, S-22 in `ablauf-markierung-menues.mjs`, S-23 in `ablauf-smiley-leiste.mjs`.
-- S-25: `GEGENPROBEN_PRESENTATION['alte-wege']` mit App-Prüfung, lauf.mjs.
-- Doku: Liste 15 (presentation, alert), Katalog alert.js, tests/README.md beider Repos.
+Schlussbericht an die Hauptsitzung. WebKit nicht gelaufen (kommt mit `los`).
 
 ## Auffällig
 
