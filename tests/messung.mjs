@@ -3,7 +3,7 @@
 // mit künstlichen Sitzungsdaten in einem Ordner auf Zeit. Aufruf: node tests/messung.mjs (braucht kein Playwright).
 // Gegenprobe: node tests/messung.mjs --gegenprobe – zählt jede Zeile einzeln (Fund 2) und muss rot werden.
 // Seit 5.15.0 (APD-179, APD-149/T-17): Arbeitsgrenze = 90 % der Autocompact-Schwelle (Fenster × CLAUDE_AUTOCOMPACT_PCT_OVERRIDE / 100), höchstens 500.000;
-// ohne Angaben 500.000. Gegenprobe: node tests/messung.mjs --gegenprobe arbeitsgrenze – das Werkzeug bekommt die Umgebung nicht (fest 500.000) und T-17
+// ohne Angaben 500.000. Gegenprobe: node tests/messung.mjs --gegenprobe arbeitsgrenze – das Werkzeug bekommt die Umgebung nicht (fest 500.000) und APD-149/T-17
 // muss rot werden.
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, utimesSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -161,6 +161,6 @@ rmSync(dir, { recursive: true, force: true });
 for (const f of fehler) console.log('✗ ' + f);
 const gp = gpFall === null ? '' : ` (Gegenprobe${gpFall ? ' ' + gpFall : ''})`;
 console.log(fehler.length ? `messung${gp}: ${fehler.length} Fehler` : `messung${gp}: alles in Ordnung`);
-// Gegenprobe: rot heißt bestanden; beim Fall arbeitsgrenze muss T-17 rot sein (seit 5.15.0, APD-179)
+// Gegenprobe: rot heißt bestanden; beim Fall arbeitsgrenze muss APD-149/T-17 rot sein (seit 5.15.0, APD-179)
 const rot = gpGrenze ? fehler.some(f => f.startsWith('APD-149/T-17')) : fehler.length > 0;
 process.exit(gpFall !== null ? (rot ? 0 : 1) : (fehler.length ? 1 : 0));

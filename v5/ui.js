@@ -1923,7 +1923,7 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
       inform('Abgleichbericht', shareResultText('print', name + '.pdf'));
       setTimeout(() => window.print(), 50);
     };
-    // seit 5.15.0 (APD-149/J-13, T-5): Teilen ist eine laufende Aktion auf dem Stapel – das Teilen-Menü geht direkt im Antippen auf, ‚Teilen‘ bleibt blau,
+    // seit 5.15.0 (APD-149/J-13, APD-149/T-5): Teilen ist eine laufende Aktion auf dem Stapel – das Teilen-Menü geht direkt im Antippen auf, ‚Teilen‘ bleibt blau,
     // bis die Meldung zu ist (bis 5.14.0 ohne Tönung)
     dlg.querySelector('#repShare').onclick = () => {
       const sharing = shareFiles([{ name: name + '.html', type: 'html', content: `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(name)}</title><style>body { margin: 24px; background: #fff; }</style></head><body>${html}</body></html>` }]);
@@ -5107,7 +5107,7 @@ function measureMenuItems(opt) {
   if (!measurement && !measureAllowed) return [{ messPlatz: opt }];
   if (!measurement) return [{ icon: 'activity', label: 'Messung starten', sub: 'Für Claude: Bewegungen aufzeichnen', act: () => measureStart(opt) }];
   const s = Math.round((performance.now() - measurement.start) / 1000), n = measurement.zeilen.length - 2;
-  // seit 5.15.0 (APD-149/J-13, T-7): beenden und teilen ist eine laufende Aktion auf dem Stapel (Art activity) – das Teilen-Menü geht direkt im Antippen auf,
+  // seit 5.15.0 (APD-149/J-13, APD-149/T-7): beenden und teilen ist eine laufende Aktion auf dem Stapel (Art activity) – das Teilen-Menü geht direkt im Antippen auf,
   // die Schaltfläche des Menüs (‚…‘) bleibt blau bis zum Ende; aus einem Menü des Stapels übernimmt sie dessen Quelle (H-5)
   const share = () => { const sharing = messTeilen(); presentation.present('activity', () => sharing, { sourceItem: presentation[CHOSEN_FROM], [ALTER_WEG]: true }); return sharing; };
   return [{ icon: 'circle-stop', label: 'Messung beenden und teilen', act: share,
