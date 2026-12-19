@@ -11,9 +11,10 @@ Aufbau und Regeln wie in `README - Zusammenarbeit allgemein.md`, 0 Nr. 24 und 2.
 
 | Nr. | Prio | Thema | bereit seit |
 |---|---|---|---|
+| APD-179 | 1 | **Vorarbeit und selbständige Übergabe (Zusammenarbeit 0 Nr. 12, 13, 25, 28, 2.2, 2.5)** – Claude bereitet in der Vorarbeit die offenen Themen ohne Zwischenfenster vor (zuerst die ohne Gestaltungs- oder Geräteentscheidung), je Thema eine Entscheidungsvorlage, die Entscheidungen gesammelt; Übergabe ohne Rückfrage an der Arbeitsgrenze (etwa 90 % der Autocompact-Schwelle, höchstens 500.000) und vor einem Schritt, der sie überschreiten würde; Grenze der Sitzungskette (`lineage`). Dazu `messung.mjs`: Arbeitsgrenze statt fest 500.000 (`tests/messung.mjs` mit Gegenprobe). Anlass: Frage des Nutzers, alle APD-Themen bis zur Bau-Frage selbständig vorzubereiten. Wortlaut freigegeben im Fenster (19.12.2026, Sitzung AppDesign 0051) – `arbeit/APD-179 0051 Wortlaut Vorarbeit und Übergabe.md`; allgemein (Regel, Werkzeug) | 19.12.2026 |
 | APD-177 | 2 | **Zusammenarbeit 0 Nr. 25: vor den Möglichkeiten im Bean-Katalog nachsehen** – ob eine vorhandene AD-Bean und ihre Vorführung den Fall schon lösen; dann diesen Weg empfehlen statt eines neuen. Anlass: P-142/4 (RLB-137), erste Empfehlung war ein dritter Weg neben der Stapel-Bean. Wortlaut freigegeben im Fenster (19.12.2026, Sitzung AppDesign 0050) – `arbeit/APD-177 0050 Wortlaut Zusammenarbeit 0 Nr. 25.md`; allgemein (Regel) | 19.12.2026 |
 
-1 Punkt bereit.
+2 Punkte bereit.
 
 ## 1. Auf iPad und iPhone prüfen
 
