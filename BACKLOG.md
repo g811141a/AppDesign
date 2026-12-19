@@ -11,9 +11,9 @@ Aufbau und Regeln wie in `README - Zusammenarbeit allgemein.md`, 0 Nr. 24 und 2.
 
 | Nr. | Prio | Thema | bereit seit |
 |---|---|---|---|
-| – | – | – | – |
+| APD-177 | 2 | **Zusammenarbeit 0 Nr. 25: vor den Möglichkeiten im Bean-Katalog nachsehen** – ob eine vorhandene AD-Bean und ihre Vorführung den Fall schon lösen; dann diesen Weg empfehlen statt eines neuen. Anlass: P-142/4 (RLB-137), erste Empfehlung war ein dritter Weg neben der Stapel-Bean. Wortlaut freigegeben im Fenster (19.12.2026, Sitzung AppDesign 0050) – `arbeit/APD-177 0050 Wortlaut Zusammenarbeit 0 Nr. 25.md`; allgemein (Regel) | 19.12.2026 |
 
-Keine Punkte bereit.
+1 Punkt bereit.
 
 ## 1. Auf iPad und iPhone prüfen
 
