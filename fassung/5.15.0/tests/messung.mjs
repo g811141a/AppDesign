@@ -2,12 +2,16 @@
 // APD-20, arbeit/APD-20 Testfall-Liste.md APD-20/H-1 bis APD-20/H-12; seit 4.59.2 APD-130/W-5 eingestelltes Modell)
 // mit künstlichen Sitzungsdaten in einem Ordner auf Zeit. Aufruf: node tests/messung.mjs (braucht kein Playwright).
 // Gegenprobe: node tests/messung.mjs --gegenprobe – zählt jede Zeile einzeln (Fund 2) und muss rot werden.
+// Seit 5.15.0 (APD-179, APD-149/T-17): Arbeitsgrenze = 90 % der Autocompact-Schwelle (Fenster × CLAUDE_AUTOCOMPACT_PCT_OVERRIDE / 100), höchstens 500.000;
+// ohne Angaben 500.000. Gegenprobe: node tests/messung.mjs --gegenprobe arbeitsgrenze – das Werkzeug bekommt die Umgebung nicht (fest 500.000) und T-17
+// muss rot werden.
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, utimesSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { messe, zeile, dauer, zahl, sitzungsdatei, hauptprogramm, GRENZE } from '../werkzeug/messung.mjs';
+import { messe, zeile, dauer, zahl, sitzungsdatei, hauptprogramm, GRENZE, arbeitsgrenze, fensterAus } from '../werkzeug/messung.mjs';
 
-const gegenprobe = process.argv.includes('--gegenprobe');
+const gpi = process.argv.indexOf('--gegenprobe'), gpFall = gpi >= 0 ? process.argv[gpi + 1] || '' : null;
+const gegenprobe = gpFall === '', gpGrenze = gpFall === 'arbeitsgrenze';   // seit 5.15.0 (APD-179): Fall arbeitsgrenze
 const fehler = [], pruefe = (ok, text) => { if (!ok) fehler.push(text); };
 const T = s => new Date(Date.parse('2026-10-16T10:00:00Z') + s * 1000).toISOString();
 let n = 0;
@@ -128,7 +132,35 @@ pruefe(rc === 0 && out.includes(`${neu} neu · 5.507 aus Zwischenspeicher · 600
 [rc, out] = mitschreiben(() => hauptprogramm(['--datei', join(dir, '-home-user-AppDesign/abc.jsonl'), '--jetzt', T(9)], {}));
 pruefe(rc === 0 && /⏱ 00:09 · Token vorige Antwort: –/.test(out), `APD-12/M-3 Start durch andere Sitzung\n${out}`);
 
+// APD-149/T-17 (seit 5.15.0, APD-179): Arbeitsgrenze statt fest 500.000 – 90 % der Autocompact-Schwelle, höchstens 500.000; ohne Angaben 500.000
+pruefe(arbeitsgrenze({ fenster: 400000, prozent: 92 }) === 331200, `APD-149/T-17 Fenster 400.000, 92 %: Arbeitsgrenze 331.200 (ist ${arbeitsgrenze({ fenster: 400000, prozent: 92 })})`);
+pruefe(arbeitsgrenze({ fenster: 1000000, prozent: 92 }) === 500000, 'APD-149/T-17 Fenster 1.000.000, 92 %: höchstens 500.000');
+pruefe(arbeitsgrenze({ fenster: 200000, prozent: '80' }) === 144000, 'APD-149/T-17 Fenster 200.000, 80 % (Text aus der Umgebung): 144.000');
+pruefe(arbeitsgrenze({}) === 500000 && arbeitsgrenze({ fenster: 400000 }) === 500000 && arbeitsgrenze({ prozent: 92 }) === 500000 && arbeitsgrenze({ fenster: 400000, prozent: 'x' }) === 500000,
+  'APD-149/T-17 ohne Fenster bzw. Prozent: 500.000');
+// Fenster aus der Sitzungsdatei: Ergebnis von get_session (Text mit maskierten Anführungszeichen), sonst [1m] an der Modellkennung
+const sitzung = n => ({ type: 'user', timestamp: T(1), message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'gs', content: [{ type: 'text', text: JSON.stringify({ external_metadata: { context_usage: { max_tokens: n, used_tokens: 0 } } }) }] }] } });
+pruefe(fensterAus([sitzung(300000), sitzung(400000)]) === 400000, `APD-149/T-17 Fenster aus get_session, das zuletzt genannte (ist ${fensterAus([sitzung(300000), sitzung(400000)])})`);
+pruefe(fensterAus([anlage(1, 'claude-opus-5[1m]')]) === 1000000 && fensterAus([anlage(1, 'claude-opus-5-5')]) === null, 'APD-149/T-17 Fenster aus [1m] bzw. unbekannt');
+// im Hauptprogramm: Kontext an der Grenze (331.200) fällig, eins darunter nicht; ohne Umgebung bzw. ohne Fenster 500.000
+const t17 = (kx, env, mitFenster = true) => {
+  schreibe(join(dir, 't17.jsonl'), [nutzer(0, 'Hallo'), ...(mitFenster ? [sitzung(400000)] : []), ...modell(2, [{ type: 'text' }], [1, kx - 1001, 1000, 50])], 1000);
+  return mitschreiben(() => hauptprogramm(['--datei', join(dir, 't17.jsonl'), '--jetzt', T(3)], gpGrenze ? {} : env));
+};
+const env92 = { CLAUDE_AUTOCOMPACT_PCT_OVERRIDE: '92' };
+[rc, out] = t17(331200, env92);
+pruefe(rc === 0 && out.includes('Kontext 331.200 ⚠ Übergabe fällig') && /Arbeitsgrenze 331\.200 /.test(out), `APD-149/T-17 Kontext 331.200 bei Fenster 400.000 und 92 %: ‚⚠ Übergabe fällig‘\n${out}`);
+[rc, out] = t17(331199, env92);
+pruefe(rc === 0 && out.includes('Kontext 331.199</sub>'), `APD-149/T-17 Kontext 331.199: noch nicht fällig\n${out}`);
+[rc, out] = t17(331200, {});
+pruefe(rc === 0 && out.includes('Kontext 331.200</sub>') && /Arbeitsgrenze 500\.000 /.test(out), `APD-149/T-17 ohne CLAUDE_AUTOCOMPACT_PCT_OVERRIDE: 500.000\n${out}`);
+[rc, out] = t17(331200, env92, false);
+pruefe(rc === 0 && out.includes('Kontext 331.200</sub>'), `APD-149/T-17 ohne Fenster in der Sitzungsdatei: 500.000\n${out}`);
+
 rmSync(dir, { recursive: true, force: true });
 for (const f of fehler) console.log('✗ ' + f);
-console.log(fehler.length ? `messung${gegenprobe ? ' (Gegenprobe)' : ''}: ${fehler.length} Fehler` : `messung${gegenprobe ? ' (Gegenprobe)' : ''}: alles in Ordnung`);
-process.exit(gegenprobe ? (fehler.length ? 0 : 1) : (fehler.length ? 1 : 0));
+const gp = gpFall === null ? '' : ` (Gegenprobe${gpFall ? ' ' + gpFall : ''})`;
+console.log(fehler.length ? `messung${gp}: ${fehler.length} Fehler` : `messung${gp}: alles in Ordnung`);
+// Gegenprobe: rot heißt bestanden; beim Fall arbeitsgrenze muss T-17 rot sein (seit 5.15.0, APD-179)
+const rot = gpGrenze ? fehler.some(f => f.startsWith('APD-149/T-17')) : fehler.length > 0;
+process.exit(gpFall !== null ? (rot ? 0 : 1) : (fehler.length ? 1 : 0));

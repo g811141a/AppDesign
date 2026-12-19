@@ -54,12 +54,14 @@ const VORLAGE = path.join(hier, '..', 'vorlage', 'index.html');
 
 // Namen alt → neu (APD-145/J-4, arbeit/APD-145 0011 Namen.md): die deutschen Namen der Schnittstelle bis 4.71.1, dazu die Bean-Exemplare ohne ad
 // (R-1.14 ‚Bean-Exemplare wie AD.alert‘) und rand12 (seit 5.0.0 im Teil pruefungen)
+// seit 5.15.0 (APD-178, APD-149/T-16): die Ziele von darstellungMenuItem und wischHtml sind die AD-Beans appearance (menuItem) bzw. segmentedcontrol (html mit
+// row) – bis 5.14.0 standen hier die Namen bis 5.12.x (appearanceMenuItem, scrollRowHtml)
 export const ALTE_NAMEN = {
-  ansagen: 'announce', aufzaehlung: 'listHtml', darstellungMenuItem: 'appearanceMenuItem', ersterFehler: 'focusFirstInvalid', feldFehler: 'setFieldError',
+  ansagen: 'announce', aufzaehlung: 'listHtml', darstellungMenuItem: 'appearance.menuItem', ersterFehler: 'focusFirstInvalid', feldFehler: 'setFieldError',
   fokus: 'focus', glasAusBackup: 'glassFromBackup', halten: 'longPress', inhaltSchmal: 'compactWidth', leerHtml: 'contentUnavailableHtml',
   leerSuche: 'searchUnavailableHtml', messungMenuItems: 'measureMenuItems', navAnmelden: 'navRegister', navSeite: 'navSidebar', navVor: 'navPush',
   navZurueck: 'navPop', onNeuerTag: 'onDayChange', rolle: 'scrollView', rollen: 'scrollBy', sucheAnmelden: 'searchRegister',
-  sucheBeendenHtml: 'searchCancelHtml', suchenMenuItems: 'searchMenuItems', wischHtml: 'scrollRowHtml',
+  sucheBeendenHtml: 'searchCancelHtml', suchenMenuItems: 'searchMenuItems', wischHtml: 'segmentedcontrol.html mit row',
   MESS_MAX_MS: 'MEASURE_MAX_MS', beruehrt: 'touchedAt', gemeldet: 'viewportResized', gerollt: 'scrolled', gross: 'largeContent', leer: 'blank',
   mess: 'measurement', messAus: 'measureOff', messFrei: 'measureAllowed', messStart: 'measureStart', messZeile: 'measureLine', navKandidat: 'navCandidate',
   platz: 'reserveSpace', schnell: 'fastScroll', tipp: 'tap', adAlert: 'alert', adSourcehighlight: 'sourcehighlight', rand12: 'popoverMargins',
