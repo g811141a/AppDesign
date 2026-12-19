@@ -13,6 +13,9 @@
 //   navPop (S-17: navPop leert den Stapel nicht → S-17 rot), durchlass (APD-149/J-5: neben der Kopfzeile bleibt ein Geschwister frei → R-1.4 aus hig.mjs rot),
 //   seit 5.14.0 alte-wege (APD-149/S-25: openMenu, openDialog, confirmPop, choosePop, inform und backup ohne Stapel → S-19 rot, in der App ablauf-markierung-menues
 //   mit APD-149/S-20 rot). Seit 5.14.0 (APD-149/J-10) S-19: jeder alte Weg legt seinen Eintrag auf den Stapel; S-24: ein langes Menü des Stapels rollt mit (R-4.7).
+// Seit 5.15.0 (APD-149/J-13, Stufe 1; Testfall-Liste arbeit/APD-149 0052 Stufe 1 Schnittstelle Testfall-Liste Bau-Frage.md 3) S-26 bis S-34: Untertitel
+// (subtitle, nur im Menü), Lieferanten { items } (Darstellung, Schalter, Versionszeile), Kopfzeile mit Kapsel, title, prominent, id und align (toolbar),
+// Durchlass in der Kapsel, Griff replace und el, dirty ohne shouldDismiss (Standardfrage am x), dismiss mit returnValue, wide auf dem neuen Weg.
 // Einbinden in der App über die Hülle des Katalogs (tests/bean-katalog.mjs, Teil ‚presentation‘):  katalog(pw, { out, teil: process.env.PRUEF_TEIL })
 // Aufruf in AppDesign (Selbstprobe): node -e "import('./tests/presentation.mjs').then(m => m.presentation(require…('playwright')))"
 import { readFileSync } from 'node:fs';
@@ -369,6 +372,175 @@ export async function presentation(pw, { out } = {}) {
   }
   fall('S-24', `der fokussierte Eintrag ist immer ganz sichtbar (nicht: ${unsichtbar.slice(0, 4).join(', ')}${unsichtbar.length > 4 ? ` … ${unsichtbar.length} Fälle` : ''})`, !unsichtbar.length);
   await escape();
+
+  /* ---------- seit 5.15.0 (APD-149/J-13, Stufe 1): S-26 bis S-34 – Untertitel, Lieferanten, Kopfzeile mit Gruppe, replace, dirty, returnValue, wide ---------- */
+  // Rot gegen 5.14.0: commands kannte weder subtitle noch { items } noch Gruppen, title, prominent, id und align in toolbar; der Griff weder el noch replace;
+  // ein Fenster mit dirty ohne shouldDismiss schloss ohne Frage, dismiss nannte kein returnValue.
+  const leiste = (sel = '#adLeiste') => p.evaluate(sel => { const l = document.querySelector(sel); if (!l) return null;
+    return { grp: [...l.querySelectorAll('.grp')].map(g => [...g.children].map(b => b.id || b.dataset.command).join(',')), knoepfe: [...l.querySelectorAll('button')].map(b => ({ id: b.id, c: b.dataset.command,
+      cls: b.className, aria: b.getAttribute('aria-label'), text: b.textContent.trim(), svg: !!b.querySelector('svg'), menu: b.getAttribute('aria-haspopup') })) }; }, sel);
+  const unterzeilen = () => cmd(() => [...document.querySelectorAll('.menu:not(.submenu) .mi')].map(m => { const d = m.getAttribute('aria-describedby'), s = d && document.getElementById(d);
+    return `${m.textContent.trim()}${s ? ` [${s.textContent.trim()}]` : ''}${m.nextElementSibling?.classList.contains('sub') && !s ? ' [ohne aria-describedby]' : ''}`; }));
+  // S-26 Untertitel: fest (Teilen) und aus validate (Drucken), grau unter dem Namen mit aria-describedby; im Kontextmenü und beim Wischen ohne
+  await t.schritt(p, 'S-26 Ausgabe öffnen (Untertitel)', () => tippe('#adLeiste [data-command="output"]'));
+  let zl = await unterzeilen();
+  fall('S-26', `Untertitel grau unter dem Namen, mit aria-describedby (${zl.join(' · ')})`, zl[0] === 'Teilen [Im Teilen-Menü ‚In Dateien sichern‘ wählen]' && zl[1] === 'Drucken [1 Eintrag ausgewählt]');
+  await t.schritt(p, 'S-26 Auswahl weg bei offenem Menü', async () => { await cmd(() => { window.__catalogCommands.context.selection = false; window.__catalogCommands.revalidate(); }); await ruhe(); });
+  zl = await unterzeilen();
+  fall('S-26', `Untertitel aus validate folgt revalidate (${zl[1]})`, zl[1] === 'Drucken [Alle Einträge]');
+  await cmd(() => { window.__catalogCommands.context.selection = true; window.__catalogCommands.revalidate(); });
+  await escape();
+  // die Kacheln hat L-4 neu aufgebaut (ohne langes Drücken) – das Kontextmenü hier wie in der Vorführung mit place 'context'
+  await t.schritt(p, 'S-26 Kontextmenü (ohne Untertitel)', async () => { await cmd(() => { const c = window.__catalogCommands, k = document.querySelector('#adListe [data-id="z1"]');
+    AD.presentation.present('menu', c.items('row', { place: 'context', ctx: { ...c.context, row: { id: 'z1' } } }), { sourceItem: k, align: 'beside' }); }); await ruhe(); });
+  const kontextSub = await cmd(() => ({ stack: AD.presentation.stack.map(h => h.kind).join(' › '), n: document.querySelectorAll('.menu .sub, .menu [aria-describedby]').length, items: [...document.querySelectorAll('.menu .mi')].map(m => m.textContent.trim()).join() }));
+  fall('S-26', `im Kontextmenü kein Untertitel (${JSON.stringify(kontextSub)})`, kontextSub.items.startsWith('Wiederherstellen') && !kontextSub.n);
+  await escape();
+  const wischSub = await cmd(() => { const c = window.__catalogCommands; c.context.row = { id: 'z1' }; const l = c.items('row', { place: 'swipe' }).filter(x => x.label); delete c.context.row; return l.map(x => `${x.shortTitle}${x.sub ? ` [${x.sub}]` : ''}`).join(); });
+  fall('S-26', `beim Wischen kein Untertitel (${wischSub})`, wischSub === 'Zurück,Löschen');
+
+  // S-28 Kopfzeile mit Gruppe, title, prominent, id: eine Kapsel .grp ohne .round; ‚PDF‘ mit Icon und Text; Teilen gefüllt; ids; nach revalidate dieselben ids, Fokus bleibt
+  let k1 = await leiste(), k2 = await leiste('#adLeiste2');
+  const knopf = (k, w) => k?.knoepfe.find(b => b.id === w || b.c === w);
+  fall('S-28', `#adLeiste: eine Kapsel mit Ausgabe und Mehr (${JSON.stringify(k1?.grp)})`, k1?.grp.length === 1 && k1.grp[0] === 'output,more');
+  fall('S-28', `#adLeiste: in der Kapsel ohne .round, ‚+‘ allein rund (${k1?.knoepfe.map(b => `${b.c}:${b.cls}`).join(' ')})`,
+    !!k1 && !/\bround\b/.test(knopf(k1, 'output')?.cls) && !/\bround\b/.test(knopf(k1, 'more')?.cls) && /\bround\b/.test(knopf(k1, 'entry.add')?.cls));
+  const pdf = knopf(k2, 'adPdf'), teilen = knopf(k2, 'adTeilen'), seiteMehr = knopf(k2, 'adSeiteMehr');
+  fall('S-28', `#adLeiste2: Kapsel mit ‚PDF‘ und Teilen (${JSON.stringify(k2?.grp)})`, k2?.grp.length === 1 && k2.grp[0] === 'adPdf,adTeilen');
+  fall('S-28', `‚PDF‘ mit Icon und Text, Klasse txt, ohne aria-label (${JSON.stringify(pdf)})`, !!pdf && /\btxt\b/.test(pdf.cls) && pdf.svg && pdf.text === 'PDF' && !pdf.aria && pdf.c === 'output.print');
+  fall('S-28', `Teilen gefüllt (fill) mit aria-label ‚Teilen‘ (${JSON.stringify(teilen)})`, !!teilen && /\bfill\b/.test(teilen.cls) && !/\bround\b/.test(teilen.cls) && teilen.aria === 'Teilen' && teilen.c === 'output.share');
+  fall('S-28', `Mehr der zweiten Leiste mit id, rund, Menü (${JSON.stringify(seiteMehr)})`, !!seiteMehr && /\bround\b/.test(seiteMehr.cls) && seiteMehr.menu === 'menu' && seiteMehr.c === 'side.more');
+  await p.focus('#adTeilen');
+  await t.schritt(p, 'S-28 revalidate mit Fokus auf Teilen', async () => { await cmd(() => { document.getElementById('adTeilen').dataset.alt = '1'; window.__catalogCommands.revalidate(); }); await ruhe(); });
+  const nachRe = await cmd(() => ({ neu: !document.getElementById('adTeilen')?.dataset.alt, ids: ['adSeiteMehr', 'adPdf', 'adTeilen'].filter(i => document.getElementById(i)).join(), fokus: document.activeElement?.id }));
+  fall('S-28', `nach revalidate neu aufgebaut, dieselben ids, Fokus bleibt auf Teilen (${JSON.stringify(nachRe)})`, nachRe.neu && nachRe.ids === 'adSeiteMehr,adPdf,adTeilen' && nachRe.fokus === 'adTeilen');
+
+  // S-29 Menü-Schaltfläche mit align 'left': links bündig an der Schaltfläche; ohne align rechts
+  const buendig = sel => p.evaluate(sel => { const m = document.querySelector('.menu:not(.submenu)')?.getBoundingClientRect(), a = document.querySelector(sel)?.getBoundingClientRect();
+    return m && a ? { links: Math.round(m.left - a.left), rechts: Math.round(m.right - a.right) } : null; }, sel);
+  await t.schritt(p, 'S-29 Mehr der zweiten Leiste (links bündig)', () => tippe('#adSeiteMehr'));
+  const bL = await buendig('#adSeiteMehr');
+  fall('S-29', `align 'left': Menü links bündig an der Schaltfläche (${JSON.stringify(bL)})`, !!bL && Math.abs(bL.links) <= 1);
+  await escape();
+  await tippe('#adLeiste [data-command="more"]');
+  const bR = await buendig('#adLeiste [data-command="more"]');
+  fall('S-29', `ohne align: Menü rechts bündig (${JSON.stringify(bR)})`, !!bR && Math.abs(bR.rechts) <= 1);
+
+  // S-30 Mehr offen, Ausgabe in derselben Gruppe antippen – ein Tipp (Durchlass in der Gruppe)
+  await t.schritt(p, 'S-30 Ausgabe in derselben Kapsel bei offenem Mehr', () => tippe('#adLeiste [data-command="output"]'));
+  s = await z();
+  fall('S-30', `ein Tipp: Mehr zu, Ausgabe offen (Stapel ‚${s.stack}‘, Mehr ${JSON.stringify(s.more)}, Ausgabe ${JSON.stringify(s.output)}, Teilen ${s.items[0]})`,
+    s.stack === 'menu' && s.output?.on && s.output.exp === 'true' && !s.more?.on && s.more?.exp === 'false' && s.items[0] === 'Teilen');
+  await escape();
+
+  // S-27 Lieferant { items }: Darstellung (Untermenü), Schalter, graue Zeilen, Versionszeile; nach dem Strich kein zusätzlicher Abstand
+  const seitenMenue = () => cmd(() => { const m = document.querySelector('.menu:not(.submenu)'); if (!m) return null;
+    return { kinder: [...m.children].map(e => e.classList.contains('mi') ? (e.getAttribute('role') === 'switch' ? `sw:${e.textContent.trim()}=${e.getAttribute('aria-checked')}` : e.textContent.trim() + (e.hasAttribute('aria-haspopup') ? '›' : ''))
+      : e.classList.contains('note') ? `note${e.classList.contains('halten') ? '+halten' : ''}:${e.textContent.trim().slice(0, 12).trim()}` : e.className.split(' ')[0]).filter(Boolean),
+      doppelt: [...m.querySelectorAll('.sep, .line')].some(e => /\b(sep|line)\b/.test(e.nextElementSibling?.className || '')) }; });
+  await t.schritt(p, 'S-27 Mehr der zweiten Leiste (Lieferanten)', () => tippe('#adSeiteMehr'));
+  let sm = await seitenMenue();
+  const kette = sm?.kinder.join(' | ') || 'kein Menü';
+  // ohne Messmodus steht nach dem Schalter gleich der Strich – der Abstand vor der versteckten Messung entfällt (menuHtml)
+  fall('S-27', `Einträge der Lieferanten: Untermenü, Abstand, Schalter, Strich, Versionszeile (halten), graue Zeile (${kette})`,
+    !!sm && /^ZeilenhöheNormal› \| sep \| sw:Schalter \(Vorführung\)=false \| line \| note\+halten:Bean-Katalog \| note:Graue Zeile$/.test(kette));
+  fall('S-27', `kein Abstand direkt vor oder nach dem Strich (${kette})`, !!sm && !sm.doppelt);
+  await t.schritt(p, 'S-27 Schalter im Menü', () => tippe('.menu:not(.submenu) .mi[role="switch"]'));
+  sm = await seitenMenue();
+  fall('S-27', `Schalter wirkt, das Menü bleibt offen (${sm?.kinder[2]})`, sm?.kinder[2] === 'sw:Schalter (Vorführung)=true' && /Schalter ein/.test((await z()).log));
+  await t.schritt(p, 'S-27 Zeilenhöhe (Untermenü)', () => tippe('.menu:not(.submenu) .mi[aria-haspopup]'));
+  const dar = await cmd(() => { const u = document.querySelector('.menu.submenu'); return u ? [...u.querySelectorAll('.mi')].map(m => (m.getAttribute('aria-checked') === 'true' ? '✓' : '') + m.textContent.trim()).join() : ''; });
+  s = await z();
+  fall('S-27', `Untermenü offen (Stapel ‚${s.stack}‘: ${dar})`, s.stack === 'menu › submenu' && dar === '✓Normal,Groß');
+  await t.schritt(p, 'S-27 Auswahl ‚Groß‘ im Untermenü', () => tippe('.menu.submenu .mi:nth-of-type(2)'));
+  s = await z();
+  fall('S-27', `Auswahl im Untermenü wirkt, alles zu (Stapel ‚${s.stack}‘)`, !s.menu && !s.stack && /Zeilenhöhe Groß/.test(s.log));
+  await tippe('#adSeiteMehr');
+  const versionszeile = await p.locator('.menu:not(.submenu) .note.halten').boundingBox().catch(() => null);
+  if (!versionszeile) fall('S-27', 'Versionszeile zum langen Drücken fehlt', false);
+  else await t.schritt(p, 'S-27 Versionszeile lange drücken', async () => {
+    await p.mouse.move(versionszeile.x + versionszeile.width / 2, versionszeile.y + versionszeile.height / 2); await p.mouse.down(); await p.waitForTimeout(900); await p.mouse.up(); await ruhe(); });
+  sm = await seitenMenue();
+  fall('S-27', `langes Drücken schaltet den Messmodus frei, das Menü bleibt offen (${sm?.kinder.join(' | ') || 'kein Menü'})`, !!sm && sm.kinder.some(x => /^Messung starten/.test(x)) && !sm.doppelt);
+  await escape();
+
+  // S-31 replace: neuer Inhalt im offenen Fenster ohne Gleiten; alter Hörer mit reason replaced; Griff offen; Quelle wandert zur Kachel z2; Inhalt oben
+  await tippe('#adLeiste [data-command="more"]'); await tippe('.menu .mi:first-of-type');
+  await ohneBewegung();
+  await cmd(() => { const b = AD.dlg.querySelector('.dlg-body'); b.scrollTop = b.scrollHeight; window.__s31 = AD.presentation.top; });
+  let sofort = {};
+  await t.schritt(p, 'S-31 Nächster Eintrag (replace)', async () => {
+    await p.tap('#adBlaettern', { timeout: 4000 }).catch(e => t.fehler('APD-149', `Tippen auf #adBlaettern: ${e.message.split('\n')[0]}`));
+    // sofort danach: kein Abbild, keine Bewegung am Fenster, die Abdunkelung bleibt
+    sofort = await cmd(() => ({ geist: !!document.querySelector('.blatt-geist'), anim: AD.dlg.getAnimations({ subtree: true }).filter(a => a.playState === 'running').length,
+      blatt: document.documentElement.classList.contains('blatt'), offen: AD.dlg.open }));
+    await ruhe();
+  });
+  s = await z();
+  const r31 = await cmd(() => ({ gleich: AD.presentation.top === window.__s31, offen: window.__s31?.open, el: window.__s31?.el === AD.dlg, z2: document.querySelector('#adListe [data-id="z2"]').classList.contains('on'),
+    oben: AD.dlg.querySelector('.dlg-body')?.scrollTop ?? -1, feld: !!AD.dlg.querySelector('#adTitel'), adBlaettern: !!AD.dlg.querySelector('#adBlaettern') }));
+  fall('S-31', `kein Gleiten, kein Abbild, Abdunkelung bleibt (${JSON.stringify(sofort)})`, sofort.offen && sofort.blatt && !sofort.geist && !sofort.anim);
+  fall('S-31', `ein Fenster auf dem Stapel, neuer Inhalt (Stapel ‚${s.stack}‘, Titel ‚${s.dlgTitel}‘)`, s.stack === 'sheet' && s.dlgTitel === 'Nächster Eintrag' && r31.feld && !r31.adBlaettern);
+  fall('S-31', `alter Hörer mit reason replaced (${s.log.split(' | ').slice(-4).join(' | ')})`, /Fenster ‚Eintrag bearbeiten‘ zu · replaced/.test(s.log) && /Fenster ‚Eintrag bearbeiten‘ ersetzt · replace/.test(s.log));
+  fall('S-31', `derselbe Griff bleibt offen, el ist das Fenster (${JSON.stringify(r31)})`, r31.gleich && r31.offen && r31.el);
+  fall('S-31', `neue Quelle getönt (Kachel z2), Mehr frei (Mehr ${JSON.stringify(s.more)}, z2 ${r31.z2})`, r31.z2 && !s.more?.on && s.more?.exp === 'false');
+  fall('S-31', `Inhalt steht oben (scrollTop ${r31.oben})`, r31.oben === 0);
+  await t.schritt(p, 'S-31 x schließt das ersetzte Fenster', async () => { await tippe('#dlgX'); await ohneBewegung(); });
+  s = await z();
+  const z2frei = await cmd(() => !document.querySelector('#adListe [data-id="z2"]').classList.contains('on'));
+  fall('S-31', `danach zu, der neue Hörer meldet, Kachel frei (Stapel ‚${s.stack}‘)`, !s.dlg && !s.stack && /Fenster ‚Nächster Eintrag‘ zu · user/.test(s.log) && z2frei);
+
+  // S-32 dirty ohne shouldDismiss: x, Escape, Ziehen – mit Änderung die Standardfrage am x, ohne Änderung sofort zu; S-33 returnValue
+  // das Protokoll des Katalogs steht neueste zuerst (höchstens 6 Einträge)
+  const neuestes = (log, re = /Neuer Eintrag‘ zu/) => log.split(' | ').find(x => re.test(x)) || '';
+  const plus = async () => { await tippe('#adLeiste [data-command="entry.add"]'); await ohneBewegung(); };
+  const ziehen = async () => { const b = await p.locator('#dlg .dlg-head h3').boundingBox(); const x = b.x + b.width / 2, y = b.y + b.height / 2;
+    await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x, y + 30, { steps: 3 }); await p.mouse.move(x, y + 420, { steps: 12 }); await p.waitForTimeout(160); await p.mouse.up(); await ruhe(700); await ohneBewegung(); };
+  const frage = () => cmd(() => { const q = document.querySelector('.pop'); const x = document.getElementById('dlgX'); if (!q || !x) return null; const r = q.getBoundingClientRect(), a = x.getBoundingClientRect();
+    return { text: q.querySelector('p')?.textContent.trim() || '', knoepfe: [...q.querySelectorAll('button')].map(b => b.textContent.trim()).join(' / '),
+      amX: r.top >= a.top && r.left < a.right + 1 && r.right > a.left - 1, stack: AD.presentation.stack.map(h => h.kind).join(' › ') }; });
+  for (const [weg, tun] of [['x', () => tippe('#dlgX')], ['Escape', () => escape()], ['Ziehen', ziehen]]) {
+    await plus();
+    await t.schritt(p, `S-32 ${weg} ohne Änderung`, tun);
+    s = await z();
+    fall('S-32', `${weg} ohne Änderung: sofort zu, keine Frage (Stapel ‚${s.stack}‘)`, !s.dlg && !s.pop && !s.stack);
+    await plus();
+    await p.fill('#adTitel', 'Rom und Florenz'); await ruhe(200);
+    await t.schritt(p, `S-32 ${weg} mit Änderung`, tun);
+    const f = await frage();
+    s = await z();
+    fall('S-32', `${weg} mit Änderung: Standardfrage am x (${JSON.stringify(f)})`, !!f && s.dlg && f.stack === 'sheet › popover' && f.amX
+      && f.text === 'Die Änderungen in diesem Fenster gehen verloren.' && f.knoepfe === 'Änderungen verwerfen / Weiter bearbeiten');
+    await tippe('.pop [data-i="1"]');
+    s = await z();
+    fall('S-32', `${weg}: ‚Weiter bearbeiten‘ – das Fenster bleibt mit dem Text`, !s.pop && s.dlg && s.stack === 'sheet' && await p.inputValue('#adTitel').catch(() => '') === 'Rom und Florenz');
+    await tun();
+    if (await frage()) await tippe('.pop [data-i="0"]');
+    await ohneBewegung();
+    s = await z();
+    fall('S-32', `${weg}: ‚Änderungen verwerfen‘ schließt (Stapel ‚${s.stack}‘, ${neuestes(s.log) || '–'})`, !s.dlg && !s.pop && !s.stack && /^Fenster ‚Neuer Eintrag‘ zu · user · returnValue ‚cancel‘/.test(neuestes(s.log)));
+  }
+  // S-33 Häkchen: returnValue 'ok'; x: 'cancel'
+  await plus();
+  await p.fill('#adTitel', 'Rom und Florenz'); await ruhe(200);
+  await t.schritt(p, 'S-33 Häkchen', async () => { await tippe('#dlg .dlg-head button[value="ok"]'); await ohneBewegung(); });
+  s = await z();
+  fall('S-33', `Häkchen: dismiss mit returnValue ‚ok‘ (${neuestes(s.log) || '–'})`, !s.dlg && /^Fenster ‚Neuer Eintrag‘ zu · user · returnValue ‚ok‘/.test(neuestes(s.log)));
+  await plus();
+  await t.schritt(p, 'S-33 x', async () => { await tippe('#dlgX'); await ohneBewegung(); });
+  s = await z();
+  fall('S-33', `x: dismiss mit returnValue ‚cancel‘ (${neuestes(s.log) || '–'})`, !s.dlg && /^Fenster ‚Neuer Eintrag‘ zu · user · returnValue ‚cancel‘/.test(neuestes(s.log)));
+
+  // S-34 wide auf dem neuen Weg: das Fenster ist breit (wie openDialog(…, true))
+  await tippe('#adLeiste [data-command="more"]'); await tippe('.menu .mi:first-of-type'); await ohneBewegung();
+  const schmal = await cmd(() => Math.round(AD.dlg.getBoundingClientRect().width));
+  await t.schritt(p, 'S-34 Breites Fenster', async () => { await tippe('#adBreit'); await ohneBewegung(); });
+  const breit = await cmd(() => ({ wide: AD.dlg.classList.contains('wide'), b: Math.round(AD.dlg.getBoundingClientRect().width), titel: AD.dlg.querySelector('.dlg-head h3')?.textContent, stack: AD.presentation.stack.map(h => h.kind).join(' › ') }));
+  fall('S-34', `wide: Fenster breit (${JSON.stringify(breit)}, vorher ${schmal} px)`, breit.wide && breit.b > schmal + 50 && breit.titel === 'Breites Fenster' && breit.stack === 'sheet');
+  await tippe('#dlgX'); await ohneBewegung();
+  const schmalWieder = await cmd(() => { AD.presentation.present('sheet', `<form method="dialog">${AD.dlgHead('Probe S-34', { check: false })}<div class="dlg-body"><p>Nur Probe.</p></div></form>`, { sourceItem: '#adLeiste [data-command="more"]' }); return AD.dlg.classList.contains('wide'); });
+  fall('S-34', 'ohne wide: das nächste Fenster ist wieder schmal', !schmalWieder);
+  await alleZu(); await ohneBewegung();
 
   // S-17 iPad: navPush mit offenem Menü – zuerst ist der Stapel leer, dann wechselt die Ebene
   await tippe('#adLeiste [data-command="more"]');
