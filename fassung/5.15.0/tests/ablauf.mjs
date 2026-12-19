@@ -1111,6 +1111,22 @@ export async function checkMessung(p, { menu, search, secret = [], where = '' } 
     for (const s of ['Rom', ...secret]) if (f.content.includes(s)) E(`Datei enthält den Text ‚${s}‘ (Datenschutz: nur Längen und ids)`);
   }
   if (await p.evaluate(() => AD.measurement !== null)) E('nach dem Teilen ist die Messung nicht abgeschlossen');
+  // APD-149/T-7 (seit 5.15.0, APD-149/J-13): ‚Messung beenden und teilen‘ mit offenem Teilen-Menü (nachgebildet: offen, bis die Prüfung es beendet) – eine
+  // laufende Aktion auf dem Stapel; die Schaltfläche, die das Menü geöffnet hat, bleibt getönt bis zum Ende, danach ist sie frei. Rot gegen 5.14.0.
+  await menu(); await wait(p, 200); await item().click(); await wait(p, 200);   // neue Messung
+  await p.evaluate(() => { window.__t7 = null; window.__t7alt = [navigator.canShare, navigator.share]; navigator.canShare = () => true; navigator.share = () => new Promise(res => { window.__t7 = res; }); });
+  await menu(); await wait(p, 200);
+  const quelle = await p.evaluate(() => { const a = document.querySelector('[aria-haspopup="menu"][aria-expanded="true"]'); return a?.id ? '#' + a.id : null; });
+  await item().click(); await wait(p, 300);
+  const t7 = () => p.evaluate(q => ({ teilen: !!window.__t7, on: !!document.querySelector(q)?.classList.contains('on'), stack: AD.presentation.stack.map(h => h.kind).join(' › '),
+    menu: !!document.querySelector('.menu:not(.zu-geist)') }), quelle || 'nichts');
+  const w7 = await t7();
+  if (!quelle) E('APD-149/T-7 die Schaltfläche des Mehr-Menüs hat keine id');
+  else if (!w7.teilen || !w7.on || w7.stack !== 'activity' || w7.menu) E(`APD-149/T-7 ‚Messung beenden und teilen‘: während des Teilen-Menüs ist ${quelle} nicht getönt bzw. keine laufende Aktion auf dem Stapel (${JSON.stringify(w7)})`);
+  await p.evaluate(() => window.__t7?.()); await wait(p, 300);
+  const n7 = await t7();
+  if (n7.on || n7.stack) E(`APD-149/T-7 nach dem Teilen ist ${quelle} nicht frei (${JSON.stringify(n7)})`);
+  await p.evaluate(() => { [navigator.canShare, navigator.share] = window.__t7alt; });
   // F11: neu laden verwirft eine laufende Messung
   await menu(); await wait(p, 200); await item().click(); await wait(p, 200);
   await p.reload(); await wait(p, 400);

@@ -410,8 +410,8 @@ export async function presentation(pw, { out } = {}) {
   fall('S-28', `‚PDF‘ mit Icon und Text, Klasse txt, ohne aria-label (${JSON.stringify(pdf)})`, !!pdf && /\btxt\b/.test(pdf.cls) && pdf.svg && pdf.text === 'PDF' && !pdf.aria && pdf.c === 'output.print');
   fall('S-28', `Teilen gefüllt (fill) mit aria-label ‚Teilen‘ (${JSON.stringify(teilen)})`, !!teilen && /\bfill\b/.test(teilen.cls) && !/\bround\b/.test(teilen.cls) && teilen.aria === 'Teilen' && teilen.c === 'output.share');
   fall('S-28', `Mehr der zweiten Leiste mit id, rund, Menü (${JSON.stringify(seiteMehr)})`, !!seiteMehr && /\bround\b/.test(seiteMehr.cls) && seiteMehr.menu === 'menu' && seiteMehr.c === 'side.more');
-  await p.focus('#adTeilen');
-  await t.schritt(p, 'S-28 revalidate mit Fokus auf Teilen', async () => { await cmd(() => { document.getElementById('adTeilen').dataset.alt = '1'; window.__catalogCommands.revalidate(); }); await ruhe(); });
+  await p.focus('#adTeilen', { timeout: 4000 }).catch(() => {});
+  await t.schritt(p, 'S-28 revalidate mit Fokus auf Teilen', async () => { await cmd(() => { const e = document.getElementById('adTeilen'); if (e) e.dataset.alt = '1'; window.__catalogCommands.revalidate(); }); await ruhe(); });
   const nachRe = await cmd(() => ({ neu: !document.getElementById('adTeilen')?.dataset.alt, ids: ['adSeiteMehr', 'adPdf', 'adTeilen'].filter(i => document.getElementById(i)).join(), fokus: document.activeElement?.id }));
   fall('S-28', `nach revalidate neu aufgebaut, dieselben ids, Fokus bleibt auf Teilen (${JSON.stringify(nachRe)})`, nachRe.neu && nachRe.ids === 'adSeiteMehr,adPdf,adTeilen' && nachRe.fokus === 'adTeilen');
 
@@ -456,7 +456,7 @@ export async function presentation(pw, { out } = {}) {
   s = await z();
   fall('S-27', `Auswahl im Untermenü wirkt, alles zu (Stapel ‚${s.stack}‘)`, !s.menu && !s.stack && /Zeilenhöhe Groß/.test(s.log));
   await tippe('#adSeiteMehr');
-  const versionszeile = await p.locator('.menu:not(.submenu) .note.halten').boundingBox().catch(() => null);
+  const versionszeile = await p.locator('.menu:not(.submenu) .note.halten').boundingBox({ timeout: 4000 }).catch(() => null);
   if (!versionszeile) fall('S-27', 'Versionszeile zum langen Drücken fehlt', false);
   else await t.schritt(p, 'S-27 Versionszeile lange drücken', async () => {
     await p.mouse.move(versionszeile.x + versionszeile.width / 2, versionszeile.y + versionszeile.height / 2); await p.mouse.down(); await p.waitForTimeout(900); await p.mouse.up(); await ruhe(); });
@@ -467,7 +467,7 @@ export async function presentation(pw, { out } = {}) {
   // S-31 replace: neuer Inhalt im offenen Fenster ohne Gleiten; alter Hörer mit reason replaced; Griff offen; Quelle wandert zur Kachel z2; Inhalt oben
   await tippe('#adLeiste [data-command="more"]'); await tippe('.menu .mi:first-of-type');
   await ohneBewegung();
-  await cmd(() => { const b = AD.dlg.querySelector('.dlg-body'); b.scrollTop = b.scrollHeight; window.__s31 = AD.presentation.top; });
+  await cmd(() => { const b = AD.dlg.querySelector('.dlg-body'); if (b) b.scrollTop = b.scrollHeight; window.__s31 = AD.presentation.top; });
   let sofort = {};
   await t.schritt(p, 'S-31 Nächster Eintrag (replace)', async () => {
     await p.tap('#adBlaettern', { timeout: 4000 }).catch(e => t.fehler('APD-149', `Tippen auf #adBlaettern: ${e.message.split('\n')[0]}`));
@@ -494,7 +494,7 @@ export async function presentation(pw, { out } = {}) {
   // das Protokoll des Katalogs steht neueste zuerst (höchstens 6 Einträge)
   const neuestes = (log, re = /Neuer Eintrag‘ zu/) => log.split(' | ').find(x => re.test(x)) || '';
   const plus = async () => { await tippe('#adLeiste [data-command="entry.add"]'); await ohneBewegung(); };
-  const ziehen = async () => { const b = await p.locator('#dlg .dlg-head h3').boundingBox(); const x = b.x + b.width / 2, y = b.y + b.height / 2;
+  const ziehen = async () => { const b = await p.locator('#dlg .dlg-head h3').boundingBox({ timeout: 4000 }).catch(() => null); if (!b) { t.fehler('APD-149', 'S-32 Ziehen: kein Fensterkopf'); return; } const x = b.x + b.width / 2, y = b.y + b.height / 2;
     await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x, y + 30, { steps: 3 }); await p.mouse.move(x, y + 420, { steps: 12 }); await p.waitForTimeout(160); await p.mouse.up(); await ruhe(700); await ohneBewegung(); };
   const frage = () => cmd(() => { const q = document.querySelector('.pop'); const x = document.getElementById('dlgX'); if (!q || !x) return null; const r = q.getBoundingClientRect(), a = x.getBoundingClientRect();
     return { text: q.querySelector('p')?.textContent.trim() || '', knoepfe: [...q.querySelectorAll('button')].map(b => b.textContent.trim()).join(' / '),
@@ -505,7 +505,7 @@ export async function presentation(pw, { out } = {}) {
     s = await z();
     fall('S-32', `${weg} ohne Änderung: sofort zu, keine Frage (Stapel ‚${s.stack}‘)`, !s.dlg && !s.pop && !s.stack);
     await plus();
-    await p.fill('#adTitel', 'Rom und Florenz'); await ruhe(200);
+    await p.fill('#adTitel', 'Rom und Florenz', { timeout: 4000 }).catch(e => t.fehler('APD-149', `S-32 Feld: ${e.message.split('\n')[0]}`)); await ruhe(200);
     await t.schritt(p, `S-32 ${weg} mit Änderung`, tun);
     const f = await frage();
     s = await z();
@@ -522,7 +522,7 @@ export async function presentation(pw, { out } = {}) {
   }
   // S-33 Häkchen: returnValue 'ok'; x: 'cancel'
   await plus();
-  await p.fill('#adTitel', 'Rom und Florenz'); await ruhe(200);
+  await p.fill('#adTitel', 'Rom und Florenz', { timeout: 4000 }).catch(e => t.fehler('APD-149', `S-33 Feld: ${e.message.split('\n')[0]}`)); await ruhe(200);
   await t.schritt(p, 'S-33 Häkchen', async () => { await tippe('#dlg .dlg-head button[value="ok"]'); await ohneBewegung(); });
   s = await z();
   fall('S-33', `Häkchen: dismiss mit returnValue ‚ok‘ (${neuestes(s.log) || '–'})`, !s.dlg && /^Fenster ‚Neuer Eintrag‘ zu · user · returnValue ‚ok‘/.test(neuestes(s.log)));

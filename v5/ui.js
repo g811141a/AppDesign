@@ -4707,7 +4707,9 @@ function createPresentation(root = document.body) {
     if (h.kind === 'popover' && h.pop?.isConnected) h.closePop?.(null);   // seit 5.14.0 schließt choosePopInner sie selbst (bis 5.13.0 über ein nachgebildetes Esc)
     // R-1.8: nach Fenster und Hinweisfenster zurück auf die Quelle – nach dem Fokus von ui.js (dessen close-Hörer läuft zuerst); ein Fenster der alten Wege gibt
     // den Fokus wie bisher über ui.js zurück (fokusNachFenster mit sourceItem)
-    if ((h.kind === 'sheet' || h.kind === 'alert') && reason !== 'replaced' && !(h.legacy && h.kind === 'sheet')) focusTarget = h.find();
+    // seit 5.15.0 (APD-149/J-13): die Quelle wird erst beim Zurückgeben gesucht – baut die App in ihrem Hörer dismiss neu auf (z. B. render), bekommt die neue
+    // Schaltfläche den Fokus (bis 5.14.0 die beim Schließen gefundene, dann schon ersetzte)
+    if ((h.kind === 'sheet' || h.kind === 'alert') && reason !== 'replaced' && !(h.legacy && h.kind === 'sheet')) focusTarget = h;
     if (h.kind === 'sheet') { sheetEntry = null; if (reason !== 'replaced' && dlg.open && !h.closed) dlg.close('cancel'); }
     if (h.kind === 'alert' && !h.closed) alert.close();
     releaseSource(h);
@@ -4860,7 +4862,7 @@ function createPresentation(root = document.body) {
     const h = sheetEntry; if (!h?.open) return;
     h.closed = true; remove(h, 'user');
   });
-  for (const d of [dlg, msg]) d.addEventListener('close', () => { const z = focusTarget; focusTarget = null; if (z) focus(z); });
+  for (const d of [dlg, msg]) d.addEventListener('close', () => { const z = focusTarget?.find(); focusTarget = null; if (z) focus(z); });
   (root === document.body ? document.documentElement : root).dataset.adBean = 'presentation';
   return bean;
 }

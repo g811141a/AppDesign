@@ -15,16 +15,21 @@
 
 ## Gerade dran
 
-- Rot-Lauf S-26 bis S-34 gegen 5.14.0 (Kopie in scratchpad/ad-514), danach Reiselogbuch `index.html` und T-1 ff.
+- Reiselogbuch `index.html` umgebaut (commands/presentation, keine alten Wege mehr; Zwischenstand gesichert, Prüfungen laufen noch)
+- Prüfungen T-1 ff. geschrieben: RLB `ablauf-markierung-menues` (T-1–T-4, T-6, T-8, T-9, T-13, T-14), `ablauf-abgleich` (T-5),
+  `ablauf-fenster` (T-10–T-12); AppDesign `tests/ablauf.mjs` (T-7)
+- `v5/ui.js`: Fokus nach dem Schließen sucht die Quelle erst beim Zurückgeben (App baut in dismiss neu auf)
+- offen: Mehr-Menü schloss bei render() (iPad hoch) – Kopfleiste jetzt gleich nach dem Aufbau gefüllt; neu prüfen
 
 ## Nächste Schritte
 
-1. T-1 ff. in den Prüfungen des Reiselogbuchs (ablauf-markierung-menues, ablauf-abgleich, ablauf-fenster, schnittstelle-regeln) und T-7 (ablauf.mjs), T-1 rot gegen 3.71.0
-2. Reiselogbuch `index.html` auf commands/presentation
-3. Prüfungen Chromium und WebKit, Gegenproben
+1. ablauf-markierung-menues neu (S-20, E-7, S-21), T-1 rot gegen 3.71.0 (Worktree /home/user/rlb-371), T9_SOLL eintragen
+2. ablauf-fenster, ablauf-abgleich, bausteine-pruefseite (messung), schnittstelle-regeln (T-15), doku-regeln, weitere Prüfungen mit Menüs/Fenstern – Chromium und WebKit
+3. Gegenproben, Bericht
 
 ## Prüfungen mit Ergebnis
 
 - T-16: 5.14.0 Ziele appearanceMenuItem/scrollRowHtml (rot), jetzt appearance.menuItem / segmentedcontrol.html mit row (grün)
 - T-17 `node tests/messung.mjs`: gegen 5.14.0 rot (Export arbeitsgrenze fehlt, rc 1); jetzt grün; Gegenprobe `--gegenprobe` rot (3 Fehler, rc 0), `--gegenprobe arbeitsgrenze` rot (T-17, rc 0)
+- S-26 bis S-34 gegen 5.14.0 (nur Block S-26–S-34): 67 Fehler, alle Fälle rot außer Teile ‚ohne Untertitel‘ in S-26
 - S-26 bis S-34 `PRUEF_TEIL=presentation node tests/bean-katalog.mjs` (im Reiselogbuch): Chromium alles in Ordnung, WebKit alles in Ordnung
