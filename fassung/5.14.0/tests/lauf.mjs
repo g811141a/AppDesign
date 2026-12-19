@@ -14,7 +14,8 @@
 // Seit 5.12.0 (APD-135/T-9, R-1.13): --gegenprobe katalog – `bean-katalog` je eingeschleustem Fehler der Beans highlight, longpress und liveregion
 // (GEGENPROBEN_KATALOG, tests/katalog.mjs) einmal je Browser; der Katalog prüft dann nur diese 3 Beans in iPad quer.
 // Seit 5.0.0 (APD-149, R-1.13): --gegenprobe presentation – `bean-katalog` (Teil presentation, tests/presentation.mjs) je eingeschleustem Fehler der Beans
-// presentation und commands (GEGENPROBEN_PRESENTATION) einmal je Browser.
+// presentation und commands (GEGENPROBEN_PRESENTATION) einmal je Browser; seit 5.14.0 (APD-149/S-25) ein Fall mit app zusätzlich mit dieser Prüfung der App
+// (alte-wege: ablauf-markierung-menues).
 // Seit 4.64.0 (APD-135/B-3.1, APD-135/E-6): --gegenprobe pruefseite – jeder Teil der Prüfseite (`bausteine-pruefseite`, tests/pruefseite.mjs) läuft je
 // eingeschleustem Fehler seiner Bausteine einmal (GEGENPROBEN_PRUEFSEITE) und muss mit der Meldung dieses Bausteins rot werden.
 // Seit 4.16.1 (APD-11): erst alle Läufe des ersten Browsers, dann die des nächsten – nie beide gleichzeitig. Im gemeinsamen
@@ -186,9 +187,15 @@ export async function lauf({ dir, pw, tests, bedienung = 'ablauf-bedienung', tex
       liste.push({ name: schnittstelle, teil: fall, br: browsers[0], env: { PRUEF_GEGENPROBE: 'schnittstelle:' + fall }, zeichen: g.zeichen, key: `${schnittstelle}:${fall}|${browsers[0]}`, label: `${schnittstelle} (${fall}: ${g.was}) · ${browsers[0]}` });
   } else if (gegenprobe === 'presentation') {
     // seit 5.0.0 (APD-149): je eingeschleustem Fehler der Beans presentation und commands ein Lauf von bean-katalog, Teil presentation
-    for (const br of browsers) for (const [fall, g] of Object.entries(GEGENPROBEN_PRESENTATION)) if (!nur || nur.includes(katalog) || nur.includes(fall))
-      liste.push({ name: katalog, teil: `presentation:${fall}`, br, env: { PRUEF_TEIL: 'presentation', PRUEF_GEGENPROBE: 'presentation:' + fall }, zeichen: g.zeichen,
-        key: `${katalog}:presentation:${fall}|${br}`, label: `${katalog} (presentation: ${g.was}) · ${br}` });
+    for (const br of browsers) for (const [fall, g] of Object.entries(GEGENPROBEN_PRESENTATION)) {
+      if (!nur || nur.includes(katalog) || nur.includes(fall))
+        liste.push({ name: katalog, teil: `presentation:${fall}`, br, env: { PRUEF_TEIL: 'presentation', PRUEF_GEGENPROBE: 'presentation:' + fall }, zeichen: g.zeichen,
+          key: `${katalog}:presentation:${fall}|${br}`, label: `${katalog} (presentation: ${g.was}) · ${br}` });
+      // seit 5.14.0 (APD-149/S-25): ein Fall mit app läuft zusätzlich mit dieser Prüfung der App (presentationGegenprobe ändert ui.js der Fassung)
+      if (g.app && (!nur || nur.includes(g.app.test) || nur.includes(fall)))
+        liste.push({ name: g.app.test, teil: `presentation:${fall}`, br, env: { PRUEF_GEGENPROBE: 'presentation:' + fall }, zeichen: g.app.zeichen,
+          key: `${g.app.test}:presentation:${fall}|${br}`, label: `${g.app.test} (presentation: ${g.was}) · ${br}` });
+    }
   } else if (gegenprobe === 'katalog') {
     // seit 5.12.0 (APD-135/T-9): je eingeschleustem Fehler der Beans highlight, longpress und liveregion ein Lauf von bean-katalog (nur diese Beans, iPad quer)
     for (const br of browsers) for (const [fall, g] of Object.entries(GEGENPROBEN_KATALOG)) if (!nur || nur.includes(katalog) || nur.includes(fall))

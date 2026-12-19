@@ -10,7 +10,9 @@
 // Der Katalog kommt über einen eigenen Ursprung (http://katalog.test/, p.route liefert die Dateien aus AppDesign) – so lässt sich für die Gegenproben
 // ui.js per Textersetzung ändern (wie pruefseite.mjs). Gegenproben: PRUEF_GEGENPROBE=presentation:<fall> (lauf.mjs --gegenprobe presentation):
 //   ableitung (S-15: die Ableitung tönt nicht und setzt kein aria-expanded → S-1, S-3 rot), freigabe (S-15: beim Schließen keine Freigabe → S-2, S-3 rot),
-//   navPop (S-17: navPop leert den Stapel nicht → S-17 rot), durchlass (APD-149/J-5: neben der Kopfzeile bleibt ein Geschwister frei → R-1.4 aus hig.mjs rot).
+//   navPop (S-17: navPop leert den Stapel nicht → S-17 rot), durchlass (APD-149/J-5: neben der Kopfzeile bleibt ein Geschwister frei → R-1.4 aus hig.mjs rot),
+//   seit 5.14.0 alte-wege (APD-149/S-25: openMenu, openDialog, confirmPop, choosePop, inform und backup ohne Stapel → S-19 rot, in der App ablauf-markierung-menues
+//   mit APD-149/S-20 rot). Seit 5.14.0 (APD-149/J-10) S-19: jeder alte Weg legt seinen Eintrag auf den Stapel; S-24: ein langes Menü des Stapels rollt mit (R-4.7).
 // Einbinden in der App über die Hülle des Katalogs (tests/bean-katalog.mjs, Teil ‚presentation‘):  katalog(pw, { out, teil: process.env.PRUEF_TEIL })
 // Aufruf in AppDesign (Selbstprobe): node -e "import('./tests/presentation.mjs').then(m => m.presentation(require…('playwright')))"
 import { readFileSync } from 'node:fs';
@@ -27,6 +29,11 @@ export const GEGENPROBEN_PRESENTATION = {
   freigabe: { was: 'S-15: beim Schließen keine Freigabe der Quelle', ersetze: [['function releaseSource(h) {\n    const el = h.source; if (!el) return;', 'function releaseSource(h) {\n    const el = h.source; return;']], zeichen: /APD-149 .*S-2 außerhalb: Tönung weg/ },
   navPop: { was: 'S-17: navPop leert den Stapel nicht', ersetze: [['function navPop() {\n  dismissPresented();', 'function navPop() {']], zeichen: /APD-149 .*S-17 navPop/ },
   durchlass: { was: 'APD-149/J-5: neben der Kopfzeile bleibt ein Geschwister frei', ersetze: [['    if (bar) free.push(bar);\n', '    if (bar) free.push(bar.parentElement);\n']], zeichen: /R-1\.4 .*nicht gesperrt \(inert\)/ },
+  // seit 5.14.0 (APD-149/S-25): die alten Wege ohne Stapel – ihre Einträge fehlen in stack und in der Ableitung (keine Tönung, kein aria-expanded) → S-19 rot;
+  // app: dieselbe Gegenprobe in ablauf-markierung-menues der App (presentationGegenprobe) → APD-149/S-20 rot
+  'alte-wege': { was: 'APD-149/S-25: die alten Wege legen ihren Eintrag nicht auf den Stapel', ersetze: [['    get stack() { return [...stack]; },', '    get stack() { return stack.filter(h => !h.legacy); },'],
+    ['    for (const h of stack) {\n      const el = h.find();', '    for (const h of stack.filter(h => !h.legacy)) {\n      const el = h.find();']], zeichen: /APD-149 .*S-19 /,
+    app: { test: 'ablauf-markierung-menues', zeichen: /APD-149\/S-20 .*aria-expanded/ } },
 };
 // APD-149/S-25 (seit 5.14.0): dieselben eingeschleusten Fehler in einer Prüfung der App – PRUEF_GEGENPROBE=presentation:<fall> ersetzt die Stellen in ui.js
 // der Fassung, die die App lädt (p.route, wie wischenGegenprobe in ablauf.mjs); vor dem Laden der Seite aufrufen. Ein Fall mit app: { test, zeichen }
