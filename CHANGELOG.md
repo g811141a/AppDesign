@@ -35,6 +35,8 @@ Texte in der Hauptsitzung.
 **Hinweis zu 5.13.0, Zeile APD-135/T-35:** ‚das Menü bleibt offen‘ gilt nur für den Schalter ‚Glas‘. Eine Wahl im Untermenü ‚Darstellung‘ schließt das Menü – wie seit 4.43.0
 und wie bei Apple (`UIMenuElement.Attributes` ohne `keepsMenuPresented`); Rückmeldung P-141/1 (Sitzung AppDesign 0048).
 
+- AD-Bean: keine, weil nur ein Hinweis zum CHANGELOG 5.13.0.
+
 ## 5.13.0 – 18.12.2026
 
 AppDesign 5.13.0 · Designrichtlinie allgemein 5.13.0 · Zusammenarbeit allgemein 3.27.0 · Reiselogbuch 3.70.0 (Fassung 5.13.0)
