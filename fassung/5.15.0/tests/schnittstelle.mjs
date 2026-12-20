@@ -361,10 +361,8 @@ export async function checkSchnittstelle(appDir, {
   }
   // APD-145/T-3: die App
   let htmlSrc = fs.readFileSync(html, 'utf8');
-  if (gp === 'ohneAD') {
-    if (!htmlSrc.includes('AD.openMenu(')) fehler.push('R-1.14 Gegenprobe ohneAD: AD.openMenu( fehlt in index.html');
-    htmlSrc = htmlSrc.replace('AD.openMenu(', 'openMenu(');
-  }
+  // seit 5.15.0 (APD-149/J-13): der Aufruf kommt dazu (bis 5.14.0 wurde ein AD.openMenu( der App ersetzt – das Reiselogbuch nutzt openMenu nicht mehr)
+  if (gp === 'ohneAD') htmlSrc = htmlSrc.replace(/<\/script>(?![\s\S]*<\/script>)/, 'openMenu(document.body, []);\n</script>');
   if (gp === 'markCss') htmlSrc = htmlSrc.replace('</style>', '  mark { color: red; }\n</style>');
   if (gp === 'scrollanchor') htmlSrc = htmlSrc.replace(/<\/script>(?![\s\S]*<\/script>)/, 'const sideTurning = () => false;\n</script>');
   if (gp === 'backup') htmlSrc = htmlSrc.replace(/<\/script>(?![\s\S]*<\/script>)/, "const SYNC_STAMPS = ['dayAt'];\n</script>");
