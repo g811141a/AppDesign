@@ -15,7 +15,7 @@
 // (GEGENPROBEN_KATALOG, tests/katalog.mjs) einmal je Browser; der Katalog prüft dann nur diese 3 Beans in iPad quer.
 // Seit 5.0.0 (APD-149, R-1.13): --gegenprobe presentation – `bean-katalog` (Teil presentation, tests/presentation.mjs) je eingeschleustem Fehler der Beans
 // presentation und commands (GEGENPROBEN_PRESENTATION) einmal je Browser; seit 5.14.0 (APD-149/S-25) ein Fall mit app zusätzlich mit dieser Prüfung der App
-// (alte-wege: ablauf-markierung-menues).
+// (bis 5.14.0 alte-wege, seit 5.15.0 ableitung: ablauf-markierung-menues).
 // Seit 4.64.0 (APD-135/B-3.1, APD-135/E-6): --gegenprobe pruefseite – jeder Teil der Prüfseite (`bausteine-pruefseite`, tests/pruefseite.mjs) läuft je
 // eingeschleustem Fehler seiner Bausteine einmal (GEGENPROBEN_PRUEFSEITE) und muss mit der Meldung dieses Bausteins rot werden.
 // Seit 4.16.1 (APD-11): erst alle Läufe des ersten Browsers, dann die des nächsten – nie beide gleichzeitig. Im gemeinsamen
