@@ -1,76 +1,72 @@
 # Übergabe an die nächste Sitzung
 
-**Stand 19.12.2026** · geschrieben in ‚AppDesign 0051 – APD-149 Schritt 2‘. Übergabe vor der Arbeitsgrenze (Kontext 288.589, Grenze 330.000), mit Ja im Fenster.
+**Stand 20.12.2026** · geschrieben in ‚AppDesign 0052 – Vorarbeit‘. Übergabe ohne Rückfrage: Sitzung wurde zusammengefasst (`messung.mjs` ‚⚠ Übergabe fällig‘, Kontext rund 310.000, Arbeitsgrenze 331.200); auf Wunsch des Nutzers vor der nächsten Nutzungspause alles gesichert.
 
-Die vorige Fassung dieser Datei (AppDesign 0050) steht im Git-Verlauf, Commit `2f60e48`.
+Die vorige Fassung dieser Datei (AppDesign 0051) steht im Git-Verlauf, Commit `facf565`.
 
 ## 1. Lagebild
 
 | Teil | Version |
 |---|---|
-| Reiselogbuch | **3.71.0** (Fassung 5.14.0), `main` `6a1f658` |
-| AppDesign | **5.14.0**, `main` mit dieser Datei (nach 5.14.0 nur Backlog, `arbeit/` und diese Datei) |
-| Zusammenarbeit allgemein | **3.27.0** (APD-177 und APD-179 freigegeben, kommen mit 3.28.0) |
-| `CLAUDE.md` | AppDesign **2.18.0** · Reiselogbuch **3.13.0** |
+| Reiselogbuch | **3.71.0** veröffentlicht (Fassung 5.14.0), `main` `6a1f658`; **3.72.0 in Vorbereitung** – Zweig `vorbereitung-3.72.0` (`432a17c`) |
+| AppDesign | **5.14.0** veröffentlicht, `main` mit dieser Datei; **5.15.0 in Vorbereitung** – Zweig `vorbereitung-5.15.0` (`23da17b`) |
+| Zusammenarbeit allgemein | 3.27.0 veröffentlicht; **3.28.0** auf `vorbereitung-5.15.0` (APD-177, APD-179, APD-180 eingetragen) |
+| `CLAUDE.md` | AppDesign 2.18.0 · Reiselogbuch 3.13.0 |
 
-- **Chatnummer:** nächste Sitzung **AppDesign 0052 – Vorarbeit**, danach 0053.
+- **Chatnummer:** nächste Sitzung **AppDesign 0053 – Bau 5.15.0**, danach 0054.
 - **Modell und Aufwand (get_session):** `claude-opus-5-5`, Aufwand hoch, kein Rückfall. Umgebung ‚anthropic_cloud‘ mit WebKit.
-- **Autocompact:** an, 92 % (Umgebung), Fenster 400.000; `get_session` meldete diesmal keine Schwelle → Arbeitsgrenze **330.000**.
-- **Sitzungskette:** `get_session` meldete für 0051 `lineage depth 5, limit 8` – vermutlich noch 3 selbst gestartete Sitzungen (0052 bis 0054), dann neuer Chat durch den Nutzer (APD-179, 2.5).
-- **Nutzungsgrenze:** Fünf-Stunden-Grenze, ‚allowed‘, Rücksetzung 19.12.2026 20:40 MEZ.
-- **Offene Usertests:** **P-142** (Reiselogbuch 3.71.0 / AppDesign 5.14.0) – /0 bis /3 und /5 ok, **/4 nicht ok** → RLB-137, kommt mit APD-149 Stufe 1. Testfälle im CHANGELOG 3.71.0.
-- **Sitzungsgröße bei der Übergabe:** Kontext 288.589 (`messung.mjs`).
+- **Autocompact:** an, Schwelle 367.000 (`get_session`), Fenster 400.000 → Arbeitsgrenze etwa **330.000** (`messung.mjs` rechnet sie auf dem Vorbereitungs-Zweig schon selbst: 331.200).
+- **Sitzungskette:** `lineage depth 6, limit 8` – 0053 ist depth 7, 0054 vermutlich die letzte selbst gestartete (Vermutung).
+- **⚠ Nutzungsgrenze:** **Sieben-Tage-Grenze, ‚allowed_warning‘, Rücksetzung 24.12.2026 08:00 MEZ**; die Fünf-Stunden-Grenze hielt den Hilfsagenten dreimal an (19.12. 20:40, 20.12. 01:40 und 13:20 MEZ). Erinnerung auf 24.12. 08:05 MEZ steht (APD-180).
+- **Offene Usertests:** **P-142** (Reiselogbuch 3.71.0 / AppDesign 5.14.0) – /0 bis /3 und /5 ok, **/4 nicht ok** → RLB-137, wird mit 5.15.0/3.72.0 behoben (neuer Usertest dort, /1 = P-142/4 noch einmal).
+- **Sitzungsgröße bei der Übergabe:** Kontext rund 310.000 (`get_session` 309.163 vor der letzten Antwort).
 
-## 2. Ergebnisse der Sitzung 0051
+## 2. Ergebnisse der Sitzung 0052
 
-- **Bean-Katalog zuerst (APD-177 angewandt):** Mehr-Schaltfläche (APD-142) = `commands.toolbar`, RLB-137 = Stapel (`present('activity')`, Meldung mit `from`) – keine neue Bean. Lücken in `commands` APD-149/L-1 bis L-6 (Untertitel, graue Zeile, Einträge aus Beans, Gruppe/Stile in `toolbar`, `align`, Kennungen) – `arbeit/APD-149 0051 Möglichkeiten Schritt 2.md`.
-- **Nutzer:** Möglichkeit a nur, wenn alles über Beans läuft → **a+**: auch die 4 Fenster und 2 Sprechblasen der App über `presentation` (neu: Inhalt des offenen Fensters ersetzen, `wide`, Ereignis beim Öffnen statt globalem `onDialogOpen`) – `arbeit/APD-149 0051 Alles über Beans.md`.
-- **Analyse der App:** 13 Teile (rund 600 Zeilen) noch nicht über Beans, Reihenfolge in 5 Stufen – `arbeit/APD-149 0051 Analyse App auf Beans.md`. **APD-149/J-12:** Stufe 1 = a+ zuerst (im Fenster). **APD-142/J-13:** die unklaren Teile der Bestandsaufnahme 0022 (Datum, Smiley-Leiste, Eingabehilfen, Hinweisleiste) werden auch Beans (im Fenster) – `arbeit/APD-149 0051 Unklare Teile.md`.
-- **APD-178** (Priorität 3, `ALTE_NAMEN`) ins Backlog; `lagebild.mjs`-Abschneiden: Nutzer **Nein**, nicht ins Backlog.
-- **Frage des Nutzers:** alle APD-Themen bis zur Bau-Frage selbständig vorbereiten → **APD-179** (Priorität 1, bereit): Wortlaut für Regel 1 (selbständige Übergabe an der Arbeitsgrenze, 0 Nr. 13, 2.2, 2.5) und Regel 2 (Vorarbeit, 0 Nr. 25, 12, 28) **freigegeben** – `arbeit/APD-179 0051 Wortlaut Vorarbeit und Übergabe.md`, Ablauf `arbeit/APD-179 0051 Start Vorarbeit.md`.
-- **Fehler in dieser Sitzung:** In der Analyse stand ‚2022‘ statt ‚Bestandsaufnahme der Sitzung 0022‘ – berichtigt.
+- **APD-149 Stufe 1 (a+) entschieden (APD-149/J-13, im Fenster, 19.12.2026):** Schnittstelle `commands` APD-149/L-1 bis L-6, `presentation` APD-149/L-7, L-8, L-10 bis L-12 (APD-149/L-9 entfällt), Testfall-Liste APD-149/S-26 bis S-34 und APD-149/T-1 bis T-17, Wortlaut Liste 15 freigegeben, **Bau-Frage Ja: AppDesign 5.15.0 mit Reiselogbuch 3.72.0** (APD-149 Stufe 1, RLB-137, APD-177, APD-179 mit `messung.mjs`, APD-178; dazu APD-180), Prüflauf **voll**, Vorprüfungen **voll**, Umsetzung Hilfsagent – `arbeit/APD-149 0052 Stufe 1 Schnittstelle Testfall-Liste Bau-Frage.md`.
+- **Vorbereitet:** `vorbereiten --ad 5.15.0 --app reiselogbuch=3.72.0` gelaufen; Backlog beider Repos (‚0.‘: APD-149, APD-179, APD-180, APD-177, APD-178 · RLB-137); Liste 15 (Zeilen `presentation`, `commands`) und Versionsgeschichte der Designrichtlinie; **Zusammenarbeit 3.28.0** mit APD-177, APD-179, APD-180 und Versionsgeschichte; PROMPT und README des Reiselogbuchs nennen 3.28.0.
+- **Hilfsagent (Stand `arbeit/APD-149 0052 Stand Hilfsagenten.md`):** alles umgesetzt – `ui.js` (APD-149/L-1 bis L-12, Teilen als laufende Aktion auch im Abgleichbericht und bei ‚Messung teilen‘), `design.css`, Katalog-Vorführung, `messung.mjs` (APD-179), `schnittstelle.mjs` (APD-178), `index.html` ganz über `commands`/`presentation`, Prüfungen APD-149/S-26 bis S-34 und APD-149/T-1 bis T-17 (rot gegen 5.14.0 bzw. 3.71.0, jetzt grün). **Breitenlauf 4** (54 betroffene Prüfungen, Chromium und WebKit): **alle 179 Läufe grün**. In den Läufen 1–3 rot und in `ui.js` behoben: ablauf-liste-still, ablauf-suche-menue, ablauf-suche-woerter, regeln-ablauf, ablauf-bausteine, ablauf-seitenleiste-drehen, ablauf-blatt. **Gegenproben:** presentation und ohneAD angepasst (`5ea8d53`, `23da17b`); **offen: Gegenprobe pruefseite** (mit APD-149/T-7), schnittstelle, katalog – dann Bericht. Der Hilfsagent stand zuletzt an der Fünf-Stunden-Grenze und lässt sich aus 0053 nicht fortsetzen.
+- **APD-180 (neu, Priorität 1, bereit; Wortlaut 0 Nr. 30 freigegeben 20.12.2026 im Fenster):** Erinnerung auf die Rücksetzzeit immer, jedes Mal neu gelesen – Anlass: rund 7 h Stillstand – `arbeit/APD-149 0052 Warum kein Neustart nach der Pause.md`.
+- **Abweichung vom freigegebenen Wortlaut APD-179 (Frage offen):** in 0 Nr. 25 „(bis 4 Fragen, sonst Antwortzeile, 2.1)“ → „(bis 4 Fragen; bei mehr als 4 Fragen die Antwortzeile, 2.1)“, weil `checkCollab` sonst rot ist – Sinn gleich, **Ja des Nutzers fehlt noch** (0 Nr. 29).
+- **Fehler in dieser Sitzung:** Erinnerung auf die Rücksetzzeit fehlte (→ APD-180); Wortlaut APD-179 vor der Freigabe nicht gegen `doku-regeln` geprüft; Einlesen zu breit (Kontext nach der ersten Vorlage schon rund 240.000). Der Nutzer hat um Kompensation der Token gebeten – an den Support von Anthropic verwiesen (claude.ai › Hilfe erhalten).
 
-## 3. Nächster Schritt (für AppDesign 0052 – Vorarbeit)
+## 3. Nächster Schritt (für AppDesign 0053 – Bau 5.15.0)
 
-Die Sitzung arbeitet nach dem **freigegebenen Wortlaut von APD-179** (Vorarbeit angeordnet im Fenster, 19.12.2026), auch wenn er erst mit 3.28.0 in der Zusammenarbeit steht:
-
-1. **Lagebild** kurz am Anfang (P-142 ist geklärt, kein eigenes Fenster).
-2. **APD-149 Stufe 1 = a+ zuerst** (behebt P-142/4): Schnittstelle der neuen Eigenschaften (`commands` APD-149/L-1 bis L-6, `presentation` Inhalt ersetzen, `wide`, Ereignis beim Öffnen), Testfall-Liste (mit RLB-137/T-1 bis T-6 aus `arbeit/RLB-137 0050 Befund und Möglichkeiten.md`), Wortlaut-Entwurf (Liste 15 `commands`, `presentation`; dazu APD-177 und APD-179 in die Zusammenarbeit; R-3.3 ‚`setOpener`‘ nur nennen), Bau-Frage **AppDesign 5.15.0 mit Reiselogbuch 3.72.0** (mit APD-177, APD-179 inkl. `messung.mjs`, APD-178), Umsetzung Hilfsagent, Stufe voll – **sofort vorlegen** (Bau-Frage behebt einen offenen Usertest).
-3. Danach die **selbständigen Themen** nach Priorität (je `arbeit/<Thema> 0052 Entscheidungsvorlage.md`): APD-173, APD-174, APD-175, APD-161, APD-165, APD-166, APD-171, APD-176 – Entscheidungen gesammelt.
-4. Danach Themen mit Gestaltung oder Gerät: APD-139, APD-141, APD-155, Stufen 2 bis 5 (APD-142), APD-136, APD-147.
-5. An der Arbeitsgrenze selbst übergeben (APD-179) und die nächste Sitzung starten.
+1. **Lagebild kurz** und im ersten Fenster gesammelt: Frage zur Abweichung im Wortlaut APD-179 (oben).
+2. Repos holen, auf die Vorbereitungs-Zweige wechseln (`git fetch origin vorbereitung-5.15.0` bzw. `vorbereitung-3.72.0`, `git checkout -b … origin/…`), Stand-Datei lesen.
+3. **Restliche Gegenproben selbst** (pruefseite, schnittstelle, katalog; `node tests/alle.mjs --gegenprobe …` im Reiselogbuch) – klein, kein Hilfsagent nötig; Ergebnis in die Stand-Datei.
+4. `doku-regeln`: bekannt rot nur ‚CHANGELOG /0 nennt nicht App- und AppDesign-Version‘ (CHANGELOG fehlt noch); vorher gemeldet auch eine Gegenprobenstelle `fenster:tauschVergessen` in `ui.js` – **noch rot** (Stelle steht 0-mal in `v5/ui.js`; die Gegenprobe an den neuen Code anpassen).
+5. **CHANGELOG** beider Repos mit Testfällen (neuer Usertest P-143: /0 Version, /1 P-142/4 noch einmal, /2 Abgleichbericht › Teilen iPhone, /3 Durchlass Mehr → Teilen, /4 Tag-Fenster blättern, /5 x fragt – Entwurf in Abschnitt 3 der Datei der Bau-Frage), je Thema ‚AD-Bean: `commands` (neue Eigenschaft …)‘ bzw. `presentation`; Versionsgeschichte `CLAUDE.md` nur, wenn geändert. Dann `node werkzeug/veroeffentlichen.mjs fassung`, committen, `stufe --app reiselogbuch`, **`los --app reiselogbuch`** (voll, losgelöst mit Wächter), Bericht nach 0 Nr. 11.
+6. Danach die **selbständigen Themen** (APD-173, APD-174, APD-175, APD-161, APD-165, APD-166, APD-171, APD-176) mit Entscheidungsvorlagen – nur wenn der Kontext reicht, sonst 0054.
 
 ## 4. Danach
 
-- RLB-Themen erst nach den APD-Themen.
-- ‚APD-169 Programm 26 px‘ nur auf Nachfrage; Kasten ‚Ereignisse‘ nur auf Nachfrage.
-- Auffällig, nur genannt (Änderung nur mit Ja, 0 Nr. 29): Designrichtlinie 3 (R-3.3) sagt noch ‚Technisch `setOpener(selector)`‘; toter Code `sideOver` im Reiselogbuch (entfällt mit `splitview`).
+- Stufen 2 bis 5 (APD-142), APD-139, APD-141, APD-155, APD-136, APD-147; RLB-Themen erst nach den APD-Themen.
+- Auffällig, nur genannt: R-3.3 nennt noch `setOpener(selector)`; toter Code `sideOver` im Reiselogbuch.
 
 ## 5. Arbeitsweise
 
-- `los` losgelöst (`setsid nohup … > <log> &`) mit Wächter (Bash im Hintergrund, `while kill -0 <pid>`); der Wächter endet nach höchstens 2 h – dann neu starten.
-- `doku-regeln` (im Reiselogbuch `node tests/doku-regeln.mjs`, vorher in `tests/` `npm install playwright@1.56.1` und `package.json`/`package-lock.json` löschen) vor jedem Push von Backlog, `arbeit/` oder `UEBERGABE.md`. Eine neue Themennummer erst ins Backlog, dann eine `arbeit/`-Datei mit ihr hochladen.
-- `lagebild.mjs` liest den lokalen Zweig `main`: vorher `git fetch origin main` und `git branch -f main origin/main`.
-- Teilen-Menü in einer Prüfung nachbilden: `navigator.canShare = () => true; navigator.share = () => new Promise(…)` per `addInitScript`.
-- Den Kontext vor jedem größeren Schritt mit `messung.mjs` ablesen; `messung.mjs` warnt noch erst bei 500.000 – die Arbeitsgrenze 330.000 selbst prüfen.
+- **Sparsam lesen** (Wunsch des Nutzers, Token): gezielt Zeilen statt ganzer Code-Abschnitte; Ausgaben von Prüfungen mit `tail`/`grep`.
+- **Jeden Wortlaut vor der Freigabe gegen `doku-regeln` prüfen** (Lehre aus APD-179).
+- Erinnerungen nach APD-180: bei jedem Hilfsagenten und jeder neuen Erinnerung `resetsAt` neu lesen und eine Erinnerung darauf plus 5 min.
+- `los` losgelöst (`setsid nohup … > <log> &`) mit Wächter; `doku-regeln` vor jedem Push von Backlog, `arbeit/`, `UEBERGABE.md`; `lagebild.mjs` braucht vorher `git fetch origin main` und `git branch -f main origin/main`.
+- Hilfsagenten schicken Zwischenstände nicht per `send_message` an @parent (landete in 0051) – nur Stand-Datei bzw. Bericht.
 
 ## 6. Neue Vereinbarungen
 
-- Freigegeben in 0050: APD-177 (0 Nr. 25, Bean-Katalog zuerst).
-- Freigegeben in 0051: **APD-179** – Vorarbeit und selbständige Übergabe (0 Nr. 12, 13, 25, 28, 2.2, 2.5); Wortlaut in `arbeit/APD-179 0051 Wortlaut Vorarbeit und Übergabe.md`. Beide kommen mit der nächsten AppDesign-Version in die Zusammenarbeit (3.28.0).
+- Freigegeben in 0052: **APD-149/J-13** (Schnittstelle, Testfall-Liste, Wortlaut Liste 15, Bau), **APD-180** (0 Nr. 30, Erinnerung auf die Rücksetzzeit immer). APD-177, APD-179 und APD-180 stehen in Zusammenarbeit 3.28.0 auf `vorbereitung-5.15.0` und gelten schon.
 
 ## 7. Zuerst lesen
 
-- Diese Datei, die ganze Zusammenarbeit (3.27.0), die Überschriften der Designrichtlinien, `node werkzeug/backlog.mjs`.
-- `arbeit/APD-179 0051 Wortlaut Vorarbeit und Übergabe.md` (gilt schon), `arbeit/APD-149 0051 Analyse App auf Beans.md`, `arbeit/APD-149 0051 Möglichkeiten Schritt 2.md`, `arbeit/APD-149 0051 Alles über Beans.md`, `arbeit/RLB-137 0050 Befund und Möglichkeiten.md`.
-- Für die Schnittstelle: `v5/ui.js` `createPresentation` (ab Zeile 4494), `createCommands` (ab 4828), `openDialog` (2471); im Reiselogbuch `index.html` die Menüs (1274–1346), Kopfzeilen (782, 928, 979, 1049, 1146), Fenster (1422, 1581, 1777, 1999), Ausgabe (2021–2073); Katalog `katalog/presentation.js`.
+- Diese Datei, die ganze Zusammenarbeit (3.28.0 auf `vorbereitung-5.15.0`), die Überschriften der Designrichtlinien, `node werkzeug/backlog.mjs`.
+- `arbeit/APD-149 0052 Stand Hilfsagenten.md` und `arbeit/APD-149 0052 Stufe 1 Schnittstelle Testfall-Liste Bau-Frage.md` (beide auf `vorbereitung-5.15.0`).
 
 ## 8. Starttext für die neue Sitzung
 
 ```
-AppDesign 0052 – Vorarbeit
+AppDesign 0053 – Bau 5.15.0
 
-Lies im Repo g811141a/AppDesign zuerst UEBERGABE.md (Branch main), dann die GANZE Zusammenarbeit allgemein (main 3.27.0), die Überschriften der Designrichtlinien, die Backlog-Köpfe mit node werkzeug/backlog.mjs und den freigegebenen Wortlaut arbeit/APD-179 0051 Wortlaut Vorarbeit und Übergabe.md – er gilt schon. Hole g811141a/ReiseLogBuch dazu. Usertest P-142 ist geklärt (/4 → RLB-137, kommt mit Stufe 1). Lagebild kurz am Anfang, dann Vorarbeit nach APD-179 (UEBERGABE Abschnitt 3): zuerst APD-149 Stufe 1 = a+ bis zur Bau-Frage (sofort vorlegen), danach die selbständigen Themen mit Entscheidungsvorlagen, Entscheidungen gesammelt. An der Arbeitsgrenze 330.000 selbst übergeben. Prioritäten: 1. Qualität, 2. Token, 3. Zeit.
+Lies im Repo g811141a/AppDesign zuerst UEBERGABE.md (Branch main), dann auf dem Zweig vorbereitung-5.15.0 die GANZE Zusammenarbeit allgemein (3.28.0), die Überschriften der Designrichtlinien, die Backlog-Köpfe mit node werkzeug/backlog.mjs sowie arbeit/APD-149 0052 Stand Hilfsagenten.md und arbeit/APD-149 0052 Stufe 1 Schnittstelle Testfall-Liste Bau-Frage.md. Hole g811141a/ReiseLogBuch dazu (Zweig vorbereitung-3.72.0). Bau AppDesign 5.15.0 mit Reiselogbuch 3.72.0 ist freigegeben (Prüflauf voll, Vorprüfungen voll): restliche Gegenproben, CHANGELOG mit Testfällen, fassung, los, Bericht (UEBERGABE Abschnitt 3). Im ersten Fenster die offene Frage zum Wortlaut APD-179. Sparsam lesen. An der Arbeitsgrenze 330.000 selbst übergeben. Prioritäten: 1. Qualität, 2. Token, 3. Zeit.
 ```
 
-**Name der neuen Sitzung:** ‚AppDesign 0052 – Vorarbeit‘. **Umgebung:** dieselbe wie 0051 (mit WebKit).
+**Name der neuen Sitzung:** ‚AppDesign 0053 – Bau 5.15.0‘. **Umgebung:** dieselbe wie 0052 (mit WebKit).
