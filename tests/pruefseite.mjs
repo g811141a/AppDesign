@@ -100,7 +100,10 @@ messung: {
 },
 'titel-oben': {
   hoererWindow: fall('Titel antippen', 'Hörer von ‚Titel antippen‘ am window statt am document (Safari schickt den Klick nicht)',
-    [["document.addEventListener('click', e => {\n  const start = titelTipp;", "window.addEventListener('click', e => {\n  const start = titelTipp;"]], /R-2\.7 .*H-1/),
+    // seit 5.15.0 auch der Hörer der Kachel ‚Backup‘ am window: seit 5.11.0 (APD-142/W-27) hat das document seinetwegen immer einen Klick-Hörer – das
+    // Safari-Modell schickte den Klick auf den Titel dann trotz Hörer am window, die Gegenprobe blieb ohne Meldung grün
+    [["document.addEventListener('click', e => {\n  const start = titelTipp;", "window.addEventListener('click', e => {\n  const start = titelTipp;"],
+      ["document.addEventListener('click', e => { if (e.target.closest?.('#hintBackup'))", "window.addEventListener('click', e => { if (e.target.closest?.('#hintBackup'))"]], /R-2\.7 .*H-1/),
 },
 'schicht-oben': {
   loslassen: fall('Sperrschicht', 'Sperrschicht schließt nicht beim Loslassen (nur mit Klick)',
@@ -147,8 +150,9 @@ fenster: {
   releaseGibtNichtFrei: fall('Hervorgehobene Quelle', 'release gibt die Quelle nicht frei',
     [["      freigeben(item); melde(item, false);", "      melde(item, false);"]], /APD-136\/S-10 /),
   // seit 4.70.2 (P-124/F-2): refresh merkt sich den Tausch nicht – release(alt) findet das neu aufgebaute Element nicht
+  // seit 5.15.0 an den neuen Code von refresh angepasst (APD-149/J-13: die Quelle behält ihren Platz in der Reihenfolge)
   tauschVergessen: fall('Hervorgehobene Quelle', 'refresh merkt sich den Tausch alt → neu nicht',
-    [["gehalten.add(neu); getauscht.set(item, neu); }", "gehalten.add(neu); }"]], /P-124\/F-2 /),
+    [["getauscht.set(item, neu); return neu;", "return neu;"]], /P-124\/F-2 /),
 },
 // B-3.3 Schritt 2 (APD-135/F-9, seit 4.69.0): je Baustein ein Fehler, den bis Reiselogbuch 3.58.1 nur die Prüfungen der App mit Feldern fanden
 // (regeln-ablauf, ablauf-feld-cursor, ablauf-bedienung; die Nachweis-Tabelle kommt mit dem Streichen in der App). zeichen = die Meldung der Prüffunktion.
@@ -1198,5 +1202,8 @@ export async function pruefseite(pw, { out, teil = process.env.PRUEF_TEIL || 'we
     try { await vorlageBackup(t, b); } catch (e) { t.fehler('', `APD-142/T-35 Vorlage Backup: Ablauf bricht ab – ${e.message.split('\n')[0]}`); }   // seit 5.11.0
   } else if (ABLAEUFE[teil]) await ABLAEUFE[teil](t, b);
   else t.fehler('', `unbekannter Teil ‚${teil}‘ (werte, ${Object.keys(ABLAEUFE).join(', ')})`);
+  // seit 5.15.0: eine Stelle der Gegenprobe, die nicht genau einmal vorkommt, meldet jeder Teil (bis 5.14.0 nur checkWerte im Teil werte – in den
+  // übrigen Teilen blieb die Gegenprobe dann ohne Meldung grün, z. B. fenster:tauschVergessen nach dem Umbau von refresh)
+  for (const f of gegenFehlt.splice(0)) t.fehler('R-10.3', `Gegenprobe: ${f}`);
   await t.ende(b);
 }

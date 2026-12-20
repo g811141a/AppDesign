@@ -27,6 +27,14 @@
 1. Breitenlauf 4 auswerten
 2. Gegenproben (presentation, pruefseite, schnittstelle, katalog), Bericht
 
+## Gegenproben (Hauptsitzung 0053)
+
+- schnittstelle: alle 11 Läufe rot mit passender Meldung · katalog: alle 14 Läufe rot · presentation, ohneAD: angepasst in 0052
+- pruefseite: alle Fälle rot außer zwei, beide behoben und einzeln neu geprüft (rot in Chromium und WebKit mit passender Meldung):
+  - `fenster:tauschVergessen` – Stelle an den neuen Code von `refresh` angepasst; dass die alte Stelle fehlte, meldete nur der Teil ‚werte‘ – jetzt meldet jeder Teil eine fehlende Stelle (R-10.3 ‚Gegenprobe: …‘)
+  - `titel-oben:hoererWindow` – seit 5.11.0 wirkungslos: der Hörer der Kachel ‚Backup‘ (APD-142/W-27) am document ließ das Safari-Modell jeden Klick durch; die Gegenprobe verlegt ihn jetzt mit ans window
+- `doku-regeln`: rot nur ‚CHANGELOG /0 nennt nicht App- und AppDesign-Version‘ (CHANGELOG folgt)
+
 ## Prüfungen mit Ergebnis
 
 - APD-149/T-16: 5.14.0 Ziele appearanceMenuItem/scrollRowHtml (rot), jetzt appearance.menuItem / segmentedcontrol.html mit row (grün)
