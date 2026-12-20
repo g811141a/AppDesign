@@ -15,7 +15,7 @@
 
 ## Gerade dran
 
-- Breitenlauf 4 der betroffenen Prüfungen des Reiselogbuchs (`node tests/alle.mjs --alle --nur …`, 54 Prüfungen, Chromium und WebKit)
+- Breitenlauf 4 der betroffenen Prüfungen des Reiselogbuchs (`node tests/alle.mjs --alle --nur …`, 54 Prüfungen, Chromium und WebKit): alle 179 Läufe grün (109:53); jetzt Gegenproben
 - Lauf 3: 177 von 179 grün, rot nur ablauf-blatt (iPad, iPhone) in Chromium – APD-127/B-1: requestDismiss war auch ohne Rückfrage async, das Blatt fuhr
   nach dem Ziehen noch einmal hoch (behoben)
 - in den Läufen 1–3 rot und in ui.js behoben: ablauf-liste-still (Seite beim x erst nach dem Neuaufbau frei, Zeile nicht hervorgehoben), ablauf-suche-menue,
