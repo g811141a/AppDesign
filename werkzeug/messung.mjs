@@ -6,15 +6,36 @@
 // Token: alle Modell-Aufrufe zwischen der vorletzten und der letzten Nachricht des Nutzers, je Aufruf einmal (APD-12/M-5, Fund 2);
 // ‚neu‘ = Eingabe + Ausgabe, ‚aus Zwischenspeicher‘ = gelesen, ‚geschrieben‘ = in den Zwischenspeicher geschrieben.
 // Kontext (seit 4.22.0, APD-20, Testfall-Liste arbeit/APD-20 Testfall-Liste.md APD-20/H-1 bis APD-20/H-12): Größe der Sitzung = Eingabe + gelesen +
-// geschrieben des letzten eigenen Modell-Aufrufs (nicht die Summe der Antwort, nicht die Hilfsagenten); ab GRENZE oder nach einer
+// geschrieben des letzten eigenen Modell-Aufrufs (nicht die Summe der Antwort, nicht die Hilfsagenten); ab der Arbeitsgrenze oder nach einer
 // automatischen Zusammenfassung ‚⚠ Übergabe fällig‘ (Zusammenarbeit 0 Nr. 13).
+// Arbeitsgrenze (seit 5.15.0, APD-179, APD-149/T-17): etwa 90 % der Autocompact-Schwelle, höchstens GRENZE (500.000) – Schwelle = Kontextfenster ×
+// CLAUDE_AUTOCOMPACT_PCT_OVERRIDE / 100 (Umgebung); das Fenster nennt die Sitzungsdatei (context_usage.max_tokens im Ergebnis von get_session, sonst
+// der Zusatz [1m] der Modellkennung = 1.000.000). Fehlt eine der Angaben, gilt GRENZE (wie bis 5.14.0 immer).
 // Rückgabewert 0 = Zeile ausgegeben, 1 = keine Sitzungsdaten (APD-12/M-9).
 import { readFileSync, readdirSync, statSync, existsSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const PROJEKTE = '/root/.claude/projects';
-export const GRENZE = 500000;   // seit 5.10.0 (APD-170): 500.000 statt 200.000 (Zusammenarbeit 0 Nr. 13, 2.2)
+export const GRENZE = 500000;   // seit 5.10.0 (APD-170): 500.000 statt 200.000 (Zusammenarbeit 0 Nr. 13, 2.2); seit 5.15.0 (APD-179) die höchste Arbeitsgrenze
+export const ANTEIL = 0.9;      // seit 5.15.0 (APD-179): Arbeitsgrenze = 90 % der Autocompact-Schwelle
+
+// seit 5.15.0 (APD-179): Arbeitsgrenze aus Kontextfenster und Autocompact-Prozent; ohne beide Angaben GRENZE
+export function arbeitsgrenze({ fenster = null, prozent = null } = {}) {
+  const f = Number(fenster), pct = Number(prozent);
+  if (!(f > 0) || !(pct > 0 && pct <= 100)) return GRENZE;
+  return Math.min(GRENZE, Math.round(f * pct / 100 * ANTEIL));
+}
+// seit 5.15.0 (APD-179): Kontextfenster aus der Sitzungsdatei – zuletzt genanntes context_usage.max_tokens (Ergebnis von get_session, auch als Text mit
+// maskierten Anführungszeichen), sonst 1.000.000 beim Zusatz [1m] der eingestellten Modellkennung; sonst null
+const FENSTER_RE = /context_usage\\*"\s*:\s*\{\s*\\*"max_tokens\\*"\s*:\s*(\d+)/g;
+export function fensterAus(zeilen) {
+  let f = null;
+  for (const z of zeilen) for (const m of JSON.stringify(z).matchAll(FENSTER_RE)) f = Number(m[1]);
+  if (f) return f;
+  const anlage = zeilen.findLast(z => z.type === 'attachment' && !z.isSidechain && z.attachment?.type === 'model' && z.attachment.identity?.modelId);
+  return /\[1m\]$/.test(anlage?.attachment.identity.modelId || '') ? 1000000 : null;
+}
 
 // APD-20/M-7/M-8: Datei der Sitzung – bei mehreren Ordnern (Neustart) die zuletzt geänderte; ohne Kennung die neueste überhaupt.
 export function sitzungsdatei(kennung = process.env.CLAUDE_CODE_SESSION_ID, wurzel = PROJEKTE) {
@@ -54,7 +75,7 @@ export function istNachricht(z) {
 }
 const zeit = z => Date.parse(z.timestamp);
 
-export function messe(zeilen, jetzt = Date.now()) {
+export function messe(zeilen, jetzt = Date.now(), grenze = GRENZE) {
   const nutzer = zeilen.filter(z => z.type === 'user' && z.timestamp);
   const nachrichten = nutzer.filter(istNachricht);
   // APD-12/M-3: Sitzung von einer anderen Sitzung gestartet – dann zählt der Starttext (erster Eintrag) als erste Nachricht
@@ -92,14 +113,14 @@ export function messe(zeilen, jetzt = Date.now()) {
   const aufruf = zeilen.findLast(z => z.type === 'assistant' && !z.isSidechain && z.message?.usage && (!z.timestamp || zeit(z) <= jetzt));
   const u = aufruf?.message.usage;
   const kontext = u ? (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0) : null;
-  const faellig = zeilen.some(z => z.isCompactSummary) || (kontext ?? 0) >= GRENZE;
+  const faellig = zeilen.some(z => z.isCompactSummary) || (kontext ?? 0) >= grenze;   // seit 5.15.0 (APD-179) die Arbeitsgrenze
   // APD-123/D-6 (seit 4.55.0): ohne Regelwächter meldet das Werkzeug den Rückfall des Modells (Zusammenarbeit 2.5)
   const modell = aufruf?.message?.model || null;
   // APD-130/W-5 (seit 4.59.2): verglichen wird mit dem eingestellten Modell – der letzten Anlage ‚model‘ der Sitzungsdatei (die Kennung, die die
   // Sitzung dem Modell nennt; neu nach /model; seit 4.60.1 ohne die Anlagen der Hilfsagenten, APD-137). Ohne Anlage gilt MODELL (wie bis 4.59.1)
   const anlage = zeilen.findLast(z => z.type === 'attachment' && !z.isSidechain && z.attachment?.type === 'model' && z.attachment.identity?.modelId && (!z.timestamp || zeit(z) <= jetzt));
   const eingestellt = anlage?.attachment.identity.modelId || null;
-  return { ms, token, kontext, faellig, modell, eingestellt, ab: nachrichten.at(-1).timestamp };
+  return { ms, token, kontext, faellig, modell, eingestellt, grenze, ab: nachrichten.at(-1).timestamp };
 }
 
 // APD-12/M-10: ab 60 Minuten hh:mm:ss; APD-12/M-11: Tausenderpunkt
@@ -124,10 +145,13 @@ export function hauptprogramm(argv = process.argv.slice(2), env = process.env) {
   const datei = opt('--datei') || sitzungsdatei(env.CLAUDE_CODE_SESSION_ID);
   if (!datei || !existsSync(datei)) { console.error('✗ messung: keine Sitzungsdaten gefunden – Zeile nicht schätzen, Fehler nennen'); return 1; }
   const { zeilen, kaputt } = lies(datei);
-  const m = messe([...zeilen, ...nebenstraenge(datei)].sort((a, b) => (zeit(a) || 0) - (zeit(b) || 0)), opt('--jetzt') ? Date.parse(opt('--jetzt')) : Date.now());
+  // seit 5.15.0 (APD-179): Arbeitsgrenze aus dem Fenster der Sitzung und CLAUDE_AUTOCOMPACT_PCT_OVERRIDE (ohne Angaben GRENZE)
+  const fenster = fensterAus(zeilen), prozent = env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE ?? null, grenze = arbeitsgrenze({ fenster, prozent });
+  const m = messe([...zeilen, ...nebenstraenge(datei)].sort((a, b) => (zeit(a) || 0) - (zeit(b) || 0)), opt('--jetzt') ? Date.parse(opt('--jetzt')) : Date.now(), grenze);
   if (!m) { console.error(`✗ messung: keine Nachricht des Nutzers in ${datei}`); return 1; }
   if (kaputt.length) console.error(`ℹ messung: ${kaputt.length} unlesbare Zeile(n) übersprungen (${kaputt.slice(0, 5).join(', ')})`);
   console.error(`ℹ messung: ab der Nachricht vom ${m.ab} · ${datei}`);
+  console.error(`ℹ messung: Arbeitsgrenze ${zahl(grenze)}${fenster && prozent ? ` (90 % von Fenster ${zahl(fenster)} × Autocompact ${prozent} %, höchstens ${zahl(GRENZE)})` : ' (ohne Fenster bzw. Autocompact-Prozent: höchstens)'}`);
   console.log(zeile(m));
   return 0;
 }

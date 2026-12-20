@@ -3,6 +3,69 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.15.0 – 20.12.2026
+
+AppDesign 5.15.0 · Designrichtlinie allgemein 5.15.0 · Zusammenarbeit allgemein 3.28.0 · Reiselogbuch 3.72.0 (Fassung 5.15.0)
+
+APD-149 Stufe 1 (a+): Schnittstelle, Testfall-Liste APD-149/S-26 bis APD-149/S-34 und APD-149/T-1 bis APD-149/T-17, Wortlaut Liste 15 und Bau-Frage mit Ja, Prüflauf voll, Vorprüfungen voll
+(APD-149/J-13, 19.12.2026, Sitzung AppDesign 0052, im Fenster – `arbeit/APD-149 0052 Stufe 1 Schnittstelle Testfall-Liste Bau-Frage.md`); mit APD-177, APD-178, APD-179 und
+APD-180. Umgesetzt durch einen Hilfsagenten (Stand `arbeit/APD-149 0052 Stand Hilfsagenten.md`), Gegenproben pruefseite, schnittstelle und katalog und Texte in der Hauptsitzung
+(Sitzung AppDesign 0053).
+
+**APD-149 Stufe 1 – neue Eigenschaften der AD-Beans `commands` und `presentation`; Teilen als laufende Aktion**
+
+- **`commands` (`v5/ui.js`):** Befehl mit `subtitle` (fest oder aus `validate`; im Menü grau unter dem Namen, im Kontextmenü und beim Wischen nicht – APD-149/L-1); ein Eintrag
+  einer Menügruppe darf `{ items: (ctx, place) => [...] }` sein – fertige Einträge anderer Beans (`backup.menuItems`, `appearance.menuItem`, Versionszeile …) oder eine graue
+  Zeile `['line', { note }]` (APD-149/L-2, APD-149/L-3); `toolbar(element, entries, { label })` mit Gruppen in einer Kapsel, `title` (Icon und Text), `prominent` (blau gefüllt), `id` und
+  `align: 'left'` (APD-149/L-4 bis APD-149/L-6); der Fokus bleibt nach `revalidate`. Mit `toolbar` gilt der Durchlass: bei offenem Mehr wirkt eine Schaltfläche derselben Kopfzeile beim ersten Tipp.
+- **`presentation`:** Griff `replace(content, opts)` – neuer Inhalt im offenen Fenster ohne Gleiten, alte Hörer bekommen `dismiss` mit `reason: 'replaced'` (APD-149/L-7); ein Fenster
+  mit `dirty` ohne `shouldDismiss` fragt beim Schließen mit Änderungen von selbst ‚Die Änderungen in diesem Fenster gehen verloren.‘ (‚Änderungen verwerfen‘ · ‚Weiter bearbeiten‘,
+  APD-149/L-10); `dismiss` nennt beim Fenster `returnValue` (APD-149/L-11); Griff `el` auch beim Fenster (APD-149/L-12); `wide` in Liste 15 und Katalog nachgetragen (APD-149/L-8).
+- **Teilen als laufende Aktion:** Abgleichbericht › Teilen und ‚Messung beenden und teilen‘ legen das Teilen-Menü des Systems auf den Stapel (Art `activity`) – die Schaltfläche
+  bleibt getönt, solange das Teilen-Menü und die Meldung danach offen sind (Lücke wie RLB-137).
+- **Während des Baus gefunden und in `ui.js` behoben** (nur auf dem neuen Weg, nicht in 5.14.0): Seite beim Schließen eines Fensters gleich frei und die Zeile danach hervorgehoben
+  (R-7.3), ein Menüeintrag darf den Fokus setzen (‚Suchen‘), Tipp im Loch der Ebene schließt beim Loslassen (APD-118/X-1, X-2), `sourcehighlight.refresh` behält die Reihenfolge
+  der gehaltenen Quellen (RLB-132/T-2), ein Fenster ohne Rückfrage schließt sofort (APD-127/B-1), Fokus nach einer Auswahl im Untermenü.
+- **`v5/design.css`:** `.ad-commands-toolbar` nur außerhalb von Kopfzeilen gestaltet – die Kopfzeilen der Apps bleiben gleich.
+- **Katalog:** `katalog/presentation.js` (zweite Leiste, Mehr der Seitenleiste mit Lieferanten, Nächster Eintrag, Breites Fenster), `katalog/commands.js` (Texte).
+- **Prüfungen:** `tests/presentation.mjs` mit APD-149/S-26 bis APD-149/S-34 (gegen 5.14.0 rot: 67 Fehler); `tests/ablauf.mjs` mit APD-149/T-7 (‚Messung beenden und teilen‘ getönt bis zum
+  Ende, gegen 5.14.0 rot); in der App APD-149/T-1 bis APD-149/T-6 und APD-149/T-8 bis APD-149/T-15 (Reiselogbuch 3.72.0). Breitenlauf der 54 betroffenen Prüfungen in Chromium und WebKit: alle 179 Läufe
+  grün. **Gegenproben:** presentation und ohneAD an die App ohne alte Wege angepasst; pruefseite – Stelle `fenster:tauschVergessen` an den neuen Code von `refresh`, eine fehlende
+  Stelle meldet jetzt jeder Teil (bis 5.14.0 nur der Teil ‚werte‘, sonst blieb die Gegenprobe ohne Meldung grün), `titel-oben:hoererWindow` verlegt auch den Hörer der Kachel
+  ‚Backup‘ ans window (seit 5.11.0, APD-142/W-27, hatte das document seinetwegen immer einen Klick-Hörer – die Gegenprobe war seitdem wirkungslos); schnittstelle (11), katalog (14)
+  und pruefseite: alle rot mit passender Meldung.
+- **Designrichtlinie allgemein 5.15.0:** Liste der AD-Beans (15), Zeilen `presentation` und `commands` mit den neuen Eigenschaften.
+- AD-Bean: `commands` (neue Eigenschaften `subtitle`, Lieferanten `{ items }`, `toolbar` mit Gruppe, `title`, `prominent`, `id`, `align`), `presentation` (neue Eigenschaften
+  `replace`, Standardfrage bei `dirty`, `returnValue`, `el`; `wide` nachgetragen)
+
+**APD-179 – Vorarbeit und selbständige Übergabe; `messung.mjs` mit Arbeitsgrenze**
+
+- **Zusammenarbeit 3.28.0:** 0 Nr. 12, 13, 25, 28, 2.2 und 2.5 (Wortlaut freigegeben 19.12.2026, Sitzung AppDesign 0051, im Fenster – `arbeit/APD-179 0051 Wortlaut Vorarbeit und Übergabe.md`); in 0 Nr. 25
+  ‚(bis 4 Fragen; bei mehr als 4 Fragen die Antwortzeile, 2.1)‘ statt ‚(bis 4 Fragen, sonst Antwortzeile, 2.1)‘, weil `checkCollab` sonst rot ist (freigegeben 20.12.2026,
+  Sitzung AppDesign 0053, im Fenster).
+- **`werkzeug/messung.mjs`:** ‚⚠ Übergabe fällig‘ ab der Arbeitsgrenze – 90 % der Autocompact-Schwelle (Fenster aus `get_session` `context_usage.max_tokens`, sonst aus dem Modell),
+  höchstens 500.000 (bis 5.14.0 fest 500.000); Zeile ‚ℹ messung: Arbeitsgrenze …‘. `tests/messung.mjs` mit APD-149/T-17 und Gegenprobe `--gegenprobe arbeitsgrenze`.
+- AD-Bean: keine, weil Regel und Werkzeug.
+
+**APD-177 – vor den Möglichkeiten im Bean-Katalog nachsehen**
+
+- **Zusammenarbeit 3.28.0, 0 Nr. 25:** vorher sieht Claude im Bean-Katalog nach, ob eine vorhandene Bean und ihre Vorführung den Fall schon lösen (Wortlaut freigegeben 19.12.2026,
+  Sitzung AppDesign 0050 – `arbeit/APD-177 0050 Wortlaut Zusammenarbeit 0 Nr. 25.md`).
+- AD-Bean: keine, weil Regel.
+
+**APD-180 – Erinnerung auf die Rücksetzzeit der Nutzungsgrenze immer**
+
+- **Zusammenarbeit 3.28.0, 0 Nr. 30:** bei jedem Hilfsagenten und jeder neuen Erinnerung `resetsAt` neu lesen und immer eine Erinnerung auf die Rücksetzzeit plus 5 min, bis der
+  Hilfsagent fertig ist (Wortlaut freigegeben 20.12.2026, Sitzung AppDesign 0052 – `arbeit/APD-149 0052 Warum kein Neustart nach der Pause.md`).
+- AD-Bean: keine, weil Regel.
+
+**APD-178 – `ALTE_NAMEN` berichtigt**
+
+- **`tests/schnittstelle.mjs`:** Ziele `AD.appearance.menuItem` und `AD.segmentedcontrol.html` mit `row` (APD-149/T-16; gegen 5.14.0 rot).
+- AD-Bean: keine, weil nur eine Prüfung.
+
+Usertest: P-143 im Reiselogbuch (CHANGELOG 3.72.0).
+
 ## 5.14.0 – 19.12.2026
 
 AppDesign 5.14.0 · Designrichtlinie allgemein 5.14.0 · Zusammenarbeit allgemein 3.27.0 · Reiselogbuch 3.71.0 (Fassung 5.14.0)
