@@ -15,13 +15,16 @@
 
 ## Gerade dran
 
-- Breitenlauf (2. Versuch nach Neustart der Umgebung) der betroffenen Prüfungen des Reiselogbuchs: `node tests/alle.mjs --alle --nur …` (54 Prüfungen, Chromium und WebKit)
-- im 1. Versuch rot und behoben (ui.js): ablauf-liste-still (Seite beim Schließen per x erst nach dem Neuaufbau frei; Zeile nicht hervorgehoben),
-  ablauf-suche-menue, ablauf-suche-woerter, regeln-ablauf (‚Suchen‘ aus dem Menü des Stapels: Fokus nicht im Suchfeld) – einzeln jetzt grün
+- Breitenlauf 4 der betroffenen Prüfungen des Reiselogbuchs (`node tests/alle.mjs --alle --nur …`, 54 Prüfungen, Chromium und WebKit)
+- Lauf 3: 177 von 179 grün, rot nur ablauf-blatt (iPad, iPhone) in Chromium – APD-127/B-1: requestDismiss war auch ohne Rückfrage async, das Blatt fuhr
+  nach dem Ziehen noch einmal hoch (behoben)
+- in den Läufen 1–3 rot und in ui.js behoben: ablauf-liste-still (Seite beim x erst nach dem Neuaufbau frei, Zeile nicht hervorgehoben), ablauf-suche-menue,
+  ablauf-suche-woerter, regeln-ablauf (‚Suchen‘: Fokus nicht im Suchfeld), ablauf-bausteine (APD-118/X-1, X-2: Tipp am oberen Rand im Loch der Ebene),
+  ablauf-seitenleiste-drehen (RLB-132/T-2: sourcehighlight.refresh änderte die Reihenfolge)
 
 ## Nächste Schritte
 
-1. Breitenlauf auswerten, Rote beheben
+1. Breitenlauf 4 auswerten
 2. Gegenproben (presentation, pruefseite, schnittstelle, katalog), Bericht
 
 ## Prüfungen mit Ergebnis

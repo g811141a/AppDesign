@@ -4699,12 +4699,14 @@ function createPresentation(root = document.body) {
   }
 
   // Schließen durch den Nutzer (daneben tippen beim Menü, Escape, x, Ziehen nach unten): vorher shouldDismiss (H-9)
+  // seit 5.15.0 (APD-149/J-13): ohne Rückfrage (shouldDismiss gibt gleich true, z. B. die Standardfrage ohne Änderungen) schließt es sofort – das Ziehen
+  // nach unten (blattLos) fährt das Blatt sonst noch einmal hoch, bevor es zugeht (APD-127/B-1)
   async function requestDismiss(h) {
     if (!h.open || h.asking) return false;
     if (h.shouldDismiss) {
       h.asking = true;
       let ok = false;
-      try { ok = await h.shouldDismiss(); } finally { h.asking = false; }
+      try { ok = h.shouldDismiss(); if (ok && typeof ok.then === 'function') ok = await ok; } finally { h.asking = false; }
       if (!ok || !h.open) return false;
     }
     remove(h, 'user', { restoreFocus: true });
