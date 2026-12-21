@@ -10,16 +10,24 @@
 //   APD-170/L-8 die Zeile ‚(aus get_session ergänzen)‘ für Nutzungsgrenze und Schwelle
 //   APD-170/L-9 alles in Ordnung: kein ‚⚠‘, ‚Auffälligkeiten: keine‘
 //   APD-170/L-10 hauptprogramm schreibt arbeit/Lagebild <Chatnummer>.md; ohne Chatnummer Rückgabewert 1
+//   seit 5.16.0 APD-174/T-4 (arbeit/APD-174 0054 Entscheidungsvorlage.md): Kennung ohne Ordner projects – ‚⚠ in dieser Umgebung nicht messbar …‘ unter
+//   ‚Auffälligkeiten‘ statt ‚aus get_session ergänzen‘
+//   seit 5.16.0 APD-171/T-1 bis T-3 (arbeit/APD-171 0054 Entscheidungsvorlage.md) mit Wegwerf-Repos als origin (file://, ohne Netz; gh ist ein Ersatz, der scheitert):
+//   T-1 der neuere Commit von main steht im Lagebild (flacher Klon; auch ein Klon, dessen Fetch-Refspec main nicht enthält); T-2 origin nicht erreichbar –
+//   ‚⚠ main nicht geholt (Stand von …)‘, Rückgabewert 0; T-3 --ohne-netz holt nicht und warnt nicht
 // Gegenprobe: node tests/lagebild.mjs --gegenprobe – das Lagebild verliert die Zeilen des offenen Usertests und des Rückfalls (wie ein Werkzeug, das
-// sie vergisst); die Prüfung muss rot werden (Rückgabewert 0 = rot wie erwartet).
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';
+// sie vergisst); die Prüfung muss rot werden (Rückgabewert 0 = rot wie erwartet). Seit 5.16.0 dazu --gegenprobe umgebung (der fehlende Ordner ist da und
+// leer: alter Hinweis, APD-174/T-4 muss rot werden) und --gegenprobe holen (main wird nicht geholt, APD-171/T-1 muss rot werden).
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, utimesSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { lagebild, sammle, hauptprogramm } from '../werkzeug/lagebild.mjs';
 import { GRENZE } from '../werkzeug/messung.mjs';
 
-const gegenprobe = process.argv.includes('--gegenprobe');
+const gpi = process.argv.indexOf('--gegenprobe'), gpFall = gpi >= 0 ? process.argv[gpi + 1] || '' : null;
+const gegenprobe = gpFall === '', gpUmgebung = gpFall === 'umgebung', gpHolen = gpFall === 'holen';   // Fälle seit 5.16.0 (APD-174, APD-171)
 const fehler = [];
 const pruefe = (ok, was) => { if (!ok) { fehler.push(was); console.log(`✗ ${was}`); } };
 
@@ -88,7 +96,60 @@ const rc0 = hauptprogramm([], {}, ad), rc1 = hauptprogramm(['0003', '--datei', j
 console.error = fe; console.log = fl;
 const ziel = join(wurzel, 'AppDesign', 'arbeit', 'Lagebild 0003.md');
 pruefe(rc0 === 1 && rc1 === 0 && existsSync(ziel) && readFileSync(ziel, 'utf8').startsWith('# Lagebild – AppDesign 0003'), `APD-170/L-10 Datei geschrieben, ohne Chatnummer Rückgabewert 1 (rc ${rc0}/${rc1})`);
+
+// APD-174/T-4 (seit 5.16.0): Umgebung ohne Ordner projects
+const auffaellig = t => (t.split('## Auffälligkeiten')[1] || '').match(/^- ⚠ .*$/gm) || [];
+mkdirSync(join(wurzel, 'leer'));
+const NICHT = '- ⚠ in dieser Umgebung nicht messbar – Übergabegrenze nicht überwacht, nach dem Thema übergeben';
+const HINWEIS = 'Modell und Aufwand aus `get_session` ergänzen';
+const ohneDatei = ordner => lagebild(sammle({ ad, datei: null, env: { CLAUDE_CODE_SESSION_ID: 'abc' }, ohneNetz: true, wurzel: join(wurzel, ordner) }), { chat: '0004' });
+const nicht = ohneDatei(gpUmgebung ? 'leer' : 'fehlt');
+pruefe(auffaellig(nicht).includes(NICHT) && !nicht.includes(HINWEIS), `APD-174/T-4 ohne Ordner projects: ‚⚠ in dieser Umgebung nicht messbar …‘ statt ‚aus get_session ergänzen‘ (${auffaellig(nicht).join(' | ')})`);
+const leer = ohneDatei('leer');
+pruefe(leer.includes(HINWEIS) && !leer.includes('nicht messbar'), 'APD-174/T-4 Ordner da, keine Datei: Hinweis wie bisher');
+// hauptprogramm mit den Meldungen ins Leere; gibt Rückgabewert und das geschriebene Lagebild zurück
+const lauf = (chat, argv, env, ordnerAd, projekte) => {
+  const f = console.error, l = console.log; console.error = console.log = () => {};
+  try { return [hauptprogramm([chat, ...argv], env, ordnerAd, projekte), readFileSync(new URL(`arbeit/Lagebild ${chat}.md`, ordnerAd), 'utf8')]; } finally { console.error = f; console.log = l; }
+};
+let [rc, bild] = lauf('0004', ['--ohne-netz'], { CLAUDE_CODE_SESSION_ID: 'abc' }, ad, join(wurzel, gpUmgebung ? 'leer' : 'fehlt'));
+pruefe(rc === 0 && auffaellig(bild).includes(NICHT), `APD-174/T-4 über hauptprogramm (Rückgabewert ${rc})`);
+
+// APD-171/T-1 bis T-3 (seit 5.16.0): Wegwerf-Repos als origin, ohne Netz
+const git = (repo, ...a) => execFileSync('git', ['-C', join(wurzel, repo), '-c', 'user.name=Probe', '-c', 'user.email=probe@example.invalid', '-c', 'commit.gpgsign=false', ...a],
+  { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], env: { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null' } }).trim();
+const commit = (repo, text) => { git(repo, 'add', '-A'); git(repo, 'commit', '-q', '--allow-empty', '-m', text); return git(repo, 'rev-parse', '--short', 'HEAD'); };
+schreibe('bin/gh', '#!/bin/sh\nexit 1\n'); execFileSync('chmod', ['755', join(wurzel, 'bin/gh')]);
+process.env.PATH = `${join(wurzel, 'bin')}:${process.env.PATH}`;   // pagesLauf fragt sonst GitHub
+schreibe('origin/AppDesign/werkzeug/apps.json', JSON.stringify([{ name: 'probeapp', titel: 'Probe-App', repo: 'ProbeApp', cache: 'probeapp' }]));
+schreibe('origin/AppDesign/arbeit/.leer', '');
+schreibe('origin/ProbeApp/index.html', "<script>\nconst APP_VERSION = '3.67.0';\nconst AD_NEEDED = '5.10.0';\n</script>\n");
+mkdirSync(join(wurzel, 'klon'));
+const alt = {}, neu = {};
+for (const r of ['AppDesign', 'ProbeApp']) {
+  git(`origin/${r}`, 'init', '-q', '-b', 'main'); commit(`origin/${r}`, 'erster'); alt[r] = commit(`origin/${r}`, 'alter Stand'); git(`origin/${r}`, 'branch', 'zweig');
+  // flach wie in der Cloud; AppDesign nur mit dem Zweig – dann aktualisiert ‚git fetch origin main‘ allein origin/main nicht, nur FETCH_HEAD
+  git('klon', 'clone', '-q', '--depth', '1', '-b', r === 'AppDesign' ? 'zweig' : 'main', pathToFileURL(join(wurzel, 'origin', r)).href, r);
+  neu[r] = commit(`origin/${r}`, 'neuer Stand');
+}
+const adKlon = pathToFileURL(join(wurzel, 'klon/AppDesign') + '/'), mitDatei = ['--datei', join(wurzel, 'c.jsonl')];
+const zeigt = (t, r, sha) => t.includes(r === 'AppDesign' ? `\`main\` = \`${sha}\`` : `| Probe-App \`main\` | \`${sha}\``);
+[rc, bild] = lauf('0005', [...mitDatei, '--ohne-netz'], {}, adKlon);
+pruefe(rc === 0 && zeigt(bild, 'ProbeApp', alt.ProbeApp) && !bild.includes('main nicht geholt') && !existsSync(join(wurzel, 'klon/ProbeApp/.git/FETCH_HEAD')), `APD-171/T-3 --ohne-netz: nicht geholt, keine Warnung (Rückgabewert ${rc})`);
+[rc, bild] = lauf('0006', gpHolen ? [...mitDatei, '--ohne-netz'] : mitDatei, {}, adKlon);
+pruefe(rc === 0 && zeigt(bild, 'ProbeApp', neu.ProbeApp) && !bild.includes('main nicht geholt'), `APD-171/T-1 flacher Klon: neuerer Commit ${neu.ProbeApp} von main (${bild.match(/^\| Probe-App `main`.*$/m)?.[0]})`);
+pruefe(zeigt(bild, 'AppDesign', neu.AppDesign), `APD-171/T-1 Klon ohne main in der Fetch-Refspec: neuerer Commit ${neu.AppDesign} (${bild.match(/`main` = [^;]*/)?.[0]})`);
+// T-2: Zeit des letzten Holens bei der App bekannt (FETCH_HEAD), bei AppDesign nicht (wie nach dem Klonen)
+git('klon/ProbeApp', 'fetch', '-q', 'origin', 'main'); rmSync(join(wurzel, 'klon/AppDesign/.git/FETCH_HEAD'), { force: true });
+utimesSync(join(wurzel, 'klon/ProbeApp/.git/FETCH_HEAD'), new Date('2026-12-01T10:05:00Z'), new Date('2026-12-01T10:05:00Z'));
+for (const r of ['AppDesign', 'ProbeApp']) git(`klon/${r}`, 'remote', 'set-url', 'origin', pathToFileURL(join(wurzel, 'origin/weg')).href);
+[rc, bild] = lauf('0007', mitDatei, {}, adKlon);
+pruefe(rc === 0 && zeigt(bild, 'ProbeApp', neu.ProbeApp) && auffaellig(bild).includes('- ⚠ main nicht geholt (Stand von 01.12.2026 10:05 UTC) – Probe-App'), `APD-171/T-2 origin nicht erreichbar: Warnung mit Zeit, Lagebild entsteht (Rückgabewert ${rc}; ${auffaellig(bild).join(' | ')})`);
+pruefe(auffaellig(bild).includes('- ⚠ main nicht geholt (Zeit des letzten Holens unbekannt) – AppDesign'), 'APD-171/T-2 ohne bekannte Zeit steht das da');
 rmSync(wurzel, { recursive: true, force: true });
 
-console.log(fehler.length ? `lagebild${gegenprobe ? ' (Gegenprobe)' : ''}: ${fehler.length} Fehler` : `lagebild${gegenprobe ? ' (Gegenprobe)' : ''}: alles in Ordnung`);
-process.exit(gegenprobe ? (fehler.length ? 0 : 1) : (fehler.length ? 1 : 0));
+const gp = gpFall === null ? '' : ` (Gegenprobe${gpFall ? ' ' + gpFall : ''})`;
+console.log(fehler.length ? `lagebild${gp}: ${fehler.length} Fehler` : `lagebild${gp}: alles in Ordnung`);
+// Gegenprobe: rot heißt bestanden; bei den Fällen umgebung und holen muss ihr Testfall rot sein (seit 5.16.0)
+const muss = gpUmgebung ? 'APD-174/T-4' : gpHolen ? 'APD-171/T-1' : '';
+process.exit(gpFall !== null ? (fehler.some(f => f.startsWith(muss)) ? 0 : 1) : (fehler.length ? 1 : 0));

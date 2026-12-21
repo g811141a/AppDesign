@@ -5,6 +5,8 @@
 // Seit 5.15.0 (APD-179, APD-149/T-17): Arbeitsgrenze = 90 % der Autocompact-Schwelle (Fenster × CLAUDE_AUTOCOMPACT_PCT_OVERRIDE / 100), höchstens 500.000;
 // ohne Angaben 500.000. Gegenprobe: node tests/messung.mjs --gegenprobe arbeitsgrenze – das Werkzeug bekommt die Umgebung nicht (fest 500.000) und APD-149/T-17
 // muss rot werden.
+// Seit 5.16.0 (APD-174/T-1 bis T-3, arbeit/APD-174 0054 Entscheidungsvorlage.md): Kennung ohne Ordner projects ‚in dieser Umgebung nicht messbar‘, Dateien nur
+// anderer Kennung mit ℹ. Gegenprobe: node tests/messung.mjs --gegenprobe umgebung – der fehlende Ordner ist da und leer (alte Meldung), APD-174/T-1 muss rot werden.
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, utimesSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -12,6 +14,7 @@ import { messe, zeile, dauer, zahl, sitzungsdatei, hauptprogramm, GRENZE, arbeit
 
 const gpi = process.argv.indexOf('--gegenprobe'), gpFall = gpi >= 0 ? process.argv[gpi + 1] || '' : null;
 const gegenprobe = gpFall === '', gpGrenze = gpFall === 'arbeitsgrenze';   // seit 5.15.0 (APD-179): Fall arbeitsgrenze
+const gpUmgebung = gpFall === 'umgebung';   // seit 5.16.0 (APD-174)
 const fehler = [], pruefe = (ok, text) => { if (!ok) fehler.push(text); };
 const T = s => new Date(Date.parse('2026-10-16T10:00:00Z') + s * 1000).toISOString();
 let n = 0;
@@ -132,6 +135,22 @@ pruefe(rc === 0 && out.includes(`${neu} neu · 5.507 aus Zwischenspeicher · 600
 [rc, out] = mitschreiben(() => hauptprogramm(['--datei', join(dir, '-home-user-AppDesign/abc.jsonl'), '--jetzt', T(9)], {}));
 pruefe(rc === 0 && /⏱ 00:09 · Token vorige Antwort: –/.test(out), `APD-12/M-3 Start durch andere Sitzung\n${out}`);
 
+// APD-174/T-1 bis T-3 (seit 5.16.0): der Ordner projects als Parameter, der echte bleibt unberührt
+const NICHT = '✗ messung: in dieser Umgebung nicht messbar – Übergabegrenze nicht überwacht, nach dem Thema übergeben';
+mkdirSync(join(dir, 'leer/-home-user'), { recursive: true }); mkdirSync(join(dir, 'nur-andere/-home-user'), { recursive: true });
+schreibe(join(dir, 'nur-andere/-home-user/andere.jsonl'), daten.slice(0, 4), 1000);
+const mitKennung = (kennung, ordner) => mitschreiben(() => hauptprogramm(['--jetzt', T(9)], kennung ? { CLAUDE_CODE_SESSION_ID: kennung } : {}, join(dir, ordner)));
+[rc, out] = mitKennung('abc', gpUmgebung ? 'leer' : 'fehlt');
+pruefe(rc === 1 && out === NICHT, `APD-174/T-1 Kennung gesetzt, Ordner fehlt: genau ‚nicht messbar …‘, keine ⏱-Zeile, Rückgabewert 1 (ist ${rc})\n${out}`);
+[rc, out] = mitKennung(null, 'fehlt');
+pruefe(rc === 1 && /keine Sitzungsdaten gefunden/.test(out) && !/nicht messbar/.test(out), `APD-174/T-1 ohne Kennung bleibt ‚keine Sitzungsdaten gefunden‘ (Rückgabewert ${rc})\n${out}`);
+[rc, out] = mitKennung('abc', 'leer');
+pruefe(rc === 1 && out === '✗ messung: keine Sitzungsdaten gefunden – Zeile nicht schätzen, Fehler nennen', `APD-174/T-2 Ordner da, keine Datei: wie bisher (Rückgabewert ${rc})\n${out}`);
+[rc, out] = mitKennung('abc', 'nur-andere');
+pruefe(rc === 0 && /⏱ 00:09 .* · Kontext 1\.502</.test(out) && /^ℹ messung: Datei zur Kennung fehlt – neueste genommen$/m.test(out), `APD-174/T-3 nur Dateien anderer Kennung: gemessen, dazu ℹ (Rückgabewert ${rc})\n${out}`);
+[rc, out] = mitKennung('andere', 'nur-andere');
+pruefe(rc === 0 && /⏱ 00:09/.test(out) && !/Datei zur Kennung fehlt/.test(out), `APD-174/T-3 Datei zur Kennung da: ohne ℹ ‚Datei zur Kennung fehlt‘\n${out}`);
+
 // APD-149/T-17 (seit 5.15.0, APD-179): Arbeitsgrenze statt fest 500.000 – 90 % der Autocompact-Schwelle, höchstens 500.000; ohne Angaben 500.000
 pruefe(arbeitsgrenze({ fenster: 400000, prozent: 92 }) === 331200, `APD-149/T-17 Fenster 400.000, 92 %: Arbeitsgrenze 331.200 (ist ${arbeitsgrenze({ fenster: 400000, prozent: 92 })})`);
 pruefe(arbeitsgrenze({ fenster: 1000000, prozent: 92 }) === 500000, 'APD-149/T-17 Fenster 1.000.000, 92 %: höchstens 500.000');
@@ -161,6 +180,6 @@ rmSync(dir, { recursive: true, force: true });
 for (const f of fehler) console.log('✗ ' + f);
 const gp = gpFall === null ? '' : ` (Gegenprobe${gpFall ? ' ' + gpFall : ''})`;
 console.log(fehler.length ? `messung${gp}: ${fehler.length} Fehler` : `messung${gp}: alles in Ordnung`);
-// Gegenprobe: rot heißt bestanden; beim Fall arbeitsgrenze muss APD-149/T-17 rot sein (seit 5.15.0, APD-179)
-const rot = gpGrenze ? fehler.some(f => f.startsWith('APD-149/T-17')) : fehler.length > 0;
+// Gegenprobe: rot heißt bestanden; beim Fall arbeitsgrenze muss APD-149/T-17 rot sein (seit 5.15.0, APD-179), beim Fall umgebung APD-174/T-1 (seit 5.16.0)
+const rot = gpGrenze ? fehler.some(f => f.startsWith('APD-149/T-17')) : gpUmgebung ? fehler.some(f => f.startsWith('APD-174/T-1')) : fehler.length > 0;
 process.exit(gpFall !== null ? (rot ? 0 : 1) : (fehler.length ? 1 : 0));

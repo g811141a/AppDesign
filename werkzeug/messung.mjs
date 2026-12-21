@@ -11,9 +11,11 @@
 // Arbeitsgrenze (seit 5.15.0, APD-179, APD-149/T-17): etwa 90 % der Autocompact-Schwelle, höchstens GRENZE (500.000) – Schwelle = Kontextfenster ×
 // CLAUDE_AUTOCOMPACT_PCT_OVERRIDE / 100 (Umgebung); das Fenster nennt die Sitzungsdatei (context_usage.max_tokens im Ergebnis von get_session, sonst
 // der Zusatz [1m] der Modellkennung = 1.000.000). Fehlt eine der Angaben, gilt GRENZE (wie bis 5.14.0 immer).
-// Rückgabewert 0 = Zeile ausgegeben, 1 = keine Sitzungsdaten (APD-12/M-9).
+// Nicht messbar (seit 5.16.0, APD-174): Kennung gesetzt, aber kein Ordner projects – die Umgebung schreibt keine Sitzungsdatei (Claude-App mit
+// Arbeitsbereich in der Cloud); dann genau diese Meldung statt ‚keine Sitzungsdaten gefunden‘.
+// Rückgabewert 0 = Zeile ausgegeben, 1 = keine Sitzungsdaten (APD-12/M-9) bzw. nicht messbar (APD-174/T-1).
 import { readFileSync, readdirSync, statSync, existsSync, realpathSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const PROJEKTE = '/root/.claude/projects';
@@ -47,6 +49,10 @@ export function sitzungsdatei(kennung = process.env.CLAUDE_CODE_SESSION_ID, wurz
   const liste = passend.length ? passend : alle;
   return liste.sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0] || null;
 }
+
+// seit 5.16.0 (APD-174): die Umgebung schreibt keine Sitzungsdatei (Kennung gesetzt, Ordner fehlt)
+export const NICHT_MESSBAR = 'in dieser Umgebung nicht messbar – Übergabegrenze nicht überwacht, nach dem Thema übergeben';
+export const nichtMessbar = (env = process.env, wurzel = PROJEKTE) => Boolean(env.CLAUDE_CODE_SESSION_ID) && !existsSync(wurzel);
 
 function lies(datei) {
   const zeilen = [], kaputt = [];
@@ -140,9 +146,10 @@ export function zeile({ ms, token, kontext = null, faellig = false, modell = nul
   return `<sub>⏱ ${dauer(ms)} · Token vorige Antwort: ${t} · ${k}</sub>`;
 }
 
-export function hauptprogramm(argv = process.argv.slice(2), env = process.env) {
+export function hauptprogramm(argv = process.argv.slice(2), env = process.env, wurzel = PROJEKTE) {
   const opt = n => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : undefined; };
-  const datei = opt('--datei') || sitzungsdatei(env.CLAUDE_CODE_SESSION_ID);
+  const kennung = env.CLAUDE_CODE_SESSION_ID, gesucht = !opt('--datei'), datei = opt('--datei') || sitzungsdatei(kennung, wurzel);
+  if (gesucht && nichtMessbar(env, wurzel)) { console.error(`✗ messung: ${NICHT_MESSBAR}`); return 1; }
   if (!datei || !existsSync(datei)) { console.error('✗ messung: keine Sitzungsdaten gefunden – Zeile nicht schätzen, Fehler nennen'); return 1; }
   const { zeilen, kaputt } = lies(datei);
   // seit 5.15.0 (APD-179): Arbeitsgrenze aus dem Fenster der Sitzung und CLAUDE_AUTOCOMPACT_PCT_OVERRIDE (ohne Angaben GRENZE)
@@ -150,6 +157,7 @@ export function hauptprogramm(argv = process.argv.slice(2), env = process.env) {
   const m = messe([...zeilen, ...nebenstraenge(datei)].sort((a, b) => (zeit(a) || 0) - (zeit(b) || 0)), opt('--jetzt') ? Date.parse(opt('--jetzt')) : Date.now(), grenze);
   if (!m) { console.error(`✗ messung: keine Nachricht des Nutzers in ${datei}`); return 1; }
   if (kaputt.length) console.error(`ℹ messung: ${kaputt.length} unlesbare Zeile(n) übersprungen (${kaputt.slice(0, 5).join(', ')})`);
+  if (gesucht && kennung && basename(datei) !== `${kennung}.jsonl`) console.error('ℹ messung: Datei zur Kennung fehlt – neueste genommen');   // seit 5.16.0 (APD-174/T-3)
   console.error(`ℹ messung: ab der Nachricht vom ${m.ab} · ${datei}`);
   console.error(`ℹ messung: Arbeitsgrenze ${zahl(grenze)}${fenster && prozent ? ` (90 % von Fenster ${zahl(fenster)} × Autocompact ${prozent} %, höchstens ${zahl(GRENZE)})` : ' (ohne Fenster bzw. Autocompact-Prozent: höchstens)'}`);
   console.log(zeile(m));
