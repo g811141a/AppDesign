@@ -4392,7 +4392,12 @@ document.addEventListener('focusin', e => {
   // seit 5.0.0 (APD-115/M-7, APD-151): Feld wechseln bei offener Tastatur, das neue Feld reicht mit Umrandung und Schatten über den oberen Rand des
   // Bereichs (am iPhone quer endet das Fenster an der Tastatur, sein Inhalt ist nur etwa 74 px hoch) – gleich hier zurückrollen wie feldZeigen, im
   // selben Schub wie das Rollen des Browsers beim Fokus; sonst rollte erst die nächste Meldung von Safari (viewportResized) es zurück, ein zweiter Schub
-  if (n <= 0) { if (kbOffen() && f.getBoundingClientRect().top < c.getBoundingClientRect().top + fokusRand(f) - 1) feldZeigen(f); return; }
+  // seit 5.16.0 (APD-161/T-10): vorher den Cursor ans Ende (APD-126/W-2 setzt ihn sonst erst danach) – feldZeigen rollt bei einem zu hohen Textfeld zur
+  // Cursorzeile, mit dem Cursor am Anfang folgte ein zweiter Schub; eine Auswahl durch die App (select() vor focus()) setzt Safari danach trotzdem
+  if (n <= 0) {
+    if (kbOffen() && f.getBoundingClientRect().top < c.getBoundingClientRect().top + fokusRand(f) - 1) { if (ceFeld === f && f.selectionStart === f.selectionEnd) ceEnde(f); feldZeigen(f); }
+    return;
+  }
   if (c.closest('dialog') === dlg && !dlgFest) { dlgFest = Math.round(dlg.offsetHeight); placeDialogs(); }
   reserveSpace(c, seitenHoehe());   // reichlich – gleich danach wieder knapp
   c.scrollTop += n;

@@ -10,7 +10,9 @@ AppDesign 5.16.0 · Designrichtlinie allgemein 5.16.0 · Zusammenarbeit allgemei
 Werkzeuge Lagebild und Messung (APD-174, APD-171) und Wackler in den Prüfungen (APD-173, APD-181); Vorlagen und Testfall-Listen `arbeit/APD-174 0054 Entscheidungsvorlage.md`,
 `arbeit/APD-171 0054 Entscheidungsvorlage.md`, `arbeit/APD-173 0054 Entscheidungsvorlage.md` und `arbeit/APD-181 0054 Entscheidungsvorlage.md`, je Möglichkeit a, entschieden 21.12.2026, Sitzung AppDesign 0054.
 Vier Themen in einer Version statt höchstens zwei (Zusammenarbeit 0 Nr. 8): vom Nutzer gewählt, ein voller Prüflauf statt zwei (`arbeit/0055 Bau-Frage 5.16.0 mit V1.md`). APD-174 und APD-171
-durch einen Hilfsagenten (`arbeit/APD-174 0055 Stand Hilfsagenten.md`), APD-173 und APD-181 in der Hauptsitzung (Sitzung AppDesign 0055). Usertest: P-144 im Reiselogbuch, nur ‚Version prüfen‘.
+durch einen Hilfsagenten (`arbeit/APD-174 0055 Stand Hilfsagenten.md`), APD-173 und APD-181 in der Hauptsitzung (Sitzung AppDesign 0055). Dazu kamen vor der Veröffentlichung APD-175, APD-165,
+APD-182, APD-176 und APD-161 (vom Nutzer gewählt 21.12.2026, Sitzung AppDesign 0056, im Fenster – `arbeit/0056 Bau-Frage 5.16.0 mit weiteren Themen.md`); APD-176 und APD-161 durch einen
+Hilfsagenten (`arbeit/APD-161 0056 Stand Hilfsagenten.md`). Usertest: P-144 im Reiselogbuch.
 
 **APD-174 – ‚in dieser Umgebung nicht messbar‘**
 
@@ -72,6 +74,24 @@ durch einen Hilfsagenten (`arbeit/APD-174 0055 Stand Hilfsagenten.md`), APD-173 
   ‚Auffälligkeiten‘, dazu der Dateiname bei Modell und Aufwand. Mit `--datei` gibt es keine Warnung.
 - **Prüfungen:** `tests/lagebild.mjs` APD-182/T-1 und T-2; APD-182/T-1 gegen 5.15.0 rot; Gegenprobe `--gegenprobe fremd`.
 - AD-Bean: keine, weil nur ein Werkzeug geändert wird.
+
+**APD-161 – Feldwechsel mit Tastatur zu einem Feld über dem oberen Rand**
+
+- **Neue Prüfung** (Reiselogbuch, `tests/ablauf-feld-rollen.mjs`): APD-161/T-1 bis T-10 am iPhone hoch und quer und am iPad quer, in Chromium und WebKit. ‚Halb verdeckt‘ ist jetzt auch in WebKit rot.
+- **Gefundener Fehler, behoben in `ui.js`:** Beim Wechsel mit dem Pfeil zu einem Textfeld, das höher ist als der sichtbare Teil, rollte das Fenster zweimal: erst zum Anfang, dann zur Cursorzeile (seit
+  5.0.0, APD-151). Der Cursor stand beim ersten Rollen noch am Anfang. Jetzt kommt er vorher ans Ende, und es bleibt bei einem Schub. Erlaubt vom Nutzer (22.12.2026, Sitzung AppDesign 0056, im
+  Fenster – `arbeit/0056 Fragen für die Nacht.md`). Am Gerät zu bestätigen: P-144/2.
+- **Vorprüfung:** APD-161/T-10 mit dem alten `ui.js` in beiden Browsern rot (zwei Schübe), jetzt grün (ein Schub); `ablauf-feld-cursor` in beiden Browsern und `ablauf-feld-tastatur` in WebKit grün.
+  Gegenprobe `PRUEF_NUR=APD-161 PRUEF_V=4.71.1`.
+- AD-Bean: keine, weil das Rollen zum Feld zum Kern von `ui.js` gehört.
+
+**APD-176 – Wackler `ablauf-navigation` in WebKit**
+
+- **`tests/ablauf.mjs`:** `checkNavigation` wartet vor dem Antippen höchstens 5 s, bis die Startliste sichtbar und ruhig ist. Bleibt sie verborgen, nennt die Meldung den vorigen Schritt, und die bisherigen
+  Meldungen bleiben erhalten. Bis 5.15.0 brach die Prüfung nach 30 s ohne sie ab.
+- **Ursache weiter unbekannt:** Ein spätes Zurückgleiten erklärt den Wackler nicht, denn auch die alte Prüfung wartet beim Klick bis zu 30 s.
+- **Prüfungen:** APD-176/T-1 und T-2 und Gegenprobe mit `PRUEF_GEGENPROBE=navigation:startlisteSpaet`, `startlisteWeg` und `startlisteOhneWarten`.
+- AD-Bean: keine, weil nur eine Prüfung geändert wird.
 
 ## 5.15.0 – 20.12.2026
 
