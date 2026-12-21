@@ -32,6 +32,8 @@
 // die laufenden laufen zu Ende, dann der rote ohne Last, dann geht es weiter; grün = ‚⚠ wackelt‘ (gilt als grün, steht in der Schlusszeile, Liste in
 // tests/out/wackelt.json für veroeffentlichen.mjs), wieder rot = bestätigt rot; Abbruch erst ab dem dritten bestätigt roten Lauf (ohne --alle); nicht in der
 // Gegenprobe. Bis 5.7.0 (APD-85 Teil 1): Abbruch ab dem dritten roten unter Last, die übrigen roten erst am Ende einmal allein.
+// Seit 5.16.0 (APD-173): die Ausgabe eines roten Laufs liegt sofort in tests/out/rot-<Name>[-<Teil>]-<Browser>.txt, noch vor der Wiederholung – bricht sie ab
+// (Neustart des Containers, Zeitgrenze), bleibt der Befund; allein grün → wackelt-…txt, bestätigt rot → rot-…txt bleibt.
 // Seit 5.9.0 (APD-147 B, Testfall-Liste APD-147/T-13 bis T-27): grüne Ergebnisse gelten innerhalb einer Version weiter – jeder Lauf lädt die Lesespur
 // tests/read-trace.mjs (Vorlademodul, zeichnet jede gelesene Datei auf); die Prüfsumme je Lauf (Name, Teil, Browser, Umgebung des Teils) geht über die Dateien
 // der Spur, die ausgelieferten Dateien der App, die ganze Fassung, katalog/ und vN/ von AppDesign, Playwright-Version und Browser-Revision; Ablage
@@ -241,6 +243,7 @@ export async function lauf({ dir, pw, tests, bedienung = 'ablauf-bedienung', tex
 
   const start = Date.now(), laufend = new Set(), rot = [], wackelt = [], allein = [];
   const dateiName = j => `${j.name}${j.teil ? '-' + j.teil : ''}-${j.br}`.replace(/[^\wäöüÄÖÜß.-]+/g, '_');
+  const rotDatei = j => `tests/out/rot-${dateiName(j)}.txt`;   // seit 5.16.0 (APD-173)
   // APD-147 B (seit 5.9.0, Zusammenarbeit 0 Nr. 2 ‚Grüne Ergebnisse gelten weiter‘, Testfall-Liste APD-147/T-13 bis T-27): tests/out/gruen.json – je Schlüssel
   // (Name, Teil, Browser) die Prüfsumme, die Version (App, Fassung, AppDesign), die Zeit und die Dateien der Lesespur. Geschrieben in jedem Lauf ohne Gegenprobe,
   // sofort nach jedem Lauf, der beim ersten Versuch grün war (ein Abbruch verliert nichts, APD-147/T-27); ein roter Lauf unter Last fällt sofort heraus – auch wenn er
@@ -321,6 +324,7 @@ export async function lauf({ dir, pw, tests, bedienung = 'ablauf-bedienung', tex
             // APD-135/Z-6 (C-68): die Ausgabe des roten Laufs unter Last bleibt erhalten – sonst lässt sich ein Wackler nie klären (APD-134)
             const datei = `tests/out/wackelt-${dateiName(r.j)}.txt`;
             writeFileSync(new URL(datei, dir), `${r.j.label} – rot unter Last (Rückgabewert ${r.code}), allein grün\n\n${r.text}`);
+            rmSync(new URL(rotDatei(r.j), dir), { force: true });
             wackelt.push({ ...r.j, datei });
             console.log(`⚠ wackelt: ${r.j.name}${r.j.teil ? ' (' + r.j.teil + ')' : ''} · ${r.j.br} (rot unter Last, allein grün)  ${mmss(ms)} – Ausgabe: ${datei}`);
           } else {
@@ -343,6 +347,8 @@ export async function lauf({ dir, pw, tests, bedienung = 'ablauf-bedienung', tex
           else if (gegenprobe) { rot.push({ j, text, code }); console.log(`✗ ${j.label}  ${mmss(ms)}  (Rückgabewert ${code})`); }
           else {
             dropGreen(j); allein.push({ j, text, code });
+            // APD-173 (seit 5.16.0): sofort sichern; der Zeitpunkt zeigt, ob die Datei aus einem früheren Prüflauf stammt
+            writeFileSync(new URL(rotDatei(j), dir), `${j.label} – rot unter Last (Rückgabewert ${code}), ${new Date().toISOString()}\n\n${text}`);
             console.log(`✗ ${j.label}  ${mmss(ms)}  (Rückgabewert ${code}) – rot unter Last: keine neuen Läufe, dann allein wiederholen`);
           }
           weiter();

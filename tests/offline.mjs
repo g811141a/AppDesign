@@ -28,6 +28,8 @@
 //       mit Version B) und einem neuen Cache-Namen; ein Abruf über den alten Service Worker hängt, bis der neue die Seite steuert, und kommt dann an
 //       (später Abruf); danach nur der neue Speicher, ohne Netz ui.js aus B
 //   Gegenprobe APD-142/S-6 (lauf.mjs --gegenprobe offline, PRUEF_GEGENPROBE=offline:S-6): sw.js bindet eine fehlende serviceworker.js ein → kein Service Worker → rot
+// Seit 5.16.0 (APD-181): verliert die Prüfumgebung den Speicher, bis zu drei Versuche je Ansicht (retryLostStorage, Selbsttest lauf-selbsttest.mjs APD-181/T-1 bis
+// T-3); PRUEF_OFFLINE_VERLUST=n leert den Speicher in den ersten n Versuchen jeder Ansicht (Nachstellen des Absturzes im Browser)
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
@@ -47,6 +49,19 @@ export const GEGENPROBEN_OFFLINE = {
 const FASSUNG_B = '9.9.9';
 
 const TYP = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
+
+// Eine Ansicht prüfen (check → true: Speicher verloren) und nach einem Verlust neu, höchstens attempts-mal; die Meldungen eines verlorenen Versuchs verfallen (seit 5.16.0, APD-181)
+const TIMES = ['nie', 'einmal', 'zweimal', 'dreimal'];
+export async function retryLostStorage(name, check, errors, { attempts = 3, pause = 2000 } = {}) {
+  for (let attempt = 1; ; attempt++) {
+    const before = errors.length;
+    if (!await check(attempt)) return;
+    errors.length = before;
+    if (attempt === attempts) return void errors.push(`R-1.5 ${name}: Prüfumgebung – der Browser hat den Speicher des Service Workers ${TIMES[attempts]} verloren (Netzprozess des Browsers abgestürzt) – nicht prüfbar`);
+    console.error(`ℹ R-1.5 ${name}: Speicher des Service Workers in der Prüfumgebung verloren (Netzprozess des Browsers) – Ansicht wird neu geprüft (Versuch ${attempt + 1}/${attempts})`);
+    await new Promise(r => setTimeout(r, pause));   // der Netzprozess startet neu
+  }
+}
 
 export async function checkOffline(appDir, browser, { ansichten, grenze = 4500, vorbereiten = null } = {}) {
   const errors = [], E = t => errors.push(`R-1.5 ${t}`), log = (...x) => process.env.PRUEF_LOG && console.error(new Date().toISOString().slice(14, 23), ...x);
@@ -218,7 +233,7 @@ export async function checkOffline(appDir, browser, { ansichten, grenze = 4500, 
   // Workers (CacheStorage, bei Playwright nur im Arbeitsspeicher) ist danach leer, obwohl ihn niemand löscht, und die nächste
   // Seite wird gar nicht mehr angefragt. Gemessen 15.10.2026: nach der Installation 7 Dateien, nach dem Absturz keine. Das ist
   // kein Fehler der App (am Gerät liegt der Speicher dauerhaft). Erscheint die App nicht und ist der Speicher leer, wird die
-  // Ansicht einmal in einem frischen Kontext neu geprüft; geschieht es zweimal, ist die Prüfung rot. Erscheint die App nicht,
+  // Ansicht in einem frischen Kontext neu geprüft (seit 5.16.0 bis zu zweimal, APD-181); geschieht es dreimal, ist die Prüfung rot. Erscheint die App nicht,
   // obwohl der Speicher gefüllt ist, bleibt es sofort ein Fehler (weiße Seite).
   // APD-142/A-5 (seit 5.4.0): Anmeldung durch die App – https genau einmal sw.js, http keine
   async function anmeldung() {
@@ -342,7 +357,7 @@ export async function checkOffline(appDir, browser, { ansichten, grenze = 4500, 
     await anmeldung();
     await spaeterAbruf();
     await aktualisieren();
-    ansicht: for (const [name, a] of Object.entries(ansichten)) for (let versuch = 1; versuch <= 2; versuch++) {
+    for (const [name, a] of Object.entries(ansichten)) await retryLostStorage(name, async versuch => {
       netz = 'an';
       const vorher = errors.length; let verloren = false;
       const c = await browser.newContext({ ...a, serviceWorkers: 'allow' }), p = await c.newPage();
@@ -354,14 +369,15 @@ export async function checkOffline(appDir, browser, { ansichten, grenze = 4500, 
           await Promise.race([navigator.serviceWorker.ready, new Promise((_, x) => setTimeout(() => x(new Error('kein Service Worker nach 10 s')), 10000))]);
           return 'ok';
         }).catch(e => e.message);
-        if (sw !== 'ok') { E(`${name}: kein Service Worker – ${sw}`); continue ansicht; }
+        if (sw !== 'ok') { E(`${name}: kein Service Worker – ${sw}`); return false; }
         await p.reload(); await wartet(p, 3000);
-        if (!(await p.evaluate(() => !!navigator.serviceWorker.controller))) { E(`${name}: Service Worker steuert die App nach dem Neuladen nicht`); continue ansicht; }
-        if (await speicherWeg(p)) { E(`${name}: nach der Installation ist der Speicher des Service Workers leer`); continue ansicht; }
+        if (!(await p.evaluate(() => !!navigator.serviceWorker.controller))) { E(`${name}: Service Worker steuert die App nach dem Neuladen nicht`); return false; }
+        if (await speicherWeg(p)) { E(`${name}: nach der Installation ist der Speicher des Service Workers leer`); return false; }
         // APD-142/S-4: genau ein Speicher (CACHE) mit genau stored der Bean
         if (sollS4) { const sp = await speicher(p), k = Object.keys(sp);
           if (sp.fehler || k.length !== 1 || k[0] !== bean.args.cache || JSON.stringify(sp[k[0]]) !== JSON.stringify(sollS4))
             E(`APD-142/S-4 ${name}: nach dem Einrichten im Speicher ${JSON.stringify(sp)} statt genau { ${bean.args.cache}: ${JSON.stringify(sollS4)} }`); }
+        if (versuch <= Number(process.env.PRUEF_OFFLINE_VERLUST || 0)) await p.evaluate(async () => { for (const k of await caches.keys()) await caches.delete(k); });   // APD-181: Absturz nachstellen
         for (const [fall, adresse, modus] of [['ohne Netz', basis, 'aus'], ['ohne Netz, andere Adresse (index.html?start=1)', basis + 'index.html?start=1', 'aus'], ['Netz hängt', basis, 'haengt']]) {
           netz = modus; log(name, fall, 'los');
           // Neu öffnen, ohne auf das Netz zu warten; die alte Seite ist markiert und zählt nicht (WebKit lässt sie stehen).
@@ -376,11 +392,8 @@ export async function checkOffline(appDir, browser, { ansichten, grenze = 4500, 
         }
         if (!verloren) { await wechsel(name, c, p); await ohneMeldung(name, c, p); if (errors.length > vorher && await speicherWeg(p)) verloren = true; }
       } finally { await c.close(); }
-      if (!verloren) break;
-      errors.length = vorher;
-      if (versuch === 2) E(`${name}: Prüfumgebung – der Browser hat den Speicher des Service Workers zweimal verloren (Netzprozess des Browsers abgestürzt) – nicht prüfbar`);
-      else console.error(`ℹ R-1.5 ${name}: Speicher des Service Workers in der Prüfumgebung verloren (Netzprozess des Browsers) – Ansicht wird einmal neu geprüft`);
-    }
+      return verloren;
+    }, errors);
   } finally { netz = 'an'; for (const r of offen) r.destroy?.(); server.closeAllConnections?.(); server.close(); }
   return errors;
 }
