@@ -3,6 +3,31 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.16.0 – 21.12.2026
+
+AppDesign 5.16.0 · Designrichtlinie allgemein 5.16.0 · Zusammenarbeit allgemein 3.29.0 · geprüft mit Reiselogbuch 3.72.0 (bleibt auf Fassung 5.15.0)
+
+Werkzeuge Lagebild und Messung (Vorlagen und Testfall-Listen `arbeit/APD-174 0054 Entscheidungsvorlage.md`, `arbeit/APD-171 0054 Entscheidungsvorlage.md`, je Möglichkeit a, entschieden 21.12.2026,
+Sitzung AppDesign 0054; Bau durch einen Hilfsagenten, Sitzung AppDesign 0055 – `arbeit/APD-174 0055 Stand Hilfsagenten.md`). Kein Usertest: In der App ändert sich nichts.
+
+**APD-174 – ‚in dieser Umgebung nicht messbar‘**
+
+- **`werkzeug/messung.mjs`:** Ist die Kennung der Sitzung gesetzt, fehlt aber der Ordner `projects`, meldet das Werkzeug ‚in dieser Umgebung nicht messbar – Übergabegrenze nicht
+  überwacht, nach dem Thema übergeben‘ (`nichtMessbar`, Rückgabewert 1) statt ‚keine Sitzungsdaten gefunden‘. Fehlt nur die Datei zur Kennung, misst es wie bisher die neueste und sagt es
+  jetzt: ‚ℹ Datei zur Kennung fehlt – neueste genommen‘.
+- **`werkzeug/lagebild.mjs`:** dieselbe Meldung mit ‚⚠‘ unter ‚Auffälligkeiten‘ statt des Hinweises auf `get_session`.
+- **Zusammenarbeit 3.29.0, 2.2:** was Claude bei ‚nicht messbar‘ tut (Wortlaut freigegeben 21.12.2026, Sitzung AppDesign 0054, im Fenster).
+- **Prüfungen:** `tests/messung.mjs` APD-174/T-1 bis T-3, `tests/lagebild.mjs` APD-174/T-4; Gegenprobe `--gegenprobe umgebung` in beiden.
+- AD-Bean: keine, weil nur Werkzeuge und die Zusammenarbeit geändert werden.
+
+**APD-171 – `lagebild.mjs` holt `main` selbst**
+
+- **`werkzeug/lagebild.mjs`:** holt vor dem Lesen `origin/main` von AppDesign und jeder App (`holeMain`, höchstens 30 s je Repo). Scheitert es, steht ‚⚠ main nicht geholt (Stand von …)‘
+  unter ‚Auffälligkeiten‘, das Lagebild entsteht trotzdem; ist die Zeit des letzten Holens nicht bekannt, steht das da. Mit `--ohne-netz` wird nicht geholt. Das Holen nennt das Ziel
+  ausdrücklich, weil `git fetch origin main` im Klon eines einzelnen Zweigs `origin/main` nicht aktualisiert.
+- **Prüfungen:** `tests/lagebild.mjs` APD-171/T-1 bis T-3 mit Wegwerf-Repos, ohne Netz; Gegenprobe `--gegenprobe holen`.
+- AD-Bean: keine, weil nur ein Werkzeug geändert wird.
+
 ## 5.15.0 – 20.12.2026
 
 AppDesign 5.15.0 · Designrichtlinie allgemein 5.15.0 · Zusammenarbeit allgemein 3.28.0 · Reiselogbuch 3.72.0 (Fassung 5.15.0)
