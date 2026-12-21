@@ -95,14 +95,35 @@ try {
   // APD-142/S-8 (seit 5.5.0): vorbereiten --ad setzt AD_VERSION auch in vN/serviceworker.js, die Fassung X enthält serviceworker.js mit dieser Version
   pruefe(lies(k.ad, `${V0}/serviceworker.js`).includes(`const AD_VERSION = '${X}';`) && lies(k.ad, `${V0}/serviceworker.js`).startsWith(`// AppDesign ${X} ·`) &&
     lies(k.ad, `fassung/${X}/serviceworker.js`).includes(`const AD_VERSION = '${X}';`), `APD-142/S-8 vorbereiten --ad ${X}: ${V0}/serviceworker.js und fassung/${X}/serviceworker.js nennen AD_VERSION ${X}`);
-  // APD-164/V-5 (seit 5.3.0): derselbe Hinweis nennt beide Wege – --fassung (schon veröffentlicht) und zusammen mit --ad
-  pruefe(new RegExp(`Reiselogbuch nutzt die Fassung ${esc(F0)} .*: vorbereiten --app reiselogbuch=X\\.Y\\.Z --fassung ${esc(X)} \\(schon veröffentlicht\\) bzw\\. zusammen mit --ad: vorbereiten --ad … --app reiselogbuch=X\\.Y\\.Z`).test(r.text),
-    'APD-164/V-5 der Hinweis auf die ältere Fassung nennt --fassung (schon veröffentlicht) und den Weg mit --ad');
+  // APD-165/T-3 (seit 5.16.0): X liegt noch nicht auf origin/main – der Hinweis nennt es nicht ‚schon veröffentlicht‘
+  pruefe(new RegExp(`Reiselogbuch nutzt die Fassung ${esc(F0)} .*: nach dem Veröffentlichen von ${esc(X)}: vorbereiten --app reiselogbuch=X\\.Y\\.Z --fassung ${esc(X)} bzw\\. zusammen mit --ad`).test(r.text) &&
+    !/schon veröffentlicht/.test(r.text), `APD-165/T-3 direkt nach vorbereiten --ad ${X}: der Hinweis nennt ${X} nicht ‚schon veröffentlicht‘`);
 
   // ——— APD-164 (seit 5.3.0): vorbereiten --app … --fassung A hebt die App auf eine schon veröffentlichte Fassung (V-1 bis V-4, V-6) ———
   // AppDesign X wie veröffentlicht: der Stand von D-4 kommt auf main der Kopie (fassung/X/ auf origin/main, neuer als F0)
   git(k.ad, 'add', '-A'); git(k.ad, 'commit', '-qm', `AppDesign ${X} veröffentlicht`); git(k.ad, 'push', '-q', 'origin', 'HEAD:main');
   const beide = () => [git(k.ad, 'status', '--porcelain'), git(k.app, 'status', '--porcelain')].join('|'), fassungen = () => readdirSync(join(k.ad, 'fassung')).join();
+  // APD-164/V-5 (seit 5.3.0; seit 5.16.0 mit veröffentlichter Fassung X, APD-165/T-3): derselbe Hinweis nennt beide Wege – --fassung (schon veröffentlicht) und zusammen mit --ad
+  r = skript(k, {}, 'vorbereiten', '--app', `reiselogbuch=${Y}`);
+  pruefe(r.code === 0 && new RegExp(`Reiselogbuch nutzt die Fassung ${esc(F0)} .*: vorbereiten --app reiselogbuch=X\\.Y\\.Z --fassung ${esc(X)} \\(schon veröffentlicht\\) bzw\\. zusammen mit --ad: vorbereiten --ad … --app reiselogbuch=X\\.Y\\.Z`).test(r.text),
+    'APD-164/V-5 der Hinweis auf die ältere Fassung nennt --fassung (schon veröffentlicht) und den Weg mit --ad');
+  git(k.app, 'checkout', '-q', '--', '.');
+  // APD-165/T-2 (seit 5.16.0): --fassung ohne --app nennt den Fehler
+  const stand165 = beide();
+  r = skript(k, {}, 'vorbereiten', '--fassung', X);
+  pruefe(r.code === 1 && new RegExp(`--fassung ${esc(X)} braucht --app`).test(r.text) && beide() === stand165, 'APD-165/T-2 --fassung ohne --app → Abbruch ‚braucht --app‘, nichts geändert');
+  // APD-165/T-1 (seit 5.16.0): der Zweig liegt hinter origin/main (fassung/X/ fehlt im Arbeitsordner) – README der App nennt die Richtlinien-Version der Fassung X,
+  // nicht des Arbeitsstands (X0); mit dem alten Rückgriff (VEROEFF_GEGENPROBE=fassungstext) rot
+  git(k.ad, 'checkout', '-q', '-b', 'hinter', 'HEAD~1');
+  const t1 = env => {
+    r = skript(k, env, 'vorbereiten', '--app', `reiselogbuch=${Y}`, '--fassung', X);
+    const readme = lies(k.app, 'README.md');
+    git(k.app, 'checkout', '-q', '--', '.');
+    return r.code === 0 && !existsSync(join(k.ad, 'fassung', X)) && readme.includes(`| AppDesign | ${X} |`) && readme.includes(`| Designrichtlinie allgemein | ${X} |`);
+  };
+  pruefe(!t1({ VEROEFF_GEGENPROBE: 'fassungstext' }), 'APD-165/T-1 Gegenprobe: mit dem stillen Rückgriff auf den Arbeitsstand ist APD-165/T-1 rot');
+  pruefe(t1({}), `APD-165/T-1 Zweig hinter origin/main: die Texte kommen aus fassung/${X}/ auf origin/main (Designrichtlinie allgemein ${X}, nicht ${X0})`);
+  git(k.ad, 'checkout', '-q', 'vorbereitung-test');
   let stand164 = beide();
   r = skript(k, {}, 'vorbereiten', '--ad', hoch(X), '--app', `reiselogbuch=${Y}`, '--fassung', X);
   pruefe(r.code === 1 && /--ad [\d.]+ und --fassung [\d.]+ zusammen/.test(r.text) && beide() === stand164 && !existsSync(join(k.ad, 'fassung', hoch(X))),
@@ -369,7 +390,7 @@ try {
     e = B(m6); pruefe(istVoll(e, new RegExp(`index\\.html Zeile ${z6}: Code geändert`)), `APD-128/M-6 Vergleich geändert: voll – ‚index.html Zeile ${z6}: Code geändert‘ (${e.gruende.join(' · ')})`);
     // M-7: HTML bzw. CSS in einer Zeichenkette
     const css = H.indexOf('const OUTPUT_CSS'), cssNeu = H.slice(0, css) + H.slice(css).replace(/(\d+)px/, (_, n) => `${+n + 1}px`);
-    const e7a = B([html(H, ersetzt(H, "sub: 'Im Drucken-Menü Teilen,", "sub: 'Im Drucken-Menü <b>Teilen</b>,"))]), e7b = B([html(H, cssNeu)]);
+    const e7a = B([html(H, ersetzt(H, "subtitle: 'Im Drucken-Menü Teilen,", "subtitle: 'Im Drucken-Menü <b>Teilen</b>,"))]), e7b = B([html(H, cssNeu)]);
     pruefe(istVoll(e7a, /kein Text/) && istVoll(e7b), `APD-128/M-7 HTML bzw. CSS in einer Zeichenkette: voll (${e7a.gruende.join(' · ')} | ${e7b.gruende.join(' · ')})`);
     // M-8: Schlüssel, Ereignis, Klasse
     const e8 = [B([html(H, ersetzt(H, "'reiselogbuch.v1'", "'reiselogbuch.v2'"))]), B([html(H, ersetzt(H, "ok.addEventListener('click'", "ok.addEventListener('pointerdown'"))]),
@@ -464,6 +485,10 @@ try {
       r = skript(s.k, { SCHEIN_SELBST_ROT: 'tests/lauf-selbsttest.mjs' }, 'los');
       pruefe(r.code === 1 && /tests\/lauf-selbsttest\.mjs rot – nichts veröffentlicht/.test(r.text) && !/— Prüfungen/.test(r.text) && remote(s.k, 'ad') === ad0,
         'APD-135/Z-11 lauf-selbsttest rot: Abbruch vor den Prüfungen, nichts veröffentlicht'); }
+    // APD-165/T-4 (seit 5.16.0): nur tests/offline.mjs geändert → lauf-selbsttest läuft (APD-181/T-1 bis T-3 liegen dort)
+    s = selbstBereit(k => ersetze(k.ad, 'tests/offline.mjs', /\n/, '\n// geändert (Selbsttest APD-165)\n'));
+    r = skript(s.k, {}, 'los');
+    pruefe(r.code === 0 && s.gelaufen().join(',') === 'tests/lauf-selbsttest.mjs', `APD-165/T-4 offline.mjs geändert: los startet lauf-selbsttest, nur ihn (gelaufen: ${s.gelaufen().join(', ') || '–'})`);
     // Z-12: pruefstufe.mjs geändert → veroeffentlichen-selbsttest; rot → Abbruch
     s = selbstBereit(k => ersetze(k.ad, 'werkzeug/pruefstufe.mjs', /\n/, '\n// geändert (Selbsttest Z-12)\n'));
     r = skript(s.k, { SCHEIN_SELBST_ROT: 'werkzeug/veroeffentlichen-selbsttest.mjs' }, 'los');

@@ -1625,7 +1625,14 @@ export async function checkPrint(p, { print, mehr = 2, where = '' } = {}) {
 
 // Gegenprobe zu ruhig in checkNavigation (seit 5.12.1, APD-147/T-31): PRUEF_GEGENPROBE=navigation:ruhig – ruhig wartet nicht auf das Ende der Navigation;
 // checkNavigation (Reiselogbuch tests/ablauf-navigation.mjs) muss mit dem Zeichen rot werden. Keine Stelle in ui.js (nur die Prüfung ändert sich).
-export const NAVIGATION_GEGENPROBEN = { ruhig: { was: 'ruhig wartet nicht auf das Ende der Navigation (APD-147/T-31)', zeichen: /R-7\.5 APD-6[17]\/F-\d+ [^\n]*(nicht offen|nicht zurück)/ } };
+// Seit 5.16.0 (APD-176) drei weitere zum Warten vor dem Antippen der Startliste (oeffne), die Zeile wird dabei nur per Stil in der Prüfseite verändert:
+// navigation:startlisteSpaet – APD-176/T-1: nach jedem Zurück ist die Startliste erst 0,6 s verborgen, gleitet dann 0,4 s herein; muss grün bleiben (gruen);
+// navigation:startlisteWeg – APD-176/T-2: sie bleibt verborgen; rot mit dem Zeichen, nach höchstens 5 s statt Abbruch nach 30 s;
+// navigation:startlisteOhneWarten – Gegenprobe zu APD-176/T-1: spät wie dort, oeffne wartet aber nicht; rot mit dem Zeichen.
+export const NAVIGATION_GEGENPROBEN = { ruhig: { was: 'ruhig wartet nicht auf das Ende der Navigation (APD-147/T-31)', zeichen: /R-7\.5 APD-6[17]\/F-\d+ [^\n]*(nicht offen|nicht zurück)/ },
+  startlisteSpaet: { was: 'die Startliste kommt nach dem Zurück 1 s später (APD-176/T-1)', gruen: true },
+  startlisteWeg: { was: 'die Startliste bleibt nach dem Zurück verborgen (APD-176/T-2)', zeichen: /R-7\.5 APD-61 Startliste nach APD-[^\n]* nicht sichtbar/ },
+  startlisteOhneWarten: { was: 'die Startliste kommt 1 s später, oeffne wartet nicht (Gegenprobe zu APD-176/T-1)', zeichen: /R-7\.5 APD-176\/T-1 [^\n]*vor dem Antippen/ } };
 const navigationGegenprobe = () => { const m = /^navigation:(\w+)$/.exec(process.env.PRUEF_GEGENPROBE || '');
   if (m && !NAVIGATION_GEGENPROBEN[m[1]]) throw new Error(`unbekannte Gegenprobe navigation:${m[1]}`); return m?.[1] || ''; };
 
@@ -1735,9 +1742,41 @@ export async function checkNavigation(p, { eintrag, titel, zurueck = '#back', wa
   const { w, h } = l;
   if (l.phone) {
     if (!l.liste) { E('Vorbereitung: Start nicht in der Startliste'); return errors; }
-    const offen = async wo => { l = await lage(); if (!l.inhalt || l.liste || Math.abs(l.appX) > 1) { E(`${wo}: Inhalt nicht offen (Liste ${l.liste}, Inhalt bei ${l.appX} px)`); return false; } return true; };
-    const zu = async wo => { l = await lage(); if (!l.liste || l.inhalt) { E(`${wo}: nicht zurück in der Startliste (Liste ${l.liste}, Inhalt ${l.inhalt})`); return false; } return true; };
-    const oeffne = async () => { await p.locator(eintrag).first().click(); await ruhig(); await wait(p, 100); };
+    let schritt = 'dem Start';   // zuletzt geprüfter Schritt (APD-176), steht in der Meldung von oeffne
+    const offen = async wo => { schritt = wo; l = await lage(); if (!l.inhalt || l.liste || Math.abs(l.appX) > 1) { E(`${wo}: Inhalt nicht offen (Liste ${l.liste}, Inhalt bei ${l.appX} px)`); return false; } return true; };
+    const zu = async wo => { schritt = wo; l = await lage(); if (!l.liste || l.inhalt) { E(`${wo}: nicht zurück in der Startliste (Liste ${l.liste}, Inhalt ${l.inhalt})`); return false; } return true; };
+    // oeffne: tippt die Zeile der Startliste an. Seit 5.16.0 (APD-176) wartet es vorher auf den Zustand ‚Zeile sichtbar und ruhig‘ – sichtbare Fläche, keine
+    // laufende Animation an ihr oder darüber, Maß über zwei Bilder gleich, höchstens STARTLISTE_MAX_MS. Bleibt sie verborgen, meldet es den vorigen Schritt und
+    // gibt false zurück, checkNavigation endet dann mit allen bisherigen Meldungen – bis 5.15.0 brach locator.click nach 30 s ab, und sie gingen verloren.
+    const STARTLISTE_MAX_MS = 5000, gpListe = /^startliste/.test(navigationGegenprobe()) ? navigationGegenprobe() : '';
+    const zeile = () => p.evaluate(s => { const e = document.querySelector(s), b = e?.getBoundingClientRect(), c = e && getComputedStyle(e);
+      return { sicht: !!b && b.width > 0 && b.height > 0 && c.visibility === 'visible', b: b ? Math.round(b.width) : 0, h: b ? Math.round(b.height) : 0, x: b ? Math.round(b.left) : null,
+        visibility: c?.visibility ?? 'Zeile fehlt', bewegt: document.getAnimations().some(a => a.playState === 'running' && a.effect?.target?.contains?.(e)) }; }, eintrag);
+    const zeileText = z => `Zeile ${z.b} × ${z.h} px bei ${z.x} px, visibility ${z.visibility}${z.bewegt ? ', in Bewegung' : ''}`;
+    const oeffne = async () => {
+      if (gpListe) {
+        await p.evaluate(weg => { const s = document.createElement('style'); s.id = 'gp-startliste';
+          s.textContent = weg ? '#side .side-list { visibility: hidden !important }' : `@keyframes gp-startliste { 0%, 59.9% { visibility: hidden; transform: translateX(-60px) }
+            60% { visibility: visible; transform: translateX(-60px) } 100% { visibility: visible; transform: none } } #side .side-list { animation: gp-startliste 1s linear !important }`;
+          document.head.append(s); }, gpListe === 'startlisteWeg');
+        const z = await zeile(); if (z.sicht) E(`APD-176 Vorbereitung: die Startliste ist nach ${schritt} trotz Stil sichtbar (${zeileText(z)})`);
+      }
+      const t0 = Date.now();
+      const m = gpListe === 'startlisteOhneWarten' ? null : await warteBis(p, s => {
+        const e = document.querySelector(s), b = e?.getBoundingClientRect(), w = window.__zeileRuhig ||= {};
+        const ok = b && b.width > 0 && b.height > 0 && getComputedStyle(e).visibility === 'visible' && !document.getAnimations().some(a => a.playState === 'running' && a.effect?.target?.contains?.(e));
+        const lage = ok ? [b.left, b.top, b.width, b.height].map(x => Math.round(x * 10)).join() : null, gleich = ok && w.lage === lage;
+        w.lage = gleich ? null : lage; return gleich; }, { was: 'Zeile der Startliste sichtbar und ruhig', max: STARTLISTE_MAX_MS, arg: eintrag });
+      const ms = Date.now() - t0;
+      if (gpListe && !m) { const z = await zeile(); console.log(`ℹ ${where} ${gpListe} nach ${schritt}: ${ms} ms gewartet, ${zeileText(z)}`);
+        if (!z.sicht || z.bewegt) E(`APD-176/T-1 Startliste nach ${schritt} vor dem Antippen nicht sichtbar und ruhig (${zeileText(z)})`); }
+      if (m) {
+        const z = await zeile(); l = await lage();
+        E(`APD-61 Startliste nach ${schritt} nicht ${z.sicht ? 'ruhig' : 'sichtbar'} (${ms} ms gewartet; ${zeileText(z)}; Liste ${l.liste}, Inhalt ${l.inhalt}${l.nav ? `, ${l.nav}` : ''})`);
+      } else { await p.locator(eintrag).first().click(); await ruhig(); await wait(p, 100); }
+      if (gpListe) await p.evaluate(() => document.getElementById('gp-startliste')?.remove());
+      return !m;
+    };
     // APD-67/F-1: Öffnen – der Inhalt schiebt sich herein, die Liste weicht nach links (‚Bewegung reduzieren‘: überblenden)
     // Rollstand so, dass der Eintrag im oberen Drittel steht (der gewählte Eintrag bleibt sichtbar, R-7.1)
     let listeRoll = await p.evaluate(s => { const e = document.querySelector('#side .side-list'), r = document.querySelector(s); if (!e || !r || e.scrollHeight <= e.clientHeight + 40) return null;
@@ -1765,10 +1804,10 @@ export async function checkNavigation(p, { eintrag, titel, zurueck = '#back', wa
       if (listeRoll !== null && Math.abs(roll - listeRoll) > 1) E(`APD-61/F-2 Rollstand der Startliste ${roll} px statt ${listeRoll} px (APD-38/T-7)`);
     }
     // APD-61/F-3: vom Rand langsam über die halbe Breite
-    await oeffne();
+    if (!await oeffne()) return errors;
     await ziehe(4, h * 0.6, w * 0.7, h * 0.6 + 6); await zu('APD-61/F-3 vom Rand über die halbe Breite');
     // APD-61/F-4: halb ziehen, innehalten – folgt dem Finger, beide Seiten sichtbar; loslassen federt zurück
-    await oeffne();
+    if (!await oeffne()) return errors;
     await ziehe(4, h * 0.6, w * 0.35, h * 0.6, { los: false }); await wait(p, 60);
     l = await lage();
     if (!l.ruhig && Math.abs(l.appX - (w * 0.35 - 4)) > w * 0.06) E(`APD-61/F-4 die Seite folgt dem Finger nicht (Inhalt bei ${l.appX} px, Finger ${Math.round(w * 0.35 - 4)} px)`);
@@ -1780,10 +1819,10 @@ export async function checkNavigation(p, { eintrag, titel, zurueck = '#back', wa
     const t5 = await schnellerZug(() => ziehe(4, h * 0.6, 110, h * 0.6, { schnell: true }), async () => { const x = await lage(); return x.liste && !x.inhalt; });
     await zu('APD-61/F-5 schnelles Wischen vom Rand' + t5);
     // APD-67/F-6: aus der Mitte (Überall)
-    await oeffne();
+    if (!await oeffne()) return errors;
     await ziehe(w * 0.3, h * 0.7, w * 0.95, h * 0.7); await zu('APD-67/F-6 aus der Mitte nach rechts');
     // APD-67/F-7: senkrecht, schräg (mehr senkrecht)
-    await oeffne();
+    if (!await oeffne()) return errors;
     await ziehe(w * 0.3, h * 0.75, w * 0.3 + 4, h * 0.35); await offen('APD-67/F-7 senkrecht gewischt');
     await ziehe(w * 0.5, h * 0.6, w * 0.5 + 30, h * 0.6 - 60); await offen('APD-67/F-7 schräg (mehr senkrecht) gewischt');
     // APD-67/F-8: Bereich mit eigenem waagrechtem Rollen
@@ -1804,7 +1843,7 @@ export async function checkNavigation(p, { eintrag, titel, zurueck = '#back', wa
     if (await box('.fab button:last-of-type:not([hidden])')) {
       await p.click('.fab button:last-of-type'); await wait(p, 40);
       await ziehe(w * 0.3, h * 0.6, w * 0.95, h * 0.6); await zu('APD-61/F-10 Wischen während des weichen Rollens');
-      await oeffne();
+      if (!await oeffne()) return errors;
     }
     // APD-61/F-15: offenes Menü – kein Zurück
     if (menue) {
@@ -1847,21 +1886,21 @@ export async function checkNavigation(p, { eintrag, titel, zurueck = '#back', wa
       l = await lage();
       if (l.fokus) E('APD-61/F-16 nach dem Zurückwischen hat das Suchfeld noch den Fokus (Tastatur offen)');
       await zu('APD-61/F-16 Zurückwischen bei offener Tastatur');
-      await oeffne();
+      if (!await oeffne()) return errors;
     }
     // APD-67/F-22 (seit 4.30.1, APD-67 Schritt 1): die Messung zeichnet Berührungen (Zeiger mit Lage, Art und Ziel, touchcancel) und die
     // Entscheidungen der Gestenstelle auf – fertig, zurück gefedert und abgebrochen (pointercancel und touchcancel nachgebildet, wie
     // Safari sie vermutlich über einem antippbaren Kasten schickt); keine Texte
     await p.evaluate(() => { AD.measureStart({ app: 'Prüfung' }); addEventListener('pointerdown', e => { window.__zid = e.pointerId; }, true); });
     await ziehe(w * 0.3, h * 0.7, w * 0.95, h * 0.7); await zu('APD-67/F-22 Zurückwischen während der Messung');
-    await oeffne();
+    if (!await oeffne()) return errors;
     await ziehe(w * 0.2, h * 0.6, w * 0.4, h * 0.6); await offen('APD-67/F-22 unter der Hälfte losgelassen während der Messung');
     await ziehe(w * 0.2, h * 0.6, w * 0.4, h * 0.6, { los: false });
     await p.evaluate(([x, y]) => { const t = document.elementFromPoint(x, y) || document.body;
       t.dispatchEvent(new PointerEvent('pointercancel', { pointerId: window.__zid, isPrimary: true, pointerType: 'touch', clientX: x, clientY: y, bubbles: true }));
       t.dispatchEvent(new Event('touchcancel', { bubbles: true })); }, [w * 0.4, h * 0.6]);
     await p.mouse.up(); await ruhig(); await wait(p, 100);
-    await keinTippen('APD-67/F-22 Loslassen nach dem Abbruch');
+    schritt = 'APD-67/F-22 Loslassen nach dem Abbruch'; await keinTippen(schritt);
     const mz = await p.evaluate(() => { AD.measureOff(); const z = AD.measurement.zeilen; AD.measurement = null; return z; });
     for (const [re, was] of [[/! zeiger down \d+ \d+ mouse \S/, '‚zeiger down‘ mit Lage, Art und Ziel'], [/! zeiger move \d+ \d+ mouse /, '‚zeiger move‘'], [/! zeiger up \d+ \d+ mouse /, '‚zeiger up‘'],
       [/! zeiger cancel \d+ \d+ touch /, '‚zeiger cancel‘'], [/! touchcancel \d+ \S/, '‚touchcancel‘'], [/! nav kandidat phone$/, '‚nav kandidat‘'], [/! nav aktiv phone -?\d+ -?\d+$/, '‚nav aktiv‘ mit Weg'],
@@ -1870,7 +1909,7 @@ export async function checkNavigation(p, { eintrag, titel, zurueck = '#back', wa
     if (titel && mz.some(x => x.includes(titel))) E(`APD-67/F-22 Messung enthält den Text ‚${titel}‘ (nur Längen und ids)`);
     l = await lage();
     if (l.nav || l.liste === l.inhalt) E(`APD-67/F-22 nach dem Abbruch halb (Liste ${l.liste}, Inhalt ${l.inhalt}, ${l.nav || 'keine Bewegung'})`);
-    if (l.liste) await oeffne();
+    if (l.liste && !await oeffne()) return errors;
     // APD-67/F-23 (seit 4.30.2, APD-67, Messung P-65): Berührung nach Safari (safari.mjs APD-22/S-10) – ab 10 px senkrechter Abweichung rollt Safari
     // und bricht die Berührung ab, wenn die Geste touchmove nicht verhindert. Die gemessenen Züge: waagrecht 136/217/289 px bei 14/14/13 px
     // senkrecht in 180/130/250 ms, über einem Kasten und daneben (oben im Inhalt) – alle gehen zurück; senkrecht rollt Safari weiter.
@@ -1898,19 +1937,19 @@ export async function checkNavigation(p, { eintrag, titel, zurueck = '#back', wa
       let r, t = [];
       for (let k = 0; k < 3; k++) {
         await spurStart(); r = await safariWischen(p, xy[0], xy[1], schritte); tempo = await spurTempo(); await ruhig(); await wait(p, 100);
-        await keinTippen(`APD-67/F-23 ${wo} ${wie}`);
+        schritt = `APD-67/F-23 ${wo} ${wie}`; await keinTippen(schritt);
         l = await lage(); t.push(tempo.toFixed(2));
         if ((l.liste && !l.inhalt) || tempo >= 0.3 || r.abgebrochen) break;
       }
       if (!l.liste || l.inhalt) E(`APD-67/F-23 Zurückwischen mit Berührung ${wo} (${wie}): ${r.abgebrochen ? 'Safari rollt und bricht ab (pointercancel)' : 'nicht zurück'} – die Seite federt zurück (Ziel ${r.ziel}, Tempo ${t.join('/')} px/ms, APD-67)`);
-      if (l.liste) await oeffne();
+      if (l.liste && !await oeffne()) return errors;
     }
     // APD-67/H-5: die Messung zeigt, ob Safari das Rollen noch erlaubt (‚touchmove verhindert‘ nach der Entscheidung)
     { const xy = await orte.at(-1)[1](); if (xy) {
       await p.evaluate(() => AD.measureStart({ app: 'Prüfung' })); await safariWischen(p, xy[0], xy[1], zuege[0][1]); await ruhig(); await wait(p, 100);
       const mz = await p.evaluate(() => { AD.measureOff(); const z = AD.measurement.zeilen; AD.measurement = null; return z; });
       if (!mz.some(x => x.endsWith('! touchmove verhindert'))) E('APD-67/F-23 Messung ohne Zeile ‚touchmove verhindert‘ (APD-67)');
-      if ((await lage()).liste) await oeffne(); } }
+      if ((await lage()).liste && !await oeffne()) return errors; } }
     const senk = await safariWischen(p, w * 0.3, h * 0.7, zug(4, -120, 10, 160)); await ruhig(); await wait(p, 100);
     if (!senk.abgebrochen || !senk.gerollt) E(`APD-67/F-23 senkrecht mit Berührung rollt nicht (gerollt ${senk.gerollt} px) – vor der Entscheidung darf nichts das Rollen verhindern`);
     await offen('APD-67/F-23 senkrecht gewischt');

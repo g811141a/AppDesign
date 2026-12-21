@@ -9,7 +9,8 @@
 // Thema; höchstens 90 Zeichen (gekürzt mit ‚ …‘), nie leer.
 //   node werkzeug/backlog.mjs              (in einer App: node ../AppDesign/werkzeug/backlog.mjs)
 //   node werkzeug/backlog.mjs APD-158 …    gibt die ganze Zeile jedes genannten Eintrags aus; unbekannte Nummer → Meldung, Rückgabewert 1
-// Prüfung: tests/doku.mjs – checkBacklogHeads (APD-158/T-1 bis T-5, Gegenprobe --gegenprobe backlog).
+//                                          seit 5.16.0 (APD-175) auch ein Schritt eines Themas, z. B. APD-135/B-3.3
+// Prüfung: tests/doku.mjs – checkBacklogHeads (APD-158/T-1 bis T-5, APD-175/T-1 bis T-3, Gegenproben --gegenprobe backlog).
 import { readFileSync, existsSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -102,7 +103,7 @@ export function backlogKoepfe(ad = AD) {
 
 // Ein Eintrag ganz: die Tabellenzeile, deren Spalte ‚Nr.‘ die Nummer nennt (zuerst die offenen Abschnitte, dann ‚Erledigt‘) – sonst null
 export function eintrag(nr, ad = AD) {
-  const re = new RegExp(`^\\|\\s*(?:[^|]*?[,\\s])?${nr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w/-])[^|]*\\|`);
+  const re = new RegExp(`^\\|\\s*(?:[^|]*?[,\\s])?${nr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w/-]|\\.\\d)[^|]*\\|`);   // seit 5.16.0 (APD-175/T-2) auch kein ‚.‘ mit Ziffer danach
   const treffer = [];
   for (const [, u] of repos(ad)) {
     const text = lies(new URL('BACKLOG.md', u)); if (text === null) continue;
@@ -113,13 +114,15 @@ export function eintrag(nr, ad = AD) {
   return treffer[0]?.[1] ?? null;
 }
 
+const NUMMER = /^[A-Z]+-\d+(?:\/[A-Z]+-\d+(?:\.\d+)*)?$/;   // Thema oder Schritt (Zusammenarbeit 2.4), seit 5.16.0 (APD-175)
+
 export function hauptprogramm(argv = process.argv.slice(2), ad = AD) {
   if (!argv.length) { process.stdout.write(backlogKoepfe(ad)); return 0; }
   let rc = 0;
   for (const nr of argv) {
-    const z = /^[A-Z]+-\d+$/.test(nr) ? eintrag(nr, ad) : null;
+    const z = NUMMER.test(nr) ? eintrag(nr, ad) : null;
     if (z) console.log(z);
-    else { console.error(`✗ backlog: ${nr} steht in keinem Backlog (${repos(ad).map(r => r[0]).join(', ')}) – Nummer wie APD-158`); rc = 1; }
+    else { console.error(`✗ backlog: ${nr} steht in keinem Backlog (${repos(ad).map(r => r[0]).join(', ')}) – Nummer wie APD-158 oder APD-135/B-3.3`); rc = 1; }
   }
   return rc;
 }

@@ -15,9 +15,12 @@
 //   seit 5.16.0 APD-171/T-1 bis T-3 (arbeit/APD-171 0054 Entscheidungsvorlage.md) mit Wegwerf-Repos als origin (file://, ohne Netz; gh ist ein Ersatz, der scheitert):
 //   APD-171/T-1 der neuere Commit von main steht im Lagebild (flacher Klon; auch ein Klon, dessen Fetch-Refspec main nicht enthält); APD-171/T-2 origin nicht erreichbar –
 //   ‚⚠ main nicht geholt (Stand von …)‘, Rückgabewert 0; APD-171/T-3 --ohne-netz holt nicht und warnt nicht
+//   seit 5.16.0 APD-182/T-1 die Datei zur Kennung fehlt, eine andere ist da – ‚⚠ Datei zur Kennung fehlt – neueste genommen‘ unter ‚Auffälligkeiten‘;
+//   APD-182/T-2 die Datei zur Kennung ist da – keine Warnung (auch nicht mit --datei)
 // Gegenprobe: node tests/lagebild.mjs --gegenprobe – das Lagebild verliert die Zeilen des offenen Usertests und des Rückfalls (wie ein Werkzeug, das
 // sie vergisst); die Prüfung muss rot werden (Rückgabewert 0 = rot wie erwartet). Seit 5.16.0 dazu --gegenprobe umgebung (der fehlende Ordner ist da und
-// leer: alter Hinweis, APD-174/T-4 muss rot werden) und --gegenprobe holen (main wird nicht geholt, APD-171/T-1 muss rot werden).
+// leer: alter Hinweis, APD-174/T-4 muss rot werden) und --gegenprobe holen (main wird nicht geholt, APD-171/T-1 muss rot werden)
+// und --gegenprobe fremd (die Warnung fällt weg, APD-182/T-1 muss rot werden).
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, utimesSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -27,7 +30,7 @@ import { lagebild, sammle, hauptprogramm } from '../werkzeug/lagebild.mjs';
 import { GRENZE } from '../werkzeug/messung.mjs';
 
 const gpi = process.argv.indexOf('--gegenprobe'), gpFall = gpi >= 0 ? process.argv[gpi + 1] || '' : null;
-const gegenprobe = gpFall === '', gpUmgebung = gpFall === 'umgebung', gpHolen = gpFall === 'holen';   // Fälle seit 5.16.0 (APD-174, APD-171)
+const gegenprobe = gpFall === '', gpUmgebung = gpFall === 'umgebung', gpHolen = gpFall === 'holen', gpFremd = gpFall === 'fremd';   // Fälle seit 5.16.0 (APD-174, APD-171, APD-182)
 const fehler = [];
 const pruefe = (ok, was) => { if (!ok) { fehler.push(was); console.log(`✗ ${was}`); } };
 
@@ -115,6 +118,19 @@ const lauf = (chat, argv, env, ordnerAd, projekte) => {
 let [rc, bild] = lauf('0004', ['--ohne-netz'], { CLAUDE_CODE_SESSION_ID: 'abc' }, ad, join(wurzel, gpUmgebung ? 'leer' : 'fehlt'));
 pruefe(rc === 0 && auffaellig(bild).includes(NICHT), `APD-174/T-4 über hauptprogramm (Rückgabewert ${rc})`);
 
+// APD-182/T-1, T-2 (seit 5.16.0): im Ordner liegt nur die Datei einer anderen Sitzung bzw. auch die eigene
+const FREMD = '- ⚠ Datei zur Kennung fehlt – neueste genommen';
+mkdirSync(join(wurzel, 'projekte/ordner'), { recursive: true });
+const andere = dateiMit('projekte/ordner/andere.jsonl', sitzung(false));
+[rc, bild] = lauf('0005', ['--ohne-netz'], { CLAUDE_CODE_SESSION_ID: 'abc' }, ad, join(wurzel, 'projekte'));
+if (gpFremd) bild = bild.split('\n').filter(z => !z.includes('Datei zur Kennung fehlt')).join('\n');
+pruefe(rc === 0 && auffaellig(bild).includes(FREMD) && bild.includes('`andere.jsonl`'), `APD-182/T-1 Datei zur Kennung fehlt: Warnung mit dem Namen der genommenen Datei (Rückgabewert ${rc}; ${auffaellig(bild).join(' | ')})`);
+[rc, bild] = lauf('0005', ['--ohne-netz', '--datei', andere], { CLAUDE_CODE_SESSION_ID: 'abc' }, ad, join(wurzel, 'projekte'));
+pruefe(rc === 0 && !bild.includes('Datei zur Kennung fehlt'), `APD-182/T-2 --datei: keine Warnung (Rückgabewert ${rc})`);
+dateiMit('projekte/ordner/abc.jsonl', sitzung(false));
+[rc, bild] = lauf('0005', ['--ohne-netz'], { CLAUDE_CODE_SESSION_ID: 'abc' }, ad, join(wurzel, 'projekte'));
+pruefe(rc === 0 && !bild.includes('Datei zur Kennung fehlt'), `APD-182/T-2 Datei zur Kennung da: keine Warnung (Rückgabewert ${rc})`);
+
 // APD-171/T-1 bis T-3 (seit 5.16.0): Wegwerf-Repos als origin, ohne Netz
 const git = (repo, ...a) => execFileSync('git', ['-C', join(wurzel, repo), '-c', 'user.name=Probe', '-c', 'user.email=probe@example.invalid', '-c', 'commit.gpgsign=false', ...a],
   { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], env: { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null' } }).trim();
@@ -151,5 +167,5 @@ rmSync(wurzel, { recursive: true, force: true });
 const gp = gpFall === null ? '' : ` (Gegenprobe${gpFall ? ' ' + gpFall : ''})`;
 console.log(fehler.length ? `lagebild${gp}: ${fehler.length} Fehler` : `lagebild${gp}: alles in Ordnung`);
 // Gegenprobe: rot heißt bestanden; bei den Fällen umgebung und holen muss ihr Testfall rot sein (seit 5.16.0)
-const muss = gpUmgebung ? 'APD-174/T-4' : gpHolen ? 'APD-171/T-1' : '';
+const muss = gpUmgebung ? 'APD-174/T-4' : gpHolen ? 'APD-171/T-1' : gpFremd ? 'APD-182/T-1' : '';
 process.exit(gpFall !== null ? (fehler.some(f => f.startsWith(muss)) ? 0 : 1) : (fehler.length ? 1 : 0));

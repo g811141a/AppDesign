@@ -114,8 +114,10 @@ function aeltereFassungen(neueste) {
   for (const a of APPS) if (existsSync(new URL('index.html', a.dir))) {
     const f = appFassung(a);
     // seit 5.3.0 (APD-164/V-5) beide Wege: auf eine schon veröffentlichte Fassung mit --fassung, sonst zusammen mit --ad
+    // seit 5.16.0 (APD-165/T-3): ‚schon veröffentlicht‘ nur, wenn die Fassung auf origin/main liegt
     if (f && vergleiche(f, neueste) < 0) console.log(`ℹ ${a.titel} nutzt die Fassung ${f} (neueste ${neueste}) – heben nur nach Rückfrage (Zusammenarbeit 0 Nr. 10): ` +
-      `vorbereiten --app ${a.name}=X.Y.Z --fassung ${neueste} (schon veröffentlicht) bzw. zusammen mit --ad: vorbereiten --ad … --app ${a.name}=X.Y.Z`);
+      (online(neueste) ? `vorbereiten --app ${a.name}=X.Y.Z --fassung ${neueste} (schon veröffentlicht)` : `nach dem Veröffentlichen von ${neueste}: vorbereiten --app ${a.name}=X.Y.Z --fassung ${neueste}`) +
+      ` bzw. zusammen mit --ad: vorbereiten --ad … --app ${a.name}=X.Y.Z`);
   }
 }
 
@@ -130,6 +132,7 @@ const ownGuidePair = RA => [/(Designrichtlinie allgemein aus AppDesign \(Version
 
 function vorbereiten() {
   const X = opt('--ad'), apps = opts('--app').map(s => { const [n, v] = s.split('='); const a = APPS.find(x => x.name === n); if (!a) abbruch(`App ‚${n}‘ steht nicht in werkzeug/apps.json`); return { ...a, Y: v }; });
+  if (!X && !apps.length && opt('--fassung') !== undefined) abbruch(`--fassung ${opt('--fassung')} braucht --app name=X.Y.Z – nichts geändert`);   // seit 5.16.0 (APD-165/T-2)
   if (!X && !apps.length) abbruch('Nichts zu tun: --ad X.Y.Z und/oder --app name=X.Y.Z');
   checkWobbly();   // APD-147 A, M-2 (seit 5.8.0): vor jeder Änderung
   const re = /^\d+\.\d+\.\d+$/, ch = aenderungen(), d = heute();
@@ -157,7 +160,14 @@ function vorbereiten() {
       [/const AD_NEEDED = '[\d.]+';/, `const AD_NEEDED = '${X}';`]]);
   }
   // Texte so, wie sie in der Fassung der App stehen (ohne --ad: ihre bisherige Fassung bzw. die mit --fassung; mit --ad: der Arbeitsstand, der die Fassung wird).
-  const text = (F, f) => { try { if (F !== X) return lies(AD, `fassung/${F}/${f}`); } catch {} return lies(AD, f); };
+  // seit 5.16.0 (APD-165/T-1): eine veröffentlichte Fassung aus origin/main (der Zweig kann dahinter liegen), eine nur vorbereitete aus dem Ordner; fehlt der
+  // Text, Abbruch statt still der Arbeitsstand. Gegenprobe VEROEFF_GEGENPROBE=fassungstext: der alte Rückgriff – dann ist APD-165/T-1 rot
+  const text = (F, f) => {
+    if (F === X) return lies(AD, f);
+    const g = `fassung/${F}/${f}`, lokal = () => { try { return lies(AD, g); } catch { return null; } };
+    if (process.env.VEROEFF_GEGENPROBE === 'fassungstext') return lokal() ?? lies(AD, f);
+    return gitOk(AD, 'show', `origin/main:${g}`) ?? lokal() ?? abbruch(`${g} fehlt auf origin/main und im Arbeitsordner – nichts geändert`);
+  };
   for (const a of apps) {
     const altF = appFassung(a), T = a.titel;
     if (FA && vergleiche(FA, altF) <= 0) abbruch(`${T}: Fassung ${FA} ist nicht neuer als ihre bisherige Fassung ${altF} – nichts geändert`);
@@ -316,7 +326,8 @@ async function veroeffentliche(dir, name, branch, pruefe, zusatz = '') {
 }
 
 // APD-135/Z-11 bis Z-13 (C-47): Selbsttest → die Werkzeuge, deren Änderung ihn nötig macht
-const WERKZEUG_SELBSTTESTS = [['tests/lauf-selbsttest.mjs', ['tests/lauf.mjs']],
+const WERKZEUG_SELBSTTESTS = [['tests/lauf-selbsttest.mjs', ['tests/lauf.mjs', 'tests/offline.mjs']],   // offline.mjs seit 5.16.0 (APD-165/T-4: APD-181/T-1 bis T-3 liegen im Selbsttest)
+ 
   ['werkzeug/veroeffentlichen-selbsttest.mjs', ['werkzeug/veroeffentlichen.mjs', 'werkzeug/veroeffentlichen-selbsttest.mjs', 'werkzeug/pruefstufe.mjs']],
   ['tests/messung.mjs', ['werkzeug/messung.mjs', 'tests/messung.mjs']],
   ['tests/lagebild.mjs', ['werkzeug/lagebild.mjs', 'tests/lagebild.mjs', 'werkzeug/backlog.mjs', 'werkzeug/messung.mjs']]];   // seit 5.10.0 (APD-170/J-4)
