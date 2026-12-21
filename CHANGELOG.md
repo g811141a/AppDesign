@@ -5,10 +5,12 @@ allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
 ## 5.16.0 – 21.12.2026
 
-AppDesign 5.16.0 · Designrichtlinie allgemein 5.16.0 · Zusammenarbeit allgemein 3.29.0 · geprüft mit Reiselogbuch 3.72.0 (bleibt auf Fassung 5.15.0)
+AppDesign 5.16.0 · Designrichtlinie allgemein 5.16.0 · Zusammenarbeit allgemein 3.29.0 · Reiselogbuch 3.73.0 (Fassung 5.16.0)
 
-Werkzeuge Lagebild und Messung (Vorlagen und Testfall-Listen `arbeit/APD-174 0054 Entscheidungsvorlage.md`, `arbeit/APD-171 0054 Entscheidungsvorlage.md`, je Möglichkeit a, entschieden 21.12.2026,
-Sitzung AppDesign 0054; Bau durch einen Hilfsagenten, Sitzung AppDesign 0055 – `arbeit/APD-174 0055 Stand Hilfsagenten.md`). Kein Usertest: In der App ändert sich nichts.
+Werkzeuge Lagebild und Messung (APD-174, APD-171) und Wackler in den Prüfungen (APD-173, APD-181); Vorlagen und Testfall-Listen `arbeit/APD-174 0054 Entscheidungsvorlage.md`,
+`arbeit/APD-171 0054 Entscheidungsvorlage.md`, `arbeit/APD-173 0054 Entscheidungsvorlage.md` und `arbeit/APD-181 0054 Entscheidungsvorlage.md`, je Möglichkeit a, entschieden 21.12.2026, Sitzung AppDesign 0054.
+Vier Themen in einer Version statt höchstens zwei (Zusammenarbeit 0 Nr. 8): vom Nutzer gewählt, ein voller Prüflauf statt zwei (`arbeit/0055 Bau-Frage 5.16.0 mit V1.md`). APD-174 und APD-171
+durch einen Hilfsagenten (`arbeit/APD-174 0055 Stand Hilfsagenten.md`), APD-173 und APD-181 in der Hauptsitzung (Sitzung AppDesign 0055). Usertest: P-144 im Reiselogbuch, nur ‚Version prüfen‘.
 
 **APD-174 – ‚in dieser Umgebung nicht messbar‘**
 
@@ -27,6 +29,23 @@ Sitzung AppDesign 0054; Bau durch einen Hilfsagenten, Sitzung AppDesign 0055 –
   ausdrücklich, weil `git fetch origin main` im Klon eines einzelnen Zweigs `origin/main` nicht aktualisiert.
 - **Prüfungen:** `tests/lagebild.mjs` APD-171/T-1 bis T-3 mit Wegwerf-Repos, ohne Netz; Gegenprobe `--gegenprobe holen`.
 - AD-Bean: keine, weil nur ein Werkzeug geändert wird.
+
+**APD-173 – Ausgabe roter Läufe sofort gesichert**
+
+- **`tests/lauf.mjs`:** Die Ausgabe eines roten Laufs liegt sofort in `tests/out/rot-<Name>[-<Teil>]-<Browser>.txt` (mit Zeitpunkt), noch vor der Wiederholung allein. Wird sie grün, wird daraus
+  `wackelt-…txt`; wieder rot, bleibt `rot-…txt`. Bis 5.15.0 entstand die Datei erst nach der grünen Wiederholung – brach diese ab, ging der Befund verloren (Wackler `hig (Text 23)` im Prüflauf 5.12.0).
+  Der Wackler selbst trat in vier vollen Läufen (5.12.1 bis 5.15.0) nicht wieder auf.
+- **Zusammenarbeit 3.29.0, 0 Nr. 2** (Wortlaut freigegeben 21.12.2026, Sitzung AppDesign 0054, im Fenster).
+- **Prüfungen:** `tests/lauf-selbsttest.mjs` APD-173/T-1 bis T-3; T-1 und T-3 gegen 5.15.0 rot.
+- AD-Bean: keine, weil nur ein Prüfwerkzeug geändert wird.
+
+**APD-181 – Wackler `offline-regeln` in WebKit**
+
+- **`tests/offline.mjs`:** Verliert die Prüfumgebung den Speicher des Service Workers (Netzprozess des Browsers abgestürzt), wird die Ansicht bis zu dreimal statt zweimal geprüft, mit 2 s Pause vor
+  jedem neuen Versuch (`retryLostStorage`). Eine weiße Seite bei gefülltem Speicher bleibt sofort rot. `PRUEF_OFFLINE_VERLUST=n` stellt den Verlust im Browser nach.
+- **`CLAUDE.md` 2.19.0:** ‚bis zu zweimal neu‘ (Wortlaut freigegeben 21.12.2026, Sitzung AppDesign 0055, im Fenster).
+- **Prüfungen:** `tests/lauf-selbsttest.mjs` APD-181/T-1 bis T-3 mit Gegenprobe (zwei Versuche → rot); in Chromium mit zweimal geleertem Speicher: 5.15.0 rot, 5.16.0 grün.
+- AD-Bean: keine, weil nur eine Prüfung geändert wird.
 
 ## 5.15.0 – 20.12.2026
 

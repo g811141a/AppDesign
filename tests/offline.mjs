@@ -29,7 +29,7 @@
 //       (später Abruf); danach nur der neue Speicher, ohne Netz ui.js aus B
 //   Gegenprobe APD-142/S-6 (lauf.mjs --gegenprobe offline, PRUEF_GEGENPROBE=offline:S-6): sw.js bindet eine fehlende serviceworker.js ein → kein Service Worker → rot
 // Seit 5.16.0 (APD-181): verliert die Prüfumgebung den Speicher, bis zu drei Versuche je Ansicht (retryLostStorage, Selbsttest lauf-selbsttest.mjs APD-181/T-1 bis
-// T-3); PRUEF_OFFLINE_VERLUST=n leert den Speicher in den ersten n Versuchen jeder Ansicht (Nachstellen des Absturzes im Browser)
+// APD-181/T-3); PRUEF_OFFLINE_VERLUST=n leert den Speicher in den ersten n Versuchen jeder Ansicht (Nachstellen des Absturzes im Browser)
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';

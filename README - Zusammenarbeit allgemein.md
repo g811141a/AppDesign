@@ -87,7 +87,8 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
 2. **Prüfen parallel und sparsam:** `node tests/alle.mjs` in der App (Werkzeug `tests/lauf.mjs`: zuerst der Vorlauf `doku-regeln` (einmal) und
    `version-regeln` – rot bricht sofort ab; dann parallel mit **höchstens Kerne − 1 Läufen gleichzeitig** (unter Volllast erzeugt WebKit Fehlalarme; im
    Veröffentlichungs-Skript `--jobs`), die längsten zuerst; **ein roter Lauf läuft sofort allein** (keine neuen Läufe, die laufenden laufen zu
-   Ende, dann der rote ohne Last, dann weiter) – grün heißt ‚wackelt‘, seine Ausgabe bleibt in `tests/out/wackelt-<Name>-<Browser>.txt`; wieder rot
+   Ende, dann der rote ohne Last, dann weiter) – die Ausgabe des roten Versuchs sichert das Werkzeug sofort in
+   `tests/out/rot-<Name>-<Browser>.txt`; grün heißt ‚wackelt‘, die Ausgabe bleibt dann in `tests/out/wackelt-<Name>-<Browser>.txt`; wieder rot
    heißt **bestätigt rot**; Abbruch ab dem dritten bestätigt roten Lauf; Gegenprobe `--gegenprobe`). **Jeder Wackler wird gemeldet:** im Bericht
    (Nr. 11) und im Backlog – beim vorhandenen Punkt ergänzt (wie oft, welche Version) oder als neuer Punkt (Frage nach Nr. 24). **Kein blinder Neustart:** Ist der Prüflauf einer Version zum zweiten Mal rot, startet Claude ihn nicht neu, bevor die
    Ursache geklärt ist: Muster über alle Läufe (welche Prüfungen, Browser, Art), jede rote Prüfung allein **und** unter Last gegen `main`. Ergebnis und
