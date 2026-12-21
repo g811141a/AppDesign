@@ -1,68 +1,71 @@
 # Übergabe an die nächste Sitzung
 
-**Stand 21.12.2026** · geschrieben in ‚AppDesign 0054 – Vorarbeit‘. Übergabe nach der fertigen Vorarbeit (0 Nr. 13, 25); Kontext rund 248.000 (`messung.mjs`), Arbeitsgrenze 331.200.
+**Stand 21.12.2026** · geschrieben in ‚AppDesign 0055 – Bau 5.16.0‘. Übergabe nach dem fertigen Bau, auf Wahl des Nutzers im Fenster (0 Nr. 13); Kontext rund 282.000 (`messung.mjs`), Arbeitsgrenze 331.200.
 
-Die vorige Fassung dieser Datei (AppDesign 0053) steht im Git-Verlauf, Commit `7092e19`.
+**⚠ Diese Datei liegt nur auf dem Zweig `vorbereitung-5.16.0`.** Auf `main` steht noch die Übergabe aus 0054 (Commit `7b00269`); sie ist überholt.
 
 ## 1. Lagebild
 
-| Teil | Version |
-|---|---|
-| Reiselogbuch | **3.72.0** veröffentlicht (Fassung 5.15.0), `main` `0a6b1c7` |
-| AppDesign | **5.15.0** veröffentlicht; `main` mit Vorlagen 0054 und dieser Datei |
-| Zusammenarbeit allgemein | **3.28.0** veröffentlicht |
-| `CLAUDE.md` | AppDesign 2.18.0 · Reiselogbuch 3.13.0 |
+| Teil | auf `main` (veröffentlicht) | fertig auf dem Vorbereitungs-Zweig |
+|---|---|---|
+| AppDesign | **5.15.0** (`7b00269`) | **5.16.0** – `vorbereitung-5.16.0` |
+| Reiselogbuch | **3.72.0**, Fassung 5.15.0 (`0a6b1c7`) | **3.73.0**, Fassung 5.16.0 – `vorbereitung-3.73.0` |
+| Zusammenarbeit allgemein | **3.28.0** | **3.29.0** (0 Nr. 2 und 2.2) |
+| `CLAUDE.md` | AppDesign 2.18.0 · Reiselogbuch 3.13.0 | AppDesign 2.19.0 · Reiselogbuch 3.13.0 |
 
-- **Chatnummer:** nächste Sitzung **AppDesign 0055 – Bau 5.16.0**, danach 0056.
-- **Modell und Aufwand (get_session):** `claude-opus-5-5`, Aufwand hoch, kein Rückfall. Umgebung ‚anthropic_cloud‘ mit WebKit.
-- **Autocompact:** an, Fenster 400.000, Autocompact 92 % → Arbeitsgrenze **331.200** (`messung.mjs`).
-- **⚠ Sitzungskette:** `lineage depth 8, limit 8` – 0054 konnte keine Sitzung mehr starten. **Der Nutzer öffnet den neuen Chat selbst** (Starttext unten); die neue Kette beginnt wieder bei Tiefe 1.
-- **Nutzungsgrenze (21.12.2026 22:18 UTC):** Fünf-Stunden-Grenze ‚allowed‘; die Sieben-Tage-Grenze stand in 0053 auf ‚allowed_warning‘, Rücksetzung 24.12.2026 08:00 MEZ (Erinnerung 24.12. 08:05 steht, APD-180).
-- **Offene Usertests:** keine.
+- **Chatnummer:** nächste Sitzung **AppDesign 0056 – Veröffentlichung 5.16.0**, danach 0057.
+- **Modell und Aufwand (get_session):** `claude-opus-5-6`, Aufwand hoch, kein Rückfall. Umgebung ‚anthropic_cloud‘ mit WebKit.
+- **Autocompact:** an, Fenster 400.000, 92 % → Arbeitsgrenze **331.200**.
+- **Sitzungskette:** 0055 hatte Tiefe 0 von 8 – die nächsten Sitzungen lassen sich wieder selbst starten.
+- **Nutzungsgrenze (zu Beginn von 0055):** Fünf-Stunden-Grenze ‚allowed‘, Rücksetzung 22.12.2026 03:50 MEZ. Aus 0053: Sieben-Tage-Grenze ‚allowed_warning‘, Rücksetzung 24.12.2026 08:00 MEZ.
+- **Offene Usertests:** keine. P-144 (nur ‚Version prüfen‘) ist angelegt, gilt aber erst **nach** der Veröffentlichung von 3.73.0.
 
-## 2. Ergebnisse der Sitzung 0054
+## 2. Ergebnisse der Sitzung 0055
 
-- **Vorarbeit nach 0 Nr. 25:** neun Entscheidungsvorlagen `arbeit/<Thema> 0054 Entscheidungsvorlage.md` (APD-173, APD-174, APD-175, APD-161, APD-165, APD-166, APD-171, APD-176, APD-181), Sammeldatei `arbeit/0054 Entscheidungen Vorarbeit.md`, Lagebild `arbeit/Lagebild 0054.md`.
+- **Gebaut, nicht veröffentlicht:** APD-174 (‚nicht messbar‘) und APD-171 (`lagebild.mjs` holt `main`) durch einen Hilfsagenten; APD-173 (Ausgabe roter Läufe sofort in `tests/out/rot-….txt`) und APD-181 (`offline.mjs` bis zu drei Versuche je Ansicht) in der Hauptsitzung. Reiselogbuch 3.73.0: nur die Fassung 5.16.0. Bericht: `arbeit/0055 Bericht 5.16.0 mit V1.md`.
+- **Vorprüfung (knapp) grün:** 13 neue Testfälle, Gegenproben, `lauf-selbsttest`, `messung`, `lagebild`, `doku-regeln`, `version-regeln` in Chromium und WebKit. Der Speicherverlust ist nur in Chromium nachgestellt (5.15.0 rot, 5.16.0 grün). **Der volle Prüflauf lief noch nicht.**
 - **Entscheidungen (Nutzer 21.12.2026, im Fenster):**
-  1. Alle neun Empfehlungen übernommen (je Möglichkeit a) – eingetragen im Backlog bei jedem Thema (‚Entschieden … Sitzung AppDesign 0054‘).
-  2. Wortlaut **0 Nr. 2** (APD-173, Ausgabe roter Versuche sofort sichern) und **2.2** (APD-174, ‚nicht messbar‘) **freigegeben** – kommt mit dem Bau des jeweiligen Themas in die Zusammenarbeit (Wortlaut in der Sammeldatei).
-  3. **Zuerst V2:** APD-174 + APD-171 (Werkzeuge Lagebild und Messung) statt V1 – beide stehen unter ‚0. Nächste Version‘ (2 Punkte bereit).
-  4. Vorprüfungen vor `los`: **b knapp** (nur rot gegen den veröffentlichten Stand in einem Browser).
-- **Befunde nebenbei (nur genannt):** `sitzungsdatei` nimmt ohne Datei zur Kennung still die neueste fremde Datei (in APD-174 a enthalten); Designrichtlinie 15.4 nennt die Trefferzahl je Kachel nicht, obwohl die Vorlage sich darauf beruft (APD-166-Vorlage).
+  1. Die Veröffentlichung hat der Nutzer dreimal mit **‚Nein‘** beantwortet: in der ersten Bau-Frage, nach dem Bau von APD-174/APD-171 und nach dem Bau mit V1. Einen Grund hat er nicht genannt.
+  2. Gebaut werden durfte nur auf den Vorbereitungs-Zweigen. Für `main` gibt es in beiden Repos **kein** ‚Ja‘.
+  3. V1 (APD-173, APD-181) kommt mit in die 5.16.0: vier Themen statt höchstens zwei (Ausnahme von 0 Nr. 8), ein voller Prüflauf statt zwei.
+  4. Wortlaut `CLAUDE.md` 2.19.0 (‚bis zu zweimal neu‘) freigegeben. Der Wortlaut 0 Nr. 2 und 2.2 war es schon seit 0054.
+  5. Backlog: APD-182 neu (Priorität 3); APD-165 um den Selbsttest zu `tests/offline.mjs` ergänzt.
 
-## 3. Nächster Schritt (für AppDesign 0055 – Bau 5.16.0)
+## 3. Nächster Schritt (für AppDesign 0056)
 
-1. **Lagebild kurz** (`git fetch origin main`, `node werkzeug/lagebild.mjs 0055`); kein offener Usertest → Arbeit beginnt sofort.
-2. **Bau-Frage V2 im ersten Fenster** (0 Nr. 21 – das ‚Erst V2‘ aus 0054 war die Wahl der Reihenfolge, kein Ja zu einer benannten Version): ‚Soll ich AppDesign 5.16.0 mit APD-174 und APD-171 erstellen (Werkzeuge, keine App-Version – `los` ohne `--app`, Probe-Prüflauf voll in einer Kopie; Hilfsagent; Vorprüfung knapp)?‘ – Datei davor: Vorlagen APD-174 und APD-171, Testfall-Listen, Wortlaut 2.2 (freigegeben).
-3. Nach ‚Ja‘: Hilfsagent nach 0 Nr. 30 (Stand-Datei, Sicherungen, Erinnerungen), Wortlaut 2.2 in die Zusammenarbeit (neue Version 3.29.0), CHANGELOG, `los` losgelöst mit Wächter.
-4. Danach in dieser Reihenfolge fragen: **V1** AppDesign mit APD-173 + APD-181 (Reiselogbuch heben, Wortlaut 0 Nr. 2), **V3** APD-175 + APD-165, **V4** APD-176 + APD-161 (Reiselogbuch, Testfall (User)); APD-166 mit dem nächsten Vorlage-Thema.
+1. **Zweige auschecken:** AppDesign `vorbereitung-5.16.0`, Reiselogbuch `vorbereitung-3.73.0`; `node werkzeug/lagebild.mjs 0056`.
+2. **Erste Frage im Fenster:** ‚Soll ich AppDesign 5.16.0 und Reiselogbuch 3.73.0 auf `main` veröffentlichen (Prüflauf Stufe voll)?‘ – Datei davor: der Bericht aus 0055. Nach drei ‚Nein‘ auch ‚Etwas ändern‘ und ‚Später‘ anbieten.
+3. **Nur nach ‚Ja‘:** Prüfumgebung einrichten (AppDesign-`CLAUDE.md` ‚Tests einrichten‘: Playwright 1.56.1, Verweise auf Chromium 1243), dann `node werkzeug/veroeffentlichen.mjs los --app reiselogbuch` losgelöst mit Wächter; Stufe voll, zuletzt 121:52 min (5.15.0). Danach Bericht und Usertest P-144.
+4. **Bei ‚Nein‘ oder ‚Später‘:** Die Zweige bleiben liegen. Neues erst nach Rückfrage beginnen, denn es müsste auf 5.16.0 aufsetzen.
 
 ## 4. Danach
 
+- **V3** APD-175 + APD-165 (mit dem Selbsttest zu `offline.mjs`), **V4** APD-176 + APD-161 (Reiselogbuch, Testfall (User)); APD-166 mit dem nächsten Vorlage-Thema; APD-182 mit einem Werkzeug-Thema. Vorlagen: `arbeit/<Thema> 0054 Entscheidungsvorlage.md`.
 - APD-149 Stufe 2 (`quicklook`) bis 5, APD-142, APD-139, APD-141, APD-155, APD-136, APD-147; RLB-Themen erst nach den APD-Themen.
 - Auffällig, nur genannt: R-3.3 nennt noch `setOpener(selector)`; toter Code `sideOver` im Reiselogbuch.
 
 ## 5. Arbeitsweise
 
-- **Sparsam lesen:** gezielt Zeilen; nie `grep` auf `BACKLOG.md` ohne `cut -c` (einzelne Zeilen sind über 10.000 Zeichen lang – in 0054 einmal rund 5.000 Token zu viel); `stufe` mit `tail -c`.
-- Jeden Wortlaut vor der Freigabe gegen `doku-regeln` prüfen; Testfall-Nummern in `arbeit/` immer mit Themennummer (`APD-n/T-m`), sonst meldet `doku-regeln` APD-78/S-2.
-- Das Reiselogbuch lädt `lauf.mjs`, `offline.mjs`, `doku.mjs` und die übrigen Prüfdateien aus `fassung/X.Y.Z/` – nach Änderungen an `tests/` erst `veroeffentlichen.mjs fassung`.
-- Erinnerungen nach APD-180; `los` losgelöst (`setsid nohup … > <log> &`) mit Wächter; `doku-regeln` vor jedem Push von Backlog, `arbeit/`, `UEBERGABE.md`.
+- **Sparsam lesen:** gezielt Zeilen; nie `grep` auf `BACKLOG.md` ohne `cut -c`; `stufe` mit `head` oder `tail -c`.
+- Testfall-Nummern auch in Kommentaren von `tests/` immer mit Themennummer (`APD-n/T-m`), auch am Zeilenanfang nach einem Umbruch, sonst meldet `doku-regeln` APD-78/S-2.
+- Nach Änderungen an `tests/`, Zusammenarbeit oder Designrichtlinie `node werkzeug/veroeffentlichen.mjs fassung` – erlaubt, solange 5.16.0 nicht veröffentlicht ist.
+- Kommt eine App nachträglich zu einer schon vorbereiteten, unveröffentlichten AppDesign-Version, lehnt `vorbereiten` ab (Fassung gibt es schon). In 0055 gelöst: `AD_VERSION` in `v5/ui.js` kurz zurücksetzen, `fassung/X.Y.Z/` entfernen, dann `vorbereiten --ad X.Y.Z --app …`.
+- `doku-regeln` vor jedem Push von Backlog, `arbeit/`, `UEBERGABE.md`.
 
 ## 6. Neue Vereinbarungen
 
-- Freigegeben in 0054: Wortlaut 0 Nr. 2 (APD-173) und 2.2 (APD-174) – stehen noch nicht in der Zusammenarbeit, sondern in `arbeit/0054 Entscheidungen Vorarbeit.md` und im Backlog; sie kommen mit dem Bau.
+- Keine außer den freigegebenen Wortlauten; sie stehen auf dem Zweig in der Zusammenarbeit 3.29.0 und der `CLAUDE.md` 2.19.0.
 
 ## 7. Zuerst lesen
 
-- Diese Datei, die ganze Zusammenarbeit (3.28.0), die Überschriften der Designrichtlinien, `node werkzeug/backlog.mjs`; dann `arbeit/APD-174 0054 Entscheidungsvorlage.md` und `arbeit/APD-171 0054 Entscheidungsvorlage.md`.
+- Diese Datei (Zweig `vorbereitung-5.16.0`), die ganze Zusammenarbeit (3.29.0, derselbe Zweig), die Überschriften der Designrichtlinien, `node werkzeug/backlog.mjs`; dann `arbeit/0055 Bericht 5.16.0 mit V1.md`.
 
 ## 8. Starttext für die neue Sitzung
 
 ```
-AppDesign 0055 – Bau 5.16.0
+AppDesign 0056 – Veröffentlichung 5.16.0
 
-Lies im Repo g811141a/AppDesign zuerst UEBERGABE.md (Branch main), dann die GANZE Zusammenarbeit allgemein (3.28.0), die Überschriften der Designrichtlinien und die Backlog-Köpfe mit node werkzeug/backlog.mjs. Hole g811141a/ReiseLogBuch dazu (Branch main). Entschieden in 0054: alle neun Vorlagen Möglichkeit a, Wortlaut 0 Nr. 2 und 2.2 freigegeben, zuerst V2 (APD-174 + APD-171, unter ‚Nächste Version‘), Vorprüfung knapp. Erste Frage im Fenster: die Bau-Frage für AppDesign 5.16.0 mit APD-174 und APD-171 (UEBERGABE Abschnitt 3). Sparsam lesen. An der Arbeitsgrenze selbst übergeben. Prioritäten: 1. Qualität, 2. Token, 3. Zeit.
+Checke im Repo g811141a/AppDesign den Zweig vorbereitung-5.16.0 aus und lies dort zuerst UEBERGABE.md (auf main steht noch die alte), dann die GANZE Zusammenarbeit allgemein (3.29.0), die Überschriften der Designrichtlinien und die Backlog-Köpfe mit node werkzeug/backlog.mjs. Hole g811141a/ReiseLogBuch dazu (Zweig vorbereitung-3.73.0). Stand: AppDesign 5.16.0 (APD-171, APD-173, APD-174, APD-181) und Reiselogbuch 3.73.0 sind fertig gebaut und vorgeprüft, aber nicht veröffentlicht; für main gibt es kein Ja. Erste Frage im Fenster: ob du beide Versionen auf main veröffentlichen sollst (Prüflauf Stufe voll) – UEBERGABE Abschnitt 3. Ohne mein Ja nichts auf main hochladen und los nicht starten. Sparsam lesen. An der Arbeitsgrenze selbst übergeben. Prioritäten: 1. Qualität, 2. Token, 3. Zeit.
 ```
 
-**Name der neuen Sitzung:** ‚AppDesign 0055 – Bau 5.16.0‘. **Umgebung:** dieselbe wie 0054 (mit WebKit), Modell `claude-opus-5-5`, Aufwand hoch.
+**Name der neuen Sitzung:** ‚AppDesign 0056 – Veröffentlichung 5.16.0‘. **Umgebung:** dieselbe wie 0055 (mit WebKit), Modell `claude-opus-5-6`, Aufwand hoch.
