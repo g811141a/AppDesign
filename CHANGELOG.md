@@ -47,6 +47,32 @@ durch einen Hilfsagenten (`arbeit/APD-174 0055 Stand Hilfsagenten.md`), APD-173 
 - **Prüfungen:** `tests/lauf-selbsttest.mjs` APD-181/T-1 bis T-3 mit Gegenprobe (zwei Versuche → rot); in Chromium mit zweimal geleertem Speicher: 5.15.0 rot, 5.16.0 grün.
 - AD-Bean: keine, weil nur eine Prüfung geändert wird.
 
+**APD-175 – `backlog.mjs` gibt Schritte einzeln aus**
+
+- **`werkzeug/backlog.mjs`:** Der Einzelabruf nimmt auch einen Schritt eines Themas (`APD-n/X-m`, z. B. `APD-135/B-3.3`), nicht nur `APD-n`. Er trifft dabei weder `APD-135/B-3.31` noch
+  `APD-135/B-3.3.1`. Damit kann ein Schritt eines offenen Themas unter ‚0. Nächste Version‘ stehen, ohne dass `doku-regeln` rot wird.
+- **Prüfungen:** `tests/doku.mjs` – `checkBacklogHeads` APD-175/T-1 bis T-3 mit Probe-Backlog; APD-175/T-1 gegen 5.15.0 rot; Gegenprobe `--gegenprobe backlog` (Fall APD-175/T-1).
+- AD-Bean: keine, weil nur ein Werkzeug geändert wird.
+
+**APD-165 – Feinschliff `vorbereiten --fassung`**
+
+- **`werkzeug/veroeffentlichen.mjs`:** Die Richtlinien-Versionen einer veröffentlichten Fassung kommen aus `origin/main`, die einer nur vorbereiteten aus dem Ordner `fassung/`. Fehlt der Text
+  an beiden Stellen, bricht `vorbereiten` ab, statt still den Arbeitsstand zu nehmen. `--fassung` ohne `--app` meldet ‚braucht --app‘. Der Hinweis auf eine ältere Fassung sagt ‚schon
+  veröffentlicht‘ nur, wenn die Fassung auf `origin/main` liegt.
+- **`los`** startet `tests/lauf-selbsttest.mjs` auch, wenn sich nur `tests/offline.mjs` geändert hat.
+- **Prüfungen:** `werkzeug/veroeffentlichen-selbsttest.mjs` APD-165/T-1 bis T-4, alle vier gegen 5.15.0 rot; Gegenprobe zu APD-165/T-1 darin. APD-164/V-5 prüft jetzt mit einer wirklich
+  veröffentlichten Fassung.
+- **Selbsttest berichtigt:** Der Fall APD-128/M-7 suchte in der App noch `sub:`, dort heißt es `subtitle:`. Der Selbsttest brach deshalb ab. Aufgefallen ist es erst jetzt, weil `los` ihn nur
+  startet, wenn sich das Skript geändert hat.
+- AD-Bean: keine, weil nur ein Werkzeug geändert wird.
+
+**APD-182 – Lagebild nennt eine fremde Sitzungsdatei**
+
+- **`werkzeug/lagebild.mjs`:** Fehlt die Datei zur Kennung der Sitzung, nimmt das Werkzeug wie bisher die neueste andere, sagt es aber: ‚⚠ Datei zur Kennung fehlt – neueste genommen‘ unter
+  ‚Auffälligkeiten‘, dazu der Dateiname bei Modell und Aufwand. Mit `--datei` gibt es keine Warnung.
+- **Prüfungen:** `tests/lagebild.mjs` APD-182/T-1 und T-2; APD-182/T-1 gegen 5.15.0 rot; Gegenprobe `--gegenprobe fremd`.
+- AD-Bean: keine, weil nur ein Werkzeug geändert wird.
+
 ## 5.15.0 – 20.12.2026
 
 AppDesign 5.15.0 · Designrichtlinie allgemein 5.15.0 · Zusammenarbeit allgemein 3.28.0 · Reiselogbuch 3.72.0 (Fassung 5.15.0)
