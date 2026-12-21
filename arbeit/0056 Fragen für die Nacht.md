@@ -34,3 +34,10 @@ Die Kette erlaubt 8, diese Sitzung hat Tiefe 1. Jede Sitzung verbraucht dein Nut
 - *Immer anhalten:* Ich lege nur den Befund vor.
 
 Die Vorarbeit läuft in jedem dieser Fälle weiter.
+
+## Entscheidung (Nutzer 22.12.2026, Sitzung AppDesign 0056, im Fenster)
+
+1. **‚Ja, wenn alles grün‘:** AppDesign 5.16.0 (mit Paket A, B und C) und Reiselogbuch 3.73.0 dürfen über Nacht auf `main`, wenn der volle Prüflauf grün ist. Das macht die Sitzung AppDesign 0056. Ein ‚Ja‘ für andere Versionen oder andere Inhalte auf `main` ist das nicht.
+2. **‚Nur Vorarbeit‘** zu Priorität 1: nichts davon bauen.
+3. **‚So viele wie nötig‘:** neue Sitzungen selbst starten, höchstens bis zum Limit der Kette.
+4. **‚Auch App und ui.js beheben‘:** Wird für 5.16.0 bzw. 3.73.0 eine Prüfung rot oder findet Paket C einen echten Fehler, darf er auch in der App, in `ui.js` und `design.css` behoben werden, mit Gegenprobe, auf den Vorbereitungs-Zweigen. Auf `main` geht es nur nach Punkt 1.
