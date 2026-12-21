@@ -1,6 +1,6 @@
 # AppDesign – Backlog (allgemeine Themen)
 
-**Stand 20.12.2026** · Aktuelle Version: AppDesign 5.15.0
+**Stand 21.12.2026** · Aktuelle Version: AppDesign 5.15.0
 
 Allgemeine Themen, die alle Apps betreffen. App-Themen stehen im Backlog der jeweiligen App.
 Aufbau und Regeln wie in `README - Zusammenarbeit allgemein.md`, 0 Nr. 24 und 2.4.
@@ -41,6 +41,7 @@ Aufbau und Regeln wie in `README - Zusammenarbeit allgemein.md`, 0 Nr. 24 und 2.
 | APD-175 | 2 | **`backlog.mjs` gibt Schritt-Nummern einzeln aus** (Nutzer 18.12.2026, Sitzung AppDesign 0045, im Fenster – `arbeit/APD-135 0045 Bau-Frage.md` Abschnitt 1b): der Einzelabruf nimmt nur `APD-n` (Zeile 120), deshalb kann ein Schritt eines offenen Themas (z. B. `APD-135/B-3.3`) nicht unter ‚0.‘ stehen – `doku-regeln` meldet APD-158/T-4, mit `APD-135` APD-158/T-1. Vorschlag: Einzelabruf auch für `APD-n/X-m`; Gegenprobe über APD-158/T-4 | offen |
 | APD-171 | 3 | **`lagebild.mjs` holt `main` vorher selbst** – beim ersten Lauf in Sitzung AppDesign 0040 las das Werkzeug einen veralteten `origin/main` (`4e9294a`, AppDesign 0032, statt `2ce6e89`), weil es nicht vorher `git fetch origin main` ausführt; nach dem Holen stimmte die Zeile. Vorschlag: vor `mainStand` je Repo `git fetch origin main` (ohne Netz ‚⚠ main nicht geholt‘), Prüfung `tests/lagebild.mjs` mit Gegenprobe (veralteter `origin/main` bleibt rot). Ins Backlog: Nutzer 12.12.2026, Sitzung AppDesign 0040, im Fenster; AppDesign (Werkzeug) | offen |
 | APD-176 | 3 | **Wackler `ablauf-navigation (Text 53)` in WebKit** (Reiselogbuch) – im vollen Prüflauf 5.14.0 / 3.71.0 (19.12.2026, Sitzung AppDesign 0049) unter Last rot (`locator.click` auf `#side .side-row[data-id="a"]`, ‚not visible‘, 30 s), allein grün (`arbeit/APD-149 0049 Bericht 5.14.0.md`). Ins Backlog im Fenster, Priorität 3 (19.12.2026, Sitzung AppDesign 0050); AppDesign (Prüfung) | offen |
+| APD-181 | 3 | **Wackler `offline-regeln` in WebKit** – rot unter Last, allein grün: der Netzprozess der Prüfumgebung verlor zweimal den Speicher des Service Workers (‚nicht prüfbar‘, `tests/offline.mjs` prüft nur einmal neu); 1-mal im Prüflauf Reiselogbuch 3.72.0 / AppDesign 5.15.0 (20.12.2026), Ausgabe `tests/out/wackelt-offline-regeln-webkit.txt` (Prüfumgebung). Ins Backlog im Fenster, Priorität 3 (21.12.2026, Sitzung AppDesign 0053); AppDesign (Prüfung) | offen |
 
 ## 3. Später
 
