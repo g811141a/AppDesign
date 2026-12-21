@@ -74,7 +74,7 @@ Ob Safari die Vorgabe befolgt, zeigt der Usertest (D-4). Befolgt Safari sie nich
 | Nr. | Handlung | Erwartet |
 |---|---|---|
 | APD-149/S-35 | Vorschau öffnen, hell und dunkel | immer hell, ‚Vorschau‘ mit Dateiname, Kapsel [PDF · Teilen], volle Breite, seitlich wischbar |
-| APD-149/S-36 | Vorschau am iPhone quer, ganz nach rechts gerollt | rechter Rand des Inhalts vor der Aussparung (R-1.7). **Rot gegen die Vorschau der App 3.73.0** |
+| APD-149/S-36 | Vorschau am iPhone quer, ganz nach rechts gerollt | rechter Rand des Inhalts vor der Aussparung (R-1.7). **Muss gegen 3.73.0 rot sein** (D-5, noch nicht nachgestellt) |
 | APD-149/S-37 | Teilen: gesichert, abgebrochen, Fehler, ohne Teilen-Menü | Quelle getönt bis die Meldung zu ist; richtiger Text; `complete` mit `completed` wahr, falsch, falsch, wahr |
 | APD-149/S-38 | Teilen, während eins läuft | nichts geschieht, kein zweites `complete` |
 | APD-149/S-39 | PDF, das Drucken-Menü geht auf | Druckbereich gefüllt, Dateiname als Seitentitel, `complete` einmal; danach Titel und Druckbereich wie vorher |
@@ -93,7 +93,7 @@ Ob Safari die Vorgabe befolgt, zeigt der Usertest (D-4). Befolgt Safari sie nich
 | APD-149/T-21 | `regeln-ablauf` (`checkPrint`) | Reiselogbuch und Bericht drucken | Seitenlage nach der Entscheidung in Abschnitt 5, alle Seiten |
 | APD-149/T-22 | `schnittstelle-regeln` | `index.html` lesen | kein `printout`, `shareFiles`, `window.print` mehr in der App |
 
-Gegenprobe: In `quicklook` das Aufräumen weglassen → S-40 und T-19 müssen rot werden.
+Gegenprobe: In `quicklook` das Aufräumen weglassen → APD-149/S-40 und APD-149/T-19 müssen rot werden.
 
 **Usertest (Entwurf):** /0 Version prüfen · /1 Teilen › Vorschau, dort Teilen › ‚In Dateien sichern‘ (iPad) · /2 Reiselogbuch in Safari öffnen, Teilen › PDF: Seite quer? (iPad) · /3 Vorschau quer ganz nach rechts wischen (iPhone) · /4 Abgleichbericht › Teilen (iPhone).
 
@@ -118,6 +118,6 @@ Gegenprobe: In `quicklook` das Aufräumen weglassen → S-40 und T-19 müssen ro
 - **AD-Bean:** `quicklook` (neu).
 - **Umsetzung: Hilfsagent** (0 Nr. 30), rund 11 Dateien: `v5/ui.js`, `v5/design.css`, `v5/schnittstelle.json`, `katalog/quicklook.js`, `katalog/index.html`, `vorlage/index.html`, `tests/katalog.mjs`, `index.html` und drei Prüfungen der App.
 - **Dauer:** Stufe 1 brauchte am 19.12. laut den Commits rund 5 Stunden bis zum ersten vollständigen Stand (16:12 bis 21:25). Stufe 2 ist kleiner, ich schätze 2 bis 3 Stunden, fast ganz für Prüfläufe. Dazu der volle Prüflauf mit rund 130 min.
-- **Vorprüfungen:** a) voll **(Empfohlen)**: S-36, S-40 und T-19 rot gegen den veröffentlichten Stand, danach die betroffenen Prüfungen in beiden Browsern und die Gegenprobe, etwa 30 min · b) knapp: nur S-40 und T-19 rot in Chromium, etwa 5 min · c) keine.
+- **Vorprüfungen:** a) voll **(Empfohlen)**: APD-149/S-36, APD-149/S-40 und APD-149/T-19 rot gegen den veröffentlichten Stand, danach die betroffenen Prüfungen in beiden Browsern und die Gegenprobe, etwa 30 min · b) knapp: nur APD-149/S-40 und APD-149/T-19 rot in Chromium, etwa 5 min · c) keine.
 
 **Wirkung (0 Nr. 31):** Qualität: zwei Fehler weg, ein Ablauf statt drei · Token: einmalig ein Hilfsagent, danach weniger Code in jeder App · Zeit: etwa 4 min mehr je vollem Prüflauf.
