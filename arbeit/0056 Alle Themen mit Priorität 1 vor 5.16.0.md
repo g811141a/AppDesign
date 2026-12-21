@@ -31,3 +31,7 @@
 - **c) Trotzdem alles vor 5.16.0 umsetzen (Umsetzungspflicht):** Ich setze alle fünf Themen in neuen Sitzungen um, 5.16.0 wartet bis zum Schluss. Schnittstellen, Testfall-Listen und Wortlaute lege ich dir trotzdem vor. Qualität: hohes Risiko. Zeit und Token: Die Dauer kann ich nicht seriös schätzen, sicher ist es viel mehr als eine Sitzung.
 
 In jedem Fall geht erst nach einem eigenen ‚Ja‘ etwas auf `main`. Die weitere Arbeit übernimmt die nächste Sitzung (AppDesign 0057), sobald diese die Arbeitsgrenze erreicht.
+
+## Entscheidung (Nutzer 22.12.2026, Sitzung AppDesign 0056, im Fenster)
+
+Möglichkeit b: ‚Nein, erst Vorarbeit‘. Die Themen mit Priorität 1 werden nur vorbereitet (Vorarbeit, 0 Nr. 25), gebaut wird davon noch nichts. Die Veröffentlichung von 5.16.0 und 3.73.0 wartet, bis die Entscheidungen gesammelt vorliegen. Das Fertigstellen von Paket C auf den Vorbereitungs-Zweigen bleibt davon unberührt.
