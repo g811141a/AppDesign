@@ -35,6 +35,8 @@
 //       Sprechblasen und Meldungen nur über die Beans: keine alten Wege (OLD_WAYS: openMenu, openDialog, confirmPop, choosePop, inform, dlgDirty) und kein
 //       sourceItem der Bean sourcehighlight im Code, die Vorlage auch kein sourcehighlight und kein dlg; Ausnahmen je Datei in OLD_WAYS_SHOWN. Der Katalog baut
 //       seine Liste mit AD.createScrollanchor (APD-142/T-9)
+//   APD-136/Y-29 (seit 5.18.0, APD-136 Paket 2, AD-Bean field) die abgelösten Namen FX_SVG, autoGrow, focusFirstInvalid und setFieldError stehen in keiner Schnittstelle, App,
+//       Vorlage, Prüfdatei und Katalogdatei mehr (BEAN_UMBAU), ebenso die Klassen .fclear, .rueck und .mitx (ALTE_KLASSEN); Gegenprobe oldField
 // Gegenproben (PRUEF_GEGENPROBE=schnittstelle:<fall>, lauf.mjs --gegenprobe schnittstelle): global (window.openMenu bleibt global, APD-145/T-1),
 // fehlt (openMenu fehlt in AD, APD-145/T-2), ohneAD (ein Aufruf openMenu( ohne AD. in der App, APD-145/T-3), englisch (ein deutscher Name in der Liste,
 // APD-145/T-6), markCss (seit 5.6.0: mark { … } im Stil der App, APD-142/Q-11), scrollanchor (seit 5.10.0: eine Zeile des alten Blocks – sideTurning – in der
@@ -62,7 +64,7 @@ const VORLAGE = path.join(hier, '..', 'vorlage', 'index.html');
 // seit 5.15.0 (APD-178, APD-149/T-16): die Ziele von darstellungMenuItem und wischHtml sind die AD-Beans appearance (menuItem) bzw. segmentedcontrol (html mit
 // row) – bis 5.14.0 standen hier die Namen bis 5.12.x (appearanceMenuItem, scrollRowHtml)
 export const ALTE_NAMEN = {
-  ansagen: 'announce', aufzaehlung: 'listHtml', darstellungMenuItem: 'appearance.menuItem', ersterFehler: 'focusFirstInvalid', feldFehler: 'setFieldError',
+  ansagen: 'announce', aufzaehlung: 'listHtml', darstellungMenuItem: 'appearance.menuItem', ersterFehler: 'field.focusFirstInvalid', feldFehler: 'field.setError',
   fokus: 'focus', glasAusBackup: 'glassFromBackup', halten: 'longPress', inhaltSchmal: 'compactWidth', leerHtml: 'contentUnavailableHtml',
   leerSuche: 'searchUnavailableHtml', messungMenuItems: 'measureMenuItems', navAnmelden: 'navRegister', navSeite: 'navSidebar', navVor: 'navPush',
   navZurueck: 'navPop', onNeuerTag: 'onDayChange', rolle: 'scrollView', rollen: 'scrollBy', sucheAnmelden: 'searchRegister',
@@ -91,6 +93,7 @@ export const GEGENPROBEN_SCHNITTSTELLE = {
   backup: { zeichen: /R-1\.13 APD-142\/T-36 index\.html: .*SYNC_STAMPS/, was: 'eine Zeile des alten Blocks (SYNC_STAMPS) in der App (APD-142/T-36)' },   // seit 5.11.0
   globaldb: { zeichen: /R-1\.13 APD-142\/T-36 ui\.js: .*db/, was: 'ui.js liest das globale db der App (APD-142/T-36)' },   // seit 5.11.0
   alteKlasse: { zeichen: /R-1\.14 APD-135\/T-14 index\.html Z\. \d+: alte Klasse \.tippziel/, was: 'eine Regel .tippziel im Stil der App (APD-135/T-14)' },   // seit 5.12.1
+  oldField: { zeichen: /R-1\.14 APD-136\/Y-29 index\.html Z\. \d+: AD\.setFieldError gibt es seit 5\.18\.0 nicht mehr/, was: 'ein Aufruf AD.setFieldError in der App (APD-136/Y-29)' },   // seit 5.18.0
   dataTheme: { zeichen: /R-1\.14 APD-135\/T-45 index\.html Z\. \d+: data-theme/, was: 'eine Regel :root[data-theme="dark"] im Stil der App (APD-135/T-45)' },   // seit 5.13.0
   // APD-136/Y-9: ein alter Weg kommt in die Vorlage bzw. in eine Katalogdatei zurück
   oldWayTemplate: { zeichen: /R-1\.13 APD-136\/Y-1 vorlage\/index\.html Z\. \d+: .*openMenu/, was: 'ein Aufruf AD.openMenu in der Vorlage (APD-136/Y-1)' },
@@ -213,14 +216,30 @@ export function keinGlobalesDb(uiSrc) {
   return f.map(t => `R-1.13 APD-142/T-36 ui.js: ${t}`);
 }
 
+// APD-149/S-82 (seit 5.19.0): Datumstexte nur aus der AD-Bean dateformatter, Zahlen- und Datumsfelder nur aus decimal und datepicker – kein zweistelliges Auffüllen
+// (padStart(2 …) außerhalb der Bean und der Messung (ihr Dateiname folgt R-1.6) und keine der alten Funktionen des Reiselogbuchs
+export const FORMAT_ALT = ['bindMoney', 'fitMoney', 'fitDate', 'dateBox', 'fullDate', 'shortDate', 'dayLabel', 'longDayLabel', 'nowStamp'];
+export function formatNurBean(name, src) {
+  const code = ohneKommentare(src).replace(/function createDateformatter\([\s\S]*?\n\}\n/, '').replace(/const messName = [\s\S]*?\.txt`;/, '').split('\n').filter(z => !/\bmeasurement\.an\b/.test(z)).join('\n');
+  const alt = FORMAT_ALT.filter(n => new RegExp(`\\b${n}\\b`).test(code)), n = (code.match(/\.padStart\(\s*2\b/g) || []).length;
+  return [...alt.length ? [`R-1.13 APD-149/S-82 ${name}: ${alt.join(', ')} – seit 5.19.0 die AD-Beans decimal, datepicker und dateformatter`] : [],
+    ...n ? [`R-1.13 APD-149/S-82 ${name}: ${n}× padStart(2 …) – Datum und Uhrzeit schreibt seit 5.19.0 die AD-Bean dateformatter`] : []];
+}
+
 // APD-135/T-14 (seit 5.12.1): die deutschen CSS-Klassen der AD-Beans highlight, longpress und liveregion bis 5.11.0, alt → neu (APD-135/B-3.3 Schritt 3,
 // arbeit/APD-135 0041 B-3.3 Schritt 3 Wortlaut Beans.md); .hoch und .weg (an .schwebt) sind zu allgemein und fehlen hier
 export const ALTE_KLASSEN = { beruehrt: 'highlighted', 'beruehrt-aus': 'highlight-fade', tippziel: 'tap-target', hebt: 'lifted', schwebt: 'lift-layer', ansage: 'live-region',
   // seit 5.13.0 (APD-135/T-45, AD-Beans appearance und segmentedcontrol, APD-135 Schritt 4): nur die eindeutigen alten Namen – .scroll, .an, .l, .r, .fl, .fr stehen
   // auch anderswo
-  'ohne-glas': 'ad-appearance-reduced-transparency', cap: 'ad-segmentedcontrol', weiter: 'ad-segmentedcontrol-row', pf: 'ad-segmentedcontrol-arrow' };
+  'ohne-glas': 'ad-appearance-reduced-transparency', cap: 'ad-segmentedcontrol', weiter: 'ad-segmentedcontrol-row', pf: 'ad-segmentedcontrol-arrow',
+  // seit 5.18.0 (APD-136/Y-29, AD-Bean field)
+  fclear: 'ad-field-clear', mitx: 'ad-field-clearable', rueck: 'undo',
+  // seit 5.19.0 (APD-149/S-82, AD-Beans decimal und datepicker)
+  'zahl-schmal': 'ad-decimal-field', 'zahl-einheit': 'ad-decimal', datebox: 'ad-datepicker' };   // .invalid (jetzt .ad-field-invalid) fehlt hier: das Wort steht auch in Adressen (example.invalid)
 // seit wann die neue Klasse gilt und welcher Testfall sie verlangt (fehlt: 5.12.0, APD-135/T-14)
-const ALTE_KLASSEN_SEIT = { 'ohne-glas': ['5.13.0', 'APD-135/T-45'], cap: ['5.13.0', 'APD-135/T-45'], weiter: ['5.13.0', 'APD-135/T-45'], pf: ['5.13.0', 'APD-135/T-45'] };
+const ALTE_KLASSEN_SEIT = { 'ohne-glas': ['5.13.0', 'APD-135/T-45'], cap: ['5.13.0', 'APD-135/T-45'], weiter: ['5.13.0', 'APD-135/T-45'], pf: ['5.13.0', 'APD-135/T-45'],
+  'zahl-schmal': ['5.19.0', 'APD-149/S-82'], 'zahl-einheit': ['5.19.0', 'APD-149/S-82'], datebox: ['5.19.0', 'APD-149/S-82'],
+  fclear: ['5.18.0', 'APD-136/Y-29'], mitx: ['5.18.0', 'APD-136/Y-29'], rueck: ['5.18.0', 'APD-136/Y-29'] };
 // Meldungen ‚R-1.14 APD-135/T-14 <name> Z. <n>: alte Klasse .<alt> (Selektor, class, classList) – heißt seit 5.12.0 .<neu>‘. Gesucht wird ohne Kommentare (dort
 // beschreiben die alten Namen den Wechsel): Selektor – .<alt> in CSS (Datei .css bzw. <style>), in einer Zeichenkette des Codes oder nicht hinter einem Namen
 // (kein Zugriff obj.<alt>); class – class="…", className = '…'; classList – classList.add('<alt>') usw. Die Farbe --beruehrt ist keine Klasse.
@@ -261,7 +280,11 @@ export function keinDataTheme(name, src) {
   return fehler;
 }
 // APD-135/T-44 (seit 5.13.0): von AD-Beans abgelöste Namen der Schnittstelle – Bean → alte Namen
-export const BEAN_UMBAU = { appearance: ['appearanceMenuItem', 'applyTheme'], segmentedcontrol: ['capHtml', 'scrollRowHtml', 'mountCap'] };
+export const BEAN_UMBAU = { appearance: ['appearanceMenuItem', 'applyTheme'], segmentedcontrol: ['capHtml', 'scrollRowHtml', 'mountCap'],
+  field: ['FX_SVG', 'autoGrow', 'focusFirstInvalid', 'setFieldError'] };   // field seit 5.18.0 (APD-136/Y-29)
+// seit wann und welcher Testfall (fehlt: 5.13.0, APD-135/T-44)
+const UMBAU_SEIT = { field: ['5.18.0', 'APD-136/Y-29'] };
+const umbau = bean => UMBAU_SEIT[bean] || ['5.13.0', 'APD-135/T-44'];
 const UMBAU_ALT = Object.fromEntries(Object.entries(BEAN_UMBAU).flatMap(([bean, alt]) => alt.map(n => [n, bean])));
 
 // Nutzer von ui.js prüfen (APD-145/T-3, APD-145/T-4, APD-145/T-5, Code von APD-145/T-7). erlaubt: Namen nach AD.; uiN: Namen von ui.js (Deklarationen und alte Namen);
@@ -275,7 +298,7 @@ function nutzer(name, teile, { erlaubt, uiN, eigene, nurPruef = new Set(), tc, a
       const z = `${name} Z. ${start + w.zeile}`;
       if (w.ad) {
         if (w.name in ALTE_NAMEN) out.push(`R-1.14 APD-145/T-7 ${z}: alter Name AD.${w.name} – heißt seit 5.0.0 AD.${ALTE_NAMEN[w.name]}`);
-        else if (w.name in UMBAU_ALT && !erlaubt.has(w.name)) out.push(`R-1.14 APD-135/T-44 ${z}: AD.${w.name} gibt es seit 5.13.0 nicht mehr – AD-Bean ${UMBAU_ALT[w.name]} (AD.${UMBAU_ALT[w.name]})`);
+        else if (w.name in UMBAU_ALT && !erlaubt.has(w.name)) out.push(`R-1.14 ${umbau(UMBAU_ALT[w.name])[1]} ${z}: AD.${w.name} gibt es seit ${umbau(UMBAU_ALT[w.name])[0]} nicht mehr – AD-Bean ${UMBAU_ALT[w.name]} (AD.${UMBAU_ALT[w.name]})`);
         else if (nurPruef.has(w.name)) out.push(`R-1.14 ${tc} ${z}: AD.${w.name} steht nur im Teil pruefungen von schnittstelle.json (nur für Prüfungen)`);
         else if (!erlaubt.has(w.name)) out.push(`R-1.14 ${tc} ${z}: AD.${w.name} ${wo || `steht nicht in schnittstelle.json${app ? ' (Teil app)' : ''}`}`);
       } else if (uiN.has(w.name) && !lokal.has(w.name) && w.name !== 'AD')
@@ -360,13 +383,15 @@ export async function checkSchnittstelle(appDir, {
   for (const n of alle) if (n in ALTE_NAMEN) fehler.push(`R-1.14 APD-145/T-7 schnittstelle.json: alter Name ‚${n}‘ – heißt seit 5.0.0 ${ALTE_NAMEN[n]}`);
   // APD-135/T-44 (seit 5.13.0): die Beans stehen in der Liste, die abgelösten Namen nicht mehr
   for (const [bean, alt] of Object.entries(BEAN_UMBAU)) {
-    if (!app.has(bean)) fehler.push(`R-1.14 APD-135/T-44 schnittstelle.json: AD.${bean} fehlt im Teil app (AD-Bean ${bean}, seit 5.13.0)`);
-    for (const n of alt) if (alle.has(n)) fehler.push(`R-1.14 APD-135/T-44 schnittstelle.json: ‚${n}‘ steht noch in der Liste – seit 5.13.0 AD-Bean ${bean}`);
+    const [seit, tc] = umbau(bean);
+    if (!app.has(bean)) fehler.push(`R-1.14 ${tc} schnittstelle.json: AD.${bean} fehlt im Teil app (AD-Bean ${bean}, seit ${seit})`);
+    for (const n of alt) if (alle.has(n)) fehler.push(`R-1.14 ${tc} schnittstelle.json: ‚${n}‘ steht noch in der Liste – seit ${seit} AD-Bean ${bean}`);
   }
   for (const n of new Set(uiDekl)) if (n in ALTE_NAMEN) fehler.push(`R-1.14 APD-145/T-7 ui.js: Bindung mit dem alten Namen ‚${n}‘ – heißt seit 5.0.0 ${ALTE_NAMEN[n]}`);
   fehler.push(...alteImText('ui.js', uiSrc));
   fehler.push(...eineDrehErkennung(uiSrc));   // APD-142/T-11 (seit 5.10.0)
   fehler.push(...keinGlobalesDb(uiSrc));       // APD-142/T-36 (seit 5.11.0)
+  fehler.push(...formatNurBean('ui.js', uiSrc));   // APD-149/S-82 (seit 5.19.0)
   fehler.push(...alteKlassen('ui.js', uiSrc), ...alteKlassen('design.css', lies(path.join(path.dirname(ui), 'design.css'))));   // APD-135/T-14 (seit 5.12.1)
   fehler.push(...keinDataTheme('ui.js', uiSrc), ...keinDataTheme('design.css', lies(path.join(path.dirname(ui), 'design.css'))));   // APD-135/T-45 (seit 5.13.0)
   // APD-145/T-6: Namen englisch
@@ -392,6 +417,7 @@ export async function checkSchnittstelle(appDir, {
   let htmlSrc = fs.readFileSync(html, 'utf8');
   // seit 5.15.0 (APD-149/J-13): der Aufruf kommt dazu (bis 5.14.0 wurde ein AD.openMenu( der App ersetzt – das Reiselogbuch nutzt openMenu nicht mehr)
   if (gp === 'ohneAD') htmlSrc = htmlSrc.replace(/<\/script>(?![\s\S]*<\/script>)/, 'openMenu(document.body, []);\n</script>');
+  if (gp === 'oldField') htmlSrc = htmlSrc.replace(/<\/script>(?![\s\S]*<\/script>)/, "AD.setFieldError([], document.body, '');\n</script>");   // seit 5.18.0 (APD-136/Y-29)
   if (gp === 'markCss') htmlSrc = htmlSrc.replace('</style>', '  mark { color: red; }\n</style>');
   if (gp === 'scrollanchor') htmlSrc = htmlSrc.replace(/<\/script>(?![\s\S]*<\/script>)/, 'const sideTurning = () => false;\n</script>');
   if (gp === 'backup') htmlSrc = htmlSrc.replace(/<\/script>(?![\s\S]*<\/script>)/, "const SYNC_STAMPS = ['dayAt'];\n</script>");
@@ -401,7 +427,7 @@ export async function checkSchnittstelle(appDir, {
     const teile = seitenCode(src), eigene = new Set(teile.flatMap(t => deklarationen(t.code).map(d => d.name)));
     return [...nutzer(name, teile, { erlaubt, uiN, eigene, nurPruef, tc, app: true }), ...alteImText(name, src)];
   };
-  fehler.push(...seite(htmlSrc, path.basename(html), 'APD-145/T-3'), ...sucheNurBean(path.basename(html), htmlSrc), ...scrollanchorNurBean(path.basename(html), htmlSrc),
+  fehler.push(...seite(htmlSrc, path.basename(html), 'APD-145/T-3'), ...sucheNurBean(path.basename(html), htmlSrc), ...formatNurBean(path.basename(html), htmlSrc), ...scrollanchorNurBean(path.basename(html), htmlSrc),
     ...backupNurBean(path.basename(html), htmlSrc), ...alteKlassen(path.basename(html), htmlSrc), ...keinDataTheme(path.basename(html), htmlSrc));
   // seit 5.5.0 (APD-142/S-7): sw.js nutzt nur AD.createServiceWorker – die AD-Bean serviceworker aus serviceworker.js derselben Fassung (im Service Worker gibt es ui.js nicht)
   const swSrc = lies(sw), swBean = lies(path.join(basis, 'serviceworker.js'));
@@ -413,7 +439,7 @@ export async function checkSchnittstelle(appDir, {
     let v = fs.readFileSync(vorlage, 'utf8');
     if (gp === 'oldWayTemplate') v = v.replace(/<\/script>(?![\s\S]*<\/script>)/, 'AD.openMenu(document.body, []);\n</script>');   // APD-136/Y-9
     fehler.push(...onlyPresentation('vorlage/index.html', seitenCode(v), { names: OLD_WAYS_TEMPLATE, tc: 'APD-136/Y-1' }));
-    fehler.push(...seite(v, 'vorlage/index.html', 'APD-145/T-4'), ...sucheNurBean('vorlage/index.html', v), ...scrollanchorNurBean('vorlage/index.html', v),
+    fehler.push(...seite(v, 'vorlage/index.html', 'APD-145/T-4'), ...sucheNurBean('vorlage/index.html', v), ...formatNurBean('vorlage/index.html', v), ...scrollanchorNurBean('vorlage/index.html', v),
       ...backupNurBean('vorlage/index.html', v), ...alteKlassen('vorlage/index.html', v), ...keinDataTheme('vorlage/index.html', v));
     // Gegenprobe (APD-135/E-1): dieselbe Prüfung muss einen inneren Namen in der Vorlage finden
     const kopie = v.replace(/(<script(?![^>]*\bsrc=)[^>]*>)/, '$1pageStorage();');

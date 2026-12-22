@@ -1,0 +1,34 @@
+// Bean-Katalog (AppDesign katalog/, APD-140, seit 4.65.0) – AD-Bean `decimal` (Zahlenfeld, seit 5.19.0, APD-149 Stufe 4, R-5.1, R-5.6, R-5.8).
+// Kennung, Bereich, Anlegen, Schnittstelle (properties, readOnly, methods, events) und Regeln wie in der Liste der AD-Beans (Designrichtlinie 15);
+// checkBeans (R-1.13, tests/doku.mjs) vergleicht beides. Wer die Bean ändert, zieht diese Datei in derselben AppDesign-Version nach.
+// demo(el, log) baut ‚Ausprobieren‘ mit der echten Bean aus v5/ und gibt eine Abmelde-Funktion zurück.
+// Geprüft in tests/katalog.mjs (APD-149/S-70 bis APD-149/S-74): #bkDcMoney (Betrag) und #bkDcKm (Kilometer), Werte in el.__decimal.
+'use strict';
+catalogBean({
+  id: 'decimal', name: 'Zahlenfeld', area: 'Eingabe', icon: 'pencil', since: '5.19.0', section: '8, 15.11',
+  abstract: 'Ein Feld für Beträge oder andere Zahlen mit Komma. Tausenderpunkte kommen beim Tippen von selbst, ein getippter Punkt gilt als Komma, der Cursor bleibt an seiner Ziffer. Was über die Höchstzahl der Stellen ginge, nimmt das Feld nicht an. Beim Verlassen kommen fehlende Nachkommastellen dazu.',
+  create: 'AD.createDecimal(element, { … })',
+  properties: [['maximumFractionDigits', '2', 'Höchstzahl der Nachkommastellen; so viele stehen nach dem Verlassen da.'],
+    ['maximumIntegerDigits', '9', 'Höchstzahl der Ziffern vor dem Komma.'],
+    ['usesGroupingSeparator', 'true', 'Tausenderpunkte.'],
+    ['allowsZero', 'true', 'false: eine 0 wird beim Verlassen leer.'],
+    ['unit', "''", 'Einheit rechts daneben, z. B. € oder km.'],
+    ['placeholder', "''", 'Hellgraues Muster im leeren Feld; ohne Angabe aus den Stellen, z. B. 0,00.'],
+    ['minimumWidth', "''", 'Text, der mindestens in das Feld passt, auch mit ⓧ.'],
+    ['id', "''", 'Kennung des Eingabefelds.'], ['label', "''", 'Name für VoiceOver, wenn keine Bezeichnung daneben steht.'],
+    ['value', 'null', 'Die Zahl oder null; setzen meldet nichts.']],
+  readOnly: [['element', 'Das Eingabefeld.']],
+  methods: [['string(number)', 'Text wie nach dem Verlassen, ohne Einheit – für Anzeige und Ausgabe. Mit AD.createDecimal(null, { … }) geht das auch ohne Feld.']],
+  events: [['change', 'Bei jeder gültigen Eingabe – { value }.']],
+  rules: [['R-5.1', 'Datums- und Zahlenfelder'], ['R-5.6', 'ⓧ in Textfeldern'], ['R-5.8', 'Bezeichnungen und Einheiten'], ['R-1.13', 'AD-Beans']],
+  history: [['5.19.0', 'Neu als AD-Bean (APD-149 Stufe 4); ersetzt die beiden Lösungen im Reiselogbuch und zwei Klassen in design.css.']],
+  howTo: 'In ‚Betrag‘ eine lange Zahl tippen, dann den Cursor in die Mitte setzen und eine Ziffer ändern · in ‚Kilometer‘ eine dritte Ziffer tippen – das Feld nimmt sie nicht an · das Feld verlassen – die Nachkommastellen kommen dazu',
+  demo(el, log) {
+    el.innerHTML = `<div class="bk-felder"><div><label for="bkDcMoney">Betrag</label><div id="bkDcMoneyBox"></div></div><div><label for="bkDcKm">Kilometer</label><div id="bkDcKmBox"></div></div></div>`;
+    const money = AD.createDecimal(el.querySelector('#bkDcMoneyBox'), { unit: '€', minimumWidth: '100.000,00', id: 'bkDcMoney', value: 4850 });
+    const kilometres = AD.createDecimal(el.querySelector('#bkDcKmBox'), { maximumFractionDigits: 1, maximumIntegerDigits: 2, usesGroupingSeparator: false, allowsZero: false, unit: 'km', minimumWidth: '99,9', id: 'bkDcKm', value: 12.5 });
+    el.__decimal = { bkDcMoney: money, bkDcKm: kilometres };
+    const off = [['Betrag', money], ['Kilometer', kilometres]].map(([name, d]) => d.on('change', ({ value }) => log('change', `${name}: ${value === null ? 'null' : value}`)));
+    return () => off.forEach(x => x());
+  },
+});

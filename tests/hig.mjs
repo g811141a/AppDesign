@@ -12,7 +12,7 @@
 // ihre Regelnummer (seit 4.12.0). Bewusste Abweichungen allgemein: Weiß auf Systemblau, Orange --warn.
 import { ruhe, ROLL, rolle, rollstand, rotateTo, ROTATION_LAYOUT } from './pruefe.mjs';
 // R-5.8 (seit 4.44.0, APD-95): Bezeichnungen von Feldern in normaler Schrift (400), halbfett nur Überschriften (Schritt-Titel
-// .step-head label, Kasten-Überschrift .step > label); die Einheit nach einem Feld (‚€‘, ‚km‘: .kosten > span, .zahl-einheit > span) normal
+// .step-head label, Kasten-Überschrift .step > label); die Einheit nach einem Feld (‚€‘, ‚km‘: .ad-decimal-unit) normal
 // und so groß wie das Feld. Läuft in der Seite (p.evaluate(bezeichnungen)) – nach jedem Schritt in measure, einzeln für die Gegenprobe.
 export function bezeichnungen() {
   const vis = e => { const s = getComputedStyle(e), b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
@@ -21,7 +21,7 @@ export function bezeichnungen() {
     if (!vis(l) || l.closest('#printout, .rt') || l.matches('.step-head label, .step > label')) return;
     const w = +getComputedStyle(l).fontWeight; if (w > 400) out.push(`Bezeichnung ‚${name(l)}‘ ${w} statt normal (400)`);
   });
-  document.querySelectorAll('.kosten > span, .zahl-einheit > span').forEach(u => {
+  document.querySelectorAll('.ad-decimal-unit').forEach(u => {
     const f = u.parentElement.querySelector('input'); if (!vis(u) || !f) return;
     const cu = getComputedStyle(u), w = +cu.fontWeight, gu = parseFloat(cu.fontSize), gf = parseFloat(getComputedStyle(f).fontSize);
     if (w > 400) out.push(`Einheit ‚${name(u)}‘ ${w} statt normal (400)`);
@@ -692,7 +692,7 @@ export function measurePage([skip, sources, frameCheck]) {
   // R-3.2 Schaltflächen und Suchfelder schweben (außer innerhalb von Kapseln, Menüs, Listen und als Link; seit 4.50.0 die getönte Schaltfläche des leeren
   // Zustands – wie Apple ohne Schatten, 15.23)
   document.querySelectorAll('button, .ad-searchfield-input').forEach(e => {
-    if (!vis(e) || !onTop(e) || e.closest('.grp, .ad-searchfield-navigator, .ad-segmentedcontrol, .menu, .pop .btns, #side .side-row, .irow, .fab, .ad-searchfield-status, .chips') || e.matches('.link, .mi, .side-row, .irow, .ad-searchfield-clear, .fclear, .fazit-box, [data-day], .leer-knopf')) return;
+    if (!vis(e) || !onTop(e) || e.closest('.grp, .ad-searchfield-navigator, .ad-segmentedcontrol, .menu, .pop .btns, #side .side-row, .irow, .fab, .ad-searchfield-status, .chips') || e.matches('.link, .mi, .side-row, .irow, .ad-searchfield-clear, .ad-field-clear, .fazit-box, [data-day], .leer-knopf')) return;
     if (cs(e).boxShadow === 'none') R('R-3.2', `Schaltfläche ohne Schatten (schwebt nicht): ‚${label(e)}‘`);
   });
   // R-10.1 Keine englischen Systemtexte
@@ -914,7 +914,7 @@ export function measurePage([skip, sources, frameCheck]) {
     for (let x = e.parentElement; x && x !== document.documentElement; x = x.parentElement) { const c = cs(x);
       if (/hidden|auto|scroll|clip/.test(c.overflowX + c.overflowY)) { const a = x.getBoundingClientRect(); r = { l: Math.max(r.l, a.left), t: Math.max(r.t, a.top), rr: Math.min(r.rr, a.right), bb: Math.min(r.bb, a.bottom) }; } }
     return r; };
-  const knoepfe = [...document.querySelectorAll('button')].filter(b => vis(b) && onTop(b) && !b.matches('.fclear') && +cs(b).opacity > 0 && !b.closest('#printout'));
+  const knoepfe = [...document.querySelectorAll('button')].filter(b => vis(b) && onTop(b) && !b.matches('.ad-field-clear') && +cs(b).opacity > 0 && !b.closest('#printout'));
   const kb = knoepfe.map(b => b.getBoundingClientRect());
   for (let i = 0; i < knoepfe.length; i++) for (let j = i + 1; j < knoepfe.length; j++) {
     const a = kb[i], b = kb[j];
