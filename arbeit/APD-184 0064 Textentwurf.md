@@ -1,6 +1,6 @@
-# Schaltflächen flach nach Auswahl – Entscheidung und Textentwurf
+# APD-184 – Schaltflächen flach nach Auswahl: Entscheidung und Textentwurf
 
-Sitzung AppDesign 0064 · 22.12.2026 · **nichts gebaut** · Muster: `arbeit/Schaltflächen flach nach Auswahl 0064 Muster.html`
+Sitzung AppDesign 0064 · 22.12.2026 · **nichts gebaut** · Muster: `arbeit/APD-184 0064 Muster.html` · Bild: `arbeit/APD-184 0064 Vorher nachher.png`
 
 ## Wunsch und Entscheidung (Nutzer 22.12.2026, im Fenster)
 
@@ -13,7 +13,7 @@ Sitzung AppDesign 0064 · 22.12.2026 · **nichts gebaut** · Muster: `arbeit/Sch
 
 Die Entscheidung gilt dem Aussehen. Eine Freigabe zum Bau und zum Wortlaut der Regeln gibt es noch nicht.
 
-## Entwurf fürs Backlog (Nummer vergibt 0061)
+## Text im Backlog (APD-184, Nummer von 0061)
 
 > **Ausgewähltes liegt flach (Nutzer 22.12.2026, Sitzung AppDesign 0064, im Fenster):** Eine ausgewählte Schaltfläche verliert Schatten und Leuchten
 > (Variante A: getönt mit Haarlinie). Gilt für Options-Kapseln und Umschalt-Schaltflächen, für die Schaltfläche eines offenen Menüs oder Fensters und
@@ -50,3 +50,4 @@ Die Entscheidung gilt dem Aussehen. Eine Freigabe zum Bau und zum Wortlaut der R
 2. In der Auswahl-Kapsel (Wetter, Reisemittel) wird die Schaltfläche beim Berühren blass statt größer. Der Wunsch nennt ‚werden größer‘. Vorschlag: so
    lassen, der Nutzer hat diese Ausnahme schon entschieden (R-3.6, P-118/F-1).
 3. ‚Kontrast erhöhen‘ und ‚Transparenz reduzieren‘ am Gerät ansehen; das Muster bildet beides nicht nach.
+4. **Version:** Vorschlag eine eigene nach 5.20.0 mit eigenem Usertest, weil sich das Aussehen in allen Apps ändert. 0061 ist einverstanden und legt es dem Nutzer vor.
