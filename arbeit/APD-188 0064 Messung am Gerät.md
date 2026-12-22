@@ -64,4 +64,4 @@ verschiedenen Werten auf den beiden Fotos.
 
 **Glas:** Auf den Fotos ist das Menü voll deckend (reines Weiß, auch über Gelb und Blau). Bei diesem Nutzer scheint nichts durch das Menü, nur im Streifen darüber.
 
-**Fünfter Punkt für bessere Prüfungen (noch nicht entschieden):** Prüfungen zur Lage tippen mit liegendem Finger (120 ms), Sollwerte aus der Tabelle oben.
+**Fünfter Punkt für bessere Prüfungen (entschieden, Nutzer 22.12.2026 im Fenster):** Prüfungen zur Lage tippen wie ein echter Finger (120 ms statt ohne Dauer), Sollwerte aus der Tabelle oben.
