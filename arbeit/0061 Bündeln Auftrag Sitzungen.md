@@ -20,10 +20,10 @@ zwei Versionen) und 13 a (`field` in eigener Version) aus `arbeit/0060 Entscheid
 ## Freigegeben und nicht freigegeben
 
 - **Freigegeben:** bauen und prüfen auf den genannten Zweigen, diese Zweige hochladen.
-- **Nicht freigegeben:** `main`, `veroeffentlichen.mjs los`, andere Zweige, Pull Requests, neue oder geänderte Regeln in den Richtlinien. Schnittstellen, Testfall-Listen und
-  Wortlaut-Entwürfe der Bau-Vorlagen hat der Nutzer noch nicht gesehen. Die Hauptsitzung 0061 legt sie ihm gesammelt vor. Bis dahin gilt beim Bau die Empfehlung der Bau-Vorlage,
-  eine andere Antwort wird nachgezogen.
-- **Noch offen, deshalb nicht bauen, bis 0061 sich meldet:** APD-155 (Zurückwischen vom Rand).
+- **Entschieden (22.12.2026, alle Empfehlungen, `arbeit/0061 Entscheidungen Vorarbeit.md`):** Wortlaut aus `arbeit/0061 Wortlaut gesammelt.md`; APD-155 a (Zurückwischen vom
+  linken Rand, 24 px) baut 0062 mit `splitview`; ein getippter Punkt gilt als Komma, baut 0063 mit `decimal`; APD-166 baut 0063 mit `field`.
+- **Nicht freigegeben:** `main`, `veroeffentlichen.mjs los`, andere Zweige, Pull Requests. Veröffentlichen und das Einsetzen des Wortlauts in die Richtlinien macht nur die
+  Hauptsitzung 0061. Muss eine Schnittstelle beim Bau von der Bau-Vorlage abweichen, 0061 mit Grund melden.
 
 ## Einrichten
 

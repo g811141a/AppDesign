@@ -4,6 +4,10 @@
 
 ## 1. Deine Entscheidungen
 
+**Entschieden am 22.12.2026 im Fenster: alle Empfehlungen** (1 a · 2 a · 3 a · 4 a · 5 a · 6 a · 7 a · 8 a). Darin steckt das Ja zum Wortlaut und zur Veröffentlichung von
+5.18.0, 5.19.0 und 5.20.0 mit Reiselogbuch 3.75.0, 3.76.0 und 3.77.0, jeweils nach vollem, grünem Prüflauf und der Rückmeldung zur vorigen Version. Noch einzutragen im
+Backlog: APD-141 schließen, APD-139 und APD-70 mit Zeitpunkt, ‚Später‘ nach `0061 Sichtung Später.md`.
+
 Die Empfehlung steht zuerst.
 
 1. **5.18.0, 5.19.0 und 5.20.0 veröffentlichen** (mit Reiselogbuch 3.75.0, 3.76.0 und 3.77.0)?
