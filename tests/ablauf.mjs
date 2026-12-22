@@ -809,7 +809,8 @@ export async function checkTurnEnd(p, { back = 0, where = '' } = {}) {
 }
 
 // R-6.4 Ausgabe und Vorschau: immer hell, in voller Fensterbreite, seitlich wischbar, wenn breiter; Kapsel [PDF · Teilen].
-export async function checkPreview(p, { open, body = '#dlg .dlg-body.preview', where = '' } = {}) {
+// Seit 5.17.0 (APD-149/S-36, R-1.7) am iPhone: ganz nach rechts gewischt endet der Inhalt (table.grid) vor der Aussparung (--safe-right 59 px nachgebildet).
+export async function checkPreview(p, { open, body = '#dlg .dlg-body.ad-quicklook', where = '' } = {}) {
   const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-6.4 ${t}`);
   await open(); await wait(p, 400);
   const r = await p.evaluate(sel => {
@@ -827,6 +828,11 @@ export async function checkPreview(p, { open, body = '#dlg .dlg-body.preview', w
     if (!r.full) E('Vorschau nicht in voller Fensterbreite');
     if (r.wide && !r.swipe) E('Vorschau breiter als das Fenster, aber nicht seitlich wischbar');
     if (!r.cap) E('Kopfzeile ohne Kapsel [PDF · Teilen] (Teilen nur als Icon)');
+    const gap = await p.evaluate(sel => { const root = document.documentElement, b = document.querySelector(sel), g = b.querySelector('table.grid'); if (!root.classList.contains('phone') || !g) return null;
+      const before = root.style.getPropertyValue('--safe-right'); root.style.setProperty('--safe-right', '59px'); b.scrollLeft = 1e6;
+      const r = Math.round(document.getElementById('dlg').getBoundingClientRect().right - g.getBoundingClientRect().right);
+      b.scrollLeft = 0; if (before) root.style.setProperty('--safe-right', before); else root.style.removeProperty('--safe-right'); return r; }, body);
+    if (gap !== null && gap < 59) errors.push(`${where ? where + ': ' : ''}R-1.7 APD-149/S-36 Vorschau ganz rechts: der Inhalt endet ${gap} px vor dem Rand statt vor der Aussparung (59 px)`);
   }
   await p.evaluate(() => document.getElementById('dlg').close()); await wait(p);
   return errors;
@@ -1601,7 +1607,8 @@ export async function checkTastaturStill(p, { field, vorher = null, wechsel = nu
 // R-6.4 Drucken (seit 4.27.0, APD-28, APD-28/F-16): mit Rahmen und Rollbereich druckt die Seite trotzdem ganz, nicht nur einen Bildschirm –
 // im Druck ist nichts auf Bildschirmhöhe begrenzt. print(): startet das Drucken der App (window.print wird abgefangen);
 // mehr: Mindestzahl der Seiten (Chromium druckt ein PDF und zählt die Seiten; WebKit misst die Höhe in der Druckansicht).
-export async function checkPrint(p, { print, mehr = 2, where = '' } = {}) {
+// Seit 5.17.0 (APD-149/T-21, Designrichtlinie 10): orientation 'portrait' | 'landscape' – jede Seite des PDFs hat A4 in dieser Lage (Chromium: /MediaBox; WebKit: @page im Druckbereich).
+export async function checkPrint(p, { print, mehr = 2, orientation = '', where = '' } = {}) {
   const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-6.4 Drucken: ${t}`);
   await p.evaluate(() => { window.__druck = 0; window.print = () => { window.__druck++; }; });
   await print(); await wait(p, 400);
@@ -1613,12 +1620,16 @@ export async function checkPrint(p, { print, mehr = 2, where = '' } = {}) {
       body: cs(document.body).overflowY, leisten: ['.nb', '.pnav', '.fab', '.ad-searchfield-box'].filter(s => [...document.querySelectorAll(s)].some(sichtbar)) }; });
   if (/hidden/.test(r.html) || /hidden/.test(r.body)) E(`im Druck ist die Seite auf eine Bildschirmhöhe begrenzt (html ${r.html}, body ${r.body}) – es druckt nur ein Bildschirm`);
   if (r.leisten.length) E(`im Druck sind Leisten sichtbar: ${r.leisten.join(', ')}`);
-  if (r.inhalt <= r.h) E(`Vorbereitung: der Druckinhalt ist nicht länger als ein Bildschirm (${r.inhalt} px)`);
+  if (mehr > 1 && r.inhalt <= r.h) E(`Vorbereitung: der Druckinhalt ist nicht länger als ein Bildschirm (${r.inhalt} px)`);
   if (p.context().browser()?.browserType().name() === 'chromium') {
-    const pdf = (await p.pdf({ format: 'A4', landscape: true })).toString('latin1');
+    const pdf = (await p.pdf({ format: 'A4', landscape: true, preferCSSPageSize: !!orientation })).toString('latin1');
+    if (orientation) { const boxes = [...new Set([...pdf.matchAll(/\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)/g)].map(m => `${Math.round(m[1])}×${Math.round(m[2])}`))].join(', '), soll = orientation === 'landscape' ? '842×595' : '595×842';
+      if (boxes !== soll) E(`APD-149/T-21 Seitenmaß ${boxes || '–'} pt statt ${soll} pt (${orientation})`); }
     const seiten = (pdf.match(/\/Type\s*\/Page[^s]/g) || []).length;
     if (seiten < mehr) E(`das PDF hat ${seiten} Seite(n) statt mindestens ${mehr} – es druckt nur einen Bildschirm`);
   }
+  if (orientation) { const size = await p.evaluate(() => [...document.querySelectorAll('#printout style')].map(s => s.textContent.match(/@page\s*\{\s*size: ([^;]+)/)?.[1]).filter(Boolean).join(' | ')), soll = orientation === 'landscape' ? '297mm 210mm' : '210mm 297mm';
+    if (size !== soll) E(`APD-149/T-21 @page size ‚${size || '–'}‘ statt ‚${soll}‘ (${orientation})`); }
   await p.emulateMedia({ media: 'screen' });
   return errors;
 }
