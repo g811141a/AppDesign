@@ -107,7 +107,10 @@ messung: {
 },
 'schicht-oben': {
   loslassen: fall('Sperrschicht', 'Sperrschicht schließt nicht beim Loslassen (nur mit Klick)',
-    [['    klickVerschlucken(e.clientX, e.clientY);\n    schliessen();\n  });', '  });']], /APD-118\/X-1 Tipp bei y \d+ ohne Klick über #mainMore schließt das Menü nicht/),
+    [['    klickVerschlucken(e.clientX, e.clientY);\n    schliessen();\n  });', '  });']], /APD-118\/X-5 Öffner 2: Tipp am oberen Rand ohne Klick schließt nicht/),
+  // APD-136/Y-3: Mehr kommt aus commands.toolbar – der Tipp auf Mehr selbst (X-1) läuft über das Loch der Sperrschicht (AD-Bean presentation), nicht über sie
+  lochLoslassen: fall('Sperrschicht', 'im Loch der Sperrschicht (Kopfzeile des Menüs) schließt das Loslassen nicht (nur der Klick)',
+    [["    klickVerschlucken(e.clientX, e.clientY);\n    remove(t.h, 'user', { restoreFocus: true });\n", '']], /APD-118\/X-1 Tipp bei y \d+ ohne Klick über #mainMore schließt das Menü nicht/),
 },
 grossanzeige: {
   ohneAusloesen: fall('Großanzeige', 'Loslassen über einer Schaltfläche löst sie nicht aus',
@@ -682,7 +685,11 @@ export async function ablaufSchichtOben(t, b) {
     try {
       await vorlageStart(p, daten, 'a');
       const amRand = ansicht_ === 'iPhone quer', ipad = ansicht_.startsWith('iPad');
-      const oeffner = [loeschenFrage, ...(ipad ? [
+      // iPhone quer, Öffner 2: Mehr offen, Tipp am oberen Rand auf die Sperrschicht neben der Kopfzeilen-Gruppe – sie schließt beim Loslassen
+      // Echter Tipp auf Mehr unterhalb der Grenze (y 24, der Klick kommt an): ein click() läge bei 0/0, und den verschluckt die Sperrschicht noch als Klick
+      // des Tipps davor (Umkreis 40 px)
+      const mehrAuf = async p => { const r = await p.locator('#mainMore').boundingBox(); await p.mouse.click(r.x + r.width / 2, 24); };
+      const oeffner = [loeschenFrage, ...(amRand ? [mehrAuf] : []), ...(ipad ? [
         async p => { await p.click('#sideMore'); await p.waitForSelector('.menu .mi'); await p.locator('.menu .mi', { hasText: 'Darstellung' }).click(); },
         p => lang(p, 'Zweiter Eintrag'),
         async p => { await lang(p, 'Zweiter Eintrag'); await p.waitForSelector('.menu.kontext .mi'); await p.locator('.menu.kontext .mi', { hasText: 'Eintrag löschen' }).click(); }] : [])];
