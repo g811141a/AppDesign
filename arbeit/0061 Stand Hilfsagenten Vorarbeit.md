@@ -5,4 +5,7 @@
 | Teil | Datei | Stand |
 |---|---|---|
 | Fehler | `0061 Gefundene Fehler.md` | fertig, Nachweis im Browser fehlt |
-| 1 | `APD-149 Stufe 3 navigationbar 0061 Bau-Vorlage.md` | in Arbeit |
+| 1 | `APD-149 Stufe 3 navigationbar 0061 Bau-Vorlage.md` | fertig |
+| 1 | `APD-136 Paket 1 0061 Bau-Vorlage.md` | fertig |
+| 1 | `APD-149 Stufe 3 splitview 0061 Bau-Vorlage.md` | fertig |
+| 1 | `APD-136 field 0061 Bau-Vorlage.md` | in Arbeit |
