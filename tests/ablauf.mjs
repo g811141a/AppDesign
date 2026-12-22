@@ -598,7 +598,7 @@ export async function checkFeldCursor(p, { open = null, felder = [], tab = null,
     Object.assign(m.style, { position: 'absolute', visibility: 'hidden', top: '0', left: '-9999px', whiteSpace: 'pre-wrap', overflowWrap: 'break-word', height: 'auto' });
     m.textContent = f.value.slice(0, f.selectionEnd ?? f.value.length); const k = document.createElement('span'); k.textContent = '​'; m.append(k); document.body.append(m);
     const top = r.top + parseFloat(s.borderTopWidth) + k.offsetTop - f.scrollTop - o; m.remove();
-    const kopf = document.querySelector('dialog[open] .dlg-head') || document.querySelector('.nb');
+    const kopf = document.querySelector('dialog[open] .dlg-head') || document.querySelector('.ad-navigationbar');
     return { unten: Math.round(top + lh), kb: Math.round(__safari.hoehe()), kopf: kopf ? Math.round(kopf.getBoundingClientRect().top - o) : null };
   }, sel);
   const tastatur = async (sel, kopf0, wann) => {
@@ -729,7 +729,7 @@ export async function checkOpenAt(p, { open, want = null, markiert = want, mark 
   await open(); await wait(p, 400); await navFertig(p);
   const r = await p.evaluate(({ want, mark, R }) => {
     const roll = eval(R);
-    const bar = document.querySelector('.pnav, .nb')?.getBoundingClientRect().bottom || 0;
+    const bar = document.querySelector('.ad-navigationbar')?.getBoundingClientRect().bottom || 0;
     const marked = [...document.querySelectorAll(`#app ${mark}`)].filter(e => e.getClientRects().length).map(e => e.dataset.day || e.dataset.keep);
     const el = want ? document.querySelector(`#app [data-day="${want}"], #app [data-keep="${want}"]`) : null;
     const th = el?.closest('table')?.tHead?.querySelector('th');
@@ -759,7 +759,7 @@ export async function checkOpenAt(p, { open, want = null, markiert = want, mark 
 export async function checkSideToggle(p, { toggle = '[data-side-toggle]', at = 0.5, times = 5, where = '' } = {}) {
   const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-8.1 ${t}`);
   const top = () => p.evaluate(R => {
-    const roll = eval(R), edge = document.querySelector('.pnav, .nb')?.getBoundingClientRect().bottom || 0;
+    const roll = eval(R), edge = document.querySelector('.ad-navigationbar')?.getBoundingClientRect().bottom || 0;
     const kopf = x => { const th = x.closest('table')?.tHead?.querySelector('th'); return th && getComputedStyle(th).position === 'sticky' ? th.getBoundingClientRect().bottom : edge; };
     const e = [...document.querySelectorAll('#app [data-day], #app [data-keep]')].find(x => x.getClientRects().length && x.getBoundingClientRect().bottom > Math.max(edge, kopf(x)) + 1);
     const kante = e ? Math.max(edge, kopf(e)) : edge;
@@ -789,7 +789,7 @@ export async function checkTurnEnd(p, { back = 0, where = '' } = {}) {
   const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-8.1 ${t}`);
   await p.addStyleTag({ content: '* { overflow-anchor: none !important; }' });
   const lage = () => p.evaluate(R => {
-    const roll = eval(R), edge = document.querySelector('.pnav, .nb')?.getBoundingClientRect().bottom || 0;
+    const roll = eval(R), edge = document.querySelector('.ad-navigationbar')?.getBoundingClientRect().bottom || 0;
     const e = [...document.querySelectorAll('#app [data-day], #app [data-keep]')].find(x => x.getClientRects().length && x.getBoundingClientRect().bottom > edge + 1);
     return { tag: e ? e.dataset.day || e.dataset.keep : null, rest: Math.round(roll.rest), y: Math.round(roll.y) };
   }, ROLL);
@@ -850,7 +850,7 @@ export async function checkPreview(p, { open, body = '#dlg .dlg-body.ad-quickloo
 export async function checkListStill(p, { item, field, next = '', where = '', start = null } = {}) {
   const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-7.3 ${t}`);
   const vp = p.viewportSize();
-  const edgeJs = `Math.max(...[...document.querySelectorAll('.nb, .pnav, #bar, table.days:not(.static) th')].map(e => e.getBoundingClientRect().bottom), 0)`;
+  const edgeJs = `Math.max(...[...document.querySelectorAll('.ad-navigationbar, #bar, table.days:not(.static) th')].map(e => e.getBoundingClientRect().bottom), 0)`;
   // oberste Zeile unter der Leiste samt Lage; dazu die Zeilen im Bild (Kopf sichtbar und antippbar)
   const look = () => p.evaluate(({ item, edgeJs, R }) => {
     const roll = eval(R), edge = eval(edgeJs), all = [...document.querySelectorAll(item)].filter(e => e.getClientRects().length);
@@ -1236,7 +1236,7 @@ export async function checkFab(p, { top = '.fab button:first-child', end = '.fab
     const fe = document.querySelector('.fab'), fv = !!fe && !fe.hidden && getComputedStyle(fe).display !== 'none' && fe.getClientRects().length > 0;
     const f = fe?.getBoundingClientRect(), re = document.querySelector('#app > .rolle'), r = re?.getBoundingClientRect();
     const zeig = e => e.getClientRects().length > 0 && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden';
-    const leisten = [...new Set([...document.querySelectorAll('.nb, .pnav, #app > :not(.rolle):not(.fab)')])].filter(zeig);
+    const leisten = [...new Set([...document.querySelectorAll('.ad-navigationbar, #app > :not(.rolle):not(.fab)')])].filter(zeig);
     const schneidet = fv ? leisten.filter(l => { const b = l.getBoundingClientRect(); return f.top < b.bottom - .5 && f.bottom > b.top + .5 && f.left < b.right - .5 && f.right > b.left + .5; })
       .map(l => `${l.tagName.toLowerCase()}${l.id ? '#' + l.id : l.classList[0] ? '.' + l.classList[0] : ''} ${Math.round(l.getBoundingClientRect().top)}–${Math.round(l.getBoundingClientRect().bottom)}`) : [];
     const verdeckt = leisten.flatMap(l => [...l.querySelectorAll('button')]).filter(b => zeig(b) && b.getBoundingClientRect().width > 0).filter(b => {
@@ -1434,7 +1434,7 @@ export async function checkFieldVisible(p, { field, vorher = null, where = '' } 
   // Bildschirm = Lage im Fenster minus offsetTop (Safari misst gegen den sichtbaren Bereich, Chromium gegen das Fenster)
   const lage = () => p.evaluate(({ field, R, RI }) => {
     const vv = visualViewport, o = vv.offsetTop, fe = document.querySelector(field), f = fe?.getBoundingClientRect(), db = fe?.closest('dialog .dlg-body');
-    const re = (db || document.querySelector('#app > .rolle'))?.getBoundingClientRect(), k = document.querySelector('.nb, .pnav')?.getBoundingClientRect();
+    const re = (db || document.querySelector('#app > .rolle'))?.getBoundingClientRect(), k = document.querySelector('.ad-navigationbar')?.getBoundingClientRect();
     const m = x => x == null ? null : Math.round(x - o);
     return { oben: m(f?.top), unten: m(f?.bottom), rolle: m(re?.top), kopf: m(k?.top), kb: Math.round(vv.height), y: Math.round(db ? db.scrollTop : eval(R).y), fenster: Math.round(scrollY),
       fokus: document.activeElement === fe, ring: fe ? eval(RI)(fe) : 0 };
@@ -1485,7 +1485,7 @@ export async function checkFieldVisible(p, { field, vorher = null, where = '' } 
 // - wischen (nur Chromium, APD-36/B-14): Wischen über das Feld fokussiert nicht und rollt nichts vorab.
 // Gegen 4.28.0 rot: Safari verschiebt bei einem Feld unter der künftigen Tastatur den sichtbaren Bereich, ui.js gleicht erst 2 Bilder
 // später aus (P-60). Braucht safariModell(p, ansicht, { auto: true, leisten: STILL_LEISTEN, links: STILL_LINKS }).
-export const STILL_LEISTEN = { bar: '.nb, .pnav', box: '.ad-searchfield-box', side: '#side', kopf: 'dialog[open] .dlg-head' };
+export const STILL_LEISTEN = { bar: '.ad-navigationbar', box: '.ad-searchfield-box', side: '#side', kopf: 'dialog[open] .dlg-head' };
 export const STILL_LINKS = { links: 'dialog[open]' };
 const STILL_NAME = { bar: 'Kopfzeile', box: 'Suchzeile', side: 'Seitenleiste', kopf: 'Fensterkopf', links: 'Fenster (linker Rand)' };
 export async function checkTastaturStill(p, { field, vorher = null, wechsel = null, fab = '.fab', taste = false, kapsel = null, wischen = false, where = '' } = {}) {
@@ -1617,7 +1617,7 @@ export async function checkPrint(p, { print, mehr = 2, orientation = '', where =
   const r = await p.evaluate(() => { const cs = e => getComputedStyle(e), sichtbar = e => e && cs(e).display !== 'none' && e.getClientRects().length > 0;
     const inhalt = Math.max(...[...document.body.children].filter(sichtbar).map(e => e.getBoundingClientRect().bottom), 0);
     return { inhalt: Math.round(inhalt), h: innerHeight, html: cs(document.documentElement).overflowY + '/' + cs(document.documentElement).height,
-      body: cs(document.body).overflowY, leisten: ['.nb', '.pnav', '.fab', '.ad-searchfield-box'].filter(s => [...document.querySelectorAll(s)].some(sichtbar)) }; });
+      body: cs(document.body).overflowY, leisten: ['.ad-navigationbar', '.fab', '.ad-searchfield-box'].filter(s => [...document.querySelectorAll(s)].some(sichtbar)) }; });
   if (/hidden/.test(r.html) || /hidden/.test(r.body)) E(`im Druck ist die Seite auf eine Bildschirmhöhe begrenzt (html ${r.html}, body ${r.body}) – es druckt nur ein Bildschirm`);
   if (r.leisten.length) E(`im Druck sind Leisten sichtbar: ${r.leisten.join(', ')}`);
   if (mehr > 1 && r.inhalt <= r.h) E(`Vorbereitung: der Druckinhalt ist nicht länger als ein Bildschirm (${r.inhalt} px)`);
@@ -1671,12 +1671,11 @@ export async function checkNavigation(p, { eintrag, titel, zurueck = '#back', wa
   const lage = () => p.evaluate(() => {
     const H = document.documentElement, side = document.getElementById('side'), app = document.getElementById('app');
     const sicht = e => !!e && !e.hidden && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden' && e.getClientRects().length > 0;
-    const shade = document.querySelector('.side-shade');
     return { phone: H.classList.contains('phone'), liste: sicht(side) && side.classList.contains('page'), seite: sicht(side) && !side.classList.contains('page') && side.getBoundingClientRect().right > 0,
       inhalt: !!app?.querySelector(':scope > .rolle') && sicht(app), appX: Math.round(app.getBoundingClientRect().left), sideX: Math.round(side.getBoundingClientRect().left),
       sideW: Math.round(side.getBoundingClientRect().width), appO: +getComputedStyle(app).opacity, sideO: +getComputedStyle(side).opacity, appT: getComputedStyle(app).transform,
-      schatten: shade ? +getComputedStyle(shade).opacity : null, nav: (H.className.match(/nav-\w+/g) || []).join(' '), w: innerWidth, h: innerHeight,
-      titel: document.querySelector('#app .pnav-title, #app .nb-title')?.textContent || '', fokus: document.activeElement?.matches?.('input, textarea') || false,
+      nav: (H.className.match(/nav-\w+/g) || []).join(' '), w: innerWidth, h: innerHeight,
+      titel: document.querySelector('#app .ad-navigationbar-title')?.textContent || '', fokus: document.activeElement?.matches?.('input, textarea') || false,
       ruhig: matchMedia('(prefers-reduced-motion: reduce)').matches, menue: !!document.querySelector('.menu'),
       ta: (e => e ? getComputedStyle(e).touchAction : null)(document.querySelector('#app > .rolle')) };
   });
@@ -2318,9 +2317,9 @@ export async function checkSheet(p, { open, change = null, field = null, ok = nu
     else if (n.t || n.pop.length) E(`${nr('D-12', 'M-7')} nach dem Antippen der Abdunkelung ist das Fenster versetzt bzw. fragt (${n.t} px${n.pop.length ? ', ' + n.pop.join(' · ') : ''})`);
     if (d12.length) E(`${nr('D-12', 'M-7')} Antippen der Abdunkelung tippt darunter an (${d12.join(', ')})`); }
   // APD-151/M-13: eine Meldung über dem Fenster steht klein in der Mitte darüber, das Fenster bleibt darunter in der Mitte
-  if ((await lage()).open && await p.evaluate(() => typeof window.AD?.inform === 'function')) {
+  if ((await lage()).open && await p.evaluate(() => !!window.AD?.presentation)) {
     const vor = await lage();
-    await p.evaluate(() => { AD.inform('Hinweis', 'Prüfung'); }); await p.waitForSelector('#msg[open]', { timeout: 3000 }).catch(() => {}); await ruhig();
+    await p.evaluate(() => { AD.presentation.present('alert', { title: 'Hinweis', message: 'Prüfung' }); }); await p.waitForSelector('#msg[open]', { timeout: 3000 }).catch(() => {}); await ruhig();
     const a = await p.evaluate(() => { const m = document.getElementById('msg'), r = m?.getBoundingClientRect(); return m?.open ? { left: Math.round(r.left), right: Math.round(r.right), width: Math.round(r.width) } : null; });
     const n = await lage();
     if (!a) E(`${nr('', 'M-13')} Meldung über dem Fenster öffnet nicht`);
@@ -2831,7 +2830,7 @@ export async function checkFokus(p, { menue = null, untermenue = null, fenster =
       await p.keyboard.press('Tab'); await wait(p, 40);
       const x = await p.evaluate(() => { const a = document.activeElement; if (!a || a === document.body) return null;
         const c = getComputedStyle(a), r = a.getBoundingClientRect();
-        const teil = a.closest('.fab') ? 3 : a.closest('.ad-searchfield') ? 1 : a.closest('.nb, .pnav') ? 0 : a.closest('#app > .rolle') ? 2 : a.closest('#side') ? -1 : 9;
+        const teil = a.closest('.fab') ? 3 : a.closest('.ad-searchfield') ? 1 : a.closest('.ad-navigationbar') ? 0 : a.closest('#app > .rolle') ? 2 : a.closest('#side') ? -1 : 9;
         return { teil, sichtbar: r.width > 0 && r.height > 0 && c.visibility !== 'hidden', feld: a.matches('input:not([type=checkbox]), textarea'), ring: c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) > 0,
           wer: a.id ? '#' + a.id : a.tagName.toLowerCase() + (a.classList[0] ? '.' + a.classList[0] : '') }; });
       if (!x || folge.some(y => y.wer === x.wer && y.teil === x.teil) && folge.length > 3) break;
@@ -2864,7 +2863,7 @@ export async function checkFokusZurueck(p, faelle, { where = '' } = {}) {
       await f.zu(); await wait(p, 450); await navFertig(p); await wait(p, 100);
       const r = await p.evaluate(knopf => {
         const a = document.activeElement, c = a && getComputedStyle(a);
-        const ziel = knopf ? document.querySelector(knopf) : document.querySelector('#app .pnav, #app .nb, .pnav, .nb');
+        const ziel = knopf ? document.querySelector(knopf) : document.querySelector('#app .ad-navigationbar, .ad-navigationbar');
         return { offen: !!(document.getElementById('dlg')?.open || document.getElementById('msg')?.open), ok: !!ziel && a === ziel,
           auf: !a || a === document.body ? 'body' : a.tagName.toLowerCase() + (a.id ? '#' + a.id : '') + (a.dataset?.day ? `[data-day=${a.dataset.day}]` : '') + (a.dataset?.id ? `[data-id=${a.dataset.id}]` : ''),
           ring: !!c && c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) > 0, zeile: !!ziel && ziel.tabIndex < 0 };
@@ -3411,14 +3410,14 @@ export async function checkDateiname(p, { ausloesen, faelle = ['shared', 'aborte
 }
 
 // APD-138 (seit 4.64.0, R-10.8, AD-Bean alert, bis 4.66.0 hinweis; Testfall-Liste arbeit/APD-138 Testfall-Liste.md D-3 bis D-6, D-9, D-10): Breite nach Dateiname am iPad mit
-// eigenen Namen über inform – kurzer Name (Grundbreite), sehr langer Name (Höchstbreite, Umbruch nur nach Leerzeichen), Text 53, schmales Fenster
+// eigenen Namen über presentation (Art alert) – kurzer Name (Grundbreite), sehr langer Name (Höchstbreite, Umbruch nur nach Leerzeichen), Text 53, schmales Fenster
 // (geteilter Bildschirm), drehen bei offenem Hinweis; Gegenprobe (D-10, D-14): ohne fitFileName muss checkDateiname D-1 melden. Aufruf am iPad quer.
 export const DATEINAME_BEISPIEL = 'Ω Backup Reiselogbuch 2026.11.19 08.15.json';
 export const DATEINAME_SEHR_LANG = 'Ω Backup Reiselogbuch Australien Neuseeland Tasmanien Fidschi 2026.08.24-2026.11.11 Sicherung 2026.11.19 08.15.json';
 export async function checkHinweisBreite(p, { where = '' } = {}) {
   const errors = [], vp = p.viewportSize();
   const dn = (name, wo, o = {}) => checkDateiname(p, { faelle: ['shared'], groessen: ['l'], name, where: `${where} ${wo}`.trim(),
-    ausloesen: () => p.evaluate(n => { AD.inform('Backup', AD.shareResultText('shared', n)); }, name), ...o });
+    ausloesen: () => p.evaluate(n => { AD.presentation.present('alert', { title: 'Backup', message: AD.shareResultText('shared', n) }); }, name), ...o });
   errors.push(...await dn('Kurz.json', 'kurzer Name (APD-138/D-3)'));
   errors.push(...await dn(DATEINAME_SEHR_LANG, 'sehr langer Name (APD-138/D-4)'));
   errors.push(...await dn(DATEINAME_BEISPIEL, 'Text 53 (APD-138/D-5)', { groessen: ['ax5'] }));
@@ -3435,7 +3434,7 @@ export async function checkHinweisBreite(p, { where = '' } = {}) {
 }
 
 // R-2.5 (seit 4.47.0, APD-101; Testfall-Liste arbeit/APD-101 Testfall-Liste.md L-1 bis L-10): gekürzter Titel – ein mit ‚…‘ gekürzter Titel
-// (sel: .dlg-head h3, .nb-title oder .pnav-title) zeigt beim langen Drücken den ganzen Titel in einer Sprechblase (.titel-blase) direkt unter
+// (sel: .dlg-head h3 oder .ad-navigationbar-title) zeigt beim langen Drücken den ganzen Titel in einer Sprechblase (.titel-blase) direkt unter
 // seiner Kopfzeile: genau der Text des Titels, nicht gekürzt, ganz auf dem Bildschirm (R-4.5), über keiner Schaltfläche der Leiste, Pfeil zur
 // Titelmitte, Schrift wie der Titel; sie bleibt nach dem Loslassen stehen. Kurzes Antippen, Wandern des Fingers (mehr als 10 px) und
 // Rollen während des Drückens zeigen nichts (R-3.5). daneben: Schaltflächen, deren Tipp nur die Blase schließen darf (Fenster bleibt offen,
@@ -3486,7 +3485,7 @@ export async function checkTitelBlase(p, { sel, daneben = [], rollen = null, esc
   if (!await zeige()) { E(`L-1 langes Drücken auf den gekürzten Titel ‚${info.text}‘ zeigt keine Sprechblase (oder sie bleibt nach dem Loslassen nicht stehen)`); return { gekuerzt: true, errors }; }
   const m = await p.evaluate(sel => {
     const t = document.querySelector(sel), b = document.querySelector('.titel-blase'), r = b.getBoundingClientRect(), tr = t.getBoundingClientRect();
-    const kopf = t.closest('.dlg-head') || t.closest('#bar, .nb, .pnav');
+    const kopf = t.closest('.dlg-head') || t.closest('#bar, .ad-navigationbar');
     const knoepfe = [...kopf.querySelectorAll('button')].map(k => k.getBoundingClientRect()).filter(k => k.width && k.height);
     const ueber = knoepfe.some(k => k.left < r.right - 1 && k.right > r.left + 1 && k.top < r.bottom - 1 && k.bottom > r.top + 1);
     const zeile = Math.max(tr.bottom, ...knoepfe.filter(k => k.top < tr.bottom && k.bottom > tr.top).map(k => k.bottom));
@@ -3507,13 +3506,13 @@ export async function checkTitelBlase(p, { sel, daneben = [], rollen = null, esc
   // L-8: ein Tipp daneben schließt nur die Sprechblase
   for (const k of daneben) {
     if (!await offen() && !await zeige()) { E(`L-8 Sprechblase lässt sich nicht wieder öffnen (vor ${k})`); break; }
-    const vorher = await fenster(), wert = await p.evaluate(() => typeof AD.dlgDirty === 'function' ? !!AD.dlgDirty() : null);
+    const vorher = await fenster(), wert = await p.evaluate(() => (d => d ? !!d() : null)(AD.presentation.stack.find(h => h.kind === 'sheet')?.dirty));
     await p.locator(k).click(); await wait(p, 400);
     if (await offen()) E(`L-8 Tipp auf ${k}: die Sprechblase bleibt offen`);
     const nachher = await fenster(), menue = await p.evaluate(() => !!document.querySelector('.menu, .pop'));
     if (nachher !== vorher) E(`L-8 Tipp auf ${k} schließt nicht nur die Sprechblase – ${vorher} Fenster vorher, ${nachher} nachher`);
     if (menue) E(`L-8 Tipp auf ${k} öffnet ein Menü bzw. eine Abfrage – er darf nur die Sprechblase schließen`);
-    if (wert !== null && wert !== await p.evaluate(() => typeof AD.dlgDirty === 'function' ? !!AD.dlgDirty() : null)) E(`L-8 Tipp auf ${k} ändert den Inhalt des Fensters`);
+    if (wert !== null && wert !== await p.evaluate(() => (d => d ? !!d() : null)(AD.presentation.stack.find(h => h.kind === 'sheet')?.dirty))) E(`L-8 Tipp auf ${k} ändert den Inhalt des Fensters`);
     await p.evaluate(() => document.querySelector('.menu, .pop') && document.querySelector('.layer')?.click()); await wait(p, 250);
   }
   // L-9: Rollen schließt sie
@@ -3680,7 +3679,7 @@ const durchsichtig = c => !c || /rgba\(0, 0, 0, 0\)|transparent/.test(c);
 // Wachsen), und senkt sich beim Loslassen in 0,2 s; andere Schaltflächen werden blass wie bisher (S-11). Wegziehen und 1 s liegen lassen, dann
 // loslassen – wie Safari ohne pointercancel, mit Klick – löst nichts aus (S-1, S-2, S-4); danach löst Antippen genau einmal aus (S-5), nach einem
 // Abbruch die Tastatur sofort (S-6).
-const LEISTE_SEL = ':is(.nb, .pnav, .bbar, .dlg-head, .side-head, #side .ad-searchfield, .fab) button';
+const LEISTE_SEL = ':is(.ad-navigationbar, .bbar, .dlg-head, .side-head, #side .ad-searchfield, .fab) button';
 const skalaVon = t => { const m = /matrix\(([-\d.e]+)/.exec(t || ''); return m ? +m[1] : 1; };
 export async function checkBeruehren(p, { knopf = null, zeile = null, rollen = null, gesperrt = null, kapsel = null, where = '' } = {}) {
   const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-3.6 ${t}`), E15 = t => errors.push(`${where ? where + ': ' : ''}R-1.15 ${t}`);   // Textauswahl seit 4.68.1 R-1.15
@@ -3835,7 +3834,7 @@ export async function checkAnheben(p, { sel, frage = '.pop, .menu', feld = null,
 export async function checkTitelOben(p, { titel, rolle: rsel, still = [], ruhig = false, wischen = true, where = '' } = {}) {
   const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-2.7 ${t}`);
   const lage = () => p.evaluate(({ rsel, still, titel }) => {
-    const r = document.querySelector(rsel), kopf = document.querySelector(titel)?.closest('.nb, .pnav, .side-head, .dlg-head, #bar');
+    const r = document.querySelector(rsel), kopf = document.querySelector(titel)?.closest('.ad-navigationbar, .side-head, .dlg-head, #bar');
     return { y: r ? Math.round(r.scrollTop) : null, max: r ? r.scrollHeight - r.clientHeight : 0, fenster: Math.round(scrollY),
       still: still.map(s => Math.round(document.querySelector(s)?.scrollTop ?? 0)), kopf: kopf ? Math.round(kopf.getBoundingClientRect().top) : null };
   }, { rsel, still, titel });
@@ -4140,11 +4139,12 @@ export async function checkErstFragen(p, { menues = [], zustaende = [], key, tra
 // vor dem Laden der Seite schleust den Fehler in die Prüfkopie von ui.js ein; RLB-126/T-1 bzw. RLB-126/T-3 und T-8 werden rot.
 export const ZULETZT_GEGENPROBEN = {
   frage: ['    remove(item) {\n      const d = store(); if (!d || !item) return;',
-    "    async remove(item) {\n      if (!await confirmPop(root, 'Gegenprobe: wirklich löschen?', { label: 'Löschen', icon: 'trash' })) return;\n      const d = store(); if (!d || !item) return;"],
+    "    async remove(item) {\n      if (!await presentation.present('popover', { message: 'Gegenprobe: wirklich löschen?', buttons: [{ label: 'Löschen', cls: 'danger', value: true }, { label: 'Abbrechen', value: false }] }).result) return;\n      const d = store(); if (!d || !item) return;"],
   frist: ['\n  return days - Math.round(', '\n  return days + 1 - Math.round('],   // seit 5.0.0 in recentlyDeletedLeft (APD-152)
+  edge: ['NAV_EDGE = 24;', 'NAV_EDGE = 100;'],   // seit 5.18.0 (APD-155): der Rand zum Zurückwischen ist 100 statt 24 px breit – APD-155/T-3 wird rot
 };
 export async function recentlyDeletedGegenprobe(p) {
-  const m = /^zuletzt:(frage|frist)$/.exec(process.env.PRUEF_GEGENPROBE || ''), g = m && ZULETZT_GEGENPROBEN[m[1]];
+  const m = /^zuletzt:(frage|frist|edge)$/.exec(process.env.PRUEF_GEGENPROBE || ''), g = m && ZULETZT_GEGENPROBEN[m[1]];
   if (!g) return false;
   const [alt, neu] = g, { readFileSync } = await import('node:fs');
   await p.route(/\/(fassung\/\d+\.\d+\.\d+|v\d+)\/ui\.js(\?.*)?$/, r => {
@@ -4874,7 +4874,7 @@ const WISCH_HELFER = () => {
           icon: c.querySelector('svg')?.getAttribute('aria-hidden'), bg: getComputedStyle(c).backgroundColor, inKachel: k.contains(c), knopfImKnopf: !!c.parentElement.closest('button'),
           oben: c.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)) }; }),
       pop: document.querySelector('.pop:not(.zu-geist) p')?.textContent || null, menu: !!document.querySelector('.menu:not(.zu-geist)'), dlg: !!document.querySelector('dialog[open]'),
-      titel: document.querySelector('.nb-title, .pnav-title')?.textContent || '', nav: /(^|\s)nav-/.test(document.documentElement.className) };
+      titel: document.querySelector('.ad-navigationbar-title')?.textContent || '', nav: /(^|\s)nav-/.test(document.documentElement.className) };
   };
   window.__wischStile = () => [...document.querySelectorAll('.ad-swipeactions-row, .ad-swipeactions-actions, .ad-swipeactions-actions *')]
     .map(e => Object.fromEntries([...e.style].map(n => [n, e.style.getPropertyValue(n)])));

@@ -11,8 +11,9 @@
 // ui.js per Textersetzung ändern (wie pruefseite.mjs). Gegenproben: PRUEF_GEGENPROBE=presentation:<fall> (lauf.mjs --gegenprobe presentation):
 //   ableitung (S-15: die Ableitung tönt nicht und setzt kein aria-expanded → S-1, S-3 rot), freigabe (S-15: beim Schließen keine Freigabe → S-2, S-3 rot),
 //   navPop (S-17: navPop leert den Stapel nicht → S-17 rot), durchlass (APD-149/J-5: neben der Kopfzeile bleibt ein Geschwister frei → R-1.4 aus hig.mjs rot),
-//   seit 5.14.0 alte-wege (APD-149/S-25: openMenu, openDialog, confirmPop, choosePop, inform und backup ohne Stapel → S-19 rot; bis 5.14.0 in der App
-//   ablauf-markierung-menues mit APD-149/S-20 rot, seit 5.15.0 dort ableitung). Seit 5.14.0 (APD-149/J-10) S-19: jeder alte Weg legt seinen Eintrag auf den Stapel; S-24: ein langes Menü des Stapels rollt mit (R-4.7).
+//   seit 5.18.0 warten (APD-136/Y-17: ein wartender Hinweis geht verloren → S-8 rot; bis 5.17.0 alte-wege, APD-149/S-25). Seit 5.14.0 (APD-149/J-10) S-19: jede Art legt
+//   genau einen Eintrag auf den Stapel, danach ist die Quelle frei (seit 5.18.0 nur über present – die alten Wege sind weg, APD-136 Paket 1); S-24: ein langes Menü des
+//   Stapels rollt mit (R-4.7). Seit 5.18.0 APD-136/Y-17: zwei Hinweise kurz nacheinander, auch bei navPush – der zweite kommt danach, keiner geht verloren.
 // Seit 5.15.0 (APD-149/J-13, Stufe 1; Testfall-Liste arbeit/APD-149 0052 Stufe 1 Schnittstelle Testfall-Liste Bau-Frage.md 3) S-26 bis S-34: Untertitel
 // (subtitle, nur im Menü), Lieferanten { items } (Darstellung, Schalter, Versionszeile), Kopfzeile mit Kapsel, title, prominent, id und align (toolbar),
 // Durchlass in der Kapsel, Griff replace und el, dirty ohne shouldDismiss (Standardfrage am x), dismiss mit returnValue, wide auf dem neuen Weg.
@@ -29,20 +30,18 @@ const ORIGIN = 'http://katalog.test/';
 // Gegenproben: Fall → Stelle in vN/ui.js (genau einmal) und die Meldung, die rot werden muss
 export const GEGENPROBEN_PRESENTATION = {
   // seit 5.15.0 (APD-149/J-13) mit app: das Reiselogbuch nutzt keine alten Wege mehr – sein Mehr-Menü liegt auf dem Stapel, ohne Ableitung bleibt die neue
-  // Schaltfläche nach dem Neuaufbau ohne aria-expanded → APD-149/S-20 rot (bis 5.14.0 hing der App-Teil an alte-wege)
+  // Schaltfläche nach dem Neuaufbau ohne aria-expanded → APD-149/S-20 rot
   ableitung: { was: 'S-15: die Ableitung tönt nicht und setzt kein aria-expanded', ersetze: [['      highlightSource(h, el);\n', '']], zeichen: /APD-149 .*S-1 Quelle getönt/,
     app: { test: 'ablauf-markierung-menues', zeichen: /APD-149\/S-20 .*aria-expanded/ } },
   freigabe: { was: 'S-15: beim Schließen keine Freigabe der Quelle', ersetze: [['function releaseSource(h) {\n    const el = h.source; if (!el) return;', 'function releaseSource(h) {\n    const el = h.source; return;']], zeichen: /APD-149 .*S-2 außerhalb: Tönung weg/ },
   navPop: { was: 'S-17: navPop leert den Stapel nicht', ersetze: [['function navPop() {\n  dismissPresented();', 'function navPop() {']], zeichen: /APD-149 .*S-17 navPop/ },
   durchlass: { was: 'APD-149/J-5: neben der Kopfzeile bleibt ein Geschwister frei', ersetze: [['    if (bar) free.push(bar);\n', '    if (bar) free.push(bar.parentElement);\n']], zeichen: /R-1\.4 .*nicht gesperrt \(inert\)/ },
-  // seit 5.14.0 (APD-149/S-25): die alten Wege ohne Stapel – ihre Einträge fehlen in stack und in der Ableitung (keine Tönung, kein aria-expanded) → S-19 rot;
-  // bis 5.14.0 mit app (ablauf-markierung-menues, APD-149/S-20) – seit 5.15.0 nutzt das Reiselogbuch keine alten Wege mehr, der App-Teil hängt an ableitung
-  'alte-wege': { was: 'APD-149/S-25: die alten Wege legen ihren Eintrag nicht auf den Stapel', ersetze: [['    get stack() { return [...stack]; },', '    get stack() { return stack.filter(h => !h.legacy); },'],
-    ['    for (const h of stack) {\n      const el = h.find();', '    for (const h of stack.filter(h => !h.legacy)) {\n      const el = h.find();']], zeichen: /APD-149 .*S-19 / },
+  // seit 5.18.0 (APD-136/Y-17): der wartende Hinweis kommt nie – geht verloren, sobald der offene zu ist
+  warten: { was: 'APD-136/Y-17: ein wartender Hinweis geht verloren', ersetze: [["    if (h.kind === 'alert' && queue.length) {", "    if (h.kind === 'alert' && queue.length > 9) {"]], zeichen: /APD-136 .*Y-17 / },
 };
 // APD-149/S-25 (seit 5.14.0): dieselben eingeschleusten Fehler in einer Prüfung der App – PRUEF_GEGENPROBE=presentation:<fall> ersetzt die Stellen in ui.js
 // der Fassung, die die App lädt (p.route, wie wischenGegenprobe in ablauf.mjs); vor dem Laden der Seite aufrufen. Ein Fall mit app: { test, zeichen }
-// läuft in lauf.mjs --gegenprobe presentation zusätzlich mit dieser Prüfung der App (seit 5.15.0 ableitung mit ablauf-markierung-menues, APD-149/S-20; bis 5.14.0 alte-wege).
+// läuft in lauf.mjs --gegenprobe presentation zusätzlich mit dieser Prüfung der App (seit 5.15.0 ableitung mit ablauf-markierung-menues, APD-149/S-20).
 export async function presentationGegenprobe(p) {
   const fall = (process.env.PRUEF_GEGENPROBE || '').match(/^presentation:([\w-]+)$/)?.[1], g = fall && GEGENPROBEN_PRESENTATION[fall];
   if (!g) return false;
@@ -328,13 +327,12 @@ export async function presentation(pw, { out } = {}) {
   await p.keyboard.press('Escape'); await ruhe();
   fall('L-4', 'nach dem Schließen frei', !await kOn());
 
-  // S-19 (seit 5.14.0, APD-149/J-10): jeder alte Weg legt seinen Eintrag auf den Stapel – je genau ein Eintrag der passenden Art, nach dem Schließen
+  // S-19 (seit 5.14.0, APD-149/J-10; seit 5.18.0 nur über present, APD-136 Paket 1): jede Art legt genau einen Eintrag auf den Stapel, nach dem Schließen ist er
   // leer; danach hält sourcehighlight nichts mehr und kein Element trägt aria-expanded="true". Quelle ist ‚Mehr‘ der Seitenleiste des Katalogs.
-  // Rot gegen 5.13.0: die alten Wege tönten und gaben von Hand frei, der Stapel blieb leer.
   const nachher = () => cmd(() => ({ stack: AD.presentation.stack.map(h => h.kind).join(' › '), held: AD.sourcehighlight.heldItems.length, exp: document.querySelectorAll('[aria-expanded="true"]').length,
     on: !!document.querySelector('#sideMore.on'), quelle: AD.sourcehighlight.sourceItem }));
   const ohneBewegung = () => warteBis(p, () => !document.querySelector('.zu-geist, .blatt-geist') && !document.getAnimations().some(a => a.playState === 'running'), { max: 3000 });
-  const alterWeg = async (was, art, oeffnen, schliessen) => {
+  const eintrag = async (was, art, oeffnen, schliessen) => {
     await t.schritt(p, `S-19 ${was} öffnen`, async () => { await oeffnen(); await ohneBewegung(); });
     s = await z();
     fall('S-19', `${was}: ein Eintrag der Art ‚${art}‘ auf dem Stapel (ist ‚${s.stack}‘)`, s.stack === art);
@@ -343,24 +341,45 @@ export async function presentation(pw, { out } = {}) {
     fall('S-19', `${was} zu: Stapel leer, nichts gehalten, kein aria-expanded="true", Quelle frei (${JSON.stringify(f)})`, !f.stack && !f.held && !f.exp && !f.on && !f.quelle);
   };
   const escape = async (n = 1) => { for (let i = 0; i < n; i++) { await p.keyboard.press('Escape'); await ruhe(); } };
-  await alterWeg('openMenu', 'menu', () => tippe('#sideMore'), () => escape());
-  await alterWeg('Untermenü', 'menu › submenu', async () => { await tippe('#sideMore'); await tippe('.menu .mi[aria-haspopup]'); }, () => escape(2));
-  await alterWeg('openDialog', 'sheet', () => cmd(() => { AD.sourcehighlight.sourceItem = '#sideMore';
-    AD.openDialog(`<form method="dialog">${AD.dlgHead('Probe S-19', { check: false })}<div class="dlg-body"><p>Nur Probe.</p></div></form>`); }), () => tippe('#dlgX'));
-  await alterWeg('confirmPop', 'popover', () => cmd(() => { window.__s19 = AD.confirmPop(document.querySelector('#sideMore'), 'Probe S-19?', { label: 'Löschen', icon: 'trash' }); }), () => tippe('.pop [data-i="1"]'));
-  fall('S-19', 'confirmPop: ‚Abbrechen‘ ergibt false', await cmd(() => window.__s19) === false);
-  await alterWeg('choosePop', 'popover', () => cmd(() => { window.__s19 = AD.choosePop(document.querySelector('#sideMore'), 'Probe S-19', [{ label: 'Eins', cls: 'primary', value: 1 }, { label: 'Zwei', value: 2 }, { label: 'Abbrechen', value: 0 }]); }), () => escape());
-  fall('S-19', 'choosePop: Escape ergibt null', await cmd(() => window.__s19) === null);
-  await alterWeg('inform', 'alert', () => cmd(() => { window.__s19 = AD.inform('Probe S-19', 'Nur Probe.').then(() => 'zu'); }), () => tippe('#msg [data-x]'));
-  fall('S-19', 'inform: erfüllt beim Schließen', await cmd(() => window.__s19) === 'zu');
+  await eintrag('Menü', 'menu', () => tippe('#sideMore'), () => escape());
+  await eintrag('Untermenü', 'menu › submenu', async () => { await tippe('#sideMore'); await tippe('.menu .mi[aria-haspopup]'); }, () => escape(2));
+  await eintrag('Fenster', 'sheet', () => cmd(() => { AD.presentation.present('sheet', `<form method="dialog">${AD.dlgHead('Probe S-19', { check: false })}<div class="dlg-body"><p>Nur Probe.</p></div></form>`,
+    { sourceItem: '#sideMore' }); }), () => tippe('#dlgX'));
+  const blase = buttons => p.evaluate(b => { AD.presentation.present('popover', { message: 'Probe S-19?', buttons: b }, { sourceItem: '#sideMore' }).result.then(v => { window.__s19 = v; }); }, buttons);
+  await eintrag('Sprechblase', 'popover', () => blase([{ label: 'Löschen', cls: 'danger', value: true }, { label: 'Abbrechen', value: false }]), () => tippe('.pop [data-i="1"]'));
+  fall('S-19', 'Sprechblase: ‚Abbrechen‘ ergibt false', await cmd(() => window.__s19) === false);
+  await eintrag('Auswahl als Sprechblase', 'popover', () => blase([{ label: 'Eins', cls: 'primary', value: 1 }, { label: 'Zwei', value: 2 }, { label: 'Abbrechen', value: 0 }]), () => escape());
+  fall('S-19', 'Sprechblase: Escape ergibt null', await cmd(() => window.__s19) === null);
+  await eintrag('Hinweis', 'alert', () => cmd(() => { AD.presentation.present('alert', { title: 'Probe S-19', message: 'Nur Probe.' }, { sourceItem: '#sideMore' }).result.then(() => { window.__s19 = 'zu'; }); }), () => tippe('#msg [data-x]'));
+  fall('S-19', 'Hinweis: erfüllt beim Schließen', await cmd(() => window.__s19) === 'zu');
+
+  // APD-136/Y-17 (seit 5.18.0): zwei Hinweise kurz nacheinander – der zweite wartet und kommt nach dem Schließen des ersten, beide Ergebnisse werden erfüllt.
+  // Rot gegen 5.17.0 über inform: der zweite ersetzte den ersten. Danach dasselbe mit einem Ebenenwechsel (navPush): der wartende geht nicht verloren
+  const y17 = (id, was, ok) => { if (!ok) t.fehler('APD-136', `${id} ${was}`); };
+  const zweiHinweise = () => cmd(() => { window.__y17 = []; for (const n of ['Eins', 'Zwei']) AD.presentation.present('alert', { title: `Hinweis ${n}`, message: 'Nur Probe.' }).result.then(() => window.__y17.push(n)); });
+  await t.schritt(p, 'Y-17 zwei Hinweise kurz nacheinander', zweiHinweise);
+  s = await z();
+  y17('Y-17', `erst der erste (‚${s.msgTitel}‘)`, s.msg && s.msgTitel === 'Hinweis Eins');
+  await tippe('#msg [data-x]');
+  s = await z();
+  y17('Y-17', `nach dem Schließen der zweite (offen ${s.msg}, ‚${s.msgTitel}‘)`, s.msg && s.msgTitel === 'Hinweis Zwei');
+  if (s.msg) await tippe('#msg [data-x]');
+  s = await z();
+  y17('Y-17', `beide erfüllt, nichts offen (${await cmd(() => window.__y17.join())})`, !s.msg && !s.stack && await cmd(() => window.__y17.join()) === 'Eins,Zwei');
+  await t.schritt(p, 'Y-17 Ebenenwechsel bei wartendem Hinweis', async () => { await zweiHinweise(); await cmd(() => AD.splitview.show('secondary', () => {})); await navFertig(p); await ruhe(); });
+  s = await z();
+  y17('Y-17', `Ebenenwechsel: der wartende Hinweis steht jetzt da (offen ${s.msg}, ‚${s.msgTitel}‘)`, s.msg && s.msgTitel === 'Hinweis Zwei');
+  if (s.msg) await tippe('#msg [data-x]');
+  s = await z();
+  y17('Y-17', 'Ebenenwechsel: danach nichts offen', !s.msg && !s.stack);
   // Dateiauswahl der AD-Bean backup: die Prüfung fängt die Auswahl ab (filechooser) und bricht sie ab (cancel an der Dateiauswahl der Bean)
   { let auswahl = null;
-    await alterWeg('backup.open', 'activity', async () => { auswahl = p.waitForEvent('filechooser', { timeout: 4000 }).catch(() => null);
+    await eintrag('backup.open', 'activity', async () => { auswahl = p.waitForEvent('filechooser', { timeout: 4000 }).catch(() => null);
       await cmd(() => { window.__s19bk ||= AD.createBackup({ app: 'Probe', sync: {}, list: 'probe' }); window.__s19bk.open('#sideMore'); }); await auswahl; },
     () => cmd(() => [...document.querySelectorAll('input[type=file][data-ad-bean="backup"]')].at(-1).dispatchEvent(new Event('cancel')))); }
 
   // S-24 (seit 5.14.0, APD-149/J-10, R-4.7): ein langes Menü des Stapels rollt beim Wandern mit Pfeil ab mit – der fokussierte Eintrag ist immer ganz
-  // sichtbar (wie openMenu bis 5.13.0). Rot gegen 5.13.0: das Menü des Stapels rollte nicht mit.
+  // sichtbar (R-4.7). Rot gegen 5.13.0: das Menü des Stapels rollte nicht mit.
   await t.schritt(p, 'S-24 langes Menü des Stapels', async () => {
     await cmd(() => AD.presentation.present('menu', Array.from({ length: 40 }, (_, i) => ({ label: `Eintrag ${i + 1}`, act() {} })), { sourceItem: '#sideMore' })); await ohneBewegung(); });
   const lang = await cmd(() => { const m = document.querySelector('.menu'); return m ? { rollt: m.scrollHeight > m.clientHeight + 1, n: m.querySelectorAll('.mi').length } : { rollt: false, n: 0 }; });
@@ -533,7 +552,7 @@ export async function presentation(pw, { out } = {}) {
   s = await z();
   fall('S-33', `x: dismiss mit returnValue ‚cancel‘ (${neuestes(s.log) || '–'})`, !s.dlg && /^Fenster ‚Neuer Eintrag‘ zu · user · returnValue ‚cancel‘/.test(neuestes(s.log)));
 
-  // S-34 wide auf dem neuen Weg: das Fenster ist breit (wie openDialog(…, true))
+  // S-34 wide auf dem neuen Weg: das Fenster ist breit
   await tippe('#adLeiste [data-command="more"]'); await tippe('.menu .mi:first-of-type'); await ohneBewegung();
   const schmal = await cmd(() => Math.round(AD.dlg.getBoundingClientRect().width));
   await t.schritt(p, 'S-34 Breites Fenster', async () => { await tippe('#adBreit'); await ohneBewegung(); });
@@ -547,7 +566,7 @@ export async function presentation(pw, { out } = {}) {
   // S-17 iPad: navPush mit offenem Menü – zuerst ist der Stapel leer, dann wechselt die Ebene
   await tippe('#adLeiste [data-command="more"]');
   await t.schritt(p, 'S-17 navPush bei offenem Menü', async () => {
-    await cmd(() => AD.navPush(() => { window.__s17 = { stack: AD.presentation.stack.length, menu: !!document.querySelector('.menu'), on: !!document.querySelector('#adLeiste .on') }; window.__katalog.showBean('alert'); }));
+    await cmd(() => AD.splitview.show('secondary', () => { window.__s17 = { stack: AD.presentation.stack.length, menu: !!document.querySelector('.menu'), on: !!document.querySelector('#adLeiste .on') }; window.__katalog.showBean('alert'); }));
     await navFertig(p); await ruhe();
   });
   let n = await cmd(() => ({ vorher: window.__s17 || null, hash: location.hash, menu: !!document.querySelector('.menu'), stack: AD.presentation.stack.length }));
@@ -558,7 +577,7 @@ export async function presentation(pw, { out } = {}) {
   /* ---------- iPhone hoch: Startliste, S-17 mit navPush und navPop ---------- */
   const q = await seite('iPhone hoch');
   const qz = () => q.evaluate(() => ({ stack: AD.presentation.stack.length, menu: !!document.querySelector('.menu'), pop: !!document.querySelector('.pop'), hash: location.hash,
-    liste: side.classList.contains('page') && !side.hidden, bean: !!document.querySelector('#app .bk-kopf'), fokus: document.activeElement?.matches?.('#app .pnav') ? 'pnav'
+    liste: side.classList.contains('page') && !side.hidden, bean: !!document.querySelector('#app .bk-kopf'), fokus: document.activeElement?.matches?.('#app .ad-navigationbar') ? 'pnav'
       : document.activeElement?.matches?.('#side .side-head h2') ? 'h2' : document.activeElement?.id || document.activeElement?.tagName, s17: window.__s17 || null }));
   await t.schritt(q, 'Katalog iPhone hoch: #presentation', async () => { await q.goto(url); await q.waitForFunction(() => window.__katalog); await q.waitForTimeout(600); });
   n = await qz();
@@ -568,7 +587,7 @@ export async function presentation(pw, { out } = {}) {
   n = await qz();
   fall('S-17', `Menü liegt auf dem Stapel (${JSON.stringify(n)})`, n.stack === 1 && n.menu);
   await t.schritt(q, 'S-17 navPush → presentation', async () => {
-    await q.evaluate(() => AD.navPush(() => { window.__s17 = { stack: AD.presentation.stack.length, menu: !!document.querySelector('.menu'), on: !!document.querySelector('#sideMore.on'), liste: !side.hidden }; window.__katalog.showBean('presentation'); }));
+    await q.evaluate(() => AD.splitview.show('secondary', () => { window.__s17 = { stack: AD.presentation.stack.length, menu: !!document.querySelector('.menu'), on: !!document.querySelector('#sideMore.on'), liste: !side.hidden }; window.__katalog.showBean('presentation'); }));
     await navFertig(q); await q.waitForTimeout(600);
   });
   n = await qz();
@@ -578,14 +597,14 @@ export async function presentation(pw, { out } = {}) {
   for (const [was, oeffne] of [['Sprechblase', async () => { await q.tap('#adLeiste [data-command="more"]'); await q.waitForTimeout(450); await q.tap('.menu .mi.red'); await q.waitForTimeout(450); }],
     ['Menü', async () => { await q.tap('#adLeiste [data-command="more"]'); await q.waitForTimeout(450); }]]) {
     if (was === 'Menü') {
-      await t.schritt(q, 'S-17 wieder zur Bean', async () => { await q.evaluate(() => AD.navPush(() => window.__katalog.showBean('presentation'))); await navFertig(q); await q.waitForTimeout(600); });
+      await t.schritt(q, 'S-17 wieder zur Bean', async () => { await q.evaluate(() => AD.splitview.show('secondary', () => window.__katalog.showBean('presentation'))); await navFertig(q); await q.waitForTimeout(600); });
     }
     await t.schritt(q, `S-17 ${was} öffnen`, oeffne);
     n = await qz();
     fall('S-17', `${was} liegt auf dem Stapel (${JSON.stringify(n)})`, n.stack >= 1 && (was === 'Menü' ? n.menu : n.pop));
     await t.schritt(q, `S-17 navPop mit ${was}`, async () => {
       await q.evaluate(() => { window.__s17 = null; const off = AD.presentation.on('change', ({ stack }) => { if (!stack.length && !window.__s17) { window.__s17 = { menu: !!document.querySelector('.menu'), pop: !!document.querySelector('.pop'),
-        on: !!document.querySelector('#adLeiste .on'), liste: !side.hidden }; off(); } }); AD.navPop(); });
+        on: !!document.querySelector('#adLeiste .on'), liste: !side.hidden }; off(); } }); AD.splitview.show('primary'); });
       await navFertig(q); await q.waitForTimeout(700);
     });
     n = await qz();
@@ -594,7 +613,7 @@ export async function presentation(pw, { out } = {}) {
     await q.evaluate(() => [...AD.presentation.stack].reverse().forEach(h => AD.presentation.dismiss(h)));
   }
   // APD-151/M-1 bis M-15 am Fenster des Stapels (iPhone hoch): ‚Mehr › Bearbeiten‘, Fenster ersetzen mit ‚Anderes Fenster öffnen‘ (M-13)
-  await t.schritt(q, 'APD-151 zur Bean', async () => { await q.evaluate(() => AD.navPush(() => window.__katalog.showBean('presentation'))); await navFertig(q); await q.waitForTimeout(600); });
+  await t.schritt(q, 'APD-151 zur Bean', async () => { await q.evaluate(() => AD.splitview.show('secondary', () => window.__katalog.showBean('presentation'))); await navFertig(q); await q.waitForTimeout(600); });
   { const bearbeiten = async () => { await q.tap('#adLeiste [data-command="more"]'); await q.waitForTimeout(450); await q.tap('.menu .mi:first-of-type'); };
     for (const x of await checkSheet(q, { open: bearbeiten, change: () => q.fill('#adTitel', 'Rom und Florenz'), field: '#adTitel', replace: () => q.tap('#adAnderes'), where: 'iPhone hoch · Bearbeiten' }))
       t.fehler('APD-151', x);
