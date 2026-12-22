@@ -21,6 +21,21 @@ Alle in Chromium und WebKit, in der Wegwerfkopie (Arbeitsstand über Fassung 5.1
 - `schnittstelle-regeln` (nur Chromium) mit APD-149/S-101, Teil Hinweisleiste: rot gegen den Stand davor, danach grün. `doku-regeln` mit den Textstellen grün.
 - **Noch offen:** voller Prüflauf, er läuft mit `emojibar`.
 
+## Fragen 1 und 2 (liegen beim Nutzer, 0061 fragt)
+
+Bilder vorher und nachher: `arbeit/APD-149 0064 Muster Hinweisleiste.html` (erfundene Daten). Der Vorschlag ist gebaut, je ein eigener Commit, einzeln zurücknehmbar mit `git revert` (ausprobiert):
+
+- **Frage 1** (`3191f13`): Ab AX1 rollt die Hinweisleiste mit. Bei Nein entfällt auch der Satz für Designrichtlinie 7 im Textentwurf.
+- **Frage 2** (`a03e7f0`): ‚gelöscht‘ sieht genau aus wie ‚gesperrt‘. Ohne diesen Commit gleicht der Hinweis bei normaler Schrift in Lage und Farbe dem alten Stand (gemessen in 4 Ansichten, hell und dunkel, Chromium). Ab AX1 weicht er etwas ab, weil das Symbol 20 px groß bleibt, statt mitzuwachsen.
+
+## Prüfläufe
+
+- Voller Prüflauf Paket 4 (enthält die Hinweisleiste), Chromium: 1 Lauf rot, `bean-katalog` mit APD-149/S-41 (`quicklook`). **Kein Fehler dieses Baus:** Mit dem Stand der Basis `vorbereitung-5.17.0` kommen dieselben 6 Meldungen. Die Prüfung sucht `size: …` und trifft auch `font-size: 20pt` im Druckstil. Das Seitenmaß im PDF stimmt.
+- WebKit für Paket 4 läuft, danach dieser Zweig in beiden Browsern.
+
 ## Als Nächstes
 
-- `emojibar` braucht `textview` aus `bau-0063-stufe4`. Am 22.12.2026 beim Bau der Hinweisleiste noch nicht da, deshalb zuerst Paket 4 auf `bau-0064-pakete`.
+- **`emojibar` ist vorbereitet, aber nicht eingebaut:** Es fehlt `textview` aus Sitzung 0063 (`bau-0063-stufe4`). Der Bau liegt als zwei Patches daneben (`… 0064 emojibar AppDesign.patch`, `… emojibar ReiseLogBuch.patch`, mit `git apply` auf diesen Zweig). Danach entfallen die Patch-Dateien.
+- Im Patch für das Reiselogbuch stehen drei Platzhalter `TV_COMMENT`, `TV_FOOD` und `TV_FAZIT`. Dort kommt die `textview`-Bean des jeweiligen Felds hin. Genutzt wird nur `insertSymbol(symbol)`.
+- Vorab geprüft mit einem Ersatz für `textview`, nur in der Wegwerfkopie: APD-149/S-90 bis APD-149/S-95 grün in Chromium und WebKit, Gegenprobe `katalog:smileyfrist` rot (Chromium). Mit dem echten `textview` läuft alles noch einmal.
+- Danach der volle Prüflauf.
