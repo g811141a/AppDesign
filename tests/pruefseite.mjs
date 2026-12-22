@@ -13,7 +13,7 @@
 //                                           bis Q-10) ‚menue‘ (ablaufMenue), ‚sprechblase‘ (ablaufSprechblase) und ‚fenster‘ (ablaufFenster);
 //                                           seit 4.69.0 (APD-135/B-3.3 Schritt 2, Testfall-Liste arbeit/0149 APD-135 B-3.3 Schritt 2 Vorschlag.md
 //                                           APD-135/F-1 bis F-10) ‚felder‘ (ablaufFelder);
-//                                           seit 5.6.0 (APD-142/Q-9, AD-Bean searchfield) ‚suche‘ (ablaufSuche);
+//                                           seit 5.6.0 (APD-142/Q-9, AD-Bean searchfield) ‚suche‘ (ablaufSuche, seit 5.18.0 ablaufListeTreffer, APD-166/T-1 bis T-3);
 //                                           seit 5.10.0 (APD-142/T-10, AD-Bean scrollanchor) im Teil ‚werte‘ zusätzlich die Vorlage am iPad drehen (vorlageDrehen)
 //                                           seit 5.11.0 (APD-142/T-35, AD-Beans storage und backup) im Teil ‚werte‘ zusätzlich Backup der Vorlage (vorlageBackup)
 // Gegenprobe (lauf.mjs --gegenprobe pruefseite): PRUEF_GEGENPROBE=pruefseite:<fall> schleust den Fehler eines Bausteins per Textersetzung in
@@ -166,14 +166,14 @@ fenster: {
 // B-3.3 Schritt 2 (APD-135/F-9, seit 4.69.0): je Baustein ein Fehler, den bis Reiselogbuch 3.58.1 nur die Prüfungen der App mit Feldern fanden
 // (regeln-ablauf, ablauf-feld-cursor, ablauf-bedienung; die Nachweis-Tabelle kommt mit dem Streichen in der App). zeichen = die Meldung der Prüffunktion.
 felder: {
-  keinX: fall('ⓧ', 'ⓧ erscheint nicht (Schaltfläche ohne Klasse fclear)', [["fxBtn.className = 'fclear';", "fxBtn.className = 'fclear-aus';"]], /R-5\.6 #f(Title|Text): kein ⓧ/),
+  keinX: fall('ⓧ', 'ⓧ erscheint nicht (Schaltfläche ohne Klasse ad-field-clear)', [["fxBtn.className = 'ad-field-clear';", "fxBtn.className = 'ad-field-clear-aus';"]], /R-5\.6 #f(Title|Text): kein ⓧ/),
   cursorVorn: fall('Cursor', 'Cursor bleibt beim Aktivieren an der angetippten Stelle (nicht am Ende)',
     [["const ceEnde = f => { try { const n = f.value.length;", "const ceEnde = f => { return; try { const n = f.value.length;"]], /R-5\.11 APD-126\/B-[13] /),
   ohneInvalid: fall('Feldfehler', 'fehlerhaftes Feld ohne aria-invalid', [["if (text) f.setAttribute('aria-invalid', 'true'); else f.removeAttribute('aria-invalid');",
     "f.removeAttribute('aria-invalid');"]], /R-5\.3 fehlerhaftes Feld ohne aria-invalid/),
-  kleinAmAnfang: fall('Großschreibung', 'kein Großbuchstabe am Zeilenanfang', [["dlg.addEventListener('beforeinput', capBefore);\ndlg.addEventListener('input', autoCapital);", ""]],
+  kleinAmAnfang: fall('Großschreibung', 'kein Großbuchstabe am Zeilenanfang', [["dlg.addEventListener('beforeinput', capBefore);\n      dlg.addEventListener('input', autoCapital);", ""]],
     /R-5\.2 Großbuchstaben fehlen/),
-  enterBleibt: fall('Eingabetaste', 'Eingabetaste schließt die Tastatur im einzeiligen Feld nicht', [["  e.preventDefault();\n  e.target.blur();\n});", "});"]],
+  enterBleibt: fall('Eingabetaste', 'Eingabetaste schließt die Tastatur im einzeiligen Feld nicht', [["        e.preventDefault();\n        e.target.blur();\n      });", "      });"]],
     /R-5\.5 #fTitle: Eingabetaste schließt/),
   doppelLeer: fall('Leerzeichen', 'doppelte Leerzeichen beim Tippen', [["if (blank(f.value.charAt(f.selectionStart - 1)) || blank(f.value.charAt(f.selectionEnd))) e.preventDefault();", ""]],
     /R-5\.2 doppelte Leerzeichen/),
@@ -189,10 +189,22 @@ suche: {
   setHtml: fall('Neuaufbau', 'setHtml ersetzt das Feld mit dem Fokus (Suchfeld)',
     [["  if (!f?.matches?.('input, textarea') || !el.contains(f) || !f.id || !tpl.content.getElementById(f.id)) {", '  if (true) {']],
     /R-2\.3 .*beim Tippen .*wird das Suchfeld ersetzt/),
+  // seit 5.18.0 (APD-166): Fehler in der Vorlage statt in ui.js (vorlage: […]) – der Filter bis 5.17.0 über Titel und alle Unterpunkte zusammen
+  alterFilter: { ...fall('Liste', 'die Liste der Vorlage filtert über Titel und alle Unterpunkte zusammen (0 Treffer)', [], /R-2\.3 APD-166\/T-1 /),
+    vorlage: [['all.filter(e => treffer(e) > 0)', "all.filter(e => AD.findsAll([e.title, ...Object.values(e.sub).map(s => s.text)].join('\\n'), words))"]] },
 } };
 const gpFall = () => (process.env.PRUEF_GEGENPROBE || '').match(/^pruefseite:(.+)$/)?.[1] || null;
 const gpSuche = name => name && Object.values(GEGENPROBEN_PRUEFSEITE).map(t => t[name]).find(Boolean);
 const gegenFehlt = [];
+// Text der Vorlage, seit 5.18.0 (APD-166) mit dem Fehler einer Gegenprobe (vorlage: […]); die Stelle muss genau einmal vorkommen
+function vorlageText(fehler) {
+  let t = lies(VORLAGE); const g = gpSuche(fehler);
+  for (const [alt, neu] of g?.vorlage || []) {
+    if (t.split(alt).length !== 2) { gegenFehlt.push(`${g.baustein}: Stelle ${alt.slice(0, 60)} ${t.split(alt).length - 1}-mal in der Vorlage`); continue; }
+    t = t.replace(alt, () => neu);
+  }
+  return t;
+}
 
 // ui.js mit eingeschleustem Fehler; eine Stelle, die nicht genau einmal vorkommt, wird gemeldet (die Gegenprobe wäre sonst wertlos).
 function uiText(fehler) {
@@ -224,7 +236,7 @@ export function mindestseiteHtml(vorlage = lies(VORLAGE)) {
 async function bereite(p, fehler, seite) {
   await p.route(u => u.href.startsWith(URSPRUNG), r => {
     const u = new URL(r.request().url());
-    if (u.pathname === '/vorlage/index.html') return r.fulfill({ contentType: 'text/html; charset=utf-8', body: lies(VORLAGE) });
+    if (u.pathname === '/vorlage/index.html') return r.fulfill({ contentType: 'text/html; charset=utf-8', body: vorlageText(fehler) });
     if (u.pathname === '/vorlage/mindestseite.html') return r.fulfill({ contentType: 'text/html; charset=utf-8', body: seite });
     if (u.pathname.endsWith('/ui.js')) return r.fulfill({ contentType: 'text/javascript; charset=utf-8', body: uiText(fehler) });
     if (u.pathname.endsWith('/design.css')) return r.fulfill({ contentType: 'text/css; charset=utf-8', body: lies(path.join(basis, 'design.css')) });
@@ -1202,8 +1214,33 @@ export async function ablaufSuche(t, b) {
   }
 }
 
+// APD-166 (seit 5.18.0, R-2.3): ‚Suche in allen‘ der Vorlage zeigt nur Einträge mit mindestens einem Treffer; ‚N von M Einträgen‘ zählt dieselben
+//   APD-166/T-1 Wörter in verschiedenen Unterpunkten → Eintrag fehlt · APD-166/T-2 Wort nur im Titel → fehlt · APD-166/T-3 Wort in einem Unterpunkt → ‚N Treffer‘, N ≥ 1
+export async function ablaufListeTreffer(t, b) {
+  const daten = datenEintraege([{ id: 'a', title: 'Nur im Titel Darwin', n: 2 }, { id: 'b', title: 'Verteilt', n: 2, text: i => i % 2 ? 'Hafen am Morgen' : 'Sydney am Abend' },
+    { id: 'c', title: 'Zusammen', n: 3, text: i => i === 2 ? 'Hafen von Sydney, Hafen bei Nacht' : `Text ${i}` }]);
+  for (const ansicht of ['iPad quer', 'iPhone hoch']) {
+    const p = await t.seite(b, ansicht, { theme: 'light' }), phone = ansicht.startsWith('iPhone');
+    p.setDefaultTimeout(8000);
+    try {
+      await vorlageStart(p, daten, phone ? null : 'c');
+      await sucheAuf(p, '#sideMore');
+      await bis(p, `!!document.querySelector('#lsearch') && ${RUHE}`, 'Suche in allen offen');
+      const suche = async (nr, was, term, soll) => {
+        await t.schritt(p, `Suche in allen: ${was} (APD-166/T-${nr})`, async () => { await p.locator('#lsearch').fill(term); await p.waitForTimeout(400); });
+        t.ist(`APD-166/T-${nr} ${was}`, await p.evaluate(() => ({ kopf: document.querySelector('#side .side-head small').textContent,
+          liste: [...document.querySelectorAll('#side .side-row')].map(r => `${r.querySelector('b').textContent}: ${r.querySelector('.hits')?.textContent}`) })), soll, 'R-2.3');
+      };
+      await suche(1, 'Wörter in verschiedenen Unterpunkten – Eintrag fehlt', 'Hafen Sydney', { kopf: '1 von 3 Einträgen', liste: ['Zusammen: 3 Treffer'] });
+      await suche(2, 'Wort nur im Titel – Eintrag fehlt', 'Darwin', { kopf: '0 von 3 Einträgen', liste: [] });
+      await suche(3, 'Wort in einem Unterpunkt – Eintrag mit Trefferzahl', 'Nacht', { kopf: '1 von 3 Einträgen', liste: ['Zusammen: 1 Treffer'] });
+    } catch (e) { t.fehler('', `APD-166 Ablauf bricht ab: ${e.message.split('\n')[0]}`); }
+    await p.close();
+  }
+}
+
 const ABLAEUFE = { messung: ablaufMessung, 'titel-blase': ablaufTitelBlase, 'titel-oben': ablaufTitelOben, 'schicht-oben': ablaufSchichtOben, grossanzeige: ablaufGrossanzeige,
-  menue: ablaufMenue, sprechblase: ablaufSprechblase, fenster: ablaufFenster, felder: ablaufFelder, suche: ablaufSuche };
+  menue: ablaufMenue, sprechblase: ablaufSprechblase, fenster: ablaufFenster, felder: ablaufFelder, suche: async (t, b) => { await ablaufSuche(t, b); await ablaufListeTreffer(t, b); } };
 
 export async function pruefseite(pw, { out, teil = process.env.PRUEF_TEIL || 'werte' } = {}) {
   const t = pruefung('bausteine-pruefseite', pw, { hig: createCheck(), out });

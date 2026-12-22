@@ -692,7 +692,7 @@ export function measurePage([skip, sources, frameCheck]) {
   // R-3.2 Schaltflächen und Suchfelder schweben (außer innerhalb von Kapseln, Menüs, Listen und als Link; seit 4.50.0 die getönte Schaltfläche des leeren
   // Zustands – wie Apple ohne Schatten, 15.23)
   document.querySelectorAll('button, .ad-searchfield-input').forEach(e => {
-    if (!vis(e) || !onTop(e) || e.closest('.grp, .ad-searchfield-navigator, .ad-segmentedcontrol, .menu, .pop .btns, #side .side-row, .irow, .fab, .ad-searchfield-status, .chips') || e.matches('.link, .mi, .side-row, .irow, .ad-searchfield-clear, .fclear, .fazit-box, [data-day], .leer-knopf')) return;
+    if (!vis(e) || !onTop(e) || e.closest('.grp, .ad-searchfield-navigator, .ad-segmentedcontrol, .menu, .pop .btns, #side .side-row, .irow, .fab, .ad-searchfield-status, .chips') || e.matches('.link, .mi, .side-row, .irow, .ad-searchfield-clear, .ad-field-clear, .fazit-box, [data-day], .leer-knopf')) return;
     if (cs(e).boxShadow === 'none') R('R-3.2', `Schaltfläche ohne Schatten (schwebt nicht): ‚${label(e)}‘`);
   });
   // R-10.1 Keine englischen Systemtexte
@@ -914,7 +914,7 @@ export function measurePage([skip, sources, frameCheck]) {
     for (let x = e.parentElement; x && x !== document.documentElement; x = x.parentElement) { const c = cs(x);
       if (/hidden|auto|scroll|clip/.test(c.overflowX + c.overflowY)) { const a = x.getBoundingClientRect(); r = { l: Math.max(r.l, a.left), t: Math.max(r.t, a.top), rr: Math.min(r.rr, a.right), bb: Math.min(r.bb, a.bottom) }; } }
     return r; };
-  const knoepfe = [...document.querySelectorAll('button')].filter(b => vis(b) && onTop(b) && !b.matches('.fclear') && +cs(b).opacity > 0 && !b.closest('#printout'));
+  const knoepfe = [...document.querySelectorAll('button')].filter(b => vis(b) && onTop(b) && !b.matches('.ad-field-clear') && +cs(b).opacity > 0 && !b.closest('#printout'));
   const kb = knoepfe.map(b => b.getBoundingClientRect());
   for (let i = 0; i < knoepfe.length; i++) for (let j = i + 1; j < knoepfe.length; j++) {
     const a = kb[i], b = kb[j];
