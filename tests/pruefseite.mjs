@@ -111,6 +111,9 @@ messung: {
   // APD-136/Y-3: Mehr kommt aus commands.toolbar – der Tipp auf Mehr selbst (X-1) läuft über das Loch der Sperrschicht (AD-Bean presentation), nicht über sie
   lochLoslassen: fall('Sperrschicht', 'im Loch der Sperrschicht (Kopfzeile des Menüs) schließt das Loslassen nicht (nur der Klick)',
     [["    klickVerschlucken(e.clientX, e.clientY);\n    remove(t.h, 'user', { restoreFocus: true });\n", '']], /APD-118\/X-1 Tipp bei y \d+ ohne Klick über #mainMore schließt das Menü nicht/),
+  // seit 5.16.1 (APD-118/X-10): kommt der Klick auf die andere Schaltfläche der Kopfzeile nicht an, schließt das Menü von selbst
+  otherButton: fall('Sperrschicht', 'Tipp ohne Klick auf eine andere Schaltfläche der Kopfzeile lässt das Menü offen',
+    [['if (t.other) { setTimeout(closeWithoutClick, BAR_CLICK_WAIT_MS, t.h); return; }', 'if (t.other) return;']], /APD-118\/X-10 Mehr offen, Tipp bei y \d+ ohne Klick auf #\w+: das Menü bleibt offen/),
 },
 grossanzeige: {
   ohneAusloesen: fall('Großanzeige', 'Loslassen über einer Schaltfläche löst sie nicht aus',
