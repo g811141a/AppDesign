@@ -630,10 +630,6 @@ html.phone .ad-notice-content { align-items: flex-start; }
 html.phone .ad-notice-text { flex: 1 1 calc(100% - 38px); }
 html.phone .ad-notice.bar .ad-notice-buttons { margin-left: 38px; max-width: calc(100% - 38px); }
 html.phone .ad-notice-close { align-self: center; }
-/* ‚gelöscht‘ wie bis 5.18.0: Symbol 20 px, der Text braucht 14em neben der Schaltfläche, am iPhone steht sie ganz links */
-.ad-recentlydeleted-notice .ad-notice-icon svg { width: 20px; height: 20px; }
-.ad-recentlydeleted-notice .ad-notice-text { flex: 1 1 14em; }
-html.phone .ad-recentlydeleted-notice.bar .ad-notice-buttons { margin-left: 0; max-width: 100%; }
 /* R-7.10 (seit 4.71.0, RLB-126): AD-Bean recentlydeleted – Kachel ‚Zuletzt gelöscht‘ als letzte der Liste (Papierkorb blau, Anzahl grau rechts), Hinweis
    zur Frist (macht die Seitenleiste nicht breiter), Restzeit in der Kachel; der Hinweis über der Vorschau mit ‚Wiederherstellen‘ ist die Hinweisleiste der AD-Bean notice (seit 5.19.0). */
 #side .side-row.ad-recentlydeleted-entry { margin-top: 18px; }
