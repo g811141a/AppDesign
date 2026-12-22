@@ -2,6 +2,8 @@
 
 **Stand 22.12.2026** · gesammelt aus den fünf Vorlagen der Sitzungen 0057 bis 0059 und dem Umbau in 0060, in 0061 nachgetragen. Veröffentlicht ist davon nichts. Mit ‚etwa‘ sind Schätzungen gemeint.
 
+**Entschieden am 22.12.2026** (Nutzer, Sitzung AppDesign 0061, im Fenster ‚Alle Empfehlungen‘): 1 ja · 2 a · 3 ja · 4 a · 5 a · 6 a · 7 a · 8 ja · 9 ja · 10 a · 11 a · 12 a · 13 a · 14 a · 15 a · 16 a. Das umfasst das Ja zu Bau und Veröffentlichung von 5.16.1 mit 3.73.1 (sofort) und von 5.17.0 mit 3.74.0 (nach dem Usertest von 5.16.1) und den Wortlaut in Abschnitt 5.
+
 ## 1. Zuerst: Das Betragsfeld speichert falsche Beträge
 
 **Was passiert:** Du änderst einen Betrag vorn oder in der Mitte. Ziffern gehen verloren, und der falsche Betrag wird ohne Meldung gespeichert. Es betrifft die Gesamtausgaben und den Preis des Quartiers, auf iPad und iPhone.
