@@ -1,0 +1,135 @@
+ 1 DOMContentLoaded document bubble | () => { if (navigator.onLine === false) update('unsatisfied'); else ask('?'); }
+ 1 beforeinput document capture | e => { const f = e.target; if (e.inputType !== 'insertText' || e.data !== ' ' || !f.matche
+ 1 blur document capture | e => { if (neuFokus) e.stopImmediatePropagation(); }
+ 1 click window capture | () => setTimeout(() => { ceZeiger = null; })
+ 2 click window capture | e => { if (e.target !== ceFeld || performance.now() > ceBis) return; setTimeout(() => { if
+ 3 click window capture | e => { if (performance.now() < clickLockUntil) { clickLockUntil = 0; e.preventDefault(); e
+ 4 click window capture | e => { if (titelHaltKlick) { titelHaltKlick = false; e.preventDefault(); e.stopImmediatePr
+ 5 click document bubble | e => { const start = titelTipp; titelTipp = null; if (start === null || performance.now() 
+ 6 click window capture | e => { const w = beruehrWeg; beruehrWeg = null; if (w && performance.now() < w.bis && w.el
+ 7 click window capture | e => { if (largeContentClick || performance.now() >= clickLockUntil) return; clickLockUnti
+ 8 click window capture | e => { if (navSperre.take()) { e.preventDefault(); e.stopPropagation(); } }
+ 9 click window capture | e => { if (blattSperre.take()) { e.preventDefault(); e.stopPropagation(); } }
+10 click window capture | e => { const g = scrolled; scrolled = null; if (!g || performance.now() - g.t > 1000 || g.
+11 click document bubble | e => { if (e.target.closest?.('#hintBackup')) bean.create('#hintBackup'); }
+12 click document bubble | e => { const b = e.target.closest?.('.ad-recentlydeleted-entry, .ad-recentlydeleted-back, 
+13 click window capture | e => { if (sperre.take()) { e.preventDefault(); e.stopImmediatePropagation(); } }
+ 1 contextmenu window capture | e => { if (document.documentElement.classList.contains('ts-ax') && e.target.closest?.(item
+ 1 focus document capture | e => { if (neuFokus) e.stopImmediatePropagation(); }
+ 1 focusin document bubble | function fxZeigen() { const f = document.activeElement; if (fxRueck && fxRueck.feld !== f 
+ 2 focusin document bubble | e => { ro.disconnect(); if (e.target.matches?.(FX)) ro.observe(e.target, { box: 'border-bo
+ 3 focusin window capture | e => { const f = e.target; if (!f.matches?.(CE)) return; const jetzt = performance.now(), 
+ 4 focusin document capture | e => { if (neuFokus) e.stopImmediatePropagation(); }
+ 5 focusin document capture | e => { const f = e.target; if (!f.matches?.(FELD) || !kbOffen() && performance.now() - tou
+ 1 focusout document bubble | () => setTimeout(() => { if (!fxTippt) fxZeigen(); }, 0)
+ 2 focusout window capture | e => { if (e.target === ceFeld) { ceFeld = null; ceBis = 0; } }
+ 3 focusout document capture | e => { if (neuFokus) e.stopImmediatePropagation(); }
+ 4 focusout window capture | () => { if (!neuFokus) fieldHold = null; }
+ 1 input document bubble | e => { if (fxRueck && e.target === fxRueck.feld && e.target.value !== '') fxRueck = null; 
+ 2 input document bubble | e => { if (e.target.tagName === 'TEXTAREA') autoGrow(e.target); }
+ 3 input document bubble | e => { const f = e.target; if (f.tagName !== 'TEXTAREA' || !kbOffen() || document.activeEl
+ 1 keydown window capture | e => { if (e.key === 'Tab') ceTab = performance.now(); }
+ 2 keydown window capture | e => { if (BEWEG_TASTEN.test(e.key) && !(e.key === ' ' && e.target.matches?.('input, texta
+ 3 keydown document capture | e => { const h = tastenStapel.at(-1); if (h && !e.defaultPrevented) h(e); }
+ 4 keydown window capture | () => { titelHaltKlick = false; }
+ 5 keydown window capture | () => { beruehrWeg = null; }
+ 6 keydown window capture | e => { if (!press || !istAbbruch(e)) return; if (press.open) verbrauchen(e); hide(); click
+ 7 keydown document bubble | e => { if (e.key !== 'Enter' || e.isComposing || e.defaultPrevented || !e.target.matches?.
+ 8 keydown document bubble | e => { if (e.defaultPrevented || tastenStapel.length) return; const d = msg.open ? msg : d
+ 9 keydown window capture | release() { bis = 0; }
+10 keydown document bubble | e => { if (!e.metaKey || e.altKey || e.ctrlKey || e.key?.toLowerCase() !== 'f' || !sucheAp
+11 keydown document bubble | e => { if (e.key !== 'Escape' || e.defaultPrevented || !navApp || dlg.open || msg.open || 
+12 keydown window capture | release() { bis = 0; }
+13 keydown window capture | release() { bis = 0; }
+14 keydown document capture | e => { if (!offen || warten || !istAbbruch(e) || e.defaultPrevented || tastenStapel.length
+ 1 mousedown window capture | () => { if (!dlg.open && !msg.open) holdTop = null; }
+ 2 mousedown window capture | e => { if (performance.now() < clickLockUntil) e.preventDefault(); }
+ 1 mouseup window capture | e => { if (e.target === ceFeld && performance.now() <= ceBis) setTimeout(() => ceFeld && c
+ 1 offline window bubble | () => { blockedSeq = seq; update('unsatisfied'); }
+ 1 online window bubble | () => { if (navigator.serviceWorker?.controller) ask('pruefe'); else update('satisfied'); 
+ 1 orientationchange window bubble | () => { requestAnimationFrame(() => requestAnimationFrame(placeFloating)); setTimeout(plac
+ 1 paste document capture | e => { const f = e.target, t = e.clipboardData?.getData('text/plain'); if (t == null || !f
+ 1 pointercancel window capture | e => { pressEnd(); if (e.type === 'pointercancel') clickLockUntil = 0; }
+ 2 pointercancel window capture | () => { titelHaltKlick = false; }
+ 3 pointercancel window capture | () => beruehrAbbruch()
+ 4 pointercancel window capture | () => { if (beruehrWeg?.bis === Infinity) beruehrWeg.bis = performance.now() + 400; }
+ 5 pointercancel window capture | function release(e) { if (!press) return; clearTimeout(press.timer); if (!press.open) { pr
+ 6 pointercancel window capture | e => { const a = navStart; if (!a || a.id !== e.pointerId) return; navStart = null; if (t 
+ 7 pointercancel window capture | e => navLoslassen(e, true)
+ 8 pointercancel window capture | e => blattLos(e, true)
+ 9 pointercancel window capture | () => { lochTipp = null; }
+10 pointercancel window capture | e => los(e, true)
+ 1 pointerdown window capture | e => { ceZeiger = { ziel: e.target, t: performance.now() }; }
+ 2 pointerdown window capture | () => document.documentElement.classList.remove('tastatur')
+ 3 pointerdown window capture | e => { pressEnd(); if (bubble) { if (bubble.el.isConnected) { hide(); clickLockUntil = per
+ 4 pointerdown window capture | e => { titelHaltKlick = !!titelRollt; titelRollHalt(); titelTipp = e.isPrimary && e.button
+ 5 pointerdown window capture | e => { beruehrAus(true); beruehrWeg = null; if (!e.isPrimary || e.button > 0) return; cons
+ 6 pointerdown window capture | e => { hide(); const k = e.target.closest?.(items); if (!k || !e.isPrimary || e.button > 0
+ 7 pointerdown window capture | e => { if (!e.isPrimary) return; navSperre.release(); navStart = { x: e.clientX, y: e.clie
+ 8 pointerdown window capture | e => { const k = navCandidate(e); navZug = k && { ...k, x0: e.clientX, y0: e.clientY, t0: 
+ 9 pointerdown window capture | e => { if (e.isPrimary) blattSperre.release(); }
+10 pointerdown window capture | e => { scrolled = null; fieldHold = null; if (e.pointerType !== 'touch') tap = { y: e.clie
+11 pointerdown window capture | e => { lochTipp = null; const h = stack.find(o => o.kind === 'menu' && !o.legacy && o.laye
+12 pointerdown window capture | e => { if (!e.isPrimary) { if (z?.aktiv) los(e, true, true); return; } // zweiter Finger =
+ 1 pointermove window capture | e => { if (press && Math.hypot(e.clientX - press.x0, e.clientY - press.y0) > LANG_WEG) pre
+ 2 pointermove window capture | e => { if (beruehr && Math.hypot(e.clientX - beruehr.x0, e.clientY - beruehr.y0) > allowab
+ 3 pointermove window capture | e => { if (!press) return; if (!press.open) { if (Math.hypot(e.clientX - press.x0, e.clien
+ 4 pointermove window capture | e => { if (navWeit(navStart, e)) navSperre.begin(); }
+ 5 pointermove window capture | e => { const z = navZug; if (!z || e.pointerId !== z.id) return; const dx = e.clientX - z.
+ 6 pointermove window bubble | e => { const z = blattZug; if (!z || e.pointerId !== z.id) return; // seit 4.32.2 (APD-73,
+ 7 pointermove window capture | e => { if (!z || e.pointerId !== z.id) return; const dx = e.clientX - z.x0, dy = e.clientY
+ 1 pointerup document capture | () => setTimeout(() => { fxTippt = false; }, 400)
+ 2 pointerup window capture | e => { if (e.target === ceFeld && performance.now() <= ceBis) setTimeout(() => ceFeld && c
+ 3 pointerup window capture | e => { pressEnd(); if (e.type === 'pointercancel') clickLockUntil = 0; }
+ 4 pointerup window capture | () => beruehrAus()
+ 5 pointerup window capture | () => { if (beruehrWeg?.bis === Infinity) beruehrWeg.bis = performance.now() + 400; }
+ 6 pointerup window capture | function release(e) { if (!press) return; clearTimeout(press.timer); if (!press.open) { pr
+ 7 pointerup window capture | e => { const a = navStart; if (!a || a.id !== e.pointerId) return; navStart = null; if (t 
+ 8 pointerup window capture | e => navLoslassen(e, false)
+ 9 pointerup window capture | e => blattLos(e, false)
+10 pointerup window capture | e => { const t = lochTipp; lochTipp = null; if (!t || t.id !== e.pointerId || !t.h.open ||
+11 pointerup window capture | e => los(e, false)
+ 1 resize window bubble | () => { if (randOben()) placeDialogs(); drehRestWeg(); }
+ 2 resize window bubble | () => requestAnimationFrame(fxZeigen)
+ 3 resize window bubble | function holdAlign() { if (!holdTop) return; if (performance.now() > holdUntil) { holdTop 
+ 4 resize window bubble | () => { requestAnimationFrame(() => requestAnimationFrame(placeFloating)); setTimeout(plac
+ 5 resize window bubble | () => { if (innerWidth !== width) hide(); width = innerWidth; }
+ 6 resize window bubble | () => requestAnimationFrame(placeToast)
+ 7 resize window bubble | function layout() { if (!dialog.open) return; const f = flaeche(); dialog.style.setPropert
+ 8 resize window bubble | () => requestAnimationFrame(updateFab)
+ 9 resize window bubble | function applyLayout() { document.documentElement.classList.toggle('phone', isPhone()); }
+10 resize window bubble | function updateBar() { const bar = document.querySelector('.pnav, .nb'); if (!bar) return;
+11 resize window bubble | () => { if (keepTurnedFrom(keepMeldW, keepMeldH)) keepTurnEnd = performance.now() + KEEP_T
+12 resize window bubble | function textUm() { document.documentElement.classList.toggle('ts-um', umSoll()); }
+13 resize window bubble | function navKlassen() { document.documentElement.classList.toggle('wischt', !!navApp && (i
+14 resize window bubble | () => { const z = navZug; if (z?.aktiv && keepTurnedFrom(z.breite, z.hoehe)) { // seit 5.1
+15 resize window bubble | () => { if (!dlg.open) return; document.documentElement.classList.add('blatt'); if (!blatt
+16 resize window bubble | () => placeDialogs({ turning: keepTurning() })
+17 resize window bubble | () => { const l = listEl(); if (!l?.clientHeight) return; topHold(l); followInView(l); con
+18 resize window bubble | () => { if (innerWidth === breiteVorher) return; // nur Drehen (neue Breite) – die Tastatu
+19 resize window bubble | () => { // R-8.1: Ist ein Menü oder eine Abfrage aus der Seitenleiste offen, bleibt sie in
+ 1 scroll window capture | e => { if (e.target === document || e.target === scrollView.el) fn(e); }
+ 2 scroll window capture | () => { pressEnd(); hide(); }
+ 3 scroll window capture | e => { if (beruehr && (e.target === document || e.target.contains?.(beruehr.el))) beruehrA
+ 4 scroll window capture | () => { if (press && !press.open) hide(); }
+ 5 scroll window capture | e => { if (e.target === document || e.target === scrollView.el) fn(e); }
+ 6 scroll window capture | e => { if (e.target === document || e.target === scrollView.el) fn(e); }
+ 7 scroll window capture | e => { if (e.target === document || e.target === scrollView.el) fn(e); }
+ 8 scroll window capture | e => { const c = e.target, h = fieldHold; if (h && c === h.c) { if (performance.now() > h.
+ 9 scroll window bubble | e => { if (scrollView.el && (e.target === document || e.target === window) && Math.max(0, 
+10 scroll window capture | e => { if (!offen || warten || z?.aktiv) return; const t = e.target; if (t === document ||
+ 1 selectionchange document bubble | () => { const f = document.activeElement; if (f === ceFeld && performance.now() <= ceBis &
+ 1 touchend window capture | e => { if (e.target === ceFeld && performance.now() <= ceBis) setTimeout(() => ceFeld && c
+ 2 touchend window capture | e => { if (!kbOffen() || e.changedTouches?.length !== 1 || !tap || performance.now() - tap
+ 1 touchmove window capture | e => { if (press?.open && e.cancelable) e.preventDefault(); }
+ 2 touchmove document bubble | e => { const a = document.activeElement; if (!a?.matches?.('.ad-searchfield-input') || e.t
+ 3 touchmove window capture | e => { if (navZug?.aktiv && e.cancelable) e.preventDefault(); }
+ 4 touchmove window capture | e => { if (z?.aktiv && e.cancelable) e.preventDefault(); }
+ 1 touchstart window capture | () => { if (!dlg.open && !msg.open) holdTop = null; }
+ 2 touchstart window capture | e => { touchedAt = performance.now(); scrolled = null; fieldHold = null; tap = { y: e.touc
+ 1 visibilitychange document bubble | () => { if (document.visibilityState === 'visible') ask('pruefe'); }
+ 2 visibilitychange document bubble | () => { if (!document.hidden) textStufe(); }
+ 3 visibilitychange document bubble | () => { if (document.visibilityState === 'visible') pruefe(); }
+ 4 visibilitychange document bubble | () => { if (document.visibilityState === 'visible') pruefe(); }
+ 1 wheel window capture | () => { if (!dlg.open && !msg.open) holdTop = null; }
+ 2 wheel window capture | () => { titelRollt = null; }
