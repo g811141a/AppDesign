@@ -49,11 +49,11 @@ Die Vorlagen wollten vieles in die Version mit Stufe 2 packen. Das wären vier T
 
 | Version | Inhalt | Wann |
 |---|---|---|
-| **5.16.1 mit Reiselogbuch 3.73.1** | Betragsfeld, Vorlage und Katalog aus Beans (mit Tipp am oberen Rand) | nach deinem Ja, 5.16.0 mit 3.73.0 ist seit 22.12.2026 veröffentlicht |
-| **5.17.0 mit 3.74.0** | Stufe 2 `quicklook`, Prüfstufe ‚Werkzeug‘ | nach deiner Rückmeldung zu P-144 |
+| **5.16.1 mit Reiselogbuch 3.73.1** | Betragsfeld, Vorlage und Katalog aus Beans (mit Tipp am oberen Rand) | nach deinem Ja, 5.16.0 mit 3.73.0 ist seit 22.12.2026 veröffentlicht, P-144 ist ok |
+| **5.17.0 mit 3.74.0** | Stufe 2 `quicklook`, Prüfstufe ‚Werkzeug‘ | nach 5.16.1 und deiner Rückmeldung zum Usertest davon |
 | danach | Stufe 3, `field`, Stufe 4, Stufe 5, übrige Pakete | je Version eine eigene Bau-Frage |
 
-Das kostet einen vollen Prüflauf mehr (zuletzt 100 bis 106 min). Dafür ist der Fehler früher weg.
+Das kostet einen vollen Prüflauf mehr (zuletzt rund 119 min). Dafür ist der Fehler früher weg.
 
 **Vor dem Bau von 5.16.1:** 5.16.0 bekam zuletzt noch eine Korrektur in `v5/ui.js` (Commit `bc09668`), die auf `vorarbeit-prio1` fehlt. Sie lässt sich in einem Versuch ohne Konflikt zusammenführen. X-8 und die Prüfungen zu Vorlage und Katalog liefen ohne sie.
 
@@ -66,7 +66,7 @@ Einzelheiten stehen in der genannten Vorlage im Ordner `arbeit/`. Bei jeder Frag
 1. **Soll ich Version 5.16.1 mit Reiselogbuch 3.73.1 erstellen (Betragsfeld, Vorlage und Katalog aus Beans; Prüflauf Stufe voll)?** Empfehlung: ja. Betragsfeld und Tipp am oberen Rand setze ich selbst um (drei Dateien), der Umbau ist schon fertig.
 2. **Vorprüfungen dafür:** a) voll: APD-142/T-41 und APD-142/T-42 rot gegen 3.73.0, danach diese und APD-118/X-8 grün in beiden Browsern, etwa 10 min **(Empfohlen)** · b) nur rot in einem Browser, etwa 3 min · c) keine.
 3. **Betragsfeld ins Backlog des Reiselogbuchs übernehmen, Priorität 1?** Empfehlung: ja.
-4. **Tipp am oberen Rand:** a) in 5.16.1 mitbeheben **(Empfohlen)**, ohne die Behebung bleibt der Prüflauf rot · b) Vorlage und Katalog zurückstellen, 5.16.1 nur mit dem Betragsfeld.
+4. **Tipp am oberen Rand:** a) in 5.16.1 mitbeheben und ins Backlog eintragen **(Empfohlen)**, ohne die Behebung bleibt der Prüflauf rot · b) Vorlage und Katalog zurückstellen, 5.16.1 nur mit dem Betragsfeld.
 
 **Version 5.17.0 mit 3.74.0** – `APD-149 Stufe 2 0057 Entscheidungsvorlage.md` und `APD-147 0059 Entscheidungsvorlage.md`
 
@@ -74,7 +74,7 @@ Einzelheiten stehen in der genannten Vorlage im Ordner `arbeit/`. Bei jeder Frag
 6. **Lage des PDF:** a) hoch als Standard, Reiselogbuch quer **(Empfohlen)** · b) alles hoch · c) alles quer.
 7. **Neue Prüfstufe ‚Werkzeug‘:** a) ja, spart bei etwa jeder fünften Version rund 100 min **(Empfohlen)** · b) grüne Ergebnisse über Versionen mitnehmen · c) nichts ändern.
 8. **Wortlaut für 5 a, 6 a und 7 a** (Abschnitt 5) freigeben? Empfehlung: ja.
-9. **Soll ich Version 5.17.0 mit 3.74.0 erstellen (Stufe 2 und Prüfstufe ‚Werkzeug‘; Prüflauf Stufe voll), nach deiner Rückmeldung zu P-144?** Empfehlung: ja. Ein Hilfsagent setzt sie um (rund 14 Dateien, 2 bis 3 Stunden), mit vollen Vorprüfungen (etwa 35 min).
+9. **Soll ich Version 5.17.0 mit 3.74.0 erstellen (Stufe 2 und Prüfstufe ‚Werkzeug‘; Prüflauf Stufe voll), nach deiner Rückmeldung zum Usertest von 5.16.1?** Empfehlung: ja. Ein Hilfsagent setzt sie um (rund 14 Dateien, 2 bis 3 Stunden), mit vollen Vorprüfungen (etwa 35 min).
 10. **4 statt 3 Läufe gleichzeitig:** a) beim nächsten vollen Prüflauf einmal versuchen **(Empfohlen)** · b) nein · c) sofort als Standard.
 
 **Danach** – `APD-142 0058 Entscheidungsvorlage.md`, `APD-136 0059 Entscheidungsvorlage.md`, `APD-135 0059 Entscheidungsvorlage.md`
