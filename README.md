@@ -18,11 +18,11 @@ Jede Komponente ist hier einmal beschrieben **und** einmal programmiert; alle Ap
 | `v5/schnittstelle.json` | Namen von `AD`, die eine App (Teil `app`) bzw. ihre Prüfungen (Teil `pruefungen`) nutzen (R-1.14) |
 | `v4/` | Fassung 4.71.1 (Hauptversion 4, bleibt so stehen) |
 | `fassung/X.Y.Z/` | feste, unveränderliche Fassung je Version seit 4.14.0: `design.css`, `ui.js`, `tests/`, seit 4.64.0 `schnittstelle.json` und `vorlage/index.html`, seit 4.14.1 auch Designrichtlinie und Zusammenarbeit dieser Version; Prüfsummen in `fassung/PRUEFSUMMEN` |
-| `werkzeug/veroeffentlichen.mjs` | Veröffentlichungs-Skript: `vorbereiten` (Versionen erhöhen, Fassung anlegen), `stufe` (Prüfstufe Text oder voll vorschlagen, seit 4.58.0), `los` (prüfen – mit `--stufe text` nur die Prüfungen der Stufe Text –, erst AppDesign, dann die App, Pages abwarten) |
+| `werkzeug/veroeffentlichen.mjs` | Veröffentlichungs-Skript: `vorbereiten` (Versionen erhöhen, Fassung anlegen), `stufe` (Prüfstufe Text, Werkzeug oder voll vorschlagen, seit 4.58.0, Werkzeug seit 5.17.0), `los` (prüfen – mit `--stufe text` bzw. `--stufe werkzeug` nur die Prüfungen dieser Stufe –, erst AppDesign, dann die App, Pages abwarten) |
 | `werkzeug/backlog.mjs` | Backlog-Köpfe aller vorhandenen Repos (seit 5.1.0, APD-158, Zusammenarbeit 2.4); `… backlog.mjs APD-n` gibt einen Eintrag ganz aus |
 | `werkzeug/messung.mjs` | Kontextstand der Sitzung, ‚⚠ Übergabe fällig‘ ab 500.000 Token (Zusammenarbeit 0 Nr. 13, 2.2) |
 | `werkzeug/lagebild.mjs` | Lagebild als `arbeit/Lagebild <Chatnummer>.md` mit ‚⚠ …‘ vor jeder Auffälligkeit (seit 5.10.0, APD-170, Zusammenarbeit 2.5) |
-| `werkzeug/pruefstufe.mjs` | Prüfstufe einer App-Version (APD-128, Zusammenarbeit 0 Nr. 2): erkennt ‚nur Texte‘ und wählt die Prüfungen der Stufe Text |
+| `werkzeug/pruefstufe.mjs` | Prüfstufe einer Version (APD-128, Zusammenarbeit 0 Nr. 2): erkennt ‚nur Texte‘ und wählt die Prüfungen der Stufe Text; seit 5.17.0 (APD-147/T-35 bis APD-147/T-41) Stufe Werkzeug mit den Prüfungen, deren Prüfdatei oder geladenes Modul sich geändert hat |
 | `apple-referenz/` | Vergleichsbilder aus Apple-Apps (private Inhalte verpixelt) |
 | `tests/` | Prüfungen des Regelkatalogs (`hig.mjs`, `ablauf.mjs` u. a.), werden von den Prüfskripten jeder App eingebunden |
 | `vorlage/index.html` | Startpunkt für eine neue App und Prüfseite der Bausteine: eine kleine neutrale App ‚Neue App‘ (Einträge mit Unterpunkten), gebaut wie das Reiselogbuch, nur mit `AD.<Name>` aus `v5/schnittstelle.json`; liegt seit 4.64.0 auch in der festen Fassung (`tests/pruefseite.mjs`) |
