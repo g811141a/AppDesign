@@ -168,10 +168,10 @@ const bar = AD.createNavigationbar(app, { backTitle: 'AD-Beans' });
 // Spalten – AD-Bean splitview (seit 5.18.0, APD-149 Stufe 3): renderList zeichnet die Liste, renderContent die Seite der Bean
 function render() { drawn = ''; AD.splitview.render(); }
 // Baut die Bean selbst neu auf (Fenster schmaler, große Schrift), bleibt die Seite stehen: Sie sieht dabei gleich aus, und die Vorführung behält ihren Stand
-// (Rollstand der Kapsel, R-5.4). Neu gezeichnet wird sie nur für eine andere Bean, im anderen Aufbau (iPad, iPhone) und bei render()
+// (Rollstand der Kapsel, R-5.4). Neu gezeichnet wird sie nur für eine andere Bean, im anderen Aufbau (iPad, iPhone), mit bzw. ohne Seitenleiste (panel-left) und bei render()
 let drawn = '';
 function renderContent() {
-  const b = getBean(currentId), key = `${currentId} ${AD.isPhone()}`;
+  const b = getBean(currentId), key = `${currentId} ${AD.isPhone()} ${AD.splitview.displayMode}`;
   if (key === drawn && app.querySelector('#rolle')) return;
   drawn = key;
   fab.hidden = false;
