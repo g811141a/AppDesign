@@ -19,6 +19,9 @@
 //        Zweig zusammen und prüft genau diesen Stand – bei einem Konflikt Abbruch vor dem Prüflauf (Zweig unverändert, nichts gepusht).
 //        Seit 4.58.0 (APD-128): --stufe text (nur mit --nur-app) prüft nur die Prüfungen der Stufe Text (werkzeug/pruefstufe.mjs); passt die
 //        Stufe nicht, Abbruch vor dem Prüflauf. Der Merge-Commit auf main trägt dann ‚(Prüfstufe Text)‘ – die nächste Version läuft voll (D-4).
+//        Seit 5.17.0 (APD-147): --stufe werkzeug (nicht mit --nur-app) – AppDesign ändert nur Werkzeuge, Prüfungen und Texte: Grundprüfungen, Selbsttests der
+//        geänderten Werkzeuge und alle Prüfungen mit geänderter Prüfdatei oder geändertem Modul, in der vorbereiteten App oder im Probe-Prüflauf;
+//        ‚(Prüfstufe Werkzeug)‘ steht in den Merge-Commits beider Repos, die nächste Version läuft voll (APD-147/T-41).
 //        Seit 5.2.0 (APD-162): ist keine App vorbereitet (und nicht --nur-app), prüft los AppDesign X mit einem Probe-Prüflauf – je App neben
 //        AppDesign eine Kopie .probe-<name>/ neben AppDesign mit fassung/X/ statt ihrer Fassung (index.html, sw.js, tests/, AD_NEEDED, Doku-Versionen),
 //        darin node tests/alle.mjs voll; rot → nichts veröffentlicht; die Kopie wird danach immer gelöscht, das App-Repo bleibt unverändert.
@@ -38,21 +41,21 @@
 //   node werkzeug/veroeffentlichen.mjs probe [--app reiselogbuch] [--loeschen]
 //        (seit 5.2.0, APD-162, Handwerkzeug) legt nur die Kopie des Probe-Prüflaufs an (wie los, ohne Prüfung) bzw. löscht sie mit --loeschen.
 //   node werkzeug/veroeffentlichen.mjs stufe [--app reiselogbuch]
-//        (seit 4.58.0, APD-128) nur lesen: schlägt die Prüfstufe vor (Text mit Liste der Prüfungen oder voll mit Grund) – Vergleich des
+//        (seit 4.58.0, APD-128) nur lesen: schlägt die Prüfstufe vor (Text bzw. seit 5.17.0 Werkzeug mit Liste der Prüfungen oder voll mit Grund) – Vergleich des
 //        Arbeitsordners mit dem gemeinsamen Stand von origin/main; für die Bau-Frage (Zusammenarbeit 0 Nr. 2 und 21).
 // Seit 4.14.1 ohne Git-Markierung (aus der Cloud gesperrt): veröffentlicht = fassung/X.Y.Z/ liegt auf origin/main.
 // AppDesign und die Apps liegen nebeneinander (Liste werkzeug/apps.json). Rückgabewert 0 = fertig, 1 = abgebrochen.
 // Für den Selbsttest: --ad-dir <Ordner>, VEROEFF_PAGES=success|failure|haengt (Pages-Lauf nachgebildet), VEROEFF_PAGES_MAX_S,
 // VEROEFF_WARTE_MS (Grundzeit der Wiederholungen, Standard 1000 → 2, 4, 8, 16 s); seit 4.47.0 (APD-102) VEROEFF_FETCH_FEHLT=n (die ersten
 // n git fetch scheitern, APD-102/M-7) und VEROEFF_OHNE_VORHER=1 (Gegenprobe APD-102/M-8: kein Zusammenführen vor dem Prüflauf); seit 4.58.0
-// VEROEFF_GEGENPROBE=stufe (Gegenprobe APD-128/M-17: Code wird nicht verglichen); seit 5.3.0 VEROEFF_GEGENPROBE=fassung (Gegenprobe APD-164/V-6:
+// VEROEFF_GEGENPROBE=stufe (Gegenprobe APD-128/M-17: Code wird nicht verglichen); seit 5.17.0 VEROEFF_GEGENPROBE=werkzeug (APD-147/T-38: ui.js wird nicht verglichen); seit 5.3.0 VEROEFF_GEGENPROBE=fassung (Gegenprobe APD-164/V-6:
 // --fassung wird nicht übernommen) und VEROEFF_GEGENPROBE=wackler (Gegenprobe APD-163/W-4: Wackler-Ausgaben der Kopie werden nicht gesichert).
 import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, copyFileSync, lstatSync, unlinkSync, symlinkSync, readdirSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
 import { vergleiche, fassungQuellen, fassungListe, pruefsummen, checkFassungen, arbeitsOrdner } from '../tests/version.mjs';
-import { bewerte, pruefungenAusListe } from './pruefstufe.mjs';
+import { bewerte, bewerteWerkzeug, pruefungenAusListe } from './pruefstufe.mjs';
 
 const argv = process.argv.slice(2), befehl = argv[0];
 const opt = n => { const i = argv.indexOf(n); return i < 0 ? undefined : argv[i + 1]; };
@@ -205,27 +208,57 @@ function vorbereiten() {
 
 // APD-128 (seit 4.58.0): Prüfstufe einer App – verglichen wird mit dem gemeinsamen Stand von origin/main (merge-base), so zählen nur die
 // Änderungen der Vorbereitung; arbeitsordner: auch noch nicht committete und neue Dateien (Befehl stufe), sonst HEAD (los).
-const STUFE_TEXT = '(Prüfstufe Text)';
-function ermittleStufe(a, { arbeitsordner = false } = {}) {
-  gitOk(a.dir, 'fetch', '-q', 'origin', 'main');
-  const mb = gitOk(a.dir, 'merge-base', 'origin/main', 'HEAD');
-  if (!mb) return { stufe: 'voll', gruende: ['kein gemeinsamer Stand mit origin/main'], pruefungen: [] };
-  const zeilen = t => (t || '').split('\n').filter(Boolean);
-  const dateien = arbeitsordner ? [...new Set([...zeilen(git(a.dir, 'diff', '--name-only', mb)), ...zeilen(git(a.dir, 'ls-files', '--others', '--exclude-standard'))])]
-    : zeilen(git(a.dir, 'diff', '--name-only', mb, 'HEAD'));
-  // Inhalte ungekürzt (git() kürzt die Ausgabe – der Vergleich mit dem Arbeitsordner braucht den letzten Zeilenumbruch)
-  const zeige = ref => { try { return execFileSync('git', ['-C', pfad(a.dir), 'show', ref], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1e8 }); } catch { return null; } };
-  const neuVon = f => arbeitsordner ? (existsSync(new URL(f, a.dir)) ? lies(a.dir, f) : null) : zeige(`HEAD:${f}`);
-  const aenderungen = dateien.map(f => ({ f, alt: zeige(`${mb}:${f}`), neu: neuVon(f) }));
-  const testDateien = arbeitsordner ? zeilen(git(a.dir, 'ls-files', '-co', '--exclude-standard', 'tests/*.mjs')) : zeilen(git(a.dir, 'ls-tree', '--name-only', 'HEAD', 'tests/'));
-  const namen = testDateien.filter(f => /^tests\/[^/]+\.mjs$/.test(f)).map(f => f.slice(6, -4));
-  const pruefungen = Object.fromEntries(pruefungenAusListe(neuVon('tests/alle.mjs') || '', namen).map(n => [n, neuVon(`tests/${n}.mjs`) || '']));
-  // D-4: der letzte Merge-Commit einer Veröffentlichung auf main (‚Merge <Zweig>: …‘) trägt ‚(Prüfstufe Text)‘ → diese Version voll
-  const letzte = zeilen(gitOk(a.dir, 'log', '--first-parent', '--merges', '--format=%s', '-n', '50', 'origin/main')).find(z => /^Merge \S+: /.test(z) && !/^Merge origin\/main /.test(z));
-  return bewerte({ aenderungen, pruefungen, cache: a.cache, adOnline: online(adVersion()), vorigeText: !!letzte?.includes(STUFE_TEXT),
-    ohneCode: process.env.VEROEFF_GEGENPROBE === 'stufe' });
+const STUFE_TEXT = '(Prüfstufe Text)', STUFE_WERKZEUG = '(Prüfstufe Werkzeug)';
+const zeilen = t => (t || '').split('\n').filter(Boolean);
+// Inhalte ungekürzt (git() kürzt die Ausgabe – der Vergleich mit dem Arbeitsordner braucht den letzten Zeilenumbruch)
+const zeige = (dir, ref) => { try { return execFileSync('git', ['-C', pfad(dir), 'show', ref], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1e8 }); } catch { return null; } };
+// Unterschied eines Repos zum gemeinsamen Stand mit origin/main: { mb, neuVon(f), aenderungen: [{ f, alt, neu }] } – null ohne gemeinsamen Stand
+function unterschied(dir, arbeitsordner, ohne = () => false) {
+  gitOk(dir, 'fetch', '-q', 'origin', 'main');
+  const mb = gitOk(dir, 'merge-base', 'origin/main', 'HEAD');
+  if (!mb) return null;
+  const dateien = (arbeitsordner ? [...new Set([...zeilen(git(dir, '-c', 'core.quotePath=false', 'diff', '--name-only', mb)), ...zeilen(git(dir, '-c', 'core.quotePath=false', 'ls-files', '--others', '--exclude-standard'))])]
+    : zeilen(git(dir, '-c', 'core.quotePath=false', 'diff', '--name-only', mb, 'HEAD'))).filter(f => !ohne(f));
+  const neuVon = f => arbeitsordner ? (existsSync(new URL(encodeURI(f), dir)) ? lies(dir, encodeURI(f)) : null) : zeige(dir, `HEAD:${f}`);
+  return { mb, neuVon, aenderungen: dateien.map(f => ({ f, alt: zeige(dir, `${mb}:${f}`), neu: neuVon(f) })) };
 }
-const stufeText = s => s.stufe === 'text' ? `Stufe Text – ${s.pruefungen.length} Prüfungen: ${s.pruefungen.join(', ')}` : `voll – Grund: ${s.gruende.join(' · ')}`;
+const testListe = (dir, arbeitsordner) => (arbeitsordner ? zeilen(git(dir, 'ls-files', '-co', '--exclude-standard', 'tests/*.mjs')).filter(f => existsSync(new URL(f, dir))) : zeilen(git(dir, 'ls-tree', '--name-only', 'HEAD', 'tests/')))
+  .filter(f => /^tests\/[^/]+\.mjs$/.test(f));
+// D-4: der letzte Merge-Commit einer Veröffentlichung auf main (‚Merge <Zweig>: …‘) nennt die Stufe, wenn er nicht voll geprüft ist → diese Version voll
+function vorigeStufe(dir) {
+  const letzte = zeilen(gitOk(dir, 'log', '--first-parent', '--merges', '--format=%s', '-n', '50', 'origin/main')).find(z => /^Merge \S+: /.test(z) && !/^Merge origin\/main /.test(z));
+  return letzte?.includes(STUFE_TEXT) ? 'Text' : letzte?.includes(STUFE_WERKZEUG) ? 'Werkzeug' : '';
+}
+function ermittleStufe(a, { arbeitsordner = false } = {}) {
+  if (!online(adVersion())) return ermittleWerkzeug(a, { arbeitsordner });   // seit 5.17.0 (APD-147): AppDesign vorbereitet → Stufe Werkzeug oder voll
+  const u = unterschied(a.dir, arbeitsordner);
+  if (!u) return { stufe: 'voll', gruende: ['kein gemeinsamer Stand mit origin/main'], pruefungen: [] };
+  const namen = testListe(a.dir, arbeitsordner).map(f => f.slice(6, -4));
+  const pruefungen = Object.fromEntries(pruefungenAusListe(u.neuVon('tests/alle.mjs') || '', namen).map(n => [n, u.neuVon(`tests/${n}.mjs`) || '']));
+  return bewerte({ aenderungen: u.aenderungen, pruefungen, cache: a.cache, vorigeText: vorigeStufe(a.dir), ohneCode: process.env.VEROEFF_GEGENPROBE === 'stufe' });
+}
+// APD-147 (seit 5.17.0): Stufe Werkzeug für ein vorbereitetes AppDesign X – mit der vorbereiteten App oder im Probe-Prüflauf (App unverändert). ‚Vorige, voll geprüfte
+// Version‘ ist AppDesign auf main zusammen mit dem Stand der App auf main: Beide liefen voll, und die App liegt entweder auf dieser Fassung oder ist älter als
+// sie (dann lief sie in deren Probe-Prüflauf mit).
+function ermittleWerkzeug(a, { arbeitsordner = false } = {}) {
+  const voll = grund => ({ stufe: 'voll', gruende: [grund], pruefungen: [] });
+  // die festen Fassungen prüft checkFassungen, arbeit/ und Bilder wirken in keiner Prüfung – nicht lesen
+  const ad = unterschied(AD, arbeitsordner, f => /^(fassung|arbeit|apple-referenz)\//.test(f)), app = unterschied(a.dir, arbeitsordner);
+  if (!ad || !app) return voll('kein gemeinsamer Stand mit origin/main');
+  const altX = zeige(AD, `${ad.mb}:${V()}/ui.js`)?.match(/const AD_VERSION = '([\d.]+)'/)?.[1];
+  if (!altX) return voll(`AppDesign ${V()}/ neu – keine vorige Version zum Vergleichen`);
+  const altF = zeige(a.dir, `${app.mb}:index.html`)?.match(/const AD_NEEDED = '([\d.]+)'/)?.[1];
+  const teil = [['AppDesign', vorigeStufe(AD)], [a.titel, vorigeStufe(a.dir)]].find(([, s]) => s);
+  const zeit = (dir, ...f) => +(gitOk(dir, 'log', '-1', '--format=%ct', 'origin/main', '--', ...f) || 0);
+  const vorige = teil ? `vorige Version von ${teil[0]} mit Stufe ${teil[1]} geprüft – diese voll (APD-147/T-41)`
+    : altF !== altX && zeit(a.dir, 'index.html', 'tests') > zeit(AD, `${V()}/ui.js`) ? `${a.titel} (Fassung ${altF}) ist neuer als AppDesign ${altX} – zusammen noch nicht voll geprüft` : '';
+  const appListe = testListe(a.dir, arbeitsordner);
+  const texte = Object.fromEntries([...appListe.map(f => [`app/${f.slice(6)}`, app.neuVon(f) || '']), ...testListe(AD, arbeitsordner).map(f => [`ad/${f.slice(6)}`, ad.neuVon(f) || ''])]);
+  return bewerteWerkzeug({ ad: ad.aenderungen, app: app.aenderungen, texte, pruefungen: pruefungenAusListe(texte['app/alle.mjs'] || '', appListe.map(f => f.slice(6, -4))), cache: a.cache, vorige,
+    ohneUi: process.env.VEROEFF_GEGENPROBE === 'werkzeug' });
+}
+const stufeName = { text: 'Text', werkzeug: 'Werkzeug' };
+const stufeText = s => stufeName[s.stufe] ? `Stufe ${stufeName[s.stufe]} – ${s.pruefungen.length} Prüfungen: ${s.pruefungen.join(', ')}` : `voll – Grund: ${s.gruende.join(' · ')}`;
 function stufe() {
   const namen = opts('--app'), apps = namen.length ? namen.map(n => APPS.find(a => a.name === n) || abbruch(`App ‚${n}‘ steht nicht in werkzeug/apps.json`))
     : APPS.filter(a => existsSync(new URL('index.html', a.dir)));
@@ -497,9 +530,10 @@ async function los() {
     APPS.filter(a => existsSync(new URL('index.html', a.dir)) && appVersion(a) !== (gitOk(a.dir, 'show', 'origin/main:index.html') || '').match(/const APP_VERSION = '([\d.]+)'/)?.[1]));
   // APD-128 (seit 4.58.0): --stufe zuerst prüfen
   const stufeOpt = opt('--stufe');
-  if (stufeOpt && !['text', 'voll'].includes(stufeOpt)) abbruch(`--stufe ${stufeOpt}: erlaubt sind text und voll`);
-  const nurText = stufeOpt === 'text', auswahl = new Map();
+  if (stufeOpt && !['text', 'werkzeug', 'voll'].includes(stufeOpt)) abbruch(`--stufe ${stufeOpt}: erlaubt sind text, werkzeug und voll`);
+  const nurText = stufeOpt === 'text', nurWerkzeug = stufeOpt === 'werkzeug', auswahl = new Map();
   if (nurText && !nurApp) abbruch('--stufe text nur mit --nur-app: AppDesign muss unverändert und schon veröffentlicht sein (Zusammenarbeit 0 Nr. 2)');
+  if (nurWerkzeug && nurApp) abbruch('--stufe werkzeug nicht mit --nur-app: die Stufe gilt für eine vorbereitete AppDesign-Version (Zusammenarbeit 0 Nr. 2)');
   // APD-5/E-3: vor dem Push – Zweig, offene Änderungen, Texte, Fassung
   if (!nurApp && online(X)) abbruch(`AppDesign ${X} ist schon veröffentlicht (fassung/${X}/ auf main) – nur die App: los --nur-app`);
   const adBranch = nurApp ? null : pruefeRepo(AD, 'AppDesign', `vorbereitung-${X}`);
@@ -518,9 +552,23 @@ async function los() {
       console.log(`✓ ${a.titel}: ${stufeText(s)}`);
     }
   }
+  // APD-147 (seit 5.17.0): --stufe werkzeug ebenso – für jede vorbereitete App bzw. jede App des Probe-Prüflaufs; nach dem Zusammenführen mit main noch einmal
+  const pruefeWerkzeug = () => {
+    if (!nurWerkzeug) return;
+    const alle = apps.length ? apps : APPS.filter(a => existsSync(new URL('index.html', a.dir)));
+    if (!alle.length) abbruch('--stufe werkzeug: keine App neben AppDesign – es gibt nichts zu prüfen');
+    for (const a of alle) {
+      const s = ermittleWerkzeug(a);
+      if (s.stufe !== 'werkzeug') abbruch(`${a.titel}: Stufe Werkzeug passt nicht – ${s.gruende.join(' · ')}.\n  Nichts geprüft, nichts gepusht. Voll prüfen: los ohne --stufe`);
+      if (auswahl.get(a.name)?.join() !== s.pruefungen.join()) console.log(`✓ ${a.titel}: ${stufeText(s)}`);
+      auswahl.set(a.name, s.pruefungen);
+    }
+  };
+  pruefeWerkzeug();
   // APD-102 (seit 4.47.0): vor allen Prüfungen main holen und – wenn neuer – in die Zweige zusammenführen; Konflikt in einem Repo: Abbruch vor allem
   if (!nurApp) await mainVorher(AD, 'AppDesign', adBranch);
   for (const [i, a] of apps.entries()) await mainVorher(a.dir, a.titel, appBranches[i]);
+  pruefeWerkzeug();
   if (!nurApp) {
     if (!new RegExp(`^## ${X.replace(/\./g, '\\.')} – `, 'm').test(lies(AD, 'CHANGELOG.md'))) abbruch(`AppDesign CHANGELOG.md: Eintrag ‚## ${X} – …‘ fehlt`);
     if (!fassungListe(AD).includes(X)) abbruch(`fassung/${X}/ fehlt – node werkzeug/veroeffentlichen.mjs fassung`);
@@ -555,7 +603,7 @@ async function los() {
   const merke = (a, list, probe) => { for (const w of list) { wackler.push(`${a.titel}${probe ? ' (Probe)' : ''}: ${w}`); wobblyList.push({ app: a.name, titel: a.titel, probe, pruefung: w }); } };
   for (const a of apps) {
     const nur = auswahl.get(a.name);
-    console.log(`\n— Prüfungen ${a.titel} (node tests/alle.mjs${nur ? ' --nur …, Prüfstufe Text' : ''}) —`);
+    console.log(`\n— Prüfungen ${a.titel} (node tests/alle.mjs${nur ? ` --nur …, Prüfstufe ${stufeName[stufeOpt]}` : ''}) —`);
     const r = runAllTests(a.dir, nur);
     // APD-85/W-11 (seit 4.42.0): Wackler (rot unter Last, allein grün) zählen als grün und stehen in der Zusammenfassung
     merke(a, r.wobbly, false); reusedLines.push(`${a.titel}: ${r.reused} übernommen`);
@@ -568,8 +616,8 @@ async function los() {
     let error;
     try {
       const { dir, alt } = createProbe(a, X);
-      console.log(`\n— Probe-Prüflauf ${a.titel} mit Fassung ${X} statt ${alt} (Kopie ${pfad(dir)}, node tests/alle.mjs) —`);
-      const r = runAllTests(dir);
+      console.log(`\n— Probe-Prüflauf ${a.titel} mit Fassung ${X} statt ${alt} (Kopie ${pfad(dir)}, node tests/alle.mjs${auswahl.has(a.name) ? ' --nur …, Prüfstufe Werkzeug' : ''}) —`);
+      const r = runAllTests(dir, auswahl.get(a.name));
       merke(a, r.wobbly, true); reusedLines.push(`${a.titel} (Probe): ${r.reused} übernommen`);
       if (!r.ok) { noteWobbly(wobblyList); abbruch(`Probe-Prüflauf ${a.titel} mit Fassung ${X} rot – nichts veröffentlicht (App unverändert auf ${alt}; ${noteFailedRun(runKey)})`); }
       probeResults.push(`Probe-Prüflauf ${a.titel} mit Fassung ${X}: grün (App bleibt auf ${alt})`);
@@ -586,7 +634,7 @@ async function los() {
   if (!nurApp) try {
     ergebnis.push(await veroeffentliche(AD, `AppDesign ${X}`, adBranch, show => {
       if (!show(`${V()}/ui.js`).includes(`const AD_VERSION = '${X}'`) || !show(`fassung/${X}/ui.js`).includes(`const AD_VERSION = '${X}'`)) abbruch(`AppDesign: main enthält nicht die Version ${X}`);
-    }));
+    }, nurWerkzeug ? ` ${STUFE_WERKZEUG}` : ''));
   } catch (e) {
     if (e instanceof Abbruch) e.message += `\n  Die App${apps.length > 1 ? 's bleiben' : ' bleibt'} unverändert. Ist AppDesign ${X} schon auf main (fassung/${X}/) und der Pages-Lauf später doch ‚success‘: los --nur-app`;
     throw e;
@@ -597,7 +645,7 @@ async function los() {
       ergebnis.push(await veroeffentliche(a.dir, `${a.titel} ${Y}`, appBranches[i], show => {
         const h = show('index.html');
         if (!h.includes(`const APP_VERSION = '${Y}'`) || !h.includes(`const AD_NEEDED = '${F}'`)) abbruch(`${a.titel}: main enthält nicht ${Y} mit Fassung ${F}`);
-      }, auswahl.has(a.name) ? ` ${STUFE_TEXT}` : ''));
+      }, auswahl.has(a.name) ? ` ${nurWerkzeug ? STUFE_WERKZEUG : STUFE_TEXT}` : ''));
     } catch (e) {
       // APD-5/E-8: dank fester Fassung kein Schaden – die App lädt weiter ihre alte Fassung.
       if (e instanceof Abbruch && !nurApp) e.message += `\n  AppDesign ${X} ist online; die App lädt weiter ihre bisherige Fassung. Nach der Behebung: node werkzeug/veroeffentlichen.mjs los --nur-app --app ${a.name}`;
@@ -610,7 +658,7 @@ async function los() {
   // APD-147 B (seit 5.9.0): wie viele Prüfungen aus einem früheren Prüflauf dieser Version übernommen wurden (Zusammenarbeit 0 Nr. 2 – Claude nennt sie im Bericht)
   if (reusedLines.length) console.log(`  Grüne Ergebnisse übernommen (früherer Prüflauf dieser Version, Prüfsumme gleich – APD-147 B): ${reusedLines.join(' · ')}`);
   for (const r of ergebnis) if (r.geaendert) console.log(`  ⚠ ${r.name}: main hat sich während des Prüflaufs geändert – zusammengeführt ohne neue Prüfung (APD-102)`);
-  for (const [n, l] of auswahl) console.log(`  Prüfstufe Text: ${l.length} Prüfungen (${APPS.find(a => a.name === n).titel}: ${l.join(', ')}) – die nächste Version läuft voll (APD-128/D-4)`);
+  for (const [n, l] of auswahl) console.log(`  Prüfstufe ${stufeName[stufeOpt]}: ${l.length} Prüfungen (${APPS.find(a => a.name === n).titel}: ${l.join(', ')}) – die nächste Version läuft voll (APD-128/D-4)`);
   if (wackler.length) console.log(`  ⚠ ${wackler.length} Prüfung${wackler.length > 1 ? 'en' : ''} wackelt (rot unter Last, allein grün – APD-85): ${wackler.join(' · ')}`);
   // APD-147 A, M-2 (seit 5.8.0): vorbereiten bricht ab, solange ein Wackler in keinem offenen Backlog-Punkt steht
   if (wackler.length) console.log('  Meldepflicht: Bericht und Backlog (0 Nr. 2) – vor dem nächsten vorbereiten jeden Wackler in einen offenen Backlog-Punkt (Name, Teil und Browser in einer Zeile; werkzeug/out/wackler.json)');
@@ -624,7 +672,7 @@ try {
   else if (befehl === 'los') await los();
   else if (befehl === 'stufe') stufe();
   else if (befehl === 'probe') probe();
-  else abbruch('Aufruf: node werkzeug/veroeffentlichen.mjs vorbereiten --ad X.Y.Z --app name=X.Y.Z (oder --app name=X.Y.Z --fassung A.B.C, APD-164) | fassung | stufe [--app name] | los [--app name] [--nur-app] [--stufe text] [--jobs N]' +
+  else abbruch('Aufruf: node werkzeug/veroeffentlichen.mjs vorbereiten --ad X.Y.Z --app name=X.Y.Z (oder --app name=X.Y.Z --fassung A.B.C, APD-164) | fassung | stufe [--app name] | los [--app name] [--nur-app] [--stufe text | werkzeug] [--jobs N]' +
     ' (ohne vorbereitete App: Probe-Prüflauf über eine Kopie, APD-162) | probe [--app name] [--loeschen]');
 } catch (e) {
   if (!(e instanceof Abbruch)) throw e;

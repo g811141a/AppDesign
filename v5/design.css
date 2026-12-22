@@ -1,4 +1,4 @@
-/* AppDesign 5.16.1 · design.css – gemeinsame Gestaltung der iPad-Web-Apps von g811141a (Apple-like)
+/* AppDesign 5.17.0 · design.css – gemeinsame Gestaltung der iPad-Web-Apps von g811141a (Apple-like)
    Einbinden im <head> vor dem eigenen <style> der App:  <link rel="stylesheet" href="../AppDesign/fassung/X.Y.Z/design.css"> (feste Fassung, R-10.3)
    Farben als Variablen auf :root, Dunkelmodus über die Klasse ad-appearance-dark an <html> (setzt die AD-Bean appearance, seit 5.13.0; bis 5.12.1 data-theme="dark").
    Komponenten: Schaltflächen, Suchfeld, Kapsel, Eingabefelder, Datumsfelder, Kopfzeile, Seitenleiste,
@@ -6,7 +6,7 @@
    Options-Kapsel; seit 4.1.0 iPhone-Ansicht (html.phone: Seitenkopf, großer Titel, Liste, Kasten, untere Leiste). Regeln dazu: README - Designrichtlinie allgemein.md */
 /* Farben im Apple-Look: Hintergrund Hellgrau, Kästen weiß ohne Rand, schwebende Schaltflächen */
 :root {
-  --ad-version: "5.16.1";   /* R-10.3: Version der Bausteine, die App prüft sie beim Start */
+  --ad-version: "5.17.0";   /* R-10.3: Version der Bausteine, die App prüft sie beim Start */
   --bg: #f2f2f7;
   --card: #ffffff;
   --ink: #1c1c1e;
@@ -637,18 +637,19 @@ html.phone .ad-recentlydeleted-text { flex: 1 1 calc(100% - 38px); }
 .ad-alert.ad-alert-wide { width: min(max(600px, calc(600px * var(--f-body))), calc(100vw - 32px)); max-width: none; }
 .ad-alert .ad-alert-buttons { display: flex; justify-content: center; padding: 2px 0 6px; }
 .ad-alert-buttons .ad-alert-button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 999px; font-size: var(--t-body); }
-/* Abgleichbericht als Vorschau wie die Ausgabe der App: immer hell, volle Breite, seitlich wischen statt umbrechen */
-.dlg-body.sync-preview { margin: 0; padding: 24px; background: #fff; color: #000; color-scheme: light; overflow: auto; }
-.dlg-body.sync-preview .sync-report { min-width: 760px; }
-html.phone .dlg-body.sync-preview { padding: 16px; }
-/* Seit 4.29.0 (R-1.7, APD-63): am iPhone trägt der Bericht selbst den rechten Rand – Safari zählt den rechten Innenabstand eines
+/* AD-Bean quicklook (seit 5.17.0, APD-149 Stufe 2): Vorschau einer Ausgabe – immer hell, in voller Seitenbreite (Mindestbreite pageWidth setzt die Bean), seitlich
+   wischen statt umbrechen (R-6.4). Bis 5.16.1 .sync-preview (Abgleichbericht) und eigenes CSS in der App. */
+.dlg-body.ad-quicklook { margin: 0; padding: 24px; background: #fff; color: #000; color-scheme: light; overflow: auto; }
+html.phone .dlg-body.ad-quicklook { padding: 16px; }
+/* Seit 4.29.0 (R-1.7, APD-63): am iPhone trägt die Seite selbst den rechten Rand – Safari zählt den rechten Innenabstand eines
    Rollbereichs nicht mit, sonst blieben quer die letzten Pixel unter der Aussparung und ließen sich nicht hervorrollen */
-html.phone :is(#dlg, .blatt-geist) .dlg-body.sync-preview { padding-right: 0; }
-html.phone :is(#dlg, .blatt-geist) .dlg-body.sync-preview .sync-report { box-sizing: content-box; padding-right: max(16px, var(--safe-right)); }
-/* Seit 4.11.2: Drucken (PDF) – nur der Inhalt von #printout, alles andere ausgeblendet (z. B. Abgleichbericht). */
+html.phone :is(#dlg, .blatt-geist) .dlg-body.ad-quicklook { padding-right: 0; }
+html.phone :is(#dlg, .blatt-geist) .ad-quicklook-page { box-sizing: content-box; padding-right: max(16px, var(--safe-right)); }
+/* Seit 4.11.2: Drucken (PDF) – nur der Inhalt von #printout, alles andere ausgeblendet; #printout füllt und leert die AD-Bean quicklook (seit 5.17.0) */
 #printout { display: none; }
 @media print {
   html, body { background: #fff !important; color: #000; }
+  body, body.docked { margin: 0; padding: 0 !important; }
   body > *:not(#printout) { display: none !important; }
   #printout { display: block; }
 }

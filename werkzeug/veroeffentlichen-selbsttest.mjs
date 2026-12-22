@@ -3,6 +3,7 @@
 // Aufruf in AppDesign: node werkzeug/veroeffentlichen-selbsttest.mjs (AppDesign und ReiseLogBuch liegen nebeneinander).
 // Seit 5.8.0 (APD-147/T-10 bis T-12): Meldepflicht M-2 – los schreibt werkzeug/out/wackler.json, vorbereiten bricht ab, solange ein Wackler nicht im Backlog steht.
 // Seit 5.9.0 (APD-147/T-28): los startet tests/alle.mjs mit --gruen-uebernehmen (im App-Repo, im Probe-Prüflauf und mit --stufe text) und nennt ‚N übernommen‘;
+// Seit 5.17.0 (APD-147/T-35 bis APD-147/T-41): Prüfstufe Werkzeug – Vorschlag, los --stufe werkzeug mit und ohne vorbereitete App, Gegenprobe VEROEFF_GEGENPROBE=werkzeug.
 // gruen.json der Kopie bleibt als tests/out/gruen-probe.json im App-Repo und kommt mit der nächsten Kopie zurück.
 import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, readFileSync, rmSync, cpSync, existsSync, realpathSync, readdirSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -357,7 +358,10 @@ try {
   // ——— APD-128 (seit 4.58.0): Prüfstufe Text oder voll – Testfall-Liste arbeit/APD-128 Testfall-Liste.md ———
   {
     const { bewerte, GRUNDPRUEFUNGEN } = await import(pathToFileURL(join(QUELLE, 'AppDesign/werkzeug/pruefstufe.mjs')));
-    const RLB = join(QUELLE, 'ReiseLogBuch'), H = lies(RLB, 'index.html'), SW = lies(RLB, 'sw.js'), GES = lies(RLB, 'tests/ablauf-gesamt.mjs');
+    // seit Reiselogbuch 3.74.0 stehen die Befehle der Ausgabe in der AD-Bean quicklook (ui.js) – die Fälle bekommen den Befehl von 3.73.1 als Muster zurück
+    const MUSTER = "// seit 3.55.1 (RLB-124/W-1): Muster des Selbsttests\n  .add({ id: 'output.pdf', label: 'PDF (mit iOS 27 zurzeit nicht möglich)', shortTitle: 'PDF', subtitle: 'Im Drucken-Menü Teilen, dann ‚In Dateien sichern‘' })";
+    const mitMuster = t => t.includes("label: 'PDF (mit iOS 27 zurzeit nicht möglich)'") ? t : t.replace("\n  .add({ id: 'trip.delete',", () => `\n  ${MUSTER}\n  .add({ id: 'trip.delete',`);
+    const RLB = join(QUELLE, 'ReiseLogBuch'), H = mitMuster(lies(RLB, 'index.html')), SW = lies(RLB, 'sw.js'), GES = lies(RLB, 'tests/ablauf-gesamt.mjs');
     const NAMEN = ['doku-regeln', 'version-regeln', 'text-regeln', 'ablauf-gesamt', 'hig', 'link-name', 'ablauf-abgleich', 'regeln-ablauf', 'ablauf-texte-ablaeufe', 'ablauf-blatt', 'start-regeln'];
     const PR = Object.fromEntries(NAMEN.map(n => [n, lies(RLB, `tests/${n}.mjs`)]));
     const LABEL = "label: 'PDF (mit iOS 27 zurzeit nicht möglich)'", KOMMENTAR = /\n *\/\/ seit 3\.55\.1 \(RLB-124\/W-1\)[^\n]*/;
@@ -425,6 +429,7 @@ try {
       const k = kopie(), alle = lies(k.app, 'tests/alle.mjs');
       schreibe(k.app, 'tests/alle.mjs', "import { mkdirSync, writeFileSync } from 'node:fs';\n" + alle.replace(/^import .*$/gm, '').replace(/^process\.exit\(await lauf\(.*$/m,
         "mkdirSync('tests/out', { recursive: true }); writeFileSync('tests/out/argv', JSON.stringify(process.argv.slice(2))); writeFileSync('tests/out/wackelt.json', '[]');"));
+      schreibe(k.app, 'index.html', mitMuster(lies(k.app, 'index.html')));
       git(k.app, 'add', '-A'); git(k.app, 'commit', '-qm', 'Prüfungen nachgebildet'); git(k.app, 'push', '-q', 'origin', 'HEAD:main'); git(k.app, 'fetch', '-q', 'origin');
       skript(k, {}, 'vorbereiten', '--app', `reiselogbuch=${Y}`);
       ersetze(k.app, 'CHANGELOG.md', /\n## /, `\n## ${Y} – 01.01.2030 (Korrektur)\n\nTestfälle P-99\n\n**P-99/0 – Version prüfen**\n1. Versionszeile ansehen. Erwartet: Reiselogbuch ${Y} · AppDesign ${X0}\n\n## `);
@@ -462,6 +467,81 @@ try {
     // seit 5.9.0 (APD-147/T-28) mit --gruen-uebernehmen als einzigem Parameter
     pruefe(r.code === 0 && JSON.stringify(argvVon(k)) === '["--gruen-uebernehmen"]' && !/Prüfstufe/.test(git(k.app, 'log', '-1', '--format=%s', 'origin/main')),
       'APD-128/M-16 los ohne --stufe: voll wie bisher (nur --gruen-uebernehmen), Merge-Commit ohne Zusatz');
+  }
+
+  // ——— APD-147/T-35 bis APD-147/T-41 (seit 5.17.0): Prüfstufe Werkzeug – Vorlage arbeit/APD-147 0059 Entscheidungsvorlage.md ———
+  {
+    const { geladeneModule, GRUNDPRUEFUNGEN } = await import(pathToFileURL(join(QUELLE, 'AppDesign/werkzeug/pruefstufe.mjs')));
+    // Schein-Prüfungen wie oben (tests/alle.mjs mit der echten Liste, schreibt die Aufrufparameter) und Schein-Selbsttests, die ihren Namen merken – alles auf main
+    const SELBST = ['tests/lauf-selbsttest.mjs', 'werkzeug/veroeffentlichen-selbsttest.mjs', 'tests/messung.mjs', 'tests/lagebild.mjs'];
+    const basis = () => {
+      const k = kopie(), alle = lies(k.app, 'tests/alle.mjs');
+      schreibe(k.app, 'tests/alle.mjs', "import { mkdirSync, writeFileSync } from 'node:fs';\n" + alle.replace(/^import .*$/gm, '').replace(/^process\.exit\(await lauf\(.*$/m,
+        "mkdirSync('tests/out', { recursive: true }); writeFileSync('tests/out/argv', JSON.stringify(process.argv.slice(2))); writeFileSync(process.env.SCHEIN_ARGV || 'tests/out/argv2', JSON.stringify(process.argv.slice(2))); writeFileSync('tests/out/wackelt.json', '[]');"));
+      for (const f of SELBST) schreibe(k.ad, f, `import { appendFileSync } from 'node:fs';\nif (process.env.SCHEIN_SELBST) appendFileSync(process.env.SCHEIN_SELBST, '${f}\\n');\n`);
+      for (const d of [k.app, k.ad]) { git(d, 'add', '-A'); git(d, 'commit', '-qm', 'Prüfungen nachgebildet'); git(d, 'push', '-q', 'origin', 'HEAD:main'); git(d, 'fetch', '-q', 'origin'); }
+      return k;
+    };
+    // vorbereiten + Texte + Änderung; mitApp: die App wird mit gehoben, sonst Probe-Prüflauf
+    const bereit = (aendere = () => {}, mitApp = true, k = basis(), x = X, y = Y) => {
+      const v = skript(k, {}, 'vorbereiten', '--ad', x, ...(mitApp ? ['--app', `reiselogbuch=${y}`] : []));
+      if (v.code !== 0) throw new Error(v.text);
+      ersetze(k.ad, 'CHANGELOG.md', /\n## /, `\n## ${x} – 01.01.2030 (Neben)\n\n**Selbsttest**\n\n- AD-Bean: keine, weil Selbsttest\n\n## `);
+      if (mitApp) ersetze(k.app, 'CHANGELOG.md', /\n## /, `\n## ${y} – 01.01.2030 (Neben)\n\nTestfälle P-99\n\n**P-99/0 – Version prüfen**\n1. Versionszeile ansehen. Erwartet: Reiselogbuch ${y} · AppDesign ${x}\n\n## `);
+      ersetze(k.ad, 'README - Zusammenarbeit allgemein.md', '## ', 'Ein Satz mehr.\n\n## ');
+      aendere(k);
+      const f = skript(k, {}, 'fassung'); if (f.code !== 0) throw new Error(f.text);
+      commitAlle(k, 'bereit');
+      return k;
+    };
+    const vorschlag = (k, env = {}) => { r = skript(k, env, 'stufe', '--app', 'reiselogbuch');
+      return { werkzeug: (r.text.match(/Vorschlag Stufe Werkzeug – \d+ Prüfungen: (.*)/) || [])[1]?.split(', ') || null, voll: (r.text.match(/Vorschlag voll – Grund: (.*)/) || [])[1] || '' }; };
+    const los = (k, ...a) => { const merk = join(TMP, `selbst-${++nr}`), arg = join(TMP, `argv-${nr}`); r = skript(k, { SCHEIN_SELBST: merk, SCHEIN_ARGV: arg }, 'los', ...a);
+      const lese = f => { try { return readFileSync(f, 'utf8'); } catch { return ''; } };
+      return { selbst: lese(merk).trim().split('\n').filter(Boolean), argv: lese(arg) ? JSON.parse(lese(arg)) : null }; };
+    const kopfzeile = (k, wo) => git(k[wo], 'log', '-1', '--format=%s', 'origin/main'), nurGrund = l => !!l && [...l].sort().join() === [...GRUNDPRUEFUNGEN].sort().join();
+    const anfuegen = f => k => schreibe(k.ad, f, lies(k.ad, f) + '\nconst zusatzSelbsttest = 1;\n');
+
+    // APD-147/T-35: nur Zusammenarbeit, CHANGELOG, Versionsstellen – mit gehobener App und im Probe-Prüflauf
+    k = bereit(); let v = vorschlag(k);
+    pruefe(nurGrund(v.werkzeug), `APD-147/T-35 nur Zusammenarbeit, CHANGELOG und Versionsstellen: Vorschlag Stufe Werkzeug, nur die Grundprüfungen (${v.werkzeug?.join(', ') || v.voll})`);
+    let l = los(k, '--app', 'reiselogbuch', '--stufe', 'werkzeug');
+    pruefe(r.code === 0 && nurGrund(l.argv?.[0] === '--nur' ? l.argv[1].split(',') : null) && !l.selbst.length && ['ad', 'app'].every(w => kopfzeile(k, w).endsWith('(Prüfstufe Werkzeug)')) && /Prüfstufe Werkzeug: 3 Prüfungen/.test(r.text),
+      `APD-147/T-35 los --stufe werkzeug: genau diese Prüfungen, kein Selbsttest, beide Merge-Commits mit ‚(Prüfstufe Werkzeug)‘ (${JSON.stringify(l.argv)})`);
+    // APD-147/T-41: die nächste Version danach läuft voll – vorgeschlagen und bei --stufe werkzeug mit Abbruch vor dem Prüflauf
+    for (const d of [k.ad, k.app]) git(d, 'checkout', '-qB', 'vorbereitung-danach');
+    bereit(undefined, true, k, hoch(X), hoch(Y)); v = vorschlag(k);
+    pruefe(/vorige Version von AppDesign mit Stufe Werkzeug geprüft/.test(v.voll), `APD-147/T-41 die vorige Version lief mit Stufe Werkzeug: Vorschlag voll (${v.voll || v.werkzeug})`);
+    const stand = [remote(k, 'ad'), remote(k, 'app')].join(); l = los(k, '--app', 'reiselogbuch', '--stufe', 'werkzeug');
+    pruefe(r.code === 1 && /Stufe Werkzeug passt nicht – vorige Version/.test(r.text) && !l.argv && [remote(k, 'ad'), remote(k, 'app')].join() === stand, 'APD-147/T-41 los --stufe werkzeug dann: Abbruch vor dem Prüflauf, nichts gepusht');
+    // APD-147/T-36: dazu tests/hig.mjs – im Probe-Prüflauf (App bleibt auf ihrer Fassung)
+    k = bereit(anfuegen('tests/hig.mjs'), false); v = vorschlag(k);
+    const texte = {}; for (const [wo, d] of [['app', k.app], ['ad', k.ad]]) for (const f of readdirSync(join(d, 'tests')).filter(f => f.endsWith('.mjs'))) texte[`${wo}/${f}`] = lies(d, `tests/${f}`);
+    const direkt = Object.keys(texte).filter(n => n.startsWith('app/') && /from '[^']*\/AppDesign\/[^']*tests\/hig\.mjs'/.test(texte[n])).map(n => n.slice(4, -4)).filter(n => lies(k.app, 'tests/alle.mjs').includes(`'${n}'`));
+    pruefe(v.werkzeug && direkt.length > 5 && [...direkt, 'hig', 'bean-katalog', 'bausteine-pruefseite', ...GRUNDPRUEFUNGEN].every(n => v.werkzeug.includes(n)) && v.werkzeug.every(n => GRUNDPRUEFUNGEN.includes(n) || geladeneModule(`app/${n}.mjs`, texte).has('ad/hig.mjs')),
+      `APD-147/T-36 tests/hig.mjs geändert: Stufe Werkzeug mit allen Prüfungen, die hig.mjs laden – direkt oder über ein Modul (${v.werkzeug?.length || v.voll}; direkt ${direkt.length})`);
+    l = los(k, '--stufe', 'werkzeug');
+    pruefe(r.code === 0 && l.argv?.[1] === v.werkzeug?.join(',') && /Probe-Prüflauf Reiselogbuch mit Fassung .*grün/.test(r.text) && kopfzeile(k, 'ad').endsWith('(Prüfstufe Werkzeug)') && !/Prüfstufe/.test(kopfzeile(k, 'app')),
+      'APD-147/T-36 los --stufe werkzeug ohne vorbereitete App: der Probe-Prüflauf prüft genau diese Liste');
+    // APD-147/T-37: dazu tests/lauf.mjs – sein Selbsttest läuft
+    k = bereit(anfuegen('tests/lauf.mjs')); v = vorschlag(k); l = los(k, '--app', 'reiselogbuch', '--stufe', 'werkzeug');
+    pruefe(v.werkzeug && r.code === 0 && l.selbst.join() === 'tests/lauf-selbsttest.mjs', `APD-147/T-37 tests/lauf.mjs geändert: Stufe Werkzeug, der Selbsttest von lauf.mjs läuft (${l.selbst.join(', ') || v.voll || '–'})`);
+    // APD-147/T-38: Codezeile in ui.js; Gegenprobe ohne den Vergleich
+    k = bereit(anfuegen(`${V0}/ui.js`)); v = vorschlag(k);
+    pruefe(!v.werkzeug && new RegExp(`${V0}/ui\\.js geändert`).test(v.voll), `APD-147/T-38 Codezeile in ${V0}/ui.js: voll (${v.voll || v.werkzeug})`);
+    pruefe(!!vorschlag(k, { VEROEFF_GEGENPROBE: 'werkzeug' }).werkzeug, 'APD-147/T-38 Gegenprobe: wird ui.js nicht verglichen, ist APD-147/T-38 rot');
+    l = los(k, '--app', 'reiselogbuch', '--stufe', 'werkzeug');
+    pruefe(r.code === 1 && /Stufe Werkzeug passt nicht/.test(r.text) && !l.argv, 'APD-147/T-38 los --stufe werkzeug: Abbruch vor dem Prüflauf');
+    // APD-147/T-39: design.css, Katalog, Vorlage
+    for (const [f, tue] of [[`${V0}/design.css`, t => t.replace(/border-radius: 22px/, 'border-radius: 23px')], ['katalog/notice.js', t => t + '\n'], ['vorlage/index.html', t => t.replace('Unterpunkt', 'Unterpunkte')]]) {
+      k = bereit(k => { const alt = lies(k.ad, f), neu = tue(alt); if (alt === neu) throw new Error(`Anker fehlt: ${f}`); schreibe(k.ad, f, neu); }); v = vorschlag(k);
+      pruefe(!v.werkzeug && v.voll.includes(`${f} geändert`), `APD-147/T-39 ${f} geändert: voll (${v.voll || v.werkzeug})`);
+    }
+    // APD-147/T-40: Codezeile in der App
+    k = bereit(k => ersetze(k.app, 'index.html', /\nconst APP_BUILT/, '\nconst zusatzSelbsttest = 1;\nconst APP_BUILT')); v = vorschlag(k);
+    pruefe(!v.werkzeug && /App index\.html geändert/.test(v.voll), `APD-147/T-40 Codezeile in index.html der App: voll (${v.voll || v.werkzeug})`);
+    r = skript(k, {}, 'los', '--nur-app', '--stufe', 'werkzeug');
+    pruefe(r.code === 1 && /--stufe werkzeug nicht mit --nur-app/.test(r.text), 'APD-147 los --stufe werkzeug mit --nur-app: Abbruch');
   }
 
   // ——— APD-135/Z-11 bis Z-13 (C-47, seit 4.63.0): los startet die Selbsttests der Werkzeuge, die sich seit main geändert haben ———

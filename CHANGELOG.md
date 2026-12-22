@@ -3,6 +3,39 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.17.0 – 22.12.2026
+
+AppDesign 5.17.0 · Designrichtlinie allgemein 5.17.0 · Zusammenarbeit allgemein 3.30.0 · Reiselogbuch 3.74.0 (Fassung 5.17.0)
+
+Bau-Frage mit Ja, Prüflauf voll, Vorprüfungen voll (Nutzer 22.12.2026, Sitzung AppDesign 0061, im Fenster ‚Alle Empfehlungen‘ – `arbeit/0060 Entscheidungen Vorarbeit.md`). Gebaut von einem
+Hilfsagenten (`arbeit/APD-149 0061 Stand Hilfsagenten.md`). Usertest: P-146 im Reiselogbuch.
+
+**APD-149 Stufe 2 – neue AD-Bean `quicklook` für die Ausgabe**
+
+- **`v5/ui.js`:** `AD.createQuicklook({ item, commands, prefix, orientation, pageWidth, backup })` hat den ganzen Ablauf einer Ausgabe: Vorschau, HTML über das Teilen-Menü, PDF über das
+  Drucken-Menü, Meldung und Erinnerung ans Backup. Die App gibt nur Inhalt und Dateinamen und hört auf `complete`. Bis 5.16.1 stand der Ablauf dreimal im Code (Reiselogbuch,
+  Abgleichbericht, verkürzt in der Vorlage). Vorlage: `arbeit/APD-149 Stufe 2 0057 Entscheidungsvorlage.md`, Möglichkeit a.
+- **Seitenlage:** Ein PDF ist hoch, wenn die App nichts anderes sagt. Das Reiselogbuch druckt quer, weil seine Tagestabelle breiter ist als eine Seite im Hochformat (Designrichtlinie 10).
+- **Abgleichbericht:** nutzt die Bean. Damit räumt er auch dann auf, wenn das Drucken-Menü nicht aufgeht (App vom Home-Bildschirm mit iOS 27). Bis 5.16.1 blieb der Dateiname als
+  Seitentitel stehen. Durchgerutscht, weil die Prüfung das Drucken zwar überging, danach aber nicht nach Titel und Druckbereich fragte.
+- **Vorschau am iPhone im Querformat:** Ganz nach rechts gewischt endet die Tabelle jetzt vor der Aussparung (R-1.7). Vorher lag der Rand darunter. Durchgerutscht, weil keine Prüfung die
+  Vorschau bis zum rechten Ende wischte.
+- **`vorlage/index.html`:** Vorschau, HTML und PDF über die Bean statt nur HTML. **`katalog/quicklook.js`:** Vorführung hoch und quer.
+- **Prüfungen:** `bean-katalog` APD-149/S-35 bis APD-149/S-43 mit der Gegenprobe `katalog:aufraeumen`; `checkPreview` mit der Aussparung, `checkPrint` mit dem Seitenmaß; im Reiselogbuch
+  APD-149/T-18 bis APD-149/T-22.
+- AD-Bean: `quicklook` (neu; Liste in Designrichtlinie 15)
+
+**APD-147 – Prüfstufe ‚Werkzeug‘**
+
+- **Wofür:** Ändert eine Version nur Werkzeuge, Prüfungen oder Texte in AppDesign, laufen nicht mehr alle Prüfungen, sondern die Grundprüfungen, die Selbsttests und die Prüfungen, deren
+  Prüfdatei oder geladenes Modul sich geändert hat. Die Version danach läuft wieder voll.
+- **`werkzeug/pruefstufe.mjs`, `werkzeug/veroeffentlichen.mjs`:** `stufe` schlägt Text, Werkzeug oder voll vor und nennt den Grund. `los --stufe werkzeug` läuft nur, wenn das Skript die Stufe
+  bestätigt, sonst bricht es vor dem Prüflauf ab. Vorlage: `arbeit/APD-147 0059 Entscheidungsvorlage.md`.
+- **Prüfungen:** Selbsttest des Veröffentlichungs-Skripts APD-147/T-35 bis APD-147/T-41 mit Gegenprobe.
+- **Zusammenarbeit 3.30.0:** 0 Nr. 2 mit drei Stufen, ‚Eine Bean wird einmal geprüft‘ entfällt; 0 Nr. 21 mit der Stufe Werkzeug und der Ausnahme für selbst gefundene Fehler
+  (`arbeit/0061 Fehler selbst beheben und Tempo.md`). `CLAUDE.md` 2.20.0.
+- AD-Bean: keine, weil nur Werkzeuge und Regeln der Zusammenarbeit.
+
 ## 5.16.1 – 22.12.2026
 
 AppDesign 5.16.1 · Designrichtlinie allgemein 5.16.1 · Zusammenarbeit allgemein 3.29.0 · Reiselogbuch 3.73.1 (Fassung 5.16.1)

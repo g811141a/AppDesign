@@ -32,6 +32,12 @@
 //        Dunkel übersteuern, genau eine Klasse an <html>, change im Protokoll · APD-135/T-35 Menüpunkt ‚Darstellung‘ (Wert grau rechts, Untermenü mit Häkchen, Schalter
 //        ‚Glas‘ im Mehr-Menü der Seitenleiste, iPad quer; checkGlas) · APD-135/T-36 Seite ohne App und ohne storage (iPad quer) · APD-135/T-38 bis T-41 checkKapsel an Kapsel, Kapsel die passt und Zeile, mit
 //        ‚Bewegung reduzieren‘, Markierung ::before innen · Gegenproben APD-135/T-42 glas und pfeil (beans: nur diese Bean, iPad quer).
+//   APD-149/S-35 bis APD-149/S-43 (seit 5.17.0, APD-149 Stufe 2; Vorlage arbeit/APD-149 Stufe 2 0057 Entscheidungsvorlage.md): AD-Bean quicklook unter ‚Ausprobieren‘ (Zeilen
+//        #bkQuHoch und #bkQuQuer), iPad quer und iPhone hoch, Teilen (navigator.share) und print() nachgebildet – APD-149/S-35 Vorschau hell und dunkel immer hell, Titel, Dateiname,
+//        Kapsel, volle Breite, wischbar · APD-149/S-36 (auch iPhone quer) ganz nach rechts gewischt endet der Inhalt vor der Aussparung (R-1.7) · APD-149/S-37 gesichert,
+//        abgebrochen, Fehler, ohne Teilen-Menü: Quelle getönt, bis die Meldung zu ist, complete · APD-149/S-38 zweites Teilen während eins läuft · APD-149/S-39 PDF · APD-149/S-40
+//        print() übergangen (Gegenprobe aufraeumen) · APD-149/S-41 Seitenmaß hoch und quer (Chromium), zwei Exemplare · APD-149/S-42 Erinnerung ans Backup · APD-149/S-43 langer
+//        Name, leerer und sehr langer Inhalt
 //   APD-136/Y-7 (arbeit/APD-136 0060 Testfall-Liste.md): die Liste der AD-Beans steht still (AD-Bean scrollanchor, R-8.1) – die letzte Bean geöffnet: ihre Kachel ist ganz im Bild;
 //        eine andere gewählt: die Liste bleibt stehen; iPad quer → hoch → quer (Safari-Modell festNachResize): oben dieselbe Kachel; iPhone: nach ‚Zurück‘ steht die
 //        Startliste, wo sie stand
@@ -76,6 +82,9 @@ export const GEGENPROBEN_KATALOG = {
   pfeil: { was: 'APD-135/T-42: der Pfeil › bleibt am Ende (segmentedcontrol)', beans: ['segmentedcontrol'],
     ersetze: [["box.querySelector(':scope > .ad-segmentedcontrol-arrow.trailing')?.classList.toggle('visible', r);", "box.querySelector(':scope > .ad-segmentedcontrol-arrow.trailing')?.classList.toggle('visible', true);"]],
     zeichen: /APD-135\/T-38 bis APD-135\/T-40 segmentedcontrol: R-5\.4 K3 Ende/ },
+  // seit 5.17.0 (APD-149 Stufe 2): ohne Aufräumen beim Schließen der Meldung bleibt der Dateiname Seitentitel und der Druckbereich voll, wenn iOS print() übergeht
+  aufraeumen: { was: 'APD-149/S-40: quicklook räumt nach übergangenem Drucken nicht auf', beans: ['quicklook'], ersetze: [['      h.result.then(cleanup);\n', '']],
+    zeichen: /APD-149\/S-40 quicklook: [^\n]*nach der Meldung – Titel und Druckbereich wie vorher/ },
 };
 const gpKatalog = () => (process.env.PRUEF_GEGENPROBE || '').match(/^katalog:(\w+)$/)?.[1] || '';
 
@@ -458,6 +467,166 @@ async function menusAusprobieren(t, p, kennung) {
   }
 }
 
+// APD-149/S-35 bis APD-149/S-43 (seit 5.17.0): ‚Ausprobieren‘ der AD-Bean quicklook (katalog/quicklook.js: #bkQuHoch mit output.…, #bkQuQuer mit wide.… und backup)
+const QUICKLOOK = {   // Lage der Seite: Fenster, Meldung, Quelle, Titel, Druckbereich, Protokoll
+  state: p => p.evaluate(() => { const d = document.querySelector('#dlg[open]'), m = document.querySelector('#msg[open]'), a = document.getElementById('printout');
+    return { preview: !!d?.querySelector('.ad-quicklook'), msg: m ? { title: m.querySelector('h3')?.textContent || '', text: m.querySelector('.ad-alert-message')?.innerText.trim() || '', reminder: !!m.querySelector('#reminder') } : null,
+      held: AD.sourcehighlight.heldItems.map(e => (e.closest('#dlg') ? '#dlg ' : '') + (e.dataset.command || e.id)), title: document.title, printout: a ? a.innerHTML.length : 0,
+      complete: window.__ql?.complete || 0, last: document.querySelector('#bkProt li')?.textContent.replace(/\s+/g, ' ').trim() || '',
+      shares: window.__ql?.shares || 0, prints: window.__ql?.prints.length || 0, print: window.__ql?.prints.at(-1) || null }; }),
+  // Teilen: ok (gesichert), abort, error, none (kein Teilen-Menü), wait (bleibt offen, bis __ql.done()); print(): opens (beforeprint und afterprint wie Safari) oder ignored
+  mock: (p, { share = 'ok', print = 'opens' } = {}) => p.evaluate(({ share, print }) => {
+    // das Protokoll des Katalogs (ereignisse) hält nur die letzten 6 Zeilen – complete wird darum beim Eintragen gezählt
+    if (!window.__ql) { window.__ql = { shares: 0, prints: [], names: [], complete: 0 }; const add = ereignisse.unshift;
+      ereignisse.unshift = function (...x) { if (x[0][1].startsWith('complete')) window.__ql.complete++; return add.apply(this, x); }; }
+    const q = window.__ql;
+    const set = (k, value) => Object.defineProperty(navigator, k, { value, configurable: true });
+    set('canShare', share === 'none' ? undefined : () => true);
+    set('share', d => { q.shares++; q.names.push(d.files[0].name);
+      if (share === 'wait') return new Promise(r => { q.done = r; });
+      return new Promise((r, x) => setTimeout(() => share === 'abort' ? x(new DOMException('', 'AbortError')) : share === 'error' ? x(new Error('kaputt')) : r(), 150)); });
+    window.print = () => { if (print === 'opens') dispatchEvent(new Event('beforeprint'));
+      const a = document.getElementById('printout'); q.prints.push({ title: document.title, content: a?.textContent.trim().length || 0, pages: a?.querySelectorAll('style').length ? [...a.querySelectorAll('style')].filter(s => s.textContent.includes('@page')).length : 0 });
+      if (print === 'opens') dispatchEvent(new Event('afterprint')); };
+  }, { share, print }),
+};
+async function quicklookAusprobieren(t, p, ansicht) {
+  const { state, mock } = QUICKLOOK, HOCH = '#bkQuHoch', QUER = '#bkQuQuer', name = 'Vorführung hoch 2026.12.22 V001';
+  const E = (nr, was, ist, soll, regel = 'R-6.4') => t.ist(`APD-149/S-${nr} quicklook: ${was}`, ist, soll, regel);
+  const btn = (box, cmd) => `${box} [data-command="${cmd}"]`;
+  const center = sel => p.evaluate(s => document.querySelector(s)?.scrollIntoView({ block: 'center' }), sel);
+  const tap = (sel, was, frage) => t.schritt(p, `quicklook: ${was}`, async () => { await center(sel); await p.click(sel); if (frage) await warteBis(p, frage, { max: 4000 }); await p.waitForTimeout(350); });
+  const MSG = `!!document.querySelector('#msg[open]')`;
+  const closeMsg = async () => { await p.click('#msg [data-x]'); await warteBis(p, `!document.querySelector('#msg[open]')`, { max: 3000 }); await p.waitForTimeout(200); };
+  const closePreview = async () => { await p.click('#dlgX'); await warteBis(p, `!document.querySelector('#dlg[open]') && ${NAV_FERTIG}`, { max: 3000 }); await p.waitForTimeout(200); };
+  // APD-149/S-36: ganz nach rechts gewischt endet die Tabelle vor der Aussparung (59 px, iPhone quer rechts) – auch im breiten Exemplar
+  if (ansicht.startsWith('iPhone')) for (const [box, prefix] of [[HOCH, 'output'], [QUER, 'wide']]) {
+    await p.evaluate(() => document.documentElement.style.setProperty('--safe-right', '59px'));
+    try {
+      await tap(btn(box, `${prefix}.preview`), `Vorschau ${prefix} mit Aussparung (APD-149/S-36)`, `!!document.querySelector('#dlg[open] .ad-quicklook')`);
+      const r = await p.evaluate(() => { const b = document.querySelector('#dlg .ad-quicklook'); b.scrollLeft = 1e6;
+        return { swipes: b.scrollLeft > 0, gap: Math.round(document.querySelector('#dlg').getBoundingClientRect().right - b.querySelector('table').getBoundingClientRect().right) }; });
+      E(36, `${prefix}: ganz rechts bleibt der Inhalt vor der Aussparung`, [r.swipes, r.gap >= 59], [true, true], 'R-1.7');
+      await closePreview();
+    } finally { await p.evaluate(() => document.documentElement.style.removeProperty('--safe-right')); }
+  }
+  if (ansicht === 'iPhone quer') return;
+  const title0 = (await state(p)).title;
+  // APD-149/S-35: immer hell, auch wenn die Seite dunkel ist; Titel, Dateiname, Kapsel, Breite
+  await mock(p);
+  const scheme = await p.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  for (const colorScheme of ['light', 'dark']) {
+    await p.emulateMedia({ colorScheme }); await p.waitForTimeout(200);
+    for (const [box, prefix, width] of [[HOCH, 'output', 760], [QUER, 'wide', 960]]) {
+      await tap(btn(box, `${prefix}.preview`), `Vorschau ${prefix} ${colorScheme} (APD-149/S-35)`, `!!document.querySelector('#dlg[open] .ad-quicklook')`);
+      const r = await p.evaluate(() => { const d = document.querySelector('#dlg'), b = d.querySelector('.ad-quicklook'), g = [...d.querySelectorAll('.dlg-head .grp button')], a = b.querySelector('a');
+        const lum = c => { const [r, g, bl] = c.match(/[\d.]+/g).map(Number); return (0.2126 * r + 0.7152 * g + 0.0722 * bl) / 255; }, s = getComputedStyle(b);
+        return { light: lum(s.backgroundColor) > .9 && lum(s.color) < .3, head: d.querySelector('.dlg-head')?.innerText.replace(/\s+/g, ' ').trim(), capsule: g.map(x => x.textContent.trim() || x.getAttribute('aria-label')).join(' · '),
+          full: b.getBoundingClientRect().width >= d.clientWidth - 2, width: b.querySelector('.rt').getBoundingClientRect().width, swipes: b.scrollWidth > b.clientWidth + 1, room: b.clientWidth, overflow: s.overflowX, link: `${a.target} ${a.rel}` }; });
+      E(35, `${prefix} ${colorScheme}: immer hell, Kapsel, volle Breite, Link in einem neuen Fenster`, [r.light, r.capsule, r.full, r.link], [true, 'PDF · Teilen', true, '_blank noopener']);
+      E(35, `${prefix} ${colorScheme}: Kopf mit ‚Vorschau‘ und Dateiname`, [r.head.includes('Vorschau'), r.head.includes(prefix === 'output' ? name : name.replace('hoch', 'quer'))], [true, true]);
+      E(35, `${prefix} ${colorScheme}: mindestens ${width} px breit, sonst seitlich wischbar`, [r.width >= width - 1, r.swipes === r.room < width || r.swipes, r.overflow], [true, true, 'auto']);
+      await closePreview();
+    }
+  }
+  await p.emulateMedia({ colorScheme: scheme }); await p.waitForTimeout(200);
+  // APD-149/S-37: Teilen auf jedem Weg – Quelle getönt, bis die Meldung zu ist; complete
+  for (const [share, text, ok] of [['ok', 'Teilen-Menü abgeschlossen für', true], ['abort', 'Teilen-Menü abgebrochen – nicht gespeichert:', false], ['error', 'Konnte nicht übergeben werden:', false], ['none', 'Wird geladen:', true]]) {
+    await mock(p, { share });
+    const vor = await state(p);
+    await tap(btn(HOCH, 'output.share'), `Teilen ${share} (APD-149/S-37)`, MSG);
+    const s = await state(p);
+    E(37, `${share}: Meldung mit Titel, Text und Dateiname`, [s.msg?.title, s.msg?.text.includes(text), s.msg?.text.includes(`${name}.html`)], ['Ausgabe hoch', true, true], 'R-10.8');
+    E(37, `${share}: Teilen getönt, solange die Meldung offen ist`, s.held, ['output.share'], 'R-3.3');
+    E(37, `${share}: complete genau einmal, completed ${ok}`, [s.complete - vor.complete, new RegExp(`^complete – share · Ausgabe hoch · completed ${ok}`).test(s.last)], [1, true], 'R-1.13');
+    await closeMsg();
+    E(37, `${share}: danach nichts mehr getönt`, (await state(p)).held, [], 'R-3.3');
+  }
+  // APD-149/S-37 aus der Vorschau: sie bleibt offen, getönt ist ihre eigene Schaltfläche
+  await mock(p);
+  await tap(btn(HOCH, 'output.preview'), 'Vorschau (APD-149/S-37)', `!!document.querySelector('#dlg[open] .ad-quicklook')`);
+  await t.schritt(p, 'quicklook: in der Vorschau teilen (APD-149/S-37)', async () => { await p.click('#dlg [data-command="output.share"]'); await warteBis(p, MSG, { max: 4000 }); await p.waitForTimeout(350); });
+  { const s = await state(p); E(37, 'aus der Vorschau: sie bleibt offen, Teilen darin getönt', [s.preview, s.held.includes('#dlg output.share')], [true, true], 'R-3.3'); }
+  await closeMsg(); await closePreview();
+  // APD-149/S-38: zweites Teilen, während eins läuft
+  await mock(p, { share: 'wait' });
+  { const vor = await state(p);
+    await tap(btn(HOCH, 'output.share'), 'Teilen bleibt offen (APD-149/S-38)');
+    await p.evaluate(s => document.querySelector(s).click(), btn(HOCH, 'output.share')); await p.evaluate(s => document.querySelector(s).click(), btn(QUER, 'wide.share')); await p.waitForTimeout(250);
+    let s = await state(p);
+    E(38, 'zweites Teilen während eins läuft: kein zweites Teilen-Menü, keine Meldung', [s.shares - vor.shares, s.msg, s.held], [1, null, ['output.share']], 'R-3.3');
+    await p.evaluate(() => window.__ql.done()); await warteBis(p, MSG, { max: 4000 }); await p.waitForTimeout(350);
+    s = await state(p);
+    E(38, 'danach genau ein complete und eine Meldung', [s.complete - vor.complete, s.msg?.title], [1, 'Ausgabe hoch'], 'R-1.13');
+    await closeMsg(); E(38, 'keine zweite Meldung', (await state(p)).msg, null); }
+  // APD-149/S-39: PDF
+  await mock(p);
+  { const vor = await state(p);
+    await tap(btn(HOCH, 'output.pdf'), 'PDF (APD-149/S-39)', `(window.__ql?.prints.length || 0) > ${vor.prints}`);
+    const s = await state(p);
+    E(39, 'beim Drucken: Dateiname als Seitentitel, Druckbereich gefüllt, eine Seitenlage', [s.print?.title, s.print?.content > 50, s.print?.pages], [name, true, 1]);
+    E(39, 'Meldung ‚Drucken-Menü geöffnet‘, Quelle PDF, complete genau einmal', [s.msg?.text.includes('Drucken-Menü geöffnet für'), s.msg?.text.includes(`${name}.pdf`), s.held, s.complete - vor.complete, /complete – print · Ausgabe hoch · completed true/.test(s.last)],
+      [true, true, ['output.pdf'], 1, true], 'R-10.8');
+    await closeMsg(); const nach = await state(p);
+    E(39, 'danach Titel, Druckbereich und Tönung wie vorher', [nach.title, nach.printout, nach.held], [title0, 0, []]); }
+  // APD-149/S-40: iOS übergeht print() (RLB-124)
+  await mock(p, { print: 'ignored' });
+  { const vor = await state(p);
+    await tap(btn(HOCH, 'output.pdf'), 'PDF, print() übergangen (APD-149/S-40)', `(window.__ql?.prints.length || 0) > ${vor.prints}`);
+    E(40, 'print() übergangen: kein complete', (await state(p)).complete - vor.complete, 0, 'R-1.13');
+    await closeMsg(); const nach = await state(p);
+    E(40, 'print() übergangen: nach der Meldung – Titel und Druckbereich wie vorher', [nach.title, nach.printout], [title0, 0]);
+    // ein späteres Drucken der Seite (⌘P) meldet nichts mehr nach
+    await p.evaluate(() => { dispatchEvent(new Event('beforeprint')); dispatchEvent(new Event('afterprint')); });
+    E(40, 'print() übergangen: späteres Drucken der Seite meldet kein complete', (await state(p)).complete - vor.complete, 0, 'R-1.13'); }
+  // APD-149/S-41: Seitenmaß je Exemplar (Chromium druckt ein PDF und liest /MediaBox); zwei Exemplare nacheinander und zugleich
+  await mock(p);
+  const pageSizes = async () => { if (p.context().browser()?.browserType().name() !== 'chromium') return null;
+    const pdf = (await p.pdf({ preferCSSPageSize: true })).toString('latin1');
+    return [...new Set([...pdf.matchAll(/\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)/g)].map(m => `${Math.round(m[1])}×${Math.round(m[2])}`))].join(', '); };
+  for (const [box, prefix, size, css] of [[HOCH, 'output', '595×842', '210mm 297mm'], [QUER, 'wide', '842×595', '297mm 210mm'], [HOCH, 'output', '595×842', '210mm 297mm']]) {
+    await tap(btn(box, `${prefix}.pdf`), `PDF ${prefix} (APD-149/S-41)`, MSG);
+    E(41, `${prefix}: @page`, await p.evaluate(() => [...document.querySelectorAll('#printout style')].map(s => s.textContent.match(/@page\s*\{\s*size: ([^;]+)/)?.[1]).filter(Boolean)), [css]);
+    const pt = await pageSizes(); if (pt !== null) E(41, `${prefix}: Seitenmaß im PDF (pt)`, pt, size);
+    await closeMsg();
+  }
+  await t.schritt(p, 'quicklook: zwei Exemplare zugleich (APD-149/S-41)', async () => { await p.evaluate(([a, b]) => { document.querySelector(a).click(); document.querySelector(b).click(); }, [btn(HOCH, 'output.pdf'), btn(QUER, 'wide.pdf')]);
+    await warteBis(p, MSG, { max: 4000 }); await p.waitForTimeout(400); });
+  { const s = await state(p); E(41, 'zugleich: es druckt nur das zweite Exemplar', [s.title === title0 || s.title === name.replace('hoch', 'quer'), await p.evaluate(() => document.querySelector('#printout h1')?.textContent)], [true, 'Querformat']); }
+  await closeMsg(); for (let i = 0; i < 2 && await p.locator('#msg[open]').count(); i++) await closeMsg();
+  { const s = await state(p); E(41, 'zugleich: danach Titel und Druckbereich wie vorher', [s.title, s.printout], [title0, 0]); }
+  // APD-149/S-42: Erinnerung nur mit backup, nie nach Abbruch oder Fehler, nicht mehr nach einem Backup heute
+  const reminder = async (box, prefix, share, cmd = 'share') => { await mock(p, { share }); await tap(btn(box, `${prefix}.${cmd}`), `${cmd} ${share} (APD-149/S-42)`, MSG); const r = (await state(p)).msg?.reminder; return r; };
+  for (const [box, prefix, share, cmd, soll] of [[HOCH, 'output', 'ok', 'share', false], [QUER, 'wide', 'abort', 'share', false], [QUER, 'wide', 'error', 'share', false], [QUER, 'wide', 'ok', 'pdf', true], [QUER, 'wide', 'ok', 'share', true]]) {
+    E(42, `Erinnerung ans Backup (${prefix}, ${cmd}, ${share})`, await reminder(box, prefix, share, cmd), soll, 'R-9.1');
+    if (soll && cmd === 'share') await t.schritt(p, 'quicklook: ‚Backup erstellen‘ in der Meldung (APD-149/S-42)', async () => { await p.click('#msg #reminder button'); await p.waitForTimeout(600); });
+    await closeMsg();
+  }
+  E(42, 'heute schon ein Backup: keine Erinnerung', await reminder(QUER, 'wide', 'ok'), false, 'R-9.1'); await closeMsg();
+  // APD-149/S-43: langer Name, leerer Inhalt (nur Überschrift und ‚Keine Einträge‘) und sehr langer Inhalt – eigene Exemplare
+  await mock(p);
+  await p.evaluate(() => { window.__qlItem = null; const c = AD.createCommands(); window.__qlBean = AD.createQuicklook({ item: () => window.__qlItem, commands: c, prefix: 'probe' });
+    window.__qlRows = n => `<div class="rt"><table class="grid"><thead><tr><th>Ort</th><th>Notiz</th></tr></thead><tbody>${Array.from({ length: n }, (_, i) => `<tr><td>Ort ${i + 1}</td><td>Donaudampfschifffahrtsgesellschaftskapitän ${'und weiter '.repeat(12)}</td></tr>`).join('')}</tbody></table></div>`; });
+  const lang = 'Reiselogbuch ' + 'Australien und Neuseeland mit Zwischenstopp in Singapur '.repeat(4).trim();
+  for (const [was, nm, rows] of [['langer Name', lang, 3], ['leerer Inhalt', 'Leer', -1], ['sehr langer Inhalt', 'Lang', 200]]) {
+    await t.schritt(p, `quicklook: ${was}, Vorschau (APD-149/S-43)`, async () => { await p.evaluate(({ nm, rows }) => { window.__qlItem = { title: 'Ausgabe', name: nm, html: rows < 0 ? '<div class="rt"><h1>Leer</h1><p>Keine Einträge</p></div>' : window.__qlRows(rows), css: AD.outputCss('.rt') }; window.__qlBean.preview({ sourceItem: '#bkQuHoch button' }); }, { nm, rows });
+      await warteBis(p, `!!document.querySelector('#dlg[open] .ad-quicklook')`, { max: 4000 }); await p.waitForTimeout(400); });
+    const r = await p.evaluate(() => { const b = document.querySelector('#dlg .ad-quicklook'), d = document.querySelector('#dlg').getBoundingClientRect(), x = [...document.querySelectorAll('#dlg .dlg-head button')].map(e => e.getBoundingClientRect());
+      const cells = [...b.querySelectorAll('td')].filter(c => c.scrollWidth > c.clientWidth + 1).length; b.scrollTop = 1e6;
+      return { inside: x.every(k => k.left >= d.left && k.right <= d.right + 1), cells, open: window.__qlBean.open, scrolls: b.scrollTop > 0 }; });
+    E(43, `${was}: Vorschau offen, Kopf passt, keine Zelle läuft über`, [r.open, r.inside, r.cells], [true, true, 0], 'R-6.3');
+    if (rows > 100) E(43, `${was}: die Vorschau rollt`, r.scrolls, true);
+    await closePreview();
+    await t.schritt(p, `quicklook: ${was}, PDF (APD-149/S-43)`, async () => { await p.evaluate(() => window.__qlBean.print({ sourceItem: '#bkQuHoch button' })); await warteBis(p, MSG, { max: 4000 }); await p.waitForTimeout(350); });
+    E(43, `${was}: Meldung nennt den ganzen Dateinamen`, (await state(p)).msg?.text.replace(/[\u00ad\u200b]/g, '').replace(/\s+/g, ' ').includes(`${nm}.pdf`), true, 'R-10.8');
+    if (rows > 100 && p.context().browser()?.browserType().name() === 'chromium')
+      E(43, `${was}: das PDF hat mehrere Seiten`, ((await p.pdf({ preferCSSPageSize: true })).toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length > 3, true);
+    await closeMsg();
+  }
+  await p.evaluate(() => { window.__qlItem = null; window.__qlBean.preview(); window.__qlBean.share(); window.__qlBean.print(); }); await p.waitForTimeout(300);
+  { const s = await state(p); E(43, 'item liefert nichts: es geschieht nichts', [s.preview, s.msg, s.title, s.printout], [false, null, title0, 0]); }
+}
+
 // APD-136/Y-7: die Liste der AD-Beans (AD-Bean scrollanchor); gemessen im Endzustand: Lage der Liste über zwei Bilder gleich, keine laufende Animation (höchstens 3 s)
 async function listeStehtStill(t, b, ansicht, url) {
   const p = await t.seite(b, ansicht), phone = ansicht.startsWith('iPhone');
@@ -509,7 +678,7 @@ async function listeStehtStill(t, b, ansicht, url) {
 export async function katalog(pw, { out, teil = '' } = {}) {
   if (teil === 'presentation') return presentation(pw, { out });
   if (teil) { console.log(`✗ R-1.13 bean-katalog: unbekannter Teil ‚${teil}‘ (presentation oder ohne)`); process.exit(1); }
-  const t = pruefung('bean-katalog', pw, { hig: createCheck(), out });
+  const t = pruefung('bean-katalog', pw, { hig: createCheck({ skipTargets: ['.dlg-body.ad-quicklook a'] }), out });
   const url = new URL('katalog/index.html', ORDNER).href;
   // Gegenprobe APD-135/T-9 (seit 5.12.0): vN/ui.js mit eingeschleustem Fehler; eine Stelle, die nicht genau einmal vorkommt, ist ein Fehler
   const gpName = gpKatalog(), gp = gpName ? GEGENPROBEN_KATALOG[gpName] : null;
@@ -590,6 +759,11 @@ export async function katalog(pw, { out, teil = '' } = {}) {
       if (!gp && ['longpress', 'sourcehighlight', 'swipeactions', 'recentlydeleted', 'backup'].includes(kennung) && ['iPad quer', 'iPhone hoch'].includes(ansicht)) {
         await menusAusprobieren(t, p, kennung).catch(e => t.fehler('R-1.13', `APD-136/Y-8 ${kennung}: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
         for (let i = 0; i < 3 && await p.locator(OPEN).count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
+      }
+      // seit 5.17.0 (APD-149/S-35 bis APD-149/S-43): iPad quer und iPhone hoch, iPhone quer nur APD-149/S-36
+      if (kennung === 'quicklook' && ansicht !== 'iPad hoch') {
+        await quicklookAusprobieren(t, p, ansicht).catch(e => t.fehler('R-6.4', `APD-149/S-35 bis APD-149/S-43 quicklook: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+        for (let i = 0; i < 4 && await p.locator('#msg[open], #dlg[open], .menu, .pop').count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
       }
       if (kennung === 'searchfield') await searchfieldAusprobieren(t, p);
       if (kennung === 'scrollanchor') await scrollanchorAusprobieren(t, p);   // seit 5.10.0 (APD-142/T-1)

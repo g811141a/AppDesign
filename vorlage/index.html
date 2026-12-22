@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f2f2f7">
 <title>Neue App</title>
-<!-- Vorlage für eine neue App (AppDesign 5.16.1) und zugleich die Prüfseite der Bausteine (Designrichtlinie 14, tests/pruefseite.mjs).
+<!-- Vorlage für eine neue App (AppDesign 5.17.0) und zugleich die Prüfseite der Bausteine (Designrichtlinie 14, tests/pruefseite.mjs).
      Eine kleine neutrale App mit Einträgen und Unterpunkten, gebaut wie das Reiselogbuch: Seitenleiste bzw. Startliste, Kopfzeile mit
      Teilen und Mehr, Rollbereich, ‚Nach oben / Ans Ende‘, Menüs, Kontextmenü, Löschen mit Sprechblase, Fenster, Suche, Backup und Abgleich,
      iPhone-Navigation. Menüs, Schaltflächen rechts in den Kopfzeilen und Kontextmenü kommen aus Befehlen (AD-Bean commands), alles, was erscheint,
@@ -23,10 +23,9 @@
        const AD_FASSUNG = '../AppDesign/fassung/X.Y.Z/';
        importScripts(AD_FASSUNG + 'serviceworker.js');
        AD.createServiceWorker({ cache: CACHE, fassung: AD_FASSUNG, files: ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-512.png'] }); -->
-<link rel="stylesheet" href="../fassung/5.16.1/design.css">
+<link rel="stylesheet" href="../fassung/5.17.0/design.css">
 <style>
   /* Nur, was zur App gehört – alles Gemeinsame kommt aus design.css */
-  @media print { #app, #side, .side-shade, dialog, .fab { display: none !important; } }
 </style>
 </head>
 <body>
@@ -39,14 +38,14 @@
 <dialog id="dlg"></dialog>
 <dialog id="msg"></dialog>
 
-<script src="../fassung/5.16.1/ui.js"></script>
+<script src="../fassung/5.17.0/ui.js"></script>
 <script>
 'use strict';
 
 const APP_NAME = 'Neue App';
 const APP_VERSION = '0.1.0';
 // R-10.3: benötigte AppDesign-Fassung; ist eine andere geladen, erscheint beim Start ein Hinweis.
-const AD_NEEDED = '5.16.1';
+const AD_NEEDED = '5.17.0';
 // seit 5.4.0 (APD-142/J-3): AD-Bean application ganz oben – prüft beim Start die Fassung, auch wenn danach im Skript ein Fehler kommt; liefert die
 // Versionszeile im Mehr-Menü und startet die App (application.launch() unten). Die Vorlage hat kein sw.js (serviceWorker: '').
 const application = AD.createApplication({ name: APP_NAME, version: APP_VERSION, requires: AD_NEEDED, serviceWorker: '' });
@@ -246,10 +245,10 @@ commands
   .add({ id: 'sub.add', label: 'Neuer Unterpunkt', icon: 'plus', execute: x => openSubDialog(x.item, null, { command: 'more' }) })
   .add({ id: 'item.edit', label: 'Eintrag bearbeiten', icon: 'pencil', execute: x => openItemDialog(x.item, x.row ? { sourceItem: rowSource(x.item.id) } : { command: 'more' }) })
   .add({ id: 'item.delete', label: 'Eintrag löschen', icon: 'trash', role: 'destructive', execute: x => deleteItem(x.item, x.row ? { sourceItem: rowSource(x.item.id) } : { command: 'more' }) })
-  .add({ id: 'output.html', label: 'HTML', icon: 'file-code', subtitle: 'Im Teilen-Menü ‚In Dateien sichern‘ wählen', execute: x => exportHtml(x.item) })
   // Mehr-Menü des Eintrags: zuerst ‚Suchen‘ mit Strich darunter (R-2.3), zuletzt rot ‚Eintrag löschen‘ (erst fragen, dann löschen).
   .menu('more', [[{ items: () => AD.searchMenuItems(() => itemSearch.present()) }, 'sub.add', 'item.edit'], ['item.delete']], { label: 'Mehr', icon: 'ellipsis' })
-  .menu('output', [['output.html'], [{ items: x => ['line', { note: `${subCount(Object.keys(x.item.sub).length)} · Dateiname: ${outputName(x.item)}` }] }]], { label: 'Ausgabe', icon: 'share' })
+  // Teilen-Menü: Vorschau, HTML und PDF – die Befehle meldet die AD-Bean quicklook an (unten bei ‚Vorschau, Teilen und PDF‘)
+  .menu('output', [['output.preview', 'output.html', 'output.pdf'], [{ items: x => ['line', { note: `${subCount(Object.keys(x.item.sub).length)} · Dateiname: ${outputName(x.item)}` }] }]], { label: 'Ausgabe', icon: 'share' })
   // Mehr-Menü der Seitenleiste bzw. Startliste: Suchen (nur mit Einträgen), Backup, Darstellung (R-1.2), Messmodus (R-1.6) und die graue Versionszeile –
   // langes Drücken darauf schaltet den Messmodus frei –, darunter der Satz zum Speicher (AD-Bean storage, 15.4).
   .menu('side.more', [[{ items: () => [...(db.items.length ? AD.searchMenuItems(() => listSearch.present()) : []), ...backup.menuItems('#sideMore')] }],
@@ -278,29 +277,18 @@ async function deleteItem(item, source) {
   if (AD.isPhone()) { phoneList = true; render(); }   // iPhone: zurück zur Startliste
 }
 
-/* ---------- Teilen ---------- */
+/* ---------- Vorschau, Teilen und PDF ---------- */
 
-// Ausgabe als HTML mit der Mustertabelle (outputCss, R-6.2) über das Teilen-Menü; danach das Hinweisfenster mit dem Dateinamen (R-10.8) – seit 5.11.0
-// (Designrichtlinie 10) als Hinweis-Kasten (AD-Bean notice), darunter die Erinnerung an ein Backup, solange heute keins erstellt wurde (backup.remind).
-const outputName = item => `${item.title || APP_NAME}.html`;
-// Das Teilen ist eine laufende Aktion des Stapels: das Teilen-Menü geht im Antippen auf, ‚Teilen‘ bleibt getönt; die Meldung danach übernimmt die Quelle (from).
-function exportHtml(item) {
-  if (AD.presentation.stack.some(h => h.kind === 'activity')) return;   // es läuft schon ein Teilen
-  const name = outputName(item);
-  const zeilen = subKeys(item).map(k => `<tr><td class="nw">${subName(k)}</td><td>${AD.esc(item.sub[k].text)}</td></tr>`).join('');
-  const content = `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${AD.esc(item.title)}</title><style>${AD.outputCss('.rt')}</style></head>
-<body><div class="rt"><h1>${AD.esc(item.title)}</h1><table class="grid"><thead><tr><th>Unterpunkt</th><th>Text</th></tr></thead><tbody>${zeilen}</tbody></table>
-<p class="created">${APP_NAME} ${APP_VERSION}</p></div></body></html>`;
-  const sharing = AD.shareFiles([{ name, type: 'html', content }]);
-  const h = AD.presentation.present('activity', () => sharing, { command: 'output' });
-  h.result.then(result => showOutputResult(name, result, { from: h }));
-}
-function showOutputResult(name, result, source) {
-  const boxes = document.createDocumentFragment();
-  const box = id => { const b = document.createElement('div'); b.className = 'step'; b.id = id; boxes.append(b); return b; };
-  AD.createNotice(box('result'), { message: AD.shareResultText(result, name) });
-  if (!backup.today && result !== 'aborted' && result !== 'error') backup.remind(box('reminder'));
-  AD.presentation.present('alert', { title: 'HTML', message: boxes }, source);
+// Die ganze Ausgabe macht die AD-Bean quicklook (Designrichtlinie 10, 15): Vorschau, HTML über das Teilen-Menü, PDF über das Drucken-Menü, danach die Meldung mit dem
+// Dateinamen (R-10.8) und die Erinnerung an ein Backup. Die App gibt nur Inhalt und Dateinamen (ohne Endung), der Inhalt nutzt die Mustertabelle (outputCss, R-6.2).
+const outputName = item => item.title || APP_NAME;
+AD.createQuicklook({ item: itemOutput, commands, backup });
+function itemOutput() {
+  const item = commands.context.item; if (!item) return null;
+  const rows = subKeys(item).map(k => `<tr><td class="nw">${subName(k)}</td><td>${AD.esc(item.sub[k].text)}</td></tr>`).join('');
+  return { title: 'Ausgabe', name: outputName(item), css: AD.outputCss('.rt'),
+    html: `<div class="rt"><h1>${AD.esc(item.title)}</h1><table class="grid"><thead><tr><th>Unterpunkt</th><th>Text</th></tr></thead><tbody>${rows}</tbody></table>
+<p class="created">${APP_NAME} ${APP_VERSION}</p></div>` };
 }
 
 /* ---------- Fenster ---------- */

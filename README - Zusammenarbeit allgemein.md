@@ -1,6 +1,6 @@
 # Zusammenarbeit allgemein
 
-**Version 3.29.0** · Stand 21.12.2026
+**Version 3.30.0** · Stand 22.12.2026
 
 Regeln für die Zusammenarbeit mit Claude bei allen Web-Apps für iPad und iPhone von g811141a. Die Datei liegt im Design-Repo **AppDesign**
 (g811141a/AppDesign); App-Eigenes steht in der `CLAUDE.md` des App-Repos. **Abschnitt 0 ist das Arbeitsmodell** (oben der Kasten ‚Immer‘ und ‚Jede
@@ -41,8 +41,15 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
 **Pflichten**
 
 21. **Nie ohne ‚Ja‘ bauen:** Claude entscheidet nie selbst, eine Version zu bauen oder hochzuladen – auch nicht bei kleinen
-    Korrekturen oder wenn die Bitte ‚korrigieren‘, ‚verbessern‘, ‚ausbessern‘ lautet. Vorher immer ‚Soll ich Version X.Y.Z mit …
-    erstellen (Prüflauf Stufe Text bzw. voll)? (Kontext N)‘ mit Ja/Nein – Stufe nach Nr. 2, der Kontextstand steht **in der Frage selbst** (2.2).
+    Korrekturen oder wenn die Bitte ‚korrigieren‘, ‚verbessern‘, ‚ausbessern‘ lautet.
+    **Ausnahme – selbst gefundene Fehler:** Einen Fehler, den Claude selbst findet, behebt Claude ohne Frage, wenn alles zutrifft: das
+    richtige Verhalten steht fest (Regel, `PROMPT.md` oder eindeutig, z. B. ein falsch gespeicherter Betrag); Aussehen, Bedienung, Regeln
+    und das Format gespeicherter Daten ändern sich nicht; eine feste Prüfung ist vorher rot und danach grün. Verliert oder verfälscht der
+    Fehler Daten, veröffentlicht Claude ihn sofort als eigene Korrekturversion nach vollem, grünem Prüflauf; sonst kommt er in die nächste
+    freigegebene Version. Der nächste Bericht nennt ihn zuerst: was falsch war, seit wann, Ursache, Prüfung, dazu ein Testfall (User). Im
+    Zweifel fragt Claude.
+    Vorher immer ‚Soll ich Version X.Y.Z mit …
+    erstellen (Prüflauf Stufe Text, Werkzeug bzw. voll)? (Kontext N)‘ mit Ja/Nein – Stufe nach Nr. 2, der Kontextstand steht **in der Frage selbst** (2.2).
     Die Datei davor nennt, wer umsetzt (selbst oder Hilfsagent, Nr. 30). Jede Frage zu Prüfungen – die Stufe des Prüflaufs und die **Vorprüfungen vor `los`**,
     die der Nutzer in einer zweiten Frage wählt – nennt eine Empfehlung und eine geschätzte Dauer: a) voll – die neue bzw. geänderte Prüfung rot gegen den
     veröffentlichten Stand, nach der Änderung die betroffenen Prüfungen in Chromium und WebKit, Gegenproben; b) knapp – nur rot gegen den veröffentlichten Stand
@@ -94,18 +101,18 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
    Ursache geklärt ist: Muster über alle Läufe (welche Prüfungen, Browser, Art), jede rote Prüfung allein **und** unter Last gegen `main`. Ergebnis und
    Vorschlag kommen vorher in einer Datei und im Fenster. Prüfung: `veroeffentlichen.mjs` (`los` startet den dritten Prüflauf einer Version nach zwei roten
    nur mit `arbeit/<Thema> <Chatnummer> Ursache Prüflauf.md`, Selbsttest `werkzeug/veroeffentlichen-selbsttest.mjs`). Während der Arbeit nur die betroffenen Prüfungen; im Veröffentlichungs-Skript genau **ein Prüflauf je Version**,
-   nicht zusätzlich vorher, in einer von zwei Stufen: **Stufe Text**, wenn sich nur Texte der App geändert haben (`index.html` ohne die
+   nicht zusätzlich vorher, in einer von drei Stufen: **Stufe Text**, wenn sich nur Texte der App geändert haben (`index.html` ohne die
    Inhalte der Zeichenketten und die Kommentare unverändert, sonst nur Doku und Versionsstellen, AppDesign unverändert) und die vorige
    Version voll geprüft wurde – dann die Grundprüfungen (Doku, Versionen, Texte) und alle Prüfungen, die den alten oder neuen Text
-   enthalten, in Chromium und WebKit; sonst **voll** – **alle** (Chromium und WebKit, alle Ansichten, alle automatisch prüfbaren Regeln des
+   enthalten, in Chromium und WebKit; **Stufe Werkzeug**, wenn `ui.js`, `design.css`, `serviceworker.js`, Vorlage, Bean-Katalog und App
+   ohne Versionsstellen gleich sind wie in der vorigen, voll geprüften Version – dann die Grundprüfungen, die Selbsttests und alle
+   Prüfungen, deren Prüfdatei oder geladenes Modul sich geändert hat, in Chromium und WebKit; sonst **voll** – **alle** (Chromium und WebKit, alle Ansichten, alle automatisch prüfbaren Regeln des
    Katalogs). **Grüne Ergebnisse gelten weiter:** Startet `los` dieselbe Version noch einmal (nach Rot oder Abbruch), läuft eine Prüfung
    nicht neu, wenn sie in einem früheren Prüflauf dieser Version beim ersten Versuch grün war und ihre Prüfsumme gleich ist (Prüfdatei mit
    allen geladenen Modulen, ausgelieferte Dateien der App, Fassung, `katalog/`, Playwright und Browser mit Revision); Wackler laufen immer
    neu, der Bericht nennt die übernommenen Prüfungen. Das Skript schlägt die Stufe aus dem Unterschied vor, Claude nennt sie in der Bau-Frage (Nr. 21), im Zweifel voll.
    Geräte-Regeln des Katalogs kommen als Testfall (User) in den Usertest, wenn die Version sie betrifft. Hilfsagenten bzw. eigene Sitzungen
-   arbeiten parallel, **wenn möglich und sinnvoll**. **Eine Bean wird einmal geprüft** (gilt, sobald APD-147 das Werkzeug dafür gebaut
-   hat): Ihre Prüfungen laufen nur, wenn eine AppDesign-Version sie ändert, oder wenn die App eine falsche oder fehlende Reaktion von ihr
-   zeigt; der Prüflauf einer App-Version prüft das Ergebnis in der App. Prüfung: `lauf.mjs` (Selbsttest `tests/lauf-selbsttest.mjs`, für die übernommenen Ergebnisse mit Gegenprobe), Stufe
+   arbeiten parallel, **wenn möglich und sinnvoll**. Prüfung: `lauf.mjs` (Selbsttest `tests/lauf-selbsttest.mjs`, für die übernommenen Ergebnisse mit Gegenprobe), Stufe
    und Meldepflicht `veroeffentlichen.mjs` (`los` merkt sich die Wackler, `vorbereiten` bricht ab, solange einer in keinem offenen Backlog-Punkt
    steht – nur im selben Container, sonst Selbstkontrolle; Selbsttest `werkzeug/veroeffentlichen-selbsttest.mjs`), Stellen der Gegenproben `doku.mjs` – `checkGegenproben` (jede
    Stelle genau einmal im Arbeitsstand (heute `v5/`), Gegenprobe `--gegenprobe schema`).

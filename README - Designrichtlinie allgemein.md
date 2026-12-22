@@ -1,6 +1,6 @@
 # Designrichtlinie allgemein
 
-**Version 5.16.1** · Stand 22.12.2026
+**Version 5.17.0** · Stand 22.12.2026
 
 Allgemeine Gestaltungs- und Bedienregeln für alle Web-Apps von g811141a auf iPad und iPhone. Die Datei liegt im Design-Repo
 **AppDesign** (g811141a/AppDesign); ihre Versionsnummer ist die des Repos. Die Komponenten sind dort einmal programmiert und
@@ -367,8 +367,9 @@ Body = Grundgröße der Stufe (14 … 53). Zeilenabstände und Werte wörtlich a
   Systemschrift 11 pt, h1 20 pt, h2 14 pt, schwarzer Text auf Weiß, Links `#1a5fb4` ohne Unterstreichung, Tabellen wie in der App
   (Kopf mit dem Kopfverlauf von oben nach unten, Weiß → `#d9d9d9`: `#ffffff` 0 %, `#ffffff` 25 %, `#f6f6f6` 50 %, `#e9e9e9` 75 %,
   `#d9d9d9` 100 %; Ränder `#a5a5a5`, Zebra `#f5f5f5`), Zeilen nicht über Seitenumbrüche teilen. Dezente letzte Zeile (9 pt,
-  `#6b6b6b`, Kontrast 4,5 : 1): „Ausgabe V003 erstellt am TT.MM.JJJJ um hh:mm“. PDF im Hochformat, weißer Seitenhintergrund,
-  Dateiname als Seitentitel; das PDF druckt die ganze Ausgabe (R-6.4).
+  `#6b6b6b`, Kontrast 4,5 : 1): „Ausgabe V003 erstellt am TT.MM.JJJJ um hh:mm“. PDF im Hochformat; ist der Inhalt breiter
+  als eine Seite im Hochformat, setzt die App `orientation: 'landscape'` (z. B. die Tagestabelle des Reiselogbuchs); weißer
+  Seitenhintergrund, Dateiname als Seitentitel; das PDF druckt die ganze Ausgabe (R-6.4).
 - **Dateinamen-Muster**:
   - Ausgabe: „<App> <Titel> JJJJ.MM.TT-JJJJ.MM.TT V001“ – fortlaufender Zähler je Eintrag (gemeinsam für HTML und PDF, im Backup
     enthalten), nie zwei Leerzeichen hintereinander.
@@ -380,6 +381,8 @@ Body = Grundgröße der Stufe (14 … 53). Zeilenabstände und Werte wörtlich a
   führt (`inform(titel, text, { action: { label, icon, run } })`, z. B. ‚Abgleichbericht anzeigen‘); sie schließt das Fenster und
   öffnet die Einzelheiten. Ohne Einzelheiten keine Schaltfläche (R-4.3).
 - Nach einer Ausgabe erinnert das Ergebnisfenster an ein Backup (R-9.1, 15.19).
+- **Technisch:** AD-Bean `quicklook` (Liste in 15) – Vorschau, HTML über das Teilen-Menü, PDF über das Drucken-Menü, Meldung und
+  Backup-Erinnerung; die App gibt nur Inhalt und Dateinamen. Auch der Abgleichbericht (15.18) nutzt sie.
 
 ## 11. Versionen und Aktualisierung
 
@@ -688,6 +691,7 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
 | `liveregion` | Dienste | ui.js legt die eine Bean der Seite an (`AD.liveregion`) | – | – | `announce(text, { delay })` (höflich ansagen, im obersten offenen Fenster, sonst auf der Seite; eine neue Ansage ersetzt eine wartende; derselbe Text wird noch einmal gelesen) | – | R-1.8 | 1, 8 |
 | `appearance` | Dienste | ui.js legt die eine Bean der Seite an (`AD.appearance`) | `preferredColorScheme` (`'auto'`, folgt dem Gerät; `'light'` · `'dark'` übersteuern; gespeichert über `AD.storage`, ohne `storage` nicht gespeichert) · `reducedTransparency` (aus; ein = Schwebendes deckend, Schalter ‚Glas‘ aus; gilt je Gerät) | `colorScheme` (`'light'` oder `'dark'`, was gerade gilt) | `menuItem()` (‚Darstellung ›‘ mit dem Wert grau rechts, Untermenü Automatisch · Hell · Dunkel mit Häkchen, darunter der Schalter ‚Glas‘; das Menü bleibt beim Umschalten offen) · `refresh()` (Darstellung aus den Einstellungen neu anwenden, z. B. nach dem Laden eines Backups) | `change` (nach jedem Umschalten und wenn das Gerät bei ‚Automatisch‘ wechselt) | R-1.2, R-3.9, R-1.13 | 2, 4, 15.6 |
 | `segmentedcontrol` | Eingabe | ui.js legt die eine Bean der Seite an (`AD.segmentedcontrol`) | – | – | `html(buttons, { id, row })` (Kapsel mit den Schaltflächen; `row: true` = Wischzeile ohne Kapsel-Form) · `refresh(root)` (Verlauf und Pfeile für neue Kapseln und Zeilen in `root`, nach dem Aufbau; Rollen, Drehen und Größenänderung stellen beides von selbst neu) | – | R-5.4, R-3.1, R-1.13 | 15.5, 15.12 |
+| `quicklook` | Inhalt | `AD.createQuicklook({ … })` | `item` (Pflicht, Funktion → `{ title, name, html, css }`) · `commands` (Pflicht, dort meldet die Bean ihre Befehle an) · `prefix` (`'output'`, Vorsilbe der Befehle `.preview`, `.html`, `.pdf`, `.share`) · `orientation` (`'portrait'`; `'landscape'` = PDF quer) · `pageWidth` (760 px, Mindestbreite in der Vorschau) · `backup` (`null`; mit der AD-Bean `backup` erinnert die Meldung an ein Backup) | `open` (Vorschau offen) | `preview(source)` · `share(source)` · `print(source)` | `complete` (`{ item, activityType, completed }`) | R-6.2, R-6.3, R-6.4, R-10.8, R-1.13 | 7, 10, 15.18 |
 
 ### 15.1 Schwebende Schaltfläche
 - **Apple:** [HIG – Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)
