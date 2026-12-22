@@ -38,6 +38,9 @@
 //        abgebrochen, Fehler, ohne Teilen-Menü: Quelle getönt, bis die Meldung zu ist, complete · APD-149/S-38 zweites Teilen während eins läuft · APD-149/S-39 PDF · APD-149/S-40
 //        print() übergangen (Gegenprobe aufraeumen) · APD-149/S-41 Seitenmaß hoch und quer (Chromium), zwei Exemplare · APD-149/S-42 Erinnerung ans Backup · APD-149/S-43 langer
 //        Name, leerer und sehr langer Inhalt
+//   APD-149/S-90 bis APD-149/S-95 (seit 5.19.0, APD-149 Stufe 5): AD-Bean emojibar unter ‚Ausprobieren‘, iPad quer und iPhone hoch – antippen fügt über textview ein
+//        (leeres Feld, hinter einem Smiley, mitten im Text), Abfrage ‚Entfernen‘ erst nach 1 s, count passt die Zähler an und holt Entferntes zurück, refresh und
+//        Antippen lassen die Lage der gewischten Leiste, ↺ stellt alles zurück. Gegenprobe smileyfrist
 //   APD-149/S-98 (seit 5.19.0, APD-149 Stufe 5; Bau-Vorlage ‚APD-149 Stufe 5 0061‘): AD-Bean notice als Hinweisleiste (style 'bar') unter ‚Ausprobieren‘, iPad quer und
 //        iPhone hoch, hell und dunkel, Text 17, 33 und 53, mit und ohne x – Farben und Maße des Hinweises ‚gesperrt‘, Text links, nichts ragt hinaus, iPhone: Schaltfläche unter dem
 //        Text und bündig mit ihm; action und close im Protokoll, nach close ist die Leiste weg; danach wieder der Kasten (mittig). Gegenprobe leiste
@@ -67,7 +70,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { pruefung, warteBis } from './pruefe.mjs';
 import { createCheck, checkGlas } from './hig.mjs';
 import { safariHalten, festNachResize } from './safari.mjs';
-import { checkBeruehren, checkLangDruecken, checkAnheben, checkKapsel, wischKlick, ansage, finger, checkClear, checkCursorEnde, checkFeldCursor, checkCapital, checkSpaces, checkEnterDone,
+import { checkBeruehren, checkLangDruecken, langDruecken, checkAnheben, checkKapsel, wischKlick, ansage, finger, checkClear, checkCursorEnde, checkFeldCursor, checkCapital, checkSpaces, checkEnterDone,
   checkFieldErrors, textGroesseSetzen } from './ablauf.mjs';
 import { arbeitsOrdner } from './version.mjs';
 import { presentation } from './presentation.mjs';
@@ -103,6 +106,10 @@ export const GEGENPROBEN_KATALOG = {
   // seit 5.19.0 (APD-149 Stufe 5): das x der Hinweisleiste meldet close nicht
   leiste: { was: 'APD-149/S-98: das x der Hinweisleiste meldet close nicht (notice)', beans: ['notice'], ersetze: [["melde('close'); if (x.isConnected) bean.remove();", 'if (x.isConnected) bean.remove();']],
     zeichen: /APD-149\/S-98 notice: [^\n]*x angetippt/ },
+  // seit 5.19.0 (APD-149/S-91): die Abfrage ‚Entfernen‘ kommt schon nach 0,6 s statt nach 1 s
+  smileyfrist: { was: 'APD-149/S-91: langes Drücken auf einen Smiley fragt schon nach 0,6 s (emojibar)', beans: ['emojibar'],
+    ersetze: [['press = createLongpress(b, { minimumPressDuration: 1000 });', 'press = createLongpress(b, { minimumPressDuration: 600 });']],
+    zeichen: /APD-149\/S-91 emojibar: [^\n]*nach 0,8 s losgelassen/ },
   // seit 5.19.0 (APD-149 Stufe 4)
   utcTag: { was: 'APD-149/S-80: dateformatter liest JJJJ-MM-TT als Mitternacht in UTC', beans: ['dateformatter'], ersetze: [['const d = day ? new Date(day[1], day[2] - 1, day[3]) : new Date(date);', 'const d = new Date(date);']],
     zeichen: /APD-149\/S-80 dateformatter America\/New_York: 2026-03-05 als JJJJ-MM-TT/ },
@@ -738,6 +745,66 @@ async function datepickerAusprobieren(t, p) {
 }
 
 // APD-149/S-35 bis APD-149/S-43 (seit 5.17.0): ‚Ausprobieren‘ der AD-Bean quicklook (katalog/quicklook.js: #bkQuHoch mit output.…, #bkQuQuer mit wide.… und backup)
+// APD-149/S-90 bis APD-149/S-95 (seit 5.19.0): ‚Ausprobieren‘ der AD-Bean emojibar (katalog/emojibar.js: #bkEmoji, #bkEmojiText, #bkEmojiStand, #bkEmojiCount, #bkEmojiRefresh)
+async function emojibarAusprobieren(t, p) {
+  const E = (nr, was, ist, soll, regel = 'R-3.5') => t.ist(`APD-149/${nr} emojibar: ${was}`, ist, soll, regel);
+  const smiley = m => `#bkEmoji [data-m="${m}"]`, zu = () => warteBis(p, () => !document.querySelector('.pop, .zu-geist') && !document.getAnimations().some(a => a.playState === 'running'), { max: 3000 });
+  const leiste = () => p.evaluate(() => [...document.querySelectorAll('#bkEmoji [data-m]')].map(b => b.dataset.m));
+  const stand = () => p.evaluate(() => document.querySelector('#bkEmojiStand').textContent);
+  const feld = () => p.evaluate(() => document.querySelector('#bkEmojiText').value);
+  const melde = art => p.evaluate(art => [...document.querySelectorAll('#bkProt li')].map(l => l.textContent).filter(x => x.startsWith(art)).length, art);
+  const schreibe = (text, pos = text.length) => p.evaluate(([text, pos]) => { const a = document.querySelector('#bkEmojiText'); a.value = text; a.focus(); a.setSelectionRange(pos, pos); }, [text, pos]);
+  const tippe = (sel, was) => t.schritt(p, `emojibar: ${was}`, async () => { await p.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center', inline: 'center' }), sel); await p.waitForTimeout(150); await p.click(sel); await p.waitForTimeout(150); });
+  const druecke = (sel, ms, offen, was) => t.schritt(p, `emojibar: ${was}`, async () => { await p.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center', inline: 'center' }), sel); await p.waitForTimeout(150);
+    const m = await langDruecken(p, sel, { ms, offen, mitte: true }); if (m) throw new Error(m); });
+  const start = await leiste();
+  // S-90: Designrichtlinie 8 – neben Smileys in derselben Zeile, sonst in einer neuen
+  for (const [was, text, pos, soll] of [['leeres Feld', '', 0, '😊 '], ['hinter einem Smiley', '🙂 ', 3, '🙂😊 '], ['mitten im Text', 'gut heute', 4, 'gut \n😊 heute']]) {
+    await schreibe(text, pos);
+    const vorher = await melde('select');
+    await tippe(smiley('😊'), `😊 antippen, ${was} (APD-149/S-90)`);
+    E('S-90', `${was}: Text im Feld`, await feld(), soll);
+    E('S-90', `${was}: select einmal`, await melde('select') - vorher, 1);
+  }
+  // S-91: erst nach 1 s fragen
+  await druecke(smiley('😉'), 800, null, '😉 drücken, nach 0,8 s loslassen (APD-149/S-91)');
+  E('S-91', 'nach 0,8 s losgelassen – keine Abfrage', await p.locator('.pop').count(), 0);
+  if (await p.locator('.pop').count()) { await p.keyboard.press('Escape'); await zu(); }
+  await druecke(smiley('😉'), 1200, '.pop', '😉 1,2 s drücken (APD-149/S-91)');
+  await tippe('.pop .btns button:last-child, .pop button:last-of-type', '‚Abbrechen‘ (APD-149/S-91)'); await zu();
+  E('S-91', '‚Abbrechen‘ – 😉 bleibt, kein change', [(await leiste()).includes('😉'), await melde('change')], [true, 0]);
+  await druecke(smiley('😉'), 1200, '.pop', '😉 noch einmal 1,2 s drücken (APD-149/S-91)');
+  await t.schritt(p, 'emojibar: ‚Entfernen‘ (APD-149/S-91)', async () => { await p.locator('.pop button', { hasText: 'Entfernen' }).click(); await zu(); });
+  E('S-91', '‚Entfernen‘ – 😉 ist weg, change einmal, in der Liste der App', [(await leiste()).includes('😉'), await melde('change'), (await stand()).endsWith('entfernt: 😉')], [false, 1, true]);
+  // S-92, S-93: Zähler
+  await schreibe('😉 schön\n👍👍 🍕');
+  await tippe('#bkEmojiCount', 'Text mit 😉 und zwei 👍 zählen (APD-149/S-92)');
+  E('S-93', 'Zähler nach mehr Smileys', await stand(), 'Zähler: 😉 1, 👍 2, 🍕 1 · entfernt: keine', 'R-9.2');
+  E('S-92', 'count zeichnet nicht neu', (await leiste()).includes('😉'), false);
+  await tippe('#bkEmojiRefresh', '‚Neu zeichnen‘ (APD-149/S-92)');
+  E('S-92', 'der getippte 😉 steht wieder in der Leiste, nach Häufigkeit', (await leiste()).slice(0, 4), ['👍', '😉', '🍕', '🙂']);
+  await schreibe('👍');
+  await tippe('#bkEmojiCount', 'Text mit weniger Smileys zählen (APD-149/S-93)');
+  E('S-93', 'Zähler nach weniger Smileys – 0 fällt weg', await stand(), 'Zähler: 👍 1 · entfernt: keine', 'R-9.2');
+  // S-94: die Lage der Leiste bleibt
+  const lage = () => p.evaluate(() => { const s = document.querySelector('#bkEmojiStrip'); return { x: s.scrollLeft, max: s.scrollWidth - s.clientWidth }; });
+  const ziel = await p.evaluate(() => { const s = document.querySelector('#bkEmojiStrip'); s.scrollLeft = Math.round((s.scrollWidth - s.clientWidth) / 2); return s.scrollLeft; });
+  t.wahr('APD-149/S-94 emojibar: die Leiste ist wischbar', ziel > 20, 'R-5.4');
+  await p.evaluate(() => document.querySelector('#bkEmojiRefresh').click()); await p.waitForTimeout(150);
+  t.wahr(`APD-149/S-94 emojibar: Lage nach refresh (${ziel} → ${(await lage()).x})`, Math.abs((await lage()).x - ziel) <= 1, 'R-5.4');
+  const sichtbar = await p.evaluate(() => { const s = document.querySelector('#bkEmojiStrip').getBoundingClientRect(), m = s.left + s.width / 2;
+    return [...document.querySelectorAll('#bkEmoji [data-m]')].map(b => [b.dataset.m, Math.abs(b.getBoundingClientRect().left + 24 - m)]).sort((a, b) => a[1] - b[1])[0][0]; });
+  await t.schritt(p, `emojibar: ${sichtbar} in der gewischten Leiste antippen (APD-149/S-94)`, async () => { await p.click(smiley(sichtbar)); await p.waitForTimeout(200); });
+  t.wahr(`APD-149/S-94 emojibar: Lage nach dem Antippen (${ziel} → ${(await lage()).x})`, Math.abs((await lage()).x - ziel) <= 1, 'R-5.4');
+  // S-95: ↺
+  await druecke(smiley('🙂'), 1200, '.pop', '🙂 1,2 s drücken (APD-149/S-95)');
+  await t.schritt(p, 'emojibar: ‚Entfernen‘ (APD-149/S-95)', async () => { await p.locator('.pop button', { hasText: 'Entfernen' }).click(); await zu(); });
+  await tippe('#bkEmoji .reset', '↺ antippen (APD-149/S-95)');
+  await warteBis(p, () => !!document.querySelector('.pop') && !document.getAnimations().some(a => a.playState === 'running'), { max: 3000 });
+  await t.schritt(p, 'emojibar: ‚Zurücksetzen‘ (APD-149/S-95)', async () => { await p.locator('.pop button', { hasText: 'Zurücksetzen' }).click(); await zu(); });
+  E('S-95', 'Standardreihenfolge, Zähler leer', [await leiste(), await stand()], [start, 'Zähler: leer · entfernt: keine']);
+}
+
 // APD-149/S-98 (seit 5.19.0): die Hinweisleiste der AD-Bean notice (katalog/notice.js: #bkNotice, Fälle [data-n]). Farben und Maße wie der Hinweis ‚gesperrt‘ des
 // Reiselogbuchs bis dahin (gemessen am 22.12.2026, arbeit/APD-149 Stufe 5 0064 Stand.md).
 async function noticeAusprobieren(t, p, phone) {
@@ -1075,6 +1142,9 @@ export async function katalog(pw, { out, teil = '' } = {}) {
         await menusAusprobieren(t, p, kennung).catch(e => t.fehler('R-1.13', `APD-136/Y-8 ${kennung}: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
         for (let i = 0; i < 3 && await p.locator(OPEN).count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
       }
+      // seit 5.19.0 (APD-149/S-90 bis S-95): die Smiley-Leiste, iPad quer und iPhone hoch
+      if (kennung === 'emojibar' && ['iPad quer', 'iPhone hoch'].includes(ansicht))
+        await emojibarAusprobieren(t, p).catch(e => t.fehler('R-3.5', `APD-149/S-90 emojibar: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
       // seit 5.19.0 (APD-149/S-98): die Hinweisleiste, iPad quer und iPhone hoch
       if (kennung === 'notice' && ['iPad quer', 'iPhone hoch'].includes(ansicht))
         await noticeAusprobieren(t, p, phone).catch(e => t.fehler('R-3.10', `APD-149/S-98 notice: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
