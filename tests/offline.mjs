@@ -194,7 +194,7 @@ export async function checkOffline(appDir, browser, { ansichten, grenze = 4500, 
     pruefeAus(name, 'schnell hin und her', h);
     // APD-6/F-11: offenes Fenster – die Meldung steht darüber
     await c.setOffline(false); await bis(p, 4000, h => h.toast === TEXT_AN);
-    const fenster = await p.evaluate(() => { if (typeof AD.inform !== 'function') return false; AD.inform('Test', 'Fenster offen'); return true; });
+    const fenster = await p.evaluate(() => { if (!AD.presentation) return false; AD.presentation.present('alert', { title: 'Test', message: 'Fenster offen' }); return true; });
     if (fenster) {
       await c.setOffline(true);
       h = await bis(p, 2000, h => h.toast === TEXT_AUS);

@@ -8,7 +8,7 @@ catalogBean({
   id: 'expansiontooltip', name: 'Gekürzter Titel', area: 'Navigation und Suche', icon: 'ellipsis', since: '5.20.0', section: '15.3, 15.8',
   abstract: 'Ist der Titel einer Kopfzeile mit ‚…‘ gekürzt, zeigt langes Drücken ihn ganz in einer Sprechblase darunter – bis zum nächsten Tippen, Rollen, Esc oder Drehen.',
   create: 'ui.js legt die eine Bean der Seite an (AD.expansiontooltip)',
-  properties: [['items', "'.dlg-head h3, .nb-title, .pnav-title'", 'Selektor der Titel in Kopfzeile und Fenster-Kopfzeile.']],
+  properties: [['items', "'.dlg-head h3, .ad-navigationbar-title'", 'Selektor der Titel in Kopfzeile und Fenster-Kopfzeile.']],
   readOnly: [['current', 'Der Titel mit offener Sprechblase oder null.']],
   methods: [],
   events: [],

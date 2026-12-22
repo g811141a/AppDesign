@@ -8,7 +8,7 @@ catalogBean({
   id: 'largecontentviewer', name: 'Großanzeige', area: 'Aktionen und Menüs', icon: 'eye', since: '5.20.0', section: '15.3',
   abstract: 'Ab der Textgröße AX1 zeigt langes Drücken auf eine Schaltfläche einer Leiste ihr Icon und ihren Namen groß in der Mitte; Gleiten wechselt, Loslassen über einer Schaltfläche löst sie aus.',
   create: 'ui.js legt die eine Bean der Seite an (AD.largecontentviewer)',
-  properties: [['items', "':is(.nb, .pnav, .bbar, .dlg-head, .side-head, #side .ad-searchfield, .fab) button'", 'Selektor der Schaltflächen aller Leisten.']],
+  properties: [['items', "':is(.ad-navigationbar, .bbar, .dlg-head, .side-head, #side .ad-searchfield, .fab) button'", 'Selektor der Schaltflächen aller Leisten.']],
   readOnly: [['current', 'Die gezeigte Schaltfläche oder null.']],
   methods: [],
   events: [],
