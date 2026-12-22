@@ -696,7 +696,7 @@ export async function ablaufSchichtOben(t, b) {
         async p => { await p.click('#sideMore'); await p.waitForSelector('.menu .mi'); await p.locator('.menu .mi', { hasText: 'Darstellung' }).click(); },
         p => lang(p, 'Zweiter Eintrag'),
         async p => { await lang(p, 'Zweiter Eintrag'); await p.waitForSelector('.menu.kontext .mi'); await p.locator('.menu.kontext .mi', { hasText: 'Eintrag löschen' }).click(); }] : [])];
-      await t.schritt(p, 'Sperrschicht schließt beim Loslassen', async () => t.liste(await checkSchichtOben(p, { mehr: '#mainMore', oeffner, oben: amRand, where: t.ort })));
+      await t.schritt(p, 'Sperrschicht schließt beim Loslassen', async () => t.liste(await checkSchichtOben(p, { mehr: '#mainMore', other: '#shareBtn', oeffner, oben: amRand, where: t.ort })));
       t.ist('nichts gelöscht (gespeicherte Einträge)', (await gespeichert(p)).items.length, 2, 'R-4.4');
     } catch (e) { t.fehler('', `Ablauf bricht ab: ${e.message.split('\n')[0]}`); }
     await p.close();
