@@ -19,7 +19,29 @@ Wer das Feld leert und den Betrag neu tippt, ist nicht betroffen. **Bis zur Korr
 
 ## 2. Umbau von Vorlage und Bean-Katalog
 
-Der Umbau läuft noch, das Ergebnis steht hier, sobald er geprüft ist.
+Der Umbau ist fertig und liegt auf dem Zweig `vorarbeit-prio1`. **Eine vorhandene Prüfung ist seitdem rot** (APD-118/X-8, siehe unten), alle anderen gelaufenen Prüfungen zu Vorlage und Katalog sind grün, in Chromium und WebKit.
+
+**Was sich geändert hat**
+
+- Vorlage: Menüs, Schaltflächen rechts oben und Kontextmenü kommen aus `commands`, Fenster, Sprechblase, Teilen und Meldung aus `presentation`.
+- Katalog: Mehr-Menü aus `commands`, die Liste mit `scrollanchor`, fünf Vorführungen ohne alte Wege. Nur `sourcehighlight` zeigt seinen eigenen alten Weg weiter, weil die Datei genau das vorführt.
+- Neue Prüfungen melden künftig jeden alten Weg. Vor dem Umbau fanden sie 51 Stellen.
+
+**Was du merkst**
+
+- 52 Bilder vorher und nachher sind gleich (4 Ansichten, nur Chromium).
+- In der Vorlage wirkt ‚Ausgabe‘ bei offenem Mehr-Menü beim ersten Tipp, vorher schloss dieser Tipp nur das Menü.
+- Die Katalogliste bleibt beim Wählen und Drehen stehen.
+
+**Die rote Prüfung: Menü bleibt offen (iPhone quer, ganz oben)**
+
+Das Mehr-Menü ist offen und du tippst ganz oben (bis 20 px vom Rand) auf ‚Ausgabe‘: Es passiert nichts, das Menü bleibt offen. Safari schickt dort keinen Klick. Etwas tiefer getippt geht es. **Das Reiselogbuch 3.73.0 hat denselben Fehler**, nachgestellt in Chromium und WebKit mit nachgebildetem Safari-Verhalten, nicht am Gerät. Die Ursache liegt in der Bean `presentation`.
+
+**Behebung, in einer Kopie ausprobiert:** Kommt kein Klick, schließt das Menü nach 0,1 Sekunden von selbst. Danach sind X-8 und die Prüfungen der Bean in beiden Browsern grün. Einzelheiten: `arbeit/APD-118 0060 Tipp am oberen Rand.md`.
+
+**Angepasste vorhandene Prüfungen** (beide in `tests/pruefseite.mjs`): Zwei Teile nahmen an, dass ‚Ausgabe‘ bei offenem Menü verdeckt ist. Der verdeckte Fall wird jetzt an anderer Stelle geprüft, der freie zusätzlich.
+
+**Nicht geprüft:** echte Geräte, die übrigen Prüfungen des Reiselogbuchs und der Bildvergleich in WebKit.
 
 ## 3. Reihenfolge der Versionen
 
@@ -27,7 +49,7 @@ Die Vorlagen wollten vieles in die Version mit Stufe 2 packen. Das wären vier T
 
 | Version | Inhalt | Wann |
 |---|---|---|
-| **5.16.1 mit Reiselogbuch 3.73.1** | Betragsfeld, Vorlage und Katalog aus Beans | sobald 5.16.0 mit 3.73.0 veröffentlicht ist |
+| **5.16.1 mit Reiselogbuch 3.73.1** | Betragsfeld, Vorlage und Katalog aus Beans (mit Tipp am oberen Rand) | sobald 5.16.0 mit 3.73.0 veröffentlicht ist |
 | **5.17.0 mit 3.74.0** | Stufe 2 `quicklook`, Prüfstufe ‚Werkzeug‘ | nach deiner Rückmeldung zu P-144 |
 | danach | Stufe 3, `field`, Stufe 4, Stufe 5, übrige Pakete | je Version eine eigene Bau-Frage |
 
@@ -39,35 +61,36 @@ Einzelheiten stehen in der genannten Vorlage im Ordner `arbeit/`. Bei jeder Frag
 
 **Version 5.16.1 mit 3.73.1**
 
-1. **Soll ich Version 5.16.1 mit Reiselogbuch 3.73.1 erstellen (Betragsfeld, Vorlage und Katalog aus Beans; Prüflauf Stufe voll)?** Empfehlung: ja. Das Betragsfeld setze ich selbst um (zwei Dateien).
-2. **Vorprüfungen dafür:** a) voll: APD-142/T-41 und APD-142/T-42 rot gegen 3.73.0, danach grün in beiden Browsern, etwa 10 min **(Empfohlen)** · b) nur rot in einem Browser, etwa 3 min · c) keine.
+1. **Soll ich Version 5.16.1 mit Reiselogbuch 3.73.1 erstellen (Betragsfeld, Vorlage und Katalog aus Beans; Prüflauf Stufe voll)?** Empfehlung: ja. Betragsfeld und Tipp am oberen Rand setze ich selbst um (drei Dateien), der Umbau ist schon fertig.
+2. **Vorprüfungen dafür:** a) voll: APD-142/T-41 und APD-142/T-42 rot gegen 3.73.0, danach diese und APD-118/X-8 grün in beiden Browsern, etwa 10 min **(Empfohlen)** · b) nur rot in einem Browser, etwa 3 min · c) keine.
 3. **Betragsfeld ins Backlog des Reiselogbuchs übernehmen, Priorität 1?** Empfehlung: ja.
+4. **Tipp am oberen Rand:** a) in 5.16.1 mitbeheben **(Empfohlen)**, ohne die Behebung bleibt der Prüflauf rot · b) Vorlage und Katalog zurückstellen, 5.16.1 nur mit dem Betragsfeld.
 
 **Version 5.17.0 mit 3.74.0** – `APD-149 Stufe 2 0057 Entscheidungsvorlage.md` und `APD-147 0059 Entscheidungsvorlage.md`
 
-4. **Vorschau, Teilen und PDF als Bean `quicklook`:** a) ganzer Ablauf mit Befehlen, Meldung und Backup-Erinnerung **(Empfohlen)** · b) nur Vorschau, Teilen und Drucken.
-5. **Lage des PDF:** a) hoch als Standard, Reiselogbuch quer **(Empfohlen)** · b) alles hoch · c) alles quer.
-6. **Neue Prüfstufe ‚Werkzeug‘:** a) ja, spart bei etwa jeder fünften Version rund 100 min **(Empfohlen)** · b) grüne Ergebnisse über Versionen mitnehmen · c) nichts ändern.
-7. **Wortlaut für 4 a, 5 a und 6 a** (Abschnitt 5) freigeben? Empfehlung: ja.
-8. **Soll ich Version 5.17.0 mit 3.74.0 erstellen (Stufe 2 und Prüfstufe ‚Werkzeug‘; Prüflauf Stufe voll), nach deiner Rückmeldung zu P-144?** Empfehlung: ja. Ein Hilfsagent setzt sie um (rund 14 Dateien, 2 bis 3 Stunden), mit vollen Vorprüfungen (etwa 35 min).
-9. **4 statt 3 Läufe gleichzeitig:** a) beim nächsten vollen Prüflauf einmal versuchen **(Empfohlen)** · b) nein · c) sofort als Standard.
+5. **Vorschau, Teilen und PDF als Bean `quicklook`:** a) ganzer Ablauf mit Befehlen, Meldung und Backup-Erinnerung **(Empfohlen)** · b) nur Vorschau, Teilen und Drucken.
+6. **Lage des PDF:** a) hoch als Standard, Reiselogbuch quer **(Empfohlen)** · b) alles hoch · c) alles quer.
+7. **Neue Prüfstufe ‚Werkzeug‘:** a) ja, spart bei etwa jeder fünften Version rund 100 min **(Empfohlen)** · b) grüne Ergebnisse über Versionen mitnehmen · c) nichts ändern.
+8. **Wortlaut für 5 a, 6 a und 7 a** (Abschnitt 5) freigeben? Empfehlung: ja.
+9. **Soll ich Version 5.17.0 mit 3.74.0 erstellen (Stufe 2 und Prüfstufe ‚Werkzeug‘; Prüflauf Stufe voll), nach deiner Rückmeldung zu P-144?** Empfehlung: ja. Ein Hilfsagent setzt sie um (rund 14 Dateien, 2 bis 3 Stunden), mit vollen Vorprüfungen (etwa 35 min).
+10. **4 statt 3 Läufe gleichzeitig:** a) beim nächsten vollen Prüflauf einmal versuchen **(Empfohlen)** · b) nein · c) sofort als Standard.
 
 **Danach** – `APD-142 0058 Entscheidungsvorlage.md`, `APD-136 0059 Entscheidungsvorlage.md`, `APD-135 0059 Entscheidungsvorlage.md`
 
-10. **Kopfzeile und Seitenleiste als Beans (Stufe 3):** a) zwei Versionen nacheinander **(Empfohlen)** · b) eine Version · c) nur die Kopfzeile.
-11. **Breite der Seitenleiste in ‚Zuletzt gelöscht‘:** a) wie die Hauptliste, dann springt nichts mehr **(Empfohlen)** · b) feste Breite, z. B. 360 px.
-12. **Felder und Datum (Stufe 4):** a) zuerst die Grund-Bean `field` in einer eigenen Version **(Empfohlen)** · b) alles zusammen · c) ohne `field`, dafür R-1.13 ändern.
-13. **Hinweisleiste ‚gesperrt‘ und ‚gelöscht‘ (Stufe 5):** a) neue Form der Bean `notice` **(Empfohlen)** · b) eigene Bean `tip`.
-14. **Übrige Bausteine (APD-136):** a) Pakete 1 bis 4, Tastatur später **(Empfohlen)** · b) nur Pakete 1 und 2 · c) alle fünf.
-15. **APD-135 Konsolidierung 3:** a) abschließen, der Rest läuft in APD-136 weiter **(Empfohlen)** · b) zuerst eine Musterseite · c) alle acht Umbauschritte.
+11. **Kopfzeile und Seitenleiste als Beans (Stufe 3):** a) zwei Versionen nacheinander **(Empfohlen)** · b) eine Version · c) nur die Kopfzeile.
+12. **Breite der Seitenleiste in ‚Zuletzt gelöscht‘:** a) wie die Hauptliste, dann springt nichts mehr **(Empfohlen)** · b) feste Breite, z. B. 360 px.
+13. **Felder und Datum (Stufe 4):** a) zuerst die Grund-Bean `field` in einer eigenen Version **(Empfohlen)** · b) alles zusammen · c) ohne `field`, dafür R-1.13 ändern.
+14. **Hinweisleiste ‚gesperrt‘ und ‚gelöscht‘ (Stufe 5):** a) neue Form der Bean `notice` **(Empfohlen)** · b) eigene Bean `tip`.
+15. **Übrige Bausteine (APD-136):** a) Pakete 1 bis 4, Tastatur später **(Empfohlen)** · b) nur Pakete 1 und 2 · c) alle fünf.
+16. **APD-135 Konsolidierung 3:** a) abschließen, der Rest läuft in APD-136 weiter **(Empfohlen)** · b) zuerst eine Musterseite · c) alle acht Umbauschritte.
 
 **Antwortzeile zum Kopieren** (alle Empfehlungen):
 
 ```
-1 ja · 2 a · 3 ja · 4 a · 5 a · 6 a · 7 ja · 8 ja · 9 a · 10 a · 11 a · 12 a · 13 a · 14 a · 15 a
+1 ja · 2 a · 3 ja · 4 a · 5 a · 6 a · 7 a · 8 ja · 9 ja · 10 a · 11 a · 12 a · 13 a · 14 a · 15 a · 16 a
 ```
 
-## 5. Wortlaut zu Frage 7
+## 5. Wortlaut zu Frage 8
 
 **Vorschau, Teilen und PDF (APD-149 Stufe 2)**
 
