@@ -706,7 +706,7 @@ function createTextview(textarea, { text } = {}) {
 //   d.value – Zahl oder null, lesen und setzen; setzen meldet nichts · d.element – das Eingabefeld (nur lesen)
 //   d.string(number) – Text wie nach dem Verlassen, ohne Einheit
 //   d.on('change', ({ value }) => …) – bei jeder gültigen Eingabe; on gibt eine Abmelde-Funktion zurück
-// Regeln des Tippens: Ziffern und ein Komma · ‚,5‘ wird ‚0,5‘, führende Nullen vor dem Cursor fallen weg, wenn eine Ziffer folgt · was über die Höchstzahl der Stellen
+// Regeln des Tippens: Ziffern und ein Komma, ein getippter Punkt gilt als Komma · ‚,5‘ wird ‚0,5‘, führende Nullen vor dem Cursor fallen weg, wenn eine Ziffer folgt · was über die Höchstzahl der Stellen
 // ginge, nimmt das Feld nicht an, es bleibt wie vorher · der Cursor bleibt an seiner Ziffer · eingefügter Text ohne Leerzeichen, ‚€‘ und ‚km‘ (normalize) ·
 // beim Verlassen kommen fehlende Nachkommastellen dazu.
 const decimalInputs = new WeakMap();   // Eingabefeld → Hörer der Bean abnehmen (nimmt eine neue Bean dasselbe Feld)
@@ -770,6 +770,7 @@ function createDecimal(element, { maximumFractionDigits = 2, maximumIntegerDigit
       raw = normalize(before + inserted + rest);
       if (raw === null) return reject();
     } else {
+      if (inserted === '.') inserted = ',';   // ein getippter Punkt gilt als Komma
       if (inserted && !/[\d,]/.test(inserted)) return reject();
       raw = before + inserted + rest;
       if (raw.split(',').length > 2) return reject();

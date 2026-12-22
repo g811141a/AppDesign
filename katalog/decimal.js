@@ -6,7 +6,7 @@
 'use strict';
 catalogBean({
   id: 'decimal', name: 'Zahlenfeld', area: 'Eingabe', icon: 'pencil', since: '5.19.0', section: '8, 15.11',
-  abstract: 'Ein Feld für Beträge oder andere Zahlen mit Komma. Tausenderpunkte kommen beim Tippen von selbst, der Cursor bleibt an seiner Ziffer. Was über die Höchstzahl der Stellen ginge, nimmt das Feld nicht an. Beim Verlassen kommen fehlende Nachkommastellen dazu.',
+  abstract: 'Ein Feld für Beträge oder andere Zahlen mit Komma. Tausenderpunkte kommen beim Tippen von selbst, ein getippter Punkt gilt als Komma, der Cursor bleibt an seiner Ziffer. Was über die Höchstzahl der Stellen ginge, nimmt das Feld nicht an. Beim Verlassen kommen fehlende Nachkommastellen dazu.',
   create: 'AD.createDecimal(element, { … })',
   properties: [['maximumFractionDigits', '2', 'Höchstzahl der Nachkommastellen; so viele stehen nach dem Verlassen da.'],
     ['maximumIntegerDigits', '9', 'Höchstzahl der Ziffern vor dem Komma.'],
