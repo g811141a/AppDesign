@@ -211,7 +211,7 @@ export function masseStile() {
     if (Math.abs(a - 0.75) > 0.011) R('R-3.9', `APD-62/L-1 ‚${n}‘ Grundfarbe ${Math.round(a * 100)} % deckend statt 75 %`);
     if (cs(e).boxShadow === 'none') R('R-3.9', `APD-62/L-1 ‚${n}‘ ohne Schatten`);
   });
-  document.querySelectorAll('button, input, dialog, .pop, .nb, .ad-searchfield, .pnav, .bbar, .ad-segmentedcontrol, .grp, .ad-searchfield-navigator, #side, .side-head, .dlg-head, .titel-blase').forEach(e => {
+  document.querySelectorAll('button, input, dialog, .pop, .ad-navigationbar, .ad-searchfield, .bbar, .ad-segmentedcontrol, .grp, .ad-searchfield-navigator, #side, .side-head, .dlg-head, .titel-blase').forEach(e => {
     if (!visG(e) || e.matches(GLAS) || e.closest('.zu-geist')) return;
     if (filt(e) !== 'none') R('R-3.9', `APD-62/L-7 ‚${nameG(e)}‘ aus Glas – Leisten, Fenster, Sprechblasen und übrige Schaltflächen bleiben deckend`);
   });
@@ -462,7 +462,7 @@ export function measurePage([skip, sources, frameCheck]) {
     // seit 4.50.0 (APD-85 Teil 4, Testfall-Liste arbeit/APD-85 Teil 4 Testfall-Liste.md V-1 bis V-4): ein Schalter ist, was [switch] oder
     // role="switch" hat (bzw. die Klasse switch/toggle) – nicht mehr die Größe 51 × 31: gleitet ein Fenster herein, maß ein Schalter knapp darunter
     const schalter = e.type === 'checkbox' && (e.hasAttribute('switch') || e.getAttribute('role') === 'switch' || /switch|toggle/.test(e.className + e.parentElement.className));
-    const inCap = e.closest('.ad-segmentedcontrol, .grp, .ad-searchfield-navigator') || e.closest('html.phone .pnav .ad-searchfield-box') && matchMedia('(orientation: landscape) and (max-height: 500px)').matches || schalter;
+    const inCap = e.closest('.ad-segmentedcontrol, .grp, .ad-searchfield-navigator') || e.closest('html.phone .ad-navigationbar .ad-searchfield-box') && matchMedia('(orientation: landscape) and (max-height: 500px)').matches || schalter;
     const min = inCap ? 28 : 44;
     // seit 4.38.0 (APD-72): 0,05 px Spielraum – WebKit misst ein gleitendes Fenster (translate, Gerätefaktor 2) mit Rundungsfehlern
     // (44 × 43,99998 px); unter Volllast fiel die Messung in das Hereingleiten am iPad (ablauf-markierung-menues · webkit, ‚Tag öffnen‘)
@@ -576,7 +576,7 @@ export function measurePage([skip, sources, frameCheck]) {
   // R-2.1 Leisten bewegen sich nie
   // Seit 4.27.0 (APD-28): fest heißt position: fixed oder feste Zeile im festen Rahmen (#app fest, die Leiste nicht im Rollbereich).
   const scroller = e => { for (let x = e.parentElement; x && x !== document.body; x = x.parentElement) if (/auto|scroll/.test(cs(x).overflowY)) return x; return null; };
-  document.querySelectorAll('.nb, .pnav').forEach(b => { if (vis(b) && cs(b).position !== 'fixed' && (scroller(b) || cs(b.parentElement).position !== 'fixed'))
+  document.querySelectorAll('.ad-navigationbar').forEach(b => { if (vis(b) && cs(b).position !== 'fixed' && (scroller(b) || cs(b.parentElement).position !== 'fixed'))
     R('R-2.1', `Leiste .${b.classList[0]} ist ${cs(b).position} ${scroller(b) ? 'im Rollbereich' : 'ohne festen Rahmen'} statt fest – sie federt mit`); });
   if (cs(document.documentElement).overscrollBehaviorY !== 'none') R('R-2.1', 'Seite federt am Rand nach');
   // R-2.4 (seit 4.28.1, APD-36): iPhone quer niedrige Leisten wie iOS – Schaltflächen und Suchfeld in Kopfzeile und Fensterkopf 32 px hoch
@@ -584,7 +584,7 @@ export function measurePage([skip, sources, frameCheck]) {
   if (phone) {
     const quer = matchMedia('(orientation: landscape) and (max-height: 500px)').matches;
     // seit 4.32.0 (R-4.6): Höhe ohne Verkleinerung – hinter dem Blatt weicht die Seite verkleinert zurück
-    document.querySelectorAll('.pnav .grp, .pnav .ad-searchfield-navigator, .pnav > span > .round, .pnav .ad-searchfield-input, #dlg[open] .dlg-head .grp, #dlg[open] .dlg-head .round').forEach(e => {
+    document.querySelectorAll('html.phone .ad-navigationbar .grp, html.phone .ad-navigationbar .ad-searchfield-navigator, html.phone .ad-navigationbar > span > .round, html.phone .ad-navigationbar .ad-searchfield-input, #dlg[open] .dlg-head .grp, #dlg[open] .dlg-head .round').forEach(e => {
       // seit 4.37.0 (R-1.10, L1): hoch wachsen die Leisten mit der Textgröße bis XXXL (44 × --fb, höchstens 60 px), quer nie (L2)
       const h = e.offsetHeight, soll = quer ? 32 : Math.round(44 * (parseFloat(cs(e).getPropertyValue('--fb')) || 1));
       if (vis(e) && Math.abs(h - soll) > 1) R('R-2.4', `iPhone ${quer ? 'quer' : 'hoch'}: ${label(e) || '.' + e.classList[0]} in der Leiste ${Math.round(h)} statt ${soll} px hoch`);
@@ -614,7 +614,7 @@ export function measurePage([skip, sources, frameCheck]) {
   const focus = hex(root.getPropertyValue('--focus'));
   document.querySelectorAll('tr, .box, .irow, .side-row').forEach(e => { if (vis(e) && same(rgb(cs(e).backgroundColor), focus) && /inset/.test(cs(e).boxShadow)) R('R-6.1', 'gelbe Markierung mit blauem Rand'); });
   // R-2.2 Titel steht in der Leiste (ohne großen Titel)
-  document.querySelectorAll('.pnav-title').forEach(t => { if (vis(t.parentElement) && !document.querySelector('.ltitle') && cs(t).opacity !== '1') R('R-2.2', 'Titel nicht in der Leiste'); });
+  document.querySelectorAll('html.phone .ad-navigationbar-title').forEach(t => { if (vis(t.parentElement) && !document.querySelector('.ltitle') && cs(t).opacity !== '1') R('R-2.2', 'Titel nicht in der Leiste'); });
   // R-9.1 (seit 4.34.0, APD-74): Backup-Kachel nur, solange heute kein Backup erstellt wurde und es Einträge gibt; der Fuß steht immer da
   if (side && vis(side)) {
     const bh = side.querySelector('.bhint'), two = n => String(n).padStart(2, '0'), d = new Date(), heute = `${two(d.getDate())}.${two(d.getMonth() + 1)}.${d.getFullYear()}`;
@@ -632,7 +632,7 @@ export function measurePage([skip, sources, frameCheck]) {
   document.querySelectorAll('.fab').forEach(f => {
     const k = f.getBoundingClientRect();
     if (cs(f).display === 'none' || f.hidden || !k.height) return;
-    new Set([...document.querySelectorAll('.nb, .pnav, #app > :not(.rolle):not(.fab)')]).forEach(l => {
+    new Set([...document.querySelectorAll('.ad-navigationbar, #app > :not(.rolle):not(.fab)')]).forEach(l => {
       const b = l.getBoundingClientRect();
       if (cs(l).display !== 'none' && b.height && k.top < b.bottom - .5 && k.bottom > b.top + .5 && k.left < b.right - .5 && k.right > b.left + .5)
         R('R-3.2', `Kapsel Nach oben / Ans Ende überdeckt die Leiste ${l.id ? '#' + l.id : '.' + l.classList[0]} (APD-33)`);
@@ -692,7 +692,7 @@ export function measurePage([skip, sources, frameCheck]) {
   // R-3.2 Schaltflächen und Suchfelder schweben (außer innerhalb von Kapseln, Menüs, Listen und als Link; seit 4.50.0 die getönte Schaltfläche des leeren
   // Zustands – wie Apple ohne Schatten, 15.23)
   document.querySelectorAll('button, .ad-searchfield-input').forEach(e => {
-    if (!vis(e) || !onTop(e) || e.closest('.grp, .ad-searchfield-navigator, .ad-segmentedcontrol, .menu, .pop .btns, #side .side-row, .irow, .fab, .ad-searchfield-status, .chips') || e.matches('.link, .mi, .side-row, .irow, .ad-searchfield-clear, .fclear, .fazit-box, [data-day], .leer-knopf')) return;
+    if (!vis(e) || !onTop(e) || e.closest('.grp, .ad-searchfield-navigator, .ad-segmentedcontrol, .menu, .pop .btns, #side .side-row, .irow, .fab, .ad-searchfield-status, .chips') || e.matches('.link, .mi, .side-row, .irow, .ad-searchfield-clear, .ad-field-clear, .fazit-box, [data-day], .leer-knopf')) return;
     if (cs(e).boxShadow === 'none') R('R-3.2', `Schaltfläche ohne Schatten (schwebt nicht): ‚${label(e)}‘`);
   });
   // R-10.1 Keine englischen Systemtexte
@@ -904,7 +904,7 @@ export function measurePage([skip, sources, frameCheck]) {
   // Grundregel ‚nichts überlappt‘ (seit 4.37.0, APD-43 Teil 2, P2 Punkt 5) in jeder Textgröße: die Zeilen eines Textes liegen nicht
   // übereinander (Zeilenhöhe mindestens die Schriftgröße), Schaltflächen derselben Ebene schneiden sich nicht (sichtbarer Teil gemessen).
   const zeilenGemeldet = new Set();
-  document.querySelectorAll('button, label, h1, h2, h3, b, small, p, .t, td, th, .nb-title, .pnav-title').forEach(e => {
+  document.querySelectorAll('button, label, h1, h2, h3, b, small, p, .t, td, th, .ad-navigationbar-title').forEach(e => {
     if (!vis(e) || !onTop(e) || !e.textContent.trim() || e.closest('#printout, .rt')) return;
     const c = cs(e), lh = parseFloat(c.lineHeight), fs = parseFloat(c.fontSize), k = e.tagName + '.' + e.classList[0];
     if (lh && lh < fs * .95 && !zeilenGemeldet.has(k)) { zeilenGemeldet.add(k); R('R-1.10', `Zeilen überlappen: ${e.tagName.toLowerCase()}${e.classList[0] ? '.' + e.classList[0] : ''} ‚${label(e)}‘ – Zeilenhöhe ${Math.round(lh)} px bei Schrift ${Math.round(fs)} px`); }
@@ -914,7 +914,7 @@ export function measurePage([skip, sources, frameCheck]) {
     for (let x = e.parentElement; x && x !== document.documentElement; x = x.parentElement) { const c = cs(x);
       if (/hidden|auto|scroll|clip/.test(c.overflowX + c.overflowY)) { const a = x.getBoundingClientRect(); r = { l: Math.max(r.l, a.left), t: Math.max(r.t, a.top), rr: Math.min(r.rr, a.right), bb: Math.min(r.bb, a.bottom) }; } }
     return r; };
-  const knoepfe = [...document.querySelectorAll('button')].filter(b => vis(b) && onTop(b) && !b.matches('.fclear') && +cs(b).opacity > 0 && !b.closest('#printout'));
+  const knoepfe = [...document.querySelectorAll('button')].filter(b => vis(b) && onTop(b) && !b.matches('.ad-field-clear') && +cs(b).opacity > 0 && !b.closest('#printout'));
   const kb = knoepfe.map(b => b.getBoundingClientRect());
   for (let i = 0; i < knoepfe.length; i++) for (let j = i + 1; j < knoepfe.length; j++) {
     const a = kb[i], b = kb[j];
@@ -1070,7 +1070,7 @@ const found = new Map(), icons = new Map();
   const topChecked = new WeakSet();
   const topKeep = async (p, where) => {
     const vp = p.viewportSize(), turned = { width: vp.height, height: vp.width };
-    const top = () => p.evaluate(() => { const edge = document.querySelector('.pnav, .nb')?.getBoundingClientRect().bottom || 0;
+    const top = () => p.evaluate(() => { const edge = document.querySelector('.ad-navigationbar')?.getBoundingClientRect().bottom || 0;
       // seit 4.37.0: derselbe Eintrag = dieselbe Kennung (data-day/data-keep) – bei großer Schrift darf er beim Drehen von der Tabellenzeile
       // zum Kasten werden (R-1.10)
       const e = [...document.querySelectorAll('#app [data-day], #app [data-keep]')].find(e => e.getClientRects().length && e.getBoundingClientRect().bottom > edge + 1);
@@ -1201,7 +1201,7 @@ const found = new Map(), icons = new Map();
       const rollt = (e, achse) => { for (let a = e.parentElement; a && a !== document.documentElement; a = a.parentElement) { const c = cs(a);
         if (achse === 'y' ? /auto|scroll/.test(c.overflowY) && a.scrollHeight > a.clientHeight + 1 : /auto|scroll/.test(c.overflowX) && a.scrollWidth > a.clientWidth + 1) return true; } return false; };
       const gemeldet = new Set();
-      document.querySelectorAll('button, a[href], input:not([type=hidden]):not([type=file]), textarea, select, label, h1, h2, h3, small, .pnav-title, .side-row, .irow, .bnote, .bhint').forEach(e => {
+      document.querySelectorAll('button, a[href], input:not([type=hidden]):not([type=file]), textarea, select, label, h1, h2, h3, small, html.phone .ad-navigationbar-title, .side-row, .irow, .bnote, .bhint').forEach(e => {
         if (!vis(e) || e.closest('#printout')) return;
         const b = e.getBoundingClientRect();
         for (const [n, x1, y1, x2, y2] of zonen) {
@@ -1254,7 +1254,7 @@ const found = new Map(), icons = new Map();
     for (const e of document.querySelectorAll(oben === 'body' ? 'body *' : `:is(${oben}) *`)) {
       if (!vis(e) || ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
       const k0 = pfad(e) + '|' + e.textContent.trim().slice(0, 24), n = zaehl[k0] = (zaehl[k0] || 0) + 1;
-      out[k0 + '#' + n] = { fs: parseFloat(getComputedStyle(e).fontSize), leiste: !!e.closest('.nb, .pnav, .dlg-head, .side-head, .bbar, .fab, .schnell, .nettoast, #side .side-foot, #side .ad-searchfield, #side .side-sec'),   // .side-sec: R-7.6, Schrift wie die Überschrift des Kopfs (seit 4.46.0)
+      out[k0 + '#' + n] = { fs: parseFloat(getComputedStyle(e).fontSize), leiste: !!e.closest('.ad-navigationbar, .dlg-head, .side-head, .bbar, .fab, .schnell, .nettoast, #side .side-foot, #side .ad-searchfield, #side .side-sec'),   // .side-sec: R-7.6, Schrift wie die Überschrift des Kopfs (seit 4.46.0)
         feld: e.matches('input, textarea, select'), rt: !!e.closest('.rt'), name: pfad(e).split('>').pop() + ' ‚' + e.textContent.trim().slice(0, 30) + '‘' };
     }
     return out;
@@ -1278,8 +1278,8 @@ const found = new Map(), icons = new Map();
     const bad = await p.evaluate(() => {
       const out = [], vis = e => { const s = getComputedStyle(e), b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && b.bottom > 0 && b.top < innerHeight; };
       const quer = matchMedia('(orientation: landscape) and (max-height: 500px)').matches && document.documentElement.classList.contains('phone');
-      document.querySelectorAll(':is(.nb, .pnav, .dlg-head, .side-head, .bbar) :is(.grp, .ad-searchfield-navigator, .round, .ad-searchfield-input)').forEach(e => {
-        if (!vis(e)) return; const h = e.getBoundingClientRect().height, max = quer && e.closest('.pnav, .dlg-head') ? 32.5 : 60.5;
+      document.querySelectorAll(':is(.ad-navigationbar, .dlg-head, .side-head, .bbar) :is(.grp, .ad-searchfield-navigator, .round, .ad-searchfield-input)').forEach(e => {
+        if (!vis(e)) return; const h = e.getBoundingClientRect().height, max = quer && e.closest('html.phone .ad-navigationbar, .dlg-head') ? 32.5 : 60.5;
         if (h > max) out.push(`R-1.10 Leiste: ${e.className || e.tagName.toLowerCase()} ${Math.round(h)} px hoch (höchstens ${Math.floor(max)})`); });
       document.querySelectorAll('#app table').forEach(t => { if (vis(t) && !t.closest('.rt, #printout')) out.push(`R-1.10 Tabelle bei AX5 im Inhalt (${t.className || 'table'}) – Zeilen als Kästen`); });
       document.querySelectorAll('.box .kv').forEach(kv => { const k = kv.querySelector('.k'), v = kv.querySelector('.v'); if (k && v && vis(k) && vis(v) && k.getBoundingClientRect().bottom > v.getBoundingClientRect().top + 1) out.push('R-1.10 Kasten: Bezeichnung neben statt über dem Wert'); });
@@ -1341,7 +1341,7 @@ const found = new Map(), icons = new Map();
     const bad = await p.evaluate(async R => {
       const roll = eval(R);
       const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-      const sel = '.nb, .pnav, .ad-searchfield, .ad-searchfield-box, #side .side-head, #side .side-foot';
+      const sel = '.ad-navigationbar, .ad-searchfield, .ad-searchfield-box, #side .side-head, #side .side-foot';
       const snap = () => new Map([...document.querySelectorAll(sel)].filter(e => e.getBoundingClientRect().height > 0)
         .map(e => { const b = e.getBoundingClientRect(); return [e, [b.top, b.left, b.height]]; }));
       const base = snap(), out = new Set(), y0 = roll.y;

@@ -42,6 +42,7 @@
   .bk-protokoll .bk-leer { color: var(--muted); }
   /* Vorführung der Wischaktionen: Kacheln wie in der Seitenleiste (15.4) */
   .bk-liste { padding: 2px 0 0; }
+  .bk-felder { display: grid; gap: 12px; padding: 4px 16px 12px; }   /* Vorführung mit Textfeldern (field) */
   .bk-knoepfe { display: flex; flex-wrap: wrap; gap: 12px; padding: 4px 16px 12px; }
   .bk-kachel { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: none; background: var(--card); border-radius: 22px;
     box-shadow: var(--table-shadow); padding: calc(12px * var(--f-body)) 16px; margin-bottom: 10px; min-height: 60px; font: inherit; color: inherit; }
@@ -94,7 +95,9 @@ function catalogBean(b) { BEANS.push(b); }
 <script src="application.js"></script>
 <script src="serviceworker.js"></script>
 <script src="searchfield.js"></script>
+<script src="navigationbar.js"></script>
 <script src="scrollanchor.js"></script>
+<script src="splitview.js"></script>
 <script src="storage.js"></script>
 <script src="backup.js"></script>
 <script src="highlight.js"></script>
@@ -102,6 +105,7 @@ function catalogBean(b) { BEANS.push(b); }
 <script src="liveregion.js"></script>
 <script src="appearance.js"></script>
 <script src="segmentedcontrol.js"></script>
+<script src="field.js"></script>
 <!-- Beans im Entwurf (Designrichtlinie 14, APD-149/J-1): je Datei entwurf/<name>.js eine Zeile <script src="entwurf/<name>.js"></script> hier, nach den
      gebauten Beans; eigener Code auf v5/, in der Seitenleiste unter ‚Entwurf‘, in keiner Fassung (checkKatalog, tests/doku.mjs). Seit 5.0.0 (APD-149)
      sind commands und presentation gebaut (v5/ui.js, presentation.js, commands.js) – zurzeit gibt es keinen Entwurf. -->
@@ -123,7 +127,6 @@ const store = AD.createStorage({ key: 'adkatalog.v1', title: 'der Bean-Katalog',
 const BEREICHE = ['Aktionen und Menüs', 'Navigation und Suche', 'Fenster und Meldungen', 'Eingabe', 'Inhalt', 'Dienste'];
 // Geplante Beans (APD-136) – grau, ohne Seite, ohne eigene Datei (Designrichtlinie 14)
 const GEPLANT = [
-  { id: 'field', name: 'Eingabefeld (Grundlage)', area: 'Eingabe' },
   { id: 'decimal', name: 'Betragsfeld', area: 'Eingabe' },
 ];
 
@@ -131,7 +134,7 @@ const GEPLANT = [
 
 let currentId = new URLSearchParams(location.search).get('bean') || location.hash.slice(1) || BEANS[0].id;
 if (!BEANS.some(b => b.id === currentId)) currentId = BEANS[0].id;
-let sideOpen = true, phoneList = AD.isPhone(), abmelden = null;
+let abmelden = null;
 const ereignisse = [];
 const getBean = id => BEANS.find(b => b.id === id);
 
@@ -161,41 +164,39 @@ function teilSchnittstelle(b) {
 }
 function teilVerlauf(b) { return `${abschnitt('Verlauf')}${textZeilen(b.history.map(([v, s]) => [b.draft ? v : `AppDesign ${v}`, s]))}`; }
 
-function render() {
-  const b = getBean(currentId), phone = AD.isPhone();
-  if (phone && phoneList) { fab.hidden = true; app.innerHTML = ''; renderSide(); return; }
-  renderSide();
+// Kopfzeile des Inhalts – AD-Bean navigationbar (seit 5.18.0, APD-149 Stufe 3)
+const bar = AD.createNavigationbar(app, { backTitle: 'AD-Beans' });
+// Spalten – AD-Bean splitview (seit 5.18.0, APD-149 Stufe 3): renderList zeichnet die Liste, renderContent die Seite der Bean
+function render() { drawn = ''; AD.splitview.render(); }
+// Baut die Bean selbst neu auf (Fenster schmaler, große Schrift), bleibt die Seite stehen: Sie sieht dabei gleich aus, und die Vorführung behält ihren Stand
+// (Rollstand der Kapsel, R-5.4). Neu gezeichnet wird sie nur für eine andere Bean, im anderen Aufbau (iPad, iPhone), mit bzw. ohne Seitenleiste (panel-left) und bei render()
+let drawn = '';
+function renderContent() {
+  const b = getBean(currentId), key = `${currentId} ${AD.isPhone()} ${AD.splitview.displayMode}`;
+  if (key === drawn && app.querySelector('#rolle')) return;
+  drawn = key;
   fab.hidden = false;
   const kopf = `<div class="bk-kopf"><div class="bk-icon">${AD.ic(b.icon)}</div><h1>${AD.esc(b.name)}</h1><p>${AD.esc(b.abstract)}</p>
     <div class="bk-steck"><code>${b.id}</code> · ${AD.esc(b.area)} · ${b.draft ? 'Entwurf' : `seit AppDesign ${b.since}`} · Designrichtlinie ${b.section}</div></div>`;
   const inhalt = teilProbe(b) + teilRegeln(b) + teilSchnittstelle(b) + teilVerlauf(b);
+  Object.assign(bar, { title: b.name, titleSymbol: null, trailingItems: [], searchfield: null, commands: null });
   AD.setHtml(app, `
-    ${phone ? `<div class="pnav" id="bar"><span><button type="button" class="round" id="back" aria-label="AD-Beans">${AD.ic('chevron-left')}</button></span>
-      <span class="pnav-title">${AD.esc(b.name)}</span><span></span></div>`
-    : `<div class="nb" id="bar"><div class="nb1"><span>${sideToggleHtml()}</span><span class="nb-title">${AD.esc(b.name)}</span><span></span></div></div>`}
+    ${bar.html()}
     <div class="rolle" id="rolle">${kopf}${inhalt}<div style="height:24px"></div></div>`);
-  document.documentElement.style.setProperty('--bar-h', app.querySelector('#bar').offsetHeight + 'px');
-  bindSideToggle(app);
-  AD.updateBar();   // iPhone: ohne großen Titel steht der Titel in der Leiste (R-2.2)
-  const back = app.querySelector('#back'); if (back) back.onclick = AD.navPop;
+  bar.refresh();   // iPhone: ohne großen Titel steht der Titel in der Leiste (R-2.2)
   abmelden?.(); abmelden = null;
   const probe = app.querySelector('#bkProbe');
-  if (probe && b.demo) abmelden = b.demo(probe, protokoll);
+  if (probe && b.demo) abmelden = b.demo(probe, protokoll, bar);   // bar: die echte Kopfzeile, für die Vorführung der Bean navigationbar
 }
 
 function showBean(id) {
   if (id !== currentId) ereignisse.length = 0;
-  currentId = id; phoneList = false;
+  currentId = id;
   history.replaceState(null, '', '#' + id);
   render(); AD.scrollView.to(0);
 }
 
 /* ---------- Seitenleiste bzw. Startliste ---------- */
-
-const sideFest = () => !AD.isPhone();
-const sideToggleHtml = () => sideOpen && !AD.isPhone() ? '' : `<button type="button" class="round" data-side-toggle aria-label="Seitenleiste einblenden">${AD.ic('panel-left')}</button>`;
-function toggleSide() { if (sideFest()) return AD.navSidebar(!sideOpen); AD.keepPlace(() => { sideOpen = !sideOpen; render(); }); }
-const bindSideToggle = root => root.querySelectorAll('[data-side-toggle]').forEach(x => x.onclick = toggleSide);
 
 // Mehr-Menü der Seitenleiste als Befehlsmenü (AD-Bean commands): Darstellung und die graue Versionszeile, beides fertige Einträge. Eigene Kennung: der Stapel sucht die
 // Quelle über data-command im ganzen Dokument, und die Vorführung der Bean presentation hat selbst ein Menü side.more
@@ -204,14 +205,8 @@ let sideToolbarOff = null;
 // Lage der Liste (AD-Bean scrollanchor, 15.4, R-8.1): nach jedem Aufbau restore() – sie steht, wo sie stand, die gewählte Bean ganz im Bild (die Kacheln tragen data-id)
 const listAnchor = AD.createScrollanchor('#side .side-list');
 
-function renderSide() {
+function renderList() {
   const page = AD.isPhone();
-  if (page && !phoneList) { side.hidden = true; side.classList.remove('page'); return; }
-  const show = page || sideOpen;
-  side.hidden = !show;
-  side.classList.toggle('page', page);
-  document.body.classList.toggle('docked', show && !page);
-  if (!show) return;
   const gruppen = [...BEREICHE.map(g => [g, [...BEANS.filter(b => b.area === g && !b.draft), ...GEPLANT.filter(b => b.area === g).map(b => ({ ...b, geplant: true }))]]),
     ['Entwurf', BEANS.filter(b => b.draft)]].filter(([, l]) => l.length);   // Beans im Entwurf nach den Bereichen (Designrichtlinie 14)
   const entwuerfe = BEANS.filter(b => b.draft).length;
@@ -227,10 +222,8 @@ function renderSide() {
     ${AD.backupTileHtml(0, true)}`);   // Fuß der Seitenleiste mit der Offline-Zeile (R-1.5); der Katalog hat nichts zu sichern
   sideToolbarOff?.();
   sideToolbarOff = commands.toolbar(side.querySelector('.bk-werkzeug'), [{ command: 'catalog.more', id: 'sideMore', align: 'left' }], { label: 'AD-Beans' });
-  const hide = side.querySelector('#sideHide'); if (hide) hide.onclick = toggleSide;
-  side.querySelectorAll('[data-bean]').forEach(x => x.onclick = () => AD.navPush(() => showBean(x.dataset.bean)));
-  document.documentElement.style.setProperty('--side-w', side.offsetWidth + 'px');
-  listAnchor.restore();
+  const hide = side.querySelector('#sideHide'); if (hide) hide.onclick = () => AD.splitview.hide('primary');
+  side.querySelectorAll('[data-bean]').forEach(x => x.onclick = () => AD.splitview.show('secondary', () => showBean(x.dataset.bean)));
 }
 
 /* ---------- Anmelden und Start ---------- */
@@ -239,23 +232,10 @@ document.getElementById('toTop').innerHTML = AD.ic('arrow-up-to-line');
 document.getElementById('toEnd').innerHTML = AD.ic('arrow-down-to-line');
 document.getElementById('toTop').onclick = AD.fabTop;
 document.getElementById('toEnd').onclick = AD.fabEnd;
-AD.navRegister({
-  back: {
-    shown: () => AD.isPhone() && !phoneList,
-    below: an => { if (an) { phoneList = true; renderSide(); phoneList = false; } else if (!phoneList && AD.isPhone()) { side.hidden = true; side.classList.remove('page'); } },
-    go: () => { phoneList = true; AD.scrollView.to(0); render(); },
-  },
-  sidebar: { possible: () => false, fixed: sideFest, shown: () => sideOpen, show: an => { sideOpen = an; renderSide(); }, refresh: () => render() },
-});
+AD.createSplitview({ primary: renderList, secondary: renderContent, scrollanchor: listAnchor });
 AD.appearance.on('change', render);   // Darstellung umgeschaltet (AD-Bean appearance, seit 5.13.0)
 AD.appearance.refresh();
 render();
-let wasPhone = AD.isPhone();
-window.addEventListener('resize', () => {
-  if (AD.isPhone() !== wasPhone) { wasPhone = AD.isPhone(); listAnchor.hold(render); return; }
-  const bar = document.getElementById('bar'); if (bar) document.documentElement.style.setProperty('--bar-h', bar.offsetHeight + 'px');
-  if (!side.hidden) document.documentElement.style.setProperty('--side-w', side.offsetWidth + 'px');
-});
 // für tests/katalog.mjs
 window.__katalog = { showBean, beans: () => BEANS.map(b => b.id) };
 </script>

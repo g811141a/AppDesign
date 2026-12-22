@@ -13,7 +13,7 @@
 //                                           bis Q-10) ‚menue‘ (ablaufMenue), ‚sprechblase‘ (ablaufSprechblase) und ‚fenster‘ (ablaufFenster);
 //                                           seit 4.69.0 (APD-135/B-3.3 Schritt 2, Testfall-Liste arbeit/0149 APD-135 B-3.3 Schritt 2 Vorschlag.md
 //                                           APD-135/F-1 bis F-10) ‚felder‘ (ablaufFelder);
-//                                           seit 5.6.0 (APD-142/Q-9, AD-Bean searchfield) ‚suche‘ (ablaufSuche);
+//                                           seit 5.6.0 (APD-142/Q-9, AD-Bean searchfield) ‚suche‘ (ablaufSuche, seit 5.18.0 ablaufListeTreffer, APD-166/T-1 bis T-3);
 //                                           seit 5.10.0 (APD-142/T-10, AD-Bean scrollanchor) im Teil ‚werte‘ zusätzlich die Vorlage am iPad drehen (vorlageDrehen)
 //                                           seit 5.11.0 (APD-142/T-35, AD-Beans storage und backup) im Teil ‚werte‘ zusätzlich Backup der Vorlage (vorlageBackup)
 // Gegenprobe (lauf.mjs --gegenprobe pruefseite): PRUEF_GEGENPROBE=pruefseite:<fall> schleust den Fehler eines Bausteins per Textersetzung in
@@ -78,7 +78,7 @@ export const GEGENPROBEN_PRUEFSEITE = { werte: {
     [['    topHold(l);\n    followInView(l);\n', '    { const c = l.querySelector(current); if (c) reveal(l, c); }\n    followInView(l);\n']], /R-8\.1 .*APD-142\/T-10 Vorlage, Liste gerollt/),
   // seit 5.11.0 (APD-142/T-32, T-27, AD-Beans storage und backup): die Meldung ‚Speichern fehlgeschlagen‘ fehlt bzw. die Werte je Gerät bleiben beim Laden nicht
   speicher: fall('Speicher', 'storage.save meldet ‚Speichern fehlgeschlagen‘ nicht',
-    [["        inform('Speichern fehlgeschlagen', 'Der Speicher ist voll oder nicht verfügbar. Bitte ein Backup erstellen.');\n", '']], /APD-142\/T-32 .*Speichern fehlgeschlagen/),
+    [["        if (!failed?.open && !failed?.queued) failed = presentation.present('alert', { title: 'Speichern fehlgeschlagen', message: 'Der Speicher ist voll oder nicht verfügbar. Bitte ein Backup erstellen.' });\n", '']], /APD-142\/T-32 .*Speichern fehlgeschlagen/),
   geraet: fall('Backup', 'backup setzt die Werte je Gerät beim Laden nicht zurück',
     [["      for (const [k, v] of [['lastBackup', lastBackup], ...eigene]) if (v === undefined) delete jetzt[k]; else jetzt[k] = v;\n", '']], /APD-142\/T-27 nach/),
   // seit 5.12.1 (APD-147/T-29, T-30): kein Fehler in ui.js – ruhe() (pruefe.mjs) ohne Mindest-Ruhezeit bzw. ohne Erkennung laufender Animationen
@@ -126,7 +126,7 @@ menue: {
     [["if (s) s.innerHTML = ICONS[offen ? 'ellipsis-vertical' : 'ellipsis'];", "if (s) s.innerHTML = ICONS['ellipsis'];"]],
     /R-4\.1 APD-87\/E-1: Mehr-Schaltfläche bei offenem Menü nicht mit drei senkrechten Punkten/),
   menueWaechstNicht: fall('Menü', 'Menü wächst nicht aus seiner Schaltfläche (erscheint ohne Bewegung)',
-    // seit 5.14.0 (APD-149/J-10): die Stelle im Stapel (AD-Bean presentation) – openMenu legt sein Menü dort ab
+    // seit 5.14.0 (APD-149/J-10): die Stelle im Stapel (AD-Bean presentation)
     [["if (a && h.kind === 'menu') { placeAt(h.el, a, h.align); wachsen(h.el, a); }", "if (a && h.kind === 'menu') { placeAt(h.el, a, h.align); }"]], /R-4\.13 APD-62\/M-[17] Menü #/),
   // APD-136/Y-10: commands.toolbar nennt dem Stapel die Kapsel statt der Schaltfläche – Mehr der Vorlage (kommt aus commands.toolbar) bleibt bei offenem Menü ungetönt
   toolbarQuelle: fall('Mehr-Schaltfläche', 'commands.toolbar hebt die Schaltfläche des offenen Menüs nicht hervor',
@@ -151,7 +151,7 @@ sprechblase: {
 },
 fenster: {
   haekchenGrau: fall('Fenster', 'Häkchen wird nach einer Änderung nicht blau',
-    [["dlg.querySelector('#dlgOk')?.classList.toggle('primary', Boolean(dlgDirty?.()));", "dlg.querySelector('#dlgOk')?.classList.toggle('primary', false);"]],
+    [["dlg.querySelector('#dlgOk')?.classList.toggle('primary', Boolean(sheetDirty?.()));", "dlg.querySelector('#dlgOk')?.classList.toggle('primary', false);"]],
     /R-4\.4 Häkchen wird nach einer Änderung nicht blau/),
   // seit 4.67.0 (APD-136, AD-Bean sourcehighlight, Gegenprobe zu S-9 und S-10)
   quelleNichtGetoent: fall('Hervorgehobene Quelle', 'sourceItem tönt die Quelle nicht (ohne on)',
@@ -166,14 +166,14 @@ fenster: {
 // B-3.3 Schritt 2 (APD-135/F-9, seit 4.69.0): je Baustein ein Fehler, den bis Reiselogbuch 3.58.1 nur die Prüfungen der App mit Feldern fanden
 // (regeln-ablauf, ablauf-feld-cursor, ablauf-bedienung; die Nachweis-Tabelle kommt mit dem Streichen in der App). zeichen = die Meldung der Prüffunktion.
 felder: {
-  keinX: fall('ⓧ', 'ⓧ erscheint nicht (Schaltfläche ohne Klasse fclear)', [["fxBtn.className = 'fclear';", "fxBtn.className = 'fclear-aus';"]], /R-5\.6 #f(Title|Text): kein ⓧ/),
+  keinX: fall('ⓧ', 'ⓧ erscheint nicht (Schaltfläche ohne Klasse ad-field-clear)', [["fxBtn.className = 'ad-field-clear';", "fxBtn.className = 'ad-field-clear-aus';"]], /R-5\.6 #f(Title|Text): kein ⓧ/),
   cursorVorn: fall('Cursor', 'Cursor bleibt beim Aktivieren an der angetippten Stelle (nicht am Ende)',
     [["const ceEnde = f => { try { const n = f.value.length;", "const ceEnde = f => { return; try { const n = f.value.length;"]], /R-5\.11 APD-126\/B-[13] /),
   ohneInvalid: fall('Feldfehler', 'fehlerhaftes Feld ohne aria-invalid', [["if (text) f.setAttribute('aria-invalid', 'true'); else f.removeAttribute('aria-invalid');",
     "f.removeAttribute('aria-invalid');"]], /R-5\.3 fehlerhaftes Feld ohne aria-invalid/),
-  kleinAmAnfang: fall('Großschreibung', 'kein Großbuchstabe am Zeilenanfang', [["dlg.addEventListener('beforeinput', capBefore);\ndlg.addEventListener('input', autoCapital);", ""]],
+  kleinAmAnfang: fall('Großschreibung', 'kein Großbuchstabe am Zeilenanfang', [["dlg.addEventListener('beforeinput', capBefore);\n      dlg.addEventListener('input', autoCapital);", ""]],
     /R-5\.2 Großbuchstaben fehlen/),
-  enterBleibt: fall('Eingabetaste', 'Eingabetaste schließt die Tastatur im einzeiligen Feld nicht', [["  e.preventDefault();\n  e.target.blur();\n});", "});"]],
+  enterBleibt: fall('Eingabetaste', 'Eingabetaste schließt die Tastatur im einzeiligen Feld nicht', [["        e.preventDefault();\n        e.target.blur();\n      });", "      });"]],
     /R-5\.5 #fTitle: Eingabetaste schließt/),
   doppelLeer: fall('Leerzeichen', 'doppelte Leerzeichen beim Tippen', [["if (blank(f.value.charAt(f.selectionStart - 1)) || blank(f.value.charAt(f.selectionEnd))) e.preventDefault();", ""]],
     /R-5\.2 doppelte Leerzeichen/),
@@ -189,10 +189,22 @@ suche: {
   setHtml: fall('Neuaufbau', 'setHtml ersetzt das Feld mit dem Fokus (Suchfeld)',
     [["  if (!f?.matches?.('input, textarea') || !el.contains(f) || !f.id || !tpl.content.getElementById(f.id)) {", '  if (true) {']],
     /R-2\.3 .*beim Tippen .*wird das Suchfeld ersetzt/),
+  // seit 5.18.0 (APD-166): Fehler in der Vorlage statt in ui.js (vorlage: […]) – der Filter bis 5.17.0 über Titel und alle Unterpunkte zusammen
+  alterFilter: { ...fall('Liste', 'die Liste der Vorlage filtert über Titel und alle Unterpunkte zusammen (0 Treffer)', [], /R-2\.3 APD-166\/T-1 /),
+    vorlage: [['all.filter(e => treffer(e) > 0)', "all.filter(e => AD.findsAll([e.title, ...Object.values(e.sub).map(s => s.text)].join('\\n'), words))"]] },
 } };
 const gpFall = () => (process.env.PRUEF_GEGENPROBE || '').match(/^pruefseite:(.+)$/)?.[1] || null;
 const gpSuche = name => name && Object.values(GEGENPROBEN_PRUEFSEITE).map(t => t[name]).find(Boolean);
 const gegenFehlt = [];
+// Text der Vorlage, seit 5.18.0 (APD-166) mit dem Fehler einer Gegenprobe (vorlage: […]); die Stelle muss genau einmal vorkommen
+function vorlageText(fehler) {
+  let t = lies(VORLAGE); const g = gpSuche(fehler);
+  for (const [alt, neu] of g?.vorlage || []) {
+    if (t.split(alt).length !== 2) { gegenFehlt.push(`${g.baustein}: Stelle ${alt.slice(0, 60)} ${t.split(alt).length - 1}-mal in der Vorlage`); continue; }
+    t = t.replace(alt, () => neu);
+  }
+  return t;
+}
 
 // ui.js mit eingeschleustem Fehler; eine Stelle, die nicht genau einmal vorkommt, wird gemeldet (die Gegenprobe wäre sonst wertlos).
 function uiText(fehler) {
@@ -224,7 +236,7 @@ export function mindestseiteHtml(vorlage = lies(VORLAGE)) {
 async function bereite(p, fehler, seite) {
   await p.route(u => u.href.startsWith(URSPRUNG), r => {
     const u = new URL(r.request().url());
-    if (u.pathname === '/vorlage/index.html') return r.fulfill({ contentType: 'text/html; charset=utf-8', body: lies(VORLAGE) });
+    if (u.pathname === '/vorlage/index.html') return r.fulfill({ contentType: 'text/html; charset=utf-8', body: vorlageText(fehler) });
     if (u.pathname === '/vorlage/mindestseite.html') return r.fulfill({ contentType: 'text/html; charset=utf-8', body: seite });
     if (u.pathname.endsWith('/ui.js')) return r.fulfill({ contentType: 'text/javascript; charset=utf-8', body: uiText(fehler) });
     if (u.pathname.endsWith('/design.css')) return r.fulfill({ contentType: 'text/css; charset=utf-8', body: lies(path.join(basis, 'design.css')) });
@@ -482,7 +494,7 @@ async function vorlageBackup(t, b) {
 // gelöscht‘ an db.trips, ‚Neues Reiselogbuch‘ beim Start ohne Daten), prüft die App in tests/ablauf-bausteine.mjs; hier stehen neutrale Entsprechungen.
 // Jede Funktion (t, b) nimmt die Prüfung (pruefe.mjs) und den Browser; Ansichten, Textgrößen, ‚Bewegung reduzieren‘ und Grundregeln wie bisher.
 const RUHE = '!document.getAnimations().some(a => a.playState === "running")';
-const KOPF = '#bar .nb-title, #bar .pnav-title', FTITEL = '#dlg .dlg-head h3';
+const KOPF = '#bar .ad-navigationbar-title', FTITEL = '#dlg .dlg-head h3';
 const tag = n => `u${String(n).padStart(3, '0')}`;
 // Einträge für einen Ablauf: [{ id, title, n (Anzahl Unterpunkte), text(i) }] – ohne Backup-Kachel (lastBackup heute), lastItem = erster Eintrag
 export function datenEintraege(liste, lastItem = liste[0]?.id) {
@@ -499,14 +511,14 @@ async function vorlageStart(p, daten, id = daten.settings.lastItem) {
   await oeffneVorlage(p, { daten });
   await bis(p, `document.readyState === 'complete' && !!document.querySelector('#side .side-row, #shareBtn') && ${RUHE}`, 'Vorlage aufgebaut'); await navFertig(p);
   if (id && await p.evaluate(() => AD.isPhone()) && await p.locator('#side.page').isVisible()) {
-    await p.locator(`#side .side-row[data-id="${id}"]`).click(); await bis(p, `currentId === '${id}' && !phoneList && !!document.querySelector('#shareBtn') && ${RUHE}`, 'Eintrag offen'); await navFertig(p);
+    await p.locator(`#side .side-row[data-id="${id}"]`).click(); await bis(p, `currentId === '${id}' && AD.splitview.topColumn === 'secondary' && !!document.querySelector('#shareBtn') && ${RUHE}`, 'Eintrag offen'); await navFertig(p);
   }
 }
 const fensterAuf = async p => { await bis(p, `document.getElementById('dlg').open && ${RUHE}`, 'Fenster offen'); await navFertig(p); };
 // Fenster zu: das close-Ereignis kommt später als close() – erst danach baut die Vorlage neu auf (render, auch die Seitenleiste); gewartet wird
 // darauf, sonst ersetzt der Neuaufbau mitten im nächsten Schritt die Liste, die eine Prüfung gerade beobachtet
 const zuFenster = async p => { await p.evaluate(() => { window.__dlgZu = false; AD.dlg.addEventListener('close', () => setTimeout(() => { window.__dlgZu = true; }), { once: true });
-  AD.dlgDirty = () => false; AD.dlg.close(); }); await bis(p, `window.__dlgZu && !document.getElementById('dlg').open && ${RUHE}`, 'Fenster zu'); await navFertig(p); };
+  AD.dlg.close(); }); await bis(p, `window.__dlgZu && !document.getElementById('dlg').open && ${RUHE}`, 'Fenster zu'); await navFertig(p); };
 // Inhalt eines Fensters zum Rollen: ist er zu kurz, verlängert ihn ein Platzhalter (nur in der Prüfung; Fenster der Vorlage haben ein Feld)
 const fensterLang = p => p.evaluate(() => { const b = document.querySelector('#dlg .dlg-body'); if (b.scrollHeight - b.clientHeight < 400) { const d = document.createElement('div'); d.style.height = '1200px'; b.append(d); } });
 const gespeichert = p => p.evaluate(k => JSON.parse(localStorage.getItem(k) || '{"items":[]}'), SPEICHER);
@@ -915,14 +927,14 @@ export async function nachweisRuhe(p, { fall = gpFall() } = {}) {
   return errors;
 }
 
-// RLB-125/T-13 (seit 4.68.0, R-4.14): Menü der Kopfzeile mit einem nicht verfügbaren Punkt (openMenu, `disabled`, `sub`) und einem verfügbaren.
+// RLB-125/T-13 (seit 4.68.0, R-4.14): Menü der Kopfzeile mit einem nicht verfügbaren Punkt (`disabled`, `sub`) und einem verfügbaren.
 // Erwartet: der Punkt steht sichtbar an seiner Stelle, blass (Deckkraft < 1), mit `disabled` und der grauen Unterzeile ‚Gesperrt‘ als Beschreibung;
 // Antippen und Eingabetaste (Fokus darauf) lösen nichts aus, der Fokus beginnt beim ersten verfügbaren Punkt.
 async function checkUnavailableItem(p, where) {
   const fehler = [], R = t => fehler.push(`R-4.14 RLB-125/T-13 ${where}: ${t}`);
-  await p.evaluate(() => { window.__r414 = 0; AD.openMenu(document.querySelector('#mainMore'), [
+  await p.evaluate(() => { window.__r414 = 0; AD.presentation.present('menu', [
     { icon: 'settings', label: 'Eintrag einstellen', sub: 'Gesperrt', disabled: true, act: () => { window.__r414++; } },
-    { icon: 'share', label: 'Eintrag teilen', act: () => {} }]); });
+    { icon: 'share', label: 'Eintrag teilen', act: () => {} }], { sourceItem: '#mainMore' }); });
   await bis(p, `!!document.querySelector('.menu:not(.submenu) .mi') && ${RUHE}`, 'Menü mit nicht verfügbarem Punkt offen');
   const m = await p.evaluate(() => {
     const mi = [...document.querySelectorAll('.menu:not(.submenu) .mi')], e = mi[0], sub = e && document.getElementById(e.getAttribute('aria-describedby') || '-');
@@ -1189,9 +1201,9 @@ export async function ablaufSuche(t, b) {
       await t.schritt(p, 'Suche in allen öffnen und beenden', async () => t.liste(await checkSucheBeenden(p, { mehr: '#sideMore', input: '#lsearch', close: '#lsclose',
         row: '#side [data-ad-bean=searchfield]', item: '#side .side-row', scroll: '#side .side-list', term: 'Sydney', where: wo('Liste') })));
       if (phone) await t.schritt(p, '⌘F in der Startliste', async () => t.liste(await checkCmdF(p, { input: '#lsearch', close: '#lsclose', mehr: '#sideMore', where: wo('Liste') })));
-      const zurueck = phone ? async () => { await p.click('#back'); await bis(p, `phoneList && !!document.querySelector('#side.page .side-row') && ${RUHE}`, 'Startliste'); await navFertig(p); } : null;
+      const zurueck = phone ? async () => { await p.click('#back'); await bis(p, `AD.splitview.topColumn === 'primary' && !!document.querySelector('#side.page .side-row') && ${RUHE}`, 'Startliste'); await navFertig(p); } : null;
       await t.schritt(p, 'Suche in allen', async () => t.liste(await checkListSearch(p, { term: 'Sydney', back: zurueck, where: wo('') })));
-      if (phone) { await p.locator('#side .side-row[data-id="a"]').click(); await bis(p, `currentId === 'a' && !phoneList && !!document.querySelector('#shareBtn') && ${RUHE}`, 'Eintrag offen'); await navFertig(p); }
+      if (phone) { await p.locator('#side .side-row[data-id="a"]').click(); await bis(p, `currentId === 'a' && AD.splitview.topColumn === 'secondary' && !!document.querySelector('#shareBtn') && ${RUHE}`, 'Eintrag offen'); await navFertig(p); }
       // iPad: der Eintrag ist aus der gefilterten Liste mit gefüllter Suche offen (danach 1:1 mit der Liste) – erst beenden
       if (await p.locator('#sclose').count()) { await p.click('#sclose'); await bis(p, `!document.querySelector('#search') && ${RUHE}`, 'Suche im Eintrag zu'); }
       await t.schritt(p, 'Suche im Eintrag', async () => t.liste(await checkSearch(p, { term: 'Sydney', where: wo('Eintrag') })));
@@ -1202,8 +1214,33 @@ export async function ablaufSuche(t, b) {
   }
 }
 
+// APD-166 (seit 5.18.0, R-2.3): ‚Suche in allen‘ der Vorlage zeigt nur Einträge mit mindestens einem Treffer; ‚N von M Einträgen‘ zählt dieselben
+//   APD-166/T-1 Wörter in verschiedenen Unterpunkten → Eintrag fehlt · APD-166/T-2 Wort nur im Titel → fehlt · APD-166/T-3 Wort in einem Unterpunkt → ‚N Treffer‘, N ≥ 1
+export async function ablaufListeTreffer(t, b) {
+  const daten = datenEintraege([{ id: 'a', title: 'Nur im Titel Darwin', n: 2 }, { id: 'b', title: 'Verteilt', n: 2, text: i => i % 2 ? 'Hafen am Morgen' : 'Sydney am Abend' },
+    { id: 'c', title: 'Zusammen', n: 3, text: i => i === 2 ? 'Hafen von Sydney, Hafen bei Nacht' : `Text ${i}` }]);
+  for (const ansicht of ['iPad quer', 'iPhone hoch']) {
+    const p = await t.seite(b, ansicht, { theme: 'light' }), phone = ansicht.startsWith('iPhone');
+    p.setDefaultTimeout(8000);
+    try {
+      await vorlageStart(p, daten, phone ? null : 'c');
+      await sucheAuf(p, '#sideMore');
+      await bis(p, `!!document.querySelector('#lsearch') && ${RUHE}`, 'Suche in allen offen');
+      const suche = async (nr, was, term, soll) => {
+        await t.schritt(p, `Suche in allen: ${was} (APD-166/T-${nr})`, async () => { await p.locator('#lsearch').fill(term); await p.waitForTimeout(400); });
+        t.ist(`APD-166/T-${nr} ${was}`, await p.evaluate(() => ({ kopf: document.querySelector('#side .side-head small').textContent,
+          liste: [...document.querySelectorAll('#side .side-row')].map(r => `${r.querySelector('b').textContent}: ${r.querySelector('.hits')?.textContent}`) })), soll, 'R-2.3');
+      };
+      await suche(1, 'Wörter in verschiedenen Unterpunkten – Eintrag fehlt', 'Hafen Sydney', { kopf: '1 von 3 Einträgen', liste: ['Zusammen: 3 Treffer'] });
+      await suche(2, 'Wort nur im Titel – Eintrag fehlt', 'Darwin', { kopf: '0 von 3 Einträgen', liste: [] });
+      await suche(3, 'Wort in einem Unterpunkt – Eintrag mit Trefferzahl', 'Nacht', { kopf: '1 von 3 Einträgen', liste: ['Zusammen: 1 Treffer'] });
+    } catch (e) { t.fehler('', `APD-166 Ablauf bricht ab: ${e.message.split('\n')[0]}`); }
+    await p.close();
+  }
+}
+
 const ABLAEUFE = { messung: ablaufMessung, 'titel-blase': ablaufTitelBlase, 'titel-oben': ablaufTitelOben, 'schicht-oben': ablaufSchichtOben, grossanzeige: ablaufGrossanzeige,
-  menue: ablaufMenue, sprechblase: ablaufSprechblase, fenster: ablaufFenster, felder: ablaufFelder, suche: ablaufSuche };
+  menue: ablaufMenue, sprechblase: ablaufSprechblase, fenster: ablaufFenster, felder: ablaufFelder, suche: async (t, b) => { await ablaufSuche(t, b); await ablaufListeTreffer(t, b); } };
 
 export async function pruefseite(pw, { out, teil = process.env.PRUEF_TEIL || 'werte' } = {}) {
   const t = pruefung('bausteine-pruefseite', pw, { hig: createCheck(), out });

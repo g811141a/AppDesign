@@ -12,7 +12,7 @@ catalogBean({
   properties: [],
   readOnly: [],
   methods: [['html(buttons, { id, row })', 'Kapsel mit den Schaltflächen (HTML); id an der Rollfläche; row: true = Wischzeile ohne Kapsel-Form, z. B. Reisemittel im Kopf am iPhone.'],
-    ['refresh(root)', 'Verlauf und Pfeile für neue Kapseln und Zeilen in root, nach dem Aufbau; Rollen, Drehen und Größenänderung stellen beides von selbst neu (ein Fenster stellt openDialog selbst).']],
+    ['refresh(root)', 'Verlauf und Pfeile für neue Kapseln und Zeilen in root, nach dem Aufbau; Rollen, Drehen und Größenänderung stellen beides von selbst neu (ein Fenster stellt ui.js selbst).']],
   events: [],
   rules: [['R-5.4', 'Auswahl-Kapsel und Wischzeile'], ['R-3.1', 'Kapsel'], ['R-1.13', 'AD-Beans']],
   history: [['5.13.0', 'Neu als AD-Bean (APD-135 Schritt 4); ersetzt AD.capHtml, AD.scrollRowHtml und AD.mountCap; Klassen englisch: ad-segmentedcontrol, ad-segmentedcontrol-row, ad-segmentedcontrol-scroll, ad-segmentedcontrol-arrow; Reiselogbuch 3.70.0.']],

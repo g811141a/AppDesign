@@ -11,7 +11,7 @@ catalogBean({
   create: 'ui.js legt die eine Bean der Seite an (AD.highlight)',
   properties: [['delay', '80', 'Verzug in Rollbereichen (ms), damit beim Rollen nichts aufblitzt.'],
     ['rows', "'.side-row, .irow, .menu .mi, tr, .box, li'", 'Zeilen, die grau werden, wenn die App ihnen ein onclick gibt.'],
-    ['exclude', "'input, textarea, select, label, a, dialog, .layer, .side-shade, .nav-schleier, .menu .note'", 'Elemente ohne Rückmeldung.'],
+    ['exclude', "'input, textarea, select, label, a, dialog, .layer, .nav-schleier, .menu .note'", 'Elemente ohne Rückmeldung.'],
     ['allowableMovement', '10', 'So weit (px) darf der Finger wandern; mehr Weg bricht ab.']],
   readOnly: [['current', 'Das berührte Element oder null.']],
   methods: [['cancel()', 'Bricht ab; das Loslassen danach löst nichts aus.'], ['clear()', 'Nimmt die Hervorhebung sofort weg.'],
