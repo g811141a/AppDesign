@@ -21,7 +21,17 @@
 | `ablauf-feld-cursor`, `ablauf-feld-rollen`, `ablauf-feld-tastatur` (APD-149/S-85) | grün | grün |
 | Voller Prüflauf in der Wegwerfkopie, mit dem freigegebenen Wortlaut | 101 von 102 Läufen grün | 101 von 102 Läufen grün |
 
-Rot ist im vollen Prüflauf in beiden Browsern nur `bean-katalog`, und dort nur `quicklook`, mit denselben Meldungen wie im Ausgangsstand (`arbeit/APD-136 field 0063 Stand.md`).
+Rot war im vollen Prüflauf in beiden Browsern nur `bean-katalog`, und dort nur `quicklook`, wie im Ausgangsstand (`arbeit/APD-136 field 0063 Stand.md`).
+
+**Nach dem vollen Prüflauf zusammengeführt:** `vorbereitung-5.17.0` (9f3d953) und `vorbereitung-3.74.0` (c86d331). Damit kommen die berichtigte Prüfung für `quicklook` und APD-142/T-46 bis APD-142/T-50. Am Kilometerfeld gab es einen Konflikt, dort bleibt `decimal`. `v5/` ist dabei gleich geblieben. Danach gelaufen:
+
+| Was | Chromium | WebKit |
+|---|---|---|
+| `bean-katalog` mit allen AD-Beans, auch `quicklook` | grün | grün |
+| `ablauf-preis-km` mit APD-142/T-41 bis APD-142/T-50, `ablauf-suche-tabelle` | grün | grün |
+| `doku-regeln`, `schnittstelle-regeln`, `version-regeln` | grün | laufen nur einmal |
+
+Ein zweiter voller Prüflauf mit dem zusammengeführten Stand ist nicht gelaufen.
 
 ## Auffällig
 
