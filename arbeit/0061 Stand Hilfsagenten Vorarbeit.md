@@ -11,4 +11,6 @@
 | 1 | `APD-136 field 0061 Bau-Vorlage.md` | fertig |
 | 1 | `APD-149 Stufe 4 0061 Bau-Vorlage.md` | fertig |
 | 1 | `APD-149 Stufe 5 0061 Bau-Vorlage.md` | fertig |
-| 1 | `APD-136 Paket 3 scrollview 0061 Bau-Vorlage.md` | in Arbeit |
+| 1 | `APD-136 Paket 3 scrollview 0061 Bau-Vorlage.md` | fertig |
+| 1 | `APD-136 Paket 4 0061 Bau-Vorlage.md` | fertig |
+| 2 | Entscheidungsvorlagen APD-139, APD-141, APD-155, APD-166, APD-176, APD-70 | in Arbeit |
