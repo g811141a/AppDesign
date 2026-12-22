@@ -122,9 +122,9 @@ export const GEGENPROBEN_KATALOG = {
   leiste: { was: 'APD-149/S-98: das x der Hinweisleiste meldet close nicht (notice)', beans: ['notice'], ersetze: [["melde('close'); if (x.isConnected) bean.remove();", 'if (x.isConnected) bean.remove();']],
     zeichen: /APD-149\/S-98 notice: [^\n]*x angetippt/ },
   // seit 5.20.0 (APD-136/Y-35): je Schalter der AD-Bean scrollview ein Fehler – der Wert wird nicht beachtet
-  rollKapsel: { was: 'APD-136/Y-35: scrollview beachtet scrollButtons nicht', beans: ['scrollview'], ersetze: [["  f.classList.toggle('aus', !scrollview.scrollButtons);\n", '']],
+  rollKapsel: { was: 'APD-136/Y-35: scrollview beachtet scrollButtons nicht', beans: ['scrollview'], ersetze: [["    f.classList.toggle('aus', !scrollButtons);\n", '']],
     zeichen: /APD-136\/Y-35 scrollview: scrollButtons aus/ },
-  rollGriff: { was: 'APD-136/Y-35: scrollview beachtet fastScroll nicht', beans: ['scrollview'], ersetze: [['return scrollview.fastScroll && !!f', 'return !!f']],
+  rollGriff: { was: 'APD-136/Y-35: scrollview beachtet fastScroll nicht', beans: ['scrollview'], ersetze: [['return fastScroll && !!e', 'return !!e']],
     zeichen: /APD-136\/Y-35 scrollview: fastScroll aus/ },
   rollTitel: { was: 'APD-136/Y-35: scrollview beachtet scrollsToTop nicht', beans: ['scrollview'], ersetze: [['  if (!scrollview.scrollsToTop) return;\n', '']],
     zeichen: /APD-136\/Y-35 scrollview: scrollsToTop aus/ },

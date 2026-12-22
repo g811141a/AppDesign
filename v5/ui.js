@@ -1279,6 +1279,153 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
       const umMain = () => { const m = document.querySelector('main'); if (m) umRo.observe(m); else requestAnimationFrame(umMain); }; umMain(); }
   }
 
+  /* Kapsel ‚Nach oben / Ans Ende‘ und Schnellroll-Griff (R-3.2) */
+
+  // Kapsel ‚Nach oben / Ans Ende‘ (R-3.2): gleich hinter dem Inhalt, dort las sie VoiceOver bisher auch
+  const capsule = document.createElement('div');
+  capsule.className = 'fab'; capsule.hidden = true;
+  capsule.innerHTML = `<button type="button" id="toTop" aria-label="Nach oben">${ic('arrow-up-to-line')}</button><button type="button" id="toEnd" aria-label="Ans Ende">${ic('arrow-down-to-line')}</button>`;
+  const content = document.getElementById('app');
+  if (content?.parentNode === root) content.after(capsule); else root.append(capsule);
+  capsule.querySelector('#toTop').onclick = () => fabTop();
+  capsule.querySelector('#toEnd').onclick = () => fabEnd();
+  capsule.dataset.adBean = 'scrollview';
+
+  // R-3.2 (seit 4.20.0, APD-15): ‚Nach oben / Ans Ende‘ (.fab) nur, wenn es etwas zu scrollen gibt – iPad und iPhone.
+  // Seit 4.27.0 (APD-28) am Rollbereich gemessen; updateBar() ruft es nach jedem Aufbau der Seite. fabTop()/fabEnd() rollen den Inhalt.
+  // Seit 4.27.1 (APD-33): die Kapsel überdeckt nie Kopf- oder Suchzeile – passt sie nicht mit 16 px Abstand oben und unten in den
+  // sichtbaren Teil des Rollbereichs (iPhone quer mit offener Tastatur: 126 px sichtbar, davon gut 100 px Leisten), ist sie
+  // ausgeblendet; neu geprüft, sobald sich der sichtbare Bereich ändert (Tastatur auf und zu).
+  // Seit 4.30.0 (APD-37 B): nur die Pfeile, die etwas bewirken – ganz oben nur ‚Ans Ende‘, am Ende nur ‚Nach oben‘, dazwischen beide;
+  // näher als eine halbe Höhe des Rollbereichs an einem Ende fehlt dessen Pfeil. Die Kapsel steht unten fest (ihr unterer Rand
+  // bleibt, sie wird nur niedriger); gemessen wird mit ihrer vollen Höhe, damit sie nicht zwischen da und weg springt.
+  let fabH = 0;
+  const fabKnoepfe = f => [f.querySelector('button:first-of-type'), f.querySelector('button:last-of-type')];
+  function updateFab() {
+    const f = capsule;
+    const [oben, unten] = fabKnoepfe(f), e = bean.element, vv = window.visualViewport;
+    // seit 5.20.0 (APD-136/Y-37): ohne Inhalt (iPhone: Startliste) und im leeren Zustand (R-7.7) von selbst weg – bis 5.19.0 setzte die App fab.hidden
+    f.hidden = e ? !!e.querySelector(':scope > .leer:only-child') : !document.getElementById('app')?.childElementCount;
+    f.classList.toggle('aus', !scrollButtons);
+    const nah = (e ? e.clientHeight : innerHeight) / 2, ende = bean.max - platzVon(e);
+    oben.hidden = !(bean.y > nah);
+    unten.hidden = !(ende - bean.y > nah);
+    const knopf = [oben, unten].find(b => b.offsetHeight)?.offsetHeight;
+    if (knopf) fabH = 2 * knopf + 1;   // volle Höhe (zwei Pfeile und Rand); ausgeblendet hat sie keine Höhe – dann die zuletzt gemessene
+    const raum = e ? Math.min(e.getBoundingClientRect().bottom, vv ? vv.offsetTop + vv.height : innerHeight) - e.getBoundingClientRect().top : Infinity;
+    f.classList.toggle('still', bean.max <= 1 || (oben.hidden && unten.hidden) || raum < (fabH || 97) + 32);
+    schnellZeigen(false);
+    navKlassen();   // nach jedem Aufbau: wo gewischt werden kann, hängt auch vom Inhalt ab (z. B. erst ein offener Eintrag)
+  }
+  // R-1.9 (seit 4.35.0, M2): mit ‚Bewegung reduzieren‘ springen ‚Nach oben / Ans Ende‘ direkt, der Inhalt blendet in 0,15 s über
+  // (WCAG 2.3.3; Apple rollt beim Antippen der Statusleiste auch dann) – sonst rollen sie sanft
+  function rolleSpringt(fn) {
+    if (!bewegungRuhig()) return fn(true);
+    fn(false);
+    bean.element?.animate?.([{ opacity: 0.4 }, { opacity: 1 }], { duration: 150, easing: 'ease-out' });
+  }
+  const fabTop = () => nachTastatur(() => rolleSpringt(weich => bean.to(0, weich)));
+  const fabEnd = () => nachTastatur(() => rolleSpringt(weich => bean.end(weich)));
+
+  // R-3.2 (seit 4.30.0, APD-37 C): Schnellroll-Griff wie in Apple Fotos – beim Rollen erscheint rechts ein Griff; ihn halten und ziehen
+  // springt durch den ganzen Inhalt, eine Blase links daneben zeigt die Marke des Abschnitts oben im Bild (die App setzt data-marke an
+  // Tage und Abschnitte, ohne Marken keine Blase). Nach 1,5 s ohne Rollen blendet er aus (nur Deckkraft, auch bei ‚Bewegung
+  // reduzieren‘). Da ist er nur zusammen mit der Kapsel (Inhaltsansicht, nicht bei offener Tastatur oder offenem Fenster) und erst ab
+  // drei Höhen des Rollbereichs Inhalt. Seine Bahn beginnt 8 px unter der Kopf- bzw. Suchzeile und endet über der Kapsel in voller
+  // Höhe (zwei Pfeile und 8 px Abstand) – sie springt nicht, wenn ein Pfeil wegfällt. Ganz oben bzw. unten (auch darüber hinaus)
+  // gezogen = Anfang bzw. Ende. VoiceOver: Regler ‚Schnell rollen‘ (Wert = Marke), Wischen nach oben/unten springt einen Abschnitt.
+  const SCHNELL_AB = 3, SCHNELL_RUHE = 1500, SCHNELL_KAPSEL = 2 * 48 + 8;
+  const fastScroller = document.createElement('div');
+  fastScroller.className = 'schnell aus';
+  fastScroller.hidden = true;
+  fastScroller.innerHTML = `<div class="blase" aria-hidden="true"></div><div class="griff" role="slider" tabindex="-1" aria-label="Schnell rollen"
+    aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span>${ic('chevrons-up-down')}</span></div>`;
+  const schnellGriff = fastScroller.querySelector('.griff'), schnellBlase = fastScroller.querySelector('.blase');
+  let schnellZieht = null, schnellRuhe = 0, schnellH = 0;
+  const schnellEnde = () => Math.max(0, bean.max - platzVon(bean.element));
+  function schnellMoeglich() {
+    const f = capsule, e = bean.element;
+    return fastScroll && !!e && !f.hidden && !f.classList.contains('still') && f.getClientRects().length > 0 && !kbOffen()
+      && !document.documentElement.classList.contains('locked') && e.scrollHeight >= SCHNELL_AB * e.clientHeight;
+  }
+  // Marken in der Reihenfolge des Inhalts (Tage, Überschriften der Abschnitte); es gilt die letzte, die oben schon begonnen hat –
+  // davor (Kopf des Inhalts) die erste. Steht oben eine Tabelle mit haftendem Kopf, zählt die Kante unter dem Kopf.
+  const schnellMarken = () => [...bean.element.querySelectorAll('[data-marke]')];
+  function schnellKante(marken) {
+    let kante = bean.element.getBoundingClientRect().top + 4;
+    const tab = marken.find(m => m.closest('table'))?.closest('table'), th = tab?.tHead?.querySelector('th');
+    if (th && getComputedStyle(th).position === 'sticky' && tab.getBoundingClientRect().bottom > kante + th.offsetHeight) kante += th.offsetHeight;
+    return kante;
+  }
+  function schnellMarke(marken = schnellMarken()) {
+    if (!marken.length) return -1;
+    const kante = schnellKante(marken);
+    let lo = 0, hi = marken.length - 1;
+    while (lo < hi) { const m = (lo + hi + 1) >> 1; if (marken[m].getBoundingClientRect().top <= kante) lo = m; else hi = m - 1; }
+    return lo;
+  }
+  // rollt: der Inhalt hat sich bewegt – Griff einblenden und nach 1,5 s Ruhe wieder aus
+  function schnellZeigen(rollt) {
+    if (!schnellMoeglich()) { fastScroller.hidden = true; fastScroller.classList.add('aus'); return; }
+    fastScroller.hidden = false;
+    const r = bean.element.getBoundingClientRect(), f = capsule.getBoundingClientRect();
+    const oben = r.top + 8, h = Math.max(0, f.bottom - SCHNELL_KAPSEL - oben);
+    fastScroller.style.top = oben + 'px'; fastScroller.style.height = h + 'px';
+    schnellH = Math.max(0, h - schnellGriff.offsetHeight);
+    const ende = schnellEnde(), a = ende ? Math.min(1, Math.max(0, bean.y / ende)) : 0;
+    schnellGriff.style.transform = `translateY(${Math.round(a * schnellH)}px)`;
+    const marken = schnellMarken(), i = schnellMarke(marken), marke = i < 0 ? '' : marken[i].dataset.marke;
+    schnellGriff.setAttribute('aria-valuenow', Math.round(a * 100));
+    if (marke) schnellGriff.setAttribute('aria-valuetext', marke); else schnellGriff.removeAttribute('aria-valuetext');
+    if (schnellBlase.textContent !== marke) schnellBlase.textContent = marke;
+    schnellBlase.style.transform = `translateY(${Math.round(a * schnellH + schnellGriff.offsetHeight / 2)}px) translateY(-50%)`;
+    if (!rollt) return;
+    fastScroller.classList.remove('aus');
+    clearTimeout(schnellRuhe);
+    if (!schnellZieht) schnellRuhe = setTimeout(() => fastScroller.classList.add('aus'), SCHNELL_RUHE);
+  }
+  function listenButtons() {
+    if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(updateFab)).observe(document.body);
+    window.addEventListener('resize', () => requestAnimationFrame(updateFab));
+    window.visualViewport?.addEventListener('resize', () => requestAnimationFrame(updateFab));
+    root.append(fastScroller);
+    onRoll(() => { if (!keepBusy) schnellZeigen(true); });
+    schnellGriff.addEventListener('pointerdown', e => {
+      if (e.button > 0 || fastScroller.classList.contains('aus')) return;
+      e.preventDefault(); e.stopPropagation();
+      bean.stop();   // ein laufendes weiches Rollen (‚Ans Ende‘) endet, der Griff folgt dem Finger (APD-37/F-5)
+      try { schnellGriff.setPointerCapture(e.pointerId); } catch {}
+      schnellZieht = { id: e.pointerId, y: e.clientY, a: schnellEnde() ? bean.y / schnellEnde() : 0 };
+      fastScroller.classList.add('zieht'); clearTimeout(schnellRuhe);
+    });
+    schnellGriff.addEventListener('pointermove', e => {
+      if (schnellZieht?.id !== e.pointerId) return;
+      e.preventDefault();
+      const a = schnellH ? Math.min(1, Math.max(0, schnellZieht.a + (e.clientY - schnellZieht.y) / schnellH)) : 0;
+      bean.to(a * schnellEnde());
+    }, { passive: false });
+    const schnellLos = e => {
+      if (schnellZieht?.id !== e.pointerId) return;
+      schnellZieht = null; fastScroller.classList.remove('zieht'); schnellZeigen(true);
+    };
+    schnellGriff.addEventListener('pointerup', schnellLos);
+    schnellGriff.addEventListener('pointercancel', schnellLos);
+    schnellGriff.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); });
+    // VoiceOver (Wischen nach oben/unten) und Tastatur: einen Abschnitt weiter bzw. zurück, ohne Marken eine Höhe des Rollbereichs
+    schnellGriff.addEventListener('keydown', e => {
+      const d = { ArrowUp: -1, ArrowLeft: -1, PageUp: -1, ArrowDown: 1, ArrowRight: 1, PageDown: 1 }[e.key];
+      if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); bean.to(e.key === 'Home' ? 0 : schnellEnde()); return; }
+      if (!d) return;
+      e.preventDefault();
+      const marken = schnellMarken(), i = schnellMarke(marken), top = schnellKante(marken) - 4;
+      if (i < 0) return bean.to(Math.min(schnellEnde(), bean.y + d * bean.element.clientHeight));
+      // zurück: steht der Anfang der aktuellen Marke über dem Rand, zuerst an ihren Anfang
+      const j = d > 0 ? i + 1 : marken[i].getBoundingClientRect().top < top - 4 ? i : i - 1;
+      const ziel = marken[Math.max(0, Math.min(marken.length - 1, j))];
+      bean.to(Math.min(schnellEnde(), bean.y + ziel.getBoundingClientRect().top - top));
+    });
+  }
+
   const bean = {
     get scrollsToTop() { return scrollsToTop; }, set scrollsToTop(v) { scrollsToTop = !!v; },
     get scrollButtons() { return scrollButtons; }, set scrollButtons(v) { scrollButtons = !!v; updateFab(); },
@@ -1310,24 +1457,15 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
     keepPlace,
     on(name, fn) { const l = listeners[name]; if (!l || typeof fn !== 'function') return () => {}; l.add(fn); return () => { l.delete(fn); }; },
     [SCROLLVIEW_PART]: {
-      onRoll, listenHold, listenTurn, lockPage, unlockPage, holdAlign, restoreTop, KEEP_SEL, keepTurnedFrom, keepTurning,
-      get keepBusy() { return keepBusy; }, get textName() { return textName; }, get textPx() { return textPx(); },
+      onRoll, listenHold, listenButtons, listenTurn, updateFab, rolleSpringt, lockPage, unlockPage, holdAlign, restoreTop, KEEP_SEL, keepTurnedFrom, keepTurning,
+      get textName() { return textName; }, get textPx() { return textPx(); },
     },
   };
-  // Kapsel ‚Nach oben / Ans Ende‘ (R-3.2): gleich hinter dem Inhalt, dort las sie VoiceOver bisher auch
-  const capsule = document.createElement('div');
-  capsule.className = 'fab'; capsule.hidden = true;
-  capsule.innerHTML = `<button type="button" id="toTop" aria-label="Nach oben">${ic('arrow-up-to-line')}</button><button type="button" id="toEnd" aria-label="Ans Ende">${ic('arrow-down-to-line')}</button>`;
-  const content = document.getElementById('app');
-  if (content?.parentNode === root) content.after(capsule); else root.append(capsule);
-  capsule.querySelector('#toTop').onclick = () => fabTop();
-  capsule.querySelector('#toEnd').onclick = () => fabEnd();
-  capsule.dataset.adBean = 'scrollview';
   return bean;
 }
 const scrollview = createScrollview(document.body);
 // Teile, die andere Bausteine von ui.js brauchen (Fenster, Kopfzeile, splitview, scrollanchor, Hervorheben); die Apps kennen sie nicht
-const { onRoll, lockPage, unlockPage, holdAlign, restoreTop, KEEP_SEL, keepTurnedFrom, keepTurning } = scrollview[SCROLLVIEW_PART];
+const { onRoll, lockPage, unlockPage, holdAlign, updateFab, restoreTop, KEEP_SEL, keepTurnedFrom, keepTurning } = scrollview[SCROLLVIEW_PART];
 
 /* ---------- Menüs und Sprechblasen ---------- */
 
@@ -1758,7 +1896,7 @@ document.addEventListener('click', e => {
   const el = treffer && treffer[1](e.target.closest(treffer[0]));
   if (!el || el.scrollTop <= 0) return;   // H-4: schon oben
   const los = weich => { if (weich) titelRoll(el); else el.scrollTo({ top: 0, behavior: 'instant' }); };
-  if (el === scrollview.element || el === document.scrollingElement) nachTastatur(() => rolleSpringt(los));
+  if (el === scrollview.element || el === document.scrollingElement) nachTastatur(() => scrollview[SCROLLVIEW_PART].rolleSpringt(los));
   else los(!bewegungRuhig());
 });
 
@@ -3197,139 +3335,7 @@ function refreshOk() {
   growAll();
   placeDialogs();
 }
-// R-3.2 (seit 4.20.0, APD-15): ‚Nach oben / Ans Ende‘ (.fab) nur, wenn es etwas zu scrollen gibt – iPad und iPhone.
-// Seit 4.27.0 (APD-28) am Rollbereich gemessen; updateBar() ruft es nach jedem Aufbau der Seite. fabTop()/fabEnd() rollen den Inhalt.
-// Seit 4.27.1 (APD-33): die Kapsel überdeckt nie Kopf- oder Suchzeile – passt sie nicht mit 16 px Abstand oben und unten in den
-// sichtbaren Teil des Rollbereichs (iPhone quer mit offener Tastatur: 126 px sichtbar, davon gut 100 px Leisten), ist sie
-// ausgeblendet; neu geprüft, sobald sich der sichtbare Bereich ändert (Tastatur auf und zu).
-// Seit 4.30.0 (APD-37 B): nur die Pfeile, die etwas bewirken – ganz oben nur ‚Ans Ende‘, am Ende nur ‚Nach oben‘, dazwischen beide;
-// näher als eine halbe Höhe des Rollbereichs an einem Ende fehlt dessen Pfeil. Die Kapsel steht unten fest (ihr unterer Rand
-// bleibt, sie wird nur niedriger); gemessen wird mit ihrer vollen Höhe, damit sie nicht zwischen da und weg springt.
-let fabH = 0;
-const fabKnoepfe = f => [f.querySelector('button:first-of-type'), f.querySelector('button:last-of-type')];
-function updateFab() {
-  const f = document.querySelector('.fab');
-  if (!f) return navKlassen();
-  const [oben, unten] = fabKnoepfe(f), e = scrollview.element, vv = window.visualViewport;
-  // seit 5.20.0 (APD-136/Y-37): ohne Inhalt (iPhone: Startliste) und im leeren Zustand (R-7.7) von selbst weg – bis 5.19.0 setzte die App fab.hidden
-  f.hidden = e ? !!e.querySelector(':scope > .leer:only-child') : !document.getElementById('app')?.childElementCount;
-  f.classList.toggle('aus', !scrollview.scrollButtons);
-  const nah = (e ? e.clientHeight : innerHeight) / 2, ende = scrollview.max - platzVon(e);
-  oben.hidden = !(scrollview.y > nah);
-  unten.hidden = !(ende - scrollview.y > nah);
-  const knopf = [oben, unten].find(b => b.offsetHeight)?.offsetHeight;
-  if (knopf) fabH = 2 * knopf + 1;   // volle Höhe (zwei Pfeile und Rand); ausgeblendet hat sie keine Höhe – dann die zuletzt gemessene
-  const raum = e ? Math.min(e.getBoundingClientRect().bottom, vv ? vv.offsetTop + vv.height : innerHeight) - e.getBoundingClientRect().top : Infinity;
-  f.classList.toggle('still', scrollview.max <= 1 || (oben.hidden && unten.hidden) || raum < (fabH || 97) + 32);
-  schnellZeigen(false);
-  navKlassen();   // nach jedem Aufbau: wo gewischt werden kann, hängt auch vom Inhalt ab (z. B. erst ein offener Eintrag)
-}
-// R-1.9 (seit 4.35.0, M2): mit ‚Bewegung reduzieren‘ springen ‚Nach oben / Ans Ende‘ direkt, der Inhalt blendet in 0,15 s über
-// (WCAG 2.3.3; Apple rollt beim Antippen der Statusleiste auch dann) – sonst rollen sie sanft
-function rolleSpringt(fn) {
-  if (!bewegungRuhig()) return fn(true);
-  fn(false);
-  scrollview.element?.animate?.([{ opacity: 0.4 }, { opacity: 1 }], { duration: 150, easing: 'ease-out' });
-}
-const fabTop = () => nachTastatur(() => rolleSpringt(weich => scrollview.to(0, weich)));
-const fabEnd = () => nachTastatur(() => rolleSpringt(weich => scrollview.end(weich)));
-if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(updateFab)).observe(document.body);
-window.addEventListener('resize', () => requestAnimationFrame(updateFab));
-window.visualViewport?.addEventListener('resize', () => requestAnimationFrame(updateFab));
-
-// R-3.2 (seit 4.30.0, APD-37 C): Schnellroll-Griff wie in Apple Fotos – beim Rollen erscheint rechts ein Griff; ihn halten und ziehen
-// springt durch den ganzen Inhalt, eine Blase links daneben zeigt die Marke des Abschnitts oben im Bild (die App setzt data-marke an
-// Tage und Abschnitte, ohne Marken keine Blase). Nach 1,5 s ohne Rollen blendet er aus (nur Deckkraft, auch bei ‚Bewegung
-// reduzieren‘). Da ist er nur zusammen mit der Kapsel (Inhaltsansicht, nicht bei offener Tastatur oder offenem Fenster) und erst ab
-// drei Höhen des Rollbereichs Inhalt. Seine Bahn beginnt 8 px unter der Kopf- bzw. Suchzeile und endet über der Kapsel in voller
-// Höhe (zwei Pfeile und 8 px Abstand) – sie springt nicht, wenn ein Pfeil wegfällt. Ganz oben bzw. unten (auch darüber hinaus)
-// gezogen = Anfang bzw. Ende. VoiceOver: Regler ‚Schnell rollen‘ (Wert = Marke), Wischen nach oben/unten springt einen Abschnitt.
-const SCHNELL_AB = 3, SCHNELL_RUHE = 1500, SCHNELL_KAPSEL = 2 * 48 + 8;
-const fastScroll = document.createElement('div');
-fastScroll.className = 'schnell aus';
-fastScroll.hidden = true;
-fastScroll.innerHTML = `<div class="blase" aria-hidden="true"></div><div class="griff" role="slider" tabindex="-1" aria-label="Schnell rollen"
-  aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span>${ic('chevrons-up-down')}</span></div>`;
-document.body.append(fastScroll);
-const schnellGriff = fastScroll.querySelector('.griff'), schnellBlase = fastScroll.querySelector('.blase');
-let schnellZieht = null, schnellRuhe = 0, schnellH = 0;
-const schnellEnde = () => Math.max(0, scrollview.max - platzVon(scrollview.element));
-function schnellMoeglich() {
-  const f = document.querySelector('.fab'), e = scrollview.element;
-  return scrollview.fastScroll && !!f && !!e && !f.hidden && !f.classList.contains('still') && f.getClientRects().length > 0 && !kbOffen()
-    && !document.documentElement.classList.contains('locked') && e.scrollHeight >= SCHNELL_AB * e.clientHeight;
-}
-// Marken in der Reihenfolge des Inhalts (Tage, Überschriften der Abschnitte); es gilt die letzte, die oben schon begonnen hat –
-// davor (Kopf des Inhalts) die erste. Steht oben eine Tabelle mit haftendem Kopf, zählt die Kante unter dem Kopf.
-const schnellMarken = () => [...scrollview.element.querySelectorAll('[data-marke]')];
-function schnellKante(marken) {
-  let kante = scrollview.element.getBoundingClientRect().top + 4;
-  const tab = marken.find(m => m.closest('table'))?.closest('table'), th = tab?.tHead?.querySelector('th');
-  if (th && getComputedStyle(th).position === 'sticky' && tab.getBoundingClientRect().bottom > kante + th.offsetHeight) kante += th.offsetHeight;
-  return kante;
-}
-function schnellMarke(marken = schnellMarken()) {
-  if (!marken.length) return -1;
-  const kante = schnellKante(marken);
-  let lo = 0, hi = marken.length - 1;
-  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (marken[m].getBoundingClientRect().top <= kante) lo = m; else hi = m - 1; }
-  return lo;
-}
-// rollt: der Inhalt hat sich bewegt – Griff einblenden und nach 1,5 s Ruhe wieder aus
-function schnellZeigen(rollt) {
-  if (!schnellMoeglich()) { fastScroll.hidden = true; fastScroll.classList.add('aus'); return; }
-  fastScroll.hidden = false;
-  const r = scrollview.element.getBoundingClientRect(), f = document.querySelector('.fab').getBoundingClientRect();
-  const oben = r.top + 8, h = Math.max(0, f.bottom - SCHNELL_KAPSEL - oben);
-  fastScroll.style.top = oben + 'px'; fastScroll.style.height = h + 'px';
-  schnellH = Math.max(0, h - schnellGriff.offsetHeight);
-  const ende = schnellEnde(), a = ende ? Math.min(1, Math.max(0, scrollview.y / ende)) : 0;
-  schnellGriff.style.transform = `translateY(${Math.round(a * schnellH)}px)`;
-  const marken = schnellMarken(), i = schnellMarke(marken), marke = i < 0 ? '' : marken[i].dataset.marke;
-  schnellGriff.setAttribute('aria-valuenow', Math.round(a * 100));
-  if (marke) schnellGriff.setAttribute('aria-valuetext', marke); else schnellGriff.removeAttribute('aria-valuetext');
-  if (schnellBlase.textContent !== marke) schnellBlase.textContent = marke;
-  schnellBlase.style.transform = `translateY(${Math.round(a * schnellH + schnellGriff.offsetHeight / 2)}px) translateY(-50%)`;
-  if (!rollt) return;
-  fastScroll.classList.remove('aus');
-  clearTimeout(schnellRuhe);
-  if (!schnellZieht) schnellRuhe = setTimeout(() => fastScroll.classList.add('aus'), SCHNELL_RUHE);
-}
-onRoll(() => { if (!scrollview[SCROLLVIEW_PART].keepBusy) schnellZeigen(true); });
-schnellGriff.addEventListener('pointerdown', e => {
-  if (e.button > 0 || fastScroll.classList.contains('aus')) return;
-  e.preventDefault(); e.stopPropagation();
-  scrollview.stop();   // ein laufendes weiches Rollen (‚Ans Ende‘) endet, der Griff folgt dem Finger (APD-37/F-5)
-  try { schnellGriff.setPointerCapture(e.pointerId); } catch {}
-  schnellZieht = { id: e.pointerId, y: e.clientY, a: schnellEnde() ? scrollview.y / schnellEnde() : 0 };
-  fastScroll.classList.add('zieht'); clearTimeout(schnellRuhe);
-});
-schnellGriff.addEventListener('pointermove', e => {
-  if (schnellZieht?.id !== e.pointerId) return;
-  e.preventDefault();
-  const a = schnellH ? Math.min(1, Math.max(0, schnellZieht.a + (e.clientY - schnellZieht.y) / schnellH)) : 0;
-  scrollview.to(a * schnellEnde());
-}, { passive: false });
-const schnellLos = e => {
-  if (schnellZieht?.id !== e.pointerId) return;
-  schnellZieht = null; fastScroll.classList.remove('zieht'); schnellZeigen(true);
-};
-schnellGriff.addEventListener('pointerup', schnellLos);
-schnellGriff.addEventListener('pointercancel', schnellLos);
-schnellGriff.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); });
-// VoiceOver (Wischen nach oben/unten) und Tastatur: einen Abschnitt weiter bzw. zurück, ohne Marken eine Höhe des Rollbereichs
-schnellGriff.addEventListener('keydown', e => {
-  const d = { ArrowUp: -1, ArrowLeft: -1, PageUp: -1, ArrowDown: 1, ArrowRight: 1, PageDown: 1 }[e.key];
-  if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); scrollview.to(e.key === 'Home' ? 0 : schnellEnde()); return; }
-  if (!d) return;
-  e.preventDefault();
-  const marken = schnellMarken(), i = schnellMarke(marken), top = schnellKante(marken) - 4;
-  if (i < 0) return scrollview.to(Math.min(schnellEnde(), scrollview.y + d * scrollview.element.clientHeight));
-  // zurück: steht der Anfang der aktuellen Marke über dem Rand, zuerst an ihren Anfang
-  const j = d > 0 ? i + 1 : marken[i].getBoundingClientRect().top < top - 4 ? i : i - 1;
-  const ziel = marken[Math.max(0, Math.min(marken.length - 1, j))];
-  scrollview.to(Math.min(schnellEnde(), scrollview.y + ziel.getBoundingClientRect().top - top));
-});
+scrollview[SCROLLVIEW_PART].listenButtons();   // Kapsel und Schnellroll-Griff: Hörer an dieser Stelle der Reihe
 
 // AD-Bean field: Eingabetaste, Großbuchstabe und Leerzeichen hören hier – nach der Tastenliste der Menüs (sie verbraucht die Eingabetaste zuerst) und vor refreshOk
 // (das Mitwachsen misst sonst den Text vor dem Großbuchstaben)
