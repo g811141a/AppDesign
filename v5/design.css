@@ -625,7 +625,7 @@ html.ts-ax .ad-notice.bar { position: static; }   /* ab AX1 ist die Leiste höhe
 .ad-notice-close svg { width: calc(20px * var(--fb)); height: calc(20px * var(--fb)); }   /* wächst wie die runde Schaltfläche, sonst ragt das x bei AX5 über sie hinaus */
 /* seit 5.19.0 (APD-156): am iPad neben der Seitenleiste ist der Inhalt schmaler als 700 px (R-6.6; Leiste 32 px weniger) – die Leiste bricht um wie am iPhone.
    Sie misst sich selbst (Container), die App setzt nichts. */
-.ad-notice.bar:not(.ad-recentlydeleted-notice) { container: ad-notice / inline-size; }
+.ad-notice.bar { container: ad-notice / inline-size; }
 @container ad-notice (max-width: 667.9px) {
   .ad-notice-content { align-items: flex-start; }
   .ad-notice-text { flex: 1 1 calc(100% - 38px); }
