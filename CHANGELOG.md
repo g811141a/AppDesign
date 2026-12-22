@@ -33,7 +33,7 @@ Hilfsagenten (`arbeit/APD-149 0061 Stand Hilfsagenten.md`). Usertest: P-146 im R
   bestätigt, sonst bricht es vor dem Prüflauf ab. Vorlage: `arbeit/APD-147 0059 Entscheidungsvorlage.md`.
 - **Prüfungen:** Selbsttest des Veröffentlichungs-Skripts APD-147/T-35 bis APD-147/T-41 mit Gegenprobe.
 - **Zusammenarbeit 3.30.0:** 0 Nr. 2 mit drei Stufen, ‚Eine Bean wird einmal geprüft‘ entfällt; 0 Nr. 21 mit der Stufe Werkzeug und der Ausnahme für selbst gefundene Fehler
-  (`arbeit/0061 Fehler selbst beheben und Tempo.md`).
+  (`arbeit/0061 Fehler selbst beheben und Tempo.md`). `CLAUDE.md` 2.20.0.
 - AD-Bean: keine, weil nur Werkzeuge und Regeln der Zusammenarbeit.
 
 ## 5.16.1 – 22.12.2026

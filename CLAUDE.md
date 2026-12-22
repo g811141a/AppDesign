@@ -1,6 +1,6 @@
 # AppDesign – Hinweise für Claude
 
-**Version 2.19.0** · Stand 21.12.2026
+**Version 2.20.0** · Stand 22.12.2026
 
 ## Zuerst lesen (gezielt, Zusammenarbeit 0 Nr. 15)
 
@@ -22,7 +22,7 @@ Wiederholung.
   Fassung), `v4/` bleibt auf 4.71.1; eine Hauptversion bekommt `v6/`. `AD_VERSION` (ui.js) und `--ad-version` (design.css) steigen mit jeder
   AppDesign-Version (setzt das Skript).
 - **Prüfungen** in `tests/` (Designrichtlinie 17); sie laufen über die Prüfskripte der Apps (AppDesign liegt neben dem App-Repo),
-  z. B. im Reiselogbuch `sh tests/alle.sh`. Während der Arbeit nur die betroffenen, genau ein Lauf in `… los` – Stufe Text oder voll (Zusammenarbeit 0 Nr. 2).
+  z. B. im Reiselogbuch `sh tests/alle.sh`. Während der Arbeit nur die betroffenen, genau ein Lauf in `… los` – Stufe Text, Werkzeug oder voll (Zusammenarbeit 0 Nr. 2).
 - **GitHub Pages:** Branch `main`, Hauptordner.
 
 ## Arbeitsumgebung (Cloud)
@@ -60,8 +60,8 @@ Wiederholung.
   schreiben (CHANGELOG mit Testfällen, Backlog, Versionsgeschichten); nach Änderungen an `v5/` oder `tests/` bzw. an Designrichtlinie
   oder Zusammenarbeit nach `vorbereiten`: `node werkzeug/veroeffentlichen.mjs fassung`; committen; vor der Bau-Frage
   `node werkzeug/veroeffentlichen.mjs stufe --app reiselogbuch` (schlägt die Stufe vor und nennt die Prüfungen); dann
-  `node werkzeug/veroeffentlichen.mjs los --app reiselogbuch [--stufe text]` im Hintergrund (prüft, führt eine neuere `main` vorher in die
-  Vorbereitungs-Zweige zusammen – bei Konflikt Abbruch vor dem Prüflauf –, Prüflauf in der Stufe – `--stufe text` nur, wenn das Skript
+  `node werkzeug/veroeffentlichen.mjs los --app reiselogbuch [--stufe text | werkzeug]` im Hintergrund (prüft, führt eine neuere `main` vorher in die
+  Vorbereitungs-Zweige zusammen – bei Konflikt Abbruch vor dem Prüflauf –, Prüflauf in der Stufe – `--stufe text` bzw. `--stufe werkzeug` nur, wenn das Skript
   sie bestätigt, sonst Abbruch vor dem Prüflauf –, erst AppDesign, dann die App, wartet auf Pages; voll rund 130 min mit dem Standard `--jobs` = Kerne − 1, Text deutlich kürzer). **Ohne vorbereitete App** (`los` ohne `--app`) prüft `los` AppDesign X voll in einer Kopie jeder App aus `werkzeug/apps.json` mit `fassung/X/` (Probe-Prüflauf, APD-162): rot → nichts veröffentlicht; die Kopie wird danach gelöscht, das App-Repo bleibt unverändert. **Nie `… fassung` für eine schon veröffentlichte Version** – erst `vorbereiten` (neue Version),
   dann ändern. Danach die lokalen Vorbereitungs-Zweige löschen (sonst meldet der Stop-Hook ‚unpushed‘). Zweige auf GitHub löschen
   geht aus der Cloud nicht (403) – alte Vorbereitungs-Zweige dort schaden nicht.
