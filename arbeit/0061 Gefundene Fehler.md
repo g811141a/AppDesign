@@ -2,7 +2,9 @@
 
 **Stand 22.12.2026** · beim Lesen für `decimal` (APD-149 Stufe 4) gefunden, nichts behoben. Gelesen an Reiselogbuch 3.73.1 und AppDesign 5.16.1, beide noch nicht veröffentlicht.
 
-**So nachgestellt:** Ich habe die Zeile der App in Node Zeichen für Zeichen ausgeführt. Im Browser habe ich nichts nachgestellt, weil gerade ein Prüflauf läuft. Der rote Nachweis im Browser steht also noch aus.
+**Stand der Behebung:** 1 und 2 hat die Hauptsitzung schon in 3.73.1 behoben (RLB-139, Commit d2c5f22, noch nicht veröffentlicht). Die Beschreibung unten gilt für den Stand davor, die Zeilennummern auch. 3 ist offen.
+
+**So nachgestellt:** Ich habe die alte Zeile der App in Node Zeichen für Zeichen ausgeführt. Den behobenen Stand und Fehler 3 habe ich einmal kurz in WebKit am iPad geprüft: ‚0,8‘ bleibt ‚0,8‘, ‚,5‘ wird ‚0,5‘, ‚12.5‘ wird ‚12,5‘, ‚123‘ wird ‚12‘. Gelesen habe ich dabei nur das Feld, nicht den gespeicherten Wert.
 
 ## 1. Gegangene Kilometer: aus 0,8 km werden 8 km
 
@@ -18,7 +20,6 @@
 - **Nicht gewollt:** Beim Laden lässt die App Werte ab 0,05 km ausdrücklich zu (Zeile 288). In den Testfall-Listen steht nichts von einer Untergrenze.
 - **Warum fiel es nicht auf?** `ablauf-preis-km` tippt ‚12,5‘, ‚123‘, ‚1,25‘, ‚a‘, ‚07‘ und ‚12.5‘, aber keine Zahl unter 1.
 - **Schon falsch gespeicherte Tage** kann ich nicht sehen. Prüfe Tage, an denen du weniger als 1 km eingetragen hast.
-- **Bis zur Behebung:** Der Fehler lässt sich beim Tippen nicht umgehen.
 
 ## 2. Gegangene Kilometer: eine Ziffer in der Mitte schneidet den Rest ab
 
@@ -31,17 +32,17 @@
 | 6,5 | hinter der 6 | Rücktaste, dann 7 | 7 | 7,5 |
 
 - **Ursache:** dieselbe Zeile 1698. Sie liest nur vom Anfang bis zur zweiten Ziffer und wirft alles dahinter weg.
-- Es ist dieselbe Art Fehler wie beim Betragsfeld (RLB-138), nur in eigenem Code. 3.73.1 behebt ihn deshalb nicht mit.
+- Es ist dieselbe Art Fehler wie beim Betragsfeld (RLB-138), nur in eigenem Code. Behoben mit RLB-139.
 
 ## Behebung für 1 und 2
 
 Führende Nullen nur streichen, wenn eine Ziffer folgt, ‚,5‘ zu ‚0,5‘ ergänzen, eine dritte Vorkommaziffer nicht annehmen und den Cursor an seiner Ziffer halten. Das ist derselbe Weg wie in `bindMoney` (Zeile 875–893), eine Datei, etwa 10 Zeilen. In Node stimmen damit alle 12 ausprobierten Eingaben, auch die sechs der vorhandenen Prüfung.
 
-**Keine Frage nötig:** Der Fehler speichert falsche Werte, und das richtige Verhalten ist eindeutig. Nach deiner Entscheidung vom 22.12.2026 (`0061 Fehler selbst beheben und Tempo.md`) behebt die Hauptsitzung ihn ohne Frage und veröffentlicht ihn sofort als eigene Korrektur nach vollem, grünem Prüflauf, also als 3.73.2 nach 3.73.1. AppDesign ändert sich dafür nicht. Der Bericht dazu nennt den Fehler zuerst, mit einem Testfall für dich.
+**Erledigt:** in 3.73.1 behoben (RLB-139), nach deiner Entscheidung vom 22.12.2026 ohne Frage. Für dich steht dazu P-145/5 im Usertest.
 
 **Prüfung** (`ablauf-preis-km`, iPad und iPhone, Chromium und WebKit):
 
-| Nr. | Handlung | Erwartet | Gegen 3.73.1 |
+| Nr. | Handlung | Erwartet | Vor der Behebung |
 |---|---|---|---|
 | APD-142/T-46 | Kilometer leer, ‚0,8‘ tippen, Fenster mit Häkchen schließen | ‚0,8‘, gespeichert 0,8 | muss rot sein (8) |
 | APD-142/T-47 | Kilometer leer, ‚,5‘ tippen | ‚0,5‘, gespeichert 0,5 | muss rot sein (5) |
@@ -51,11 +52,9 @@ Führende Nullen nur streichen, wenn eine Ziffer folgt, ‚,5‘ zu ‚0,5‘ er
 
 **Seit wann:** seit Reiselogbuch 3.42.0 (30.10.2026, RLB-111, Commit 451d092). Damit kam die Nachkommastelle dazu.
 
-**Backlog:** Vorschlag Reiselogbuch, Priorität 1. Die Nummer vergibt die Sitzung, die den Eintrag schreibt.
-
 ## 3. Betragsfeld: Ein Punkt gilt als Tausenderpunkt
 
-**Was du merkst:** Du tippst ‚12.50‘. Im Feld steht ‚1.250‘, gespeichert werden 1.250 €. Im Kilometerfeld wird derselbe Punkt zum Komma.
+**Was du merkst:** Du tippst ‚12.50‘. Im Feld steht ‚1.250‘, gespeichert werden 1.250 € (in WebKit nachgestellt, Gesamtausgaben). Im Kilometerfeld wird derselbe Punkt zum Komma.
 
 - **Ursache:** `bindMoney` streicht jeden Punkt (Zeile 878). Für die eigenen Tausenderpunkte ist das nötig.
 - **Betrifft dich das?** Ob deine Tastatur in diesem Feld einen Punkt anbietet, weiß ich nicht. Vermutung: am iPhone mit deutscher Region nicht, an einer angeschlossenen Tastatur schon.

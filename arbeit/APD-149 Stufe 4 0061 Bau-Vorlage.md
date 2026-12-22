@@ -86,7 +86,7 @@ Sie zeichnet Safaris Datumsfeld mit unserem Kalender-Icon und hält es so breit 
 | `ReiseLogBuch/index.html` | `fitDate`, `fitMoney`, `dateBox`, `insertEmoji`, `appendLine`, `bindMoney`, `fKmDay.oninput`, `fmtKm` und fünf Datumsfunktionen entfallen, rund 75 Zeilen |
 | Katalog | `decimal.js`, `datepicker.js`, `dateformatter.js`, `textview.js`; ‚geplant‘ ist danach leer |
 
-**Zum Aufpassen:** Wenn 3.73.2 die Kilometer schon behoben hat (`0061 Gefundene Fehler.md`), übernimmt `decimal` diese Lösung und die Prüfungen APD-142/T-41 bis APD-142/T-50.
+**Zum Aufpassen:** 3.73.1 behebt Beträge und Kilometer in zwei eigenen Lösungen (RLB-138, RLB-139). `decimal` übernimmt beide mit ihren Prüfungen APD-142/T-41 bis APD-142/T-50.
 
 ## Testfall-Liste
 

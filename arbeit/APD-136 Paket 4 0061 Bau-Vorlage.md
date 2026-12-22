@@ -1,6 +1,6 @@
 # APD-136 Paket 4: Kleine Beans `pathmonitor`, `largecontentviewer`, `expansiontooltip` – Bau-Vorlage (Sitzung AppDesign 0061)
 
-**Stand 22.12.2026** · Vorarbeit nach 0 Nr. 25, nichts gebaut. Gelesen an 5.16.1. **Schon entschieden:** eine Version nach Paket 3. Hintergrund: `APD-136 0059 Entscheidungsvorlage.md` (Paket 4).
+**Stand 22.12.2026** · Vorarbeit nach 0 Nr. 25, nichts gebaut. Gelesen an 5.16.1. **Schon entschieden:** Bau als eine Version nach Paket 3. **Vorschlag:** besser vorher, zusammen mit Stufe 5, das spart einen vollen Prüflauf (`0061 Entscheidungen Vorarbeit.md`, Frage 1). Von Paket 3 hängt hier nichts ab. Hintergrund: `APD-136 0059 Entscheidungsvorlage.md` (Paket 4).
 
 ## Worum es geht
 
@@ -73,11 +73,11 @@ Ersetzt `setNet`, `netState`, `isOffline`, `showNetToast` und `netLineHtml` (152
 
 ## Bau-Frage (Entwurf)
 
-‚Soll ich Version 5.24.0 mit Reiselogbuch 3.81.0 erstellen (Offline-Hinweis, Großanzeige und gekürzter Titel als Beans, Backup-Hilfen in die Bean `backup`; Prüflauf Stufe voll)?‘
+Mit Stufe 5 zusammen: Text in der Sammeldatei. Allein: ‚Soll ich Version 5.24.0 mit Reiselogbuch 3.81.0 erstellen (Offline-Hinweis, Großanzeige und gekürzter Titel als Beans, Backup-Hilfen in die Bean `backup`; Prüflauf Stufe voll)?‘
 
 - **Umsetzung:** ein Hilfsagent, Schätzung 1,5 bis 2 Stunden.
 - **Vorprüfungen:** a) voll: APD-136/Y-43 (Gegenprobe) und APD-136/Y-45 rot, danach `offline`, `pruefseite`, `katalog` und `backup` grün in beiden Browsern, etwa 25 min **(Empfohlen)** · b) nur WebKit, etwa 15 min · c) keine.
 - **Prüflauf:** etwa +1 min.
 - **Reiselogbuch:** Es ändert sich nur die Fassung, kein Code.
 
-**Wirkung:** Qualität: gleich. Token: weniger Text in `ui.js` beim Lesen. Zeit: ein voller Prüflauf. **Ehrlich:** Der Nutzen ist kleiner als bei den anderen Paketen, deshalb zuletzt.
+**Wirkung:** Qualität: gleich. Token: weniger Text in `ui.js` beim Lesen. Zeit: ein voller Prüflauf. **Ehrlich:** Der Nutzen ist kleiner als bei den anderen Paketen, allein lohnt sich dafür kein eigener Prüflauf.
