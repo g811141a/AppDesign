@@ -37,11 +37,7 @@
 
 Führende Nullen nur streichen, wenn eine Ziffer folgt, ‚,5‘ zu ‚0,5‘ ergänzen, eine dritte Vorkommaziffer nicht annehmen und den Cursor an seiner Ziffer halten. Das ist derselbe Weg wie in `bindMoney` (Zeile 875–893), eine Datei, etwa 10 Zeilen. In Node stimmen damit alle 12 ausprobierten Eingaben, auch die sechs der vorhandenen Prüfung.
 
-| Möglichkeit | Folge |
-|---|---|
-| **a) Mit der nächsten Reiselogbuch-Version (Empfohlen)** | Passt in 3.74.0 zu 5.17.0, kein zusätzlicher Prüflauf |
-| b) Eigene Korrektur 3.73.2 | Schneller am Gerät, kostet einen vollen Prüflauf mehr (rund 119 min) |
-| c) Erst mit `decimal` (Stufe 4) | Der Fehler bleibt mehrere Versionen lang |
+**Keine Frage nötig:** Der Fehler speichert falsche Werte, und das richtige Verhalten ist eindeutig. Nach deiner Entscheidung vom 22.12.2026 (`0061 Fehler selbst beheben und Tempo.md`) behebt die Hauptsitzung ihn ohne Frage und veröffentlicht ihn sofort als eigene Korrektur nach vollem, grünem Prüflauf, also als 3.73.2 nach 3.73.1. AppDesign ändert sich dafür nicht. Der Bericht dazu nennt den Fehler zuerst, mit einem Testfall für dich.
 
 **Prüfung** (`ablauf-preis-km`, iPad und iPhone, Chromium und WebKit):
 
@@ -52,6 +48,8 @@ Führende Nullen nur streichen, wenn eine Ziffer folgt, ‚,5‘ zu ‚0,5‘ er
 | APD-142/T-48 | ‚12,5‘, Cursor vor die 1, ‚3‘; danach Cursor hinter die 2, ‚3‘ | beide Male ‚12,5‘ | muss rot sein (31 und 12) |
 | APD-142/T-49 | ‚6,5‘, Cursor hinter die 6, Rücktaste, ‚7‘ | ‚7,5‘ | muss rot sein (7) |
 | APD-142/T-50 | die sechs vorhandenen Eingaben (RLB-111/M-1) | wie heute | grün, bleibt so |
+
+**Seit wann:** seit Reiselogbuch 3.42.0 (30.10.2026, RLB-111, Commit 451d092). Damit kam die Nachkommastelle dazu.
 
 **Backlog:** Vorschlag Reiselogbuch, Priorität 1. Die Nummer vergibt die Sitzung, die den Eintrag schreibt.
 
