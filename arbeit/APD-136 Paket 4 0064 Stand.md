@@ -29,4 +29,4 @@ In der Wegwerfkopie (Arbeitsstand über Fassung 5.16.1):
 - Enthält jetzt `emojibar`, `bau-0063-stufe4` und die Vorbereitungs-Zweige 5.17.0 und 3.74.0. Konflikte in `v5/ui.js`, `tests/katalog.mjs`, `tests/schnittstelle.mjs` und `katalog/index.html` von Hand gelöst. `backupFileOf` steht weiter bei `createBackup` und nimmt den Dateinamen aus `dateformatter` (`fileTime`), wie in Sitzung 0063.
 - In der Wegwerfkopie grün: `bean-katalog` nur für `emojibar`, `pathmonitor`, `expansiontooltip`, `largecontentviewer`, `backup` und `notice` in Chromium und WebKit; `schnittstelle-regeln` und `version-regeln`.
 - `doku-regeln` ist grün, sobald in der Kopie auch die fünf Listenzeilen aus Sitzung 0063 stehen (`field`, `decimal`, `datepicker`, `dateformatter`, `textview`, Wortlaut aus deren Vorlagen). Auf dem Zweig fehlen sie.
-- **Voller Prüflauf für beide Zweige:** Chromium läuft, danach WebKit.
+- **Voller Prüflauf für beide Zweige:** nach dem Zusammenführen in der Wegwerfkopie: Chromium alle 102 Läufe grün, WebKit läuft.
