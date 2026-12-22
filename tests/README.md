@@ -124,7 +124,7 @@ Zusammenspiel mit der App sichtbar wird, prüft die App selbst.
   Vorlage, R-10.3), Icons (R-1.8; seit 4.66.0 unbekannter Name ohne `svg` mit Konsolenfehler, jeder Name in `ic('…')` in `ui.js`, Vorlage und App steht
   in `ICONS` – APD-136/V-4, V-5), Leerer Zustand (R-7.7), Hilfen (`esc` R-10.1, `breakable` R-6.3, `iconText`/`listHtml` R-10.5, Beträge R-5.1), Suche
   (`checkSearchWords`, `markWords`, R-2.3), Teilen (`outputCss` R-6.2, `shareResultText` R-10.8), Backup (Dateiname R-10.7, `backupFileOf` → `readBackup`,
-  `backupTileHtml`, R-9.1), Abgleich (`checkSync`, R-9.2 bis R-9.4; seit 4.66.0 die Mindestseite ohne `subAt`, APD-136/V-3).
+  `tileHtml` der AD-Bean `backup`, R-9.1), Abgleich (`checkSync`, R-9.2 bis R-9.4; seit 4.66.0 die Mindestseite ohne `subAt`, APD-136/V-3).
 - `pruefseite(pw, { out, teil })` – ein Teil mit Ergebnis und Rückgabewert (`pruefe.mjs`); Teil `werte`: `checkWerte` auf der Mindestseite, dann die Vorlage
   in iPad quer und hoch, iPhone hoch und quer, hell und dunkel, leer und mit 60 Unterpunkten mit den Grundregeln nach jedem Schritt (Menü, Fenster,
   Sprechblase im iPad quer und iPhone hoch); seit 5.10.0 die Vorlage am iPad drehen (`vorlageDrehen`, APD-142/T-10); seit 5.11.0 Backup der Vorlage

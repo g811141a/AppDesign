@@ -50,6 +50,15 @@
 //   APD-149/S-98 (seit 5.19.0, APD-149 Stufe 5; Bau-Vorlage ‚APD-149 Stufe 5 0061‘): AD-Bean notice als Hinweisleiste (style 'bar') unter ‚Ausprobieren‘, iPad quer und
 //        iPhone hoch, hell und dunkel, Text 17, 33 und 53, mit und ohne x – Farben und Maße des Hinweises ‚gesperrt‘, Text links, nichts ragt hinaus, iPhone: Schaltfläche unter dem
 //        Text und bündig mit ihm; action und close im Protokoll, nach close ist die Leiste weg; danach wieder der Kasten (mittig). Gegenprobe leiste
+//   APD-136/Y-34 bis Y-36 (seit 5.20.0, APD-136 Paket 3): AD-Bean scrollview unter ‚Ausprobieren‘ – to, by, end, open, stop und das Ereignis scroll mit 5 und 60 Zeilen
+//       (alle Ansichten); scrollButtons, fastScroll und scrollsToTop aus und ein (iPad quer, iPhone hoch; Gegenproben rollKapsel, rollGriff, rollTitel);
+//       Textgröße 17, 33, 40, 17 und 23: contentSizeCategoryChange, oberste Zeile bleibt (iPad quer)
+//   APD-136/Y-41 (seit 5.20.0, APD-136 Paket 4): AD-Bean pathmonitor unter ‚Ausprobieren‘, iPad quer und iPhone hoch – Netz aus und an wie von Safari gemeldet, je zweimal:
+//        status, change nur beim Wechsel, Zeile und Meldung mit ihrem Text, Ansage, Antippen schließt die Meldung
+//   APD-136/Y-42 (seit 5.20.0, APD-136 Paket 4; Bau-Vorlage ‚APD-136 Paket 4 0061‘): AD-Bean expansiontooltip unter ‚Ausprobieren‘, iPad quer und iPhone hoch – langer Titel im
+//        Fenster: checkTitelBlase und current (Titel, nach dem nächsten Tippen null); kurzer Titel: nichts
+//   APD-136/Y-43 (seit 5.20.0, APD-136 Paket 4): AD-Bean largecontentviewer unter ‚Ausprobieren‘, iPad quer und iPhone hoch, im Fenster aus #bkLcFenster – Text 17: current bleibt null;
+//        Text 28 (AX1): 0,7 s auf ‚Abbrechen‘, zu ‚Fertig‘ gleiten – current wechselt; Esc: current null, das Loslassen löst nichts aus. Gegenprobe grossanzeige
 //   APD-136/Y-23 bis APD-136/Y-26 (seit 5.18.0, APD-136 Paket 2): AD-Bean field unter ‚Ausprobieren‘, iPad quer und iPhone hoch –
 //        APD-136/Y-23 die sieben Prüfungen der Felder (checkClear, checkCursorEnde, checkFeldCursor, checkCapital, checkSpaces, checkEnterDone, checkFieldErrors) an der Vorführung ·
 //        APD-136/Y-24 später eingefügtes Feld: ⓧ, clear und undo je einmal mit dem richtigen Feld · APD-136/Y-25 clearButtonMode 'never' und zurück (Gegenprobe kreuzAus) ·
@@ -70,6 +79,8 @@
 // Die Liste ↔ katalog/ (Z-1, Gegenprobe Z-5) prüft checkBeans (doku.mjs, checkKatalog).
 // Seit 5.0.0 (APD-149) mit Teilen: teil 'presentation' prüft die AD-Beans presentation und commands an ihrer Vorführung im Katalog (tests/presentation.mjs,
 // APD-149/S-1 bis S-18, L-1 bis L-4); ohne Teil der Katalog wie bisher.
+// Seit 5.20.0 (APD-136 Paket 3): der Katalog nach Gerät geteilt – teil 'iPad' bzw. 'iPhone' nur diese Ansichten, ohne Teil alle; mit allen Beans lief er in die
+// Zeitgrenze von 10:00 (Chromium 9:52, WebKit 10:00).
 // Einbinden in der App (tests/bean-katalog.mjs):  import { katalog } from '../../AppDesign/fassung/X.Y.Z/tests/katalog.mjs';
 //                                                 await katalog(pw, { out: new URL('out/', import.meta.url), teil: process.env.PRUEF_TEIL });
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -77,7 +88,7 @@ import { pruefung, warteBis } from './pruefe.mjs';
 import { createCheck, checkGlas } from './hig.mjs';
 import { safariHalten, festNachResize } from './safari.mjs';
 import { checkBeruehren, checkLangDruecken, langDruecken, checkAnheben, checkKapsel, wischKlick, ansage, finger, checkClear, checkCursorEnde, checkFeldCursor, checkCapital, checkSpaces, checkEnterDone,
-  checkFieldErrors, textGroesseSetzen } from './ablauf.mjs';
+  checkFieldErrors, textGroesseSetzen, checkTitelBlase, titelLang } from './ablauf.mjs';
 import { arbeitsOrdner } from './version.mjs';
 import { presentation } from './presentation.mjs';
 
@@ -120,6 +131,17 @@ export const GEGENPROBEN_KATALOG = {
   // seit 5.19.0 (APD-149 Stufe 5): das x der Hinweisleiste meldet close nicht
   leiste: { was: 'APD-149/S-98: das x der Hinweisleiste meldet close nicht (notice)', beans: ['notice'], ersetze: [["melde('close'); if (x.isConnected) bean.remove();", 'if (x.isConnected) bean.remove();']],
     zeichen: /APD-149\/S-98 notice: [^\n]*x angetippt/ },
+  // seit 5.20.0 (APD-136/Y-35): je Schalter der AD-Bean scrollview ein Fehler – der Wert wird nicht beachtet
+  rollKapsel: { was: 'APD-136/Y-35: scrollview beachtet scrollButtons nicht', beans: ['scrollview'], ersetze: [["    f.classList.toggle('off', !scrollButtons);\n", '']],
+    zeichen: /APD-136\/Y-35 scrollview: scrollButtons aus/ },
+  rollGriff: { was: 'APD-136/Y-35: scrollview beachtet fastScroll nicht', beans: ['scrollview'], ersetze: [['return fastScroll && !!e', 'return !!e']],
+    zeichen: /APD-136\/Y-35 scrollview: fastScroll aus/ },
+  rollTitel: { was: 'APD-136/Y-35: scrollview beachtet scrollsToTop nicht', beans: ['scrollview'], ersetze: [['      if (!scrollsToTop) return;\n', '']],
+    zeichen: /APD-136\/Y-35 scrollview: scrollsToTop aus/ },
+  // seit 5.20.0 (APD-136/Y-43): Esc schließt die Großanzeige und löst dabei die gezeigte Schaltfläche aus
+  grossanzeige: { was: 'APD-136/Y-43: Esc löst die gezeigte Schaltfläche aus (largecontentviewer)', beans: ['largecontentviewer'],
+    ersetze: [['if (press.open) verbrauchen(e); hide();', 'if (press.open) { verbrauchen(e); largeContentClick = true; highlight.click(press.button); largeContentClick = false; } hide();']],
+    zeichen: /APD-136\/Y-43 largecontentviewer: [^\n]*Esc/ },
   // seit 5.19.0 (APD-149/S-91): die Abfrage ‚Entfernen‘ kommt schon nach 0,6 s statt nach 1 s
   smileyfrist: { was: 'APD-149/S-91: langes Drücken auf einen Smiley fragt schon nach 0,6 s (emojibar)', beans: ['emojibar'],
     ersetze: [['press = createLongpress(b, { minimumPressDuration: 1000 });', 'press = createLongpress(b, { minimumPressDuration: 600 });']],
@@ -396,7 +418,7 @@ async function storageAusprobieren(t, p) {
 // APD-142/T-22 (seit 5.11.0): ‚Ausprobieren‘ der AD-Bean backup (katalog/backup.js: #bkBuMehr, #bkBuErinnerung, #bkBuZurueck, Fuß #bkBuFuss; Schlüssel adkatalog.backup.v1)
 async function backupAusprobieren(t, p) {
   const E = (was, ist, soll, regel = 'R-9.1') => t.ist(`APD-142/T-22 backup: ${was}`, ist, soll, regel);
-  const lage = () => p.evaluate(() => ({ kachel: document.querySelectorAll('#bkBuFuss .bhint #hintBackup').length, offl: document.querySelectorAll('#bkBuFuss .offl').length,
+  const lage = () => p.evaluate(() => ({ kachel: document.querySelectorAll('#bkBuFuss .bhint #hintBackup').length, offl: document.querySelectorAll('#bkBuFuss .ad-pathmonitor-line').length,
     msg: document.querySelector('#msg[open]') ? { title: document.querySelector('#msg h3')?.textContent || '', text: document.querySelector('#msg .ad-alert-message')?.textContent.trim() || '' } : null,
     fokus: document.activeElement?.id || '', prot: [...document.querySelectorAll('#bkProt li')].map(li => li.firstChild?.textContent.trim() || '') }));
   const zu = async () => { for (let i = 0; i < 3 && await p.locator('#msg[open]').count(); i++) { await p.click('#msg [data-x]').catch(() => {}); await p.waitForTimeout(300); } };
@@ -493,11 +515,10 @@ async function appearanceAusprobieren(t, p, { menue = true } = {}) {
 async function appearanceOhneStorage(t, b, ansicht, out, route) {
   const where = 'APD-135/T-36 appearance ohne storage', datei = new URL('katalog-ohne-storage.html', out);
   mkdirSync(new URL('./', datei), { recursive: true });
-  // Gerüst wie die Vorlage (ui.js braucht #side, #app, #fab mit #toTop/#toEnd, #dlg, #msg), ohne Skript der App
+  // Gerüst wie die Vorlage (ui.js braucht #side, #app, #dlg, #msg), ohne Skript der App
   writeFileSync(datei, `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ohne storage</title>
 <link rel="stylesheet" href="${new URL(`${V}/design.css`, ORDNER).href}"></head><body><aside id="side" hidden></aside>
 <main id="app"><button type="button" id="mehr" aria-haspopup="menu" aria-expanded="false">Mehr</button></main>
-<div class="fab" id="fab" hidden><button type="button" id="toTop" aria-label="Nach oben"></button><button type="button" id="toEnd" aria-label="Ans Ende"></button></div>
 <dialog id="dlg"></dialog><dialog id="msg"></dialog>
 <script src="${new URL(`${V}/ui.js`, ORDNER).href}"></script>
 <script>document.getElementById('mehr').onclick = e => AD.presentation.present('menu', [AD.appearance.menuItem()], { sourceItem: e.currentTarget }); AD.appearance.refresh();</script></body></html>`);
@@ -955,6 +976,164 @@ async function noticeAusprobieren(t, p, phone) {
     ['center', false, 'static', false]);
 }
 
+// APD-136/Y-34 bis Y-36 (seit 5.20.0, APD-136 Paket 3): ‚Ausprobieren‘ der AD-Bean scrollview (katalog/scrollview.js); sie rollt die Katalogseite selbst.
+// Y-34 in allen vier Ansichten mit 5 und 60 Zeilen, Y-35 (die drei Schalter) iPad quer und iPhone hoch, Y-36 (Textgröße) iPad quer.
+const svZeilen = async (p, n) => { if (await p.locator('#bkSvList [data-keep]').count() !== n) { await p.evaluate(() => { AD.scrollview.to(0); document.querySelector('#bkSvRows').click(); }); await p.waitForTimeout(200); } };
+const svOben = p => p.evaluate(() => { const k = document.querySelector('.ad-navigationbar').getBoundingClientRect().bottom; return [...document.querySelectorAll('#bkSvList [data-keep]')].find(e => e.getBoundingClientRect().bottom > k + 1)?.dataset.keep || null; });
+async function scrollviewRollen(t, p) {
+  for (const n of [5, 60]) {
+    await svZeilen(p, n);
+    const E = (was, ist, soll) => t.ist(`APD-136/Y-34 scrollview, ${n} Zeilen: ${was}`, ist, soll, 'R-2.1');
+    const r = await p.evaluate(async () => {
+      const s = AD.scrollview, e = s.element, bild = () => new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f))), out = [];
+      const max = () => e.scrollHeight - e.clientHeight, ab = (a, b) => Math.abs(a - b) <= 1;
+      const pruefe = (was, soll) => { out.push([was, ab(e.scrollTop, soll) && ab(s.y, e.scrollTop) && ab(s.max, max()) && ab(s.remaining, max() - e.scrollTop) ? 'ok' : `y ${s.y} (${e.scrollTop}), max ${s.max} (${max()}), remaining ${s.remaining}, soll ${soll}`]); };
+      s.to(0); await bild(); pruefe('to(0)', 0);
+      s.to(60); await bild(); pruefe('to(60)', 60);
+      s.by(40); await bild(); pruefe('by(40)', 100);
+      s.by(-30); await bild(); pruefe('by(-30)', 70);
+      s.to(1e6); await bild(); pruefe('to(1e6) endet am Ende', max());
+      s.to(0); s.end(); await bild(); pruefe('end()', max() - (parseFloat(e.style.getPropertyValue('--platz')) || 0));
+      const zeile = document.querySelector('#bkSvList [data-keep="bkSv4"]'), kante = document.querySelector('.ad-navigationbar').getBoundingClientRect().bottom;
+      s.open(zeile); await bild();
+      const ziel = zeile.getBoundingClientRect().top;
+      out.push(['open(Zeile 4) steht direkt unter dem Kopf', ab(ziel, kante) || (ziel > kante && s.remaining <= 1) ? 'ok' : `${ziel} statt ${kante}`]);
+      s.open(null); await bild(); pruefe('open(null)', 0);
+      return out;
+    });
+    for (const [was, ist] of r) E(`${was}, y, max und remaining`, ist, 'ok');
+  }
+  // Ereignis scroll: höchstens einmal je Bild, mit der Lage; danach abgemeldet
+  const ev = await p.evaluate(async () => {
+    const s = AD.scrollview, bild = () => new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f))), l = [], bilder = [];
+    let nr = 0, an = true; const z = () => { nr++; if (an) requestAnimationFrame(z); }; requestAnimationFrame(z);
+    s.to(0); await bild(); await bild();
+    const off = s.on('scroll', e => { l.push(e.y); bilder.push(nr); });
+    for (let i = 1; i <= 5; i++) { s.to(i * 30); s.to(i * 30 + 5); await bild(); }
+    await bild(); off(); const n = l.length; s.to(0); await bild(); await bild(); an = false;
+    return { gemeldet: n > 0, letzte: l[n - 1], doppelt: bilder.length - new Set(bilder).size, danach: l.length - n }; });
+  t.ist('APD-136/Y-34 scrollview: scroll höchstens einmal je Bild, mit der Lage, nach dem Abmelden nichts', ev, { gemeldet: true, letzte: 155, doppelt: 0, danach: 0 }, 'R-1.13');
+  // stop während weichem Rollen
+  const halt = await p.evaluate(async () => {
+    const s = AD.scrollview, warte = ms => new Promise(f => setTimeout(f, ms)); s.to(0); await warte(100); s.to(s.max, true);
+    for (let i = 0; i < 100 && s.y < 20; i++) await new Promise(f => requestAnimationFrame(f));
+    s.stop(); const y = s.y; await warte(400); return { gerollt: y >= 20, vorDemEnde: y < s.max - 20, steht: Math.abs(s.y - y) <= 1 }; });
+  t.ist('APD-136/Y-34 scrollview: stop() hält ein weiches Rollen an', halt, { gerollt: true, vorDemEnde: true, steht: true }, 'R-2.1');
+  await p.evaluate(() => AD.scrollview.to(0));
+}
+async function scrollviewSchalter(t, p) {
+  const E = (was, ist, soll, regel) => t.ist(`APD-136/Y-35 scrollview: ${was}`, ist, soll, regel);
+  await svZeilen(p, 60);
+  // rollen in die Mitte und sehen, was da ist; mit dem Titel antippen als zweitem Schritt
+  const teile = async () => { await p.evaluate(() => AD.scrollview.to(0)); await p.waitForTimeout(150); await p.evaluate(() => AD.scrollview.to(AD.scrollview.max / 2)); await p.waitForTimeout(250);
+    return p.evaluate(() => { const da = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility === 'visible', g = document.querySelector('.ad-scrollview-fastscroll');
+      return { kapsel: da(document.querySelector('#toTop')) && da(document.querySelector('#toEnd')), griff: !!g && !g.hidden && !g.classList.contains('idle') && da(g.querySelector('.ad-scrollview-handle')) }; }); };
+  const titel = async () => { await p.evaluate(() => AD.scrollview.to(400)); await p.waitForTimeout(150); await p.click('#bar .ad-navigationbar-title'); await p.waitForTimeout(900); return p.evaluate(() => Math.round(AD.scrollview.y)); };
+  const setze = async (k, an) => { await p.evaluate(([k, an]) => { const id = { scrollsToTop: 'bkSvTop', scrollButtons: 'bkSvButtons', fastScroll: 'bkSvFast' }[k]; if (AD.scrollview[k] !== an) document.getElementById(id).click(); }, [k, an]); };
+  E('alles ein – Kapsel und Griff', await teile(), { kapsel: true, griff: true }, 'R-3.2');
+  E('scrollsToTop ein – Titel antippen rollt nach oben', await titel(), 0, 'R-2.7');
+  await setze('scrollButtons', false);
+  E('scrollButtons aus – nur die Kapsel fehlt', await teile(), { kapsel: false, griff: true }, 'R-3.2');
+  await setze('scrollButtons', true); await setze('fastScroll', false);
+  E('fastScroll aus – nur der Griff fehlt', await teile(), { kapsel: true, griff: false }, 'R-3.2');
+  await setze('fastScroll', true); await setze('scrollsToTop', false);
+  E('scrollsToTop aus – Titel antippen rollt nicht', await titel(), 400, 'R-2.7');
+  await setze('scrollsToTop', true);
+  E('alles wieder ein – Kapsel und Griff', await teile(), { kapsel: true, griff: true }, 'R-3.2');
+  E('alles wieder ein – Titel antippen rollt nach oben', await titel(), 0, 'R-2.7');
+}
+async function scrollviewText(t, p) {
+  const E = (was, ist, soll, regel = 'R-1.10') => t.ist(`APD-136/Y-36 scrollview: ${was}`, ist, soll, regel);
+  await svZeilen(p, 60);
+  await p.evaluate(() => { window.__sv = []; window.__svOff = AD.scrollview.on('contentSizeCategoryChange', e => window.__sv.push(e.contentSizeCategory)); AD.scrollview.open(document.querySelector('[data-keep="bkSv20"]')); });
+  await p.waitForTimeout(300);
+  const stand = async () => [await p.evaluate(() => window.__sv.splice(0)), await p.evaluate(() => AD.scrollview.contentSizeCategory), await svOben(p)];
+  try {
+    E('Text 17', await stand(), [[], 'normal', 'bkSv20']);
+    await textGroesse(p, 33); await p.waitForTimeout(600);
+    E('Text 33: contentSizeCategoryChange einmal, oberste Zeile bleibt', await stand(), [['ax'], 'ax', 'bkSv20'], 'R-8.1');
+    await textGroesse(p, 40); await p.waitForTimeout(600);
+    E('Text 40: dieselbe Stufe, kein Ereignis', (await stand()).slice(0, 2), [[], 'ax']);
+    await textGroesse(p, 0); await p.waitForTimeout(600);
+    E('zurück auf Text 17: einmal, oberste Zeile bleibt', await stand(), [['normal'], 'normal', 'bkSv20'], 'R-8.1');
+    await textGroesse(p, 23); await p.waitForTimeout(600);
+    E('Text 23: xxl', (await stand()).slice(0, 2), [['xxl'], 'xxl']);
+  } finally { await textGroesse(p, 0); await p.evaluate(() => { window.__svOff(); AD.scrollview.to(0); }); }
+}
+
+// APD-136/Y-41 (seit 5.20.0): ‚Ausprobieren‘ der AD-Bean pathmonitor (katalog/pathmonitor.js: #bkPmAus, #bkPmAn, #bkPmStatus, #bkPmZeile)
+async function pathmonitorAusprobieren(t, p) {
+  const E = (was, ist, soll, regel = 'R-1.5') => t.ist(`APD-136/Y-41 pathmonitor: ${was}`, ist, soll, regel);
+  const LINE = 'Offline – alles bleibt auf diesem Gerät', OFF = 'Du bist offline Die App arbeitet weiter; alles bleibt auf diesem Gerät.', ON = 'Wieder online';
+  await p.evaluate(() => { window.__pm = []; window.__pmOff = AD.pathmonitor.on('change', e => window.__pm.push(e.status)); });
+  const state = () => p.evaluate(() => { const l = document.querySelector('#bkPmZeile .ad-pathmonitor-line'), t = [...document.querySelectorAll('.ad-pathmonitor-toast')];
+    return { status: AD.pathmonitor.status, shown: document.querySelector('#bkPmStatus').textContent, changes: window.__pm.join(), line: l.getClientRects().length ? l.innerText.trim() : null,
+      toast: t.map(x => x.innerText.replace(/\s+/g, ' ').trim()) }; });
+  const tippe = (sel, was) => t.schritt(p, `pathmonitor: ${was} (APD-136/Y-41)`, async () => { await p.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center' }), sel); await p.click(sel); await p.waitForTimeout(150); });
+  const weg = async () => { await p.click('.ad-pathmonitor-toast'); await p.waitForTimeout(100); };
+  E('online', await state(), { status: 'satisfied', shown: 'satisfied', changes: '', line: null, toast: [] });
+  await tippe('#bkPmAus', 'Netz aus');
+  E('offline – status, change, Zeile und Meldung', await state(), { status: 'unsatisfied', shown: 'unsatisfied', changes: 'unsatisfied', line: LINE, toast: [OFF] });
+  E('offline – Ansage', await ansage(p, 200), /^Du bist offline\./, 'R-1.8');
+  await weg();
+  await tippe('#bkPmAus', 'noch einmal Netz aus');
+  E('zweimal offline – kein change, keine neue Meldung', await state(), { status: 'unsatisfied', shown: 'unsatisfied', changes: 'unsatisfied', line: LINE, toast: [] });
+  await tippe('#bkPmAn', 'Netz an');
+  E('wieder online', await state(), { status: 'satisfied', shown: 'satisfied', changes: 'unsatisfied,satisfied', line: null, toast: [ON] });
+  await weg();
+  await tippe('#bkPmAn', 'noch einmal Netz an');
+  E('zweimal online – kein change, keine neue Meldung', await state(), { status: 'satisfied', shown: 'satisfied', changes: 'unsatisfied,satisfied', line: null, toast: [] });
+  await p.evaluate(() => { window.__pmOff(); });
+  await tippe('#bkPmAus', 'Netz aus nach dem Abmelden'); await tippe('#bkPmAn', 'Netz an nach dem Abmelden');
+  E('on(…) gibt die Abmelde-Funktion zurück', await p.evaluate(() => window.__pm.length), 2, 'R-1.13');
+  await weg();
+}
+
+// APD-136/Y-42 (seit 5.20.0): ‚Ausprobieren‘ der AD-Bean expansiontooltip (katalog/expansiontooltip.js: #bkExLang, #bkExKurz)
+async function expansiontooltipAusprobieren(t, p) {
+  const E = (was, ist, soll) => t.ist(`APD-136/Y-42 expansiontooltip: ${was}`, ist, soll, 'R-2.5');
+  const current = () => p.evaluate(() => AD.expansiontooltip.current?.textContent.trim() ?? null);
+  const auf = id => t.schritt(p, `expansiontooltip: Fenster ${id} öffnen (APD-136/Y-42)`, async () => { await p.click(id); await warteBis(p, `!!document.querySelector('#dlg[open]')`, { max: 4000 }); await p.waitForTimeout(700); });
+  const zu = async () => { await p.click('#dlgX'); await warteBis(p, `!document.querySelector('#dlg[open]') && ${NAV_FERTIG}`, { max: 4000 }); await p.waitForTimeout(200); };
+  await auf('#bkExLang');
+  const titel = await p.evaluate(() => document.querySelector('#dlg .dlg-head h3').textContent.trim());
+  E('current vor dem Drücken', await current(), null);
+  const r = await checkTitelBlase(p, { sel: '#dlg .dlg-head h3', where: 'APD-136/Y-42 expansiontooltip' });
+  t.liste(r.errors); E('der lange Titel ist gekürzt', r.gekuerzt, true);
+  await titelLang(p, '#dlg .dlg-head h3');
+  E('current nach langem Drücken, auch im Protokoll', [await current(), (await logLines(p))[0]?.includes(titel) ?? false], [titel, true]);
+  await p.mouse.click(await p.evaluate(() => innerWidth / 2), await p.evaluate(() => { const b = document.querySelector('#dlg .dlg-body').getBoundingClientRect(); return b.bottom - 8; })); await p.waitForTimeout(250);
+  E('nach dem nächsten Tippen: current null, das Fenster bleibt', [await current(), await p.evaluate(() => AD.dlg.open)], [null, true]);
+  await zu(); await auf('#bkExKurz');
+  await titelLang(p, '#dlg .dlg-head h3');
+  E('ganz sichtbarer Titel: langes Drücken zeigt nichts', await current(), null);
+  await zu();
+}
+
+// Textgröße der Seite setzen (px, 0 = zurück) – wie noticeAusprobieren, seit 5.20.0 für APD-136/Y-43
+const textGroesse = async (p, px) => { await p.evaluate(px => { document.getElementById('pruef-text43')?.remove(); if (!px) return;
+  const s = document.createElement('style'); s.id = 'pruef-text43'; s.textContent = `html { font-size: ${px}px !important; }`; document.documentElement.prepend(s); }, px); await p.waitForTimeout(400); };
+// APD-136/Y-43 (seit 5.20.0): ‚Ausprobieren‘ der AD-Bean largecontentviewer (katalog/largecontentviewer.js: #bkLcFenster)
+async function largecontentviewerAusprobieren(t, p) {
+  const E = (was, ist, soll) => t.ist(`APD-136/Y-43 largecontentviewer: ${was}`, ist, soll, 'R-2.6');
+  const auf = was => t.schritt(p, `largecontentviewer: Fenster öffnen, ${was} (APD-136/Y-43)`, async () => { await p.click('#bkLcFenster'); await warteBis(p, `!!document.querySelector('#dlg[open]')`, { max: 4000 }); await p.waitForTimeout(700); });
+  const zu = async () => { if (await p.evaluate(() => AD.dlg.open)) await p.click('#dlgX'); await warteBis(p, `!document.querySelector('#dlg[open]') && ${NAV_FERTIG}`, { max: 4000 }); await p.waitForTimeout(200); };
+  await auf('Text 17');
+  let r = await finger(p, '#dlgX', [['warte', 700], ['merke', 'lang'], ['ohneKlick']]);
+  E('Text 17: langes Drücken zeigt nichts, current null', [r.gemerkt.lang.gross, r.gemerkt.lang.current], [null, null]);
+  await zu();
+  try {
+    await textGroesse(p, 28); await auf('Text 28');
+    r = await finger(p, '#dlgX', [['merke', 'gleich'], ['warte', 700], ['merke', 'a'], ['zuEl', '#dlgOk'], ['warte', 50], ['merke', 'b'], ['taste', 'Escape'], ['merke', 'esc']]);
+    const g = r.gemerkt;
+    E('Text 28: current gleich beim Aufsetzen, nach 0,7 s, nach dem Gleiten', [g.gleich.current, g.a.current, g.b.current], [null, 'dlgX', 'dlgOk']);
+    E('Text 28: die Anzeige nennt die Schaltflächen', [g.a.gross?.text, g.b.gross?.text], ['Abbrechen', 'Fertig']);
+    E('Esc: Anzeige zu, current null', [g.esc.gross, g.esc.current], [null, null]);
+    E('Esc löst nichts aus, auch nicht das Loslassen danach – das Fenster bleibt offen', [r.klicks, await p.evaluate(() => AD.dlg.open)], [[], true]);
+    await zu();
+  } finally { await textGroesse(p, 0); }
+}
+
 // APD-149/S-98 im schmalen Inhalt (seit 5.19.0, APD-156, R-6.6): neben der Seitenleiste am iPad ist die Leiste schmaler als 668 px (Inhalt unter 700 px) – sie misst
 // sich selbst und bricht um wie am iPhone: Schaltfläche unter dem Text, bündig mit ihm, Symbol und Text oben. Ab 668 px steht die Schaltfläche daneben.
 async function noticeSchmal(t, p) {
@@ -1178,7 +1357,7 @@ async function listeStehtStill(t, b, ansicht, url) {
 
 export async function katalog(pw, { out, teil = '' } = {}) {
   if (teil === 'presentation') return presentation(pw, { out });
-  if (teil) { console.log(`✗ R-1.13 bean-katalog: unbekannter Teil ‚${teil}‘ (presentation oder ohne)`); process.exit(1); }
+  if (teil && !['iPad', 'iPhone'].includes(teil)) { console.log(`✗ R-1.13 bean-katalog: unbekannter Teil ‚${teil}‘ (iPad, iPhone, presentation oder ohne)`); process.exit(1); }
   const t = pruefung('bean-katalog', pw, { hig: createCheck({ skipTargets: ['.dlg-body.ad-quicklook a'] }), out });
   const url = new URL('katalog/index.html', ORDNER).href;
   // Gegenprobe APD-135/T-9 (seit 5.12.0): vN/ui.js mit eingeschleustem Fehler; eine Stelle, die nicht genau einmal vorkommt, ist ein Fehler
@@ -1189,7 +1368,7 @@ export async function katalog(pw, { out, teil = '' } = {}) {
     return text; })();
   const ver = readFileSync(new URL(`${V}/ui.js`, ORDNER), 'utf8').match(/const AD_VERSION = '([\d.]+)'/)?.[1];
   const b = await t.browser();
-  for (const ansicht of gp ? [gp.ansicht || 'iPad quer'] : ['iPad quer', 'iPad hoch', 'iPhone hoch', 'iPhone quer']) {
+  for (const ansicht of gp ? [gp.ansicht || 'iPad quer'] : ['iPad quer', 'iPad hoch', 'iPhone hoch', 'iPhone quer'].filter(a => a.startsWith(teil))) {
     const phone = ansicht.startsWith('iPhone');
     const p = await t.seite(b, ansicht);
     if (ersetzt) await p.route(new RegExp(`/${V}/ui\\.js(\\?.*)?$`), r => r.fulfill({ body: ersetzt, contentType: 'text/javascript' }));
@@ -1267,6 +1446,20 @@ export async function katalog(pw, { out, teil = '' } = {}) {
       // seit 5.19.0 (APD-149/S-98): die Hinweisleiste, iPad quer und iPhone hoch
       if (kennung === 'notice' && ['iPad quer', 'iPhone hoch'].includes(ansicht))
         await noticeAusprobieren(t, p, phone).catch(e => t.fehler('R-3.10', `APD-149/S-98 notice: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+      // seit 5.20.0 (APD-136 Paket 3)
+      if (kennung === 'scrollview') {
+        const ab = (nr, regel) => e => t.fehler(regel, `APD-136/${nr} scrollview: Ablauf bricht ab – ${e.message.split('\n')[0]}`);
+        if (!gp) await scrollviewRollen(t, p).catch(ab('Y-34', 'R-2.1'));
+        if (['iPad quer', 'iPhone hoch'].includes(ansicht)) await scrollviewSchalter(t, p).catch(ab('Y-35', 'R-3.2'));
+        if (!gp && ansicht === 'iPad quer') await scrollviewText(t, p).catch(ab('Y-36', 'R-1.10'));
+      }
+      // seit 5.20.0 (APD-136 Paket 4)
+      if (kennung === 'pathmonitor' && ['iPad quer', 'iPhone hoch'].includes(ansicht))
+        await pathmonitorAusprobieren(t, p).catch(e => t.fehler('R-1.5', `APD-136/Y-41 pathmonitor: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+      if (kennung === 'expansiontooltip' && ['iPad quer', 'iPhone hoch'].includes(ansicht))
+        await expansiontooltipAusprobieren(t, p).catch(e => t.fehler('R-2.5', `APD-136/Y-42 expansiontooltip: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+      if (kennung === 'largecontentviewer' && ['iPad quer', 'iPhone hoch'].includes(ansicht))
+        await largecontentviewerAusprobieren(t, p).catch(e => t.fehler('R-2.6', `APD-136/Y-43 largecontentviewer: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
       if (kennung === 'notice' && ansicht === 'iPad quer' && !gp)
         await noticeSchmal(t, p).catch(e => t.fehler('R-6.6', `APD-149/S-98 notice schmal: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
       // seit 5.18.0 (APD-136/Y-23 bis APD-136/Y-26): iPad quer und iPhone hoch, mit Gegenprobe nur der Schalter
@@ -1308,6 +1501,6 @@ export async function katalog(pw, { out, teil = '' } = {}) {
     }
     await p.close();
   }
-  if (!gp) for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch']) await listeStehtStill(t, b, ansicht, url);   // APD-136/Y-7
+  if (!gp) for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch'].filter(a => a.startsWith(teil))) await listeStehtStill(t, b, ansicht, url);   // APD-136/Y-7
   await t.ende(b);
 }

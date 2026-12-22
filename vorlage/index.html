@@ -31,10 +31,6 @@
 <body>
 <aside id="side" hidden></aside>
 <main id="app"></main>
-<div class="fab" id="fab" hidden>
-  <button type="button" id="toTop" aria-label="Nach oben"></button>
-  <button type="button" id="toEnd" aria-label="Ans Ende"></button>
-</div>
 <dialog id="dlg"></dialog>
 <dialog id="msg"></dialog>
 
@@ -52,7 +48,6 @@ const application = AD.createApplication({ name: APP_NAME, version: APP_VERSION,
 
 const app = document.getElementById('app');
 const side = document.getElementById('side');
-const fab = document.getElementById('fab');
 
 /* ---------- Daten ---------- */
 
@@ -129,7 +124,6 @@ function renderSide() { AD.splitview.render({ primary: true }); }
 function renderContent() {
   const item = getItem(currentId);
   if (!item) return renderEmpty();
-  fab.hidden = false;
   const words = itemSearch.active ? itemSearch.words : [];
   const keys = subKeys(item).filter(k => !words.length || AD.findsAll(item.sub[k].text, words));
   // Teilen und Mehr rechts in einer Kapsel, gezeichnet aus den Befehlen
@@ -152,7 +146,6 @@ function renderContent() {
 
 // Ohne Eintrag: leerer Zustand mit getönter Schaltfläche (R-7.7, 15.23) – sie löst dasselbe aus wie ‚plus‘ in der Seitenleiste.
 function renderEmpty() {
-  fab.hidden = true;
   itemSearch.active = false;
   Object.assign(bar, { title: '', trailingItems: [] });
   app.innerHTML = `${bar.html()}
@@ -167,7 +160,7 @@ function showItem(id, term = '') {
   if (id && db.settings.lastItem !== id) { db.settings.lastItem = id; store.save(); }
   itemSearch.active = Boolean(term); itemSearch.text = term;
   render();
-  AD.openAt(null);   // R-7.4: ein geöffneter Eintrag beginnt ganz oben
+  AD.scrollview.open(null);   // R-7.4: ein geöffneter Eintrag beginnt ganz oben
   if (term) itemSearch.scrollToResult();
 }
 
@@ -327,10 +320,6 @@ AD.onDayChange(() => { if (AD.isPhone()) render(); else renderSide(); });
 
 /* ---------- Bausteine anmelden ---------- */
 
-document.getElementById('toTop').innerHTML = AD.ic('arrow-up-to-line');
-document.getElementById('toEnd').innerHTML = AD.ic('arrow-down-to-line');
-document.getElementById('toTop').onclick = AD.fabTop;   // ‚Nach oben / Ans Ende‘ rollen den Inhalt (R-3.2)
-document.getElementById('toEnd').onclick = AD.fabEnd;
 // Spalten, Navigation und Gesten (R-7.5, AD-Bean splitview): iPhone Seitenwechsel als Schieben und Zurückwischen; iPad die Seitenleiste mit panel-left; beim
 // Wechsel iPad ↔ iPhone-Aufbau, der Textgröße und der Breite baut sie neu auf, die Liste bleibt stehen (scrollanchor).
 AD.createSplitview({ primary: renderList, secondary: renderContent, scrollanchor: listAnchor, hasDetail: () => Boolean(getItem(currentId)) });
