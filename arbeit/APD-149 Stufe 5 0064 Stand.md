@@ -14,8 +14,12 @@
 
 ## Prüfungen
 
-- APD-149/S-98 (`bean-katalog`, nur `notice`) grün in Chromium und WebKit, Gegenprobe `katalog:leiste` rot in beiden.
-- APD-149/S-101, Teil Hinweisleiste (`schnittstelle-regeln`): rot gegen den Stand davor, danach grün.
+Alle in Chromium und WebKit, in der Wegwerfkopie (Arbeitsstand über Fassung 5.16.1):
+
+- APD-149/S-98 (`bean-katalog`, nur `notice` und `recentlydeleted`) grün; Gegenprobe `katalog:leiste` rot.
+- `ablauf-sperre`, `ablauf-zuletzt-geloescht` und `ablauf-p120` (7 Teile) grün. `ablauf-zuletzt-geloescht` war zuerst rot: Beim Zurückwischen suchte die Prüfung noch die alte Klasse des Hinweistexts, Selektor nachgezogen.
+- `schnittstelle-regeln` (nur Chromium) mit APD-149/S-101, Teil Hinweisleiste: rot gegen den Stand davor, danach grün. `doku-regeln` mit den Textstellen grün.
+- **Noch offen:** voller Prüflauf, er läuft mit `emojibar`.
 
 ## Als Nächstes
 
