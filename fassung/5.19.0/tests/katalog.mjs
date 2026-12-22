@@ -955,6 +955,20 @@ async function noticeAusprobieren(t, p, phone) {
     ['center', false, 'static', false]);
 }
 
+// APD-149/S-98 im schmalen Inhalt (seit 5.19.0, APD-156, R-6.6): neben der Seitenleiste am iPad ist die Leiste schmaler als 668 px (Inhalt unter 700 px) – sie misst
+// sich selbst und bricht um wie am iPhone: Schaltfläche unter dem Text, bündig mit ihm, Symbol und Text oben. Ab 668 px steht die Schaltfläche daneben.
+async function noticeSchmal(t, p) {
+  const lage = w => p.evaluate(async w => {
+    const n = document.querySelector('#bkNotice'); n.style.width = `${w}px`; await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)));
+    const r = q => n.querySelector(q).getBoundingClientRect(), tx = r('.ad-notice-text'), bt = r('.ad-notice-buttons button'), x = r('.ad-notice-close'), k = r('.ad-notice-content');
+    return { unter: bt.top >= tx.bottom - 0.5, buendig: Math.abs(bt.left - tx.left) <= 1, symbolOben: Math.abs(r('.ad-notice-icon').top - tx.top) <= 1, xDaneben: x.top < bt.bottom && x.right <= k.right }; }, w);
+  await t.schritt(p, 'notice: Leiste mit x, schmaler Inhalt (APD-149/S-98)', async () => { await p.click('[data-n="leisteX"]'); await p.waitForTimeout(250); });
+  try {
+    for (const w of [369, 435, 625, 667]) t.ist(`APD-149/S-98 notice: Leiste ${w} px breit – Schaltfläche unter dem Text, bündig, Symbol oben`, await lage(w), { unter: true, buendig: true, symbolOben: true, xDaneben: true }, 'R-6.6');
+    for (const w of [668, 795]) t.ist(`APD-149/S-98 notice: Leiste ${w} px breit – Schaltfläche neben dem Text`, (await lage(w)).unter, false, 'R-6.6');
+  } finally { await p.evaluate(() => { document.querySelector('#bkNotice').style.width = ''; }); }
+}
+
 const QUICKLOOK = {   // Lage der Seite: Fenster, Meldung, Quelle, Titel, Druckbereich, Protokoll
   state: p => p.evaluate(() => { const d = document.querySelector('#dlg[open]'), m = document.querySelector('#msg[open]'), a = document.getElementById('printout');
     return { preview: !!d?.querySelector('.ad-quicklook'), msg: m ? { title: m.querySelector('h3')?.textContent || '', text: m.querySelector('.ad-alert-message')?.innerText.trim() || '', reminder: !!m.querySelector('#reminder') } : null,
@@ -1253,6 +1267,8 @@ export async function katalog(pw, { out, teil = '' } = {}) {
       // seit 5.19.0 (APD-149/S-98): die Hinweisleiste, iPad quer und iPhone hoch
       if (kennung === 'notice' && ['iPad quer', 'iPhone hoch'].includes(ansicht))
         await noticeAusprobieren(t, p, phone).catch(e => t.fehler('R-3.10', `APD-149/S-98 notice: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+      if (kennung === 'notice' && ansicht === 'iPad quer' && !gp)
+        await noticeSchmal(t, p).catch(e => t.fehler('R-6.6', `APD-149/S-98 notice schmal: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
       // seit 5.18.0 (APD-136/Y-23 bis APD-136/Y-26): iPad quer und iPhone hoch, mit Gegenprobe nur der Schalter
       if (kennung === 'field' && ['iPad quer', 'iPhone hoch'].includes(ansicht)) {
         await fieldAusprobieren(t, p, { nurSchalter: !!gp }).catch(e => t.fehler('R-5.6', `APD-136/Y-23 bis APD-136/Y-26 field: Ablauf bricht ab – ${e.message.split('\n')[0]}`));

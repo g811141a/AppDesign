@@ -40,10 +40,11 @@ AppDesign 0063 (Zahlen, Datum, Eingabehilfen) und 0064 (Hinweisleiste, Smiley-Le
 
 - **`v5/ui.js`, `v5/design.css`:** Der Hinweis über einem gesperrten und der über einem gelöschten Eintrag kommen aus demselben Baustein: Symbol, Text, Schaltfläche und x in einer Leiste, die beim
   Rollen unter der Kopfzeile fest steht. `recentlydeleted.noticeHtml(id)` baut sie über `notice`, die Methode bleibt.
-- **Schmaler Inhalt am iPad (unter 700 px, R-6.6):** Die Schaltfläche steht wie am iPhone unter dem Text, bündig mit ihm. In 5.18.0 stand das im Reiselogbuch (APD-149/S-67).
+- **Schmaler Inhalt am iPad (unter 700 px, R-6.6):** Die Leiste misst sich selbst und bricht um wie am iPhone: Schaltfläche unter dem Text, bündig mit ihm. In 5.18.0 stand das im Reiselogbuch
+  (APD-149/S-67), jetzt setzt die App dafür nichts mehr.
 - **Selbst gefunden und behoben:** Bei sehr großer Schrift am iPad ragte ‚Entsperren‘ aus dem Hinweis ‚gesperrt‘ hinaus. Bei Textgröße AX5 war der Hinweis höher als der Bildschirm und blieb beim
   Rollen stehen: Er verdeckte die Vorschau, und seine Schaltflächen waren erst ganz am Ende der Seite zu erreichen. Jetzt bricht die Leiste um und rollt ab AX1 mit.
-- **Prüfungen:** `bean-katalog` APD-149/S-98 mit der Gegenprobe `katalog:leiste`.
+- **Prüfungen:** `bean-katalog` APD-149/S-98 (auch in Breiten von 369 bis 795 px) mit der Gegenprobe `katalog:leiste`, im Reiselogbuch `ablauf-zuletzt-geloescht`.
 - AD-Bean: `notice` (neue Eigenschaften `style`, `icon`, `closable`, neues Ereignis `close`)
 
 **APD-149 Stufe 5 – neue AD-Bean `emojibar` für die Smiley-Leiste**
