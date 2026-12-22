@@ -14,7 +14,8 @@ der Satz ‚Eine Hinweisleiste steht beim Rollen unter der Kopfzeile fest; ab de
 
 **Hinweisleiste als Form der Bean `notice` (APD-149 Stufe 5).** AD-Bean: `notice` (neue Eigenschaften `style`, `icon`, `closable`, neues Ereignis `close`). Der Hinweis über einem
 gesperrten und der über einem gelöschten Eintrag kommen aus demselben Baustein: Symbol, Text, Schaltfläche und x in einer Leiste, die beim Rollen unter der Kopfzeile fest steht.
-`recentlydeleted.noticeHtml(id)` baut sie über `notice`, die Methode bleibt.
+`recentlydeleted.noticeHtml(id)` baut sie über `notice`, die Methode bleibt. Ist der Inhalt am iPad schmaler als 700 px (R-6.6), bricht die Leiste von selbst um wie am iPhone: Schaltfläche
+unter dem Text, bündig mit ihm. Die App setzt dafür nichts mehr.
 
 **Selbst gefunden und behoben:** Bei sehr großer Schrift am iPad ragte ‚Entsperren‘ aus dem Hinweis ‚gesperrt‘ hinaus. Bei Textgröße AX5 war der Hinweis höher als der Bildschirm und blieb
 beim Rollen stehen: Er verdeckte die Vorschau, und seine Schaltflächen waren erst ganz am Ende der Seite zu erreichen. Jetzt bricht die Leiste um und rollt ab AX1 mit.
@@ -29,7 +30,7 @@ Neu für VoiceOver: Die Leiste ist eine benannte Gruppe. Bean-Katalog: neue Vorf
 Leisten jetzt ‚Smileys‘ und ‚Smileys Essen‘.
 
 **Hinweis ‚gesperrt‘ aus der AD-Bean `notice`.** Aussehen bei normaler Schrift unverändert, eigenes CSS und Markup (`.lockinfo`, `.lockbar`) entfallen. Der Hinweis über einem gelöschten
-Reiselogbuch sieht genauso aus: Das Symbol ist 26 statt 20 px groß, am iPhone steht ‚Wiederherstellen‘ bündig unter dem Text, am iPad hoch rechts neben dem Text statt darunter.
+Reiselogbuch sieht genauso aus: Das Symbol ist 26 statt 20 px groß, ‚Wiederherstellen‘ steht am iPhone und am iPad hoch bündig unter dem Text.
 
 ### Testfälle (User)
 
