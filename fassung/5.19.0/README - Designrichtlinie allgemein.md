@@ -192,8 +192,8 @@ Body = Grundgröße der Stufe (14 … 53). Zeilenabstände und Werte wörtlich a
     `--glow-danger`. In Menüs steht „… löschen“ als roter Text mit rotem Icon.
   - Alle übrigen Schaltflächen neutral (schwebend).
 - **Hinweise mittig** (R-3.10, wie Text und Dateiname im Hinweisfenster, R-10.8): in Hinweisfenstern, Ergebnisfenstern, Erinnerungen, Hinweis-Kacheln
-  und im leeren Zustand stehen Text und Schaltflächen mittig; Hinweisleisten (Symbol, Text, x in einer Zeile) bleiben links. Technisch: Hinweis-Kasten
-  über die AD-Bean `notice` (Ergebnis und Erinnerung, im Fenster und im Hinweisfenster; Liste in 15) – keine eigene Ausrichtung in der App.
+  und im leeren Zustand stehen Text und Schaltflächen mittig; Hinweisleisten (Symbol, Text, x in einer Zeile) bleiben links. Eine Hinweisleiste
+  steht beim Rollen unter der Kopfzeile fest; ab der Textgröße AX1 rollt sie mit, sonst verdeckte sie den Inhalt. Technisch: Hinweis-Kasten über die AD-Bean `notice` (Ergebnis und Erinnerung, im Fenster und im Hinweisfenster; Liste in 15) – keine eigene Ausrichtung in der App.
 - „Abbrechen“ (in Sprechblasen): neutral, ohne Icon, normale Schrift.
 - Gesperrte Schaltflächen: ausgegraut (Deckkraft 40 %).
 - Keine Hover-Farbe auf dem iPad – Hover nur in `@media (hover: hover)` (sie bliebe nach dem Antippen hängen).
@@ -277,7 +277,6 @@ Body = Grundgröße der Stufe (14 … 53). Zeilenabstände und Werte wörtlich a
   das Hinweisfenster mit dem Ergebnis und ggf. der Backup-Erinnerung (10).
 - **Meldung** (ohne Entscheidung, z. B. Fehler) **und Ergebnisfenster**: x links oben, Titel, Text und Schaltflächen zentriert (R-3.10); höchstens
   eine Schaltfläche zu den Einzelheiten (10).
-- Eine Hinweisleiste steht beim Rollen unter der Kopfzeile fest; ab der Textgröße AX1 rollt sie mit, sonst verdeckte sie den Inhalt.
 - Technisch: ein Dialog, dessen Inhalt ausgetauscht wird (nicht schließen und neu öffnen); ein zweiter Dialog nur für Meldungen.
 
 ## 8. Eingaben, Pflichtfelder und Fehlermeldungen

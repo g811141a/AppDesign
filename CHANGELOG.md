@@ -45,7 +45,7 @@ AppDesign 0063 (Zahlen, Datum, Eingabehilfen) und 0064 (Hinweisleiste, Smiley-Le
 - **Selbst gefunden und behoben:** Bei sehr großer Schrift am iPad ragte ‚Entsperren‘ aus dem Hinweis ‚gesperrt‘ hinaus. Bei Textgröße AX5 war der Hinweis höher als der Bildschirm und blieb beim
   Rollen stehen: Er verdeckte die Vorschau, und seine Schaltflächen waren erst ganz am Ende der Seite zu erreichen. Jetzt bricht die Leiste um und rollt ab AX1 mit.
 - **Aussehen entschieden** (Nutzer 22.12.2026, Sitzung AppDesign 0061, im Chat ‚Ja, bei allen drei die rechten Bilder‘ – `arbeit/0061 Entscheidungen Vorarbeit.md`, Abschnitt 7): A – ‚gesperrt‘ rollt ab
-  AX1 mit, dazu ein neuer Satz in Designrichtlinie 7; B – ‚gelöscht‘ sieht aus wie ‚gesperrt‘ (Symbol 26 px, ‚Wiederherstellen‘ bündig unter dem Text).
+  AX1 mit, dazu ein neuer Satz in Designrichtlinie 4 (Satz und Ort bestätigt in Sitzung AppDesign 0063); B – ‚gelöscht‘ sieht aus wie ‚gesperrt‘ (Symbol 26 px, ‚Wiederherstellen‘ bündig unter dem Text).
 - **Prüfungen:** `bean-katalog` APD-149/S-98 (auch in Breiten von 369 bis 795 px) mit der Gegenprobe `katalog:leiste`, im Reiselogbuch `ablauf-zuletzt-geloescht`.
 - AD-Bean: `notice` (neue Eigenschaften `style`, `icon`, `closable`, neues Ereignis `close`)
 
