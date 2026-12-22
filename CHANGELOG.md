@@ -3,6 +3,69 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.18.0 – 22.12.2026
+
+AppDesign 5.18.0 · Designrichtlinie allgemein 5.18.0 · Zusammenarbeit allgemein 3.30.0 · Reiselogbuch 3.75.0 (Fassung 5.18.0)
+
+Ja zum Bau und zur Veröffentlichung, Prüflauf voll, Vorprüfungen voll (Nutzer 22.12.2026, Sitzung AppDesign 0061, im Fenster ‚Alle Empfehlungen‘ – `arbeit/0061 Entscheidungen Vorarbeit.md`).
+Mehr als zwei Themen in einer Version als einmalige Ausnahme wegen der Dringlichkeit (Nutzer 22.12.2026 – `arbeit/0061 Bündeln Auftrag Sitzungen.md`). Gebaut in den Sitzungen AppDesign 0062
+(Kopfzeile, Spalten) und 0063 (`field`, Vorlage), zusammengeführt in 0061. Usertest: P-147 im Reiselogbuch.
+
+**APD-149 Stufe 3 Teil 1 – Kopfzeile als AD-Bean `navigationbar`**
+
+- **`v5/ui.js`, `v5/design.css`:** Titel, Symbol, Schaltflächen rechts oben, Zurück bzw. panel-left und Suchzeile zeichnet jetzt eine Bean, am iPad und am iPhone. Die App nennt nur noch die Inhalte.
+  `.nb` und `.pnav` als Kopfzeilen der App, `--bar-h`, `--pnav-h` und der Name `updateBar` in der Schnittstelle entfallen.
+- **Vorlage und Katalog** nutzen die Bean, neue Katalogseite `navigationbar`.
+- **Kleine sichtbare Änderung:** Die Seitenleiste lässt sich auch ohne Reiselogbuch aus- und einblenden; die Schaltfläche dafür steht in der sonst leeren Kopfzeile (R-7.5).
+- **Prüfungen:** `tests/katalog.mjs` APD-149/S-44 bis APD-149/S-47 mit den Gegenproben `titelhtml` und `abmelden`, `tests/schnittstelle.mjs` APD-149/S-51.
+- AD-Bean: `navigationbar` (neu)
+
+**APD-136 Paket 1 – die alten Wege entfallen**
+
+- **`v5/ui.js`:** `openMenu`, `openDialog`, `confirmPop`, `choosePop`, `inform` und `dlgDirty` gibt es nicht mehr. Menüs, Fenster, Sprechblasen und Hinweise öffnet nur noch `presentation.present`.
+- **Zwei Hinweise kurz nacheinander:** Der zweite wartet jetzt immer, bis der erste geschlossen ist, auch wenn dazwischen die Ebene wechselt. Bisher ersetzte er über `inform` den ersten.
+  ‚Speichern fehlgeschlagen‘ stellt sich dabei nicht mehrfach an.
+- **Prüfungen:** `tests/schnittstelle.mjs` APD-136/Y-16 (Gegenprobe `oldWayBack`), `tests/presentation.mjs` APD-136/Y-17 (Gegenprobe `warten`), im Reiselogbuch `ablauf-backup-kachel` APD-136/Y-21.
+- **Selbst gefunden:** Die Gegenproben `masse:sofort` und `masse:abbrechen2` (`tests/pruefe.mjs`) setzten an `confirmPop` an, das die App nicht mehr nutzte. Sie blieben
+  grün und wiesen nichts mehr nach. Sie setzen jetzt an `presentation.present` an und werden wieder rot.
+- AD-Bean: `presentation` (alte Wege weg, Schnittstelle sonst unverändert)
+
+**APD-149 Stufe 3 Teil 2 und APD-156 – Spalten als AD-Bean `splitview`, feste Breite der Seitenleiste**
+
+- **`v5/ui.js`, `v5/design.css`:** Was zu sehen ist (Liste, Inhalt, Seitenleiste aus oder ein), weiß nur noch die Bean. `navRegister`, `navPush`, `navPop` und `navSidebar` entfallen in der
+  Schnittstelle, ebenso die darübergelegte Seitenleiste mit Abdunkelung (`#side.over`, `.side-shade`), die seit der festen Seitenleiste niemand mehr erreichte.
+- **APD-156:** Die Seitenleiste behält ihre Breite, wenn ‚Zuletzt gelöscht‘ die Hauptliste ablöst (vorher bis 420 → 340 px).
+- **Vorlage und Katalog** nutzen die Bean und bauen damit auch bei einem Wechsel auf große Schrift und über 700 px neu auf, neue Katalogseite `splitview`.
+- **Prüfungen:** `tests/katalog.mjs` APD-149/S-57 und APD-149/S-58 (Gegenprobe `wischabbruch`), `tests/schnittstelle.mjs` APD-149/S-66.
+- AD-Bean: `splitview` (neu)
+
+**APD-155 – Zurückwischen vom linken Rand geht immer**
+
+- **`v5/ui.js`:** Beginnt der Finger in den 24 px am linken Rand (`NAV_EDGE`), geht es am iPhone zurück und am iPad kommt die Seitenleiste herein, auch über seitlich rollendem Inhalt. Weiter innen
+  rollt der Inhalt wie bisher (Nutzer 22.12.2026, Möglichkeit a).
+- **Prüfungen:** im Reiselogbuch `ablauf-zuletzt-geloescht` APD-155/T-1 bis APD-155/T-6, in Chromium auch mit echten Berührungen; Gegenprobe `zuletzt:edge`.
+- AD-Bean: `splitview` (Verhalten, Schnittstelle unverändert)
+
+**APD-136 Paket 2 – neue AD-Bean `field` für Textfelder**
+
+- **`v5/ui.js`:** `AD.field` hat, was jedes Textfeld von selbst macht: ⓧ und Rückgängig, Cursor am Ende, Mitwachsen, Großbuchstabe am Zeilenanfang, keine doppelten Leerzeichen, ‚Fertig‘ auf der
+  Eingabetaste und die Fehlermeldung. Bis 5.17.0 stand das an fünf Stellen. Das Verhalten ist unverändert: dieselben Hörer in derselben Reihenfolge. Vorlage: `arbeit/APD-136 field 0061 Bau-Vorlage.md`.
+- **Neu:** `clearButtonMode` (`'never'` = kein ⓧ auf der Seite), `active`, die Ereignisse `clear` und `undo`.
+- **Ersetzt:** `AD.setFieldError` → `AD.field.setError`, `AD.focusFirstInvalid` → `AD.field.focusFirstInvalid`, `AD.autoGrow` → `AD.field.sizeToFit`; `AD.FX_SVG` entfällt. Klassen: `.fclear` →
+  `.ad-field-clear`, `.mitx` → `.ad-field-clearable`, `.invalid` → `.ad-field-invalid`, `.rueck` → `.undo`.
+- **`katalog/field.js`:** Vorführung auf der Seite und im Fenster, mit Schalter für das ⓧ und einem später eingefügten Feld.
+- **Prüfungen:** `bean-katalog` APD-136/Y-23 bis APD-136/Y-26 mit der Gegenprobe `katalog:kreuzAus`; `schnittstelle-regeln` APD-136/Y-29 (alte Namen und Klassen) mit der Gegenprobe
+  `schnittstelle:oldField`. Vorhandene Prüfungen: nur die Klassennamen angepasst.
+- AD-Bean: `field` (neu; Liste in Designrichtlinie 15)
+
+**APD-166 – Vorlage: keine Einträge mit ‚0 Treffer‘**
+
+- **`vorlage/index.html`:** Die Suche in allen zeigt nur noch Einträge, in denen ein Unterpunkt alle Wörter enthält, wie im Reiselogbuch. Bis 5.17.0 stand ein Eintrag mit ‚0 Treffer‘ in der Liste, wenn
+  das Wort nur im Titel vorkam oder die Wörter in verschiedenen Unterpunkten standen. Vorlage: `arbeit/APD-166 0054 Entscheidungsvorlage.md`, Möglichkeit a.
+- **Durchgerutscht**, weil keine Prüfung diese beiden Fälle kannte.
+- **Prüfungen:** `bausteine-pruefseite` (Teil suche) APD-166/T-1 bis APD-166/T-3 mit der Gegenprobe `pruefseite:alterFilter`. Eine Gegenprobe kann jetzt auch die Vorlage ändern (`vorlage: […]`).
+- AD-Bean: keine, weil nur der Filter der Vorlage; Filtern und Zählen sind ein Kandidat für APD-142.
+
 ## 5.17.0 – 22.12.2026
 
 AppDesign 5.17.0 · Designrichtlinie allgemein 5.17.0 · Zusammenarbeit allgemein 3.30.0 · Reiselogbuch 3.74.0 (Fassung 5.17.0)
