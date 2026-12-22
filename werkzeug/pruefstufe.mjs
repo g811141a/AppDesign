@@ -2,7 +2,11 @@
 // Stufe Text, wenn sich nur Texte der App geändert haben: index.html und tests/*.mjs ohne die Inhalte der Zeichenketten und die Kommentare
 // unverändert (APD-128/V-4), sonst nur Doku (*.md) und Versionsstellen, AppDesign unverändert, und die vorige Version voll geprüft (APD-128/D-4).
 // Dann laufen die Grundprüfungen und alle Prüfungen mit dem alten oder neuen Text, ohne hig (APD-128/D-3). Sonst voll – im Zweifel voll (D-2).
-// Rein: bewerte() bekommt alle Stände als Text; das Lesen aus Git macht veroeffentlichen.mjs.
+// Seit 5.17.0 (APD-147, Vorlage arbeit/APD-147 0059 Entscheidungsvorlage.md, Möglichkeit a, Testfälle APD-147/T-35 bis APD-147/T-41) dazu die Stufe Werkzeug –
+// bewerteWerkzeug(): eine vorbereitete AppDesign-Version, die nur Werkzeuge, Prüfungen und Texte ändert. Sind ui.js, design.css, serviceworker.js, Vorlage, Bean-Katalog
+// und App ohne Versionsstellen gleich wie in der vorigen, voll geprüften Version, laufen die Grundprüfungen, die Selbsttests und alle Prüfungen, deren
+// Prüfdatei oder geladenes Modul sich geändert hat. Sonst voll – auch bei jeder Datei, die das Werkzeug nicht kennt.
+// Rein: bewerte() und bewerteWerkzeug() bekommen alle Stände als Text; das Lesen aus Git macht veroeffentlichen.mjs.
 
 export const GRUNDPRUEFUNGEN = ['doku-regeln', 'version-regeln', 'text-regeln'];
 export const NIE_IN_STUFE_TEXT = ['hig'];
@@ -106,10 +110,10 @@ const fassungsPfade = t => (t.match(/\.\.\/AppDesign\/(?:v\d+|fassung\/[\d.]+)\/
 
 // aenderungen: [{ f, alt, neu }] (alt bzw. neu null = neu angelegt bzw. gelöscht); pruefungen: { name: Inhalt der Prüfdatei (neuer Stand) },
 // nur die Prüfungen aus tests/alle.mjs; adOnline: die AppDesign-Version der App ist veröffentlicht (nichts vorbereitet); vorigeText: die
-// vorige Version lief mit Stufe Text. ohneCode: Gegenprobe APD-128/M-17 (Code und <style> werden nicht verglichen).
+// vorige Version lief nicht voll (true bzw. 'Text' oder 'Werkzeug'). ohneCode: Gegenprobe APD-128/M-17 (Code und <style> werden nicht verglichen).
 export function bewerte({ aenderungen, pruefungen = {}, cache = '', adOnline = true, vorigeText = false, ohneCode = false }) {
   const gruende = [], texte = [], geaenderteTests = [];
-  if (vorigeText) gruende.push('vorige Version mit Stufe Text geprüft – diese voll (APD-128/D-4)');
+  if (vorigeText) gruende.push(`vorige Version mit Stufe ${vorigeText === true ? 'Text' : vorigeText} geprüft – diese voll (APD-128/D-4)`);
   if (!adOnline) gruende.push('AppDesign geändert (Version vorbereitet, noch nicht veröffentlicht)');
   for (const { f, alt, neu } of aenderungen) {
     if (/\.md$/i.test(f)) continue;
@@ -146,3 +150,60 @@ const kurz = s => s.length > 40 ? s.slice(0, 37) + '…' : s;
 
 // Namen der Prüfungen aus tests/alle.mjs (in Anführungszeichen, als Datei vorhanden)
 export const pruefungenAusListe = (alle, dateien) => [...new Set([...alle.matchAll(/['"]([\w-]+)['"]/g)].map(m => m[1]).filter(n => dateien.includes(n)))];
+
+// ——— Stufe Werkzeug (seit 5.17.0, APD-147) ———
+
+// Dateien von AppDesign, die in der vorigen Version gleich sein müssen – Versionsstellen wie bei ‚vorbereiten‘
+const AD_GLEICH = [/^v\d+\//, /^vorlage\//, /^katalog\//];
+const OHNE_WIRKUNG = [/\.md$/i, /^werkzeug\//, /^arbeit\//, /^apple-referenz\//, /^fassung\//, /^\.claude\//, /^\.gitignore$/];   // eine schon veröffentlichte Fassung prüft checkFassungen
+const FASSUNG = /(\.\.\/(?:AppDesign\/)?)(?:v\d+|fassung\/[\d.]+)\//g;
+const ohneVersion = t => t.replace(/^(\/\/|\/\*) AppDesign [\d.]+ ·/m, '$1 AppDesign ·').replace(/const AD_VERSION = '[\d.]+';/, "const AD_VERSION = '';")
+  .replace(/--ad-version: "[\d.]+";/, '--ad-version: "";').replace(/const AD_NEEDED = '[\d.]+';/, "const AD_NEEDED = '';").replace(/\(AppDesign [\d.]+\)/, '(AppDesign)').replace(FASSUNG, '$1');
+// Geladene Module einer Prüfdatei (import … from, import(…)), auch über andere Module – Schlüssel app/<Datei> bzw. ad/<Datei> in tests/
+const LADEN = /(?:\bfrom|\bimport\s*\(|^\s*import)\s*(['"])([^'"\n]+\.mjs)\1/gm;
+export function geladeneModule(start, texte) {
+  const gesehen = new Set(), offen = [start];
+  while (offen.length) {
+    const key = offen.pop(); if (gesehen.has(key)) continue;
+    gesehen.add(key);
+    const text = texte[key]; if (text == null) continue;
+    for (const [, , ziel] of text.matchAll(LADEN)) {
+      const datei = ziel.split('/').at(-1);
+      if (/\/AppDesign\/(?:.*\/)?tests\/[^/]+$/.test(ziel)) offen.push(`ad/${datei}`);
+      else if (/^\.\/[^/]+$/.test(ziel)) offen.push(`${key.split('/')[0]}/${datei}`);
+    }
+    // doku.mjs lädt die Module der Gegenproben aus einer Liste von Namen (import() über map) – Zeichenketten './x.mjs' zählen mit
+    for (const [, datei] of text.matchAll(/['"]\.\/([\w-]+\.mjs)['"]/g)) offen.push(`${key.split('/')[0]}/${datei}`);
+  }
+  return gesehen;
+}
+// ad, app: [{ f, alt, neu }] seit der vorigen Version; texte: { 'app/<Datei>' bzw. 'ad/<Datei>': Inhalt } aller Prüfdateien (neuer Stand); pruefungen: Namen aus
+// tests/alle.mjs; vorige: warum die vorige Version nicht voll geprüft ist ('' = voll). ohneUi: Gegenprobe zu APD-147/T-38 (ui.js wird nicht verglichen).
+export function bewerteWerkzeug({ ad, app = [], texte = {}, pruefungen = [], cache = '', vorige = '', ohneUi = false }) {
+  const gruende = [], geaendert = new Set();
+  if (vorige) gruende.push(vorige);
+  const verschieden = ({ alt, neu }, gleich) => alt == null || neu == null || gleich(alt) !== gleich(neu);
+  for (const x of ad) {
+    const { f, alt, neu } = x;
+    if (OHNE_WIRKUNG.some(re => re.test(f))) continue;
+    if (/^tests\/[^/]+\.mjs$/.test(f)) { geaendert.add(`ad/${f.slice(6)}`); continue; }
+    if (/^tests\//.test(f)) {   // Daten der Prüfungen (z. B. tests/messungen/…): die Module, die Datei oder Ordner nennen
+      const namen = f.split('/').slice(1), nutzer = Object.keys(texte).filter(k => namen.some(n => texte[k].includes(n)));
+      if (nutzer.length) nutzer.forEach(k => geaendert.add(k)); else gruende.push(`AppDesign ${f} geändert – keine Prüfung nennt die Datei`);
+      continue;
+    }
+    if (ohneUi && /\/ui\.js$/.test(f)) continue;
+    if (!AD_GLEICH.some(re => re.test(f)) || verschieden(x, ohneVersion)) gruende.push(`AppDesign ${f} ${alt == null ? 'neu' : neu == null ? 'gelöscht' : 'geändert'}`);
+  }
+  const appGleich = f => t => ohneVersion(versionsstellen(f, t, cache));
+  for (const x of app) {
+    const { f, alt, neu } = x;
+    if (/\.md$/i.test(f)) continue;
+    if (!verschieden(x, appGleich(f))) continue;
+    if (/^tests\/[^/]+\.mjs$/.test(f) && f !== 'tests/alle.mjs') { geaendert.add(`app/${f.slice(6)}`); continue; }
+    gruende.push(`App ${f} ${alt == null ? 'neu' : neu == null ? 'gelöscht' : 'geändert'}`);
+  }
+  if (gruende.length) return { stufe: 'voll', gruende, pruefungen: [] };
+  const auswahl = pruefungen.filter(p => GRUNDPRUEFUNGEN.includes(p) || [...geladeneModule(`app/${p}.mjs`, texte)].some(m => geaendert.has(m)));
+  return { stufe: 'werkzeug', gruende: [], pruefungen: auswahl };
+}
