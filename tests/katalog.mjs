@@ -46,7 +46,7 @@
 //        appendLine (leeres Feld, Text mit und ohne leere letzte Zeile, Cursor oben, Zeile im Bild, danach kein altes Rückgängig) · insertSymbol (leere Zeile, hinter Smiley,
 //        mitten im Text, ganz am Anfang vor einer leeren Zeile); Gegenprobe rollenVergessen
 //   APD-149/S-70 bis APD-149/S-74 (seit 5.19.0): AD-Bean decimal, Betrag und Kilometer – von leer getippt (S-70) · in der Mitte geändert mit Cursor (S-71, mit APD-142/T-41 bis T-50;
-//        Gegenprobe cursorEnde) · eingefügt (S-72) · ⓧ und Rückgängig (S-73) · verlassen (S-74); dazu die Breite: Zahl und ⓧ passen in das Feld
+//        Gegenprobe cursorEnde) · eingefügt (S-72) · ⓧ und Rückgängig (S-73) · verlassen (S-74); dazu die Breite: Zahl und ⓧ passen in das Feld, auch mit Text 33 und 53 (S-77)
 //   APD-149/S-80 (seit 5.19.0): AD-Bean dateformatter – acht Formen für drei Tage in Berlin und New York; Gegenprobe utcTag
 //   APD-149/S-78 (seit 5.19.0): AD-Bean datepicker – Datum wählen und leeren, change je einmal, Breite wie das Datum auch bei Textgröße 33, Abstand zum Icon
 //   APD-136/Y-7 (arbeit/APD-136 0060 Testfall-Liste.md): die Liste der AD-Beans steht still (AD-Bean scrollanchor, R-8.1) – die letzte Bean geöffnet: ihre Kachel ist ganz im Bild;
@@ -665,6 +665,21 @@ async function decimalAusprobieren(t, p, { nurCursor = false } = {}) {
     await t.schritt(p, `decimal: Breite ${value}`, async () => { await focus(sel, value); await p.waitForTimeout(100); });
     t.ist(`APD-149/S-74 decimal: ${name(sel)} ${value} passt mit ⓧ ins Feld`, await p.evaluate(s => { const f = document.querySelector(s); return [f.nextElementSibling.matches('.ad-field-clear'), f.scrollWidth <= f.clientWidth]; }, sel), [true, true], R);
   }
+  // APD-149/S-77: auch mit Text 33 und 53 bleibt das Feld in der Seite, ⓧ steht darin, und die Zahl ist ohne Fokus ganz zu sehen. Ausnahme iPhone hoch bei 53:
+  // 100.000,00 € ist breiter als die Seite, dort rollt die Zahl im Feld
+  for (const ts of ['ax2', 'ax5']) {
+    await t.schritt(p, `decimal: Textgröße ${ts} (APD-149/S-77)`, () => textGroesseSetzen(p, ts));
+    for (const [sel, value] of [[M, 4850], [M, 100000], [K, 99.9]]) {
+      const size = () => p.evaluate(s => { const f = document.querySelector(s), x = f.parentElement.querySelector('.ad-field-clear')?.getBoundingClientRect(), r = f.getBoundingClientRect(), u = f.parentElement.querySelector('.ad-decimal-unit').getBoundingClientRect();
+        return { number: f.scrollWidth <= f.clientWidth + 1, clear: !!x && x.width > 0 && x.right <= r.right + 1, inside: u.right <= innerWidth - 16, px: [f.scrollWidth, f.clientWidth, Math.round(u.right), innerWidth] }; }, sel);
+      await focus(sel, value); await p.waitForTimeout(150); const an = await size();
+      await p.evaluate(() => document.activeElement.blur()); await p.waitForTimeout(400); const aus = await size();
+      const narrow = an.px[3] < 500 && ts === 'ax5';
+      t.wahr(`APD-149/S-77 decimal: ${name(sel)} ${value} bei ${ts} mit Fokus – in der Seite, ⓧ im Feld (${an.px})`, an.inside && an.clear && (narrow || an.number), 'R-1.10');
+      t.wahr(`APD-149/S-77 decimal: ${name(sel)} ${value} bei ${ts} ohne Fokus – in der Seite, Zahl ganz zu sehen (${aus.px})`, aus.inside && (narrow && value === 100000 || aus.number), 'R-1.10');
+    }
+  }
+  await textGroesseSetzen(p, null);
   t.ist('APD-149/S-74 decimal: string – wie nach dem Verlassen, auch ohne Feld', await p.evaluate(() => { const d = document.querySelector('#bkProbe').__decimal, f = AD.createDecimal(null, { maximumFractionDigits: 1 });
     return [d.bkDcMoney.string(4850), d.bkDcKm.string(0), d.bkDcMoney.string(null), d.bkDcMoney.string(0.005), f.string(1234.56), f.string(0)]; }), ['4.850,00', '', '', '0,01', '1.234,6', '0,0'], R);
   await p.evaluate(() => document.activeElement?.blur());
