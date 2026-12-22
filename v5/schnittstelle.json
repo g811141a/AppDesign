@@ -12,6 +12,7 @@
   "createApplication",
   "createBackup",
   "createCommands",
+  "createDecimal",
   "createField",
   "createLongpress",
   "createNotice",

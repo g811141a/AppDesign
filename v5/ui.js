@@ -693,6 +693,108 @@ function createTextview(textarea, { text } = {}) {
   return bean;
 }
 
+/* ---------- AD-Bean decimal: Zahlenfeld (seit 5.19.0, APD-149 Stufe 4, R-5.1, R-5.6, R-5.8, R-1.13) ---------- */
+
+// Ein Feld für Zahlen mit Komma: Betrag (‚4.850,00 €‘) oder Kilometer (‚12,5 km‘). Bis 5.18.0 zwei eigene Lösungen im Reiselogbuch (bindMoney, fKmDay;
+// RLB-138, RLB-139, Prüfungen APD-142/T-41 bis T-50). ⓧ, Rückgängig und ‚Fertig‘ kommen aus der AD-Bean field.
+// Namen nach Vorbild (Zusammenarbeit 1): Foundation NumberFormatter.
+// Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
+//   createDecimal(element, { … }) – element: ein leerer Platz; steht schon ein Eingabefeld darin, nimmt die Bean dieses (setHtml behält so beim Neuaufbau das
+//     Feld mit dem Fokus, R-2.3); null: nur string(), ohne Feld (AD.createDecimal)
+//   maximumFractionDigits 2 · maximumIntegerDigits 9 · usesGroupingSeparator true · allowsZero true (false: 0 wird leer) · unit '' (steht rechts daneben) ·
+//   placeholder '' (leer = aus den Stellen, ‚0,00‘) · minimumWidth '' (Text, der mindestens passt) · id '' · label '' (Name für VoiceOver)
+//   d.value – Zahl oder null, lesen und setzen; setzen meldet nichts · d.element – das Eingabefeld (nur lesen)
+//   d.string(number) – Text wie nach dem Verlassen, ohne Einheit
+//   d.on('change', ({ value }) => …) – bei jeder gültigen Eingabe; on gibt eine Abmelde-Funktion zurück
+// Regeln des Tippens: Ziffern und ein Komma · ‚,5‘ wird ‚0,5‘, führende Nullen vor dem Cursor fallen weg, wenn eine Ziffer folgt · was über die Höchstzahl der Stellen
+// ginge, nimmt das Feld nicht an, es bleibt wie vorher · der Cursor bleibt an seiner Ziffer · eingefügter Text ohne Leerzeichen, ‚€‘ und ‚km‘ (normalize) ·
+// beim Verlassen kommen fehlende Nachkommastellen dazu.
+const decimalInputs = new WeakMap();   // Eingabefeld → Hörer der Bean abnehmen (nimmt eine neue Bean dasselbe Feld)
+function createDecimal(element, { maximumFractionDigits = 2, maximumIntegerDigits = 9, usesGroupingSeparator = true, allowsZero = true, unit = '', placeholder = '', minimumWidth = '',
+  id = '', label = '', value = null } = {}) {
+  const hoerer = { change: new Set() };
+  const group = int => usesGroupingSeparator ? int.replace(/\B(?=(\d{3})+$)/g, '.') : int;
+  const strip = text => text.replace(/\./g, '');   // unsere Tausenderpunkte
+  const string = n => {
+    if (n == null || n === '' || !Number.isFinite(Number(n)) || !allowsZero && !Number(n)) return '';
+    const f = 10 ** maximumFractionDigits, [i, d] = Math.abs(Math.round(Number(n) * f) / f).toFixed(maximumFractionDigits).split('.');
+    return (Number(n) < 0 && Number(i + '.' + (d || 0)) ? '-' : '') + group(i) + (d ? ',' + d : '');
+  };
+  // Eingefügter Text → Ziffern mit höchstens einem Komma, sonst null. Punkt und Komma da: das letzte Zeichen trennt die Nachkommastellen. Ein einzelner Punkt mit
+  // genau drei Ziffern dahinter (‚1.250‘) ist ein Tausenderpunkt, sonst ein Komma; dasselbe Zeichen mehrmals trennt Tausender.
+  const normalize = text => {
+    const s = text.replace(/\s|€|km/gi, ''), count = c => s.split(c).length - 1, comma = s.lastIndexOf(','), dot = s.lastIndexOf('.');
+    if (!/^[\d.,]+$/.test(s) || !/\d/.test(s)) return null;
+    let at = -1;
+    if (comma >= 0 && dot >= 0) at = Math.max(comma, dot);
+    else if (count(',') === 1) at = comma;
+    else if (count('.') === 1 && !/^[1-9]\d{0,2}\.\d{3}$/.test(s)) at = dot;
+    if (at < 0) return s.replace(/[.,]/g, '');
+    return count(s[at]) > 1 ? null : s.slice(0, at).replace(/[.,]/g, '') + ',' + s.slice(at + 1);
+  };
+  let input = null, last = '', number = null;   // last: der Text, wie ihn die Bean zuletzt gesetzt hat
+  const show = text => { last = input.value = text;
+    // Breite in Ziffern (Punkt und Komma zählen halb): der breitere aus Text und Mindestbreite, design.css rechnet den Platz für das ⓧ dazu
+    input.style.setProperty('--ad-decimal-digits', Math.max(...[text, minimumWidth, input.placeholder].map(t => t.replace(/[.,]/g, '').length + (t.match(/[.,]/g) || []).length / 2))); };
+  const bean = {
+    get value() { return number; },
+    set value(v) { const text = string(v); number = text ? Number(strip(text).replace(',', '.')) : null; if (input) show(text); },
+    get element() { return input; },
+    string,
+    on(name, fn) { const h = hoerer[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
+  };
+  if (element === null) { bean.value = value; return bean; }
+  if (!(element instanceof Element)) { console.error('decimal: element fehlt'); return bean; }
+  input = element.querySelector('input') || document.createElement('input');
+  decimalInputs.get(input)?.();
+  for (const [k, v] of Object.entries({ type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: placeholder || (maximumFractionDigits ? '0,' + '0'.repeat(maximumFractionDigits) : '0'), id, 'aria-label': label }))
+    if (v) input.setAttribute(k, v); else input.removeAttribute(k);
+  input.classList.add('ad-decimal-field');
+  element.classList.add('ad-decimal'); element.dataset.adBean = 'decimal';
+  [...element.childNodes].forEach(n => { if (n !== input) n.remove(); });
+  if (input.parentNode !== element) element.append(input);   // ein Feld mit Fokus nicht umhängen
+  if (unit) { const u = document.createElement('span'); u.className = 'ad-decimal-unit'; u.textContent = unit; element.append(u); }
+  const typed = () => {
+    // was wurde eingefügt? Der Cursor steht dahinter; davor und danach steht der alte Text
+    const now = input.value, caret = input.selectionStart ?? now.length;
+    let after = now.slice(caret), inserted, from = 0;
+    if (!last.endsWith(after)) after = '';
+    const to = now.length - after.length, room = Math.min(last.length - after.length, to);
+    while (from < room && last[from] === now[from]) from++;
+    inserted = now.slice(from, to);
+    const before = strip(last.slice(0, from)), rest = strip(after), end = last.length - after.length;
+    const reject = () => { show(last); if (document.activeElement === input) input.setSelectionRange(from, inserted ? end : from); };
+    let raw;
+    if (inserted.length > 1) {
+      if (/[.,]/.test(inserted) && /,/.test(before + rest)) return reject();
+      raw = normalize(before + inserted + rest);
+      if (raw === null) return reject();
+    } else {
+      if (inserted && !/[\d,]/.test(inserted)) return reject();
+      raw = before + inserted + rest;
+      if (raw.split(',').length > 2) return reject();
+    }
+    const [int0, dec] = raw.split(','), zeros = Math.min(raw.length - rest.length, int0.length - int0.replace(/^0+(?=\d)/, '').length), int = int0.slice(zeros);
+    const digits = t => strip(t).split(',')[0].replace(/^0+/, '').length;
+    if (digits(int) > Math.max(maximumIntegerDigits, inserted ? digits(last) : 0) || dec !== undefined && (!maximumFractionDigits || dec.length > maximumFractionDigits)) return reject();
+    const text = int || dec !== undefined ? group(int || '0') + (dec === undefined ? '' : ',' + dec) : '', changed = text !== last;
+    show(text);
+    number = text ? Number(strip(text).replace(',', '.')) : null;
+    if (number === 0 && !allowsZero) number = null;
+    // Cursor: rechts von ihm stehen gleich viele Ziffern wie vorher; an einem Tausenderpunkt davor (die Rücktaste löscht dann die Ziffer)
+    let pos = text.length;
+    for (let n = rest.length; n > 0 && pos > 0; pos--) if (text[pos - 1] !== '.') n--;
+    if (text[pos - 1] === '.') pos--;
+    if (document.activeElement === input) input.setSelectionRange(pos, pos);
+    if (changed) hoerer.change.forEach(fn => { try { fn({ value: number }); } catch (e) { console.error(e); } });
+  };
+  const leave = () => show(string(number));
+  input.addEventListener('input', typed); input.addEventListener('blur', leave);
+  decimalInputs.set(input, () => { input.removeEventListener('input', typed); input.removeEventListener('blur', leave); });
+  bean.value = value;
+  return bean;
+}
+
 /* ---------- Bedienungshilfen (seit 4.35.0, APD-43 Teil 1: R-1.8 VoiceOver, R-4.7 Hardware-Tastatur, R-5.3, R-3.4) ---------- */
 
 /* ---------- AD-Bean liveregion: Ansage (seit 5.12.0, APD-135/B-3.3 Schritt 3, R-1.8, R-1.13) ---------- */
@@ -5395,6 +5497,7 @@ return Object.seal({
   get createApplication() { return createApplication; }, set createApplication(v) { createApplication = v; },
   get createBackup() { return createBackup; }, set createBackup(v) { createBackup = v; },
   get createCommands() { return createCommands; }, set createCommands(v) { createCommands = v; },
+  get createDecimal() { return createDecimal; }, set createDecimal(v) { createDecimal = v; },
   get createField() { return createField; }, set createField(v) { createField = v; },
   get createLongpress() { return createLongpress; }, set createLongpress(v) { createLongpress = v; },
   get createNotice() { return createNotice; }, set createNotice(v) { createNotice = v; },

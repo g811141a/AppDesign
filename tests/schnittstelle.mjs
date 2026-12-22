@@ -223,9 +223,12 @@ export const ALTE_KLASSEN = { beruehrt: 'highlighted', 'beruehrt-aus': 'highligh
   // auch anderswo
   'ohne-glas': 'ad-appearance-reduced-transparency', cap: 'ad-segmentedcontrol', weiter: 'ad-segmentedcontrol-row', pf: 'ad-segmentedcontrol-arrow',
   // seit 5.18.0 (APD-136/Y-29, AD-Bean field)
-  fclear: 'ad-field-clear', mitx: 'ad-field-clearable', rueck: 'undo' };   // .invalid (jetzt .ad-field-invalid) fehlt hier: das Wort steht auch in Adressen (example.invalid)
+  fclear: 'ad-field-clear', mitx: 'ad-field-clearable', rueck: 'undo',
+  // seit 5.19.0 (APD-149/S-82, AD-Beans decimal und datepicker)
+  'zahl-schmal': 'ad-decimal-field', 'zahl-einheit': 'ad-decimal', datebox: 'ad-datepicker' };   // .invalid (jetzt .ad-field-invalid) fehlt hier: das Wort steht auch in Adressen (example.invalid)
 // seit wann die neue Klasse gilt und welcher Testfall sie verlangt (fehlt: 5.12.0, APD-135/T-14)
 const ALTE_KLASSEN_SEIT = { 'ohne-glas': ['5.13.0', 'APD-135/T-45'], cap: ['5.13.0', 'APD-135/T-45'], weiter: ['5.13.0', 'APD-135/T-45'], pf: ['5.13.0', 'APD-135/T-45'],
+  'zahl-schmal': ['5.19.0', 'APD-149/S-82'], 'zahl-einheit': ['5.19.0', 'APD-149/S-82'], datebox: ['5.19.0', 'APD-149/S-82'],
   fclear: ['5.18.0', 'APD-136/Y-29'], mitx: ['5.18.0', 'APD-136/Y-29'], rueck: ['5.18.0', 'APD-136/Y-29'] };
 // Meldungen ‚R-1.14 APD-135/T-14 <name> Z. <n>: alte Klasse .<alt> (Selektor, class, classList) – heißt seit 5.12.0 .<neu>‘. Gesucht wird ohne Kommentare (dort
 // beschreiben die alten Namen den Wechsel): Selektor – .<alt> in CSS (Datei .css bzw. <style>), in einer Zeichenkette des Codes oder nicht hinter einem Namen
