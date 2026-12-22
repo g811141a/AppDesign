@@ -616,6 +616,7 @@ dialog form { display: flex; flex-direction: column; max-height: var(--dlg-max, 
    Sie steht beim Rollen unter der Kopfzeile fest (Seitenfarbe darunter, der Inhalt läuft darunter durch), x auf derselben Mitte wie die Schaltfläche (P-120/F-4).
    Passt nicht alles in eine Zeile (große Schrift), bricht sie um statt hinauszuragen (R-6.3); am iPhone steht die Schaltfläche unter dem Text, bündig mit ihm. */
 .ad-notice.bar { position: sticky; top: 0; z-index: 3; background: var(--bg); padding-bottom: 12px; text-align: left; }
+html.ts-ax .ad-notice.bar { position: static; }   /* ab AX1 ist die Leiste höher als der Bildschirm: fest stehend verdeckte sie den Inhalt, ihre Schaltflächen wären nicht zu erreichen */
 .ad-notice-content { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; background: #fff7ea; border: 1px solid #f3d7a6; border-radius: 16px; padding: 12px 14px; margin: 0; }
 :root.ad-appearance-dark .ad-notice-content { background: #2b2112; border-color: #5e4519; }
 .ad-notice-icon { color: var(--warn); display: inline-flex; flex: none; }
