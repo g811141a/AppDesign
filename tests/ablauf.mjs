@@ -3435,7 +3435,7 @@ export async function checkHinweisBreite(p, { where = '' } = {}) {
 }
 
 // R-2.5 (seit 4.47.0, APD-101; Testfall-Liste arbeit/APD-101 Testfall-Liste.md L-1 bis L-10): gekürzter Titel – ein mit ‚…‘ gekürzter Titel
-// (sel: .dlg-head h3, .nb-title oder .pnav-title) zeigt beim langen Drücken den ganzen Titel in einer Sprechblase (.titel-blase) direkt unter
+// (sel: .dlg-head h3, .nb-title oder .pnav-title) zeigt beim langen Drücken den ganzen Titel in einer Sprechblase (.ad-expansiontooltip) direkt unter
 // seiner Kopfzeile: genau der Text des Titels, nicht gekürzt, ganz auf dem Bildschirm (R-4.5), über keiner Schaltfläche der Leiste, Pfeil zur
 // Titelmitte, Schrift wie der Titel; sie bleibt nach dem Loslassen stehen. Kurzes Antippen, Wandern des Fingers (mehr als 10 px) und
 // Rollen während des Drückens zeigen nichts (R-3.5). daneben: Schaltflächen, deren Tipp nur die Blase schließen darf (Fenster bleibt offen,
@@ -3445,7 +3445,7 @@ export async function titelLang(p, sel, ms = 750) {
   const bx = await p.locator(sel).boundingBox();
   await p.mouse.move(bx.x + bx.width / 2, bx.y + bx.height / 2); await p.mouse.down(); await wait(p, ms); await p.mouse.up(); await wait(p, 200);
 }
-export const titelBlaseOffen = p => p.evaluate(() => !!document.querySelector('.titel-blase'));
+export const titelBlaseOffen = p => p.evaluate(() => !!document.querySelector('.ad-expansiontooltip'));
 export async function checkTitelBlase(p, { sel, daneben = [], rollen = null, esc = true, where = '' } = {}) {
   const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-2.5 ${t}`);
   const info = await p.evaluate(sel => { const t = document.querySelector(sel); if (!t || !t.getClientRects().length) return null;
@@ -3474,18 +3474,18 @@ export async function checkTitelBlase(p, { sel, daneben = [], rollen = null, esc
         else if (i === 3) { const f = t.closest('dialog')?.querySelector('.dlg-body') || document.querySelector('#app > .rolle') || document.scrollingElement;
           f.dispatchEvent(new Event('scroll')); } }
       await warte(700);
-      const o = !!document.querySelector('.titel-blase');
+      const o = !!document.querySelector('.ad-expansiontooltip');
       ev('pointerup', art === 'wandert' ? 32 : 0);
       return o;
     }, { sel, art });
     if (r) E(`L-7 ${art === 'wandert' ? 'der Finger wandert 32 px' : 'der Inhalt rollt'} beim Drücken, trotzdem zeigt sich die Sprechblase (R-3.5)`);
-    await p.evaluate(() => document.querySelector('.titel-blase')?.remove());
+    await p.evaluate(() => document.querySelector('.ad-expansiontooltip')?.remove());
   }
   // L-1 bis L-4: langes Drücken zeigt den ganzen Titel darunter
   const zeige = async () => { await titelLang(p, sel); return offen(); };
   if (!await zeige()) { E(`L-1 langes Drücken auf den gekürzten Titel ‚${info.text}‘ zeigt keine Sprechblase (oder sie bleibt nach dem Loslassen nicht stehen)`); return { gekuerzt: true, errors }; }
   const m = await p.evaluate(sel => {
-    const t = document.querySelector(sel), b = document.querySelector('.titel-blase'), r = b.getBoundingClientRect(), tr = t.getBoundingClientRect();
+    const t = document.querySelector(sel), b = document.querySelector('.ad-expansiontooltip'), r = b.getBoundingClientRect(), tr = t.getBoundingClientRect();
     const kopf = t.closest('.dlg-head') || t.closest('#bar, .nb, .pnav');
     const knoepfe = [...kopf.querySelectorAll('button')].map(k => k.getBoundingClientRect()).filter(k => k.width && k.height);
     const ueber = knoepfe.some(k => k.left < r.right - 1 && k.right > r.left + 1 && k.top < r.bottom - 1 && k.bottom > r.top + 1);
@@ -3531,7 +3531,7 @@ export async function checkTitelBlase(p, { sel, daneben = [], rollen = null, esc
     if (await offen()) E('L-10 Esc schließt die Sprechblase nicht (R-4.7)');
     if (await fenster() !== vorher) E('L-10 Esc schließt mit der Sprechblase auch das Fenster');
   }
-  await p.evaluate(() => document.querySelector('.titel-blase')?.remove());
+  await p.evaluate(() => document.querySelector('.ad-expansiontooltip')?.remove());
   return { gekuerzt: true, errors };
 }
 
@@ -3883,7 +3883,7 @@ export async function checkTitelOben(p, { titel, rolle: rsel, still = [], ruhig 
   const y5 = (await lage()).y;
   await titelLang(p, titel); await wait(p, 300);
   if ((await lage()).y !== y5) E(`H-5 langes Drücken auf den Titel rollt (${y5} → ${(await lage()).y} px)`);
-  await p.evaluate(() => document.querySelector('.titel-blase')?.remove());
+  await p.evaluate(() => document.querySelector('.ad-expansiontooltip')?.remove());
   // H-6: ein Tipp (pointerdown) in den Inhalt während des Rollens hält es an
   if (!ruhig) {
     await setze(v0.max); await wait(p, 100);

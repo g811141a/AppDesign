@@ -469,16 +469,16 @@ html.ts-ax .pop .btns, html.ts-ax .pop .tiles { flex-direction: column; }
 .layer.schleier { background: rgba(0,0,0,.2); }
 .layer.schleier.mit-loch { background: none; overflow: hidden; }
 .schleier-loch { position: fixed; border-radius: 22px; box-shadow: 0 0 0 200vmax rgba(0,0,0,.2); pointer-events: none; }
-/* R-2.5 (seit 4.47.0, APD-101): gekürzter Titel – Sprechblase mit dem ganzen Titel direkt unter der Kopfzeile, Pfeil zur Titelmitte
+/* R-2.5 (seit 4.47.0, APD-101): gekürzter Titel (seit 5.20.0 AD-Bean expansiontooltip) – Sprechblase mit dem ganzen Titel direkt unter der Kopfzeile, Pfeil zur Titelmitte
    (--pfeil), Schrift wie der Titel (setzt ui.js), bricht um; mindestens so breit wie eine Abfrage (.pop), nie breiter als der Bildschirm */
-.titel-blase { position: fixed; z-index: 31; box-sizing: border-box; width: max-content;
+.ad-expansiontooltip { position: fixed; z-index: 31; box-sizing: border-box; width: max-content;
   min-width: min(max(320px, calc(320px * var(--f-body))), calc(100vw - 24px - var(--safe-left) - var(--safe-right)));
   max-width: calc(100vw - 24px - var(--safe-left) - var(--safe-right)); padding: 10px 16px; text-align: center; white-space: normal;
   overflow-wrap: anywhere; color: var(--ink); background: var(--card); border-radius: 14px; border: .5px solid var(--btn-rim);
   box-shadow: var(--float); pointer-events: none; -webkit-user-select: none; user-select: none; }
-.titel-blase::before { content: ''; position: absolute; top: -7px; left: calc(var(--pfeil, 50%) - 7px); width: 14px; height: 14px;
+.ad-expansiontooltip::before { content: ''; position: absolute; top: -7px; left: calc(var(--pfeil, 50%) - 7px); width: 14px; height: 14px;
   background: inherit; border-left: .5px solid var(--btn-rim); border-top: .5px solid var(--btn-rim); transform: rotate(45deg); border-top-left-radius: 3px; }
-:root.ad-appearance-dark .titel-blase { background: #2c2c2e; }
+:root.ad-appearance-dark .ad-expansiontooltip { background: #2c2c2e; }
 /* langes Drücken auf den Titel: ohne Textauswahl, Lupe und Safari-Menü (wie .menu .note.halten) */
 :is(.dlg-head h3, .nb-title, .pnav-title) { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 /* R-3.6 (seit 4.48.0, APD-105 Variante C; seit 4.67.2 P-118/F-1 Variante B, Muster arbeit/0147 P-118 Muster.html): Berühren – jede

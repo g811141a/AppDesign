@@ -96,7 +96,7 @@ messung: {
 },
 'titel-blase': {
   keineBlase: fall('Titel-Blase', 'langes Drücken auf den gekürzten Titel zeigt keine Sprechblase',
-    [['    zeigeTitelBlase(t);\n  }, 600) };', '  }, 600) };']], /R-2\.5 .*(keine Sprechblase|Sprechblase fehlt|ohne Sprechblase)/),
+    [['      show(t);\n    }, 600) };', '    }, 600) };']], /R-2\.5 .*(keine Sprechblase|Sprechblase fehlt|ohne Sprechblase)/),
 },
 'titel-oben': {
   hoererWindow: fall('Titel antippen', 'Hörer von ‚Titel antippen‘ am window statt am document (Safari schickt den Klick nicht)',
@@ -580,7 +580,7 @@ export async function ablaufTitelBlase(t, b) {
       await titelLang(p, FTITEL);
       t.wahr('L-11 vor dem Drehen ist die Sprechblase offen', await titelBlaseOffen(p), 'R-2.5');
       await t.schritt(p, 'L-11 drehen (hoch → quer → hoch)', async () => {
-        await p.setViewportSize({ width: 852, height: 393 }); await warteBis(p, `innerWidth === 852 && !document.querySelector('.titel-blase') && ${RUHE}`, { max: 3000 });
+        await p.setViewportSize({ width: 852, height: 393 }); await warteBis(p, `innerWidth === 852 && !document.querySelector('.ad-expansiontooltip') && ${RUHE}`, { max: 3000 });
         t.wahr('L-11 Drehen schließt die Sprechblase', !await titelBlaseOffen(p), 'R-2.5');
         await p.evaluate(() => { window.__gedreht = 0; }); await p.setViewportSize({ width: 393, height: 852 }); await bis(p, `innerWidth === 393 && ${RUHE} && (window.__gedreht = (window.__gedreht || 0) + 1) > 3`, 'zurückgedreht');
       });
@@ -604,7 +604,7 @@ export async function ablaufTitelBlase(t, b) {
       await vorlageStart(p, daten('b'));
       await pruefe(p, 'L-4 Kopfzeile, Titel mit 80 Zeichen', { sel: KOPF, esc: false }, true);
       await titelLang(p, KOPF);
-      const z = await p.evaluate(() => { const e = document.querySelector('.titel-blase'); return e ? Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)) : 0; });
+      const z = await p.evaluate(() => { const e = document.querySelector('.ad-expansiontooltip'); return e ? Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)) : 0; });
       t.wahr(`L-4 der lange Titel steht mehrzeilig in der Sprechblase (${z} Zeilen)`, z >= 2, 'R-2.5');
       await p.keyboard.press('Escape');
       await p.evaluate(() => openItemDialog(getItem('b'))); await fensterAuf(p); await langerTitel(p, `: ${LANG}`);

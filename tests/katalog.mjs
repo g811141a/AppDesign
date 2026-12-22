@@ -41,6 +41,8 @@
 //   APD-149/S-98 (seit 5.19.0, APD-149 Stufe 5; Bau-Vorlage ‚APD-149 Stufe 5 0061‘): AD-Bean notice als Hinweisleiste (style 'bar') unter ‚Ausprobieren‘, iPad quer und
 //        iPhone hoch, hell und dunkel, Text 17, 33 und 53, mit und ohne x – Farben und Maße des Hinweises ‚gesperrt‘, Text links, nichts ragt hinaus, iPhone: Schaltfläche unter dem
 //        Text und bündig mit ihm; action und close im Protokoll, nach close ist die Leiste weg; danach wieder der Kasten (mittig). Gegenprobe leiste
+//   APD-136/Y-42 (seit 5.20.0, APD-136 Paket 4; Bau-Vorlage ‚APD-136 Paket 4 0061‘): AD-Bean expansiontooltip unter ‚Ausprobieren‘, iPad quer und iPhone hoch – langer Titel im
+//        Fenster: checkTitelBlase und current (Titel, nach dem nächsten Tippen null); kurzer Titel: nichts
 //   APD-136/Y-7 (arbeit/APD-136 0060 Testfall-Liste.md): die Liste der AD-Beans steht still (AD-Bean scrollanchor, R-8.1) – die letzte Bean geöffnet: ihre Kachel ist ganz im Bild;
 //        eine andere gewählt: die Liste bleibt stehen; iPad quer → hoch → quer (Safari-Modell festNachResize): oben dieselbe Kachel; iPhone: nach ‚Zurück‘ steht die
 //        Startliste, wo sie stand
@@ -56,7 +58,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { pruefung, warteBis } from './pruefe.mjs';
 import { createCheck, checkGlas } from './hig.mjs';
 import { safariHalten, festNachResize } from './safari.mjs';
-import { checkBeruehren, checkLangDruecken, checkAnheben, checkKapsel, wischKlick, ansage, finger } from './ablauf.mjs';
+import { checkBeruehren, checkLangDruecken, checkAnheben, checkKapsel, wischKlick, ansage, finger, checkTitelBlase, titelLang } from './ablauf.mjs';
 import { arbeitsOrdner } from './version.mjs';
 import { presentation } from './presentation.mjs';
 
@@ -519,6 +521,27 @@ async function noticeAusprobieren(t, p, phone) {
     ['center', false, 'static', false]);
 }
 
+// APD-136/Y-42 (seit 5.20.0): ‚Ausprobieren‘ der AD-Bean expansiontooltip (katalog/expansiontooltip.js: #bkExLang, #bkExKurz)
+async function expansiontooltipAusprobieren(t, p) {
+  const E = (was, ist, soll) => t.ist(`APD-136/Y-42 expansiontooltip: ${was}`, ist, soll, 'R-2.5');
+  const current = () => p.evaluate(() => AD.expansiontooltip.current?.textContent.trim() ?? null);
+  const auf = id => t.schritt(p, `expansiontooltip: Fenster ${id} öffnen (APD-136/Y-42)`, async () => { await p.click(id); await warteBis(p, `!!document.querySelector('#dlg[open]')`, { max: 4000 }); await p.waitForTimeout(700); });
+  const zu = async () => { await p.click('#dlgX'); await warteBis(p, `!document.querySelector('#dlg[open]') && ${NAV_FERTIG}`, { max: 4000 }); await p.waitForTimeout(200); };
+  await auf('#bkExLang');
+  const titel = await p.evaluate(() => document.querySelector('#dlg .dlg-head h3').textContent.trim());
+  E('current vor dem Drücken', await current(), null);
+  const r = await checkTitelBlase(p, { sel: '#dlg .dlg-head h3', where: 'APD-136/Y-42 expansiontooltip' });
+  t.liste(r.errors); E('der lange Titel ist gekürzt', r.gekuerzt, true);
+  await titelLang(p, '#dlg .dlg-head h3');
+  E('current nach langem Drücken, auch im Protokoll', [await current(), (await logLines(p))[0]?.includes(titel) ?? false], [titel, true]);
+  await p.mouse.click(await p.evaluate(() => innerWidth / 2), await p.evaluate(() => { const b = document.querySelector('#dlg .dlg-body').getBoundingClientRect(); return b.bottom - 8; })); await p.waitForTimeout(250);
+  E('nach dem nächsten Tippen: current null, das Fenster bleibt', [await current(), await p.evaluate(() => AD.dlg.open)], [null, true]);
+  await zu(); await auf('#bkExKurz');
+  await titelLang(p, '#dlg .dlg-head h3');
+  E('ganz sichtbarer Titel: langes Drücken zeigt nichts', await current(), null);
+  await zu();
+}
+
 const QUICKLOOK = {   // Lage der Seite: Fenster, Meldung, Quelle, Titel, Druckbereich, Protokoll
   state: p => p.evaluate(() => { const d = document.querySelector('#dlg[open]'), m = document.querySelector('#msg[open]'), a = document.getElementById('printout');
     return { preview: !!d?.querySelector('.ad-quicklook'), msg: m ? { title: m.querySelector('h3')?.textContent || '', text: m.querySelector('.ad-alert-message')?.innerText.trim() || '', reminder: !!m.querySelector('#reminder') } : null,
@@ -814,6 +837,9 @@ export async function katalog(pw, { out, teil = '' } = {}) {
       // seit 5.19.0 (APD-149/S-98): die Hinweisleiste, iPad quer und iPhone hoch
       if (kennung === 'notice' && ['iPad quer', 'iPhone hoch'].includes(ansicht))
         await noticeAusprobieren(t, p, phone).catch(e => t.fehler('R-3.10', `APD-149/S-98 notice: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+      // seit 5.20.0 (APD-136 Paket 4)
+      if (kennung === 'expansiontooltip' && ['iPad quer', 'iPhone hoch'].includes(ansicht))
+        await expansiontooltipAusprobieren(t, p).catch(e => t.fehler('R-2.5', `APD-136/Y-42 expansiontooltip: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
       // seit 5.17.0 (APD-149/S-35 bis APD-149/S-43): iPad quer und iPhone hoch, iPhone quer nur APD-149/S-36
       if (kennung === 'quicklook' && ansicht !== 'iPad hoch') {
         await quicklookAusprobieren(t, p, ansicht).catch(e => t.fehler('R-6.4', `APD-149/S-35 bis APD-149/S-43 quicklook: Ablauf bricht ab – ${e.message.split('\n')[0]}`));

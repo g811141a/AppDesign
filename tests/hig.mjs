@@ -211,7 +211,7 @@ export function masseStile() {
     if (Math.abs(a - 0.75) > 0.011) R('R-3.9', `APD-62/L-1 ‚${n}‘ Grundfarbe ${Math.round(a * 100)} % deckend statt 75 %`);
     if (cs(e).boxShadow === 'none') R('R-3.9', `APD-62/L-1 ‚${n}‘ ohne Schatten`);
   });
-  document.querySelectorAll('button, input, dialog, .pop, .nb, .ad-searchfield, .pnav, .bbar, .ad-segmentedcontrol, .grp, .ad-searchfield-navigator, #side, .side-head, .dlg-head, .titel-blase').forEach(e => {
+  document.querySelectorAll('button, input, dialog, .pop, .nb, .ad-searchfield, .pnav, .bbar, .ad-segmentedcontrol, .grp, .ad-searchfield-navigator, #side, .side-head, .dlg-head, .ad-expansiontooltip').forEach(e => {
     if (!visG(e) || e.matches(GLAS) || e.closest('.zu-geist')) return;
     if (filt(e) !== 'none') R('R-3.9', `APD-62/L-7 ‚${nameG(e)}‘ aus Glas – Leisten, Fenster, Sprechblasen und übrige Schaltflächen bleiben deckend`);
   });
