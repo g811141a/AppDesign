@@ -79,6 +79,8 @@
 // Die Liste ↔ katalog/ (Z-1, Gegenprobe Z-5) prüft checkBeans (doku.mjs, checkKatalog).
 // Seit 5.0.0 (APD-149) mit Teilen: teil 'presentation' prüft die AD-Beans presentation und commands an ihrer Vorführung im Katalog (tests/presentation.mjs,
 // APD-149/S-1 bis S-18, L-1 bis L-4); ohne Teil der Katalog wie bisher.
+// Seit 5.20.0 (APD-136 Paket 3): der Katalog nach Gerät geteilt – teil 'iPad' bzw. 'iPhone' nur diese Ansichten, ohne Teil alle; mit allen Beans lief er in die
+// Zeitgrenze von 10:00 (Chromium 9:52, WebKit 10:00).
 // Einbinden in der App (tests/bean-katalog.mjs):  import { katalog } from '../../AppDesign/fassung/X.Y.Z/tests/katalog.mjs';
 //                                                 await katalog(pw, { out: new URL('out/', import.meta.url), teil: process.env.PRUEF_TEIL });
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -1355,7 +1357,7 @@ async function listeStehtStill(t, b, ansicht, url) {
 
 export async function katalog(pw, { out, teil = '' } = {}) {
   if (teil === 'presentation') return presentation(pw, { out });
-  if (teil) { console.log(`✗ R-1.13 bean-katalog: unbekannter Teil ‚${teil}‘ (presentation oder ohne)`); process.exit(1); }
+  if (teil && !['iPad', 'iPhone'].includes(teil)) { console.log(`✗ R-1.13 bean-katalog: unbekannter Teil ‚${teil}‘ (iPad, iPhone, presentation oder ohne)`); process.exit(1); }
   const t = pruefung('bean-katalog', pw, { hig: createCheck({ skipTargets: ['.dlg-body.ad-quicklook a'] }), out });
   const url = new URL('katalog/index.html', ORDNER).href;
   // Gegenprobe APD-135/T-9 (seit 5.12.0): vN/ui.js mit eingeschleustem Fehler; eine Stelle, die nicht genau einmal vorkommt, ist ein Fehler
@@ -1366,7 +1368,7 @@ export async function katalog(pw, { out, teil = '' } = {}) {
     return text; })();
   const ver = readFileSync(new URL(`${V}/ui.js`, ORDNER), 'utf8').match(/const AD_VERSION = '([\d.]+)'/)?.[1];
   const b = await t.browser();
-  for (const ansicht of gp ? [gp.ansicht || 'iPad quer'] : ['iPad quer', 'iPad hoch', 'iPhone hoch', 'iPhone quer']) {
+  for (const ansicht of gp ? [gp.ansicht || 'iPad quer'] : ['iPad quer', 'iPad hoch', 'iPhone hoch', 'iPhone quer'].filter(a => a.startsWith(teil))) {
     const phone = ansicht.startsWith('iPhone');
     const p = await t.seite(b, ansicht);
     if (ersetzt) await p.route(new RegExp(`/${V}/ui\\.js(\\?.*)?$`), r => r.fulfill({ body: ersetzt, contentType: 'text/javascript' }));
@@ -1499,6 +1501,6 @@ export async function katalog(pw, { out, teil = '' } = {}) {
     }
     await p.close();
   }
-  if (!gp) for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch']) await listeStehtStill(t, b, ansicht, url);   // APD-136/Y-7
+  if (!gp) for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch'].filter(a => a.startsWith(teil))) await listeStehtStill(t, b, ansicht, url);   // APD-136/Y-7
   await t.ende(b);
 }
