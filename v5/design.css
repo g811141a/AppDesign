@@ -1,4 +1,4 @@
-/* AppDesign 5.18.0 · design.css – gemeinsame Gestaltung der iPad-Web-Apps von g811141a (Apple-like)
+/* AppDesign 5.19.0 · design.css – gemeinsame Gestaltung der iPad-Web-Apps von g811141a (Apple-like)
    Einbinden im <head> vor dem eigenen <style> der App:  <link rel="stylesheet" href="../AppDesign/fassung/X.Y.Z/design.css"> (feste Fassung, R-10.3)
    Farben als Variablen auf :root, Dunkelmodus über die Klasse ad-appearance-dark an <html> (setzt die AD-Bean appearance, seit 5.13.0; bis 5.12.1 data-theme="dark").
    Komponenten: Schaltflächen, Suchfeld, Kapsel, Eingabefelder, Datumsfelder, Kopfzeile, Seitenleiste,
@@ -6,7 +6,7 @@
    Options-Kapsel; seit 4.1.0 iPhone-Ansicht (html.phone: Seitenkopf, großer Titel, Liste, Kasten, untere Leiste). Regeln dazu: README - Designrichtlinie allgemein.md */
 /* Farben im Apple-Look: Hintergrund Hellgrau, Kästen weiß ohne Rand, schwebende Schaltflächen */
 :root {
-  --ad-version: "5.18.0";   /* R-10.3: Version der Bausteine, die App prüft sie beim Start */
+  --ad-version: "5.19.0";   /* R-10.3: Version der Bausteine, die App prüft sie beim Start */
   --bg: #f2f2f7;
   --card: #ffffff;
   --ink: #1c1c1e;
@@ -623,6 +623,14 @@ html.ts-ax .ad-notice.bar { position: static; }   /* ab AX1 ist die Leiste höhe
 .ad-notice.bar .ad-notice-buttons button { max-width: 100%; overflow-wrap: anywhere; }
 .ad-notice-close { flex: none; margin-left: auto; }
 .ad-notice-close svg { width: calc(20px * var(--fb)); height: calc(20px * var(--fb)); }   /* wächst wie die runde Schaltfläche, sonst ragt das x bei AX5 über sie hinaus */
+/* iPad mit schmalem Inhalt (unter 700 px, R-6.6; seit 5.19.0, APD-149/S-67): die Leiste ist wie am iPhone, die Schaltfläche steht unter dem Text, bündig mit ihm */
+.ad-notice.bar { container-type: inline-size; }
+@container (max-width: 667px) {
+  .ad-notice-content { align-items: flex-start; }
+  .ad-notice-text { flex: 1 1 calc(100% - 38px); }
+  .ad-notice.bar .ad-notice-buttons { margin-left: 38px; max-width: calc(100% - 38px); }
+  .ad-notice-close { align-self: center; }
+}
 html.phone .ad-notice-content { align-items: flex-start; }
 html.phone .ad-notice-text { flex: 1 1 calc(100% - 38px); }
 html.phone .ad-notice.bar .ad-notice-buttons { margin-left: 38px; max-width: calc(100% - 38px); }
