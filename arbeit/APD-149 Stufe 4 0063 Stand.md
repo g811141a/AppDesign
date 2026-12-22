@@ -17,7 +17,8 @@
 | Gegenproben `katalog:rollenVergessen`, `katalog:cursorEnde`, `katalog:utcTag` | rot, wie verlangt | nicht gelaufen |
 | APD-149/S-75 gegen den Stand davor | rot, wie verlangt | nicht gelaufen |
 | APD-149/S-82 gegen den Stand davor | rot, wie verlangt | läuft nur einmal |
-| `ablauf-gesamt`, `ablauf-einstellen`, `ablauf-abgleich`, `ablauf-suche-tabelle` | grün | grün |
+| `ablauf-gesamt`, `ablauf-einstellen`, `ablauf-abgleich`, `ablauf-suche-tabelle`, `ablauf-preis-km`, `backup-regeln` | grün | grün |
+| `ablauf-feld-cursor`, `ablauf-feld-rollen`, `ablauf-feld-tastatur` (APD-149/S-85) | grün | grün |
 
 Der volle Prüflauf steht noch aus.
 
