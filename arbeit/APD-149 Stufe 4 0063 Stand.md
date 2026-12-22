@@ -19,8 +19,9 @@
 | APD-149/S-82 gegen den Stand davor | rot, wie verlangt | läuft nur einmal |
 | `ablauf-gesamt`, `ablauf-einstellen`, `ablauf-abgleich`, `ablauf-suche-tabelle`, `ablauf-preis-km`, `backup-regeln` | grün | grün |
 | `ablauf-feld-cursor`, `ablauf-feld-rollen`, `ablauf-feld-tastatur` (APD-149/S-85) | grün | grün |
+| Voller Prüflauf in der Wegwerfkopie, mit dem freigegebenen Wortlaut | 101 von 102 Läufen grün | 101 von 102 Läufen grün |
 
-Der volle Prüflauf steht noch aus.
+Rot ist im vollen Prüflauf in beiden Browsern nur `bean-katalog`, und dort nur `quicklook`, mit denselben Meldungen wie im Ausgangsstand (`arbeit/APD-136 field 0063 Stand.md`).
 
 ## Auffällig
 
