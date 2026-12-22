@@ -44,6 +44,9 @@ und Datum setzt die Hauptsitzung beim Vorbereiten.
 
 - **Seitenleiste bleibt gleich breit (AppDesign APD-156):** Öffnest du ‚Zuletzt gelöscht‘ und hat die Hauptliste einen langen Titel, wurde die Seitenleiste schmaler und der Inhalt sprang. Jetzt bleiben
   beide gleich breit. Prüfung `ablauf-zuletzt-geloescht` APD-149/S-54 bis APD-149/S-56.
+- **Vorschau am iPad hoch lesbar (AppDesign APD-156, R-6.3):** Neben der breiten Seitenleiste zerrissen Wörter in der Vorschau oder ragten über ihre Zelle. Ist der Inhalt schmaler als 700 px,
+  behält die Vorschau eines gelöschten oder gesperrten Reiselogbuchs jetzt 960 px und du wischst sie seitlich, wie am iPhone. Bei gesperrten war der Fehler schon in 3.74.0. Prüfung
+  `ablauf-zuletzt-geloescht` APD-149/S-67. Der Hinweis ‚gesperrt‘ bricht dort um, das x stand halb außerhalb des Bildschirms (auch schon in 3.74.0).
 - **Seitenleiste auch ohne Reiselogbuch aus- und einblenden** (AppDesign APD-149/S-50, APD-149/S-64, Prüfung `ablauf-leer`).
 - **Ergebnis des Abgleichs geht nicht mehr verloren:** Gehst du zurück, solange ein Hinweis offen ist, bleibt der wartende stehen und erscheint danach (AppDesign APD-136/Y-21, Prüfung
   `ablauf-backup-kachel`).
@@ -53,6 +56,7 @@ und Datum setzt die Hauptsitzung beim Vorbereiten.
   rund 115 Zeilen kürzer. Fenster schmaler ziehen und zurück prüft jetzt `ablauf-iphone` (APD-149/S-65).
 
 **Bitte am Gerät ansehen (Usertest, neue P-Nummer):** iPhone: zurückwischen, einmal ganz und einmal abgebrochen. iPad: ‚Zuletzt gelöscht‘ öffnen und zurück, die Seitenleiste bleibt gleich breit;
+iPad hoch: Vorschau eines gelöschten und eines gesperrten Reiselogbuchs neben der Seitenleiste, sie lässt sich seitlich wischen;
 Seitenleiste mit dem Finger hereinholen und wegschieben; mit offener Liste drehen. Das Wischgefühl prüft keine Automatik.
 APD-155/T-8: iPhone, App auf dem Home-Bildschirm, mit dem Daumen vom Rand der Vorschau wischen – zurück, ohne dass die Vorschau vorher ruckt.
 

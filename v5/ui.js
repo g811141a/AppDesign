@@ -3647,7 +3647,7 @@ function navLoslassen(e, abbruch) {
 // Am Rand über seitlich rollendem Inhalt (edge, APD-155) reicht das nicht: Der Browser rollt ihn schon vor den 10 px und nimmt den Finger. Dort hält das erste
 // touchmove, das nach rechts geht, ihn auf; senkrecht und nach links rollt er wie bisher.
 window.addEventListener('touchmove', e => {
-  const z = navZug, f = e.touches[0];
+  const z = navZug, f = e.touches?.[0];
   if (z?.edge && !z.aktiv && !z.held && f) z.held = f.clientX - z.x0 > Math.abs(f.clientY - z.y0);
   if ((z?.aktiv || z?.held) && e.cancelable) e.preventDefault();
 }, { capture: true, passive: false });
