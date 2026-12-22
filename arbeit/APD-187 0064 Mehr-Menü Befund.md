@@ -3,6 +3,10 @@
 Sitzung AppDesign 0064 · 22.12.2026 · **nichts gebaut** · gemessen am Reiselogbuch (Stand 5.19.0) in Chromium, nicht am Gerät
 Bild: `arbeit/APD-187 0064 Mehr-Menü.png`
 
+> **Überholt durch die Messung am iPad** (`arbeit/APD-188 0064 Messung am Gerät.md`, Abschnitt ‚Ergebnis der Messung‘): Die Tabelle und das erste Bild galten nur für Antippen ohne
+> Dauer. Am iPad steht das Menü 1 bis 3,5 px **unter** der Leiste, dort blitzt die Seite durch. Neues Bild: `arbeit/APD-187 0064 Mehr-Menü wie am iPad.png`. B und C entfallen als
+> Vorschlag (Menü ist beim Nutzer schon deckend), neu ist D: immer 8 px unter der Schaltfläche in Ruhegröße; am iPhone quer bleibt dabei ein Streifen von 5 px (heute 9 px).
+
 ## Wunsch (Nutzer, im Chat)
 
 - Das Mehr-Menü geht knapp unter der Schaltfläche auf, ohne dass oben die Seite durchscheint. Die Schaltflächen bleiben voll sichtbar.

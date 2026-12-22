@@ -43,3 +43,25 @@ Der Messmodus der App zeichnet die Lage eines Menüs heute nicht auf. Ein Bildsc
 3. **Abgleich mit dem Gerät:** Die Maße aus deinem Foto werden zum Sollwert einer Prüfung. Weicht die Nachbildung ab, wird sie rot.
 4. **Bilder für dich:** immer in der Größe deines Geräts, mit Statusleiste, in WebKit und mit der Fassung, die du hast. Gemessen wird erst nach dem Ende der Bewegung:
    Einmal habe ich mitten im Aufwachsen des Menüs gemessen und 48,8 statt 72 px erhalten.
+
+## Ergebnis der Messung (zwei Bildschirmfotos des Nutzers, 22.12.2026, iPad quer, Reiselogbuch 3.73.1 mit AppDesign 5.16.1)
+
+Die Fotos liegen nicht im Repo, nur die abgelesenen Maße (Seite ohne die 32 px Statusleiste):
+
+| Mehr-Menü | Leiste endet | Menü beginnt | Streifen | Menü links bis rechts |
+|---|---|---|---|---|
+| Kopfzeile, **am iPad** | 64,5 | **68,0** | **3,5** | 842 bis 1182 |
+| Kopfzeile, gerechnet mit Antippen ohne Dauer | 65 | 61 bis 63 | keiner | 839 bis 1179 |
+| Kopfzeile, gerechnet mit **Finger 120 ms** | 65 | **67,8** | **2,8** | 842 bis 1182 |
+| Seitenleiste, **am iPad** | 75,0 | **76,0** | **1,0** | nicht abgelesen |
+| Seitenleiste, gerechnet mit Finger 60 bis 400 ms | 75,6 | 77,8 bis 79,0 | 2,3 bis 3,4 | 238 bis 578 |
+
+**Ursache:** Unter dem Finger wächst die Schaltfläche auf das 1,3-Fache (R-3.6). `placeAt` in `v5/ui.js` misst sie in diesem Augenblick mit `getBoundingClientRect()` und nimmt die
+vergrößerte Unterkante. Das Menü rutscht dadurch bis zu 7 px nach unten und zur Seite. Wie weit, hängt davon ab, wie groß die Schaltfläche beim Öffnen gerade ist. Das passt zu den
+verschiedenen Werten auf den beiden Fotos.
+
+**Warum die Prüfungen es nicht sehen:** Sie tippen ohne Dauer. Die Schaltfläche ist dann beim Messen noch nicht gewachsen.
+
+**Glas:** Auf den Fotos ist das Menü voll deckend (reines Weiß, auch über Gelb und Blau). Bei diesem Nutzer scheint nichts durch das Menü, nur im Streifen darüber.
+
+**Fünfter Punkt für bessere Prüfungen (noch nicht entschieden):** Prüfungen zur Lage tippen mit liegendem Finger (120 ms), Sollwerte aus der Tabelle oben.
