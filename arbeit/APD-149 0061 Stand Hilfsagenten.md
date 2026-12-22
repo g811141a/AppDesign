@@ -22,11 +22,11 @@
 
 - Browser, je Chromium und WebKit, alle 64 Läufe grün: `ablauf-abgleich`, `ablauf-abgleich-ui`, `ablauf-p120`, `ablauf-markierung-menues`, `regeln-ablauf`, `ablauf-gesamt`,
   `ablauf-sperre`, `ablauf-preis-km`, `link-name`, `ablauf-fremdtext`, `text-regeln`, `ablauf-reisemittel-zeile`, `ablauf-seitenleiste-hoch`, `ablauf-suche-tabelle`,
-  `bausteine-pruefseite`, `bean-katalog`. Dazu `version-regeln` (beide), `schnittstelle-regeln` (Chromium, läuft nur dort) grün.
+  `bausteine-pruefseite`, `bean-katalog`. Dazu `offline-regeln` und `hig` (alle Teile) mit `doku-regeln`, 19 Läufe grün, und `version-regeln` (beide), `schnittstelle-regeln` (Chromium, läuft nur dort) grün.
 - Rot gegen 3.73.1, grün mit 3.74.0, je Chromium und WebKit: APD-149/S-36 (Vorschau am iPhone quer) und APD-149/T-19 (Abgleichbericht nach übergangenem Drucken, zugleich der
   Nachweis zu APD-149/S-40).
 - Gegenproben, je Chromium und WebKit rot mit der passenden Meldung: `katalog:aufraeumen` (APD-149/S-40), ohne Aufräumen auch APD-149/T-19.
-- Selbsttest des Veröffentlichungs-Skripts: grün, in einer Kopie mit eingesetztem CHANGELOG (vor dem Zusammenführen mit `main`).
+- Selbsttest des Veröffentlichungs-Skripts: alle Fälle grün, in einer Kopie des Endstands.
 - `doku-regeln` (mit `checkCollab`): grün.
 
 ## Nicht geprüft
