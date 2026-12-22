@@ -1153,13 +1153,14 @@ const found = new Map(), icons = new Map();
     }
     for (const [lbl, sig] of r.icons) { if (!icons.has(lbl)) icons.set(lbl, new Map()); if (!icons.get(lbl).has(sig)) icons.get(lbl).set(sig, where); }
     delete r.icons;
-    const [bez, kasten, kopf, masse, texte] = r.extra; delete r.extra;
+    const [bez, kasten, kopf, masse, texte, subtitles] = r.extra; delete r.extra;
     for (const [k, list] of Object.entries(r)) for (const x of list) note('Regel', { target: 'R-3.1 Antippfläche ', font: 'R-10.2 Schrift ', contrast: 'R-10.2 Kontrast ', quotes: 'R-10.1 Anführungszeichen ', menu: 'R-4.1 Menü: ', rules: '' }[k] + x, where);
     for (const x of bez) note('Regel', `R-5.8 ${x}`, where);
     for (const x of kasten) note('Regel', `R-6.5 ${x}`, where);
     for (const x of kopf) note('Regel', x, where);   // seit 4.57.0 (RLB-120): R-6.1 Kopfverlauf
     for (const x of masse) note('Regel', x, where);   // APD-40 Paket A: R-1.11, R-3.7, R-3.8, R-4.8, R-4.9, R-5.9, R-6.7; seit 4.53.0 R-3.9
     for (const x of texte) note('Regel', x, where);  // APD-40 Paket B: R-4.10, R-10.6, R-10.7
+    for (const x of subtitles) note('Regel', x, where);   // seit 5.20.0 (APD-190/T-1): R-4.1 Infotext im Menü
     if (schnell) return;
     await safe(p, where);
     // R-8.1 automatisch: einmal je Seite, wenn eine Seitenleiste da ist und nichts darüber offen ist (nur iPad).
