@@ -1,6 +1,6 @@
 # AppDesign 5.17.0 mit Reiselogbuch 3.74.0 – Textentwurf (Hilfsagent, Sitzung AppDesign 0061)
 
-Die Hauptsitzung trägt die Texte ein. Das Datum und die Nummer des Usertests (hier P-146) bitte beim Eintragen prüfen. Was noch nicht geprüft ist, steht in
+Abschnitte 1 bis 3 sind eingesetzt (Hilfsagent, 22.12.2026), Abschnitt 4 setzt die Hauptsitzung ein. Prüfungen und Ergebnisse stehen in
 `arbeit/APD-149 0061 Stand Hilfsagenten.md`.
 
 ## 1. AppDesign `CHANGELOG.md` (über 5.16.1)
@@ -36,7 +36,7 @@ Hilfsagenten (`arbeit/APD-149 0061 Stand Hilfsagenten.md`). Usertest: P-146 im R
   bestätigt, sonst bricht es vor dem Prüflauf ab. Vorlage: `arbeit/APD-147 0059 Entscheidungsvorlage.md`.
 - **Prüfungen:** Selbsttest des Veröffentlichungs-Skripts APD-147/T-35 bis APD-147/T-41 mit Gegenprobe.
 - **Zusammenarbeit 3.30.0:** 0 Nr. 2 mit drei Stufen, ‚Eine Bean wird einmal geprüft‘ entfällt; 0 Nr. 21 mit der Stufe Werkzeug und der Ausnahme für selbst gefundene Fehler
-  (`arbeit/0061 Fehler selbst beheben und Tempo.md`). `CLAUDE.md` 2.20.0.
+  (`arbeit/0061 Fehler selbst beheben und Tempo.md`).
 - AD-Bean: keine, weil nur Werkzeuge und Regeln der Zusammenarbeit.
 ```
 
@@ -117,6 +117,7 @@ Zeile ‚2 Punkte bereit …‘ anpassen.
 - Abschnitt ‚Technisch‘, Punkt ‚Prüfungen‘: ‚– Stufe Text oder voll (Zusammenarbeit 0 Nr. 2)‘ → ‚– Stufe Text, Werkzeug oder voll (Zusammenarbeit 0 Nr. 2)‘
 - Abschnitt ‚Veröffentlichen‘: `los --app reiselogbuch [--stufe text]` → `los --app reiselogbuch [--stufe text | werkzeug]`
 - Abschnitt ‚Veröffentlichen‘: ‚`--stufe text` nur, wenn das Skript sie bestätigt‘ → ‚`--stufe text` bzw. `--stufe werkzeug` nur, wenn das Skript sie bestätigt‘
+- `CHANGELOG.md` 5.17.0, Punkt ‚Zusammenarbeit 3.30.0‘: am Ende ‚ `CLAUDE.md` 2.20.0.‘ ergänzen
 - Zeile in `CLAUDE Versionsgeschichte.md`:
 
 ```
