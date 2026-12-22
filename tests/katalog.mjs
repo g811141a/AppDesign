@@ -32,6 +32,11 @@
 //        Dunkel übersteuern, genau eine Klasse an <html>, change im Protokoll · APD-135/T-35 Menüpunkt ‚Darstellung‘ (Wert grau rechts, Untermenü mit Häkchen, Schalter
 //        ‚Glas‘ im Mehr-Menü der Seitenleiste, iPad quer; checkGlas) · APD-135/T-36 Seite ohne App und ohne storage (iPad quer) · APD-135/T-38 bis T-41 checkKapsel an Kapsel, Kapsel die passt und Zeile, mit
 //        ‚Bewegung reduzieren‘, Markierung ::before innen · Gegenproben APD-135/T-42 glas und pfeil (beans: nur diese Bean, iPad quer).
+//   APD-136/Y-7 (arbeit/APD-136 0060 Testfall-Liste.md): die Liste der AD-Beans steht still (AD-Bean scrollanchor, R-8.1) – die letzte Bean geöffnet: ihre Kachel ist ganz im Bild;
+//        eine andere gewählt: die Liste bleibt stehen; iPad quer → hoch → quer (Safari-Modell festNachResize): oben dieselbe Kachel; iPhone: nach ‚Zurück‘ steht die
+//        Startliste, wo sie stand
+//   APD-136/Y-8: Vorführungen mit Menü, Sprechblase und Meldung (backup, longpress, recentlydeleted, sourcehighlight, swipeactions) und das Mehr-Menü der Seitenleiste
+//        über commands bzw. presentation – gehen auf und zu, die Quelle ist getönt, solange sie offen sind, das Protokoll nennt die Wahl; iPad quer und iPhone hoch
 //   Z-4: lädt vN/ui.js und vN/design.css des Arbeitsstands; AD.AD_VERSION = --ad-version = AD_VERSION in vN/ui.js; Versionszeile im Mehr-Menü nennt AD_VERSION
 // Die Liste ↔ katalog/ (Z-1, Gegenprobe Z-5) prüft checkBeans (doku.mjs, checkKatalog).
 // Seit 5.0.0 (APD-149) mit Teilen: teil 'presentation' prüft die AD-Beans presentation und commands an ihrer Vorführung im Katalog (tests/presentation.mjs,
@@ -41,7 +46,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { pruefung, warteBis } from './pruefe.mjs';
 import { createCheck, checkGlas } from './hig.mjs';
-import { safariHalten } from './safari.mjs';
+import { safariHalten, festNachResize } from './safari.mjs';
 import { checkBeruehren, checkLangDruecken, checkAnheben, checkKapsel, wischKlick, ansage, finger } from './ablauf.mjs';
 import { arbeitsOrdner } from './version.mjs';
 import { presentation } from './presentation.mjs';
@@ -399,6 +404,108 @@ async function segmentedcontrolAusprobieren(t, p, ansicht) {
     t.liste(await checkKapsel(p, { sel: '#bkScZeile', drehen: !iPad, where: 'APD-135/T-41 segmentedcontrol, Zeile' })); });
 }
 
+// APD-136/Y-8: eine Vorführung öffnet Menü, Sprechblase bzw. Meldung – offen: Quelle getönt; danach: alles zu, nichts mehr getönt, Protokoll nennt die Wahl
+const OPEN = '.menu, .pop, #msg[open]';
+const isTinted = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); return { on: !!e?.classList.contains('on'), held: AD.sourcehighlight.heldItems.length }; }, sel);
+const logLines = p => p.evaluate(() => [...document.querySelectorAll('#bkProt li')].map(li => li.firstChild?.textContent.trim() || ''));
+const allClosed = p => warteBis(p, `!document.querySelector('${OPEN}') && ${NAV_FERTIG}`, { max: 3000 });
+async function menusAusprobieren(t, p, kennung) {
+  const E = (was, ist, soll, regel = 'R-3.3') => t.ist(`APD-136/Y-8 ${kennung}: ${was}`, ist, soll, regel);
+  const center = async sel => { await p.evaluate(s => document.querySelector(s)?.scrollIntoView({ block: 'center' }), sel); await p.waitForTimeout(300); };
+  const open = async (sel, how, frage = '.menu') => {
+    await center(sel);
+    await t.schritt(p, `${kennung}: ${how === 'long' ? 'lange drücken auf' : 'antippen'} ${sel} (APD-136/Y-8)`, async () => {
+      if (how === 'long') await finger(p, sel, [['warte', 750]]); else await p.click(sel);
+      await warteBis(p, `!!document.querySelector('${frage}')`, { max: 3000 }); await p.waitForTimeout(300); });
+    E(`${sel} – offen, Quelle getönt`, { offen: await p.locator(frage).count(), ...await isTinted(p, sel) }, { offen: 1, on: true, held: 1 });
+  };
+  const choose = async (text, frage = '.menu .mi') => { await p.locator(frage, { hasText: text }).first().click(); await p.waitForTimeout(350); };
+  const closed = async (sel, log) => {
+    await allClosed(p);
+    E(`${sel} – zu, Quelle frei`, { offen: await p.locator(OPEN).count(), ...await isTinted(p, sel) }, { offen: 0, on: false, held: 0 });
+    if (log) E(`Protokoll ‚${log}‘`, (await logLines(p)).some(x => x.startsWith(log)), true, 'R-1.13');
+  };
+  if (kennung === 'longpress') { await open('#bkLp1', 'long'); await choose('Nur Vorführung'); await closed('#bkLp1', 'Menüpunkt gewählt'); }
+  if (kennung === 'sourcehighlight') {
+    await open('#bkMenu', 'tap'); await choose('Nur Vorführung'); await closed('#bkMenu', 'Menüpunkt gewählt');
+    await open('#bkMenu', 'tap'); await p.keyboard.press('Escape'); await closed('#bkMenu');
+  }
+  if (kennung === 'swipeactions') {
+    const row = '#bkListe [data-k="k1"]';
+    await open(row, 'long');
+    E('Kontextmenü', await p.locator('.menu .mi').evaluateAll(l => l.map(e => e.textContent.trim())), ['Einstellungen', '‚Erster Eintrag: Rom, Florenz, Siena und Lucca‘ löschen'], 'R-4.2');
+    await choose('löschen');
+    E('Löschen fragt mit einer Sprechblase an der Kachel', { text: await p.evaluate(() => (document.querySelector('.pop')?.textContent || '').includes('löschen? (nur Vorführung')),
+      buttons: await p.locator('.pop .tile button').allTextContents(), ...await isTinted(p, row) }, { text: true, buttons: ['Löschen', 'Abbrechen'], on: true, held: 1 }, 'R-4.12');
+    await choose('Abbrechen', '.pop .tile button'); await closed(row, '‚Löschen‘ abgebrochen');
+    await open(row, 'long'); await choose('löschen'); await p.locator('.pop .tile button').first().click(); await p.waitForTimeout(350);
+    await closed(row, 'Aktion ‚Löschen‘ bestätigt');
+  }
+  if (kennung === 'recentlydeleted') {
+    await center('#bkRd [data-del="k1"]');
+    await t.schritt(p, 'recentlydeleted: Löschen und die Liste öffnen (APD-136/Y-8)', async () => { await p.click('#bkRd [data-del="k1"]'); await p.waitForTimeout(250);
+      await p.locator('#bkRd button', { hasText: 'Zuletzt gelöscht' }).click(); await warteBis(p, `!!document.querySelector('#bkRd [data-id="k1"]')`); });
+    await open('#bkRd [data-id="k1"]', 'long'); await choose('Wiederherstellen'); await allClosed(p);
+    E('Wiederherstellen – nichts mehr offen, nichts getönt', { offen: await p.locator(OPEN).count(), held: (await isTinted(p, '#bkRd')).held }, { offen: 0, held: 0 });
+    E('Protokoll ‚restore – k1‘', (await logLines(p)).some(x => x.startsWith('restore – k1')), true, 'R-7.10');
+  }
+  if (kennung === 'backup') {
+    await open('#bkBuMehr', 'tap'); await p.keyboard.press('Escape'); await closed('#bkBuMehr');
+    await center('#bkBuErinnerung');
+    await t.schritt(p, 'backup: Erinnerung, Meldung ‚HTML‘ (APD-136/Y-8)', async () => { await p.click('#bkBuErinnerung'); await p.waitForSelector('#msg[open]', { timeout: 4000 }); await p.waitForTimeout(300); });
+    E('Meldung mit Titel und Dateiname', await p.evaluate(() => [document.querySelector('#msg h3')?.textContent, (document.querySelector('#msg')?.textContent || '').includes('Bean-Katalog.html')]), ['HTML', true], 'R-10.8');
+    await p.click('#msg [data-x]'); await closed('#bkBuErinnerung');
+  }
+}
+
+// APD-136/Y-7: die Liste der AD-Beans (AD-Bean scrollanchor); gemessen im Endzustand: Lage der Liste über zwei Bilder gleich, keine laufende Animation (höchstens 3 s)
+async function listeStehtStill(t, b, ansicht, url) {
+  const p = await t.seite(b, ansicht), phone = ansicht.startsWith('iPhone');
+  p.setDefaultTimeout(8000);
+  const state = id => p.evaluate(async id => {
+    const l = () => document.querySelector('#side .side-list'), frame = () => new Promise(r => requestAnimationFrame(() => r()));
+    const at = () => `${l()?.scrollTop}|${l()?.clientHeight}`;
+    for (let before = at(), end = performance.now() + 3000; performance.now() < end;) { await frame(); await frame(); const now = at(); if (now === before && !document.getAnimations().some(a => a.playState === 'running')) break; before = now; }
+    const el = l(); if (!el?.clientHeight) return null;
+    const lr = el.getBoundingClientRect(), rows = [...el.querySelectorAll('[data-bean]')], top = rows.find(r => r.getBoundingClientRect().bottom > lr.top + 1);
+    const whole = r => { const x = r?.getBoundingClientRect(); return !!x && x.top >= lr.top - 1 && x.bottom <= Math.min(lr.bottom, innerHeight) + 1; };
+    return { top: Math.round(el.scrollTop), max: el.scrollHeight - el.clientHeight, first: top?.dataset.bean || null, offset: top ? Math.round(top.getBoundingClientRect().top - lr.top) : 0,
+      whole: whole(id ? el.querySelector(`[data-bean="${id}"]`) : null), seen: rows.filter(whole).map(r => r.dataset.bean) };
+  }, id);
+  const scroll = y => p.locator('#side .side-list').evaluate((l, y) => { l.scrollTop = y; l.dispatchEvent(new Event('scroll')); }, y);
+  const E = (was, ist, soll) => t.ist(`APD-136/Y-7 ${ansicht}: ${was}`, ist, soll, 'R-8.1');
+  try {
+    await t.schritt(p, 'APD-136/Y-7 Katalog öffnen', async () => { await p.goto(url); await p.waitForFunction(() => window.__katalog); await p.waitForTimeout(400); });
+    const last = await p.evaluate(() => [...document.querySelectorAll('#side [data-bean]')].at(-1)?.dataset.bean);
+    if (phone) {
+      await scroll(300);
+      const before = await state();
+      E('die Startliste ist gerollt', before?.top > 100, true);
+      const id = before.seen[1];
+      await t.schritt(p, `APD-136/Y-7 ${id} öffnen und zurück`, async () => { await p.click(`#side [data-bean="${id}"]`); await beanDa(p, id); await p.click('#back'); await startlisteDa(p); });
+      const after = await state();
+      E(`nach ‚Zurück‘ steht die Startliste, wo sie stand (${before.first}, ${before.top})`, [after?.first, Math.abs((after?.top ?? -99) - before.top) <= 2], [before.first, true]);
+      return;
+    }
+    // iPad: neu laden mit der letzten Bean in der Adresse – ihre Kachel ist ganz im Bild (vorher stand die Liste oben)
+    await p.goto('about:blank');
+    await t.schritt(p, `APD-136/Y-7 Katalog mit ${last} öffnen`, async () => { await p.goto(`${url}#${last}`); await p.waitForFunction(() => window.__katalog); await p.waitForTimeout(400); });
+    let s = await state(last);
+    E('die Liste ist länger als der Platz', s?.max > 100, true);
+    E(`letzte Bean ${last} geöffnet – ihre Kachel ganz im Bild`, s?.whole, true);
+    await scroll(Math.round(s.max / 2));
+    const before = await state(), id = before.seen[2];
+    await t.schritt(p, `APD-136/Y-7 ${id} wählen`, async () => { await p.click(`#side [data-bean="${id}"]`); await beanDa(p, id); });
+    s = await state(id);
+    E(`${id} gewählt – die Liste bleibt stehen (${before.first}, ${before.top}), Kachel ganz im Bild`, [s?.first, Math.abs((s?.top ?? -99) - before.top) <= 2, s?.whole], [before.first, true, true]);
+    const size = { 'iPad quer': [{ width: 834, height: 1162 }, { width: 1194, height: 802 }], 'iPad hoch': [{ width: 1194, height: 802 }, { width: 834, height: 1162 }] }[ansicht];
+    await p.setViewportSize(size[1]); const start = await state(id);
+    for (const [i, g] of size.entries()) await t.schritt(p, `APD-136/Y-7 ${i + 1}. Drehen`, async () => { await festNachResize(p, g); s = await state(id); if (!i) E('nach dem 1. Drehen ist die gewählte Bean ganz im Bild', s?.whole, true); });
+    E(`zurückgedreht – oben dieselbe Kachel im selben Abstand (${start.first}, ${start.offset})`, [s?.first, Math.abs((s?.offset ?? -99) - start.offset) <= 2, s?.whole], [start.first, true, true]);
+  } catch (e) { t.fehler('R-8.1', `APD-136/Y-7 ${ansicht}: Ablauf bricht ab – ${e.message.split('\n')[0]}`); }
+  finally { await p.close(); }
+}
+
 export async function katalog(pw, { out, teil = '' } = {}) {
   if (teil === 'presentation') return presentation(pw, { out });
   if (teil) { console.log(`✗ R-1.13 bean-katalog: unbekannter Teil ‚${teil}‘ (presentation oder ohne)`); process.exit(1); }
@@ -428,7 +535,10 @@ export async function katalog(pw, { out, teil = '' } = {}) {
     if (phone) t.wahr('Z-2 iPhone: Startliste ohne blauen Eintrag', await p.evaluate(() => side.classList.contains('page') && !side.hidden && !side.querySelector('.current')), 'R-7.2');
     await t.schritt(p, 'Mehr-Menü der Seitenleiste', () => p.click('#sideMore'));
     t.ist('Z-4 Versionszeile', await p.evaluate(() => document.querySelector('.menu')?.textContent || ''), new RegExp(`AppDesign ${ver.replace(/\./g, '\\.')}`), 'R-1.13');
+    t.ist('APD-136/Y-8 Mehr-Menü der Seitenleiste – offen, Quelle getönt', { offen: await p.locator('.menu').count(), ...await isTinted(p, '#sideMore') }, { offen: 1, on: true, held: 1 }, 'R-3.3');
     await t.schritt(p, 'Mehr-Menü schließen', () => p.keyboard.press('Escape'));
+    await allClosed(p);
+    t.ist('APD-136/Y-8 Mehr-Menü der Seitenleiste – zu, Quelle frei', { offen: await p.locator('.menu').count(), ...await isTinted(p, '#sideMore') }, { offen: 0, on: false, held: 0 }, 'R-3.3');
     // Z-2: jede Bean öffnen
     for (const kennung of gp ? v.beans.filter(k => (gp.beans || ['highlight', 'longpress', 'liveregion']).includes(k)) : v.beans) {
       await t.schritt(p, `Bean ${kennung} öffnen`, async () => {
@@ -476,6 +586,11 @@ export async function katalog(pw, { out, teil = '' } = {}) {
       }
       if (kennung === 'segmentedcontrol' && ['iPad quer', 'iPhone hoch'].includes(ansicht))
         await segmentedcontrolAusprobieren(t, p, ansicht).catch(e => t.fehler('R-5.4', `APD-135/T-38 segmentedcontrol: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+      // APD-136/Y-8: Menü, Sprechblase und Meldung der Vorführungen, iPad quer und iPhone hoch
+      if (!gp && ['longpress', 'sourcehighlight', 'swipeactions', 'recentlydeleted', 'backup'].includes(kennung) && ['iPad quer', 'iPhone hoch'].includes(ansicht)) {
+        await menusAusprobieren(t, p, kennung).catch(e => t.fehler('R-1.13', `APD-136/Y-8 ${kennung}: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+        for (let i = 0; i < 3 && await p.locator(OPEN).count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
+      }
       if (kennung === 'searchfield') await searchfieldAusprobieren(t, p);
       if (kennung === 'scrollanchor') await scrollanchorAusprobieren(t, p);   // seit 5.10.0 (APD-142/T-1)
       // seit 5.11.0 (APD-142/T-21, T-22); bricht ein Schritt ab, bleibt es eine Meldung und die übrigen Beans werden noch geprüft
@@ -491,5 +606,6 @@ export async function katalog(pw, { out, teil = '' } = {}) {
     }
     await p.close();
   }
+  if (!gp) for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch']) await listeStehtStill(t, b, ansicht, url);   // APD-136/Y-7
   await t.ende(b);
 }

@@ -36,7 +36,7 @@ catalogBean({
       box.innerHTML = offen && r.items.length ? r.listHtml() : daten.items.map(x => `<div class="irow"><span class="t"><b>${AD.esc(x.title)}</b></span><button type="button" data-del="${x.id}">${AD.ic('trash')}Löschen</button></div>`).join('') + r.entryHtml();
       box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => r.remove(daten.items.find(x => x.id === b.dataset.del)));
       box.querySelectorAll('[data-id]').forEach(b => { const l = AD.createLongpress(b);   // seit 5.12.0 AD-Bean longpress (APD-135/B-3.3)
-        l.on('longpress', () => AD.openMenu(b, r.actions(b), 'beside')); l.on('tap', () => log('Kachel angetippt', b.dataset.id)); });
+        l.on('longpress', () => AD.presentation.present('menu', r.actions(b), { sourceItem: b, align: 'beside' })); l.on('tap', () => log('Kachel angetippt', b.dataset.id)); });
     };
     const ab = [r.on('change', () => { log('change'); zeichne(); }), r.on('open', () => { offen = true; zeichne(); }), r.on('close', () => { offen = false; zeichne(); }),
       r.on('restore', ({ id }) => log(`restore – ${id}`)), r.on('purge', ({ id }) => log(`purge – ${id}`))];
