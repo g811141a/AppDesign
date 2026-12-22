@@ -270,7 +270,7 @@ export async function checkFieldErrors(p, { open, field, where = '' } = {}) {
     const same = (a, b) => rgbOf(a).every((v, i) => Math.abs(v - rgbOf(b)[i]) < 3);
     if (!same(r.color, r.red)) E(`Fehlermeldung nicht rot (${r.color})`);
     if (!same(r.border, r.red)) E(`Feld nicht rot umrandet (${r.border})`);
-    // seit 4.35.0 (APD-43 V10, Baustein setFieldError): auch hörbar – aria-invalid, Meldung verknüpft (aria-describedby), einmal angesagt;
+    // seit 4.35.0 (APD-43 V10, AD-Bean field, bis 5.17.0 setFieldError): auch hörbar – aria-invalid, Meldung verknüpft (aria-describedby), einmal angesagt;
     // beim Häkchen hat das erste fehlerhafte Feld den Fokus
     await wait(p, 300);
     const a = await p.evaluate(sel => { const f = document.querySelector(sel), d = document.getElementById('dlg');
@@ -378,7 +378,7 @@ export async function checkEnterDone(p, { open, fields = [], multi = '', where =
 // im Suchfeld (C12), nicht fokussierbar mit Bezeichnung ‚Eingabe löschen‘ (C15). ohne: Felder ohne ⓧ (C14).
 // Seit 4.57.0 (APD-124, Testfall-Liste arbeit/4.57.0 Testfall-Liste.md APD-124/B-1 bis B-10, Muster arbeit/APD-124 Muster prüfen.mjs): ⓧ leert
 // sofort, auch mehrzeilig – keine Sprechblase ‚Text löschen?‘ mehr (B-2, die Fälle APD-81/C3–C5 entfallen); danach an Stelle des ⓧ das
-// Rückgängig (Klasse rueck, 44 × 44, im Feld, B-3), auch nach dem Drehen (B-10); der geleerte Text liegt in der Zwischenablage (Chromium, B-4);
+// Rückgängig (Klasse undo, 44 × 44, im Feld, B-3), auch nach dem Drehen (B-10); der geleerte Text liegt in der Zwischenablage (Chromium, B-4);
 // Rückgängig holt den ganzen Text zurück, ganz zu sehen, Cursor am Ende, wieder das ⓧ (B-5); erste Eingabe → ⓧ, per Taste gelöscht → kein
 // Schaltfläche (B-6); Fokus weg und zurück → keine Schaltfläche (B-7); mehrzeilig geleert einzeilig (B-8, APD-126); Undo-Taste bleibt (B-9 = APD-81/C6–C8).
 export async function checkClear(p, { open, fields = [], ohne = [], where = '' } = {}) {
@@ -386,7 +386,7 @@ export async function checkClear(p, { open, fields = [], ohne = [], where = '' }
   const webkit = p.context().browser()?.browserType().name() === 'webkit';
   if (open) { await open(); await wait(p, 350); }
   const lage = sel => p.evaluate(sel => {
-    const f = document.querySelector(sel), x = [...document.querySelectorAll('.fclear')].find(b => b.getClientRects().length && getComputedStyle(b).visibility !== 'hidden');
+    const f = document.querySelector(sel), x = [...document.querySelectorAll('.ad-field-clear')].find(b => b.getClientRects().length && getComputedStyle(b).visibility !== 'hidden');
     if (!x) return { x: false, fokus: document.activeElement === f, wert: f.value };
     const fr = f.getBoundingClientRect(), xr = x.getBoundingClientRect(), cs = getComputedStyle(f);
     // mehrzeilig: Mitte der ersten Zeile (Rand + Innenabstand oben + halbe Zeilenhöhe)
@@ -397,7 +397,7 @@ export async function checkClear(p, { open, fields = [], ohne = [], where = '' }
     document.body.append(m); const grau = getComputedStyle(m.firstChild).color; m.remove();
     return { x: true, fokus: document.activeElement === f, wert: f.value, w: Math.round(xr.width), h: Math.round(xr.height), rechts: Math.round(fr.right - xr.right),
       mitte: Math.round((xr.top + xr.bottom) / 2 - soll), platz: parseFloat(cs.paddingRight), farbe: getComputedStyle(x).color, grau,
-      tab: x.tabIndex, name: x.getAttribute('aria-label'), rueck: x.classList.contains('rueck') };
+      tab: x.tabIndex, name: x.getAttribute('aria-label'), rueck: x.classList.contains('undo') };
   }, sel);
   // Feld selbst (APD-124/B-5, B-8): Höhe, ganz zu sehen, Cursor am Ende, Fokus
   const feld = sel => p.evaluate(sel => { const f = document.querySelector(sel);
@@ -416,7 +416,7 @@ export async function checkClear(p, { open, fields = [], ohne = [], where = '' }
     if (l.tab !== -1 || l.name !== name) E(sel, `${k} ${wann}: fokussierbar (tabIndex ${l.tab}) oder Bezeichnung ‚${l.name}‘ statt ‚${name}‘ (APD-81/C15)`);
   };
   const tippeX = async sel => {
-    const ziel = await p.evaluate(() => { const r = document.querySelector('.fclear')?.getBoundingClientRect(); return r && r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; });
+    const ziel = await p.evaluate(() => { const r = document.querySelector('.ad-field-clear')?.getBoundingClientRect(); return r && r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; });
     if (!ziel || ziel.y < 0 || ziel.y > p.viewportSize().height) { E(sel, `ⓧ nicht zu sehen (${JSON.stringify(ziel)}) (APD-63/X-2)`); return false; }
     await p.mouse.click(ziel.x, ziel.y); await wait(p, 150); return true;
   };
@@ -587,7 +587,7 @@ export async function checkFeldCursor(p, { open = null, felder = [], tab = null,
     return { h: Math.round(r.height), sh: f.scrollHeight, ch: f.clientHeight, v: f.value, lh, ws: s.whiteSpace, platzhalter: !!f.placeholder, fokus: document.activeElement === f,
       eine: Math.max(44, Math.round(lh + parseFloat(s.paddingTop) + parseFloat(s.paddingBottom) + parseFloat(s.borderTopWidth) + parseFloat(s.borderBottomWidth))) }; });
   const weg = async () => { await p.evaluate(() => document.activeElement?.blur?.()); await wait(p, 150); };
-  const knopf = () => p.evaluate(() => { const x = [...document.querySelectorAll('.fclear')].find(b => b.getClientRects().length); return x ? (x.classList.contains('rueck') ? 'rueck' : 'x') : null; });
+  const knopf = () => p.evaluate(() => { const x = [...document.querySelectorAll('.ad-field-clear')].find(b => b.getClientRects().length); return x ? (x.classList.contains('undo') ? 'rueck' : 'x') : null; });
   // B-10: im Safari-Modell bei offener Tastatur – Zeile mit dem Cursor (Spiegel wie ui.js) 16 px über der Tastatur, Kopf still
   const lageTastatur = sel => p.evaluate(sel => {
     if (!window.__safari?.offen) return null;
@@ -642,8 +642,8 @@ export async function checkFeldCursor(p, { open = null, felder = [], tab = null,
     // B-12: mit ⓧ geleert – wieder einzeilig, Fokus bleibt
     await p.keyboard.type('Abc\nZweite Zeile'); await wait(p, 200);
     // das ⓧ steht auf Höhe der ersten Zeile – bei großer Schrift und offener Tastatur (iPhone quer) erst ins Bild rollen, wie der Nutzer
-    await p.evaluate(() => document.querySelector('.fclear')?.scrollIntoView({ block: 'nearest' })); await wait(p, 200);
-    const x = await p.evaluate(() => { const r = document.querySelector('.fclear')?.getBoundingClientRect(); return r?.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; });
+    await p.evaluate(() => document.querySelector('.ad-field-clear')?.scrollIntoView({ block: 'nearest' })); await wait(p, 200);
+    const x = await p.evaluate(() => { const r = document.querySelector('.ad-field-clear')?.getBoundingClientRect(); return r?.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; });
     if (!x) E('R-5.6', 'B-12', `${leer} mit zwei Zeilen: kein ⓧ`);
     else {
       await p.mouse.click(x.x, x.y); await wait(p, 250);

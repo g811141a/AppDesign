@@ -295,7 +295,7 @@ function itemOutput() {
 
 // Fenster mit Kopfzeile (dlgHead: x, Titel, Häkchen – R-4.4) auf dem Stapel (present sheet); source nennt die Quelle (command bzw. sourceItem). dirty: das
 // Häkchen wird blau, sobald etwas geändert ist, und x fragt dann von selbst; dismiss meldet das Schließen, returnValue 'ok' heißt Häkchen.
-// Pflichtfeld: Fehlermeldung rot unter dem Feld (AD.setFieldError, R-5.3), das Häkchen setzt den Fokus aufs erste fehlerhafte Feld.
+// Pflichtfeld: Fehlermeldung rot unter dem Feld (AD.field.setError, R-5.3), das Häkchen setzt den Fokus aufs erste fehlerhafte Feld.
 function openItemDialog(item, source) {
   const isNew = !item;
   let dirty = () => false;
@@ -305,14 +305,14 @@ function openItemDialog(item, source) {
       <div class="warn" id="titleWarn" hidden></div></div></div></form>`, { ...source, dirty: () => dirty() });
   const d = h.el, f = d.querySelector('#fTitle'), warn = d.querySelector('#titleWarn'), start = f.value;
   let touched = false;
-  const validate = () => { const t = f.value.trim() ? '' : 'Bitte einen Titel eingeben.'; AD.setFieldError([f], warn, touched ? t : ''); return !t; };
+  const validate = () => { const t = f.value.trim() ? '' : 'Bitte einen Titel eingeben.'; AD.field.setError([f], warn, touched ? t : ''); return !t; };
   f.oninput = () => { if (!f.value.trim()) touched = true; validate(); };
   f.onblur = () => { touched = true; validate(); };
   dirty = () => f.value !== start;
   d.querySelector('#dlgOk').addEventListener('click', ev => {
     if (!dirty()) { ev.preventDefault(); d.close('cancel'); return; }
     if (validate()) return;
-    ev.preventDefault(); touched = true; validate(); AD.focusFirstInvalid(d);
+    ev.preventDefault(); touched = true; validate(); AD.field.focusFirstInvalid(d);
   });
   h.on('dismiss', ({ returnValue }) => {
     if (returnValue !== 'ok' || !validate()) return render();
@@ -324,7 +324,7 @@ function openItemDialog(item, source) {
     render();
   });
 }
-// Unterpunkt: mehrzeiliges Feld (wächst mit, autoGrow über ui.js); Titel ‚Unterpunkt n‘, darunter grau der Eintrag.
+// Unterpunkt: mehrzeiliges Feld (wächst mit, AD-Bean field); Titel ‚Unterpunkt n‘, darunter grau der Eintrag.
 function openSubDialog(item, key, source) {
   const isNew = !key;
   if (isNew) key = 'u' + String(Math.max(0, ...subKeys(item).map(k => Number(k.slice(1)))) + 1).padStart(3, '0');

@@ -166,14 +166,14 @@ fenster: {
 // B-3.3 Schritt 2 (APD-135/F-9, seit 4.69.0): je Baustein ein Fehler, den bis Reiselogbuch 3.58.1 nur die Prüfungen der App mit Feldern fanden
 // (regeln-ablauf, ablauf-feld-cursor, ablauf-bedienung; die Nachweis-Tabelle kommt mit dem Streichen in der App). zeichen = die Meldung der Prüffunktion.
 felder: {
-  keinX: fall('ⓧ', 'ⓧ erscheint nicht (Schaltfläche ohne Klasse fclear)', [["fxBtn.className = 'fclear';", "fxBtn.className = 'fclear-aus';"]], /R-5\.6 #f(Title|Text): kein ⓧ/),
+  keinX: fall('ⓧ', 'ⓧ erscheint nicht (Schaltfläche ohne Klasse ad-field-clear)', [["fxBtn.className = 'ad-field-clear';", "fxBtn.className = 'ad-field-clear-aus';"]], /R-5\.6 #f(Title|Text): kein ⓧ/),
   cursorVorn: fall('Cursor', 'Cursor bleibt beim Aktivieren an der angetippten Stelle (nicht am Ende)',
     [["const ceEnde = f => { try { const n = f.value.length;", "const ceEnde = f => { return; try { const n = f.value.length;"]], /R-5\.11 APD-126\/B-[13] /),
   ohneInvalid: fall('Feldfehler', 'fehlerhaftes Feld ohne aria-invalid', [["if (text) f.setAttribute('aria-invalid', 'true'); else f.removeAttribute('aria-invalid');",
     "f.removeAttribute('aria-invalid');"]], /R-5\.3 fehlerhaftes Feld ohne aria-invalid/),
-  kleinAmAnfang: fall('Großschreibung', 'kein Großbuchstabe am Zeilenanfang', [["dlg.addEventListener('beforeinput', capBefore);\ndlg.addEventListener('input', autoCapital);", ""]],
+  kleinAmAnfang: fall('Großschreibung', 'kein Großbuchstabe am Zeilenanfang', [["dlg.addEventListener('beforeinput', capBefore);\n      dlg.addEventListener('input', autoCapital);", ""]],
     /R-5\.2 Großbuchstaben fehlen/),
-  enterBleibt: fall('Eingabetaste', 'Eingabetaste schließt die Tastatur im einzeiligen Feld nicht', [["  e.preventDefault();\n  e.target.blur();\n});", "});"]],
+  enterBleibt: fall('Eingabetaste', 'Eingabetaste schließt die Tastatur im einzeiligen Feld nicht', [["        e.preventDefault();\n        e.target.blur();\n      });", "      });"]],
     /R-5\.5 #fTitle: Eingabetaste schließt/),
   doppelLeer: fall('Leerzeichen', 'doppelte Leerzeichen beim Tippen', [["if (blank(f.value.charAt(f.selectionStart - 1)) || blank(f.value.charAt(f.selectionEnd))) e.preventDefault();", ""]],
     /R-5\.2 doppelte Leerzeichen/),

@@ -38,6 +38,10 @@
 //        abgebrochen, Fehler, ohne Teilen-Menü: Quelle getönt, bis die Meldung zu ist, complete · APD-149/S-38 zweites Teilen während eins läuft · APD-149/S-39 PDF · APD-149/S-40
 //        print() übergangen (Gegenprobe aufraeumen) · APD-149/S-41 Seitenmaß hoch und quer (Chromium), zwei Exemplare · APD-149/S-42 Erinnerung ans Backup · APD-149/S-43 langer
 //        Name, leerer und sehr langer Inhalt
+//   APD-136/Y-23 bis APD-136/Y-26 (seit 5.18.0, APD-136 Paket 2): AD-Bean field unter ‚Ausprobieren‘, iPad quer und iPhone hoch –
+//        APD-136/Y-23 die sieben Prüfungen der Felder (checkClear, checkCursorEnde, checkFeldCursor, checkCapital, checkSpaces, checkEnterDone, checkFieldErrors) an der Vorführung ·
+//        APD-136/Y-24 später eingefügtes Feld: ⓧ, clear und undo je einmal mit dem richtigen Feld · APD-136/Y-25 clearButtonMode 'never' und zurück (Gegenprobe kreuzAus) ·
+//        APD-136/Y-26 setError mit zwei Feldern und einer Meldung, danach leer
 //   APD-136/Y-7 (arbeit/APD-136 0060 Testfall-Liste.md): die Liste der AD-Beans steht still (AD-Bean scrollanchor, R-8.1) – die letzte Bean geöffnet: ihre Kachel ist ganz im Bild;
 //        eine andere gewählt: die Liste bleibt stehen; iPad quer → hoch → quer (Safari-Modell festNachResize): oben dieselbe Kachel; iPhone: nach ‚Zurück‘ steht die
 //        Startliste, wo sie stand
@@ -53,7 +57,8 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { pruefung, warteBis } from './pruefe.mjs';
 import { createCheck, checkGlas } from './hig.mjs';
 import { safariHalten, festNachResize } from './safari.mjs';
-import { checkBeruehren, checkLangDruecken, checkAnheben, checkKapsel, wischKlick, ansage, finger } from './ablauf.mjs';
+import { checkBeruehren, checkLangDruecken, checkAnheben, checkKapsel, wischKlick, ansage, finger, checkClear, checkCursorEnde, checkFeldCursor, checkCapital, checkSpaces, checkEnterDone,
+  checkFieldErrors } from './ablauf.mjs';
 import { arbeitsOrdner } from './version.mjs';
 import { presentation } from './presentation.mjs';
 
@@ -85,6 +90,9 @@ export const GEGENPROBEN_KATALOG = {
   // seit 5.17.0 (APD-149 Stufe 2): ohne Aufräumen beim Schließen der Meldung bleibt der Dateiname Seitentitel und der Druckbereich voll, wenn iOS print() übergeht
   aufraeumen: { was: 'APD-149/S-40: quicklook räumt nach übergangenem Drucken nicht auf', beans: ['quicklook'], ersetze: [['      h.result.then(cleanup);\n', '']],
     zeichen: /APD-149\/S-40 quicklook: [^\n]*nach der Meldung – Titel und Druckbereich wie vorher/ },
+  // seit 5.18.0 (APD-136 Paket 2)
+  kreuzAus: { was: 'APD-136/Y-25: field beachtet clearButtonMode nicht', beans: ['field'], ersetze: [["const an = mode !== 'never' && f?.matches?.(FX)", 'const an = f?.matches?.(FX)']],
+    zeichen: /APD-136\/Y-25 field: clearButtonMode never/ },
 };
 const gpKatalog = () => (process.env.PRUEF_GEGENPROBE || '').match(/^katalog:(\w+)$/)?.[1] || '';
 
@@ -467,6 +475,57 @@ async function menusAusprobieren(t, p, kennung) {
   }
 }
 
+// APD-136/Y-23 bis APD-136/Y-26 (seit 5.18.0): ‚Ausprobieren‘ der AD-Bean field (katalog/field.js: #bkFiLine, #bkFiText, #bkFiMode, #bkFiInsert, #bkFiOpen)
+async function fieldAusprobieren(t, p, { nurSchalter = false } = {}) {
+  const E = (nr, was, ist, soll, regel = 'R-5.6') => t.ist(`APD-136/Y-${nr} field: ${was}`, ist, soll, regel);
+  const center = sel => p.evaluate(s => document.querySelector(s)?.scrollIntoView({ block: 'center' }), sel);
+  const tap = async (sel, ms = 200) => { await center(sel); await p.click(sel); await p.waitForTimeout(ms); };
+  const button = () => p.evaluate(() => { const x = document.querySelector('.ad-field-clear'); return x?.getClientRects().length ? `${x.classList.contains('undo') ? 'undo' : 'x'} an ${x.previousElementSibling?.id}` : null; });
+  // APD-136/Y-25
+  await t.schritt(p, 'field: ⓧ abschalten (APD-136/Y-25)', async () => { await tap('#bkFiMode'); await tap('#bkFiLine'); });
+  E(25, "clearButtonMode never – kein ⓧ im Feld mit Text und Fokus", [await p.evaluate(() => AD.field.clearButtonMode), await button()], ['never', null]);
+  await t.schritt(p, 'field: ⓧ wieder einschalten (APD-136/Y-25)', async () => { await tap('#bkFiMode'); await tap('#bkFiLine'); });
+  E(25, 'whileEditing – wieder das ⓧ', [await p.evaluate(() => AD.field.clearButtonMode), await button()], ['whileEditing', 'x an bkFiLine']);
+  E(25, 'active nennt das Feld mit dem Fokus', await p.evaluate(() => AD.field.active?.id), 'bkFiLine', 'R-1.13');
+  await p.evaluate(() => document.activeElement.blur()); await p.waitForTimeout(150);
+  E(25, 'active ohne Fokus', await p.evaluate(() => AD.field.active), null, 'R-1.13');
+  if (nurSchalter) return;
+  // APD-136/Y-24
+  await p.evaluate(() => { window.__fi = []; window.__fiOff = ['clear', 'undo'].map(k => AD.field.on(k, e => window.__fi.push(`${k} ${e.field.id} ‚${e.field.value}‘`))); });
+  await t.schritt(p, 'field: Feld einfügen und tippen (APD-136/Y-24)', async () => { await tap('#bkFiInsert'); await tap('#bkFiNew'); await p.keyboard.type('Uluru'); await p.waitForTimeout(150); });
+  E(24, 'später eingefügt – ⓧ am neuen Feld', await button(), 'x an bkFiNew');
+  E(24, 'später eingefügt – Eingabetaste ‚Fertig‘', await p.evaluate(() => document.querySelector('#bkFiNew').getAttribute('enterkeyhint')), 'done', 'R-5.5');
+  await t.schritt(p, 'field: ⓧ antippen (APD-136/Y-24)', async () => { await p.click('#bkFiNew + .ad-field-clear'); await p.waitForTimeout(150); });
+  E(24, 'nach dem ⓧ das Rückgängig', await button(), 'undo an bkFiNew');
+  await t.schritt(p, 'field: Rückgängig antippen (APD-136/Y-24)', async () => { await p.click('#bkFiNew + .ad-field-clear'); await p.waitForTimeout(150); });
+  E(24, 'clear und undo je einmal mit dem richtigen Feld', await p.evaluate(() => { window.__fiOff.forEach(f => f()); return window.__fi; }), ['clear bkFiNew ‚‘', 'undo bkFiNew ‚Uluru‘'], 'R-1.13');
+  // APD-136/Y-26
+  const error = text => p.evaluate(async text => { const [a, b] = ['bkFiLine', 'bkFiText'].map(id => document.getElementById(id));
+    let w = document.getElementById('fiProbe'); if (!w) { w = document.createElement('div'); w.className = 'warn'; w.id = 'fiProbe'; w.hidden = true; b.after(w); }
+    const live = () => document.body.querySelector(':scope > .live-region'); let said = 0; const o = new MutationObserver(() => { if (text && live()?.textContent === text) said++; });
+    o.observe(document.body, { subtree: true, childList: true, characterData: true });
+    const result = AD.field.setError([a, b], w, text); AD.field.setError([a, b], w, text); await new Promise(r => setTimeout(r, 300)); o.disconnect();
+    const r = { result, shown: !w.hidden && w.textContent, invalid: [a, b].map(f => f.getAttribute('aria-invalid')), linked: [a, b].map(f => (f.getAttribute('aria-describedby') || '').split(' ').includes(w.id)),
+      red: [a, b].map(f => f.classList.contains('ad-field-invalid')), said };
+    if (!text) w.remove(); return r; }, text);
+  E(26, 'setError mit zwei Feldern und einer Meldung – beide ungültig und verknüpft, eine Ansage', await error('Von und Bis passen nicht zusammen.'),
+    { result: true, shown: 'Von und Bis passen nicht zusammen.', invalid: ['true', 'true'], linked: [true, true], red: [true, true], said: 1 }, 'R-5.3');
+  E(26, 'leerer Text nimmt alles weg', await error(''), { result: false, shown: false, invalid: [null, null], linked: [false, false], red: [false, false], said: 0 }, 'R-5.3');
+  // APD-136/Y-23: dieselben Prüfungen wie auf der Prüfseite (Teil felder) – im Fenster, was die Bean nur dort macht bzw. was das Häkchen braucht
+  const open = async () => { await p.evaluate(() => document.getElementById('dlg').open && document.getElementById('dlg').close()); await warteBis(p, `!document.querySelector('#dlg[open]') && ${NAV_FERTIG}`, { max: 3000 });
+    await tap('#bkFiOpen', 0); await warteBis(p, `!!document.querySelector('#dlg[open] #bkFiTitle') && ${NAV_FERTIG}`, { max: 4000 }); await p.waitForTimeout(300); };
+  const where = x => `APD-136/Y-23 field ${x}`, run = (was, fn) => t.schritt(p, `field: ${was} (APD-136/Y-23)`, async () => t.liste(await fn()));
+  await run('Feldfehler im Fenster', () => checkFieldErrors(p, { open, field: '#bkFiTitle', where: where('Fenster') }));
+  await run('Großschreibung im Fenster', () => checkCapital(p, { open, field: '#bkFiNote', where: where('Fenster') }));
+  await run('Leerzeichen im Fenster', () => checkSpaces(p, { open, field: '#bkFiNote', where: where('Fenster') }));
+  await run('Eingabetaste im Fenster', () => checkEnterDone(p, { open, fields: [{ sel: '#bkFiTitle', text: ' X' }], multi: '#bkFiNote', where: where('Fenster') }));
+  await run('ⓧ', () => checkClear(p, { fields: [{ sel: '#bkFiLine' }, { sel: '#bkFiText' }], where: where('Seite') }));
+  await p.locator('#bkFiText').fill('Zwei Zeilen mit Text'); await p.locator('#bkFiText').blur();
+  await run('Cursor am Ende', () => checkCursorEnde(p, { felder: ['#bkFiLine', '#bkFiText'], tab: ['#bkFiLine', '#bkFiText'], where: where('Seite') }));
+  await p.locator('#bkFiText').fill(''); await p.locator('#bkFiText').blur();
+  await run('Textfeld leer einzeilig, wächst mit', () => checkFeldCursor(p, { leer: '#bkFiText', drehen: false, where: where('Seite') }));
+}
+
 // APD-149/S-35 bis APD-149/S-43 (seit 5.17.0): ‚Ausprobieren‘ der AD-Bean quicklook (katalog/quicklook.js: #bkQuHoch mit output.…, #bkQuQuer mit wide.… und backup)
 const QUICKLOOK = {   // Lage der Seite: Fenster, Meldung, Quelle, Titel, Druckbereich, Protokoll
   state: p => p.evaluate(() => { const d = document.querySelector('#dlg[open]'), m = document.querySelector('#msg[open]'), a = document.getElementById('printout');
@@ -759,6 +818,11 @@ export async function katalog(pw, { out, teil = '' } = {}) {
       if (!gp && ['longpress', 'sourcehighlight', 'swipeactions', 'recentlydeleted', 'backup'].includes(kennung) && ['iPad quer', 'iPhone hoch'].includes(ansicht)) {
         await menusAusprobieren(t, p, kennung).catch(e => t.fehler('R-1.13', `APD-136/Y-8 ${kennung}: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
         for (let i = 0; i < 3 && await p.locator(OPEN).count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
+      }
+      // seit 5.18.0 (APD-136/Y-23 bis APD-136/Y-26): iPad quer und iPhone hoch, mit Gegenprobe nur der Schalter
+      if (kennung === 'field' && ['iPad quer', 'iPhone hoch'].includes(ansicht)) {
+        await fieldAusprobieren(t, p, { nurSchalter: !!gp }).catch(e => t.fehler('R-5.6', `APD-136/Y-23 bis APD-136/Y-26 field: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+        for (let i = 0; i < 3 && await p.locator('#dlg[open], .menu, .pop').count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
       }
       // seit 5.17.0 (APD-149/S-35 bis APD-149/S-43): iPad quer und iPhone hoch, iPhone quer nur APD-149/S-36
       if (kennung === 'quicklook' && ansicht !== 'iPad hoch') {

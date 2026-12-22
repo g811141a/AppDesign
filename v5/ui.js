@@ -10,13 +10,13 @@
 // Von ui.js nutzt die App nur AD.<Name> mit den Namen aus schnittstelle.json (Teil app; R-1.14, Prüfung tests/schnittstelle.mjs, seit 4.64.0;
 // Namensraum AD seit 5.0.0).
 //
-// Inhalt: Icons (ic) · esc · Beträge (money, formatEuro) · autoGrow · Langes Drücken (AD-Bean longpress, seit 5.12.0) · Darstellung
+// Inhalt: Icons (ic) · esc · Beträge (money, formatEuro) · Langes Drücken (AD-Bean longpress, seit 5.12.0) · Darstellung
 // (AD-Bean appearance mit Glas, seit 5.13.0) · Menüs (openMenu mit Untermenü) · Sprechblase (confirmPop) · gekürzter Titel (Sprechblase, seit 4.47.0) ·
 // hervorgehobene Quelle (AD-Bean sourcehighlight, seit 4.67.0) · Stapel und Befehle (AD-Beans presentation und commands, seit 5.0.0) · Meldung (inform) · Hinweis-Kasten (AD-Bean notice, seit 4.70.0) · Suchfeld (AD-Bean searchfield, seit 5.6.0) · App: Versionsprüfung und Start (AD-Bean application, seit 5.4.0) · Fenster (openDialog, dlgHead) ·
 // Speicher und Backup (AD-Beans storage und backup, seit 5.11.0) ·
 // Berühren (R-3.6) und Großanzeige (R-2.6, seit 4.48.0) · Auswahl-Kapsel und Wischzeile (AD-Bean segmentedcontrol, seit 5.13.0) · Tastatur/sichtbarer Bereich (placeDialogs) · iPhone (isPhone, applyLayout) ·
 // Messmodus (measureMenuItems, seit 4.26.0) · Schnellroll-Griff (seit 4.30.0) · Navigation und Gesten (navRegister, navPush,
-// navPop, navSidebar, seit 4.30.0) · Bedienungshilfen (Ansage: AD-Bean liveregion, seit 5.12.0; setFieldError, focusFirstInvalid, Fokus und Tasten in Menüs, Sprechblasen
+// navPop, navSidebar, seit 4.30.0) · Bedienungshilfen (Ansage: AD-Bean liveregion, seit 5.12.0; Eingabefelder: AD-Bean field, seit 5.18.0; Fokus und Tasten in Menüs, Sprechblasen
 // und Fenstern, seit 4.35.0)
 // Regeln dazu: README - Designrichtlinie allgemein.md
 
@@ -159,16 +159,7 @@ function formatEuro(value) {
   return money(value) + ' €';
 }
 
-// Textfeld so hoch wie sein Inhalt (mindestens die eingestellte Höhe).
-// Seit 4.57.0 (APD-126/W-1): auch niedriger – die Höhe erst auf 0 (sonst zählen die alte Höhe bzw. rows mit), leer eine Zeile (design.css
-// min-height 44 px); der Rollstand des Bereichs bleibt, auch wenn das Feld dabei kurz niedriger ist.
-function autoGrow(ta) {
-  const c = ta.closest('.dlg-body, .rolle'), y = c?.scrollTop;
-  ta.style.height = '0px';
-  ta.style.height = (ta.scrollHeight + 2) + 'px';
-  if (c && c.scrollTop !== y) c.scrollTop = y;
-}
-const growAll = () => dlg.querySelectorAll('textarea').forEach(autoGrow);
+const growAll = () => dlg.querySelectorAll('textarea').forEach(ta => field.sizeToFit(ta));   // AD-Bean field
 
 /* ---------- AD-Bean longpress: Langes Drücken (seit 5.12.0, APD-135/B-3.3 Schritt 3, R-3.5, R-1.15, R-3.6, R-1.13) ---------- */
 
@@ -309,7 +300,7 @@ function markWords(html, words) {
 function setHtml(el, html) {
   if (measurement?.an) messEreignis('neuaufbau ' + (el.id || el.className || el.tagName.toLowerCase()));
   // seit 4.29.0: das ⓧ im Feld (APD-63 C3) steht nicht im neuen Inhalt – vorher heraus, danach wieder an das Feld mit Fokus
-  if (el.contains(fxBtn)) { fxBtn.remove(); queueMicrotask(fxZeigen); }
+  field[FIELD_DETACH](el);
   const f = document.activeElement;
   const tpl = document.createElement('template');
   tpl.innerHTML = html;
@@ -350,139 +341,303 @@ function setHtml(el, html) {
   kids(el, tpl.content);
 }
 
-// Komponente ⓧ in Textfeldern (seit 4.29.0, APD-63 C3, R-5.6) wie Apple (UIKit ‚clearButtonMode = whileEditing‘): solange ein
-// Textfeld den Fokus hat und etwas drinsteht, steht rechts darin ein graues ⓧ (wie im Suchfeld, 44 × 44 Antippfläche). Antippen
-// leert das Feld, Cursor und Tastatur bleiben; die App erfährt es über ein input-Ereignis (wie beim Löschen per Taste). Eine Schaltfläche
-// für alle Felder, gleich hinter das Feld gesetzt (rollt mit); abschaltbar mit data-noclear.
-// Seit 4.41.0 (APD-81, Testfall-Liste arbeit/APD-81 Testfall-Liste.md): auch in mehrzeiligen Feldern – oben rechts auf Höhe der
-// ersten Zeile (APD-81/F-1). Geleert wird in allen Feldern über den Bearbeiten-Befehl (Text auswählen, execCommand('delete')) – so
-// holen Undo-Taste und drei Finger den Text zurück (F-5, gemessen APD-81/M-1 bis M-4, Designrichtlinie 13); geht der Befehl nicht,
-// über den Wert wie bisher.
-// Seit 4.57.0 (APD-124, R-5.6, Muster arbeit/APD-124/index.html Variante A): Antippen leert sofort, auch mehrzeilig (keine Sprechblase
-// ‚Text löschen?‘ mehr, APD-124/E-1); der geleerte Text kommt in die Zwischenablage. An Stelle des ⓧ steht dann ein graues Rückgängig
-// (Lucide undo-2 als Linie, Klasse rueck) – es holt den ganzen Text zurück, danach wieder das ⓧ; mit der ersten Eingabe oder wenn das
-// Feld den Fokus verliert, verfällt es (APD-124/E-2, APD-124/E-3).
-const FX = 'input:is([type=text], [type=email], [type=url], [type=tel]):not([readonly], [disabled], [data-noclear]), textarea:not([readonly], [disabled], [data-noclear])';
-const fxBtn = document.createElement('button');
-fxBtn.type = 'button'; fxBtn.className = 'fclear'; fxBtn.tabIndex = -1; fxBtn.setAttribute('aria-label', 'Eingabe löschen');
+/* ---------- AD-Bean field: Eingabefeld, Grundlage (seit 5.18.0, APD-136 Paket 2, R-5.2, R-5.3, R-5.5, R-5.6, R-5.11, R-1.13) ---------- */
+
+// Alles, was jedes Textfeld von selbst macht, auch ein später eingefügtes: ⓧ und Rückgängig, Cursor am Ende, Mitwachsen, Großbuchstabe, Leerzeichen, Eingabetaste
+// und Fehlermeldung. Bis 5.17.0 an fünf Stellen von ui.js, dort AD.autoGrow, AD.setFieldError, AD.focusFirstInvalid (Umzug ohne neues Verhalten).
+// Vorbilder (Zusammenarbeit 1): UITextField.clearButtonMode, UIView.sizeToFit() und die Web-Attribute enterkeyhint und aria-invalid.
+// Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
+//   createField(root, { clearButtonMode }) – ui.js legt die eine Bean der Seite an (AD.field); root: das Dokument
+//   f.clearButtonMode ('whileEditing') – 'never': kein ⓧ auf der Seite; für ein einzelnes Feld data-noclear
+//   f.active (nur lesen) – das Textfeld mit dem Fokus oder null
+//   f.setError(fields, element, text) – Fehlermeldung setzen, leerer Text nimmt sie weg · f.focusFirstInvalid(root) – zum ersten fehlerhaften Feld
+//   f.sizeToFit(field) – ein mehrzeiliges Feld so hoch wie sein Inhalt (nur nötig, wenn die App den Wert selbst setzt)
+//   f.on('clear' | 'undo', ({ field }) => …) – ⓧ bzw. Rückgängig hat gewirkt; gibt die Abmeldung zurück
 // Das Zeichen ⓧ (Text löschen) – auch für die Suchfelder der App (seit 4.64.0, APD-135/B-4.2; vorher dreimal Zeichen für Zeichen gleich)
 const FX_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M15 9l-6 6M9 9l6 6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>';
-fxBtn.innerHTML = FX_SVG;
-const FX_X = fxBtn.innerHTML;
-const FX_RUECK = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
-// fxRueck: nach dem Leeren merkt sich das Feld den Text – bis zur ersten Eingabe bzw. bis es den Fokus verliert
-let fxFeld = null, fxTippt = false, fxRahmen = null, fxRueck = null, fxArt = 'x';
-function fxZeigen() {
-  const f = document.activeElement;
-  if (fxRueck && fxRueck.feld !== f && !fxTippt) fxRueck = null;   // APD-124/E-2: Fokus weg – Rückgängig verfällt
-  // ⓧ mit Text; im leeren Feld, solange es einen Text zum Zurückholen hat, das Rückgängig
-  const an = f?.matches?.(FX) && (f.value !== '' || fxRueck?.feld === f) ? f : null;
-  const art = an && an.value === '' ? 'rueck' : 'x';
-  if (art !== fxArt) { fxArt = art; fxBtn.innerHTML = art === 'rueck' ? FX_RUECK : FX_X;
-    fxBtn.setAttribute('aria-label', art === 'rueck' ? 'Löschen widerrufen' : 'Eingabe löschen'); fxBtn.classList.toggle('rueck', art === 'rueck'); }
-  if (fxFeld && fxFeld !== an) { fxFeld.classList.remove('mitx'); if (fxFeld.tagName === 'TEXTAREA') autoGrow(fxFeld); }
-  // Bezugsrahmen ist das Element um das Feld (sonst läge er womöglich außerhalb des Rollbereichs und das ⓧ rollte nicht mit)
-  if (fxRahmen && fxRahmen !== an?.parentElement) { fxRahmen.style.position = ''; fxRahmen = null; }
-  fxFeld = an;
-  if (!an) { fxBtn.remove(); return; }
-  // mehrzeilig: der Innenabstand rechts ändert den Umbruch – das Feld wächst gleich mit (sonst wäre die letzte Zeile abgeschnitten)
-  if (!an.classList.contains('mitx')) { an.classList.add('mitx'); if (an.tagName === 'TEXTAREA') autoGrow(an); }
-  if (fxBtn.previousSibling !== an) an.after(fxBtn);
-  // jedes Mal neu setzen – ein Neuaufbau (setHtml) gleicht die Attribute des Rahmens an und nimmt es wieder weg
-  const pa = an.parentElement;
-  if (fxRahmen === pa || getComputedStyle(pa).position === 'static') { fxRahmen = pa; pa.style.position = 'relative'; }
-  // Lage über den Ursprung des Bezugsrahmens gemessen (gleich, wo das Feld steht – Fenster, Inhalt, Tabelle)
-  fxBtn.style.left = fxBtn.style.top = '0px';
-  const o = fxBtn.getBoundingClientRect(), r = an.getBoundingClientRect();
-  // seit 4.37.0 (APD-43 B5): mit der tatsächlichen Größe – das ⓧ wächst mit der Textgröße (R-1.10)
-  const w = fxBtn.offsetWidth || 44, h = fxBtn.offsetHeight || 44;
-  fxBtn.style.left = Math.round(r.right - w - o.left) + 'px';
-  // einzeilig senkrecht in der Mitte; mehrzeilig mittig auf der ersten Zeile (APD-81/F-1) – bleibt stehen, wenn das Feld wächst
-  const mitte = an.tagName === 'TEXTAREA' ? r.top + fxErsteZeile(an) : r.top + r.height / 2;
-  fxBtn.style.top = Math.round(mitte - h / 2 - o.top) + 'px';
-}
-// Mitte der ersten Zeile, vom oberen Rand des Feldes gemessen
-function fxErsteZeile(ta) {
-  const cs = getComputedStyle(ta), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2;
-  return parseFloat(cs.borderTopWidth) + parseFloat(cs.paddingTop) + lh / 2;
-}
-// APD-124: Text merken und in die Zwischenablage (der Tipp ist die Geste des Nutzers, die Safari dafür verlangt), dann leeren
-function fxLeeren(f) {
-  const text = f.value;
-  try { navigator.clipboard?.writeText?.(text)?.catch?.(() => {}); } catch {}
-  fxLeerenOhne(f);
-  if (f.value === '') fxRueck = { feld: f, text };
-}
-// APD-124 Rückgängig: Text über den Bearbeiten-Befehl wieder einsetzen (die Undo-Taste kennt den Schritt dann auch), Cursor am Ende;
-// liefert der Befehl false, über den Wert
-function fxZurueck(f, text) {
-  if (document.activeElement !== f) f.focus({ preventScroll: true });
-  fxRueck = null;
-  let ok = false;
-  try { ok = document.execCommand('insertText', false, text); } catch {}
-  if (!ok || f.value !== text) { f.value = text; f.dispatchEvent(new Event('input', { bubbles: true })); }
-  try { f.setSelectionRange(text.length, text.length); } catch {}
-}
-// APD-81/F-5: über den Bearbeiten-Befehl leeren – Safari legt dafür einen Schritt zum Rückgängigmachen an, beim Setzen des Werts
-// nicht (M-1, M-2); das input-Ereignis kommt dann vom Browser. Liefert der Befehl false oder bleibt Text stehen: über den Wert.
-function fxLeerenOhne(f) {
-  if (document.activeElement !== f) f.focus();
-  let ok = false;
-  try { f.select(); ok = document.execCommand('delete'); } catch {}
-  if (ok && f.value === '') return;
-  f.value = '';
-  f.dispatchEvent(new Event('input', { bubbles: true }));
-}
-// Antippen: den Fokus nicht abgeben (Tastatur bleibt), leeren bzw. zurückholen (APD-124, ohne Sprechblase), die App benachrichtigen
-fxBtn.addEventListener('pointerdown', e => { fxTippt = true; e.preventDefault(); });
-fxBtn.addEventListener('mousedown', e => e.preventDefault());
-fxBtn.addEventListener('click', e => {
-  e.preventDefault(); fxTippt = false;
-  const f = fxFeld; if (!f) return;
-  if (fxArt === 'rueck' && fxRueck?.feld === f) fxZurueck(f, fxRueck.text);
-  else fxLeeren(f);
-  fxZeigen();
-});
-document.addEventListener('focusin', fxZeigen);
-// APD-124/E-3: die erste Eingabe nach dem Leeren lässt das Rückgängig verfallen (danach wieder das ⓧ, ohne Text keine Schaltfläche)
-document.addEventListener('input', e => { if (fxRueck && e.target === fxRueck.feld && e.target.value !== '') fxRueck = null; queueMicrotask(fxZeigen); });
-document.addEventListener('focusout', () => setTimeout(() => { if (!fxTippt) fxZeigen(); }, 0));
-document.addEventListener('pointerup', () => setTimeout(() => { fxTippt = false; }, 400), true);
-window.addEventListener('resize', () => requestAnimationFrame(fxZeigen));
-// Größe des Feldes (Rahmen, nicht Innenraum – das ⓧ ändert den Innenabstand), im nächsten Bild: sonst meldet Safari eine Schleife
-if (window.ResizeObserver) { const ro = new ResizeObserver(() => fxFeld && requestAnimationFrame(fxZeigen)); document.addEventListener('focusin', e => { ro.disconnect(); if (e.target.matches?.(FX)) ro.observe(e.target, { box: 'border-box' }); }); }
-
-// ---------- Seit 4.57.0 (APD-126, Muster arbeit/APD-126/index.html): Textfelder leer einzeilig, Cursor am Ende ----------
-// APD-126/W-1 (R-5.2, 8): jedes Textfeld wächst und schrumpft beim Tippen, Einfügen und Leeren mit – in ui.js für alle Felder, die App setzt
-// nichts selbst; leer ist es eine Zeile hoch (design.css).
-document.addEventListener('input', e => { if (e.target.tagName === 'TEXTAREA') autoGrow(e.target); });
-// APD-126/W-2 (R-5.11): wird ein Feld aktiviert (Antippen, Tab, Fokus durch die App), steht der Cursor am Ende; im aktiven Feld setzt Antippen
-// ihn an die Stelle. Safari setzt den Cursor nach dem Fokus noch selbst (beim Loslassen bzw. per selectionchange) – nach Antippen und Tab kurz
-// nachsetzen (ceBis). Fokus durch die App ohne Antippen des Felds: nur einmal ans Ende – setzt die App danach selbst einen Cursor (z. B. Smiley
-// in der Zeile), bleibt er.
+const FX = 'input:is([type=text], [type=email], [type=url], [type=tel]):not([readonly], [disabled], [data-noclear]), textarea:not([readonly], [disabled], [data-noclear])';
 const CE = 'input:is([type=text], [type=search], [type=email], [type=url], [type=tel], [type=number], :not([type])), textarea';
-let ceFeld = null, ceBis = 0, ceZeiger = null, ceTab = -1e9;
-const ceEnde = f => { try { const n = f.value.length; if (f.selectionStart !== n || f.selectionEnd !== n) f.setSelectionRange(n, n); } catch {} };
-addEventListener('pointerdown', e => { ceZeiger = { ziel: e.target, t: performance.now() }; }, { capture: true, passive: true });
-addEventListener('click', () => setTimeout(() => { ceZeiger = null; }), true);   // die Berührung ist vorbei – ein späterer Fokus durch die App ist kein Antippen
-addEventListener('keydown', e => { if (e.key === 'Tab') ceTab = performance.now(); }, true);
-addEventListener('focusin', e => {
-  const f = e.target;
-  if (!f.matches?.(CE)) return;
-  const jetzt = performance.now(), getippt = ceZeiger?.ziel === f && jetzt - ceZeiger.t < 1500, tab = jetzt - ceTab < 500;
-  ceFeld = f; ceBis = getippt || tab ? jetzt + 700 : 0;
-  if (ceBis) { ceEnde(f); setTimeout(() => ceFeld === f && ceEnde(f)); return; }
-  // Fokus durch die App: gleich danach ans Ende – es sei denn, die App hat selbst ausgewählt bzw. den Cursor gesetzt (select() vor focus() übernimmt
-  // der Browser erst nach dem Fokus; setSelectionRange danach)
-  const s0 = f.selectionStart, e0 = f.selectionEnd;
-  setTimeout(() => { if (ceFeld === f && document.activeElement === f && f.selectionStart === s0 && f.selectionEnd === e0 && s0 === e0) ceEnde(f); });
-}, true);
-document.addEventListener('selectionchange', () => { const f = document.activeElement;
-  if (f === ceFeld && performance.now() <= ceBis && (f.selectionStart === f.selectionEnd || f.selectionStart === 0 && f.selectionEnd === f.value.length)) ceEnde(f); });   // Tab wählt alles aus
-for (const t of ['pointerup', 'mouseup', 'touchend']) addEventListener(t, e => { if (e.target === ceFeld && performance.now() <= ceBis) setTimeout(() => ceFeld && ceEnde(ceFeld)); }, true);
-addEventListener('click', e => { if (e.target !== ceFeld || performance.now() > ceBis) return;
-  setTimeout(() => { if (ceFeld) ceEnde(ceFeld); ceBis = performance.now() + 120; }); }, true);   // danach gilt Antippen wieder der Stelle
-addEventListener('focusout', e => { if (e.target === ceFeld) { ceFeld = null; ceBis = 0; } }, true);
+const SINGLE_LINE = 'input:not([type]), input[type=text], input[type=number], input[type=email], input[type=tel], input[type=url], input[type=password]';
+const LEER_FELD = 'textarea, input[type=text], input[type=search], input:not([type])';
+const blank = c => c === ' ' || c === '\t';
+// Innen: die Hörer, die erst nach denen der Menüs und Fenster kommen dürfen (Reihenfolge, siehe Aufruf weiter unten)
+const FIELD_LISTEN = Symbol('field: Hörer nach Menüs und Fenstern');
+const FIELD_DETACH = Symbol('field.detach');   // für setHtml: das ⓧ aus el nehmen, danach steht es wieder am Feld mit Fokus
+function createField(root, { clearButtonMode = 'whileEditing' } = {}) {
+  const hoerer = { clear: new Set(), undo: new Set() };
+  const melde = (name, e) => hoerer[name].forEach(fn => { try { fn(e); } catch (x) { console.error(x); } });
+
+  // Textfeld so hoch wie sein Inhalt (mindestens die eingestellte Höhe).
+  // Seit 4.57.0 (APD-126/W-1): auch niedriger – die Höhe erst auf 0 (sonst zählen die alte Höhe bzw. rows mit), leer eine Zeile (design.css
+  // min-height 44 px); der Rollstand des Bereichs bleibt, auch wenn das Feld dabei kurz niedriger ist.
+  function autoGrow(ta) {
+    const c = ta.closest('.dlg-body, .rolle'), y = c?.scrollTop;
+    ta.style.height = '0px';
+    ta.style.height = (ta.scrollHeight + 2) + 'px';
+    if (c && c.scrollTop !== y) c.scrollTop = y;
+  }
+
+  // Komponente ⓧ in Textfeldern (seit 4.29.0, APD-63 C3, R-5.6) wie Apple (UIKit ‚clearButtonMode = whileEditing‘): solange ein
+  // Textfeld den Fokus hat und etwas drinsteht, steht rechts darin ein graues ⓧ (wie im Suchfeld, 44 × 44 Antippfläche). Antippen
+  // leert das Feld, Cursor und Tastatur bleiben; die App erfährt es über ein input-Ereignis (wie beim Löschen per Taste). Eine Schaltfläche
+  // für alle Felder, gleich hinter das Feld gesetzt (rollt mit); abschaltbar mit data-noclear.
+  // Seit 4.41.0 (APD-81, Testfall-Liste arbeit/APD-81 Testfall-Liste.md): auch in mehrzeiligen Feldern – oben rechts auf Höhe der
+  // ersten Zeile (APD-81/F-1). Geleert wird in allen Feldern über den Bearbeiten-Befehl (Text auswählen, execCommand('delete')) – so
+  // holen Undo-Taste und drei Finger den Text zurück (F-5, gemessen APD-81/M-1 bis M-4, Designrichtlinie 13); geht der Befehl nicht,
+  // über den Wert wie bisher.
+  // Seit 4.57.0 (APD-124, R-5.6, Muster arbeit/APD-124/index.html Variante A): Antippen leert sofort, auch mehrzeilig (keine Sprechblase
+  // ‚Text löschen?‘ mehr, APD-124/E-1); der geleerte Text kommt in die Zwischenablage. An Stelle des ⓧ steht dann ein graues Rückgängig
+  // (Lucide undo-2 als Linie, Klasse undo) – es holt den ganzen Text zurück, danach wieder das ⓧ; mit der ersten Eingabe oder wenn das
+  // Feld den Fokus verliert, verfällt es (APD-124/E-2, APD-124/E-3).
+  const fxBtn = document.createElement('button');
+  fxBtn.type = 'button'; fxBtn.className = 'ad-field-clear'; fxBtn.dataset.adBean = 'field'; fxBtn.tabIndex = -1; fxBtn.setAttribute('aria-label', 'Eingabe löschen');
+  fxBtn.innerHTML = FX_SVG;
+  const FX_X = fxBtn.innerHTML;
+  const FX_RUECK = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
+  // fxRueck: nach dem Leeren merkt sich das Feld den Text – bis zur ersten Eingabe bzw. bis es den Fokus verliert
+  let fxFeld = null, fxTippt = false, fxRahmen = null, fxRueck = null, fxArt = 'x', mode = 'whileEditing';
+  function fxZeigen() {
+    const f = document.activeElement;
+    if (fxRueck && fxRueck.feld !== f && !fxTippt) fxRueck = null;   // APD-124/E-2: Fokus weg – Rückgängig verfällt
+    // ⓧ mit Text; im leeren Feld, solange es einen Text zum Zurückholen hat, das Rückgängig
+    const an = mode !== 'never' && f?.matches?.(FX) && (f.value !== '' || fxRueck?.feld === f) ? f : null;
+    const art = an && an.value === '' ? 'undo' : 'x';
+    if (art !== fxArt) { fxArt = art; fxBtn.innerHTML = art === 'undo' ? FX_RUECK : FX_X;
+      fxBtn.setAttribute('aria-label', art === 'undo' ? 'Löschen widerrufen' : 'Eingabe löschen'); fxBtn.classList.toggle('undo', art === 'undo'); }
+    if (fxFeld && fxFeld !== an) { fxFeld.classList.remove('ad-field-clearable'); if (fxFeld.tagName === 'TEXTAREA') autoGrow(fxFeld); }
+    // Bezugsrahmen ist das Element um das Feld (sonst läge er womöglich außerhalb des Rollbereichs und das ⓧ rollte nicht mit)
+    if (fxRahmen && fxRahmen !== an?.parentElement) { fxRahmen.style.position = ''; fxRahmen = null; }
+    fxFeld = an;
+    if (!an) { fxBtn.remove(); return; }
+    // mehrzeilig: der Innenabstand rechts ändert den Umbruch – das Feld wächst gleich mit (sonst wäre die letzte Zeile abgeschnitten)
+    if (!an.classList.contains('ad-field-clearable')) { an.classList.add('ad-field-clearable'); if (an.tagName === 'TEXTAREA') autoGrow(an); }
+    if (fxBtn.previousSibling !== an) an.after(fxBtn);
+    // jedes Mal neu setzen – ein Neuaufbau (setHtml) gleicht die Attribute des Rahmens an und nimmt es wieder weg
+    const pa = an.parentElement;
+    if (fxRahmen === pa || getComputedStyle(pa).position === 'static') { fxRahmen = pa; pa.style.position = 'relative'; }
+    // Lage über den Ursprung des Bezugsrahmens gemessen (gleich, wo das Feld steht – Fenster, Inhalt, Tabelle)
+    fxBtn.style.left = fxBtn.style.top = '0px';
+    const o = fxBtn.getBoundingClientRect(), r = an.getBoundingClientRect();
+    // seit 4.37.0 (APD-43 B5): mit der tatsächlichen Größe – das ⓧ wächst mit der Textgröße (R-1.10)
+    const w = fxBtn.offsetWidth || 44, h = fxBtn.offsetHeight || 44;
+    fxBtn.style.left = Math.round(r.right - w - o.left) + 'px';
+    // einzeilig senkrecht in der Mitte; mehrzeilig mittig auf der ersten Zeile (APD-81/F-1) – bleibt stehen, wenn das Feld wächst
+    const mitte = an.tagName === 'TEXTAREA' ? r.top + fxErsteZeile(an) : r.top + r.height / 2;
+    fxBtn.style.top = Math.round(mitte - h / 2 - o.top) + 'px';
+  }
+  // Mitte der ersten Zeile, vom oberen Rand des Feldes gemessen
+  function fxErsteZeile(ta) {
+    const cs = getComputedStyle(ta), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2;
+    return parseFloat(cs.borderTopWidth) + parseFloat(cs.paddingTop) + lh / 2;
+  }
+  // APD-124: Text merken und in die Zwischenablage (der Tipp ist die Geste des Nutzers, die Safari dafür verlangt), dann leeren
+  function fxLeeren(f) {
+    const text = f.value;
+    try { navigator.clipboard?.writeText?.(text)?.catch?.(() => {}); } catch {}
+    fxLeerenOhne(f);
+    if (f.value === '') fxRueck = { feld: f, text };
+  }
+  // APD-124 Rückgängig: Text über den Bearbeiten-Befehl wieder einsetzen (die Undo-Taste kennt den Schritt dann auch), Cursor am Ende;
+  // liefert der Befehl false, über den Wert
+  function fxZurueck(f, text) {
+    if (document.activeElement !== f) f.focus({ preventScroll: true });
+    fxRueck = null;
+    let ok = false;
+    try { ok = document.execCommand('insertText', false, text); } catch {}
+    if (!ok || f.value !== text) { f.value = text; f.dispatchEvent(new Event('input', { bubbles: true })); }
+    try { f.setSelectionRange(text.length, text.length); } catch {}
+  }
+  // APD-81/F-5: über den Bearbeiten-Befehl leeren – Safari legt dafür einen Schritt zum Rückgängigmachen an, beim Setzen des Werts
+  // nicht (M-1, M-2); das input-Ereignis kommt dann vom Browser. Liefert der Befehl false oder bleibt Text stehen: über den Wert.
+  function fxLeerenOhne(f) {
+    if (document.activeElement !== f) f.focus();
+    let ok = false;
+    try { f.select(); ok = document.execCommand('delete'); } catch {}
+    if (ok && f.value === '') return;
+    f.value = '';
+    f.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  // Antippen: den Fokus nicht abgeben (Tastatur bleibt), leeren bzw. zurückholen (APD-124, ohne Sprechblase), die App benachrichtigen
+  fxBtn.addEventListener('pointerdown', e => { fxTippt = true; e.preventDefault(); });
+  fxBtn.addEventListener('mousedown', e => e.preventDefault());
+  fxBtn.addEventListener('click', e => {
+    e.preventDefault(); fxTippt = false;
+    const f = fxFeld; if (!f) return;
+    const zurueck = fxArt === 'undo' && fxRueck?.feld === f;
+    if (zurueck) fxZurueck(f, fxRueck.text);
+    else fxLeeren(f);
+    fxZeigen();
+    if (zurueck) melde('undo', { field: f }); else if (f.value === '') melde('clear', { field: f });
+  });
+  root.addEventListener('focusin', fxZeigen);
+  // APD-124/E-3: die erste Eingabe nach dem Leeren lässt das Rückgängig verfallen (danach wieder das ⓧ, ohne Text keine Schaltfläche)
+  root.addEventListener('input', e => { if (fxRueck && e.target === fxRueck.feld && e.target.value !== '') fxRueck = null; queueMicrotask(fxZeigen); });
+  root.addEventListener('focusout', () => setTimeout(() => { if (!fxTippt) fxZeigen(); }, 0));
+  root.addEventListener('pointerup', () => setTimeout(() => { fxTippt = false; }, 400), true);
+  window.addEventListener('resize', () => requestAnimationFrame(fxZeigen));
+  // Größe des Feldes (Rahmen, nicht Innenraum – das ⓧ ändert den Innenabstand), im nächsten Bild: sonst meldet Safari eine Schleife
+  if (window.ResizeObserver) { const ro = new ResizeObserver(() => fxFeld && requestAnimationFrame(fxZeigen)); root.addEventListener('focusin', e => { ro.disconnect(); if (e.target.matches?.(FX)) ro.observe(e.target, { box: 'border-box' }); }); }
+
+  // ---------- Seit 4.57.0 (APD-126, Muster arbeit/APD-126/index.html): Textfelder leer einzeilig, Cursor am Ende ----------
+  // APD-126/W-1 (R-5.2, 8): jedes Textfeld wächst und schrumpft beim Tippen, Einfügen und Leeren mit – in ui.js für alle Felder, die App setzt
+  // nichts selbst; leer ist es eine Zeile hoch (design.css).
+  root.addEventListener('input', e => { if (e.target.tagName === 'TEXTAREA') autoGrow(e.target); });
+  // APD-126/W-2 (R-5.11): wird ein Feld aktiviert (Antippen, Tab, Fokus durch die App), steht der Cursor am Ende; im aktiven Feld setzt Antippen
+  // ihn an die Stelle. Safari setzt den Cursor nach dem Fokus noch selbst (beim Loslassen bzw. per selectionchange) – nach Antippen und Tab kurz
+  // nachsetzen (ceBis). Fokus durch die App ohne Antippen des Felds: nur einmal ans Ende – setzt die App danach selbst einen Cursor (z. B. Smiley
+  // in der Zeile), bleibt er.
+  let ceFeld = null, ceBis = 0, ceZeiger = null, ceTab = -1e9;
+  const ceEnde = f => { try { const n = f.value.length; if (f.selectionStart !== n || f.selectionEnd !== n) f.setSelectionRange(n, n); } catch {} };
+  addEventListener('pointerdown', e => { ceZeiger = { ziel: e.target, t: performance.now() }; }, { capture: true, passive: true });
+  addEventListener('click', () => setTimeout(() => { ceZeiger = null; }), true);   // die Berührung ist vorbei – ein späterer Fokus durch die App ist kein Antippen
+  addEventListener('keydown', e => { if (e.key === 'Tab') ceTab = performance.now(); }, true);
+  addEventListener('focusin', e => {
+    const f = e.target;
+    if (!f.matches?.(CE)) return;
+    const jetzt = performance.now(), getippt = ceZeiger?.ziel === f && jetzt - ceZeiger.t < 1500, tab = jetzt - ceTab < 500;
+    ceFeld = f; ceBis = getippt || tab ? jetzt + 700 : 0;
+    if (ceBis) { ceEnde(f); setTimeout(() => ceFeld === f && ceEnde(f)); return; }
+    // Fokus durch die App: gleich danach ans Ende – es sei denn, die App hat selbst ausgewählt bzw. den Cursor gesetzt (select() vor focus() übernimmt
+    // der Browser erst nach dem Fokus; setSelectionRange danach)
+    const s0 = f.selectionStart, e0 = f.selectionEnd;
+    setTimeout(() => { if (ceFeld === f && document.activeElement === f && f.selectionStart === s0 && f.selectionEnd === e0 && s0 === e0) ceEnde(f); });
+  }, true);
+  root.addEventListener('selectionchange', () => { const f = document.activeElement;
+    if (f === ceFeld && performance.now() <= ceBis && (f.selectionStart === f.selectionEnd || f.selectionStart === 0 && f.selectionEnd === f.value.length)) ceEnde(f); });   // Tab wählt alles aus
+  for (const t of ['pointerup', 'mouseup', 'touchend']) addEventListener(t, e => { if (e.target === ceFeld && performance.now() <= ceBis) setTimeout(() => ceFeld && ceEnde(ceFeld)); }, true);
+  addEventListener('click', e => { if (e.target !== ceFeld || performance.now() > ceBis) return;
+    setTimeout(() => { if (ceFeld) ceEnde(ceFeld); ceBis = performance.now() + 120; }); }, true);   // danach gilt Antippen wieder der Stelle
+  addEventListener('focusout', e => { if (e.target === ceFeld) { ceFeld = null; ceBis = 0; } }, true);
+
+  // R-5.3 (V10): Fehlermeldung eines oder mehrerer Felder (felder: Feld oder Liste, zeile: Element der Meldung). Mit Text: roter Rand,
+  // aria-invalid, die Meldung mit den Feldern verknüpft (aria-describedby) und einmal angesagt – beim Erscheinen und bei neuem Text.
+  // Ohne Text: alles weg. Ergebnis: true, solange ein Fehler steht.
+  let fehlerNr = 0;
+  function setFieldError(felder, zeile, text = '') {
+    felder = [felder].flat().filter(Boolean);
+    const alt = zeile.hidden ? '' : zeile.textContent;
+    zeile.textContent = text;
+    zeile.hidden = !text;
+    if (!zeile.id) zeile.id = 'fieldError' + ++fehlerNr;
+    for (const f of felder) {
+      f.classList.toggle('ad-field-invalid', !!text);
+      if (text) f.setAttribute('aria-invalid', 'true'); else f.removeAttribute('aria-invalid');
+      const ids = (f.getAttribute('aria-describedby') || '').split(/\s+/).filter(x => x && x !== zeile.id);
+      if (text) ids.push(zeile.id);
+      if (ids.length) f.setAttribute('aria-describedby', ids.join(' ')); else f.removeAttribute('aria-describedby');
+    }
+    if (text && text !== alt) liveregion.announce(text);
+    return !!text;
+  }
+  // Häkchen mit Fehler: der Abschnitt des ersten fehlerhaften Felds rollt in die Mitte (‚Bewegung reduzieren‘: springt, R-1.9),
+  // danach hat das Feld den Fokus. Ergebnis: false, wenn kein Feld fehlerhaft ist.
+  function focusFirstInvalid(root = dlg) {
+    const f = root.querySelector('[aria-invalid="true"]');
+    if (!f) return false;
+    const ruhig = bewegungRuhig();
+    (f.closest('.step') || f).scrollIntoView({ behavior: ruhig ? 'instant' : 'smooth', block: 'center' });
+    setTimeout(() => f.focus({ preventScroll: true }), ruhig ? 0 : 350);
+    return true;
+  }
+
+  // Seit 4.3.0: Der erste Buchstabe jeder Zeile (und nach . ! ?) wird groß – iOS macht das nicht zuverlässig,
+  // z. B. nach einem Smiley am Zeilenanfang. Seit 4.4.0 schon vor der Eingabe (beforeinput), damit die Tastatur nicht
+  // zurückschreibt. Seit 4.57.0 (APD-126/W-3, W-4, R-5.2): nach einem Vorschlag geht es klein weiter.
+  function capWanted(f, pos) {
+    const before = f.value.slice(f.value.lastIndexOf('\n', pos - 1) + 1, pos);
+    return !/[\p{L}\p{N}]/u.test(before) || /[.!?]\s+$/.test(before);
+  }
+  // Seit 4.31.0 (APD-65): löscht oder ersetzt der Nutzer einen Großbuchstaben (Rücktaste, markieren und überschreiben), erzwingt die App an
+  // dieser Stelle keine Großschreibung mehr – die Tastatur entscheidet (wie iOS nach einer Korrektur von Hand); data-cap-frei = Stelle.
+  // Nur für genau einen Buchstaben: wer ein ganzes Wort oder Feld löscht, bekommt danach wieder Großschreibung.
+  function capFrei(f, von, bis) {
+    if (/^\p{Lu}$/u.test(f.value.slice(von, bis))) f.dataset.capFrei = String(von); else delete f.dataset.capFrei;   // genau ein Großbuchstabe
+  }
+  function capBefore(e) {
+    const f = e.target;
+    if (!f.matches?.('textarea, input[type=text]')) return;
+    const start = f.selectionStart, end = f.selectionEnd;
+    if (/^delete(ContentBackward|ContentForward)$/.test(e.inputType)) {
+      if (start !== end) capFrei(f, start, end);
+      else if (e.inputType === 'deleteContentBackward') capFrei(f, Math.max(0, start - 1), start);
+      else capFrei(f, start, start + 1);
+      return;
+    }
+    if (e.inputType !== 'insertText') return;
+    if (start !== end) capFrei(f, start, end);
+    else if (f.dataset.capFrei !== undefined && +f.dataset.capFrei !== start) delete f.dataset.capFrei;
+    if (!e.data || !/^\p{Ll}/u.test(e.data)) return;
+    if (f.dataset.capFrei !== undefined || !capWanted(f, start)) return;
+    e.preventDefault();
+    f.setRangeText(e.data.charAt(0).toLocaleUpperCase('de') + e.data.slice(1), start, end, 'end');
+    f.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  // Rückfall, falls die Eingabe nicht abgefangen werden konnte: Buchstabe nachträglich groß machen.
+  function autoCapital(e) {
+    const f = e.target;
+    if (e.inputType !== 'insertText' || !e.data || !f.matches?.('textarea, input[type=text]')) return;
+    const pos = f.selectionStart;
+    const ch = f.value.charAt(pos - 1);
+    if (!/^\p{Ll}$/u.test(ch)) return;
+    if (f.dataset.capFrei !== undefined && +f.dataset.capFrei === pos - 1) { delete f.dataset.capFrei; return; }   // APD-65
+    if (!capWanted(f, pos - 1)) return;
+    f.setRangeText(ch.toLocaleUpperCase('de'), pos - 1, pos, 'end');
+  }
+
+  function markEnterDone(n) {
+    if (n.nodeType !== 1) return;
+    [...(n.matches(SINGLE_LINE) ? [n] : []), ...n.querySelectorAll(SINGLE_LINE)]
+      .forEach(f => { if (!f.hasAttribute('enterkeyhint')) f.setAttribute('enterkeyhint', 'done'); });
+  }
+
+  const bean = {
+    get clearButtonMode() { return mode; },
+    set clearButtonMode(v) { mode = v === 'never' ? 'never' : 'whileEditing'; fxZeigen(); },
+    get active() { const f = document.activeElement; return f?.matches?.(CE) ? f : null; },
+    setError: setFieldError,
+    focusFirstInvalid,
+    sizeToFit(f) { if (f?.tagName === 'TEXTAREA') autoGrow(f); },
+    on(name, fn) { const h = hoerer[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
+    [FIELD_DETACH](el) { if (el.contains(fxBtn)) { fxBtn.remove(); queueMicrotask(fxZeigen); } },
+    [FIELD_LISTEN]() {
+      // R-5.5 (seit 4.19.0, APD-14): in einzeiligen Feldern bestätigt die Eingabetaste und schließt die Tastatur (‚Fertig‘, HIG);
+      // mehrzeilige Felder machen einen Zeilenumbruch. Das Suchfeld (type=search) behält ‚Suchen‘ und seine eigene Eingabetaste.
+      markEnterDone(document.documentElement);
+      new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(markEnterDone)))
+        .observe(document.documentElement, { childList: true, subtree: true });
+      root.addEventListener('keydown', e => {
+        if (e.key !== 'Enter' || e.isComposing || e.defaultPrevented || !e.target.matches?.(SINGLE_LINE)) return;
+        e.preventDefault();
+        e.target.blur();
+      });
+      dlg.addEventListener('beforeinput', capBefore);
+      dlg.addEventListener('input', autoCapital);
+      // Seit 4.31.0 (APD-64, R-5.2): keine doppelten Leerzeichen in Textfeldern (ein- und mehrzeilig, auch im Suchfeld) – ein Leerzeichen direkt
+      // neben einem Leerzeichen wird nicht eingefügt; beim Einfügen werden mehrere Leerzeichen oder Tabs zu einem (Zeilenumbrüche bleiben,
+      // einzeilige Felder machen aus ihnen ein Leerzeichen). Der iOS-Kurzbefehl ‚.‘ (zweimal Leertaste) ersetzt das erste Leerzeichen selbst.
+      root.addEventListener('beforeinput', e => {
+        const f = e.target;
+        if (e.inputType !== 'insertText' || e.data !== ' ' || !f.matches?.(LEER_FELD) || f.selectionStart == null) return;
+        if (blank(f.value.charAt(f.selectionStart - 1)) || blank(f.value.charAt(f.selectionEnd))) e.preventDefault();
+      }, true);
+      root.addEventListener('paste', e => {
+        const f = e.target, t = e.clipboardData?.getData('text/plain');
+        if (t == null || !f.matches?.(LEER_FELD) || f.selectionStart == null) return;
+        const a = f.selectionStart, b = f.selectionEnd;
+        let x = (f.matches('textarea') ? t : t.replace(/\r?\n/g, ' ')).replace(/[ \t]+/g, ' ');
+        if (x.startsWith(' ') && (a === 0 ? false : blank(f.value.charAt(a - 1)))) x = x.slice(1);
+        if (x.endsWith(' ') && blank(f.value.charAt(b))) x = x.slice(0, -1);
+        if (x === t) return;
+        e.preventDefault();
+        f.setRangeText(x, a, b, 'end');
+        f.dispatchEvent(new Event('input', { bubbles: true }));
+      }, true);
+    },
+  };
+  bean.clearButtonMode = clearButtonMode;
+  return bean;
+}
+const field = createField(document);
 
 /* ---------- Bedienungshilfen (seit 4.35.0, APD-43 Teil 1: R-1.8 VoiceOver, R-4.7 Hardware-Tastatur, R-5.3, R-3.4) ---------- */
 
@@ -517,37 +672,6 @@ function createLiveregion(root) {
   };
 }
 const liveregion = createLiveregion(document.body);
-
-// R-5.3 (V10): Fehlermeldung eines oder mehrerer Felder (felder: Feld oder Liste, zeile: Element der Meldung). Mit Text: roter Rand,
-// aria-invalid, die Meldung mit den Feldern verknüpft (aria-describedby) und einmal angesagt – beim Erscheinen und bei neuem Text.
-// Ohne Text: alles weg. Ergebnis: true, solange ein Fehler steht.
-let fehlerNr = 0;
-function setFieldError(felder, zeile, text = '') {
-  felder = [felder].flat().filter(Boolean);
-  const alt = zeile.hidden ? '' : zeile.textContent;
-  zeile.textContent = text;
-  zeile.hidden = !text;
-  if (!zeile.id) zeile.id = 'fieldError' + ++fehlerNr;
-  for (const f of felder) {
-    f.classList.toggle('invalid', !!text);
-    if (text) f.setAttribute('aria-invalid', 'true'); else f.removeAttribute('aria-invalid');
-    const ids = (f.getAttribute('aria-describedby') || '').split(/\s+/).filter(x => x && x !== zeile.id);
-    if (text) ids.push(zeile.id);
-    if (ids.length) f.setAttribute('aria-describedby', ids.join(' ')); else f.removeAttribute('aria-describedby');
-  }
-  if (text && text !== alt) liveregion.announce(text);
-  return !!text;
-}
-// Häkchen mit Fehler: der Abschnitt des ersten fehlerhaften Felds rollt in die Mitte (‚Bewegung reduzieren‘: springt, R-1.9),
-// danach hat das Feld den Fokus. Ergebnis: false, wenn kein Feld fehlerhaft ist.
-function focusFirstInvalid(root = dlg) {
-  const f = root.querySelector('[aria-invalid="true"]');
-  if (!f) return false;
-  const ruhig = bewegungRuhig();
-  (f.closest('.step') || f).scrollIntoView({ behavior: ruhig ? 'instant' : 'smooth', block: 'center' });
-  setTimeout(() => f.focus({ preventScroll: true }), ruhig ? 0 : 350);
-  return true;
-}
 
 // R-3.4 / R-4.7 (K6, K9): der Fokusring steht nur bei Bedienung mit der Tastatur – html.tastatur ab einer Taste zum Bewegen
 // (Tab, Pfeile, Esc, Eingabe, Leertaste …), weg bei jeder Berührung bzw. jedem Klick. Textfelder haben nie einen Ring (design.css):
@@ -2512,49 +2636,6 @@ function refreshOk() {
   growAll();
   placeDialogs();
 }
-// Seit 4.3.0: Der erste Buchstabe jeder Zeile (und nach . ! ?) wird groß – iOS macht das nicht zuverlässig,
-// z. B. nach einem Smiley am Zeilenanfang. Seit 4.4.0 schon vor der Eingabe (beforeinput), damit die Tastatur nicht
-// zurückschreibt. Seit 4.57.0 (APD-126/W-3, W-4, R-5.2): nach einem Vorschlag geht es klein weiter.
-function capWanted(f, pos) {
-  const before = f.value.slice(f.value.lastIndexOf('\n', pos - 1) + 1, pos);
-  return !/[\p{L}\p{N}]/u.test(before) || /[.!?]\s+$/.test(before);
-}
-// Seit 4.31.0 (APD-65): löscht oder ersetzt der Nutzer einen Großbuchstaben (Rücktaste, markieren und überschreiben), erzwingt die App an
-// dieser Stelle keine Großschreibung mehr – die Tastatur entscheidet (wie iOS nach einer Korrektur von Hand); data-cap-frei = Stelle.
-// Nur für genau einen Buchstaben: wer ein ganzes Wort oder Feld löscht, bekommt danach wieder Großschreibung.
-function capFrei(f, von, bis) {
-  if (/^\p{Lu}$/u.test(f.value.slice(von, bis))) f.dataset.capFrei = String(von); else delete f.dataset.capFrei;   // genau ein Großbuchstabe
-}
-function capBefore(e) {
-  const f = e.target;
-  if (!f.matches?.('textarea, input[type=text]')) return;
-  const start = f.selectionStart, end = f.selectionEnd;
-  if (/^delete(ContentBackward|ContentForward)$/.test(e.inputType)) {
-    if (start !== end) capFrei(f, start, end);
-    else if (e.inputType === 'deleteContentBackward') capFrei(f, Math.max(0, start - 1), start);
-    else capFrei(f, start, start + 1);
-    return;
-  }
-  if (e.inputType !== 'insertText') return;
-  if (start !== end) capFrei(f, start, end);
-  else if (f.dataset.capFrei !== undefined && +f.dataset.capFrei !== start) delete f.dataset.capFrei;
-  if (!e.data || !/^\p{Ll}/u.test(e.data)) return;
-  if (f.dataset.capFrei !== undefined || !capWanted(f, start)) return;
-  e.preventDefault();
-  f.setRangeText(e.data.charAt(0).toLocaleUpperCase('de') + e.data.slice(1), start, end, 'end');
-  f.dispatchEvent(new Event('input', { bubbles: true }));
-}
-// Rückfall, falls die Eingabe nicht abgefangen werden konnte: Buchstabe nachträglich groß machen.
-function autoCapital(e) {
-  const f = e.target;
-  if (e.inputType !== 'insertText' || !e.data || !f.matches?.('textarea, input[type=text]')) return;
-  const pos = f.selectionStart;
-  const ch = f.value.charAt(pos - 1);
-  if (!/^\p{Ll}$/u.test(ch)) return;
-  if (f.dataset.capFrei !== undefined && +f.dataset.capFrei === pos - 1) { delete f.dataset.capFrei; return; }   // APD-65
-  if (!capWanted(f, pos - 1)) return;
-  f.setRangeText(ch.toLocaleUpperCase('de'), pos - 1, pos, 'end');
-}
 // R-3.2 (seit 4.20.0, APD-15): ‚Nach oben / Ans Ende‘ (.fab) nur, wenn es etwas zu scrollen gibt – iPad und iPhone.
 // Seit 4.27.0 (APD-28) am Rollbereich gemessen; updateBar() ruft es nach jedem Aufbau der Seite. fabTop()/fabEnd() rollen den Inhalt.
 // Seit 4.27.1 (APD-33): die Kapsel überdeckt nie Kopf- oder Suchzeile – passt sie nicht mit 16 px Abstand oben und unten in den
@@ -2686,46 +2767,9 @@ schnellGriff.addEventListener('keydown', e => {
   scrollView.to(Math.min(schnellEnde(), scrollView.y + ziel.getBoundingClientRect().top - top));
 });
 
-// R-5.5 (seit 4.19.0, APD-14): in einzeiligen Feldern bestätigt die Eingabetaste und schließt die Tastatur (‚Fertig‘, HIG);
-// mehrzeilige Felder machen einen Zeilenumbruch. Das Suchfeld (type=search) behält ‚Suchen‘ und seine eigene Eingabetaste.
-const SINGLE_LINE = 'input:not([type]), input[type=text], input[type=number], input[type=email], input[type=tel], input[type=url], input[type=password]';
-function markEnterDone(n) {
-  if (n.nodeType !== 1) return;
-  [...(n.matches(SINGLE_LINE) ? [n] : []), ...n.querySelectorAll(SINGLE_LINE)]
-    .forEach(f => { if (!f.hasAttribute('enterkeyhint')) f.setAttribute('enterkeyhint', 'done'); });
-}
-markEnterDone(document.documentElement);
-new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(markEnterDone)))
-  .observe(document.documentElement, { childList: true, subtree: true });
-document.addEventListener('keydown', e => {
-  if (e.key !== 'Enter' || e.isComposing || e.defaultPrevented || !e.target.matches?.(SINGLE_LINE)) return;
-  e.preventDefault();
-  e.target.blur();
-});
-dlg.addEventListener('beforeinput', capBefore);
-dlg.addEventListener('input', autoCapital);
-// Seit 4.31.0 (APD-64, R-5.2): keine doppelten Leerzeichen in Textfeldern (ein- und mehrzeilig, auch im Suchfeld) – ein Leerzeichen direkt
-// neben einem Leerzeichen wird nicht eingefügt; beim Einfügen werden mehrere Leerzeichen oder Tabs zu einem (Zeilenumbrüche bleiben,
-// einzeilige Felder machen aus ihnen ein Leerzeichen). Der iOS-Kurzbefehl ‚.‘ (zweimal Leertaste) ersetzt das erste Leerzeichen selbst.
-const LEER_FELD = 'textarea, input[type=text], input[type=search], input:not([type])';
-const blank = c => c === ' ' || c === '\t';
-document.addEventListener('beforeinput', e => {
-  const f = e.target;
-  if (e.inputType !== 'insertText' || e.data !== ' ' || !f.matches?.(LEER_FELD) || f.selectionStart == null) return;
-  if (blank(f.value.charAt(f.selectionStart - 1)) || blank(f.value.charAt(f.selectionEnd))) e.preventDefault();
-}, true);
-document.addEventListener('paste', e => {
-  const f = e.target, t = e.clipboardData?.getData('text/plain');
-  if (t == null || !f.matches?.(LEER_FELD) || f.selectionStart == null) return;
-  const a = f.selectionStart, b = f.selectionEnd;
-  let x = (f.matches('textarea') ? t : t.replace(/\r?\n/g, ' ')).replace(/[ \t]+/g, ' ');
-  if (x.startsWith(' ') && (a === 0 ? false : blank(f.value.charAt(a - 1)))) x = x.slice(1);
-  if (x.endsWith(' ') && blank(f.value.charAt(b))) x = x.slice(0, -1);
-  if (x === t) return;
-  e.preventDefault();
-  f.setRangeText(x, a, b, 'end');
-  f.dispatchEvent(new Event('input', { bubbles: true }));
-}, true);
+// AD-Bean field: Eingabetaste, Großbuchstabe und Leerzeichen hören hier – nach der Tastenliste der Menüs (sie verbraucht die Eingabetaste zuerst) und vor refreshOk
+// (das Mitwachsen misst sonst den Text vor dem Großbuchstaben)
+field[FIELD_LISTEN]();
 dlg.addEventListener('input', refreshOk);
 dlg.addEventListener('change', refreshOk);
 dlg.addEventListener('click', () => setTimeout(refreshOk));
@@ -5287,9 +5331,7 @@ window.addEventListener('resize', () => placeDialogs({ turning: keepTurning() })
 // Versiegelt: kein Name kommt dazu, keiner geht weg.
 return Object.seal({
   get AD_VERSION() { return AD_VERSION; },
-  get FX_SVG() { return FX_SVG; },
   get appearance() { return appearance; },
-  get autoGrow() { return autoGrow; }, set autoGrow(v) { autoGrow = v; },
   get breakable() { return breakable; }, set breakable(v) { breakable = v; },
   get choosePop() { return choosePop; }, set choosePop(v) { choosePop = v; },
   get compactWidth() { return compactWidth; },
@@ -5299,6 +5341,7 @@ return Object.seal({
   get createApplication() { return createApplication; }, set createApplication(v) { createApplication = v; },
   get createBackup() { return createBackup; }, set createBackup(v) { createBackup = v; },
   get createCommands() { return createCommands; }, set createCommands(v) { createCommands = v; },
+  get createField() { return createField; }, set createField(v) { createField = v; },
   get createLongpress() { return createLongpress; }, set createLongpress(v) { createLongpress = v; },
   get createNotice() { return createNotice; }, set createNotice(v) { createNotice = v; },
   get createPresentation() { return createPresentation; }, set createPresentation(v) { createPresentation = v; },
@@ -5316,10 +5359,10 @@ return Object.seal({
   get esc() { return esc; }, set esc(v) { esc = v; },
   get fabEnd() { return fabEnd; },
   get fabTop() { return fabTop; },
+  get field() { return field; },
   get findsAll() { return findsAll; },
   get findsAny() { return findsAny; },
   get focus() { return focus; }, set focus(v) { focus = v; },
-  get focusFirstInvalid() { return focusFirstInvalid; }, set focusFirstInvalid(v) { focusFirstInvalid = v; },
   get formatEuro() { return formatEuro; }, set formatEuro(v) { formatEuro = v; },
   get highlight() { return highlight; },
   get ic() { return ic; },
@@ -5350,7 +5393,6 @@ return Object.seal({
   get searchUnavailableHtml() { return searchUnavailableHtml; },
   get searchWords() { return searchWords; }, set searchWords(v) { searchWords = v; },
   get segmentedcontrol() { return segmentedcontrol; },
-  get setFieldError() { return setFieldError; }, set setFieldError(v) { setFieldError = v; },
   get setHtml() { return setHtml; }, set setHtml(v) { setHtml = v; },
   get shareFiles() { return shareFiles; }, set shareFiles(v) { shareFiles = v; },
   get shareResultText() { return shareResultText; },
