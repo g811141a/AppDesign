@@ -23,7 +23,8 @@ catalogBean({
     el.innerHTML = `<div id="bkHost">${knoepfe()}</div><div class="ilist">${[['src1', 'Fenster-Quelle: erste Schaltfläche'], ['src2', 'Fenster-Quelle: zweite Schaltfläche'], ['src0', 'Fenster-Quelle frei'],
       ['hold', 'Erste Schaltfläche halten'], ['release', 'Erste Schaltfläche freigeben'], ['neu', 'Schaltflächen neu aufbauen (refresh)']]
       .map(([k, t]) => `<button type="button" class="irow" data-q="${k}"><span class="t"><b>${t}</b></span>${AD.ic('chevron-right')}</button>`).join('')}</div>`;
-    const bindMenu = () => { el.querySelector('#bkMenu').onclick = e => AD.openMenu(e.currentTarget, [{ icon: 'info', label: 'Nur Vorführung', act: () => log('Menüpunkt gewählt') }]); };
+    const bindMenu = () => { el.querySelector('#bkMenu').onclick = () => AD.presentation.present('menu',
+      [{ icon: 'info', label: 'Nur Vorführung', act: () => log('Menüpunkt gewählt') }], { sourceItem: '#bkMenu' }); };
     const tun = {
       src1: () => { s.sourceItem = '#bkQ1'; }, src2: () => { s.sourceItem = '#bkQ2'; }, src0: () => { s.sourceItem = ''; },
       hold: () => s.hold('#bkQ1'), release: () => s.release('#bkQ1'),

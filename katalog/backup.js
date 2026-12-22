@@ -43,13 +43,13 @@ catalogBean({
         <button type="button" id="bkBuZurueck">Kachel zurück</button></div>
         <div class="ilist">${storage.data.items.map(x => `<div class="irow bk-zeile" data-id="${AD.esc(x.id)}"><span class="t"><b>${AD.esc(x.title)}</b></span></div>`).join('')}</div>
         <div class="bk-fuss" id="bkBuFuss">${backup.tileHtml()}</div>`;
-      el.querySelector('#bkBuMehr').onclick = e => AD.openMenu(e.currentTarget, backup.menuItems('#bkBuMehr'));
+      el.querySelector('#bkBuMehr').onclick = () => AD.presentation.present('menu', backup.menuItems('#bkBuMehr'), { sourceItem: '#bkBuMehr' });
       el.querySelector('#bkBuErinnerung').onclick = () => {
         const boxes = document.createDocumentFragment();
         const box = id => { const b = document.createElement('div'); b.className = 'step'; b.id = id; boxes.append(b); return b; };
         AD.createNotice(box('result'), { message: AD.shareResultText('downloaded', 'Bean-Katalog.html') });
         backup.remind(box('reminder'));
-        AD.inform('HTML', boxes);
+        AD.presentation.present('alert', { title: 'HTML', message: boxes }, { sourceItem: '#bkBuErinnerung' });
         log('remind', backup.today ? 'heute schon ein Backup' : 'heute noch kein Backup');
       };
       el.querySelector('#bkBuZurueck').onclick = () => { delete storage.data.settings.lastBackup; storage.save(); log('Kachel zurück – last 0'); zeichne(); };
