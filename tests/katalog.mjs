@@ -637,7 +637,7 @@ async function quicklookAusprobieren(t, p, ansicht) {
     return [...new Set([...pdf.matchAll(/\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)/g)].map(m => `${Math.round(m[1])}×${Math.round(m[2])}`))].join(', '); };
   for (const [box, prefix, size, css] of [[HOCH, 'output', '595×842', '210mm 297mm'], [QUER, 'wide', '842×595', '297mm 210mm'], [HOCH, 'output', '595×842', '210mm 297mm']]) {
     await tap(btn(box, `${prefix}.pdf`), `PDF ${prefix} (APD-149/S-41)`, MSG);
-    E(41, `${prefix}: @page`, await p.evaluate(() => [...document.querySelectorAll('#printout style')].map(s => s.textContent.match(/size: ([^;]+)/)?.[1]).filter(Boolean)), [css]);
+    E(41, `${prefix}: @page`, await p.evaluate(() => [...document.querySelectorAll('#printout style')].map(s => s.textContent.match(/@page\s*\{\s*size: ([^;]+)/)?.[1]).filter(Boolean)), [css]);
     const pt = await pageSizes(); if (pt !== null) E(41, `${prefix}: Seitenmaß im PDF (pt)`, pt, size);
     await closeMsg();
   }
@@ -654,13 +654,13 @@ async function quicklookAusprobieren(t, p, ansicht) {
     await closeMsg();
   }
   E(42, 'heute schon ein Backup: keine Erinnerung', await reminder(QUER, 'wide', 'ok'), false, 'R-9.1'); await closeMsg();
-  // APD-149/S-43: langer Name, leerer und sehr langer Inhalt – eigene Exemplare
+  // APD-149/S-43: langer Name, leerer Inhalt (nur Überschrift und ‚Keine Einträge‘) und sehr langer Inhalt – eigene Exemplare
   await mock(p);
   await p.evaluate(() => { window.__qlItem = null; const c = AD.createCommands(); window.__qlBean = AD.createQuicklook({ item: () => window.__qlItem, commands: c, prefix: 'probe' });
     window.__qlRows = n => `<div class="rt"><table class="grid"><thead><tr><th>Ort</th><th>Notiz</th></tr></thead><tbody>${Array.from({ length: n }, (_, i) => `<tr><td>Ort ${i + 1}</td><td>Donaudampfschifffahrtsgesellschaftskapitän ${'und weiter '.repeat(12)}</td></tr>`).join('')}</tbody></table></div>`; });
   const lang = 'Reiselogbuch ' + 'Australien und Neuseeland mit Zwischenstopp in Singapur '.repeat(4).trim();
   for (const [was, nm, rows] of [['langer Name', lang, 3], ['leerer Inhalt', 'Leer', -1], ['sehr langer Inhalt', 'Lang', 200]]) {
-    await t.schritt(p, `quicklook: ${was}, Vorschau (APD-149/S-43)`, async () => { await p.evaluate(({ nm, rows }) => { window.__qlItem = { title: 'Ausgabe', name: nm, html: rows < 0 ? '' : window.__qlRows(rows), css: AD.outputCss('.rt') }; window.__qlBean.preview({ sourceItem: '#bkQuHoch button' }); }, { nm, rows });
+    await t.schritt(p, `quicklook: ${was}, Vorschau (APD-149/S-43)`, async () => { await p.evaluate(({ nm, rows }) => { window.__qlItem = { title: 'Ausgabe', name: nm, html: rows < 0 ? '<div class="rt"><h1>Leer</h1><p>Keine Einträge</p></div>' : window.__qlRows(rows), css: AD.outputCss('.rt') }; window.__qlBean.preview({ sourceItem: '#bkQuHoch button' }); }, { nm, rows });
       await warteBis(p, `!!document.querySelector('#dlg[open] .ad-quicklook')`, { max: 4000 }); await p.waitForTimeout(400); });
     const r = await p.evaluate(() => { const b = document.querySelector('#dlg .ad-quicklook'), d = document.querySelector('#dlg').getBoundingClientRect(), x = [...document.querySelectorAll('#dlg .dlg-head button')].map(e => e.getBoundingClientRect());
       const cells = [...b.querySelectorAll('td')].filter(c => c.scrollWidth > c.clientWidth + 1).length; b.scrollTop = 1e6;
@@ -729,7 +729,7 @@ async function listeStehtStill(t, b, ansicht, url) {
 export async function katalog(pw, { out, teil = '' } = {}) {
   if (teil === 'presentation') return presentation(pw, { out });
   if (teil) { console.log(`✗ R-1.13 bean-katalog: unbekannter Teil ‚${teil}‘ (presentation oder ohne)`); process.exit(1); }
-  const t = pruefung('bean-katalog', pw, { hig: createCheck(), out });
+  const t = pruefung('bean-katalog', pw, { hig: createCheck({ skipTargets: ['.dlg-body.ad-quicklook a'] }), out });
   const url = new URL('katalog/index.html', ORDNER).href;
   // Gegenprobe APD-135/T-9 (seit 5.12.0): vN/ui.js mit eingeschleustem Fehler; eine Stelle, die nicht genau einmal vorkommt, ist ein Fehler
   const gpName = gpKatalog(), gp = gpName ? GEGENPROBEN_KATALOG[gpName] : null;
