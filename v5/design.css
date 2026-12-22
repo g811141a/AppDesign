@@ -278,10 +278,11 @@ dialog input[type=date] { flex: none; }
 .ict .az-n { white-space: nowrap; }
 /* Seit 4.3.0: Bezeichnung und Feld gehören zusammen (.pair) – reicht der Platz nicht, bricht die Zeile vor der Bezeichnung um */
 .dates .pair { display: inline-flex; align-items: center; gap: 10px; flex: none; }
-.datebox { position: relative; display: inline-flex; align-items: center; flex: none; }
-.datebox input[type=date] { padding-right: calc(20px + 20px * var(--k)); }
-.datebox > .ic { position: absolute; right: 12px; pointer-events: none; }
-.datebox input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: auto; height: auto; opacity: 0; cursor: pointer; }
+/* AD-Bean datepicker (seit 5.19.0, bis dahin .datebox): Datumsfeld so breit wie das Datum (--ad-datepicker-text, setzt die Bean) mit Kalender-Icon (R-5.1) */
+.ad-datepicker { position: relative; display: inline-flex; align-items: center; flex: none; }
+input.ad-datepicker-field[type=date] { width: calc(var(--ad-datepicker-text, 5.5em) + 12px + 20px + 20px * var(--k) + 14px); padding-right: calc(20px + 20px * var(--k)); }
+.ad-datepicker > .ad-datepicker-icon { position: absolute; right: 12px; pointer-events: none; }
+.ad-datepicker-field::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: auto; height: auto; opacity: 0; cursor: pointer; }
 /* seit 4.44.0 (APD-95, R-5.8): Bezeichnungen in normaler Schrift wie bei Apple – halbfett nur Überschriften (Schritt-Titel, Kasten-Überschrift) */
 label { display: block; font-weight: 400; margin: 0 0 6px; }
 .step-head label, .step > label { font-weight: 600; }

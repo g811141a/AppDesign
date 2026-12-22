@@ -3218,7 +3218,7 @@ export async function checkIconText(p, { sel, lang = false, where = '' } = {}) {
 
 // Textgröße des Geräts in einer offenen Seite umstellen (seit 4.57.0): Grundschrift wie Safari ‚Textgröße‘, ui.js (textStufe) setzt data-ts und
 // ts-um selbst und baut neu auf; px null = zurück zur Grundschrift der Seite. Wartet, bis die Stufe gilt und nichts mehr gleitet.
-const TS_PX = { l: 17, xxl: 21, xxxl: 23, ax1: 28, ax3: 40, ax5: 53 };
+const TS_PX = { l: 17, xxl: 21, xxxl: 23, ax1: 28, ax2: 33, ax3: 40, ax5: 53 };
 export async function textGroesseSetzen(p, stufe) {
   await p.evaluate(px => { let s = document.getElementById('pruef-ts');
     if (px == null) { s?.remove(); return; }

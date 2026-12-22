@@ -12,6 +12,7 @@
   "createApplication",
   "createBackup",
   "createCommands",
+  "createDatepicker",
   "createDecimal",
   "createField",
   "createLongpress",

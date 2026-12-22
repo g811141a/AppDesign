@@ -47,6 +47,7 @@
 //        mitten im Text, ganz am Anfang vor einer leeren Zeile); Gegenprobe rollenVergessen
 //   APD-149/S-70 bis APD-149/S-74 (seit 5.19.0): AD-Bean decimal, Betrag und Kilometer – von leer getippt (S-70) · in der Mitte geändert mit Cursor (S-71, mit APD-142/T-41 bis T-50;
 //        Gegenprobe cursorEnde) · eingefügt (S-72) · ⓧ und Rückgängig (S-73) · verlassen (S-74); dazu die Breite: Zahl und ⓧ passen in das Feld
+//   APD-149/S-78 (seit 5.19.0): AD-Bean datepicker – Datum wählen und leeren, change je einmal, Breite wie das Datum auch bei Textgröße 33, Abstand zum Icon
 //   APD-136/Y-7 (arbeit/APD-136 0060 Testfall-Liste.md): die Liste der AD-Beans steht still (AD-Bean scrollanchor, R-8.1) – die letzte Bean geöffnet: ihre Kachel ist ganz im Bild;
 //        eine andere gewählt: die Liste bleibt stehen; iPad quer → hoch → quer (Safari-Modell festNachResize): oben dieselbe Kachel; iPhone: nach ‚Zurück‘ steht die
 //        Startliste, wo sie stand
@@ -63,7 +64,7 @@ import { pruefung, warteBis } from './pruefe.mjs';
 import { createCheck, checkGlas } from './hig.mjs';
 import { safariHalten, festNachResize } from './safari.mjs';
 import { checkBeruehren, checkLangDruecken, checkAnheben, checkKapsel, wischKlick, ansage, finger, checkClear, checkCursorEnde, checkFeldCursor, checkCapital, checkSpaces, checkEnterDone,
-  checkFieldErrors } from './ablauf.mjs';
+  checkFieldErrors, textGroesseSetzen } from './ablauf.mjs';
 import { arbeitsOrdner } from './version.mjs';
 import { presentation } from './presentation.mjs';
 
@@ -666,6 +667,27 @@ async function decimalAusprobieren(t, p, { nurCursor = false } = {}) {
   await p.evaluate(() => document.activeElement?.blur());
 }
 
+// APD-149/S-78 (seit 5.19.0): ‚Ausprobieren‘ der AD-Bean datepicker (katalog/datepicker.js: #bkDpDate)
+async function datepickerAusprobieren(t, p) {
+  // Breite des Datums (gemessen mit der Schrift des Felds) gegen die Fläche links vom Icon; gap: Luft zwischen Datum und Icon
+  const size = () => p.evaluate(() => { const f = document.querySelector('#bkDpDate'), cs = getComputedStyle(f), i = f.parentElement.querySelector('.ic').getBoundingClientRect(), r = f.getBoundingClientRect(), c = document.createElement('canvas').getContext('2d');
+    c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const d = new Date((f.value || '2000-12-28') + 'T12:00');
+    const w = Math.max(c.measureText(d.toLocaleDateString()).width, c.measureText(d.toLocaleDateString(undefined, { day: '2-digit', month: '2-digit', year: 'numeric' })).width);
+    return { gap: Math.round(i.left - (r.left + parseFloat(cs.paddingLeft) + w)), inside: i.right <= r.right && i.left > r.left, font: parseFloat(cs.fontSize) }; });
+  const near = g => g.inside && g.gap >= 0 && g.gap <= 40;
+  await p.evaluate(() => { window.__dp = []; document.querySelector('#bkProbe').__datepicker.on('change', e => window.__dp.push(e.value)); document.querySelector('#bkDpDate').scrollIntoView({ block: 'center' }); });
+  const a = await size(); t.wahr(`APD-149/S-78 datepicker: so breit wie das Datum, Icon mit kurzem Abstand (${a.gap} px)`, near(a), 'R-5.1');
+  await t.schritt(p, 'datepicker: Datum wählen (APD-149/S-78)', () => p.fill('#bkDpDate', '2028-12-28'));
+  t.ist('APD-149/S-78 datepicker: Datum gewählt – change einmal, value', await p.evaluate(() => [window.__dp, document.querySelector('#bkProbe').__datepicker.value]), [['2028-12-28'], '2028-12-28'], 'R-5.1');
+  await t.schritt(p, 'datepicker: leeren (APD-149/S-78)', () => p.fill('#bkDpDate', ''));
+  t.ist('APD-149/S-78 datepicker: geleert – change einmal, value', await p.evaluate(() => [window.__dp, document.querySelector('#bkProbe').__datepicker.value]), [['2028-12-28', ''], ''], 'R-5.1');
+  t.ist('APD-149/S-78 datepicker: setzen meldet nichts, Grenzen am Feld', await p.evaluate(() => { const d = document.querySelector('#bkProbe').__datepicker; d.value = '2026-03-05'; d.minimumDate = '2026-03-01'; d.maximumDate = '2026-03-31';
+    const r = [window.__dp.length, d.element.min, d.element.max]; d.minimumDate = d.maximumDate = ''; return [...r, d.element.hasAttribute('min')]; }), [2, '2026-03-01', '2026-03-31', false], 'R-5.1');
+  await t.schritt(p, 'datepicker: Textgröße 33 (APD-149/S-78)', async () => { await textGroesseSetzen(p, 'ax2'); await p.waitForTimeout(400); });
+  const b = await size(); t.wahr(`APD-149/S-78 datepicker: Textgröße 33 – Schrift größer (${a.font} → ${b.font} px), Breite wächst mit (Abstand ${b.gap} px)`, b.font > a.font && near(b), 'R-1.10');
+  await textGroesseSetzen(p, null);
+}
+
 // APD-149/S-35 bis APD-149/S-43 (seit 5.17.0): ‚Ausprobieren‘ der AD-Bean quicklook (katalog/quicklook.js: #bkQuHoch mit output.…, #bkQuQuer mit wide.… und backup)
 const QUICKLOOK = {   // Lage der Seite: Fenster, Meldung, Quelle, Titel, Druckbereich, Protokoll
   state: p => p.evaluate(() => { const d = document.querySelector('#dlg[open]'), m = document.querySelector('#msg[open]'), a = document.getElementById('printout');
@@ -971,6 +993,8 @@ export async function katalog(pw, { out, teil = '' } = {}) {
       }
       // seit 5.19.0 (APD-149/S-70 bis APD-149/S-74): iPad quer und iPhone hoch, mit Gegenprobe nur der Cursor
       if (kennung === 'decimal' && ['iPad quer', 'iPhone hoch'].includes(ansicht)) await decimalAusprobieren(t, p, { nurCursor: !!gp }).catch(e => t.fehler('R-5.1', `APD-149/S-70 bis APD-149/S-74 decimal: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+      // seit 5.19.0 (APD-149/S-78): iPad quer und iPhone hoch
+      if (kennung === 'datepicker' && ['iPad quer', 'iPhone hoch'].includes(ansicht)) await datepickerAusprobieren(t, p).catch(e => t.fehler('R-5.1', `APD-149/S-78 datepicker: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
       // seit 5.17.0 (APD-149/S-35 bis APD-149/S-43): iPad quer und iPhone hoch, iPhone quer nur APD-149/S-36
       if (kennung === 'quicklook' && ansicht !== 'iPad hoch') {
         await quicklookAusprobieren(t, p, ansicht).catch(e => t.fehler('R-6.4', `APD-149/S-35 bis APD-149/S-43 quicklook: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
