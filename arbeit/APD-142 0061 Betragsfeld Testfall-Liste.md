@@ -12,3 +12,15 @@
 
 - APD-142/T-44 und APD-142/T-45 kamen beim Bau dazu: Bei ‚,5‘ setzt die App selbst eine 0 davor, und führende Nullen fielen weg, sobald die Ziffer davor gelöscht war.
 - **Cursor in der Prüfung:** erst Fokus, dann 400 ms warten (AppDesign setzt den Cursor beim Fokus ans Ende, in WebKit etwas später), dann setzen und nachlesen, ob er dort steht (Hinweis aus Sitzung AppDesign 0056).
+
+## Gegangene Kilometer (RLB-139)
+
+Befund: `arbeit/0061 Gefundene Fehler.md` auf dem Zweig `vorarbeit-prio1`. Gleiche Prüfung, gleiche Ansichten; gegen den Stand davor in Chromium alle rot.
+
+| Nr. | Handlung | Erwartet | vorher |
+|---|---|---|---|
+| APD-142/T-46 | leer, ‚0,8‘ tippen, Häkchen | ‚0,8‘, gespeichert 0,8 | 8 |
+| APD-142/T-47 | leer, ‚,5‘ tippen | ‚0,5‘ | 5 |
+| APD-142/T-48 | ‚12,5‘, vorn ‚3‘ tippen | ‚12,5‘ | 31 |
+| APD-142/T-49 | ‚12,5‘, hinter der 2 ‚3‘ tippen | ‚12,5‘ | 12 |
+| APD-142/T-50 | ‚6,5‘, die 6 löschen, ‚7‘ tippen | ‚7,5‘ | 7 |
