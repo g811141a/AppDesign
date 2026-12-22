@@ -416,7 +416,7 @@ async function appearanceOhneStorage(t, b, ansicht, out, route) {
 <div class="fab" id="fab" hidden><button type="button" id="toTop" aria-label="Nach oben"></button><button type="button" id="toEnd" aria-label="Ans Ende"></button></div>
 <dialog id="dlg"></dialog><dialog id="msg"></dialog>
 <script src="${new URL(`${V}/ui.js`, ORDNER).href}"></script>
-<script>document.getElementById('mehr').onclick = e => AD.openMenu(e.currentTarget, [AD.appearance.menuItem()]); AD.appearance.refresh();</script></body></html>`);
+<script>document.getElementById('mehr').onclick = e => AD.presentation.present('menu', [AD.appearance.menuItem()], { sourceItem: e.currentTarget }); AD.appearance.refresh();</script></body></html>`);
   const p = await t.seite(b, ansicht, { colorScheme: 'dark' });
   try {
     if (route) await route(p);

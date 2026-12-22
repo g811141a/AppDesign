@@ -1,18 +1,18 @@
 // AppDesign 5.16.1 · ui.js – gemeinsame Bausteine der iPad-Web-Apps von g811141a (Apple-like)
 // Einbinden am Ende von <body>, vor dem Skript der App:  <script src="../AppDesign/fassung/X.Y.Z/ui.js"></script> (feste Fassung, R-10.3)
-// Klassisches Skript. Seit 5.0.0 (APD-145, R-1.14) steht global nur AD: die App ruft AD.<Name>, z. B. AD.openMenu(…), AD.createSync(…), AD.alert.
+// Klassisches Skript. Seit 5.0.0 (APD-145, R-1.14) steht global nur AD: die App ruft AD.<Name>, z. B. AD.setHtml(…), AD.createSync(…), AD.alert.
 //
 // Die App muss bereitstellen (Schnittstelle):
 //   <dialog id="dlg"></dialog> und <dialog id="msg"></dialog> im Dokument
-//   optional: function onDialogOpen()                                       – wird bei jedem openDialog aufgerufen
+//   optional: function onDialogOpen()                                       – wird bei jedem Öffnen eines Fensters aufgerufen
 // Ihre Daten legt die App mit der AD-Bean storage an (AD.createStorage, seit 5.11.0, APD-142 Schritt 4); daraus liest ui.js settings.appearance
 // ('auto' | 'light' | 'dark') und settings.glas und speichert sie – bis 5.10.0 über die globalen Namen db und save() der App.
 // Von ui.js nutzt die App nur AD.<Name> mit den Namen aus schnittstelle.json (Teil app; R-1.14, Prüfung tests/schnittstelle.mjs, seit 4.64.0;
 // Namensraum AD seit 5.0.0).
 //
 // Inhalt: Icons (ic) · esc · Beträge (money, formatEuro) · autoGrow · Langes Drücken (AD-Bean longpress, seit 5.12.0) · Darstellung
-// (AD-Bean appearance mit Glas, seit 5.13.0) · Menüs (openMenu mit Untermenü) · Sprechblase (confirmPop) · gekürzter Titel (Sprechblase, seit 4.47.0) ·
-// hervorgehobene Quelle (AD-Bean sourcehighlight, seit 4.67.0) · Stapel und Befehle (AD-Beans presentation und commands, seit 5.0.0) · Meldung (inform) · Hinweis-Kasten (AD-Bean notice, seit 4.70.0) · Suchfeld (AD-Bean searchfield, seit 5.6.0) · Kopfzeile (AD-Bean navigationbar, seit 5.18.0) · App: Versionsprüfung und Start (AD-Bean application, seit 5.4.0) · Fenster (openDialog, dlgHead) ·
+// (AD-Bean appearance mit Glas, seit 5.13.0) · Menüs, Sprechblasen, Fenster und Meldungen (AD-Bean presentation) · gekürzter Titel (Sprechblase, seit 4.47.0) ·
+// hervorgehobene Quelle (AD-Bean sourcehighlight, seit 4.67.0) · Stapel und Befehle (AD-Beans presentation und commands, seit 5.0.0) · Hinweis-Kasten (AD-Bean notice, seit 4.70.0) · Suchfeld (AD-Bean searchfield, seit 5.6.0) · Kopfzeile (AD-Bean navigationbar, seit 5.18.0) · App: Versionsprüfung und Start (AD-Bean application, seit 5.4.0) · Fenster (openDialog, dlgHead) ·
 // Speicher und Backup (AD-Beans storage und backup, seit 5.11.0) ·
 // Berühren (R-3.6) und Großanzeige (R-2.6, seit 4.48.0) · Auswahl-Kapsel und Wischzeile (AD-Bean segmentedcontrol, seit 5.13.0) · Tastatur/sichtbarer Bereich (placeDialogs) · iPhone (isPhone, applyLayout) ·
 // Messmodus (measureMenuItems, seit 4.26.0) · Schnellroll-Griff (seit 4.30.0) · Navigation und Gesten (navRegister, navPush,
@@ -115,7 +115,7 @@ const searchUnavailableHtml = (term, compact = false) => contentUnavailableHtml(
 // Feste Elemente jeder App: <dialog id="dlg"> (Fenster) und <dialog id="msg"> (Meldungen).
 const dlg = document.getElementById('dlg');
 const msg = document.getElementById('msg');
-let dlgDirty = null;       // Prüft, ob im offenen Fenster etwas geändert wurde
+let sheetDirty = null;       // Prüft, ob im offenen Fenster etwas geändert wurde
 
 /* ---------- Hilfen ---------- */
 
@@ -600,10 +600,8 @@ function sperreAusser(host, frei) {
 }
 // R-4.7: Tasten für das oberste Menü bzw. die oberste Sprechblase – solange eins offen ist, bekommt es jede Taste zuerst
 const tastenStapel = [];
-// seit 5.14.0 (APD-149/J-10): Kennzeichen der alten Wege (openMenu, openDialog, confirmPop, choosePop, inform, Dateiauswahl und Teilen der AD-Bean backup) –
-// sie legen ihren Eintrag auf den Stapel der Seite (AD-Bean presentation) und behalten dabei ihr Verhalten bis 5.13.0 (Auswahl schließt das Menü zuerst,
-// openDialog bei offenem Fenster nur neuer Inhalt, inform ersetzt einen offenen Hinweis, Sprechblase ohne aria-expanded). Nur innen, nicht in der Schnittstelle.
-const ALTER_WEG = Symbol('alter Weg'), OHNE_STAPEL = Symbol('ohne Stapel'), CHOSEN_FROM = Symbol('Menü der alten Wege');
+// der Stapel zeigt das Hinweisfenster der Seite selbst (AD-Bean alert, showModal ohne Eintrag auf dem Stapel) – nur innen, nicht in der Schnittstelle
+const OHNE_STAPEL = Symbol('ohne Stapel');
 document.addEventListener('keydown', e => { const h = tastenStapel.at(-1); if (h && !e.defaultPrevented) h(e); }, true);
 const verbrauchen = e => { e.preventDefault(); e.stopImmediatePropagation(); };
 const istAbbruch = e => e.key === 'Escape' || (e.metaKey && e.key === '.');
@@ -972,23 +970,10 @@ function schrumpfen(el, anchor) {
   a.onfinish = weg; a.oncancel = weg;
   setTimeout(weg, SCHRUMPF_MS + 500);   // falls der Bildwechsel ausbleibt (Seite im Hintergrund)
 }
-// Seit 5.14.0 (APD-149/J-10): openMenu legt das Menü auf den Stapel der Seite (AD-Bean presentation, Art menu, ein Untermenü als submenu) – Tönung,
-// aria-expanded, Mehr-Icon, Sperre (R-1.4), Escape und Tasten (R-4.7), Fokus (V5), Lage beim Drehen (R-8.1), Wachsen (R-4.13), die Versionszeile mit langem
-// Drücken (R-1.6) und das neue Ausrichten des Kontextmenüs nach dem Loslassen (R-4.2) leitet nur noch der Stapel ab. Bis 5.13.0 tat openMenu das selbst
-// und tönte von Hand (hold und release der AD-Bean sourcehighlight). Wie bisher: eine Auswahl schließt das Menü zuerst, dann läuft act; baut die App die Schaltfläche neu auf,
-// trägt die neue den Zustand (APD-150).
-function openMenu(anchor, items, align = 'right') {
-  presentation.present('menu', items, { sourceItem: anchor, align, [ALTER_WEG]: true });
-}
 
 // Abfrage als Sprechblase an der angetippten Schaltfläche. Seit 4.60.0 (APD-30/V-7, V-8, R-1.4): alles daneben ist eingegraut (Schwarz 20 %)
 // und gesperrt – daneben tippen ändert nichts; Esc bzw. ⌘. = ‚Abbrechen‘.
 // Schaltflächen ohne Icons wie in Apple-Abfragen: die Aktion rot gefüllt, darunter der Weg zurück in normaler Schrift.
-function confirmPop(anchor, html, act, back = { label: 'Abbrechen' }, opts) {
-  return choosePop(anchor, html, [{ label: act.label, cls: act.cls || 'danger', value: true }, { label: back.label, value: false }], opts)
-    .then(v => v === true);
-}
-
 // Seit 4.9.0: Abfrage mit mehreren Wegen (wie eine Apple-Abfrage mit drei Schaltflächen): die bevorzugte Aktion blau
 // gefüllt (cls 'primary'), eine zerstörende in roter Schrift (cls 'danger-text'), zuletzt der Weg zurück.
 // Ergebnis: value der gewählten Schaltfläche; Esc bzw. ⌘. ergibt null. Seit 4.60.0 (APD-30/V-7, V-8, R-1.4) graut die Ebene dahinter alles daneben ein
@@ -996,12 +981,8 @@ function confirmPop(anchor, html, act, back = { label: 'Abbrechen' }, opts) {
 // Wischaktionen (schleierFrei), bleiben Kachel und Kapseln frei (ein Loch im Grau, APD-30/W-22).
 // Seit 4.41.0 (APD-81/F-2): feld – die Abfrage gehört zu diesem Textfeld (ⓧ); Fokus und Tastatur bleiben darin, solange sie offen ist
 // (nichts wird gesperrt oder fokussiert, Antippen der Blase und daneben nimmt dem Feld den Fokus nicht).
-// Seit 5.14.0 (APD-149/J-10): die Sprechblase liegt auf dem Stapel der Seite (Art popover); der Stapel tönt die Schaltfläche, solange sie offen ist
-// (bis 5.13.0 hold/release hier). choosePopInner zeichnet sie ohne Stapel (der Stapel ruft sie); zu(v) schließt sie mit dem Ergebnis v.
-function choosePop(anchor, html, buttons, { feld = null } = {}) {
-  const visible = anchor?.isConnected && anchor.getClientRects().length;
-  return presentation.present('popover', { message: html, buttons, anchor, feld }, { sourceItem: visible ? anchor : null, [ALTER_WEG]: true }).result;
-}
+// Seit 5.14.0 (APD-149/J-10): die Sprechblase liegt auf dem Stapel der Seite (Art popover); der Stapel tönt die Schaltfläche, solange sie offen ist.
+// choosePopInner zeichnet sie (der Stapel ruft sie); zu(v) schließt sie mit dem Ergebnis v. Ohne sichtbare Schaltfläche steht sie mittig.
 function choosePopInner(anchor, html, buttons, { feld = null } = {}) {
   let zu = null;
   const r = new Promise(resolve => {
@@ -1382,7 +1363,7 @@ addEventListener('keydown', e => { if (!largeContent || !istAbbruch(e)) return; 
 // Die Schaltfläche, Zeile oder Kachel, aus der etwas kommt – ein Fenster, ein Menü, ein Untermenü, eine Sprechblase oder eine laufende Aktion
 // (Teilen, Dateiauswahl) –, bleibt blau getönt (Klasse `on`, R-3.3), bis es fertig ist, auch nach einem Neuaufbau und nach dem Drehen (R-8.1).
 // Ersetzt seit 4.67.0 (APD-136, Listenzeile und Testfall-Liste arbeit/0145 APD-136 Bean sourcehighlight Vorschlag.md S-1 bis S-13) hold, release,
-// markHeld, setOpener, markOpener und dlgOpener sowie die Tönung in openMenu, im Untermenü und in confirmPop. Namen nach Vorbild (Zusammenarbeit 1):
+// markHeld, setOpener, markOpener und dlgOpener sowie die Tönung im Menü, im Untermenü und in der Sprechblase. Namen nach Vorbild (Zusammenarbeit 1):
 // Apple `sourceItem` (UIPopoverPresentationController), `highlighted` (UIControl ohne `is`), Web-Ereignis `change`.
 // Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
 //   createSourcehighlight(root) – ui.js legt die eine Bean für die Seite an (AD.sourcehighlight)
@@ -1806,7 +1787,8 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
     { label: 'Abgleichen', cls: 'primary', value: 'merge', desc: `Je ${nouns[0]} und ${unit} gilt die neuere Fassung; gelöschte ${nouns[1]} werden auch hier gelöscht.` },
     { label: 'Ersetzen', cls: 'danger-text', value: 'replace', desc: `Alle Daten auf diesem ${deviceName()} werden durch das Backup ersetzt.${lockedText(local)}` },
     { label: 'Abbrechen', value: null }];
-  const ask = (anchor, local, remote, savedAt, savedOn) => choosePop(anchor, question(local, remote, savedAt, savedOn), choices(undefined, local));
+  const ask = (anchor, local, remote, savedAt, savedOn) => presentation.present('popover',
+    { message: question(local, remote, savedAt, savedOn), buttons: choices(undefined, local) }, { sourceItem: anchor }).result;
   // R-9.4 (seit 4.11.0): Ergebnis in zwei Stufen. Das kleine Fenster ‚Abgleichen‘ nennt nur Backup (Gerät, Zeitpunkt) und
   // das Ergebnis in einem Satz; gibt es etwas zu berichten, öffnet die Schaltfläche ‚Abgleichbericht anzeigen‘ den Bericht –
   // eine Vorschau wie die Ausgabe der App (weiß, Tabellen mit grauem Kopf, teilbar als HTML). Ohne jede Änderung bleibt es bei
@@ -1920,8 +1902,8 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
   // R-9.4: dritte Zeile der Kachel.
   const changedLine = e => e.changedAt ? `<small class="chg">geändert am ${whenText(e.changedAt)}${e.changedOn ? ' · ' + esc(e.changedOn) : ''}</small>` : '';
   // R-9.4: kleines Fenster nach dem Abgleichen; mit Schaltfläche zum Bericht, wenn es etwas zu berichten gibt.
-  const showResult = (stats, savedAt, savedOn, title = 'Abgleichen') => inform(title, resultText(stats, savedAt, savedOn),
-    worthReport(stats) ? { action: { label: 'Abgleichbericht anzeigen', icon: 'eye', run: () => openReport(stats, savedAt, savedOn) } } : {});
+  const showResult = (stats, savedAt, savedOn, title = 'Abgleichen') => presentation.present('alert', { title, message: resultText(stats, savedAt, savedOn),
+    action: worthReport(stats) ? { label: 'Abgleichbericht anzeigen', icon: 'eye', run: () => openReport(stats, savedAt, savedOn) } : null }).result;
   // Seit 5.11.0 (APD-142 Schritt 4, APD-142/W-24, RLB-118): ‚Änderungen verwerfen‘ nach dem automatischen Sichern – stamps(item) merkt beim Öffnen die Zeitstempel
   // eines Eintrags, restoreStamps(item, stamps) stellt sie wieder her (die App: storage.save(), restoreStamps, storage.save() – 15.18). Bis 5.10.0 kannte
   // die App dafür die inneren Felder (SYNC_STAMPS im Reiselogbuch).
@@ -1933,13 +1915,13 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
 
 /* ---------- Meldungen und Sicherheitsabfragen ---------- */
 
-// Kleines Fenster mit rundem x; Abfragen mit Entscheidung sind Sprechblasen (confirmPop).
+// Kleines Fenster mit rundem x; Abfragen mit Entscheidung sind Sprechblasen (AD-Bean presentation, Art popover).
 // Seit 4.11.0: { wide: true } – breiteres Fenster; { action: { label, icon, run } } – eine blaue Schaltfläche unter dem
 // Text (z. B. ‚Abgleichbericht anzeigen‘, R-9.4): schließt das Fenster und führt run() aus.
 /* ---------- AD-Bean alert: Hinweisfenster (seit 4.64.0, APD-138, R-10.8, R-1.13; Kennung alert seit 4.67.0, APD-136) ---------- */
 
 // Seit 4.64.0 (APD-138, R-10.8, R-1.13): das Hinweisfenster ist eine AD-Bean (Fenster und Meldungen) auf <dialog id="msg">; ui.js legt sie
-// einmal an (AD.alert), inform(…) ist der kurze Aufruf dafür. Seit 4.67.0 (APD-136, Zusammenarbeit 1 ‚Code englisch‘) heißt sie `alert` (ersetzt
+// einmal an (AD.alert); gezeigt wird sie über die AD-Bean presentation (Art alert). Seit 4.67.0 (APD-136, Zusammenarbeit 1 ‚Code englisch‘) heißt sie `alert` (ersetzt
 // `hinweis`) – Namen nach Vorbild: Web `alert()` und `<dialog>` (`open`, `showModal()`, `close()`, Ereignis `close`), Apple *alert* (`title`, `message`).
 // Eigenschaft fitFileName (Standard ein): steht ein Dateiname (.fname) im Text, wird das Fenster am iPad so breit, dass er in einer Zeile
 // steht – mindestens die Grundbreite, höchstens die verfügbare Breite (Bildschirmbreite − 32 px, quer also breiter als hoch; R-10.8); darüber
@@ -1953,8 +1935,7 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
 // Textgröße – textWechsel meldet resize), über placeDialogs (Tastatur, sichtbarer Bereich), wenn die AD-Bean notice im Fenster neu aufbaut, und
 // wenn sich die Größe sonst ändert (ResizeObserver, im nächsten Bild – im Rückruf selbst meldete Safari eine ResizeObserver-Schleife).
 // Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
-//   inform(title, message, { wide, action, sourceItem }) → Promise (erfüllt beim Schließen) – message: HTML oder Element; sourceItem (seit 5.14.0, APD-149/J-10):
-//   Quelle der Meldung, getönt bis sie schließt
+//   Die App zeigt eine Meldung mit AD.presentation.present('alert', { title, message, wide, action }, { sourceItem }) – message: HTML oder Element
 //   createAlert(dialog, { fitFileName = true }) – ui.js legt die eine Bean für #msg an
 //   a.fitFileName (lesen und setzen) · a.open (nur lesen) · a.showModal(title, message, { wide, action, sourceItem }) → Promise · a.close() · a.on('close', fn) → abmelden
 // CSS nur unter .ad-alert (Fenster), .ad-alert-wide, -form, -head, -message, -buttons, -button (seit 4.66.0 unter der Bean, APD-136 b1; englisch seit 4.67.0).
@@ -1968,9 +1949,9 @@ function createAlert(dialog, { fitFileName = true } = {}) {
     set fitFileName(v) { fitFileName = !!v; layout(); },
     get open() { return !!dialog?.open; },
     // seit 5.14.0 (APD-149/J-10): das Hinweisfenster der Seite (#msg) liegt auf dem Stapel (AD-Bean presentation, Art alert) – sourceItem: Quelle, die der
-    // Stapel tönt, bis es zu ist; ein zweites ersetzt das offene wie bisher. Ein anderes Fenster zeigt die Bean ohne Stapel.
+    // Stapel tönt, bis es zu ist; ein zweites wartet, bis das offene zu ist (H-4; bis 5.17.0 ersetzte es das offene). Ein anderes Fenster zeigt die Bean ohne Stapel.
     showModal(title, message, opts = {}) {
-      return dialog === msg ? presentation.present('alert', { title, message, wide: !!opts.wide, action: opts.action || null }, { sourceItem: opts.sourceItem || null, [ALTER_WEG]: true }).result
+      return dialog === msg ? presentation.present('alert', { title, message, wide: !!opts.wide, action: opts.action || null }, { sourceItem: opts.sourceItem || null }).result
         : showModal(title, message, opts);
     },
     [OHNE_STAPEL]: (title, message, opts) => showModal(title, message, opts),
@@ -2044,9 +2025,6 @@ function createAlert(dialog, { fitFileName = true } = {}) {
   return bean;
 }
 const alert = createAlert(msg);
-// seit 5.14.0 (APD-149/J-10): sourceItem – Schaltfläche bzw. Auswahl, aus der die Meldung kommt; der Stapel tönt sie, bis die Meldung schließt (bis 5.13.0
-// tönte und gab die App von Hand frei, z. B. Reiselogbuch outputSource, P-122/F-1, P-124/F-2)
-const inform = (title, message, { wide = false, action = null, sourceItem = null } = {}) => alert.showModal(title, message, { wide, action, sourceItem });
 
 /* ---------- AD-Bean notice: Hinweis-Kasten (seit 4.70.0, P-122/F-2, R-3.10, R-1.13) ---------- */
 
@@ -2090,7 +2068,7 @@ function createNotice(element, { message = '', detail = '', buttons = [] } = {})
 // gleich braucht – Versionsprüfung (R-10.3), Versionszeile im Mehr-Menü und der Start (Darstellung, scrollRestoration, Service Worker, R-1.5). Vorbild
 // UIApplication und application(_:didFinishLaunchingWithOptions:) (UIKit); version und built wie CFBundleShortVersionString und CFBundleVersion.
 // Die App legt die Bean ganz oben im Skript an: die Versionsprüfung läuft über setTimeout, der Hinweis erscheint so auch dann, wenn später im Skript
-// ein Fehler auftritt (z. B. weil eine andere Fassung einen Namen nicht kennt). Ohne eigene Oberfläche – der Hinweis kommt über die AD-Bean alert (inform).
+// ein Fehler auftritt (z. B. weil eine andere Fassung einen Namen nicht kennt). Ohne eigene Oberfläche – der Hinweis kommt über die AD-Bean alert.
 // Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
 //   createApplication({ name, version, built, requires, serviceWorker }) – eine Bean je Seite; name, version, requires Pflicht; built '' = ohne
 //     ‚erstellt am‘; serviceWorker 'sw.js', '' = keiner (die Vorlage)
@@ -2127,9 +2105,9 @@ function createApplication({ name, version, built = '', requires, serviceWorker 
   setTimeout(() => {
     const l = geladen();
     if (!anders(l)) return;
-    inform('Neue Version wird geladen',
+    presentation.present('alert', { title: 'Neue Version wird geladen', message:
       `⚠️ ${esc(name)} ${esc(version)} braucht AppDesign ${esc(requires)}, geladen ist ${l.script === l.style ? l.script : `${l.script} / ${l.style}`}.<br><br>` +
-      'Bitte die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und nach ein paar Minuten neu öffnen.');
+      'Bitte die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und nach ein paar Minuten neu öffnen.' });
     hoerer.mismatch.forEach(fn => { try { fn({ requires, loaded: l }); } catch (e) { console.error(e); } });
   });
   return bean;
@@ -2156,7 +2134,7 @@ function createApplication({ name, version, built = '', requires, serviceWorker 
 // Kein eigenes CSS.
 function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, title = 'die App' } = {}) {
   const data = {};
-  let snap = null, persisted = false;
+  let snap = null, persisted = false, failed = null;
   if (!key) console.error('storage: key fehlt');
   // normalize der App; settings ist immer ein Objekt (Darstellung, Glas, letztes Backup)
   const prepare = d => {
@@ -2182,7 +2160,8 @@ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, 
         localStorage.setItem(key, JSON.stringify(data));
         return true;
       } catch (e) {
-        inform('Speichern fehlgeschlagen', 'Der Speicher ist voll oder nicht verfügbar. Bitte ein Backup erstellen.');
+        // der Hinweis kommt einmal: jedes weitere Speichern, solange er offen ist oder hinter einem anderen wartet, stellt keinen zweiten an (seit 5.18.0, APD-136/Y-12)
+        if (!failed?.open && !failed?.queued) failed = presentation.present('alert', { title: 'Speichern fehlgeschlagen', message: 'Der Speicher ist voll oder nicht verfügbar. Bitte ein Backup erstellen.' });
         return false;
       }
     },
@@ -2275,7 +2254,7 @@ function createBackup({ app, storage = null, sync, list, perDevice = [], focus =
       if (stats) await sync.showResult(stats, savedAt, savedOn);
       loadEnd();
     } catch (e) {
-      await inform('Backup laden', '⚠️ Die Datei konnte nicht gelesen werden. ' + esc(e.message));
+      await presentation.present('alert', { title: 'Backup laden', message: '⚠️ Die Datei konnte nicht gelesen werden. ' + esc(e.message) }).result;
       loadEnd();
     }
   };
@@ -2293,12 +2272,12 @@ function createBackup({ app, storage = null, sync, list, perDevice = [], focus =
           melde('change');
         }
         const text = shareResultText(result, file.name);
-        if (!inBox) await inform('Backup', text);
+        if (!inBox) await presentation.present('alert', { title: 'Backup', message: text }).result;
         return text;
       };
       // seit 5.14.0 (APD-149/J-10): anchor bleibt blau als laufende Aktion auf dem Stapel (Art activity) bis zum Ende, auch über dem Fenster ‚Backup‘
       // (bis 5.13.0 hold/release hier); läuft schon eine Aktion (H-8), läuft das Backup ohne Tönung
-      const h = presentation.present('activity', run, { sourceItem: anchor || null, [ALTER_WEG]: true });
+      const h = presentation.present('activity', run, { sourceItem: anchor || null });
       const text = await (h ? h.result : run());
       // RLB-105: nach dem Backup ist die Kachel weg – der Fokus geht auf focus (‚Mehr‘) statt ins Leere
       if (anchor && !element(anchor)?.isConnected) document.querySelector(focus)?.focus({ preventScroll: true });
@@ -2308,7 +2287,7 @@ function createBackup({ app, storage = null, sync, list, perDevice = [], focus =
       loadEnd();   // eine vorige Auswahl ohne ‚cancel‘ (älteres Safari) endet hier
       loadAnchor = anchor;
       const fertig = new Promise(r => { loadDone = r; });
-      presentation.present('activity', () => fertig, { sourceItem: anchor || null, [ALTER_WEG]: true });
+      presentation.present('activity', () => fertig, { sourceItem: anchor || null });
       input.click();   // direkt aus dem Antippen heraus (Safari)
     },
     menuItems(anchor = focus) {
@@ -2420,7 +2399,7 @@ function createRecentlydeleted(root, { data, list, field = 'recentlyDeleted', da
         <span class="ad-recentlydeleted-text"><b>${esc(nouns[2])} ist gelöscht.</b><br>Gelöscht am ${dateText(x.at)} – wird ${inDays(Math.max(1, left(x.at)))} endgültig gelöscht.</span>
         <button type="button" class="ad-recentlydeleted-restore" data-restore="${esc(id)}">${ic('rotate-ccw')}Wiederherstellen</button></div>`;
     },
-    // Einträge für Kontextmenü und Wischen (wie bei openMenu, mit shortTitle; act bekommt { sourceView } von swipeactions)
+    // Einträge für Kontextmenü und Wischen (wie in einem Menü, mit shortTitle; act bekommt { sourceView } von swipeactions)
     actions(row) {
       const id = row?.dataset?.id, x = find(id); if (!x) return [];
       return [
@@ -2434,7 +2413,9 @@ function createRecentlydeleted(root, { data, list, field = 'recentlyDeleted', da
           // seit 5.14.0 (APD-149/J-10): die Kachel tönt der Stapel als Quelle der Sprechblase (bis 5.13.0 zusätzlich hold hier)
           const kachel = wiederFinden(row) || row;
           const frage = question ? question(x.item) : `‚${esc(label(x.item))}‘ endgültig löschen? Das kann nicht rückgängig gemacht werden.`;
-          if (await confirmPop(w?.sourceView || kachel, frage, { label: 'Endgültig löschen', icon: 'trash' })) bean.purge(id);
+          const yes = await presentation.present('popover', { message: frage, buttons: [{ label: 'Endgültig löschen', cls: 'danger', value: true }, { label: 'Abbrechen', value: false }] },
+            { sourceItem: w?.sourceView || kachel }).result;
+          if (yes === true) bean.purge(id);
         } },
       ];
     },
@@ -2454,18 +2435,14 @@ function createRecentlydeleted(root, { data, list, field = 'recentlyDeleted', da
 
 /* ---------- Dialoge ---------- */
 
-// Seit 5.14.0 (APD-149/J-10): das Fenster liegt auf dem Stapel der Seite (AD-Bean presentation, Art sheet); Quelle ist sourcehighlight.sourceItem – die App
-// wählt sie dort, der Stapel tönt sie, solange das Fenster offen ist. Bei offenem Fenster bekommt es nur neuen Inhalt (wie bisher). openDialogInner zeichnet
-// das Fenster ohne Stapel (der Stapel ruft es).
-function openDialog(html, wide = false) {
-  presentation.present('sheet', html, { wide, [ALTER_WEG]: true });
-}
+// Seit 5.14.0 (APD-149/J-10): das Fenster liegt auf dem Stapel der Seite (AD-Bean presentation, Art sheet), der Stapel tönt seine Quelle, solange es offen ist.
+// openDialogInner zeichnet das Fenster (der Stapel ruft es); x, Escape und Ziehen fragen über den Stapel (wireSheet, shouldDismiss).
 // Der Dialog bleibt offen und bekommt nur neuen Inhalt; so kommt kein verspätetes Schließ-Ereignis an.
 function openDialogInner(html, wide = false) {
   if (typeof onDialogOpen === 'function') onDialogOpen(); // App-Haken, z. B. automatisches Speichern beenden
   dlg.classList.toggle('wide', wide);
   dlg.onclose = null;
-  dlgDirty = null;
+  sheetDirty = null;
   dlg.innerHTML = html;
   fensterName(dlg);
   dlgFest = 0;
@@ -2476,13 +2453,6 @@ function openDialogInner(html, wide = false) {
   placeDialogs();
   if (neu) blattAuf();   // R-4.6 (seit 4.32.0, APD-72; seit 5.0.0 auf iPad und iPhone gleich, APD-151): das Fenster gleitet von unten herein
   dlg.querySelector('.dlg-body')?.scrollTo(0, 0);
-  const x = dlg.querySelector('#dlgX');
-  // x schließt; wurde etwas geändert, fragt eine Sprechblase, ob die Änderungen verworfen werden sollen.
-  if (x) x.onclick = async () => {
-    if (dlgDirty?.() && !await confirmPop(x, 'Die Änderungen in diesem Fenster gehen verloren.',
-      { label: 'Änderungen verwerfen', icon: 'trash' }, { label: 'Weiter bearbeiten', icon: 'pencil' })) return;
-    dlg.close('cancel');
-  };
   sourcehighlight.refresh(document);
   segmentedcontrol.refresh(dlg);
   growAll();
@@ -2508,7 +2478,7 @@ function dlgHead(title, { sub = '', right = '', check = true } = {}) {
 
 // Häkchen blau, sobald etwas geändert wurde; Textfelder wachsen mit.
 function refreshOk() {
-  dlg.querySelector('#dlgOk')?.classList.toggle('primary', Boolean(dlgDirty?.()));
+  dlg.querySelector('#dlgOk')?.classList.toggle('primary', Boolean(sheetDirty?.()));
   growAll();
   placeDialogs();
 }
@@ -2745,7 +2715,7 @@ document.addEventListener('keydown', e => {
   if (i < 0 || j < 0 || j >= z.length) { e.preventDefault(); focus(z[(j + z.length) % z.length]); }
 });
 msg.addEventListener('close', unlockPage);
-// seit 5.15.0 (APD-149/J-13): Quelle eines Fensters des Stapels als Selektor (sourceItem) – nach dem Schließen wie bei den alten Wegen hervorheben (R-7.3)
+// seit 5.15.0 (APD-149/J-13): Quelle eines Fensters des Stapels als Selektor (sourceItem) – nach dem Schließen hervorheben (R-7.3)
 let sheetRevealSel = '';
 dlg.addEventListener('close', () => {
   dlgFest = 0;
@@ -2799,7 +2769,7 @@ function revealRow(sel) {
 // Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
 //   createSegmentedcontrol(root) – ui.js legt die eine Bean der Seite an (AD.segmentedcontrol); root: Ort, den refresh() ohne Angabe durchsucht (document.body)
 //   s.html(buttons, { id, row }) – Kapsel mit den Schaltflächen (HTML); id an der Rollfläche; row: true = Wischzeile ohne Kapsel-Form
-//   s.refresh(root) – Verlauf und Pfeile für neue Kapseln und Zeilen in root, nach dem Aufbau (ein Fenster stellt openDialog selbst)
+//   s.refresh(root) – Verlauf und Pfeile für neue Kapseln und Zeilen in root, nach dem Aufbau (ein Fenster stellt ui.js selbst)
 function createSegmentedcontrol(root) {
   const fertig = new WeakSet();
   return {
@@ -3353,7 +3323,7 @@ window.addEventListener('resize', () => {
 // 4.67.0 (APD-136, Zusammenarbeit 1: Apple UISwipeActionsConfiguration ‚rows‘, ‚actions‘, UIContextualAction ‚sourceView‘, ‚destructive‘; Web
 // ‚disconnect()‘, Ereignis ‚toggle‘ mit ‚newState‘):
 //   const w = createSwipeactions(list, { rows: '[data-id]', actions: row => Einträge })   – einmal je Liste
-//   Einträge wie bei openMenu: { icon, label, shortTitle, red, act } ('sep' wird übergangen; leere Liste = Kachel nicht wischbar); shortTitle = Wort
+//   Einträge wie in einem Menü: { icon, label, shortTitle, red, act } ('sep' wird übergangen; leere Liste = Kachel nicht wischbar); shortTitle = Wort
 //   unter der Kapsel, label = Name für VoiceOver. act({ sourceView: Kapsel }) – gibt act ein Promise zurück, bleibt die Kachel bis dahin offen.
 //   w.openRow (offene Kachel oder null) · w.metrics (Maße bei Textgröße ‚groß‘ und Schwellen, nur lesen) · w.close() · w.disconnect() ·
 //   w.on('toggle', ({ row, newState: 'open' | 'closed' }) => …) → abmelden
@@ -3362,7 +3332,7 @@ let swipeZieht = false;                 // eine Kachel folgt gerade dem Finger �
 const swipeBeans = new Set();           // angemeldete Listen – die Gestenstelle (navCandidate) überlässt ihnen das Wischen auf ihren Kacheln
 const swipeFaengt = t => [...swipeBeans].some(f => f(t));
 const SWIPE_BEDIENBAR = 'button, a[href], input, select, textarea, label, summary, [contenteditable], [role=button], [role=link], [role=menuitem], [role=switch]';
-const schleierFrei = new WeakMap();     // Kapsel → () => Rechteck der offenen Kachel samt Kapseln (bleibt beim Grau der Sprechblase frei, choosePop)
+const schleierFrei = new WeakMap();     // Kapsel → () => Rechteck der offenen Kachel samt Kapseln (bleibt beim Grau der Sprechblase frei, choosePopInner)
 function createSwipeactions(list, { rows, actions } = {}) {
   const liste = list, kacheln = rows, aktionen = actions;   // innere Namen bleiben (Zusammenarbeit 1: umbenannt wird nur die Schnittstelle)
   const masse = Object.freeze({ buttonWidth: 66, buttonHeight: 44, gap: 11, margin: 11, openAt: 0.5, overshootMax: 60, overshootGrow: 0.06,
@@ -3967,7 +3937,7 @@ function createScrollanchor(list, { rows = '[data-id]', current = '.current', in
 // Wie ein Formblatt in iPadOS (z. B. ‚Neuer Kontakt‘; APD-72 Variante B, Testfall-Liste arbeit/APD-72 Testfall-Liste.md APD-72/D-1 bis APD-72/D-21): jedes
 // Fenster (#dlg) steht im sichtbaren Bereich in der Mitte, so hoch wie sein Inhalt (placeDialogs), gleitet beim Öffnen und Schließen von unten,
 // beim Ziehen fährt nur das Fenster mit, die Abdunkelung (0,35) wird heller, die Seite bleibt. Nach unten ziehen schließt wie das x: am Kopf immer,
-// im Inhalt, wenn er ganz oben steht, ein schnelles Wischen genügt; mit Änderungen seit dem Öffnen (dlgDirty) zieht es sich zäh, federt zurück und
+// im Inhalt, wenn er ganz oben steht, ein schnelles Wischen genügt; mit Änderungen seit dem Öffnen (sheetDirty) zieht es sich zäh, federt zurück und
 // fragt am x (R-4.4). Bei offener Tastatur schließt der Zug nach unten zuerst die Tastatur; beginnt er auf einem Feld, zieht er im selben Zug das
 // Fenster wie am Kopf (seit 4.32.1, APD-71: R-4.5 hat den Inhalt gerollt, nicht der Nutzer – ein Feld, das selbst gerollt ist, rollt weiter); im
 // gerollten Inhalt daneben rollt er weiter. Antippen der Abdunkelung schließt nicht (wie iPadOS). Meldungen (#msg) bleiben kleine Fenster in der Mitte.
@@ -4040,7 +4010,7 @@ function blattFahre(nach, fertig, dauer) {
   blattAnimiere([[dlg, { translate: a.blatt }, { translate: b.blatt }], [blattSchleier, { opacity: a.schleier }, { opacity: b.schleier }]],
     dauer, zu ? GLEIT_ZU : GLEIT_FEDER, () => { blattSetze(nach); fertig?.(); });
 }
-// Öffnen (openDialog): von unten herein (APD-72/D-1); ‚Bewegung reduzieren‘: überblenden
+// Öffnen: von unten herein (APD-72/D-1); ‚Bewegung reduzieren‘: überblenden
 function blattAuf() {
   blattStopp();
   if (!dlg.open) return;
@@ -4170,7 +4140,7 @@ window.addEventListener('pointermove', e => {
   let o = z.o + dy;
   if (o < 0) o = -Math.pow(-o, 0.7);               // über ‚groß‘ hinaus: Gummiband
   z.roh = o;                                        // ungebremst – danach wird entschieden
-  if (o > 0 && dlgDirty?.()) o *= BLATT_ZAEH;       // mit Änderungen zäh: es schließt nicht
+  if (o > 0 && sheetDirty?.()) o *= BLATT_ZAEH;       // mit Änderungen zäh: es schließt nicht
   blattSetze(o);
 }, { passive: false });
 function blattLos(e, abbruch) {
@@ -4185,7 +4155,7 @@ function blattLos(e, abbruch) {
   const tempo = spur.length > 1 && spur.at(-1)[0] > spur[0][0] ? (spur.at(-1)[1] - spur[0][1]) / (spur.at(-1)[0] - spur[0][0]) : 0;   // px/ms nach unten
   const wohin = (z.roh ?? blattY) + tempo * BLATT_AUSLAUF, zu = blattZu();
   if (abbruch || Math.abs(wohin) <= Math.abs(zu - wohin)) { blattFahre(0); return; }
-  if (dlgDirty?.()) { blattFahre(0); setTimeout(() => { if (dlg.open) blattWieX(); }, 260); return; }
+  if (sheetDirty?.()) { blattFahre(0); setTimeout(() => { if (dlg.open) blattWieX(); }, 260); return; }
   blattFahre(zu, () => { blattWieX(); if (dlg.open) blattFahre(0); });   // R-1.12 (seit 4.57.0): Rest anteilig in blattFahre (bis 4.56.0 0,18–0,36 s)
 }
 window.addEventListener('pointerup', e => blattLos(e, false), true);
@@ -4523,9 +4493,8 @@ function nachTastatur(fn) {
 // nur eine laufende Aktion (H-8), shouldDismiss vor jedem Schließen durch den Nutzer – Escape, Ziehen nach unten, x (H-9).
 // Die Navigation (Ebenen mit ‹, navPush/navPop) ist kein Eintrag im Stapel; vor jedem Ebenenwechsel leert sie ihn (APD-149/J-7, S-17).
 // ui.js legt die eine Bean für die Seite an (AD.presentation). Prüfung: tests/presentation.mjs (APD-149/S-1 bis S-19, S-24, L-1 bis L-4).
-// Seit 5.14.0 (APD-149/J-10): auch die alten Wege – openMenu, openDialog, confirmPop, choosePop, inform (alert.showModal des Hinweisfensters der Seite) und die
-// Dateiauswahl und das Teilen der AD-Bean backup – legen ihren Eintrag auf diesen Stapel (Kennzeichen ALTER_WEG, h.legacy); getönt und freigegeben
-// (sourcehighlight hold/release) wird nur hier. Dazu kamen die Teile, die bis 5.13.0 nur openMenu hatte: Versionszeile mit langem Drücken (R-1.6), Kontextmenü
+// Seit 5.18.0 (APD-136 Paket 1) ist present der einzige Weg für Menüs, Fenster, Sprechblasen und Meldungen – die alten Wege (openMenu, openDialog, confirmPop,
+// choosePop, inform, dlgDirty) und ihre Sonderfälle sind weg. Getönt und freigegeben (sourcehighlight hold/release) wird nur hier. Seit 5.14.0 (APD-149/J-10) kamen die Teile, die bis 5.13.0 nur openMenu hatte: Versionszeile mit langem Drücken (R-1.6), Kontextmenü
 // nach dem Loslassen neu ausrichten (R-4.2), langes Menü rollt mit den Pfeiltasten mit (R-4.7), Schalter auch im Untermenü, neue Suche der Quelle beim Drehen.
 // Seit 5.15.0 (APD-149/J-13, Stufe 1, L-7, L-10 bis L-12; Prüfung APD-149/S-31 bis S-34): Griff replace(content, opts) – neuer Inhalt im offenen Fenster ohne
 // Gleiten, die Abdunkelung bleibt; die Hörer des alten Inhalts bekommen dismiss mit reason 'replaced' und werden entfernt, der Griff bleibt offen, die Quelle
@@ -4539,7 +4508,6 @@ const presentationListen = set => fn => { if (typeof fn !== 'function') return (
 function createPresentation(root = document.body) {
   const stack = [], queue = [], listeners = { change: new Set(), reject: new Set() };
   let unlock = null, sheetEntry = null, focusTarget = null, acting = false;
-  let chosenFrom = null;   // seit 5.15.0: Schaltfläche des Menüs der alten Wege, während act läuft
 
   // Quelle über die Kennung (data-command) bzw. sourceItem – nach jedem Neuaufbau neu gesucht (APD-150)
   const sourceFinder = (command, sourceItem) => () => {
@@ -4549,33 +4517,27 @@ function createPresentation(root = document.body) {
   };
   const isShown = el => !!el?.isConnected && el.getClientRects().length > 0;
   const notifyChange = () => presentationEmit(listeners.change, { stack: stack.map(h => h.kind) });
-  // seit 5.14.0 (APD-149/J-10): die Sprechblase der alten Wege (confirmPop, choosePop) setzt kein aria-expanded an ihrer Schaltfläche – wie bis 5.13.0
-  const expands = h => PRESENTATION_EXPANDS.has(h.kind) && !(h.legacy && h.kind === 'popover');
+  const expands = h => PRESENTATION_EXPANDS.has(h.kind);
 
-  // Folgen aus dem Stapel: Tönung, aria-expanded, Mehr-Icon, Sperre und Lage – nach jeder Änderung und jedem Neuaufbau. all (Drehen, Größe, Tastatur): alle
-  // Einträge neu legen und ein Menü ohne Schaltfläche schließen. Seit 5.14.0 (APD-149/J-10) legt derive einen Eintrag der alten Wege sonst nur neu, wenn seine
-  // Quelle neu aufgebaut wurde, und schließt sein Menü nur bei all – wie openMenu bis 5.13.0 (liveAnchor beim Drehen)
-  function derive(all = false) {
-    const moved = new Set();
+  // Folgen aus dem Stapel: Tönung, aria-expanded, Mehr-Icon, Sperre und Lage – nach jeder Änderung und jedem Neuaufbau, beim Drehen,
+  // bei neuer Größe und Tastatur
+  function derive() {
     for (const h of stack) {
       const el = h.find();
-      if (el !== h.source) { if (h.source) releaseSource(h); h.source = el; moved.add(h); }
+      if (el !== h.source) { if (h.source) releaseSource(h); h.source = el; }
       if (!el) continue;
       highlightSource(h, el);
     }
     root.querySelectorAll('[data-ad-presentation-source][aria-expanded="true"]').forEach(x => {
       if (!stack.some(h => h.source === x && expands(h))) { x.setAttribute('aria-expanded', 'false'); toggleMore(x, false); }
     });
-    // ein Menü ohne Schaltfläche schließt (wie openMenu, R-8.1)
-    for (const h of stack.filter(h => PRESENTATION_MENUS.has(h.kind) && (all || !h.legacy) && !isShown(h.source))) remove(h, 'app');
+    // ein Menü ohne Schaltfläche schließt (R-8.1)
+    for (const h of stack.filter(h => PRESENTATION_MENUS.has(h.kind) && !isShown(h.source))) remove(h, 'app');
     lockOthers();
-    layout(h => all || !h.legacy || moved.has(h) || moved.has(h.parent));
+    layout();
   }
-  // seit 5.14.0 (APD-149/J-10): die Quelle eines Fensters der alten Wege (openDialog) tönt sourcehighlight.sourceItem – die App wählt sie dort, wie bis 5.13.0;
-  // der Stapel hält sie nicht zusätzlich (sonst zählte sie in heldItems als Quelle eines Menüs bzw. einer Sprechblase, z. B. für scrollanchor beim Drehen)
-  const holds = h => !(h.legacy && h.kind === 'sheet');
   function highlightSource(h, el) {
-    if (holds(h)) sourcehighlight.hold(el);
+    sourcehighlight.hold(el);
     el.dataset.adPresentationSource = '';
     if (PRESENTATION_MENUS.has(h.kind)) el.setAttribute('aria-haspopup', 'menu');   // R-1.8: auch eine Kachel mit Kontextmenü sagt ‚öffnet Menü‘
     if (expands(h)) el.setAttribute('aria-expanded', 'true');
@@ -4584,8 +4546,8 @@ function createPresentation(root = document.body) {
   function releaseSource(h) {
     const el = h.source; if (!el) return;
     // seit 5.14.0 (APD-149/J-10): hält ein anderer Eintrag dieselbe Quelle (z. B. die Abfrage beim Backup laden über der laufenden Aktion), bleibt sie getönt
-    if (stack.some(o => o !== h && o.source === el && holds(o))) return;
-    if (holds(h)) sourcehighlight.release(el);
+    if (stack.some(o => o !== h && o.source === el)) return;
+    sourcehighlight.release(el);
     if (expands(h)) el.setAttribute('aria-expanded', 'false');
     if (h.kind === 'menu') toggleMore(el, false);
   }
@@ -4607,9 +4569,8 @@ function createPresentation(root = document.body) {
     unlock = () => locked.forEach(c => { c.inert = false; });
   }
   // Lage: eine layout() für alle Arten im Stapel; Fenster und Hinweisfenster legt ui.js selbst (placeDialogs, alert), die Sprechblase legt choosePopInner
-  function layout(which = () => true) {
+  function layout() {
     for (const h of stack) {
-      if (!which(h)) continue;
       if (h.kind === 'menu' && h.source) { placeAt(h.el, h.source, h.align); cutOut(h); }
       if (h.kind === 'submenu' && h.source) placeSubmenu(h);
     }
@@ -4622,7 +4583,7 @@ function createPresentation(root = document.body) {
     const r = bar.getBoundingClientRect(), W = innerWidth, H = innerHeight;
     h.layer.style.clipPath = `polygon(evenodd, 0 0, ${W}px 0, ${W}px ${H}px, 0 ${H}px, 0 0, ${r.left}px ${r.top}px, ${r.left}px ${r.bottom}px, ${r.right}px ${r.bottom}px, ${r.right}px ${r.top}px, ${r.left}px ${r.top}px)`;
   }
-  // Untermenü neben dem Menü, oben bündig mit seinem Eintrag (wie openMenu)
+  // Untermenü neben dem Menü, oben bündig mit seinem Eintrag
   function placeSubmenu(h) {
     const s = h.el, m = h.parent.el, b = h.source;
     s.style.maxHeight = ''; s.style.overflowY = '';
@@ -4635,7 +4596,7 @@ function createPresentation(root = document.body) {
     s.style.top = Math.max(T, Math.min(top, innerHeight - s.offsetHeight - B)) + 'px';
   }
 
-  // Menü bzw. Untermenü aus Einträgen (Befehle über commands.items, Format wie openMenu)
+  // Menü bzw. Untermenü aus Einträgen (Befehle über commands.items bzw. fertige Einträge)
   function renderMenu(h, items) {
     const host = h.host;
     h.items = items;
@@ -4646,7 +4607,7 @@ function createPresentation(root = document.body) {
     if (name) el.setAttribute('aria-label', name);
     el.innerHTML = menuHtml(items);
     el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => choose(h, items[b.dataset.i], b));
-    // R-1.6 (seit 4.40.0 in openMenu, APD-77; im Stapel seit 5.14.0, APD-149/J-10): langes Drücken auf die graue Zeile mit der Version schaltet den Messmodus
+    // R-1.6 (seit 4.40.0, APD-77; im Stapel seit 5.14.0, APD-149/J-10): langes Drücken auf die graue Zeile mit der Version schaltet den Messmodus
     // bis zum Neustart frei – das Menü bleibt offen und zeigt ‚Messung starten‘ an seinem Platz; kurzes Tippen tut nichts
     if (!measureAllowed) el.querySelectorAll('.note.halten').forEach(n => createLongpress(n).on('longpress', () => {   // AD-Bean longpress (APD-135/B-3.3)
       if (measureAllowed || !h.open) return;
@@ -4679,24 +4640,13 @@ function createPresentation(root = document.body) {
     if (it.submenu) {
       const open = stack.find(o => o.kind === 'submenu' && o.parent === h);
       if (open) remove(open, open.source === b ? 'user' : 'replaced', { restoreFocus: open.source === b });
-      if (open?.source !== b) bean.present('submenu', it.submenu, { sourceItem: b, label: it.label, [ALTER_WEG]: h.legacy });
-      return;
-    }
-    // seit 5.14.0 (APD-149/J-10): ein Menü der alten Wege (openMenu) schließt zuerst, dann läuft act – wie bis 5.13.0; Fenster, Abfrage oder Teilen danach
-    // wählen ihre Quelle selbst (sourceItem bzw. die Schaltfläche der Abfrage)
-    // seit 5.15.0 (APD-149/J-13): chosenFrom nennt während act die Schaltfläche des eben geschlossenen Menüs (Quelle der laufenden Aktion ‚Messung beenden
-    // und teilen‘, measureMenuItems)
-    if (h.legacy) {
-      const m = stack.find(o => o.kind === 'menu'), from = m?.source || null;
-      if (m) remove(m, 'user', { restoreFocus: true });
-      chosenFrom = from;
-      try { it.act(); } finally { chosenFrom = null; }
+      if (open?.source !== b) bean.present('submenu', it.submenu, { sourceItem: b, label: it.label });
       return;
     }
     // Auswahl: der Befehl läuft, solange das Menü noch offen ist – ein Fenster, Hinweis oder eine Abfrage daraus schließt es (H-5, reason
     // 'replaced') und übernimmt seine Quelle; zeigt der Befehl nichts, schließt das Menü danach (reason 'user', Fokus zurück).
-    // seit 5.15.0 (APD-149/J-13): während act ist die Seite frei, damit der Befehl den Fokus setzen kann (z. B. ‚Suchen‘ ins Suchfeld, Einträge aus Lieferanten
-    // im Format von openMenu); der Fokus geht danach nur zurück auf die Schaltfläche, wenn act ihn nicht woandershin gesetzt hat
+    // seit 5.15.0 (APD-149/J-13): während act ist die Seite frei, damit der Befehl den Fokus setzen kann (z. B. ‚Suchen‘ ins Suchfeld, fertige Einträge
+    // anderer Beans); der Fokus geht danach nur zurück auf die Schaltfläche, wenn act ihn nicht woandershin gesetzt hat
     unlock?.(); unlock = null; acting = true;
     const vorher = document.activeElement;
     try { it.act(); } finally {
@@ -4716,7 +4666,7 @@ function createPresentation(root = document.body) {
       verbrauchen(e);
       const m = mis[(j + mis.length) % mis.length], l = h.el;
       focus(m);
-      // R-4.7 (seit 5.14.0 auch im Stapel, APD-149/J-10, S-24): ein langes Menü rollt mit – der gewählte Eintrag ist immer ganz sichtbar (wie openMenu)
+      // R-4.7 (seit 5.14.0 auch im Stapel, APD-149/J-10, S-24): ein langes Menü rollt mit – der gewählte Eintrag ist immer ganz sichtbar
       if (m.offsetTop < l.scrollTop) l.scrollTop = m.offsetTop;
       else if (m.offsetTop + m.offsetHeight > l.scrollTop + l.clientHeight) l.scrollTop = m.offsetTop + m.offsetHeight - l.clientHeight;
     };
@@ -4754,11 +4704,10 @@ function createPresentation(root = document.body) {
       document.querySelectorAll('.side-list[data-padded]').forEach(l => { l.style.paddingBottom = ''; delete l.dataset.padded; });
     }
     if (h.kind === 'popover' && h.pop?.isConnected) h.closePop?.(null);   // seit 5.14.0 schließt choosePopInner sie selbst (bis 5.13.0 über ein nachgebildetes Esc)
-    // R-1.8: nach Fenster und Hinweisfenster zurück auf die Quelle – nach dem Fokus von ui.js (dessen close-Hörer läuft zuerst); ein Fenster der alten Wege gibt
-    // den Fokus wie bisher über ui.js zurück (fokusNachFenster mit sourceItem)
+    // R-1.8: nach Fenster und Hinweisfenster zurück auf die Quelle – nach dem Fokus von ui.js (dessen close-Hörer läuft zuerst)
     // seit 5.15.0 (APD-149/J-13): die Quelle wird erst beim Zurückgeben gesucht – baut die App in ihrem Hörer dismiss neu auf (z. B. render), bekommt die neue
     // Schaltfläche den Fokus (bis 5.14.0 die beim Schließen gefundene, dann schon ersetzte)
-    if ((h.kind === 'sheet' || h.kind === 'alert') && reason !== 'replaced' && !(h.legacy && h.kind === 'sheet')) focusTarget = h;
+    if ((h.kind === 'sheet' || h.kind === 'alert') && reason !== 'replaced') focusTarget = h;
     // seit 5.15.0 (APD-149/J-13): schließt der Stapel das Fenster selbst (x, Escape, dismiss der App), gibt er die Seite gleich frei – das close-Ereignis kommt
     // erst später, die App baut aber schon in ihrem Hörer dismiss neu auf; wie beim Häkchen (und bis 5.14.0 bei dlg.onclose) zuerst Rollstand und oberste Zeile
     // zurück, dann der Neuaufbau (R-7.3)
@@ -4768,13 +4717,12 @@ function createPresentation(root = document.body) {
     lockOthers();
     // seit 5.15.0 (L-11): beim Fenster auch returnValue ('ok' beim Häkchen, 'cancel' bei x, Escape und dismiss der App, '' beim Ersetzen)
     presentationEmit(h.listeners.dismiss, h.kind === 'sheet' ? { reason, kind: h.kind, returnValue: dlg.returnValue } : { reason, kind: h.kind });
-    // ein Menü der alten Wege gibt den Fokus auch dann zurück, wenn es ohne Schaltfläche schließt (wie openMenu bis 5.13.0)
-    if ((restoreFocus || (h.legacy && reason === 'app')) && PRESENTATION_MENUS.has(h.kind)) fokusZurueck(h.source, h.host);
+    if (restoreFocus && PRESENTATION_MENUS.has(h.kind)) fokusZurueck(h.source, h.host);
     if (h.kind === 'alert' && queue.length) { const [q, content, opts] = queue.shift(); show(q, content, opts); }
     notifyChange();
   }
 
-  // seit 5.15.0 (L-10): die Standardfrage eines Fensters mit dirty ohne shouldDismiss – mit Änderungen als Sprechblase am x (wie openDialogInner)
+  // seit 5.15.0 (L-10): die Standardfrage eines Fensters mit dirty ohne shouldDismiss – mit Änderungen als Sprechblase am x
   const askDiscard = h => () => !h.dirty?.() || bean.present('popover', { message: 'Die Änderungen in diesem Fenster gehen verloren.',
     buttons: [{ label: 'Änderungen verwerfen', cls: 'danger', value: true }, { label: 'Weiter bearbeiten', value: false }] }, { sourceItem: dlg.querySelector('#dlgX') }).result.then(v => v === true);
   // Angaben eines Fensters, die replace neu setzt (seit 5.15.0, L-7): Befehl, Quelle, dirty, shouldDismiss bzw. die Standardfrage
@@ -4787,7 +4735,7 @@ function createPresentation(root = document.body) {
   }
   // seit 5.15.0 (L-7): neuer Inhalt im offenen Fenster – ohne Gleiten, die Abdunkelung bleibt, der Inhalt beginnt oben (openDialogInner bei offenem Fenster)
   function replaceSheet(h, content, opts = {}) {
-    if (h.kind !== 'sheet' || !h.open || h.legacy || sheetEntry !== h) { console.error('presentation: replace nur für das offene Fenster des Stapels'); return h; }
+    if (h.kind !== 'sheet' || !h.open || sheetEntry !== h) { console.error('presentation: replace nur für das offene Fenster des Stapels'); return h; }
     const before = h.listeners.dismiss;
     h.listeners.dismiss = new Set();
     presentationEmit(before, { reason: 'replaced', kind: h.kind, returnValue: dlg.returnValue });
@@ -4799,24 +4747,22 @@ function createPresentation(root = document.body) {
     notifyChange();
     return h;
   }
-  // x, Escape und ⌘. (ui.js drückt dann x) und Ziehen mit Änderungen fragen über shouldDismiss; dlgDirty für das Häkchen (refreshOk) und das zähe Ziehen
+  // x, Escape und ⌘. (ui.js drückt dann x) und Ziehen mit Änderungen fragen über shouldDismiss; sheetDirty für das Häkchen (refreshOk) und das zähe Ziehen
   function wireSheet(h) {
-    dlgDirty = h.dirty;
+    sheetDirty = h.dirty;
     sheetRevealSel = h.revealSel;
-    endReveal();   // wie bei den alten Wegen (APD-23): eine laufende Hervorhebung endet, sobald das nächste Fenster aufgeht
+    endReveal();   // APD-23: eine laufende Hervorhebung endet, sobald das nächste Fenster aufgeht
     const x = dlg.querySelector('#dlgX');
     if (x) x.onclick = () => requestDismiss(h);
   }
   function createHandle(kind, opts) {
     const h = { kind, command: opts.command || '', open: false, queued: false, source: null, el: null, layer: null, parent: null,
       align: opts.align || 'right', label: opts.label || '', shouldDismiss: opts.shouldDismiss || null, listeners: { dismiss: new Set() },
-      legacy: !!opts[ALTER_WEG],   // seit 5.14.0 (APD-149/J-10): Eintrag eines alten Wegs
       wide: !!opts.wide,
       dismiss: () => remove(h, 'app'), on: (name, fn) => name === 'dismiss' ? presentationListen(h.listeners.dismiss)(fn) : () => {},
       replace: (content, o) => replaceSheet(h, content, o) };   // seit 5.15.0 (L-7)
-    // ein Fenster der alten Wege (openDialog): Quelle ist das jeweilige sourcehighlight.sourceItem (die App wählt sie dort, auch beim Blättern)
-    h.find = h.legacy && kind === 'sheet' ? () => sourceFinder('', sourcehighlight.sourceItem)() : sourceFinder(opts.command, opts.sourceItem);
-    if (kind === 'sheet' && !h.legacy) takeSheetOptions(h, opts);
+    h.find = sourceFinder(opts.command, opts.sourceItem);
+    if (kind === 'sheet') takeSheetOptions(h, opts);
     return h;
   }
   // Hinweisfenster zeigen (AD-Bean alert der Seite ohne Stapel); erfüllt, wenn es zu ist
@@ -4837,7 +4783,7 @@ function createPresentation(root = document.body) {
       if (a && h.kind === 'submenu') { placeSubmenu(h); wachsen(h.el, a); }   // R-4.13: wächst aus seinem Menüpunkt
       if (!tastenStapel.includes(keys)) tastenStapel.push(keys);
       focus(h.el.querySelector('.mi:not(:disabled)'));   // V5: Fokus auf den ersten wählbaren Eintrag
-      // R-4.2 (seit 4.11.0 in openMenu, im Stapel seit 5.14.0, APD-149/J-10): Kontextmenü (lange drücken) – nach dem Loslassen noch einmal ausrichten; erst
+      // R-4.2 (seit 4.11.0, im Stapel seit 5.14.0, APD-149/J-10): Kontextmenü (lange drücken) – nach dem Loslassen noch einmal ausrichten; erst
       // dann lässt iOS die Liste sicher rücken
       if (h.kind === 'menu' && h.align === 'beside') {
         const again = () => { document.removeEventListener('pointerup', again, true); document.removeEventListener('touchend', again, true); replaceSoon(); };
@@ -4845,8 +4791,8 @@ function createPresentation(root = document.body) {
         document.addEventListener('touchend', again, true);
       }
     } else if (h.kind === 'popover') {
-      // die Sprechblase der alten Wege steht an ihrer Schaltfläche, auch wenn diese nicht zu sehen ist (dann mittig, wie bis 5.13.0)
-      const r = choosePopInner(h.legacy ? content.anchor : h.find(), content.message, content.buttons || [{ label: 'Ok', value: true }], { feld: content.feld || null });
+      // ohne Quelle bzw. mit einer, die nicht zu sehen ist, steht sie mittig
+      const r = choosePopInner(h.find(), content.message, content.buttons || [{ label: 'Ok', value: true }], { feld: content.feld || null });
       h.closePop = r.zu;
       h.result = r.then(v => { if (h.open) remove(h, 'user'); return v; });
       h.pop = [...document.querySelectorAll('.pop')].at(-1);
@@ -4858,8 +4804,7 @@ function createPresentation(root = document.body) {
       openDialogInner(content, !!opts.wide);
       if (replaced && dlg.open) dlg.animate(bewegungRuhig() ? [{ opacity: 0 }, { opacity: 1 }] : [{ translate: `0 ${Math.round(blattZu())}px` }, { translate: '0 0' }],
         bewegungRuhig() ? { duration: 200, easing: 'ease-out' } : { duration: GLEIT_AUF_MS, easing: GLEIT_FEDER });
-      // ein Fenster der alten Wege behält x mit der Frage nach Änderungen (dlgDirty, confirmPop) und Escape über ui.js – wie bis 5.13.0
-      if (!h.legacy) wireSheet(h);
+      wireSheet(h);
       h.el = dlg;   // seit 5.15.0 (L-12): der Griff nennt das Dialog-Element
     } else if (h.kind === 'alert') {
       const shown = showAlert(h, content);
@@ -4875,7 +4820,6 @@ function createPresentation(root = document.body) {
   const bean = {
     get stack() { return [...stack]; },
     get top() { return stack.at(-1) || null; },
-    get [CHOSEN_FROM]() { return chosenFrom; },   // seit 5.15.0 (APD-149/J-13): nur für measureMenuItems in ui.js
     present(kind, content, opts = {}) {
       if (!PRESENTATION_KINDS.includes(kind)) { console.error(`presentation: unbekannte Art ‚${kind}‘`); return null; }
       const top = stack.at(-1);
@@ -4883,21 +4827,15 @@ function createPresentation(root = document.body) {
       if (kind === 'activity' && stack.some(h => h.kind === 'activity')) { presentationEmit(listeners.reject, { kind, command: opts.command || '' }); return null; }   // H-8
       const h = createHandle(kind, opts);
       if (kind === 'submenu') { h.parent = top; h.host = top.host; }
-      // H-5: aus einem offenen Menü übernimmt alles außer einem Untermenü bzw. Menü die Quelle des Menüs; Menüs schließen (replaced). Ein alter Weg behält seine
-      // eigene Quelle und nimmt die des Menüs nur, wenn er keine hat (seit 5.14.0, APD-149/J-10)
+      // H-5: aus einem offenen Menü übernimmt alles außer einem Untermenü bzw. Menü die Quelle des Menüs; Menüs schließen (replaced)
       const menu = stack.find(o => o.kind === 'menu');
       if (menu && kind !== 'submenu') {
-        if (kind !== 'menu') { const f = menu.find, own = h.find; h.find = h.legacy ? () => own() || f() : () => f(); h.command ||= menu.command; }
+        if (kind !== 'menu') { const f = menu.find; h.find = () => f(); h.command ||= menu.command; }
         remove(menu, 'replaced');
       }
       if (opts.from) { const f = opts.from.find; h.find = () => f(); }
       if (kind === 'popover') for (const o of stack.filter(o => o.kind === 'popover')) remove(o, 'replaced');   // H-1
-      // seit 5.14.0 (APD-149/J-10): openDialog bei offenem Fenster der alten Wege – nur neuer Inhalt, ohne Gleiten (wie bis 5.13.0); die Quelle folgt sourceItem
-      if (kind === 'sheet' && h.legacy && sheetEntry?.legacy && sheetEntry.open) { openDialogInner(content, !!opts.wide); derive(); return sheetEntry; }
       if (kind === 'sheet') { const old = stack.find(o => o.kind === 'sheet'); if (old) remove(old, 'replaced'); }   // H-3
-      // seit 5.14.0 (APD-149/J-10): inform bei offenem Hinweis der alten Wege ersetzt ihn (wie bis 5.13.0); sonst warten Hinweisfenster nacheinander (H-4)
-      const shownAlert = kind === 'alert' && h.legacy ? stack.findLast(o => o.kind === 'alert') : null;
-      if (shownAlert?.legacy) { shownAlert.find = h.find; shownAlert.closed = false; shownAlert.result = showAlert(shownAlert, content); derive(); return shownAlert; }
       if (kind === 'alert' && stack.some(o => o.kind === 'alert')) {   // H-4
         h.queued = true; h.result = new Promise(r => { h.settle = r; }); queue.push([h, content, opts]); notifyChange(); return h;
       }
@@ -4922,7 +4860,7 @@ function createPresentation(root = document.body) {
   let lochTipp = null;
   addEventListener('pointerdown', e => {
     lochTipp = null;
-    const h = stack.find(o => o.kind === 'menu' && !o.legacy && o.layer);
+    const h = stack.find(o => o.kind === 'menu' && o.layer);
     const bar = h?.source?.closest('[data-ad-toolbar]');
     if (!bar || !e.isPrimary || e.button > 0 || !bar.contains(e.target)) return;
     const k = e.target.closest('button, a, input');
@@ -4936,11 +4874,10 @@ function createPresentation(root = document.body) {
     klickVerschlucken(e.clientX, e.clientY);
     remove(t.h, 'user', { restoreFocus: true });
   }, true);
-  floating.add(() => { if (stack.length) derive(true); });   // Drehen, Größe, Tastatur (R-8.1); seit 5.14.0 mit neuer Suche der Quelle (liveAnchor wie openMenu)
+  floating.add(() => { if (stack.length) derive(); });   // Drehen, Größe, Tastatur (R-8.1); mit neuer Suche der Quelle
   // Fenster: neben das Fenster tippen schließt nicht (wie am iPad und bei Apple – Schließen über x, Escape und Ziehen nach unten). Schließt ui.js
-  // es selbst (Häkchen, Ziehen), ist es zu (reason 'user'). Escape geht an das oberste (Grobentwurf 2.2): beim Fenster über shouldDismiss; beim Fenster der
-  // alten Wege drückt ui.js x (wie bis 5.13.0)
-  dlg.addEventListener('cancel', e => { if (!sheetEntry || sheetEntry.legacy) return; e.preventDefault(); if (stack.at(-1) === sheetEntry) requestDismiss(sheetEntry); });
+  // es selbst (Häkchen, Ziehen), ist es zu (reason 'user'). Escape geht an das oberste (Grobentwurf 2.2): beim Fenster über shouldDismiss
+  dlg.addEventListener('cancel', e => { if (!sheetEntry) return; e.preventDefault(); if (stack.at(-1) === sheetEntry) requestDismiss(sheetEntry); });
   dlg.addEventListener('close', () => {
     const h = sheetEntry; if (!h?.open) return;
     h.closed = true; remove(h, 'user');
@@ -4950,9 +4887,9 @@ function createPresentation(root = document.body) {
   return bean;
 }
 const presentation = createPresentation(document.body);
-// APD-149/J-7 (S-17): vor jedem Ebenenwechsel der Navigation (navPush, navPop) ist der Stapel leer – von oben nach unten geschlossen (reason 'app'); die
-// Einträge der alten Wege bleiben wie bis 5.13.0 (seit 5.14.0, APD-149/J-10)
-function dismissPresented() { for (const h of [...presentation.stack].reverse()) if (!h.legacy) presentation.dismiss(h); }
+// APD-149/J-7 (S-17): vor jedem Ebenenwechsel der Navigation (navPush, navPop) ist der Stapel leer – von oben nach unten geschlossen (reason 'app').
+// Ein Hinweis, der noch wartet, geht nicht verloren: er erscheint, sobald der offene zu ist (H-4, APD-136/Y-14)
+function dismissPresented() { for (const h of [...presentation.stack].reverse()) presentation.dismiss(h); }
 
 /* ---------- AD-Bean commands: Befehle (seit 5.0.0, APD-149, R-3.8, R-4.1, R-4.10, R-4.12, R-7.8, R-1.13) ---------- */
 
@@ -4960,7 +4897,7 @@ function dismissPresented() { for (const h of [...presentation.stack].reverse())
 // validate, UIMenu). Derselbe Befehl erscheint je Ort anders (H-7): im Menü gedimmt, im Kontextmenü und beim Wischen fehlt er, zerstörend
 // steht er rot zuletzt. Menüs der Kopfzeile erscheinen über die Bean presentation. Prüfung: tests/presentation.mjs (APD-149/S-14, L-1 bis L-3).
 // Seit 5.15.0 (APD-149/J-13, Stufe 1, L-1 bis L-6; Prüfung APD-149/S-26 bis S-30): Untertitel (subtitle am Befehl oder aus validate, nur im Menü – Vorbild
-// UIMenuElement.subtitle), Einträge anderer Beans in einer Menügruppe ({ items: (ctx, place) => [...] } – fertige Einträge im Format von openMenu, auch die
+// UIMenuElement.subtitle), Einträge anderer Beans in einer Menügruppe ({ items: (ctx, place) => [...] } – fertige Einträge, auch die
 // graue Zeile ['line', { note }]), Kopfzeile mit Gruppe in einer Kapsel (.grp, Vorbild UIBarButtonItemGroup), Name als Text (title), blau gefüllt
 // (prominent, Vorbild UIBarButtonItem.Style.prominent), Kennung (id) und Ausrichtung des Menüs (align); nach revalidate bleibt der Fokus.
 function createCommands({ presentation = null, context = {} } = {}) {
@@ -5021,7 +4958,7 @@ function createCommands({ presentation = null, context = {} } = {}) {
       for (const h of p.stack) if (h.kind === 'menu' && h.commands === bean) h.rerender?.();
       presentationEmit(listeners.change, { id });
     },
-    // Einträge eines Menüs im Format von openMenu; place: menu | context | swipe (H-7); Gruppen durch Abstand getrennt, Zerstörendes zuletzt.
+    // Einträge eines Menüs; place: menu | context | swipe (H-7); Gruppen durch Abstand getrennt, Zerstörendes zuletzt.
     // Seit 5.15.0 (S-27): nach einer Gruppe, die mit einem Strich bzw. Abstand endet (z. B. ‚Suchen‘ mit Strich), kommt kein zusätzlicher Abstand
     items(menuId, { place = 'menu', ctx = bean.context } = {}) {
       const m = menuMap.get(menuId); if (!m) { console.error(`commands: unbekanntes Menü ‚${menuId}‘`); return []; }
@@ -5315,7 +5252,7 @@ function measureMenuItems(opt) {
   const s = Math.round((performance.now() - measurement.start) / 1000), n = measurement.zeilen.length - 2;
   // seit 5.15.0 (APD-149/J-13, APD-149/T-7): beenden und teilen ist eine laufende Aktion auf dem Stapel (Art activity) – das Teilen-Menü geht direkt im Antippen auf,
   // die Schaltfläche des Menüs (‚…‘) bleibt blau bis zum Ende; aus einem Menü des Stapels übernimmt sie dessen Quelle (H-5)
-  const share = () => { const sharing = messTeilen(); presentation.present('activity', () => sharing, { sourceItem: presentation[CHOSEN_FROM], [ALTER_WEG]: true }); return sharing; };
+  const share = () => { const sharing = messTeilen(); presentation.present('activity', () => sharing); return sharing; };
   return [{ icon: 'circle-stop', label: 'Messung beenden und teilen', act: share,
     sub: `${measurement.an ? 'läuft' : 'beendet'} · ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} · ${n.toLocaleString('de-DE')} Zeilen` }];
 }
@@ -5327,7 +5264,7 @@ window.addEventListener('resize', () => placeDialogs({ turning: keepTurning() })
 /* ---------- Namensraum AD (seit 5.0.0, APD-145, R-1.14) ---------- */
 // Global steht nur AD; daran hängen genau die Namen aus schnittstelle.json (Teile app und pruefungen) – nicht mehr und nicht weniger
 // (tests/schnittstelle.mjs, checkSchnittstelle). Jeder Name liest die Bindung hier innen; Funktionen und let-Werte lassen sich auch setzen,
-// und das gilt dann auch innen: AD.dlgDirty = () => … der App, eine Prüfung ersetzt AD.shareFiles bzw. AD.confirmPop oder setzt AD.netState.
+// und das gilt dann auch innen: eine Prüfung ersetzt AD.shareFiles oder setzt AD.netState.
 // Versiegelt: kein Name kommt dazu, keiner geht weg.
 return Object.seal({
   get AD_VERSION() { return AD_VERSION; },
@@ -5335,9 +5272,7 @@ return Object.seal({
   get appearance() { return appearance; },
   get autoGrow() { return autoGrow; }, set autoGrow(v) { autoGrow = v; },
   get breakable() { return breakable; }, set breakable(v) { breakable = v; },
-  get choosePop() { return choosePop; }, set choosePop(v) { choosePop = v; },
   get compactWidth() { return compactWidth; },
-  get confirmPop() { return confirmPop; }, set confirmPop(v) { confirmPop = v; },
   get contentUnavailableHtml() { return contentUnavailableHtml; }, set contentUnavailableHtml(v) { contentUnavailableHtml = v; },
   get createAlert() { return createAlert; }, set createAlert(v) { createAlert = v; },
   get createApplication() { return createApplication; }, set createApplication(v) { createApplication = v; },
@@ -5356,7 +5291,6 @@ return Object.seal({
   get createSwipeactions() { return createSwipeactions; }, set createSwipeactions(v) { createSwipeactions = v; },
   get createSync() { return createSync; }, set createSync(v) { createSync = v; },
   get dlg() { return dlg; },
-  get dlgDirty() { return dlgDirty; }, set dlgDirty(v) { dlgDirty = v; },
   get dlgHead() { return dlgHead; }, set dlgHead(v) { dlgHead = v; },
   get esc() { return esc; }, set esc(v) { esc = v; },
   get fabEnd() { return fabEnd; },
@@ -5369,7 +5303,6 @@ return Object.seal({
   get highlight() { return highlight; },
   get ic() { return ic; },
   get iconText() { return iconText; },
-  get inform() { return inform; },
   get isPhone() { return isPhone; },
   get keepPlace() { return keepPlace; }, set keepPlace(v) { keepPlace = v; },
   get listHtml() { return listHtml; }, set listHtml(v) { listHtml = v; },
@@ -5383,8 +5316,6 @@ return Object.seal({
   get navSidebar() { return navSidebar; }, set navSidebar(v) { navSidebar = v; },
   get onDayChange() { return onDayChange; }, set onDayChange(v) { onDayChange = v; },
   get openAt() { return openAt; }, set openAt(v) { openAt = v; },
-  get openDialog() { return openDialog; }, set openDialog(v) { openDialog = v; },
-  get openMenu() { return openMenu; }, set openMenu(v) { openMenu = v; },
   get outputCss() { return outputCss; },
   get presentation() { return presentation; },
   get scrollBy() { return scrollBy; }, set scrollBy(v) { scrollBy = v; },

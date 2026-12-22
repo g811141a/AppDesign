@@ -37,8 +37,9 @@
 //       Sprechblasen und Meldungen nur über die Beans: keine alten Wege (OLD_WAYS: openMenu, openDialog, confirmPop, choosePop, inform, dlgDirty) und kein
 //       sourceItem der Bean sourcehighlight im Code, die Vorlage auch kein sourcehighlight und kein dlg; Ausnahmen je Datei in OLD_WAYS_SHOWN. Der Katalog baut
 //       seine Liste mit AD.createScrollanchor (APD-142/T-9)
-// Gegenproben (PRUEF_GEGENPROBE=schnittstelle:<fall>, lauf.mjs --gegenprobe schnittstelle): global (window.openMenu bleibt global, APD-145/T-1),
-// fehlt (openMenu fehlt in AD, APD-145/T-2), ohneAD (ein Aufruf openMenu( ohne AD. in der App, APD-145/T-3), englisch (ein deutscher Name in der Liste,
+//   APD-136/Y-16 (seit 5.18.0) die alten Wege gibt es auch in ui.js und schnittstelle.json nicht mehr (noOldWays, BEAN_UMBAU); Gegenprobe oldWayBack
+// Gegenproben (PRUEF_GEGENPROBE=schnittstelle:<fall>, lauf.mjs --gegenprobe schnittstelle): global (window.setHtml bleibt global, APD-145/T-1),
+// fehlt (setHtml fehlt in AD, APD-145/T-2), ohneAD (ein Aufruf setHtml( ohne AD. in der App, APD-145/T-3), englisch (ein deutscher Name in der Liste,
 // APD-145/T-6), markCss (seit 5.6.0: mark { … } im Stil der App, APD-142/Q-11), scrollanchor (seit 5.10.0: eine Zeile des alten Blocks – sideTurning – in der
 // App, APD-142/T-9), drehen (seit 5.10.0: eine zweite 150-px-Grenze im Abschnitt der Bean scrollanchor, APD-142/T-11), backup (seit 5.11.0: eine Zeile
 // des alten Blocks – SYNC_STAMPS – in der App, APD-142/T-36), globaldb (seit 5.11.0: ui.js liest db.settings, APD-142/T-36), alteKlasse (seit 5.12.1: eine Regel
@@ -83,10 +84,10 @@ const SPERR = new Set([...SPERRLISTE, 'ansagen', 'aufzaehlung', 'darstellung', '
 
 // Gegenproben (APD-145/T-1 bis APD-145/T-3, APD-145/T-6): Fall → Meldung, die rot werden muss
 export const GEGENPROBEN_SCHNITTSTELLE = {
-  global: { zeichen: /R-1\.14 APD-145\/T-1 .*openMenu/, was: 'window.openMenu bleibt global (APD-145/T-1)' },
-  fehlt: { zeichen: /R-1\.14 APD-145\/T-2 .*fehlt in AD: openMenu/, was: 'openMenu fehlt in AD (APD-145/T-2)' },
-  ohneAD: { zeichen: /R-1\.14 APD-145\/T-3 index\.html .*‚openMenu‘ ohne AD\./, was: 'ein Aufruf openMenu( ohne AD. in der App (APD-145/T-3)' },
-  englisch: { zeichen: /R-1\.14 APD-145\/T-6 .*menuOeffnen/, was: 'ein deutscher Name in schnittstelle.json (APD-145/T-6)' },
+  global: { zeichen: /R-1\.14 APD-145\/T-1 .*setHtml/, was: 'window.setHtml bleibt global (APD-145/T-1)' },
+  fehlt: { zeichen: /R-1\.14 APD-145\/T-2 .*fehlt in AD: setHtml/, was: 'setHtml fehlt in AD (APD-145/T-2)' },
+  ohneAD: { zeichen: /R-1\.14 APD-145\/T-3 index\.html .*‚setHtml‘ ohne AD\./, was: 'ein Aufruf setHtml( ohne AD. in der App (APD-145/T-3)' },
+  englisch: { zeichen: /R-1\.14 APD-145\/T-6 .*textSchnell/, was: 'ein deutscher Name in schnittstelle.json (APD-145/T-6)' },
   markCss: { zeichen: /R-1\.13 APD-142\/Q-11 index\.html: eigenes CSS für mark/, was: 'eigenes mark-CSS in der App (APD-142/Q-11)' },   // seit 5.6.0
   scrollanchor: { zeichen: /R-1\.13 APD-142\/T-9 index\.html: .*sideTurning/, was: 'eine Zeile des alten Blocks (sideTurning) in der App (APD-142/T-9)' },   // seit 5.10.0
   drehen: { zeichen: /R-1\.13 APD-142\/T-11 ui\.js: .*150/, was: 'eine zweite 150-px-Grenze in der AD-Bean scrollanchor (APD-142/T-11)' },   // seit 5.10.0
@@ -96,13 +97,14 @@ export const GEGENPROBEN_SCHNITTSTELLE = {
   dataTheme: { zeichen: /R-1\.14 APD-135\/T-45 index\.html Z\. \d+: data-theme/, was: 'eine Regel :root[data-theme="dark"] im Stil der App (APD-135/T-45)' },   // seit 5.13.0
   // APD-136/Y-9: ein alter Weg kommt in die Vorlage bzw. in eine Katalogdatei zurück
   oldWayTemplate: { zeichen: /R-1\.13 APD-136\/Y-1 vorlage\/index\.html Z\. \d+: .*openMenu/, was: 'ein Aufruf AD.openMenu in der Vorlage (APD-136/Y-1)' },
+  oldWayBack: { zeichen: /R-1\.13 APD-136\/Y-16 ui\.js: ‚openMenu‘/, was: 'openMenu kommt in ui.js zurück (APD-136/Y-16)' },   // seit 5.18.0
   oldWayCatalog: { zeichen: /R-1\.13 APD-136\/Y-2 katalog\/longpress\.js Z\. \d+: .*confirmPop/, was: 'ein Aufruf AD.confirmPop in einer Katalogdatei (APD-136/Y-2)' },
 };
 const gpFall = () => (process.env.PRUEF_GEGENPROBE || '').match(/^schnittstelle:(\w+)$/)?.[1] || '';
 // Namen, die sw.js der App von AD nutzen darf (seit 5.5.0, APD-142/S-7): nur Anlegen der AD-Bean serviceworker
 export const SW_NAMEN = new Set(['createServiceWorker']);
 // Stelle der Gegenprobe ‚fehlt‘ in ui.js (genau einmal im Arbeitsstand, doku.mjs – checkGegenproben)
-export const INTERFACE_MISSING_LINE = '  get openMenu() { return openMenu; }, set openMenu(v) { openMenu = v; },\n';
+export const INTERFACE_MISSING_LINE = '  get setHtml() { return setHtml; }, set setHtml(v) { setHtml = v; },\n';
 
 // Namen, die eine Datei selbst vergibt (Deklarationen, Parameter, Importe) – ein solcher Name ist kein Name von ui.js
 export function lokaleNamen(s) {
@@ -187,6 +189,13 @@ export function eineDrehErkennung(uiSrc) {
 export const OLD_WAYS = ['openMenu', 'openDialog', 'confirmPop', 'choosePop', 'inform', 'dlgDirty'];
 export const OLD_WAYS_TEMPLATE = [...OLD_WAYS, 'sourcehighlight', 'dlg'];
 export const OLD_WAYS_SHOWN = { 'katalog/sourcehighlight.js': ['sourceItem'] };
+// APD-136/Y-16 (seit 5.18.0): die alten Wege gibt es in ui.js nicht mehr – keiner der sechs Namen und keine Sonderfälle des Stapels dafür (ALTER_WEG, legacy).
+// Kommentare zählen nicht (der Verlauf nennt die Namen)
+export function noOldWays(uiSrc) {
+  const code = ohneKommentare(uiSrc);
+  return [...OLD_WAYS, 'ALTER_WEG', 'CHOSEN_FROM', 'legacy'].filter(n => new RegExp(`(?<![\\w$])${n}(?![\\w$])`).test(code))
+    .map(n => `R-1.13 APD-136/Y-16 ui.js: ‚${n}‘ – die alten Wege sind seit 5.18.0 weg, Menüs, Fenster, Sprechblasen und Meldungen zeigt nur die AD-Bean presentation`);
+}
 export function onlyPresentation(name, parts, { names = OLD_WAYS, tc }) {
   const shown = OLD_WAYS_SHOWN[name] || [], used = new Set(), errors = [];
   for (const { code, start } of parts) {
@@ -273,9 +282,10 @@ export function keineLeistenhoehe(name, src) {
   return code.split('\n').flatMap((z, i) => (z.match(/--(?:bar|pnav)-h\b/g) || []).map(v => `R-1.14 APD-149/S-51 ${name} Z. ${i + 1}: ${v} – seit 5.18.0 überflüssig (AD-Bean navigationbar)`));
 }
 // APD-135/T-44 (seit 5.13.0): von AD-Beans abgelöste Namen der Schnittstelle – Bean → alte Namen
-export const BEAN_UMBAU = { appearance: ['appearanceMenuItem', 'applyTheme'], segmentedcontrol: ['capHtml', 'scrollRowHtml', 'mountCap'], navigationbar: ['updateBar'] };
+export const BEAN_UMBAU = { appearance: ['appearanceMenuItem', 'applyTheme'], segmentedcontrol: ['capHtml', 'scrollRowHtml', 'mountCap'], navigationbar: ['updateBar'],
+  presentation: ['openMenu', 'openDialog', 'confirmPop', 'choosePop', 'inform', 'dlgDirty'] };
 // seit wann, welcher Testfall und der Name in AD (fehlt: 5.13.0, APD-135/T-44, der Name der Bean)
-const BEAN_UMBAU_SEIT = { navigationbar: ['5.18.0', 'APD-149/S-51', 'createNavigationbar'] };
+const BEAN_UMBAU_SEIT = { navigationbar: ['5.18.0', 'APD-149/S-51', 'createNavigationbar'], presentation: ['5.18.0', 'APD-136/Y-16', 'presentation'] };
 const umbau = bean => { const [seit, tc, name] = BEAN_UMBAU_SEIT[bean] || ['5.13.0', 'APD-135/T-44', bean]; return { seit, tc, name }; };
 const UMBAU_ALT = Object.fromEntries(Object.entries(BEAN_UMBAU).flatMap(([bean, alt]) => alt.map(n => [n, bean])));
 
@@ -358,13 +368,14 @@ export async function checkSchnittstelle(appDir, {
   const fehler = [], gp = gpFall();
   let uiSrc = fs.readFileSync(ui, 'utf8');
   const L = JSON.parse(fs.readFileSync(liste, 'utf8'));
-  if (gp === 'englisch') L.app = L.app.map(n => n === 'openMenu' ? 'menuOeffnen' : n);
-  if (gp === 'global') uiSrc += '\nwindow.openMenu = AD.openMenu;\n';
+  if (gp === 'englisch') L.app = L.app.map(n => n === 'setHtml' ? 'textSchnell' : n);
+  if (gp === 'global') uiSrc += '\nwindow.setHtml = AD.setHtml;\n';
+  if (gp === 'oldWayBack') uiSrc += '\nfunction openMenu(anchor, items) { return presentation.present(\'menu\', items, { sourceItem: anchor }); }\n';
   if (gp === 'globaldb') uiSrc += '\nconst probeAppearance = () => db.settings.appearance;\n';
   if (gp === 'drehen') uiSrc = uiSrc.replace('    get turning() { return keepTurning(); },', '    get turning() { return keepTurning() || Math.abs(innerHeight - scroll) > 150; },');
   if (gp === 'fehlt') {
     const z = INTERFACE_MISSING_LINE;
-    if (uiSrc.split(z).length !== 2) fehler.push('R-1.14 Gegenprobe fehlt: die Zeile von openMenu im Block AD steht nicht genau einmal in ui.js');
+    if (uiSrc.split(z).length !== 2) fehler.push('R-1.14 Gegenprobe fehlt: die Zeile von setHtml im Block AD steht nicht genau einmal in ui.js');
     uiSrc = uiSrc.replace(z, '');
   }
   const app = new Set(L.app), alle = new Set([...L.app, ...L.pruefungen]), nurPruef = new Set(L.pruefungen.filter(n => !app.has(n)));
@@ -382,6 +393,7 @@ export async function checkSchnittstelle(appDir, {
   for (const n of new Set(uiDekl)) if (n in ALTE_NAMEN) fehler.push(`R-1.14 APD-145/T-7 ui.js: Bindung mit dem alten Namen ‚${n}‘ – heißt seit 5.0.0 ${ALTE_NAMEN[n]}`);
   fehler.push(...alteImText('ui.js', uiSrc));
   fehler.push(...eineDrehErkennung(uiSrc));   // APD-142/T-11 (seit 5.10.0)
+  fehler.push(...noOldWays(uiSrc));            // APD-136/Y-16 (seit 5.18.0)
   fehler.push(...keinGlobalesDb(uiSrc));       // APD-142/T-36 (seit 5.11.0)
   fehler.push(...alteKlassen('ui.js', uiSrc), ...alteKlassen('design.css', lies(path.join(path.dirname(ui), 'design.css'))));   // APD-135/T-14 (seit 5.12.1)
   fehler.push(...keinDataTheme('ui.js', uiSrc), ...keinDataTheme('design.css', lies(path.join(path.dirname(ui), 'design.css'))));   // APD-135/T-45 (seit 5.13.0)
@@ -407,8 +419,8 @@ export async function checkSchnittstelle(appDir, {
   }
   // APD-145/T-3: die App
   let htmlSrc = fs.readFileSync(html, 'utf8');
-  // seit 5.15.0 (APD-149/J-13): der Aufruf kommt dazu (bis 5.14.0 wurde ein AD.openMenu( der App ersetzt – das Reiselogbuch nutzt openMenu nicht mehr)
-  if (gp === 'ohneAD') htmlSrc = htmlSrc.replace(/<\/script>(?![\s\S]*<\/script>)/, 'openMenu(document.body, []);\n</script>');
+  // seit 5.15.0 (APD-149/J-13): der Aufruf kommt dazu (bis 5.14.0 wurde ein Aufruf der App ersetzt), seit 5.18.0 mit setHtml
+  if (gp === 'ohneAD') htmlSrc = htmlSrc.replace(/<\/script>(?![\s\S]*<\/script>)/, "setHtml(document.body, '');\n</script>");
   if (gp === 'markCss') htmlSrc = htmlSrc.replace('</style>', '  mark { color: red; }\n</style>');
   if (gp === 'scrollanchor') htmlSrc = htmlSrc.replace(/<\/script>(?![\s\S]*<\/script>)/, 'const sideTurning = () => false;\n</script>');
   if (gp === 'backup') htmlSrc = htmlSrc.replace(/<\/script>(?![\s\S]*<\/script>)/, "const SYNC_STAMPS = ['dayAt'];\n</script>");

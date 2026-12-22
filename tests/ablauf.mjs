@@ -2318,9 +2318,9 @@ export async function checkSheet(p, { open, change = null, field = null, ok = nu
     else if (n.t || n.pop.length) E(`${nr('D-12', 'M-7')} nach dem Antippen der Abdunkelung ist das Fenster versetzt bzw. fragt (${n.t} px${n.pop.length ? ', ' + n.pop.join(' · ') : ''})`);
     if (d12.length) E(`${nr('D-12', 'M-7')} Antippen der Abdunkelung tippt darunter an (${d12.join(', ')})`); }
   // APD-151/M-13: eine Meldung über dem Fenster steht klein in der Mitte darüber, das Fenster bleibt darunter in der Mitte
-  if ((await lage()).open && await p.evaluate(() => typeof window.AD?.inform === 'function')) {
+  if ((await lage()).open && await p.evaluate(() => !!window.AD?.presentation)) {
     const vor = await lage();
-    await p.evaluate(() => { AD.inform('Hinweis', 'Prüfung'); }); await p.waitForSelector('#msg[open]', { timeout: 3000 }).catch(() => {}); await ruhig();
+    await p.evaluate(() => { AD.presentation.present('alert', { title: 'Hinweis', message: 'Prüfung' }); }); await p.waitForSelector('#msg[open]', { timeout: 3000 }).catch(() => {}); await ruhig();
     const a = await p.evaluate(() => { const m = document.getElementById('msg'), r = m?.getBoundingClientRect(); return m?.open ? { left: Math.round(r.left), right: Math.round(r.right), width: Math.round(r.width) } : null; });
     const n = await lage();
     if (!a) E(`${nr('', 'M-13')} Meldung über dem Fenster öffnet nicht`);
@@ -3411,14 +3411,14 @@ export async function checkDateiname(p, { ausloesen, faelle = ['shared', 'aborte
 }
 
 // APD-138 (seit 4.64.0, R-10.8, AD-Bean alert, bis 4.66.0 hinweis; Testfall-Liste arbeit/APD-138 Testfall-Liste.md D-3 bis D-6, D-9, D-10): Breite nach Dateiname am iPad mit
-// eigenen Namen über inform – kurzer Name (Grundbreite), sehr langer Name (Höchstbreite, Umbruch nur nach Leerzeichen), Text 53, schmales Fenster
+// eigenen Namen über presentation (Art alert) – kurzer Name (Grundbreite), sehr langer Name (Höchstbreite, Umbruch nur nach Leerzeichen), Text 53, schmales Fenster
 // (geteilter Bildschirm), drehen bei offenem Hinweis; Gegenprobe (D-10, D-14): ohne fitFileName muss checkDateiname D-1 melden. Aufruf am iPad quer.
 export const DATEINAME_BEISPIEL = 'Ω Backup Reiselogbuch 2026.11.19 08.15.json';
 export const DATEINAME_SEHR_LANG = 'Ω Backup Reiselogbuch Australien Neuseeland Tasmanien Fidschi 2026.08.24-2026.11.11 Sicherung 2026.11.19 08.15.json';
 export async function checkHinweisBreite(p, { where = '' } = {}) {
   const errors = [], vp = p.viewportSize();
   const dn = (name, wo, o = {}) => checkDateiname(p, { faelle: ['shared'], groessen: ['l'], name, where: `${where} ${wo}`.trim(),
-    ausloesen: () => p.evaluate(n => { AD.inform('Backup', AD.shareResultText('shared', n)); }, name), ...o });
+    ausloesen: () => p.evaluate(n => { AD.presentation.present('alert', { title: 'Backup', message: AD.shareResultText('shared', n) }); }, name), ...o });
   errors.push(...await dn('Kurz.json', 'kurzer Name (APD-138/D-3)'));
   errors.push(...await dn(DATEINAME_SEHR_LANG, 'sehr langer Name (APD-138/D-4)'));
   errors.push(...await dn(DATEINAME_BEISPIEL, 'Text 53 (APD-138/D-5)', { groessen: ['ax5'] }));
@@ -3507,13 +3507,13 @@ export async function checkTitelBlase(p, { sel, daneben = [], rollen = null, esc
   // L-8: ein Tipp daneben schließt nur die Sprechblase
   for (const k of daneben) {
     if (!await offen() && !await zeige()) { E(`L-8 Sprechblase lässt sich nicht wieder öffnen (vor ${k})`); break; }
-    const vorher = await fenster(), wert = await p.evaluate(() => typeof AD.dlgDirty === 'function' ? !!AD.dlgDirty() : null);
+    const vorher = await fenster(), wert = await p.evaluate(() => (d => d ? !!d() : null)(AD.presentation.stack.find(h => h.kind === 'sheet')?.dirty));
     await p.locator(k).click(); await wait(p, 400);
     if (await offen()) E(`L-8 Tipp auf ${k}: die Sprechblase bleibt offen`);
     const nachher = await fenster(), menue = await p.evaluate(() => !!document.querySelector('.menu, .pop'));
     if (nachher !== vorher) E(`L-8 Tipp auf ${k} schließt nicht nur die Sprechblase – ${vorher} Fenster vorher, ${nachher} nachher`);
     if (menue) E(`L-8 Tipp auf ${k} öffnet ein Menü bzw. eine Abfrage – er darf nur die Sprechblase schließen`);
-    if (wert !== null && wert !== await p.evaluate(() => typeof AD.dlgDirty === 'function' ? !!AD.dlgDirty() : null)) E(`L-8 Tipp auf ${k} ändert den Inhalt des Fensters`);
+    if (wert !== null && wert !== await p.evaluate(() => (d => d ? !!d() : null)(AD.presentation.stack.find(h => h.kind === 'sheet')?.dirty))) E(`L-8 Tipp auf ${k} ändert den Inhalt des Fensters`);
     await p.evaluate(() => document.querySelector('.menu, .pop') && document.querySelector('.layer')?.click()); await wait(p, 250);
   }
   // L-9: Rollen schließt sie
@@ -4140,7 +4140,7 @@ export async function checkErstFragen(p, { menues = [], zustaende = [], key, tra
 // vor dem Laden der Seite schleust den Fehler in die Prüfkopie von ui.js ein; RLB-126/T-1 bzw. RLB-126/T-3 und T-8 werden rot.
 export const ZULETZT_GEGENPROBEN = {
   frage: ['    remove(item) {\n      const d = store(); if (!d || !item) return;',
-    "    async remove(item) {\n      if (!await confirmPop(root, 'Gegenprobe: wirklich löschen?', { label: 'Löschen', icon: 'trash' })) return;\n      const d = store(); if (!d || !item) return;"],
+    "    async remove(item) {\n      if (!await presentation.present('popover', { message: 'Gegenprobe: wirklich löschen?', buttons: [{ label: 'Löschen', cls: 'danger', value: true }, { label: 'Abbrechen', value: false }] }).result) return;\n      const d = store(); if (!d || !item) return;"],
   frist: ['\n  return days - Math.round(', '\n  return days + 1 - Math.round('],   // seit 5.0.0 in recentlyDeletedLeft (APD-152)
 };
 export async function recentlyDeletedGegenprobe(p) {

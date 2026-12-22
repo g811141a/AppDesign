@@ -348,8 +348,8 @@ function gegenprobeMasse(fall) {
     sicherrand: () => stil('.ad-navigationbar, #side .side-head, #side.page .side-head { padding-top: 6px !important; } #side { top: 6px !important; }'),
     drehsprung: () => addEventListener('resize', () => { const r = document.documentElement.style; r.translate = '0 30px'; clearTimeout(window.__drehsprung);
       window.__drehsprung = setTimeout(() => { r.translate = ''; }, 250); }),
-    sofort: () => addEventListener('load', () => { AD.confirmPop = async () => true; }),
-    abbrechen2: () => addEventListener('load', () => { const alt = AD.confirmPop; AD.confirmPop = async (...a) => { await alt(...a); return true; }; }),
+    sofort: () => addEventListener('load', () => { const alt = AD.presentation.present; AD.presentation.present = (kind, ...a) => kind === 'popover' ? { result: Promise.resolve(true) } : alt(kind, ...a); }),
+    abbrechen2: () => addEventListener('load', () => { const alt = AD.presentation.present; AD.presentation.present = (kind, ...a) => { const h = alt(kind, ...a); if (kind === 'popover') h.result = h.result.then(() => true); return h; }; }),
   }[fall];
   if (!f) throw new Error('Unbekannter Fall der Gegenprobe: ' + fall);
   f();

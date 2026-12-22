@@ -78,7 +78,7 @@ export const GEGENPROBEN_PRUEFSEITE = { werte: {
     [['    topHold(l);\n    followInView(l);\n', '    { const c = l.querySelector(current); if (c) reveal(l, c); }\n    followInView(l);\n']], /R-8\.1 .*APD-142\/T-10 Vorlage, Liste gerollt/),
   // seit 5.11.0 (APD-142/T-32, T-27, AD-Beans storage und backup): die Meldung ‚Speichern fehlgeschlagen‘ fehlt bzw. die Werte je Gerät bleiben beim Laden nicht
   speicher: fall('Speicher', 'storage.save meldet ‚Speichern fehlgeschlagen‘ nicht',
-    [["        inform('Speichern fehlgeschlagen', 'Der Speicher ist voll oder nicht verfügbar. Bitte ein Backup erstellen.');\n", '']], /APD-142\/T-32 .*Speichern fehlgeschlagen/),
+    [["        if (!failed?.open && !failed?.queued) failed = presentation.present('alert', { title: 'Speichern fehlgeschlagen', message: 'Der Speicher ist voll oder nicht verfügbar. Bitte ein Backup erstellen.' });\n", '']], /APD-142\/T-32 .*Speichern fehlgeschlagen/),
   geraet: fall('Backup', 'backup setzt die Werte je Gerät beim Laden nicht zurück',
     [["      for (const [k, v] of [['lastBackup', lastBackup], ...eigene]) if (v === undefined) delete jetzt[k]; else jetzt[k] = v;\n", '']], /APD-142\/T-27 nach/),
   // seit 5.12.1 (APD-147/T-29, T-30): kein Fehler in ui.js – ruhe() (pruefe.mjs) ohne Mindest-Ruhezeit bzw. ohne Erkennung laufender Animationen
@@ -126,7 +126,7 @@ menue: {
     [["if (s) s.innerHTML = ICONS[offen ? 'ellipsis-vertical' : 'ellipsis'];", "if (s) s.innerHTML = ICONS['ellipsis'];"]],
     /R-4\.1 APD-87\/E-1: Mehr-Schaltfläche bei offenem Menü nicht mit drei senkrechten Punkten/),
   menueWaechstNicht: fall('Menü', 'Menü wächst nicht aus seiner Schaltfläche (erscheint ohne Bewegung)',
-    // seit 5.14.0 (APD-149/J-10): die Stelle im Stapel (AD-Bean presentation) – openMenu legt sein Menü dort ab
+    // seit 5.14.0 (APD-149/J-10): die Stelle im Stapel (AD-Bean presentation)
     [["if (a && h.kind === 'menu') { placeAt(h.el, a, h.align); wachsen(h.el, a); }", "if (a && h.kind === 'menu') { placeAt(h.el, a, h.align); }"]], /R-4\.13 APD-62\/M-[17] Menü #/),
   // APD-136/Y-10: commands.toolbar nennt dem Stapel die Kapsel statt der Schaltfläche – Mehr der Vorlage (kommt aus commands.toolbar) bleibt bei offenem Menü ungetönt
   toolbarQuelle: fall('Mehr-Schaltfläche', 'commands.toolbar hebt die Schaltfläche des offenen Menüs nicht hervor',
@@ -151,7 +151,7 @@ sprechblase: {
 },
 fenster: {
   haekchenGrau: fall('Fenster', 'Häkchen wird nach einer Änderung nicht blau',
-    [["dlg.querySelector('#dlgOk')?.classList.toggle('primary', Boolean(dlgDirty?.()));", "dlg.querySelector('#dlgOk')?.classList.toggle('primary', false);"]],
+    [["dlg.querySelector('#dlgOk')?.classList.toggle('primary', Boolean(sheetDirty?.()));", "dlg.querySelector('#dlgOk')?.classList.toggle('primary', false);"]],
     /R-4\.4 Häkchen wird nach einer Änderung nicht blau/),
   // seit 4.67.0 (APD-136, AD-Bean sourcehighlight, Gegenprobe zu S-9 und S-10)
   quelleNichtGetoent: fall('Hervorgehobene Quelle', 'sourceItem tönt die Quelle nicht (ohne on)',
@@ -506,7 +506,7 @@ const fensterAuf = async p => { await bis(p, `document.getElementById('dlg').ope
 // Fenster zu: das close-Ereignis kommt später als close() – erst danach baut die Vorlage neu auf (render, auch die Seitenleiste); gewartet wird
 // darauf, sonst ersetzt der Neuaufbau mitten im nächsten Schritt die Liste, die eine Prüfung gerade beobachtet
 const zuFenster = async p => { await p.evaluate(() => { window.__dlgZu = false; AD.dlg.addEventListener('close', () => setTimeout(() => { window.__dlgZu = true; }), { once: true });
-  AD.dlgDirty = () => false; AD.dlg.close(); }); await bis(p, `window.__dlgZu && !document.getElementById('dlg').open && ${RUHE}`, 'Fenster zu'); await navFertig(p); };
+  AD.dlg.close(); }); await bis(p, `window.__dlgZu && !document.getElementById('dlg').open && ${RUHE}`, 'Fenster zu'); await navFertig(p); };
 // Inhalt eines Fensters zum Rollen: ist er zu kurz, verlängert ihn ein Platzhalter (nur in der Prüfung; Fenster der Vorlage haben ein Feld)
 const fensterLang = p => p.evaluate(() => { const b = document.querySelector('#dlg .dlg-body'); if (b.scrollHeight - b.clientHeight < 400) { const d = document.createElement('div'); d.style.height = '1200px'; b.append(d); } });
 const gespeichert = p => p.evaluate(k => JSON.parse(localStorage.getItem(k) || '{"items":[]}'), SPEICHER);
@@ -915,14 +915,14 @@ export async function nachweisRuhe(p, { fall = gpFall() } = {}) {
   return errors;
 }
 
-// RLB-125/T-13 (seit 4.68.0, R-4.14): Menü der Kopfzeile mit einem nicht verfügbaren Punkt (openMenu, `disabled`, `sub`) und einem verfügbaren.
+// RLB-125/T-13 (seit 4.68.0, R-4.14): Menü der Kopfzeile mit einem nicht verfügbaren Punkt (`disabled`, `sub`) und einem verfügbaren.
 // Erwartet: der Punkt steht sichtbar an seiner Stelle, blass (Deckkraft < 1), mit `disabled` und der grauen Unterzeile ‚Gesperrt‘ als Beschreibung;
 // Antippen und Eingabetaste (Fokus darauf) lösen nichts aus, der Fokus beginnt beim ersten verfügbaren Punkt.
 async function checkUnavailableItem(p, where) {
   const fehler = [], R = t => fehler.push(`R-4.14 RLB-125/T-13 ${where}: ${t}`);
-  await p.evaluate(() => { window.__r414 = 0; AD.openMenu(document.querySelector('#mainMore'), [
+  await p.evaluate(() => { window.__r414 = 0; AD.presentation.present('menu', [
     { icon: 'settings', label: 'Eintrag einstellen', sub: 'Gesperrt', disabled: true, act: () => { window.__r414++; } },
-    { icon: 'share', label: 'Eintrag teilen', act: () => {} }]); });
+    { icon: 'share', label: 'Eintrag teilen', act: () => {} }], { sourceItem: '#mainMore' }); });
   await bis(p, `!!document.querySelector('.menu:not(.submenu) .mi') && ${RUHE}`, 'Menü mit nicht verfügbarem Punkt offen');
   const m = await p.evaluate(() => {
     const mi = [...document.querySelectorAll('.menu:not(.submenu) .mi')], e = mi[0], sub = e && document.getElementById(e.getAttribute('aria-describedby') || '-');
