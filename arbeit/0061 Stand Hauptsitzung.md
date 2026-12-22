@@ -1,13 +1,13 @@
 # Stand der Hauptsitzung AppDesign 0061 (für Übergabe und Zusammenfassen)
 
-**Stand 22.12.2026, 21:30 UTC**
+**Stand 22.12.2026, 22:10 UTC**
 
 | Version | Zweige | Stand |
 |---|---|---|
-| 5.16.1 / 3.73.1 | – | veröffentlicht. Usertest P-145 gestellt, **Rückmeldung offen** |
-| 5.17.0 / 3.74.0 | `vorbereitung-5.17.0`, `vorbereitung-3.74.0` | fertig, durchgesehen, `CLAUDE.md` 2.20.0 eingesetzt. **Voller Prüflauf ohne Veröffentlichen grün, 202 von 202 in 91:38.** P-145 ok → `node werkzeug/veroeffentlichen.mjs los --app reiselogbuch --jobs 4` übernimmt die grünen Ergebnisse |
-| 5.18.0 / 3.75.0 | `vorbereitung-5.18.0`, `vorbereitung-3.75.0` | zusammengeführt mit allen Texten, `doku-regeln` grün. Sitzung 0062 hat drei Rückschritte behoben (`bau-0062-stufe3`), voller Prüflauf dort je Browser 102 von 102 grün. Zusammenführung, Fassung und CHANGELOG liegen nur bei 0062, das Hochladen wartet auf das Ja des Nutzers in der Sitzung 0062. Vorschau am iPad hoch 960 px breit: Ja des Nutzers. Usertest P-147 |
-| 5.19.0 / 3.76.0 | `vorbereitung-5.19.0` (3f22a96), `vorbereitung-3.76.0` (98d6464) | von 0063 zusammengeführt mit Texten, je Browser 102 von 102 grün auf diesem Stand. Usertest P-148. Fragen 1 und 2: Ja des Nutzers. Es fehlt der Satz in Designrichtlinie 7, sobald der Wortlaut freigegeben ist |
+| 5.16.1 / 3.73.1 | – | veröffentlicht, P-145 bestanden |
+| 5.17.0 / 3.74.0 | `main` | AppDesign d942d14 auf main, App folgt durch `los` (`/home/user/los-5.17.0.log`). Danach Usertest P-146 |
+| 5.18.0 / 3.75.0 | `vorbereitung-5.18.0` (7beb89e), `vorbereitung-3.75.0` (4efaba0) | vollständig, je Browser 102 von 102 grün bei 0062. Vorgezogener Prüflauf bei 0061 in `/home/user/bau518`, damit `los` ihn übernimmt. Veröffentlichen nach P-146. Usertest P-147 |
+| 5.19.0 / 3.76.0 | `vorbereitung-5.19.0` (76dcbea), `vorbereitung-3.76.0` (98d6464) | von 0063 zusammengeführt mit Texten, je Browser 102 von 102 grün auf diesem Stand. Usertest P-148. Fragen 1 und 2: Ja des Nutzers. Satz in Designrichtlinie 4 eingesetzt (76dcbea). 5.18.0 wird noch einmal hineingeführt |
 | 5.20.0 / 3.77.0 | `bau-0064-pakete` | Paket 4 je Browser 102 von 102 grün (vor 5.18.0). `scrollview` ist im Bau |
 
 - **Entscheidungen des Nutzers:** `arbeit/0061 Entscheidungen Vorarbeit.md` (Ja zur Veröffentlichung von 5.17.0 bis 5.20.0, jeweils nach grünem Prüflauf und Rückmeldung zur vorigen Version).

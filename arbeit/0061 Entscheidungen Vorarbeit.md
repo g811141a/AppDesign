@@ -78,4 +78,4 @@ Vorgelegt als Bilder vorher (b) und nachher (a), alle drei a):
 - **B, Hinweis ‚gelöscht‘ (5.19.0):** sieht aus wie ‚gesperrt‘ (Symbol 26 px, ‚Wiederherstellen‘ bündig unter dem Text). Commits a03e7f0, ae82f66 und 9b66183 bleiben.
 - **C, Vorschau gesperrter und gelöschter Reiselogbücher am iPad hoch neben der Seitenleiste (5.18.0):** Tabelle 960 px breit, seitlich wischen wie am iPhone (APD-149/S-67).
 
-**Freigegeben (Nutzer 22.12.2026, im Chat ‚Alles ok‘):** der Satz zu A für Designrichtlinie 7: ‚Eine Hinweisleiste steht beim Rollen unter der Kopfzeile fest; ab der Textgröße AX1 rollt sie mit, sonst verdeckte sie den Inhalt.‘ Mit derselben Antwort **P-145 bestanden**; 5.17.0 / 3.74.0 wird veröffentlicht.
+**Freigegeben (Nutzer 22.12.2026, Sitzung AppDesign 0063, im Chat ‚Alles ok‘ auf die Frage nach Satz und Ort):** der Satz zu A für Designrichtlinie 4, ‚Hinweise mittig‘ (nicht 7): ‚Eine Hinweisleiste steht beim Rollen unter der Kopfzeile fest; ab der Textgröße AX1 rollt sie mit, sonst verdeckte sie den Inhalt.‘ **P-145 bestanden** (Sitzung AppDesign 0061, im Chat ‚Alles ok‘); 5.17.0 / 3.74.0 wird veröffentlicht.
