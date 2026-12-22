@@ -27,7 +27,7 @@ Die Hauptsitzung trägt die Texte ein und setzt Versionen, Datum und Nummer des 
 - **Sehr große Schrift am iPhone:** Der Betrag bleibt in der Seite. Bis 5.18.0 ragte ‚100.000,00 €‘ mit Text 53 über den Rand (R-1.10).
 - **`v5/design.css`:** Die Klassen `.zahl-schmal`, `.zahl-einheit` und `.datebox` sind weg, dafür gibt es `.ad-decimal…` und `.ad-datepicker…`.
 - **Katalog:** drei neue Seiten; ‚geplant‘ ist leer.
-- **Prüfungen:** `bean-katalog` APD-149/S-70 bis APD-149/S-74, APD-149/S-77, APD-149/S-78 und APD-149/S-80 (mit APD-142/T-41, APD-142/T-42, APD-142/T-45, APD-142/T-48 und APD-142/T-49), Gegenproben
+- **Prüfungen:** `bean-katalog` APD-149/S-70 bis APD-149/S-74, APD-149/S-77, APD-149/S-78 und APD-149/S-80 (mit APD-142/T-41 bis APD-142/T-50), Gegenproben
   `katalog:cursorEnde` und `katalog:utcTag`; `schnittstelle-regeln` APD-149/S-82.
 - AD-Beans: `decimal`, `datepicker`, `dateformatter` (neu; Liste in Designrichtlinie 15)
 ```

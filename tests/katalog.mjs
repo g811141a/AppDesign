@@ -118,6 +118,14 @@ export const GEGENPROBEN_KATALOG = {
   // seit 5.17.0 (APD-149 Stufe 2): ohne Aufräumen beim Schließen der Meldung bleibt der Dateiname Seitentitel und der Druckbereich voll, wenn iOS print() übergeht
   aufraeumen: { was: 'APD-149/S-40: quicklook räumt nach übergangenem Drucken nicht auf', beans: ['quicklook'], ersetze: [['      h.result.then(cleanup);\n', '']],
     zeichen: /APD-149\/S-40 quicklook: [^\n]*nach der Meldung – Titel und Druckbereich wie vorher/ },
+  // seit 5.18.0 (APD-149 Stufe 3, AD-Bean navigationbar): der Titel wird nicht maskiert bzw. die Schaltflächen des vorigen Aufbaus bleiben angemeldet
+  titelhtml: { was: 'APD-149/S-44: navigationbar setzt den Titel als HTML ein', beans: ['navigationbar'], ersetze: [["symbol(bean.titleSymbol)}${esc(bean.title ?? '')}</span>", "symbol(bean.titleSymbol)}${bean.title ?? ''}</span>"]],
+    zeichen: /APD-149\/S-44 navigationbar: Titel mit HTML/ },
+  abmelden: { was: 'APD-149/S-47: navigationbar meldet die Schaltflächen des vorigen Aufbaus nicht ab', beans: ['navigationbar'], ersetze: [['      toolbarOff?.(); toolbarOff = null;\n', '']],
+    zeichen: /APD-149\/S-47 navigationbar: nach zehnmal neu aufbauen/ },
+  // seit 5.18.0 (APD-149/S-58, AD-Bean splitview): auch ein abgebrochenes Zurückwischen meldet willShow
+  wischabbruch: { was: 'APD-149/S-58: splitview meldet auch beim abgebrochenen Wischen', beans: ['splitview'], ansicht: 'iPhone hoch', ersetze: [["    else navFahre('phone', p, 1, z.w, () => navApp.back.below(false));", "    else { navApp.sidebar.announce(true); navFahre('phone', p, 1, z.w, () => navApp.back.below(false)); }"]],
+    zeichen: /APD-149\/S-58 splitview: abgebrochenes Wischen/ },
   // seit 5.19.0 (APD-149 Stufe 5): das x der Hinweisleiste meldet close nicht
   leiste: { was: 'APD-149/S-98: das x der Hinweisleiste meldet close nicht (notice)', beans: ['notice'], ersetze: [["melde('close'); if (x.isConnected) bean.remove();", 'if (x.isConnected) bean.remove();']],
     zeichen: /APD-149\/S-98 notice: [^\n]*x angetippt/ },
@@ -143,14 +151,6 @@ export const GEGENPROBEN_KATALOG = {
     zeichen: /APD-149\/S-71 decimal: APD-142\/T-41 / },
   rollenVergessen: { was: 'APD-149/S-83: appendLine rollt nicht zur neuen Zeile', beans: ['textview'], ersetze: [['if (d > 0) c.scrollTop += d;', '']],
     zeichen: /APD-149\/S-83 textview: neue letzte Zeile im Fenster ist zu sehen/ },
-  // seit 5.18.0 (APD-149 Stufe 3, AD-Bean navigationbar): der Titel wird nicht maskiert bzw. die Schaltflächen des vorigen Aufbaus bleiben angemeldet
-  titelhtml: { was: 'APD-149/S-44: navigationbar setzt den Titel als HTML ein', beans: ['navigationbar'], ersetze: [["symbol(bean.titleSymbol)}${esc(bean.title ?? '')}</span>", "symbol(bean.titleSymbol)}${bean.title ?? ''}</span>"]],
-    zeichen: /APD-149\/S-44 navigationbar: Titel mit HTML/ },
-  abmelden: { was: 'APD-149/S-47: navigationbar meldet die Schaltflächen des vorigen Aufbaus nicht ab', beans: ['navigationbar'], ersetze: [['      toolbarOff?.(); toolbarOff = null;\n', '']],
-    zeichen: /APD-149\/S-47 navigationbar: nach zehnmal neu aufbauen/ },
-  // seit 5.18.0 (APD-149/S-58, AD-Bean splitview): auch ein abgebrochenes Zurückwischen meldet willShow
-  wischabbruch: { was: 'APD-149/S-58: splitview meldet auch beim abgebrochenen Wischen', beans: ['splitview'], ansicht: 'iPhone hoch', ersetze: [["    else navFahre('phone', p, 1, z.w, () => navApp.back.below(false));", "    else { navApp.sidebar.announce(true); navFahre('phone', p, 1, z.w, () => navApp.back.below(false)); }"]],
-    zeichen: /APD-149\/S-58 splitview: abgebrochenes Wischen/ },
   // seit 5.18.0 (APD-136 Paket 2)
   kreuzAus: { was: 'APD-136/Y-25: field beachtet clearButtonMode nicht', beans: ['field'], ersetze: [["const an = mode !== 'never' && f?.matches?.(FX)", 'const an = f?.matches?.(FX)']],
     zeichen: /APD-136\/Y-25 field: clearButtonMode never/ },
@@ -732,8 +732,8 @@ const DECIMAL_EDITED = [
   ['APD-142/T-42 die 2 löschen, dann 9', M, '1.234,00', 3, ['Backspace', '9'], '1.9|34,00', 1934],
   ['APD-142/T-45 die 1 vor Nullen löschen, dann 5', M, '1.000,00', 1, ['Backspace', '5'], '5|.000,00', 5000],
   ['APD-142/T-48 Ziffer zu viel vorn', K, '12,5', 0, ['3'], '|12,5', 12.5],
-  ['APD-142/T-48 Ziffer zu viel in der Mitte', K, '12,5', 2, ['3'], '12|,5', 12.5],
-  ['APD-142/T-49 die 6 löschen, dann 7', K, '6,5', 1, ['Backspace', '7'], '7|,5', 7.5],
+  ['APD-142/T-49 Ziffer zu viel in der Mitte', K, '12,5', 2, ['3'], '12|,5', 12.5],
+  ['APD-142/T-50 die 6 löschen, dann 7', K, '6,5', 1, ['Backspace', '7'], '7|,5', 7.5],
   ['Nachkommastelle zu viel in der Mitte', M, '1.234,56', 7, ['9'], '1.234,5|6', 1234.56],
   ['zehnte Ziffer in der Mitte', M, '123.456.789,00', 5, ['0'], '123.4|56.789,00', 123456789],
   ['zweites Komma', M, '1.234,56', 1, [','], '1|.234,56', 1234.56],
