@@ -16,7 +16,7 @@
 | APD-136/Y-25 mit der Gegenprobe `katalog:kreuzAus` | rot, wie verlangt | nicht gelaufen |
 | APD-136/Y-23 bis APD-136/Y-26, nur die Bean `field` | grün | grün |
 | APD-166/T-1 bis APD-166/T-3 | grün | grün |
-| APD-166 mit der Gegenprobe `pruefseite:alterFilter` | T-1 und T-2 rot, wie verlangt | nicht gelaufen |
+| APD-166 mit der Gegenprobe `pruefseite:alterFilter` | APD-166/T-1 und APD-166/T-2 rot, wie verlangt | nicht gelaufen |
 
 Der volle Prüflauf steht noch aus.
 
