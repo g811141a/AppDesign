@@ -2382,19 +2382,30 @@ const alert = createAlert(msg);
 // (AD-Bean alert). Text, darunter grau das Detail, darunter die Schaltflächenzeile, alles mittig; die App richtet nichts selbst aus. Ein Vorbild bei
 // Apple gibt es nicht (HIG: kein Baustein für einen Hinweis-Kasten im Inhalt), Kennung nach der Aufgabe; Namen wie bei alert (`message`, `label`, `icon`).
 // Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
-//   createNotice(element, { message, detail, buttons }) – macht element (z. B. ein leeres <div class="step">) zum Hinweis-Kasten
+//   createNotice(element, { message, detail, buttons, style, icon, closable }) – macht element (z. B. ein leeres <div class="step">) zum Hinweis-Kasten
 //   n.message (HTML, lesen und setzen) · n.detail (HTML, Standard '') · n.buttons (Standard [], je { id, label, icon, primary }) – setzen baut neu auf
-//   n.remove() · n.on('action', ({ id }) => …) → abmelden – eine Schaltfläche wurde angetippt
-// CSS nur unter .ad-notice (Kasten) und .ad-notice-buttons (Schaltflächenzeile).
-function createNotice(element, { message = '', detail = '', buttons = [] } = {}) {
-  const hoerer = { action: new Set() };
-  const stand = { message, detail, buttons };
-  const melde = id => hoerer.action.forEach(fn => { try { fn({ id }); } catch (e) { console.error(e); } });
+//   n.style ('box' = Kasten, mittig; 'bar' = Hinweisleiste) · n.icon (Symbol der Leiste) · n.closable (x ‚Hinweis ausblenden‘ in der Leiste) – ebenso
+//   n.remove() · n.on('action', ({ id }) => …) → abmelden – eine Schaltfläche wurde angetippt · n.on('close', …) – das x wurde angetippt
+// Seit 5.19.0 (APD-149 Stufe 5): Hinweisleiste (style 'bar'), z. B. ‚gesperrt‘ über einer Vorschau – Symbol, Text und Schaltfläche links in einer Zeile,
+// rechts das x; sie steht beim Rollen unter der Kopfzeile fest. Vorbild TipView (TipKit: Symbol, Text, Schaltfläche, x). Nach close nimmt die Bean die
+// Leiste weg, wenn die App sie nicht schon neu aufgebaut hat. Bis dahin baute das Reiselogbuch sie selbst (‚gesperrt‘).
+// CSS nur unter .ad-notice (Kasten; .ad-notice.bar Leiste mit .ad-notice-content, .ad-notice-icon, .ad-notice-text, .ad-notice-close) und
+// .ad-notice-buttons (Schaltflächenzeile).
+function createNotice(element, { message = '', detail = '', buttons = [], style = 'box', icon = '', closable = false } = {}) {
+  const hoerer = { action: new Set(), close: new Set() };
+  const stand = { message, detail, buttons, style, icon, closable };
+  const melde = (name, info) => hoerer[name].forEach(fn => { try { fn(info); } catch (e) { console.error(e); } });
   function aufbauen() {
     if (!(element instanceof Element)) return;
+    const leiste = stand.style === 'bar';
     const knoepfe = (stand.buttons || []).map((b, i) => `<button type="button" data-i="${i}"${b.id ? ` id="${esc(b.id)}"` : ''}${b.primary ? ' class="primary"' : ''}>${b.icon ? ic(b.icon) : ''}${esc(b.label || '')}</button>`).join('');
-    element.innerHTML = `${stand.message || ''}${stand.detail ? `<div class="hint">${stand.detail}</div>` : ''}${knoepfe ? `<div class="ad-notice-buttons">${knoepfe}</div>` : ''}`;
-    element.querySelectorAll('.ad-notice-buttons button').forEach(x => x.onclick = () => melde(stand.buttons[+x.dataset.i]?.id || ''));
+    const text = `${stand.message || ''}${stand.detail ? `<div class="hint">${stand.detail}</div>` : ''}`, zeile = knoepfe ? `<div class="ad-notice-buttons">${knoepfe}</div>` : '';
+    element.classList.toggle('bar', leiste);
+    element.innerHTML = leiste ? `<div class="ad-notice-content" role="status">${stand.icon ? `<span class="ad-notice-icon">${ic(stand.icon)}</span>` : ''}<div class="ad-notice-text">${text}</div>${zeile}${
+      stand.closable ? `<button type="button" class="round ad-notice-close" aria-label="Hinweis ausblenden">${ic('x')}</button>` : ''}</div>` : text + zeile;
+    element.querySelectorAll('.ad-notice-buttons button').forEach(x => x.onclick = () => melde('action', { id: stand.buttons[+x.dataset.i]?.id || '' }));
+    const x = element.querySelector('.ad-notice-close');
+    if (x) x.onclick = () => { melde('close'); if (x.isConnected) bean.remove(); };
     // seit 4.70.2 (P-124/F-1): steht der Kasten in einem offenen Hinweisfenster (AD-Bean alert), rechnet es Breite und Lage sofort neu
     const d = element.closest('dialog'); if (d?.open) alertLayouts.get(d)?.();
   }
@@ -2402,6 +2413,9 @@ function createNotice(element, { message = '', detail = '', buttons = [] } = {})
     get message() { return stand.message; }, set message(v) { stand.message = v || ''; aufbauen(); },
     get detail() { return stand.detail; }, set detail(v) { stand.detail = v || ''; aufbauen(); },
     get buttons() { return [...stand.buttons]; }, set buttons(v) { stand.buttons = Array.isArray(v) ? v : []; aufbauen(); },
+    get style() { return stand.style; }, set style(v) { stand.style = v === 'bar' ? 'bar' : 'box'; aufbauen(); },
+    get icon() { return stand.icon; }, set icon(v) { stand.icon = v || ''; aufbauen(); },
+    get closable() { return stand.closable; }, set closable(v) { stand.closable = !!v; aufbauen(); },
     remove() { element?.remove?.(); },
     on(name, fn) { const h = hoerer[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
   };
@@ -2409,6 +2423,89 @@ function createNotice(element, { message = '', detail = '', buttons = [] } = {})
   element.dataset.adBean = 'notice';
   element.classList.add('ad-notice');
   aufbauen();
+  return bean;
+}
+
+/* ---------- AD-Bean emojibar: Smiley-Leiste (seit 5.19.0, APD-149 Stufe 5, R-3.5, R-5.4, R-1.13) ---------- */
+
+// Seit 5.19.0 (APD-149 Stufe 5, APD-142/F-15): Schnellauswahl von Smileys über einem mehrzeiligen Feld – eine Zeile zum Wischen (AD-Bean segmentedcontrol),
+// rechts daneben ↺. Antippen fügt ein, 1 s drücken fragt ‚Entfernen‘ (AD-Bean longpress), ↺ fragt ‚Zurücksetzen‘. Bis dahin baute das Reiselogbuch sie selbst
+// (mountMoodRow, quickMoods, countMoods). Einen Baustein dafür gibt es bei Apple nicht; Form wie die Tapback-Leiste in Nachrichten, Name nach der Aufgabe.
+// Die Daten gehören der App und stehen in ihrem Backup (R-9.2): die Bean ändert nur den Inhalt von usage() und hidden() und meldet change, die App speichert.
+// Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
+//   createEmojibar(element, { defaults, usage, hidden, textview, label }) – macht das leere element zur Leiste, je Leiste ein Exemplar
+//     defaults (Pflicht, Smileys in Standardreihenfolge) · usage (Pflicht, Funktion → Objekt { Smiley: Anzahl } der App) · hidden (Pflicht, Funktion → Liste der
+//     entfernten Smileys der App) · textview (AD-Bean textview, in die ein Tipp einfügt; null = nur select) · label (Name für VoiceOver)
+//   b.items (nur lesen: Smileys in der gezeigten Reihenfolge) · b.count(before, after) – Zähler nach einer Textänderung anpassen; ein wieder benutzter
+//     entfernter Smiley gehört wieder dazu. Zeichnet nicht neu, sonst sprängen die Smileys unter dem Finger · b.refresh() – neu zeichnen, die Lage bleibt
+//   b.on('select', ({ symbol }) => …) – angetippt, nach dem Einfügen · b.on('change', ({ reason }) => …) – 'remove' oder 'reset', die App speichert → abmelden
+// CSS: .ad-emojibar steht am Element; Form und Maße wie jede einzeilige Leiste mit Kapsel (.emoji-row.strip, z. B. Wetter).
+function createEmojibar(element, { defaults, usage, hidden, textview = null, label = 'Smileys' } = {}) {
+  const listeners = { select: new Set(), change: new Set() };
+  const emit = (name, info) => listeners[name].forEach(fn => { try { fn(info); } catch (e) { console.error(e); } });
+  let items = [];
+  // nach Häufigkeit, noch nie benutzte dahinter in Standardreihenfolge; entfernte fehlen
+  const ordered = () => {
+    const n = usage(), gone = new Set(hidden()), at = m => { const i = defaults.indexOf(m); return i < 0 ? 999 : i; };
+    return [...new Set([...Object.keys(n), ...defaults])].filter(m => !gone.has(m) && (defaults.includes(m) || n[m] > 0))
+      .sort((a, b) => (n[b] || 0) - (n[a] || 0) || at(a) - at(b));
+  };
+  const emojisIn = text => Array.from(graphemeSeg.segment(text || ''), s => s.segment).filter(s => /\p{Extended_Pictographic}/u.test(s));
+  const ask = (sourceItem, message, action) => presentation.present('popover', { message, buttons: [{ label: action, cls: 'danger', value: true }, { label: 'Abbrechen', value: false }] },
+    { sourceItem }).result.then(v => v === true);
+  const scroller = () => element.querySelector('.ad-segmentedcontrol-scroll');
+  function draw() {
+    const left = scroller()?.scrollLeft || 0;
+    items = ordered();
+    element.innerHTML = segmentedcontrol.html(items.map(m => `<button type="button" data-m="${esc(m)}">${esc(m)}</button>`).join(''), element.id ? { id: `${element.id}Strip` } : {})
+      + `<button type="button" class="reset" aria-label="Standard-Smileys wiederherstellen">${ic('rotate-ccw')}</button>`;
+    scroller().scrollLeft = left;
+    segmentedcontrol.refresh(element);
+    // R-3.5: Entfernen erst nach 1 s
+    element.querySelectorAll('[data-m]').forEach(b => {
+      const symbol = b.dataset.m, press = createLongpress(b, { minimumPressDuration: 1000 });
+      press.on('longpress', async () => {
+        if (!await ask(b, `${esc(symbol)} aus der Schnellauswahl entfernen?`, 'Entfernen')) return;
+        if (!hidden().includes(symbol)) hidden().push(symbol);
+        delete usage()[symbol];
+        emit('change', { reason: 'remove' });
+        draw();
+      });
+      press.on('tap', () => { textview?.insertSymbol(symbol); emit('select', { symbol }); });
+    });
+    element.querySelector('.reset').onclick = async e => {
+      if (!await ask(e.currentTarget, 'Standard-Smileys wiederherstellen und alle Zähler auf null setzen?', 'Zurücksetzen')) return;
+      const n = usage(); Object.keys(n).forEach(m => { delete n[m]; });
+      hidden().length = 0;
+      emit('change', { reason: 'reset' });
+      draw();
+    };
+  }
+  const bean = {
+    get defaults() { return [...defaults]; }, get usage() { return usage; }, get hidden() { return hidden; },
+    get textview() { return textview; }, set textview(v) { textview = v || null; },
+    get label() { return label; }, set label(v) { label = v || 'Smileys'; element.setAttribute('aria-label', label); },
+    get items() { return [...items]; },
+    count(before, after) {
+      const n = usage(), diff = {};
+      emojisIn(after).forEach(m => { diff[m] = (diff[m] || 0) + 1; });
+      emojisIn(before).forEach(m => { diff[m] = (diff[m] || 0) - 1; });
+      for (const [m, d] of Object.entries(diff)) {
+        if (!d) continue;
+        n[m] = Math.max(0, (n[m] || 0) + d);
+        if (!n[m]) delete n[m];
+        if (d > 0) { const gone = hidden(); for (let i = gone.length - 1; i >= 0; i--) if (gone[i] === m) gone.splice(i, 1); }
+      }
+    },
+    refresh() { draw(); },
+    on(name, fn) { const h = listeners[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
+  };
+  if (!(element instanceof Element) || !Array.isArray(defaults) || typeof usage !== 'function' || typeof hidden !== 'function') {
+    console.error('emojibar: element, defaults, usage oder hidden fehlt'); return bean; }
+  element.dataset.adBean = 'emojibar';
+  element.classList.add('ad-emojibar', 'emoji-row', 'strip');
+  element.setAttribute('role', 'group'); element.setAttribute('aria-label', label);
+  draw();
   return bean;
 }
 
@@ -2744,9 +2841,12 @@ function createRecentlydeleted(root, { data, list, field = 'recentlyDeleted', da
     },
     noticeHtml(id) {
       const x = find(id); if (!x) return '';
-      return `<div class="ad-recentlydeleted-notice" role="status"><span class="ad-recentlydeleted-noticeicon">${ic('trash')}</span>
-        <span class="ad-recentlydeleted-text"><b>${esc(nouns[2])} ist gelöscht.</b><br>Gelöscht am ${dateformatter.string(x.at, 'date')} – wird ${inDays(Math.max(1, left(x.at)))} endgültig gelöscht.</span>
-        <button type="button" class="ad-recentlydeleted-restore" data-restore="${esc(id)}">${ic('rotate-ccw')}Wiederherstellen</button></div>`;
+      // seit 5.19.0 (APD-149 Stufe 5): Hinweisleiste der AD-Bean notice; ‚Wiederherstellen‘ bindet der Hörer am Dokument (unten) über data-restore
+      const leiste = document.createElement('div');
+      leiste.className = 'ad-recentlydeleted-notice'; leiste.dataset.restore = id;
+      createNotice(leiste, { style: 'bar', icon: 'trash', message: `<b>${esc(nouns[2])} ist gelöscht.</b><br>Gelöscht am ${dateformatter.string(x.at, 'date')} – wird ${inDays(Math.max(1, left(x.at)))} endgültig gelöscht.`,
+        buttons: [{ label: 'Wiederherstellen', icon: 'rotate-ccw' }] });
+      return leiste.outerHTML;
     },
     // Einträge für Kontextmenü und Wischen (wie in einem Menü, mit shortTitle; act bekommt { sourceView } von swipeactions)
     actions(row) {
@@ -2773,8 +2873,9 @@ function createRecentlydeleted(root, { data, list, field = 'recentlyDeleted', da
   if (!(root instanceof Element)) { console.error('recentlydeleted: root fehlt'); return bean; }
   root.dataset.adBean = 'recentlydeleted';
   document.addEventListener('click', e => {
-    const b = e.target.closest?.('.ad-recentlydeleted-entry, .ad-recentlydeleted-back, .ad-recentlydeleted-restore'); if (!b) return;
-    if (b.classList.contains('ad-recentlydeleted-restore')) bean.restore(b.dataset.restore, 'notice');
+    const b = e.target.closest?.('.ad-recentlydeleted-entry, .ad-recentlydeleted-back, .ad-recentlydeleted-notice .ad-notice-buttons button'); if (!b) return;
+    const leiste = b.closest('.ad-recentlydeleted-notice');
+    if (leiste) bean.restore(leiste.dataset.restore, 'notice');
     else melde(b.classList.contains('ad-recentlydeleted-entry') ? 'open' : 'close');
   });
   if (expire()) setTimeout(() => melde('change'));
@@ -5638,6 +5739,7 @@ return Object.seal({
   get dateformatter() { return dateformatter; },
   get createDatepicker() { return createDatepicker; }, set createDatepicker(v) { createDatepicker = v; },
   get createDecimal() { return createDecimal; }, set createDecimal(v) { createDecimal = v; },
+  get createEmojibar() { return createEmojibar; }, set createEmojibar(v) { createEmojibar = v; },
   get createField() { return createField; }, set createField(v) { createField = v; },
   get createLongpress() { return createLongpress; }, set createLongpress(v) { createLongpress = v; },
   get createNavigationbar() { return createNavigationbar; }, set createNavigationbar(v) { createNavigationbar = v; },

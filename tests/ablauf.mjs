@@ -4120,7 +4120,7 @@ export async function checkErstFragen(p, { menues = [], zustaende = [], key, tra
 }
 
 // R-7.10 Zuletzt gelöscht (seit 4.71.0, RLB-126, Testfall-Liste AppDesign arbeit/0165 RLB-126 Muster.md, RLB-126/T-1 bis T-8 und T-15) – allgemein für jede App
-// mit der AD-Bean recentlydeleted (Selektoren der Bean: .ad-recentlydeleted-entry, -back, -count, -note, -left, -notice, -restore). Die App nennt:
+// mit der AD-Bean recentlydeleted (Selektoren der Bean: .ad-recentlydeleted-entry, -back, -count, -note, -left, -notice; im Hinweis Text und Schaltfläche der AD-Bean notice). Die App nennt:
 //   key: Speicher (localStorage) · list: Feld der zentralen Liste in den Daten (z. B. 'trips') · field: Feld ‚Zuletzt gelöscht‘ (Standard 'recentlyDeleted')
 //   ids: [a, b] – zwei Einträge der Liste, die sich löschen lassen (nicht gesperrt); b wird zuletzt gelöscht
 //   remove(id): löscht über die Bedienung der App (Standard: Kachel lange drücken → roter Menüpunkt) · rows: Kacheln der Liste (Standard '#side .side-row')
@@ -4194,7 +4194,7 @@ export async function checkRecentlyDeleted(p, { key, list, field = 'recentlyDele
       reihen: [...root.querySelectorAll('[data-id]')].filter(r => r.getClientRects().length).map(r => ({ id: r.dataset.id, rest: r.querySelector('.ad-recentlydeleted-left')?.textContent.trim() || '' })) }; });
   const oeffneListe = async () => { await p.click('.ad-recentlydeleted-entry'); await wait(p, 300); await still(); };
   const hinweis = () => p.evaluate(() => { const n = document.querySelector('.ad-recentlydeleted-notice'); if (!n || !n.getClientRects().length) return null;
-    return { text: n.querySelector('.ad-recentlydeleted-text')?.innerText.replace(/\s+/g, ' ').trim() || '', knopf: n.querySelector('.ad-recentlydeleted-restore')?.textContent.trim() || '' }; });
+    return { text: n.querySelector('.ad-notice-text')?.innerText.replace(/\s+/g, ' ').trim() || '', knopf: n.querySelector('.ad-notice-buttons button')?.textContent.trim() || '' }; });
   const zurueckDatieren = (id, tage) => p.evaluate(([k, f, id, n]) => { const d = JSON.parse(localStorage.getItem(k)), x = d[f].find(y => y.id === id);
     const t = new Date(x.at); t.setDate(t.getDate() - n); x.at = t.getTime(); localStorage.setItem(k, JSON.stringify(d)); }, [key, field, id, tage]);
   const [a, b] = ids;
@@ -4283,7 +4283,7 @@ export async function checkRecentlyDeleted(p, { key, list, field = 'recentlyDele
       await messe('RLB-126/T-4 Vorschau eines gelöschten');
       // RLB-126/T-5: Wiederherstellen aus dem Hinweis
       const geloescht = (d[field] || []).find(x => x.id === a)?.item, t5 = await p.evaluate(() => Date.now());
-      await p.click('.ad-recentlydeleted-restore'); await wait(p, 300); await still();
+      await p.click('.ad-recentlydeleted-notice .ad-notice-buttons button'); await wait(p, 300); await still();
       d = await daten();
       // Teil ‚Wiederherstellen und Abgleich‘ (APD-152): Felder und ihre Zeitpunkte wie beim Löschen, nur changedAt/changedOn neu (leere Zeitpunkt-Felder dürfen dazukommen)
       const zurueck = d[list].find(x => x.id === a), NEU = ['changedAt', 'changedOn'], leer = v => v && typeof v === 'object' && !Object.keys(v).length;

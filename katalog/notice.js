@@ -5,27 +5,37 @@
 'use strict';
 catalogBean({
   id: 'notice', name: 'Hinweis-Kasten', area: 'Fenster und Meldungen', icon: 'info', since: '4.70.0', section: '4, 7',
-  abstract: 'Kasten für ein Ergebnis oder eine Erinnerung im Fenster oder im Hinweisfenster: Text, darunter grau ein Detail, darunter Schaltflächen – alles mittig.',
-  create: 'AD.createNotice(element, { message, detail, buttons })',
+  abstract: 'Kasten für ein Ergebnis oder eine Erinnerung im Fenster oder im Hinweisfenster: Text, darunter grau ein Detail, darunter Schaltflächen – alles mittig. Oder als Leiste über dem Inhalt: Symbol, Text, Schaltfläche und x.',
+  create: 'AD.createNotice(element, { message, detail, buttons, style, icon, closable })',
   properties: [['message', "''", 'Text des Kastens (HTML); setzen baut den Kasten neu auf.'], ['detail', "''", 'Grauer Text darunter (HTML), leer = keiner.'],
-    ['buttons', '[]', 'Schaltflächen darunter, mittig – je { id, label, icon, primary }.']],
+    ['buttons', '[]', 'Schaltflächen darunter, mittig – je { id, label, icon, primary }.'],
+    ['style', "'box'", '‚box‘ = Kasten, alles mittig; ‚bar‘ = Leiste mit Symbol links, steht beim Rollen unter der Kopfzeile fest.'],
+    ['icon', "''", 'Symbol der Leiste, z. B. lock oder trash.'], ['closable', 'aus', 'Ein = x ‚Hinweis ausblenden‘ in der Leiste.']],
   readOnly: [],
   methods: [['remove()', 'Entfernt den Kasten.']],
-  events: [['action', 'Eine Schaltfläche wurde angetippt – { id }.']],
+  events: [['action', 'Eine Schaltfläche wurde angetippt – { id }.'], ['close', 'Das x der Leiste wurde angetippt; danach nimmt die Bean sie weg.']],
   rules: [['R-3.10', 'Hinweise mittig'], ['R-1.13', 'AD-Beans']],
-  history: [['4.70.0', 'Neu als AD-Bean (P-122/F-2, Nutzer 22.11.2026); Ergebnis und Backup-Erinnerung im Fenster und im Hinweisfenster.']],
-  howTo: 'Einen Fall antippen – der Kasten zeigt ihn. ‚Mit Schaltfläche‘: antippen meldet action.',
+  history: [['5.19.0', 'Hinweisleiste: style, icon, closable und close (APD-149 Stufe 5).'],
+    ['4.70.0', 'Neu als AD-Bean (P-122/F-2, Nutzer 22.11.2026); Ergebnis und Backup-Erinnerung im Fenster und im Hinweisfenster.']],
+  howTo: 'Einen Fall antippen – der Kasten zeigt ihn. ‚Mit Schaltfläche‘: antippen meldet action. ‚Als Leiste mit x‘: das x meldet close und nimmt die Leiste weg.',
   demo(el, log) {
-    el.innerHTML = `<div class="step" id="bkNotice"></div><div class="ilist">${[['nur', 'Nur Text'], ['detail', 'Mit Detail'], ['knopf', 'Mit Schaltfläche']]
+    el.innerHTML = `<div class="step" id="bkNotice"></div><div class="ilist">${[['nur', 'Nur Text'], ['detail', 'Mit Detail'], ['knopf', 'Mit Schaltfläche'], ['leiste', 'Als Leiste'], ['leisteX', 'Als Leiste mit x']]
       .map(([k, t]) => `<button type="button" class="irow" data-n="${k}"><span class="t"><b>${t}</b></span>${AD.ic('chevron-right')}</button>`).join('')}</div>`;
-    const n = AD.createNotice(el.querySelector('#bkNotice'), { message: '✅ Teilen-Menü abgeschlossen.' });
+    const box = el.querySelector('#bkNotice'), liste = el.querySelector('.ilist'), n = AD.createNotice(box, { message: '✅ Teilen-Menü abgeschlossen.' });
+    const leiste = closable => { n.style = 'bar'; n.icon = 'lock'; n.closable = closable; n.detail = '';
+      n.message = '<b>Dieser Eintrag ist gesperrt.</b><br>Er lässt sich lesen, aber nicht ändern oder löschen.'; n.buttons = [{ id: 'bkUnlock', label: 'Entsperren', icon: 'lock-open' }]; };
     const faelle = {
       nur: () => { n.buttons = []; n.detail = ''; n.message = '✅ Teilen-Menü abgeschlossen.'; },
       detail: () => { n.buttons = []; n.message = '<strong>💾 Denk daran, auch ein Backup zu erstellen.</strong>'; n.detail = 'Letztes Backup erstellt am 19.11.2026.'; },
       knopf: () => { n.message = '<strong>💾 Denk daran, auch ein Backup zu erstellen.</strong>'; n.detail = 'Letztes Backup erstellt am 19.11.2026.';
         n.buttons = [{ id: 'bkNow', label: 'Backup erstellen', icon: 'save', primary: true }]; },
+      leiste: () => leiste(false), leisteX: () => leiste(true),
     };
-    el.querySelectorAll('[data-n]').forEach(b => b.onclick = () => faelle[b.dataset.n]());
-    return n.on('action', ({ id }) => log(`action – ${id}`));
+    el.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { const bar = b.dataset.n.startsWith('leiste');
+      if (!box.isConnected) liste.before(box);   // nach dem x ist die Leiste weg
+      box.classList.toggle('step', !bar); if (!bar) n.style = 'box';
+      faelle[b.dataset.n](); });
+    const ab = [n.on('action', ({ id }) => log(`action – ${id}`)), n.on('close', () => log('close'))];
+    return () => ab.forEach(f => f());
   },
 });

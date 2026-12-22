@@ -12,6 +12,7 @@
   "createCommands",
   "createDatepicker",
   "createDecimal",
+  "createEmojibar",
   "createField",
   "createLongpress",
   "createNavigationbar",
