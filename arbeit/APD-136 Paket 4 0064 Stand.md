@@ -23,3 +23,10 @@ In der Wegwerfkopie (Arbeitsstand über Fassung 5.16.1):
 - **Voller Prüflauf, Chromium:** 1 Lauf rot, `bean-katalog` mit APD-149/S-41 (`quicklook`). Dieselben 6 Meldungen kommen auch mit der Basis `vorbereitung-5.17.0`, Ursache in `arbeit/APD-149 Stufe 5 0064 Stand.md`. `offline-regeln`, `backup-regeln` und `kontextmenue-regeln` grün.
 - **Voller Prüflauf, WebKit:** 1 Lauf rot, `bean-katalog` mit denselben 6 Meldungen zu APD-149/S-41, auch allein wiederholt. Sonst alles grün. Die Basis `vorbereitung-5.17.0` ist dazu nur in Chromium gegengeprüft; die Ursache liegt in der Prüfung selbst und gilt für beide Browser.
 - In beiden Browsern nennt `bean-katalog` außerdem R-3.1 für den Link ‚Link in einem neuen Fenster‘ in der Vorführung von `quicklook` (159×15 px). In Chromium steht die Meldung auch mit der Basis; `katalog/quicklook.js` ist auf diesem Zweig unverändert.
+
+## Nach dem Zusammenführen mit Stufe 5 (22.12.2026)
+
+- Enthält jetzt `emojibar`, `bau-0063-stufe4` und die Vorbereitungs-Zweige 5.17.0 und 3.74.0. Konflikte in `v5/ui.js`, `tests/katalog.mjs`, `tests/schnittstelle.mjs` und `katalog/index.html` von Hand gelöst. `backupFileOf` steht weiter bei `createBackup` und nimmt den Dateinamen aus `dateformatter` (`fileTime`), wie in Sitzung 0063.
+- In der Wegwerfkopie grün: `bean-katalog` nur für `emojibar`, `pathmonitor`, `expansiontooltip`, `largecontentviewer`, `backup` und `notice` in Chromium und WebKit; `schnittstelle-regeln` und `version-regeln`.
+- `doku-regeln` ist grün, sobald in der Kopie auch die fünf Listenzeilen aus Sitzung 0063 stehen (`field`, `decimal`, `datepicker`, `dateformatter`, `textview`, Wortlaut aus deren Vorlagen). Auf dem Zweig fehlen sie.
+- **Voller Prüflauf für beide Zweige:** Chromium läuft, danach WebKit.
