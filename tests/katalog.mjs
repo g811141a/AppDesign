@@ -32,6 +32,12 @@
 //        Dunkel übersteuern, genau eine Klasse an <html>, change im Protokoll · APD-135/T-35 Menüpunkt ‚Darstellung‘ (Wert grau rechts, Untermenü mit Häkchen, Schalter
 //        ‚Glas‘ im Mehr-Menü der Seitenleiste, iPad quer; checkGlas) · APD-135/T-36 Seite ohne App und ohne storage (iPad quer) · APD-135/T-38 bis T-41 checkKapsel an Kapsel, Kapsel die passt und Zeile, mit
 //        ‚Bewegung reduzieren‘, Markierung ::before innen · Gegenproben APD-135/T-42 glas und pfeil (beans: nur diese Bean, iPad quer).
+//   APD-149/S-44 bis S-47 (seit 5.18.0, APD-149 Stufe 3): AD-Bean navigationbar an der echten Kopfzeile des Katalogs, vier Ansichten – S-44 der Titel ist Text ·
+//        S-45 Zurück nur im iPhone-Aufbau, panel-left nur am iPad ohne Seitenleiste, auch nach dem Drehen · S-46 Symbol mit Namen vor dem Titel · S-47 zehnmal neu
+//        aufgebaut: jede Schaltfläche einmal, die vorigen sind abgemeldet, ein Menü. Gegenproben titelhtml (S-44) und abmelden (S-47).
+//   APD-149/S-57, APD-149/S-58 (seit 5.18.0, APD-149 Stufe 3): AD-Bean splitview, vier Ansichten – S-57 isCollapsed, topColumn, displayMode und opened passen zum
+//        Bild nach Öffnen, Zurück, Ausblenden, Drehen und Wechsel des Aufbaus · S-58 iPhone: Öffnen, Zurück und Zurückwischen melden je einmal willShow und
+//        willHide, abgebrochenes Wischen nichts. Gegenprobe wischabbruch (S-58, iPhone hoch).
 //   APD-149/S-35 bis APD-149/S-43 (seit 5.17.0, APD-149 Stufe 2; Vorlage arbeit/APD-149 Stufe 2 0057 Entscheidungsvorlage.md): AD-Bean quicklook unter ‚Ausprobieren‘ (Zeilen
 //        #bkQuHoch und #bkQuQuer), iPad quer und iPhone hoch, Teilen (navigator.share) und print() nachgebildet – APD-149/S-35 Vorschau hell und dunkel immer hell, Titel, Dateiname,
 //        Kapsel, volle Breite, wischbar · APD-149/S-36 (auch iPhone quer) ganz nach rechts gewischt endet der Inhalt vor der Aussparung (R-1.7) · APD-149/S-37 gesichert,
@@ -117,6 +123,14 @@ export const GEGENPROBEN_KATALOG = {
     zeichen: /APD-149\/S-71 decimal: APD-142\/T-41 / },
   rollenVergessen: { was: 'APD-149/S-83: appendLine rollt nicht zur neuen Zeile', beans: ['textview'], ersetze: [['if (d > 0) c.scrollTop += d;', '']],
     zeichen: /APD-149\/S-83 textview: neue letzte Zeile im Fenster ist zu sehen/ },
+  // seit 5.18.0 (APD-149 Stufe 3, AD-Bean navigationbar): der Titel wird nicht maskiert bzw. die Schaltflächen des vorigen Aufbaus bleiben angemeldet
+  titelhtml: { was: 'APD-149/S-44: navigationbar setzt den Titel als HTML ein', beans: ['navigationbar'], ersetze: [["symbol(bean.titleSymbol)}${esc(bean.title ?? '')}</span>", "symbol(bean.titleSymbol)}${bean.title ?? ''}</span>"]],
+    zeichen: /APD-149\/S-44 navigationbar: Titel mit HTML/ },
+  abmelden: { was: 'APD-149/S-47: navigationbar meldet die Schaltflächen des vorigen Aufbaus nicht ab', beans: ['navigationbar'], ersetze: [['      toolbarOff?.(); toolbarOff = null;\n', '']],
+    zeichen: /APD-149\/S-47 navigationbar: nach zehnmal neu aufbauen/ },
+  // seit 5.18.0 (APD-149/S-58, AD-Bean splitview): auch ein abgebrochenes Zurückwischen meldet willShow
+  wischabbruch: { was: 'APD-149/S-58: splitview meldet auch beim abgebrochenen Wischen', beans: ['splitview'], ansicht: 'iPhone hoch', ersetze: [["    else navFahre('phone', p, 1, z.w, () => navApp.back.below(false));", "    else { navApp.sidebar.announce(true); navFahre('phone', p, 1, z.w, () => navApp.back.below(false)); }"]],
+    zeichen: /APD-149\/S-58 splitview: abgebrochenes Wischen/ },
   // seit 5.18.0 (APD-136 Paket 2)
   kreuzAus: { was: 'APD-136/Y-25: field beachtet clearButtonMode nicht', beans: ['field'], ersetze: [["const an = mode !== 'never' && f?.matches?.(FX)", 'const an = f?.matches?.(FX)']],
     zeichen: /APD-136\/Y-25 field: clearButtonMode never/ },
@@ -226,6 +240,97 @@ async function searchfieldAusprobieren(t, p) {
   E('Listen-Form: ⓧ zeigt alle Kacheln', (await lage()).kacheln, 3);
   await p.click('#bklsclose'); await p.waitForTimeout(200);
   E('Listen-Form: x schließt die Suchzeile', (await lage()).liste, false);
+}
+
+// APD-149/S-44 bis APD-149/S-47 (seit 5.18.0): AD-Bean navigationbar – die echte Kopfzeile des Katalogs (bar) und ihre Vorführung (katalog/navigationbar.js: #bkNb…)
+// APD-149/S-57, APD-149/S-58 (seit 5.18.0): AD-Bean splitview – der Katalog selbst ist das Beispiel; am Ende steht die Seite wieder wie vorher
+async function splitviewAusprobieren(t, p, ansicht) {
+  const phone = ansicht.startsWith('iPhone'), fertig = bedingung => warteBis(p, `${NAV_FERTIG} && ${bedingung}`, { max: 5000 });
+  const E = (nr, was, ist, soll, regel) => t.ist(`APD-149/${nr} splitview: ${was}`, ist, soll, regel);
+  // Zustand der Bean und was wirklich zu sehen ist (Liste, Inhalt)
+  const stand = () => p.evaluate(() => { const s = AD.splitview, da = e => !!e && !e.hidden && e.getClientRects().length > 0;
+    return [s.isCollapsed, s.topColumn, s.displayMode, s.opened, da(document.getElementById('side')), !!document.querySelector('#app > .rolle')].join(' · '); });
+  const breite = await p.evaluate(() => { const r = side.hidden ? null : side.getBoundingClientRect().width; return r === null || Math.abs(r - AD.splitview.primaryColumnWidth) <= 0.5; });
+  E('S-57', 'primaryColumnWidth ist die Breite der Seitenleiste', breite, true, 'R-7.1');
+  await p.evaluate(() => { window.__sv = []; for (const n of ['willShow', 'willHide', 'collapse']) AD.splitview.on(n, e => window.__sv.push(`${n} ${e.column ?? e.isCollapsed}`)); });
+  const meldungen = () => p.evaluate(() => { const m = window.__sv.join(', '); window.__sv.length = 0; return m; });
+  if (phone) {
+    E('S-57', 'iPhone, Eintrag offen', await stand(), 'true · secondary · twoBesideSecondary · true · false · true', 'R-7.5');
+    const wischen = async (weg, zeit) => { const k = await p.evaluate(() => { const r = document.querySelector('.bk-kopf p').getBoundingClientRect(); return [r.left + 20, r.top + r.height / 2]; });
+      await p.mouse.move(...k); await p.mouse.down();
+      for (let i = 1; i <= 10; i++) { await p.mouse.move(k[0] + weg * i / 10, k[1]); await p.waitForTimeout(zeit); }
+      await p.waitForTimeout(150); await p.mouse.up(); };
+    await t.schritt(p, 'splitview: Wischen abbrechen', async () => { await wischen(70, 20); await fertig("AD.splitview.topColumn === 'secondary'"); });
+    E('S-58', 'abgebrochenes Wischen meldet nichts, der Eintrag bleibt', [await meldungen(), await stand()], ['', 'true · secondary · twoBesideSecondary · true · false · true'], 'R-7.5');
+    await t.schritt(p, 'splitview: zurückwischen', async () => { await wischen(await p.evaluate(() => innerWidth * 0.7), 20); await fertig("AD.splitview.topColumn === 'primary'"); });
+    E('S-58', 'Zurückwischen meldet je einmal', [await meldungen(), await stand()], ['willHide secondary, willShow primary', 'true · primary · twoBesideSecondary · true · true · false'], 'R-7.5');
+    const oeffnen = () => t.schritt(p, 'splitview: öffnen', async () => { await p.click('#side [data-bean="splitview"]'); await fertig("AD.splitview.topColumn === 'secondary'"); });
+    await oeffnen();
+    E('S-58', 'Öffnen meldet je einmal', [await meldungen(), await stand()], ['willHide primary, willShow secondary', 'true · secondary · twoBesideSecondary · true · false · true'], 'R-7.5');
+    await t.schritt(p, 'splitview: Zurück', async () => { await p.click('#back'); await fertig("AD.splitview.topColumn === 'primary'"); });
+    E('S-58', 'Zurück meldet je einmal', await meldungen(), 'willHide secondary, willShow primary', 'R-7.5');
+    await oeffnen();
+    return;
+  }
+  const neben = 'false · secondary · twoBesideSecondary · true · true · true', ohne = 'false · secondary · secondaryOnly · true · false · true', vp = p.viewportSize();
+  E('S-57', 'iPad mit Seitenleiste', await stand(), neben, 'R-7.1');
+  await t.schritt(p, 'splitview: Seitenleiste aus', async () => { await p.click('#bkSv'); await fertig('side.hidden'); });
+  E('S-57', 'ausgeblendet', [await stand(), await meldungen()], [ohne, 'willHide primary'], 'R-7.1');
+  await t.schritt(p, 'splitview: drehen', () => festNachResize(p, { width: vp.height, height: vp.width }));
+  E('S-57', 'nach dem Drehen weiter ausgeblendet', [await stand(), await meldungen()], [ohne, ''], 'R-8.1');
+  await t.schritt(p, 'splitview: iPhone-Aufbau', () => festNachResize(p, { width: 402, height: 874 }));
+  E('S-57', 'iPhone-Aufbau mit dem Eintrag', [await stand(), await meldungen()], ['true · secondary · secondaryOnly · true · false · true', 'collapse true'], 'R-8.1');
+  await t.schritt(p, 'splitview: iPad-Aufbau', () => festNachResize(p, vp));
+  E('S-57', 'wieder iPad-Aufbau', [await stand(), await meldungen()], [ohne, 'collapse false'], 'R-8.1');
+  await t.schritt(p, 'splitview: Seitenleiste ein', async () => { await p.click('#bar [data-side-toggle]'); await fertig('!side.hidden'); });
+  E('S-57', 'eingeblendet', [await stand(), await meldungen()], [neben, 'willShow primary'], 'R-7.1');
+}
+
+async function navigationbarAusprobieren(t, p, ansicht) {
+  const phone = ansicht.startsWith('iPhone');
+  const E = (nr, was, ist, soll, regel) => t.ist(`APD-149/${nr} navigationbar: ${was}`, ist, soll, regel);
+  const neu = () => { bar.element.outerHTML = bar.html(); bar.refresh(); };
+  // S-44: der Titel ist Text – die Bean maskiert ihn
+  await p.evaluate(`bar.title = '<b>Fett</b> & Co'; (${neu})()`);
+  E('S-44', 'Titel mit HTML erscheint wörtlich', await p.evaluate(() => { const e = document.querySelector('#bar .ad-navigationbar-title'); return [e.textContent, e.children.length]; }), ['<b>Fett</b> & Co', 0], 'R-2.2');
+  // S-45: Zurück nur im iPhone-Aufbau, panel-left nur am iPad ohne Seitenleiste – auch nach dem Drehen und nach dem Wechsel in den iPhone-Aufbau
+  const links = () => p.evaluate(() => [...document.querySelectorAll('#bar .ad-navigationbar-leading button')].filter(b => b.getClientRects().length).map(b => b.getAttribute('aria-label')));
+  if (phone) E('S-45', 'links Zurück mit dem Namen aus backTitle', await links(), ['AD-Beans'], 'R-2.2');
+  else {
+    E('S-45', 'mit Seitenleiste links nichts', await links(), [], 'R-7.5');
+    await t.schritt(p, 'navigationbar: Seitenleiste ausblenden', async () => { await p.click('#sideHide'); await warteBis(p, `${NAV_FERTIG} && side.hidden`, { max: 5000 }); });
+    E('S-45', 'ohne Seitenleiste panel-left', await links(), ['Seitenleiste einblenden'], 'R-7.5');
+    const vp = p.viewportSize();
+    await t.schritt(p, 'navigationbar: drehen', () => festNachResize(p, { width: vp.height, height: vp.width }));
+    E('S-45', 'nach dem Drehen panel-left', await links(), ['Seitenleiste einblenden'], 'R-8.1');
+    await t.schritt(p, 'navigationbar: iPhone-Aufbau', () => festNachResize(p, { width: 402, height: 874 }));
+    E('S-45', 'im iPhone-Aufbau Zurück', await links(), ['AD-Beans'], 'R-8.1');
+    await t.schritt(p, 'navigationbar: zurück zum iPad-Aufbau', () => festNachResize(p, vp));
+    await t.schritt(p, 'navigationbar: Seitenleiste einblenden', async () => { await p.click('#bar [data-side-toggle]'); await warteBis(p, `${NAV_FERTIG} && !side.hidden`, { max: 5000 }); });
+    E('S-45', 'eingeblendet – panel-left ist weg', await links(), [], 'R-7.5');
+  }
+  // S-46: Symbol mit Namen vor dem Titel, danach wieder weg
+  const lk = () => p.evaluate(() => { const s = document.querySelector('#bar .ad-navigationbar-symbol'), t = document.querySelector('#bar .ad-navigationbar-title');
+    return s ? [s.getAttribute('role'), s.getAttribute('aria-label'), t.firstChild === s, s.querySelector('svg').getClientRects().length] : null; });
+  await t.schritt(p, 'navigationbar: Schloss an', () => p.click('#bkNbSchloss'));
+  E('S-46', 'Schloss vor dem Titel mit Namen ‚Gesperrt‘', await lk(), ['img', 'Gesperrt', true, 1], 'R-1.8');
+  await t.schritt(p, 'navigationbar: Schloss aus', () => p.click('#bkNbSchloss'));
+  E('S-46', 'Schloss wieder weg', await lk(), null, 'R-1.8');
+  // S-47: zehnmal neu aufbauen – jede Schaltfläche einmal, nur die letzte Kopfzeile ist angemeldet, Mehr öffnet ein Menü
+  await t.schritt(p, 'navigationbar: Schaltflächen an', () => p.click('#bkNbKnoepfe'));
+  const offen = await p.evaluate(`(() => { const c = bar.commands, alt = c.toolbar; let n = 0; bar.refresh();
+    c.toolbar = (...a) => { n++; const off = alt.apply(c, a); return () => { n--; off(); }; };
+    for (let i = 0; i < 10; i++) (${neu})(); c.toolbar = alt; return [n, document.querySelectorAll('#bar [data-command]').length]; })()`);
+  E('S-47', 'nach zehnmal neu aufbauen – angemeldete Kopfzeilen und Schaltflächen', offen, [1, 2], 'R-1.13');
+  await t.schritt(p, 'navigationbar: Mehr antippen', async () => { await p.click('#bkNbMore'); await p.waitForTimeout(400); });
+  E('S-47', 'Mehr öffnet ein Menü', await p.locator('.menu').count(), 1, 'R-3.3');
+  await p.keyboard.press('Escape'); await allClosed(p);
+  // Suchzeile in der Kopfzeile, x blendet sie aus
+  await t.schritt(p, 'navigationbar: Suchzeile an', () => p.click('#bkNbSuche'));
+  E('S-47', 'Suchzeile als zweite Zeile der Kopfzeile', await p.evaluate(() => { const s = document.querySelector('#bar .ad-searchfield')?.getBoundingClientRect(), k = document.querySelector('#bar .ad-navigationbar-title').getBoundingClientRect(); return !!s && s.top >= k.bottom; }), true, 'R-2.3');
+  await t.schritt(p, 'navigationbar: Suche beenden', async () => { await p.click('#nbsclose'); await p.waitForTimeout(200); });
+  E('S-47', 'x blendet die Suchzeile aus', await p.locator('#bar .ad-searchfield').count(), 0, 'R-2.3');
+  await t.schritt(p, 'navigationbar: Schaltflächen aus', () => p.click('#bkNbKnoepfe'));
 }
 
 // APD-142/T-1 (seit 5.10.0): ‚Ausprobieren‘ der AD-Bean scrollanchor (katalog/scrollanchor.js: Liste #bkSaListe, Schaltflächen #bkSa…)
@@ -395,7 +500,7 @@ async function appearanceOhneStorage(t, b, ansicht, out, route) {
 <div class="fab" id="fab" hidden><button type="button" id="toTop" aria-label="Nach oben"></button><button type="button" id="toEnd" aria-label="Ans Ende"></button></div>
 <dialog id="dlg"></dialog><dialog id="msg"></dialog>
 <script src="${new URL(`${V}/ui.js`, ORDNER).href}"></script>
-<script>document.getElementById('mehr').onclick = e => AD.openMenu(e.currentTarget, [AD.appearance.menuItem()]); AD.appearance.refresh();</script></body></html>`);
+<script>document.getElementById('mehr').onclick = e => AD.presentation.present('menu', [AD.appearance.menuItem()], { sourceItem: e.currentTarget }); AD.appearance.refresh();</script></body></html>`);
   const p = await t.seite(b, ansicht, { colorScheme: 'dark' });
   try {
     if (route) await route(p);
@@ -1070,7 +1175,7 @@ export async function katalog(pw, { out, teil = '' } = {}) {
     return text; })();
   const ver = readFileSync(new URL(`${V}/ui.js`, ORDNER), 'utf8').match(/const AD_VERSION = '([\d.]+)'/)?.[1];
   const b = await t.browser();
-  for (const ansicht of gp ? ['iPad quer'] : ['iPad quer', 'iPad hoch', 'iPhone hoch', 'iPhone quer']) {
+  for (const ansicht of gp ? [gp.ansicht || 'iPad quer'] : ['iPad quer', 'iPad hoch', 'iPhone hoch', 'iPhone quer']) {
     const phone = ansicht.startsWith('iPhone');
     const p = await t.seite(b, ansicht);
     if (ersetzt) await p.route(new RegExp(`/${V}/ui\\.js(\\?.*)?$`), r => r.fulfill({ body: ersetzt, contentType: 'text/javascript' }));
@@ -1093,10 +1198,10 @@ export async function katalog(pw, { out, teil = '' } = {}) {
     // Z-2: jede Bean öffnen
     for (const kennung of gp ? v.beans.filter(k => (gp.beans || ['highlight', 'longpress', 'liveregion']).includes(k)) : v.beans) {
       await t.schritt(p, `Bean ${kennung} öffnen`, async () => {
-        if (phone && !(await p.evaluate(() => side.classList.contains('page') && !side.hidden))) { await p.evaluate(() => AD.navPop()); await startlisteDa(p); }
+        if (phone && !(await p.evaluate(() => side.classList.contains('page') && !side.hidden))) { await p.evaluate(() => AD.splitview.show('primary')); await startlisteDa(p); }
         await p.click(`#side [data-bean="${kennung}"]`); await beanDa(p, kennung);
       });
-      const s = await p.evaluate(k => ({ titel: document.querySelector('#bar .nb-title, #bar .pnav-title')?.textContent || '', hash: location.hash,
+      const s = await p.evaluate(k => ({ titel: document.querySelector('#bar .ad-navigationbar-title')?.textContent || '', hash: location.hash,
         name: document.querySelector('.bk-kopf h1')?.textContent || '', probe: document.querySelector('#bkProbe')?.children.length || 0,
         code: document.querySelector('#bkCode')?.textContent.trim() || '',
         blau: document.querySelector('#side .current')?.dataset.bean || null }), kennung);
@@ -1170,6 +1275,8 @@ export async function katalog(pw, { out, teil = '' } = {}) {
         await quicklookAusprobieren(t, p, ansicht).catch(e => t.fehler('R-6.4', `APD-149/S-35 bis APD-149/S-43 quicklook: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
         for (let i = 0; i < 4 && await p.locator('#msg[open], #dlg[open], .menu, .pop').count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
       }
+      if (kennung === 'navigationbar') await navigationbarAusprobieren(t, p, ansicht).catch(e => t.fehler('R-2.1', `APD-149/S-44 bis APD-149/S-47 navigationbar: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+      if (kennung === 'splitview') await splitviewAusprobieren(t, p, ansicht).catch(e => t.fehler('R-7.5', `APD-149/S-57 bis APD-149/S-58 splitview: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
       if (kennung === 'searchfield') await searchfieldAusprobieren(t, p);
       if (kennung === 'scrollanchor') await scrollanchorAusprobieren(t, p);   // seit 5.10.0 (APD-142/T-1)
       // seit 5.11.0 (APD-142/T-21, T-22); bricht ein Schritt ab, bleibt es eine Meldung und die übrigen Beans werden noch geprüft
