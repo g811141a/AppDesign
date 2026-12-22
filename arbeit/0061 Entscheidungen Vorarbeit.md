@@ -79,3 +79,8 @@ Vorgelegt als Bilder vorher (b) und nachher (a), alle drei a):
 - **C, Vorschau gesperrter und gelöschter Reiselogbücher am iPad hoch neben der Seitenleiste (5.18.0):** Tabelle 960 px breit, seitlich wischen wie am iPhone (APD-149/S-67).
 
 **Freigegeben (Nutzer 22.12.2026, Sitzung AppDesign 0063, im Chat ‚Alles ok‘ auf die Frage nach Satz und Ort):** der Satz zu A für Designrichtlinie 4, ‚Hinweise mittig‘ (nicht 7): ‚Eine Hinweisleiste steht beim Rollen unter der Kopfzeile fest; ab der Textgröße AX1 rollt sie mit, sonst verdeckte sie den Inhalt.‘ **P-145 bestanden** (Sitzung AppDesign 0061, im Chat ‚Alles ok‘); 5.17.0 / 3.74.0 wird veröffentlicht.
+
+## 8. Import kennt ‚Bus‘ (Nutzer 22.12.2026, Sitzung AppDesign 0061, im Chat: ‚Ja, Bus auch im Import ergänzen‘)
+
+ReiseLogBuch-Import bekommt eine neue Version zusammen mit Reiselogbuch 3.77.0: Liste der Reisemittel in `PROMPT.md`, K-7 in `ERKENNTNISSE.md`, Selbsttest in `werkzeug/pruefen.mjs`. Vorbereitet von Sitzung 0063
+auf dem Zweig `vorbereitung-bus`.
