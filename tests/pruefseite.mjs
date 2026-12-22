@@ -102,7 +102,7 @@ messung: {
   hoererWindow: fall('Titel antippen', 'Hörer von ‚Titel antippen‘ am window statt am document (Safari schickt den Klick nicht)',
     // seit 5.15.0 auch der Hörer der Kachel ‚Backup‘ am window: seit 5.11.0 (APD-142/W-27) hat das document seinetwegen immer einen Klick-Hörer – das
     // Safari-Modell schickte den Klick auf den Titel dann trotz Hörer am window, die Gegenprobe blieb ohne Meldung grün
-    [["document.addEventListener('click', e => {\n  const start = titelTipp;", "window.addEventListener('click', e => {\n  const start = titelTipp;"],
+    [["document.addEventListener('click', e => {\n      const start = titelTipp;", "window.addEventListener('click', e => {\n      const start = titelTipp;"],
       ["document.addEventListener('click', e => { if (e.target.closest?.('#hintBackup'))", "window.addEventListener('click', e => { if (e.target.closest?.('#hintBackup'))"]], /R-2\.7 .*H-1/),
 },
 'schicht-oben': {

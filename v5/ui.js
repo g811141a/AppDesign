@@ -1123,6 +1123,59 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
     ['touchstart', 'wheel', 'mousedown'].forEach(t => window.addEventListener(t, () => { if (!dlg.open && !msg.open) holdTop = null; }, { passive: true, capture: true }));
   }
 
+  /* Titel antippen (R-2.7) */
+
+  // R-2.7 (seit 4.49.0, APD-62 / APD-38/T-43, Testfall-Liste arbeit/APD-62 Titel antippen Testfall-Liste und Wortlaut.md H-1 bis H-10): Titel
+  // antippen = nach oben – kurzes Antippen des Titels rollt den zugehörigen Bereich sanft ganz nach oben: Kopfzeile (15.3) den Inhalt,
+  // Seitenleiste (15.4) ihre Liste, Fenster-Kopfzeile (15.8) den Inhalt des Fensters. Ersatz für das Antippen der Statusleiste bei Apple,
+  // das in der Home-Bildschirm-App für eigene Rollbereiche nicht wirkt (Abweichung, Designrichtlinie 16). Schon oben: nichts. Ein Tipp oder
+  // Wischen während des Rollens hält es an; ‚Bewegung reduzieren‘: sofort oben (Inhalt blendet über wie bei ‚Nach oben‘, R-1.9). Kein Rollen
+  // nach langem Drücken (R-2.5) und während eines Seitenwechsels bzw. Zurückwischens (R-7.5). Der Titel bleibt Überschrift (R-1.8).
+  const TITEL_OBEN = [['.ad-navigationbar-title', () => bean.element || document.scrollingElement],
+    ['.side-head .ttl, .side-head > h2', t => t.closest('#side')?.querySelector('.side-list')],
+    ['.dlg-head h3', t => t.closest('dialog')?.querySelector('.dlg-body')]];
+  let titelTipp = null, titelRollt = null;
+  // Eigenes Rollen Bild für Bild statt scrollTo smooth: Chromium hält ein weiches Rollen unter Last nicht verlässlich an, WebKit gar nicht
+  // (bean.stop) – hier heißt Anhalten nur ‚kein weiteres Bild‘, in beiden Browsern gleich (H-6). Seit 4.57.0 (R-1.12, APD-127/B-5) mit der
+  // Feder aus Notizen über 0,5 s (bis 4.56.0 kubisch auslaufend in 0,3 bis 0,7 s je nach Weg).
+  function titelRoll(el) {
+    const y0 = el.scrollTop, t0 = performance.now(), dauer = GLEIT_AUF_MS, lauf = titelRollt = { el };
+    const f = jetzt => {
+      if (titelRollt !== lauf || !el.isConnected) return;
+      const k = Math.min(1, (jetzt - t0) / dauer);
+      el.scrollTop = y0 * (1 - gleitFeder(k));
+      if (k < 1) requestAnimationFrame(f); else titelRollt = null;
+    };
+    requestAnimationFrame(f);
+  }
+  const titelRollHalt = () => { titelRollt = null; };
+  // H-6: jeder Tipp bzw. jedes Wischen hält das Rollen an – und löst wie bei Apple sonst nichts aus (der Klick danach entfällt)
+  let titelHaltKlick = false;
+  function listenTitle() {
+    addEventListener('pointerdown', e => {
+      titelHaltKlick = !!titelRollt; titelRollHalt();
+      titelTipp = e.isPrimary && e.button <= 0 && e.target.closest?.(TITEL_OBEN.map(([s]) => s).join(', ')) ? performance.now() : null;
+    }, true);
+    addEventListener('wheel', titelRollHalt, { capture: true, passive: true });
+    addEventListener('click', e => { if (titelHaltKlick) { titelHaltKlick = false; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+    ['pointercancel', 'keydown'].forEach(t => addEventListener(t, () => { titelHaltKlick = false; }, true));   // gewischt bzw. Taste: kein Klick, der zu sperren wäre
+    // Seit 4.49.1 (APD-109, Usertest P-90, Messung tests/messungen/2026-11-02 iPad quer Titel antippen Messmodus.txt; Designrichtlinie 13): am
+    // document, nicht am window – Safari schickt den Klick auf den Titel (kein antippbares Element) nur, wenn er, ein Element darüber oder das
+    // document einen Hörer hat; am iPad kam er sonst nie an (Kopfzeile, Seitenleiste), am iPhone nur, weil die Kopfzeile tabindex hat (R-1.8).
+    document.addEventListener('click', e => {
+      const start = titelTipp; titelTipp = null;
+      if (!scrollsToTop) return;
+      if (start === null || performance.now() - start >= 600 || e.defaultPrevented) return;   // nur kurzes Antippen (R-2.5: lang = Blase)
+      if (navZug?.aktiv || blattZug?.aktiv || /(^|\s)(nav-|blatt-faehrt|blatt-zieht)/.test(document.documentElement.className)) return;
+      const treffer = TITEL_OBEN.find(([s]) => e.target.closest?.(s));
+      const el = treffer && treffer[1](e.target.closest(treffer[0]));
+      if (!el || el.scrollTop <= 0) return;   // H-4: schon oben
+      const los = weich => { if (weich) titelRoll(el); else el.scrollTo({ top: 0, behavior: 'instant' }); };
+      if (el === bean.element || el === document.scrollingElement) nachTastatur(() => rolleSpringt(los));
+      else los(!bewegungRuhig());
+    });
+  }
+
   /* Oberster Eintrag bleibt: Drehen, Fenstergröße, Seitenleiste (R-8.1) */
 
   // R-8.1 (seit 4.11.2): Beim Drehen (und jeder anderen Größenänderung) bleibt oben derselbe Eintrag stehen. Safari kennt
@@ -1457,7 +1510,7 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
     keepPlace,
     on(name, fn) { const l = listeners[name]; if (!l || typeof fn !== 'function') return () => {}; l.add(fn); return () => { l.delete(fn); }; },
     [SCROLLVIEW_PART]: {
-      onRoll, listenHold, listenButtons, listenTurn, updateFab, rolleSpringt, lockPage, unlockPage, holdAlign, restoreTop, KEEP_SEL, keepTurnedFrom, keepTurning,
+      onRoll, listenHold, listenTitle, listenButtons, listenTurn, updateFab, lockPage, unlockPage, holdAlign, restoreTop, KEEP_SEL, keepTurnedFrom, keepTurning,
       get textName() { return textName; }, get textPx() { return textPx(); },
     },
   };
@@ -1851,54 +1904,7 @@ function createExpansiontooltip(root, { items = TITLE_ITEMS } = {}) {
 }
 const expansiontooltip = createExpansiontooltip(document.body);
 
-// R-2.7 (seit 4.49.0, APD-62 / APD-38/T-43, Testfall-Liste arbeit/APD-62 Titel antippen Testfall-Liste und Wortlaut.md H-1 bis H-10): Titel
-// antippen = nach oben – kurzes Antippen des Titels rollt den zugehörigen Bereich sanft ganz nach oben: Kopfzeile (15.3) den Inhalt,
-// Seitenleiste (15.4) ihre Liste, Fenster-Kopfzeile (15.8) den Inhalt des Fensters. Ersatz für das Antippen der Statusleiste bei Apple,
-// das in der Home-Bildschirm-App für eigene Rollbereiche nicht wirkt (Abweichung, Designrichtlinie 16). Schon oben: nichts. Ein Tipp oder
-// Wischen während des Rollens hält es an; ‚Bewegung reduzieren‘: sofort oben (Inhalt blendet über wie bei ‚Nach oben‘, R-1.9). Kein Rollen
-// nach langem Drücken (R-2.5) und während eines Seitenwechsels bzw. Zurückwischens (R-7.5). Der Titel bleibt Überschrift (R-1.8).
-const TITEL_OBEN = [['.ad-navigationbar-title', () => scrollview.element || document.scrollingElement],
-  ['.side-head .ttl, .side-head > h2', t => t.closest('#side')?.querySelector('.side-list')],
-  ['.dlg-head h3', t => t.closest('dialog')?.querySelector('.dlg-body')]];
-let titelTipp = null, titelRollt = null;
-// Eigenes Rollen Bild für Bild statt scrollTo smooth: Chromium hält ein weiches Rollen unter Last nicht verlässlich an, WebKit gar nicht
-// (scrollview.stop) – hier heißt Anhalten nur ‚kein weiteres Bild‘, in beiden Browsern gleich (H-6). Seit 4.57.0 (R-1.12, APD-127/B-5) mit der
-// Feder aus Notizen über 0,5 s (bis 4.56.0 kubisch auslaufend in 0,3 bis 0,7 s je nach Weg).
-function titelRoll(el) {
-  const y0 = el.scrollTop, t0 = performance.now(), dauer = GLEIT_AUF_MS, lauf = titelRollt = { el };
-  const f = jetzt => {
-    if (titelRollt !== lauf || !el.isConnected) return;
-    const k = Math.min(1, (jetzt - t0) / dauer);
-    el.scrollTop = y0 * (1 - gleitFeder(k));
-    if (k < 1) requestAnimationFrame(f); else titelRollt = null;
-  };
-  requestAnimationFrame(f);
-}
-const titelRollHalt = () => { titelRollt = null; };
-// H-6: jeder Tipp bzw. jedes Wischen hält das Rollen an – und löst wie bei Apple sonst nichts aus (der Klick danach entfällt)
-let titelHaltKlick = false;
-addEventListener('pointerdown', e => {
-  titelHaltKlick = !!titelRollt; titelRollHalt();
-  titelTipp = e.isPrimary && e.button <= 0 && e.target.closest?.(TITEL_OBEN.map(([s]) => s).join(', ')) ? performance.now() : null;
-}, true);
-addEventListener('wheel', titelRollHalt, { capture: true, passive: true });
-addEventListener('click', e => { if (titelHaltKlick) { titelHaltKlick = false; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
-['pointercancel', 'keydown'].forEach(t => addEventListener(t, () => { titelHaltKlick = false; }, true));   // gewischt bzw. Taste: kein Klick, der zu sperren wäre
-// Seit 4.49.1 (APD-109, Usertest P-90, Messung tests/messungen/2026-11-02 iPad quer Titel antippen Messmodus.txt; Designrichtlinie 13): am
-// document, nicht am window – Safari schickt den Klick auf den Titel (kein antippbares Element) nur, wenn er, ein Element darüber oder das
-// document einen Hörer hat; am iPad kam er sonst nie an (Kopfzeile, Seitenleiste), am iPhone nur, weil die Kopfzeile tabindex hat (R-1.8).
-document.addEventListener('click', e => {
-  const start = titelTipp; titelTipp = null;
-  if (!scrollview.scrollsToTop) return;
-  if (start === null || performance.now() - start >= 600 || e.defaultPrevented) return;   // nur kurzes Antippen (R-2.5: lang = Blase)
-  if (navZug?.aktiv || blattZug?.aktiv || /(^|\s)(nav-|blatt-faehrt|blatt-zieht)/.test(document.documentElement.className)) return;
-  const treffer = TITEL_OBEN.find(([s]) => e.target.closest?.(s));
-  const el = treffer && treffer[1](e.target.closest(treffer[0]));
-  if (!el || el.scrollTop <= 0) return;   // H-4: schon oben
-  const los = weich => { if (weich) titelRoll(el); else el.scrollTo({ top: 0, behavior: 'instant' }); };
-  if (el === scrollview.element || el === document.scrollingElement) nachTastatur(() => scrollview[SCROLLVIEW_PART].rolleSpringt(los));
-  else los(!bewegungRuhig());
-});
+scrollview[SCROLLVIEW_PART].listenTitle();   // Titel antippen: Hörer an dieser Stelle der Reihe
 
 /* ---------- AD-Bean highlight: Rückmeldung beim Berühren und Klicksperre (seit 5.12.0, APD-135/B-3.3 Schritt 3, R-3.6, R-1.15, R-1.13) ---------- */
 

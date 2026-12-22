@@ -126,7 +126,7 @@ export const GEGENPROBEN_KATALOG = {
     zeichen: /APD-136\/Y-35 scrollview: scrollButtons aus/ },
   rollGriff: { was: 'APD-136/Y-35: scrollview beachtet fastScroll nicht', beans: ['scrollview'], ersetze: [['return fastScroll && !!e', 'return !!e']],
     zeichen: /APD-136\/Y-35 scrollview: fastScroll aus/ },
-  rollTitel: { was: 'APD-136/Y-35: scrollview beachtet scrollsToTop nicht', beans: ['scrollview'], ersetze: [['  if (!scrollview.scrollsToTop) return;\n', '']],
+  rollTitel: { was: 'APD-136/Y-35: scrollview beachtet scrollsToTop nicht', beans: ['scrollview'], ersetze: [['      if (!scrollsToTop) return;\n', '']],
     zeichen: /APD-136\/Y-35 scrollview: scrollsToTop aus/ },
   // seit 5.20.0 (APD-136/Y-43): Esc schließt die Großanzeige und löst dabei die gezeigte Schaltfläche aus
   grossanzeige: { was: 'APD-136/Y-43: Esc löst die gezeigte Schaltfläche aus (largecontentviewer)', beans: ['largecontentviewer'],
