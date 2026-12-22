@@ -9,6 +9,6 @@
 | c) AD-Bean `splitview`, APD-156 | gebaut, Einzelprüfungen grün in Chromium und WebKit |
 | APD-155 | gebaut (Entscheidung a, Nachricht von 0061 vom 22.12.2026), Einzelprüfungen grün in Chromium und WebKit |
 | Texte | `arbeit/APD-149 Stufe 3 0062 Textentwurf.md` |
-| voller Prüflauf in der Wegwerfkopie | offen |
+| voller Prüflauf, zusammengeführt mit `vorbereitung-5.18.0` und `vorbereitung-3.75.0` | Chromium 102 von 102 grün, WebKit 102 von 102 grün |
 
-**Bekannt rot, nicht aus diesem Bau:** `bean-katalog` APD-149/S-41 `quicklook` (zwei `@page`-Regeln, die zweite mit 20pt), schon rot mit dem Stand nach a). `doku-regeln` im echten Repo, bis Beanliste und Fassung nachgezogen sind.
+**Bekannt rot:** nichts. `bean-katalog` APD-149/S-41 `quicklook` und `doku-regeln` waren vor der Zusammenführung rot und sind seitdem grün.
