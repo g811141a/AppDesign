@@ -31,6 +31,7 @@
 | APD-136/X-3 | `ui.js` nutzt die alten Wege selbst: Abgleich, ‚Zuletzt gelöscht‘, Backup, Hinweisfenster. Sie müssen zuerst umgestellt werden. | `v5/ui.js` 1809, 1914, 2149, 2204, 2456, 2501 |
 | APD-136/X-4 | Die 7 Bausteine für `field` prüft die Prüfseite schon einzeln, Teil `felder`. Der Umzug ändert also nichts Sichtbares und ist gut abgesichert. | `tests/pruefseite.mjs` |
 | APD-136/X-5 | Seite still, Oberster Eintrag und Textgröße hängen im Kreis aneinander. Sie müssen zusammen umziehen, das empfahl auch der Befund U. | Zerlegung von `ui.js` · Befund U, U-35 Schritt 8 |
+| APD-136/X-7 | **Der Bean-Katalog nutzt selbst kaum Beans:** nur `appearance` und `storage`. Mehr-Menü, Kopfzeile, Seitenleiste und Liste sind von Hand gebaut. 5 Katalogdateien führen noch alte Wege vor (`backup`, `longpress`, `recentlydeleted`, `sourcehighlight`, `swipeactions`). | `katalog/index.html` 132–244, `katalog/*.js` |
 | APD-136/X-6 | Der Bean-Katalog zeigt `field` und `decimal` schon als geplant. | `katalog/index.html` 123–126 |
 
 **So macht es Apple** (Namen der neuen Beans danach)
@@ -67,7 +68,18 @@ Das ersetzt Frage 4 der Vorlage APD-142.
 
 **Warum a:** Paket 3 hat das höchste Risiko, weil es Drehen und Rollen betrifft. Es ist aber auch der Teil, den jede App braucht. Paket 5 zeigt seine Fehler nur am Gerät, deshalb erst nach einem ruhigen Paket 3.
 
-**Paket 1 im Einzelnen:** Die Vorlage wird schon mit Stufe 2 umgestellt (Vorlage APD-142, Abschnitt 1). Dabei sollten nicht nur die Menüs, sondern auch Fenster, Sprechblase und Meldung über `presentation` laufen. Die Prüfung APD-142/T-40 sucht dann nach allen vier alten Namen. Mehraufwand etwa 20 min.
+**Paket 1 im Einzelnen:** Vorlage und Bean-Katalog baut schon die Sitzung 0060 um, auch mit Fenstern, Sprechblase und Meldung. Die Prüfung APD-142/T-40 sucht dann nach allen vier alten Namen. Mehraufwand etwa 20 min.
+
+**Vorlage und Bean-Katalog aus Beans (dein Auftrag vom 22.12.2026, ‚gleich umbauen‘):** Beide sollen selbst aus den Beans bestehen, die sie zeigen. Was mit den heutigen Beans geht, baut die Sitzung 0060 sofort auf dem Zweig `vorarbeit-prio1`. Veröffentlicht wird es erst nach deinem Ja:
+
+| Wann | Vorlage | Bean-Katalog |
+|---|---|---|
+| jetzt (0060) | Menüs, Fenster, Sprechblase und Meldung über `commands` und `presentation` | Mehr-Menü über `commands`, Liste mit `scrollanchor`, die 5 Katalogdateien ohne alte Wege |
+| mit Stufe 2 | Vorschau mit `quicklook` | – |
+| mit Stufe 3 | `navigationbar`, `splitview` | ebenso |
+| mit `field` und Paket 3 | Felder, Rollen | Rollen |
+
+Der Nutzen: Jede neue Bean wird an zwei echten Seiten erprobt, bevor eine App sie bekommt. Die Prüfung APD-142/T-40 liest dann auch `katalog/`.
 
 **Wortlaut:** jetzt keiner. Je Paket kommen neue Zeilen in die Liste der AD-Beans (15), mit Freigabe vor dem Bau.
 
@@ -77,6 +89,5 @@ Das ersetzt Frage 4 der Vorlage APD-142.
 |---|---|---|
 | 1 | Stufe 4: a) `field` in eigener Version davor, b) alles zusammen, c) ohne `field` und R-1.13 ändern? | **a** |
 | 2 | Pakete: a) 1 bis 4, Tastatur später, b) nur 1 und 2, c) alle fünf? | **a** |
-| 3 | Vorlage mit Stufe 2 ganz umstellen, auch Fenster, Sprechblase und Meldung? | **ja** |
 
 **Wirkung (0 Nr. 31):** Qualität: eine zweite App bekommt Rollen, Drehen und Felder fertig geprüft · Token: je Paket ein Hilfsagent, dafür entfällt der Sonderfall der alten Wege · Zeit: etwa +7 min je vollem Prüflauf und bis zu 3 volle Prüfläufe mehr (`field`, `scrollview`, kleine Beans).
