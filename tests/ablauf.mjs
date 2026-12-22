@@ -1079,7 +1079,9 @@ export async function checkMessung(p, { menu, search, secret = [], where = '' } 
   await p.setViewportSize(vp); await wait(p, 400);
   const z = await p.evaluate(() => AD.measurement.zeilen);
   for (const [re, was] of [[/! start$/, 'Start'], [new RegExp(`! focus ${input.replace('#', '')}$`), 'Fokus auf das Suchfeld'], [/! eingabe 1$/, 'Eingabe (Länge 1)'], [/! eingabe 3$/, 'Eingabe (Länge 3)'],
-    [/! tippen /, 'Tippen'], [/! resize$/, 'Größenänderung'], [/ quer( |$)/, 'Lage quer'], [/! neuaufbau /, 'Neuaufbau']])
+    [/! tippen /, 'Tippen'], [/! resize$/, 'Größenänderung'], [/ quer( |$)/, 'Lage quer'], [/! neuaufbau /, 'Neuaufbau'],
+    // APD-188/T-2 (seit 5.21.0): beim Öffnen die Lage von Menü, Schaltfläche und Leiste (links/oben/rechts/unten)
+    [/! menü (-?[\d.]+\/){3}-?[\d.]+ an \S+ (-?[\d.]+\/){3}-?[\d.]+ leiste (-?[\d.]+\/){3}-?[\d.]+$/, 'die Lage des Menüs (APD-188/T-2)']])
     if (!z.some(x => re.test(x))) E(`Datei ohne Zeile für ${was}`);
   const kopf = z[1].split(/\s+/);
   for (const k of ['t', 'sy', 'inh', 'sh', 'ih', 'vh', 'vt', 'vvtop', 'fokus', 'lage']) if (!kopf.includes(k)) E(`Spalte ‚${k}‘ fehlt (${z[1]})`);
@@ -3006,6 +3008,36 @@ export async function checkMehrKnopf(p, { sel, untermenue = null, where = '' } =
   return errors;
 }
 
+// APD-187/T-1 bis APD-187/T-3, APD-188/T-1 (seit 5.21.0, R-4.1): Lage des Menüs unter seiner Schaltfläche (sel). Getippt wird wie mit einem echten Finger – ohne Dauer,
+// 120 ms und 400 ms aufgelegt; bis 5.20.0 wuchs die Schaltfläche dabei (R-3.6) und das Menü rutschte bis 7 px, ohne Dauer war es nicht zu sehen.
+//   APD-187/T-1 in einer festen Leiste (bar) beginnt das Menü genau an ihrem Ende – kein Streifen, keine Überdeckung (±0,6 px) · APD-187/T-2 seine Lage hängt nicht davon ab, wie
+//   lange der Finger liegt · APD-187/T-3 ohne Leiste (bar: null) 8 px unter der Schaltfläche in Ruhegröße · APD-188/T-1 barEnd: Ende der Leiste wie auf dem Foto des
+//   Geräts (±1 px). Gemessen erst nach dem Ende der Bewegung. Gibt Fehler zurück.
+export async function checkMenuPosition(p, { sel, bar = null, barEnd = null, where = '' } = {}) {
+  const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-4.1 ${t}`), z = v => v.toFixed(1).replace('.', ',');
+  const still = `!document.getAnimations().some(a => a.playState === 'running' || a.pending) && !document.querySelector('.zu-geist, .highlighted, .highlight-fade')`;
+  const bis = async (bedingung, was) => { const m = await warteBis(p, bedingung, { was, max: 5000 }); if (m) E(`${sel}: ${m}`); return !m; };
+  const lagen = [];
+  for (const ms of [0, 120, 400]) {
+    if (!await bis(`!document.querySelector('.menu, .layer') && ${still}`, 'Menü zu')) return errors;
+    const vor = await p.evaluate(([sel, bar]) => { const b = document.querySelector(sel), l = b && bar ? b.closest(bar) : null, r = b?.getBoundingClientRect();
+      return b && { unten: r.bottom, leiste: l ? l.getBoundingClientRect().bottom : null }; }, [sel, bar]);
+    if (!vor || (bar && vor.leiste === null)) { E(`${sel} ${vor ? `steht nicht in ${bar}` : 'fehlt'}`); return errors; }
+    await finger(p, sel, ms ? [['warte', ms]] : [], { fangen: false });
+    if (!await bis(`!!document.querySelector('.menu:not(.submenu) .mi') && ${still}`, `Menü nach ${ms} ms offen`)) return errors;
+    const m = await p.evaluate(() => { const r = document.querySelector('.menu:not(.submenu)').getBoundingClientRect(); return { oben: r.top, links: r.left }; });
+    const soll = bar ? vor.leiste : vor.unten + 8, ab = m.oben - soll;
+    if (Math.abs(ab) > 0.6) E(`APD-187/T-${bar ? 1 : 3} ${sel}, Finger ${ms} ms: Menü beginnt bei ${z(m.oben)} statt ${z(soll)} px (${bar ? `Ende der Leiste, ${ab > 0 ? 'dazwischen blitzt die Seite durch' : 'überdeckt sie'}` : '8 px unter der Schaltfläche'})`);
+    if (barEnd !== null && ms === 0 && Math.abs(vor.leiste - barEnd) > 1) E(`APD-188/T-1 ${sel}: Leiste endet bei ${z(vor.leiste)} px, am Gerät bei ${z(barEnd)} px`);
+    lagen.push(m);
+    await p.keyboard.press('Escape');
+  }
+  await bis(`!document.querySelector('.menu, .layer') && ${still}`, 'Menü zu');
+  for (const [i, m] of lagen.entries()) if (Math.abs(m.oben - lagen[0].oben) > 0.6 || Math.abs(m.links - lagen[0].links) > 0.6)
+    E(`APD-187/T-2 ${sel}: mit dem Finger ${[0, 120, 400][i]} ms steht das Menü bei ${z(m.links)}/${z(m.oben)}, ohne Dauer bei ${z(lagen[0].links)}/${z(lagen[0].oben)} px`);
+  return errors;
+}
+
 // Seit 4.54.0 (APD-118, Usertest P-97/6, Testfall-Liste im BACKLOG unter APD-118, APD-118/X-1 bis X-8; Designrichtlinie 13 ‚Am
 // oberen Rand kein Klick‘): die Sperrschicht hinter Menü, Untermenü, Kontextmenü und Sprechblase schließt beim Loslassen (bis 20 px Weg) und
 // verschluckt den Klick danach. Im iPhone quer (Safari-Modell obenOhneKlick: am oberen Rand kein click) mit der Maus bzw. dem Finger der Prüfung:
@@ -4394,6 +4426,33 @@ export const GLEITEN_456 = { 'ui.js': [
   ["dlg.classList.toggle('runter', !offen); ", ''],
   ["dlg.classList.remove('gleitet', 'runter'), GLEIT_AUF_MS + 50)", "dlg.classList.remove('gleitet', 'runter'), 300)"]],
   'design.css': [[/$/, '\ndialog.gleitet, dialog.gleitet.runter { transition: top .25s ease; }\n@media (prefers-reduced-motion: reduce) { dialog.gleitet, dialog.gleitet.runter { transition: none; } }\n']] };
+// Gegenproben mit altem Verhalten (seit 5.21.0, RLB-135): setzt in der ui.js, die die App lädt – egal welche Fassung –, nur die genannten Stellen auf den alten
+// Stand zurück. Eine ganze alte ui.js passt nicht mehr zur App (Namen seit 5.0.0). Bis 5.20.0 nannten drei Prüfungen eine feste Fassung: Der Austausch griff nach
+// dem nächsten Heben nicht mehr, und die Gegenprobe war still grün. Darum hier: Fehlt eine Stelle oder lädt die Seite eine andere Datei, endet das Skript sofort mit
+// ‚Gegenprobe ungültig‘ und Rückgabewert 2 (1 = Gegenprobe rot, wie gewollt).
+//   feld-rollen  Stand vor 4.56.0 (APD-115): das Feld rollt in die Mitte, Safari setzt den Fokus beim Feldwechsel selbst
+//   feld-cursor  Stand vor 4.57.0 (APD-126): der Cursor bleibt an der angetippten Stelle, Textfelder werden beim Löschen nicht niedriger
+//   leeren       Stand vor 4.57.0 (APD-124): nach dem ⓧ gibt es kein Rückgängig
+export const OLD_PLACES = {
+  'feld-rollen': [['  else n = Math.max(r.bottom + dy - unten, r.bottom - jetzt);\n  return n;', '  return (r.top + r.bottom) / 2 + dy - Math.max(oben + r.height / 2, sichtbar / 2 - 24);'],
+    ['if (!kbOffen() || e.changedTouches?.length !== 1 || !tap || performance.now() - tap.t > 800) return;', 'return;']],
+  'feld-cursor': [['const ceEnde = f => { try { const n = f.value.length; if (f.selectionStart !== n || f.selectionEnd !== n) f.setSelectionRange(n, n); } catch {} };', 'const ceEnde = () => {};'],
+    ["ta.style.height = '0px';", "ta.style.height = 'auto';"]],
+  leeren: [["if (f.value === '') fxRueck = { feld: f, text };", '']],
+};
+export async function restoreOldPlaces(p, name, places = OLD_PLACES[name]) {
+  const { readFileSync } = await import('node:fs'), ungueltig = t => { console.log(`✗ Gegenprobe ungültig (${name}): ${t}`); process.exit(2); };
+  if (!places) ungueltig(`unbekannt – es gibt ${Object.keys(OLD_PLACES).join(', ')}`);
+  let ersetzt = false;
+  await p.route(/\/fassung\/\d+\.\d+\.\d+\/ui\.js(\?.*)?$/, r => {
+    const datei = decodeURIComponent(new URL(r.request().url()).pathname);
+    let text = readFileSync(datei, 'utf8');
+    for (const [neu, alt] of places) { if (text.split(neu).length !== 2) ungueltig(`Stelle fehlt in ${datei.split('/').slice(-2).join('/')}: ${neu.trim().slice(0, 80)}`); text = text.replace(neu, () => alt); }
+    ersetzt = true;
+    return r.fulfill({ body: text, contentType: 'text/javascript' });
+  });
+  p.on('load', () => { if (!ersetzt && /^(file|http)/.test(p.url())) ungueltig('die Seite hat keine ui.js aus fassung/X.Y.Z/ geladen, nichts ersetzt'); });
+}
 const gleitenGegenFehlt = [];
 export async function gleitenGegenprobe(p) {
   if (process.env.PRUEF_V !== 'heute') return false;

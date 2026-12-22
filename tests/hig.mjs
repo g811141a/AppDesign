@@ -384,6 +384,24 @@ export function menuSubtitles() {
   });
   return out;
 }
+// APD-185/T-1 (seit 5.21.0, R-3.6): eine gefüllte Schaltfläche (Fläche in Akzent- oder Löschfarbe) behält beim Berühren ihre Farbe – die rote Kapsel ‚Löschen‘ beim
+// Wischen und die Schaltfläche des Backup-Hinweises wurden weiß, das weiße Icon war nicht mehr zu sehen. Setzt .highlighted für einen Augenblick (ohne Übergang) und
+// nimmt es im selben Bild zurück. Gegenprobe: lauf.mjs --gegenprobe masse, Fall farbe.
+export function filledKeepColor() {
+  const out = [], probe = document.createElement('i'); document.body.append(probe);
+  const farbe = v => { probe.style.backgroundColor = `var(${v})`; return getComputedStyle(probe).backgroundColor; };
+  const voll = [farbe('--accent-fill'), farbe('--danger-fill')]; probe.remove();
+  document.querySelectorAll('button:not(:is(.side-row, .irow, .mi, .highlighted, .highlight-fade, :disabled))').forEach(e => {
+    const vor = getComputedStyle(e).backgroundColor;
+    if (!e.getClientRects().length || !voll.includes(vor)) return;
+    const stil = e.getAttribute('style'); e.style.transition = 'none'; e.classList.add('highlighted');
+    const nach = getComputedStyle(e).backgroundColor;
+    e.classList.remove('highlighted'); void getComputedStyle(e).transform;
+    if (stil === null) e.removeAttribute('style'); else e.setAttribute('style', stil);
+    if (nach !== vor) out.push(`R-3.6 APD-185/T-1 gefüllte Schaltfläche ‚${(e.getAttribute('aria-label') || e.textContent).trim().slice(0, 30)}‘ verliert beim Berühren ihre Farbe (${nach} statt ${vor})`);
+  });
+  return out;
+}
 // R-10.7 außerhalb der Seite (z. B. geteilte Dateien in backup.mjs): dieselben Muster wie in texteMenues
 export function dateinameFehler(n) {
   const f = [], ende = n.replace(/\.(html|pdf|json)$/, '');
@@ -704,7 +722,13 @@ export function measurePage([skip, sources, frameCheck]) {
   document.querySelectorAll('.side-head, .pnav-head').forEach(h => { if (vis(h) && !h.querySelector('small')) R('R-2.2', 'Anzahl unter dem Titel fehlt'); });
   // R-3.2 Schaltflächen und Suchfelder schweben (außer innerhalb von Kapseln, Menüs, Listen und als Link; seit 4.50.0 die getönte Schaltfläche des leeren
   // Zustands – wie Apple ohne Schatten, 15.23)
+  // Seit 5.21.0 (APD-184/T-1): Ausgewähltes liegt flach – kein Schatten nach außen, solange es ausgewählt bzw. sein Menü, seine Abfrage oder sein Fenster offen ist
+  // (die 0,5-px-Haarlinie nach innen zählt nicht); alles andere schwebt weiter. Gegenprobe: lauf.mjs --gegenprobe masse, Fall flach.
+  const gewaehlt = 'button.on, button[aria-pressed="true"]:not(.mic), .check.chip:has(input:checked), .side-row.current, .irow.current';
+  const aussen = e => cs(e).boxShadow.replace(/\([^)]*\)/g, '').split(',').some(s => s.trim() !== 'none' && !/inset/.test(s));
+  document.querySelectorAll(gewaehlt).forEach(e => { if (vis(e) && !e.matches('.highlighted, .highlight-fade') && aussen(e)) R('R-3.2', `APD-184/T-1 Ausgewähltes liegt nicht flach (wirft Schatten): ‚${label(e)}‘`); });
   document.querySelectorAll('button, .ad-searchfield-input').forEach(e => {
+    if (e.matches(gewaehlt)) return;
     if (!vis(e) || !onTop(e) || e.closest('.grp, .ad-searchfield-navigator, .ad-segmentedcontrol, .menu, .pop .btns, #side .side-row, .irow, .ad-scrollview-buttons, .ad-searchfield-status, .chips') || e.matches('.link, .mi, .side-row, .irow, .ad-searchfield-clear, .ad-field-clear, .fazit-box, [data-day], .leer-knopf')) return;
     if (cs(e).boxShadow === 'none') R('R-3.2', `Schaltfläche ohne Schatten (schwebt nicht): ‚${label(e)}‘`);
   });
@@ -965,7 +989,7 @@ export function measurePage([skip, sources, frameCheck]) {
 }
 
 // Quelltexte der übrigen Messungen der Grundregeln – measurePage führt sie im selben Aufruf aus (APD-157)
-const MEASURE_SOURCES = [bezeichnungen, kastenBezeichnung, kopfVerlauf, masseStile, texteMenues, menuSubtitles].map(f => f.toString());
+const MEASURE_SOURCES = [bezeichnungen, kastenBezeichnung, kopfVerlauf, masseStile, texteMenues, menuSubtitles, filledKeepColor].map(f => f.toString());
 
 // frameCheck (seit 5.7.0, APD-157/T-4): false schaltet in measure() die Prüfung ‚im selben Bild keine Animation‘ ab – nur für die Gegenprobe
 // (pruefseite.mjs, checkMeasureAfterSettle; lauf.mjs --gegenprobe pruefseite, Fall noFrameCheck).
@@ -1153,7 +1177,7 @@ const found = new Map(), icons = new Map();
     }
     for (const [lbl, sig] of r.icons) { if (!icons.has(lbl)) icons.set(lbl, new Map()); if (!icons.get(lbl).has(sig)) icons.get(lbl).set(sig, where); }
     delete r.icons;
-    const [bez, kasten, kopf, masse, texte, subtitles] = r.extra; delete r.extra;
+    const [bez, kasten, kopf, masse, texte, subtitles, filled] = r.extra; delete r.extra;
     for (const [k, list] of Object.entries(r)) for (const x of list) note('Regel', { target: 'R-3.1 Antippfläche ', font: 'R-10.2 Schrift ', contrast: 'R-10.2 Kontrast ', quotes: 'R-10.1 Anführungszeichen ', menu: 'R-4.1 Menü: ', rules: '' }[k] + x, where);
     for (const x of bez) note('Regel', `R-5.8 ${x}`, where);
     for (const x of kasten) note('Regel', `R-6.5 ${x}`, where);
@@ -1161,6 +1185,7 @@ const found = new Map(), icons = new Map();
     for (const x of masse) note('Regel', x, where);   // APD-40 Paket A: R-1.11, R-3.7, R-3.8, R-4.8, R-4.9, R-5.9, R-6.7; seit 4.53.0 R-3.9
     for (const x of texte) note('Regel', x, where);  // APD-40 Paket B: R-4.10, R-10.6, R-10.7
     for (const x of subtitles) note('Regel', x, where);   // seit 5.20.0 (APD-190/T-1): R-4.1 Infotext im Menü
+    for (const x of filled) note('Regel', x, where);   // seit 5.21.0 (APD-185/T-1): R-3.6 gefüllte Schaltfläche behält ihre Farbe
     if (schnell) return;
     await safe(p, where);
     // R-8.1 automatisch: einmal je Seite, wenn eine Seitenleiste da ist und nichts darüber offen ist (nur iPad).

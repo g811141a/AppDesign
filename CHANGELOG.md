@@ -3,6 +3,63 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.21.0 – 23.12.2026
+
+AppDesign 5.21.0 · Designrichtlinie allgemein 5.21.0 · Zusammenarbeit allgemein 3.30.0 · Reiselogbuch 3.78.0 (Fassung 5.21.0)
+
+Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚heute Nacht alle fünf bauen, nichts veröffentlichen‘). Der Wortlaut der Regeln R-3.2, R-3.6, R-4.1
+und 15.6 ist noch nicht freigegeben und deshalb nicht eingesetzt. Usertest: P-150 im Reiselogbuch.
+
+**APD-184 – Ausgewähltes liegt flach**
+
+- **`v5/design.css`:** Eine ausgewählte Schaltfläche hat keinen Schatten und kein Leuchten mehr, solange sie ausgewählt oder ihr Menü bzw. Fenster offen ist. Das gilt auch für Options-Kapseln, den
+  gewählten Eintrag der Seitenleiste und gewählte Zeilen in Listen. Farbe und Haarlinie bleiben. Die blaue Hauptaktion schwebt weiter.
+- **Prüfungen:** APD-184/T-1 nach jedem Schritt der Grundregeln (`hig`): Ausgewähltes ohne Schatten, alles andere mit. Gegenprobe `masse:flach`.
+- AD-Bean: keine, weil nur Werte im gemeinsamen CSS.
+
+**APD-185 – Gefüllte Schaltflächen behalten beim Berühren ihre Farbe** (Fehler vom Nutzer gemeldet)
+
+- **`v5/design.css`:** Die rote Kapsel ‚Löschen‘ beim Wischen und die blaue Schaltfläche im Backup-Hinweis am iPhone wurden unter dem Finger weiß, dunkel grau. Jetzt bleiben sie rot bzw. blau.
+- **Prüfungen:** APD-185/T-1 über alle gefüllten Schaltflächen (`hig`). Gegenprobe `masse:farbe`.
+- AD-Bean: `swipeactions` (nur CSS)
+
+**APD-187 – Das Menü beginnt am Ende der festen Leiste** (dabei ein Fehler gefunden und behoben)
+
+- **`v5/ui.js`:** Steht die Schaltfläche in der Kopfzeile, im Kopf der Seitenleiste oder im Kopf eines Fensters, beginnt ihr Menü genau am Ende dieser Leiste. Bisher blitzte dazwischen ein Streifen der Seite
+  durch. Ohne feste Leiste bleibt es bei 8 px unter der Schaltfläche.
+- **Selbst gefunden und behoben:** Die Lage wurde an der Schaltfläche gemessen, während sie unter dem Finger gewachsen war. Das Menü rutschte dadurch, je nachdem wie lange der Finger lag. Jetzt zählt die Ruhegröße.
+  Durchgerutscht, weil die Prüfungen ohne Dauer getippt haben.
+- **Prüfungen:** `checkMenuPosition` APD-187/T-1 bis APD-187/T-3, getippt mit 0, 120 und 400 ms. Gegenproben `pruefseite:leisteEgal` und `pruefseite:gewachsen`.
+- AD-Bean: `presentation` (Lage des Menüs)
+
+**APD-188 – Prüfungen und Bilder wie am Gerät**
+
+- **`v5/ui.js`:** Der Messmodus schreibt beim Öffnen eines Menüs die Lage von Menü, Schaltfläche und Leiste mit.
+- **Prüfgrößen wie gemessen:** iPad 1194 × 802 und 834 × 1162, iPhone 402 × 812 und 874 × 402 (`ANSICHTEN` in `tests/pruefe.mjs`), bisher 1180 × 820 und 393 × 852.
+- **Sollwerte vom Gerät:** Das Ende der Leisten auf zwei Bildschirmfotos ist Sollwert im Reiselogbuch (`ablauf-markierung-menues`).
+- **`werkzeug/geraetebild.mjs`** (neu): Bilder für den Nutzer in Gerätegröße, mit Statusleiste, in WebKit, erst nach dem Ende der Bewegung.
+- **Prüfungen:** APD-188/T-1 und APD-188/T-2.
+- AD-Bean: keine, weil nur Messmodus, Prüfungen und Werkzeug.
+
+**APD-191 – Selbsttest des Imports vor jeder App-Version**
+
+- **`werkzeug/veroeffentlichen.mjs`:** `los` startet vor dem Prüflauf den Selbsttest von ReiseLogBuch-Import gegen die vorbereitete Version. Ist er rot oder fehlt das Repo, wird nichts veröffentlicht. Welche
+  Selbsttests zu einer App gehören, steht in `werkzeug/apps.json`.
+- **Prüfungen:** `veroeffentlichen-selbsttest` APD-191/T-1 bis APD-191/T-4 (mit Gegenprobe).
+- AD-Bean: keine, weil nur ein Werkzeug.
+
+**APD-183 – Offline-Prüfung in WebKit wackelt nicht mehr**
+
+- **`tests/offline.mjs`:** Verliert der Browser der Prüfumgebung den Speicher, gelten die drei Versuche jetzt auch für den Schritt ‚Update‘, und jeder neue Versuch läuft in einem frischen Browser. Dreimal
+  verloren bleibt rot, ebenso eine weiße Seite bei gefülltem Speicher.
+- **Nachgewiesen** in WebKit unter Last mit `PRUEF_OFFLINE_VERLUST`: einmal verloren grün, dreimal verloren rot.
+- AD-Bean: keine, weil nur eine Prüfung.
+
+**Gegenproben mit altem Verhalten greifen wieder** (Reiselogbuch RLB-135)
+
+- **`tests/ablauf.mjs`:** `restoreOldPlaces` setzt in der geladenen `ui.js` jeder Fassung nur die genannten Stellen zurück. Fehlt eine Stelle, endet die Prüfung mit ‚Gegenprobe ungültig‘ statt still grün.
+- AD-Bean: keine, weil nur Prüfungen.
+
 ## 5.20.0 – 22.12.2026
 
 AppDesign 5.20.0 · Designrichtlinie allgemein 5.20.0 · Zusammenarbeit allgemein 3.30.0 · Reiselogbuch 3.77.0 (Fassung 5.20.0)

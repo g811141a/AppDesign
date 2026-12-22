@@ -1,4 +1,4 @@
-// AppDesign 5.20.0 · ui.js – gemeinsame Bausteine der iPad-Web-Apps von g811141a (Apple-like)
+// AppDesign 5.21.0 · ui.js – gemeinsame Bausteine der iPad-Web-Apps von g811141a (Apple-like)
 // Einbinden am Ende von <body>, vor dem Skript der App:  <script src="../AppDesign/fassung/X.Y.Z/ui.js"></script> (feste Fassung, R-10.3)
 // Klassisches Skript. Seit 5.0.0 (APD-145, R-1.14) steht global nur AD: die App ruft AD.<Name>, z. B. AD.setHtml(…), AD.createSync(…), AD.alert.
 //
@@ -25,7 +25,7 @@
 // Zeilen und Stellen der Gegenproben gleich bleiben. Am Ende gibt sie AD zurück – das Einzige, was global wird.
 const AD = (() => {
 // Version der Bausteine (R-10.3): die App vergleicht sie beim Start mit der benötigten Fassung.
-const AD_VERSION = '5.20.0';
+const AD_VERSION = '5.21.0';
 // ‚Bewegung reduzieren‘ (R-1.9) – die eine Abfrage für alle Bausteine (seit 4.64.0, APD-135/B-4.2; vorher fünfmal eigens gebaut)
 const bewegungRuhig = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 // APD-129 Teil 2 (seit 4.59.2, Messung 14.11.2026 arbeit/APD-129/messung-2026-11-14-2137.txt, Zeilen 9–17, 207–216, 263–272; Designrichtlinie 13
@@ -1570,6 +1570,16 @@ function popoverMargins() {
   const g = safeRand();
   return { L: Math.max(12, g.left), R: Math.max(12, g.right), T: Math.max(12, g.top), B: Math.max(12, kbOffen() ? 0 : g.bottom) };
 }
+// Seit 5.21.0 (APD-187): Lage der Schaltfläche in Ruhegröße – unter dem Finger ist sie bis 1,3-fach gewachsen (R-3.6) und wächst um ihre Mitte; gemessen in
+// diesem Augenblick rutschte das Menü bis 7 px
+function restRect(el) {
+  const r = el.getBoundingClientRect(), t = getComputedStyle(el).transform, m = t && t !== 'none' ? new DOMMatrixReadOnly(t) : null;
+  if (!m || !(m.a > 0) || !(m.d > 0)) return r;
+  const w = r.width / m.a, h = r.height / m.d;
+  return new DOMRect(r.left + (r.width - w) / 2, r.top + (r.height - h) / 2, w, h);
+}
+// Seit 5.21.0 (APD-187): die feste Leiste, in der die Schaltfläche steht – Kopfzeile, Kopf der Seitenleiste, Fensterkopf
+const fixedBar = el => el.closest('.ad-navigationbar, .side-head, .dlg-head');
 function placeAt(el, anchor, align) {
   // R-4.5/R-8.1: Menü und Sprechblase stehen unter ihrer Schaltfläche und passen immer ganz auf den Bildschirm.
   // Reicht der Platz darunter nicht, scrollt ihr Inhalt darin (erst bei weniger als 200 px Platz darunter
@@ -1578,7 +1588,7 @@ function placeAt(el, anchor, align) {
   el.style.maxHeight = ''; el.style.overflowY = '';   // nach dem Drehen neu messen
   // Seit 4.29.0 (R-1.7, APD-63): Abstand 12 px vom Rand, mindestens aber die sicheren Ränder (Aussparung, Home-Leiste)
   const { L, R, T, B } = popoverMargins();
-  let r = anchor.getBoundingClientRect();
+  let r = align === 'beside' ? anchor.getBoundingClientRect() : restRect(anchor);
   const fit = room => { if (el.scrollHeight > room) { el.style.maxHeight = room + 'px'; el.style.overflowY = 'auto'; el.style.overscrollBehavior = 'contain'; } };
   let top;
   // Seit 4.10.0: ist neben dem Eintrag kein Platz (iPhone: Kachel so breit wie der Bildschirm), steht das Menü
@@ -1641,8 +1651,11 @@ function placeAt(el, anchor, align) {
     fit(bottom - T);
     top = Math.max(T, Math.min(r.top, bottom - el.offsetHeight));
   } else {
-    const below = innerHeight - r.bottom - 8 - B, above = r.top - 8 - T;
-    if (el.scrollHeight <= below || below >= 200 || below >= above) { fit(below); top = r.bottom + 8; }
+    // Seit 5.21.0 (APD-187): steht die Schaltfläche in einer festen Leiste, beginnt das Menü genau am Ende der Leiste (dazwischen blitzte die Seite durch),
+    // sonst 8 px unter der Schaltfläche; die Sprechblase steht immer 8 px darunter
+    const bar = el.classList.contains('menu') ? fixedBar(anchor) : null, start = bar ? Math.max(r.bottom, bar.getBoundingClientRect().bottom) : r.bottom + 8;
+    const below = innerHeight - start - B, above = r.top - 8 - T;
+    if (el.scrollHeight <= below || below >= 200 || below >= above) { fit(below); top = start; }
     else { fit(above); top = r.top - 8 - el.offsetHeight; }
   }
   const w = el.offsetWidth;
@@ -5149,7 +5162,7 @@ function createPresentation(root = document.body) {
   // Lage: eine layout() für alle Arten im Stapel; Fenster und Hinweisfenster legt ui.js selbst (placeDialogs, alert), die Sprechblase legt choosePopInner
   function layout() {
     for (const h of stack) {
-      if (h.kind === 'menu' && h.source) { placeAt(h.el, h.source, h.align); cutOut(h); }
+      if (h.kind === 'menu' && h.source) { placeAt(h.el, h.source, h.align); measureMenu(h.el, h.source); cutOut(h); }
       if (h.kind === 'submenu' && h.source) placeSubmenu(h);
     }
   }
@@ -5357,7 +5370,7 @@ function createPresentation(root = document.body) {
       if (typeof content === 'string' && !cmds) console.error(`presentation: Menü ‚${content}‘ ohne commands`);
       if (typeof content === 'string' && cmds) { h.commands = cmds; h.rerender = () => rerenderMenu(h, cmds.items(content, { place })); }
       renderMenu(h, typeof content === 'string' ? (cmds ? cmds.items(content, { place }) : []) : content);
-      if (a && h.kind === 'menu') { placeAt(h.el, a, h.align); wachsen(h.el, a); }   // R-4.13: wächst aus der Schaltfläche bzw. der Kachel (Kontextmenü)
+      if (a && h.kind === 'menu') { placeAt(h.el, a, h.align); measureMenu(h.el, a); wachsen(h.el, a); }   // R-4.13: wächst aus der Schaltfläche bzw. der Kachel (Kontextmenü)
       if (a && h.kind === 'submenu') { placeSubmenu(h); wachsen(h.el, a); }   // R-4.13: wächst aus seinem Menüpunkt
       if (!tastenStapel.includes(keys)) tastenStapel.push(keys);
       focus(h.el.querySelector('.mi:not(:disabled)'));   // V5: Fokus auf den ersten wählbaren Eintrag
@@ -5765,6 +5778,14 @@ function measureLine(ereignis) {
   if (t > MEASURE_MAX_MS || measurement.zeilen.length >= MESS_MAX_ZEILEN) measureOff('Grenze erreicht');
 }
 const messEreignis = e => measureLine(e);
+// Seit 5.21.0 (APD-188): Lage des Menüs, seiner Schaltfläche (in Ruhegröße) und der festen Leiste, je links/oben/rechts/unten in px – aus left/top statt
+// gemessen, weil das Menü in diesem Augenblick noch wächst; keine Texte
+function measureMenu(el, anchor) {
+  if (!measurement?.an) return;
+  const f = (l, t, r, b) => [l, t, r, b].map(v => Math.round(v * 10) / 10).join('/'), box = r => r ? f(r.left, r.top, r.right, r.bottom) : '-';
+  const x = parseFloat(el.style.left), y = parseFloat(el.style.top);
+  messEreignis(`menü ${f(x, y, x + el.offsetWidth, y + el.offsetHeight)} an ${messId(anchor)} ${box(restRect(anchor))} leiste ${box(fixedBar(anchor)?.getBoundingClientRect())}`);
+}
 function messBild() { if (!measurement?.an) return; measureLine(); measurement.bild = requestAnimationFrame(messBild); }
 function measureOff(grund) {
   if (!measurement?.an) return;

@@ -30,6 +30,9 @@
 //   Gegenprobe APD-142/S-6 (lauf.mjs --gegenprobe offline, PRUEF_GEGENPROBE=offline:S-6): sw.js bindet eine fehlende serviceworker.js ein → kein Service Worker → rot
 // Seit 5.16.0 (APD-181): verliert die Prüfumgebung den Speicher, bis zu drei Versuche je Ansicht (retryLostStorage, Selbsttest lauf-selbsttest.mjs APD-181/T-1 bis
 // APD-181/T-3); PRUEF_OFFLINE_VERLUST=n leert den Speicher in den ersten n Versuchen jeder Ansicht (Nachstellen des Absturzes im Browser)
+// Seit 5.21.0 (APD-183): dieselben Versuche gelten für den Schritt ‚Update‘ (APD-142/S-5), und jeder neue Versuch läuft in einem frischen Browser – der alte
+// bekam seinen Netzprozess unter Last nicht wieder (drei Verluste hintereinander, 22.12.2026). Kein Fehler wird übergangen: dreimal verloren bleibt rot.
+// PRUEF_OFFLINE_VERLUST wirkt auch im Schritt ‚Update‘
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
@@ -258,6 +261,13 @@ export async function checkOffline(appDir, browser, { ansichten, grenze = 4500, 
       } finally { await c.close(); }
     }
   }
+  // APD-183: Browser je Versuch – der erste gehört dem Prüfskript, danach je ein frischer
+  let eigener = null;
+  const browserFor = async versuch => { if (versuch === 1) return browser; await eigener?.close().catch(() => {}); return eigener = await browser.browserType().launch(); };
+  // Speicher leer? Gelesen auf einer Seite derselben Herkunft außerhalb der App (auf einer weißen Seite gibt es kein caches); keine Antwort in 5 s zählt als verloren
+  const speicherLeer = async c => { const q = await c.newPage(); try {
+    return await Promise.race([(async () => { await q.goto(new URL('/', basis).href); return q.evaluate(async () => (await caches.keys()).length === 0); })().catch(() => true), new Promise(r => setTimeout(() => r(true), 5000))]);
+  } finally { await q.close().catch(() => {}); } };
   const speicherWeg = p => Promise.race([p.evaluate(async () => (await caches.keys()).length === 0).catch(() => true), new Promise(r => setTimeout(() => r(true), 3000))]);
   // Speicher des Service Workers: { Name: [Pfade, sortiert] } (APD-142/S-4, S-5)
   const speicher = p => Promise.race([p.evaluate(async () => { const r = {}; for (const k of await caches.keys()) r[k] = (await (await caches.open(k)).keys()).map(q => new URL(q.url).pathname).sort(); return r; })
@@ -309,10 +319,11 @@ export async function checkOffline(appDir, browser, { ansichten, grenze = 4500, 
   // APD-142/S-5: Update auf eine neue Fassung – einmal, in der ersten Ansicht. Bis loslassen() hängt ein Abruf über den alten Service Worker (später Abruf);
   // er kommt an, nachdem der neue die Seite übernommen und den alten Speicher gelöscht hat. Danach darf nur der neue Speicher stehen (der alte Service Worker
   // legt seinen gelöschten Speicher nicht neu an), und ohne Netz kommt ui.js aus B.
-  async function aktualisieren() {
+  // Rückgabe true: der Browser verlor den Speicher (dann neuer Versuch, APD-183)
+  async function aktualisieren(versuch = 1) {
     const A = swText.match(/const AD_FASSUNG = '[^']*fassung\/([\d.]+)\/';/)?.[1], alt = bean.args?.cache, neu = `${alt}-update`;
-    if (!A || !alt) return E('APD-142/S-5 sw.js ohne AD_FASSUNG bzw. Cache-Namen – Update nicht prüfbar');
-    const c = await browser.newContext({ ...Object.values(ansichten)[0], serviceWorkers: 'allow' }), p = await c.newPage();
+    if (!A || !alt) return void E('APD-142/S-5 sw.js ohne AD_FASSUNG bzw. Cache-Namen – Update nicht prüfbar');
+    const c = await (await browserFor(versuch)).newContext({ ...Object.values(ansichten)[0], serviceWorkers: 'allow' }), p = await c.newPage();
     try {
       await p.goto(basis);
       const sw = await p.evaluate(async () => {
@@ -320,9 +331,9 @@ export async function checkOffline(appDir, browser, { ansichten, grenze = 4500, 
         await Promise.race([navigator.serviceWorker.ready, new Promise((_, x) => setTimeout(() => x(new Error('kein Service Worker nach 10 s')), 10000))]);
         return 'ok';
       }).catch(e => e.message);
-      if (sw !== 'ok') return E(`APD-142/S-5: kein Service Worker – ${sw}`);
+      if (sw !== 'ok') return void E(`APD-142/S-5: kein Service Worker – ${sw}`);
       await p.reload(); await wartet(p, 3000);
-      if (!(await p.evaluate(() => !!navigator.serviceWorker.controller))) return E('APD-142/S-5 vor dem Update steuert der Service Worker die Seite nicht');
+      if (!(await p.evaluate(() => !!navigator.serviceWorker.controller))) return void E('APD-142/S-5 vor dem Update steuert der Service Worker die Seite nicht');
       // ab jetzt Fassung B; der späte Abruf hängt am Webserver
       update = { A, cache: neu }; halten = /\/manifest\.json\?spaet=1$/;
       await p.evaluate(() => { window.__spaet = fetch('manifest.json?spaet=1').then(r => r.status, e => 'Fehler: ' + e.message); });
@@ -336,7 +347,7 @@ export async function checkOffline(appDir, browser, { ansichten, grenze = 4500, 
       }).catch(e => 'Fehler: ' + e.message);
       log('S-5 Update', gewechselt, Date.now() - t0, 'ms');
       await loslassen();
-      if (gewechselt !== true) return E(`APD-142/S-5 nach dem Update steuert der neue Service Worker die Seite nicht (${gewechselt === false ? 'kein Wechsel in 10 s' : gewechselt})`);
+      if (gewechselt !== true) return void E(`APD-142/S-5 nach dem Update steuert der neue Service Worker die Seite nicht (${gewechselt === false ? 'kein Wechsel in 10 s' : gewechselt})`);
       const spaet = await Promise.race([p.evaluate(() => window.__spaet), new Promise(r => setTimeout(() => r('keine Antwort in 5 s'), 5000))]);
       if (spaet !== 200) E(`APD-142/S-5 der späte Abruf über den alten Service Worker endete mit ${spaet} statt 200`);
       // der alte Service Worker legt die späte Antwort nicht mehr ab: nach einer Pause nur der neue Speicher
@@ -345,10 +356,15 @@ export async function checkOffline(appDir, browser, { ansichten, grenze = 4500, 
       for (let i = 0; i < 20; i++) { sp = await speicher(p); if (!sp.fehler && Object.keys(sp).join() === neu) break; await p.waitForTimeout(100); }
       if (sp.fehler || Object.keys(sp).join() !== neu) E(`APD-142/S-5 nach dem Update ${sp.fehler ? `Speicher nicht lesbar (${sp.fehler})` : `die Speicher ${Object.keys(sp).join(', ') || 'keine'}`} statt nur ${neu}`);
       else if (!sp[neu].includes(`/AppDesign/fassung/${FASSUNG_B}/ui.js`)) E(`APD-142/S-5 im neuen Speicher fehlt ui.js der Fassung ${FASSUNG_B}: ${sp[neu].join(', ')}`);
+      if (versuch <= Number(process.env.PRUEF_OFFLINE_VERLUST || 0)) await p.evaluate(async () => { for (const k of await caches.keys()) await caches.delete(k); });   // APD-183: Absturz nachstellen
       // ohne Netz: die App kommt aus dem neuen Speicher, mit ui.js aus B
       netz = 'aus';
       await p.evaluate(u => { window.__alteSeite = true; location.href = u; }, basis).catch(() => {});
-      if (await wartet(p, 6000) === null) E('APD-142/S-5 nach dem Update erscheint die App ohne Netz nicht (weiße Seite)');
+      if (await wartet(p, 6000) === null) {
+        netz = 'an';
+        if (await speicherLeer(c)) return true;   // APD-183: die App konnte nicht aus dem Speicher kommen – der Browser hat ihn verloren
+        E('APD-142/S-5 nach dem Update erscheint die App ohne Netz nicht (weiße Seite), obwohl der neue Speicher da ist');
+      }
       else { const v = await p.evaluate(() => AD.AD_VERSION).catch(e => e.message);
         if (v !== FASSUNG_B) E(`APD-142/S-5 nach dem Update ohne Netz ui.js ${v} statt der Fassung ${FASSUNG_B}`); }
     } finally { netz = 'an'; update = null; await loslassen(); await c.close(); }
@@ -356,11 +372,11 @@ export async function checkOffline(appDir, browser, { ansichten, grenze = 4500, 
   try {
     await anmeldung();
     await spaeterAbruf();
-    await aktualisieren();
+    await retryLostStorage('Update (APD-142/S-5)', aktualisieren, errors);
     for (const [name, a] of Object.entries(ansichten)) await retryLostStorage(name, async versuch => {
       netz = 'an';
       const vorher = errors.length; let verloren = false;
-      const c = await browser.newContext({ ...a, serviceWorkers: 'allow' }), p = await c.newPage();
+      const c = await (await browserFor(versuch)).newContext({ ...a, serviceWorkers: 'allow' }), p = await c.newPage();
       try {
         log(name, 'start'); await p.goto(basis); log(name, 'geladen');
         if (vorbereiten) { await vorbereiten(p); await p.reload(); await wartet(p, 3000); }
@@ -394,6 +410,6 @@ export async function checkOffline(appDir, browser, { ansichten, grenze = 4500, 
       } finally { await c.close(); }
       return verloren;
     }, errors);
-  } finally { netz = 'an'; for (const r of offen) r.destroy?.(); server.closeAllConnections?.(); server.close(); }
+  } finally { netz = 'an'; await eigener?.close().catch(() => {}); for (const r of offen) r.destroy?.(); server.closeAllConnections?.(); server.close(); }
   return errors;
 }

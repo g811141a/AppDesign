@@ -1,3 +1,4 @@
 [
-  { "name": "reiselogbuch", "titel": "Reiselogbuch", "repo": "ReiseLogBuch", "cache": "reiselogbuch" }
+  { "name": "reiselogbuch", "titel": "Reiselogbuch", "repo": "ReiseLogBuch", "cache": "reiselogbuch",
+    "selbsttests": [{ "repo": "ReiseLogBuch-Import", "aufruf": ["werkzeug/pruefen.mjs", "--selbsttest"], "vorher": "npm install im Ordner werkzeug, danach git checkout -- werkzeug/package-lock.json" }] }
 ]

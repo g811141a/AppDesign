@@ -1,6 +1,6 @@
 # AppDesign
 
-**Version 5.20.0** · Stand 22.12.2026
+**Version 5.21.0** · Stand 23.12.2026
 
 Gemeinsames Design für alle Web-Apps für iPad und iPhone von g811141a – Apple-like nach den
 [Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines).
@@ -22,6 +22,7 @@ Jede Komponente ist hier einmal beschrieben **und** einmal programmiert; alle Ap
 | `werkzeug/backlog.mjs` | Backlog-Köpfe aller vorhandenen Repos (seit 5.1.0, APD-158, Zusammenarbeit 2.4); `… backlog.mjs APD-n` gibt einen Eintrag ganz aus |
 | `werkzeug/messung.mjs` | Kontextstand der Sitzung, ‚⚠ Übergabe fällig‘ ab 500.000 Token (Zusammenarbeit 0 Nr. 13, 2.2) |
 | `werkzeug/lagebild.mjs` | Lagebild als `arbeit/Lagebild <Chatnummer>.md` mit ‚⚠ …‘ vor jeder Auffälligkeit (seit 5.10.0, APD-170, Zusammenarbeit 2.5) |
+| `werkzeug/geraetebild.mjs` | Bilder für den Nutzer in Gerätegröße, mit Statusleiste, in WebKit, erst nach dem Ende der Bewegung (seit 5.21.0, APD-188) |
 | `werkzeug/pruefstufe.mjs` | Prüfstufe einer Version (APD-128, Zusammenarbeit 0 Nr. 2): erkennt ‚nur Texte‘ und wählt die Prüfungen der Stufe Text; seit 5.17.0 (APD-147/T-35 bis APD-147/T-41) Stufe Werkzeug mit den Prüfungen, deren Prüfdatei oder geladenes Modul sich geändert hat |
 | `apple-referenz/` | Vergleichsbilder aus Apple-Apps (private Inhalte verpixelt) |
 | `tests/` | Prüfungen des Regelkatalogs (`hig.mjs`, `ablauf.mjs` u. a.), werden von den Prüfskripten jeder App eingebunden |

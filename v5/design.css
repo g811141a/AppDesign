@@ -1,4 +1,4 @@
-/* AppDesign 5.20.0 · design.css – gemeinsame Gestaltung der iPad-Web-Apps von g811141a (Apple-like)
+/* AppDesign 5.21.0 · design.css – gemeinsame Gestaltung der iPad-Web-Apps von g811141a (Apple-like)
    Einbinden im <head> vor dem eigenen <style> der App:  <link rel="stylesheet" href="../AppDesign/fassung/X.Y.Z/design.css"> (feste Fassung, R-10.3)
    Farben als Variablen auf :root, Dunkelmodus über die Klasse ad-appearance-dark an <html> (setzt die AD-Bean appearance, seit 5.13.0; bis 5.12.1 data-theme="dark").
    Komponenten: Schaltflächen, Suchfeld, Kapsel, Eingabefelder, Datumsfelder, Kopfzeile, Seitenleiste,
@@ -6,7 +6,7 @@
    Options-Kapsel; seit 4.1.0 iPhone-Ansicht (html.phone: Seitenkopf, großer Titel, Liste, Kasten, untere Leiste). Regeln dazu: README - Designrichtlinie allgemein.md */
 /* Farben im Apple-Look: Hintergrund Hellgrau, Kästen weiß ohne Rand, schwebende Schaltflächen */
 :root {
-  --ad-version: "5.20.0";   /* R-10.3: Version der Bausteine, die App prüft sie beim Start */
+  --ad-version: "5.21.0";   /* R-10.3: Version der Bausteine, die App prüft sie beim Start */
   --bg: #f2f2f7;
   --card: #ffffff;
   --ink: #1c1c1e;
@@ -250,7 +250,10 @@ button.danger .ic.red { color: inherit; }
 /* Seit 4.9.0: zerstörende Aktion in einer Abfrage mit mehreren Wegen (rote Schrift, wie bei Apple) */
 button.danger-text { color: var(--danger); }
 :root.ad-appearance-dark button.danger-text { color: #ff8a82; }   /* Kontrast 4,5 : 1 auf der dunklen Schaltfläche */
-button[aria-pressed="true"] { background: var(--sel-bg); border: .5px solid var(--accent); color: var(--ink); box-shadow: var(--glow-accent); }
+button[aria-pressed="true"] { background: var(--sel-bg); border: .5px solid var(--accent); color: var(--ink); }
+/* Seit 5.21.0 (APD-184): Ausgewähltes liegt flach – kein Schatten und kein Leuchten, solange es ausgewählt bzw. sein Menü, seine Abfrage oder sein Fenster
+   offen ist (dazu .check.chip, #side .side-row.current und .irow.current); beim Berühren hebt es sich wie jede Schaltfläche (R-3.6) */
+button:is(.on, [aria-pressed="true"]), .ad-swipeactions-button.destructive.on { box-shadow: none; }
 input[type=text], input[type=search], input[type=date], input[type=number], textarea {
   width: 100%; border: .5px solid var(--btn-rim); border-radius: 10px; background: var(--card); box-shadow: var(--float);
   padding: 10px 12px; min-height: 44px; font-size: max(16px, var(--t-body));   /* R-1.3: Feldtext mindestens 16 px (G5) */
@@ -391,7 +394,7 @@ body.docked { padding-left: calc(var(--side-w) + max(10px, var(--safe-left)) + 2
 .side-row small { display: block; color: var(--muted); font-size: var(--t-subhead); }
 /* Seit 4.9.0: dritte Zeile der Kachel – ‚geändert am … · Gerät‘ */
 .side-row small.chg { font-size: var(--t-footnote); margin-top: 2px; }
-#side .side-row.current { background: var(--accent-fill); color: var(--accent-ink); box-shadow: var(--glow-accent); }
+#side .side-row.current { background: var(--accent-fill); color: var(--accent-ink); box-shadow: none; }
 /* seit 5.12.1 (P-139/1, R-7.1): auch mit #side – sonst gewinnt bei offenem Kontextmenü #side .side-row.on small (grau auf Blau) */
 .side-row.current small, #side .side-row.current small { color: rgba(255,255,255,.85); }
 /* Seit 4.46.0 (APD-100, R-7.6): Abschnittsköpfe in der Liste (z. B. Jahre) – genau wie die Überschrift des Kopfs (Title 3, fett, Textfarbe,
@@ -485,14 +488,15 @@ html.ts-ax .pop .btns, html.ts-ax .pop .tiles { flex-direction: column; }
 /* R-3.6 (seit 4.48.0, APD-105 Variante C; seit 4.67.2 P-118/F-1 Variante B, Muster arbeit/0147 P-118 Muster.html): Berühren – jede
    Schaltfläche hebt sich als helle Fläche mit Schatten und wird größer, 1,3-fach, höchstens aber 24 px breiter (--press-scale setzt ui.js aus
    der Breite); eine Leisten-Schaltfläche hebt sich über ihre Kapsel, neben dem Finger zu sehen wie Liquid Glass in iOS 26; Icon und Text
-   bleiben kräftig (blass war am Gerät nicht zu sehen, P-88/1, P-118/1); gefüllte Schaltflächen (Hauptaktion, Löschen) behalten ihre Farbe;
+   bleiben kräftig (blass war am Gerät nicht zu sehen, P-88/1, P-118/1); gefüllte Schaltflächen (Hauptaktion, Löschen, seit 5.21.0 auch Löschen beim
+   Wischen und die Schaltfläche des Backup-Hinweises, APD-185) behalten ihre Farbe;
    senkt sich in 0,2 s (.highlight-fade setzt die AD-Bean highlight, seit 5.12.0). Ausgenommen die Auswahl-Kapsel (15.12): blass (35 %), ihr Anheben regelt R-3.5.
    Listen- und Tabellenzeile grau (--beruehrt), beim Loslassen in 0,15 s aus; gesperrte Schaltflächen zeigen nichts (ui.js).
    Lage und Ebene nur mit :where – eine Schaltfläche mit eigener Lage (absolute, fixed) oder Ebene behält sie */
 :where(button.highlighted, button.highlight-fade):not(:is(.side-row, .irow, .mi, .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button)) { position: relative; z-index: 3; }
 button.highlighted:not(:is(.side-row, .irow, .mi, .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button)) { opacity: 1; transform: scale(var(--press-scale, 1.3));
   box-shadow: 0 6px 20px rgba(0,0,0,.22), 0 0 0 .5px rgba(0,0,0,.08); transition: transform .25s cubic-bezier(.2,.9,.3,1.25), box-shadow .2s; }
-button.highlighted:not(:is(.side-row, .irow, .mi, .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button, .primary, .danger)) { background: var(--heben); }
+button.highlighted:not(:is(.side-row, .irow, .mi, .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button, .primary, .danger, .ad-swipeactions-button.destructive, .bhint button, .bbar .bnote:not(.ok) button)) { background: var(--heben); }
 button.highlight-fade:not(:is(.side-row, .irow, .mi, .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button)) { transition: transform .2s, box-shadow .2s, background-color .2s, opacity .15s; }
 .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button.highlighted { opacity: .35; transition: none; }
 .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button.highlight-fade { transition: opacity .15s; }
@@ -754,7 +758,7 @@ html.natsw .check.sw input[switch] { -webkit-appearance: auto; appearance: auto;
 .check.chip { display: inline-flex; gap: 8px; min-height: max(44px, calc(44px * var(--f-body))); margin: 0; padding: calc(6px * var(--f-body)) 16px; border-radius: 22px; font-size: var(--t-subhead);
   background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--float); -webkit-user-select: none; user-select: none; }
 .check.chip input { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
-.check.chip:has(input:checked) { background: var(--sel-bg); border-color: var(--accent); box-shadow: var(--glow-accent); }
+.check.chip:has(input:checked) { background: var(--sel-bg); border-color: var(--accent); box-shadow: none; }
 .check.chip:has(input:checked)::before { content: ''; width: calc(16px * var(--f-subhead)); height: calc(16px * var(--f-subhead)); flex: none; background: var(--accent);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat; }
@@ -806,7 +810,7 @@ html.phone #bar .ad-searchfield { margin-top: 2px; }
 .tiles .irow { background: var(--card); border-radius: 22px; box-shadow: var(--table-shadow); margin-top: 10px; }
 .tiles .irow:first-child { margin-top: 0; }
 .tiles .irow + .irow::before { display: none; }
-.irow.current { background: var(--accent-fill); color: var(--accent-ink); box-shadow: var(--glow-accent); }
+.irow.current { background: var(--accent-fill); color: var(--accent-ink); box-shadow: none; }
 .irow.current small, .irow.current > .ic { color: rgba(255,255,255,.85); }
 /* Komponente Kasten (iPhone): ein Eintrag als Karte; Zeilen mit grauer Bezeichnung links */
 .box { background: var(--card); border-radius: 22px; padding: calc(12px * var(--f-body)) 16px; margin-top: 10px; box-shadow: var(--table-shadow); }
@@ -933,19 +937,19 @@ dialog.gleitet.runter { transition: top .25s ease-in-out; }
    Untermenü und Kontextmenü sowie Suchfeld und runde Schaltflächen der unteren Leiste (iPhone): Grundfarbe zu 75 % deckend, Unschärfe 20 px, Sättigung 180 %,
    Lichtkante (--btn-rim, mit ‚Kontrast erhöhen‘ kräftiger) und Schatten wie R-3.2. Leisten, Fenster, Sprechblasen und alle übrigen Schaltflächen bleiben
    deckend. ‚Transparenz reduzieren‘ des Geräts und die Ausgabe: deckend wie bisher. Am Ende, damit es die Farben der Bauteile übersteuert. */
-.ad-scrollview-buttons, .menu, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"]) {
+.ad-scrollview-buttons, .menu, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"], .on) {
   -webkit-backdrop-filter: var(--glas-filter); backdrop-filter: var(--glas-filter); box-shadow: var(--float), var(--glas-licht); }
-.ad-scrollview-buttons, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"]) { background: var(--glas-knopf); }
+.ad-scrollview-buttons, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"], .on) { background: var(--glas-knopf); }
 .menu, :root.ad-appearance-dark .menu { background: var(--glas-karte); }
 @media (prefers-reduced-transparency: reduce) {
-  .ad-scrollview-buttons, .menu, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"]) { -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--float); }
-  .ad-scrollview-buttons, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"]) { background: var(--btn); }
+  .ad-scrollview-buttons, .menu, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"], .on) { -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--float); }
+  .ad-scrollview-buttons, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"], .on) { background: var(--btn); }
   .menu { background: var(--card); }
   :root.ad-appearance-dark .menu { background: #2c2c2e; }
 }
 /* Seit 4.54.0 (APD-120): Schalter ‚Glas‘ aus (seit 5.13.0 html.ad-appearance-reduced-transparency, setzt die AD-Bean appearance; bis 5.12.1 ohne-glas) – deckend wie ‚Transparenz reduzieren‘ */
-:root.ad-appearance-reduced-transparency :is(.ad-scrollview-buttons, .menu, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"])) { -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--float); }
-:root.ad-appearance-reduced-transparency :is(.ad-scrollview-buttons, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"])) { background: var(--btn); }
+:root.ad-appearance-reduced-transparency :is(.ad-scrollview-buttons, .menu, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"], .on)) { -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--float); }
+:root.ad-appearance-reduced-transparency :is(.ad-scrollview-buttons, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"], .on)) { background: var(--btn); }
 :root.ad-appearance-reduced-transparency .menu { background: var(--card); }
 :root.ad-appearance-reduced-transparency.ad-appearance-dark .menu { background: #2c2c2e; }
 @media print { .ad-scrollview-buttons, .menu, .bbar .searchbox input[type=search], .bbar > button, .zu-geist { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } .zu-geist { display: none !important; } }

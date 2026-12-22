@@ -24,10 +24,10 @@ import { safariKlick } from './safari.mjs';
 
 // Gemeinsame Ansichten (APD-5/C-2): iPad quer und hoch, iPhone hoch und quer – je hell oder dunkel über die Option theme.
 export const ANSICHTEN = {
-  'iPad quer': { viewport: { width: 1180, height: 820 } },
-  'iPad hoch': { viewport: { width: 820, height: 1180 } },
-  'iPhone hoch': { viewport: { width: 393, height: 852 }, isMobile: true },
-  'iPhone quer': { viewport: { width: 852, height: 393 }, isMobile: true },
+  'iPad quer': { viewport: { width: 1194, height: 802 } },
+  'iPad hoch': { viewport: { width: 834, height: 1162 } },
+  'iPhone hoch': { viewport: { width: 402, height: 812 }, isMobile: true },
+  'iPhone quer': { viewport: { width: 874, height: 402 }, isMobile: true },
 };
 
 // Vergleich: RegExp prüft den Text, eine Funktion entscheidet selbst, Listen und Objekte Stück für Stück, sonst gleich.
@@ -309,6 +309,9 @@ export const GEGENPROBEN_MASSE = {
   sicherrand: { zeichen: /R-1\.7 .*liegt \d+ px oben/, was: 'Kopfzeilen ohne sicheren Rand oben (APD-147/T-33)' },
   // seit 5.20.0 (APD-190/T-1): Menüpunkt mit Infotext ohne Abstand oben und unten, wie bis 5.19.0
   infotext: { zeichen: /R-4\.1 APD-190\/T-1 /, was: 'Infotext klebt am zweizeiligen Menüpunkt (APD-190/T-1)' },
+  // seit 5.21.0: Ausgewähltes leuchtet wie bis 5.20.0 (APD-184/T-1) · eine gefüllte Schaltfläche wird beim Berühren weiß (APD-185/T-1)
+  flach: { zeichen: /R-3\.2 APD-184\/T-1 /, was: 'Ausgewähltes wirft Schatten (APD-184/T-1)' },
+  farbe: { zeichen: /R-3\.6 APD-185\/T-1 /, was: 'gefüllte Schaltfläche wird beim Berühren weiß (APD-185/T-1)' },
 };
 function gegenprobeMasse(fall) {
   const beob = fn => new MutationObserver(() => fn()).observe(document, { subtree: true, childList: true });
@@ -321,6 +324,8 @@ function gegenprobeMasse(fall) {
     fensterbreit: () => stil('#dlg:not(.wide) { width: 95vw !important; max-width: none !important; }'),
     fensterschmal: () => stil('#dlg:not(.wide) { width: 400px !important; min-width: 0 !important; }'),
     menue: () => stil('.menu:not(.submenu) { width: 320px !important; }'),
+    flach: () => stil('.side-row.current, .irow.current, button.on, button[aria-pressed="true"], .check.chip:has(input:checked) { box-shadow: 0 2px 4px rgba(0,0,0,.1), 0 5px 18px rgba(0,122,255,.5) !important; }'),
+    farbe: () => stil('button.highlighted { background: #ffffff !important; }'),
     infotext: () => stil('.menu .mi.has-sub { padding-top: 0 !important; padding-bottom: 0 !important; }'),
     untermenue: () => new MutationObserver(() => document.querySelectorAll('.menu.submenu').forEach(m => { const mi = m.querySelector('.mi');
       while (mi && m.querySelectorAll('.mi').length < 6) m.append(mi.cloneNode(true)); })).observe(document, { subtree: true, childList: true }),
