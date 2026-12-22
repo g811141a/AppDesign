@@ -24,6 +24,7 @@
   "createStorage",
   "createSwipeactions",
   "createSync",
+  "createTextview",
   "dlg",
   "dlgDirty",
   "dlgHead",

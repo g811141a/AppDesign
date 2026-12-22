@@ -42,6 +42,9 @@
 //        APD-136/Y-23 die sieben Prüfungen der Felder (checkClear, checkCursorEnde, checkFeldCursor, checkCapital, checkSpaces, checkEnterDone, checkFieldErrors) an der Vorführung ·
 //        APD-136/Y-24 später eingefügtes Feld: ⓧ, clear und undo je einmal mit dem richtigen Feld · APD-136/Y-25 clearButtonMode 'never' und zurück (Gegenprobe kreuzAus) ·
 //        APD-136/Y-26 setError mit zwei Feldern und einer Meldung, danach leer
+//   APD-149/S-83 und APD-149/S-84 (seit 5.19.0, APD-149 Stufe 4; Vorlage arbeit/APD-149 Stufe 4 0063 Textentwurf.md): AD-Bean textview unter ‚Ausprobieren‘, iPad quer und iPhone hoch –
+//        appendLine (leeres Feld, Text mit und ohne leere letzte Zeile, Cursor oben, Zeile im Bild, danach kein altes Rückgängig) · insertSymbol (leere Zeile, hinter Smiley,
+//        mitten im Text, ganz am Anfang vor einer leeren Zeile); Gegenprobe rollenVergessen
 //   APD-136/Y-7 (arbeit/APD-136 0060 Testfall-Liste.md): die Liste der AD-Beans steht still (AD-Bean scrollanchor, R-8.1) – die letzte Bean geöffnet: ihre Kachel ist ganz im Bild;
 //        eine andere gewählt: die Liste bleibt stehen; iPad quer → hoch → quer (Safari-Modell festNachResize): oben dieselbe Kachel; iPhone: nach ‚Zurück‘ steht die
 //        Startliste, wo sie stand
@@ -90,6 +93,9 @@ export const GEGENPROBEN_KATALOG = {
   // seit 5.17.0 (APD-149 Stufe 2): ohne Aufräumen beim Schließen der Meldung bleibt der Dateiname Seitentitel und der Druckbereich voll, wenn iOS print() übergeht
   aufraeumen: { was: 'APD-149/S-40: quicklook räumt nach übergangenem Drucken nicht auf', beans: ['quicklook'], ersetze: [['      h.result.then(cleanup);\n', '']],
     zeichen: /APD-149\/S-40 quicklook: [^\n]*nach der Meldung – Titel und Druckbereich wie vorher/ },
+  // seit 5.19.0 (APD-149 Stufe 4)
+  rollenVergessen: { was: 'APD-149/S-83: appendLine rollt nicht zur neuen Zeile', beans: ['textview'], ersetze: [['if (d > 0) c.scrollTop += d;', '']],
+    zeichen: /APD-149\/S-83 textview: neue letzte Zeile im Fenster ist zu sehen/ },
   // seit 5.18.0 (APD-136 Paket 2)
   kreuzAus: { was: 'APD-136/Y-25: field beachtet clearButtonMode nicht', beans: ['field'], ersetze: [["const an = mode !== 'never' && f?.matches?.(FX)", 'const an = f?.matches?.(FX)']],
     zeichen: /APD-136\/Y-25 field: clearButtonMode never/ },
@@ -526,6 +532,45 @@ async function fieldAusprobieren(t, p, { nurSchalter = false } = {}) {
   await run('Textfeld leer einzeilig, wächst mit', () => checkFeldCursor(p, { leer: '#bkFiText', drehen: false, where: where('Seite') }));
 }
 
+// APD-149/S-83, APD-149/S-84 (seit 5.19.0): ‚Ausprobieren‘ der AD-Bean textview (katalog/textview.js: #bkTvText, #bkTvLine, #bkTvEmpty, #bkTvSymbol, #bkTvOpen → #bkTw…)
+async function textviewAusprobieren(t, p, { nurFenster = false } = {}) {
+  // Feld auf Text und Cursor setzen, Schaltfläche antippen, Ergebnis lesen: Text mit | am Cursor, Meldungen change
+  const act = async (text, pos, button) => {
+    await p.evaluate(([text, pos]) => { const f = document.querySelector('#bkTvText'); f.focus(); f.value = text; f.dispatchEvent(new Event('input', { bubbles: true })); f.setSelectionRange(pos, pos); }, [text, pos]);
+    await p.evaluate(() => { window.__tv = 0; document.querySelector('#bkTvText').addEventListener('input', () => window.__tv++, { once: true }); document.querySelector('#bkTvText').scrollIntoView({ block: 'center' }); });
+    await p.click(button); await p.waitForTimeout(80);
+    return p.evaluate(() => { const f = document.querySelector('#bkTvText'), v = f.value;
+      return [v.slice(0, f.selectionStart) + '|' + v.slice(f.selectionStart), document.activeElement === f, f.clientHeight >= f.scrollHeight - 1, window.__tv]; });
+  };
+  const V = 'Fahrt nach Sydney', E = async (nr, was, text, pos, button, soll) => t.schritt(p, `textview: ${was} (APD-149/S-${nr})`, async () =>
+    t.ist(`APD-149/S-${nr} textview: ${was} – Text mit Cursor, Fokus, Feld hoch genug, change`, await act(text, pos, button), [soll, true, true, 1], 'R-5.2'));
+  if (!nurFenster) {
+    await E(83, 'Vorschlag ins leere Feld', '', 0, '#bkTvLine', `${V}|`);
+    await E(83, 'Vorschlag nach Text ohne leere letzte Zeile', 'Hafen', 5, '#bkTvLine', `Hafen\n${V}|`);
+    await E(83, 'Vorschlag nach leerer letzter Zeile', 'Hafen\n', 6, '#bkTvLine', `Hafen\n${V}|`);
+    await E(83, 'Vorschlag mit Cursor ganz oben', 'Hafen\nOper', 0, '#bkTvLine', `Hafen\nOper\n${V}|`);
+    await E(83, 'leere Zeile', 'Hafen', 2, '#bkTvEmpty', 'Hafen\n|');
+    await E(83, 'leere Zeile, wenn die letzte schon leer ist', 'Hafen\n', 2, '#bkTvEmpty', 'Hafen\n|');
+    await E(84, 'Smiley ins leere Feld', '', 0, '#bkTvSymbol', '😋 |');
+    await E(84, 'Smiley in leerer Zeile', 'Hafen\n', 6, '#bkTvSymbol', 'Hafen\n😋 |');
+    await E(84, 'Smiley hinter Smiley (zusammengesetzt)', 'Hafen\n🤷🏻‍♂️ ', 14, '#bkTvSymbol', 'Hafen\n🤷🏻‍♂️😋 |');
+    await E(84, 'Smiley mitten im Text', 'Hafen am Morgen', 5, '#bkTvSymbol', 'Hafen\n😋 | am Morgen');
+    await E(84, 'Smiley ganz am Anfang vor einer leeren Zeile', '\nHafen', 0, '#bkTvSymbol', '😋 |\nHafen');
+    // nach ⓧ ein Vorschlag: das Rückgängig verfällt, sonst holte es den alten Text zurück und der Vorschlag wäre weg (R-5.6, APD-124/E-3)
+    await t.schritt(p, 'textview: ⓧ, dann Vorschlag (APD-149/S-83)', async () => { await act('Hafen', 5, '#bkTvText + .ad-field-clear'); await p.click('#bkTvLine'); await p.waitForTimeout(150); });
+    t.ist('APD-149/S-83 textview: nach ⓧ und Vorschlag steht das ⓧ, kein altes Rückgängig', await p.evaluate(() => [document.querySelector('#bkTvText').value, document.querySelector('.ad-field-clear')?.classList.contains('undo')]),
+      [V, false], 'R-5.6');
+  }
+  // im Fenster: 30 Zeilen, Bereich oben – die neue Zeile liegt unter dem Rand und rollt ins Bild
+  await t.schritt(p, 'textview: Vorschlag im Fenster (APD-149/S-83)', async () => {
+    await p.evaluate(() => document.querySelector('#bkTvOpen').scrollIntoView({ block: 'center' })); await p.click('#bkTvOpen');
+    await warteBis(p, `!!document.querySelector('#dlg[open] #bkTwText') && ${NAV_FERTIG}`, { max: 4000 }); await p.waitForTimeout(300);
+    await p.evaluate(() => { document.querySelector('#dlg .dlg-body').scrollTop = 0; }); await p.click('#bkTwLine'); await p.waitForTimeout(300);
+  });
+  t.ist('APD-149/S-83 textview: neue letzte Zeile im Fenster ist zu sehen', await p.evaluate(() => { const f = document.querySelector('#bkTwText'), c = f.closest('.dlg-body');
+    return [f.value.endsWith('\nFahrt nach Sydney'), f.getBoundingClientRect().bottom <= c.getBoundingClientRect().bottom + 1]; }), [true, true], 'R-4.5');
+}
+
 // APD-149/S-35 bis APD-149/S-43 (seit 5.17.0): ‚Ausprobieren‘ der AD-Bean quicklook (katalog/quicklook.js: #bkQuHoch mit output.…, #bkQuQuer mit wide.… und backup)
 const QUICKLOOK = {   // Lage der Seite: Fenster, Meldung, Quelle, Titel, Druckbereich, Protokoll
   state: p => p.evaluate(() => { const d = document.querySelector('#dlg[open]'), m = document.querySelector('#msg[open]'), a = document.getElementById('printout');
@@ -822,6 +867,11 @@ export async function katalog(pw, { out, teil = '' } = {}) {
       // seit 5.18.0 (APD-136/Y-23 bis APD-136/Y-26): iPad quer und iPhone hoch, mit Gegenprobe nur der Schalter
       if (kennung === 'field' && ['iPad quer', 'iPhone hoch'].includes(ansicht)) {
         await fieldAusprobieren(t, p, { nurSchalter: !!gp }).catch(e => t.fehler('R-5.6', `APD-136/Y-23 bis APD-136/Y-26 field: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+        for (let i = 0; i < 3 && await p.locator('#dlg[open], .menu, .pop').count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
+      }
+      // seit 5.19.0 (APD-149/S-83, APD-149/S-84): iPad quer und iPhone hoch, mit Gegenprobe nur das Fenster
+      if (kennung === 'textview' && ['iPad quer', 'iPhone hoch'].includes(ansicht)) {
+        await textviewAusprobieren(t, p, { nurFenster: !!gp }).catch(e => t.fehler('R-5.2', `APD-149/S-83, APD-149/S-84 textview: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
         for (let i = 0; i < 3 && await p.locator('#dlg[open], .menu, .pop').count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
       }
       // seit 5.17.0 (APD-149/S-35 bis APD-149/S-43): iPad quer und iPhone hoch, iPhone quer nur APD-149/S-36
