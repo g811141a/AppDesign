@@ -371,6 +371,19 @@ export function texteMenues() {
     return f;
   }
 }
+// APD-190/T-1 (seit 5.20.0, R-4.1): der graue Infotext unter einem Menüpunkt (.sub) steht mit Abstand unter der letzten Zeile seines Namens – auch bei zwei Zeilen
+// (Reiselogbuch ‚PDF (mit iOS 27 zurzeit nicht möglich)‘: er lag 4 px darin) und bei jeder Textgröße. Läuft in der Seite nach jedem Schritt in measure;
+// Gegenprobe: lauf.mjs --gegenprobe masse, Fall infotext.
+export function menuSubtitles() {
+  const out = [], rects = e => { const r = document.createRange(); r.selectNodeContents(e); return [...r.getClientRects()].filter(b => b.width && b.height); };
+  document.querySelectorAll('.menu .mi + .sub').forEach(sub => {
+    const mi = sub.previousElementSibling, label = [...mi.childNodes].filter(n => n.nodeType === 3 && n.data.trim()).flatMap(rects), text = rects(sub);
+    if (!label.length || !text.length) return;
+    const gap = Math.min(...text.map(b => b.top)) - Math.max(...label.map(b => b.bottom));
+    if (gap < 4) out.push(`R-4.1 APD-190/T-1 Infotext ‚${sub.textContent.trim().slice(0, 40)}‘ steht ${gap.toFixed(1)} px unter ‚${mi.textContent.trim().slice(0, 40)}‘ (mindestens 4 px)`);
+  });
+  return out;
+}
 // R-10.7 außerhalb der Seite (z. B. geteilte Dateien in backup.mjs): dieselben Muster wie in texteMenues
 export function dateinameFehler(n) {
   const f = [], ende = n.replace(/\.(html|pdf|json)$/, '');
@@ -952,7 +965,7 @@ export function measurePage([skip, sources, frameCheck]) {
 }
 
 // Quelltexte der übrigen Messungen der Grundregeln – measurePage führt sie im selben Aufruf aus (APD-157)
-const MEASURE_SOURCES = [bezeichnungen, kastenBezeichnung, kopfVerlauf, masseStile, texteMenues].map(f => f.toString());
+const MEASURE_SOURCES = [bezeichnungen, kastenBezeichnung, kopfVerlauf, masseStile, texteMenues, menuSubtitles].map(f => f.toString());
 
 // frameCheck (seit 5.7.0, APD-157/T-4): false schaltet in measure() die Prüfung ‚im selben Bild keine Animation‘ ab – nur für die Gegenprobe
 // (pruefseite.mjs, checkMeasureAfterSettle; lauf.mjs --gegenprobe pruefseite, Fall noFrameCheck).

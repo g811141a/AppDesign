@@ -307,6 +307,8 @@ export const GEGENPROBEN_MASSE = {
   drehsprung: { zeichen: /R-8\.1 .*M-1[0-3] [^\n]*kein Sprung/, was: 'Kopf springt nach dem Drehen 250 ms um 30 px (APD-157/T-8)', test: 'ablauf-drehen-iphone' },
   // seit 5.12.1 (APD-147/T-33): safe (hig.mjs) wartet auf den Zustand statt fest 120 ms – die Kopfzeilen ohne sicheren Rand oben müssen weiter gemeldet werden
   sicherrand: { zeichen: /R-1\.7 .*liegt \d+ px oben/, was: 'Kopfzeilen ohne sicheren Rand oben (APD-147/T-33)' },
+  // seit 5.20.0 (APD-190/T-1): Menüpunkt mit Infotext ohne Abstand oben und unten, wie bis 5.19.0
+  infotext: { zeichen: /R-4\.1 APD-190\/T-1 /, was: 'Infotext klebt am zweizeiligen Menüpunkt (APD-190/T-1)' },
 };
 function gegenprobeMasse(fall) {
   const beob = fn => new MutationObserver(() => fn()).observe(document, { subtree: true, childList: true });
@@ -319,6 +321,7 @@ function gegenprobeMasse(fall) {
     fensterbreit: () => stil('#dlg:not(.wide) { width: 95vw !important; max-width: none !important; }'),
     fensterschmal: () => stil('#dlg:not(.wide) { width: 400px !important; min-width: 0 !important; }'),
     menue: () => stil('.menu:not(.submenu) { width: 320px !important; }'),
+    infotext: () => stil('.menu .mi.has-sub { padding-top: 0 !important; padding-bottom: 0 !important; }'),
     untermenue: () => new MutationObserver(() => document.querySelectorAll('.menu.submenu').forEach(m => { const mi = m.querySelector('.mi');
       while (mi && m.querySelectorAll('.mi').length < 6) m.append(mi.cloneNode(true)); })).observe(document, { subtree: true, childList: true }),
     schalter: () => stil('.swlist .check { min-height: 48px !important; }'),
