@@ -277,6 +277,7 @@ Body = Grundgröße der Stufe (14 … 53). Zeilenabstände und Werte wörtlich a
   das Hinweisfenster mit dem Ergebnis und ggf. der Backup-Erinnerung (10).
 - **Meldung** (ohne Entscheidung, z. B. Fehler) **und Ergebnisfenster**: x links oben, Titel, Text und Schaltflächen zentriert (R-3.10); höchstens
   eine Schaltfläche zu den Einzelheiten (10).
+- Eine Hinweisleiste steht beim Rollen unter der Kopfzeile fest; ab der Textgröße AX1 rollt sie mit, sonst verdeckte sie den Inhalt.
 - Technisch: ein Dialog, dessen Inhalt ausgetauscht wird (nicht schließen und neu öffnen); ein zweiter Dialog nur für Meldungen.
 
 ## 8. Eingaben, Pflichtfelder und Fehlermeldungen
