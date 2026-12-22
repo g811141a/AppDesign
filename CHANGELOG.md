@@ -3,6 +3,96 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.16.0 – 21.12.2026
+
+AppDesign 5.16.0 · Designrichtlinie allgemein 5.16.0 · Zusammenarbeit allgemein 3.29.0 · Reiselogbuch 3.73.0 (Fassung 5.16.0)
+
+Werkzeuge Lagebild und Messung (APD-174, APD-171) und Wackler in den Prüfungen (APD-173, APD-181); Vorlagen und Testfall-Listen `arbeit/APD-174 0054 Entscheidungsvorlage.md`,
+`arbeit/APD-171 0054 Entscheidungsvorlage.md`, `arbeit/APD-173 0054 Entscheidungsvorlage.md` und `arbeit/APD-181 0054 Entscheidungsvorlage.md`, je Möglichkeit a, entschieden 21.12.2026, Sitzung AppDesign 0054.
+Vier Themen in einer Version statt höchstens zwei (Zusammenarbeit 0 Nr. 8): vom Nutzer gewählt, ein voller Prüflauf statt zwei (`arbeit/0055 Bau-Frage 5.16.0 mit V1.md`). APD-174 und APD-171
+durch einen Hilfsagenten (`arbeit/APD-174 0055 Stand Hilfsagenten.md`), APD-173 und APD-181 in der Hauptsitzung (Sitzung AppDesign 0055). Dazu kamen vor der Veröffentlichung APD-175, APD-165,
+APD-182, APD-176 und APD-161 (vom Nutzer gewählt 21.12.2026, Sitzung AppDesign 0056, im Fenster – `arbeit/0056 Bau-Frage 5.16.0 mit weiteren Themen.md`); APD-176 und APD-161 durch einen
+Hilfsagenten (`arbeit/APD-161 0056 Stand Hilfsagenten.md`). Usertest: P-144 im Reiselogbuch.
+
+**APD-174 – ‚in dieser Umgebung nicht messbar‘**
+
+- **`werkzeug/messung.mjs`:** Ist die Kennung der Sitzung gesetzt, fehlt aber der Ordner `projects`, meldet das Werkzeug ‚in dieser Umgebung nicht messbar – Übergabegrenze nicht
+  überwacht, nach dem Thema übergeben‘ (`nichtMessbar`, Rückgabewert 1) statt ‚keine Sitzungsdaten gefunden‘. Fehlt nur die Datei zur Kennung, misst es wie bisher die neueste und sagt es
+  jetzt: ‚ℹ Datei zur Kennung fehlt – neueste genommen‘.
+- **`werkzeug/lagebild.mjs`:** dieselbe Meldung mit ‚⚠‘ unter ‚Auffälligkeiten‘ statt des Hinweises auf `get_session`.
+- **Zusammenarbeit 3.29.0, 2.2:** was Claude bei ‚nicht messbar‘ tut (Wortlaut freigegeben 21.12.2026, Sitzung AppDesign 0054, im Fenster).
+- **Prüfungen:** `tests/messung.mjs` APD-174/T-1 bis T-3, `tests/lagebild.mjs` APD-174/T-4; Gegenprobe `--gegenprobe umgebung` in beiden.
+- AD-Bean: keine, weil nur Werkzeuge und die Zusammenarbeit geändert werden.
+
+**APD-171 – `lagebild.mjs` holt `main` selbst**
+
+- **`werkzeug/lagebild.mjs`:** holt vor dem Lesen `origin/main` von AppDesign und jeder App (`holeMain`, höchstens 30 s je Repo). Scheitert es, steht ‚⚠ main nicht geholt (Stand von …)‘
+  unter ‚Auffälligkeiten‘, das Lagebild entsteht trotzdem; ist die Zeit des letzten Holens nicht bekannt, steht das da. Mit `--ohne-netz` wird nicht geholt. Das Holen nennt das Ziel
+  ausdrücklich, weil `git fetch origin main` im Klon eines einzelnen Zweigs `origin/main` nicht aktualisiert.
+- **Prüfungen:** `tests/lagebild.mjs` APD-171/T-1 bis T-3 mit Wegwerf-Repos, ohne Netz; Gegenprobe `--gegenprobe holen`.
+- AD-Bean: keine, weil nur ein Werkzeug geändert wird.
+
+**APD-173 – Ausgabe roter Läufe sofort gesichert**
+
+- **`tests/lauf.mjs`:** Die Ausgabe eines roten Laufs liegt sofort in `tests/out/rot-<Name>[-<Teil>]-<Browser>.txt` (mit Zeitpunkt), noch vor der Wiederholung allein. Wird sie grün, wird daraus
+  `wackelt-…txt`; wieder rot, bleibt `rot-…txt`. Bis 5.15.0 entstand die Datei erst nach der grünen Wiederholung – brach diese ab, ging der Befund verloren (Wackler `hig (Text 23)` im Prüflauf 5.12.0).
+  Der Wackler selbst trat in vier vollen Läufen (5.12.1 bis 5.15.0) nicht wieder auf.
+- **Zusammenarbeit 3.29.0, 0 Nr. 2** (Wortlaut freigegeben 21.12.2026, Sitzung AppDesign 0054, im Fenster).
+- **Prüfungen:** `tests/lauf-selbsttest.mjs` APD-173/T-1 bis T-3; T-1 und T-3 gegen 5.15.0 rot.
+- AD-Bean: keine, weil nur ein Prüfwerkzeug geändert wird.
+
+**APD-181 – Wackler `offline-regeln` in WebKit**
+
+- **`tests/offline.mjs`:** Verliert die Prüfumgebung den Speicher des Service Workers (Netzprozess des Browsers abgestürzt), wird die Ansicht bis zu dreimal statt zweimal geprüft, mit 2 s Pause vor
+  jedem neuen Versuch (`retryLostStorage`). Eine weiße Seite bei gefülltem Speicher bleibt sofort rot. `PRUEF_OFFLINE_VERLUST=n` stellt den Verlust im Browser nach.
+- **`CLAUDE.md` 2.19.0:** ‚bis zu zweimal neu‘ (Wortlaut freigegeben 21.12.2026, Sitzung AppDesign 0055, im Fenster).
+- **Prüfungen:** `tests/lauf-selbsttest.mjs` APD-181/T-1 bis T-3 mit Gegenprobe (zwei Versuche → rot); in Chromium mit zweimal geleertem Speicher: 5.15.0 rot, 5.16.0 grün.
+- AD-Bean: keine, weil nur eine Prüfung geändert wird.
+
+**APD-175 – `backlog.mjs` gibt Schritte einzeln aus**
+
+- **`werkzeug/backlog.mjs`:** Der Einzelabruf nimmt auch einen Schritt eines Themas (`APD-n/X-m`, z. B. `APD-135/B-3.3`), nicht nur `APD-n`. Er trifft dabei weder `APD-135/B-3.31` noch
+  `APD-135/B-3.3.1`. Damit kann ein Schritt eines offenen Themas unter ‚0. Nächste Version‘ stehen, ohne dass `doku-regeln` rot wird.
+- **Prüfungen:** `tests/doku.mjs` – `checkBacklogHeads` APD-175/T-1 bis T-3 mit Probe-Backlog; APD-175/T-1 gegen 5.15.0 rot; Gegenprobe `--gegenprobe backlog` (Fall APD-175/T-1).
+- AD-Bean: keine, weil nur ein Werkzeug geändert wird.
+
+**APD-165 – Feinschliff `vorbereiten --fassung`**
+
+- **`werkzeug/veroeffentlichen.mjs`:** Die Richtlinien-Versionen einer veröffentlichten Fassung kommen aus `origin/main`, die einer nur vorbereiteten aus dem Ordner `fassung/`. Fehlt der Text
+  an beiden Stellen, bricht `vorbereiten` ab, statt still den Arbeitsstand zu nehmen. `--fassung` ohne `--app` meldet ‚braucht --app‘. Der Hinweis auf eine ältere Fassung sagt ‚schon
+  veröffentlicht‘ nur, wenn die Fassung auf `origin/main` liegt.
+- **`los`** startet `tests/lauf-selbsttest.mjs` auch, wenn sich nur `tests/offline.mjs` geändert hat.
+- **Prüfungen:** `werkzeug/veroeffentlichen-selbsttest.mjs` APD-165/T-1 bis T-4, alle vier gegen 5.15.0 rot; Gegenprobe zu APD-165/T-1 darin. APD-164/V-5 prüft jetzt mit einer wirklich
+  veröffentlichten Fassung.
+- **Selbsttest berichtigt:** Der Fall APD-128/M-7 suchte in der App noch `sub:`, dort heißt es `subtitle:`. Der Selbsttest brach deshalb ab. Aufgefallen ist es erst jetzt, weil `los` ihn nur
+  startet, wenn sich das Skript geändert hat.
+- AD-Bean: keine, weil nur ein Werkzeug geändert wird.
+
+**APD-182 – Lagebild nennt eine fremde Sitzungsdatei**
+
+- **`werkzeug/lagebild.mjs`:** Fehlt die Datei zur Kennung der Sitzung, nimmt das Werkzeug wie bisher die neueste andere, sagt es aber: ‚⚠ Datei zur Kennung fehlt – neueste genommen‘ unter
+  ‚Auffälligkeiten‘, dazu der Dateiname bei Modell und Aufwand. Mit `--datei` gibt es keine Warnung.
+- **Prüfungen:** `tests/lagebild.mjs` APD-182/T-1 und T-2; APD-182/T-1 gegen 5.15.0 rot; Gegenprobe `--gegenprobe fremd`.
+- AD-Bean: keine, weil nur ein Werkzeug geändert wird.
+
+**APD-161 – Feldwechsel mit Tastatur zu einem Feld über dem oberen Rand**
+
+- **Neue Prüfung** (Reiselogbuch, `tests/ablauf-feld-rollen.mjs`): APD-161/T-1 bis T-10 am iPhone hoch und quer und am iPad quer, in Chromium und WebKit. ‚Halb verdeckt‘ ist jetzt auch in WebKit rot.
+- **Gefundener Fehler, behoben in `ui.js`:** Beim Wechsel mit dem Pfeil zu einem Textfeld, das höher ist als der sichtbare Teil, rollte das Fenster zweimal: erst zum Anfang, dann zur Cursorzeile (seit
+  5.0.0, APD-151). Der Cursor stand beim ersten Rollen noch am Anfang. Jetzt kommt er vorher ans Ende, und es bleibt bei einem Schub. Erlaubt vom Nutzer (22.12.2026, Sitzung AppDesign 0056, im
+  Fenster – `arbeit/0056 Fragen für die Nacht.md`). Am Gerät zu bestätigen: P-144/2.
+- **Vorprüfung:** APD-161/T-10 mit dem alten `ui.js` in beiden Browsern rot (zwei Schübe), jetzt grün (ein Schub); `ablauf-feld-cursor` in beiden Browsern und `ablauf-feld-tastatur` in WebKit grün.
+  Gegenprobe `PRUEF_NUR=APD-161 PRUEF_V=4.71.1`.
+- AD-Bean: keine, weil das Rollen zum Feld zum Kern von `ui.js` gehört.
+
+**APD-176 – Wackler `ablauf-navigation` in WebKit**
+
+- **`tests/ablauf.mjs`:** `checkNavigation` wartet vor dem Antippen höchstens 5 s, bis die Startliste sichtbar und ruhig ist. Bleibt sie verborgen, nennt die Meldung den vorigen Schritt, und die bisherigen
+  Meldungen bleiben erhalten. Bis 5.15.0 brach die Prüfung nach 30 s ohne sie ab.
+- **Ursache weiter unbekannt:** Ein spätes Zurückgleiten erklärt den Wackler nicht, denn auch die alte Prüfung wartet beim Klick bis zu 30 s.
+- **Prüfungen:** APD-176/T-1 und T-2 und Gegenprobe mit `PRUEF_GEGENPROBE=navigation:startlisteSpaet`, `startlisteWeg` und `startlisteOhneWarten`.
+- AD-Bean: keine, weil nur eine Prüfung geändert wird.
+
 ## 5.15.0 – 20.12.2026
 
 AppDesign 5.15.0 · Designrichtlinie allgemein 5.15.0 · Zusammenarbeit allgemein 3.28.0 · Reiselogbuch 3.72.0 (Fassung 5.15.0)

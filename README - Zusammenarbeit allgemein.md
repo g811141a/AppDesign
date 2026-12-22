@@ -1,6 +1,6 @@
 # Zusammenarbeit allgemein
 
-**Version 3.28.0** · Stand 19.12.2026
+**Version 3.29.0** · Stand 21.12.2026
 
 Regeln für die Zusammenarbeit mit Claude bei allen Web-Apps für iPad und iPhone von g811141a. Die Datei liegt im Design-Repo **AppDesign**
 (g811141a/AppDesign); App-Eigenes steht in der `CLAUDE.md` des App-Repos. **Abschnitt 0 ist das Arbeitsmodell** (oben der Kasten ‚Immer‘ und ‚Jede
@@ -87,7 +87,8 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
 2. **Prüfen parallel und sparsam:** `node tests/alle.mjs` in der App (Werkzeug `tests/lauf.mjs`: zuerst der Vorlauf `doku-regeln` (einmal) und
    `version-regeln` – rot bricht sofort ab; dann parallel mit **höchstens Kerne − 1 Läufen gleichzeitig** (unter Volllast erzeugt WebKit Fehlalarme; im
    Veröffentlichungs-Skript `--jobs`), die längsten zuerst; **ein roter Lauf läuft sofort allein** (keine neuen Läufe, die laufenden laufen zu
-   Ende, dann der rote ohne Last, dann weiter) – grün heißt ‚wackelt‘, seine Ausgabe bleibt in `tests/out/wackelt-<Name>-<Browser>.txt`; wieder rot
+   Ende, dann der rote ohne Last, dann weiter) – die Ausgabe des roten Versuchs sichert das Werkzeug sofort in
+   `tests/out/rot-<Name>-<Browser>.txt`; grün heißt ‚wackelt‘, die Ausgabe bleibt dann in `tests/out/wackelt-<Name>-<Browser>.txt`; wieder rot
    heißt **bestätigt rot**; Abbruch ab dem dritten bestätigt roten Lauf; Gegenprobe `--gegenprobe`). **Jeder Wackler wird gemeldet:** im Bericht
    (Nr. 11) und im Backlog – beim vorhandenen Punkt ergänzt (wie oft, welche Version) oder als neuer Punkt (Frage nach Nr. 24). **Kein blinder Neustart:** Ist der Prüflauf einer Version zum zweiten Mal rot, startet Claude ihn nicht neu, bevor die
    Ursache geklärt ist: Muster über alle Läufe (welche Prüfungen, Browser, Art), jede rote Prüfung allein **und** unter Last gegen `main`. Ergebnis und
@@ -308,8 +309,9 @@ Prüfung: Selbstkontrolle; Namen der AD-Beans `checkBeans` (R-1.13).
 
 - Claude liest den Kontextstand mit `node ../AppDesign/werkzeug/messung.mjs` (in AppDesign `node werkzeug/messung.mjs`) ab –
   unmittelbar vor jedem Fenster, nie geschätzt – und setzt ihn als ‚(Kontext N)‘ ans Ende jeder Frage im Fenster (Kasten Punkt 5);
-  meldet das Werkzeug einen Fehler, steht der Fehler statt der Zahl da. Die Zeitzeile des Werkzeugs und die Uhrzeitzeile stehen nicht
-  in der Antwort.
+  meldet das Werkzeug einen Fehler, steht der Fehler statt der Zahl da; meldet es ‚nicht messbar‘ (die Umgebung schreibt keine
+  Sitzungsdatei), sagt Claude es im Lagebild und übergibt nach dem Thema. Die Zeitzeile des Werkzeugs und die Uhrzeitzeile stehen
+  nicht in der Antwort.
 - **Kontext:** Größe der Sitzung = Eingabe + Zwischenspeicher + geschrieben des letzten eigenen Modell-Aufrufs. Ab der Arbeitsgrenze
   (0 Nr. 13) oder nach einer automatischen Zusammenfassung hängt das Werkzeug ‚⚠ Übergabe fällig‘ an; dann übergibt Claude nach dem laufenden
   Schritt von selbst (0 Nr. 13). Läuft der letzte Aufruf mit einem anderen Modell als die Sitzung eingestellt hat (Rückfall bei hoher Last,

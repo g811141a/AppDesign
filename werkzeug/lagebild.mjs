@@ -6,14 +6,18 @@
 //   (model_fallback) aus der Sitzungsdatei (so wie werkzeug/messung.mjs sie findet) · Autocompact aus der Umgebung.
 // Vor jeder Auffälligkeit steht ‚⚠ …‘: offener Usertest, Rückfall bzw. anderes Modell als eingestellt, Aufwand anders als eingestellt (CLAUDE_EFFORT),
 // CLAUDE_CODE_EFFORT_LEVEL gesetzt, Autocompact aus bzw. Schwelle unter der Grenze für die Übergabe (GRENZE, messung.mjs), Pages nicht lesbar bzw. rot.
+// Seit 5.16.0: vor dem Lesen von main holt es main je Repo selbst (APD-171; nicht mit --ohne-netz) – scheitert das, ‚⚠ main nicht geholt …‘; schreibt die
+// Umgebung keine Sitzungsdatei, ‚⚠ in dieser Umgebung nicht messbar …‘ (APD-174, nichtMessbar aus messung.mjs);
+// fehlt nur die Datei zur Kennung, ‚⚠ Datei zur Kennung fehlt – neueste genommen‘ (APD-182).
 // Nutzungsgrenze und Schwelle aus get_session ergänzt Claude von Hand (Zeile ‚(aus get_session ergänzen)‘).
 //   node werkzeug/lagebild.mjs <Chatnummer> [--datei <sitzung.jsonl>] [--ohne-netz] [--stdout]
 // Rückgabewert 0 = Datei geschrieben (bzw. ausgegeben), 1 = Aufruf falsch. Prüfung: tests/lagebild.mjs (Gegenprobe --gegenprobe).
-import { readFileSync, writeFileSync, existsSync, readdirSync, realpathSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { basename, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { repos, zerlege, titel } from './backlog.mjs';
-import { sitzungsdatei, GRENZE, zahl } from './messung.mjs';
+import { sitzungsdatei, nichtMessbar, NICHT_MESSBAR, GRENZE, zahl } from './messung.mjs';
 
 const AD = new URL('../', import.meta.url);
 const lies = u => { try { return readFileSync(u, 'utf8'); } catch { return null; } };
@@ -59,6 +63,24 @@ export function pagesLauf(dir, { ohneNetz = false } = {}) {
   } catch { return null; }
 }
 
+// seit 5.16.0 (APD-171): origin/main holen, höchstens 30 s; null = geholt (bzw. ohne Netz nicht versucht), sonst { stand: Zeit des letzten Holens oder null }.
+// Mit ausdrücklicher Refspec: enthält die des Klons main nicht (flacher Klon eines Zweigs), schreibt ‚git fetch origin main‘ nur FETCH_HEAD.
+const HOLEN_MS = 30000;
+export function holeMain(dir, { ohneNetz = false } = {}) {
+  if (ohneNetz) return null;
+  const pfad = fileURLToPath(dir);
+  // Zeit vor dem Versuch lesen – ein gescheitertes Holen leert FETCH_HEAD; ohne Zeile für main (anderer Zweig geholt, frischer Klon) unbekannt
+  let stand = null;
+  try {
+    const f = resolve(pfad, execFileSync('git', ['-C', pfad, 'rev-parse', '--git-path', 'FETCH_HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim());
+    if (/\tbranch 'main' of /.test(readFileSync(f, 'utf8'))) stand = statSync(f).mtime;
+  } catch {}
+  try {
+    execFileSync('git', ['-C', pfad, 'fetch', '--quiet', 'origin', '+refs/heads/main:refs/remotes/origin/main'], { stdio: 'ignore', timeout: HOLEN_MS, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } });
+    return null;
+  } catch { return { stand }; }
+}
+
 // main eines Repos: Kurzname und Betreff von origin/main (ohne origin/main der lokale main)
 export function mainStand(dir) {
   for (const ref of ['origin/main', 'main']) try {
@@ -69,7 +91,7 @@ export function mainStand(dir) {
 }
 
 // Alles sammeln, was das Lagebild braucht (Dateien, git, gh); lagebild() macht daraus den Text
-export function sammle({ ad = AD, datei = sitzungsdatei(process.env.CLAUDE_CODE_SESSION_ID), env = process.env, ohneNetz = false } = {}) {
+export function sammle({ ad = AD, env = process.env, wurzel, datei = sitzungsdatei(env.CLAUDE_CODE_SESSION_ID, wurzel), gesucht = false, ohneNetz = false } = {}) {
   const ui = lies(new URL('v5/ui.js', ad)) || '';
   let apps = [];
   try { apps = JSON.parse(lies(new URL('werkzeug/apps.json', ad)) || '[]'); } catch {}
@@ -77,16 +99,19 @@ export function sammle({ ad = AD, datei = sitzungsdatei(process.env.CLAUDE_CODE_
     .sort((a, b) => a.split('.').map(Number).reduce((s, x, i) => s || x - b.split('.').map(Number)[i], 0)) : [];
   return {
     ad: { arbeitsstand: ui.match(/const AD_VERSION = '([\d.]+)'/)?.[1] || null, fassung: fassungen.at(-1) || null, claude: version(lies(new URL('CLAUDE.md', ad))),
-      zusammenarbeit: version(lies(new URL('README - Zusammenarbeit allgemein.md', ad))), main: mainStand(ad), pages: pagesLauf(ad, { ohneNetz }) },
+      zusammenarbeit: version(lies(new URL('README - Zusammenarbeit allgemein.md', ad))), nichtGeholt: holeMain(ad, { ohneNetz }), main: mainStand(ad), pages: pagesLauf(ad, { ohneNetz }) },
     apps: apps.map(a => { const dir = new URL(`../${a.repo}/`, ad), html = lies(new URL('index.html', dir));
       return { titel: a.titel, da: html !== null, version: html?.match(/const APP_VERSION = '([\d.]+)'/)?.[1] || null, fassung: html?.match(/const AD_NEEDED = '([\d.]+)'/)?.[1] || null,
-        claude: version(lies(new URL('CLAUDE.md', dir))), main: html !== null ? mainStand(dir) : null }; }),
+        claude: version(lies(new URL('CLAUDE.md', dir))), nichtGeholt: html !== null ? holeMain(dir, { ohneNetz }) : null, main: html !== null ? mainStand(dir) : null }; }),
     backlogs: repos(ad).map(([name, u]) => ({ name, text: lies(new URL('BACKLOG.md', u)) })),
-    datei, zeilen: sitzung(datei), env,
+    datei, zeilen: sitzung(datei), env, nichtMessbar: !datei && nichtMessbar(env, wurzel),
+    // seit 5.16.0 (APD-182): selbst gesucht, aber die Datei zur Kennung fehlt – sitzungsdatei() nimmt dann die neueste einer anderen Sitzung
+    fremdeDatei: Boolean(gesucht && datei && env.CLAUDE_CODE_SESSION_ID && basename(datei) !== `${env.CLAUDE_CODE_SESSION_ID}.jsonl`),
   };
 }
 
 const datum = d => `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
+const zeitpunkt = d => d.toISOString().replace(/^(\d+)-(\d+)-(\d+)T(\d+:\d+).*$/, '$3.$2.$1 $4 UTC');
 const AUFWAND = { low: 'niedrig', medium: 'mittel', high: 'hoch', xhigh: 'sehr hoch', max: 'maximal' };
 const kern = m => m?.replace(/\[[^\]]*\]$/, '') || m;
 
@@ -99,6 +124,8 @@ export function lagebild(d, { chat = '????', jetzt = new Date() } = {}) {
   out.push('## Versionen', '', '| Teil | Version | Beleg |', '|---|---|---|');
   for (const a of d.apps) out.push(a.da ? `| ${a.titel} | **${a.version || '?'}**, lädt Fassung **${a.fassung || '?'}** | \`index.html\`: \`APP_VERSION\`, \`AD_NEEDED\` |`
     : `| ${a.titel} | nicht geholt | – |`);
+  for (const [name, r] of [['AppDesign', d.ad], ...d.apps.map(a => [a.titel, a])]) if (r.nichtGeholt)
+    W(`main nicht geholt (${r.nichtGeholt.stand ? `Stand von ${zeitpunkt(r.nichtGeholt.stand)}` : 'Zeit des letzten Holens unbekannt'}) – ${name}`);
   const pg = d.ad.pages;
   const pages = !pg ? W('Pages nicht lesbar') : pg.status !== 'completed' ? `Pages-Lauf (${pg.sha}) ‚${pg.status}‘` : pg.conclusion === 'success' ? `Pages-Lauf (${pg.sha}) ‚success‘`
     : W(`Pages-Lauf (${pg.sha}) ‚${pg.conclusion}‘`);
@@ -130,7 +157,9 @@ export function lagebild(d, { chat = '????', jetzt = new Date() } = {}) {
   // Modell, Aufwand, Rückfall, Autocompact
   out.push('## Modell, Aufwand, Autocompact, Nutzungsgrenze', '');
   const m = modellUndAufwand(d.zeilen);
-  if (!d.zeilen.length) out.push(`- ${W('Sitzungsdatei nicht lesbar')} (${d.datei || 'keine gefunden'}) – Modell und Aufwand aus \`get_session\` ergänzen.`);
+  if (d.fremdeDatei) out.push(`- ${W('Datei zur Kennung fehlt – neueste genommen')} (\`${basename(d.datei)}\`): Modell, Rückfall und Aufwand können von einer anderen Sitzung stammen.`);
+  if (d.nichtMessbar) out.push(`- ${W(NICHT_MESSBAR)} (Modell und Aufwand nicht lesbar).`);
+  else if (!d.zeilen.length) out.push(`- ${W('Sitzungsdatei nicht lesbar')} (${d.datei || 'keine gefunden'}) – Modell und Aufwand aus \`get_session\` ergänzen.`);
   else {
     const anders = m.modell && m.eingestellt && kern(m.modell) !== kern(m.eingestellt);
     out.push(`- **Modell:** ${m.modell ? `\`${m.modell}\`` : '?'}${m.eingestellt ? ` (eingestellt \`${m.eingestellt}\`)` : ''}${anders ? ` – ${W('anderes Modell als eingestellt')}` : ''}`);
@@ -150,11 +179,11 @@ export function lagebild(d, { chat = '????', jetzt = new Date() } = {}) {
   return out.join('\n');
 }
 
-export function hauptprogramm(argv = process.argv.slice(2), env = process.env, ad = AD) {
+export function hauptprogramm(argv = process.argv.slice(2), env = process.env, ad = AD, wurzel) {
   const chat = argv.find(a => /^\d{4}$/.test(a));
   if (!chat) { console.error('✗ lagebild: Chatnummer fehlt – node werkzeug/lagebild.mjs <Chatnummer, vierstellig> [--datei <sitzung.jsonl>] [--ohne-netz] [--stdout]'); return 1; }
   const opt = n => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : undefined; };
-  const text = lagebild(sammle({ ad, datei: opt('--datei') || sitzungsdatei(env.CLAUDE_CODE_SESSION_ID), env, ohneNetz: argv.includes('--ohne-netz') }), { chat });
+  const text = lagebild(sammle({ ad, datei: opt('--datei') || sitzungsdatei(env.CLAUDE_CODE_SESSION_ID, wurzel), gesucht: !opt('--datei'), wurzel, env, ohneNetz: argv.includes('--ohne-netz') }), { chat });
   if (argv.includes('--stdout')) { process.stdout.write(text); return 0; }
   const ziel = new URL('arbeit/' + `Lagebild ${chat}.md`, ad);
   writeFileSync(ziel, text);

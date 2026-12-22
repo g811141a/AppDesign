@@ -1,6 +1,6 @@
 # AppDesign – Hinweise für Claude
 
-**Version 2.18.0** · Stand 10.12.2026
+**Version 2.19.0** · Stand 21.12.2026
 
 ## Zuerst lesen (gezielt, Zusammenarbeit 0 Nr. 15)
 
@@ -43,7 +43,7 @@ Wiederholung.
   `node tests/alle.mjs` (`--alle`, `--gegenprobe [grundregeln]`, `--abdeckung`); einzeln in WebKit
   `PRUEF_BROWSER=webkit node tests/<datei>.mjs`; AppDesign-Selbsttest `node tests/lauf-selbsttest.mjs`. Es laufen höchstens
   Kerne − 1 Browser gleichzeitig (Standard `--jobs`, bei 4 Kernen 3), erst Chromium, dann WebKit; `offline.mjs` erkennt den Absturz des WebKit-Netzprozesses der
-  Prüfumgebung und prüft die Ansicht einmal neu.
+  Prüfumgebung und prüft die Ansicht bis zu zweimal neu.
   Bringt die Umgebung einen neueren Chromium als die Revision zu Playwright 1.56.1 (1194; zurzeit Chrome 153 = 1243), danach Verweise
   anlegen, sonst meldet die Prüfung ‚chromium fehlt‘: `mkdir -p /opt/pw-browsers/chromium-1194 /opt/pw-browsers/chromium_headless_shell-1194 &&
   ln -sfn /opt/pw-browsers/chromium-1243/chrome-linux64 /opt/pw-browsers/chromium-1194/chrome-linux &&

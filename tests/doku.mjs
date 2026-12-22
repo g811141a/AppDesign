@@ -5,9 +5,11 @@
 //       jeder Usertest hat nummerierte Schritte und mindestens ein ‚Erwartet‘.
 // Einbinden im Prüfskript der App:  import { checkDocs } from '../../AppDesign/tests/doku.mjs';
 //                                   const fehler = checkDocs(new URL('..', import.meta.url), 'Reiselogbuch');
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { arbeitsOrdner } from './version.mjs';
 // Seit 4.14.1 (APD-5/D-6): Richtlinie und Zusammenarbeit so, wie sie in der Fassung der App stehen (fassung/X.Y.Z/) –
@@ -267,8 +269,13 @@ export function checkCollab(appDir, app) {
 // APD-158/T-3 jeder Titel höchstens 90 Zeichen, ohne Klammerzusatz mit Leerzeichen davor, nie leer;
 // APD-158/T-4 Einzelabruf: die ganze Zeile; unbekannte Nummer: Abbruch mit Meldung und Rückgabewert ≠ 0.
 // APD-158/T-5 Gegenprobe: PRUEF_GEGENPROBE=backlog:APD-158/T-5 nimmt einen Eintrag aus der Ausgabe – T-1 wird rot (lauf.mjs --gegenprobe backlog).
-export const GEGENPROBEN_BACKLOG = { 'APD-158/T-5': { was: 'ein Eintrag fehlt in der Ausgabe', zeichen: /APD-158\/T-1 .*0-mal/ } };
-export function checkBacklogHeads(appDir, app, gp = (process.env.PRUEF_GEGENPROBE || '').match(/^backlog:(APD-158\/T-5)$/)?.[1]) {
+// Seit 5.16.0 (APD-175, arbeit/APD-175 0054 Entscheidungsvorlage.md): Einzelabruf eines Schritts (APD-n/X-m) – das Werkzeug läuft als Kopie neben einem
+// Probe-Backlog im Notizordner (Schritte APD-135/B-3.31, APD-135/B-3.3.1 und APD-135/B-3.3 unter ‚0.‘, das Thema APD-135 unter ‚2.‘):
+// APD-175/T-1 APD-135/B-3.3 gibt seine ganze Zeile aus, Rückgabewert 0; APD-175/T-2 die Zeilen von APD-135/B-3.31 und APD-135/B-3.3.1 trifft er nicht;
+// APD-175/T-3 ein unbekannter Schritt bricht mit Meldung ab, Rückgabewert ≠ 0. Gegenprobe backlog:APD-175/T-1: die alte Zeile (nur APD-n) – T-1 wird rot.
+export const GEGENPROBEN_BACKLOG = { 'APD-158/T-5': { was: 'ein Eintrag fehlt in der Ausgabe', zeichen: /APD-158\/T-1 .*0-mal/ },
+  'APD-175/T-1': { was: 'Einzelabruf nur für Themen', zeichen: /APD-175\/T-1 / } };
+export function checkBacklogHeads(appDir, app, gp = (process.env.PRUEF_GEGENPROBE || '').match(/^backlog:(APD-\d+\/T-\d+)$/)?.[1]) {
   const errors = [], E = (t, text) => errors.push(`${t} ${text} (Zusammenarbeit 2.4 ‚Lesen‘)`);
   const ad = new URL('../AppDesign/', appDir), werkzeug = fileURLToPath(new URL('werkzeug/backlog.mjs', ad));
   if (!existsSync(werkzeug)) { E('APD-158/T-1', 'werkzeug/backlog.mjs fehlt in AppDesign'); return errors; }
@@ -277,7 +284,7 @@ export function checkBacklogHeads(appDir, app, gp = (process.env.PRUEF_GEGENPROB
   const r = rufe();
   if (r.rc) { E('APD-158/T-1', `node ../AppDesign/werkzeug/backlog.mjs bricht ab (Rückgabewert ${r.rc}): ${r.err.trim().slice(0, 200)}`); return errors; }
   let ausgabe = r.out;
-  if (gp) ausgabe = ausgabe.replace(/^ {4}[A-Z]+-\d+ · .*\n/m, '');   // Gegenprobe: ein Eintrag fällt weg
+  if (gp === 'APD-158/T-5') ausgabe = ausgabe.replace(/^ {4}[A-Z]+-\d+ · .*\n/m, '');   // Gegenprobe: ein Eintrag fällt weg
   const bloecke = new Map(ausgabe.split(/\n\n+/).map(b => [b.split('\n')[0].split(' · ')[0], b]));
   const flucht = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const read = u => { try { return readFileSync(u, 'utf8'); } catch { return null; } };
@@ -325,6 +332,23 @@ export function checkBacklogHeads(appDir, app, gp = (process.env.PRUEF_GEGENPROB
   }
   const fehlt = `APD-${hoechste + 1}`, f = rufe(fehlt);
   if (!f.rc || !f.err.includes(fehlt)) E('APD-158/T-4', `node ../AppDesign/werkzeug/backlog.mjs ${fehlt} (unbekannt) bricht nicht mit Meldung ab (Rückgabewert ${f.rc})`);
+  // APD-175/T-1 bis T-3
+  const probe = mkdtempSync(join(tmpdir(), 'backlog-'));
+  try {
+    const kopie = join(probe, 'AppDesign/werkzeug/backlog.mjs'), schritt = '| APD-135/B-3.3 | 1 | **Schritt** (Probe) | 21.12.2026 |';
+    let code = readFileSync(werkzeug, 'utf8');
+    if (gp === 'APD-175/T-1') code = code.replace(/^const NUMMER = .*$/m, 'const NUMMER = /^[A-Z]+-\\d+$/;');
+    mkdirSync(dirname(kopie), { recursive: true }); writeFileSync(kopie, code);
+    writeFileSync(join(probe, 'AppDesign/BACKLOG.md'), `# Backlog\n\n## 0. Nächste Version\n\n3 Punkte bereit.\n\n| Nr. | Prio | Thema | bereit seit |\n|---|---|---|---|\n` +
+      `| APD-135/B-3.31 | 1 | **Anderer Schritt** | 21.12.2026 |\n| APD-135/B-3.3.1 | 1 | **Unterschritt** | 21.12.2026 |\n${schritt}\n\n` +
+      `## 2. In Klärung\n\n| Nr. | Prio | Thema | Status |\n|---|---|---|---|\n| APD-135 | 1 | **Thema** | offen |\n`);
+    const einzeln = nr => { const p = spawnSync(process.execPath, [kopie, nr], { encoding: 'utf8' }); return { rc: p.status, out: p.stdout.trim(), err: p.stderr }; };
+    const s = einzeln('APD-135/B-3.3');
+    if (/B-3\.31|B-3\.3\.1/.test(s.out)) E('APD-175/T-2', `der Einzelabruf APD-135/B-3.3 trifft einen anderen Schritt: ‚${s.out.slice(0, 80)}‘`);
+    else if (s.rc || s.out !== schritt) E('APD-175/T-1', `der Einzelabruf APD-135/B-3.3 gibt nicht die ganze Zeile aus (Rückgabewert ${s.rc}): ‚${(s.out || s.err).trim().slice(0, 80)}‘`);
+    const u = einzeln('APD-135/B-9.9');
+    if (!u.rc || !u.err.includes('APD-135/B-9.9')) E('APD-175/T-3', `ein unbekannter Schritt bricht nicht mit Meldung ab (Rückgabewert ${u.rc})`);
+  } finally { rmSync(probe, { recursive: true, force: true }); }
   return errors;
 }
 

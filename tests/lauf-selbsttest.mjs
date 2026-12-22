@@ -7,7 +7,9 @@
 // Lauf läuft sofort allein (Schein-Tests mit Start/Ende-Protokoll), Abbruch ab dem dritten bestätigt roten; ersetzt APD-85/W-3, W-4, W-5, W-8, W-9.
 // Seit 5.9.0 (APD-147/T-13 bis T-27): grüne Ergebnisse wiederverwenden (tests/out/gruen.json, --gruen-uebernehmen) mit einer Schein-App und AppDesign daneben;
 // dazu die Gegenprobe: ohne Lesespur (PRUEF_LESESPUR_AUS=1) müssen APD-147/T-15 und T-16 rot werden – der Selbsttest führt sie selbst aus.
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, readdirSync } from 'node:fs';
+// Seit 5.16.0: APD-173/T-1 bis T-3 – die Ausgabe eines roten Laufs liegt sofort in tests/out/rot-…txt; APD-181/T-1 bis T-3 – offline.mjs prüft eine Ansicht nach
+// verlorenem Speicher bis zu dreimal (retryLostStorage, ohne Browser); Gegenprobe zu APD-181/T-1 mit zwei Versuchen im selben Lauf.
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, readdirSync, existsSync } from 'node:fs';
 import { tmpdir, cpus } from 'node:os';
 import { join, dirname } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -67,6 +69,18 @@ merkWeg();
 [rc, out] = await mitschreiben(() => lauf({ dir: url, pw, tests: [{ name: 'wackel', teile: { 'Text 53': {} } }], argv: ['--browser', 'chromium'] }));
 let wDatei2 = ''; try { wDatei2 = readFileSync(join(dir, 'tests/out/wackelt-wackel-Text_53-chromium.txt'), 'utf8'); } catch {}
 pruefe(rc === 0 && /✗ Schein-Wackler/.test(wDatei2) && /Ausgabe: tests\/out\/wackelt-wackel-Text_53-chromium\.txt/.test(out), `APD-135/Z-6 Wackler mit Teil: Rückgabewert ${rc}\n${out}`);
+// APD-173 (seit 5.16.0): ‚spaeher‘ ist beim ersten Lauf rot; die Wiederholung kopiert, was sie in tests/out/rot-…txt findet, nach spaeher-sah.txt
+const ausgabe = n => { try { return readFileSync(join(dir, n), 'utf8'); } catch { return ''; } };
+writeFileSync(join(dir, 'tests', 'spaeher.mjs'), `import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+const d = ${JSON.stringify(dir + '/')}, f = d + 'merk-spaeher', r = d + 'tests/out/rot-spaeher-chromium.txt', erst = !existsSync(f);
+if (erst) writeFileSync(f, '1'); else writeFileSync(d + 'spaeher-sah.txt', existsSync(r) ? readFileSync(r, 'utf8') : '');
+console.log(erst ? '✗ Schein-Späher' : 'grün'); process.exit(erst ? 1 : 0);`);
+merkWeg();
+[rc, out] = await mitschreiben(() => lauf({ dir: url, pw, tests: ['spaeher', 'rot'], argv: ['--browser', 'chromium'] }));
+pruefe(/✗ Schein-Späher/.test(ausgabe('spaeher-sah.txt')), `APD-173/T-1 Ausgabe des roten Laufs vor der Wiederholung gesichert: ${ausgabe('spaeher-sah.txt') || 'fehlt'}\n${out}`);
+pruefe(/✗ Schein-Späher/.test(ausgabe('tests/out/wackelt-spaeher-chromium.txt')) && !existsSync(join(dir, 'tests/out/rot-spaeher-chromium.txt')),
+  `APD-173/T-2 allein grün: wackelt-… mit der Ausgabe, rot-… ist weg\n${out}`);
+pruefe(rc === 1 && /rot chromium ✗ Schein-Fehler/.test(ausgabe('tests/out/rot-rot-chromium.txt')), `APD-173/T-3 bestätigt rot: rot-… bleibt (Rückgabewert ${rc})\n${out}`);
 // APD-147/T-1 (seit 5.8.0, ersetzt APD-85/W-9 ‚am Ende‘): rot unter Last, allein grün – ‚⚠ wackelt‘ steht vor dem Ende der übrigen Läufe (mittel und schnell
 // starten erst nach der Wiederholung), Rückgabewert 0, Schlusszeile ‚davon 1 wackelt‘
 merkWeg();
@@ -390,6 +404,19 @@ process.exit(await lauf({ dir: new URL(${JSON.stringify(appUrl.href)}), pw: { ch
       lief('g-abbruch') && !lief('g-einfach') && /Alle 3 Läufe grün in .* – davon 2 übernommen/.test(r2.stdout),
       `APD-147/T-27 Abbruch, Neustart: vorher grüne übernommen (nach dem Abbruch in gruen.json: ${nach1}, Signal ${r1.signal})\n${r1.stdout}\n${r2.stdout}${r2.stderr}`); }
   rmSync(gw, { recursive: true, force: true });
+}
+
+// APD-181 (seit 5.16.0): Speicher des Service Workers in der Prüfumgebung verloren – bis zu drei Versuche je Ansicht (offline.mjs, ohne Browser)
+{ const { retryLostStorage } = await import('./offline.mjs');
+  // lost = so viele Versuche verlieren den Speicher; jeder Versuch hinterlässt eine Meldung, die bei Verlust verfallen muss
+  const versuche = async (lost, opts, weiss = false) => { const errors = ['vorher'], info = [], ce = console.error; let n = 0; console.error = t => info.push(t);
+    try { await retryLostStorage?.('iPad quer', async () => { n++; if (n <= lost || weiss) errors.push(`weiße Seite ${n}`); return n <= lost; }, errors, { pause: 0, ...opts }); } finally { console.error = ce; }
+    return { n, errors: errors.slice(1), info }; };
+  const t1 = await versuche(2), t2 = await versuche(3), t3 = await versuche(0, {}, true), gp = await versuche(2, { attempts: 2 });
+  pruefe(t1.n === 3 && !t1.errors.length && t1.info.length === 2 && /Versuch 2\/3/.test(t1.info[0]) && /Versuch 3\/3/.test(t1.info[1]), `APD-181/T-1 zweimal verloren: grün mit zwei Hinweisen: ${JSON.stringify(t1)}`);
+  pruefe(t2.n === 3 && t2.errors.length === 1 && /iPad quer: .*dreimal verloren.*nicht prüfbar/.test(t2.errors[0]), `APD-181/T-2 dreimal verloren: rot: ${JSON.stringify(t2)}`);
+  pruefe(t3.n === 1 && t3.errors.join() === 'weiße Seite 1' && !t3.info.length, `APD-181/T-3 weiße Seite bei gefülltem Speicher: sofort rot: ${JSON.stringify(t3)}`);
+  pruefe(gp.n === 2 && gp.errors.length === 1 && /zweimal verloren/.test(gp.errors[0]), `APD-181/T-1 Gegenprobe: mit zwei Versuchen rot: ${JSON.stringify(gp)}`);
 }
 
 rmSync(dir, { recursive: true, force: true });
