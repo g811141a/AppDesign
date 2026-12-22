@@ -1063,7 +1063,222 @@ const SCROLLVIEW_PART = Symbol('scrollview: Teile für andere Bausteine von ui.j
 function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fastScroll = true } = {}) {
   const listeners = { scroll: new Set(), contentSizeCategoryChange: new Set() };
   const emit = (name, data) => { for (const fn of [...listeners[name]]) { try { fn(data); } catch (e) { console.error(e); } } };
+  // Ereignis scroll: höchstens einmal je Bild, mit der Lage in diesem Bild
   let scrollFrame = 0;
+  const announceScroll = () => { if (!listeners.scroll.size || scrollFrame) return; scrollFrame = requestAnimationFrame(() => { scrollFrame = 0; emit('scroll', { y: bean.y }); }); };
+  // Rollen hören (Fenster und Rollbereich): scroll-Ereignisse von Elementen steigen nicht auf – deshalb in der Einfangphase.
+  const onRoll = fn => window.addEventListener('scroll', e => { if (e.target === document || e.target === bean.element) fn(e); }, { capture: true, passive: true });
+
+  /* Seite still, solange ein Fenster offen ist (R-7.3) */
+
+  // Seite sperren, solange ein Fenster offen ist: Wischen wirkt nur im Fenster (seit 4.2.0).
+  // R-7.3 (seit 4.18.0, APD-13): Solange ein Fenster offen ist, steht die Seite dahinter still. Safari schiebt beim Öffnen der
+  // Tastatur trotz overflow: hidden die ganze Seite und schiebt sie nicht zurück – deshalb wird der Scrollstand beim Öffnen
+  // gemerkt und beim Schließen genau wiederhergestellt (position: fixed ginge nicht: der Tabellenkopf ist sticky).
+  // Seit 4.23.1 (P-51/5): zusätzlich die oberste Zeile unter der Leiste samt Abstand in px – nach dem Schließen und dem
+  // Neuaufbau durch die App steht genau sie wieder dort (auch wenn Safari die Seite für die Tastatur verschoben hat).
+  // Seit 4.23.2 (P-52/2–4): die Zeile wird nach dem Schließen 1,5 s lang festgehalten – Safari rollt, während die Tastatur
+  // zugeht, die Seite noch einmal bzw. ändert die Fensterhöhe; jede solche Bewegung wird sofort zurückgenommen. Ein Tippen
+  // oder Wischen des Nutzers beendet das Festhalten. Auch nach ‹ › im Fenster steht die Liste wie beim Öffnen (Wunsch des Nutzers).
+  let lockY = null, lockTop = null, holdTop = null, holdUntil = 0;
+  function lockAnchor() {
+    if (bean.y < 4) return null;
+    const edge = keepEdge();
+    const e = [...document.querySelectorAll(KEEP_SEL)].find(x => x.getClientRects().length && x.getBoundingClientRect().bottom > edge + 1);
+    return e ? { sel: keepKey(e), top: e.getBoundingClientRect().top - edge } : null;
+  }
+  function alignTop(a) {
+    if (!a) return;
+    const e = [...document.querySelectorAll(KEEP_SEL.split(', ').map(s => `${s.split(' ')[0]} ${a.sel}`).join(', '))].find(x => x.getClientRects().length);
+    const d = e ? Math.round(e.getBoundingClientRect().top - keepEdge() - a.top) : 0;
+    bean.by(d);
+  }
+  function lockPage() {
+    if (lockY === null) { lockY = bean.y; lockTop = lockAnchor(); holdTop = null; }
+    document.documentElement.classList.add('locked');
+  }
+  function unlockPage() {
+    if (dlg.open || msg.open) return;
+    document.documentElement.classList.remove('locked');
+    if (lockY === null) return;
+    const y = lockY, a = lockTop;
+    lockY = null; lockTop = null;
+    // gedreht, während das Fenster offen war (R-8.1) – nur eine neue Breite zählt: die Tastatur ändert die Höhe
+    if (innerWidth !== keepWidth) return restoreTop();
+    keepHeight = innerHeight;
+    if (Math.round(bean.y) !== Math.round(y)) bean.to(y);
+    holdTop = a; holdUntil = performance.now() + 1500; alignTop(a);
+  }
+  // Festhalten nach dem Schließen: bei jeder Bewegung (Neuaufbau, Safari, Tastatur) die Zeile zurück an ihren Platz.
+  function holdAlign() {
+    if (!holdTop) return;
+    if (performance.now() > holdUntil) { holdTop = null; return; }
+    alignTop(holdTop);
+  }
+  function listenHold() {
+    onRoll(holdAlign);
+    window.addEventListener('resize', holdAlign, { passive: true });
+    window.visualViewport?.addEventListener('resize', holdAlign);
+    window.visualViewport?.addEventListener('scroll', holdAlign);
+    ['touchstart', 'wheel', 'mousedown'].forEach(t => window.addEventListener(t, () => { if (!dlg.open && !msg.open) holdTop = null; }, { passive: true, capture: true }));
+  }
+
+  /* Oberster Eintrag bleibt: Drehen, Fenstergröße, Seitenleiste (R-8.1) */
+
+  // R-8.1 (seit 4.11.2): Beim Drehen (und jeder anderen Größenänderung) bleibt oben derselbe Eintrag stehen. Safari kennt
+  // keinen Scroll-Anker – ohne Hilfe springt die Seite, weil sich die Höhen beim Drehen ändern. Gemerkt wird beim Scrollen
+  // der oberste sichtbare Eintrag unter der Leiste (Elemente mit data-day bzw. data-keep) samt Abstand; nach einer
+  // Größenänderung (auch nach dem Neuaufbau durch die App) wird er wieder an dieselbe Stelle gerückt.
+  const KEEP_SEL = '#app [data-day], #app [data-keep]';
+  // Als Drehen zählt eine neue Breite oder eine um mehr als 150 px andere Höhe (Leisten von Safari ändern sie weniger).
+  let keepTop = null, keepWidth = innerWidth, keepHeight = innerHeight, keepBusy = false;
+  // Seit 4.59.3 (APD-133, R-8.1): die zuletzt mit resize gemeldete Größe. Das Fenster kann die neue Größe schon haben, bevor ihr resize ankommt
+  // (WebKit der Prüfumgebung unter Last, rund 200 ms). Lief das von der Zwischengröße geplante restoreTop in dieser Lücke, galt das Drehen als
+  // erledigt; baute die App danach um und rutschte der Rollbereich ans Ende, überschrieb rememberTop das Gedächtnis mit ‚ganz am Ende‘.
+  // restoreTop übernimmt deshalb nur die gemeldete Größe – bis das resize da ist, bleibt keepTurned() wahr und rememberTop gesperrt.
+  let keepMeldW = innerWidth, keepMeldH = innerHeight;
+  // Seit 5.10.0 (APD-142/W-3, AD-Bean scrollanchor): eine Erkennung des Drehens für ui.js – die Grenze 150 px steht nur hier (keepTurnedFrom: Fenster
+  // anders als die Größe w × h), ebenso KEEP_TURN_MS. Ein Drehen meldet mehrere resize (gemessen am iPhone 14.11.2026, arbeit/APD-129/messung-2026-11-14-2137.txt:
+  // über 326 ms verteilt); bis KEEP_TURN_MS nach dem letzten resize eines Drehens gilt keepTurning() – ebenso, solange das Fenster schon anders ist als die
+  // zuletzt mit resize gemeldete Größe (Designrichtlinie 13). keepTurned() allein reicht dafür nicht: es wird schon zwei Bilder nach dem resize wieder
+  // falsch (restoreTop setzt keepWidth). Bis 5.9.0 hatte das Reiselogbuch eine eigene Erkennung (sideTurning, 3.59.2, RLB-129).
+  const KEEP_TURN_MS = 600;
+  let keepTurnEnd = 0;
+  const keepTurnedFrom = (w, h) => innerWidth !== w || Math.abs(innerHeight - h) > 150;
+  const keepTurned = () => keepTurnedFrom(keepWidth, keepHeight);
+  const keepTurning = () => performance.now() < keepTurnEnd || keepTurnedFrom(keepMeldW, keepMeldH);
+  const keepEdge = () => document.querySelector('.ad-navigationbar')?.getBoundingClientRect().bottom || 0;
+  // Seit 4.48.1 (RLB-115, R-8.1): Kante für einen Eintrag – unter der Leiste und, steht er in einer Tabelle mit haftendem Kopf, unter dem
+  // Tabellenkopf; vorher zog nur openAt den Kopf ab, nach dem Aus- und Einblenden der Seitenleiste stand der oberste Tag halb darunter
+  const kopfHoehe = el => { const th = el?.closest?.('table')?.tHead?.querySelector('th');
+    return th && !th.closest('thead')?.contains(el) && getComputedStyle(th).position === 'sticky' ? th.offsetHeight : 0; };
+  const keepKante = el => keepEdge() + kopfHoehe(el);
+  const keepKey = e => e.dataset.day ? `[data-day="${CSS.escape(e.dataset.day)}"]` : `[data-keep="${CSS.escape(e.dataset.keep)}"]`;
+  // Oberster sichtbarer Eintrag unter der Leiste; ganz oben → null (ganz oben bleibt ganz oben). Steht oben kein Eintrag
+  // (Ende der Seite, z. B. Fazit und Statistik), zählt der Abstand zum Ende – ganz unten bleibt ganz unten (seit 4.21.1).
+  const scrollRest = () => bean.remaining;
+  function topAnchor() {
+    if (bean.y < 4) return null;
+    const alle = [...document.querySelectorAll(KEEP_SEL)].filter(x => x.getClientRects().length);
+    const e = alle.find(x => x.getBoundingClientRect().bottom > keepKante(x) + 1);
+    const edge = keepKante(e);
+    // Abstand als Anteil der Höhe: nach dem Drehen ist der Eintrag anders hoch, der sichtbare Teil bleibt gleich.
+    return e ? { sel: keepKey(e), part: (e.getBoundingClientRect().top - edge) / (e.getBoundingClientRect().height || 1), ab: e.getBoundingClientRect().top - edge, erstes: e === alle[0] } : { rest: scrollRest() };
+  }
+  function rememberTop() {
+    if (keepBusy || keepTurned() || lockY !== null) return;   // bei offenem Fenster (R-7.3) und während des Drehens nichts überschreiben
+    keepTop = topAnchor();
+  }
+  function restoreTop() {
+    keepWidth = keepMeldW; keepHeight = keepMeldH;
+    if (!keepTop) return;
+    if ('rest' in keepTop) {
+      keepBusy = true;
+      bean.to(bean.y + scrollRest() - keepTop.rest);
+      keepFrei();
+      return;
+    }
+    const e = [...document.querySelectorAll(KEEP_SEL.split(', ').map(s => `${s.split(' ')[0]} ${keepTop.sel}`).join(', '))].find(x => x.getClientRects().length);
+    if (!e) return;
+    keepBusy = true;
+    const r = e.getBoundingClientRect();
+    // Seit 4.45.0 (APD-97): ändert die App die Breite (keepPlace) und steht der erste Eintrag ganz unter der Kante (darüber der Kopf des
+    // Inhalts), bleibt sein Abstand in px – als Anteil seiner Höhe rückte er mit, wenn er schmaler bzw. breiter anders hoch wird (große
+    // Schrift, Seitenleiste am iPad hoch). Liegt ein Eintrag darüber, bleibt es beim Anteil – sonst schaute dessen Unterkante hervor.
+    bean.by(r.top - keepKante(e) - (keepTop.app && keepTop.erstes && keepTop.part > 0 ? keepTop.ab : keepTop.part * r.height));
+    keepFrei();
+  }
+  // Ende einer eigenen Rollbewegung im nächsten Bild; hat inzwischen jemand anderes gerollt (Finger, unter Last auch die Prüfung), gilt
+  // sein Stand fürs nächste Drehen – sonst bliebe das Gedächtnis beim alten Eintrag (seit 4.37.0)
+  function keepFrei() {
+    const ziel = bean.y;
+    requestAnimationFrame(() => { keepBusy = false; if (Math.abs(bean.y - ziel) > 2) rememberTop(); });
+  }
+
+  // R-8.1 (seit 4.21.0, APD-17): Ändert die App die Anordnung selbst (z. B. Seitenleiste ein/aus – die Breite des Inhalts und
+  // damit die Zeilenhöhen ändern sich, das Fenster nicht), bleibt oben derselbe Eintrag: keepPlace(() => { …; render(); }).
+  function keepPlace(change) {
+    const anchor = topAnchor();
+    if (anchor && 'sel' in anchor) anchor.app = true;
+    change();
+    // Seit 4.59.0 (RLB-121/W-4, R-8.1): der Umbau bei großer Schrift folgt der neuen Breite von main sofort – kam er erst ein Bild später
+    // (ResizeObserver), stand nach Seitenleiste ein/aus am iPad hoch ein anderer Eintrag oben und das Gedächtnis war veraltet
+    textUm();
+    keepTop = anchor;
+    if (anchor) { restoreTop(); delete anchor.app; return; }   // beim nächsten Drehen wieder als Anteil
+    keepBusy = true;
+    if (bean.y) bean.to(0);
+    keepFrei();
+  }
+
+  /* Textgröße (seit 4.37.0, APD-43 Teil 2, R-1.10) */
+
+  // G3: Safari meldet die Einstellung ‚Textgröße‘ als Grundgröße (html { font: -apple-system-body }, design.css). Eine unsichtbare Probe
+  // mit 1rem zeigt jeden Wechsel – ResizeObserver meldet ihn sofort (auch über das Kontrollzentrum bei offener App), dazu beim Zurückkehren
+  // in die App. Stufe = nächster der 12 Body-Werte von Apple → html[data-ts] (design.css: Textstile); ts-gross ab 21, ts-ax ab 28 pt,
+  // ts-um (Umbau: untereinander, U1/U2) ab 28 pt, auf dem iPhone hoch schon ab 21 pt. Mac und Chromium: 17 px = Standard.
+  const TEXT_STUFEN = { xs: 14, s: 15, m: 16, l: 17, xl: 19, xxl: 21, xxxl: 23, ax1: 28, ax2: 33, ax3: 40, ax4: 47, ax5: 53 };
+  let textName = '';
+  const textPx = () => TEXT_STUFEN[textName] || 17;
+  // Seit 4.59.0 (RLB-121/W-3, W-4, R-1.10): ab 21 px untereinander, wenn der Inhalt (main) schmaler als 600 px ist – iPhone hoch wie bisher,
+  // dazu iPad hoch neben der Seitenleiste und geteilter Bildschirm; neu berechnet beim Drehen und wenn sich die Breite von main ändert.
+  const inhaltBreite = () => (document.querySelector('main') || document.documentElement).clientWidth || innerWidth;
+  const umSoll = () => { const px = textPx(); return px >= 28 || (px >= 21 && inhaltBreite() < 600); };
+  function textUm() {
+    document.documentElement.classList.toggle('ts-um', umSoll());
+  }
+  // Umbau, wenn sich nur die Breite von main ändert (ResizeObserver): der oberste Eintrag bleibt (keepPlace, R-8.1) – sonst stand am iPad hoch bei
+  // Text 23 nach dem Öffnen der Tag nicht mehr unter dem Kopf (R-7.4); bei offenem Fenster (R-7.3) nur umschalten
+  function textUmHalten() {
+    if (document.documentElement.classList.contains('ts-um') === umSoll()) return;
+    if (lockY !== null) textUm(); else keepPlace(textUm);
+  }
+  function textStufe() {
+    const px = parseFloat(getComputedStyle(document.documentElement).fontSize) || 17;
+    const name = Object.keys(TEXT_STUFEN).reduce((a, k) => Math.abs(TEXT_STUFEN[k] - px) < Math.abs(TEXT_STUFEN[a] - px) ? k : a, 'l');
+    if (name === textName) return;
+    const erst = !textName, alt = textName;
+    const setzen = () => {
+      const r = document.documentElement;
+      textName = name; r.dataset.ts = name;
+      r.classList.toggle('ts-gross', TEXT_STUFEN[name] >= 21); r.classList.toggle('ts-ax', TEXT_STUFEN[name] >= 28); textUm();
+    };
+    if (erst) return setzen();
+    if (measurement?.an) messEreignis(`text ${alt} → ${name}`);   // W4
+    textWechsel(setzen);
+  }
+  // W1: ein Wechsel bei offener App wirkt wie das Drehen (R-8.1) – oberster Eintrag bleibt, Leisten, Menüs, Sprechblasen und Fenster
+  // richten sich neu aus (alle Größen-Hörer laufen), ein offenes Fenster bleibt offen; die App baut über ihren resize-Hörer neu auf.
+  function textWechsel(setzen) {
+    // gemerkt beim letzten Rollen (rememberTop) – jetzt zu messen ginge nicht mehr: die Schrift ist schon größer, der Aufbau noch alt
+    const anchor = keepTop, category = bean.contentSizeCategory;
+    setzen();
+    const now = bean.contentSizeCategory;
+    if (now !== category) emit('contentSizeCategoryChange', { contentSizeCategory: now });
+    window.dispatchEvent(new Event('resize'));
+    keepTop = anchor;
+    if (!anchor) return;
+    restoreTop(); requestAnimationFrame(() => requestAnimationFrame(restoreTop)); setTimeout(restoreTop, 350);
+  }
+  function listenTurn() {
+    onRoll(() => { if (!keepBusy) rememberTop(); announceScroll(); });
+    // Seit 4.23.2: bei offenem bzw. gerade geschlossenem Fenster ändert nur die Tastatur die Höhe – das ist kein Drehen (R-7.3).
+    // Seit 5.10.0 (APD-142/W-3): vor dem Übernehmen der gemeldeten Größe das Ende des Drehens merken (keepTurning, AD-Bean scrollanchor).
+    window.addEventListener('resize', () => { if (keepTurnedFrom(keepMeldW, keepMeldH)) keepTurnEnd = performance.now() + KEEP_TURN_MS; keepMeldW = innerWidth; keepMeldH = innerHeight; if ((lockY !== null || holdTop) && innerWidth === keepWidth) { keepHeight = innerHeight; return; } if (!keepTurned()) return; requestAnimationFrame(() => requestAnimationFrame(restoreTop)); setTimeout(restoreTop, 350); });
+    const textProbe = document.createElement('div');
+    textProbe.className = 'textprobe'; textProbe.setAttribute('aria-hidden', 'true');
+    textProbe.style.cssText = 'position:absolute;left:-9999px;top:0;width:1rem;height:1rem;visibility:hidden;pointer-events:none;';
+    document.documentElement.appendChild(textProbe);
+    textStufe();
+    // im nächsten Bild – im Rückruf selbst umgebaut, meldet Safari ‚ResizeObserver loop completed with undelivered notifications‘
+    if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(textStufe)).observe(textProbe);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) textStufe(); });
+    window.addEventListener('resize', textUm);
+    // Seitenleiste ein/aus ändert die Breite von main ohne resize (RLB-121) – im nächsten Bild, sonst meldet Safari eine ResizeObserver-Schleife
+    { let umBreite = 0; const umRo = new ResizeObserver(es => { const w = Math.round(es[0].contentRect.width); if (w === umBreite) return; umBreite = w; requestAnimationFrame(textUmHalten); });
+      const umMain = () => { const m = document.querySelector('main'); if (m) umRo.observe(m); else requestAnimationFrame(umMain); }; umMain(); }
+  }
+
   const bean = {
     get scrollsToTop() { return scrollsToTop; }, set scrollsToTop(v) { scrollsToTop = !!v; },
     get scrollButtons() { return scrollButtons; }, set scrollButtons(v) { scrollButtons = !!v; updateFab(); },
@@ -1080,13 +1295,23 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
     // seit 4.30.0 (7 APD-37/F-5, 1 APD-61/F-10): ein weiches Rollen (‚Nach oben / Ans Ende‘) sofort anhalten – WebKit hält es bei scrollTo
     // nicht an, wohl aber, wenn der Bereich kurz nicht rollen darf
     stop() { const e = bean.element; if (!e) return; const y = e.scrollTop; e.style.overflowY = 'hidden'; e.scrollTop = y; void e.offsetHeight; e.style.overflowY = ''; e.scrollTop = y; },
-    open(element) { openAt(element); },
-    keepPlace(change) { keepPlace(change); },
+    // R-7.4 (seit 4.21.0, APD-16): Position beim Öffnen eines Eintrags – ganz oben; gibt die App einen ‚nächsten offenen‘ Eintrag
+    // an, steht er direkt unter dem Kopf (Leiste und haftender Tabellenkopf), nie in der Mitte. open(null) = ganz oben.
+    open(element) {
+      let top = 0;
+      if (element) {
+        top = Math.max(0, Math.round(bean.y + element.getBoundingClientRect().top - keepKante(element)));
+      }
+      keepBusy = true;
+      bean.to(top);
+      keepTop = topAnchor();
+      keepFrei();
+    },
+    keepPlace,
     on(name, fn) { const l = listeners[name]; if (!l || typeof fn !== 'function') return () => {}; l.add(fn); return () => { l.delete(fn); }; },
     [SCROLLVIEW_PART]: {
-      emit,
-      // Ereignis scroll: höchstens einmal je Bild, mit der Lage in diesem Bild
-      scrolled() { if (!listeners.scroll.size || scrollFrame) return; scrollFrame = requestAnimationFrame(() => { scrollFrame = 0; emit('scroll', { y: bean.y }); }); },
+      onRoll, listenHold, listenTurn, lockPage, unlockPage, holdAlign, restoreTop, KEEP_SEL, keepTurnedFrom, keepTurning,
+      get keepBusy() { return keepBusy; }, get textName() { return textName; }, get textPx() { return textPx(); },
     },
   };
   // Kapsel ‚Nach oben / Ans Ende‘ (R-3.2): gleich hinter dem Inhalt, dort las sie VoiceOver bisher auch
@@ -1101,8 +1326,8 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
   return bean;
 }
 const scrollview = createScrollview(document.body);
-// Rollen hören (Fenster und Rollbereich): scroll-Ereignisse von Elementen steigen nicht auf – deshalb in der Einfangphase.
-const onRoll = fn => window.addEventListener('scroll', e => { if (e.target === document || e.target === scrollview.element) fn(e); }, { capture: true, passive: true });
+// Teile, die andere Bausteine von ui.js brauchen (Fenster, Kopfzeile, splitview, scrollanchor, Hervorheben); die Apps kennen sie nicht
+const { onRoll, lockPage, unlockPage, holdAlign, restoreTop, KEEP_SEL, keepTurnedFrom, keepTurning } = scrollview[SCROLLVIEW_PART];
 
 /* ---------- Menüs und Sprechblasen ---------- */
 
@@ -1137,55 +1362,7 @@ function blockingLayer(schliessen = () => {}) {
   return layer;
 }
 
-// Seite sperren, solange ein Fenster offen ist: Wischen wirkt nur im Fenster (seit 4.2.0).
-// R-7.3 (seit 4.18.0, APD-13): Solange ein Fenster offen ist, steht die Seite dahinter still. Safari schiebt beim Öffnen der
-// Tastatur trotz overflow: hidden die ganze Seite und schiebt sie nicht zurück – deshalb wird der Scrollstand beim Öffnen
-// gemerkt und beim Schließen genau wiederhergestellt (position: fixed ginge nicht: der Tabellenkopf ist sticky).
-// Seit 4.23.1 (P-51/5): zusätzlich die oberste Zeile unter der Leiste samt Abstand in px – nach dem Schließen und dem
-// Neuaufbau durch die App steht genau sie wieder dort (auch wenn Safari die Seite für die Tastatur verschoben hat).
-// Seit 4.23.2 (P-52/2–4): die Zeile wird nach dem Schließen 1,5 s lang festgehalten – Safari rollt, während die Tastatur
-// zugeht, die Seite noch einmal bzw. ändert die Fensterhöhe; jede solche Bewegung wird sofort zurückgenommen. Ein Tippen
-// oder Wischen des Nutzers beendet das Festhalten. Auch nach ‹ › im Fenster steht die Liste wie beim Öffnen (Wunsch des Nutzers).
-let lockY = null, lockTop = null, holdTop = null, holdUntil = 0;
-function lockAnchor() {
-  if (scrollview.y < 4) return null;
-  const edge = keepEdge();
-  const e = [...document.querySelectorAll(KEEP_SEL)].find(x => x.getClientRects().length && x.getBoundingClientRect().bottom > edge + 1);
-  return e ? { sel: keepKey(e), top: e.getBoundingClientRect().top - edge } : null;
-}
-function alignTop(a) {
-  if (!a) return;
-  const e = [...document.querySelectorAll(KEEP_SEL.split(', ').map(s => `${s.split(' ')[0]} ${a.sel}`).join(', '))].find(x => x.getClientRects().length);
-  const d = e ? Math.round(e.getBoundingClientRect().top - keepEdge() - a.top) : 0;
-  scrollview.by(d);
-}
-function lockPage() {
-  if (lockY === null) { lockY = scrollview.y; lockTop = lockAnchor(); holdTop = null; }
-  document.documentElement.classList.add('locked');
-}
-function unlockPage() {
-  if (dlg.open || msg.open) return;
-  document.documentElement.classList.remove('locked');
-  if (lockY === null) return;
-  const y = lockY, a = lockTop;
-  lockY = null; lockTop = null;
-  // gedreht, während das Fenster offen war (R-8.1) – nur eine neue Breite zählt: die Tastatur ändert die Höhe
-  if (innerWidth !== keepWidth) return restoreTop();
-  keepHeight = innerHeight;
-  if (Math.round(scrollview.y) !== Math.round(y)) scrollview.to(y);
-  holdTop = a; holdUntil = performance.now() + 1500; alignTop(a);
-}
-// Festhalten nach dem Schließen: bei jeder Bewegung (Neuaufbau, Safari, Tastatur) die Zeile zurück an ihren Platz.
-function holdAlign() {
-  if (!holdTop) return;
-  if (performance.now() > holdUntil) { holdTop = null; return; }
-  alignTop(holdTop);
-}
-onRoll(holdAlign);
-window.addEventListener('resize', holdAlign, { passive: true });
-window.visualViewport?.addEventListener('resize', holdAlign);
-window.visualViewport?.addEventListener('scroll', holdAlign);
-['touchstart', 'wheel', 'mousedown'].forEach(t => window.addEventListener(t, () => { if (!dlg.open && !msg.open) holdTop = null; }, { passive: true, capture: true }));
+scrollview[SCROLLVIEW_PART].listenHold();   // Seite still: Hörer an dieser Stelle der Reihe
 
 // Fenster ohne Fokus-Rahmen öffnen: der Fokus liegt auf dem Fenster selbst, nicht auf dem x.
 function showModalQuiet(d) {
@@ -3118,7 +3295,7 @@ function schnellZeigen(rollt) {
   clearTimeout(schnellRuhe);
   if (!schnellZieht) schnellRuhe = setTimeout(() => fastScroll.classList.add('aus'), SCHNELL_RUHE);
 }
-onRoll(() => { if (!keepBusy) schnellZeigen(true); });
+onRoll(() => { if (!scrollview[SCROLLVIEW_PART].keepBusy) schnellZeigen(true); });
 schnellGriff.addEventListener('pointerdown', e => {
   if (e.button > 0 || fastScroll.classList.contains('aus')) return;
   e.preventDefault(); e.stopPropagation();
@@ -3319,170 +3496,7 @@ function untenMessen() {
 }
 const untenBeobachtet = new WeakSet(), untenRO = window.ResizeObserver ? new ResizeObserver(() => requestAnimationFrame(untenMessen)) : null;
 
-// R-8.1 (seit 4.11.2): Beim Drehen (und jeder anderen Größenänderung) bleibt oben derselbe Eintrag stehen. Safari kennt
-// keinen Scroll-Anker – ohne Hilfe springt die Seite, weil sich die Höhen beim Drehen ändern. Gemerkt wird beim Scrollen
-// der oberste sichtbare Eintrag unter der Leiste (Elemente mit data-day bzw. data-keep) samt Abstand; nach einer
-// Größenänderung (auch nach dem Neuaufbau durch die App) wird er wieder an dieselbe Stelle gerückt.
-const KEEP_SEL = '#app [data-day], #app [data-keep]';
-// Als Drehen zählt eine neue Breite oder eine um mehr als 150 px andere Höhe (Leisten von Safari ändern sie weniger).
-let keepTop = null, keepWidth = innerWidth, keepHeight = innerHeight, keepBusy = false;
-// Seit 4.59.3 (APD-133, R-8.1): die zuletzt mit resize gemeldete Größe. Das Fenster kann die neue Größe schon haben, bevor ihr resize ankommt
-// (WebKit der Prüfumgebung unter Last, rund 200 ms). Lief das von der Zwischengröße geplante restoreTop in dieser Lücke, galt das Drehen als
-// erledigt; baute die App danach um und rutschte der Rollbereich ans Ende, überschrieb rememberTop das Gedächtnis mit ‚ganz am Ende‘.
-// restoreTop übernimmt deshalb nur die gemeldete Größe – bis das resize da ist, bleibt keepTurned() wahr und rememberTop gesperrt.
-let keepMeldW = innerWidth, keepMeldH = innerHeight;
-// Seit 5.10.0 (APD-142/W-3, AD-Bean scrollanchor): eine Erkennung des Drehens für ui.js – die Grenze 150 px steht nur hier (keepTurnedFrom: Fenster
-// anders als die Größe w × h), ebenso KEEP_TURN_MS. Ein Drehen meldet mehrere resize (gemessen am iPhone 14.11.2026, arbeit/APD-129/messung-2026-11-14-2137.txt:
-// über 326 ms verteilt); bis KEEP_TURN_MS nach dem letzten resize eines Drehens gilt keepTurning() – ebenso, solange das Fenster schon anders ist als die
-// zuletzt mit resize gemeldete Größe (Designrichtlinie 13). keepTurned() allein reicht dafür nicht: es wird schon zwei Bilder nach dem resize wieder
-// falsch (restoreTop setzt keepWidth). Bis 5.9.0 hatte das Reiselogbuch eine eigene Erkennung (sideTurning, 3.59.2, RLB-129).
-const KEEP_TURN_MS = 600;
-let keepTurnEnd = 0;
-const keepTurnedFrom = (w, h) => innerWidth !== w || Math.abs(innerHeight - h) > 150;
-const keepTurned = () => keepTurnedFrom(keepWidth, keepHeight);
-const keepTurning = () => performance.now() < keepTurnEnd || keepTurnedFrom(keepMeldW, keepMeldH);
-const keepEdge = () => document.querySelector('.ad-navigationbar')?.getBoundingClientRect().bottom || 0;
-// Seit 4.48.1 (RLB-115, R-8.1): Kante für einen Eintrag – unter der Leiste und, steht er in einer Tabelle mit haftendem Kopf, unter dem
-// Tabellenkopf; vorher zog nur openAt den Kopf ab, nach dem Aus- und Einblenden der Seitenleiste stand der oberste Tag halb darunter
-const kopfHoehe = el => { const th = el?.closest?.('table')?.tHead?.querySelector('th');
-  return th && !th.closest('thead')?.contains(el) && getComputedStyle(th).position === 'sticky' ? th.offsetHeight : 0; };
-const keepKante = el => keepEdge() + kopfHoehe(el);
-const keepKey = e => e.dataset.day ? `[data-day="${CSS.escape(e.dataset.day)}"]` : `[data-keep="${CSS.escape(e.dataset.keep)}"]`;
-// Oberster sichtbarer Eintrag unter der Leiste; ganz oben → null (ganz oben bleibt ganz oben). Steht oben kein Eintrag
-// (Ende der Seite, z. B. Fazit und Statistik), zählt der Abstand zum Ende – ganz unten bleibt ganz unten (seit 4.21.1).
-const scrollRest = () => scrollview.remaining;
-function topAnchor() {
-  if (scrollview.y < 4) return null;
-  const alle = [...document.querySelectorAll(KEEP_SEL)].filter(x => x.getClientRects().length);
-  const e = alle.find(x => x.getBoundingClientRect().bottom > keepKante(x) + 1);
-  const edge = keepKante(e);
-  // Abstand als Anteil der Höhe: nach dem Drehen ist der Eintrag anders hoch, der sichtbare Teil bleibt gleich.
-  return e ? { sel: keepKey(e), part: (e.getBoundingClientRect().top - edge) / (e.getBoundingClientRect().height || 1), ab: e.getBoundingClientRect().top - edge, erstes: e === alle[0] } : { rest: scrollRest() };
-}
-function rememberTop() {
-  if (keepBusy || keepTurned() || lockY !== null) return;   // bei offenem Fenster (R-7.3) und während des Drehens nichts überschreiben
-  keepTop = topAnchor();
-}
-function restoreTop() {
-  keepWidth = keepMeldW; keepHeight = keepMeldH;
-  if (!keepTop) return;
-  if ('rest' in keepTop) {
-    keepBusy = true;
-    scrollview.to(scrollview.y + scrollRest() - keepTop.rest);
-    keepFrei();
-    return;
-  }
-  const e = [...document.querySelectorAll(KEEP_SEL.split(', ').map(s => `${s.split(' ')[0]} ${keepTop.sel}`).join(', '))].find(x => x.getClientRects().length);
-  if (!e) return;
-  keepBusy = true;
-  const r = e.getBoundingClientRect();
-  // Seit 4.45.0 (APD-97): ändert die App die Breite (keepPlace) und steht der erste Eintrag ganz unter der Kante (darüber der Kopf des
-  // Inhalts), bleibt sein Abstand in px – als Anteil seiner Höhe rückte er mit, wenn er schmaler bzw. breiter anders hoch wird (große
-  // Schrift, Seitenleiste am iPad hoch). Liegt ein Eintrag darüber, bleibt es beim Anteil – sonst schaute dessen Unterkante hervor.
-  scrollview.by(r.top - keepKante(e) - (keepTop.app && keepTop.erstes && keepTop.part > 0 ? keepTop.ab : keepTop.part * r.height));
-  keepFrei();
-}
-onRoll(() => { if (!keepBusy) rememberTop(); scrollview[SCROLLVIEW_PART].scrolled(); });
-// Ende einer eigenen Rollbewegung im nächsten Bild; hat inzwischen jemand anderes gerollt (Finger, unter Last auch die Prüfung), gilt
-// sein Stand fürs nächste Drehen – sonst bliebe das Gedächtnis beim alten Eintrag (seit 4.37.0)
-function keepFrei() {
-  const ziel = scrollview.y;
-  requestAnimationFrame(() => { keepBusy = false; if (Math.abs(scrollview.y - ziel) > 2) rememberTop(); });
-}
-
-// R-8.1 (seit 4.21.0, APD-17): Ändert die App die Anordnung selbst (z. B. Seitenleiste ein/aus – die Breite des Inhalts und
-// damit die Zeilenhöhen ändern sich, das Fenster nicht), bleibt oben derselbe Eintrag: keepPlace(() => { …; render(); }).
-function keepPlace(change) {
-  const anchor = topAnchor();
-  if (anchor && 'sel' in anchor) anchor.app = true;
-  change();
-  // Seit 4.59.0 (RLB-121/W-4, R-8.1): der Umbau bei großer Schrift folgt der neuen Breite von main sofort – kam er erst ein Bild später
-  // (ResizeObserver), stand nach Seitenleiste ein/aus am iPad hoch ein anderer Eintrag oben und das Gedächtnis war veraltet
-  textUm();
-  keepTop = anchor;
-  if (anchor) { restoreTop(); delete anchor.app; return; }   // beim nächsten Drehen wieder als Anteil
-  keepBusy = true;
-  if (scrollview.y) scrollview.to(0);
-  keepFrei();
-}
-
-// R-7.4 (seit 4.21.0, APD-16): Position beim Öffnen eines Eintrags – ganz oben; gibt die App einen ‚nächsten offenen‘ Eintrag
-// an, steht er direkt unter dem Kopf (Leiste und haftender Tabellenkopf), nie in der Mitte. openAt(null) = ganz oben.
-function openAt(el) {
-  let top = 0;
-  if (el) {
-    top = Math.max(0, Math.round(scrollview.y + el.getBoundingClientRect().top - keepKante(el)));
-  }
-  keepBusy = true;
-  scrollview.to(top);
-  keepTop = topAnchor();
-  keepFrei();
-}
-// Seit 4.23.2: bei offenem bzw. gerade geschlossenem Fenster ändert nur die Tastatur die Höhe – das ist kein Drehen (R-7.3).
-// Seit 5.10.0 (APD-142/W-3): vor dem Übernehmen der gemeldeten Größe das Ende des Drehens merken (keepTurning, AD-Bean scrollanchor).
-window.addEventListener('resize', () => { if (keepTurnedFrom(keepMeldW, keepMeldH)) keepTurnEnd = performance.now() + KEEP_TURN_MS; keepMeldW = innerWidth; keepMeldH = innerHeight; if ((lockY !== null || holdTop) && innerWidth === keepWidth) { keepHeight = innerHeight; return; } if (!keepTurned()) return; requestAnimationFrame(() => requestAnimationFrame(restoreTop)); setTimeout(restoreTop, 350); });
-
-/* ---------- Textgröße (seit 4.37.0, APD-43 Teil 2, R-1.10) ---------- */
-
-// G3: Safari meldet die Einstellung ‚Textgröße‘ als Grundgröße (html { font: -apple-system-body }, design.css). Eine unsichtbare Probe
-// mit 1rem zeigt jeden Wechsel – ResizeObserver meldet ihn sofort (auch über das Kontrollzentrum bei offener App), dazu beim Zurückkehren
-// in die App. Stufe = nächster der 12 Body-Werte von Apple → html[data-ts] (design.css: Textstile); ts-gross ab 21, ts-ax ab 28 pt,
-// ts-um (Umbau: untereinander, U1/U2) ab 28 pt, auf dem iPhone hoch schon ab 21 pt. Mac und Chromium: 17 px = Standard.
-const TEXT_STUFEN = { xs: 14, s: 15, m: 16, l: 17, xl: 19, xxl: 21, xxxl: 23, ax1: 28, ax2: 33, ax3: 40, ax4: 47, ax5: 53 };
-let textName = '';
-const textPx = () => TEXT_STUFEN[textName] || 17;
-// Seit 4.59.0 (RLB-121/W-3, W-4, R-1.10): ab 21 px untereinander, wenn der Inhalt (main) schmaler als 600 px ist \u2013 iPhone hoch wie bisher,
-// dazu iPad hoch neben der Seitenleiste und geteilter Bildschirm; neu berechnet beim Drehen und wenn sich die Breite von main \u00e4ndert.
-const inhaltBreite = () => (document.querySelector('main') || document.documentElement).clientWidth || innerWidth;
-const umSoll = () => { const px = textPx(); return px >= 28 || (px >= 21 && inhaltBreite() < 600); };
-function textUm() {
-  document.documentElement.classList.toggle('ts-um', umSoll());
-}
-// Umbau, wenn sich nur die Breite von main ändert (ResizeObserver): der oberste Eintrag bleibt (keepPlace, R-8.1) – sonst stand am iPad hoch bei
-// Text 23 nach dem Öffnen der Tag nicht mehr unter dem Kopf (R-7.4); bei offenem Fenster (R-7.3) nur umschalten
-function textUmHalten() {
-  if (document.documentElement.classList.contains('ts-um') === umSoll()) return;
-  if (lockY !== null) textUm(); else keepPlace(textUm);
-}
-function textStufe() {
-  const px = parseFloat(getComputedStyle(document.documentElement).fontSize) || 17;
-  const name = Object.keys(TEXT_STUFEN).reduce((a, k) => Math.abs(TEXT_STUFEN[k] - px) < Math.abs(TEXT_STUFEN[a] - px) ? k : a, 'l');
-  if (name === textName) return;
-  const erst = !textName, alt = textName;
-  const setzen = () => {
-    const r = document.documentElement;
-    textName = name; r.dataset.ts = name;
-    r.classList.toggle('ts-gross', TEXT_STUFEN[name] >= 21); r.classList.toggle('ts-ax', TEXT_STUFEN[name] >= 28); textUm();
-  };
-  if (erst) return setzen();
-  if (measurement?.an) messEreignis(`text ${alt} → ${name}`);   // W4
-  textWechsel(setzen);
-}
-// W1: ein Wechsel bei offener App wirkt wie das Drehen (R-8.1) – oberster Eintrag bleibt, Leisten, Menüs, Sprechblasen und Fenster
-// richten sich neu aus (alle Größen-Hörer laufen), ein offenes Fenster bleibt offen; die App baut über ihren resize-Hörer neu auf.
-function textWechsel(setzen) {
-  // gemerkt beim letzten Rollen (rememberTop) – jetzt zu messen ginge nicht mehr: die Schrift ist schon größer, der Aufbau noch alt
-  const anchor = keepTop, category = scrollview.contentSizeCategory;
-  setzen();
-  const now = scrollview.contentSizeCategory;
-  if (now !== category) scrollview[SCROLLVIEW_PART].emit('contentSizeCategoryChange', { contentSizeCategory: now });
-  window.dispatchEvent(new Event('resize'));
-  keepTop = anchor;
-  if (!anchor) return;
-  restoreTop(); requestAnimationFrame(() => requestAnimationFrame(restoreTop)); setTimeout(restoreTop, 350);
-}
-const textProbe = document.createElement('div');
-textProbe.className = 'textprobe'; textProbe.setAttribute('aria-hidden', 'true');
-textProbe.style.cssText = 'position:absolute;left:-9999px;top:0;width:1rem;height:1rem;visibility:hidden;pointer-events:none;';
-document.documentElement.appendChild(textProbe);
-textStufe();
-// im nächsten Bild – im Rückruf selbst umgebaut, meldet Safari ‚ResizeObserver loop completed with undelivered notifications‘
-if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(textStufe)).observe(textProbe);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) textStufe(); });
-window.addEventListener('resize', textUm);
-// Seitenleiste ein/aus \u00e4ndert die Breite von main ohne resize (RLB-121) \u2013 im n\u00e4chsten Bild, sonst meldet Safari eine ResizeObserver-Schleife
-{ let umBreite = 0; const umRo = new ResizeObserver(es => { const w = Math.round(es[0].contentRect.width); if (w === umBreite) return; umBreite = w; requestAnimationFrame(textUmHalten); });
-  const umMain = () => { const m = document.querySelector('main'); if (m) umRo.observe(m); else requestAnimationFrame(umMain); }; umMain(); }
+scrollview[SCROLLVIEW_PART].listenTurn();   // oberster Eintrag und Textgröße: Hörer nach denen der Kopfzeile
 
 // R-2.1: Die Leiste (mit oder ohne Suchzeile) bewegt sich beim Wischen keinen Millimeter.
 // Bei offener Tastatur würde iOS beim Wischen den sichtbaren Bereich verschieben; die Leiste müsste ihm
@@ -3627,14 +3641,14 @@ function navSidebar(an) {
 // Seit 4.31.0 (APD-68): am iPad gleitet die feste Seitenleiste herein und der Inhalt rückt mit; am Ende rastet sie ein – der Inhalt wird
 // schmaler, der oberste Eintrag bleibt (keepPlace, R-8.1). Hinaus: erst wird der Inhalt wieder ganz breit (unter der Seitenleiste,
 // oberster Eintrag bleibt), dann gleiten beide nach links.
-function navEinrasten() { keepPlace(() => { navAufraeumen(); navApp.sidebar.refresh(); }); }
+function navEinrasten() { scrollview.keepPlace(() => { navAufraeumen(); navApp.sidebar.refresh(); }); }
 function navFest(an) {
   const s = navApp.sidebar;
   s.announce(an);
   if (an) { navAnfang('fest'); s.show(true); const w = navBreite('fest'); navSetze('fest', 0, w); navFahre('fest', 0, 1, w, navEinrasten); return; }
   let w;
-  keepPlace(() => { w = navAnfang('fest'); navSetze('fest', 1, w); });
-  navFahre('fest', 1, 0, w, () => keepPlace(() => { navAufraeumen(); s.show(false); s.refresh(); }));
+  scrollview.keepPlace(() => { w = navAnfang('fest'); navSetze('fest', 1, w); });
+  navFahre('fest', 1, 0, w, () => scrollview.keepPlace(() => { navAufraeumen(); s.show(false); s.refresh(); }));
 }
 // Hat das Element (oder ein Vorfahr bis zur Seite) einen eigenen waagrechten Rollbereich, gehört ihm das Wischen.
 function navEigenesRollen(t, bis) {
@@ -5758,7 +5772,7 @@ function measureStart({ app = '', elements = {}, scrollers = {} } = {}) {
     // seit 4.35.0 (APD-43 H5): die Bedienungshilfen des Geräts
     matchMedia('(prefers-contrast: more)').matches ? 'Kontrast erhöht' : 'Kontrast normal'} · ${bewegungRuhig() ? 'Bewegung reduziert' : 'Bewegung normal'} · ${
     // seit 4.37.0 (APD-43 W4): die Textgröße des Geräts (Stufe und Body in px)
-    `Text ${textName} ${textPx()}`}`);
+    `Text ${scrollview[SCROLLVIEW_PART].textName} ${scrollview[SCROLLVIEW_PART].textPx}`}`);
   measurement.zeilen.push(['t', ...Object.keys(messWerte())].map(v => v.padEnd(6)).join(' ').trimEnd());
   const hoere = (z, typ, text) => { if (!z) return; const fn = e => { const t = text(e); if (t) messEreignis(t); }; z.addEventListener(typ, fn, true); measurement.hoerer.push([z, typ, fn]); };
   hoere(document, 'focusin', e => 'focus ' + messId(e.target));   // seit 4.28.1: der neue Fokus (R-4.5) steht als ‚neu fokussiert‘ da
@@ -5901,7 +5915,7 @@ return Object.seal({
   get popoverMargins() { return popoverMargins; }, set popoverMargins(v) { popoverMargins = v; },
   get readBackup() { return readBackup; }, set readBackup(v) { readBackup = v; },
   get reserveSpace() { return reserveSpace; },
-  get restoreTop() { return restoreTop; }, set restoreTop(v) { restoreTop = v; },
+  get restoreTop() { return restoreTop; },
   get scrolled() { return scrolled; }, set scrolled(v) { scrolled = v; },
   get tap() { return tap; }, set tap(v) { tap = v; },
   get touchedAt() { return touchedAt; }, set touchedAt(v) { touchedAt = v; },
