@@ -10,7 +10,7 @@
 | Reiselogbuch | 3.73.0, Fassung 5.16.0 | `e58d7cb` |
 
 - Voller Prüflauf: 202 Läufe grün in 118:43 min, kein Wackler, beide Pages-Läufe erfolgreich.
-- **Offener Usertest:** P-144/0 bis P-144/2 (Schritte: `CHANGELOG.md` des Reiselogbuchs, 3.73.0). Die Rückmeldung ist in 0056 im Fenster gefragt; steht sie unten nicht, zuerst danach fragen (0 Nr. 22).
+- **Usertest P-144:** alles ok (Nutzer 22.12.2026, im Fenster). Kein Usertest offen. Eingetragen ist es im Backlog des Reiselogbuchs auf dem Zweig `vorbereitung-3.73.0`, noch nicht auf `main`.
 - **Vorarbeit Priorität 1:** fertig auf dem Zweig `vorarbeit-prio1`. Die Sitzung ‚AppDesign 0061 – Entscheidungen Vorarbeit Priorität 1‘ fragt die 16 Entscheidungen ab (Sammeldatei ‚0060 Entscheidungen Vorarbeit‘ dort im Ordner `arbeit`). Ihre Übergabe steht dort in `UEBERGABE.md`.
 - **Chatnummer:** nächste Sitzung **AppDesign 0062**. **Sitzungskette:** 0056 hat Tiefe 1 von 8, 0061 voraussichtlich 6.
 - **Modell und Aufwand:** `claude-opus-5-6`, Aufwand hoch. **Arbeitsgrenze:** 331.200.
@@ -24,8 +24,8 @@
 
 ## 3. Nächster Schritt
 
-1. Rückmeldung zu P-144 eintragen (Backlog des Reiselogbuchs); bei ‚nicht ok‘ zuerst den Fehler klären.
-2. Danach nach den Antworten in 0061: vorgeschlagen ist 5.16.1 mit 3.73.1 (Betragsfeld, Vorlage und Katalog aus Beans, Tipp am oberen Rand), nur mit ausdrücklichem Ja.
+1. Die Antworten des Nutzers in 0061 abwarten, dort geht die Arbeit weiter: vorgeschlagen ist 5.16.1 mit 3.73.1 (Betragsfeld, Vorlage und Katalog aus Beans, Tipp am oberen Rand), nur mit ausdrücklichem Ja.
+2. Beim Vorbereiten der nächsten Version des Reiselogbuchs den Zweig `vorbereitung-3.73.0` mit hineinnehmen (nur der Backlog-Eintrag zu P-144).
 
 ## 4. Auffällig, nur genannt
 
@@ -44,7 +44,7 @@
 ## 7. Starttext für die neue Sitzung
 
 ```
-AppDesign 0062 – Rückmeldung P-144
+AppDesign 0062 – Bau 5.16.1
 
-Arbeite im Repo g811141a/AppDesign, Branch main. Lies zuerst UEBERGABE.md, dann die GANZE Zusammenarbeit allgemein (3.29.0), die Überschriften der Designrichtlinien und die Backlog-Köpfe mit node werkzeug/backlog.mjs. Hole g811141a/ReiseLogBuch dazu. Auftrag: UEBERGABE Abschnitt 3. Nichts bauen und nichts auf main ohne mein ausdrückliches Ja.
+Arbeite im Repo g811141a/AppDesign, Branch main. Lies zuerst UEBERGABE.md, dann die GANZE Zusammenarbeit allgemein (3.29.0), die Überschriften der Designrichtlinien und die Backlog-Köpfe mit node werkzeug/backlog.mjs. Hole g811141a/ReiseLogBuch dazu. Auftrag: UEBERGABE Abschnitt 3; die Entscheidungen stehen in der Übergabe auf dem Zweig vorarbeit-prio1. Nichts bauen und nichts auf main ohne mein ausdrückliches Ja.
 ```

@@ -59,7 +59,7 @@ Für beide gibt es eine ausprobierte Behebung. Darüber entscheidest du in der S
 
 ## 5. Usertest P-144
 
-Es ist der einzige offene Usertest. Link: https://g811141a.github.io/ReiseLogBuch/ – bitte in der App vom Home-Bildschirm. **Zuerst die App ganz schließen und neu öffnen.**
+**Ergebnis: alles ok** (Nutzer 22.12.2026, im Fenster). Damit ist kein Usertest mehr offen. Link: https://g811141a.github.io/ReiseLogBuch/ – bitte in der App vom Home-Bildschirm. **Zuerst die App ganz schließen und neu öffnen.**
 
 **P-144/0 – Version prüfen**
 1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen; steht danach noch die alte Version da,
@@ -82,11 +82,9 @@ Es ist der einzige offene Usertest. Link: https://g811141a.github.io/ReiseLogBuc
 4. Erwartet: Das Fenster rollt höchstens einmal, und die letzte Zeile mit dem Cursor ist zu sehen; nichts springt hin und her. Danach das Fenster mit ✕ schließen und die Änderung verwerfen. Automatisch
    geprüft in `ablauf-feld-rollen`.
 
-Bitte zuerst alle Testfälle des Usertests prüfen – neue Punkte setze ich erst um, wenn der Usertest erledigt und gefundene Fehler beseitigt sind.
-
 ## 6. Bericht und Übergabe
 
-Dein Ja für `main` galt nur den beiden Versionen. Bericht und Übergabe liegen deshalb auf dem Zweig `vorbereitung-5.16.0`. Auf `main` steht noch die Übergabe von heute Nacht, die 5.16.0 als offen nennt.
+Beide sind mit deinem Ja vom 22.12.2026 (im Fenster) auf `main`.
 
 ## 7. Backlog
 
