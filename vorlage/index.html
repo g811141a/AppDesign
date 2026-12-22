@@ -207,9 +207,10 @@ function renderSide() {
   const all = sortedItems();
   if (!all.length) { listSearch.active = false; listSearch.text = ''; }
   const words = listSearch.active ? listSearch.words : [];
-  const items = words.length ? all.filter(e => AD.findsAll([e.title, ...Object.values(e.sub).map(s => s.text)].join('\n'), words)) : all;
   // 15.4: je Kachel ‚N Treffer‘ statt ‚geändert am …‘ – gezählt wie ‚1 von N‘ im Eintrag (die Markierungen der Unterpunkte, die der Eintrag zeigt)
   const treffer = e => Object.values(e.sub).filter(s => AD.findsAll(s.text, words)).reduce((n, s) => n + (AD.markWords(AD.esc(s.text), words).match(/<mark>/g) || []).length, 0);
+  // seit 5.18.0 (APD-166): Zählen und Filtern aus einer Quelle – ein Eintrag ohne Treffer in einem Unterpunkt fehlt (auch ‚nur im Titel‘), wie im Reiselogbuch
+  const items = words.length ? all.filter(e => treffer(e) > 0) : all;
   AD.setHtml(side, `
     <div class="side-head"><div class="ttl"><h2>Einträge</h2><small>${words.length ? `${items.length} von ${all.length} ${all.length === 1 ? 'Eintrag' : 'Einträgen'}` : itemCount(all.length)}</small></div>
       <span class="grp"></span>
