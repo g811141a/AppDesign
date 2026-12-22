@@ -19,4 +19,6 @@ In der Wegwerfkopie (Arbeitsstand über Fassung 5.16.1):
 - APD-136/Y-45: gegen `bau-0064-stufe5` rot (12 Meldungen), jetzt grün.
 - `doku-regeln` (mit den Textstellen) und `schnittstelle-regeln` grün, Chromium.
 - `doku-regeln` direkt auf dem Zweig meldet 7 Stellen, alle erwartet: 5 Beans bzw. Eigenschaften fehlen in der Liste der Designrichtlinie (Wortlaut in den Textstellen beider Stufen), 2 Gegenproben (`titel-blase:keineBlase`, `grossanzeige:ohneAusloesen`), weil die Prüfdateien der Fassung 5.16.1 gegen das neue `v5/` laufen. In der Kopie sind alle 7 weg.
-- **Noch offen:** Abläufe in beiden Browsern (laufen), danach der volle Prüflauf.
+- 36 Läufe grün in Chromium und WebKit: `ablauf-leer`, `-bedienung`, `-backup-kachel`, `-bausteine`, `-wischen` (3 Teile), `bausteine-pruefseite` (11 Teile). `offline` stand im Aufruf, der Lauf heißt `offline-regeln` und ist im vollen Prüflauf enthalten.
+- **Voller Prüflauf, Chromium:** 1 Lauf rot, `bean-katalog` mit APD-149/S-41 (`quicklook`). Dieselben 6 Meldungen kommen auch mit der Basis `vorbereitung-5.17.0`, Ursache in `arbeit/APD-149 Stufe 5 0064 Stand.md`. `offline-regeln`, `backup-regeln` und `kontextmenue-regeln` grün.
+- **Noch offen:** voller Prüflauf in WebKit (läuft).
