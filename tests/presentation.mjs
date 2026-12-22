@@ -366,7 +366,7 @@ export async function presentation(pw, { out } = {}) {
   if (s.msg) await tippe('#msg [data-x]');
   s = await z();
   y17('Y-17', `beide erfüllt, nichts offen (${await cmd(() => window.__y17.join())})`, !s.msg && !s.stack && await cmd(() => window.__y17.join()) === 'Eins,Zwei');
-  await t.schritt(p, 'Y-17 Ebenenwechsel bei wartendem Hinweis', async () => { await zweiHinweise(); await cmd(() => AD.navPush(() => {})); await navFertig(p); await ruhe(); });
+  await t.schritt(p, 'Y-17 Ebenenwechsel bei wartendem Hinweis', async () => { await zweiHinweise(); await cmd(() => AD.splitview.show('secondary', () => {})); await navFertig(p); await ruhe(); });
   s = await z();
   y17('Y-17', `Ebenenwechsel: der wartende Hinweis steht jetzt da (offen ${s.msg}, ‚${s.msgTitel}‘)`, s.msg && s.msgTitel === 'Hinweis Zwei');
   if (s.msg) await tippe('#msg [data-x]');
@@ -566,7 +566,7 @@ export async function presentation(pw, { out } = {}) {
   // S-17 iPad: navPush mit offenem Menü – zuerst ist der Stapel leer, dann wechselt die Ebene
   await tippe('#adLeiste [data-command="more"]');
   await t.schritt(p, 'S-17 navPush bei offenem Menü', async () => {
-    await cmd(() => AD.navPush(() => { window.__s17 = { stack: AD.presentation.stack.length, menu: !!document.querySelector('.menu'), on: !!document.querySelector('#adLeiste .on') }; window.__katalog.showBean('alert'); }));
+    await cmd(() => AD.splitview.show('secondary', () => { window.__s17 = { stack: AD.presentation.stack.length, menu: !!document.querySelector('.menu'), on: !!document.querySelector('#adLeiste .on') }; window.__katalog.showBean('alert'); }));
     await navFertig(p); await ruhe();
   });
   let n = await cmd(() => ({ vorher: window.__s17 || null, hash: location.hash, menu: !!document.querySelector('.menu'), stack: AD.presentation.stack.length }));
@@ -587,7 +587,7 @@ export async function presentation(pw, { out } = {}) {
   n = await qz();
   fall('S-17', `Menü liegt auf dem Stapel (${JSON.stringify(n)})`, n.stack === 1 && n.menu);
   await t.schritt(q, 'S-17 navPush → presentation', async () => {
-    await q.evaluate(() => AD.navPush(() => { window.__s17 = { stack: AD.presentation.stack.length, menu: !!document.querySelector('.menu'), on: !!document.querySelector('#sideMore.on'), liste: !side.hidden }; window.__katalog.showBean('presentation'); }));
+    await q.evaluate(() => AD.splitview.show('secondary', () => { window.__s17 = { stack: AD.presentation.stack.length, menu: !!document.querySelector('.menu'), on: !!document.querySelector('#sideMore.on'), liste: !side.hidden }; window.__katalog.showBean('presentation'); }));
     await navFertig(q); await q.waitForTimeout(600);
   });
   n = await qz();
@@ -597,14 +597,14 @@ export async function presentation(pw, { out } = {}) {
   for (const [was, oeffne] of [['Sprechblase', async () => { await q.tap('#adLeiste [data-command="more"]'); await q.waitForTimeout(450); await q.tap('.menu .mi.red'); await q.waitForTimeout(450); }],
     ['Menü', async () => { await q.tap('#adLeiste [data-command="more"]'); await q.waitForTimeout(450); }]]) {
     if (was === 'Menü') {
-      await t.schritt(q, 'S-17 wieder zur Bean', async () => { await q.evaluate(() => AD.navPush(() => window.__katalog.showBean('presentation'))); await navFertig(q); await q.waitForTimeout(600); });
+      await t.schritt(q, 'S-17 wieder zur Bean', async () => { await q.evaluate(() => AD.splitview.show('secondary', () => window.__katalog.showBean('presentation'))); await navFertig(q); await q.waitForTimeout(600); });
     }
     await t.schritt(q, `S-17 ${was} öffnen`, oeffne);
     n = await qz();
     fall('S-17', `${was} liegt auf dem Stapel (${JSON.stringify(n)})`, n.stack >= 1 && (was === 'Menü' ? n.menu : n.pop));
     await t.schritt(q, `S-17 navPop mit ${was}`, async () => {
       await q.evaluate(() => { window.__s17 = null; const off = AD.presentation.on('change', ({ stack }) => { if (!stack.length && !window.__s17) { window.__s17 = { menu: !!document.querySelector('.menu'), pop: !!document.querySelector('.pop'),
-        on: !!document.querySelector('#adLeiste .on'), liste: !side.hidden }; off(); } }); AD.navPop(); });
+        on: !!document.querySelector('#adLeiste .on'), liste: !side.hidden }; off(); } }); AD.splitview.show('primary'); });
       await navFertig(q); await q.waitForTimeout(700);
     });
     n = await qz();
@@ -613,7 +613,7 @@ export async function presentation(pw, { out } = {}) {
     await q.evaluate(() => [...AD.presentation.stack].reverse().forEach(h => AD.presentation.dismiss(h)));
   }
   // APD-151/M-1 bis M-15 am Fenster des Stapels (iPhone hoch): ‚Mehr › Bearbeiten‘, Fenster ersetzen mit ‚Anderes Fenster öffnen‘ (M-13)
-  await t.schritt(q, 'APD-151 zur Bean', async () => { await q.evaluate(() => AD.navPush(() => window.__katalog.showBean('presentation'))); await navFertig(q); await q.waitForTimeout(600); });
+  await t.schritt(q, 'APD-151 zur Bean', async () => { await q.evaluate(() => AD.splitview.show('secondary', () => window.__katalog.showBean('presentation'))); await navFertig(q); await q.waitForTimeout(600); });
   { const bearbeiten = async () => { await q.tap('#adLeiste [data-command="more"]'); await q.waitForTimeout(450); await q.tap('.menu .mi:first-of-type'); };
     for (const x of await checkSheet(q, { open: bearbeiten, change: () => q.fill('#adTitel', 'Rom und Florenz'), field: '#adTitel', replace: () => q.tap('#adAnderes'), where: 'iPhone hoch · Bearbeiten' }))
       t.fehler('APD-151', x);

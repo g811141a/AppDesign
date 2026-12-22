@@ -358,14 +358,12 @@ body.docked { padding-left: calc(var(--side-w) + max(10px, var(--safe-left)) + 2
    Kopfzeile mit (--vv-top), sonst rückt sie auf dem Bildschirm nach oben. */
 #side { transform: translateY(var(--vv-top)); }
 #side[hidden] { display: none; }
-#side.over { z-index: 25; max-width: max(420px, min(calc(420px * var(--f-body)), 70vw)); }
 /* Seit 4.7.0: Auf dem iPhone ist die Seitenleiste die Startliste – derselbe Baustein, nur bildschirmfüllend (R-1.1) */
 #side.page { inset: 0; width: auto; min-width: 0; max-width: none; border: none; border-radius: 0; box-shadow: none; z-index: 5;
   padding: calc(var(--safe-top) + 8px) max(16px, var(--safe-right)) 0 max(16px, var(--safe-left)); }
 #side.page .side-head { margin: -8px -16px 0; padding: calc(var(--safe-top) + 8px) 16px 8px 20px; }
 #side.page #sideHide { display: none; }
 #side.page .side-list { margin: 0 -16px; padding: 6px 16px calc(var(--fuss-h, 144px) + 16px); }
-.side-shade { position: fixed; inset: 0; z-index: 24; background: rgba(0,0,0,.25); }
 /* Seit 4.3.0: Seitenleiste und iPhone-Startliste gleich – Kopf mit Titel links bleibt stehen, die Einträge sind Kacheln
    und laufen darunter durch, der Backup-Hinweis ist eine gelbe Kachel fest am unteren Rand */
 .side-head { display: flex; align-items: center; gap: 12px; min-height: calc(44px * var(--fb)); padding-left: 8px;
@@ -559,8 +557,7 @@ html.locked .fab, html.locked .schnell { visibility: hidden; }
    iPad hoch, seit 4.31.0 iPad quer), rollt der Browser nur senkrecht – waagrecht gehört das Wischen der Gestenstelle in ui.js; Bereiche mit eigenem
    waagrechtem Rollen behalten ihr Wischen (sie sind selbst Rollbereiche). Während des Seitenwechsels liegt der Inhalt über der
    Startliste (Schatten an seiner linken Kante, die Liste dunkelt leicht ab); bewegt werden nur transform und opacity. */
-html.wischt #app, html.wischt #app > .rolle, html.wischt #side:not(.page), html.wischt #side:not(.page) .side-list,
-  html.wischt .side-shade { touch-action: pan-y pinch-zoom; }
+html.wischt #app, html.wischt #app > .rolle, html.wischt #side:not(.page), html.wischt #side:not(.page) .side-list { touch-action: pan-y pinch-zoom; }
 .nav-schleier { position: fixed; inset: 0; z-index: 6; background: #000; opacity: 0; pointer-events: none; display: none; }
 html.nav-schiebt .nav-schleier { display: block; }
 html.nav-schiebt, html.nav-schiebt body { overflow: hidden; }
@@ -568,7 +565,7 @@ html.nav-schiebt #side.page { z-index: 5; }
 html.nav-schiebt #app { z-index: 7; background: var(--bg); box-shadow: -6px 0 24px rgba(0,0,0,.14); will-change: transform, opacity; }
 html.nav-schiebt .fab { z-index: 8; }
 html.nav-schiebt .schnell, html.nav-seite .schnell { display: none; }
-html.nav-seite #side, html.nav-seite .side-shade { will-change: transform, opacity; }
+html.nav-seite #side { will-change: transform, opacity; }
 /* Seit 4.31.0 (APD-68, Variante B): iPad quer – beim Hereinwischen und Gleiten behält der Inhalt seine volle Breite und rückt mit
    (transform, ui.js navBild); erst beim Einrasten wird er schmaler (body.docked ohne html.nav-fest) */
 html.nav-fest, html.nav-fest body { overflow: hidden; }
@@ -578,7 +575,7 @@ html.nav-fest body.docked #app:has(> .rolle) { left: 0; }
 html.nav-fest body.docked .rolle { padding-left: max(16px, var(--safe-left)); }
 html.nav-fest #app, html.nav-fest .fab { will-change: transform; }
 html.nav-zieht, html.nav-zieht * { -webkit-user-select: none; user-select: none; }
-html.nav-faehrt #app, html.nav-faehrt #side, html.nav-faehrt .side-shade { pointer-events: none; }
+html.nav-faehrt #app, html.nav-faehrt #side { pointer-events: none; }
 @media print { .schnell, .nav-schleier { display: none !important; } }
 
 /* Dialoge */
@@ -754,7 +751,7 @@ html.phone body { padding-bottom: calc(var(--safe-bottom) + 120px * var(--fb)); 
 html.phone body:has(.bnote) { padding-bottom: calc(var(--safe-bottom) + 150px * var(--fb)); }
 html.phone .rolle::after { height: calc(var(--safe-bottom) + var(--unten-h, 120px) + var(--platz, 0px)); }   /* seit 4.27.1 Platzhalter statt Innenabstand (APD-33) */
 html.phone body:has(.bnote) .rolle::after { height: calc(var(--safe-bottom) + var(--unten-h, 150px) + var(--platz, 0px)); }
-html.phone #side:not(.page), html.phone .side-shade { display: none !important; }
+html.phone #side:not(.page) { display: none !important; }
 /* Seit 4.20.0 (APD-15): Kapsel ‚Nach oben / Ans Ende‘ auch im iPhone-Aufbau; ausgeblendet, wenn es nichts zu scrollen gibt (R-3.2) */
 .fab.still { display: none; }
 /* Komponente Seitenkopf (iPhone, AD-Bean navigationbar): links rund zurück, rechts Kapsel oder runde Schaltfläche; scrollt nicht mit */

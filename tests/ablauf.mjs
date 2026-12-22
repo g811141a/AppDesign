@@ -1671,11 +1671,10 @@ export async function checkNavigation(p, { eintrag, titel, zurueck = '#back', wa
   const lage = () => p.evaluate(() => {
     const H = document.documentElement, side = document.getElementById('side'), app = document.getElementById('app');
     const sicht = e => !!e && !e.hidden && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden' && e.getClientRects().length > 0;
-    const shade = document.querySelector('.side-shade');
     return { phone: H.classList.contains('phone'), liste: sicht(side) && side.classList.contains('page'), seite: sicht(side) && !side.classList.contains('page') && side.getBoundingClientRect().right > 0,
       inhalt: !!app?.querySelector(':scope > .rolle') && sicht(app), appX: Math.round(app.getBoundingClientRect().left), sideX: Math.round(side.getBoundingClientRect().left),
       sideW: Math.round(side.getBoundingClientRect().width), appO: +getComputedStyle(app).opacity, sideO: +getComputedStyle(side).opacity, appT: getComputedStyle(app).transform,
-      schatten: shade ? +getComputedStyle(shade).opacity : null, nav: (H.className.match(/nav-\w+/g) || []).join(' '), w: innerWidth, h: innerHeight,
+      nav: (H.className.match(/nav-\w+/g) || []).join(' '), w: innerWidth, h: innerHeight,
       titel: document.querySelector('#app .ad-navigationbar-title')?.textContent || '', fokus: document.activeElement?.matches?.('input, textarea') || false,
       ruhig: matchMedia('(prefers-reduced-motion: reduce)').matches, menue: !!document.querySelector('.menu'),
       ta: (e => e ? getComputedStyle(e).touchAction : null)(document.querySelector('#app > .rolle')) };

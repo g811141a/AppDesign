@@ -33,6 +33,8 @@
 //       ausgenommen (keinDataTheme)
 //   APD-149/S-51 (seit 5.18.0, AD-Bean navigationbar) keine eigenen Kopfzeilen mehr: die Klassen nb, nb1, nb-title, pnav und pnav-title (ALTE_KLASSEN), die Höhen
 //       --bar-h und --pnav-h (keineLeistenhoehe) und der Name updateBar (BEAN_UMBAU) sind weg
+//   APD-149/S-66 (seit 5.18.0, AD-Bean splitview) App, Vorlage, Katalog und ui.js ohne eigene Merker der Spalten (columnsOnlyBean), ohne navRegister, navPush, navPop
+//       und navSidebar (BEAN_UMBAU) und ohne .side-shade (ALTE_KLASSEN)
 //   APD-136/Y-1, Y-2 (Testfall-Liste arbeit/APD-136 0060 Testfall-Liste.md, R-1.13, AD-Beans commands und presentation) Vorlage und Bean-Katalog zeigen Menüs, Fenster,
 //       Sprechblasen und Meldungen nur über die Beans: keine alten Wege (OLD_WAYS: openMenu, openDialog, confirmPop, choosePop, inform, dlgDirty) und kein
 //       sourceItem der Bean sourcehighlight im Code, die Vorlage auch kein sourcehighlight und kein dlg; Ausnahmen je Datei in OLD_WAYS_SHOWN. Der Katalog baut
@@ -231,7 +233,9 @@ export const ALTE_KLASSEN = { beruehrt: 'highlighted', 'beruehrt-aus': 'highligh
   // auch anderswo
   'ohne-glas': 'ad-appearance-reduced-transparency', cap: 'ad-segmentedcontrol', weiter: 'ad-segmentedcontrol-row', pf: 'ad-segmentedcontrol-arrow',
   // seit 5.18.0 (APD-149/S-51, AD-Bean navigationbar): die eigenen Kopfzeilen für iPad (.nb) und iPhone (.pnav)
-  nb: 'ad-navigationbar', nb1: 'ad-navigationbar', 'nb-title': 'ad-navigationbar-title', pnav: 'ad-navigationbar', 'pnav-title': 'ad-navigationbar-title' };
+  nb: 'ad-navigationbar', nb1: 'ad-navigationbar', 'nb-title': 'ad-navigationbar-title', pnav: 'ad-navigationbar', 'pnav-title': 'ad-navigationbar-title',
+  // seit 5.18.0 (APD-149/S-66, AD-Bean splitview): die Abdunkelung unter der darübergelegten Seitenleiste gibt es nicht mehr
+  'side-shade': 'keine – die Seitenleiste steht am iPad neben dem Inhalt (AD-Bean splitview)' };
 // seit wann die neue Klasse gilt und welcher Testfall sie verlangt (fehlt: 5.12.0, APD-135/T-14)
 const ALTE_KLASSEN_SEIT = { 'ohne-glas': ['5.13.0', 'APD-135/T-45'], cap: ['5.13.0', 'APD-135/T-45'], weiter: ['5.13.0', 'APD-135/T-45'], pf: ['5.13.0', 'APD-135/T-45'],
   ...Object.fromEntries(['nb', 'nb1', 'nb-title', 'pnav', 'pnav-title'].map(k => [k, ['5.18.0', 'APD-149/S-51']])) };
@@ -276,6 +280,12 @@ export function keinDataTheme(name, src) {
 }
 // APD-149/S-51 (seit 5.18.0): die Höhe der Kopfzeile steht nirgends mehr als Variable – --bar-h (iPad) und --pnav-h (iPhone) gibt es nicht mehr, die Kopfzeile ist
 // die erste Zeile des Rahmens #app. Meldungen ‚R-1.14 APD-149/S-51 <name> Z. <n>: --bar-h …‘, gesucht ohne Kommentare
+// APD-149/S-66 (seit 5.18.0): der Zustand der Spalten steht nur in der AD-Bean splitview – keine eigenen Merker und keine Anmeldung in App, Vorlage und Katalog
+export const COLUMN_STATE_OLD = ['navRegister', 'phoneList', 'startList', 'sideOpen'];
+export function columnsOnlyBean(name, src) {
+  const code = ohneKommentare(src), alt = COLUMN_STATE_OLD.filter(n => new RegExp(`\\b${n}\\b`).test(code));
+  return alt.length ? [`R-1.13 APD-149/S-66 ${name}: ${alt.join(', ')} – was zu sehen ist, weiß seit 5.18.0 die AD-Bean splitview (topColumn, displayMode, opened)`] : [];
+}
 export function keineLeistenhoehe(name, src) {
   const leer = m => m.replace(/[^\n]/g, ' ');
   const code = src.replace(/<!--[\s\S]*?-->/g, leer).replace(/\/\*[\s\S]*?\*\//g, leer).replace(/(^|[^:'"`\\])\/\/[^\n]*/g, (m, a) => a + leer(m.slice(a.length)));
@@ -283,9 +293,11 @@ export function keineLeistenhoehe(name, src) {
 }
 // APD-135/T-44 (seit 5.13.0): von AD-Beans abgelöste Namen der Schnittstelle – Bean → alte Namen
 export const BEAN_UMBAU = { appearance: ['appearanceMenuItem', 'applyTheme'], segmentedcontrol: ['capHtml', 'scrollRowHtml', 'mountCap'], navigationbar: ['updateBar'],
+  splitview: ['navRegister', 'navPush', 'navPop', 'navSidebar'],
   presentation: ['openMenu', 'openDialog', 'confirmPop', 'choosePop', 'inform', 'dlgDirty'] };
 // seit wann, welcher Testfall und der Name in AD (fehlt: 5.13.0, APD-135/T-44, der Name der Bean)
-const BEAN_UMBAU_SEIT = { navigationbar: ['5.18.0', 'APD-149/S-51', 'createNavigationbar'], presentation: ['5.18.0', 'APD-136/Y-16', 'presentation'] };
+const BEAN_UMBAU_SEIT = { navigationbar: ['5.18.0', 'APD-149/S-51', 'createNavigationbar'], presentation: ['5.18.0', 'APD-136/Y-16', 'presentation'],
+  splitview: ['5.18.0', 'APD-149/S-66', 'createSplitview'] };
 const umbau = bean => { const [seit, tc, name] = BEAN_UMBAU_SEIT[bean] || ['5.13.0', 'APD-135/T-44', bean]; return { seit, tc, name }; };
 const UMBAU_ALT = Object.fromEntries(Object.entries(BEAN_UMBAU).flatMap(([bean, alt]) => alt.map(n => [n, bean])));
 
@@ -393,6 +405,7 @@ export async function checkSchnittstelle(appDir, {
   for (const n of new Set(uiDekl)) if (n in ALTE_NAMEN) fehler.push(`R-1.14 APD-145/T-7 ui.js: Bindung mit dem alten Namen ‚${n}‘ – heißt seit 5.0.0 ${ALTE_NAMEN[n]}`);
   fehler.push(...alteImText('ui.js', uiSrc));
   fehler.push(...eineDrehErkennung(uiSrc));   // APD-142/T-11 (seit 5.10.0)
+  fehler.push(...columnsOnlyBean('ui.js', uiSrc));   // APD-149/S-66 (seit 5.18.0)
   fehler.push(...noOldWays(uiSrc));            // APD-136/Y-16 (seit 5.18.0)
   fehler.push(...keinGlobalesDb(uiSrc));       // APD-142/T-36 (seit 5.11.0)
   fehler.push(...alteKlassen('ui.js', uiSrc), ...alteKlassen('design.css', lies(path.join(path.dirname(ui), 'design.css'))));   // APD-135/T-14 (seit 5.12.1)
@@ -431,7 +444,7 @@ export async function checkSchnittstelle(appDir, {
     return [...nutzer(name, teile, { erlaubt, uiN, eigene, nurPruef, tc, app: true }), ...alteImText(name, src)];
   };
   fehler.push(...seite(htmlSrc, path.basename(html), 'APD-145/T-3'), ...sucheNurBean(path.basename(html), htmlSrc), ...scrollanchorNurBean(path.basename(html), htmlSrc),
-    ...backupNurBean(path.basename(html), htmlSrc), ...alteKlassen(path.basename(html), htmlSrc), ...keinDataTheme(path.basename(html), htmlSrc), ...keineLeistenhoehe(path.basename(html), htmlSrc));
+    ...backupNurBean(path.basename(html), htmlSrc), ...alteKlassen(path.basename(html), htmlSrc), ...keinDataTheme(path.basename(html), htmlSrc), ...keineLeistenhoehe(path.basename(html), htmlSrc), ...columnsOnlyBean(path.basename(html), htmlSrc));
   // seit 5.5.0 (APD-142/S-7): sw.js nutzt nur AD.createServiceWorker – die AD-Bean serviceworker aus serviceworker.js derselben Fassung (im Service Worker gibt es ui.js nicht)
   const swSrc = lies(sw), swBean = lies(path.join(basis, 'serviceworker.js'));
   if (swSrc) fehler.push(...nutzer('sw.js', [{ code: swSrc, start: 0 }], { erlaubt: SW_NAMEN, uiN, eigene: new Set(deklarationen(swSrc).map(d => d.name)), tc: 'APD-142/S-7', app: true,
@@ -443,7 +456,7 @@ export async function checkSchnittstelle(appDir, {
     if (gp === 'oldWayTemplate') v = v.replace(/<\/script>(?![\s\S]*<\/script>)/, 'AD.openMenu(document.body, []);\n</script>');   // APD-136/Y-9
     fehler.push(...onlyPresentation('vorlage/index.html', seitenCode(v), { names: OLD_WAYS_TEMPLATE, tc: 'APD-136/Y-1' }));
     fehler.push(...seite(v, 'vorlage/index.html', 'APD-145/T-4'), ...sucheNurBean('vorlage/index.html', v), ...scrollanchorNurBean('vorlage/index.html', v),
-      ...backupNurBean('vorlage/index.html', v), ...alteKlassen('vorlage/index.html', v), ...keinDataTheme('vorlage/index.html', v), ...keineLeistenhoehe('vorlage/index.html', v));
+      ...backupNurBean('vorlage/index.html', v), ...alteKlassen('vorlage/index.html', v), ...keinDataTheme('vorlage/index.html', v), ...keineLeistenhoehe('vorlage/index.html', v), ...columnsOnlyBean('vorlage/index.html', v));
     // Gegenprobe (APD-135/E-1): dieselbe Prüfung muss einen inneren Namen in der Vorlage finden
     const kopie = v.replace(/(<script(?![^>]*\bsrc=)[^>]*>)/, '$1pageStorage();');
     if (!seite(kopie, 'Kopie', 'APD-145/T-4').some(f => /^R-1\.14 APD-145\/T-4 Kopie Z\. \d+: ‚pageStorage‘ ohne AD\./.test(f)))
@@ -453,7 +466,7 @@ export async function checkSchnittstelle(appDir, {
     const idx = fs.readFileSync(path.join(katalog, 'index.html'), 'utf8');
     const js = fs.readdirSync(katalog).filter(f => f.endsWith('.js')).map(f => ({ f, code: fs.readFileSync(path.join(katalog, f), 'utf8') }));
     if (gp === 'oldWayCatalog') js.find(x => x.f === 'longpress.js').code += "\nAD.confirmPop(document.body, 'Gegenprobe', { label: 'Ok' });\n";   // APD-136/Y-9
-    fehler.push(...onlyPresentation('katalog/index.html', seitenCode(idx), { tc: 'APD-136/Y-2' }), ...scrollanchorNurBean('katalog/index.html', idx), ...js.flatMap(({ f, code }) => onlyPresentation(`katalog/${f}`, [{ code, start: 0 }], { tc: 'APD-136/Y-2' })));
+    fehler.push(...columnsOnlyBean('katalog/index.html', idx), ...onlyPresentation('katalog/index.html', seitenCode(idx), { tc: 'APD-136/Y-2' }), ...scrollanchorNurBean('katalog/index.html', idx), ...js.flatMap(({ f, code }) => onlyPresentation(`katalog/${f}`, [{ code, start: 0 }], { tc: 'APD-136/Y-2' })));
     const eigene = new Set([...seitenCode(idx), ...js].flatMap(t => deklarationen(t.code).map(d => d.name)));
     // der Katalog führt die Beans vor – auch ihre Exemplare aus dem Teil pruefungen (AD.alert)
     fehler.push(...nutzer('katalog/index.html', seitenCode(idx), { erlaubt: alle, uiN, eigene, tc: 'APD-145/T-4', app: true }), ...alteImText('katalog/index.html', idx), ...alteKlassen('katalog/index.html', idx), ...keinDataTheme('katalog/index.html', idx), ...keineLeistenhoehe('katalog/index.html', idx));

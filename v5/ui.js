@@ -15,8 +15,8 @@
 // hervorgehobene Quelle (AD-Bean sourcehighlight, seit 4.67.0) · Stapel und Befehle (AD-Beans presentation und commands, seit 5.0.0) · Hinweis-Kasten (AD-Bean notice, seit 4.70.0) · Suchfeld (AD-Bean searchfield, seit 5.6.0) · Kopfzeile (AD-Bean navigationbar, seit 5.18.0) · App: Versionsprüfung und Start (AD-Bean application, seit 5.4.0) · Fenster (openDialog, dlgHead) ·
 // Speicher und Backup (AD-Beans storage und backup, seit 5.11.0) ·
 // Berühren (R-3.6) und Großanzeige (R-2.6, seit 4.48.0) · Auswahl-Kapsel und Wischzeile (AD-Bean segmentedcontrol, seit 5.13.0) · Tastatur/sichtbarer Bereich (placeDialogs) · iPhone (isPhone, applyLayout) ·
-// Messmodus (measureMenuItems, seit 4.26.0) · Schnellroll-Griff (seit 4.30.0) · Navigation und Gesten (navRegister, navPush,
-// navPop, navSidebar, seit 4.30.0) · Bedienungshilfen (Ansage: AD-Bean liveregion, seit 5.12.0; setFieldError, focusFirstInvalid, Fokus und Tasten in Menüs, Sprechblasen
+// Messmodus (measureMenuItems, seit 4.26.0) · Schnellroll-Griff (seit 4.30.0) · Spalten, Navigation und Gesten (AD-Bean splitview,
+// seit 5.18.0; Gesten seit 4.30.0) · Bedienungshilfen (Ansage: AD-Bean liveregion, seit 5.12.0; setFieldError, focusFirstInvalid, Fokus und Tasten in Menüs, Sprechblasen
 // und Fenstern, seit 4.35.0)
 // Regeln dazu: README - Designrichtlinie allgemein.md
 
@@ -1198,7 +1198,7 @@ document.addEventListener('click', e => {
 //     selbst, ohne Sperre
 const BERUEHR_VERZUG = 80;
 const BERUEHR_ZEILE = '.side-row, .irow, .menu .mi, tr, .box, li';
-const BERUEHR_NICHT = 'input, textarea, select, label, a, dialog, .layer, .side-shade, .nav-schleier, .menu .note';
+const BERUEHR_NICHT = 'input, textarea, select, label, a, dialog, .layer, .nav-schleier, .menu .note';
 // R-3.6 (seit 4.67.2, P-118/F-1 Variante B): Maß des Hebens aus der Breite – 1,3-fach, höchstens aber 24 px breiter (design.css --press-scale)
 function pressScale(el) { const w = el.offsetWidth; if (w > 0) el.style.setProperty('--press-scale', Math.min(1.3, (w + 24) / w).toFixed(3)); }
 function createHighlight(root, { delay = BERUEHR_VERZUG, rows = BERUEHR_ZEILE, exclude = BERUEHR_NICHT, allowableMovement = LANG_WEG } = {}) {
@@ -3032,30 +3032,31 @@ document.addEventListener('touchmove', e => {
   a.blur();
 }, { passive: false });
 
-/* ---------- Navigation und Gesten (seit 4.30.0, APD-61 Teil 1, R-7.5) ---------- */
+/* ---------- AD-Bean splitview: Spalten, Navigation und Gesten (seit 5.18.0, APD-149 Stufe 3 Teil 2, R-1.13; Gesten seit 4.30.0, APD-61 Teil 1, R-7.5) ---------- */
 
 // Wie iOS 26 (Variante ‚Überall‘, Nutzer 22.10.2026): Im iPhone-Aufbau schiebt sich der Inhalt beim Öffnen von rechts über die
 // Startliste, die Liste weicht ein Drittel nach links und dunkelt leicht ab; zurück umgekehrt – mit der Zurück-Schaltfläche oder durch
-// Wischen nach rechts von überall im Inhalt; die Seite folgt dem Finger. Am iPad hoch holt Wischen nach rechts von überall im
-// Inhalt die darübergelegte Seitenleiste herein, Wischen nach links auf ihr oder der Abdunkelung schiebt sie weg; panel-left und
-// die Abdunkelung bewegen sie genauso. iPad quer (feste Seitenleiste): keine Geste. Fertig nach halber Breite oder schnellem
+// Wischen nach rechts von überall im Inhalt; die Seite folgt dem Finger. Am iPad (quer und hoch) holt Wischen nach rechts von überall
+// im Inhalt die ausgeblendete Seitenleiste herein, der Inhalt rückt mit; aus blendet sie nur panel-left (genauso als Bewegung). Fertig nach halber Breite oder schnellem
 // Wischen (über 0,3 px/ms in den letzten 100 ms), sonst federt die Seite zurück. ‚Bewegung reduzieren‘: Überblenden statt Schieben.
 // Vorrang (APD-38/T-35) an dieser einen Stelle: senkrecht rollt der Browser (touch-action pan-y), Bereiche mit eigenem waagrechtem Rollen,
 // Felder, Schaltflächen, Kapseln, Kapsel ‚Nach oben / Ans Ende‘ und Schnellroll-Griff behalten ihre Geste; entschieden wird nach 10 px –
 // deutlich waagrecht (1,2 × so weit wie senkrecht) in der richtigen Richtung, sonst nichts; wer erst hält (langes Drücken), wischt
 // nicht. Kein Wischen bei offenem Fenster, Menü oder offener Sprechblase. Drehen bricht ein Ziehen ab (Zustand wie vorher, R-8.1),
 // eine laufende Bewegung springt an ihr Ziel. Je Bild nur transform und opacity (APD-59), die Bewegung als Web-Animation.
-// Die App meldet sich an (Startliste bzw. Seitenleiste ist #side, der Inhalt #app, die Abdunkelung am iPad .side-shade):
-//   navRegister({ back: { shown, below, go }, sidebar: { possible, shown, show, fixed, refresh } })   (nicht ‚navigation‘ – so heißt die Navigation-API
-//   des Browsers; Namen und Schlüssel seit 5.0.0 englisch, APD-145)
-//     back.shown()        – iPhone-Aufbau: ein Eintrag ist offen (Zurück möglich)
-//     back.below(an)      – die Startliste unter dem Inhalt aufbauen (true) bzw. wieder verbergen (false), ohne den Zustand zu ändern
-//     back.go()           – zurück zur Startliste (Zustand ändern und neu aufbauen)
-//     sidebar.possible()  – Seitenleiste wird darübergelegt (iPad hoch), sidebar.shown() – sie ist sichtbar
-//     sidebar.show(an)    – Seitenleiste ein- bzw. ausblenden (Zustand ändern, nur die Seitenleiste neu aufbauen)
-//     sidebar.fixed()     – seit 4.31.0 (APD-68): Seitenleiste steht fest links (iPad quer); sidebar.refresh() – alles neu aufbauen
-// Aufrufe der App: navPush(change) beim Öffnen eines Eintrags aus der Startliste, navPop() für die Zurück-Schaltfläche,
-// navSidebar(an) für panel-left (iPad hoch und quer) und die Abdunkelung am iPad hoch.
+// Spalten seit 5.18.0 (Vorbild UISplitViewController): #side ist die Liste (primary: iPad Seitenleiste, iPhone Startliste), #app der Inhalt (secondary). Die Bean
+// kennt den Zustand – was am iPhone zu sehen ist, ob die Seitenleiste am iPad da ist, ob schon ein Eintrag geöffnet wurde (bis 5.17.0 drei Merker in jeder
+// App) –, baut beide Spalten beim Wechsel von Aufbau, Textgröße (AX1) und Breite des Inhalts (700 px) neu auf und setzt die Breite der Seitenleiste.
+// Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
+//   createSplitview({ primary, secondary, hasDetail, scrollanchor }) – ein Exemplar je Seite, danach AD.splitview; primary() zeichnet die Liste in #side,
+//   secondary() den Inhalt in #app; hasDetail() – ein Eintrag ist offen; scrollanchor – AD-Bean der Liste, damit sie beim Neuaufbau stehen bleibt
+//   b.isCollapsed (iPhone-Aufbau) · b.topColumn ('primary' oder 'secondary', iPhone-Aufbau) · b.displayMode ('twoBesideSecondary' oder 'secondaryOnly') ·
+//   b.opened (seit dem Neuladen wurde ein Eintrag geöffnet, R-7.2) · b.primaryColumnWidth (px)
+//   b.render({ primary, secondary, keepWidth }) – neu aufbauen, ohne Angabe beide; keepWidth: true hält die Breite der Hauptliste, solange eine Unterliste
+//   (z. B. ‚Zuletzt gelöscht‘) zu sehen ist (APD-156), false misst wieder, ohne Angabe bleibt es, wie es ist
+//   b.show('secondary', change, { animated }) – Eintrag öffnen; change ändert den Zustand der App und baut neu auf (ohne change baut die Bean auf); am iPhone
+//   schiebt er sich herein (animated: false – ohne Bewegung) · b.show('primary') – iPhone zurück zur Startliste, iPad Seitenleiste ein · b.hide('primary') ·
+//   b.toggle() · b.on('willShow' | 'willHide', { column }) – nur bei einem wirklichen Wechsel, nicht beim abgebrochenen Wischen · b.on('collapse', { isCollapsed })
 const NAV_ENTSCHEID = 10, NAV_WAAGRECHT = 1.2, NAV_TEMPO = 0.3, NAV_HALTEN = 500, NAV_DUNKEL = 0.1;
 const NAV_EIGEN = 'input, textarea, select, [contenteditable], .ad-segmentedcontrol, .fab, .schnell, .ad-searchfield-box, [data-eigene-geste], button:not(.side-row)';
 const navSchleier = document.createElement('div');
@@ -3066,18 +3067,15 @@ const navSperre = highlight.clickLock();   // seit 4.50.0 (APD-108) statt navKli
 // seit 4.30.1 (APD-67): die Entscheidungen der Gestenstelle stehen in der Messung (15.21) – ‚nav kandidat‘, ‚nav verworfen‘, ‚nav aktiv‘,
 // ‚nav fertig‘, ‚nav zurück gefedert‘, ‚nav abgebrochen‘ mit Weg (Anteil der Breite) und Tempo (px/ms)
 const navMess = t => { if (measurement?.an) messEreignis('nav ' + t); };
-function navRegister(app) { navApp = app; navKlassen(); }
-// touch-action: pan-y nur, wo gewischt werden kann (iPhone-Aufbau, iPad hoch, seit 4.31.0 iPad quer) – sonst bleibt alles wie bisher
+// touch-action: pan-y nur, wo gewischt werden kann (Seite mit AD-Bean splitview) – sonst bleibt alles wie bisher
 function navKlassen() {
-  document.documentElement.classList.toggle('wischt', !!navApp && (isPhone() || !!navApp.sidebar?.possible() || !!navApp.sidebar?.fixed?.()));
+  document.documentElement.classList.toggle('wischt', !!navApp);
 }
-window.addEventListener('resize', navKlassen);
 const navTeile = art => art === 'phone'
   ? [document.getElementById('app'), document.querySelector('.fab'), document.getElementById('side'), navSchleier].filter(Boolean)
-  : art === 'fest' ? [document.getElementById('side'), document.getElementById('app'), document.querySelector('.fab')].filter(Boolean)
-  : [document.getElementById('side'), document.querySelector('.side-shade')].filter(Boolean);
+  : [document.getElementById('side'), document.getElementById('app'), document.querySelector('.fab')].filter(Boolean);
 // Lage aller Ebenen zum Anteil p: iPhone 0 = Startliste, 1 = Inhalt; iPad 0 = Seitenleiste weg, 1 = Seitenleiste da.
-// Seit 4.31.0 (APD-68, Variante B ‚Mitschieben‘): iPad quer (art ‚fest‘) rückt der Inhalt mit – bei p = 1 steht er dort, wo er neben der
+// Seit 4.31.0 (APD-68, Variante B ‚Mitschieben‘): am iPad (art ‚fest‘) rückt der Inhalt mit – bei p = 1 steht er dort, wo er neben der
 // festen Seitenleiste beginnt (ihr rechter Rand + 4 px = w − 6), und behält bis zum Einrasten seine volle Breite (html.nav-fest).
 function navBild(art, el, p, w) {
   const ruhig = bewegungRuhig();
@@ -3087,8 +3085,7 @@ function navBild(art, el, p, w) {
     return ruhig ? { transform: 'none', opacity: p } : { transform: `translate3d(${Math.round((1 - p) * w)}px,0,0)`, opacity: 1 };
   }
   if (el.id === 'side') return ruhig ? { transform: 'none', opacity: p } : { transform: `translate3d(${Math.round((p - 1) * w)}px,0,0)`, opacity: 1 };
-  if (art === 'fest') return { transform: ruhig ? 'none' : `translate3d(${Math.round(p * (w - 6))}px,0,0)`, opacity: 1 };
-  return { transform: 'none', opacity: p };
+  return { transform: ruhig ? 'none' : `translate3d(${Math.round(p * (w - 6))}px,0,0)`, opacity: 1 };
 }
 const navBreite = art => art === 'phone' ? innerWidth : (document.getElementById('side')?.getBoundingClientRect().right || 360) + 10;
 function navSetze(art, p, w) {
@@ -3097,11 +3094,11 @@ function navSetze(art, p, w) {
 function navAnfang(art) {
   navSofort();
   const H = document.documentElement;
-  H.classList.add(...art === 'phone' ? ['nav-schiebt'] : art === 'fest' ? ['nav-seite', 'nav-fest'] : ['nav-seite']);
+  H.classList.add(...art === 'phone' ? ['nav-schiebt'] : ['nav-seite', 'nav-fest']);
   return navBreite(art);
 }
-function navAufraeumen(art) {
-  for (const el of [...navTeile('phone'), ...navTeile('seite')]) {
+function navAufraeumen() {
+  for (const el of navTeile('phone')) {
     el.getAnimations?.().forEach(a => { if (a.id === 'nav') a.cancel(); });
     el.style.transform = ''; el.style.opacity = '';
   }
@@ -3111,7 +3108,7 @@ function navAufraeumen(art) {
 function navFahre(art, von, nach, w, fertig) {
   const H = document.documentElement;
   H.classList.remove('nav-zieht');
-  const ende = () => { navLauf = null; fertig?.(); navAufraeumen(art); updateFab(); };
+  const ende = () => { navLauf = null; fertig?.(); navAufraeumen(); updateFab(); };
   if (von === nach) return ende();
   H.classList.add('nav-faehrt');
   // R-1.12 (seit 4.57.0, APD-127/B-3, B-4): hinein bzw. ein (nach > von) mit der Feder, zurück bzw. aus ease-in-out; nach einer Geste der Rest
@@ -3132,7 +3129,7 @@ function navPush(change) {
   dismissPresented();   // APD-149/J-7 (S-17): zuerst ist der Stapel leer, dann wechselt die Ebene
   navSofort();
   change();
-  if (!navApp?.back || !isPhone() || !navApp.back.shown()) return;
+  if (!navApp || !isPhone() || !navApp.back.shown()) return;
   focus(document.querySelector('#app .ad-navigationbar'));   // R-1.8 (seit 4.35.0, V12): VoiceOver beginnt mit dem Seitentitel, ohne Rollen
   const w = navAnfang('phone');
   navApp.back.below(true);
@@ -3143,7 +3140,7 @@ function navPush(change) {
 function navPop() {
   dismissPresented();   // APD-149/J-7 (S-17): wie navPush
   const z = navApp?.back;
-  if (!z || !isPhone() || !z.shown()) return z?.go();
+  if (!z || !isPhone() || !z.shown()) return;
   if (kbOffen()) document.activeElement?.blur?.();
   nachTastatur(() => {
     if (!z.shown()) return;
@@ -3157,27 +3154,24 @@ function navPop() {
 function navZurueckFokus() {
   focus(document.querySelector('#side .current')) || focus(document.querySelector('#side .side-head h2, #side .pnav-head, .pnav-head'));
 }
-// panel-left und Abdunkelung am iPad hoch: die Seitenleiste gleitet herein bzw. hinaus
-// seit 5.18.0 (APD-149 Stufe 3): ohne an schaltet sie um (panel-left der AD-Bean navigationbar)
+// panel-left am iPad: die Seitenleiste gleitet herein bzw. hinaus; ohne an schaltet sie um
 function navSidebar(an) {
   const s = navApp?.sidebar;
-  if (!s) return;
+  if (!s || isPhone()) return;
   an ??= !s.shown();
-  if (s.fixed?.() && an !== s.shown()) return navFest(an);
-  if (!s.possible() || an === s.shown()) return s.show(an);
-  if (an) { s.show(true); const w = navAnfang('seite'); navSetze('seite', 0, w); navFahre('seite', 0, 1, w); }
-  else { const w = navAnfang('seite'); navFahre('seite', 1, 0, w, () => s.show(false)); }
+  if (an !== s.shown()) navFest(an);
 }
-// Seit 4.31.0 (APD-68): iPad quer gleitet die feste Seitenleiste herein und der Inhalt rückt mit; am Ende rastet sie ein – der Inhalt wird
+// Seit 4.31.0 (APD-68): am iPad gleitet die feste Seitenleiste herein und der Inhalt rückt mit; am Ende rastet sie ein – der Inhalt wird
 // schmaler, der oberste Eintrag bleibt (keepPlace, R-8.1). Hinaus: erst wird der Inhalt wieder ganz breit (unter der Seitenleiste,
 // oberster Eintrag bleibt), dann gleiten beide nach links.
-function navEinrasten() { keepPlace(() => { navAufraeumen('fest'); navApp.sidebar.refresh(); }); }
+function navEinrasten() { keepPlace(() => { navAufraeumen(); navApp.sidebar.refresh(); }); }
 function navFest(an) {
   const s = navApp.sidebar;
-  if (an) { navAnfang('fest'); s.show(true); const w = navBreite('seite'); navSetze('fest', 0, w); navFahre('fest', 0, 1, w, navEinrasten); return; }
+  s.announce(an);
+  if (an) { navAnfang('fest'); s.show(true); const w = navBreite('fest'); navSetze('fest', 0, w); navFahre('fest', 0, 1, w, navEinrasten); return; }
   let w;
   keepPlace(() => { w = navAnfang('fest'); navSetze('fest', 1, w); });
-  navFahre('fest', 1, 0, w, () => keepPlace(() => { navAufraeumen('fest'); s.show(false); s.refresh(); }));
+  navFahre('fest', 1, 0, w, () => keepPlace(() => { navAufraeumen(); s.show(false); s.refresh(); }));
 }
 // Hat das Element (oder ein Vorfahr bis zur Seite) einen eigenen waagrechten Rollbereich, gehört ihm das Wischen.
 function navEigenesRollen(t, bis) {
@@ -3191,18 +3185,14 @@ function navCandidate(e) {
   const t = e.target;
   if (!(t instanceof Element) || dlg.open || msg.open || document.querySelector('.menu, .pop, .layer') || t.closest(NAV_EIGEN)) return null;
   if (swipeFaengt(t)) return null;   // seit 4.60.0 (APD-30, R-7.8): auf einer wischbaren Kachel gehört das Wischen den Wischaktionen
-  const app = document.getElementById('app'), side = document.getElementById('side');
+  const app = document.getElementById('app');
   if (isPhone()) {
-    if (!navApp.back?.shown() || !app?.contains(t) || navEigenesRollen(t, app)) return null;
+    if (!navApp.back.shown() || !app?.contains(t) || navEigenesRollen(t, app)) return null;
     return { art: 'phone', richtung: 1, von: 1, nach: 0 };
   }
   const s = navApp.sidebar;
-  // seit 4.31.0 (APD-68): iPad quer nur herein – ausblenden nur mit panel-left (die Kacheln bleiben frei für Wischaktionen, APD-38/T-10)
-  if (s?.fixed?.()) return !s.shown() && app?.contains(t) && !navEigenesRollen(t, app) ? { art: 'fest', richtung: 1, von: 0, nach: 1 } : null;
-  if (!s?.possible()) return null;
-  if (!s.shown() && app?.contains(t) && !navEigenesRollen(t, app)) return { art: 'seite', richtung: 1, von: 0, nach: 1 };
-  if (s.shown() && (side?.contains(t) || t.closest('.side-shade')) && !navEigenesRollen(t, side)) return { art: 'seite', richtung: -1, von: 1, nach: 0 };
-  return null;
+  // seit 4.31.0 (APD-68): am iPad nur herein – ausblenden nur mit panel-left (die Kacheln bleiben frei für Wischaktionen, APD-38/T-10)
+  return !s.shown() && app?.contains(t) && !navEigenesRollen(t, app) ? { art: 'fest', richtung: 1, von: 0, nach: 1 } : null;
 }
 // Wischen tippt nie an: ein Zeiger, der sich zwischen Drücken und Loslassen mehr als 10 px bewegt hat, löst kein Antippen aus (am Gerät
 // erkennt iOS so kein Tippen; mit Maus und Zeichenstift schon) – außer in Feldern (Text markieren). Seit 4.50.0 (APD-108/W-B) zählt der größte
@@ -3238,7 +3228,7 @@ function navAktiv(z, e) {
   try { e.target.setPointerCapture?.(e.pointerId); } catch {}
   z.w = navAnfang(z.art);
   if (z.art === 'phone') navApp.back.below(true);
-  else if (z.nach === 1) { navApp.sidebar.show(true); z.w = navBreite('seite'); }
+  else { navApp.sidebar.show(true); z.w = navBreite('fest'); }
   document.documentElement.classList.add('nav-zieht');
   navSetze(z.art, z.von, z.w);
 }
@@ -3275,9 +3265,10 @@ function navLoslassen(e, abbruch) {
   if (z.art === 'phone') {
     if (geschafft) navFahre('phone', p, 0, z.w, () => { navApp.back.go(); navZurueckFokus(); });
     else navFahre('phone', p, 1, z.w, () => navApp.back.below(false));
-  } else if (z.art === 'fest') navFahre('fest', p, geschafft ? 1 : 0, z.w, geschafft ? navEinrasten : () => navApp.sidebar.show(false));
-  else if (z.nach === 1) navFahre('seite', p, geschafft ? 1 : 0, z.w, geschafft ? null : () => navApp.sidebar.show(false));
-  else navFahre('seite', p, geschafft ? 0 : 1, z.w, geschafft ? () => navApp.sidebar.show(false) : null);
+  } else {
+    if (geschafft) navApp.sidebar.announce(true);
+    navFahre('fest', p, geschafft ? 1 : 0, z.w, geschafft ? navEinrasten : () => navApp.sidebar.show(false));
+  }
 }
 // APD-67 (Messung P-65): wo der Browser senkrecht rollen darf, beginnt Safari ab 10 px senkrechter Abweichung zu rollen und nimmt der
 // Seite den Finger (pointercancel) – auch mitten im Zurückwischen. Ist die Geste entschieden, verhindert touchmove das; nur touchmove
@@ -3295,11 +3286,108 @@ window.addEventListener('resize', () => {
     navMess('abgebrochen drehen');
     // das Loslassen danach tippt nichts an: navSperre bleibt bis zum Loslassen (navAktiv), dann noch 400 ms (APD-108/W-12)
     if (z.art === 'phone') navApp.back.below(false);
-    else if (z.nach === 1) navApp.sidebar.show(false);
-    navAufraeumen(z.art);
+    else navApp.sidebar.show(false);
+    navAufraeumen();
   }
   navSofort();
 });
+
+function createSplitview({ primary, secondary, hasDetail = () => true, scrollanchor = null } = {}) {
+  if (splitview) { console.error('splitview: es gibt schon ein Exemplar (ein Exemplar je Seite, AD.splitview)'); return splitview; }
+  if (typeof primary !== 'function' || typeof secondary !== 'function') console.error('splitview: primary und secondary fehlen');
+  const side = document.getElementById('side'), app = document.getElementById('app'), fab = document.querySelector('.fab');
+  const listeners = { willShow: new Set(), willHide: new Set(), collapse: new Set() };
+  const emit = (name, data) => { for (const fn of [...listeners[name]]) { try { fn(data); } catch (e) { console.error(e); } } };
+  // Zustand: top und opened für den iPhone-Aufbau (auch gemerkt, wenn das Fenster breit ist), open für die Seitenleiste am iPad – quer und hoch derselbe, nur
+  // Tippen und Wischen ändern ihn, nie das Drehen (R-8.1). Neu geladen beginnt der iPhone-Aufbau in der Startliste (R-7.2)
+  let top = isPhone() ? 'primary' : 'secondary', opened = !isPhone(), open = true;
+  let width = 0, keep = false;   // APD-156: gemessene Breite der Hauptliste; keep – eine Unterliste ist zu sehen
+  const large = () => document.documentElement.classList.contains('ts-ax');
+  let layout = { phone: isPhone(), large: large(), compact: false };
+  // --side-w (Beginn des Inhalts neben der Seitenleiste) setzt nur die Bean; gemessen wird die Hauptliste
+  function measure() {
+    if (side.hidden) return;
+    document.documentElement.style.setProperty('--side-w', side.offsetWidth + 'px');
+    if (!isPhone() && !keep) width = side.getBoundingClientRect().width;
+  }
+  // Liste zeichnen; under: am iPhone unter dem Inhalt (Zurück, Zurückwischen), der Zustand bleibt
+  function drawPrimary(under = false) {
+    const phone = isPhone(), shown = phone ? under || bean.topColumn === 'primary' : open;
+    side.hidden = !shown;
+    side.classList.toggle('page', phone && shown);
+    document.body.classList.toggle('docked', shown && !phone);
+    if (!shown) return;
+    side.style.width = keep && width && !phone ? width + 'px' : '';   // Mindest- und Höchstwert aus design.css gelten weiter
+    primary();
+    measure();
+    scrollanchor?.restore();
+  }
+  function drawSecondary() {
+    if (isPhone() && bean.topColumn === 'primary') { if (fab) fab.hidden = true; app.innerHTML = ''; }
+    else secondary();
+    layout = { phone: isPhone(), large: large(), compact: compactWidth(app) };
+  }
+  // zurück in die Startliste (iPhone-Aufbau), am Ende der Bewegung
+  function goPrimary(change) {
+    if (bean.topColumn === 'secondary') {
+      emit('willHide', { column: 'secondary' }); emit('willShow', { column: 'primary' });
+      scrollView.to(0);
+    }
+    top = 'primary';
+    if (change) change(); else bean.render();
+  }
+  const bean = {
+    get isCollapsed() { return isPhone(); },
+    get topColumn() { return top === 'secondary' && hasDetail() ? 'secondary' : 'primary'; },
+    get displayMode() { return open ? 'twoBesideSecondary' : 'secondaryOnly'; },
+    get opened() { return opened; },
+    get primaryColumnWidth() { return side.hidden ? width : side.getBoundingClientRect().width; },
+    render({ primary: first, secondary: second, keepWidth } = {}) {
+      if (keepWidth !== undefined) keep = !!keepWidth;
+      const both = !first && !second;
+      if (both || first) drawPrimary();
+      if (both || second) drawSecondary();
+    },
+    show(column, change, { animated = true } = {}) {
+      if (column === 'primary') {
+        if (!isPhone()) { change?.(); navSidebar(true); }
+        else if (animated && !change && navApp.back.shown()) navPop();
+        else goPrimary(change);
+        return;
+      }
+      const go = () => {
+        if (isPhone() && bean.topColumn === 'primary') { emit('willHide', { column: 'primary' }); emit('willShow', { column: 'secondary' }); }
+        top = 'secondary'; opened = true;
+        if (change) change(); else bean.render();
+      };
+      if (animated) navPush(() => { if (isPhone()) scrollView.to(0); go(); }); else go();
+    },
+    hide(column) { if (column === 'primary') navSidebar(false); },
+    toggle() { navSidebar(); },
+    on(name, fn) { const l = listeners[name]; if (!l || typeof fn !== 'function') return () => {}; l.add(fn); return () => { l.delete(fn); }; },
+  };
+  splitview = bean;
+  navSchleier.dataset.adBean = 'splitview';
+  navApp = {
+    back: { shown: () => isPhone() && bean.topColumn === 'secondary', go: () => goPrimary(),
+      below: an => { if (an) drawPrimary(true); else if (isPhone() && bean.topColumn === 'secondary') { side.hidden = true; side.classList.remove('page'); } } },
+    sidebar: { shown: () => open, show: an => { open = an; drawPrimary(); }, refresh: () => bean.render(),
+      announce: an => emit(an ? 'willShow' : 'willHide', { column: 'primary' }) },
+  };
+  navKlassen();
+  // Drehen, Fenstergröße, Textgröße: neu aufbauen, wenn sich Aufbau, Textgröße über AX1 oder die Grenze von 700 px (R-6.6) ändert, sonst nur messen.
+  // Der Hörer läuft nach denen von ui.js (oberster Eintrag gemerkt, R-8.1); die Liste bleibt stehen (hold der AD-Bean scrollanchor)
+  window.addEventListener('resize', () => {
+    // R-8.1: ist ein Menü oder eine Abfrage aus der Seitenleiste offen, bleibt sie in jedem Fall sichtbar
+    if (document.querySelector('#side .on') && document.querySelector('.menu, .pop')) open = true;
+    const phone = isPhone(), changed = phone !== layout.phone;
+    if (!changed && large() === layout.large && (phone || compactWidth(app) === layout.compact)) return measure();
+    if (changed) emit('collapse', { isCollapsed: phone });
+    if (scrollanchor) scrollanchor.hold(() => bean.render()); else bean.render();
+  });
+  return bean;
+}
+let splitview = null;   // das Exemplar der Seite (AD.splitview)
 /* ---------- AD-Bean swipeactions: Wischaktionen (seit 4.60.0, APD-30, APD-136, R-7.8, R-1.13) ---------- */
 
 // Wie Notizen und Mail (iOS 26, Muster arbeit/APD-30 Wischaktionen Muster.html, Variante D ‚Kapsel mit Wort‘; Testfall-Liste arbeit/APD-30
@@ -3772,7 +3860,7 @@ function createNavigationbar(root, { title = '', titleSymbol = null, trailingIte
   let toolbarOff = null;
   // links: iPhone-Aufbau Zurück, iPad panel-left ohne Seitenleiste
   const leading = () => isPhone() ? `<button type="button" class="round" id="back" aria-label="${esc(bean.backTitle)}">${ic('chevron-left')}</button>`
-    : navApp?.sidebar && !navApp.sidebar.shown() ? `<button type="button" class="round" data-side-toggle aria-label="Seitenleiste einblenden">${ic('panel-left')}</button>` : '';
+    : navApp && !navApp.sidebar.shown() ? `<button type="button" class="round" data-side-toggle aria-label="Seitenleiste einblenden">${ic('panel-left')}</button>` : '';
   const symbol = s => s ? `<span class="ad-navigationbar-symbol" role="img" aria-label="${esc(s.label)}">${ic(s.icon)}</span>` : '';
   const bean = {
     title, titleSymbol, trailingItems, backTitle, searchfield, commands,
@@ -3798,16 +3886,11 @@ function createNavigationbar(root, { title = '', titleSymbol = null, trailingIte
   return bean;
 }
 
-// APD-61/F-20 (VoiceOver): die ‚Zurück‘-Geste (Z) bzw. Escape geht zurück bzw. schließt die darübergelegte Seitenleiste
+// APD-61/F-20 (VoiceOver): die ‚Zurück‘-Geste (Z) bzw. Escape geht zurück; die Seitenleiste am iPad lässt sie stehen
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || e.defaultPrevented || !navApp || dlg.open || msg.open || document.querySelector('.menu, .pop')) return;
   if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
-  if (isPhone() && navApp.back?.shown()) { e.preventDefault(); navPop(); }
-  else if (!isPhone() && navApp.sidebar?.possible() && navApp.sidebar.shown()) {
-    e.preventDefault(); navSidebar(false);
-    // R-4.7 (seit 4.35.0, K7): der Fokus geht auf panel-left (die Seitenleiste ist weg)
-    focus([...document.querySelectorAll('[data-side-toggle]')].find(b => b.getClientRects().length && !b.closest('#side')));
-  }
+  if (isPhone() && navApp.back.shown()) { e.preventDefault(); navPop(); }
 });
 
 /* ---------- AD-Bean scrollanchor: Lage einer Liste (seit 5.10.0, APD-142/J-8, J-9, R-7.1, R-8.1, R-1.13) ---------- */
@@ -5287,6 +5370,7 @@ return Object.seal({
   get createScrollanchor() { return createScrollanchor; }, set createScrollanchor(v) { createScrollanchor = v; },
   get createSearchfield() { return createSearchfield; }, set createSearchfield(v) { createSearchfield = v; },
   get createSourcehighlight() { return createSourcehighlight; }, set createSourcehighlight(v) { createSourcehighlight = v; },
+  get createSplitview() { return createSplitview; },
   get createStorage() { return createStorage; }, set createStorage(v) { createStorage = v; },
   get createSwipeactions() { return createSwipeactions; }, set createSwipeactions(v) { createSwipeactions = v; },
   get createSync() { return createSync; }, set createSync(v) { createSync = v; },
@@ -5310,10 +5394,6 @@ return Object.seal({
   get markWords() { return markWords; }, set markWords(v) { markWords = v; },
   get measureMenuItems() { return measureMenuItems; }, set measureMenuItems(v) { measureMenuItems = v; },
   get money() { return money; }, set money(v) { money = v; },
-  get navPop() { return navPop; }, set navPop(v) { navPop = v; },
-  get navPush() { return navPush; }, set navPush(v) { navPush = v; },
-  get navRegister() { return navRegister; }, set navRegister(v) { navRegister = v; },
-  get navSidebar() { return navSidebar; }, set navSidebar(v) { navSidebar = v; },
   get onDayChange() { return onDayChange; }, set onDayChange(v) { onDayChange = v; },
   get openAt() { return openAt; }, set openAt(v) { openAt = v; },
   get outputCss() { return outputCss; },
@@ -5331,6 +5411,7 @@ return Object.seal({
   get shareFiles() { return shareFiles; }, set shareFiles(v) { shareFiles = v; },
   get shareResultText() { return shareResultText; },
   get sourcehighlight() { return sourcehighlight; },
+  get splitview() { return splitview; },
   get storage() { return storage; },
   get thousands() { return thousands; }, set thousands(v) { thousands = v; },
   get ICONS() { return ICONS; },

@@ -499,7 +499,7 @@ async function vorlageStart(p, daten, id = daten.settings.lastItem) {
   await oeffneVorlage(p, { daten });
   await bis(p, `document.readyState === 'complete' && !!document.querySelector('#side .side-row, #shareBtn') && ${RUHE}`, 'Vorlage aufgebaut'); await navFertig(p);
   if (id && await p.evaluate(() => AD.isPhone()) && await p.locator('#side.page').isVisible()) {
-    await p.locator(`#side .side-row[data-id="${id}"]`).click(); await bis(p, `currentId === '${id}' && !phoneList && !!document.querySelector('#shareBtn') && ${RUHE}`, 'Eintrag offen'); await navFertig(p);
+    await p.locator(`#side .side-row[data-id="${id}"]`).click(); await bis(p, `currentId === '${id}' && AD.splitview.topColumn === 'secondary' && !!document.querySelector('#shareBtn') && ${RUHE}`, 'Eintrag offen'); await navFertig(p);
   }
 }
 const fensterAuf = async p => { await bis(p, `document.getElementById('dlg').open && ${RUHE}`, 'Fenster offen'); await navFertig(p); };
@@ -1189,9 +1189,9 @@ export async function ablaufSuche(t, b) {
       await t.schritt(p, 'Suche in allen öffnen und beenden', async () => t.liste(await checkSucheBeenden(p, { mehr: '#sideMore', input: '#lsearch', close: '#lsclose',
         row: '#side [data-ad-bean=searchfield]', item: '#side .side-row', scroll: '#side .side-list', term: 'Sydney', where: wo('Liste') })));
       if (phone) await t.schritt(p, '⌘F in der Startliste', async () => t.liste(await checkCmdF(p, { input: '#lsearch', close: '#lsclose', mehr: '#sideMore', where: wo('Liste') })));
-      const zurueck = phone ? async () => { await p.click('#back'); await bis(p, `phoneList && !!document.querySelector('#side.page .side-row') && ${RUHE}`, 'Startliste'); await navFertig(p); } : null;
+      const zurueck = phone ? async () => { await p.click('#back'); await bis(p, `AD.splitview.topColumn === 'primary' && !!document.querySelector('#side.page .side-row') && ${RUHE}`, 'Startliste'); await navFertig(p); } : null;
       await t.schritt(p, 'Suche in allen', async () => t.liste(await checkListSearch(p, { term: 'Sydney', back: zurueck, where: wo('') })));
-      if (phone) { await p.locator('#side .side-row[data-id="a"]').click(); await bis(p, `currentId === 'a' && !phoneList && !!document.querySelector('#shareBtn') && ${RUHE}`, 'Eintrag offen'); await navFertig(p); }
+      if (phone) { await p.locator('#side .side-row[data-id="a"]').click(); await bis(p, `currentId === 'a' && AD.splitview.topColumn === 'secondary' && !!document.querySelector('#shareBtn') && ${RUHE}`, 'Eintrag offen'); await navFertig(p); }
       // iPad: der Eintrag ist aus der gefilterten Liste mit gefüllter Suche offen (danach 1:1 mit der Liste) – erst beenden
       if (await p.locator('#sclose').count()) { await p.click('#sclose'); await bis(p, `!document.querySelector('#search') && ${RUHE}`, 'Suche im Eintrag zu'); }
       await t.schritt(p, 'Suche im Eintrag', async () => t.liste(await checkSearch(p, { term: 'Sydney', where: wo('Eintrag') })));
