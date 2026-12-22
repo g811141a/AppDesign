@@ -36,7 +36,7 @@ Der Messmodus der App zeichnet die Lage eines Menüs heute nicht auf. Ein Bildsc
 4. Menü schließen, in der Seitenleiste auf ‚Mehr‘ tippen, zweites Foto. Erwartet: Unten im Menü steht die Version.
 5. Beide Fotos unbeschnitten hier in den Chat geben. Stehen private Reisedaten darauf, nimm ein Reiselogbuch ohne solche.
 
-## Vorschläge für bessere Prüfungen (noch nicht entschieden)
+## Bessere Prüfungen (alle vier entschieden, Nutzer 22.12.2026 im Fenster; Bau erst nach Ja)
 
 1. **Messmodus:** Beim Öffnen eines Menüs schreibt er die Lage von Menü, Schaltfläche und Leiste mit.
 2. **Prüfgrößen wie dein Gerät:** iPad 1194 × 802 und 834 × 1162 statt 1180 × 820 und 820 × 1180. Beim iPhone ebenso (gemessen 402 px breit, geprüft wird mit 393 px).
