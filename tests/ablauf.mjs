@@ -1386,7 +1386,7 @@ export async function checkGriff(p, { zeit = 2000, where = '' } = {}) {
   }, ROLL);
   if (!f5.zieht) E('während ‚Ans Ende‘ lässt sich der Griff nicht greifen (APD-37/F-5)');
   else if (Math.abs(f5.y - f5.ende / 4) > f5.ende * 0.1) E(`während ‚Ans Ende‘ gezogen: ${f5.y} px statt etwa ${Math.round(f5.ende / 4)} px – das weiche Rollen läuft weiter (APD-37/F-5)`);
-  await p.evaluate(() => AD.scrollView.stop()); await wait(p, 300);
+  await p.evaluate(() => AD.scrollview.stop()); await wait(p, 300);
   // APD-37/F-11: ‚Ans Ende‘ kommt schnell an
   await rolle(p, 0); await wait(p, 200);
   const t1 = Date.now();

@@ -774,6 +774,7 @@ html.phone body:has(.bnote) .rolle::after { height: calc(var(--safe-bottom) + va
 html.phone #side:not(.page) { display: none !important; }
 /* Seit 4.20.0 (APD-15): Kapsel ‚Nach oben / Ans Ende‘ auch im iPhone-Aufbau; ausgeblendet, wenn es nichts zu scrollen gibt (R-3.2) */
 .fab.still { display: none; }
+.fab.aus { visibility: hidden; }   /* scrollButtons aus (AD-Bean scrollview): die Lage gilt weiter für den Schnellroll-Griff */
 /* Komponente Seitenkopf (iPhone, AD-Bean navigationbar): links rund zurück, rechts Kapsel oder runde Schaltfläche; scrollt nicht mit */
 html.phone .ad-navigationbar { gap: 8px; grid-template-rows: none; min-height: calc(44px * var(--fb));
   padding: calc(var(--safe-top) + 8px) max(16px, var(--safe-right)) 8px max(16px, var(--safe-left)); }

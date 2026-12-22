@@ -1043,23 +1043,66 @@ const appearance = createAppearance(document.documentElement);
 // Bereich (--vv-h, Variante B1) und endet über der Tastatur. Weil das Fenster nicht rollt, hat Safari beim Tippen nichts zu
 // verschieben (APD-27: jedes Rollen des Fensters bei offener Tastatur verschob den sichtbaren Bereich, der Ausgleich kam 2 Bilder
 // zu spät; Muster APD-28 und Versuch APD-28/M-1 am iPhone: 0 px). Alle Bausteine (Leiste, R-3.2, R-7.3, R-7.4, R-8.1, Messmodus) rollen
-// nur über scrollView (Namen seit 5.0.0 englisch: remaining, end, stop); die App ruft nie window.scrollTo. Ohne Rollbereich (App noch nicht umgebaut)
+// nur über die AD-Bean scrollview; die App ruft nie window.scrollTo. Ohne Rollbereich (App noch nicht umgebaut)
 // rollt wie bisher das Fenster.
-const scrollView = {
-  get el() { return document.querySelector('#app > .rolle'); },
-  get y() { const e = scrollView.el; return e ? e.scrollTop : scrollY; },
-  get max() { const e = scrollView.el; return Math.max(0, e ? e.scrollHeight - e.clientHeight : document.documentElement.scrollHeight - innerHeight); },
-  get remaining() { return scrollView.max - scrollView.y; },
-  to(y, smooth = false) { (scrollView.el || window).scrollTo({ top: Math.max(0, Math.round(y)), behavior: smooth ? 'smooth' : 'instant' }); },
-  by(d) { if (Math.round(d)) scrollView.to(scrollView.y + d); },
-  // seit 4.28.1 (APD-36): bis zum Ende des Inhalts – Platz, der nach dem Schließen der Tastatur noch darunter steht, zählt nicht
-  end(smooth = false) { scrollView.to(scrollView.max - platzVon(scrollView.el), smooth); },
-  // seit 4.30.0 (7 APD-37/F-5, 1 APD-61/F-10): ein weiches Rollen (‚Nach oben / Ans Ende‘) sofort anhalten – WebKit hält es bei scrollTo
-  // nicht an, wohl aber, wenn der Bereich kurz nicht rollen darf
-  stop() { const e = scrollView.el; if (!e) return; const y = e.scrollTop; e.style.overflowY = 'hidden'; e.scrollTop = y; void e.offsetHeight; e.style.overflowY = ''; e.scrollTop = y; },
-};
+/* ---------- AD-Bean scrollview: Rollbereich der Seite (seit 5.20.0, APD-136 Paket 3, R-2.1, R-2.7, R-3.2, R-7.3, R-7.4, R-8.1, R-1.10, R-1.13) ---------- */
+
+// Bis 5.19.0 scrollView mit openAt, keepPlace, fabTop, fabEnd und onRoll; das Markup der Kapsel ‚Nach oben / Ans Ende‘ (#toTop, #toEnd) schrieb jede App selbst.
+// Name und scrollsToTop nach Vorbild (Zusammenarbeit 1): UIKit UIScrollView; contentSizeCategory: UITraitCollection.preferredContentSizeCategory.
+// Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
+//   createScrollview(root, { scrollsToTop, scrollButtons, fastScroll }) – ui.js legt die eine Bean der Seite an (AD.scrollview); root: Ort von Kapsel und Griff
+//     (document.body), scrollsToTop: Titel antippen rollt nach oben (R-2.7), scrollButtons: Kapsel ‚Nach oben / Ans Ende‘ (R-3.2), fastScroll: Schnellroll-Griff
+//   s.element, s.y, s.max, s.remaining (nur lesen) – Rollbereich, Lage, größte Lage, Abstand zum Ende
+//   s.contentSizeCategory (nur lesen) – Textgröße 'normal', 'xxl' (ab 21 px) oder 'ax' (ab 28 px, R-1.10)
+//   s.to(y, smooth), s.by(d), s.end(smooth), s.stop() – rollen und anhalten
+//   s.open(element) – Lage beim Öffnen (R-7.4): das Element steht direkt unter dem Kopf, null = ganz oben
+//   s.keepPlace(change) – ändert die App die Anordnung selbst, bleibt oben derselbe Eintrag (R-8.1)
+//   s.on('scroll' | 'contentSizeCategoryChange', fn) – { y }, höchstens einmal je Bild · { contentSizeCategory }; gibt die Abmelde-Funktion zurück
+// Die App nennt mit data-day bzw. data-keep, welche Einträge oben stehen bleiben, und mit data-marke, wie der Griff sie beschriftet.
+const SCROLLVIEW_PART = Symbol('scrollview: Teile für andere Bausteine von ui.js');
+function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fastScroll = true } = {}) {
+  const listeners = { scroll: new Set(), contentSizeCategoryChange: new Set() };
+  const emit = (name, data) => { for (const fn of [...listeners[name]]) { try { fn(data); } catch (e) { console.error(e); } } };
+  let scrollFrame = 0;
+  const bean = {
+    get scrollsToTop() { return scrollsToTop; }, set scrollsToTop(v) { scrollsToTop = !!v; },
+    get scrollButtons() { return scrollButtons; }, set scrollButtons(v) { scrollButtons = !!v; updateFab(); },
+    get fastScroll() { return fastScroll; }, set fastScroll(v) { fastScroll = !!v; updateFab(); },
+    get element() { return document.querySelector('#app > .rolle'); },
+    get y() { const e = bean.element; return e ? e.scrollTop : scrollY; },
+    get max() { const e = bean.element; return Math.max(0, e ? e.scrollHeight - e.clientHeight : document.documentElement.scrollHeight - innerHeight); },
+    get remaining() { return bean.max - bean.y; },
+    get contentSizeCategory() { const px = textPx(); return px >= 28 ? 'ax' : px >= 21 ? 'xxl' : 'normal'; },
+    to(y, smooth = false) { (bean.element || window).scrollTo({ top: Math.max(0, Math.round(y)), behavior: smooth ? 'smooth' : 'instant' }); },
+    by(d) { if (Math.round(d)) bean.to(bean.y + d); },
+    // seit 4.28.1 (APD-36): bis zum Ende des Inhalts – Platz, der nach dem Schließen der Tastatur noch darunter steht, zählt nicht
+    end(smooth = false) { bean.to(bean.max - platzVon(bean.element), smooth); },
+    // seit 4.30.0 (7 APD-37/F-5, 1 APD-61/F-10): ein weiches Rollen (‚Nach oben / Ans Ende‘) sofort anhalten – WebKit hält es bei scrollTo
+    // nicht an, wohl aber, wenn der Bereich kurz nicht rollen darf
+    stop() { const e = bean.element; if (!e) return; const y = e.scrollTop; e.style.overflowY = 'hidden'; e.scrollTop = y; void e.offsetHeight; e.style.overflowY = ''; e.scrollTop = y; },
+    open(element) { openAt(element); },
+    keepPlace(change) { keepPlace(change); },
+    on(name, fn) { const l = listeners[name]; if (!l || typeof fn !== 'function') return () => {}; l.add(fn); return () => { l.delete(fn); }; },
+    [SCROLLVIEW_PART]: {
+      emit,
+      // Ereignis scroll: höchstens einmal je Bild, mit der Lage in diesem Bild
+      scrolled() { if (!listeners.scroll.size || scrollFrame) return; scrollFrame = requestAnimationFrame(() => { scrollFrame = 0; emit('scroll', { y: bean.y }); }); },
+    },
+  };
+  // Kapsel ‚Nach oben / Ans Ende‘ (R-3.2): gleich hinter dem Inhalt, dort las sie VoiceOver bisher auch
+  const capsule = document.createElement('div');
+  capsule.className = 'fab'; capsule.hidden = true;
+  capsule.innerHTML = `<button type="button" id="toTop" aria-label="Nach oben">${ic('arrow-up-to-line')}</button><button type="button" id="toEnd" aria-label="Ans Ende">${ic('arrow-down-to-line')}</button>`;
+  const content = document.getElementById('app');
+  if (content?.parentNode === root) content.after(capsule); else root.append(capsule);
+  capsule.querySelector('#toTop').onclick = () => fabTop();
+  capsule.querySelector('#toEnd').onclick = () => fabEnd();
+  capsule.dataset.adBean = 'scrollview';
+  return bean;
+}
+const scrollview = createScrollview(document.body);
 // Rollen hören (Fenster und Rollbereich): scroll-Ereignisse von Elementen steigen nicht auf – deshalb in der Einfangphase.
-const onRoll = fn => window.addEventListener('scroll', e => { if (e.target === document || e.target === scrollView.el) fn(e); }, { capture: true, passive: true });
+const onRoll = fn => window.addEventListener('scroll', e => { if (e.target === document || e.target === scrollview.element) fn(e); }, { capture: true, passive: true });
 
 /* ---------- Menüs und Sprechblasen ---------- */
 
@@ -1105,7 +1148,7 @@ function blockingLayer(schliessen = () => {}) {
 // oder Wischen des Nutzers beendet das Festhalten. Auch nach ‹ › im Fenster steht die Liste wie beim Öffnen (Wunsch des Nutzers).
 let lockY = null, lockTop = null, holdTop = null, holdUntil = 0;
 function lockAnchor() {
-  if (scrollView.y < 4) return null;
+  if (scrollview.y < 4) return null;
   const edge = keepEdge();
   const e = [...document.querySelectorAll(KEEP_SEL)].find(x => x.getClientRects().length && x.getBoundingClientRect().bottom > edge + 1);
   return e ? { sel: keepKey(e), top: e.getBoundingClientRect().top - edge } : null;
@@ -1114,10 +1157,10 @@ function alignTop(a) {
   if (!a) return;
   const e = [...document.querySelectorAll(KEEP_SEL.split(', ').map(s => `${s.split(' ')[0]} ${a.sel}`).join(', '))].find(x => x.getClientRects().length);
   const d = e ? Math.round(e.getBoundingClientRect().top - keepEdge() - a.top) : 0;
-  scrollView.by(d);
+  scrollview.by(d);
 }
 function lockPage() {
-  if (lockY === null) { lockY = scrollView.y; lockTop = lockAnchor(); holdTop = null; }
+  if (lockY === null) { lockY = scrollview.y; lockTop = lockAnchor(); holdTop = null; }
   document.documentElement.classList.add('locked');
 }
 function unlockPage() {
@@ -1129,7 +1172,7 @@ function unlockPage() {
   // gedreht, während das Fenster offen war (R-8.1) – nur eine neue Breite zählt: die Tastatur ändert die Höhe
   if (innerWidth !== keepWidth) return restoreTop();
   keepHeight = innerHeight;
-  if (Math.round(scrollView.y) !== Math.round(y)) scrollView.to(y);
+  if (Math.round(scrollview.y) !== Math.round(y)) scrollview.to(y);
   holdTop = a; holdUntil = performance.now() + 1500; alignTop(a);
 }
 // Festhalten nach dem Schließen: bei jeder Bewegung (Neuaufbau, Safari, Tastatur) die Zeile zurück an ihren Platz.
@@ -1499,12 +1542,12 @@ const expansiontooltip = createExpansiontooltip(document.body);
 // das in der Home-Bildschirm-App für eigene Rollbereiche nicht wirkt (Abweichung, Designrichtlinie 16). Schon oben: nichts. Ein Tipp oder
 // Wischen während des Rollens hält es an; ‚Bewegung reduzieren‘: sofort oben (Inhalt blendet über wie bei ‚Nach oben‘, R-1.9). Kein Rollen
 // nach langem Drücken (R-2.5) und während eines Seitenwechsels bzw. Zurückwischens (R-7.5). Der Titel bleibt Überschrift (R-1.8).
-const TITEL_OBEN = [['.ad-navigationbar-title', () => scrollView.el || document.scrollingElement],
+const TITEL_OBEN = [['.ad-navigationbar-title', () => scrollview.element || document.scrollingElement],
   ['.side-head .ttl, .side-head > h2', t => t.closest('#side')?.querySelector('.side-list')],
   ['.dlg-head h3', t => t.closest('dialog')?.querySelector('.dlg-body')]];
 let titelTipp = null, titelRollt = null;
 // Eigenes Rollen Bild für Bild statt scrollTo smooth: Chromium hält ein weiches Rollen unter Last nicht verlässlich an, WebKit gar nicht
-// (scrollView.stop) – hier heißt Anhalten nur ‚kein weiteres Bild‘, in beiden Browsern gleich (H-6). Seit 4.57.0 (R-1.12, APD-127/B-5) mit der
+// (scrollview.stop) – hier heißt Anhalten nur ‚kein weiteres Bild‘, in beiden Browsern gleich (H-6). Seit 4.57.0 (R-1.12, APD-127/B-5) mit der
 // Feder aus Notizen über 0,5 s (bis 4.56.0 kubisch auslaufend in 0,3 bis 0,7 s je nach Weg).
 function titelRoll(el) {
   const y0 = el.scrollTop, t0 = performance.now(), dauer = GLEIT_AUF_MS, lauf = titelRollt = { el };
@@ -1531,13 +1574,14 @@ addEventListener('click', e => { if (titelHaltKlick) { titelHaltKlick = false; e
 // document einen Hörer hat; am iPad kam er sonst nie an (Kopfzeile, Seitenleiste), am iPhone nur, weil die Kopfzeile tabindex hat (R-1.8).
 document.addEventListener('click', e => {
   const start = titelTipp; titelTipp = null;
+  if (!scrollview.scrollsToTop) return;
   if (start === null || performance.now() - start >= 600 || e.defaultPrevented) return;   // nur kurzes Antippen (R-2.5: lang = Blase)
   if (navZug?.aktiv || blattZug?.aktiv || /(^|\s)(nav-|blatt-faehrt|blatt-zieht)/.test(document.documentElement.className)) return;
   const treffer = TITEL_OBEN.find(([s]) => e.target.closest?.(s));
   const el = treffer && treffer[1](e.target.closest(treffer[0]));
   if (!el || el.scrollTop <= 0) return;   // H-4: schon oben
   const los = weich => { if (weich) titelRoll(el); else el.scrollTo({ top: 0, behavior: 'instant' }); };
-  if (el === scrollView.el || el === document.scrollingElement) nachTastatur(() => rolleSpringt(los));
+  if (el === scrollview.element || el === document.scrollingElement) nachTastatur(() => rolleSpringt(los));
   else los(!bewegungRuhig());
 });
 
@@ -1906,7 +1950,7 @@ function createPathmonitor(root) {
     const left = r && r.width ? r.right : 0;
     // Mittig im freien Bereich; seitlich Platz für ‚Nach oben / Ans Ende‘ (72 px je Seite)
     t.style.setProperty('--toast-x', Math.round((left + innerWidth) / 2) + 'px');
-    const fab = document.querySelector('.fab:not([hidden]):not(.still)');
+    const fab = document.querySelector('.fab:not([hidden]):not(.still):not(.aus)');
     t.style.setProperty('--toast-w', Math.max(200, Math.round(innerWidth - left - (fab || left || innerWidth >= 700 ? 144 : 32))) + 'px');
     // Über einer festen unteren Leiste (iPhone, .bbar), sonst am unteren Rand
     // iPhone-Startliste: über der Backup-Kachel bzw. (ohne Kachel, seit 4.34.0) über der Offline-Zeile – die Meldung verdeckt sie nicht
@@ -2331,7 +2375,7 @@ function createAlert(dialog, { fitFileName = true } = {}) {
   // Verfügbare Fläche: sichtbarer Bereich (bei offener Tastatur darüber) minus sichere Ränder und ALERT_RAND je Seite
   function flaeche() {
     const vv = window.visualViewport, s = safeRand(), kb = kbOffen();
-    const top = vv ? Math.max(0, scrollView.el ? Math.min(vv.offsetTop, scrollY) : vv.offsetTop) : 0;   // wie placeDialogs (APD-115/N-11)
+    const top = vv ? Math.max(0, scrollview.element ? Math.min(vv.offsetTop, scrollY) : vv.offsetTop) : 0;   // wie placeDialogs (APD-115/N-11)
     const links = s.left + ALERT_RAND, oben = s.top + ALERT_RAND, unten = (kb ? 0 : s.bottom) + ALERT_RAND;
     return { top, left: (vv ? vv.offsetLeft : 0) + links, oben,
       breite: Math.max(0, (vv ? vv.width : innerWidth) - links - s.right - ALERT_RAND),
@@ -2989,14 +3033,17 @@ const fabKnoepfe = f => [f.querySelector('button:first-of-type'), f.querySelecto
 function updateFab() {
   const f = document.querySelector('.fab');
   if (!f) return navKlassen();
-  const [oben, unten] = fabKnoepfe(f), e = scrollView.el, vv = window.visualViewport;
-  const nah = (e ? e.clientHeight : innerHeight) / 2, ende = scrollView.max - platzVon(e);
-  oben.hidden = !(scrollView.y > nah);
-  unten.hidden = !(ende - scrollView.y > nah);
+  const [oben, unten] = fabKnoepfe(f), e = scrollview.element, vv = window.visualViewport;
+  // seit 5.20.0 (APD-136/Y-37): ohne Inhalt (iPhone: Startliste) und im leeren Zustand (R-7.7) von selbst weg – bis 5.19.0 setzte die App fab.hidden
+  f.hidden = e ? !!e.querySelector(':scope > .leer:only-child') : !document.getElementById('app')?.childElementCount;
+  f.classList.toggle('aus', !scrollview.scrollButtons);
+  const nah = (e ? e.clientHeight : innerHeight) / 2, ende = scrollview.max - platzVon(e);
+  oben.hidden = !(scrollview.y > nah);
+  unten.hidden = !(ende - scrollview.y > nah);
   const knopf = [oben, unten].find(b => b.offsetHeight)?.offsetHeight;
   if (knopf) fabH = 2 * knopf + 1;   // volle Höhe (zwei Pfeile und Rand); ausgeblendet hat sie keine Höhe – dann die zuletzt gemessene
   const raum = e ? Math.min(e.getBoundingClientRect().bottom, vv ? vv.offsetTop + vv.height : innerHeight) - e.getBoundingClientRect().top : Infinity;
-  f.classList.toggle('still', scrollView.max <= 1 || (oben.hidden && unten.hidden) || raum < (fabH || 97) + 32);
+  f.classList.toggle('still', scrollview.max <= 1 || (oben.hidden && unten.hidden) || raum < (fabH || 97) + 32);
   schnellZeigen(false);
   navKlassen();   // nach jedem Aufbau: wo gewischt werden kann, hängt auch vom Inhalt ab (z. B. erst ein offener Eintrag)
 }
@@ -3005,10 +3052,10 @@ function updateFab() {
 function rolleSpringt(fn) {
   if (!bewegungRuhig()) return fn(true);
   fn(false);
-  scrollView.el?.animate?.([{ opacity: 0.4 }, { opacity: 1 }], { duration: 150, easing: 'ease-out' });
+  scrollview.element?.animate?.([{ opacity: 0.4 }, { opacity: 1 }], { duration: 150, easing: 'ease-out' });
 }
-const fabTop = () => nachTastatur(() => rolleSpringt(weich => scrollView.to(0, weich)));
-const fabEnd = () => nachTastatur(() => rolleSpringt(weich => scrollView.end(weich)));
+const fabTop = () => nachTastatur(() => rolleSpringt(weich => scrollview.to(0, weich)));
+const fabEnd = () => nachTastatur(() => rolleSpringt(weich => scrollview.end(weich)));
 if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(updateFab)).observe(document.body);
 window.addEventListener('resize', () => requestAnimationFrame(updateFab));
 window.visualViewport?.addEventListener('resize', () => requestAnimationFrame(updateFab));
@@ -3029,17 +3076,17 @@ fastScroll.innerHTML = `<div class="blase" aria-hidden="true"></div><div class="
 document.body.append(fastScroll);
 const schnellGriff = fastScroll.querySelector('.griff'), schnellBlase = fastScroll.querySelector('.blase');
 let schnellZieht = null, schnellRuhe = 0, schnellH = 0;
-const schnellEnde = () => Math.max(0, scrollView.max - platzVon(scrollView.el));
+const schnellEnde = () => Math.max(0, scrollview.max - platzVon(scrollview.element));
 function schnellMoeglich() {
-  const f = document.querySelector('.fab'), e = scrollView.el;
-  return !!f && !!e && !f.hidden && !f.classList.contains('still') && f.getClientRects().length > 0 && !kbOffen()
+  const f = document.querySelector('.fab'), e = scrollview.element;
+  return scrollview.fastScroll && !!f && !!e && !f.hidden && !f.classList.contains('still') && f.getClientRects().length > 0 && !kbOffen()
     && !document.documentElement.classList.contains('locked') && e.scrollHeight >= SCHNELL_AB * e.clientHeight;
 }
 // Marken in der Reihenfolge des Inhalts (Tage, Überschriften der Abschnitte); es gilt die letzte, die oben schon begonnen hat –
 // davor (Kopf des Inhalts) die erste. Steht oben eine Tabelle mit haftendem Kopf, zählt die Kante unter dem Kopf.
-const schnellMarken = () => [...scrollView.el.querySelectorAll('[data-marke]')];
+const schnellMarken = () => [...scrollview.element.querySelectorAll('[data-marke]')];
 function schnellKante(marken) {
-  let kante = scrollView.el.getBoundingClientRect().top + 4;
+  let kante = scrollview.element.getBoundingClientRect().top + 4;
   const tab = marken.find(m => m.closest('table'))?.closest('table'), th = tab?.tHead?.querySelector('th');
   if (th && getComputedStyle(th).position === 'sticky' && tab.getBoundingClientRect().bottom > kante + th.offsetHeight) kante += th.offsetHeight;
   return kante;
@@ -3055,11 +3102,11 @@ function schnellMarke(marken = schnellMarken()) {
 function schnellZeigen(rollt) {
   if (!schnellMoeglich()) { fastScroll.hidden = true; fastScroll.classList.add('aus'); return; }
   fastScroll.hidden = false;
-  const r = scrollView.el.getBoundingClientRect(), f = document.querySelector('.fab').getBoundingClientRect();
+  const r = scrollview.element.getBoundingClientRect(), f = document.querySelector('.fab').getBoundingClientRect();
   const oben = r.top + 8, h = Math.max(0, f.bottom - SCHNELL_KAPSEL - oben);
   fastScroll.style.top = oben + 'px'; fastScroll.style.height = h + 'px';
   schnellH = Math.max(0, h - schnellGriff.offsetHeight);
-  const ende = schnellEnde(), a = ende ? Math.min(1, Math.max(0, scrollView.y / ende)) : 0;
+  const ende = schnellEnde(), a = ende ? Math.min(1, Math.max(0, scrollview.y / ende)) : 0;
   schnellGriff.style.transform = `translateY(${Math.round(a * schnellH)}px)`;
   const marken = schnellMarken(), i = schnellMarke(marken), marke = i < 0 ? '' : marken[i].dataset.marke;
   schnellGriff.setAttribute('aria-valuenow', Math.round(a * 100));
@@ -3075,16 +3122,16 @@ onRoll(() => { if (!keepBusy) schnellZeigen(true); });
 schnellGriff.addEventListener('pointerdown', e => {
   if (e.button > 0 || fastScroll.classList.contains('aus')) return;
   e.preventDefault(); e.stopPropagation();
-  scrollView.stop();   // ein laufendes weiches Rollen (‚Ans Ende‘) endet, der Griff folgt dem Finger (APD-37/F-5)
+  scrollview.stop();   // ein laufendes weiches Rollen (‚Ans Ende‘) endet, der Griff folgt dem Finger (APD-37/F-5)
   try { schnellGriff.setPointerCapture(e.pointerId); } catch {}
-  schnellZieht = { id: e.pointerId, y: e.clientY, a: schnellEnde() ? scrollView.y / schnellEnde() : 0 };
+  schnellZieht = { id: e.pointerId, y: e.clientY, a: schnellEnde() ? scrollview.y / schnellEnde() : 0 };
   fastScroll.classList.add('zieht'); clearTimeout(schnellRuhe);
 });
 schnellGriff.addEventListener('pointermove', e => {
   if (schnellZieht?.id !== e.pointerId) return;
   e.preventDefault();
   const a = schnellH ? Math.min(1, Math.max(0, schnellZieht.a + (e.clientY - schnellZieht.y) / schnellH)) : 0;
-  scrollView.to(a * schnellEnde());
+  scrollview.to(a * schnellEnde());
 }, { passive: false });
 const schnellLos = e => {
   if (schnellZieht?.id !== e.pointerId) return;
@@ -3096,15 +3143,15 @@ schnellGriff.addEventListener('click', e => { e.preventDefault(); e.stopPropagat
 // VoiceOver (Wischen nach oben/unten) und Tastatur: einen Abschnitt weiter bzw. zurück, ohne Marken eine Höhe des Rollbereichs
 schnellGriff.addEventListener('keydown', e => {
   const d = { ArrowUp: -1, ArrowLeft: -1, PageUp: -1, ArrowDown: 1, ArrowRight: 1, PageDown: 1 }[e.key];
-  if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); scrollView.to(e.key === 'Home' ? 0 : schnellEnde()); return; }
+  if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); scrollview.to(e.key === 'Home' ? 0 : schnellEnde()); return; }
   if (!d) return;
   e.preventDefault();
   const marken = schnellMarken(), i = schnellMarke(marken), top = schnellKante(marken) - 4;
-  if (i < 0) return scrollView.to(Math.min(schnellEnde(), scrollView.y + d * scrollView.el.clientHeight));
+  if (i < 0) return scrollview.to(Math.min(schnellEnde(), scrollview.y + d * scrollview.element.clientHeight));
   // zurück: steht der Anfang der aktuellen Marke über dem Rand, zuerst an ihren Anfang
   const j = d > 0 ? i + 1 : marken[i].getBoundingClientRect().top < top - 4 ? i : i - 1;
   const ziel = marken[Math.max(0, Math.min(marken.length - 1, j))];
-  scrollView.to(Math.min(schnellEnde(), scrollView.y + ziel.getBoundingClientRect().top - top));
+  scrollview.to(Math.min(schnellEnde(), scrollview.y + ziel.getBoundingClientRect().top - top));
 });
 
 // AD-Bean field: Eingabetaste, Großbuchstabe und Leerzeichen hören hier – nach der Tastenliste der Menüs (sie verbraucht die Eingabetaste zuerst) und vor refreshOk
@@ -3245,7 +3292,7 @@ window.visualViewport?.addEventListener('resize', () => untenMessen());   // B7:
 function updateBar() {
   const bar = document.querySelector('.ad-navigationbar');
   if (!bar) return;
-  bar.classList.toggle('line', scrollView.y > 4);
+  bar.classList.toggle('line', scrollview.y > 4);
   untenMessen();
   const big = document.querySelector('.ltitle');
   // Ohne großen Titel steht der Titel immer in der Leiste.
@@ -3303,9 +3350,9 @@ const keepKante = el => keepEdge() + kopfHoehe(el);
 const keepKey = e => e.dataset.day ? `[data-day="${CSS.escape(e.dataset.day)}"]` : `[data-keep="${CSS.escape(e.dataset.keep)}"]`;
 // Oberster sichtbarer Eintrag unter der Leiste; ganz oben → null (ganz oben bleibt ganz oben). Steht oben kein Eintrag
 // (Ende der Seite, z. B. Fazit und Statistik), zählt der Abstand zum Ende – ganz unten bleibt ganz unten (seit 4.21.1).
-const scrollRest = () => scrollView.remaining;
+const scrollRest = () => scrollview.remaining;
 function topAnchor() {
-  if (scrollView.y < 4) return null;
+  if (scrollview.y < 4) return null;
   const alle = [...document.querySelectorAll(KEEP_SEL)].filter(x => x.getClientRects().length);
   const e = alle.find(x => x.getBoundingClientRect().bottom > keepKante(x) + 1);
   const edge = keepKante(e);
@@ -3321,7 +3368,7 @@ function restoreTop() {
   if (!keepTop) return;
   if ('rest' in keepTop) {
     keepBusy = true;
-    scrollView.to(scrollView.y + scrollRest() - keepTop.rest);
+    scrollview.to(scrollview.y + scrollRest() - keepTop.rest);
     keepFrei();
     return;
   }
@@ -3332,15 +3379,15 @@ function restoreTop() {
   // Seit 4.45.0 (APD-97): ändert die App die Breite (keepPlace) und steht der erste Eintrag ganz unter der Kante (darüber der Kopf des
   // Inhalts), bleibt sein Abstand in px – als Anteil seiner Höhe rückte er mit, wenn er schmaler bzw. breiter anders hoch wird (große
   // Schrift, Seitenleiste am iPad hoch). Liegt ein Eintrag darüber, bleibt es beim Anteil – sonst schaute dessen Unterkante hervor.
-  scrollView.by(r.top - keepKante(e) - (keepTop.app && keepTop.erstes && keepTop.part > 0 ? keepTop.ab : keepTop.part * r.height));
+  scrollview.by(r.top - keepKante(e) - (keepTop.app && keepTop.erstes && keepTop.part > 0 ? keepTop.ab : keepTop.part * r.height));
   keepFrei();
 }
-onRoll(() => { if (!keepBusy) rememberTop(); });
+onRoll(() => { if (!keepBusy) rememberTop(); scrollview[SCROLLVIEW_PART].scrolled(); });
 // Ende einer eigenen Rollbewegung im nächsten Bild; hat inzwischen jemand anderes gerollt (Finger, unter Last auch die Prüfung), gilt
 // sein Stand fürs nächste Drehen – sonst bliebe das Gedächtnis beim alten Eintrag (seit 4.37.0)
 function keepFrei() {
-  const ziel = scrollView.y;
-  requestAnimationFrame(() => { keepBusy = false; if (Math.abs(scrollView.y - ziel) > 2) rememberTop(); });
+  const ziel = scrollview.y;
+  requestAnimationFrame(() => { keepBusy = false; if (Math.abs(scrollview.y - ziel) > 2) rememberTop(); });
 }
 
 // R-8.1 (seit 4.21.0, APD-17): Ändert die App die Anordnung selbst (z. B. Seitenleiste ein/aus – die Breite des Inhalts und
@@ -3355,7 +3402,7 @@ function keepPlace(change) {
   keepTop = anchor;
   if (anchor) { restoreTop(); delete anchor.app; return; }   // beim nächsten Drehen wieder als Anteil
   keepBusy = true;
-  if (scrollView.y) scrollView.to(0);
+  if (scrollview.y) scrollview.to(0);
   keepFrei();
 }
 
@@ -3364,10 +3411,10 @@ function keepPlace(change) {
 function openAt(el) {
   let top = 0;
   if (el) {
-    top = Math.max(0, Math.round(scrollView.y + el.getBoundingClientRect().top - keepKante(el)));
+    top = Math.max(0, Math.round(scrollview.y + el.getBoundingClientRect().top - keepKante(el)));
   }
   keepBusy = true;
-  scrollView.to(top);
+  scrollview.to(top);
   keepTop = topAnchor();
   keepFrei();
 }
@@ -3415,8 +3462,10 @@ function textStufe() {
 // richten sich neu aus (alle Größen-Hörer laufen), ein offenes Fenster bleibt offen; die App baut über ihren resize-Hörer neu auf.
 function textWechsel(setzen) {
   // gemerkt beim letzten Rollen (rememberTop) – jetzt zu messen ginge nicht mehr: die Schrift ist schon größer, der Aufbau noch alt
-  const anchor = keepTop;
+  const anchor = keepTop, category = scrollview.contentSizeCategory;
   setzen();
+  const now = scrollview.contentSizeCategory;
+  if (now !== category) scrollview[SCROLLVIEW_PART].emit('contentSizeCategoryChange', { contentSizeCategory: now });
   window.dispatchEvent(new Event('resize'));
   keepTop = anchor;
   if (!anchor) return;
@@ -3639,7 +3688,7 @@ function navAktiv(z, e) {
   navSperre.begin();
   navMess(`aktiv ${z.art} ${Math.round(e.clientX - z.x0)} ${Math.round(e.clientY - z.y0)}`);
   if (kbOffen()) document.activeElement?.blur?.();   // APD-68/F-16: die Tastatur schließt, zurück geht es danach
-  scrollView.stop();                                         // APD-68/F-10: ein weiches Rollen endet, das Wischen gilt
+  scrollview.stop();                                         // APD-68/F-10: ein weiches Rollen endet, das Wischen gilt
   try { e.target.setPointerCapture?.(e.pointerId); } catch {}
   z.w = navAnfang(z.art);
   if (z.art === 'phone') navApp.back.below(true);
@@ -3716,7 +3765,7 @@ window.addEventListener('resize', () => {
 function createSplitview({ primary, secondary, hasDetail = () => true, scrollanchor = null } = {}) {
   if (splitview) { console.error('splitview: es gibt schon ein Exemplar (ein Exemplar je Seite, AD.splitview)'); return splitview; }
   if (typeof primary !== 'function' || typeof secondary !== 'function') console.error('splitview: primary und secondary fehlen');
-  const side = document.getElementById('side'), app = document.getElementById('app'), fab = document.querySelector('.fab');
+  const side = document.getElementById('side'), app = document.getElementById('app');
   const listeners = { willShow: new Set(), willHide: new Set(), collapse: new Set() };
   const emit = (name, data) => { for (const fn of [...listeners[name]]) { try { fn(data); } catch (e) { console.error(e); } } };
   // Zustand: top und opened für den iPhone-Aufbau (auch gemerkt, wenn das Fenster breit ist), open für die Seitenleiste am iPad – quer und hoch derselbe, nur
@@ -3744,7 +3793,7 @@ function createSplitview({ primary, secondary, hasDetail = () => true, scrollanc
     scrollanchor?.restore();
   }
   function drawSecondary() {
-    if (isPhone() && bean.topColumn === 'primary') { if (fab) fab.hidden = true; app.innerHTML = ''; }
+    if (isPhone() && bean.topColumn === 'primary') { app.innerHTML = ''; updateFab(); }
     else secondary();
     layout = { phone: isPhone(), large: large(), compact: compactWidth(app) };
   }
@@ -3752,7 +3801,7 @@ function createSplitview({ primary, secondary, hasDetail = () => true, scrollanc
   function goPrimary(change) {
     if (bean.topColumn === 'secondary') {
       emit('willHide', { column: 'secondary' }); emit('willShow', { column: 'primary' });
-      scrollView.to(0);
+      scrollview.to(0);
     }
     top = 'primary';
     if (change) change(); else bean.render();
@@ -3781,7 +3830,7 @@ function createSplitview({ primary, secondary, hasDetail = () => true, scrollanc
         top = 'secondary'; opened = true;
         if (change) change(); else bean.render();
       };
-      if (animated) navPush(() => { if (isPhone()) scrollView.to(0); go(); }); else go();
+      if (animated) navPush(() => { if (isPhone()) scrollview.to(0); go(); }); else go();
     },
     hide(column) { if (column === 'primary') navSidebar(false); },
     toggle() { navSidebar(); },
@@ -4156,9 +4205,8 @@ const searchCancelHtml = id => `<button type="button" class="round sclose" id="$
 //   s.on('input' | 'present' | 'dismiss', fn) → abmelden; input meldet { text }
 // CSS nur unter .ad-searchfield… (Zeile, Feld, Anzeige, ⓧ, Pfeile, x) und mark.ad-searchfield-current (aktueller Treffer); mark (gelb) für markWords.
 const SEARCHFIELD_PAUSE = 500;   // ms bis zum Sprung zum ersten Treffer (15.2 ‚kurze Tipp-Pause‘); Gegenprobe APD-142/Q-13: 0
-const searchfieldScrollView = scrollView;   // Standard von scrollView (der Name des Parameters verdeckt den Rollbereich)
 function createSearchfield(root, { placeholder = 'Suchen', navigator = true, hits = () => [], row = '', offset = () => 0, prefix = '', sourceItem = '',
-  scrollView = searchfieldScrollView, announcement = null, text = '', active = false } = {}) {
+  scrollView = scrollview, announcement = null, text = '', active = false } = {}) {
   const hoerer = { input: new Set(), present: new Set(), dismiss: new Set() };
   const melde = (name, info) => hoerer[name].forEach(fn => { try { fn(info); } catch (e) { console.error(e); } });
   const stand = { text: String(text ?? ''), active: Boolean(active), index: 0 };
@@ -4199,7 +4247,7 @@ function createSearchfield(root, { placeholder = 'Suchen', navigator = true, hit
   function unterDieZeile(m) {
     if (!scrollView) return;
     const ziel = (row && m.closest(row)) || m;
-    const oben = scrollView.el?.getBoundingClientRect().top ?? teil('search')?.closest('.ad-searchfield')?.parentElement?.getBoundingClientRect().bottom ?? 0;
+    const oben = scrollView.element?.getBoundingClientRect().top ?? teil('search')?.closest('.ad-searchfield')?.parentElement?.getBoundingClientRect().bottom ?? 0;
     scrollView.to(scrollView.y + ziel.getBoundingClientRect().top - oben - (offset?.() || 0) - 12);
   }
   function schritt(dir) {
@@ -4672,7 +4720,7 @@ window.addEventListener('pointercancel', e => blattLos(e, true), true);
 // Seit 4.28.1 (APD-36, Safari-Eigenheit APD-36/S-3): Höhe der Seite ohne Tastatur = innerHeight + scrollY – verschiebt Safari den sichtbaren
 // Bereich, wird innerHeight um genau so viel kleiner. Daraus der Abstand der Tastatur vom unteren Rand (Kapsel) und ob sie offen ist.
 // Mit Rollbereich rollt die Seite selbst nie – scrollY ist dann nur Safaris Verschiebung (ohne Rollbereich rollt das Fenster).
-function seitenHoehe() { return innerHeight + (scrollView.el ? Math.max(0, scrollY) : 0); }
+function seitenHoehe() { return innerHeight + (scrollview.element ? Math.max(0, scrollY) : 0); }
 function kbOffen() { return !!window.visualViewport && visualViewport.height < seitenHoehe() - 80; }
 // Felder, die eine Tastatur öffnen (Datum, Uhrzeit, Auswahl und Schalter öffnen keine)
 const FELD = 'textarea, input:not([type=date],[type=time],[type=datetime-local],[type=month],[type=checkbox],[type=radio],[type=button],[type=submit],[type=reset],[type=range],[type=color],[type=file],[type=hidden]):not([readonly])';
@@ -4687,7 +4735,7 @@ function safeRand() {
   return { top: parseFloat(c.paddingTop) || 0, bottom: parseFloat(c.paddingBottom) || 0, left: parseFloat(c.paddingLeft) || 0, right: parseFloat(c.paddingRight) || 0 };
 }
 function drehRestWeg() {
-  if (window.visualViewport && scrollY > 0 && (scrollView.el || document.documentElement.scrollHeight <= innerHeight + 1) && !kbOffen() && !document.activeElement?.matches?.(FELD)) scrollTo(0, 0);
+  if (window.visualViewport && scrollY > 0 && (scrollview.element || document.documentElement.scrollHeight <= innerHeight + 1) && !kbOffen() && !document.activeElement?.matches?.(FELD)) scrollTo(0, 0);
 }
 // Abstand des Fensters über der offenen Tastatur: 10 px; ist der sichtbare Bereich sehr niedrig (iPhone quer, etwa 120 px), 0 – sonst passten ein Feld
 // und seine Fokus-Umrandung nicht mehr in den Inhalt (R-4.5; seit 5.0.0, APD-151/M-8, M-20 – bis 4.71.1 reichte das Blatt dort unter die Tastatur)
@@ -4703,7 +4751,7 @@ function placeDialogs({ turning = false } = {}) {
   drehRestWeg();
   // APD-115/N-11 (Messung 07.11.2026): beim Schließen der Tastatur setzt Safari scrollY sofort auf 0, meldet offsetTop aber noch bis zu 400 ms
   // alt (iPhone) – mit Rollbereich ist scrollY nur Safaris Verschiebung, darum zählt der kleinere Wert
-  const top = vv ? Math.max(0, scrollView.el ? Math.min(vv.offsetTop, scrollY) : vv.offsetTop) : 0;
+  const top = vv ? Math.max(0, scrollview.element ? Math.min(vv.offsetTop, scrollY) : vv.offsetTop) : 0;
   const h = vv ? vv.height : innerHeight;
   const root = document.documentElement.style;
   const dTop = top - (placeDialogs.top ?? top); placeDialogs.top = top;
@@ -4942,7 +4990,7 @@ document.addEventListener('input', e => {
 // rutscht – vor dem Wachsen des Rahmens Platz geben, sonst kürzt der Browser den Rollstand. Das Fenster gleitet mit (R-1.12).
 // Schließt die Tastatur (iPad: Tastatur-Taste), gibt das Feld den Fokus ab – erneutes Antippen ist dann ein gewöhnliches.
 function viewportResized() {
-  const cs = [scrollView.el, dlg.open ? dlg.querySelector('.dlg-body') : null].filter(Boolean), y = cs.map(c => c.scrollTop);
+  const cs = [scrollview.element, dlg.open ? dlg.querySelector('.dlg-body') : null].filter(Boolean), y = cs.map(c => c.scrollTop);
   const offen = kbOffen(), f = document.activeElement, feld = f?.matches?.(FELD) ? f : null;
   // R-1.12 (seit 4.57.0, APD-127/B-2): hoch (Tastatur auf) mit der Feder 0,5 s, runter (.runter, Tastatur zu) ease-in-out 0,25 s (design.css).
   // APD-168 (seit 5.12.0, Möglichkeit 1 in arbeit/APD-167 0041 Ursachen Wackler.md, Testfall-Liste APD-168/T-1 bis T-6): gleiten nur mit der Tastatur – wenn
@@ -4978,7 +5026,7 @@ function trimDialogSpace() {
 }
 if (window.visualViewport) ['resize', 'scroll'].forEach(t => visualViewport.addEventListener(t, viewportResized));
 // APD-115/N-11: beim Schließen kommt Safaris ‚scroll‘ der Seite (scrollY 0) bis zu 400 ms vor ‚vv resize‘ – mit Rollbereich sofort neu stellen
-addEventListener('scroll', e => { if (scrollView.el && (e.target === document || e.target === window) && Math.max(0, scrollY) !== placeDialogs.top) viewportResized(); }, { passive: true });
+addEventListener('scroll', e => { if (scrollview.element && (e.target === document || e.target === window) && Math.max(0, scrollY) !== placeDialogs.top) viewportResized(); }, { passive: true });
 // Seit 4.28.1 (APD-36, 6n): ‚Nach oben / Ans Ende‘ bei offener Tastatur – das Antippen schließt die Tastatur; gerollt wird erst danach
 // (sonst bricht der Ausgleich beim Schließen das sanfte Rollen ab und es braucht ein zweites Antippen), spätestens nach 600 ms.
 function nachTastatur(fn) {
@@ -5674,7 +5722,7 @@ function messZiel(t) {
 }
 function messWerte() {
   const vv = window.visualViewport, r = Math.round, w = {
-    sy: r(scrollY), inh: scrollView.el ? r(scrollView.el.scrollTop) : '-', sh: document.documentElement.scrollHeight, ih: innerHeight, vh: vv ? r(vv.height) : '-', vt: vv ? r(vv.offsetTop) : '-',
+    sy: r(scrollY), inh: scrollview.element ? r(scrollview.element.scrollTop) : '-', sh: document.documentElement.scrollHeight, ih: innerHeight, vh: vv ? r(vv.height) : '-', vt: vv ? r(vv.offsetTop) : '-',
     vvtop: parseInt(document.documentElement.style.getPropertyValue('--vv-top')) || 0 };
   for (const [k, sel] of Object.entries(measurement.elements)) { const e = messSicht(sel); w[k] = e ? r(e.getBoundingClientRect().top) : '-'; }
   for (const [k, sel] of Object.entries(measurement.scrollers)) { const e = messSicht(sel); w[k] = e ? r(e.scrollTop) : '-'; }
@@ -5803,8 +5851,6 @@ return Object.seal({
   get dlgHead() { return dlgHead; }, set dlgHead(v) { dlgHead = v; },
   get esc() { return esc; }, set esc(v) { esc = v; },
   get expansiontooltip() { return expansiontooltip; },
-  get fabEnd() { return fabEnd; },
-  get fabTop() { return fabTop; },
   get field() { return field; },
   get findsAll() { return findsAll; },
   get findsAny() { return findsAny; },
@@ -5814,7 +5860,6 @@ return Object.seal({
   get ic() { return ic; },
   get iconText() { return iconText; },
   get isPhone() { return isPhone; },
-  get keepPlace() { return keepPlace; }, set keepPlace(v) { keepPlace = v; },
   get largecontentviewer() { return largecontentviewer; },
   get listHtml() { return listHtml; }, set listHtml(v) { listHtml = v; },
   get liveregion() { return liveregion; },
@@ -5822,12 +5867,11 @@ return Object.seal({
   get measureMenuItems() { return measureMenuItems; }, set measureMenuItems(v) { measureMenuItems = v; },
   get money() { return money; }, set money(v) { money = v; },
   get onDayChange() { return onDayChange; }, set onDayChange(v) { onDayChange = v; },
-  get openAt() { return openAt; }, set openAt(v) { openAt = v; },
   get outputCss() { return outputCss; },
   get pathmonitor() { return pathmonitor; },
   get presentation() { return presentation; },
   get scrollBy() { return scrollBy; }, set scrollBy(v) { scrollBy = v; },
-  get scrollView() { return scrollView; },
+  get scrollview() { return scrollview; },
   get searchCancelHtml() { return searchCancelHtml; },
   get searchMenuItems() { return searchMenuItems; },
   get searchRegister() { return searchRegister; },
@@ -5847,7 +5891,6 @@ return Object.seal({
   get alert() { return alert; },
   get backupFileOf() { return backupFileOf; }, set backupFileOf(v) { backupFileOf = v; },
   get blank() { return blank; },
-  get fastScroll() { return fastScroll; },
   get measureAllowed() { return measureAllowed; }, set measureAllowed(v) { measureAllowed = v; },
   get measureLine() { return measureLine; }, set measureLine(v) { measureLine = v; },
   get measureOff() { return measureOff; }, set measureOff(v) { measureOff = v; },

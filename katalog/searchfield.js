@@ -16,7 +16,7 @@ catalogBean({
     ['offset', '() => 0', 'Funktion → Höhe über dem Treffer, z. B. ein haftender Tabellenkopf.'],
     ['prefix', "''", 'Vorsilbe der ids: #search, #scount, #sclear, #sprev, #snext, #sclose; mit l: #lsearch, #lsclear, #lsclose.'],
     ['sourceItem', "''", 'Schaltfläche, die nach dismiss() den Fokus bekommt (‚Mehr‘); leer = kein Fokuswechsel.'],
-    ['scrollView', 'AD.scrollView', 'Rollbereich, den Öffnen, ⓧ und x ganz nach oben rollen; null = die App rollt selbst.'],
+    ['scrollView', 'AD.scrollview', 'Rollbereich, den Öffnen, ⓧ und x ganz nach oben rollen; null = die App rollt selbst.'],
     ['announcement', '‚N Treffer‘', 'Funktion → Text der Ansage 0,7 s nach dem Tippen (sonst ‚N Treffer‘ bzw. ‚Keine Treffer‘).'],
     ['text', "''", 'Suchbegriff; setzen übernimmt ihn 1:1, ohne Ereignis, Sprung und Ansage.'],
     ['active', 'aus', 'Suchzeile eingeblendet; setzen ändert nur den Zustand – die App baut danach neu auf.'],
