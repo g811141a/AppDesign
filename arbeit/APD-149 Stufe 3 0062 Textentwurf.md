@@ -77,7 +77,7 @@ APD-155/T-8: iPhone, App auf dem Home-Bildschirm, mit dem Daumen vom Rand der Vo
 | 15.22 | „oben die Kopfzeile (`.nb` bzw. `.pnav`, mit Suchzeile)“ | „oben die Kopfzeile (AD-Bean `navigationbar`, mit Suchzeile)“ |
 | R-1.14 | „alles andere hängt daran (`AD.openMenu(…)`, `AD.createSync(…)`, …“ | „alles andere hängt daran (`AD.setHtml(…)`, `AD.createSync(…)`, …“ |
 
-**R-7.5 und 15.17 zu APD-155:** Wortlaut steht freigegeben in `arbeit/0061 Wortlaut gesammelt.md` (Zweig `vorarbeit-prio1`), hier keine Abweichung. **Zeile `splitview`** weicht davon an einer Stelle ab:
+**R-7.5 und 15.17 zu APD-155:** Wortlaut steht freigegeben in der Sammeldatei ‚0061 Wortlaut gesammelt‘ auf dem Zweig `vorarbeit-prio1`, hier keine Abweichung. **Zeile `splitview`** weicht davon an einer Stelle ab:
 `show(column, change, { animated })` statt `show(column, change)`, weil die App beim Start und nach dem Löschen ohne Bewegung wechselt.
 
 **15, zwei neue Zeilen der Liste** (`navigationbar` vor, `splitview` nach `scrollanchor`):
