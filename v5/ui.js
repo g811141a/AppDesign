@@ -3057,7 +3057,7 @@ document.addEventListener('touchmove', e => {
 //   b.show('secondary', change, { animated }) – Eintrag öffnen; change ändert den Zustand der App und baut neu auf (ohne change baut die Bean auf); am iPhone
 //   schiebt er sich herein (animated: false – ohne Bewegung) · b.show('primary') – iPhone zurück zur Startliste, iPad Seitenleiste ein · b.hide('primary') ·
 //   b.toggle() · b.on('willShow' | 'willHide', { column }) – nur bei einem wirklichen Wechsel, nicht beim abgebrochenen Wischen · b.on('collapse', { isCollapsed })
-const NAV_ENTSCHEID = 10, NAV_WAAGRECHT = 1.2, NAV_TEMPO = 0.3, NAV_HALTEN = 500, NAV_DUNKEL = 0.1;
+const NAV_ENTSCHEID = 10, NAV_WAAGRECHT = 1.2, NAV_TEMPO = 0.3, NAV_HALTEN = 500, NAV_DUNKEL = 0.1, NAV_EDGE = 24;
 const NAV_EIGEN = 'input, textarea, select, [contenteditable], .ad-segmentedcontrol, .fab, .schnell, .ad-searchfield-box, [data-eigene-geste], button:not(.side-row)';
 const navSchleier = document.createElement('div');
 navSchleier.className = 'nav-schleier';
@@ -3180,19 +3180,20 @@ function navEigenesRollen(t, bis) {
   }
   return false;
 }
+// Seit 5.18.0 (APD-155, Nutzer 22.12.2026): beginnt der Finger in den 24 px am linken Rand (NAV_EDGE), gilt das Zurückwischen bzw. am iPad das Hereinholen der
+// Seitenleiste auch über seitlich rollendem Inhalt (z. B. der Vorschau eines gelöschten Reiselogbuchs); weiter innen rollt der Inhalt. edge: dieser Fall
 function navCandidate(e) {
   if (!navApp || e.button > 0 || !e.isPrimary || navLauf) return null;
   const t = e.target;
   if (!(t instanceof Element) || dlg.open || msg.open || document.querySelector('.menu, .pop, .layer') || t.closest(NAV_EIGEN)) return null;
   if (swipeFaengt(t)) return null;   // seit 4.60.0 (APD-30, R-7.8): auf einer wischbaren Kachel gehört das Wischen den Wischaktionen
   const app = document.getElementById('app');
-  if (isPhone()) {
-    if (!navApp.back.shown() || !app?.contains(t) || navEigenesRollen(t, app)) return null;
-    return { art: 'phone', richtung: 1, von: 1, nach: 0 };
-  }
-  const s = navApp.sidebar;
+  if (!app?.contains(t)) return null;
+  const scrolls = navEigenesRollen(t, app), edge = scrolls && e.clientX <= NAV_EDGE;
+  if (scrolls && !edge) return null;
+  if (isPhone()) return navApp.back.shown() ? { art: 'phone', richtung: 1, von: 1, nach: 0, edge } : null;
   // seit 4.31.0 (APD-68): am iPad nur herein – ausblenden nur mit panel-left (die Kacheln bleiben frei für Wischaktionen, APD-38/T-10)
-  return !s.shown() && app?.contains(t) && !navEigenesRollen(t, app) ? { art: 'fest', richtung: 1, von: 0, nach: 1 } : null;
+  return navApp.sidebar.shown() ? null : { art: 'fest', richtung: 1, von: 0, nach: 1, edge };
 }
 // Wischen tippt nie an: ein Zeiger, der sich zwischen Drücken und Loslassen mehr als 10 px bewegt hat, löst kein Antippen aus (am Gerät
 // erkennt iOS so kein Tippen; mit Maus und Zeichenstift schon) – außer in Feldern (Text markieren). Seit 4.50.0 (APD-108/W-B) zählt der größte
@@ -3273,7 +3274,13 @@ function navLoslassen(e, abbruch) {
 // APD-67 (Messung P-65): wo der Browser senkrecht rollen darf, beginnt Safari ab 10 px senkrechter Abweichung zu rollen und nimmt der
 // Seite den Finger (pointercancel) – auch mitten im Zurückwischen. Ist die Geste entschieden, verhindert touchmove das; nur touchmove
 // hält Safari auf (nicht pointermove). Vorher bleibt alles frei – senkrecht rollt der Browser wie bisher.
-window.addEventListener('touchmove', e => { if (navZug?.aktiv && e.cancelable) e.preventDefault(); }, { capture: true, passive: false });
+// Am Rand über seitlich rollendem Inhalt (edge, APD-155) reicht das nicht: Der Browser rollt ihn schon vor den 10 px und nimmt den Finger. Dort hält das erste
+// touchmove, das nach rechts geht, ihn auf; senkrecht und nach links rollt er wie bisher.
+window.addEventListener('touchmove', e => {
+  const z = navZug, f = e.touches[0];
+  if (z?.edge && !z.aktiv && !z.held && f) z.held = f.clientX - z.x0 > Math.abs(f.clientY - z.y0);
+  if ((z?.aktiv || z?.held) && e.cancelable) e.preventDefault();
+}, { capture: true, passive: false });
 window.addEventListener('pointerup', e => navLoslassen(e, false), true);
 window.addEventListener('pointercancel', e => navLoslassen(e, true), true);
 // Nach einer Wischgeste kein Antippen dessen, worauf sie begann

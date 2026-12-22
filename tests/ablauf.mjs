@@ -4141,9 +4141,10 @@ export const ZULETZT_GEGENPROBEN = {
   frage: ['    remove(item) {\n      const d = store(); if (!d || !item) return;',
     "    async remove(item) {\n      if (!await presentation.present('popover', { message: 'Gegenprobe: wirklich löschen?', buttons: [{ label: 'Löschen', cls: 'danger', value: true }, { label: 'Abbrechen', value: false }] }).result) return;\n      const d = store(); if (!d || !item) return;"],
   frist: ['\n  return days - Math.round(', '\n  return days + 1 - Math.round('],   // seit 5.0.0 in recentlyDeletedLeft (APD-152)
+  edge: ['NAV_EDGE = 24;', 'NAV_EDGE = 100;'],   // seit 5.18.0 (APD-155): der Rand zum Zurückwischen ist 100 statt 24 px breit – APD-155/T-3 wird rot
 };
 export async function recentlyDeletedGegenprobe(p) {
-  const m = /^zuletzt:(frage|frist)$/.exec(process.env.PRUEF_GEGENPROBE || ''), g = m && ZULETZT_GEGENPROBEN[m[1]];
+  const m = /^zuletzt:(frage|frist|edge)$/.exec(process.env.PRUEF_GEGENPROBE || ''), g = m && ZULETZT_GEGENPROBEN[m[1]];
   if (!g) return false;
   const [alt, neu] = g, { readFileSync } = await import('node:fs');
   await p.route(/\/(fassung\/\d+\.\d+\.\d+|v\d+)\/ui\.js(\?.*)?$/, r => {
