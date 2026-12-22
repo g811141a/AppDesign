@@ -23,4 +23,7 @@ Alle in Chromium und WebKit, in der Wegwerfkopie (Arbeitsstand über Fassung 5.1
 
 ## Als Nächstes
 
-- `emojibar` braucht `textview` aus `bau-0063-stufe4`. Am 22.12.2026 beim Bau der Hinweisleiste noch nicht da, deshalb zuerst Paket 4 auf `bau-0064-pakete`.
+- **`emojibar` ist vorbereitet, aber nicht eingebaut:** Es fehlt `textview` aus Sitzung 0063 (`bau-0063-stufe4`). Der Bau liegt als zwei Patches daneben (`… 0064 emojibar AppDesign.patch`, `… emojibar ReiseLogBuch.patch`, mit `git apply` auf diesen Zweig). Danach entfallen die Patch-Dateien.
+- Im Patch für das Reiselogbuch stehen drei Platzhalter `TV_COMMENT`, `TV_FOOD` und `TV_FAZIT`. Dort kommt die `textview`-Bean des jeweiligen Felds hin. Genutzt wird nur `insertSymbol(symbol)`.
+- Vorab geprüft mit einem Ersatz für `textview`, nur in der Wegwerfkopie: APD-149/S-90 bis APD-149/S-95 grün in Chromium und WebKit, Gegenprobe `katalog:smileyfrist` rot (Chromium). Mit dem echten `textview` läuft alles noch einmal.
+- Danach der volle Prüflauf.
