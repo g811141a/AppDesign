@@ -40,6 +40,8 @@
 //       sourceItem der Bean sourcehighlight im Code, die Vorlage auch kein sourcehighlight und kein dlg; Ausnahmen je Datei in OLD_WAYS_SHOWN. Der Katalog baut
 //       seine Liste mit AD.createScrollanchor (APD-142/T-9)
 //   APD-136/Y-16 (seit 5.18.0) die alten Wege gibt es auch in ui.js und schnittstelle.json nicht mehr (noOldWays, BEAN_UMBAU); Gegenprobe oldWayBack
+//   APD-136/Y-29 (seit 5.18.0, APD-136 Paket 2, AD-Bean field) die abgelösten Namen FX_SVG, autoGrow, focusFirstInvalid und setFieldError stehen in keiner Schnittstelle, App,
+//       Vorlage, Prüfdatei und Katalogdatei mehr (BEAN_UMBAU), ebenso die Klassen .fclear, .rueck und .mitx (ALTE_KLASSEN); Gegenprobe oldField
 // Gegenproben (PRUEF_GEGENPROBE=schnittstelle:<fall>, lauf.mjs --gegenprobe schnittstelle): global (window.setHtml bleibt global, APD-145/T-1),
 // fehlt (setHtml fehlt in AD, APD-145/T-2), ohneAD (ein Aufruf setHtml( ohne AD. in der App, APD-145/T-3), englisch (ein deutscher Name in der Liste,
 // APD-145/T-6), markCss (seit 5.6.0: mark { … } im Stil der App, APD-142/Q-11), scrollanchor (seit 5.10.0: eine Zeile des alten Blocks – sideTurning – in der
@@ -67,7 +69,7 @@ const VORLAGE = path.join(hier, '..', 'vorlage', 'index.html');
 // seit 5.15.0 (APD-178, APD-149/T-16): die Ziele von darstellungMenuItem und wischHtml sind die AD-Beans appearance (menuItem) bzw. segmentedcontrol (html mit
 // row) – bis 5.14.0 standen hier die Namen bis 5.12.x (appearanceMenuItem, scrollRowHtml)
 export const ALTE_NAMEN = {
-  ansagen: 'announce', aufzaehlung: 'listHtml', darstellungMenuItem: 'appearance.menuItem', ersterFehler: 'focusFirstInvalid', feldFehler: 'setFieldError',
+  ansagen: 'announce', aufzaehlung: 'listHtml', darstellungMenuItem: 'appearance.menuItem', ersterFehler: 'field.focusFirstInvalid', feldFehler: 'field.setError',
   fokus: 'focus', glasAusBackup: 'glassFromBackup', halten: 'longPress', inhaltSchmal: 'compactWidth', leerHtml: 'contentUnavailableHtml',
   leerSuche: 'searchUnavailableHtml', messungMenuItems: 'measureMenuItems', navAnmelden: 'navRegister', navSeite: 'navSidebar', navVor: 'navPush',
   navZurueck: 'navPop', onNeuerTag: 'onDayChange', rolle: 'scrollView', rollen: 'scrollBy', sucheAnmelden: 'searchRegister',
@@ -96,6 +98,7 @@ export const GEGENPROBEN_SCHNITTSTELLE = {
   backup: { zeichen: /R-1\.13 APD-142\/T-36 index\.html: .*SYNC_STAMPS/, was: 'eine Zeile des alten Blocks (SYNC_STAMPS) in der App (APD-142/T-36)' },   // seit 5.11.0
   globaldb: { zeichen: /R-1\.13 APD-142\/T-36 ui\.js: .*db/, was: 'ui.js liest das globale db der App (APD-142/T-36)' },   // seit 5.11.0
   alteKlasse: { zeichen: /R-1\.14 APD-135\/T-14 index\.html Z\. \d+: alte Klasse \.tippziel/, was: 'eine Regel .tippziel im Stil der App (APD-135/T-14)' },   // seit 5.12.1
+  oldField: { zeichen: /R-1\.14 APD-136\/Y-29 index\.html Z\. \d+: AD\.setFieldError gibt es seit 5\.18\.0 nicht mehr/, was: 'ein Aufruf AD.setFieldError in der App (APD-136/Y-29)' },   // seit 5.18.0
   dataTheme: { zeichen: /R-1\.14 APD-135\/T-45 index\.html Z\. \d+: data-theme/, was: 'eine Regel :root[data-theme="dark"] im Stil der App (APD-135/T-45)' },   // seit 5.13.0
   // APD-136/Y-9: ein alter Weg kommt in die Vorlage bzw. in eine Katalogdatei zurück
   oldWayTemplate: { zeichen: /R-1\.13 APD-136\/Y-1 vorlage\/index\.html Z\. \d+: .*openMenu/, was: 'ein Aufruf AD.openMenu in der Vorlage (APD-136/Y-1)' },
@@ -235,10 +238,13 @@ export const ALTE_KLASSEN = { beruehrt: 'highlighted', 'beruehrt-aus': 'highligh
   // seit 5.18.0 (APD-149/S-51, AD-Bean navigationbar): die eigenen Kopfzeilen für iPad (.nb) und iPhone (.pnav)
   nb: 'ad-navigationbar', nb1: 'ad-navigationbar', 'nb-title': 'ad-navigationbar-title', pnav: 'ad-navigationbar', 'pnav-title': 'ad-navigationbar-title',
   // seit 5.18.0 (APD-149/S-66, AD-Bean splitview): die Abdunkelung unter der darübergelegten Seitenleiste gibt es nicht mehr
-  'side-shade': 'keine – die Seitenleiste steht am iPad neben dem Inhalt (AD-Bean splitview)' };
+  'side-shade': 'keine – die Seitenleiste steht am iPad neben dem Inhalt (AD-Bean splitview)',
+  // seit 5.18.0 (APD-136/Y-29, AD-Bean field)
+  fclear: 'ad-field-clear', mitx: 'ad-field-clearable', rueck: 'undo' };   // .invalid (jetzt .ad-field-invalid) fehlt hier: das Wort steht auch in Adressen (example.invalid)
 // seit wann die neue Klasse gilt und welcher Testfall sie verlangt (fehlt: 5.12.0, APD-135/T-14)
 const ALTE_KLASSEN_SEIT = { 'ohne-glas': ['5.13.0', 'APD-135/T-45'], cap: ['5.13.0', 'APD-135/T-45'], weiter: ['5.13.0', 'APD-135/T-45'], pf: ['5.13.0', 'APD-135/T-45'],
-  ...Object.fromEntries(['nb', 'nb1', 'nb-title', 'pnav', 'pnav-title'].map(k => [k, ['5.18.0', 'APD-149/S-51']])) };
+  ...Object.fromEntries(['nb', 'nb1', 'nb-title', 'pnav', 'pnav-title'].map(k => [k, ['5.18.0', 'APD-149/S-51']])),
+  fclear: ['5.18.0', 'APD-136/Y-29'], mitx: ['5.18.0', 'APD-136/Y-29'], rueck: ['5.18.0', 'APD-136/Y-29'] };
 // Meldungen ‚R-1.14 APD-135/T-14 <name> Z. <n>: alte Klasse .<alt> (Selektor, class, classList) – heißt seit 5.12.0 .<neu>‘. Gesucht wird ohne Kommentare (dort
 // beschreiben die alten Namen den Wechsel): Selektor – .<alt> in CSS (Datei .css bzw. <style>), in einer Zeichenkette des Codes oder nicht hinter einem Namen
 // (kein Zugriff obj.<alt>); class – class="…", className = '…'; classList – classList.add('<alt>') usw. Die Farbe --beruehrt ist keine Klasse.
@@ -293,11 +299,12 @@ export function keineLeistenhoehe(name, src) {
 }
 // APD-135/T-44 (seit 5.13.0): von AD-Beans abgelöste Namen der Schnittstelle – Bean → alte Namen
 export const BEAN_UMBAU = { appearance: ['appearanceMenuItem', 'applyTheme'], segmentedcontrol: ['capHtml', 'scrollRowHtml', 'mountCap'], navigationbar: ['updateBar'],
+  field: ['FX_SVG', 'autoGrow', 'focusFirstInvalid', 'setFieldError'],   // seit 5.18.0 (APD-136/Y-29)
   splitview: ['navRegister', 'navPush', 'navPop', 'navSidebar'],
   presentation: ['openMenu', 'openDialog', 'confirmPop', 'choosePop', 'inform', 'dlgDirty'] };
 // seit wann, welcher Testfall und der Name in AD (fehlt: 5.13.0, APD-135/T-44, der Name der Bean)
 const BEAN_UMBAU_SEIT = { navigationbar: ['5.18.0', 'APD-149/S-51', 'createNavigationbar'], presentation: ['5.18.0', 'APD-136/Y-16', 'presentation'],
-  splitview: ['5.18.0', 'APD-149/S-66', 'createSplitview'] };
+  splitview: ['5.18.0', 'APD-149/S-66', 'createSplitview'], field: ['5.18.0', 'APD-136/Y-29', 'field'] };
 const umbau = bean => { const [seit, tc, name] = BEAN_UMBAU_SEIT[bean] || ['5.13.0', 'APD-135/T-44', bean]; return { seit, tc, name }; };
 const UMBAU_ALT = Object.fromEntries(Object.entries(BEAN_UMBAU).flatMap(([bean, alt]) => alt.map(n => [n, bean])));
 
@@ -434,6 +441,7 @@ export async function checkSchnittstelle(appDir, {
   let htmlSrc = fs.readFileSync(html, 'utf8');
   // seit 5.15.0 (APD-149/J-13): der Aufruf kommt dazu (bis 5.14.0 wurde ein Aufruf der App ersetzt), seit 5.18.0 mit setHtml
   if (gp === 'ohneAD') htmlSrc = htmlSrc.replace(/<\/script>(?![\s\S]*<\/script>)/, "setHtml(document.body, '');\n</script>");
+  if (gp === 'oldField') htmlSrc = htmlSrc.replace(/<\/script>(?![\s\S]*<\/script>)/, "AD.setFieldError([], document.body, '');\n</script>");   // seit 5.18.0 (APD-136/Y-29)
   if (gp === 'markCss') htmlSrc = htmlSrc.replace('</style>', '  mark { color: red; }\n</style>');
   if (gp === 'scrollanchor') htmlSrc = htmlSrc.replace(/<\/script>(?![\s\S]*<\/script>)/, 'const sideTurning = () => false;\n</script>');
   if (gp === 'backup') htmlSrc = htmlSrc.replace(/<\/script>(?![\s\S]*<\/script>)/, "const SYNC_STAMPS = ['dayAt'];\n</script>");

@@ -181,9 +181,10 @@ function renderList() {
   const all = sortedItems();
   if (!all.length) { listSearch.active = false; listSearch.text = ''; }
   const words = listSearch.active ? listSearch.words : [];
-  const items = words.length ? all.filter(e => AD.findsAll([e.title, ...Object.values(e.sub).map(s => s.text)].join('\n'), words)) : all;
   // 15.4: je Kachel ‚N Treffer‘ statt ‚geändert am …‘ – gezählt wie ‚1 von N‘ im Eintrag (die Markierungen der Unterpunkte, die der Eintrag zeigt)
   const treffer = e => Object.values(e.sub).filter(s => AD.findsAll(s.text, words)).reduce((n, s) => n + (AD.markWords(AD.esc(s.text), words).match(/<mark>/g) || []).length, 0);
+  // seit 5.18.0 (APD-166): Zählen und Filtern aus einer Quelle – ein Eintrag ohne Treffer in einem Unterpunkt fehlt (auch ‚nur im Titel‘), wie im Reiselogbuch
+  const items = words.length ? all.filter(e => treffer(e) > 0) : all;
   AD.setHtml(side, `
     <div class="side-head"><div class="ttl"><h2>Einträge</h2><small>${words.length ? `${items.length} von ${all.length} ${all.length === 1 ? 'Eintrag' : 'Einträgen'}` : itemCount(all.length)}</small></div>
       <span class="grp"></span>
@@ -269,7 +270,7 @@ function itemOutput() {
 
 // Fenster mit Kopfzeile (dlgHead: x, Titel, Häkchen – R-4.4) auf dem Stapel (present sheet); source nennt die Quelle (command bzw. sourceItem). dirty: das
 // Häkchen wird blau, sobald etwas geändert ist, und x fragt dann von selbst; dismiss meldet das Schließen, returnValue 'ok' heißt Häkchen.
-// Pflichtfeld: Fehlermeldung rot unter dem Feld (AD.setFieldError, R-5.3), das Häkchen setzt den Fokus aufs erste fehlerhafte Feld.
+// Pflichtfeld: Fehlermeldung rot unter dem Feld (AD.field.setError, R-5.3), das Häkchen setzt den Fokus aufs erste fehlerhafte Feld.
 function openItemDialog(item, source) {
   const isNew = !item;
   let dirty = () => false;
@@ -279,14 +280,14 @@ function openItemDialog(item, source) {
       <div class="warn" id="titleWarn" hidden></div></div></div></form>`, { ...source, dirty: () => dirty() });
   const d = h.el, f = d.querySelector('#fTitle'), warn = d.querySelector('#titleWarn'), start = f.value;
   let touched = false;
-  const validate = () => { const t = f.value.trim() ? '' : 'Bitte einen Titel eingeben.'; AD.setFieldError([f], warn, touched ? t : ''); return !t; };
+  const validate = () => { const t = f.value.trim() ? '' : 'Bitte einen Titel eingeben.'; AD.field.setError([f], warn, touched ? t : ''); return !t; };
   f.oninput = () => { if (!f.value.trim()) touched = true; validate(); };
   f.onblur = () => { touched = true; validate(); };
   dirty = () => f.value !== start;
   d.querySelector('#dlgOk').addEventListener('click', ev => {
     if (!dirty()) { ev.preventDefault(); d.close('cancel'); return; }
     if (validate()) return;
-    ev.preventDefault(); touched = true; validate(); AD.focusFirstInvalid(d);
+    ev.preventDefault(); touched = true; validate(); AD.field.focusFirstInvalid(d);
   });
   h.on('dismiss', ({ returnValue }) => {
     if (returnValue !== 'ok' || !validate()) return render();
@@ -298,7 +299,7 @@ function openItemDialog(item, source) {
     render();
   });
 }
-// Unterpunkt: mehrzeiliges Feld (wächst mit, autoGrow über ui.js); Titel ‚Unterpunkt n‘, darunter grau der Eintrag.
+// Unterpunkt: mehrzeiliges Feld (wächst mit, AD-Bean field); Titel ‚Unterpunkt n‘, darunter grau der Eintrag.
 function openSubDialog(item, key, source) {
   const isNew = !key;
   if (isNew) key = 'u' + String(Math.max(0, ...subKeys(item).map(k => Number(k.slice(1)))) + 1).padStart(3, '0');
