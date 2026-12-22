@@ -15,7 +15,7 @@
 
 ## Gegangene Kilometer (RLB-139)
 
-Befund: `arbeit/0061 Gefundene Fehler.md` auf dem Zweig `vorarbeit-prio1`. Gleiche Prüfung, gleiche Ansichten; gegen den Stand davor in Chromium alle rot.
+Befund aus der Vorarbeit der Sitzung AppDesign 0061 (Zweig `vorarbeit-prio1`, Datei ‚0061 Gefundene Fehler‘). Gleiche Prüfung, gleiche Ansichten; gegen den Stand davor in Chromium alle rot.
 
 | Nr. | Handlung | Erwartet | vorher |
 |---|---|---|---|
