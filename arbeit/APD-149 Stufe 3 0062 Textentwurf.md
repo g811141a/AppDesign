@@ -20,7 +20,8 @@ und Datum setzt die Hauptsitzung beim Vorbereiten.
 - **Zwei Hinweise kurz nacheinander:** Der zweite wartet jetzt immer, bis der erste geschlossen ist, auch wenn dazwischen die Ebene wechselt. Bisher ersetzte er über `inform` den ersten.
   ‚Speichern fehlgeschlagen‘ stellt sich dabei nicht mehrfach an.
 - **Prüfungen:** `tests/schnittstelle.mjs` APD-136/Y-16 (Gegenprobe `oldWayBack`), `tests/presentation.mjs` APD-136/Y-17 (Gegenprobe `warten`), im Reiselogbuch `ablauf-backup-kachel` APD-136/Y-21.
-- **Selbst gefunden:** Die Gegenproben `grundregeln:sofort` und `grundregeln:abbrechen2` (`tests/pruefe.mjs`) setzten an `confirmPop` an. Sie setzen jetzt an `presentation.present` an.
+- **Selbst gefunden:** Die Gegenproben `masse:sofort` und `masse:abbrechen2` (`tests/pruefe.mjs`) setzten an `confirmPop` an, das die App nicht mehr nutzte. Sie blieben
+  grün und wiesen nichts mehr nach. Sie setzen jetzt an `presentation.present` an und werden wieder rot.
 - AD-Bean: `presentation` (alte Wege weg, Schnittstelle sonst unverändert)
 
 **APD-149 Stufe 3 Teil 2 und APD-156 – Spalten als AD-Bean `splitview`, feste Breite der Seitenleiste**
@@ -32,6 +33,13 @@ und Datum setzt die Hauptsitzung beim Vorbereiten.
 - **Prüfungen:** `tests/katalog.mjs` APD-149/S-57 und APD-149/S-58 (Gegenprobe `wischabbruch`), `tests/schnittstelle.mjs` APD-149/S-66.
 - AD-Bean: `splitview` (neu)
 
+**APD-155 – Zurückwischen vom linken Rand geht immer**
+
+- **`v5/ui.js`:** Beginnt der Finger in den 24 px am linken Rand (`NAV_EDGE`), geht es am iPhone zurück und am iPad kommt die Seitenleiste herein, auch über seitlich rollendem Inhalt. Weiter innen
+  rollt der Inhalt wie bisher (Nutzer 22.12.2026, Möglichkeit a).
+- **Prüfungen:** im Reiselogbuch `ablauf-zuletzt-geloescht` APD-155/T-1 bis APD-155/T-6, in Chromium auch mit echten Berührungen; Gegenprobe `zuletzt:edge`.
+- AD-Bean: `splitview` (Verhalten, Schnittstelle unverändert)
+
 ## CHANGELOG Reiselogbuch 3.75.0
 
 - **Seitenleiste bleibt gleich breit (AppDesign APD-156):** Öffnest du ‚Zuletzt gelöscht‘ und hat die Hauptliste einen langen Titel, wurde die Seitenleiste schmaler und der Inhalt sprang. Jetzt bleiben
@@ -39,11 +47,14 @@ und Datum setzt die Hauptsitzung beim Vorbereiten.
 - **Seitenleiste auch ohne Reiselogbuch aus- und einblenden** (AppDesign APD-149/S-50, APD-149/S-64, Prüfung `ablauf-leer`).
 - **Ergebnis des Abgleichs geht nicht mehr verloren:** Gehst du zurück, solange ein Hinweis offen ist, bleibt der wartende stehen und erscheint danach (AppDesign APD-136/Y-21, Prüfung
   `ablauf-backup-kachel`).
+- **Zurückwischen vom linken Rand (AppDesign APD-155):** In der Vorschau eines gelöschten oder gesperrten Reiselogbuchs geht Zurückwischen jetzt auch, wenn du am linken Rand beginnst (24 px). Weiter
+  innen rollt die Vorschau wie bisher.
 - **Umbau ohne sichtbare Änderung:** Kopfzeile über die AD-Bean `navigationbar`, Liste und Inhalt über die AD-Bean `splitview`. `phoneList`, `startList` und `sideOpen` sind weg, `index.html` ist
   rund 115 Zeilen kürzer. Fenster schmaler ziehen und zurück prüft jetzt `ablauf-iphone` (APD-149/S-65).
 
 **Bitte am Gerät ansehen (Usertest, neue P-Nummer):** iPhone: zurückwischen, einmal ganz und einmal abgebrochen. iPad: ‚Zuletzt gelöscht‘ öffnen und zurück, die Seitenleiste bleibt gleich breit;
 Seitenleiste mit dem Finger hereinholen und wegschieben; mit offener Liste drehen. Das Wischgefühl prüft keine Automatik.
+APD-155/T-8: iPhone, App auf dem Home-Bildschirm, mit dem Daumen vom Rand der Vorschau wischen – zurück, ohne dass die Vorschau vorher ruckt.
 
 ## Designrichtlinie allgemein
 
@@ -65,6 +76,9 @@ Seitenleiste mit dem Finger hereinholen und wegschieben; mit offener Liste drehe
 | 15.17 | „die App baut ihre Seiten danach, ihr `resize`-Handler ruft bei einem Wechsel `render()`.“ | „die AD-Bean `splitview` baut Liste und Inhalt bei einem Wechsel neu auf.“ |
 | 15.22 | „oben die Kopfzeile (`.nb` bzw. `.pnav`, mit Suchzeile)“ | „oben die Kopfzeile (AD-Bean `navigationbar`, mit Suchzeile)“ |
 | R-1.14 | „alles andere hängt daran (`AD.openMenu(…)`, `AD.createSync(…)`, …“ | „alles andere hängt daran (`AD.setHtml(…)`, `AD.createSync(…)`, …“ |
+
+**R-7.5 und 15.17 zu APD-155:** Wortlaut steht freigegeben in `arbeit/0061 Wortlaut gesammelt.md` (Zweig `vorarbeit-prio1`), hier keine Abweichung. **Zeile `splitview`** weicht davon an einer Stelle ab:
+`show(column, change, { animated })` statt `show(column, change)`, weil die App beim Start und nach dem Löschen ohne Bewegung wechselt.
 
 **15, zwei neue Zeilen der Liste** (`navigationbar` vor, `splitview` nach `scrollanchor`):
 
