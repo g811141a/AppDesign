@@ -47,6 +47,7 @@
 //        mitten im Text, ganz am Anfang vor einer leeren Zeile); Gegenprobe rollenVergessen
 //   APD-149/S-70 bis APD-149/S-74 (seit 5.19.0): AD-Bean decimal, Betrag und Kilometer – von leer getippt (S-70) · in der Mitte geändert mit Cursor (S-71, mit APD-142/T-41 bis T-50;
 //        Gegenprobe cursorEnde) · eingefügt (S-72) · ⓧ und Rückgängig (S-73) · verlassen (S-74); dazu die Breite: Zahl und ⓧ passen in das Feld
+//   APD-149/S-80 (seit 5.19.0): AD-Bean dateformatter – acht Formen für drei Tage in Berlin und New York; Gegenprobe utcTag
 //   APD-149/S-78 (seit 5.19.0): AD-Bean datepicker – Datum wählen und leeren, change je einmal, Breite wie das Datum auch bei Textgröße 33, Abstand zum Icon
 //   APD-136/Y-7 (arbeit/APD-136 0060 Testfall-Liste.md): die Liste der AD-Beans steht still (AD-Bean scrollanchor, R-8.1) – die letzte Bean geöffnet: ihre Kachel ist ganz im Bild;
 //        eine andere gewählt: die Liste bleibt stehen; iPad quer → hoch → quer (Safari-Modell festNachResize): oben dieselbe Kachel; iPhone: nach ‚Zurück‘ steht die
@@ -97,6 +98,8 @@ export const GEGENPROBEN_KATALOG = {
   aufraeumen: { was: 'APD-149/S-40: quicklook räumt nach übergangenem Drucken nicht auf', beans: ['quicklook'], ersetze: [['      h.result.then(cleanup);\n', '']],
     zeichen: /APD-149\/S-40 quicklook: [^\n]*nach der Meldung – Titel und Druckbereich wie vorher/ },
   // seit 5.19.0 (APD-149 Stufe 4)
+  utcTag: { was: 'APD-149/S-80: dateformatter liest JJJJ-MM-TT als Mitternacht in UTC', beans: ['dateformatter'], ersetze: [['const d = day ? new Date(day[1], day[2] - 1, day[3]) : new Date(date);', 'const d = new Date(date);']],
+    zeichen: /APD-149\/S-80 dateformatter America\/New_York: 2026-03-05 als JJJJ-MM-TT/ },
   cursorEnde: { was: 'APD-149/S-71: decimal setzt den Cursor nicht', beans: ['decimal'], ersetze: [['if (document.activeElement === input) input.setSelectionRange(pos, pos);', '']],
     zeichen: /APD-149\/S-71 decimal: APD-142\/T-41 / },
   rollenVergessen: { was: 'APD-149/S-83: appendLine rollt nicht zur neuen Zeile', beans: ['textview'], ersetze: [['if (d > 0) c.scrollTop += d;', '']],
@@ -667,6 +670,31 @@ async function decimalAusprobieren(t, p, { nurCursor = false } = {}) {
   await p.evaluate(() => document.activeElement?.blur());
 }
 
+// APD-149/S-80 (seit 5.19.0): AD-Bean dateformatter. [Datum, Zeitpunkt [Jahr, Monat ab 0, Tag, Stunde, Minute] am Gerät, acht Formen]
+const DATE_STYLES = ['date', 'dayMonth', 'weekday', 'full', 'time', 'dateTime', 'file', 'fileTime'];
+const DATE_TEXTS = [
+  ['2026-03-05', [2026, 2, 5, 14, 7], ['05.03.2026', '05.03.', 'Do, 05.03.', 'Donnerstag, 05.03.2026', '14:07', '05.03.2026 um 14:07', '2026.03.05', '2026.03.05 14.07']],
+  ['2028-02-29', [2028, 1, 29, 23, 59], ['29.02.2028', '29.02.', 'Di, 29.02.', 'Dienstag, 29.02.2028', '23:59', '29.02.2028 um 23:59', '2028.02.29', '2028.02.29 23.59']],
+  ['2027-01-01', [2027, 0, 1, 0, 5], ['01.01.2027', '01.01.', 'Fr, 01.01.', 'Freitag, 01.01.2027', '00:05', '01.01.2027 um 00:05', '2027.01.01', '2027.01.01 00.05']],
+];
+async function dateformatterPruefen(t, b, ansicht, url, route) {
+  for (const timezoneId of ['Europe/Berlin', 'America/New_York']) {
+    const p = await t.seite(b, ansicht, { timezoneId });
+    try {
+      if (route) await route(p);
+      await p.goto(url); await p.waitForFunction(() => window.__katalog);
+      for (const [iso, at, soll] of DATE_TEXTS) {
+        const r = await p.evaluate(([iso, at, styles]) => { const d = new Date(...at), f = AD.dateformatter.string; return { ms: styles.map(s => f(d.getTime(), s)), date: styles.map(s => f(d, s)),
+          iso: styles.map(s => f(iso, s)), zone: Intl.DateTimeFormat().resolvedOptions().timeZone }; }, [iso, at, DATE_STYLES]);
+        t.ist(`APD-149/S-80 dateformatter ${timezoneId}: ${iso} als Zeitpunkt in ms und als Date`, [r.zone, r.ms, r.date], [timezoneId, soll, soll], 'R-10.7');
+        t.ist(`APD-149/S-80 dateformatter ${timezoneId}: ${iso} als JJJJ-MM-TT bleibt derselbe Tag`, r.iso, soll.map((x, i) => i === 4 ? '00:00' : i === 5 ? `${soll[0]} um 00:00` : i === 7 ? `${soll[6]} 00.00` : x), 'R-10.7');
+      }
+      t.ist(`APD-149/S-80 dateformatter ${timezoneId}: separator, leer, ungültig`, await p.evaluate(() => { const f = AD.dateformatter.string;
+        return [f(new Date(2026, 2, 5, 14, 7), 'dateTime', { separator: ' ' }), f('', 'date'), f(null, 'date'), f('abc', 'full')]; }), ['05.03.2026 14:07', '', '', ''], 'R-10.7');
+    } finally { await p.close(); }
+  }
+}
+
 // APD-149/S-78 (seit 5.19.0): ‚Ausprobieren‘ der AD-Bean datepicker (katalog/datepicker.js: #bkDpDate)
 async function datepickerAusprobieren(t, p) {
   // Breite des Datums (gemessen mit der Schrift des Felds) gegen die Fläche links vom Icon; gap: Luft zwischen Datum und Icon
@@ -993,6 +1021,9 @@ export async function katalog(pw, { out, teil = '' } = {}) {
       }
       // seit 5.19.0 (APD-149/S-70 bis APD-149/S-74): iPad quer und iPhone hoch, mit Gegenprobe nur der Cursor
       if (kennung === 'decimal' && ['iPad quer', 'iPhone hoch'].includes(ansicht)) await decimalAusprobieren(t, p, { nurCursor: !!gp }).catch(e => t.fehler('R-5.1', `APD-149/S-70 bis APD-149/S-74 decimal: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+      // seit 5.19.0 (APD-149/S-80): einmal, eigene Seiten mit fester Zeitzone
+      if (kennung === 'dateformatter' && ansicht === 'iPad quer') await dateformatterPruefen(t, b, ansicht, url, ersetzt && (q => q.route(new RegExp(`/${V}/ui\\.js(\\?.*)?$`), r => r.fulfill({ body: ersetzt, contentType: 'text/javascript' }))))
+        .catch(e => t.fehler('R-10.7', `APD-149/S-80 dateformatter: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
       // seit 5.19.0 (APD-149/S-78): iPad quer und iPhone hoch
       if (kennung === 'datepicker' && ['iPad quer', 'iPhone hoch'].includes(ansicht)) await datepickerAusprobieren(t, p).catch(e => t.fehler('R-5.1', `APD-149/S-78 datepicker: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
       // seit 5.17.0 (APD-149/S-35 bis APD-149/S-43): iPad quer und iPhone hoch, iPhone quer nur APD-149/S-36

@@ -835,6 +835,42 @@ function createDatepicker(element, { value = '', minimumDate = '', maximumDate =
   return bean;
 }
 
+/* ---------- AD-Bean dateformatter: Datum und Uhrzeit als Text (seit 5.19.0, APD-149 Stufe 4, R-10.7, R-1.13) ---------- */
+
+// Alle Datumstexte von App und AppDesign, in der Zeitzone des Geräts. Bis 5.18.0 an fünf Stellen in ui.js und in fünf Funktionen im Reiselogbuch.
+// Mit Tagen rechnen (nächster Tag, Zahl der Tage) bleibt Sache der App. Namen nach Vorbild (Zusammenarbeit 1): Foundation DateFormatter.
+// Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
+//   AD.dateformatter.string(date, style, { separator ' um ' }) – date: JJJJ-MM-TT, Zeitpunkt in ms oder Date; ohne gültiges Datum ''. separator: zwischen Datum und
+//     Uhrzeit bei dateTime
+//   style: date 05.03.2026 · dayMonth 05.03. · weekday Do, 05.03. · full Donnerstag, 05.03.2026 · time 14:07 · dateTime 05.03.2026 um 14:07 ·
+//     file 2026.03.05 · fileTime 2026.03.05 14.07 (Dateinamen, R-1.6)
+function createDateformatter() {
+  const WEEKDAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+  const two = n => String(n).padStart(2, '0');
+  const STYLES = {
+    date: d => `${STYLES.dayMonth(d)}${d.getFullYear()}`,
+    dayMonth: d => `${two(d.getDate())}.${two(d.getMonth() + 1)}.`,
+    weekday: d => `${WEEKDAYS[d.getDay()].slice(0, 2)}, ${STYLES.dayMonth(d)}`,
+    full: d => `${WEEKDAYS[d.getDay()]}, ${STYLES.date(d)}`,
+    time: d => `${two(d.getHours())}:${two(d.getMinutes())}`,
+    dateTime: (d, separator) => `${STYLES.date(d)}${separator}${STYLES.time(d)}`,
+    file: d => `${d.getFullYear()}.${two(d.getMonth() + 1)}.${two(d.getDate())}`,
+    fileTime: d => `${STYLES.file(d)} ${two(d.getHours())}.${two(d.getMinutes())}`,
+  };
+  document.documentElement.dataset.adBean = 'dateformatter';
+  return {
+    string(date, style = 'date', { separator = ' um ' } = {}) {
+      if (!Object.hasOwn(STYLES, style)) { console.error(`dateformatter: style ‚${style}‘ gibt es nicht`); return ''; }
+      if (date == null || date === '') return '';
+      // JJJJ-MM-TT ist ein Tag am Gerät: new Date('2026-03-05') wäre Mitternacht in UTC, westlich davon also der Vortag
+      const day = typeof date === 'string' && date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      const d = day ? new Date(day[1], day[2] - 1, day[3]) : new Date(date);
+      return Number.isNaN(d.getTime()) ? '' : STYLES[style](d, separator);
+    },
+  };
+}
+const dateformatter = createDateformatter();
+
 /* ---------- Bedienungshilfen (seit 4.35.0, APD-43 Teil 1: R-1.8 VoiceOver, R-4.7 Hardware-Tastatur, R-5.3, R-3.4) ---------- */
 
 /* ---------- AD-Bean liveregion: Ansage (seit 5.12.0, APD-135/B-3.3 Schritt 3, R-1.8, R-1.13) ---------- */
@@ -1830,8 +1866,7 @@ const backupLastText = ms => ms ? `Letztes Backup erstellt am ${whenText(ms)}` :
 const backupToday = ms => Boolean(ms) && new Date(ms).toDateString() === new Date().toDateString();
 // Backup-Datei: ‚Ω Backup <App> JJJJ.MM.TT hh.mm.json‘, mit Zeitpunkt und Gerät (für den Abgleich, R-9.2).
 function backupFileOf(app, data) {
-  const n = new Date(), two = x => String(x).padStart(2, '0');
-  return { name: `Ω Backup ${app} ${n.getFullYear()}.${two(n.getMonth() + 1)}.${two(n.getDate())} ${two(n.getHours())}.${two(n.getMinutes())}.json`, type: 'json',
+  return { name: `Ω Backup ${app} ${dateformatter.string(Date.now(), 'fileTime')}.json`, type: 'json',
     content: JSON.stringify({ ...data, savedAt: Date.now(), savedOn: deviceName() }, null, 2) };
 }
 // Fuß der Seitenleiste bzw. Startliste. Seit 4.34.0 (R-9.1, APD-74): die gelbe Backup-Kachel steht nur, solange heute auf diesem
@@ -1946,10 +1981,7 @@ async function readBackup(file, list) {
 /* ---------- Abgleich zwischen Geräten (R-9.2 bis R-9.4, seit 4.10.0) ---------- */
 
 // Zeitpunkt als ‚12.10.2026 um 13:55‘.
-function whenText(ms) {
-  const d = new Date(ms), two = n => String(n).padStart(2, '0');
-  return `${two(d.getDate())}.${two(d.getMonth() + 1)}.${d.getFullYear()} um ${two(d.getHours())}:${two(d.getMinutes())}`;
-}
+const whenText = ms => dateformatter.string(ms, 'dateTime');
 
 // ‚Zuletzt gelöscht‘ (seit 5.0.0, APD-152): Restzeit in ganzen Kalendertagen (auch über die Zeitumstellung) – am Tag des Löschens `days`, danach je
 // Tag einer weniger, bei 0 endgültig weg; recentlyDeletedDays: Frist je Feld aus der AD-Bean recentlydeleted (für den Hinweis im Abgleichbericht).
@@ -2131,10 +2163,8 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
   // das Ergebnis in einem Satz; gibt es etwas zu berichten, öffnet die Schaltfläche ‚Abgleichbericht anzeigen‘ den Bericht –
   // eine Vorschau wie die Ausgabe der App (weiß, Tabellen mit grauem Kopf, teilbar als HTML). Ohne jede Änderung bleibt es bei
   // ‚Alles war schon auf dem gleichen Stand.‘ ohne Schaltfläche. here: dieses Gerät; savedOn: Gerät des Backups.
-  const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
-  const two = n => String(n).padStart(2, '0');
   const keyText = key => subLabel ? subLabel(key) : /^\d{4}-\d{2}-\d{2}$/.test(key)
-    ? (([y, m, d]) => `${WD[new Date(y, m - 1, d).getDay()]}, ${d}.${m}.${y}`)(key.split('-')) : key;
+    ? dateformatter.string(key, 'weekday') + key.slice(0, 4) : key;
   const valueText = (v, k) => !filled(v) ? '–' : values[k] ? String(values[k](v)) : typeof v === 'boolean' ? (v ? 'ja' : 'nein') : Array.isArray(v) ? v.join(', ') : String(v);
   const anything = st => st.updated.length + st.added.length + st.removed.length > 0;
   const worthReport = st => anything(st) || (st.newer || []).length + st.keptDeleted.length + st.keptChanged.length + (st.keptProtected || []).length > 0;
@@ -2161,7 +2191,7 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
     .sync-report .new { color: #0a5bd3; font-weight: 600; } .sync-report .del { color: #c0362c; font-weight: 600; }
     .sync-report .old { color: #555; }
     .sync-report p { margin: 8px 0; }`;
-  const atText = at => at ? (d => `${two(d.getDate())}.${two(d.getMonth() + 1)}.${d.getFullYear()} ${two(d.getHours())}:${two(d.getMinutes())}`)(new Date(at)) : '–';
+  const atText = at => at ? dateformatter.string(at, 'dateTime', { separator: ' ' }) : '–';
   // Eine Gruppe je Eintrag; je Feld eine Zeile; Eintrag und Tag über ihre Zeilen zusammengefasst (rowspan).
   // Je Reiselogbuch (allgemein: Eintrag) eine Tabellenzeile: sein Name ist in der ersten Spalte über alle seine Feldzeilen
   // zusammengefasst, Tag, Gerät und Zeitpunkt je Tag. Zusammengefasste Zellen in der ersten Spalte gelten als eine
@@ -2227,7 +2257,7 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
       ${notes.length ? `<h2>Hinweise</h2>${notes.map(n => `<p>ℹ️ ${n}</p>`).join('')}` : ''}
       <div class="created">Erstellt mit ${esc(app)} am ${whenText(now)}</div></div>`;
   }
-  const reportName = (now = Date.now()) => (d => `Abgleichbericht ${app} ${d.getFullYear()}.${two(d.getMonth() + 1)}.${two(d.getDate())} ${two(d.getHours())}.${two(d.getMinutes())}`)(new Date(now));
+  const reportName = (now = Date.now()) => `Abgleichbericht ${app} ${dateformatter.string(now, 'fileTime')}`;
   // Bericht als Vorschau (wie die Ausgabe der App, immer hell) – seit 5.17.0 (APD-149 Stufe 2) über die AD-Bean quicklook mit eigenen Befehlen (report.…): Fenster,
   // PDF, Teilen und Meldung wie bei der Ausgabe; das PDF ist hoch (Designrichtlinie 10). Angelegt beim ersten Bericht, danach dasselbe Exemplar.
   let reportItem = null, reportQuicklook = null;
@@ -2678,7 +2708,6 @@ function createRecentlydeleted(root, { data, list, field = 'recentlyDeleted', da
   // Restzeit in ganzen Kalendertagen (auch über die Zeitumstellung): am Tag des Löschens `days`, danach je Tag einer weniger, bei 0 endgültig weg
   const left = at => recentlyDeletedLeft(at, days);
   recentlyDeletedDays.set(field, days);   // APD-152: Frist für den Hinweis im Abgleichbericht (createSync)
-  const dateText = at => { const d = new Date(at); return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`; };
   const countText = n => `${n} ${n === 1 ? nouns[0] : nouns[1]}`;
   const leftText = n => n === 1 ? 'noch 1 Tag' : `noch ${n} Tage`;
   const inDays = n => n === 1 ? 'in 1 Tag' : `in ${n} Tagen`;
@@ -2732,12 +2761,12 @@ function createRecentlydeleted(root, { data, list, field = 'recentlyDeleted', da
       const items = sorted();
       return `<div class="side-head"><button type="button" class="round ad-recentlydeleted-back" aria-label="${esc(nouns[1])}">${ic('chevron-left')}</button>
       <div class="ttl"><h2>Zuletzt gelöscht</h2><small>${countText(items.length)}</small></div>${end}</div>
-    <div class="side-list"><p class="ad-recentlydeleted-note">Gelöschte ${esc(nouns[1])} bleiben hier ${days} Tage. Danach werden sie endgültig gelöscht.</p>${items.map(x => `<button type="button" class="side-row${x.id === current ? ' current' : ''}" data-id="${esc(x.id)}"><span class="t"><b>${esc(label(x.item))}</b>${detail(x.item) ? `<small>${detail(x.item)}</small>` : ''}<small class="chg ad-recentlydeleted-left">Gelöscht am ${dateText(x.at)} · ${leftText(left(x.at))}</small></span>${ic('chevron-right')}</button>`).join('')}</div>`;
+    <div class="side-list"><p class="ad-recentlydeleted-note">Gelöschte ${esc(nouns[1])} bleiben hier ${days} Tage. Danach werden sie endgültig gelöscht.</p>${items.map(x => `<button type="button" class="side-row${x.id === current ? ' current' : ''}" data-id="${esc(x.id)}"><span class="t"><b>${esc(label(x.item))}</b>${detail(x.item) ? `<small>${detail(x.item)}</small>` : ''}<small class="chg ad-recentlydeleted-left">Gelöscht am ${dateformatter.string(x.at, 'date')} · ${leftText(left(x.at))}</small></span>${ic('chevron-right')}</button>`).join('')}</div>`;
     },
     noticeHtml(id) {
       const x = find(id); if (!x) return '';
       return `<div class="ad-recentlydeleted-notice" role="status"><span class="ad-recentlydeleted-noticeicon">${ic('trash')}</span>
-        <span class="ad-recentlydeleted-text"><b>${esc(nouns[2])} ist gelöscht.</b><br>Gelöscht am ${dateText(x.at)} – wird ${inDays(Math.max(1, left(x.at)))} endgültig gelöscht.</span>
+        <span class="ad-recentlydeleted-text"><b>${esc(nouns[2])} ist gelöscht.</b><br>Gelöscht am ${dateformatter.string(x.at, 'date')} – wird ${inDays(Math.max(1, left(x.at)))} endgültig gelöscht.</span>
         <button type="button" class="ad-recentlydeleted-restore" data-restore="${esc(id)}">${ic('rotate-ccw')}Wiederherstellen</button></div>`;
     },
     // Einträge für Kontextmenü und Wischen (wie bei openMenu, mit shortTitle; act bekommt { sourceView } von swipeactions)
@@ -5537,6 +5566,7 @@ return Object.seal({
   get createApplication() { return createApplication; }, set createApplication(v) { createApplication = v; },
   get createBackup() { return createBackup; }, set createBackup(v) { createBackup = v; },
   get createCommands() { return createCommands; }, set createCommands(v) { createCommands = v; },
+  get dateformatter() { return dateformatter; },
   get createDatepicker() { return createDatepicker; }, set createDatepicker(v) { createDatepicker = v; },
   get createDecimal() { return createDecimal; }, set createDecimal(v) { createDecimal = v; },
   get createField() { return createField; }, set createField(v) { createField = v; },

@@ -27,6 +27,7 @@
   "createSwipeactions",
   "createSync",
   "createTextview",
+  "dateformatter",
   "dlg",
   "dlgDirty",
   "dlgHead",

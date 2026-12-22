@@ -216,6 +216,16 @@ export function keinGlobalesDb(uiSrc) {
   return f.map(t => `R-1.13 APD-142/T-36 ui.js: ${t}`);
 }
 
+// APD-149/S-82 (seit 5.19.0): Datumstexte nur aus der AD-Bean dateformatter, Zahlen- und Datumsfelder nur aus decimal und datepicker – kein zweistelliges Auffüllen
+// (padStart(2 …) außerhalb der Bean und der Messung (ihr Dateiname folgt R-1.6) und keine der alten Funktionen des Reiselogbuchs
+export const FORMAT_ALT = ['bindMoney', 'fitMoney', 'fitDate', 'dateBox', 'fullDate', 'shortDate', 'dayLabel', 'longDayLabel', 'nowStamp'];
+export function formatNurBean(name, src) {
+  const code = ohneKommentare(src).replace(/function createDateformatter\([\s\S]*?\n\}\n/, '').replace(/const messName = [\s\S]*?\.txt`;/, '').split('\n').filter(z => !/\bmeasurement\.an\b/.test(z)).join('\n');
+  const alt = FORMAT_ALT.filter(n => new RegExp(`\\b${n}\\b`).test(code)), n = (code.match(/\.padStart\(\s*2\b/g) || []).length;
+  return [...alt.length ? [`R-1.13 APD-149/S-82 ${name}: ${alt.join(', ')} – seit 5.19.0 die AD-Beans decimal, datepicker und dateformatter`] : [],
+    ...n ? [`R-1.13 APD-149/S-82 ${name}: ${n}× padStart(2 …) – Datum und Uhrzeit schreibt seit 5.19.0 die AD-Bean dateformatter`] : []];
+}
+
 // APD-135/T-14 (seit 5.12.1): die deutschen CSS-Klassen der AD-Beans highlight, longpress und liveregion bis 5.11.0, alt → neu (APD-135/B-3.3 Schritt 3,
 // arbeit/APD-135 0041 B-3.3 Schritt 3 Wortlaut Beans.md); .hoch und .weg (an .schwebt) sind zu allgemein und fehlen hier
 export const ALTE_KLASSEN = { beruehrt: 'highlighted', 'beruehrt-aus': 'highlight-fade', tippziel: 'tap-target', hebt: 'lifted', schwebt: 'lift-layer', ansage: 'live-region',
@@ -381,6 +391,7 @@ export async function checkSchnittstelle(appDir, {
   fehler.push(...alteImText('ui.js', uiSrc));
   fehler.push(...eineDrehErkennung(uiSrc));   // APD-142/T-11 (seit 5.10.0)
   fehler.push(...keinGlobalesDb(uiSrc));       // APD-142/T-36 (seit 5.11.0)
+  fehler.push(...formatNurBean('ui.js', uiSrc));   // APD-149/S-82 (seit 5.19.0)
   fehler.push(...alteKlassen('ui.js', uiSrc), ...alteKlassen('design.css', lies(path.join(path.dirname(ui), 'design.css'))));   // APD-135/T-14 (seit 5.12.1)
   fehler.push(...keinDataTheme('ui.js', uiSrc), ...keinDataTheme('design.css', lies(path.join(path.dirname(ui), 'design.css'))));   // APD-135/T-45 (seit 5.13.0)
   // APD-145/T-6: Namen englisch
@@ -416,7 +427,7 @@ export async function checkSchnittstelle(appDir, {
     const teile = seitenCode(src), eigene = new Set(teile.flatMap(t => deklarationen(t.code).map(d => d.name)));
     return [...nutzer(name, teile, { erlaubt, uiN, eigene, nurPruef, tc, app: true }), ...alteImText(name, src)];
   };
-  fehler.push(...seite(htmlSrc, path.basename(html), 'APD-145/T-3'), ...sucheNurBean(path.basename(html), htmlSrc), ...scrollanchorNurBean(path.basename(html), htmlSrc),
+  fehler.push(...seite(htmlSrc, path.basename(html), 'APD-145/T-3'), ...sucheNurBean(path.basename(html), htmlSrc), ...formatNurBean(path.basename(html), htmlSrc), ...scrollanchorNurBean(path.basename(html), htmlSrc),
     ...backupNurBean(path.basename(html), htmlSrc), ...alteKlassen(path.basename(html), htmlSrc), ...keinDataTheme(path.basename(html), htmlSrc));
   // seit 5.5.0 (APD-142/S-7): sw.js nutzt nur AD.createServiceWorker – die AD-Bean serviceworker aus serviceworker.js derselben Fassung (im Service Worker gibt es ui.js nicht)
   const swSrc = lies(sw), swBean = lies(path.join(basis, 'serviceworker.js'));
@@ -428,7 +439,7 @@ export async function checkSchnittstelle(appDir, {
     let v = fs.readFileSync(vorlage, 'utf8');
     if (gp === 'oldWayTemplate') v = v.replace(/<\/script>(?![\s\S]*<\/script>)/, 'AD.openMenu(document.body, []);\n</script>');   // APD-136/Y-9
     fehler.push(...onlyPresentation('vorlage/index.html', seitenCode(v), { names: OLD_WAYS_TEMPLATE, tc: 'APD-136/Y-1' }));
-    fehler.push(...seite(v, 'vorlage/index.html', 'APD-145/T-4'), ...sucheNurBean('vorlage/index.html', v), ...scrollanchorNurBean('vorlage/index.html', v),
+    fehler.push(...seite(v, 'vorlage/index.html', 'APD-145/T-4'), ...sucheNurBean('vorlage/index.html', v), ...formatNurBean('vorlage/index.html', v), ...scrollanchorNurBean('vorlage/index.html', v),
       ...backupNurBean('vorlage/index.html', v), ...alteKlassen('vorlage/index.html', v), ...keinDataTheme('vorlage/index.html', v));
     // Gegenprobe (APD-135/E-1): dieselbe Prüfung muss einen inneren Namen in der Vorlage finden
     const kopie = v.replace(/(<script(?![^>]*\bsrc=)[^>]*>)/, '$1pageStorage();');
