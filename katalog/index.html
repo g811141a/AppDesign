@@ -196,8 +196,9 @@ const sideToggleHtml = () => sideOpen && !AD.isPhone() ? '' : `<button type="but
 function toggleSide() { if (sideFest()) return AD.navSidebar(!sideOpen); AD.keepPlace(() => { sideOpen = !sideOpen; render(); }); }
 const bindSideToggle = root => root.querySelectorAll('[data-side-toggle]').forEach(x => x.onclick = toggleSide);
 
-// Mehr-Menü der Seitenleiste als Befehlsmenü (AD-Bean commands): Darstellung und die graue Versionszeile, beides fertige Einträge
-const commands = AD.createCommands().menu('side.more', [[{ items: () => [AD.appearance.menuItem(), 'line', { note: `${APP_NAME} · AppDesign ${AD.AD_VERSION} (v5, neueste Fassung)` }] }]], { label: 'Mehr', icon: 'ellipsis' });
+// Mehr-Menü der Seitenleiste als Befehlsmenü (AD-Bean commands): Darstellung und die graue Versionszeile, beides fertige Einträge. Eigene Kennung: der Stapel sucht die
+// Quelle über data-command im ganzen Dokument, und die Vorführung der Bean presentation hat selbst ein Menü side.more
+const commands = AD.createCommands().menu('catalog.more', [[{ items: () => [AD.appearance.menuItem(), 'line', { note: `${APP_NAME} · AppDesign ${AD.AD_VERSION} (v5, neueste Fassung)` }] }]], { label: 'Mehr', icon: 'ellipsis' });
 let sideToolbarOff = null;
 // Lage der Liste (AD-Bean scrollanchor, 15.4, R-8.1): nach jedem Aufbau restore() – sie steht, wo sie stand, die gewählte Bean ganz im Bild (die Kacheln tragen data-id)
 const listAnchor = AD.createScrollanchor('#side .side-list');
@@ -224,7 +225,7 @@ function renderSide() {
          <span class="t"><b>${AD.esc(b.name)}</b><small><code>${b.id}</code> · ${b.draft ? 'Entwurf' : `seit ${b.since}`}</small></span>${AD.ic('chevron-right')}</button>`).join('')}`).join('')}</div>
     ${AD.backupTileHtml(0, true)}`);   // Fuß der Seitenleiste mit der Offline-Zeile (R-1.5); der Katalog hat nichts zu sichern
   sideToolbarOff?.();
-  sideToolbarOff = commands.toolbar(side.querySelector('.bk-werkzeug'), [{ command: 'side.more', id: 'sideMore', align: 'left' }], { label: 'AD-Beans' });
+  sideToolbarOff = commands.toolbar(side.querySelector('.bk-werkzeug'), [{ command: 'catalog.more', id: 'sideMore', align: 'left' }], { label: 'AD-Beans' });
   const hide = side.querySelector('#sideHide'); if (hide) hide.onclick = toggleSide;
   side.querySelectorAll('[data-bean]').forEach(x => x.onclick = () => AD.navPush(() => showBean(x.dataset.bean)));
   document.documentElement.style.setProperty('--side-w', side.offsetWidth + 'px');

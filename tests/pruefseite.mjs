@@ -122,6 +122,9 @@ menue: {
   menueWaechstNicht: fall('Menü', 'Menü wächst nicht aus seiner Schaltfläche (erscheint ohne Bewegung)',
     // seit 5.14.0 (APD-149/J-10): die Stelle im Stapel (AD-Bean presentation) – openMenu legt sein Menü dort ab
     [["if (a && h.kind === 'menu') { placeAt(h.el, a, h.align); wachsen(h.el, a); }", "if (a && h.kind === 'menu') { placeAt(h.el, a, h.align); }"]], /R-4\.13 APD-62\/M-[17] Menü #/),
+  // APD-136/Y-10: commands.toolbar nennt dem Stapel die Kapsel statt der Schaltfläche – Mehr der Vorlage (kommt aus commands.toolbar) bleibt bei offenem Menü ungetönt
+  toolbarQuelle: fall('Mehr-Schaltfläche', 'commands.toolbar hebt die Schaltfläche des offenen Menüs nicht hervor',
+    [["p.present('menu', id, { command: id, commands: bean,", "p.present('menu', id, { command: id, sourceItem: element, commands: bean,"]], /APD-136\/S-6 offenes Menü: Mehr-Schaltfläche in heldItems und blau/),
   // seit 4.67.0 (APD-143, Gegenprobe zu L-1 und L-2): das alte Rollen – die Liste rückt, damit das Menü unter der Kachel Platz hat
   listeRueckt: fall('Kontextmenü', 'die Liste rückt für das Menü unter der Kachel (bis 4.66.0), statt es darüber zu stellen',
     // seit 5.0.0 (APD-153): die Stelle mit ‚sichtbar &&‘ (seit 4.68.0) – vorher fand die Gegenprobe ihre Stelle nicht; ohne den Weg ‚rechtsbündig auf der
@@ -757,13 +760,20 @@ export async function ablaufGrossanzeige(t, b) {
         await finger(p, '#mainMore', [['warte', 700]], { fangen: false }); await p.waitForTimeout(300);
         t.ist('L-8 Loslassen über ‚Mehr‘ öffnet das Menü', await p.locator('.menu').count(), 1, 'R-2.6');
         t.wahr('L-8 nach dem Loslassen ist die Großanzeige zu', !await p.locator('.grossanzeige').count(), 'R-2.6');
-        // offenes Menü: die Schaltflächen darunter sind verdeckt – langes Drücken dort zeigt keine Anzeige
-        const r = await p.evaluate(async () => {
-          const k = document.querySelector('#shareBtn').getBoundingClientRect(), x = k.left + k.width / 2, y = k.top + k.height / 2, z = document.elementFromPoint(x, y);
+        // offenes Menü: die Schaltflächen unter der Sperrschicht sind verdeckt – langes Drücken dort zeigt keine Anzeige. APD-136/Y-3: Mehr kommt aus
+        // commands.toolbar, ‚Ausgabe‘ in derselben Kopfzeile ist deshalb frei (Durchlass R-1.4) – der verdeckte Fall steht an ‚Ans Ende‘, der freie zusätzlich
+        const lang = sel => p.evaluate(async sel => {
+          const e = document.querySelector(sel), k = e.getBoundingClientRect(), x = k.left + k.width / 2, y = k.top + k.height / 2, z = document.elementFromPoint(x, y);
           const ev = typ => z.dispatchEvent(new PointerEvent(typ, { pointerId: 9, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, button: 0, buttons: typ === 'pointerup' ? 0 : 1, bubbles: true, cancelable: true }));
-          ev('pointerdown'); await new Promise(r => setTimeout(r, 700)); const g = !!document.querySelector('.grossanzeige'); ev('pointerup'); return g;
-        });
-        t.wahr('bei offenem Menü zeigt langes Drücken auf die verdeckte Schaltfläche ‚Ausgabe‘ keine Großanzeige', !r, 'R-2.6');
+          ev('pointerdown'); await new Promise(r => setTimeout(r, 700)); const gross = document.querySelector('.grossanzeige')?.textContent.trim() ?? null; ev('pointerup');
+          return { frei: e.contains(z), gross };
+        }, sel);
+        const frei = await lang('#shareBtn'); await p.waitForTimeout(450);
+        t.ist('bei offenem Menü ist ‚Ausgabe‘ in derselben Kopfzeile frei (R-1.4) – langes Drücken zeigt ihre Großanzeige', frei, { frei: true, gross: 'Ausgabe' }, 'R-2.6');
+        t.ist('Loslassen darüber schließt ‚Mehr‘ und öffnet das Ausgabe-Menü', await p.evaluate(() => [document.querySelectorAll('.menu:not(.zu-geist)').length,
+          document.querySelector('#shareBtn').getAttribute('aria-expanded'), document.querySelector('#mainMore').getAttribute('aria-expanded')]), [1, 'true', 'false'], 'R-2.6');
+        t.wahr('‚Ans Ende‘ ist sichtbar (sonst prüft der verdeckte Fall nichts)', await sichtbar(p, '#toEnd'), 'R-2.6');
+        t.ist('bei offenem Menü zeigt langes Drücken auf die verdeckte Schaltfläche ‚Ans Ende‘ keine Großanzeige', await lang('#toEnd'), { frei: false, gross: null }, 'R-2.6');
         // das Loslassen auf der Sperrschicht schließt das Menü schon (APD-118) – Esc nur, wenn noch eins offen ist
         if (await p.locator('.menu').count()) await p.keyboard.press('Escape');
         await p.waitForTimeout(300);

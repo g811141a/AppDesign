@@ -436,9 +436,9 @@ async function menusAusprobieren(t, p, kennung) {
     E('Kontextmenü', await p.locator('.menu .mi').evaluateAll(l => l.map(e => e.textContent.trim())), ['Einstellungen', '‚Erster Eintrag: Rom, Florenz, Siena und Lucca‘ löschen'], 'R-4.2');
     await choose('löschen');
     E('Löschen fragt mit einer Sprechblase an der Kachel', { text: await p.evaluate(() => (document.querySelector('.pop')?.textContent || '').includes('löschen? (nur Vorführung')),
-      buttons: await p.locator('.pop .tile button').allTextContents(), ...await isTinted(p, row) }, { text: true, buttons: ['Löschen', 'Abbrechen'], on: true, held: 1 }, 'R-4.12');
-    await choose('Abbrechen', '.pop .tile button'); await closed(row, '‚Löschen‘ abgebrochen');
-    await open(row, 'long'); await choose('löschen'); await p.locator('.pop .tile button').first().click(); await p.waitForTimeout(350);
+      buttons: await p.locator('.pop button').allTextContents(), ...await isTinted(p, row) }, { text: true, buttons: ['Löschen', 'Abbrechen'], on: true, held: 1 }, 'R-4.12');
+    await choose('Abbrechen', '.pop button'); await closed(row, '‚Löschen‘ abgebrochen');
+    await open(row, 'long'); await choose('löschen'); await choose('Löschen', '.pop button');
     await closed(row, 'Aktion ‚Löschen‘ bestätigt');
   }
   if (kennung === 'recentlydeleted') {
