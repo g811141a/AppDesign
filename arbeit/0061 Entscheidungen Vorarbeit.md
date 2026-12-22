@@ -69,3 +69,13 @@ Vier volle Prüfläufe zu je rund zwei Stunden, dazu 5.16.1, die gerade läuft: 
 - **Qualität:** jede App bekommt Kopfzeile, Spalten, Felder und Rollen aus einer geprüften Stelle. Größere Versionen erschweren die Fehlersuche.
 - **Token:** drei Sitzungen mehr, danach rund 315 Zeilen weniger im Reiselogbuch.
 - **Zeit:** vier statt acht volle Prüfläufe.
+
+## 7. Entscheidungen zum Aussehen (Nutzer 22.12.2026, Sitzung AppDesign 0061, im Chat: ‚Ja, bei allen drei die rechten Bilder‘)
+
+Vorgelegt als Bilder vorher (b) und nachher (a), alle drei a):
+
+- **A, Hinweis ‚gesperrt‘ bei großer Schrift (5.19.0):** rollt ab AX1 mit. Commit 3191f13 bleibt.
+- **B, Hinweis ‚gelöscht‘ (5.19.0):** sieht aus wie ‚gesperrt‘ (Symbol 26 px, ‚Wiederherstellen‘ bündig unter dem Text). Commits a03e7f0, ae82f66 und 9b66183 bleiben.
+- **C, Vorschau gesperrter und gelöschter Reiselogbücher am iPad hoch neben der Seitenleiste (5.18.0):** Tabelle 960 px breit, seitlich wischen wie am iPhone (APD-149/S-67).
+
+**Noch nicht freigegeben:** der Satz zu A für Designrichtlinie 7 (Zusammenarbeit 0 Nr. 29), Wortlaut dem Nutzer am 22.12.2026 vorgelegt.
