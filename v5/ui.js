@@ -12,7 +12,7 @@
 //
 // Inhalt: Icons (ic) · esc · Beträge (money, formatEuro) · autoGrow · Langes Drücken (AD-Bean longpress, seit 5.12.0) · Darstellung
 // (AD-Bean appearance mit Glas, seit 5.13.0) · Menüs (openMenu mit Untermenü) · Sprechblase (confirmPop) · gekürzter Titel (Sprechblase, seit 4.47.0) ·
-// hervorgehobene Quelle (AD-Bean sourcehighlight, seit 4.67.0) · Stapel und Befehle (AD-Beans presentation und commands, seit 5.0.0) · Meldung (inform) · Hinweis-Kasten (AD-Bean notice, seit 4.70.0) · Suchfeld (AD-Bean searchfield, seit 5.6.0) · App: Versionsprüfung und Start (AD-Bean application, seit 5.4.0) · Fenster (openDialog, dlgHead) ·
+// hervorgehobene Quelle (AD-Bean sourcehighlight, seit 4.67.0) · Stapel und Befehle (AD-Beans presentation und commands, seit 5.0.0) · Meldung (inform) · Hinweis-Kasten (AD-Bean notice, seit 4.70.0) · Suchfeld (AD-Bean searchfield, seit 5.6.0) · Kopfzeile (AD-Bean navigationbar, seit 5.18.0) · App: Versionsprüfung und Start (AD-Bean application, seit 5.4.0) · Fenster (openDialog, dlgHead) ·
 // Speicher und Backup (AD-Beans storage und backup, seit 5.11.0) ·
 // Berühren (R-3.6) und Großanzeige (R-2.6, seit 4.48.0) · Auswahl-Kapsel und Wischzeile (AD-Bean segmentedcontrol, seit 5.13.0) · Tastatur/sichtbarer Bereich (placeDialogs) · iPhone (isPhone, applyLayout) ·
 // Messmodus (measureMenuItems, seit 4.26.0) · Schnellroll-Griff (seit 4.30.0) · Navigation und Gesten (navRegister, navPush,
@@ -583,13 +583,13 @@ function fokusNachFenster(sel, vorher) {
   const k = (sel && document.querySelector(sel)) || wiederFinden(vorher);
   if (k && focus(k)) return;
   if (dlg.open) focus(dlg.querySelector('.dlg-head h3') || dlg);
-  else focus(document.querySelector('#app .pnav, #app .nb, .pnav, .nb'));
+  else focus(document.querySelector('#app .ad-navigationbar, .ad-navigationbar'));
 }
 function fokusZurueck(anchor, host) {
   const a = anchor && liveAnchor(anchor);
   if (a && focus(a)) return;
   if (host?.matches?.('dialog[open]')) focus(host.querySelector('.dlg-head h3') || host);
-  else focus(document.querySelector('#app .pnav, #app .nb, .pnav, .nb'));
+  else focus(document.querySelector('#app .ad-navigationbar, .ad-navigationbar'));
 }
 // R-1.4 (V7): bei offenem Menü und offener Sprechblase ist alles außerhalb für VoiceOver und Tastatur gesperrt (inert) – die übrigen
 // Teile des Fensters bzw. der Seite; frei bleiben genau die übergebenen Teile und alles, was danach dazukommt (Untermenü).
@@ -684,8 +684,8 @@ const appearance = createAppearance(document.documentElement);
 
 /* ---------- Rahmen und Rollbereich (seit 4.27.0, APD-28, R-2.1) ---------- */
 
-// Die Seite rollt nie, nur der Inhalt. Die App baut #app als Rahmen aus festen Zeilen: oben die Kopfzeile (.nb bzw. .pnav, mit
-// Suchzeile), darunter der Rollbereich <div class="rolle" id="rolle">…Inhalt…</div>. Der Rahmen ist so hoch wie der sichtbare
+// Die Seite rollt nie, nur der Inhalt. Die App baut #app als Rahmen aus festen Zeilen: oben die Kopfzeile (AD-Bean navigationbar,
+// mit Suchzeile), darunter der Rollbereich <div class="rolle" id="rolle">…Inhalt…</div>. Der Rahmen ist so hoch wie der sichtbare
 // Bereich (--vv-h, Variante B1) und endet über der Tastatur. Weil das Fenster nicht rollt, hat Safari beim Tippen nichts zu
 // verschieben (APD-27: jedes Rollen des Fensters bei offener Tastatur verschob den sichtbaren Bereich, der Ausgleich kam 2 Bilder
 // zu spät; Muster APD-28 und Versuch APD-28/M-1 am iPhone: 0 px). Alle Bausteine (Leiste, R-3.2, R-7.3, R-7.4, R-8.1, Messmodus) rollen
@@ -1087,7 +1087,7 @@ let popNr = 0;
 // Schrift wie der Titel, umgebrochen, ganz auf dem Bildschirm (R-4.5). Sie bleibt, bis man irgendwo tippt (dieser Tipp schließt nur sie),
 // rollt, Esc drückt oder dreht. Ein ganz sichtbarer Titel und kurzes Antippen zeigen nichts. Apple zeigt hier die Großanzeige in der
 // Mitte (Abweichung, Designrichtlinie 16). Für VoiceOver trägt der Titel selbst den ganzen Text (R-1.8) – die Blase ist nur zu sehen.
-const TITEL_SEL = '.dlg-head h3, .nb-title, .pnav-title';
+const TITEL_SEL = '.dlg-head h3, .ad-navigationbar-title';
 const titelGekuerzt = t => t.scrollWidth > t.clientWidth + 1 && +getComputedStyle(t).opacity > 0.5;
 let titelDruck = null, titelBlase = null, titelKlickWeg = 0;
 function titelDruckEnde() { if (titelDruck) { clearTimeout(titelDruck.timer); titelDruck = null; } }
@@ -1150,7 +1150,7 @@ addEventListener('scroll', () => { titelDruckEnde(); titelBlaseZu(); }, { captur
 // das in der Home-Bildschirm-App für eigene Rollbereiche nicht wirkt (Abweichung, Designrichtlinie 16). Schon oben: nichts. Ein Tipp oder
 // Wischen während des Rollens hält es an; ‚Bewegung reduzieren‘: sofort oben (Inhalt blendet über wie bei ‚Nach oben‘, R-1.9). Kein Rollen
 // nach langem Drücken (R-2.5) und während eines Seitenwechsels bzw. Zurückwischens (R-7.5). Der Titel bleibt Überschrift (R-1.8).
-const TITEL_OBEN = [['.nb-title, .pnav-title', () => scrollView.el || document.scrollingElement],
+const TITEL_OBEN = [['.ad-navigationbar-title', () => scrollView.el || document.scrollingElement],
   ['.side-head .ttl, .side-head > h2', t => t.closest('#side')?.querySelector('.side-list')],
   ['.dlg-head h3', t => t.closest('dialog')?.querySelector('.dlg-body')]];
 let titelTipp = null, titelRollt = null;
@@ -1304,7 +1304,7 @@ const highlight = createHighlight(document.body);
 // die Schaltflächen, wechselt die Anzeige; Loslassen über einer Schaltfläche löst sie aus, daneben schließt sie nur. Unter AX1 und bei kurzem Antippen
 // nichts davon. Esc und Drehen schließen sie ohne Auslösen. Die Anzeige ist nur zu sehen (aria-hidden) – VoiceOver nennt jede Schaltfläche (R-1.8).
 // Solange sie offen ist, rollt die Seite nicht mit (touchmove), damit Safari den Finger nicht übernimmt.
-const GROSS_SEL = ':is(.nb, .pnav, .bbar, .dlg-head, .side-head, #side .ad-searchfield, .fab) button';
+const GROSS_SEL = ':is(.ad-navigationbar, .bbar, .dlg-head, .side-head, #side .ad-searchfield, .fab) button';
 let largeContent = null, grossEl = null, grossKlickWeg = 0, grossSelbst = false;
 const grossName = k => (k.getAttribute('aria-label') || k.textContent || '').trim();
 function grossKnopfBei(x, y) {
@@ -2855,18 +2855,17 @@ applyLayout();
 document.documentElement.classList.toggle('natsw', 'switch' in HTMLInputElement.prototype);
 window.addEventListener('resize', applyLayout);
 
-// Großer Titel (iPhone): sobald er unter die Leiste geschoben ist, steht er klein in der Leiste (.pnav.titled).
-// Die Leiste bekommt beim Scrollen eine Haarlinie. Die App ruft updateBar() nach jedem Aufbau der Seite.
+// Großer Titel (iPhone): sobald er unter die Leiste geschoben ist, steht er klein in der Leiste (.ad-navigationbar.titled).
+// Die Leiste bekommt beim Scrollen eine Haarlinie. updateBar() ruft die AD-Bean navigationbar nach jedem Aufbau (refresh) – bis 5.17.0 die App selbst.
 window.visualViewport?.addEventListener('resize', () => untenMessen());   // B7: auch wenn sich die sicheren Ränder ändern
 function updateBar() {
-  const bar = document.querySelector('.pnav, .nb');
+  const bar = document.querySelector('.ad-navigationbar');
   if (!bar) return;
   bar.classList.toggle('line', scrollView.y > 4);
-  if (bar.classList.contains('pnav')) document.documentElement.style.setProperty('--pnav-h', bar.offsetHeight + 'px');
   untenMessen();
   const big = document.querySelector('.ltitle');
   // Ohne großen Titel steht der Titel immer in der Leiste.
-  if (bar.classList.contains('pnav')) bar.classList.toggle('titled', !big || big.getBoundingClientRect().bottom < bar.getBoundingClientRect().bottom);
+  if (isPhone()) bar.classList.toggle('titled', !big || big.getBoundingClientRect().bottom < bar.getBoundingClientRect().bottom);
   updateFab();
 }
 onRoll(updateBar);
@@ -2911,7 +2910,7 @@ let keepTurnEnd = 0;
 const keepTurnedFrom = (w, h) => innerWidth !== w || Math.abs(innerHeight - h) > 150;
 const keepTurned = () => keepTurnedFrom(keepWidth, keepHeight);
 const keepTurning = () => performance.now() < keepTurnEnd || keepTurnedFrom(keepMeldW, keepMeldH);
-const keepEdge = () => document.querySelector('.pnav, .nb')?.getBoundingClientRect().bottom || 0;
+const keepEdge = () => document.querySelector('.ad-navigationbar')?.getBoundingClientRect().bottom || 0;
 // Seit 4.48.1 (RLB-115, R-8.1): Kante für einen Eintrag – unter der Leiste und, steht er in einer Tabelle mit haftendem Kopf, unter dem
 // Tabellenkopf; vorher zog nur openAt den Kopf ab, nach dem Aus- und Einblenden der Seitenleiste stand der oberste Tag halb darunter
 const kopfHoehe = el => { const th = el?.closest?.('table')?.tHead?.querySelector('th');
@@ -3164,7 +3163,7 @@ function navPush(change) {
   navSofort();
   change();
   if (!navApp?.back || !isPhone() || !navApp.back.shown()) return;
-  focus(document.querySelector('#app .pnav'));   // R-1.8 (seit 4.35.0, V12): VoiceOver beginnt mit dem Seitentitel, ohne Rollen
+  focus(document.querySelector('#app .ad-navigationbar'));   // R-1.8 (seit 4.35.0, V12): VoiceOver beginnt mit dem Seitentitel, ohne Rollen
   const w = navAnfang('phone');
   navApp.back.below(true);
   navSetze('phone', 0, w);
@@ -3189,9 +3188,11 @@ function navZurueckFokus() {
   focus(document.querySelector('#side .current')) || focus(document.querySelector('#side .side-head h2, #side .pnav-head, .pnav-head'));
 }
 // panel-left und Abdunkelung am iPad hoch: die Seitenleiste gleitet herein bzw. hinaus
+// seit 5.18.0 (APD-149 Stufe 3): ohne an schaltet sie um (panel-left der AD-Bean navigationbar)
 function navSidebar(an) {
   const s = navApp?.sidebar;
   if (!s) return;
+  an ??= !s.shown();
   if (s.fixed?.() && an !== s.shown()) return navFest(an);
   if (!s.possible() || an === s.shown()) return s.show(an);
   if (an) { s.show(true); const w = navAnfang('seite'); navSetze('seite', 0, w); navFahre('seite', 0, 1, w); }
@@ -3781,6 +3782,49 @@ function createSearchfield(root, { placeholder = 'Suchen', navigator = true, hit
     on(name, fn) { const h = hoerer[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
   };
   if (!(root instanceof Element)) console.error('searchfield: root fehlt');
+  return bean;
+}
+
+/* ---------- AD-Bean navigationbar: Kopfzeile (seit 5.18.0, APD-149 Stufe 3, R-2.1, R-2.2, R-2.4, R-1.8, R-1.13) ---------- */
+
+// Seit 5.18.0 (APD-149 Stufe 3 Teil 1): die oberste Zeile des Inhalts am iPad und am iPhone (15.3,
+// 15.17) – bis 5.17.0 baute jede App sie selbst, am iPad (.nb) und am iPhone (.pnav) mit eigenem Aufbau. Vorbild UINavigationItem: die Seite nennt Titel und
+// Schaltflächen, die Leiste zeichnet das System. Links steht im iPhone-Aufbau Zurück, am iPad panel-left, solange die Seitenleiste weg ist – das entscheidet
+// die Bean über die angemeldete Navigation; in der Mitte der Titel (Text, die Bean maskiert ihn), davor ein Symbol mit Namen; rechts die Schaltflächen aus den
+// Befehlen (commands.toolbar); darunter die Suchzeile der AD-Bean searchfield. Ein leerer Titel bleibt leer, die Leiste behält ihre Höhe.
+// Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen, kein CSS der Bean:
+//   createNavigationbar(root, { title, titleSymbol, trailingItems, backTitle, searchfield, commands }) – root: der Inhalt (#app); alle lesen und setzen, sie
+//   wirken beim nächsten Aufbau; titleSymbol { icon, label }; trailingItems Einträge wie bei commands.toolbar (ein Feld ist eine Kapsel)
+//   b.element (gezeichnete Kopfzeile oder null) · b.html() (Aufbau für setHtml, vor dem Rollbereich .rolle) · b.refresh() (nach dem Aufbau: Schaltflächen,
+//   Zurück bzw. panel-left, Suchzeile und Haarlinie anmelden; die Schaltflächen des vorigen Aufbaus sind dann abgemeldet)
+// CSS nur unter .ad-navigationbar…; die ids #bar und #back bleiben.
+function createNavigationbar(root, { title = '', titleSymbol = null, trailingItems = [], backTitle = 'Zurück', searchfield = null, commands = null } = {}) {
+  let toolbarOff = null;
+  // links: iPhone-Aufbau Zurück, iPad panel-left ohne Seitenleiste
+  const leading = () => isPhone() ? `<button type="button" class="round" id="back" aria-label="${esc(bean.backTitle)}">${ic('chevron-left')}</button>`
+    : navApp?.sidebar && !navApp.sidebar.shown() ? `<button type="button" class="round" data-side-toggle aria-label="Seitenleiste einblenden">${ic('panel-left')}</button>` : '';
+  const symbol = s => s ? `<span class="ad-navigationbar-symbol" role="img" aria-label="${esc(s.label)}">${ic(s.icon)}</span>` : '';
+  const bean = {
+    title, titleSymbol, trailingItems, backTitle, searchfield, commands,
+    get element() { return root?.querySelector?.(':scope > .ad-navigationbar') || null; },
+    html: () => `<div class="ad-navigationbar" id="bar" data-ad-bean="navigationbar"><span class="ad-navigationbar-leading">${leading()}</span><span class="ad-navigationbar-title">${
+      symbol(bean.titleSymbol)}${esc(bean.title ?? '')}</span><span class="ad-navigationbar-trailing"></span>${bean.searchfield?.html() || ''}</div>`,
+    refresh() {
+      toolbarOff?.(); toolbarOff = null;
+      const el = bean.element; if (!el) return;
+      el.dataset.adBean = 'navigationbar';
+      const back = el.querySelector('#back'), toggle = el.querySelector('[data-side-toggle]');
+      if (back) back.onclick = () => navPop();   // der Inhalt schiebt sich hinaus (R-7.5)
+      if (toggle) toggle.onclick = () => navSidebar();
+      if (bean.trailingItems?.length) {
+        if (bean.commands) toolbarOff = bean.commands.toolbar(el.querySelector('.ad-navigationbar-trailing'), bean.trailingItems);
+        else console.error('navigationbar: trailingItems ohne commands');
+      }
+      bean.searchfield?.refresh();
+      updateBar();
+    },
+  };
+  if (!(root instanceof Element)) console.error('navigationbar: root fehlt');
   return bean;
 }
 
@@ -5300,6 +5344,7 @@ return Object.seal({
   get createBackup() { return createBackup; }, set createBackup(v) { createBackup = v; },
   get createCommands() { return createCommands; }, set createCommands(v) { createCommands = v; },
   get createLongpress() { return createLongpress; }, set createLongpress(v) { createLongpress = v; },
+  get createNavigationbar() { return createNavigationbar; }, set createNavigationbar(v) { createNavigationbar = v; },
   get createNotice() { return createNotice; }, set createNotice(v) { createNotice = v; },
   get createPresentation() { return createPresentation; }, set createPresentation(v) { createPresentation = v; },
   get createQuicklook() { return createQuicklook; }, set createQuicklook(v) { createQuicklook = v; },
@@ -5357,7 +5402,6 @@ return Object.seal({
   get sourcehighlight() { return sourcehighlight; },
   get storage() { return storage; },
   get thousands() { return thousands; }, set thousands(v) { thousands = v; },
-  get updateBar() { return updateBar; }, set updateBar(v) { updateBar = v; },
   get ICONS() { return ICONS; },
   get MEASURE_MAX_MS() { return MEASURE_MAX_MS; },
   get SHARE_RESULT() { return SHARE_RESULT; },

@@ -482,7 +482,7 @@ async function vorlageBackup(t, b) {
 // gelöscht‘ an db.trips, ‚Neues Reiselogbuch‘ beim Start ohne Daten), prüft die App in tests/ablauf-bausteine.mjs; hier stehen neutrale Entsprechungen.
 // Jede Funktion (t, b) nimmt die Prüfung (pruefe.mjs) und den Browser; Ansichten, Textgrößen, ‚Bewegung reduzieren‘ und Grundregeln wie bisher.
 const RUHE = '!document.getAnimations().some(a => a.playState === "running")';
-const KOPF = '#bar .nb-title, #bar .pnav-title', FTITEL = '#dlg .dlg-head h3';
+const KOPF = '#bar .ad-navigationbar-title', FTITEL = '#dlg .dlg-head h3';
 const tag = n => `u${String(n).padStart(3, '0')}`;
 // Einträge für einen Ablauf: [{ id, title, n (Anzahl Unterpunkte), text(i) }] – ohne Backup-Kachel (lastBackup heute), lastItem = erster Eintrag
 export function datenEintraege(liste, lastItem = liste[0]?.id) {

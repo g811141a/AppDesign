@@ -558,7 +558,7 @@ export async function presentation(pw, { out } = {}) {
   /* ---------- iPhone hoch: Startliste, S-17 mit navPush und navPop ---------- */
   const q = await seite('iPhone hoch');
   const qz = () => q.evaluate(() => ({ stack: AD.presentation.stack.length, menu: !!document.querySelector('.menu'), pop: !!document.querySelector('.pop'), hash: location.hash,
-    liste: side.classList.contains('page') && !side.hidden, bean: !!document.querySelector('#app .bk-kopf'), fokus: document.activeElement?.matches?.('#app .pnav') ? 'pnav'
+    liste: side.classList.contains('page') && !side.hidden, bean: !!document.querySelector('#app .bk-kopf'), fokus: document.activeElement?.matches?.('#app .ad-navigationbar') ? 'pnav'
       : document.activeElement?.matches?.('#side .side-head h2') ? 'h2' : document.activeElement?.id || document.activeElement?.tagName, s17: window.__s17 || null }));
   await t.schritt(q, 'Katalog iPhone hoch: #presentation', async () => { await q.goto(url); await q.waitForFunction(() => window.__katalog); await q.waitForTimeout(600); });
   n = await qz();

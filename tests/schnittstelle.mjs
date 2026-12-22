@@ -31,6 +31,8 @@
 //   APD-135/T-45 (seit 5.13.0) ALTE_KLASSEN mit den alten Klassen der AD-Beans appearance und segmentedcontrol (ohne-glas, .cap, .weiter, .pf) und kein
 //       data-theme mehr in ui.js, design.css, App, Vorlage, Katalog und Prüfdateien – Selektoren, setAttribute, getAttribute, dataset.theme; Kommentare
 //       ausgenommen (keinDataTheme)
+//   APD-149/S-51 (seit 5.18.0, AD-Bean navigationbar) keine eigenen Kopfzeilen mehr: die Klassen nb, nb1, nb-title, pnav und pnav-title (ALTE_KLASSEN), die Höhen
+//       --bar-h und --pnav-h (keineLeistenhoehe) und der Name updateBar (BEAN_UMBAU) sind weg
 //   APD-136/Y-1, Y-2 (Testfall-Liste arbeit/APD-136 0060 Testfall-Liste.md, R-1.13, AD-Beans commands und presentation) Vorlage und Bean-Katalog zeigen Menüs, Fenster,
 //       Sprechblasen und Meldungen nur über die Beans: keine alten Wege (OLD_WAYS: openMenu, openDialog, confirmPop, choosePop, inform, dlgDirty) und kein
 //       sourceItem der Bean sourcehighlight im Code, die Vorlage auch kein sourcehighlight und kein dlg; Ausnahmen je Datei in OLD_WAYS_SHOWN. Der Katalog baut
@@ -218,9 +220,12 @@ export function keinGlobalesDb(uiSrc) {
 export const ALTE_KLASSEN = { beruehrt: 'highlighted', 'beruehrt-aus': 'highlight-fade', tippziel: 'tap-target', hebt: 'lifted', schwebt: 'lift-layer', ansage: 'live-region',
   // seit 5.13.0 (APD-135/T-45, AD-Beans appearance und segmentedcontrol, APD-135 Schritt 4): nur die eindeutigen alten Namen – .scroll, .an, .l, .r, .fl, .fr stehen
   // auch anderswo
-  'ohne-glas': 'ad-appearance-reduced-transparency', cap: 'ad-segmentedcontrol', weiter: 'ad-segmentedcontrol-row', pf: 'ad-segmentedcontrol-arrow' };
+  'ohne-glas': 'ad-appearance-reduced-transparency', cap: 'ad-segmentedcontrol', weiter: 'ad-segmentedcontrol-row', pf: 'ad-segmentedcontrol-arrow',
+  // seit 5.18.0 (APD-149/S-51, AD-Bean navigationbar): die eigenen Kopfzeilen für iPad (.nb) und iPhone (.pnav)
+  nb: 'ad-navigationbar', nb1: 'ad-navigationbar', 'nb-title': 'ad-navigationbar-title', pnav: 'ad-navigationbar', 'pnav-title': 'ad-navigationbar-title' };
 // seit wann die neue Klasse gilt und welcher Testfall sie verlangt (fehlt: 5.12.0, APD-135/T-14)
-const ALTE_KLASSEN_SEIT = { 'ohne-glas': ['5.13.0', 'APD-135/T-45'], cap: ['5.13.0', 'APD-135/T-45'], weiter: ['5.13.0', 'APD-135/T-45'], pf: ['5.13.0', 'APD-135/T-45'] };
+const ALTE_KLASSEN_SEIT = { 'ohne-glas': ['5.13.0', 'APD-135/T-45'], cap: ['5.13.0', 'APD-135/T-45'], weiter: ['5.13.0', 'APD-135/T-45'], pf: ['5.13.0', 'APD-135/T-45'],
+  ...Object.fromEntries(['nb', 'nb1', 'nb-title', 'pnav', 'pnav-title'].map(k => [k, ['5.18.0', 'APD-149/S-51']])) };
 // Meldungen ‚R-1.14 APD-135/T-14 <name> Z. <n>: alte Klasse .<alt> (Selektor, class, classList) – heißt seit 5.12.0 .<neu>‘. Gesucht wird ohne Kommentare (dort
 // beschreiben die alten Namen den Wechsel): Selektor – .<alt> in CSS (Datei .css bzw. <style>), in einer Zeichenkette des Codes oder nicht hinter einem Namen
 // (kein Zugriff obj.<alt>); class – class="…", className = '…'; classList – classList.add('<alt>') usw. Die Farbe --beruehrt ist keine Klasse.
@@ -260,8 +265,18 @@ export function keinDataTheme(name, src) {
     fehler.push(`R-1.14 APD-135/T-45 ${name} Z. ${i + 1}: data-theme (Selektor, setAttribute, getAttribute) – seit 5.13.0 Klasse ad-appearance-light bzw. ad-appearance-dark an <html> (AD-Bean appearance)`); });
   return fehler;
 }
+// APD-149/S-51 (seit 5.18.0): die Höhe der Kopfzeile steht nirgends mehr als Variable – --bar-h (iPad) und --pnav-h (iPhone) gibt es nicht mehr, die Kopfzeile ist
+// die erste Zeile des Rahmens #app. Meldungen ‚R-1.14 APD-149/S-51 <name> Z. <n>: --bar-h …‘, gesucht ohne Kommentare
+export function keineLeistenhoehe(name, src) {
+  const leer = m => m.replace(/[^\n]/g, ' ');
+  const code = src.replace(/<!--[\s\S]*?-->/g, leer).replace(/\/\*[\s\S]*?\*\//g, leer).replace(/(^|[^:'"`\\])\/\/[^\n]*/g, (m, a) => a + leer(m.slice(a.length)));
+  return code.split('\n').flatMap((z, i) => (z.match(/--(?:bar|pnav)-h\b/g) || []).map(v => `R-1.14 APD-149/S-51 ${name} Z. ${i + 1}: ${v} – seit 5.18.0 überflüssig (AD-Bean navigationbar)`));
+}
 // APD-135/T-44 (seit 5.13.0): von AD-Beans abgelöste Namen der Schnittstelle – Bean → alte Namen
-export const BEAN_UMBAU = { appearance: ['appearanceMenuItem', 'applyTheme'], segmentedcontrol: ['capHtml', 'scrollRowHtml', 'mountCap'] };
+export const BEAN_UMBAU = { appearance: ['appearanceMenuItem', 'applyTheme'], segmentedcontrol: ['capHtml', 'scrollRowHtml', 'mountCap'], navigationbar: ['updateBar'] };
+// seit wann, welcher Testfall und der Name in AD (fehlt: 5.13.0, APD-135/T-44, der Name der Bean)
+const BEAN_UMBAU_SEIT = { navigationbar: ['5.18.0', 'APD-149/S-51', 'createNavigationbar'] };
+const umbau = bean => { const [seit, tc, name] = BEAN_UMBAU_SEIT[bean] || ['5.13.0', 'APD-135/T-44', bean]; return { seit, tc, name }; };
 const UMBAU_ALT = Object.fromEntries(Object.entries(BEAN_UMBAU).flatMap(([bean, alt]) => alt.map(n => [n, bean])));
 
 // Nutzer von ui.js prüfen (APD-145/T-3, APD-145/T-4, APD-145/T-5, Code von APD-145/T-7). erlaubt: Namen nach AD.; uiN: Namen von ui.js (Deklarationen und alte Namen);
@@ -275,7 +290,7 @@ function nutzer(name, teile, { erlaubt, uiN, eigene, nurPruef = new Set(), tc, a
       const z = `${name} Z. ${start + w.zeile}`;
       if (w.ad) {
         if (w.name in ALTE_NAMEN) out.push(`R-1.14 APD-145/T-7 ${z}: alter Name AD.${w.name} – heißt seit 5.0.0 AD.${ALTE_NAMEN[w.name]}`);
-        else if (w.name in UMBAU_ALT && !erlaubt.has(w.name)) out.push(`R-1.14 APD-135/T-44 ${z}: AD.${w.name} gibt es seit 5.13.0 nicht mehr – AD-Bean ${UMBAU_ALT[w.name]} (AD.${UMBAU_ALT[w.name]})`);
+        else if (w.name in UMBAU_ALT && !erlaubt.has(w.name)) { const u = umbau(UMBAU_ALT[w.name]); out.push(`R-1.14 ${u.tc} ${z}: AD.${w.name} gibt es seit ${u.seit} nicht mehr – AD-Bean ${UMBAU_ALT[w.name]} (AD.${u.name})`); }
         else if (nurPruef.has(w.name)) out.push(`R-1.14 ${tc} ${z}: AD.${w.name} steht nur im Teil pruefungen von schnittstelle.json (nur für Prüfungen)`);
         else if (!erlaubt.has(w.name)) out.push(`R-1.14 ${tc} ${z}: AD.${w.name} ${wo || `steht nicht in schnittstelle.json${app ? ' (Teil app)' : ''}`}`);
       } else if (uiN.has(w.name) && !lokal.has(w.name) && w.name !== 'AD')
@@ -360,8 +375,9 @@ export async function checkSchnittstelle(appDir, {
   for (const n of alle) if (n in ALTE_NAMEN) fehler.push(`R-1.14 APD-145/T-7 schnittstelle.json: alter Name ‚${n}‘ – heißt seit 5.0.0 ${ALTE_NAMEN[n]}`);
   // APD-135/T-44 (seit 5.13.0): die Beans stehen in der Liste, die abgelösten Namen nicht mehr
   for (const [bean, alt] of Object.entries(BEAN_UMBAU)) {
-    if (!app.has(bean)) fehler.push(`R-1.14 APD-135/T-44 schnittstelle.json: AD.${bean} fehlt im Teil app (AD-Bean ${bean}, seit 5.13.0)`);
-    for (const n of alt) if (alle.has(n)) fehler.push(`R-1.14 APD-135/T-44 schnittstelle.json: ‚${n}‘ steht noch in der Liste – seit 5.13.0 AD-Bean ${bean}`);
+    const u = umbau(bean);
+    if (!app.has(u.name)) fehler.push(`R-1.14 ${u.tc} schnittstelle.json: AD.${u.name} fehlt im Teil app (AD-Bean ${bean}, seit ${u.seit})`);
+    for (const n of alt) if (alle.has(n)) fehler.push(`R-1.14 ${u.tc} schnittstelle.json: ‚${n}‘ steht noch in der Liste – seit ${u.seit} AD-Bean ${bean}`);
   }
   for (const n of new Set(uiDekl)) if (n in ALTE_NAMEN) fehler.push(`R-1.14 APD-145/T-7 ui.js: Bindung mit dem alten Namen ‚${n}‘ – heißt seit 5.0.0 ${ALTE_NAMEN[n]}`);
   fehler.push(...alteImText('ui.js', uiSrc));
@@ -369,6 +385,7 @@ export async function checkSchnittstelle(appDir, {
   fehler.push(...keinGlobalesDb(uiSrc));       // APD-142/T-36 (seit 5.11.0)
   fehler.push(...alteKlassen('ui.js', uiSrc), ...alteKlassen('design.css', lies(path.join(path.dirname(ui), 'design.css'))));   // APD-135/T-14 (seit 5.12.1)
   fehler.push(...keinDataTheme('ui.js', uiSrc), ...keinDataTheme('design.css', lies(path.join(path.dirname(ui), 'design.css'))));   // APD-135/T-45 (seit 5.13.0)
+  fehler.push(...keineLeistenhoehe('ui.js', uiSrc), ...keineLeistenhoehe('design.css', lies(path.join(path.dirname(ui), 'design.css'))));   // APD-149/S-51 (seit 5.18.0)
   // APD-145/T-6: Namen englisch
   for (const n of alle) {
     const teile = n.replace(/([a-zäöüß])([A-ZÄÖÜ])/g, '$1 $2').toLowerCase().split(/[\s_]+/);
@@ -402,7 +419,7 @@ export async function checkSchnittstelle(appDir, {
     return [...nutzer(name, teile, { erlaubt, uiN, eigene, nurPruef, tc, app: true }), ...alteImText(name, src)];
   };
   fehler.push(...seite(htmlSrc, path.basename(html), 'APD-145/T-3'), ...sucheNurBean(path.basename(html), htmlSrc), ...scrollanchorNurBean(path.basename(html), htmlSrc),
-    ...backupNurBean(path.basename(html), htmlSrc), ...alteKlassen(path.basename(html), htmlSrc), ...keinDataTheme(path.basename(html), htmlSrc));
+    ...backupNurBean(path.basename(html), htmlSrc), ...alteKlassen(path.basename(html), htmlSrc), ...keinDataTheme(path.basename(html), htmlSrc), ...keineLeistenhoehe(path.basename(html), htmlSrc));
   // seit 5.5.0 (APD-142/S-7): sw.js nutzt nur AD.createServiceWorker – die AD-Bean serviceworker aus serviceworker.js derselben Fassung (im Service Worker gibt es ui.js nicht)
   const swSrc = lies(sw), swBean = lies(path.join(basis, 'serviceworker.js'));
   if (swSrc) fehler.push(...nutzer('sw.js', [{ code: swSrc, start: 0 }], { erlaubt: SW_NAMEN, uiN, eigene: new Set(deklarationen(swSrc).map(d => d.name)), tc: 'APD-142/S-7', app: true,
@@ -414,7 +431,7 @@ export async function checkSchnittstelle(appDir, {
     if (gp === 'oldWayTemplate') v = v.replace(/<\/script>(?![\s\S]*<\/script>)/, 'AD.openMenu(document.body, []);\n</script>');   // APD-136/Y-9
     fehler.push(...onlyPresentation('vorlage/index.html', seitenCode(v), { names: OLD_WAYS_TEMPLATE, tc: 'APD-136/Y-1' }));
     fehler.push(...seite(v, 'vorlage/index.html', 'APD-145/T-4'), ...sucheNurBean('vorlage/index.html', v), ...scrollanchorNurBean('vorlage/index.html', v),
-      ...backupNurBean('vorlage/index.html', v), ...alteKlassen('vorlage/index.html', v), ...keinDataTheme('vorlage/index.html', v));
+      ...backupNurBean('vorlage/index.html', v), ...alteKlassen('vorlage/index.html', v), ...keinDataTheme('vorlage/index.html', v), ...keineLeistenhoehe('vorlage/index.html', v));
     // Gegenprobe (APD-135/E-1): dieselbe Prüfung muss einen inneren Namen in der Vorlage finden
     const kopie = v.replace(/(<script(?![^>]*\bsrc=)[^>]*>)/, '$1pageStorage();');
     if (!seite(kopie, 'Kopie', 'APD-145/T-4').some(f => /^R-1\.14 APD-145\/T-4 Kopie Z\. \d+: ‚pageStorage‘ ohne AD\./.test(f)))
@@ -427,8 +444,8 @@ export async function checkSchnittstelle(appDir, {
     fehler.push(...onlyPresentation('katalog/index.html', seitenCode(idx), { tc: 'APD-136/Y-2' }), ...scrollanchorNurBean('katalog/index.html', idx), ...js.flatMap(({ f, code }) => onlyPresentation(`katalog/${f}`, [{ code, start: 0 }], { tc: 'APD-136/Y-2' })));
     const eigene = new Set([...seitenCode(idx), ...js].flatMap(t => deklarationen(t.code).map(d => d.name)));
     // der Katalog führt die Beans vor – auch ihre Exemplare aus dem Teil pruefungen (AD.alert)
-    fehler.push(...nutzer('katalog/index.html', seitenCode(idx), { erlaubt: alle, uiN, eigene, tc: 'APD-145/T-4', app: true }), ...alteImText('katalog/index.html', idx), ...alteKlassen('katalog/index.html', idx), ...keinDataTheme('katalog/index.html', idx));
-    for (const { f, code } of js) fehler.push(...nutzer(`katalog/${f}`, [{ code, start: 0 }], { erlaubt: alle, uiN, eigene, tc: 'APD-145/T-4', app: true }), ...alteImText(`katalog/${f}`, code), ...alteKlassen(`katalog/${f}`, code), ...keinDataTheme(`katalog/${f}`, code));
+    fehler.push(...nutzer('katalog/index.html', seitenCode(idx), { erlaubt: alle, uiN, eigene, tc: 'APD-145/T-4', app: true }), ...alteImText('katalog/index.html', idx), ...alteKlassen('katalog/index.html', idx), ...keinDataTheme('katalog/index.html', idx), ...keineLeistenhoehe('katalog/index.html', idx));
+    for (const { f, code } of js) fehler.push(...nutzer(`katalog/${f}`, [{ code, start: 0 }], { erlaubt: alle, uiN, eigene, tc: 'APD-145/T-4', app: true }), ...alteImText(`katalog/${f}`, code), ...alteKlassen(`katalog/${f}`, code), ...keinDataTheme(`katalog/${f}`, code), ...keineLeistenhoehe(`katalog/${f}`, code));
     // Entwurf (Designrichtlinie 14, APD-149/J-1): Code, der nach ui.js wandert – nur ohne alte Namen
     const ent = path.join(katalog, 'entwurf');
     if (fs.existsSync(ent)) for (const f of fs.readdirSync(ent).filter(f => f.endsWith('.js'))) fehler.push(...alteImText(`katalog/entwurf/${f}`, fs.readFileSync(path.join(ent, f), 'utf8')));

@@ -5,7 +5,7 @@
 // blau. Rückkehr aus dem Hintergrund ohne Neuladen (visibilitychange, pageshow aus dem Zwischenspeicher) ändert nichts.
 // Einbinden im Prüfskript der App (die Seite ist gerade neu geladen):
 //   import { checkStart, checkRueckkehr } from '../../AppDesign/fassung/X.Y.Z/tests/start.mjs';
-//   t.liste(await checkStart(p, { inhalt: '.pnav-title', leer: false }));   // inhalt: Merkmal eines geöffneten Eintrags
+//   t.liste(await checkStart(p, { inhalt: '.ad-navigationbar-title', leer: false }));   // inhalt: Merkmal eines geöffneten Eintrags
 //   t.liste(await checkRueckkehr(p));                                        // Zustand vorher = Zustand nachher
 // Seit 5.4.0 (APD-142/A-5, AD-Bean application): checkStart prüft zusätzlich den Start durch application.launch() – die Darstellung angewendet und
 // history.scrollRestoration = 'manual'. Seit 5.13.0 (APD-135 Schritt 4, AD-Bean appearance): genau eine der Klassen ad-appearance-light und ad-appearance-dark

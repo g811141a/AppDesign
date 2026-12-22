@@ -121,7 +121,7 @@ listSearch.on('input', ({ text }) => {
 
 /* ---------- Hauptansicht ---------- */
 
-// Kopfzeile (iPad .nb, iPhone .pnav mit Zurück) mit Kapsel [share | ellipsis], darunter der Inhalt im Rollbereich .rolle
+// Kopfzeile (AD-Bean navigationbar: iPhone mit Zurück, iPad mit panel-left) mit Kapsel [share | ellipsis], darunter der Inhalt im Rollbereich .rolle
 // (die Seite rollt nie, nur der Inhalt – R-2.1). Seite immer mit setHtml aufbauen (Feld mit Fokus und Rollstand bleiben, R-2.3);
 // rollen nur über rolle (nie window.scrollTo).
 function render() {
@@ -134,31 +134,21 @@ function render() {
   fab.hidden = false;
   const words = itemSearch.active ? itemSearch.words : [];
   const keys = subKeys(item).filter(k => !words.length || AD.findsAll(item.sub[k].text, words));
-  const kapsel = '<span class="r"></span>';   // Teilen und Mehr zeichnet mainToolbar aus den Befehlen
+  // Teilen und Mehr rechts in einer Kapsel, gezeichnet aus den Befehlen
+  Object.assign(bar, { title: item.title, trailingItems: [[{ command: 'output', id: 'shareBtn' }, { command: 'more', id: 'mainMore' }]] });
   const leerInhalt = words.length ? AD.searchUnavailableHtml(itemSearch.text.trim())
     : AD.contentUnavailableHtml({ icon: 'list-chevrons-up-down', title: 'Noch keine Unterpunkte', description: 'Einen Unterpunkt über das Mehr-Menü anlegen.', actions: { id: 'leerPunkt', label: 'Neuer Unterpunkt' } });
   AD.setHtml(app, `
-    ${phone ? `<div class="pnav" id="bar">
-      <span><button type="button" class="round" id="back" aria-label="Einträge">${AD.ic('chevron-left')}</button></span>
-      <span class="pnav-title">${AD.esc(item.title)}</span>${kapsel}
-      ${itemSearch.html()}</div>` : `<div class="nb" id="bar">
-      <div class="nb1"><span>${sideToggleHtml()}</span><span class="nb-title">${AD.esc(item.title)}</span>${kapsel}</div>
-      ${itemSearch.html()}</div>`}
+    ${bar.html()}
     <div class="rolle" id="rolle">
       <h1>${AD.esc(item.title)}</h1>
       <p class="hint">${subCount(Object.keys(item.sub).length)}</p>
       ${keys.length ? `<div class="ilist">${keys.map(k => `<button type="button" class="irow" data-day="${k}"><span class="t"><b>${subName(k)}</b>
         <small>${AD.markWords(AD.esc(item.sub[k].text), words) || '–'}</small></span>${AD.ic('chevron-right')}</button>`).join('')}</div>` : leerInhalt}
     </div>`);
-  const bar = app.querySelector('#bar');
-  document.documentElement.style.setProperty('--bar-h', bar.offsetHeight + 'px');
-  AD.updateBar();
-  bindSideToggle(app);
-  const back = app.querySelector('#back'); if (back) back.onclick = AD.navPop;   // der Inhalt schiebt sich hinaus (R-7.5)
-  mainToolbar();
+  bar.refresh();   // Schaltflächen, Zurück (der Inhalt schiebt sich hinaus, R-7.5) bzw. panel-left und Suchzeile
   const lp = app.querySelector('#leerPunkt'); if (lp) lp.onclick = () => openSubDialog(item, null, { sourceItem: '#leerPunkt' });
   app.querySelectorAll('[data-day]').forEach(b => b.onclick = () => openSubDialog(item, b.dataset.day, { sourceItem: `#app [data-day="${b.dataset.day}"]` }));
-  itemSearch.refresh();
   AD.presentation.refresh();   // die Quelle eines offenen Fensters bzw. Menüs bleibt nach dem Neuaufbau getönt (R-3.3)
 }
 
@@ -166,9 +156,10 @@ function render() {
 function renderEmpty() {
   fab.hidden = true;
   itemSearch.active = false;
-  app.innerHTML = `<div class="nb" id="bar"><div class="nb1"><span>${sideToggleHtml()}</span><span></span><span></span></div></div>
+  Object.assign(bar, { title: '', trailingItems: [] });
+  app.innerHTML = `${bar.html()}
     <div class="rolle" id="rolle">${AD.contentUnavailableHtml({ icon: 'book-open', title: 'Noch kein Eintrag', description: 'Einen neuen mit ‚plus‘ in der Seitenleiste anlegen.', actions: { id: 'leerNeu', label: 'Neuer Eintrag' } })}</div>`;
-  bindSideToggle(app);
+  bar.refresh();
   app.querySelector('#leerNeu').onclick = () => openItemDialog(null, { sourceItem: '#leerNeu' });
 }
 
@@ -187,14 +178,7 @@ function showItem(id, term = '') {
 
 // iPad: die Seitenleiste steht quer und hoch fest links neben dem Inhalt und lässt sich mit panel-left aus- und einblenden (AD.navSidebar).
 // iPhone: sie ist die Startliste und füllt den Bildschirm (.page); im Eintrag ist sie aus.
-const sideFest = () => !AD.isPhone() && Boolean(getItem(currentId));
-const sideToggleHtml = () => sideOpen && !AD.isPhone() ? ''
-  : `<button type="button" class="round" data-side-toggle aria-label="Seitenleiste einblenden">${AD.ic('panel-left')}</button>`;
-function toggleSide() {
-  if (sideFest()) return AD.navSidebar(!sideOpen);
-  AD.keepPlace(() => { sideOpen = !sideOpen; render(); });   // R-8.1: oben bleibt derselbe Unterpunkt
-}
-const bindSideToggle = root => root.querySelectorAll('[data-side-toggle]').forEach(b => b.onclick = toggleSide);
+const sideFest = () => !AD.isPhone();
 
 function renderSide() {
   const page = AD.isPhone();
@@ -222,7 +206,7 @@ function renderSide() {
       : AD.contentUnavailableHtml({ icon: 'book-open', title: 'Noch kein Eintrag', compact: true })}</div>
     ${backup.tileHtml()}`);
   sideToolbar();
-  side.querySelector('#sideHide').onclick = toggleSide;
+  side.querySelector('#sideHide').onclick = () => AD.navSidebar(false);
   AD.presentation.refresh();
   // Kurz tippen öffnet (iPhone: der Eintrag schiebt sich herein, AD.navPush); lange drücken zeigt das Kontextmenü (R-4.2).
   // seit 5.12.0 (AppDesign APD-135/B-3.3): AD-Bean longpress statt AD.onLongPress
@@ -260,7 +244,9 @@ commands
 // Schaltflächen rechts in den Kopfzeilen (commands.toolbar), nach jedem Aufbau neu – die vorige Kopfzeile meldet sich ab
 const toolbars = {};
 const toolbar = (place, el, entries, opts) => { toolbars[place]?.(); toolbars[place] = el ? commands.toolbar(el, entries, opts) : null; };
-const mainToolbar = () => toolbar('app', app.querySelector('#bar .r'), [[{ command: 'output', id: 'shareBtn' }, { command: 'more', id: 'mainMore' }]]);
+// Kopfzeile des Inhalts – AD-Bean navigationbar (seit 5.18.0, 15.3, 15.17): render() nennt Titel und Schaltflächen, setzt bar.html() vor den Rollbereich
+// und ruft danach bar.refresh()
+const bar = AD.createNavigationbar(app, { backTitle: 'Einträge', searchfield: itemSearch, commands });
 const sideToolbar = () => toolbar('side', side.querySelector('.side-head .grp'), [{ command: 'item.add', id: 'newItem' }, { command: 'side.more', id: 'sideMore', align: 'left' }], { label: 'Einträge' });
 function itemContextMenu(row) {
   const item = getItem(row.dataset.id);
@@ -387,8 +373,6 @@ let wasPhone = AD.isPhone();
 window.addEventListener('resize', () => {
   if (document.querySelector('#side .on') && document.querySelector('.menu, .pop')) sideOpen = true;   // R-8.1: Menü aus der Seitenleiste offen
   if (AD.isPhone() !== wasPhone) { wasPhone = AD.isPhone(); listAnchor.hold(render); return; }   // seit 5.10.0: die Liste bleibt stehen (scrollanchor)
-  const bar = document.getElementById('bar');
-  if (bar) document.documentElement.style.setProperty('--bar-h', bar.offsetHeight + 'px');
   if (!side.hidden) document.documentElement.style.setProperty('--side-w', side.offsetWidth + 'px');
 });
 </script>

@@ -6,7 +6,7 @@
 //   import { createCheck } from '../../AppDesign/tests/hig.mjs';
 //   const t = pruefung('ablauf-fenster', pw, { hig: createCheck() });   // hig: Grundregeln nach jedem Schritt (optional)
 //   const b = await t.browser();  const p = await t.seite(b, 'iPad quer', { theme: 'dark' });
-//   t.ist('Titel', await p.textContent('.nb-title'), 'Australien');     // Sollwert: Wert, RegExp oder Prüffunktion
+//   t.ist('Titel', await p.textContent('.ad-navigationbar-title'), 'Australien');     // Sollwert: Wert, RegExp oder Prüffunktion
 //   await t.schritt(p, 'Fenster öffnen', () => p.click('#mainMore'));  // danach die Grundregeln (hig.measure ohne Drehen)
 //   t.liste(await checkSync(p));                                        // Meldungen der allgemeinen Prüfungen übernehmen
 //   await t.ende(b);
@@ -107,7 +107,7 @@ export const ANIMATION_ACTIVE = `document.getAnimations().some(a => a.playState 
 // die unter Volllast in WebKit zu kurz sein können. Rückgabe wie warteBis (null oder Meldung). Prüfungen auf Springen messen davor, während der Bewegung.
 // nachResize (seit 5.12.1, APD-147/M-3, APD-147/T-32): zusätzlich mindestens so viele ms nach dem resize (Uhr der Seite) – die App stellt Menüs und Sprechblasen
 // (replaceSoon) und den obersten Eintrag (restoreTop) 350 ms nach dem resize ein zweites Mal; hig.mjs rotate wartet 400 ms (bis 5.12.0 fest 700 ms).
-export const ROTATION_LAYOUT = '#side, #side .side-head, .nb, .pnav, #mainMore, #sideMore, .menu, .pop, dialog[open]';
+export const ROTATION_LAYOUT = '#side, #side .side-head, .ad-navigationbar, #mainMore, #sideMore, .menu, .pop, dialog[open]';
 export async function rotateTo(p, size, { sel = ROTATION_LAYOUT, max = 5000, nachResize = 0 } = {}) {
   const old = p.viewportSize(), changed = old.width !== size.width || old.height !== size.height;
   await p.evaluate(() => { window.__rotation = { seen: '', layout: null, at: 0 };
@@ -258,7 +258,7 @@ function gegenprobeText(fall) {
   const stil = css => document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = css; document.head.append(s); });
   const f = {
     px: () => stil('.side-row b { font-size: 17px !important; }'),
-    leiste: () => stil('.nb-title, .pnav-title, .side-head h2, .dlg-head h3 { font-size: var(--t-title3) !important; }'),
+    leiste: () => stil('.ad-navigationbar-title, .side-head h2, .dlg-head h3 { font-size: var(--t-title3) !important; }'),
     tabelle: () => { const alt = DOMTokenList.prototype.toggle; DOMTokenList.prototype.toggle = function (n, an) { return alt.call(this, n, n === 'ts-ax' ? false : an); }; },
     zeilen: () => stil('button { line-height: 20px !important; }'),
     feld: () => stil('input[type=text], textarea { font-size: 14px !important; }'),
@@ -342,10 +342,10 @@ function gegenprobeMasse(fall) {
     verwerfen: () => { let aus = false; const alt = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (aus) return; return alt.call(this, k, v); };
       document.addEventListener('click', e => { if (/Änderungen verwerfen/.test(e.target.closest('button')?.textContent || '')) aus = true; }, true); },
     glas: () => stil('.fab, .menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }'),
-    glasleiste: () => stil('.nb, .pnav { -webkit-backdrop-filter: blur(20px) !important; backdrop-filter: blur(20px) !important; }'),
+    glasleiste: () => stil('.ad-navigationbar { -webkit-backdrop-filter: blur(20px) !important; backdrop-filter: blur(20px) !important; }'),
     einzelkapsel: () => stil('.side-head .grp > button:not(:last-child) { display: none !important; }'),
     menue300: () => stil('.menu:not(.submenu) { width: 300px !important; }'),
-    sicherrand: () => stil('.nb, .pnav, #side .side-head, #side.page .side-head { padding-top: 6px !important; } #side { top: 6px !important; }'),
+    sicherrand: () => stil('.ad-navigationbar, #side .side-head, #side.page .side-head { padding-top: 6px !important; } #side { top: 6px !important; }'),
     drehsprung: () => addEventListener('resize', () => { const r = document.documentElement.style; r.translate = '0 30px'; clearTimeout(window.__drehsprung);
       window.__drehsprung = setTimeout(() => { r.translate = ''; }, 250); }),
     sofort: () => addEventListener('load', () => { AD.confirmPop = async () => true; }),
