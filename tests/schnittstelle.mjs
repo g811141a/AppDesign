@@ -31,6 +31,8 @@
 //   APD-135/T-45 (seit 5.13.0) ALTE_KLASSEN mit den alten Klassen der AD-Beans appearance und segmentedcontrol (ohne-glas, .cap, .weiter, .pf) und kein
 //       data-theme mehr in ui.js, design.css, App, Vorlage, Katalog und Prüfdateien – Selektoren, setAttribute, getAttribute, dataset.theme; Kommentare
 //       ausgenommen (keinDataTheme)
+//   APD-136/Y-45 (seit 5.20.0, APD-136 Paket 4) die abgelösten Namen backupTileHtml, isOffline, largeContent, netState, setNet und showNetToast sind weg – in
+//       schnittstelle.json und am Ende von ui.js (ohnePaket4Namen)
 //   APD-136/Y-1, Y-2 (Testfall-Liste arbeit/APD-136 0060 Testfall-Liste.md, R-1.13, AD-Beans commands und presentation) Vorlage und Bean-Katalog zeigen Menüs, Fenster,
 //       Sprechblasen und Meldungen nur über die Beans: keine alten Wege (OLD_WAYS: openMenu, openDialog, confirmPop, choosePop, inform, dlgDirty) und kein
 //       sourceItem der Bean sourcehighlight im Code, die Vorlage auch kein sourcehighlight und kein dlg; Ausnahmen je Datei in OLD_WAYS_SHOWN. Der Katalog baut
@@ -205,6 +207,13 @@ export function backupNurBean(name, src) {
   const code = ohneKommentare(src), alt = SPEICHER_ALT.filter(n => new RegExp(`\\b${n}\\b`).test(code));
   return alt.length ? [`R-1.13 APD-142/T-36 ${name}: ${alt.join(', ')} – Speichern und Backup macht seit 5.11.0 die AD-Bean storage bzw. backup`] : [];
 }
+// APD-136/Y-45 (seit 5.20.0, APD-136 Paket 4): diese Namen gibt es nicht mehr – die Beans pathmonitor, largecontentviewer und backup ersetzen sie. Meldungen
+// ‚R-1.14 APD-136/Y-45 <wo>: …‘ für schnittstelle.json und die Namen von AD in ui.js
+export const PAKET4_ENTFALLEN = ['backupTileHtml', 'isOffline', 'largeContent', 'netState', 'setNet', 'showNetToast'];
+export function ohnePaket4Namen(uiSrc, names) {
+  const ends = new Set([...uiSrc.matchAll(/^  get (\w+)\(\) \{/gm)].map(m => m[1])), listed = new Set([...names.app, ...names.pruefungen]);
+  return PAKET4_ENTFALLEN.flatMap(n => [listed.has(n) && `schnittstelle.json nennt ‚${n}‘`, ends.has(n) && `ui.js: AD.${n}`].filter(Boolean).map(w => `R-1.14 APD-136/Y-45 ${w} – entfallen seit 5.20.0`));
+}
 // ui.js liest Darstellung und Glas aus AD.storage (APD-142/W-21): kein globales db (db.…) und kein Aufruf save() ohne Objekt davor
 export function keinGlobalesDb(uiSrc) {
   const code = ohneKommentare(uiSrc).replace(/(['"`])(?:\\.|(?!\1)[^\\\n])*\1/g, "''"), f = [];
@@ -367,6 +376,7 @@ export async function checkSchnittstelle(appDir, {
   fehler.push(...alteImText('ui.js', uiSrc));
   fehler.push(...eineDrehErkennung(uiSrc));   // APD-142/T-11 (seit 5.10.0)
   fehler.push(...keinGlobalesDb(uiSrc));       // APD-142/T-36 (seit 5.11.0)
+  fehler.push(...ohnePaket4Namen(uiSrc, L));   // APD-136/Y-45 (seit 5.20.0)
   fehler.push(...alteKlassen('ui.js', uiSrc), ...alteKlassen('design.css', lies(path.join(path.dirname(ui), 'design.css'))));   // APD-135/T-14 (seit 5.12.1)
   fehler.push(...keinDataTheme('ui.js', uiSrc), ...keinDataTheme('design.css', lies(path.join(path.dirname(ui), 'design.css'))));   // APD-135/T-45 (seit 5.13.0)
   // APD-145/T-6: Namen englisch

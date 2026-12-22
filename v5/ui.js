@@ -1528,22 +1528,6 @@ function downloadFile(name, content, type) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
-// ‚Letztes Backup erstellt am …‘ (je Gerät) und ob heute schon eins erstellt wurde (sonst steht die Backup-Kachel da).
-const backupLastText = ms => ms ? `Letztes Backup erstellt am ${whenText(ms)}` : 'Noch kein Backup erstellt.';
-const backupToday = ms => Boolean(ms) && new Date(ms).toDateString() === new Date().toDateString();
-// Backup-Datei: ‚Ω Backup <App> JJJJ.MM.TT hh.mm.json‘, mit Zeitpunkt und Gerät (für den Abgleich, R-9.2).
-function backupFileOf(app, data) {
-  const n = new Date(), two = x => String(x).padStart(2, '0');
-  return { name: `Ω Backup ${app} ${n.getFullYear()}.${two(n.getMonth() + 1)}.${two(n.getDate())} ${two(n.getHours())}.${two(n.getMinutes())}.json`, type: 'json',
-    content: JSON.stringify({ ...data, savedAt: Date.now(), savedOn: deviceName() }, null, 2) };
-}
-// Fuß der Seitenleiste bzw. Startliste. Seit 4.34.0 (R-9.1, APD-74): die gelbe Backup-Kachel steht nur, solange heute auf diesem
-// Gerät noch kein Backup erstellt wurde und es etwas zu sichern gibt (leer = keine Einträge); danach verschwindet sie (wie die
-// Hinweise in den Einstellungen) – ‚Backup erstellen‘ und ‚Letztes Backup …‘ bleiben im Mehr-Menü. Um 0:00 kommt sie wieder
-// (onDayChange). Seit 4.15.0 (R-1.5): darunter grau die Zeile ‚Offline – …‘, solange die App offline arbeitet – seit 4.34.0 auch
-// ohne Kachel; die App setzt den Fuß deshalb immer, auch bei leerer Liste.
-const backupTileHtml = (ms, leer = false) => `<div class="side-foot">${leer || backupToday(ms) ? '' : `<div class="bhint"><div>${backupLastText(ms)}</div>
-      <button type="button" id="hintBackup">${ic('save')}Backup erstellen</button></div>`}${pathmonitor.lineHtml()}</div>`;
 // Oberstes sichtbares Element im Fuß (Backup-Kachel, sonst Offline-Zeile): Menüs und die Meldung ‚Du bist offline‘ bleiben darüber.
 const sideFootRect = side => side?.querySelector('.side-foot .bhint, .side-foot .ad-pathmonitor-line:not([hidden])')?.getBoundingClientRect();
 // Seit 4.34.0 (APD-74): fn läuft, sobald ein neuer Kalendertag beginnt – um 0:00 und bei der Rückkehr in die App (im Hintergrund
@@ -1652,16 +1636,6 @@ function createPathmonitor(root) {
   };
 }
 const pathmonitor = createPathmonitor(document.body);
-
-// Backup-Datei lesen und prüfen; Ergebnis { data, savedAt, savedOn } – Fehler mit verständlichem Grund.
-async function readBackup(file, list) {
-  let data;
-  try { data = JSON.parse(await file.text()); } catch (e) { throw new Error('Die Datei ist kein Backup (kein lesbarer Inhalt).'); }
-  if (!data || !Array.isArray(data[list])) throw new Error('Die Datei ist kein Backup dieser App.');
-  const savedAt = data.savedAt || file.lastModified, savedOn = data.savedOn;
-  delete data.savedAt; delete data.savedOn;
-  return { data, savedAt, savedOn };
-}
 
 /* ---------- Abgleich zwischen Geräten (R-9.2 bis R-9.4, seit 4.10.0) ---------- */
 
@@ -2289,6 +2263,9 @@ function createBackup({ app, storage = null, sync, list, perDevice = [], focus =
   const data = () => store()?.data || {};
   const last = () => data().settings?.lastBackup || 0;
   const empty = () => !(data()[list] || []).length;
+  // seit 5.20.0 (APD-136 Paket 4) hier innen: ‚Letztes Backup erstellt am …‘ (je Gerät) und ob heute schon eins erstellt wurde (sonst steht die Kachel da)
+  const lastText = () => last() ? `Letztes Backup erstellt am ${whenText(last())}` : 'Noch kein Backup erstellt.';
+  const today = () => Boolean(last()) && new Date(last()).toDateString() === new Date().toDateString();
   const element = a => typeof a === 'string' ? document.querySelector(a) : a instanceof Element ? a : null;
   // Dateiauswahl der Bean (bis 5.10.0 <input id="importFile"> der App)
   const input = document.createElement('input');
@@ -2335,7 +2312,7 @@ function createBackup({ app, storage = null, sync, list, perDevice = [], focus =
   };
   const bean = {
     get last() { return last(); },
-    get today() { return backupToday(last()); },
+    get today() { return today(); },
     async create(anchor, { inBox = false } = {}) {
       const file = backupFileOf(app, data());
       const sharing = shareFiles([file]);   // direkt aus dem Antippen heraus, sonst blockiert Safari das Teilen-Menü
@@ -2366,12 +2343,20 @@ function createBackup({ app, storage = null, sync, list, perDevice = [], focus =
       input.click();   // direkt aus dem Antippen heraus (Safari)
     },
     menuItems(anchor = focus) {
-      return [{ icon: 'save', label: 'Backup erstellen', sub: backupLastText(last()), disabled: empty(), act: () => bean.create(anchor) },
+      return [{ icon: 'save', label: 'Backup erstellen', sub: lastText(), disabled: empty(), act: () => bean.create(anchor) },
         { icon: 'folder-open', label: 'Backup laden', act: () => bean.open(anchor) }];
     },
-    tileHtml() { return backupTileHtml(last(), empty()); },
+    // Fuß der Seitenleiste bzw. Startliste. Seit 4.34.0 (R-9.1, APD-74): die gelbe Backup-Kachel steht nur, solange heute auf diesem
+    // Gerät noch kein Backup erstellt wurde und es etwas zu sichern gibt (leer = keine Einträge); danach verschwindet sie (wie die
+    // Hinweise in den Einstellungen) – ‚Backup erstellen‘ und ‚Letztes Backup …‘ bleiben im Mehr-Menü. Um 0:00 kommt sie wieder
+    // (onDayChange). Seit 4.15.0 (R-1.5): darunter grau die Zeile ‚Offline – …‘, solange die App offline arbeitet – seit 4.34.0 auch
+    // ohne Kachel; die App setzt den Fuß deshalb immer, auch bei leerer Liste.
+    tileHtml() {
+      return `<div class="side-foot">${empty() || today() ? '' : `<div class="bhint"><div>${lastText()}</div>
+      <button type="button" id="hintBackup">${ic('save')}Backup erstellen</button></div>`}${pathmonitor.lineHtml()}</div>`;
+    },
     remind(box) {
-      const n = createNotice(box, { message: '<strong>💾 Denk daran, auch ein Backup zu erstellen.</strong>', detail: backupLastText(last()),
+      const n = createNotice(box, { message: '<strong>💾 Denk daran, auch ein Backup zu erstellen.</strong>', detail: lastText(),
         buttons: [{ id: 'backupNow', label: 'Backup erstellen', icon: 'save', primary: true }] });
       n.on('action', async () => {
         const text = await bean.create(undefined, { inBox: true });
@@ -2383,6 +2368,23 @@ function createBackup({ app, storage = null, sync, list, perDevice = [], focus =
   // Die Schaltfläche der Kachel (#hintBackup, aus tileHtml) – ein Hörer am Dokument (APD-142/W-27)
   document.addEventListener('click', e => { if (e.target.closest?.('#hintBackup')) bean.create('#hintBackup'); });
   return bean;
+}
+
+// Die Datei des Backups schreiben und lesen – nur innen für createBackup und für die Prüfungen (schnittstelle.json, Teil pruefungen)
+// Backup-Datei: ‚Ω Backup <App> JJJJ.MM.TT hh.mm.json‘, mit Zeitpunkt und Gerät (für den Abgleich, R-9.2).
+function backupFileOf(app, data) {
+  const n = new Date(), two = x => String(x).padStart(2, '0');
+  return { name: `Ω Backup ${app} ${n.getFullYear()}.${two(n.getMonth() + 1)}.${two(n.getDate())} ${two(n.getHours())}.${two(n.getMinutes())}.json`, type: 'json',
+    content: JSON.stringify({ ...data, savedAt: Date.now(), savedOn: deviceName() }, null, 2) };
+}
+// Backup-Datei lesen und prüfen; Ergebnis { data, savedAt, savedOn } – Fehler mit verständlichem Grund.
+async function readBackup(file, list) {
+  let data;
+  try { data = JSON.parse(await file.text()); } catch (e) { throw new Error('Die Datei ist kein Backup (kein lesbarer Inhalt).'); }
+  if (!data || !Array.isArray(data[list])) throw new Error('Die Datei ist kein Backup dieser App.');
+  const savedAt = data.savedAt || file.lastModified, savedOn = data.savedOn;
+  delete data.savedAt; delete data.savedOn;
+  return { data, savedAt, savedOn };
 }
 
 /* ---------- AD-Bean recentlydeleted: Zuletzt gelöscht (seit 4.71.0, RLB-126, R-7.10, R-4.12, R-1.13) ---------- */
@@ -5424,7 +5426,6 @@ return Object.seal({
   get SHARE_RESULT() { return SHARE_RESULT; },
   get alert() { return alert; },
   get backupFileOf() { return backupFileOf; }, set backupFileOf(v) { backupFileOf = v; },
-  get backupTileHtml() { return backupTileHtml; },
   get blank() { return blank; },
   get fastScroll() { return fastScroll; },
   get measureAllowed() { return measureAllowed; }, set measureAllowed(v) { measureAllowed = v; },

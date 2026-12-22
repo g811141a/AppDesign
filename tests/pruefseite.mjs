@@ -33,7 +33,7 @@ import { checkSearchWords, langDruecken, checkMessung, sucheAuf, checkTitelBlase
 import { lies as liesMessung, ansicht as messAnsicht } from './abspielen.mjs';
 import { obenOhneKlick, festNachResize } from './safari.mjs';
 import { checkContextMenus } from './kontextmenue.mjs';
-import { checkBackup, checkBackupGeraet, checkSpeicherVoll } from './backup.mjs';
+import { checkBackup, checkBackupGeraet, checkSpeicherVoll, kachelHtml } from './backup.mjs';
 
 const hier = path.dirname(fileURLToPath(import.meta.url));
 // in der festen Fassung liegen ui.js und vorlage/ neben tests/, im Arbeitsstand ui.js unter vN/ (seit 5.0.0 v5/, arbeitsOrdner)
@@ -281,7 +281,6 @@ export async function checkWerte(p) {
       return { cls: d?.className, sym: !!d?.querySelector(':scope > svg.ic.sym[aria-hidden="true"]'), h3: d?.querySelector(':scope > h3')?.textContent ?? null,
         p: d?.querySelector(':scope > p')?.textContent ?? null, knopf: d?.querySelector(':scope > button.leer-knopf')?.id ?? null, knopfText: d?.querySelector(':scope > button')?.textContent ?? null }; };
     const datei = AD.backupFileOf('Neue App', { items: [{ id: 'x', title: 'A & B', sub: { u001: { text: '„Zitat“ 👍🏽' } } }], deleted: [] });
-    const tag = 864e5;
     return {
       icon: svg(AD.ic('pencil')), iconUnbekannt: (() => { const alt = console.error; let meldung = ''; console.error = (...a) => { meldung = a.join(' '); };
         try { return { html: AD.ic('gibt-es-nicht'), meldung }; } finally { console.error = alt; } })(), symbole: Object.keys(AD.ICONS), ellipsis: dom(AD.ic('ellipsis')).firstElementChild?.hasAttribute('data-mehr'),
@@ -294,7 +293,6 @@ export async function checkWerte(p) {
       mark: [AD.markWords('Café Crème in Zürich', AD.searchWords('cafe zurich')), AD.markWords('Sydney', []), AD.markWords('A &amp; B', AD.searchWords('&'))],
       css: AD.outputCss('.rt'), share: ['shared', 'downloaded', 'aborted', 'error'].map(k => AD.shareResultText(k, 'Neue App 2026.11.19 10.05.html')),
       datei: { name: datei.name, type: datei.type, content: datei.content },
-      kachel: { heute: AD.backupTileHtml(Date.now()), alt: AD.backupTileHtml(Date.now() - 3 * tag), nie: AD.backupTileHtml(0), leer: AD.backupTileHtml(0, true) },
     };
   });
   // Icons (R-1.8): svg.ic mit aria-hidden; unbekannter Name gibt kein kaputtes Markup (genau ein svg, nichts daneben)
@@ -345,10 +343,11 @@ export async function checkWerte(p) {
   if (rund.fehler || JSON.stringify(rund.data) !== JSON.stringify(sollDaten) || rund.at !== 'number' || rund.on !== 'string')
     E('R-9.1', 'Backup', `readBackup(backupFileOf(…)) ergibt ${JSON.stringify(rund).slice(0, 200)}, soll dieselben Daten mit savedAt und savedOn getrennt`);
   if (!/kein Backup dieser App/.test(rund.fremd || '')) E('R-9.1', 'Backup', `Backup einer anderen App wird gelesen (${rund.fremd || 'kein Fehler'})`);
-  const K = r.kachel, kachel = t => /class="bhint"/.test(t) && /id="hintBackup"/.test(t);
+  const jetzt = await p.evaluate(() => Date.now()), [heute, alt, nie, leer] = await kachelHtml(p, [[jetzt], [jetzt - 3 * 864e5], [0], [0, true]]);
+  const K = { heute, alt, nie, leer }, kachel = t => /class="bhint"/.test(t) && /id="hintBackup"/.test(t);
   if (kachel(K.heute) || !kachel(K.alt) || !kachel(K.nie) || kachel(K.leer) || ![K.heute, K.alt, K.nie, K.leer].every(t => t.startsWith('<div class="side-foot">'))
     || !/Noch kein Backup erstellt\./.test(K.nie) || !/Letztes Backup erstellt am \d{2}\.\d{2}\.\d{4} um \d{2}:\d{2}/.test(K.alt))
-    E('R-9.1', 'Backup', `backupTileHtml: Kachel heute ${kachel(K.heute)}, alt ${kachel(K.alt)}, nie ${kachel(K.nie)}, ohne Einträge ${kachel(K.leer)} – soll nur alt und nie`);
+    E('R-9.1', 'Backup', `tileHtml: Kachel heute ${kachel(K.heute)}, alt ${kachel(K.alt)}, nie ${kachel(K.nie)}, ohne Einträge ${kachel(K.leer)} – soll nur alt und nie`);
   // Abgleich (R-9.2 bis R-9.4): alle Fälle wie abgleich-regeln, mit sync der Mindestseite
   for (const f of await checkSync(p)) E((f.match(/^R-9\.\d/) || ['R-9.3'])[0], 'Abgleich', f.replace(/^R-9\.\d /, ''));
   return errors;

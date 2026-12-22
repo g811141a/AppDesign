@@ -80,8 +80,8 @@ export async function checkBackup(page, { menu = '#sideMore', list, dateiname = 
   if (!bad || bad.title !== 'Backup laden' || !bad.text.startsWith('⚠️') || !/konnte nicht gelesen werden/.test(bad.text)) E('R-9.2 unlesbare Datei: kein kleines Fenster ‚Backup laden‘ mit ⚠️ und Grund');
   await closeMsg();
   // 5. Backup-Kachel nur, solange heute noch kein Backup erstellt wurde und es Einträge gibt; die Offline-Zeile steht immer im Fuß (APD-74)
-  const f = await page.evaluate(() => { const gestern = new Date(); gestern.setDate(gestern.getDate() - 1);
-    return [AD.backupTileHtml(0), AD.backupTileHtml(gestern.getTime()), AD.backupTileHtml(Date.now()), AD.backupTileHtml(0, true)].map(h => ({ kachel: h.includes('class="bhint"'), zeile: h.includes('class="ad-pathmonitor-line"') })); });
+  const { jetzt, gestern } = await page.evaluate(() => { const g = new Date(); g.setDate(g.getDate() - 1); return { jetzt: Date.now(), gestern: g.getTime() }; });
+  const f = (await kachelHtml(page, [[0], [gestern], [jetzt], [0, true]])).map(h => ({ kachel: h.includes('class="bhint"'), zeile: h.includes('class="ad-pathmonitor-line"') }));
   if (!f[0].kachel || !f[1].kachel) E('R-9.1 Backup-Kachel fehlt, obwohl heute noch kein Backup erstellt wurde');
   if (f[2].kachel) E('R-9.1 Backup-Kachel steht, obwohl heute schon ein Backup erstellt wurde');
   if (f[3].kachel) E('R-9.1 Backup-Kachel steht bei leerer Liste');
@@ -94,6 +94,15 @@ export async function checkBackup(page, { menu = '#sideMore', list, dateiname = 
     await openMenu(); await page.locator('.menu .mi', { hasText: 'Backup erstellen' }).click(); } }));
   return errors;
 }
+// Fuß der Liste (tileHtml) eigener Exemplare der AD-Bean backup mit nachgebildetem storage, je Fall [lastBackup, leer] – seit 5.20.0 (APD-136 Paket 4), bis 5.19.0
+// AD.backupTileHtml(ms, leer). Die Exemplare hinterlassen in der Seite nichts: kein Hörer für #hintBackup am Dokument, keine Dateiauswahl.
+export const kachelHtml = (p, faelle) => p.evaluate(faelle => {
+  const vorher = new Set(document.querySelectorAll('input[data-ad-bean="backup"]'));
+  document.addEventListener = () => {};
+  try {
+    return faelle.map(([lastBackup, leer]) => AD.createBackup({ app: 'Prüfung', storage: { data: { settings: { lastBackup }, items: leer ? [] : [{ id: 'x' }] } }, sync: null, list: 'items' }).tileHtml());
+  } finally { delete document.addEventListener; document.querySelectorAll('input[data-ad-bean="backup"]').forEach(i => { if (!vorher.has(i)) i.remove(); }); }
+}, faelle);
 // APD-145/T-8 (seit 5.0.0, Namensraum AD): ein Backup aus einer älteren App-Version (vorlage.backup, erzeugt mit dieser Version) lädt mit ‚Ersetzen‘ mit
 // denselben Daten – die Liste im Speicher der App (schluessel) gleicht danach der Liste der älteren Version (vorlage.speicher).
 //   t.liste(await checkBackupAlt(p, { list: 'trips', schluessel: 'reiselogbuch.v1', vorlage: new URL('alt-3.59.3.json', import.meta.url) }));
