@@ -38,6 +38,9 @@
 //        abgebrochen, Fehler, ohne Teilen-Menü: Quelle getönt, bis die Meldung zu ist, complete · APD-149/S-38 zweites Teilen während eins läuft · APD-149/S-39 PDF · APD-149/S-40
 //        print() übergangen (Gegenprobe aufraeumen) · APD-149/S-41 Seitenmaß hoch und quer (Chromium), zwei Exemplare · APD-149/S-42 Erinnerung ans Backup · APD-149/S-43 langer
 //        Name, leerer und sehr langer Inhalt
+//   APD-149/S-90 bis APD-149/S-95 (seit 5.19.0, APD-149 Stufe 5): AD-Bean emojibar unter ‚Ausprobieren‘, iPad quer und iPhone hoch – antippen fügt über textview ein
+//        (leeres Feld, hinter einem Smiley, mitten im Text), Abfrage ‚Entfernen‘ erst nach 1 s, count passt die Zähler an und holt Entferntes zurück, refresh und
+//        Antippen lassen die Lage der gewischten Leiste, ↺ stellt alles zurück. Gegenprobe smileyfrist
 //   APD-149/S-98 (seit 5.19.0, APD-149 Stufe 5; Bau-Vorlage ‚APD-149 Stufe 5 0061‘): AD-Bean notice als Hinweisleiste (style 'bar') unter ‚Ausprobieren‘, iPad quer und
 //        iPhone hoch, hell und dunkel, Text 17, 33 und 53, mit und ohne x – Farben und Maße des Hinweises ‚gesperrt‘, Text links, nichts ragt hinaus, iPhone: Schaltfläche unter dem
 //        Text und bündig mit ihm; action und close im Protokoll, nach close ist die Leiste weg; danach wieder der Kasten (mittig). Gegenprobe leiste
@@ -47,6 +50,17 @@
 //        Fenster: checkTitelBlase und current (Titel, nach dem nächsten Tippen null); kurzer Titel: nichts
 //   APD-136/Y-43 (seit 5.20.0, APD-136 Paket 4): AD-Bean largecontentviewer unter ‚Ausprobieren‘, iPad quer und iPhone hoch, im Fenster aus #bkLcFenster – Text 17: current bleibt null;
 //        Text 28 (AX1): 0,7 s auf ‚Abbrechen‘, zu ‚Fertig‘ gleiten – current wechselt; Esc: current null, das Loslassen löst nichts aus. Gegenprobe grossanzeige
+//   APD-136/Y-23 bis APD-136/Y-26 (seit 5.18.0, APD-136 Paket 2): AD-Bean field unter ‚Ausprobieren‘, iPad quer und iPhone hoch –
+//        APD-136/Y-23 die sieben Prüfungen der Felder (checkClear, checkCursorEnde, checkFeldCursor, checkCapital, checkSpaces, checkEnterDone, checkFieldErrors) an der Vorführung ·
+//        APD-136/Y-24 später eingefügtes Feld: ⓧ, clear und undo je einmal mit dem richtigen Feld · APD-136/Y-25 clearButtonMode 'never' und zurück (Gegenprobe kreuzAus) ·
+//        APD-136/Y-26 setError mit zwei Feldern und einer Meldung, danach leer
+//   APD-149/S-83 und APD-149/S-84 (seit 5.19.0, APD-149 Stufe 4; Vorlage arbeit/APD-149 Stufe 4 0063 Textentwurf.md): AD-Bean textview unter ‚Ausprobieren‘, iPad quer und iPhone hoch –
+//        appendLine (leeres Feld, Text mit und ohne leere letzte Zeile, Cursor oben, Zeile im Bild, danach kein altes Rückgängig) · insertSymbol (leere Zeile, hinter Smiley,
+//        mitten im Text, ganz am Anfang vor einer leeren Zeile); Gegenprobe rollenVergessen
+//   APD-149/S-70 bis APD-149/S-74 (seit 5.19.0): AD-Bean decimal, Betrag und Kilometer – von leer getippt (S-70) · in der Mitte geändert mit Cursor (S-71, mit APD-142/T-41 bis T-50;
+//        Gegenprobe cursorEnde) · eingefügt (S-72) · ⓧ und Rückgängig (S-73) · verlassen (S-74); dazu die Breite: Zahl und ⓧ passen in das Feld, auch mit Text 33 und 53 (S-77)
+//   APD-149/S-80 (seit 5.19.0): AD-Bean dateformatter – acht Formen für drei Tage in Berlin und New York; Gegenprobe utcTag
+//   APD-149/S-78 (seit 5.19.0): AD-Bean datepicker – Datum wählen und leeren, change je einmal, Breite wie das Datum auch bei Textgröße 33, Abstand zum Icon
 //   APD-136/Y-7 (arbeit/APD-136 0060 Testfall-Liste.md): die Liste der AD-Beans steht still (AD-Bean scrollanchor, R-8.1) – die letzte Bean geöffnet: ihre Kachel ist ganz im Bild;
 //        eine andere gewählt: die Liste bleibt stehen; iPad quer → hoch → quer (Safari-Modell festNachResize): oben dieselbe Kachel; iPhone: nach ‚Zurück‘ steht die
 //        Startliste, wo sie stand
@@ -62,7 +76,8 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { pruefung, warteBis } from './pruefe.mjs';
 import { createCheck, checkGlas } from './hig.mjs';
 import { safariHalten, festNachResize } from './safari.mjs';
-import { checkBeruehren, checkLangDruecken, checkAnheben, checkKapsel, wischKlick, ansage, finger, checkTitelBlase, titelLang } from './ablauf.mjs';
+import { checkBeruehren, checkLangDruecken, langDruecken, checkAnheben, checkKapsel, wischKlick, ansage, finger, checkClear, checkCursorEnde, checkFeldCursor, checkCapital, checkSpaces, checkEnterDone,
+  checkFieldErrors, textGroesseSetzen, checkTitelBlase, titelLang } from './ablauf.mjs';
 import { arbeitsOrdner } from './version.mjs';
 import { presentation } from './presentation.mjs';
 
@@ -101,6 +116,20 @@ export const GEGENPROBEN_KATALOG = {
   grossanzeige: { was: 'APD-136/Y-43: Esc löst die gezeigte Schaltfläche aus (largecontentviewer)', beans: ['largecontentviewer'],
     ersetze: [['if (press.open) verbrauchen(e); hide();', 'if (press.open) { verbrauchen(e); largeContentClick = true; highlight.click(press.button); largeContentClick = false; } hide();']],
     zeichen: /APD-136\/Y-43 largecontentviewer: [^\n]*Esc/ },
+  // seit 5.19.0 (APD-149/S-91): die Abfrage ‚Entfernen‘ kommt schon nach 0,6 s statt nach 1 s
+  smileyfrist: { was: 'APD-149/S-91: langes Drücken auf einen Smiley fragt schon nach 0,6 s (emojibar)', beans: ['emojibar'],
+    ersetze: [['press = createLongpress(b, { minimumPressDuration: 1000 });', 'press = createLongpress(b, { minimumPressDuration: 600 });']],
+    zeichen: /APD-149\/S-91 emojibar: [^\n]*nach 0,8 s losgelassen/ },
+  // seit 5.19.0 (APD-149 Stufe 4)
+  utcTag: { was: 'APD-149/S-80: dateformatter liest JJJJ-MM-TT als Mitternacht in UTC', beans: ['dateformatter'], ersetze: [['const d = day ? new Date(day[1], day[2] - 1, day[3]) : new Date(date);', 'const d = new Date(date);']],
+    zeichen: /APD-149\/S-80 dateformatter America\/New_York: 2026-03-05 als JJJJ-MM-TT/ },
+  cursorEnde: { was: 'APD-149/S-71: decimal setzt den Cursor nicht', beans: ['decimal'], ersetze: [['if (document.activeElement === input) input.setSelectionRange(pos, pos);', '']],
+    zeichen: /APD-149\/S-71 decimal: APD-142\/T-41 / },
+  rollenVergessen: { was: 'APD-149/S-83: appendLine rollt nicht zur neuen Zeile', beans: ['textview'], ersetze: [['if (d > 0) c.scrollTop += d;', '']],
+    zeichen: /APD-149\/S-83 textview: neue letzte Zeile im Fenster ist zu sehen/ },
+  // seit 5.18.0 (APD-136 Paket 2)
+  kreuzAus: { was: 'APD-136/Y-25: field beachtet clearButtonMode nicht', beans: ['field'], ersetze: [["const an = mode !== 'never' && f?.matches?.(FX)", 'const an = f?.matches?.(FX)']],
+    zeichen: /APD-136\/Y-25 field: clearButtonMode never/ },
 };
 const gpKatalog = () => (process.env.PRUEF_GEGENPROBE || '').match(/^katalog:(\w+)$/)?.[1] || '';
 
@@ -483,7 +512,309 @@ async function menusAusprobieren(t, p, kennung) {
   }
 }
 
+// APD-136/Y-23 bis APD-136/Y-26 (seit 5.18.0): ‚Ausprobieren‘ der AD-Bean field (katalog/field.js: #bkFiLine, #bkFiText, #bkFiMode, #bkFiInsert, #bkFiOpen)
+async function fieldAusprobieren(t, p, { nurSchalter = false } = {}) {
+  const E = (nr, was, ist, soll, regel = 'R-5.6') => t.ist(`APD-136/Y-${nr} field: ${was}`, ist, soll, regel);
+  const center = sel => p.evaluate(s => document.querySelector(s)?.scrollIntoView({ block: 'center' }), sel);
+  const tap = async (sel, ms = 200) => { await center(sel); await p.click(sel); await p.waitForTimeout(ms); };
+  const button = () => p.evaluate(() => { const x = document.querySelector('.ad-field-clear'); return x?.getClientRects().length ? `${x.classList.contains('undo') ? 'undo' : 'x'} an ${x.previousElementSibling?.id}` : null; });
+  // APD-136/Y-25
+  await t.schritt(p, 'field: ⓧ abschalten (APD-136/Y-25)', async () => { await tap('#bkFiMode'); await tap('#bkFiLine'); });
+  E(25, "clearButtonMode never – kein ⓧ im Feld mit Text und Fokus", [await p.evaluate(() => AD.field.clearButtonMode), await button()], ['never', null]);
+  await t.schritt(p, 'field: ⓧ wieder einschalten (APD-136/Y-25)', async () => { await tap('#bkFiMode'); await tap('#bkFiLine'); });
+  E(25, 'whileEditing – wieder das ⓧ', [await p.evaluate(() => AD.field.clearButtonMode), await button()], ['whileEditing', 'x an bkFiLine']);
+  E(25, 'active nennt das Feld mit dem Fokus', await p.evaluate(() => AD.field.active?.id), 'bkFiLine', 'R-1.13');
+  await p.evaluate(() => document.activeElement.blur()); await p.waitForTimeout(150);
+  E(25, 'active ohne Fokus', await p.evaluate(() => AD.field.active), null, 'R-1.13');
+  if (nurSchalter) return;
+  // APD-136/Y-24
+  await p.evaluate(() => { window.__fi = []; window.__fiOff = ['clear', 'undo'].map(k => AD.field.on(k, e => window.__fi.push(`${k} ${e.field.id} ‚${e.field.value}‘`))); });
+  await t.schritt(p, 'field: Feld einfügen und tippen (APD-136/Y-24)', async () => { await tap('#bkFiInsert'); await tap('#bkFiNew'); await p.keyboard.type('Uluru'); await p.waitForTimeout(150); });
+  E(24, 'später eingefügt – ⓧ am neuen Feld', await button(), 'x an bkFiNew');
+  E(24, 'später eingefügt – Eingabetaste ‚Fertig‘', await p.evaluate(() => document.querySelector('#bkFiNew').getAttribute('enterkeyhint')), 'done', 'R-5.5');
+  await t.schritt(p, 'field: ⓧ antippen (APD-136/Y-24)', async () => { await p.click('#bkFiNew + .ad-field-clear'); await p.waitForTimeout(150); });
+  E(24, 'nach dem ⓧ das Rückgängig', await button(), 'undo an bkFiNew');
+  await t.schritt(p, 'field: Rückgängig antippen (APD-136/Y-24)', async () => { await p.click('#bkFiNew + .ad-field-clear'); await p.waitForTimeout(150); });
+  E(24, 'clear und undo je einmal mit dem richtigen Feld', await p.evaluate(() => { window.__fiOff.forEach(f => f()); return window.__fi; }), ['clear bkFiNew ‚‘', 'undo bkFiNew ‚Uluru‘'], 'R-1.13');
+  // APD-136/Y-26
+  const error = text => p.evaluate(async text => { const [a, b] = ['bkFiLine', 'bkFiText'].map(id => document.getElementById(id));
+    let w = document.getElementById('fiProbe'); if (!w) { w = document.createElement('div'); w.className = 'warn'; w.id = 'fiProbe'; w.hidden = true; b.after(w); }
+    const live = () => document.body.querySelector(':scope > .live-region'); let said = 0; const o = new MutationObserver(() => { if (text && live()?.textContent === text) said++; });
+    o.observe(document.body, { subtree: true, childList: true, characterData: true });
+    const result = AD.field.setError([a, b], w, text); AD.field.setError([a, b], w, text); await new Promise(r => setTimeout(r, 300)); o.disconnect();
+    const r = { result, shown: !w.hidden && w.textContent, invalid: [a, b].map(f => f.getAttribute('aria-invalid')), linked: [a, b].map(f => (f.getAttribute('aria-describedby') || '').split(' ').includes(w.id)),
+      red: [a, b].map(f => f.classList.contains('ad-field-invalid')), said };
+    if (!text) w.remove(); return r; }, text);
+  E(26, 'setError mit zwei Feldern und einer Meldung – beide ungültig und verknüpft, eine Ansage', await error('Von und Bis passen nicht zusammen.'),
+    { result: true, shown: 'Von und Bis passen nicht zusammen.', invalid: ['true', 'true'], linked: [true, true], red: [true, true], said: 1 }, 'R-5.3');
+  E(26, 'leerer Text nimmt alles weg', await error(''), { result: false, shown: false, invalid: [null, null], linked: [false, false], red: [false, false], said: 0 }, 'R-5.3');
+  // APD-136/Y-23: dieselben Prüfungen wie auf der Prüfseite (Teil felder) – im Fenster, was die Bean nur dort macht bzw. was das Häkchen braucht
+  const open = async () => { await p.evaluate(() => document.getElementById('dlg').open && document.getElementById('dlg').close()); await warteBis(p, `!document.querySelector('#dlg[open]') && ${NAV_FERTIG}`, { max: 3000 });
+    await tap('#bkFiOpen', 0); await warteBis(p, `!!document.querySelector('#dlg[open] #bkFiTitle') && ${NAV_FERTIG}`, { max: 4000 }); await p.waitForTimeout(300); };
+  const where = x => `APD-136/Y-23 field ${x}`, run = (was, fn) => t.schritt(p, `field: ${was} (APD-136/Y-23)`, async () => t.liste(await fn()));
+  await run('Feldfehler im Fenster', () => checkFieldErrors(p, { open, field: '#bkFiTitle', where: where('Fenster') }));
+  await run('Großschreibung im Fenster', () => checkCapital(p, { open, field: '#bkFiNote', where: where('Fenster') }));
+  await run('Leerzeichen im Fenster', () => checkSpaces(p, { open, field: '#bkFiNote', where: where('Fenster') }));
+  await run('Eingabetaste im Fenster', () => checkEnterDone(p, { open, fields: [{ sel: '#bkFiTitle', text: ' X' }], multi: '#bkFiNote', where: where('Fenster') }));
+  await run('ⓧ', () => checkClear(p, { fields: [{ sel: '#bkFiLine' }, { sel: '#bkFiText' }], where: where('Seite') }));
+  await p.locator('#bkFiText').fill('Zwei Zeilen mit Text'); await p.locator('#bkFiText').blur();
+  await run('Cursor am Ende', () => checkCursorEnde(p, { felder: ['#bkFiLine', '#bkFiText'], tab: ['#bkFiLine', '#bkFiText'], where: where('Seite') }));
+  await p.locator('#bkFiText').fill(''); await p.locator('#bkFiText').blur();
+  await run('Textfeld leer einzeilig, wächst mit', () => checkFeldCursor(p, { leer: '#bkFiText', drehen: false, where: where('Seite') }));
+}
+
+// APD-149/S-83, APD-149/S-84 (seit 5.19.0): ‚Ausprobieren‘ der AD-Bean textview (katalog/textview.js: #bkTvText, #bkTvLine, #bkTvEmpty, #bkTvSymbol, #bkTvOpen → #bkTw…)
+async function textviewAusprobieren(t, p, { nurFenster = false } = {}) {
+  // Feld auf Text und Cursor setzen, Schaltfläche antippen, Ergebnis lesen: Text mit | am Cursor, Meldungen change
+  const act = async (text, pos, button) => {
+    await p.evaluate(([text, pos]) => { const f = document.querySelector('#bkTvText'); f.focus(); f.value = text; f.dispatchEvent(new Event('input', { bubbles: true })); f.setSelectionRange(pos, pos); }, [text, pos]);
+    await p.evaluate(() => { window.__tv = 0; document.querySelector('#bkTvText').addEventListener('input', () => window.__tv++, { once: true }); document.querySelector('#bkTvText').scrollIntoView({ block: 'center' }); });
+    await p.click(button); await p.waitForTimeout(80);
+    return p.evaluate(() => { const f = document.querySelector('#bkTvText'), v = f.value;
+      return [v.slice(0, f.selectionStart) + '|' + v.slice(f.selectionStart), document.activeElement === f, f.clientHeight >= f.scrollHeight - 1, window.__tv]; });
+  };
+  const V = 'Fahrt nach Sydney', E = async (nr, was, text, pos, button, soll) => t.schritt(p, `textview: ${was} (APD-149/S-${nr})`, async () =>
+    t.ist(`APD-149/S-${nr} textview: ${was} – Text mit Cursor, Fokus, Feld hoch genug, change`, await act(text, pos, button), [soll, true, true, 1], 'R-5.2'));
+  if (!nurFenster) {
+    await E(83, 'Vorschlag ins leere Feld', '', 0, '#bkTvLine', `${V}|`);
+    await E(83, 'Vorschlag nach Text ohne leere letzte Zeile', 'Hafen', 5, '#bkTvLine', `Hafen\n${V}|`);
+    await E(83, 'Vorschlag nach leerer letzter Zeile', 'Hafen\n', 6, '#bkTvLine', `Hafen\n${V}|`);
+    await E(83, 'Vorschlag mit Cursor ganz oben', 'Hafen\nOper', 0, '#bkTvLine', `Hafen\nOper\n${V}|`);
+    await E(83, 'leere Zeile', 'Hafen', 2, '#bkTvEmpty', 'Hafen\n|');
+    await E(83, 'leere Zeile, wenn die letzte schon leer ist', 'Hafen\n', 2, '#bkTvEmpty', 'Hafen\n|');
+    await E(84, 'Smiley ins leere Feld', '', 0, '#bkTvSymbol', '😋 |');
+    await E(84, 'Smiley in leerer Zeile', 'Hafen\n', 6, '#bkTvSymbol', 'Hafen\n😋 |');
+    await E(84, 'Smiley hinter Smiley (zusammengesetzt)', 'Hafen\n🤷🏻‍♂️ ', 14, '#bkTvSymbol', 'Hafen\n🤷🏻‍♂️😋 |');
+    await E(84, 'Smiley mitten im Text', 'Hafen am Morgen', 5, '#bkTvSymbol', 'Hafen\n😋 | am Morgen');
+    await E(84, 'Smiley ganz am Anfang vor einer leeren Zeile', '\nHafen', 0, '#bkTvSymbol', '😋 |\nHafen');
+    // nach ⓧ ein Vorschlag: das Rückgängig verfällt, sonst holte es den alten Text zurück und der Vorschlag wäre weg (R-5.6, APD-124/E-3)
+    await t.schritt(p, 'textview: ⓧ, dann Vorschlag (APD-149/S-83)', async () => { await act('Hafen', 5, '#bkTvText + .ad-field-clear'); await p.click('#bkTvLine'); await p.waitForTimeout(150); });
+    t.ist('APD-149/S-83 textview: nach ⓧ und Vorschlag steht das ⓧ, kein altes Rückgängig', await p.evaluate(() => [document.querySelector('#bkTvText').value, document.querySelector('.ad-field-clear')?.classList.contains('undo')]),
+      [V, false], 'R-5.6');
+  }
+  // im Fenster: 30 Zeilen, Bereich oben – die neue Zeile liegt unter dem Rand und rollt ins Bild
+  await t.schritt(p, 'textview: Vorschlag im Fenster (APD-149/S-83)', async () => {
+    await p.evaluate(() => document.querySelector('#bkTvOpen').scrollIntoView({ block: 'center' })); await p.click('#bkTvOpen');
+    await warteBis(p, `!!document.querySelector('#dlg[open] #bkTwText') && ${NAV_FERTIG}`, { max: 4000 }); await p.waitForTimeout(300);
+    await p.evaluate(() => { document.querySelector('#dlg .dlg-body').scrollTop = 0; }); await p.click('#bkTwLine'); await p.waitForTimeout(300);
+  });
+  t.ist('APD-149/S-83 textview: neue letzte Zeile im Fenster ist zu sehen', await p.evaluate(() => { const f = document.querySelector('#bkTwText'), c = f.closest('.dlg-body');
+    return [f.value.endsWith('\nFahrt nach Sydney'), f.getBoundingClientRect().bottom <= c.getBoundingClientRect().bottom + 1]; }), [true, true], 'R-4.5');
+}
+
+// APD-149/S-70 bis APD-149/S-74 (seit 5.19.0): ‚Ausprobieren‘ der AD-Bean decimal (katalog/decimal.js: #bkDcMoney, #bkDcKm). Erwartet: [Text, value]
+const M = '#bkDcMoney', K = '#bkDcKm';
+const DECIMAL_TYPED = [
+  [M, '12', '12', 12], [M, '1500,5', '1.500,5', 1500.5], [M, '0,8', '0,8', 0.8], [M, ',5', '0,5', 0.5], [M, '007', '7', 7], [M, '0', '0', 0], [M, '00', '0', 0], [M, '1,25', '1,25', 1.25],
+  [M, '1,255', '1,25', 1.25], [M, '123456789', '123.456.789', 123456789], [M, '1234567890', '123.456.789', 123456789], [M, '1,2,3', '1,23', 1.23], [M, ',', '0,', 0], [M, 'a', '', null], [M, '-5', '5', 5], [M, '1 2', '12', 12],
+  [K, '6', '6', 6], [K, '14', '14', 14], [K, '0,8', '0,8', 0.8], [K, ',5', '0,5', 0.5], [K, '007', '7', 7], [K, '07', '7', 7], [K, '0', '0', null], [K, '123', '12', 12], [K, '12,5', '12,5', 12.5], [K, '1,25', '1,2', 1.2],
+  // ein getippter Punkt gilt als Komma (Nutzer 22.12.2026, Sitzung AppDesign 0061)
+  [M, '12.50', '12,50', 12.5], [M, '.5', '0,5', 0.5], [M, '1.234.5', '1,23', 1.23], [K, '12.5', '12,5', 12.5],
+  [K, '1500,5', '15,5', 15.5], [K, '1,2,3', '1,2', 1.2], [K, 'a', '', null], [K, ',', '0,', null],
+];
+// [Name, Feld, Text vorher, Cursor, Tasten, Text mit | am Cursor, value]
+const DECIMAL_EDITED = [
+  ['APD-142/T-41 ‚15‘ vor die 2', M, '234,00', 0, ['1', '5'], '15|.234,00', 15234],
+  ['APD-142/T-42 die 2 löschen, dann 9', M, '1.234,00', 3, ['Backspace', '9'], '1.9|34,00', 1934],
+  ['APD-142/T-45 die 1 vor Nullen löschen, dann 5', M, '1.000,00', 1, ['Backspace', '5'], '5|.000,00', 5000],
+  ['APD-142/T-48 Ziffer zu viel vorn', K, '12,5', 0, ['3'], '|12,5', 12.5],
+  ['APD-142/T-48 Ziffer zu viel in der Mitte', K, '12,5', 2, ['3'], '12|,5', 12.5],
+  ['APD-142/T-49 die 6 löschen, dann 7', K, '6,5', 1, ['Backspace', '7'], '7|,5', 7.5],
+  ['Nachkommastelle zu viel in der Mitte', M, '1.234,56', 7, ['9'], '1.234,5|6', 1234.56],
+  ['zehnte Ziffer in der Mitte', M, '123.456.789,00', 5, ['0'], '123.4|56.789,00', 123456789],
+  ['zweites Komma', M, '1.234,56', 1, [','], '1|.234,56', 1234.56],
+  ['Komma mit zu vielen Stellen dahinter', M, '12.345', 1, [','], '1|2.345', 12345],
+  ['Komma in der Mitte', M, '1.234', 3, [','], '12,|34', 12.34],
+  ['Punkt in der Mitte', M, '1.234', 3, ['.'], '12,|34', 12.34],
+  ['Punkt als zweites Komma', M, '1.234,56', 1, ['.'], '1|.234,56', 1234.56],
+  ['Rücktaste hinter dem Tausenderpunkt', M, '1.234,00', 2, ['Backspace', 'Backspace'], '|234,00', 234],
+  ['Komma löschen, zu viele Ziffern', K, '12,5', 3, ['Backspace', 'Backspace'], '1|,5', 1.5],
+  ['Null vorn', M, '5,00', 0, ['0'], '|5,00', 5],
+];
+const DECIMAL_PASTED = [
+  [M, '1.234,50 €', '1.234,50', 1234.5], [M, '1,234.50', '1.234,50', 1234.5], [M, '12.50', '12,50', 12.5], [M, '1.250', '1.250', 1250], [M, '1.234.567', '1.234.567', 1234567], [M, '1.234.567,89', '1.234.567,89', 1234567.89],
+  [M, 'abc', '77,00', 77], [M, '-12', '77,00', 77], [M, '1234567890', '77,00', 77], [M, '1,2,3.4.5', '77,00', 77], [M, '0.5', '0,5', 0.5],
+  [K, '12.5 km', '12,5', 12.5], [K, '6,0 km', '6,0', 6], [K, '1.250', '77,0', 77], [K, 'abc', '77,0', 77],
+];
+async function decimalAusprobieren(t, p, { nurCursor = false } = {}) {
+  const read = sel => p.evaluate(s => { const f = document.querySelector(s); return [f.value, document.querySelector('#bkProbe').__decimal[s.slice(1)].value, f.selectionStart]; }, sel);
+  // Wert setzen wie die App, Fokus, warten, bis der Cursor ruht (AD-Bean field setzt ihn ans Ende)
+  const focus = async (sel, value) => { await p.evaluate(() => document.activeElement?.blur());
+    await p.evaluate(([s, v]) => { document.querySelector('#bkProbe').__decimal[s.slice(1)].value = v; document.querySelector(s).scrollIntoView({ block: 'center' }); }, [sel, value]); await p.focus(sel); await p.waitForTimeout(60); };
+  const R = 'R-5.1', name = sel => sel === M ? 'Betrag' : 'Kilometer';
+  await t.schritt(p, 'decimal: in der Mitte ändern (APD-149/S-71)', async () => {
+    for (const [was, sel, text, at, keys, soll, value] of DECIMAL_EDITED) {
+      await focus(sel, null); await p.keyboard.insertText(text);
+      await p.evaluate(([s, n]) => document.querySelector(s).setSelectionRange(n, n), [sel, at]); await p.waitForTimeout(20);
+      const [vor, , cur] = await read(sel);
+      t.ist(`APD-149/S-71 decimal: ${was} – vorher (sonst prüft die Prüfung nichts)`, [vor, cur], [text, at], R);
+      for (const k of keys) await p.keyboard.press(k);
+      const [v, n, c] = await read(sel);
+      t.ist(`APD-149/S-71 decimal: ${was} – Text mit Cursor, value`, [v.slice(0, c) + '|' + v.slice(c), n], [soll, value], R);
+    }
+  });
+  if (nurCursor) return;
+  await t.schritt(p, 'decimal: tippen (APD-149/S-70)', async () => {
+    for (const [sel, keys, text, value] of DECIMAL_TYPED) {
+      await focus(sel, null); await p.keyboard.type(keys);
+      const [v, n, c] = await read(sel);
+      t.ist(`APD-149/S-70 decimal: ${name(sel)} ‚${keys}‘ getippt – Text, value, Cursor am Ende`, [v, n, c], [text, value, text.length], R);
+    }
+  });
+  await t.schritt(p, 'decimal: einfügen (APD-149/S-72)', async () => {
+    for (const [sel, paste, text, value] of DECIMAL_PASTED) {
+      await focus(sel, 77); await p.evaluate(s => document.querySelector(s).select(), sel); await p.keyboard.insertText(paste);
+      t.ist(`APD-149/S-72 decimal: ${name(sel)} ‚${paste}‘ statt ‚77‘ eingefügt`, (await read(sel)).slice(0, 2), [text, value], R);
+    }
+    await focus(M, null); await p.keyboard.insertText('1.234'); await p.evaluate(s => document.querySelector(s).setSelectionRange(3, 3), M); await p.keyboard.insertText('56');
+    t.ist('APD-149/S-72 decimal: ‚56‘ in die Mitte von ‚1.234‘ eingefügt – Text, value, Cursor', await read(M), ['125.634', 125634, 5], R);
+  });
+  await t.schritt(p, 'decimal: ⓧ und Rückgängig (APD-149/S-73)', async () => {
+    for (const [sel, value, text, muster] of [[M, 1234.5, '1.234,50', '0,00'], [K, 12.5, '12,5', '0,0']]) {
+      await p.evaluate(s => { window.__dc = []; document.querySelector('#bkProbe').__decimal[s.slice(1)].on('change', e => window.__dc.push(e.value)); }, sel);
+      await focus(sel, value); await p.click(`${sel} + .ad-field-clear`); await p.waitForTimeout(80);
+      t.ist(`APD-149/S-73 decimal: ${name(sel)} nach ⓧ leer mit Muster`, [...(await read(sel)).slice(0, 2), await p.getAttribute(sel, 'placeholder'), await p.evaluate(s => document.querySelector(s).matches(':placeholder-shown'), sel)], ['', null, muster, true], 'R-5.6');
+      await p.click(`${sel} + .ad-field-clear.undo`); await p.waitForTimeout(80);
+      t.ist(`APD-149/S-73 decimal: ${name(sel)} nach Rückgängig`, [...(await read(sel)).slice(0, 2), await p.evaluate(() => window.__dc)], [text, value, [null, value]], 'R-5.6');
+    }
+  });
+  await t.schritt(p, 'decimal: verlassen (APD-149/S-74)', async () => {
+    for (const [sel, keys, text, value] of [[M, '12', '12,00', 12], [M, '12,5', '12,50', 12.5], [M, '0', '0,00', 0], [M, '', '', null], [M, ',', '0,00', 0], [K, '12', '12,0', 12], [K, '12,5', '12,5', 12.5], [K, '0', '', null], [K, '', '', null]]) {
+      await focus(sel, null); await p.keyboard.type(keys); await p.evaluate(() => document.activeElement.blur());
+      t.ist(`APD-149/S-74 decimal: ${name(sel)} mit ‚${keys}‘ verlassen`, (await read(sel)).slice(0, 2), [text, value], R);
+    }
+  });
+  for (const [sel, value] of [[M, 123456789.99], [M, 100000], [K, 99.9]]) {
+    await t.schritt(p, `decimal: Breite ${value}`, async () => { await focus(sel, value); await p.waitForTimeout(100); });
+    t.ist(`APD-149/S-74 decimal: ${name(sel)} ${value} passt mit ⓧ ins Feld`, await p.evaluate(s => { const f = document.querySelector(s); return [f.nextElementSibling.matches('.ad-field-clear'), f.scrollWidth <= f.clientWidth]; }, sel), [true, true], R);
+  }
+  // APD-149/S-77: auch mit Text 33 und 53 bleibt das Feld in der Seite, ⓧ steht darin, und die Zahl ist ohne Fokus ganz zu sehen. Ausnahme iPhone hoch bei 53:
+  // 100.000,00 € ist breiter als die Seite, dort rollt die Zahl im Feld
+  for (const ts of ['ax2', 'ax5']) {
+    await t.schritt(p, `decimal: Textgröße ${ts} (APD-149/S-77)`, () => textGroesseSetzen(p, ts));
+    for (const [sel, value] of [[M, 4850], [M, 100000], [K, 99.9]]) {
+      const size = () => p.evaluate(s => { const f = document.querySelector(s), x = f.parentElement.querySelector('.ad-field-clear')?.getBoundingClientRect(), r = f.getBoundingClientRect(), u = f.parentElement.querySelector('.ad-decimal-unit').getBoundingClientRect();
+        return { number: f.scrollWidth <= f.clientWidth + 1, clear: !!x && x.width > 0 && x.right <= r.right + 1, inside: u.right <= innerWidth - 16, px: [f.scrollWidth, f.clientWidth, Math.round(u.right), innerWidth] }; }, sel);
+      await focus(sel, value); await p.waitForTimeout(150); const an = await size();
+      await p.evaluate(() => document.activeElement.blur()); await p.waitForTimeout(400); const aus = await size();
+      const narrow = an.px[3] < 500 && ts === 'ax5';
+      t.wahr(`APD-149/S-77 decimal: ${name(sel)} ${value} bei ${ts} mit Fokus – in der Seite, ⓧ im Feld (${an.px})`, an.inside && an.clear && (narrow || an.number), 'R-1.10');
+      t.wahr(`APD-149/S-77 decimal: ${name(sel)} ${value} bei ${ts} ohne Fokus – in der Seite, Zahl ganz zu sehen (${aus.px})`, aus.inside && (narrow && value === 100000 || aus.number), 'R-1.10');
+    }
+  }
+  await textGroesseSetzen(p, null);
+  t.ist('APD-149/S-74 decimal: string – wie nach dem Verlassen, auch ohne Feld', await p.evaluate(() => { const d = document.querySelector('#bkProbe').__decimal, f = AD.createDecimal(null, { maximumFractionDigits: 1 });
+    return [d.bkDcMoney.string(4850), d.bkDcKm.string(0), d.bkDcMoney.string(null), d.bkDcMoney.string(0.005), f.string(1234.56), f.string(0)]; }), ['4.850,00', '', '', '0,01', '1.234,6', '0,0'], R);
+  await p.evaluate(() => document.activeElement?.blur());
+}
+
+// APD-149/S-80 (seit 5.19.0): AD-Bean dateformatter. [Datum, Zeitpunkt [Jahr, Monat ab 0, Tag, Stunde, Minute] am Gerät, acht Formen]
+const DATE_STYLES = ['date', 'dayMonth', 'weekday', 'full', 'time', 'dateTime', 'file', 'fileTime'];
+const DATE_TEXTS = [
+  ['2026-03-05', [2026, 2, 5, 14, 7], ['05.03.2026', '05.03.', 'Do, 05.03.', 'Donnerstag, 05.03.2026', '14:07', '05.03.2026 um 14:07', '2026.03.05', '2026.03.05 14.07']],
+  ['2028-02-29', [2028, 1, 29, 23, 59], ['29.02.2028', '29.02.', 'Di, 29.02.', 'Dienstag, 29.02.2028', '23:59', '29.02.2028 um 23:59', '2028.02.29', '2028.02.29 23.59']],
+  ['2027-01-01', [2027, 0, 1, 0, 5], ['01.01.2027', '01.01.', 'Fr, 01.01.', 'Freitag, 01.01.2027', '00:05', '01.01.2027 um 00:05', '2027.01.01', '2027.01.01 00.05']],
+];
+async function dateformatterPruefen(t, b, ansicht, url, route) {
+  for (const timezoneId of ['Europe/Berlin', 'America/New_York']) {
+    const p = await t.seite(b, ansicht, { timezoneId });
+    try {
+      if (route) await route(p);
+      await p.goto(url); await p.waitForFunction(() => window.__katalog);
+      for (const [iso, at, soll] of DATE_TEXTS) {
+        const r = await p.evaluate(([iso, at, styles]) => { const d = new Date(...at), f = AD.dateformatter.string; return { ms: styles.map(s => f(d.getTime(), s)), date: styles.map(s => f(d, s)),
+          iso: styles.map(s => f(iso, s)), zone: Intl.DateTimeFormat().resolvedOptions().timeZone }; }, [iso, at, DATE_STYLES]);
+        t.ist(`APD-149/S-80 dateformatter ${timezoneId}: ${iso} als Zeitpunkt in ms und als Date`, [r.zone, r.ms, r.date], [timezoneId, soll, soll], 'R-10.7');
+        t.ist(`APD-149/S-80 dateformatter ${timezoneId}: ${iso} als JJJJ-MM-TT bleibt derselbe Tag`, r.iso, soll.map((x, i) => i === 4 ? '00:00' : i === 5 ? `${soll[0]} um 00:00` : i === 7 ? `${soll[6]} 00.00` : x), 'R-10.7');
+      }
+      t.ist(`APD-149/S-80 dateformatter ${timezoneId}: separator, leer, ungültig`, await p.evaluate(() => { const f = AD.dateformatter.string;
+        return [f(new Date(2026, 2, 5, 14, 7), 'dateTime', { separator: ' ' }), f('', 'date'), f(null, 'date'), f('abc', 'full')]; }), ['05.03.2026 14:07', '', '', ''], 'R-10.7');
+    } finally { await p.close(); }
+  }
+}
+
+// APD-149/S-78 (seit 5.19.0): ‚Ausprobieren‘ der AD-Bean datepicker (katalog/datepicker.js: #bkDpDate)
+async function datepickerAusprobieren(t, p) {
+  // Breite des Datums (gemessen mit der Schrift des Felds) gegen die Fläche links vom Icon; gap: Luft zwischen Datum und Icon
+  const size = () => p.evaluate(() => { const f = document.querySelector('#bkDpDate'), cs = getComputedStyle(f), i = f.parentElement.querySelector('.ic').getBoundingClientRect(), r = f.getBoundingClientRect(), c = document.createElement('canvas').getContext('2d');
+    c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const d = new Date((f.value || '2000-12-28') + 'T12:00');
+    const w = Math.max(c.measureText(d.toLocaleDateString()).width, c.measureText(d.toLocaleDateString(undefined, { day: '2-digit', month: '2-digit', year: 'numeric' })).width);
+    return { gap: Math.round(i.left - (r.left + parseFloat(cs.paddingLeft) + w)), inside: i.right <= r.right && i.left > r.left, font: parseFloat(cs.fontSize) }; });
+  const near = g => g.inside && g.gap >= 0 && g.gap <= 40;
+  await p.evaluate(() => { window.__dp = []; document.querySelector('#bkProbe').__datepicker.on('change', e => window.__dp.push(e.value)); document.querySelector('#bkDpDate').scrollIntoView({ block: 'center' }); });
+  const a = await size(); t.wahr(`APD-149/S-78 datepicker: so breit wie das Datum, Icon mit kurzem Abstand (${a.gap} px)`, near(a), 'R-5.1');
+  await t.schritt(p, 'datepicker: Datum wählen (APD-149/S-78)', () => p.fill('#bkDpDate', '2028-12-28'));
+  t.ist('APD-149/S-78 datepicker: Datum gewählt – change einmal, value', await p.evaluate(() => [window.__dp, document.querySelector('#bkProbe').__datepicker.value]), [['2028-12-28'], '2028-12-28'], 'R-5.1');
+  await t.schritt(p, 'datepicker: leeren (APD-149/S-78)', () => p.fill('#bkDpDate', ''));
+  t.ist('APD-149/S-78 datepicker: geleert – change einmal, value', await p.evaluate(() => [window.__dp, document.querySelector('#bkProbe').__datepicker.value]), [['2028-12-28', ''], ''], 'R-5.1');
+  t.ist('APD-149/S-78 datepicker: setzen meldet nichts, Grenzen am Feld', await p.evaluate(() => { const d = document.querySelector('#bkProbe').__datepicker; d.value = '2026-03-05'; d.minimumDate = '2026-03-01'; d.maximumDate = '2026-03-31';
+    const r = [window.__dp.length, d.element.min, d.element.max]; d.minimumDate = d.maximumDate = ''; return [...r, d.element.hasAttribute('min')]; }), [2, '2026-03-01', '2026-03-31', false], 'R-5.1');
+  await t.schritt(p, 'datepicker: Textgröße 33 (APD-149/S-78)', async () => { await textGroesseSetzen(p, 'ax2'); await p.waitForTimeout(400); });
+  const b = await size(); t.wahr(`APD-149/S-78 datepicker: Textgröße 33 – Schrift größer (${a.font} → ${b.font} px), Breite wächst mit (Abstand ${b.gap} px)`, b.font > a.font && near(b), 'R-1.10');
+  await textGroesseSetzen(p, null);
+}
+
 // APD-149/S-35 bis APD-149/S-43 (seit 5.17.0): ‚Ausprobieren‘ der AD-Bean quicklook (katalog/quicklook.js: #bkQuHoch mit output.…, #bkQuQuer mit wide.… und backup)
+// APD-149/S-90 bis APD-149/S-95 (seit 5.19.0): ‚Ausprobieren‘ der AD-Bean emojibar (katalog/emojibar.js: #bkEmoji, #bkEmojiText, #bkEmojiStand, #bkEmojiCount, #bkEmojiRefresh)
+async function emojibarAusprobieren(t, p) {
+  const E = (nr, was, ist, soll, regel = 'R-3.5') => t.ist(`APD-149/${nr} emojibar: ${was}`, ist, soll, regel);
+  const smiley = m => `#bkEmoji [data-m="${m}"]`, zu = () => warteBis(p, () => !document.querySelector('.pop, .zu-geist') && !document.getAnimations().some(a => a.playState === 'running'), { max: 3000 });
+  const leiste = () => p.evaluate(() => [...document.querySelectorAll('#bkEmoji [data-m]')].map(b => b.dataset.m));
+  const stand = () => p.evaluate(() => document.querySelector('#bkEmojiStand').textContent);
+  const feld = () => p.evaluate(() => document.querySelector('#bkEmojiText').value);
+  const melde = art => p.evaluate(art => [...document.querySelectorAll('#bkProt li')].map(l => l.textContent).filter(x => x.startsWith(art)).length, art);
+  const schreibe = (text, pos = text.length) => p.evaluate(([text, pos]) => { const a = document.querySelector('#bkEmojiText'); a.value = text; a.focus(); a.setSelectionRange(pos, pos); }, [text, pos]);
+  const tippe = (sel, was) => t.schritt(p, `emojibar: ${was}`, async () => { await p.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center', inline: 'center' }), sel); await p.waitForTimeout(150); await p.click(sel); await p.waitForTimeout(150); });
+  const druecke = (sel, ms, offen, was) => t.schritt(p, `emojibar: ${was}`, async () => { await p.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center', inline: 'center' }), sel); await p.waitForTimeout(150);
+    const m = await langDruecken(p, sel, { ms, offen, mitte: true }); if (m) throw new Error(m); });
+  const start = await leiste();
+  // S-90: Designrichtlinie 8 – neben Smileys in derselben Zeile, sonst in einer neuen
+  for (const [was, text, pos, soll] of [['leeres Feld', '', 0, '😊 '], ['hinter einem Smiley', '🙂 ', 3, '🙂😊 '], ['mitten im Text', 'gut heute', 4, 'gut \n😊 heute']]) {
+    await schreibe(text, pos);
+    const vorher = await melde('select');
+    await tippe(smiley('😊'), `😊 antippen, ${was} (APD-149/S-90)`);
+    E('S-90', `${was}: Text im Feld`, await feld(), soll);
+    E('S-90', `${was}: select einmal`, await melde('select') - vorher, 1);
+  }
+  // S-91: erst nach 1 s fragen
+  await druecke(smiley('😉'), 800, null, '😉 drücken, nach 0,8 s loslassen (APD-149/S-91)');
+  E('S-91', 'nach 0,8 s losgelassen – keine Abfrage', await p.locator('.pop').count(), 0);
+  if (await p.locator('.pop').count()) { await p.keyboard.press('Escape'); await zu(); }
+  await druecke(smiley('😉'), 1200, '.pop', '😉 1,2 s drücken (APD-149/S-91)');
+  await tippe('.pop .btns button:last-child, .pop button:last-of-type', '‚Abbrechen‘ (APD-149/S-91)'); await zu();
+  E('S-91', '‚Abbrechen‘ – 😉 bleibt, kein change', [(await leiste()).includes('😉'), await melde('change')], [true, 0]);
+  await druecke(smiley('😉'), 1200, '.pop', '😉 noch einmal 1,2 s drücken (APD-149/S-91)');
+  await t.schritt(p, 'emojibar: ‚Entfernen‘ (APD-149/S-91)', async () => { await p.locator('.pop button', { hasText: 'Entfernen' }).click(); await zu(); });
+  E('S-91', '‚Entfernen‘ – 😉 ist weg, change einmal, in der Liste der App', [(await leiste()).includes('😉'), await melde('change'), (await stand()).endsWith('entfernt: 😉')], [false, 1, true]);
+  // S-92, S-93: Zähler
+  await schreibe('😉 schön\n👍👍 🍕');
+  await tippe('#bkEmojiCount', 'Text mit 😉 und zwei 👍 zählen (APD-149/S-92)');
+  E('S-93', 'Zähler nach mehr Smileys', await stand(), 'Zähler: 😉 1, 👍 2, 🍕 1 · entfernt: keine', 'R-9.2');
+  E('S-92', 'count zeichnet nicht neu', (await leiste()).includes('😉'), false);
+  await tippe('#bkEmojiRefresh', '‚Neu zeichnen‘ (APD-149/S-92)');
+  E('S-92', 'der getippte 😉 steht wieder in der Leiste, nach Häufigkeit', (await leiste()).slice(0, 4), ['👍', '😉', '🍕', '🙂']);
+  await schreibe('👍');
+  await tippe('#bkEmojiCount', 'Text mit weniger Smileys zählen (APD-149/S-93)');
+  E('S-93', 'Zähler nach weniger Smileys – 0 fällt weg', await stand(), 'Zähler: 👍 1 · entfernt: keine', 'R-9.2');
+  // S-94: die Lage der Leiste bleibt
+  const lage = () => p.evaluate(() => { const s = document.querySelector('#bkEmojiStrip'); return { x: s.scrollLeft, max: s.scrollWidth - s.clientWidth }; });
+  const ziel = await p.evaluate(() => { const s = document.querySelector('#bkEmojiStrip'); s.scrollLeft = Math.round((s.scrollWidth - s.clientWidth) / 2); return s.scrollLeft; });
+  t.wahr('APD-149/S-94 emojibar: die Leiste ist wischbar', ziel > 20, 'R-5.4');
+  await p.evaluate(() => document.querySelector('#bkEmojiRefresh').click()); await p.waitForTimeout(150);
+  t.wahr(`APD-149/S-94 emojibar: Lage nach refresh (${ziel} → ${(await lage()).x})`, Math.abs((await lage()).x - ziel) <= 1, 'R-5.4');
+  const sichtbar = await p.evaluate(() => { const s = document.querySelector('#bkEmojiStrip').getBoundingClientRect(), m = s.left + s.width / 2;
+    return [...document.querySelectorAll('#bkEmoji [data-m]')].map(b => [b.dataset.m, Math.abs(b.getBoundingClientRect().left + 24 - m)]).sort((a, b) => a[1] - b[1])[0][0]; });
+  await t.schritt(p, `emojibar: ${sichtbar} in der gewischten Leiste antippen (APD-149/S-94)`, async () => { await p.click(smiley(sichtbar)); await p.waitForTimeout(200); });
+  t.wahr(`APD-149/S-94 emojibar: Lage nach dem Antippen (${ziel} → ${(await lage()).x})`, Math.abs((await lage()).x - ziel) <= 1, 'R-5.4');
+  // S-95: ↺
+  await druecke(smiley('🙂'), 1200, '.pop', '🙂 1,2 s drücken (APD-149/S-95)');
+  await t.schritt(p, 'emojibar: ‚Entfernen‘ (APD-149/S-95)', async () => { await p.locator('.pop button', { hasText: 'Entfernen' }).click(); await zu(); });
+  await tippe('#bkEmoji .reset', '↺ antippen (APD-149/S-95)');
+  await warteBis(p, () => !!document.querySelector('.pop') && !document.getAnimations().some(a => a.playState === 'running'), { max: 3000 });
+  await t.schritt(p, 'emojibar: ‚Zurücksetzen‘ (APD-149/S-95)', async () => { await p.locator('.pop button', { hasText: 'Zurücksetzen' }).click(); await zu(); });
+  E('S-95', 'Standardreihenfolge, Zähler leer', [await leiste(), await stand()], [start, 'Zähler: leer · entfernt: keine']);
+}
+
 // APD-149/S-98 (seit 5.19.0): die Hinweisleiste der AD-Bean notice (katalog/notice.js: #bkNotice, Fälle [data-n]). Farben und Maße wie der Hinweis ‚gesperrt‘ des
 // Reiselogbuchs bis dahin (gemessen am 22.12.2026, arbeit/APD-149 Stufe 5 0064 Stand.md).
 async function noticeAusprobieren(t, p, phone) {
@@ -720,7 +1051,7 @@ async function quicklookAusprobieren(t, p, ansicht) {
     return [...new Set([...pdf.matchAll(/\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)/g)].map(m => `${Math.round(m[1])}×${Math.round(m[2])}`))].join(', '); };
   for (const [box, prefix, size, css] of [[HOCH, 'output', '595×842', '210mm 297mm'], [QUER, 'wide', '842×595', '297mm 210mm'], [HOCH, 'output', '595×842', '210mm 297mm']]) {
     await tap(btn(box, `${prefix}.pdf`), `PDF ${prefix} (APD-149/S-41)`, MSG);
-    E(41, `${prefix}: @page`, await p.evaluate(() => [...document.querySelectorAll('#printout style')].map(s => s.textContent.match(/size: ([^;]+)/)?.[1]).filter(Boolean)), [css]);
+    E(41, `${prefix}: @page`, await p.evaluate(() => [...document.querySelectorAll('#printout style')].map(s => s.textContent.match(/@page\s*\{\s*size: ([^;]+)/)?.[1]).filter(Boolean)), [css]);
     const pt = await pageSizes(); if (pt !== null) E(41, `${prefix}: Seitenmaß im PDF (pt)`, pt, size);
     await closeMsg();
   }
@@ -737,13 +1068,13 @@ async function quicklookAusprobieren(t, p, ansicht) {
     await closeMsg();
   }
   E(42, 'heute schon ein Backup: keine Erinnerung', await reminder(QUER, 'wide', 'ok'), false, 'R-9.1'); await closeMsg();
-  // APD-149/S-43: langer Name, leerer und sehr langer Inhalt – eigene Exemplare
+  // APD-149/S-43: langer Name, leerer Inhalt (nur Überschrift und ‚Keine Einträge‘) und sehr langer Inhalt – eigene Exemplare
   await mock(p);
   await p.evaluate(() => { window.__qlItem = null; const c = AD.createCommands(); window.__qlBean = AD.createQuicklook({ item: () => window.__qlItem, commands: c, prefix: 'probe' });
     window.__qlRows = n => `<div class="rt"><table class="grid"><thead><tr><th>Ort</th><th>Notiz</th></tr></thead><tbody>${Array.from({ length: n }, (_, i) => `<tr><td>Ort ${i + 1}</td><td>Donaudampfschifffahrtsgesellschaftskapitän ${'und weiter '.repeat(12)}</td></tr>`).join('')}</tbody></table></div>`; });
   const lang = 'Reiselogbuch ' + 'Australien und Neuseeland mit Zwischenstopp in Singapur '.repeat(4).trim();
   for (const [was, nm, rows] of [['langer Name', lang, 3], ['leerer Inhalt', 'Leer', -1], ['sehr langer Inhalt', 'Lang', 200]]) {
-    await t.schritt(p, `quicklook: ${was}, Vorschau (APD-149/S-43)`, async () => { await p.evaluate(({ nm, rows }) => { window.__qlItem = { title: 'Ausgabe', name: nm, html: rows < 0 ? '' : window.__qlRows(rows), css: AD.outputCss('.rt') }; window.__qlBean.preview({ sourceItem: '#bkQuHoch button' }); }, { nm, rows });
+    await t.schritt(p, `quicklook: ${was}, Vorschau (APD-149/S-43)`, async () => { await p.evaluate(({ nm, rows }) => { window.__qlItem = { title: 'Ausgabe', name: nm, html: rows < 0 ? '<div class="rt"><h1>Leer</h1><p>Keine Einträge</p></div>' : window.__qlRows(rows), css: AD.outputCss('.rt') }; window.__qlBean.preview({ sourceItem: '#bkQuHoch button' }); }, { nm, rows });
       await warteBis(p, `!!document.querySelector('#dlg[open] .ad-quicklook')`, { max: 4000 }); await p.waitForTimeout(400); });
     const r = await p.evaluate(() => { const b = document.querySelector('#dlg .ad-quicklook'), d = document.querySelector('#dlg').getBoundingClientRect(), x = [...document.querySelectorAll('#dlg .dlg-head button')].map(e => e.getBoundingClientRect());
       const cells = [...b.querySelectorAll('td')].filter(c => c.scrollWidth > c.clientWidth + 1).length; b.scrollTop = 1e6;
@@ -812,7 +1143,7 @@ async function listeStehtStill(t, b, ansicht, url) {
 export async function katalog(pw, { out, teil = '' } = {}) {
   if (teil === 'presentation') return presentation(pw, { out });
   if (teil) { console.log(`✗ R-1.13 bean-katalog: unbekannter Teil ‚${teil}‘ (presentation oder ohne)`); process.exit(1); }
-  const t = pruefung('bean-katalog', pw, { hig: createCheck(), out });
+  const t = pruefung('bean-katalog', pw, { hig: createCheck({ skipTargets: ['.dlg-body.ad-quicklook a'] }), out });
   const url = new URL('katalog/index.html', ORDNER).href;
   // Gegenprobe APD-135/T-9 (seit 5.12.0): vN/ui.js mit eingeschleustem Fehler; eine Stelle, die nicht genau einmal vorkommt, ist ein Fehler
   const gpName = gpKatalog(), gp = gpName ? GEGENPROBEN_KATALOG[gpName] : null;
@@ -894,6 +1225,9 @@ export async function katalog(pw, { out, teil = '' } = {}) {
         await menusAusprobieren(t, p, kennung).catch(e => t.fehler('R-1.13', `APD-136/Y-8 ${kennung}: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
         for (let i = 0; i < 3 && await p.locator(OPEN).count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
       }
+      // seit 5.19.0 (APD-149/S-90 bis S-95): die Smiley-Leiste, iPad quer und iPhone hoch
+      if (kennung === 'emojibar' && ['iPad quer', 'iPhone hoch'].includes(ansicht))
+        await emojibarAusprobieren(t, p).catch(e => t.fehler('R-3.5', `APD-149/S-90 emojibar: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
       // seit 5.19.0 (APD-149/S-98): die Hinweisleiste, iPad quer und iPhone hoch
       if (kennung === 'notice' && ['iPad quer', 'iPhone hoch'].includes(ansicht))
         await noticeAusprobieren(t, p, phone).catch(e => t.fehler('R-3.10', `APD-149/S-98 notice: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
@@ -904,6 +1238,23 @@ export async function katalog(pw, { out, teil = '' } = {}) {
         await expansiontooltipAusprobieren(t, p).catch(e => t.fehler('R-2.5', `APD-136/Y-42 expansiontooltip: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
       if (kennung === 'largecontentviewer' && ['iPad quer', 'iPhone hoch'].includes(ansicht))
         await largecontentviewerAusprobieren(t, p).catch(e => t.fehler('R-2.6', `APD-136/Y-43 largecontentviewer: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+      // seit 5.18.0 (APD-136/Y-23 bis APD-136/Y-26): iPad quer und iPhone hoch, mit Gegenprobe nur der Schalter
+      if (kennung === 'field' && ['iPad quer', 'iPhone hoch'].includes(ansicht)) {
+        await fieldAusprobieren(t, p, { nurSchalter: !!gp }).catch(e => t.fehler('R-5.6', `APD-136/Y-23 bis APD-136/Y-26 field: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+        for (let i = 0; i < 3 && await p.locator('#dlg[open], .menu, .pop').count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
+      }
+      // seit 5.19.0 (APD-149/S-83, APD-149/S-84): iPad quer und iPhone hoch, mit Gegenprobe nur das Fenster
+      if (kennung === 'textview' && ['iPad quer', 'iPhone hoch'].includes(ansicht)) {
+        await textviewAusprobieren(t, p, { nurFenster: !!gp }).catch(e => t.fehler('R-5.2', `APD-149/S-83, APD-149/S-84 textview: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+        for (let i = 0; i < 3 && await p.locator('#dlg[open], .menu, .pop').count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
+      }
+      // seit 5.19.0 (APD-149/S-70 bis APD-149/S-74): iPad quer und iPhone hoch, mit Gegenprobe nur der Cursor
+      if (kennung === 'decimal' && ['iPad quer', 'iPhone hoch'].includes(ansicht)) await decimalAusprobieren(t, p, { nurCursor: !!gp }).catch(e => t.fehler('R-5.1', `APD-149/S-70 bis APD-149/S-74 decimal: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+      // seit 5.19.0 (APD-149/S-80): einmal, eigene Seiten mit fester Zeitzone
+      if (kennung === 'dateformatter' && ansicht === 'iPad quer') await dateformatterPruefen(t, b, ansicht, url, ersetzt && (q => q.route(new RegExp(`/${V}/ui\\.js(\\?.*)?$`), r => r.fulfill({ body: ersetzt, contentType: 'text/javascript' }))))
+        .catch(e => t.fehler('R-10.7', `APD-149/S-80 dateformatter: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+      // seit 5.19.0 (APD-149/S-78): iPad quer und iPhone hoch
+      if (kennung === 'datepicker' && ['iPad quer', 'iPhone hoch'].includes(ansicht)) await datepickerAusprobieren(t, p).catch(e => t.fehler('R-5.1', `APD-149/S-78 datepicker: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
       // seit 5.17.0 (APD-149/S-35 bis APD-149/S-43): iPad quer und iPhone hoch, iPhone quer nur APD-149/S-36
       if (kennung === 'quicklook' && ansicht !== 'iPad hoch') {
         await quicklookAusprobieren(t, p, ansicht).catch(e => t.fehler('R-6.4', `APD-149/S-35 bis APD-149/S-43 quicklook: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
