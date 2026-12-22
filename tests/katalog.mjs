@@ -501,7 +501,7 @@ async function noticeAusprobieren(t, p, phone) {
       if (!m) { t.fehler('R-3.10', `APD-149/S-98 notice: ${wo} – keine Leiste (.ad-notice-content)`); continue; }
       E(`${wo}: Farben`, m.farben, FARBEN[schema], 'R-3.9');
       E(`${wo}: Radius, Innenabstand oben und links, Abstand, Symbol`, m.masse, '16px 12px 14px 12px 26');
-      E(`${wo}: Text links, haftet unter der Kopfzeile (ab AX1 rollt sie mit), role`, [m.links, m.haftet, m.role], [true, px < 28 ? 'sticky' : 'static', 'status']);
+      E(`${wo}: Text links, haftet unter der Kopfzeile, role`, [m.links, m.haftet, m.role], [true, 'sticky', 'status']);
       E(`${wo}: x`, [m.x, m.xName], mitX ? [true, 'Hinweis ausblenden'] : [false, ''], 'R-1.8');
       E(`${wo}: nichts ragt hinaus`, m.ragt, [], 'R-6.3');
       if (phone) E(`${wo}: Schaltfläche unter dem Text, bündig`, [m.unter, m.buendig], [true, true]);

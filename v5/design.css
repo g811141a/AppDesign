@@ -616,7 +616,6 @@ dialog form { display: flex; flex-direction: column; max-height: var(--dlg-max, 
    Sie steht beim Rollen unter der Kopfzeile fest (Seitenfarbe darunter, der Inhalt läuft darunter durch), x auf derselben Mitte wie die Schaltfläche (P-120/F-4).
    Passt nicht alles in eine Zeile (große Schrift), bricht sie um statt hinauszuragen (R-6.3); am iPhone steht die Schaltfläche unter dem Text, bündig mit ihm. */
 .ad-notice.bar { position: sticky; top: 0; z-index: 3; background: var(--bg); padding-bottom: 12px; text-align: left; }
-html.ts-ax .ad-notice.bar { position: static; }   /* ab AX1 ist die Leiste höher als der Bildschirm: fest stehend verdeckte sie den Inhalt, ihre Schaltflächen wären nicht zu erreichen */
 .ad-notice-content { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; background: #fff7ea; border: 1px solid #f3d7a6; border-radius: 16px; padding: 12px 14px; margin: 0; }
 :root.ad-appearance-dark .ad-notice-content { background: #2b2112; border-color: #5e4519; }
 .ad-notice-icon { color: var(--warn); display: inline-flex; flex: none; }
@@ -630,6 +629,10 @@ html.phone .ad-notice-content { align-items: flex-start; }
 html.phone .ad-notice-text { flex: 1 1 calc(100% - 38px); }
 html.phone .ad-notice.bar .ad-notice-buttons { margin-left: 38px; max-width: calc(100% - 38px); }
 html.phone .ad-notice-close { align-self: center; }
+/* ‚gelöscht‘ wie bis 5.18.0: Symbol 20 px, der Text braucht 14em neben der Schaltfläche, am iPhone steht sie ganz links */
+.ad-recentlydeleted-notice .ad-notice-icon svg { width: 20px; height: 20px; }
+.ad-recentlydeleted-notice .ad-notice-text { flex: 1 1 14em; }
+html.phone .ad-recentlydeleted-notice.bar .ad-notice-buttons { margin-left: 0; max-width: 100%; }
 /* R-7.10 (seit 4.71.0, RLB-126): AD-Bean recentlydeleted – Kachel ‚Zuletzt gelöscht‘ als letzte der Liste (Papierkorb blau, Anzahl grau rechts), Hinweis
    zur Frist (macht die Seitenleiste nicht breiter), Restzeit in der Kachel; der Hinweis über der Vorschau mit ‚Wiederherstellen‘ ist die Hinweisleiste der AD-Bean notice (seit 5.19.0). */
 #side .side-row.ad-recentlydeleted-entry { margin-top: 18px; }
