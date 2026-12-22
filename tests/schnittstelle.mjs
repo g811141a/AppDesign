@@ -31,12 +31,17 @@
 //   APD-135/T-45 (seit 5.13.0) ALTE_KLASSEN mit den alten Klassen der AD-Beans appearance und segmentedcontrol (ohne-glas, .cap, .weiter, .pf) und kein
 //       data-theme mehr in ui.js, design.css, App, Vorlage, Katalog und Prüfdateien – Selektoren, setAttribute, getAttribute, dataset.theme; Kommentare
 //       ausgenommen (keinDataTheme)
+//   APD-136/Y-1, Y-2 (Testfall-Liste arbeit/APD-136 0060 Testfall-Liste.md, R-1.13, AD-Beans commands und presentation) Vorlage und Bean-Katalog zeigen Menüs, Fenster,
+//       Sprechblasen und Meldungen nur über die Beans: keine alten Wege (OLD_WAYS: openMenu, openDialog, confirmPop, choosePop, inform, dlgDirty) und kein
+//       sourceItem der Bean sourcehighlight im Code, die Vorlage auch kein sourcehighlight und kein dlg; Ausnahmen je Datei in OLD_WAYS_SHOWN. Der Katalog baut
+//       seine Liste mit AD.createScrollanchor (APD-142/T-9)
 // Gegenproben (PRUEF_GEGENPROBE=schnittstelle:<fall>, lauf.mjs --gegenprobe schnittstelle): global (window.openMenu bleibt global, APD-145/T-1),
 // fehlt (openMenu fehlt in AD, APD-145/T-2), ohneAD (ein Aufruf openMenu( ohne AD. in der App, APD-145/T-3), englisch (ein deutscher Name in der Liste,
 // APD-145/T-6), markCss (seit 5.6.0: mark { … } im Stil der App, APD-142/Q-11), scrollanchor (seit 5.10.0: eine Zeile des alten Blocks – sideTurning – in der
 // App, APD-142/T-9), drehen (seit 5.10.0: eine zweite 150-px-Grenze im Abschnitt der Bean scrollanchor, APD-142/T-11), backup (seit 5.11.0: eine Zeile
 // des alten Blocks – SYNC_STAMPS – in der App, APD-142/T-36), globaldb (seit 5.11.0: ui.js liest db.settings, APD-142/T-36), alteKlasse (seit 5.12.1: eine Regel
-// .tippziel im Stil der App, APD-135/T-14), dataTheme (seit 5.13.0: eine Regel :root[data-theme="dark"] im Stil der App, APD-135/T-45).
+// .tippziel im Stil der App, APD-135/T-14), dataTheme (seit 5.13.0: eine Regel :root[data-theme="dark"] im Stil der App, APD-135/T-45),
+// oldWayTemplate und oldWayCatalog (APD-136/Y-9: ein alter Weg in der Vorlage bzw. in einer Katalogdatei).
 // Dazu wie bisher (APD-135/E-1): eine Kopie der Vorlage mit einem inneren Namen von ui.js muss rot werden – sonst meldet die Prüfung sich selbst (bis 5.12.1
 // setAppearance, seit 5.13.0 pageStorage – setAppearance gibt es in der AD-Bean appearance nicht mehr).
 import fs from 'node:fs';
@@ -87,6 +92,9 @@ export const GEGENPROBEN_SCHNITTSTELLE = {
   globaldb: { zeichen: /R-1\.13 APD-142\/T-36 ui\.js: .*db/, was: 'ui.js liest das globale db der App (APD-142/T-36)' },   // seit 5.11.0
   alteKlasse: { zeichen: /R-1\.14 APD-135\/T-14 index\.html Z\. \d+: alte Klasse \.tippziel/, was: 'eine Regel .tippziel im Stil der App (APD-135/T-14)' },   // seit 5.12.1
   dataTheme: { zeichen: /R-1\.14 APD-135\/T-45 index\.html Z\. \d+: data-theme/, was: 'eine Regel :root[data-theme="dark"] im Stil der App (APD-135/T-45)' },   // seit 5.13.0
+  // APD-136/Y-9: ein alter Weg kommt in die Vorlage bzw. in eine Katalogdatei zurück
+  oldWayTemplate: { zeichen: /R-1\.13 APD-136\/Y-1 vorlage\/index\.html Z\. \d+: .*openMenu/, was: 'ein Aufruf AD.openMenu in der Vorlage (APD-136/Y-1)' },
+  oldWayCatalog: { zeichen: /R-1\.13 APD-136\/Y-2 katalog\/longpress\.js Z\. \d+: .*confirmPop/, was: 'ein Aufruf AD.confirmPop in einer Katalogdatei (APD-136/Y-2)' },
 };
 const gpFall = () => (process.env.PRUEF_GEGENPROBE || '').match(/^schnittstelle:(\w+)$/)?.[1] || '';
 // Namen, die sw.js der App von AD nutzen darf (seit 5.5.0, APD-142/S-7): nur Anlegen der AD-Bean serviceworker
@@ -168,6 +176,27 @@ export function eineDrehErkennung(uiSrc) {
     if (eigen.length) E(`die AD-Bean scrollanchor hat eine eigene Erkennung des Drehens (${eigen.join(', ')}) – sie nutzt keepTurning() (Grenze 150 px)`);
   }
   return fehler;
+}
+
+// APD-136/Y-1, APD-136/Y-2 (arbeit/APD-136 0060 Testfall-Liste.md): Menüs, Fenster, Sprechblasen, Meldungen und Quellen nur über die AD-Beans commands und
+// presentation – die Vorlage (Vorbild jeder neuen App) und der Bean-Katalog nutzen die alten Wege nicht mehr. Gesucht wird im Code (Kommentare und Zeichenketten
+// wie der Verlauf einer Bean zählen nicht). Die Vorlage nennt auch sourcehighlight und dlg nicht: Quellen kennt der Stapel, das Fenster nennt sein Griff (el).
+// Der Bean-Katalog führt sourcehighlight selbst vor – nur dort steht sourceItem; eine Ausnahme, die nichts mehr deckt, ist ein Fehler.
+export const OLD_WAYS = ['openMenu', 'openDialog', 'confirmPop', 'choosePop', 'inform', 'dlgDirty'];
+export const OLD_WAYS_TEMPLATE = [...OLD_WAYS, 'sourcehighlight', 'dlg'];
+export const OLD_WAYS_SHOWN = { 'katalog/sourcehighlight.js': ['sourceItem'] };
+export function onlyPresentation(name, parts, { names = OLD_WAYS, tc }) {
+  const shown = OLD_WAYS_SHOWN[name] || [], used = new Set(), errors = [];
+  for (const { code, start } of parts) {
+    const found = woerter(code, { ad: true, schluessel: false }).filter(w => names.includes(w.name)).map(w => [w.name, w.zeile]);
+    ohneKommentare(code.replace(/<!--|-->/g, '')).split('\n').forEach((line, i) => { if (/\.sourceItem\s*=(?!=)/.test(line)) found.push(['sourceItem', i + 1]); });
+    for (const [n, line] of found) {
+      if (shown.includes(n)) used.add(n);
+      else errors.push(`R-1.13 ${tc} ${name} Z. ${start + line}: alter Weg ‚${n}‘ – Menüs, Fenster, Sprechblasen, Meldungen und ihre Quelle kommen von den AD-Beans commands und presentation`);
+    }
+  }
+  for (const n of shown) if (!used.has(n)) errors.push(`R-1.13 ${tc} ${name}: Ausnahme ‚${n}‘ (OLD_WAYS_SHOWN) wird nicht mehr gebraucht`);
+  return errors;
 }
 
 // APD-142/T-36 (seit 5.11.0): Speichern und Backup nur über die AD-Beans storage und backup – Meldungen ‚R-1.13 APD-142/T-36 <name>: …‘
@@ -381,7 +410,9 @@ export async function checkSchnittstelle(appDir, {
   if (swSrc && swBean) for (const n of SW_NAMEN) if (!new RegExp(`\\bget ${n}\\(\\)`).test(swBean)) fehler.push(`R-1.14 APD-142/S-7 serviceworker.js der Fassung stellt AD.${n} nicht bereit`);
   // APD-145/T-4: Vorlage (Prüfseite) und Bean-Katalog
   if (vorlage) {
-    const v = fs.readFileSync(vorlage, 'utf8');
+    let v = fs.readFileSync(vorlage, 'utf8');
+    if (gp === 'oldWayTemplate') v = v.replace(/<\/script>(?![\s\S]*<\/script>)/, 'AD.openMenu(document.body, []);\n</script>');   // APD-136/Y-9
+    fehler.push(...onlyPresentation('vorlage/index.html', seitenCode(v), { names: OLD_WAYS_TEMPLATE, tc: 'APD-136/Y-1' }));
     fehler.push(...seite(v, 'vorlage/index.html', 'APD-145/T-4'), ...sucheNurBean('vorlage/index.html', v), ...scrollanchorNurBean('vorlage/index.html', v),
       ...backupNurBean('vorlage/index.html', v), ...alteKlassen('vorlage/index.html', v), ...keinDataTheme('vorlage/index.html', v));
     // Gegenprobe (APD-135/E-1): dieselbe Prüfung muss einen inneren Namen in der Vorlage finden
@@ -392,6 +423,8 @@ export async function checkSchnittstelle(appDir, {
   if (fs.existsSync(path.join(katalog, 'index.html'))) {
     const idx = fs.readFileSync(path.join(katalog, 'index.html'), 'utf8');
     const js = fs.readdirSync(katalog).filter(f => f.endsWith('.js')).map(f => ({ f, code: fs.readFileSync(path.join(katalog, f), 'utf8') }));
+    if (gp === 'oldWayCatalog') js.find(x => x.f === 'longpress.js').code += "\nAD.confirmPop(document.body, 'Gegenprobe', { label: 'Ok' });\n";   // APD-136/Y-9
+    fehler.push(...onlyPresentation('katalog/index.html', seitenCode(idx), { tc: 'APD-136/Y-2' }), ...scrollanchorNurBean('katalog/index.html', idx), ...js.flatMap(({ f, code }) => onlyPresentation(`katalog/${f}`, [{ code, start: 0 }], { tc: 'APD-136/Y-2' })));
     const eigene = new Set([...seitenCode(idx), ...js].flatMap(t => deklarationen(t.code).map(d => d.name)));
     // der Katalog führt die Beans vor – auch ihre Exemplare aus dem Teil pruefungen (AD.alert)
     fehler.push(...nutzer('katalog/index.html', seitenCode(idx), { erlaubt: alle, uiN, eigene, tc: 'APD-145/T-4', app: true }), ...alteImText('katalog/index.html', idx), ...alteKlassen('katalog/index.html', idx), ...keinDataTheme('katalog/index.html', idx));

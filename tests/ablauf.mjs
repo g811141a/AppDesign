@@ -3005,7 +3005,9 @@ export async function checkMehrKnopf(p, { sel, untermenue = null, where = '' } =
 // auf div.layer werden nachgespielt, nach dem ersten Tipp ist das Menü zu. Seit 4.55.0 (APD-121, arbeit/APD-121 Wortlaut und Testfall-Liste.md
 // Y-1 bis Y-4): Grenze y 21 wie gemessen – Mehr ohne Menü öffnet bei y 21, bei y 20 nichts; X-1 tippt bei y 20. Gibt Fehler zurück.
 // oben: false (iPad, iPhone hoch) – nur X-4 bis X-6, der Tipp kommt mit Klick; ein freier Punkt der Schicht wird gesucht (frei).
-export async function checkSchichtOben(p, { mehr = '#mainMore', oeffner = [], messung = null, oben: amRand = true, where = '' } = {}) {
+// Seit 5.16.1 other: eine andere Schaltfläche derselben Kopfzeile, die ein Menü öffnet (Durchlass, R-1.4) – X-10 bei offenem Mehr-Menü ein Tipp bei y 15
+// ohne Klick → Menü zu, Fokus auf Mehr · X-11 bei y 25 mit Klick → ihr Menü ist offen, nur eines.
+export async function checkSchichtOben(p, { mehr = '#mainMore', other = null, oeffner = [], messung = null, oben: amRand = true, where = '' } = {}) {
   const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}13 ${t}`);
   const offen = () => p.evaluate(() => !!document.querySelector('.menu:not(.zu-geist), .pop:not(.zu-geist), .layer'));
   // öffnen wie mit dem Finger: erst aufsetzen (gibt die Sperre ‚Wischen tippt nie an‘ frei), dann der Klick – ohne Playwright-Klick, den das Modell
@@ -3093,6 +3095,24 @@ export async function checkSchichtOben(p, { mehr = '#mainMore', oeffner = [], me
     await zug(m.x, yKlick); await wait(p, 200);
     if (await offen()) E(`APD-118/X-3 nach Tipp mit Klick bei y ${Math.round(yKlick)} über ${mehr} ist wieder ein Menü offen (der Klick traf Mehr)`);
     await zuWarten(); if (await offen()) await p.keyboard.press('Escape');
+    // X-10, X-11 (seit 5.16.1): die andere Schaltfläche der Kopfzeile
+    if (other) {
+      const o = await p.evaluate(s => { const r = document.querySelector(s)?.getBoundingClientRect(); return r && { x: r.x + r.width / 2, top: r.top, bottom: r.bottom }; }, other);
+      const NO_CLICK = 15, CLICK = 25;
+      if (!o || o.top > NO_CLICK || o.bottom <= CLICK) E(`APD-118/X-10 ${other} fehlt bzw. reicht nicht über y ${NO_CLICK} bis ${CLICK} – die Prüfung prüft nichts`);
+      else {
+        if (!await auf()) E('APD-118/X-10 Mehr-Menü öffnet sich nicht');
+        await zug(o.x, NO_CLICK); await wait(p, 300);
+        if (await offen()) E(`APD-118/X-10 Mehr offen, Tipp bei y ${NO_CLICK} ohne Klick auf ${other}: das Menü bleibt offen`);
+        else { await zuWarten(); if (!(await lage()).fokus) E('APD-118/X-10 nach dem Schließen liegt der Fokus nicht auf Mehr'); }
+        for (let k = 0; k < 3 && await offen(); k++) { await p.keyboard.press('Escape'); await zuWarten(); }
+        if (!await auf()) E('APD-118/X-11 Mehr-Menü öffnet sich nicht');
+        await zug(o.x, CLICK); await wait(p, 450);
+        const m2 = await p.evaluate(s => ({ n: document.querySelectorAll('.menu:not(.zu-geist)').length, exp: document.querySelector(s)?.getAttribute('aria-expanded') }), other);
+        if (m2.n !== 1 || m2.exp !== 'true') E(`APD-118/X-11 Mehr offen, Tipp bei y ${CLICK} mit Klick auf ${other}: ${m2.n} Menüs offen, aria-expanded ${m2.exp} (soll: nur ihr Menü)`);
+        for (let k = 0; k < 3 && await offen(); k++) { await p.keyboard.press('Escape'); await zuWarten(); }
+      }
+    }
     // X-4: daneben mit Klick – einmal zu, darunter nichts (kein Fenster, kein neues Menü)
     await auf(); await tippFrei(vp.height * 0.4, vp.height - 10, [], 'X-4'); await wait(p, 200);
     const x4 = await p.evaluate(() => ({ offen: !!document.querySelector('.menu:not(.zu-geist), .pop:not(.zu-geist), .layer'), dlg: !!document.querySelector('dialog[open]') }));

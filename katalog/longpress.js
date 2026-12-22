@@ -22,7 +22,8 @@ catalogBean({
       <div class="bk-knoepfe bk-liste"><button type="button" id="bkLpAb">Kachel 3 abmelden (disconnect)</button></div>`;
     const beans = [1, 2, 3].map(i => {
       const k = el.querySelector(`#bkLp${i}`), l = AD.createLongpress(k);
-      l.on('longpress', () => { log('longpress', `Kachel ${i}`); AD.openMenu(k, [{ icon: 'info', label: 'Nur Vorführung', act: () => log('Menüpunkt gewählt') }], 'beside'); });
+      l.on('longpress', () => { log('longpress', `Kachel ${i}`); 
+        AD.presentation.present('menu', [{ icon: 'info', label: 'Nur Vorführung', act: () => log('Menüpunkt gewählt') }], { sourceItem: k, align: 'beside' }); });
       l.on('tap', () => log('tap', `Kachel ${i}`));
       return l;
     });

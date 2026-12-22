@@ -28,15 +28,16 @@ catalogBean({
       { icon: 'settings', label: 'Einstellungen', shortTitle: 'Einstellen', act: () => log('Aktion ‚Einstellen‘') },
       'sep',
       { icon: 'trash', label: `‚${k.querySelector('b').textContent}‘ löschen`, shortTitle: 'Löschen', red: true,
-        act: async ({ sourceView } = {}) => { const ja = await AD.confirmPop(sourceView || k, `‚${AD.esc(k.querySelector('b').textContent)}‘ löschen? (nur Vorführung – nichts wird gelöscht)`, { label: 'Löschen', icon: 'trash' });
-          log(ja ? 'Aktion ‚Löschen‘ bestätigt' : '‚Löschen‘ abgebrochen'); } },
+        act: ({ sourceView } = {}) => AD.presentation.present('popover', { message: `‚${AD.esc(k.querySelector('b').textContent)}‘ löschen? (nur Vorführung – nichts wird gelöscht)`,
+          buttons: [{ label: 'Löschen', cls: 'danger', value: true }, { label: 'Abbrechen', value: false }] }, { sourceItem: sourceView || k })
+          .result.then(yes => log(yes ? 'Aktion ‚Löschen‘ bestätigt' : '‚Löschen‘ abgebrochen')) },
     ];
     const w = AD.createSwipeactions(list, { rows: '[data-k]', actions });
     w.on('toggle', ({ row, newState }) => log(`toggle · ${newState}`, row.querySelector('b').textContent));
     list.querySelectorAll('[data-k]').forEach(k => { const l = AD.createLongpress(k);   // seit 5.12.0 AD-Bean longpress (APD-135/B-3.3)
       l.on('longpress', () => {
         const e = actions(k); if (!e.length) return;
-        AD.openMenu(k, e, 'beside');
+        AD.presentation.present('menu', e, { sourceItem: k, align: 'beside' });
       });
       l.on('tap', () => log('Kachel angetippt', k.querySelector('b').textContent)); });
     return () => w.disconnect();

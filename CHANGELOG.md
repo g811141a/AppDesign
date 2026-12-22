@@ -3,6 +3,32 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.16.1 – 22.12.2026
+
+AppDesign 5.16.1 · Designrichtlinie allgemein 5.16.1 · Zusammenarbeit allgemein 3.29.0 · Reiselogbuch 3.73.1 (Fassung 5.16.1)
+
+Bau-Frage mit Ja, Prüflauf voll, Vorprüfungen voll (Nutzer 22.12.2026, Sitzung AppDesign 0061, im Fenster ‚Alle Empfehlungen‘ – `arbeit/0060 Entscheidungen Vorarbeit.md`). Der Umbau von
+Vorlage und Katalog kommt aus der Sitzung AppDesign 0060 (Hilfsagent, `arbeit/APD-136 0060 Stand Hilfsagenten.md`), der Rest aus der Hauptsitzung 0061. Usertest: P-145 im Reiselogbuch.
+
+**APD-118 – Tipp am oberen Rand auf eine andere Schaltfläche der Kopfzeile**
+
+- **Fehler:** Ist im iPhone quer ein Menü der Kopfzeile offen und tippst du ganz oben (bis 20 px vom Rand) auf eine andere Schaltfläche derselben Kopfzeile, blieb das Menü offen. Safari schickt dort
+  keinen Klick, und die andere Schaltfläche ist seit 5.15.0 frei (Durchlass, R-1.4) und wirkt nur über den Klick. Gefunden beim Umbau der Vorlage (APD-118/X-8), nachgestellt auch im Reiselogbuch.
+- **`v5/ui.js`:** Kommt der Klick nicht an oder lässt er das Menü offen, schließt es nach 100 ms von selbst (`BAR_CLICK_WAIT_MS`). Der Fokus geht nur zurück, wenn ihn kein anderes Element bekommen hat.
+- **Prüfungen:** `checkSchichtOben` mit `other` – APD-118/X-10 (ohne Klick: Menü zu, Fokus auf Mehr) und APD-118/X-11 (mit Klick: nur das andere Menü offen), auf der Prüfseite und im Reiselogbuch
+  (`ablauf-bausteine`); Gegenprobe `pruefseite:otherButton`.
+- **Durchgerutscht**, weil keine Prüfung am oberen Rand auf eine andere Schaltfläche tippte; die nachgespielte Messung traf in der Vorlage bis 5.16.0 noch die Sperrschicht.
+- AD-Bean: `presentation` (Verhalten im Durchlass, Schnittstelle unverändert)
+
+**APD-136 – Vorlage und Bean-Katalog aus Beans**
+
+- **`vorlage/index.html`:** Menüs, Schaltflächen rechts oben und Kontextmenü über `commands`, Fenster, Sprechblase, Teilen und Meldung über `presentation`. Bei offenem Mehr-Menü wirkt ‚Ausgabe‘ beim
+  ersten Tipp (R-1.4).
+- **`katalog/`:** Mehr-Menü über `commands`, die Liste mit `scrollanchor` (bleibt beim Wählen und Drehen stehen), fünf Vorführungen ohne alte Wege. Nur `sourcehighlight` führt seinen alten Weg weiter vor.
+- **Prüfungen:** `tests/schnittstelle.mjs` meldet jeden alten Weg in Vorlage und Katalog (APD-136/Y-1, APD-136/Y-2; vor dem Umbau 51 Stellen), `tests/katalog.mjs` APD-136/Y-7 und APD-136/Y-8,
+  `tests/pruefseite.mjs` mit den Gegenproben `toolbarQuelle` und `lochLoslassen`; Testfall-Liste `arbeit/APD-136 0060 Testfall-Liste.md`.
+- AD-Bean: keine, weil Vorlage und Katalog vorhandene Beans nutzen (`commands`, `presentation`, `scrollanchor`).
+
 ## 5.16.0 – 21.12.2026
 
 AppDesign 5.16.0 · Designrichtlinie allgemein 5.16.0 · Zusammenarbeit allgemein 3.29.0 · Reiselogbuch 3.73.0 (Fassung 5.16.0)

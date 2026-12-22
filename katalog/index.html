@@ -18,6 +18,7 @@
   .bk-kopf { background: var(--card); border-radius: 22px; box-shadow: var(--table-shadow); padding: calc(18px * var(--f-body)) 20px; margin-top: 12px; }
   .bk-icon { width: calc(56px * var(--f-body)); height: calc(56px * var(--f-body)); border-radius: 14px; background: var(--accent-fill); color: #fff;
     display: flex; align-items: center; justify-content: center; }
+  .bk-werkzeug { display: flex; }
   .bk-icon .ic { width: 60%; height: 60%; }
   .bk-kopf h1 { margin: 12px 0 4px; }
   .bk-kopf p { margin: 0; color: var(--muted); font-size: var(--t-body); line-height: 1.35; }
@@ -195,6 +196,13 @@ const sideToggleHtml = () => sideOpen && !AD.isPhone() ? '' : `<button type="but
 function toggleSide() { if (sideFest()) return AD.navSidebar(!sideOpen); AD.keepPlace(() => { sideOpen = !sideOpen; render(); }); }
 const bindSideToggle = root => root.querySelectorAll('[data-side-toggle]').forEach(x => x.onclick = toggleSide);
 
+// Mehr-Menü der Seitenleiste als Befehlsmenü (AD-Bean commands): Darstellung und die graue Versionszeile, beides fertige Einträge. Eigene Kennung: der Stapel sucht die
+// Quelle über data-command im ganzen Dokument, und die Vorführung der Bean presentation hat selbst ein Menü side.more
+const commands = AD.createCommands().menu('catalog.more', [[{ items: () => [AD.appearance.menuItem(), 'line', { note: `${APP_NAME} · AppDesign ${AD.AD_VERSION} (v5, neueste Fassung)` }] }]], { label: 'Mehr', icon: 'ellipsis' });
+let sideToolbarOff = null;
+// Lage der Liste (AD-Bean scrollanchor, 15.4, R-8.1): nach jedem Aufbau restore() – sie steht, wo sie stand, die gewählte Bean ganz im Bild (die Kacheln tragen data-id)
+const listAnchor = AD.createScrollanchor('#side .side-list');
+
 function renderSide() {
   const page = AD.isPhone();
   if (page && !phoneList) { side.hidden = true; side.classList.remove('page'); return; }
@@ -208,19 +216,20 @@ function renderSide() {
   const entwuerfe = BEANS.filter(b => b.draft).length;
   AD.setHtml(side, `
     <div class="side-head"><div class="ttl"><h2>AD-Beans</h2><small>${BEANS.length - entwuerfe} AD-Beans · ${GEPLANT.length} geplant${entwuerfe ? ` · ${entwuerfe} im Entwurf` : ''}</small></div>
-      <button type="button" class="round" id="sideMore" aria-label="Mehr">${AD.ic('ellipsis')}</button>
+      <span class="bk-werkzeug"></span>
       ${page ? '' : `<button type="button" class="round" id="sideHide" aria-label="Seitenleiste ausblenden">${AD.ic('panel-left')}</button>`}
     </div>
     <div class="side-list">${gruppen.map(([g, l]) => `<h3 class="side-sec">${g}</h3>${l.map(b => b.geplant
       ? `<div class="side-row geplant" aria-disabled="true"><span class="bk-sym">${AD.ic('ellipsis')}</span><span class="t"><b>${AD.esc(b.name)}</b><small><code>${b.id}</code> · geplant</small></span></div>`
-      : `<button type="button" class="side-row ${b.id === currentId && !page ? 'current' : ''}" data-bean="${b.id}"><span class="bk-sym">${AD.ic(b.icon)}</span>
+      : `<button type="button" class="side-row ${b.id === currentId && !page ? 'current' : ''}" data-bean="${b.id}" data-id="${b.id}"><span class="bk-sym">${AD.ic(b.icon)}</span>
          <span class="t"><b>${AD.esc(b.name)}</b><small><code>${b.id}</code> · ${b.draft ? 'Entwurf' : `seit ${b.since}`}</small></span>${AD.ic('chevron-right')}</button>`).join('')}`).join('')}</div>
     ${AD.backupTileHtml(0, true)}`);   // Fuß der Seitenleiste mit der Offline-Zeile (R-1.5); der Katalog hat nichts zu sichern
-  side.querySelector('#sideMore').onclick = e => AD.openMenu(e.currentTarget, [
-    AD.appearance.menuItem(), 'line', { note: `${APP_NAME} · AppDesign ${AD.AD_VERSION} (v5, neueste Fassung)` }], 'left');
+  sideToolbarOff?.();
+  sideToolbarOff = commands.toolbar(side.querySelector('.bk-werkzeug'), [{ command: 'catalog.more', id: 'sideMore', align: 'left' }], { label: 'AD-Beans' });
   const hide = side.querySelector('#sideHide'); if (hide) hide.onclick = toggleSide;
   side.querySelectorAll('[data-bean]').forEach(x => x.onclick = () => AD.navPush(() => showBean(x.dataset.bean)));
   document.documentElement.style.setProperty('--side-w', side.offsetWidth + 'px');
+  listAnchor.restore();
 }
 
 /* ---------- Anmelden und Start ---------- */
@@ -242,7 +251,7 @@ AD.appearance.refresh();
 render();
 let wasPhone = AD.isPhone();
 window.addEventListener('resize', () => {
-  if (AD.isPhone() !== wasPhone) { wasPhone = AD.isPhone(); render(); return; }
+  if (AD.isPhone() !== wasPhone) { wasPhone = AD.isPhone(); listAnchor.hold(render); return; }
   const bar = document.getElementById('bar'); if (bar) document.documentElement.style.setProperty('--bar-h', bar.offsetHeight + 'px');
   if (!side.hidden) document.documentElement.style.setProperty('--side-w', side.offsetWidth + 'px');
 });

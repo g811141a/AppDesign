@@ -1,4 +1,4 @@
-// AppDesign 5.16.0 · ui.js – gemeinsame Bausteine der iPad-Web-Apps von g811141a (Apple-like)
+// AppDesign 5.16.1 · ui.js – gemeinsame Bausteine der iPad-Web-Apps von g811141a (Apple-like)
 // Einbinden am Ende von <body>, vor dem Skript der App:  <script src="../AppDesign/fassung/X.Y.Z/ui.js"></script> (feste Fassung, R-10.3)
 // Klassisches Skript. Seit 5.0.0 (APD-145, R-1.14) steht global nur AD: die App ruft AD.<Name>, z. B. AD.openMenu(…), AD.createSync(…), AD.alert.
 //
@@ -25,7 +25,7 @@
 // Zeilen und Stellen der Gegenproben gleich bleiben. Am Ende gibt sie AD zurück – das Einzige, was global wird.
 const AD = (() => {
 // Version der Bausteine (R-10.3): die App vergleicht sie beim Start mit der benötigten Fassung.
-const AD_VERSION = '5.16.0';
+const AD_VERSION = '5.16.1';
 // ‚Bewegung reduzieren‘ (R-1.9) – die eine Abfrage für alle Bausteine (seit 4.64.0, APD-135/B-4.2; vorher fünfmal eigens gebaut)
 const bewegungRuhig = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 // APD-129 Teil 2 (seit 4.59.2, Messung 14.11.2026 arbeit/APD-129/messung-2026-11-14-2137.txt, Zeilen 9–17, 207–216, 263–272; Designrichtlinie 13
@@ -4886,7 +4886,14 @@ function createPresentation(root = document.body) {
   // seit 5.15.0 (APD-149/J-13, Designrichtlinie 13 ‚Am oberen Rand kein Klick‘, APD-118/X-1, X-2): im Loch der Ebene (Kopfzeile der Quelle, H-6) schließt
   // ein Tipp auf die Schaltfläche des Menüs bzw. auf eine freie Stelle der Kopfzeile wie auf der Ebene schon beim Loslassen – am oberen Rand schickt Safari
   // keinen click; der Klick danach entfällt (klickVerschlucken), sonst öffnete er das Menü wieder. Eine andere Schaltfläche der Kopfzeile öffnet ihr Menü
-  // wie bisher über den Klick (Durchlass)
+  // wie bisher über den Klick (Durchlass). Seit 5.16.1 (APD-118/X-8): bleibt dieser Klick aus (oberer Rand) oder lässt er das Menü offen, schließt es nach
+  // BAR_CLICK_WAIT_MS; der Fokus geht nur dann auf die Quelle zurück, wenn ihn kein anderes Element bekommen hat (z. B. ein Suchfeld der Kopfzeile)
+  const BAR_CLICK_WAIT_MS = 100;
+  const closeWithoutClick = h => {
+    if (!h.open) return;
+    const a = document.activeElement;
+    remove(h, 'user', { restoreFocus: !a || a === document.body || a === h.source || h.el.contains(a) });
+  };
   let lochTipp = null;
   addEventListener('pointerdown', e => {
     lochTipp = null;
@@ -4894,13 +4901,13 @@ function createPresentation(root = document.body) {
     const bar = h?.source?.closest('[data-ad-toolbar]');
     if (!bar || !e.isPrimary || e.button > 0 || !bar.contains(e.target)) return;
     const k = e.target.closest('button, a, input');
-    if (k && k !== h.source) return;
-    lochTipp = { h, id: e.pointerId, x: e.clientX, y: e.clientY };
+    lochTipp = { h, id: e.pointerId, x: e.clientX, y: e.clientY, other: !!k && k !== h.source };
   }, true);
   addEventListener('pointercancel', () => { lochTipp = null; }, true);
   addEventListener('pointerup', e => {
     const t = lochTipp; lochTipp = null;
     if (!t || t.id !== e.pointerId || !t.h.open || Math.hypot(e.clientX - t.x, e.clientY - t.y) > SCHICHT_WEG) return;
+    if (t.other) { setTimeout(closeWithoutClick, BAR_CLICK_WAIT_MS, t.h); return; }
     klickVerschlucken(e.clientX, e.clientY);
     remove(t.h, 'user', { restoreFocus: true });
   }, true);
