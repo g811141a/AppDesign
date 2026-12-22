@@ -362,6 +362,7 @@ const LEER_FELD = 'textarea, input[type=text], input[type=search], input:not([ty
 const blank = c => c === ' ' || c === '\t';
 // Innen: die Hörer, die erst nach denen der Menüs und Fenster kommen dürfen (Reihenfolge, siehe Aufruf weiter unten)
 const FIELD_LISTEN = Symbol('field: Hörer nach Menüs und Fenstern');
+const FIELD_END = Symbol('field.end');   // für den Tastaturbereich: Cursor ans Ende, solange das Feld nach dem Antippen noch ohne Auswahl ist
 const FIELD_DETACH = Symbol('field.detach');   // für setHtml: das ⓧ aus el nehmen, danach steht es wieder am Feld mit Fokus
 function createField(root, { clearButtonMode = 'whileEditing' } = {}) {
   const hoerer = { clear: new Set(), undo: new Set() };
@@ -598,6 +599,7 @@ function createField(root, { clearButtonMode = 'whileEditing' } = {}) {
     focusFirstInvalid,
     sizeToFit(f) { if (f?.tagName === 'TEXTAREA') autoGrow(f); },
     on(name, fn) { const h = hoerer[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
+    [FIELD_END](f) { if (ceFeld === f && f.selectionStart === f.selectionEnd) ceEnde(f); },
     [FIELD_DETACH](el) { if (el.contains(fxBtn)) { fxBtn.remove(); queueMicrotask(fxZeigen); } },
     [FIELD_LISTEN]() {
       // R-5.5 (seit 4.19.0, APD-14): in einzeiligen Feldern bestätigt die Eingabetaste und schließt die Tastatur (‚Fertig‘, HIG);
@@ -4420,7 +4422,7 @@ document.addEventListener('focusin', e => {
   // seit 5.16.0 (APD-161/T-10): vorher den Cursor ans Ende (APD-126/W-2 setzt ihn sonst erst danach) – feldZeigen rollt bei einem zu hohen Textfeld zur
   // Cursorzeile, mit dem Cursor am Anfang folgte ein zweiter Schub; eine Auswahl durch die App (select() vor focus()) setzt Safari danach trotzdem
   if (n <= 0) {
-    if (kbOffen() && f.getBoundingClientRect().top < c.getBoundingClientRect().top + fokusRand(f) - 1) { if (ceFeld === f && f.selectionStart === f.selectionEnd) ceEnde(f); feldZeigen(f); }
+    if (kbOffen() && f.getBoundingClientRect().top < c.getBoundingClientRect().top + fokusRand(f) - 1) { field[FIELD_END](f); feldZeigen(f); }
     return;
   }
   if (c.closest('dialog') === dlg && !dlgFest) { dlgFest = Math.round(dlg.offsetHeight); placeDialogs(); }
