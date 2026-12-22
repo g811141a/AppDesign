@@ -517,14 +517,14 @@ button.highlight-fade:not(:is(.side-row, .irow, .mi, .ad-segmentedcontrol > .ad-
    beim Berühren jeder Zeile mit eigener Aktion) */
 html, html * { -webkit-tap-highlight-color: transparent; }
 :is(.side-row, .irow, .menu .mi, #app [data-day], .tap-target, .ad-segmentedcontrol, .emoji-row, .chips, .ad-segmentedcontrol-row) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-/* R-2.6 (seit 4.48.0, APD-104 Variante A): Großanzeige ab AX1 – Icon und Name der Leisten-Schaltfläche groß in der Mitte (setzt ui.js), wächst
+/* R-2.6 (seit 4.48.0, APD-104 Variante A): Großanzeige ab AX1 (seit 5.20.0 AD-Bean largecontentviewer) – Icon und Name der Leisten-Schaltfläche groß in der Mitte (setzt ui.js), wächst
    mit der Textgröße, bleibt ganz auf dem Bildschirm; nur zu sehen (aria-hidden) */
-.grossanzeige { position: fixed; z-index: 50; box-sizing: border-box; min-width: min(180px, calc(100vw - 48px)); max-width: calc(100vw - 48px);
+.ad-largecontentviewer { position: fixed; z-index: 50; box-sizing: border-box; min-width: min(180px, calc(100vw - 48px)); max-width: calc(100vw - 48px);
   max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); padding: .75em 1em .6em; border-radius: 22px; display: flex; flex-direction: column;
   align-items: center; gap: .35em; text-align: center; color: var(--ink); background: var(--gross-bg); -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px); box-shadow: 0 8px 40px rgba(0,0,0,.25); pointer-events: none; font-size: 1rem; font-weight: 600; line-height: 1.2;
   overflow-wrap: anywhere; -webkit-user-select: none; user-select: none; }
-.grossanzeige svg { flex: none; width: min(2.6em, 30vh); height: min(2.6em, 30vh); stroke-width: 1.6; color: var(--ink); }
+.ad-largecontentviewer svg { flex: none; width: min(2.6em, 30vh); height: min(2.6em, 30vh); stroke-width: 1.6; color: var(--ink); }
 :is(.nb, .pnav, .bbar, .dlg-head, .side-head, .fab) button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .ad-searchfield-clear, .ad-searchfield-step, .ad-searchfield-cancel { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 

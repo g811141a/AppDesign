@@ -3556,11 +3556,12 @@ export function finger(p, sel, schritte = [], { pointerType = 'touch', fangen = 
     // Klicks, die bis zum Dokument kommen (nach den Hörern von ui.js am Fenster), festhalten – und nicht weitergeben (keine Menüs, Fenster)
     const fang = e => { hoer(e); if (fangen) { e.preventDefault(); e.stopImmediatePropagation(); } };
     document.addEventListener('click', fang, true);
-    const stand = () => { const g = document.querySelector('.grossanzeige'), r = g?.getBoundingClientRect(), vv = window.visualViewport;
+    const stand = () => { const g = document.querySelector('.ad-largecontentviewer'), r = g?.getBoundingClientRect(), vv = window.visualViewport;
       return { gross: g ? { text: g.textContent.trim(), svg: !!g.querySelector('svg'), hidden: g.getAttribute('aria-hidden'),
         mitteX: Math.round(r.left + r.width / 2 - innerWidth / 2), mitteY: Math.round(r.top + r.height / 2 - (vv ? vv.offsetTop + vv.height / 2 : innerHeight / 2)),
         drin: r.left >= -0.5 && r.top >= -0.5 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5, schrift: parseFloat(getComputedStyle(g).fontSize),
         icon: Math.round(g.querySelector('svg')?.getBoundingClientRect().width || 0) } : null,
+        current: AD.largecontentviewer.current?.id ?? null,   // seit 5.20.0 (APD-136/Y-43)
         highlighted: el.classList.contains('highlighted'), lifted: el.classList.contains('lifted'), opacity: +getComputedStyle(el).opacity,
         hg: getComputedStyle(el.matches('tr') ? el.firstElementChild : el).backgroundColor, transform: getComputedStyle(el).transform,
         frage: !!document.querySelector('.pop, .menu'), uebergang: getComputedStyle(el).transitionDuration, ms: Math.round(performance.now() - t0),
@@ -3613,7 +3614,7 @@ export async function checkGrossanzeige(p, { knoepfe, daneben = null, ax = true,
   const [a, b] = knoepfe;
   const name = s => p.evaluate(s => { const k = document.querySelector(s); return (k?.getAttribute('aria-label') || k?.textContent || '').trim(); }, s);
   const na = await name(a), nb = b ? await name(b) : '';
-  const zu = async () => { await p.evaluate(() => { document.querySelector('.grossanzeige')?.remove(); }); await wait(p, 100); };
+  const zu = async () => { await p.evaluate(() => { document.querySelector('.ad-largecontentviewer')?.remove(); }); await wait(p, 100); };
   if (!ax) {
     // L-1, L-2: unter AX1 – langes Drücken zeigt nichts und wirkt wie Antippen
     let r = await finger(p, a, [['warte', 750], ['merke', 'lang']]);
@@ -3675,7 +3676,7 @@ export async function checkGrossanzeige(p, { knoepfe, daneben = null, ax = true,
 // gesperrt: gesperrte Schaltfläche (zeigt nichts); kapsel: Schaltfläche einer Kapsel (Rollbereich, nach 80 ms blass). Gibt Fehler zurück.
 const durchsichtig = c => !c || /rgba\(0, 0, 0, 0\)|transparent/.test(c);
 //
-// Seit 4.48.2 (APD-107, Testfall-Liste arbeit/APD-107 Testfall-Liste.md S-1 bis S-13): eine Schaltfläche einer Leiste (LEISTE_SEL wie GROSS_SEL in ui.js) hebt
+// Seit 4.48.2 (APD-107, Testfall-Liste arbeit/APD-107 Testfall-Liste.md S-1 bis S-13): eine Schaltfläche einer Leiste (LEISTE_SEL wie items der AD-Bean largecontentviewer) hebt
 // sich als helle Fläche (--heben) mit Schatten auf das 1,3-Fache über seine Kapsel, zuoberst, das Icon bleibt kräftig (‚Bewegung reduzieren‘: ohne
 // Wachsen), und senkt sich beim Loslassen in 0,2 s; andere Schaltflächen werden blass wie bisher (S-11). Wegziehen und 1 s liegen lassen, dann
 // loslassen – wie Safari ohne pointercancel, mit Klick – löst nichts aus (S-1, S-2, S-4); danach löst Antippen genau einmal aus (S-5), nach einem
@@ -4786,7 +4787,7 @@ export async function checkWachsen(p, { menue = null, untermenue = null, kontext
       await log();
       const r = await finger(p, menue, [['warte', 700], ['merke', 'lang']], { fangen: false });
       if (!r.gemerkt?.lang?.gross) E(`APD-62/M-9 langes Drücken auf ${menue} zeigt die Großanzeige nicht (R-2.6)`);
-      const w = await warteBis(p, () => !!document.querySelector('.menu:not(.submenu)') && !document.querySelector('.grossanzeige'), { was: 'Menü nach der Großanzeige', max: 2000 });
+      const w = await warteBis(p, () => !!document.querySelector('.menu:not(.submenu)') && !document.querySelector('.ad-largecontentviewer'), { was: 'Menü nach der Großanzeige', max: 2000 });
       if (w) E(`APD-62/M-9 ${w}`);
       else { pruefeAuf((await log()).find(x => x.art === 'menue'), `Menü ${menue} nach der Großanzeige`); await pruefeEnde('.menu:not(.submenu)', `Menü ${menue} nach der Großanzeige`, 'APD-62/M-9'); }
       await p.keyboard.press('Escape'); await ruht('Menü zu');

@@ -117,7 +117,7 @@ messung: {
 },
 grossanzeige: {
   ohneAusloesen: fall('Großanzeige', 'Loslassen über einer Schaltfläche löst sie nicht aus',
-    [['if (k && !k.disabled) { grossSelbst = true;', 'if (false && k && !k.disabled) { grossSelbst = true;']], /R-2\.6 .*L-8/),
+    [['if (k && !k.disabled) { largeContentClick = true;', 'if (false && k && !k.disabled) { largeContentClick = true;']], /R-2\.6 .*L-8/),
 },
 // B-3.3 Schritt 1 (APD-135/Q-9, seit 4.65.0): je Teil ein Fehler, den bis Reiselogbuch 3.57.7 die bisherige Prüfung der App fand (ablauf-markierung-menues
 // bzw. regeln-ablauf; Nachweis-Tabelle im CHANGELOG). zeichen = die Meldung der Prüffunktion.
@@ -769,13 +769,13 @@ export async function ablaufGrossanzeige(t, b) {
       await t.schritt(p, 'Kopfzeile – Mehr echt auslösen', async () => {
         await finger(p, '#mainMore', [['warte', 700]], { fangen: false }); await p.waitForTimeout(300);
         t.ist('L-8 Loslassen über ‚Mehr‘ öffnet das Menü', await p.locator('.menu').count(), 1, 'R-2.6');
-        t.wahr('L-8 nach dem Loslassen ist die Großanzeige zu', !await p.locator('.grossanzeige').count(), 'R-2.6');
+        t.wahr('L-8 nach dem Loslassen ist die Großanzeige zu', !await p.locator('.ad-largecontentviewer').count(), 'R-2.6');
         // offenes Menü: die Schaltflächen unter der Sperrschicht sind verdeckt – langes Drücken dort zeigt keine Anzeige. APD-136/Y-3: Mehr kommt aus
         // commands.toolbar, ‚Ausgabe‘ in derselben Kopfzeile ist deshalb frei (Durchlass R-1.4) – der verdeckte Fall steht an ‚Ans Ende‘, der freie zusätzlich
         const lang = sel => p.evaluate(async sel => {
           const e = document.querySelector(sel), k = e.getBoundingClientRect(), x = k.left + k.width / 2, y = k.top + k.height / 2, z = document.elementFromPoint(x, y);
           const ev = typ => z.dispatchEvent(new PointerEvent(typ, { pointerId: 9, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, button: 0, buttons: typ === 'pointerup' ? 0 : 1, bubbles: true, cancelable: true }));
-          ev('pointerdown'); await new Promise(r => setTimeout(r, 700)); const gross = document.querySelector('.grossanzeige')?.textContent.trim() ?? null; ev('pointerup');
+          ev('pointerdown'); await new Promise(r => setTimeout(r, 700)); const gross = document.querySelector('.ad-largecontentviewer')?.textContent.trim() ?? null; ev('pointerup');
           return { frei: e.contains(z), gross };
         }, sel);
         const frei = await lang('#shareBtn'); await p.waitForTimeout(450);
@@ -807,11 +807,11 @@ export async function ablaufGrossanzeige(t, b) {
         const r = await p.evaluate(async () => {
           const k = document.querySelector('#dlgX'), q = k.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2;
           const ev = typ => k.dispatchEvent(new PointerEvent(typ, { pointerId: 10, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, button: 0, buttons: typ === 'pointerup' ? 0 : 1, bubbles: true, cancelable: true }));
-          ev('pointerdown'); await new Promise(r => setTimeout(r, 700)); window.__ev = ev; return !!document.querySelector('.grossanzeige');
+          ev('pointerdown'); await new Promise(r => setTimeout(r, 700)); window.__ev = ev; return !!document.querySelector('.ad-largecontentviewer');
         });
         t.wahr('vor dem Drehen ist die Großanzeige offen', r, 'R-2.6');
         await p.setViewportSize({ width: vp.height, height: vp.width }); await p.waitForTimeout(400);
-        t.wahr('Drehen schließt die Großanzeige', !await p.locator('.grossanzeige').count(), 'R-2.6');
+        t.wahr('Drehen schließt die Großanzeige', !await p.locator('.ad-largecontentviewer').count(), 'R-2.6');
         await p.evaluate(() => window.__ev('pointerup')); await p.waitForTimeout(300);
         t.wahr('nach dem Drehen löst das Loslassen ‚Abbrechen‘ nicht aus – das Fenster bleibt offen', await p.evaluate(() => AD.dlg.open), 'R-2.6');
         await p.setViewportSize(vp); await p.waitForTimeout(400);

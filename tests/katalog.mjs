@@ -43,6 +43,8 @@
 //        Text und bündig mit ihm; action und close im Protokoll, nach close ist die Leiste weg; danach wieder der Kasten (mittig). Gegenprobe leiste
 //   APD-136/Y-42 (seit 5.20.0, APD-136 Paket 4; Bau-Vorlage ‚APD-136 Paket 4 0061‘): AD-Bean expansiontooltip unter ‚Ausprobieren‘, iPad quer und iPhone hoch – langer Titel im
 //        Fenster: checkTitelBlase und current (Titel, nach dem nächsten Tippen null); kurzer Titel: nichts
+//   APD-136/Y-43 (seit 5.20.0, APD-136 Paket 4): AD-Bean largecontentviewer unter ‚Ausprobieren‘, iPad quer und iPhone hoch, im Fenster aus #bkLcFenster – Text 17: current bleibt null;
+//        Text 28 (AX1): 0,7 s auf ‚Abbrechen‘, zu ‚Fertig‘ gleiten – current wechselt; Esc: current null, das Loslassen löst nichts aus. Gegenprobe grossanzeige
 //   APD-136/Y-7 (arbeit/APD-136 0060 Testfall-Liste.md): die Liste der AD-Beans steht still (AD-Bean scrollanchor, R-8.1) – die letzte Bean geöffnet: ihre Kachel ist ganz im Bild;
 //        eine andere gewählt: die Liste bleibt stehen; iPad quer → hoch → quer (Safari-Modell festNachResize): oben dieselbe Kachel; iPhone: nach ‚Zurück‘ steht die
 //        Startliste, wo sie stand
@@ -93,6 +95,10 @@ export const GEGENPROBEN_KATALOG = {
   // seit 5.19.0 (APD-149 Stufe 5): das x der Hinweisleiste meldet close nicht
   leiste: { was: 'APD-149/S-98: das x der Hinweisleiste meldet close nicht (notice)', beans: ['notice'], ersetze: [["melde('close'); if (x.isConnected) bean.remove();", 'if (x.isConnected) bean.remove();']],
     zeichen: /APD-149\/S-98 notice: [^\n]*x angetippt/ },
+  // seit 5.20.0 (APD-136/Y-43): Esc schließt die Großanzeige und löst dabei die gezeigte Schaltfläche aus
+  grossanzeige: { was: 'APD-136/Y-43: Esc löst die gezeigte Schaltfläche aus (largecontentviewer)', beans: ['largecontentviewer'],
+    ersetze: [['if (press.open) verbrauchen(e); hide();', 'if (press.open) { verbrauchen(e); largeContentClick = true; highlight.click(press.button); largeContentClick = false; } hide();']],
+    zeichen: /APD-136\/Y-43 largecontentviewer: [^\n]*Esc/ },
 };
 const gpKatalog = () => (process.env.PRUEF_GEGENPROBE || '').match(/^katalog:(\w+)$/)?.[1] || '';
 
@@ -542,6 +548,30 @@ async function expansiontooltipAusprobieren(t, p) {
   await zu();
 }
 
+// Textgröße der Seite setzen (px, 0 = zurück) – wie noticeAusprobieren, seit 5.20.0 für APD-136/Y-43
+const textGroesse = async (p, px) => { await p.evaluate(px => { document.getElementById('pruef-text43')?.remove(); if (!px) return;
+  const s = document.createElement('style'); s.id = 'pruef-text43'; s.textContent = `html { font-size: ${px}px !important; }`; document.documentElement.prepend(s); }, px); await p.waitForTimeout(400); };
+// APD-136/Y-43 (seit 5.20.0): ‚Ausprobieren‘ der AD-Bean largecontentviewer (katalog/largecontentviewer.js: #bkLcFenster)
+async function largecontentviewerAusprobieren(t, p) {
+  const E = (was, ist, soll) => t.ist(`APD-136/Y-43 largecontentviewer: ${was}`, ist, soll, 'R-2.6');
+  const auf = was => t.schritt(p, `largecontentviewer: Fenster öffnen, ${was} (APD-136/Y-43)`, async () => { await p.click('#bkLcFenster'); await warteBis(p, `!!document.querySelector('#dlg[open]')`, { max: 4000 }); await p.waitForTimeout(700); });
+  const zu = async () => { if (await p.evaluate(() => AD.dlg.open)) await p.click('#dlgX'); await warteBis(p, `!document.querySelector('#dlg[open]') && ${NAV_FERTIG}`, { max: 4000 }); await p.waitForTimeout(200); };
+  await auf('Text 17');
+  let r = await finger(p, '#dlgX', [['warte', 700], ['merke', 'lang'], ['ohneKlick']]);
+  E('Text 17: langes Drücken zeigt nichts, current null', [r.gemerkt.lang.gross, r.gemerkt.lang.current], [null, null]);
+  await zu();
+  try {
+    await textGroesse(p, 28); await auf('Text 28');
+    r = await finger(p, '#dlgX', [['merke', 'gleich'], ['warte', 700], ['merke', 'a'], ['zuEl', '#dlgOk'], ['warte', 50], ['merke', 'b'], ['taste', 'Escape'], ['merke', 'esc']]);
+    const g = r.gemerkt;
+    E('Text 28: current gleich beim Aufsetzen, nach 0,7 s, nach dem Gleiten', [g.gleich.current, g.a.current, g.b.current], [null, 'dlgX', 'dlgOk']);
+    E('Text 28: die Anzeige nennt die Schaltflächen', [g.a.gross?.text, g.b.gross?.text], ['Abbrechen', 'Fertig']);
+    E('Esc: Anzeige zu, current null', [g.esc.gross, g.esc.current], [null, null]);
+    E('Esc löst nichts aus, auch nicht das Loslassen danach – das Fenster bleibt offen', [r.klicks, await p.evaluate(() => AD.dlg.open)], [[], true]);
+    await zu();
+  } finally { await textGroesse(p, 0); }
+}
+
 const QUICKLOOK = {   // Lage der Seite: Fenster, Meldung, Quelle, Titel, Druckbereich, Protokoll
   state: p => p.evaluate(() => { const d = document.querySelector('#dlg[open]'), m = document.querySelector('#msg[open]'), a = document.getElementById('printout');
     return { preview: !!d?.querySelector('.ad-quicklook'), msg: m ? { title: m.querySelector('h3')?.textContent || '', text: m.querySelector('.ad-alert-message')?.innerText.trim() || '', reminder: !!m.querySelector('#reminder') } : null,
@@ -840,6 +870,8 @@ export async function katalog(pw, { out, teil = '' } = {}) {
       // seit 5.20.0 (APD-136 Paket 4)
       if (kennung === 'expansiontooltip' && ['iPad quer', 'iPhone hoch'].includes(ansicht))
         await expansiontooltipAusprobieren(t, p).catch(e => t.fehler('R-2.5', `APD-136/Y-42 expansiontooltip: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+      if (kennung === 'largecontentviewer' && ['iPad quer', 'iPhone hoch'].includes(ansicht))
+        await largecontentviewerAusprobieren(t, p).catch(e => t.fehler('R-2.6', `APD-136/Y-43 largecontentviewer: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
       // seit 5.17.0 (APD-149/S-35 bis APD-149/S-43): iPad quer und iPhone hoch, iPhone quer nur APD-149/S-36
       if (kennung === 'quicklook' && ansicht !== 'iPad hoch') {
         await quicklookAusprobieren(t, p, ansicht).catch(e => t.fehler('R-6.4', `APD-149/S-35 bis APD-149/S-43 quicklook: Ablauf bricht ab – ${e.message.split('\n')[0]}`));

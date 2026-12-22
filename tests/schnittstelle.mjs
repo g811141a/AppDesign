@@ -67,7 +67,7 @@ export const ALTE_NAMEN = {
   leerSuche: 'searchUnavailableHtml', messungMenuItems: 'measureMenuItems', navAnmelden: 'navRegister', navSeite: 'navSidebar', navVor: 'navPush',
   navZurueck: 'navPop', onNeuerTag: 'onDayChange', rolle: 'scrollView', rollen: 'scrollBy', sucheAnmelden: 'searchRegister',
   sucheBeendenHtml: 'searchCancelHtml', suchenMenuItems: 'searchMenuItems', wischHtml: 'segmentedcontrol.html mit row',
-  MESS_MAX_MS: 'MEASURE_MAX_MS', beruehrt: 'touchedAt', gemeldet: 'viewportResized', gerollt: 'scrolled', gross: 'largeContent', leer: 'blank',
+  MESS_MAX_MS: 'MEASURE_MAX_MS', beruehrt: 'touchedAt', gemeldet: 'viewportResized', gerollt: 'scrolled', gross: 'largecontentviewer.current', leer: 'blank',
   mess: 'measurement', messAus: 'measureOff', messFrei: 'measureAllowed', messStart: 'measureStart', messZeile: 'measureLine', navKandidat: 'navCandidate',
   platz: 'reserveSpace', schnell: 'fastScroll', tipp: 'tap', adAlert: 'alert', adSourcehighlight: 'sourcehighlight', rand12: 'popoverMargins',
 };

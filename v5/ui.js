@@ -1211,7 +1211,7 @@ document.addEventListener('click', e => {
 // Smiley-Leiste, Kapsel – jede Fläche, die rollen kann) erst nach delay, damit beim Rollen nichts aufblitzt. Wandert der Finger
 // mehr als allowableMovement oder rollt die Fläche, verschwindet sie, und der Klick danach löst nichts aus. Loslassen blendet in 0,15 s aus
 // (.highlight-fade). Gesperrte Schaltflächen zeigen nichts. ‚Blau getönt = gedrückt‘ (.on, offenes Menü) bleibt davon unberührt.
-// Seit 4.48.2 (APD-107 Variante C, Testfall-Liste arbeit/APD-107 Testfall-Liste.md S-1 bis S-13): eine Schaltfläche einer Leiste (GROSS_SEL) hebt sich
+// Seit 4.48.2 (APD-107 Variante C, Testfall-Liste arbeit/APD-107 Testfall-Liste.md S-1 bis S-13): eine Schaltfläche einer Leiste (items der AD-Bean largecontentviewer) hebt sich
 // stattdessen als helle Fläche mit Schatten 1,3-fach über seine Kapsel (design.css); das Loslassen nach dem Abbruch ist gesperrt, wie lange
 // der Finger auch liegt – Safari meldet beim Wegziehen in einer Leiste kein pointercancel und schickt beim Loslassen den Klick (Messung P-88/1:
 // 843 ms nach dem Abbruch öffnete sich das Menü, die Sperre galt nur 600 ms).
@@ -1283,7 +1283,7 @@ function createHighlight(root, { delay = BERUEHR_VERZUG, rows = BERUEHR_ZEILE, e
   addEventListener('keydown', () => { beruehrWeg = null; }, true);
   addEventListener('click', e => {
     const w = beruehrWeg; beruehrWeg = null;
-    if (w && performance.now() < w.bis && w.el.contains(e.target) && !grossSelbst) { e.preventDefault(); e.stopImmediatePropagation(); }
+    if (w && performance.now() < w.bis && w.el.contains(e.target) && !largeContentClick) { e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);
   const bean = {
     get current() { return beruehr?.el || null; },
@@ -1309,84 +1309,96 @@ function createHighlight(root, { delay = BERUEHR_VERZUG, rows = BERUEHR_ZEILE, e
 }
 const highlight = createHighlight(document.body);
 
+/* ---------- AD-Bean largecontentviewer: Großanzeige der Leisten-Schaltflächen (seit 5.20.0 als Bean, APD-136 Paket 4, R-2.6, R-1.10, R-1.13) ---------- */
+
 // R-2.6 (seit 4.48.0, APD-104 Variante A, Testfall-Liste arbeit/APD-104 Testfall-Liste.md L-1 bis L-9): Großanzeige für Leisten-Schaltflächen wie
 // Apple (WWDC19 Session 261) – ab der Textgröße AX1 (html.ts-ax) zeigt langes Drücken (R-3.5: still, 0,6 s) auf eine Schaltfläche einer Leiste
 // (Kopfzeile, Fenster-Kopfzeile, Seitenleiste, schwebende Schaltflächen) Icon und Namen groß in der Mitte des Bildschirms; gleitet der Finger über
 // die Schaltflächen, wechselt die Anzeige; Loslassen über einer Schaltfläche löst sie aus, daneben schließt sie nur. Unter AX1 und bei kurzem Antippen
 // nichts davon. Esc und Drehen schließen sie ohne Auslösen. Die Anzeige ist nur zu sehen (aria-hidden) – VoiceOver nennt jede Schaltfläche (R-1.8).
 // Solange sie offen ist, rollt die Seite nicht mit (touchmove), damit Safari den Finger nicht übernimmt.
-const GROSS_SEL = ':is(.nb, .pnav, .bbar, .dlg-head, .side-head, #side .ad-searchfield, .fab) button';
-let largeContent = null, grossEl = null, grossKlickWeg = 0, grossSelbst = false;
-const grossName = k => (k.getAttribute('aria-label') || k.textContent || '').trim();
-function grossKnopfBei(x, y) {
-  const k = document.elementFromPoint(x, y)?.closest?.(GROSS_SEL);
-  return k && k.getClientRects().length && !k.closest('[inert]') ? k : null;
-}
-function grossAnzeigeZu() {
-  grossEl?.remove(); grossEl = null;
-  if (largeContent?.k) largeContent.k.classList.remove('highlighted');
-}
-function grossZu() { if (!largeContent) return; clearTimeout(largeContent.timer); grossAnzeigeZu(); largeContent = null; }
-function grossZeige(k) {
-  if (largeContent.k && largeContent.k !== k) largeContent.k.classList.remove('highlighted');
-  largeContent.k = k; pressScale(k); k.classList.add('highlighted');
-  const host = k.closest('dialog') || document.body;
-  if (!grossEl || grossEl.parentNode !== host) {
-    grossEl?.remove();
-    grossEl = document.createElement('div');
-    grossEl.className = 'grossanzeige';
-    grossEl.setAttribute('aria-hidden', 'true');
-    host.append(grossEl);
+// Name nach Vorbild (Zusammenarbeit 1): UIKit UILargeContentViewerInteraction.
+// Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App muss nichts tun:
+//   createLargecontentviewer(root, { items }) – ui.js legt die eine Bean der Seite an (AD.largecontentviewer); root: Ort der Anzeige ohne offenes Fenster
+//     (document.body), items: Selektor der Schaltflächen aller Leisten
+//   l.current (nur lesen) – die gezeigte Schaltfläche oder null
+// CSS nur unter .ad-largecontentviewer.
+let largeContentClick = false;   // die Großanzeige löst gerade eine Schaltfläche aus – die Klicksperre der AD-Bean highlight (oben) lässt diesen Klick durch
+function createLargecontentviewer(root, { items = ':is(.nb, .pnav, .bbar, .dlg-head, .side-head, #side .ad-searchfield, .fab) button' } = {}) {
+  let press = null, view = null, clickLockUntil = 0;   // press: { button, x0, y0, open, timer }
+  const label = k => (k.getAttribute('aria-label') || k.textContent || '').trim();
+  function buttonAt(x, y) {
+    const k = document.elementFromPoint(x, y)?.closest?.(items);
+    return k && k.getClientRects().length && !k.closest('[inert]') ? k : null;
   }
-  const svg = k.querySelector('svg');
-  grossEl.innerHTML = (svg ? svg.outerHTML : '') + `<span>${esc(grossName(k))}</span>`;
-  // in der Mitte des sichtbaren Bereichs – gemessen und nachgerückt, falls der Rahmen (Fenster) selbst verschoben ist
-  grossEl.style.left = grossEl.style.top = '0px';
-  const vv = window.visualViewport, h = vv ? vv.height : innerHeight, oben = vv ? vv.offsetTop : 0;
-  const r0 = grossEl.getBoundingClientRect();
-  grossEl.style.left = Math.round((innerWidth - r0.width) / 2 - r0.left) + 'px';
-  grossEl.style.top = Math.round(oben + Math.max(12, (h - r0.height) / 2) - r0.top) + 'px';
+  function removeView() {
+    view?.remove(); view = null;
+    if (press?.button) press.button.classList.remove('highlighted');
+  }
+  function hide() { if (!press) return; clearTimeout(press.timer); removeView(); press = null; }
+  function show(k) {
+    if (press.button && press.button !== k) press.button.classList.remove('highlighted');
+    press.button = k; pressScale(k); k.classList.add('highlighted');
+    const host = k.closest('dialog') || root;
+    if (!view || view.parentNode !== host) {
+      view?.remove();
+      view = document.createElement('div');
+      view.className = 'ad-largecontentviewer';
+      view.setAttribute('aria-hidden', 'true');
+      host.append(view);
+    }
+    const svg = k.querySelector('svg');
+    view.innerHTML = (svg ? svg.outerHTML : '') + `<span>${esc(label(k))}</span>`;
+    // in der Mitte des sichtbaren Bereichs – gemessen und nachgerückt, falls der Rahmen (Fenster) selbst verschoben ist
+    view.style.left = view.style.top = '0px';
+    const vv = window.visualViewport, h = vv ? vv.height : innerHeight, top = vv ? vv.offsetTop : 0;
+    const r0 = view.getBoundingClientRect();
+    view.style.left = Math.round((innerWidth - r0.width) / 2 - r0.left) + 'px';
+    view.style.top = Math.round(top + Math.max(12, (h - r0.height) / 2) - r0.top) + 'px';
+  }
+  addEventListener('pointerdown', e => {
+    hide();
+    const k = e.target.closest?.(items);
+    if (!k || !e.isPrimary || e.button > 0 || !document.documentElement.classList.contains('ts-ax')) return;
+    press = { button: null, x0: e.clientX, y0: e.clientY, open: false, timer: setTimeout(() => {
+      if (!press || navZug?.aktiv || blattZug?.aktiv || !k.isConnected) { press = null; return; }
+      press.open = true; clickLockUntil = Infinity;   // der Klick nach dem Loslassen gehört der Großanzeige
+      highlight.clear();   // die Rückmeldung beim Berühren übernimmt die Großanzeige (seit 5.12.0 über die AD-Bean highlight)
+      show(k);
+    }, 600) };
+  }, true);
+  addEventListener('pointermove', e => {
+    if (!press) return;
+    if (!press.open) { if (Math.hypot(e.clientX - press.x0, e.clientY - press.y0) > LANG_WEG) hide(); return; }
+    const k = buttonAt(e.clientX, e.clientY);
+    if (k && k !== press.button) show(k);
+  }, true);
+  function release(e) {
+    if (!press) return;
+    clearTimeout(press.timer);
+    if (!press.open) { press = null; return; }
+    const k = e.type === 'pointerup' ? buttonAt(e.clientX, e.clientY) : null;
+    removeView(); press = null;
+    clickLockUntil = performance.now() + 400;
+    // seit 4.50.0 (APD-108): eigener Klick – die Sperre ‚Wischen tippt nie an‘ (clickLock der AD-Bean highlight) gilt für ihn nicht, der Finger glitt über die Schaltflächen
+    if (k && !k.disabled) { largeContentClick = true; try { highlight.click(k); } finally { largeContentClick = false; } }
+  }
+  addEventListener('pointerup', release, true);
+  addEventListener('pointercancel', release, true);
+  addEventListener('click', e => {
+    if (largeContentClick || performance.now() >= clickLockUntil) return;
+    clickLockUntil = 0; e.preventDefault(); e.stopImmediatePropagation();
+  }, true);
+  addEventListener('touchmove', e => { if (press?.open && e.cancelable) e.preventDefault(); }, { passive: false, capture: true });
+  addEventListener('contextmenu', e => { if (document.documentElement.classList.contains('ts-ax') && e.target.closest?.(items)) e.preventDefault(); }, true);
+  addEventListener('scroll', () => { if (press && !press.open) hide(); }, { capture: true, passive: true });
+  // Esc bei offener Anzeige schließt nur sie (am iPhone sonst auch ‚zurück‘) – die Stelle dieser Anmeldung bleibt: vor Menü und Fenster
+  addEventListener('keydown', e => { if (!press || !istAbbruch(e)) return; if (press.open) verbrauchen(e); hide(); clickLockUntil = performance.now() + 400; }, true);
+  { let width = innerWidth; addEventListener('resize', () => { if (innerWidth !== width) hide(); width = innerWidth; }); }
+  if (root instanceof Element) root.dataset.adBean = 'largecontentviewer';
+  return { get current() { return press?.open ? press.button : null; } };
 }
-addEventListener('pointerdown', e => {
-  grossZu();
-  const k = e.target.closest?.(GROSS_SEL);
-  if (!k || !e.isPrimary || e.button > 0 || !document.documentElement.classList.contains('ts-ax')) return;
-  largeContent = { k: null, x0: e.clientX, y0: e.clientY, offen: false, timer: setTimeout(() => {
-    if (!largeContent || navZug?.aktiv || blattZug?.aktiv || !k.isConnected) { largeContent = null; return; }
-    largeContent.offen = true; grossKlickWeg = Infinity;   // der Klick nach dem Loslassen gehört der Großanzeige
-    highlight.clear();   // die Rückmeldung beim Berühren übernimmt die Großanzeige (seit 5.12.0 über die AD-Bean highlight)
-    grossZeige(k);
-  }, 600) };
-}, true);
-addEventListener('pointermove', e => {
-  if (!largeContent) return;
-  if (!largeContent.offen) { if (Math.hypot(e.clientX - largeContent.x0, e.clientY - largeContent.y0) > LANG_WEG) grossZu(); return; }
-  const k = grossKnopfBei(e.clientX, e.clientY);
-  if (k && k !== largeContent.k) grossZeige(k);
-}, true);
-function grossEnde(e) {
-  if (!largeContent) return;
-  clearTimeout(largeContent.timer);
-  const offen = largeContent.offen;
-  if (!offen) { largeContent = null; return; }
-  const k = e.type === 'pointerup' ? grossKnopfBei(e.clientX, e.clientY) : null;
-  grossAnzeigeZu(); largeContent = null;
-  grossKlickWeg = performance.now() + 400;
-  // seit 4.50.0 (APD-108): eigener Klick – die Sperre ‚Wischen tippt nie an‘ (clickLock der AD-Bean highlight) gilt für ihn nicht, der Finger glitt über die Schaltflächen
-  if (k && !k.disabled) { grossSelbst = true; try { highlight.click(k); } finally { grossSelbst = false; } }
-}
-addEventListener('pointerup', grossEnde, true);
-addEventListener('pointercancel', grossEnde, true);
-addEventListener('click', e => {
-  if (grossSelbst || performance.now() >= grossKlickWeg) return;
-  grossKlickWeg = 0; e.preventDefault(); e.stopImmediatePropagation();
-}, true);
-addEventListener('touchmove', e => { if (largeContent?.offen && e.cancelable) e.preventDefault(); }, { passive: false, capture: true });
-addEventListener('contextmenu', e => { if (document.documentElement.classList.contains('ts-ax') && e.target.closest?.(GROSS_SEL)) e.preventDefault(); }, true);
-addEventListener('scroll', () => { if (largeContent && !largeContent.offen) grossZu(); }, { capture: true, passive: true });
-// Esc bei offener Anzeige schließt nur sie (am iPhone sonst auch ‚zurück‘)
-addEventListener('keydown', e => { if (!largeContent || !istAbbruch(e)) return; if (largeContent.offen) verbrauchen(e); grossZu(); grossKlickWeg = performance.now() + 400; }, true);
-{ let breite = innerWidth; addEventListener('resize', () => { if (innerWidth !== breite) grossZu(); breite = innerWidth; }); }
+const largecontentviewer = createLargecontentviewer(document.body);
 
 /* ---------- AD-Bean sourcehighlight: Hervorgehobene Quelle (seit 4.67.0, APD-136, R-3.3, R-4.13, R-8.1, R-1.13) ---------- */
 
@@ -5357,6 +5369,7 @@ return Object.seal({
   get inform() { return inform; },
   get isPhone() { return isPhone; },
   get keepPlace() { return keepPlace; }, set keepPlace(v) { keepPlace = v; },
+  get largecontentviewer() { return largecontentviewer; },
   get listHtml() { return listHtml; }, set listHtml(v) { listHtml = v; },
   get liveregion() { return liveregion; },
   get markWords() { return markWords; }, set markWords(v) { markWords = v; },
@@ -5397,7 +5410,6 @@ return Object.seal({
   get blank() { return blank; },
   get fastScroll() { return fastScroll; },
   get isOffline() { return isOffline; },
-  get largeContent() { return largeContent; }, set largeContent(v) { largeContent = v; },
   get measureAllowed() { return measureAllowed; }, set measureAllowed(v) { measureAllowed = v; },
   get measureLine() { return measureLine; }, set measureLine(v) { measureLine = v; },
   get measureOff() { return measureOff; }, set measureOff(v) { measureOff = v; },
