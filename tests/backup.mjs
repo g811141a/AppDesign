@@ -81,7 +81,7 @@ export async function checkBackup(page, { menu = '#sideMore', list, dateiname = 
   await closeMsg();
   // 5. Backup-Kachel nur, solange heute noch kein Backup erstellt wurde und es Einträge gibt; die Offline-Zeile steht immer im Fuß (APD-74)
   const f = await page.evaluate(() => { const gestern = new Date(); gestern.setDate(gestern.getDate() - 1);
-    return [AD.backupTileHtml(0), AD.backupTileHtml(gestern.getTime()), AD.backupTileHtml(Date.now()), AD.backupTileHtml(0, true)].map(h => ({ kachel: h.includes('class="bhint"'), zeile: h.includes('class="offl"') })); });
+    return [AD.backupTileHtml(0), AD.backupTileHtml(gestern.getTime()), AD.backupTileHtml(Date.now()), AD.backupTileHtml(0, true)].map(h => ({ kachel: h.includes('class="bhint"'), zeile: h.includes('class="ad-pathmonitor-line"') })); });
   if (!f[0].kachel || !f[1].kachel) E('R-9.1 Backup-Kachel fehlt, obwohl heute noch kein Backup erstellt wurde');
   if (f[2].kachel) E('R-9.1 Backup-Kachel steht, obwohl heute schon ein Backup erstellt wurde');
   if (f[3].kachel) E('R-9.1 Backup-Kachel steht bei leerer Liste');

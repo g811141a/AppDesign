@@ -13,7 +13,7 @@ import { texteMenues } from './hig.mjs';
 import { langDruecken } from './ablauf.mjs';
 export async function checkContextMenus(page, where = '') {
   const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-4.2 ${t}`);
-  const ids = await page.evaluate(() => { const foot = document.querySelector('#side .side-foot .bhint, #side .side-foot .offl:not([hidden])')?.getBoundingClientRect(), lr = document.querySelector('#side .side-list').getBoundingClientRect(), lt = lr.top, unten = Math.min(innerHeight, lr.bottom);
+  const ids = await page.evaluate(() => { const foot = document.querySelector('#side .side-foot .bhint, #side .side-foot .ad-pathmonitor-line:not([hidden])')?.getBoundingClientRect(), lr = document.querySelector('#side .side-list').getBoundingClientRect(), lt = lr.top, unten = Math.min(innerHeight, lr.bottom);
     return [...document.querySelectorAll('#side .side-row')].filter(r => { const b = r.getBoundingClientRect(); return b.height && b.top >= lt - 1 && b.bottom <= unten + 1 && (!foot || b.bottom <= foot.top); }).map(r => r.dataset.id); });
   // Seit 4.11.0: zuletzt auch der letzte Eintrag bei ganz nach unten gewischter Liste (direkt über der Backup-Kachel).
   const lastId = await page.evaluate(() => [...document.querySelectorAll('#side .side-row')].pop()?.dataset.id);
@@ -29,7 +29,7 @@ export async function checkContextMenus(page, where = '') {
     const g = await page.evaluate(id => {
       const m = document.querySelector('.menu'); if (!m) return null;
       const r = document.querySelector(`#side .side-row[data-id="${id}"]`).getBoundingClientRect(), mr = m.getBoundingClientRect();
-      const t = document.querySelector('#side .side-foot .bhint, #side .side-foot .offl:not([hidden])')?.getBoundingClientRect(), l = document.querySelector('#side .side-list').getBoundingClientRect();
+      const t = document.querySelector('#side .side-foot .bhint, #side .side-foot .ad-pathmonitor-line:not([hidden])')?.getBoundingClientRect(), l = document.querySelector('#side .side-list').getBoundingClientRect();
       const beside = mr.left >= r.right - 60, { T, B } = AD.popoverMargins(), limit = t && t.height ? Math.min(innerHeight - B, t.top - 12) : innerHeight - B;
       // seit 4.68.0 (RLB-125): rechtsbündig auf der Kachel, oben bündig mit ihr bzw. über der Backup-Kachel
       const onTile = !beside && mr.left >= r.left + r.width / 2 - 1 && Math.abs(mr.right - r.right) < 2 && Math.abs(mr.top - Math.max(T, Math.min(r.top, limit - mr.height))) < 2;
@@ -41,7 +41,7 @@ export async function checkContextMenus(page, where = '') {
     // APD-143/L-1: die Liste bleibt stehen, außer das Menü passt weder unter noch über die Kachel (Lage vor dem Öffnen)
     const offen = await lage(), { passt, unterOderUeber } = await page.evaluate(([id, top]) => {
       const m = document.querySelector('.menu'), r = document.querySelector(`#side .side-row[data-id="${id}"]`).getBoundingClientRect(), { T, B } = AD.popoverMargins();
-      const f = document.querySelector('#side .side-foot .bhint, #side .side-foot .offl:not([hidden])')?.getBoundingClientRect();
+      const f = document.querySelector('#side .side-foot .bhint, #side .side-foot .ad-pathmonitor-line:not([hidden])')?.getBoundingClientRect();
       const limit = f && f.height ? Math.min(innerHeight - B, f.top - 12) : innerHeight - B, h = m.offsetHeight, dy = top - r.top;
       const unterOderUeber = r.bottom + dy + 8 + h <= limit + 1 || r.top + dy - 8 - h >= T - 1;
       return { passt: m.getBoundingClientRect().left >= r.right - 60 || unterOderUeber || (r.width >= 2 * m.offsetWidth && h <= limit - T), unterOderUeber }; }, [id, vorher.top]);

@@ -1543,9 +1543,9 @@ function backupFileOf(app, data) {
 // (onDayChange). Seit 4.15.0 (R-1.5): darunter grau die Zeile ‚Offline – …‘, solange die App offline arbeitet – seit 4.34.0 auch
 // ohne Kachel; die App setzt den Fuß deshalb immer, auch bei leerer Liste.
 const backupTileHtml = (ms, leer = false) => `<div class="side-foot">${leer || backupToday(ms) ? '' : `<div class="bhint"><div>${backupLastText(ms)}</div>
-      <button type="button" id="hintBackup">${ic('save')}Backup erstellen</button></div>`}${netLineHtml()}</div>`;
+      <button type="button" id="hintBackup">${ic('save')}Backup erstellen</button></div>`}${pathmonitor.lineHtml()}</div>`;
 // Oberstes sichtbares Element im Fuß (Backup-Kachel, sonst Offline-Zeile): Menüs und die Meldung ‚Du bist offline‘ bleiben darüber.
-const sideFootRect = side => side?.querySelector('.side-foot .bhint, .side-foot .offl:not([hidden])')?.getBoundingClientRect();
+const sideFootRect = side => side?.querySelector('.side-foot .bhint, .side-foot .ad-pathmonitor-line:not([hidden])')?.getBoundingClientRect();
 // Seit 4.34.0 (APD-74): fn läuft, sobald ein neuer Kalendertag beginnt – um 0:00 und bei der Rückkehr in die App (im Hintergrund
 // hält Safari Zeitgeber an). Die App zeichnet damit die Liste neu (Backup-Kachel kommt wieder).
 function onDayChange(fn) {
@@ -1556,86 +1556,103 @@ function onDayChange(fn) {
   plane();
 }
 
-/* ---------- Offline-Hinweis (seit 4.15.0, R-1.5, APD-6 Variante c) ---------- */
+/* ---------- AD-Bean pathmonitor: Offline-Hinweis (seit 4.15.0, R-1.5, APD-6 Variante c; seit 5.20.0 als Bean, APD-136 Paket 4, R-1.13) ---------- */
+
 // Solange die App offline arbeitet, steht unter der Backup-Kachel (Seitenleiste bzw. Startliste) grau ‚Offline – alles
 // bleibt auf diesem Gerät‘; beim Wechsel (und beim Start ohne Netz) erscheint unten kurz eine Meldung, mittig im freien
 // Bereich neben einer sichtbaren Seitenleiste – sie verschwindet nach 4 s, Antippen schließt sie, sie sperrt nichts.
 // Erkannt wird ‚Netz aus‘ über Safari (online/offline) und ‚Netz hängt‘ über den Service Worker der App: er liefert nach
 // 3 s aus dem Speicher und meldet { netz: 'aus' | 'an' }; die Seite fragt ihn beim Start ({ netz: '?' }) und bei der
 // Rückkehr in die App bzw. wenn Safari wieder Netz meldet ({ netz: 'pruefe' }).
-let netState = 'an', netTimer = null, netClose = null;
-const NET_TEXT = 'Offline – alles bleibt auf diesem Gerät';
-const netLineHtml = () => `<div class="offl"${netState === 'aus' ? '' : ' hidden'}>${ic('wifi-off')}${NET_TEXT}</div>`;
-const isOffline = () => netState === 'aus';
-function placeNetToast() {
-  const t = document.querySelector('.nettoast');
-  if (!t) return;
-  const side = document.getElementById('side');
-  const r = side && !side.hidden && !document.documentElement.classList.contains('phone') ? side.getBoundingClientRect() : null;
-  const left = r && r.width ? r.right : 0;
-  // Mittig im freien Bereich; seitlich Platz für ‚Nach oben / Ans Ende‘ (72 px je Seite)
-  t.style.setProperty('--toast-x', Math.round((left + innerWidth) / 2) + 'px');
-  const fab = document.querySelector('.fab:not([hidden]):not(.still)');
-  t.style.setProperty('--toast-w', Math.max(200, Math.round(innerWidth - left - (fab || left || innerWidth >= 700 ? 144 : 32))) + 'px');
-  // Über einer festen unteren Leiste (iPhone, .bbar), sonst am unteren Rand
-  // iPhone-Startliste: über der Backup-Kachel bzw. (ohne Kachel, seit 4.34.0) über der Offline-Zeile – die Meldung verdeckt sie nicht
-  const bar = document.querySelector('.bbar')?.getBoundingClientRect();
-  const tile = !left && side && !side.hidden ? sideFootRect(side) : null;
-  const lift = Math.max(bar && bar.height ? innerHeight - bar.top : 0, tile && tile.height ? innerHeight - tile.top - 28 + 10 : 0);
-  t.style.setProperty('--toast-lift', Math.round(lift) + 'px');
+// Namen nach Vorbild (Zusammenarbeit 1): Network NWPathMonitor mit status 'satisfied' (online) und 'unsatisfied' (offline).
+// Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App muss nichts tun, die Zeile kommt mit tileHtml() der AD-Bean backup:
+//   createPathmonitor(root) – ui.js legt die eine Bean der Seite an (AD.pathmonitor); root: Ort der Meldung (document.body)
+//   m.status (nur lesen) – 'satisfied' oder 'unsatisfied'
+//   m.lineHtml() – die graue Zeile für den Fuß der Liste (.side-foot), ausgeblendet, solange die App online ist; die Bean blendet sie beim Wechsel ein und aus
+//   m.on('change', ({ status }) => …) → abmelden – nur beim Wechsel
+// CSS nur unter .ad-pathmonitor-line und .ad-pathmonitor-toast. Prüfungen melden den Wechsel wie Safari (Ereignis offline bzw. online am window).
+function createPathmonitor(root) {
+  const hoerer = { change: new Set() };
+  let status = 'satisfied', toastTimer = null, toastClose = null;
+  const offline = () => status === 'unsatisfied';
+  function placeToast() {
+    const t = document.querySelector('.ad-pathmonitor-toast');
+    if (!t) return;
+    const side = document.getElementById('side');
+    const r = side && !side.hidden && !document.documentElement.classList.contains('phone') ? side.getBoundingClientRect() : null;
+    const left = r && r.width ? r.right : 0;
+    // Mittig im freien Bereich; seitlich Platz für ‚Nach oben / Ans Ende‘ (72 px je Seite)
+    t.style.setProperty('--toast-x', Math.round((left + innerWidth) / 2) + 'px');
+    const fab = document.querySelector('.fab:not([hidden]):not(.still)');
+    t.style.setProperty('--toast-w', Math.max(200, Math.round(innerWidth - left - (fab || left || innerWidth >= 700 ? 144 : 32))) + 'px');
+    // Über einer festen unteren Leiste (iPhone, .bbar), sonst am unteren Rand
+    // iPhone-Startliste: über der Backup-Kachel bzw. (ohne Kachel, seit 4.34.0) über der Offline-Zeile – die Meldung verdeckt sie nicht
+    const bar = document.querySelector('.bbar')?.getBoundingClientRect();
+    const tile = !left && side && !side.hidden ? sideFootRect(side) : null;
+    const lift = Math.max(bar && bar.height ? innerHeight - bar.top : 0, tile && tile.height ? innerHeight - tile.top - 28 + 10 : 0);
+    t.style.setProperty('--toast-lift', Math.round(lift) + 'px');
+  }
+  window.addEventListener('resize', () => requestAnimationFrame(placeToast));
+  function showToast() {
+    toastClose?.();   // höchstens eine Meldung zugleich (samt Beobachter)
+    clearTimeout(toastTimer);
+    const t = document.createElement('div');
+    t.className = 'ad-pathmonitor-toast';
+    t.innerHTML = offline()
+      ? `${ic('wifi-off')}<div><b>Du bist offline</b><small>Die App arbeitet weiter; alles bleibt auf diesem Gerät.</small></div>`
+      : `${ic('wifi')}<div><b>Wieder online</b></div>`;
+    // Über einem offenen Fenster sichtbar (oberste Ebene), ohne etwas zu sperren
+    if (t.showPopover) t.popover = 'manual';
+    root.appendChild(t);
+    try { t.showPopover?.(); } catch {}
+    placeToast();
+    // Wechselt die Seite, solange die Meldung steht (z. B. iPhone: zurück in die Startliste), neu ausrichten
+    const watch = new MutationObserver(() => requestAnimationFrame(placeToast));
+    watch.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+    const close = toastClose = () => { watch.disconnect(); t.remove(); toastClose = null; };
+    t.onclick = close;
+    toastTimer = setTimeout(close, 4000);
+    // R-1.8 (seit 4.35.0, V13): angesagt über den Ansage-Bereich (auch bei offenem Fenster), die Meldung selbst ohne role="status"
+    liveregion.announce(offline() ? 'Du bist offline. Die App arbeitet weiter; alles bleibt auf diesem Gerät.' : 'Wieder online');
+  }
+  function update(next) {
+    if (next === status) return;
+    status = next;
+    document.querySelectorAll('.ad-pathmonitor-line').forEach(l => { l.hidden = !offline(); });
+    showToast();
+    hoerer.change.forEach(fn => { try { fn({ status }); } catch (e) { console.error(e); } });
+  }
+  // Seit 4.15.1 (Fund P-39/1 und /2): Das iPad als Home-Bildschirm-App meldet den Wechsel nicht zuverlässig (keine
+  // Ereignisse offline/online, navigator.onLine bleibt stehen) – deshalb fragt die App, solange sie sichtbar ist, alle 10 s
+  // den Service Worker; die Ereignisse beschleunigen nur. Jede Frage hat eine laufende Nummer: Antworten auf Fragen, die vor
+  // einer Meldung ‚offline‘ von Safari gestellt wurden, gelten nicht (schnelles Hin und Her).
+  let seq = 0, blockedSeq = 0;
+  const ask = what => navigator.serviceWorker?.controller?.postMessage({ netz: what, id: ++seq });
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', e => {
+      if (!e.data || !('netz' in e.data)) return;
+      if (e.data.id && e.data.id <= blockedSeq) return;
+      if (e.data.netz === 'aus') update('unsatisfied'); else if (e.data.netz === 'an') update('satisfied');
+    });
+    navigator.serviceWorker.startMessages?.();
+  }
+  window.addEventListener('offline', () => { blockedSeq = seq; update('unsatisfied'); });
+  window.addEventListener('online', () => { if (navigator.serviceWorker?.controller) ask('pruefe'); else update('satisfied'); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ask('pruefe'); });
+  setInterval(() => { if (document.visibilityState === 'visible') ask('pruefe'); }, 10000);
+  // Beim Start: Safari meldet kein Netz → offline; sonst den Service Worker fragen (er weiß, ob die App aus dem Speicher kam).
+  const start = () => { if (navigator.onLine === false) update('unsatisfied'); else ask('?'); };
+  // Nicht erst bei ‚load‘ – das wartet bei hängendem Netz zusätzlich auf Manifest und Icons.
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else setTimeout(start);
+  if (root instanceof Element) root.dataset.adBean = 'pathmonitor';
+  return {
+    get status() { return status; },
+    lineHtml() { return `<div class="ad-pathmonitor-line"${offline() ? '' : ' hidden'}>${ic('wifi-off')}Offline – alles bleibt auf diesem Gerät</div>`; },
+    on(name, fn) { const h = hoerer[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
+  };
 }
-window.addEventListener('resize', () => requestAnimationFrame(placeNetToast));
-function showNetToast(state) {
-  netClose?.();   // höchstens eine Meldung zugleich (samt Beobachter)
-  clearTimeout(netTimer);
-  const t = document.createElement('div');
-  t.className = 'nettoast';
-  t.innerHTML = state === 'aus'
-    ? `${ic('wifi-off')}<div><b>Du bist offline</b><small>Die App arbeitet weiter; alles bleibt auf diesem Gerät.</small></div>`
-    : `${ic('wifi')}<div><b>Wieder online</b></div>`;
-  // Über einem offenen Fenster sichtbar (oberste Ebene), ohne etwas zu sperren
-  if (t.showPopover) t.popover = 'manual';
-  document.body.appendChild(t);
-  try { t.showPopover?.(); } catch {}
-  placeNetToast();
-  // Wechselt die Seite, solange die Meldung steht (z. B. iPhone: zurück in die Startliste), neu ausrichten
-  const watch = new MutationObserver(() => requestAnimationFrame(placeNetToast));
-  watch.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
-  const weg = netClose = () => { watch.disconnect(); t.remove(); netClose = null; };
-  t.onclick = weg;
-  netTimer = setTimeout(weg, 4000);
-  // R-1.8 (seit 4.35.0, V13): angesagt über den Ansage-Bereich (auch bei offenem Fenster), die Meldung selbst ohne role="status"
-  liveregion.announce(state === 'aus' ? 'Du bist offline. Die App arbeitet weiter; alles bleibt auf diesem Gerät.' : 'Wieder online');
-}
-function setNet(state) {
-  if (state !== 'aus' && state !== 'an') return;
-  if (state === netState) return;
-  netState = state;
-  document.querySelectorAll('.offl').forEach(l => { l.hidden = state !== 'aus'; });
-  showNetToast(state);
-}
-// Seit 4.15.1 (Fund P-39/1 und /2): Das iPad als Home-Bildschirm-App meldet den Wechsel nicht zuverlässig (keine
-// Ereignisse offline/online, navigator.onLine bleibt stehen) – deshalb fragt die App, solange sie sichtbar ist, alle 10 s
-// den Service Worker; die Ereignisse beschleunigen nur. Jede Frage hat eine laufende Nummer: Antworten auf Fragen, die vor
-// einer Meldung ‚offline‘ von Safari gestellt wurden, gelten nicht (schnelles Hin und Her).
-let netSeq = 0, netBlock = 0;
-const netAsk = what => navigator.serviceWorker?.controller?.postMessage({ netz: what, id: ++netSeq });
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.addEventListener('message', e => {
-    if (!e.data || !('netz' in e.data)) return;
-    if (e.data.id && e.data.id <= netBlock) return;
-    setNet(e.data.netz);
-  });
-  navigator.serviceWorker.startMessages?.();
-}
-window.addEventListener('offline', () => { netBlock = netSeq; setNet('aus'); });
-window.addEventListener('online', () => { if (navigator.serviceWorker?.controller) netAsk('pruefe'); else setNet('an'); });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') netAsk('pruefe'); });
-setInterval(() => { if (document.visibilityState === 'visible') netAsk('pruefe'); }, 10000);
-// Beim Start: Safari meldet kein Netz → offline; sonst den Service Worker fragen (er weiß, ob die App aus dem Speicher kam).
-const netStart = () => { if (navigator.onLine === false) setNet('aus'); else netAsk('?'); };
-// Nicht erst bei ‚load‘ – das wartet bei hängendem Netz zusätzlich auf Manifest und Icons.
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', netStart); else setTimeout(netStart);
+const pathmonitor = createPathmonitor(document.body);
+
 // Backup-Datei lesen und prüfen; Ergebnis { data, savedAt, savedOn } – Fehler mit verständlichem Grund.
 async function readBackup(file, list) {
   let data;
@@ -5324,7 +5341,7 @@ window.addEventListener('resize', () => placeDialogs({ turning: keepTurning() })
 /* ---------- Namensraum AD (seit 5.0.0, APD-145, R-1.14) ---------- */
 // Global steht nur AD; daran hängen genau die Namen aus schnittstelle.json (Teile app und pruefungen) – nicht mehr und nicht weniger
 // (tests/schnittstelle.mjs, checkSchnittstelle). Jeder Name liest die Bindung hier innen; Funktionen und let-Werte lassen sich auch setzen,
-// und das gilt dann auch innen: AD.dlgDirty = () => … der App, eine Prüfung ersetzt AD.shareFiles bzw. AD.confirmPop oder setzt AD.netState.
+// und das gilt dann auch innen: AD.dlgDirty = () => … der App, eine Prüfung ersetzt AD.shareFiles bzw. AD.confirmPop oder setzt AD.touchedAt.
 // Versiegelt: kein Name kommt dazu, keiner geht weg.
 return Object.seal({
   get AD_VERSION() { return AD_VERSION; },
@@ -5384,6 +5401,7 @@ return Object.seal({
   get openDialog() { return openDialog; }, set openDialog(v) { openDialog = v; },
   get openMenu() { return openMenu; }, set openMenu(v) { openMenu = v; },
   get outputCss() { return outputCss; },
+  get pathmonitor() { return pathmonitor; },
   get presentation() { return presentation; },
   get scrollBy() { return scrollBy; }, set scrollBy(v) { scrollBy = v; },
   get scrollView() { return scrollView; },
@@ -5409,7 +5427,6 @@ return Object.seal({
   get backupTileHtml() { return backupTileHtml; },
   get blank() { return blank; },
   get fastScroll() { return fastScroll; },
-  get isOffline() { return isOffline; },
   get measureAllowed() { return measureAllowed; }, set measureAllowed(v) { measureAllowed = v; },
   get measureLine() { return measureLine; }, set measureLine(v) { measureLine = v; },
   get measureOff() { return measureOff; }, set measureOff(v) { measureOff = v; },
@@ -5417,14 +5434,11 @@ return Object.seal({
   get measurement() { return measurement; }, set measurement(v) { measurement = v; },
   get msg() { return msg; },
   get navCandidate() { return navCandidate; }, set navCandidate(v) { navCandidate = v; },
-  get netState() { return netState; }, set netState(v) { netState = v; },
   get popoverMargins() { return popoverMargins; }, set popoverMargins(v) { popoverMargins = v; },
   get readBackup() { return readBackup; }, set readBackup(v) { readBackup = v; },
   get reserveSpace() { return reserveSpace; },
   get restoreTop() { return restoreTop; }, set restoreTop(v) { restoreTop = v; },
   get scrolled() { return scrolled; }, set scrolled(v) { scrolled = v; },
-  get setNet() { return setNet; }, set setNet(v) { setNet = v; },
-  get showNetToast() { return showNetToast; }, set showNetToast(v) { showNetToast = v; },
   get tap() { return tap; }, set tap(v) { tap = v; },
   get touchedAt() { return touchedAt; }, set touchedAt(v) { touchedAt = v; },
   get viewportResized() { return viewportResized; }, set viewportResized(v) { viewportResized = v; },

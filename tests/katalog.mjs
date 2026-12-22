@@ -41,6 +41,8 @@
 //   APD-149/S-98 (seit 5.19.0, APD-149 Stufe 5; Bau-Vorlage ‚APD-149 Stufe 5 0061‘): AD-Bean notice als Hinweisleiste (style 'bar') unter ‚Ausprobieren‘, iPad quer und
 //        iPhone hoch, hell und dunkel, Text 17, 33 und 53, mit und ohne x – Farben und Maße des Hinweises ‚gesperrt‘, Text links, nichts ragt hinaus, iPhone: Schaltfläche unter dem
 //        Text und bündig mit ihm; action und close im Protokoll, nach close ist die Leiste weg; danach wieder der Kasten (mittig). Gegenprobe leiste
+//   APD-136/Y-41 (seit 5.20.0, APD-136 Paket 4): AD-Bean pathmonitor unter ‚Ausprobieren‘, iPad quer und iPhone hoch – Netz aus und an wie von Safari gemeldet, je zweimal:
+//        status, change nur beim Wechsel, Zeile und Meldung mit ihrem Text, Ansage, Antippen schließt die Meldung
 //   APD-136/Y-42 (seit 5.20.0, APD-136 Paket 4; Bau-Vorlage ‚APD-136 Paket 4 0061‘): AD-Bean expansiontooltip unter ‚Ausprobieren‘, iPad quer und iPhone hoch – langer Titel im
 //        Fenster: checkTitelBlase und current (Titel, nach dem nächsten Tippen null); kurzer Titel: nichts
 //   APD-136/Y-43 (seit 5.20.0, APD-136 Paket 4): AD-Bean largecontentviewer unter ‚Ausprobieren‘, iPad quer und iPhone hoch, im Fenster aus #bkLcFenster – Text 17: current bleibt null;
@@ -270,7 +272,7 @@ async function storageAusprobieren(t, p) {
 // APD-142/T-22 (seit 5.11.0): ‚Ausprobieren‘ der AD-Bean backup (katalog/backup.js: #bkBuMehr, #bkBuErinnerung, #bkBuZurueck, Fuß #bkBuFuss; Schlüssel adkatalog.backup.v1)
 async function backupAusprobieren(t, p) {
   const E = (was, ist, soll, regel = 'R-9.1') => t.ist(`APD-142/T-22 backup: ${was}`, ist, soll, regel);
-  const lage = () => p.evaluate(() => ({ kachel: document.querySelectorAll('#bkBuFuss .bhint #hintBackup').length, offl: document.querySelectorAll('#bkBuFuss .offl').length,
+  const lage = () => p.evaluate(() => ({ kachel: document.querySelectorAll('#bkBuFuss .bhint #hintBackup').length, offl: document.querySelectorAll('#bkBuFuss .ad-pathmonitor-line').length,
     msg: document.querySelector('#msg[open]') ? { title: document.querySelector('#msg h3')?.textContent || '', text: document.querySelector('#msg .ad-alert-message')?.textContent.trim() || '' } : null,
     fokus: document.activeElement?.id || '', prot: [...document.querySelectorAll('#bkProt li')].map(li => li.firstChild?.textContent.trim() || '') }));
   const zu = async () => { for (let i = 0; i < 3 && await p.locator('#msg[open]').count(); i++) { await p.click('#msg [data-x]').catch(() => {}); await p.waitForTimeout(300); } };
@@ -525,6 +527,34 @@ async function noticeAusprobieren(t, p, phone) {
   await fall('knopf', 'wieder der Kasten');
   E('zurück zum Kasten: mittig, ohne Leiste', await p.evaluate(() => { const n = document.querySelector('#bkNotice'); return [getComputedStyle(n).textAlign, n.classList.contains('bar'), getComputedStyle(n).position, !!n.querySelector('.ad-notice-content')]; }),
     ['center', false, 'static', false]);
+}
+
+// APD-136/Y-41 (seit 5.20.0): ‚Ausprobieren‘ der AD-Bean pathmonitor (katalog/pathmonitor.js: #bkPmAus, #bkPmAn, #bkPmStatus, #bkPmZeile)
+async function pathmonitorAusprobieren(t, p) {
+  const E = (was, ist, soll, regel = 'R-1.5') => t.ist(`APD-136/Y-41 pathmonitor: ${was}`, ist, soll, regel);
+  const LINE = 'Offline – alles bleibt auf diesem Gerät', OFF = 'Du bist offline Die App arbeitet weiter; alles bleibt auf diesem Gerät.', ON = 'Wieder online';
+  await p.evaluate(() => { window.__pm = []; window.__pmOff = AD.pathmonitor.on('change', e => window.__pm.push(e.status)); });
+  const state = () => p.evaluate(() => { const l = document.querySelector('#bkPmZeile .ad-pathmonitor-line'), t = [...document.querySelectorAll('.ad-pathmonitor-toast')];
+    return { status: AD.pathmonitor.status, shown: document.querySelector('#bkPmStatus').textContent, changes: window.__pm.join(), line: l.getClientRects().length ? l.innerText.trim() : null,
+      toast: t.map(x => x.innerText.replace(/\s+/g, ' ').trim()) }; });
+  const tippe = (sel, was) => t.schritt(p, `pathmonitor: ${was} (APD-136/Y-41)`, async () => { await p.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center' }), sel); await p.click(sel); await p.waitForTimeout(150); });
+  const weg = async () => { await p.click('.ad-pathmonitor-toast'); await p.waitForTimeout(100); };
+  E('online', await state(), { status: 'satisfied', shown: 'satisfied', changes: '', line: null, toast: [] });
+  await tippe('#bkPmAus', 'Netz aus');
+  E('offline – status, change, Zeile und Meldung', await state(), { status: 'unsatisfied', shown: 'unsatisfied', changes: 'unsatisfied', line: LINE, toast: [OFF] });
+  E('offline – Ansage', await ansage(p, 200), /^Du bist offline\./, 'R-1.8');
+  await weg();
+  await tippe('#bkPmAus', 'noch einmal Netz aus');
+  E('zweimal offline – kein change, keine neue Meldung', await state(), { status: 'unsatisfied', shown: 'unsatisfied', changes: 'unsatisfied', line: LINE, toast: [] });
+  await tippe('#bkPmAn', 'Netz an');
+  E('wieder online', await state(), { status: 'satisfied', shown: 'satisfied', changes: 'unsatisfied,satisfied', line: null, toast: [ON] });
+  await weg();
+  await tippe('#bkPmAn', 'noch einmal Netz an');
+  E('zweimal online – kein change, keine neue Meldung', await state(), { status: 'satisfied', shown: 'satisfied', changes: 'unsatisfied,satisfied', line: null, toast: [] });
+  await p.evaluate(() => { window.__pmOff(); });
+  await tippe('#bkPmAus', 'Netz aus nach dem Abmelden'); await tippe('#bkPmAn', 'Netz an nach dem Abmelden');
+  E('on(…) gibt die Abmelde-Funktion zurück', await p.evaluate(() => window.__pm.length), 2, 'R-1.13');
+  await weg();
 }
 
 // APD-136/Y-42 (seit 5.20.0): ‚Ausprobieren‘ der AD-Bean expansiontooltip (katalog/expansiontooltip.js: #bkExLang, #bkExKurz)
@@ -868,6 +898,8 @@ export async function katalog(pw, { out, teil = '' } = {}) {
       if (kennung === 'notice' && ['iPad quer', 'iPhone hoch'].includes(ansicht))
         await noticeAusprobieren(t, p, phone).catch(e => t.fehler('R-3.10', `APD-149/S-98 notice: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
       // seit 5.20.0 (APD-136 Paket 4)
+      if (kennung === 'pathmonitor' && ['iPad quer', 'iPhone hoch'].includes(ansicht))
+        await pathmonitorAusprobieren(t, p).catch(e => t.fehler('R-1.5', `APD-136/Y-41 pathmonitor: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
       if (kennung === 'expansiontooltip' && ['iPad quer', 'iPhone hoch'].includes(ansicht))
         await expansiontooltipAusprobieren(t, p).catch(e => t.fehler('R-2.5', `APD-136/Y-42 expansiontooltip: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
       if (kennung === 'largecontentviewer' && ['iPad quer', 'iPhone hoch'].includes(ansicht))

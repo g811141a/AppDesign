@@ -1407,11 +1407,11 @@ export async function checkGriff(p, { zeit = 2000, where = '' } = {}) {
   // APD-37/F-14: eine Meldung überdeckt Griff und Kapsel nicht
   await rolle(p, '50%'); await wait(p, 150);
   const meldung = await p.evaluate(async () => {
-    if (typeof AD.showNetToast !== 'function') return null;
-    AD.showNetToast('an'); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-    const t = document.querySelector('.nettoast')?.getBoundingClientRect(), teile = ['.fab', '.schnell .griff'].map(s => document.querySelector(s)).filter(e => e && e.getClientRects().length);
+    // seit 5.20.0 (APD-136 Paket 4): offline und wieder online wie von Safari gemeldet – es steht ‚Wieder online‘
+    dispatchEvent(new Event('offline')); dispatchEvent(new Event('online')); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const t = document.querySelector('.ad-pathmonitor-toast')?.getBoundingClientRect(), teile = ['.fab', '.schnell .griff'].map(s => document.querySelector(s)).filter(e => e && e.getClientRects().length);
     const ueber = t ? teile.filter(e => { const b = e.getBoundingClientRect(); return t.left < b.right && t.right > b.left && t.top < b.bottom && t.bottom > b.top; }).map(e => e.className.split(' ')[0]) : [];
-    document.querySelector('.nettoast')?.click();
+    document.querySelector('.ad-pathmonitor-toast')?.click();
     return ueber;
   });
   if (meldung?.length) E(`die Meldung überdeckt ${meldung.join(', ')} (APD-37/F-14)`);

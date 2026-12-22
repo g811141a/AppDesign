@@ -389,7 +389,7 @@ export function dateinameFehler(n) {
 export function sideListState([sel, id] = []) {
   const k = sel ? document.querySelector(sel) : null, l = k ? k.closest('#side .side-list') : document.querySelector('#side .side-list');
   if (!l || !l.clientHeight || !l.getClientRects().length) return null;
-  const lr = l.getBoundingClientRect(), f = l.closest('#side')?.querySelector('.side-foot .bhint, .side-foot .offl:not([hidden])')?.getBoundingClientRect();
+  const lr = l.getBoundingClientRect(), f = l.closest('#side')?.querySelector('.side-foot .bhint, .side-foot .ad-pathmonitor-line:not([hidden])')?.getBoundingClientRect();
   const unten = Math.min(lr.bottom, f && f.height ? f.top : lr.bottom);
   const rows = [...l.querySelectorAll('[data-id]')].filter(r => r.getClientRects().length);
   const oben = rows.find(r => r.getBoundingClientRect().bottom > lr.top + 1);
@@ -556,7 +556,7 @@ export function measurePage([skip, sources, frameCheck]) {
     document.querySelectorAll('.pop').forEach(b => { if (b.getAttribute('role') !== 'alertdialog' || b.getAttribute('aria-modal') !== 'true' || !text(b.getAttribute('aria-labelledby') || '-')) R('R-1.8', 'Sprechblase nicht als alertdialog mit Text als Name (aria-labelledby, aria-modal)'); });
     // V11: ‚Automatisch gespeichert‘ wird nicht angesagt; V13: die Offline-Meldung ohne role="status" (sie sagt der Ansage-Bereich an)
     document.querySelectorAll('[aria-live], [role=status], [role=alert]').forEach(l => { if (/gespeichert um/i.test(l.textContent)) R('R-1.8', '‚Automatisch gespeichert‘ wird angesagt (aria-live) – es ist nur im Fensterkopf lesbar'); });
-    if (document.querySelector('.nettoast[role]')) R('R-1.8', 'Offline-Meldung mit eigener Rolle – sie wird über den Ansage-Bereich angesagt');
+    if (document.querySelector('.ad-pathmonitor-toast[role]')) R('R-1.8', 'Offline-Meldung mit eigener Rolle – sie wird über den Ansage-Bereich angesagt');
     // R-1.4 (V7): bei offenem Menü bzw. offener Sprechblase ist alles daneben gesperrt (inert), nach dem Schließen wieder frei.
     // Seit 5.0.0 (APD-149/J-5, Durchlass): liegt die Schaltfläche des offenen Menüs in einer Kopfzeile [data-ad-toolbar], ist der Weg vom Elternteil
     // des Menüs bis zu ihr frei – auf diesem Weg ist jedes andere Kind gesperrt, die Kopfzeile selbst frei. Ohne [data-ad-toolbar] wie bisher.
@@ -621,7 +621,7 @@ export function measurePage([skip, sources, frameCheck]) {
     if (bh && bh.textContent.includes(`Letztes Backup erstellt am ${heute}`)) R('R-9.1', 'Backup-Kachel steht, obwohl heute schon ein Backup erstellt wurde');
     if (bh && !side.querySelector('.side-row') && !side.querySelector('.ad-searchfield')) R('R-9.1', 'Backup-Kachel steht bei leerer Liste');
     if (!side.querySelector('.side-foot')) R('R-1.5', 'Fuß der Seitenleiste fehlt (Offline-Zeile nicht möglich)');
-    if (typeof AD.isOffline === 'function' && AD.isOffline() && !vis(side.querySelector('.side-foot .offl'))) R('R-1.5', 'offline, aber die Zeile ‚Offline – …‘ fehlt unten');
+    if (AD.pathmonitor?.status === 'unsatisfied' && !vis(side.querySelector('.side-foot .ad-pathmonitor-line'))) R('R-1.5', 'offline, aber die Zeile ‚Offline – …‘ fehlt unten');
   }
   if (document.querySelector('.pnav-head') && document.querySelector('.irow') && !document.querySelector('.bnote')) R('R-9.1', 'Backup-Kachel fehlt in der Startliste');
   // R-4.5 ‚Fenster auf dem iPhone bildschirmbreit‘ (4.32.0 bis 4.71.1, das Blatt) entfällt seit 5.0.0 (APD-151): am iPhone steht das Fenster wie am
@@ -1254,7 +1254,7 @@ const found = new Map(), icons = new Map();
     for (const e of document.querySelectorAll(oben === 'body' ? 'body *' : `:is(${oben}) *`)) {
       if (!vis(e) || ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
       const k0 = pfad(e) + '|' + e.textContent.trim().slice(0, 24), n = zaehl[k0] = (zaehl[k0] || 0) + 1;
-      out[k0 + '#' + n] = { fs: parseFloat(getComputedStyle(e).fontSize), leiste: !!e.closest('.nb, .pnav, .dlg-head, .side-head, .bbar, .fab, .schnell, .nettoast, #side .side-foot, #side .ad-searchfield, #side .side-sec'),   // .side-sec: R-7.6, Schrift wie die Überschrift des Kopfs (seit 4.46.0)
+      out[k0 + '#' + n] = { fs: parseFloat(getComputedStyle(e).fontSize), leiste: !!e.closest('.nb, .pnav, .dlg-head, .side-head, .bbar, .fab, .schnell, .ad-pathmonitor-toast, #side .side-foot, #side .ad-searchfield, #side .side-sec'),   // .side-sec: R-7.6, Schrift wie die Überschrift des Kopfs (seit 4.46.0)
         feld: e.matches('input, textarea, select'), rt: !!e.closest('.rt'), name: pfad(e).split('>').pop() + ' ‚' + e.textContent.trim().slice(0, 30) + '‘' };
     }
     return out;
