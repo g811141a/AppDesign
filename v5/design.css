@@ -609,26 +609,37 @@ dialog form { display: flex; flex-direction: column; max-height: var(--dlg-max, 
 .ad-alert .ad-alert-message { text-align: center; padding: 0 4px 10px; overflow-wrap: anywhere; }
 /* R-3.10 (P-122/F-2): Hinweise mittig – AD-Bean notice (seit 4.70.0, R-1.13): Hinweis-Kasten .ad-notice (Ergebnisfenster, Erinnerung; im Fenster und im
    Hinweisfenster) und Schaltflächenzeile .ad-notice-buttons: Text und Schaltflächen mittig, die Schaltfläche in ihrer Breite; die App richtet nichts selbst aus.
-   Hinweisleisten (Symbol, Text, x) bleiben links. */
+   Hinweisleisten (Symbol, Text, x) bleiben links (.ad-notice.bar, unten). */
 .ad-notice { text-align: center; }
 .ad-notice .ad-notice-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+/* Hinweisleiste (seit 5.19.0, APD-149 Stufe 5, AD-Bean notice mit style 'bar'): Farben und Maße des Hinweises ‚gesperrt‘ im Reiselogbuch, dort bis dahin eigenes CSS.
+   Sie steht beim Rollen unter der Kopfzeile fest (Seitenfarbe darunter, der Inhalt läuft darunter durch), x auf derselben Mitte wie die Schaltfläche (P-120/F-4).
+   Passt nicht alles in eine Zeile (große Schrift), bricht sie um statt hinauszuragen (R-6.3); am iPhone steht die Schaltfläche unter dem Text, bündig mit ihm. */
+.ad-notice.bar { position: sticky; top: 0; z-index: 3; background: var(--bg); padding-bottom: 12px; text-align: left; }
+html.ts-ax .ad-notice.bar { position: static; }   /* ab AX1 ist die Leiste höher als der Bildschirm: fest stehend verdeckte sie den Inhalt, ihre Schaltflächen wären nicht zu erreichen */
+.ad-notice-content { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; background: #fff7ea; border: 1px solid #f3d7a6; border-radius: 16px; padding: 12px 14px; margin: 0; }
+:root.ad-appearance-dark .ad-notice-content { background: #2b2112; border-color: #5e4519; }
+.ad-notice-icon { color: var(--warn); display: inline-flex; flex: none; }
+.ad-notice-icon svg { width: 26px; height: 26px; }
+.ad-notice-text { flex: 1 1 min(8em, 100% - 38px); min-width: 0; }
+.ad-notice.bar .ad-notice-buttons { flex: none; max-width: 100%; justify-content: flex-start; margin-top: 0; }
+.ad-notice.bar .ad-notice-buttons button { max-width: 100%; overflow-wrap: anywhere; }
+.ad-notice-close { flex: none; margin-left: auto; }
+.ad-notice-close svg { width: calc(20px * var(--fb)); height: calc(20px * var(--fb)); }   /* wächst wie die runde Schaltfläche, sonst ragt das x bei AX5 über sie hinaus */
+html.phone .ad-notice-content { align-items: flex-start; }
+html.phone .ad-notice-text { flex: 1 1 calc(100% - 38px); }
+html.phone .ad-notice.bar .ad-notice-buttons { margin-left: 38px; max-width: calc(100% - 38px); }
+html.phone .ad-notice-close { align-self: center; }
 /* R-7.10 (seit 4.71.0, RLB-126): AD-Bean recentlydeleted – Kachel ‚Zuletzt gelöscht‘ als letzte der Liste (Papierkorb blau, Anzahl grau rechts), Hinweis
-   zur Frist (macht die Seitenleiste nicht breiter), Restzeit in der Kachel, Hinweis über der Vorschau mit ‚Wiederherstellen‘ (wie der Sperr-Hinweis; bricht um, wenn er nicht in die Breite passt – R-6.3). */
+   zur Frist (macht die Seitenleiste nicht breiter), Restzeit in der Kachel; der Hinweis über der Vorschau mit ‚Wiederherstellen‘ ist die Hinweisleiste der AD-Bean notice (seit 5.19.0). */
 #side .side-row.ad-recentlydeleted-entry { margin-top: 18px; }
 .ad-recentlydeleted-icon { display: inline-flex; flex: none; color: var(--accent); }
 .side-row.current .ad-recentlydeleted-icon { color: inherit; }
 .ad-recentlydeleted-count { color: var(--muted); margin-left: auto; font-variant-numeric: tabular-nums; }
 .ad-recentlydeleted-note { color: var(--muted); font-size: var(--t-footnote, 13px); margin: 0 16px 10px; contain: inline-size; }
-.ad-recentlydeleted-notice { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; background: #fff7ea; border: 1px solid #f3d7a6; border-radius: 16px; padding: 12px 14px; margin: 0; }
-:root.ad-appearance-dark .ad-recentlydeleted-notice { background: #2b2112; border-color: #5e4519; }
-.ad-recentlydeleted-noticeicon { color: var(--warn); display: inline-flex; flex: none; }
-.ad-recentlydeleted-text { flex: 1 1 14em; min-width: 0; }
-.ad-recentlydeleted-restore { flex: none; max-width: 100%; overflow-wrap: anywhere; }   /* größte Schrift: das Wort bricht in sich statt über den Rand (R-6.3) */
-html.phone .ad-recentlydeleted-notice { align-items: flex-start; }
 /* AD-Bean commands (seit 5.0.0, APD-149, R-1.13): Kopfzeile aus Befehlen und Menüs (toolbar) – Schaltflächen rechts, umbrechend */
 /* seit 5.15.0 (APD-149/J-13): in einer Kopfzeile (.nb, .pnav, .side-head, Fensterkopf) behält die Kopfzeile ihr Aussehen – nur eine eigene Leiste (Katalog) ist so gestaltet */
 .ad-commands-toolbar:not(:is(.nb, .pnav, .side-head, .dlg-head) *) { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; padding: 4px 16px 12px; }
-html.phone .ad-recentlydeleted-text { flex: 1 1 calc(100% - 38px); }
 /* seit 4.57.0 (APD-116, R-10.8): Dateiname allein in einer eigenen Zeile unter dem Satz (fett, zentriert wie der Text); jedes Wort am Stück
    (.fw), deshalb Umbruch nur nach einem Leerzeichen – nur ein Wort, das länger ist als die Zeile, bricht in sich (R-6.3) */
 .fname { display: block; margin-top: 2px; text-align: center; }

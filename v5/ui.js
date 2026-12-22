@@ -2054,19 +2054,30 @@ const inform = (title, message, { wide = false, action = null, sourceItem = null
 // (AD-Bean alert). Text, darunter grau das Detail, darunter die Schaltflächenzeile, alles mittig; die App richtet nichts selbst aus. Ein Vorbild bei
 // Apple gibt es nicht (HIG: kein Baustein für einen Hinweis-Kasten im Inhalt), Kennung nach der Aufgabe; Namen wie bei alert (`message`, `label`, `icon`).
 // Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
-//   createNotice(element, { message, detail, buttons }) – macht element (z. B. ein leeres <div class="step">) zum Hinweis-Kasten
+//   createNotice(element, { message, detail, buttons, style, icon, closable }) – macht element (z. B. ein leeres <div class="step">) zum Hinweis-Kasten
 //   n.message (HTML, lesen und setzen) · n.detail (HTML, Standard '') · n.buttons (Standard [], je { id, label, icon, primary }) – setzen baut neu auf
-//   n.remove() · n.on('action', ({ id }) => …) → abmelden – eine Schaltfläche wurde angetippt
-// CSS nur unter .ad-notice (Kasten) und .ad-notice-buttons (Schaltflächenzeile).
-function createNotice(element, { message = '', detail = '', buttons = [] } = {}) {
-  const hoerer = { action: new Set() };
-  const stand = { message, detail, buttons };
-  const melde = id => hoerer.action.forEach(fn => { try { fn({ id }); } catch (e) { console.error(e); } });
+//   n.style ('box' = Kasten, mittig; 'bar' = Hinweisleiste) · n.icon (Symbol der Leiste) · n.closable (x ‚Hinweis ausblenden‘ in der Leiste) – ebenso
+//   n.remove() · n.on('action', ({ id }) => …) → abmelden – eine Schaltfläche wurde angetippt · n.on('close', …) – das x wurde angetippt
+// Seit 5.19.0 (APD-149 Stufe 5): Hinweisleiste (style 'bar'), z. B. ‚gesperrt‘ über einer Vorschau – Symbol, Text und Schaltfläche links in einer Zeile,
+// rechts das x; sie steht beim Rollen unter der Kopfzeile fest. Vorbild TipView (TipKit: Symbol, Text, Schaltfläche, x). Nach close nimmt die Bean die
+// Leiste weg, wenn die App sie nicht schon neu aufgebaut hat. Bis dahin baute das Reiselogbuch sie selbst (‚gesperrt‘).
+// CSS nur unter .ad-notice (Kasten; .ad-notice.bar Leiste mit .ad-notice-content, .ad-notice-icon, .ad-notice-text, .ad-notice-close) und
+// .ad-notice-buttons (Schaltflächenzeile).
+function createNotice(element, { message = '', detail = '', buttons = [], style = 'box', icon = '', closable = false } = {}) {
+  const hoerer = { action: new Set(), close: new Set() };
+  const stand = { message, detail, buttons, style, icon, closable };
+  const melde = (name, info) => hoerer[name].forEach(fn => { try { fn(info); } catch (e) { console.error(e); } });
   function aufbauen() {
     if (!(element instanceof Element)) return;
+    const leiste = stand.style === 'bar';
     const knoepfe = (stand.buttons || []).map((b, i) => `<button type="button" data-i="${i}"${b.id ? ` id="${esc(b.id)}"` : ''}${b.primary ? ' class="primary"' : ''}>${b.icon ? ic(b.icon) : ''}${esc(b.label || '')}</button>`).join('');
-    element.innerHTML = `${stand.message || ''}${stand.detail ? `<div class="hint">${stand.detail}</div>` : ''}${knoepfe ? `<div class="ad-notice-buttons">${knoepfe}</div>` : ''}`;
-    element.querySelectorAll('.ad-notice-buttons button').forEach(x => x.onclick = () => melde(stand.buttons[+x.dataset.i]?.id || ''));
+    const text = `${stand.message || ''}${stand.detail ? `<div class="hint">${stand.detail}</div>` : ''}`, zeile = knoepfe ? `<div class="ad-notice-buttons">${knoepfe}</div>` : '';
+    element.classList.toggle('bar', leiste);
+    element.innerHTML = leiste ? `<div class="ad-notice-content" role="status">${stand.icon ? `<span class="ad-notice-icon">${ic(stand.icon)}</span>` : ''}<div class="ad-notice-text">${text}</div>${zeile}${
+      stand.closable ? `<button type="button" class="round ad-notice-close" aria-label="Hinweis ausblenden">${ic('x')}</button>` : ''}</div>` : text + zeile;
+    element.querySelectorAll('.ad-notice-buttons button').forEach(x => x.onclick = () => melde('action', { id: stand.buttons[+x.dataset.i]?.id || '' }));
+    const x = element.querySelector('.ad-notice-close');
+    if (x) x.onclick = () => { melde('close'); if (x.isConnected) bean.remove(); };
     // seit 4.70.2 (P-124/F-1): steht der Kasten in einem offenen Hinweisfenster (AD-Bean alert), rechnet es Breite und Lage sofort neu
     const d = element.closest('dialog'); if (d?.open) alertLayouts.get(d)?.();
   }
@@ -2074,6 +2085,9 @@ function createNotice(element, { message = '', detail = '', buttons = [] } = {})
     get message() { return stand.message; }, set message(v) { stand.message = v || ''; aufbauen(); },
     get detail() { return stand.detail; }, set detail(v) { stand.detail = v || ''; aufbauen(); },
     get buttons() { return [...stand.buttons]; }, set buttons(v) { stand.buttons = Array.isArray(v) ? v : []; aufbauen(); },
+    get style() { return stand.style; }, set style(v) { stand.style = v === 'bar' ? 'bar' : 'box'; aufbauen(); },
+    get icon() { return stand.icon; }, set icon(v) { stand.icon = v || ''; aufbauen(); },
+    get closable() { return stand.closable; }, set closable(v) { stand.closable = !!v; aufbauen(); },
     remove() { element?.remove?.(); },
     on(name, fn) { const h = hoerer[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
   };
@@ -2416,9 +2430,12 @@ function createRecentlydeleted(root, { data, list, field = 'recentlyDeleted', da
     },
     noticeHtml(id) {
       const x = find(id); if (!x) return '';
-      return `<div class="ad-recentlydeleted-notice" role="status"><span class="ad-recentlydeleted-noticeicon">${ic('trash')}</span>
-        <span class="ad-recentlydeleted-text"><b>${esc(nouns[2])} ist gelöscht.</b><br>Gelöscht am ${dateText(x.at)} – wird ${inDays(Math.max(1, left(x.at)))} endgültig gelöscht.</span>
-        <button type="button" class="ad-recentlydeleted-restore" data-restore="${esc(id)}">${ic('rotate-ccw')}Wiederherstellen</button></div>`;
+      // seit 5.19.0 (APD-149 Stufe 5): Hinweisleiste der AD-Bean notice; ‚Wiederherstellen‘ bindet der Hörer am Dokument (unten) über data-restore
+      const leiste = document.createElement('div');
+      leiste.className = 'ad-recentlydeleted-notice'; leiste.dataset.restore = id;
+      createNotice(leiste, { style: 'bar', icon: 'trash', message: `<b>${esc(nouns[2])} ist gelöscht.</b><br>Gelöscht am ${dateText(x.at)} – wird ${inDays(Math.max(1, left(x.at)))} endgültig gelöscht.`,
+        buttons: [{ label: 'Wiederherstellen', icon: 'rotate-ccw' }] });
+      return leiste.outerHTML;
     },
     // Einträge für Kontextmenü und Wischen (wie bei openMenu, mit shortTitle; act bekommt { sourceView } von swipeactions)
     actions(row) {
@@ -2443,8 +2460,9 @@ function createRecentlydeleted(root, { data, list, field = 'recentlyDeleted', da
   if (!(root instanceof Element)) { console.error('recentlydeleted: root fehlt'); return bean; }
   root.dataset.adBean = 'recentlydeleted';
   document.addEventListener('click', e => {
-    const b = e.target.closest?.('.ad-recentlydeleted-entry, .ad-recentlydeleted-back, .ad-recentlydeleted-restore'); if (!b) return;
-    if (b.classList.contains('ad-recentlydeleted-restore')) bean.restore(b.dataset.restore, 'notice');
+    const b = e.target.closest?.('.ad-recentlydeleted-entry, .ad-recentlydeleted-back, .ad-recentlydeleted-notice .ad-notice-buttons button'); if (!b) return;
+    const leiste = b.closest('.ad-recentlydeleted-notice');
+    if (leiste) bean.restore(leiste.dataset.restore, 'notice');
     else melde(b.classList.contains('ad-recentlydeleted-entry') ? 'open' : 'close');
   });
   if (expire()) setTimeout(() => melde('change'));

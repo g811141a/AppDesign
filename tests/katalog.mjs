@@ -38,6 +38,9 @@
 //        abgebrochen, Fehler, ohne Teilen-Menü: Quelle getönt, bis die Meldung zu ist, complete · APD-149/S-38 zweites Teilen während eins läuft · APD-149/S-39 PDF · APD-149/S-40
 //        print() übergangen (Gegenprobe aufraeumen) · APD-149/S-41 Seitenmaß hoch und quer (Chromium), zwei Exemplare · APD-149/S-42 Erinnerung ans Backup · APD-149/S-43 langer
 //        Name, leerer und sehr langer Inhalt
+//   APD-149/S-98 (seit 5.19.0, APD-149 Stufe 5; Bau-Vorlage ‚APD-149 Stufe 5 0061‘): AD-Bean notice als Hinweisleiste (style 'bar') unter ‚Ausprobieren‘, iPad quer und
+//        iPhone hoch, hell und dunkel, Text 17, 33 und 53, mit und ohne x – Farben und Maße des Hinweises ‚gesperrt‘, Text links, nichts ragt hinaus, iPhone: Schaltfläche unter dem
+//        Text und bündig mit ihm; action und close im Protokoll, nach close ist die Leiste weg; danach wieder der Kasten (mittig). Gegenprobe leiste
 //   APD-136/Y-7 (arbeit/APD-136 0060 Testfall-Liste.md): die Liste der AD-Beans steht still (AD-Bean scrollanchor, R-8.1) – die letzte Bean geöffnet: ihre Kachel ist ganz im Bild;
 //        eine andere gewählt: die Liste bleibt stehen; iPad quer → hoch → quer (Safari-Modell festNachResize): oben dieselbe Kachel; iPhone: nach ‚Zurück‘ steht die
 //        Startliste, wo sie stand
@@ -85,6 +88,9 @@ export const GEGENPROBEN_KATALOG = {
   // seit 5.17.0 (APD-149 Stufe 2): ohne Aufräumen beim Schließen der Meldung bleibt der Dateiname Seitentitel und der Druckbereich voll, wenn iOS print() übergeht
   aufraeumen: { was: 'APD-149/S-40: quicklook räumt nach übergangenem Drucken nicht auf', beans: ['quicklook'], ersetze: [['      h.result.then(cleanup);\n', '']],
     zeichen: /APD-149\/S-40 quicklook: [^\n]*nach der Meldung – Titel und Druckbereich wie vorher/ },
+  // seit 5.19.0 (APD-149 Stufe 5): das x der Hinweisleiste meldet close nicht
+  leiste: { was: 'APD-149/S-98: das x der Hinweisleiste meldet close nicht (notice)', beans: ['notice'], ersetze: [["melde('close'); if (x.isConnected) bean.remove();", 'if (x.isConnected) bean.remove();']],
+    zeichen: /APD-149\/S-98 notice: [^\n]*x angetippt/ },
 };
 const gpKatalog = () => (process.env.PRUEF_GEGENPROBE || '').match(/^katalog:(\w+)$/)?.[1] || '';
 
@@ -468,6 +474,51 @@ async function menusAusprobieren(t, p, kennung) {
 }
 
 // APD-149/S-35 bis APD-149/S-43 (seit 5.17.0): ‚Ausprobieren‘ der AD-Bean quicklook (katalog/quicklook.js: #bkQuHoch mit output.…, #bkQuQuer mit wide.… und backup)
+// APD-149/S-98 (seit 5.19.0): die Hinweisleiste der AD-Bean notice (katalog/notice.js: #bkNotice, Fälle [data-n]). Farben und Maße wie der Hinweis ‚gesperrt‘ des
+// Reiselogbuchs bis dahin (gemessen am 22.12.2026, arbeit/APD-149 Stufe 5 0064 Stand.md).
+async function noticeAusprobieren(t, p, phone) {
+  const E = (was, ist, soll, regel = 'R-3.10') => t.ist(`APD-149/S-98 notice: ${was}`, ist, soll, regel);
+  const fall = (k, was) => t.schritt(p, `notice: ${was} (APD-149/S-98)`, async () => { await p.evaluate(k => document.querySelector(`[data-n="${k}"]`).scrollIntoView({ block: 'center' }), k);
+    await p.click(`[data-n="${k}"]`); await p.evaluate(() => document.querySelector('#bkNotice')?.scrollIntoView({ block: 'center' })); await p.waitForTimeout(250); });
+  const FARBEN = { light: 'rgb(255, 247, 234) rgb(243, 215, 166)', dark: 'rgb(43, 33, 18) rgb(94, 69, 25)' };
+  const mass = () => p.evaluate(() => {
+    const n = document.querySelector('#bkNotice'), k = n.querySelector('.ad-notice-content'); if (!k) return null;
+    const r = e => e.getBoundingClientRect(), s = getComputedStyle(k), box = r(k), tx = n.querySelector('.ad-notice-text'), bt = n.querySelector('.ad-notice-buttons button'), ic = n.querySelector('.ad-notice-icon svg'), x = n.querySelector('.ad-notice-close');
+    const teile = [tx, bt, ic, ...(x ? [x] : [])];
+    return { farben: `${s.backgroundColor} ${s.borderTopColor}`, masse: [s.borderTopLeftRadius, s.paddingTop, s.paddingLeft, s.columnGap, `${r(ic).width}`].join(' '), links: getComputedStyle(tx).textAlign !== 'center',
+      haftet: getComputedStyle(n).position, x: !!x, xName: x?.getAttribute('aria-label') || '', role: k.getAttribute('role'),
+      ragt: teile.filter(e => r(e).left < box.left - 0.5 || r(e).right > box.right + 0.5 || r(e).top < box.top - 0.5 || r(e).bottom > box.bottom + 0.5 || (e !== ic && e.scrollWidth > e.clientWidth + 1)).map(e => e.className?.baseVal ?? e.className ?? '?'),
+      unter: r(bt).top >= r(tx).bottom - 0.5, buendig: Math.abs(r(bt).left - r(tx).left) <= 1, mitte: x ? Math.abs((r(x).top + r(x).height / 2) - (r(bt).top + r(bt).height / 2)) <= 1 : true };
+  });
+  const groesse = px => p.evaluate(px => { document.getElementById('pruef-text98')?.remove(); if (!px) return; const s = document.createElement('style'); s.id = 'pruef-text98'; s.textContent = `html { font-size: ${px}px !important; }`; document.documentElement.prepend(s); }, px);
+  const geraet = await p.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  try {
+    for (const [k, mitX] of [['leiste', false], ['leisteX', true]]) for (const px of [17, 33, 53]) for (const schema of px === 17 ? ['light', 'dark'] : ['light']) {
+      await p.emulateMedia({ colorScheme: schema }); await groesse(px === 17 ? 0 : px); await p.waitForTimeout(350);
+      const wo = `Leiste ${mitX ? 'mit' : 'ohne'} x, Text ${px} ${schema === 'dark' ? 'dunkel' : 'hell'}`;
+      await fall(k, wo);
+      const m = await mass();
+      if (!m) { t.fehler('R-3.10', `APD-149/S-98 notice: ${wo} – keine Leiste (.ad-notice-content)`); continue; }
+      E(`${wo}: Farben`, m.farben, FARBEN[schema], 'R-3.9');
+      E(`${wo}: Radius, Innenabstand oben und links, Abstand, Symbol`, m.masse, '16px 12px 14px 12px 26');
+      E(`${wo}: Text links, haftet unter der Kopfzeile (ab AX1 rollt sie mit), role`, [m.links, m.haftet, m.role], [true, px < 28 ? 'sticky' : 'static', 'status']);
+      E(`${wo}: x`, [m.x, m.xName], mitX ? [true, 'Hinweis ausblenden'] : [false, ''], 'R-1.8');
+      E(`${wo}: nichts ragt hinaus`, m.ragt, [], 'R-6.3');
+      if (phone) E(`${wo}: Schaltfläche unter dem Text, bündig`, [m.unter, m.buendig], [true, true]);
+      if (px === 17) E(`${wo}: x auf der Mitte der Schaltfläche`, m.mitte, true);
+    }
+  } finally { await groesse(0); await p.emulateMedia({ colorScheme: geraet }); await p.waitForTimeout(350); }
+  // action und close zählt die Prüfung an der Bean selbst (das Protokoll hält nur die letzten Zeilen)
+  await fall('leisteX', 'Leiste mit x');
+  await t.schritt(p, 'notice: ‚Entsperren‘ antippen (APD-149/S-98)', async () => { await p.click('#bkNotice .ad-notice-buttons button'); await p.waitForTimeout(200); });
+  E('‚Entsperren‘ angetippt: action mit id', (await logLines(p))[0], /^action – bkUnlock/, 'R-1.13');
+  await t.schritt(p, 'notice: x antippen (APD-149/S-98)', async () => { await p.click('#bkNotice .ad-notice-close'); await p.waitForTimeout(250); });
+  E('x angetippt: close im Protokoll, Leiste weg', [(await logLines(p))[0]?.startsWith('close') || false, await p.locator('#bkNotice').count()], [true, 0], 'R-1.13');
+  await fall('knopf', 'wieder der Kasten');
+  E('zurück zum Kasten: mittig, ohne Leiste', await p.evaluate(() => { const n = document.querySelector('#bkNotice'); return [getComputedStyle(n).textAlign, n.classList.contains('bar'), getComputedStyle(n).position, !!n.querySelector('.ad-notice-content')]; }),
+    ['center', false, 'static', false]);
+}
+
 const QUICKLOOK = {   // Lage der Seite: Fenster, Meldung, Quelle, Titel, Druckbereich, Protokoll
   state: p => p.evaluate(() => { const d = document.querySelector('#dlg[open]'), m = document.querySelector('#msg[open]'), a = document.getElementById('printout');
     return { preview: !!d?.querySelector('.ad-quicklook'), msg: m ? { title: m.querySelector('h3')?.textContent || '', text: m.querySelector('.ad-alert-message')?.innerText.trim() || '', reminder: !!m.querySelector('#reminder') } : null,
@@ -760,6 +811,9 @@ export async function katalog(pw, { out, teil = '' } = {}) {
         await menusAusprobieren(t, p, kennung).catch(e => t.fehler('R-1.13', `APD-136/Y-8 ${kennung}: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
         for (let i = 0; i < 3 && await p.locator(OPEN).count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
       }
+      // seit 5.19.0 (APD-149/S-98): die Hinweisleiste, iPad quer und iPhone hoch
+      if (kennung === 'notice' && ['iPad quer', 'iPhone hoch'].includes(ansicht))
+        await noticeAusprobieren(t, p, phone).catch(e => t.fehler('R-3.10', `APD-149/S-98 notice: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
       // seit 5.17.0 (APD-149/S-35 bis APD-149/S-43): iPad quer und iPhone hoch, iPhone quer nur APD-149/S-36
       if (kennung === 'quicklook' && ansicht !== 'iPad hoch') {
         await quicklookAusprobieren(t, p, ansicht).catch(e => t.fehler('R-6.4', `APD-149/S-35 bis APD-149/S-43 quicklook: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
