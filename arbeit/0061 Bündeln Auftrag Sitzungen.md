@@ -12,7 +12,7 @@ zwei Versionen) und 13 a (`field` in eigener Version) aus `arbeit/0060 Entscheid
 |---|---|---|---|
 | 5.17.0 | Bean `quicklook`, Prüfstufe ‚Werkzeug‘ | 0061, Hilfsagent 1 | `vorbereitung-5.17.0`, `vorbereitung-3.74.0` |
 | 5.18.0 | Stufe 3: `navigationbar` mit APD-136 Paket 1, danach `splitview` mit APD-156 | AppDesign 0062 | `bau-0062-stufe3` |
-| 5.18.0 | Grund-Bean `field` (APD-136 Paket 2) | AppDesign 0063 | `bau-0063-field` |
+| 5.18.0 | Grund-Bean `field` (APD-136 Paket 2), dazu APD-166 (Treffer in der Liste der Vorlage, entschieden 21.12.2026) | AppDesign 0063 | `bau-0063-field` |
 | 5.19.0 | Stufe 4: `decimal`, `datepicker`, `dateformatter`, `textview` | AppDesign 0063 | `bau-0063-stufe4` (aus `bau-0063-field`) |
 | 5.19.0 | Stufe 5: `emojibar`, Hinweisleiste in `notice` | AppDesign 0064 | `bau-0064-stufe5` |
 | 5.20.0 | APD-136 Paket 4, danach Paket 3 `scrollview` | AppDesign 0064 | `bau-0064-pakete` (aus `bau-0064-stufe5`) |
@@ -23,7 +23,7 @@ zwei Versionen) und 13 a (`field` in eigener Version) aus `arbeit/0060 Entscheid
 - **Nicht freigegeben:** `main`, `veroeffentlichen.mjs los`, andere Zweige, Pull Requests, neue oder geänderte Regeln in den Richtlinien. Schnittstellen, Testfall-Listen und
   Wortlaut-Entwürfe der Bau-Vorlagen hat der Nutzer noch nicht gesehen. Die Hauptsitzung 0061 legt sie ihm gesammelt vor. Bis dahin gilt beim Bau die Empfehlung der Bau-Vorlage,
   eine andere Antwort wird nachgezogen.
-- **Noch offen, deshalb nicht bauen, bis 0061 sich meldet:** APD-155 (Zurückwischen vom Rand), APD-166 (Treffer in der Liste der Vorlage).
+- **Noch offen, deshalb nicht bauen, bis 0061 sich meldet:** APD-155 (Zurückwischen vom Rand).
 
 ## Einrichten
 
