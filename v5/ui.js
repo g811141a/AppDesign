@@ -1095,7 +1095,8 @@ let popNr = 0;
 //     (document.body), items: Selektor der Titel
 //   e.current (nur lesen) – der Titel mit offener Blase oder null
 // CSS nur unter .ad-expansiontooltip.
-function createExpansiontooltip(root, { items = '.dlg-head h3, .nb-title, .pnav-title' } = {}) {
+const TITLE_ITEMS = '.dlg-head h3, .nb-title, .pnav-title';
+function createExpansiontooltip(root, { items = TITLE_ITEMS } = {}) {
   const truncated = t => t.scrollWidth > t.clientWidth + 1 && +getComputedStyle(t).opacity > 0.5;
   let press = null, bubble = null, clickLockUntil = 0;
   function pressEnd() { if (press) { clearTimeout(press.timer); press = null; } }
@@ -1324,7 +1325,8 @@ const highlight = createHighlight(document.body);
 //   l.current (nur lesen) – die gezeigte Schaltfläche oder null
 // CSS nur unter .ad-largecontentviewer.
 let largeContentClick = false;   // die Großanzeige löst gerade eine Schaltfläche aus – die Klicksperre der AD-Bean highlight (oben) lässt diesen Klick durch
-function createLargecontentviewer(root, { items = ':is(.nb, .pnav, .bbar, .dlg-head, .side-head, #side .ad-searchfield, .fab) button' } = {}) {
+const BAR_ITEMS = ':is(.nb, .pnav, .bbar, .dlg-head, .side-head, #side .ad-searchfield, .fab) button';
+function createLargecontentviewer(root, { items = BAR_ITEMS } = {}) {
   let press = null, view = null, clickLockUntil = 0;   // press: { button, x0, y0, open, timer }
   const label = k => (k.getAttribute('aria-label') || k.textContent || '').trim();
   function buttonAt(x, y) {
