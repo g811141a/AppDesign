@@ -3,6 +3,45 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.20.0 – 22.12.2026
+
+AppDesign 5.20.0 · Designrichtlinie allgemein 5.20.0 · Zusammenarbeit allgemein 3.30.0 · Reiselogbuch 3.77.0 (Fassung 5.20.0)
+
+Ja zum Bau und zur Veröffentlichung, Prüflauf voll (Nutzer 22.12.2026, Sitzung AppDesign 0061, im Fenster ‚Alle Empfehlungen‘ – `arbeit/0061 Entscheidungen Vorarbeit.md`), APD-190 mit eigenem Ja
+(Nutzer 22.12.2026, Sitzung AppDesign 0064, im Chat). Gebaut in der Sitzung AppDesign 0064, zusammengeführt in 0063. Usertest: P-149 im Reiselogbuch.
+
+**APD-136 Paket 3 – Rollen und Drehen als AD-Bean `scrollview`** (ohne sichtbare Änderung)
+
+- **`v5/ui.js`:** `ui.js` legt die Bean an (`AD.scrollview`). Darin stehen Rollbereich, Kapsel ‚Nach oben / Ans Ende‘, Schnellroll-Griff, Titel antippen, die stille Seite hinter einem Fenster, der
+  oberste Eintrag beim Drehen und die Textgröße.
+- **Umstellen in der App:** `AD.scrollView` → `AD.scrollview`, `AD.openAt(e)` → `AD.scrollview.open(e)`, `AD.keepPlace(…)` → `AD.scrollview.keepPlace(…)`. Das Markup der Kapsel (`#fab` mit `#toTop`
+  und `#toEnd`), ihre Icons, die Aufrufe `AD.fabTop` und `AD.fabEnd` und `fab.hidden = …` entfallen: Die Bean legt die Kapsel an, ohne rollbaren Inhalt ist sie von selbst weg.
+- **Neu nutzbar:** `scrollsToTop`, `scrollButtons`, `fastScroll` (alle ein), `contentSizeCategory` (`'normal'` · `'xxl'` · `'ax'`), die Ereignisse `scroll` und `contentSizeCategoryChange`.
+- **Entfallen:** `scrollView`, `openAt`, `keepPlace`, `fabTop`, `fabEnd`, im Teil `pruefungen` `fastScroll`.
+- **`v5/design.css`:** `.fab` → `.ad-scrollview-buttons`, `.schnell` → `.ad-scrollview-fastscroll`, `.griff` → `.ad-scrollview-handle`, `.blase` → `.ad-scrollview-label`. `.rolle` bleibt.
+- **`katalog/scrollview.js`:** neue Vorführung mit drei Schaltern, 5 oder 60 Zeilen.
+- **Prüfungen:** APD-136/Y-30 bis APD-136/Y-39, neu `bean-katalog` APD-136/Y-34 bis APD-136/Y-36 mit drei Gegenproben, `ablauf-leer` APD-136/Y-37 und `schnittstelle-regeln` APD-136/Y-39.
+  `bean-katalog` läuft jetzt in den Teilen iPad, iPhone und presentation, weil er in WebKit in die Zeitgrenze lief.
+- AD-Bean: `scrollview` (neu; Liste in Designrichtlinie 15)
+
+**APD-136 Paket 4 – drei kleine AD-Beans** (ohne sichtbare Änderung)
+
+- **`v5/ui.js`:** `pathmonitor` (Offline-Hinweis), `largecontentviewer` (Großanzeige ab AX1) und `expansiontooltip` (ganzer Titel beim langen Drücken). `ui.js` legt sie an, die Apps müssen nichts tun.
+- **Neu nutzbar:** `AD.pathmonitor.status` (`'satisfied'` · `'unsatisfied'`), `lineHtml()` und das Ereignis `change`.
+- **Backup:** Texte und Fuß der Liste stehen in `createBackup`. `AD.backupTileHtml` entfällt, dafür `tileHtml()` der AD-Bean `backup` bzw. `AD.pathmonitor.lineHtml()`.
+- **Entfallen** (nur Teil `pruefungen`): `backupTileHtml`, `isOffline`, `largeContent`, `netState`, `setNet`, `showNetToast`.
+- **`v5/design.css`:** `.offl` → `.ad-pathmonitor-line`, `.nettoast` → `.ad-pathmonitor-toast`, `.grossanzeige` → `.ad-largecontentviewer`, `.titel-blase` → `.ad-expansiontooltip`.
+- **Katalog:** drei neue Vorführungen.
+- **Prüfungen:** APD-136/Y-40 bis APD-136/Y-45, neu `bean-katalog` APD-136/Y-41 bis APD-136/Y-43 mit der Gegenprobe `katalog:grossanzeige` und `schnittstelle-regeln` APD-136/Y-45.
+- AD-Beans: `pathmonitor`, `largecontentviewer`, `expansiontooltip` (neu), `backup` (Texte und Fuß in der Fabrik); Liste in Designrichtlinie 15
+
+**APD-190 – Infotext im Menü mit Abstand** (Fehler vom Nutzer gemeldet)
+
+- **`v5/design.css`:** Der graue Text unter einem Menüpunkt steht jetzt immer mit Abstand darunter, auch wenn der Name zwei Zeilen hat oder die Schrift groß ist – z. B. im Teilen-Menü unter
+  ‚PDF (mit iOS 27 zurzeit nicht möglich)‘. Einzeilige Punkte bleiben bei normaler Schrift gleich hoch. Ursache: Der Infotext rückte 8 px nach oben, bei zwei Zeilen ist dort kein Platz.
+- **Prüfungen:** APD-190/T-1 nach jedem Schritt der Grundregeln (`hig`), Gegenprobe `masse:infotext`.
+- Kein AD-Bean: Abstand im CSS der Menüs.
+
 ## 5.19.0 – 22.12.2026
 
 AppDesign 5.19.0 · Designrichtlinie allgemein 5.19.0 · Zusammenarbeit allgemein 3.30.0 · Reiselogbuch 3.76.0 (Fassung 5.19.0)

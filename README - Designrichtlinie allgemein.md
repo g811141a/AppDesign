@@ -1,6 +1,6 @@
 # Designrichtlinie allgemein
 
-**Version 5.19.0** · Stand 22.12.2026
+**Version 5.20.0** · Stand 22.12.2026
 
 Allgemeine Gestaltungs- und Bedienregeln für alle Web-Apps von g811141a auf iPad und iPhone. Die Datei liegt im Design-Repo
 **AppDesign** (g811141a/AppDesign); ihre Versionsnummer ist die des Repos. Die Komponenten sind dort einmal programmiert und
@@ -689,7 +689,11 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
 | `searchfield` | Navigation und Suche | `AD.createSearchfield(root, …)` | `placeholder` (`'Suchen'`) · `navigator` (ein; aus = Listen-Form ohne Pfeile, die Eingabetaste schließt nur die Tastatur) · `hits` (`() => []`, Funktion → die markierten Treffer in Reihenfolge) · `row` (`''`, Selektor der Zeile, die beim Sprung unter die Suchzeile rollt; leer = der Treffer) · `offset` (`() => 0`, Höhe über dem Treffer, z. B. ein haftender Tabellenkopf) · `prefix` (`''`, Vorsilbe der ids) · `sourceItem` (`''`, Schaltfläche, die nach `dismiss()` den Fokus bekommt) · `scrollView` (`AD.scrollView`; `null` = die App rollt selbst) · `announcement` (Funktion → Text der Ansage, Standard ‚N Treffer‘ bzw. ‚Keine Treffer‘) · `text` (`''`, setzen ohne Ereignis, Sprung und Ansage) · `active` (aus, setzen ohne Ereignis, Rollen und Fokus) | `resultCount` · `highlightedResultIndex` · `words` | `html()` · `refresh()` · `present()` · `dismiss()` · `findNext()` · `findPrevious()` · `scrollToResult({ pause })` | `input` · `present` · `dismiss` | R-2.3, R-2.4, R-1.8, R-4.7, R-5.5, R-1.13 | 15.2, 15.4 |
 | `navigationbar` | Navigation und Suche | `AD.createNavigationbar(root, { … })` | `title` (`''`) · `titleSymbol` (`null`, `{ icon, label }` vor dem Titel) · `trailingItems` (`[]`, Einträge wie bei `commands.toolbar`) · `backTitle` (`'Zurück'`, Name der Zurück-Schaltfläche) · `searchfield` (`null`, AD-Bean der Suchzeile) · `commands` (Pflicht mit `trailingItems`) | `element` | `html()` · `refresh()` (nach dem Aufbau) | – | R-2.1, R-2.2, R-2.4, R-1.8, R-1.13 | 15.3, 15.17 |
 | `scrollanchor` | Navigation und Suche | `AD.createScrollanchor(list, …)` | `rows` (`'[data-id]'`, Selektor der Kacheln; ihr `data-id` ist der Schlüssel) · `current` (`'.current'`, Selektor des gewählten Eintrags) · `insetBottom` (`''`, Selektor eines festen Elements über dem unteren Rand der Liste, z. B. der Backup-Kachel; eine Kachel ist erst über seiner Oberkante ganz sichtbar) | `top` (oberster sichtbarer Eintrag `{ id, offset }`, `null` = keiner) · `turning` (gerade gedreht) | `hold(change)` · `restore()` · `reset()` · `reveal(row)` | – | R-7.1, R-8.1, R-1.13 | 15.4, 13 |
+| `scrollview` | Inhalt | ui.js legt die eine Bean der Seite an (`AD.scrollview`) | `scrollsToTop` (ein, Titel antippen rollt nach oben) · `scrollButtons` (ein, Kapsel ‚Nach oben / Ans Ende‘) · `fastScroll` (ein, Schnellroll-Griff) | `element` · `y` · `max` · `remaining` · `contentSizeCategory` | `to(y, smooth)` · `by(d)` · `end(smooth)` · `stop()` · `open(element)` · `keepPlace(change)` | `scroll` · `contentSizeCategoryChange` | R-2.1, R-2.7, R-3.2, R-7.3, R-7.4, R-8.1, R-1.10, R-1.13 | 15.1, 15.22 |
 | `splitview` | Navigation und Suche | `AD.createSplitview({ … })` – ein Exemplar je Seite, danach `AD.splitview` | `primary` (Pflicht, Funktion: zeichnet die Liste) · `secondary` (Pflicht, Funktion: zeichnet den Inhalt) · `hasDetail` (`() => true`, ein Eintrag ist offen) · `scrollanchor` (`null`, AD-Bean der Liste) | `isCollapsed` (iPhone-Aufbau) · `topColumn` · `displayMode` · `opened` · `primaryColumnWidth` | `render({ primary, secondary, keepWidth })` · `show(column, change, { animated })` · `hide(column)` · `toggle()` | `willShow` · `willHide` · `collapse` | R-7.1, R-7.2, R-7.5, R-8.1, R-1.13 | 15.4, 15.17 |
+| `pathmonitor` | Dienste | ui.js legt die eine Bean der Seite an (`AD.pathmonitor`) | – | `status` (`'satisfied'` · `'unsatisfied'`) | `lineHtml()` (graue Zeile im Fuß der Liste) | `change` (`{ status }`) | R-1.5, R-1.8, R-1.13 | 15.20 |
+| `largecontentviewer` | Aktionen und Menüs | ui.js legt die eine Bean der Seite an (`AD.largecontentviewer`) | `items` (Selektor der Schaltflächen aller Leisten) | `current` | – | – | R-2.6, R-1.10, R-1.13 | 15.3 |
+| `expansiontooltip` | Navigation und Suche | ui.js legt die eine Bean der Seite an (`AD.expansiontooltip`) | `items` (Selektor der Titel in Kopfzeile und Fenster-Kopfzeile) | `current` | – | – | R-2.5, R-1.13 | 15.3, 15.8 |
 | `highlight` | Dienste | ui.js legt die eine Bean der Seite an (`AD.highlight`) | `delay` (80 ms, Verzug in Rollbereichen) · `rows` (`'.side-row, .irow, .menu .mi, tr, .box, li'`, Zeilen, die mit `onclick` grau werden) · `exclude` (`'input, textarea, select, label, a, dialog, .layer, .nav-schleier, .menu .note'`) · `allowableMovement` (10 px, mehr Weg bricht ab) | `current` (das berührte Element oder `null`) | `cancel()` (bricht ab; der Klick danach löst nichts aus) · `clear()` (nimmt die Hervorhebung sofort weg) · `clickLock()` → Sperre `{ begin(), end(), release(), active, take() }` (Wischen tippt nie an) · `click(element)` (Klick von ui.js selbst, ohne Sperre) | – | R-3.6, R-1.15 | 4, 13 |
 | `longpress` | Aktionen und Menüs | `AD.createLongpress(element, …)` | `minimumPressDuration` (600 ms; 1000 für ‚Entfernen‘) · `allowableMovement` (10 px) · `liftDelay` (150 ms, danach hebt sich das Element; in einer Kapsel auf einem hellen Kreis über der Leiste) | – | `disconnect()` | `longpress` (Frist erreicht) · `tap` (kurz angetippt) | R-3.5, R-1.15, R-3.6 | 4, 13, 15.12 |
 | `liveregion` | Dienste | ui.js legt die eine Bean der Seite an (`AD.liveregion`) | – | – | `announce(text, { delay })` (höflich ansagen, im obersten offenen Fenster, sonst auf der Seite; eine neue Ansage ersetzt eine wartende; derselbe Text wird noch einmal gelesen) | – | R-1.8 | 1, 8 |
@@ -718,7 +722,7 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
   steht unten fest (ihr unterer Rand bleibt, sie wird nur niedriger); ob sie passt, entscheidet ihre volle Höhe. Solange ein
   Fenster offen ist, ist sie nicht zu sehen. Im iPhone-Aufbau unten 120 px Platz, damit der letzte Inhalt nicht verdeckt wird.
   VoiceOver nennt nur die sichtbaren Pfeile (‚Nach oben‘, ‚Ans Ende‘). Regel R-3.2.
-- **Schnellroll-Griff** (`.schnell` mit `.griff` und `.blase`, legt ui.js an) – Vorbild Apple Fotos und Kontakte (Rollbalken
+- **Schnellroll-Griff** (AD-Bean `scrollview`) – Vorbild Apple Fotos und Kontakte (Rollbalken
   ziehen): ab **drei Höhen des Rollbereichs** Inhalt erscheint beim Rollen rechts ein schwebender Griff (34 × 48 px,
   `chevrons-up-down`, Antippfläche 44 × 48) und blendet nach **1,5 s** ohne Rollen wieder aus – nur über die Deckkraft, auch bei
   ‚Bewegung reduzieren‘. Ihn halten und ziehen springt verhältnisgleich durch den ganzen Inhalt; ganz oben bzw. unten (auch über
@@ -778,11 +782,11 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
   Suchfeld über die volle Breite ein, Treffer-Navigation und x ‚Suche beenden‘ rechts – auf iPad und iPhone oben (R-4.5).
 - **Verhalten:** feste Zeile des Rahmens (15.22) – nur der Inhalt darunter rollt (Hintergrund `--bg`, sobald der Inhalt gerollt
   ist, Haarlinie unten); keine Glas-Leiste. Regel R-2.1.
-- **Gekürzter Titel:** wie in der Fenster-Kopfzeile (15.8, R-2.5).
+- **Gekürzter Titel:** wie in der Fenster-Kopfzeile (15.8, R-2.5). Technisch AD-Bean `expansiontooltip`.
 - **Titel antippen** (R-2.7): Ersatz für das Antippen der Statusleiste bei Apple, das in der Home-Bildschirm-App für eigene
   Rollbereiche nicht wirkt (Abweichung, 16).
 - **Großanzeige** (R-2.6, wie Apple): weil die Leisten ab AX1 nicht mehr mitwachsen (R-1.10). Die Anzeige ist nur zu sehen – VoiceOver
-  nennt jede Schaltfläche mit Namen (R-1.8).
+  nennt jede Schaltfläche mit Namen (R-1.8). Technisch AD-Bean `largecontentviewer`.
 - **iPhone quer niedrig** (R-2.4, wie iOS quer): Markierung in Kapseln 25 × 25; die Antippfläche 44 × 44 der runden Schaltflächen ist
   unsichtbar.
 - **Filter** (z. B. „Alle / Nur erfasste“, R-7.9).
@@ -1180,14 +1184,14 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
 - **Start:** der Service Worker wartet höchstens 3 s auf das Netz, dann aus dem Speicher (11).
 - **Zeile:** solange die App offline arbeitet, unten in Seitenleiste (iPad) bzw. Startliste (iPhone) – unter der Backup-Kachel
   bzw., ohne Kachel und bei leerer Liste, allein am unteren Rand – grau, 13 pt, Icon `wifi-off`: ‚Offline – alles bleibt auf
-  diesem Gerät‘ (`.offl` im Fuß aus `tileHtml()` der AD-Bean `backup`, den die App immer setzt); die Liste läuft auch hinter der Zeile durch,
+  diesem Gerät‘ (`.ad-pathmonitor-line` im Fuß aus `tileHtml()` der AD-Bean `backup`, den die App immer setzt); die Liste läuft auch hinter der Zeile durch,
   der letzte Eintrag endet darüber.
-- **Meldung beim Wechsel und beim Start ohne Netz:** weiße Karte unten (`.nettoast`), Icon grau, ‚Du bist offline‘ und darunter
+- **Meldung beim Wechsel und beim Start ohne Netz:** weiße Karte unten (`.ad-pathmonitor-toast`), Icon grau, ‚Du bist offline‘ und darunter
   grau ‚Die App arbeitet weiter; alles bleibt auf diesem Gerät.‘ bzw. ‚Wieder online‘ (`wifi`); mittig im freien Bereich neben
   einer sichtbaren Seitenleiste, mit Abstand zu ‚Nach oben / Ans Ende‘, auf dem iPhone über der Backup-Kachel bzw. der Zeile, bei offener
   Tastatur darüber; verschwindet nach 4 s, Antippen schließt sie; höchstens eine zugleich; sie ist kein Fenster (R-4.3), sperrt
   nichts und steht in der obersten Ebene auch über einem offenen Fenster.
-- **Technisch:** `ui.js` – `setNet()`, `isOffline()`, `netLineHtml()`; ‚Netz aus‘ meldet Safari (`offline`/`online`), ‚Netz
+- **Technisch:** AD-Bean `pathmonitor` (Liste in 15); ‚Netz aus‘ meldet Safari (`offline`/`online`), ‚Netz
   hängt‘ meldet der Service Worker der App mit `postMessage({ netz: 'aus' | 'an' })` (‚aus‘, sobald er aus dem Speicher liefert;
   ‚an‘, sobald das Netz antwortet). Die Seite fragt ihn beim Start `{ netz: '?' }` (bei `DOMContentLoaded`, nicht erst bei
   `load`) und bei der Rückkehr in die App bzw. wenn Safari wieder Netz meldet `{ netz: 'pruefe' }`; er antwortet immer. Solange
@@ -1251,13 +1255,13 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
   Ergebnis lässt sich bis über die Tastatur rollen; die Kapsel ‚Nach oben / Ans Ende‘ steht über der Tastatur (`--vv-bottom`,
   15.1). Der Platz unter dem Inhalt ist ein Platzhalter am Ende (`.rolle::after`), kein Innenabstand – so wird der Rollbereich nie
   höher als sein Platz. Beim Antippen eines Felds verlängert ui.js ihn um `--platz` (ebenso `.dlg-body::after` im Fenster), damit
-  das Feld so weit wie nötig über die Tastatur rollen kann (R-4.5, 13); `scrollView.end()` zählt diesen Platz nicht. Schließt sich die Tastatur und passt der Inhalt eines Fensters ohne diesen Platz, fällt er sofort weg – das Fenster wird nicht höher (R-4.5).
+  das Feld so weit wie nötig über die Tastatur rollen kann (R-4.5, 13); `scrollview.end()` zählt diesen Platz nicht. Schließt sich die Tastatur und passt der Inhalt eines Fensters ohne diesen Platz, fällt er sofort weg – das Fenster wird nicht höher (R-4.5).
 - **Verhalten:** Treffer, Nach oben / Ans Ende, Schnellroll-Griff, Öffnen (R-7.4), Drehen (R-8.1), Liste steht still (R-7.3) und
   der Messmodus rollen bzw. messen nur den Rollbereich. Beim Neuaufbau bleibt der Rollbereich dasselbe Element (`setHtml`), der Rollstand bleibt.
   Solange ein Fenster offen ist, steht er still (`html.locked`). Im Druck ist nichts auf Bildschirmhöhe begrenzt (R-6.4).
-- **Technisch:** `design.css` (`#app:has(> .rolle)`, `.rolle`), `ui.js` – `scrollView` (`scrollView.y`, `scrollView.max`, `scrollView.remaining`,
-  `scrollView.to(y, weich)`, `scrollView.by(d)`, `scrollView.end()`, `scrollView.stop()`), `onRoll(fn)`, `fabTop()`/`fabEnd()`. Die App ruft **nie**
-  `window.scrollTo`. Ohne Rollbereich (`#app` ohne `.rolle`, z. B. die Startliste am iPhone) beziehen sich `scrollView` und `onRoll` auf das Fenster. In Prüfungen rollen und messen `rolle(p, y)` und
+- **Technisch:** `design.css` (`#app:has(> .rolle)`, `.rolle`), AD-Bean `scrollview` (Liste in 15) – Rollen, Lage beim Drehen (R-8.1),
+  Position beim Öffnen (R-7.4), Kapsel und Schnellroll-Griff (15.1). Die App ruft **nie**
+  `window.scrollTo`. Ohne Rollbereich (`#app` ohne `.rolle`, z. B. die Startliste am iPhone) beziehen sich `scrollview` und das Ereignis `scroll` auf das Fenster. In Prüfungen rollen und messen `rolle(p, y)` und
   `rollstand(p)` (`pruefe.mjs`); die Regeln dazu prüft der Katalog (R-2.1, R-2.3, R-3.2, R-4.5, R-6.4). Testfall-Liste und Muster:
   `arbeit/APD-28 Testfall-Liste.md`, `arbeit/APD-28 Muster.html`.
 
