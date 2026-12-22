@@ -196,7 +196,7 @@ export function masseStile() {
   // ‚Transparenz reduzieren‘ deckend ohne Unschärfe (L-4); Leisten, Fenster, Sprechblasen und alle übrigen Schaltflächen ohne Unschärfe (L-7); in den
   // Stilblättern deckend bei ‚Transparenz reduzieren‘ und in der Ausgabe (L-4, L-9 – WebKit kann ‚Transparenz reduzieren‘ nicht nachbilden). Einzeln in checkGlas;
   // Gegenproben: lauf.mjs --gegenprobe masse (glas, glasleiste).
-  const GLAS = '.fab, .menu, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"])';
+  const GLAS = '.ad-scrollview-buttons, .menu, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"])';
   const visG = e => { const s = cs(e), b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
   const nameG = e => (e.getAttribute('aria-label') || (e.matches('.menu') ? 'Menü' : '') || e.id || e.className || e.tagName).toString().replace(/\s+/g, ' ').trim().slice(0, 30);
   const filt = e => cs(e).backdropFilter || cs(e).webkitBackdropFilter || 'none';
@@ -221,7 +221,7 @@ export function masseStile() {
   let alle = []; for (const s of document.styleSheets) { try { alle = alle.concat(regeln(s.cssRules, [])); } catch {} }
   const deckend = (re, teil) => alle.some(x => x.bed.some(b => re.test(b)) && x.sel.includes(teil) && /none/.test(x.st.getPropertyValue('backdrop-filter') || x.st.getPropertyValue('-webkit-backdrop-filter') || ''));
   if (alle.some(x => x.sel.includes('.menu') && /blur/.test(x.st.getPropertyValue('backdrop-filter') || '')) || alle.some(x => /var\(--glas-filter\)/.test(x.st.getPropertyValue('backdrop-filter') || ''))) {
-    for (const teil of ['.fab', '.menu']) {
+    for (const teil of ['.ad-scrollview-buttons', '.menu']) {
       if (!deckend(/prefers-reduced-transparency:\s*reduce/, teil)) R('R-3.9', `APD-62/L-4 keine Stilregel ‚Transparenz reduzieren‘ → deckend für ${teil}`);
       if (!deckend(/\bprint\b/, teil)) R('R-3.9', `APD-62/L-9 keine Stilregel für die Ausgabe ohne Unschärfe für ${teil}`);
     }
@@ -248,7 +248,7 @@ export function masseStile() {
   return out;
 }
 
-export const GLAS = '.fab, .menu, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"])';
+export const GLAS = '.ad-scrollview-buttons, .menu, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"])';
 // Einzelprüfung R-3.9 (seit 4.53.0, APD-62/L-1 bis L-4, L-10): öffnet das Menü (menue), prüft Glas schon während des Wachsens (L-10) und danach,
 // mit ‚Transparenz reduzieren‘ (nur Chromium kann es nachbilden – Emulation.setEmulatedMedia) deckend. Gibt Fehler zurück.
 // Seit 4.54.0 (APD-120, Testfall-Liste arbeit/APD-120 Testfall-Liste.md APD-120/J-1 bis J-3, J-5 bis J-7, J-12): schalter = Menüpunkt mit dem
@@ -296,7 +296,7 @@ async function checkGlasSchalter(p, { menue, schalter, E }) {
   if (!x) E('R-3.9 APD-120/J-6 Umschalten schließt das Menü (soll offen bleiben)');
   else if (x.an !== 'false' || !x.klasse) E(`R-3.9 APD-120/J-1 Schalter aus: aria-checked ${x.an}, Klasse ad-appearance-reduced-transparency ${x.klasse}`);
   for (const f of await glas()) E(`APD-120/J-1 Glas aus: ${f}`);
-  const n = await p.evaluate(() => [...document.querySelectorAll('.fab, .menu')].filter(e => e.getClientRects().length).length);
+  const n = await p.evaluate(() => [...document.querySelectorAll('.ad-scrollview-buttons, .menu')].filter(e => e.getClientRects().length).length);
   if (n < 1) E('R-3.9 APD-120/J-1 kein Baustein aus Glas zu sehen – die Prüfung prüft nichts');
   await zu();
   for (const f of await glas()) E(`APD-120/J-1 Glas aus (Kapsel, Leiste): ${f}`);
@@ -627,12 +627,12 @@ export function measurePage([skip, sources, frameCheck]) {
   // R-4.5 ‚Fenster auf dem iPhone bildschirmbreit‘ (4.32.0 bis 4.71.1, das Blatt) entfällt seit 5.0.0 (APD-151): am iPhone steht das Fenster wie am
   // iPad in der Mitte – die Breite prüft R-4.8 (masseStile), Lage und Höhe checkSheet (R-4.6)
   // R-3.2 Nach oben / Ans Ende in einer senkrechten Kapsel
-  document.querySelectorAll('.fab').forEach(f => { if (vis(f) && parseFloat(cs(f).borderTopLeftRadius) < 10) R('R-3.2', 'Nach oben / Ans Ende nicht in einer Kapsel'); });
+  document.querySelectorAll('.ad-scrollview-buttons').forEach(f => { if (vis(f) && parseFloat(cs(f).borderTopLeftRadius) < 10) R('R-3.2', 'Nach oben / Ans Ende nicht in einer Kapsel'); });
   // R-3.2 (seit 4.27.1, APD-33): die Kapsel überdeckt nie Kopf- oder Suchzeile (Leisten und feste Zeilen des Rahmens)
-  document.querySelectorAll('.fab').forEach(f => {
+  document.querySelectorAll('.ad-scrollview-buttons').forEach(f => {
     const k = f.getBoundingClientRect();
     if (cs(f).display === 'none' || f.hidden || !k.height) return;
-    new Set([...document.querySelectorAll('.ad-navigationbar, #app > :not(.rolle):not(.fab)')]).forEach(l => {
+    new Set([...document.querySelectorAll('.ad-navigationbar, #app > :not(.rolle):not(.ad-scrollview-buttons)')]).forEach(l => {
       const b = l.getBoundingClientRect();
       if (cs(l).display !== 'none' && b.height && k.top < b.bottom - .5 && k.bottom > b.top + .5 && k.left < b.right - .5 && k.right > b.left + .5)
         R('R-3.2', `Kapsel Nach oben / Ans Ende überdeckt die Leiste ${l.id ? '#' + l.id : '.' + l.classList[0]} (APD-33)`);
@@ -664,7 +664,7 @@ export function measurePage([skip, sources, frameCheck]) {
   // ist ein Kreis – gleiche Breite und Höhe, Radius mindestens die halbe Höhe (runde Schaltfläche .round). Vorher sah die Prüfung nur Schaltflächen mit
   // border-radius 50 % und übersah eine Icon-Schaltfläche in der Kapselform der Grundschaltfläche (Mehr-Schaltfläche der Katalogseite, 66 × 44).
   document.querySelectorAll('button').forEach(e => {
-    if (!vis(e) || e.textContent.trim() || !e.querySelector('svg, .ic') || e.closest('.grp, .ad-searchfield-navigator, .ad-segmentedcontrol, .fab, .menu, .irow, .side-row, .ad-swipeactions-actions')) return;   // Wischaktionen: Kapseln 66 × 44 (15.4)
+    if (!vis(e) || e.textContent.trim() || !e.querySelector('svg, .ic') || e.closest('.grp, .ad-searchfield-navigator, .ad-segmentedcontrol, .ad-scrollview-buttons, .menu, .irow, .side-row, .ad-swipeactions-actions')) return;   // Wischaktionen: Kapseln 66 × 44 (15.4)
     const b = e.getBoundingClientRect(), r = cs(e).borderTopLeftRadius;
     const rund = r.endsWith('%') ? parseFloat(r) >= 50 : parseFloat(r) >= Math.min(b.width, b.height) / 2 - .5;
     if (Math.abs(b.width - b.height) >= 0.5 || !rund) R('R-3.1', `Icon-Schaltfläche ‚${label(e)}‘ ist kein Kreis (${Math.round(b.width)} × ${Math.round(b.height)} px, Radius ${r}) – runde Schaltfläche (.round)`);
@@ -692,7 +692,7 @@ export function measurePage([skip, sources, frameCheck]) {
   // R-3.2 Schaltflächen und Suchfelder schweben (außer innerhalb von Kapseln, Menüs, Listen und als Link; seit 4.50.0 die getönte Schaltfläche des leeren
   // Zustands – wie Apple ohne Schatten, 15.23)
   document.querySelectorAll('button, .ad-searchfield-input').forEach(e => {
-    if (!vis(e) || !onTop(e) || e.closest('.grp, .ad-searchfield-navigator, .ad-segmentedcontrol, .menu, .pop .btns, #side .side-row, .irow, .fab, .ad-searchfield-status, .chips') || e.matches('.link, .mi, .side-row, .irow, .ad-searchfield-clear, .ad-field-clear, .fazit-box, [data-day], .leer-knopf')) return;
+    if (!vis(e) || !onTop(e) || e.closest('.grp, .ad-searchfield-navigator, .ad-segmentedcontrol, .menu, .pop .btns, #side .side-row, .irow, .ad-scrollview-buttons, .ad-searchfield-status, .chips') || e.matches('.link, .mi, .side-row, .irow, .ad-searchfield-clear, .ad-field-clear, .fazit-box, [data-day], .leer-knopf')) return;
     if (cs(e).boxShadow === 'none') R('R-3.2', `Schaltfläche ohne Schatten (schwebt nicht): ‚${label(e)}‘`);
   });
   // R-10.1 Keine englischen Systemtexte
@@ -1254,7 +1254,7 @@ const found = new Map(), icons = new Map();
     for (const e of document.querySelectorAll(oben === 'body' ? 'body *' : `:is(${oben}) *`)) {
       if (!vis(e) || ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
       const k0 = pfad(e) + '|' + e.textContent.trim().slice(0, 24), n = zaehl[k0] = (zaehl[k0] || 0) + 1;
-      out[k0 + '#' + n] = { fs: parseFloat(getComputedStyle(e).fontSize), leiste: !!e.closest('.ad-navigationbar, .dlg-head, .side-head, .bbar, .fab, .schnell, .ad-pathmonitor-toast, #side .side-foot, #side .ad-searchfield, #side .side-sec'),   // .side-sec: R-7.6, Schrift wie die Überschrift des Kopfs (seit 4.46.0)
+      out[k0 + '#' + n] = { fs: parseFloat(getComputedStyle(e).fontSize), leiste: !!e.closest('.ad-navigationbar, .dlg-head, .side-head, .bbar, .ad-scrollview-buttons, .ad-scrollview-fastscroll, .ad-pathmonitor-toast, #side .side-foot, #side .ad-searchfield, #side .side-sec'),   // .side-sec: R-7.6, Schrift wie die Überschrift des Kopfs (seit 4.46.0)
         feld: e.matches('input, textarea, select'), rt: !!e.closest('.rt'), name: pfad(e).split('>').pop() + ' ‚' + e.textContent.trim().slice(0, 30) + '‘' };
     }
     return out;
@@ -1290,7 +1290,7 @@ const found = new Map(), icons = new Map();
         if (unten > oben + 1) out.push(`R-7.1 letzter Eintrag von ${rolle.className.split(' ')[0]} um ${Math.round(unten - oben)} px verdeckt (${deckel.className.split(' ')[0]})`);
         rolle.scrollTop = 0; };
       if (!document.querySelector('dialog[open], .menu, .pop')) {
-        const r = document.querySelector('#app > .rolle'); ende(r, document.documentElement.classList.contains('phone') ? document.querySelector('.bbar > *') : document.querySelector('.fab:not(.still)'));
+        const r = document.querySelector('#app > .rolle'); ende(r, document.documentElement.classList.contains('phone') ? document.querySelector('.bbar > *') : document.querySelector('.ad-scrollview-buttons:not(.unavailable)'));
         ende(document.querySelector('#side .side-list'), document.querySelector('#side .side-foot .bhint'));
       }
       return [...new Set(out)];

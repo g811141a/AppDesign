@@ -122,7 +122,7 @@ export const GEGENPROBEN_KATALOG = {
   leiste: { was: 'APD-149/S-98: das x der Hinweisleiste meldet close nicht (notice)', beans: ['notice'], ersetze: [["melde('close'); if (x.isConnected) bean.remove();", 'if (x.isConnected) bean.remove();']],
     zeichen: /APD-149\/S-98 notice: [^\n]*x angetippt/ },
   // seit 5.20.0 (APD-136/Y-35): je Schalter der AD-Bean scrollview ein Fehler – der Wert wird nicht beachtet
-  rollKapsel: { was: 'APD-136/Y-35: scrollview beachtet scrollButtons nicht', beans: ['scrollview'], ersetze: [["    f.classList.toggle('aus', !scrollButtons);\n", '']],
+  rollKapsel: { was: 'APD-136/Y-35: scrollview beachtet scrollButtons nicht', beans: ['scrollview'], ersetze: [["    f.classList.toggle('off', !scrollButtons);\n", '']],
     zeichen: /APD-136\/Y-35 scrollview: scrollButtons aus/ },
   rollGriff: { was: 'APD-136/Y-35: scrollview beachtet fastScroll nicht', beans: ['scrollview'], ersetze: [['return fastScroll && !!e', 'return !!e']],
     zeichen: /APD-136\/Y-35 scrollview: fastScroll aus/ },
@@ -1024,8 +1024,8 @@ async function scrollviewSchalter(t, p) {
   await svZeilen(p, 60);
   // rollen in die Mitte und sehen, was da ist; mit dem Titel antippen als zweitem Schritt
   const teile = async () => { await p.evaluate(() => AD.scrollview.to(0)); await p.waitForTimeout(150); await p.evaluate(() => AD.scrollview.to(AD.scrollview.max / 2)); await p.waitForTimeout(250);
-    return p.evaluate(() => { const da = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility === 'visible', g = document.querySelector('.schnell');
-      return { kapsel: da(document.querySelector('#toTop')) && da(document.querySelector('#toEnd')), griff: !!g && !g.hidden && !g.classList.contains('aus') && da(g.querySelector('.griff')) }; }); };
+    return p.evaluate(() => { const da = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility === 'visible', g = document.querySelector('.ad-scrollview-fastscroll');
+      return { kapsel: da(document.querySelector('#toTop')) && da(document.querySelector('#toEnd')), griff: !!g && !g.hidden && !g.classList.contains('idle') && da(g.querySelector('.ad-scrollview-handle')) }; }); };
   const titel = async () => { await p.evaluate(() => AD.scrollview.to(400)); await p.waitForTimeout(150); await p.click('#bar .ad-navigationbar-title'); await p.waitForTimeout(900); return p.evaluate(() => Math.round(AD.scrollview.y)); };
   const setze = async (k, an) => { await p.evaluate(([k, an]) => { const id = { scrollsToTop: 'bkSvTop', scrollButtons: 'bkSvButtons', fastScroll: 'bkSvFast' }[k]; if (AD.scrollview[k] !== an) document.getElementById(id).click(); }, [k, an]); };
   E('alles ein – Kapsel und Griff', await teile(), { kapsel: true, griff: true }, 'R-3.2');

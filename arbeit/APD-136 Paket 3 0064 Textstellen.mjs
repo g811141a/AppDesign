@@ -9,6 +9,7 @@ export const replacements = [
   [DR, '`openAt(element | null)` in ui.js (R-7.4)', '`open(element | null)` der AD-Bean `scrollview` (R-7.4)'],
   [DR, '`overflow: hidden` bekommt – `scrollView.stop()` (ui.js).', '`overflow: hidden` bekommt – `stop()` der AD-Bean `scrollview`.'],
   [DR, '`scrollView` (`AD.scrollView`; `null`', '`scrollView` (`AD.scrollview`; `null`'],
+  [DR, '- **Nach oben / Ans Ende** (`.fab`):', '- **Nach oben / Ans Ende** (`.ad-scrollview-buttons`, AD-Bean `scrollview`):'],
   [DR, '- **Schnellroll-Griff** (`.schnell` mit `.griff` und `.blase`, legt ui.js an)', '- **Schnellroll-Griff** (AD-Bean `scrollview`)'],
   [DR, '`scrollView.end()` zählt diesen Platz nicht', '`scrollview.end()` zählt diesen Platz nicht'],
   [DR, '`ui.js` – `scrollView` (`scrollView.y`, `scrollView.max`, `scrollView.remaining`,\n  `scrollView.to(y, weich)`, `scrollView.by(d)`, `scrollView.end()`, `scrollView.stop()`), `onRoll(fn)`, `fabTop()`/`fabEnd()`. Die App ruft **nie**',

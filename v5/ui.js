@@ -1336,7 +1336,7 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
 
   // Kapsel ‚Nach oben / Ans Ende‘ (R-3.2): gleich hinter dem Inhalt, dort las sie VoiceOver bisher auch
   const capsule = document.createElement('div');
-  capsule.className = 'fab'; capsule.hidden = true;
+  capsule.className = 'ad-scrollview-buttons'; capsule.hidden = true;
   capsule.innerHTML = `<button type="button" id="toTop" aria-label="Nach oben">${ic('arrow-up-to-line')}</button><button type="button" id="toEnd" aria-label="Ans Ende">${ic('arrow-down-to-line')}</button>`;
   const content = document.getElementById('app');
   if (content?.parentNode === root) content.after(capsule); else root.append(capsule);
@@ -1344,7 +1344,7 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
   capsule.querySelector('#toEnd').onclick = () => fabEnd();
   capsule.dataset.adBean = 'scrollview';
 
-  // R-3.2 (seit 4.20.0, APD-15): ‚Nach oben / Ans Ende‘ (.fab) nur, wenn es etwas zu scrollen gibt – iPad und iPhone.
+  // R-3.2 (seit 4.20.0, APD-15): ‚Nach oben / Ans Ende‘ (.ad-scrollview-buttons) nur, wenn es etwas zu scrollen gibt – iPad und iPhone.
   // Seit 4.27.0 (APD-28) am Rollbereich gemessen; updateBar() ruft es nach jedem Aufbau der Seite. fabTop()/fabEnd() rollen den Inhalt.
   // Seit 4.27.1 (APD-33): die Kapsel überdeckt nie Kopf- oder Suchzeile – passt sie nicht mit 16 px Abstand oben und unten in den
   // sichtbaren Teil des Rollbereichs (iPhone quer mit offener Tastatur: 126 px sichtbar, davon gut 100 px Leisten), ist sie
@@ -1359,14 +1359,14 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
     const [oben, unten] = fabKnoepfe(f), e = bean.element, vv = window.visualViewport;
     // seit 5.20.0 (APD-136/Y-37): ohne Inhalt (iPhone: Startliste) und im leeren Zustand (R-7.7) von selbst weg – bis 5.19.0 setzte die App fab.hidden
     f.hidden = e ? !!e.querySelector(':scope > .leer:only-child') : !document.getElementById('app')?.childElementCount;
-    f.classList.toggle('aus', !scrollButtons);
+    f.classList.toggle('off', !scrollButtons);
     const nah = (e ? e.clientHeight : innerHeight) / 2, ende = bean.max - platzVon(e);
     oben.hidden = !(bean.y > nah);
     unten.hidden = !(ende - bean.y > nah);
     const knopf = [oben, unten].find(b => b.offsetHeight)?.offsetHeight;
     if (knopf) fabH = 2 * knopf + 1;   // volle Höhe (zwei Pfeile und Rand); ausgeblendet hat sie keine Höhe – dann die zuletzt gemessene
     const raum = e ? Math.min(e.getBoundingClientRect().bottom, vv ? vv.offsetTop + vv.height : innerHeight) - e.getBoundingClientRect().top : Infinity;
-    f.classList.toggle('still', bean.max <= 1 || (oben.hidden && unten.hidden) || raum < (fabH || 97) + 32);
+    f.classList.toggle('unavailable', bean.max <= 1 || (oben.hidden && unten.hidden) || raum < (fabH || 97) + 32);
     schnellZeigen(false);
     navKlassen();   // nach jedem Aufbau: wo gewischt werden kann, hängt auch vom Inhalt ab (z. B. erst ein offener Eintrag)
   }
@@ -1389,16 +1389,16 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
   // gezogen = Anfang bzw. Ende. VoiceOver: Regler ‚Schnell rollen‘ (Wert = Marke), Wischen nach oben/unten springt einen Abschnitt.
   const SCHNELL_AB = 3, SCHNELL_RUHE = 1500, SCHNELL_KAPSEL = 2 * 48 + 8;
   const fastScroller = document.createElement('div');
-  fastScroller.className = 'schnell aus';
+  fastScroller.className = 'ad-scrollview-fastscroll idle';
   fastScroller.hidden = true;
-  fastScroller.innerHTML = `<div class="blase" aria-hidden="true"></div><div class="griff" role="slider" tabindex="-1" aria-label="Schnell rollen"
-    aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span>${ic('chevrons-up-down')}</span></div>`;
-  const schnellGriff = fastScroller.querySelector('.griff'), schnellBlase = fastScroller.querySelector('.blase');
+  fastScroller.innerHTML = `<div class="ad-scrollview-label" aria-hidden="true"></div><div class="ad-scrollview-handle" role="slider" tabindex="-1" aria-label="Schnell rollen"
+    aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span>${ic('chevrons-up-down', 'ad-scrollview-icon')}</span></div>`;
+  const schnellGriff = fastScroller.querySelector('.ad-scrollview-handle'), schnellBlase = fastScroller.querySelector('.ad-scrollview-label');
   let schnellZieht = null, schnellRuhe = 0, schnellH = 0;
   const schnellEnde = () => Math.max(0, bean.max - platzVon(bean.element));
   function schnellMoeglich() {
     const f = capsule, e = bean.element;
-    return fastScroll && !!e && !f.hidden && !f.classList.contains('still') && f.getClientRects().length > 0 && !kbOffen()
+    return fastScroll && !!e && !f.hidden && !f.classList.contains('unavailable') && f.getClientRects().length > 0 && !kbOffen()
       && !document.documentElement.classList.contains('locked') && e.scrollHeight >= SCHNELL_AB * e.clientHeight;
   }
   // Marken in der Reihenfolge des Inhalts (Tage, Überschriften der Abschnitte); es gilt die letzte, die oben schon begonnen hat –
@@ -1419,7 +1419,7 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
   }
   // rollt: der Inhalt hat sich bewegt – Griff einblenden und nach 1,5 s Ruhe wieder aus
   function schnellZeigen(rollt) {
-    if (!schnellMoeglich()) { fastScroller.hidden = true; fastScroller.classList.add('aus'); return; }
+    if (!schnellMoeglich()) { fastScroller.hidden = true; fastScroller.classList.add('idle'); return; }
     fastScroller.hidden = false;
     const r = bean.element.getBoundingClientRect(), f = capsule.getBoundingClientRect();
     const oben = r.top + 8, h = Math.max(0, f.bottom - SCHNELL_KAPSEL - oben);
@@ -1433,9 +1433,9 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
     if (schnellBlase.textContent !== marke) schnellBlase.textContent = marke;
     schnellBlase.style.transform = `translateY(${Math.round(a * schnellH + schnellGriff.offsetHeight / 2)}px) translateY(-50%)`;
     if (!rollt) return;
-    fastScroller.classList.remove('aus');
+    fastScroller.classList.remove('idle');
     clearTimeout(schnellRuhe);
-    if (!schnellZieht) schnellRuhe = setTimeout(() => fastScroller.classList.add('aus'), SCHNELL_RUHE);
+    if (!schnellZieht) schnellRuhe = setTimeout(() => fastScroller.classList.add('idle'), SCHNELL_RUHE);
   }
   function listenButtons() {
     if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(updateFab)).observe(document.body);
@@ -1444,12 +1444,12 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
     root.append(fastScroller);
     onRoll(() => { if (!keepBusy) schnellZeigen(true); });
     schnellGriff.addEventListener('pointerdown', e => {
-      if (e.button > 0 || fastScroller.classList.contains('aus')) return;
+      if (e.button > 0 || fastScroller.classList.contains('idle')) return;
       e.preventDefault(); e.stopPropagation();
       bean.stop();   // ein laufendes weiches Rollen (‚Ans Ende‘) endet, der Griff folgt dem Finger (APD-37/F-5)
       try { schnellGriff.setPointerCapture(e.pointerId); } catch {}
       schnellZieht = { id: e.pointerId, y: e.clientY, a: schnellEnde() ? bean.y / schnellEnde() : 0 };
-      fastScroller.classList.add('zieht'); clearTimeout(schnellRuhe);
+      fastScroller.classList.add('dragging'); clearTimeout(schnellRuhe);
     });
     schnellGriff.addEventListener('pointermove', e => {
       if (schnellZieht?.id !== e.pointerId) return;
@@ -1459,7 +1459,7 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
     }, { passive: false });
     const schnellLos = e => {
       if (schnellZieht?.id !== e.pointerId) return;
-      schnellZieht = null; fastScroller.classList.remove('zieht'); schnellZeigen(true);
+      schnellZieht = null; fastScroller.classList.remove('dragging'); schnellZeigen(true);
     };
     schnellGriff.addEventListener('pointerup', schnellLos);
     schnellGriff.addEventListener('pointercancel', schnellLos);
@@ -2027,7 +2027,7 @@ const highlight = createHighlight(document.body);
 //   l.current (nur lesen) – die gezeigte Schaltfläche oder null
 // CSS nur unter .ad-largecontentviewer.
 let largeContentClick = false;   // die Großanzeige löst gerade eine Schaltfläche aus – die Klicksperre der AD-Bean highlight (oben) lässt diesen Klick durch
-const BAR_ITEMS = ':is(.ad-navigationbar, .bbar, .dlg-head, .side-head, #side .ad-searchfield, .fab) button';
+const BAR_ITEMS = ':is(.ad-navigationbar, .bbar, .dlg-head, .side-head, #side .ad-searchfield, .ad-scrollview-buttons) button';
 function createLargecontentviewer(root, { items = BAR_ITEMS } = {}) {
   let press = null, view = null, clickLockUntil = 0;   // press: { button, x0, y0, open, timer }
   const label = k => (k.getAttribute('aria-label') || k.textContent || '').trim();
@@ -2271,7 +2271,7 @@ function createPathmonitor(root) {
     const left = r && r.width ? r.right : 0;
     // Mittig im freien Bereich; seitlich Platz für ‚Nach oben / Ans Ende‘ (72 px je Seite)
     t.style.setProperty('--toast-x', Math.round((left + innerWidth) / 2) + 'px');
-    const fab = document.querySelector('.fab:not([hidden]):not(.still):not(.aus)');
+    const fab = document.querySelector('.ad-scrollview-buttons:not([hidden]):not(.unavailable):not(.off)');
     t.style.setProperty('--toast-w', Math.max(200, Math.round(innerWidth - left - (fab || left || innerWidth >= 700 ? 144 : 32))) + 'px');
     // Über einer festen unteren Leiste (iPhone, .bbar), sonst am unteren Rand
     // iPhone-Startliste: über der Backup-Kachel bzw. (ohne Kachel, seit 4.34.0) über der Offline-Zeile – die Meldung verdeckt sie nicht
@@ -3547,7 +3547,7 @@ document.addEventListener('touchmove', e => {
 //   schiebt er sich herein (animated: false – ohne Bewegung) · b.show('primary') – iPhone zurück zur Startliste, iPad Seitenleiste ein · b.hide('primary') ·
 //   b.toggle() · b.on('willShow' | 'willHide', { column }) – nur bei einem wirklichen Wechsel, nicht beim abgebrochenen Wischen · b.on('collapse', { isCollapsed })
 const NAV_ENTSCHEID = 10, NAV_WAAGRECHT = 1.2, NAV_TEMPO = 0.3, NAV_HALTEN = 500, NAV_DUNKEL = 0.1, NAV_EDGE = 24;
-const NAV_EIGEN = 'input, textarea, select, [contenteditable], .ad-segmentedcontrol, .fab, .schnell, .ad-searchfield-box, [data-eigene-geste], button:not(.side-row)';
+const NAV_EIGEN = 'input, textarea, select, [contenteditable], .ad-segmentedcontrol, .ad-scrollview-buttons, .ad-scrollview-fastscroll, .ad-searchfield-box, [data-eigene-geste], button:not(.side-row)';
 const navSchleier = document.createElement('div');
 navSchleier.className = 'nav-schleier';
 document.body.append(navSchleier);
@@ -3561,8 +3561,8 @@ function navKlassen() {
   document.documentElement.classList.toggle('wischt', !!navApp);
 }
 const navTeile = art => art === 'phone'
-  ? [document.getElementById('app'), document.querySelector('.fab'), document.getElementById('side'), navSchleier].filter(Boolean)
-  : [document.getElementById('side'), document.getElementById('app'), document.querySelector('.fab')].filter(Boolean);
+  ? [document.getElementById('app'), document.querySelector('.ad-scrollview-buttons'), document.getElementById('side'), navSchleier].filter(Boolean)
+  : [document.getElementById('side'), document.getElementById('app'), document.querySelector('.ad-scrollview-buttons')].filter(Boolean);
 // Lage aller Ebenen zum Anteil p: iPhone 0 = Startliste, 1 = Inhalt; iPad 0 = Seitenleiste weg, 1 = Seitenleiste da.
 // Seit 4.31.0 (APD-68, Variante B ‚Mitschieben‘): am iPad (art ‚fest‘) rückt der Inhalt mit – bei p = 1 steht er dort, wo er neben der
 // festen Seitenleiste beginnt (ihr rechter Rand + 4 px = w − 6), und behält bis zum Einrasten seine volle Breite (html.nav-fest).

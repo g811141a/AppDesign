@@ -341,7 +341,7 @@ function gegenprobeMasse(fall) {
     autoaus: () => { const alt = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (document.querySelector('dialog#dlg[open]') && String(v).includes('Zwischenspeicher')) return; return alt.call(this, k, v); }; },   // nur die Eingabe der Prüfung
     verwerfen: () => { let aus = false; const alt = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (aus) return; return alt.call(this, k, v); };
       document.addEventListener('click', e => { if (/Änderungen verwerfen/.test(e.target.closest('button')?.textContent || '')) aus = true; }, true); },
-    glas: () => stil('.fab, .menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }'),
+    glas: () => stil('.ad-scrollview-buttons, .menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }'),
     glasleiste: () => stil('.ad-navigationbar { -webkit-backdrop-filter: blur(20px) !important; backdrop-filter: blur(20px) !important; }'),
     einzelkapsel: () => stil('.side-head .grp > button:not(:last-child) { display: none !important; }'),
     menue300: () => stil('.menu:not(.submenu) { width: 300px !important; }'),

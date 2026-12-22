@@ -45,7 +45,8 @@
 //   APD-136/Y-29 (seit 5.18.0, APD-136 Paket 2, AD-Bean field) die abgelösten Namen FX_SVG, autoGrow, focusFirstInvalid und setFieldError stehen in keiner Schnittstelle, App,
 //       Vorlage, Prüfdatei und Katalogdatei mehr (BEAN_UMBAU), ebenso die Klassen .fclear, .rueck und .mitx (ALTE_KLASSEN); Gegenprobe oldField
 //   APD-136/Y-39 (seit 5.20.0, APD-136 Paket 3, AD-Bean scrollview) scrollView, openAt, keepPlace, fabTop und fabEnd stehen in keiner Schnittstelle, App, Vorlage, Prüfdatei
-//       und Katalogdatei mehr (BEAN_UMBAU); App, Vorlage und Katalog haben kein eigenes Markup der Kapsel (capsuleOnlyBean); Gegenprobe oldCapsule
+//       und Katalogdatei mehr (BEAN_UMBAU); App, Vorlage und Katalog haben kein eigenes Markup der Kapsel (capsuleOnlyBean); die Klassen .fab, .schnell, .griff
+//       und .blase heißen .ad-scrollview-… (ALTE_KLASSEN); Gegenprobe oldCapsule
 // Gegenproben (PRUEF_GEGENPROBE=schnittstelle:<fall>, lauf.mjs --gegenprobe schnittstelle): global (window.setHtml bleibt global, APD-145/T-1),
 // fehlt (setHtml fehlt in AD, APD-145/T-2), ohneAD (ein Aufruf setHtml( ohne AD. in der App, APD-145/T-3), englisch (ein deutscher Name in der Liste,
 // APD-145/T-6), markCss (seit 5.6.0: mark { … } im Stil der App, APD-142/Q-11), scrollanchor (seit 5.10.0: eine Zeile des alten Blocks – sideTurning – in der
@@ -235,7 +236,7 @@ export function ohnePaket4Namen(uiSrc, names) {
 }
 // APD-136/Y-39 (seit 5.20.0, APD-136 Paket 3): die Kapsel ‚Nach oben / Ans Ende‘ legt die AD-Bean scrollview an – kein eigenes Markup, kein eigener Code dafür
 export function capsuleOnlyBean(name, src) {
-  const old = [[/\bid=["']to(?:Top|End)["']/, 'id="toTop" bzw. id="toEnd"'], [/class=["']fab["']/, 'class="fab"'], [/getElementById\(["'](?:fab|toTop|toEnd)["']\)/, 'getElementById der Kapsel']];
+  const old = [[/\bid=["']to(?:Top|End)["']/, 'id="toTop" bzw. id="toEnd"'], [/class=["'](?:fab|ad-scrollview-buttons)["']/, 'class der Kapsel'], [/getElementById\(["'](?:fab|toTop|toEnd)["']\)/, 'getElementById der Kapsel']];
   return old.filter(([re]) => re.test(src)).map(([, what]) => `R-1.13 APD-136/Y-39 ${name}: ${what} – die Kapsel ‚Nach oben / Ans Ende‘ legt seit 5.20.0 die AD-Bean scrollview an`);
 }
 // ui.js liest Darstellung und Glas aus AD.storage (APD-142/W-21): kein globales db (db.…) und kein Aufruf save() ohne Objekt davor
@@ -258,7 +259,8 @@ export function formatNurBean(name, src) {
 
 // APD-135/T-14 (seit 5.12.1): die deutschen CSS-Klassen der AD-Beans highlight, longpress und liveregion bis 5.11.0, alt → neu (APD-135/B-3.3 Schritt 3,
 // arbeit/APD-135 0041 B-3.3 Schritt 3 Wortlaut Beans.md); .hoch und .weg (an .schwebt) sind zu allgemein und fehlen hier
-export const ALTE_KLASSEN = { beruehrt: 'highlighted', 'beruehrt-aus': 'highlight-fade', tippziel: 'tap-target', hebt: 'lifted', schwebt: 'lift-layer', ansage: 'live-region',
+export const ALTE_KLASSEN = { fab: 'ad-scrollview-buttons', schnell: 'ad-scrollview-fastscroll', griff: 'ad-scrollview-handle', blase: 'ad-scrollview-label',   // seit 5.20.0 (APD-136/Y-39)
+  beruehrt: 'highlighted', 'beruehrt-aus': 'highlight-fade', tippziel: 'tap-target', hebt: 'lifted', schwebt: 'lift-layer', ansage: 'live-region',
   // seit 5.13.0 (APD-135/T-45, AD-Beans appearance und segmentedcontrol, APD-135 Schritt 4): nur die eindeutigen alten Namen – .scroll, .an, .l, .r, .fl, .fr stehen
   // auch anderswo
   'ohne-glas': 'ad-appearance-reduced-transparency', cap: 'ad-segmentedcontrol', weiter: 'ad-segmentedcontrol-row', pf: 'ad-segmentedcontrol-arrow',
@@ -271,7 +273,8 @@ export const ALTE_KLASSEN = { beruehrt: 'highlighted', 'beruehrt-aus': 'highligh
   // seit 5.19.0 (APD-149/S-82, AD-Beans decimal und datepicker)
   'zahl-schmal': 'ad-decimal-field', 'zahl-einheit': 'ad-decimal', datebox: 'ad-datepicker' };   // .invalid (jetzt .ad-field-invalid) fehlt hier: das Wort steht auch in Adressen (example.invalid)
 // seit wann die neue Klasse gilt und welcher Testfall sie verlangt (fehlt: 5.12.0, APD-135/T-14)
-const ALTE_KLASSEN_SEIT = { 'ohne-glas': ['5.13.0', 'APD-135/T-45'], cap: ['5.13.0', 'APD-135/T-45'], weiter: ['5.13.0', 'APD-135/T-45'], pf: ['5.13.0', 'APD-135/T-45'],
+const ALTE_KLASSEN_SEIT = { fab: ['5.20.0', 'APD-136/Y-39'], schnell: ['5.20.0', 'APD-136/Y-39'], griff: ['5.20.0', 'APD-136/Y-39'], blase: ['5.20.0', 'APD-136/Y-39'],
+  'ohne-glas': ['5.13.0', 'APD-135/T-45'], cap: ['5.13.0', 'APD-135/T-45'], weiter: ['5.13.0', 'APD-135/T-45'], pf: ['5.13.0', 'APD-135/T-45'],
   'zahl-schmal': ['5.19.0', 'APD-149/S-82'], 'zahl-einheit': ['5.19.0', 'APD-149/S-82'], datebox: ['5.19.0', 'APD-149/S-82'],
   ...Object.fromEntries(['nb', 'nb1', 'nb-title', 'pnav', 'pnav-title'].map(k => [k, ['5.18.0', 'APD-149/S-51']])),
   fclear: ['5.18.0', 'APD-136/Y-29'], mitx: ['5.18.0', 'APD-136/Y-29'], rueck: ['5.18.0', 'APD-136/Y-29'] };

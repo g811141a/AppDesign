@@ -120,7 +120,7 @@ export async function checkOffline(appDir, browser, { ansichten, grenze = 4500, 
       .map(x => kontrast(getComputedStyle(x).color, bgOf(x)))) : null;
     return { toast: t ? t.innerText.replace(/\s+/g, ' ').trim() : null, toastR: vis(t), toastOben: t ? (() => { try { return t.matches(':popover-open'); } catch { return false; } })() : null,   // oberste Ebene: über einem offenen Fenster (Berührungen dort sperrt das Fenster)
       linie: vis(line) ? line.innerText.trim() : null, linieR: vis(line), fuss: !!vis(foot), bhint: vis(foot?.querySelector('.bhint')),
-      seite: !phone && side && !side.hidden ? vis(side) : null, fab: vis(document.querySelector('.fab')), vw: innerWidth, vh: innerHeight,
+      seite: !phone && side && !side.hidden ? vis(side) : null, fab: vis(document.querySelector('.ad-scrollview-buttons')), vw: innerWidth, vh: innerHeight,
       kToast: kl(t), kLinie: vis(line) ? kl(line) : null, anzahl: document.querySelectorAll('.ad-pathmonitor-toast').length };
   }).catch(() => null), new Promise(r => setTimeout(() => r(null), 800))]);
   const TEXT_AUS = 'Du bist offline Die App arbeitet weiter; alles bleibt auf diesem Gerät.', TEXT_AN = 'Wieder online', LINIE = 'Offline – alles bleibt auf diesem Gerät';
