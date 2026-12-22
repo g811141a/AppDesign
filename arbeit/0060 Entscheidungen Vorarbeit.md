@@ -1,6 +1,6 @@
 # Entscheidungen aus der Vorarbeit Priorität 1 (Sitzung AppDesign 0060)
 
-**Stand 22.12.2026** · gesammelt aus den fünf Vorlagen der Sitzungen 0057 bis 0059 und dem Umbau in 0060. Veröffentlicht ist davon nichts. Mit ‚etwa‘ sind Schätzungen gemeint.
+**Stand 22.12.2026** · gesammelt aus den fünf Vorlagen der Sitzungen 0057 bis 0059 und dem Umbau in 0060, in 0061 nachgetragen. Veröffentlicht ist davon nichts. Mit ‚etwa‘ sind Schätzungen gemeint.
 
 ## 1. Zuerst: Das Betragsfeld speichert falsche Beträge
 
@@ -15,7 +15,7 @@ Wer das Feld leert und den Betrag neu tippt, ist nicht betroffen. **Bis zur Korr
 
 **Ursache:** Beim Setzen des Tausenderpunkts springt der Cursor ans Ende. Die Prüfungen haben es übersehen, weil sie das Feld immer zuerst leeren.
 
-**Behebung:** Der Cursor bleibt an seiner Ziffer. Ich habe sie an Reiselogbuch 3.73.0 ausprobiert, in Chromium und WebKit, iPad- und iPhone-Größe: Alle Beträge stimmen. In der App ist sie noch nicht.
+**Behebung:** Der Cursor bleibt an seiner Ziffer. Ich habe sie an Reiselogbuch 3.73.0 ausprobiert, in Chromium und WebKit, iPad- und iPhone-Größe: Alle Beträge stimmen. In der App ist sie noch nicht. Die Sitzung 0056 hat den Fehler ebenfalls nachgestellt. Dabei wackelte der Nachweis in WebKit am iPad in einzelnen Durchgängen, mit und ohne Behebung: Der Cursor stand vor dem ersten Tastendruck schon am Ende. Die festen Prüfungen warten deshalb nach dem Fokus, bis der Cursor ruht, und setzen ihn erst dann.
 
 ## 2. Umbau von Vorlage und Bean-Katalog
 
@@ -49,11 +49,13 @@ Die Vorlagen wollten vieles in die Version mit Stufe 2 packen. Das wären vier T
 
 | Version | Inhalt | Wann |
 |---|---|---|
-| **5.16.1 mit Reiselogbuch 3.73.1** | Betragsfeld, Vorlage und Katalog aus Beans (mit Tipp am oberen Rand) | sobald 5.16.0 mit 3.73.0 veröffentlicht ist |
+| **5.16.1 mit Reiselogbuch 3.73.1** | Betragsfeld, Vorlage und Katalog aus Beans (mit Tipp am oberen Rand) | nach deinem Ja, 5.16.0 mit 3.73.0 ist seit 22.12.2026 veröffentlicht |
 | **5.17.0 mit 3.74.0** | Stufe 2 `quicklook`, Prüfstufe ‚Werkzeug‘ | nach deiner Rückmeldung zu P-144 |
 | danach | Stufe 3, `field`, Stufe 4, Stufe 5, übrige Pakete | je Version eine eigene Bau-Frage |
 
 Das kostet einen vollen Prüflauf mehr (zuletzt 100 bis 106 min). Dafür ist der Fehler früher weg.
+
+**Vor dem Bau von 5.16.1:** 5.16.0 bekam zuletzt noch eine Korrektur in `v5/ui.js` (Commit `bc09668`), die auf `vorarbeit-prio1` fehlt. Sie lässt sich in einem Versuch ohne Konflikt zusammenführen. X-8 und die Prüfungen zu Vorlage und Katalog liefen ohne sie.
 
 ## 4. Deine Entscheidungen
 
