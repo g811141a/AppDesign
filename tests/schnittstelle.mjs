@@ -354,11 +354,12 @@ export function shadowValues(name, src) {
 export const BEAN_UMBAU = { appearance: ['appearanceMenuItem', 'applyTheme'], segmentedcontrol: ['capHtml', 'scrollRowHtml', 'mountCap'], navigationbar: ['updateBar'],
   field: ['FX_SVG', 'autoGrow', 'focusFirstInvalid', 'setFieldError'],   // seit 5.18.0 (APD-136/Y-29)
   scrollview: ['scrollView', 'openAt', 'keepPlace', 'fabTop', 'fabEnd'],   // seit 5.20.0 (APD-136/Y-39)
+  searchfield: ['searchMenuItems', 'searchRegister'],   // seit 5.22.0 (APD-189)
   splitview: ['navRegister', 'navPush', 'navPop', 'navSidebar'],
   presentation: ['openMenu', 'openDialog', 'confirmPop', 'choosePop', 'inform', 'dlgDirty'] };
 // seit wann, welcher Testfall und der Name in AD (fehlt: 5.13.0, APD-135/T-44, der Name der Bean)
 const BEAN_UMBAU_SEIT = { navigationbar: ['5.18.0', 'APD-149/S-51', 'createNavigationbar'], presentation: ['5.18.0', 'APD-136/Y-16', 'presentation'],
-  scrollview: ['5.20.0', 'APD-136/Y-39', 'scrollview'], splitview: ['5.18.0', 'APD-149/S-66', 'createSplitview'], field: ['5.18.0', 'APD-136/Y-29', 'field'] };
+  scrollview: ['5.20.0', 'APD-136/Y-39', 'scrollview'], splitview: ['5.18.0', 'APD-149/S-66', 'createSplitview'], field: ['5.18.0', 'APD-136/Y-29', 'field'], searchfield: ['5.22.0', 'APD-189/T-6', 'createSearchfield'] };
 const umbau = bean => { const [seit, tc, name] = BEAN_UMBAU_SEIT[bean] || ['5.13.0', 'APD-135/T-44', bean]; return { seit, tc, name }; };
 const UMBAU_ALT = Object.fromEntries(Object.entries(BEAN_UMBAU).flatMap(([bean, alt]) => alt.map(n => [n, bean])));
 

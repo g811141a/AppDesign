@@ -194,7 +194,7 @@ suche: {
     /R-2\.3 .*beim Tippen .*wird das Suchfeld ersetzt/),
   // seit 5.18.0 (APD-166): Fehler in der Vorlage statt in ui.js (vorlage: […]) – der Filter bis 5.17.0 über Titel und alle Unterpunkte zusammen
   alterFilter: { ...fall('Liste', 'die Liste der Vorlage filtert über Titel und alle Unterpunkte zusammen (0 Treffer)', [], /R-2\.3 APD-166\/T-1 /),
-    vorlage: [['all.filter(e => treffer(e) > 0)', "all.filter(e => AD.findsAll([e.title, ...Object.values(e.sub).map(s => s.text)].join('\\n'), words))"]] },
+    vorlage: [['all.filter(e => listSearch.resultCountOf(e) > 0)', "all.filter(e => AD.findsAll([e.title, ...Object.values(e.sub).map(s => s.text)].join('\\n'), words))"]] },
 } };
 const gpFall = () => (process.env.PRUEF_GEGENPROBE || '').match(/^pruefseite:(.+)$/)?.[1] || null;
 const gpSuche = name => name && Object.values(GEGENPROBEN_PRUEFSEITE).map(t => t[name]).find(Boolean);

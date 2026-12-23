@@ -1,4 +1,4 @@
-// AppDesign 5.21.0 · ui.js – gemeinsame Bausteine der iPad-Web-Apps von g811141a (Apple-like)
+// AppDesign 5.22.0 · ui.js – gemeinsame Bausteine der iPad-Web-Apps von g811141a (Apple-like)
 // Einbinden am Ende von <body>, vor dem Skript der App:  <script src="../AppDesign/fassung/X.Y.Z/ui.js"></script> (feste Fassung, R-10.3)
 // Klassisches Skript. Seit 5.0.0 (APD-145, R-1.14) steht global nur AD: die App ruft AD.<Name>, z. B. AD.setHtml(…), AD.createSync(…), AD.alert.
 //
@@ -25,7 +25,7 @@
 // Zeilen und Stellen der Gegenproben gleich bleiben. Am Ende gibt sie AD zurück – das Einzige, was global wird.
 const AD = (() => {
 // Version der Bausteine (R-10.3): die App vergleicht sie beim Start mit der benötigten Fassung.
-const AD_VERSION = '5.21.0';
+const AD_VERSION = '5.22.0';
 // ‚Bewegung reduzieren‘ (R-1.9) – die eine Abfrage für alle Bausteine (seit 4.64.0, APD-135/B-4.2; vorher fünfmal eigens gebaut)
 const bewegungRuhig = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 // APD-129 Teil 2 (seit 4.59.2, Messung 14.11.2026 arbeit/APD-129/messung-2026-11-14-2137.txt, Zeilen 9–17, 207–216, 263–272; Designrichtlinie 13
@@ -4239,16 +4239,15 @@ function createSwipeactions(list, { rows, actions } = {}) {
 }
 
 // Seit 4.43.0 (APD-91, R-2.3, R-4.7): die Suche öffnet ‚Suchen‘ als erster Punkt im Mehr-Menü (darunter ein Strich, wie ‚Find in
-// Note‘ in Notizen) oder ⌘F – im offenen Eintrag, ohne offenen Eintrag in allen; das entscheidet die App (searchRegister). Ist die Suche
-// schon offen, setzt die App nur den Cursor ins Feld; bei offenem Fenster, Meldung oder Menü wirkt ⌘F nicht.
-const searchMenuItems = act => [{ icon: 'search', label: 'Suchen', act }, 'line'];
-let sucheApp = null;
-const searchRegister = fn => { sucheApp = fn; };
+// Note‘ in Notizen) oder ⌘F – im offenen Eintrag, ohne offenen Eintrag in allen. Ist die Suche schon offen, kommt nur der Cursor ins Feld; bei
+// offenem Fenster, Meldung oder Menü wirkt ⌘F nicht. Seit 5.22.0 (APD-189) macht das die AD-Bean searchfield: command() ist der Menüpunkt, ⌘F öffnet das
+// erste Suchfeld, dessen available() ja sagt – zuerst eins im Inhalt (navigator), dann das der Liste (bis 5.21.0 searchMenuItems und searchRegister).
+const searchfields = new Set();
 document.addEventListener('keydown', e => {
-  if (!e.metaKey || e.altKey || e.ctrlKey || e.key?.toLowerCase() !== 'f' || !sucheApp) return;
+  if (!e.metaKey || e.altKey || e.ctrlKey || e.key?.toLowerCase() !== 'f' || !searchfields.size) return;
   e.preventDefault();
   if (dlg.open || msg.open || document.querySelector('.menu, .pop')) return;
-  sucheApp();
+  [...searchfields].sort((a, b) => b.navigator - a.navigator).find(s => s.available())?.present();
 });
 // Runde Schaltfläche x rechts in der Suchzeile (15.2): schließt die Suchzeile – Filter und Markierung weg, der Inhalt steht ganz oben.
 const searchCancelHtml = id => `<button type="button" class="round sclose" id="${id}" aria-label="Suche beenden">${ic('x')}</button>`;
@@ -4258,8 +4257,8 @@ const searchCancelHtml = id => `<button type="button" class="round sclose" id="$
 // Seit 5.6.0 (APD-142/J-7, Muster arbeit/APD-142 0029 Muster searchfield.md, Antworten F-1 a und F-2 a): Suchzeile und Trefferführung (15.2, 15.4) als
 // AD-Bean (Navigation und Suche) – bis 5.5.0 baute jede App sie selbst (.nb2, .searchbox, .navgrp). Vorbild Apple UIFindInteraction (‚3 von 57‘
 // mit ⌃ ⌄) und die Suche in Notizen und Mail (die Liste filtert ohne Pfeile). Die App legt zwei Exemplare an: im Inhalt mit Trefferführung, in der Liste
-// navigator: false. Sie setzt html() in ihren Aufbau (setHtml – das Feld bleibt beim Tippen dasselbe Element mit Fokus) und ruft danach refresh(); was
-// ein Eintrag ist und wie gefiltert wird, legt sie fest (input, present, dismiss: neu aufbauen). Markiert wird sofort, gesprungen erst nach der
+// navigator: false. Sie setzt html() in ihren Aufbau (setHtml – das Feld bleibt beim Tippen dasselbe Element mit Fokus) und ruft danach refresh();
+// bei input, present und dismiss baut sie neu auf. Markiert wird sofort, gesprungen erst nach der
 // Tipp-Pause (SEARCHFIELD_PAUSE, 0,5 s) – der aktuelle Treffer direkt unter der Suchzeile (und offset(), z. B. dem Tabellenkopf); angesagt nach 0,7 s
 // (R-1.8). Öffnen, ⓧ und x ‚Suche beenden‘ rollen scrollView ganz nach oben (null = die App rollt selbst, z. B. die Liste der Seitenleiste); nach x
 // bekommt sourceItem den Fokus (‚Mehr‘, R-4.7). ⓧ steht im Inhalt erst bei einem Begriff ohne Leerzeichen am Rand, in der Liste schon bei einem
@@ -4269,11 +4268,18 @@ const searchCancelHtml = id => `<button type="button" class="round sclose" id="$
 //   der Suchzeile (Inhalt bzw. Seitenleiste); ids mit prefix wie bis 5.5.0 (#search, #scount, #sclear, #sprev, #snext, #sclose; 'l': #lsearch …)
 //   s.text · s.active (lesen und setzen – ohne Ereignis, Sprung, Ansage, Rollen und Fokus) · s.resultCount · s.highlightedResultIndex · s.words
 //   s.html() · s.refresh() · s.present() · s.dismiss() · s.findNext() · s.findPrevious() · s.scrollToResult({ pause })
-//   s.on('input' | 'present' | 'dismiss', fn) → abmelden; input meldet { text }
+//   s.on('input' | 'present' | 'dismiss', fn) → abmelden; input meldet { text, linked } (linked: auch linkedSearchfield hat den Begriff bekommen)
+// Seit 5.22.0 (APD-189) sucht, filtert und zählt die Bean – die App nennt nur, was durchsucht wird:
+//   entries(item) → die Einträge eines Objekts (z. B. Tage) · fields(item, entry) → durchsuchte Felder: Text oder { text, html(term) } – html zeichnet das Feld
+//   wie die App, gezählt werden dann seine Markierungen (‚N Treffer‘ = ‚1 von N‘, auch wo die App Smileys, Uhrzeiten oder Links umformt)
+//   scope 'item' (jedes Wort irgendwo im Objekt, gezeigt werden die Einträge mit mindestens einem Wort) oder 'entry' (jedes Wort im selben Eintrag)
+//   linkedSearchfield: ein Begriff für beide Suchfelder – ist das andere offen, wird jede Eingabe 1:1 übernommen (15.4); available() → geht die Suche gerade
+//   s.matches(item) · s.visibleEntries(item) (ohne Begriff alle) · s.resultCountOf(item) · s.command() → Menüpunkt ‚Suchen‘ mit Strich für commands.menu
 // CSS nur unter .ad-searchfield… (Zeile, Feld, Anzeige, ⓧ, Pfeile, x) und mark.ad-searchfield-current (aktueller Treffer); mark (gelb) für markWords.
 const SEARCHFIELD_PAUSE = 500;   // ms bis zum Sprung zum ersten Treffer (15.2 ‚kurze Tipp-Pause‘); Gegenprobe APD-142/Q-13: 0
 function createSearchfield(root, { placeholder = 'Suchen', navigator = true, hits = () => [], row = '', offset = () => 0, prefix = '', sourceItem = '',
-  scrollView = scrollview, announcement = null, text = '', active = false } = {}) {
+  scrollView = scrollview, announcement = null, text = '', active = false, entries = item => [item], fields = () => [], scope = 'item',
+  linkedSearchfield = null, available = null } = {}) {
   const hoerer = { input: new Set(), present: new Set(), dismiss: new Set() };
   const melde = (name, info) => hoerer[name].forEach(fn => { try { fn(info); } catch (e) { console.error(e); } });
   const stand = { text: String(text ?? ''), active: Boolean(active), index: 0 };
@@ -4329,14 +4335,32 @@ function createSearchfield(root, { placeholder = 'Suchen', navigator = true, hit
     clearTimeout(sprung);
     sprung = setTimeout(() => zeigen(true), SEARCHFIELD_PAUSE);
   }
+  // seit 5.22.0 (APD-189): Suchen, Filtern und Zählen – ohne Suche (zu oder nur Leerzeichen) sind alle Einträge zu sehen und kein Objekt hat Treffer
+  const searching = () => stand.active && Boolean(stand.text.trim());
+  const fieldsOf = (item, entry) => [...(fields(item, entry) || [])].map(f => typeof f === 'string' ? { text: f } : f).filter(f => f?.text);
+  const textOf = (item, entry) => fieldsOf(item, entry).map(f => f.text).join('\n');
+  const matchesItem = (item, words) => scope === 'entry' ? entries(item).some(e => findsAll(textOf(item, e), words)) : findsAll(entries(item).map(e => textOf(item, e)).join('\n'), words);
+  function found(item) {
+    const words = searchWords(stand.text);
+    if (!searching() || !matchesItem(item, words)) return [];
+    return entries(item).filter(e => (scope === 'entry' ? findsAll : findsAny)(textOf(item, e), words));
+  }
+  const marksIn = f => ((f.html ? f.html(stand.text.trim()) : markWords(esc(f.text), searchWords(stand.text))).match(/<mark>/g) || []).length;
+  // Eingabe: Begriff merken, ggf. ins andere Suchfeld übernehmen (am iPhone nie aus der Liste – der Inhalt ist dort zu), melden
+  function entered(text) {
+    stand.text = text; stand.index = 0;
+    const other = bean.linkedSearchfield, linked = Boolean(other?.active && (navigator || !isPhone()));
+    if (linked) other.text = text;
+    melde('input', { text, linked });
+    if (linked && !navigator) other.scrollToResult({ pause: true });
+  }
   function refresh() {
     const feld = teil('search');
     const close = teil('sclose'); if (close) close.onclick = () => bean.dismiss();
     if (!feld) return;
     feld.closest('.ad-searchfield').dataset.adBean = 'searchfield';
     feld.oninput = () => {
-      stand.text = feld.value; stand.index = 0;
-      melde('input', { text: stand.text });
+      entered(feld.value);
       zurueck();
       if (navigator) scrollToResult({ pause: true });
       if (stand.text.trim()) liveregion.announce(ansage(), { delay: 700 });   // RLB-100 (R-1.8, V9): nach der Tipp-Pause
@@ -4345,7 +4369,7 @@ function createSearchfield(root, { placeholder = 'Suchen', navigator = true, hit
     feld.onkeydown = e => { if (e.key !== 'Enter') return; e.preventDefault(); if (navigator) schritt(1); else feld.blur(); };
     // APD-29: ⓧ leert die Suche und rollt ganz nach oben; der Fokus bleibt im Feld
     const clear = teil('sclear');
-    if (clear) clear.onclick = () => { clearTimeout(sprung); stand.text = ''; stand.index = 0; melde('input', { text: '' }); scrollView?.to(0); zurueck(); };
+    if (clear) clear.onclick = () => { clearTimeout(sprung); entered(''); scrollView?.to(0); zurueck(); };
     if (!navigator || !gefuellt()) return;
     teil('sprev').onclick = () => schritt(-1);
     teil('snext').onclick = () => schritt(1);
@@ -4357,7 +4381,12 @@ function createSearchfield(root, { placeholder = 'Suchen', navigator = true, hit
     get resultCount() { return treffer().length; },
     get highlightedResultIndex() { return stand.index; },
     get words() { return searchWords(stand.text); },
+    linkedSearchfield,
     html, refresh, scrollToResult,
+    matches: item => searching() && matchesItem(item, searchWords(stand.text)),
+    visibleEntries: item => searching() ? found(item) : [...entries(item)],
+    resultCountOf: item => found(item).reduce((n, e) => n + fieldsOf(item, e).reduce((m, f) => m + marksIn(f), 0), 0),
+    command: () => ({ items: () => !available || available() ? [{ icon: 'search', label: 'Suchen', act: () => bean.present() }, 'line'] : [] }),
     // Seit 3.41.0 der Apps (APD-91, R-2.3): ‚Suchen‘ im Mehr-Menü bzw. ⌘F – ist die Suche offen, kommt nur der Cursor ins Feld
     present() {
       if (!stand.active) { stand.active = true; melde('present'); scrollView?.to(0); }
@@ -4376,6 +4405,8 @@ function createSearchfield(root, { placeholder = 'Suchen', navigator = true, hit
     on(name, fn) { const h = hoerer[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
   };
   if (!(root instanceof Element)) console.error('searchfield: root fehlt');
+  if (linkedSearchfield && !linkedSearchfield.linkedSearchfield) linkedSearchfield.linkedSearchfield = bean;   // gilt in beide Richtungen
+  if (available) searchfields.add({ navigator: Boolean(navigator), available, present: () => bean.present() });   // ⌘F
   return bean;
 }
 
@@ -4979,7 +5010,8 @@ function feldZeigen(f) {
   }
   else if (r.height > unten - oben - rand) { if (Math.abs(ro - oben - rand) > 1) scrollBy(c, ro - oben - rand); }
   else if (ru > unten) scrollBy(c, ru - unten);
-  else if (ro < oben + rand) scrollBy(c, ro - oben - Math.max(16, rand));
+  // seit 5.21.0 (APD-186): höchstens so weit, dass das Feld 16 px über dem Ende bleibt – sonst folgte bei wenig Platz ein zweiter Schub (‚ru > unten‘)
+  else if (ro < oben + rand) scrollBy(c, ro - oben - Math.min(Math.max(16, rand), unten - oben - r.height));
 }
 let tap = null, neuFokus = false, touchedAt = -1e9, scrolled = null, fieldHold = null, kbWar = false, nachKb = null;
 // die Ereignisse des neuen Fokus nicht an die App weitergeben (Safari-Modell und Safari selbst lesen die Lage vorher, auf window)
@@ -5948,8 +5980,6 @@ return Object.seal({
   get scrollBy() { return scrollBy; }, set scrollBy(v) { scrollBy = v; },
   get scrollview() { return scrollview; },
   get searchCancelHtml() { return searchCancelHtml; },
-  get searchMenuItems() { return searchMenuItems; },
-  get searchRegister() { return searchRegister; },
   get searchUnavailableHtml() { return searchUnavailableHtml; },
   get searchWords() { return searchWords; }, set searchWords(v) { searchWords = v; },
   get segmentedcontrol() { return segmentedcontrol; },

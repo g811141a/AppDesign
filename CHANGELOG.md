@@ -3,6 +3,23 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.22.0 – 23.12.2026
+
+AppDesign 5.22.0 · Designrichtlinie allgemein 5.22.0 · Zusammenarbeit allgemein 3.30.0 · Reiselogbuch 3.79.0 (Fassung 5.22.0)
+
+Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja, alle fünf Punkte frei‘). Der Wortlaut zu 15.2 und R-2.3 liegt zur Freigabe in
+`arbeit/APD-189 0063 Wortlaut.md` und ist noch nicht eingesetzt.
+
+**APD-189 – Suche ganz in der AD-Bean `searchfield`** (Entwurf `arbeit/APD-189 0063 Entwurf searchfield.md`)
+
+- **`v5/ui.js`:** Die App nennt nur noch, was ein Eintrag ist (`entries`) und welche Felder durchsucht werden (`fields`). Die Bean sucht, filtert und zählt (`matches`, `visibleEntries`, `resultCountOf`), hält
+  beide Suchfelder gleich (`linkedSearchfield`) und stellt ‚Suchen‘ im Menü (`command()`) und ⌘F (`available`). Am Verhalten ändert sich nichts.
+- **Trefferzahl:** Gezählt werden wie bisher die gelben Stellen, wie die App sie zeichnet (`html` am Feld). Im gespeicherten Text gezählt weicht die Zahl ab; das weist eine Gegenprobe nach.
+- **Entfallen:** `AD.searchMenuItems` und `AD.searchRegister`; `AD.findsAll` und `AD.findsAny` sind nur noch für Prüfungen.
+- **Vorlage und Katalog** nutzen die neuen Eigenschaften.
+- **Prüfungen:** APD-189/T-1 bis APD-189/T-5 im Reiselogbuch (`ablauf-suche-zahl`), APD-189/T-6 alte Namen (`schnittstelle`).
+- AD-Bean: `searchfield` (Schnittstelle erweitert)
+
 ## 5.21.0 – 23.12.2026
 
 AppDesign 5.21.0 · Designrichtlinie allgemein 5.21.0 · Zusammenarbeit allgemein 3.30.0 · Reiselogbuch 3.78.0 (Fassung 5.21.0)

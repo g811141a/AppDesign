@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f2f2f7">
 <title>Neue App</title>
-<!-- Vorlage für eine neue App (AppDesign 5.21.0) und zugleich die Prüfseite der Bausteine (Designrichtlinie 14, tests/pruefseite.mjs).
+<!-- Vorlage für eine neue App (AppDesign 5.22.0) und zugleich die Prüfseite der Bausteine (Designrichtlinie 14, tests/pruefseite.mjs).
      Eine kleine neutrale App mit Einträgen und Unterpunkten, gebaut wie das Reiselogbuch: Seitenleiste bzw. Startliste, Kopfzeile mit
      Teilen und Mehr, Rollbereich, ‚Nach oben / Ans Ende‘, Menüs, Kontextmenü, Löschen mit Sprechblase, Fenster, Suche, Backup und Abgleich,
      iPhone-Navigation. Menüs, Schaltflächen rechts in den Kopfzeilen und Kontextmenü kommen aus Befehlen (AD-Bean commands), alles, was erscheint,
@@ -23,7 +23,7 @@
        const AD_FASSUNG = '../AppDesign/fassung/X.Y.Z/';
        importScripts(AD_FASSUNG + 'serviceworker.js');
        AD.createServiceWorker({ cache: CACHE, fassung: AD_FASSUNG, files: ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-512.png'] }); -->
-<link rel="stylesheet" href="../fassung/5.21.0/design.css">
+<link rel="stylesheet" href="../fassung/5.22.0/design.css">
 <style>
   /* Nur, was zur App gehört – alles Gemeinsame kommt aus design.css */
 </style>
@@ -34,14 +34,14 @@
 <dialog id="dlg"></dialog>
 <dialog id="msg"></dialog>
 
-<script src="../fassung/5.21.0/ui.js"></script>
+<script src="../fassung/5.22.0/ui.js"></script>
 <script>
 'use strict';
 
 const APP_NAME = 'Neue App';
 const APP_VERSION = '0.1.0';
 // R-10.3: benötigte AppDesign-Fassung; ist eine andere geladen, erscheint beim Start ein Hinweis.
-const AD_NEEDED = '5.21.0';
+const AD_NEEDED = '5.22.0';
 // seit 5.4.0 (APD-142/J-3): AD-Bean application ganz oben – prüft beim Start die Fassung, auch wenn danach im Skript ein Fehler kommt; liefert die
 // Versionszeile im Mehr-Menü und startet die App (application.launch() unten). Die Vorlage hat kein sw.js (serviceWorker: '').
 const application = AD.createApplication({ name: APP_NAME, version: APP_VERSION, requires: AD_NEEDED, serviceWorker: '' });
@@ -89,8 +89,13 @@ let currentId = null;     // offener Eintrag
 // Suche (R-2.3, 15.2) – AD-Bean searchfield, zwei Exemplare (seit 5.6.0, APD-142/J-7): im Eintrag die Suchzeile unter der Kopfzeile mit ‚3 von 57‘, ⓧ,
 // Pfeilen ohne Umlauf und rechts x ‚Suche beenden‘ – gezeigt werden nur Unterpunkte mit allen Wörtern, die Treffer sind gelb (markWords), der aktuelle
 // hellorange; in allen (Seitenleiste bzw. Startliste) ohne Pfeile – die Liste zeigt nur Einträge mit Treffer.
-const itemSearch = AD.createSearchfield(app, { hits: () => [...app.querySelectorAll('#rolle mark')], row: '.irow', sourceItem: '#mainMore' });
+// Seit 5.22.0 (APD-189) nennt die App nur Einträge und Felder: ein Eintrag passt, wenn jedes Wort im selben Unterpunkt steht (scope 'entry'); die Bean filtert,
+// zählt ‚N Treffer‘, gleicht beide Suchfelder ab und stellt ‚Suchen‘ und ⌘F (im offenen Eintrag, sonst in allen).
+const searched = { entries: item => subKeys(item), fields: (item, key) => [item.sub[key].text], scope: 'entry' };
+const itemSearch = AD.createSearchfield(app, { ...searched, hits: () => [...app.querySelectorAll('#rolle mark')], row: '.irow', sourceItem: '#mainMore',
+  available: () => Boolean(getItem(currentId)) && !(AD.isPhone() && AD.splitview.topColumn === 'primary') });
 const listSearch = AD.createSearchfield(side, {
+  ...searched, linkedSearchfield: itemSearch, available: () => db.items.length > 0,
   placeholder: 'In allen suchen', navigator: false, prefix: 'l', sourceItem: '#sideMore', scrollView: null,
   announcement: () => side.querySelector('.side-row') ? side.querySelector('.side-head small').textContent : 'Keine Treffer',
 });
@@ -98,18 +103,14 @@ itemSearch.on('present', () => render());
 itemSearch.on('dismiss', () => render());
 // Ein Begriff für beide Suchen (15.4): sind beide Suchfelder offen (iPad, Eintrag offen), wird jede Eingabe – auch ⓧ – 1:1 übernommen, in beide Richtungen;
 // ist im offenen Eintrag die Suche zu, bleibt er, wie er ist. Markierung sofort, Sprung zum ersten Treffer nach der Tipp-Pause.
-const both = () => itemSearch.active && !AD.isPhone() && getItem(currentId);
-itemSearch.on('input', ({ text }) => { if (listSearch.active) listSearch.text = text; render(); });
+itemSearch.on('input', () => render());
 // Lage der Liste (15.4, R-8.1) – AD-Bean scrollanchor (seit 5.10.0, APD-142 Schritt 3): nach jedem Aufbau restore() durch die Bean splitview (die Liste steht, wo sie stand, der
 // gewählte Eintrag ganz im Bild; beim Drehen oben derselbe Eintrag), reset() bei Suche ein/aus und jeder Eingabe in der Suche (ganz nach oben),
 // hold(render) beim Neuaufbau nach dem Drehen.
 const listAnchor = AD.createScrollanchor('#side .side-list', { insetBottom: '.side-foot .bhint' });
 listSearch.on('present', () => { listAnchor.reset(); renderSide(); });
 listSearch.on('dismiss', () => { listAnchor.reset(); renderSide(); });
-listSearch.on('input', ({ text }) => {
-  listAnchor.reset();
-  if (both()) { itemSearch.text = text; render(); itemSearch.scrollToResult({ pause: true }); } else renderSide();
-});
+listSearch.on('input', ({ linked }) => { listAnchor.reset(); if (linked) render(); else renderSide(); });
 
 /* ---------- Hauptansicht ---------- */
 
@@ -125,7 +126,7 @@ function renderContent() {
   const item = getItem(currentId);
   if (!item) return renderEmpty();
   const words = itemSearch.active ? itemSearch.words : [];
-  const keys = subKeys(item).filter(k => !words.length || AD.findsAll(item.sub[k].text, words));
+  const keys = itemSearch.visibleEntries(item);
   // Teilen und Mehr rechts in einer Kapsel, gezeichnet aus den Befehlen
   Object.assign(bar, { title: item.title, trailingItems: [[{ command: 'output', id: 'shareBtn' }, { command: 'more', id: 'mainMore' }]] });
   const leerInhalt = words.length ? AD.searchUnavailableHtml(itemSearch.text.trim())
@@ -174,10 +175,9 @@ function renderList() {
   const all = sortedItems();
   if (!all.length) { listSearch.active = false; listSearch.text = ''; }
   const words = listSearch.active ? listSearch.words : [];
-  // 15.4: je Kachel ‚N Treffer‘ statt ‚geändert am …‘ – gezählt wie ‚1 von N‘ im Eintrag (die Markierungen der Unterpunkte, die der Eintrag zeigt)
-  const treffer = e => Object.values(e.sub).filter(s => AD.findsAll(s.text, words)).reduce((n, s) => n + (AD.markWords(AD.esc(s.text), words).match(/<mark>/g) || []).length, 0);
-  // seit 5.18.0 (APD-166): Zählen und Filtern aus einer Quelle – ein Eintrag ohne Treffer in einem Unterpunkt fehlt (auch ‚nur im Titel‘), wie im Reiselogbuch
-  const items = words.length ? all.filter(e => treffer(e) > 0) : all;
+  // 15.4: je Kachel ‚N Treffer‘ statt ‚geändert am …‘ – gezählt wie ‚1 von N‘ im Eintrag. Seit 5.18.0 (APD-166) Zählen und Filtern aus einer Quelle – ein Eintrag
+  // ohne Treffer in einem Unterpunkt fehlt (auch ‚nur im Titel‘), wie im Reiselogbuch
+  const items = words.length ? all.filter(e => listSearch.resultCountOf(e) > 0) : all;
   AD.setHtml(side, `
     <div class="side-head"><div class="ttl"><h2>Einträge</h2><small>${words.length ? `${items.length} von ${all.length} ${all.length === 1 ? 'Eintrag' : 'Einträgen'}` : itemCount(all.length)}</small></div>
       <span class="grp"></span>
@@ -185,7 +185,7 @@ function renderList() {
     </div>
     ${listSearch.html()}
     <div class="side-list">${items.length ? items.map(e => `<button type="button" class="side-row ${e.id === currentId && !(page && !AD.splitview.opened) ? 'current' : ''}" data-id="${e.id}">
-        <span class="t"><b>${AD.esc(e.title)}</b><small>${subCount(Object.keys(e.sub).length)}</small>${words.length ? `<small class="chg hits">${treffer(e)} Treffer</small>` : sync.changedLine(e)}</span>${AD.ic('chevron-right')}</button>`).join('')
+        <span class="t"><b>${AD.esc(e.title)}</b><small>${subCount(Object.keys(e.sub).length)}</small>${words.length ? `<small class="chg hits">${listSearch.resultCountOf(e)} Treffer</small>` : sync.changedLine(e)}</span>${AD.ic('chevron-right')}</button>`).join('')
       : words.length ? AD.searchUnavailableHtml(listSearch.text.trim(), !page) : page ? AD.contentUnavailableHtml({ icon: 'book-open', title: 'Noch kein Eintrag', description: 'Einen neuen mit ‚plus‘ anlegen.' })
       : AD.contentUnavailableHtml({ icon: 'book-open', title: 'Noch kein Eintrag', compact: true })}</div>
     ${backup.tileHtml()}`);
@@ -212,12 +212,12 @@ commands
   .add({ id: 'item.edit', label: 'Eintrag bearbeiten', icon: 'pencil', execute: x => openItemDialog(x.item, x.row ? { sourceItem: rowSource(x.item.id) } : { command: 'more' }) })
   .add({ id: 'item.delete', label: 'Eintrag löschen', icon: 'trash', role: 'destructive', execute: x => deleteItem(x.item, x.row ? { sourceItem: rowSource(x.item.id) } : { command: 'more' }) })
   // Mehr-Menü des Eintrags: zuerst ‚Suchen‘ mit Strich darunter (R-2.3), zuletzt rot ‚Eintrag löschen‘ (erst fragen, dann löschen).
-  .menu('more', [[{ items: () => AD.searchMenuItems(() => itemSearch.present()) }, 'sub.add', 'item.edit'], ['item.delete']], { label: 'Mehr', icon: 'ellipsis' })
+  .menu('more', [[itemSearch.command(), 'sub.add', 'item.edit'], ['item.delete']], { label: 'Mehr', icon: 'ellipsis' })
   // Teilen-Menü: Vorschau, HTML und PDF – die Befehle meldet die AD-Bean quicklook an (unten bei ‚Vorschau, Teilen und PDF‘)
   .menu('output', [['output.preview', 'output.html', 'output.pdf'], [{ items: x => ['line', { note: `${subCount(Object.keys(x.item.sub).length)} · Dateiname: ${outputName(x.item)}` }] }]], { label: 'Ausgabe', icon: 'share' })
   // Mehr-Menü der Seitenleiste bzw. Startliste: Suchen (nur mit Einträgen), Backup, Darstellung (R-1.2), Messmodus (R-1.6) und die graue Versionszeile –
   // langes Drücken darauf schaltet den Messmodus frei –, darunter der Satz zum Speicher (AD-Bean storage, 15.4).
-  .menu('side.more', [[{ items: () => [...(db.items.length ? AD.searchMenuItems(() => listSearch.present()) : []), ...backup.menuItems('#sideMore')] }],
+  .menu('side.more', [[listSearch.command(), { items: () => backup.menuItems('#sideMore') }],
     [{ items: () => [AD.appearance.menuItem()] }],
     [{ items: () => [...AD.measureMenuItems({ app: `${APP_NAME} ${APP_VERSION}`, elements: { kopf: '#bar', such: '#app [data-ad-bean=searchfield]', tag: '#app [data-day]', lkopf: '.side-head', lsuch: '#side [data-ad-bean=searchfield]' },
       scrollers: { lroll: '.side-list' } }), 'line', application.versionItem(), store.noteItem()] }]], { label: 'Mehr', icon: 'ellipsis' })
@@ -324,11 +324,6 @@ AD.onDayChange(() => { if (AD.isPhone()) render(); else renderSide(); });
 // Wechsel iPad ↔ iPhone-Aufbau, der Textgröße und der Breite baut sie neu auf, die Liste bleibt stehen (scrollanchor).
 AD.createSplitview({ primary: renderList, secondary: renderContent, scrollanchor: listAnchor, hasDetail: () => Boolean(getItem(currentId)) });
 AD.splitview.on('willShow', ({ column }) => { if (column === 'primary' && AD.isPhone()) { itemSearch.active = false; itemSearch.text = ''; } });
-// ⌘F sucht im offenen Eintrag, ohne offenen Eintrag (iPhone-Startliste) in allen.
-AD.searchRegister(() => {
-  if (getItem(currentId) && !(AD.isPhone() && AD.splitview.topColumn === 'primary')) itemSearch.present();
-  else if (db.items.length) listSearch.present();
-});
 
 /* ---------- Start ---------- */
 
