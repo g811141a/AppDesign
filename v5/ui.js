@@ -3766,7 +3766,8 @@ function createSplitview({ primary, secondary, hasDetail = () => true, scrollanc
   // Safari gibt festen Elementen beim Drehen am iPad ihre neue Größe erst nach resize (RLB-130) – im resize zählt dann noch die alte Breite des Inhalts, und
   // nichts wurde neu aufgebaut. Darum noch einmal, sobald der Inhalt seine neue Breite hat, solange gedreht wird; nicht während die Seitenleiste fährt,
   // sie baut am Ende selbst neu auf (seit 5.19.0, P-147/7)
-  const late = () => { if (keepTurning() && !navZug && !navLauf) check(); };
+  // erst nach dem resize der neuen Größe, nie in der Lücke davor (APD-133)
+  const late = () => { if (performance.now() < keepTurnEnd && !keepTurnedFrom(keepMeldW, keepMeldH) && !navZug && !navLauf) check(); };
   if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(late)).observe(app);   // im nächsten Bild: check ändert selbst die Breite
   return bean;
 }

@@ -22,7 +22,8 @@
 
 ## 4. Behebung
 
-`splitview` prüft beim Drehen die Grenze noch einmal, sobald der Inhalt seine neue Breite hat (`ResizeObserver` an `#app`, solange gedreht wird, nicht während die Seitenleiste fährt).
+`splitview` prüft beim Drehen die Grenze noch einmal, sobald der Inhalt seine neue Breite hat (`ResizeObserver` an `#app`, bis 600 ms
+nach dem `resize` der neuen Größe, nie davor (APD-133) und nicht während die Seitenleiste fährt).
 Prüfung `ablauf-zuletzt-geloescht` APD-149/S-79: ohne die Behebung rot (Chromium), mit ihr grün in Chromium und WebKit.
 
 ## 5. Entwurf CHANGELOG
