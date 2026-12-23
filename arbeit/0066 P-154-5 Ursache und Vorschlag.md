@@ -13,6 +13,13 @@
 > eigene Seite, ohne Mitschrift. In Chromium (iPad, iPhone) und WebKit wirken alle. Zeigt auch A den Fehler nicht, liegt es an Daten, Einstellungen oder Zustand der echten App.
 > Der Nutzer nimmt den Fehler in der echten App als Video auf (nicht ins Repo).
 
+> **Nachtrag 3, 23.12.2026: zweite Messung mit Video (iPad quer, echte App; Video bleibt außerhalb des Repos).** Beide Messungen zusammen: 36 Berührungen von ⓧ und Pfeil,
+> 0 mit Ende; 15 andere Berührungen, 15 mit Ende. Jede Berührung direkt nach einer am ⓧ meldet Safari als zweiten Finger (`isPrimary` false, 33 von 33 am ⓧ, 2 von 2 woanders);
+> nach einer beendeten Berührung woanders ist wieder alles normal. Für Safari liegt der Finger also noch auf.
+> Damit ist das ganze Fehlerbild erklärt: 1. Tippen – kein Ende, groß; 2. Tippen – das alte Ende kommt an, der Text wird geleert, das neue Tippen zählt als zweiter Finger
+> (`e.touches.length !== 1`) und wirkt nicht; 3. wie 1. Darum wirken 18 von 36. Das Hochrollen und der neue Fokus (V-3) sind es nicht: in der zweiten Messung gab es sie nicht.
+> Weiter offen: warum das Ende in der echten App fehlt und in Testfassung 1 mit demselben Code nicht. Seite A von Testfassung 2 entscheidet, ob Mitschrift bzw. zusätzliche Hörer es verdeckten.
+
 ## Gemessen (iPad quer, Nutzer 23.12.2026, 3.76.1 / 5.19.1)
 
 - Feld Gesamtausgaben, 22 Berührungen von ⓧ und Pfeil: bei **keiner** kommt das Loslassen an (weder `pointerup` noch `pointercancel`).
