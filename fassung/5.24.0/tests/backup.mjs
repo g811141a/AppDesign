@@ -190,6 +190,7 @@ export async function checkSpeicherVoll(page, { menu = '#sideMore', schluessel, 
 
 // Seit 5.24.0 (0072, Datensicherheit): die AD-Bean storage überschreibt nichts still – zwei offene Fenster derselben App (beide Änderungen bleiben, auch nach
 // ‚Verwerfen‘ und wenn das zweite Fenster etwas löscht) und ein unlesbarer Speicher (die alten Daten liegen danach unter `<schluessel>.unreadable`).
+// Danach steht die Uhr der Seite wenige Sekunden weiter (page.clock).
 //   t.liste(await checkSpeicherSchutz(p, { list: 'trips', sub: 'days', schluessel: 'reiselogbuch.v1', where: t.ort }));
 export async function checkSpeicherSchutz(page, { list, sub, schluessel, where = '' }) {
   const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-9.1 0072 ${t}`);
@@ -198,16 +199,17 @@ export async function checkSpeicherSchutz(page, { list, sub, schluessel, where =
   const start = JSON.stringify({ settings: {}, [list]: [{ id: 'q', title: 'Fenster', start: '2026-08-24', end: '2026-08-28', [sub]: {} }, { id: 'r', title: 'Zweite', start: '2026-09-01', end: '2026-09-02', [sub]: {} }] });
   const schreib = (p, key, text) => p.evaluate(([list, sub, key, text]) => { const e = AD.storage.data[list].find(x => x.id === 'q'); if (text === null) delete e[sub][key]; else e[sub][key] = { program: text }; return AD.storage.save(); }, [list, sub, key, text]);
   const lies = async () => { const d = JSON.parse(await page.evaluate(k => localStorage.getItem(k), schluessel)); return { ids: d[list].map(x => x.id).sort().join(), tage: Object.entries(d[list].find(x => x.id === 'q')?.[sub] || {}).map(([k, v]) => `${k.slice(8)}=${v.program || ''}`).sort().join() }; };
-  let zweite = null;
+  let zweite = null, uhr = await page.evaluate(() => Date.now());
+  const weiter = () => page.clock.setFixedTime(uhr += 1000);   // jede Änderung bekommt einen eigenen Zeitpunkt, auch wenn die Prüfung die Uhr angehalten hat
   try {
     await setze(start); await page.reload(); await page.waitForTimeout(300);
     zweite = await page.context().newPage(); await zweite.goto(url); await zweite.waitForTimeout(300);
-    await schreib(page, '2026-08-24', 'eins'); await page.waitForTimeout(5);
-    await schreib(zweite, '2026-08-25', 'zwei'); await page.waitForTimeout(5);
+    await schreib(page, '2026-08-24', 'eins'); await weiter();
+    await schreib(zweite, '2026-08-25', 'zwei'); await weiter();
     let d = await lies(); if (d.tage !== '24=eins,25=zwei') E(`zwei Fenster: gespeichert ‚${d.tage}‘ statt beider Änderungen`);
-    await schreib(page, '2026-08-26', 'drei'); await page.waitForTimeout(5);
-    await zweite.evaluate(list => { const s = AD.storage; s.data[list] = s.data[list].filter(x => x.id !== 'r'); s.save(); }, list); await page.waitForTimeout(5);
-    await schreib(page, '2026-08-24', null); await page.waitForTimeout(5); await schreib(zweite, '2026-08-27', 'vier');
+    await schreib(page, '2026-08-26', 'drei'); await weiter();
+    await zweite.evaluate(list => { const s = AD.storage; s.data[list] = s.data[list].filter(x => x.id !== 'r'); s.save(); }, list); await weiter();
+    await schreib(page, '2026-08-24', null); await weiter(); await schreib(zweite, '2026-08-27', 'vier');
     d = await lies(); if (d.tage !== '25=zwei,26=drei,27=vier' || d.ids !== 'q') E(`zwei Fenster, geleert und gelöscht: gespeichert ‚${d.tage}‘, Einträge ‚${d.ids}‘ statt ‚25=zwei,26=drei,27=vier‘ und ‚q‘`);
     await zweite.close(); zweite = null;
     for (const [name, raw] of [['abgeschnitten', start.slice(0, -9)], ['kaputter Eintrag', JSON.stringify({ [list]: [null, ...JSON.parse(start)[list]] })]]) {
