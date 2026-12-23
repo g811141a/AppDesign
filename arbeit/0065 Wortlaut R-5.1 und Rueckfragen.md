@@ -27,3 +27,10 @@ Dieser Text käme mit der nächsten Version der Zusammenarbeit, nicht in 5.19.1.
 ## 3. Gegentest P-148/1
 
 Offen ist noch, welche App- und AppDesign-Version jetzt auf dem iPhone läuft und ob 12.50, eingesetzt in ein leeres Preisfeld, mit 3.76.0 / 5.19.0 12,50 ergibt.
+
+## Entscheidungen (Nutzer im Fenster, 23.12.2026)
+
+- **R-5.1:** Ja, kommt in 5.19.1 (0062 trägt es ein).
+- **‚Fachlich direkt‘:** Ja, kommt mit der nächsten Version der Zusammenarbeit, spätestens beim Zusammenführen für 5.20.0. Noch nicht eingetragen.
+- **Gegentest P-148/1:** iPhone mit 3.76.0 / 5.19.0, 12.50 ins leere Preisfeld ergibt 12,50. Das zuvor gemeldete 1.250,00 war falsch gedrückt.
+- **Offen für später:** Hinweis in der App, wenn eine neue Version bereitliegt. Nach 5.19.1 den Nutzer fragen, ob und mit welcher Priorität ins Backlog.
