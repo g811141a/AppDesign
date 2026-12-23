@@ -7,8 +7,9 @@ allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
 AppDesign 5.21.0 · Designrichtlinie allgemein 5.21.0 · Zusammenarbeit allgemein 3.30.0 · Reiselogbuch 3.78.0 (Fassung 5.21.0)
 
-Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚heute Nacht alle fünf bauen, nichts veröffentlichen‘). Der Wortlaut der Regeln R-3.2, R-3.6, R-4.1
-und 15.6 ist noch nicht freigegeben und deshalb nicht eingesetzt. Usertest: P-150 im Reiselogbuch.
+Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚heute Nacht alle fünf bauen, nichts veröffentlichen‘). Der Wortlaut zu
+APD-184, APD-185 und APD-187 und der Bau von APD-186 und RLB-134 sind freigegeben (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja, alle fünf Punkte frei‘). Der Wortlaut zu APD-186 und RLB-134
+liegt zur Freigabe in `arbeit/0063 Wortlaut Schatten und Liste.md` und ist noch nicht eingesetzt. Usertest: P-150 im Reiselogbuch.
 
 **APD-184 – Ausgewähltes liegt flach**
 
@@ -22,6 +23,23 @@ und 15.6 ist noch nicht freigegeben und deshalb nicht eingesetzt. Usertest: P-15
 - **`v5/design.css`:** Die rote Kapsel ‚Löschen‘ beim Wischen und die blaue Schaltfläche im Backup-Hinweis am iPhone wurden unter dem Finger weiß, dunkel grau. Jetzt bleiben sie rot bzw. blau.
 - **Prüfungen:** APD-185/T-1 über alle gefüllten Schaltflächen (`hig`). Gegenprobe `masse:farbe`.
 - AD-Bean: `swipeactions` (nur CSS)
+
+**APD-186 – Ein Schatten für alles** (Nutzer 22.12.2026, Muster `arbeit/APD-186 0063 Muster Schatten.md`)
+
+- **`v5/design.css`:** Das Licht kommt gerade von oben: oben kein Schatten, nur eine feine Linie, unten eine klare Kante. Alle Schatten haben dieselbe Form in drei Höhen: Schaltflächen, Kacheln und Felder,
+  darüber Menüs, Sprechblasen und gedrückte Schaltflächen, ganz oben Fenster. Blaue und rote Schaltflächen werfen denselben Schatten in ihrer Farbe.
+- **Ein Ort für alle Werte:** `--shadow-1` bis `--shadow-3`, `--shadow-accent`, `--shadow-danger` und `--shadow-line` ersetzen `--float`, `--table-shadow`, `--glow-accent`, `--glow-danger` und sechs feste Werte.
+- **AD-Bean `swipeactions`:** Schatten und gedrückte Kapsel werden nicht mehr abgeschnitten.
+- **Prüfungen:** APD-186/T-1 keine eigenen Schattenwerte in App, Vorlage und Katalog (`schnittstelle`, Gegenprobe `schnittstelle:ownShadow`); APD-186/T-2 kein Schatten nach oben (`hig`, Gegenprobe
+  `masse:schattenoben`); APD-186/T-3 Wischaktionen schneiden nichts ab.
+- AD-Bean: `swipeactions` (nur CSS), sonst Werte im gemeinsamen CSS
+
+**RLB-134 – Liste nur so breit wie die breiteste Zeile**
+
+- **`v5/design.css`:** Eine Liste ohne einzelne Kacheln (`.ilist`) ist nur so breit wie ihre breiteste Zeile, höchstens so breit wie der Inhalt. Ihre Linien sind links und rechts 16 px eingerückt wie in der
+  Tageskachel. Im Reiselogbuch ist das die Quartierliste, sonst Vorlage und Katalog.
+- **Prüfungen:** RLB-134/T-1 bis RLB-134/T-5 im Reiselogbuch (`ablauf-preis-km`).
+- AD-Bean: keine, weil nur Werte im gemeinsamen CSS.
 
 **APD-187 – Das Menü beginnt am Ende der festen Leiste** (dabei ein Fehler gefunden und behoben)
 

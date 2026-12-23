@@ -1,6 +1,6 @@
-# Wortlaut zu AppDesign 5.21.0 – zur Freigabe
+# Wortlaut zu AppDesign 5.21.0 – freigegeben
 
-Sitzung AppDesign 0063 · 23.12.2026 · **nicht eingesetzt**, Freigabe steht aus. Der Bau selbst ist fertig (Ja vom 23.12.2026, nichts veröffentlicht).
+Sitzung AppDesign 0063 · 23.12.2026 · **freigegeben und eingesetzt** (Nutzer 23.12.2026, im Chat: ‚Ja, alle fünf Punkte frei‘). Der Bau selbst ist fertig (Ja vom 23.12.2026, nichts veröffentlicht).
 
 | Stelle | Thema | Neuer Satz |
 |---|---|---|

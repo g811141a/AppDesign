@@ -312,6 +312,7 @@ export const GEGENPROBEN_MASSE = {
   // seit 5.21.0: Ausgewähltes leuchtet wie bis 5.20.0 (APD-184/T-1) · eine gefüllte Schaltfläche wird beim Berühren weiß (APD-185/T-1)
   flach: { zeichen: /R-3\.2 APD-184\/T-1 /, was: 'Ausgewähltes wirft Schatten (APD-184/T-1)' },
   farbe: { zeichen: /R-3\.6 APD-185\/T-1 /, was: 'gefüllte Schaltfläche wird beim Berühren weiß (APD-185/T-1)' },
+  schattenoben: { zeichen: /R-3\.2 APD-186\/T-2 /, was: 'Schatten reicht nach oben wie bis 5.20.0 (APD-186/T-2)' },
 };
 function gegenprobeMasse(fall) {
   const beob = fn => new MutationObserver(() => fn()).observe(document, { subtree: true, childList: true });
@@ -326,6 +327,7 @@ function gegenprobeMasse(fall) {
     menue: () => stil('.menu:not(.submenu) { width: 320px !important; }'),
     flach: () => stil('.side-row.current, .irow.current, button.on, button[aria-pressed="true"], .check.chip:has(input:checked) { box-shadow: 0 2px 4px rgba(0,0,0,.1), 0 5px 18px rgba(0,122,255,.5) !important; }'),
     farbe: () => stil('button.highlighted { background: #ffffff !important; }'),
+    schattenoben: () => stil(':root { --shadow-1: 0 3px 28px rgba(0,0,0,.16) !important; }'),
     infotext: () => stil('.menu .mi.has-sub { padding-top: 0 !important; padding-bottom: 0 !important; }'),
     untermenue: () => new MutationObserver(() => document.querySelectorAll('.menu.submenu').forEach(m => { const mi = m.querySelector('.mi');
       while (mi && m.querySelectorAll('.mi').length < 6) m.append(mi.cloneNode(true)); })).observe(document, { subtree: true, childList: true }),

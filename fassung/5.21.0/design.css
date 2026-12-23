@@ -43,10 +43,18 @@
   --mark: #ffe45c;
   --mark-cur: #ffc46b;
   --mark-cur-ink: inherit;
-  --float: 0 3px 28px rgba(0,0,0,.16);
-  --glow-accent: 0 2px 4px rgba(0,0,0,.10), 0 5px 18px rgba(0,122,255,.50);
-  --table-shadow: 0 1px 3px rgba(0,0,0,.12), 0 8px 24px rgba(0,0,0,.12);
-  --glow-danger: 0 2px 4px rgba(0,0,0,.12), 0 5px 14px rgba(215,0,21,.35);
+  /* seit 5.21.0 (APD-186, R-3.2): ein Schatten für alles – Licht gerade von oben: oben kein Schatten, nur eine feine Linie, unten eine klare Kante; gleiche Form, höher =
+     länger: 1 Schaltfläche, Kachel, Feld · 2 Menü, Sprechblase, gedrückt · 3 Fenster. Gefüllte Schaltflächen dieselbe Form in ihrer Farbe, ohne Linie (…-2 gedrückt).
+     Schattenwerte stehen nur hier, überall sonst var(--shadow-…), auch in den Apps (schnittstelle.mjs shadowValues). Bis 5.20.0 --float, --table-shadow, --glow-accent, --glow-danger */
+  --shadow-line: 0 0 0 .5px rgba(0,0,0,.10);
+  --shadow-1: var(--shadow-line), 0 2px 2px rgba(0,0,0,.10), 0 9px 16px -7px rgba(0,0,0,.30);
+  --shadow-2: var(--shadow-line), 0 3px 3px rgba(0,0,0,.08), 0 18px 28px -10px rgba(0,0,0,.34);
+  --shadow-3: var(--shadow-line), 0 5px 6px rgba(0,0,0,.08), 0 32px 48px -16px rgba(0,0,0,.42);
+  --shadow-accent: 0 2px 2px rgba(0,0,0,.10), 0 9px 16px -7px rgba(0,122,255,.60);
+  --shadow-accent-2: 0 3px 3px rgba(0,0,0,.08), 0 18px 28px -10px rgba(0,122,255,.60);
+  --shadow-danger: 0 2px 2px rgba(0,0,0,.10), 0 9px 16px -7px rgba(215,0,21,.60);
+  --shadow-danger-2: 0 3px 3px rgba(0,0,0,.08), 0 18px 28px -10px rgba(215,0,21,.60);
+  --shadow-push: -6px 0 24px rgba(0,0,0,.14);   /* Kante der Seite, die sich beim Seitenwechsel darüberschiebt (R-7.5) */
   --rim-color: rgba(255,255,255,.5);
   --side-w: 0px;
   --vv-top: 0px;
@@ -69,10 +77,14 @@
   --beruehrt: #3a3a3c; --gross-bg: rgba(44,44,46,.94); --heben: #636366;
   --glas-knopf: rgba(58,58,60,.75); --glas-karte: rgba(44,44,46,.75); --glas-licht: inset 0 1px 0 rgba(255,255,255,.08);   /* R-3.9: --btn bzw. Menüfarbe zu 75 % */
   --mark: #8a6d00; --mark-cur: #e08a1e; --mark-cur-ink: #000;
-  --float: 0 3px 28px rgba(0,0,0,.7);
-  --glow-accent: 0 2px 4px rgba(0,0,0,.5), 0 5px 18px rgba(10,132,255,.50);
-  --table-shadow: 0 0 0 .5px rgba(255,255,255,.12), 0 1px 3px rgba(0,0,0,.6), 0 8px 24px rgba(0,0,0,.6);
-  --glow-danger: 0 2px 4px rgba(0,0,0,.5), 0 5px 16px rgba(255,69,58,.35);
+  --shadow-line: 0 0 0 .5px rgba(255,255,255,.14);
+  --shadow-1: var(--shadow-line), 0 2px 2px rgba(0,0,0,.5), 0 9px 16px -7px rgba(0,0,0,.8);
+  --shadow-2: var(--shadow-line), 0 3px 3px rgba(0,0,0,.5), 0 18px 28px -10px rgba(0,0,0,.85);
+  --shadow-3: var(--shadow-line), 0 5px 6px rgba(0,0,0,.5), 0 32px 48px -16px rgba(0,0,0,.9);
+  --shadow-accent: 0 2px 2px rgba(0,0,0,.5), 0 9px 16px -7px rgba(10,132,255,.60);
+  --shadow-accent-2: 0 3px 3px rgba(0,0,0,.5), 0 18px 28px -10px rgba(10,132,255,.60);
+  --shadow-danger: 0 2px 2px rgba(0,0,0,.5), 0 9px 16px -7px rgba(215,0,21,.60);
+  --shadow-danger-2: 0 3px 3px rgba(0,0,0,.5), 0 18px 28px -10px rgba(215,0,21,.60);
   --rim-color: rgba(255,255,255,.4);
   color-scheme: dark;
 }
@@ -147,7 +159,7 @@ a { color: var(--accent); }
 button, input, textarea { font: inherit; color: inherit; }
 /* Schwebende Schaltfläche: fast weiße Fläche, weiße Lichtkante (Haarlinie), weicher Schatten, Kapselform */
 button {
-  border: .5px solid var(--btn-rim); background: var(--btn); border-radius: 22px; box-shadow: var(--float);
+  border: .5px solid var(--btn-rim); background: var(--btn); border-radius: 22px; box-shadow: var(--shadow-1);
   padding: 8px 14px; cursor: pointer; min-height: 44px; line-height: 1.2;
 }
 /* Seit 4.67.1 (P-117/F-2, R-3.6): langes Drücken auf eine Schaltfläche markiert keinen Text und zeigt weder Lupe noch Callout – wie bei Apple */
@@ -188,7 +200,7 @@ button.primary .ic.red { color: inherit; }
 .ad-searchfield-box { position: relative; display: inline-flex; align-items: center; flex: 0 1 200px; }
 .ad-searchfield-box > .ad-searchfield-icon { position: absolute; left: 12px; color: var(--muted); pointer-events: none; }
 .ad-searchfield-box .ad-searchfield-input { width: 100%; height: calc(44px * var(--fb)); border-radius: 999px; padding: 0 14px 0 calc(18px + 20px * var(--k)); font-size: max(16px, var(--tb-body));
-  background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--float); -webkit-appearance: none; appearance: none; }
+  background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--shadow-1); -webkit-appearance: none; appearance: none; }
 .ad-searchfield-box .ad-searchfield-input::-webkit-search-cancel-button { display: none; }
 /* Wie Apple: kein blauer Fokus-Rahmen – der Cursor zeigt, dass man tippen kann */
 .ad-searchfield-box .ad-searchfield-input:focus, .ad-searchfield-box .ad-searchfield-input:focus-visible { outline: none; }
@@ -219,8 +231,8 @@ input.ad-decimal-field[type=text] { width: calc(var(--ad-decimal-digits, 4) * 1c
   padding-right: 16px; font-variant-numeric: tabular-nums; }
 input.ad-decimal-field.ad-field-clearable[type=text] { padding-right: calc(16px + 20px * var(--k)); }
 /* Komponente Kapsel: mehrere Schaltflächen in einer schwebenden Kapsel */
-.grp { display: inline-flex; flex: none; height: calc(44px * var(--fb)); border-radius: 999px; background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--float); }
-.ad-searchfield-navigator { display: inline-flex; flex: none; height: calc(44px * var(--fb)); border-radius: 999px; background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--float); }   /* Treffer-Pfeile wie die Kapsel (15.5) */
+.grp { display: inline-flex; flex: none; height: calc(44px * var(--fb)); border-radius: 999px; background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--shadow-1); }
+.ad-searchfield-navigator { display: inline-flex; flex: none; height: calc(44px * var(--fb)); border-radius: 999px; background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--shadow-1); }   /* Treffer-Pfeile wie die Kapsel (15.5) */
 /* Alle Kapseln gleich gebaut: Schaltflächen genau so hoch wie der Innenraum (44 px minus Rand); die Markierung
    „gedrückt“ ist eine eigene Kapsel mit 3 px Luft und liegt damit immer innerhalb des Randes. */
 .grp button { background: none; border: none; box-shadow: none; width: calc(48px * var(--fb)); min-width: calc(48px * var(--fb)); padding: 0; border-radius: 999px;
@@ -243,9 +255,9 @@ button.on { background: var(--sel-bg); border-color: var(--accent); }
   inset: 50% auto auto 50%; width: calc(36px * var(--fb)); height: calc(36px * var(--fb)); transform: translate(-50%, -50%); }
 .round { width: calc(44px * var(--fb)); min-width: calc(44px * var(--fb)); height: calc(44px * var(--fb)); padding: 0; border-radius: 50%; flex: none; }
 /* Grün gefüllt = Hauptaktion; grün getönt mit Rand = eingeschaltet; rot gefüllt = Löschen (jeweils mit farbigem Schein) */
-button.primary { background: var(--accent-fill); color: var(--accent-ink); border: .5px solid var(--rim-color); box-shadow: var(--glow-accent); }
+button.primary { background: var(--accent-fill); color: var(--accent-ink); border: .5px solid var(--rim-color); box-shadow: var(--shadow-accent); --shadow-pressed: var(--shadow-accent-2); }
 button.link { border: none; background: none; box-shadow: none; color: var(--accent); padding: 6px 8px; }
-button.danger { background: var(--danger-fill); color: #fff; border: .5px solid var(--rim-color); box-shadow: var(--glow-danger); }
+button.danger { background: var(--danger-fill); color: #fff; border: .5px solid var(--rim-color); box-shadow: var(--shadow-danger); --shadow-pressed: var(--shadow-danger-2); }
 button.danger .ic.red { color: inherit; }
 /* Seit 4.9.0: zerstörende Aktion in einer Abfrage mit mehreren Wegen (rote Schrift, wie bei Apple) */
 button.danger-text { color: var(--danger); }
@@ -255,7 +267,7 @@ button[aria-pressed="true"] { background: var(--sel-bg); border: .5px solid var(
    offen ist (dazu .check.chip, #side .side-row.current und .irow.current); beim Berühren hebt es sich wie jede Schaltfläche (R-3.6) */
 button:is(.on, [aria-pressed="true"]), .ad-swipeactions-button.destructive.on { box-shadow: none; }
 input[type=text], input[type=search], input[type=date], input[type=number], textarea {
-  width: 100%; border: .5px solid var(--btn-rim); border-radius: 10px; background: var(--card); box-shadow: var(--float);
+  width: 100%; border: .5px solid var(--btn-rim); border-radius: 10px; background: var(--card); box-shadow: var(--shadow-1);
   padding: 10px 12px; min-height: 44px; font-size: max(16px, var(--t-body));   /* R-1.3: Feldtext mindestens 16 px (G5) */
 }
 input:disabled { opacity: .6; }
@@ -355,7 +367,7 @@ body.docked .rolle { padding-left: 16px; }
 body.docked { padding-left: calc(var(--side-w) + max(10px, var(--safe-left)) + 20px); }
 #side { position: fixed; z-index: 7; top: calc(var(--safe-top) + 10px); bottom: calc(var(--safe-bottom) + 4px); left: max(10px, var(--safe-left));
   width: max-content; min-width: 340px; max-width: max(420px, min(calc(420px * var(--f-body)), 40vw)); overflow: hidden;   /* B3 */
-  background: var(--bg); border: .5px solid var(--btn-rim); border-radius: 22px; box-shadow: var(--float);
+  background: var(--bg); border: .5px solid var(--btn-rim); border-radius: 22px; box-shadow: var(--shadow-1);
   display: flex; flex-direction: column; padding: 10px 12px 14px; }
 /* Seit 4.12.1 (R-2.1): Bei offener Tastatur verschiebt Safari den sichtbaren Bereich – die Seitenleiste wandert wie die
    Kopfzeile mit (--vv-top), sonst rückt sie auf dem Bildschirm nach oben. */
@@ -380,7 +392,7 @@ body.docked { padding-left: calc(var(--side-w) + max(10px, var(--safe-left)) + 2
 #side .side-foot > * { pointer-events: auto; }
 .side-head h2 { margin: 0 4px 0 0; flex: 1; font-size: var(--tb-title3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* L3 */
 #side .side-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: none; background: var(--card); border-radius: 22px;
-  box-shadow: var(--table-shadow); padding: calc(12px * var(--f-body)) 16px; margin-bottom: 10px; min-height: 60px;
+  box-shadow: var(--shadow-1); padding: calc(12px * var(--f-body)) 16px; margin-bottom: 10px; min-height: 60px;
   -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 #side .side-row .t { flex: 1; min-width: 0; }
 #side .side-row > .ic { color: var(--th-line); }
@@ -405,13 +417,13 @@ body.docked { padding-left: calc(var(--side-w) + max(10px, var(--safe-left)) + 2
 .bhint { margin-top: auto; padding: 16px 12px 0; font-size: var(--tb-footnote); color: var(--muted); display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center; }   /* R-3.10 (P-122/F-2): Hinweis-Kachel mittig */
 .bhint button { color: var(--ink); font-size: var(--tb-body); }
 #side .bhint { margin: 0; padding: 12px 16px; border-radius: 22px; background: var(--focus); color: var(--ink);
-  box-shadow: var(--float); }
+  box-shadow: var(--shadow-1); }
 
 /* Backup-Hinweis gelb getönt mit blau gefüllter Schaltfläche, damit man die Funktion sofort erkennt (iPad und iPhone) */
-#side .bhint button, .bbar .bnote button { background: var(--accent-fill); color: var(--accent-ink); border: .5px solid var(--rim-color); box-shadow: var(--glow-accent); }
+#side .bhint button, .bbar .bnote button { background: var(--accent-fill); color: var(--accent-ink); border: .5px solid var(--rim-color); box-shadow: var(--shadow-accent); --shadow-pressed: var(--shadow-accent-2); }
 /* Seit 4.34.0 (R-9.1, APD-74): die Backup-Kachel steht nur, solange heute noch kein Backup erstellt wurde – der weiße Zustand entfällt */
 .bbar .bnote.ok { background: var(--card); color: var(--muted); }
-.bbar .bnote.ok button { background: var(--btn); color: var(--ink); border-color: var(--btn-rim); box-shadow: var(--float); }
+.bbar .bnote.ok button { background: var(--btn); color: var(--ink); border-color: var(--btn-rim); box-shadow: var(--shadow-1); --shadow-pressed: var(--shadow-2); }
 /* Seit 4.4.0: Anzahl der Einträge klein und grau unter dem Titel (Seitenleiste und iPhone-Startliste) */
 .side-head .ttl { flex: 1; min-width: 0; overflow: hidden; }
 .side-head .ttl h2 { margin: 0; }
@@ -422,7 +434,7 @@ body.docked { padding-left: calc(var(--side-w) + max(10px, var(--safe-left)) + 2
 /* Komponente Menü: Karte mit Schatten wie die Schaltflächen, Icons vor dem Text; antippen daneben schließt */
 .layer { position: fixed; inset: 0; z-index: 29; }
 .menu { position: fixed; z-index: 30; width: min(max(340px, calc(340px * var(--f-body))), calc(100vw - 24px - var(--safe-left) - var(--safe-right)));   /* B1 */
-  background: var(--card); border-radius: 14px; border: .5px solid var(--btn-rim); box-shadow: var(--float); overflow: hidden; }
+  background: var(--card); border-radius: 14px; border: .5px solid var(--btn-rim); box-shadow: var(--shadow-2); overflow: hidden; }
 .menu .mi { display: flex; justify-content: flex-start; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 0 16px; font-size: var(--t-body); text-align: left;
   border: none; border-radius: 0; background: none; box-shadow: none; }
 /* Wie Apple (iOS 26): keine Linien zwischen einzelnen Punkten – nur die eingerückte Linie zwischen Gruppen */
@@ -453,7 +465,7 @@ html .menu .mi.has-sub { padding-top: 12px; padding-bottom: 12px; }
 .menu .line ~ .note:last-child { padding-bottom: 10px; }
 /* Komponente Sprechblase (Abfrage): an der angetippten Schaltfläche; rote Schaltfläche, darunter der Weg zurück */
 .pop { position: fixed; z-index: 30; width: min(max(320px, calc(320px * var(--f-body))), calc(100vw - 24px - var(--safe-left) - var(--safe-right)));   /* B2 */
-  background: var(--card); border-radius: 14px; border: .5px solid var(--btn-rim); box-shadow: var(--float); padding: 16px; text-align: center; }
+  background: var(--card); border-radius: 14px; border: .5px solid var(--btn-rim); box-shadow: var(--shadow-2); padding: 16px; text-align: center; }
 .pop p { margin: 0 0 14px; font-size: var(--t-subhead); color: var(--muted); }
 .pop .btns { display: flex; flex-direction: column; gap: 10px; }
 .pop .btns button { width: 100%; }
@@ -479,7 +491,7 @@ html.ts-ax .pop .btns, html.ts-ax .pop .tiles { flex-direction: column; }
   min-width: min(max(320px, calc(320px * var(--f-body))), calc(100vw - 24px - var(--safe-left) - var(--safe-right)));
   max-width: calc(100vw - 24px - var(--safe-left) - var(--safe-right)); padding: 10px 16px; text-align: center; white-space: normal;
   overflow-wrap: anywhere; color: var(--ink); background: var(--card); border-radius: 14px; border: .5px solid var(--btn-rim);
-  box-shadow: var(--float); pointer-events: none; -webkit-user-select: none; user-select: none; }
+  box-shadow: var(--shadow-2); pointer-events: none; -webkit-user-select: none; user-select: none; }
 .ad-expansiontooltip::before { content: ''; position: absolute; top: -7px; left: calc(var(--pfeil, 50%) - 7px); width: 14px; height: 14px;
   background: inherit; border-left: .5px solid var(--btn-rim); border-top: .5px solid var(--btn-rim); transform: rotate(45deg); border-top-left-radius: 3px; }
 :root.ad-appearance-dark .ad-expansiontooltip { background: #2c2c2e; }
@@ -495,7 +507,7 @@ html.ts-ax .pop .btns, html.ts-ax .pop .tiles { flex-direction: column; }
    Lage und Ebene nur mit :where – eine Schaltfläche mit eigener Lage (absolute, fixed) oder Ebene behält sie */
 :where(button.highlighted, button.highlight-fade):not(:is(.side-row, .irow, .mi, .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button)) { position: relative; z-index: 3; }
 button.highlighted:not(:is(.side-row, .irow, .mi, .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button)) { opacity: 1; transform: scale(var(--press-scale, 1.3));
-  box-shadow: 0 6px 20px rgba(0,0,0,.22), 0 0 0 .5px rgba(0,0,0,.08); transition: transform .25s cubic-bezier(.2,.9,.3,1.25), box-shadow .2s; }
+  box-shadow: var(--shadow-pressed, var(--shadow-2)); transition: transform .25s cubic-bezier(.2,.9,.3,1.25), box-shadow .2s; }
 button.highlighted:not(:is(.side-row, .irow, .mi, .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button, .primary, .danger, .ad-swipeactions-button.destructive, .bhint button, .bbar .bnote:not(.ok) button)) { background: var(--heben); }
 button.highlight-fade:not(:is(.side-row, .irow, .mi, .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button)) { transition: transform .2s, box-shadow .2s, background-color .2s, opacity .15s; }
 .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button.highlighted { opacity: .35; transition: none; }
@@ -505,14 +517,14 @@ button.highlight-fade:not(:is(.side-row, .irow, .mi, .ad-segmentedcontrol > .ad-
 @media (prefers-reduced-motion: reduce) { button.highlighted:not(:is(.side-row, .irow, .mi, .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button)) { transform: none; transition: box-shadow .2s; } }
 /* R-3.5 Anheben (seit 4.48.0, APD-105; seit 5.12.0 .lifted der AD-Bean longpress): ein Eintrag mit eigener Aktion für langes Drücken hebt sich ab 0,15 s an – wächst, Schatten;
    in der Kapsel (Smiley) wächst das Zeichen und wirft Schatten, damit nichts am Rand der Kapsel abgeschnitten wird */
-.lifted { position: relative; z-index: 2; transform: scale(1.03); box-shadow: 0 6px 18px rgba(0,0,0,.22) !important; opacity: 1 !important;
+.lifted { position: relative; z-index: 2; transform: scale(1.03); box-shadow: var(--shadow-2) !important; opacity: 1 !important;
   transition: transform .45s ease-out, box-shadow .45s; }
 /* Seit 4.48.1 (APD-106 Variante C, Muster arbeit/APD-106 Smiley Muster.html): in der Kapsel (Smiley) hebt sich das Zeichen auf einem hellen
    Kreis mit Schatten als eigene Ebene über die Leiste (.lift-layer, setzt die AD-Bean longpress) – die Kapsel schneidet nichts ab; der drop-shadow am Emoji war
    am Gerät nicht zu sehen (Messung 01.11.2026) */
 .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button.lifted { transform: none; box-shadow: none !important; filter: none; }
 .lift-layer { position: fixed; z-index: 60; pointer-events: none; display: grid; place-items: center; border-radius: 50%; background: #fff;
-  box-shadow: 0 8px 20px rgba(0,0,0,.25), 0 1px 3px rgba(0,0,0,.15), 0 0 0 .5px rgba(0,0,0,.06); transform: scale(1); opacity: 1;
+  box-shadow: var(--shadow-2); transform: scale(1); opacity: 1;
   transition: transform .35s cubic-bezier(.2,.9,.3,1.2), opacity .15s; -webkit-user-select: none; user-select: none; }
 .lift-layer.up { transform: scale(1.3); }
 .lift-layer.gone { opacity: 0; transform: scale(1); }
@@ -527,7 +539,7 @@ html, html * { -webkit-tap-highlight-color: transparent; }
 .ad-largecontentviewer { position: fixed; z-index: 50; box-sizing: border-box; min-width: min(180px, calc(100vw - 48px)); max-width: calc(100vw - 48px);
   max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); padding: .75em 1em .6em; border-radius: 22px; display: flex; flex-direction: column;
   align-items: center; gap: .35em; text-align: center; color: var(--ink); background: var(--gross-bg); -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px); box-shadow: 0 8px 40px rgba(0,0,0,.25); pointer-events: none; font-size: 1rem; font-weight: 600; line-height: 1.2;
+  backdrop-filter: blur(20px); box-shadow: var(--shadow-3); pointer-events: none; font-size: 1rem; font-weight: 600; line-height: 1.2;
   overflow-wrap: anywhere; -webkit-user-select: none; user-select: none; }
 .ad-largecontentviewer svg { flex: none; width: min(2.6em, 30vh); height: min(2.6em, 30vh); stroke-width: 1.6; color: var(--ink); }
 :is(.ad-navigationbar, .bbar, .dlg-head, .side-head, .ad-scrollview-buttons) button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
@@ -536,7 +548,7 @@ html, html * { -webkit-tap-highlight-color: transparent; }
 
 /* Seit 4.3.0: Nach oben / Ans Ende in einer senkrechten Kapsel */
 .ad-scrollview-buttons { position: fixed; right: max(16px, var(--safe-right)); bottom: calc(16px + max(var(--vv-bottom), var(--safe-bottom))); display: flex; flex-direction: column; z-index: 4;
-  border-radius: 22px; background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--float); }
+  border-radius: 22px; background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--shadow-1); }
 .ad-scrollview-buttons button { padding: 0; font-size: calc(20px * var(--fb)); background: none; border: none; box-shadow: none; }
 .ad-scrollview-buttons[hidden] { display: none; }
 /* Seit 4.30.0 (APD-37 B, R-3.2): nur die Pfeile, die etwas bewirken – die Kapsel steht unten fest und wird niedriger.
@@ -551,12 +563,12 @@ html.locked .ad-scrollview-buttons, html.locked .ad-scrollview-fastscroll { visi
   padding-right: 2px; box-sizing: border-box; pointer-events: auto; touch-action: none; transition: opacity .25s; outline: none;
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .ad-scrollview-fastscroll .ad-scrollview-handle > span { width: 34px; height: 48px; border-radius: 17px; display: grid; place-items: center; box-sizing: border-box;
-  background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--float); color: var(--accent); }
+  background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--shadow-1); color: var(--accent); }
 .ad-scrollview-fastscroll .ad-scrollview-handle .ad-scrollview-icon { width: 18px; height: 18px; }
 .ad-scrollview-fastscroll.idle .ad-scrollview-handle { opacity: 0; pointer-events: none; }
 .ad-scrollview-fastscroll .ad-scrollview-label { position: absolute; top: 0; right: 48px; max-width: calc(100vw - 72px - var(--safe-left) - var(--safe-right));
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--tb-subhead); font-weight: 600; line-height: 1.2; padding: 8px 12px;
-  border-radius: 18px; background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--float); color: var(--ink);
+  border-radius: 18px; background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--shadow-1); color: var(--ink);
   opacity: 0; transition: opacity .15s; pointer-events: none; }
 .ad-scrollview-fastscroll .ad-scrollview-label:empty { display: none; }
 .ad-scrollview-fastscroll.dragging .ad-scrollview-label { opacity: 1; }
@@ -569,7 +581,7 @@ html.wischt #app, html.wischt #app > .rolle, html.wischt #side:not(.page), html.
 html.nav-schiebt .nav-schleier { display: block; }
 html.nav-schiebt, html.nav-schiebt body { overflow: hidden; }
 html.nav-schiebt #side.page { z-index: 5; }
-html.nav-schiebt #app { z-index: 7; background: var(--bg); box-shadow: -6px 0 24px rgba(0,0,0,.14); will-change: transform, opacity; }
+html.nav-schiebt #app { z-index: 7; background: var(--bg); box-shadow: var(--shadow-push); will-change: transform, opacity; }
 html.nav-schiebt .ad-scrollview-buttons { z-index: 8; }
 html.nav-schiebt .ad-scrollview-fastscroll, html.nav-seite .ad-scrollview-fastscroll { display: none; }
 html.nav-seite #side { will-change: transform, opacity; }
@@ -590,7 +602,7 @@ dialog {
   border: none; border-radius: 18px; padding: 0;
   width: fit-content; min-width: min(max(480px, calc(480px * var(--f-body))), 90vw); max-width: 90vw;   /* B4 */
   max-height: var(--dlg-max, calc(100vh - 40px)); background: var(--dlg-bg); color: var(--ink);
-  box-shadow: 0 20px 60px rgba(0,0,0,.3);
+  box-shadow: var(--shadow-3);
 }
 dialog.wide { width: min(1100px, 100vw - 24px); max-width: none; }
 dialog::backdrop { background: rgba(0,0,0,.35); }
@@ -702,7 +714,7 @@ dialog input[type=text], dialog input[type=date], dialog textarea { background: 
 /* Komponente Auswahl-Kapsel: Smileys, Wetter, Reisemittel in einer Kapsel; bei knappem Platz wischbar */
 .emoji-row.strip { flex-wrap: nowrap; align-items: center; }
 .ad-segmentedcontrol { flex: 0 1 auto; min-width: 0; display: flex; height: max(44px, calc(44px * var(--f-body))); border-radius: 999px; overflow: hidden;
-  background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--float); }
+  background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--shadow-1); }
 .ad-segmentedcontrol > .ad-segmentedcontrol-scroll { display: flex; min-width: 0; height: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .ad-segmentedcontrol > .ad-segmentedcontrol-scroll::-webkit-scrollbar { display: none; }
 /* Schaltflächen füllen genau den Innenraum der Kapsel (44 px minus Rand), damit nichts abgeschnitten wird */
@@ -756,7 +768,7 @@ html.natsw .check.sw input[switch] { -webkit-appearance: auto; appearance: auto;
   accent-color: var(--sw-on); transition: none; }
 /* Komponente Options-Kapsel (Optionen beim Erfassen): wie eine Auswahl-Schaltfläche, eingeschaltet mit Häkchen */
 .check.chip { display: inline-flex; gap: 8px; min-height: max(44px, calc(44px * var(--f-body))); margin: 0; padding: calc(6px * var(--f-body)) 16px; border-radius: 22px; font-size: var(--t-subhead);
-  background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--float); -webkit-user-select: none; user-select: none; }
+  background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--shadow-1); -webkit-user-select: none; user-select: none; }
 .check.chip input { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
 .check.chip:has(input:checked) { background: var(--sel-bg); border-color: var(--accent); box-shadow: none; }
 .check.chip:has(input:checked)::before { content: ''; width: calc(16px * var(--f-subhead)); height: calc(16px * var(--f-subhead)); flex: none; background: var(--accent);
@@ -795,10 +807,12 @@ html.phone #bar .ad-searchfield { margin-top: 2px; }
 .ltitle { font-size: var(--t-large); font-weight: 700; line-height: 1.15; margin: 4px 0 2px; overflow-wrap: anywhere; }
 .lcount { color: var(--muted); font-size: var(--t-body); margin: 0 0 16px; }
 /* Komponente Liste (iPhone): weiße Karte mit runden Ecken, Zeilen mit eingerückter Haarlinie und › */
-.ilist { background: var(--card); border-radius: 22px; overflow: hidden; box-shadow: var(--table-shadow); }
+.ilist { background: var(--card); border-radius: 22px; overflow: hidden; box-shadow: var(--shadow-1); }
+/* seit 5.21.0 (RLB-134): nur so breit wie die breiteste Zeile, höchstens ganz breit; Linien links und rechts 16 px eingerückt wie in der Tageskachel */
+.ilist:not(.tiles) { width: fit-content; max-width: 100%; }
 .irow { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 60px; padding: calc(12px * var(--f-body)) 16px; position: relative; text-align: left;
   border: none; border-radius: 0; background: none; box-shadow: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-.irow + .irow::before { content: ''; position: absolute; top: 0; left: 16px; right: 0; border-top: .5px solid var(--line); }
+.irow + .irow::before { content: ''; position: absolute; top: 0; left: 16px; right: 16px; border-top: .5px solid var(--line); }
 .irow .t { flex: 1; min-width: 0; }
 .irow b { display: block; font-weight: 600; overflow-wrap: anywhere; }
 .irow small { display: block; color: var(--muted); font-size: var(--t-subhead); }
@@ -807,13 +821,13 @@ html.phone #bar .ad-searchfield { margin-top: 2px; }
 .irow a { text-decoration: none; }
 /* Seit 4.2.0: Liste als einzelne Kacheln (.ilist.tiles) – jeder Eintrag eine eigene Karte; der aktuelle blau gefüllt */
 .ilist.tiles { background: none; border-radius: 0; overflow: visible; box-shadow: none; }
-.tiles .irow { background: var(--card); border-radius: 22px; box-shadow: var(--table-shadow); margin-top: 10px; }
+.tiles .irow { background: var(--card); border-radius: 22px; box-shadow: var(--shadow-1); margin-top: 10px; }
 .tiles .irow:first-child { margin-top: 0; }
 .tiles .irow + .irow::before { display: none; }
 .irow.current { background: var(--accent-fill); color: var(--accent-ink); box-shadow: none; }
 .irow.current small, .irow.current > .ic { color: rgba(255,255,255,.85); }
 /* Komponente Kasten (iPhone): ein Eintrag als Karte; Zeilen mit grauer Bezeichnung links */
-.box { background: var(--card); border-radius: 22px; padding: calc(12px * var(--f-body)) 16px; margin-top: 10px; box-shadow: var(--table-shadow); }
+.box { background: var(--card); border-radius: 22px; padding: calc(12px * var(--f-body)) 16px; margin-top: 10px; box-shadow: var(--shadow-1); }
 .box .kv { display: flex; gap: 10px; padding: calc(7px * var(--f-body)) 0; }
 .box .h + .kv { margin-top: calc(8px * var(--f-body)); }
 /* Seit 4.2.0: Felder im Kasten durch dünne Linien getrennt (wie die Trennlinie im Menü) – waagrecht zwischen
@@ -838,7 +852,7 @@ html.phone #bar .ad-searchfield { margin-top: 2px; }
 .bbar .searchbox { flex: 1 1 auto; }
 /* Seit 4.2.0: fester Hinweis unten (z. B. Backup) als Karte in der unteren Leiste */
 .bbar .bnote { flex: 1; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border-radius: 22px;
-  background: var(--focus); box-shadow: var(--float); font-size: var(--tb-footnote); color: var(--ink); }
+  background: var(--focus); box-shadow: var(--shadow-1); font-size: var(--tb-footnote); color: var(--ink); }
 .bbar .bnote > div { flex: 1 1 160px; }
 .bbar .bnote button { font-size: var(--tb-body); }
 /* R-4.6 (seit 5.0.0, APD-151): das Fenster steht auf iPad und iPhone in der Mitte, so hoch wie sein Inhalt, Maße wie dialog oben (R-4.8, Ecken
@@ -887,7 +901,7 @@ html.phone .step-head .head-checks { order: 3; margin-left: 0; justify-content: 
 .ad-pathmonitor-line:first-child { margin-top: 0; }
 .ad-pathmonitor-toast { position: fixed; z-index: 40; inset: auto auto calc(max(var(--vv-bottom), var(--safe-bottom)) + var(--toast-lift, 0px) + 28px) var(--toast-x, 50%);
   transform: translateX(-50%); margin: 0; border: 0; display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 22px;
-  background: var(--card); color: var(--ink); font-size: var(--tb-subhead); box-shadow: var(--float); width: max-content; max-width: min(calc(420px * var(--fb)), var(--toast-w, calc(100vw - 32px)));
+  background: var(--card); color: var(--ink); font-size: var(--tb-subhead); box-shadow: var(--shadow-1); width: max-content; max-width: min(calc(420px * var(--fb)), var(--toast-w, calc(100vw - 32px)));
   overflow: visible; -webkit-user-select: none; user-select: none; }
 .ad-pathmonitor-toast b { display: block; font-weight: 400; }
 .ad-pathmonitor-toast small { display: block; color: var(--muted); font-size: var(--tb-footnote); }
@@ -938,19 +952,20 @@ dialog.gleitet.runter { transition: top .25s ease-in-out; }
    Lichtkante (--btn-rim, mit ‚Kontrast erhöhen‘ kräftiger) und Schatten wie R-3.2. Leisten, Fenster, Sprechblasen und alle übrigen Schaltflächen bleiben
    deckend. ‚Transparenz reduzieren‘ des Geräts und die Ausgabe: deckend wie bisher. Am Ende, damit es die Farben der Bauteile übersteuert. */
 .ad-scrollview-buttons, .menu, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"], .on) {
-  -webkit-backdrop-filter: var(--glas-filter); backdrop-filter: var(--glas-filter); box-shadow: var(--float), var(--glas-licht); }
+  -webkit-backdrop-filter: var(--glas-filter); backdrop-filter: var(--glas-filter); box-shadow: var(--shadow-1), var(--glas-licht); }
+.menu { box-shadow: var(--shadow-2), var(--glas-licht); }
 .ad-scrollview-buttons, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"], .on) { background: var(--glas-knopf); }
 .menu, :root.ad-appearance-dark .menu { background: var(--glas-karte); }
 @media (prefers-reduced-transparency: reduce) {
-  .ad-scrollview-buttons, .menu, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"], .on) { -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--float); }
+  .ad-scrollview-buttons, .menu, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"], .on) { -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--shadow-1); }
   .ad-scrollview-buttons, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"], .on) { background: var(--btn); }
-  .menu { background: var(--card); }
+  .menu { background: var(--card); box-shadow: var(--shadow-2); }
   :root.ad-appearance-dark .menu { background: #2c2c2e; }
 }
 /* Seit 4.54.0 (APD-120): Schalter ‚Glas‘ aus (seit 5.13.0 html.ad-appearance-reduced-transparency, setzt die AD-Bean appearance; bis 5.12.1 ohne-glas) – deckend wie ‚Transparenz reduzieren‘ */
-:root.ad-appearance-reduced-transparency :is(.ad-scrollview-buttons, .menu, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"], .on)) { -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--float); }
+:root.ad-appearance-reduced-transparency :is(.ad-scrollview-buttons, .menu, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"], .on)) { -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--shadow-1); }
 :root.ad-appearance-reduced-transparency :is(.ad-scrollview-buttons, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"], .on)) { background: var(--btn); }
-:root.ad-appearance-reduced-transparency .menu { background: var(--card); }
+:root.ad-appearance-reduced-transparency .menu { background: var(--card); box-shadow: var(--shadow-2); }
 :root.ad-appearance-reduced-transparency.ad-appearance-dark .menu { background: #2c2c2e; }
 @media print { .ad-scrollview-buttons, .menu, .bbar .searchbox input[type=search], .bbar > button, .zu-geist { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } .zu-geist { display: none !important; } }
 /* R-4.13 (seit 4.53.0, APD-38/T-16): Abbild eines schließenden Menüs bzw. einer Sprechblase – schrumpft zur Schaltfläche, nicht bedienbar (Stile setzt ui.js) */
@@ -963,10 +978,11 @@ dialog.gleitet.runter { transition: top .25s ease-in-out; }
 .ad-swipeactions { touch-action: pan-y pinch-zoom; }
 .ad-swipeactions-host { position: relative; }
 .ad-swipeactions-row { position: relative; z-index: 1; }
-.ad-swipeactions-actions { position: absolute; z-index: 0; overflow: hidden; pointer-events: none; }
+/* seit 5.21.0 (APD-186): schneidet erst 64 px außerhalb ab – der Schatten der gedrückten Kapsel reicht bis 54 px unter sie (36 px, 1,3-fach vergrößert) */
+.ad-swipeactions-actions { position: absolute; z-index: 0; clip-path: inset(-64px); pointer-events: none; }
 .ad-swipeactions-action { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 2px; transform-origin: 50% calc(22px * var(--fb)); }
 .ad-swipeactions-button { pointer-events: auto; --k: var(--fb); display: grid; place-items: center; width: calc(66px * var(--fb)); min-width: calc(66px * var(--fb)); height: calc(44px * var(--fb));
-  min-height: calc(44px * var(--fb)); padding: 0; border-radius: 999px; background: var(--btn); color: var(--ink); border: .5px solid var(--btn-rim); box-shadow: var(--float); touch-action: manipulation; }
-.ad-swipeactions-button.destructive { background: var(--danger-fill); color: #fff; border-color: var(--rim-color); box-shadow: var(--glow-danger); }
+  min-height: calc(44px * var(--fb)); padding: 0; border-radius: 999px; background: var(--btn); color: var(--ink); border: .5px solid var(--btn-rim); box-shadow: var(--shadow-1); touch-action: manipulation; }
+.ad-swipeactions-button.destructive { background: var(--danger-fill); color: #fff; border-color: var(--rim-color); box-shadow: var(--shadow-danger); --shadow-pressed: var(--shadow-danger-2); }
 .ad-swipeactions-title { font-size: var(--t-caption2); line-height: 1.2; color: var(--muted); white-space: nowrap; text-align: center; }
 .ad-swipeactions-title.wrap { white-space: normal; overflow-wrap: anywhere; }

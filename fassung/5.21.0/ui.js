@@ -4905,7 +4905,7 @@ function scrollBy(c, d) {
   c.scrollTop += d;
 }
 // seit 4.32.2 (APD-73, P-69/3 quer): wie weit Fokus-Umrandung und Schatten des Felds über seine Oberkante reichen (berechneter Stil) –
-// so viel Abstand hält es zum oberen Rand seines Bereichs, sonst schneidet der Rollbereich sie ab (Reiselogbuch: Schatten 25 px)
+// so viel Abstand hält es zum oberen Rand seines Bereichs, sonst schneidet der Rollbereich sie ab (bis 5.20.0 Schatten 25 px, seit 5.21.0 nach oben nur die feine Linie)
 function fokusRand(f) {
   const c = getComputedStyle(f);
   let n = c.outlineStyle !== 'none' ? (parseFloat(c.outlineWidth) || 0) + (parseFloat(c.outlineOffset) || 0) : 0;

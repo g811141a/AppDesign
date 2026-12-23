@@ -47,6 +47,8 @@
 //   APD-136/Y-39 (seit 5.20.0, APD-136 Paket 3, AD-Bean scrollview) scrollView, openAt, keepPlace, fabTop und fabEnd stehen in keiner Schnittstelle, App, Vorlage, Prüfdatei
 //       und Katalogdatei mehr (BEAN_UMBAU); App, Vorlage und Katalog haben kein eigenes Markup der Kapsel (capsuleOnlyBean); die Klassen .fab, .schnell, .griff
 //       und .blase heißen .ad-scrollview-… (ALTE_KLASSEN); Gegenprobe oldCapsule
+//   APD-186/T-1 (seit 5.21.0, R-3.2) Schattenwerte stehen nur in design.css bei --shadow-…: überall sonst (design.css, App, Vorlage, Katalog) nur var(--shadow-…), none, ein
+//       Rahmen nach innen (inset) oder das Loch im Grau (200vmax); --float, --table-shadow, --glow-accent und --glow-danger gibt es nicht mehr (shadowValues); Gegenprobe ownShadow
 // Gegenproben (PRUEF_GEGENPROBE=schnittstelle:<fall>, lauf.mjs --gegenprobe schnittstelle): global (window.setHtml bleibt global, APD-145/T-1),
 // fehlt (setHtml fehlt in AD, APD-145/T-2), ohneAD (ein Aufruf setHtml( ohne AD. in der App, APD-145/T-3), englisch (ein deutscher Name in der Liste,
 // APD-145/T-6), markCss (seit 5.6.0: mark { … } im Stil der App, APD-142/Q-11), scrollanchor (seit 5.10.0: eine Zeile des alten Blocks – sideTurning – in der
@@ -106,6 +108,7 @@ export const GEGENPROBEN_SCHNITTSTELLE = {
   oldField: { zeichen: /R-1\.14 APD-136\/Y-29 index\.html Z\. \d+: AD\.setFieldError gibt es seit 5\.18\.0 nicht mehr/, was: 'ein Aufruf AD.setFieldError in der App (APD-136/Y-29)' },   // seit 5.18.0
   oldCapsule: { zeichen: /R-1\.13 APD-136\/Y-39 index\.html: id="toTop"/, was: 'das Markup der Kapsel in der App (APD-136/Y-39)' },   // seit 5.20.0
   dataTheme: { zeichen: /R-1\.14 APD-135\/T-45 index\.html Z\. \d+: data-theme/, was: 'eine Regel :root[data-theme="dark"] im Stil der App (APD-135/T-45)' },   // seit 5.13.0
+  ownShadow: { zeichen: /R-3\.2 APD-186\/T-1 index\.html Z\. \d+: eigener Schatten/, was: 'ein eigener Schattenwert im Stil der App (APD-186/T-1)' },   // seit 5.21.0
   // APD-136/Y-9: ein alter Weg kommt in die Vorlage bzw. in eine Katalogdatei zurück
   oldWayTemplate: { zeichen: /R-1\.13 APD-136\/Y-1 vorlage\/index\.html Z\. \d+: .*openMenu/, was: 'ein Aufruf AD.openMenu in der Vorlage (APD-136/Y-1)' },
   oldWayBack: { zeichen: /R-1\.13 APD-136\/Y-16 ui\.js: ‚openMenu‘/, was: 'openMenu kommt in ui.js zurück (APD-136/Y-16)' },   // seit 5.18.0
@@ -333,6 +336,20 @@ export function keineLeistenhoehe(name, src) {
   const code = src.replace(/<!--[\s\S]*?-->/g, leer).replace(/\/\*[\s\S]*?\*\//g, leer).replace(/(^|[^:'"`\\])\/\/[^\n]*/g, (m, a) => a + leer(m.slice(a.length)));
   return code.split('\n').flatMap((z, i) => (z.match(/--(?:bar|pnav)-h\b/g) || []).map(v => `R-1.14 APD-149/S-51 ${name} Z. ${i + 1}: ${v} – seit 5.18.0 überflüssig (AD-Bean navigationbar)`));
 }
+// APD-186/T-1 (seit 5.21.0, R-3.2): ein Schatten für alles – Werte nur bei --shadow-… in design.css
+export const SHADOW_NAMES_OLD = ['--float', '--table-shadow', '--glow-accent', '--glow-danger'];
+export function shadowValues(name, src) {
+  const leer = m => m.replace(/[^\n]/g, ' '), out = [], tokens = name === 'design.css';
+  const code = src.replace(/<!--[\s\S]*?-->/g, leer).replace(/\/\*[\s\S]*?\*\//g, leer).replace(/(^|[^:'"`\\])\/\/[^\n]*/g, (m, a) => a + leer(m.slice(a.length)));
+  const zeile = i => code.slice(0, i).split('\n').length;
+  for (const alt of SHADOW_NAMES_OLD) for (const m of code.matchAll(new RegExp(`${alt}(?![\\w-])`, 'g'))) out.push(`R-3.2 APD-186/T-1 ${name} Z. ${zeile(m.index)}: ${alt} gibt es seit 5.21.0 nicht mehr – var(--shadow-…)`);
+  if (!tokens) for (const m of code.matchAll(/--shadow-[\w-]+\s*:/g)) out.push(`R-3.2 APD-186/T-1 ${name} Z. ${zeile(m.index)}: ${m[0]} steht nur in design.css`);
+  const erlaubt = /^(var\(--(shadow-[\w-]+(, *var\(--shadow-[\w-]+\))?|glas-licht)\)|none|inset .*|0 0 0 200vmax .*)$/;
+  for (const m of code.matchAll(/box-shadow\s*:\s*([^;}"'`]+)/g)) for (const t of m[1].replace(/\s*!important\s*$/, '').split(/,(?![^(]*(?:\([^()]*\)[^()]*)*\))/).map(x => x.trim()))
+    if (!erlaubt.test(t)) out.push(`R-3.2 APD-186/T-1 ${name} Z. ${zeile(m.index)}: eigener Schatten ‚${t.slice(0, 60)}‘ – nur var(--shadow-…) aus design.css`);
+  for (const m of code.matchAll(/drop-shadow\(|text-shadow\s*:|\.boxShadow\s*=(?!=)/g)) out.push(`R-3.2 APD-186/T-1 ${name} Z. ${zeile(m.index)}: eigener Schatten ‚${m[0]}‘ – nur var(--shadow-…) aus design.css`);
+  return out;
+}
 // APD-135/T-44 (seit 5.13.0): von AD-Beans abgelöste Namen der Schnittstelle – Bean → alte Namen
 export const BEAN_UMBAU = { appearance: ['appearanceMenuItem', 'applyTheme'], segmentedcontrol: ['capHtml', 'scrollRowHtml', 'mountCap'], navigationbar: ['updateBar'],
   field: ['FX_SVG', 'autoGrow', 'focusFirstInvalid', 'setFieldError'],   // seit 5.18.0 (APD-136/Y-29)
@@ -457,6 +474,7 @@ export async function checkSchnittstelle(appDir, {
   fehler.push(...alteKlassen('ui.js', uiSrc), ...alteKlassen('design.css', lies(path.join(path.dirname(ui), 'design.css'))));   // APD-135/T-14 (seit 5.12.1)
   fehler.push(...keinDataTheme('ui.js', uiSrc), ...keinDataTheme('design.css', lies(path.join(path.dirname(ui), 'design.css'))));   // APD-135/T-45 (seit 5.13.0)
   fehler.push(...keineLeistenhoehe('ui.js', uiSrc), ...keineLeistenhoehe('design.css', lies(path.join(path.dirname(ui), 'design.css'))));   // APD-149/S-51 (seit 5.18.0)
+  fehler.push(...shadowValues('ui.js', uiSrc), ...shadowValues('design.css', lies(path.join(path.dirname(ui), 'design.css'))));   // APD-186/T-1 (seit 5.21.0)
   // APD-145/T-6: Namen englisch
   for (const n of alle) {
     const teile = n.replace(/([a-zäöüß])([A-ZÄÖÜ])/g, '$1 $2').toLowerCase().split(/[\s_]+/);
@@ -487,12 +505,13 @@ export async function checkSchnittstelle(appDir, {
   if (gp === 'backup') htmlSrc = htmlSrc.replace(/<\/script>(?![\s\S]*<\/script>)/, "const SYNC_STAMPS = ['dayAt'];\n</script>");
   if (gp === 'alteKlasse') htmlSrc = htmlSrc.replace('</style>', '  .tippziel { -webkit-user-select: none; }\n</style>');   // seit 5.12.1 (APD-135/T-14)
   if (gp === 'dataTheme') htmlSrc = htmlSrc.replace('</style>', '  :root[data-theme="dark"] #app { color: #fff; }\n</style>');   // seit 5.13.0 (APD-135/T-45)
+  if (gp === 'ownShadow') htmlSrc = htmlSrc.replace('</style>', '  .meta { box-shadow: 0 3px 28px rgba(0,0,0,.16); }\n</style>');   // seit 5.21.0 (APD-186/T-1)
   const seite = (src, name, tc, erlaubt = app) => {
     const teile = seitenCode(src), eigene = new Set(teile.flatMap(t => deklarationen(t.code).map(d => d.name)));
     return [...nutzer(name, teile, { erlaubt, uiN, eigene, nurPruef, tc, app: true }), ...alteImText(name, src)];
   };
   fehler.push(...seite(htmlSrc, path.basename(html), 'APD-145/T-3'), ...sucheNurBean(path.basename(html), htmlSrc), ...formatNurBean(path.basename(html), htmlSrc), ...scrollanchorNurBean(path.basename(html), htmlSrc),
-    ...backupNurBean(path.basename(html), htmlSrc), ...alteKlassen(path.basename(html), htmlSrc), ...keinDataTheme(path.basename(html), htmlSrc), ...keineLeistenhoehe(path.basename(html), htmlSrc), ...columnsOnlyBean(path.basename(html), htmlSrc), ...capsuleOnlyBean(path.basename(html), htmlSrc));
+    ...backupNurBean(path.basename(html), htmlSrc), ...alteKlassen(path.basename(html), htmlSrc), ...keinDataTheme(path.basename(html), htmlSrc), ...keineLeistenhoehe(path.basename(html), htmlSrc), ...columnsOnlyBean(path.basename(html), htmlSrc), ...capsuleOnlyBean(path.basename(html), htmlSrc), ...shadowValues(path.basename(html), htmlSrc));
   // seit 5.5.0 (APD-142/S-7): sw.js nutzt nur AD.createServiceWorker – die AD-Bean serviceworker aus serviceworker.js derselben Fassung (im Service Worker gibt es ui.js nicht)
   const swSrc = lies(sw), swBean = lies(path.join(basis, 'serviceworker.js'));
   if (swSrc) fehler.push(...nutzer('sw.js', [{ code: swSrc, start: 0 }], { erlaubt: SW_NAMEN, uiN, eigene: new Set(deklarationen(swSrc).map(d => d.name)), tc: 'APD-142/S-7', app: true,
@@ -504,7 +523,7 @@ export async function checkSchnittstelle(appDir, {
     if (gp === 'oldWayTemplate') v = v.replace(/<\/script>(?![\s\S]*<\/script>)/, 'AD.openMenu(document.body, []);\n</script>');   // APD-136/Y-9
     fehler.push(...onlyPresentation('vorlage/index.html', seitenCode(v), { names: OLD_WAYS_TEMPLATE, tc: 'APD-136/Y-1' }));
     fehler.push(...seite(v, 'vorlage/index.html', 'APD-145/T-4'), ...sucheNurBean('vorlage/index.html', v), ...formatNurBean('vorlage/index.html', v), ...scrollanchorNurBean('vorlage/index.html', v),
-      ...backupNurBean('vorlage/index.html', v), ...alteKlassen('vorlage/index.html', v), ...keinDataTheme('vorlage/index.html', v), ...keineLeistenhoehe('vorlage/index.html', v), ...columnsOnlyBean('vorlage/index.html', v), ...capsuleOnlyBean('vorlage/index.html', v));
+      ...backupNurBean('vorlage/index.html', v), ...alteKlassen('vorlage/index.html', v), ...keinDataTheme('vorlage/index.html', v), ...keineLeistenhoehe('vorlage/index.html', v), ...columnsOnlyBean('vorlage/index.html', v), ...capsuleOnlyBean('vorlage/index.html', v), ...shadowValues('vorlage/index.html', v));
     // Gegenprobe (APD-135/E-1): dieselbe Prüfung muss einen inneren Namen in der Vorlage finden
     const kopie = v.replace(/(<script(?![^>]*\bsrc=)[^>]*>)/, '$1pageStorage();');
     if (!seite(kopie, 'Kopie', 'APD-145/T-4').some(f => /^R-1\.14 APD-145\/T-4 Kopie Z\. \d+: ‚pageStorage‘ ohne AD\./.test(f)))
@@ -517,8 +536,8 @@ export async function checkSchnittstelle(appDir, {
     fehler.push(...columnsOnlyBean('katalog/index.html', idx), ...capsuleOnlyBean('katalog/index.html', idx), ...onlyPresentation('katalog/index.html', seitenCode(idx), { tc: 'APD-136/Y-2' }), ...scrollanchorNurBean('katalog/index.html', idx), ...js.flatMap(({ f, code }) => onlyPresentation(`katalog/${f}`, [{ code, start: 0 }], { tc: 'APD-136/Y-2' })));
     const eigene = new Set([...seitenCode(idx), ...js].flatMap(t => deklarationen(t.code).map(d => d.name)));
     // der Katalog führt die Beans vor – auch ihre Exemplare aus dem Teil pruefungen (AD.alert)
-    fehler.push(...nutzer('katalog/index.html', seitenCode(idx), { erlaubt: alle, uiN, eigene, tc: 'APD-145/T-4', app: true }), ...alteImText('katalog/index.html', idx), ...alteKlassen('katalog/index.html', idx), ...keinDataTheme('katalog/index.html', idx), ...keineLeistenhoehe('katalog/index.html', idx));
-    for (const { f, code } of js) fehler.push(...nutzer(`katalog/${f}`, [{ code, start: 0 }], { erlaubt: alle, uiN, eigene, tc: 'APD-145/T-4', app: true }), ...alteImText(`katalog/${f}`, code), ...alteKlassen(`katalog/${f}`, code), ...keinDataTheme(`katalog/${f}`, code), ...keineLeistenhoehe(`katalog/${f}`, code));
+    fehler.push(...nutzer('katalog/index.html', seitenCode(idx), { erlaubt: alle, uiN, eigene, tc: 'APD-145/T-4', app: true }), ...alteImText('katalog/index.html', idx), ...alteKlassen('katalog/index.html', idx), ...keinDataTheme('katalog/index.html', idx), ...keineLeistenhoehe('katalog/index.html', idx), ...shadowValues('katalog/index.html', idx));
+    for (const { f, code } of js) fehler.push(...nutzer(`katalog/${f}`, [{ code, start: 0 }], { erlaubt: alle, uiN, eigene, tc: 'APD-145/T-4', app: true }), ...alteImText(`katalog/${f}`, code), ...alteKlassen(`katalog/${f}`, code), ...keinDataTheme(`katalog/${f}`, code), ...keineLeistenhoehe(`katalog/${f}`, code), ...shadowValues(`katalog/${f}`, code));
     // Entwurf (Designrichtlinie 14, APD-149/J-1): Code, der nach ui.js wandert – nur ohne alte Namen
     const ent = path.join(katalog, 'entwurf');
     if (fs.existsSync(ent)) for (const f of fs.readdirSync(ent).filter(f => f.endsWith('.js'))) fehler.push(...alteImText(`katalog/entwurf/${f}`, fs.readFileSync(path.join(ent, f), 'utf8')));

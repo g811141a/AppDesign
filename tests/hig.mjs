@@ -727,6 +727,15 @@ export function measurePage([skip, sources, frameCheck]) {
   const gewaehlt = 'button.on, button[aria-pressed="true"]:not(.mic), .check.chip:has(input:checked), .side-row.current, .irow.current';
   const aussen = e => cs(e).boxShadow.replace(/\([^)]*\)/g, '').split(',').some(s => s.trim() !== 'none' && !/inset/.test(s));
   document.querySelectorAll(gewaehlt).forEach(e => { if (vis(e) && !e.matches('.highlighted, .highlight-fade') && aussen(e)) R('R-3.2', `APD-184/T-1 Ausgewähltes liegt nicht flach (wirft Schatten): ‚${label(e)}‘`); });
+  // APD-186/T-2 (seit 5.21.0, R-3.2): Licht gerade von oben – nach oben reicht höchstens die feine Linie (0,5 px), nach links und rechts gleich weit (Ausnahme: die Kante der Seite beim
+  // Seitenwechsel). APD-186/T-3: der Kasten der Wischaktionen schneidet Schatten und gedrückte Kapsel nicht ab. Gegenprobe: lauf.mjs --gegenprobe masse, Fall schattenoben.
+  document.querySelectorAll('button, input, textarea, .grp, .menu, .pop, dialog[open], #side, .side-row, .irow, .ilist, .box, .table-wrap, .bhint, .bnote, .check.chip, .ad-segmentedcontrol, .ad-searchfield-navigator, .ad-scrollview-buttons, .ad-pathmonitor-toast, .ad-expansiontooltip, .ad-largecontentviewer, .lift-layer').forEach(e => {
+    const b = cs(e).boxShadow; if (b === 'none' || !e.getClientRects().length) return;
+    for (const s of b.replace(/\([^)]*\)/g, '').split(',')) { if (/inset/.test(s)) continue;
+      const [x = 0, y = 0, weich = 0, weit = 0] = (s.match(/-?[\d.]+px/g) || []).map(parseFloat);
+      if (weich + weit - y > 1 || x) { R('R-3.2', `APD-186/T-2 Schatten nicht gerade von oben (${s.trim()}): ‚${label(e) || e.className || e.id}‘`); break; } }
+  });
+  document.querySelectorAll('.ad-swipeactions-actions').forEach(e => { if (cs(e).overflow !== 'visible' || !/^inset\(-(5[4-9]|[6-9]\d)px\)$/.test(cs(e).clipPath)) R('R-7.8', `APD-186/T-3 Wischaktionen schneiden Schatten bzw. gedrückte Kapsel ab (${cs(e).overflow}, ${cs(e).clipPath})`); });
   document.querySelectorAll('button, .ad-searchfield-input').forEach(e => {
     if (e.matches(gewaehlt)) return;
     if (!vis(e) || !onTop(e) || e.closest('.grp, .ad-searchfield-navigator, .ad-segmentedcontrol, .menu, .pop .btns, #side .side-row, .irow, .ad-scrollview-buttons, .ad-searchfield-status, .chips') || e.matches('.link, .mi, .side-row, .irow, .ad-searchfield-clear, .ad-field-clear, .fazit-box, [data-day], .leer-knopf')) return;
