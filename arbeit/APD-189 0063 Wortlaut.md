@@ -1,6 +1,6 @@
-# Wortlaut zu APD-189 (Suche) – zur Freigabe
+# Wortlaut zu APD-189 (Suche) – freigegeben
 
-Sitzung AppDesign 0063 · 23.12.2026 · **nicht eingesetzt**, Freigabe steht aus. Der Bau ist freigegeben und in 5.22.0 fertig, nichts veröffentlicht. Am Verhalten ändert sich nichts.
+Sitzung AppDesign 0063 · 23.12.2026 · **freigegeben und eingesetzt in 5.23.0** (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja, alle zwölf Regeltexte so einsetzen‘). Der Bau ist freigegeben und in 5.22.0 fertig, nichts veröffentlicht. Am Verhalten ändert sich nichts.
 
 | Nr. | Stelle | Bisher | Neu |
 |---|---|---|---|

@@ -7,8 +7,8 @@ allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
 AppDesign 5.23.0 · Designrichtlinie allgemein 5.23.0 · Zusammenarbeit allgemein 3.30.0 · Reiselogbuch 3.80.0 (Fassung 5.23.0)
 
-Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja, alle fünf Punkte frei‘). Der Wortlaut dazu liegt zur Freigabe in
-`arbeit/APD-139 0063 Wortlaut.md` und ist noch nicht eingesetzt.
+Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja, alle fünf Punkte frei‘). Der Wortlaut dazu
+(`arbeit/APD-139 0063 Wortlaut.md`) und zu APD-189 (`arbeit/APD-189 0063 Wortlaut.md`) ist freigegeben und eingesetzt (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja, alle zwölf Regeltexte so einsetzen‘).
 
 **APD-139 – Geführte Erfassung** (Muster `arbeit/APD-139 0063 Muster geführte Erfassung.html`, Testfall-Liste und Apple-Abgleich `arbeit/APD-139 0061 Entscheidungsvorlage.md`)
 
@@ -26,8 +26,8 @@ Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung
 
 AppDesign 5.22.0 · Designrichtlinie allgemein 5.22.0 · Zusammenarbeit allgemein 3.30.0 · Reiselogbuch 3.79.0 (Fassung 5.22.0)
 
-Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja, alle fünf Punkte frei‘). Der Wortlaut zu 15.2 und R-2.3 liegt zur Freigabe in
-`arbeit/APD-189 0063 Wortlaut.md` und ist noch nicht eingesetzt.
+Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja, alle fünf Punkte frei‘). Der Wortlaut zu 15.2 und R-2.3
+(`arbeit/APD-189 0063 Wortlaut.md`) ist freigegeben und mit 5.23.0 eingesetzt.
 
 **APD-189 – Suche ganz in der AD-Bean `searchfield`** (Entwurf `arbeit/APD-189 0063 Entwurf searchfield.md`)
 
@@ -45,7 +45,7 @@ AppDesign 5.21.0 · Designrichtlinie allgemein 5.21.0 · Zusammenarbeit allgemei
 
 Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚heute Nacht alle fünf bauen, nichts veröffentlichen‘). Der Wortlaut zu
 APD-184, APD-185 und APD-187 und der Bau von APD-186 und RLB-134 sind freigegeben (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja, alle fünf Punkte frei‘). Der Wortlaut zu APD-186 und RLB-134
-liegt zur Freigabe in `arbeit/0063 Wortlaut Schatten und Liste.md` und ist noch nicht eingesetzt. Usertest: P-150 im Reiselogbuch.
+(`arbeit/0063 Wortlaut Schatten und Liste.md`) ist freigegeben und eingesetzt (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja, alle zwölf Regeltexte so einsetzen‘). Usertest: P-150 im Reiselogbuch.
 
 **APD-184 – Ausgewähltes liegt flach**
 
