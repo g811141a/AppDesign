@@ -86,3 +86,5 @@ Käme noch in 5.19.1 / 3.76.1, zusammen mit der Korrektur von ⓧ und Pfeil. Sit
 - **Gefunden, leeres Feld:** Ein Satzzeichen hinter dem Betrag reicht. ‚12.50.‘, ‚12.50,‘ und ‚12.50 .‘ werden 1.250,00, ‚12.50‘ wird 12,50; mit Anführungszeichen (‚‚12.50‘‘) bleibt das Feld leer (WebKit, 5.19.0).
   Ursache: `normalize` hält den letzten Punkt bzw. das letzte Komma für das Trennzeichen und streicht den Punkt davor als Tausenderpunkt, ohne auf Dreiergruppen zu prüfen.
 - **Offen:** ob beim Nutzer ein Satzzeichen mitkopiert war.
+- **Kopierter Text des Nutzers (23.12.2026, im Chat):** nur ‚12.50‘, kein Satzzeichen. Die Ursache am Gerät ist damit weiter offen.
+- **Messseite** `arbeit/0065-messung-preisfeld/` (echtes Preisfeld aus 5.19.0 und ein einfaches Feld, zeichnet alle Eingabe-Ereignisse auf). Geprüft mit `pruefen.cjs`: WebKit und Chromium 12,50, Gegenprobe (Punkt immer Tausenderpunkt) 1.250,00.
