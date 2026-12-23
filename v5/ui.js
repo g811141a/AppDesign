@@ -2512,9 +2512,11 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
   const latest = data => Math.max(0, ...data[list].map(e => e.changedAt || 0), ...(data.deleted || []).map(x => x.at || 0));
   // Seit 4.11.0 mit Feldlisten: taken – aus dem Backup übernommen (geleert: cleared), kept – hier neuer, das Backup ist älter.
   const same = (a, b) => (filled(a) ? JSON.stringify(a) : '') === (filled(b) ? JSON.stringify(b) : '');
-  function mergeFields(l, r, timeL, timeR) {
+  // stamped: Felder mit Zeitpunkt, auch wenn sie auf beiden Seiten geleert sind – sonst ginge der Zeitpunkt des Leerens verloren und ein älteres Backup
+  // brächte den alten Wert zurück (0072, Fall 27).
+  function mergeFields(l, r, timeL, timeR, stamped = []) {
     const out = {}, at = {}, taken = [], cleared = [], kept = [];
-    for (const k of new Set([...Object.keys(l || {}), ...Object.keys(r || {})])) {
+    for (const k of new Set([...Object.keys(l || {}), ...Object.keys(r || {}), ...stamped])) {
       const la = timeL(k), ra = timeR(k);
       const useR = ra > la || (ra === la && !filled(l?.[k]) && filled(r?.[k]));
       const v = useR ? r?.[k] : l?.[k];
@@ -2531,11 +2533,34 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
   // on, left }] (left seit 5.0.0, APD-152: Tage in ‚Zuletzt gelöscht‘, nur mit recentlyDeleted), keptChanged [{ title, on }], newer [{ title, rows, only, at, on }] (hier neuer als im Backup), same (Anzahl unverändert),
   // restored [{ title, on }] (hier gelöscht, drüben gesperrt – kommt zurück), keptProtected [{ title, on }] (drüben gelöscht, hier gesperrt).
   // on = Gerät der Änderung, soweit bekannt (sonst null: das Gerät des Backups bzw. dieses Gerät).
+  const stampedOf = at => at && typeof at === 'object' ? Object.keys(at) : [];
+  // Zwei Fassungen eines Eintrags Feld für Feld zusammenführen (R-9.3): das Neuere gilt; rows/newerRows für die Tabellen des Berichts
+  function mergeEntries(l, r) {
+    // Zeile der Tabelle: Felder, jüngster Zeitpunkt; Gerät, wenn es die letzte Änderung des Eintrags war.
+    const row = (key, fields, e) => { const at = Math.max(0, ...fields.map(f => f.at || 0)); return { key, fields, at, on: at && at === e.changedAt ? e.changedOn : null }; };
+    const meta = mergeFields(metaObj(l), metaObj(r), k => metaTime(l, k), k => metaTime(r, k), [...stampedOf(l.metaAt), ...stampedOf(r.metaAt)]);
+    const e = { id: l.id, ...meta.out, metaAt: meta.at, [sub]: {}, [subAt]: {} };
+    const rows = [], newerRows = [];
+    if (meta.taken.length + meta.cleared.length) rows.push(row(null, [...meta.taken, ...meta.cleared], r));
+    if (meta.kept.length) newerRows.push(row(null, meta.kept, l));
+    for (const key of [...new Set([...Object.keys(l[sub] || {}), ...Object.keys(r[sub] || {}), ...Object.keys(l[subAt] || {}), ...Object.keys(r[subAt] || {})])].sort()) {
+      const d = mergeFields(l[sub]?.[key], r[sub]?.[key], k => subTime(l, key, k), k => subTime(r, key, k), [...stampedOf(l[subAt]?.[key]), ...stampedOf(r[subAt]?.[key])]);
+      if (Object.keys(d.out).length) e[sub][key] = d.out;
+      if (Object.keys(d.at).length) e[subAt][key] = d.at;
+      if (d.fromR) rows.push(row(key, [...d.taken, ...d.cleared], r));
+      if (d.kept.length) newerRows.push(row(key, d.kept, l));
+    }
+    const newer = (r.changedAt || 0) > (l.changedAt || 0) ? r : l;
+    e.changedAt = newer.changedAt; e.changedOn = newer.changedOn;
+    for (const k of maxFields) e[k] = Math.max(l[k] || 0, r[k] || 0);
+    return { e, rows, newerRows };
+  }
   function merge(local, remote) {
     const stats = { updated: [], added: [], removed: [], keptDeleted: [], keptChanged: [], newer: [], same: 0, restored: [], keptProtected: [] };
     const locked = e => !!(protect && protect(e));
-    // Zeile der Tabelle: Felder, jüngster Zeitpunkt; Gerät, wenn es die letzte Änderung des Eintrags war.
-    const row = (key, fields, e) => { const at = Math.max(0, ...fields.map(f => f.at || 0)); return { key, fields, at, on: at && at === e.changedAt ? e.changedOn : null }; };
+    const inTrash = (d, id) => recentlyDeleted ? (d[recentlyDeleted] || []).find(x => x?.id === id && x.item && typeof x.item === 'object')?.item : null;
+    // Fall 26: hier gelöscht, drüben noch da – mit dem, was hier vor dem Löschen eingetragen wurde
+    const withMine = r => { const mine = inTrash(local, r.id); return mine ? mergeEntries(r, mine).e : structuredClone(r); };
     const del = new Map();
     for (const x of [...(local.deleted || []), ...(remote.deleted || [])]) if (!del.has(x.id) || del.get(x.id).at < x.at || (del.get(x.id).at === x.at && x.purged)) del.set(x.id, x);
     const L = new Map(local[list].map(e => [e.id, e])), R = new Map(remote[list].map(e => [e.id, e]));
@@ -2543,45 +2568,46 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
     for (const id of new Set([...L.keys(), ...R.keys()])) {
       const l = L.get(id), r = R.get(id), gone = del.get(id);
       if (l && r) {
-        const meta = mergeFields(metaObj(l), metaObj(r), k => metaTime(l, k), k => metaTime(r, k));
-        const e = { id, ...meta.out, metaAt: meta.at, [sub]: {}, [subAt]: {} };
-        const rows = [], newerRows = [];
-        if (meta.taken.length + meta.cleared.length) rows.push(row(null, [...meta.taken, ...meta.cleared], r));
-        if (meta.kept.length) newerRows.push(row(null, meta.kept, l));
-        for (const key of [...new Set([...Object.keys(l[sub] || {}), ...Object.keys(r[sub] || {}), ...Object.keys(l[subAt] || {}), ...Object.keys(r[subAt] || {})])].sort()) {
-          const d = mergeFields(l[sub]?.[key], r[sub]?.[key], k => subTime(l, key, k), k => subTime(r, key, k));
-          if (Object.keys(d.out).length) e[sub][key] = d.out;
-          if (Object.keys(d.at).length) e[subAt][key] = d.at;
-          if (d.fromR) rows.push(row(key, [...d.taken, ...d.cleared], r));
-          if (d.kept.length) newerRows.push(row(key, d.kept, l));
-        }
+        const { e, rows, newerRows } = mergeEntries(l, r);
         const subs = rows.filter(x => x.key !== null).length;
-        const newer = (r.changedAt || 0) > (l.changedAt || 0) ? r : l;
-        e.changedAt = newer.changedAt; e.changedOn = newer.changedOn;
-        for (const k of maxFields) e[k] = Math.max(l[k] || 0, r[k] || 0);
         out.push(e);
         if (rows.length) stats.updated.push({ title: e.title, subs, rows }); else stats.same++;
         if (newerRows.length) stats.newer.push({ title: e.title, rows: newerRows });
       } else if (l) {
-        if (gone && gone.at > (l.changedAt || 0) && locked(l)) {   // Fall 23: drüben gelöscht, hier gesperrt – bleibt
-          out.push(l); stats.same++; stats.keptProtected.push({ title: l.title, on: gone.on }); del.delete(id);
+        // Fall 26: drüben gelöscht – was dort vor dem Löschen eingetragen wurde, kommt je Feld dazu, wenn der Eintrag hier bleibt. Auch die Sperre gilt nach
+        // dem neueren Stand: drüben entsperrt und dann gelöscht heißt gelöscht.
+        const theirs = gone && inTrash(remote, id), m = theirs ? mergeEntries(l, theirs) : { e: l, rows: [] };
+        const keep = () => {
+          out.push(m.e);
+          if (m.rows.length) stats.updated.push({ title: m.e.title, subs: m.rows.filter(x => x.key !== null).length, rows: m.rows }); else stats.same++;
+        };
+        if (gone && gone.at > (l.changedAt || 0) && locked(m.e)) {   // Fall 23: drüben gelöscht, hier gesperrt – bleibt
+          keep(); stats.keptProtected.push({ title: l.title, on: gone.on }); del.delete(id);
         } else if (gone && gone.at > (l.changedAt || 0)) stats.removed.push({ title: l.title, at: gone.at, on: gone.on });
         else {
-          out.push(l); stats.same++;
+          keep();
           if (gone) stats.keptChanged.push({ title: l.title, on: gone.on });
           else stats.newer.push({ title: l.title, rows: [], only: true, subs: Object.keys(l[sub] || {}).length, at: l.changedAt, on: l.changedOn });   // nur hier
         }
-      } else if (gone && gone.at >= (r.changedAt || 0) && !locked(r)) {
+      } else if (gone && gone.at >= (r.changedAt || 0) && !locked(withMine(r))) {
         stats.keptDeleted.push({ id, title: r.title, at: gone.at, on: gone.on });
       } else {
         if (gone && gone.at >= (r.changedAt || 0)) { stats.restored.push({ title: r.title, on: r.changedOn }); del.delete(id); }   // Fall 23: hier gelöscht, drüben gesperrt – kommt zurück
-        out.push(structuredClone(r)); stats.added.push({ title: r.title, subs: Object.keys(r[sub] || {}).length, at: r.changedAt, on: r.changedOn });
+        out.push(withMine(r)); stats.added.push({ title: r.title, subs: Object.keys(r[sub] || {}).length, at: r.changedAt, on: r.changedOn });
       }
     }
     const result = { ...local, [list]: out, deleted: [...del.values()] };
     if (recentlyDeleted) {
       const rd = new Map(), inList = new Set(out.map(e => e.id));
       for (const x of [...(local[recentlyDeleted] || []), ...(remote[recentlyDeleted] || [])]) if (x?.id && (!rd.has(x.id) || rd.get(x.id).at < x.at)) rd.set(x.id, x);
+      // Fall 25: Gelöschtes enthält je Feld das Neuere aus allen Fassungen beider Geräte (Liste und ‚Zuletzt gelöscht‘) – sonst fehlte nach ‚Wiederherstellen‘,
+      // was das andere Gerät vorher eingetragen hatte. Hat ein Gerät ohne ‚Zuletzt gelöscht‘ gelöscht, entsteht der Eintrag hier, solange die Frist läuft.
+      for (const [id, gone] of del) {
+        if (inList.has(id) || gone.purged) continue;
+        const versions = [rd.get(id)?.item, ...[local, remote].flatMap(d => [inTrash(d, id), d[list].find(e => e.id === id)])].filter(Boolean);
+        if (!versions.length || !rd.has(id) && recentlyDeletedLeft(gone.at, recentlyDeletedDays.get(recentlyDeleted)) <= 0) continue;
+        rd.set(id, { id, at: gone.at, on: gone.on, ...rd.get(id), item: versions.slice(1).reduce((a, b) => mergeEntries(a, b).e, structuredClone(versions[0])) });
+      }
       result[recentlyDeleted] = [...rd.values()].filter(x => !inList.has(x.id) && del.has(x.id) && !del.get(x.id).purged).map(x => structuredClone(x));
       // APD-152: hier gelöscht und noch in ‚Zuletzt gelöscht‘ – Restzeit für den Hinweis (left > 0: ‚Wiederherstellen‘ statt ‚Ersetzen‘)
       const kept = new Map(result[recentlyDeleted].map(x => [x.id, x]));
@@ -3237,6 +3263,9 @@ function createApplication({ name, version, built = '', requires, serviceWorker 
 function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, title = 'die App' } = {}) {
   const data = {};
   let snap = null, persisted = false, failed = null;
+  let written = null;      // was dieses Fenster zuletzt gelesen bzw. geschrieben hat
+  let foreign = null;      // Stand eines anderen Fensters derselben App, der hier noch nicht geladen ist
+  let unreadable = null;   // Speicher war beim Start nicht lesbar – wird vor dem ersten Speichern beiseitegelegt
   if (!key) console.error('storage: key fehlt');
   // normalize der App; settings ist immer ein Objekt (Darstellung, Glas, letztes Backup)
   const prepare = d => {
@@ -3245,21 +3274,37 @@ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, 
     return n;
   };
   const fill = d => { for (const k of Object.keys(data)) delete data[k]; Object.assign(data, d); };
+  let raw = null;
   try {
-    let raw = localStorage.getItem(key);
+    raw = written = localStorage.getItem(key);
     for (const k of formerKeys) { if (raw !== null) break; raw = localStorage.getItem(k); }
     fill(prepare(raw ? JSON.parse(raw) : {}));
-  } catch (e) { fill(prepare({})); }   // leer starten
+  } catch (e) { unreadable = raw; fill(prepare({})); }   // leer starten
+  // Schreiben. Nie still überschreiben (0072): Unlesbares kommt vorher unter `${key}.unreadable`; hat inzwischen ein anderes Fenster derselben App
+  // gespeichert, wird sein Stand mit sync.merge dazugeführt. Die Daten in diesem Fenster bleiben dabei dieselben Objekte (offene Fenster der App halten
+  // sie fest), der gemeinsame Stand erscheint beim nächsten Start. overwrite: ‚Backup laden‘ hat den Stand gewählt.
+  const write = ({ overwrite = false } = {}) => {
+    const now = localStorage.getItem(key);
+    if (unreadable) {   // eine frühere Kopie bleibt stehen
+      const copy = `${key}.unreadable`;
+      localStorage.setItem(localStorage.getItem(copy) === null ? copy : `${copy}.${Date.now()}`, unreadable); unreadable = null;
+    }
+    else if (sync && !overwrite && now && now !== written) { try { foreign = prepare(JSON.parse(now)); } catch (e) { /* unlesbar: der Stand hier gilt */ } }
+    if (overwrite) foreign = null;
+    const text = JSON.stringify(foreign ? sync.merge(data, foreign).data : data);
+    localStorage.setItem(key, text);
+    written = text;
+  };
   if (sync) snap = sync.snapshot(data);
   const bean = {
     get key() { return key; }, get formerKeys() { return [...formerKeys]; }, get normalize() { return normalize; }, get sync() { return sync; },
     get title() { return title; },
     get data() { return data; },
     get persisted() { return persisted; },
-    save() {
+    save(options) {
       if (sync) snap = sync.stamp(data, snap);
       try {
-        localStorage.setItem(key, JSON.stringify(data));
+        write(options);
         return true;
       } catch (e) {
         // der Hinweis kommt einmal: jedes weitere Speichern, solange er offen ist oder hinter einem anderen wartet, stellt keinen zweiten an (seit 5.18.0, APD-136/Y-12)
@@ -3267,10 +3312,10 @@ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, 
         return false;
       }
     },
-    replace(next) {
+    replace(next, { overwrite = true } = {}) {
       fill(prepare(next === data ? { ...data } : next));
       if (sync) snap = sync.snapshot(data);   // ohne neue Zeitstempel
-      return bean.save();
+      return bean.save({ overwrite });
     },
     noteItem() {
       return { note: persisted ? `Die Daten bleiben in Safari gespeichert, solange ${title} auf dem Home-Bildschirm nicht entfernt wird.`
@@ -3346,7 +3391,7 @@ function createBackup({ app, storage = null, sync, list, perDevice = [], focus =
       const vorher = s.data.settings || {}, lastBackup = vorher.lastBackup, glas = vorher.glas, eigene = perDevice.map(k => [k, vorher[k]]);
       let stats = null, next = incoming;
       if (choice === 'merge') ({ data: next, stats } = sync.merge(s.data, incoming));
-      s.replace(next);   // übernommene Änderungen behalten Zeitpunkt und Gerät von drüben
+      s.replace(next, { overwrite: choice !== 'merge' });   // übernommene Änderungen behalten Zeitpunkt und Gerät von drüben
       const jetzt = s.data.settings;
       for (const [k, v] of [['lastBackup', lastBackup], ...eigene]) if (v === undefined) delete jetzt[k]; else jetzt[k] = v;
       if (typeof glas === 'boolean') jetzt.glas = glas; else if (typeof jetzt.glas !== 'boolean') delete jetzt.glas;
