@@ -9,7 +9,7 @@ Sitzungskette: 0065 Tiefe 7 von 8, 0066 ist die letzte, die von selbst starten k
 
 | Version | Zweige | Stand | Usertest |
 |---|---|---|---|
-| 5.19.1 / 3.76.1 | `bau-0062-stufe3`, zuletzt aa78c82 / 4c8d696 | gebaut, Code bis dahin von 0065 durchgesehen; bei 0062 laufen noch Prüfungen, Endstand noch nicht gemeldet; voller Lauf offen | P-154 |
+| 5.19.1 / 3.76.1 | `bau-0062-stufe3`, zuletzt aa78c82 / 5f7dcae | gebaut, Code bis dahin von 0065 durchgesehen; bei 0062 laufen noch Prüfungen, Endstand noch nicht gemeldet; voller Lauf offen | P-154 |
 | 5.20.0 / 3.77.0 | `vorbereitung-5.20.0` 95a0c9c, `vorbereitung-3.77.0` 8ea7203, Import `vorbereitung-bus` 25d1a23 (1.5.0) | braucht 5.19.1 und einen neuen vollen Lauf | P-149 |
 | 5.21.0 / 3.78.0 | `bau-0063-nacht` 96d9b63 / ce758a5 | gebaut, voller Lauf angehalten | P-150 |
 | 5.22.0 / 3.79.0 und 5.23.0 / 3.80.0 | `bau-0063-field` | gebaut, laut 0063 nur zusammen veröffentlichen | P-151, P-152 |
@@ -34,7 +34,7 @@ Sitzungen: 0062 = session_01HyGMKQpwQuL3LdXsgfJQAD, 0063 = session_01HyGMKQENJHe
 
 ## 4. Auftrag
 
-1. Endstand von 0062 abwarten. Unterschied zu aa78c82 / 4c8d696 ansehen, vor allem die Zeile `ablauf-p120` in `tests/alle.mjs` (sieben Teile fehlten, Ergebnis unten in 5).
+1. Endstand von 0062 abwarten (sie meldet beide Commits als fertig, vorher keinen vollen Lauf). Unterschied zu aa78c82 / 5f7dcae ansehen.
 2. Endstand 0063 nennen, 0063 übernimmt ihn in alle späteren Stände.
 3. Voller Lauf von 5.19.1 / 3.76.1, dann den Nutzer fragen, `los`, Bericht und Testfälle P-154 als Datei. Im Bericht nennen: die sieben Teile, die nie mitliefen.
 4. Nach 5.19.1 den Nutzer fragen: Hinweis in der App, wenn eine neue Version bereitliegt, ins Backlog und mit welcher Priorität? Heute bleibt die alte Version ohne Hinweis stehen, bis die App neu startet.
