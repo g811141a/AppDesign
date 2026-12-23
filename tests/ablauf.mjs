@@ -466,6 +466,8 @@ export async function checkClearTouch(p, sel, E, text = 'Eins zwei') {
 export async function checkClearPaste(p, sel, E, { nr, vorher, kopie, soll = kopie }) {
   const setze = async () => { await p.locator(sel).fill(vorher); await p.locator(sel).blur(); await wait(p, 100); };
   const wert = () => p.evaluate(sel => document.querySelector(sel).value, sel), tippe = async () => { await p.click(`${sel} + .ad-field-clear`); await wait(p, 150); };
+  // Chromium schreibt nur mit Freigabe in die Zwischenablage: ohne sie bliebe der Fehler von 5.19.0 hier verborgen (WebKit kennt die Freigabe nicht, dort wirkt der Klick)
+  if (p.context().browser()?.browserType().name() === 'chromium') await p.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await setze();
   await p.evaluate(t => { const h = document.createElement('textarea'); h.id = 'pruefKopie'; h.dataset.noclear = ''; h.style.cssText = 'position:fixed;top:0;left:0;z-index:99999;width:200px;height:44px';
     (document.querySelector('dialog[open]') || document.body).append(h); h.value = t; h.focus(); h.select(); }, kopie);
