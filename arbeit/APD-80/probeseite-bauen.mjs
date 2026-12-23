@@ -7,6 +7,8 @@ const R = new URL('../../../ReiseLogBuch/index.html', import.meta.url), F = new 
 const genau = (s, a, b) => { if (!s.includes(a)) throw new Error('Stelle fehlt: ' + a); return s.split(a).join(b); };
 const design = readFileSync(new URL('design.css', F), 'utf8');
 let ui = genau(genau(readFileSync(new URL('ui.js', F), 'utf8'), 'localStorage', 'musterSpeicher'), "serviceWorker = 'sw.js'", "serviceWorker = ''");
+// In einer abgeschotteten Vorschau (sandbox ohne gleichen Ursprung) wirft schon das Lesen von navigator.serviceWorker – die Probeseite braucht ihn nicht
+ui = genau(genau(ui, "'serviceWorker' in navigator", 'false'), 'navigator.serviceWorker', '(undefined)');
 let html = readFileSync(R, 'utf8');
 if (/localStorage|sessionStorage|indexedDB/.test(html + ui)) throw new Error('Speicherzugriff übrig');
 // alle Blöcke ‚Kontrast erhöhen‘ aus design.css, damit der Schalter der Probeseite sie auch ohne die Einstellung des Geräts zeigen kann
@@ -34,7 +36,11 @@ body { display: flex; flex-direction: column; height: 100dvh; box-sizing: border
 button { min-width: 46px; min-height: 44px; padding: 0 12px; border: 1px solid #6f9ccc; border-radius: 12px; background: transparent; color: #fff; font: inherit; touch-action: manipulation; }
 button[aria-pressed=true] { background: #fff; color: #0b2a4a; font-weight: 600; }
 button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-#text { flex: 1 1 200px; margin: 0; } iframe { flex: 1; width: 100%; min-height: 0; border: 0; background: #000; }
+#text { flex: 1 1 200px; margin: 0; }
+@media (max-width: 500px) { button { padding: 0 9px; min-width: 44px; } .leiste { padding: 6px 8px; } }
+/* iPhone quer: alles in einer Zeile, die Erklärung entfällt (sie wird weiter vorgelesen) */
+@media (max-height: 500px) { .leiste { flex-wrap: nowrap; padding: 3px 8px; } button { padding: 0 10px; white-space: nowrap; } #text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+ iframe { flex: 1; width: 100%; min-height: 0; border: 0; background: #000; }
 </style></head><body>
 <div class="leiste"><div class="gruppe" id="wahl" role="group" aria-label="Variante"></div>
 <div class="gruppe"><button id="kante" aria-pressed="false">Hellere Kante</button><button id="mehr" aria-pressed="false">Kontrast erhöhen</button></div>
@@ -42,10 +48,10 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 <iframe id="app" title="Reiselogbuch mit erfundener Reise"></iframe>
 <script>
 const V = ${js(V)}, KANTE = ${js(kante)}, APP = ${js(html)};
-const $ = id => document.getElementById(id), an = e => e.getAttribute('aria-pressed') === 'true'; let wahl = 'heute';
+const $ = id => document.getElementById(id), an = e => e.getAttribute('aria-pressed') === 'true'; let wahl = 'd';
 function zeige() {
   for (const b of $('wahl').children) b.setAttribute('aria-pressed', b.dataset.v === wahl);
-  const eigen = wahl === 'a' || wahl === 'd'; $('kante').disabled = eigen; $('kante').style.opacity = eigen ? .45 : 1;
+  const eigen = ['a', 'd', 'd2'].includes(wahl); $('kante').disabled = eigen; $('kante').style.opacity = eigen ? .45 : 1;
   $('text').textContent = V[wahl].name + ': ' + V[wahl].kurz + (eigen ? '' : an($('kante')) ? ', dazu hellere Kante' : '');
   $('app').contentWindow.postMessage({ apd80: V[wahl].css + (!eigen && an($('kante')) ? KANTE : '') + (an($('mehr')) ? V[wahl].mehr : '') }, '*');
 }

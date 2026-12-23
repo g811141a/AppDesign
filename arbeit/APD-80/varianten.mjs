@@ -16,12 +16,15 @@ export const VARIANTEN = {
       '--sw-off': '#48484a', '--muted': '#aeaeb2', '--danger': '#ff8a82', '--shadow-line': '0 0 0 .5px rgba(255,255,255,.27)', '--glas-knopf': 'rgba(68,68,70,.75)', '--glas-karte': 'rgba(54,54,56,.75)' },
     more: { '--accent': '#5cb8ff', '--line': '#7c7c80', '--th-line': '#7c7c80', '--field-line': '#7c7c80', '--shadow-line': '0 0 0 .5px rgba(255,255,255,.5)' } },
 };
+// D2 (Wunsch von 0063): D mit hellerem Blau nur für Text und Icons; gefüllte blaue Flächen behalten Apples #0a84ff. zusatz: zwei Flächen, die heute --accent statt --accent-fill nehmen
+VARIANTEN.d2 = { ...VARIANTEN.d, name: 'D2 – wie D, Blau heller', kurz: 'wie D, blauer Text und blaue Icons heller, blaue Flächen gleich', v: { ...VARIANTEN.d.v, '--accent': '#54aaff', '--accent-fill': '#0a84ff' },
+  zusatz: ':root.ad-appearance-dark .check input { accent-color: var(--accent-fill); } :root.ad-appearance-dark .ad-guidedform-bar i.on { background: var(--accent-fill); }' };
 const block = o => Object.entries(o).map(([k, w]) => `${k}: ${w};`).join(' ');
 // wurzel: ':root' in der App; menu-Regeln genau an den Stellen, an denen design.css heute #2c2c2e fest einträgt
 export function css(id) {
   const x = VARIANTEN[id]; if (id === 'heute') return '';
   const R = ':root.ad-appearance-dark';
-  return `${R} { ${block(x.v)} }
+  return `${R} { ${block(x.v)} } ${x.zusatz || ''}
 ${R} :is(.pop, .ad-expansiontooltip) { background: ${x.menu}; }
 ${R}.ad-appearance-reduced-transparency .menu { background: ${x.menu}; }
 @media (prefers-reduced-transparency: reduce) { ${R} .menu { background: ${x.menu}; } }

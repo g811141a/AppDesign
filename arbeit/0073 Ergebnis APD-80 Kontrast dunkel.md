@@ -2,6 +2,14 @@
 
 **Stand 24.12.2026** · Zweig `bau-0073-apd80` · nur Muster und Vorlage, in `v5/` ist nichts geändert, nichts veröffentlicht. Gemessen am Stand 5.24.0 / 3.81.0.
 
+> **Entscheidung des Nutzers (24.12.2026, im Chat bei 0073): ‚Die empfohlene variante d bitte‘.** Damit ist Punkt 1 in Abschnitt 8 entschieden. Offen bleiben Blau, allgemeine Regel und Wortlaut. Das ist kein Ja zum Bauen: Die Bau-Frage folgt eigens.
+
+**Für dich zum Ansehen** (Probeseite öffnen, sie startet mit D):
+1. Oben zwischen ‚Heute‘ und ‚D‘ wechseln: Heben sich die Kacheln genug ab, auch im Dunkeln?
+2. Einen Tag und das Menü öffnen: Sind Fenster und Menü klar abgesetzt?
+3. Zwischen ‚D‘ und ‚D2‘ wechseln und auf die blauen Links achten: Welches Blau gefällt dir besser?
+4. Alles erfunden, deine Reiselogbücher bleiben unberührt.
+
 ## 1. Kurz
 
 - **Dein Eindruck stimmt.** Kachel gegen Seite hat heute 1,23 : 1, die Kante der Kachel gegen die Seite 1,35 : 1. Der Schatten, der die Kacheln hell absetzt, ist auf Schwarz unsichtbar (1,00 : 1).
@@ -13,9 +21,11 @@
 
 | Datei | Inhalt |
 |---|---|
-| `Probeseite Kontrast dunkel.html` | zum Ausprobieren, eine Datei ohne Netz: die App mit erfundener Reise, oben Umschalter Heute · A · B · C · D, ‚Hellere Kante‘ (zu Heute, B und C dazu), ‚Kontrast erhöhen‘ |
+| `Probeseite Kontrast dunkel.html` | zum Ausprobieren, eine Datei ohne Netz: die App mit erfundener Reise, oben Umschalter Heute · A · B · C · D · D2, ‚Hellere Kante‘ (zu Heute, B und C dazu), ‚Kontrast erhöhen‘ |
 | `Übersicht iPhone hoch.png`, `Ausschnitt Kanten.png` | alle fünf nebeneinander; Ecken und Menü vergrößert |
 | `Variante A` bis `D`, je `iPhone hoch.png` und `iPad quer.png` | Liste, Reiselogbuch, Fenster des Tages, Menü – jeweils neben heute |
+| `Blau D und D2.png` | Entscheidung 2: gleiches Bild mit beiden Blautönen |
+| `Weitere Ansichten heute und D.png` | 25 weitere Ansichten, links heute, rechts D |
 | `Kontrast erhöhen heute und D.png` | mit der Bedienungshilfe des Geräts |
 | `varianten.mjs` | die Farbwerte jeder Variante; die übrigen `.mjs` und `.py` erzeugen Bilder, Messung und Probeseite |
 
@@ -63,28 +73,46 @@ Auffällig: Fenster und Kachel haben dieselbe Farbe (1,00 : 1), heute und in jed
 | **C – Dunkelgraue Seite** | Seite #1c1c1e, Flächen wie B | Schatten wird etwas sichtbar, weicher | **löst dein Problem nicht:** Kachel / Seite 1,22, so schwach wie heute; auf OLED leuchtet die ganze Seite |
 | **D – Halbe Stufe und Kante** | Kachel #242426, Menü #363638, Kante wie A | beides zugleich, Schwarz bleibt, grauer Text am besten lesbar | Links 4,25 statt 4,66 : 1; Kachel nicht mehr Apples Normalwert |
 
-**Empfehlung D.** Die Kante trägt den größten Teil der Trennung, die hellere Fläche stützt sie, und grauer und roter Text werden besser lesbar. Weiß (15,49) und Orange (7,22) verlieren etwas, bleiben aber weit über 4,5 : 1. Blau auf Kachel liegt mit 4,25 : 1 knapp unter 4,5; im Fenster haben wir heute schon 3,82 : 1. Die Prüfung nimmt Systemblau grundsätzlich aus (Designrichtlinie 16 nennt aber nur Weiß auf Blau). Das gehört als Ausnahme aufgeschrieben, siehe 8.
+**Empfehlung D.** Die Kante trägt den größten Teil der Trennung, die hellere Fläche stützt sie, und grauer und roter Text werden besser lesbar. Weiß (15,49) und Orange (7,22) verlieren etwas, bleiben aber weit über 4,5 : 1. Blau auf Kachel liegt mit 4,25 : 1 knapp unter 4,5; im Fenster haben wir heute schon 3,82 : 1. Die Prüfung nimmt Systemblau grundsätzlich aus (Designrichtlinie 16 nennt aber nur Weiß auf Blau). D2 behebt das, siehe 8.
 
 ## 6. Auswirkungen
 
 - **Hell:** unverändert. Alle 4 Ansichten auf iPhone hoch und iPad quer mit jeder Variante Bildpunkt für Bildpunkt verglichen.
 - **Ausgabe:** Die Vorschau bleibt gleich (alle Farben mit jeder Variante verglichen, dunkel). HTML und PDF habe ich nicht erzeugt; die Varianten ändern nur Farben der dunklen App.
 - **‚Kontrast erhöhen‘:** braucht in B, C und D eigene Werte. Sonst wäre die Linie kaum heller als normal, und das blaue Häkchen im Menü fiele unter 4,5 : 1 (bei D 4,26, von der Prüfung rot gemeldet). In D: Linie #7c7c80, Blau #5cb8ff (beides Werte aus Apples Tabellen für erhöhten Kontrast), Kante 50 % Weiß.
-- **Glas:** Menü und Kapsel behalten 75 % Deckung, nur die Grundfarbe wird heller. ‚Glas‘ aus und ‚Transparenz reduzieren‘ sind in den Farbwerten vorgesehen, aber nicht in Bildern geprüft.
+- **Glas:** Menü und Kapsel behalten 75 % Deckung, nur die Grundfarbe wird heller. ‚Glas‘ aus und ‚Transparenz reduzieren‘ sind berücksichtigt und in Chromium geprüft: Das Menü ist dann deckend #363638.
 - **Andere Apps:** keine Änderung nötig, die Werte stehen nur in `design.css`.
 
 ## 7. Geprüft und nicht geprüft
 
 - `hig.mjs` (Kontrast R-10.2 und Grundregeln) in 4 Ansichten × 2 Geräten: Chromium alle fünf Stände mit und ohne ‚Kontrast erhöhen‘ grün; WebKit alle fünf normal, dazu Heute und D mit ‚Kontrast erhöhen‘ grün. Gegenprobe mit zu dunklem Grau: rot.
 - Probeseite in Chromium und WebKit grün: Umschalten auch bei offenem Fenster, kein Netz, Speicher des Geräts unberührt. Gegenprobe mit echtem Speicher: rot. (Beim ersten Mal blieb sie grün, weil sie vor dem automatischen Speichern maß; die Prüfung speichert jetzt ausdrücklich.)
-- **Nicht geprüft:** echtes iPhone und iPad, iPhone quer, iPad hoch, große Schrift, Sprechblase, gesperrte und gelöschte Reiselogbücher, markierte Kacheln (gelb, blau), voller Prüflauf.
+- **Nachgeholt für Heute, D und D2** (25 Ansichten, `weitere.mjs`): iPhone quer, iPad hoch, große Schrift AX1, Sprechblase, gesperrt, gelöscht, gelb und blau markierte Kachel, geführte Erfassung, Suche, ‚Glas‘ aus, ‚Transparenz reduzieren‘. Mit der heutigen Prüfung ist D überall grün (Chromium). Mit einer strengeren Kopie, die blauen Text nicht ausnimmt, zeigen sich die Funde in 7a. D und D2 streng auch in WebKit; ‚Transparenz reduzieren‘ lässt sich dort nicht nachstellen.
+- Probeseite zusätzlich: iPhone quer (Leiste in einer Zeile) und abgeschottete Vorschau. Dort startete die erste Fassung nicht; das ist behoben.
+- **Nicht geprüft:** echtes iPhone und iPad, größere Schrift als AX1, HTML und PDF, voller Prüflauf.
 
-## 8. Zu entscheiden (4)
+## 7a. Aufgefallen
 
-1. **Welche Variante?** Empfehlung **D**, nach dem Blick auf die Probeseite.
-2. **Blau dunkel lassen (#0a84ff)?** Empfehlung **ja**: Systemblau bleibt überall gleich; Links 4,25 : 1 kommen als bewusste Abweichung in Abschnitt 16.
+1. **Suche, besteht schon heute (hell und dunkel):** Ein Treffer in einem blauen Link bleibt blau auf Orange bzw. Gelb. Dunkel sind das 1,35 : 1, kaum lesbar; hell rechnerisch 2,56 : 1 (aktueller Treffer) und 3,16 : 1. Die Prüfung sieht es nicht, weil sie Systemblau ausnimmt. Keine Variante behebt das (D2: 2,01 : 1). Vorschlag: Im Treffer gilt die Schriftfarbe der Markierung statt Blau. Eigener Backlog-Punkt, nichts geändert.
+2. **Markierte Kacheln, besteht schon heute:** Blaue Links haben auf Gelb 3,11 : 1 und auf Blau 3,49 : 1. D ändert daran nichts, D2 behebt es (4,62 und 5,19).
+3. Sonst in keiner der 25 Ansichten ein Fund durch D.
+
+## 8. Zu entscheiden (noch 3)
+
+1. ~~Welche Variante?~~ **Entschieden: D** (Nutzer, 24.12.2026).
+2. **Blau: D oder D2?** Empfehlung jetzt **D2**, die frühere Empfehlung (Blau lassen) ist überholt. D2 ist D mit `#54aaff` für blauen Text und blaue Icons. Gefüllte blaue Flächen behalten Apples `#0a84ff`.
+
+   | Blau auf … | Heute | D | **D2** |
+   |---|---|---|---|
+   | Kachel | 4,66 | 4,25 | **6,32** |
+   | Kasten im Fenster, Menü | 3,82 | 3,31 | **4,92** |
+   | gelb markierte Kachel | 3,11 | 3,11 | **4,62** |
+   | blau markierte Kachel | 3,49 | 3,49 | **5,19** |
+
+   - **Grund:** R-10.2 verlangt 4,5 : 1. D verschlechtert die Links, D2 erfüllt die Regel auf all diesen Flächen, und die Ausnahme für blauen Text entfällt dunkel ganz. Auf Schaltflächen (`--btn`) wären es 3,97 : 1.
+   - **Preis:** zwei Blautöne nebeneinander, und `#54aaff` ist kein Apple-Wert (Apple: `#0a84ff` bisher, `#5cb8ff` bei erhöhtem Kontrast). Apples `#409cff` reicht auf der Kachel (5,47), im Menü und auf Gelb aber nicht (4,26 und 4,00).
 3. **Als allgemeine Regel für alle Apps?** Empfehlung **ja**, die Farben stehen ohnehin nur in AppDesign.
-4. **Wortlaut in 9 freigeben?** Erst nach 1 bis 3; gilt nur für D.
+4. **Wortlaut in 9 freigeben?** Erst nach 2 und 3.
 
 ## 9. Wortlaut (Entwurf für D, nicht eingesetzt)
 
@@ -111,6 +139,8 @@ Die Zeile `--kopf-verlauf` nennt dunkel dann `#242426` und `#363638`. Ohne eigen
 
 **Tabelle ‚Kontrast erhöhen‘, Spalte ‚Dunkel‘:** `--accent` alt `#409cff`, neu `#5cb8ff` · `--danger` alt `#ff6961`, neu `#ff8a82` · `--line` · `--th-line` alt `#636366`, neu `#7c7c80` · neue Zeile `--shadow-line`: hell unverändert, dunkel `0 0 0 .5px rgba(255,255,255,.5)`.
 
+**Nur mit D2, Tabelle in 2:** `--accent` alt `#0a84ff`, neu `#54aaff` · `--accent-fill` alt ‚= `--accent`‘, neu `#0a84ff` · dazu nehmen Häkchen-Felder und der Fortschritt der geführten Erfassung `--accent-fill`. Die erste Zeile für Abschnitt 16 entfällt dann.
+
 **Abschnitt 16, neue Zeilen:**
 - ‚Blauer Text und blaue Icons auf Kachel, Kasten und Menü (`--accent`), dunkel | 4,3 : 1 Kachel · 3,3 : 1 Kasten und Menü | Apple-Systemblau wie in allen Apple-Apps; mit ‚Kontrast erhöhen‘ mindestens 4,5 : 1 | (Datum)‘
 - ‚Kachel dunkel heller als bei Apple, dazu eine feine helle Kante (Apple: #1c1c1e ohne Kante) | 1,36 statt 1,23 : 1 | Wunsch des Nutzers (APD-80) | (Datum)‘
@@ -127,8 +157,9 @@ R-1.9 und R-3.2 bleiben im Wortlaut.
   - T-4 hell und Ausgabe unverändert
   - T-5 markierte, gesperrte und gelöschte Kacheln, große Schrift, alle vier Lagen
 - Testfall (User): iPhone und iPad dunkel, am Tag und im dunklen Raum: Kacheln, Menü und Fenster klar abgesetzt, nichts blendet.
+- Nur mit D2: `hig.mjs` nimmt heute alles aus, was die Farbe `--accent` hat. Künftig dunkel nur noch weiße Schrift auf `--accent-fill`; blauer Text wird dort mitgeprüft (strenger als heute). Hell bleibt die Ausnahme wie bisher.
 - Stufe: voll, weil sich `design.css` ändert.
 
 **Entwurf CHANGELOG:** ‚**Kontrast dunkel (APD-80):** Kacheln, Fenster und Menüs heben sich im dunklen Modus deutlicher ab: Flächen eine halbe Stufe heller (Kachel #242426), feine Kante heller, grauer Text besser lesbar. Die Seite bleibt schwarz, hell und Ausgabe unverändert. AD-Bean: keine, weil sich nur Farbwerte ändern.‘
 
-**Entwurf Backlog APD-80 (Ergänzung):** ‚Muster, Messung und Vorlage fertig (Sitzung 0073, `arbeit/0073 Ergebnis APD-80 Kontrast dunkel.md`): Empfehlung D, 4 Entscheidungen offen, zuerst Probeseite am Gerät ansehen.‘
+**Entwurf Backlog APD-80 (Ergänzung):** ‚Muster, Messung und Vorlage fertig (Sitzung 0073, `arbeit/0073 Ergebnis APD-80 Kontrast dunkel.md`): Variante D gewählt (Nutzer 24.12.2026); offen: Blau (Empfehlung D2), allgemeine Regel, Wortlaut, danach Bau-Frage.‘

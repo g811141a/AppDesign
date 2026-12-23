@@ -13,9 +13,11 @@ export const reise = { id: 'a', title: 'Rundreise Portugal', participants: 'Anna
 export const weitere = [['b', 'Wandern in den Dolomiten', '2026-07-11', '2026-07-18'], ['c', 'Nordseeküste', '2025-08-02', '2025-08-09'], ['d', 'Städtereise Prag', '2025-04-10', '2025-04-13'], ['e', 'Winter in Lappland', '2025-01-18', '2025-01-25'],
   ['f', 'Radtour am Donauufer', '2024-06-14', '2024-06-20']].map(([id, title, start, end]) => ({ id, title, participants: 'Anna, Ben', start, end, transport: ['pkw'], days: {} }));
 export const GERAETE = { 'iPhone hoch': { viewport: { width: 402, height: 812 }, isMobile: true, deviceScaleFactor: 3 }, 'iPad quer': { viewport: { width: 1194, height: 802 }, deviceScaleFactor: 2 } };
+// nur für weitere.mjs
+export const WEITERE_GERAETE = { 'iPhone quer': { viewport: { width: 874, height: 402 }, isMobile: true, deviceScaleFactor: 2 }, 'iPad hoch': { viewport: { width: 834, height: 1162 }, deviceScaleFactor: 1 } };
 export const SZENEN = ['Liste', 'Reiselogbuch', 'Fenster des Tages', 'Menü'];
 export async function seite(b, geraet, { variante = 'heute', dark = true, more = false, scale } = {}) {
-  const p = await b.newPage({ hasTouch: true, ...GERAETE[geraet], ...(scale ? { deviceScaleFactor: scale } : {}), colorScheme: dark ? 'dark' : 'light', ...(more ? { contrast: 'more' } : {}) });
+  const p = await b.newPage({ hasTouch: true, ...(GERAETE[geraet] || WEITERE_GERAETE[geraet]), ...(scale ? { deviceScaleFactor: scale } : {}), colorScheme: dark ? 'dark' : 'light', ...(more ? { contrast: 'more' } : {}) });
   p.fehler = []; p.on('pageerror', e => p.fehler.push(e.message));
   await p.clock.setFixedTime(new Date('2026-05-05T18:30:00'));
   await p.goto(APP);
