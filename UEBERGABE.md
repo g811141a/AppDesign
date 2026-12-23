@@ -1,6 +1,6 @@
 # Übergabe an die nächste Sitzung
 
-**Stand 23.12.2026** · geschrieben in ‚AppDesign 0066‘ für ‚AppDesign 0067 – P-154/5 beheben (5.19.2), dann 5.20.0‘. Gilt nur auf dem Zweig `vorarbeit-prio1`, auf `main` steht eine andere.
+**Stand 23.12.2026** · geschrieben in ‚AppDesign 0066‘ für ‚AppDesign 0067 – 5.19.2 bauen (P-154/5), dann 5.20.0‘. Gilt nur auf dem Zweig `vorarbeit-prio1`, auf `main` steht eine andere.
 Sitzungskette: 0066 war die letzte, die von selbst starten konnte (Tiefe 8 von 8). 0067 öffnet der Nutzer selbst mit dem Starttext unten; `send_later` und `create_session` sind in 0066 gesperrt.
 
 ## 1. Lagebild
@@ -34,7 +34,12 @@ Sitzungen: 0062 = session_01HyGMKQpwQuL3LdXsgfJQAD, 0063 = session_01HyGMKQENJHe
 
 ## 4. Auftrag
 
-1. **P-154/5 nicht ok** an iPad und iPhone, alle anderen Punkte ok (Nutzer 23.12.2026, 0066, im Chat): ⓧ bleibt groß stehen und leert erst beim zweiten Tippen; er erwartet denselben Ablauf an jeder Stelle. Messung vom iPad ausgewertet, Ursache, Vorschlag und Testfälle in `arbeit/0066 P-154-5 Ursache und Vorschlag.md`. Die Testseite (Artefakt) zeigte den Fehler nicht, die Ursache ist also offen. Testfassungen 1 und 2 zeigten den Fehler nicht, auch nicht der unveränderte Code (Seite A); wieder von `main` entfernt (bb3e95d). Messung und Video: Safari hält den Finger am ⓧ für noch aufliegend, 36 von 36 (Nachtrag 3 und 4). Drei Proben nach Neustart: kein Fehler, er entsteht erst im Lauf der Benutzung. Entwurf erprobt (Nachtrag 5), Bau-Frage gestellt (`arbeit/0066 Bau-Frage 5.19.2.md`). Offen: Antwort auf die Bau-Frage 5.19.2 / 3.76.2 (noch keine Freigabe), Prüfung rot, beheben, voller Lauf, Veröffentlichungsfrage. Vorher 5.20.0 nicht veröffentlichen; danach 0063 informieren, damit die späteren Stände es übernehmen.
+1. **5.19.2 / 3.76.2 bauen** (P-154/5; Nutzer 23.12.2026, 0066, im Fenster: **Ja, bauen**, Prüflauf **Stufe voll**, Vorprüfungen **voll**, Suchfelder **ohne Pfeil**). Umfang und Testfälle: `arbeit/0066 Bau-Frage 5.19.2.md`; Befund mit Nachträgen 1 bis 5: `arbeit/0066 P-154-5 Ursache und Vorschlag.md`; erprobter Entwurf: `arbeit/0066 P-154-5 Entwurf Behebung.py` (Text in `neu`) und `… Entwurf Pruefung.mjs`.
+   - Reihenfolge: neue Prüfung rot gegen 5.19.1, beheben (`field`; `searchfield` über dieselbe Stelle), betroffene Prüfungen in Chromium und WebKit, Gegenproben, voller Lauf. **Veröffentlichen nur nach eigener Frage.**
+   - Basis `origin/main` bb3e95d, inhaltlich gleich 5.19.1 (Testfassung hinzugefügt und wieder entfernt).
+   - Ehrlich im Bericht: Auslöser des Zustands unbekannt, nach Neustart ging alles; die Behebung ist am Gerät noch nicht erprobt. Der Usertest muss ⓧ nach Neustart und nach längerer Benutzung prüfen.
+   - Symbol ‚Test ⓧ‘ beim Nutzer: erst nach einem Backup löschen lassen (gleiche Internetadresse wie die App, Wirkung auf die Daten nicht geprüft).
+   - Vorher 5.20.0 nicht veröffentlichen. Danach 0063 informieren, damit die späteren Stände es übernehmen.
 2. Hinweis in der App, wenn eine neue Version bereitliegt: **Ja, ins Backlog** (Nutzer 23.12.2026 im Chat von 0065, ersetzt sein Nein aus 0066). Eingetragen als APD-195 auf `vorbereitung-5.20.0`, Priorität 2 (bestätigt). Nur der Eintrag, kein Bau.
 3. 5.20.0 / 3.77.0 mit Import 1.5.0: `origin/main` in die Zweige zusammenführen, Unterschied ansehen, Backlog nachziehen (P-147, P-148 geprüft, Rückmeldungen in `arbeit/0061 P-147 Rueckmeldung.md` und `arbeit/0061 P-148 Rueckmeldung.md`), ‚Fachlich direkt‘ eintragen (Abschnitt 2), dann voller Lauf. Der Nutzer hat 5.20.0 am 22.12. freigegeben, aber erst nach grünem Lauf und nach P-154.
 4. Danach der Reihe nach weiter; 5.21.0 bis 5.24.0 sind nicht freigegeben. Vor 5.21.0 die geänderte Prüfung `ablauf-abspielen` (APD-169/T-7) selbst ansehen, dem Nutzer zugesagt.
@@ -58,7 +63,7 @@ Sitzungen: 0062 = session_01HyGMKQpwQuL3LdXsgfJQAD, 0063 = session_01HyGMKQENJHe
 ## 6. Starttext
 
 ```
-AppDesign 0067 – P-154/5 beheben (5.19.2), dann 5.20.0
+AppDesign 0067 – 5.19.2 bauen (P-154/5), dann 5.20.0
 
 Du übernimmst die Hauptsitzung von 0066. Arbeite im Repo g811141a/AppDesign, Zweig vorarbeit-prio1, und lies dort zuerst UEBERGABE.md (auf main steht eine andere), dann die ganze Zusammenarbeit allgemein und die Überschriften der Designrichtlinie. Hole ReiseLogBuch und ReiseLogBuch-Import nach CLAUDE.md mit add_repo dazu. Auftrag: UEBERGABE Abschnitt 4. Melde dich zuerst mit send_message bei 0063 (session_01HyGMKQENJHeSLzTQDFLeSR). Was ich freigegeben habe und was nicht, steht in Abschnitt 2. Meine Prioritäten: 1. Qualität, 2. Token, 3. Zeit. Antworten deutsch, per du, kurz.
 ```
