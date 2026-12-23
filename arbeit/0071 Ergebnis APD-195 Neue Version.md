@@ -1,6 +1,6 @@
 # 0071 – APD-195: Hinweis, wenn eine neue Version bereitliegt
 
-**Stand @@STAND@@** · Zweig `bau-0071-apd195` (AppDesign), abgezweigt von `bau-0063-field` (5.24.0 / 3.81.0). In ReiseLogBuch ist nichts geändert.
+**Stand 24.12.2026, 00:50** · Zweig `bau-0071-apd195` (AppDesign), abgezweigt von `bau-0063-field` (5.24.0 / 3.81.0). In ReiseLogBuch gibt es keine eigene Änderung, nur den Stand von 0063.
 
 **Kurz:** Empfohlen ist eine kleine Karte unten mit ‚Neu laden‘ und x. Sie ist als Probe gebaut und geprüft. **Nicht zusammenführen vor dem Ja des Nutzers:** Die Texte der Karte stehen im Code der Probe, sind aber nicht freigegeben.
 
@@ -16,6 +16,8 @@
 ## 2. Befund und Apple-Abgleich
 
 **Heute:** Beim Start kommt die neue Version aus dem Netz. Bleibt die App nur im Hintergrund, merkt sie nichts. Antwortet das Netz beim Start nicht in 3 s, kommt die gespeicherte Version, ebenfalls ohne Hinweis.
+
+**Warum es sich lohnt** (Beobachtung von 0063): iPhone und iPad laufen oft mit verschiedenen Versionen, und eine ältere App kann beim Bearbeiten Werte verlieren, die sie nicht kennt (‚🚌 Bus‘). Das spricht für eine Form, die man überall sieht.
 
 **So macht es Apple:**
 
@@ -41,7 +43,7 @@ Bilder: `arbeit/APD-195/Muster iPhone.png` und `arbeit/APD-195/Muster iPad.png` 
 | Platz | schwebt | am iPhone quer zwei Kacheln übereinander, Liste kaum sichtbar | – |
 | Einbau | `application`, `serviceworker`, `notice` (`style: 'floating'`); App unverändert | dazu `backup` (Fuß der Liste) | `application`, `serviceworker`, `alert` mit Schaltflächen |
 
-Bei allen dreien ist die Erkennung gleich, ebenso die Zahl der Testfälle (13, bei B ohne APD-195/T-12, bei C ohne APD-195/T-12 und APD-195/T-13). @@DAUER@@
+Bei allen dreien ist die Erkennung gleich, ebenso die Zahl der Testfälle (13, bei B ohne APD-195/T-12, bei C ohne APD-195/T-12 und APD-195/T-13). Bei A dauert `offline-regeln` je Browser rund 80 s länger (4 Ansichten zu je knapp 20 s, zuletzt 3:17 min gesamt); B und C geschätzt ähnlich.
 
 ## 4. So arbeitet die Probe
 
@@ -126,7 +128,26 @@ Gegenproben: APD-195/U-1 (Service Worker nennt keine Version), APD-195/U-2 (nich
 
 ## 8. Geprüft und nicht geprüft
 
-@@GEPRUEFT@@
+**Grün, auf dem Stand mit `origin/bau-0063-field` 6668a3b:** `offline-regeln` und `start-regeln` in Chromium und WebKit, `version-regeln`, `schnittstelle-regeln`, alle Gegenproben von `offline` (8 Läufe rot, je mit der passenden Meldung).
+
+**Grün, kurz vor diesem Zusammenführen** (es änderte in `v5/` nur eine Zeile in `touchUpInside`), Chromium und WebKit: `bean-katalog` (iPad, iPhone, presentation), `bausteine-pruefseite` (Menü, Fenster), `ablauf-zuletzt-geloescht`,
+`ablauf-sperre`, `ablauf-iphone`. Noch früher und nur vor der Korrektur unten: `ablauf-backup-kachel`.
+
+**Rot, erwartet:** `doku-regeln` mit 3 Meldungen, weil die Bean-Liste in der Richtlinie die neuen Namen noch nicht kennt. Mit den Texten aus Abschnitt 6 ist es in einer Kopie grün.
+
+**Unterwegs gefunden und behoben:** Eine neue Hilfsfunktion der Probe hieß wie eine vorhandene (`placeFloating`) und überschrieb sie: Skriptfehler, Menüs richteten sich nicht neu aus. Gefunden von `ablauf-zuletzt-geloescht` und
+`start-regeln`, umbenannt. Doppelte Funktionsnamen in `ui.js` meldet heute keine Prüfung direkt; Vorschlag fürs Backlog: eine kurze Prüfung in `schnittstelle-regeln`.
+
+**Wackler:** `offline-regeln` in WebKit verlor einmal dreimal hintereinander den Speicher (bekannter Absturz der Prüfumgebung, APD-181/APD-183), bei drei Läufen gleichzeitig. Allein war es danach zweimal grün.
+
+**Nicht geprüft:**
+
+- am Gerät. Ob iOS der App auf dem Home-Bildschirm jede Rückkehr meldet, zeigt nur das iPhone; die Frage alle 10 min fängt das ab
+- gegen die echten GitHub Pages; der Webserver der Prüfung bildet sie nach
+- die 10-min-Frage selbst und der Start aus dem Speicher nach 3 s mit anschließendem Hinweis: beides nutzt denselben Weg, hat aber keinen eigenen Testfall
+- der volle Prüflauf (nicht verlangt)
+
+**Bekannte Grenze:** Am Ende einer Liste verdeckt die Karte den untersten Streifen, bis man ‚Neu laden‘ oder x antippt.
 
 ## 9. Entwurf für CHANGELOG und Backlog
 
