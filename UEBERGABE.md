@@ -13,7 +13,7 @@ Sitzungskette: 0065 Tiefe 7 von 8, 0066 ist die letzte, die von selbst starten k
 | 5.20.0 / 3.77.0 | `vorbereitung-5.20.0` 842d962, `vorbereitung-3.77.0` ee714c3, Import `vorbereitung-bus` 25d1a23 (1.5.0) | enthält 5.19.1, voller Lauf offen | P-149 |
 | 5.21.0 / 3.78.0 | `bau-0063-nacht` 5cd04d5 / 4e53961 | enthält 5.19.1, voller Lauf offen | P-150 |
 | 5.22.0 / 3.79.0 und 5.23.0 / 3.80.0 | 87a6f0f / 1b339c2 und c49f7ae / 90c1527 (in `bau-0063-field`) | enthalten 5.19.1, voller Lauf offen; laut 0063 nur zusammen veröffentlichen | P-151, P-152 |
-| 5.24.0 / 3.81.0 | `bau-0063-field` 19fcbeb / c44b493 | enthält 5.19.1, voller Lauf läuft bei 0063 | P-153 |
+| 5.24.0 / 3.81.0 | `bau-0063-field` 19fcbeb / c44b493 | enthält 5.19.1, voller Lauf offen; 0063 prüft nur, was 5.19.1 berührt | P-153 |
 
 Sitzungen: 0062 = session_01HyGMKQpwQuL3LdXsgfJQAD, 0063 = session_01HyGMKQENJHeSLzTQDFLeSR, 0061 = session_01HyGMKSAwU5JtvbqnxAZWZQ, 0065 = session_01HyGMKTUbduuaEnwA9CHk8t.
 
