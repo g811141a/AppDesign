@@ -63,7 +63,7 @@ Auffällig: Fenster und Kachel haben dieselbe Farbe (1,00 : 1), heute und in jed
 | **C – Dunkelgraue Seite** | Seite #1c1c1e, Flächen wie B | Schatten wird etwas sichtbar, weicher | **löst dein Problem nicht:** Kachel / Seite 1,22, so schwach wie heute; auf OLED leuchtet die ganze Seite |
 | **D – Halbe Stufe und Kante** | Kachel #242426, Menü #363638, Kante wie A | beides zugleich, Schwarz bleibt, grauer Text am besten lesbar | Links 4,25 statt 4,66 : 1; Kachel nicht mehr Apples Normalwert |
 
-**Empfehlung D.** Die Kante trägt den größten Teil der Trennung, die hellere Fläche stützt sie, und kein Textpaar außer Blau und reinem Weiß verliert. Blau auf Kachel liegt mit 4,25 : 1 knapp unter 4,5; im Fenster haben wir heute schon 3,82 : 1. Die Prüfung nimmt Systemblau grundsätzlich aus (Designrichtlinie 16 nennt aber nur Weiß auf Blau). Das gehört als Ausnahme aufgeschrieben, siehe 8.
+**Empfehlung D.** Die Kante trägt den größten Teil der Trennung, die hellere Fläche stützt sie, und grauer und roter Text werden besser lesbar. Weiß (15,49) und Orange (7,22) verlieren etwas, bleiben aber weit über 4,5 : 1. Blau auf Kachel liegt mit 4,25 : 1 knapp unter 4,5; im Fenster haben wir heute schon 3,82 : 1. Die Prüfung nimmt Systemblau grundsätzlich aus (Designrichtlinie 16 nennt aber nur Weiß auf Blau). Das gehört als Ausnahme aufgeschrieben, siehe 8.
 
 ## 6. Auswirkungen
 
