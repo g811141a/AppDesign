@@ -56,6 +56,7 @@ Aufbau und Regeln wie in `README - Zusammenarbeit allgemein.md`, 0 Nr. 24 und 2.
 
 | Nr. | Thema | Version | Datum |
 |---|---|---|---|
+| APD-192 | **Großer Text: beim Drehen bleibt der oberste Eintrag oben (Wackler `hig (Text 23)` in WebKit, aus APD-173; Sitzung AppDesign 0063):** `keepPlace` der AD-Bean `scrollview` nimmt während des Drehens den gemerkten Eintrag (R-8.1); Prüfung `ablauf-drehen-luecke` APD-192/T-1 und APD-192/T-2 | 5.21.0 | 23.12.2026 |
 | APD-183 | **Wackler `offline-regeln` · webkit:** drei Versuche auch im Schritt ‚Update‘, jeder in einem frischen Browser (`tests/offline.mjs`); nachgestellt mit `PRUEF_OFFLINE_VERLUST` | 5.21.0 | 23.12.2026 |
 | APD-188 | **Prüfungen und Bilder wie am Gerät:** Messmodus mit Lage des Menüs, gemessene Prüfgrößen, Sollwerte vom Foto, `werkzeug/geraetebild.mjs`; Prüfungen APD-188/T-1 und APD-188/T-2; Usertest P-150 (Reiselogbuch 3.78.0) | 5.21.0 | 23.12.2026 |
 | APD-191 | **Selbsttest des Imports vor jeder App-Version** (`los`, `werkzeug/apps.json`); Prüfungen APD-191/T-1 bis APD-191/T-4 | 5.21.0 | 23.12.2026 |

@@ -1251,8 +1251,10 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
   // R-8.1 (seit 4.21.0, APD-17): Ändert die App die Anordnung selbst (z. B. Seitenleiste ein/aus – die Breite des Inhalts und
   // damit die Zeilenhöhen ändern sich, das Fenster nicht), bleibt oben derselbe Eintrag: keepPlace(() => { …; render(); }).
   function keepPlace(change) {
-    const anchor = topAnchor();
-    if (anchor && 'sel' in anchor) anchor.app = true;
+    // Seit 5.21.0 (APD-192, R-8.1): hat das Fenster schon die neue Größe, resize aber noch nicht (Umbau ab Text 23 über den ResizeObserver, unter Last), ist die
+    // Seite schon gedreht – dann gilt der vor dem Drehen gemerkte Eintrag, wie in rememberTop, nicht der, der jetzt oben liegt
+    const turned = keepTurned(), anchor = turned ? keepTop : topAnchor();
+    if (!turned && anchor && 'sel' in anchor) anchor.app = true;
     change();
     // Seit 4.59.0 (RLB-121/W-4, R-8.1): der Umbau bei großer Schrift folgt der neuen Breite von main sofort – kam er erst ein Bild später
     // (ResizeObserver), stand nach Seitenleiste ein/aus am iPad hoch ein anderer Eintrag oben und das Gedächtnis war veraltet
