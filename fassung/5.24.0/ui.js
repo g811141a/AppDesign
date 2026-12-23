@@ -386,8 +386,10 @@ function touchUpInside(button, action) {
   button.addEventListener('pointercancel', e => { if (touch?.id === e.pointerId) end(); if (doneAt === Infinity) doneAt = performance.now(); });
   button.addEventListener('pointerup', e => {
     if (e.pointerType === 'mouse' || (touch && touch.id !== e.pointerId)) return;
-    if (touch && !moved(e)) fire(performance.now());
-    else { end(); doneAt = performance.now(); }
+    // Leeren und Zurückholen ändern die Höhe des Felds, der Inhalt rückt nach: der Klick dieser Berührung träfe dann, was jetzt unter dem Finger liegt, z. B. ↺ der
+    // Smiley-Leiste oder das Häkchen (Fund 0069/F-2, seit 5.19.2). Er gehört zur Berührung und zählt nirgends.
+    if (touch && !moved(e)) { klickVerschlucken(e.clientX, e.clientY); fire(performance.now()); }
+    else { if (doneAt === Infinity) klickVerschlucken(e.clientX, e.clientY); end(); doneAt = performance.now(); }
   });
   button.addEventListener('keydown', () => { doneAt = -Infinity; });
   button.addEventListener('click', e => {
