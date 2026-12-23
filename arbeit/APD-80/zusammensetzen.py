@@ -20,4 +20,4 @@ for v in 'abcd':
 brett([(N[v], foto('iPhone', i, v)) for i in (2, 3) for v in N], 420, 'Übersicht iPhone hoch', 5)
 # Ausschnitt in Originalgröße der Bildpunkte: Ecke von Kachel und Menü
 brett([(N[v].split(' – ')[0], foto('iPhone', 2, v).crop((0, 930, 600, 1530))) for v in N] + [(N[v].split(' – ')[0] + ' · Menü', foto('iPhone', 4, v).crop((60, 780, 660, 1380))) for v in N], 480, 'Ausschnitt Kanten', 5)
-brett([(N[v] + ' · Kontrast erhöhen', foto('iPhone', i, v, '-more')) for v in ('heute', 'd') for i in (2, 3)], 480, 'Kontrast erhöhen heute und D', 4)
+brett([(N[v].split(' – ')[0] + ' · Kontrast erhöhen', foto('iPhone', i, v, '-more')) for v in ('heute', 'd') for i in (2, 3)], 480, 'Kontrast erhöhen heute und D', 4)

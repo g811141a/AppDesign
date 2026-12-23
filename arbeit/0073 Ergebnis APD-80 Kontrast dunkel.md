@@ -1,0 +1,134 @@
+# APD-80 – Kontrast im dunklen Modus: Messung, Varianten, Empfehlung (Sitzung AppDesign 0073)
+
+**Stand 24.12.2026** · Zweig `bau-0073-apd80` · nur Muster und Vorlage, in `v5/` ist nichts geändert, nichts veröffentlicht. Gemessen am Stand 5.24.0 / 3.81.0.
+
+## 1. Kurz
+
+- **Dein Eindruck stimmt.** Kachel gegen Seite hat heute 1,23 : 1, die Kante der Kachel gegen die Seite 1,35 : 1. Der Schatten, der die Kacheln hell absetzt, ist auf Schwarz unsichtbar (1,00 : 1).
+- **Unsere Farben sind genau die von Apple.** Apple hat dasselbe schwache Verhältnis, setzt aber Schwebendes zusätzlich mit einer hellen Kante ab. Die ist bei uns deutlich dunkler.
+- **Empfehlung: Variante D** (Seite bleibt schwarz, Kachel eine halbe Stufe heller, Kante heller). Reicht dir das am Gerät nicht, ist B mit ‚Hellere Kante‘ die kräftigste Möglichkeit.
+- Vor der Entscheidung bitte die **Probeseite** am iPhone und iPad ansehen: Wie hell Schwarz und Dunkelgrau wirken, zeigt nur das Gerät.
+
+## 2. Dateien (Ordner `arbeit/APD-80/`)
+
+| Datei | Inhalt |
+|---|---|
+| `Probeseite Kontrast dunkel.html` | zum Ausprobieren, eine Datei ohne Netz: die App mit erfundener Reise, oben Umschalter Heute · A · B · C · D, ‚Hellere Kante‘ (zu Heute, B und C dazu), ‚Kontrast erhöhen‘ |
+| `Übersicht iPhone hoch.png`, `Ausschnitt Kanten.png` | alle fünf nebeneinander; Ecken und Menü vergrößert |
+| `Variante A` bis `D`, je `iPhone hoch.png` und `iPad quer.png` | Liste, Reiselogbuch, Fenster des Tages, Menü – jeweils neben heute |
+| `Kontrast erhöhen heute und D.png` | mit der Bedienungshilfe des Geräts |
+| `varianten.mjs` | die Farbwerte jeder Variante; die übrigen `.mjs` und `.py` erzeugen Bilder, Messung und Probeseite |
+
+Die Probeseite fasst den Speicher des Geräts nicht an: Deine echten Reiselogbücher bleiben unberührt. Eingaben darin sind nach dem Schließen weg. Links zu Karten sind abgeschaltet.
+
+## 3. Messung
+
+Verhältnis nach WCAG (1 = kein Unterschied), aus den Farbwerten der laufenden App, Ränder zusätzlich an Bildpunkten nachgemessen. Für Flächen gibt es bei uns und in der HIG-Seite ‚Dark Mode‘ keinen Mindestwert; für Text gilt 4,5 : 1 (R-10.2).
+
+| Paar | Heute | A | B | C | **D** |
+|---|---|---|---|---|---|
+| Kachel / Seite | 1,23 | 1,23 | **1,51** | 1,22 | 1,36 |
+| Kante der Kachel / Seite | 1,35 | **2,19** | 1,35 | 1,54 | **2,19** |
+| Schatten / Seite | 1,00 | 1,00 | 1,00 | 1,19 | 1,00 |
+| Trennlinie / Kachel | 1,45 | 1,86 | 1,53 | 1,53 | 1,59 |
+| Fenster / Seite | 1,23 | 1,23 | 1,51 | 1,22 | 1,36 |
+| Kasten im Fenster / Fenster | 1,22 | 1,22 | 1,23 | 1,23 | 1,28 |
+| Feld / Kasten im Fenster | 1,22 | 1,22 | 1,23 | 1,23 | 1,28 |
+| Schaltfläche der Leiste / Seite | 1,85 | 1,85 | 2,30 | 1,86 | 2,16 |
+| Menü / Seite (deckend) | 1,51 | 1,51 | 1,85 | 1,50 | 1,74 |
+| Menü / Kachel (deckend) | 1,22 | 1,22 | 1,23 | 1,23 | 1,28 |
+| Text / Kachel | 17,01 | 17,01 | 13,94 | 13,94 | 15,49 |
+| Grauer Text / Kachel | 5,93 | 5,93 | 6,30 | 6,30 | **7,01** |
+| Grauer Text / Kasten im Fenster | 4,85 | 4,85 | 5,13 | 5,13 | 5,45 |
+| Blauer Text (Links) / Kachel | 4,66 | 4,66 | 3,82 | 3,82 | 4,25 |
+| Blaues Häkchen / Menü | 3,82 | 3,82 | 3,11 | 3,11 | 3,31 |
+| Rot / Menü | 4,94 | 4,94 | 4,98 | 4,98 | 5,29 |
+
+Auffällig: Fenster und Kachel haben dieselbe Farbe (1,00 : 1), heute und in jeder Variante. Getrennt werden sie durch die Abdunkelung der Seite dahinter und durch die Kante.
+
+## 4. So macht es Apple
+
+- **Schwarze Seite, #1c1c1e-Kachel, #38383a-Linie, keine Kante:** ausgemessen im Bild einer gruppierten Liste ([HIG Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables), dunkle Fassung). Genau unsere heutigen Werte.
+- **Zwei Stufen:** ‚base‘ (dunkler, tritt zurück) und ‚elevated‘ (heller, tritt hervor) für das, was darüberliegt, z. B. Popover und Blatt; am iPad auch bei geteiltem Bildschirm ([HIG Dark Mode](https://developer.apple.com/design/human-interface-guidelines/dark-mode), [WWDC19, Implementing Dark Mode on iOS](https://developer.apple.com/videos/play/wwdc2019/214/)). Die HIG rät, die Systemfarben zu nehmen. B, C und D weichen davon ab.
+- **Schwebendes hat eine helle Kante:** im Bild von Notizen (iOS, dunkel; [HIG Color](https://developer.apple.com/design/human-interface-guidelines/color)) ist das Menü auf Schwarz innen #1c1c1c, sein Rand #404040 bis #464646. Unsere Kante ist #242424, in A und D #454545. Apple zeigt das an Glas, nicht an Listenkacheln – die Übertragung auf Kacheln ist unser Schritt.
+- **‚Kontrast erhöhen‘ hellt bei Apple auch Flächen auf:** die Graustufe systemGray6 steigt dunkel von #1c1c1e auf #242426, systemGray5 von #2c2c2e auf #363638, systemGray4 von #3a3a3c auf #444446 (HIG Color, Tabelle ‚system gray colors‘). D nimmt diese Stufen für die normale Darstellung. Dass die Kachelfarbe selbst (secondarySystemGroupedBackground) gleich mitsteigt, ist eine Vermutung; Apple nennt dafür keine Zahlen.
+- Nicht belegt: eigene Bilder von Einstellungen, Erinnerungen oder Notizen dunkel auf deinen Geräten. In `apple-referenz/` liegen nur helle.
+
+## 5. Varianten
+
+| | Was sich ändert | Dafür | Dagegen |
+|---|---|---|---|
+| **A – Hellere Kante** | nur Kante und Trennlinie | kleinster Eingriff, Flächen bleiben genau Apple, Text unverändert | Flächen bleiben fast gleich dunkel, wirkt gezeichnet statt abgesetzt |
+| **B – Hellere Kachel** | alle Flächen eine Apple-Stufe heller | größter Unterschied der Flächen | Links nur noch 3,82 : 1, Häkchen im Menü 3,11 : 1; am weitesten von Apple weg; wirkt grauer |
+| **C – Dunkelgraue Seite** | Seite #1c1c1e, Flächen wie B | Schatten wird etwas sichtbar, weicher | **löst dein Problem nicht:** Kachel / Seite 1,22, so schwach wie heute; auf OLED leuchtet die ganze Seite |
+| **D – Halbe Stufe und Kante** | Kachel #242426, Menü #363638, Kante wie A | beides zugleich, Schwarz bleibt, grauer Text am besten lesbar | Links 4,25 statt 4,66 : 1; Kachel nicht mehr Apples Normalwert |
+
+**Empfehlung D.** Die Kante trägt den größten Teil der Trennung, die hellere Fläche stützt sie, und kein Textpaar außer Blau und reinem Weiß verliert. Blau auf Kachel liegt mit 4,25 : 1 knapp unter 4,5; im Fenster haben wir heute schon 3,82 : 1. Die Prüfung nimmt Systemblau grundsätzlich aus (Designrichtlinie 16 nennt aber nur Weiß auf Blau). Das gehört als Ausnahme aufgeschrieben, siehe 8.
+
+## 6. Auswirkungen
+
+- **Hell:** unverändert. Alle 4 Ansichten auf iPhone hoch und iPad quer mit jeder Variante Bildpunkt für Bildpunkt verglichen.
+- **Ausgabe:** Die Vorschau bleibt gleich (alle Farben mit jeder Variante verglichen, dunkel). HTML und PDF habe ich nicht erzeugt; die Varianten ändern nur Farben der dunklen App.
+- **‚Kontrast erhöhen‘:** braucht in B, C und D eigene Werte. Sonst wäre die Linie kaum heller als normal, und das blaue Häkchen im Menü fiele unter 4,5 : 1 (bei D 4,26, von der Prüfung rot gemeldet). In D: Linie #7c7c80, Blau #5cb8ff (beides Werte aus Apples Tabellen für erhöhten Kontrast), Kante 50 % Weiß.
+- **Glas:** Menü und Kapsel behalten 75 % Deckung, nur die Grundfarbe wird heller. ‚Glas‘ aus und ‚Transparenz reduzieren‘ sind in den Farbwerten vorgesehen, aber nicht in Bildern geprüft.
+- **Andere Apps:** keine Änderung nötig, die Werte stehen nur in `design.css`.
+
+## 7. Geprüft und nicht geprüft
+
+- `hig.mjs` (Kontrast R-10.2 und Grundregeln) in 4 Ansichten × 2 Geräten: Chromium alle fünf Stände mit und ohne ‚Kontrast erhöhen‘ grün; WebKit alle fünf normal, dazu Heute und D mit ‚Kontrast erhöhen‘ grün. Gegenprobe mit zu dunklem Grau: rot.
+- Probeseite in Chromium und WebKit grün: Umschalten auch bei offenem Fenster, kein Netz, Speicher des Geräts unberührt. Gegenprobe mit echtem Speicher: rot. (Beim ersten Mal blieb sie grün, weil sie vor dem automatischen Speichern maß; die Prüfung speichert jetzt ausdrücklich.)
+- **Nicht geprüft:** echtes iPhone und iPad, iPhone quer, iPad hoch, große Schrift, Sprechblase, gesperrte und gelöschte Reiselogbücher, markierte Kacheln (gelb, blau), voller Prüflauf.
+
+## 8. Zu entscheiden (4)
+
+1. **Welche Variante?** Empfehlung **D**, nach dem Blick auf die Probeseite.
+2. **Blau dunkel lassen (#0a84ff)?** Empfehlung **ja**: Systemblau bleibt überall gleich; Links 4,25 : 1 kommen als bewusste Abweichung in Abschnitt 16.
+3. **Als allgemeine Regel für alle Apps?** Empfehlung **ja**, die Farben stehen ohnehin nur in AppDesign.
+4. **Wortlaut in 9 freigeben?** Erst nach 1 bis 3; gilt nur für D.
+
+## 9. Wortlaut (Entwurf für D, nicht eingesetzt)
+
+**Designrichtlinie 2, Einleitung – alt:** ‚Helligkeitsstufen wie bei Apple: Hintergrund → Kasten/Fenster → Schaltfläche (im Dunkelmodus Schwarz → Dunkelgrau → heller).‘
+**neu:** ‚Helligkeitsstufen wie bei Apple: Hintergrund → Kasten/Fenster → Schaltfläche (im Dunkelmodus Schwarz → Dunkelgrau → heller). Dunkel ist ein Schatten auf Schwarz nicht zu sehen; darum setzen dort eine hellere Kante (`--shadow-line`) und Apples Graustufen für erhöhten Kontrast Kacheln, Menüs und Fenster ab.‘
+
+**Tabelle in 2, Spalte ‚Dunkel‘:**
+
+| Variable | alt | neu |
+|---|---|---|
+| `--card` | `#1c1c1e` | `#242426` |
+| `--dlg-bg` / `--dlg-card` / `--dlg-field` | `#1c1c1e` / `#2c2c2e` / `#1c1c1e` | `#242426` / `#363638` / `#242426` |
+| Menüs, Sprechblase, Erklärung (neu: `--menu-bg`, hell `#ffffff`) | `#2c2c2e`, fest an 4 Stellen | `#363638` |
+| `--btn` | `#3a3a3c` | `#444446` |
+| `--shadow-line` | `0 0 0 .5px rgba(255,255,255,.14)` | `0 0 0 .5px rgba(255,255,255,.27)` |
+| `--muted` | `#98989d` | `#aeaeb2` |
+| `--line` | `#38383a` | `#444446` |
+| `--danger` | `#ff6961` | `#ff8a82` |
+| `--sw-off` | `#39393d` | `#48484a` |
+| `--th-bg` / `--th-line` | `#2c2c2e` / `#48484a` | `#363638` / `#545456` |
+| `--zebra` | `#161618` | `#1c1c1e` |
+
+Die Zeile `--kopf-verlauf` nennt dunkel dann `#242426` und `#363638`. Ohne eigene Zeile in der Richtlinie ändern sich auch `--field-line`, `--row-hover`, `--beruehrt`, `--heben`, `--gross-bg`, `--glas-knopf` und `--glas-karte` (Werte in `varianten.mjs`).
+
+**Tabelle ‚Kontrast erhöhen‘, Spalte ‚Dunkel‘:** `--accent` alt `#409cff`, neu `#5cb8ff` · `--danger` alt `#ff6961`, neu `#ff8a82` · `--line` · `--th-line` alt `#636366`, neu `#7c7c80` · neue Zeile `--shadow-line`: hell unverändert, dunkel `0 0 0 .5px rgba(255,255,255,.5)`.
+
+**Abschnitt 16, neue Zeilen:**
+- ‚Blauer Text und blaue Icons auf Kachel, Kasten und Menü (`--accent`), dunkel | 4,3 : 1 Kachel · 3,3 : 1 Kasten und Menü | Apple-Systemblau wie in allen Apple-Apps; mit ‚Kontrast erhöhen‘ mindestens 4,5 : 1 | (Datum)‘
+- ‚Kachel dunkel heller als bei Apple, dazu eine feine helle Kante (Apple: #1c1c1e ohne Kante) | 1,36 statt 1,23 : 1 | Wunsch des Nutzers (APD-80) | (Datum)‘
+
+R-1.9 und R-3.2 bleiben im Wortlaut.
+
+## 10. Für den Bau (später, nur mit deinem Ja)
+
+- AD-Bean: keine, weil sich nur Farbwerte ändern. Betroffen sind `v5/design.css` und der Sollwert für dunkel bei ‚Kontrast erhöhen‘ in `tests/ablauf.mjs`.
+- Testfälle (automatisch):
+  - T-1 dunkel: Kachel gegen Seite mindestens 1,3 : 1, Kante gegen Seite mindestens 2 : 1 (neu in `hig.mjs`, am heutigen Stand rot)
+  - T-2 Menü, Sprechblase und Erklärung haben dieselbe Fläche, mit Glas, ohne Glas und mit ‚Transparenz reduzieren‘
+  - T-3 ‚Kontrast erhöhen‘ dunkel: Linie heller als normal, jeder Text und jedes Icon mindestens 4,5 : 1
+  - T-4 hell und Ausgabe unverändert
+  - T-5 markierte, gesperrte und gelöschte Kacheln, große Schrift, alle vier Lagen
+- Testfall (User): iPhone und iPad dunkel, am Tag und im dunklen Raum: Kacheln, Menü und Fenster klar abgesetzt, nichts blendet.
+- Stufe: voll, weil sich `design.css` ändert.
+
+**Entwurf CHANGELOG:** ‚**Kontrast dunkel (APD-80):** Kacheln, Fenster und Menüs heben sich im dunklen Modus deutlicher ab: Flächen eine halbe Stufe heller (Kachel #242426), feine Kante heller, grauer Text besser lesbar. Die Seite bleibt schwarz, hell und Ausgabe unverändert. AD-Bean: keine, weil sich nur Farbwerte ändern.‘
+
+**Entwurf Backlog APD-80 (Ergänzung):** ‚Muster, Messung und Vorlage fertig (Sitzung 0073, `arbeit/0073 Ergebnis APD-80 Kontrast dunkel.md`): Empfehlung D, 4 Entscheidungen offen, zuerst Probeseite am Gerät ansehen.‘

@@ -5,12 +5,12 @@ import { css } from './varianten.mjs';
 export const pw = createRequire(process.env.PRUEF_PW || import.meta.url)('playwright');
 export const APP = new URL('../../../ReiseLogBuch/index.html', import.meta.url).href;
 const tag = (n, o) => ['2026-05-' + String(n).padStart(2, '0'), o];
-const reise = { id: 'a', title: 'Rundreise Portugal', participants: 'Anna, Ben', start: '2026-05-04', end: '2026-05-12', transport: ['flug', 'pkw', 'zug'], moodColumn: true, kmColumn: true, foodColumn: true,
+export const reise = { id: 'a', title: 'Rundreise Portugal', participants: 'Anna, Ben', start: '2026-05-04', end: '2026-05-12', transport: ['flug', 'pkw', 'zug'], moodColumn: true, kmColumn: true, foodColumn: true,
   quarterColumn: true, quarterList: true, priceOn: true, fazit: '😊 Eine runde Reise\nGern wieder', kosten: 1480, days: Object.fromEntries([
     tag(4, { weather: '☀️', program: 'Ankunft in Lissabon\nSpaziergang durch die Altstadt', comment: '😊 Schöner Beginn', km: 6.5, food: '🍽️ Gasthaus am Hafen – gut', quarter: 'Hotel Muster', place: 'Lissabon, Portugal', price: 98 }),
     tag(5, { weather: '🌤', program: 'Museum und Aussichtspunkt\nFahrt mit der Straßenbahn', comment: '😊 Abwechslungsreich', km: 9, food: '🍽️ Kleine Küche – sehr gut', sameQuarter: true }),
     tag(6, { weather: '🌦', program: 'Zugfahrt nach Porto\nBrücke und Uferweg', comment: '😐 Am Nachmittag Regen', km: 4.5, quarter: 'Pension Beispiel', place: 'Porto, Portugal', price: 74 })]) };
-const weitere = [['b', 'Wandern in den Dolomiten', '2026-07-11', '2026-07-18'], ['c', 'Nordseeküste', '2025-08-02', '2025-08-09'], ['d', 'Städtereise Prag', '2025-04-10', '2025-04-13'], ['e', 'Winter in Lappland', '2025-01-18', '2025-01-25'],
+export const weitere = [['b', 'Wandern in den Dolomiten', '2026-07-11', '2026-07-18'], ['c', 'Nordseeküste', '2025-08-02', '2025-08-09'], ['d', 'Städtereise Prag', '2025-04-10', '2025-04-13'], ['e', 'Winter in Lappland', '2025-01-18', '2025-01-25'],
   ['f', 'Radtour am Donauufer', '2024-06-14', '2024-06-20']].map(([id, title, start, end]) => ({ id, title, participants: 'Anna, Ben', start, end, transport: ['pkw'], days: {} }));
 export const GERAETE = { 'iPhone hoch': { viewport: { width: 402, height: 812 }, isMobile: true, deviceScaleFactor: 3 }, 'iPad quer': { viewport: { width: 1194, height: 802 }, deviceScaleFactor: 2 } };
 export const SZENEN = ['Liste', 'Reiselogbuch', 'Fenster des Tages', 'Menü'];
