@@ -388,7 +388,7 @@ export async function checkEnterDone(p, { open, fields = [], multi = '', where =
 // die AD-Bean highlight den Klick (eigener Code, echt nachgestellt). APD-124/B-14 die Undo-Taste holt den Text danach zurück (R-5.6).
 // Seit 5.19.1 (P-148): der Finger liegt 130 ms auf – tap() ist kürzer als die 80 ms, nach denen highlight die Schaltfläche hebt. APD-124/B-15 ⓧ → Pfeil → ⓧ: die
 // Schaltfläche bleibt beim Drücken unter dem Finger und danach an ihrer Stelle im Feld; APD-124/B-16 gleich nach dem ⓧ setzt die App einen Text (Vorschlag, P-148/4).
-// Seit 5.19.2 (P-154/5, Testfall-Liste arbeit/0066 Bau-Frage 5.19.2.md T-1 bis T-4): APD-124/B-18 die Messung vom iPad nachgebildet – Safari meldet das Loslassen nicht. Das Ende einer
+// Seit 5.19.2 (P-154/5, Testfall-Liste arbeit/APD-124 0067 Testfall-Liste.md): APD-124/B-18 die Messung vom iPad nachgebildet – Safari meldet das Loslassen nicht. Das Ende einer
 // Berührung (touchend, danach der Klick, sofern beide nicht verhindert sind) kommt erst kurz vor dem nächsten Aufsetzen, das als zweiter Finger zählt; pointerup kommt nie.
 // Sechsmal abwechselnd ⓧ und Pfeil: jedes Tippen wirkt genau einmal, nichts bleibt hervorgehoben, der Fokus bleibt. next(): was vor jedem Tippen nötig ist (Suchfeld: neu füllen).
 export async function checkMissingEnd(p, sel, E, { button = '.ad-field-clear', values, times = 6, next = null, nr = 'APD-124/B-18' }) {
@@ -421,7 +421,7 @@ export async function checkMissingEnd(p, sel, E, { button = '.ad-field-clear', v
   await p.evaluate(() => { window.__missingC.abort(); dispatchEvent(new PointerEvent('pointerup', { pointerId: 99, pointerType: 'touch' })); });
   out.forEach(t => E(sel, `${t} (${nr})`));
 }
-// Seit 5.19.2 (P-154/5, T-5 bis T-7): Tippdauer 15 bis 1000 ms wirkt genau einmal (APD-124/B-19), Finger über 10 px gewandert gar nicht (APD-124/B-20), Maus und Klick ohne
+// Seit 5.19.2 (P-154/5): Tippdauer 15 bis 1000 ms wirkt genau einmal (APD-124/B-19), Finger über 10 px gewandert gar nicht (APD-124/B-20), Maus und Klick ohne
 // Zeiger wie von VoiceOver genau einmal, auch gleich nach dem Finger (APD-124/B-21); der Fokus bleibt. Chromium mit echten Berührungen (CDP), WebKit mit nachgebildeten Ereignissen.
 export async function checkTouchDuration(p, sel, E, { button = '.ad-field-clear', durations = [15, 60, 100, 200, 290, 310, 500, 1000] } = {}) {
   if (!await p.evaluate(() => navigator.maxTouchPoints > 0 || 'ontouchstart' in window)) return;
