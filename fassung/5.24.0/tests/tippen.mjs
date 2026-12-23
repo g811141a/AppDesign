@@ -17,16 +17,16 @@ const sitzungen = new WeakMap();
 const echtMoeglich = p => p.context().browser()?.browserType().name() === 'chromium';
 const cdpVon = async p => { if (!sitzungen.has(p)) sitzungen.set(p, await p.context().newCDPSession(p)); return sitzungen.get(p); };
 
-// Mitte des sichtbaren Teils; el bleibt in der Seite gemerkt, um es beim Halten zu messen
+// Mitte des sichtbaren Teils (clientWidth/clientHeight, denn das Safari-Modell meldet mit offener Tastatur ein kleineres innerHeight); el bleibt in der Seite gemerkt, um es beim Halten zu messen
 const punkt = el => { const r = [...el.getClientRects()].find(r => r.width && r.height) || el.getBoundingClientRect(); window.__tippZiel = el;
-  const l = Math.max(0, r.left), o = Math.max(0, r.top), re = Math.min(innerWidth, r.right), u = Math.min(innerHeight, r.bottom); return { x: (l + re) / 2, y: (o + u) / 2 }; };
+  const l = Math.max(0, r.left), o = Math.max(0, r.top), re = Math.min(document.documentElement.clientWidth, r.right), u = Math.min(document.documentElement.clientHeight, r.bottom); return { x: (l + re) / 2, y: (o + u) / 2 }; };
 // Warten wie tap() von Playwright: zu sehen, nicht gesperrt, zwei Bilder an derselben Stelle, nichts liegt darüber. Nicht mit tap({ trial: true }): das schickt der Seite trotzdem
 // pointerdown bis touchend, und die Hörer von ui.js am window sehen sie (gemessen in Chromium, Sitzung 0070).
 const bereit = async (el, timeout) => {
   const bis = performance.now() + timeout, bild = () => new Promise(r => requestAnimationFrame(r)); let grund = '';
   for (let i = 0; ; i++) {
     const a = el.getBoundingClientRect(); await bild(); await bild(); const r = el.getBoundingClientRect();
-    const k = [...el.getClientRects()].find(r => r.width && r.height), an = !k ? null : document.elementFromPoint((Math.max(0, k.left) + Math.min(innerWidth, k.right)) / 2, (Math.max(0, k.top) + Math.min(innerHeight, k.bottom)) / 2);
+    const k = [...el.getClientRects()].find(r => r.width && r.height), an = !k ? null : document.elementFromPoint((Math.max(0, k.left) + Math.min(document.documentElement.clientWidth, k.right)) / 2, (Math.max(0, k.top) + Math.min(document.documentElement.clientHeight, k.bottom)) / 2);
     const label = an?.closest?.('label')?.control;
     if (!el.isConnected) return 'nicht mehr in der Seite';   // WEG
     if (!k || getComputedStyle(el).visibility !== 'visible') grund = 'nicht zu sehen';

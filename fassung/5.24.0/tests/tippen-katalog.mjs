@@ -6,6 +6,7 @@
 // Langes Drücken (Kacheln mit AD-Bean longpress): bei T-3 geht nach 0,6 s das Kontextmenü auf, der Finger liegt ja noch – dann zählt nur, dass danach nichts hängen bleibt.
 import { pruefung } from './pruefe.mjs';
 import { arbeitsOrdner } from './version.mjs';
+import { safariWischen } from './safari.mjs';
 import { tippe, endeNach } from './tippen.mjs';
 import { readFileSync } from 'node:fs';
 
@@ -21,7 +22,8 @@ export const GEGENPROBEN_TIPPEN = {
   tippenDoppelt: { was: 'T-3: der verspätete Klick wirkt noch einmal', beans: ['searchfield'], ersetze: [['fire(Infinity)', 'fire(performance.now())']], zeichen: /T-3 searchfield [^\n]*#bksclear/ },
 };
 
-// Stellen, die erst nach Schritten da sind: [Bean, Schritte (ohne Finger angeklickt; ‹Feld=Text› füllt), Stellen]
+// Stellen, die erst nach Schritten da sind: [Bean, Schritte (ohne Finger angeklickt; ‹Feld=Text› füllt; Funktion), Stellen, was der Finger absichtlich anders macht als der Klick: Stelle → oberste Zeile im Protokoll]
+const kachelAuf = sel => Object.assign(async p => { const r = await p.locator(sel).boundingBox(); await safariWischen(p, r.x + r.width - 40, r.y + r.height / 2, [1, 2, 3, 4, 5, 6, 7, 8].map(i => [-25 * i, 0, 16])); }, { text: `${sel} gewischt` });
 const FAELLE = [
   ['presentation', ['#adLeiste [data-command="more"]'], ['.menu .mi:first-of-type', '.menu .mi[aria-haspopup]', '.menu .mi.red', '.layer']],
   ['presentation', ['#adLeiste [data-command="more"]', '.menu .mi.red'], ['.pop .btns button:first-child', '.pop .btns button:last-child', '.layer']],
@@ -33,7 +35,8 @@ const FAELLE = [
   ['expansiontooltip', ['#bkExLang'], ['#dlgX', '#dlg .dlg-head h3']],
   ['guidedform', ['#bkGfOpen'], ['#dlg .dlg-head button:not(#dlgX)', '#dlgX']],
   ['recentlydeleted', ['#bkProbe [data-del]'], ['#bkRd > button', '#bkRd [data-del]']],
-  ['pathmonitor', ['#bkPmAus'], ['#bkPmAn', '.ad-pathmonitor-banner, .ad-pathmonitor']],
+  ['pathmonitor', ['#bkPmAus'], ['.ad-pathmonitor-toast', '#bkPmAn']],
+  ['swipeactions', [kachelAuf('[data-k="k1"]')], ['.ad-swipeactions-button', '.ad-swipeactions-button.destructive', '[data-k="k1"]', '[data-k="k2"]'], { '[data-k="k1"]': /^toggle · closed · Erster/, '[data-k="k2"]': /^toggle · closed · Erster/ }],   // R-7.8 W-4, W-42: schließt nur
   ['scrollview', ['#bkSvRows'], ['.ad-scrollview-buttons button:last-child', '#bkSvRows', '.ad-navigationbar-title']],
   ['splitview', [], ['#side .side-row:not(.current)', '#sideHide', '#sideMore', '#back']],
   ['field', ['#bkFiLine=Eins zwei'], ['.ad-field-clear', '#bkFiText']],
@@ -69,16 +72,19 @@ export async function tippenKatalog(pw, { out, teil = '' } = {}) {
   const b = await t.browser(); let n = 0;
   for (const ansicht of gp ? ['iPad quer'] : ['iPad quer', 'iPhone hoch'].filter(a => a.startsWith(teil.replace(/^tippen ?/, '')))) {
     const p = await t.seite(b, ansicht);
-    await p.addInitScript(() => { let fokus = -1e9; addEventListener('focusin', e => { if (e.target.matches?.('input, textarea')) fokus = performance.now(); }, true);
+    // jedes Laden beginnt ohne gespeicherte Daten; Drucken und Teilen enden sofort (sonst hängt das Protokoll vom Druckdienst ab)
+    await p.addInitScript(() => { try { localStorage.clear(); } catch { } window.print = () => {}; navigator.canShare = () => true; navigator.share = async () => {};
+      let fokus = -1e9; addEventListener('focusin', e => { if (e.target.matches?.('input, textarea')) fokus = performance.now(); }, true);
       window.__fokusFrei = async () => { while (performance.now() - fokus < 1020) await new Promise(r => setTimeout(r, 20)); }; });
     if (gp) await p.route(new RegExp(`/${V}/ui\\.js(\\?.*)?$`), r => r.fulfill({ body: ui, contentType: 'text/javascript' }));
     const lade = async bean => { await p.goto('about:blank'); await p.goto(new URL(`katalog/index.html#${bean}`, ORDNER).href); await p.waitForFunction(() => window.__katalog);
-      await p.evaluate(b => { try { localStorage.clear(); } catch { } if (AD.isPhone() && b !== 'splitview') AD.splitview.show('secondary', () => __katalog.showBean(b)); else if (AD.isPhone()) AD.splitview.show('secondary'); }, bean); return steht(p, 150); };
+      await p.evaluate(b => { if (AD.isPhone() && b !== 'splitview') AD.splitview.show('secondary', () => __katalog.showBean(b)); else if (AD.isPhone()) AD.splitview.show('secondary'); }, bean); return steht(p, 150); };
     // Ausgangslage: zuerst nur schließen und neu zeichnen; steht die Bean dann nicht wie frisch geladen da, neu laden
     const start = async (bean, frisch, schritte) => {
       await p.evaluate(b => { [...AD.presentation.stack].reverse().forEach(h => AD.presentation.dismiss(h)); if (AD.msg.open) AD.msg.close(); document.activeElement?.blur?.(); __katalog.showBean('serviceworker'); __katalog.showBean(b); }, bean);
       if (await steht(p, 100) !== frisch.z) frisch.z = await lade(bean);
-      for (const s of schritte) { const [, sel, text] = s.match(/^(#\w+)=(.*)$/) || [];
+      for (const s of schritte) { if (typeof s === 'function') { await s(p); await steht(p, 150); continue; }
+        const [, sel, text] = s.match(/^(#\w+)=(.*)$/) || [];
         if (sel) { await p.locator(sel).focus(); await p.locator(sel).fill(text); } else { const e = await p.$(s); if (!e) throw new Error(`Schritt ${s} fehlt`); await e.evaluate(ausloesen); }
         await steht(p, 150); }
     };
@@ -92,20 +98,21 @@ export async function tippenKatalog(pw, { out, teil = '' } = {}) {
           const alle = [...document.querySelectorAll('#app *')]; liste.push(e.id ? '#' + CSS.escape(e.id) : `nr:${alle.indexOf(e)}`);
         } return liste; }, JE_ART);
       const faelle = [[bean, [], ziele], ...FAELLE.filter(f => f[0] === bean)];
-      for (const [, schritte, stellen] of faelle) for (const stelle of stellen) {
+      for (const [, schritte, stellen, anders = {}] of faelle) for (const stelle of stellen) {
         const wo = () => p.evaluateHandle(s => s.startsWith('nr:') ? document.querySelectorAll('#app *')[+s.slice(3)] : [...document.querySelectorAll(s)].find(e => e.getClientRects().length && !e.disabled), stelle).then(h => h.asElement());
         const los = async () => { await start(bean, frisch, schritte); return wo(); };
         try {
           let el = await los();
-          if (!el) { if (schritte.length && !(bean === 'splitview')) t.fehler('R-3.6', `T-1 ${bean} ${stelle} fehlt nach ${schritte.join(' › ')}`); continue; }
+          if (!el) { if (schritte.length && !(bean === 'splitview')) t.fehler('R-3.6', `T-1 ${bean} ${stelle} fehlt nach ${schritte.map(s => s.text || s).join(' › ')}`); continue; }
           const art = await el.evaluate(e => ({ name: e.id ? '#' + e.id : (e.getAttribute('aria-label') || e.textContent.trim().slice(0, 30) || e.className), lang: e.dataset.adBean === 'longpress', knopf: e.matches('button'), feld: e.matches('input, textarea'), schicht: e.matches('.layer') }));
-          const name = `${bean} ${schritte.length ? schritte.at(-1) + ' › ' : ''}${art.name}`; n++;
+          const name = `${bean} ${schritte.length ? (schritte.at(-1).text || schritte.at(-1)) + ' › ' : ''}${art.name}`; n++;
           const setze = async (e, o) => art.schicht ? tippe(p, await e.evaluate(e => { for (const [x, y] of [[12, innerHeight - 12], [innerWidth - 12, innerHeight - 12], [12, innerHeight / 2]]) if (document.elementFromPoint(x, y) === e) return { x, y }; return { x: 12, y: 12 }; }), o) : tippe(p, e, o);
           // Maßstab: ohne Finger (Feld: Fokus)
-          await el.evaluate(ausloesen); const soll = await steht(p, 200);
+          await el.evaluate(ausloesen); let soll = await steht(p, 200);
           for (const [nr, ms] of [['T-1', 60], ['T-2', 400]]) {
             el = await los(); const h = await setze(el, { ms }), ist = await steht(p, 200), rest = await haengt(p);
-            if (ist !== soll) t.fehler('R-3.6', `${nr} ${name}: Finger ${ms} ms wirkt anders als der Klick – ${unterschied(soll, ist)}`);
+            if (anders[stelle] && nr === 'T-1') { if (anders[stelle].test(JSON.parse(ist).protokoll[0])) soll = ist; else t.fehler('R-3.6', `T-1 ${name}: im Protokoll steht oben ‚${JSON.parse(ist).protokoll[0]}‘, erwartet ${anders[stelle]}`); }
+            else if (ist !== soll) t.fehler('R-3.6', `${nr} ${name}: Finger ${ms} ms wirkt anders als der Klick – ${unterschied(soll, ist)}`);
             if (rest) t.fehler('R-3.6', `${nr} ${name}: nach dem Loslassen (${ms} ms) bleibt gehoben: ${rest}`);
             if (nr === 'T-2' && h && art.knopf) {
               if (h.weg > 1 || !h.unter) t.fehler('R-3.6', `T-2 ${name}: ${h.weg > 1 ? `rutscht beim Drücken ${h.weg} px weg` : 'liegt nicht mehr unter dem Finger'}`);
