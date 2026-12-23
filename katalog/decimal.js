@@ -2,7 +2,7 @@
 // Kennung, Bereich, Anlegen, Schnittstelle (properties, readOnly, methods, events) und Regeln wie in der Liste der AD-Beans (Designrichtlinie 15);
 // checkBeans (R-1.13, tests/doku.mjs) vergleicht beides. Wer die Bean ändert, zieht diese Datei in derselben AppDesign-Version nach.
 // demo(el, log) baut ‚Ausprobieren‘ mit der echten Bean aus v5/ und gibt eine Abmelde-Funktion zurück.
-// Geprüft in tests/katalog.mjs (APD-149/S-70 bis APD-149/S-74): #bkDcMoney (Betrag) und #bkDcKm (Kilometer), Werte in el.__decimal.
+// Geprüft in tests/katalog.mjs (APD-149/S-70 bis APD-149/S-74, APD-149/S-102): #bkDcMoney (Betrag) und #bkDcKm (Kilometer), Werte in el.__decimal.
 'use strict';
 catalogBean({
   id: 'decimal', name: 'Zahlenfeld', area: 'Eingabe', icon: 'pencil', since: '5.19.0', section: '8, 15.11',
@@ -21,7 +21,7 @@ catalogBean({
   methods: [['string(number)', 'Text wie nach dem Verlassen, ohne Einheit – für Anzeige und Ausgabe. Mit AD.createDecimal(null, { … }) geht das auch ohne Feld.']],
   events: [['change', 'Bei jeder gültigen Eingabe – { value }.']],
   rules: [['R-5.1', 'Datums- und Zahlenfelder'], ['R-5.6', 'ⓧ in Textfeldern'], ['R-5.8', 'Bezeichnungen und Einheiten'], ['R-1.13', 'AD-Beans']],
-  history: [['5.19.0', 'Neu als AD-Bean (APD-149 Stufe 4); ersetzt die beiden Lösungen im Reiselogbuch und zwei Klassen in design.css.']],
+  history: [['5.19.1', 'Ein eingefügter Betrag ersetzt den ausgewählten ganz, auch wenn beide gleich beginnen (P-148/1).'], ['5.19.0', 'Neu als AD-Bean (APD-149 Stufe 4); ersetzt die beiden Lösungen im Reiselogbuch und zwei Klassen in design.css.']],
   howTo: 'In ‚Betrag‘ eine lange Zahl tippen, dann den Cursor in die Mitte setzen und eine Ziffer ändern · in ‚Kilometer‘ eine dritte Ziffer tippen – das Feld nimmt sie nicht an · das Feld verlassen – die Nachkommastellen kommen dazu',
   demo(el, log) {
     el.innerHTML = `<div class="bk-felder"><div><label for="bkDcMoney">Betrag</label><div id="bkDcMoneyBox"></div></div><div><label for="bkDcKm">Kilometer</label><div id="bkDcKmBox"></div></div></div>`;

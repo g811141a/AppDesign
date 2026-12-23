@@ -3,6 +3,37 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.19.1 – 23.12.2026
+
+AppDesign 5.19.1 · Designrichtlinie allgemein 5.19.1 · Zusammenarbeit allgemein 3.30.0 · Reiselogbuch 3.76.1 (Fassung 5.19.1)
+
+Korrekturen aus dem Usertest P-148 (Nutzer 23.12.2026, Sitzung AppDesign 0061, im Chat: ‚Bitte korrigieren und prüfen ob es bei anderen eingabefeldern auch so ist.‘). Ursache und erster Entwurf aus
+Sitzung 0061, gebaut in 0062. Usertest: P-154 im Reiselogbuch.
+
+**APD-124 – ⓧ und Pfeil bleiben beim Berühren an ihrer Stelle** (P-148/9 und ‚x außerhalb vom Feld‘)
+
+- **Ursache, nachgestellt in WebKit:** Liegt der Finger länger als 80 ms auf einer Schaltfläche, hebt `highlight` sie hervor. Die Regel dazu in `design.css` setzte dabei `position: relative` und war stärker als
+  das `position: absolute` von ⓧ und Pfeil. Die Schaltfläche rutschte je nach Feld 52 bis 347 px unter dem Finger weg. ⓧ bekam danach eine falsche Lage, und der Finger lag auf dem Feld.
+- **`v5/design.css`:** Lage und Ebene beim Berühren stehen jetzt ganz in `:where()`. Eine Schaltfläche mit eigener Lage behält sie.
+- **`v5/ui.js` (AD-Bean `field`):** Die Lage wird über die Mitte berechnet. So stimmt sie auch, solange die Schaltfläche noch vergrößert ist.
+- **P-148/4, nachgestellt:** Wer den Vorschlag kurz nach dem ⓧ antippte (in der Messung bis 60 ms danach), sah das ⓧ außerhalb des Felds. Nach einer Pause ab 250 ms stand es auch in 5.19.0 richtig.
+  Am Gerät fehlte es ganz. Ob das derselbe Fehler war, zeigt P-154/4.
+- **Berichtigt:** Dass iOS das Tippen in P-147/6 als Text-Geste nahm, war eine falsche Vermutung in 5.19.0. Die Kommentare in `ui.js` und `tests/ablauf.mjs` nennen jetzt die Ursache oben.
+- **Andere Schaltflächen:** Gemessen sind alle sichtbaren Schaltflächen in Reiselogbuch und Bean-Katalog an iPhone und iPad. Betroffen waren nur ⓧ und Pfeil, das aber in jedem Textfeld.
+- **Durchgerutscht**, weil das Tippen in den Prüfungen kürzer ist als 80 ms, die Schaltfläche sich dort also nie hob.
+- **Prüfung:** `checkClear` legt den Finger 130 ms auf: APD-124/B-15 (ⓧ → Pfeil → ⓧ) und APD-124/B-16 (Text gleich nach dem ⓧ). Neu ist `checkPressPosition` (APD-124/B-17): Keine Schaltfläche verliert beim
+  Berühren ihre Lage. Vorher rot, jetzt grün, Gegenprobe `katalog:kreuzRutscht`.
+- AD-Bean: `field`
+
+**APD-149 – Zahlenfeld: ein neuer Betrag ersetzt den alten ganz** (P-148/1)
+
+- **Ursache, nachgestellt:** Wurde über ‚12.000,00‘ der Text ‚12.50‘ eingefügt, hielt die AD-Bean `decimal` das gleiche ‚12.‘ am Anfang für alt und las 1.250,00.
+- **`v5/ui.js` (AD-Bean `decimal`):** Die Bean merkt sich die Auswahl vor der Eingabe (`beforeinput`) und weiß damit genau, was neu ist. Der eingefügte Text wird für sich gelesen, nicht mit den Ziffern daneben.
+- **Nicht nachgestellt:** ein Weg, auf dem im leeren Feld aus ‚12.50‘ der Betrag 1.250,00 wird. Tippen und Einfügen ergeben dort in beiden Browsern 12,50, schon in 5.19.0.
+- **Durchgerutscht**, weil die Prüfung nur über die 77 eingefügt hat, die mit keinem der neuen Texte beginnt.
+- **Prüfung:** `bean-katalog` APD-149/S-102 mit festen Fällen und jeder Auswahl mal jedem Text gegen eine eigene Rechnung, Gegenprobe `katalog:auswahlVergessen`.
+- AD-Bean: `decimal`
+
 ## 5.19.0 – 22.12.2026
 
 AppDesign 5.19.0 · Designrichtlinie allgemein 5.19.0 · Zusammenarbeit allgemein 3.30.0 · Reiselogbuch 3.76.0 (Fassung 5.19.0)

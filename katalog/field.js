@@ -16,7 +16,7 @@ catalogBean({
     ['sizeToFit(field)', 'Ein mehrzeiliges Feld so hoch wie sein Inhalt – nur nötig, wenn die App den Text selbst setzt.']],
   events: [['clear', 'Das ⓧ hat ein Feld geleert – { field }.'], ['undo', 'Rückgängig hat den Text zurückgeholt – { field }.']],
   rules: [['R-5.2', 'Texteingabe'], ['R-5.3', 'Fehlermeldungen'], ['R-5.5', 'Eingabetaste'], ['R-5.6', 'ⓧ in Textfeldern'], ['R-5.11', 'Cursor am Ende'], ['R-1.13', 'AD-Beans']],
-  history: [['5.18.0', 'Neu als AD-Bean (APD-136 Paket 2): Umzug ohne neues Verhalten; ersetzt AD.autoGrow, AD.setFieldError und AD.focusFirstInvalid.']],
+  history: [['5.19.1', 'ⓧ und Pfeil bleiben beim Berühren an ihrer Stelle (P-148).'], ['5.18.0', 'Neu als AD-Bean (APD-136 Paket 2): Umzug ohne neues Verhalten; ersetzt AD.autoGrow, AD.setFieldError und AD.focusFirstInvalid.']],
   howTo: 'In ein Feld tippen – rechts erscheint das ⓧ, danach das Rückgängig · ‚ⓧ in Textfeldern‘ schaltet es ab und wieder ein · ‚Feld einfügen‘: das neue Feld kann dasselbe · ‚Im Fenster öffnen‘: Titel leeren, Häkchen – die Meldung steht rot darunter',
   demo(el, log) {
     const f = AD.field, name = x => x.labels?.[0]?.textContent || x.id;

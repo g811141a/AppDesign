@@ -1,4 +1,4 @@
-// AppDesign 5.19.0 · ui.js – gemeinsame Bausteine der iPad-Web-Apps von g811141a (Apple-like)
+// AppDesign 5.19.1 · ui.js – gemeinsame Bausteine der iPad-Web-Apps von g811141a (Apple-like)
 // Einbinden am Ende von <body>, vor dem Skript der App:  <script src="../AppDesign/fassung/X.Y.Z/ui.js"></script> (feste Fassung, R-10.3)
 // Klassisches Skript. Seit 5.0.0 (APD-145, R-1.14) steht global nur AD: die App ruft AD.<Name>, z. B. AD.setHtml(…), AD.createSync(…), AD.alert.
 //
@@ -25,7 +25,7 @@
 // Zeilen und Stellen der Gegenproben gleich bleiben. Am Ende gibt sie AD zurück – das Einzige, was global wird.
 const AD = (() => {
 // Version der Bausteine (R-10.3): die App vergleicht sie beim Start mit der benötigten Fassung.
-const AD_VERSION = '5.19.0';
+const AD_VERSION = '5.19.1';
 // ‚Bewegung reduzieren‘ (R-1.9) – die eine Abfrage für alle Bausteine (seit 4.64.0, APD-135/B-4.2; vorher fünfmal eigens gebaut)
 const bewegungRuhig = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 // APD-129 Teil 2 (seit 4.59.2, Messung 14.11.2026 arbeit/APD-129/messung-2026-11-14-2137.txt, Zeilen 9–17, 207–216, 263–272; Designrichtlinie 13
@@ -420,11 +420,12 @@ function createField(root, { clearButtonMode = 'whileEditing' } = {}) {
     fxBtn.style.left = fxBtn.style.top = '0px';
     const o = fxBtn.getBoundingClientRect(), r = an.getBoundingClientRect();
     // seit 4.37.0 (APD-43 B5): mit der tatsächlichen Größe – das ⓧ wächst mit der Textgröße (R-1.10)
+    // seit 5.19.1 (P-148) über die Mitte: beim Loslassen ist die Schaltfläche noch vergrößert (R-3.6), ihre Mitte bleibt dabei an ihrer Stelle
     const w = fxBtn.offsetWidth || 44, h = fxBtn.offsetHeight || 44;
-    fxBtn.style.left = Math.round(r.right - w - o.left) + 'px';
+    fxBtn.style.left = Math.round(r.right - w - (o.left + o.width / 2 - w / 2)) + 'px';
     // einzeilig senkrecht in der Mitte; mehrzeilig mittig auf der ersten Zeile (APD-81/F-1) – bleibt stehen, wenn das Feld wächst
     const mitte = an.tagName === 'TEXTAREA' ? r.top + fxErsteZeile(an) : r.top + r.height / 2;
-    fxBtn.style.top = Math.round(mitte - h / 2 - o.top) + 'px';
+    fxBtn.style.top = Math.round(mitte - h / 2 - (o.top + o.height / 2 - h / 2)) + 'px';
   }
   // Mitte der ersten Zeile, vom oberen Rand des Feldes gemessen
   function fxErsteZeile(ta) {
@@ -470,9 +471,10 @@ function createField(root, { clearButtonMode = 'whileEditing' } = {}) {
     fxZeigen();
     if (zurueck) melde('undo', { field: f }); else if (f.value === '') melde('clear', { field: f });
   };
-  // Seit 5.19.0 (APD-124, Usertest P-147/6): mit dem Finger wirkt schon das Loslassen, nicht erst der Klick. Das ⓧ liegt über dem aktiven Textfeld – iOS kann
-  // das Tippen als Text-Geste nehmen (Bearbeiten-Menü, kein Klick), das verhindert nur touchstart, nicht pointerdown; und rollt beim Drücken etwas (die
-  // Tastatur geht auf), verwirft die AD-Bean highlight den Klick. Über allowableMovement (10 px) gewandert: nichts. Maus, Taste und VoiceOver: click.
+  // Seit 5.19.0 (APD-124, Usertest P-147/6): mit dem Finger wirkt schon das Loslassen, nicht erst der Klick: Rollt beim Drücken etwas (die Tastatur geht auf),
+  // verwirft die AD-Bean highlight den Klick. Über allowableMovement (10 px) gewandert: nichts. Maus, Taste und VoiceOver: click.
+  // Berichtigt in 5.19.1 (P-148): der erste Tipp in P-147/6 ging nicht an einer Text-Geste von iOS verloren (Vermutung in 5.19.0), sondern weil die Schaltfläche beim
+  // Berühren (ab 80 ms, .highlighted) ihre Lage verlor und unter dem Finger wegrutschte – das Bearbeiten-Menü kam vom Feld darunter (design.css, R-3.6)
   let fxFinger = null;
   fxBtn.addEventListener('touchstart', e => { fxFinger = null; if (e.touches.length !== 1) return; e.preventDefault(); fxFinger = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: false });
   fxBtn.addEventListener('touchcancel', () => { fxFinger = null; });
@@ -645,7 +647,7 @@ function createField(root, { clearButtonMode = 'whileEditing' } = {}) {
         if (x === t) return;
         e.preventDefault();
         f.setRangeText(x, a, b, 'end');
-        f.dispatchEvent(new Event('input', { bubbles: true }));
+        f.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertFromPaste', data: x }));   // wie vom Browser, data braucht die AD-Bean decimal (5.19.1)
       }, true);
     },
   };
@@ -767,21 +769,31 @@ function createDecimal(element, { maximumFractionDigits = 2, maximumIntegerDigit
   [...element.childNodes].forEach(n => { if (n !== input) n.remove(); });
   if (input.parentNode !== element) element.append(input);   // ein Feld mit Fokus nicht umhängen
   if (unit) { const u = document.createElement('span'); u.className = 'ad-decimal-unit'; u.textContent = unit; element.append(u); }
-  const typed = () => {
-    // was wurde eingefügt? Der Cursor steht dahinter; davor und danach steht der alte Text
-    const now = input.value, caret = input.selectionStart ?? now.length;
+  let selected = null;   // Text und Auswahl vor der Eingabe
+  const select = () => { selected = { text: input.value, start: input.selectionStart ?? 0, end: input.selectionEnd ?? 0 }; };
+  const typed = ({ data } = {}) => {
+    // was wurde eingefügt? Auswahl vor der Eingabe (beforeinput) bzw. eingefügter Text (data) sagen es genau. Raten allein genügt nicht: ersetzt ‚12.50‘ den Betrag
+    // ‚12.000,00‘, ist ‚12.‘ gleich, aber neu (seit 5.19.1, P-148/1). Fehlt beides (Löschen, Undo-Taste): davor und hinter dem Cursor steht der alte Text
+    const now = input.value, caret = input.selectionStart ?? now.length, s = selected;
+    selected = null;
     let after = now.slice(caret), inserted, from = 0;
-    if (!last.endsWith(after)) after = '';
-    const to = now.length - after.length, room = Math.min(last.length - after.length, to);
-    while (from < room && last[from] === now[from]) from++;
-    inserted = now.slice(from, to);
+    if (s && s.text === last && now.length >= s.start + last.length - s.end && now.startsWith(last.slice(0, s.start)) && now.endsWith(last.slice(s.end))) {
+      from = s.start; after = last.slice(s.end);
+    } else {
+      if (!last.endsWith(after)) after = '';
+      const to = now.length - after.length, start = data ? to - data.length : -1;
+      if (start >= 0 && now.slice(start, to) === data && last.startsWith(now.slice(0, start)) && start <= last.length - after.length) from = start;
+      else { const room = Math.min(last.length - after.length, to); while (from < room && last[from] === now[from]) from++; }
+    }
+    inserted = now.slice(from, now.length - after.length);
     const before = strip(last.slice(0, from)), rest = strip(after), end = last.length - after.length;
     const reject = () => { show(last); if (document.activeElement === input) input.setSelectionRange(from, inserted ? end : from); };
     let raw;
     if (inserted.length > 1) {
       if (/[.,]/.test(inserted) && /,/.test(before + rest)) return reject();
-      raw = normalize(before + inserted + rest);
-      if (raw === null) return reject();
+      const read = normalize(inserted);   // für sich gelesen, nicht mit dem Text daneben: sonst würde ‚1.25‘ vor einer ‚0‘ zu 1.250 (seit 5.19.1)
+      if (read === null) return reject();
+      raw = before + read + rest;
     } else {
       if (inserted === '.') inserted = ',';   // ein getippter Punkt gilt als Komma
       if (inserted && !/[\d,]/.test(inserted)) return reject();
@@ -803,8 +815,8 @@ function createDecimal(element, { maximumFractionDigits = 2, maximumIntegerDigit
     if (changed) hoerer.change.forEach(fn => { try { fn({ value: number }); } catch (e) { console.error(e); } });
   };
   const leave = () => show(string(number));
-  input.addEventListener('input', typed); input.addEventListener('blur', leave);
-  decimalInputs.set(input, () => { input.removeEventListener('input', typed); input.removeEventListener('blur', leave); });
+  input.addEventListener('beforeinput', select); input.addEventListener('input', typed); input.addEventListener('blur', leave);
+  decimalInputs.set(input, () => { input.removeEventListener('beforeinput', select); input.removeEventListener('input', typed); input.removeEventListener('blur', leave); });
   bean.value = value;
   return bean;
 }
