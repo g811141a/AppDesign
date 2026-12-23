@@ -43,14 +43,7 @@ und 15.6 ist noch nicht freigegeben und deshalb nicht eingesetzt. Usertest: P-15
 - **Prüfungen:** APD-188/T-1 und APD-188/T-2.
 - AD-Bean: keine, weil nur Messmodus, Prüfungen und Werkzeug.
 
-**APD-193 – Drehen: der oberste Eintrag bleibt oben, auch wenn der Inhalt seine Breite sehr spät bekommt** (selbst gefunden, Wackler `ablauf-zuletzt-geloescht` in WebKit)
-
-- **`v5/ui.js`:** Kam die neue Breite des Inhalts erst mehr als 0,35 s nach dem Drehen, baute `splitview` zwischen Tabelle und Kästen um, nachdem `scrollview` den obersten Eintrag zum letzten Mal eingestellt
-  hatte. Danach stand ein anderer Tag oben. Jetzt stellt `restoreTurn` den gemerkten Eintrag nach diesem Umbau noch einmal ein (R-8.1), nicht bei offenem Fenster.
-- **Besteht seit 5.19.0** (P-147/7); vorher blieb dieser Umbau ganz aus. Gefunden in der Prüfumgebung unter Last. Am iPad kam die neue Höhe nach 4 ms (RLB-130), dort ist der Fehler deshalb nicht zu erwarten;
-  am Gerät nicht gemessen.
-- **Prüfung:** `ablauf-zuletzt-geloescht` APD-193/T-1 im Reiselogbuch, ohne die Behebung in beiden Browsern rot.
-- AD-Bean: `splitview`, `scrollview`
+**APD-193 – aus 5.20.0 übernommen** (Drehen: der oberste Eintrag bleibt oben, siehe dort)
 
 **APD-191 – Selbsttest des Imports vor jeder App-Version**
 
@@ -94,6 +87,17 @@ Ja zum Bau und zur Veröffentlichung, Prüflauf voll (Nutzer 22.12.2026, Sitzung
 - **Durchgerutscht**, weil die Prüfung der Lücke (APD-133) nur mit normaler Schrift lief.
 - **Prüfung:** `ablauf-drehen-luecke` APD-192/T-1 und APD-192/T-2 im Reiselogbuch; T-2 ohne die Behebung in beiden Browsern rot.
 - AD-Bean: `scrollview`
+
+**APD-193 – Drehen: der oberste Eintrag bleibt oben, auch wenn der Inhalt seine Breite sehr spät bekommt**
+
+- **Selbst gefunden und behoben** (R-8.1): Kam die neue Breite des Inhalts erst mehr als 0,35 s nach dem Drehen, baute `splitview` zwischen Tabelle und Kästen um, nachdem `scrollview` den obersten Eintrag
+  zum letzten Mal eingestellt hatte. Danach stand ein anderer Tag oben. Jetzt stellt `restoreTurn` den gemerkten Eintrag nach diesem Umbau noch einmal ein, nicht bei offenem Fenster.
+- **Seit wann:** 5.19.0 (P-147/7); vorher blieb dieser Umbau ganz aus.
+- **Am Gerät nicht gemessen:** In der Prüfumgebung trat der Fehler unter Last auf (Wackler `ablauf-zuletzt-geloescht` in WebKit). Am iPad kam die neue Höhe nach 4 ms (RLB-130), dort ist er deshalb nicht
+  zu erwarten.
+- **Durchgerutscht**, weil die Prüfung von P-147/7 die Breite nur 4 ms verspätet.
+- **Prüfung:** `ablauf-zuletzt-geloescht` APD-193/T-1 im Reiselogbuch, ohne die Behebung in beiden Browsern rot.
+- AD-Bean: `splitview`, `scrollview`
 
 **APD-136 Paket 3 – Rollen und Drehen als AD-Bean `scrollview`** (ohne sichtbare Änderung)
 

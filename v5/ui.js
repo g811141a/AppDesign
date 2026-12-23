@@ -1256,7 +1256,7 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
     bean.by(r.top - keepKante(e) - (keepTop.app && keepTop.erstes && keepTop.part > 0 ? keepTop.ab : keepTop.part * r.height));
     keepFrei();
   }
-  // Seit 5.21.0 (APD-193, R-8.1): bekommt der Inhalt seine neue Breite erst nach dem letzten restoreTop des Drehens (WebKit unter Last), stellt die AD-Bean
+  // Seit 5.20.0 (APD-193, R-8.1): bekommt der Inhalt seine neue Breite erst nach dem letzten restoreTop des Drehens (WebKit unter Last), stellt die AD-Bean
   // splitview den gemerkten Eintrag damit noch einmal ein; bei offenem bzw. gerade geschlossenem Fenster hält lockPage die Stelle
   const restoreTurn = () => { if (lockY === null && !holdTop) restoreTop(); };
   // Ende einer eigenen Rollbewegung im nächsten Bild; hat inzwischen jemand anderes gerollt (Finger, unter Last auch die Prüfung), gilt
@@ -3919,7 +3919,7 @@ function createSplitview({ primary, secondary, hasDetail = () => true, scrollanc
   // nichts wurde neu aufgebaut. Darum noch einmal, sobald der Inhalt seine neue Breite hat, solange gedreht wird; nicht während die Seitenleiste fährt,
   // sie baut am Ende selbst neu auf (seit 5.19.0, P-147/7)
   // erst nach dem resize der neuen Größe, nie in der Lücke davor (APD-133)
-  // danach der oberste Eintrag noch einmal: das letzte restoreTop des Drehens kann schon vorbei sein (seit 5.21.0, APD-193)
+  // danach der oberste Eintrag noch einmal: das letzte restoreTop des Drehens kann schon vorbei sein (seit 5.20.0, APD-193)
   const late = () => { if (keepTurnReported() && !navZug && !navLauf) { check(); restoreTurn(); } };
   if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(late)).observe(app);   // im nächsten Bild: check ändert selbst die Breite
   return bean;
