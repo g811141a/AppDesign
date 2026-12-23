@@ -42,6 +42,7 @@ Sitzung 0061, gebaut in 0062. Usertest: P-154 im Reiselogbuch.
   Ein Punkt oder Komma trennt Tausender nur noch vor lauter Dreiergruppen.
 - **Neu (Nutzer 23.12.2026, Sitzung AppDesign 0065, im Fenster: ‚Ja, ersetzen‘):** Passt ein eingefügter Betrag nicht zu dem, was im Feld steht, ersetzt er ihn ganz. Aus 1.250,00 wird mit ‚12.50‘ jetzt 12,50,
   vorher blieb 1.250,00 ohne Hinweis stehen. Text, der kein Betrag ist, ändert weiter nichts, und Ziffern lassen sich weiter in der Mitte einfügen.
+- **Designrichtlinie allgemein 5.19.1:** R-5.1 nennt das Ersetzen (Wortlaut freigegeben 23.12.2026, Sitzung AppDesign 0062, im Chat).
 - **Leeres Feld:** Am iPhone wurde aus ‚12.50‘ auch dort 1.250,00. Dort lief beim Usertest noch 3.75.0 mit AppDesign 5.18.0 (Versionszeile, Nutzer 23.12.2026, Sitzung AppDesign 0065); in 3.75.0 galt der Punkt
   als Tausenderpunkt. In 5.19.0 ergibt das leere Feld in Chromium und WebKit 12,50. Am Gerät prüft es P-154/1.
 - **Durchgerutscht**, weil die Prüfung nur über die 77 eingefügt hat, die mit keinem der neuen Texte beginnt.
