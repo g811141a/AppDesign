@@ -70,6 +70,8 @@
 // Die Liste ↔ katalog/ (Z-1, Gegenprobe Z-5) prüft checkBeans (doku.mjs, checkKatalog).
 // Seit 5.0.0 (APD-149) mit Teilen: teil 'presentation' prüft die AD-Beans presentation und commands an ihrer Vorführung im Katalog (tests/presentation.mjs,
 // APD-149/S-1 bis S-18, L-1 bis L-4); ohne Teil der Katalog wie bisher.
+// Seit 5.19.2 (P-154/5) teil 'felder': die AD-Beans der Eingabe (BEANS_FELDER) in allen 4 Ansichten; ohne Teil alle übrigen – mit den Fingerprüfungen
+// APD-124/B-18 bis APD-124/B-23 lief der Katalog in einem Lauf über die Zeitgrenze von 600 s. Gegenproben laufen ohne Teil und wählen ihre Beans selbst.
 // Einbinden in der App (tests/bean-katalog.mjs):  import { katalog } from '../../AppDesign/fassung/X.Y.Z/tests/katalog.mjs';
 //                                                 await katalog(pw, { out: new URL('out/', import.meta.url), teil: process.env.PRUEF_TEIL });
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -77,7 +79,7 @@ import { pruefung, warteBis } from './pruefe.mjs';
 import { createCheck, checkGlas } from './hig.mjs';
 import { safariHalten, festNachResize } from './safari.mjs';
 import { checkBeruehren, checkLangDruecken, langDruecken, checkAnheben, checkKapsel, wischKlick, ansage, finger, checkClear, checkCursorEnde, checkFeldCursor, checkCapital, checkSpaces, checkEnterDone,
-  checkFieldErrors, checkClearTouch, checkPressPosition, textGroesseSetzen } from './ablauf.mjs';
+  checkFieldErrors, checkClearTouch, checkTouchDuration, checkSearchClearTouch, checkPressPosition, textGroesseSetzen } from './ablauf.mjs';
 import { arbeitsOrdner } from './version.mjs';
 import { presentation } from './presentation.mjs';
 
@@ -139,6 +141,11 @@ export const GEGENPROBEN_KATALOG = {
   kreuzRutscht: { was: 'APD-124/B-15: ⓧ rutscht beim Berühren unter dem Finger weg', beans: ['field'], finger: true,
     ersetze: [["el.classList.remove('highlight-fade'); el.classList.add('highlighted');", "el.classList.remove('highlight-fade'); el.classList.add('highlighted'); if (el.matches('.ad-field-clear')) el.style.position = 'relative';"]],
     zeichen: /APD-136\/Y-23 field Seite: [^\n]*rutscht beim Drücken \d+ px weg[^\n]*APD-124\/B-15/ },
+  // seit 5.19.2 (P-154/5): wirkt nur bei gemeldetem Loslassen bzw. der verspätete Klick der Berührung davor wirkt noch einmal
+  kreuzOhneEnde: { was: 'APD-124/B-18: ⓧ wirkt nicht, wenn Safari das Loslassen nicht meldet', beans: ['field'], finger: true, ersetze: [['setTimeout(() => fire(Infinity), TOUCH_END_MAX)', '0']],
+    zeichen: /APD-136\/Y-23 field Seite: [^\n]*ohne gemeldetes Loslassen: danach[^\n]*APD-124\/B-18/ },
+  kreuzDoppelt: { was: 'APD-124/B-18: der verspätete Klick wirkt noch einmal', beans: ['field'], finger: true, ersetze: [['fire(Infinity)', 'fire(performance.now())']],
+    zeichen: /APD-136\/Y-23 field Seite: [^\n]*APD-124\/B-18/ },
   kreuzAus: { was: 'APD-136/Y-25: field beachtet clearButtonMode nicht', beans: ['field'], ersetze: [["const an = mode !== 'never' && f?.matches?.(FX)", 'const an = f?.matches?.(FX)']],
     zeichen: /APD-136\/Y-25 field: clearButtonMode never/ },
 };
@@ -242,8 +249,11 @@ async function searchfieldAusprobieren(t, p) {
   l = await lage();
   E('x schließt die Suchzeile', l.feld, false);
   E('Protokoll present, input – Sydney, dismiss', ['present', 'input – Sydney', 'dismiss'].every(x => l.prot.includes(x)), true);
+  await t.schritt(p, 'searchfield: Finger auf ⓧ (APD-124/B-22, APD-124/B-23)', async () => { await p.click('#bkSfOpen'); await p.waitForTimeout(200);
+    t.liste(await checkSearchClearTouch(p, { input: '#bksearch', clear: '#bksclear', text: 'Sydney', where: 'searchfield' })); await p.click('#bksclose'); await p.waitForTimeout(200); });   // seit 5.19.2 (P-154/5)
   await t.schritt(p, 'searchfield: Listen-Form, ‚Sydney‘', async () => { await p.click('#bkSlOpen'); await p.waitForTimeout(200); await p.locator('#bklsearch').fill('Sydney'); await p.waitForTimeout(300); });
   E('Listen-Form filtert (Kacheln)', (await lage()).kacheln, 2);
+  await t.schritt(p, 'searchfield: Finger auf ⓧ der Listen-Form (APD-124/B-22, APD-124/B-23)', async () => t.liste(await checkSearchClearTouch(p, { input: '#bklsearch', clear: '#bklsclear', text: 'Sydney', where: 'searchfield Liste' })));   // seit 5.19.2 (P-154/5)
   await p.click('#bklsclear'); await p.waitForTimeout(200);
   E('Listen-Form: ⓧ zeigt alle Kacheln', (await lage()).kacheln, 3);
   await p.click('#bklsclose'); await p.waitForTimeout(200);
@@ -640,6 +650,9 @@ async function fieldAusprobieren(t, p, { nurSchalter = false, nurFinger = false 
   E(24, 'nach dem ⓧ das Rückgängig', await button(), 'undo an bkFiNew');
   await t.schritt(p, 'field: Rückgängig antippen (APD-136/Y-24)', async () => { await p.click('#bkFiNew + .ad-field-clear'); await p.waitForTimeout(150); });
   E(24, 'clear und undo je einmal mit dem richtigen Feld', await p.evaluate(() => { window.__fiOff.forEach(f => f()); return window.__fi; }), ['clear bkFiNew ‚‘', 'undo bkFiNew ‚Uluru‘'], 'R-1.13');
+  // seit 5.19.2 (P-154/5): Tippdauer, gewandert, Maus und VoiceOver
+  await t.schritt(p, 'field: Tippdauer auf ⓧ (APD-124/B-19 bis APD-124/B-21)', async () => { await center('#bkFiLine'); await p.locator('#bkFiLine').fill('Eins zwei'); await p.locator('#bkFiLine').focus(); await p.waitForTimeout(300);
+    const list = []; await checkTouchDuration(p, '#bkFiLine', (sel, x) => list.push(`APD-136/Y-24 field ${sel}: ${x}`)); t.liste(list); });
   // APD-136/Y-26
   const error = text => p.evaluate(async text => { const [a, b] = ['bkFiLine', 'bkFiText'].map(id => document.getElementById(id));
     let w = document.getElementById('fiProbe'); if (!w) { w = document.createElement('div'); w.className = 'warn'; w.id = 'fiProbe'; w.hidden = true; b.after(w); }
@@ -1237,9 +1250,10 @@ async function listeStehtStill(t, b, ansicht, url) {
   finally { await p.close(); }
 }
 
+const BEANS_FELDER = ['field', 'searchfield', 'textview', 'decimal', 'datepicker'];
 export async function katalog(pw, { out, teil = '' } = {}) {
   if (teil === 'presentation') return presentation(pw, { out });
-  if (teil) { console.log(`✗ R-1.13 bean-katalog: unbekannter Teil ‚${teil}‘ (presentation oder ohne)`); process.exit(1); }
+  if (teil && teil !== 'felder') { console.log(`✗ R-1.13 bean-katalog: unbekannter Teil ‚${teil}‘ (presentation, felder oder ohne)`); process.exit(1); }
   const t = pruefung('bean-katalog', pw, { hig: createCheck({ skipTargets: ['.dlg-body.ad-quicklook a'] }), out });
   const url = new URL('katalog/index.html', ORDNER).href;
   // Gegenprobe APD-135/T-9 (seit 5.12.0): vN/ui.js mit eingeschleustem Fehler; eine Stelle, die nicht genau einmal vorkommt, ist ein Fehler
@@ -1270,8 +1284,9 @@ export async function katalog(pw, { out, teil = '' } = {}) {
     await t.schritt(p, 'Mehr-Menü schließen', () => p.keyboard.press('Escape'));
     await allClosed(p);
     t.ist('APD-136/Y-8 Mehr-Menü der Seitenleiste – zu, Quelle frei', { offen: await p.locator('.menu').count(), ...await isTinted(p, '#sideMore') }, { offen: 0, on: false, held: 0 }, 'R-3.3');
-    // Z-2: jede Bean öffnen
-    for (const kennung of gp ? v.beans.filter(k => (gp.beans || ['highlight', 'longpress', 'liveregion']).includes(k)) : v.beans) {
+    // Z-2: jede Bean öffnen (seit 5.19.2 aufgeteilt: Teil ‚felder‘ und alle übrigen)
+    if (teil) t.ist('Z-2 Teil felder: seine Beans stehen im Katalog', BEANS_FELDER.filter(k => v.beans.includes(k)), BEANS_FELDER, 'R-1.13');
+    for (const kennung of gp ? v.beans.filter(k => (gp.beans || ['highlight', 'longpress', 'liveregion']).includes(k)) : v.beans.filter(k => BEANS_FELDER.includes(k) === !!teil)) {
       await t.schritt(p, `Bean ${kennung} öffnen`, async () => {
         if (phone && !(await p.evaluate(() => side.classList.contains('page') && !side.hidden))) { await p.evaluate(() => AD.splitview.show('primary')); await startlisteDa(p); }
         await p.click(`#side [data-bean="${kennung}"]`); await beanDa(p, kennung);
@@ -1370,6 +1385,6 @@ export async function katalog(pw, { out, teil = '' } = {}) {
     }
     await p.close();
   }
-  if (!gp) for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch']) await listeStehtStill(t, b, ansicht, url);   // APD-136/Y-7
+  if (!gp && !teil) for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch']) await listeStehtStill(t, b, ansicht, url);   // APD-136/Y-7
   await t.ende(b);
 }

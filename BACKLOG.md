@@ -1,6 +1,6 @@
 # AppDesign – Backlog (allgemeine Themen)
 
-**Stand 23.12.2026** · Aktuelle Version: AppDesign 5.19.1
+**Stand 23.12.2026** · Aktuelle Version: AppDesign 5.19.2
 
 Allgemeine Themen, die alle Apps betreffen. App-Themen stehen im Backlog der jeweiligen App.
 Aufbau und Regeln wie in `README - Zusammenarbeit allgemein.md`, 0 Nr. 24 und 2.4.
@@ -64,6 +64,7 @@ Aufbau und Regeln wie in `README - Zusammenarbeit allgemein.md`, 0 Nr. 24 und 2.
 | APD-176 | **Wackler `ablauf-navigation` in WebKit:** Die Prüfung wartet auf die sichtbare Startliste und nennt sonst den vorigen Schritt; Ursache weiter unbekannt – tritt er wieder auf, neuer Punkt mit Ausgabe; APD-176/T-1, T-2 | 5.16.0 | 22.12.2026 |
 | APD-174 | **‚In dieser Umgebung nicht messbar‘:** `werkzeug/messung.mjs` und `werkzeug/lagebild.mjs` melden es, wenn die Umgebung keine Sitzungsdatei schreibt; ohne Datei zur Kennung ℹ ‚neueste genommen‘ (nur `messung.mjs`); Zusammenarbeit 3.29.0, 2.2; Prüfungen APD-174/T-1 bis T-4 mit Gegenprobe | 5.16.0 | 21.12.2026 |
 | APD-171 | **`lagebild.mjs` holt `main` vorher selbst** (höchstens 30 s je Repo, sonst ‚⚠ main nicht geholt‘, nicht mit `--ohne-netz`); Prüfungen APD-171/T-1 bis T-3 mit Gegenprobe | 5.16.0 | 21.12.2026 |
+| APD-124 (P-154/5) | **ⓧ und Pfeil wirken auch, wenn Safari das Loslassen nicht meldet (Usertest P-154/5, Nutzer 23.12.2026):** `touchUpInside` in `ui.js` für die AD-Beans `field` und `searchfield`, spätestens 0,3 s nach dem Aufsetzen; Auslöser des Zustands unbekannt; Prüfungen APD-124/B-18 bis APD-124/B-24; Usertest P-155 im Reiselogbuch | 5.19.2 | 23.12.2026 |
 | APD-124 (P-148) | **ⓧ und Pfeil bleiben beim Berühren an ihrer Stelle (Usertest P-148, Nutzer 23.12.2026):** die Regel für das Hervorheben nahm ihnen die Lage, in jedem Textfeld; Prüfungen APD-124/B-15 bis APD-124/B-17 mit echter Tippdauer; Usertest P-154/2 bis P-154/5 im Reiselogbuch | 5.19.1 | 23.12.2026 |
 | APD-149 (P-148/1) | **Zahlenfeld: ein eingefügter Betrag ersetzt den alten ganz (Usertest P-148/1, Nutzer 23.12.2026):** ‚12.50‘ über ‚12.000,00‘ ergab 1.250,00, jetzt merkt sich die AD-Bean `decimal` die Auswahl vor der Eingabe; passt der Betrag nicht zum vorhandenen, ersetzt er ihn; das ⓧ schreibt nicht mehr in die Zwischenablage (APD-124, R-5.6); Prüfungen APD-149/S-102, APD-124/T-20 bis APD-124/T-22; Usertest P-154/1 im Reiselogbuch | 5.19.1 | 23.12.2026 |
 | APD-124 (P-147/6) | **ⓧ im Textfeld leert beim ersten Tippen (Usertest P-147/6, Nutzer 23.12.2026):** AD-Bean `field` wirkt mit dem Finger beim Loslassen, am Gerät nicht ok (P-148/9), die Ursache behebt 5.19.1; Prüfung `checkClear` mit dem Finger (APD-124/B-12 bis APD-124/B-14); Usertest P-148/9 im Reiselogbuch | 5.19.0 | 23.12.2026 |

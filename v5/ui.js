@@ -1,4 +1,4 @@
-// AppDesign 5.19.1 · ui.js – gemeinsame Bausteine der iPad-Web-Apps von g811141a (Apple-like)
+// AppDesign 5.19.2 · ui.js – gemeinsame Bausteine der iPad-Web-Apps von g811141a (Apple-like)
 // Einbinden am Ende von <body>, vor dem Skript der App:  <script src="../AppDesign/fassung/X.Y.Z/ui.js"></script> (feste Fassung, R-10.3)
 // Klassisches Skript. Seit 5.0.0 (APD-145, R-1.14) steht global nur AD: die App ruft AD.<Name>, z. B. AD.setHtml(…), AD.createSync(…), AD.alert.
 //
@@ -25,7 +25,7 @@
 // Zeilen und Stellen der Gegenproben gleich bleiben. Am Ende gibt sie AD zurück – das Einzige, was global wird.
 const AD = (() => {
 // Version der Bausteine (R-10.3): die App vergleicht sie beim Start mit der benötigten Fassung.
-const AD_VERSION = '5.19.1';
+const AD_VERSION = '5.19.2';
 // ‚Bewegung reduzieren‘ (R-1.9) – die eine Abfrage für alle Bausteine (seit 4.64.0, APD-135/B-4.2; vorher fünfmal eigens gebaut)
 const bewegungRuhig = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 // APD-129 Teil 2 (seit 4.59.2, Messung 14.11.2026 arbeit/APD-129/messung-2026-11-14-2137.txt, Zeilen 9–17, 207–216, 263–272; Designrichtlinie 13
@@ -360,6 +360,42 @@ const CE = 'input:is([type=text], [type=search], [type=email], [type=url], [type
 const SINGLE_LINE = 'input:not([type]), input[type=text], input[type=number], input[type=email], input[type=tel], input[type=url], input[type=password]';
 const LEER_FELD = 'textarea, input[type=text], input[type=search], input:not([type])';
 const blank = c => c === ' ' || c === '\t';
+// Antippen von ⓧ und Rückgängig (AD-Bean field) und vom ⓧ der Suchfelder (AD-Bean searchfield), eine Stelle für beide (seit 5.19.2, APD-124, P-154/5; Name wie
+// UIControl.Event.touchUpInside). Mit dem Finger wirkt das Loslassen (pointerup), nicht erst der Klick: Rollt beim Drücken etwas (die Tastatur geht auf), verwirft die
+// AD-Bean highlight den Klick (P-147/6). Meldet Safari das Loslassen nicht, wirkt es TOUCH_END_MAX nach dem Aufsetzen, und das Zeichen wird wieder klein: am iPad kam bei 36 von
+// 36 Berührungen von ⓧ und Pfeil kein Ende an, das Aufsetzen immer (Messung P-154/5, Auslöser unbekannt, nach einem Neustart der App ging alles). Bis 5.19.1 hielt field dafür
+// touchstart an. Über 10 px gewandert: nichts. Maus, Taste und VoiceOver: click. Kommt der Klick einer Berührung nach, die schon gewirkt hat, zählt er nicht.
+// Ab AX1 gehört langes Drücken auf eine Leisten-Schaltfläche der Großanzeige (R-2.6, ⓧ der Suche in der Seitenleiste): dort nur der Klick wie bei jeder anderen.
+const TOUCH_END_MAX = 300;
+const touchActions = new WeakMap();   // Schaltfläche → Aktion; noch einmal angemeldet (searchfield nach jedem Aufbau) ersetzt sie nur
+function touchUpInside(button, action) {
+  const known = touchActions.has(button);
+  touchActions.set(button, action);
+  if (known) return;
+  let touch = null, doneAt = -Infinity;   // doneAt: Zeit der letzten Wirkung bzw. des Loslassens; Infinity = gewirkt, das Ende steht noch aus
+  const moved = e => Math.hypot(e.clientX - touch.x, e.clientY - touch.y) > 10;
+  const end = () => { clearTimeout(touch?.timer); touch = null; };
+  const fire = at => { end(); doneAt = at; highlight.clear(); if (button.isConnected) touchActions.get(button)(); };
+  button.addEventListener('pointerdown', e => {
+    end();
+    if (e.pointerType === 'mouse' || (document.documentElement.classList.contains('ts-ax') && button.matches(GROSS_SEL))) { doneAt = -Infinity; return; }
+    touch = { id: e.pointerId, x: e.clientX, y: e.clientY, timer: setTimeout(() => fire(Infinity), TOUCH_END_MAX) };
+  });
+  button.addEventListener('pointermove', e => { if (touch?.id === e.pointerId && moved(e)) end(); });
+  button.addEventListener('pointercancel', e => { if (touch?.id === e.pointerId) end(); if (doneAt === Infinity) doneAt = performance.now(); });
+  button.addEventListener('pointerup', e => {
+    if (e.pointerType === 'mouse' || (touch && touch.id !== e.pointerId)) return;
+    if (touch && !moved(e)) fire(performance.now());
+    else { end(); doneAt = performance.now(); }
+  });
+  button.addEventListener('keydown', () => { doneAt = -Infinity; });
+  button.addEventListener('click', e => {
+    e.preventDefault();
+    if (touch) return;   // der Finger liegt noch: der Klick gehört zur Berührung davor
+    if (doneAt === Infinity) { doneAt = -Infinity; return; }
+    if (performance.now() - doneAt > 400) touchActions.get(button)();
+  });
+}
 // Innen: die Hörer, die erst nach denen der Menüs und Fenster kommen dürfen (Reihenfolge, siehe Aufruf weiter unten)
 const FIELD_LISTEN = Symbol('field: Hörer nach Menüs und Fenstern');
 const FIELD_END = Symbol('field.end');   // für den Tastaturbereich: Cursor ans Ende, solange das Feld nach dem Antippen noch ohne Auswahl ist
@@ -470,20 +506,7 @@ function createField(root, { clearButtonMode = 'whileEditing' } = {}) {
     fxZeigen();
     if (zurueck) melde('undo', { field: f }); else if (f.value === '') melde('clear', { field: f });
   };
-  // Seit 5.19.0 (APD-124, Usertest P-147/6): mit dem Finger wirkt schon das Loslassen, nicht erst der Klick: Rollt beim Drücken etwas (die Tastatur geht auf),
-  // verwirft die AD-Bean highlight den Klick. Über allowableMovement (10 px) gewandert: nichts. Maus, Taste und VoiceOver: click.
-  // Berichtigt in 5.19.1 (P-148): der erste Tipp in P-147/6 ging nicht an einer Text-Geste von iOS verloren (Vermutung in 5.19.0), sondern weil die Schaltfläche beim
-  // Berühren (ab 80 ms, .highlighted) ihre Lage verlor und unter dem Finger wegrutschte – das Bearbeiten-Menü kam vom Feld darunter (design.css, R-3.6)
-  let fxFinger = null;
-  fxBtn.addEventListener('touchstart', e => { fxFinger = null; if (e.touches.length !== 1) return; e.preventDefault(); fxFinger = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: false });
-  fxBtn.addEventListener('touchcancel', () => { fxFinger = null; });
-  fxBtn.addEventListener('touchend', e => {
-    const s = fxFinger, z = e.changedTouches[0]; fxFinger = null;
-    if (!s) return;
-    e.preventDefault();
-    if (Math.hypot(z.clientX - s.x, z.clientY - s.y) <= 10) fxTun();
-  }, { passive: false });
-  fxBtn.addEventListener('click', e => { e.preventDefault(); fxTun(); });
+  touchUpInside(fxBtn, fxTun);
   root.addEventListener('focusin', fxZeigen);
   // APD-124/E-3: die erste Eingabe nach dem Leeren lässt das Rückgängig verfallen (danach wieder das ⓧ, ohne Text keine Schaltfläche)
   root.addEventListener('input', e => { if (fxRueck && e.target === fxRueck.feld && e.target.value !== '') fxRueck = null; queueMicrotask(fxZeigen); });
@@ -4231,7 +4254,7 @@ function createSearchfield(root, { placeholder = 'Suchen', navigator = true, hit
     feld.onkeydown = e => { if (e.key !== 'Enter') return; e.preventDefault(); if (navigator) schritt(1); else feld.blur(); };
     // APD-29: ⓧ leert die Suche und rollt ganz nach oben; der Fokus bleibt im Feld
     const clear = teil('sclear');
-    if (clear) clear.onclick = () => { clearTimeout(sprung); stand.text = ''; stand.index = 0; melde('input', { text: '' }); scrollView?.to(0); zurueck(); };
+    if (clear) touchUpInside(clear, () => { clearTimeout(sprung); stand.text = ''; stand.index = 0; melde('input', { text: '' }); scrollView?.to(0); zurueck(); });   // seit 5.19.2 (P-154/5)
     if (!navigator || !gefuellt()) return;
     teil('sprev').onclick = () => schritt(-1);
     teil('snext').onclick = () => schritt(1);
