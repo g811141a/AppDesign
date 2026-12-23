@@ -1221,7 +1221,10 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
   // Tabellenkopf; vorher zog nur openAt den Kopf ab, nach dem Aus- und Einblenden der Seitenleiste stand der oberste Tag halb darunter
   const kopfHoehe = el => { const th = el?.closest?.('table')?.tHead?.querySelector('th');
     return th && !th.closest('thead')?.contains(el) && getComputedStyle(th).position === 'sticky' ? th.offsetHeight : 0; };
-  const keepKante = el => keepEdge() + kopfHoehe(el);
+  // Seit 5.24.0 (R-8.1, R-7.4): darunter auch die Hinweisleiste der AD-Bean notice, die über dem Inhalt stehen bleibt (gesperrt, gelöscht) – sonst stand der oberste
+  // Eintrag nach dem Drehen hinter ihr
+  const leisteHoehe = () => { const n = bean.element?.querySelector(':scope > .ad-notice.bar'); return n && getComputedStyle(n).position === 'sticky' ? n.offsetHeight : 0; };
+  const keepKante = el => keepEdge() + leisteHoehe() + kopfHoehe(el);
   const keepKey = e => e.dataset.day ? `[data-day="${CSS.escape(e.dataset.day)}"]` : `[data-keep="${CSS.escape(e.dataset.keep)}"]`;
   // Oberster sichtbarer Eintrag unter der Leiste; ganz oben → null (ganz oben bleibt ganz oben). Steht oben kein Eintrag
   // (Ende der Seite, z. B. Fazit und Statistik), zählt der Abstand zum Ende – ganz unten bleibt ganz unten (seit 4.21.1).
@@ -1531,7 +1534,7 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
     keepPlace,
     on(name, fn) { const l = listeners[name]; if (!l || typeof fn !== 'function') return () => {}; l.add(fn); return () => { l.delete(fn); }; },
     [SCROLLVIEW_PART]: {
-      onRoll, listenHold, listenTitle, listenButtons, listenTurn, updateFab, lockPage, unlockPage, holdAlign, restoreTop, restoreTurn, KEEP_SEL, keepTurnedFrom, keepTurning, keepTurnReported,
+      onRoll, leisteHoehe, listenHold, listenTitle, listenButtons, listenTurn, updateFab, lockPage, unlockPage, holdAlign, restoreTop, restoreTurn, KEEP_SEL, keepTurnedFrom, keepTurning, keepTurnReported,
       get textName() { return textName; }, get textPx() { return textPx(); },
     },
   };
@@ -3644,7 +3647,7 @@ function revealRow(sel) {
 //   s.html(buttons, { id, row }) – Kapsel mit den Schaltflächen (HTML); id an der Rollfläche; row: true = Wischzeile ohne Kapsel-Form
 //   s.refresh(root) – Verlauf und Pfeile für neue Kapseln und Zeilen in root, nach dem Aufbau (ein Fenster stellt ui.js selbst)
 function createSegmentedcontrol(root) {
-  const fertig = new WeakSet();
+  const fertig = new WeakMap();   // Rollfläche → Verlauf und Pfeile neu bestimmen
   return {
     html(buttons, { id = '', row = false } = {}) {
       return `<div class="${row ? 'ad-segmentedcontrol-row' : 'ad-segmentedcontrol'}"><div class="ad-segmentedcontrol-scroll" ${id ? `id="${id}"` : ''}>${buttons}</div>`
@@ -3652,8 +3655,8 @@ function createSegmentedcontrol(root) {
     },
     refresh(el = root) {
       el.querySelectorAll(':is(.ad-segmentedcontrol, .ad-segmentedcontrol-row) > .ad-segmentedcontrol-scroll').forEach(strip => {
-        if (fertig.has(strip)) return;
-        fertig.add(strip);
+        // seit 5.24.0: schon eingerichtet – setHtml behält die Rollfläche, setzt aber ihre Klassen zurück (beim Suchen fehlten Verlauf und Pfeil)
+        if (fertig.has(strip)) return fertig.get(strip)();
         const box = strip.parentElement;
         box.dataset.adBean = 'segmentedcontrol';
         const fade = () => {
@@ -3663,6 +3666,7 @@ function createSegmentedcontrol(root) {
           box.querySelector(':scope > .ad-segmentedcontrol-arrow.leading')?.classList.toggle('visible', l);
           box.querySelector(':scope > .ad-segmentedcontrol-arrow.trailing')?.classList.toggle('visible', r);
         };
+        fertig.set(strip, fade);
         strip.addEventListener('scroll', fade, { passive: true });
         new ResizeObserver(fade).observe(strip);
         requestAnimationFrame(fade);
@@ -3679,8 +3683,8 @@ const segmentedcontrol = createSegmentedcontrol(document.body);
 // Die App fragt isPhone() und baut ihre Seiten danach; bei einem Wechsel ruft ihr resize-Handler render().
 // Seit 4.28.1 (APD-36): die Höhe ohne Tastatur zählt (APD-36/S-3: verschiebt Safari den sichtbaren Bereich, wird innerHeight kleiner – das
 // iPad galt mit offener Tastatur als iPhone, das Fenster sprang an den linken Rand).
-// Seit 4.45.0 (APD-97, R-6.6): dieselbe Grenze für den Inhalt – ist er schmaler (z. B. am iPad hoch neben der Seitenleiste), zeigt die App
-// jede Tabelle im Inhalt als Kästen wie am iPhone. Die App fragt compactWidth(#app) beim Aufbau und baut bei einem Wechsel neu.
+// Seit 4.45.0 (APD-97, R-6.6): dieselbe Grenze für den Inhalt – compactWidth(#app) nennt einen schmaleren
+// (z. B. am iPad hoch neben der Seitenleiste). Seit 5.24.0 (RLB-141) fragt das Reiselogbuch nicht mehr danach: sein Inhalt hat in jeder Breite denselben Aufbau.
 const SCHMAL = 700;
 const isPhone = () => innerWidth < SCHMAL || seitenHoehe() < 500;
 const compactWidth = el => !!el && el.clientWidth < SCHMAL;
@@ -4511,7 +4515,7 @@ function createSearchfield(root, { placeholder = 'Suchen', navigator = true, hit
     if (!scrollView) return;
     const ziel = (row && m.closest(row)) || m;
     const oben = scrollView.element?.getBoundingClientRect().top ?? teil('search')?.closest('.ad-searchfield')?.parentElement?.getBoundingClientRect().bottom ?? 0;
-    scrollView.to(scrollView.y + ziel.getBoundingClientRect().top - oben - (offset?.() || 0) - 12);
+    scrollView.to(scrollView.y + ziel.getBoundingClientRect().top - oben - (scrollView[SCROLLVIEW_PART]?.leisteHoehe() || 0) - (offset?.() || 0) - 12);
   }
   function schritt(dir) {
     const n = treffer().length, next = stand.index + dir;

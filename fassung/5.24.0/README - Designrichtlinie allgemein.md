@@ -49,7 +49,7 @@ Regeltext nicht; was dort ohne automatische Prüfung gilt, listet 17 als G-1 …
   geht in Menü, Sprechblase und Fenster und zurück, Ergebnisse werden angesagt (AD-Bean `liveregion`, 15); Hardware-Tastatur am iPad (R-4.7) – Esc,
   ⌘., Pfeile, Eingabe, Tab; ‚Kontrast erhöhen‘ und ‚Bewegung reduzieren‘ des Geräts (R-1.9). Testfall-Liste
   `arbeit/APD-43 Teil 1 Testfall-Liste.md`.
-- Bewusst verworfen: eigene Kennzeichnung von Pflichtfeldern; harte, schmale Schatten; Glas-Leiste (schlechter lesbar). Was aus Glas ist: R-3.9.
+- Bewusst verworfen: eigene Kennzeichnung von Pflichtfeldern; Glas-Leiste (schlechter lesbar). Was aus Glas ist: R-3.9.
 
 ## 2. Farben
 
@@ -66,7 +66,10 @@ heller).
 | `--dlg-bg` / `--dlg-card` / `--dlg-field` | `#f2f2f7` / `#ffffff` / `#ffffff` | `#1c1c1e` / `#2c2c2e` / `#1c1c1e` | Fenster, Kästen im Fenster, Felder im Fenster |
 | `--btn` | `#f9f9f9` | `#3a3a3c` | Fläche der Schaltflächen und Suchfelder |
 | `--btn-rim` | `#ffffff` | `rgba(255,255,255,.16)` | Lichtkante (Haarlinie 0,5 px) |
-| `--float` | `0 3px 28px rgba(0,0,0,.16)` | `0 3px 28px rgba(0,0,0,.7)` | Schatten „schwebend“ (Apple Mail gemessen) |
+| `--shadow-line` | `0 0 0 .5px rgba(0,0,0,.10)` | `0 0 0 .5px rgba(255,255,255,.14)` | feine Linie, steckt in `--shadow-1` bis `--shadow-3` |
+| `--shadow-1` | `0 2px 2px rgba(0,0,0,.10), 0 9px 16px -7px rgba(0,0,0,.30)` | `.5`, `.8` | Schatten von Schaltfläche, Kachel, Feld, Tabelle (R-3.2) |
+| `--shadow-2` | `0 3px 3px rgba(0,0,0,.08), 0 18px 28px -10px rgba(0,0,0,.34)` | `.5`, `.85` | Schatten von Menü, Sprechblase, Gedrücktem |
+| `--shadow-3` | `0 5px 6px rgba(0,0,0,.08), 0 32px 48px -16px rgba(0,0,0,.42)` | `.5`, `.9` | Schatten der Fenster |
 | `--ink` | `#1c1c1e` | `#ffffff` | Text |
 | `--muted` | `#6e6e73` | `#98989d` | dezente Texte, Hinweise (Kontrast ≥ 4,5 : 1) |
 | `--line` | `#d1d1d6` | `#38383a` | Trennlinien (Haarlinie) |
@@ -75,11 +78,10 @@ heller).
 | `--accent-ink` | `#ffffff` | `#ffffff` | Text auf Akzentfarbe |
 | `--sel-bg` | `#dcebff` | `#10335c` | Fläche eingeschalteter und gedrückter Schaltflächen, Options-Kapseln |
 | `--sw-on` / `--sw-off` | `#34c759` / `#e9e9eb` | `#30d158` / `#39393d` | Schalter ein (Apple-Grün) / aus |
-| `--glow-accent` | `0 2px 4px rgba(0,0,0,.10), 0 5px 18px rgba(0,122,255,.50)` | `0 2px 4px rgba(0,0,0,.5), 0 5px 18px rgba(10,132,255,.50)` | leuchtender Schein der Hauptaktion und eingeschalteter Elemente |
-| `--table-shadow` | `0 1px 3px rgba(0,0,0,.12), 0 8px 24px rgba(0,0,0,.12)` | zusätzlich `0 0 0 .5px rgba(255,255,255,.12)`, Schatten `.6` | Schatten um Tabellen |
+| `--shadow-accent` | Form von `--shadow-1` ohne Linie in `rgba(0,122,255,.60)` | in `rgba(10,132,255,.60)` | Schatten blau gefüllter Schaltflächen; gedrückt `--shadow-accent-2` in der Form von `--shadow-2` |
 | `--danger` | `#b3261e` | `#ff6961` | Fehlermeldungen, Icon ban, roter Feldrahmen |
 | `--danger-fill` | `#d70015` | `#d70015` | Lösch-Schaltfläche (gefüllt; dunkel gleiches Rot, damit Weiß lesbar bleibt) |
-| `--glow-danger` | `0 2px 4px rgba(0,0,0,.12), 0 5px 14px rgba(215,0,21,.35)` | `0 2px 4px rgba(0,0,0,.5), 0 5px 16px rgba(255,69,58,.35)` | Schatten der Lösch-Schaltfläche |
+| `--shadow-danger` | Form von `--shadow-1` ohne Linie in `rgba(215,0,21,.60)` | in `rgba(215,0,21,.60)` | Schatten rot gefüllter Schaltflächen; gedrückt `--shadow-danger-2` in der Form von `--shadow-2` |
 | `--warn` | `#c07a12` | `#e2a64b` | Markierungen („fehlt“) |
 | `--focus` | `#fff1c2` | `#45391a` | markierte Zeile (gelb) |
 | `--th-bg` / `--th-line` | `#e5e5ea` / `#c7c7cc` | `#2c2c2e` / `#48484a` | Endfarbe des Kopfverlaufs; Ränder der Tabellen-Kopfzeile |
@@ -168,12 +170,12 @@ Body = Grundgröße der Stufe (14 … 53). Zeilenabstände und Werte wörtlich a
   Textkästen; iPhone quer niedrige Leisten R-2.4). **Reine Icon-, Wetter- und Smiley-Schaltflächen quadratisch 44 × 44 px**;
   Emoji 24 px, Icon 20 px (R-3.1).
 - **Alle Schaltflächen und Suchfelder schweben** (15.1, R-3.2): Fläche `--btn`, Lichtkante `--btn-rim` (0,5 px), Schatten
-  `--float`, Kapselform; Icon-Schaltflächen rund. Ausgewähltes liegt flach, ohne Schatten, solange es ausgewählt oder sein Menü, seine
+  `--shadow-1`, Kapselform; Icon-Schaltflächen rund. Ausgewähltes liegt flach, ohne Schatten, solange es ausgewählt oder sein Menü, seine
   Abfrage oder sein Fenster offen ist. Text-Schaltflächen: Icon links, dann Text (Abstand 6 px). Mehrere
   Schaltflächen nebeneinander stehen in einer **Kapsel** (15.5).
 - **Farben – jede Farbe hat genau eine Bedeutung** (R-3.3):
   - **Blau gefüllt = Hauptaktion** – in Fenstern und Sprechblasen höchstens eine (z. B. Häkchen nach einer Änderung, Teilen
-    in der Vorschau, Backup erstellen in der Erinnerung): `--accent`, weiße Schrift, Lichtkante, Schatten `--glow-accent`.
+    in der Vorschau, Backup erstellen in der Erinnerung): `--accent`, weiße Schrift, Lichtkante, Schatten `--shadow-accent`.
     Außerhalb von Fenstern und Sprechblasen sind nur die Schaltfläche der Backup-Kachel bzw. des festen Hinweises unten (15.19, 15.17)
     und der gewählte Eintrag der Liste (15.4) blau gefüllt. Menüs und die Kapsel der Kopfzeile werden nicht eingefärbt.
   - **Blau getönt mit Haarlinie = eingeschaltet** (Umschalt-Schaltflächen wie Wetter, Reisemittel): Fläche `--sel-bg`,
@@ -190,7 +192,7 @@ Body = Grundgröße der Stufe (14 … 53). Zeilenabstände und Werte wörtlich a
     Rollbereichen erst nach 80 ms, damit beim Rollen nichts aufblitzt. ‚Blau getönt = gedrückt‘ (offenes Menü) bleibt davon unberührt.
   - **Apple-Grün** nur für eingeschaltete **Schalter**.
   - **Rot gefüllt = Löschen/Verwerfen** (endgültige Aktionen, z. B. in Sprechblasen): `--danger-fill`, weiße Schrift, Schatten
-    `--glow-danger`. In Menüs steht „… löschen“ als roter Text mit rotem Icon.
+    `--shadow-danger`. In Menüs steht „… löschen“ als roter Text mit rotem Icon.
   - Alle übrigen Schaltflächen neutral (schwebend).
 - **Hinweise mittig** (R-3.10, wie Text und Dateiname im Hinweisfenster, R-10.8): in Hinweisfenstern, Ergebnisfenstern, Erinnerungen, Hinweis-Kacheln
   und im leeren Zustand stehen Text und Schaltflächen mittig; Hinweisleisten (Symbol, Text, x in einer Zeile) bleiben links. Eine Hinweisleiste
@@ -335,6 +337,8 @@ Body = Grundgröße der Stufe (14 … 53). Zeilenabstände und Werte wörtlich a
   oder hinter Smileys steht, sonst beginnt eine neue Zeile.
 - **Diktieren** nur über die Mikrofon-Taste der Tastatur (Hinweis im Fenster); keine eigene mic-Schaltfläche – iOS liefert
   Web-Apps vom Home-Bildschirm keine Spracherkennung (R-5.2).
+- **Geführte Erfassung:** Ein Erfassungsfenster mit mehreren Kästen kann über das Icon ‚Geführt erfassen‘ Seite für Seite durch dieselben Felder
+  führen. Unten steht ‚Weiter‘, bei leerer Seite ‚Überspringen‘. ‚Schritt 1 von 6‘ öffnet die Übersicht. Ab der zweiten Seite ersetzt ‚Zurück‘ das x.
 - **Automatisches Speichern** spätestens 10 Sekunden nach der Änderung in Erfassungsfenstern (R-5.10); „Änderungen verwerfen“ (über x) stellt den Zustand beim
   Öffnen wieder her.
 
@@ -344,7 +348,7 @@ Body = Grundgröße der Stufe (14 … 53). Zeilenabstände und Werte wörtlich a
 
 - Kopfzeile mit dem Kopfverlauf von oben nach unten (`--kopf-verlauf`: oben weiß, das Grau erst zum unteren Rand hin) und Rändern
   `--th-line`; in der Ausgabe (HTML/PDF) derselbe Verlauf nach `#d9d9d9` (R-6.2). Die Tabelle selbst ohne äußeren Rand, mit Schatten
-  `--table-shadow`, damit die seitlichen Grenzen gut zu sehen sind.
+  `--shadow-1`, damit die seitlichen Grenzen gut zu sehen sind.
 - **Zebra je Tabellenzeile** (gezählt werden nur sichtbare Zeilen), Trennlinien zwischen allen Spalten, gelbe Markierung ohne
   blauen Rand; eine markierte Zeile bleibt gelb (R-6.1).
 - Tabellenkopf bleibt beim Rollen direkt unter der Kopfzeile stehen; Schrift Headline halbfett wie die Zellen.
@@ -715,7 +719,7 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
   `aria-pressed="true"`).
 - **Aufbau:** Icon (20 px) links, dann Text; oder nur Icon bzw. Emoji (24 px).
 - **Maße:** 44 px hoch, Kapsel (Radius 22 px); Icon-/Emoji-Schaltflächen 44 × 44 rund; Abstand zu Nachbarn 12 px.
-- **Aussehen/Zustände:** neutral `--btn` + Lichtkante + `--float`; Hauptaktion, eingeschaltet, gedrückt und Löschen siehe 4;
+- **Aussehen/Zustände:** neutral `--btn` + Lichtkante + `--shadow-1`; Hauptaktion, eingeschaltet, gedrückt und Löschen siehe 4;
   gesperrt 40 % Deckkraft; die Kapsel Nach oben / Ans Ende aus Glas (R-3.9). Regeln R-3.1 bis R-3.3.
 - **Nach oben / Ans Ende** (`.ad-scrollview-buttons`, AD-Bean `scrollview`): senkrechte Kapsel unten rechts (4), rollt den Rollbereich (15.22) und steht bei offener
   Tastatur über ihr; passt sie nicht mit 16 px Abstand oben und unten in den sichtbaren Teil des Rollbereichs (z. B. iPhone quer
@@ -740,9 +744,10 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
 ### 15.2 Suchfeld
 - **Apple:** [HIG – Search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields)
 - **Zweck:** Suchen in der aktuellen Ansicht und in der zentralen Liste (15.4). **Technisch:** AD-Bean `searchfield` (R-1.13, Liste in 15) – die App
-  legt zwei Exemplare an: eins im Inhalt mit Trefferführung, eins in der Liste (`navigator: false`); dazu `searchWords`, `findsAll`, `findsAny`,
-  `markWords` (ui.js). Die Bean rollt beim Öffnen und bei ⓧ ganz nach oben und gibt nach x ‚Suche beenden‘ den Fokus an ‚Mehr‘ zurück; was ein
-  Eintrag ist und wie gefiltert wird, legt die App fest. Regel R-2.3.
+  legt zwei Exemplare an: eins im Inhalt mit Trefferführung, eins in der Liste (`navigator: false`); dazu `searchWords` und
+  `markWords` (ui.js) für die Markierung. Die Bean rollt beim Öffnen und bei ⓧ ganz nach oben und gibt nach x ‚Suche beenden‘ den Fokus an ‚Mehr‘ zurück; die App
+  nennt nur, was ein Eintrag ist und welche Felder durchsucht werden; suchen, filtern, zählen, beide Suchfelder gleich halten, ‚Suchen‘ und ⌘F
+  übernimmt die Bean. Regel R-2.3.
 - **Aufbau:** Lupe (search) · Eingabe „Suchen“ · Trefferanzeige · x-Schaltfläche; rechts daneben Kapsel-Gruppe chevron-up /
   chevron-down, dann die runde Schaltfläche x ‚Suche beenden‘ (schließt die Suchzeile). **Geöffnet** wird die Suche über ‚Suchen‘ (search)
   als ersten Punkt im Mehr-Menü, darunter ein Strich (wie ‚Find in Note‘ in Notizen), oder mit ⌘F (R-4.7); eine eigene Lupe in der
@@ -822,7 +827,7 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
   Suchfelder offen, wird jede Eingabe (auch x) übernommen. Die Eingabetaste ‚Suchen‘ schließt nur die Tastatur (R-5.5). Vorbild
   Notizen (dort steht das Feld immer unter dem Titel; hier im Mehr-Menü wie im Eintrag – Entscheidung des Nutzers, Abweichung in 16).
 - **Maße und Aussehen:** schwebend wie in Safari – eigenes Rechteck mit 10 px Abstand oben und links und 4 px unten (der Schatten
-  endet fast am unteren Bildschirmrand), Radius 22 px, Lichtkante `--btn-rim` und Schatten `--float` wie die Schaltflächen; so
+  endet fast am unteren Bildschirmrand), Radius 22 px, Lichtkante `--btn-rim` und Schatten `--shadow-1` wie die Schaltflächen; so
   breit wie Kopf bzw. längster Titel, 340–420 px; Hintergrund `--bg` (wie die iPhone-Startliste, damit die weißen Kacheln sich
   abheben).
 - **Verhalten:** beim Start immer eingeblendet, **quer und hoch fest links neben dem Inhalt** (wie Apple `tile`), mit dem aktuellen Eintrag geöffnet
@@ -961,7 +966,7 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
 
 ### 15.11 Eingabefeld mit Fehlermeldung
 - **Apple:** [HIG – Text fields](https://developer.apple.com/design/human-interface-guidelines/text-fields)
-- Fläche weiß bzw. `--dlg-field`, Lichtkante `--btn-rim` und Schatten `--float` wie die schwebenden Schaltflächen (auch
+- Fläche weiß bzw. `--dlg-field`, Lichtkante `--btn-rim` und Schatten `--shadow-1` wie die schwebenden Schaltflächen (auch
   Zahlenfelder), Radius 10 px, 44 px hoch – Textfelder ebenso, solange sie leer sind oder eine Zeile haben, mit jeder weiteren Zeile wachsen sie (8),
   Schrift mindestens 16 px (R-1.3); Fehler: 1 px roter Rand und rote Meldung darunter (8, R-5.3). Datumsfelder so breit wie das Datum. Kein Fokus-Rahmen,
   auch nicht mit Tab (R-3.4).
@@ -1025,8 +1030,8 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
 - **Apple:** [HIG – Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles)
 - **Zweck:** einzelne Ein/Aus-Optionen in der Kopfzeile eines Kastens. **Technisch:** `label.check.chip` mit verstecktem
   `input[type=checkbox]`.
-- **Aussehen:** wie eine schwebende Schaltfläche (Kapsel, 44 px, Schrift 15 px); ein = `--sel-bg`, Haarlinie `--accent`, Schein
-  `--glow-accent` und **Häkchen in Akzentfarbe vor dem Text**; aus = neutral ohne Häkchen; gesperrt 40 % Deckkraft.
+- **Aussehen:** wie eine schwebende Schaltfläche (Kapsel, 44 px, Schrift 15 px); ein = `--sel-bg`, Haarlinie `--accent`
+  und **Häkchen in Akzentfarbe vor dem Text**; aus = neutral ohne Häkchen; gesperrt 40 % Deckkraft.
 
 ### 15.17 iPhone-Ansicht (kompakte Breite)
 - **Apple:** [HIG – Layout](https://developer.apple.com/design/human-interface-guidelines/layout) ·
@@ -1060,8 +1065,8 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
   darunter die Angaben mit Bezeichnung, auf dem iPhone mit Umbruch nach dem Doppelpunkt.
 - **Großer Titel** (`.ltitle`, 34 pt fett, nur bei Bedarf) mit grauer Zeile darunter (`.lcount`). Wie Notizen: wird er
   hochgeschoben, erscheint der Titel klein (17 pt halbfett) in der Mitte der Leiste (`.ad-navigationbar.titled`, AD-Bean `navigationbar`) und bleibt dort, bis man wieder ganz nach unten zieht.
-- **Liste** (`.ilist` mit `.irow`): weiße Karte mit runden Ecken (22 px); Zeilen mit fettem Titel, grauer Zeile darunter und
-  `chevron-right`; Haarlinie links eingerückt. Tippen öffnet, lange drücken zeigt das Kontextmenü; markierte Zeile `--sel-bg`.
+- **Liste** (`.ilist` mit `.irow`): weiße Karte mit runden Ecken (22 px), nur so breit wie die breiteste Zeile, höchstens so breit wie der Inhalt; Zeilen mit fettem Titel, grauer Zeile darunter und
+  `chevron-right`; Haarlinien links und rechts eingerückt. Tippen öffnet, lange drücken zeigt das Kontextmenü; markierte Zeile `--sel-bg`.
 - **Kasten** (`.box` mit Zeilen `.kv` = Bezeichnung `.k` links, Wert `.v` rechts; Aussehen 15.10): ein Eintrag als Karte, z. B. ein Tag
   statt einer Tabellenzeile (15.10).
 - **Nach oben / Ans Ende** und Schnellroll-Griff wie am iPad (15.1, R-3.2).
@@ -1334,6 +1339,7 @@ steht in der Spalte ‚außerdem‘ (ohne automatische Prüfung: G-19).
 | Kein Durchwischen einer Kachel (Apple: in SwiftUI ist `allowsFullSwipe` standardmäßig `true` – Durchwischen löst die erste Aktion aus; Notizen nutzt es nicht) | – | wie Notizen (P-108); ein Reiselogbuch mit allen Einträgen soll nie versehentlich weg sein – gelöscht wird nur über die Kapsel, sie fragt (R-4.12) | 18.11.2026 |
 | Wischaktionen ohne VoiceOver-Aktionen am Eintrag (Apple: Aktionen-Rotor) | – | im Web nicht möglich; dieselben Aktionen stehen im Kontextmenü (R-7.8, R-1.8) | 15.11.2026 |
 | Sprechblase lässt sich nicht wegtippen (Apple: ein Action Sheet am iPad schließt beim Tippen daneben = ‚Abbrechen‘) | Abdunkelung Schwarz 20 % | unsere Sprechblase stellt immer eine Entscheidung, meist vor dem Zerstören – wie der Alert, der sich nicht wegtippen lässt; die HIG rät bei Warnungen vom Popover ab, weil es sich leicht versehentlich schließt (APD-30) | 15.11.2026 |
+| Liste schmaler als bei Apple: dort gehen eingerückte Listen über die ganze Breite (Quelle noch offen) | – | Wunsch des Nutzers (RLB-134, 15.17) | 23.12.2026 |
 | Deckende Leisten statt Glas-Leiste (Apple iOS 26: Inhalt läuft unter durchscheinende Leisten und wird am Rand weich ausgeblendet – Liquid Glass) | – | schlechter lesbar (1); schwebende Bausteine sind aus Glas (R-3.9); neu bewerten erst mit einem Muster am Gerät (Backlog APD-55) | 06.11.2026 |
 
 ## 17. Regelkatalog
@@ -1379,7 +1385,7 @@ Testfall (User) in den Usertest, wenn eine Version es betrifft.
 |---|---|---|---|---|
 | R-2.1 | **Leisten stehen fest – keinen Millimeter:** Kopfzeile, Seitenkopf, Seitenleisten-Kopf, mit und ohne Suchzeile, beim Wischen, am Rand, bei offener und beim Schließen der Tastatur; nichts federt; erstes Wischen bei offener Tastatur schließt nur die Tastatur. **Die Seite rollt nie, nur der Inhalt** – Rahmen mit festen Zeilen und Rollbereich, so hoch wie der sichtbare Bereich | hig.mjs – `barStill`: Lage der Leiste beim Rollen des Inhalts gemessen, auch mit nachgebildeter Tastatur; Grundregel ‚Seite rollt nie‘ (`scrollY` bleibt 0) | Federn, Tastatur, Wischgefühl | 13, 15.22 |
 | R-2.2 | **Titel in der Leiste:** Titel einer Inhaltsseite steht in der Leiste; unter dem Titel der Seitenleiste bzw. Startliste klein und grau die Anzahl | hig.mjs | – | 15.4, 15.17 |
-| R-2.3 | **Suche:** Suchzeile unter der Leiste über die volle Breite; Treffer ‚3 von 57‘ bzw. ‚0‘; nach kurzer Pause steht der Treffer direkt unter der Suchzeile; Pfeile ohne Umlauf; gefiltert auf Einträge mit Treffern; gleich auf iPad und iPhone; beim Tippen bleibt das Suchfeld dasselbe Feld mit Fokus; **mehrere Wörter** (alle müssen vorkommen, Reihenfolge egal, „…“ = genaue Folge, alle markiert; die Einheit legt die App fest); **Smileys** wie Wörter gesucht, markiert und gezählt, auch am Zeilenanfang, markiert als ganzes Zeichen; **geöffnet über ‚Suchen‘ als ersten Punkt im Mehr-Menü** (darunter ein Strich) oder ⌘F, **beendet mit dem runden x rechts in der Suchzeile**, keine Lupe in der Kapsel; **auch in der zentralen Liste** (‚Suchen‘ im Mehr-Menü der Seitenleiste): filtert die Einträge, Kachel ‚N Treffer‘ je Fundstelle wie ‚1 von N‘, Öffnen mit gefüllter Suche, beide Suchfelder offen = 1:1, ‚Keine Treffer‘; **Suche öffnen und ⓧ rollen den Inhalt ganz nach oben**, der Fokus bleibt im Feld; **ohne Akzente** (‚Zurich‘ findet ‚Zürich‘ und umgekehrt, markiert wird das Wort wie im Text; ß, ø, æ sind eigene Buchstaben) | ablauf.mjs – `checkSearch`, `checkListSearch`, `checkSearchWords`, `checkSearchPlace`, Feld bleibt beim Tippen, `checkSearchTop`, `checkSucheBeenden`, `checkCmdF` · pruefseite.mjs (dieselben Prüfungen in der Vorlage) | – | 15.2, 15.4, 15.5 |
+| R-2.3 | **Suche:** Suchzeile unter der Leiste über die volle Breite; Treffer ‚3 von 57‘ bzw. ‚0‘; nach kurzer Pause steht der Treffer direkt unter der Suchzeile; Pfeile ohne Umlauf; gefiltert auf Einträge mit Treffern; gleich auf iPad und iPhone; beim Tippen bleibt das Suchfeld dasselbe Feld mit Fokus; **mehrere Wörter** (alle müssen vorkommen, Reihenfolge egal, „…“ = genaue Folge, alle markiert; die Einheit legt die App fest, gesucht wird in jeder App gleich); **Smileys** wie Wörter gesucht, markiert und gezählt, auch am Zeilenanfang, markiert als ganzes Zeichen; **geöffnet über ‚Suchen‘ als ersten Punkt im Mehr-Menü** (darunter ein Strich) oder ⌘F, **beendet mit dem runden x rechts in der Suchzeile**, keine Lupe in der Kapsel; **auch in der zentralen Liste** (‚Suchen‘ im Mehr-Menü der Seitenleiste): filtert die Einträge, Kachel ‚N Treffer‘ je Fundstelle wie ‚1 von N‘, Öffnen mit gefüllter Suche, beide Suchfelder offen = 1:1, ‚Keine Treffer‘; **Suche öffnen und ⓧ rollen den Inhalt ganz nach oben**, der Fokus bleibt im Feld; **ohne Akzente** (‚Zurich‘ findet ‚Zürich‘ und umgekehrt, markiert wird das Wort wie im Text; ß, ø, æ sind eigene Buchstaben) | ablauf.mjs – `checkSearch`, `checkListSearch`, `checkSearchWords`, `checkSearchPlace`, Feld bleibt beim Tippen, `checkSearchTop`, `checkSucheBeenden`, `checkCmdF` · pruefseite.mjs (dieselben Prüfungen in der Vorlage) | – | 15.2, 15.4, 15.5 |
 | R-2.4 | **iPhone quer: niedrige Leisten** (wie iOS quer): Kopfzeile, Suchzeile und Fensterkopf 32 statt 44 px hoch – Schaltflächen in Kapseln 31 px, runde Schaltflächen 32 × 32 mit Antippfläche 44 × 44, das Suchfeld als Kapsel 32 px (R-3.1: Kapseln ab 28); damit liegen Suche und Felder darunter bei offener Tastatur in der oberen Hälfte (R-4.5). Hoch und am iPad 44 px | hig.mjs – Höhe der Schaltflächen und des Suchfelds in Kopfzeile und Fensterkopf (iPhone quer 32, hoch 44) | – | 15.3, 15.8 |
 | R-2.5 | **Gekürzter Titel:** ein mit ‚…‘ gekürzter Titel in Kopfzeile oder Fenster-Kopfzeile zeigt beim langen Drücken den ganzen Titel in einer Sprechblase darunter – ganz sichtbar, bis zum nächsten Tippen (das nur sie schließt), Rollen, Esc oder Drehen; ein ganz sichtbarer Titel und kurzes Antippen zeigen nichts | ablauf.mjs – `checkTitelBlase` | – | 15.3, 15.8 |
 | R-2.6 | **Großanzeige für Leisten-Schaltflächen:** ab der Textgröße AX1 zeigt langes Drücken (R-3.5) auf eine Schaltfläche einer Leiste (Kopfzeile, Fenster-Kopfzeile, Seitenleiste, schwebende Schaltflächen) Icon und Namen groß in der Mitte des Bildschirms; Gleiten über die Schaltflächen wechselt die Anzeige, Loslassen über einer Schaltfläche löst sie aus, daneben schließt sie nur; unter AX1 und bei kurzem Antippen nichts davon | ablauf.mjs – `checkGrossanzeige` | Gleiten, keine Lupe | 15.1, 15.3, 15.4, 15.8 |
@@ -1390,11 +1396,11 @@ Testfall (User) in den Usertest, wenn eine Version es betrifft.
 | Nr. | Regel | Prüfung | Gerät | Bau |
 |---|---|---|---|---|
 | R-3.1 | **Antippflächen** 44 pt, in Kapseln und Schaltern mindestens 28 pt; reine Icon-Schaltflächen quadratisch; **rund ist ein Kreis** – runde Schaltflächen und die Markierung bei Icons in Kapseln (36 × 36) haben gleiche Breite und Höhe | hig.mjs | – | 4, 15.5 |
-| R-3.2 | **Schweben und Kapseln:** alle Schaltflächen und Suchfelder schweben (Lichtkante, zierlicher Schatten). Ausgewähltes liegt flach, ohne Schatten, solange es ausgewählt oder sein Menü, seine Abfrage oder sein Fenster offen ist. Mehrere nebeneinander stehen in einer Kapsel; Nach oben / Ans Ende in einer senkrechten Kapsel unten rechts – am iPad und am iPhone in der Inhaltsansicht, nur wenn es etwas zu rollen gibt, **nur mit den Pfeilen, die etwas bewirken** (nah an einem Ende – halbe Höhe des Rollbereichs – fehlt dessen Pfeil; unten fest); sie rollt den Inhalt, steht bei offener Tastatur über ihr und überdeckt **nie Kopf- oder Suchzeile** – passt sie nicht ganz in den Inhalt (volle Kapsel + 2 × 16 px), ist sie ausgeblendet; bei offenem Fenster und im Druck nicht zu sehen. **Schnellroll-Griff** ab drei Höhen Inhalt: erscheint beim Rollen, blendet nach 1,5 s aus (nur Deckkraft), Bahn unter Kopf- bzw. Suchzeile bis über die volle Kapsel, Ziehen springt verhältnisgleich (darüber hinaus = Anfang/Ende), Blase mit der Marke des Abschnitts oben (`data-marke`), Regler für VoiceOver; nicht bei offener Tastatur | hig.mjs (Grundregel ‚Kapsel schneidet keine Leiste‘), ablauf.mjs – `checkFab` (Pfeile je Rollstand, Tastatur quer und Suche, Fenster, Drucken) mit `checkGriff` | Gefühl beim Ziehen, Daumen | 4, 15.1, 15.5 |
+| R-3.2 | **Schweben und Kapseln:** alle Schaltflächen und Suchfelder schweben. Das Licht kommt gerade von oben: oben kein Schatten, nur eine feine Linie, unten eine klare Kante. Alles wirft denselben Schatten – je höher, desto länger: Schaltflächen, Kacheln und Felder, darüber Menüs und Gedrücktes, ganz oben Fenster. Schattenwerte stehen nur im gemeinsamen Design, nie in einer App. Ausgewähltes liegt flach, ohne Schatten, solange es ausgewählt oder sein Menü, seine Abfrage oder sein Fenster offen ist. Mehrere nebeneinander stehen in einer Kapsel; Nach oben / Ans Ende in einer senkrechten Kapsel unten rechts – am iPad und am iPhone in der Inhaltsansicht, nur wenn es etwas zu rollen gibt, **nur mit den Pfeilen, die etwas bewirken** (nah an einem Ende – halbe Höhe des Rollbereichs – fehlt dessen Pfeil; unten fest); sie rollt den Inhalt, steht bei offener Tastatur über ihr und überdeckt **nie Kopf- oder Suchzeile** – passt sie nicht ganz in den Inhalt (volle Kapsel + 2 × 16 px), ist sie ausgeblendet; bei offenem Fenster und im Druck nicht zu sehen. **Schnellroll-Griff** ab drei Höhen Inhalt: erscheint beim Rollen, blendet nach 1,5 s aus (nur Deckkraft), Bahn unter Kopf- bzw. Suchzeile bis über die volle Kapsel, Ziehen springt verhältnisgleich (darüber hinaus = Anfang/Ende), Blase mit der Marke des Abschnitts oben (`data-marke`), Regler für VoiceOver; nicht bei offener Tastatur | hig.mjs (Grundregel ‚Kapsel schneidet keine Leiste‘), ablauf.mjs – `checkFab` (Pfeile je Rollstand, Tastatur quer und Suche, Fenster, Drucken) mit `checkGriff` | Gefühl beim Ziehen, Daumen | 4, 15.1, 15.5 |
 | R-3.3 | **Jede Farbe hat eine Bedeutung:** blau gefüllt nur die Hauptaktion – in einem Fenster bzw. einer Sprechblase höchstens eine – sowie die Schaltfläche der Backup-Kachel bzw. des festen Hinweises unten und der gewählte Eintrag der Liste; Gewähltes bleibt blau getönt, solange sein Menü, Fenster oder seine Abfrage offen ist; Grün nur für eingeschaltete Schalter; Rot nur für Löschen | hig.mjs – höchstens eine blaue Hauptaktion, `stays` | – | 4 |
 | R-3.4 | **Kein Fokus-Rahmen** beim Antippen und beim Öffnen eines Fensters (keine vorausgewählte Schaltfläche); **Textfelder nie** (auch Suchfeld, auch mit Tab erreicht – der Cursor zeigt den Fokus, auch nicht Safaris `outline: auto`); bei Bedienung mit der Tastatur ein eigener Ring (Akzentfarbe, 2 px Abstand, folgt dem Radius), im Menü ist der Eintrag hinterlegt | hig.mjs (Feld bzw. Schaltfläche mit Rahmen ohne Tastatur), ablauf.mjs – `checkFokus` (Antippen, Tab, Öffnen) | – | 1, 15.2 |
 | R-3.5 | **Langes Drücken** (0,6 s; Entfernen, z. B. eines Smileys, 1 s) gilt nur, solange der Finger still steht: wandert er mehr als 10 px oder rollt die Fläche um ihn herum (Leiste seitlich ziehen), ist es abgebrochen – Finger und Maus; kurz antippen bleibt Antippen; **Anheben:** ein Eintrag mit eigener Aktion für langes Drücken (z. B. Smiley) hebt sich ab 0,15 s an (wächst, Schatten – ein Emoji hebt sich auf einem hellen Kreis mit Schatten über die Leiste; ‚Bewegung reduzieren‘: nur Schatten) und senkt sich bei Abbruch wieder | ablauf.mjs – `checkLangDruecken`, `checkAnheben` | Smiley-Leiste ziehen, Anheben | 8, 13, 15.12 |
-| R-3.6 | **Rückmeldung beim Berühren:** solange der Finger liegt, hebt sich jede Schaltfläche als helle Fläche mit Schatten und wird größer – 1,3-fach, höchstens aber 24 px breiter (eine Leisten-Schaltfläche über ihre Kapsel; ‚Bewegung reduzieren‘: nur Schatten) –, ausgenommen die Schaltflächen der Auswahl-Kapsel (15.12): sie werden blass (Icon und Text 35 %), ihr Anheben beim langen Drücken regelt R-3.5. Gefüllte Schaltflächen behalten beim Berühren ihre Farbe. Eine Listen- oder Tabellenzeile wird grau – Schaltflächen sofort, in Rollbereichen (Liste, Smiley-Leiste, Kapsel) nach 80 ms; mehr als 10 px Bewegung oder Rollen hebt es auf, ohne auszulösen – das Loslassen danach löst nichts aus, wie lange der Finger auch liegt; Loslassen blendet in 0,15 s aus; gesperrte Schaltflächen zeigen nichts; Safaris eigene Antipp-Markierung ist aus (Textauswahl und Lupe: R-1.15) | ablauf.mjs – `checkBeruehren`; katalog.mjs – APD-140/Z-7 | Rollen ohne Aufblitzen | 4, 15.1, 15.4, 15.12 |
+| R-3.6 | **Rückmeldung beim Berühren:** solange der Finger liegt, hebt sich jede Schaltfläche als helle Fläche mit Schatten und wird größer – 1,3-fach, höchstens aber 24 px breiter (eine Leisten-Schaltfläche über ihre Kapsel; ‚Bewegung reduzieren‘: nur Schatten) –, ausgenommen die Schaltflächen der Auswahl-Kapsel (15.12): sie werden blass (Icon und Text 35 %), ihr Anheben beim langen Drücken regelt R-3.5. Gefüllte Schaltflächen behalten beim Berühren ihre Farbe, auch im Schatten. Eine Listen- oder Tabellenzeile wird grau – Schaltflächen sofort, in Rollbereichen (Liste, Smiley-Leiste, Kapsel) nach 80 ms; mehr als 10 px Bewegung oder Rollen hebt es auf, ohne auszulösen – das Loslassen danach löst nichts aus, wie lange der Finger auch liegt; Loslassen blendet in 0,15 s aus; gesperrte Schaltflächen zeigen nichts; Safaris eigene Antipp-Markierung ist aus (Textauswahl und Lupe: R-1.15) | ablauf.mjs – `checkBeruehren`; katalog.mjs – APD-140/Z-7 | Rollen ohne Aufblitzen | 4, 15.1, 15.4, 15.12 |
 | R-3.7 | **Keine Hover-Farbe:** auf iPad und iPhone ändert eine Schaltfläche beim Darüberfahren nichts; Stilregeln mit `:hover` stehen nur unter `@media (hover: hover)` | hig.mjs – `masseStile` (alle Stilregeln der Seite, design.css und App) | – | 4 |
 | R-3.8 | **Gesperrt und Abbrechen:** gesperrte Schaltflächen, Schalter und Options-Kapseln 40 % Deckkraft; ‚Abbrechen‘ ohne Icon, normale Schrift | hig.mjs – `masseStile` (jede Ansicht, jedes Fenster, nach jedem Schritt) | – | 4, 15.15, 15.16 |
 | R-3.9 | **Schwebendes aus Glas:** die Kapsel Nach oben / Ans Ende, Menü, Untermenü und Kontextmenü sowie Suchfeld und runde Schaltflächen der unteren Leiste (iPhone) sind aus Glas – Grundfarbe (hell Weiß, dunkel `--btn` bzw. `--card`) zu 75 % deckend, Unschärfe 20 px, Sättigung 180 %, Lichtkante und Schatten wie R-3.2; ‚Transparenz reduzieren‘ des Geräts: deckend (Grundfarbe ganz), wo der Browser es meldet (Safari am iPad nicht, 13); ebenso deckend mit dem Schalter ‚Glas‘ aus (Untermenü ‚Darstellung‘, Standard ein, gilt je Gerät; ein Backup bringt die Wahl nur mit, wenn das Gerät noch keine hat); Leisten, Fenster, Sprechblasen und alle übrigen Schaltflächen bleiben deckend | hig.mjs – `masseStile` (Unschärfe und Deckkraft genau an diesen Bausteinen, deckend bei ‚Transparenz reduzieren‘, keine Glas-Leiste); `checkGlas` mit Schalter (`ablauf-glas`, Bean-Katalog `appearance`) | Lesbarkeit und Flüssigkeit am Gerät | 4, 15.1, 15.6, 15.17 |
@@ -1425,9 +1431,9 @@ Testfall (User) in den Usertest, wenn eine Version es betrifft.
 |---|---|---|---|---|
 | R-5.1 | **Felder:** Bezeichnung und Feld gehören zusammen (Umbruch nur davor); Schaltflächen im Schrittkopf bleiben als Gruppe zusammen und stehen neben dem Titel, wenn alles in eine Zeile passt; Datumsfelder so breit wie das Datum mit Kalender-Icon; Betragsfelder rechtsbündig, ‚4.850,00 €‘, der Tausenderpunkt schon beim Tippen, fehlende Nachkommastellen ergänzt das Feld beim Verlassen (‚,00‘); jedes leere Zahlenfeld zeigt hellgrau sein Muster (‚0,00‘, ‚0,0‘), ein getippter Punkt gilt als Komma, eine Ziffer über der Höchstzahl nimmt es nicht an, der Cursor bleibt beim Tippen an seiner Stelle | hig.mjs; Tippen, Ändern, Einfügen und Verlassen am Bean-Katalog `decimal`, die Anbindung in den Abläufen der App | – | 8, 15.10 |
 | R-5.2 | **Texteingabe:** Großbuchstabe am Zeilenanfang, nicht nach einer Korrektur von Hand; nach einem Vorschlag klein weiter; keine doppelten Leerzeichen (Tippen und Einfügen, alle Textfelder); Textfelder leer einzeilig, wachsen mit; Diktieren nur über die Mikrofon-Taste der Tastatur (keine eigene Schaltfläche) | ablauf.mjs – `checkCapital`, `checkSpaces`, dazu `checkFeldCursor` für ‚leer einzeilig, wächst und schrumpft‘ | iOS-Tastatur, Kurzbefehl ‚.‘ | 8 |
-| R-5.3 | **Fehlermeldungen:** rot direkt unter dem Feld (Feld rot umrandet), erst nach einer Eingabe bzw. beim Häkchen; Pflichtfelder werden nicht gekennzeichnet; **auch hörbar** – Feld `aria-invalid`, Meldung mit dem Feld verknüpft (`aria-describedby`) und einmal angesagt; beim Häkchen hat das erste fehlerhafte Feld den Fokus (AD-Bean `field`: `setError`, `focusFirstInvalid`) | ablauf.mjs – `checkFieldErrors` | – | 8, 15.11 |
+| R-5.3 | **Fehlermeldungen:** rot direkt unter dem Feld (Feld rot umrandet), erst nach einer Eingabe bzw. beim Häkchen; Pflichtfelder werden nicht gekennzeichnet; **auch hörbar** – Feld `aria-invalid`, Meldung mit dem Feld verknüpft (`aria-describedby`) und einmal angesagt; beim Häkchen hat das erste fehlerhafte Feld den Fokus (AD-Bean `field`: `setError`, `focusFirstInvalid`). Mit einem Fehler auf der Seite bleibt die geführte Erfassung dort stehen | ablauf.mjs – `checkFieldErrors` | – | 8, 15.11 |
 | R-5.4 | **Auswahl-Kapsel und Wischzeile:** mehrere Auswahl-Schaltflächen in einer Kapsel, seitlich wischbar; jeder seitlich wischbare Bereich bis etwa zwei Zeilen Höhe (Kapsel oder Wischzeile) zeigt, wo es weitergeht, mit Verlauf und kleinem Pfeil am Rand (nur Anzeige), am jeweiligen Ende verschwinden beide; Markierung als eigene Form innen, Breite ändert sich nicht | hig.mjs – Verlauf und Pfeile am Rand, kein wischbarer Bereich ohne sie, Breite beim Wählen (Ablauf: `checkKapsel`; Bean-Katalog `segmentedcontrol`) | Wischen, Pfeile verständlich | 15.12 |
-| R-5.5 | **Eingabetaste:** einzeilige Felder – ‚Fertig‘, die Eingabetaste schließt die Tastatur, ein Fenster bleibt offen; mehrzeilige Felder – Zeilenumbruch; Suchfeld – ‚Suchen‘ | ablauf.mjs – `checkEnterDone` | iOS-Tastatur (Beschriftung, iPhone-Ziffernfeld) | 8 |
+| R-5.5 | **Eingabetaste:** einzeilige Felder – ‚Fertig‘, die Eingabetaste schließt die Tastatur, ein Fenster bleibt offen; in der geführten Erfassung geht sie zum nächsten Feld der Seite, sonst zur nächsten Seite; mehrzeilige Felder – Zeilenumbruch; Suchfeld – ‚Suchen‘ | ablauf.mjs – `checkEnterDone` | iOS-Tastatur (Beschriftung, iPhone-Ziffernfeld) | 8 |
 | R-5.6 | **ⓧ in Textfeldern (ein- und mehrzeilig), Rückgängig nach dem Leeren:** solange ein Textfeld den Fokus hat und etwas drinsteht, rechts darin ein graues ⓧ (44 × 44, Text läuft nicht darunter) – mehrzeilig oben rechts auf Höhe der ersten Zeile, der Text läuft in allen Zeilen nicht darunter; Antippen leert sofort, auch mehrzeilig; Fokus und Tastatur bleiben, die App erfährt es; der geleerte Text kommt in die Zwischenablage; **an Stelle des ⓧ steht dann ein graues Rückgängig** (Lucide `undo-2` als Linie, 44 × 44) – Antippen holt den ganzen Text zurück, der Cursor steht am Ende, danach wieder das ⓧ; mit der ersten Eingabe oder wenn das Feld den Fokus verliert, verfällt es (der Text bleibt in der Zwischenablage); geleert und zurückgeholt über den Bearbeiten-Befehl, die Undo-Taste und drei Finger holen den Text ebenso zurück; rollt mit, bleibt nach dem Drehen am Feld; nicht in Datums- und Suchfeldern, je Feld abschaltbar (`data-noclear`) | ablauf.mjs – `checkClear` (dazu Rückgängig, Verfallen, Zwischenablage in Chromium) | Antippen, Tastatur bleibt, Rückgängig im Feld, Zwischenablage (in Notizen einsetzen), Undo-Taste, drei Finger, iPhone schütteln | 15.11 |
 | R-5.7 | **Schalter:** Safaris eingebauter Schalter (`switch`, `role="switch"` – VoiceOver ‚Schalter‘), von Safari gezeichnet in Grün; ohne ihn unser Schalter 51 × 31 | hig.mjs – Attribute, Größe ohne, Systemaussehen und Grün mit eingebautem Schalter (nachgebildet) | Aussehen, Gleiten, Ziehen, Haptik, VoiceOver | 15.15 |
 | R-5.8 | **Bezeichnungen:** Feldbezeichnungen und Einheiten nach einem Feld in normaler Schrift (400) und Textgröße; halbfett nur Überschriften und die Bezeichnung im Kasten mit Feldern (sie steht für den Tabellenkopf, R-6.5) | hig.mjs – `bezeichnungen` nach jedem Schritt (Bezeichnung 400 außer `.step-head label`, `.step > label`; Einheit 400 und so groß wie das Feld) | Sicht | 8 |

@@ -3,6 +3,31 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.24.0 – 23.12.2026
+
+AppDesign 5.24.0 · Designrichtlinie allgemein 5.24.0 · Zusammenarbeit allgemein 3.30.0 · Reiselogbuch 3.81.0 (Fassung 5.24.0)
+
+Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung AppDesign 0061, im Chat). Die Regeltexte dazu sind ein Entwurf (`arbeit/RLB-141 0063 Wortlaut.md`) und noch nicht eingesetzt.
+
+**RLB-141 – Ein Aufbau für alle Geräte und Formate** (Reiselogbuch 3.81.0)
+
+- **`v5/ui.js`:** Steht im Rollbereich eine haftende Hinweisleiste (`.ad-notice.bar`), zählt ihre Unterkante als oberer Rand. Der oberste Eintrag bleibt beim Drehen und bei anderer Textgröße unter ihr stehen, und die Suche springt
+  nicht mehr hinter sie. Vorher verdeckte die Leiste den obersten Tag eines gesperrten oder gelöschten Reiselogbuchs.
+- **Prüfungen:** RLB-141/T-5 und RLB-141/T-7 im Reiselogbuch (`ablauf-ein-aufbau`).
+- AD-Bean: `scrollview`, `searchfield`
+
+**APD-184 – Ausgewähltes liegt flach, auch in der Hinweis-Kachel**
+
+- **`v5/design.css`:** ‚Backup erstellen‘ warf in der Kachel und in der Erinnerung noch einen Schatten, solange sein Teilen-Menü offen war. Selbst gefunden und behoben; die Prüfung dazu lief im Reiselogbuch nicht mit.
+- **Prüfungen:** APD-184/T-1 nach jedem Schritt (`hig`), im Reiselogbuch `ablauf-p120` (P-123/F-3).
+- AD-Bean: `backup`
+
+**Zeile Reisemittel: Verlauf und Pfeil am Rand auch beim Suchen**
+
+- **`v5/ui.js`:** Beim Suchen verlor die seitlich wischbare Zeile am iPhone ihren Verlauf und den kleinen Pfeil am Rand, weil der Neuaufbau die Zeile behält und ihre Klassen zurücksetzt. Selbst gefunden und behoben.
+- **Prüfungen:** Grundregel R-5.4 (`hig`) in RLB-141/T-7 (`ablauf-ein-aufbau`), vorher rot. R-6.3 zählt die Einträge einer Wischzeile nicht als hinausragend, wenn Icon und Name je ein Block sind.
+- AD-Bean: `segmentedcontrol`
+
 ## 5.23.0 – 23.12.2026
 
 AppDesign 5.23.0 · Designrichtlinie allgemein 5.23.0 · Zusammenarbeit allgemein 3.30.0 · Reiselogbuch 3.80.0 (Fassung 5.23.0)
