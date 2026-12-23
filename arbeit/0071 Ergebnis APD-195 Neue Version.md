@@ -96,6 +96,9 @@ Dazu neue Beschreibungen im Bean-Katalog (`katalog/application.js`, `notice.js`,
 - `application`, Regeln – alt: ‚R-10.3, R-1.5, R-1.13‘, neu: ‚R-10.3, R-10.10, R-1.5, R-1.13‘ (der Katalog bekommt R-10.10 zugleich)
 - `notice`, `style` – alt: ‚`'bar'` = Leiste mit Symbol links‘, neu: ‚`'bar'` = Leiste mit Symbol links, `'floating'` = schwebende Karte unten‘
 
+**Einsetzen nach dem Ja:** `arbeit/APD-195/Regeln einsetzen.patch` enthält genau diese Texte, dazu R-10.10 im Bean-Katalog und in den Meldungen der Prüfung (`git apply`, danach `node werkzeug/veroeffentlichen.mjs fassung`). In einer Kopie
+ausprobiert: `doku-regeln` ist damit grün.
+
 ## 7. Testfälle
 
 Automatisch, in `tests/offline.mjs`, je Ansicht (iPad quer und hoch, iPhone hoch und quer), Chromium und WebKit:
