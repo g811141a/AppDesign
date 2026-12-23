@@ -25,10 +25,9 @@ async function lauf(name,price,schritte){
  console.log(name,'→',JSON.stringify(await p.evaluate(()=>({wert:document.querySelector('#fPrice').value,CLIP,L}))));await c.close();}
 const K=['kopiere','12.50'],T=['tippFeld'],X=['x'],E=['einfügen'],V=['verlassen'];
 const ALLES=['alles'];
-await Promise.all([
-lauf('G 1.250,00 steht da: antippen, einfügen',1250,[K,T,E,V]),
-lauf('H 1.250,00: alles auswählen, einfügen',1250,[K,T,ALLES,E,V]),
-lauf('I 12.500,00: alles auswählen, einfügen',12500,[K,T,ALLES,E,V]),
-lauf('J 80,00 steht da: antippen, einfügen',80,[K,T,E,V]),
-lauf('K 12,50 steht da: antippen, einfügen',12.5,[K,T,E,V])]);
+await lauf('G 1.250,00 steht da: antippen, einfügen',1250,[K,T,E,V]);
+await lauf('H 1.250,00: alles auswählen, einfügen',1250,[K,T,ALLES,E,V]);
+await lauf('I 12.500,00: alles auswählen, einfügen',12500,[K,T,ALLES,E,V]);
+await lauf('J 80,00 steht da: antippen, einfügen',80,[K,T,E,V]);
+await lauf('K 12,50 steht da: antippen, einfügen',12.5,[K,T,E,V]);
 await b.close();srv.close()})().catch(e=>{console.log(e.message);process.exit(1)});

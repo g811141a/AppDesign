@@ -82,3 +82,7 @@ Käme noch in 5.19.1 / 3.76.1, zusammen mit der Korrektur von ⓧ und Pfeil. Sit
 
 - **Folge:** Steht einmal 1.250,00 im Feld, scheitern Antippen und Einsetzen genauso wie ⓧ und Einsetzen. Vor 3.76.0 machte das Feld aus 12.50 wirklich 1.250 (`0061 Gefundene Fehler.md`, 3), der Betrag kann also von früher stammen (Vermutung).
 - **Nicht nachgestellt:** ein nie gefülltes Feld. Am Gerät zu bestätigen.
+- **Nutzer, Test am iPhone:** auch im nie gefüllten Feld kommt 1.250,00 heraus. Ein eingesetzter Betrag, der nicht zum vorhandenen passt, soll diesen ganz ersetzen: ‚Ja, ersetzen (Empfohlen)‘.
+- **Gefunden, leeres Feld:** Ein Satzzeichen hinter dem Betrag reicht. ‚12.50.‘, ‚12.50,‘ und ‚12.50 .‘ werden 1.250,00, ‚12.50‘ wird 12,50; mit Anführungszeichen (‚‚12.50‘‘) bleibt das Feld leer (WebKit, 5.19.0).
+  Ursache: `normalize` hält den letzten Punkt bzw. das letzte Komma für das Trennzeichen und streicht den Punkt davor als Tausenderpunkt, ohne auf Dreiergruppen zu prüfen.
+- **Offen:** ob beim Nutzer ein Satzzeichen mitkopiert war.
