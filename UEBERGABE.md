@@ -8,7 +8,7 @@
 
 | Version | Zweige | Stand | Usertest |
 |---|---|---|---|
-| 5.19.2 / 3.76.2 | `main` | **veröffentlicht 23.12.2026**, voll grün (218 von 218); Bericht `arbeit/0067 Bericht 5.19.2.md` | **P-155, Rückmeldung offen** |
+| 5.19.2 / 3.76.2 | `main` | **veröffentlicht 23.12.2026**, voll grün (218 von 218); Bericht `arbeit/0067 Bericht 5.19.2.md` | P-155 ok (Nutzer 23.12.2026, 0067) |
 | 5.20.0 / 3.77.0 | `vorbereitung-5.20.0`, `vorbereitung-3.77.0`, Import `vorbereitung-bus` 25d1a23 (1.5.0) | enthält 5.19.2, Zusammenarbeit 3.31.0 und Designrichtlinie 13 ‚Loslassen nicht gemeldet‘; Backlog P-147, P-148, APD-194 nachgezogen; voller Lauf in 0067 gestartet | P-149 |
 | 5.21.0 / 3.78.0 | `bau-0063-nacht` ef60612 / d2a75e9 | enthält 5.19.2 (laut 0063), voller Lauf offen | P-150 |
 | 5.22.0 / 3.79.0 und 5.23.0 / 3.80.0 | 3f76370 / bccf517 und 0edf375 / 6d16592 (in `bau-0063-field`) | enthalten 5.19.2 (laut 0063), voller Lauf offen; laut 0063 nur zusammen veröffentlichen | P-151, P-152 |
@@ -34,8 +34,8 @@ Sitzungen: 0062 = session_01HyGMKQpwQuL3LdXsgfJQAD, 0063 = session_01HyGMKQENJHe
 
 ## 4. Auftrag
 
-1. **5.20.0 / 3.77.0 mit Import 1.5.0:** voller Lauf (nach der 2-Stunden-Grenze mit `--gruen-uebernehmen` fortsetzen). Veröffentlichen ist seit 22.12. freigegeben, aber erst nach grünem Lauf **und** der Rückmeldung zu P-155.
-2. **P-155:** Wichtig ist /2 (nach längerer Benutzung), der Auslöser des Zustands ist unbekannt. Symbol ‚Test ⓧ‘ beim Nutzer erst nach einem Backup löschen lassen.
+1. **5.20.0 / 3.77.0 mit Import 1.5.0:** voller Lauf (nach der 2-Stunden-Grenze mit `--gruen-uebernehmen` fortsetzen). Veröffentlichen ist seit 22.12. freigegeben, aber erst nach grünem Lauf. P-155 ist ok (23.12.2026), damit fehlt nur noch der grüne Lauf.
+2. **P-155 ist ok**, der Auslöser des Zustands bleibt unbekannt (nach längerer Benutzung weiter darauf achten). Symbol ‚Test ⓧ‘ beim Nutzer erst nach einem Backup löschen lassen.
 3. Danach der Reihe nach weiter; 5.21.0 bis 5.24.0 sind nicht freigegeben. Vor 5.21.0 die geänderte Prüfung `ablauf-abspielen` (APD-169/T-7) selbst ansehen, dem Nutzer zugesagt.
 4. Vorschlag für das Backlog: weitere Prüfungen tippen kürzer als 80 ms (`tests/ablauf.mjs` checkClear B-12/B-13 und Treffer ↑, `tests/presentation.mjs`, Reiselogbuch `tests/ablauf-feld-rollen.mjs`; Fund 0062).
 5. Am Ende 0060 als Elternsitzung von 0061 informieren: session_01HyGMKQxz78LqxdLxZYSHDw.
