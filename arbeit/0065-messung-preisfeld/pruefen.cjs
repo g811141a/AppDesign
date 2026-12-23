@@ -10,8 +10,8 @@ for(const [name,k] of [['webkit',0],['webkit',1],['chromium',0]]){kaputt=!!k;con
  const p=await(await b.newContext({viewport:{width:393,height:852},hasTouch:true,isMobile:true})).newPage();p.on('console',m=>console.log('K',m.text().slice(0,300)));p.on('pageerror',e=>console.log('E',e.message));
  await p.goto(o+'/index.html');await p.evaluate(()=>{const h=document.createElement('textarea');document.body.append(h);h.value='12.50';h.select()});await p.keyboard.press('Control+C');
  await p.goto(o+'/rahmen');await p.waitForTimeout(700);const f=p.frames()[1];if(process.argv[2]){console.log(await f.evaluate(()=>MESS.L.join('\n')));process.exit()}
- for(const id of ['messPreis','roh']){await f.locator('#'+id).tap();await p.waitForTimeout(250);await p.keyboard.press('Control+V');await p.waitForTimeout(400);await f.locator('h1').tap();await f.evaluate(()=>document.activeElement.blur());await p.waitForTimeout(300)}
- console.log('=====',name,k?'GEGENPROBE':'',await f.evaluate(()=>[messPreis.value,roh.value,kopieren.disabled,next.textContent,document.documentElement.scrollWidth]));
+ for(const id of ['messPreis','messNeu','roh']){await f.locator('#'+id).tap();await p.waitForTimeout(250);await p.keyboard.press('Control+V');await p.waitForTimeout(400);await f.locator('h1').tap();await f.evaluate(()=>document.activeElement.blur());await p.waitForTimeout(300)}
+ console.log('=====',name,k?'GEGENPROBE':'',await f.evaluate(()=>[messPreis.value,messNeu.value,roh.value,kopieren.disabled,next.textContent,document.documentElement.scrollWidth]));
  if(!k&&name==='webkit'){console.log(await f.evaluate(()=>MESS.L.join('\n')));await p.screenshot({path:__dirname+'/mess.png',fullPage:true})}
  await f.locator('#kopieren').tap();await p.waitForTimeout(200);console.log('kopieren:',await f.evaluate(()=>[ok3.textContent,text.value.length]));
  await b.close()}srv.close()})().catch(e=>{console.log(e.message);process.exit(1)});
