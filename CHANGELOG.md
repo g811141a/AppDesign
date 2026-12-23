@@ -12,7 +12,8 @@ AppDesign 0063 (Zahlen, Datum, Eingabehilfen) und 0064 (Hinweisleiste, Smiley-Le
 
 **APD-124 – ⓧ im Textfeld leert beim ersten Tippen** (Usertest P-147/6, Nutzer 23.12.2026)
 
-- **`v5/ui.js` (AD-Bean `field`):** Mit dem Finger wirken ⓧ und Rückgängig beim Loslassen und warten nicht mehr auf den Klick. Das Berühren geht nicht mehr als Text-Geste an das Feld darunter.
+- **`v5/ui.js` (AD-Bean `field`):** Mit dem Finger wirken ⓧ und Rückgängig beim Loslassen und warten nicht mehr auf den Klick. `touchstart` ist verhindert, damit iOS das Berühren nicht
+  als Text-Geste des Felds darunter nimmt. Ein Wischen, das auf dem ⓧ beginnt, rollt die Seite nicht mehr.
   Maus, Tastatur und VoiceOver wie bisher.
 - **Gefunden im Code:** Rollte beim Drücken etwas, zum Beispiel weil die Tastatur aufging, verwarf die AD-Bean `highlight` den Klick, und der Text blieb stehen.
 - **Nicht am Gerät gemessen:** ob iOS das Tippen außerdem selbst als Text-Geste nahm (Bearbeiten-Menü). Prüft P-148/9.
