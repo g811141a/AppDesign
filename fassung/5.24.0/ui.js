@@ -2561,27 +2561,39 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
       for (const k of maxFields) e[k] = Math.max(l[k] || 0, r[k] || 0);
       return { e, rows, newerRows, subs };
     };
+    // die Fassung eines Geräts in ‚Zuletzt gelöscht‘: Bleibt der Eintrag trotz der Löschung (danach geändert oder gesperrt), gehört dazu, was dort vor dem Löschen geschrieben
+    // war – sie fällt dabei aus ‚Zuletzt gelöscht‘ und wäre sonst ganz weg (Fund 0069/F-7, R-9.3)
+    const trashed = (d, id) => { const i = recentlyDeleted && (d[recentlyDeleted] || []).find(x => x?.id === id)?.item; return i && typeof i === 'object' ? i : null; };
     const out = [];
+    // Gesperrt gilt mit dem Stand beider Geräte: Wurde drüben entsperrt und danach gelöscht, schützt die alte Sperre von hier nicht mehr (Fund 0069/F-7)
+    const protectedWith = (e, other) => locked(other ? mergeItem(e, other).e : e);
+    const keep = (l, id) => {
+      const other = trashed(remote, id), m = other && mergeItem(l, other);
+      out.push(m ? m.e : l);
+      if (m?.rows.length) stats.updated.push({ title: m.e.title, subs: m.subs, rows: m.rows }); else stats.same++;
+    };
     for (const id of new Set([...L.keys(), ...R.keys()])) {
-      const l = L.get(id), r = R.get(id), gone = del.get(id);
+      const l = L.get(id), gone = del.get(id);
+      let r = R.get(id);
       if (l && r) {
         const { e, rows, newerRows, subs } = mergeItem(l, r);
         out.push(e);
         if (rows.length) stats.updated.push({ title: e.title, subs, rows }); else stats.same++;
         if (newerRows.length) stats.newer.push({ title: e.title, rows: newerRows });
       } else if (l) {
-        if (gone && gone.at > (l.changedAt || 0) && locked(l)) {   // Fall 23: drüben gelöscht, hier gesperrt – bleibt
-          out.push(l); stats.same++; stats.keptProtected.push({ title: l.title, on: gone.on }); del.delete(id);
+        if (gone && gone.at > (l.changedAt || 0) && protectedWith(l, trashed(remote, id))) {   // Fall 23: drüben gelöscht, hier gesperrt – bleibt
+          keep(l, id); stats.keptProtected.push({ title: l.title, on: gone.on }); del.delete(id);
         } else if (gone && gone.at > (l.changedAt || 0)) stats.removed.push({ title: l.title, at: gone.at, on: gone.on });
         else {
-          out.push(l); stats.same++;
+          keep(l, id);
           if (gone) stats.keptChanged.push({ title: l.title, on: gone.on });
           else stats.newer.push({ title: l.title, rows: [], only: true, subs: Object.keys(l[sub] || {}).length, at: l.changedAt, on: l.changedOn });   // nur hier
         }
-      } else if (gone && gone.at >= (r.changedAt || 0) && !locked(r)) {
+      } else if (gone && gone.at >= (r.changedAt || 0) && !protectedWith(r, trashed(local, id))) {
         stats.keptDeleted.push({ id, title: r.title, at: gone.at, on: gone.on });
       } else {
         if (gone && gone.at >= (r.changedAt || 0)) { stats.restored.push({ title: r.title, on: r.changedOn }); del.delete(id); }   // Fall 23: hier gelöscht, drüben gesperrt – kommt zurück
+        const old = trashed(local, id); if (old) r = mergeItem(old, r).e;
         out.push(structuredClone(r)); stats.added.push({ title: r.title, subs: Object.keys(r[sub] || {}).length, at: r.changedAt, on: r.changedOn });
       }
     }
@@ -2591,7 +2603,7 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
       for (const x of [...(local[recentlyDeleted] || []), ...(remote[recentlyDeleted] || [])]) if (x?.id && (!rd.has(x.id) || rd.get(x.id).at < x.at)) rd.set(x.id, x);
       // der ganze Inhalt (R-7.10): dazu, was das andere Gerät noch in der Liste oder in ‚Zuletzt gelöscht‘ hat, je Feld das Neuere – sonst fehlte nach dem Wiederherstellen,
       // was dort vor dem Löschen geschrieben, aber noch nicht abgeglichen war (Fund 0069/F-6)
-      const versions = x => [...[local, remote].map(d => (d[recentlyDeleted] || []).find(y => y?.id === x.id)?.item), L.get(x.id), R.get(x.id)].filter(i => i && typeof i === 'object' && i !== x.item);
+      const versions = x => [trashed(local, x.id), trashed(remote, x.id), L.get(x.id), R.get(x.id)].filter(i => i && i !== x.item);
       result[recentlyDeleted] = [...rd.values()].filter(x => !inList.has(x.id) && del.has(x.id) && !del.get(x.id).purged)
         .map(x => structuredClone({ ...x, item: versions(x).reduce((a, b) => mergeItem(a, b).e, x.item) }));
       // APD-152: hier gelöscht und noch in ‚Zuletzt gelöscht‘ – Restzeit für den Hinweis (left > 0: ‚Wiederherstellen‘ statt ‚Ersetzen‘)
@@ -3444,7 +3456,7 @@ function backupFileOf(app, data) {
 async function readBackup(file, list) {
   let data;
   try { data = JSON.parse(await file.text()); } catch (e) { throw new Error('Die Datei ist kein Backup (kein lesbarer Inhalt).'); }
-  if (!data || !Array.isArray(data[list])) throw new Error('Die Datei ist kein Backup dieser App.');
+  if (!data || !Array.isArray(data[list]) || data[list].some(e => !e || typeof e !== 'object')) throw new Error('Die Datei ist kein Backup dieser App.');
   const savedAt = data.savedAt || file.lastModified, savedOn = data.savedOn;
   delete data.savedAt; delete data.savedOn;
   return { data, savedAt, savedOn };
