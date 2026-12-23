@@ -43,8 +43,8 @@ Sitzung 0061, gebaut in 0062. Usertest: P-154 im Reiselogbuch.
 - **Neu (Nutzer 23.12.2026, Sitzung AppDesign 0065, im Fenster: ‚Ja, ersetzen‘):** Passt ein eingefügter Betrag nicht zu dem, was im Feld steht, ersetzt er ihn ganz. Aus 1.250,00 wird mit ‚12.50‘ jetzt 12,50,
   vorher blieb 1.250,00 ohne Hinweis stehen. Text, der kein Betrag ist, ändert weiter nichts, und Ziffern lassen sich weiter in der Mitte einfügen.
 - **Designrichtlinie allgemein 5.19.1:** R-5.1 nennt das Ersetzen (Wortlaut freigegeben 23.12.2026, Sitzung AppDesign 0062, im Chat).
-- **Noch offen, leeres Feld:** Beim Usertest P-148 wurde am iPhone aus eingefügtem ‚12.50‘ auch dort 1.250,00; das Gerät lief dabei noch mit 3.75.0 / 5.18.0 (Nutzer 23.12.2026, Sitzung AppDesign 0065).
-  Ob das mit 5.19.0 am Gerät noch vorkommt, ist nicht bestätigt. In Chromium und WebKit der Prüfumgebung ergibt es 12,50.
+- **Leeres Feld:** Beim Usertest P-148 wurde am iPhone aus eingefügtem ‚12.50‘ auch dort 1.250,00; das Gerät lief dabei noch mit 3.75.0 / 5.18.0. Mit 3.76.0 / 5.19.0 ergibt es am selben Gerät 12,50
+  (Gegentest, Nutzer 23.12.2026, Sitzung AppDesign 0065).
 - **Durchgerutscht**, weil die Prüfung nur über die 77 eingefügt hat, die mit keinem der neuen Texte beginnt.
 - **Prüfung:** `bean-katalog` APD-149/S-102 mit festen Fällen und jeder Auswahl mal jedem Text gegen eine eigene Rechnung, Gegenprobe `katalog:auswahlVergessen`.
 - AD-Bean: `decimal`
