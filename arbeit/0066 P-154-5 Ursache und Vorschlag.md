@@ -1,0 +1,38 @@
+# P-154/5 – Ursache und Vorschlag für die Behebung
+
+## Gemessen (iPad quer, Nutzer 23.12.2026, 3.76.1 / 5.19.1)
+
+- Feld Gesamtausgaben, 22 Berührungen von ⓧ und Pfeil: bei **keiner** kommt das Loslassen an (weder `pointerup` noch `pointercancel`).
+- Alle 10 anderen Berührungen (Feld, Listen, ‚…‘, Menü, Kapsel) enden normal mit `up` oder `cancel`.
+- 11 Mal wird geleert oder zurückgeholt, immer 4 bis 6 ms **vor** dem `zeiger down` der nächsten Berührung. Das Ende kommt also erst an, wenn der Finger wieder aufsetzt.
+- Damit erklärt: `.highlighted` bleibt stehen (kein `pointerup`), geleert wird erst beim zweiten Tippen.
+
+## Ursache
+
+- Nur ⓧ/Pfeil der AD-Bean `field` ruft `preventDefault()` schon bei `touchstart` auf und löst bei `touchend` aus (seit 5.19.0, e77bf3f). Keine andere Schaltfläche tut das.
+- 5.19.0 begründete das mit einer vermuteten Text-Geste von iOS. 5.19.1 hat als Ursache von P-147/6 die verlorene Lage der Schaltfläche belegt und im CSS behoben. Die Sonderbehandlung blieb stehen.
+- Noch nicht belegt: dass das Loslassen ohne diese Sonderbehandlung ankommt. In Chromium und WebKit der Prüfumgebung kommt es immer an. Das klärt die Testseite am Gerät.
+
+## Testseite (privates Artefakt ‚Testseite für das ⓧ‘, gebaut mit `0066 P-154-5 Testseite bauen.py` aus `fassung/5.19.1`)
+
+- Feld 1: wie 5.19.1 (Gegenprobe, muss den Fehler zeigen, sonst sagt die Seite nichts aus)
+- Feld 2: nur Klick, wie jede andere Schaltfläche und wie das ⓧ der Suchfelder
+- Feld 3: Loslassen über `pointerup`
+
+## Vorschlag 5.19.2 / 3.76.2 (noch keine Freigabe)
+
+1. `field`: Sonderbehandlung entfernen, auslösen wie die Variante, die am Gerät jedes Mal wirkt; bei Gleichstand Klick (Feld 2).
+2. `searchfield`: ⓧ über dieselbe Stelle auslösen, damit es überall gleich abläuft. Ob es dort auch einen Pfeil gibt: Frage an den Nutzer.
+3. `highlight`: Berühr-Effekt auch bei `touchend` und `touchcancel` beenden, damit keine Schaltfläche groß stehen bleibt.
+
+## Testfälle (Prüfung zuerst rot gegen 5.19.1)
+
+- T-1 Gerätemessung nachgebildet: Das Ende der Berührung fehlt, wenn `touchstart` angehalten wurde, und kommt erst mit der nächsten. ⓧ wirkt beim ersten Tippen, Größe danach 44 px.
+- T-2 ebenso Pfeil; T-3 zehnmal abwechselnd ⓧ und Pfeil: zehn Wirkungen.
+- T-4 alle Feldarten (einzeilig, mehrzeilig, Betrag, im Fenster) und das ⓧ der Suchfelder: gleiche Ereignisfolge, gleiche Wirkung.
+- T-5 Tippdauer 15, 60, 100, 200, 500 ms.
+- T-6 Finger mehr als 10 px gewandert: nichts passiert, Größe wieder normal.
+- T-7 nur `touchend` bzw. nur `touchcancel` ohne `pointerup`: Berühr-Effekt jeder Schaltfläche endet.
+- T-8 Tastatur und Fokus bleiben; Maus, Eingabetaste und VoiceOver wirken einmal, nicht doppelt.
+- T-9 B-12 bis B-17 (P-147/6, P-148) bleiben grün; Rollen beim Drücken verwirft den Klick nicht.
+- Statisch: keine Schaltfläche in `ui.js` und App ruft `preventDefault` bei `touchstart` auf.
