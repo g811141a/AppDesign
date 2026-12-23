@@ -130,7 +130,7 @@ export const GEGENPROBEN_KATALOG = {
   cursorEnde: { was: 'APD-149/S-71: decimal setzt den Cursor nicht', beans: ['decimal'], ersetze: [['if (document.activeElement === input) input.setSelectionRange(pos, pos);', '']],
     zeichen: /APD-149\/S-71 decimal: APD-142\/T-41 / },
   // seit 5.19.1 (P-148/1): ohne die Auswahl vor der Eingabe rät decimal, was neu ist
-  auswahlVergessen: { was: 'APD-149/S-102: decimal merkt sich die Auswahl vor der Eingabe nicht', beans: ['decimal'], ersetzen: true, ersetze: [['const typed = ({ data } = {}) => {', 'const typed = ({ data } = {}) => { data = selected = null;']],
+  auswahlVergessen: { was: 'APD-149/S-102: decimal merkt sich die Auswahl vor der Eingabe nicht', beans: ['decimal'], ersetzen: true, ersetze: [['const typed = ({ data, inputType } = {}) => {', 'const typed = ({ data, inputType } = {}) => { data = selected = null;']],
     zeichen: /APD-149\/S-102 decimal: Betrag ‚\[12\.000,00\]‘, eingesetzt ‚12\.50‘/ },
   rollenVergessen: { was: 'APD-149/S-83: appendLine rollt nicht zur neuen Zeile', beans: ['textview'], ersetze: [['if (d > 0) c.scrollTop += d;', '']],
     zeichen: /APD-149\/S-83 textview: neue letzte Zeile im Fenster ist zu sehen/ },
@@ -738,7 +738,10 @@ const DECIMAL_EDITED = [
 // APD-149/S-102 (seit 5.19.1, P-148/1): [Feld, Text vorher, Auswahl von, bis, eingesetzt, Text, value] – der neue Text beginnt wie der alte
 const DECIMAL_REPLACED = [
   [M, '12.000,00', 0, 9, '12.50', '12,50', 12.5], [M, '12.000,00', 0, 9, '12,50', '12,50', 12.5], [M, '1.250,00', 0, 8, '1.25', '1,25', 1.25], [M, '1.250,00', 0, 8, '1.250', '1.250', 1250],
-  [M, '12,50', 0, 5, '12.50', '12,50', 12.5], [M, '12.000,00', 0, 6, '12.5', '12.000,00', 12000], [M, '1.234', 0, 3, '12.', '12,34', 12.34], [M, '125', 1, 3, '25', '125', 125], [M, '1.000', 1, 1, '0', '10.000', 10000],
+  [M, '12,50', 0, 5, '12.50', '12,50', 12.5], [M, '12.000,00', 0, 6, '12.5', '12,5', 12.5], [M, '1.234', 0, 3, '12.', '12,34', 12.34], [M, '125', 1, 3, '25', '125', 125], [M, '1.000', 1, 1, '0', '10.000', 10000],
+  // passt der eingesetzte Betrag nicht zum vorhandenen, ersetzt er ihn ganz (Nutzer 23.12.2026, Sitzung AppDesign 0065: ‚Ja, ersetzen‘); was kein Betrag ist oder allein nicht passt, ändert nichts
+  [M, '1.250,00', 8, 8, '12.50', '12,50', 12.5], [M, '80,00', 0, 0, '12.50', '12,50', 12.5], [M, '1.250,00', 8, 8, '50', '50', 50], [M, '1.250,00', 8, 8, 'abc', '1.250,00', 1250], [M, '1.250,00', 8, 8, '1234567890', '1.250,00', 1250],
+  [M, '1.234', 3, 3, '56', '125.634', 125634], [K, '12,5', 4, 4, '6,5 km', '6,5', 6.5], [K, '12,5', 4, 4, '1.250', '12,5', 12.5],
   [K, '12,5', 0, 4, '12.3', '12,3', 12.3], [K, '12,5', 0, 4, '1.2', '1,2', 1.2],
 ];
 const DECIMAL_PASTED = [
@@ -785,7 +788,7 @@ async function decimalAusprobieren(t, p, { nurCursor = false, nurErsetzen = fals
           f.dispatchEvent(new InputEvent('beforeinput', { bubbles: true, inputType: 'insertFromPaste', data: text })); f.setRangeText(text, a, b, 'end'); f.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertFromPaste' }));
           const rest = plain(alt.slice(0, a)) + '|' + plain(alt.slice(b)), raw = read === null ? '' : rest.replace('|', read), [i, k = '', more] = raw.split(',');
           const ok = read !== null && more === undefined && k.length <= 2 && i.replace(/^0+/, '').length <= 9 && !(/[.,]/.test(text) && rest.includes(','));
-          const soll = ok ? number(raw) : w; n++;
+          const soll = ok ? number(raw) : read === null ? w : number(read); n++;   // passt nicht: ersetzt ganz
           if (d.value !== soll) wrong.push(`${alt.slice(0, a)}[${alt.slice(a, b)}]${alt.slice(b)} + ${text} → ${f.value} statt ${soll}`);
         } }
       d.value = null; return { n, wrong: wrong.length, first: wrong.slice(0, 3) };

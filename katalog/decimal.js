@@ -21,7 +21,7 @@ catalogBean({
   methods: [['string(number)', 'Text wie nach dem Verlassen, ohne Einheit – für Anzeige und Ausgabe. Mit AD.createDecimal(null, { … }) geht das auch ohne Feld.']],
   events: [['change', 'Bei jeder gültigen Eingabe – { value }.']],
   rules: [['R-5.1', 'Datums- und Zahlenfelder'], ['R-5.6', 'ⓧ in Textfeldern'], ['R-5.8', 'Bezeichnungen und Einheiten'], ['R-1.13', 'AD-Beans']],
-  history: [['5.19.1', 'Ein eingefügter Betrag ersetzt den ausgewählten ganz, auch wenn beide gleich beginnen (P-148/1).'], ['5.19.0', 'Neu als AD-Bean (APD-149 Stufe 4); ersetzt die beiden Lösungen im Reiselogbuch und zwei Klassen in design.css.']],
+  history: [['5.19.1', 'Ein eingefügter Betrag ersetzt den ausgewählten ganz, auch wenn beide gleich beginnen, und den vorhandenen, wenn er nicht zu ihm passt (P-148/1).'], ['5.19.0', 'Neu als AD-Bean (APD-149 Stufe 4); ersetzt die beiden Lösungen im Reiselogbuch und zwei Klassen in design.css.']],
   howTo: 'In ‚Betrag‘ eine lange Zahl tippen, dann den Cursor in die Mitte setzen und eine Ziffer ändern · in ‚Kilometer‘ eine dritte Ziffer tippen – das Feld nimmt sie nicht an · das Feld verlassen – die Nachkommastellen kommen dazu',
   demo(el, log) {
     el.innerHTML = `<div class="bk-felder"><div><label for="bkDcMoney">Betrag</label><div id="bkDcMoneyBox"></div></div><div><label for="bkDcKm">Kilometer</label><div id="bkDcKmBox"></div></div></div>`;

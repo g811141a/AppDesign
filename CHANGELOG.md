@@ -25,11 +25,22 @@ Sitzung 0061, gebaut in 0062. Usertest: P-154 im Reiselogbuch.
   Berühren ihre Lage. Vorher rot, jetzt grün, Gegenprobe `katalog:kreuzRutscht`.
 - AD-Bean: `field`
 
+**APD-124 – ⓧ lässt die Zwischenablage in Ruhe** (P-148/1, Nutzer 23.12.2026, Sitzung AppDesign 0065, im Fenster: ‚Ja, überall‘)
+
+- **Ursache, nachgestellt in WebKit von 0065:** Das ⓧ legte den geleerten Text in die Zwischenablage. Wer ‚12.50‘ kopiert, das Feld mit dem ⓧ geleert und dann eingefügt hat, bekam den alten Betrag zurück.
+- **`v5/ui.js` (AD-Bean `field`):** Das ⓧ schreibt in keinem Feld mehr in die Zwischenablage. Der Pfeil holt den Text weiter zurück, bis du etwas eingibst oder das Feld verlässt.
+- **Designrichtlinie allgemein 5.19.1:** R-5.6, 15.11 und 16 (Wortlaut freigegeben 23.12.2026, Sitzung AppDesign 0065, im Fenster – `arbeit/0065 P-148-1 Zwischenablage.md`).
+- **Durchgerutscht**, weil es so gewünscht war (Nutzer 07.11.2026) und keine Prüfung kopiert, leert und dann einfügt.
+- **Prüfung:** `checkClear` APD-124/B-4 umgekehrt, neu `checkClearPaste` (APD-124/T-20 bis APD-124/T-22) in `ablauf-preis-km`.
+- AD-Bean: `field`
+
 **APD-149 – Zahlenfeld: ein neuer Betrag ersetzt den alten ganz** (P-148/1)
 
 - **Ursache, nachgestellt:** Wurde über ‚12.000,00‘ der Text ‚12.50‘ eingefügt, hielt die AD-Bean `decimal` das gleiche ‚12.‘ am Anfang für alt und las 1.250,00.
 - **`v5/ui.js` (AD-Bean `decimal`):** Die Bean merkt sich die Auswahl vor der Eingabe (`beforeinput`) und weiß damit genau, was neu ist. Der eingefügte Text wird für sich gelesen, nicht mit den Ziffern daneben.
-- **Nicht nachgestellt:** ein Weg, auf dem im leeren Feld aus ‚12.50‘ der Betrag 1.250,00 wird. Tippen und Einfügen ergeben dort in beiden Browsern 12,50, schon in 5.19.0.
+- **Neu (Nutzer 23.12.2026, Sitzung AppDesign 0065, im Fenster: ‚Ja, ersetzen‘):** Passt ein eingefügter Betrag nicht zu dem, was im Feld steht, ersetzt er ihn ganz. Aus 1.250,00 wird mit ‚12.50‘ jetzt 12,50,
+  vorher blieb 1.250,00 ohne Hinweis stehen. Text, der kein Betrag ist, ändert weiter nichts, und Ziffern lassen sich weiter in der Mitte einfügen.
+- **Noch offen:** Am iPhone wird aus eingefügtem ‚12.50‘ auch in einem nie gefüllten Feld 1.250,00. In Chromium und WebKit der Prüfumgebung ergibt das 12,50, schon in 5.19.0. Die Ursache ist nicht bekannt.
 - **Durchgerutscht**, weil die Prüfung nur über die 77 eingefügt hat, die mit keinem der neuen Texte beginnt.
 - **Prüfung:** `bean-katalog` APD-149/S-102 mit festen Fällen und jeder Auswahl mal jedem Text gegen eine eigene Rechnung, Gegenprobe `katalog:auswahlVergessen`.
 - AD-Bean: `decimal`

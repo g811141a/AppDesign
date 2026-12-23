@@ -378,7 +378,7 @@ export async function checkEnterDone(p, { open, fields = [], multi = '', where =
 // im Suchfeld (C12), nicht fokussierbar mit Bezeichnung ‚Eingabe löschen‘ (C15). ohne: Felder ohne ⓧ (C14).
 // Seit 4.57.0 (APD-124, Testfall-Liste arbeit/4.57.0 Testfall-Liste.md APD-124/B-1 bis B-10, Muster arbeit/APD-124 Muster prüfen.mjs): ⓧ leert
 // sofort, auch mehrzeilig – keine Sprechblase ‚Text löschen?‘ mehr (B-2, die Fälle APD-81/C3–C5 entfallen); danach an Stelle des ⓧ das
-// Rückgängig (Klasse undo, 44 × 44, im Feld, B-3), auch nach dem Drehen (B-10); der geleerte Text liegt in der Zwischenablage (Chromium, B-4);
+// Rückgängig (Klasse undo, 44 × 44, im Feld, B-3), auch nach dem Drehen (B-10); die Zwischenablage bleibt, wie sie ist (seit 5.19.1, P-148/1; bis 5.19.0 lag der geleerte Text darin; Chromium, B-4);
 // Rückgängig holt den ganzen Text zurück, ganz zu sehen, Cursor am Ende, wieder das ⓧ (B-5); erste Eingabe → ⓧ, per Taste gelöscht → kein
 // Schaltfläche (B-6); Fokus weg und zurück → keine Schaltfläche (B-7); mehrzeilig geleert einzeilig (B-8, APD-126); Undo-Taste bleibt (B-9 = APD-81/C6–C8).
 // Seit 5.19.0 (APD-124, Usertest P-147/6): ⓧ und Rückgängig wirken beim ersten Tippen mit dem Finger – ohne auf den Klick zu warten, den am Gerät zwei Dinge
@@ -459,6 +459,23 @@ export async function checkClearTouch(p, sel, E, text = 'Eins zwei') {
   await fall('APD-124/B-13', 'rollen', 'Finger, beim Drücken rollt etwas');
   await gehalten();
 }
+// Seit 5.19.1 (P-148/1): kopieren, mit dem ⓧ leeren, einsetzen – mit echten Tasten für Kopieren und Einsetzen. APD-124/T-20 bzw. T-21 (nr): im Feld steht danach das Kopierte (soll),
+// nicht der alte Text; APD-124/T-22: der Pfeil holt den alten Text weiter zurück. vorher: Text im Feld, wie er nach dem Verlassen dasteht.
+export async function checkClearPaste(p, sel, E, { nr, vorher, kopie, soll = kopie }) {
+  const setze = async () => { await p.locator(sel).fill(vorher); await p.locator(sel).blur(); await wait(p, 100); };
+  const wert = () => p.evaluate(sel => document.querySelector(sel).value, sel), tippe = async () => { await p.click(`${sel} + .ad-field-clear`); await wait(p, 150); };
+  await setze();
+  await p.evaluate(t => { const h = document.createElement('textarea'); h.id = 'pruefKopie'; h.dataset.noclear = ''; h.style.cssText = 'position:fixed;top:0;left:0;z-index:99999;width:200px;height:44px';
+    (document.querySelector('dialog[open]') || document.body).append(h); h.value = t; h.focus(); h.select(); }, kopie);
+  await p.keyboard.press('ControlOrMeta+c'); await p.evaluate(() => document.getElementById('pruefKopie').remove());
+  await p.locator(sel).focus(); await wait(p, 150);
+  if (await wert() !== vorher) E(sel, `vor dem ⓧ steht ‚${await wert()}‘ statt ‚${vorher}‘ – die Prüfung prüft nichts (${nr})`);
+  await tippe(); if (await wert() !== '') E(sel, `das ⓧ leert nicht (${nr})`);
+  await p.keyboard.press('ControlOrMeta+v'); await wait(p, 150); await p.locator(sel).blur(); await wait(p, 100);
+  if (await wert() !== soll) E(sel, `‚${kopie}‘ kopiert, mit dem ⓧ geleert, eingesetzt: ‚${await wert()}‘ statt ‚${soll}‘ (${nr})`);
+  await setze(); await p.locator(sel).focus(); await wait(p, 150); await tippe(); await tippe();
+  if (await wert() !== vorher) E(sel, `ⓧ, dann Pfeil: ‚${await wert()}‘ statt ‚${vorher}‘ (APD-124/T-22)`);
+}
 // ---------- R-3.6 Berühren ändert die Lage nicht (seit 5.19.1, P-148, APD-124/B-17) ----------
 // Jede sichtbare Schaltfläche bekommt kurz .highlighted bzw. .highlight-fade: position (außer static), Mitte und Nachbarn bleiben, wie sie sind.
 export async function checkPressPosition(p, { where = '' } = {}) {
@@ -531,7 +548,7 @@ export async function checkClear(p, { open, fields = [], ohne = [], where = '' }
   });
   // APD-124/B-4: Zwischenablage lesen (nur Chromium – WebKit von Playwright erlaubt kein Lesen)
   if (!webkit) await p.context().grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
-  const ablage = () => p.evaluate(() => navigator.clipboard.readText()).catch(e => `Fehler ${e.message}`);
+  const ablage = () => p.evaluate(() => navigator.clipboard.readText()).catch(e => `Fehler ${e.message}`), KOPIE = 'Kopie aus einer anderen App';
   // Rückgängig wie die Undo-Taste (am Gerät gemessen gleich, APD-81/M-2); meldet die Art der input-Ereignisse
   const undo = (sel, n = 1) => p.evaluate(({ sel, n }) => { const f = document.querySelector(sel), arten = [], h = e => arten.push(e.inputType);
     f.addEventListener('input', h); for (let i = 0; i < n; i++) document.execCommand('undo'); f.removeEventListener('input', h); return { wert: f.value, arten, fokus: document.activeElement === f }; }, { sel, n });
@@ -561,6 +578,7 @@ export async function checkClear(p, { open, fields = [], ohne = [], where = '' }
     const leerenUndZurueck = async (vorher, wie) => {
       await p.evaluate(sel => { window.__fxInput = 0; document.querySelector(sel).addEventListener('input', () => window.__fxInput++, { once: true }); }, sel);
       const hoch = (await feld(sel)).hoch;
+      if (!webkit) await p.evaluate(t => navigator.clipboard.writeText(t), KOPIE).catch(() => {});
       if (!await tippeX(sel)) return false;
       // APD-63/X-2, APD-124/B-2: sofort leer, ohne Sprechblase, Fokus bleibt, die App erfährt es
       if (await blase()) { E(sel, `${wie}: Sprechblase statt sofort leeren (APD-124/B-2)`); await p.keyboard.press('Escape'); await wait(p, 200); }
@@ -575,8 +593,8 @@ export async function checkClear(p, { open, fields = [], ohne = [], where = '' }
       if (mehr) { const f = await feld(sel), eine = await p.evaluate(sel => { const f = document.querySelector(sel), s = getComputedStyle(f), lh = parseFloat(s.lineHeight) || parseFloat(s.fontSize) * 1.2;
         return Math.max(44, Math.round(lh + parseFloat(s.paddingTop) + parseFloat(s.paddingBottom) + parseFloat(s.borderTopWidth) + parseFloat(s.borderBottomWidth))); }, sel);
         if (Math.abs(f.hoch - eine) > 3) E(sel, `${wie}: geleert ${f.hoch} px hoch statt einzeilig ${eine} px (APD-124/B-8, APD-126)`); }
-      // APD-124/B-4: der geleerte Text liegt in der Zwischenablage (Chromium)
-      if (!webkit) { const c = await ablage(); if (c !== vorher) E(sel, `${wie}: Zwischenablage ‚${String(c).slice(0, 20)}‘ statt des geleerten Texts (APD-124/B-4)`); }
+      // APD-124/B-4: die Zwischenablage bleibt, wie sie vor dem ⓧ war (Chromium)
+      if (!webkit) { const c = await ablage(); if (c !== KOPIE) E(sel, `${wie}: Zwischenablage nach dem ⓧ ‚${String(c).slice(0, 30)}‘ statt ‚${KOPIE}‘ (APD-124/B-4)`); }
       // APD-124/B-10: drehen und zurück – das Rückgängig bleibt am Feld
       const vp = p.viewportSize();
       await p.setViewportSize({ width: vp.height, height: vp.width }); await wait(p, 400);
