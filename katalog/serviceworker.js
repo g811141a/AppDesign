@@ -15,7 +15,8 @@ catalogBean({
   methods: [],
   events: [],
   rules: [['R-1.5', 'Offline'], ['R-10.3', 'Versionskopplung'], ['R-1.13', 'AD-Beans']],
-  history: [['5.5.0', 'Neu als AD-Bean in serviceworker.js der Fassung (APD-142, Muster AppDesign 0025): der gemeinsame Teil der sw.js des Reiselogbuchs bis 3.62.0 mit demselben Verhalten und denselben Nachrichten; ui.js und design.css nimmt die Bean selbst in den Speicher; nach einem Update bleibt kein alter Speicher stehen.']],
+  history: [['5.24.0', 'Nennt der Seite auf { version: ‚?‘ } die Version, die im Speicher bereitliegt (APD-195).'],
+    ['5.5.0', 'Neu als AD-Bean in serviceworker.js der Fassung (APD-142, Muster AppDesign 0025): der gemeinsame Teil der sw.js des Reiselogbuchs bis 3.62.0 mit demselben Verhalten und denselben Nachrichten; ui.js und design.css nimmt die Bean selbst in den Speicher; nach einem Update bleibt kein alter Speicher stehen.']],
   howTo: 'Nichts zum Ausprobieren – die Bean läuft im Service Worker der App, nicht auf der Seite. So sieht die sw.js der App aus (Reiselogbuch 3.63.0); die Seite meldet sich mit { netz: ‚?‘ } bzw. { netz: ‚pruefe‘ } und bekommt { netz: ‚an‘ | ‚aus‘, id } zurück (15.20).',
   code: `// Offline-Speicher der App (R-1.5): der gemeinsame Teil kommt aus der festen Fassung – AD-Bean serviceworker (Designrichtlinie 11, 15).
 const CACHE = 'reiselogbuch-3.63.0';

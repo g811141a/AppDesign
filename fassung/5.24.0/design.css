@@ -122,7 +122,7 @@ html[data-ts="ax4"] { --t-large: 56px; --f-large: 1.6471; --t-title1: 53px; --f-
 html[data-ts="ax5"] { --t-large: 60px; --f-large: 1.7647; --t-title1: 58px; --f-title1: 2.0714; --t-title2: 56px; --f-title2: 2.5455; --t-title3: 55px; --f-title3: 2.75; --t-headline: 53px; --f-headline: 3.1176; --t-body: 53px; --f-body: 3.1176; --t-callout: 51px; --f-callout: 3.1875; --t-subhead: 49px; --f-subhead: 3.2667; --t-footnote: 44px; --f-footnote: 3.3846; --t-caption1: 43px; --f-caption1: 3.5833; --t-caption2: 40px; --f-caption2: 3.6364; --tb-body: 23px; --tb-title3: 26px; --tb-subhead: 21px; --tb-footnote: 19px; --fb: 1.3529; --lh: 1.3107; }
 /* --k = Faktor des Bereichs für Icons und Höhen: im Inhalt Body, in Leisten --fb; Leisten haben als Grundschrift Body bis XXXL */
 :root { --k: var(--f-body); }
-.ad-navigationbar, .bbar, .dlg-head, .side-head, #side .side-foot, .ad-scrollview-buttons, .ad-scrollview-fastscroll, .ad-pathmonitor-toast { --k: var(--fb); font-size: var(--tb-body); }
+.ad-navigationbar, .bbar, .dlg-head, .side-head, #side .side-foot, .ad-scrollview-buttons, .ad-scrollview-fastscroll, .ad-pathmonitor-toast, .ad-notice.floating { --k: var(--fb); font-size: var(--tb-body); }
 #side .ad-searchfield { --k: var(--fb); font-size: var(--tb-body); }   /* Suchzeile der Liste wie die Leisten (AD-Bean searchfield, seit 5.6.0) */
 /* Umbau bei großer Schrift (U1, U2): html.ts-um ab AX1, auf dem iPhone hoch schon ab XXL – Nebeneinanderliegendes steht untereinander */
 html.ts-um .menu .mi { flex-wrap: wrap; padding-top: 6px; padding-bottom: 6px; }
@@ -938,7 +938,19 @@ html.phone .step-head .head-checks { order: 3; margin-left: 0; justify-content: 
 .ad-pathmonitor-toast b { display: block; font-weight: 400; }
 .ad-pathmonitor-toast small { display: block; color: var(--muted); font-size: var(--tb-footnote); }
 .ad-pathmonitor-toast svg { width: calc(22px * var(--k)); height: calc(22px * var(--k)); color: var(--muted); flex: none; }
-@media print { .ad-pathmonitor-toast, .ad-pathmonitor-line { display: none !important; } }
+/* APD-195 (Entwurf): AD-Bean notice, schwebende Karte (style 'floating') – Lage und Form wie die Meldung ‚Du bist offline‘, bleibt stehen, mit Schaltfläche und x */
+.ad-notice.floating { position: fixed; z-index: 39; inset: auto auto calc(max(var(--vv-bottom), var(--safe-bottom)) + var(--toast-lift, 0px) + 28px) var(--toast-x, 50%);
+  transform: translateX(-50%); margin: 0; width: max-content; max-width: min(calc(420px * var(--fb)), var(--toast-w, calc(100vw - 32px)));
+  max-height: calc(100vh - var(--toast-lift, 0px) - 100px); overflow-y: auto; border-radius: 22px; background: var(--card); color: var(--ink); box-shadow: var(--shadow-1);
+  text-align: left; font-size: var(--tb-subhead); -webkit-user-select: none; user-select: none; }
+.ad-notice.floating[hidden] { display: none; }
+.ad-notice.floating .ad-notice-content { background: none; border: 0; border-radius: 0; padding: 10px 10px 10px 18px; flex-wrap: nowrap; align-items: center; }
+.ad-notice.floating .ad-notice-text { flex: 1 1 auto; }
+.ad-notice.floating .ad-notice-text .hint { margin: 0; font-size: var(--tb-footnote); }
+.ad-notice.floating .ad-notice-buttons { flex: none; margin: 0; }
+html.ts-ax .ad-notice.floating .ad-notice-content { flex-wrap: wrap; }
+html.ts-ax .ad-notice.floating .ad-notice-text { flex: 1 1 100%; }
+@media print { .ad-notice.floating, .ad-pathmonitor-toast, .ad-pathmonitor-line { display: none !important; } }
 
 /* R-4.5 (seit 4.28.1, APD-36): das iPad-Fenster gleitet mit der Tastatur in die Mitte des sichtbaren Bereichs und zurück (wie die
    Formularblätter von iPadOS); ui.js setzt .gleitet bei jeder Meldung von Safari für 0,55 s. Seit 4.57.0 (R-1.12, APD-127/B-2): hoch mit der
