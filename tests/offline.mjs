@@ -380,14 +380,14 @@ export async function checkOffline(appDir, browser, { ansichten, grenze = 4500, 
         if (v !== FASSUNG_B) E(`APD-142/S-5 nach dem Update ohne Netz ui.js ${v} statt der Fassung ${FASSUNG_B}`); }
     } finally { netz = 'an'; update = null; await loslassen(); await c.close(); }
   }
-  // APD-195: Karte ‚Neue Version‘ (AD-Beans application, serviceworker, notice). Je Ansicht: T-1 Rückkehr → Karte mit Text, Lage, Kontrast, Größe, Ansage;
-  // T-2 ohne neue Version nichts; T-3 ohne Netz nichts, mit Netz dann doch; T-4 offenes Fenster → ausgeblendet, reload() false, Eingabe bleibt; T-5 Suchfeld;
-  // T-6 x → kommt nicht wieder; T-7 ‚Neu laden‘ → neue Version, Daten gleich, keine Karte; T-8 index.html noch alt → nichts; T-9 ältere sw.js → nichts;
-  // T-10 größte Schrift → im Bild; T-11 Drehen; T-12 Meldung ‚Du bist offline‘ steht darüber;
-  // T-13 iPhone im Reiselogbuch, gerollt
+  // APD-195: Karte ‚Neue Version‘ (AD-Beans application, serviceworker, notice). Je Ansicht: APD-195/T-1 Rückkehr → Karte mit Text, Lage, Kontrast, Größe, Ansage;
+  // APD-195/T-2 ohne neue Version nichts; APD-195/T-3 ohne Netz nichts, mit Netz dann doch; APD-195/T-4 offenes Fenster → ausgeblendet, reload() false, Eingabe bleibt; APD-195/T-5 Suchfeld;
+  // APD-195/T-6 x → kommt nicht wieder; APD-195/T-7 ‚Neu laden‘ → neue Version, Daten gleich, keine Karte; APD-195/T-8 index.html noch alt → nichts; APD-195/T-9 ältere sw.js → nichts;
+  // APD-195/T-10 größte Schrift → im Bild; APD-195/T-11 Drehen; APD-195/T-12 Meldung ‚Du bist offline‘ steht darüber;
+  // APD-195/T-13 iPhone im Reiselogbuch, gerollt
   async function neueVersion(name, a, versuch) {
     const app = readFileSync(join(wurzel, repo, 'index.html'), 'utf8').match(/const APP_VERSION = '(\d+)\.(\d+)\.(\d+)'/)?.slice(1).map(Number);
-    const N = `${app[0]}.${app[1]}.${app[2] + 1}`, N2 = `${app[0]}.${app[1] + 1}.0`, ALT = `${app[0] - 1}.0.0`, F = (t, x) => E(`${name}: APD-195/${t} ${x}`);
+    const N = `${app[0]}.${app[1]}.${app[2] + 1}`, N2 = `${app[0]}.${app[1] + 1}.0`, ALT = `${app[0] - 1}.0.0`, F = (t, x) => E(`${name}: ${t} ${x}`);
     const c = await (await browserFor(versuch)).newContext({ ...a, serviceWorkers: 'allow' }), p = await c.newPage();
     const zurueck = () => p.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); });
     const karte = () => p.evaluate(() => { const k = document.querySelector('.ad-notice.floating'); if (!k) return null; const R = e => { if (!e?.getClientRects().length) return null; const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
@@ -411,66 +411,67 @@ export async function checkOffline(appDir, browser, { ansichten, grenze = 4500, 
     try {
       await p.goto(basis); if (vorbereiten) await vorbereiten(p);
       if (!await einrichten()) return true;
-      await ruhig('T-2', 'Karte ohne neue Version', 1500);
-      // T-9: eine ältere sw.js (Zwischenspeicher von GitHub) meldet nichts
-      appB = ALT; await ruhig('T-9', 'Karte bei einer älteren sw.js');
-      // T-8: sw.js neu, index.html alt
-      appB = N; altesHtml = true; await ruhig('T-8', 'Karte, obwohl index.html noch alt ist – Neu laden brächte die alte Version');
-      // T-3: ohne Netz nichts; danach mit Netz (index.html jetzt neu)
-      altesHtml = false; netz = 'aus'; await ruhig('T-3', 'Karte ohne Netz');
+      await ruhig('APD-195/T-2', 'Karte ohne neue Version', 1500);
+      // APD-195/T-9: eine ältere sw.js (Zwischenspeicher von GitHub) meldet nichts
+      appB = ALT; await ruhig('APD-195/T-9', 'Karte bei einer älteren sw.js');
+      // APD-195/T-8: sw.js neu, index.html alt
+      appB = N; altesHtml = true; await ruhig('APD-195/T-8', 'Karte, obwohl index.html noch alt ist – Neu laden brächte die alte Version');
+      // APD-195/T-3: ohne Netz nichts; danach mit Netz (index.html jetzt neu)
+      altesHtml = false; netz = 'aus'; await ruhig('APD-195/T-3', 'Karte ohne Netz');
       netz = 'an'; await zurueck();
-      const ansage = p.evaluate(() => new Promise(r => { const t = setInterval(() => { const x = [...document.querySelectorAll('.live-region')].map(e => e.textContent).find(x => /Neue Version/.test(x)); if (x) { clearInterval(t); r(x); } }, 20); setTimeout(() => r(''), 25000); }));
+      const ansage = p.evaluate(() => new Promise(r => { const t = setInterval(() => { const x = [...document.querySelectorAll('.live-region')].map(e => e.textContent).find(x => /Neue Version/.test(x)); if (x) { clearInterval(t); r(x); } }, 20); setTimeout(() => r(''), 25000); })).catch(() => '');
       let k = await warte(da, 20000);
-      if (!da(k)) { if (await speicherWeg(p)) return true; return void F('T-1', `Karte ‚Neue Version‘ fehlt nach der Rückkehr in die App (${JSON.stringify(k)})`); }
-      if (!k.text.startsWith('Neue Version') || !k.text.includes(N)) F('T-1', `Text der Karte ‚${k.text}‘ nennt ${N} nicht`);
-      if (k.knoepfe.map(b => b.t).join('|') !== 'Neu laden|Hinweis ausblenden') F('T-1', `Schaltflächen ${k.knoepfe.map(b => b.t)}`);
-      lage('T-1', k);
-      if (!await ansage) F('T-1', 'die Karte wird nicht angesagt');
-      if (await p.evaluate(() => { const s = document.querySelector('.ad-scrollview-buttons'); return !!s; })) { await p.evaluate(() => scrollTo(0, 600)); await p.waitForTimeout(400); lage('T-1 gerollt', await karte()); }
+      if (!da(k)) { if (await speicherWeg(p)) return true; return void F('APD-195/T-1', `Karte ‚Neue Version‘ fehlt nach der Rückkehr in die App (${JSON.stringify(k)})`); }
+      if (!k.text.startsWith('Neue Version') || !k.text.includes(N)) F('APD-195/T-1', `Text der Karte ‚${k.text}‘ nennt ${N} nicht`);
+      if (k.knoepfe.map(b => b.t).join('|') !== 'Neu laden|Hinweis ausblenden') F('APD-195/T-1', `Schaltflächen ${k.knoepfe.map(b => b.t)}`);
+      lage('APD-195/T-1', k);
+      if (!await ansage) F('APD-195/T-1', 'die Karte wird nicht angesagt');
+      if (await p.evaluate(() => { const s = document.querySelector('.ad-scrollview-buttons'); return !!s; })) { await p.evaluate(() => scrollTo(0, 600)); await p.waitForTimeout(400); lage('APD-195/T-1 gerollt', await karte()); }
       if (process.env.PRUEF_BILD) await p.screenshot({ path: `${process.env.PRUEF_BILD}/${name}.png` });
-      // T-12: offline – die Meldung steht über der Karte
+      // APD-195/T-12: offline – die Meldung steht über der Karte
       await p.evaluate(() => dispatchEvent(new Event('offline'))); k = await warte(k => k?.toast, 2000);
-      if (!k?.toast) F('T-12', 'Meldung ‚Du bist offline‘ fehlt neben der Karte'); else if (ueber(k.toast, k.r)) F('T-12', 'Meldung ‚Du bist offline‘ und Karte liegen übereinander');
+      if (!k?.toast) F('APD-195/T-12', 'Meldung ‚Du bist offline‘ fehlt neben der Karte'); else if (ueber(k.toast, k.r)) F('APD-195/T-12', 'Meldung ‚Du bist offline‘ und Karte liegen übereinander');
       await p.evaluate(() => { document.querySelector('.ad-pathmonitor-toast')?.click(); dispatchEvent(new Event('online')); });
-      // T-4: Fenster mit Eingabe
+      // APD-195/T-4: Fenster mit Eingabe
       await p.evaluate(() => { window.__h = AD.presentation.present('sheet', '<div class="dlg-head"><div class="hl"></div><h2>Test</h2><div class="hr"></div></div><div class="dlg-body"><textarea id="probe"></textarea></div>'); document.getElementById('probe').value = 'halb getippt'; });
-      if (da(await warte(nichtDa, 1500))) F('T-4', 'Karte steht bei offenem Fenster');
+      if (da(await warte(nichtDa, 1500))) F('APD-195/T-4', 'Karte steht bei offenem Fenster');
       const r4 = await p.evaluate(() => { const a = application.reload(); return [a, document.getElementById('probe')?.value]; }).catch(e => [e.message]);
-      if (r4[0] !== false || r4[1] !== 'halb getippt') F('T-4', `reload() bei offenem Fenster: ${JSON.stringify(r4)} statt false mit erhaltener Eingabe`);
+      if (r4[0] !== false || r4[1] !== 'halb getippt') return void F('APD-195/T-4', `reload() bei offenem Fenster: ${JSON.stringify(r4)} statt false mit erhaltener Eingabe`);
       await p.evaluate(() => window.__h.dismiss()).catch(() => {});
-      if (!da(await warte(da, 3000))) F('T-4', 'Karte kommt nach dem Schließen des Fensters nicht wieder');
-      // T-5: Eingabefeld außerhalb eines Fensters (z. B. Suche)
+      if (!da(await warte(da, 3000))) F('APD-195/T-4', 'Karte kommt nach dem Schließen des Fensters nicht wieder');
+      // APD-195/T-5: Eingabefeld außerhalb eines Fensters (z. B. Suche)
       await p.evaluate(() => { const f = Object.assign(document.createElement('input'), { type: 'search', id: 'probeSuche' }); document.getElementById('app').append(f); f.focus({ preventScroll: true }); });
-      if (da(await warte(nichtDa, 1500))) F('T-5', 'Karte steht, während ein Eingabefeld den Fokus hat');
+      if (da(await warte(nichtDa, 1500))) F('APD-195/T-5', 'Karte steht, während ein Eingabefeld den Fokus hat');
       await p.evaluate(() => document.getElementById('probeSuche')?.remove() ?? null); await p.evaluate(() => document.activeElement?.blur?.()); await p.evaluate(() => document.dispatchEvent(new FocusEvent('focusout')));
-      if (!da(await warte(da, 2000))) F('T-5', 'Karte kommt nach dem Verlassen des Eingabefelds nicht wieder');
-      // T-11: Drehen und zurück
+      if (!da(await warte(da, 2000))) F('APD-195/T-5', 'Karte kommt nach dem Verlassen des Eingabefelds nicht wieder');
+      // APD-195/T-11: Drehen und zurück
       const vp = p.viewportSize();
-      await p.setViewportSize({ width: vp.height, height: vp.width }); await p.waitForTimeout(600); k = await karte(); if (da(k)) lage('T-11', k); else F('T-11', 'Karte nach dem Drehen weg');
+      await p.setViewportSize({ width: vp.height, height: vp.width }); await p.waitForTimeout(600); k = await karte(); if (da(k)) lage('APD-195/T-11', k); else F('APD-195/T-11', 'Karte nach dem Drehen weg');
       await p.setViewportSize(vp); await p.waitForTimeout(600);
-      // T-13: am iPhone im Reiselogbuch (Karte über ‚Nach oben / Ans Ende‘), gerollt; T-10: größte Schrift, beide Stellen
+      // APD-195/T-13: am iPhone im Reiselogbuch (Karte über ‚Nach oben / Ans Ende‘), gerollt; APD-195/T-10: größte Schrift, beide Stellen
       const inhalt = await p.evaluate(() => document.documentElement.classList.contains('phone') && AD.splitview.topColumn === 'primary');
       if (inhalt) { await p.click('#side .side-row'); await p.waitForTimeout(700); }
-      for (const [t, gross] of [['T-13', false], ['T-10', true]]) {
+      for (const [t, gross] of [['APD-195/T-13', false], ['APD-195/T-10', true]]) {
         if (gross) { await p.evaluate(() => { document.documentElement.style.fontSize = '53px'; }); await p.waitForTimeout(400); }
         await p.evaluate(() => { (document.scrollingElement || document.body).scrollBy(0, 500); }); await p.waitForTimeout(500);
         k = await karte(); if (da(k)) lage(t, k); else F(t, 'Karte fehlt');
-        if (process.env.PRUEF_BILD) await p.screenshot({ path: `${process.env.PRUEF_BILD}/${name} ${t}.png` });
+        if (process.env.PRUEF_BILD) await p.screenshot({ path: `${process.env.PRUEF_BILD}/${name} ${gross ? 'große Schrift' : 'Reiselogbuch'}.png` });
       }
       await p.evaluate(() => { document.documentElement.style.fontSize = ''; }); await p.waitForTimeout(400);
-      // T-6: x – für diese Version nicht wieder, für eine noch neuere schon
+      // APD-195/T-6: x – für diese Version nicht wieder, für eine noch neuere schon
       await p.click('.ad-notice.floating .ad-notice-close');
-      await ruhig('T-6', 'Karte kommt nach dem x für dieselbe Version wieder', 2000);
+      await ruhig('APD-195/T-6', 'Karte kommt nach dem x für dieselbe Version wieder', 2000);
       appB = N2; await zurueck(); k = await warte(k => da(k) && k.text.includes(N2), 15000);
-      if (!da(k)) return void F('T-6', 'nach dem x fehlt die Karte für eine noch neuere Version');
-      // T-7: Neu laden
+      if (!da(k)) return void F('APD-195/T-6', 'nach dem x fehlt die Karte für eine noch neuere Version');
+      // APD-195/T-7: Neu laden
       const vorher = await p.evaluate(() => { const o = {}; for (const [k, v] of Object.entries(localStorage)) o[k] = v; window.__alteSeite = true; return JSON.stringify(o); });
       await p.click('.ad-notice.floating .ad-notice-buttons button');
-      if (await wartet(p, 8000) === null) return void F('T-7', 'nach ‚Neu laden‘ erscheint die App nicht');
+      if (await wartet(p, 8000) === null) return void F('APD-195/T-7', 'nach ‚Neu laden‘ erscheint die App nicht');
       const n7 = await p.evaluate(() => { const o = {}; for (const [k, v] of Object.entries(localStorage)) o[k] = v; return [APP_VERSION, JSON.stringify(o)]; });
-      if (n7[0] !== N2) F('T-7', `nach ‚Neu laden‘ Version ${n7[0]} statt ${N2}`);
-      if (n7[1] !== vorher) F('T-7', 'nach ‚Neu laden‘ sind die gespeicherten Daten anders');
-      await ruhig('T-7', 'Karte auch nach dem Neuladen', 1500);
+      if (n7[0] !== N2) F('APD-195/T-7', `nach ‚Neu laden‘ Version ${n7[0]} statt ${N2}`);
+      if (n7[1] !== vorher) F('APD-195/T-7', 'nach ‚Neu laden‘ sind die gespeicherten Daten anders');
+      await ruhig('APD-195/T-7', 'Karte auch nach dem Neuladen', 1500);
+    } catch (e) { if (await speicherWeg(p)) return true; F('Ablauf', `abgebrochen: ${e.message.split('\n')[0]}`);
     } finally { appB = null; altesHtml = false; netz = 'an'; await c.close(); }
   }
   try {

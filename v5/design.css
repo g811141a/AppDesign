@@ -946,7 +946,7 @@ html.phone .step-head .head-checks { order: 3; margin-left: 0; justify-content: 
 .ad-notice.floating[hidden] { display: none; }
 .ad-notice.floating .ad-notice-content { background: none; border: 0; border-radius: 0; padding: 10px 10px 10px 18px; flex-wrap: nowrap; align-items: center; }
 .ad-notice.floating .ad-notice-text { flex: 1 1 auto; }
-.ad-notice.floating .ad-notice-text .hint { margin: 0; font-size: var(--tb-footnote); }
+.ad-notice.floating .ad-notice-text div { margin: 0; font-size: var(--tb-footnote); }
 .ad-notice.floating .ad-notice-buttons { flex: none; margin: 0; }
 html.ts-ax .ad-notice.floating .ad-notice-content { flex-wrap: wrap; }
 html.ts-ax .ad-notice.floating .ad-notice-text { flex: 1 1 100%; }
