@@ -1110,7 +1110,9 @@ const found = new Map(), icons = new Map();
     const top = () => p.evaluate(() => { const edge = document.querySelector('.ad-navigationbar')?.getBoundingClientRect().bottom || 0;
       // seit 4.37.0: derselbe Eintrag = dieselbe Kennung (data-day/data-keep) – bei großer Schrift darf er beim Drehen von der Tabellenzeile
       // zum Kasten werden (R-1.10)
-      const e = [...document.querySelectorAll('#app [data-day], #app [data-keep]')].find(e => e.getClientRects().length && e.getBoundingClientRect().bottom > edge + 1);
+      // seit 5.21.0 (APD-188): unter einem haftenden Tabellenkopf ist ein Eintrag verdeckt – oben steht der erste, der darunter hervorschaut (wie topAnchor in ui.js)
+      const kopf = e => { const th = e.closest('table')?.tHead?.querySelector('th'); return th && !th.closest('thead').contains(e) && getComputedStyle(th).position === 'sticky' ? th.offsetHeight : 0; };
+      const e = [...document.querySelectorAll('#app [data-day], #app [data-keep]')].find(e => e.getClientRects().length && e.getBoundingClientRect().bottom > edge + kopf(e) + 1);
       return e ? e.dataset.day || e.dataset.keep : undefined; });
     await p.addStyleTag({ content: '* { overflow-anchor: none !important; }' });
     const y0 = (await rollstand(p)).y;

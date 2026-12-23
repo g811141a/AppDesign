@@ -38,6 +38,8 @@ und 15.6 ist noch nicht freigegeben und deshalb nicht eingesetzt. Usertest: P-15
 - **Prüfgrößen wie gemessen:** iPad 1194 × 802 und 834 × 1162, iPhone 402 × 812 und 874 × 402 (`ANSICHTEN` in `tests/pruefe.mjs`), bisher 1180 × 820 und 393 × 852.
 - **Sollwerte vom Gerät:** Das Ende der Leisten auf zwei Bildschirmfotos ist Sollwert im Reiselogbuch (`ablauf-markierung-menues`).
 - **`werkzeug/geraetebild.mjs`** (neu): Bilder für den Nutzer in Gerätegröße, mit Statusleiste, in WebKit, erst nach dem Ende der Bewegung.
+- **Prüfung berichtigt (`tests/hig.mjs`, R-8.1):** Nach dem Drehen zählt als oberster Eintrag der erste, der unter dem haftenden Tabellenkopf hervorschaut. Bisher galt auch ein ganz vom Kopf
+  verdeckter Tag als oberster; mit 1194 × 802 und Text 14 wurde die Prüfung deshalb rot, obwohl der sichtbare Tag richtig stehen blieb.
 - **Prüfungen:** APD-188/T-1 und APD-188/T-2.
 - AD-Bean: keine, weil nur Messmodus, Prüfungen und Werkzeug.
 
