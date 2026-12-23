@@ -88,7 +88,7 @@ import { pruefung, warteBis } from './pruefe.mjs';
 import { createCheck, checkGlas } from './hig.mjs';
 import { safariHalten, festNachResize } from './safari.mjs';
 import { checkBeruehren, checkLangDruecken, langDruecken, checkAnheben, checkKapsel, wischKlick, ansage, finger, checkClear, checkCursorEnde, checkFeldCursor, checkCapital, checkSpaces, checkEnterDone,
-  checkFieldErrors, textGroesseSetzen, checkTitelBlase, titelLang, checkClearTouch, checkPressPosition } from './ablauf.mjs';
+  checkFieldErrors, textGroesseSetzen, checkTitelBlase, titelLang, checkClearTouch, checkTouchDuration, checkSearchClearTouch, checkPressPosition } from './ablauf.mjs';
 import { arbeitsOrdner } from './version.mjs';
 import { presentation } from './presentation.mjs';
 
@@ -164,6 +164,11 @@ export const GEGENPROBEN_KATALOG = {
   kreuzRutscht: { was: 'APD-124/B-15: ⓧ rutscht beim Berühren unter dem Finger weg', beans: ['field'], finger: true,
     ersetze: [["el.classList.remove('highlight-fade'); el.classList.add('highlighted');", "el.classList.remove('highlight-fade'); el.classList.add('highlighted'); if (el.matches('.ad-field-clear')) el.style.position = 'relative';"]],
     zeichen: /APD-136\/Y-23 field Seite: [^\n]*rutscht beim Drücken \d+ px weg[^\n]*APD-124\/B-15/ },
+  // seit 5.19.2 (P-154/5): wirkt nur bei gemeldetem Loslassen bzw. der verspätete Klick der Berührung davor wirkt noch einmal
+  kreuzOhneEnde: { was: 'APD-124/B-18: ⓧ wirkt nicht, wenn Safari das Loslassen nicht meldet', beans: ['field'], finger: true, ersetze: [['setTimeout(() => fire(Infinity), TOUCH_END_MAX)', '0']],
+    zeichen: /APD-136\/Y-23 field Seite: [^\n]*ohne gemeldetes Loslassen: danach[^\n]*APD-124\/B-18/ },
+  kreuzDoppelt: { was: 'APD-124/B-18: der verspätete Klick wirkt noch einmal', beans: ['field'], finger: true, ersetze: [['fire(Infinity)', 'fire(performance.now())']],
+    zeichen: /APD-136\/Y-23 field Seite: [^\n]*APD-124\/B-18/ },
   kreuzAus: { was: 'APD-136/Y-25: field beachtet clearButtonMode nicht', beans: ['field'], ersetze: [["const an = mode !== 'never' && f?.matches?.(FX)", 'const an = f?.matches?.(FX)']],
     zeichen: /APD-136\/Y-25 field: clearButtonMode never/ },
 };
@@ -267,8 +272,11 @@ async function searchfieldAusprobieren(t, p) {
   l = await lage();
   E('x schließt die Suchzeile', l.feld, false);
   E('Protokoll present, input – Sydney, dismiss', ['present', 'input – Sydney', 'dismiss'].every(x => l.prot.includes(x)), true);
+  await t.schritt(p, 'searchfield: Finger auf ⓧ (APD-124/B-22, APD-124/B-23)', async () => { await p.click('#bkSfOpen'); await p.waitForTimeout(200);
+    t.liste(await checkSearchClearTouch(p, { input: '#bksearch', clear: '#bksclear', text: 'Sydney', where: 'searchfield' })); await p.click('#bksclose'); await p.waitForTimeout(200); });   // seit 5.19.2 (P-154/5)
   await t.schritt(p, 'searchfield: Listen-Form, ‚Sydney‘', async () => { await p.click('#bkSlOpen'); await p.waitForTimeout(200); await p.locator('#bklsearch').fill('Sydney'); await p.waitForTimeout(300); });
   E('Listen-Form filtert (Kacheln)', (await lage()).kacheln, 2);
+  await t.schritt(p, 'searchfield: Finger auf ⓧ der Listen-Form (APD-124/B-22, APD-124/B-23)', async () => t.liste(await checkSearchClearTouch(p, { input: '#bklsearch', clear: '#bklsclear', text: 'Sydney', where: 'searchfield Liste' })));   // seit 5.19.2 (P-154/5)
   await p.click('#bklsclear'); await p.waitForTimeout(200);
   E('Listen-Form: ⓧ zeigt alle Kacheln', (await lage()).kacheln, 3);
   await p.click('#bklsclose'); await p.waitForTimeout(200);
@@ -664,6 +672,9 @@ async function fieldAusprobieren(t, p, { nurSchalter = false, nurFinger = false 
   E(24, 'nach dem ⓧ das Rückgängig', await button(), 'undo an bkFiNew');
   await t.schritt(p, 'field: Rückgängig antippen (APD-136/Y-24)', async () => { await p.click('#bkFiNew + .ad-field-clear'); await p.waitForTimeout(150); });
   E(24, 'clear und undo je einmal mit dem richtigen Feld', await p.evaluate(() => { window.__fiOff.forEach(f => f()); return window.__fi; }), ['clear bkFiNew ‚‘', 'undo bkFiNew ‚Uluru‘'], 'R-1.13');
+  // seit 5.19.2 (P-154/5): Tippdauer, gewandert, Maus und VoiceOver
+  await t.schritt(p, 'field: Tippdauer auf ⓧ (APD-124/B-19 bis APD-124/B-21)', async () => { await center('#bkFiLine'); await p.locator('#bkFiLine').fill('Eins zwei'); await p.locator('#bkFiLine').focus(); await p.waitForTimeout(300);
+    const list = []; await checkTouchDuration(p, '#bkFiLine', (sel, x) => list.push(`APD-136/Y-24 field ${sel}: ${x}`)); t.liste(list); });
   // APD-136/Y-26
   const error = text => p.evaluate(async text => { const [a, b] = ['bkFiLine', 'bkFiText'].map(id => document.getElementById(id));
     let w = document.getElementById('fiProbe'); if (!w) { w = document.createElement('div'); w.className = 'warn'; w.id = 'fiProbe'; w.hidden = true; b.after(w); }

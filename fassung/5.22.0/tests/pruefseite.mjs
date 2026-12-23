@@ -805,8 +805,16 @@ export async function ablaufGrossanzeige(t, b) {
       // APD-62/M-9 (R-4.13): Großanzeige auf ‚Mehr‘, dann wächst das Menü aus der Schaltfläche, Endlage wie ohne Bewegung
       await t.schritt(p, 'Kopfzeile – Mehr wächst nach der Großanzeige', async () => t.liste(await checkWachsen(p, { menue: '#mainMore', gross: true, where: 'Kopfzeile AX1' })));
       // Seitenleiste (iPad: fest links)
-      if (await sichtbar(p, '#newItem'))
+      if (await sichtbar(p, '#newItem')) {
         await t.schritt(p, 'Seitenleiste', async () => t.liste(await checkGrossanzeige(p, { knoepfe: ['#newItem', '#sideMore'], where: 'Seitenleiste' })));
+        // seit 5.19.2 (P-154/5): das ⓧ der Suche wirkt sonst schon 0,3 s nach dem Aufsetzen – ab AX1 geht die Großanzeige vor, Loslassen darüber leert
+        await t.schritt(p, 'Seitenleiste – ⓧ der Suche (APD-124/B-24)', async () => {
+          await sucheAuf(p, '#sideMore'); await p.locator('#lsearch').fill('a'); await p.waitForTimeout(300);
+          const r = await finger(p, '#lsclear', [['warte', 500], ['merke', 'halb'], ['warte', 250], ['merke', 'lang']], { fangen: false }); await p.waitForTimeout(500);
+          t.ist('ⓧ der Suche in der Seitenleiste: nach 0,75 s die Großanzeige, Loslassen darüber leert einmal (APD-124/B-24)', [r.gemerkt?.halb.gross, r.gemerkt?.lang.gross?.text, await p.inputValue('#lsearch')], [null, 'Suche löschen', ''], 'R-2.6');
+          await p.click('#lsclose'); await p.waitForTimeout(300);
+        });
+      }
       // schwebende Schaltflächen: in der Mitte der Seite sind beide sichtbar
       await p.evaluate(() => { const r = document.querySelector('#app > .rolle'); r.scrollTop = (r.scrollHeight - r.clientHeight) / 2; }); await p.waitForTimeout(500);
       if (await sichtbar(p, '#toTop') && await sichtbar(p, '#toEnd'))
