@@ -32,3 +32,9 @@ Muster nachbauen: `renderContent` mit `const ax = true`; Bilder nur im Chat, nic
 > Die vorschau und das teilen als html und pdf soll unveränderte bleiben
 
 Damit bleiben Vorschau, HTML und PDF Tabellen (R-6.2). Rückfrage gestellt: Gilt das auch für die Ansicht gesperrter und gelöschter Reiselogbücher (heute die Vorschau, Punkt 3)? Ja zum Bau noch offen.
+
+## Festlegung zu Punkt 3 (Nutzer 23.12.2026, Sitzung 0061, im Chat)
+
+> in aktiven, gelöschten und gesperrten reiselogbüchern sollen die tage in Kacheln angezeigt werden und beim teilen (vorschau, html, pdf) als tabelle. Was hast du nun verstanden bzw. Vor?
+
+Also Kacheln in allen drei Zuständen, Tabelle nur beim Teilen.
