@@ -735,16 +735,18 @@ function createDecimal(element, { maximumFractionDigits = 2, maximumIntegerDigit
     return (Number(n) < 0 && Number(i + '.' + (d || 0)) ? '-' : '') + group(i) + (d ? ',' + d : '');
   };
   // Eingefügter Text → Ziffern mit höchstens einem Komma, sonst null. Punkt und Komma da: das letzte Zeichen trennt die Nachkommastellen. Ein einzelner Punkt mit
-  // genau drei Ziffern dahinter (‚1.250‘) ist ein Tausenderpunkt, sonst ein Komma; dasselbe Zeichen mehrmals trennt Tausender.
+  // genau drei Ziffern dahinter (‚1.250‘) ist ein Tausenderpunkt, sonst ein Komma; dasselbe Zeichen mehrmals trennt Tausender, aber nur vor lauter Dreiergruppen.
+  // Anführungszeichen am Rand und Satzzeichen dahinter gehören nicht zum Betrag (seit 5.19.1, P-148/1: aus ‚12.50.‘ wurde 1.250,00)
   const normalize = text => {
-    const s = text.replace(/\s|€|km/gi, ''), count = c => s.split(c).length - 1, comma = s.lastIndexOf(','), dot = s.lastIndexOf('.');
+    const s = text.replace(/\s|€|km/gi, '').replace(/^[‚‘’'"„“”«»‹›(]+|[‚‘’'"„“”«»‹›).,;:!?]+$/g, ''), count = c => s.split(c).length - 1, comma = s.lastIndexOf(','), dot = s.lastIndexOf('.');
     if (!/^[\d.,]+$/.test(s) || !/\d/.test(s)) return null;
     let at = -1;
     if (comma >= 0 && dot >= 0) at = Math.max(comma, dot);
     else if (count(',') === 1) at = comma;
     else if (count('.') === 1 && !/^[1-9]\d{0,2}\.\d{3}$/.test(s)) at = dot;
-    if (at < 0) return s.replace(/[.,]/g, '');
-    return count(s[at]) > 1 ? null : s.slice(0, at).replace(/[.,]/g, '') + ',' + s.slice(at + 1);
+    const int = at < 0 ? s : s.slice(0, at);
+    if (/[.,]/.test(int) && !/^\d+([.,])\d{3}(\1\d{3})*$/.test(int)) return null;
+    return int.replace(/[.,]/g, '') + (at < 0 ? '' : ',' + s.slice(at + 1));
   };
   let input = null, last = '', number = null;   // last: der Text, wie ihn die Bean zuletzt gesetzt hat
   const show = text => { last = input.value = text;

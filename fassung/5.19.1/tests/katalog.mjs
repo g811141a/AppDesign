@@ -738,7 +738,7 @@ const DECIMAL_EDITED = [
 // APD-149/S-102 (seit 5.19.1, P-148/1): [Feld, Text vorher, Auswahl von, bis, eingesetzt, Text, value] – der neue Text beginnt wie der alte
 const DECIMAL_REPLACED = [
   [M, '12.000,00', 0, 9, '12.50', '12,50', 12.5], [M, '12.000,00', 0, 9, '12,50', '12,50', 12.5], [M, '1.250,00', 0, 8, '1.25', '1,25', 1.25], [M, '1.250,00', 0, 8, '1.250', '1.250', 1250],
-  [M, '12,50', 0, 5, '12.50', '12,50', 12.5], [M, '12.000,00', 0, 6, '12.5', '12,5', 12.5], [M, '1.234', 0, 3, '12.', '12,34', 12.34], [M, '125', 1, 3, '25', '125', 125], [M, '1.000', 1, 1, '0', '10.000', 10000],
+  [M, '12,50', 0, 5, '12.50', '12,50', 12.5], [M, '12.000,00', 0, 6, '12.5', '12,5', 12.5], [M, '1.234', 0, 3, '12.', '1.234', 1234], [M, '125', 1, 3, '25', '125', 125], [M, '1.000', 1, 1, '0', '10.000', 10000],
   // passt der eingesetzte Betrag nicht zum vorhandenen, ersetzt er ihn ganz (Nutzer 23.12.2026, Sitzung AppDesign 0065: ‚Ja, ersetzen‘); was kein Betrag ist oder allein nicht passt, ändert nichts
   [M, '1.250,00', 8, 8, '12.50', '12,50', 12.5], [M, '80,00', 0, 0, '12.50', '12,50', 12.5], [M, '1.250,00', 8, 8, '50', '50', 50], [M, '1.250,00', 8, 8, 'abc', '1.250,00', 1250], [M, '1.250,00', 8, 8, '1234567890', '1.250,00', 1250],
   [M, '1.234', 3, 3, '56', '125.634', 125634], [K, '12,5', 4, 4, '6,5 km', '6,5', 6.5], [K, '12,5', 4, 4, '1.250', '12,5', 12.5],
@@ -747,6 +747,9 @@ const DECIMAL_REPLACED = [
 const DECIMAL_PASTED = [
   [M, '1.234,50 €', '1.234,50', 1234.5], [M, '1,234.50', '1.234,50', 1234.5], [M, '12.50', '12,50', 12.5], [M, '1.250', '1.250', 1250], [M, '1.234.567', '1.234.567', 1234567], [M, '1.234.567,89', '1.234.567,89', 1234567.89],
   [M, 'abc', '77,00', 77], [M, '-12', '77,00', 77], [M, '1234567890', '77,00', 77], [M, '1,2,3.4.5', '77,00', 77], [M, '0.5', '0,5', 0.5],
+  // seit 5.19.1 (P-148/1): Satz- und Anführungszeichen am Rand gehören nicht zum Betrag, Tausender nur in Dreiergruppen
+  [M, '12.50.', '12,50', 12.5], [M, '12.50,', '12,50', 12.5], [M, '12.50 .', '12,50', 12.5], [M, '‚12.50‘', '12,50', 12.5], [M, '„12.50“', '12,50', 12.5], [M, '‚12.50‘.', '12,50', 12.5], [M, '1.250.', '1.250', 1250], [M, '1.234,50.', '1.234,50', 1234.5],
+  [M, ',5', '0,5', 0.5], [M, '12.50.30', '77,00', 77], [M, '1.23,45', '77,00', 77],
   [K, '12.5 km', '12,5', 12.5], [K, '6,0 km', '6,0', 6], [K, '1.250', '77,0', 77], [K, 'abc', '77,0', 77],
 ];
 async function decimalAusprobieren(t, p, { nurCursor = false, nurErsetzen = false } = {}) {
@@ -781,7 +784,7 @@ async function decimalAusprobieren(t, p, { nurCursor = false, nurErsetzen = fals
     const r = await p.evaluate(sel => {
       const f = document.querySelector(sel), d = document.querySelector('#bkProbe').__decimal[sel.slice(1)], plain = x => x.replace(/\./g, ''), number = x => { const [i, k] = x.split(','); return x === '' ? null : Number(`${i || 0}.${k || 0}`); };
       // [eingesetzt, gelesen]; null: nicht anzunehmen
-      const TEXTS = [['12.50', '12,50'], ['12,50', '12,50'], ['1.250', '1250'], ['1.250,00', '1250,00'], ['1.25', '1,25'], ['12.', '12,'], ['50', '50'], ['12.50 €', '12,50'], ['abc', null]], wrong = []; let n = 0;
+      const TEXTS = [['12.50', '12,50'], ['12,50', '12,50'], ['1.250', '1250'], ['1.250,00', '1250,00'], ['1.25', '1,25'], ['12.', '12'], ['12.50.', '12,50'], ['‚12.50‘', '12,50'], ['50', '50'], ['12.50 €', '12,50'], ['abc', null]], wrong = []; let n = 0;
       for (const w of [null, 5, 12.5, 125, 1250, 12000, 12500]) { d.value = w; const alt = f.value;
         for (let a = 0; a <= alt.length; a++) for (let b = a; b <= alt.length; b++) for (const [text, read] of TEXTS) {
           d.value = w; f.setSelectionRange(a, b);
