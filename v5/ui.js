@@ -373,19 +373,20 @@ function touchUpInside(button, action) {
   const known = touchActions.has(button);
   touchActions.set(button, action);
   if (known) return;
-  let touch = null, doneAt = -Infinity;   // doneAt: Zeit der letzten Wirkung bzw. des Loslassens; Infinity = gewirkt, das Ende steht noch aus
+  let touch = null, clickOnly = false, doneAt = -Infinity;   // doneAt: Zeit der letzten Wirkung bzw. des Loslassens; Infinity = gewirkt, das Ende steht noch aus
   const moved = e => Math.hypot(e.clientX - touch.x, e.clientY - touch.y) > 10;
   const end = () => { clearTimeout(touch?.timer); touch = null; };
   const fire = at => { end(); doneAt = at; highlight.clear(); if (button.isConnected) touchActions.get(button)(); };
   button.addEventListener('pointerdown', e => {
     end();
-    if (e.pointerType === 'mouse' || (document.documentElement.classList.contains('ts-ax') && button.matches(BAR_ITEMS))) { doneAt = -Infinity; return; }
+    clickOnly = e.pointerType === 'mouse' || (document.documentElement.classList.contains('ts-ax') && button.matches(BAR_ITEMS));   // auch das Loslassen zählt dann nicht (Fund 0069/F-9: der Klick galt sonst als erledigt)
+    if (clickOnly) { doneAt = -Infinity; return; }
     touch = { id: e.pointerId, x: e.clientX, y: e.clientY, timer: setTimeout(() => fire(Infinity), TOUCH_END_MAX) };
   });
   button.addEventListener('pointermove', e => { if (touch?.id === e.pointerId && moved(e)) end(); });
   button.addEventListener('pointercancel', e => { if (touch?.id === e.pointerId) end(); if (doneAt === Infinity) doneAt = performance.now(); });
   button.addEventListener('pointerup', e => {
-    if (e.pointerType === 'mouse' || (touch && touch.id !== e.pointerId)) return;
+    if (clickOnly || (touch && touch.id !== e.pointerId)) return;
     // Leeren und Zurückholen ändern die Höhe des Felds, der Inhalt rückt nach: der Klick dieser Berührung träfe dann, was jetzt unter dem Finger liegt, z. B. ↺ der
     // Smiley-Leiste oder das Häkchen (Fund 0069/F-2, seit 5.19.2). Er gehört zur Berührung und zählt nirgends.
     if (touch && !moved(e)) { klickVerschlucken(e.clientX, e.clientY); fire(performance.now()); }
