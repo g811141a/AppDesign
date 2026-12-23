@@ -3767,14 +3767,21 @@ function createSplitview({ primary, secondary, hasDetail = () => true, scrollanc
   navKlassen();
   // Drehen, Fenstergröße, Textgröße: neu aufbauen, wenn sich Aufbau, Textgröße über AX1 oder die Grenze von 700 px (R-6.6) ändert, sonst nur messen.
   // Der Hörer läuft nach denen von ui.js (oberster Eintrag gemerkt, R-8.1); die Liste bleibt stehen (hold der AD-Bean scrollanchor)
-  window.addEventListener('resize', () => {
+  const check = () => {
     // R-8.1: ist ein Menü oder eine Abfrage aus der Seitenleiste offen, bleibt sie in jedem Fall sichtbar
     if (document.querySelector('#side .on') && document.querySelector('.menu, .pop')) open = true;
     const phone = isPhone(), changed = phone !== layout.phone;
     if (!changed && large() === layout.large && (phone || compactWidth(app) === layout.compact)) return measure();
     if (changed) emit('collapse', { isCollapsed: phone });
     if (scrollanchor) scrollanchor.hold(() => bean.render()); else bean.render();
-  });
+  };
+  window.addEventListener('resize', check);
+  // Safari gibt festen Elementen beim Drehen am iPad ihre neue Größe erst nach resize (RLB-130) – im resize zählt dann noch die alte Breite des Inhalts, und
+  // nichts wurde neu aufgebaut. Darum noch einmal, sobald der Inhalt seine neue Breite hat, solange gedreht wird; nicht während die Seitenleiste fährt,
+  // sie baut am Ende selbst neu auf (seit 5.19.0, P-147/7)
+  // erst nach dem resize der neuen Größe, nie in der Lücke davor (APD-133)
+  const late = () => { if (performance.now() < keepTurnEnd && !keepTurnedFrom(keepMeldW, keepMeldH) && !navZug && !navLauf) check(); };
+  if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(late)).observe(app);   // im nächsten Bild: check ändert selbst die Breite
   return bean;
 }
 let splitview = null;   // das Exemplar der Seite (AD.splitview)
