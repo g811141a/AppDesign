@@ -18,6 +18,9 @@ Stand 24.12.2026 · Sitzung AppDesign 0072 · Probe auf Zweig `bau-0072-rlb6` (R
 | F-10 | nichts verloren | jeder Tagesteil mit Text hat einen Eintrag; ausgelassene Sätze werden fürs Protokoll aufgelistet |
 | F-11 | mehrere Reisen in einer Datei | rot: je Ausschreibung eine Datei |
 | F-12 | Selbsttest | richtige Kurz-Ausschreibung grün, 30 Verfälschungen je rot im richtigen Fall |
+| F-13 | PDF auslesen (`werkzeug/auslesen.py`) | Spalten in Lesereihenfolge, Tabelle mit Linien je Zeile mit ‚\|‘, Kopf- und Fußzeilen weg und gemeldet, Trennung am Zeilenende aufgehoben |
+| F-14 | gespeicherte Webseite auslesen | Navigation, Fußteil und Skripte weg, aufklappbare Teile und Tabellen vollständig; nichts wird ausgeführt oder nachgeladen |
+| F-15 | Abbruch beim Auslesen | eingescanntes PDF ohne Text und Ziel in einem Repo brechen mit Grund ab |
 
 Dazu unverändert RLB-5/F-1 bis F-24 in der echten App (Chromium und WebKit, hell und dunkel).
 
@@ -38,8 +41,20 @@ Dazu unverändert RLB-5/F-1 bis F-24 in der echten App (Chromium und WebKit, hel
 | Q-11 | ‚Tag 1 (03.12.)‘ mit Uhrzeiten | weiches Trennzeichen, Hotel am Ende |
 | Q-12 | ‚2. und 3. Tag:‘ | keine Quartiernamen |
 
+## 2a. Formen: PDF und Webseite (Antwort des Nutzers 24.12.2026 über 0063: ‚Beides‘)
+
+| Form | Beispiele | Ergebnis |
+|---|---|---|
+| PDF | Kopf- und Fußzeile über mehrere Seiten (Q-1), zwei Spalten (Q-3, Q-6, Q-9), Tabelle mit Linien breit und schmal, ohne Linien breit (Q-4), Tage links und Text rechts, breit und eng (Q-2), Fließtext, auch mit Satz über den Seitenwechsel (Q-5), gedruckte Webseite (Q-12) | 12 grün |
+| PDF | Tabelle **ohne Linien** mit umgebrochenen Zellen (Q-4) | rot: Text gerät durcheinander, Claude liest die Seite als Bild |
+| PDF | eingescannt | Abbruch mit Hinweis |
+| gespeicherte Webseite | aufklappbare Tage (Q-6), Tabelle (Q-4), Überschriften mit Listen (Q-8), Zeilen mit `<br>` (Q-11), Absätze mit Fettdruck (Q-7) | 5 grün |
+| kopierter Text | alle zwölf Beispiele, Tabelle auch mit Tabulatoren (Q-4) | grün |
+| Link | – | in der Umgebung ‚Standard‘ gesperrt (RLB-6/E-8) |
+
 ## 3. Am Gerät (Testfälle (User), wenn der Weg freigegeben ist)
 
 1. **Geplante Reise:** Ausschreibung einer künftigen Reise im Chat anhängen, Fragen beantworten, Datei wie bei alten Reisetagebüchern mit ‚Backup laden‘ → ‚Abgleichen‘ übernehmen. Erwartet: Titel, Zeitraum, Reisemittel und jeder
    Tag wie in der Ausschreibung; Wie war was?, Essen und Wetter leer.
-2. **Quartiere:** Link zur Karte eines Quartiers antippen. Erwartet: Google Maps zeigt das richtige Haus.
+2. **PDF und Webseite:** je eine Ausschreibung als PDF und als Webseite (als PDF gesichert oder Text kopiert) umwandeln lassen. Erwartet: beide wie in 1.
+3. **Quartiere:** Link zur Karte eines Quartiers antippen. Erwartet: Google Maps zeigt das richtige Haus.

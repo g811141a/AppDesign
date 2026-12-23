@@ -6,6 +6,9 @@ Stand 24.12.2026 · Sitzung AppDesign 0072 · Testfälle: `RLB-6 0072 Testfall-L
 
 Aus dem Text eines Veranstalters wird ein Reiselogbuch, für geplante und erledigte Reisen: Titel, Zeitraum, Reisemittel, je Tag das Programm im Wortlaut, Quartiere mit Ort. Alles andere bleibt leer.
 
+**Form der Vorlagen:** PDF und Webseite, beides kommt vor (Antwort des Nutzers 24.12.2026 im Chat bei 0063: ‚Beides‘). Das spricht zusätzlich für a): Der Weg b) bekommt nur eingefügten Text; aus einem PDF mit Spalten oder
+Tabellen kommt der oft durcheinander an, und ein PDF selbst zu lesen, müsste die App erst lernen.
+
 ## So macht es Apple
 
 - **Kalender über visuelle Intelligenz:** Das iPhone liest einen Termin von einem Flyer oder Bildschirmfoto, zeigt ihn an, du kannst ihn vor dem Sichern bearbeiten. Ein Sprachmodell liest, der Nutzer sieht das Ergebnis vorher.
@@ -43,3 +46,4 @@ b) lohnt sich erst, wenn du oft und unterwegs umwandeln willst; die Erkennung de
 | E-5 | Reisepreis, Leistungen, Termine, Kilometer einer Wanderung | **nicht in Felder**: Gesamtausgaben und Kilometer sind Erlebtes; Kopf- und Fußteile nur ins Protokoll |
 | E-6 | Reiseteilnehmer stehen nie in der Ausschreibung | **immer fragen**, wie bisher Pflichtangabe (I-7) |
 | E-7 | Neue Regeln I-16 bis I-21 und Version 1.6.0 des Import-Repos | **ja**, Wortlaut in `0072 Ergebnis RLB-6.md` |
+| E-8 | Webseite: nur der Link, als PDF oder als Text? | **Als PDF sichern oder den Text kopieren.** Einen Link kann Claude in der Umgebung ‚Standard‘ nicht öffnen (fremde Seiten sind gesperrt); dafür müsste das Netz für jeden Veranstalter einzeln oder ganz geöffnet werden |
