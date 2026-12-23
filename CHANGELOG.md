@@ -43,6 +43,15 @@ und 15.6 ist noch nicht freigegeben und deshalb nicht eingesetzt. Usertest: P-15
 - **Prüfungen:** APD-188/T-1 und APD-188/T-2.
 - AD-Bean: keine, weil nur Messmodus, Prüfungen und Werkzeug.
 
+**APD-193 – Drehen: der oberste Eintrag bleibt oben, auch wenn der Inhalt seine Breite sehr spät bekommt** (selbst gefunden, Wackler `ablauf-zuletzt-geloescht` in WebKit)
+
+- **`v5/ui.js`:** Kam die neue Breite des Inhalts erst mehr als 0,35 s nach dem Drehen, baute `splitview` zwischen Tabelle und Kästen um, nachdem `scrollview` den obersten Eintrag zum letzten Mal eingestellt
+  hatte. Danach stand ein anderer Tag oben. Jetzt stellt `restoreTurn` den gemerkten Eintrag nach diesem Umbau noch einmal ein (R-8.1), nicht bei offenem Fenster.
+- **Besteht seit 5.19.0** (P-147/7); vorher blieb dieser Umbau ganz aus. Gefunden in der Prüfumgebung unter Last. Am iPad kam die neue Höhe nach 4 ms (RLB-130), dort ist der Fehler deshalb nicht zu erwarten;
+  am Gerät nicht gemessen.
+- **Prüfung:** `ablauf-zuletzt-geloescht` APD-193/T-1 im Reiselogbuch, ohne die Behebung in beiden Browsern rot.
+- AD-Bean: `splitview`, `scrollview`
+
 **APD-191 – Selbsttest des Imports vor jeder App-Version**
 
 - **`werkzeug/veroeffentlichen.mjs`:** `los` startet vor dem Prüflauf den Selbsttest von ReiseLogBuch-Import gegen die vorbereitete Version. Ist er rot oder fehlt das Repo, wird nichts veröffentlicht. Welche

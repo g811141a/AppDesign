@@ -1256,6 +1256,9 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
     bean.by(r.top - keepKante(e) - (keepTop.app && keepTop.erstes && keepTop.part > 0 ? keepTop.ab : keepTop.part * r.height));
     keepFrei();
   }
+  // Seit 5.21.0 (APD-193, R-8.1): bekommt der Inhalt seine neue Breite erst nach dem letzten restoreTop des Drehens (WebKit unter Last), stellt die AD-Bean
+  // splitview den gemerkten Eintrag damit noch einmal ein; bei offenem bzw. gerade geschlossenem Fenster hält lockPage die Stelle
+  const restoreTurn = () => { if (lockY === null && !holdTop) restoreTop(); };
   // Ende einer eigenen Rollbewegung im nächsten Bild; hat inzwischen jemand anderes gerollt (Finger, unter Last auch die Prüfung), gilt
   // sein Stand fürs nächste Drehen – sonst bliebe das Gedächtnis beim alten Eintrag (seit 4.37.0)
   function keepFrei() {
@@ -1527,7 +1530,7 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
     keepPlace,
     on(name, fn) { const l = listeners[name]; if (!l || typeof fn !== 'function') return () => {}; l.add(fn); return () => { l.delete(fn); }; },
     [SCROLLVIEW_PART]: {
-      onRoll, listenHold, listenTitle, listenButtons, listenTurn, updateFab, lockPage, unlockPage, holdAlign, restoreTop, KEEP_SEL, keepTurnedFrom, keepTurning, keepTurnReported,
+      onRoll, listenHold, listenTitle, listenButtons, listenTurn, updateFab, lockPage, unlockPage, holdAlign, restoreTop, restoreTurn, KEEP_SEL, keepTurnedFrom, keepTurning, keepTurnReported,
       get textName() { return textName; }, get textPx() { return textPx(); },
     },
   };
@@ -1535,7 +1538,7 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
 }
 const scrollview = createScrollview(document.body);
 // Teile, die andere Bausteine von ui.js brauchen (Fenster, Kopfzeile, splitview, scrollanchor, Hervorheben); die Apps kennen sie nicht
-const { onRoll, lockPage, unlockPage, holdAlign, updateFab, restoreTop, KEEP_SEL, keepTurnedFrom, keepTurning, keepTurnReported } = scrollview[SCROLLVIEW_PART];
+const { onRoll, lockPage, unlockPage, holdAlign, updateFab, restoreTop, restoreTurn, KEEP_SEL, keepTurnedFrom, keepTurning, keepTurnReported } = scrollview[SCROLLVIEW_PART];
 
 /* ---------- Menüs und Sprechblasen ---------- */
 
@@ -3916,7 +3919,8 @@ function createSplitview({ primary, secondary, hasDetail = () => true, scrollanc
   // nichts wurde neu aufgebaut. Darum noch einmal, sobald der Inhalt seine neue Breite hat, solange gedreht wird; nicht während die Seitenleiste fährt,
   // sie baut am Ende selbst neu auf (seit 5.19.0, P-147/7)
   // erst nach dem resize der neuen Größe, nie in der Lücke davor (APD-133)
-  const late = () => { if (keepTurnReported() && !navZug && !navLauf) check(); };
+  // danach der oberste Eintrag noch einmal: das letzte restoreTop des Drehens kann schon vorbei sein (seit 5.21.0, APD-193)
+  const late = () => { if (keepTurnReported() && !navZug && !navLauf) { check(); restoreTurn(); } };
   if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(late)).observe(app);   // im nächsten Bild: check ändert selbst die Breite
   return bean;
 }
