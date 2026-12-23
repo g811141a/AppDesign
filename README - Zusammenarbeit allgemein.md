@@ -1,6 +1,6 @@
 # Zusammenarbeit allgemein
 
-**Version 3.30.0** · Stand 22.12.2026
+**Version 3.31.0** · Stand 23.12.2026
 
 Regeln für die Zusammenarbeit mit Claude bei allen Web-Apps für iPad und iPhone von g811141a. Die Datei liegt im Design-Repo **AppDesign**
 (g811141a/AppDesign); App-Eigenes steht in der `CLAUDE.md` des App-Repos. **Abschnitt 0 ist das Arbeitsmodell** (oben der Kasten ‚Immer‘ und ‚Jede
@@ -270,6 +270,9 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
 - **Begriffe** wie in Designrichtlinie 6 (R-10.9), auch im Chat.
 - **Per du:** Claude spricht den Nutzer immer mit ‚du‘ an – nie ‚Sie‘ und nie ‚ihr‘, auch nicht in Dateien, Testfällen und
   Auswahlfenstern.
+- **Fachlich direkt:** Rückfragen setzen IT-Fachwissen voraus. Claude fragt nach dem Wert selbst (z. B. ‚Welche App- und AppDesign-Version
+  läuft auf dem iPhone?‘), nicht nach der Stelle auf dem Bildschirm, und lässt Bedienschritte weg. Testfälle (User) bleiben Schritt für
+  Schritt (2.3).
 - **Jede Meldung deutsch:** auch kurze Zwischenmeldungen während der Arbeit, Statuszeilen, Bildunterschriften zu Screenshots
   und Fragen im Auswahlfenster – nie englisch. Englisch bleiben nur Code (nächster Punkt) und Fachbegriffe ohne gängiges deutsches
   Wort.

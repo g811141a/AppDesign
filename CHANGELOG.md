@@ -5,7 +5,7 @@ allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
 ## 5.21.0 – 23.12.2026
 
-AppDesign 5.21.0 · Designrichtlinie allgemein 5.21.0 · Zusammenarbeit allgemein 3.30.0 · Reiselogbuch 3.78.0 (Fassung 5.21.0)
+AppDesign 5.21.0 · Designrichtlinie allgemein 5.21.0 · Zusammenarbeit allgemein 3.31.0 · Reiselogbuch 3.78.0 (Fassung 5.21.0)
 
 Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚heute Nacht alle fünf bauen, nichts veröffentlichen‘). Der Wortlaut zu
 APD-184, APD-185 und APD-187 und der Bau von APD-186 und RLB-134 sind freigegeben (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja, alle fünf Punkte frei‘). Der Wortlaut zu APD-186 und RLB-134
@@ -93,7 +93,7 @@ APD-184, APD-185 und APD-187 und der Bau von APD-186 und RLB-134 sind freigegebe
 
 ## 5.20.0 – 22.12.2026
 
-AppDesign 5.20.0 · Designrichtlinie allgemein 5.20.0 · Zusammenarbeit allgemein 3.30.0 · Reiselogbuch 3.77.0 (Fassung 5.20.0)
+AppDesign 5.20.0 · Designrichtlinie allgemein 5.20.0 · Zusammenarbeit allgemein 3.31.0 · Reiselogbuch 3.77.0 (Fassung 5.20.0)
 
 Ja zum Bau und zur Veröffentlichung, Prüflauf voll (Nutzer 22.12.2026, Sitzung AppDesign 0061, im Fenster ‚Alle Empfehlungen‘ – `arbeit/0061 Entscheidungen Vorarbeit.md`), APD-190 mit eigenem Ja
 (Nutzer 22.12.2026, Sitzung AppDesign 0064, im Chat). Gebaut in der Sitzung AppDesign 0064, zusammengeführt in 0063. Usertest: P-149 im Reiselogbuch.
@@ -130,7 +130,7 @@ Ja zum Bau und zur Veröffentlichung, Prüflauf voll (Nutzer 22.12.2026, Sitzung
 - **`v5/design.css`:** `.fab` → `.ad-scrollview-buttons`, `.schnell` → `.ad-scrollview-fastscroll`, `.griff` → `.ad-scrollview-handle`, `.blase` → `.ad-scrollview-label`. `.rolle` bleibt.
 - **`katalog/scrollview.js`:** neue Vorführung mit drei Schaltern, 5 oder 60 Zeilen.
 - **Prüfungen:** APD-136/Y-30 bis APD-136/Y-39, neu `bean-katalog` APD-136/Y-34 bis APD-136/Y-36 mit drei Gegenproben, `ablauf-leer` APD-136/Y-37 und `schnittstelle-regeln` APD-136/Y-39.
-  `bean-katalog` läuft jetzt in den Teilen iPad, iPhone und presentation, weil er in WebKit in die Zeitgrenze lief.
+  `bean-katalog` läuft jetzt in den Teilen iPad, iPhone und presentation, weil er in WebKit in die Zeitgrenze lief. Der Teil `felder` aus 5.19.2 entfällt damit.
 - AD-Bean: `scrollview` (neu; Liste in Designrichtlinie 15)
 
 **APD-136 Paket 4 – drei kleine AD-Beans** (ohne sichtbare Änderung)
@@ -150,6 +150,37 @@ Ja zum Bau und zur Veröffentlichung, Prüflauf voll (Nutzer 22.12.2026, Sitzung
   ‚PDF (mit iOS 27 zurzeit nicht möglich)‘. Einzeilige Punkte bleiben bei normaler Schrift gleich hoch. Ursache: Der Infotext rückte 8 px nach oben, bei zwei Zeilen ist dort kein Platz.
 - **Prüfungen:** APD-190/T-1 nach jedem Schritt der Grundregeln (`hig`), Gegenprobe `masse:infotext`.
 - AD-Bean: keine, weil nur ein Abstand im CSS der Menüs.
+
+**Designrichtlinie 13 – ‚Loslassen nicht gemeldet‘**
+
+- Neuer Punkt mit der Messung aus P-154/5 (behoben in 5.19.2; Wortlaut freigegeben, Nutzer 23.12.2026, Sitzung AppDesign 0067, im Fenster).
+
+**Zusammenarbeit allgemein 3.31.0 – ‚Fachlich direkt‘**
+
+- Neuer Punkt in Abschnitt 1: Rückfragen setzen IT-Fachwissen voraus und fragen nach dem Wert selbst (Wortlaut freigegeben, Nutzer 23.12.2026, Sitzung AppDesign 0065, im Fenster).
+
+## 5.19.2 – 23.12.2026
+
+AppDesign 5.19.2 · Designrichtlinie allgemein 5.19.2 · Zusammenarbeit allgemein 3.30.0 · Reiselogbuch 3.76.2 (Fassung 5.19.2)
+
+Korrektur aus dem Usertest P-154 (P-154/5 nicht ok, Nutzer 23.12.2026). Ja zum Bau, Prüflauf voll (Nutzer 23.12.2026, Sitzung AppDesign 0066, im Fenster). Gebaut in der Sitzung AppDesign 0067,
+Messung und Testfälle in `arbeit/APD-124 0067 Testfall-Liste.md`. Usertest: P-155 im Reiselogbuch.
+
+**APD-124 – ⓧ und Pfeil wirken auch, wenn Safari das Loslassen nicht meldet** (P-154/5)
+
+- **Gemessen am iPad:** Bei 36 Berührungen von ⓧ und Pfeil kam kein Loslassen an, das Aufsetzen immer. Darum wirkte nur jedes zweite Tippen, und das Zeichen blieb groß. Andere Schaltflächen waren nicht
+  betroffen.
+- **Auslöser nicht bekannt:** Nach einem Neustart der App ging alles, auch mit dem Code von 5.19.1. Der Zustand entsteht erst während der Benutzung. Die Behebung ist am Gerät noch nicht erprobt.
+- **`v5/ui.js` (`touchUpInside`, eine Stelle für beide AD-Beans):** ⓧ und Pfeil wirken beim Loslassen. Kommt kein Loslassen an, wirken sie 0,3 s nach dem Aufsetzen, und das Zeichen wird wieder klein.
+  `touchstart` wird nicht mehr angehalten (seit 5.19.0, nur dort). Kommt der Klick einer Berührung verspätet nach, wirkt er nicht noch einmal.
+- **Neu dadurch:** Wer länger als 0,3 s drückt, löst schon beim Drücken aus. Der Pfeil holt den Text zurück. Ein Wischen, das auf dem ⓧ beginnt, darf wieder rollen.
+- **ⓧ der Suchfelder:** läuft über dieselbe Stelle, weiter ohne Pfeil. Ab der Textgröße AX1 bleibt es in der Seitenleiste beim Klick, sonst käme die Großanzeige (R-2.6) nie.
+- **Durchgerutscht**, weil in Chromium und WebKit der Prüfumgebung das Loslassen immer ankommt. Die Prüfung bildet jetzt die Messung vom Gerät nach.
+- **Prüfung:** neu APD-124/B-18 bis APD-124/B-24 (`checkMissingEnd`, `checkTouchDuration`, `checkSearchClearTouch`), gegen den Code von 5.19.1 rot: In jedem Textfeld wirken 3 von 6 Tippern nicht.
+  Gegenproben `katalog:kreuzOhneEnde` und `katalog:kreuzDoppelt`.
+- **`bean-katalog` läuft in zwei Teilen:** `felder` (`field`, `searchfield`, `textview`, `decimal`, `datepicker`) und ohne Teil alle übrigen Beans. Mit den neuen Fingerprüfungen dauerte ein Lauf über 600 s und wurde abgebrochen.
+- **Geänderte Prüfung:** APD-124/B-12 verlangte, dass `touchstart` angehalten wird. Das Modell dahinter war schon in 5.19.1 widerlegt. Geprüft wird weiter, dass das ⓧ ohne Klick leert.
+- AD-Bean: `field`, `searchfield`
 
 ## 5.19.1 – 23.12.2026
 
