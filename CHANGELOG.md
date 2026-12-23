@@ -26,7 +26,7 @@ AppDesign 5.21.0 · Designrichtlinie allgemein 5.21.0 · Zusammenarbeit allgemei
 
 Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚heute Nacht alle fünf bauen, nichts veröffentlichen‘). Der Wortlaut zu
 APD-184, APD-185 und APD-187 und der Bau von APD-186 und RLB-134 sind freigegeben (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja, alle fünf Punkte frei‘). Der Wortlaut zu APD-186 und RLB-134
-liegt zur Freigabe in `arbeit/0063 Wortlaut Schatten und Liste.md` und ist noch nicht eingesetzt. Usertest: P-150 im Reiselogbuch.
+(`arbeit/0063 Wortlaut Schatten und Liste.md`) ist freigegeben und eingesetzt (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja, alle zwölf Regeltexte so einsetzen‘). Usertest: P-150 im Reiselogbuch.
 
 **APD-184 – Ausgewähltes liegt flach**
 
@@ -167,6 +167,54 @@ Ja zum Bau und zur Veröffentlichung, Prüflauf voll (Nutzer 22.12.2026, Sitzung
   ‚PDF (mit iOS 27 zurzeit nicht möglich)‘. Einzeilige Punkte bleiben bei normaler Schrift gleich hoch. Ursache: Der Infotext rückte 8 px nach oben, bei zwei Zeilen ist dort kein Platz.
 - **Prüfungen:** APD-190/T-1 nach jedem Schritt der Grundregeln (`hig`), Gegenprobe `masse:infotext`.
 - AD-Bean: keine, weil nur ein Abstand im CSS der Menüs.
+
+## 5.19.1 – 23.12.2026
+
+AppDesign 5.19.1 · Designrichtlinie allgemein 5.19.1 · Zusammenarbeit allgemein 3.30.0 · Reiselogbuch 3.76.1 (Fassung 5.19.1)
+
+Korrekturen aus dem Usertest P-148 (Nutzer 23.12.2026, Sitzung AppDesign 0061, im Chat: ‚Bitte korrigieren und prüfen ob es bei anderen eingabefeldern auch so ist.‘). Ursache und erster Entwurf aus
+Sitzung 0061, gebaut in 0062. Usertest: P-154 im Reiselogbuch.
+
+**APD-124 – ⓧ und Pfeil bleiben beim Berühren an ihrer Stelle** (P-148/9 und ‚x außerhalb vom Feld‘)
+
+- **Ursache, nachgestellt in WebKit:** Liegt der Finger länger als 80 ms auf einer Schaltfläche, hebt `highlight` sie hervor. Die Regel dazu in `design.css` setzte dabei `position: relative` und war stärker als
+  das `position: absolute` von ⓧ und Pfeil. Die Schaltfläche rutschte je nach Feld 52 bis 347 px unter dem Finger weg. ⓧ bekam danach eine falsche Lage, und der Finger lag auf dem Feld.
+  Die Regel wirkte schon in 5.18.0 so: Ab 80 ms leerte der Tipp dort gar nicht. Seit 5.19.0 leert er, aber die Schaltfläche blieb an der falschen Stelle.
+- **`v5/design.css`:** Lage und Ebene beim Berühren stehen jetzt ganz in `:where()`. Eine Schaltfläche mit eigener Lage behält sie.
+- **`v5/ui.js` (AD-Bean `field`):** Die Lage wird über die Mitte berechnet. So stimmt sie auch, solange die Schaltfläche noch vergrößert ist.
+- **P-148/4, nachgestellt:** Wer den Vorschlag kurz nach dem ⓧ antippte (in der Messung bis 60 ms danach), sah das ⓧ außerhalb des Felds. Nach einer Pause ab 250 ms stand es auch in 5.19.0 richtig.
+  Am Gerät fehlte es ganz. Das passt zu 5.18.0: Nach einem kurzen Tipp auf das ⓧ und einem Vorschlag blieb dort der Pfeil stehen (nachgestellt in 0062 und 0066 mit 20 und 60 ms), 5.19.0 hat das für
+  kurze Tipps behoben, 5.19.1 auch für längere. Welche Version bei P-148/4 lief, ist nicht belegt.
+- **Berichtigt:** Dass iOS das Tippen in P-147/6 als Text-Geste nahm, war eine falsche Vermutung in 5.19.0. Die Kommentare in `ui.js` und `tests/ablauf.mjs` nennen jetzt die Ursache oben.
+- **Andere Schaltflächen:** Gemessen sind alle sichtbaren Schaltflächen in Reiselogbuch und Bean-Katalog an iPhone und iPad. Betroffen waren nur ⓧ und Pfeil, das aber in jedem Textfeld.
+- **Durchgerutscht**, weil das Tippen in den Prüfungen kürzer ist als 80 ms, die Schaltfläche sich dort also nie hob.
+- **Prüfung:** `checkClear` legt den Finger 130 ms auf: APD-124/B-15 (ⓧ → Pfeil → ⓧ) und APD-124/B-16 (Text gleich nach dem ⓧ). Neu ist `checkPressPosition` (APD-124/B-17): Keine Schaltfläche verliert beim
+  Berühren ihre Lage. Vorher rot, jetzt grün, Gegenprobe `katalog:kreuzRutscht`.
+- AD-Bean: `field`
+
+**APD-124 – ⓧ lässt die Zwischenablage in Ruhe** (P-148/1, Nutzer 23.12.2026, Sitzung AppDesign 0065, im Fenster: ‚Ja, überall‘)
+
+- **Ursache, nachgestellt in WebKit von 0065:** Das ⓧ legte den geleerten Text in die Zwischenablage. Wer ‚12.50‘ kopiert, das Feld mit dem ⓧ geleert und dann eingefügt hat, bekam den alten Betrag zurück.
+- **`v5/ui.js` (AD-Bean `field`):** Das ⓧ schreibt in keinem Feld mehr in die Zwischenablage. Der Pfeil holt den Text weiter zurück, bis du etwas eingibst oder das Feld verlässt.
+- **Designrichtlinie allgemein 5.19.1:** R-5.6, 15.11 und 16 (Wortlaut freigegeben 23.12.2026, Sitzung AppDesign 0065, im Fenster – `arbeit/0065 P-148-1 Zwischenablage.md`).
+- **Durchgerutscht**, weil es so gewünscht war (Nutzer 07.11.2026) und keine Prüfung kopiert, leert und dann einfügt.
+- **Prüfung:** `checkClear` APD-124/B-4 umgekehrt, neu `checkClearPaste` (APD-124/T-20 bis APD-124/T-22) in `ablauf-preis-km`.
+- AD-Bean: `field`
+
+**APD-149 – Zahlenfeld: ein neuer Betrag ersetzt den alten ganz** (P-148/1)
+
+- **Ursache, nachgestellt:** Wurde über ‚12.000,00‘ der Text ‚12.50‘ eingefügt, hielt die AD-Bean `decimal` das gleiche ‚12.‘ am Anfang für alt und las 1.250,00.
+- **`v5/ui.js` (AD-Bean `decimal`):** Die Bean merkt sich die Auswahl vor der Eingabe (`beforeinput`) und weiß damit genau, was neu ist. Der eingefügte Text wird für sich gelesen, nicht mit den Ziffern daneben.
+- **Satz- und Anführungszeichen am Rand** (gefunden von 0065): Aus eingefügtem ‚12.50.‘ oder ‚12.50,‘ wurde im leeren Feld 1.250,00, und mit Anführungszeichen blieb es leer. Jetzt ergibt beides 12,50.
+  Ein Punkt oder Komma trennt Tausender nur noch vor lauter Dreiergruppen.
+- **Neu (Nutzer 23.12.2026, Sitzung AppDesign 0065, im Fenster: ‚Ja, ersetzen‘):** Passt ein eingefügter Betrag nicht zu dem, was im Feld steht, ersetzt er ihn ganz. Aus 1.250,00 wird mit ‚12.50‘ jetzt 12,50,
+  vorher blieb 1.250,00 ohne Hinweis stehen. Text, der kein Betrag ist, ändert weiter nichts, und Ziffern lassen sich weiter in der Mitte einfügen.
+- **Designrichtlinie allgemein 5.19.1:** R-5.1 nennt das Ersetzen (Wortlaut freigegeben 23.12.2026, Sitzung AppDesign 0062, im Chat).
+- **Leeres Feld:** Beim Usertest P-148 wurde am iPhone aus eingefügtem ‚12.50‘ auch dort 1.250,00; das Gerät lief dabei noch mit 3.75.0 / 5.18.0. Mit 3.76.0 / 5.19.0 ergibt es am selben Gerät 12,50
+  (Gegentest, Nutzer 23.12.2026, Sitzung AppDesign 0065).
+- **Durchgerutscht**, weil die Prüfung nur über die 77 eingefügt hat, die mit keinem der neuen Texte beginnt.
+- **Prüfung:** `bean-katalog` APD-149/S-102 mit festen Fällen und jeder Auswahl mal jedem Text gegen eine eigene Rechnung, Gegenprobe `katalog:auswahlVergessen`.
+- AD-Bean: `decimal`
 
 ## 5.19.0 – 22.12.2026
 

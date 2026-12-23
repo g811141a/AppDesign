@@ -387,7 +387,7 @@ function createField(root, { clearButtonMode = 'whileEditing' } = {}) {
   // holen Undo-Taste und drei Finger den Text zurück (F-5, gemessen APD-81/M-1 bis M-4, Designrichtlinie 13); geht der Befehl nicht,
   // über den Wert wie bisher.
   // Seit 4.57.0 (APD-124, R-5.6, Muster arbeit/APD-124/index.html Variante A): Antippen leert sofort, auch mehrzeilig (keine Sprechblase
-  // ‚Text löschen?‘ mehr, APD-124/E-1); der geleerte Text kommt in die Zwischenablage. An Stelle des ⓧ steht dann ein graues Rückgängig
+  // ‚Text löschen?‘ mehr, APD-124/E-1); die Zwischenablage bleibt seit 5.19.1, wie sie ist (P-148/1). An Stelle des ⓧ steht dann ein graues Rückgängig
   // (Lucide undo-2 als Linie, Klasse undo) – es holt den ganzen Text zurück, danach wieder das ⓧ; mit der ersten Eingabe oder wenn das
   // Feld den Fokus verliert, verfällt es (APD-124/E-2, APD-124/E-3).
   const fxBtn = document.createElement('button');
@@ -420,21 +420,21 @@ function createField(root, { clearButtonMode = 'whileEditing' } = {}) {
     fxBtn.style.left = fxBtn.style.top = '0px';
     const o = fxBtn.getBoundingClientRect(), r = an.getBoundingClientRect();
     // seit 4.37.0 (APD-43 B5): mit der tatsächlichen Größe – das ⓧ wächst mit der Textgröße (R-1.10)
+    // seit 5.19.1 (P-148) über die Mitte: beim Loslassen ist die Schaltfläche noch vergrößert (R-3.6), ihre Mitte bleibt dabei an ihrer Stelle
     const w = fxBtn.offsetWidth || 44, h = fxBtn.offsetHeight || 44;
-    fxBtn.style.left = Math.round(r.right - w - o.left) + 'px';
+    fxBtn.style.left = Math.round(r.right - w - (o.left + o.width / 2 - w / 2)) + 'px';
     // einzeilig senkrecht in der Mitte; mehrzeilig mittig auf der ersten Zeile (APD-81/F-1) – bleibt stehen, wenn das Feld wächst
     const mitte = an.tagName === 'TEXTAREA' ? r.top + fxErsteZeile(an) : r.top + r.height / 2;
-    fxBtn.style.top = Math.round(mitte - h / 2 - o.top) + 'px';
+    fxBtn.style.top = Math.round(mitte - h / 2 - (o.top + o.height / 2 - h / 2)) + 'px';
   }
   // Mitte der ersten Zeile, vom oberen Rand des Feldes gemessen
   function fxErsteZeile(ta) {
     const cs = getComputedStyle(ta), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2;
     return parseFloat(cs.borderTopWidth) + parseFloat(cs.paddingTop) + lh / 2;
   }
-  // APD-124: Text merken und in die Zwischenablage (der Tipp ist die Geste des Nutzers, die Safari dafür verlangt), dann leeren
+  // APD-124: Text merken, dann leeren. Nicht in die Zwischenablage (bis 5.19.0): wer kopiert, leert und einsetzt, bekam sonst den alten Text zurück (P-148/1)
   function fxLeeren(f) {
     const text = f.value;
-    try { navigator.clipboard?.writeText?.(text)?.catch?.(() => {}); } catch {}
     fxLeerenOhne(f);
     if (f.value === '') fxRueck = { feld: f, text };
   }
@@ -470,9 +470,10 @@ function createField(root, { clearButtonMode = 'whileEditing' } = {}) {
     fxZeigen();
     if (zurueck) melde('undo', { field: f }); else if (f.value === '') melde('clear', { field: f });
   };
-  // Seit 5.19.0 (APD-124, Usertest P-147/6): mit dem Finger wirkt schon das Loslassen, nicht erst der Klick. Das ⓧ liegt über dem aktiven Textfeld – iOS kann
-  // das Tippen als Text-Geste nehmen (Bearbeiten-Menü, kein Klick), das verhindert nur touchstart, nicht pointerdown; und rollt beim Drücken etwas (die
-  // Tastatur geht auf), verwirft die AD-Bean highlight den Klick. Über allowableMovement (10 px) gewandert: nichts. Maus, Taste und VoiceOver: click.
+  // Seit 5.19.0 (APD-124, Usertest P-147/6): mit dem Finger wirkt schon das Loslassen, nicht erst der Klick: Rollt beim Drücken etwas (die Tastatur geht auf),
+  // verwirft die AD-Bean highlight den Klick. Über allowableMovement (10 px) gewandert: nichts. Maus, Taste und VoiceOver: click.
+  // Berichtigt in 5.19.1 (P-148): der erste Tipp in P-147/6 ging nicht an einer Text-Geste von iOS verloren (Vermutung in 5.19.0), sondern weil die Schaltfläche beim
+  // Berühren (ab 80 ms, .highlighted) ihre Lage verlor und unter dem Finger wegrutschte – das Bearbeiten-Menü kam vom Feld darunter (design.css, R-3.6)
   let fxFinger = null;
   fxBtn.addEventListener('touchstart', e => { fxFinger = null; if (e.touches.length !== 1) return; e.preventDefault(); fxFinger = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: false });
   fxBtn.addEventListener('touchcancel', () => { fxFinger = null; });
@@ -645,7 +646,7 @@ function createField(root, { clearButtonMode = 'whileEditing' } = {}) {
         if (x === t) return;
         e.preventDefault();
         f.setRangeText(x, a, b, 'end');
-        f.dispatchEvent(new Event('input', { bubbles: true }));
+        f.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertFromPaste', data: x }));   // wie vom Browser, data braucht die AD-Bean decimal (5.19.1)
       }, true);
     },
   };
@@ -734,16 +735,18 @@ function createDecimal(element, { maximumFractionDigits = 2, maximumIntegerDigit
     return (Number(n) < 0 && Number(i + '.' + (d || 0)) ? '-' : '') + group(i) + (d ? ',' + d : '');
   };
   // Eingefügter Text → Ziffern mit höchstens einem Komma, sonst null. Punkt und Komma da: das letzte Zeichen trennt die Nachkommastellen. Ein einzelner Punkt mit
-  // genau drei Ziffern dahinter (‚1.250‘) ist ein Tausenderpunkt, sonst ein Komma; dasselbe Zeichen mehrmals trennt Tausender.
+  // genau drei Ziffern dahinter (‚1.250‘) ist ein Tausenderpunkt, sonst ein Komma; dasselbe Zeichen mehrmals trennt Tausender, aber nur vor lauter Dreiergruppen.
+  // Anführungszeichen am Rand und Satzzeichen dahinter gehören nicht zum Betrag (seit 5.19.1, P-148/1: aus ‚12.50.‘ wurde 1.250,00)
   const normalize = text => {
-    const s = text.replace(/\s|€|km/gi, ''), count = c => s.split(c).length - 1, comma = s.lastIndexOf(','), dot = s.lastIndexOf('.');
+    const s = text.replace(/\s|€|km/gi, '').replace(/^[‚‘’'"„“”«»‹›(]+|[‚‘’'"„“”«»‹›).,;:!?]+$/g, ''), count = c => s.split(c).length - 1, comma = s.lastIndexOf(','), dot = s.lastIndexOf('.');
     if (!/^[\d.,]+$/.test(s) || !/\d/.test(s)) return null;
     let at = -1;
     if (comma >= 0 && dot >= 0) at = Math.max(comma, dot);
     else if (count(',') === 1) at = comma;
     else if (count('.') === 1 && !/^[1-9]\d{0,2}\.\d{3}$/.test(s)) at = dot;
-    if (at < 0) return s.replace(/[.,]/g, '');
-    return count(s[at]) > 1 ? null : s.slice(0, at).replace(/[.,]/g, '') + ',' + s.slice(at + 1);
+    const int = at < 0 ? s : s.slice(0, at);
+    if (/[.,]/.test(int) && !/^\d+([.,])\d{3}(\1\d{3})*$/.test(int)) return null;
+    return int.replace(/[.,]/g, '') + (at < 0 ? '' : ',' + s.slice(at + 1));
   };
   let input = null, last = '', number = null;   // last: der Text, wie ihn die Bean zuletzt gesetzt hat
   const show = text => { last = input.value = text;
@@ -767,30 +770,52 @@ function createDecimal(element, { maximumFractionDigits = 2, maximumIntegerDigit
   [...element.childNodes].forEach(n => { if (n !== input) n.remove(); });
   if (input.parentNode !== element) element.append(input);   // ein Feld mit Fokus nicht umhängen
   if (unit) { const u = document.createElement('span'); u.className = 'ad-decimal-unit'; u.textContent = unit; element.append(u); }
-  const typed = () => {
-    // was wurde eingefügt? Der Cursor steht dahinter; davor und danach steht der alte Text
-    const now = input.value, caret = input.selectionStart ?? now.length;
-    let after = now.slice(caret), inserted, from = 0;
-    if (!last.endsWith(after)) after = '';
-    const to = now.length - after.length, room = Math.min(last.length - after.length, to);
-    while (from < room && last[from] === now[from]) from++;
-    inserted = now.slice(from, to);
-    const before = strip(last.slice(0, from)), rest = strip(after), end = last.length - after.length;
+  let selected = null;   // Text und Auswahl vor der Eingabe
+  const select = () => { selected = { text: input.value, start: input.selectionStart ?? 0, end: input.selectionEnd ?? 0 }; };
+  const typed = ({ data, inputType } = {}) => {
+    // was wurde eingefügt? Auswahl vor der Eingabe (beforeinput) bzw. eingefügter Text (data) sagen es genau. Raten allein genügt nicht: ersetzt ‚12.50‘ den Betrag
+    // ‚12.000,00‘, ist ‚12.‘ gleich, aber neu (seit 5.19.1, P-148/1). Fehlt beides (Löschen, Undo-Taste): davor und hinter dem Cursor steht der alte Text
+    const now = input.value, caret = input.selectionStart ?? now.length, s = selected;
+    selected = null;
+    let after = now.slice(caret), inserted, from = 0, known = true;
+    if (s && s.text === last && now.length >= s.start + last.length - s.end && now.startsWith(last.slice(0, s.start)) && now.endsWith(last.slice(s.end))) {
+      from = s.start; after = last.slice(s.end);
+    } else {
+      if (!last.endsWith(after)) after = '';
+      const to = now.length - after.length, start = data ? to - data.length : -1;
+      if (start >= 0 && now.slice(start, to) === data && last.startsWith(now.slice(0, start)) && start <= last.length - after.length) from = start;
+      else { known = false; const room = Math.min(last.length - after.length, to); while (from < room && last[from] === now[from]) from++; }
+    }
+    inserted = now.slice(from, now.length - after.length);
+    let before = strip(last.slice(0, from)), rest = strip(after);
+    const end = last.length - after.length;
     const reject = () => { show(last); if (document.activeElement === input) input.setSelectionRange(from, inserted ? end : from); };
-    let raw;
-    if (inserted.length > 1) {
-      if (/[.,]/.test(inserted) && /,/.test(before + rest)) return reject();
-      raw = normalize(before + inserted + rest);
-      if (raw === null) return reject();
+    // Ziffern vor dem Komma ohne führende Nullen, Nachkommastellen; null: mehr, als das Feld annimmt
+    const digits = t => strip(t).split(',')[0].replace(/^0+/, '').length;
+    const split = (raw, max) => {
+      const [int0, dec] = raw.split(','), zeros = Math.min(raw.length - rest.length, int0.length - int0.replace(/^0+(?=\d)/, '').length), int = int0.slice(zeros);
+      return digits(int) > max || dec !== undefined && (!maximumFractionDigits || dec.length > maximumFractionDigits) ? null : { int, dec };
+    };
+    const max = Math.max(maximumIntegerDigits, inserted ? digits(last) : 0);
+    let parts;
+    if (inserted.length > 1 || inserted && inputType === 'insertFromPaste') {
+      // für sich gelesen, nicht mit dem Text daneben: sonst würde ‚1.25‘ vor einer ‚0‘ zu 1.250 (seit 5.19.1); ist die Stelle nur geraten (die Seite setzt value und
+      // meldet input), zusammen mit dem Text daneben: aus ‚15.234,00‘ wird ‚1.234,00‘, geraten neu ist nur ‚.234,00‘
+      const conflict = /[.,]/.test(inserted) && /,/.test(before + rest), read = normalize(known ? inserted : before + inserted + rest);
+      if (read === null || conflict && !known) return reject();
+      parts = conflict ? null : split(known ? before + read + rest : read, max);
+      if (!parts && !known) return reject();
+      // passt der Betrag nicht zu dem, was dasteht, ersetzt er ihn ganz (seit 5.19.1, Nutzer 23.12.2026, P-148/1)
+      if (!parts) { before = rest = ''; parts = split(read, maximumIntegerDigits); }
     } else {
       if (inserted === '.') inserted = ',';   // ein getippter Punkt gilt als Komma
       if (inserted && !/[\d,]/.test(inserted)) return reject();
-      raw = before + inserted + rest;
+      const raw = before + inserted + rest;
       if (raw.split(',').length > 2) return reject();
+      parts = split(raw, max);
     }
-    const [int0, dec] = raw.split(','), zeros = Math.min(raw.length - rest.length, int0.length - int0.replace(/^0+(?=\d)/, '').length), int = int0.slice(zeros);
-    const digits = t => strip(t).split(',')[0].replace(/^0+/, '').length;
-    if (digits(int) > Math.max(maximumIntegerDigits, inserted ? digits(last) : 0) || dec !== undefined && (!maximumFractionDigits || dec.length > maximumFractionDigits)) return reject();
+    if (!parts) return reject();
+    const { int, dec } = parts;
     const text = int || dec !== undefined ? group(int || '0') + (dec === undefined ? '' : ',' + dec) : '', changed = text !== last;
     show(text);
     number = text ? Number(strip(text).replace(',', '.')) : null;
@@ -803,8 +828,8 @@ function createDecimal(element, { maximumFractionDigits = 2, maximumIntegerDigit
     if (changed) hoerer.change.forEach(fn => { try { fn({ value: number }); } catch (e) { console.error(e); } });
   };
   const leave = () => show(string(number));
-  input.addEventListener('input', typed); input.addEventListener('blur', leave);
-  decimalInputs.set(input, () => { input.removeEventListener('input', typed); input.removeEventListener('blur', leave); });
+  input.addEventListener('beforeinput', select); input.addEventListener('input', typed); input.addEventListener('blur', leave);
+  decimalInputs.set(input, () => { input.removeEventListener('beforeinput', select); input.removeEventListener('input', typed); input.removeEventListener('blur', leave); });
   bean.value = value;
   return bean;
 }
