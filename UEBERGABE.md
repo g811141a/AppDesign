@@ -34,7 +34,7 @@ Sitzungen: 0062 = session_01HyGMKQpwQuL3LdXsgfJQAD, 0063 = session_01HyGMKQENJHe
 
 ## 4. Auftrag
 
-1. **P-154/5 nicht ok**, alle anderen Punkte ok (Nutzer 23.12.2026, 0066, im Chat): ⓧ bleibt am iPad groß stehen und leert erst beim zweiten Tippen. Befund `arbeit/0066 P-154-5 Befund.md`, Messung am iPad erbeten (`arbeit/0066 P-154-5 Messung am iPad.md`). Zuerst beheben, vorher 5.20.0 nicht veröffentlichen. Der Nutzer erwartet, dass das ⓧ überall gleich abläuft, auch in den Suchfeldern prüfen.
+1. **P-154/5 nicht ok**, alle anderen Punkte ok (Nutzer 23.12.2026, 0066, im Chat): ⓧ bleibt an iPad und iPhone manchmal groß stehen und leert erst beim zweiten Tippen. Befund `arbeit/0066 P-154-5 Befund.md`, Messung an iPhone oder iPad erbeten (`arbeit/0066 P-154-5 Messung.md`). Zuerst beheben, vorher 5.20.0 nicht veröffentlichen. Der Nutzer erwartet, dass das ⓧ überall gleich abläuft, auch in den Suchfeldern prüfen.
 2. Hinweis in der App, wenn eine neue Version bereitliegt: **Ja, ins Backlog** (Nutzer 23.12.2026 im Chat von 0065, ersetzt sein Nein aus 0066). Eingetragen als APD-195 auf `vorbereitung-5.20.0`, Priorität 2 (bestätigt). Nur der Eintrag, kein Bau.
 3. 5.20.0 / 3.77.0 mit Import 1.5.0: `origin/main` in die Zweige zusammenführen, Unterschied ansehen, Backlog nachziehen (P-147, P-148 geprüft, Rückmeldungen in `arbeit/0061 P-147 Rueckmeldung.md` und `arbeit/0061 P-148 Rueckmeldung.md`), ‚Fachlich direkt‘ eintragen (Abschnitt 2), dann voller Lauf. Der Nutzer hat 5.20.0 am 22.12. freigegeben, aber erst nach grünem Lauf und nach P-154.
 4. Danach der Reihe nach weiter; 5.21.0 bis 5.24.0 sind nicht freigegeben. Vor 5.21.0 die geänderte Prüfung `ablauf-abspielen` (APD-169/T-7) selbst ansehen, dem Nutzer zugesagt.
