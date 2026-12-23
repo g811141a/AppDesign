@@ -10,3 +10,19 @@ Nutzer 23.12.2026, Sitzung AppDesign 0061, im Chat, mit drei Videos vom iPad (pr
 - **Video 2, gesperrt, mehrmals gedreht, Seitenleiste zu sehen:** hoch steht ‚Entsperren‘ einmal neben dem Text und die Vorschau ist zusammengedrückt, ein anderes Mal unter dem Text und die Vorschau 960 px breit.
   Das bestätigt P-147/7: nach dem Drehen fehlt manchmal `.compact`.
 - **Video 3, gelöscht, mehrmals gedreht:** ‚Wiederherstellen‘ steht beide Male unter dem Text, aber bündig mit dem Symbol; die Vorschau ist einmal zusammengedrückt, einmal 960 px breit. Das Aussehen ist noch das von 3.75.0.
+
+## Ergebnis der Analyse
+
+- **Tabelle oder Kästen:** `renderContent` baut zuerst die Tabelle und wechselt zu Kästen, wenn der Inhalt schmaler als 700 px ist (R-6.6) oder die Tabelle nicht in ihren Platz passt. Im Querformat bleibt laut
+  Code nur der zweite Weg. **Nicht nachgestellt:** mit erfundenen Reisen (alle Spalten, Preis, fehlende Tage, lange Wörter) blieb es bei 1194 × 834 eine Tabelle. Mit ‚immer Kacheln‘ entfallen beide Wege.
+- **Hinweise:** In 3.76.0 bauen ‚gesperrt‘ und ‚gelöscht‘ auf dieselbe Bean `notice` auf: hoch steht die Schaltfläche bei beiden unter dem Text, bündig mit ihm, das x rechts (nur ‚gesperrt‘ hat eines).
+
+## Vorschlag (Muster an den Nutzer geschickt, 23.12.2026; Antwort offen)
+
+1. Tage am iPad immer als Kacheln, hoch und quer, derselbe Code wie am iPhone; die Tabelle in der App entfällt. Ebenso Quartierliste in der Form des iPhones (RLB-134).
+2. Eine Spalte (empfohlen) oder zwei Spalten im Querformat.
+3. Gesperrte und gelöschte Reiselogbücher zeigen dieselben Kacheln statt der Vorschau, nur zum Lesen (empfohlen). PDF, HTML und Drucken bleiben Tabellen (R-6.2). `.lockpage` mit 960 px und seitlichem Wischen entfällt dann.
+4. Hinweise so lassen wie in 3.76.0 (empfohlen).
+
+Betroffene Regeln, Wortlaut nach dem Ja vorlegen (0 Nr. 29): R-6.6, R-6.1, R-1.10, Abschnitt 15.13, R-7.10 bzw. RLB-125/J-7 (gesperrt zeigt nur die Vorschau).
+Muster nachbauen: `renderContent` mit `const ax = true`; Bilder nur im Chat, nicht im Repo.
