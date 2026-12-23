@@ -1,46 +1,52 @@
 # Übergabe an die nächste Sitzung
 
-**Stand 23.12.2026, 09:15 UTC** · geschrieben in ‚AppDesign 0061‘ für ‚AppDesign 0065 – Korrektur 5.19.1 und Veröffentlichen‘. Gilt nur auf dem Zweig `vorarbeit-prio1`. Sitzungskette: 0061 Tiefe 6 von 8, 0065 also 7.
+**Stand 23.12.2026** · geschrieben in ‚AppDesign 0065‘ für ‚AppDesign 0066 – 5.19.1 prüfen und veröffentlichen‘. Gilt nur auf dem Zweig `vorarbeit-prio1`, auf `main` steht eine andere.
+Sitzungskette: 0065 Tiefe 7 von 8, 0066 ist die letzte, die von selbst starten kann. Danach muss der Nutzer einen neuen Chat mit dem Starttext öffnen (im Lagebild sagen).
 
 ## 1. Lagebild
 
-`main`: AppDesign 5.19.0 (938a14a), Reiselogbuch 3.76.0 (8c5038a), Pages success. Der Usertest P-148 hat Fehler gezeigt: /1, /4, /9 und ⓧ außerhalb des Felds.
+`main`: AppDesign 5.19.0 (938a14a), Reiselogbuch 3.76.0 (8c5038a), Pages success.
 
 | Version | Zweige | Stand | Usertest |
 |---|---|---|---|
-| 5.19.1 / 3.76.1 | `bau-0062-stufe3` | Bauauftrag an 0062 am 23.12. gegeben, noch kein Commit | P-154 |
-| 5.20.0 / 3.77.0 | `vorbereitung-5.20.0` 95a0c9c, `vorbereitung-3.77.0` 8ea7203, Import `vorbereitung-bus` 25d1a23 (1.5.0) | Chromium grün, WebKit-Lauf abgebrochen; braucht 5.19.1 und einen neuen vollen Lauf | P-149 |
+| 5.19.1 / 3.76.1 | `bau-0062-stufe3`, zuletzt aa78c82 / 4c8d696 | gebaut, Code bis dahin von 0065 durchgesehen; bei 0062 laufen noch Prüfungen, Endstand noch nicht gemeldet; voller Lauf offen | P-154 |
+| 5.20.0 / 3.77.0 | `vorbereitung-5.20.0` 95a0c9c, `vorbereitung-3.77.0` 8ea7203, Import `vorbereitung-bus` 25d1a23 (1.5.0) | braucht 5.19.1 und einen neuen vollen Lauf | P-149 |
 | 5.21.0 / 3.78.0 | `bau-0063-nacht` 96d9b63 / ce758a5 | gebaut, voller Lauf angehalten | P-150 |
-| 5.22.0 / 3.79.0 und 5.23.0 / 3.80.0 | `bau-0063-field` a4ed1f8 / 3b3df78 | gebaut; laut 0063 nur zusammen veröffentlichen, die Regeltexte stehen erst in 5.23.0 | P-151, P-152 |
-| 5.24.0 / 3.81.0 | `bau-0063-field` | Kacheln, ein Aufbau für alles: 0063 baut | P-153 |
+| 5.22.0 / 3.79.0 und 5.23.0 / 3.80.0 | `bau-0063-field` | gebaut, laut 0063 nur zusammen veröffentlichen | P-151, P-152 |
+| 5.24.0 / 3.81.0 | `bau-0063-field` 3e0bf1a / 520ad30 | laut 0063 gebaut (Kacheln, ein Aufbau), voller Lauf offen, Regeltexte legt 0063 dem Nutzer vor | P-153 |
 
-Sitzungen: 0062 = session_01HyGMKQpwQuL3LdXsgfJQAD, 0063 = session_01HyGMKQENJHeSLzTQDFLeSR, 0061 = session_01HyGMKSAwU5JtvbqnxAZWZQ.
+Sitzungen: 0062 = session_01HyGMKQpwQuL3LdXsgfJQAD, 0063 = session_01HyGMKQENJHeSLzTQDFLeSR, 0061 = session_01HyGMKSAwU5JtvbqnxAZWZQ, 0065 = session_01HyGMKTUbduuaEnwA9CHk8t.
 
 ## 2. Entscheidungen des Nutzers
 
 - 22.12.: 5.18.0 bis 5.20.0 veröffentlichen, jeweils nach vollem grünem Lauf und nach der Rückmeldung zur vorigen Version; Bus auch im Import, zusammen mit 3.77.0. Selbst gefundene Fehler selbst beheben und danach nennen (0 Nr. 21).
-- 23.12., P-148: ‚Bitte korrigieren und prüfen ob es bei anderen eingabefeldern auch so ist.‘ Zum Veröffentlichen von 5.19.1 hat er nichts gesagt; 0061 hat ihm zugesagt, vorher zu fragen.
-- 23.12., Kacheln: Bau frei, Wortlaut in `arbeit/0061 Kachelform iPad und Hinweise.md`; Bilder und Regeltexte sind ihm vorher zugesagt.
-- Laut 0063 (dort im Chat, 23.12.): ‚Ja, alle zwölf Regeltexte so einsetzen‘ (APD-186, RLB-134, APD-189, APD-139). Veröffentlichen von 5.21.0 bis 5.24.0 ist nicht freigegeben.
+- 5.19.1: gebaut wird auf seine Anweisung (‚Bitte korrigieren …‘). Zum Veröffentlichen hat er nichts gesagt; zugesagt ist, vorher zu fragen.
+- 23.12. in 0065, für 5.19.1: ⓧ lässt die Zwischenablage überall in Ruhe (‚Ja, überall‘); ein eingesetzter Betrag, der nicht passt, ersetzt den vorhandenen (‚Ja, ersetzen‘); R-5.1 mit dem Wortlaut dazu (Ja, auch in 0062).
+- 23.12. in 0065: ‚Fachlich direkt‘ kommt in die Zusammenarbeit, Abschnitt 1. Wortlaut in `arbeit/0065 Wortlaut R-5.1 und Rueckfragen.md`, Punkt 2. **Noch nicht eingetragen**, vorgesehen beim Zusammenführen für 5.20.0. Schon jetzt so fragen: direkt nach dem Wert, ohne Bedienschritte.
+- Laut 0063: alle zwölf Regeltexte zu APD-186, RLB-134, APD-189, APD-139 frei. Veröffentlichen von 5.21.0 bis 5.24.0 ist nicht freigegeben.
 - Testfälle immer als Datei mitschicken.
 
-## 3. Offene Frage an den Nutzer (in 0061 gestellt, noch ohne Antwort)
+## 3. P-148: was gilt
 
-Stand im Preisfeld schon ein Betrag, bevor er 12.50 eingegeben hat, und hat er getippt oder eingefügt? Im leeren Feld ist der Fehler nicht nachgestellt.
+- /1 geklärt: Das iPhone lief beim Test mit 3.75.0 / 5.18.0. Gegentest mit 3.76.0 / 5.19.0: 12,50.
+- Die übrigen iPhone-Punkte (/2, /4, /5, /7, /8, /9) galten vermutlich auch der alten Version, darum stehen sie in P-154 noch einmal.
+- Einzelheiten: `arbeit/0065 P-148-1 Zwischenablage.md`.
 
 ## 4. Auftrag
 
-1. Commits von 0062 abwarten. Behebung ansehen (`arbeit/0061 P-148 Rueckmeldung.md`, `.patch`, `Nachstellung.cjs`); P-148/4 ist nicht nachgestellt.
-2. Voller Lauf von 5.19.1 / 3.76.1, dann den Nutzer fragen, `los`, Testfälle P-154 als Datei.
-3. Danach 5.20.0 mit Import (0063 übernimmt 5.19.1 in alle späteren Stände), dann der Reihe nach weiter.
-4. Vor 5.21.0 die geänderte Prüfung `ablauf-abspielen` (APD-169/T-7) selbst ansehen, dem Nutzer zugesagt.
-5. Am Ende 0060 als Elternsitzung von 0061 informieren: session_01HyGMKQxz78LqxdLxZYSHDw.
+1. Endstand von 0062 abwarten. Unterschied zu aa78c82 / 4c8d696 ansehen, vor allem die Zeile `ablauf-p120` in `tests/alle.mjs` (sieben Teile fehlten, Ergebnis unten in 5).
+2. Endstand 0063 nennen, 0063 übernimmt ihn in alle späteren Stände.
+3. Voller Lauf von 5.19.1 / 3.76.1, dann den Nutzer fragen, `los`, Bericht und Testfälle P-154 als Datei. Im Bericht nennen: die sieben Teile, die nie mitliefen.
+4. Nach 5.19.1 den Nutzer fragen: Hinweis in der App, wenn eine neue Version bereitliegt, ins Backlog und mit welcher Priorität? Heute bleibt die alte Version ohne Hinweis stehen, bis die App neu startet.
+5. Danach 5.20.0 mit Import, dann der Reihe nach weiter. Vor 5.21.0 die geänderte Prüfung `ablauf-abspielen` (APD-169/T-7) selbst ansehen, dem Nutzer zugesagt.
+6. Am Ende 0060 als Elternsitzung von 0061 informieren: session_01HyGMKQxz78LqxdLxZYSHDw.
 
 ## 5. Gemessen und gelernt
 
+- `ablauf-p120`, sieben fehlende Teile gegen aa78c82 / 4c8d696: laufen gerade in 0065, Ergebnis folgt
+- Seiten desselben Browsers teilen sich in WebKit die Zwischenablage: Einsetz-Prüfungen nacheinander.
 - `tap()` in Playwright ist kürzer als 80 ms und löst den Berühr-Effekt nie aus: mit mindestens 130 ms prüfen.
-- Lauf vorziehen: `node tests/alle.mjs --jobs 4` im Reiselogbuch-Ordner, dann `los --app reiselogbuch --jobs 4` im selben Ordnerpaar übernimmt die grünen Ergebnisse. Die Ergebnisse aus 0061 lagen nur in deren Container.
+- Lauf vorziehen: `node tests/alle.mjs --jobs 4` im Reiselogbuch-Ordner, dann `los --app reiselogbuch --jobs 4` im selben Ordnerpaar übernimmt die grünen Ergebnisse.
 - `los` verlangt im CHANGELOG je Thema genau ‚- AD-Bean: …‘. Pages-Stand über api.github.com, github.io ist vom Netz gesperrt.
-- Das Repo ist öffentlich: Gerätefotos, Videos und private Reisen nicht hochladen.
-
-Mehr: `arbeit/0061 Stand Hauptsitzung.md`, `arbeit/0061 Gefundene Fehler.md`.
+- Vor einer Fehlersuche nach dem Usertest zuerst App- und AppDesign-Version auf dem Gerät erfragen.
+- Das Repo ist öffentlich: Gerätefotos, Videos, private Reisen und Angaben zur Person nicht hochladen.
