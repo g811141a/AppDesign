@@ -142,6 +142,9 @@ export const GEGENPROBEN_KATALOG = {
   grossanzeige: { was: 'APD-136/Y-43: Esc löst die gezeigte Schaltfläche aus (largecontentviewer)', beans: ['largecontentviewer'],
     ersetze: [['if (press.open) verbrauchen(e); hide();', 'if (press.open) { verbrauchen(e); largeContentClick = true; highlight.click(press.button); largeContentClick = false; } hide();']],
     zeichen: /APD-136\/Y-43 largecontentviewer: [^\n]*Esc/ },
+  // seit 5.23.0 (APD-139/T-5): ‚Weiter‘ prüft nicht auf Fehler
+  weiterMitFehler: { was: 'APD-139/T-5: ‚Weiter‘ geht trotz Fehler zur nächsten Seite (guidedform)', beans: ['guidedform'], ersetze: [['if (!running || !current || blocked()) return;', 'if (!running || !current) return;']],
+    zeichen: /APD-139\/T-5 guidedform: mit Fehler bleibt die Seite/ },
   // seit 5.19.0 (APD-149/S-91): die Abfrage ‚Entfernen‘ kommt schon nach 0,6 s statt nach 1 s
   smileyfrist: { was: 'APD-149/S-91: langes Drücken auf einen Smiley fragt schon nach 0,6 s (emojibar)', beans: ['emojibar'],
     ersetze: [['press = createLongpress(b, { minimumPressDuration: 1000 });', 'press = createLongpress(b, { minimumPressDuration: 600 });']],
@@ -931,6 +934,89 @@ async function emojibarAusprobieren(t, p) {
   E('S-95', 'Standardreihenfolge, Zähler leer', [await leiste(), await stand()], [start, 'Zähler: leer · entfernt: keine']);
 }
 
+// APD-139/T-1 bis APD-139/T-6 und APD-139/T-9 (seit 5.23.0): ‚Ausprobieren‘ der AD-Bean guidedform (katalog/guidedform.js: #bkGfOpen, #bkGfThird, Felder #bkGfName, #bkGfPlace,
+// #bkGfNote, #bkGfCode, Meldung #bkGfWarn) – Testfall-Liste arbeit/APD-139 0061 Entscheidungsvorlage.md
+async function guidedformAusprobieren(t, p) {
+  const E = (nr, was, ist, soll, regel = 'R-1.13') => t.ist(`APD-139/T-${nr} guidedform: ${was}`, ist, soll, regel);
+  const ruhig = () => warteBis(p, () => !document.getAnimations().some(a => a.playState === 'running'), { max: 3000 });
+  const tu = (was, fn) => t.schritt(p, `guidedform: ${was}`, async () => { await fn(); await p.waitForTimeout(60); await ruhig(); });
+  const tippe = (sel, was) => tu(was, () => p.click(sel));
+  const WEITER = '.ad-guidedform-foot button', FORT = '.ad-guidedform-step';
+  const stand = () => p.evaluate(() => { const zu = e => e && e.getClientRects().length > 0, d = document.querySelector('#dlg');
+    return { titel: zu(d.querySelector('.ad-guidedform-title h4')) ? d.querySelector('.ad-guidedform-title h4').textContent : null, schritt: d.querySelector('.ad-guidedform-step')?.textContent ?? null,
+      knopf: d.querySelector('.ad-guidedform-foot')?.textContent ?? null, kopf: [...d.querySelectorAll('.dlg-head button')].filter(zu).map(b => b.getAttribute('aria-label')),
+      felder: [...d.querySelectorAll('input, textarea')].filter(zu).map(f => f.id) }; });
+  const auf = async () => { await tippe('#bkGfOpen', '‚Im Fenster öffnen‘'); await warteBis(p, () => document.querySelector('#dlg')?.open && !document.getAnimations().some(a => a.playState === 'running'), { max: 3000 }); };
+  const zu = () => tu('Fenster schließen', async () => { await p.evaluate(() => AD.presentation.stack.forEach(h => h.dismiss())); await warteBis(p, () => !document.querySelector('#dlg').open, { max: 3000 }); });
+  const X = ['Abbrechen', 'Geführt erfassen', 'Fertig'], Z = ['Zurück', 'Geführt erfassen', 'Fertig'], ALLE = ['bkGfName', 'bkGfPlace', 'bkGfNote', 'bkGfCode'];
+  await auf();
+  const maske = await p.evaluate(() => document.querySelector('#dlg .dlg-body').innerText);
+  E(1, 'die Maske vorher', [(await stand()).felder, (await stand()).kopf], [ALLE, X]);
+  // APD-139/T-1: nur die Felder der ersten Seite, auch mit Tab
+  await tippe('.ad-guidedform-toggle', 'Icon ‚Geführt erfassen‘ (APD-139/T-1)');
+  E(1, 'erste Seite', await stand(), { titel: 'Ziel', schritt: 'Schritt 1 von 3', knopf: 'Überspringen', kopf: X, felder: ['bkGfName', 'bkGfPlace'] });
+  E(1, 'Name des Felds bleibt für VoiceOver (unsichtbare Beschriftung)', await p.evaluate(() => { const l = document.querySelector('#bkGfName').labels[0], r = l.getBoundingClientRect(); return [l.textContent, getComputedStyle(l).display !== 'none', r.width <= 1]; }), ['1Ziel', true, true], 'R-1.8');
+  await p.focus('#bkGfName');
+  const tab = []; for (let i = 0; i < 12; i++) { await p.keyboard.press('Tab'); tab.push(await p.evaluate(() => document.activeElement?.id || '')); }
+  E(1, 'mit Tab nur Felder der Seite', tab.filter(x => ['bkGfNote', 'bkGfCode'].includes(x)), [], 'R-4.7');
+  // APD-139/T-2: Weiter, Zurück, Übersicht, Sprung; Kopfzeile nie mit Abbrechen, Zurück und Fertig zusammen
+  await tippe(WEITER, '‚Überspringen‘ (APD-139/T-2)');
+  E(2, 'zweite Seite', await stand(), { titel: 'Notiz', schritt: 'Schritt 2 von 3', knopf: 'Überspringen', kopf: Z, felder: ['bkGfNote'] }, 'R-4.6');
+  E(9, 'Ansage der Seite', await warteBis(p, () => [...document.querySelectorAll('[aria-live]')].some(e => e.textContent === 'Schritt 2 von 3, Notiz'), { max: 2000 }), null, 'R-1.8');
+  await tu('Notiz schreiben', () => p.fill('#bkGfNote', 'Baden\nEis essen'));
+  E(2, 'ausgefüllt heißt es ‚Weiter‘', (await stand()).knopf, 'Weiter');
+  await tippe('.ad-guidedform-back', '‚Zurück‘ (APD-139/T-2)');
+  E(2, 'nach ‚Zurück‘', [(await stand()).titel, (await stand()).kopf], ['Ziel', X], 'R-4.6');
+  await tippe(FORT, '‚Schritt 1 von 3‘ öffnet die Übersicht (APD-139/T-2)');
+  E(2, 'Übersicht', { ...await stand(), zeilen: await p.evaluate(() => [...document.querySelectorAll('.ad-guidedform-list .irow')].map(z => z.innerText.trim().split('\n').map(x => x.trim()).filter(Boolean).join(' | '))) },
+    { titel: null, schritt: 'Übersicht', knopf: 'Fertig', kopf: Z, felder: [], zeilen: ['Ziel | noch leer', 'Notiz | Baden · Eis essen', 'Kennwort | noch leer'] });
+  E(2, 'die Übersicht ist so breit wie die Seite', await p.evaluate(() => { const l = document.querySelector('.ad-guidedform-list').getBoundingClientRect(), f = document.querySelector('.ad-guidedform-foot button').getBoundingClientRect(); return Math.abs(l.width - f.width) <= 1; }), true);
+  await tippe('.ad-guidedform-list [data-page="2"]', 'Zeile ‚Kennwort‘ (APD-139/T-2)');
+  E(2, 'Sprung zur dritten Seite', [(await stand()).titel, (await stand()).schritt], ['Kennwort', 'Schritt 3 von 3']);
+  // APD-139/T-5: ein Fehler hält auf der Seite
+  await tu('Ziffer eintippen', () => p.fill('#bkGfCode', 'abc1'));
+  await tippe(WEITER, '‚Weiter‘ mit Fehler (APD-139/T-5)');
+  E(5, 'mit Fehler bleibt die Seite, die Meldung ist zu sehen, der Cursor steht im Feld', [(await stand()).titel, await p.locator('#bkGfWarn').isVisible(), await p.evaluate(() => document.activeElement?.id)], ['Kennwort', true, 'bkGfCode'], 'R-5.3');
+  await tu('Fehler beheben', () => p.fill('#bkGfCode', 'abc'));
+  await tippe(WEITER, '‚Weiter‘ ohne Fehler (APD-139/T-5)');
+  E(5, 'ohne Fehler geht es zur Übersicht', (await stand()).schritt, 'Übersicht', 'R-5.3');
+  // APD-139/T-2: Fertig – wieder die Maske, alles wie vorher
+  await tippe(WEITER, '‚Fertig‘ (APD-139/T-2)');
+  E(2, 'nach ‚Fertig‘ steht die Maske wieder da', { ...await stand(), gleich: await p.evaluate(() => document.querySelector('#dlg .dlg-body').innerText) === maske, reste: await p.evaluate(() => document.querySelectorAll('#dlg [class*="ad-guidedform-"]:not(.ad-guidedform-toggle, .ad-guidedform-back)').length) },
+    { titel: null, schritt: null, knopf: null, kopf: X, felder: ALLE, gleich: true, reste: 0 });
+  E(2, 'complete einmal gemeldet', await p.evaluate(() => [...document.querySelectorAll('#bkProt li')].filter(l => l.textContent.startsWith('complete')).length), 1);
+  // APD-139/T-4: Eingabetaste
+  await tippe('.ad-guidedform-toggle', 'wieder geführt (APD-139/T-4)');
+  E(4, 'Eingabetaste heißt ‚Weiter‘', await p.getAttribute('#bkGfName', 'enterkeyhint'), 'next', 'R-5.5');
+  await p.focus('#bkGfName'); await tu('Eingabetaste im ersten Feld (APD-139/T-4)', () => p.keyboard.press('Enter'));
+  E(4, 'im ersten einzeiligen Feld: zum nächsten Feld der Seite', [(await stand()).titel, await p.evaluate(() => document.activeElement?.id)], ['Ziel', 'bkGfPlace'], 'R-5.5');
+  await tu('Eingabetaste im letzten Feld (APD-139/T-4)', () => p.keyboard.press('Enter'));
+  E(4, 'im letzten: zur nächsten Seite, der Cursor geht mit', [(await stand()).titel, await p.evaluate(() => document.activeElement?.id)], ['Notiz', 'bkGfNote'], 'R-5.5');
+  await tu('Eingabetaste im mehrzeiligen Feld (APD-139/T-4)', () => p.keyboard.press('Enter'));
+  E(4, 'mehrzeilig: neue Zeile, dieselbe Seite', [(await stand()).titel, await p.inputValue('#bkGfNote')], ['Notiz', 'Baden\nEis essen\n'], 'R-5.5');
+  // APD-139/T-6: Tastatur offen, auch mit großer Schrift: ‚Weiter‘ steht über ihr, das Feld mit dem Cursor ist zu sehen
+  const vp = p.viewportSize();
+  for (const ts of [null, 'ax1']) {
+    await textGroesseSetzen(p, ts);
+    await tu(`Tastatur auf, Text ${ts || 'normal'} (APD-139/T-6)`, () => p.evaluate(h => { Object.defineProperty(visualViewport, 'height', { get: () => h, configurable: true }); visualViewport.dispatchEvent(new Event('resize')); }, Math.round(vp.height * .5)));
+    await p.waitForTimeout(400);
+    const m = await p.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), h = visualViewport.height, w = r('.ad-guidedform-foot button'), b = r('#dlg .dlg-body');
+      return { weiter: w.top >= 0 && w.bottom <= h, platz: b.height >= 44, breite: document.querySelector('#dlg form').scrollWidth <= document.querySelector('#dlg form').clientWidth + 1 }; });
+    E(6, `Tastatur offen, Text ${ts || 'normal'}: ‚Weiter‘ über der Tastatur, Platz für ein Feld`, m, { weiter: true, platz: true, breite: true }, 'R-4.5');
+    await tu('Tastatur zu', () => p.evaluate(() => { delete visualViewport.height; visualViewport.dispatchEvent(new Event('resize')); }));
+  }
+  await textGroesseSetzen(p, null);
+  await zu();
+  // APD-139/T-3: eine Seite mit when fehlt
+  await tippe('#bkGfThird', '‚Dritte Seite‘ aus (APD-139/T-3)');
+  await auf(); await tippe('.ad-guidedform-toggle', 'geführt ohne dritte Seite (APD-139/T-3)');
+  await tippe(WEITER, 'zur zweiten Seite (APD-139/T-3)');
+  E(3, 'die Seite fehlt, die Zählung stimmt', (await stand()).schritt, 'Schritt 2 von 2');
+  await tippe(WEITER, 'zur Übersicht (APD-139/T-3)');
+  E(3, 'auch in der Übersicht fehlt sie', await p.locator('.ad-guidedform-list .irow').count(), 2);
+  await zu();
+}
+
 // APD-149/S-98 (seit 5.19.0): die Hinweisleiste der AD-Bean notice (katalog/notice.js: #bkNotice, Fälle [data-n]). Farben und Maße wie der Hinweis ‚gesperrt‘ des
 // Reiselogbuchs bis dahin (gemessen am 22.12.2026, arbeit/APD-149 Stufe 5 0064 Stand.md).
 async function noticeAusprobieren(t, p, phone) {
@@ -1443,6 +1529,8 @@ export async function katalog(pw, { out, teil = '' } = {}) {
       // seit 5.19.0 (APD-149/S-90 bis S-95): die Smiley-Leiste, iPad quer und iPhone hoch
       if (kennung === 'emojibar' && ['iPad quer', 'iPhone hoch'].includes(ansicht))
         await emojibarAusprobieren(t, p).catch(e => t.fehler('R-3.5', `APD-149/S-90 emojibar: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+      // seit 5.23.0 (APD-139): die geführte Erfassung in jeder Lage
+      if (kennung === 'guidedform') await guidedformAusprobieren(t, p).catch(e => t.fehler('R-1.13', `APD-139/T-1 guidedform: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
       // seit 5.19.0 (APD-149/S-98): die Hinweisleiste, iPad quer und iPhone hoch
       if (kennung === 'notice' && ['iPad quer', 'iPhone hoch'].includes(ansicht))
         await noticeAusprobieren(t, p, phone).catch(e => t.fehler('R-3.10', `APD-149/S-98 notice: Ablauf bricht ab – ${e.message.split('\n')[0]}`));

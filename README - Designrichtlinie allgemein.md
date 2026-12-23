@@ -1,6 +1,6 @@
 # Designrichtlinie allgemein
 
-**Version 5.22.0** · Stand 23.12.2026
+**Version 5.23.0** · Stand 23.12.2026
 
 Allgemeine Gestaltungs- und Bedienregeln für alle Web-Apps von g811141a auf iPad und iPhone. Die Datei liegt im Design-Repo
 **AppDesign** (g811141a/AppDesign); ihre Versionsnummer ist die des Repos. Die Komponenten sind dort einmal programmiert und
@@ -704,6 +704,7 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
 | `dateformatter` | Dienste | ui.js legt die eine Bean der Seite an (`AD.dateformatter`) | – | – | `string(date, style, { separator })` (`date` · `dayMonth` · `weekday` · `full` · `time` · `dateTime` · `file` · `fileTime`) | – | R-10.7, R-1.13 | 10 |
 | `textview` | Eingabe | `AD.createTextview(textarea)` | `text` | – | `appendLine(text)` · `insertSymbol(symbol)` | `change` (`{ text }`) | R-5.2, R-4.5, R-1.13 | 8 |
 | `emojibar` | Eingabe | `AD.createEmojibar(element, { … })` | `defaults` (Pflicht, Smileys in Standardreihenfolge) · `usage` (Pflicht, Funktion → Zähler der App) · `hidden` (Pflicht, Funktion → entfernte Smileys) · `textview` (`null`, dort fügt ein Tipp ein) · `label` (`'Smileys'`) | `items` | `count(before, after)` · `refresh()` | `select` (`{ symbol }`) · `change` (`{ reason }`) | R-3.5, R-5.4, R-9.2, R-1.13 | 8, 15.12 |
+| `guidedform` | Eingabe | `AD.createGuidedform(form, { pages, active })` | `pages` (Pflicht, Seiten `{ title, hint, elements, when, value }`) · `active` (aus; ein = Seite für Seite, wie das Icon in der Kopfzeile) | `index` (−1 = Übersicht) · `count` | `next()` · `back()` · `show(index)` · `overview()` | `change` (`{ index }`) · `complete` | R-1.8, R-1.12, R-3.3, R-4.5, R-4.6, R-5.3, R-5.5, R-5.10, R-1.13 | 8, 15.10 |
 | `field` | Eingabe | ui.js legt die eine Bean der Seite an (`AD.field`) | `clearButtonMode` (`'whileEditing'`; `'never'` = ohne ⓧ) | `active` (das Feld mit dem Fokus oder `null`) | `setError(fields, element, text)` · `focusFirstInvalid(root)` · `sizeToFit(field)` (so hoch wie der Inhalt) | `clear` · `undo` (`{ field }`) | R-5.2, R-5.3, R-5.5, R-5.6, R-5.11, R-1.13 | 8, 15.11 |
 | `segmentedcontrol` | Eingabe | ui.js legt die eine Bean der Seite an (`AD.segmentedcontrol`) | – | – | `html(buttons, { id, row })` (Kapsel mit den Schaltflächen; `row: true` = Wischzeile ohne Kapsel-Form) · `refresh(root)` (Verlauf und Pfeile für neue Kapseln und Zeilen in `root`, nach dem Aufbau; Rollen, Drehen und Größenänderung stellen beides von selbst neu) | – | R-5.4, R-3.1, R-1.13 | 15.5, 15.12 |
 | `quicklook` | Inhalt | `AD.createQuicklook({ … })` | `item` (Pflicht, Funktion → `{ title, name, html, css }`) · `commands` (Pflicht, dort meldet die Bean ihre Befehle an) · `prefix` (`'output'`, Vorsilbe der Befehle `.preview`, `.html`, `.pdf`, `.share`) · `orientation` (`'portrait'`; `'landscape'` = PDF quer) · `pageWidth` (760 px, Mindestbreite in der Vorschau) · `backup` (`null`; mit der AD-Bean `backup` erinnert die Meldung an ein Backup) | `open` (Vorschau offen) | `preview(source)` · `share(source)` · `print(source)` | `complete` (`{ item, activityType, completed }`) | R-6.2, R-6.3, R-6.4, R-10.8, R-1.13 | 7, 10, 15.18 |

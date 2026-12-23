@@ -3,6 +3,25 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.23.0 – 23.12.2026
+
+AppDesign 5.23.0 · Designrichtlinie allgemein 5.23.0 · Zusammenarbeit allgemein 3.30.0 · Reiselogbuch 3.80.0 (Fassung 5.23.0)
+
+Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja, alle fünf Punkte frei‘). Der Wortlaut dazu liegt zur Freigabe in
+`arbeit/APD-139 0063 Wortlaut.md` und ist noch nicht eingesetzt.
+
+**APD-139 – Geführte Erfassung** (Muster `arbeit/APD-139 0063 Muster geführte Erfassung.html`, Testfall-Liste und Apple-Abgleich `arbeit/APD-139 0061 Entscheidungsvorlage.md`)
+
+- **`v5/ui.js`, `v5/design.css`:** Die neue Bean `guidedform` führt Seite für Seite durch ein vorhandenes Formular im Fenster. Sie zeigt die vorhandenen Felder und kopiert nichts, deshalb gelten ⓧ, Rückgängig,
+  Vorschläge, Smiley-Leisten, Fehlermeldungen und das automatische Speichern unverändert. Die Maske bleibt, wie sie ist.
+- **Ablauf:** Icon ‚Geführt erfassen‘ in der Kopfzeile, je Seite Überschrift, Hilfesatz und Felder, unten ‚Weiter‘ bzw. ‚Überspringen‘. ‚Schritt 1 von 6‘ öffnet die Übersicht, ‚Fertig‘ führt zurück zur Maske. Ab der
+  zweiten Seite steht links ‚Zurück‘ statt x (Apple, HIG ‚Sheets‘).
+- **Abweichungen vom Muster:** ‚Schritt 1 von 6‘ ist eine schwebende Kapsel statt bloßem Text (R-3.2). Das Häkchen bleibt weiß, solange ‚Weiter‘ blau ist (R-3.3, höchstens eine blaue Hauptaktion je Fenster).
+- **Wenig Höhe** (iPhone quer mit Tastatur): Fortschritt und ‚Weiter‘ stehen in einer Zeile.
+- **`presentation`:** Die Frage ‚Änderungen verwerfen‘ zeigt auf die sichtbare Schaltfläche links, also auch auf ‚Zurück‘.
+- **Prüfungen:** APD-139/T-1 bis APD-139/T-6 und APD-139/T-9 im Bean-Katalog in allen vier Lagen, Gegenprobe `katalog:weiterMitFehler`; APD-139/T-7 bis APD-139/T-9 im Reiselogbuch (`ablauf-gefuehrt`).
+- AD-Bean: `guidedform` (neu), `presentation`
+
 ## 5.22.0 – 23.12.2026
 
 AppDesign 5.22.0 · Designrichtlinie allgemein 5.22.0 · Zusammenarbeit allgemein 3.30.0 · Reiselogbuch 3.79.0 (Fassung 5.22.0)

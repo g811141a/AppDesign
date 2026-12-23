@@ -154,7 +154,7 @@ sprechblase: {
 },
 fenster: {
   haekchenGrau: fall('Fenster', 'Häkchen wird nach einer Änderung nicht blau',
-    [["dlg.querySelector('#dlgOk')?.classList.toggle('primary', Boolean(sheetDirty?.()));", "dlg.querySelector('#dlgOk')?.classList.toggle('primary', false);"]],
+    [["dlg.querySelector('#dlgOk')?.classList.toggle('primary', Boolean(sheetDirty?.()) && !dlg.querySelector('.ad-guidedform-on'));", "dlg.querySelector('#dlgOk')?.classList.toggle('primary', false);"]],
     /R-4\.4 Häkchen wird nach einer Änderung nicht blau/),
   // seit 4.67.0 (APD-136, AD-Bean sourcehighlight, Gegenprobe zu S-9 und S-10)
   quelleNichtGetoent: fall('Hervorgehobene Quelle', 'sourceItem tönt die Quelle nicht (ohne on)',
