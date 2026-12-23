@@ -1,6 +1,6 @@
-# Wortlaut zu APD-139 (Geführte Erfassung) – zur Freigabe
+# Wortlaut zu APD-139 (Geführte Erfassung) – freigegeben
 
-Sitzung AppDesign 0063 · 23.12.2026 · **nicht eingesetzt**, Freigabe steht aus. Der Bau ist freigegeben und in 5.23.0 fertig, nichts veröffentlicht.
+Sitzung AppDesign 0063 · 23.12.2026 · **freigegeben und eingesetzt in 5.23.0** (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja, alle zwölf Regeltexte so einsetzen‘). Der Bau ist freigegeben und in 5.23.0 fertig, nichts veröffentlicht.
 
 | Nr. | Stelle | Bisher | Neu |
 |---|---|---|---|
