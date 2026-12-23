@@ -26,6 +26,11 @@
 > Nächster Schritt: drei Fragen an den Nutzer (`0066 P-154-5 Drei kurze Proben.md`). Falls es offen bleibt, Rückfallweg ohne bekannte Ursache: auslösen, auch wenn das Ende fehlt
 > (`pointerdown` kam 36 von 36 an), und den Berühr-Effekt zeitlich begrenzen; prüfbar mit der nachgebildeten Messung.
 
+> **Nachtrag 5, 23.12.2026: drei Proben in der echten App ohne Fehler (Nutzer):** nach Neustart ⓧ bei Gesamtausgaben und im Titel, dazu in Safari. Der Fehler braucht also einen Zustand, der erst im
+> Lauf der Benutzung entsteht; was ihn auslöst, ist unbekannt. Daten, Service Worker und Manifest allein sind es nicht. Vorschlag jetzt: `0066 Bau-Frage 5.19.2.md`, erprobter Entwurf
+> `0066 P-154-5 Entwurf Behebung.py` und `… Entwurf Pruefung.mjs` (bildet die Messung nach; 5.19.1 rot). Beim Entwurf gefunden und berichtigt: Doppelwirkung bei 1000 ms Drücken,
+> danach verschluckter Mausklick – beides als Testfall T-5 bzw. T-7 behalten.
+
 ## Gemessen (iPad quer, Nutzer 23.12.2026, 3.76.1 / 5.19.1)
 
 - Feld Gesamtausgaben, 22 Berührungen von ⓧ und Pfeil: bei **keiner** kommt das Loslassen an (weder `pointerup` noch `pointercancel`).
