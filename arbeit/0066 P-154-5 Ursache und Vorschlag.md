@@ -7,6 +7,12 @@
 > Test 1 wie 5.19.1, Test 2 Klick, Test 3 `pointerup`, Test 4 schon beim Aufsetzen (`pointerdown`, kam bei allen 22 Berührungen an). Eigener Speicher nur in der Seite, kein
 > Service Worker. In Chromium (iPad, iPhone) und WebKit wirken alle vier.
 
+> **Nachtrag 2, 23.12.2026: Testfassung 1 (echte App, iPad quer, Home-Bildschirm) zeigt den Fehler auch nicht:** Test 1 19 von 19, Test 2 bis 4 je 4 von 4, alle mit
+> `pointerup`. Ursache weiter offen. Beide Testseiten hatten zusätzliche Hörer an ⓧ und Fenster (Mitschrift, Varianten), das kann den Fehler verdecken; dazu waren die
+> Beispielreisen kurz. Testfassung 2 (`0066 P-154-5 Testfassung 2 bauen.py`): Seite A ist `ui.js` 5.19.1 unverändert, 80 Tage, 25 Reisen; B Klick, C `pointerup`, D `pointerdown`, je
+> eigene Seite, ohne Mitschrift. In Chromium (iPad, iPhone) und WebKit wirken alle. Zeigt auch A den Fehler nicht, liegt es an Daten, Einstellungen oder Zustand der echten App.
+> Der Nutzer nimmt den Fehler in der echten App als Video auf (nicht ins Repo).
+
 ## Gemessen (iPad quer, Nutzer 23.12.2026, 3.76.1 / 5.19.1)
 
 - Feld Gesamtausgaben, 22 Berührungen von ⓧ und Pfeil: bei **keiner** kommt das Loslassen an (weder `pointerup` noch `pointercancel`).
