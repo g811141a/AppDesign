@@ -777,14 +777,14 @@ function createDecimal(element, { maximumFractionDigits = 2, maximumIntegerDigit
     // ‚12.000,00‘, ist ‚12.‘ gleich, aber neu (seit 5.19.1, P-148/1). Fehlt beides (Löschen, Undo-Taste): davor und hinter dem Cursor steht der alte Text
     const now = input.value, caret = input.selectionStart ?? now.length, s = selected;
     selected = null;
-    let after = now.slice(caret), inserted, from = 0;
+    let after = now.slice(caret), inserted, from = 0, known = true;
     if (s && s.text === last && now.length >= s.start + last.length - s.end && now.startsWith(last.slice(0, s.start)) && now.endsWith(last.slice(s.end))) {
       from = s.start; after = last.slice(s.end);
     } else {
       if (!last.endsWith(after)) after = '';
       const to = now.length - after.length, start = data ? to - data.length : -1;
       if (start >= 0 && now.slice(start, to) === data && last.startsWith(now.slice(0, start)) && start <= last.length - after.length) from = start;
-      else { const room = Math.min(last.length - after.length, to); while (from < room && last[from] === now[from]) from++; }
+      else { known = false; const room = Math.min(last.length - after.length, to); while (from < room && last[from] === now[from]) from++; }
     }
     inserted = now.slice(from, now.length - after.length);
     let before = strip(last.slice(0, from)), rest = strip(after);
@@ -799,9 +799,12 @@ function createDecimal(element, { maximumFractionDigits = 2, maximumIntegerDigit
     const max = Math.max(maximumIntegerDigits, inserted ? digits(last) : 0);
     let parts;
     if (inserted.length > 1 || inserted && inputType === 'insertFromPaste') {
-      const read = normalize(inserted);   // für sich gelesen, nicht mit dem Text daneben: sonst würde ‚1.25‘ vor einer ‚0‘ zu 1.250 (seit 5.19.1)
-      if (read === null) return reject();
-      parts = /[.,]/.test(inserted) && /,/.test(before + rest) ? null : split(before + read + rest, max);
+      // für sich gelesen, nicht mit dem Text daneben: sonst würde ‚1.25‘ vor einer ‚0‘ zu 1.250 (seit 5.19.1); ist die Stelle nur geraten (die Seite setzt value und
+      // meldet input), zusammen mit dem Text daneben: aus ‚15.234,00‘ wird ‚1.234,00‘, geraten neu ist nur ‚.234,00‘
+      const conflict = /[.,]/.test(inserted) && /,/.test(before + rest), read = normalize(known ? inserted : before + inserted + rest);
+      if (read === null || conflict && !known) return reject();
+      parts = conflict ? null : split(known ? before + read + rest : read, max);
+      if (!parts && !known) return reject();
       // passt der Betrag nicht zu dem, was dasteht, ersetzt er ihn ganz (seit 5.19.1, Nutzer 23.12.2026, P-148/1)
       if (!parts) { before = rest = ''; parts = split(read, maximumIntegerDigits); }
     } else {

@@ -780,6 +780,12 @@ async function decimalAusprobieren(t, p, { nurCursor = false, nurErsetzen = fals
         t.ist(`APD-149/S-102 decimal: ${name(sel)} ‚${text.slice(0, from)}[${text.slice(from, to)}]${text.slice(to)}‘, eingesetzt ‚${insert}‘`, (await read(sel)).slice(0, 2), [soll, value], R);
       }
     });
+    // die Seite setzt value und meldet input, ohne Auswahl und Text: der Betrag steht wie gesetzt da
+    for (const [vor, text, value] of [['15.234,00', '1.234,00', 1234], ['12.000,00', '12,50', 12.5], ['', '1.250,00', 1250]]) {
+      await focus(M, null); if (vor) await p.keyboard.insertText(vor);
+      await p.evaluate(([s, t]) => { const f = document.querySelector(s); f.value = t; f.dispatchEvent(new Event('input', { bubbles: true })); }, [M, text]);
+      t.ist(`APD-149/S-102 decimal: value ‚${text}‘ statt ‚${vor}‘ gesetzt und gemeldet`, (await read(M)).slice(0, 2), [text, value], R);
+    }
     await focus(M, null);
     const r = await p.evaluate(sel => {
       const f = document.querySelector(sel), d = document.querySelector('#bkProbe').__decimal[sel.slice(1)], plain = x => x.replace(/\./g, ''), number = x => { const [i, k] = x.split(','); return x === '' ? null : Number(`${i || 0}.${k || 0}`); };
