@@ -4,7 +4,7 @@
 
 ## Zwischenstand
 
-- Alle Punkte sind gebaut, der Code ist durchgesehen. Meine 19 Einsetz-Fälle zum Preisfeld ergeben in WebKit alle 12,50 (5.19.0: 10 davon falsch).
+- Alle Punkte sind gebaut, der Code ist durchgesehen. Meine 19 Einsetz-Fälle zum Preisfeld ergeben in WebKit alle 12,50 (5.19.0: 11 davon falsch).
 - Die betroffenen Prüfungen laufen noch bei 0062. Danach kommt der volle Prüflauf, dann die Frage nach dem Veröffentlichen.
 
 ## 1. R-5.1, Einsetzen ersetzt
