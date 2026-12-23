@@ -2601,11 +2601,12 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
       const rd = new Map(), inList = new Set(out.map(e => e.id));
       for (const x of [...(local[recentlyDeleted] || []), ...(remote[recentlyDeleted] || [])]) if (x?.id && (!rd.has(x.id) || rd.get(x.id).at < x.at)) rd.set(x.id, x);
       // Fall 25: Gelöschtes enthält je Feld das Neuere aus allen Fassungen beider Geräte (Liste und ‚Zuletzt gelöscht‘) – sonst fehlte nach ‚Wiederherstellen‘,
-      // was das andere Gerät vorher eingetragen hatte. Hat ein Gerät ohne ‚Zuletzt gelöscht‘ gelöscht, entsteht der Eintrag hier, solange die Frist läuft.
+      // was das andere Gerät vorher eingetragen hatte. Hat drüben eine Version ohne ‚Zuletzt gelöscht‘ gelöscht, was hier noch in
+      // der Liste stand, kommt es hier dorthin, solange die Frist läuft.
       for (const [id, gone] of del) {
         if (inList.has(id) || gone.purged) continue;
         const versions = [rd.get(id)?.item, ...[local, remote].flatMap(d => [inTrash(d, id), d[list].find(e => e.id === id)])].filter(Boolean);
-        if (!versions.length || !rd.has(id) && recentlyDeletedLeft(gone.at, recentlyDeletedDays.get(recentlyDeleted)) <= 0) continue;
+        if (!versions.length || !rd.has(id) && (!L.has(id) || recentlyDeletedLeft(gone.at, recentlyDeletedDays.get(recentlyDeleted)) <= 0)) continue;
         rd.set(id, { id, at: gone.at, on: gone.on, ...rd.get(id), item: versions.slice(1).reduce((a, b) => mergeEntries(a, b).e, structuredClone(versions[0])) });
       }
       result[recentlyDeleted] = [...rd.values()].filter(x => !inList.has(x.id) && del.has(x.id) && !del.get(x.id).purged).map(x => structuredClone(x));
