@@ -461,15 +461,28 @@ function createField(root, { clearButtonMode = 'whileEditing' } = {}) {
   // Antippen: den Fokus nicht abgeben (Tastatur bleibt), leeren bzw. zurückholen (APD-124, ohne Sprechblase), die App benachrichtigen
   fxBtn.addEventListener('pointerdown', e => { fxTippt = true; e.preventDefault(); });
   fxBtn.addEventListener('mousedown', e => e.preventDefault());
-  fxBtn.addEventListener('click', e => {
-    e.preventDefault(); fxTippt = false;
+  const fxTun = () => {
+    fxTippt = false;
     const f = fxFeld; if (!f) return;
     const zurueck = fxArt === 'undo' && fxRueck?.feld === f;
     if (zurueck) fxZurueck(f, fxRueck.text);
     else fxLeeren(f);
     fxZeigen();
     if (zurueck) melde('undo', { field: f }); else if (f.value === '') melde('clear', { field: f });
-  });
+  };
+  // Seit 5.19.0 (APD-124, Usertest P-147/6): mit dem Finger wirkt schon das Loslassen, nicht erst der Klick. Das ⓧ liegt über dem aktiven Textfeld – iOS kann
+  // das Tippen als Text-Geste nehmen (Bearbeiten-Menü, kein Klick), das verhindert nur touchstart, nicht pointerdown; und rollt beim Drücken etwas (die
+  // Tastatur geht auf), verwirft die AD-Bean highlight den Klick. Über allowableMovement (10 px) gewandert: nichts. Maus, Taste und VoiceOver: click.
+  let fxFinger = null;
+  fxBtn.addEventListener('touchstart', e => { fxFinger = null; if (e.touches.length !== 1) return; e.preventDefault(); fxFinger = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: false });
+  fxBtn.addEventListener('touchcancel', () => { fxFinger = null; });
+  fxBtn.addEventListener('touchend', e => {
+    const s = fxFinger, z = e.changedTouches[0]; fxFinger = null;
+    if (!s) return;
+    e.preventDefault();
+    if (Math.hypot(z.clientX - s.x, z.clientY - s.y) <= 10) fxTun();
+  }, { passive: false });
+  fxBtn.addEventListener('click', e => { e.preventDefault(); fxTun(); });
   root.addEventListener('focusin', fxZeigen);
   // APD-124/E-3: die erste Eingabe nach dem Leeren lässt das Rückgängig verfallen (danach wieder das ⓧ, ohne Text keine Schaltfläche)
   root.addEventListener('input', e => { if (fxRueck && e.target === fxRueck.feld && e.target.value !== '') fxRueck = null; queueMicrotask(fxZeigen); });
@@ -3754,14 +3767,21 @@ function createSplitview({ primary, secondary, hasDetail = () => true, scrollanc
   navKlassen();
   // Drehen, Fenstergröße, Textgröße: neu aufbauen, wenn sich Aufbau, Textgröße über AX1 oder die Grenze von 700 px (R-6.6) ändert, sonst nur messen.
   // Der Hörer läuft nach denen von ui.js (oberster Eintrag gemerkt, R-8.1); die Liste bleibt stehen (hold der AD-Bean scrollanchor)
-  window.addEventListener('resize', () => {
+  const check = () => {
     // R-8.1: ist ein Menü oder eine Abfrage aus der Seitenleiste offen, bleibt sie in jedem Fall sichtbar
     if (document.querySelector('#side .on') && document.querySelector('.menu, .pop')) open = true;
     const phone = isPhone(), changed = phone !== layout.phone;
     if (!changed && large() === layout.large && (phone || compactWidth(app) === layout.compact)) return measure();
     if (changed) emit('collapse', { isCollapsed: phone });
     if (scrollanchor) scrollanchor.hold(() => bean.render()); else bean.render();
-  });
+  };
+  window.addEventListener('resize', check);
+  // Safari gibt festen Elementen beim Drehen am iPad ihre neue Größe erst nach resize (RLB-130) – im resize zählt dann noch die alte Breite des Inhalts, und
+  // nichts wurde neu aufgebaut. Darum noch einmal, sobald der Inhalt seine neue Breite hat, solange gedreht wird; nicht während die Seitenleiste fährt,
+  // sie baut am Ende selbst neu auf (seit 5.19.0, P-147/7)
+  // erst nach dem resize der neuen Größe, nie in der Lücke davor (APD-133)
+  const late = () => { if (performance.now() < keepTurnEnd && !keepTurnedFrom(keepMeldW, keepMeldH) && !navZug && !navLauf) check(); };
+  if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(late)).observe(app);   // im nächsten Bild: check ändert selbst die Breite
   return bean;
 }
 let splitview = null;   // das Exemplar der Seite (AD.splitview)
