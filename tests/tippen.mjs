@@ -11,6 +11,7 @@
 import { KLICK_NACH } from './safari.mjs';
 
 export const TIPP_MS = 130, TIPP_LANG_AB = 450, MESS_MS = 250;
+const WEG = 'nicht mehr in der Seite';
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const sitzungen = new WeakMap();
 const echtMoeglich = p => p.context().browser()?.browserType().name() === 'chromium';
@@ -27,7 +28,7 @@ const bereit = async (el, timeout) => {
     const a = el.getBoundingClientRect(); await bild(); await bild(); const r = el.getBoundingClientRect();
     const k = [...el.getClientRects()].find(r => r.width && r.height), an = !k ? null : document.elementFromPoint((Math.max(0, k.left) + Math.min(innerWidth, k.right)) / 2, (Math.max(0, k.top) + Math.min(innerHeight, k.bottom)) / 2);
     const label = an?.closest?.('label')?.control;
-    if (!el.isConnected) return 'nicht mehr in der Seite';
+    if (!el.isConnected) return 'nicht mehr in der Seite';   // WEG
     if (!k || getComputedStyle(el).visibility !== 'visible') grund = 'nicht zu sehen';
     else if (el.disabled) grund = 'gesperrt';
     else if (Math.abs(a.left - r.left) + Math.abs(a.top - r.top) + Math.abs(a.width - r.width) > 0.5) grund = 'bewegt sich';
@@ -70,9 +71,13 @@ export async function tippe(p, ziel, { ms = TIPP_MS, ende = true, nachgebildet =
   let z = ziel;
   if (typeof ziel === 'string' || ziel?.tap) {
     const l = typeof ziel === 'string' ? p.locator(ziel).first() : ziel;
-    await l.scrollIntoViewIfNeeded({ timeout }); const grund = await l.evaluate(bereit, timeout, { timeout });
-    if (grund) throw new Error(`tippe: ${typeof ziel === 'string' ? ziel : l} ${grund}`);
-    z = await l.evaluate(punkt);
+    // wird die Stelle währenddessen neu aufgebaut, zählt wie bei tap() die neue
+    for (const bis = performance.now() + timeout; ; await wait(50)) {
+      const rest = Math.max(1, bis - performance.now()); let grund;
+      try { await l.scrollIntoViewIfNeeded({ timeout: rest }); grund = await l.evaluate(bereit, rest, { timeout: rest + 1000 }); if (!grund) { z = await l.evaluate(punkt); break; } }
+      catch (e) { if (performance.now() > bis || !/not attached|detached/.test(e.message)) throw e; continue; }
+      if (performance.now() > bis || grund !== WEG) throw new Error(`tippe: ${typeof ziel === 'string' ? ziel : l} ${grund}`);
+    }
   } else await p.evaluate(({ x, y }) => { window.__tippZiel = document.elementFromPoint(x, y); }, z);
   const vor = await p.evaluate(mitteZiel), arg = { x: z.x, y: z.y, vor };
   if (ende && !nachgebildet && echtMoeglich(p)) {
