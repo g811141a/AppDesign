@@ -1,15 +1,15 @@
 # Übergabe an die nächste Sitzung
 
-**Stand 23.12.2026** · geschrieben in ‚AppDesign 0065‘ für ‚AppDesign 0066 – 5.19.1 prüfen und veröffentlichen‘. Gilt nur auf dem Zweig `vorarbeit-prio1`, auf `main` steht eine andere.
-Sitzungskette: 0065 Tiefe 7 von 8, 0066 ist die letzte, die von selbst starten kann. Danach muss der Nutzer einen neuen Chat mit dem Starttext öffnen (im Lagebild sagen).
+**Stand 23.12.2026** · geschrieben in ‚AppDesign 0066‘ für ‚AppDesign 0067 – 5.20.0 prüfen und veröffentlichen‘. Gilt nur auf dem Zweig `vorarbeit-prio1`, auf `main` steht eine andere.
+Sitzungskette: 0066 war die letzte, die von selbst starten konnte (Tiefe 8 von 8). 0067 öffnet der Nutzer selbst mit dem Starttext unten; `send_later` und `create_session` sind in 0066 gesperrt.
 
 ## 1. Lagebild
 
-`main`: AppDesign 5.19.0 (938a14a), Reiselogbuch 3.76.0 (8c5038a), Pages success.
+`main`: AppDesign 5.19.1 (0545877), Reiselogbuch 3.76.1 (b2aa038), Pages beide success (23.12.2026, freigegeben vom Nutzer in 0066 im Fenster).
 
 | Version | Zweige | Stand | Usertest |
 |---|---|---|---|
-| 5.19.1 / 3.76.1 | `vorbereitung-5.19.1` 519b02e, `vorbereitung-3.76.1` 5f7dcae | voller Lauf grün 23.12. 13:45 UTC (216 von 216), 0063 informiert; wartet auf das Ja des Nutzers (`arbeit/0066 Frage 5.19.1 veroeffentlichen.md`), dann `los --app reiselogbuch` im selben Ordnerpaar | P-154 |
+| 5.19.1 / 3.76.1 | `main` | **veröffentlicht 23.12.2026**, voll grün (216 von 216); Bericht `arbeit/0066 Bericht 5.19.1.md`, Rückmeldung zu P-154 steht aus | P-154 |
 | 5.20.0 / 3.77.0 | `vorbereitung-5.20.0` 9759e47, `vorbereitung-3.77.0` ee714c3, Import `vorbereitung-bus` 25d1a23 (1.5.0) | enthält 5.19.1 (519b02e), voller Lauf offen | P-149 |
 | 5.21.0 / 3.78.0 | `bau-0063-nacht` 5d6fedb / 4e53961 | enthält 5.19.1 (519b02e), voller Lauf offen | P-150 |
 | 5.22.0 / 3.79.0 und 5.23.0 / 3.80.0 | 1bb3d6a / 1b339c2 und 30e1a57 / 90c1527 (in `bau-0063-field`) | enthalten 5.19.1 (519b02e), voller Lauf offen; laut 0063 nur zusammen veröffentlichen | P-151, P-152 |
@@ -34,11 +34,11 @@ Sitzungen: 0062 = session_01HyGMKQpwQuL3LdXsgfJQAD, 0063 = session_01HyGMKQENJHe
 
 ## 4. Auftrag
 
-1. Endstand von 0062 abwarten (sie meldet beide Commits als fertig, vorher keinen vollen Lauf). Unterschied zu aa78c82 / 5f7dcae ansehen.
-2. Endstand 0063 nennen, 0063 übernimmt ihn in alle späteren Stände.
-3. Voller Lauf von 5.19.1 / 3.76.1, dann den Nutzer fragen, `los`, Bericht und Testfälle P-154 als Datei. Im Bericht nennen: die sieben Teile, die nie mitliefen.
-4. Nach 5.19.1 den Nutzer fragen: Hinweis in der App, wenn eine neue Version bereitliegt, ins Backlog und mit welcher Priorität? Heute bleibt die alte Version ohne Hinweis stehen, bis die App neu startet.
-5. Danach 5.20.0 mit Import, dann der Reihe nach weiter. Vor 5.21.0 die geänderte Prüfung `ablauf-abspielen` (APD-169/T-7) selbst ansehen, dem Nutzer zugesagt.
+1. Rückmeldung zu P-154 (kommt sie noch in 0066, steht sie hier). Nicht ok: zuerst beheben.
+2. Frage in 0066 gestellt: Hinweis in der App, wenn eine neue Version bereitliegt, ins Backlog (Empfehlung Priorität 2)? Antwort steht hier, sobald sie da ist.
+3. 5.20.0 / 3.77.0 mit Import 1.5.0: `origin/main` in die Zweige zusammenführen, Unterschied ansehen, Backlog nachziehen (P-147, P-148 geprüft, Rückmeldungen in `arbeit/0061 P-147 Rueckmeldung.md` und `arbeit/0061 P-148 Rueckmeldung.md`), ‚Fachlich direkt‘ eintragen (Abschnitt 2), dann voller Lauf. Der Nutzer hat 5.20.0 am 22.12. freigegeben, aber erst nach grünem Lauf und nach P-154.
+4. Danach der Reihe nach weiter; 5.21.0 bis 5.24.0 sind nicht freigegeben. Vor 5.21.0 die geänderte Prüfung `ablauf-abspielen` (APD-169/T-7) selbst ansehen, dem Nutzer zugesagt.
+5. Vorschlag für das Backlog: weitere Prüfungen tippen kürzer als 80 ms (`tests/ablauf.mjs` checkClear B-12/B-13 und Treffer ↑, `tests/presentation.mjs`, Reiselogbuch `tests/ablauf-feld-rollen.mjs`; Fund 0062).
 6. Am Ende 0060 als Elternsitzung von 0061 informieren: session_01HyGMKQxz78LqxdLxZYSHDw.
 
 ## 5. Gemessen und gelernt
@@ -52,12 +52,13 @@ Sitzungen: 0062 = session_01HyGMKQpwQuL3LdXsgfJQAD, 0063 = session_01HyGMKQENJHe
 - Das Repo ist öffentlich: Gerätefotos, Videos, private Reisen und Angaben zur Person nicht hochladen.
 
 - **Fensterkopf am iPhone quer (Fund 0063):** ‚Automatisch gespeichert um …‘ macht ihn 11,6 px höher und schiebt den Inhalt nach unten, gegen R-2.4, älter als 5.19.1. 0063 fragt den Nutzer, geplant für 5.24.0.
+- Hintergrundbefehle enden nach 2 h, ein voller Lauf dauert länger: danach `node tests/alle.mjs --gruen-uebernehmen` erneut starten, grüne Ergebnisse bleiben.
 - Jede Änderung in `fassung/X/` macht alle übernommenen grünen Ergebnisse ungültig (`baseSum` in `tests/lauf.mjs`). Prüfungen darum vor dem vollen Lauf fertigstellen.
 
 ## 6. Starttext
 
 ```
-AppDesign 0066 – 5.19.1 prüfen und veröffentlichen
+AppDesign 0067 – 5.20.0 prüfen und veröffentlichen
 
-Du übernimmst die Hauptsitzung von 0065. Arbeite im Repo g811141a/AppDesign, Zweig vorarbeit-prio1, und lies dort zuerst UEBERGABE.md (auf main steht eine andere), dann die ganze Zusammenarbeit allgemein und die Überschriften der Designrichtlinie. Hole ReiseLogBuch nach CLAUDE.md mit add_repo dazu, ReiseLogBuch-Import erst, wenn 5.20.0 ansteht. Auftrag: UEBERGABE Abschnitt 4. 0062 und 0063 wissen, dass ihre Meldungen an dich gehen, sobald du dich bei ihnen meldest: tu das zuerst mit send_message. Was der Nutzer freigegeben hat und was nicht, steht in Abschnitt 2; 5.19.1 vor dem Veröffentlichen fragen. Prioritäten des Nutzers: 1. Qualität, 2. Token, 3. Zeit. Antworten deutsch, per du, kurz.
+Du übernimmst die Hauptsitzung von 0066. Arbeite im Repo g811141a/AppDesign, Zweig vorarbeit-prio1, und lies dort zuerst UEBERGABE.md (auf main steht eine andere), dann die ganze Zusammenarbeit allgemein und die Überschriften der Designrichtlinie. Hole ReiseLogBuch und ReiseLogBuch-Import nach CLAUDE.md mit add_repo dazu. Auftrag: UEBERGABE Abschnitt 4. Melde dich zuerst mit send_message bei 0063 (session_01HyGMKQENJHeSLzTQDFLeSR). Was ich freigegeben habe und was nicht, steht in Abschnitt 2. Meine Prioritäten: 1. Qualität, 2. Token, 3. Zeit. Antworten deutsch, per du, kurz.
 ```
