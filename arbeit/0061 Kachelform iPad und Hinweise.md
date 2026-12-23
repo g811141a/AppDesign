@@ -38,3 +38,26 @@ Damit bleiben Vorschau, HTML und PDF Tabellen (R-6.2). Rückfrage gestellt: Gilt
 > in aktiven, gelöschten und gesperrten reiselogbüchern sollen die tage in Kacheln angezeigt werden und beim teilen (vorschau, html, pdf) als tabelle. Was hast du nun verstanden bzw. Vor?
 
 Also Kacheln in allen drei Zuständen, Tabelle nur beim Teilen.
+
+## Freigabe zum Bau (Nutzer 23.12.2026, Sitzung 0061, im Chat)
+
+> Es soll ein code für alle geräte und formate sein. Geht das?
+
+> Ok, das passt. Auch der andere inhalt eines reiselogbuches, z.b. fazit, gesamtausgaben, quartierliste, statistik, reiseteilnehmer usw. Soll mit einem code generiert werden und auf allen geräten gleich aussehen. Geht das auch?
+
+**Frei ist der Bau, nicht das Veröffentlichen.** Regeltexte vorher vorlegen (0 Nr. 29), Bilder vor dem Veröffentlichen zeigen.
+
+## Bauauftrag (5.24.0 / 3.81.0, Usertest P-153, nach 5.23.0 / 3.80.0)
+
+1. **Ein Aufbau** für den ganzen Inhalt eines Reiselogbuchs: `renderContent`, `renderPhone`, `renderLocked` und `renderDeleted` gehen in eine Funktion auf. Kein Zweig nach Gerät oder Breite im Inhalt; nur der Rahmen
+   (Seitenleiste, Zurück) kommt aus `splitview` und `navigationbar`. Zustand (aktiv, gesperrt, gelöscht) bestimmt nur Hinweis, Befehle in der Leiste und ob sich etwas bearbeiten lässt.
+2. **Tage** immer als Kacheln (`dayBoxesHtml`), eine Spalte. Die Tagestabelle in der App, der Wechsel bei 700 px und der zweite Versuch in `renderContent` entfallen samt CSS.
+3. **Übriger Inhalt** gleich auf allen Geräten: Reiseteilnehmer, Reisezeitraum, Reisemittel, Fortschritt, Fazit, Gesamtausgaben, Quartierliste, Statistik. Heute verschieden: Kopfdaten am iPhone untereinander, am iPad
+   nebeneinander (`html.phone .meta.trip`); Reisemittel am iPhone als wischbare Zeile (`segmentedcontrol`), am iPad umbrechend; Fazit-Kasten am iPhone in ganzer Breite; Quartierliste am iPad als Tabelle.
+   Ausgangspunkt ist die Form vom iPhone; wo sie am iPad schlecht aussieht, beide Fassungen als Bild vorlegen.
+4. **Gesperrt und gelöscht:** dieselben Kacheln, nur zum Lesen (kein Öffnen des Tags, Fazit und Gesamtausgaben nicht bearbeitbar), darüber der Hinweis `notice` wie in 3.76.0. Gesperrt bekommt dasselbe Teilen-Menü wie aktiv
+   (Vorschau, HTML, PDF) statt ‚PDF‘ und Teilen; gelöscht bleibt ohne Teilen. `.lockpage`, `.lockcap` und die 960 px entfallen.
+5. **Teilen unverändert:** `outputBody` und die Tabelle in Vorschau, HTML und PDF; Ausgabe vorher und nachher Byte für Byte vergleichen.
+6. **Prüfungen,** vorher rot: gleicher Aufbau des Inhalts (iPhone, iPad hoch und quer, mit und ohne Leiste, alle drei Zustände, normale und große Schrift); keine Tabelle im Inhalt; oben bleibt nach dem Drehen derselbe Tag;
+   gesperrt und gelöscht nicht bearbeitbar; Links gehen; Suche, Sprungkapsel und Position beim Öffnen.
+7. **Regeln (nur Entwurf):** R-6.1, R-6.5, R-6.6, R-1.10, R-7.10, Abschnitt 15.13, Designrichtlinie Reiselogbuch, RLB-125/J-7 und RLB-126/J-3.
