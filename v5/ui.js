@@ -2541,26 +2541,31 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
     const del = new Map();
     for (const x of [...(local.deleted || []), ...(remote.deleted || [])]) if (!del.has(x.id) || del.get(x.id).at < x.at || (del.get(x.id).at === x.at && x.purged)) del.set(x.id, x);
     const L = new Map(local[list].map(e => [e.id, e])), R = new Map(remote[list].map(e => [e.id, e]));
+    // ein Eintrag aus zwei Fassungen: je Feld gilt das Neuere (R-9.3)
+    const mergeItem = (l, r) => {
+      const meta = mergeFields(metaObj(l), metaObj(r), k => metaTime(l, k), k => metaTime(r, k));
+      const e = { id: l.id, ...meta.out, metaAt: meta.at, [sub]: {}, [subAt]: {} };
+      const rows = [], newerRows = [];
+      if (meta.taken.length + meta.cleared.length) rows.push(row(null, [...meta.taken, ...meta.cleared], r));
+      if (meta.kept.length) newerRows.push(row(null, meta.kept, l));
+      for (const key of [...new Set([...Object.keys(l[sub] || {}), ...Object.keys(r[sub] || {}), ...Object.keys(l[subAt] || {}), ...Object.keys(r[subAt] || {})])].sort()) {
+        const d = mergeFields(l[sub]?.[key], r[sub]?.[key], k => subTime(l, key, k), k => subTime(r, key, k));
+        if (Object.keys(d.out).length) e[sub][key] = d.out;
+        if (Object.keys(d.at).length) e[subAt][key] = d.at;
+        if (d.fromR) rows.push(row(key, [...d.taken, ...d.cleared], r));
+        if (d.kept.length) newerRows.push(row(key, d.kept, l));
+      }
+      const subs = rows.filter(x => x.key !== null).length;
+      const newer = (r.changedAt || 0) > (l.changedAt || 0) ? r : l;
+      e.changedAt = newer.changedAt; e.changedOn = newer.changedOn;
+      for (const k of maxFields) e[k] = Math.max(l[k] || 0, r[k] || 0);
+      return { e, rows, newerRows, subs };
+    };
     const out = [];
     for (const id of new Set([...L.keys(), ...R.keys()])) {
       const l = L.get(id), r = R.get(id), gone = del.get(id);
       if (l && r) {
-        const meta = mergeFields(metaObj(l), metaObj(r), k => metaTime(l, k), k => metaTime(r, k));
-        const e = { id, ...meta.out, metaAt: meta.at, [sub]: {}, [subAt]: {} };
-        const rows = [], newerRows = [];
-        if (meta.taken.length + meta.cleared.length) rows.push(row(null, [...meta.taken, ...meta.cleared], r));
-        if (meta.kept.length) newerRows.push(row(null, meta.kept, l));
-        for (const key of [...new Set([...Object.keys(l[sub] || {}), ...Object.keys(r[sub] || {}), ...Object.keys(l[subAt] || {}), ...Object.keys(r[subAt] || {})])].sort()) {
-          const d = mergeFields(l[sub]?.[key], r[sub]?.[key], k => subTime(l, key, k), k => subTime(r, key, k));
-          if (Object.keys(d.out).length) e[sub][key] = d.out;
-          if (Object.keys(d.at).length) e[subAt][key] = d.at;
-          if (d.fromR) rows.push(row(key, [...d.taken, ...d.cleared], r));
-          if (d.kept.length) newerRows.push(row(key, d.kept, l));
-        }
-        const subs = rows.filter(x => x.key !== null).length;
-        const newer = (r.changedAt || 0) > (l.changedAt || 0) ? r : l;
-        e.changedAt = newer.changedAt; e.changedOn = newer.changedOn;
-        for (const k of maxFields) e[k] = Math.max(l[k] || 0, r[k] || 0);
+        const { e, rows, newerRows, subs } = mergeItem(l, r);
         out.push(e);
         if (rows.length) stats.updated.push({ title: e.title, subs, rows }); else stats.same++;
         if (newerRows.length) stats.newer.push({ title: e.title, rows: newerRows });
@@ -2584,7 +2589,11 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
     if (recentlyDeleted) {
       const rd = new Map(), inList = new Set(out.map(e => e.id));
       for (const x of [...(local[recentlyDeleted] || []), ...(remote[recentlyDeleted] || [])]) if (x?.id && (!rd.has(x.id) || rd.get(x.id).at < x.at)) rd.set(x.id, x);
-      result[recentlyDeleted] = [...rd.values()].filter(x => !inList.has(x.id) && del.has(x.id) && !del.get(x.id).purged).map(x => structuredClone(x));
+      // der ganze Inhalt (R-7.10): dazu, was das andere Gerät noch in der Liste oder in ‚Zuletzt gelöscht‘ hat, je Feld das Neuere – sonst fehlte nach dem Wiederherstellen,
+      // was dort vor dem Löschen geschrieben, aber noch nicht abgeglichen war (Fund 0069/F-6)
+      const versions = x => [...[local, remote].map(d => (d[recentlyDeleted] || []).find(y => y?.id === x.id)?.item), L.get(x.id), R.get(x.id)].filter(i => i && typeof i === 'object' && i !== x.item);
+      result[recentlyDeleted] = [...rd.values()].filter(x => !inList.has(x.id) && del.has(x.id) && !del.get(x.id).purged)
+        .map(x => structuredClone({ ...x, item: versions(x).reduce((a, b) => mergeItem(a, b).e, x.item) }));
       // APD-152: hier gelöscht und noch in ‚Zuletzt gelöscht‘ – Restzeit für den Hinweis (left > 0: ‚Wiederherstellen‘ statt ‚Ersetzen‘)
       const kept = new Map(result[recentlyDeleted].map(x => [x.id, x]));
       for (const k of stats.keptDeleted) if (kept.has(k.id)) k.left = recentlyDeletedLeft(kept.get(k.id).at, recentlyDeletedDays.get(recentlyDeleted));
