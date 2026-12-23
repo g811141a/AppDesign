@@ -10,9 +10,9 @@
 |---|---|---|---|
 | 5.19.2 / 3.76.2 | `main` | **veröffentlicht 23.12.2026**, voll grün (218 von 218); Bericht `arbeit/0067 Bericht 5.19.2.md` | **P-155, Rückmeldung offen** |
 | 5.20.0 / 3.77.0 | `vorbereitung-5.20.0`, `vorbereitung-3.77.0`, Import `vorbereitung-bus` 25d1a23 (1.5.0) | enthält 5.19.2, Zusammenarbeit 3.31.0 und Designrichtlinie 13 ‚Loslassen nicht gemeldet‘; Backlog P-147, P-148, APD-194 nachgezogen; voller Lauf in 0067 gestartet | P-149 |
-| 5.21.0 / 3.78.0 | `bau-0063-nacht` 5d6fedb / 4e53961 | enthält 5.19.1, 5.19.2 fehlt, voller Lauf offen | P-150 |
-| 5.22.0 / 3.79.0 und 5.23.0 / 3.80.0 | 1bb3d6a / 1b339c2 und 30e1a57 / 90c1527 (in `bau-0063-field`) | enthalten 5.19.1, 5.19.2 fehlt, voller Lauf offen; laut 0063 nur zusammen veröffentlichen | P-151, P-152 |
-| 5.24.0 / 3.81.0 | `bau-0063-field` c000d31 / ea48b6e | fertig gebaut, 5.19.2 fehlt, voller Lauf offen, Veröffentlichen nicht freigegeben | P-153 |
+| 5.21.0 / 3.78.0 | `bau-0063-nacht` ef60612 / d2a75e9 | enthält 5.19.2 (laut 0063), voller Lauf offen | P-150 |
+| 5.22.0 / 3.79.0 und 5.23.0 / 3.80.0 | 3f76370 / bccf517 und 0edf375 / 6d16592 (in `bau-0063-field`) | enthalten 5.19.2 (laut 0063), voller Lauf offen; laut 0063 nur zusammen veröffentlichen | P-151, P-152 |
+| 5.24.0 / 3.81.0 | `bau-0063-field` fc3d2e4 / 247c07e | fertig gebaut, enthält 5.19.2 (laut 0063), voller Lauf offen, Veröffentlichen nicht freigegeben | P-153 |
 
 Sitzungen: 0062 = session_01HyGMKQpwQuL3LdXsgfJQAD, 0063 = session_01HyGMKQENJHeSLzTQDFLeSR, 0061 = session_01HyGMKSAwU5JtvbqnxAZWZQ, 0065 = session_01HyGMKTUbduuaEnwA9CHk8t.
 
