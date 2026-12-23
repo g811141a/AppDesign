@@ -422,19 +422,20 @@ export async function checkClearTouch(p, sel, E, text = 'Eins zwei') {
     await p.evaluate(() => window.__clearTouch.end());
   };
   // APD-124/B-15, B-16: Ereignisfolge des Fingers mit echter Dauer (WebKit kennt in Playwright kein längeres Tippen)
-  const halte = () => p.evaluate(async ms => {
+  // ‚weg‘ gegen das Feld gemessen: wächst beim Drücken der Fensterkopf (iPhone quer ‚Automatisch gespeichert um …‘), wandern Feld und Schaltfläche gemeinsam
+  const halte = () => p.evaluate(async ([ms, sel]) => {
     const k = document.querySelector('.ad-field-clear'); if (!k) return null;
-    const q = k.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2, ziel = document.elementFromPoint(x, y), frei = k.contains(ziel);
+    const f = document.querySelector(sel), vor = f.getBoundingClientRect(), q = k.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2, ziel = document.elementFromPoint(x, y), frei = k.contains(ziel);
     if (!frei) return { frei };
     const zeiger = t => ziel.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, composed: true, pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y }));
     const finger = t => { const e = new Event(t, { bubbles: true, cancelable: true, composed: true }), l = [{ identifier: 1, target: ziel, clientX: x, clientY: y, pageX: x, pageY: y }];
       Object.defineProperty(e, 'touches', { value: t === 'touchend' ? [] : l }); Object.defineProperty(e, 'changedTouches', { value: l }); return ziel.dispatchEvent(e); };
     zeiger('pointerdown'); const a = finger('touchstart'); await new Promise(r => setTimeout(r, ms));
-    const r = k.getBoundingClientRect(), gehoben = k.classList.contains('highlighted'), unter = k.contains(document.elementFromPoint(x, y));
+    const r = k.getBoundingClientRect(), nach = f.getBoundingClientRect(), gehoben = k.classList.contains('highlighted'), unter = k.contains(document.elementFromPoint(x, y));
     zeiger('pointerup'); const e = finger('touchend');
     if (a && e) document.elementFromPoint(x, y)?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y }));
-    return { frei, gehoben, unter, weg: Math.round(Math.hypot(r.left + r.width / 2 - x, r.top + r.height / 2 - y)) };
-  }, 130);
+    return { frei, gehoben, unter, weg: Math.round(Math.hypot(r.left + r.width / 2 - x - (nach.left - vor.left), r.top + r.height / 2 - y - (nach.top - vor.top))) };
+  }, [130, sel]);
   const lage = () => p.evaluate(sel => { const f = document.querySelector(sel), k = document.querySelector('.ad-field-clear'), a = f.getBoundingClientRect(), r = k?.getBoundingClientRect();
     return { wert: f.value, art: !k ? 'keine Schaltfläche' : k.classList.contains('undo') ? 'Pfeil' : 'ⓧ', rechts: r ? Math.round(a.right - r.right) : null, oben: r ? Math.round(r.top + r.height / 2 - a.top) : null }; }, sel);
   // warten, bis das Feld ruht (Rollen nach dem Fokus): sonst wandert die Schaltfläche mit der Seite unter dem Finger weg
