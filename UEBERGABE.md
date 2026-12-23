@@ -9,8 +9,8 @@ Sitzungskette: 0066 war die letzte, die von selbst starten konnte (Tiefe 8 von 8
 
 | Version | Zweige | Stand | Usertest |
 |---|---|---|---|
-| 5.19.1 / 3.76.1 | `main` | **veröffentlicht 23.12.2026**, voll grün (216 von 216); Bericht `arbeit/0066 Bericht 5.19.1.md`, P-154 nicht ok, Einzelheiten erfragt | P-154 |
-| 5.20.0 / 3.77.0 | `vorbereitung-5.20.0` 9759e47, `vorbereitung-3.77.0` ee714c3, Import `vorbereitung-bus` 25d1a23 (1.5.0) | enthält 5.19.1 (519b02e), voller Lauf offen | P-149 |
+| 5.19.1 / 3.76.1 | `main` | **veröffentlicht 23.12.2026**, voll grün (216 von 216); Bericht `arbeit/0066 Bericht 5.19.1.md`, P-154/5 nicht ok, Rest ok | P-154 |
+| 5.20.0 / 3.77.0 | `vorbereitung-5.20.0` 984cd29, `vorbereitung-3.77.0` ee714c3, Import `vorbereitung-bus` 25d1a23 (1.5.0) | enthält 5.19.1 (519b02e), voller Lauf offen | P-149 |
 | 5.21.0 / 3.78.0 | `bau-0063-nacht` 5d6fedb / 4e53961 | enthält 5.19.1 (519b02e), voller Lauf offen | P-150 |
 | 5.22.0 / 3.79.0 und 5.23.0 / 3.80.0 | 1bb3d6a / 1b339c2 und 30e1a57 / 90c1527 (in `bau-0063-field`) | enthalten 5.19.1 (519b02e), voller Lauf offen; laut 0063 nur zusammen veröffentlichen | P-151, P-152 |
 | 5.24.0 / 3.81.0 | `bau-0063-field` c000d31 / ea48b6e | fertig gebaut, enthält 5.19.1; dazu die elf Regeltexte zu RLB-141 und der Fensterkopf iPhone quer (APD-194), laut 0063 vom Nutzer dort mit ‚Ja‘ freigegeben; betroffene Prüfungen laut 0063 in beiden Browsern grün, voller Lauf offen, Veröffentlichen nicht freigegeben | P-153 |
@@ -34,7 +34,7 @@ Sitzungen: 0062 = session_01HyGMKQpwQuL3LdXsgfJQAD, 0063 = session_01HyGMKQENJHe
 
 ## 4. Auftrag
 
-1. **P-154: nicht ok** (Nutzer 23.12.2026, 0066, im Fenster). Welche Punkte, ist noch erfragt. Zuerst klären und beheben, vorher 5.20.0 nicht veröffentlichen.
+1. **P-154/5 nicht ok**, alle anderen Punkte ok (Nutzer 23.12.2026, 0066, im Chat): ⓧ bleibt am iPad groß stehen und leert erst beim zweiten Tippen. Befund `arbeit/0066 P-154-5 Befund.md`, Messung am iPad erbeten (`arbeit/0066 P-154-5 Messung am iPad.md`). Zuerst beheben, vorher 5.20.0 nicht veröffentlichen. Der Nutzer erwartet, dass das ⓧ überall gleich abläuft, auch in den Suchfeldern prüfen.
 2. Hinweis in der App, wenn eine neue Version bereitliegt: **Ja, ins Backlog** (Nutzer 23.12.2026 im Chat von 0065, ersetzt sein Nein aus 0066). Eingetragen als APD-195 auf `vorbereitung-5.20.0`, Priorität 2 (bestätigt). Nur der Eintrag, kein Bau.
 3. 5.20.0 / 3.77.0 mit Import 1.5.0: `origin/main` in die Zweige zusammenführen, Unterschied ansehen, Backlog nachziehen (P-147, P-148 geprüft, Rückmeldungen in `arbeit/0061 P-147 Rueckmeldung.md` und `arbeit/0061 P-148 Rueckmeldung.md`), ‚Fachlich direkt‘ eintragen (Abschnitt 2), dann voller Lauf. Der Nutzer hat 5.20.0 am 22.12. freigegeben, aber erst nach grünem Lauf und nach P-154.
 4. Danach der Reihe nach weiter; 5.21.0 bis 5.24.0 sind nicht freigegeben. Vor 5.21.0 die geänderte Prüfung `ablauf-abspielen` (APD-169/T-7) selbst ansehen, dem Nutzer zugesagt.
