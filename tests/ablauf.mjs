@@ -408,7 +408,7 @@ export async function checkMissingEnd(p, sel, E, { button = '.ad-field-clear', v
       const late = window.__missingN - before;
       at.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, composed: true, pointerId: 20 + i, pointerType: 'touch', isPrimary: !old, clientX: x, clientY: y }));
       const free = touch('touchstart', at, x, y, old ? 2 : 1); window.__missing = { at, x, y, free };
-      await new Promise(r => setTimeout(r, 450));
+      await new Promise(r => setTimeout(r, i < 2 ? 900 : 450));   // zuerst länger als die Sperre von 400 ms nach der Wirkung: der verspätete Klick darf auch dann nicht zählen
       return { kind, late, n: window.__missingN - before - late, value: document.querySelector(sel).value, focus: document.activeElement === f, big: [...document.querySelectorAll('.highlighted')].some(e => e.matches(button)) };
     }, [sel, button, i]);
     const was = `Tippen ${i + 1}${s.kind ? ` auf ${s.kind}` : ''} ohne gemeldetes Loslassen`, soll = values[i % values.length];

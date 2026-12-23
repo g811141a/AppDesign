@@ -70,7 +70,7 @@
 // Die Liste ↔ katalog/ (Z-1, Gegenprobe Z-5) prüft checkBeans (doku.mjs, checkKatalog).
 // Seit 5.0.0 (APD-149) mit Teilen: teil 'presentation' prüft die AD-Beans presentation und commands an ihrer Vorführung im Katalog (tests/presentation.mjs,
 // APD-149/S-1 bis S-18, L-1 bis L-4); ohne Teil der Katalog wie bisher.
-// Seit 5.19.2 (P-154/5) teil 'felder': die AD-Beans field und searchfield (BEANS_FELDER) in allen 4 Ansichten; ohne Teil alle übrigen – mit den Fingerprüfungen
+// Seit 5.19.2 (P-154/5) teil 'felder': die AD-Beans der Eingabe (BEANS_FELDER) in allen 4 Ansichten; ohne Teil alle übrigen – mit den Fingerprüfungen
 // APD-124/B-18 bis APD-124/B-23 lief der Katalog in einem Lauf über die Zeitgrenze von 600 s. Gegenproben laufen ohne Teil und wählen ihre Beans selbst.
 // Einbinden in der App (tests/bean-katalog.mjs):  import { katalog } from '../../AppDesign/fassung/X.Y.Z/tests/katalog.mjs';
 //                                                 await katalog(pw, { out: new URL('out/', import.meta.url), teil: process.env.PRUEF_TEIL });
@@ -1250,7 +1250,7 @@ async function listeStehtStill(t, b, ansicht, url) {
   finally { await p.close(); }
 }
 
-const BEANS_FELDER = ['field', 'searchfield'];
+const BEANS_FELDER = ['field', 'searchfield', 'textview', 'decimal', 'datepicker'];
 export async function katalog(pw, { out, teil = '' } = {}) {
   if (teil === 'presentation') return presentation(pw, { out });
   if (teil && teil !== 'felder') { console.log(`✗ R-1.13 bean-katalog: unbekannter Teil ‚${teil}‘ (presentation, felder oder ohne)`); process.exit(1); }
