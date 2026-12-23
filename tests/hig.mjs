@@ -170,7 +170,7 @@ export function masseStile() {
   // das Fenster außerhalb der sicheren Ränder (iPhone quer: Aussparung), mindestens 12 px
   const frei = (() => { const pr = document.body.appendChild(document.createElement('i')); pr.style.cssText = 'position:fixed;visibility:hidden;padding:0 var(--safe-right) 0 var(--safe-left)';
     const c = cs(pr), n = Math.max(12, parseFloat(c.paddingLeft) || 0, parseFloat(c.paddingRight) || 0); pr.remove(); return innerWidth - 2 * n; })();
-  document.querySelectorAll('dialog[open]:not(#msg):not(.blatt-geist)').forEach(d => {
+  document.querySelectorAll('dialog[open]:not(#msg):not(.sheet-ghost)').forEach(d => {
     if (!vis(d)) return;
     const w = d.getBoundingClientRect().width, W = innerWidth, min = Math.min(Math.max(480, 480 * fBody), 0.9 * W, frei), wo = `Fenster ‚${name(d.querySelector('h3') || d)}‘`;
     if (d.classList.contains('wide')) { if (w > 1100.5) R('R-4.8', `${wo} (Erfassung/Vorschau) ${r1(w)} px breit statt höchstens 1100`); }
@@ -563,12 +563,12 @@ export function measurePage([skip, sources, frameCheck]) {
       || (e.matches('input, textarea, select') ? [...(e.labels || [])].map(l => l.textContent.trim()).join(' ') || (e.type === 'search' ? e.placeholder : '')
         : [...e.childNodes].filter(n => n.nodeType === 3 || !n.closest?.('[aria-hidden="true"]')).map(n => n.textContent).join('').trim()) || (e.getAttribute('title') || '').trim();
     document.querySelectorAll('button, a[href], input:not([type=hidden]):not([type=file]), textarea, select, [role=menuitem], [role=menuitemcheckbox], [role=slider], [role=switch]').forEach(e => {
-      if (!vis(e) || !onTop(e) || e.closest('#printout, .rt, .blatt-geist')) return;
+      if (!vis(e) || !onTop(e) || e.closest('#printout, .rt, .sheet-ghost')) return;
       if (!name(e)) R('R-1.8', `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : e.classList[0] ? '.' + e.classList[0] : ''} ohne Namen für VoiceOver`);
       e.querySelectorAll('svg').forEach(g => { if (g.getAttribute('aria-hidden') !== 'true' && !g.querySelector('title')) R('R-1.8', `Icon in ‚${label(e)}‘ nicht aria-hidden (VoiceOver liest es)`); });
     });
     document.querySelectorAll('dialog[open]').forEach(d => {
-      if (d.classList.contains('blatt-geist')) return;
+      if (d.classList.contains('sheet-ghost')) return;
       const n = (d.getAttribute('aria-labelledby') || '').split(/\s+/).map(text).join(' ').trim() || (d.getAttribute('aria-label') || '').trim();
       if (!n) R('R-1.8', `Fenster #${d.id} ohne Titel für VoiceOver (aria-labelledby)`);
       const sub = d.querySelector('.dlg-head .sub, .ad-alert-message');
@@ -600,7 +600,7 @@ export function measurePage([skip, sources, frameCheck]) {
       kinder.forEach(c => { if (!c.matches('.menu, .pop, .layer, .live-region, script, style') && !c.closest('[inert]') && c.getClientRects().length) R('R-1.4', `bei offenem ${oben.matches('.pop') ? 'Abfrage' : 'Menü'} ist ${c.id ? '#' + c.id : c.tagName.toLowerCase() + (c.classList[0] ? '.' + c.classList[0] : '')} nicht gesperrt (inert) – VoiceOver und Tastatur erreichen es`); });
       if (path.size && bar.closest('[inert]')) R('R-1.4', 'Durchlass: die Kopfzeile der Schaltfläche des offenen Menüs ist gesperrt (inert) – ihre anderen Schaltflächen wirken nicht beim ersten Tipp');
     }
-    else document.querySelectorAll('[inert]').forEach(c => { if (!c.closest('.blatt-geist')) R('R-1.4', `${c.id ? '#' + c.id : c.tagName.toLowerCase()} bleibt nach dem Schließen gesperrt (inert)`); });
+    else document.querySelectorAll('[inert]').forEach(c => { if (!c.closest('.sheet-ghost')) R('R-1.4', `${c.id ? '#' + c.id : c.tagName.toLowerCase()} bleibt nach dem Schließen gesperrt (inert)`); });
   }
   // R-1.3 Doppeltippen vergrößert nie
   if ([...document.querySelectorAll('button, a[href], input, textarea, [role=button]')].some(e => vis(e) && !['manipulation', 'none'].includes(cs(e).touchAction))) R('R-1.3', 'Doppeltippen kann die Ansicht vergrößern');

@@ -77,7 +77,7 @@ export const rollstand = p => p.evaluate(R => { const r = eval(R), m = Math.roun
 // Seit 4.30.0 (APD-61, R-7.5): wartet, bis ein Seitenwechsel bzw. die Bewegung der Seitenleiste fertig ist (höchstens 3 s) – der
 // Zustand der App ändert sich erst am Ende der Bewegung (Zurück, Wischen).
 // seit 4.32.0 (R-4.6): auch bis das Blatt auf dem iPhone ruht
-export const navFertig = p => p.waitForFunction(() => !/(^|\s)(nav-|blatt-faehrt|blatt-zieht)/.test(document.documentElement.className), null, { timeout: 3000 }).catch(() => {});
+export const navFertig = p => p.waitForFunction(() => !/(^|\s)(nav-|sheet-gliding|sheet-dragging)/.test(document.documentElement.className), null, { timeout: 3000 }).catch(() => {});
 // warteBis(p, bedingung, { was, max, arg }) (seit 4.49.0, APD-85 Teil 3, APD-85/Z-1, Z-2): wartet, bis `bedingung` (Funktion oder
 // Ausdruck, läuft in der Seite, bekommt `arg`) wahr ist – in jedem Bild geprüft, höchstens `max` ms. Ersetzt feste Pausen
 // (waitForTimeout), die unter Last zu kurz sind (Wackler). Rückgabe: null, wenn erreicht, sonst die Meldung mit `was` – nie ein
@@ -389,7 +389,7 @@ function gegenprobeBedienung(fall) {
     haekchen: () => beob(() => document.querySelectorAll('[aria-checked]').forEach(b => b.removeAttribute('aria-checked'))),
     schliessen: () => document.addEventListener('close', e => { if (e.target.matches?.('#dlg, #msg')) setTimeout(() => document.activeElement?.blur(), 120); }, true),
     zurueck: () => { const alt = HTMLElement.prototype.focus; HTMLElement.prototype.focus = function (o) { if (this.closest('.menu, .pop') || this.matches('dialog, input, textarea, select')) return alt.call(this, o); }; },
-    inert: () => beob(() => document.querySelectorAll('[inert]').forEach(e => { if (!e.closest('.blatt-geist')) e.inert = false; })),
+    inert: () => beob(() => document.querySelectorAll('[inert]').forEach(e => { if (!e.closest('.sheet-ghost')) e.inert = false; })),
     modal: () => { HTMLDialogElement.prototype.showModal = HTMLDialogElement.prototype.show; },
     ansage: () => beob(() => document.querySelectorAll('[aria-live]').forEach(e => e.remove())),
     beschreibung: () => beob(() => document.querySelectorAll('[aria-describedby][aria-invalid]').forEach(e => e.removeAttribute('aria-describedby'))),

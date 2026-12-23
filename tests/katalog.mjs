@@ -162,7 +162,7 @@ const gpKatalog = () => (process.env.PRUEF_GEGENPROBE || '').match(/^katalog:(\w
 // Seit 5.12.1 (APD-147/M-3, APD-147/T-33): nach dem Öffnen einer Bean bzw. dem Zurück zur Startliste statt fest 900 ms warten, bis der Zustand da ist – keine
 // Navigation mehr (nav-…, blatt-… an html; wie navFertig) und die Bean-Seite (Adresse #<kennung>, Name im Kopf, ‚Ausprobieren‘ bzw. ‚Einbinden‘ gefüllt) bzw.
 // die Startliste; höchstens 5 s (danach melden die folgenden Prüfungen, was fehlt).
-const NAV_FERTIG = `!/(^|\\s)(nav-|blatt-faehrt|blatt-zieht)/.test(document.documentElement.className)`;
+const NAV_FERTIG = `!/(^|\\s)(nav-|sheet-gliding|sheet-dragging)/.test(document.documentElement.className)`;
 const beanDa = (p, kennung) => warteBis(p, `${NAV_FERTIG} && location.hash === ${JSON.stringify('#' + kennung)} && !!document.querySelector('.bk-kopf h1')?.textContent
   && (!!document.querySelector('#bkProbe')?.children.length || !!document.querySelector('#bkCode')?.textContent.trim())`, { max: 5000 });
 const startlisteDa = p => warteBis(p, `${NAV_FERTIG} && side.classList.contains('page') && !side.hidden`, { max: 5000 });

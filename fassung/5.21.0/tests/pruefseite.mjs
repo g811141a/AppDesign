@@ -650,7 +650,7 @@ export async function ablaufTitelOben(t, b) {
   const daten = datenEintraege([{ id: 'a', title: 'Erster Eintrag', n: 40, text: i => `Text ${i}\nzweite Zeile` },
     ...Array.from({ length: 40 }, (_, i) => ({ id: `e${i}`, title: `Eintrag ${String(i + 1).padStart(2, '0')}` }))], 'a');
   const ruht = sel => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); return !!e && e.getBoundingClientRect().height > 0
-    && !document.getAnimations().some(a => a.playState === 'running') && !/(^|\\s)(nav-|blatt-faehrt|blatt-zieht)/.test(document.documentElement.className); })()`;
+    && !document.getAnimations().some(a => a.playState === 'running') && !/(^|\\s)(nav-|sheet-gliding|sheet-dragging)/.test(document.documentElement.className); })()`;
   const pruefe = async (p, name, opts) => { await t.schritt(p, name, async () => t.liste(await checkTitelOben(p, { ...opts, where: name }))); };
   // Fenster eines Unterpunkts mit langem Inhalt (H-3): ist er zu kurz zum Rollen, verlängert ihn ein Platzhalter (nur in der Prüfung)
   const fenster = async p => {

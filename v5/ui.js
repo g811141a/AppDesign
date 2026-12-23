@@ -1166,7 +1166,7 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
       const start = titelTipp; titelTipp = null;
       if (!scrollsToTop) return;
       if (start === null || performance.now() - start >= 600 || e.defaultPrevented) return;   // nur kurzes Antippen (R-2.5: lang = Blase)
-      if (navZug?.aktiv || blattZug?.aktiv || /(^|\s)(nav-|blatt-faehrt|blatt-zieht)/.test(document.documentElement.className)) return;
+      if (navZug?.aktiv || sheetDrag?.aktiv || /(^|\s)(nav-|sheet-gliding|sheet-dragging)/.test(document.documentElement.className)) return;
       const treffer = TITEL_OBEN.find(([s]) => e.target.closest?.(s));
       const el = treffer && treffer[1](e.target.closest(treffer[0]));
       if (!el || el.scrollTop <= 0) return;   // H-4: schon oben
@@ -1902,7 +1902,7 @@ function createExpansiontooltip(root, { items = TITLE_ITEMS } = {}) {
     if (!t || !e.isPrimary || e.button > 0 || document.querySelector('.menu, .pop')) return;
     press = { t, x0: e.clientX, y0: e.clientY, timer: setTimeout(() => {
       press = null;
-      if (navZug?.aktiv || blattZug?.aktiv || !t.isConnected || !truncated(t)) return;
+      if (navZug?.aktiv || sheetDrag?.aktiv || !t.isConnected || !truncated(t)) return;
       clickLockUntil = performance.now() + 1000;   // das Loslassen danach löst nichts aus
       show(t);
     }, 600) };
@@ -2078,7 +2078,7 @@ function createLargecontentviewer(root, { items = BAR_ITEMS } = {}) {
     const k = e.target.closest?.(items);
     if (!k || !e.isPrimary || e.button > 0 || !document.documentElement.classList.contains('ts-ax')) return;
     press = { button: null, x0: e.clientX, y0: e.clientY, open: false, timer: setTimeout(() => {
-      if (!press || navZug?.aktiv || blattZug?.aktiv || !k.isConnected) { press = null; return; }
+      if (!press || navZug?.aktiv || sheetDrag?.aktiv || !k.isConnected) { press = null; return; }
       press.open = true; clickLockUntil = Infinity;   // der Klick nach dem Loslassen gehört der Großanzeige
       highlight.clear();   // die Rückmeldung beim Berühren übernimmt die Großanzeige (seit 5.12.0 über die AD-Bean highlight)
       show(k);
@@ -3323,7 +3323,7 @@ function openDialogInner(html, wide = false) {
   if (neu) dlgVorher = document.activeElement;   // R-1.8 (APD-112): Rückgabe des Fokus, wenn keine Schaltfläche gemerkt ist
   if (neu) showModalQuiet(dlg);
   placeDialogs();
-  if (neu) blattAuf();   // R-4.6 (seit 4.32.0, APD-72; seit 5.0.0 auf iPad und iPhone gleich, APD-151): das Fenster gleitet von unten herein
+  if (neu) showSheet();   // R-4.6 (seit 4.32.0, APD-72; seit 5.0.0 auf iPad und iPhone gleich, APD-151): das Fenster gleitet von unten herein
   dlg.querySelector('.dlg-body')?.scrollTo(0, 0);
   sourcehighlight.refresh(document);
   segmentedcontrol.refresh(dlg);
@@ -4538,168 +4538,168 @@ function createScrollanchor(list, { rows = '[data-id]', current = '.current', in
 // Entschieden nach 8 px, deutlich senkrecht (1,2 × so weit wie waagerecht); waagerecht rollende Bereiche behalten ihr Rollen. Beim Loslassen zählt,
 // wo das Fenster mit dem Tempo auslaufen würde. Je Bild nur translate und opacity (Web-Animation, damit die Prüfungen auf ihr Ende warten);
 // ‚Bewegung reduzieren‘: Überblenden, das Ziehen folgt weiter dem Finger. Das Schließen bleibt sofort (dlg.close, Häkchen): ein Abbild des
-// Fensters gleitet hinaus. Die Namen blatt… sind innere Namen von ui.js (bis 4.71.1 ‚Blatt‘), die Klassen html.blatt, .blatt-schleier, .blatt-geist,
-// .blatt-faehrt und .blatt-zieht bleiben (Prüfungen der Apps lesen sie).
-const BLATT_ENTSCHEID = 8, BLATT_SENKRECHT = 1.2, BLATT_ZAEH = 0.3, BLATT_DUNKEL = 0.35, BLATT_AUSLAUF = 400;
+// Fensters gleitet hinaus. Die Namen sheet… sind innere Namen von ui.js, ebenso
+// die Klassen html.sheet-open, .sheet-scrim, .sheet-ghost, .sheet-gliding und .sheet-dragging (seit 5.21.0, APD-136/Y-47; bis 5.20.0 blatt…).
+const SHEET_DECISION = 8, SHEET_VERTICAL = 1.2, SHEET_RESISTANCE = 0.3, SHEET_DIMMING = 0.35, SHEET_RUNOUT = 400;
 // Kurven und Dauern seit 4.57.0 nach R-1.12 (GLEIT_FEDER, GLEIT_ZU; bis 4.56.0 BLATT_KURVE = cubic-bezier(.32,.72,0,1))
-const blattSchleier = document.createElement('div');
-blattSchleier.className = 'blatt-schleier';
-blattSchleier.setAttribute('aria-hidden', 'true');
-document.body.append(blattSchleier);
-let blattY = 0, blattZug = null, blattLauf = null, blattGeistEl = null;
-const blattSperre = highlight.clickLock();   // seit 4.50.0 (APD-108) statt blattKlickWeg; seit 5.12.0 Sperre der AD-Bean highlight
+const sheetScrim = document.createElement('div');
+sheetScrim.className = 'sheet-scrim';
+sheetScrim.setAttribute('aria-hidden', 'true');
+document.body.append(sheetScrim);
+let sheetOffset = 0, sheetDrag = null, sheetRun = null, sheetGhostElement = null;
+const sheetClickLock = highlight.clickLock();   // seit 4.50.0 (APD-108) statt blattKlickWeg; seit 5.12.0 Sperre der AD-Bean highlight
 // Versatz, bei dem das Fenster unten ganz hinaus ist – vom Platz des Fensters in der Mitte aus (APD-72; seit 5.0.0 auch am iPhone, APD-151)
-const blattZu = () => Math.max(innerHeight, seitenHoehe()) - Math.min(innerHeight - 1, parseFloat(dlg.style.top) || 0);
-// Bild zum Versatz o (0 = offen, blattZu() = unten hinaus): Fenster und Abdunkelung – die Seite dahinter bleibt (seit 5.0.0 auch am iPhone, APD-151)
-function blattBild(o) {
-  const q = Math.max(0, Math.min(1, 1 - o / blattZu()));
-  return { blatt: `0 ${Math.round(o)}px`, schleier: +(BLATT_DUNKEL * q).toFixed(3) };
+const sheetClosedOffset = () => Math.max(innerHeight, seitenHoehe()) - Math.min(innerHeight - 1, parseFloat(dlg.style.top) || 0);
+// Bild zum Versatz o (0 = offen, sheetClosedOffset() = unten hinaus): Fenster und Abdunkelung – die Seite dahinter bleibt (seit 5.0.0 auch am iPhone, APD-151)
+function sheetFrame(o) {
+  const q = Math.max(0, Math.min(1, 1 - o / sheetClosedOffset()));
+  return { sheet: `0 ${Math.round(o)}px`, schleier: +(SHEET_DIMMING * q).toFixed(3) };
 }
-function blattSetze(o) {
-  blattY = o;
-  const b = blattBild(o);
-  dlg.style.translate = o ? b.blatt : '';
-  blattSchleier.style.opacity = b.schleier;
+function setSheetOffset(o) {
+  sheetOffset = o;
+  const b = sheetFrame(o);
+  dlg.style.translate = o ? b.sheet : '';
+  sheetScrim.style.opacity = b.schleier;
 }
 // laufende Bewegung an der Stelle anhalten, an der sie gerade ist (Anfassen mitten im Gleiten)
-function blattStopp() {
-  if (!blattLauf) return;
-  const l = blattLauf; blattLauf = null;
+function stopSheet() {
+  if (!sheetRun) return;
+  const l = sheetRun; sheetRun = null;
   const t = getComputedStyle(dlg).translate, o = t && t !== 'none' ? parseFloat(t.split(' ')[1]) || 0 : 0;
   l.anims.forEach(a => a.cancel());
-  document.documentElement.classList.remove('blatt-faehrt');
-  if (dlg.open) blattSetze(o);
+  document.documentElement.classList.remove('sheet-gliding');
+  if (dlg.open) setSheetOffset(o);
 }
-function blattAnimiere(teile, dauer, easing, fertig) {
+function animateSheet(teile, dauer, easing, fertig) {
   const H = document.documentElement;
-  H.classList.add('blatt-faehrt');
+  H.classList.add('sheet-gliding');
   const anims = teile.map(([el, von, nach]) => el.animate([von, nach], { duration: dauer, easing, fill: 'forwards' }));
   const l = { anims };
-  blattLauf = l;
+  sheetRun = l;
   anims[0].onfinish = () => {
-    if (blattLauf !== l) return;
-    blattLauf = null;
+    if (sheetRun !== l) return;
+    sheetRun = null;
     fertig?.();
     anims.forEach(a => a.cancel());
-    H.classList.remove('blatt-faehrt');
+    H.classList.remove('sheet-gliding');
   };
 }
 // weich zum Versatz nach – Kurve wie iOS (schnell los, lang auslaufend), Dauer nach dem Weg
-function blattFahre(nach, fertig, dauer) {
-  blattStopp();
-  const von = blattY;
+function glideSheet(nach, fertig, dauer) {
+  stopSheet();
+  const von = sheetOffset;
   // R-1.9 (seit 4.35.0, M5): mit ‚Bewegung reduzieren‘ gleitet das Blatt nach dem Loslassen nicht (kein Nachfedern) – es steht sofort am Ziel
-  if (Math.abs(von - nach) < 1) { blattSetze(nach); fertig?.(); return; }
-  // erst nach dem Loslassen; das x kommt trotz blattSperre an (highlight.click in blattWieX, APD-108)
-  if (bewegungRuhig()) { blattSetze(nach); setTimeout(() => fertig?.()); return; }
+  if (Math.abs(von - nach) < 1) { setSheetOffset(nach); fertig?.(); return; }
+  // erst nach dem Loslassen; das x kommt trotz sheetClickLock an (highlight.click in closeSheetLikeButton, APD-108)
+  if (bewegungRuhig()) { setSheetOffset(nach); setTimeout(() => fertig?.()); return; }
   // R-1.12 (seit 4.57.0, APD-127/B-1): hinauf (öffnen, zurück nach dem Loslassen) mit der Feder in 0,5 s, hinunter (zu) ease-in-out in 0,25 s –
   // je nach Weg anteilig, mindestens 0,15 s (bis 4.56.0 0,22–0,48 s je nach Weg, Kurve BLATT_KURVE)
   const zu = nach > von;
-  dauer = dauer || Math.max(GLEIT_MIN_MS, (zu ? GLEIT_ZU_MS : GLEIT_AUF_MS) * Math.min(1, Math.abs(nach - von) / Math.max(1, blattZu())));
-  const a = blattBild(von), b = blattBild(nach);
-  blattSetze(Math.min(von, nach));
-  blattAnimiere([[dlg, { translate: a.blatt }, { translate: b.blatt }], [blattSchleier, { opacity: a.schleier }, { opacity: b.schleier }]],
-    dauer, zu ? GLEIT_ZU : GLEIT_FEDER, () => { blattSetze(nach); fertig?.(); });
+  dauer = dauer || Math.max(GLEIT_MIN_MS, (zu ? GLEIT_ZU_MS : GLEIT_AUF_MS) * Math.min(1, Math.abs(nach - von) / Math.max(1, sheetClosedOffset())));
+  const a = sheetFrame(von), b = sheetFrame(nach);
+  setSheetOffset(Math.min(von, nach));
+  animateSheet([[dlg, { translate: a.sheet }, { translate: b.sheet }], [sheetScrim, { opacity: a.schleier }, { opacity: b.schleier }]],
+    dauer, zu ? GLEIT_ZU : GLEIT_FEDER, () => { setSheetOffset(nach); fertig?.(); });
 }
 // Öffnen: von unten herein (APD-72/D-1); ‚Bewegung reduzieren‘: überblenden
-function blattAuf() {
-  blattStopp();
+function showSheet() {
+  stopSheet();
   if (!dlg.open) return;
-  document.documentElement.classList.add('blatt');
+  document.documentElement.classList.add('sheet-open');
   if (bewegungRuhig()) {
-    blattSetze(0);
-    blattAnimiere([[dlg, { opacity: 0 }, { opacity: 1 }], [blattSchleier, { opacity: 0 }, { opacity: blattBild(0).schleier }]], 200, 'ease-out');
+    setSheetOffset(0);
+    animateSheet([[dlg, { opacity: 0 }, { opacity: 1 }], [sheetScrim, { opacity: 0 }, { opacity: sheetFrame(0).schleier }]], 200, 'ease-out');
     return;
   }
-  blattSetze(blattZu());
-  blattFahre(0);
+  setSheetOffset(sheetClosedOffset());
+  glideSheet(0);
 }
 // geschlossen: alles zurück
-function blattAus() {
-  blattStopp();
-  blattY = 0;
+function hideSheet() {
+  stopSheet();
+  sheetOffset = 0;
   dlg.style.translate = '';
-  blattSchleier.style.opacity = 0;
-  document.documentElement.classList.remove('blatt', 'blatt-zieht');
+  sheetScrim.style.opacity = 0;
+  document.documentElement.classList.remove('sheet-open', 'sheet-dragging');
 }
 // Abbild des Fensters beim Schließen: dlg.close() bleibt sofort (die App baut danach neu auf), das Abbild gleitet hinaus
-function blattGeist() {
-  if (blattGeistEl || !dlg.open || !document.documentElement.classList.contains('blatt')) return;
+function createSheetGhost() {
+  if (sheetGhostElement || !dlg.open || !document.documentElement.classList.contains('sheet-open')) return;
   const r = dlg.getBoundingClientRect();
   if (r.top >= innerHeight - 1) return;
   const g = document.createElement('dialog');
-  g.className = `${dlg.className} blatt-geist`;
+  g.className = `${dlg.className} sheet-ghost`;
   g.setAttribute('aria-hidden', 'true');
   g.inert = true;
   for (const n of dlg.childNodes) g.append(n.cloneNode(true));
   g.querySelectorAll('[id], [name]').forEach(e => { e.removeAttribute('id'); e.removeAttribute('name'); });
-  g.style.cssText = `display:block;position:fixed;inset:auto;margin:0;left:${r.left}px;top:${parseFloat(dlg.style.top) || 0}px;width:${r.width}px;height:${dlg.offsetHeight}px;max-height:none;translate:0 ${Math.round(blattY)}px`;
+  g.style.cssText = `display:block;position:fixed;inset:auto;margin:0;left:${r.left}px;top:${parseFloat(dlg.style.top) || 0}px;width:${r.width}px;height:${dlg.offsetHeight}px;max-height:none;translate:0 ${Math.round(sheetOffset)}px`;
   document.body.append(g);
   const alt = [...dlg.querySelectorAll('*')], neu = [...g.querySelectorAll('*')];
   alt.forEach((e, i) => { if ((e.scrollTop || e.scrollLeft) && neu[i]) { neu[i].scrollTop = e.scrollTop; neu[i].scrollLeft = e.scrollLeft; } });
-  blattGeistEl = g;
-  const weg = () => { g.remove(); if (blattGeistEl === g) blattGeistEl = null; };
+  sheetGhostElement = g;
+  const weg = () => { g.remove(); if (sheetGhostElement === g) sheetGhostElement = null; };
   const a = bewegungRuhig() ? g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease-out', fill: 'forwards' })
-    : g.animate([{ translate: `0 ${Math.round(blattY)}px` }, { translate: `0 ${Math.round(blattZu())}px` }], { duration: GLEIT_ZU_MS, easing: GLEIT_ZU, fill: 'forwards' });   // R-1.12 (seit 4.57.0): 0,25 s ease-in-out
+    : g.animate([{ translate: `0 ${Math.round(sheetOffset)}px` }, { translate: `0 ${Math.round(sheetClosedOffset())}px` }], { duration: GLEIT_ZU_MS, easing: GLEIT_ZU, fill: 'forwards' });   // R-1.12 (seit 4.57.0): 0,25 s ease-in-out
   a.onfinish = weg; a.oncancel = weg;
 }
 // geschlossen: die Abdunkelung geht, gleichzeitig mit dem Abbild
-function blattWeg() {
+function dismissSheet() {
   const H = document.documentElement;
-  if (!H.classList.contains('blatt')) return;
-  blattZug = null;
-  blattStopp();
-  const von = blattBild(blattY);
-  H.classList.remove('blatt-zieht');
-  if (!von.schleier) return blattAus();
-  blattAnimiere([[blattSchleier, { opacity: von.schleier }, { opacity: 0 }]],
-    bewegungRuhig() ? 200 : GLEIT_ZU_MS, bewegungRuhig() ? 'ease-out' : GLEIT_ZU, blattAus);   // R-1.12 (seit 4.57.0): gleich mit dem Abbild (bis 4.56.0 0,38 s)
+  if (!H.classList.contains('sheet-open')) return;
+  sheetDrag = null;
+  stopSheet();
+  const von = sheetFrame(sheetOffset);
+  H.classList.remove('sheet-dragging');
+  if (!von.schleier) return hideSheet();
+  animateSheet([[sheetScrim, { opacity: von.schleier }, { opacity: 0 }]],
+    bewegungRuhig() ? 200 : GLEIT_ZU_MS, bewegungRuhig() ? 'ease-out' : GLEIT_ZU, hideSheet);   // R-1.12 (seit 4.57.0): gleich mit dem Abbild (bis 4.56.0 0,38 s)
 }
 const dlgSchliessen = dlg.close.bind(dlg);
-dlg.close = v => { blattGeist(); dlgSchliessen(v); };
+dlg.close = v => { createSheetGhost(); dlgSchliessen(v); };
 // Häkchen in <form method="dialog">: der Browser schließt nach dem submit-Ereignis
-dlg.addEventListener('submit', e => { if (!e.defaultPrevented && e.target.getAttribute?.('method') === 'dialog') blattGeist(); });
-dlg.addEventListener('close', () => { if (!dlg.open) blattWeg(); });
+dlg.addEventListener('submit', e => { if (!e.defaultPrevented && e.target.getAttribute?.('method') === 'dialog') createSheetGhost(); });
+dlg.addEventListener('close', () => { if (!dlg.open) dismissSheet(); });
 // Drehen bzw. anderer Aufbau mit offenem Fenster: bleibt offen in der Mitte (APD-72/D-15, APD-151/M-11; placeDialogs stellt es)
 window.addEventListener('resize', () => {
   if (!dlg.open) return;
-  document.documentElement.classList.add('blatt');
-  if (!blattLauf && !blattZug?.aktiv) blattSetze(blattY);
+  document.documentElement.classList.add('sheet-open');
+  if (!sheetRun && !sheetDrag?.aktiv) setSheetOffset(sheetOffset);
 });
-const blattX = () => dlg.querySelector('#dlgX');
+const sheetCloseButton = () => dlg.querySelector('#dlgX');
 // wie das x (Ziehen): mit Änderungen fragt die Sprechblase am x
-function blattWieX() { const x = blattX(); if (x) highlight.click(x); else dlg.close('cancel'); }
-const blattDraussen = e => { if (e.target !== dlg) return false; const r = dlg.getBoundingClientRect();
+function closeSheetLikeButton() { const x = sheetCloseButton(); if (x) highlight.click(x); else dlg.close('cancel'); }
+const outsideSheet = e => { if (e.target !== dlg) return false; const r = dlg.getBoundingClientRect();
   return e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right; };
 // Antippen der Abdunkelung schließt nicht, auf iPad und iPhone (wie iPadOS; seit 5.0.0, APD-151/J-3 Nr. 4 – bis 4.71.1 am iPhone wie x)
-window.addEventListener('click', e => { if (blattSperre.take()) { e.preventDefault(); e.stopPropagation(); } }, true);
-window.addEventListener('pointerdown', e => { if (e.isPrimary) blattSperre.release(); }, true);
+window.addEventListener('click', e => { if (sheetClickLock.take()) { e.preventDefault(); e.stopPropagation(); } }, true);
+window.addEventListener('pointerdown', e => { if (e.isPrimary) sheetClickLock.release(); }, true);
 // steht der Inhalt unter dem Finger schon ganz oben? (auch Bereiche mit eigenem senkrechten Rollen)
-function blattGanzOben(t) {
+function sheetScrolledToTop(t) {
   for (let e = t; e && e !== dlg; e = e.parentElement) if (e.scrollTop > 0 && e.scrollHeight > e.clientHeight + 1) return false;
   return true;
 }
-const blattFeld = () => { const a = document.activeElement; return dlg.contains(a) && a.matches?.(FELD) ? a : null; };
+const sheetFocusedField = () => { const a = document.activeElement; return dlg.contains(a) && a.matches?.(FELD) ? a : null; };
 dlg.addEventListener('pointerdown', e => {
-  blattZug = null;
-  if (!dlg.open || !e.isPrimary || e.button > 0 || blattDraussen(e) || document.querySelector('.pop, .menu')) return;
+  sheetDrag = null;
+  if (!dlg.open || !e.isPrimary || e.button > 0 || outsideSheet(e) || document.querySelector('.pop, .menu')) return;
   if (e.target.closest?.('[data-eigene-geste], input[type=range], .pop, .menu')) return;
-  blattZug = { id: e.pointerId, x0: e.clientX, y0: e.clientY, o: blattY, kopf: !!e.target.closest('.dlg-head'), t: e.target, aktiv: false,
-    feld: blattFeld() ? e.target.closest?.(FELD) : null, spur: [[e.timeStamp, e.clientY]] };
+  sheetDrag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, o: sheetOffset, kopf: !!e.target.closest('.dlg-head'), t: e.target, aktiv: false,
+    feld: sheetFocusedField() ? e.target.closest?.(FELD) : null, spur: [[e.timeStamp, e.clientY]] };
 });
-function blattErlaubt(z, dx, dy) {
-  if (dy <= 0 || Math.abs(dy) <= Math.abs(dx) * BLATT_SENKRECHT) return false;
+function sheetDragAllowed(z, dx, dy) {
+  if (dy <= 0 || Math.abs(dy) <= Math.abs(dx) * SHEET_VERTICAL) return false;
   if (z.feld) return !(z.feld.scrollTop > 0 && z.feld.scrollHeight > z.feld.clientHeight + 1);   // APD-71: Feld bei offener Tastatur
-  return z.kopf || blattGanzOben(z.t);
+  return z.kopf || sheetScrolledToTop(z.t);
 }
 // Ist der Zug entschieden, verhindert touchmove das Rollen (Safari entscheidet sonst selbst, 13)
 dlg.addEventListener('touchmove', e => {
-  const z = blattZug, t = e.touches?.[0];
+  const z = sheetDrag, t = e.touches?.[0];
   if (!z || !t || z.nurTastatur) return;
-  if (e.cancelable && (z.aktiv || (Math.abs(t.clientY - z.y0) > 1 && blattErlaubt(z, t.clientX - z.x0, t.clientY - z.y0)))) e.preventDefault();
+  if (e.cancelable && (z.aktiv || (Math.abs(t.clientY - z.y0) > 1 && sheetDragAllowed(z, t.clientX - z.x0, t.clientY - z.y0)))) e.preventDefault();
 }, { passive: false });
 window.addEventListener('pointermove', e => {
-  const z = blattZug;
+  const z = sheetDrag;
   if (!z || e.pointerId !== z.id) return;
   // seit 4.32.2 (APD-73, P-69/3): ein Zug, der das Blatt nicht zieht (zuerst nach oben oder waagerecht), bleibt bei offener Tastatur
   // beobachtet – geht der Finger danach mindestens 8 px unter seinen höchsten Punkt, deutlich senkrecht, schließt die Tastatur (wie iOS);
@@ -4707,50 +4707,50 @@ window.addEventListener('pointermove', e => {
   if (z.nurTastatur) {
     if (e.clientY < z.hy) { z.hx = e.clientX; z.hy = e.clientY; }
     const hx = e.clientX - z.hx, hy = e.clientY - z.hy;
-    if (hy >= BLATT_ENTSCHEID && hy > Math.abs(hx) * BLATT_SENKRECHT) { blattFeld()?.blur(); blattZug = null; }
+    if (hy >= SHEET_DECISION && hy > Math.abs(hx) * SHEET_VERTICAL) { sheetFocusedField()?.blur(); sheetDrag = null; }
     return;
   }
   const dx = e.clientX - z.x0, dy = e.clientY - z.y0;
   if (!z.aktiv) {
-    if (Math.abs(dx) < BLATT_ENTSCHEID && Math.abs(dy) < BLATT_ENTSCHEID) return;
+    if (Math.abs(dx) < SHEET_DECISION && Math.abs(dy) < SHEET_DECISION) return;
     // nach unten ziehen schließt die Tastatur (wie iOS) – im gerollten Inhalt rollt er weiter, am Kopf, auf einem Feld bzw. ganz oben
     // folgt das Blatt
-    if (dy > Math.abs(dx) * BLATT_SENKRECHT) blattFeld()?.blur();
-    if (!blattErlaubt(z, dx, dy)) { blattZug = blattFeld() ? Object.assign(z, { nurTastatur: true, hx: e.clientX, hy: Math.min(e.clientY, z.y0) }) : null; return; }
+    if (dy > Math.abs(dx) * SHEET_VERTICAL) sheetFocusedField()?.blur();
+    if (!sheetDragAllowed(z, dx, dy)) { sheetDrag = sheetFocusedField() ? Object.assign(z, { nurTastatur: true, hx: e.clientX, hy: Math.min(e.clientY, z.y0) }) : null; return; }
     z.aktiv = true;
-    blattSperre.begin();
-    blattStopp();
-    z.o = blattY;
-    document.documentElement.classList.add('blatt-zieht');
+    sheetClickLock.begin();
+    stopSheet();
+    z.o = sheetOffset;
+    document.documentElement.classList.add('sheet-dragging');
     try { dlg.setPointerCapture(e.pointerId); } catch {}
   }
   if (e.cancelable) e.preventDefault();
-  blattFeld()?.blur();                              // während des Ziehens bekommt kein Feld den Fokus (WebKit mit Maus)
+  sheetFocusedField()?.blur();                              // während des Ziehens bekommt kein Feld den Fokus (WebKit mit Maus)
   z.spur.push([e.timeStamp, e.clientY]);
   if (z.spur.length > 8) z.spur.shift();
   let o = z.o + dy;
   if (o < 0) o = -Math.pow(-o, 0.7);               // über ‚groß‘ hinaus: Gummiband
   z.roh = o;                                        // ungebremst – danach wird entschieden
-  if (o > 0 && sheetDirty?.()) o *= BLATT_ZAEH;       // mit Änderungen zäh: es schließt nicht
-  blattSetze(o);
+  if (o > 0 && sheetDirty?.()) o *= SHEET_RESISTANCE;       // mit Änderungen zäh: es schließt nicht
+  setSheetOffset(o);
 }, { passive: false });
-function blattLos(e, abbruch) {
-  const z = blattZug;
+function releaseSheet(e, abbruch) {
+  const z = sheetDrag;
   if (!z || e.pointerId !== z.id) return;
-  blattZug = null;
+  sheetDrag = null;
   if (!z.aktiv) return;
-  document.documentElement.classList.remove('blatt-zieht');
-  blattFeld()?.blur();
-  blattSperre.begin(); blattSperre.end();   // APD-108: bis 400 ms nach dem Loslassen genau ein Klick
+  document.documentElement.classList.remove('sheet-dragging');
+  sheetFocusedField()?.blur();
+  sheetClickLock.begin(); sheetClickLock.end();   // APD-108: bis 400 ms nach dem Loslassen genau ein Klick
   const spur = z.spur.filter(([t]) => t >= e.timeStamp - 100);
   const tempo = spur.length > 1 && spur.at(-1)[0] > spur[0][0] ? (spur.at(-1)[1] - spur[0][1]) / (spur.at(-1)[0] - spur[0][0]) : 0;   // px/ms nach unten
-  const wohin = (z.roh ?? blattY) + tempo * BLATT_AUSLAUF, zu = blattZu();
-  if (abbruch || Math.abs(wohin) <= Math.abs(zu - wohin)) { blattFahre(0); return; }
-  if (sheetDirty?.()) { blattFahre(0); setTimeout(() => { if (dlg.open) blattWieX(); }, 260); return; }
-  blattFahre(zu, () => { blattWieX(); if (dlg.open) blattFahre(0); });   // R-1.12 (seit 4.57.0): Rest anteilig in blattFahre (bis 4.56.0 0,18–0,36 s)
+  const wohin = (z.roh ?? sheetOffset) + tempo * SHEET_RUNOUT, zu = sheetClosedOffset();
+  if (abbruch || Math.abs(wohin) <= Math.abs(zu - wohin)) { glideSheet(0); return; }
+  if (sheetDirty?.()) { glideSheet(0); setTimeout(() => { if (dlg.open) closeSheetLikeButton(); }, 260); return; }
+  glideSheet(zu, () => { closeSheetLikeButton(); if (dlg.open) glideSheet(0); });   // R-1.12 (seit 4.57.0): Rest anteilig in glideSheet (bis 4.56.0 0,18–0,36 s)
 }
-window.addEventListener('pointerup', e => blattLos(e, false), true);
-window.addEventListener('pointercancel', e => blattLos(e, true), true);
+window.addEventListener('pointerup', e => releaseSheet(e, false), true);
+window.addEventListener('pointercancel', e => releaseSheet(e, true), true);
 
 /* ---------- Tastatur und sichtbarer Bereich ---------- */
 
@@ -5271,7 +5271,7 @@ function createPresentation(root = document.body) {
 
   // Schließen durch den Nutzer (daneben tippen beim Menü, Escape, x, Ziehen nach unten): vorher shouldDismiss (H-9)
   // seit 5.15.0 (APD-149/J-13): ohne Rückfrage (shouldDismiss gibt gleich true, z. B. die Standardfrage ohne Änderungen) schließt es sofort – das Ziehen
-  // nach unten (blattLos) fährt das Blatt sonst noch einmal hoch, bevor es zugeht (APD-127/B-1)
+  // nach unten (releaseSheet) fährt das Blatt sonst noch einmal hoch, bevor es zugeht (APD-127/B-1)
   async function requestDismiss(h) {
     if (!h.open || h.asking) return false;
     if (h.shouldDismiss) {
@@ -5391,9 +5391,9 @@ function createPresentation(root = document.body) {
       sheetEntry = h;
       // H-3 mit Gleiten: das alte Fenster gleitet als Abbild hinaus, das neue gleitet wie beim Öffnen herein; die Abdunkelung bleibt
       const replaced = dlg.open;
-      if (replaced) blattGeist();
+      if (replaced) createSheetGhost();
       openDialogInner(content, !!opts.wide);
-      if (replaced && dlg.open) dlg.animate(bewegungRuhig() ? [{ opacity: 0 }, { opacity: 1 }] : [{ translate: `0 ${Math.round(blattZu())}px` }, { translate: '0 0' }],
+      if (replaced && dlg.open) dlg.animate(bewegungRuhig() ? [{ opacity: 0 }, { opacity: 1 }] : [{ translate: `0 ${Math.round(sheetClosedOffset())}px` }, { translate: '0 0' }],
         bewegungRuhig() ? { duration: 200, easing: 'ease-out' } : { duration: GLEIT_AUF_MS, easing: GLEIT_FEDER });
       wireSheet(h);
       h.el = dlg;   // seit 5.15.0 (L-12): der Griff nennt das Dialog-Element

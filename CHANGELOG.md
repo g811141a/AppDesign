@@ -55,6 +55,13 @@ und 15.6 ist noch nicht freigegeben und deshalb nicht eingesetzt. Usertest: P-15
 - **Nachgewiesen** in WebKit unter Last mit `PRUEF_OFFLINE_VERLUST`: einmal verloren grün, dreimal verloren rot.
 - AD-Bean: keine, weil nur eine Prüfung.
 
+**APD-136 – alte Namen ‚blatt…‘ im Code**
+
+- **`v5/ui.js`, `v5/design.css`:** Die inneren Namen des Fensters am iPhone heißen englisch (`sheet…`, Klassen `.sheet-open`, `.sheet-scrim`, `.sheet-ghost`, `.sheet-gliding`, `.sheet-dragging`). Reine
+  Umbenennung, Aussehen und Bedienung bleiben gleich; die Prüfungen sind mitgezogen.
+- **`tests/schnittstelle.mjs` (APD-136/Y-47):** Die alten Klassen stehen in der Prüfung auf alte CSS-Klassen.
+- AD-Bean: keine, weil nur Namen geändert sind.
+
 **Gegenproben mit altem Verhalten greifen wieder** (Reiselogbuch RLB-135)
 
 - **`tests/ablauf.mjs`:** `restoreOldPlaces` setzt in der geladenen `ui.js` jeder Fassung nur die genannten Stellen zurück. Fehlt eine Stelle, endet die Prüfung mit ‚Gegenprobe ungültig‘ statt still grün.

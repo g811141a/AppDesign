@@ -271,13 +271,16 @@ export const ALTE_KLASSEN = { fab: 'ad-scrollview-buttons', schnell: 'ad-scrollv
   // seit 5.18.0 (APD-136/Y-29, AD-Bean field)
   fclear: 'ad-field-clear', mitx: 'ad-field-clearable', rueck: 'undo',
   // seit 5.19.0 (APD-149/S-82, AD-Beans decimal und datepicker)
-  'zahl-schmal': 'ad-decimal-field', 'zahl-einheit': 'ad-decimal', datebox: 'ad-datepicker' };   // .invalid (jetzt .ad-field-invalid) fehlt hier: das Wort steht auch in Adressen (example.invalid)
+  'zahl-schmal': 'ad-decimal-field', 'zahl-einheit': 'ad-decimal', datebox: 'ad-datepicker',
+  // seit 5.21.0 (APD-136/Y-47): die inneren Klassen des Fensters am iPhone
+  blatt: 'sheet-open', 'blatt-geist': 'sheet-ghost', 'blatt-schleier': 'sheet-scrim', 'blatt-zieht': 'sheet-dragging', 'blatt-faehrt': 'sheet-gliding' };   // .invalid (jetzt .ad-field-invalid) fehlt hier: das Wort steht auch in Adressen (example.invalid)
 // seit wann die neue Klasse gilt und welcher Testfall sie verlangt (fehlt: 5.12.0, APD-135/T-14)
 const ALTE_KLASSEN_SEIT = { fab: ['5.20.0', 'APD-136/Y-39'], schnell: ['5.20.0', 'APD-136/Y-39'], griff: ['5.20.0', 'APD-136/Y-39'], blase: ['5.20.0', 'APD-136/Y-39'],
   'ohne-glas': ['5.13.0', 'APD-135/T-45'], cap: ['5.13.0', 'APD-135/T-45'], weiter: ['5.13.0', 'APD-135/T-45'], pf: ['5.13.0', 'APD-135/T-45'],
   'zahl-schmal': ['5.19.0', 'APD-149/S-82'], 'zahl-einheit': ['5.19.0', 'APD-149/S-82'], datebox: ['5.19.0', 'APD-149/S-82'],
   ...Object.fromEntries(['nb', 'nb1', 'nb-title', 'pnav', 'pnav-title'].map(k => [k, ['5.18.0', 'APD-149/S-51']])),
-  fclear: ['5.18.0', 'APD-136/Y-29'], mitx: ['5.18.0', 'APD-136/Y-29'], rueck: ['5.18.0', 'APD-136/Y-29'] };
+  fclear: ['5.18.0', 'APD-136/Y-29'], mitx: ['5.18.0', 'APD-136/Y-29'], rueck: ['5.18.0', 'APD-136/Y-29'],
+  ...Object.fromEntries(['blatt', 'blatt-geist', 'blatt-schleier', 'blatt-zieht', 'blatt-faehrt'].map(k => [k, ['5.21.0', 'APD-136/Y-47']])) };
 // Meldungen ‚R-1.14 APD-135/T-14 <name> Z. <n>: alte Klasse .<alt> (Selektor, class, classList) – heißt seit 5.12.0 .<neu>‘. Gesucht wird ohne Kommentare (dort
 // beschreiben die alten Namen den Wechsel): Selektor – .<alt> in CSS (Datei .css bzw. <style>), in einer Zeichenkette des Codes oder nicht hinter einem Namen
 // (kein Zugriff obj.<alt>); class – class="…", className = '…'; classList – classList.add('<alt>') usw. Die Farbe --beruehrt ist keine Klasse.

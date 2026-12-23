@@ -667,8 +667,8 @@ html.phone .ad-notice-close { align-self: center; }
 html.phone .dlg-body.ad-quicklook { padding: 16px; }
 /* Seit 4.29.0 (R-1.7, APD-63): am iPhone trägt die Seite selbst den rechten Rand – Safari zählt den rechten Innenabstand eines
    Rollbereichs nicht mit, sonst blieben quer die letzten Pixel unter der Aussparung und ließen sich nicht hervorrollen */
-html.phone :is(#dlg, .blatt-geist) .dlg-body.ad-quicklook { padding-right: 0; }
-html.phone :is(#dlg, .blatt-geist) .ad-quicklook-page { box-sizing: content-box; padding-right: max(16px, var(--safe-right)); }
+html.phone :is(#dlg, .sheet-ghost) .dlg-body.ad-quicklook { padding-right: 0; }
+html.phone :is(#dlg, .sheet-ghost) .ad-quicklook-page { box-sizing: content-box; padding-right: max(16px, var(--safe-right)); }
 /* Seit 4.11.2: Drucken (PDF) – nur der Inhalt von #printout, alles andere ausgeblendet; #printout füllt und leert die AD-Bean quicklook (seit 5.17.0) */
 #printout { display: none; }
 @media print {
@@ -842,29 +842,29 @@ html.phone #bar .ad-searchfield { margin-top: 2px; }
 .bbar .bnote > div { flex: 1 1 160px; }
 .bbar .bnote button { font-size: var(--tb-body); }
 /* R-4.6 (seit 5.0.0, APD-151): das Fenster steht auf iPad und iPhone in der Mitte, so hoch wie sein Inhalt, Maße wie dialog oben (R-4.8, Ecken
-   18 px rundum); abgedunkelt wird mit .blatt-schleier statt ::backdrop (damit Ziehen und Abdunkeln zusammen laufen, APD-72), die Seite dahinter
-   bleibt groß. .blatt-geist = Abbild beim Schließen. Bis 4.71.1 war das Fenster am iPhone ein Blatt (APD-61 Teil 2): bildschirmbreit von knapp unter
+   18 px rundum); abgedunkelt wird mit .sheet-scrim statt ::backdrop (damit Ziehen und Abdunkeln zusammen laufen, APD-72), die Seite dahinter
+   bleibt groß. .sheet-ghost = Abbild beim Schließen. Bis 4.71.1 war das Fenster am iPhone ein Blatt (APD-61 Teil 2): bildschirmbreit von knapp unter
    der Statusleiste bis unten, oben 26 px rund, die Seite wich verkleinert zurück (html.blatt-zurueck). Am iPhone bleibt die Kopfzeile kompakt (15.17). */
-html.blatt #dlg::backdrop { background: transparent; }
+html.sheet-open #dlg::backdrop { background: transparent; }
 /* R-1.7 (seit 5.0.0, APD-151): am iPhone bleibt das Fenster außerhalb der Aussparung und der sicheren Ränder (quer 62 px) – höchstens so breit, dass links
    und rechts gleich viel Rand bleibt, mindestens 12 px (R-4.8: schmaler nur, wenn der Bildschirm es verlangt) */
 html.phone dialog#dlg { --dlg-frei: calc(100vw - 2 * max(12px, var(--safe-left), var(--safe-right)));
   min-width: min(max(480px, calc(480px * var(--f-body))), 90vw, var(--dlg-frei)); max-width: min(90vw, var(--dlg-frei)); }
 html.phone dialog#dlg.wide { width: min(1100px, var(--dlg-frei)); max-width: none; }
-.blatt-schleier { position: fixed; inset: 0; z-index: 45; background: #000; opacity: 0; pointer-events: none; display: none; }
-html.blatt .blatt-schleier { display: block; }
-.blatt-geist { z-index: 46; pointer-events: none; overflow: hidden; }
-html.blatt-zieht, html.blatt-zieht * { -webkit-user-select: none; user-select: none; }
+.sheet-scrim { position: fixed; inset: 0; z-index: 45; background: #000; opacity: 0; pointer-events: none; display: none; }
+html.sheet-open .sheet-scrim { display: block; }
+.sheet-ghost { z-index: 46; pointer-events: none; overflow: hidden; }
+html.sheet-dragging, html.sheet-dragging * { -webkit-user-select: none; user-select: none; }
 #dlg .dlg-head { touch-action: none; }
 #dlg .dlg-body { overscroll-behavior: none; }
 html.phone .ad-alert { width: min(360px, calc(100vw - 32px)); }
 html.phone .ad-alert.ad-alert-wide { width: min(600px, calc(100vw - 24px)); }
-html.phone :is(#dlg, .blatt-geist) .dlg-head { gap: 8px; padding: 10px 12px 8px; }
-html.phone :is(#dlg, .blatt-geist) .dlg-head .hl, html.phone :is(#dlg, .blatt-geist) .dlg-head .hr { flex: none; gap: 8px; }
-html.phone :is(#dlg, .blatt-geist) .dlg-head .mid { flex: 1; max-width: none; min-width: 0; }
-html.phone :is(#dlg, .blatt-geist) .dlg-head h3 { font-size: var(--tb-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-html.phone :is(#dlg, .blatt-geist) .dlg-head .grp button:not(.txt) { width: 44px; min-width: 44px; }
-html.phone :is(#dlg, .blatt-geist) .dlg-body { padding: 8px 16px 20px; }
+html.phone :is(#dlg, .sheet-ghost) .dlg-head { gap: 8px; padding: 10px 12px 8px; }
+html.phone :is(#dlg, .sheet-ghost) .dlg-head .hl, html.phone :is(#dlg, .sheet-ghost) .dlg-head .hr { flex: none; gap: 8px; }
+html.phone :is(#dlg, .sheet-ghost) .dlg-head .mid { flex: 1; max-width: none; min-width: 0; }
+html.phone :is(#dlg, .sheet-ghost) .dlg-head h3 { font-size: var(--tb-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.phone :is(#dlg, .sheet-ghost) .dlg-head .grp button:not(.txt) { width: 44px; min-width: 44px; }
+html.phone :is(#dlg, .sheet-ghost) .dlg-body { padding: 8px 16px 20px; }
 html.phone .step-head { flex-wrap: wrap; row-gap: 8px; }
 /* Kasten-Kopf: Titel und Mikrofon in der ersten Zeile, Options-Kapseln darunter */
 html.phone .step-head > label:first-child { flex: 1 0 60%; }   /* U5: der Titel bricht um, statt hinauszuragen */
@@ -908,21 +908,21 @@ dialog.gleitet.runter { transition: top .25s ease-in-out; }
    Antippfläche von 44 × 44, das Suchfeld als Kapsel 32 px (R-3.1: Kapseln ab 28). */
 @media (orientation: landscape) and (max-height: 500px) {
   /* L2 (R-1.10): iPhone quer wachsen die Leisten nicht – Titel 17, Icons 20, Höhe 32 wie bei Standard; der Inhalt wächst */
-  html.phone :is(.ad-navigationbar, #dlg .dlg-head, .blatt-geist .dlg-head) { --fb: 1; --k: 1; --tb-body: 17px; --tb-title3: 20px; --tb-subhead: 15px; --tb-footnote: 13px; }
+  html.phone :is(.ad-navigationbar, #dlg .dlg-head, .sheet-ghost .dlg-head) { --fb: 1; --k: 1; --tb-body: 17px; --tb-title3: 20px; --tb-subhead: 15px; --tb-footnote: 13px; }
   html.phone .ad-navigationbar { min-height: 32px; padding-top: var(--safe-top); padding-bottom: 0; }
   html.phone #bar .ad-searchfield { margin: 0 0 3px; }
-  html.phone :is(#dlg, .blatt-geist) .dlg-head { padding-top: 0; padding-bottom: 0; min-height: 32px; }
-  html.phone :is(.ad-navigationbar, :is(#dlg, .blatt-geist) .dlg-head) .grp { height: 32px; border-radius: 16px; }
-  html.phone :is(.ad-navigationbar, :is(#dlg, .blatt-geist) .dlg-head) .grp button { border-radius: 16px; }
-  html.phone :is(.ad-navigationbar, :is(#dlg, .blatt-geist) .dlg-head) .grp button:not(.txt):is(.on, .fill)::before { width: 25px; height: 25px; }
+  html.phone :is(#dlg, .sheet-ghost) .dlg-head { padding-top: 0; padding-bottom: 0; min-height: 32px; }
+  html.phone :is(.ad-navigationbar, :is(#dlg, .sheet-ghost) .dlg-head) .grp { height: 32px; border-radius: 16px; }
+  html.phone :is(.ad-navigationbar, :is(#dlg, .sheet-ghost) .dlg-head) .grp button { border-radius: 16px; }
+  html.phone :is(.ad-navigationbar, :is(#dlg, .sheet-ghost) .dlg-head) .grp button:not(.txt):is(.on, .fill)::before { width: 25px; height: 25px; }
   html.phone #bar .ad-searchfield-navigator { height: 32px; border-radius: 16px; }
   html.phone #bar .ad-searchfield-navigator .ad-searchfield-step { border-radius: 16px; }
-  html.phone :is(.ad-navigationbar, :is(#dlg, .blatt-geist) .dlg-head) .round, html.phone :is(#dlg, .blatt-geist) .dlg-head .grp button:not(.txt) { min-height: 0; }
-  html.phone :is(.ad-navigationbar, :is(#dlg, .blatt-geist) .dlg-head) .round { width: 32px; min-width: 32px; height: 32px; position: relative; }
-  html.phone :is(.ad-navigationbar, :is(#dlg, .blatt-geist) .dlg-head) .round::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
+  html.phone :is(.ad-navigationbar, :is(#dlg, .sheet-ghost) .dlg-head) .round, html.phone :is(#dlg, .sheet-ghost) .dlg-head .grp button:not(.txt) { min-height: 0; }
+  html.phone :is(.ad-navigationbar, :is(#dlg, .sheet-ghost) .dlg-head) .round { width: 32px; min-width: 32px; height: 32px; position: relative; }
+  html.phone :is(.ad-navigationbar, :is(#dlg, .sheet-ghost) .dlg-head) .round::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
   html.phone #bar .ad-searchfield-box .ad-searchfield-input { height: 32px; min-height: 0; border-radius: 16px; }
   html.phone .ad-navigationbar { row-gap: 0; }
-  html.phone :is(#dlg, .blatt-geist) .dlg-head h3 { min-height: 0; }
+  html.phone :is(#dlg, .sheet-ghost) .dlg-head h3 { min-height: 0; }
 }
 /* R-1.9 (seit 4.35.0, APD-43 H3): mit ‚Kontrast erhöhen‘ stehen Icons, die sonst nur Linienfarbe haben (› in Listen, ⓧ in Feldern und
    im Suchfeld), in Grau Text – am Ende, damit es die Farben der Bauteile übersteuert */

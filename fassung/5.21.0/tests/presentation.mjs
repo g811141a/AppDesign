@@ -227,7 +227,7 @@ export async function presentation(pw, { out } = {}) {
   s = await z();
   fall('S-8', 'danach nur das Fenster', !s.msg && s.stack === 'sheet');
   // S-9 Fenster aus dem Fenster (H-3)
-  await t.schritt(p, 'S-9 anderes Fenster', async () => { await tippe('#adAnderes'); await warteBis(p, () => !document.querySelector('.blatt-geist') && !AD.dlg.getAnimations().length, { max: 3000 }); });
+  await t.schritt(p, 'S-9 anderes Fenster', async () => { await tippe('#adAnderes'); await warteBis(p, () => !document.querySelector('.sheet-ghost') && !AD.dlg.getAnimations().length, { max: 3000 }); });
   s = await z();
   fall('S-9', `das alte ist zu, nur ein Fenster (Stapel ‚${s.stack}‘, Titel ‚${s.dlgTitel}‘)`, s.stack === 'sheet' && /Anderes Fenster/.test(s.dlgTitel) && /Fenster ‚Eintrag bearbeiten‘ zu · replaced/.test(s.log));
   await tippe('#dlgX');
@@ -331,7 +331,7 @@ export async function presentation(pw, { out } = {}) {
   // leer; danach hält sourcehighlight nichts mehr und kein Element trägt aria-expanded="true". Quelle ist ‚Mehr‘ der Seitenleiste des Katalogs.
   const nachher = () => cmd(() => ({ stack: AD.presentation.stack.map(h => h.kind).join(' › '), held: AD.sourcehighlight.heldItems.length, exp: document.querySelectorAll('[aria-expanded="true"]').length,
     on: !!document.querySelector('#sideMore.on'), quelle: AD.sourcehighlight.sourceItem }));
-  const ohneBewegung = () => warteBis(p, () => !document.querySelector('.zu-geist, .blatt-geist') && !document.getAnimations().some(a => a.playState === 'running'), { max: 3000 });
+  const ohneBewegung = () => warteBis(p, () => !document.querySelector('.zu-geist, .sheet-ghost') && !document.getAnimations().some(a => a.playState === 'running'), { max: 3000 });
   const eintrag = async (was, art, oeffnen, schliessen) => {
     await t.schritt(p, `S-19 ${was} öffnen`, async () => { await oeffnen(); await ohneBewegung(); });
     s = await z();
@@ -493,8 +493,8 @@ export async function presentation(pw, { out } = {}) {
   await t.schritt(p, 'S-31 Nächster Eintrag (replace)', async () => {
     await p.tap('#adBlaettern', { timeout: 4000 }).catch(e => t.fehler('APD-149', `Tippen auf #adBlaettern: ${e.message.split('\n')[0]}`));
     // sofort danach: kein Abbild, keine Bewegung am Fenster, die Abdunkelung bleibt
-    sofort = await cmd(() => ({ geist: !!document.querySelector('.blatt-geist'), anim: AD.dlg.getAnimations({ subtree: true }).filter(a => a.playState === 'running').length,
-      blatt: document.documentElement.classList.contains('blatt'), offen: AD.dlg.open }));
+    sofort = await cmd(() => ({ geist: !!document.querySelector('.sheet-ghost'), anim: AD.dlg.getAnimations({ subtree: true }).filter(a => a.playState === 'running').length,
+      blatt: document.documentElement.classList.contains('sheet-open'), offen: AD.dlg.open }));
     await ruhe();
   });
   s = await z();
