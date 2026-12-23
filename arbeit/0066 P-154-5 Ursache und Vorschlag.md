@@ -20,6 +20,12 @@
 > (`e.touches.length !== 1`) und wirkt nicht; 3. wie 1. Darum wirken 18 von 36. Das Hochrollen und der neue Fokus (V-3) sind es nicht: in der zweiten Messung gab es sie nicht.
 > Weiter offen: warum das Ende in der echten App fehlt und in Testfassung 1 mit demselben Code nicht. Seite A von Testfassung 2 entscheidet, ob Mitschrift bzw. zusätzliche Hörer es verdeckten.
 
+> **Nachtrag 4, 23.12.2026: Testfassung 2, Seiten A bis D ohne Fehler (Nutzer).** Seite A ist `ui.js` 5.19.1 unverändert – der Code allein löst den Fehler am Gerät nicht aus, auch nicht
+> `preventDefault` bei `touchstart`; die Mitschrift hat nichts verdeckt. B bis D belegen damit keine Lösung. Verbliebene Unterschiede der echten App: Zustand der laufenden Sitzung (nicht bekannt, ob
+> neu gestartet), echte Reisen und Einstellungen, Service Worker, Manifest. Testfassung wieder von `main` entfernt (bb3e95d, `main` inhaltlich gleich 5.19.1).
+> Nächster Schritt: drei Fragen an den Nutzer (`0066 P-154-5 Drei kurze Proben.md`). Falls es offen bleibt, Rückfallweg ohne bekannte Ursache: auslösen, auch wenn das Ende fehlt
+> (`pointerdown` kam 36 von 36 an), und den Berühr-Effekt zeitlich begrenzen; prüfbar mit der nachgebildeten Messung.
+
 ## Gemessen (iPad quer, Nutzer 23.12.2026, 3.76.1 / 5.19.1)
 
 - Feld Gesamtausgaben, 22 Berührungen von ⓧ und Pfeil: bei **keiner** kommt das Loslassen an (weder `pointerup` noch `pointercancel`).
