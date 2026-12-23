@@ -226,11 +226,10 @@ export function masseStile() {
       if (!deckend(/\bprint\b/, teil)) R('R-3.9', `APD-62/L-9 keine Stilregel für die Ausgabe ohne Unschärfe für ${teil}`);
     }
   }
-  // R-6.7 Tabelle: der Tabellenkopf haftet beim Rollen (App; die Ausgabe wird nicht gerollt), Links ohne Unterstreichung, Zahlenspalten (th/td.num) rechtsbündig
+  // R-6.7 Tabelle in Vorschau und Ausgabe: Links ohne Unterstreichung, Zahlenspalten (th/td.num) rechtsbündig (seit 5.24.0 ohne haftenden Kopf – im Inhalt gibt es keine Tabelle, R-6.6)
   document.querySelectorAll('table').forEach(t => {
     if (!vis(t)) return;
-    const aus = !!t.closest('.rt, #printout, .sync-report'), n = `Tabelle ${t.className ? '.' + t.className.trim().replace(/\s+/g, '.') : ''}`;
-    if (!aus) t.querySelectorAll(':scope > thead th').forEach(th => { if (vis(th) && cs(th).position !== 'sticky') R('R-6.7', `${n}: Kopf ‚${name(th)}‘ haftet nicht (position ${cs(th).position})`); });
+    const n = `Tabelle ${t.className ? '.' + t.className.trim().replace(/\s+/g, '.') : ''}`;
     t.querySelectorAll('a[href]').forEach(a => { if (vis(a) && cs(a).textDecorationLine !== 'none') R('R-6.7', `${n}: Link ‚${name(a)}‘ unterstrichen`); });
     t.querySelectorAll('td.num, th.num').forEach(c => { if (vis(c) && !/right|end/.test(cs(c).textAlign)) R('R-6.7', `${n}: Zahlenspalte ‚${name(c)}‘ nicht rechtsbündig (${cs(c).textAlign})`); });
   });
@@ -620,6 +619,8 @@ export function measurePage([skip, sources, frameCheck]) {
       const h = e.offsetHeight, soll = quer ? 32 : Math.round(44 * (parseFloat(cs(e).getPropertyValue('--fb')) || 1));
       if (vis(e) && Math.abs(h - soll) > 1) R('R-2.4', `iPhone ${quer ? 'quer' : 'hoch'}: ${label(e) || '.' + e.classList[0]} in der Leiste ${Math.round(h)} statt ${soll} px hoch`);
     });
+    // seit 5.24.0 (APD-194/T-1): auch der ganze Fensterkopf bleibt quer 32 px hoch (mit Linie 33) – die Zusatzzeile steht neben dem Titel
+    if (quer) document.querySelectorAll('#dlg[open] .dlg-head').forEach(e => { if (vis(e) && e.offsetHeight > 34) R('R-2.4', `APD-194/T-1 iPhone quer: Fensterkopf ${e.offsetHeight} statt 32 px hoch`); });
   }
   const side = document.getElementById('side');
   if (side && vis(side)) side.querySelectorAll('.side-head, .bhint').forEach(e => { if (scroller(e)) R('R-2.1', `.${e.classList[0]} liegt im Scrollbereich der Seitenleiste – federt mit`); });
@@ -931,9 +932,9 @@ export function measurePage([skip, sources, frameCheck]) {
   });
   document.querySelectorAll('#app table').forEach(t => { if (vis(t) && !t.closest('.rt') && t.offsetWidth > t.parentElement.clientWidth + 1 && !/auto|scroll/.test(cs(t.parentElement).overflowX)) R('R-6.3', `Tabelle breiter als ihr Platz (${t.offsetWidth} statt ${t.parentElement.clientWidth} px)`); });
   if (document.documentElement.scrollWidth > innerWidth + 1) R('R-6.3', 'Seite breiter als der Bildschirm');
-  // seit 4.45.0 (R-6.6, APD-97): im iPad-Aufbau zeigt ein Inhalt unter 700 px (z. B. hoch neben der Seitenleiste) keine Tabelle, sondern Kästen
-  { const a = document.querySelector('#app'); if (a && vis(a) && !document.documentElement.classList.contains('phone') && a.clientWidth < 700)
-    document.querySelectorAll('#app table').forEach(t => { if (vis(t) && !t.closest('.rt, dialog')) R('R-6.6', `Tabelle im schmalen Inhalt (${a.clientWidth} px) statt Kästen: ${t.tagName.toLowerCase()}${t.classList[0] ? '.' + t.classList[0] : ''}`); }); }
+  // R-6.6 (seit 4.45.0, APD-97, unter 700 px am iPad; seit 5.24.0, RLB-141, auf jedem Gerät und in jeder Breite): im Inhalt keine Tabelle, sondern Kacheln
+  { const a = document.querySelector('#app'); if (a && vis(a))
+    document.querySelectorAll('#app table').forEach(t => { if (vis(t) && !t.closest('.rt, dialog')) R('R-6.6', `Tabelle im Inhalt (${a.clientWidth} px) statt Kacheln: ${t.tagName.toLowerCase()}${t.classList[0] ? '.' + t.classList[0] : ''}`); }); }
   // seit 4.37.0 (R-1.10): auch der Rollbereich wird nie breiter – sonst gehört ihm das waagrechte Wischen (Navigation, R-7.5)
   document.querySelectorAll('#app > .rolle, #side .side-list').forEach(r => { if (vis(r) && r.scrollWidth > r.clientWidth + 1) R('R-6.3', `Inhalt breiter als sein Rollbereich (${r.scrollWidth} statt ${r.clientWidth} px)`); });
   // R-1.10 (seit 4.37.0, APD-43 Teil 2, P2 Punkt 1, G4, G6): keine Schrift und keine Zeilenhöhe in px in den Stilen (außer Ausgabe .rt und

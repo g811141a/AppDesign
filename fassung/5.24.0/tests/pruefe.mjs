@@ -281,7 +281,7 @@ export const GEGENPROBEN_MASSE = {
   untermenue: { zeichen: /R-4\.9 Untermenü mit 6 Einträgen/, was: 'sechs Einträge im Untermenü (APD-40/A-6)' },
   schalter: { zeichen: /R-5\.9 Schalterzeile .*statt 52/, was: 'Schalterzeile 48 px (APD-40/A-7)' },
   kapsel: { zeichen: /R-5\.9 Options-Kapsel .*Schrift 16 px/, was: 'Options-Kapsel Schrift 16 px (APD-40/A-7)' },
-  kopf: { zeichen: /R-6\.7 .*haftet nicht/, was: 'Tabellenkopf ohne sticky (APD-40/A-8)' },
+  tabelle: { zeichen: /R-6\.6 Tabelle im Inhalt/, was: 'Tabelle im Inhalt der App (RLB-141, seit 5.24.0; bis 5.23.0 kopf: Tabellenkopf ohne sticky, APD-40/A-8)' },
   link: { zeichen: /R-6\.7 .*unterstrichen/, was: 'Link in der Tabelle unterstrichen (APD-40/A-8)' },
   // seit 4.52.0 (APD-40 Pakete B und C, arbeit/APD-40 Paket B.md und Paket C.md); test: die Prüfung der App, die den Fehler melden muss (sonst hig)
   punkte: { zeichen: /R-4\.10 .*endet auf ‚…‘/, was: 'Menüpunkt ‚Umbenennen …‘ (APD-40/B-1)' },
@@ -312,6 +312,8 @@ export const GEGENPROBEN_MASSE = {
   // seit 5.21.0: Ausgewähltes leuchtet wie bis 5.20.0 (APD-184/T-1) · eine gefüllte Schaltfläche wird beim Berühren weiß (APD-185/T-1)
   flach: { zeichen: /R-3\.2 APD-184\/T-1 /, was: 'Ausgewähltes wirft Schatten (APD-184/T-1)' },
   farbe: { zeichen: /R-3\.6 APD-185\/T-1 /, was: 'gefüllte Schaltfläche wird beim Berühren weiß (APD-185/T-1)' },
+  // seit 5.24.0 (APD-194): die Zusatzzeile unter dem Titel macht den Fensterkopf am iPhone quer höher, wie bis 5.23.0
+  fensterkopf: { zeichen: /R-2\.4 APD-194\/T-1 /, was: 'Zusatzzeile unter dem Titel am iPhone quer (APD-194/T-1)', test: 'ablauf-preis-km' },
   schattenoben: { zeichen: /R-3\.2 APD-186\/T-2 /, was: 'Schatten reicht nach oben wie bis 5.20.0 (APD-186/T-2)' },
 };
 function gegenprobeMasse(fall) {
@@ -327,13 +329,14 @@ function gegenprobeMasse(fall) {
     menue: () => stil('.menu:not(.submenu) { width: 320px !important; }'),
     flach: () => stil('.side-row.current, .irow.current, button.on, button[aria-pressed="true"], .check.chip:has(input:checked) { box-shadow: 0 2px 4px rgba(0,0,0,.1), 0 5px 18px rgba(0,122,255,.5) !important; }'),
     farbe: () => stil('button.highlighted { background: #ffffff !important; }'),
+    fensterkopf: () => stil('.dlg-head .mid { display: block !important; }'),
     schattenoben: () => stil(':root { --shadow-1: 0 3px 28px rgba(0,0,0,.16) !important; }'),
     infotext: () => stil('.menu .mi.has-sub { padding-top: 0 !important; padding-bottom: 0 !important; }'),
     untermenue: () => new MutationObserver(() => document.querySelectorAll('.menu.submenu').forEach(m => { const mi = m.querySelector('.mi');
       while (mi && m.querySelectorAll('.mi').length < 6) m.append(mi.cloneNode(true)); })).observe(document, { subtree: true, childList: true }),
     schalter: () => stil('.swlist .check { min-height: 48px !important; }'),
     kapsel: () => stil('.check.chip { font-size: 16px !important; }'),
-    kopf: () => stil('thead th { position: static !important; }'),
+    tabelle: () => beob(() => { const r = document.querySelector('#app > .rolle'); if (r && !r.querySelector('table[data-gp]')) r.insertAdjacentHTML('beforeend', '<table data-gp><tr><td>Tag</td></tr></table>'); }),
     link: () => stil('table a[href] { text-decoration: underline !important; }'),
     punkte: () => beob(() => document.querySelectorAll('.menu .mi:first-of-type').forEach(mi => { if (!mi.dataset.gp) { mi.dataset.gp = 1; mi.append(' …'); } })),
     icongruppe: () => beob(() => document.querySelectorAll('.menu').forEach(m => { const ic = x => x?.matches?.('.mi') && x.querySelector(':scope > svg.ic:not(.chev)');

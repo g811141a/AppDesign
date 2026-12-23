@@ -77,7 +77,7 @@ const VORLAGE = path.join(hier, '..', 'vorlage', 'index.html');
 // row) – bis 5.14.0 standen hier die Namen bis 5.12.x (appearanceMenuItem, scrollRowHtml)
 export const ALTE_NAMEN = {
   ansagen: 'announce', aufzaehlung: 'listHtml', darstellungMenuItem: 'appearance.menuItem', ersterFehler: 'field.focusFirstInvalid', feldFehler: 'field.setError',
-  fokus: 'focus', glasAusBackup: 'glassFromBackup', halten: 'longPress', inhaltSchmal: 'compactWidth', leerHtml: 'contentUnavailableHtml',
+  fokus: 'focus', glasAusBackup: 'glassFromBackup', halten: 'longPress', inhaltSchmal: 'compactWidth (bis 5.23.0, seit 5.24.0 entfallen)', leerHtml: 'contentUnavailableHtml',
   leerSuche: 'searchUnavailableHtml', messungMenuItems: 'measureMenuItems', navAnmelden: 'navRegister', navSeite: 'navSidebar', navVor: 'navPush',
   navZurueck: 'navPop', onNeuerTag: 'onDayChange', rolle: 'scrollview', rollen: 'scrollBy', sucheAnmelden: 'searchRegister',
   sucheBeendenHtml: 'searchCancelHtml', suchenMenuItems: 'searchMenuItems', wischHtml: 'segmentedcontrol.html mit row',

@@ -7,14 +7,25 @@ allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
 AppDesign 5.24.0 · Designrichtlinie allgemein 5.24.0 · Zusammenarbeit allgemein 3.30.0 · Reiselogbuch 3.81.0 (Fassung 5.24.0)
 
-Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung AppDesign 0061, im Chat). Die Regeltexte dazu sind ein Entwurf (`arbeit/RLB-141 0063 Wortlaut.md`) und noch nicht eingesetzt.
+Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung AppDesign 0061, im Chat). Die Regeltexte dazu
+(`arbeit/RLB-141 0063 Wortlaut.md`) und APD-194 sind freigegeben und eingesetzt (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja‘ auf die Frage nach den elf Texten und dem Hinweis neben dem Titel).
 
 **RLB-141 – Ein Aufbau für alle Geräte und Formate** (Reiselogbuch 3.81.0)
 
 - **`v5/ui.js`:** Steht im Rollbereich eine haftende Hinweisleiste (`.ad-notice.bar`), zählt ihre Unterkante als oberer Rand. Der oberste Eintrag bleibt beim Drehen und bei anderer Textgröße unter ihr stehen, und die Suche springt
   nicht mehr hinter sie. Vorher verdeckte die Leiste den obersten Tag eines gesperrten oder gelöschten Reiselogbuchs.
-- **Prüfungen:** RLB-141/T-5 und RLB-141/T-7 im Reiselogbuch (`ablauf-ein-aufbau`).
+- **Designrichtlinie:** R-6.6 ‚Einträge immer als Kacheln‘; dazu R-1.10, R-6.1, R-6.5, R-6.7, 3, 9, 15.13 und 15.24.
+- **Schnittstelle:** `AD.compactWidth` entfällt, keine App fragt mehr danach.
+- **Prüfungen:** RLB-141/T-5 und RLB-141/T-7 im Reiselogbuch (`ablauf-ein-aufbau`). R-6.6 (`hig`) meldet jetzt jede Tabelle im Inhalt, auf jedem Gerät und in jeder Breite, Gegenprobe `masse:tabelle`. Sie ersetzt die
+  Prüfung auf den haftenden Tabellenkopf (R-6.7), den es im Inhalt nicht mehr gibt.
 - AD-Bean: `scrollview`, `searchfield`
+
+**APD-194 – Fensterkopf am iPhone quer bleibt gleich hoch** (selbst gefunden)
+
+- **`v5/design.css`:** Erschien beim Eintragen ‚Automatisch gespeichert um …‘ unter dem Titel, wurde der Kopf 12 px höher, und der Inhalt sprang unter dem Finger weg. Am iPhone quer steht der Hinweis jetzt neben dem
+  Titel, der Kopf bleibt 32 px hoch (R-2.4).
+- **Prüfungen:** APD-194/T-1 nach jedem Schritt (`hig`), Gegenprobe `masse:fensterkopf`; APD-194/T-2 im Reiselogbuch (`ablauf-preis-km`).
+- AD-Bean: keine, weil nur Werte im gemeinsamen CSS des Fensterkopfs.
 
 **APD-184 – Ausgewähltes liegt flach, auch in der Hinweis-Kachel**
 

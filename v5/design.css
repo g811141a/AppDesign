@@ -969,6 +969,10 @@ dialog.gleitet.runter { transition: top .25s ease-in-out; }
   html.phone #bar .ad-searchfield-box .ad-searchfield-input { height: 32px; min-height: 0; border-radius: 16px; }
   html.phone .ad-navigationbar { row-gap: 0; }
   html.phone :is(#dlg, .sheet-ghost) .dlg-head h3 { min-height: 0; }
+  /* seit 5.24.0 (APD-194): die Zusatzzeile (‚Automatisch gespeichert um …‘) steht neben dem Titel – darunter machte sie den Kopf 12 px höher,
+     und der Inhalt sprang beim Eintragen unter dem Finger weg */
+  html.phone :is(#dlg, .sheet-ghost) .dlg-head .mid { display: flex; align-items: baseline; justify-content: center; gap: 8px; }
+  html.phone :is(#dlg, .sheet-ghost) .dlg-head .mid :is(h3, .sub) { flex: 0 1 auto; min-width: 0; }
 }
 /* R-1.9 (seit 4.35.0, APD-43 H3): mit ‚Kontrast erhöhen‘ stehen Icons, die sonst nur Linienfarbe haben (› in Listen, ⓧ in Feldern und
    im Suchfeld), in Grau Text – am Ende, damit es die Farben der Bauteile übersteuert */

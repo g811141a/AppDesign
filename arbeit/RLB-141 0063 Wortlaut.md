@@ -1,6 +1,6 @@
-# Wortlaut zu RLB-141 (ein Aufbau, Tage als Kacheln) – Entwurf
+# Wortlaut zu RLB-141 (ein Aufbau, Tage als Kacheln)
 
-Sitzung AppDesign 0063 · 23.12.2026 · **Entwurf, noch nicht freigegeben und nicht eingesetzt.** Der Bau ist freigegeben (Nutzer 23.12.2026, Sitzung AppDesign 0061, im Chat) und in 5.24.0 / 3.81.0 fertig, nichts
+Sitzung AppDesign 0063 · 23.12.2026 · **Freigegeben (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja‘) und in 5.24.0 / 3.81.0 eingesetzt.** Der Bau ist freigegeben (Nutzer 23.12.2026, Sitzung AppDesign 0061, im Chat) und in 5.24.0 / 3.81.0 fertig, nichts
 veröffentlicht. Vorschau, HTML und PDF bleiben, wie sie sind (R-6.2).
 
 ## Designrichtlinie allgemein
@@ -37,6 +37,7 @@ Umbau ab AX1 nur noch ‚Sprechblasen-Schaltflächen untereinander‘.
 | 9 | RLB-125/J-7, RLB-125/J-8 (gesperrt) | nur die Vorschau als Seite; oben ‚PDF‘ und Teilen (blau gefüllt) | derselbe Inhalt wie im aktiven, nur zum Lesen; oben Teilen mit demselben Menü wie im aktiven |
 | 10 | RLB-126/J-3 (gelöscht) | Vorschau nur zum Lesen | derselbe Inhalt wie im aktiven, nur zum Lesen; ohne Teilen |
 
-## Danach zu tun
+## Danach getan
 
-- Nr. 1: `hig` meldet jede Tabelle im Inhalt, nicht mehr nur unter 700 px; `compactWidth` in `ui.js` entfällt (keine App nutzt es mehr).
+- Nr. 1: `hig` meldet jede Tabelle im Inhalt, nicht mehr nur unter 700 px; `compactWidth` steht nicht mehr in der Schnittstelle (nur noch innen in `splitview`).
+- Nicht geändert, weil nicht im Entwurf: R-5.8, R-7.4, R-8.1, 15.2 und 13 nennen weiter den ‚Kasten mit Feldern‘ bzw. einen haftenden Tabellenkopf.

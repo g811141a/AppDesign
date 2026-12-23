@@ -22,6 +22,8 @@ Seit 5.0.0 (APD-154) kennt die Drehprüfung (`rotate`, R-8.1) Menü und Sprechbl
 bündig bzw. unten bündig über der Backup-Kachel, ohne Platz linksbündig darunter bzw. darüber; ‚sichtbar‘ heißt im sichtbaren Teil der Liste; die Liste steht
 wie vor dem ersten Drehen), und `topKeep` gilt auch für die Seitenleiste (`sideTopKeep`, einmal je Liste). Gegenproben `PRUEF_GEGENPROBE=drehen:beside` und
 `drehen:oben` (`ROTATE_COUNTERCHECKS`, `rotateCountercheck(p)` vor dem Laden der Seite).
+Seit 5.24.0 meldet `hig.mjs` jede Tabelle im Inhalt der App (R-6.6, RLB-141), Gegenprobe `masse:tabelle`, und einen Fensterkopf, der am iPhone quer höher ist als 32 px (R-2.4, APD-194/T-1), Gegenprobe `masse:fensterkopf`.
+
 Seit 5.20.0 (APD-190/T-1, R-4.1): der Infotext unter einem Menüpunkt steht mindestens 4 px unter der letzten Zeile seines Namens, Gegenprobe `masse:infotext`.
 
 ```js

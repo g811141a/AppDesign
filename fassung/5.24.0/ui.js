@@ -3708,8 +3708,8 @@ const segmentedcontrol = createSegmentedcontrol(document.body);
 // Die App fragt isPhone() und baut ihre Seiten danach; bei einem Wechsel ruft ihr resize-Handler render().
 // Seit 4.28.1 (APD-36): die Höhe ohne Tastatur zählt (APD-36/S-3: verschiebt Safari den sichtbaren Bereich, wird innerHeight kleiner – das
 // iPad galt mit offener Tastatur als iPhone, das Fenster sprang an den linken Rand).
-// Seit 4.45.0 (APD-97, R-6.6): dieselbe Grenze für den Inhalt – compactWidth(#app) nennt einen schmaleren
-// (z. B. am iPad hoch neben der Seitenleiste). Seit 5.24.0 (RLB-141) fragt das Reiselogbuch nicht mehr danach: sein Inhalt hat in jeder Breite denselben Aufbau.
+// Seit 4.45.0 (APD-97): dieselbe Grenze für den Inhalt (z. B. am iPad hoch neben der Seitenleiste) – wechselt sie, baut splitview neu auf. Seit 5.24.0 (RLB-141, R-6.6)
+// hat der Inhalt in jeder Breite denselben Aufbau, darum steht compactWidth nicht mehr in der Schnittstelle.
 const SCHMAL = 700;
 const isPhone = () => innerWidth < SCHMAL || seitenHoehe() < 500;
 const compactWidth = el => !!el && el.clientWidth < SCHMAL;
@@ -4123,7 +4123,7 @@ function createSplitview({ primary, secondary, hasDetail = () => true, scrollanc
       announce: an => emit(an ? 'willShow' : 'willHide', { column: 'primary' }) },
   };
   navKlassen();
-  // Drehen, Fenstergröße, Textgröße: neu aufbauen, wenn sich Aufbau, Textgröße über AX1 oder die Grenze von 700 px (R-6.6) ändert, sonst nur messen.
+  // Drehen, Fenstergröße, Textgröße: neu aufbauen, wenn sich Aufbau, Textgröße über AX1 oder die Grenze von 700 px ändert, sonst nur messen.
   // Der Hörer läuft nach denen von ui.js (oberster Eintrag gemerkt, R-8.1); die Liste bleibt stehen (hold der AD-Bean scrollanchor)
   const check = () => {
     // R-8.1: ist ein Menü oder eine Abfrage aus der Seitenleiste offen, bleibt sie in jedem Fall sichtbar
@@ -6148,7 +6148,6 @@ return Object.seal({
   get AD_VERSION() { return AD_VERSION; },
   get appearance() { return appearance; },
   get breakable() { return breakable; }, set breakable(v) { breakable = v; },
-  get compactWidth() { return compactWidth; },
   get contentUnavailableHtml() { return contentUnavailableHtml; }, set contentUnavailableHtml(v) { contentUnavailableHtml = v; },
   get createAlert() { return createAlert; }, set createAlert(v) { createAlert = v; },
   get createApplication() { return createApplication; }, set createApplication(v) { createApplication = v; },
