@@ -37,7 +37,7 @@ Sitzungen: 0062 = session_01HyGMKQpwQuL3LdXsgfJQAD, 0063 = session_01HyGMKQENJHe
 1. **5.20.0 / 3.77.0 mit Import 1.5.0:** voller Lauf (nach der 2-Stunden-Grenze mit `--gruen-uebernehmen` fortsetzen). Veröffentlichen ist seit 22.12. freigegeben, aber erst nach grünem Lauf. P-155 ist ok (23.12.2026), damit fehlt nur noch der grüne Lauf.
 2. **P-155 ist ok**, der Auslöser des Zustands bleibt unbekannt (nach längerer Benutzung weiter darauf achten). Symbol ‚Test ⓧ‘ beim Nutzer erst nach einem Backup löschen lassen.
 3. Danach der Reihe nach weiter; 5.21.0 bis 5.24.0 sind nicht freigegeben. Vor 5.21.0 die geänderte Prüfung `ablauf-abspielen` (APD-169/T-7) selbst ansehen, dem Nutzer zugesagt.
-4. Vorschlag für das Backlog: weitere Prüfungen tippen kürzer als 80 ms (`tests/ablauf.mjs` checkClear B-12/B-13 und Treffer ↑, `tests/presentation.mjs`, Reiselogbuch `tests/ablauf-feld-rollen.mjs`; Fund 0062).
+4. Laut 0063 vom 23.12.2026 laufen fünf eigene Sitzungen, alle ab `bau-0063-field`, ohne Veröffentlichen: 0069 Fehlersuche in 5.24.0, 0070 Prüfungen tippen so lange wie ein echter Finger (Fund 0062), 0071 APD-195, 0072 RLB-6, 0073 APD-80 (nur Muster). Auftrag: `bau-0063-field`, `arbeit/0063 Auftrag Nacht 24.12.2026.md`. 0063 lässt nachts volle Läufe für 5.24.0, 5.21.0 und 5.23.0 laufen.
 5. Am Ende 0060 als Elternsitzung von 0061 informieren: session_01HyGMKQxz78LqxdLxZYSHDw.
 6. APD-194 steht im Backlog von 5.20.0 mit Priorität 2, das ist nur ein Vorschlag von Claude.
 
