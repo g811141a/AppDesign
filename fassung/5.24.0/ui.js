@@ -2333,7 +2333,7 @@ function onDayChange(fn) {
 // Bereich neben einer sichtbaren Seitenleiste, mit Platz für ‚Nach oben / Ans Ende‘, über Backup-Kachel, Offline-Zeile, unterer Leiste und Tastatur.
 // stays: der Hinweis bleibt stehen – seine Breite hängt dann nicht davon ab, ob die Schaltflächen gerade zu sehen sind; am iPhone steht er über ihnen.
 // keepPlaced hält ihn an seiner Stelle, bis die zurückgegebene Funktion läuft.
-function placeFloating(t, stays = false) {
+function placeFloatingNotice(t, stays = false) {
   if (!t.getClientRects().length) return;
   const side = document.getElementById('side'), phone = document.documentElement.classList.contains('phone');
   const r = side && !side.hidden && !phone ? side.getBoundingClientRect() : null;
@@ -2352,15 +2352,15 @@ function placeFloating(t, stays = false) {
   const tile = !left && side && !side.hidden ? sideFootRect(side) : null;
   // die kurze Meldung steht über einem Hinweis, der bleibt
   const card = stays ? null : document.querySelector('.ad-notice.floating:not([hidden])');
-  if (card) placeFloating(card, true);   // zuerst: die Offline-Zeile hebt gerade auch ihn an
+  if (card) placeFloatingNotice(card, true);   // zuerst: die Offline-Zeile hebt gerade auch ihn an
   const below = card?.getBoundingClientRect();
   const above = (box, gap) => box && box.height ? innerHeight - box.top - 28 + gap : 0;
   const lift = Math.max(bar && bar.height ? innerHeight - bar.top : 0, above(tile, 10), above(beside ? null : buttons, 10), above(below, 10));
   t.style.setProperty('--toast-lift', Math.round(lift) + 'px');
 }
 function keepPlaced(t, root = document.body, stays = false) {
-  const place = () => requestAnimationFrame(() => t.isConnected && placeFloating(t, stays));
-  placeFloating(t, stays);
+  const place = () => requestAnimationFrame(() => t.isConnected && placeFloatingNotice(t, stays));
+  placeFloatingNotice(t, stays);
   // Wechselt die Seite, solange der Hinweis steht (z. B. iPhone: zurück in die Startliste), neu ausrichten
   const watch = new MutationObserver(place);
   watch.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
@@ -2875,7 +2875,7 @@ const alert = createAlert(msg);
 // rechts das x; sie steht beim Rollen unter der Kopfzeile fest. Vorbild TipView (TipKit: Symbol, Text, Schaltfläche, x). Nach close nimmt die Bean die
 // Leiste weg, wenn die App sie nicht schon neu aufgebaut hat. Bis dahin baute das Reiselogbuch sie selbst (‚gesperrt‘).
 // APD-195 (Entwurf): schwebende Karte (style 'floating') unten über der Seite, für einen Hinweis, der bleibt, bis man ihn antippt oder schließt – Text,
-// Schaltfläche und x in einer Zeile, Lage wie die Meldung ‚Du bist offline‘ (placeFloating). Sie sperrt nichts; angesagt wird sie von dem, der sie zeigt.
+// Schaltfläche und x in einer Zeile, Lage wie die Meldung ‚Du bist offline‘ (placeFloatingNotice). Sie sperrt nichts; angesagt wird sie von dem, der sie zeigt.
 // CSS nur unter .ad-notice (Kasten; .ad-notice.floating Karte; .ad-notice.bar Leiste mit .ad-notice-content, .ad-notice-icon, .ad-notice-text, .ad-notice-close) und
 // .ad-notice-buttons (Schaltflächenzeile).
 function createNotice(element, { message = '', detail = '', buttons = [], style = 'box', icon = '', closable = false } = {}) {
@@ -3220,7 +3220,7 @@ function createApplication({ name, version, built = '', requires, serviceWorker 
   function showCard() {
     if (!card) return;
     const off = busy();
-    if (card.hidden !== off) { card.hidden = off; if (!off) placeFloating(card, true); }   // sofort an seiner Stelle, nicht erst im nächsten Bild
+    if (card.hidden !== off) { card.hidden = off; if (!off) placeFloatingNotice(card, true); }   // sofort an seiner Stelle, nicht erst im nächsten Bild
     if (off || card.dataset.announced) return;
     card.dataset.announced = '1';
     liveregion.announce(`Neue Version. ${name} ${update} ist bereit.`);

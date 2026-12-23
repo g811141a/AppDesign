@@ -394,6 +394,8 @@ export async function checkOffline(appDir, browser, { ansichten, grenze = 4500, 
       const side = document.getElementById('side'), phone = document.documentElement.classList.contains('phone'), fab = document.querySelector('.ad-scrollview-buttons');
       return { da: !k.hidden && !!R(k), text: k.querySelector('.ad-notice-text').innerText.replace(/\s+/g, ' ').trim(), r: R(k), knoepfe: [...k.querySelectorAll('button')].map(b => ({ t: b.innerText.trim() || b.getAttribute('aria-label'), r: R(b) })),
         seite: phone || side.hidden ? null : R(side), fab: fab && getComputedStyle(fab).visibility !== 'hidden' ? R(fab) : null, tile: R(document.querySelector('#side .bhint')), toast: R(document.querySelector('.ad-pathmonitor-toast')),
+        kontrast: !R(k) ? null : (() => { const lum = c => { const m = c.match(/[\d.]+/g).map(Number); const f = x => (x /= 255) <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; return .2126 * f(m[0]) + .7152 * f(m[1]) + .0722 * f(m[2]); };
+          const bg = lum(getComputedStyle(k).backgroundColor); return Math.min(...[...k.querySelectorAll('.ad-notice-text b, .ad-notice-text div')].map(e => { const a = lum(getComputedStyle(e).color); return (Math.max(a, bg) + .05) / (Math.min(a, bg) + .05); })); })(),
         vw: innerWidth, vh: innerHeight, ueber: k.scrollWidth - k.clientWidth, anzahl: document.querySelectorAll('.ad-notice.floating').length }; });
     const warte = async (ok, ms = 8000) => { const t0 = Date.now(); let k; do { k = await karte(); if (ok(k)) return k; await p.waitForTimeout(100); } while (Date.now() - t0 < ms); return k; };
     const da = k => !!k?.da, nichtDa = k => !k?.da;
@@ -425,6 +427,10 @@ export async function checkOffline(appDir, browser, { ansichten, grenze = 4500, 
       if (!k.text.startsWith('Neue Version') || !k.text.includes(N)) F('APD-195/T-1', `Text der Karte ‚${k.text}‘ nennt ${N} nicht`);
       if (k.knoepfe.map(b => b.t).join('|') !== 'Neu laden|Hinweis ausblenden') F('APD-195/T-1', `Schaltflächen ${k.knoepfe.map(b => b.t)}`);
       lage('APD-195/T-1', k);
+      if (!(k.kontrast >= 4.5)) F('APD-195/T-1', `Kontrast der Karte ${k.kontrast?.toFixed(2)} : 1 (mindestens 4,5 : 1, R-10.2)`);
+      await p.emulateMedia({ colorScheme: 'dark' }); await p.waitForTimeout(200); k = await karte();
+      if (!(k?.kontrast >= 4.5)) F('APD-195/T-1', `dunkel: Kontrast der Karte ${k?.kontrast?.toFixed(2)} : 1 (mindestens 4,5 : 1, R-10.2)`);
+      await p.emulateMedia({ colorScheme: 'light' }); await p.waitForTimeout(200);
       if (!await ansage) F('APD-195/T-1', 'die Karte wird nicht angesagt');
       if (await p.evaluate(() => { const s = document.querySelector('.ad-scrollview-buttons'); return !!s; })) { await p.evaluate(() => scrollTo(0, 600)); await p.waitForTimeout(400); lage('APD-195/T-1 gerollt', await karte()); }
       if (process.env.PRUEF_BILD) await p.screenshot({ path: `${process.env.PRUEF_BILD}/${name}.png` });

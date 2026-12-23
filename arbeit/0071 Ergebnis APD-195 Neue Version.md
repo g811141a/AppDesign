@@ -55,7 +55,7 @@ Bei allen dreien ist die Erkennung gleich, ebenso die Zahl der Testfälle (13, b
 **Wichtig:** Der Hinweis wirkt erst ab der Version **nach** der, die ihn einführt. Die heutige App kann ihn noch nicht zeigen.
 
 Schnittstelle neu: `application` mit `update` (nur lesen), `reload()` und Ereignis `update`; `notice` mit `style: 'floating'`; `serviceworker` beantwortet `{ version: '?' }`. Lage und Breite rechnet jetzt eine gemeinsame Funktion
-(`placeFloating`) für Karte und Meldung ‚Du bist offline‘; die Meldung steht über der Karte.
+(`placeFloatingNotice`) für Karte und Meldung ‚Du bist offline‘; die Meldung steht über der Karte.
 
 ## 5. Sichtbare Texte (Entwurf)
 
