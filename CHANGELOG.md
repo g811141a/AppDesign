@@ -54,14 +54,14 @@ Ja zum Bau und zur Veröffentlichung, Prüflauf voll (Nutzer 22.12.2026, Sitzung
 - **`v5/design.css`:** `.offl` → `.ad-pathmonitor-line`, `.nettoast` → `.ad-pathmonitor-toast`, `.grossanzeige` → `.ad-largecontentviewer`, `.titel-blase` → `.ad-expansiontooltip`.
 - **Katalog:** drei neue Vorführungen.
 - **Prüfungen:** APD-136/Y-40 bis APD-136/Y-45, neu `bean-katalog` APD-136/Y-41 bis APD-136/Y-43 mit der Gegenprobe `katalog:grossanzeige` und `schnittstelle-regeln` APD-136/Y-45.
-- AD-Beans: `pathmonitor`, `largecontentviewer`, `expansiontooltip` (neu), `backup` (Texte und Fuß in der Fabrik); Liste in Designrichtlinie 15
+- AD-Bean: `pathmonitor`, `largecontentviewer`, `expansiontooltip` (neu), `backup` (Texte und Fuß in der Fabrik); Liste in Designrichtlinie 15
 
 **APD-190 – Infotext im Menü mit Abstand** (Fehler vom Nutzer gemeldet)
 
 - **`v5/design.css`:** Der graue Text unter einem Menüpunkt steht jetzt immer mit Abstand darunter, auch wenn der Name zwei Zeilen hat oder die Schrift groß ist – z. B. im Teilen-Menü unter
   ‚PDF (mit iOS 27 zurzeit nicht möglich)‘. Einzeilige Punkte bleiben bei normaler Schrift gleich hoch. Ursache: Der Infotext rückte 8 px nach oben, bei zwei Zeilen ist dort kein Platz.
 - **Prüfungen:** APD-190/T-1 nach jedem Schritt der Grundregeln (`hig`), Gegenprobe `masse:infotext`.
-- Kein AD-Bean: Abstand im CSS der Menüs.
+- AD-Bean: keine, weil nur ein Abstand im CSS der Menüs.
 
 ## 5.19.0 – 22.12.2026
 
