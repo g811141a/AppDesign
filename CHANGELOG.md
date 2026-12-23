@@ -47,6 +47,8 @@ liegt zur Freigabe in `arbeit/0063 Wortlaut Schatten und Liste.md` und ist noch 
   darüber Menüs, Sprechblasen und gedrückte Schaltflächen, ganz oben Fenster. Blaue und rote Schaltflächen werfen denselben Schatten in ihrer Farbe.
 - **Ein Ort für alle Werte:** `--shadow-1` bis `--shadow-3`, `--shadow-accent`, `--shadow-danger` und `--shadow-line` ersetzen `--float`, `--table-shadow`, `--glow-accent`, `--glow-danger` und sechs feste Werte.
 - **AD-Bean `swipeactions`:** Schatten und gedrückte Kapsel werden nicht mehr abgeschnitten.
+- **`v5/ui.js`, dabei gefunden:** Am iPhone quer rollte ein Feld bei offener Tastatur in zwei Schüben (26 px hinunter, 11 px zurück), weil es mit dem flachen Schatten jetzt knapp ganz in den Bereich
+  passt. Jetzt rollt es in einem Schub an seinen Platz, 16 px über dem Ende. Prüfung `ablauf-feld-rollen` APD-161/T-1.
 - **Prüfungen:** APD-186/T-1 keine eigenen Schattenwerte in App, Vorlage und Katalog (`schnittstelle`, Gegenprobe `schnittstelle:ownShadow`); APD-186/T-2 kein Schatten nach oben (`hig`, Gegenprobe
   `masse:schattenoben`); APD-186/T-3 Wischaktionen schneiden nichts ab.
 - AD-Bean: `swipeactions` (nur CSS), sonst Werte im gemeinsamen CSS
@@ -157,14 +159,14 @@ Ja zum Bau und zur Veröffentlichung, Prüflauf voll (Nutzer 22.12.2026, Sitzung
 - **`v5/design.css`:** `.offl` → `.ad-pathmonitor-line`, `.nettoast` → `.ad-pathmonitor-toast`, `.grossanzeige` → `.ad-largecontentviewer`, `.titel-blase` → `.ad-expansiontooltip`.
 - **Katalog:** drei neue Vorführungen.
 - **Prüfungen:** APD-136/Y-40 bis APD-136/Y-45, neu `bean-katalog` APD-136/Y-41 bis APD-136/Y-43 mit der Gegenprobe `katalog:grossanzeige` und `schnittstelle-regeln` APD-136/Y-45.
-- AD-Beans: `pathmonitor`, `largecontentviewer`, `expansiontooltip` (neu), `backup` (Texte und Fuß in der Fabrik); Liste in Designrichtlinie 15
+- AD-Bean: `pathmonitor`, `largecontentviewer`, `expansiontooltip` (neu), `backup` (Texte und Fuß in der Fabrik); Liste in Designrichtlinie 15
 
 **APD-190 – Infotext im Menü mit Abstand** (Fehler vom Nutzer gemeldet)
 
 - **`v5/design.css`:** Der graue Text unter einem Menüpunkt steht jetzt immer mit Abstand darunter, auch wenn der Name zwei Zeilen hat oder die Schrift groß ist – z. B. im Teilen-Menü unter
   ‚PDF (mit iOS 27 zurzeit nicht möglich)‘. Einzeilige Punkte bleiben bei normaler Schrift gleich hoch. Ursache: Der Infotext rückte 8 px nach oben, bei zwei Zeilen ist dort kein Platz.
 - **Prüfungen:** APD-190/T-1 nach jedem Schritt der Grundregeln (`hig`), Gegenprobe `masse:infotext`.
-- Kein AD-Bean: Abstand im CSS der Menüs.
+- AD-Bean: keine, weil nur ein Abstand im CSS der Menüs.
 
 ## 5.19.0 – 22.12.2026
 
@@ -216,7 +218,7 @@ AppDesign 0063 (Zahlen, Datum, Eingabehilfen) und 0064 (Hinweisleiste, Smiley-Le
 - **Katalog:** drei neue Seiten; ‚geplant‘ ist leer.
 - **Prüfungen:** `bean-katalog` APD-149/S-70 bis APD-149/S-74, APD-149/S-77, APD-149/S-78 und APD-149/S-80 (mit APD-142/T-41 bis APD-142/T-50), Gegenproben
   `katalog:cursorEnde` und `katalog:utcTag`; `schnittstelle-regeln` APD-149/S-82.
-- AD-Beans: `decimal`, `datepicker`, `dateformatter` (neu; Liste in Designrichtlinie 15)
+- AD-Bean: `decimal`, `datepicker`, `dateformatter` (neu; Liste in Designrichtlinie 15)
 
 **APD-149 Stufe 5 – Hinweisleiste als Form der AD-Bean `notice`**
 
