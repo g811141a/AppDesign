@@ -378,13 +378,15 @@ export async function checkEnterDone(p, { open, fields = [], multi = '', where =
 // im Suchfeld (C12), nicht fokussierbar mit Bezeichnung ‚Eingabe löschen‘ (C15). ohne: Felder ohne ⓧ (C14).
 // Seit 4.57.0 (APD-124, Testfall-Liste arbeit/4.57.0 Testfall-Liste.md APD-124/B-1 bis B-10, Muster arbeit/APD-124 Muster prüfen.mjs): ⓧ leert
 // sofort, auch mehrzeilig – keine Sprechblase ‚Text löschen?‘ mehr (B-2, die Fälle APD-81/C3–C5 entfallen); danach an Stelle des ⓧ das
-// Rückgängig (Klasse undo, 44 × 44, im Feld, B-3), auch nach dem Drehen (B-10); der geleerte Text liegt in der Zwischenablage (Chromium, B-4);
+// Rückgängig (Klasse undo, 44 × 44, im Feld, B-3), auch nach dem Drehen (B-10); die Zwischenablage bleibt, wie sie ist (seit 5.19.1, P-148/1; bis 5.19.0 lag der geleerte Text darin; Chromium, B-4);
 // Rückgängig holt den ganzen Text zurück, ganz zu sehen, Cursor am Ende, wieder das ⓧ (B-5); erste Eingabe → ⓧ, per Taste gelöscht → kein
 // Schaltfläche (B-6); Fokus weg und zurück → keine Schaltfläche (B-7); mehrzeilig geleert einzeilig (B-8, APD-126); Undo-Taste bleibt (B-9 = APD-81/C6–C8).
 // Seit 5.19.0 (APD-124, Usertest P-147/6): ⓧ und Rückgängig wirken beim ersten Tippen mit dem Finger – ohne auf den Klick zu warten, den am Gerät zwei Dinge
 // verschlucken: APD-124/B-12 iOS nimmt das Tippen als Text-Geste des aktiven Felds (Auswahl und Bearbeiten-Menü, kein Klick), wenn die Seite touchstart nicht
-// verhindert – ein Modell nach der Beschreibung des Nutzers, am Gerät nicht gemessen; APD-124/B-13 beim Drücken rollt etwas (Tastatur geht auf), dann verwirft
+// verhindert – ein Modell, das den Fehler aus P-147/6 nicht erklärt hat (Ursache war APD-124/B-15); APD-124/B-13 beim Drücken rollt etwas (Tastatur geht auf), dann verwirft
 // die AD-Bean highlight den Klick (eigener Code, echt nachgestellt). APD-124/B-14 die Undo-Taste holt den Text danach zurück (R-5.6).
+// Seit 5.19.1 (P-148): der Finger liegt 130 ms auf – tap() ist kürzer als die 80 ms, nach denen highlight die Schaltfläche hebt. APD-124/B-15 ⓧ → Pfeil → ⓧ: die
+// Schaltfläche bleibt beim Drücken unter dem Finger und danach an ihrer Stelle im Feld; APD-124/B-16 gleich nach dem ⓧ setzt die App einen Text (Vorschlag, P-148/4).
 export async function checkClearTouch(p, sel, E, text = 'Eins zwei') {
   if (!await p.evaluate(() => navigator.maxTouchPoints > 0 || 'ontouchstart' in window)) return;   // Ansicht ohne Finger
   const fall = async (nr, art, name) => {
@@ -419,8 +421,90 @@ export async function checkClearTouch(p, sel, E, text = 'Eins zwei') {
     }
     await p.evaluate(() => window.__clearTouch.end());
   };
+  // APD-124/B-15, B-16: Ereignisfolge des Fingers mit echter Dauer (WebKit kennt in Playwright kein längeres Tippen)
+  // ‚weg‘ gegen das Feld gemessen: wächst beim Drücken der Fensterkopf (iPhone quer ‚Automatisch gespeichert um …‘), wandern Feld und Schaltfläche gemeinsam
+  const halte = () => p.evaluate(async ([ms, sel]) => {
+    const k = document.querySelector('.ad-field-clear'); if (!k) return null;
+    const f = document.querySelector(sel), vor = f.getBoundingClientRect(), q = k.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2, ziel = document.elementFromPoint(x, y), frei = k.contains(ziel);
+    if (!frei) return { frei };
+    const zeiger = t => ziel.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, composed: true, pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y }));
+    const finger = t => { const e = new Event(t, { bubbles: true, cancelable: true, composed: true }), l = [{ identifier: 1, target: ziel, clientX: x, clientY: y, pageX: x, pageY: y }];
+      Object.defineProperty(e, 'touches', { value: t === 'touchend' ? [] : l }); Object.defineProperty(e, 'changedTouches', { value: l }); return ziel.dispatchEvent(e); };
+    zeiger('pointerdown'); const a = finger('touchstart'); await new Promise(r => setTimeout(r, ms));
+    const r = k.getBoundingClientRect(), nach = f.getBoundingClientRect(), gehoben = k.classList.contains('highlighted'), unter = k.contains(document.elementFromPoint(x, y));
+    zeiger('pointerup'); const e = finger('touchend');
+    if (a && e) document.elementFromPoint(x, y)?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y }));
+    return { frei, gehoben, unter, weg: Math.round(Math.hypot(r.left + r.width / 2 - x - (nach.left - vor.left), r.top + r.height / 2 - y - (nach.top - vor.top))) };
+  }, [130, sel]);
+  const lage = () => p.evaluate(sel => { const f = document.querySelector(sel), k = document.querySelector('.ad-field-clear'), a = f.getBoundingClientRect(), r = k?.getBoundingClientRect();
+    return { wert: f.value, art: !k ? 'keine Schaltfläche' : k.classList.contains('undo') ? 'Pfeil' : 'ⓧ', rechts: r ? Math.round(a.right - r.right) : null, oben: r ? Math.round(r.top + r.height / 2 - a.top) : null }; }, sel);
+  // warten, bis das Feld ruht (Rollen nach dem Fokus): sonst wandert die Schaltfläche mit der Seite unter dem Finger weg
+  const ruht = () => p.evaluate(async sel => { const f = document.querySelector(sel); let y = NaN; for (let i = 0, gleich = 0; i < 60 && gleich < 6; i++) { await new Promise(r => setTimeout(r, 33)); const n = f.getBoundingClientRect().top; gleich = n === y ? gleich + 1 : 0; y = n; } }, sel);
+  const gehalten = async () => {
+    await p.locator(sel).fill(''); await p.locator(sel).focus(); await p.keyboard.type(text); await wait(p, 150);
+    await p.locator(sel).scrollIntoViewIfNeeded(); await wait(p, 150); await ruht();
+    const soll = await lage(), amPlatz = l => l.rechts !== null && Math.abs(l.rechts - soll.rechts) <= 1 && Math.abs(l.oben - soll.oben) <= 1;
+    for (const [was, wert, art] of [['ⓧ', '', 'Pfeil'], ['Pfeil', text, 'ⓧ'], ['ⓧ zum zweiten Mal', '', 'Pfeil']]) {
+      await ruht(); const h = await halte(); await wait(p, 300); const l = await lage(), n = `Finger 130 ms auf ${was}`;
+      if (!h?.frei) { E(sel, `${n}: ${h ? 'ein anderes Element liegt darüber' : 'keine Schaltfläche'} (APD-124/B-15)`); return; }
+      if (!h.gehoben) E(sel, `${n}: die Schaltfläche hebt sich nicht – die Prüfung prüft nichts (APD-124/B-15)`);
+      if (h.weg > 1 || !h.unter) E(sel, `${n}: die Schaltfläche rutscht beim Drücken ${h.weg} px weg${h.unter ? '' : ', unter dem Finger liegt etwas anderes'} (APD-124/B-15)`);
+      if (l.wert !== wert || l.art !== art) E(sel, `${n}: danach ‚${l.wert}‘ mit ${l.art} statt ‚${wert}‘ mit ${art} (APD-124/B-15)`);
+      if (!amPlatz(l)) E(sel, `${n}: danach steht ${l.art} ${l.rechts} px vom rechten Rand, ${l.oben} px von oben statt ${soll.rechts} und ${soll.oben} (APD-124/B-15)`);
+      if (l.wert !== wert || l.art !== art) return;
+    }
+    await p.locator(sel).fill(text); await p.locator(sel).focus(); await wait(p, 150);
+    await halte(); await p.evaluate(([sel, text]) => { const f = document.querySelector(sel); f.value = text; f.dispatchEvent(new Event('input', { bubbles: true })); }, [sel, text]); await wait(p, 300);
+    const l = await lage();
+    if (l.art !== 'ⓧ' || !amPlatz(l)) E(sel, `Text gleich nach dem ⓧ eingesetzt: ${l.art} ${l.rechts} px vom rechten Rand, ${l.oben} px von oben statt ⓧ bei ${soll.rechts} und ${soll.oben} (APD-124/B-16)`);
+  };
   await fall('APD-124/B-12', 'text', 'Finger, Text-Geste von iOS');
   await fall('APD-124/B-13', 'rollen', 'Finger, beim Drücken rollt etwas');
+  await gehalten();
+}
+// Seit 5.19.1 (P-148/1): kopieren, mit dem ⓧ leeren, einsetzen – mit echten Tasten für Kopieren und Einsetzen. APD-124/T-20 bzw. T-21 (nr): im Feld steht danach das Kopierte (soll),
+// nicht der alte Text; APD-124/T-22: der Pfeil holt den alten Text weiter zurück. vorher: Text im Feld, wie er nach dem Verlassen dasteht.
+export async function checkClearPaste(p, sel, E, { nr, vorher, kopie, soll = kopie }) {
+  const setze = async () => { await p.locator(sel).fill(vorher); await p.locator(sel).blur(); await wait(p, 100); };
+  const wert = () => p.evaluate(sel => document.querySelector(sel).value, sel), tippe = async () => { await p.click(`${sel} + .ad-field-clear`); await wait(p, 150); };
+  // Chromium schreibt nur mit Freigabe in die Zwischenablage: ohne sie bliebe der Fehler von 5.19.0 hier verborgen (WebKit kennt die Freigabe nicht, dort wirkt der Klick)
+  if (p.context().browser()?.browserType().name() === 'chromium') await p.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await setze();
+  await p.evaluate(t => { const h = document.createElement('textarea'); h.id = 'pruefKopie'; h.dataset.noclear = ''; h.style.cssText = 'position:fixed;top:0;left:0;z-index:99999;width:200px;height:44px';
+    (document.querySelector('dialog[open]') || document.body).append(h); h.value = t; h.focus(); h.select(); }, kopie);
+  await p.keyboard.press('ControlOrMeta+c'); await p.evaluate(() => document.getElementById('pruefKopie').remove());
+  await p.locator(sel).focus(); await wait(p, 150);
+  if (await wert() !== vorher) E(sel, `vor dem ⓧ steht ‚${await wert()}‘ statt ‚${vorher}‘ – die Prüfung prüft nichts (${nr})`);
+  await tippe(); if (await wert() !== '') E(sel, `das ⓧ leert nicht (${nr})`);
+  await p.keyboard.press('ControlOrMeta+v'); await wait(p, 150); await p.locator(sel).blur(); await wait(p, 100);
+  if (await wert() !== soll) E(sel, `‚${kopie}‘ kopiert, mit dem ⓧ geleert, eingesetzt: ‚${await wert()}‘ statt ‚${soll}‘ (${nr})`);
+  await setze(); await p.locator(sel).focus(); await wait(p, 150); await tippe(); await tippe();
+  if (await wert() !== vorher) E(sel, `ⓧ, dann Pfeil: ‚${await wert()}‘ statt ‚${vorher}‘ (APD-124/T-22)`);
+}
+// ---------- R-3.6 Berühren ändert die Lage nicht (seit 5.19.1, P-148, APD-124/B-17) ----------
+// Jede sichtbare Schaltfläche bekommt kurz .highlighted bzw. .highlight-fade: position (außer static), Mitte und Nachbarn bleiben, wie sie sind.
+export async function checkPressPosition(p, { where = '' } = {}) {
+  const r = await p.evaluate(() => {
+    const out = []; let n = 0;
+    for (const el of document.querySelectorAll('button')) {
+      const q = el.getBoundingClientRect(); if (!q.width || !q.height || el.disabled) continue; n++;
+      const nachbarn = [el.previousElementSibling, el.nextElementSibling, el.parentElement].filter(Boolean);
+      const lage = () => { const r = el.getBoundingClientRect(); return { pos: getComputedStyle(el).position, x: r.left + r.width / 2, y: r.top + r.height / 2,
+        nb: nachbarn.map(x => { const r = x.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(); }).join('|') }; };
+      const alt = el.style.transition; el.style.transition = 'none';
+      const a = lage();
+      for (const k of ['highlighted', 'highlight-fade']) {
+        if (el.classList.contains(k)) continue;
+        el.classList.add(k); const e = lage(); el.classList.remove(k);
+        const weg = Math.round(Math.hypot(e.x - a.x, e.y - a.y));
+        if (weg > 1 || (a.pos !== 'static' && a.pos !== e.pos) || a.nb !== e.nb) out.push(`${el.id ? '#' + el.id : '.' + [...el.classList].join('.')} ‚${(el.getAttribute('aria-label') || el.textContent.trim()).slice(0, 30)}‘ mit .${k}: ${a.pos} → ${e.pos}, ${weg} px verschoben${a.nb !== e.nb ? ', Nachbarn rutschen' : ''}`);
+      }
+      el.style.transition = alt;
+    }
+    return { n, out };
+  });
+  const w = where ? where + ': ' : '';
+  return [...(r.n ? [] : [`${w}R-3.6 keine Schaltfläche zu sehen – die Prüfung prüft nichts (APD-124/B-17)`]), ...r.out.map(x => `${w}R-3.6 ${x} (APD-124/B-17)`)];
 }
 export async function checkClear(p, { open, fields = [], ohne = [], where = '' } = {}) {
   const errors = [], E = (sel, t) => errors.push(`${where ? where + ': ' : ''}R-5.6 ${sel}: ${t}`);
@@ -469,7 +553,7 @@ export async function checkClear(p, { open, fields = [], ohne = [], where = '' }
   });
   // APD-124/B-4: Zwischenablage lesen (nur Chromium – WebKit von Playwright erlaubt kein Lesen)
   if (!webkit) await p.context().grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
-  const ablage = () => p.evaluate(() => navigator.clipboard.readText()).catch(e => `Fehler ${e.message}`);
+  const ablage = () => p.evaluate(() => navigator.clipboard.readText()).catch(e => `Fehler ${e.message}`), KOPIE = 'Kopie aus einer anderen App';
   // Rückgängig wie die Undo-Taste (am Gerät gemessen gleich, APD-81/M-2); meldet die Art der input-Ereignisse
   const undo = (sel, n = 1) => p.evaluate(({ sel, n }) => { const f = document.querySelector(sel), arten = [], h = e => arten.push(e.inputType);
     f.addEventListener('input', h); for (let i = 0; i < n; i++) document.execCommand('undo'); f.removeEventListener('input', h); return { wert: f.value, arten, fokus: document.activeElement === f }; }, { sel, n });
@@ -499,6 +583,7 @@ export async function checkClear(p, { open, fields = [], ohne = [], where = '' }
     const leerenUndZurueck = async (vorher, wie) => {
       await p.evaluate(sel => { window.__fxInput = 0; document.querySelector(sel).addEventListener('input', () => window.__fxInput++, { once: true }); }, sel);
       const hoch = (await feld(sel)).hoch;
+      if (!webkit) await p.evaluate(t => navigator.clipboard.writeText(t), KOPIE).catch(() => {});
       if (!await tippeX(sel)) return false;
       // APD-63/X-2, APD-124/B-2: sofort leer, ohne Sprechblase, Fokus bleibt, die App erfährt es
       if (await blase()) { E(sel, `${wie}: Sprechblase statt sofort leeren (APD-124/B-2)`); await p.keyboard.press('Escape'); await wait(p, 200); }
@@ -513,8 +598,8 @@ export async function checkClear(p, { open, fields = [], ohne = [], where = '' }
       if (mehr) { const f = await feld(sel), eine = await p.evaluate(sel => { const f = document.querySelector(sel), s = getComputedStyle(f), lh = parseFloat(s.lineHeight) || parseFloat(s.fontSize) * 1.2;
         return Math.max(44, Math.round(lh + parseFloat(s.paddingTop) + parseFloat(s.paddingBottom) + parseFloat(s.borderTopWidth) + parseFloat(s.borderBottomWidth))); }, sel);
         if (Math.abs(f.hoch - eine) > 3) E(sel, `${wie}: geleert ${f.hoch} px hoch statt einzeilig ${eine} px (APD-124/B-8, APD-126)`); }
-      // APD-124/B-4: der geleerte Text liegt in der Zwischenablage (Chromium)
-      if (!webkit) { const c = await ablage(); if (c !== vorher) E(sel, `${wie}: Zwischenablage ‚${String(c).slice(0, 20)}‘ statt des geleerten Texts (APD-124/B-4)`); }
+      // APD-124/B-4: die Zwischenablage bleibt, wie sie vor dem ⓧ war (Chromium)
+      if (!webkit) { const c = await ablage(); if (c !== KOPIE) E(sel, `${wie}: Zwischenablage nach dem ⓧ ‚${String(c).slice(0, 30)}‘ statt ‚${KOPIE}‘ (APD-124/B-4)`); }
       // APD-124/B-10: drehen und zurück – das Rückgängig bleibt am Feld
       const vp = p.viewportSize();
       await p.setViewportSize({ width: vp.height, height: vp.width }); await wait(p, 400);
@@ -4977,6 +5062,7 @@ export async function checkWischen(p, { bean, aktionen, liste = '#side', kacheln
       });
       // W-3: Reihenfolge und Rot wie im Kontextmenü – die zerstörende ganz außen; W-55: Farben aus den Variablen (rote wie rote Schaltflächen, sonst wie runde)
       const rot = await farbeVon(p, '--danger-fill'), knopf = await farbeVon(p, '--btn');
+      errors.push(...await checkPressPosition(p, { where: `${where ? where + ', ' : ''}Wischaktionen offen` }));   // seit 5.19.1 (APD-124/B-17)
       st.kapseln.forEach((c, i) => { if (c.rot !== eintr[i].red) E(`W-3 Kapsel ‚${c.label}‘ ${c.rot ? 'rot' : 'nicht rot'} – im Kontextmenü ${eintr[i].red ? 'rot' : 'nicht rot'}`);
         if (c.bg !== (c.rot ? rot : knopf)) E(`W-55 Kapsel ‚${c.label}‘ Farbe ${c.bg} statt ${c.rot ? '--danger-fill' : '--btn'} (${c.rot ? rot : knopf})`); });
       if (eintr.some(x => x.red) && !eintr.at(-1).red) E('W-3 die zerstörende Aktion steht nicht ganz außen (letzter Eintrag)');
