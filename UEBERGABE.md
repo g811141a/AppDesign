@@ -43,10 +43,18 @@ Sitzungen: 0062 = session_01HyGMKQpwQuL3LdXsgfJQAD, 0063 = session_01HyGMKQENJHe
 
 ## 5. Gemessen und gelernt
 
-- `ablauf-p120`, sieben fehlende Teile gegen aa78c82 / 4c8d696: laufen gerade in 0065, Ergebnis folgt
+- `ablauf-p120`: Die sieben Teile, die in `alle.mjs` fehlten, sind gegen aa78c82 / 4c8d696 in Chromium und WebKit alle grün (14 Läufe in 0065). Seit 5f7dcae stehen sie in der Liste.
 - Seiten desselben Browsers teilen sich in WebKit die Zwischenablage: Einsetz-Prüfungen nacheinander.
 - `tap()` in Playwright ist kürzer als 80 ms und löst den Berühr-Effekt nie aus: mit mindestens 130 ms prüfen.
 - Lauf vorziehen: `node tests/alle.mjs --jobs 4` im Reiselogbuch-Ordner, dann `los --app reiselogbuch --jobs 4` im selben Ordnerpaar übernimmt die grünen Ergebnisse.
 - `los` verlangt im CHANGELOG je Thema genau ‚- AD-Bean: …‘. Pages-Stand über api.github.com, github.io ist vom Netz gesperrt.
 - Vor einer Fehlersuche nach dem Usertest zuerst App- und AppDesign-Version auf dem Gerät erfragen.
 - Das Repo ist öffentlich: Gerätefotos, Videos, private Reisen und Angaben zur Person nicht hochladen.
+
+## 6. Starttext
+
+```
+AppDesign 0066 – 5.19.1 prüfen und veröffentlichen
+
+Du übernimmst die Hauptsitzung von 0065. Arbeite im Repo g811141a/AppDesign, Zweig vorarbeit-prio1, und lies dort zuerst UEBERGABE.md (auf main steht eine andere), dann die ganze Zusammenarbeit allgemein und die Überschriften der Designrichtlinie. Hole ReiseLogBuch nach CLAUDE.md mit add_repo dazu, ReiseLogBuch-Import erst, wenn 5.20.0 ansteht. Auftrag: UEBERGABE Abschnitt 4. 0062 und 0063 wissen, dass ihre Meldungen an dich gehen, sobald du dich bei ihnen meldest: tu das zuerst mit send_message. Was der Nutzer freigegeben hat und was nicht, steht in Abschnitt 2; 5.19.1 vor dem Veröffentlichen fragen. Prioritäten des Nutzers: 1. Qualität, 2. Token, 3. Zeit. Antworten deutsch, per du, kurz.
+```
