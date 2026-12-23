@@ -24,7 +24,7 @@ addEventListener('message', e => { if (e.source !== parent || typeof e.data?.apd
 addEventListener('click', e => { if (e.target.closest?.('a[href^="http"]')) e.preventDefault(); }, true);</script>`;
 html = genau(html, '<link rel="manifest" href="manifest.json">\n', ''); html = genau(html, '<link rel="apple-touch-icon" href="icon-180.png">\n', '');
 html = genau(html, '<link rel="stylesheet" href="../AppDesign/fassung/5.24.0/design.css">', `<style>${design}</style>`);
-html = genau(html, '<script src="../AppDesign/fassung/5.24.0/ui.js"></script>', `${kopf}\n<script>${genau(ui, '</script', '<\\/script').replace(/^$/, '')}</script>`);
+html = genau(html, '<script src="../AppDesign/fassung/5.24.0/ui.js"></script>', `${kopf}\n<script>${ui.split('</script').join('<\\/script')}</script>`);
 const js = x => JSON.stringify(x).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '');
 writeFileSync(new URL('Probeseite Kontrast dunkel.html', import.meta.url), `<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
