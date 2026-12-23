@@ -381,6 +381,47 @@ export async function checkEnterDone(p, { open, fields = [], multi = '', where =
 // Rückgängig (Klasse undo, 44 × 44, im Feld, B-3), auch nach dem Drehen (B-10); der geleerte Text liegt in der Zwischenablage (Chromium, B-4);
 // Rückgängig holt den ganzen Text zurück, ganz zu sehen, Cursor am Ende, wieder das ⓧ (B-5); erste Eingabe → ⓧ, per Taste gelöscht → kein
 // Schaltfläche (B-6); Fokus weg und zurück → keine Schaltfläche (B-7); mehrzeilig geleert einzeilig (B-8, APD-126); Undo-Taste bleibt (B-9 = APD-81/C6–C8).
+// Seit 5.19.0 (APD-124, Usertest P-147/6): ⓧ und Rückgängig wirken beim ersten Tippen mit dem Finger – ohne auf den Klick zu warten, den am Gerät zwei Dinge
+// verschlucken: APD-124/B-12 iOS nimmt das Tippen als Text-Geste des aktiven Felds (Auswahl und Bearbeiten-Menü, kein Klick), wenn die Seite touchstart nicht
+// verhindert – ein Modell nach der Beschreibung des Nutzers, am Gerät nicht gemessen; APD-124/B-13 beim Drücken rollt etwas (Tastatur geht auf), dann verwirft
+// die AD-Bean highlight den Klick (eigener Code, echt nachgestellt). APD-124/B-14 die Undo-Taste holt den Text danach zurück (R-5.6).
+export async function checkClearTouch(p, sel, E, text = 'Eins zwei') {
+  if (!await p.evaluate(() => navigator.maxTouchPoints > 0 || 'ontouchstart' in window)) return;   // Ansicht ohne Finger
+  const fall = async (nr, art, name) => {
+    await p.locator(sel).fill(''); await p.locator(sel).focus(); await p.keyboard.type(text); await wait(p, 150);
+    await p.locator(sel).scrollIntoViewIfNeeded(); await wait(p, 150);
+    await p.evaluate(({ sel, art }) => {
+      const f = document.querySelector(sel), log = window.__clearTouch = { menu: false }, c = new AbortController(), o = { signal: c.signal };
+      log.end = () => c.abort();
+      if (art === 'text') {
+        let start = false;
+        addEventListener('touchstart', e => { start = e.defaultPrevented; }, { ...o, passive: true });
+        addEventListener('touchend', e => {
+          const t = e.changedTouches[0], r = f.getBoundingClientRect();
+          if (start || document.activeElement !== f || t.clientX < r.left || t.clientX > r.right || t.clientY < r.top || t.clientY > r.bottom) return;
+          log.menu = true; f.select();
+          addEventListener('click', k => { k.preventDefault(); k.stopImmediatePropagation(); }, { ...o, capture: true, once: true });
+        }, { ...o, passive: true });
+      } else addEventListener('pointerdown', () => { let b = f.parentElement; while (b && !/auto|scroll/.test(getComputedStyle(b).overflowY)) b = b.parentElement; (b || document).dispatchEvent(new Event('scroll')); }, { ...o, once: true });
+    }, { sel, art });
+    const tippe = async () => { const z = await p.evaluate(() => { const r = document.querySelector('.ad-field-clear')?.getBoundingClientRect(); return r?.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; });
+      if (!z) return false; await p.touchscreen.tap(z.x, z.y); await wait(p, 200); return true; };
+    const stand = () => p.evaluate(sel => { const f = document.querySelector(sel); return { wert: f.value, fokus: document.activeElement === f, undo: !!document.querySelector('.ad-field-clear.undo'), menu: window.__clearTouch.menu }; }, sel);
+    if (!await tippe()) { E(sel, `${name}: kein ⓧ zum Antippen (${nr})`); return; }
+    const s = await stand();
+    if (s.menu) E(sel, `${name}: das Tippen auf das ⓧ geht als Text-Geste an das Feld – iOS zeigt sein Bearbeiten-Menü (${nr})`);
+    if (s.wert !== '') E(sel, `${name}: das erste Tippen auf das ⓧ leert nicht (‚${s.wert}‘) (${nr})`);
+    else {
+      if (!s.fokus) E(sel, `${name}: nach dem ⓧ hat das Feld keinen Fokus mehr (${nr})`);
+      if (!s.undo) E(sel, `${name}: nach dem ⓧ steht kein Rückgängig (${nr})`);
+      const u = await p.evaluate(sel => { document.execCommand('undo'); return document.querySelector(sel).value; }, sel);
+      if (u !== text) E(sel, `${name}: die Undo-Taste holt den Text nach dem ⓧ nicht zurück (‚${u}‘) (APD-124/B-14)`);
+    }
+    await p.evaluate(() => window.__clearTouch.end());
+  };
+  await fall('APD-124/B-12', 'text', 'Finger, Text-Geste von iOS');
+  await fall('APD-124/B-13', 'rollen', 'Finger, beim Drücken rollt etwas');
+}
 export async function checkClear(p, { open, fields = [], ohne = [], where = '' } = {}) {
   const errors = [], E = (sel, t) => errors.push(`${where ? where + ': ' : ''}R-5.6 ${sel}: ${t}`);
   const webkit = p.context().browser()?.browserType().name() === 'webkit';
@@ -509,6 +550,8 @@ export async function checkClear(p, { open, fields = [], ohne = [], where = '' }
     if (warn && !await p.evaluate(() => [...document.querySelectorAll('.warn')].some(w => !w.hidden && w.getClientRects().length && w.textContent.trim()))) E(sel, 'nach dem Leeren mit ⓧ keine Fehlermeldung (APD-63/X-4, R-5.3)');
     await p.locator(sel).focus(); await wait(p, 150);
     { const l = await lage(sel); if (l.x) E(sel, `geleert, Fokus weg und zurück: ${l.rueck ? 'Rückgängig' : 'ⓧ'} statt keine Schaltfläche (APD-124/B-7)`); }
+    await checkClearTouch(p, sel, E, text);   // seit 5.19.0 (APD-124)
+    await p.locator(sel).fill(vorher); await p.locator(sel).focus(); await wait(p, 100);
     if (mehr) {
       // APD-81/C1, C9; APD-124/B-2, B-3, B-5, B-8: fünf Zeilen – sofort leer ohne Sprechblase, einzeilig, Rückgängig holt alle Zeilen zurück
       await p.locator(sel).fill(`${text} eins\nzwei\ndrei`); await p.locator(sel).focus(); await wait(p, 150);
@@ -3217,7 +3260,7 @@ export async function checkIconText(p, { sel, lang = false, where = '' } = {}) {
 
 // Textgröße des Geräts in einer offenen Seite umstellen (seit 4.57.0): Grundschrift wie Safari ‚Textgröße‘, ui.js (textStufe) setzt data-ts und
 // ts-um selbst und baut neu auf; px null = zurück zur Grundschrift der Seite. Wartet, bis die Stufe gilt und nichts mehr gleitet.
-const TS_PX = { l: 17, xxl: 21, xxxl: 23, ax1: 28, ax3: 40, ax5: 53 };
+const TS_PX = { l: 17, xxl: 21, xxxl: 23, ax1: 28, ax2: 33, ax3: 40, ax5: 53 };
 export async function textGroesseSetzen(p, stufe) {
   await p.evaluate(px => { let s = document.getElementById('pruef-ts');
     if (px == null) { s?.remove(); return; }
@@ -4120,7 +4163,7 @@ export async function checkErstFragen(p, { menues = [], zustaende = [], key, tra
 }
 
 // R-7.10 Zuletzt gelöscht (seit 4.71.0, RLB-126, Testfall-Liste AppDesign arbeit/0165 RLB-126 Muster.md, RLB-126/T-1 bis T-8 und T-15) – allgemein für jede App
-// mit der AD-Bean recentlydeleted (Selektoren der Bean: .ad-recentlydeleted-entry, -back, -count, -note, -left, -notice, -restore). Die App nennt:
+// mit der AD-Bean recentlydeleted (Selektoren der Bean: .ad-recentlydeleted-entry, -back, -count, -note, -left, -notice; im Hinweis Text und Schaltfläche der AD-Bean notice). Die App nennt:
 //   key: Speicher (localStorage) · list: Feld der zentralen Liste in den Daten (z. B. 'trips') · field: Feld ‚Zuletzt gelöscht‘ (Standard 'recentlyDeleted')
 //   ids: [a, b] – zwei Einträge der Liste, die sich löschen lassen (nicht gesperrt); b wird zuletzt gelöscht
 //   remove(id): löscht über die Bedienung der App (Standard: Kachel lange drücken → roter Menüpunkt) · rows: Kacheln der Liste (Standard '#side .side-row')
@@ -4194,7 +4237,7 @@ export async function checkRecentlyDeleted(p, { key, list, field = 'recentlyDele
       reihen: [...root.querySelectorAll('[data-id]')].filter(r => r.getClientRects().length).map(r => ({ id: r.dataset.id, rest: r.querySelector('.ad-recentlydeleted-left')?.textContent.trim() || '' })) }; });
   const oeffneListe = async () => { await p.click('.ad-recentlydeleted-entry'); await wait(p, 300); await still(); };
   const hinweis = () => p.evaluate(() => { const n = document.querySelector('.ad-recentlydeleted-notice'); if (!n || !n.getClientRects().length) return null;
-    return { text: n.querySelector('.ad-recentlydeleted-text')?.innerText.replace(/\s+/g, ' ').trim() || '', knopf: n.querySelector('.ad-recentlydeleted-restore')?.textContent.trim() || '' }; });
+    return { text: n.querySelector('.ad-notice-text')?.innerText.replace(/\s+/g, ' ').trim() || '', knopf: n.querySelector('.ad-notice-buttons button')?.textContent.trim() || '' }; });
   const zurueckDatieren = (id, tage) => p.evaluate(([k, f, id, n]) => { const d = JSON.parse(localStorage.getItem(k)), x = d[f].find(y => y.id === id);
     const t = new Date(x.at); t.setDate(t.getDate() - n); x.at = t.getTime(); localStorage.setItem(k, JSON.stringify(d)); }, [key, field, id, tage]);
   const [a, b] = ids;
@@ -4283,7 +4326,7 @@ export async function checkRecentlyDeleted(p, { key, list, field = 'recentlyDele
       await messe('RLB-126/T-4 Vorschau eines gelöschten');
       // RLB-126/T-5: Wiederherstellen aus dem Hinweis
       const geloescht = (d[field] || []).find(x => x.id === a)?.item, t5 = await p.evaluate(() => Date.now());
-      await p.click('.ad-recentlydeleted-restore'); await wait(p, 300); await still();
+      await p.click('.ad-recentlydeleted-notice .ad-notice-buttons button'); await wait(p, 300); await still();
       d = await daten();
       // Teil ‚Wiederherstellen und Abgleich‘ (APD-152): Felder und ihre Zeitpunkte wie beim Löschen, nur changedAt/changedOn neu (leere Zeitpunkt-Felder dürfen dazukommen)
       const zurueck = d[list].find(x => x.id === a), NEU = ['changedAt', 'changedOn'], leer = v => v && typeof v === 'object' && !Object.keys(v).length;

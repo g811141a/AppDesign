@@ -3,6 +3,79 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.19.0 – 22.12.2026
+
+AppDesign 5.19.0 · Designrichtlinie allgemein 5.19.0 · Zusammenarbeit allgemein 3.30.0 · Reiselogbuch 3.76.0 (Fassung 5.19.0)
+
+Ja zum Bau und zur Veröffentlichung, Prüflauf voll (Nutzer 22.12.2026, Sitzung AppDesign 0061, im Fenster ‚Alle Empfehlungen‘ – `arbeit/0061 Entscheidungen Vorarbeit.md`). Gebaut in den Sitzungen
+AppDesign 0063 (Zahlen, Datum, Eingabehilfen) und 0064 (Hinweisleiste, Smiley-Leiste), zusammengeführt in 0063. Usertest: P-148 im Reiselogbuch.
+
+**APD-124 – ⓧ im Textfeld leert beim ersten Tippen** (Usertest P-147/6, Nutzer 23.12.2026)
+
+- **`v5/ui.js` (AD-Bean `field`):** Mit dem Finger wirken ⓧ und Rückgängig beim Loslassen und warten nicht mehr auf den Klick. `touchstart` ist verhindert, damit iOS das Berühren nicht
+  als Text-Geste des Felds darunter nimmt. Ein Wischen, das auf dem ⓧ beginnt, rollt die Seite nicht mehr.
+  Maus, Tastatur und VoiceOver wie bisher.
+- **Gefunden im Code:** Rollte beim Drücken etwas, zum Beispiel weil die Tastatur aufging, verwarf die AD-Bean `highlight` den Klick, und der Text blieb stehen.
+- **Nicht am Gerät gemessen:** ob iOS das Tippen außerdem selbst als Text-Geste nahm (Bearbeiten-Menü). Prüft P-148/9.
+- **Durchgerutscht**, weil `checkClear` das ⓧ nur mit der Maus antippte, nicht mit dem Finger.
+- **Prüfung:** `checkClear` tippt jetzt auch mit dem Finger (APD-124/B-12 bis APD-124/B-14), vorher rot in beiden Browsern.
+- AD-Bean: `field`
+
+**P-147/7 – nach dem Drehen passt der Inhalt zum Platz** (Usertest P-147/7, Nutzer 23.12.2026; Sitzung AppDesign 0062)
+
+- **Drehen am iPad (P-147/7, R-6.6):** Die AD-Bean `splitview` prüft die Grenze von 700 px noch einmal, sobald der Inhalt nach dem Drehen seine neue Breite hat. Anlass ist die Annahme, dass Safari
+  festen Elementen auch die Breite erst nach `resize` gibt; gemessen ist das nur für die Höhe (RLB-130).
+- **Durchgerutscht**, weil die Prüfungen beim Drehen die neue Breite sofort bekommen.
+- **Prüfung:** `ablauf-zuletzt-geloescht` APD-149/S-79 im Reiselogbuch, ohne die Behebung rot (Chromium). Am Gerät prüfen P-148/10 und P-148/11.
+- AD-Bean: `splitview`
+
+**APD-149 Stufe 4 – neue AD-Bean `textview` für mehrzeilige Textfelder**
+
+- **`v5/ui.js`:** `AD.createTextview(textarea)` setzt Vorschläge als neue Zeile ans Ende (`appendLine`) und Smileys neben andere Smileys oder in eine neue Zeile (`insertSymbol`). Bis 5.18.0 stand
+  das im Reiselogbuch.
+- **Selbst gefunden und behoben:** Hast du ein Feld mit dem ⓧ geleert und dann einen Vorschlag oder Smiley angetippt, blieb ‚Rückgängig‘ stehen, und ein Tipp darauf löschte den Vorschlag wieder.
+  Jetzt steht dort das ⓧ (R-5.6). Durchgerutscht, weil die Prüfungen nach dem Leeren nur getippt haben.
+- **Selbst gefunden und behoben:** Stand der Cursor ganz am Anfang vor einer leeren Zeile, kam mit dem Smiley eine leere Zeile zu viel dazu. Durchgerutscht, weil keine Prüfung den Cursor dorthin setzte.
+- **`katalog/textview.js`:** Vorführung auf der Seite und im Fenster mit langem Text.
+- **Prüfungen:** `bean-katalog` APD-149/S-83 und APD-149/S-84 mit der Gegenprobe `katalog:rollenVergessen`.
+- AD-Bean: `textview` (neu; Liste in Designrichtlinie 15)
+
+**APD-149 Stufe 4 – neue AD-Beans `decimal`, `datepicker` und `dateformatter`**
+
+- **`decimal`:** ein Feld für alle Zahlen mit Komma, mit Einheit und hellgrauem Muster. Was über die Höchstzahl der Stellen ginge, nimmt es nicht an, der Cursor bleibt an seiner Ziffer, eingefügter
+  Text wird gelesen (‚1.234,50 €‘, ‚1,234.50‘). Bis 5.18.0 hatte das Reiselogbuch dafür zwei eigene Lösungen (RLB-138, RLB-139).
+- **Ein getippter Punkt gilt in Zahlenfeldern als Komma** (Nutzer 22.12.2026, Sitzung AppDesign 0061, im Fenster).
+- **`datepicker`:** Safaris Datumsfeld mit unserem Kalender-Icon, so breit wie das Datum. Bis 5.18.0 im Reiselogbuch.
+- **`dateformatter`:** schreibt Datum und Uhrzeit überall gleich. Bis 5.18.0 stand das an fünf Stellen in `ui.js` und in fünf Funktionen im Reiselogbuch. Die Texte bleiben gleich.
+- **Selbst gefunden und behoben:** Bei sehr großer Schrift am iPhone (Text 53) ragte ein Betrag wie ‚100.000,00 €‘ über den Rand der Seite (R-1.10). Jetzt bleibt das Feld in der Seite, eine breitere Zahl
+  rollt im Feld.
+- **`v5/design.css`:** Die Klassen `.zahl-schmal`, `.zahl-einheit` und `.datebox` sind weg, dafür gibt es `.ad-decimal…` und `.ad-datepicker…`.
+- **Katalog:** drei neue Seiten; ‚geplant‘ ist leer.
+- **Prüfungen:** `bean-katalog` APD-149/S-70 bis APD-149/S-74, APD-149/S-77, APD-149/S-78 und APD-149/S-80 (mit APD-142/T-41 bis APD-142/T-50), Gegenproben
+  `katalog:cursorEnde` und `katalog:utcTag`; `schnittstelle-regeln` APD-149/S-82.
+- AD-Bean: `decimal`, `datepicker`, `dateformatter` (neu; Liste in Designrichtlinie 15)
+
+**APD-149 Stufe 5 – Hinweisleiste als Form der AD-Bean `notice`**
+
+- **`v5/ui.js`, `v5/design.css`:** Der Hinweis über einem gesperrten und der über einem gelöschten Eintrag kommen aus demselben Baustein: Symbol, Text, Schaltfläche und x in einer Leiste, die beim
+  Rollen unter der Kopfzeile fest steht. `recentlydeleted.noticeHtml(id)` baut sie über `notice`, die Methode bleibt.
+- **Schmaler Inhalt am iPad (unter 700 px, R-6.6):** Die Leiste misst sich selbst und bricht um wie am iPhone: Schaltfläche unter dem Text, bündig mit ihm. In 5.18.0 stand das im Reiselogbuch
+  (APD-149/S-67), jetzt setzt die App dafür nichts mehr.
+- **Selbst gefunden und behoben:** Bei sehr großer Schrift am iPad ragte ‚Entsperren‘ aus dem Hinweis ‚gesperrt‘ hinaus. Bei Textgröße AX5 war der Hinweis höher als der Bildschirm und blieb beim
+  Rollen stehen: Er verdeckte die Vorschau, und seine Schaltflächen waren erst ganz am Ende der Seite zu erreichen. Jetzt bricht die Leiste um und rollt ab AX1 mit.
+- **Aussehen entschieden** (Nutzer 22.12.2026, Sitzung AppDesign 0061, im Chat ‚Ja, bei allen drei die rechten Bilder‘ – `arbeit/0061 Entscheidungen Vorarbeit.md`, Abschnitt 7): A – ‚gesperrt‘ rollt ab
+  AX1 mit, dazu ein neuer Satz in Designrichtlinie 4 (Satz und Ort bestätigt in Sitzung AppDesign 0063); B – ‚gelöscht‘ sieht aus wie ‚gesperrt‘ (Symbol 26 px, ‚Wiederherstellen‘ bündig unter dem Text).
+- **Prüfungen:** `bean-katalog` APD-149/S-98 (auch in Breiten von 369 bis 795 px) mit der Gegenprobe `katalog:leiste`, im Reiselogbuch `ablauf-zuletzt-geloescht`.
+- AD-Bean: `notice` (neue Eigenschaften `style`, `icon`, `closable`, neues Ereignis `close`)
+
+**APD-149 Stufe 5 – neue AD-Bean `emojibar` für die Smiley-Leiste**
+
+- **`v5/ui.js`:** `AD.createEmojibar(element, { defaults, usage, hidden, textview, label })` mit `items`, `count(before, after)`, `refresh()` und den Ereignissen `select` und `change`. Verhalten wie bisher
+  im Reiselogbuch. Die Zähler und entfernten Smileys bleiben Daten der App, die Bean ändert nur ihren Inhalt. Neu für VoiceOver: Die Leiste ist eine benannte Gruppe.
+- **`katalog/emojibar.js`:** neue Vorführung.
+- **Prüfungen:** `bean-katalog` APD-149/S-90 bis APD-149/S-95 mit der Gegenprobe `katalog:smileyfrist`, im Reiselogbuch `ablauf-smiley-leiste` APD-149/S-96 und `schnittstelle-regeln` APD-149/S-101.
+- AD-Bean: `emojibar` (neu; Liste in Designrichtlinie 15)
+
 ## 5.18.0 – 22.12.2026
 
 AppDesign 5.18.0 · Designrichtlinie allgemein 5.18.0 · Zusammenarbeit allgemein 3.30.0 · Reiselogbuch 3.75.0 (Fassung 5.18.0)

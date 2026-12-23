@@ -1,4 +1,4 @@
-// AppDesign 5.18.0 · ui.js – gemeinsame Bausteine der iPad-Web-Apps von g811141a (Apple-like)
+// AppDesign 5.19.0 · ui.js – gemeinsame Bausteine der iPad-Web-Apps von g811141a (Apple-like)
 // Einbinden am Ende von <body>, vor dem Skript der App:  <script src="../AppDesign/fassung/X.Y.Z/ui.js"></script> (feste Fassung, R-10.3)
 // Klassisches Skript. Seit 5.0.0 (APD-145, R-1.14) steht global nur AD: die App ruft AD.<Name>, z. B. AD.setHtml(…), AD.createSync(…), AD.alert.
 //
@@ -25,7 +25,7 @@
 // Zeilen und Stellen der Gegenproben gleich bleiben. Am Ende gibt sie AD zurück – das Einzige, was global wird.
 const AD = (() => {
 // Version der Bausteine (R-10.3): die App vergleicht sie beim Start mit der benötigten Fassung.
-const AD_VERSION = '5.18.0';
+const AD_VERSION = '5.19.0';
 // ‚Bewegung reduzieren‘ (R-1.9) – die eine Abfrage für alle Bausteine (seit 4.64.0, APD-135/B-4.2; vorher fünfmal eigens gebaut)
 const bewegungRuhig = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 // APD-129 Teil 2 (seit 4.59.2, Messung 14.11.2026 arbeit/APD-129/messung-2026-11-14-2137.txt, Zeilen 9–17, 207–216, 263–272; Designrichtlinie 13
@@ -461,15 +461,28 @@ function createField(root, { clearButtonMode = 'whileEditing' } = {}) {
   // Antippen: den Fokus nicht abgeben (Tastatur bleibt), leeren bzw. zurückholen (APD-124, ohne Sprechblase), die App benachrichtigen
   fxBtn.addEventListener('pointerdown', e => { fxTippt = true; e.preventDefault(); });
   fxBtn.addEventListener('mousedown', e => e.preventDefault());
-  fxBtn.addEventListener('click', e => {
-    e.preventDefault(); fxTippt = false;
+  const fxTun = () => {
+    fxTippt = false;
     const f = fxFeld; if (!f) return;
     const zurueck = fxArt === 'undo' && fxRueck?.feld === f;
     if (zurueck) fxZurueck(f, fxRueck.text);
     else fxLeeren(f);
     fxZeigen();
     if (zurueck) melde('undo', { field: f }); else if (f.value === '') melde('clear', { field: f });
-  });
+  };
+  // Seit 5.19.0 (APD-124, Usertest P-147/6): mit dem Finger wirkt schon das Loslassen, nicht erst der Klick. Das ⓧ liegt über dem aktiven Textfeld – iOS kann
+  // das Tippen als Text-Geste nehmen (Bearbeiten-Menü, kein Klick), das verhindert nur touchstart, nicht pointerdown; und rollt beim Drücken etwas (die
+  // Tastatur geht auf), verwirft die AD-Bean highlight den Klick. Über allowableMovement (10 px) gewandert: nichts. Maus, Taste und VoiceOver: click.
+  let fxFinger = null;
+  fxBtn.addEventListener('touchstart', e => { fxFinger = null; if (e.touches.length !== 1) return; e.preventDefault(); fxFinger = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: false });
+  fxBtn.addEventListener('touchcancel', () => { fxFinger = null; });
+  fxBtn.addEventListener('touchend', e => {
+    const s = fxFinger, z = e.changedTouches[0]; fxFinger = null;
+    if (!s) return;
+    e.preventDefault();
+    if (Math.hypot(z.clientX - s.x, z.clientY - s.y) <= 10) fxTun();
+  }, { passive: false });
+  fxBtn.addEventListener('click', e => { e.preventDefault(); fxTun(); });
   root.addEventListener('focusin', fxZeigen);
   // APD-124/E-3: die erste Eingabe nach dem Leeren lässt das Rückgängig verfallen (danach wieder das ⓧ, ohne Text keine Schaltfläche)
   root.addEventListener('input', e => { if (fxRueck && e.target === fxRueck.feld && e.target.value !== '') fxRueck = null; queueMicrotask(fxZeigen); });
@@ -640,6 +653,236 @@ function createField(root, { clearButtonMode = 'whileEditing' } = {}) {
   return bean;
 }
 const field = createField(document);
+
+/* ---------- AD-Bean textview: Mehrzeiliges Textfeld (seit 5.19.0, APD-149 Stufe 4, R-5.2, R-4.5, R-1.13) ---------- */
+
+// Vorschläge und Smileys in ein mehrzeiliges Feld setzen; bis 5.18.0 appendLine und insertEmoji im Reiselogbuch (RLB-123, RLB-94, APD-126/W-4).
+// ⓧ, Mitwachsen, Cursor am Ende und Großbuchstabe kommen aus der AD-Bean field.
+// Namen nach Vorbild (Zusammenarbeit 1): UIKit UITextView.
+// Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
+//   createTextview(textarea, { text }) – für ein vorhandenes mehrzeiliges Feld (AD.createTextview); ohne text bleibt sein Inhalt
+//   t.text – lesen und setzen; das Feld wächst mit, setzen meldet nichts
+//   t.appendLine(text) – Vorschlag als neue Zeile nach der letzten, auch wenn der Cursor woanders steht; leerer Text hängt eine leere Zeile an, ist die
+//     letzte schon leer, keine zweite. Danach steht der Cursor am Ende; liegt die Zeile unter dem Bereich, rollt er zu ihr (R-4.5)
+//   t.insertSymbol(symbol) – Smiley an der Stelle des Cursors: in einer leeren Zeile und hinter Smileys daneben, sonst in einer neuen Zeile
+//   t.on('change', ({ text }) => …) – bei jeder Eingabe und nach beiden Methoden; on gibt eine Abmelde-Funktion zurück
+function createTextview(textarea, { text } = {}) {
+  const hoerer = { change: new Set() }, f = textarea instanceof HTMLTextAreaElement ? textarea : null;
+  const melde = () => hoerer.change.forEach(fn => { try { fn({ text: f.value }); } catch (e) { console.error(e); } });
+  // Die Eingabe meldet sich wie beim Tippen (input): das Feld wächst mit, das ⓧ steht richtig, ein Rückgängig nach dem Leeren verfällt (R-5.6)
+  const put = (text, pos, preventScroll) => {
+    f.value = text;
+    f.focus({ preventScroll });
+    f.setSelectionRange(pos, pos);
+    f.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  // liegt das Ende des Felds unter dem Bereich (bei offener Tastatur endet er über ihr), rollt er so weit, dass es zu sehen ist
+  const reveal = () => {
+    const c = f.closest('.dlg-body, .rolle'), d = c ? f.getBoundingClientRect().bottom - (c.getBoundingClientRect().bottom - 16) : 0;
+    if (d > 0) c.scrollTop += d;
+  };
+  const bean = {
+    get text() { return f ? f.value : ''; },
+    set text(v) { if (!f) return; f.value = v ?? ''; field.sizeToFit(f); },
+    appendLine(text = '') {
+      if (!f) return;
+      const v = f.value, next = v + (v && !v.endsWith('\n') ? '\n' : '') + text;
+      put(next, next.length, true);
+      reveal();
+    },
+    insertSymbol(symbol) {
+      if (!f || !symbol) return;
+      const v = f.value, pos = f.selectionStart ?? v.length, start = pos ? v.lastIndexOf('\n', pos - 1) + 1 : 0, head = v.slice(start, pos);
+      const alone = (graphemeSeg ? [...graphemeSeg.segment(head)].map(s => s.segment) : [...head]).every(g => /\p{Extended_Pictographic}/u.test(g) || /^\s+$/.test(g));
+      const before = alone ? v.slice(0, start) + head.trimEnd() + symbol + ' ' : v.slice(0, pos) + '\n' + symbol + ' ';
+      put(before + v.slice(pos), before.length, false);
+    },
+    on(name, fn) { const h = hoerer[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
+  };
+  if (!f) { console.error('textview: textarea fehlt'); return bean; }
+  f.dataset.adBean = 'textview';
+  if (text !== undefined) bean.text = text;
+  f.addEventListener('input', melde);
+  return bean;
+}
+
+/* ---------- AD-Bean decimal: Zahlenfeld (seit 5.19.0, APD-149 Stufe 4, R-5.1, R-5.6, R-5.8, R-1.13) ---------- */
+
+// Ein Feld für Zahlen mit Komma: Betrag (‚4.850,00 €‘) oder Kilometer (‚12,5 km‘). Bis 5.18.0 zwei eigene Lösungen im Reiselogbuch (bindMoney, fKmDay;
+// RLB-138, RLB-139, Prüfungen APD-142/T-41 bis T-50). ⓧ, Rückgängig und ‚Fertig‘ kommen aus der AD-Bean field.
+// Namen nach Vorbild (Zusammenarbeit 1): Foundation NumberFormatter.
+// Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
+//   createDecimal(element, { … }) – element: ein leerer Platz; steht schon ein Eingabefeld darin, nimmt die Bean dieses (setHtml behält so beim Neuaufbau das
+//     Feld mit dem Fokus, R-2.3); null: nur string(), ohne Feld (AD.createDecimal)
+//   maximumFractionDigits 2 · maximumIntegerDigits 9 · usesGroupingSeparator true · allowsZero true (false: 0 wird leer) · unit '' (steht rechts daneben) ·
+//   placeholder '' (leer = aus den Stellen, ‚0,00‘) · minimumWidth '' (Text, der mindestens passt) · id '' · label '' (Name für VoiceOver)
+//   d.value – Zahl oder null, lesen und setzen; setzen meldet nichts · d.element – das Eingabefeld (nur lesen)
+//   d.string(number) – Text wie nach dem Verlassen, ohne Einheit
+//   d.on('change', ({ value }) => …) – bei jeder gültigen Eingabe; on gibt eine Abmelde-Funktion zurück
+// Regeln des Tippens: Ziffern und ein Komma, ein getippter Punkt gilt als Komma · ‚,5‘ wird ‚0,5‘, führende Nullen vor dem Cursor fallen weg, wenn eine Ziffer folgt · was über die Höchstzahl der Stellen
+// ginge, nimmt das Feld nicht an, es bleibt wie vorher · der Cursor bleibt an seiner Ziffer · eingefügter Text ohne Leerzeichen, ‚€‘ und ‚km‘ (normalize) ·
+// beim Verlassen kommen fehlende Nachkommastellen dazu.
+const decimalInputs = new WeakMap();   // Eingabefeld → Hörer der Bean abnehmen (nimmt eine neue Bean dasselbe Feld)
+function createDecimal(element, { maximumFractionDigits = 2, maximumIntegerDigits = 9, usesGroupingSeparator = true, allowsZero = true, unit = '', placeholder = '', minimumWidth = '',
+  id = '', label = '', value = null } = {}) {
+  const hoerer = { change: new Set() };
+  const group = int => usesGroupingSeparator ? int.replace(/\B(?=(\d{3})+$)/g, '.') : int;
+  const strip = text => text.replace(/\./g, '');   // unsere Tausenderpunkte
+  const string = n => {
+    if (n == null || n === '' || !Number.isFinite(Number(n)) || !allowsZero && !Number(n)) return '';
+    const f = 10 ** maximumFractionDigits, [i, d] = Math.abs(Math.round(Number(n) * f) / f).toFixed(maximumFractionDigits).split('.');
+    return (Number(n) < 0 && Number(i + '.' + (d || 0)) ? '-' : '') + group(i) + (d ? ',' + d : '');
+  };
+  // Eingefügter Text → Ziffern mit höchstens einem Komma, sonst null. Punkt und Komma da: das letzte Zeichen trennt die Nachkommastellen. Ein einzelner Punkt mit
+  // genau drei Ziffern dahinter (‚1.250‘) ist ein Tausenderpunkt, sonst ein Komma; dasselbe Zeichen mehrmals trennt Tausender.
+  const normalize = text => {
+    const s = text.replace(/\s|€|km/gi, ''), count = c => s.split(c).length - 1, comma = s.lastIndexOf(','), dot = s.lastIndexOf('.');
+    if (!/^[\d.,]+$/.test(s) || !/\d/.test(s)) return null;
+    let at = -1;
+    if (comma >= 0 && dot >= 0) at = Math.max(comma, dot);
+    else if (count(',') === 1) at = comma;
+    else if (count('.') === 1 && !/^[1-9]\d{0,2}\.\d{3}$/.test(s)) at = dot;
+    if (at < 0) return s.replace(/[.,]/g, '');
+    return count(s[at]) > 1 ? null : s.slice(0, at).replace(/[.,]/g, '') + ',' + s.slice(at + 1);
+  };
+  let input = null, last = '', number = null;   // last: der Text, wie ihn die Bean zuletzt gesetzt hat
+  const show = text => { last = input.value = text;
+    // Breite in Ziffern (Punkt und Komma zählen halb): der breitere aus Text und Mindestbreite, design.css rechnet den Platz für das ⓧ dazu
+    input.style.setProperty('--ad-decimal-digits', Math.max(...[text, minimumWidth, input.placeholder].map(t => t.replace(/[.,]/g, '').length + (t.match(/[.,]/g) || []).length / 2))); };
+  const bean = {
+    get value() { return number; },
+    set value(v) { const text = string(v); number = text ? Number(strip(text).replace(',', '.')) : null; if (input) show(text); },
+    get element() { return input; },
+    string,
+    on(name, fn) { const h = hoerer[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
+  };
+  if (element === null) { bean.value = value; return bean; }
+  if (!(element instanceof Element)) { console.error('decimal: element fehlt'); return bean; }
+  input = element.querySelector('input') || document.createElement('input');
+  decimalInputs.get(input)?.();
+  for (const [k, v] of Object.entries({ type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: placeholder || (maximumFractionDigits ? '0,' + '0'.repeat(maximumFractionDigits) : '0'), id, 'aria-label': label }))
+    if (v) input.setAttribute(k, v); else input.removeAttribute(k);
+  input.classList.add('ad-decimal-field');
+  element.classList.add('ad-decimal'); element.dataset.adBean = 'decimal';
+  [...element.childNodes].forEach(n => { if (n !== input) n.remove(); });
+  if (input.parentNode !== element) element.append(input);   // ein Feld mit Fokus nicht umhängen
+  if (unit) { const u = document.createElement('span'); u.className = 'ad-decimal-unit'; u.textContent = unit; element.append(u); }
+  const typed = () => {
+    // was wurde eingefügt? Der Cursor steht dahinter; davor und danach steht der alte Text
+    const now = input.value, caret = input.selectionStart ?? now.length;
+    let after = now.slice(caret), inserted, from = 0;
+    if (!last.endsWith(after)) after = '';
+    const to = now.length - after.length, room = Math.min(last.length - after.length, to);
+    while (from < room && last[from] === now[from]) from++;
+    inserted = now.slice(from, to);
+    const before = strip(last.slice(0, from)), rest = strip(after), end = last.length - after.length;
+    const reject = () => { show(last); if (document.activeElement === input) input.setSelectionRange(from, inserted ? end : from); };
+    let raw;
+    if (inserted.length > 1) {
+      if (/[.,]/.test(inserted) && /,/.test(before + rest)) return reject();
+      raw = normalize(before + inserted + rest);
+      if (raw === null) return reject();
+    } else {
+      if (inserted === '.') inserted = ',';   // ein getippter Punkt gilt als Komma
+      if (inserted && !/[\d,]/.test(inserted)) return reject();
+      raw = before + inserted + rest;
+      if (raw.split(',').length > 2) return reject();
+    }
+    const [int0, dec] = raw.split(','), zeros = Math.min(raw.length - rest.length, int0.length - int0.replace(/^0+(?=\d)/, '').length), int = int0.slice(zeros);
+    const digits = t => strip(t).split(',')[0].replace(/^0+/, '').length;
+    if (digits(int) > Math.max(maximumIntegerDigits, inserted ? digits(last) : 0) || dec !== undefined && (!maximumFractionDigits || dec.length > maximumFractionDigits)) return reject();
+    const text = int || dec !== undefined ? group(int || '0') + (dec === undefined ? '' : ',' + dec) : '', changed = text !== last;
+    show(text);
+    number = text ? Number(strip(text).replace(',', '.')) : null;
+    if (number === 0 && !allowsZero) number = null;
+    // Cursor: rechts von ihm stehen gleich viele Ziffern wie vorher; an einem Tausenderpunkt davor (die Rücktaste löscht dann die Ziffer)
+    let pos = text.length;
+    for (let n = rest.length; n > 0 && pos > 0; pos--) if (text[pos - 1] !== '.') n--;
+    if (text[pos - 1] === '.') pos--;
+    if (document.activeElement === input) input.setSelectionRange(pos, pos);
+    if (changed) hoerer.change.forEach(fn => { try { fn({ value: number }); } catch (e) { console.error(e); } });
+  };
+  const leave = () => show(string(number));
+  input.addEventListener('input', typed); input.addEventListener('blur', leave);
+  decimalInputs.set(input, () => { input.removeEventListener('input', typed); input.removeEventListener('blur', leave); });
+  bean.value = value;
+  return bean;
+}
+
+/* ---------- AD-Bean datepicker: Datumsfeld (seit 5.19.0, APD-149 Stufe 4, R-5.1, R-1.13) ---------- */
+
+// Safaris Datumsfeld mit unserem Kalender-Icon, so breit wie das Datum. Bis 5.18.0 dateBox und fitDate im Reiselogbuch und die Klasse .datebox.
+// Namen nach Vorbild (Zusammenarbeit 1): UIKit UIDatePicker, Form compact.
+// Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
+//   createDatepicker(element, { value '', minimumDate '', maximumDate '', id '', label '' }) – element: ein leerer Platz; Datum als JJJJ-MM-TT (AD.createDatepicker)
+//   p.value, p.minimumDate, p.maximumDate – lesen und setzen; setzen meldet nichts · p.element – das Eingabefeld (nur lesen)
+//   p.on('change', ({ value }) => …) – das Datum hat sich geändert, auch geleert (''); on gibt eine Abmelde-Funktion zurück
+function createDatepicker(element, { value = '', minimumDate = '', maximumDate = '', id = '', label = '' } = {}) {
+  const hoerer = { change: new Set() }, input = document.createElement('input');
+  // Das Datum steht in der Sprache des Geräts im Feld; gemessen wird die breiteste Schreibweise, leer ein langes Datum. In em wächst die Breite mit der Textgröße.
+  const fit = () => {
+    if (!input.isConnected) return;
+    const cs = getComputedStyle(input), ctx = (createDatepicker.ctx ||= document.createElement('canvas').getContext('2d')), d = new Date((input.value || '2000-12-28') + 'T12:00');
+    const two = { day: '2-digit', month: '2-digit', year: 'numeric' };
+    ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const w = Math.max(...[d.toLocaleDateString('de-DE', two), d.toLocaleDateString(), d.toLocaleDateString(undefined, two)].map(t => ctx.measureText(t).width));
+    input.style.setProperty('--ad-datepicker-text', `${(w / parseFloat(cs.fontSize)).toFixed(3)}em`);
+  };
+  const limit = (name, v) => { if (v) input.setAttribute(name, v); else input.removeAttribute(name); };
+  const bean = {
+    get value() { return input.value; }, set value(v) { input.value = v || ''; fit(); },
+    get minimumDate() { return input.min; }, set minimumDate(v) { limit('min', v); },
+    get maximumDate() { return input.max; }, set maximumDate(v) { limit('max', v); },
+    get element() { return input; },
+    on(name, fn) { const h = hoerer[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
+  };
+  if (!(element instanceof Element)) { console.error('datepicker: element fehlt'); return bean; }
+  input.type = 'date'; input.className = 'ad-datepicker-field';
+  if (id) input.id = id;
+  if (label) input.setAttribute('aria-label', label);
+  element.classList.add('ad-datepicker'); element.dataset.adBean = 'datepicker';
+  element.replaceChildren(input);
+  element.insertAdjacentHTML('beforeend', ic('calendar')); element.lastElementChild.classList.add('ad-datepicker-icon');
+  Object.assign(bean, { minimumDate, maximumDate, value });
+  input.addEventListener('input', () => { fit(); hoerer.change.forEach(fn => { try { fn({ value: input.value }); } catch (e) { console.error(e); } }); });
+  return bean;
+}
+
+/* ---------- AD-Bean dateformatter: Datum und Uhrzeit als Text (seit 5.19.0, APD-149 Stufe 4, R-10.7, R-1.13) ---------- */
+
+// Alle Datumstexte von App und AppDesign, in der Zeitzone des Geräts. Bis 5.18.0 an fünf Stellen in ui.js und in fünf Funktionen im Reiselogbuch.
+// Mit Tagen rechnen (nächster Tag, Zahl der Tage) bleibt Sache der App. Namen nach Vorbild (Zusammenarbeit 1): Foundation DateFormatter.
+// Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
+//   AD.dateformatter.string(date, style, { separator ' um ' }) – date: JJJJ-MM-TT, Zeitpunkt in ms oder Date; ohne gültiges Datum ''. separator: zwischen Datum und
+//     Uhrzeit bei dateTime
+//   style: date 05.03.2026 · dayMonth 05.03. · weekday Do, 05.03. · full Donnerstag, 05.03.2026 · time 14:07 · dateTime 05.03.2026 um 14:07 ·
+//     file 2026.03.05 · fileTime 2026.03.05 14.07 (Dateinamen, R-1.6)
+function createDateformatter() {
+  const WEEKDAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+  const two = n => String(n).padStart(2, '0');
+  const STYLES = {
+    date: d => `${STYLES.dayMonth(d)}${d.getFullYear()}`,
+    dayMonth: d => `${two(d.getDate())}.${two(d.getMonth() + 1)}.`,
+    weekday: d => `${WEEKDAYS[d.getDay()].slice(0, 2)}, ${STYLES.dayMonth(d)}`,
+    full: d => `${WEEKDAYS[d.getDay()]}, ${STYLES.date(d)}`,
+    time: d => `${two(d.getHours())}:${two(d.getMinutes())}`,
+    dateTime: (d, separator) => `${STYLES.date(d)}${separator}${STYLES.time(d)}`,
+    file: d => `${d.getFullYear()}.${two(d.getMonth() + 1)}.${two(d.getDate())}`,
+    fileTime: d => `${STYLES.file(d)} ${two(d.getHours())}.${two(d.getMinutes())}`,
+  };
+  document.documentElement.dataset.adBean = 'dateformatter';
+  return {
+    string(date, style = 'date', { separator = ' um ' } = {}) {
+      if (!Object.hasOwn(STYLES, style)) { console.error(`dateformatter: style ‚${style}‘ gibt es nicht`); return ''; }
+      if (date == null || date === '') return '';
+      // JJJJ-MM-TT ist ein Tag am Gerät: new Date('2026-03-05') wäre Mitternacht in UTC, westlich davon also der Vortag
+      const day = typeof date === 'string' && date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      const d = day ? new Date(day[1], day[2] - 1, day[3]) : new Date(date);
+      return Number.isNaN(d.getTime()) ? '' : STYLES[style](d, separator);
+    },
+  };
+}
+const dateformatter = createDateformatter();
 
 /* ---------- Bedienungshilfen (seit 4.35.0, APD-43 Teil 1: R-1.8 VoiceOver, R-4.7 Hardware-Tastatur, R-5.3, R-3.4) ---------- */
 
@@ -1617,8 +1860,7 @@ const backupLastText = ms => ms ? `Letztes Backup erstellt am ${whenText(ms)}` :
 const backupToday = ms => Boolean(ms) && new Date(ms).toDateString() === new Date().toDateString();
 // Backup-Datei: ‚Ω Backup <App> JJJJ.MM.TT hh.mm.json‘, mit Zeitpunkt und Gerät (für den Abgleich, R-9.2).
 function backupFileOf(app, data) {
-  const n = new Date(), two = x => String(x).padStart(2, '0');
-  return { name: `Ω Backup ${app} ${n.getFullYear()}.${two(n.getMonth() + 1)}.${two(n.getDate())} ${two(n.getHours())}.${two(n.getMinutes())}.json`, type: 'json',
+  return { name: `Ω Backup ${app} ${dateformatter.string(Date.now(), 'fileTime')}.json`, type: 'json',
     content: JSON.stringify({ ...data, savedAt: Date.now(), savedOn: deviceName() }, null, 2) };
 }
 // Fuß der Seitenleiste bzw. Startliste. Seit 4.34.0 (R-9.1, APD-74): die gelbe Backup-Kachel steht nur, solange heute auf diesem
@@ -1733,10 +1975,7 @@ async function readBackup(file, list) {
 /* ---------- Abgleich zwischen Geräten (R-9.2 bis R-9.4, seit 4.10.0) ---------- */
 
 // Zeitpunkt als ‚12.10.2026 um 13:55‘.
-function whenText(ms) {
-  const d = new Date(ms), two = n => String(n).padStart(2, '0');
-  return `${two(d.getDate())}.${two(d.getMonth() + 1)}.${d.getFullYear()} um ${two(d.getHours())}:${two(d.getMinutes())}`;
-}
+const whenText = ms => dateformatter.string(ms, 'dateTime');
 
 // ‚Zuletzt gelöscht‘ (seit 5.0.0, APD-152): Restzeit in ganzen Kalendertagen (auch über die Zeitumstellung) – am Tag des Löschens `days`, danach je
 // Tag einer weniger, bei 0 endgültig weg; recentlyDeletedDays: Frist je Feld aus der AD-Bean recentlydeleted (für den Hinweis im Abgleichbericht).
@@ -1919,10 +2158,8 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
   // das Ergebnis in einem Satz; gibt es etwas zu berichten, öffnet die Schaltfläche ‚Abgleichbericht anzeigen‘ den Bericht –
   // eine Vorschau wie die Ausgabe der App (weiß, Tabellen mit grauem Kopf, teilbar als HTML). Ohne jede Änderung bleibt es bei
   // ‚Alles war schon auf dem gleichen Stand.‘ ohne Schaltfläche. here: dieses Gerät; savedOn: Gerät des Backups.
-  const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
-  const two = n => String(n).padStart(2, '0');
   const keyText = key => subLabel ? subLabel(key) : /^\d{4}-\d{2}-\d{2}$/.test(key)
-    ? (([y, m, d]) => `${WD[new Date(y, m - 1, d).getDay()]}, ${d}.${m}.${y}`)(key.split('-')) : key;
+    ? dateformatter.string(key, 'weekday') + key.slice(0, 4) : key;
   const valueText = (v, k) => !filled(v) ? '–' : values[k] ? String(values[k](v)) : typeof v === 'boolean' ? (v ? 'ja' : 'nein') : Array.isArray(v) ? v.join(', ') : String(v);
   const anything = st => st.updated.length + st.added.length + st.removed.length > 0;
   const worthReport = st => anything(st) || (st.newer || []).length + st.keptDeleted.length + st.keptChanged.length + (st.keptProtected || []).length > 0;
@@ -1949,7 +2186,7 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
     .sync-report .new { color: #0a5bd3; font-weight: 600; } .sync-report .del { color: #c0362c; font-weight: 600; }
     .sync-report .old { color: #555; }
     .sync-report p { margin: 8px 0; }`;
-  const atText = at => at ? (d => `${two(d.getDate())}.${two(d.getMonth() + 1)}.${d.getFullYear()} ${two(d.getHours())}:${two(d.getMinutes())}`)(new Date(at)) : '–';
+  const atText = at => at ? dateformatter.string(at, 'dateTime', { separator: ' ' }) : '–';
   // Eine Gruppe je Eintrag; je Feld eine Zeile; Eintrag und Tag über ihre Zeilen zusammengefasst (rowspan).
   // Je Reiselogbuch (allgemein: Eintrag) eine Tabellenzeile: sein Name ist in der ersten Spalte über alle seine Feldzeilen
   // zusammengefasst, Tag, Gerät und Zeitpunkt je Tag. Zusammengefasste Zellen in der ersten Spalte gelten als eine
@@ -2015,7 +2252,7 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
       ${notes.length ? `<h2>Hinweise</h2>${notes.map(n => `<p>ℹ️ ${n}</p>`).join('')}` : ''}
       <div class="created">Erstellt mit ${esc(app)} am ${whenText(now)}</div></div>`;
   }
-  const reportName = (now = Date.now()) => (d => `Abgleichbericht ${app} ${d.getFullYear()}.${two(d.getMonth() + 1)}.${two(d.getDate())} ${two(d.getHours())}.${two(d.getMinutes())}`)(new Date(now));
+  const reportName = (now = Date.now()) => `Abgleichbericht ${app} ${dateformatter.string(now, 'fileTime')}`;
   // Bericht als Vorschau (wie die Ausgabe der App, immer hell) – seit 5.17.0 (APD-149 Stufe 2) über die AD-Bean quicklook mit eigenen Befehlen (report.…): Fenster,
   // PDF, Teilen und Meldung wie bei der Ausgabe; das PDF ist hoch (Designrichtlinie 10). Angelegt beim ersten Bericht, danach dasselbe Exemplar.
   let reportItem = null, reportQuicklook = null;
@@ -2158,19 +2395,30 @@ const alert = createAlert(msg);
 // (AD-Bean alert). Text, darunter grau das Detail, darunter die Schaltflächenzeile, alles mittig; die App richtet nichts selbst aus. Ein Vorbild bei
 // Apple gibt es nicht (HIG: kein Baustein für einen Hinweis-Kasten im Inhalt), Kennung nach der Aufgabe; Namen wie bei alert (`message`, `label`, `icon`).
 // Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
-//   createNotice(element, { message, detail, buttons }) – macht element (z. B. ein leeres <div class="step">) zum Hinweis-Kasten
+//   createNotice(element, { message, detail, buttons, style, icon, closable }) – macht element (z. B. ein leeres <div class="step">) zum Hinweis-Kasten
 //   n.message (HTML, lesen und setzen) · n.detail (HTML, Standard '') · n.buttons (Standard [], je { id, label, icon, primary }) – setzen baut neu auf
-//   n.remove() · n.on('action', ({ id }) => …) → abmelden – eine Schaltfläche wurde angetippt
-// CSS nur unter .ad-notice (Kasten) und .ad-notice-buttons (Schaltflächenzeile).
-function createNotice(element, { message = '', detail = '', buttons = [] } = {}) {
-  const hoerer = { action: new Set() };
-  const stand = { message, detail, buttons };
-  const melde = id => hoerer.action.forEach(fn => { try { fn({ id }); } catch (e) { console.error(e); } });
+//   n.style ('box' = Kasten, mittig; 'bar' = Hinweisleiste) · n.icon (Symbol der Leiste) · n.closable (x ‚Hinweis ausblenden‘ in der Leiste) – ebenso
+//   n.remove() · n.on('action', ({ id }) => …) → abmelden – eine Schaltfläche wurde angetippt · n.on('close', …) – das x wurde angetippt
+// Seit 5.19.0 (APD-149 Stufe 5): Hinweisleiste (style 'bar'), z. B. ‚gesperrt‘ über einer Vorschau – Symbol, Text und Schaltfläche links in einer Zeile,
+// rechts das x; sie steht beim Rollen unter der Kopfzeile fest. Vorbild TipView (TipKit: Symbol, Text, Schaltfläche, x). Nach close nimmt die Bean die
+// Leiste weg, wenn die App sie nicht schon neu aufgebaut hat. Bis dahin baute das Reiselogbuch sie selbst (‚gesperrt‘).
+// CSS nur unter .ad-notice (Kasten; .ad-notice.bar Leiste mit .ad-notice-content, .ad-notice-icon, .ad-notice-text, .ad-notice-close) und
+// .ad-notice-buttons (Schaltflächenzeile).
+function createNotice(element, { message = '', detail = '', buttons = [], style = 'box', icon = '', closable = false } = {}) {
+  const hoerer = { action: new Set(), close: new Set() };
+  const stand = { message, detail, buttons, style, icon, closable };
+  const melde = (name, info) => hoerer[name].forEach(fn => { try { fn(info); } catch (e) { console.error(e); } });
   function aufbauen() {
     if (!(element instanceof Element)) return;
+    const leiste = stand.style === 'bar';
     const knoepfe = (stand.buttons || []).map((b, i) => `<button type="button" data-i="${i}"${b.id ? ` id="${esc(b.id)}"` : ''}${b.primary ? ' class="primary"' : ''}>${b.icon ? ic(b.icon) : ''}${esc(b.label || '')}</button>`).join('');
-    element.innerHTML = `${stand.message || ''}${stand.detail ? `<div class="hint">${stand.detail}</div>` : ''}${knoepfe ? `<div class="ad-notice-buttons">${knoepfe}</div>` : ''}`;
-    element.querySelectorAll('.ad-notice-buttons button').forEach(x => x.onclick = () => melde(stand.buttons[+x.dataset.i]?.id || ''));
+    const text = `${stand.message || ''}${stand.detail ? `<div class="hint">${stand.detail}</div>` : ''}`, zeile = knoepfe ? `<div class="ad-notice-buttons">${knoepfe}</div>` : '';
+    element.classList.toggle('bar', leiste);
+    element.innerHTML = leiste ? `<div class="ad-notice-content" role="status">${stand.icon ? `<span class="ad-notice-icon">${ic(stand.icon)}</span>` : ''}<div class="ad-notice-text">${text}</div>${zeile}${
+      stand.closable ? `<button type="button" class="round ad-notice-close" aria-label="Hinweis ausblenden">${ic('x')}</button>` : ''}</div>` : text + zeile;
+    element.querySelectorAll('.ad-notice-buttons button').forEach(x => x.onclick = () => melde('action', { id: stand.buttons[+x.dataset.i]?.id || '' }));
+    const x = element.querySelector('.ad-notice-close');
+    if (x) x.onclick = () => { melde('close'); if (x.isConnected) bean.remove(); };
     // seit 4.70.2 (P-124/F-1): steht der Kasten in einem offenen Hinweisfenster (AD-Bean alert), rechnet es Breite und Lage sofort neu
     const d = element.closest('dialog'); if (d?.open) alertLayouts.get(d)?.();
   }
@@ -2178,6 +2426,9 @@ function createNotice(element, { message = '', detail = '', buttons = [] } = {})
     get message() { return stand.message; }, set message(v) { stand.message = v || ''; aufbauen(); },
     get detail() { return stand.detail; }, set detail(v) { stand.detail = v || ''; aufbauen(); },
     get buttons() { return [...stand.buttons]; }, set buttons(v) { stand.buttons = Array.isArray(v) ? v : []; aufbauen(); },
+    get style() { return stand.style; }, set style(v) { stand.style = v === 'bar' ? 'bar' : 'box'; aufbauen(); },
+    get icon() { return stand.icon; }, set icon(v) { stand.icon = v || ''; aufbauen(); },
+    get closable() { return stand.closable; }, set closable(v) { stand.closable = !!v; aufbauen(); },
     remove() { element?.remove?.(); },
     on(name, fn) { const h = hoerer[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
   };
@@ -2185,6 +2436,89 @@ function createNotice(element, { message = '', detail = '', buttons = [] } = {})
   element.dataset.adBean = 'notice';
   element.classList.add('ad-notice');
   aufbauen();
+  return bean;
+}
+
+/* ---------- AD-Bean emojibar: Smiley-Leiste (seit 5.19.0, APD-149 Stufe 5, R-3.5, R-5.4, R-1.13) ---------- */
+
+// Seit 5.19.0 (APD-149 Stufe 5, APD-142/F-15): Schnellauswahl von Smileys über einem mehrzeiligen Feld – eine Zeile zum Wischen (AD-Bean segmentedcontrol),
+// rechts daneben ↺. Antippen fügt ein, 1 s drücken fragt ‚Entfernen‘ (AD-Bean longpress), ↺ fragt ‚Zurücksetzen‘. Bis dahin baute das Reiselogbuch sie selbst
+// (mountMoodRow, quickMoods, countMoods). Einen Baustein dafür gibt es bei Apple nicht; Form wie die Tapback-Leiste in Nachrichten, Name nach der Aufgabe.
+// Die Daten gehören der App und stehen in ihrem Backup (R-9.2): die Bean ändert nur den Inhalt von usage() und hidden() und meldet change, die App speichert.
+// Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
+//   createEmojibar(element, { defaults, usage, hidden, textview, label }) – macht das leere element zur Leiste, je Leiste ein Exemplar
+//     defaults (Pflicht, Smileys in Standardreihenfolge) · usage (Pflicht, Funktion → Objekt { Smiley: Anzahl } der App) · hidden (Pflicht, Funktion → Liste der
+//     entfernten Smileys der App) · textview (AD-Bean textview, in die ein Tipp einfügt; null = nur select) · label (Name für VoiceOver)
+//   b.items (nur lesen: Smileys in der gezeigten Reihenfolge) · b.count(before, after) – Zähler nach einer Textänderung anpassen; ein wieder benutzter
+//     entfernter Smiley gehört wieder dazu. Zeichnet nicht neu, sonst sprängen die Smileys unter dem Finger · b.refresh() – neu zeichnen, die Lage bleibt
+//   b.on('select', ({ symbol }) => …) – angetippt, nach dem Einfügen · b.on('change', ({ reason }) => …) – 'remove' oder 'reset', die App speichert → abmelden
+// CSS: .ad-emojibar steht am Element; Form und Maße wie jede einzeilige Leiste mit Kapsel (.emoji-row.strip, z. B. Wetter).
+function createEmojibar(element, { defaults, usage, hidden, textview = null, label = 'Smileys' } = {}) {
+  const listeners = { select: new Set(), change: new Set() };
+  const emit = (name, info) => listeners[name].forEach(fn => { try { fn(info); } catch (e) { console.error(e); } });
+  let items = [];
+  // nach Häufigkeit, noch nie benutzte dahinter in Standardreihenfolge; entfernte fehlen
+  const ordered = () => {
+    const n = usage(), gone = new Set(hidden()), at = m => { const i = defaults.indexOf(m); return i < 0 ? 999 : i; };
+    return [...new Set([...Object.keys(n), ...defaults])].filter(m => !gone.has(m) && (defaults.includes(m) || n[m] > 0))
+      .sort((a, b) => (n[b] || 0) - (n[a] || 0) || at(a) - at(b));
+  };
+  const emojisIn = text => Array.from(graphemeSeg.segment(text || ''), s => s.segment).filter(s => /\p{Extended_Pictographic}/u.test(s));
+  const ask = (sourceItem, message, action) => presentation.present('popover', { message, buttons: [{ label: action, cls: 'danger', value: true }, { label: 'Abbrechen', value: false }] },
+    { sourceItem }).result.then(v => v === true);
+  const scroller = () => element.querySelector('.ad-segmentedcontrol-scroll');
+  function draw() {
+    const left = scroller()?.scrollLeft || 0;
+    items = ordered();
+    element.innerHTML = segmentedcontrol.html(items.map(m => `<button type="button" data-m="${esc(m)}">${esc(m)}</button>`).join(''), element.id ? { id: `${element.id}Strip` } : {})
+      + `<button type="button" class="reset" aria-label="Standard-Smileys wiederherstellen">${ic('rotate-ccw')}</button>`;
+    scroller().scrollLeft = left;
+    segmentedcontrol.refresh(element);
+    // R-3.5: Entfernen erst nach 1 s
+    element.querySelectorAll('[data-m]').forEach(b => {
+      const symbol = b.dataset.m, press = createLongpress(b, { minimumPressDuration: 1000 });
+      press.on('longpress', async () => {
+        if (!await ask(b, `${esc(symbol)} aus der Schnellauswahl entfernen?`, 'Entfernen')) return;
+        if (!hidden().includes(symbol)) hidden().push(symbol);
+        delete usage()[symbol];
+        emit('change', { reason: 'remove' });
+        draw();
+      });
+      press.on('tap', () => { textview?.insertSymbol(symbol); emit('select', { symbol }); });
+    });
+    element.querySelector('.reset').onclick = async e => {
+      if (!await ask(e.currentTarget, 'Standard-Smileys wiederherstellen und alle Zähler auf null setzen?', 'Zurücksetzen')) return;
+      const n = usage(); Object.keys(n).forEach(m => { delete n[m]; });
+      hidden().length = 0;
+      emit('change', { reason: 'reset' });
+      draw();
+    };
+  }
+  const bean = {
+    get defaults() { return [...defaults]; }, get usage() { return usage; }, get hidden() { return hidden; },
+    get textview() { return textview; }, set textview(v) { textview = v || null; },
+    get label() { return label; }, set label(v) { label = v || 'Smileys'; element.setAttribute('aria-label', label); },
+    get items() { return [...items]; },
+    count(before, after) {
+      const n = usage(), diff = {};
+      emojisIn(after).forEach(m => { diff[m] = (diff[m] || 0) + 1; });
+      emojisIn(before).forEach(m => { diff[m] = (diff[m] || 0) - 1; });
+      for (const [m, d] of Object.entries(diff)) {
+        if (!d) continue;
+        n[m] = Math.max(0, (n[m] || 0) + d);
+        if (!n[m]) delete n[m];
+        if (d > 0) { const gone = hidden(); for (let i = gone.length - 1; i >= 0; i--) if (gone[i] === m) gone.splice(i, 1); }
+      }
+    },
+    refresh() { draw(); },
+    on(name, fn) { const h = listeners[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
+  };
+  if (!(element instanceof Element) || !Array.isArray(defaults) || typeof usage !== 'function' || typeof hidden !== 'function') {
+    console.error('emojibar: element, defaults, usage oder hidden fehlt'); return bean; }
+  element.dataset.adBean = 'emojibar';
+  element.classList.add('ad-emojibar', 'emoji-row', 'strip');
+  element.setAttribute('role', 'group'); element.setAttribute('aria-label', label);
+  draw();
   return bean;
 }
 
@@ -2463,7 +2797,6 @@ function createRecentlydeleted(root, { data, list, field = 'recentlyDeleted', da
   // Restzeit in ganzen Kalendertagen (auch über die Zeitumstellung): am Tag des Löschens `days`, danach je Tag einer weniger, bei 0 endgültig weg
   const left = at => recentlyDeletedLeft(at, days);
   recentlyDeletedDays.set(field, days);   // APD-152: Frist für den Hinweis im Abgleichbericht (createSync)
-  const dateText = at => { const d = new Date(at); return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`; };
   const countText = n => `${n} ${n === 1 ? nouns[0] : nouns[1]}`;
   const leftText = n => n === 1 ? 'noch 1 Tag' : `noch ${n} Tage`;
   const inDays = n => n === 1 ? 'in 1 Tag' : `in ${n} Tagen`;
@@ -2517,13 +2850,16 @@ function createRecentlydeleted(root, { data, list, field = 'recentlyDeleted', da
       const items = sorted();
       return `<div class="side-head"><button type="button" class="round ad-recentlydeleted-back" aria-label="${esc(nouns[1])}">${ic('chevron-left')}</button>
       <div class="ttl"><h2>Zuletzt gelöscht</h2><small>${countText(items.length)}</small></div>${end}</div>
-    <div class="side-list"><p class="ad-recentlydeleted-note">Gelöschte ${esc(nouns[1])} bleiben hier ${days} Tage. Danach werden sie endgültig gelöscht.</p>${items.map(x => `<button type="button" class="side-row${x.id === current ? ' current' : ''}" data-id="${esc(x.id)}"><span class="t"><b>${esc(label(x.item))}</b>${detail(x.item) ? `<small>${detail(x.item)}</small>` : ''}<small class="chg ad-recentlydeleted-left">Gelöscht am ${dateText(x.at)} · ${leftText(left(x.at))}</small></span>${ic('chevron-right')}</button>`).join('')}</div>`;
+    <div class="side-list"><p class="ad-recentlydeleted-note">Gelöschte ${esc(nouns[1])} bleiben hier ${days} Tage. Danach werden sie endgültig gelöscht.</p>${items.map(x => `<button type="button" class="side-row${x.id === current ? ' current' : ''}" data-id="${esc(x.id)}"><span class="t"><b>${esc(label(x.item))}</b>${detail(x.item) ? `<small>${detail(x.item)}</small>` : ''}<small class="chg ad-recentlydeleted-left">Gelöscht am ${dateformatter.string(x.at, 'date')} · ${leftText(left(x.at))}</small></span>${ic('chevron-right')}</button>`).join('')}</div>`;
     },
     noticeHtml(id) {
       const x = find(id); if (!x) return '';
-      return `<div class="ad-recentlydeleted-notice" role="status"><span class="ad-recentlydeleted-noticeicon">${ic('trash')}</span>
-        <span class="ad-recentlydeleted-text"><b>${esc(nouns[2])} ist gelöscht.</b><br>Gelöscht am ${dateText(x.at)} – wird ${inDays(Math.max(1, left(x.at)))} endgültig gelöscht.</span>
-        <button type="button" class="ad-recentlydeleted-restore" data-restore="${esc(id)}">${ic('rotate-ccw')}Wiederherstellen</button></div>`;
+      // seit 5.19.0 (APD-149 Stufe 5): Hinweisleiste der AD-Bean notice; ‚Wiederherstellen‘ bindet der Hörer am Dokument (unten) über data-restore
+      const leiste = document.createElement('div');
+      leiste.className = 'ad-recentlydeleted-notice'; leiste.dataset.restore = id;
+      createNotice(leiste, { style: 'bar', icon: 'trash', message: `<b>${esc(nouns[2])} ist gelöscht.</b><br>Gelöscht am ${dateformatter.string(x.at, 'date')} – wird ${inDays(Math.max(1, left(x.at)))} endgültig gelöscht.`,
+        buttons: [{ label: 'Wiederherstellen', icon: 'rotate-ccw' }] });
+      return leiste.outerHTML;
     },
     // Einträge für Kontextmenü und Wischen (wie in einem Menü, mit shortTitle; act bekommt { sourceView } von swipeactions)
     actions(row) {
@@ -2550,8 +2886,9 @@ function createRecentlydeleted(root, { data, list, field = 'recentlyDeleted', da
   if (!(root instanceof Element)) { console.error('recentlydeleted: root fehlt'); return bean; }
   root.dataset.adBean = 'recentlydeleted';
   document.addEventListener('click', e => {
-    const b = e.target.closest?.('.ad-recentlydeleted-entry, .ad-recentlydeleted-back, .ad-recentlydeleted-restore'); if (!b) return;
-    if (b.classList.contains('ad-recentlydeleted-restore')) bean.restore(b.dataset.restore, 'notice');
+    const b = e.target.closest?.('.ad-recentlydeleted-entry, .ad-recentlydeleted-back, .ad-recentlydeleted-notice .ad-notice-buttons button'); if (!b) return;
+    const leiste = b.closest('.ad-recentlydeleted-notice');
+    if (leiste) bean.restore(leiste.dataset.restore, 'notice');
     else melde(b.classList.contains('ad-recentlydeleted-entry') ? 'open' : 'close');
   });
   if (expire()) setTimeout(() => melde('change'));
@@ -3430,14 +3767,21 @@ function createSplitview({ primary, secondary, hasDetail = () => true, scrollanc
   navKlassen();
   // Drehen, Fenstergröße, Textgröße: neu aufbauen, wenn sich Aufbau, Textgröße über AX1 oder die Grenze von 700 px (R-6.6) ändert, sonst nur messen.
   // Der Hörer läuft nach denen von ui.js (oberster Eintrag gemerkt, R-8.1); die Liste bleibt stehen (hold der AD-Bean scrollanchor)
-  window.addEventListener('resize', () => {
+  const check = () => {
     // R-8.1: ist ein Menü oder eine Abfrage aus der Seitenleiste offen, bleibt sie in jedem Fall sichtbar
     if (document.querySelector('#side .on') && document.querySelector('.menu, .pop')) open = true;
     const phone = isPhone(), changed = phone !== layout.phone;
     if (!changed && large() === layout.large && (phone || compactWidth(app) === layout.compact)) return measure();
     if (changed) emit('collapse', { isCollapsed: phone });
     if (scrollanchor) scrollanchor.hold(() => bean.render()); else bean.render();
-  });
+  };
+  window.addEventListener('resize', check);
+  // Safari gibt festen Elementen beim Drehen am iPad ihre neue Größe erst nach resize (RLB-130) – im resize zählt dann noch die alte Breite des Inhalts, und
+  // nichts wurde neu aufgebaut. Darum noch einmal, sobald der Inhalt seine neue Breite hat, solange gedreht wird; nicht während die Seitenleiste fährt,
+  // sie baut am Ende selbst neu auf (seit 5.19.0, P-147/7)
+  // erst nach dem resize der neuen Größe, nie in der Lücke davor (APD-133)
+  const late = () => { if (performance.now() < keepTurnEnd && !keepTurnedFrom(keepMeldW, keepMeldH) && !navZug && !navLauf) check(); };
+  if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(late)).observe(app);   // im nächsten Bild: check ändert selbst die Breite
   return bean;
 }
 let splitview = null;   // das Exemplar der Seite (AD.splitview)
@@ -5412,6 +5756,10 @@ return Object.seal({
   get createApplication() { return createApplication; }, set createApplication(v) { createApplication = v; },
   get createBackup() { return createBackup; }, set createBackup(v) { createBackup = v; },
   get createCommands() { return createCommands; }, set createCommands(v) { createCommands = v; },
+  get dateformatter() { return dateformatter; },
+  get createDatepicker() { return createDatepicker; }, set createDatepicker(v) { createDatepicker = v; },
+  get createDecimal() { return createDecimal; }, set createDecimal(v) { createDecimal = v; },
+  get createEmojibar() { return createEmojibar; }, set createEmojibar(v) { createEmojibar = v; },
   get createField() { return createField; }, set createField(v) { createField = v; },
   get createLongpress() { return createLongpress; }, set createLongpress(v) { createLongpress = v; },
   get createNavigationbar() { return createNavigationbar; }, set createNavigationbar(v) { createNavigationbar = v; },
@@ -5426,6 +5774,7 @@ return Object.seal({
   get createStorage() { return createStorage; }, set createStorage(v) { createStorage = v; },
   get createSwipeactions() { return createSwipeactions; }, set createSwipeactions(v) { createSwipeactions = v; },
   get createSync() { return createSync; }, set createSync(v) { createSync = v; },
+  get createTextview() { return createTextview; }, set createTextview(v) { createTextview = v; },
   get dlg() { return dlg; },
   get dlgHead() { return dlgHead; }, set dlgHead(v) { dlgHead = v; },
   get esc() { return esc; }, set esc(v) { esc = v; },

@@ -12,7 +12,7 @@
 // ihre Regelnummer (seit 4.12.0). Bewusste Abweichungen allgemein: Weiß auf Systemblau, Orange --warn.
 import { ruhe, ROLL, rolle, rollstand, rotateTo, ROTATION_LAYOUT } from './pruefe.mjs';
 // R-5.8 (seit 4.44.0, APD-95): Bezeichnungen von Feldern in normaler Schrift (400), halbfett nur Überschriften (Schritt-Titel
-// .step-head label, Kasten-Überschrift .step > label); die Einheit nach einem Feld (‚€‘, ‚km‘: .kosten > span, .zahl-einheit > span) normal
+// .step-head label, Kasten-Überschrift .step > label); die Einheit nach einem Feld (‚€‘, ‚km‘: .ad-decimal-unit) normal
 // und so groß wie das Feld. Läuft in der Seite (p.evaluate(bezeichnungen)) – nach jedem Schritt in measure, einzeln für die Gegenprobe.
 export function bezeichnungen() {
   const vis = e => { const s = getComputedStyle(e), b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
@@ -21,7 +21,7 @@ export function bezeichnungen() {
     if (!vis(l) || l.closest('#printout, .rt') || l.matches('.step-head label, .step > label')) return;
     const w = +getComputedStyle(l).fontWeight; if (w > 400) out.push(`Bezeichnung ‚${name(l)}‘ ${w} statt normal (400)`);
   });
-  document.querySelectorAll('.kosten > span, .zahl-einheit > span').forEach(u => {
+  document.querySelectorAll('.ad-decimal-unit').forEach(u => {
     const f = u.parentElement.querySelector('input'); if (!vis(u) || !f) return;
     const cu = getComputedStyle(u), w = +cu.fontWeight, gu = parseFloat(cu.fontSize), gf = parseFloat(getComputedStyle(f).fontSize);
     if (w > 400) out.push(`Einheit ‚${name(u)}‘ ${w} statt normal (400)`);
@@ -234,9 +234,9 @@ export function masseStile() {
     t.querySelectorAll('a[href]').forEach(a => { if (vis(a) && cs(a).textDecorationLine !== 'none') R('R-6.7', `${n}: Link ‚${name(a)}‘ unterstrichen`); });
     t.querySelectorAll('td.num, th.num').forEach(c => { if (vis(c) && !/right|end/.test(cs(c).textAlign)) R('R-6.7', `${n}: Zahlenspalte ‚${name(c)}‘ nicht rechtsbündig (${cs(c).textAlign})`); });
   });
-  // R-3.10 Hinweise mittig (P-122/F-2): in Hinweis-Kästen (.ad-notice), im Text des Hinweisfensters, in der Hinweis-Kachel (.bhint) und im leeren Zustand
+  // R-3.10 Hinweise mittig (P-122/F-2): in Hinweis-Kästen (.ad-notice ohne .bar), im Text des Hinweisfensters, in der Hinweis-Kachel (.bhint) und im leeren Zustand
   // ist der Text zentriert und jede Schaltfläche steht mittig im Inhalt (± 1,5 px); Hinweisleisten (Symbol, Text, x) gehören nicht dazu
-  document.querySelectorAll('.ad-notice, .ad-alert-message, .bhint, .leer').forEach(k => {
+  document.querySelectorAll('.ad-notice:not(.bar), .ad-alert-message, .bhint, .leer').forEach(k => {
     if (!vis(k)) return;
     const s = cs(k), b = k.getBoundingClientRect(), mitte = b.left + parseFloat(s.borderLeftWidth) + parseFloat(s.paddingLeft)
       + (b.width - parseFloat(s.borderLeftWidth) - parseFloat(s.borderRightWidth) - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)) / 2;
