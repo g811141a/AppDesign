@@ -26,6 +26,8 @@ Seit 5.24.0 meldet `hig.mjs` jede Tabelle im Inhalt der App (R-6.6, RLB-141), Ge
 
 Seit 5.20.0 (APD-190/T-1, R-4.1): der Infotext unter einem Menüpunkt steht mindestens 4 px unter der letzten Zeile seines Namens, Gegenprobe `masse:infotext`.
 
+Seit 5.24.0 gilt die Ausnahme ‚Weiß auf Systemblau, Orange‘ (R-10.2) nicht im Suchtreffer (`mark`): Schrift auf Treffergelb und Hellorange hat immer mindestens 4,5 : 1, Gegenprobe `masse:treffer`.
+
 ```js
 import { createCheck } from '../../AppDesign/tests/hig.mjs';
 const hig = createCheck({ skipTargets: [/* bewusste Abweichungen der App als Selektoren */] });

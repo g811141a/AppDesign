@@ -93,7 +93,7 @@ Auffällig: Fenster und Kachel haben dieselbe Farbe (1,00 : 1), heute und in jed
 
 ## 7a. Aufgefallen
 
-1. **Suche, besteht schon heute (hell und dunkel):** Ein Treffer in einem blauen Link bleibt blau auf Orange bzw. Gelb. Dunkel sind das 1,35 : 1, kaum lesbar; hell rechnerisch 2,56 : 1 (aktueller Treffer) und 3,16 : 1. Die Prüfung sieht es nicht, weil sie Systemblau ausnimmt. Keine Variante behebt das (D2: 2,01 : 1). Vorschlag: Im Treffer gilt die Schriftfarbe der Markierung statt Blau. Eigener Backlog-Punkt, nichts geändert.
+1. **Suchtreffer in blauen Links** (bestand bis 5.23.0): behoben, siehe Abschnitt 11. Berichtigung: Dunkel betraf es die gelben Treffer (1,35 : 1), der aktuelle auf Orange war dunkel schon schwarz. Hell betraf es beide.
 2. **Markierte Kacheln, besteht schon heute:** Blaue Links haben auf Gelb 3,11 : 1 und auf Blau 3,49 : 1. D ändert daran nichts, D2 behebt es (4,62 und 5,19).
 3. Sonst in keiner der 25 Ansichten ein Fund durch D.
 
@@ -163,3 +163,34 @@ R-1.9 und R-3.2 bleiben im Wortlaut.
 **Entwurf CHANGELOG:** ‚**Kontrast dunkel (APD-80):** Kacheln, Fenster und Menüs heben sich im dunklen Modus deutlicher ab: Flächen eine halbe Stufe heller (Kachel #242426), feine Kante heller, grauer Text besser lesbar. Die Seite bleibt schwarz, hell und Ausgabe unverändert. AD-Bean: keine, weil sich nur Farbwerte ändern.‘
 
 **Entwurf Backlog APD-80 (Ergänzung):** ‚Muster, Messung und Vorlage fertig (Sitzung 0073, `arbeit/0073 Ergebnis APD-80 Kontrast dunkel.md`): Variante D gewählt (Nutzer 24.12.2026); offen: Blau (Empfehlung D2), allgemeine Regel, Wortlaut, danach Bau-Frage.‘
+
+## 11. Folgeauftrag: Suchtreffer in blauen Links behoben (eigener Commit, unabhängig von APD-80)
+
+**Was falsch war:** Steht ein Suchtreffer in einem Link (z. B. Quartier oder Gasthaus in der Kachel), blieb er blau auf Treffergelb, weil `mark` die Farbe seiner Umgebung erbte. `hig.mjs` meldete es nicht, weil es Systemblau überall ausnahm.
+
+**Behebung** (`v5/design.css`): Ein Treffer hat überall Textfarbe, der aktuelle hell Textfarbe, dunkel schwarz wie bisher. Die eigene Regel für graue Schrift (`small mark`) entfällt, weil sie jetzt für alles gilt. **Prüfung** (`tests/hig.mjs`): Die Ausnahme gilt nicht mehr im Suchtreffer, dazu die Gegenprobe `masse:treffer`. Im Reiselogbuch ist nichts geändert.
+
+| Treffer im Link | hell gelb | hell aktuell | dunkel gelb | dunkel aktuell |
+|---|---|---|---|---|
+| vorher | 3,16 | 2,56 | **1,35** | 7,82 |
+| nachher | 13,37 | 10,82 | 4,92 | 7,82 |
+| nachher, ‚Kontrast erhöhen‘ | 16,50 | 13,36 | 4,92 | 7,82 |
+
+Gemessen auf iPhone hoch und iPad quer (`arbeit/APD-80/treffer.mjs`). In der Quartierliste und in der Liste der Reisen markiert die App keine Treffer, dort gibt es also nichts zu beheben.
+
+**Geprüft:** @@PRUEFUNGEN@@
+
+**Blaue Links auf markierten Kacheln (nur gemessen, nichts geändert):**
+
+| Kachel | hell heute | dunkel heute | dunkel mit D2 |
+|---|---|---|---|
+| gelb (`--focus`) | 3,56 | 3,11 | 4,62 |
+| blau (`--sel-bg`) | 3,32 | 3,49 | 5,19 |
+
+Vorschlag: Dunkel löst es D2 (Entscheidung 2). Hell bleibt es offen, denn Systemblau hat schon auf Weiß nur 4,02 : 1. Wer es auch hell will, nimmt nur in markierten Kacheln `#0060df` für Links (auf Gelb 4,98 : 1, auf Blau 4,65 : 1). Empfehlung: erst nach Entscheidung 2, als eigener Punkt mit Priorität 3.
+
+**Entwurf CHANGELOG 5.24.0:** ‚**Suchtreffer in Links lesbar (R-10.2, selbst gefunden):** Ein Treffer in einem blauen Link blieb blau auf Gelb, dunkel nur 1,35 : 1. Jetzt hat jeder Treffer dieselbe lesbare Schrift, hell und dunkel. Übersehen, weil die Prüfung Systemblau überall ausnahm; im Suchtreffer gilt die Ausnahme nicht mehr (Gegenprobe `masse:treffer`). AD-Bean: keine, weil nur die Schriftfarbe von `mark` geändert ist.‘
+
+**Testfall (User):** Reiselogbuch öffnen, ‚Suchen‘, den Namen eines Quartiers eingeben, hell und dunkel. Erwartet: Der Treffer im Link steht in schwarzer bzw. weißer Schrift auf Gelb, der aktuelle dunkel auf Orange.
+
+**Entwurf Backlog:** ‚Blaue Links auf markierten Kacheln: hell 3,56 (gelb) und 3,32 : 1 (blau), dunkel 3,11 und 3,49. Dunkel mit D2 (APD-80) gelöst; hell Vorschlag `#0060df` nur in markierten Kacheln · Priorität 3 · offen‘
