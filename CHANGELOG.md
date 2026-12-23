@@ -14,10 +14,12 @@ Sitzung 0061, gebaut in 0062. Usertest: P-154 im Reiselogbuch.
 
 - **Ursache, nachgestellt in WebKit:** Liegt der Finger länger als 80 ms auf einer Schaltfläche, hebt `highlight` sie hervor. Die Regel dazu in `design.css` setzte dabei `position: relative` und war stärker als
   das `position: absolute` von ⓧ und Pfeil. Die Schaltfläche rutschte je nach Feld 52 bis 347 px unter dem Finger weg. ⓧ bekam danach eine falsche Lage, und der Finger lag auf dem Feld.
+  Die Regel wirkte schon in 5.18.0 so: Ab 80 ms leerte der Tipp dort gar nicht. Seit 5.19.0 leert er, aber die Schaltfläche blieb an der falschen Stelle.
 - **`v5/design.css`:** Lage und Ebene beim Berühren stehen jetzt ganz in `:where()`. Eine Schaltfläche mit eigener Lage behält sie.
 - **`v5/ui.js` (AD-Bean `field`):** Die Lage wird über die Mitte berechnet. So stimmt sie auch, solange die Schaltfläche noch vergrößert ist.
 - **P-148/4, nachgestellt:** Wer den Vorschlag kurz nach dem ⓧ antippte (in der Messung bis 60 ms danach), sah das ⓧ außerhalb des Felds. Nach einer Pause ab 250 ms stand es auch in 5.19.0 richtig.
-  Am Gerät fehlte es ganz. Ob das derselbe Fehler war, zeigt P-154/4.
+  Am Gerät fehlte es ganz. Das passt zu 5.18.0: Nach einem kurzen Tipp auf das ⓧ und einem Vorschlag blieb dort der Pfeil stehen (nachgestellt in 0062 und 0066 mit 20 und 60 ms), 5.19.0 hat das für
+  kurze Tipps behoben, 5.19.1 auch für längere. Welche Version bei P-148/4 lief, ist nicht belegt.
 - **Berichtigt:** Dass iOS das Tippen in P-147/6 als Text-Geste nahm, war eine falsche Vermutung in 5.19.0. Die Kommentare in `ui.js` und `tests/ablauf.mjs` nennen jetzt die Ursache oben.
 - **Andere Schaltflächen:** Gemessen sind alle sichtbaren Schaltflächen in Reiselogbuch und Bean-Katalog an iPhone und iPad. Betroffen waren nur ⓧ und Pfeil, das aber in jedem Textfeld.
 - **Durchgerutscht**, weil das Tippen in den Prüfungen kürzer ist als 80 ms, die Schaltfläche sich dort also nie hob.
