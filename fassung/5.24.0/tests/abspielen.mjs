@@ -24,6 +24,7 @@
 // Seit 4.38.0 (RLB-103, Testfall-Liste arbeit/APD-77 Testfall-Liste.md APD-77/F-11 bis APD-77/F-15): das Beenden der Messung im Mehr-Menü wird nicht
 // nachgespielt – die letzten beiden Handlungen ‚tippen <Mehr-Schaltfläche>‘ und ‚tippen button‘ (die Zeile ‚Messung beenden und teilen‘), bei
 // neueren Messungen vor der Zeile ‚! messung beendet‘ (ui.js messTeilen). Option ende: false spielt sie mit (Gegenprobe APD-77/F-15).
+import { tippe } from './tippen.mjs';
 
 export const SPALTEN = ['t', 'sy', 'inh', 'sh', 'ih', 'vh', 'vt', 'vvtop', 'kopf', 'such', 'tag', 'lkopf', 'lsuch', 'lroll', 'fokus', 'lage'];
 const ZAHL = new Set(SPALTEN.filter(s => !['fokus', 'lage'].includes(s)));
@@ -120,7 +121,7 @@ export async function spieleAb(p, m, { ziele = {}, woerter = {}, bis = Infinity,
       if (!ziel) { E(z, `‚tippen ${arg}‘ nicht nachspielbar – Ziel ohne id, in ziele angeben`); return errors; }
       if (typeof ziel === 'function') await ziel(p);
       else if (await p.evaluate(sel => document.querySelector(sel)?.matches('input, textarea'), ziel)) {
-        if (modell) await p.tap(ziel); else await p.evaluate(sel => document.querySelector(sel).focus({ preventScroll: true }), ziel);
+        if (modell) await tippe(p, ziel); else await p.evaluate(sel => document.querySelector(sel).focus({ preventScroll: true }), ziel);
       } else await p.click(ziel);
     } else {   // eingabe <Länge>: tippen bzw. löschen, bis das Feld so lang ist
       const soll = +arg;

@@ -6,11 +6,12 @@
 //     sind) mousedown, Fokus, mouseup, click. nachgebildet: true auch in Chromium – nötig ab TIPP_LANG_AB ms, denn Chromium macht daraus ein langes Drücken ohne Klick, Safari nicht.
 //     ende: false – Safari meldet das Loslassen nicht (Messung P-154/5, Modell wie checkMissingEnd in ablauf.mjs): pointerup kommt nie, touchend und Klick erst kurz vor dem nächsten
 //     nachgebildeten Tippen, das als zweiter Finger zählt (isPrimary false); endeNach(p) holt sie ohne neues Tippen nach.
-//     Zurück: was beim Halten zu sehen war – { gehoben: Klasse .highlighted am Ziel, unter: das Ziel liegt noch unter dem Finger, weg: px, die es seit dem Aufsetzen gewandert ist }.
+//     Zurück: was beim Halten zu sehen war (gemessen nach höchstens MESS_MS = 250 ms, denn ⓧ und Pfeil wirken nach 300 ms schon ohne Loslassen) – { gehoben: Klasse .highlighted am Ziel, unter: das Ziel liegt noch unter dem Finger, weg: px, die es seit dem Aufsetzen gewandert ist }.
 //   tippdauer(browser) – mit PRUEF_TIPPDAUER=<ms> dauert jedes click() und tap() der Prüfung so lange (Finger statt Maus): Werkzeug, um Prüfungen zu finden, bei denen die Dauer zählt.
 import { KLICK_NACH } from './safari.mjs';
 
-export const TIPP_MS = 130, TIPP_LANG_AB = 450;
+export const TIPP_MS = 130, TIPP_LANG_AB = 450, MESS_MS = 250;
+const WEG = 'nicht mehr in der Seite';
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const sitzungen = new WeakMap();
 const echtMoeglich = p => p.context().browser()?.browserType().name() === 'chromium';
@@ -27,7 +28,7 @@ const bereit = async (el, timeout) => {
     const a = el.getBoundingClientRect(); await bild(); await bild(); const r = el.getBoundingClientRect();
     const k = [...el.getClientRects()].find(r => r.width && r.height), an = !k ? null : document.elementFromPoint((Math.max(0, k.left) + Math.min(innerWidth, k.right)) / 2, (Math.max(0, k.top) + Math.min(innerHeight, k.bottom)) / 2);
     const label = an?.closest?.('label')?.control;
-    if (!el.isConnected) return 'nicht mehr in der Seite';
+    if (!el.isConnected) return 'nicht mehr in der Seite';   // WEG
     if (!k || getComputedStyle(el).visibility !== 'visible') grund = 'nicht zu sehen';
     else if (el.disabled) grund = 'gesperrt';
     else if (Math.abs(a.left - r.left) + Math.abs(a.top - r.top) + Math.abs(a.width - r.width) > 0.5) grund = 'bewegt sich';
@@ -44,7 +45,7 @@ const gehalten = ({ x, y, vor }) => { const el = window.__tippZiel; if (!el?.isC
 const mitteZiel = () => { const r = window.__tippZiel?.getBoundingClientRect(); return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; };
 
 // in der Seite: Ereignisse eines Fingers in Safaris Folge
-async function fingerNachbilden({ x, y, ms, ende, KLICK_NACH }) {
+async function fingerNachbilden({ x, y, ms, ende, KLICK_NACH, MESS_MS }) {
   const w = ms => new Promise(r => setTimeout(r, ms)), F = window.__tippen ||= { id: 700, offen: null };
   const touch = (typ, t, x, y, n) => { const e = new Event(typ, { bubbles: true, cancelable: true, composed: true }), l = { identifier: 1, target: t, clientX: x, clientY: y, pageX: x, pageY: y };
     Object.defineProperty(e, 'touches', { value: Array(n).fill(l) }); Object.defineProperty(e, 'changedTouches', { value: [l] }); return t.dispatchEvent(e); };
@@ -58,8 +59,8 @@ async function fingerNachbilden({ x, y, ms, ende, KLICK_NACH }) {
   const t = document.elementFromPoint(x, y) || document.body, id = ++F.id;
   const zeiger = typ => t.dispatchEvent(new PointerEvent(typ, { bubbles: true, cancelable: true, composed: true, pointerId: id, pointerType: 'touch', isPrimary: !zweiter, clientX: x, clientY: y, buttons: typ === 'pointerup' ? 0 : 1 }));
   zeiger('pointerdown'); const frei = touch('touchstart', t, x, y, zweiter ? 2 : 1);
-  await w(ms);
-  const stand = window.__tippStand?.();
+  const messen = Math.min(ms, MESS_MS); await w(messen);
+  const stand = window.__tippStand?.(); if (ms > messen) await w(ms - messen);
   if (!ende) { F.offen = { t, x, y, frei }; return stand; }
   zeiger('pointerup'); if (touch('touchend', t, x, y, 0) && frei) { await w(KLICK_NACH); F.klick(t, x, y); }
   return stand;
@@ -70,20 +71,24 @@ export async function tippe(p, ziel, { ms = TIPP_MS, ende = true, nachgebildet =
   let z = ziel;
   if (typeof ziel === 'string' || ziel?.tap) {
     const l = typeof ziel === 'string' ? p.locator(ziel).first() : ziel;
-    await l.scrollIntoViewIfNeeded({ timeout }); const grund = await l.evaluate(bereit, timeout, { timeout });
-    if (grund) throw new Error(`tippe: ${typeof ziel === 'string' ? ziel : l} ${grund}`);
-    z = await l.evaluate(punkt);
+    // wird die Stelle währenddessen neu aufgebaut, zählt wie bei tap() die neue
+    for (const bis = performance.now() + timeout; ; await wait(50)) {
+      const rest = Math.max(1, bis - performance.now()); let grund;
+      try { await l.scrollIntoViewIfNeeded({ timeout: rest }); grund = await l.evaluate(bereit, rest, { timeout: rest + 1000 }); if (!grund) { z = await l.evaluate(punkt); break; } }
+      catch (e) { if (performance.now() > bis || !/not attached|detached/.test(e.message)) throw e; continue; }
+      if (performance.now() > bis || grund !== WEG) throw new Error(`tippe: ${typeof ziel === 'string' ? ziel : l} ${grund}`);
+    }
   } else await p.evaluate(({ x, y }) => { window.__tippZiel = document.elementFromPoint(x, y); }, z);
   const vor = await p.evaluate(mitteZiel), arg = { x: z.x, y: z.y, vor };
   if (ende && !nachgebildet && echtMoeglich(p)) {
     if (ms >= TIPP_LANG_AB) throw new Error(`tippe: ${ms} ms – Chromium macht daraus ein langes Drücken, nachgebildet: true angeben`);
     const cdp = await cdpVon(p), send = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
     const t0 = performance.now(); await send('touchStart', [{ x: z.x, y: z.y }]);
-    try { await wait(Math.max(0, ms - 15 - (performance.now() - t0))); const s = await p.evaluate(gehalten, arg).catch(() => null); await wait(Math.max(0, ms - (performance.now() - t0))); return s; }
+    try { await wait(Math.max(0, Math.min(ms - 15, MESS_MS) - (performance.now() - t0))); const s = await p.evaluate(gehalten, arg).catch(() => null); await wait(Math.max(0, ms - (performance.now() - t0))); return s; }
     finally { await send('touchEnd', []); }
   }
   await p.evaluate(`window.__tippStand = () => (${gehalten})(${JSON.stringify(arg)})`);
-  return p.evaluate(fingerNachbilden, { x: z.x, y: z.y, ms, ende, KLICK_NACH });
+  return p.evaluate(fingerNachbilden, { x: z.x, y: z.y, ms, ende, KLICK_NACH, MESS_MS });
 }
 
 export async function tippdauer(b) {

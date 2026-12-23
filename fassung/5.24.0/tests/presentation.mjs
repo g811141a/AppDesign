@@ -21,6 +21,7 @@
 // Aufruf in AppDesign (Selbstprobe): node -e "import('./tests/presentation.mjs').then(m => m.presentation(require…('playwright')))"
 import { readFileSync } from 'node:fs';
 import { pruefung, warteBis, navFertig } from './pruefe.mjs';
+import { tippe } from './tippen.mjs';
 import { createCheck } from './hig.mjs';
 import { checkSheet } from './ablauf.mjs';
 import { arbeitsOrdner } from './version.mjs';
@@ -100,8 +101,8 @@ export async function presentation(pw, { out } = {}) {
       items: [...document.querySelectorAll('.menu:not(.submenu) .mi')].map(m => (m.disabled ? '~' : '') + (m.classList.contains('red') ? '!' : '') + m.textContent.trim()),
       log: [...document.querySelectorAll('#bkProt li')].map(l => l.textContent).join(' | ') };
   });
-  const tippe = async sel => { await p.tap(sel, { timeout: 4000 }).catch(e => t.fehler('APD-149', `Tippen auf ${sel}: ${e.message.split('\n')[0]}`)); await ruhe(); };
-  const tippeBei = async (x, y) => { await p.touchscreen.tap(x, y); await ruhe(); };
+  const tippe = async sel => { await tippe(p, sel).catch(e => t.fehler('APD-149', `Tippen auf ${sel}: ${e.message.split('\n')[0]}`)); await ruhe(); };
+  const tippeBei = async (x, y) => { await tippe(p, { x, y }); await ruhe(); };
   const halten = async sel => { const r = await p.locator(sel).boundingBox({ timeout: 4000 }).catch(() => null); if (!r) { t.fehler('APD-149', `Halten: ${sel} fehlt`); return; }
     await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await p.mouse.down(); await p.waitForTimeout(900); await p.mouse.up(); await ruhe(); };
   const alleZu = async () => { await p.evaluate(() => [...AD.presentation.stack].reverse().forEach(h => AD.presentation.dismiss(h))); await ruhe(); };
@@ -491,7 +492,7 @@ export async function presentation(pw, { out } = {}) {
   await cmd(() => { const b = AD.dlg.querySelector('.dlg-body'); if (b) b.scrollTop = b.scrollHeight; window.__s31 = AD.presentation.top; });
   let sofort = {};
   await t.schritt(p, 'S-31 Nächster Eintrag (replace)', async () => {
-    await p.tap('#adBlaettern', { timeout: 4000 }).catch(e => t.fehler('APD-149', `Tippen auf #adBlaettern: ${e.message.split('\n')[0]}`));
+    await tippe(p, '#adBlaettern').catch(e => t.fehler('APD-149', `Tippen auf #adBlaettern: ${e.message.split('\n')[0]}`));
     // sofort danach: kein Abbild, keine Bewegung am Fenster, die Abdunkelung bleibt
     sofort = await cmd(() => ({ geist: !!document.querySelector('.sheet-ghost'), anim: AD.dlg.getAnimations({ subtree: true }).filter(a => a.playState === 'running').length,
       blatt: document.documentElement.classList.contains('sheet-open'), offen: AD.dlg.open }));
@@ -594,8 +595,8 @@ export async function presentation(pw, { out } = {}) {
   fall('S-17', `navPush iPhone: zuerst Stapel leer, Tönung weg, noch in der Startliste (${JSON.stringify(n.s17)}); dann die Bean ohne Menü, Fokus auf dem Seitentitel (${n.fokus})`,
     n.s17 && !n.s17.stack && !n.s17.menu && !n.s17.on && n.s17.liste && n.bean && !n.liste && !n.menu && !n.stack && n.fokus === 'pnav');
   // navPop: Sprechblase bzw. Menü auf dem Stapel (Mehr › Eintrag löschen → Abfrage), dann zurück zur Startliste
-  for (const [was, oeffne] of [['Sprechblase', async () => { await q.tap('#adLeiste [data-command="more"]'); await q.waitForTimeout(450); await q.tap('.menu .mi.red'); await q.waitForTimeout(450); }],
-    ['Menü', async () => { await q.tap('#adLeiste [data-command="more"]'); await q.waitForTimeout(450); }]]) {
+  for (const [was, oeffne] of [['Sprechblase', async () => { await tippe(q, '#adLeiste [data-command="more"]'); await q.waitForTimeout(450); await tippe(q, '.menu .mi.red'); await q.waitForTimeout(450); }],
+    ['Menü', async () => { await tippe(q, '#adLeiste [data-command="more"]'); await q.waitForTimeout(450); }]]) {
     if (was === 'Menü') {
       await t.schritt(q, 'S-17 wieder zur Bean', async () => { await q.evaluate(() => AD.splitview.show('secondary', () => window.__katalog.showBean('presentation'))); await navFertig(q); await q.waitForTimeout(600); });
     }
@@ -614,8 +615,8 @@ export async function presentation(pw, { out } = {}) {
   }
   // APD-151/M-1 bis M-15 am Fenster des Stapels (iPhone hoch): ‚Mehr › Bearbeiten‘, Fenster ersetzen mit ‚Anderes Fenster öffnen‘ (M-13)
   await t.schritt(q, 'APD-151 zur Bean', async () => { await q.evaluate(() => AD.splitview.show('secondary', () => window.__katalog.showBean('presentation'))); await navFertig(q); await q.waitForTimeout(600); });
-  { const bearbeiten = async () => { await q.tap('#adLeiste [data-command="more"]'); await q.waitForTimeout(450); await q.tap('.menu .mi:first-of-type'); };
-    for (const x of await checkSheet(q, { open: bearbeiten, change: () => q.fill('#adTitel', 'Rom und Florenz'), field: '#adTitel', replace: () => q.tap('#adAnderes'), where: 'iPhone hoch · Bearbeiten' }))
+  { const bearbeiten = async () => { await tippe(q, '#adLeiste [data-command="more"]'); await q.waitForTimeout(450); await tippe(q, '.menu .mi:first-of-type'); };
+    for (const x of await checkSheet(q, { open: bearbeiten, change: () => q.fill('#adTitel', 'Rom und Florenz'), field: '#adTitel', replace: () => tippe(q, '#adAnderes'), where: 'iPhone hoch · Bearbeiten' }))
       t.fehler('APD-151', x);
     await q.evaluate(() => [...AD.presentation.stack].reverse().forEach(h => AD.presentation.dismiss(h))); }
   await q.close();

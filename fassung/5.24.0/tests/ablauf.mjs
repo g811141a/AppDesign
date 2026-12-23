@@ -5,6 +5,7 @@
 //                                   fehler.push(...await checkSearch(page, { term: 'Sydney' }));
 import { ROLL, RING, rolle, rollstand, navFertig, rollRuht, ruhe, warteBis } from './pruefe.mjs';
 import { safariWischen, safariModell, mausWieFinger, safariHalten, KLICK_NACH, mausKlickSpaet, obenOhneKlick, KEIN_KLICK_OBEN } from './safari.mjs';
+import { tippe } from './tippen.mjs';
 const wait = (p, ms = 250) => p.waitForTimeout(ms);
 // R-2.3 (seit 4.25.1, APD-24): beim Tippen bleibt das Suchfeld dasselbe Element und behält den Fokus – sonst schließt Safari am
 // iPhone die Tastatur kurz und Kopf- und Suchzeile zittern bei jedem Buchstaben. Tippt Buchstabe für Buchstabe (und löscht
@@ -458,7 +459,7 @@ export async function checkSearchClearTouch(p, { input, clear, text, where = '' 
   const next = async () => { await p.locator(input).fill(text); await p.locator(clear).waitFor(); };
   await checkMissingEnd(p, input, E, { button: clear, values: [''], times: 2, next, nr: 'APD-124/B-22' });
   if (await p.evaluate(() => navigator.maxTouchPoints > 0 || 'ontouchstart' in window)) {
-    await next(); await wait(p, 600); const b = await p.locator(clear).boundingBox(); await p.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); await wait(p, 300);
+    await next(); await wait(p, 600); const b = await p.locator(clear).boundingBox(); await tippe(p, { x: b.x + b.width / 2, y: b.y + b.height / 2 }); await wait(p, 300);
     const s = await p.evaluate(i => ({ value: document.querySelector(i)?.value, focus: document.activeElement === document.querySelector(i) }), input);
     if (s.value !== '' || !s.focus) E(input, `Tippen auf das ⓧ: danach ‚${s.value}‘${s.focus ? '' : ', das Feld hat keinen Fokus mehr'} (APD-124/B-23)`);
   }
@@ -485,7 +486,7 @@ export async function checkClearTouch(p, sel, E, text = 'Eins zwei') {
       } else addEventListener('pointerdown', () => { let b = f.parentElement; while (b && !/auto|scroll/.test(getComputedStyle(b).overflowY)) b = b.parentElement; (b || document).dispatchEvent(new Event('scroll')); }, { ...o, once: true });
     }, { sel, art });
     const tippe = async () => { const z = await p.evaluate(() => { const r = document.querySelector('.ad-field-clear')?.getBoundingClientRect(); return r?.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; });
-      if (!z) return false; await p.touchscreen.tap(z.x, z.y); await wait(p, 200); return true; };
+      if (!z) return false; await tippe(p, z); await wait(p, 200); return true; };
     const stand = () => p.evaluate(sel => { const f = document.querySelector(sel); return { wert: f.value, fokus: document.activeElement === f, undo: !!document.querySelector('.ad-field-clear.undo'), menu: window.__clearTouch.menu }; }, sel);
     if (!await tippe()) { E(sel, `${name}: kein ⓧ zum Antippen (${nr})`); return; }
     const s = await stand();
@@ -1761,7 +1762,7 @@ export async function checkTastaturStill(p, { field, vorher = null, wechsel = nu
     if (!v.kb && n.y !== v.y && n.neu === false) E(`${name}: ${sel} gerollt, aber im Messmodus keine Zeile ‚neu fokussiert‘ (APD-36/B-16)`);
   };
   let v = await vorAntippen(field);
-  await film('APD-36/T-1/T-2 Feld antippen', () => p.tap(field));
+  await film('APD-36/T-1/T-2 Feld antippen', () => tippe(p, field));
   await ueber('APD-36/T-1/T-2 Feld antippen', field);
   await nachAntippen('APD-36/T-1/T-2 Feld antippen', field, v);
   if (taste) {
@@ -1769,7 +1770,7 @@ export async function checkTastaturStill(p, { field, vorher = null, wechsel = nu
     await film('APD-36/B-6 Tastatur-Taste', () => p.evaluate(() => __safari.tastatur(false)));
     if (await p.evaluate(sel => document.activeElement === document.querySelector(sel), field)) E(`APD-36/B-6 nach der Tastatur-Taste hat ${field} noch den Fokus`);
     v = await vorAntippen(field);
-    await film('APD-36/B-6 erneut antippen', () => p.tap(field));
+    await film('APD-36/B-6 erneut antippen', () => tippe(p, field));
     await ueber('APD-36/B-6 erneut antippen', field);
     await nachAntippen('APD-36/B-6 erneut antippen', field, v);
   }
@@ -1778,12 +1779,12 @@ export async function checkTastaturStill(p, { field, vorher = null, wechsel = nu
     // (ein Wischen beginnt mit einer Berührung – sie beendet die Rückstellung, APD-36/B-4)
     await p.evaluate(sel => document.querySelector(sel).closest('.dlg-body, #app > .rolle')?.dispatchEvent(new Event('touchstart', { bubbles: true })), wechsel);
     await p.locator(wechsel).scrollIntoViewIfNeeded(); await wait(p, 300);
-    await film('APD-36/T-5 Feld wechseln', () => p.tap(wechsel));
+    await film('APD-36/T-5 Feld wechseln', () => tippe(p, wechsel));
     await ueber('APD-36/T-5 Feld wechseln', wechsel);
   }
   if (kapsel) {
     // APD-36/B-8: ↑ bei offener Tastatur – ein Antippen genügt (das Antippen schließt die Tastatur, gerollt wird danach)
-    await film('APD-36/B-8 ↑ bei offener Tastatur', () => p.tap(kapsel.hoch));
+    await film('APD-36/B-8 ↑ bei offener Tastatur', () => tippe(p, kapsel.hoch));
     // seit 4.49.1: wartet, bis der Inhalt oben steht und die Tastatur zu ist (höchstens 3 s), statt fest 500 ms – die feste Pause war unter Last
     // zu kurz (scrollTop 3 bei noch laufendem Rollen); ein zweites Antippen gibt es hier nicht, also bleibt ‚ein Antippen genügt‘ geprüft
     await warteBis(p, () => document.querySelector('#app > .rolle').scrollTop <= 1 && !__safari.offen, { was: 'oben und Tastatur zu', max: 3000 });
@@ -1791,7 +1792,7 @@ export async function checkTastaturStill(p, { field, vorher = null, wechsel = nu
     if (r.offen) E('APD-36/B-8 nach ↑ ist die Tastatur noch offen');
     if (r.y > 1) E(`APD-36/B-8 ↑ bei offener Tastatur rollt nicht ganz nach oben (scrollTop ${r.y}) – zweites Antippen nötig`);
     // APD-36/B-7: danach ↓ – der Inhalt endet am Ende, kein Platz bleibt darunter
-    await p.tap(kapsel.ende); await wait(p, 300); await rollRuht(p);
+    await tippe(p, kapsel.ende); await wait(p, 300); await rollRuht(p);
     const e = await p.evaluate(() => { const c = document.querySelector('#app > .rolle'), pl = parseFloat(c.style.getPropertyValue('--platz')) || 0;
       return { y: Math.round(c.scrollTop), max: Math.round(c.scrollHeight - c.clientHeight - pl), platz: pl }; });
     if (e.platz) E(`APD-36/B-7 nach ↑ und ↓ steht noch ${e.platz} px Platz unter dem Inhalt`);
@@ -2631,7 +2632,7 @@ export async function checkSheet(p, { open, change = null, field = null, ok = nu
     const tippen = async () => {
       // ein Mauszug wählt Text aus, Chromium fokussiert beim Antippen einer Auswahl nicht (der Finger am Gerät wählt nichts aus)
       await p.evaluate(() => getSelection().removeAllRanges());
-      await p.locator(field).first().tap(); await wait(p, 600);
+      await tippe(p, field); await wait(p, 600);
       return p.evaluate(({ sel, RI }) => {
         const f = document.querySelector(`#dlg ${sel}`) || document.querySelector(sel), b = f.closest('.dlg-body'), r = f.getBoundingClientRect(), br = b.getBoundingClientRect();
         const x = Math.round(br.left + 4), y = Math.round((r.top + r.bottom) / 2), t = document.elementFromPoint(x, y), o = visualViewport?.offsetTop || 0;
@@ -3026,7 +3027,7 @@ export async function checkFokus(p, { menue = null, untermenue = null, fenster =
   // K9, R-3.4: Textfelder nie mit Fokus-Rahmen – antippen und mit Tab erreichen
   for (const f of felder) {
     if (!await p.locator(f).first().isVisible().catch(() => false)) continue;
-    await p.locator(f).first().tap(); await wait(p, 150);
+    await tippe(p, f); await wait(p, 150);
     const r = await p.evaluate(sel => { const e = document.querySelector(sel), c = getComputedStyle(e); return document.activeElement === e && c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) > 0 ? `${c.outlineStyle} ${c.outlineWidth}` : ''; }, f);
     if (r) E('R-3.4', `Textfeld ${f} mit Fokus-Rahmen nach dem Antippen (${r})`);
     await p.evaluate(() => document.activeElement?.blur());
