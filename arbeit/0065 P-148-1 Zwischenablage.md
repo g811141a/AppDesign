@@ -88,3 +88,4 @@ Käme noch in 5.19.1 / 3.76.1, zusammen mit der Korrektur von ⓧ und Pfeil. Sit
 - **Offen:** ob beim Nutzer ein Satzzeichen mitkopiert war.
 - **Kopierter Text des Nutzers (23.12.2026, im Chat):** nur ‚12.50‘, kein Satzzeichen. Die Ursache am Gerät ist damit weiter offen.
 - **Messseite** `arbeit/0065-messung-preisfeld/` (echtes Preisfeld aus 5.19.0 und ein einfaches Feld, zeichnet alle Eingabe-Ereignisse auf). Geprüft mit `pruefen.cjs`: WebKit und Chromium 12,50, Gegenprobe (Punkt immer Tausenderpunkt) 1.250,00.
+- **Nutzer, Fenster (23.12.2026):** Die Versionszeile am iPhone zeigt ‚Andere Nummern‘ als 3.76.0 / 5.19.0; welche, steht noch aus. Vermutung: P-148 lief ganz oder teilweise mit einer alten Version, deren Preisfeld aus 12.50 wirklich 1.250 machte. Offen: warum die App sich nicht aktualisiert hat.
