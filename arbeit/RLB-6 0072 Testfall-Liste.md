@@ -13,13 +13,13 @@ Stand 24.12.2026 · Sitzung AppDesign 0072 · Probe auf Zweig `bau-0072-rlb6` (R
 | F-5 | Wetter, Wie war was?, Essen und Trinken, Kilometer, Preis, Fazit, Gesamtausgaben | leer, sonst rot |
 | F-6 | jede Zeile im Verlauf | steht wörtlich im Text (Zeilenumbruch, Trennstrich, Art der Striche und Anführungszeichen zählen nicht) |
 | F-7 | richtiger Tag | jede Zeile im Teil ihres Tages, in der Reihenfolge des Textes; Text eines Bereichs (‚Tag 1–3‘) einmal, am ersten Tag |
-| F-8 | ganze Sätze | kein Satz ohne Anfang oder Ende (‚nicht im Preis enthalten‘ wird nie ‚im Preis enthalten‘) |
+| F-8 | ganze Sätze | kein Satz ohne Anfang oder Ende (‚nicht im Preis enthalten‘ wird nie ‚im Preis enthalten‘), auch nicht am Zeilenende halbiert; Werbung dazwischen nur mit `--ausgelassen "<Text>"`, sie kommt ins Protokoll |
 | F-9 | Quartier und Ort | wörtlich, am richtigen Tag, passend zur Hotelliste; ‚wie Vortag‘ nur nach einem Tag mit Quartier |
 | F-10 | nichts verloren | jeder Tagesteil mit Text hat einen Eintrag; ausgelassene Sätze werden fürs Protokoll aufgelistet |
 | F-11 | mehrere Reisen in einer Datei | rot: je Ausschreibung eine Datei |
-| F-12 | Selbsttest | richtige Kurz-Ausschreibung grün, 30 Verfälschungen je rot im richtigen Fall |
-| F-13 | PDF auslesen (`werkzeug/auslesen.py`) | Spalten in Lesereihenfolge, Tabelle mit Linien je Zeile mit ‚\|‘, Kopf- und Fußzeilen weg und gemeldet, Trennung am Zeilenende aufgehoben |
-| F-14 | gespeicherte Webseite auslesen | Navigation, Fußteil und Skripte weg, aufklappbare Teile und Tabellen vollständig; nichts wird ausgeführt oder nachgeladen |
+| F-12 | Selbsttest | richtige Kurz-Ausschreibung grün, 33 Verfälschungen je rot im richtigen Fall |
+| F-13 | PDF auslesen (`werkzeug/auslesen.py`) | Spalten in Lesereihenfolge, Tabelle mit Linien je Zeile mit ‚\|‘, auch wenn eine Zeile über den Seitenwechsel geteilt ist, Kopf- und Fußzeilen weg und gemeldet, Trennung am Zeilenende aufgehoben |
+| F-14 | gespeicherte Webseite auslesen | Navigation, Fußteil und Skripte weg, aufklappbare Teile und Tabellen vollständig; nichts wird ausgeführt oder nachgeladen; ‚Wird geladen …‘, ‚Weiterlesen‘ usw. meldet das Werkzeug als mögliche Lücke |
 | F-15 | Abbruch beim Auslesen | eingescanntes PDF ohne Text und Ziel in einem Repo brechen mit Grund ab |
 
 Dazu unverändert RLB-5/F-1 bis F-24 in der echten App (Chromium und WebKit, hell und dunkel).
@@ -45,12 +45,18 @@ Dazu unverändert RLB-5/F-1 bis F-24 in der echten App (Chromium und WebKit, hel
 
 | Form | Beispiele | Ergebnis |
 |---|---|---|
-| PDF | Kopf- und Fußzeile über mehrere Seiten (Q-1), zwei Spalten (Q-3, Q-6, Q-9), Tabelle mit Linien breit und schmal, ohne Linien breit (Q-4), Tage links und Text rechts, breit und eng (Q-2), Fließtext, auch mit Satz über den Seitenwechsel (Q-5), gedruckte Webseite (Q-12) | 12 grün |
-| PDF | Tabelle **ohne Linien** mit umgebrochenen Zellen (Q-4) | rot: Text gerät durcheinander, Claude liest die Seite als Bild |
-| PDF | eingescannt | Abbruch mit Hinweis |
-| gespeicherte Webseite | aufklappbare Tage (Q-6), Tabelle (Q-4), Überschriften mit Listen (Q-8), Zeilen mit `<br>` (Q-11), Absätze mit Fettdruck (Q-7) | 5 grün |
+| PDF (18) | Kopf- und Fußzeilen mit Seitenzahl (Q-1), zwei Spalten (Q-3, Q-6, Q-9), Kasten mit Leistungen rechts (Q-1) und links (Q-9), Tabelle mit Linien breit und schmal, eine Zeile über den Seitenwechsel geteilt, ohne Linien breit (Q-4), Tage links und Text rechts (Q-2), Fließtext, auch mit Satz über den Seitenwechsel (Q-5), Trennstriche am Zeilenende (Q-12), gedruckte Webseite (Q-12) | 17 grün |
+| davon | Tabelle **ohne Linien** mit umgebrochenen Zellen (Q-4) | 1 rot: Der Text gerät durcheinander, Claude liest die Seite als Bild |
+| PDF | Scan ohne Textebene | Abbruch mit Hinweis |
+| gespeicherte Webseite (7) | aufklappbare Tage (Q-6), Navigation, Werbung zwischen den Tagen und daneben (Q-1), Termine und Preise als Tabelle (Q-3), Programm als Tabelle (Q-4), Listen (Q-8), `<br>` (Q-11), Fettdruck (Q-7) | 7 grün |
+| Webseite mit nachgeladenem Text | ab dem 4. Tag nur ‚Wird geladen …‘ (Q-1) | Hinweis beim Auslesen, Prüfung rot |
 | kopierter Text | alle zwölf Beispiele, Tabelle auch mit Tabulatoren (Q-4) | grün |
 | Link | – | in der Umgebung ‚Standard‘ gesperrt (RLB-6/E-8) |
+
+**Was beim Auslesen schiefging und jetzt behoben ist:** Kopf- und Fußzeilen mitten im Satz · Tabellenzellen durcheinander · geteilte Tabellenzeile · ‚Musterh öhe‘ zerrissen · Umbruch vor ‚15. Oktober‘ oder in ‚2. und / 3. Tag‘ als neuer Tag gelesen ·
+‚Unterkünfte‘ am Zeilenanfang als Ende des Programms gelesen.
+
+**Gegenprobe:** jeden Satz, der am Zeilenende umbricht, halbiert übernommen: 70 von 70 rot.
 
 ## 3. Am Gerät (Testfälle (User), wenn der Weg freigegeben ist)
 

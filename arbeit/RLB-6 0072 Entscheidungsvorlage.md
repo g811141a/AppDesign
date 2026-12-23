@@ -46,4 +46,4 @@ b) lohnt sich erst, wenn du oft und unterwegs umwandeln willst; die Erkennung de
 | E-5 | Reisepreis, Leistungen, Termine, Kilometer einer Wanderung | **nicht in Felder**: Gesamtausgaben und Kilometer sind Erlebtes; Kopf- und Fußteile nur ins Protokoll |
 | E-6 | Reiseteilnehmer stehen nie in der Ausschreibung | **immer fragen**, wie bisher Pflichtangabe (I-7) |
 | E-7 | Neue Regeln I-16 bis I-21 und Version 1.6.0 des Import-Repos | **ja**, Wortlaut in `0072 Ergebnis RLB-6.md` |
-| E-8 | Webseite: nur der Link, als PDF oder als Text? | **Als PDF sichern oder den Text kopieren.** Einen Link kann Claude in der Umgebung ‚Standard‘ nicht öffnen (fremde Seiten sind gesperrt); dafür müsste das Netz für jeden Veranstalter einzeln oder ganz geöffnet werden |
+| E-8 | Webseite: nur der Link, als PDF oder als Text? | **PDF vom Veranstalter, sonst die Webseite als PDF sichern oder den Text kopieren**, vorher alle Tage aufklappen. Einen Link kann Claude in der Umgebung ‚Standard‘ nicht öffnen (fremde Seiten sind gesperrt); dafür müsste das Netz für jeden Veranstalter einzeln oder ganz geöffnet werden |
