@@ -19,3 +19,4 @@
 - **Nutzungsgrenze:** Alle Sitzungen teilen sich eine Grenze je fünf Stunden, am 22.12.2026 war sie nach gut einer Stunde zu viert erreicht.
 
 - **5.21.0 / 3.78.0** (`bau-0063-nacht`, 6d72120 / 8892f52, 23.12.2026 06:40 UTC): fünf Nachtpunkte gebaut, nicht freigegeben, voller Lauf bei 0063 läuft neu. Den Bericht mit den offenen Freigaben gibt 0063 dem Nutzer dort.
+- **Freigabe laut Sitzung 0063** (dort im Chat, 23.12.2026, ‚Ja, alle fünf Punkte frei‘, gemeldet 07:40 UTC): Regeltexte zu APD-184/185/187, APD-186, RLB-134, APD-189, APD-139. Baut 0063 auf `bau-0063-nacht` (mit 5.20.0 zusammengeführt: fc8483b / 9bd2050), hier nicht parallel bauen. APD-189 und APD-139 werden eigene Versionen nach 5.21.0. Veröffentlichen ist damit nicht freigegeben.
