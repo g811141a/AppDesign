@@ -113,7 +113,7 @@ AppDesign 0063 (Zahlen, Datum, Eingabehilfen) und 0064 (Hinweisleiste, Smiley-Le
 - **Katalog:** drei neue Seiten; ‚geplant‘ ist leer.
 - **Prüfungen:** `bean-katalog` APD-149/S-70 bis APD-149/S-74, APD-149/S-77, APD-149/S-78 und APD-149/S-80 (mit APD-142/T-41 bis APD-142/T-50), Gegenproben
   `katalog:cursorEnde` und `katalog:utcTag`; `schnittstelle-regeln` APD-149/S-82.
-- AD-Beans: `decimal`, `datepicker`, `dateformatter` (neu; Liste in Designrichtlinie 15)
+- AD-Bean: `decimal`, `datepicker`, `dateformatter` (neu; Liste in Designrichtlinie 15)
 
 **APD-149 Stufe 5 – Hinweisleiste als Form der AD-Bean `notice`**
 
