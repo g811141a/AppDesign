@@ -9,6 +9,8 @@ const design = readFileSync(new URL('design.css', F), 'utf8');
 let ui = genau(genau(readFileSync(new URL('ui.js', F), 'utf8'), 'localStorage', 'musterSpeicher'), "serviceWorker = 'sw.js'", "serviceWorker = ''");
 // In einer abgeschotteten Vorschau (sandbox ohne gleichen Ursprung) wirft schon das Lesen von navigator.serviceWorker – die Probeseite braucht ihn nicht
 ui = genau(genau(ui, "'serviceWorker' in navigator", 'false'), 'navigator.serviceWorker', '(undefined)');
+// ganze Kommentarzeilen am Zeilenanfang weglassen (kleinere Datei, keine umbrochenen Verweise)
+ui = ui.replace(/^\/\/.*\n/gm, '');
 let html = readFileSync(R, 'utf8');
 if (/localStorage|sessionStorage|indexedDB/.test(html + ui)) throw new Error('Speicherzugriff übrig');
 // alle Blöcke ‚Kontrast erhöhen‘ aus design.css, damit der Schalter der Probeseite sie auch ohne die Einstellung des Geräts zeigen kann

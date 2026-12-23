@@ -151,11 +151,11 @@ R-1.9 und R-3.2 bleiben im Wortlaut.
 
 - AD-Bean: keine, weil sich nur Farbwerte ändern. Betroffen sind `v5/design.css` und der Sollwert für dunkel bei ‚Kontrast erhöhen‘ in `tests/ablauf.mjs`.
 - Testfälle (automatisch):
-  - T-1 dunkel: Kachel gegen Seite mindestens 1,3 : 1, Kante gegen Seite mindestens 2 : 1 (neu in `hig.mjs`, am heutigen Stand rot)
-  - T-2 Menü, Sprechblase und Erklärung haben dieselbe Fläche, mit Glas, ohne Glas und mit ‚Transparenz reduzieren‘
-  - T-3 ‚Kontrast erhöhen‘ dunkel: Linie heller als normal, jeder Text und jedes Icon mindestens 4,5 : 1
-  - T-4 hell und Ausgabe unverändert
-  - T-5 markierte, gesperrte und gelöschte Kacheln, große Schrift, alle vier Lagen
+  - APD-80/T-1 dunkel: Kachel gegen Seite mindestens 1,3 : 1, Kante gegen Seite mindestens 2 : 1 (neu in `hig.mjs`, am heutigen Stand rot)
+  - APD-80/T-2 Menü, Sprechblase und Erklärung haben dieselbe Fläche, mit Glas, ohne Glas und mit ‚Transparenz reduzieren‘
+  - APD-80/T-3 ‚Kontrast erhöhen‘ dunkel: Linie heller als normal, jeder Text und jedes Icon mindestens 4,5 : 1
+  - APD-80/T-4 hell und Ausgabe unverändert
+  - APD-80/T-5 markierte, gesperrte und gelöschte Kacheln, große Schrift, alle vier Lagen
 - Testfall (User): iPhone und iPad dunkel, am Tag und im dunklen Raum: Kacheln, Menü und Fenster klar abgesetzt, nichts blendet.
 - Nur mit D2: `hig.mjs` nimmt heute alles aus, was die Farbe `--accent` hat. Künftig dunkel nur noch weiße Schrift auf `--accent-fill`; blauer Text wird dort mitgeprüft (strenger als heute). Hell bleibt die Ausnahme wie bisher.
 - Stufe: voll, weil sich `design.css` ändert.
@@ -178,7 +178,7 @@ R-1.9 und R-3.2 bleiben im Wortlaut.
 
 Gemessen auf iPhone hoch und iPad quer (`arbeit/APD-80/treffer.mjs`). In der Quartierliste und in der Liste der Reisen markiert die App keine Treffer, dort gibt es also nichts zu beheben.
 
-**Geprüft:** @@PRUEFUNGEN@@
+**Geprüft:** Am Stand davor rot in beiden Browsern (`ablauf-suche-woerter`, hell 3,16 und dunkel 1,35 : 1). Danach grün in Chromium und WebKit: `hig` hell und dunkel, `ablauf-suche-woerter`, `ablauf-suche-tabelle`, `bausteine-pruefseite` (suche). Nur Chromium: `bean-katalog` (iPad, iPhone), `version-regeln`, `schnittstelle-regeln`, `doku-regeln`. Gegenprobe `masse:treffer` rot in beiden. Diese Läufe waren vor dem Zusammenführen mit `6668a3b` (eine Zeile in `ui.js`, große Schrift); danach liefen `ablauf-suche-tabelle`, `treffer.mjs`, die Probeseite und die drei Grundprüfungen neu. Kein voller Prüflauf.
 
 **Blaue Links auf markierten Kacheln (nur gemessen, nichts geändert):**
 
