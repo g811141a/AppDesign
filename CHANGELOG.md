@@ -10,6 +10,16 @@ AppDesign 5.20.0 · Designrichtlinie allgemein 5.20.0 · Zusammenarbeit allgemei
 Ja zum Bau und zur Veröffentlichung, Prüflauf voll (Nutzer 22.12.2026, Sitzung AppDesign 0061, im Fenster ‚Alle Empfehlungen‘ – `arbeit/0061 Entscheidungen Vorarbeit.md`), APD-190 mit eigenem Ja
 (Nutzer 22.12.2026, Sitzung AppDesign 0064, im Chat). Gebaut in der Sitzung AppDesign 0064, zusammengeführt in 0063. Usertest: P-149 im Reiselogbuch.
 
+**APD-192 – großer Text: beim Drehen bleibt der oberste Eintrag oben**
+
+- **Selbst gefunden und behoben** (R-8.1, AD-Bean `scrollview`): Bei Schriftgröße 23 schaltet am iPad das Drehen den Aufbau um. Kam das vor dem Ereignis `resize`, las `keepPlace` den obersten Eintrag
+  aus der schon gedrehten Seite ab, und oben stand danach ein anderer. Jetzt gilt der vor dem Drehen gemerkte Eintrag. Das war der Wackler `hig (Text 23)` in WebKit (APD-173).
+- **Seit wann:** 4.59.0 (13.11.2026, laut Code); seitdem folgt der Aufbau der Breite des Inhalts sofort.
+- **Am Gerät nicht gemessen:** ob Safari auf dem iPad diese Lücke hat. In der Prüfumgebung trat sie unter Last auf.
+- **Durchgerutscht**, weil die Prüfung der Lücke (APD-133) nur mit normaler Schrift lief.
+- **Prüfung:** `ablauf-drehen-luecke` APD-192/T-1 und APD-192/T-2 im Reiselogbuch; T-2 ohne die Behebung in beiden Browsern rot.
+- AD-Bean: `scrollview`
+
 **APD-136 Paket 3 – Rollen und Drehen als AD-Bean `scrollview`** (ohne sichtbare Änderung)
 
 - **`v5/ui.js`:** `ui.js` legt die Bean an (`AD.scrollview`). Darin stehen Rollbereich, Kapsel ‚Nach oben / Ans Ende‘, Schnellroll-Griff, Titel antippen, die stille Seite hinter einem Fenster, der
