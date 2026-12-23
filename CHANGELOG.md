@@ -30,6 +30,8 @@ liegt zur Freigabe in `arbeit/0063 Wortlaut Schatten und Liste.md` und ist noch 
   darüber Menüs, Sprechblasen und gedrückte Schaltflächen, ganz oben Fenster. Blaue und rote Schaltflächen werfen denselben Schatten in ihrer Farbe.
 - **Ein Ort für alle Werte:** `--shadow-1` bis `--shadow-3`, `--shadow-accent`, `--shadow-danger` und `--shadow-line` ersetzen `--float`, `--table-shadow`, `--glow-accent`, `--glow-danger` und sechs feste Werte.
 - **AD-Bean `swipeactions`:** Schatten und gedrückte Kapsel werden nicht mehr abgeschnitten.
+- **`v5/ui.js`, dabei gefunden:** Am iPhone quer rollte ein Feld bei offener Tastatur in zwei Schüben (26 px hinunter, 11 px zurück), weil es mit dem flachen Schatten jetzt knapp ganz in den Bereich
+  passt. Jetzt rollt es in einem Schub an seinen Platz, 16 px über dem Ende. Prüfung `ablauf-feld-rollen` APD-161/T-1.
 - **Prüfungen:** APD-186/T-1 keine eigenen Schattenwerte in App, Vorlage und Katalog (`schnittstelle`, Gegenprobe `schnittstelle:ownShadow`); APD-186/T-2 kein Schatten nach oben (`hig`, Gegenprobe
   `masse:schattenoben`); APD-186/T-3 Wischaktionen schneiden nichts ab.
 - AD-Bean: `swipeactions` (nur CSS), sonst Werte im gemeinsamen CSS

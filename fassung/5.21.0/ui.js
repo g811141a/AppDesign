@@ -4979,7 +4979,8 @@ function feldZeigen(f) {
   }
   else if (r.height > unten - oben - rand) { if (Math.abs(ro - oben - rand) > 1) scrollBy(c, ro - oben - rand); }
   else if (ru > unten) scrollBy(c, ru - unten);
-  else if (ro < oben + rand) scrollBy(c, ro - oben - Math.max(16, rand));
+  // seit 5.21.0 (APD-186): höchstens so weit, dass das Feld 16 px über dem Ende bleibt – sonst folgte bei wenig Platz ein zweiter Schub (‚ru > unten‘)
+  else if (ro < oben + rand) scrollBy(c, ro - oben - Math.min(Math.max(16, rand), unten - oben - r.height));
 }
 let tap = null, neuFokus = false, touchedAt = -1e9, scrolled = null, fieldHold = null, kbWar = false, nachKb = null;
 // die Ereignisse des neuen Fokus nicht an die App weitergeben (Safari-Modell und Safari selbst lesen die Lage vorher, auf window)
