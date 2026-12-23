@@ -383,10 +383,88 @@ export async function checkEnterDone(p, { open, fields = [], multi = '', where =
 // Schaltfläche (B-6); Fokus weg und zurück → keine Schaltfläche (B-7); mehrzeilig geleert einzeilig (B-8, APD-126); Undo-Taste bleibt (B-9 = APD-81/C6–C8).
 // Seit 5.19.0 (APD-124, Usertest P-147/6): ⓧ und Rückgängig wirken beim ersten Tippen mit dem Finger – ohne auf den Klick zu warten, den am Gerät zwei Dinge
 // verschlucken: APD-124/B-12 iOS nimmt das Tippen als Text-Geste des aktiven Felds (Auswahl und Bearbeiten-Menü, kein Klick), wenn die Seite touchstart nicht
-// verhindert – ein Modell, das den Fehler aus P-147/6 nicht erklärt hat (Ursache war APD-124/B-15); APD-124/B-13 beim Drücken rollt etwas (Tastatur geht auf), dann verwirft
+// verhindert – ein Modell, das den Fehler aus P-147/6 nicht erklärt hat (Ursache war APD-124/B-15). Seit 5.19.2 hält ui.js touchstart nicht mehr an (P-154/5), geprüft
+// wird darum nur noch, dass das ⓧ trotz verschlucktem Klick leert, nicht mehr das angenommene Menü; APD-124/B-13 beim Drücken rollt etwas (Tastatur geht auf), dann verwirft
 // die AD-Bean highlight den Klick (eigener Code, echt nachgestellt). APD-124/B-14 die Undo-Taste holt den Text danach zurück (R-5.6).
 // Seit 5.19.1 (P-148): der Finger liegt 130 ms auf – tap() ist kürzer als die 80 ms, nach denen highlight die Schaltfläche hebt. APD-124/B-15 ⓧ → Pfeil → ⓧ: die
 // Schaltfläche bleibt beim Drücken unter dem Finger und danach an ihrer Stelle im Feld; APD-124/B-16 gleich nach dem ⓧ setzt die App einen Text (Vorschlag, P-148/4).
+// Seit 5.19.2 (P-154/5, Testfall-Liste arbeit/APD-124 0067 Testfall-Liste.md): APD-124/B-18 die Messung vom iPad nachgebildet – Safari meldet das Loslassen nicht. Das Ende einer
+// Berührung (touchend, danach der Klick, sofern beide nicht verhindert sind) kommt erst kurz vor dem nächsten Aufsetzen, das als zweiter Finger zählt; pointerup kommt nie.
+// Sechsmal abwechselnd ⓧ und Pfeil: jedes Tippen wirkt genau einmal, nichts bleibt hervorgehoben, der Fokus bleibt. next(): was vor jedem Tippen nötig ist (Suchfeld: neu füllen).
+export async function checkMissingEnd(p, sel, E, { button = '.ad-field-clear', values, times = 6, next = null, nr = 'APD-124/B-18' }) {
+  const out = [];
+  await p.evaluate(sel => { window.__missing = null; window.__missingN = 0; window.__missingC?.abort(); const c = window.__missingC = new AbortController(); document.querySelector(sel).addEventListener('input', () => window.__missingN++, { signal: c.signal }); }, sel);
+  for (let i = 0; i < times; i++) {
+    if (next) await next();
+    const s = await p.evaluate(async ([sel, button, i]) => {
+      const f = document.querySelector(sel), k = document.querySelector(button); if (!k) return { none: true };
+      // warten, bis die Schaltfläche ruht (Rollen nach dem Fokus)
+      for (let y = NaN, same = 0, n = 0; n < 60 && same < 4; n++) { await new Promise(r => setTimeout(r, 33)); const t = k.getBoundingClientRect().top; same = t === y ? same + 1 : 0; y = t; }
+      const q = k.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2, at = document.elementFromPoint(x, y); if (!k.contains(at)) return { covered: true };
+      const touch = (type, target, x, y, n) => { const e = new Event(type, { bubbles: true, cancelable: true, composed: true }), l = { identifier: 1, target, clientX: x, clientY: y, pageX: x, pageY: y };
+        Object.defineProperty(e, 'touches', { value: Array(n).fill(l) }); Object.defineProperty(e, 'changedTouches', { value: [l] }); return target.dispatchEvent(e); };
+      const old = window.__missing, before = window.__missingN, kind = k.classList.contains('undo') ? 'Pfeil' : 'ⓧ';
+      if (old) { const free = touch('touchend', old.at, old.x, old.y, 0) && old.free; if (free) (old.at.isConnected ? old.at : document.elementFromPoint(old.x, old.y))?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, clientX: old.x, clientY: old.y })); await new Promise(r => setTimeout(r, 5)); }
+      const late = window.__missingN - before;
+      at.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, composed: true, pointerId: 20 + i, pointerType: 'touch', isPrimary: !old, clientX: x, clientY: y }));
+      const free = touch('touchstart', at, x, y, old ? 2 : 1); window.__missing = { at, x, y, free };
+      await new Promise(r => setTimeout(r, i < 2 ? 900 : 450));   // zuerst länger als die Sperre von 400 ms nach der Wirkung: der verspätete Klick darf auch dann nicht zählen
+      return { kind, late, n: window.__missingN - before - late, value: document.querySelector(sel).value, focus: document.activeElement === f, big: [...document.querySelectorAll('.highlighted')].some(e => e.matches(button)) };
+    }, [sel, button, i]);
+    const was = `Tippen ${i + 1}${s.kind ? ` auf ${s.kind}` : ''} ohne gemeldetes Loslassen`, soll = values[i % values.length];
+    if (s.none || s.covered) { out.push(`${was}: ${s.none ? 'keine Schaltfläche' : 'ein anderes Element liegt darüber'}`); break; }
+    if (s.value !== soll) out.push(`${was}: danach ‚${s.value}‘ statt ‚${soll}‘`);
+    else if (s.late || (!next && s.n !== 1)) out.push(`${was}: ${s.late ? 'der verspätete Klick der Berührung davor wirkt noch einmal' : `${s.n} Wirkungen statt einer`}`);
+    if (s.big) out.push(`${was}: die Schaltfläche bleibt groß`);
+    if (!s.focus) out.push(`${was}: das Feld hat keinen Fokus mehr`);
+  }
+  await p.evaluate(() => { window.__missingC.abort(); dispatchEvent(new PointerEvent('pointerup', { pointerId: 99, pointerType: 'touch' })); });
+  out.forEach(t => E(sel, `${t} (${nr})`));
+}
+// Seit 5.19.2 (P-154/5): Tippdauer 15 bis 1000 ms wirkt genau einmal (APD-124/B-19), Finger über 10 px gewandert gar nicht (APD-124/B-20), Maus und Klick ohne
+// Zeiger wie von VoiceOver genau einmal, auch gleich nach dem Finger (APD-124/B-21); der Fokus bleibt. Chromium mit echten Berührungen (CDP), WebKit mit nachgebildeten Ereignissen.
+export async function checkTouchDuration(p, sel, E, { button = '.ad-field-clear', durations = [15, 60, 100, 200, 290, 310, 500, 1000] } = {}) {
+  if (!await p.evaluate(() => navigator.maxTouchPoints > 0 || 'ontouchstart' in window)) return;
+  const cdp = p.context().browser()?.browserType().name() === 'chromium' ? await p.context().newCDPSession(p) : null;
+  const text = await p.inputValue(sel);
+  await p.evaluate(sel => { window.__durN = 0; window.__durC?.abort(); const c = window.__durC = new AbortController(); document.querySelector(sel).addEventListener('input', () => window.__durN++, { signal: c.signal }); }, sel);
+  const press = async (ms, dy = 0) => {
+    await p.evaluate(() => { window.__durN = 0; });
+    const b = await p.locator(button).boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+    if (cdp) { const send = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
+      await send('touchStart', [{ x, y }]); if (dy) { await wait(p, 40); await send('touchMove', [{ x, y: y + dy / 2 }]); await send('touchMove', [{ x, y: y + dy }]); } await wait(p, ms); await send('touchEnd', []);
+    } else await p.evaluate(async ([button, x, y, ms, dy]) => { const at = document.elementFromPoint(x, y), w = ms => new Promise(r => setTimeout(r, ms));
+      const ev = (t, y) => at.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, composed: true, pointerId: 31, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y }));
+      ev('pointerdown', y); if (dy) { await w(40); ev('pointermove', y + dy); } await w(ms); ev('pointerup', y + dy); await w(2);
+      (at.isConnected ? at : document.elementFromPoint(x, y))?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y })); }, [button, x, y, ms, dy]);
+  };
+  const state = () => p.evaluate(([sel, button]) => ({ n: window.__durN, value: document.querySelector(sel).value, focus: document.activeElement === document.querySelector(sel), big: !!document.querySelector(`${button}.highlighted`) }), [sel, button]);
+  const once = async (was, nr, n = 1) => { const s = await state();
+    if (s.n !== n) E(sel, `${was}: ${s.n} Wirkungen statt ${n || 'keiner'} (${nr})`); if (s.big) E(sel, `${was}: die Schaltfläche bleibt groß (${nr})`); if (!s.focus) E(sel, `${was}: das Feld hat keinen Fokus mehr (${nr})`); return s; };
+  let value = text;
+  const expect = (s, was, nr) => { value = value === '' ? text : ''; if (s.value !== value) { E(sel, `${was}: danach ‚${s.value}‘ statt ‚${value}‘ (${nr})`); value = s.value; } };
+  for (const ms of durations) { await press(ms); await wait(p, 450); const was = `Finger ${ms} ms`; expect(await once(was, 'APD-124/B-19'), was, 'APD-124/B-19'); }
+  await press(400, 40); await wait(p, 450); await once('Finger 40 px gewandert', 'APD-124/B-20', 0);
+  await p.evaluate(() => { window.__durN = 0; }); await p.click(button); await wait(p, 100); expect(await once('Maus', 'APD-124/B-21'), 'Maus', 'APD-124/B-21');
+  await press(60); await wait(p, 100); expect(await once('Finger 60 ms', 'APD-124/B-21'), 'Finger 60 ms', 'APD-124/B-21');
+  await p.evaluate(() => { window.__durN = 0; }); await p.click(button); await wait(p, 100); expect(await once('Maus gleich nach dem Finger', 'APD-124/B-21'), 'Maus gleich nach dem Finger', 'APD-124/B-21');
+  await wait(p, 450); await p.evaluate(button => { window.__durN = 0; document.querySelector(button).click(); }, button); await wait(p, 100); expect(await once('Klick ohne Zeiger (VoiceOver)', 'APD-124/B-21'), 'Klick ohne Zeiger (VoiceOver)', 'APD-124/B-21');
+  await p.evaluate(() => window.__durC.abort()); if (value === '') { await p.click(button); await wait(p, 100); }
+  await cdp?.detach();
+}
+// Seit 5.19.2 (P-154/5): das ⓧ des Suchfelds läuft über dieselbe Stelle – APD-124/B-22 Loslassen nicht gemeldet, APD-124/B-23 echtes Tippen mit dem Finger: leer, Fokus bleibt
+export async function checkSearchClearTouch(p, { input, clear, text, where = '' }) {
+  const errors = [], E = (sel, t) => errors.push(`${where ? where + ': ' : ''}R-2.3 ${sel}: ${t}`);
+  const next = async () => { await p.locator(input).fill(text); await p.locator(clear).waitFor(); };
+  await checkMissingEnd(p, input, E, { button: clear, values: [''], times: 2, next, nr: 'APD-124/B-22' });
+  if (await p.evaluate(() => navigator.maxTouchPoints > 0 || 'ontouchstart' in window)) {
+    await next(); await wait(p, 600); const b = await p.locator(clear).boundingBox(); await p.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); await wait(p, 300);
+    const s = await p.evaluate(i => ({ value: document.querySelector(i)?.value, focus: document.activeElement === document.querySelector(i) }), input);
+    if (s.value !== '' || !s.focus) E(input, `Tippen auf das ⓧ: danach ‚${s.value}‘${s.focus ? '' : ', das Feld hat keinen Fokus mehr'} (APD-124/B-23)`);
+  }
+  await p.locator(input).fill(text); await wait(p, 300);
+  return errors;
+}
 export async function checkClearTouch(p, sel, E, text = 'Eins zwei') {
   if (!await p.evaluate(() => navigator.maxTouchPoints > 0 || 'ontouchstart' in window)) return;   // Ansicht ohne Finger
   const fall = async (nr, art, name) => {
@@ -411,7 +489,6 @@ export async function checkClearTouch(p, sel, E, text = 'Eins zwei') {
     const stand = () => p.evaluate(sel => { const f = document.querySelector(sel); return { wert: f.value, fokus: document.activeElement === f, undo: !!document.querySelector('.ad-field-clear.undo'), menu: window.__clearTouch.menu }; }, sel);
     if (!await tippe()) { E(sel, `${name}: kein ⓧ zum Antippen (${nr})`); return; }
     const s = await stand();
-    if (s.menu) E(sel, `${name}: das Tippen auf das ⓧ geht als Text-Geste an das Feld – iOS zeigt sein Bearbeiten-Menü (${nr})`);
     if (s.wert !== '') E(sel, `${name}: das erste Tippen auf das ⓧ leert nicht (‚${s.wert}‘) (${nr})`);
     else {
       if (!s.fokus) E(sel, `${name}: nach dem ⓧ hat das Feld keinen Fokus mehr (${nr})`);
@@ -461,6 +538,8 @@ export async function checkClearTouch(p, sel, E, text = 'Eins zwei') {
   await fall('APD-124/B-12', 'text', 'Finger, Text-Geste von iOS');
   await fall('APD-124/B-13', 'rollen', 'Finger, beim Drücken rollt etwas');
   await gehalten();
+  await p.locator(sel).fill(''); await p.locator(sel).focus(); await p.keyboard.type(text); await wait(p, 150); await p.locator(sel).scrollIntoViewIfNeeded(); await wait(p, 150);
+  await checkMissingEnd(p, sel, E, { values: ['', await p.inputValue(sel)] });
 }
 // Seit 5.19.1 (P-148/1): kopieren, mit dem ⓧ leeren, einsetzen – mit echten Tasten für Kopieren und Einsetzen. APD-124/T-20 bzw. T-21 (nr): im Feld steht danach das Kopierte (soll),
 // nicht der alte Text; APD-124/T-22: der Pfeil holt den alten Text weiter zurück. vorher: Text im Feld, wie er nach dem Verlassen dasteht.

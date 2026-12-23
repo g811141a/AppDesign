@@ -1,6 +1,6 @@
 # Designrichtlinie allgemein
 
-**Version 5.20.0** · Stand 22.12.2026
+**Version 5.20.0** · Stand 23.12.2026
 
 Allgemeine Gestaltungs- und Bedienregeln für alle Web-Apps von g811141a auf iPad und iPhone. Die Datei liegt im Design-Repo
 **AppDesign** (g811141a/AppDesign); ihre Versionsnummer ist die des Repos. Die Komponenten sind dort einmal programmiert und
@@ -603,6 +603,9 @@ Gemessene bzw. belegte Eigenheiten mit Quelle; sie gelten für alle Apps, die Pr
   `click` an das Element unter dem Aufsetzen, auch wenn der Finger weit gewandert ist (gemessen bis 154 px), solange nichts gerollt hat
   (kein `pointercancel`) – als eigene Aufgabe 1–4 ms nach `pointerup`, also nach einem `setTimeout 0`. Eine Sperre ‚Wischen tippt nie an‘
   gilt deshalb bis zum Loslassen und danach noch 400 ms für genau diesen einen Klick und zählt den größten Weg. iPad: Vermutung.
+- **Loslassen nicht gemeldet:** Safari kann in der Web-App am iPad in einen Zustand kommen, in dem es das Ende einer Berührung von ⓧ und
+  Pfeil im Textfeld nicht meldet, das Aufsetzen aber schon (Messung P-154/5, 23.12.2026: 36 von 36 Berührungen; nach einem Neustart der
+  App weg, Auslöser unbekannt). ⓧ und Rückgängig wirken darum spätestens 0,3 s nach dem Aufsetzen (`touchUpInside`, R-5.6).
 - **Am oberen Rand kein Klick (iPhone quer, Home-Bildschirm):** eine Berührung bis y 20 px liefert `pointerdown`/`pointerup`, aber keinen `click` –
   ab y 21 schon (Messungen 06.11.2026, P-97/6, und 07.11.2026, APD-121, iOS 18.7: y 20 ohne Klick, y 21 viermal mit Klick). Die Mehr-Schaltfläche öffnet
   deshalb auch ganz oben angetippt; höher als y 21 kommt der Finger am Gerät nicht. Was beim Antippen schließen soll (Sperrschicht hinter Menüs und
