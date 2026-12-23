@@ -56,6 +56,8 @@ Sitzungen: 0062 = session_01HyGMKQpwQuL3LdXsgfJQAD, 0063 = session_01HyGMKQENJHe
 - Jede Änderung in `fassung/X/` macht alle übernommenen grünen Ergebnisse ungültig (`baseSum` in `tests/lauf.mjs`). Prüfungen darum vor dem vollen Lauf fertigstellen.
 - Spätere Stände zusammenführen: `arbeit/0067 merge.py` gleicht vor dem Dreiwege-Vergleich Pfade und Versionswerte an, von 72 Konflikten im Reiselogbuch blieben 8.
 - `bean-katalog` ist in 5.19.2 nach Beans geteilt (`felder`), ab 5.20.0 nach Gerät (`iPad`, `iPhone`). Beim Zusammenführen gilt die Teilung nach Gerät.
+- Namen beim Zusammenführen: 5.19.2 brachte `GROSS_SEL` nach 5.20.0, dort heißt die Liste `BAR_ITEMS`. `node --check` und die Regelprüfungen finden so etwas nicht, ESLint mit `no-undef` über `v5/ui.js` in Sekunden (nur `onDialogOpen` ist dort erlaubt). Vor jedem vollen Lauf nach einem Zusammenführen machen.
+- **Datenverlust, gemeldet von 0069/0072 über 0063 (nicht nachgeprüft, schon in 3.76.2):** 1. Gerät A trägt ein, Gerät B löscht dieselbe Reise: nach dem Abgleich fehlt die Eingabe von A auch nach dem Wiederherstellen (`createSync.merge`). 2. Unlesbarer Bestand: Die App startet leer und überschreibt ihn beim nächsten Speichern. Ob es eine eigene Korrekturversion gibt, entscheidet der Nutzer.
 
 ## 6. Starttext
 
