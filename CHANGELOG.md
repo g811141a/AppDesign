@@ -22,6 +22,7 @@ Messung und Testfälle in `arbeit/APD-124 0067 Testfall-Liste.md`. Usertest: P-1
 - **Durchgerutscht**, weil in Chromium und WebKit der Prüfumgebung das Loslassen immer ankommt. Die Prüfung bildet jetzt die Messung vom Gerät nach.
 - **Prüfung:** neu APD-124/B-18 bis APD-124/B-24 (`checkMissingEnd`, `checkTouchDuration`, `checkSearchClearTouch`), gegen den Code von 5.19.1 rot: In jedem Textfeld wirken 3 von 6 Tippern nicht.
   Gegenproben `katalog:kreuzOhneEnde` und `katalog:kreuzDoppelt`.
+- **`bean-katalog` läuft in zwei Teilen:** `felder` (`field`, `searchfield`) und ohne Teil alle übrigen Beans. Mit den neuen Fingerprüfungen dauerte ein Lauf über 600 s und wurde abgebrochen.
 - **Geänderte Prüfung:** APD-124/B-12 verlangte, dass `touchstart` angehalten wird. Das Modell dahinter war schon in 5.19.1 widerlegt. Geprüft wird weiter, dass das ⓧ ohne Klick leert.
 - AD-Bean: `field`, `searchfield`
 

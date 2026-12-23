@@ -70,6 +70,8 @@
 // Die Liste ↔ katalog/ (Z-1, Gegenprobe Z-5) prüft checkBeans (doku.mjs, checkKatalog).
 // Seit 5.0.0 (APD-149) mit Teilen: teil 'presentation' prüft die AD-Beans presentation und commands an ihrer Vorführung im Katalog (tests/presentation.mjs,
 // APD-149/S-1 bis S-18, L-1 bis L-4); ohne Teil der Katalog wie bisher.
+// Seit 5.19.2 (P-154/5) teil 'felder': die AD-Beans field und searchfield (BEANS_FELDER) in allen 4 Ansichten; ohne Teil alle übrigen – mit den Fingerprüfungen
+// APD-124/B-18 bis APD-124/B-23 lief der Katalog in einem Lauf über die Zeitgrenze von 600 s. Gegenproben laufen ohne Teil und wählen ihre Beans selbst.
 // Einbinden in der App (tests/bean-katalog.mjs):  import { katalog } from '../../AppDesign/fassung/X.Y.Z/tests/katalog.mjs';
 //                                                 await katalog(pw, { out: new URL('out/', import.meta.url), teil: process.env.PRUEF_TEIL });
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -1248,9 +1250,10 @@ async function listeStehtStill(t, b, ansicht, url) {
   finally { await p.close(); }
 }
 
+const BEANS_FELDER = ['field', 'searchfield'];
 export async function katalog(pw, { out, teil = '' } = {}) {
   if (teil === 'presentation') return presentation(pw, { out });
-  if (teil) { console.log(`✗ R-1.13 bean-katalog: unbekannter Teil ‚${teil}‘ (presentation oder ohne)`); process.exit(1); }
+  if (teil && teil !== 'felder') { console.log(`✗ R-1.13 bean-katalog: unbekannter Teil ‚${teil}‘ (presentation, felder oder ohne)`); process.exit(1); }
   const t = pruefung('bean-katalog', pw, { hig: createCheck({ skipTargets: ['.dlg-body.ad-quicklook a'] }), out });
   const url = new URL('katalog/index.html', ORDNER).href;
   // Gegenprobe APD-135/T-9 (seit 5.12.0): vN/ui.js mit eingeschleustem Fehler; eine Stelle, die nicht genau einmal vorkommt, ist ein Fehler
@@ -1281,8 +1284,9 @@ export async function katalog(pw, { out, teil = '' } = {}) {
     await t.schritt(p, 'Mehr-Menü schließen', () => p.keyboard.press('Escape'));
     await allClosed(p);
     t.ist('APD-136/Y-8 Mehr-Menü der Seitenleiste – zu, Quelle frei', { offen: await p.locator('.menu').count(), ...await isTinted(p, '#sideMore') }, { offen: 0, on: false, held: 0 }, 'R-3.3');
-    // Z-2: jede Bean öffnen
-    for (const kennung of gp ? v.beans.filter(k => (gp.beans || ['highlight', 'longpress', 'liveregion']).includes(k)) : v.beans) {
+    // Z-2: jede Bean öffnen (seit 5.19.2 aufgeteilt: Teil ‚felder‘ und alle übrigen)
+    if (teil) t.ist('Z-2 Teil felder: seine Beans stehen im Katalog', BEANS_FELDER.filter(k => v.beans.includes(k)), BEANS_FELDER, 'R-1.13');
+    for (const kennung of gp ? v.beans.filter(k => (gp.beans || ['highlight', 'longpress', 'liveregion']).includes(k)) : v.beans.filter(k => BEANS_FELDER.includes(k) === !!teil)) {
       await t.schritt(p, `Bean ${kennung} öffnen`, async () => {
         if (phone && !(await p.evaluate(() => side.classList.contains('page') && !side.hidden))) { await p.evaluate(() => AD.splitview.show('primary')); await startlisteDa(p); }
         await p.click(`#side [data-bean="${kennung}"]`); await beanDa(p, kennung);
@@ -1381,6 +1385,6 @@ export async function katalog(pw, { out, teil = '' } = {}) {
     }
     await p.close();
   }
-  if (!gp) for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch']) await listeStehtStill(t, b, ansicht, url);   // APD-136/Y-7
+  if (!gp && !teil) for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch']) await listeStehtStill(t, b, ansicht, url);   // APD-136/Y-7
   await t.ende(b);
 }
