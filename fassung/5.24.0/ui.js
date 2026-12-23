@@ -379,7 +379,7 @@ function touchUpInside(button, action) {
   const fire = at => { end(); doneAt = at; highlight.clear(); if (button.isConnected) touchActions.get(button)(); };
   button.addEventListener('pointerdown', e => {
     end();
-    if (e.pointerType === 'mouse' || (document.documentElement.classList.contains('ts-ax') && button.matches(GROSS_SEL))) { doneAt = -Infinity; return; }
+    if (e.pointerType === 'mouse' || (document.documentElement.classList.contains('ts-ax') && button.matches(BAR_ITEMS))) { doneAt = -Infinity; return; }
     touch = { id: e.pointerId, x: e.clientX, y: e.clientY, timer: setTimeout(() => fire(Infinity), TOUCH_END_MAX) };
   });
   button.addEventListener('pointermove', e => { if (touch?.id === e.pointerId && moved(e)) end(); });
