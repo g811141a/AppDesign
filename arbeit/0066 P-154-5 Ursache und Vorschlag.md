@@ -1,5 +1,12 @@
 # P-154/5 – Ursache und Vorschlag für die Behebung
 
+> **Nachtrag 23.12.2026: Die Ursache unten ist nicht belegt.** Testseite in der Claude-App am iPad: Feld 1 (unveränderter Code 5.19.1) 8 von 8 sofort, Feld 2 10 von 10,
+> Feld 3 13 von 13. Die Gegenprobe zeigt den Fehler nicht, die Testseite sagt also nichts über Ursache und Behebung aus. `preventDefault` bei `touchstart` allein
+> löst den Fehler nicht aus. Unterschiede zur App: Home-Bildschirm statt Claude-App (eingebettete Seite), Feld im Rollbereich, Aufbau der App.
+> Nächster Schritt: Testfassung der echten App 3.76.1 (`0066 P-154-5 Testfassung bauen.py`) vom Home-Bildschirm; Hochladen auf Pages braucht ein Ja des Nutzers.
+> Test 1 wie 5.19.1, Test 2 Klick, Test 3 `pointerup`, Test 4 schon beim Aufsetzen (`pointerdown`, kam bei allen 22 Berührungen an). Eigener Speicher nur in der Seite, kein
+> Service Worker. In Chromium (iPad, iPhone) und WebKit wirken alle vier.
+
 ## Gemessen (iPad quer, Nutzer 23.12.2026, 3.76.1 / 5.19.1)
 
 - Feld Gesamtausgaben, 22 Berührungen von ⓧ und Pfeil: bei **keiner** kommt das Loslassen an (weder `pointerup` noch `pointercancel`).
@@ -7,7 +14,7 @@
 - 11 Mal wird geleert oder zurückgeholt, immer 4 bis 6 ms **vor** dem `zeiger down` der nächsten Berührung. Das Ende kommt also erst an, wenn der Finger wieder aufsetzt.
 - Damit erklärt: `.highlighted` bleibt stehen (kein `pointerup`), geleert wird erst beim zweiten Tippen.
 
-## Ursache
+## Ursache (Vermutung, siehe Nachtrag)
 
 - Nur ⓧ/Pfeil der AD-Bean `field` ruft `preventDefault()` schon bei `touchstart` auf und löst bei `touchend` aus (seit 5.19.0, e77bf3f). Keine andere Schaltfläche tut das.
 - 5.19.0 begründete das mit einer vermuteten Text-Geste von iOS. 5.19.1 hat als Ursache von P-147/6 die verlorene Lage der Schaltfläche belegt und im CSS behoben. Die Sonderbehandlung blieb stehen.
