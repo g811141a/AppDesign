@@ -9,7 +9,7 @@ AppDesign 5.21.0 · Designrichtlinie allgemein 5.21.0 · Zusammenarbeit allgemei
 
 Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚heute Nacht alle fünf bauen, nichts veröffentlichen‘). Der Wortlaut zu
 APD-184, APD-185 und APD-187 und der Bau von APD-186 und RLB-134 sind freigegeben (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja, alle fünf Punkte frei‘). Der Wortlaut zu APD-186 und RLB-134
-liegt zur Freigabe in `arbeit/0063 Wortlaut Schatten und Liste.md` und ist noch nicht eingesetzt. Usertest: P-150 im Reiselogbuch.
+(`arbeit/0063 Wortlaut Schatten und Liste.md`) ist freigegeben und eingesetzt (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja, alle zwölf Regeltexte so einsetzen‘). Usertest: P-150 im Reiselogbuch.
 
 **APD-184 – Ausgewähltes liegt flach**
 
