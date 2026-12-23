@@ -9,7 +9,7 @@ Sitzungskette: 0066 war die letzte, die von selbst starten konnte (Tiefe 8 von 8
 
 | Version | Zweige | Stand | Usertest |
 |---|---|---|---|
-| 5.19.1 / 3.76.1 | `main` | **veröffentlicht 23.12.2026**, voll grün (216 von 216); Bericht `arbeit/0066 Bericht 5.19.1.md`, Rückmeldung zu P-154 steht aus | P-154 |
+| 5.19.1 / 3.76.1 | `main` | **veröffentlicht 23.12.2026**, voll grün (216 von 216); Bericht `arbeit/0066 Bericht 5.19.1.md`, P-154 nicht ok, Einzelheiten erfragt | P-154 |
 | 5.20.0 / 3.77.0 | `vorbereitung-5.20.0` 9759e47, `vorbereitung-3.77.0` ee714c3, Import `vorbereitung-bus` 25d1a23 (1.5.0) | enthält 5.19.1 (519b02e), voller Lauf offen | P-149 |
 | 5.21.0 / 3.78.0 | `bau-0063-nacht` 5d6fedb / 4e53961 | enthält 5.19.1 (519b02e), voller Lauf offen | P-150 |
 | 5.22.0 / 3.79.0 und 5.23.0 / 3.80.0 | 1bb3d6a / 1b339c2 und 30e1a57 / 90c1527 (in `bau-0063-field`) | enthalten 5.19.1 (519b02e), voller Lauf offen; laut 0063 nur zusammen veröffentlichen | P-151, P-152 |
@@ -34,8 +34,8 @@ Sitzungen: 0062 = session_01HyGMKQpwQuL3LdXsgfJQAD, 0063 = session_01HyGMKQENJHe
 
 ## 4. Auftrag
 
-1. Rückmeldung zu P-154 (kommt sie noch in 0066, steht sie hier). Nicht ok: zuerst beheben.
-2. Frage in 0066 gestellt: Hinweis in der App, wenn eine neue Version bereitliegt, ins Backlog (Empfehlung Priorität 2)? Antwort steht hier, sobald sie da ist.
+1. **P-154: nicht ok** (Nutzer 23.12.2026, 0066, im Fenster). Welche Punkte, ist noch erfragt. Zuerst klären und beheben, vorher 5.20.0 nicht veröffentlichen.
+2. Hinweis in der App, wenn eine neue Version bereitliegt: **Nein** (Nutzer 23.12.2026, 0066, im Fenster), kommt nicht ins Backlog.
 3. 5.20.0 / 3.77.0 mit Import 1.5.0: `origin/main` in die Zweige zusammenführen, Unterschied ansehen, Backlog nachziehen (P-147, P-148 geprüft, Rückmeldungen in `arbeit/0061 P-147 Rueckmeldung.md` und `arbeit/0061 P-148 Rueckmeldung.md`), ‚Fachlich direkt‘ eintragen (Abschnitt 2), dann voller Lauf. Der Nutzer hat 5.20.0 am 22.12. freigegeben, aber erst nach grünem Lauf und nach P-154.
 4. Danach der Reihe nach weiter; 5.21.0 bis 5.24.0 sind nicht freigegeben. Vor 5.21.0 die geänderte Prüfung `ablauf-abspielen` (APD-169/T-7) selbst ansehen, dem Nutzer zugesagt.
 5. Vorschlag für das Backlog: weitere Prüfungen tippen kürzer als 80 ms (`tests/ablauf.mjs` checkClear B-12/B-13 und Treffer ↑, `tests/presentation.mjs`, Reiselogbuch `tests/ablauf-feld-rollen.mjs`; Fund 0062).
