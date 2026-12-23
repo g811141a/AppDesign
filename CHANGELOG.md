@@ -25,6 +25,8 @@ Sitzung 0061, gebaut in 0062. Usertest: P-154 im Reiselogbuch.
 - **Durchgerutscht**, weil das Tippen in den Prüfungen kürzer ist als 80 ms, die Schaltfläche sich dort also nie hob.
 - **Prüfung:** `checkClear` legt den Finger 130 ms auf: APD-124/B-15 (ⓧ → Pfeil → ⓧ) und APD-124/B-16 (Text gleich nach dem ⓧ). Neu ist `checkPressPosition` (APD-124/B-17): Keine Schaltfläche verliert beim
   Berühren ihre Lage. Vorher rot, jetzt grün, Gegenprobe `katalog:kreuzRutscht`.
+  APD-124/B-15 misst gegen das Feld, nicht gegen den Bildschirm. Sonst meldete die Prüfung am iPhone quer manchmal 12 px, wenn ‚Automatisch gespeichert um …‘ den Fensterkopf wachsen ließ
+  (gefunden von 0063, rot im ersten vollen Lauf von 0066). Der wachsende Kopf selbst ist älter als 5.19.1 und bleibt in dieser Version, wie er ist.
 - AD-Bean: `field`
 
 **APD-124 – ⓧ lässt die Zwischenablage in Ruhe** (P-148/1, Nutzer 23.12.2026, Sitzung AppDesign 0065, im Fenster: ‚Ja, überall‘)
