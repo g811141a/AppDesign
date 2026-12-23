@@ -10,6 +10,16 @@ AppDesign 5.19.0 · Designrichtlinie allgemein 5.19.0 · Zusammenarbeit allgemei
 Ja zum Bau und zur Veröffentlichung, Prüflauf voll (Nutzer 22.12.2026, Sitzung AppDesign 0061, im Fenster ‚Alle Empfehlungen‘ – `arbeit/0061 Entscheidungen Vorarbeit.md`). Gebaut in den Sitzungen
 AppDesign 0063 (Zahlen, Datum, Eingabehilfen) und 0064 (Hinweisleiste, Smiley-Leiste), zusammengeführt in 0063. Usertest: P-148 im Reiselogbuch.
 
+**APD-124 – ⓧ im Textfeld leert beim ersten Tippen** (Usertest P-147/6, Nutzer 23.12.2026)
+
+- **`v5/ui.js` (AD-Bean `field`):** Mit dem Finger wirken ⓧ und Rückgängig beim Loslassen und warten nicht mehr auf den Klick. Das Berühren geht nicht mehr als Text-Geste an das Feld darunter.
+  Maus, Tastatur und VoiceOver wie bisher.
+- **Gefunden im Code:** Rollte beim Drücken etwas, zum Beispiel weil die Tastatur aufging, verwarf die AD-Bean `highlight` den Klick, und der Text blieb stehen.
+- **Nicht am Gerät gemessen:** ob iOS das Tippen außerdem selbst als Text-Geste nahm (Bearbeiten-Menü). Prüft P-148/9.
+- **Durchgerutscht**, weil `checkClear` das ⓧ nur mit der Maus antippte, nicht mit dem Finger.
+- **Prüfung:** `checkClear` tippt jetzt auch mit dem Finger (APD-124/B-12 bis APD-124/B-14), vorher rot in beiden Browsern.
+- AD-Bean: `field`
+
 **APD-149 Stufe 4 – neue AD-Bean `textview` für mehrzeilige Textfelder**
 
 - **`v5/ui.js`:** `AD.createTextview(textarea)` setzt Vorschläge als neue Zeile ans Ende (`appendLine`) und Smileys neben andere Smileys oder in eine neue Zeile (`insertSymbol`). Bis 5.18.0 stand
