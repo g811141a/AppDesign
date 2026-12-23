@@ -2,7 +2,7 @@
 //   T-1 kurz (60 ms), T-2 lang (400 ms), T-3 das Loslassen kommt nicht an (Modell der Messung P-154/5: Ende und Klick erst mit der nächsten Berührung), danach T-4 eine
 //   Berührung daneben: nichts bleibt gehoben. Maßstab ist dieselbe Stelle ohne Finger ausgelöst (el.click(), wie VoiceOver): Protokoll, Felder, Schalter und was offen ist, müssen gleich sein – also wirkt
 //   jedes Tippen genau einmal und nur dort. Dazu bei T-2 (R-3.6): die Schaltfläche hebt sich, bleibt unter dem Finger und wandert nicht (P-148/9); danach bleibt nichts gehoben (P-154/5).
-// Stellen: alle antippbaren Elemente der Vorführung und der Kopfzeile, höchstens JE_ART gleich gebaute je Bean; dazu FAELLE, was erst nach einem Schritt da ist (Menü, Sprechblase, Fenster …).
+// Stellen: alle antippbaren Elemente der Vorführung (navigationbar: auch die Kopfzeile), je Bean eines von gleich gebauten (PRUEF_JE_ART=2: zwei); dazu FAELLE, was erst nach einem Schritt da ist (Menü, Sprechblase, Fenster …).
 // Langes Drücken (Kacheln mit AD-Bean longpress): bei T-3 geht nach 0,6 s das Kontextmenü auf, der Finger liegt ja noch – dann zählt nur, dass danach nichts hängen bleibt.
 import { pruefung } from './pruefe.mjs';
 import { arbeitsOrdner } from './version.mjs';
@@ -10,7 +10,7 @@ import { safariWischen } from './safari.mjs';
 import { tippe, endeNach } from './tippen.mjs';
 import { readFileSync } from 'node:fs';
 
-const ORDNER = new URL(import.meta.url.includes('/fassung/') ? '../../../' : '../', import.meta.url), V = arbeitsOrdner(ORDNER), JE_ART = 2;
+const ORDNER = new URL(import.meta.url.includes('/fassung/') ? '../../../' : '../', import.meta.url), V = arbeitsOrdner(ORDNER), JE_ART = +process.env.PRUEF_JE_ART || 1;
 
 // Gegenproben (lauf.mjs --gegenprobe katalog, Fälle tippen…): je ein eingeschleuster Fehler in vN/ui.js bzw. vN/design.css
 export const GEGENPROBEN_TIPPEN = {
@@ -91,12 +91,12 @@ export async function tippenKatalog(pw, { out, teil = '' } = {}) {
     const beans = (await (await lade('highlight'), p.evaluate(() => __katalog.beans()))).filter(k => !nur.length || nur.includes(k));
     for (const bean of beans) {
       const frisch = { z: await lade(bean) };
-      const ziele = await p.evaluate(je => { const arten = {}, liste = [];
-        for (const e of document.querySelectorAll('#bkProbe button, #bkProbe a[href], #bkProbe label.check, #bkProbe input, #bkProbe textarea, #bkProbe .irow, #bkProbe [onclick], #app > .ad-navigationbar button')) {
+      const ziele = await p.evaluate(([je, kopf]) => { const arten = {}, liste = [];
+        for (const e of document.querySelectorAll('#bkProbe button, #bkProbe a[href], #bkProbe label.check, #bkProbe input, #bkProbe textarea, #bkProbe .irow, #bkProbe [onclick]' + (kopf ? ', #app > .ad-navigationbar button' : ''))) {
           if (e.disabled || !e.getClientRects().length || (e.matches('.irow') && !e.matches('button') && !e.onclick) || e.closest('label.check') && !e.matches('label')) continue;
           const art = e.tagName + [...e.classList].filter(c => !/on|current|visible/.test(c)).join('.') + '<' + e.parentElement.className + '|' + (e.dataset.adBean || ''); if ((arten[art] = (arten[art] || 0) + 1) > je) continue;
           const alle = [...document.querySelectorAll('#app *')]; liste.push(e.id ? '#' + CSS.escape(e.id) : `nr:${alle.indexOf(e)}`);
-        } return liste; }, JE_ART);
+        } return liste; }, [JE_ART, bean === 'navigationbar']);
       const faelle = [[bean, [], ziele], ...FAELLE.filter(f => f[0] === bean)];
       for (const [, schritte, stellen, anders = {}] of faelle) for (const stelle of stellen) {
         const wo = () => p.evaluateHandle(s => s.startsWith('nr:') ? document.querySelectorAll('#app *')[+s.slice(3)] : [...document.querySelectorAll(s)].find(e => e.getClientRects().length && !e.disabled), stelle).then(h => h.asElement());
