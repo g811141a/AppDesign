@@ -88,7 +88,7 @@ import { pruefung, warteBis } from './pruefe.mjs';
 import { createCheck, checkGlas } from './hig.mjs';
 import { safariHalten, festNachResize } from './safari.mjs';
 import { checkBeruehren, checkLangDruecken, langDruecken, checkAnheben, checkKapsel, wischKlick, ansage, finger, checkClear, checkCursorEnde, checkFeldCursor, checkCapital, checkSpaces, checkEnterDone,
-  checkFieldErrors, textGroesseSetzen, checkTitelBlase, titelLang } from './ablauf.mjs';
+  checkFieldErrors, textGroesseSetzen, checkTitelBlase, titelLang, checkClearTouch, checkPressPosition } from './ablauf.mjs';
 import { arbeitsOrdner } from './version.mjs';
 import { presentation } from './presentation.mjs';
 
@@ -151,9 +151,16 @@ export const GEGENPROBEN_KATALOG = {
     zeichen: /APD-149\/S-80 dateformatter America\/New_York: 2026-03-05 als JJJJ-MM-TT/ },
   cursorEnde: { was: 'APD-149/S-71: decimal setzt den Cursor nicht', beans: ['decimal'], ersetze: [['if (document.activeElement === input) input.setSelectionRange(pos, pos);', '']],
     zeichen: /APD-149\/S-71 decimal: APD-142\/T-41 / },
+  // seit 5.19.1 (P-148/1): ohne die Auswahl vor der Eingabe rät decimal, was neu ist
+  auswahlVergessen: { was: 'APD-149/S-102: decimal merkt sich die Auswahl vor der Eingabe nicht', beans: ['decimal'], ersetzen: true, ersetze: [['const typed = ({ data, inputType } = {}) => {', 'const typed = ({ data, inputType } = {}) => { data = selected = null;']],
+    zeichen: /APD-149\/S-102 decimal: Betrag ‚\[12\.000,00\]‘, eingesetzt ‚12\.50‘/ },
   rollenVergessen: { was: 'APD-149/S-83: appendLine rollt nicht zur neuen Zeile', beans: ['textview'], ersetze: [['if (d > 0) c.scrollTop += d;', '']],
     zeichen: /APD-149\/S-83 textview: neue letzte Zeile im Fenster ist zu sehen/ },
   // seit 5.18.0 (APD-136 Paket 2)
+  // seit 5.19.1 (P-148): die Schaltfläche im Feld verliert beim Berühren ihre Lage
+  kreuzRutscht: { was: 'APD-124/B-15: ⓧ rutscht beim Berühren unter dem Finger weg', beans: ['field'], finger: true,
+    ersetze: [["el.classList.remove('highlight-fade'); el.classList.add('highlighted');", "el.classList.remove('highlight-fade'); el.classList.add('highlighted'); if (el.matches('.ad-field-clear')) el.style.position = 'relative';"]],
+    zeichen: /APD-136\/Y-23 field Seite: [^\n]*rutscht beim Drücken \d+ px weg[^\n]*APD-124\/B-15/ },
   kreuzAus: { was: 'APD-136/Y-25: field beachtet clearButtonMode nicht', beans: ['field'], ersetze: [["const an = mode !== 'never' && f?.matches?.(FX)", 'const an = f?.matches?.(FX)']],
     zeichen: /APD-136\/Y-25 field: clearButtonMode never/ },
 };
@@ -244,6 +251,7 @@ async function searchfieldAusprobieren(t, p) {
   await t.schritt(p, 'searchfield: Suche öffnen, ‚Sydney‘', async () => { await p.click('#bkSfOpen'); await p.waitForTimeout(200); await p.locator('#bksearch').fill('Sydney'); await p.waitForTimeout(300); });
   let l = await lage();
   E('‚Sydney‘ – Anzeige', l.n, '1 von 3');
+  t.liste(await checkPressPosition(p, { where: 'searchfield, Suche mit Text' }));   // seit 5.19.1 (APD-124/B-17)
   await t.schritt(p, 'searchfield: ⌄', async () => { await p.click('#bksnext'); await p.waitForTimeout(200); });
   E('⌄ – Anzeige', (await lage()).n, '2 von 3');
   await p.click('#bksnext'); await p.waitForTimeout(200);
@@ -629,7 +637,8 @@ async function menusAusprobieren(t, p, kennung) {
 }
 
 // APD-136/Y-23 bis APD-136/Y-26 (seit 5.18.0): ‚Ausprobieren‘ der AD-Bean field (katalog/field.js: #bkFiLine, #bkFiText, #bkFiMode, #bkFiInsert, #bkFiOpen)
-async function fieldAusprobieren(t, p, { nurSchalter = false } = {}) {
+async function fieldAusprobieren(t, p, { nurSchalter = false, nurFinger = false } = {}) {
+  if (nurFinger) return t.schritt(p, 'field: Finger auf ⓧ', async () => t.liste(await checkClear(p, { fields: [{ sel: '#bkFiLine' }], where: 'APD-136/Y-23 field Seite' })));
   const E = (nr, was, ist, soll, regel = 'R-5.6') => t.ist(`APD-136/Y-${nr} field: ${was}`, ist, soll, regel);
   const center = sel => p.evaluate(s => document.querySelector(s)?.scrollIntoView({ block: 'center' }), sel);
   const tap = async (sel, ms = 200) => { await center(sel); await p.click(sel); await p.waitForTimeout(ms); };
@@ -747,18 +756,30 @@ const DECIMAL_EDITED = [
   ['Komma löschen, zu viele Ziffern', K, '12,5', 3, ['Backspace', 'Backspace'], '1|,5', 1.5],
   ['Null vorn', M, '5,00', 0, ['0'], '|5,00', 5],
 ];
+// APD-149/S-102 (seit 5.19.1, P-148/1): [Feld, Text vorher, Auswahl von, bis, eingesetzt, Text, value] – der neue Text beginnt wie der alte
+const DECIMAL_REPLACED = [
+  [M, '12.000,00', 0, 9, '12.50', '12,50', 12.5], [M, '12.000,00', 0, 9, '12,50', '12,50', 12.5], [M, '1.250,00', 0, 8, '1.25', '1,25', 1.25], [M, '1.250,00', 0, 8, '1.250', '1.250', 1250],
+  [M, '12,50', 0, 5, '12.50', '12,50', 12.5], [M, '12.000,00', 0, 6, '12.5', '12,5', 12.5], [M, '1.234', 0, 3, '12.', '1.234', 1234], [M, '125', 1, 3, '25', '125', 125], [M, '1.000', 1, 1, '0', '10.000', 10000],
+  // passt der eingesetzte Betrag nicht zum vorhandenen, ersetzt er ihn ganz (Nutzer 23.12.2026, Sitzung AppDesign 0065: ‚Ja, ersetzen‘); was kein Betrag ist oder allein nicht passt, ändert nichts
+  [M, '1.250,00', 8, 8, '12.50', '12,50', 12.5], [M, '80,00', 0, 0, '12.50', '12,50', 12.5], [M, '1.250,00', 8, 8, '50', '50', 50], [M, '1.250,00', 8, 8, 'abc', '1.250,00', 1250], [M, '1.250,00', 8, 8, '1234567890', '1.250,00', 1250],
+  [M, '1.234', 3, 3, '56', '125.634', 125634], [K, '12,5', 4, 4, '6,5 km', '6,5', 6.5], [K, '12,5', 4, 4, '1.250', '12,5', 12.5],
+  [K, '12,5', 0, 4, '12.3', '12,3', 12.3], [K, '12,5', 0, 4, '1.2', '1,2', 1.2],
+];
 const DECIMAL_PASTED = [
   [M, '1.234,50 €', '1.234,50', 1234.5], [M, '1,234.50', '1.234,50', 1234.5], [M, '12.50', '12,50', 12.5], [M, '1.250', '1.250', 1250], [M, '1.234.567', '1.234.567', 1234567], [M, '1.234.567,89', '1.234.567,89', 1234567.89],
   [M, 'abc', '77,00', 77], [M, '-12', '77,00', 77], [M, '1234567890', '77,00', 77], [M, '1,2,3.4.5', '77,00', 77], [M, '0.5', '0,5', 0.5],
+  // seit 5.19.1 (P-148/1): Satz- und Anführungszeichen am Rand gehören nicht zum Betrag, Tausender nur in Dreiergruppen
+  [M, '12.50.', '12,50', 12.5], [M, '12.50,', '12,50', 12.5], [M, '12.50 .', '12,50', 12.5], [M, '‚12.50‘', '12,50', 12.5], [M, '„12.50“', '12,50', 12.5], [M, '‚12.50‘.', '12,50', 12.5], [M, '1.250.', '1.250', 1250], [M, '1.234,50.', '1.234,50', 1234.5],
+  [M, ',5', '0,5', 0.5], [M, '12.50.30', '77,00', 77], [M, '1.23,45', '77,00', 77],
   [K, '12.5 km', '12,5', 12.5], [K, '6,0 km', '6,0', 6], [K, '1.250', '77,0', 77], [K, 'abc', '77,0', 77],
 ];
-async function decimalAusprobieren(t, p, { nurCursor = false } = {}) {
+async function decimalAusprobieren(t, p, { nurCursor = false, nurErsetzen = false } = {}) {
   const read = sel => p.evaluate(s => { const f = document.querySelector(s); return [f.value, document.querySelector('#bkProbe').__decimal[s.slice(1)].value, f.selectionStart]; }, sel);
   // Wert setzen wie die App, Fokus, warten, bis der Cursor ruht (AD-Bean field setzt ihn ans Ende)
   const focus = async (sel, value) => { await p.evaluate(() => document.activeElement?.blur());
     await p.evaluate(([s, v]) => { document.querySelector('#bkProbe').__decimal[s.slice(1)].value = v; document.querySelector(s).scrollIntoView({ block: 'center' }); }, [sel, value]); await p.focus(sel); await p.waitForTimeout(60); };
   const R = 'R-5.1', name = sel => sel === M ? 'Betrag' : 'Kilometer';
-  await t.schritt(p, 'decimal: in der Mitte ändern (APD-149/S-71)', async () => {
+  if (!nurErsetzen) await t.schritt(p, 'decimal: in der Mitte ändern (APD-149/S-71)', async () => {
     for (const [was, sel, text, at, keys, soll, value] of DECIMAL_EDITED) {
       await focus(sel, null); await p.keyboard.insertText(text);
       await p.evaluate(([s, n]) => document.querySelector(s).setSelectionRange(n, n), [sel, at]); await p.waitForTimeout(20);
@@ -769,6 +790,43 @@ async function decimalAusprobieren(t, p, { nurCursor = false } = {}) {
       t.ist(`APD-149/S-71 decimal: ${was} – Text mit Cursor, value`, [v.slice(0, c) + '|' + v.slice(c), n], [soll, value], R);
     }
   });
+  // APD-149/S-102: über eine Auswahl eingesetzt – feste Fälle, dann jeder Wert × jede Auswahl × jeder Text gegen eine eigene Rechnung
+  const ersetzen = async () => {
+    await t.schritt(p, 'decimal: über eine Auswahl einsetzen (APD-149/S-102)', async () => {
+      for (const [sel, text, from, to, insert, soll, value] of DECIMAL_REPLACED) {
+        await focus(sel, null); await p.keyboard.insertText(text);
+        await p.evaluate(([s, a, b]) => document.querySelector(s).setSelectionRange(a, b), [sel, from, to]); await p.waitForTimeout(20);
+        t.ist(`APD-149/S-102 decimal: ${name(sel)} ‚${text}‘ – vorher (sonst prüft die Prüfung nichts)`, (await read(sel))[0], text, R);
+        await p.keyboard.insertText(insert);
+        t.ist(`APD-149/S-102 decimal: ${name(sel)} ‚${text.slice(0, from)}[${text.slice(from, to)}]${text.slice(to)}‘, eingesetzt ‚${insert}‘`, (await read(sel)).slice(0, 2), [soll, value], R);
+      }
+    });
+    // die Seite setzt value und meldet input, ohne Auswahl und Text: der Betrag steht wie gesetzt da
+    for (const [vor, text, value] of [['15.234,00', '1.234,00', 1234], ['12.000,00', '12,50', 12.5], ['', '1.250,00', 1250]]) {
+      await focus(M, null); if (vor) await p.keyboard.insertText(vor);
+      await p.evaluate(([s, t]) => { const f = document.querySelector(s); f.value = t; f.dispatchEvent(new Event('input', { bubbles: true })); }, [M, text]);
+      t.ist(`APD-149/S-102 decimal: value ‚${text}‘ statt ‚${vor}‘ gesetzt und gemeldet`, (await read(M)).slice(0, 2), [text, value], R);
+    }
+    await focus(M, null);
+    const r = await p.evaluate(sel => {
+      const f = document.querySelector(sel), d = document.querySelector('#bkProbe').__decimal[sel.slice(1)], plain = x => x.replace(/\./g, ''), number = x => { const [i, k] = x.split(','); return x === '' ? null : Number(`${i || 0}.${k || 0}`); };
+      // [eingesetzt, gelesen]; null: nicht anzunehmen
+      const TEXTS = [['12.50', '12,50'], ['12,50', '12,50'], ['1.250', '1250'], ['1.250,00', '1250,00'], ['1.25', '1,25'], ['12.', '12'], ['12.50.', '12,50'], ['‚12.50‘', '12,50'], ['50', '50'], ['12.50 €', '12,50'], ['abc', null]], wrong = []; let n = 0;
+      for (const w of [null, 5, 12.5, 125, 1250, 12000, 12500]) { d.value = w; const alt = f.value;
+        for (let a = 0; a <= alt.length; a++) for (let b = a; b <= alt.length; b++) for (const [text, read] of TEXTS) {
+          d.value = w; f.setSelectionRange(a, b);
+          f.dispatchEvent(new InputEvent('beforeinput', { bubbles: true, inputType: 'insertFromPaste', data: text })); f.setRangeText(text, a, b, 'end'); f.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertFromPaste' }));
+          const rest = plain(alt.slice(0, a)) + '|' + plain(alt.slice(b)), raw = read === null ? '' : rest.replace('|', read), [i, k = '', more] = raw.split(',');
+          const ok = read !== null && more === undefined && k.length <= 2 && i.replace(/^0+/, '').length <= 9 && !(/[.,]/.test(text) && rest.includes(','));
+          const soll = ok ? number(raw) : read === null ? w : number(read); n++;   // passt nicht: ersetzt ganz
+          if (d.value !== soll) wrong.push(`${alt.slice(0, a)}[${alt.slice(a, b)}]${alt.slice(b)} + ${text} → ${f.value} statt ${soll}`);
+        } }
+      d.value = null; return { n, wrong: wrong.length, first: wrong.slice(0, 3) };
+    }, M);
+    t.wahr('APD-149/S-102 decimal: alle Auswahlen – zu wenige Fälle, die Prüfung prüft nichts', r.n > 1000, R);
+    t.ist(`APD-149/S-102 decimal: Betrag, ${r.n} Fälle Wert × Auswahl × Text`, [r.wrong, r.first], [0, []], R);
+  };
+  if (nurErsetzen) return ersetzen();
   if (nurCursor) return;
   await t.schritt(p, 'decimal: tippen (APD-149/S-70)', async () => {
     for (const [sel, keys, text, value] of DECIMAL_TYPED) {
@@ -785,6 +843,7 @@ async function decimalAusprobieren(t, p, { nurCursor = false } = {}) {
     await focus(M, null); await p.keyboard.insertText('1.234'); await p.evaluate(s => document.querySelector(s).setSelectionRange(3, 3), M); await p.keyboard.insertText('56');
     t.ist('APD-149/S-72 decimal: ‚56‘ in die Mitte von ‚1.234‘ eingefügt – Text, value, Cursor', await read(M), ['125.634', 125634, 5], R);
   });
+  await ersetzen();
   await t.schritt(p, 'decimal: ⓧ und Rückgängig (APD-149/S-73)', async () => {
     for (const [sel, value, text, muster] of [[M, 1234.5, '1.234,50', '0,00'], [K, 12.5, '12,5', '0,0']]) {
       await p.evaluate(s => { window.__dc = []; document.querySelector('#bkProbe').__decimal[s.slice(1)].on('change', e => window.__dc.push(e.value)); }, sel);
@@ -794,6 +853,8 @@ async function decimalAusprobieren(t, p, { nurCursor = false } = {}) {
       t.ist(`APD-149/S-73 decimal: ${name(sel)} nach Rückgängig`, [...(await read(sel)).slice(0, 2), await p.evaluate(() => window.__dc)], [text, value, [null, value]], 'R-5.6');
     }
   });
+  // seit 5.19.1 (P-148): der Finger liegt 130 ms auf ⓧ und Pfeil (APD-124/B-15, APD-124/B-16)
+  await t.schritt(p, 'decimal: Finger auf ⓧ und Pfeil (APD-124/B-15)', async () => { const l = []; for (const sel of [M, K]) await checkClearTouch(p, sel, (s, x) => l.push(`decimal: R-5.6 ${s}: ${x}`), '12'); t.liste(l); });
   await t.schritt(p, 'decimal: verlassen (APD-149/S-74)', async () => {
     for (const [sel, keys, text, value] of [[M, '12', '12,00', 12], [M, '12,5', '12,50', 12.5], [M, '0', '0,00', 0], [M, '', '', null], [M, ',', '0,00', 0], [K, '12', '12,0', 12], [K, '12,5', '12,5', 12.5], [K, '0', '', null], [K, '', '', null]]) {
       await focus(sel, null); await p.keyboard.type(keys); await p.evaluate(() => document.activeElement.blur());
@@ -1403,6 +1464,7 @@ export async function katalog(pw, { out, teil = '' } = {}) {
       // seit 5.5.0 (APD-142/S-9): eine Bean ohne Ausprobieren (serviceworker, läuft im Service Worker) zeigt unter ‚Einbinden‘ ihren Code in der App
       if (s.code) t.wahr(`Z-2 ${kennung}: ‚Einbinden‘ zeigt AD.create… (ohne ‚Ausprobieren‘)`, s.probe === 0 && s.code.toLowerCase().includes(`ad.create${kennung}(`), 'R-1.13');
       else t.wahr(`Z-2 ${kennung}: ‚Ausprobieren‘ zeigt die Bean`, s.probe > 0, 'R-1.13');
+      if (!gp) t.liste(await checkPressPosition(p, { where: kennung }));   // seit 5.19.1 (APD-124/B-17)
       if (!phone) t.ist(`Z-2 ${kennung}: Kachel blau`, s.blau, kennung, 'R-7.1');
       // Z-6 (P-117/1, P-117/4, P-117/F-2): langes Drücken auf eine Schaltfläche oder Kachel unter ‚Ausprobieren‘ markiert keinen Text und zeigt
       // keine Lupe (Safari-Modell safariHalten) – am iPad markierte Safari den Text von ‚Erste Schaltfläche‘ und beim Kontextmenü der Kachel die ganze Seite.
@@ -1464,7 +1526,7 @@ export async function katalog(pw, { out, teil = '' } = {}) {
         await noticeSchmal(t, p).catch(e => t.fehler('R-6.6', `APD-149/S-98 notice schmal: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
       // seit 5.18.0 (APD-136/Y-23 bis APD-136/Y-26): iPad quer und iPhone hoch, mit Gegenprobe nur der Schalter
       if (kennung === 'field' && ['iPad quer', 'iPhone hoch'].includes(ansicht)) {
-        await fieldAusprobieren(t, p, { nurSchalter: !!gp }).catch(e => t.fehler('R-5.6', `APD-136/Y-23 bis APD-136/Y-26 field: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+        await fieldAusprobieren(t, p, { nurSchalter: !!gp && !gp.finger, nurFinger: !!gp?.finger }).catch(e => t.fehler('R-5.6', `APD-136/Y-23 bis APD-136/Y-26 field: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
         for (let i = 0; i < 3 && await p.locator('#dlg[open], .menu, .pop').count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
       }
       // seit 5.19.0 (APD-149/S-83, APD-149/S-84): iPad quer und iPhone hoch, mit Gegenprobe nur das Fenster
@@ -1473,7 +1535,7 @@ export async function katalog(pw, { out, teil = '' } = {}) {
         for (let i = 0; i < 3 && await p.locator('#dlg[open], .menu, .pop').count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
       }
       // seit 5.19.0 (APD-149/S-70 bis APD-149/S-74): iPad quer und iPhone hoch, mit Gegenprobe nur der Cursor
-      if (kennung === 'decimal' && ['iPad quer', 'iPhone hoch'].includes(ansicht)) await decimalAusprobieren(t, p, { nurCursor: !!gp }).catch(e => t.fehler('R-5.1', `APD-149/S-70 bis APD-149/S-74 decimal: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+      if (kennung === 'decimal' && ['iPad quer', 'iPhone hoch'].includes(ansicht)) await decimalAusprobieren(t, p, { nurCursor: !!gp && !gp.ersetzen, nurErsetzen: !!gp?.ersetzen }).catch(e => t.fehler('R-5.1', `APD-149/S-70 bis APD-149/S-74 decimal: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
       // seit 5.19.0 (APD-149/S-80): einmal, eigene Seiten mit fester Zeitzone
       if (kennung === 'dateformatter' && ansicht === 'iPad quer') await dateformatterPruefen(t, b, ansicht, url, ersetzt && (q => q.route(new RegExp(`/${V}/ui\\.js(\\?.*)?$`), r => r.fulfill({ body: ersetzt, contentType: 'text/javascript' }))))
         .catch(e => t.fehler('R-10.7', `APD-149/S-80 dateformatter: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
