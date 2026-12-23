@@ -13,7 +13,7 @@ Sitzungskette: 0066 war die letzte, die von selbst starten konnte (Tiefe 8 von 8
 | 5.20.0 / 3.77.0 | `vorbereitung-5.20.0` 9759e47, `vorbereitung-3.77.0` ee714c3, Import `vorbereitung-bus` 25d1a23 (1.5.0) | enthält 5.19.1 (519b02e), voller Lauf offen | P-149 |
 | 5.21.0 / 3.78.0 | `bau-0063-nacht` 5d6fedb / 4e53961 | enthält 5.19.1 (519b02e), voller Lauf offen | P-150 |
 | 5.22.0 / 3.79.0 und 5.23.0 / 3.80.0 | 1bb3d6a / 1b339c2 und 30e1a57 / 90c1527 (in `bau-0063-field`) | enthalten 5.19.1 (519b02e), voller Lauf offen; laut 0063 nur zusammen veröffentlichen | P-151, P-152 |
-| 5.24.0 / 3.81.0 | `bau-0063-field` f8f1ffc / c44b493 | enthält 5.19.1 (519b02e), voller Lauf offen; 0063 prüft nur, was 5.19.1 berührt | P-153 |
+| 5.24.0 / 3.81.0 | `bau-0063-field` c000d31 / ea48b6e | fertig gebaut, enthält 5.19.1; dazu die elf Regeltexte zu RLB-141 und der Fensterkopf iPhone quer (APD-194), laut 0063 vom Nutzer dort mit ‚Ja‘ freigegeben; betroffene Prüfungen laut 0063 in beiden Browsern grün, voller Lauf offen, Veröffentlichen nicht freigegeben | P-153 |
 
 Sitzungen: 0062 = session_01HyGMKQpwQuL3LdXsgfJQAD, 0063 = session_01HyGMKQENJHeSLzTQDFLeSR, 0061 = session_01HyGMKSAwU5JtvbqnxAZWZQ, 0065 = session_01HyGMKTUbduuaEnwA9CHk8t.
 
@@ -51,7 +51,7 @@ Sitzungen: 0062 = session_01HyGMKQpwQuL3LdXsgfJQAD, 0063 = session_01HyGMKQENJHe
 - Vor einer Fehlersuche nach dem Usertest zuerst App- und AppDesign-Version auf dem Gerät erfragen.
 - Das Repo ist öffentlich: Gerätefotos, Videos, private Reisen und Angaben zur Person nicht hochladen.
 
-- **Fensterkopf am iPhone quer (Fund 0063):** ‚Automatisch gespeichert um …‘ macht ihn 11,6 px höher und schiebt den Inhalt nach unten, gegen R-2.4, älter als 5.19.1. 0063 fragt den Nutzer, geplant für 5.24.0.
+- **Fensterkopf am iPhone quer (Fund 0063):** ‚Automatisch gespeichert um …‘ macht ihn 11,6 px höher und schiebt den Inhalt nach unten, gegen R-2.4, älter als 5.19.1. In 5.24.0 behoben (APD-194, laut 0063 freigegeben).
 - Hintergrundbefehle enden nach 2 h, ein voller Lauf dauert länger: danach `node tests/alle.mjs --gruen-uebernehmen` erneut starten, grüne Ergebnisse bleiben.
 - Jede Änderung in `fassung/X/` macht alle übernommenen grünen Ergebnisse ungültig (`baseSum` in `tests/lauf.mjs`). Prüfungen darum vor dem vollen Lauf fertigstellen.
 

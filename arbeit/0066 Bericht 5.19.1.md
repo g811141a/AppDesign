@@ -109,4 +109,4 @@ Bei P-148 lief dein iPhone unbemerkt noch mit der alten Version. Heute sagt die 
 
 - **Nächste Version:** 0 Punkte bereit. Fertig gebaut und noch nicht voll geprüft sind 5.20.0 / 3.77.0 (mit Bus und Import) bis 5.24.0 / 3.81.0. 5.20.0 ist nach deinem P-154 dran.
 - **Offen im Backlog:** AppDesign APD-136, APD-142, APD-147, APD-149 (Priorität 1), APD-139, APD-183 (2), APD-70 (3); Reiselogbuch RLB-134, RLB-135 (2), RLB-6 (3).
-- **Bei 0063 warten auf dich:** der Fensterkopf am iPhone quer und elf Regeltexte, beides für 5.24.0.
+- **Schon entschieden bei 0063:** Fensterkopf am iPhone quer und elf Regeltexte, beides ist in 5.24.0 eingebaut.
