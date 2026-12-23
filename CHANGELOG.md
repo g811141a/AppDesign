@@ -42,8 +42,8 @@ Sitzung 0061, gebaut in 0062. Usertest: P-154 im Reiselogbuch.
   Ein Punkt oder Komma trennt Tausender nur noch vor lauter Dreiergruppen.
 - **Neu (Nutzer 23.12.2026, Sitzung AppDesign 0065, im Fenster: ‚Ja, ersetzen‘):** Passt ein eingefügter Betrag nicht zu dem, was im Feld steht, ersetzt er ihn ganz. Aus 1.250,00 wird mit ‚12.50‘ jetzt 12,50,
   vorher blieb 1.250,00 ohne Hinweis stehen. Text, der kein Betrag ist, ändert weiter nichts, und Ziffern lassen sich weiter in der Mitte einfügen.
-- **Noch offen:** Am iPhone wird aus eingefügtem ‚12.50‘ auch in einem nie gefüllten Feld 1.250,00. In Chromium und WebKit der Prüfumgebung ergibt das 12,50, schon in 5.19.0. Ob ein
-  Satzzeichen mitkopiert war, ist nicht geklärt.
+- **Noch offen:** Am iPhone wird aus eingefügtem ‚12.50‘ auch in einem nie gefüllten Feld 1.250,00. In Chromium und WebKit der Prüfumgebung ergibt das 12,50, schon in 5.19.0. Kopiert war
+  nur 12.50 ohne Satzzeichen (Nutzer 23.12.2026, Sitzung AppDesign 0065). Die Ursache ist nicht bekannt.
 - **Durchgerutscht**, weil die Prüfung nur über die 77 eingefügt hat, die mit keinem der neuen Texte beginnt.
 - **Prüfung:** `bean-katalog` APD-149/S-102 mit festen Fällen und jeder Auswahl mal jedem Text gegen eine eigene Rechnung, Gegenprobe `katalog:auswahlVergessen`.
 - AD-Bean: `decimal`
