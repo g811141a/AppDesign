@@ -26,3 +26,9 @@ Nutzer 23.12.2026, Sitzung AppDesign 0061, im Chat, mit drei Videos vom iPad (pr
 
 Betroffene Regeln, Wortlaut nach dem Ja vorlegen (0 Nr. 29): R-6.6, R-6.1, R-1.10, Abschnitt 15.13, R-7.10 bzw. RLB-125/J-7 (gesperrt zeigt nur die Vorschau).
 Muster nachbauen: `renderContent` mit `const ax = true`; Bilder nur im Chat, nicht im Repo.
+
+## Festlegung des Nutzers (23.12.2026, Sitzung 0061, im Chat)
+
+> Die vorschau und das teilen als html und pdf soll unveränderte bleiben
+
+Damit bleiben Vorschau, HTML und PDF Tabellen (R-6.2). Rückfrage gestellt: Gilt das auch für die Ansicht gesperrter und gelöschter Reiselogbücher (heute die Vorschau, Punkt 3)? Ja zum Bau noch offen.
