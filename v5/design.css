@@ -489,7 +489,7 @@ html.ts-ax .pop .btns, html.ts-ax .pop .tiles { flex-direction: column; }
    senkt sich in 0,2 s (.highlight-fade setzt die AD-Bean highlight, seit 5.12.0). Ausgenommen die Auswahl-Kapsel (15.12): blass (35 %), ihr Anheben regelt R-3.5.
    Listen- und Tabellenzeile grau (--beruehrt), beim Loslassen in 0,15 s aus; gesperrte Schaltflächen zeigen nichts (ui.js).
    Lage und Ebene nur mit :where – eine Schaltfläche mit eigener Lage (absolute, fixed) oder Ebene behält sie */
-:where(button.highlighted, button.highlight-fade):not(:is(.side-row, .irow, .mi, .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button)) { position: relative; z-index: 3; }
+:where(:is(button.highlighted, button.highlight-fade):not(:is(.side-row, .irow, .mi, .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button))) { position: relative; z-index: 3; }
 button.highlighted:not(:is(.side-row, .irow, .mi, .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button)) { opacity: 1; transform: scale(var(--press-scale, 1.3));
   box-shadow: 0 6px 20px rgba(0,0,0,.22), 0 0 0 .5px rgba(0,0,0,.08); transition: transform .25s cubic-bezier(.2,.9,.3,1.25), box-shadow .2s; }
 button.highlighted:not(:is(.side-row, .irow, .mi, .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button, .primary, .danger)) { background: var(--heben); }
