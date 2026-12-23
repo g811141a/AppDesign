@@ -63,6 +63,10 @@ Ja zum Bau und zur Veröffentlichung, Prüflauf voll (Nutzer 22.12.2026, Sitzung
 - **Prüfungen:** APD-190/T-1 nach jedem Schritt der Grundregeln (`hig`), Gegenprobe `masse:infotext`.
 - AD-Bean: keine, weil nur ein Abstand im CSS der Menüs.
 
+**Designrichtlinie 13 – ‚Loslassen nicht gemeldet‘**
+
+- Neuer Punkt mit der Messung aus P-154/5 (behoben in 5.19.2; Wortlaut freigegeben, Nutzer 23.12.2026, Sitzung AppDesign 0067, im Fenster).
+
 **Zusammenarbeit allgemein 3.31.0 – ‚Fachlich direkt‘**
 
 - Neuer Punkt in Abschnitt 1: Rückfragen setzen IT-Fachwissen voraus und fragen nach dem Wert selbst (Wortlaut freigegeben, Nutzer 23.12.2026, Sitzung AppDesign 0065, im Fenster).
