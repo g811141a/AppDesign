@@ -7,7 +7,7 @@
 | 5.16.1 / 3.73.1 | – | veröffentlicht, P-145 bestanden |
 | 5.17.0 / 3.74.0 | `main` | veröffentlicht 22.12.2026 (d942d14, fe96b73), Pages ‚success‘. P-146 bestanden (Nutzer im Chat ‚P-146 ok‘) |
 | 5.18.0 / 3.75.0 | `main` | veröffentlicht 22.12.2026 (3734ff9, 34d070a), Pages ‚success‘. P-147: /0 bis /5 ok, /6 und /7 weichen ab (`arbeit/0061 P-147 Rueckmeldung.md`) |
-| 5.19.0 / 3.76.0 | `vorbereitung-5.19.0` (380b323), `vorbereitung-3.76.0` (018ed1d) | mit Behebungen zu P-147/6 und P-147/7. Voller Prüflauf ohne Veröffentlichen läuft bei 0061 in `/home/user/bau519` (`/home/user/vor-5.19.0.log`). Grün **und** Ja des Nutzers → dort im AppDesign-Ordner `los --app reiselogbuch --jobs 4`. `hig (Text 23)` WebKit kann wackeln (APD-192). Usertest P-148 |
+| 5.19.0 / 3.76.0 | `vorbereitung-5.19.0` (380b323), `vorbereitung-3.76.0` (018ed1d) | mit Behebungen zu P-147/6 und P-147/7. Voller Prüflauf ohne Veröffentlichen bei 0061 in `/home/user/bau519`: Chromium vollständig grün, in WebKit nach Neustart der Umgebung (02:14 UTC) nur die fehlenden 84 (`/home/user/vor-5.19.0-teil2.log`). Grün **und** Ja des Nutzers → dort im AppDesign-Ordner `los --app reiselogbuch --jobs 4`. `hig (Text 23)` WebKit kann wackeln (APD-192). Usertest P-148 |
 | 5.20.0 / 3.77.0 | `vorbereitung-5.20.0`, `vorbereitung-3.77.0`, Import `vorbereitung-bus` (25d1a23, 1.5.0) | ohne P-147 je Browser 103 von 103 grün. 0063 nimmt 5.19.0 und APD-192 hinein und startet den vollen Lauf neu. Usertest P-149. Import zusammen mit 3.77.0 auf main |
 | danach | `bau-0063-nacht` | 0063 baut über Nacht APD-184, 185, 187, 188, 191 und Muster für APD-186 (Ja des Nutzers in 0063: ‚alle fünf bauen, nichts veröffentlichen‘). Regeltexte nur als Entwurf |
 
