@@ -66,10 +66,12 @@ Ja zum Bau und zur Veröffentlichung, Prüflauf voll (Nutzer 22.12.2026, Sitzung
 **Designrichtlinie 13 – ‚Loslassen nicht gemeldet‘**
 
 - Neuer Punkt mit der Messung aus P-154/5 (behoben in 5.19.2; Wortlaut freigegeben, Nutzer 23.12.2026, Sitzung AppDesign 0067, im Fenster).
+- AD-Bean: keine, weil nur ein Text der Richtlinie dazukommt.
 
 **Zusammenarbeit allgemein 3.31.0 – ‚Fachlich direkt‘**
 
 - Neuer Punkt in Abschnitt 1: Rückfragen setzen IT-Fachwissen voraus und fragen nach dem Wert selbst (Wortlaut freigegeben, Nutzer 23.12.2026, Sitzung AppDesign 0065, im Fenster).
+- AD-Bean: keine, weil nur ein Text der Zusammenarbeit dazukommt.
 
 ## 5.19.2 – 23.12.2026
 
