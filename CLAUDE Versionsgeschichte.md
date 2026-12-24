@@ -5,6 +5,7 @@ Jede neue Version bekommt hier eine Zeile.
 
 | Version | Datum | Inhalt |
 |---|---|---|
+| 2.21.0 | 24.12.2026 | APD-149: ‚Zuerst lesen‘ nennt Zentralkern-Architektur und Umsetzungsplan (Wortlaut freigegeben 24.12.2026, Sitzung AppDesign 0063, im Chat – `arbeit/umbau/Umsetzungsplan.md` 8) |
 | 2.20.0 | 22.12.2026 | APD-147: Prüfstufe Werkzeug – ‚Stufe Text, Werkzeug oder voll‘, `los --stufe werkzeug` (AppDesign 5.17.0; Wortlaut freigegeben 22.12.2026, Sitzung AppDesign 0061, im Fenster – `arbeit/APD-147 0059 Entscheidungsvorlage.md`) |
 | 2.19.0 | 21.12.2026 | APD-181: `offline.mjs` prüft eine Ansicht nach dem Absturz des WebKit-Netzprozesses bis zu zweimal neu (AppDesign 5.16.0; Wortlaut freigegeben 21.12.2026, Sitzung AppDesign 0055, im Fenster – `arbeit/0055 Bau-Frage 5.16.0 mit V1.md`) |
 | 2.18.0 | 10.12.2026 | APD-147 A (Wortlaut APD-147/W-2): voller Lauf rund 130 min mit dem Standard `--jobs` = Kerne − 1 statt ~75 min; höchstens Kerne − 1 Browser gleichzeitig (Wortlaut freigegeben 10.12.2026, Sitzung AppDesign 0034, im Fenster – `arbeit/APD-147 0034 A Wortlaut.md`) |

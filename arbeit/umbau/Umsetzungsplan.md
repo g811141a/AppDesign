@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 0.1.0** · Stand 24.12.2026 · Entwurf zur Freigabe
+**Version 0.2.0** · Stand 24.12.2026 · Entwurf zur Freigabe
 
 ## 0. Wozu dieser Plan
 
@@ -9,6 +9,7 @@ Der Plan beschreibt den Weg von AppDesign 5.26.0 zum Zielbild, der Zentralkern-A
 | | |
 |---|---|
 | **Stand** | Tabelle in 1, nach jedem Schritt nachgetragen |
+| **Wo** | als PDF im Bean-Katalog unter ‚Grundlagen‘, immer in der letzten Version |
 | **Bestandsliste** | `arbeit/umbau/Bestand.md`, geprüft mit `node werkzeug/bestand.mjs --check` |
 | **Reiselogbuch** | ruht nach 3.83.0 und bleibt auf AppDesign 5.26.0, bis es in Etappe 4 umgestellt wird (Nutzer 24.12.2026) |
 | **Ausnahme** | Ein Fehler, der Daten verlieren oder verfälschen kann, wird auch im Reiselogbuch sofort behoben |
@@ -85,7 +86,7 @@ flowchart TB
 | 0.1 Vollständiger Abgleich der Regeln mit dem Konzept | Konzept 0.5.0 liegt vor | erledigt 24.12.2026 |
 | 0.2 Bestandsliste und Werkzeug | `--check` ist grün, Gegenproben sind rot | erledigt 24.12.2026 |
 | 0.3 Reiselogbuch 3.83.0 veröffentlicht und getestet | Usertest P-158 ist ok | läuft |
-| 0.4 Freigaben | Konzept 1.0.0, dieser Plan und die Ausnahme (8) | offen |
+| 0.4 Freigaben | Konzept 1.0.0, dieser Plan (8) | offen; Ausnahme und Hinweise freigegeben 24.12.2026 |
 
 ### Etappe 1: Ordnen
 
@@ -112,7 +113,7 @@ flowchart TB
 | Schritt | Was geschieht | Fertig, wenn |
 |---|---|---|
 | 3.1 Stile | zwei Formen, zwei Farbkombinationen | die Vorgabe sieht aus wie vorher, jeder Stil besteht seine Prüfung |
-| 3.2 Sprachen | alle Texte der Beans auf Deutsch und Englisch | kein Text im Code, nichts abgeschnitten |
+| 3.2 Sprachen | alle Texte der Beans auf Deutsch und Englisch, gemeinsame Aktionen mit festem Wort | kein Text im Code, nichts abgeschnitten, Gleiches heißt überall gleich |
 | 3.3 Werkzeuge | App anlegen, Paket bauen, Fassung heben, Prüfauswahl | eine leere App entsteht mit einem Befehl und ist grün |
 | 3.4 Mehrere Apps nebeneinander | eigene Namen, eigene Datenbank, eigene Offline-Dateien (APD-202) | zwei Apps stören einander in der Prüfung nicht |
 | 3.5 Packliste | erste App nach dem Zielbild | alle Punkte aus Zentralkern-Architektur 8.1 erfüllt |
@@ -177,17 +178,17 @@ Die meisten Regeln beschreiben Verhalten und ziehen unverändert zu ihrer Bean. 
 
 **2. Diesen Plan,** auch die Packliste als erste neue App.
 
-**3. Eine Ausnahme für den Umbau.** Heute braucht jede Version dein Ja und einen Usertest. Vorschlag für `README - Zusammenarbeit allgemein.md`, Abschnitt 0, bis zum Ende des Umbaus:
+**3. Eine Ausnahme für den Umbau** – freigegeben (Nutzer 24.12.2026) und eingesetzt in `README - Zusammenarbeit allgemein.md`, 0 Nr. 32, bis zum Ende des Umbaus:
 
 > **Umbau auf AppDesign 6** (`arbeit/umbau/Umsetzungsplan.md`): Abweichend von Nr. 21 und 22 gilt ein Ja je Etappe. Innerhalb einer freigegebenen Etappe baut und prüft Claude ohne weitere Rückfrage. Veröffentlicht wird nur mit eigenem Ja. Einen Usertest gibt es am Ende der Etappen 2, 3 und 4. Regeln ändert Claude weiter nur mit Ja zum Wortlaut (Nr. 29), gesammelt je Etappe. Kein Eintrag der Bestandsliste wird ohne Ja gestrichen.
 
-**4. Zwei Hinweise für jeden Chat,** ebenfalls für Abschnitt 0:
+**4. Zwei Hinweise für jeden Chat** – freigegeben (Nutzer 24.12.2026) und eingesetzt in 0 Nr. 33 und 34:
 
 > **Zentralkern-Architektur:** Wer am Framework oder an einer neuen App arbeitet, liest vorher Kapitel 1 und das Kapitel zur Aufgabe und hält sich daran. Was davon gebaut ist, steht im Umsetzungsplan. Neue Erkenntnisse trägt Claude in derselben Version nach. Grundsätze, Schichten und Entscheidungen ändert nur der Nutzer.
 >
 > **Bean-Katalog:** Er ist die zentrale Drehscheibe für alle AD-Beans. Mit jeder Änderung an einer Bean zieht Claude in derselben Version Katalogseite, CHANGELOG und Änderungslog nach. Eine Änderung an einer Bean probiert der Nutzer zuerst dort als Entwurf aus.
 
-Für `CLAUDE.md`, Abschnitt ‚Zuerst lesen‘:
+In `CLAUDE.md`, Abschnitt ‚Zuerst lesen‘:
 
 > 4. `README - Zentralkern-Architektur.md` und `arbeit/umbau/Umsetzungsplan.md` (AppDesign) – Kapitel 1 und das Kapitel zur Aufgabe, wenn am Framework oder an einer neuen App gearbeitet wird
 
@@ -205,4 +206,5 @@ Für `CLAUDE.md`, Abschnitt ‚Zuerst lesen‘:
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.2.0 | 24.12.2026 | Ausnahme und Hinweise freigegeben und eingesetzt (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat); Plan im Bean-Katalog verlinkt; Schritt 3.2 mit gemeinsamen Wörtern |
 | 0.1.0 | 24.12.2026 | Erste Fassung zur Freigabe (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚zuerst den Abgleich vollständig machen, dann den Umsetzungsplan‘) |

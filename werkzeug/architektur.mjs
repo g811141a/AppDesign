@@ -1,6 +1,8 @@
-// AppDesign · werkzeug/architektur.mjs – baut katalog/zentralkern-architektur.pdf aus ‚README - Zentralkern-Architektur.md‘ (dort 21.2): Titelseite, Inhaltsverzeichnis, Diagramme (Mermaid), Lesezeichen.
-//   node werkzeug/architektur.mjs --module <Ordner>   PDF und katalog/zentralkern-architektur.sha256 schreiben
-//   node werkzeug/architektur.mjs --check             Rückgabewert 1, wenn der Text seit dem letzten PDF geändert ist oder Version und Änderungsverlauf nicht zusammenpassen
+// AppDesign · werkzeug/architektur.mjs – baut die PDF-Dokumente des Bean-Katalogs (Zentralkern-Architektur 21.2): Titelseite, Inhaltsverzeichnis, Diagramme (Mermaid), Lesezeichen,
+// dazu katalog/catalog-documents.js mit Titel, Version, Stand und Prüfsumme je Dokument – daraus zeichnet der Katalog die Links unter ‚Grundlagen‘.
+//   node werkzeug/architektur.mjs --module <Ordner>   PDF jedes geänderten Dokuments und katalog/catalog-documents.js schreiben
+//   node werkzeug/architektur.mjs --check             Rückgabewert 1, wenn ein Text seit seinem PDF geändert ist oder Version und Änderungsverlauf nicht zusammenpassen
+//                                                     (läuft in doku-regeln, tests/doku.mjs checkKatalog; Gegenprobe DOCUMENTS_GEGENPROBE=1)
 // <Ordner>: außerhalb der Repos, darin npm install marked@18 mermaid@13 playwright@1.56.1 (nur zum Bauen, nichts davon wird ausgeliefert).
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
@@ -9,32 +11,39 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const AD = new URL('../', import.meta.url), argv = process.argv.slice(2);
-const src = readFileSync(new URL('README - Zentralkern-Architektur.md', AD), 'utf8'), sum = createHash('sha256').update(src).digest('hex');
-const pdf = new URL('katalog/zentralkern-architektur.pdf', AD), sumFile = new URL('katalog/zentralkern-architektur.sha256', AD);
-const [, version, date, state] = /^\*\*Version (\d+\.\d+\.\d+)\*\* · Stand (\d\d\.\d\d\.\d{4})(?: · (.+))?$/m.exec(src) || [];
+const DOCS = [
+  { id: 'architecture', title: 'Zentralkern-Architektur', source: 'README - Zentralkern-Architektur.md', href: 'zentralkern-architektur.pdf', cover: 'Zentralkern-<br>Architektur', name: 'Nucleus-Modell',
+    line: 'Wie das Framework aufgebaut ist, wie Apps darauf entstehen und wie es weitergebaut wird', short: /^(2|3|20|23|24|25)\./ },
+  { id: 'plan', title: 'Umsetzungsplan', source: 'arbeit/umbau/Umsetzungsplan.md', href: 'umsetzungsplan.pdf', cover: 'Umsetzungsplan', name: 'AppDesign 6',
+    line: 'In vier Etappen zum Zielbild, ohne etwas zu verlieren', short: /^\d\./ },
+];
+const listFile = new URL('katalog/catalog-documents.js', AD), listText = existsSync(listFile) ? readFileSync(listFile, 'utf8') : '';
+const before = listText ? JSON.parse(listText.slice(listText.indexOf('['), listText.lastIndexOf(']') + 1)) : [];
 const errors = [];
-if (!version) errors.push('Zeile ‚**Version X.Y.Z** · Stand TT.MM.JJJJ‘ fehlt');
-const newest = /## Änderungsverlauf[\s\S]*?\n\| (\d+\.\d+\.\d+) \|/.exec(src)?.[1];
-if (newest !== version) errors.push(`Änderungsverlauf beginnt mit ${newest}, die Version ist ${version}`);
-if (argv.includes('--check')) {
-  if (!existsSync(pdf) || !existsSync(sumFile)) errors.push('katalog/zentralkern-architektur.pdf fehlt');
-  else if (readFileSync(sumFile, 'utf8').trim() !== sum) errors.push('das PDF passt nicht mehr zum Text – node werkzeug/architektur.mjs --module <Ordner>');
+for (const d of DOCS) {
+  d.src = readFileSync(new URL(d.source, AD), 'utf8') + (process.env.DOCUMENTS_GEGENPROBE ? '\n' : ''); d.sum = createHash('sha256').update(d.src).digest('hex');
+  [, d.version, d.date, d.state] = /^\*\*Version (\d+\.\d+\.\d+)\*\* · Stand (\d\d\.\d\d\.\d{4})(?: · (.+))?$/m.exec(d.src) || [];
+  if (!d.version) errors.push(`${d.title}: Zeile ‚**Version X.Y.Z** · Stand TT.MM.JJJJ‘ fehlt`);
+  const newest = /## Änderungsverlauf[\s\S]*?\n\| (\d+\.\d+\.\d+) \|/.exec(d.src)?.[1];
+  if (newest !== d.version) errors.push(`${d.title}: Änderungsverlauf beginnt mit ${newest}, die Version ist ${d.version}`);
+  d.current = before.find(b => b.id === d.id)?.sum === d.sum && existsSync(new URL(`katalog/${d.href}`, AD));
+  if (argv.includes('--check') && !d.current) errors.push(`${d.title}: das PDF im Bean-Katalog passt nicht mehr zum Text – node werkzeug/architektur.mjs --module <Ordner>`);
 }
-if (errors.length) { console.error(errors.map(e => `✗ Zentralkern-Architektur: ${e}`).join('\n')); process.exit(1); }
-if (argv.includes('--check')) { console.log(`✓ Zentralkern-Architektur ${version}: Text, Änderungsverlauf und PDF passen zusammen`); process.exit(0); }
+if (errors.length) { console.error(errors.map(e => `✗ Dokumente: ${e}`).join('\n')); process.exit(1); }
+if (argv.includes('--check')) { console.log(`✓ Dokumente: ${DOCS.map(d => `${d.title} ${d.version}`).join(', ')} – Text, Änderungsverlauf und PDF passen zusammen`); process.exit(0); }
 
 const dir = argv[argv.indexOf('--module') + 1];
-if (!argv.includes('--module') || !dir) { console.error('✗ Zentralkern-Architektur: --module <Ordner> fehlt (siehe Kopf dieser Datei)'); process.exit(1); }
+if (!argv.includes('--module') || !dir) { console.error('✗ Dokumente: --module <Ordner> fehlt (siehe Kopf dieser Datei)'); process.exit(1); }
 const req = createRequire(resolve(dir) + '/'), { marked } = req('marked'), { chromium } = req('playwright');
 
 const slug = t => t.toLowerCase().replace(/<[^>]+>/g, '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
-const toc = [];
+let toc = [], doc;
 marked.use({ renderer: {
   heading({ tokens, depth }) {
     const text = this.parser.parseInline(tokens), id = slug(text);
     if (depth === 1) return '';   // der Titel steht auf der Titelseite
     if (depth <= 3) toc.push({ depth, text, id });
-    const fresh = depth === 2 && !/^(2|3|20|23|24|25)\.|^Änderungsverlauf/.test(text);   // kurze Kapitel schließen an
+    const fresh = depth === 2 && !doc.short.test(text) && !/^Änderungsverlauf/.test(text);   // kurze Kapitel schließen an
     return `<h${depth} id="${id}"${fresh ? ' class="new"' : ''}>${text}</h${depth}>\n`;
   },
   code({ text, lang }) {
@@ -42,8 +51,6 @@ marked.use({ renderer: {
     return lang === 'mermaid' ? `<figure><pre class="mermaid">${safe}</pre></figure>\n` : `<pre class="code"><code>${safe}</code></pre>\n`;
   },
 } });
-// Bilder aus dem Repo (SVG) kommen als Zeichnung ins PDF
-const body = marked.parse(src.replace(/^\*\*Version .*$/m, '').replace(/^!\[[^\]]*\]\(([\w./-]+\.svg)\)$/gm, (m, f) => `<figure>${readFileSync(new URL(f, AD), 'utf8').trim().replace(/\n\s*/g, '')}</figure>`));
 const css = `
   @page { size: A4; margin: 20mm 17mm 18mm; } @page :first { margin: 0; }
   * { box-sizing: border-box; } html { -webkit-print-color-adjust: exact; }
@@ -62,12 +69,15 @@ const css = `
   th, td { border: .5pt solid #d1d1d6; padding: 1.3mm 1.8mm; vertical-align: top; } tr { break-inside: avoid; } thead { display: table-header-group; } td code { font-size: 7.8pt; } td:first-child strong, td:first-child code { white-space: nowrap; }
   blockquote { margin: 0 0 4mm; padding: 2mm 4mm; border-left: 2.5pt solid #0a84ff; background: #f2f7ff; } blockquote p { margin: 0; }
   figure { margin: 3mm 0 5mm; text-align: center; break-inside: avoid; } figure svg { max-width: 100% !important; max-height: 150mm; height: auto; }`;
-const html = `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Zentralkern-Architektur (Nucleus-Modell) ${version}</title><style>${css}</style></head><body>
-<section class="cover"><small>AppDesign</small><h1>Zentralkern-<br>Architektur</h1><p><b>Nucleus-Modell</b><br>Wie das Framework aufgebaut ist, wie Apps darauf entstehen und wie es weitergebaut wird</p><footer>Version ${version}<br>Stand ${date}${state ? `<br>${state}` : ''}</footer></section>
-<nav class="toc"><h2>Inhalt</h2><ol>${toc.map(t => `<li class="d${t.depth}"><a href="#${t.id}">${t.text}</a></li>`).join('')}</ol></nav><main>${body}</main></body></html>`;
-
 const browser = await chromium.launch();
 try {
+for (const d of DOCS.filter(x => !x.current)) {
+  doc = d; toc = [];
+  // Bilder aus dem Repo (SVG) kommen als Zeichnung ins PDF
+  const body = marked.parse(d.src.replace(/^\*\*Version .*$/m, '').replace(/^!\[[^\]]*\]\(([\w./-]+\.svg)\)$/gm, (m, f) => `<figure>${readFileSync(new URL(f, AD), 'utf8').trim().replace(/\n\s*/g, '')}</figure>`));
+  const html = `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${d.title} (${d.name}) ${d.version}</title><style>${css}</style></head><body>
+<section class="cover"><small>AppDesign</small><h1>${d.cover}</h1><p><b>${d.name}</b><br>${d.line}</p><footer>Version ${d.version}<br>Stand ${d.date}${d.state ? `<br>${d.state}` : ''}</footer></section>
+<nav class="toc"><h2>Inhalt</h2><ol>${toc.map(t => `<li class="d${t.depth}"><a href="#${t.id}">${t.text}</a></li>`).join('')}</ol></nav><main>${body}</main></body></html>`;
   const page = await browser.newPage(), failed = [];
   page.on('pageerror', e => failed.push(e.message));
   await page.setContent(html);
@@ -81,8 +91,10 @@ try {
   const open = await page.evaluate(() => [...document.querySelectorAll('pre.mermaid')].filter(p => !p.querySelector('svg') || p.querySelector('.error-icon')).length);
   if (open || failed.length) throw new Error(`${open} Diagramm(e) nicht gezeichnet ${failed.join(' · ')}`);
   const line = t => `<div style="width:100%;font:7.5pt Inter,sans-serif;color:#6e6e73;padding:0 17mm;display:flex;justify-content:space-between">${t}</div>`;
-  await page.pdf({ path: fileURLToPath(pdf), format: 'A4', printBackground: true, preferCSSPageSize: true, displayHeaderFooter: true, tagged: true, outline: true,
-    headerTemplate: line(`<span>Zentralkern-Architektur ${version}</span><span>Nucleus-Modell</span>`), footerTemplate: line(`<span>Stand ${date}</span><span>Seite <span class="pageNumber"></span> von <span class="totalPages"></span></span>`) });
-  writeFileSync(sumFile, sum + '\n');
-  console.log(`✓ katalog/zentralkern-architektur.pdf · Version ${version} · ${(src.match(/^```mermaid/gm) || []).length} Diagramme`);
-} catch (e) { console.error(`✗ Zentralkern-Architektur: ${e.message}`); process.exitCode = 1; } finally { await browser.close(); }
+  await page.pdf({ path: fileURLToPath(new URL(`katalog/${d.href}`, AD)), format: 'A4', printBackground: true, preferCSSPageSize: true, displayHeaderFooter: true, tagged: true, outline: true,
+    headerTemplate: line(`<span>${d.title} ${d.version}</span><span>${d.name}</span>`), footerTemplate: line(`<span>Stand ${d.date}</span><span>Seite <span class="pageNumber"></span> von <span class="totalPages"></span></span>`) });
+  await page.close();
+  console.log(`✓ katalog/${d.href} · Version ${d.version} · ${(d.src.match(/^```mermaid/gm) || []).length} Diagramme`);
+}
+  writeFileSync(listFile, `// Erzeugt von werkzeug/architektur.mjs, nicht von Hand ändern: die Dokumente unter ‚Grundlagen‘ im Bean-Katalog\nconst DOCUMENTS = ${JSON.stringify(DOCS.map(({ id, title, name, version, date, state = '', href, sum }) => ({ id, title, name, version, date, state, href, sum })), null, 1)};\n`);
+} catch (e) { console.error(`✗ Dokumente: ${e.message}`); process.exitCode = 1; } finally { await browser.close(); }

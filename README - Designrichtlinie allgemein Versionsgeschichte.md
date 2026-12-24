@@ -5,6 +5,7 @@ Regelnummern (R-01 bis R-52) stehen hier und in der Zuordnung des Katalogs (17).
 
 | Version | Datum | Art | Inhalt |
 |---|---|---|---|
+| 5.27.0 | 24.12.2026 | Neben | Keine Regeländerung – Konzept und Umsetzungsplan für AppDesign 6 im Bean-Katalog (APD-149). |
 | 5.26.0 | 24.12.2026 | Neben | APD-199, APD-200 (Bau freigegeben Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat): neue Zeilen `autosave`, `validation` und `sidebarlist` (APD-201) in der Liste der AD-Beans (15), `segmentedcontrol` mit `control`. Keine Regel inhaltlich geändert. |
 | 5.25.0 | 24.12.2026 | Neben | APD-80 (Wortlaut freigegeben 24.12.2026, Sitzung AppDesign 0073, im Chat – `arbeit/0073 Ergebnis APD-80 Kontrast dunkel.md`): Farbtabelle dunkel, `--menu-bg` neu, blauer Text heller, Abschnitt 16. APD-195, APD-196 (Wortlaut freigegeben Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat): R-10.10 neue Version anbieten, Abschnitt 11, R-3.10 Ausnahme für die Karte, R-9.1 zwei offene Fenster und unlesbarer Speicher; Liste der AD-Beans (15) mit `application` und `notice`. |
 | 5.24.0 | 23.12.2026 | Neben | RLB-141 ein Aufbau für alle Geräte und Formate (Reiselogbuch 3.81.0; Wortlaut freigegeben Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat – `arbeit/RLB-141 0063 Wortlaut.md`): R-6.6 Einträge immer als Kacheln; R-1.10, R-6.1, R-6.5, R-6.7, 3, 9, 15.13 und 15.24 angepasst. R-2.4: Prüfung APD-194/T-1, Regel unverändert. |

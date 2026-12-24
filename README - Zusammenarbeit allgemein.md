@@ -1,6 +1,6 @@
 # Zusammenarbeit allgemein
 
-**Version 3.31.0** · Stand 23.12.2026
+**Version 3.32.0** · Stand 24.12.2026
 
 Regeln für die Zusammenarbeit mit Claude bei allen Web-Apps für iPad und iPhone von g811141a. Die Datei liegt im Design-Repo **AppDesign**
 (g811141a/AppDesign); App-Eigenes steht in der `CLAUDE.md` des App-Repos. **Abschnitt 0 ist das Arbeitsmodell** (oben der Kasten ‚Immer‘ und ‚Jede
@@ -74,6 +74,16 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
 31. **Prioritäten:** 1. Qualitätssicherung · 2. Token sparen · 3. Geschwindigkeit. Jede Abwägung (Werkzeuge, Prüfläufe, Arbeitsweise) folgt dieser
     Reihenfolge: schneller nur, wenn es die Qualität nicht senkt und nicht mehr Token kostet. Vorschläge nennen die Wirkung auf alle drei. Prüfung:
     Selbstkontrolle.
+32. **Umbau auf AppDesign 6** (`arbeit/umbau/Umsetzungsplan.md`): Abweichend von Nr. 21 und 22 gilt ein Ja je Etappe. Innerhalb einer
+    freigegebenen Etappe baut und prüft Claude ohne weitere Rückfrage. Veröffentlicht wird nur mit eigenem Ja. Einen Usertest gibt es am
+    Ende der Etappen 2, 3 und 4. Regeln ändert Claude weiter nur mit Ja zum Wortlaut (Nr. 29), gesammelt je Etappe. Kein Eintrag der
+    Bestandsliste wird ohne Ja gestrichen. Prüfung: `werkzeug/bestand.mjs`; sonst Selbstkontrolle.
+33. **Zentralkern-Architektur:** Wer am Framework oder an einer neuen App arbeitet, liest vorher Kapitel 1 und das Kapitel zur Aufgabe und
+    hält sich daran. Was davon gebaut ist, steht im Umsetzungsplan. Neue Erkenntnisse trägt Claude in derselben Version nach. Grundsätze,
+    Schichten und Entscheidungen ändert nur der Nutzer. Prüfung: Selbstkontrolle.
+34. **Bean-Katalog:** Er ist die zentrale Drehscheibe für alle AD-Beans. Mit jeder Änderung an einer Bean zieht Claude in derselben Version
+    Katalogseite, CHANGELOG und Änderungslog nach. Eine Änderung an einer Bean probiert der Nutzer zuerst dort als Entwurf aus. Prüfung:
+    `werkzeug/bean-aenderungen.mjs`; sonst Selbstkontrolle.
 
 **A. Testen und Qualität**
 

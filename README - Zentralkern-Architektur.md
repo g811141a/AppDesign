@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.5.0** · Stand 24.12.2026 · Entwurf zur Freigabe
+**Version 0.6.0** · Stand 24.12.2026 · Entwurf zur Freigabe
 
 ## 0. Über dieses Dokument
 
@@ -12,7 +12,7 @@ Die Zentralkern-Architektur beschreibt, wie AppDesign als Framework aufgebaut is
 |---|---|
 | **Name** | **Zentralkern-Architektur (Nucleus-Modell)** – in Chats genügt einer der beiden Namen, z. B. ‚laut Zentralkern-Architektur 7.3‘ oder ‚ergänze das Nucleus-Modell‘ |
 | **Quelle** | `README - Zentralkern-Architektur.md` im Repo AppDesign |
-| **PDF** | `katalog/zentralkern-architektur.pdf`, im Bean-Katalog ganz oben unter ‚Grundlagen‘, darunter die Änderungen aller Beans |
+| **PDF** | im Bean-Katalog ganz oben unter ‚Grundlagen‘, immer in der letzten Version, daneben der Umsetzungsplan und die Änderungen aller Beans |
 | **Gilt für** | AppDesign und alle Apps, die darauf bauen |
 | **Freigabe** | Version 1.0.0 gibt der Nutzer frei |
 | **Nummern** | Kapitel und Abschnitte behalten ab 1.0.0 ihre Nummer. Neues kommt am Ende eines Kapitels dazu |
@@ -253,7 +253,7 @@ app.launch();
 | `appearance` | angebotene Formen und Farben, die erste ist die Vorgabe (8.4) | nein |
 | `list` | was in einer Zeile der Liste steht, Sortierung, Abschnitte | nein |
 | `detail` | Abschnitte des Inhalts | nein |
-| `commands` | Befehle, die AppDesign nicht mitbringt | nein |
+| `commands` | Befehle, die AppDesign nicht mitbringt. Tun sie etwas Übliches wie Löschen, nennen sie nur dessen Rolle (9.7) | nein |
 | `output` | Inhalt von Vorschau und PDF | nein |
 | `beans` | abweichende Einstellungen einzelner Beans | nein |
 
@@ -893,7 +893,7 @@ Kein sichtbarer Text steht im Code. Jede Sprache ist eine eigene Datei. AppDesig
 - **Der Schlüssel folgt der Beschreibung:** `trip.title` ist die Bezeichnung des Felds, `trip.title.required` die Meldung, wenn es leer ist, `trip.unpack` der Name des Befehls.
 - **Platzhalter** wie `{n}` füllt die App. Zahlen erscheinen in der Schreibweise der Sprache.
 - **Einzahl und Mehrzahl** stehen als `one` und `other` da.
-- **Texte der Beans** wie ‚Suchen‘ oder ‚Löschen‘ bringt AppDesign mit. Eine App kann sie überschreiben.
+- **Gemeinsame Texte** wie ‚Löschen‘ oder ‚Suchen‘ stehen nur in AppDesign. Eine App kann sie nicht ändern (9.7).
 - Alle Texte einer App stehen an einem Ort. Man kann sie in Ruhe durchlesen, und eine Textänderung berührt keinen Code.
 
 ### 9.3 Welche Sprache gilt
@@ -950,7 +950,8 @@ function checkTexts(tables) {
 }
 ```
 
-Dazu kommen drei Prüfungen:
+Dazu kommen vier Prüfungen:
+- Gleiches heißt überall gleich (9.7).
 - Jeder Schlüssel, den Beschreibung und Code benutzen, hat einen Text.
 - Im Code steht kein sichtbarer Text.
 - Im Bean-Katalog und an der Vorlage ist in keiner Sprache ein Text abgeschnitten, auch bei großer Schrift.
@@ -966,6 +967,72 @@ Apps laufen in der Prüfung vollständig auf Deutsch. Auf Englisch werden Start,
 3. Die Sprache in `languages` nennen.
 
 Sprachen, die von rechts nach links laufen, brauchen eine eigene Anordnung und sind nicht vorgesehen. Beans verwenden trotzdem ‚Anfang‘ und ‚Ende‘ statt ‚links‘ und ‚rechts‘, wo es nichts kostet.
+
+### 9.7 Gleiche Aktion, gleiches Wort
+
+Tun zwei Schaltflächen dasselbe, heißen sie gleich, in jeder App und in jeder Sprache. Dafür gibt es drei klar getrennte Orte:
+
+| Ort | Enthält | Gilt |
+|---|---|---|
+| **Gemeinsame Aktionen** in AppDesign | übliche Aktionen mit Bedeutung, Icon und Wort | in allen Apps, keine App kann sie ändern |
+| **Texte der Beans** in AppDesign | alles, was Beans selbst anzeigen, z. B. ‚Keine Treffer‘ | in allen Apps |
+| **Texte der App** | was es nur in dieser App gibt, z. B. ‚Reisetage‘ | nur in dieser App |
+
+**Jedes Wort hat genau eine Bedeutung:**
+
+| Deutsch | Englisch | Bedeutet immer |
+|---|---|---|
+| Löschen | Delete | Der Eintrag kommt nach ‚Zuletzt gelöscht‘ |
+| Endgültig löschen | Delete Permanently | Er ist danach weg |
+| Entfernen | Remove | Etwas verschwindet aus einer Auswahl, bleibt aber selbst bestehen |
+| Verwerfen | Discard | Ungesicherte Eingaben gehen verloren |
+| Zurücksetzen | Reset | Es gilt wieder die Vorgabe |
+| Abbrechen | Cancel | Nichts geschieht |
+
+**Die App nennt nur, was geschieht, nicht wie es heißt:** `role: 'delete'`. Wort und Icon kommen aus AppDesign. Aus dem Namen des Eintrags wird von selbst ‚Reiselogbuch löschen‘ oder ‚Packliste löschen‘.
+
+```js
+// Gemeinsame Aktionen: Bedeutung, Icon und Wort stehen einmal in AppDesign. Eine App nennt nur die Rolle
+const ACTIONS = {
+  delete:  { icon: 'trash',      de: 'Löschen',      en: 'Delete',  entry: { de: '{entry} löschen',   en: 'Delete {entry}' } },
+  remove:  { icon: 'minus',      de: 'Entfernen',    en: 'Remove',  entry: { de: '{entry} entfernen', en: 'Remove {entry}' } },
+  discard: { icon: 'trash',      de: 'Verwerfen',    en: 'Discard', entry: { de: '{entry} verwerfen', en: 'Discard {entry}' } },
+  reset:   { icon: 'rotate-ccw', de: 'Zurücksetzen', en: 'Reset',   entry: { de: '{entry} zurücksetzen', en: 'Reset {entry}' } },
+};
+// Beschriftung eines Befehls: mit Rolle immer das gemeinsame Wort, sonst der Text der App
+const commandLabel = (command, language, texts, entry) => !command.role ? texts[language][command.id]
+  : entry ? ACTIONS[command.role].entry[language].replace('{entry}', entry) : ACTIONS[command.role][language];
+```
+
+*Auszug.* Ändert sich ein gemeinsames Wort, ändert es sich an einer Stelle für alle Apps, sobald sie die neue Fassung übernehmen.
+
+**Das Werkzeug passt auf:** Benutzt eine App ein gemeinsames Wort oder dessen Icon ohne Rolle, wird die Prüfung rot, auch wenn es nur in einer Sprache auffällt.
+
+```js
+// Heißt Gleiches überall gleich? commands und texts einer App gegen die gemeinsamen Aktionen
+function checkWords({ app, commands, texts }) {
+  const errors = [];
+  for (const { id, icon, role } of commands) {
+    if (role && !ACTIONS[role]) errors.push(`${app}: Rolle ‚${role}‘ gibt es nicht`);
+    if (role && Object.values(texts).some(t => t[id])) errors.push(`${app}: ‚${id}‘ hat eine Rolle, das Wort kommt aus AppDesign`);
+    if (role) continue;
+    for (const [language, t] of Object.entries(texts)) for (const [name, action] of Object.entries(ACTIONS)) {
+      if (new RegExp(`(?<!\\p{L})${action[language]}(?!\\p{L})`, 'iu').test(t[id] ?? '')) errors.push(`${app}: ‚${t[id]}‘ ist die Aktion ‚${name}‘, Rolle angeben oder anderes Wort wählen`);
+    }
+    if (icon === 'trash') errors.push(`${app}: ‚${id}‘ zeigt den Papierkorb ohne Rolle`);
+  }
+  return errors;
+}
+```
+
+Eine App mit Rolle kann also kein falsches Wort zeigen. Ob eine Aktion die richtige Rolle hat, prüft der Usertest.
+
+### 9.8 Was für eine App gilt und was für alle
+
+- **Eigene Wörter stören sich nicht:** Die Texte jeder App sind getrennt. ‚Tag‘ darf im Reiselogbuch einen Reisetag meinen und in einer anderen App einen Arbeitstag.
+- **Braucht eine App ein eigenes Wort** für eine besondere Aktion, bekommt es einen eigenen Schlüssel und darf keinem gemeinsamen Wort gleichen, zum Beispiel ‚Alles auspacken‘.
+- **Brauchen zwei Apps dasselbe Wort** für dieselbe Aktion, wird es eine gemeinsame Aktion (Grundsatz 9).
+- **Die Sprache wählt man je App,** wie bei Apple. Bei ‚Automatisch‘ folgen alle Apps dem Gerät und sprechen damit dieselbe Sprache.
 
 ## 10. Schicht 4: die Anschlüsse
 
@@ -1277,7 +1344,7 @@ flowchart TB
 
 | Teil | Inhalt |
 |---|---|
-| Grundlagen | Zentralkern-Architektur als PDF, darunter **Änderungen** aller Beans |
+| Grundlagen | Zentralkern-Architektur und Umsetzungsplan als PDF, immer in der letzten Version, darunter **Änderungen** aller Beans |
 | Ausprobieren | die echte Bean mit Anleitung und Protokoll ihrer Ereignisse |
 | Einstellungen | Regler und Schalter je Einstellung, das Ergebnis sofort sichtbar |
 | Stil und Sprache umschalten | jede Bean in jeder Form, jeder Farbkombination und jeder Sprache |
@@ -1796,7 +1863,7 @@ flowchart TD
 | Neben | neues Kapitel, neue Entscheidung, neuer Ablauf |
 | Korrektur | klarer formuliert, Zahlen aktualisiert |
 
-**PDF erzeugen:** `node werkzeug/architektur.mjs --module <Ordner>` baut `katalog/zentralkern-architektur.pdf` aus dieser Datei, die Diagramme sind darin als Mermaid-Text enthalten. `node werkzeug/architektur.mjs --check` meldet, wenn das PDF nicht mehr zum Text passt.
+**PDF erzeugen:** `node werkzeug/architektur.mjs --module <Ordner>` baut die PDF im Bean-Katalog neu und trägt die Version in den Link ein. Wird ein Text geändert und das PDF nicht, wird die Prüfung rot. So zeigt der Katalog immer die letzte Version.
 
 ## 22. Entscheidungen
 
@@ -1819,6 +1886,7 @@ Alle am 24.12.2026 in der Sitzung AppDesign 0063, wenn nicht anders angegeben.
 | **Nucleus/E-21** | Kommerzanwendung: Oberfläche AppDesign, Server Spring Boot | offline nutzbar, eine Bedienung für alle Apps |
 | **Nucleus/E-22** | Der Agent schlägt erst vor und erledigt nur Freigegebenes selbst | Kontrolle bleibt beim Benutzer |
 | **Nucleus/E-23** | Deutsch und Englisch von Anfang an, Vorgabe ist die Sprache des Geräts, der Benutzer kann umstellen | Texte nachträglich zu trennen wäre teuer |
+| **Nucleus/E-28** | Gleiche Aktion heißt überall gleich: Übliche Aktionen stehen mit Bedeutung, Icon und Wort nur in AppDesign (9.7) | einheitliche Bedienung in allen Apps |
 | **Nucleus/E-25** | Ist am Gerät keine der angebotenen Sprachen eingestellt, gilt Deutsch | Vorgabe des Nutzers |
 
 ### 22.2 Mit der Freigabe von 1.0.0 beschlossen
@@ -1906,7 +1974,7 @@ Nucleus/E-6 (ein gemeinsames `ui.js` für alle Apps) ist verworfen. Nucleus/E-10
 |---|---|
 | Container, gleiche Namen, Bedarf, Prüfauswahl | alle Fälle richtig, ein Ring wird mit seinem Weg gemeldet |
 | Beispiel Packliste | läuft in beiden Sprachen, jeder Schlüssel hat einen Text |
-| Texte | ein fehlender Text und ein falscher Platzhalter werden rot |
+| Texte und Wörter | ein fehlender Text, ein falscher Platzhalter und ein gemeinsames Wort ohne Rolle werden rot |
 | Stile am Reiselogbuch | Wechsel in höchstens 0,1 Sekunden, Schaltflächen bleiben gleich hoch, beim Start blitzt kein falscher Stil auf |
 | Speicher | `localStorage` fasst 5,24 Millionen Zeichen für alle Apps einer Adresse zusammen; die Datenbank nahm einen einzelnen Eintrag mit 8 Millionen; nach einem Abbruch holt der nächste Start die Änderung nach |
 | Fehlerprotokoll | Fehler in Ereignissen und Promises werden festgehalten, ein Name in der Meldung steht nicht darin |
@@ -1916,6 +1984,7 @@ Nucleus/E-6 (ein gemeinsames `ui.js` für alle Apps) ist verworfen. Nucleus/E-10
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.6.0 | 24.12.2026 | Frage des Nutzers (24.12.2026, Sitzung AppDesign 0063): gleiche Aktion, gleiches Wort in allen Apps und Sprachen (9.7), was je App und was für alle gilt (9.8). Eine App kann gemeinsame Texte nicht mehr überschreiben (9.2). Konzept und Umsetzungsplan stehen im Bean-Katalog immer in der letzten Version |
 | 0.5.0 | 24.12.2026 | Vollständiger Abgleich mit Designrichtlinie, 89 Regeln, Safari-Erfahrungen und Zusammenarbeit (Nutzer 24.12.2026, Sitzung AppDesign 0063). Neu: Bedienungshilfen (8.8), Rahmen, Rollen und Tastatur (8.9), Offline und neue Version (16.4). Berichtigt: Zusammenführen ohne gemeinsamen Stand (11.3), Neuladen und Start (6.7), Anordnung nach Platz statt nach Gerät (8.6), Kennung der App im Stil-Code (8.4), Kontrast wie in der Regel (8.5). Ersatzsprache ist Deutsch statt Englisch (Nucleus/E-25) |
 | 0.4.0 | 24.12.2026 | Neu als Zielbild geschrieben (Nutzer 24.12.2026, Sitzung AppDesign 0063): ohne Ausgangslage und Umsetzung, die kommen in den Umsetzungsplan. Neu sind Texte und Sprachen (9), Betrieb (16), Kommerzanwendung (18) und Agent (19), dazu Einstellungen (5.6), Navigation (6.7), längere Vorgänge (6.8), Speichern und Abgleich (11.2, 11.3, 11.5), der Weg zur fertigen Bean (12.2), App anlegen und heben (14.6, 14.7), Bildvergleich, Grenzwerte und Safari (15.7 bis 15.9). Grundsätze sind durchgezählt statt mit G-n benannt. Kapitel neu nummeriert |
 | 0.3.0 | 24.12.2026 | Rückmeldung des Nutzers (24.12.2026, Sitzung AppDesign 0063): neues Kapitel 9 ‚Oberfläche und Usability‘ mit Zuständigkeiten, Seitenmustern und austauschbaren Stilen aus Basis, Form und Farben (Nucleus/E-15); Grundsätze G-14 und G-15; Schritt 7 ‚Stile‘; klargestellt, dass vorhandene Beans ihre Namen behalten (12.3). Kapitel ab 9 sind um eins verschoben |
