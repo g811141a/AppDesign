@@ -1,0 +1,1785 @@
+diff --git a/BACKLOG.md b/BACKLOG.md
+index 9732aa8..a5efff2 100644
+--- a/BACKLOG.md
++++ b/BACKLOG.md
+@@ -1,6 +1,6 @@
+ # Backlog – offene Themen
+ 
+-**Stand 23.12.2026** · Aktuelle Version: Reiselogbuch 3.76.2 · AppDesign 5.19.2
++**Stand 24.12.2026** · Aktuelle Version: Reiselogbuch 3.76.3 · AppDesign 5.19.3
+ 
+ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesign. Aufbau und Regeln wie in
+ `README - Zusammenarbeit allgemein.md` (AppDesign), 0 Nr. 24 und 2.4.
+@@ -18,6 +18,7 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
+ 
+ | Nr. | Prio | Thema | Status |
+ |---|---|---|---|
++| P-156 | 1 | **Usertest Reiselogbuch 3.76.3 / AppDesign 5.19.3** – P-156/0 ‚Version prüfen‘ (App 3.76.3, AppDesign 5.19.3) auf iPad und iPhone, P-156/1 ‚App sofort verlassen‘ (iPhone), P-156/2 ‚Eintragen und Löschen auf zwei Geräten‘ (iPhone, iPad), P-156/3 ‚Nur ansehen‘ (iPad); Schritte im CHANGELOG 3.76.3 | prüfen |
+ | P-155 | 1 | **Usertest Reiselogbuch 3.76.2 / AppDesign 5.19.2** – P-155/0 ‚Version prüfen‘ (App 3.76.2, AppDesign 5.19.2) auf iPad und iPhone, P-155/1 ‚ⓧ und Pfeil gleich nach dem Neustart‘ (iPad), P-155/2 ‚ⓧ und Pfeil nach längerer Benutzung‘ (iPad), P-155/3 ‚Länger drücken‘ (iPad), P-155/4 ‚Finger wegziehen‘ (iPad), P-155/5 ‚ⓧ der Suche‘ (iPad), P-155/6 ‚ⓧ und Pfeil am iPhone‘; Schritte im CHANGELOG 3.76.2 | prüfen |
+ | P-148 | 1 | **Usertest Reiselogbuch 3.76.0 / AppDesign 5.19.0** – P-148/0 ‚Version prüfen‘ (App 3.76.0, AppDesign 5.19.0) auf iPad und iPhone, P-148/1 ‚Punkt gilt als Komma‘ (iPhone), P-148/2 ‚Kilometer‘ (iPhone), P-148/3 ‚Datum einstellen‘ (iPad), P-148/4 ‚Leeren und Vorschlag antippen‘ (iPhone), P-148/5 ‚Smiley-Leiste‘ (iPhone), P-148/6 ‚Hinweis ‚gesperrt‘‘ (iPad), P-148/7 ‚Hinweis ‚gelöscht‘‘ (iPhone), P-148/8 ‚Sehr große Schrift‘ (iPhone), P-148/9 ‚Feld leeren beim ersten Tippen‘ (iPhone), P-148/10 ‚Gesperrtes Reiselogbuch drehen‘ (iPad), P-148/11 ‚Offenes Reiselogbuch drehen‘ (iPad); Schritte im CHANGELOG 3.76.0 | prüfen |
+ | P-147 | 1 | **Usertest Reiselogbuch 3.75.0 / AppDesign 5.18.0** – P-147/0 ‚Version prüfen‘ (App 3.75.0, AppDesign 5.18.0) auf iPad und iPhone, P-147/1 ‚Zurückwischen am iPhone‘, P-147/2 ‚Zurück vom linken Rand der Vorschau‘ (iPhone, AppDesign APD-155), P-147/3 ‚Seitenleiste bleibt gleich breit‘ (iPad, AppDesign APD-156), P-147/4 ‚Seitenleiste hereinholen‘ (iPad), P-147/5 ‚Drehen‘ (iPad), P-147/6 ‚Feld leeren und zurückholen‘ (iPhone), P-147/7 ‚Vorschau am iPad hoch‘; Schritte im CHANGELOG 3.75.0 | prüfen |
+@@ -42,6 +43,7 @@ Offene Themen des Reiselogbuchs; allgemeine Themen stehen im Backlog von AppDesi
+ 
+ | Nr. | Thema | Version | Datum |
+ |---|---|---|---|
++| RLB-126 (Datensicherheit) | **Eingaben gehen nicht mehr still verloren** (Fehlersuche 0069 und 0072, 24.12.2026): Speichern beim Verlassen der App, Ansehen ändert nichts, Abgleichen nach dem Löschen, unbekannte Felder, beschädigte Daten; Usertest P-156 | 3.76.3 | 24.12.2026 |
+ | P-154 | **Usertest Reiselogbuch 3.76.1 / AppDesign 5.19.1:** P-154/5 nicht ok (ⓧ und Pfeil am iPad), behoben in 3.76.2, Usertest P-155; die übrigen Testfälle ok (Nutzer 23.12.2026, Sitzung AppDesign 0066) | 3.76.2 | 23.12.2026 |
+ | P-146 | Geprüft: P-146/0 bis /4 in Ordnung (Rückmeldung 22.12.2026, Sitzung AppDesign 0061, im Chat: ‚P-146 ok‘) – damit auch AppDesign APD-149 Stufe 2 (`quicklook`) am Gerät bestätigt; das PDF kommt in Safari am iPad quer (P-146/2) | 3.74.0 | 22.12.2026 |
+ | P-145 | Geprüft: P-145/0 bis /5 in Ordnung (Rückmeldung 22.12.2026, Sitzung AppDesign 0061, im Chat: ‚Alles ok‘) – damit auch AppDesign APD-118 und APD-136 (Vorlage und Katalog) am Gerät bestätigt | 3.73.1 | 22.12.2026 |
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index bcfe0b6..e26f54e 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -13,6 +13,46 @@ Steigt eine Stufe, beginnen die Stufen dahinter wieder bei 0.
+ Die aktuelle Version steht in der App im Mehr-Menü (ellipsis) der Seitenleiste „Reiselogbücher“
+ (iPhone: im Mehr-Menü der Startliste).
+ 
++## 3.76.3 – 24.12.2026
++
++Reiselogbuch 3.76.3 · AppDesign 5.19.3 (Designrichtlinie allgemein 5.19.3) · Designrichtlinie Reiselogbuch 3.76.3 · Zusammenarbeit allgemein 3.30.0
++
++Korrektur gegen Datenverlust, gefunden in der Fehlersuche der Sitzungen AppDesign 0069 und 0072 (24.12.2026). Lokale Probe der Sitzung AppDesign 0063, **noch nicht freigegeben**:
++
++- **Beim Verlassen der App gespeichert (RLB-126):** Tag und Fazit werden sofort gespeichert, wenn die App in den Hintergrund geht, nicht erst nach 10 Sekunden. ‚Änderungen verwerfen‘ stellt weiter den Stand vom Öffnen her.
++- **Nur ansehen ändert nichts (RLB-126):** Einen Tag öffnen und schließen lässt ihn, wie er war, auch ‚Quartier wie Vortag‘ am ersten Tag und ältere Wettersymbole.
++- **Abgleichen (RLB-126, AppDesign APD-142):** ‚Zuletzt gelöscht‘ enthält auch, was das andere Gerät vor dem Löschen eingetragen hat. Ein neueres Quartier wird nicht mehr von ‚Quartier wie Vortag‘ verdeckt.
++  Ein geleerter Tag kommt nicht mehr zurück, wenn du später ein älteres Backup abgleichst.
++- **Neuere Versionen (RLB-126):** Reisemittel und Felder, die diese Version nicht kennt (‚🚌 Bus‘ kommt mit 3.77.0), bleiben beim Bearbeiten erhalten.
++- **Beschädigte Daten (RLB-126, AppDesign APD-142):** Heile Reiselogbücher bleiben sichtbar, der alte Stand wird beiseitegelegt. Ein Reiselogbuch ohne gültiges Datum macht die App nicht mehr leer.
++- **ⓧ und Häkchen (AppDesign APD-124, APD-167):** Das ⓧ der Suche wirkt auch bei sehr großer Schrift, und das Häkchen wirkt mit angeschlossener Tastatur beim ersten Tipp.
++- **Prüfungen:** `ablauf-fehlersuche` und `ablauf-abgleich-gewuerfelt` (neu), `ablauf-reisemittel-zeile`, `backup-regeln`, gegen 3.76.2 rot.
++- **Fassung 5.19.2 → 5.19.3:** `index.html`, `sw.js` und alle Prüfdateien laden `../AppDesign/fassung/5.19.3/`, `AD_NEEDED` = 5.19.3.
++
++Testfälle P-156 (Schritt für Schritt, Zusammenarbeit allgemein 3.30.0). Link der App: https://g811141a.github.io/ReiseLogBuch/ – bitte in der **App vom Home-Bildschirm**.
++Vorher auf beiden Geräten ein Backup erstellen. Getestet wird nur mit einem Reiselogbuch ‚Test‘ mit ein paar Tagen, das auf beiden Geräten gleich ist.
++
++**P-156/0 – Version prüfen**
++1. Auf iPhone und iPad die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und mit Netz neu öffnen; steht danach noch die alte Version da,
++   die App noch einmal ganz schließen und neu öffnen.
++2. In der Startliste (iPhone) bzw. Seitenleiste (iPad) ‚Reiselogbücher‘ oben auf ‚…‘ (Mehr) tippen.
++3. Erwartet auf beiden Geräten: unten grau ‚Reiselogbuch · Version 3.76.3 · erstellt am … · AppDesign 5.19.3‘ und kein Fenster ‚Neue Version wird geladen‘. Automatisch geprüft in `version-regeln`.
++
++**P-156/1 – App sofort verlassen**
++1. Am iPhone im Hochformat, hell, in ‚Test‘ einen Tag öffnen, bei ‚Verlauf‘ ‚Probe‘ schreiben und sofort, ohne Häkchen, zum Home-Bildschirm wischen.
++2. Die App im App-Umschalter wegschieben und neu öffnen.
++3. Erwartet: ‚Probe‘ steht im Tag. Automatisch geprüft in `ablauf-fehlersuche`.
++
++**P-156/2 – Eintragen und Löschen auf zwei Geräten**
++1. Am iPhone im Hochformat, hell, in ‚Test‘ bei einem Tag ‚Vom iPhone‘ in ‚Verlauf‘ schreiben und mit dem Häkchen schließen. Noch nicht abgleichen.
++2. Am iPad im Querformat, hell, ‚Test‘ löschen und ein Backup erstellen.
++3. Am iPhone dieses Backup laden und ‚Abgleichen‘ antippen, dann ‚Zuletzt gelöscht‘ öffnen, ‚Test‘ antippen und ‚Wiederherstellen‘.
++4. Erwartet: ‚Test‘ ist wieder da, mit ‚Vom iPhone‘ im Tag. Automatisch geprüft in `ablauf-fehlersuche` und `ablauf-abgleich-gewuerfelt`.
++
++**P-156/3 – Nur ansehen**
++1. Am iPad im Querformat, hell, in ‚Test‘ einen Tag öffnen, 15 Sekunden warten und mit dem Häkchen schließen.
++2. Erwartet: ‚Automatisch gespeichert‘ erscheint nicht, und der Tag sieht aus wie vorher. Automatisch geprüft in `ablauf-fehlersuche`.
++
+ ## 3.76.2 – 23.12.2026
+ 
+ Reiselogbuch 3.76.2 · AppDesign 5.19.2 (Designrichtlinie allgemein 5.19.2) · Designrichtlinie Reiselogbuch 3.76.2 · Zusammenarbeit allgemein 3.30.0
+diff --git a/PROMPT.md b/PROMPT.md
+index 690937f..403909a 100644
+--- a/PROMPT.md
++++ b/PROMPT.md
+@@ -1,6 +1,6 @@
+-# Reiselogbuch – Funktionsbeschreibung (Stand 23.12.2026, Version 3.76.2)
++# Reiselogbuch – Funktionsbeschreibung (Stand 24.12.2026, Version 3.76.3)
+ 
+-Reiselogbuch 3.76.2 · AppDesign 5.19.2 (Designrichtlinie allgemein 5.19.2) · Designrichtlinie Reiselogbuch 3.76.2 · Zusammenarbeit allgemein 3.30.0
++Reiselogbuch 3.76.3 · AppDesign 5.19.3 (Designrichtlinie allgemein 5.19.3) · Designrichtlinie Reiselogbuch 3.76.3 · Zusammenarbeit allgemein 3.30.0
+ 
+ Was das Reiselogbuch tut und wie es aussieht – **nur Reiselogbuch-Eigenes**. Es gelten die Designrichtlinie allgemein und ihr
+ Regelkatalog (AppDesign, Abschnitt 17); sie werden hier nur genannt, nie wiederholt. Was das Reiselogbuch bewusst anders macht,
+diff --git a/README - Designrichtlinie Reiselogbuch.md b/README - Designrichtlinie Reiselogbuch.md
+index 4fdcec0..f23ee08 100644
+--- a/README - Designrichtlinie Reiselogbuch.md	
++++ b/README - Designrichtlinie Reiselogbuch.md	
+@@ -1,8 +1,8 @@
+ # Designrichtlinie Reiselogbuch
+ 
+-**Version 3.76.2** · Stand 23.12.2026
++**Version 3.76.3** · Stand 24.12.2026
+ 
+-> **Es gilt die Designrichtlinie allgemein aus AppDesign (Version 5.19.2)** – die Komponenten kommen fertig aus der festen
++> **Es gilt die Designrichtlinie allgemein aus AppDesign (Version 5.19.3)** – die Komponenten kommen fertig aus der festen
+ > AppDesign-Fassung (`fassung/X.Y.Z/design.css` und `ui.js`). Hier stehen nur die **Abweichungen**: was das Reiselogbuch bewusst
+ > anders macht als dort, mit Grund und Datum der Entscheidung (Designrichtlinie allgemein 12). Alles andere Reiselogbuch-Eigene –
+ > Begriffe, Texte, Menüs, Leertexte, Ausgestaltung der Komponenten – steht in der Funktionsbeschreibung `PROMPT.md`.
+diff --git a/README.md b/README.md
+index b04e2c3..8169251 100644
+--- a/README.md
++++ b/README.md
+@@ -12,11 +12,11 @@ im Mehr-Menü der Seitenleiste).
+ 
+ | Teil | Version | Datei |
+ |---|---|---|
+-| Reiselogbuch | 3.76.2 | [CHANGELOG.md](https://github.com/g811141a/ReiseLogBuch/blob/main/CHANGELOG.md) |
+-| AppDesign | 5.19.2 | [CHANGELOG.md (AppDesign)](https://github.com/g811141a/AppDesign/blob/main/CHANGELOG.md) · Bausteine [fassung/5.19.2/ui.js](https://github.com/g811141a/AppDesign/blob/main/fassung/5.19.2/ui.js), [fassung/5.19.2/design.css](https://github.com/g811141a/AppDesign/blob/main/fassung/5.19.2/design.css) |
+-| Designrichtlinie allgemein | 5.19.2 | [README - Designrichtlinie allgemein.md](https://github.com/g811141a/AppDesign/blob/main/fassung/5.19.2/README%20-%20Designrichtlinie%20allgemein.md) |
+-| Designrichtlinie Reiselogbuch | 3.76.2 | [README - Designrichtlinie Reiselogbuch.md](https://github.com/g811141a/ReiseLogBuch/blob/main/README%20-%20Designrichtlinie%20Reiselogbuch.md) |
+-| Zusammenarbeit allgemein | 3.30.0 | [README - Zusammenarbeit allgemein.md](https://github.com/g811141a/AppDesign/blob/main/fassung/5.19.2/README%20-%20Zusammenarbeit%20allgemein.md) |
++| Reiselogbuch | 3.76.3 | [CHANGELOG.md](https://github.com/g811141a/ReiseLogBuch/blob/main/CHANGELOG.md) |
++| AppDesign | 5.19.3 | [CHANGELOG.md (AppDesign)](https://github.com/g811141a/AppDesign/blob/main/CHANGELOG.md) · Bausteine [fassung/5.19.3/ui.js](https://github.com/g811141a/AppDesign/blob/main/fassung/5.19.3/ui.js), [fassung/5.19.3/design.css](https://github.com/g811141a/AppDesign/blob/main/fassung/5.19.3/design.css) |
++| Designrichtlinie allgemein | 5.19.3 | [README - Designrichtlinie allgemein.md](https://github.com/g811141a/AppDesign/blob/main/fassung/5.19.3/README%20-%20Designrichtlinie%20allgemein.md) |
++| Designrichtlinie Reiselogbuch | 3.76.3 | [README - Designrichtlinie Reiselogbuch.md](https://github.com/g811141a/ReiseLogBuch/blob/main/README%20-%20Designrichtlinie%20Reiselogbuch.md) |
++| Zusammenarbeit allgemein | 3.30.0 | [README - Zusammenarbeit allgemein.md](https://github.com/g811141a/AppDesign/blob/main/fassung/5.19.3/README%20-%20Zusammenarbeit%20allgemein.md) |
+ 
+ ## Dateien
+ 
+diff --git a/index.html b/index.html
+index 813e3b8..c00c246 100644
+--- a/index.html
++++ b/index.html
+@@ -11,7 +11,7 @@
+ <link rel="manifest" href="manifest.json">
+ <link rel="apple-touch-icon" href="icon-180.png">
+ <title>Reiselogbuch</title>
+-<link rel="stylesheet" href="../AppDesign/fassung/5.19.2/design.css">
++<link rel="stylesheet" href="../AppDesign/fassung/5.19.3/design.css">
+ <style>
+   /* Reiselogbuch: nur, was zur App gehört – die gemeinsamen Bausteine kommen aus AppDesign (design.css) */
+   .meta { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 4px 0 6px; }
+@@ -123,18 +123,18 @@
+ <dialog id="dlg"></dialog>
+ <dialog id="msg"></dialog>
+ 
+-<script src="../AppDesign/fassung/5.19.2/ui.js"></script>
++<script src="../AppDesign/fassung/5.19.3/ui.js"></script>
+ <script>
+ 'use strict';
+ 
+ 
+ // Version und Erstellungszeitpunkt, werden bei jeder neuen Version angepasst.
+ // Versionsnummer Hauptversion.Nebenversion.Korrektur (siehe CHANGELOG.md).
+-const APP_VERSION = '3.76.2';
+-const APP_BUILT = '23.12.2026 um 18:57';
++const APP_VERSION = '3.76.3';
++const APP_BUILT = '24.12.2026 um 00:52';
+ // R-10.3: benötigte AppDesign-Fassung (seit 3.13.0 feste Fassung: Pfad ../AppDesign/fassung/<AD_NEEDED>/ oben und in sw.js). Ist eine andere geladen
+ // (z. B. GitHub Pages noch nicht fertig oder alter Zwischenspeicher), erscheint gleich beim Start ein Hinweis.
+-const AD_NEEDED = '5.19.2';
++const AD_NEEDED = '5.19.3';
+ // seit 3.62.0 (AppDesign APD-142/J-3): AD-Bean application ganz oben – prüft beim Start die Fassung, auch wenn danach im Skript ein Fehler kommt;
+ // liefert die Versionszeile im Mehr-Menü und startet die App (application.launch() unten)
+ const application = AD.createApplication({ name: 'Reiselogbuch', version: APP_VERSION, built: APP_BUILT, requires: AD_NEEDED });
+@@ -171,6 +171,7 @@ const PROGRAM_SUGGESTIONS = [
+   { label: 'Sonstiges …', text: '' },
+ ];
+ const AUTOSAVE_MS = 10000;
++const DAY_FIELDS = ['weather', 'program', 'comment', 'sameQuarter', 'quarter', 'place', 'noMap', 'food', 'price', 'km'];   // Felder eines Tages im Fenster ‚Tag‘
+ 
+ // Gemeinsame Bausteine (Icons, Menüs, Sprechblasen, Fenster, Darstellung …) kommen aus AppDesign (ui.js).
+ // Seit 3.72.0 (AppDesign 5.15.0, APD-149/J-13): das automatische Speichern eines Fensters endet in seinem Hörer dismiss (auch beim Ersetzen, reason
+@@ -211,8 +212,46 @@ function nurEmoji(k) {
+   return typeof k === 'string' && !/[<>&"']/.test(k) && /\p{Extended_Pictographic}/u.test(k)
+     && [...new Intl.Segmenter('de', { granularity: 'grapheme' }).segment(k)].length === 1;
+ }
++// Ein Reiselogbuch, auch eines in ‚Zuletzt gelöscht‘: Standardwerte, Unbrauchbares weg
++const isDate = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d));
++function normalizeTrip(t) {
++  if (!t.days || typeof t.days !== 'object' || Array.isArray(t.days)) t.days = {};
++  // Ohne brauchbares Datum brach der Aufbau der Liste ab, die App blieb nach jedem Start leer (Fund 0069/F-8): dann gilt der Zeitraum der erfassten Tage, sonst heute
++  if (!isDate(t.start) || !isDate(t.end)) {
++    const known = Object.keys(t.days).filter(isDate).sort();
++    if (!isDate(t.start)) t.start = known[0] || (isDate(t.end) ? t.end : todayISO());
++    if (!isDate(t.end)) t.end = known.at(-1) || t.start;
++    if (t.end < t.start) t.end = t.start;
++  }
++  const text = (o, keys) => { for (const k of keys) if (o[k] != null && typeof o[k] !== 'string') o[k] = String(o[k]); };
++  t.title ??= ''; t.participants ??= '';
++  text(t, ['title', 'participants', 'fazit']);
++  for (const e of Object.values(t.days)) if (e && typeof e === 'object') text(e, ['weather', 'program', 'comment', 'food', 'quarter', 'place']);
++  if (!Array.isArray(t.transport)) t.transport = [];
++  t.quarterList ??= false;
++  t.foodColumn ??= false;
++  t.moodColumn ??= true;
++  t.quarterColumn ??= true;
++  t.kmColumn ??= false;   // seit 3.41.0 (RLB-110): Spalte ‚Gegangene Kilometer‘, Voreinstellung aus
++  t.priceOn ??= false;    // seit 3.42.0 (RLB-111): Preis der Quartiere nur auf Wunsch, Voreinstellung aus
++  t.outputCounter ||= 0;
++  t.dayAt ||= {};
++  if (t.locked !== true) delete t.locked;   // seit 3.58.0 (RLB-125/T-9): nur true sperrt; alte Backups ohne Sperre gelten als nicht gesperrt
++  // Abgleich je Feld (Fund 0069/F-5, R-9.3): auf dem einen Gerät ‚Quartier wie Vortag‘, auf dem anderen danach ein Quartier eingetragen – beides stünde im Tag, und die ältere
++  // Angabe verdeckte das neuere Quartier. Das Neuere gilt, auf beiden Geräten gleich, weil die Zeitpunkte mitkommen.
++  for (const [iso, e] of Object.entries(t.days)) {
++    const at = t.dayAt[iso];
++    if (e?.sameQuarter && (e.quarter || e.place) && at && typeof at === 'object' && Math.max(at.quarter || 0, at.place || 0) > (at.sameQuarter || 0)) e.sameQuarter = false;
++  }
++  // seit 3.41.0: Preis des Quartiers (RLB-109, Euro, am ersten Tag des Aufenthalts) und gegangene Kilometer (RLB-110; seit 3.42.0,
++  // RLB-111, mit einer Nachkommastelle 0,1–99,9) – alte Backups haben beides nicht; Unbrauchbares fällt weg
++  for (const e of Object.values(t.days)) {
++    if (e && 'price' in e && !(Number.isFinite(e.price) && e.price >= 0)) delete e.price;
++    if (e && 'km' in e) { if (Number.isFinite(e.km) && e.km >= 0.05 && e.km < 99.95) e.km = Math.round(e.km * 10) / 10; else delete e.km; }
++  }
++}
+ function normalize(data) {
+-  data.trips ||= [];
++  data.trips = (Array.isArray(data.trips) ? data.trips : []).filter(t => t && typeof t === 'object');
+   data.moodUsage ||= {};
+   data.hiddenMoods ||= [];
+   data.foodUsage ||= {};
+@@ -232,25 +271,8 @@ function normalize(data) {
+   delete data.settings.theme;
+   if (!['auto', 'light', 'dark'].includes(data.settings.appearance)) data.settings.appearance = 'auto';
+   if (typeof data.settings.lastTrip !== 'string') delete data.settings.lastTrip;
+-  for (const t of data.trips) {
+-    t.days ||= {};
+-    t.transport ||= [];
+-    t.quarterList ??= false;
+-    t.foodColumn ??= false;
+-    t.moodColumn ??= true;
+-    t.quarterColumn ??= true;
+-    t.kmColumn ??= false;   // seit 3.41.0 (RLB-110): Spalte ‚Gegangene Kilometer‘, Voreinstellung aus
+-    t.priceOn ??= false;    // seit 3.42.0 (RLB-111): Preis der Quartiere nur auf Wunsch, Voreinstellung aus
+-    t.outputCounter ||= 0;
+-    t.dayAt ||= {};
+-    if (t.locked !== true) delete t.locked;   // seit 3.58.0 (RLB-125/T-9): nur true sperrt; alte Backups ohne Sperre gelten als nicht gesperrt
+-    // seit 3.41.0: Preis des Quartiers (RLB-109, Euro, am ersten Tag des Aufenthalts) und gegangene Kilometer (RLB-110; seit 3.42.0,
+-    // RLB-111, mit einer Nachkommastelle 0,1–99,9) – alte Backups haben beides nicht; Unbrauchbares fällt weg
+-    for (const e of Object.values(t.days)) {
+-      if (e && 'price' in e && !(Number.isFinite(e.price) && e.price >= 0)) delete e.price;
+-      if (e && 'km' in e) { if (Number.isFinite(e.km) && e.km >= 0.05 && e.km < 99.95) e.km = Math.round(e.km * 10) / 10; else delete e.km; }
+-    }
+-  }
++  data.trips.forEach(normalizeTrip);
++  data.recentlyDeleted.forEach(x => normalizeTrip(x.item));
+   return data;
+ }
+ 
+@@ -284,7 +306,14 @@ recentlyDeleted.on('restore', ({ id, origin }) => {
+ });
+ recentlyDeleted.on('purge', ({ id }) => afterDeletedChange(id));
+ let currentTripId = null;
++// Automatisches Speichern eines Erfassungsfensters: alle 10 s und sobald die App in den Hintergrund geht – dort hält iOS die Uhr an und kann die App beenden, was seit dem letzten
++// Speichern geschrieben war, wäre weg (Fund 0069/F-3, R-5.10). Ergebnis: Funktion zum Beenden.
+ let autosaveTimer = null;
++function startAutosave(persist) {
++  const timer = autosaveTimer = setInterval(persist, AUTOSAVE_MS), hidden = () => { if (document.visibilityState === 'hidden') persist(); };
++  document.addEventListener('visibilitychange', hidden); addEventListener('pagehide', persist);
++  return () => { clearInterval(timer); document.removeEventListener('visibilitychange', hidden); removeEventListener('pagehide', persist); };
++}
+ // Seit 3.64.0 (AppDesign 5.6.0, APD-142/J-7, R-2.3): Suche im Reiselogbuch und in allen – AD-Bean searchfield, zwei Exemplare. Suchzeile unter der
+ // Kopfzeile mit ‚3 von 57‘, ⓧ und ⌃ ⌄, rechts x ‚Suche beenden‘ (seit 3.41.0, AppDesign APD-91); gezeigt werden nur passende Tage, die Treffer sind gelb,
+ // der aktuelle hellorange. In der Startliste bzw. Seitenleiste ohne Pfeile (RLB-92, AppDesign APD-19) – die Liste rollt die App selbst (sideListAnchor).
+@@ -1265,7 +1294,8 @@ function openTripDialog(trip, { fromList = false, sourceItem = null, command = '
+     target.participants = d.querySelector('#fPeople').value.trim();
+     target.start = from.value;
+     target.end = until.value;
+-    target.transport = TRANSPORT.map(x => x.id).filter(id => transport.has(id));
++    // Reisemittel einer neueren Version, die diese hier nicht kennt, bleiben erhalten (0072: 3.76.2 löschte so ‚Bus‘)
++    target.transport = [...TRANSPORT.map(x => x.id).filter(id => transport.has(id)), ...t.transport.filter(id => !TRANSPORT.some(x => x.id === id))];
+     target.quarterList = d.querySelector('#fQuarterList').checked;
+     target.foodColumn = d.querySelector('#fFood').checked;
+     target.moodColumn = d.querySelector('#fMood').checked;
+@@ -1291,10 +1321,14 @@ function openDayDialog(trip, iso, handle = null) {
+   const original = trip.days[iso] ? { ...trip.days[iso] } : null;
+   const stamps = sync.stamps(trip);
+   const e = original || {};
+-  const weather = new Set(graphemes(e.weather));
++  // Wetter mit und ohne Darstellungszeichen (U+FE0F) ist dasselbe Symbol; eines, das die Leiste nicht kennt, bleibt erhalten (Fund 0069/F-4)
++  const plain = w => w.replace(/\uFE0F/g, '');
++  const weather = new Set(graphemes(e.weather).filter(w => w.trim()).map(w => WEATHER.find(x => plain(x) === plain(w)) || w));
+   const knownQuarters = [...new Set(days.map(d => quarterOf(trip, d).name).filter(Boolean))];
+   const prev = isFirst ? { name: '', place: '' } : quarterOf(trip, days[idx - 1]);
+   const same = Boolean(e.sameQuarter) && !isFirst;
++  // am ersten Tag gibt es keinen Vortag, die Angabe bleibt aber stehen, bis dort ein Quartier eingetragen wird: rückt der Beginn wieder nach vorn, gilt sie (Fund 0069/F-4)
++  const keepSame = Boolean(e.sameQuarter) && isFirst;
+   const c = cols(trip);
+   let stepNo = 2;
+   const nextNo = () => ++stepNo;
+@@ -1365,7 +1399,6 @@ function openDayDialog(trip, iso, handle = null) {
+   const fFood = d.querySelector('#fFoodText');
+   let lastComment = e.comment || '';
+   let lastFood = e.food || '';
+-  let lastSnapshot = JSON.stringify(original);
+ 
+   // Schritt 1: Wetter
+   d.querySelectorAll('#wx button').forEach(b => b.onclick = () => {
+@@ -1422,10 +1455,10 @@ function openDayDialog(trip, iso, handle = null) {
+   const collect = () => {
+     const useSame = Boolean(fSame?.checked);
+     const next = {
+-      weather: WEATHER.filter(w => weather.has(w)).join(''),
++      weather: [...WEATHER.filter(w => weather.has(w)), ...[...weather].filter(w => !WEATHER.includes(w))].join(''),
+       program: fProgram.value.trim(),
+       comment: fComment.value.trim(),
+-      sameQuarter: useSame,
++      sameQuarter: useSame || keepSame && !own.name.trim() && !own.place.trim(),
+       quarter: useSame ? '' : own.name.trim(),
+       place: useSame ? '' : own.place.trim(),
+       noMap: useSame ? false : ownNoMap,
+@@ -1437,9 +1470,15 @@ function openDayDialog(trip, iso, handle = null) {
+     const walked = km ? km.value : (e.km ?? null);
+     if (cost != null) next.price = cost;
+     if (walked != null) next.km = walked;
+-    return (next.weather || next.program || next.comment || next.sameQuarter || next.quarter || next.place || next.food || next.price != null || next.km) ? next : null;
++    // Felder einer neueren Version, die diese hier nicht kennt, bleiben erhalten (0072)
++    const extra = Object.entries(e).filter(([k, v]) => !DAY_FIELDS.includes(k) && v != null && v !== '' && v !== false);
++    Object.assign(next, Object.fromEntries(extra));
++    return (extra.length || next.weather || next.program || next.comment || next.sameQuarter || next.quarter || next.place || next.food || next.price != null || next.km) ? next : null;
+   };
+ 
++  // Gespeichert wird nur, was seit dem Öffnen geändert ist – verglichen mit der Maske, nicht mit dem gespeicherten Tag: der kann Felder weglassen (Fund 0069/F-4)
++  const initialDay = JSON.stringify(collect());
++  let lastSnapshot = initialDay;
+   const persist = () => {
+     const next = collect();
+     const snapshot = JSON.stringify(next);
+@@ -1462,8 +1501,7 @@ function openDayDialog(trip, iso, handle = null) {
+     restoreStamps(trip, stamps);
+   };
+ 
+-  autosaveTimer = setInterval(persist, AUTOSAVE_MS);
+-  const initialDay = JSON.stringify(collect());
++  const stopAutosave = startAutosave(persist);
+   dirty = () => JSON.stringify(collect()) !== initialDay;
+ 
+   d.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => {
+@@ -1472,7 +1510,7 @@ function openDayDialog(trip, iso, handle = null) {
+     openDayDialog(trip, days[idx + Number(b.dataset.nav)], h);
+   });
+   h.on('dismiss', e => {
+-    clearInterval(autosaveTimer);
++    stopAutosave();
+     if (e.reason === 'replaced') return;
+     if (e.returnValue === 'ok') persist(); else restore();
+     render();
+@@ -1518,9 +1556,9 @@ function openFazitDialog(trip) {
+     restoreStamps(trip, stamps);
+   };
+ 
+-  autosaveTimer = setInterval(persist, AUTOSAVE_MS);
++  const stopAutosave = startAutosave(persist);
+   h.on('dismiss', e => {
+-    clearInterval(autosaveTimer);
++    stopAutosave();
+     if (e.reason === 'replaced') return;
+     if (e.returnValue === 'ok') persist(); else restore();
+     render();
+diff --git a/sw.js b/sw.js
+index 4aff1f2..85f306b 100644
+--- a/sw.js
++++ b/sw.js
+@@ -1,5 +1,5 @@
+ // Offline-Speicher der App (R-1.5): der gemeinsame Teil kommt aus der festen Fassung – AD-Bean serviceworker (Designrichtlinie 11, 15).
+-const CACHE = 'reiselogbuch-3.76.2';
+-const AD_FASSUNG = '../AppDesign/fassung/5.19.2/';
++const CACHE = 'reiselogbuch-3.76.3';
++const AD_FASSUNG = '../AppDesign/fassung/5.19.3/';
+ importScripts(AD_FASSUNG + 'serviceworker.js');
+ AD.createServiceWorker({ cache: CACHE, fassung: AD_FASSUNG, files: ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-512.png'] });
+diff --git a/tests/README.md b/tests/README.md
+index 95b6f7b..45496c5 100644
+--- a/tests/README.md
++++ b/tests/README.md
+@@ -51,6 +51,8 @@ Die Spalte ‚prüft‘ nennt die Regel (R-… = Regelkatalog, Designrichtlinie
+ | `ablauf-blatt.mjs` | R-4.6, R-4.4, R-4.5 | Fenster (seit 3.30.0, RLB-99, als Blatt auf dem iPhone; seit 3.60.0 am iPhone wie am iPad in der Mitte, AppDesign APD-151/M-1 bis M-19, Gegenprobe M-18 mit PRUEF_GEGENPROBE=fenster:M-18): Erfassen, Einstellungen, Neues Reiselogbuch, Fazit und Vorschau – `checkSheet` iPhone hoch und quer, dunkel, ‚Bewegung reduzieren‘; iPad seit 3.36.0 (APD-72), seit 3.37.0 auch Breite und Lage nach der Eingabe (APD-72/D-21, iPad hoch mit ‚Neues Reiselogbuch‘); seit 3.47.0 (APD-85 Teil 3) ohne feste Pausen – `warteBis` wartet auf Menü, App, Seitenwechsel und Blatt |
+ | `ablauf-fenster-breite.mjs` | R-4.6 | Seit 3.37.0 (RLB-107, Rückmeldung P-76/4, AppDesign APD-83): dein Ablauf am iPad – laufende Reise mit langem Titel, plus, Reisetitel antippen, ‚Test‘ Buchstabe für Buchstabe; nach jedem Buchstaben Breite und Lage wie beim Öffnen (iPad quer und hoch, hell und dunkel); dieselbe Lücke in Einstellungen (Zeitraum überschneidet sich), Erfassen und Fazit; rot gegen 3.36.0 |
+ | `ablauf-suche-menue.mjs` | R-2.3, R-4.7, R-8.1 | Seit 3.41.0 (AppDesign APD-91, Testfall-Liste APD-91/S-1 bis S-18): ‚Suchen‘ zuerst im Mehr-Menü mit Strich darunter (Seitenleiste bzw. Startliste und Reiselogbuch), keine Lupe in der Kapsel, x ‚Suche beenden‘ (Filter und Markierung weg, ganz oben), Mehr-Schaltfläche bei offener Suche normal, ⌘F, Drehen mit offener Suche – iPad quer und hoch, iPhone hoch und quer |
++| `ablauf-fehlersuche.mjs` | R-5.10, R-9.2, R-9.3, R-4.4, R-5.6 | Seit 3.76.3 (RLB-126, AppDesign APD-142): Nachstellungen aus der Fehlersuche – Speichern beim Verlassen der App, Tag nur ansehen, Abgleich nach dem Löschen, Reiselogbuch ohne Datum, ⓧ bei großer Schrift |
++| `ablauf-abgleich-gewuerfelt.mjs` | R-9.3, R-7.10 | Seit 3.76.3 (RLB-126): zwei Geräte ändern, löschen, sperren und gleichen gewürfelt ab; am Ende sind beide gleich, jedes Feld mit dem neuesten Wert |
+ | `ablauf-preis-km.mjs` | R-1.2, R-5.1, R-5.6, R-6.2, PROMPT 3, 7, 9 | Seit 3.41.0 (RLB-108 bis RLB-110, AppDesign APD-92, APD-93): ‚Darstellung‘ im Mehr-Menü der Seitenleiste (APD-92/D-1 bis D-6), Preis beim Quartier mit Quartierliste, Statistik und Ausgabe (RLB-109/Q-1 bis APD-135/Q-9), Spalte ‚Gegangene Kilometer‘ mit schmalem Zahlenfeld (RLB-110/L-1 bis L-13) – iPad quer und hoch, iPhone hoch und quer, hell und dunkel · seit 3.76.1 (P-148) ein neuer Preis über dem alten (APD-149/S-102) und der Finger 130 ms auf ⓧ und Pfeil (APD-124/B-15, APD-124/B-16) |
+ | `ablauf-drehen-iphone.mjs` | R-8.1, R-4.6, R-4.5 | Seit 3.56.1 (AppDesign APD-129): iPhone vom Home-Bildschirm hoch → quer → hoch – Safari lässt die Seite um die Statusleiste verschoben (Safari-Modell `drehRest`, Messung `AppDesign/arbeit/APD-129/`); Startliste, Reiselogbuch gerollt, Blatt offen, zweimal gedreht, ohne Verschiebung, Tastatur offen (APD-129/M-1 bis M-6); gegen 3.56.0 rot (APD-129/M-9) |
+ | `ablauf-bedienung.mjs` | R-1.4, R-1.8, R-1.9, R-3.4, R-4.7, R-5.3 | Bedienungshilfen (seit 3.33.0, RLB-100, AppDesign APD-43 Teil 1): seit 3.48.1 Fokus nach dem Schließen zurück auf die Schaltfläche (AppDesign APD-112/F-1 bis F-12, `checkFokusZurueck`); mit ‚Kontrast erhöhen‘ und ‚Bewegung reduzieren‘ – Menü, Untermenü Darstellung, Fenster, ‚Automatisch gespeichert‘ (Grundregeln: Namen, Sperre, modal), Fokus und Tastatur (`checkFokus`), Textfelder ohne Fokus-Rahmen, Fehlermeldung hörbar mit Fokus beim Häkchen (`checkFieldErrors`), Ansagen der Suche, der Seitenleiste und offline/online (auch im Fenster), Farbtabelle, Ausgabe und Umschalten (`checkKontrast`), ‚Nach oben / Ans Ende‘ und Mikrofon (`checkRuhig`); iPad hoch Esc schließt die Seitenleiste (Fokus auf panel-left); iPhone Fokus nach Öffnen und Zurück, Blatt ohne Verkleinern; zugleich Ziel der Gegenprobe `bedienung` |
+diff --git a/tests/abgleich-regeln.mjs b/tests/abgleich-regeln.mjs
+index 60d4376..8044f4c 100644
+--- a/tests/abgleich-regeln.mjs
++++ b/tests/abgleich-regeln.mjs
+@@ -1,8 +1,8 @@
+ // Allgemeine Prüfung des Abgleichs (AppDesign/tests/abgleich.mjs, Regeln R-9.2 bis R-9.4) für das Reiselogbuch.
+ // Aufruf im Repo-Ordner: node tests/abgleich-regeln.mjs. Meldet Fehler mit Rückgabewert (seit 3.12.0, pruefe.mjs).
+ import * as pw from 'playwright';
+-import { pruefung } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { checkSync } from '../../AppDesign/fassung/5.19.2/tests/abgleich.mjs';
++import { pruefung } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { checkSync } from '../../AppDesign/fassung/5.19.3/tests/abgleich.mjs';
+ const t = pruefung('abgleich-regeln', pw, { out: new URL('out/', import.meta.url) });
+ const b = await t.browser();
+ const p = await t.seite(b, 'iPad quer');
+diff --git a/tests/ablauf-abgleich-faelle.mjs b/tests/ablauf-abgleich-faelle.mjs
+index da56d6d..f837ed3 100644
+--- a/tests/ablauf-abgleich-faelle.mjs
++++ b/tests/ablauf-abgleich-faelle.mjs
+@@ -4,7 +4,7 @@
+ // Seit 3.56.0: Fall 18 – RLB-121/M-15 teuerste und günstigste Quartiere nach dem Abgleich auf beiden Geräten gleich.
+ // Aufruf im Repo-Ordner: node tests/ablauf-abgleich-faelle.mjs
+ import * as pw from 'playwright';
+-import { pruefung } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
++import { pruefung } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
+ // Meldet Fehler mit Rückgabewert, Grundregeln nach den Schritten (seit 3.12.0, pruefe.mjs).
+ const t = pruefung('ablauf-abgleich-faelle', pw, { out: new URL('out/', import.meta.url) });
+ // Reine Datenprüfung über mergeWith (keine Bedienung) – deshalb ohne Grundregeln.
+diff --git a/tests/ablauf-abgleich-gewuerfelt.mjs b/tests/ablauf-abgleich-gewuerfelt.mjs
+new file mode 100644
+index 0000000..88325d7
+--- /dev/null
++++ b/tests/ablauf-abgleich-gewuerfelt.mjs
+@@ -0,0 +1,63 @@
++// Reiselogbuch-Test: ablauf-abgleich-gewuerfelt (Sitzung AppDesign 0069, R-9.3, R-7.10) – zwei Geräte ändern gewürfelt dieselben Reiselogbücher (Felder, Tage, löschen,
++// wiederherstellen, endgültig löschen, sperren) und laden zwischendurch das Backup des anderen (‚Abgleichen‘). Eine Buchführung merkt sich je Feld die neueste Eingabe. Nach dem
++// letzten Hin und Her müssen beide Geräte gleich sein, und jedes Feld hat seinen neuesten Wert, auch in ‚Zuletzt gelöscht‘. Fester Startwert, nur Daten, ohne Bedienung.
++// Aufruf im Repo-Ordner: node tests/ablauf-abgleich-gewuerfelt.mjs · einzeln: WUERFEL=<Startwert> · mehr: WUERFEL_ZAHL=<Zahl>
++import * as pw from 'playwright';
++import { pruefung } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++const t = pruefung('ablauf-abgleich-gewuerfelt', pw, { out: new URL('out/', import.meta.url) });
++const b = await t.browser(), p = await t.seite(b, 'iPad quer');
++await p.goto(new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href);
++const einzel = Number(process.env.WUERFEL) || 0;
++const funde = await p.evaluate(([von, zahl, laut]) => {
++  const echt = Date.now, funde = [];
++  const wuerfel = seed => { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; };
++  const voll = v => !(v === undefined || v === null || v === '' || v === false || (Array.isArray(v) && !v.length));
++  const kern = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => voll(v)).sort(([a], [b]) => a < b ? -1 : 1));
++  const inhalt = x => { const { days, dayAt, metaAt, changedAt, changedOn, outputCounter, ...k } = x; return { ...kern(k), days: Object.fromEntries(Object.entries(days || {}).map(([d, e]) => [d, kern(e)]).filter(([, e]) => Object.keys(e).length).sort(([a], [b]) => a < b ? -1 : 1)) }; };
++  const liste = l => l.sort(([a], [b]) => a < b ? -1 : 1);
++  const stand = d => JSON.stringify({ trips: liste(d.trips.map(x => [x.id, inhalt(x)])), weg: liste((d.recentlyDeleted || []).map(x => [x.id, inhalt(x.item)])), tot: liste(d.deleted.filter(x => !d.trips.some(y => y.id === x.id)).map(x => [x.id, !!x.purged])) });
++  for (let seed = von; seed < von + zahl; seed++) {
++    const r = wuerfel(seed), zahlBis = n => Math.floor(r() * n), aus = l => l[zahlBis(l.length)];
++    let uhr = echt() - 36e5, nr = 0;   // nah an jetzt, sonst wäre die Frist von ‚Zuletzt gelöscht‘ um
++    Date.now = () => uhr;
++    const log = [], neu = {};   // neu: Feld → neueste Eingabe
++    const geraet = name => { const g = { name, data: normalize({ trips: [] }), snap: null, papierkorb: null };
++      g.papierkorb = AD.createRecentlydeleted(document.createElement('div'), { data: () => g.data, list: 'trips' });
++      g.save = () => { g.snap = sync.stamp(g.data, g.snap, uhr, name); };
++      g.lade = d => { g.data = normalize(d); g.snap = sync.snapshot(g.data); g.save(); };
++      g.snap = sync.snapshot(g.data); return g; };
++    const A = geraet('iPad'), B = geraet('iPhone');
++    const anfang = { trips: ['x', 'y', 'z'].map((id, i) => ({ id, title: 'Reise ' + id, participants: 'Anna', start: `2026-0${i + 1}-01`, end: `2026-0${i + 1}-06`, transport: ['pkw'], days: { [`2026-0${i + 1}-01`]: { program: 'Anfang' } } })) };
++    A.lade(structuredClone(anfang)); B.lade(structuredClone(anfang));
++    const abgleich = (hier, dort) => { hier.lade(sync.merge(hier.data, normalize(structuredClone(dort.data))).data); log.push(`${hier.name} lädt ${dort.name}`); };
++    for (let n = 0; n < 25; n++) {
++      uhr += 1000 + zahlBis(60000);
++      const g = aus([A, B]), x = aus(g.data.trips), art = zahlBis(20);
++      if (art < 10 && x && !x.locked) {
++        const tag = `${x.start.slice(0, 8)}0${1 + zahlBis(6)}`, feld = aus(['weather', 'program', 'comment', 'food', 'title', 'fazit', 'kosten']), wert = r() < .2 ? '' : feld === 'kosten' ? ++nr : 'W' + ++nr;
++        // ein leeres Feld leeren ist keine Änderung (R-9.3)
++        if (!voll(wert) && !voll(['title', 'fazit', 'kosten'].includes(feld) ? x[feld] : x.days[tag]?.[feld])) continue;
++        if (['title', 'fazit', 'kosten'].includes(feld)) { x[feld] = feld === 'title' && !wert ? 'T' + ++nr : wert === '' && feld === 'kosten' ? null : wert; neu[`${x.id}/${feld}`] = x[feld]; }
++        else { const e = x.days[tag] || {}; e[feld] = wert; if (Object.values(e).some(voll)) x.days[tag] = e; else delete x.days[tag]; neu[`${x.id}/${tag}/${feld}`] = wert; }
++        g.save(); log.push(`${g.name} ${x.id} ${feld} ${tag} = ${wert}`);
++      } else if (art === 10 && x && !x.locked) { g.papierkorb.remove(x); g.save(); log.push(`${g.name} löscht ${x.id}`); }
++      else if (art === 11 || art === 12) { const w = aus(g.papierkorb.items); if (w) { g.papierkorb.restore(w.id); g.save(); log.push(`${g.name} holt ${w.id} zurück`); } }
++      else if (art === 13) { const w = aus(g.papierkorb.items); if (w) { g.papierkorb.purge(w.id); g.save(); for (const k of Object.keys(neu)) if (k.startsWith(w.id + '/')) delete neu[k];   // gewollt weg, samt dem, was nur hier stand
++        log.push(`${g.name} löscht ${w.id} endgültig`); } }
++      else if (art === 14 && x) { if (x.locked) delete x.locked; else x.locked = true; g.save(); log.push(`${g.name} Sperre ${x.id} ${!!x.locked}`); }
++      else if (art > 16) abgleich(...(r() < .5 ? [A, B] : [B, A]));
++    }
++    uhr += 5000; abgleich(A, B); uhr += 1000; abgleich(B, A); const eins = [stand(A.data), stand(B.data)];
++    uhr += 1000; abgleich(A, B); uhr += 1000; abgleich(B, A);
++    const melde = was => funde.push(`Startwert ${seed}: ${was}${laut ? '\n  ' + log.join('\n  ') : ''}`);
++    if (eins[0] !== eins[1]) melde(`nach einmal hin und her verschieden:\n   iPad   ${eins[0].slice(0, laut ? 4000 : 300)}\n   iPhone ${eins[1].slice(0, laut ? 4000 : 300)}`);
++    else if (stand(A.data) !== eins[0] || stand(B.data) !== eins[0]) melde('noch einmal abgeglichen ändert etwas');
++    for (const [k, v] of Object.entries(neu)) { const [id, a, f] = k.split('/'); const x = A.data.trips.find(y => y.id === id) || A.data.recentlyDeleted.find(y => y.id === id)?.item; if (!x) continue;   // endgültig gelöscht
++      const ist = f ? x?.days[a]?.[f] : x?.[a]; if ((voll(ist) ? ist : '') !== (voll(v) ? v : '')) melde(`${k}: ist ${JSON.stringify(ist)}, zuletzt eingegeben ${JSON.stringify(v)}`); }
++    if (funde.length > 5) break;
++  }
++  Date.now = echt; return funde;
++}, [einzel || 1, einzel ? 1 : Number(process.env.WUERFEL_ZAHL) || 2000, !!einzel]);
++t.ist('gewürfelter Abgleich: Reiselogbücher gibt es', await p.evaluate(() => typeof sync.merge), 'function');
++for (const f of funde) t.fehler('R-9.3', f);
++await t.ende(b);
+diff --git a/tests/ablauf-abgleich-ui.mjs b/tests/ablauf-abgleich-ui.mjs
+index a13f8b3..518ddbf 100644
+--- a/tests/ablauf-abgleich-ui.mjs
++++ b/tests/ablauf-abgleich-ui.mjs
+@@ -3,8 +3,8 @@
+ // Backup laden → Abgleichen, in beide Richtungen. Fälle 8, 9, 9a–9c der Tabelle (15.18).
+ // Aufruf im Repo-Ordner: node tests/ablauf-abgleich-ui.mjs
+ import * as pw from 'playwright';
+-import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
++import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
+ // Meldet Fehler mit Rückgabewert, Grundregeln nach den Schritten (seit 3.12.0, pruefe.mjs).
+ const t = pruefung('ablauf-abgleich-ui', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] }), out: new URL('out/', import.meta.url) });
+ const G = (p, name) => t.schritt(p, name, async () => {});   // Grundregeln im aktuellen Zustand
+diff --git a/tests/ablauf-abgleich.mjs b/tests/ablauf-abgleich.mjs
+index 8ea7ebe..ab38a16 100644
+--- a/tests/ablauf-abgleich.mjs
++++ b/tests/ablauf-abgleich.mjs
+@@ -3,9 +3,9 @@
+ // und einen Titel. Nach ‚Abgleichen‘ muss je Tag die neuere Fassung gelten, gelöschte verschwinden, neue dazukommen.
+ // Aufruf im Repo-Ordner: node tests/ablauf-abgleich.mjs
+ import * as pw from 'playwright';
+-import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { checkDateiname, checkPrint } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
++import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { checkDateiname, checkPrint } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+ // Meldet Fehler mit Rückgabewert, Grundregeln nach den Schritten (seit 3.12.0, pruefe.mjs).
+ const t = pruefung('ablauf-abgleich', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] }), out: new URL('out/', import.meta.url) });
+ const G = (p, name) => t.schritt(p, name, async () => {});   // Grundregeln im aktuellen Zustand
+diff --git a/tests/ablauf-abspielen.mjs b/tests/ablauf-abspielen.mjs
+index 3514472..a269999 100644
+--- a/tests/ablauf-abspielen.mjs
++++ b/tests/ablauf-abspielen.mjs
+@@ -5,12 +5,12 @@
+ // Aufruf im Repo-Ordner: node tests/ablauf-abspielen.mjs
+ import * as pw from 'playwright';
+ import { readFileSync, readdirSync } from 'node:fs';
+-import { pruefung } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { safariModell } from '../../AppDesign/fassung/5.19.2/tests/safari.mjs';
+-import { lies, ansicht, spieleAb, schritte } from '../../AppDesign/fassung/5.19.2/tests/abspielen.mjs';
+-import { sucheAuf, textGroesseSetzen } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
+-import { navFertig, ruhe } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
++import { pruefung } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { safariModell } from '../../AppDesign/fassung/5.19.3/tests/safari.mjs';
++import { lies, ansicht, spieleAb, schritte } from '../../AppDesign/fassung/5.19.3/tests/abspielen.mjs';
++import { sucheAuf, textGroesseSetzen } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
++import { navFertig, ruhe } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
+ // seit 3.57.6 (AppDesign APD-135/Z-14, W-54): Grundregeln nach jedem Schritt (hig) – vorher prüfte t.schritt hier keine
+ const t = pruefung('ablauf-abspielen', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
+ const APP = new URL('../index.html', import.meta.url).href, ORDNER = new URL('../../AppDesign/tests/messungen/', import.meta.url);
+diff --git a/tests/ablauf-backup-kachel.mjs b/tests/ablauf-backup-kachel.mjs
+index a819665..4dfc696 100644
+--- a/tests/ablauf-backup-kachel.mjs
++++ b/tests/ablauf-backup-kachel.mjs
+@@ -6,10 +6,10 @@
+ // Grundregeln nach jedem Schritt. Uhr gestellt (Playwright clock), Tageswechsel ohne Neuladen.
+ // Aufruf im Repo-Ordner: node tests/ablauf-backup-kachel.mjs
+ import * as pw from 'playwright';
+-import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { checkContextMenus } from '../../AppDesign/fassung/5.19.2/tests/kontextmenue.mjs';
+-import { sucheAuf } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
++import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { checkContextMenus } from '../../AppDesign/fassung/5.19.3/tests/kontextmenue.mjs';
++import { sucheAuf } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+ const t = pruefung('ablauf-backup-kachel', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
+ const APP = new URL('../index.html', import.meta.url).href;
+ const trips = Array.from({ length: 14 }, (_, i) => ({ id: 't' + i, title: 'Reise ' + (i + 1), participants: 'A', start: `${2026 - i}-06-01`, end: `${2026 - i}-06-10`, transport: ['pkw'], days: {} }));
+diff --git a/tests/ablauf-bausteine.mjs b/tests/ablauf-bausteine.mjs
+index 17a317a..e946d8c 100644
+--- a/tests/ablauf-bausteine.mjs
++++ b/tests/ablauf-bausteine.mjs
+@@ -17,9 +17,9 @@
+ // Grundregeln nach jedem Schritt. Gegenprobe: dieselben eingeschleusten Fehler wie --gegenprobe pruefseite müssen auch hier rot werden (CHANGELOG 3.57.7).
+ // Aufruf im Repo-Ordner: node tests/ablauf-bausteine.mjs
+ import * as pw from 'playwright';
+-import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { langDruecken, sucheAuf, checkTitelBlase, titelLang, checkTitelOben, checkSchichtOben, finger } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
++import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { langDruecken, sucheAuf, checkTitelBlase, titelLang, checkTitelOben, checkSchichtOben, finger } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+ const t = pruefung('ablauf-bausteine', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
+ const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
+ const iso = i => new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10);
+diff --git a/tests/ablauf-bedienung.mjs b/tests/ablauf-bedienung.mjs
+index 8cbddf9..5abee00 100644
+--- a/tests/ablauf-bedienung.mjs
++++ b/tests/ablauf-bedienung.mjs
+@@ -4,9 +4,9 @@
+ // Gegenprobe der Bedienungshilfen (node tests/alle.mjs --gegenprobe bedienung): je eingeschleustem Fehler wird genau seine Meldung rot.
+ // Aufruf im Repo-Ordner: node tests/ablauf-bedienung.mjs
+ import * as pw from 'playwright';
+-import { pruefung } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { checkFokus, checkFokusZurueck, checkKontrast, checkRuhig, checkFieldErrors, ansage, sucheAuf } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
++import { pruefung } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { checkFokus, checkFokusZurueck, checkKontrast, checkRuhig, checkFieldErrors, ansage, sucheAuf } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+ const t = pruefung('ablauf-bedienung', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] }), out: new URL('out/', import.meta.url) });
+ const days = {};
+ for (let i = 0; i < 30; i++) { const d = new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10); days[d] = { weather: '☀️', program: i === 20 ? 'Fahrt nach Sydney' : 'Programm ' + i, comment: '😉 ok', place: i % 3 ? 'Hafen' : 'Sydney' }; }
+diff --git a/tests/ablauf-beruehren.mjs b/tests/ablauf-beruehren.mjs
+index 70730e4..62eec46 100644
+--- a/tests/ablauf-beruehren.mjs
++++ b/tests/ablauf-beruehren.mjs
+@@ -22,9 +22,9 @@
+ // prüft sie der Bean-Katalog von AppDesign (AD-Bean highlight, APD-135/T-2 bis APD-135/T-4) mit Gegenprobe (APD-135/T-23, APD-135/T-24).
+ // Aufruf im Repo-Ordner: node tests/ablauf-beruehren.mjs
+ import * as pw from 'playwright';
+-import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { checkBeruehren, checkAnheben, wischKlick, langDruecken } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
++import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { checkBeruehren, checkAnheben, wischKlick, langDruecken } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+ const t = pruefung('ablauf-beruehren', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
+ const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
+ const iso = i => new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10);
+diff --git a/tests/ablauf-blatt.mjs b/tests/ablauf-blatt.mjs
+index 8486abd..a016200 100644
+--- a/tests/ablauf-blatt.mjs
++++ b/tests/ablauf-blatt.mjs
+@@ -14,9 +14,9 @@
+ // Drehen hin und zurück, Tastatur (Höhe nach dem Schließen, M-19). Gegenprobe APD-151/M-18: PRUEF_GEGENPROBE=fenster:M-18 – am iPhone wieder unten
+ // angesetzt, APD-151/M-1 bzw. M-10 rot (fensterGegenprobe).
+ import * as pw from 'playwright';
+-import { pruefung, warteBis, navFertig, ruhe } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { checkSheet, checkGleiten, gleitenGegenprobe, fensterGegenprobe } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
++import { pruefung, warteBis, navFertig, ruhe } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { checkSheet, checkGleiten, gleitenGegenprobe, fensterGegenprobe } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+ // Seit 3.55.0 (AppDesign APD-127, R-1.12; Testfall-Liste AppDesign arbeit/4.57.0 Testfall-Liste.md APD-127/B-1, B-6, B-8): iPhone hoch und iPad quer
+ // hell – öffnen mit der Feder (Antwortzeit 0,35 s), x ease-in-out 0,25 s (Blatt, Abdunkelung, Seite), nach dem Loslassen der Rest anteilig, Endlagen
+ // wie ohne Bewegung; ‚Bewegung reduzieren‘: nichts bewegt sich über 200 ms (checkGleiten). Gegenprobe APD-127/B-10: PRUEF_V=heute – APD-127/B-1 rot.
+diff --git a/tests/ablauf-drehen-iphone.mjs b/tests/ablauf-drehen-iphone.mjs
+index ce7ad2c..cca9832 100644
+--- a/tests/ablauf-drehen-iphone.mjs
++++ b/tests/ablauf-drehen-iphone.mjs
+@@ -18,10 +18,10 @@
+ // PRUEF_GEGENPROBE=fenster:APD-168/T-2 node tests/ablauf-drehen-iphone.mjs – das Fenster gleitet bei jeder Meldung wie bis 5.11.0, APD-168/T-2 rot.
+ // Aufruf im Repo-Ordner: node tests/ablauf-drehen-iphone.mjs
+ import * as pw from 'playwright';
+-import { pruefung, navFertig, rolle, rollRuht, warteBis, ruhe, rotateTo, ANIMATION_ACTIVE } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { safariModell, safariDrehenHoch, DREH_REST, RAND_NACH } from '../../AppDesign/fassung/5.19.2/tests/safari.mjs';
+-import { fensterGegenprobe } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
++import { pruefung, navFertig, rolle, rollRuht, warteBis, ruhe, rotateTo, ANIMATION_ACTIVE } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { safariModell, safariDrehenHoch, DREH_REST, RAND_NACH } from '../../AppDesign/fassung/5.19.3/tests/safari.mjs';
++import { fensterGegenprobe } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+ const t = pruefung('ablauf-drehen-iphone', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
+ const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
+ const iso = (y, m, d) => new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 10);
+diff --git a/tests/ablauf-drehen-luecke.mjs b/tests/ablauf-drehen-luecke.mjs
+index 8103953..9d5f713 100644
+--- a/tests/ablauf-drehen-luecke.mjs
++++ b/tests/ablauf-drehen-luecke.mjs
+@@ -5,8 +5,8 @@
+ // (Sitzung 0119). Fest nachgebildet: resize zurückhalten, Größe ändern, restoreTop wie der Zeitgeber aufrufen, resize nachliefern.
+ // Aufruf im Repo-Ordner: node tests/ablauf-drehen-luecke.mjs
+ import * as pw from 'playwright';
+-import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
++import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
+ const t = pruefung('ablauf-drehen-luecke', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a', '.ilist .ln.q a'] }), out: new URL('out/', import.meta.url) });
+ const tage = {}; for (let i = 0; i < 30; i++) tage[new Date(Date.UTC(2026, 7, 1 + i)).toISOString().slice(0, 10)] = { weather: '☀️', program: 'Programm ' + i, quarter: 'Hotel ' + (i >> 2), place: 'Cairns', km: i % 5 };
+ const trips = [{ id: 'a', title: 'Australien', participants: 'G & A', start: '2026-08-01', end: '2026-08-30', transport: ['flug'], foodColumn: true, moodColumn: true, quarterColumn: true, kmColumn: true, quarterList: true, days: tage }];
+diff --git a/tests/ablauf-einstellen.mjs b/tests/ablauf-einstellen.mjs
+index 0460aec..c3e1a2a 100644
+--- a/tests/ablauf-einstellen.mjs
++++ b/tests/ablauf-einstellen.mjs
+@@ -3,9 +3,9 @@
+ // das Fenster ebenso; ‚Neues Reiselogbuch‘ bleibt (Abweichung 4 der App-Richtlinie). RLB-113/E-1 bis RLB-113/E-6; RLB-113/E-7 (Gegenprobe) = gegen 3.43.0
+ // mit PRUEF_APP=../_alt.html. Aufruf im Repo-Ordner: node tests/ablauf-einstellen.mjs
+ import * as pw from 'playwright';
+-import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { langDruecken } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
++import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { langDruecken } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+ const t = pruefung('ablauf-einstellen', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
+ const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
+ const NAME = 'Reiselogbuch einstellen';
+diff --git a/tests/ablauf-fehlersuche.mjs b/tests/ablauf-fehlersuche.mjs
+new file mode 100644
+index 0000000..650f248
+--- /dev/null
++++ b/tests/ablauf-fehlersuche.mjs
+@@ -0,0 +1,206 @@
++// Reiselogbuch-Test: ablauf-fehlersuche (Sitzung AppDesign 0069) – Nachstellungen der bei der Fehlersuche in AppDesign 5.24.0 / Reiselogbuch 3.81.0 gefundenen Fehler.
++// 0069/F-1 Text geschrieben, dann Häkchen bzw. ‚keinen Google-Maps Link‘ mit Zeiger bei geschlossener Tastatur (iPad mit angeschlossener Tastatur): der erste Tipp wirkt.
++// 0069/F-2 ⓧ in einem langen Text, der Inhalt rückt nach: der Klick derselben Berührung löst nichts anderes aus (↺ der Smiley-Leiste, Häkchen), kurz und lang getippt.
++// 0069/F-3 App in den Hintergrund, bevor 10 s um sind: das Geschriebene ist gespeichert (Tag, Fazit); ‚Änderungen verwerfen‘ stellt danach den Stand beim Öffnen wieder her.
++// 0069/F-4 Tag öffnen, ohne etwas zu ändern: nichts wird gespeichert, keine Meldung – auch bei ‚Quartier wie Vortag‘ am ersten Tag (Beginn nach hinten gerückt) und bei Wetter in anderer Schreibweise.
++// 0069/F-5 Abgleich: drüben ‚Quartier wie Vortag‘, hier danach ein anderes Quartier – das neuere Quartier gilt, auf beiden Geräten.
++// 0069/F-6 Abgleich: drüben gelöscht, hier vorher geändert – in ‚Zuletzt gelöscht‘ steht der ganze Inhalt samt den Änderungen von hier.
++// 0069/F-7 Abgleich: hier geändert und gelöscht, drüben danach geändert – der Eintrag bleibt mit den Änderungen beider Geräte; hier entsperrt und gelöscht, drüben noch gesperrt: gelöscht.
++// Viele Reihenfolgen: ablauf-abgleich-gewuerfelt.
++// 0069/F-8 Backup mit einem Reiselogbuch ohne brauchbares Datum: nach dem Laden und nach einem Neustart sind alle Reiselogbücher da (vorher blieb die App bei jedem Start leer).
++// 0069/F-9 große Schrift (AX2): ⓧ im Textfeld und in beiden Suchen wirkt mit dem Finger, Rückgängig ebenso (seit 5.20.0 Skriptfehler beim Aufsetzen).
++// Aufruf im Repo-Ordner: node tests/ablauf-fehlersuche.mjs · nur ein Fund: PRUEF_FUND=F-1
++import * as pw from 'playwright';
++import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { textGroesseSetzen } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
++const t = pruefung('ablauf-fehlersuche', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] }), out: new URL('out/', import.meta.url) });
++const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href, KEY = 'reiselogbuch.v1';
++const nur = process.env.PRUEF_FUND, fund = async (nr, fn) => { if (!nur || nur === nr) await fn(); };
++const REISE = { id: 'a', title: 'Donau', participants: 'Anna', start: '2026-02-01', end: '2026-02-06', transport: ['pkw'], foodColumn: true, moodColumn: false, quarterColumn: false, kmColumn: false, days: {} };
++const b = await t.browser();
++const lade = async (ansicht, trips, { settings = {}, ...opts } = {}) => {
++  const p = await t.seite(b, ansicht, { theme: 'light', ...opts });
++  await p.goto(APP);
++  await p.evaluate(([k, d]) => { localStorage.clear(); localStorage.setItem(k, JSON.stringify(d)); }, [KEY, { settings: { lastBackup: Date.now(), ...settings }, trips }]);
++  await p.reload(); await p.waitForTimeout(400); await navFertig(p);
++  return p;
++};
++const ruhig = async p => { await navFertig(p); await warteBis(p, () => !document.getAnimations().some(a => a.playState === 'running'), { max: 3000 }); await p.waitForTimeout(80); };
++const daten = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
++const tag = async (p, d, id = 'a') => { await p.evaluate(([id, d]) => { showTrip(id); openDayDialog(db.trips.find(x => x.id === id), d); }, [id, d]); await ruhig(p); };
++
++await fund('F-1', async () => {
++  for (const [was, ziel] of [['Häkchen', '#dlgOk'], ['‚keinen Google-Maps Link‘', 'label:has(#noLink)']]) {
++    const p = await lade('iPad hoch', [REISE]);
++    // Safari nimmt dem Feld beim Klick auf eine Schaltfläche den Fokus (gemessen, safari.mjs APD-27 2); die Prüfumgebung lässt ihn dort
++    await p.evaluate(() => document.addEventListener('mousedown', e => { if (e.target.closest?.('button')) document.activeElement?.blur(); }, true));
++    await tag(p, '2026-02-02');
++    await p.click('#fFoodText'); await p.waitForTimeout(800);
++    await p.keyboard.insertText('Gasthof Post\nCafé am Markt\nEisdiele\nBrauhaus'); await ruhig(p);
++    const r = await p.locator(ziel).boundingBox();
++    await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await p.mouse.down(); await p.waitForTimeout(120); await p.mouse.up(); await ruhig(p);
++    if (ziel === '#dlgOk') t.ist(`0069/F-1 ${was} nach dem Schreiben: das Fenster schließt beim ersten Tipp`, await p.evaluate(() => AD.dlg.open), false, 'R-4.4');
++    else t.ist(`0069/F-1 ${was} nach dem Schreiben: der erste Tipp wirkt`, await p.inputValue('#fFoodText'), 'Gasthof Post\nCafé am Markt\nEisdiele\n⊘ Brauhaus', 'R-4.4');
++    if (await p.evaluate(() => AD.dlg.open)) t.ist('0069/F-1 danach steht das Fenster in der Mitte', await p.evaluate(() => { const r = AD.dlg.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2) < 3 || document.activeElement.matches('textarea'); }), true, 'R-4.6');
++    await t.schritt(p, was, async () => {});
++    await p.close();
++  }
++});
++await fund('F-2', async () => {
++  // Berührung mit echter Dauer: Zeiger-Ereignisse auf dem Ziel, danach die Maus-Ereignisse an derselben Stelle – dort, wo jetzt etwas liegt (so schickt sie der Browser)
++  const finger = (p, sel, ms) => p.evaluate(async ([s, ms]) => {
++    const k = document.querySelector(s), r = k.getBoundingClientRect(), o = { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, bubbles: true, cancelable: true, composed: true };
++    const z = { ...o, pointerId: 71, pointerType: 'touch', isPrimary: true };
++    k.dispatchEvent(new PointerEvent('pointerdown', { ...z, buttons: 1 })); await new Promise(f => setTimeout(f, ms)); k.dispatchEvent(new PointerEvent('pointerup', z));
++    const e = document.elementFromPoint(o.clientX, o.clientY); for (const typ of ['mousedown', 'mouseup', 'click']) e.dispatchEvent(new MouseEvent(typ, o));
++    return e === k || k.contains(e);
++  }, [sel, ms]);
++  const lang = Array.from({ length: 24 }, (_, i) => `Zeile ${i + 1} am Fluss entlang`).join('\n');
++  for (const [ansicht, ms] of [['iPhone hoch', 120], ['iPhone hoch', 420], ['iPhone quer', 120], ['iPad quer', 120]]) {
++    const p = await lade(ansicht, [{ ...REISE, fazit: lang }]);
++    await p.evaluate(() => { showTrip('a'); openFazitDialog(db.trips[0]); }); await ruhig(p);
++    await p.evaluate(() => { const c = document.querySelector('.dlg-body'); c.scrollTop = 0; document.querySelector('#fFazit').focus({ preventScroll: true }); }); await p.waitForTimeout(900);
++    // jede Lage des Inhalts, in der ⓧ zu sehen ist: ↺ bzw. eine andere Schaltfläche kommt danach irgendwo unter den Finger
++    let daneben = 0;
++    for (let y = 0; y <= 140; y += 14) {
++      await p.evaluate(([y, v]) => { const f = document.querySelector('#fFazit'); f.value = v; f.dispatchEvent(new Event('input', { bubbles: true })); f.focus({ preventScroll: true }); document.querySelector('.dlg-body').scrollTop = y; }, [y, lang]);
++      await p.waitForTimeout(80);
++      const da = await p.evaluate(() => { const x = document.querySelector('.ad-field-clear'), r = x?.getBoundingClientRect(); return !!r && x.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); });
++      if (!da) continue;
++      if (!await finger(p, '.ad-field-clear', ms)) daneben++;
++      await p.waitForTimeout(150);
++      const st = await p.evaluate(() => ({ text: document.querySelector('#fFazit')?.value, offen: AD.dlg.open, blase: document.querySelector('.pop')?.innerText || '' }));
++      if (!t.ist(`0069/F-2 ⓧ (${ms} ms, Inhalt um ${y} px gerollt): nur der Text ist weg`, st, { text: '', offen: true, blase: '' }, 'R-5.6')) break;
++      await p.waitForTimeout(750);
++    }
++    t.wahr(`0069/F-2 (${ms} ms): in keiner Lage lag danach etwas anderes unter dem Finger, die Prüfung sagt nichts aus`, daneben > 0 || ansicht === 'iPad quer');
++    await p.close();
++  }
++});
++await fund('F-3', async () => {
++  const hintergrund = p => p.evaluate(() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' }); Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
++  const p = await lade('iPhone hoch', [{ ...REISE, fazit: 'Schön', days: { '2026-02-02': { program: 'Alt' } } }]);
++  await tag(p, '2026-02-02');
++  await p.fill('#fProgram', 'Neu geschrieben'); await hintergrund(p);
++  t.ist('0069/F-3 Tag: gespeichert, sobald die App in den Hintergrund geht', (await daten(p)).trips[0].days['2026-02-02'].program, 'Neu geschrieben', 'R-5.10');
++  await p.click('#dlgX'); await ruhig(p); await p.locator('.pop button', { hasText: 'verwerfen' }).click(); await ruhig(p);
++  const d = (await daten(p)).trips[0];
++  t.ist('0069/F-3 Tag: ‚Änderungen verwerfen‘ stellt den Stand beim Öffnen wieder her', [d.days['2026-02-02'].program, d.dayAt?.['2026-02-02']], ['Alt', undefined], 'R-5.10');
++  await p.evaluate(() => openFazitDialog(db.trips[0])); await ruhig(p);
++  await p.fill('#fFazit', 'Sehr schön'); await hintergrund(p);
++  t.ist('0069/F-3 Fazit: gespeichert, sobald die App in den Hintergrund geht', (await daten(p)).trips[0].fazit, 'Sehr schön', 'R-5.10');
++  await p.click('#dlgOk'); await ruhig(p);
++  await p.evaluate(() => { db.trips[0].fazit = 'von anderswo'; }); await hintergrund(p);
++  t.ist('0069/F-3 nach dem Schließen speichert der alte Hörer nichts mehr', [(await daten(p)).trips[0].fazit, await p.evaluate(() => db.trips[0].fazit)], ['Sehr schön', 'von anderswo'], 'R-5.10');
++  await p.close();
++});
++
++await fund('F-4', async () => {
++  // Uhr der Prüfung: das automatische Speichern kommt nach 10 s
++  const tage = { '2026-02-01': { program: 'Anreise', quarter: 'Hotel Seeblick', place: 'Lindau' }, '2026-02-02': { program: 'Wandern', sameQuarter: true }, '2026-02-03': { program: 'Kurz' }, '2026-02-04': { weather: '\u{1F324}\uFE0F', program: 'Sonne' } };
++  const p = await lade('iPad quer', [{ ...REISE, start: '2026-02-02', quarterColumn: true, days: tage }]);
++  const vorher = await daten(p);
++  for (const [d, was] of [['2026-02-02', 'erster Tag mit ‚Quartier wie Vortag‘'], ['2026-02-03', 'Tag mit nur einem Feld (z. B. umgewandeltes Tagebuch)'], ['2026-02-04', 'Wetter mit Darstellungszeichen']]) {
++    await p.clock.install(); await tag(p, d); await p.clock.runFor(11000);
++    t.ist(`0069/F-4 ${was}: ohne Änderung keine Meldung ‚Automatisch gespeichert‘`, await p.evaluate(() => document.querySelector('#dlgSub').textContent), '', 'R-5.10');
++    await p.evaluate(() => document.querySelector('#dlgOk').click()); await p.clock.runFor(1500); await p.clock.resume(); await ruhig(p);
++    t.ist(`0069/F-4 ${was}: ohne Änderung bleibt der Tag, wie er war`, (await daten(p)).trips[0].days[d], vorher.trips[0].days[d], 'R-5.10');
++  }
++  // mit Änderung bleibt das, was die Maske nicht zeigt
++  await tag(p, '2026-02-02'); await p.fill('#fProgram', 'Wandern am See'); await p.click('#dlgOk'); await ruhig(p);
++  await p.evaluate(() => { const x = db.trips[0]; x.start = '2026-02-01'; save(); render(); });
++  t.ist('0069/F-4 Beginn wieder nach vorn: der Tag hat sein Quartier vom Vortag noch', await p.evaluate(() => [quarterOf(db.trips[0], '2026-02-02').name, db.trips[0].days['2026-02-02'].program]), ['Hotel Seeblick', 'Wandern am See'], 'R-5.10');
++  await tag(p, '2026-02-04');
++  t.ist('0069/F-4 Wetter mit Darstellungszeichen ist in der Maske gewählt', await p.evaluate(() => [...document.querySelectorAll('#wx [aria-pressed=true]')].map(b => b.dataset.w)), ['\u{1F324}'], 'R-5.10');
++  await p.fill('#fProgram', 'Sonne und Wind'); await p.click('#dlgOk'); await ruhig(p);
++  t.ist('0069/F-4 Wetter mit Darstellungszeichen bleibt nach einer Änderung', [...((await daten(p)).trips[0].days['2026-02-04'].weather || '')][0], '\u{1F324}', 'R-5.10');
++  await t.schritt(p, 'nach dem Schließen', async () => {});
++  await p.close();
++});
++
++// zwei Geräte über sync.merge, danach wie beim Laden (storage.replace) durch normalize
++await fund('F-5', async () => {
++  const p = await lade('iPad quer', []);
++  const r = await p.evaluate(() => {
++    const tag = (e, at) => ({ trips: [{ id: 'a', title: 'Donau', start: '2026-02-01', end: '2026-02-06', transport: ['pkw'], days: { '2026-02-01': { quarter: 'Hotel Seeblick' }, '2026-02-02': e }, dayAt: { '2026-02-02': at }, metaAt: {}, changedAt: Math.max(...Object.values(at)), changedOn: 'x' }] });
++    const eins = () => normalize(structuredClone(tag({ sameQuarter: true }, { quarter: 2000, sameQuarter: 2000 }))), zwei = () => normalize(structuredClone(tag({ quarter: 'Gasthof Post' }, { quarter: 3000 })));
++    const zeigt = d => { const x = normalize(structuredClone(d)).trips[0]; return quarterOf(x, '2026-02-02').name; };
++    const a = sync.merge(eins(), zwei()).data, b = sync.merge(zwei(), eins()).data;
++    const nochmal = sync.merge(normalize(structuredClone(a)), normalize(structuredClone(b))).data;
++    const frueher = sync.merge(normalize(structuredClone(tag({ sameQuarter: true }, { quarter: 4000, sameQuarter: 4000 }))), zwei()).data;
++    return [zeigt(a), zeigt(b), zeigt(nochmal), zeigt(frueher)];
++  });
++  t.ist('0069/F-5 das neuere Quartier gilt (hier, drüben, noch einmal abgeglichen; ‚wie Vortag‘ neuer: der Vortag)', r, ['Gasthof Post', 'Gasthof Post', 'Gasthof Post', 'Hotel Seeblick'], 'R-9.3');
++  await p.close();
++});
++
++await fund('F-6', async () => {
++  const p = await lade('iPad quer', []);
++  const r = await p.evaluate(() => {
++    const jetzt = Date.now(), alt = { id: 'a', title: 'Donau', start: '2026-02-01', end: '2026-02-06', transport: ['pkw'], days: { '2026-02-01': { program: 'Anreise' } }, dayAt: {}, metaAt: {}, changedAt: jetzt - 9000, changedOn: 'iPad' };
++    const hier = structuredClone(alt); hier.days['2026-02-02'] = { program: 'Nur hier geschrieben' }; hier.dayAt['2026-02-02'] = { program: jetzt - 5000 }; hier.changedAt = jetzt - 5000;
++    const iphone = () => normalize({ trips: [structuredClone(hier)] }), ipad = () => normalize({ trips: [], deleted: [{ id: 'a', at: jetzt - 1000, on: 'iPad' }], recentlyDeleted: [{ id: 'a', item: structuredClone(alt), at: jetzt - 1000, on: 'iPad' }] });
++    const inhalt = d => [d.trips.length, d.recentlyDeleted.length, Object.values(d.recentlyDeleted[0]?.item.days || {}).map(e => e.program).join()];
++    return [inhalt(sync.merge(iphone(), ipad()).data), inhalt(sync.merge(ipad(), iphone()).data)];
++  });
++  t.ist('0069/F-6 in ‚Zuletzt gelöscht‘ steht auch, was nur auf dem anderen Gerät geschrieben war (beide Richtungen)', r, [[0, 1, 'Anreise,Nur hier geschrieben'], [0, 1, 'Anreise,Nur hier geschrieben']], 'R-7.10');
++  await p.close();
++});
++await fund('F-7', async () => {
++  const p = await lade('iPad quer', []);
++  const r = await p.evaluate(() => {
++    const jetzt = Date.now(), eintrag = (days, dayAt, changedAt, mehr = {}) => ({ id: 'a', title: 'Donau', start: '2026-02-01', end: '2026-02-06', transport: ['pkw'], days, dayAt, metaAt: {}, changedAt, changedOn: 'x', ...mehr });
++    const geloescht = item => normalize({ trips: [], deleted: [{ id: 'a', at: jetzt - 3000, on: 'iPhone' }], recentlyDeleted: [{ id: 'a', item, at: jetzt - 3000, on: 'iPhone' }] });
++    const iphone = () => geloescht(eintrag({ '2026-02-02': { program: 'Am iPhone' } }, { '2026-02-02': { program: jetzt - 5000 } }, jetzt - 5000));
++    const ipad = () => normalize({ trips: [eintrag({ '2026-02-03': { program: 'Am iPad' } }, { '2026-02-03': { program: jetzt - 1000 } }, jetzt - 1000)] });
++    const inhalt = d => [d.trips.map(x => Object.values(x.days).map(e => e.program).join()).join('|'), d.recentlyDeleted.length];
++    const entsperrt = () => geloescht(eintrag({ '2026-02-02': { program: 'x' } }, {}, jetzt - 4000, { metaAt: { locked: jetzt - 4000 } })), gesperrt = () => normalize({ trips: [eintrag({ '2026-02-02': { program: 'x' } }, {}, jetzt - 9000, { locked: true, metaAt: { locked: jetzt - 9000 } })] });
++    return [inhalt(sync.merge(iphone(), ipad()).data), inhalt(sync.merge(ipad(), iphone()).data), inhalt(sync.merge(entsperrt(), gesperrt()).data), inhalt(sync.merge(gesperrt(), entsperrt()).data)];
++  });
++  t.ist('0069/F-7 Änderungen beider Geräte bleiben; entsperrt und gelöscht bleibt gelöscht (je beide Richtungen)', r, [['Am iPhone,Am iPad', 0], ['Am iPhone,Am iPad', 0], ['', 1], ['', 1]], 'R-9.3');
++  await p.close();
++});
++await fund('F-8', async () => {
++  const kaputt = [{ id: 'q', title: 'Ohne Datum', participants: 'Anna', transport: ['pkw'], days: { '2026-06-03': { program: 'Da' }, '2026-06-05': { program: 'Dort' } } }, { id: 'r', title: 'Falsches Datum', participants: 'Anna', start: '1.7.2026', end: '3.7.2026', transport: ['pkw'], days: {} }];
++  for (const wie of ['Abgleichen', 'Ersetzen']) {
++    const p = await lade('iPad quer', [REISE]);
++    const laden = async trips => { await p.click('#sideMore'); await p.waitForSelector('.menu .mi'); await ruhig(p);
++      const [ch] = await Promise.all([p.waitForEvent('filechooser'), p.locator('.menu .mi', { hasText: 'Backup laden' }).click()]);
++      await ch.setFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ trips, savedAt: Date.now() })) }); await p.waitForSelector('.pop, #msg[open]'); await ruhig(p); };
++    const titel = () => p.evaluate(() => [...document.querySelectorAll('#side .side-row[data-id]')].map(r => r.querySelector('b').textContent).sort());
++    await laden([null, 'x']);
++    t.ist(`0069/F-8 ${wie}: eine Datei mit unlesbaren Einträgen wird abgelehnt`, await p.evaluate(() => [AD.msg.open, !!document.querySelector('.pop')]), [true, false], 'R-9.2');
++    await p.click('#msg [data-x]'); await ruhig(p);
++    await laden(kaputt); await p.locator('.pop button', { hasText: wie }).click(); await ruhig(p); await p.waitForTimeout(200);
++    const soll = [...(wie === 'Abgleichen' ? ['Donau'] : []), 'Falsches Datum', 'Ohne Datum'].sort();
++    t.ist(`0069/F-8 ${wie}: alle Reiselogbücher stehen in der Liste`, await titel(), soll, 'R-9.2');
++    await p.reload(); await p.waitForTimeout(400); await ruhig(p);
++    t.ist(`0069/F-8 ${wie}: ebenso nach einem Neustart`, await titel(), soll, 'R-9.2');
++    t.ist(`0069/F-8 ${wie}: der Zeitraum kommt aus den erfassten Tagen`, await p.evaluate(() => { const x = db.trips.find(y => y.id === 'q'); return [x.start, x.end]; }), ['2026-06-03', '2026-06-05'], 'R-9.2');
++    await t.schritt(p, `${wie}, nach dem Neustart`, async () => {});
++    await p.close();
++  }
++});
++await fund('F-9', async () => {
++  for (const ansicht of ['iPhone hoch', 'iPad quer']) {
++    const p = await lade(ansicht, [{ ...REISE, fazit: 'Schön' }]);
++    await textGroesseSetzen(p, 'ax2');
++    await p.evaluate(() => { showTrip('a'); openFazitDialog(db.trips[0]); }); await ruhig(p);
++    await p.tap('#fFazit'); await p.waitForTimeout(800);
++    await p.tap('.ad-field-clear'); await p.waitForTimeout(200);
++    t.ist('0069/F-9 ⓧ im Textfeld leert', await p.inputValue('#fFazit'), '', 'R-5.6');
++    await p.waitForTimeout(500); await p.tap('.ad-field-clear.undo', { timeout: 3000 }).catch(() => {}); await p.waitForTimeout(200);
++    t.ist('0069/F-9 Rückgängig holt den Text zurück', await p.inputValue('#fFazit'), 'Schön', 'R-5.6');
++    await p.click('#dlgX'); await ruhig(p);
++    await p.evaluate(() => tripSearch.present()); await ruhig(p); await p.fill('#search', 'Fluss'); await p.waitForTimeout(700);
++    await p.tap('#sclear'); await p.waitForTimeout(200);
++    t.ist('0069/F-9 ⓧ der Suche im Reiselogbuch leert', await p.inputValue('#search'), '', 'R-2.3');
++    if (ansicht === 'iPhone hoch') await p.evaluate(() => AD.splitview.show('primary', null, { animated: false }));
++    await p.evaluate(() => listSearch.present()); await ruhig(p); await p.fill('#lsearch', 'Donau'); await p.waitForTimeout(300);
++    await p.tap('#lsclear'); await p.waitForTimeout(200);
++    t.ist('0069/F-9 ⓧ der Suche in allen leert', await p.inputValue('#lsearch'), '', 'R-2.3');
++    await p.close();
++  }
++});
++await t.ende(b);
+diff --git a/tests/ablauf-feld-cursor.mjs b/tests/ablauf-feld-cursor.mjs
+index 5bed550..0582b0f 100644
+--- a/tests/ablauf-feld-cursor.mjs
++++ b/tests/ablauf-feld-cursor.mjs
+@@ -10,10 +10,10 @@
+ //   PRUEF_ANSICHT='iPhone quer' …   nur eine Ansicht (während der Arbeit)
+ import * as pw from 'playwright';
+ import { readFileSync } from 'node:fs';
+-import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { checkFeldCursor, STILL_LEISTEN, STILL_LINKS } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
+-import { safariModell } from '../../AppDesign/fassung/5.19.2/tests/safari.mjs';
++import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { checkFeldCursor, STILL_LEISTEN, STILL_LINKS } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
++import { safariModell } from '../../AppDesign/fassung/5.19.3/tests/safari.mjs';
+ const t = pruefung('ablauf-feld-cursor', pw, { out: new URL('out/', import.meta.url), hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a'] }) });
+ const alt = process.env.PRUEF_V === 'alt';
+ const APP = new URL('../index.html', import.meta.url).href;
+diff --git a/tests/ablauf-feld-rollen.mjs b/tests/ablauf-feld-rollen.mjs
+index 389c58f..ac66240 100644
+--- a/tests/ablauf-feld-rollen.mjs
++++ b/tests/ablauf-feld-rollen.mjs
+@@ -18,10 +18,10 @@
+ //   PRUEF_ANSICHT='iPhone quer' …   nur eine Ansicht (während der Arbeit)
+ import * as pw from 'playwright';
+ import { readFileSync } from 'node:fs';
+-import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { checkTastaturStill, STILL_LEISTEN, STILL_LINKS } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
+-import { safariModell } from '../../AppDesign/fassung/5.19.2/tests/safari.mjs';
++import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { checkTastaturStill, STILL_LEISTEN, STILL_LINKS } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
++import { safariModell } from '../../AppDesign/fassung/5.19.3/tests/safari.mjs';
+ const t = pruefung('ablauf-feld-rollen', pw, { out: new URL('out/', import.meta.url), hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a'] }) });
+ const heute = process.env.PRUEF_V === 'alt', wie471 = process.env.PRUEF_V === '4.71.1';
+ // Gegenprobe APD-161: beim Fokus rollt ein Feld über dem oberen Rand nicht gleich zurück, feldZeigen rollt die Cursorzeile ohne Grenze nach oben (Stand vor 5.0.0, APD-151).
+diff --git a/tests/ablauf-feld-tastatur.mjs b/tests/ablauf-feld-tastatur.mjs
+index 0ea1778..8b6f964 100644
+--- a/tests/ablauf-feld-tastatur.mjs
++++ b/tests/ablauf-feld-tastatur.mjs
+@@ -5,14 +5,14 @@
+ // Gegen 3.25.1 (AppDesign 4.27.1) rot. iPad nur am Gerät (keine Messung der Tastatur, Safari-Modell nur iPhone).
+ // Aufruf im Repo-Ordner: node tests/ablauf-feld-tastatur.mjs
+ import * as pw from 'playwright';
+-import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { checkFieldVisible, checkGleiten, gleitenGegenprobe } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
++import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { checkFieldVisible, checkGleiten, gleitenGegenprobe } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+ // Seit 3.55.0 (AppDesign APD-127, R-1.12; Testfall-Liste AppDesign arbeit/4.57.0 Testfall-Liste.md APD-127/B-2, B-8, B-9): im Safari-Modell öffnet sich
+ // die Tastatur iPhone hoch 100 ms nach dem Fokus (aufVerzug, APD-127/W-3) – die Fälle oben bleiben grün; iPad hoch: das Fenster ‚Erfassen‘ gleitet mit
+ // der Tastatur hoch mit der Feder (Antwortzeit 0,35 s), beim Schließen gilt ease-in-out 0,25 s, Endlagen wie ohne Bewegung (checkGleiten).
+ // Gegenprobe APD-127/B-10: PRUEF_V=heute – APD-127/B-2 rot.
+-import { safariModell } from '../../AppDesign/fassung/5.19.2/tests/safari.mjs';
++import { safariModell } from '../../AppDesign/fassung/5.19.3/tests/safari.mjs';
+ const t = pruefung('ablauf-feld-tastatur', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
+ const APP = new URL('../index.html', import.meta.url).href;
+ const days = {}; for (let i = 0; i < 30; i++) days[new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10)] = { weather: '☀️', program: 'Programm ' + i, quarter: 'Hotel ' + i, place: 'Sydney' };
+diff --git a/tests/ablauf-fenster-breite.mjs b/tests/ablauf-fenster-breite.mjs
+index 6d31875..f4b9ddb 100644
+--- a/tests/ablauf-fenster-breite.mjs
++++ b/tests/ablauf-fenster-breite.mjs
+@@ -4,8 +4,8 @@
+ // Eingabe (Neues Reiselogbuch wie am Gerät über plus, Reiselogbuch einstellen mit überschneidendem Zeitraum, Erfassen, Fazit).
+ // Aufruf im Repo-Ordner: node tests/ablauf-fenster-breite.mjs
+ import * as pw from 'playwright';
+-import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
++import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
+ const t = pruefung('ablauf-fenster-breite', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
+ const iso = i => new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10);
+ // wie am Gerät: eine laufende Reise mit langem Titel – der vorgeschlagene Zeitraum (heute + 14 Tage) überschneidet sich mit ihr
+diff --git a/tests/ablauf-fenster.mjs b/tests/ablauf-fenster.mjs
+index 6dbf309..9c17822 100644
+--- a/tests/ablauf-fenster.mjs
++++ b/tests/ablauf-fenster.mjs
+@@ -5,10 +5,10 @@
+ // (M-1 bis M-19 wie ablauf-blatt).
+ // Aufruf im Repo-Ordner: node tests/ablauf-fenster.mjs (Bildschirmfotos in tests/out/). Meldet Fehler (seit 3.12.0, pruefe.mjs).
+ import * as pw from 'playwright';
+-import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { checkSheet, checkFieldVisible, checkTastaturStill, STILL_LEISTEN, STILL_LINKS } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
+-import { safariModell } from '../../AppDesign/fassung/5.19.2/tests/safari.mjs';
++import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { checkSheet, checkFieldVisible, checkTastaturStill, STILL_LEISTEN, STILL_LINKS } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
++import { safariModell } from '../../AppDesign/fassung/5.19.3/tests/safari.mjs';
+ const t = pruefung('ablauf-fenster', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
+ const trips = [{ id: 'a', title: 'Australien', participants: 'G', start: '2026-08-24', end: '2026-11-11', transport: ['flug'], days: {} },
+   { id: 'b', title: 'Toskana', participants: 'G', start: '2027-05-03', end: '2027-05-17', transport: ['pkw'], days: {} }];
+diff --git a/tests/ablauf-fremdtext.mjs b/tests/ablauf-fremdtext.mjs
+index bb2b92e..97cdc15 100644
+--- a/tests/ablauf-fremdtext.mjs
++++ b/tests/ablauf-fremdtext.mjs
+@@ -6,9 +6,9 @@
+ // jeder Ansicht (Liste, Reiselogbuch, Tag, Einstellen, Fazit, Suche, Vorschau). iPad quer und iPhone hoch. Gegenprobe APD-54/T-9: gegen 3.56.2
+ // mit PRUEF_APP=../_alt.html werden APD-54/T-1, APD-54/T-2 und APD-54/T-4 rot. Aufruf im Repo-Ordner: node tests/ablauf-fremdtext.mjs
+ import * as pw from 'playwright';
+-import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { langDruecken } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
++import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { langDruecken } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+ const t = pruefung('ablauf-fremdtext', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
+ const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
+ const iso = (y, m, d) => new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 10);
+diff --git a/tests/ablauf-gesamt.mjs b/tests/ablauf-gesamt.mjs
+index a64cfa7..994f683 100644
+--- a/tests/ablauf-gesamt.mjs
++++ b/tests/ablauf-gesamt.mjs
+@@ -3,9 +3,9 @@
+ // Seitenleiste ein/aus, Löschen, neues Reiselogbuch, leerer Start, hoch; dazu Kosten, Statistik, Backup aus dem Menü.
+ // Aufruf im Repo-Ordner: node tests/ablauf-gesamt.mjs. Meldet Fehler (seit 3.12.0, pruefe.mjs).
+ import * as pw from 'playwright';
+-import { pruefung, warteBis } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { sucheAuf, checkDateiname, checkFilterAlle } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
++import { pruefung, warteBis } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { sucheAuf, checkDateiname, checkFilterAlle } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+ import { readFileSync, writeFileSync, rmSync } from 'node:fs';
+ // seit 3.48.1 (AppDesign APD-85 Teil 5): keine festen Pausen mehr – jede Stelle wartet mit warteBis auf den Zustand danach (Ruhe = keine
+ // laufende Bewegung); nur das lange Drücken hält den Finger eine feste Zeit (die Handlung selbst)
+diff --git a/tests/ablauf-glas.mjs b/tests/ablauf-glas.mjs
+index d56f9b1..bed0f57 100644
+--- a/tests/ablauf-glas.mjs
++++ b/tests/ablauf-glas.mjs
+@@ -7,8 +7,8 @@
+ // Gegenprobe (J-11): lauf.mjs --gegenprobe masse (Glas bleibt bei Schalter aus) bzw. gegen 3.51.0 mit PRUEF_APP=../_alt.html rot.
+ // Aufruf im Repo-Ordner: node tests/ablauf-glas.mjs
+ import * as pw from 'playwright';
+-import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck, checkGlas } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
++import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck, checkGlas } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
+ const t = pruefung('ablauf-glas', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
+ const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
+ const trips = [{ id: 'a', title: 'Australien', participants: 'G', start: '2026-08-24', end: '2026-09-05', transport: ['flug'], days: { '2026-08-24': { program: 'Sydney' } } }];
+diff --git a/tests/ablauf-iphone.mjs b/tests/ablauf-iphone.mjs
+index 55d28fe..b94c75a 100644
+--- a/tests/ablauf-iphone.mjs
++++ b/tests/ablauf-iphone.mjs
+@@ -3,9 +3,9 @@
+ // Blättern, Kontextmenü, Löschen zurück zur Startliste, neues Reiselogbuch, Wechsel iPhone ↔ iPad. Hell und dunkel.
+ // Meldet Fehler mit Rückgabewert, Grundregeln nach den Schritten (seit 3.12.0, pruefe.mjs).
+ import * as pw from 'playwright';
+-import { pruefung, rolle, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { langDruecken, sucheAuf } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
++import { pruefung, rolle, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { langDruecken, sucheAuf } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+ const t = pruefung('ablauf-iphone', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
+ const APP = new URL('../index.html', import.meta.url).href;
+ const OUT = new URL('./out/', import.meta.url).pathname;
+diff --git a/tests/ablauf-jahre.mjs b/tests/ablauf-jahre.mjs
+index 804d03e..6839a0c 100644
+--- a/tests/ablauf-jahre.mjs
++++ b/tests/ablauf-jahre.mjs
+@@ -4,8 +4,8 @@
+ // Leistenüberschrift (Variante A2). Y-1 bis Y-11; Y-12 (Gegenprobe) mit PRUEF_GEGENPROBE=jahre:oben|ende|halbfett.
+ // Aufruf im Repo-Ordner: node tests/ablauf-jahre.mjs (PRUEF_APP=../_alt.html prüft eine andere Fassung der App, z. B. die veröffentlichte).
+ import * as pw from 'playwright';
+-import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
++import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
+ // seit 3.48.1 (AppDesign APD-85 Teil 5): keine festen Pausen mehr – jede Stelle wartet mit warteBis auf den Zustand danach (Ruhe = keine
+ // laufende Bewegung; nach dem Drehen zusätzlich drei Bilder für resize und Platzieren); fest bleiben nur das Halten beim langen Drücken (die Handlung) und die Ruhe-Prüfungen (‚danach geschieht nichts‘)
+ const RUHE = '!document.getAnimations().some(a => a.playState === "running")';
+diff --git a/tests/ablauf-kapsel-pfeile.mjs b/tests/ablauf-kapsel-pfeile.mjs
+index 84a7e4b..7d8fe50 100644
+--- a/tests/ablauf-kapsel-pfeile.mjs
++++ b/tests/ablauf-kapsel-pfeile.mjs
+@@ -5,9 +5,9 @@
+ // (K8); Grundregeln nach jedem Schritt (K16, mit hig.mjs: Pfeil genau dann, wenn es weitergeht, aria-hidden – K15).
+ // Aufruf im Repo-Ordner: node tests/ablauf-kapsel-pfeile.mjs
+ import * as pw from 'playwright';
+-import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { checkKapsel } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
++import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { checkKapsel } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+ const t = pruefung('ablauf-kapsel-pfeile', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
+ const iso = i => new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10);
+ const days = {}; for (let i = 0; i < 10; i++) days[iso(i)] = { weather: '☀️', program: `Programm ${i + 1}`, place: 'Hafen' };
+diff --git a/tests/ablauf-leer.mjs b/tests/ablauf-leer.mjs
+index b146ac6..21c5dd9 100644
+--- a/tests/ablauf-leer.mjs
++++ b/tests/ablauf-leer.mjs
+@@ -7,9 +7,9 @@
+ // Kontrast (L-13) und Antippfläche (L-12) werden rot. Seit 3.48.1 (AppDesign APD-111): Symbol und Titel überall 36 pt bzw. 17 pt halbfett
+ // (P-92/4 Schritt 2, 4, 5; P-92/5) – gegen 3.48.0 rot. Aufruf im Repo-Ordner: node tests/ablauf-leer.mjs
+ import * as pw from 'playwright';
+-import { pruefung, navFertig, ruhe } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { safariModell } from '../../AppDesign/fassung/5.19.2/tests/safari.mjs';
++import { pruefung, navFertig, ruhe } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { safariModell } from '../../AppDesign/fassung/5.19.3/tests/safari.mjs';
+ const t = pruefung('ablauf-leer', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
+ const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
+ const iso = (y, m, d) => new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 10);
+diff --git a/tests/ablauf-liste-still.mjs b/tests/ablauf-liste-still.mjs
+index 4e7cc3b..bd01a1a 100644
+--- a/tests/ablauf-liste-still.mjs
++++ b/tests/ablauf-liste-still.mjs
+@@ -4,9 +4,9 @@
+ // derselben Stelle wie beim Öffnen. Tastatur wie Safari nachgebildet (AppDesign checkListStill). iPad quer und hoch, iPhone
+ // hoch und quer. Aufruf im Repo-Ordner: node tests/ablauf-liste-still.mjs
+ import * as pw from 'playwright';
+-import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { checkListStill } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
++import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { checkListStill } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+ const t = pruefung('ablauf-liste-still', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
+ const APP = new URL('../index.html', import.meta.url).href;
+ const iso = (start, i) => new Date(Date.parse(start + 'T00:00:00Z') + i * 864e5).toISOString().slice(0, 10);
+diff --git a/tests/ablauf-markierung-menues.mjs b/tests/ablauf-markierung-menues.mjs
+index dc459af..071b4e7 100644
+--- a/tests/ablauf-markierung-menues.mjs
++++ b/tests/ablauf-markierung-menues.mjs
+@@ -16,10 +16,10 @@
+ // Fenster offen bzw. zu, nach dem Drehen neue Größe angekommen und Lage über zwei Bilder gleich (rotateTo). Unter Volllast in WebKit maß die Prüfung
+ // nach 150 ms das Mehr-Menü der Seitenleiste mitten im Wachsen (82 bzw. 268 statt 340 px). Gegenprobe APD-157/T-2: lauf.mjs --gegenprobe masse, Fall menue300.
+ import * as pw from 'playwright';
+-import { pruefung, warteBis, ruhe, rotateTo, navFertig, ANIMATION_ACTIVE } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck, checkGlas } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { langDruecken } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
+-import { presentationGegenprobe } from '../../AppDesign/fassung/5.19.2/tests/presentation.mjs';
++import { pruefung, warteBis, ruhe, rotateTo, navFertig, ANIMATION_ACTIVE } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck, checkGlas } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { langDruecken } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
++import { presentationGegenprobe } from '../../AppDesign/fassung/5.19.3/tests/presentation.mjs';
+ import { readFileSync } from 'node:fs';
+ const t = pruefung('ablauf-markierung-menues', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
+ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+diff --git a/tests/ablauf-navigation.mjs b/tests/ablauf-navigation.mjs
+index d387730..1627536 100644
+--- a/tests/ablauf-navigation.mjs
++++ b/tests/ablauf-navigation.mjs
+@@ -4,9 +4,9 @@
+ // Waagrecht rollender Bereich am iPhone: die Zeile Reisemittel (#reisemittel, seit 3.38.0 Wischzeile, AppDesign APD-86). Grundregeln nach den Schritten (pruefe.mjs).
+ // Aufruf im Repo-Ordner: node tests/ablauf-navigation.mjs
+ import * as pw from 'playwright';
+-import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { checkNavigation, checkGleiten, gleitenGegenprobe } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
++import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { checkNavigation, checkGleiten, gleitenGegenprobe } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+ // Seit 3.55.0 (AppDesign APD-127, R-1.12; Testfall-Liste AppDesign arbeit/4.57.0 Testfall-Liste.md APD-127/B-3, B-7, B-8): iPhone hoch hell – hinein mit
+ // der Feder (Antwortzeit 0,35 s), zurück ease-in-out 0,25 s, Endlagen wie ohne Bewegung, Mehr-Menü unverändert (checkGleiten).
+ // Gegenprobe APD-127/B-10: PRUEF_V=heute (ui.js und design.css der Fassung 4.56.0) – APD-127/B-3 rot.
+diff --git a/tests/ablauf-p120.mjs b/tests/ablauf-p120.mjs
+index 68ecafe..f0c4f25 100644
+--- a/tests/ablauf-p120.mjs
++++ b/tests/ablauf-p120.mjs
+@@ -26,8 +26,8 @@
+ // P-124/F-2 (seit 3.58.5) nach jeder Ausgabe – direkt, aus der Vorschau, gesperrte Seite, Neuaufbau bei offenem Teilen-Menü – ist nichts mehr getönt (R-3.3) · iPad quer, iPhone hoch.
+ // Grundregeln nach jedem Schritt. Aufruf im Repo-Ordner: node tests/ablauf-p120.mjs (PRUEF_TEIL=F-1 … nur ein Teil)
+ import * as pw from 'playwright';
+-import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
++import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
+ const t = pruefung('ablauf-p120', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
+ const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
+ const TEIL = process.env.PRUEF_TEIL || '';
+diff --git a/tests/ablauf-preis-km.mjs b/tests/ablauf-preis-km.mjs
+index 5669b6e..ad1485e 100644
+--- a/tests/ablauf-preis-km.mjs
++++ b/tests/ablauf-preis-km.mjs
+@@ -15,9 +15,9 @@
+ // Gesamtausgaben und Preis, alle Ansichten.
+ // Seit 3.76.0 (AppDesign APD-149 Stufe 4, AD-Bean decimal): APD-149/S-75 Muster ‚0,0‘ im leeren Kilometerfeld; alle Eingaben prüft bean-katalog.
+ import * as pw from 'playwright';
+-import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck, bezeichnungen, kastenBezeichnung, kopfVerlauf } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { checkAufzaehlung, checkClearPaste, checkClearTouch, textGroesseSetzen } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
++import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck, bezeichnungen, kastenBezeichnung, kopfVerlauf } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { checkAufzaehlung, checkClearPaste, checkClearTouch, textGroesseSetzen } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+ const t = pruefung('ablauf-preis-km', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.ilist .ln.q a'] }), out: new URL('out/', import.meta.url) });
+ // 24.–28.08.: Quartier A 3 Nächte (Preis 300), Quartier B 2 Nächte (Preis 200); 29.08. Quartier C ohne Preis; km an 3 Tagen, ein Tag nur km
+ const days = {
+diff --git a/tests/ablauf-reisemittel-zeile.mjs b/tests/ablauf-reisemittel-zeile.mjs
+index a508f80..41427a8 100644
+--- a/tests/ablauf-reisemittel-zeile.mjs
++++ b/tests/ablauf-reisemittel-zeile.mjs
+@@ -7,9 +7,9 @@
+ // bleiben Icon und Text jedes Reisemittels zusammen, die Zeile bricht nur nach dem Komma; ein zu langer Eintrag bricht im Text.
+ // Aufruf im Repo-Ordner: node tests/ablauf-reisemittel-zeile.mjs
+ import * as pw from 'playwright';
+-import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { checkKapsel, checkIconText } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
++import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { checkKapsel, checkIconText } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+ const t = pruefung('ablauf-reisemittel-zeile', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
+ const iso = i => new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10);
+ const days = {}; for (let i = 0; i < 6; i++) days[iso(i)] = { weather: '☀️', program: `Programm ${i + 1}`, place: 'Hafen' };
+@@ -80,4 +80,19 @@ for (const [ansicht, theme, ruhig, transport, soll, gross] of [
+   });
+   await p.close();
+ }
++// 0072 (Datensicherheit, seit 3.76.3): Reisemittel und Felder eines Tages aus einer neueren Version, die diese nicht kennt, bleiben beim Bearbeiten erhalten
++// (3.76.2 löschte ‚Bus‘, wenn nur der Titel geändert wurde).
++async function checkUnbekannt(b, ansicht) {
++  const p = await t.seite(b, ansicht, { theme: 'light' }); t.ort = `${ansicht} · unbekannte Felder`;
++  await p.goto(new URL('../index.html', import.meta.url).href);
++  await p.evaluate(x => localStorage.setItem('reiselogbuch.v1', JSON.stringify({ settings: { lastBackup: Date.now(), lastTrip: 'a' }, trips: x })), [{ id: 'a', title: 'Alt', participants: 'Anna', start: '2026-08-24', end: '2026-08-26', transport: ['zug', 'rakete'], days: { '2026-08-24': { program: 'Alt', neuesFeld: 'bleibt' } } }]);
++  await p.reload(); await p.waitForTimeout(400);
++  const ok = async () => { await p.waitForTimeout(300); await p.locator('dialog[open] button[value=ok]').first().click(); await p.waitForTimeout(600); };
++  await t.schritt(p, 'Titel ändern', async () => { await p.evaluate(() => openTripDialog(getTrip('a'))); await p.fill('#fTitle', 'Neu'); await ok(); });
++  await t.schritt(p, 'Tag ändern', async () => { await p.evaluate(() => openDayDialog(getTrip('a'), '2026-08-24')); await p.fill('#fProgram', 'Neu'); await ok(); });
++  const r = await p.evaluate(() => { const x = JSON.parse(localStorage.getItem('reiselogbuch.v1')).trips[0]; return [x.title, x.transport.join(), x.days['2026-08-24'].program, x.days['2026-08-24'].neuesFeld]; });
++  t.ist('0072 Titel und Verlauf geändert, unbekanntes Reisemittel und unbekanntes Feld erhalten', r, ['Neu', 'zug,rakete', 'Neu', 'bleibt'], 'R-9.3');
++  await p.close();
++}
++for (const ansicht of ['iPad quer', 'iPhone hoch']) await checkUnbekannt(b, ansicht);
+ await t.ende(b);
+diff --git a/tests/ablauf-seitenleiste-drehen.mjs b/tests/ablauf-seitenleiste-drehen.mjs
+index f5ceced..2064b91 100644
+--- a/tests/ablauf-seitenleiste-drehen.mjs
++++ b/tests/ablauf-seitenleiste-drehen.mjs
+@@ -15,10 +15,10 @@
+ // und RLB-128/T-5, eine Kachel weiter oben zusätzlich gehalten (AD.sourcehighlight.hold); iPad quer → hoch → quer. Gegen 3.60.0 rot: PRUEF_APP=../<Datei mit 3.60.0>.
+ // Aufruf im Repo-Ordner: node tests/ablauf-seitenleiste-drehen.mjs
+ import * as pw from 'playwright';
+-import { pruefung, navFertig, ruhe } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { langDruecken, menueZu, sucheAuf, textGroesseSetzen } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
+-import { festNachResize } from '../../AppDesign/fassung/5.19.2/tests/safari.mjs';
++import { pruefung, navFertig, ruhe } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { langDruecken, menueZu, sucheAuf, textGroesseSetzen } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
++import { festNachResize } from '../../AppDesign/fassung/5.19.3/tests/safari.mjs';
+ const t = pruefung('ablauf-seitenleiste-drehen', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] }), out: new URL('out/', import.meta.url) });
+ const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
+ const KEY = 'reiselogbuch.v1';
+diff --git a/tests/ablauf-seitenleiste-hoch.mjs b/tests/ablauf-seitenleiste-hoch.mjs
+index 8248b3f..0d7bfd1 100644
+--- a/tests/ablauf-seitenleiste-hoch.mjs
++++ b/tests/ablauf-seitenleiste-hoch.mjs
+@@ -4,9 +4,9 @@
+ // ablauf-liste-still, Suche D-7 ablauf-suche-menue, große Schrift D-9 text-regeln, Statistik D-11 ablauf-preis-km). R-6.6, R-7.5, R-8.1;
+ // hig prüft R-6.6 nach jedem Schritt. Aufruf im Repo-Ordner: node tests/ablauf-seitenleiste-hoch.mjs
+ import * as pw from 'playwright';
+-import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { langDruecken } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
++import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { langDruecken } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+ const t = pruefung('ablauf-seitenleiste-hoch', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a', '.ilist .ln.q a'] }), out: new URL('out/', import.meta.url) });
+ const tage = {}; for (let i = 0; i < 30; i++) tage[new Date(Date.UTC(2026, 7, 1 + i)).toISOString().slice(0, 10)] = { weather: '☀️', program: 'Programm ' + i, quarter: 'Hotel ' + (i >> 2), place: 'Cairns', km: i % 5 };
+ const lang = 'Wanderung über den Kamm mit Blick auf das Meer und einem sehr langen Wort Donaudampfschifffahrtsgesellschaftskapitänsmütze '.repeat(3);
+diff --git a/tests/ablauf-seitenleiste-kontextmenue.mjs b/tests/ablauf-seitenleiste-kontextmenue.mjs
+index a8d1510..3e48789 100644
+--- a/tests/ablauf-seitenleiste-kontextmenue.mjs
++++ b/tests/ablauf-seitenleiste-kontextmenue.mjs
+@@ -3,9 +3,9 @@
+ // löschen‘ –, Mehr-Menü der Seitenleiste mit Versionszeile.
+ // Aufruf im Repo-Ordner: node tests/ablauf-seitenleiste-kontextmenue.mjs. Meldet Fehler (seit 3.12.0, pruefe.mjs).
+ import * as pw from 'playwright';
+-import { pruefung } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { langDruecken } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
++import { pruefung } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { langDruecken } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+ import { readFileSync } from 'node:fs';
+ const t = pruefung('ablauf-seitenleiste-kontextmenue', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
+ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+diff --git a/tests/ablauf-seitenleiste-position.mjs b/tests/ablauf-seitenleiste-position.mjs
+index 73702dd..07e811a 100644
+--- a/tests/ablauf-seitenleiste-position.mjs
++++ b/tests/ablauf-seitenleiste-position.mjs
+@@ -2,9 +2,9 @@
+ // (P-21/2); auf dem iPhone schließt das erste Wischen bei offener Suche nur die Tastatur, die Seite bleibt stehen (R-2.1).
+ // Aufruf im Repo-Ordner: node tests/ablauf-seitenleiste-position.mjs
+ import * as pw from 'playwright';
+-import { pruefung, navFertig, ruhe } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { langDruecken, sucheAuf, checkGleiten, gleitenGegenprobe } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
++import { pruefung, navFertig, ruhe } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { langDruecken, sucheAuf, checkGleiten, gleitenGegenprobe } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+ // Seit 3.55.0 (AppDesign APD-127, R-1.12; Testfall-Liste AppDesign arbeit/4.57.0 Testfall-Liste.md APD-127/B-4, B-8): iPad quer und hoch – die Seitenleiste
+ // gleitet ein mit der Feder (Antwortzeit 0,35 s), aus ease-in-out 0,25 s, Endlagen wie ohne Bewegung (checkGleiten). Gegenprobe APD-127/B-10:
+ // PRUEF_V=heute – APD-127/B-4 rot.
+diff --git a/tests/ablauf-smiley-leiste.mjs b/tests/ablauf-smiley-leiste.mjs
+index ee7d89d..06384c9 100644
+--- a/tests/ablauf-smiley-leiste.mjs
++++ b/tests/ablauf-smiley-leiste.mjs
+@@ -5,9 +5,9 @@
+ // mit Maus (L8); Grundregeln nach jedem Schritt (L9). L7 (Zurückwischen, Blatt ziehen) prüfen ablauf-navigation und ablauf-blatt.
+ // Aufruf im Repo-Ordner: node tests/ablauf-smiley-leiste.mjs
+ import * as pw from 'playwright';
+-import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { checkLangDruecken, langDruecken } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
++import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { checkLangDruecken, langDruecken } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+ const t = pruefung('ablauf-smiley-leiste', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
+ const iso = i => new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10);
+ const days = {}; for (let i = 0; i < 10; i++) days[iso(i)] = { weather: '☀️', program: `Programm ${i + 1}`, place: 'Hafen' };
+diff --git a/tests/ablauf-sperre.mjs b/tests/ablauf-sperre.mjs
+index ccf7dfb..8354ca8 100644
+--- a/tests/ablauf-sperre.mjs
++++ b/tests/ablauf-sperre.mjs
+@@ -9,8 +9,8 @@
+ // erstellen‘ (RLB-126/J-9); gesperrt bleibt unlöschbar. Grundregeln nach jedem Schritt.
+ // Gegenprobe RLB-125/T-10: PRUEF_GEGENPROBE=sperre zeigt gesperrt die Tabelle – RLB-125/T-2 muss rot werden. Aufruf im Repo-Ordner: node tests/ablauf-sperre.mjs
+ import * as pw from 'playwright';
+-import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
++import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
+ const t = pruefung('ablauf-sperre', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
+ const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
+ const GP = process.env.PRUEF_GEGENPROBE === 'sperre';
+diff --git a/tests/ablauf-suche-iphone.mjs b/tests/ablauf-suche-iphone.mjs
+index 9d28e63..0d61015 100644
+--- a/tests/ablauf-suche-iphone.mjs
++++ b/tests/ablauf-suche-iphone.mjs
+@@ -8,10 +8,10 @@
+ // das Suchfeld bleibt dasselbe Feld und behält den Fokus. Gegen 3.24.0 rot: ±120 px (hoch) bzw. ±21 px (quer) nach ⓧ.
+ // Aufruf im Repo-Ordner: node tests/ablauf-suche-iphone.mjs. Meldet Fehler (pruefe.mjs).
+ import * as pw from 'playwright';
+-import { pruefung, rolle, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { safariModell } from '../../AppDesign/fassung/5.19.2/tests/safari.mjs';
+-import { sucheAuf } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
++import { pruefung, rolle, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { safariModell } from '../../AppDesign/fassung/5.19.3/tests/safari.mjs';
++import { sucheAuf } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+ // seit 3.57.6 (AppDesign APD-135/Z-14, W-54): Grundregeln nach jedem Schritt (hig) – vorher prüfte t.schritt hier keine
+ const t = pruefung('ablauf-suche-iphone', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
+ const days = {}; for (let i = 0; i < 40; i++) { const d = new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10); days[d] = { weather: '☀️', program: i === 30 ? 'Fahrt nach Sydney' : i % 7 === 0 ? 'Bus nach Sydney' : 'Programm ' + i, comment: '😉 ok', quarter: 'Hotel', place: 'Ort' }; }
+diff --git a/tests/ablauf-suche-liste.mjs b/tests/ablauf-suche-liste.mjs
+index fb56593..6ce2a08 100644
+--- a/tests/ablauf-suche-liste.mjs
++++ b/tests/ablauf-suche-liste.mjs
+@@ -4,9 +4,9 @@
+ // (AppDesign arbeit/RLB-92 Testfall-Liste.md): RLB-92/F-3 ausgeblendete Spalte, RLB-92/F-9 Groß/klein, RLB-92/F-10 ohne Reiselogbuch, RLB-92/F-11 viele,
+ // RLB-92/F-15 Drehen, RLB-92/F-16 Eingabetaste, RLB-92/F-19 Neuladen. Aufruf im Repo-Ordner: node tests/ablauf-suche-liste.mjs
+ import * as pw from 'playwright';
+-import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { checkListSearch, sucheAuf } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
++import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { checkListSearch, sucheAuf } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+ const t = pruefung('ablauf-suche-liste', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
+ const mk = (id, start, n, f, extra = {}) => { const days = {}; for (let i = 0; i < n; i++) days[new Date(Date.parse(start) + i * 864e5).toISOString().slice(0, 10)] = f(i);
+   return { id, title: id, participants: 'G & A', start, end: Object.keys(days).at(-1), transport: ['flug'], foodColumn: true, moodColumn: true, quarterColumn: true, days, ...extra }; };
+diff --git a/tests/ablauf-suche-menue.mjs b/tests/ablauf-suche-menue.mjs
+index 4c462a0..5ba8acb 100644
+--- a/tests/ablauf-suche-menue.mjs
++++ b/tests/ablauf-suche-menue.mjs
+@@ -4,9 +4,9 @@
+ // nur der Cursor, bei offenem Menü nichts), Drehen mit offener Suche. Testfall-Liste AppDesign arbeit/APD-91 Testfall-Liste.md (S-1 bis S-18).
+ // Aufruf im Repo-Ordner: node tests/ablauf-suche-menue.mjs
+ import * as pw from 'playwright';
+-import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { checkSearchPlace, checkSucheBeenden, checkCmdF, sucheAuf } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
++import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { checkSearchPlace, checkSucheBeenden, checkCmdF, sucheAuf } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+ const t = pruefung('ablauf-suche-menue', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
+ const mk = (id, start, n, f) => { const days = {}; for (let i = 0; i < n; i++) days[new Date(Date.parse(start) + i * 864e5).toISOString().slice(0, 10)] = f(i);
+   return { id, title: id, participants: 'G & A', start, end: Object.keys(days).at(-1), transport: ['flug'], foodColumn: true, moodColumn: true, quarterColumn: true, days }; };
+diff --git a/tests/ablauf-suche-tabelle.mjs b/tests/ablauf-suche-tabelle.mjs
+index e518faf..8692e7e 100644
+--- a/tests/ablauf-suche-tabelle.mjs
++++ b/tests/ablauf-suche-tabelle.mjs
+@@ -4,9 +4,9 @@
+ // Seit 3.64.0 (AppDesign 5.6.0, APD-142/Q-13) Gegenprobe: PRUEF_GEGENPROBE=suche:sprung (die AD-Bean searchfield springt ohne Tipp-Pause) – ‚Inhalt bleibt
+ // während des Tippens stehen‘ wird rot.
+ import * as pw from 'playwright';
+-import { pruefung, rolle, rollstand } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { sucheAuf, searchfieldGegenprobe } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
++import { pruefung, rolle, rollstand } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { sucheAuf, searchfieldGegenprobe } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+ const t = pruefung('ablauf-suche-tabelle', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
+ const days = {}; for (let i = 0; i < 40; i++) { const d = new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10); days[d] = { weather: '☀️', program: i === 30 ? 'Fahrt nach Sydney' : 'Programm ' + i, comment: '😉 ok', quarter: 'Hotel', place: 'Ort' }; }
+ const trips = [{ id: 'a', title: 'Australien', participants: 'G & A', start: '2026-08-24', end: '2026-11-11', transport: ['flug'], foodColumn: true, days, kosten: 4850 }];
+diff --git a/tests/ablauf-suche-woerter.mjs b/tests/ablauf-suche-woerter.mjs
+index 067499f..a350ef2 100644
+--- a/tests/ablauf-suche-woerter.mjs
++++ b/tests/ablauf-suche-woerter.mjs
+@@ -5,9 +5,9 @@
+ // zentrale Liste 1:1 (checkListSearch) und ‚Suchen‘ zuerst im Mehr-Menü (checkSearchPlace, seit 3.41.0 APD-91). iPad quer und hoch, iPhone hoch
+ // und quer, hell und dunkel. Seit 3.27.0 ohne Akzente (AppDesign APD-63 C2). Aufruf im Repo-Ordner: node tests/ablauf-suche-woerter.mjs
+ import * as pw from 'playwright';
+-import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { checkSearch, checkListSearch, checkSearchWords, checkSearchPlace, sucheAuf } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
++import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { checkSearch, checkListSearch, checkSearchWords, checkSearchPlace, sucheAuf } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+ const t = pruefung('ablauf-suche-woerter', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
+ const trip = (id, start, list) => ({ id, title: id, participants: 'G & A', start, end: new Date(Date.parse(start) + (list.length - 1) * 864e5).toISOString().slice(0, 10),
+   transport: ['flug'], foodColumn: true, moodColumn: false, quarterColumn: false,
+diff --git a/tests/ablauf-tastatur-still.mjs b/tests/ablauf-tastatur-still.mjs
+index d26a662..c1c6e7b 100644
+--- a/tests/ablauf-tastatur-still.mjs
++++ b/tests/ablauf-tastatur-still.mjs
+@@ -9,11 +9,11 @@
+ // sichtbare Fensterinhalt (96 von 84 px), wie Safari dann verschiebt, ist nicht gemessen (Testfälle).
+ // Aufruf im Repo-Ordner: node tests/ablauf-tastatur-still.mjs
+ import * as pw from 'playwright';
+-import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { checkTastaturStill, STILL_LEISTEN, STILL_LINKS, sucheAuf } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
+-import { safariModell } from '../../AppDesign/fassung/5.19.2/tests/safari.mjs';
+-import { lies, ansicht, spieleAb } from '../../AppDesign/fassung/5.19.2/tests/abspielen.mjs';
++import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { checkTastaturStill, STILL_LEISTEN, STILL_LINKS, sucheAuf } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
++import { safariModell } from '../../AppDesign/fassung/5.19.3/tests/safari.mjs';
++import { lies, ansicht, spieleAb } from '../../AppDesign/fassung/5.19.3/tests/abspielen.mjs';
+ import { readFileSync, readdirSync } from 'node:fs';
+ // seit 3.57.6 (AppDesign APD-135/Z-14, W-54): Grundregeln nach jedem Schritt (hig) – vorher prüfte t.schritt hier keine
+ const t = pruefung('ablauf-tastatur-still', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
+diff --git a/tests/ablauf-texte-ablaeufe.mjs b/tests/ablauf-texte-ablaeufe.mjs
+index 7d49ead..6c0ff7c 100644
+--- a/tests/ablauf-texte-ablaeufe.mjs
++++ b/tests/ablauf-texte-ablaeufe.mjs
+@@ -2,9 +2,9 @@
+ // R-4.12 erst fragen, dann zerstören (APD-40/C-5, C-6), R-5.10 automatisch speichern (APD-40/C-1 bis C-4) – iPad quer und iPhone hoch, hell. Eigene
+ // Prüfung, damit jede Gegenprobe (node tests/alle.mjs --gegenprobe masse) genau hier rot wird. Seit 3.59.0 (RLB-126): checkErstFragen mit trash.
+ import * as pw from 'playwright';
+-import { pruefung, textSeite, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { langDruecken, checkMenueFenster, checkAutoSpeichern, checkErstFragen } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
++import { pruefung, textSeite, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { langDruecken, checkMenueFenster, checkAutoSpeichern, checkErstFragen } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+ // seit 3.57.6 (AppDesign APD-135/Z-14, W-54): Grundregeln nach jedem Schritt (hig) – vorher prüfte t.schritt hier keine
+ const t = pruefung('ablauf-texte-ablaeufe', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
+ const days = {}; for (let i = 0; i < 40; i++) { const d = new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10); days[d] = { weather: '☀️', program: 'Programm ' + i }; }
+diff --git a/tests/ablauf-verwerfen-abgleich.mjs b/tests/ablauf-verwerfen-abgleich.mjs
+index bbe8234..46f7ef4 100644
+--- a/tests/ablauf-verwerfen-abgleich.mjs
++++ b/tests/ablauf-verwerfen-abgleich.mjs
+@@ -9,7 +9,7 @@
+ // RLB-118/V-5 Verwerfen ohne Zwischenspeichern bleibt wie bisher (Speicher wie beim Öffnen)
+ // Aufruf im Repo-Ordner: node tests/ablauf-verwerfen-abgleich.mjs
+ import * as pw from 'playwright';
+-import { pruefung } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
++import { pruefung } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
+ const t = pruefung('ablauf-verwerfen-abgleich', pw, { out: new URL('out/', import.meta.url) });
+ 
+ const APP = new URL('../index.html', import.meta.url).href;
+diff --git a/tests/ablauf-wischen.mjs b/tests/ablauf-wischen.mjs
+index c98993b..18e40bd 100644
+--- a/tests/ablauf-wischen.mjs
++++ b/tests/ablauf-wischen.mjs
+@@ -7,9 +7,9 @@
+ // Aufruf im Repo-Ordner: node tests/ablauf-wischen.mjs. Teilbar: PRUEF_GERAET=iPad, iPhone oder (seit 3.59.0) Zuletzt.
+ // Gegenprobe W-68: PRUEF_GEGENPROBE=wischen:W-68 (Schwelle ‚Durchwischen‘ in der Prüfkopie von ui.js auf 20 %) – W-1 wird rot.
+ import * as pw from 'playwright';
+-import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { checkWischen, wischenGegenprobe, checkErstFragen, textGroesseSetzen } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
++import { pruefung, navFertig, warteBis } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { checkWischen, wischenGegenprobe, checkErstFragen, textGroesseSetzen } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+ const t = pruefung('ablauf-wischen', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
+ const APP = new URL('../index.html', import.meta.url).href;
+ const reise = (id, title, jahr, mehr = {}) => ({ id, title, participants: 'G', start: `${jahr}-05-03`, end: `${jahr}-05-17`, transport: ['pkw'], days: {}, ...mehr });
+diff --git a/tests/ablauf-zuletzt-geloescht.mjs b/tests/ablauf-zuletzt-geloescht.mjs
+index 66810bc..8c6e19d 100644
+--- a/tests/ablauf-zuletzt-geloescht.mjs
++++ b/tests/ablauf-zuletzt-geloescht.mjs
+@@ -19,10 +19,10 @@
+ // Zurückdrehen nicht (iPad quer hell). Gegen Reiselogbuch 3.59.3 mit AppDesign 4.71.1 rot (RLB-133/T-2): PRUEF_APP=../<Datei mit 3.59.3>.
+ // Aufruf im Repo-Ordner: node tests/ablauf-zuletzt-geloescht.mjs
+ import * as pw from 'playwright';
+-import { pruefung, navFertig, ruhe, warteBis } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { checkRecentlyDeleted, recentlyDeletedGegenprobe, langDruecken, menueZu, ansage, textGroesseSetzen } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
+-import { mausWieFinger, mausKlickSpaet } from '../../AppDesign/fassung/5.19.2/tests/safari.mjs';
++import { pruefung, navFertig, ruhe, warteBis } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { checkRecentlyDeleted, recentlyDeletedGegenprobe, langDruecken, menueZu, ansage, textGroesseSetzen } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
++import { mausWieFinger, mausKlickSpaet } from '../../AppDesign/fassung/5.19.3/tests/safari.mjs';
+ const t = pruefung('ablauf-zuletzt-geloescht', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
+ const APP = new URL(process.env.PRUEF_APP || '../index.html', import.meta.url).href;
+ const KEY = 'reiselogbuch.v1', NOUNS = ['Reiselogbuch', 'Reiselogbücher'];
+diff --git a/tests/alle.mjs b/tests/alle.mjs
+index aae5c1c..c7c8dbf 100644
+--- a/tests/alle.mjs
++++ b/tests/alle.mjs
+@@ -31,8 +31,8 @@
+ // Textfeld wächst mit, Eingabetaste an den Feldern der Vorlage); in der App fällt nichts weg (Nutzer 22.11.2026).
+ // seit 3.64.0 in bausteine-pruefseite der Teil ‚suche‘ (AppDesign 5.6.0, APD-142/Q-9: die Suche der Vorlage mit der AD-Bean searchfield).
+ import * as pw from 'playwright';
+-import { lauf } from '../../AppDesign/fassung/5.19.2/tests/lauf.mjs';
+-const tests = ['doku-regeln', 'schnittstelle-regeln', 'ablauf-suche-menue', 'ablauf-preis-km', 'ablauf-liste-still', 'version-regeln', 'offline-regeln', 'start-regeln', 'abgleich-regeln', 'ablauf-suche-tabelle', 'ablauf-suche-woerter', 'ablauf-suche-iphone', 'tastatur',
++import { lauf } from '../../AppDesign/fassung/5.19.3/tests/lauf.mjs';
++const tests = ['doku-regeln', 'schnittstelle-regeln', 'ablauf-suche-menue', 'ablauf-preis-km', 'ablauf-liste-still', 'version-regeln', 'offline-regeln', 'start-regeln', 'abgleich-regeln', 'ablauf-fehlersuche', 'ablauf-abgleich-gewuerfelt', 'ablauf-suche-tabelle', 'ablauf-suche-woerter', 'ablauf-suche-iphone', 'tastatur',
+   'ablauf-abgleich', 'ablauf-seitenleiste-kontextmenue', 'ablauf-seitenleiste-hoch', 'ablauf-einstellen', 'ablauf-leer', 'ablauf-drehen-iphone', 'ablauf-glas', 'ablauf-feld-rollen', 'ablauf-feld-cursor', 'ablauf-fremdtext', 'ablauf-drehen-luecke', 'ablauf-beruehren', 'ablauf-jahre', 'ablauf-abgleich-faelle', 'ablauf-gesamt',
+   'verlauf-vorschlaege', 'ablauf-markierung-menues', 'backup-regeln', 'ablauf-abgleich-ui', 'regeln-ablauf', 'ablauf-texte-ablaeufe', 'ablauf-verwerfen-abgleich', 'link-name', 'kapsel-iphone', 'ablauf-feld-tastatur', 'ablauf-abspielen', 'ablauf-tastatur-still', 'ablauf-fenster-breite', 'ablauf-smiley-leiste', 'ablauf-kapsel-pfeile', 'ablauf-reisemittel-zeile', 'ablauf-backup-kachel', 'ablauf-bedienung', 'text-regeln', 'ablauf-bausteine', 'ablauf-sperre', 'ablauf-zuletzt-geloescht', 'ablauf-seitenleiste-drehen',
+   // Seit 3.33.0 (AppDesign APD-43 P1): die Abläufe mit Bewegung zusätzlich mit ‚Kontrast erhöhen‘ und ‚Bewegung reduzieren‘ (Bewegungswächter)
+diff --git a/tests/backup-regeln.mjs b/tests/backup-regeln.mjs
+index ef8b6cd..9da50f0 100644
+--- a/tests/backup-regeln.mjs
++++ b/tests/backup-regeln.mjs
+@@ -1,10 +1,10 @@
+ // Allgemeine Prüfung ‚Backup erstellen‘ und ‚Backup laden‘ (AppDesign/tests/backup.mjs, R-9.1, R-9.2) – iPad und iPhone, hell und dunkel.
+ // Aufruf im Repo-Ordner: node tests/backup-regeln.mjs. Meldet Fehler mit Rückgabewert (seit 3.12.0, pruefe.mjs).
+ import * as pw from 'playwright';
+-import { pruefung } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { checkBackup, checkBackupAlt, checkBackupGeraet, checkSpeicherVoll, backupLaden } from '../../AppDesign/fassung/5.19.2/tests/backup.mjs';
+-import { checkHinweisBreite } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
++import { pruefung } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { checkBackup, checkBackupAlt, checkBackupGeraet, checkSpeicherVoll, checkSpeicherUnlesbar, backupLaden } from '../../AppDesign/fassung/5.19.3/tests/backup.mjs';
++import { checkHinweisBreite } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+ const trips = [{ id: 'a', title: 'Australien', participants: 'Anna', start: '2026-08-24', end: '2026-09-05', transport: ['flug'], days: { '2026-08-24': { program: 'Sydney' } } }];
+ const hig = createCheck();
+ const t = pruefung('backup-regeln', pw, { hig, out: new URL('out/', import.meta.url) });
+@@ -43,6 +43,8 @@ for (const [w, h, dev] of [[1180, 820, 'iPad quer'], [820, 1180, 'iPad hoch'], [
+   if (dev === 'iPad quer' && cs === 'light') {
+     t.liste(await checkBackupGeraet(p, { list: 'trips', schluessel: 'reiselogbuch.v1', where: t.ort }));
+     t.liste(await checkSpeicherVoll(p, { schluessel: 'reiselogbuch.v1', where: t.ort }));
++    // seit 3.76.3 (0072): ein unlesbarer Speicher wird nie still überschrieben
++    t.liste(await checkSpeicherUnlesbar(p, { list: 'trips', schluessel: 'reiselogbuch.v1', where: t.ort }));
+   }
+   await t.schritt(p, 'nach Backup erstellen und laden', async () => {});   // Grundregeln im Endzustand
+   await ctx.close();
+diff --git a/tests/bausteine-pruefseite.mjs b/tests/bausteine-pruefseite.mjs
+index 4b2cce8..beef566 100644
+--- a/tests/bausteine-pruefseite.mjs
++++ b/tests/bausteine-pruefseite.mjs
+@@ -11,5 +11,5 @@
+ // Gegenprobe: node tests/alle.mjs --gegenprobe pruefseite. Aufruf im Repo-Ordner: [PRUEF_TEIL=titel-oben] node tests/bausteine-pruefseite.mjs
+ // (ohne PRUEF_TEIL Teil werte). Meldet Fehler mit Rückgabewert (pruefe.mjs).
+ import * as pw from 'playwright';
+-import { pruefseite } from '../../AppDesign/fassung/5.19.2/tests/pruefseite.mjs';
++import { pruefseite } from '../../AppDesign/fassung/5.19.3/tests/pruefseite.mjs';
+ await pruefseite(pw, { out: new URL('out/', import.meta.url), teil: process.env.PRUEF_TEIL || 'werte' });
+diff --git a/tests/bean-katalog.mjs b/tests/bean-katalog.mjs
+index 62aab85..c8fa8ca 100644
+--- a/tests/bean-katalog.mjs
++++ b/tests/bean-katalog.mjs
+@@ -6,5 +6,5 @@
+ // Seit 3.76.2 (AppDesign 5.19.2) Teil ‚felder‘: die AD-Beans der Eingabe (field, searchfield, textview, decimal, datepicker); ohne Teil alle übrigen.
+ // Aufruf im Repo-Ordner: [PRUEF_TEIL=presentation | felder] node tests/bean-katalog.mjs (PRUEF_BROWSER=webkit für WebKit). Meldet Fehler mit Rückgabewert (pruefe.mjs).
+ import * as pw from 'playwright';
+-import { katalog } from '../../AppDesign/fassung/5.19.2/tests/katalog.mjs';
++import { katalog } from '../../AppDesign/fassung/5.19.3/tests/katalog.mjs';
+ await katalog(pw, { out: new URL('out/', import.meta.url), teil: process.env.PRUEF_TEIL || '' });
+diff --git a/tests/doku-regeln.mjs b/tests/doku-regeln.mjs
+index 5c01172..77c74db 100644
+--- a/tests/doku-regeln.mjs
++++ b/tests/doku-regeln.mjs
+@@ -1,8 +1,8 @@
+ // Doku-Prüfung (AppDesign/tests/doku.mjs, R-10.4, Zusammenarbeit allgemein 2.3) , Regelkatalog (checkCatalog, seit 3.11.5) und Zusammenarbeit (checkCollab, seit 3.11.7), AD-Beans (checkBeans, seit 3.57.0; Gegenprobe W-80: PRUEF_GEGENPROBE=beans:W-80), Stellen der Gegenproben (checkGegenproben, seit 3.60.0; Gegenprobe PRUEF_GEGENPROBE=schema:APD-153/T-2).
+ // Aufruf im Repo-Ordner: node tests/doku-regeln.mjs. Meldet Fehler mit Rückgabewert (seit 3.12.0, pruefe.mjs).
+ import * as pw from 'playwright';
+-import { pruefung } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { checkDocs, checkCatalog, checkCollab, checkBeans, checkGegenproben } from '../../AppDesign/fassung/5.19.2/tests/doku.mjs';
++import { pruefung } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { checkDocs, checkCatalog, checkCollab, checkBeans, checkGegenproben } from '../../AppDesign/fassung/5.19.3/tests/doku.mjs';
+ const dir = new URL('..', import.meta.url);
+ const t = pruefung('doku-regeln', pw, { out: new URL('out/', import.meta.url) });
+ t.liste([...checkDocs(dir, 'Reiselogbuch'), ...checkCatalog(dir, 'Reiselogbuch'), ...checkCollab(dir, 'Reiselogbuch'), ...checkBeans(dir, 'Reiselogbuch'),   // seit 3.57.0: AD-Beans (AppDesign APD-136, R-1.13)
+diff --git a/tests/hig.mjs b/tests/hig.mjs
+index 427e95b..f478204 100644
+--- a/tests/hig.mjs
++++ b/tests/hig.mjs
+@@ -7,9 +7,9 @@
+ // doppelte Anführungszeichen, Löschen am Ende von Menüs und ob die auslösende Schaltfläche blau bleibt.
+ // Bewusste Abweichungen (Abschnitt 16) werden nicht gezählt. Ergebnis: Abweichungsliste, Exit-Code 1 bei Funden.
+ import * as pw from 'playwright';
+-import { pruefung, rolle, textSeite, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck, rotateCountercheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { sucheAuf, langDruecken, menueZu } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
++import { pruefung, rolle, textSeite, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck, rotateCountercheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { sucheAuf, langDruecken, menueZu } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+ 
+ const APP = new URL('../index.html', import.meta.url).href;
+ const long = 'a'.repeat(100); // R-6.3: zu lange Wörter müssen im Wort umbrechen
+diff --git a/tests/kapsel-iphone.mjs b/tests/kapsel-iphone.mjs
+index 8704f58..68dfa6c 100644
+--- a/tests/kapsel-iphone.mjs
++++ b/tests/kapsel-iphone.mjs
+@@ -7,10 +7,10 @@
+ // Marken der Tage und Abschnitte (data-marke), sehr langes Reiselogbuch mit 365 Tagen (APD-37/F-11).
+ // Aufruf im Repo-Ordner: node tests/kapsel-iphone.mjs
+ import * as pw from 'playwright';
+-import { pruefung, navFertig, rollRuht } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { checkFab, checkGriff, sucheAuf } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
+-import { safariModell } from '../../AppDesign/fassung/5.19.2/tests/safari.mjs';
++import { pruefung, navFertig, rollRuht } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { checkFab, checkGriff, sucheAuf } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
++import { safariModell } from '../../AppDesign/fassung/5.19.3/tests/safari.mjs';
+ const t = pruefung('kapsel-iphone', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
+ const APP = new URL('../index.html', import.meta.url).href;
+ const viele = {}; for (let i = 0; i < 30; i++) viele[new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10)] = { weather: '☀️', program: 'Programm ' + i, quarter: 'Hotel ' + i, place: 'Sydney' };
+diff --git a/tests/kontextmenue-regeln.mjs b/tests/kontextmenue-regeln.mjs
+index acd996c..db99a12 100644
+--- a/tests/kontextmenue-regeln.mjs
++++ b/tests/kontextmenue-regeln.mjs
+@@ -4,8 +4,8 @@
+ // Liste mit 3 Einträgen – die prüft die Prüfseite von AppDesign (Teil menue, 3 Einträge in 4 Ansichten) mit Gegenprobe pruefseite:listeRueckt (APD-135/T-25);
+ // es bleiben die Kacheln der App in Listen mit 6 bis 12 Einträgen (Liste rollt, Kachel am Rand).
+ import * as pw from 'playwright';
+-import { pruefung, textSeite } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { checkContextMenus } from '../../AppDesign/fassung/5.19.2/tests/kontextmenue.mjs';
++import { pruefung, textSeite } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { checkContextMenus } from '../../AppDesign/fassung/5.19.3/tests/kontextmenue.mjs';
+ const t = pruefung('kontextmenue-regeln', pw, { out: new URL('out/', import.meta.url) });
+ const b = await t.browser();
+ // Teilbar nach Gerät (Lauf-Werkzeug, Testfall-Liste APD-5/B-5): PRUEF_GERAET=iPad oder iPhone, ohne Angabe beide.
+diff --git a/tests/link-name.mjs b/tests/link-name.mjs
+index 20cde10..f408f5e 100644
+--- a/tests/link-name.mjs
++++ b/tests/link-name.mjs
+@@ -2,9 +2,9 @@
+ // Maps-Link; er endet am ersten ‚ – ‘, Komma, Doppelpunkt oder an einer öffnenden Klammer (nicht vor einer Ziffer) – Essen und
+ // Quartier, in Tabelle (iPad), Tageskästen (iPhone) und Vorschau. Aufruf im Repo-Ordner: node tests/link-name.mjs
+ import * as pw from 'playwright';
+-import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { sucheAuf } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
++import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { sucheAuf } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+ const t = pruefung('link-name', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] }), out: new URL('out/', import.meta.url) });
+ // [Zeile, Link (null = kein Link), Fall]
+ const ESSEN = [['😋 Krone – sehr gut', 'Krone', 'L1'], ['😋 Linde, sehr gut', 'Linde', 'L2'], ['😋 Adler: Schnitzel', 'Adler', 'L3'],
+diff --git a/tests/oeffnen-position.mjs b/tests/oeffnen-position.mjs
+index ca6d10b..d8326ae 100644
+--- a/tests/oeffnen-position.mjs
++++ b/tests/oeffnen-position.mjs
+@@ -6,9 +6,9 @@
+ // läuft die Reise und ist bis heute alles erfasst, steht heute oben ohne Gelb; Reise in der Zukunft ganz oben, nichts gelb (F1–F11).
+ // Aufruf im Repo-Ordner: node tests/oeffnen-position.mjs
+ import * as pw from 'playwright';
+-import { pruefung, rolle, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { checkOpenAt, checkSideToggle, checkTurnEnd } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
++import { pruefung, rolle, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { checkOpenAt, checkSideToggle, checkTurnEnd } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+ const t = pruefung('oeffnen-position', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
+ const APP = new URL('../index.html', import.meta.url).href;
+ const iso = (start, i) => new Date(Date.parse(start + 'T00:00:00Z') + i * 864e5).toISOString().slice(0, 10);
+diff --git a/tests/offline-regeln.mjs b/tests/offline-regeln.mjs
+index efd2e0c..6e1481f 100644
+--- a/tests/offline-regeln.mjs
++++ b/tests/offline-regeln.mjs
+@@ -3,8 +3,8 @@
+ // Seit 3.14.0 auch der Offline-Hinweis (APD-6): Meldung und graue Zeile beim Start ohne Netz und beim Wechsel.
+ // Aufruf im Repo-Ordner: node tests/offline-regeln.mjs. Meldet Fehler mit Rückgabewert (pruefe.mjs).
+ import * as pw from 'playwright';
+-import { pruefung, ANSICHTEN } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { checkOffline } from '../../AppDesign/fassung/5.19.2/tests/offline.mjs';
++import { pruefung, ANSICHTEN } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { checkOffline } from '../../AppDesign/fassung/5.19.3/tests/offline.mjs';
+ const t = pruefung('offline-regeln', pw, { out: new URL('out/', import.meta.url) });
+ const b = await t.browser();
+ // Seit 3.14.0 (APD-6): mit langer Liste, damit Offline-Zeile und Backup-Kachel die Liste wirklich überdecken (APD-6/F-13)
+diff --git a/tests/regeln-ablauf.mjs b/tests/regeln-ablauf.mjs
+index d840b24..5e7c7ca 100644
+--- a/tests/regeln-ablauf.mjs
++++ b/tests/regeln-ablauf.mjs
+@@ -6,12 +6,12 @@
+ // checkFieldErrors am Titel steht nur noch in ablauf-bedienung (APD-135/T-17 bis APD-135/T-22).
+ import * as pw from 'playwright';
+ import { readFileSync } from 'node:fs';
+-import { pruefung, textSeite, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
++import { pruefung, textSeite, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
+ // Meldet Fehler mit Rückgabewert, Grundregeln nach den Schritten (seit 3.12.0, pruefe.mjs).
+ const t = pruefung('regeln-ablauf', pw, { hig: createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] }), out: new URL('out/', import.meta.url) });
+ const G = (p, name) => t.schritt(p, name, async () => {});   // Grundregeln im aktuellen Zustand
+-import { checkSearch, checkDialogHead, checkCapital, checkSpaces, checkPreview, checkEnterDone, checkSearchTop, checkFab, checkPrint, checkClear, checkSearchClearTouch, sucheAuf } from '../../AppDesign/fassung/5.19.2/tests/ablauf.mjs';
++import { checkSearch, checkDialogHead, checkCapital, checkSpaces, checkPreview, checkEnterDone, checkSearchTop, checkFab, checkPrint, checkClear, checkSearchClearTouch, sucheAuf } from '../../AppDesign/fassung/5.19.3/tests/ablauf.mjs';
+ const days = {}; for (let i = 0; i < 40; i++) { const d = new Date(Date.UTC(2026, 7, 24 + i)).toISOString().slice(0, 10); days[d] = { weather: '☀️', program: i >= 30 && i < 34 ? 'Fahrt nach Sydney' : 'Programm ' + i, comment: '😉 ok ' + 'sehr schöner Tag mit viel Sonne '.repeat(i % 3 + 1), food: '😋 Restaurant Zum Hafen – Fisch', quarter: 'Hotel Bellevue am Meer', place: 'Hafenviertel' }; }
+ const trips = [{ id: 'a', title: 'Australien', participants: 'G & A', start: '2026-08-24', end: '2026-11-11', transport: ['flug'], foodColumn: true, moodColumn: true, quarterColumn: true, days }];
+ const b = await t.browser(); const errs = { push: (...m) => m.forEach(x => t.fehler('', x)) };
+diff --git a/tests/schnittstelle-regeln.mjs b/tests/schnittstelle-regeln.mjs
+index 366127a..438d5b1 100644
+--- a/tests/schnittstelle-regeln.mjs
++++ b/tests/schnittstelle-regeln.mjs
+@@ -9,8 +9,8 @@
+ import * as pw from 'playwright';
+ import { readFileSync } from 'node:fs';
+ import { fileURLToPath } from 'node:url';
+-import { pruefung } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { checkSchnittstelle } from '../../AppDesign/fassung/5.19.2/tests/schnittstelle.mjs';
++import { pruefung } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { checkSchnittstelle } from '../../AppDesign/fassung/5.19.3/tests/schnittstelle.mjs';
+ const t = pruefung('schnittstelle-regeln', pw, { out: new URL('out/', import.meta.url) });
+ // seit 3.60.0 (AppDesign 5.0.0, APD-145/T-1, T-2): mit Browser – ui.js macht global nur AD, AD hat genau die Namen der Liste
+ const b = await t.browser();
+diff --git a/tests/start-regeln.mjs b/tests/start-regeln.mjs
+index 7d5fdf2..5f7a529 100644
+--- a/tests/start-regeln.mjs
++++ b/tests/start-regeln.mjs
+@@ -5,9 +5,9 @@
+ // Seit 3.17.0 (RLB-88): zuletzt verwendetes Reiselogbuch – iPad-Aufbau öffnet es, Startliste bleibt ohne Blau.
+ // RLB-84/F-12 (Start ohne Netz) prüft offline-regeln.mjs, RLB-84/F-18 (Löschen → Startliste) ablauf-iphone.mjs.
+ import * as pw from 'playwright';
+-import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
+-import { checkStart, checkRueckkehr, checkSpeicherAlt, checkPersist } from '../../AppDesign/fassung/5.19.2/tests/start.mjs';
++import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
++import { checkStart, checkRueckkehr, checkSpeicherAlt, checkPersist } from '../../AppDesign/fassung/5.19.3/tests/start.mjs';
+ const t = pruefung('start-regeln', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
+ const APP = new URL('../index.html', import.meta.url).href;
+ const reise = (id, title, start, end, days = {}) => ({ id, title, participants: 'Anna', start, end, transport: ['pkw'], days });
+diff --git a/tests/tastatur.mjs b/tests/tastatur.mjs
+index cc0c83d..66f730f 100644
+--- a/tests/tastatur.mjs
++++ b/tests/tastatur.mjs
+@@ -4,8 +4,8 @@
+ // (visualViewport.height), nicht das Fenster – früher wurde das Fenster auf 420 px verkleinert, dadurch schaltete die App in die
+ // iPhone-Ansicht und der Test prüfte am iPad die falsche Ansicht.
+ import * as pw from 'playwright';
+-import { pruefung } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
++import { pruefung } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
+ const t = pruefung('tastatur', pw, { hig: createCheck(), out: new URL('out/', import.meta.url) });
+ const days = { '2026-08-25': { weather: '🌤', program: 'Weiterfahrt nach Sydney', comment: '😊 Oper', food: '👍 Fisch', quarter: 'Cambridge Hotel', place: 'Sydney' } };
+ const b = await t.browser();
+diff --git a/tests/text-regeln.mjs b/tests/text-regeln.mjs
+index b500b38..abcae0b 100644
+--- a/tests/text-regeln.mjs
++++ b/tests/text-regeln.mjs
+@@ -5,8 +5,8 @@
+ // Textgröße (node tests/alle.mjs --gegenprobe text): je eingeschleustem Fehler wird genau seine Meldung rot.
+ // Aufruf im Repo-Ordner: node tests/text-regeln.mjs
+ import * as pw from 'playwright';
+-import { pruefung } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
++import { pruefung } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
+ const hig = createCheck({ skipTargets: ['table.days .ln:not(.q) a', '.box.day .ln:not(.q) a', '.dlg-body.ad-quicklook a'] });
+ const t = pruefung('text-regeln', pw, { hig, out: new URL('out/', import.meta.url) });
+ const days = {};
+diff --git a/tests/verlauf-vorschlaege.mjs b/tests/verlauf-vorschlaege.mjs
+index 75ea488..44cb54b 100644
+--- a/tests/verlauf-vorschlaege.mjs
++++ b/tests/verlauf-vorschlaege.mjs
+@@ -6,8 +6,8 @@
+ // iPad quer und hoch, iPhone hoch und quer, hell und dunkel (Grundregeln nach jedem Schritt).
+ // Aufruf im Repo-Ordner: node tests/verlauf-vorschlaege.mjs
+ import * as pw from 'playwright';
+-import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { createCheck } from '../../AppDesign/fassung/5.19.2/tests/hig.mjs';
++import { pruefung, navFertig } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { createCheck } from '../../AppDesign/fassung/5.19.3/tests/hig.mjs';
+ const t = pruefung('verlauf-vorschlaege', pw, { hig: createCheck({ skipTargets: ['.box.day .ln:not(.q) a', 'table.days .ln:not(.q) a'] }), out: new URL('out/', import.meta.url) });
+ const APP = new URL('../index.html', import.meta.url).href;
+ const TRIPS = [{ id: 'a', title: 'Wien', participants: 'G & A', start: '2026-08-24', end: '2026-08-30', transport: ['flug'], foodColumn: true, moodColumn: true, quarterColumn: true,
+diff --git a/tests/version-regeln.mjs b/tests/version-regeln.mjs
+index f3e654a..289cd28 100644
+--- a/tests/version-regeln.mjs
++++ b/tests/version-regeln.mjs
+@@ -1,8 +1,8 @@
+ // Versionskopplung App ↔ AppDesign (AppDesign/tests/version.mjs, R-10.3). Aufruf im Repo-Ordner: node tests/version-regeln.mjs.
+ // Meldet Fehler mit Rückgabewert (seit 3.12.0, pruefe.mjs).
+ import * as pw from 'playwright';
+-import { pruefung } from '../../AppDesign/fassung/5.19.2/tests/pruefe.mjs';
+-import { checkVersions } from '../../AppDesign/fassung/5.19.2/tests/version.mjs';
++import { pruefung } from '../../AppDesign/fassung/5.19.3/tests/pruefe.mjs';
++import { checkVersions } from '../../AppDesign/fassung/5.19.3/tests/version.mjs';
+ const t = pruefung('version-regeln', pw, { out: new URL('out/', import.meta.url) });
+ const b = await t.browser();
+ t.liste(await checkVersions(new URL('..', import.meta.url), b));
