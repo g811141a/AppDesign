@@ -70,7 +70,7 @@ const steht = (p, min = 200) => p.evaluate(`(async min => { ${zustandHier}
 const ausloesen = e => e.ownerDocument.defaultView.eval('window.__fokusFrei()').then(() => e.matches('input:not([type=checkbox]), textarea') ? e.focus() : e.click());
 const haengt = p => p.evaluate(() => [...document.querySelectorAll('.highlighted, .lifted, .lift-layer:not(.gone), .ad-largecontentviewer')].map(e => `${e.id ? '#' + e.id : e.tagName.toLowerCase() + '.' + [...e.classList].join('.')} ‚${e.textContent.trim().slice(0, 30)}‘`).join(', '));
 
-export async function fingerTippnKatalog(pw, { out, teil = '' } = {}) {
+export async function tippenKatalog(pw, { out, teil = '' } = {}) {
   const gpName = (process.env.PRUEF_GEGENPROBE || '').match(/^katalog:(tippen\w+)$/)?.[1] || '', gp = gpName ? GEGENPROBEN_TIPPEN[gpName] : null;
   if (gp?.text) process.env.PRUEF_TEXT = gp.text;
   const t = pruefung('bean-katalog-tippen', pw, { out }), nur = gp?.beans || (process.env.PRUEF_BEANS || '').split(',').filter(Boolean);
