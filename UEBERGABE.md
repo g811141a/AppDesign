@@ -26,7 +26,7 @@ Sitzungen: 0063 = session_01HyGMKQENJHeSLzTQDFLeSR (arbeitet), 0062 = session_01
 - 23.12. in 0067 im Fenster: 5.19.2 / 3.76.2 veröffentlichen **Ja**; Designrichtlinie 13 ‚Loslassen nicht gemeldet‘ **Ja, mit 5.20.0**.
 - 24.12. in 0068 im Fenster: 5.19.3 / 3.76.3 veröffentlichen **Ja**; P-156 **alles ok**; 5.20.0, 3.77.0 und Import 1.5.0 veröffentlichen, wenn alles grün ist, **Ja** (erledigt).
 - 24.12. in 0074 im Fenster: P-149 **alles ok**; Wackler `ablauf-wischen` ins Backlog **Nein**.
-- 24.12. in 0074 im Fenster: AppDesign 5.26.0, Reiselogbuch 3.83.0 und Import 1.5.1 nach vollem grünem Lauf auf `main` veröffentlichen **Ja**. 5.21.0 bis 5.25.0 erscheinen nicht einzeln.
+- 24.12. in 0074 im Fenster: AppDesign 5.26.0, Reiselogbuch 3.83.0 und Import 1.5.1 nach vollem grünem Lauf auf `main` veröffentlichen **Ja**. 5.21.0 bis 5.25.0 erscheinen nicht einzeln. Danach bestätigt (0074, im Chat): ‚3.83.0 wie geplant veröffentlichen‘, obwohl die Entwicklung des Reiselogbuchs laut 0063 ruht, bis die Zentralkern-Architektur umgesetzt ist.
 - Testfälle immer als Datei mitschicken.
 
 ## 3. P-148: was gilt
