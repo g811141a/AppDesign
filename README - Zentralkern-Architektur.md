@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.9.0** · Stand 24.12.2026 · Entwurf zur Freigabe
+**Version 0.10.0** · Stand 24.12.2026 · Entwurf zur Freigabe
 
 ## 0. Über dieses Dokument
 
@@ -1230,7 +1230,6 @@ function merge(mine, theirs, base) {
 - **Zähler** nehmen den größeren Wert, damit keine Nummer zweimal vorkommt.
 - **Einstellungen eines Geräts** (5.6) bleiben, wie sie sind.
 - **Doppelt gesendet** schadet nicht: Jede Änderung trägt eine Kennung, eine schon bekannte wird übergangen.
-- **Dieselbe App in zwei Fenstern:** Vor dem Speichern sieht `storage` nach, ob inzwischen ein anderes Fenster gespeichert hat, und führt dann genauso zusammen. Kein Fenster überschreibt das andere.
 
 Die Fälle, die zwischen zwei Geräten auftreten können, stehen als Prüffälle bei der Bean und gelten für jede Fassung von `sync`.
 
@@ -1744,7 +1743,7 @@ Alle privaten Apps liegen unter derselben Internetadresse. Für den Browser geh�
 | Jede App hat eine eigene Datenbank mit ihrer Kennung | große Bestände stören die anderen nicht |
 | Eine App löscht nur eigene Offline-Dateien | die anderen bleiben ohne Netz nutzbar |
 | Die Kennung einer App ändert sich nie | sonst findet sie ihre Daten nicht mehr |
-| Eine App mit fremden oder schützenswerten Daten bekommt eine **eigene Adresse** | nur sie trennt wirklich, Pflicht für die Kommerzanwendung |
+| Eine App mit fremden oder schützenswerten Daten bekommt eine **eigene Adresse** | nur sie trennt wirklich, Pflicht für die Kommerzanwendung und den Desktop-Agenten |
 
 ```js
 // Service Worker: löscht beim Aktualisieren nur die eigenen alten Dateien, nie die einer anderen App
@@ -2006,6 +2005,11 @@ Alle am 24.12.2026 in der Sitzung AppDesign 0063, wenn nicht anders angegeben.
 | **Nucleus/E-23** | Deutsch und Englisch von Anfang an, Vorgabe ist die Sprache des Geräts, der Benutzer kann umstellen | Texte nachträglich zu trennen wäre teuer |
 | **Nucleus/E-29** | Apple-Vorbilder, Fachquellen und Vergleichsbilder gehen nicht verloren: Sie stehen bei der Bean und gesammelt im Bean-Katalog (13.4) | Entscheidungen bleiben nachvollziehbar |
 | **Nucleus/E-28** | Gleiche Aktion heißt überall gleich: Übliche Aktionen stehen mit Bedeutung, Icon und Wort nur in AppDesign (9.7) | einheitliche Bedienung in allen Apps |
+| **Nucleus/E-8** | Geprüft werden geänderte Beans und alle, die sie benutzen, dazu immer das Zusammenspiel; voller Lauf spätestens nach fünf Versionen (15.2) | kurze Läufe, ohne dass etwas auf Dauer ungeprüft bleibt |
+| **Nucleus/E-24** | Daten liegen in der Datenbank des Browsers, je App in einer eigenen (11.2) | viel Platz, auch für Fotos, und ganz oder gar nicht gespeichert |
+| **Nucleus/E-17** | Der Stil gilt je Gerät und je App; Vorschau, HTML und PDF bleiben im neutralen Aussehen (8.4) | ein Abgleich ändert nie überraschend das Aussehen |
+| **Nucleus/E-27** | Fehlerprotokoll ohne Inhalte, es verlässt das Gerät nur durch Teilen (16.2) | Fehler finden, ohne Persönliches preiszugeben |
+| **Nucleus/E-26** | Private Apps teilen sich eine Adresse, die Kommerzanwendung bekommt eine eigene (16.1) | einfach für eigene Apps, getrennt bei fremden Daten |
 | **Nucleus/E-25** | Ist am Gerät keine der angebotenen Sprachen eingestellt, gilt Deutsch | Vorgabe des Nutzers |
 
 ### 22.2 Mit der Freigabe von 1.0.0 beschlossen
@@ -2017,14 +2021,9 @@ Diese Festlegungen schlägt Claude vor. Sie gelten, wenn der Nutzer das Dokument
 | **Nucleus/E-4** | vier Schichten, Benutzung nur nach unten | 4 |
 | **Nucleus/E-5** | gemeinsamer Kern in JavaScript; Java nur auf einem Server | 17, 18 |
 | **Nucleus/E-7** | Steckbrief als einzige Quelle, auch für die Regeln einer Bean | 7.3 |
-| **Nucleus/E-8** | Prüfauswahl mit allen abhängigen Beans, voller Lauf spätestens nach fünf Versionen | 15.2 |
 | **Nucleus/E-9** | Anschlüsse immer asynchron | 10 |
 | **Nucleus/E-14** | Paket je App liegt im Repo der App, gebaut aus einer festen Fassung | 14.3 |
 | **Nucleus/E-16** | Usability gehört dem Framework, mit Zuständigkeiten und Seitenmustern | 8 |
-| **Nucleus/E-17** | Der Stil gilt je Gerät; Vorschau, HTML und PDF bleiben im neutralen Aussehen | 8.4 |
-| **Nucleus/E-24** | Daten in der Datenbank des Browsers statt in `localStorage` | 11.2 |
-| **Nucleus/E-26** | Private Apps teilen sich eine Adresse, die Kommerzanwendung bekommt eine eigene | 16.1 |
-| **Nucleus/E-27** | Fehlerprotokoll ohne Inhalte, verlässt das Gerät nur durch Teilen | 16.2 |
 
 Nucleus/E-6 (ein gemeinsames `ui.js` für alle Apps) ist verworfen. Nucleus/E-10 (Reihenfolge der Apps) steht im Umsetzungsplan.
 
@@ -2105,6 +2104,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.10.0 | 24.12.2026 | Fünf Festlegungen vom Nutzer entschieden (24.12.2026, Sitzung AppDesign 0063, im Chat): Prüfen, Speicher, Stil, Fehlerprotokoll, Adresse (22.1). Der Agent bekommt eine eigene Adresse (16.1). Doppelte Aussage zu zwei Fenstern entfernt |
 | 0.9.0 | 24.12.2026 | Querprüfung aller Dateien, Absätze und Namen (Nutzer 24.12.2026, Sitzung AppDesign 0063): Gesten und Bedienwege (8.10), zwei Fenster (11.3), Prüfregeln (15.5), Tageswechsel (16.4), wo welches Wissen steht (21.3) |
 | 0.8.0 | 24.12.2026 | Frage des Nutzers (24.12.2026, Sitzung AppDesign 0063): Übersicht, wo welches Referenzdokument liegt, und Reihenfolge beim Nachsehen (13.4) |
 | 0.7.0 | 24.12.2026 | Frage des Nutzers (24.12.2026, Sitzung AppDesign 0063): Vorbilder und Quellen haben einen festen Platz im Steckbrief und im Bean-Katalog (7.3, 13.4) |

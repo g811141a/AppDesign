@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 0.4.0** · Stand 24.12.2026 · Entwurf zur Freigabe
+**Version 0.4.1** · Stand 24.12.2026 · Entwurf zur Freigabe
 
 ## 0. Wozu dieser Plan
 
@@ -76,7 +76,7 @@ Das Werkzeug ist erprobt: 33 absichtlich eingebaute Fehler werden rot, zum Beisp
 |---|---|
 | 52 Dokumente zu deinen Rückmeldungen P-147 bis P-154 lagen nur auf einem Nebenzweig | übernommen nach `arbeit/` |
 | Gesten und Bedienwege standen nicht im Konzept | Zentralkern-Architektur 8.10 |
-| App in zwei Fenstern offen, Tageswechsel um Mitternacht | 11.3 und 16.4 |
+| Tageswechsel um Mitternacht | 16.4 |
 | Prüfregeln aus der Fehlersuche: Tippen wie ein Finger, gewürfelte Abläufe | 15.5 |
 | Verlauf, Zuordnung alter Nummern, Import-Repo hatten keinen Platz | 21.3 |
 | ReiseLogBuch-Import liest das Datenformat aus `index.html` und fände es nach dem Umbau nicht mehr | Schritt 4.2 |
@@ -209,7 +209,7 @@ Die meisten Regeln beschreiben Verhalten und ziehen unverändert zu ihrer Bean. 
 
 ## 8. Was du freigeben musst
 
-**1. Das Konzept** als Version 1.0.0, mit den Festlegungen in seinem Kapitel 22.2.
+**1. Das Konzept** als Version 1.0.0, mit den restlichen, rein technischen Festlegungen in seinem Kapitel 22.2. Prüfen, Speicher, Stil, Fehlerprotokoll und Adresse sind schon entschieden (Nutzer 24.12.2026).
 
 **2. Diesen Plan,** auch die Packliste als erste neue App.
 
@@ -257,6 +257,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.4.1 | 24.12.2026 | Fünf Festlegungen des Konzepts entschieden (8), Fundliste in 2 berichtigt: Zwei offene Fenster standen schon im Konzept |
 | 0.4.0 | 24.12.2026 | Vollständige Querprüfung von jeder Datei, jedem Absatz und jedem Namen im Code aus (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat); Kapitel 2 neu, Kapitel 10 dazu, Schritte 1.3, 2.6 und 4.2 ergänzt |
 | 0.3.1 | 24.12.2026 | Quellen genauer gesammelt (184 statt 186, abgeschnittene Adressen berichtigt), Links geprüft |
 | 0.3.0 | 24.12.2026 | Quellen, Vergleichsbilder und Arbeitsdokumente in der Bestandsliste, neuer Schritt 1.5 (Frage des Nutzers 24.12.2026, Sitzung AppDesign 0063) |
