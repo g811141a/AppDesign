@@ -374,18 +374,20 @@ function touchUpInside(button, action) {
   touchActions.set(button, action);
   if (known) return;
   let touch = null, doneAt = -Infinity;   // doneAt: Zeit der letzten Wirkung bzw. des Loslassens; Infinity = gewirkt, das Ende steht noch aus
+  let clickOnly = false;   // diese Berührung wirkt nur über den Klick (ab AX1 in einer Leiste) – seit 5.24.0: bis dahin sperrte ihr Loslassen den eigenen Klick, das ⓧ leerte nie
   const moved = e => Math.hypot(e.clientX - touch.x, e.clientY - touch.y) > 10;
   const end = () => { clearTimeout(touch?.timer); touch = null; };
   const fire = at => { end(); doneAt = at; highlight.clear(); if (button.isConnected) touchActions.get(button)(); };
   button.addEventListener('pointerdown', e => {
     end();
-    if (e.pointerType === 'mouse' || (document.documentElement.classList.contains('ts-ax') && button.matches(BAR_ITEMS))) { doneAt = -Infinity; return; }
+    if (e.pointerType === 'mouse' || (document.documentElement.classList.contains('ts-ax') && button.matches(BAR_ITEMS))) { doneAt = -Infinity; clickOnly = true; return; }
+    clickOnly = false;
     touch = { id: e.pointerId, x: e.clientX, y: e.clientY, timer: setTimeout(() => fire(Infinity), TOUCH_END_MAX) };
   });
   button.addEventListener('pointermove', e => { if (touch?.id === e.pointerId && moved(e)) end(); });
   button.addEventListener('pointercancel', e => { if (touch?.id === e.pointerId) end(); if (doneAt === Infinity) doneAt = performance.now(); });
   button.addEventListener('pointerup', e => {
-    if (e.pointerType === 'mouse' || (touch && touch.id !== e.pointerId)) return;
+    if (e.pointerType === 'mouse' || clickOnly || (touch && touch.id !== e.pointerId)) return;
     if (touch && !moved(e)) fire(performance.now());
     else { end(); doneAt = performance.now(); }
   });

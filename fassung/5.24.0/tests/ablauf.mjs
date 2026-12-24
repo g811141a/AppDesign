@@ -1602,8 +1602,10 @@ export async function checkGriff(p, { zeit = 2000, where = '' } = {}) {
   await p.evaluate(() => AD.scrollview.stop()); await wait(p, 300);
   // APD-37/F-11: ‚Ans Ende‘ kommt schnell an
   await rolle(p, 0); await wait(p, 200);
-  const t1 = Date.now();
+  // gezählt ab dem Klick, nicht ab dem Aufsetzen des Fingers (seit 5.24.0 liegt er in Chromium 130 ms auf)
+  await p.evaluate(() => { window.__ansEnde = 0; addEventListener('click', () => { window.__ansEnde = Date.now(); }, { capture: true, once: true }); });
   await p.click('.ad-scrollview-buttons button:last-of-type');
+  const t1 = await p.evaluate(() => window.__ansEnde) || Date.now();
   let an = false;
   for (let i = 0; i < 40 && !an; i++) { await wait(p, 100); const a = await g(); an = Math.abs(a.ende - a.y) <= 2; }
   if (!an || Date.now() - t1 > zeit + 300) E(`‚Ans Ende‘ braucht ${Date.now() - t1} ms (höchstens ${zeit}, APD-37/F-11)`);
