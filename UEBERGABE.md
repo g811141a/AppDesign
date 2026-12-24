@@ -34,10 +34,10 @@ Sitzungen: 0062 = session_01HyGMKQpwQuL3LdXsgfJQAD, 0063 = session_01HyGMKQENJHe
 
 ## 4. Auftrag
 
-**Stand 24.12.2026, 02:20 UTC:** 5.20.0 / 3.77.0 voll grün (218 von 218, 1 Wackler `ablauf-wischen` iPad WebKit), **nicht veröffentlicht**. Offen ist die Entscheidung des Nutzers: zuerst 5.20.0 oder zuerst die Korrektur 5.19.3 / 3.76.3 (0063 bereitet sie lokal vor, vom Nutzer nicht freigegeben, Usertest P-156). Bericht: `arbeit/0067 Bericht 5.20.0.md`.
+**Stand 24.12.2026, 02:20 UTC:** 5.20.0 / 3.77.0 voll grün (218 von 218, 1 Wackler `ablauf-wischen` iPad WebKit), **nicht veröffentlicht**. **Nutzer 24.12.2026 in 0067 im Fenster: ‚Zuerst die Korrektur‘** (5.19.3 / 3.76.3, Usertest P-156, bei 0063 lokal vorbereitet). Das ist nur die Reihenfolge: Umfang, Bau und Veröffentlichen der Korrektur brauchen noch sein eigenes Ja, die Frage stellt 0063. Seine Freigabe für 5.20.0 vom 22.12. gilt damit erst nach der Korrektur und der Rückmeldung zu P-156. Bericht: `arbeit/0067 Bericht 5.20.0.md`.
 **Fehler in 5.19.2 und 5.20.0:** Ab AX1 leert das ⓧ der Suchen mit dem Finger nicht, `pointerup` setzt `doneAt` und der eigene Klick gilt als erledigt. Behebung laut 0063: c45faa2 auf `bau-0069-fehlersuche`. B-24 prüft nur das lange Drücken, kurzes Tippen ab AX1 fehlt.
 
-1. **5.20.0 / 3.77.0 mit Import 1.5.0:** voller Lauf (nach der 2-Stunden-Grenze mit `--gruen-uebernehmen` fortsetzen). Veröffentlichen ist seit 22.12. freigegeben, aber erst nach grünem Lauf. P-155 ist ok (23.12.2026), damit fehlt nur noch der grüne Lauf.
+1. **Reihenfolge:** Korrektur 5.19.3 / 3.76.3 mit 0063 abstimmen (nicht doppelt bauen, nicht doppelt fragen). Danach `origin/main` in `vorbereitung-5.20.0`, `vorbereitung-3.77.0` übernehmen, ESLint `no-undef` über `v5/ui.js`, betroffene Prüfungen, neuer voller Lauf (`--jobs 4`, zuletzt 113 min), dann 5.20.0 / 3.77.0 und Import 1.5.0 (`vorbereitung-bus`) veröffentlichen. Die grünen Ergebnisse aus 0067 gelten dann nicht mehr.
 2. **P-155 ist ok**, der Auslöser des Zustands bleibt unbekannt (nach längerer Benutzung weiter darauf achten). Symbol ‚Test ⓧ‘ beim Nutzer erst nach einem Backup löschen lassen.
 3. Danach der Reihe nach weiter; 5.21.0 bis 5.24.0 sind nicht freigegeben. Vor 5.21.0 die geänderte Prüfung `ablauf-abspielen` (APD-169/T-7) selbst ansehen, dem Nutzer zugesagt.
 4. Laut 0063 vom 23.12.2026 laufen fünf eigene Sitzungen, alle ab `bau-0063-field`, ohne Veröffentlichen: 0069 Fehlersuche in 5.24.0, 0070 Prüfungen tippen so lange wie ein echter Finger (Fund 0062), 0071 APD-195, 0072 RLB-6, 0073 APD-80 (nur Muster). Auftrag: `bau-0063-field`, `arbeit/0063 Auftrag Nacht 24.12.2026.md`. 0063 lässt nachts volle Läufe für 5.24.0, 5.21.0 und 5.23.0 laufen.
@@ -65,7 +65,7 @@ Sitzungen: 0062 = session_01HyGMKQpwQuL3LdXsgfJQAD, 0063 = session_01HyGMKQENJHe
 ## 6. Starttext
 
 ```
-AppDesign 0068 – 5.20.0 veröffentlichen, dann weiter der Reihe nach
+AppDesign 0068 – Korrektur 5.19.3, dann 5.20.0
 
 Du übernimmst die Hauptsitzung von 0067. Arbeite im Repo g811141a/AppDesign, Zweig vorarbeit-prio1, und lies dort zuerst UEBERGABE.md (auf main steht eine andere), dann die ganze Zusammenarbeit allgemein und die Überschriften der Designrichtlinie. Hole ReiseLogBuch und ReiseLogBuch-Import nach CLAUDE.md mit add_repo dazu. Auftrag: UEBERGABE Abschnitt 4. Melde dich zuerst mit send_message bei 0063 (session_01HyGMKQENJHeSLzTQDFLeSR). Was ich freigegeben habe und was nicht, steht in Abschnitt 2. Meine Prioritäten: 1. Qualität, 2. Token, 3. Zeit. Antworten deutsch, per du, kurz.
 ```
