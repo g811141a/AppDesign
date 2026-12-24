@@ -1517,8 +1517,8 @@ async function listeStehtStill(t, b, ansicht, url) {
 
 export async function katalog(pw, { out, teil = '' } = {}) {
   if (teil === 'presentation') return presentation(pw, { out });
-  if (/^tippen( iPad| iPhone)?$/.test(teil) || /^katalog:tippen/.test(process.env.PRUEF_GEGENPROBE || '')) return tippenKatalog(pw, { out, teil });   // seit 5.24.0 (0070)
-  if (teil && !['iPad', 'iPhone'].includes(teil)) { console.log(`✗ R-1.13 bean-katalog: unbekannter Teil ‚${teil}‘ (iPad, iPhone, presentation, tippen iPad, tippen iPhone oder ohne)`); process.exit(1); }
+  if (/^tippen( iPad| iPhone| Text \d+)?$/.test(teil) || /^katalog:tippen/.test(process.env.PRUEF_GEGENPROBE || '')) return tippenKatalog(pw, { out, teil });   // seit 5.24.0 (0070)
+  if (teil && !['iPad', 'iPhone'].includes(teil)) { console.log(`✗ R-1.13 bean-katalog: unbekannter Teil ‚${teil}‘ (iPad, iPhone, presentation, tippen iPad, tippen iPhone, tippen Text 53 oder ohne)`); process.exit(1); }
   const t = pruefung('bean-katalog', pw, { hig: createCheck({ skipTargets: ['.dlg-body.ad-quicklook a'] }), out });
   const url = new URL('katalog/index.html', ORDNER).href;
   // Gegenprobe APD-135/T-9 (seit 5.12.0): vN/ui.js mit eingeschleustem Fehler; eine Stelle, die nicht genau einmal vorkommt, ist ein Fehler

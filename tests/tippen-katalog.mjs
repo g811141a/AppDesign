@@ -3,14 +3,14 @@
 //   Berührung daneben: nichts bleibt gehoben. Maßstab ist dieselbe Stelle ohne Finger ausgelöst (el.click(), wie VoiceOver): Protokoll, Felder, Schalter und was offen ist, müssen gleich sein – also wirkt
 //   jedes Tippen genau einmal und nur dort. Dazu bei T-2 (R-3.6): die Schaltfläche hebt sich, bleibt unter dem Finger und wandert nicht (P-148/9); danach bleibt nichts gehoben (P-154/5).
 // Stellen: alle antippbaren Elemente der Vorführung (navigationbar: auch die Kopfzeile), je Bean eines von gleich gebauten (PRUEF_JE_ART=2: zwei); dazu FAELLE, was erst nach einem Schritt da ist (Menü, Sprechblase, Fenster …).
-// Langes Drücken (Kacheln mit AD-Bean longpress): bei T-3 geht nach 0,6 s das Kontextmenü auf, der Finger liegt ja noch – dann zählt nur, dass danach nichts hängen bleibt.
+// Langes Drücken (Kacheln mit AD-Bean longpress, ab AX1 Schaltflächen einer Leiste: Großanzeige): bei T-3 geht nach 0,6 s das Kontextmenü bzw. die Großanzeige auf, der Finger liegt ja noch – dann zählt nur, dass danach nichts hängen bleibt.
 import { pruefung } from './pruefe.mjs';
 import { arbeitsOrdner } from './version.mjs';
 import { safariWischen } from './safari.mjs';
 import { tippe, endeNach } from './tippen.mjs';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
-const ORDNER = new URL(import.meta.url.includes('/fassung/') ? '../../../' : '../', import.meta.url), V = arbeitsOrdner(ORDNER), JE_ART = +process.env.PRUEF_JE_ART || 1;
+const ORDNER = new URL(import.meta.url.includes('/fassung/') ? '../../../' : '../', import.meta.url), V = arbeitsOrdner(ORDNER), JE_ART = +process.env.PRUEF_JE_ART || 1;   // PRUEF_ZEIT=1: Dauer je Bean
 
 // Gegenproben (lauf.mjs --gegenprobe katalog, Fälle tippen…): je ein eingeschleuster Fehler in vN/ui.js bzw. vN/design.css
 export const GEGENPROBEN_TIPPEN = {
@@ -19,9 +19,16 @@ export const GEGENPROBEN_TIPPEN = {
   tippenBleibt: { was: 'T-1, T-2: die Schaltfläche bleibt nach dem Loslassen gehoben', beans: ['highlight'], ersetze: [["    el.classList.remove('highlighted');\n  };", '  };']], zeichen: /T-2 highlight [^\n]*bleibt gehoben/ },
   tippenSperrt: { was: 'T-2: ein Tippen über 200 ms löst nichts aus', beans: ['highlight'], ersetze: [["addEventListener('pointerup', () => beruehrAus(), true);", "addEventListener('pointerup', e => { if (beruehr && e.timeStamp - beruehr.t0 > 200) beruehrAbbruch(); beruehrAus(); }, true);"], ['beruehr = { el, x0: e.clientX', 'beruehr = { el, t0: e.timeStamp, x0: e.clientX']],
     zeichen: /T-2 highlight [^\n]*wirkt anders/ },
-  tippenDoppelt: { was: 'T-3: der verspätete Klick wirkt noch einmal', beans: ['searchfield'], ersetze: [['fire(Infinity)', 'fire(performance.now())']], zeichen: /T-3 searchfield [^\n]*#bksclear/ },
+  tippenDoppelt: { was: 'T-3: der verspätete Klick wirkt noch einmal', beans: ['field'], ersetze: [['fire(Infinity)', 'fire(performance.now())']], zeichen: /T-3 field [^\n]*Eingabe löschen/ },
+  tippenGross: { was: 'T-1: Skriptfehler beim Aufsetzen auf das ⓧ ab AX1 (5.20.0 vor der Korrektur)', beans: ['field'], text: '53', ersetze: [['button.matches(BAR_ITEMS)', 'button.matches(GROSS_SEL)']], zeichen: /T-1 field [^\n]*wirkt anders/ },
 };
 
+// Seiten gleichzeitig: ein Tippen besteht fast nur aus Warten (Dauer des Fingers, bis nichts mehr läuft)
+const SEITEN = 3;
+const BEANS = readdirSync(new URL('katalog/', ORDNER)).filter(f => /^[a-z]+\.js$/.test(f)).map(f => f.slice(0, -3)).filter(k => k !== 'serviceworker');
+// Teil ‚tippen Text 53‘ (iPhone hoch, PRUEF_TEXT=53): ab AX1 gehört langes Drücken in einer Leiste der Großanzeige (R-2.6), und ⓧ und Pfeil gehen einen eigenen Weg – beim Zusammenführen
+// von 5.19.2 in 5.20.0 warf er einen Skriptfehler, das ⓧ leerte mit dem Finger nicht mehr (kein p.click() zeigte es: Maus)
+const GROSS = ['field', 'searchfield', 'textview', 'decimal', 'navigationbar', 'presentation', 'segmentedcontrol', 'notice', 'guidedform', 'largecontentviewer'];
 // Stellen, die erst nach Schritten da sind: [Bean, Schritte (ohne Finger angeklickt; ‹Feld=Text› füllt; Funktion), Stellen, was der Finger absichtlich anders macht als der Klick: Stelle → oberste Zeile im Protokoll]
 const kachelAuf = sel => Object.assign(async p => { const r = await p.locator(sel).boundingBox(); await safariWischen(p, r.x + r.width - 40, r.y + r.height / 2, [1, 2, 3, 4, 5, 6, 7, 8].map(i => [-25 * i, 0, 16])); }, { text: `${sel} gewischt` });
 const FAELLE = [
@@ -65,12 +72,15 @@ const haengt = p => p.evaluate(() => [...document.querySelectorAll('.highlighted
 
 export async function tippenKatalog(pw, { out, teil = '' } = {}) {
   const gpName = (process.env.PRUEF_GEGENPROBE || '').match(/^katalog:(tippen\w+)$/)?.[1] || '', gp = gpName ? GEGENPROBEN_TIPPEN[gpName] : null;
+  if (gp?.text) process.env.PRUEF_TEXT = gp.text;
   const t = pruefung('bean-katalog-tippen', pw, { out }), nur = gp?.beans || (process.env.PRUEF_BEANS || '').split(',').filter(Boolean);
   if (gpName && !gp) t.fehler('R-3.6', `unbekannte Gegenprobe ‚${gpName}‘`);
   let ui = readFileSync(new URL(`${V}/ui.js`, ORDNER), 'utf8');
   for (const [alt, neu] of gp?.ersetze || []) { if (ui.split(alt).length !== 2) t.fehler('R-3.6', `Gegenprobe ${gpName}: Stelle nicht genau einmal in ${V}/ui.js`); ui = ui.replace(alt, () => neu); }
   const b = await t.browser(); let n = 0;
-  for (const ansicht of gp ? ['iPad quer'] : ['iPad quer', 'iPhone hoch'].filter(a => a.startsWith(teil.replace(/^tippen ?/, '')))) {
+  const gross = /Text/.test(teil), geraet = teil.replace(/^tippen ?/, '').replace(/ ?Text \d+$/, '');
+  // eine Seite (eigener Speicher): arbeitet Aufträge ab, bis keiner mehr da ist
+  const arbeite = async (ansicht, auftraege) => {
     const p = await t.seite(b, ansicht);
     // jedes Laden beginnt ohne gespeicherte Daten; Drucken und Teilen enden sofort (sonst hängt das Protokoll vom Druckdienst ab)
     await p.addInitScript(() => { try { localStorage.clear(); } catch { } window.print = () => {}; navigator.canShare = () => true; navigator.share = async () => {};
@@ -82,30 +92,29 @@ export async function tippenKatalog(pw, { out, teil = '' } = {}) {
     // Ausgangslage: zuerst nur schließen und neu zeichnen; steht die Bean dann nicht wie frisch geladen da, neu laden
     const start = async (bean, frisch, schritte) => {
       await p.evaluate(b => { [...AD.presentation.stack].reverse().forEach(h => AD.presentation.dismiss(h)); if (AD.msg.open) AD.msg.close(); document.activeElement?.blur?.(); __katalog.showBean('serviceworker'); __katalog.showBean(b); }, bean);
-      if (await steht(p, 100) !== frisch.z) frisch.z = await lade(bean);
+      if (await steht(p, 100) !== frisch.z) { frisch.z = await lade(bean); frisch.n = (frisch.n || 0) + 1; }
       for (const s of schritte) { if (typeof s === 'function') { await s(p); await steht(p, 150); continue; }
         const [, sel, text] = s.match(/^(#\w+)=(.*)$/) || [];
-        if (sel) { await p.locator(sel).focus(); await p.locator(sel).fill(text); } else { const e = await p.$(s); if (!e) throw new Error(`Schritt ${s} fehlt`); await e.evaluate(ausloesen); }
+        if (sel) { await p.locator(sel).focus(); await p.locator(sel).fill(text); } else { const e = await p.$(s); if (!e) throw new Error(`Schritt ${s} fehlt`); await e.evaluate(e => { const r = e.getBoundingClientRect(); if (r.top < 100 || r.bottom > innerHeight - 100) e.scrollIntoView({ block: 'center' }); }); await e.evaluate(ausloesen); }
         await steht(p, 150); }
     };
-    const beans = (await (await lade('highlight'), p.evaluate(() => __katalog.beans()))).filter(k => !nur.length || nur.includes(k));
-    for (const bean of beans) {
-      const frisch = { z: await lade(bean) };
-      const ziele = await p.evaluate(([je, kopf]) => { const arten = {}, liste = [];
+    for (let a; (a = auftraege.shift());) { const [bean, fall] = a;
+      const frisch = { z: await lade(bean) }, t0 = Date.now(); let k = 0;
+      const ziele = fall ? [] : await p.evaluate(([je, kopf]) => { const arten = {}, liste = [];
         for (const e of document.querySelectorAll('#bkProbe button, #bkProbe a[href], #bkProbe label.check, #bkProbe input, #bkProbe textarea, #bkProbe .irow, #bkProbe [onclick]' + (kopf ? ', #app > .ad-navigationbar button' : ''))) {
           if (e.disabled || !e.getClientRects().length || (e.matches('.irow') && !e.matches('button') && !e.onclick) || e.closest('label.check') && !e.matches('label')) continue;
-          const art = e.tagName + [...e.classList].filter(c => !/on|current|visible/.test(c)).join('.') + '<' + e.parentElement.className + '|' + (e.dataset.adBean || ''); if ((arten[art] = (arten[art] || 0) + 1) > je) continue;
+          const art = e.tagName + [...e.classList].filter(c => !/^(on|current|visible)$/.test(c)).join('.') + '<' + e.parentElement.className + '|' + (e.dataset.adBean || ''); if ((arten[art] = (arten[art] || 0) + 1) > je) continue;
           const alle = [...document.querySelectorAll('#app *')]; liste.push(e.id ? '#' + CSS.escape(e.id) : `nr:${alle.indexOf(e)}`);
         } return liste; }, [JE_ART, bean === 'navigationbar']);
-      const faelle = [[bean, [], ziele], ...FAELLE.filter(f => f[0] === bean)];
-      for (const [, schritte, stellen, anders = {}] of faelle) for (const stelle of stellen) {
+      const [, schritte, stellen, anders = {}] = fall || [bean, [], ziele];
+      for (const stelle of stellen) {
         const wo = () => p.evaluateHandle(s => s.startsWith('nr:') ? document.querySelectorAll('#app *')[+s.slice(3)] : [...document.querySelectorAll(s)].find(e => e.getClientRects().length && !e.disabled), stelle).then(h => h.asElement());
         const los = async () => { await start(bean, frisch, schritte); return wo(); };
         try {
           let el = await los();
           if (!el) { if (schritte.length && !(bean === 'splitview')) t.fehler('R-3.6', `T-1 ${bean} ${stelle} fehlt nach ${schritte.map(s => s.text || s).join(' › ')}`); continue; }
-          const art = await el.evaluate(e => ({ name: e.id ? '#' + e.id : (e.getAttribute('aria-label') || e.textContent.trim().slice(0, 30) || e.className), lang: e.dataset.adBean === 'longpress', knopf: e.matches('button'), feld: e.matches('input, textarea'), schicht: e.matches('.layer') }));
-          const name = `${bean} ${schritte.length ? (schritte.at(-1).text || schritte.at(-1)) + ' › ' : ''}${art.name}`; n++;
+          const art = await el.evaluate(e => ({ name: e.id ? '#' + e.id : (e.getAttribute('aria-label') || e.textContent.trim().slice(0, 30) || e.className), lang: e.dataset.adBean === 'longpress' || (document.documentElement.classList.contains('ts-ax') && e.matches(':is(.ad-navigationbar, .bbar, .dlg-head, .side-head, #side .ad-searchfield, .ad-scrollview-buttons) button')), knopf: e.matches('button'), feld: e.matches('input, textarea'), schicht: e.matches('.layer') }));
+          const name = `${bean} ${schritte.length ? (schritte.at(-1).text || schritte.at(-1)) + ' › ' : ''}${art.name}`; n++; k++;
           const setze = async (e, o) => art.schicht ? tippe(p, await e.evaluate(e => { for (const [x, y] of [[12, innerHeight - 12], [innerWidth - 12, innerHeight - 12], [12, innerHeight / 2]]) if (document.elementFromPoint(x, y) === e) return { x, y }; return { x: 12, y: 12 }; }), o) : tippe(p, e, o);
           // Maßstab: ohne Finger (Feld: Fokus)
           await el.evaluate(ausloesen); let soll = await steht(p, 200);
@@ -119,15 +128,20 @@ export async function tippenKatalog(pw, { out, teil = '' } = {}) {
               if (!h.gehoben && !art.lang && !/ad-field-clear|clear$/.test(stelle)) t.fehler('R-3.6', `T-2 ${name}: hebt sich beim Berühren nicht`);
             }
           }
-          el = await los(); await setze(el, { ms: 700, ende: false }); await endeNach(p); const ist = await steht(p, 200);
+          el = await los(); await setze(el, { ms: 900, ende: false }); await endeNach(p); const ist = await steht(p, 200);
           if (!art.lang && ist !== soll) t.fehler('R-3.6', `T-3 ${name}: Loslassen nicht gemeldet, nach dem späten Ende anders als der Klick – ${unterschied(soll, ist)}`);
           // T-4: die nächste Berührung (daneben) nimmt alles weg, was noch gehoben ist; ob gewöhnliches Tippen danach wirkt, zeigt T-1 der nächsten Stelle
           await p.evaluate(() => { for (const typ of ['pointerdown', 'pointerup']) document.body.dispatchEvent(new PointerEvent(typ, { bubbles: true, pointerId: 990, pointerType: 'touch', isPrimary: true, clientX: 1, clientY: 1 })); }); await p.waitForTimeout(250);
           const rest = await haengt(p); if (rest) t.fehler('R-3.6', `T-4 ${name}: nach einem nicht gemeldeten Loslassen bleibt auch bei der nächsten Berührung gehoben: ${rest}`);
         } catch (e) { t.fehler('R-3.6', `${bean} ${stelle}: bricht ab – ${e.message.split('\n')[0]}`); frisch.z = await lade(bean); }
       }
+      if (process.env.PRUEF_ZEIT) console.log(`ℹ ${ansicht} ${bean}${fall ? ' › ' + schritte.map(s => s.text || s).join(' › ') : ''}: ${k} Stellen, ${((Date.now() - t0) / 1000).toFixed(1)} s, ${frisch.n || 0}-mal neu geladen`);
     }
     await p.close();
+  };
+  for (const ansicht of gp ? [gp.text ? 'iPhone hoch' : 'iPad quer'] : gross ? ['iPhone hoch'] : ['iPad quer', 'iPhone hoch'].filter(a => a.startsWith(geraet))) {
+    const auf = [...FAELLE.map(f => [f[0], f]), ...BEANS.map(k => [k, null])].filter(([k]) => nur.length ? nur.includes(k) : !gross || GROSS.includes(k));
+    await Promise.all(Array.from({ length: SEITEN }, () => arbeite(ansicht, auf)));
   }
   console.log(`ℹ ${n} Stellen getippt (je kurz, lang und ohne gemeldetes Loslassen)`);
   await t.ende(b);
