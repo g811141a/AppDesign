@@ -49,6 +49,7 @@
 //       und .blase heißen .ad-scrollview-… (ALTE_KLASSEN); Gegenprobe oldCapsule
 //   APD-186/T-1 (seit 5.21.0, R-3.2) Schattenwerte stehen nur in design.css bei --shadow-…: überall sonst (design.css, App, Vorlage, Katalog) nur var(--shadow-…), none, ein
 //       Rahmen nach innen (inset) oder das Loch im Grau (200vmax); --float, --table-shadow, --glow-accent und --glow-danger gibt es nicht mehr (shadowValues); Gegenprobe ownShadow
+//   APD-200/T-5 (seit 5.26.0, R-1.8) jedes Symbol, das App, Vorlage oder Katalog mit icon: '…' nennt, steht in ICONS von ui.js (knownIcons); Gegenprobe unknownIcon
 // Gegenproben (PRUEF_GEGENPROBE=schnittstelle:<fall>, lauf.mjs --gegenprobe schnittstelle): global (window.setHtml bleibt global, APD-145/T-1),
 // fehlt (setHtml fehlt in AD, APD-145/T-2), ohneAD (ein Aufruf setHtml( ohne AD. in der App, APD-145/T-3), englisch (ein deutscher Name in der Liste,
 // APD-145/T-6), markCss (seit 5.6.0: mark { … } im Stil der App, APD-142/Q-11), scrollanchor (seit 5.10.0: eine Zeile des alten Blocks – sideTurning – in der
@@ -109,6 +110,7 @@ export const GEGENPROBEN_SCHNITTSTELLE = {
   oldCapsule: { zeichen: /R-1\.13 APD-136\/Y-39 index\.html: id="toTop"/, was: 'das Markup der Kapsel in der App (APD-136/Y-39)' },   // seit 5.20.0
   dataTheme: { zeichen: /R-1\.14 APD-135\/T-45 index\.html Z\. \d+: data-theme/, was: 'eine Regel :root[data-theme="dark"] im Stil der App (APD-135/T-45)' },   // seit 5.13.0
   ownShadow: { zeichen: /R-3\.2 APD-186\/T-1 index\.html Z\. \d+: eigener Schatten/, was: 'ein eigener Schattenwert im Stil der App (APD-186/T-1)' },   // seit 5.21.0
+  unknownIcon: { zeichen: /R-1\.8 APD-200\/T-5 katalog\/longpress\.js Z\. \d+: Symbol ‚gibt-es-nicht‘/, was: 'ein unbekanntes Symbol in einer Katalogdatei (APD-200/T-5)' },   // seit 5.26.0
   // APD-136/Y-9: ein alter Weg kommt in die Vorlage bzw. in eine Katalogdatei zurück
   oldWayTemplate: { zeichen: /R-1\.13 APD-136\/Y-1 vorlage\/index\.html Z\. \d+: .*openMenu/, was: 'ein Aufruf AD.openMenu in der Vorlage (APD-136/Y-1)' },
   oldWayBack: { zeichen: /R-1\.13 APD-136\/Y-16 ui\.js: ‚openMenu‘/, was: 'openMenu kommt in ui.js zurück (APD-136/Y-16)' },   // seit 5.18.0
@@ -338,6 +340,14 @@ export function keineLeistenhoehe(name, src) {
 }
 // APD-186/T-1 (seit 5.21.0, R-3.2): ein Schatten für alles – Werte nur bei --shadow-… in design.css
 export const SHADOW_NAMES_OLD = ['--float', '--table-shadow', '--glow-accent', '--glow-danger'];
+// APD-200/T-5 (seit 5.26.0): Symbole aus icon: '…' stehen in ICONS (ui.js); Emojis (Verkehrsmittel der App) sind Inhalt, kein Symbolname; files = [[Name, Quelltext], …]
+function knownIcons(uiSrc, files) {
+  const block = (/^const ICONS = \{\n([\s\S]*?)^\};/m.exec(uiSrc) || [])[1] || '';
+  const known = new Set([...block.matchAll(/^\s*'?([a-z][a-z0-9-]*)'?\s*:/gm)].map(m => m[1]));
+  if (known.size < 20) return [`R-1.8 APD-200/T-5 ui.js: ICONS nicht gelesen (${known.size} Symbole)`];
+  return files.flatMap(([name, src]) => [...src.matchAll(/\bicon:\s*'([a-z][a-z0-9-]*)'/g)].filter(m => !known.has(m[1]))
+    .map(m => `R-1.8 APD-200/T-5 ${name} Z. ${src.slice(0, m.index).split('\n').length}: Symbol ‚${m[1]}‘ steht nicht in ICONS`));
+}
 export function shadowValues(name, src) {
   const leer = m => m.replace(/[^\n]/g, ' '), out = [], tokens = name === 'design.css';
   const code = src.replace(/<!--[\s\S]*?-->/g, leer).replace(/\/\*[\s\S]*?\*\//g, leer).replace(/(^|[^:'"`\\])\/\/[^\n]*/g, (m, a) => a + leer(m.slice(a.length)));
@@ -518,6 +528,7 @@ export async function checkSchnittstelle(appDir, {
   if (swSrc) fehler.push(...nutzer('sw.js', [{ code: swSrc, start: 0 }], { erlaubt: SW_NAMEN, uiN, eigene: new Set(deklarationen(swSrc).map(d => d.name)), tc: 'APD-142/S-7', app: true,
     wo: 'gibt es im Service Worker nicht – sw.js nutzt nur AD.createServiceWorker (AD-Bean serviceworker, serviceworker.js derselben Fassung)' }), ...alteImText('sw.js', swSrc));
   if (swSrc && swBean) for (const n of SW_NAMEN) if (!new RegExp(`\\bget ${n}\\(\\)`).test(swBean)) fehler.push(`R-1.14 APD-142/S-7 serviceworker.js der Fassung stellt AD.${n} nicht bereit`);
+  fehler.push(...knownIcons(uiSrc, [[path.basename(html), htmlSrc], ...(vorlage ? [['vorlage/index.html', fs.readFileSync(vorlage, 'utf8')]] : [])]));   // APD-200/T-5 (seit 5.26.0)
   // APD-145/T-4: Vorlage (Prüfseite) und Bean-Katalog
   if (vorlage) {
     let v = fs.readFileSync(vorlage, 'utf8');
@@ -534,6 +545,8 @@ export async function checkSchnittstelle(appDir, {
     const idx = fs.readFileSync(path.join(katalog, 'index.html'), 'utf8');
     const js = fs.readdirSync(katalog).filter(f => f.endsWith('.js')).map(f => ({ f, code: fs.readFileSync(path.join(katalog, f), 'utf8') }));
     if (gp === 'oldWayCatalog') js.find(x => x.f === 'longpress.js').code += "\nAD.confirmPop(document.body, 'Gegenprobe', { label: 'Ok' });\n";   // APD-136/Y-9
+    if (gp === 'unknownIcon') js.find(x => x.f === 'longpress.js').code += "\n({ icon: 'gibt-es-nicht' });\n";   // APD-200/T-5
+    fehler.push(...knownIcons(uiSrc, js.map(({ f, code }) => [`katalog/${f}`, code])));
     fehler.push(...columnsOnlyBean('katalog/index.html', idx), ...capsuleOnlyBean('katalog/index.html', idx), ...onlyPresentation('katalog/index.html', seitenCode(idx), { tc: 'APD-136/Y-2' }), ...scrollanchorNurBean('katalog/index.html', idx), ...js.flatMap(({ f, code }) => onlyPresentation(`katalog/${f}`, [{ code, start: 0 }], { tc: 'APD-136/Y-2' })));
     const eigene = new Set([...seitenCode(idx), ...js].flatMap(t => deklarationen(t.code).map(d => d.name)));
     // der Katalog führt die Beans vor – auch ihre Exemplare aus dem Teil pruefungen (AD.alert)

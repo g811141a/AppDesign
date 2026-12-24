@@ -21,7 +21,7 @@ Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 24.12.2026, Sitzung
 - **`v5/ui.js`:** Die neue Bean `validation` prüft die Angaben eines Fensters, zeigt Meldungen erst nach einer Eingabe und springt beim Häkchen zur ersten fehlenden Angabe. `segmentedcontrol` kann jetzt eine Auswahl halten
   (`control`); Werte, die es nicht kennt, bleiben erhalten.
 - **Vorlage:** nutzt `validation`.
-- **Prüfungen:** APD-200/T-1 bis APD-200/T-4 im Bean-Katalog.
+- **Prüfungen:** APD-200/T-1 bis APD-200/T-4 im Bean-Katalog; APD-200/T-5 jedes genannte Symbol gibt es (`schnittstelle`, Gegenprobe `schnittstelle:unknownIcon`).
 - AD-Bean: `validation` (neu), `segmentedcontrol`
 
 **APD-201 – Liste der Seitenleiste als Bean, gemeinsame Hilfen**

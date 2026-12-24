@@ -5,7 +5,7 @@
 // (#bkVaTitleWarn) und der Auswahl #bkVaKind (#bkVaKindWarn).
 'use strict';
 catalogBean({
-  id: 'validation', name: 'Pflichtfelder prüfen', area: 'Eingabe', icon: 'list-checks', since: '5.26.0', section: '8, 15.11',
+  id: 'validation', name: 'Pflichtfelder prüfen', area: 'Eingabe', icon: 'check', since: '5.26.0', section: '8, 15.11',
   abstract: 'Prüft die Angaben eines Fensters. Eine Meldung steht rot unter ihrem Feld, aber erst nach einer Eingabe; das Häkchen zeigt alle fehlenden Angaben und springt zur ersten. Ohne Änderung schließt es einfach.',
   create: 'AD.createValidation(root, { rules, unchanged })',
   properties: [['rules', '–', 'Pflicht: { Name: { fields, message, text, after } } – text ist eine Funktion → Meldung, leer = in Ordnung; after nennt eine Regel, deren Eingabe genügt.'],
