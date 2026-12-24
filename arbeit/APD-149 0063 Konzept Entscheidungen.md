@@ -1,6 +1,6 @@
 # Zentralkern-Architektur: Entscheidungen für Version 0.4.0 (Sitzung AppDesign 0063)
 
-**Stand 24.12.2026** · Diskussion mit dem Nutzer im Chat, eingearbeitet in Version 0.4.0.
+**Stand 24.12.2026** · Diskussion mit dem Nutzer im Chat, eingearbeitet in Version 0.4.0, nach dem vollständigen Abgleich 0.5.0.
 
 ## Entschieden (Nutzer 24.12.2026, im Chat)
 
@@ -25,7 +25,7 @@
 7. **Neue App:** Sie besteht aus einer Beschreibung und kleinen Fachregeln, alles Übrige bringt AppDesign mit. Reicht das nicht: zuerst eine Bean anders einstellen, dann eine eigene Ansicht in der App, eine neue Bean erst, wenn eine zweite App dasselbe braucht. Beim Agenten ist der programmierte Teil größer.
 8. **Kommerzanwendung:** Oberfläche mit AppDesign, Server mit Spring Boot und Datenbank. Die App arbeitet auch ohne Netz weiter und prüft Eingaben sofort, verbindlich prüft der Server, dort auch Anmeldung, Rechte und Protokoll der Änderungen. Zwei Benutzer am selben Datensatz: verschiedene Felder gelten beide, beim selben Feld fragt die App nach. Tabellen und Diagramme werden erst mit der Anwendung gebaut, im Konzept nur Platz dafür. Offen: Zweck und Einsatzort (unterwegs oder Schreibtisch).
 9. **Agent:** Drei Stufen: ansehen (nur freigegebene Ordner), vorschlagen (Liste, der Nutzer bestätigt alles, einen Teil oder nichts), selbst erledigen (nur einzeln freigegebene Regeln, jederzeit widerrufbar). Nie endgültig löschen, nur Papierkorb; nie überschreiben; jede Aktion im Protokoll und rückgängig zu machen; nichts außerhalb der freigegebenen Ordner; Inhalte verlassen den Mac nur mit Zustimmung. Oberfläche AppDesign, dazu ein Hilfsprogramm auf dem Mac (Technik offen, Java möglich). Vorschlagen, bestätigen, protokollieren und rückgängig machen als allgemeine Beans.
-10. **Sprachen:** Deutsch und Englisch von Anfang an. Der Benutzer entscheidet selbst, die Vorgabe ist die aktuelle Spracheinstellung des Geräts.
+10. **Sprachen:** Deutsch und Englisch von Anfang an. Der Benutzer entscheidet selbst, die Vorgabe ist die aktuelle Spracheinstellung des Geräts. Ist dort keine der angebotenen Sprachen eingestellt, gilt Deutsch.
 
 ## Beim Einarbeiten berichtigt
 

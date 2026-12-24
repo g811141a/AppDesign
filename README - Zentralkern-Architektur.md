@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.4.0** · Stand 24.12.2026 · Entwurf zur Freigabe
+**Version 0.5.0** · Stand 24.12.2026 · Entwurf zur Freigabe
 
 ## 0. Über dieses Dokument
 
@@ -187,6 +187,9 @@ Packliste/
   sw.js              Offline-Betrieb, 5 Zeilen
   lib/               Paket aus AppDesign: nur die nötigen Beans und Stile, vom Werkzeug gebaut
   tests/             Prüfungen der App
+  README.md          Einstieg mit verwendeten Versionen
+  PROMPT.md          Funktionsbeschreibung, dazu jede bewusste Abweichung vom Üblichen
+  CHANGELOG.md, BACKLOG.md
 ```
 
 ### 5.2 Die Beschreibung
@@ -297,6 +300,8 @@ Immer in dieser Reihenfolge:
 3. **Gleicher Name:** Die App meldet eine eigene Bean mit dem Namen der vorhandenen an und ersetzt oder erweitert sie (12.4).
 4. **Andocken:** Eine zweite App braucht es auch, dann wird es eine Bean in AppDesign.
 
+Weicht eine App bewusst vom Üblichen ab, steht das mit Grund und Datum in ihrer Funktionsbeschreibung. Die Prüfung kennt genau diese Ausnahme und keine andere.
+
 ### 5.6 Einstellungen: was gilt
 
 Für jede Einstellung gibt es vier Ebenen. Die speziellere gewinnt:
@@ -383,6 +388,11 @@ sequenceDiagram
   F->>B: betroffene Ansichten neu zeichnen
   B-->>N: neuer Stand sichtbar
 ```
+
+**Neu zeichnen, ohne zu stören:**
+- Ein Feld mit Fokus und der Rollbereich bleiben **dieselben Elemente**. Würden sie ersetzt, ginge am iPhone die Tastatur zu, und alles spränge.
+- Der oberste sichtbare Eintrag bleibt an seiner Stelle.
+- Solange ein Fenster offen ist, bewegt sich nichts dahinter.
 
 ### 6.4 Ein Fenster zum Erfassen
 
@@ -475,7 +485,9 @@ Jede Ansicht hat eine Adresse, auch in einer App ohne Server:
 | `#/trip/k3f9/item/2` | einen Untereintrag, Fenster offen |
 | `#/deleted` | ‚Zuletzt gelöscht‘ |
 
-- **Neu laden** öffnet dieselbe Ansicht an derselben Stelle. Ein Start vom Home-Bildschirm beginnt auf dem iPhone bei der Liste, auf dem iPad beim aktuellen Eintrag.
+- **Lädt die App sich selbst neu,** zum Beispiel für eine neue Version, merkt sie sich vorher Ansicht und Stelle und öffnet genau dort wieder.
+- **Jedes andere Laden ist ein Start:** in schmaler Anordnung mit der Liste, in breiter mit dem aktuellen Eintrag. Safari verrät nicht, ob der Benutzer die App neu geöffnet oder das Gerät sie im Hintergrund beendet hat.
+- **Rückkehr aus dem Hintergrund** ändert nichts.
 - **Ein Link** führt direkt auf einen Eintrag. Gibt es ihn nicht mehr, erscheint die Liste mit einem Hinweis.
 - **Ungesicherte Eingaben:** Vor jedem Wechsel fragt der Ablauf offene Fenster. Erst wenn sie zustimmen, geht es weiter. Die Vorlage dafür ist `BeforeLeaveEvent` in Vaadin.
 - **Zurück** geht mit der Geste, der Schaltfläche und der Tastatur denselben Weg.
@@ -631,7 +643,7 @@ Gute Bedienung ist im Framework eingebaut, nicht Aufgabe der einzelnen App. Die 
 | Alles gut zu lesen: Kontrast, Textgröße des Geräts | Stil, Basis | automatisch |
 | Gleiches sieht gleich aus, heißt gleich und verhält sich gleich | Bean, Seitenmuster | automatisch |
 | Bedienbar mit Finger, Maus, Tastatur und VoiceOver | Bean | automatisch, VoiceOver am Gerät |
-| Erst fragen, dann zerstören, und immer ein Weg zurück | Ablauf, Bean `alert` | automatisch |
+| Erst fragen, dann zerstören. Was sich zurückholen lässt, fragt nicht | Ablauf, Bean `presentation` | automatisch |
 | Drehen, Tastatur und Fenstergröße ändern nur die Anordnung, nie die Stelle | Bean | automatisch, Usertest am Gerät |
 | Wenige Schritte bis zum Ziel | App mit dem passenden Seitenmuster | Usertest |
 | Fühlt sich ruhig an: nichts springt, nichts flackert | Bean | Usertest am Gerät |
@@ -668,8 +680,8 @@ flowchart TB
 
 | Datei | Bestimmt | Austauschbar |
 |---|---|---|
-| **Basis** | Größen, Abstände, Anordnung, Trefferflächen, Verhalten, Bedienungshilfen; dazu Vorgaben für alle Stilwerte | nein |
-| **Form** | Rundung von Schaltflächen, Kacheln, Menüs und Feldern; Schriftart, Linien, Schatten | ja |
+| **Basis** | Größen, Abstände, Anordnung, Trefferflächen, Bewegungen, Symbole, Bedienungshilfen; dazu Vorgaben für alle Stilwerte | nein |
+| **Form** | Rundung von Schaltflächen, Kacheln, Menüs, Feldern und Fenstern; Schriftart, Linien, Schatten | ja |
 | **Farben** | Flächen, Text, Akzent, Warnung; je hell, dunkel und mit ‚Kontrast erhöhen‘ | ja |
 
 Drei Formen und fünf Farbkombinationen ergeben 15 Varianten aus nur acht kleinen Dateien.
@@ -678,7 +690,7 @@ Drei Formen und fünf Farbkombinationen ergeben 15 Varianten aus nur acht kleine
 
 ```css
 /* Form ‚leicht gerundet‘ */
-:root:root { --r-control: 8px; --r-card: 10px; --r-menu: 8px; --r-field: 6px; }
+:root:root { --r-control: 8px; --r-card: 10px; --r-menu: 8px; --r-field: 6px; --r-sheet: 12px; }
 ```
 
 ```css
@@ -718,7 +730,7 @@ So arbeitet der Wechsel, auch bei fehlender Datei und schnellem Umschalten:
 
 ```js
 // Teil der Bean appearance: tauscht Form und Farben im laufenden Betrieb. choices: { form: ['round', …], color: ['apple', …] }
-function createStyles({ choices, path, storage }) {
+function createStyles({ app, choices, path, storage }) {
   const links = {}, wanted = {}, value = {};
   for (const l of document.querySelectorAll('link[data-style]')) { links[l.dataset.style] = l; value[l.dataset.style] = l.dataset.name; }
   const select = (kind, name) => new Promise(done => {
@@ -728,7 +740,7 @@ function createStyles({ choices, path, storage }) {
     link.onload = () => {
       if (wanted[kind] !== name) { link.remove(); return done(false); }   // inzwischen etwas anderes gewählt
       links[kind]?.remove(); links[kind] = link; value[kind] = name;      // erst jetzt fällt der alte Stil weg
-      storage.setItem(`style.${kind}`, name); done(true);
+      storage.setItem(`${app}.style.${kind}`, name); done(true);
     };
     link.onerror = () => { link.remove(); done(false); };                 // Datei fehlt: alles bleibt, wie es war
     document.head.append(link);
@@ -744,7 +756,7 @@ function createStyles({ choices, path, storage }) {
 <script>
   // gewählten Stil laden, bevor etwas zu sehen ist; document.write hält das Zeichnen an, bis die kleinen Dateien da sind
   for (const [kind, names] of [['form', ['round', 'soft']], ['color', ['apple', 'slate']]]) {
-    const saved = localStorage.getItem(`style.${kind}`), name = names.includes(saved) ? saved : names[0];
+    const saved = localStorage.getItem(`packliste.style.${kind}`), name = names.includes(saved) ? saved : names[0];
     document.write(`<link rel="stylesheet" data-style="${kind}" data-name="${name}" href="lib/styles/${kind}/${name}.css">`);
   }
 </script>
@@ -766,7 +778,7 @@ Ein neuer Stil darf den Testaufwand nicht vervielfachen. Weil er nur Werte enth�
 | Prüfung | Wie | Dauer |
 |---|---|---|
 | Nur erlaubte Werte, keine Größen | ohne Browser | unter 1 Sekunde |
-| Kontrast: Text mindestens 4,5 : 1, Schaltflächen und Icons 3 : 1, mit ‚Kontrast erhöhen‘ je 1,5 mehr | ohne Browser, hell und dunkel | unter 1 Sekunde |
+| Kontrast: Text mindestens 4,5 : 1, große Schrift, Schaltflächen und Icons 3 : 1, mit ‚Kontrast erhöhen‘ alles 4,5 : 1 | ohne Browser, hell und dunkel | unter 1 Sekunde |
 | Größen gleich wie in der Vorgabe, kein Text abgeschnitten | Bean-Katalog, alle Beans, mit größter Schrift | Minuten |
 | Gefällt es? | Nutzer im Bean-Katalog | – |
 
@@ -774,13 +786,15 @@ Apps werden nur in der Vorgabe geprüft.
 
 ### 8.6 Geräte
 
-Aus derselben Beschreibung entsteht für jede Breite die passende Anordnung:
+Aus derselben Beschreibung entsteht für jede Größe die passende Anordnung. Es entscheidet der **Platz, nicht das Gerät:** Ein schmales Fenster am iPad verhält sich wie ein iPhone.
 
-| Gerät | Anordnung |
-|---|---|
-| iPhone | eine Seite nach der anderen, Fenster in der Mitte |
-| iPad | Liste und Inhalt nebeneinander |
-| Desktop mit Maus und Tastatur | wie iPad, dazu Tastenkürzel und Zeigerwirkung |
+| Anordnung | Wann | Aufbau |
+|---|---|---|
+| **schmal** | unter 700 px breit oder unter 500 px hoch: iPhone hoch und quer, schmales Fenster | eine Seite nach der anderen |
+| **breit** | iPad, Desktop | Liste und Inhalt nebeneinander |
+| **breit mit Maus und Tastatur** | Desktop | wie breit, dazu Tastenkürzel und Zeigerwirkung |
+
+Bausteine, Bedienung und Wörter sind überall gleich. Fenster stehen immer in der Mitte.
 
 Auf iPhone und iPad stehen Einträge immer als Kacheln. Nur am Desktop darf eine App sie zusätzlich als dichte Tabelle zeigen, wenn viele Datensätze verglichen werden.
 
@@ -798,6 +812,31 @@ flowchart TB
 ```
 
 Neue Oberflächen beginnen immer mit einem Bild, nicht mit Code. Was der Nutzer einmal abgenommen hat, wird nicht noch einmal von Hand getestet.
+
+### 8.8 Bedienungshilfen
+
+Jede Bean bringt sie fertig mit. Die App tut nichts dafür:
+
+| Einstellung am Gerät | Was die Beans tun |
+|---|---|
+| **Textgröße** (14 bis 53) | Schrift, Icons und Mindesthöhen wachsen mit, sofort und ohne Neuladen. Leisten wachsen nur bis zu einer Grenze. Bei sehr großer Schrift steht Nebeneinanderliegendes untereinander |
+| **Kontrast erhöhen** | zweite Farbtabelle des Stils, jeder Text und jedes Icon mindestens 4,5 : 1 |
+| **Bewegung reduzieren** | Überblenden statt Gleiten, Wachsen und Federn |
+| **VoiceOver** | Name, Rolle und Zustand für jedes Element, Fokus geht mit Fenstern hin und zurück, Wichtiges wird angesagt |
+| **Tastatur** | Pfeile, Tab, Eingabe und Esc überall; die Eingabetaste löst nie etwas Zerstörendes aus |
+
+### 8.9 Rahmen, Rollen und Tastatur
+
+Diese Bauweise ist fest. Sie ist das Ergebnis vieler Messungen am Gerät, und jede andere hat dort gezittert oder gesprungen:
+
+1. **Die Seite rollt nie, nur der Inhalt darin.** Leisten stehen in festen Zeilen darüber und darunter.
+2. **Der Rahmen ist so hoch wie der sichtbare Bereich** und endet bei offener Tastatur über ihr.
+3. **Ein Feld rollt nur so weit wie nötig** über die Tastatur. Das übernimmt die Bean, nie die App.
+4. **Berührungen gehören dem Browser,** bis eine Geste entschieden ist. Vorher wird nichts abgefangen.
+5. **Beim Drehen** gilt eine neue Größe erst, wenn der Browser sie gemeldet hat. Oben bleibt derselbe Eintrag.
+6. **Nichts Bedienbares** liegt unter Statusleiste, Aussparung oder Home-Leiste.
+
+Die einzelnen Eigenheiten mit Messwerten stehen beim Safari-Modell (15.9).
 
 ## 9. Texte und Sprachen
 
@@ -864,14 +903,14 @@ flowchart LR
   A{{"Benutzer hat<br/>gewählt?"}} -- ja --> W(["gewählte<br/>Sprache"])
   A -- "nein, Automatisch" --> G{{"Bietet die App eine<br/>Sprache des Geräts an?"}}
   G -- ja --> S(["die erste<br/>davon"])
-  G -- nein --> E(["Englisch"])
+  G -- nein --> E(["Deutsch"])
 ```
 
 ```js
-// Texte in der gewählten Sprache. chosen: 'auto' folgt dem Gerät; spricht es keine der angebotenen Sprachen, gilt Englisch
-function createTexts({ tables, chosen = 'auto', device = navigator.languages }) {
+// Texte in der gewählten Sprache. chosen: 'auto' folgt dem Gerät; ist dort keine der angebotenen Sprachen eingestellt, gilt Deutsch
+function createTexts({ tables, chosen = 'auto', device = navigator.languages ?? [] }) {
   const offered = l => Object.hasOwn(tables, l);
-  const language = offered(chosen) ? chosen : device.map(l => l.slice(0, 2)).find(offered) ?? 'en';
+  const language = offered(chosen) ? chosen : device.map(l => l.slice(0, 2)).find(offered) ?? 'de';
   const plural = new Intl.PluralRules(language), number = new Intl.NumberFormat(language);
   const text = (key, values = {}) => {
     const entry = tables[language][key] ?? key;                                  // fehlende Texte findet die Prüfung vorher
@@ -889,7 +928,8 @@ Der Wechsel wirkt sofort, ohne Neustart, und gilt für dieses Gerät. Er stellt 
 | Ändert sich | Bleibt gleich |
 |---|---|
 | Bezeichnungen, Menüs, Meldungen, Ansagen für VoiceOver | alles, was der Benutzer eingegeben hat |
-| Datum, Uhrzeit, Zahlen, Währung, Sortierung | gespeicherte Daten: Datum immer als `2026-12-24`, Zahlen ohne Schreibweise |
+| Datum, Uhrzeit, Zahlen, Währung, Sortierung, Anführungszeichen | gespeicherte Daten: Datum immer als `2026-12-24`, Zahlen ohne Schreibweise |
+| Eingabe von Zahlen: deutsch ‚4.850,00‘, englisch ‚4,850.00‘ | Icons und ihre Bedeutung |
 | Vorschau, HTML und PDF | Code, Kennungen, Dateiformate |
 
 So lässt sich ein Backup von einem deutschen Gerät auf einem englischen laden.
@@ -914,6 +954,8 @@ Dazu kommen drei Prüfungen:
 - Jeder Schlüssel, den Beschreibung und Code benutzen, hat einen Text.
 - Im Code steht kein sichtbarer Text.
 - Im Bean-Katalog und an der Vorlage ist in keiner Sprache ein Text abgeschnitten, auch bei großer Schrift.
+
+**Schreibregeln** gelten in jeder Sprache: kurz, ohne Fachwörter, ohne ‚wir‘, gleiche Aktion mit gleichem Wort. Eine Fehlermeldung sagt, was zu tun ist.
 
 Apps laufen in der Prüfung vollständig auf Deutsch. Auf Englisch werden Start, Liste, Erfassen und Ausgabe geprüft.
 
@@ -1029,6 +1071,8 @@ function createStore({ db, area, app }) {
 ```
 
 - **Beim Verlassen der App geht nichts verloren:** Die letzte Änderung steht zuerst in `localStorage`, das sofort schreibt. Wird die App beendet, bevor die Datenbank fertig ist, holt der nächste Start sie nach.
+- **Zwei offene Fenster** derselben App überschreiben einander nie: Vor dem Schreiben liest die App den gespeicherten Eintrag und führt ihn mit ihrem Stand zusammen (11.3).
+- **Unlesbare Daten** werden nie überschrieben, sondern als Kopie beiseitegelegt.
 - **Große Bestände:** Die Liste lädt nur, was zu sehen ist. Suchen läuft über einen kleinen Auszug je Eintrag.
 - **Fotos** werden beim Hinzufügen verkleinert und getrennt vom Eintrag gespeichert. Ein Backup kann sie weglassen.
 - **Wird der Platz knapp,** meldet die App es, bevor etwas scheitert.
@@ -1047,32 +1091,41 @@ flowchart LR
 
 | | Backup-Datei | Server |
 |---|---|---|
-| Wann | der Benutzer löst es aus | von selbst, sobald Netz da ist |
+| Wann | der Benutzer löst es aus, die App erinnert täglich | von selbst, sobald Netz da ist |
 | Anmeldung | keine | nötig |
 | Zwei Änderungen am selben Feld | die neuere gilt, der Bericht nennt sie | die App fragt nach |
 | Kosten und Datenschutz | kein Server, Daten bleiben beim Benutzer | Server mit Schutz und Sicherung |
 
 Wechselt eine private App später auf einen Server, wird nur dieser Anschluss getauscht. Die App bleibt gleich.
 
-**Zusammenführen** geht immer Feld für Feld, verglichen mit dem letzten gemeinsamen Stand:
+**Zusammenführen** geht immer Feld für Feld. Eine Backup-Datei kennt nur zwei Stände und den Zeitpunkt jedes Felds. Ein Server kennt zusätzlich den letzten gemeinsamen Stand und bemerkt dadurch echte Konflikte:
 
 ```js
-// Zwei Stände eines Eintrags zusammenführen. base: der letzte gemeinsame Stand
-function merge(base, mine, theirs) {
-  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), merged = {}, conflicts = [];
-  for (const field of new Set([...Object.keys(base), ...Object.keys(mine), ...Object.keys(theirs)])) {
-    const mineChanged = !same(mine[field], base[field]), theirsChanged = !same(theirs[field], base[field]);
-    merged[field] = mineChanged ? mine[field] : theirs[field];
-    if (mineChanged && theirsChanged && !same(mine[field], theirs[field])) conflicts.push(field);   // hier entscheidet der Nutzer
+// Zwei Stände eines Eintrags Feld für Feld zusammenführen. Jeder Stand: { values, at } mit dem Zeitpunkt je Feld
+// Mit base (letzter gemeinsamer Stand, kennt nur der Server) fällt ein Konflikt auf, ohne base gilt die neuere Änderung
+function merge(mine, theirs, base) {
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), values = {}, at = {}, conflicts = [];
+  for (const field of new Set([...Object.keys(mine.values), ...Object.keys(theirs.values)])) {
+    const time = side => side.at[field] ?? 0, changed = side => !base || !same(side.values[field], base.values[field]);
+    let from = time(theirs) > time(mine) || !(field in mine.values) ? theirs : mine;
+    if (base && changed(mine) !== changed(theirs)) from = changed(mine) ? mine : theirs;
+    else if (base && changed(mine) && !same(mine.values[field], theirs.values[field])) conflicts.push(field);   // hier entscheidet der Benutzer
+    values[field] = from.values[field]; at[field] = time(from);
   }
-  return { merged, conflicts };
+  return { values, at, conflicts };
 }
 ```
 
 - **Verschiedene Felder:** Beide Änderungen gelten.
-- **Dasselbe Feld:** `conflicts` nennt es. Bei der Backup-Datei entscheidet der Zeitpunkt, beim Server der Benutzer.
+- **Dasselbe Feld:** Bei der Backup-Datei gilt die neuere Änderung, der Bericht nennt sie. Beim Server steht das Feld in `conflicts`, und der Benutzer entscheidet.
+- **Leere Felder** überschreiben nichts, außer der Benutzer hat das Feld geleert.
 - **Gelöscht** bleibt gelöscht, solange der Eintrag danach nicht geändert wurde.
+- **Gesperrte Einträge** werden durch einen Abgleich nie gelöscht.
+- **Zähler** nehmen den größeren Wert, damit keine Nummer zweimal vorkommt.
+- **Einstellungen eines Geräts** (5.6) bleiben, wie sie sind.
 - **Doppelt gesendet** schadet nicht: Jede Änderung trägt eine Kennung, eine schon bekannte wird übergangen.
+
+Die Fälle, die zwischen zwei Geräten auftreten können, stehen als Prüffälle bei der Bean und gelten für jede Fassung von `sync`.
 
 ### 11.4 Das Datenformat ändern
 
@@ -1515,7 +1568,8 @@ Safari auf iPhone und iPad verhält sich anders als ein Prüf-Browser, vor allem
 
 - **Ein Modell:** Alles Bekannte über Safari steht in einem gemeinsamen Modell, das jede Prüfung benutzt.
 - **Erst messen, dann beheben:** Springt oder zittert etwas am Gerät, zeichnet zuerst der Messmodus der App die Bewegung auf. Die Prüfung muss genau dieses Muster rot zeigen.
-- **Neue Eigenheiten** kommen in das Modell, nicht in eine einzelne Prüfung.
+- **Neue Eigenheiten** kommen in das Modell, nicht in eine einzelne Prüfung, mit Messwert, Gerät und Datum.
+- **Messungen bleiben erhalten:** Aufzeichnungen vom Gerät werden in den Prüfungen nachgespielt. Sie enthalten nur Zahlen, nie Texte.
 
 ## 16. Betrieb
 
@@ -1581,6 +1635,13 @@ flowchart TB
 - **Daten:** Vor jeder Anhebung des Datenformats legt die App eine Kopie des alten Bestands an und behält sie, bis der Benutzer 30 Tage mit der neuen Version gearbeitet hat.
 - **Ältere Versionen** führen unbekannte Felder unverändert mit (11.4). Neues geht durch den Rückweg nicht verloren, es ist nur vorübergehend nicht zu sehen.
 - **Geprüft:** Jede Version, die das Datenformat ändert, wird auch rückwärts geprüft.
+
+### 16.4 Offline und neue Version
+
+- **Start:** Die App wartet höchstens 3 Sekunden auf das Netz, dann startet sie aus dem Offline-Speicher. Eine weiße Seite gibt es nie.
+- **Ohne Netz** steht unten in der Liste ein ruhiger Hinweis. Alles arbeitet weiter.
+- **Neue Version:** Liegt sie vollständig auf dem Gerät, erscheint unten eine Karte mit ‚Neu laden‘. Geladen wird nur auf Tipp und nie, solange ein Fenster oder Feld offen ist. Ohne Tipp gilt sie ab dem nächsten Start.
+- **Passen Teile nicht zusammen,** etwa weil eine Veröffentlichung noch läuft, sagt die App das beim Start, statt halb zu funktionieren.
 
 ## 17. Der Weg zu nativen Apps
 
@@ -1703,7 +1764,8 @@ Eine Web-App hat keinen freien Zugriff auf Dateien. Auf dem Mac läuft deshalb e
 | **Sicherheit** | Text wird immer maskiert, bevor er zu HTML wird; die Seite lädt nur eigenen Code; keine Zugangsdaten in Repos | Grundlage |
 | **Datenschutz** | Daten bleiben auf dem Gerät, solange die App keinen Server hat | Anschluss |
 | **Geschwindigkeit und Größe** | Grenzwerte aus 15.8 | Werkzeug |
-| **Offline** | jede App startet und arbeitet ohne Netz | Anschluss `update` |
+| **Offline** | jede App startet und arbeitet ohne Netz (16.4) | Anschluss `update` |
+| **Bewegung und Symbole** | überall gleich, unabhängig vom Stil: gleiche Federn und Zeiten, gleiche Icons mit gleicher Bedeutung | Basis |
 | **Fremde Bibliotheken** | im ausgelieferten Code keine; für Prüfungen nur mit fester Version | AppDesign |
 | **Gespeicherte Namen** | Schlüssel in Daten und Backups werden nie umbenannt | App |
 
@@ -1757,6 +1819,7 @@ Alle am 24.12.2026 in der Sitzung AppDesign 0063, wenn nicht anders angegeben.
 | **Nucleus/E-21** | Kommerzanwendung: Oberfläche AppDesign, Server Spring Boot | offline nutzbar, eine Bedienung für alle Apps |
 | **Nucleus/E-22** | Der Agent schlägt erst vor und erledigt nur Freigegebenes selbst | Kontrolle bleibt beim Benutzer |
 | **Nucleus/E-23** | Deutsch und Englisch von Anfang an, Vorgabe ist die Sprache des Geräts, der Benutzer kann umstellen | Texte nachträglich zu trennen wäre teuer |
+| **Nucleus/E-25** | Ist am Gerät keine der angebotenen Sprachen eingestellt, gilt Deutsch | Vorgabe des Nutzers |
 
 ### 22.2 Mit der Freigabe von 1.0.0 beschlossen
 
@@ -1773,7 +1836,6 @@ Diese Festlegungen schlägt Claude vor. Sie gelten, wenn der Nutzer das Dokument
 | **Nucleus/E-16** | Usability gehört dem Framework, mit Zuständigkeiten und Seitenmustern | 8 |
 | **Nucleus/E-17** | Der Stil gilt je Gerät; Vorschau, HTML und PDF bleiben im neutralen Aussehen | 8.4 |
 | **Nucleus/E-24** | Daten in der Datenbank des Browsers statt in `localStorage` | 11.2 |
-| **Nucleus/E-25** | Spricht das Gerät weder Deutsch noch Englisch, gilt Englisch | 9.3 |
 | **Nucleus/E-26** | Private Apps teilen sich eine Adresse, die Kommerzanwendung bekommt eine eigene | 16.1 |
 | **Nucleus/E-27** | Fehlerprotokoll ohne Inhalte, verlässt das Gerät nur durch Teilen | 16.2 |
 
@@ -1848,12 +1910,13 @@ Nucleus/E-6 (ein gemeinsames `ui.js` für alle Apps) ist verworfen. Nucleus/E-10
 | Stile am Reiselogbuch | Wechsel in höchstens 0,1 Sekunden, Schaltflächen bleiben gleich hoch, beim Start blitzt kein falscher Stil auf |
 | Speicher | `localStorage` fasst 5,24 Millionen Zeichen für alle Apps einer Adresse zusammen; die Datenbank nahm einen einzelnen Eintrag mit 8 Millionen; nach einem Abbruch holt der nächste Start die Änderung nach |
 | Fehlerprotokoll | Fehler in Ereignissen und Promises werden festgehalten, ein Name in der Meldung steht nicht darin |
-| Zusammenführen, Vorgänge | Konflikt, Wiederholung und Abbruch richtig |
+| Zusammenführen, Vorgänge | mit und ohne gemeinsamen Stand, Konflikt, Wiederholung und Abbruch richtig |
 
 ## Änderungsverlauf
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.5.0 | 24.12.2026 | Vollständiger Abgleich mit Designrichtlinie, 89 Regeln, Safari-Erfahrungen und Zusammenarbeit (Nutzer 24.12.2026, Sitzung AppDesign 0063). Neu: Bedienungshilfen (8.8), Rahmen, Rollen und Tastatur (8.9), Offline und neue Version (16.4). Berichtigt: Zusammenführen ohne gemeinsamen Stand (11.3), Neuladen und Start (6.7), Anordnung nach Platz statt nach Gerät (8.6), Kennung der App im Stil-Code (8.4), Kontrast wie in der Regel (8.5). Ersatzsprache ist Deutsch statt Englisch (Nucleus/E-25) |
 | 0.4.0 | 24.12.2026 | Neu als Zielbild geschrieben (Nutzer 24.12.2026, Sitzung AppDesign 0063): ohne Ausgangslage und Umsetzung, die kommen in den Umsetzungsplan. Neu sind Texte und Sprachen (9), Betrieb (16), Kommerzanwendung (18) und Agent (19), dazu Einstellungen (5.6), Navigation (6.7), längere Vorgänge (6.8), Speichern und Abgleich (11.2, 11.3, 11.5), der Weg zur fertigen Bean (12.2), App anlegen und heben (14.6, 14.7), Bildvergleich, Grenzwerte und Safari (15.7 bis 15.9). Grundsätze sind durchgezählt statt mit G-n benannt. Kapitel neu nummeriert |
 | 0.3.0 | 24.12.2026 | Rückmeldung des Nutzers (24.12.2026, Sitzung AppDesign 0063): neues Kapitel 9 ‚Oberfläche und Usability‘ mit Zuständigkeiten, Seitenmustern und austauschbaren Stilen aus Basis, Form und Farben (Nucleus/E-15); Grundsätze G-14 und G-15; Schritt 7 ‚Stile‘; klargestellt, dass vorhandene Beans ihre Namen behalten (12.3). Kapitel ab 9 sind um eins verschoben |
 | 0.2.0 | 24.12.2026 | Rückmeldung des Nutzers (24.12.2026, Sitzung AppDesign 0063): neuer Name ‚Zentralkern-Architektur (Nucleus-Modell)‘, vorher ‚Bauplan‘; gleiche Namen für Beans erlaubt (11.3); eine App lädt nur ihre Beans (13.3), das ersetzt Nucleus/E-6; neues Kapitel 12 zum Bean-Katalog als Drehscheibe, Änderungslog gebaut (12.3). Kapitel ab 12 sind um eins verschoben |
