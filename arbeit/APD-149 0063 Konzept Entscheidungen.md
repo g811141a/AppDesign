@@ -23,6 +23,7 @@
    11. Prüfen: Bildvergleich, Grenzwerte für Startzeit und Größe
    - Bewusst weggelassen: Nachrichtensysteme, Container, reaktive Programmierung, Aspekte
 7. **Neue App:** Sie besteht aus einer Beschreibung und kleinen Fachregeln, alles Übrige bringt AppDesign mit. Reicht das nicht: zuerst eine Bean anders einstellen, dann eine eigene Ansicht in der App, eine neue Bean erst, wenn eine zweite App dasselbe braucht. Beim Agenten ist der programmierte Teil größer.
+8. **Kommerzanwendung:** Oberfläche mit AppDesign, Server mit Spring Boot und Datenbank. Die App arbeitet auch ohne Netz weiter und prüft Eingaben sofort, verbindlich prüft der Server, dort auch Anmeldung, Rechte und Protokoll der Änderungen. Zwei Benutzer am selben Datensatz: verschiedene Felder gelten beide, beim selben Feld fragt die App nach. Tabellen und Diagramme werden erst mit der Anwendung gebaut, im Konzept nur Platz dafür. Offen: Zweck und Einsatzort (unterwegs oder Schreibtisch).
 
 ## Beim Einarbeiten berichtigen
 
@@ -36,4 +37,4 @@ Vier Etappen: ordnen, entkoppeln, beweisen (Stile, Packliste), umstellen (Reisel
 
 ## Noch zu besprechen
 
-Kommerzanwendung (Oberfläche, Server) · Agent (Befugnisse) · Sprachen
+Agent (Befugnisse) · Sprachen
