@@ -3265,6 +3265,7 @@ function createApplication({ name, version, built = '', requires, serviceWorker 
 function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, title = 'die App' } = {}) {
   const data = {};
   let snap = null, persisted = false, failed = null;
+  let unreadable = null;   // Speicher war beim Start nicht lesbar – wird vor dem ersten Speichern beiseitegelegt (0072)
   if (!key) console.error('storage: key fehlt');
   // normalize der App; settings ist immer ein Objekt (Darstellung, Glas, letztes Backup)
   const prepare = d => {
@@ -3273,11 +3274,23 @@ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, 
     return n;
   };
   const fill = d => { for (const k of Object.keys(data)) delete data[k]; Object.assign(data, d); };
+  // Was lesbar ist, bleibt sichtbar: Scheitert normalize an einzelnen Einträgen der Liste, starten die übrigen; sonst leer (0072)
+  const rescue = text => {
+    const list = sync?.config?.list, read = () => JSON.parse(text);
+    const fits = d => { try { return prepare(d); } catch (e) { return null; } };
+    try {
+      const n = Array.isArray(read()?.[list]) ? read()[list].length : 0;
+      const good = Array.from({ length: n }, (_, i) => i).filter(i => fits({ [list]: [read()[list][i]] }));
+      if (good.length) return fits({ ...read(), [list]: good.map(i => read()[list][i]) }) || prepare({ [list]: good.map(i => read()[list][i]) });
+    } catch (e) { /* kein lesbares JSON */ }
+    return prepare({});
+  };
+  let raw = null;
   try {
-    let raw = localStorage.getItem(key);
+    raw = localStorage.getItem(key);
     for (const k of formerKeys) { if (raw !== null) break; raw = localStorage.getItem(k); }
     fill(prepare(raw ? JSON.parse(raw) : {}));
-  } catch (e) { fill(prepare({})); }   // leer starten
+  } catch (e) { unreadable = raw; fill(rescue(raw)); }
   if (sync) snap = sync.snapshot(data);
   const bean = {
     get key() { return key; }, get formerKeys() { return [...formerKeys]; }, get normalize() { return normalize; }, get sync() { return sync; },
@@ -3287,6 +3300,13 @@ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, 
     save() {
       if (sync) snap = sync.stamp(data, snap);
       try {
+        // Unlesbares nie überschreiben: Es kommt vorher unter `${key}.unreadable` (eine frühere Kopie bleibt stehen). Passt die Kopie nicht mehr in den
+        // Speicher, wird nicht gespeichert und es bleibt beim Alten – mit dem Hinweis wie bei vollem Speicher.
+        if (unreadable) {
+          const copy = `${key}.unreadable`;
+          localStorage.setItem(localStorage.getItem(copy) === null ? copy : `${copy}.${Date.now()}`, unreadable);
+          unreadable = null;
+        }
         localStorage.setItem(key, JSON.stringify(data));
         return true;
       } catch (e) {
