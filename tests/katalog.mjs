@@ -83,7 +83,7 @@
 // Zeitgrenze von 10:00 (Chromium 9:52, WebKit 10:00).
 // Einbinden in der App (tests/bean-katalog.mjs):  import { katalog } from '../../AppDesign/fassung/X.Y.Z/tests/katalog.mjs';
 //                                                 await katalog(pw, { out: new URL('out/', import.meta.url), teil: process.env.PRUEF_TEIL });
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { pruefung, warteBis } from './pruefe.mjs';
 import { createCheck, checkGlas } from './hig.mjs';
 import { safariHalten, festNachResize } from './safari.mjs';
@@ -1570,6 +1570,26 @@ async function listeStehtStill(t, b, ansicht, url) {
   finally { await p.close(); }
 }
 
+// APD-149/S-103, APD-149/S-104 (seit 5.26.0): ‚Änderungen‘ unter der Zentralkern-Architektur – neueste Version oben, jede genannte Bean gibt es, Antippen öffnet sie;
+// ihr Verlauf nennt jede Version, in der sie sich geändert hat
+async function changesPage(t, p, phone, ver) {
+  const S3 = (was, ist, soll) => t.ist(`APD-149/S-103 ${was}`, ist, soll, 'R-1.13');
+  S3('Grundlagen: zuerst das Konzept als PDF, darunter Änderungen', await p.evaluate(() => [...document.querySelectorAll('#side .side-list > *')].slice(0, 3).map(e => e.id || e.textContent)), ['Grundlagen', 'bkArchitecture', 'bkChanges']);
+  S3('das PDF ist da', await p.evaluate(() => document.querySelector('#bkArchitecture').getAttribute('href')) === 'zentralkern-architektur.pdf' && existsSync(new URL('katalog/zentralkern-architektur.pdf', ORDNER)), true);
+  await t.schritt(p, 'APD-149/S-103 Änderungen öffnen', async () => { await p.click('#bkChanges'); await p.waitForFunction(() => document.querySelector('.bk-version')); await p.waitForTimeout(500); });
+  const r = await p.evaluate(() => ({ title: document.querySelector('#bar .ad-navigationbar-title')?.textContent, first: document.querySelector('#rolle .bk-abschnitt')?.textContent.split(' · ')[0], count: document.querySelectorAll('.bk-version').length === BEAN_CHANGES.length,
+    unknown: [...new Set([...document.querySelectorAll('[data-open]')].map(x => x.dataset.open))].filter(id => !window.__katalog.beans().includes(id)), blue: document.querySelector('#side .current')?.id || null,
+    missing: BEAN_CHANGES.flatMap(c => [...c.inner, ...c.topics.flatMap(x => x.beans)].map(id => [id, c.version])) }));
+  S3('Titel, neueste Version oben, jede Version da, keine unbekannte Bean', [r.title, r.first, r.count, r.unknown], ['Änderungen', `AppDesign ${ver}`, true, []]);
+  if (!phone) S3('Zeile blau', r.blue, 'bkChanges');
+  const id = await p.evaluate(() => document.querySelector('[data-open]').dataset.open);
+  await t.schritt(p, `APD-149/S-104 ${id} aus den Änderungen öffnen`, async () => { await p.click('[data-open]'); await beanDa(p, id); });
+  const gaps = await p.evaluate(all => { const out = []; for (const id of new Set(all.map(x => x[0]))) { const b = BEANS.find(x => x.id === id), d = document.createElement('div'); d.innerHTML = teilVerlauf(b);
+    const shown = [...d.querySelectorAll('.irow b')].map(x => x.textContent.replace('AppDesign ', '')); for (const [i, v] of all) if (i === id && !shown.includes(v)) out.push(`${id} ${v}`); } return out; }, r.missing);
+  t.ist('APD-149/S-104 der Verlauf jeder Bean nennt jede geänderte Version', gaps, [], 'R-1.13');
+  if (phone) { await p.evaluate(() => AD.splitview.show('primary')); await startlisteDa(p); }
+}
+
 export async function katalog(pw, { out, teil = '' } = {}) {
   if (teil === 'presentation') return presentation(pw, { out });
   if (/^tippen( iPad| iPhone| Text \d+)?$/.test(teil) || /^katalog:tippen/.test(process.env.PRUEF_GEGENPROBE || '')) return tippenKatalog(pw, { out, teil });   // seit 5.24.0 (0070)
@@ -1604,6 +1624,7 @@ export async function katalog(pw, { out, teil = '' } = {}) {
     await t.schritt(p, 'Mehr-Menü schließen', () => p.keyboard.press('Escape'));
     await allClosed(p);
     t.ist('APD-136/Y-8 Mehr-Menü der Seitenleiste – zu, Quelle frei', { offen: await p.locator('.menu').count(), ...await isTinted(p, '#sideMore') }, { offen: 0, on: false, held: 0 }, 'R-3.3');
+    if (!gp) await changesPage(t, p, phone, ver);   // seit 5.26.0 (APD-149/S-103, APD-149/S-104)
     // Z-2: jede Bean öffnen
     for (const kennung of gp ? v.beans.filter(k => (gp.beans || ['highlight', 'longpress', 'liveregion']).includes(k)) : v.beans) {
       await t.schritt(p, `Bean ${kennung} öffnen`, async () => {

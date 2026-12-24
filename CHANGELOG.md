@@ -32,12 +32,15 @@ Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 24.12.2026, Sitzung
 - **Prüfungen:** `backup-regeln` (APD-196/T-1) wartet nach jedem Schreiben, bis beide Fenster denselben Speicher lesen – WebKit reicht ihn unter Last bis zu 7 ms später weiter.
 - AD-Bean: `sidebarlist` (neu), `emojibar`, `textview`
 
-**APD-149 – Bauplan im Bean-Katalog**
+**APD-149 – Zentralkern-Architektur und Änderungslog im Bean-Katalog**
 
-- **`README - Bauplan.md`, `katalog/bauplan.pdf`:** Der Bauplan beschreibt Aufbau und Weiterentwicklung des Frameworks (Version 0.1.0, Entwurf zur Freigabe). Im Bean-Katalog steht er oben unter ‚Grundlagen‘.
-- **`werkzeug/bauplan.mjs`:** baut das PDF aus dem Text und meldet mit `--check`, wenn beides nicht zusammenpasst.
-- **Prüfungen:** `bean-katalog` mit der neuen Zeile.
-- AD-Bean: keine, weil der Bauplan ein Dokument ist.
+- **`README - Zentralkern-Architektur.md`, `katalog/zentralkern-architektur.pdf`:** Die Zentralkern-Architektur (Nucleus-Modell) beschreibt Aufbau und Weiterentwicklung des Frameworks (Version 0.2.0, Entwurf zur Freigabe). Im
+  Bean-Katalog steht sie oben unter ‚Grundlagen‘. `werkzeug/architektur.mjs` baut das PDF.
+- **Bean-Katalog, Änderungen:** Darunter führt ‚Änderungen‘ zum Änderungslog aller Beans, die neueste Version zuerst; eine Bean antippen öffnet ihre Seite. Der Verlauf jeder Bean ist jetzt vollständig, bisher fehlten dort
+  40 von 63 Änderungen seit 5.17.0.
+- **`werkzeug/bean-aenderungen.mjs`:** erzeugt das Änderungslog aus dem CHANGELOG und dem Vergleich der Fassungen.
+- **Prüfungen:** `bean-katalog` APD-149/S-103 und APD-149/S-104, `doku-regeln` APD-149/S-105: rot, wenn eine geänderte Bean im CHANGELOG fehlt oder das Änderungslog veraltet ist (Gegenprobe `BEAN_CHANGES_GEGENPROBE=1`).
+- AD-Bean: keine, weil sich nur der Bean-Katalog und Werkzeuge ändern.
 
 ## 5.25.0 – 24.12.2026
 
