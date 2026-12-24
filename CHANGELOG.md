@@ -11,7 +11,7 @@ Konzept und Umsetzungsplan für AppDesign 6 im Bean-Katalog (Nutzer 24.12.2026, 
 
 **APD-149 – Zielbild und Weg zu AppDesign 6**
 
-- **Bean-Katalog:** Unter ‚Grundlagen‘ stehen Zentralkern-Architektur (0.6.0, Entwurf) und Umsetzungsplan (0.2.0, Entwurf) als PDF. Die Links nennen die Version und kommen aus `katalog/catalog-documents.js`.
+- **Bean-Katalog:** Unter ‚Grundlagen‘ stehen Zentralkern-Architektur (0.6.0, Entwurf) und Umsetzungsplan (0.2.1, Entwurf) als PDF. Die Links nennen die Version und kommen aus `katalog/catalog-documents.js`.
 - **`werkzeug/architektur.mjs`** baut beide PDF. Passt eines nicht mehr zu seinem Text, wird `doku-regeln` rot – so zeigt der Katalog immer die letzte Version.
 - **`werkzeug/bestand.mjs`** und `arbeit/umbau/`: Bestandsliste mit jeder Regel, Prüfung, Safari-Erfahrung und Messung und ihrem neuen Platz.
 - **Zusammenarbeit 3.32.0:** 0 Nr. 32 bis 34; `CLAUDE.md` 2.21.0 nennt beide Dokumente unter ‚Zuerst lesen‘.

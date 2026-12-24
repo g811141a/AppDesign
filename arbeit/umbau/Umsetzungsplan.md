@@ -1,10 +1,10 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 0.2.0** · Stand 24.12.2026 · Entwurf zur Freigabe
+**Version 0.2.1** · Stand 24.12.2026 · Entwurf zur Freigabe
 
 ## 0. Wozu dieser Plan
 
-Der Plan beschreibt den Weg von AppDesign 5.26.0 zum Zielbild, der Zentralkern-Architektur (`README - Zentralkern-Architektur.md`). Er zeigt jedem Chat, was erledigt ist und was als Nächstes kommt. Ist der Umbau fertig, wird er nicht mehr gebraucht.
+Der Plan beschreibt den Weg von AppDesign 5.26.0 zum Zielbild, der Zentralkern-Architektur (`README - Zentralkern-Architektur.md`). Er zeigt jedem Chat, was erledigt ist und was als Nächstes kommt. Ist der Umbau fertig, kommt er ins Archiv (4.5).
 
 | | |
 |---|---|
@@ -128,7 +128,13 @@ flowchart TB
 | 4.2 Daten übernehmen | aus dem heutigen Speicher in die Datenbank, der alte Bestand bleibt als Kopie | Probe mit alten Backups, vorwärts und rückwärts |
 | 4.3 Voller Prüflauf | beide Browser, alle Ansichten, Textgrößen und Bedienungshilfen | alles grün, Bestandsliste ohne offenen Eintrag |
 | 4.4 **Usertest des Reiselogbuchs** | ein Durchgang auf iPhone und iPad | du meldest ok |
-| 4.5 Abschluss | alte Regeln und dieser Plan ins Archiv, ReiseLogBuch-Import angepasst | Designrichtlinie, Zusammenarbeit und CLAUDE.md passen zum neuen Stand |
+| 4.5 Abschluss | Aufräumen und Archiv, siehe unten; ReiseLogBuch-Import angepasst | Designrichtlinie, Zusammenarbeit und CLAUDE.md passen zum neuen Stand |
+
+**Beim Abschluss (4.5):**
+- Umsetzungsplan, Bestandsliste und alte Regeln kommen ins Archiv des Repos (`arbeit/umbau/archiv/`). Die Bestandsliste bleibt der Nachweis, wohin jede alte Regel und Prüfung gewandert ist.
+- Der Link auf den Plan verschwindet aus dem Bean-Katalog, das Konzept bleibt.
+- Zusammenarbeit 0 Nr. 32 (ein Ja je Etappe) entfällt, danach gelten wieder Nr. 21 und 22. In Nr. 33 und in `CLAUDE.md` entfällt der Verweis auf den Plan.
+- Im Konzept entfällt der Hinweis ‚Zielbild‘, denn dann ist es der tatsächliche Stand.
 
 ## 5. Der Ring
 
@@ -206,5 +212,6 @@ In `CLAUDE.md`, Abschnitt ‚Zuerst lesen‘:
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.2.1 | 24.12.2026 | Abschluss (4.5) genauer: Archiv statt Löschen, Link und Hinweise entfallen (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.2.0 | 24.12.2026 | Ausnahme und Hinweise freigegeben und eingesetzt (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat); Plan im Bean-Katalog verlinkt; Schritt 3.2 mit gemeinsamen Wörtern |
 | 0.1.0 | 24.12.2026 | Erste Fassung zur Freigabe (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚zuerst den Abgleich vollständig machen, dann den Umsetzungsplan‘) |
