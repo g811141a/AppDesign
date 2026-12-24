@@ -21,9 +21,10 @@ function beans(version) {
 }
 
 const known = new Set(readdirSync(new URL('katalog/', AD)).filter(f => /^[a-z]+\.js$/.test(f)).map(f => f.slice(0, -3)));
+// Titel stehen im Katalog sichtbar da: ohne Nummer und Code-Zeichen, ‚Tipp‘ statt ‚Klick‘ (R-10.6)
 const topicsOf = text => [...text.matchAll(/^\*\*(.+?)\*\*[^\n]*\n([\s\S]*?)(?=^\*\*[^\n]+\*\*|$(?![\s\S]))/gm)].map(([, title, body]) => {
   const line = /^- AD-Beans?: ([\s\S]*?)(?=\n- |\n\n|$(?![\s\S]))/m.exec(body)?.[1] || '';
-  return { title: title.replace(/^.*? – /, '').replace(/`/g, ''), beans: [...line.matchAll(/`([a-z]+)`/g)].map(m => m[1]).filter(b => known.has(b)) };
+  return { title: title.replace(/^.*? – /, '').replace(/`/g, '').replace(/\bKlick(s?)\b/g, 'Tipp$1').replace(/\bklick/g, 'tipp'), beans: [...line.matchAll(/`([a-z]+)`/g)].map(m => m[1]).filter(b => known.has(b)) };
 }).filter(t => t.beans.length);
 const versions = [...read('CHANGELOG.md').matchAll(/^## (\d+\.\d+\.\d+) – (\d\d\.\d\d\.\d{4})\n([\s\S]*?)(?=^## |$(?![\s\S]))/gm)].map(([, version, date, text]) => ({ version, date, topics: topicsOf(text) }));
 const fixed = readdirSync(new URL('fassung/', AD)).filter(v => /^\d+\.\d+\.\d+$/.test(v)).sort((a, b) => num(a) - num(b));
