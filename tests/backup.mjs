@@ -178,3 +178,40 @@ export async function checkSpeicherVoll(page, { menu = '#sideMore', schluessel, 
   for (let i = 0; i < 2 && await page.locator('.menu').count(); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(200); }
   return errors;
 }
+
+// Seit 5.24.0 (0072, Datensicherheit): ein unlesbarer Speicher wird nie still überschrieben – nach dem ersten Speichern liegt der alte Text wörtlich unter
+// `<schluessel>.unreadable`, eine frühere Kopie bleibt; passt die Kopie nicht in den Speicher, meldet save() false und der alte Text bleibt stehen.
+//   t.liste(await checkSpeicherUnlesbar(p, { list: 'trips', schluessel: 'reiselogbuch.v1', where: t.ort }));
+export async function checkSpeicherUnlesbar(page, { list, schluessel, where = '' }) {
+  const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-9.1 0072 ${t}`);
+  const vorher = await page.evaluate(k => localStorage.getItem(k), schluessel);
+  const setze = raw => page.evaluate(([k, raw]) => { for (const x of Object.keys(localStorage)) if (x.startsWith(k)) localStorage.removeItem(x); if (raw !== null) localStorage.setItem(k, raw); }, [schluessel, raw]);
+  const start = async (raw, leeren = true) => { if (leeren) await setze(raw); else await page.evaluate(([k, raw]) => localStorage.setItem(k, raw), [schluessel, raw]); await page.reload(); await page.waitForTimeout(300); };
+  const kopien = () => page.evaluate(k => Object.keys(localStorage).filter(x => x.startsWith(`${k}.unreadable`)).sort().map(x => localStorage.getItem(x)), schluessel);
+  const gut = JSON.stringify({ settings: {}, [list]: [{ id: 'q', title: 'Eintrag', start: '2026-08-24', end: '2026-08-28' }] }), kaputt = gut.slice(0, -9);
+  try {
+    await start(kaputt);
+    if (await page.evaluate(k => localStorage.getItem(k), schluessel) !== kaputt) E('der unlesbare Text ist schon beim Start überschrieben');
+    // voller Speicher: die Kopie passt nicht
+    const voll = await page.evaluate(k => { const alt = Storage.prototype.setItem; Storage.prototype.setItem = function () { throw new DOMException('Speicher voll', 'QuotaExceededError'); };
+      try { return [AD.storage.save(), localStorage.getItem(k)]; } finally { Storage.prototype.setItem = alt; } }, schluessel);
+    if (voll[0] !== false || voll[1] !== kaputt) E(`Speicher unlesbar und voll: save() ergibt ${voll[0]}, der alte Text ist ${voll[1] === kaputt ? 'noch da' : 'weg'}`);
+    await page.evaluate(() => { AD.storage.save(); AD.storage.save(); });
+    let k = await kopien(); if (k.length !== 1 || k[0] !== kaputt) E(`nach dem Speichern liegt der alte Text nicht genau einmal beiseite (${k.length} Kopien)`);
+    if (!await page.evaluate(k => { try { return !!JSON.parse(localStorage.getItem(k)); } catch (e) { return false; } }, schluessel)) E('nach dem Speichern ist der Speicher weiter unlesbar');
+    // ein zweites Mal unlesbar: die erste Kopie bleibt
+    await start(`${kaputt}#2`, false); await page.evaluate(() => AD.storage.save());
+    k = await kopien(); if (k.length !== 2 || !k.includes(kaputt) || !k.includes(`${kaputt}#2`)) E(`zum zweiten Mal unlesbar: ${k.length} Kopien statt beider`);
+    // ein kaputter Eintrag (leer): die übrigen bleiben sichtbar, der ganze Text liegt beiseite – wenn normalize der App ihn nicht selbst verträgt
+    const mitKaputtem = JSON.stringify({ ...JSON.parse(gut), [list]: [null, ...JSON.parse(gut)[list]] });
+    await start(mitKaputtem);
+    const vertraegt = await page.evaluate(t => { try { AD.storage.normalize(JSON.parse(t)); return true; } catch (e) { return false; } }, mitKaputtem);
+    const ids = await page.evaluate(list => AD.storage.data[list].map(x => x?.id).join(), list); await page.evaluate(() => AD.storage.save()); k = await kopien();
+    if (ids !== 'q') E(`ein kaputter Eintrag: sichtbar ‚${ids}‘ statt ‚q‘`);
+    if (!vertraegt && k[0] !== mitKaputtem) E('ein kaputter Eintrag: der alte Text liegt nicht beiseite');
+    // lesbar: keine Kopie
+    await start(gut); await page.evaluate(() => AD.storage.save());
+    if ((await kopien()).length) E('Kopie, obwohl der Speicher lesbar war');
+  } finally { await setze(vorher); await page.reload(); await page.waitForTimeout(300); }
+  return errors;
+}
