@@ -41,6 +41,10 @@ Sitzungen: 0063 = session_01HyGMKQENJHeSLzTQDFLeSR (arbeitet), 0062 = session_01
 2. **Wackler `ablauf-wischen` (iPad, WebKit): entschieden.** Nutzer 24.12.2026 im Fenster (0074): **nicht** ins Backlog. Nicht erneut fragen, solange er nicht wieder auftritt.
 3. P-149 ok: im Backlog des Reiselogbuchs nach ‚Erledigt‘ (mit der nächsten Version). Nicht ok: 0 Nr. 1, zuerst App- und AppDesign-Version auf dem Gerät erfragen.
 4. **5.21.0 / 3.78.0:** 0063 hat die Commits auf `main` gemeldet bekommen und zieht 5.20.0 nach. Vor dem vollen Lauf die geänderte Prüfung `ablauf-abspielen` (APD-169/T-7) selbst ansehen, dem Nutzer zugesagt. **In 0074 gelesen (ca75ee2), nachvollziehbar;** P-150 hat dafür keinen Testfall am iPhone quer, 0063 hat den Vorschlag P-150/7 bekommen. Das Ja zum Veröffentlichen in der eigenen Sitzung einholen, die `los` startet. Danach der Reihe nach weiter.
+   - **Stände laut 0063 (24.12.2026, 21:03 UTC), AppDesign / Reiselogbuch, auf 5.20.0 / 3.77.0 nachgezogen, P-149 unter ‚Erledigt‘:** 5.21.0 4018965 / 3d15bf7 (`bau-0063-nacht`) · 5.22.0 4fbcc83 / 47e761a · 5.23.0 d33a3d0 / 939aec1 · 5.24.0 762db18 / 97fefb7 · 5.25.0 f68bf70 / 54daa0d · 5.26.0 be84774 / 89abe50 (`bau-0063-field`, enthält alle davor). Sie ersetzen die Stände in Abschnitt 1.
+   - **Einzeln oder gemeinsam als 3.83.0:** Frage liegt beim Nutzer in 0063, dort Empfehlung gemeinsam. 0063 meldet die Antwort. `los` startet 0074, das Ja dazu holt 0074 selbst ein.
+   - **Bei gemeinsamer Veröffentlichung:** Import fe11502 (`bau-0072-rlb6`) muss spätestens mit auf dessen `main`, sonst wird sein Selbsttest rot.
+   - Nächste freie Nummern laut 0063: APD-202, RLB-143, P-159.
 5. **Offene Entscheidungen der Nacht-Sitzungen 0069 bis 0073** legt 0063 vor (Ergebnisse in `arbeit/` auf `bau-0063-field`): nicht doppelt fragen.
 6. Symbol ‚Test ⓧ‘ beim Nutzer erst nach einem Backup löschen lassen. Der Auslöser des Zustands aus P-155 bleibt unbekannt.
 7. Am Ende 0060 als Elternsitzung von 0061 informieren.
