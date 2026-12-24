@@ -590,7 +590,8 @@ export async function checkPressPosition(p, { where = '' } = {}) {
 export async function checkClear(p, { open, fields = [], ohne = [], where = '' } = {}) {
   const errors = [], E = (sel, t) => errors.push(`${where ? where + ': ' : ''}R-5.6 ${sel}: ${t}`);
   const webkit = p.context().browser()?.browserType().name() === 'webkit';
-  if (open) { await open(); await wait(p, 350); }
+  // 1,6 s: so lange nach einer Berührung rollt ui.js beim Fokus für die Tastatur vor (touchedAt); hier geht keine auf, das Feld läge halb unter dem Fensterkopf (Finger seit 5.24.0)
+  if (open) { await open(); await wait(p, 1600); }
   const lage = sel => p.evaluate(sel => {
     const f = document.querySelector(sel), x = [...document.querySelectorAll('.ad-field-clear')].find(b => b.getClientRects().length && getComputedStyle(b).visibility !== 'hidden');
     if (!x) return { x: false, fokus: document.activeElement === f, wert: f.value };
