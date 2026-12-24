@@ -4,9 +4,9 @@
 
 ## 1. Kurz
 
-- **10 Fehler gefunden und behoben**, 6 davon verlieren oder verdecken Daten (F-3 bis F-8). Zu jedem gibt es eine Prüfung, die vorher rot war.
+- **11 Fehler gefunden und behoben**, 7 davon verlieren oder verdecken Daten (F-3 bis F-8 und D-3). D-3 hat 0072 gefunden. Zu jedem gibt es eine Prüfung, die vorher rot war.
 - **Eilig für 5.20.0:** F-9 steckt in 5.20.0 bis 5.24.0 (ein Skriptfehler durch die Übernahme aus 5.19.2) und in einem Teil schon in der veröffentlichten 5.19.2.
-- **Schon in der veröffentlichten Fassung** (nach dem Code): F-1 bis F-8, F-10 und der zweite Teil von F-9.
+- **Schon in der veröffentlichten Fassung** (nach dem Code): F-1 bis F-8, F-10, D-3 (laut 0072) und der zweite Teil von F-9.
 - **7 Entscheidungen offen** (Abschnitt 4). E-1 kann Daten kosten.
 
 ## 2. Funde, alle behoben
@@ -23,6 +23,7 @@
 | F-8 | Ein Backup mit einem Reiselogbuch ohne brauchbares Datum machte die App nach jedem Start leer. An die übrigen Reiselogbücher kam man nicht mehr heran. | Der Aufbau der Liste brach ab. | 3.44.0 (Jahr als Kopf) | **ja**, nicht mehr erreichbar |
 | F-9 | Ab Textgröße AX1 wirkte ⓧ mit dem Finger nicht: in Textfeldern (Skriptfehler `GROSS_SEL is not defined`) und in beiden Suchen. | Umbenennung in 5.20.0 traf auf den Teil aus 5.19.2. In der Suche galt der Klick nach dem Loslassen als erledigt. | Textfelder 5.20.0, Suche 5.19.2 | nein |
 | F-10 | Betragsfeld: Cursor gleich hinter dem Tausenderpunkt, die Rücktaste tat nichts. | Gelöscht wurde nur der Punkt, den das Feld gleich wieder setzte. | 5.19.0 | nein |
+| D-3 | Abgleich: Ein auf beiden Geräten geleertes Feld oder eine aufgehobene Sperre kam zurück, sobald man ein älteres Backup abglich. | Der Zeitpunkt des Leerens ging verloren, wenn das Feld auf beiden Seiten leer war. | nicht untersucht, laut 0072 auch in 3.76.2 | **ja**, alter Wert statt des neuen |
 
 **Vermutungen, am Gerät nicht gemessen**
 
@@ -57,6 +58,8 @@ Auf dem Endstand liefen die drei neuen Prüfungen, regeln-ablauf, tastatur, bean
 smiley-leiste, abgleich-ui, verwerfen-abgleich, texte-ablaeufe. Die übrigen liefen auf einem Stand, der sich davon nur in der zurückgenommenen Änderung zu E-7 (Smiley einfügen) unterscheidet; version-regeln lief
 früher, an den Versionen ist nichts geändert.
 
+Nach D-3 liefen abgleich-regeln, die übrigen Abgleich-Prüfungen, backup-regeln und zuletzt-geloescht erneut, dazu 10 000 gewürfelte Abgleiche je Browser, jetzt auch mit älteren Backups.
+
 **Nicht geprüft**
 
 - Kein voller Prüflauf und kein Lauf am Gerät.
@@ -69,7 +72,7 @@ früher, an den Versionen ist nichts geändert.
 |---|---|---|
 | E-1 | **Zwei offene Fenster derselben App** (zwei Safari-Tabs, evtl. zwei Fenster am iPad): Das zweite überschreibt beim Speichern alles, was das erste seit dem Öffnen gespeichert hat. Nachgestellt mit zwei Tabs. Ob die App vom Home-Bildschirm zwei Fenster haben kann, ist nicht geprüft. | **Beheben:** Vor dem Speichern nachsehen, ob der Speicher noch der eigene Stand ist, sonst mit dem vorhandenen Abgleich zusammenführen. Nicht gebaut: Es ist neues Verhalten der AD-Bean `storage`, und ein offenes Fenster hält noch das alte Reiselogbuch in der Hand, das braucht einen eigenen Entwurf. |
 | E-2 | **Wiederherstellen in einen belegten Zeitraum:** Hat ein neues Reiselogbuch inzwischen denselben Zeitraum, stehen danach beide da. ‚Reiselogbuch einstellen‘ lässt dann nicht einmal mehr den Titel ändern, bis der Zeitraum passt. | **Prüfung lockern:** Die Überschneidung nur melden, wenn der Zeitraum geändert wurde. |
-| E-3 | **Gelöscht vor mehr als 30 Tagen, dazwischen nie abgeglichen:** Beim Abgleich verschwindet das Reiselogbuch auf dem anderen Gerät sofort, ohne ‚Zuletzt gelöscht‘, auch mit Einträgen, die es nur dort gab. Der Abgleichbericht nennt es ‚gelöscht‘. | **Auch dort nach ‚Zuletzt gelöscht‘ legen**, Frist ab dem Abgleich. Betrifft 15.18 Fall 2 und 4, darum nicht gebaut. |
+| E-3 | **Gelöscht vor mehr als 30 Tagen, dazwischen nie abgeglichen:** Beim Abgleich verschwindet das Reiselogbuch auf dem anderen Gerät sofort, ohne ‚Zuletzt gelöscht‘, auch mit Einträgen, die es nur dort gab. Dasselbe geschieht laut 0072, wenn das andere Gerät mit einer Version ohne ‚Zuletzt gelöscht‘ (vor 3.59.0) gelöscht hat. Der Abgleichbericht nennt es ‚gelöscht‘. | **Auch dort nach ‚Zuletzt gelöscht‘ legen**, Frist ab dem Abgleich. Betrifft 15.18 Fall 2 und 4, darum nicht gebaut. |
 | E-4 | **Zwei sichtbare Texte** mit falscher Einzahl, siehe Abschnitt 5. | Einsetzen. |
 | E-5 | **Unbekannte Namen im Code** (wie F-9) fallen heute erst auf, wenn die Stelle läuft. `eslint` mit der Regel `no-undef` fand F-9 sofort und sonst nichts in `ui.js` und im Skript der App. | **Als Prüfung in den Vorlauf** (`schnittstelle`), Laufzeit wenige Sekunden. |
 | E-6 | **Offline-Speicher bei einer zweiten App:** Der Service Worker löscht beim Aktualisieren jeden Speicher der Adresse außer dem eigenen, also auch den einer anderen App unter g811141a.github.io. Heute gibt es nur das Reiselogbuch, darum ohne Wirkung. Nur aus dem Code gelesen. | **Vor der zweiten App ändern:** nur Speicher mit dem Namen der eigenen App löschen. Nicht gebaut, weil 0071 an derselben Bean arbeitet. |
@@ -90,6 +93,7 @@ früher, an den Versionen ist nichts geändert.
 - **Klick nach ⓧ** (0069/F-2, `field`, `searchfield`): Der Klick einer Berührung, die schon geleert hat, löst nichts anderes mehr aus.
 - **ⓧ bei großer Schrift** (0069/F-9, `field`, `searchfield`): wirkt ab AX1 wieder mit dem Finger, in Textfeldern und in beiden Suchen.
 - **Abgleich mit Gelöschtem** (0069/F-6, 0069/F-7, `createSync`): In ‚Zuletzt gelöscht‘ und in Einträgen, die trotz einer Löschung bleiben, stehen die Änderungen beider Geräte. Wer entsperrt und dann löscht, löscht auch auf dem anderen Gerät.
+- **Geleertes bleibt geleert** (0069, D-3, `createSync`), auch wenn danach ein älteres Backup abgeglichen wird.
 - **Backup laden** (0069/F-8, `backup`): Eine Datei mit unlesbaren Einträgen wird abgelehnt.
 - **Zahlenfeld** (0069/F-10, `decimal`): Rücktaste und Entfernen am Tausenderpunkt löschen die Ziffer daneben.
 
@@ -118,6 +122,8 @@ früher, an den Versionen ist nichts geändert.
 ## 8. Zum Zusammenführen
 
 - `fassung/5.24.0/` und `fassung/PRUEFSUMMEN` sind auf diesem Zweig neu erzeugt. Beim Zusammenführen `v5/ui.js` mischen und die Fassung danach neu erzeugen.
-- F-9 braucht in 5.20.0 bis 5.23.0 dieselbe Änderung in `touchUpInside`. Diese Fassungen habe ich nicht angefasst.
+- `bau-0063-field` (6668a3b) ist zusammengeführt. Dort ist in 5.20.0 bis 5.24.0 der Name berichtigt (BAR_ITEMS). Der zweite Teil von F-9 (ⓧ der Suche, `clickOnly`) fehlt in 5.19.2 bis 5.23.0 weiterhin.
+- Die Gegenprobe APD-167/T-4 passt unverändert, weil die alte Zeile wieder für sich steht.
+- `tests/abgleich.mjs`: Fälle 25 bis 27 und 200 gewürfelte Abläufe von 0072 (2e63645) übernommen, ohne den Teil ‚Version ohne Zuletzt gelöscht‘ – er gehört zu E-3 und wäre rot.
 - In `index.html` ist der Teil je Reiselogbuch aus `normalize` nach `normalizeTrip` gewandert, damit er auch für ‚Zuletzt gelöscht‘ gilt.
 - Selbst-Erinnerungen (`send_later`) hat das System abgelehnt (Tiefe der Sitzungskette 8 von 8).

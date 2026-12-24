@@ -2517,9 +2517,11 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
   const latest = data => Math.max(0, ...data[list].map(e => e.changedAt || 0), ...(data.deleted || []).map(x => x.at || 0));
   // Seit 4.11.0 mit Feldlisten: taken – aus dem Backup übernommen (geleert: cleared), kept – hier neuer, das Backup ist älter.
   const same = (a, b) => (filled(a) ? JSON.stringify(a) : '') === (filled(b) ? JSON.stringify(b) : '');
-  function mergeFields(l, r, timeL, timeR) {
+  // stamped (0069, D-3): auch Felder, die nur noch einen Zeitpunkt haben – auf beiden Geräten geleert. Fiele er weg, brächte ein älteres Backup den alten Wert zurück (R-9.3)
+  const stampedOf = at => at && typeof at === 'object' ? Object.keys(at) : [];
+  function mergeFields(l, r, timeL, timeR, stamped = []) {
     const out = {}, at = {}, taken = [], cleared = [], kept = [];
-    for (const k of new Set([...Object.keys(l || {}), ...Object.keys(r || {})])) {
+    for (const k of new Set([...Object.keys(l || {}), ...Object.keys(r || {}), ...stamped])) {
       const la = timeL(k), ra = timeR(k);
       const useR = ra > la || (ra === la && !filled(l?.[k]) && filled(r?.[k]));
       const v = useR ? r?.[k] : l?.[k];
@@ -2546,13 +2548,13 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
     const L = new Map(local[list].map(e => [e.id, e])), R = new Map(remote[list].map(e => [e.id, e]));
     // ein Eintrag aus zwei Fassungen: je Feld gilt das Neuere (R-9.3)
     const mergeItem = (l, r) => {
-      const meta = mergeFields(metaObj(l), metaObj(r), k => metaTime(l, k), k => metaTime(r, k));
+      const meta = mergeFields(metaObj(l), metaObj(r), k => metaTime(l, k), k => metaTime(r, k), [...stampedOf(l.metaAt), ...stampedOf(r.metaAt)]);
       const e = { id: l.id, ...meta.out, metaAt: meta.at, [sub]: {}, [subAt]: {} };
       const rows = [], newerRows = [];
       if (meta.taken.length + meta.cleared.length) rows.push(row(null, [...meta.taken, ...meta.cleared], r));
       if (meta.kept.length) newerRows.push(row(null, meta.kept, l));
       for (const key of [...new Set([...Object.keys(l[sub] || {}), ...Object.keys(r[sub] || {}), ...Object.keys(l[subAt] || {}), ...Object.keys(r[subAt] || {})])].sort()) {
-        const d = mergeFields(l[sub]?.[key], r[sub]?.[key], k => subTime(l, key, k), k => subTime(r, key, k));
+        const d = mergeFields(l[sub]?.[key], r[sub]?.[key], k => subTime(l, key, k), k => subTime(r, key, k), [...stampedOf(l[subAt]?.[key]), ...stampedOf(r[subAt]?.[key])]);
         if (Object.keys(d.out).length) e[sub][key] = d.out;
         if (Object.keys(d.at).length) e[subAt][key] = d.at;
         if (d.fromR) rows.push(row(key, [...d.taken, ...d.cleared], r));
