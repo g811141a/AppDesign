@@ -61,6 +61,7 @@
   .side-row .bk-sym { flex: none; width: calc(30px * var(--f-body)); height: calc(30px * var(--f-body)); border-radius: 8px; background: var(--accent-fill);
     color: #fff; display: flex; align-items: center; justify-content: center; }
   .side-row .bk-sym .ic { width: 62%; height: 62%; }
+  a.side-row { text-decoration: none; color: inherit; line-height: normal; }   /* Bauplan: Link auf das PDF, sieht aus wie eine Zeile */
   .side-row.current .bk-sym { background: rgba(255,255,255,.25); }
   #side .side-row.geplant { box-shadow: none; background: transparent; cursor: default; }
   #side .side-row.geplant b, #side .side-row.geplant small { color: var(--muted); }
@@ -212,6 +213,7 @@ let sideToolbarOff = null;
 // Lage der Liste (AD-Bean scrollanchor, 15.4, R-8.1): nach jedem Aufbau restore() – sie steht, wo sie stand, die gewählte Bean ganz im Bild (die Kacheln tragen data-id)
 const listAnchor = AD.createScrollanchor('#side .side-list');
 
+// Oben ‚Grundlagen‘ mit dem Bauplan (seit 5.26.0): katalog/bauplan.pdf, gebaut aus ‚README - Bauplan.md‘ mit werkzeug/bauplan.mjs
 function renderList() {
   const page = AD.isPhone();
   const gruppen = [...BEREICHE.map(g => [g, [...BEANS.filter(b => b.area === g && !b.draft), ...GEPLANT.filter(b => b.area === g).map(b => ({ ...b, geplant: true }))]]),
@@ -222,7 +224,8 @@ function renderList() {
       <span class="bk-werkzeug"></span>
       ${page ? '' : `<button type="button" class="round" id="sideHide" aria-label="Seitenleiste ausblenden">${AD.ic('panel-left')}</button>`}
     </div>
-    <div class="side-list">${gruppen.map(([g, l]) => `<h3 class="side-sec">${g}</h3>${l.map(b => b.geplant
+    <div class="side-list"><h3 class="side-sec">Grundlagen</h3><a class="side-row" id="bkBauplan" href="bauplan.pdf" target="_blank" rel="noopener"><span class="bk-sym">${AD.ic('book-open')}</span>
+         <span class="t"><b>Bauplan</b><small>Aufbau des Frameworks · PDF</small></span>${AD.ic('chevron-right')}</a>${gruppen.map(([g, l]) => `<h3 class="side-sec">${g}</h3>${l.map(b => b.geplant
       ? `<div class="side-row geplant" aria-disabled="true"><span class="bk-sym">${AD.ic('ellipsis')}</span><span class="t"><b>${AD.esc(b.name)}</b><small><code>${b.id}</code> · geplant</small></span></div>`
       : `<button type="button" class="side-row ${b.id === currentId && !page ? 'current' : ''}" data-bean="${b.id}" data-id="${b.id}"><span class="bk-sym">${AD.ic(b.icon)}</span>
          <span class="t"><b>${AD.esc(b.name)}</b><small><code>${b.id}</code> · ${b.draft ? 'Entwurf' : `seit ${b.since}`}</small></span>${AD.ic('chevron-right')}</button>`).join('')}`).join('')}</div>

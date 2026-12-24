@@ -32,6 +32,13 @@ Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 24.12.2026, Sitzung
 - **Prüfungen:** `backup-regeln` (APD-196/T-1) wartet nach jedem Schreiben, bis beide Fenster denselben Speicher lesen – WebKit reicht ihn unter Last bis zu 7 ms später weiter.
 - AD-Bean: `sidebarlist` (neu), `emojibar`, `textview`
 
+**APD-149 – Bauplan im Bean-Katalog**
+
+- **`README - Bauplan.md`, `katalog/bauplan.pdf`:** Der Bauplan beschreibt Aufbau und Weiterentwicklung des Frameworks (Version 0.1.0, Entwurf zur Freigabe). Im Bean-Katalog steht er oben unter ‚Grundlagen‘.
+- **`werkzeug/bauplan.mjs`:** baut das PDF aus dem Text und meldet mit `--check`, wenn beides nicht zusammenpasst.
+- **Prüfungen:** `bean-katalog` mit der neuen Zeile.
+- AD-Bean: keine, weil der Bauplan ein Dokument ist.
+
 ## 5.25.0 – 24.12.2026
 
 AppDesign 5.25.0 · Designrichtlinie allgemein 5.25.0 · Zusammenarbeit allgemein 3.31.0 · Reiselogbuch 3.82.0 (Fassung 5.25.0)

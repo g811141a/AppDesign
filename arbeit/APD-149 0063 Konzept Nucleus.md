@@ -1,6 +1,6 @@
 # Der Nucleus – schlanker Kern einer App (Konzept, Sitzung AppDesign 0063)
 
-**Hinweis:** Im Zweifel gilt `arbeit/APD-149 0063 Gesamtkonzept Framework.md` (24.12.2026). Diese Datei bleibt wegen der Zahlen.
+**Hinweis:** Im Zweifel gilt der Bauplan (`README - Bauplan.md`). Diese Datei bleibt wegen der Zahlen.
 
 **Stand 24.12.2026** · Auftrag des Nutzers im Chat: ‚Erstelle ein konzept für den schlanken kern (nucleus) einer app und diskutieren wir darüber‘. Nichts gebaut, keine Regel geändert. Gezählt an 5.26.0 / 3.83.0. Angaben mit ‚etwa‘ sind Schätzungen.
 

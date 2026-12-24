@@ -9,6 +9,7 @@ Jede Komponente ist hier einmal beschrieben **und** einmal programmiert; alle Ap
 | Datei / Ordner | Inhalt |
 |---|---|
 | `README - Designrichtlinie allgemein.md` | Gestaltungs- und Bedienregeln, Komponenten, HIG-Checkliste, Regelkatalog (Abschnitt 17) |
+| `README - Bauplan.md` | **Bauplan** – Aufbau des Frameworks, Andocken von Beans, Prüfen, Umsetzung in Schritten, mit Ablaufplänen; als PDF `katalog/bauplan.pdf`, im Bean-Katalog unter ‚Grundlagen‘ (seit 5.26.0, APD-149) |
 | `README - Zusammenarbeit allgemein.md` | Regeln für die Zusammenarbeit mit Claude |
 | `… Versionsgeschichte.md` | ausgelagerte Versionsgeschichten (Designrichtlinie 11) |
 | `UEBERGABE.md` | Stand der letzten Sitzung – Claude liest sie zu Beginn jeder Sitzung zuerst |
@@ -23,6 +24,7 @@ Jede Komponente ist hier einmal beschrieben **und** einmal programmiert; alle Ap
 | `werkzeug/messung.mjs` | Kontextstand der Sitzung, ‚⚠ Übergabe fällig‘ ab 500.000 Token (Zusammenarbeit 0 Nr. 13, 2.2) |
 | `werkzeug/lagebild.mjs` | Lagebild als `arbeit/Lagebild <Chatnummer>.md` mit ‚⚠ …‘ vor jeder Auffälligkeit (seit 5.10.0, APD-170, Zusammenarbeit 2.5) |
 | `werkzeug/geraetebild.mjs` | Bilder für den Nutzer in Gerätegröße, mit Statusleiste, in WebKit, erst nach dem Ende der Bewegung (seit 5.21.0, APD-188) |
+| `werkzeug/bauplan.mjs` | baut `katalog/bauplan.pdf` aus dem Bauplan; `--check` meldet, wenn Text, Änderungsverlauf und PDF nicht zusammenpassen (seit 5.26.0, APD-149) |
 | `werkzeug/pruefstufe.mjs` | Prüfstufe einer Version (APD-128, Zusammenarbeit 0 Nr. 2): erkennt ‚nur Texte‘ und wählt die Prüfungen der Stufe Text; seit 5.17.0 (APD-147/T-35 bis APD-147/T-41) Stufe Werkzeug mit den Prüfungen, deren Prüfdatei oder geladenes Modul sich geändert hat |
 | `apple-referenz/` | Vergleichsbilder aus Apple-Apps (private Inhalte verpixelt) |
 | `tests/` | Prüfungen des Regelkatalogs (`hig.mjs`, `ablauf.mjs` u. a.), werden von den Prüfskripten jeder App eingebunden |

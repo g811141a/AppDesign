@@ -1,5 +1,7 @@
 # AppDesign als Framework – Gesamtkonzept (Sitzung AppDesign 0063)
 
+**Abgelöst** durch den Bauplan (`README - Bauplan.md`), 24.12.2026.
+
 **Stand 24.12.2026** · Zur Besprechung, nichts gebaut. Fasst die Konzepte Nucleus und ‚Bean einmal prüfen‘ zusammen und geht ihnen vor. Vorbilder mit Fundstellen: `arbeit/APD-149 0063 Java-Vorbilder und Ziele.md`.
 
 ## 1. Ziel

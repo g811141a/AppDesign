@@ -1,6 +1,6 @@
 # Eine Bean wird einmal geprüft – Konzept (Sitzung AppDesign 0063)
 
-**Hinweis:** Im Zweifel gilt `arbeit/APD-149 0063 Gesamtkonzept Framework.md` (24.12.2026). Diese Datei bleibt wegen der Zahlen.
+**Hinweis:** Im Zweifel gilt der Bauplan (`README - Bauplan.md`). Diese Datei bleibt wegen der Zahlen.
 
 **Stand 24.12.2026** · Auftrag des Nutzers im Chat: ‚Ja, schreibe das konzept und diskutieren wir danach weiter‘. Nichts gebaut, keine Regel geändert. Gemessen an 5.26.0 / 3.83.0. Angaben mit ‚etwa‘ sind Schätzungen.
 
