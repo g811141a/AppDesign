@@ -393,24 +393,24 @@ body.docked { padding-left: calc(var(--side-w) + max(10px, var(--safe-left)) + 2
 #side.page .side-foot { padding: 30px max(16px, var(--safe-right)) calc(10px + var(--safe-bottom)) max(16px, var(--safe-left)); }
 #side .side-foot > * { pointer-events: auto; }
 .side-head h2 { margin: 0 4px 0 0; flex: 1; font-size: var(--tb-title3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* L3 */
-#side .side-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: none; background: var(--card); border-radius: 22px;
+:is(#side, .ad-sidebarlist) .side-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: none; background: var(--card); border-radius: 22px;
   box-shadow: var(--shadow-1); padding: calc(12px * var(--f-body)) 16px; margin-bottom: 10px; min-height: 60px;
   -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-#side .side-row .t { flex: 1; min-width: 0; }
-#side .side-row > .ic { color: var(--th-line); }
-#side .side-row.current > .ic { color: rgba(255,255,255,.85); }
+:is(#side, .ad-sidebarlist) .side-row .t { flex: 1; min-width: 0; }
+:is(#side, .ad-sidebarlist) .side-row > .ic { color: var(--th-line); }
+:is(#side, .ad-sidebarlist) .side-row.current > .ic { color: rgba(255,255,255,.85); }
 /* Langes Drücken (Kontextmenü): Eintrag blau getönt, solange das Menü bzw. die Abfrage offen ist */
-#side .side-row.on { background: var(--sel-bg); box-shadow: inset 0 0 0 .5px var(--accent); color: var(--ink); }
-#side .side-row.on small { color: var(--muted); }
+:is(#side, .ad-sidebarlist) .side-row.on { background: var(--sel-bg); box-shadow: inset 0 0 0 .5px var(--accent); color: var(--ink); }
+:is(#side, .ad-sidebarlist) .side-row.on small { color: var(--muted); }
 .side-row b { display: block; font-size: var(--t-headline); font-weight: 600; overflow-wrap: anywhere; }
 /* Seit 4.45.0 (APD-97, R-6.3): die Zeile darf umbrechen – die Seitenleiste wird so breit wie die Zeile (max-content) bis zu ihrer
    Höchstbreite; am iPad hoch steht sie fest daneben und ist schmaler als früher darübergelegt (bei XXL und XXXL ragte sie hinaus) */
 .side-row small { display: block; color: var(--muted); font-size: var(--t-subhead); }
 /* Seit 4.9.0: dritte Zeile der Kachel – ‚geändert am … · Gerät‘ */
 .side-row small.chg { font-size: var(--t-footnote); margin-top: 2px; }
-#side .side-row.current { background: var(--accent-fill); color: var(--accent-ink); box-shadow: none; }
+:is(#side, .ad-sidebarlist) .side-row.current { background: var(--accent-fill); color: var(--accent-ink); box-shadow: none; }
 /* seit 5.12.1 (P-139/1, R-7.1): auch mit #side – sonst gewinnt bei offenem Kontextmenü #side .side-row.on small (grau auf Blau) */
-.side-row.current small, #side .side-row.current small { color: rgba(255,255,255,.85); }
+.side-row.current small, :is(#side, .ad-sidebarlist) .side-row.current small { color: rgba(255,255,255,.85); }
 /* Seit 4.46.0 (APD-100, R-7.6): Abschnittsköpfe in der Liste (z. B. Jahre) – genau wie die Überschrift des Kopfs (Title 3, fett, Textfarbe,
    wächst mit der Textgröße), linksbündig über den Kacheln; rollen mit (haften nicht), sind nicht antippbar */
 #side .side-sec { margin: 18px 0 8px; padding: 0 8px; font-size: var(--tb-title3); font-weight: 700; color: inherit; font-family: inherit; line-height: 1.25;
@@ -991,10 +991,10 @@ dialog.gleitet.runter { transition: top .25s ease-in-out; }
 /* R-1.9 (seit 4.35.0, APD-43 H3): mit ‚Kontrast erhöhen‘ stehen Icons, die sonst nur Linienfarbe haben (› in Listen, ⓧ in Feldern und
    im Suchfeld), in Grau Text – am Ende, damit es die Farben der Bauteile übersteuert */
 @media (prefers-contrast: more) {
-  #side .side-row > .ic, .irow > .ic, .ad-field-clear { color: var(--muted); }
+  :is(#side, .ad-sidebarlist) .side-row > .ic, .irow > .ic, .ad-field-clear { color: var(--muted); }
   .ad-searchfield-box .ad-searchfield-clear { color: var(--muted); }
   /* auf der gewählten Kachel ganz weiß (sonst 4,49 : 1 auf dem dunklen Blau), der Schnellroll-Griff in Textfarbe */
-  #side .side-row.current small, #side .side-row.current > .ic, .irow.current small, .irow.current > .ic { color: #ffffff; }
+  :is(#side, .ad-sidebarlist) .side-row.current small, :is(#side, .ad-sidebarlist) .side-row.current > .ic, .irow.current small, .irow.current > .ic { color: #ffffff; }
   .ad-scrollview-fastscroll .ad-scrollview-handle > span { color: var(--ink); }
 }
 /* R-3.9 (seit 4.53.0, APD-38/T-37, Testfall-Liste APD-62/L-1 bis L-10): Schwebendes aus Glas wie iOS 26 – die Kapsel Nach oben / Ans Ende, Menü,

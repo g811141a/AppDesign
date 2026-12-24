@@ -19,6 +19,11 @@ Alle 13 Teile der Analyse vom 19.12.2026 (K-1 bis K-13) laufen über AD-Beans. B
 
 **Bleibt bewusst App:** Datenmodell und `normalize`, Regeln für Quartier, Preis und Vortag, Texte und Vorschläge, Inhalt der Ausgabe und Statistik, Sperren, ‚keinen Google-Maps Link‘.
 
+## Nachtrag 24.12.2026
+
+N-1 bis N-6 sind in 5.26.0 / 3.83.0 gebaut (APD-199 bis APD-201). Berichtigung zu N-4: Die Liste stand fast wortgleich auch in der Vorlage, nicht nur einmal. N-5 wurde eine reine Funktion, keine Bean.
+Offen bleiben in AppDesign `createSync` und die Tastatur.
+
 ## Empfehlung
 
 1. **N-1 zuerst.** Hier steckten zwei der Fehler mit Datenverlust (0069/F-3, 0069/F-4), der zweite im doppelt geschriebenen Teil. Eine Bean gilt für jedes Fenster und jede künftige App.

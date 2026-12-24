@@ -969,6 +969,21 @@ async function autosaveAusprobieren(t, p) {
   await p.fill('#bkAsText', 'Fertig'); await zu('#dlgOk'); E('APD-199/T-5', 'Häkchen speichert', [await stand(), await p.evaluate(() => AD.dlg.open)], ['Fertig', false]);
   const m1 = await melde('save'); await p.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); dispatchEvent(new Event('pagehide')); }); E('APD-199/T-5', 'nach dem Schließen speichert nichts mehr', await melde('save') - m1, 0);
 }
+// APD-201/T-1 bis APD-201/T-4 (seit 5.26.0): ‚Ausprobieren‘ der AD-Bean sidebarlist (katalog/sidebarlist.js) – Aufbau mit Abschnitten · antippen und lange drücken · leer · dazu
+// AD.calendar, AD.graphemes, AD.emojis und AD.fieldTileHtml (reine Funktionen)
+async function sidebarlistAusprobieren(t, p) {
+  const E = (nr, was, ist, soll) => t.ist(`${nr} sidebarlist: ${was}`, ist, soll, 'R-7.6'), protokoll = () => p.evaluate(() => [...document.querySelectorAll('#bkProt li')].map(l => l.textContent).join(' | '));
+  const bau = () => p.evaluate(() => [...document.querySelectorAll('#bkSlBox .side-list > *')].map(e => e.matches('h3') ? `# ${e.textContent}` : e.matches('.side-row') ? `${e.classList.contains('current') ? '*' : ''}${e.querySelector('b').textContent}` : e.className));
+  E('APD-201/T-1', 'Kopf und Zeilen mit Abschnitten', [await p.evaluate(() => document.querySelector('#bkSlBox .side-head .ttl').innerText.replace(/\s+/g, ' ').trim()), await bau()], ['Ausflüge 3 Ausflüge', ['# 2026', '*Hafen', 'Markt', '# 2025', 'Leuchtturm']]);
+  const zeile = p.locator('#bkSlBox [data-id="b"]'); await t.schritt(p, 'sidebarlist: antippen', async () => { await zeile.scrollIntoViewIfNeeded(); await zeile.click(); await p.waitForTimeout(300); });
+  E('APD-201/T-2', 'antippen wählt aus', [(await bau())[2], /select.*b/.test(await protokoll())], ['*Markt', true]);
+  await t.schritt(p, 'sidebarlist: lange drücken', async () => { const r = await p.locator('#bkSlBox [data-id="c"]').boundingBox(); await p.mouse.move(r.x + 40, r.y + r.height / 2); await p.mouse.down(); await p.waitForTimeout(900); await p.mouse.up(); await p.waitForTimeout(200); });
+  E('APD-201/T-2', 'lange drücken meldet contextmenu und wählt nicht aus', [/contextmenu.*c/.test(await protokoll()), (await bau()).includes('*Leuchtturm')], [true, false]);
+  await t.schritt(p, 'sidebarlist: leer', async () => { await p.click('#bkSlEmpty'); await p.waitForTimeout(200); }); E('APD-201/T-3', 'leerer Zustand', await p.evaluate(() => document.querySelector('#bkSlBox .side-list').innerText.trim()), 'Noch kein Ausflug');
+  E('APD-201/T-4', 'Kalendertage über Zeitumstellung, Schaltjahr und Jahreswechsel', await p.evaluate(() => { const c = AD.calendar; return [c.adding('2026-03-28', 2), c.adding('2026-10-24', 2), c.adding('2028-02-28', 1), c.adding('2026-01-01', -1), c.days('2026-03-28', '2026-03-30'), c.isDate('2026-1-1'), c.isDate(c.today())]; }), ['2026-03-30', '2026-10-26', '2028-02-29', '2025-12-31', 2, false, true]);
+  E('APD-201/T-4', 'Zeichen und Smileys', await p.evaluate(() => [AD.graphemes('a🤷🏻‍♂️b').length, AD.emojis('Tee ☕️ und 🤷🏻‍♂️ 3'), AD.graphemes(null)]), [3, ['☕️', '🤷🏻‍♂️'], []]);
+  E('APD-201/T-4', 'Kachel mit Feldern: leere fehlen', await p.evaluate(() => { const d = document.createElement('div'); d.innerHTML = AD.fieldTileHtml({ headHtml: 'Mo', fields: [{ label: 'Verlauf', word: true, valueHtml: 'Hafen' }, { label: '🚶km', valueHtml: '' }, { label: '🚶km', valueHtml: '4' }], interactive: true }); const b = d.firstElementChild; return [b.getAttribute('role'), [...b.querySelectorAll('.kv')].map(k => k.innerText.replace(/\s+/g, ''))]; }), ['button', ['VerlaufHafen', '🚶km4']]);
+}
 // APD-200/T-1 bis APD-200/T-4 (seit 5.26.0): ‚Ausprobieren‘ der AD-Bean validation (katalog/validation.js) mit der Auswahl von segmentedcontrol – Meldung erst nach einer Eingabe · Häkchen
 // zeigt alles, Fokus auf dem ersten Feld bzw. der ersten Schaltfläche · alles ausgefüllt schließt
 async function validationAusprobieren(t, p) {
@@ -1647,6 +1662,7 @@ export async function katalog(pw, { out, teil = '' } = {}) {
         await emojibarAusprobieren(t, p).catch(e => t.fehler('R-3.5', `APD-149/S-90 emojibar: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
       // seit 5.26.0 (APD-199, APD-200): automatisch speichern, Pflichtfelder, Auswahl – iPad quer und iPhone hoch
       if (kennung === 'autosave' && ['iPad quer', 'iPhone hoch'].includes(ansicht)) await autosaveAusprobieren(t, p).catch(e => t.fehler('R-5.10', `APD-199/T-1 autosave: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+      if (kennung === 'sidebarlist' && ['iPad quer', 'iPhone hoch'].includes(ansicht)) await sidebarlistAusprobieren(t, p).catch(e => t.fehler('R-7.6', `APD-201/T-1 sidebarlist: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
       if (kennung === 'validation' && ['iPad quer', 'iPhone hoch'].includes(ansicht)) await validationAusprobieren(t, p).catch(e => t.fehler('R-5.3', `APD-200/T-1 validation: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
       // seit 5.23.0 (APD-139): die geführte Erfassung in jeder Lage
       if (kennung === 'guidedform') await guidedformAusprobieren(t, p).catch(e => t.fehler('R-1.13', `APD-139/T-1 guidedform: Ablauf bricht ab – ${e.message.split('\n')[0]}`));

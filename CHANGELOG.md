@@ -24,6 +24,13 @@ Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 24.12.2026, Sitzung
 - **Prüfungen:** APD-200/T-1 bis APD-200/T-4 im Bean-Katalog.
 - AD-Bean: `validation` (neu), `segmentedcontrol`
 
+**APD-201 – Liste der Seitenleiste als Bean, gemeinsame Hilfen**
+
+- **`v5/ui.js`:** Die neue Bean `sidebarlist` zeichnet Kopf, Suche, Zeilen mit Abschnitten, leeren Zustand und Fuß und meldet Antippen und langes Drücken. Das stand im Reiselogbuch zweimal und in der Vorlage.
+- **Reine Funktionen:** `AD.calendar` (Kalendertage), `AD.graphemes` und `AD.emojis` (Zeichen und Smileys), `AD.fieldTileHtml` (Kachel mit Feldern, R-6.6).
+- **Prüfungen:** APD-201/T-1 bis APD-201/T-4 im Bean-Katalog. Der erzeugte Aufbau des Reiselogbuchs ist in 22 Ansichten gleich wie in 3.82.0.
+- AD-Bean: `sidebarlist` (neu), `emojibar`, `textview`
+
 ## 5.25.0 – 24.12.2026
 
 AppDesign 5.25.0 · Designrichtlinie allgemein 5.25.0 · Zusammenarbeit allgemein 3.31.0 · Reiselogbuch 3.82.0 (Fassung 5.25.0)

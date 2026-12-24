@@ -170,35 +170,26 @@ function showItem(id, term = '') {
 // iPad: die Seitenleiste steht quer und hoch fest links neben dem Inhalt und lässt sich mit panel-left aus- und einblenden.
 // iPhone: sie ist die Startliste und füllt den Bildschirm; im Eintrag ist sie aus (AD-Bean splitview).
 function renderList() {
-  const page = AD.isPhone();
-  if (page && AD.splitview.topColumn === 'primary') itemSearch.active = false;
-  const all = sortedItems();
-  if (!all.length) { listSearch.active = false; listSearch.text = ''; }
-  const words = listSearch.active ? listSearch.words : [];
-  // 15.4: je Kachel ‚N Treffer‘ statt ‚geändert am …‘ – gezählt wie ‚1 von N‘ im Eintrag. Seit 5.18.0 (APD-166) Zählen und Filtern aus einer Quelle – ein Eintrag
-  // ohne Treffer in einem Unterpunkt fehlt (auch ‚nur im Titel‘), wie im Reiselogbuch
-  const items = words.length ? all.filter(e => listSearch.resultCountOf(e) > 0) : all;
-  AD.setHtml(side, `
-    <div class="side-head"><div class="ttl"><h2>Einträge</h2><small>${words.length ? `${items.length} von ${all.length} ${all.length === 1 ? 'Eintrag' : 'Einträgen'}` : itemCount(all.length)}</small></div>
-      <span class="grp"></span>
-      <button type="button" class="round" id="sideHide" aria-label="Seitenleiste ausblenden">${AD.ic('panel-left')}</button>
-    </div>
-    ${listSearch.html()}
-    <div class="side-list">${items.length ? items.map(e => `<button type="button" class="side-row ${e.id === currentId && !(page && !AD.splitview.opened) ? 'current' : ''}" data-id="${e.id}">
-        <span class="t"><b>${AD.esc(e.title)}</b><small>${subCount(Object.keys(e.sub).length)}</small>${words.length ? `<small class="chg hits">${listSearch.resultCountOf(e)} Treffer</small>` : sync.changedLine(e)}</span>${AD.ic('chevron-right')}</button>`).join('')
-      : words.length ? AD.searchUnavailableHtml(listSearch.text.trim(), !page) : page ? AD.contentUnavailableHtml({ icon: 'book-open', title: 'Noch kein Eintrag', description: 'Einen neuen mit ‚plus‘ anlegen.' })
-      : AD.contentUnavailableHtml({ icon: 'book-open', title: 'Noch kein Eintrag', compact: true })}</div>
-    ${backup.tileHtml()}`);
-  sideToolbar();
-  side.querySelector('#sideHide').onclick = () => AD.splitview.hide('primary');
-  AD.presentation.refresh();
-  // Kurz tippen öffnet (iPhone: der Eintrag schiebt sich herein); lange drücken zeigt das Kontextmenü (R-4.2).
-  // seit 5.12.0 (AppDesign APD-135/B-3.3): AD-Bean longpress statt AD.onLongPress
-  side.querySelectorAll('[data-id]').forEach(b => { const l = AD.createLongpress(b);
-    l.on('longpress', () => itemContextMenu(b));
-    l.on('tap', () => AD.splitview.show('secondary', () => showItem(b.dataset.id, words.length ? listSearch.text : ''))); });
-  listSearch.refresh();
+  if (AD.isPhone() && AD.splitview.topColumn === 'primary') itemSearch.active = false;
+  if (!sortedItems().length) { listSearch.active = false; listSearch.text = ''; }
+  itemList.refresh();
 }
+// Seit 5.26.0 AD-Bean sidebarlist (APD-201). 15.4: bei der Suche stehen nur Einträge mit Treffer in einem Unterpunkt da, je Kachel ‚N Treffer‘ statt ‚geändert am …‘ – gezählt wie
+// ‚1 von N‘ im Eintrag (APD-166)
+const listWords = () => listSearch.active ? listSearch.words : [];
+const listedItems = () => listWords().length ? sortedItems().filter(e => listSearch.resultCountOf(e) > 0) : sortedItems();
+const itemList = AD.createSidebarlist(side, {
+  title: 'Einträge', searchfield: listSearch, footer: () => backup.tileHtml(),
+  subtitle: () => { const n = sortedItems().length; return listWords().length ? `${listedItems().length} von ${n} ${n === 1 ? 'Eintrag' : 'Einträgen'}` : itemCount(n); },
+  items: () => listedItems().map(e => ({ id: e.id, titleHtml: AD.esc(e.title), current: e.id === currentId && !(AD.isPhone() && !AD.splitview.opened),
+    detailHtml: `<small>${subCount(Object.keys(e.sub).length)}</small>${listWords().length ? `<small class="chg hits">${listSearch.resultCountOf(e)} Treffer</small>` : sync.changedLine(e)}` })),
+  placeholder: () => listWords().length ? AD.searchUnavailableHtml(listSearch.text.trim(), !AD.isPhone())
+    : AD.contentUnavailableHtml({ icon: 'book-open', title: 'Noch kein Eintrag', ...(AD.isPhone() ? { description: 'Einen neuen mit ‚plus‘ anlegen.' } : { compact: true }) }),
+});
+itemList.on('refresh', () => sideToolbar());
+// Kurz tippen öffnet (iPhone: der Eintrag schiebt sich herein); lange drücken zeigt das Kontextmenü (R-4.2).
+itemList.on('contextmenu', ({ row }) => itemContextMenu(row));
+itemList.on('select', ({ id }) => AD.splitview.show('secondary', () => showItem(id, listWords().length ? listSearch.text : '')));
 
 /* ---------- Menüs ---------- */
 

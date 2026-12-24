@@ -127,8 +127,33 @@ function esc(s) {
 // Umbruchstelle, damit sie auch in Tabellen genau am Spaltenrand umbrechen, statt über die Zelle hinauszuragen (R-6.3).
 // Seit 4.8.0 nach ganzen Zeichen (Graphemen): zusammengesetzte Smileys wie 🤷🏻‍♂️ bleiben ganz. Normale Wörter bleiben ganz.
 const graphemeSeg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('de', { granularity: 'grapheme' }) : null;
+// Seit 5.26.0 (APD-201): sichtbare Zeichen eines Textes (ein zusammengesetzter Smiley ist eines) und nur die Smileys daraus
+const graphemes = text => graphemeSeg ? Array.from(graphemeSeg.segment(text || ''), s => s.segment) : Array.from(text || '');
+const isEmoji = symbol => /\p{Extended_Pictographic}/u.test(symbol);
+const emojis = text => graphemes(text).filter(isEmoji);
+// Seit 5.26.0 (APD-201): Rechnen mit Kalendertagen im Format JJJJ-MM-TT, unabhängig von Zeitzone und Zeitumstellung (Namen nach Foundation Calendar)
+//   calendar.today() · calendar.adding(iso, days) · calendar.days(from, to) – Zahl der Tage dazwischen · calendar.isDate(text)
+const calendar = (() => {
+  const utc = iso => { const [y, m, d] = iso.split('-').map(Number); return Date.UTC(y, m - 1, d); }, iso = ms => new Date(ms).toISOString().slice(0, 10);
+  return {
+    today() { const n = new Date(); return iso(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())); },
+    adding(day, days) { return iso(utc(day) + days * 864e5); },
+    days(from, to) { return Math.round((utc(to) - utc(from)) / 864e5); },
+    isDate(text) { return typeof text === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(Date.parse(text)); },
+  };
+})();
+// Seit 5.26.0 (APD-201, R-6.5, R-6.6): Kachel mit Feldern statt einer Tabelle – Kopf und je Feld Bezeichnung und Wert; Felder ohne Wert fehlen. headHtml und valueHtml sind HTML der App.
+//   fieldTileHtml({ headHtml, fields: [{ label, valueHtml, word }], className, attributes, interactive }) – word: die Bezeichnung ist ein Wort in normaler Schrift, sonst Emojis mit
+//   mittigen Buchstaben daneben · attributes: weitere Attribute (z. B. { 'data-day': … }) · interactive: antippbar (role=button, mit Tab erreichbar)
+function fieldTileHtml({ headHtml = '', fields = [], className = '', attributes = {}, interactive = false } = {}) {
+  const field = f => f.valueHtml ? `<div class="kv"><span class="k ${f.word ? 'word' : ''}"><span class="l">${f.word ? f.label : f.label.replace(/\p{L}+/gu, w => `<span class="w">${w}</span>`)}</span></span><span class="v">${f.valueHtml}</span></div>` : '';
+  return `<div class="box ${className}"${Object.entries(attributes).map(([k, v]) => ` ${k}="${v}"`).join('')}${interactive ? ' role="button" tabindex="0"' : ''}>
+      <div class="h">${headHtml}</div>
+      ${fields.map(field).join('\n      ')}
+    </div>`;
+}
 function breakable(text) {
-  return String(text ?? '').replace(/\S{21,}/gu, w => (graphemeSeg ? Array.from(graphemeSeg.segment(w), s => s.segment) : Array.from(w)).join('\u200B'));
+  return String(text ?? '').replace(/\S{21,}/gu, w => graphemes(w).join('\u200B'));
 }
 // Seit 4.42.0 (APD-90, R-10.5): Icon und Text eines Eintrags bleiben zusammen – ein Eintrag ist ein Block in der Zeile (.ict), die Zeile
 // bricht nur zwischen den Einträgen um; ist ein Eintrag allein zu lang, bricht er im Text, nie direkt nach dem Icon (festes Leerzeichen).
@@ -721,7 +746,7 @@ function createTextview(textarea, { text } = {}) {
     insertSymbol(symbol) {
       if (!f || !symbol) return;
       const v = f.value, pos = f.selectionStart ?? v.length, start = pos ? v.lastIndexOf('\n', pos - 1) + 1 : 0, head = v.slice(start, pos);
-      const alone = (graphemeSeg ? [...graphemeSeg.segment(head)].map(s => s.segment) : [...head]).every(g => /\p{Extended_Pictographic}/u.test(g) || /^\s+$/.test(g));
+      const alone = graphemes(head).every(g => isEmoji(g) || /^\s+$/.test(g));
       const before = alone ? v.slice(0, start) + head.trimEnd() + symbol + ' ' : v.slice(0, pos) + '\n' + symbol + ' ';
       put(before + v.slice(pos).replace(/^[ \t]+/, ''), before.length, false);   // seit 5.25.0 (APD-149/S-84, R-5.2): stand der Cursor vor einem Leerzeichen, blieben sonst zwei
     },
@@ -2971,7 +2996,6 @@ function createEmojibar(element, { defaults, usage, hidden, textview = null, lab
     return [...new Set([...Object.keys(n), ...defaults])].filter(m => !gone.has(m) && (defaults.includes(m) || n[m] > 0))
       .sort((a, b) => (n[b] || 0) - (n[a] || 0) || at(a) - at(b));
   };
-  const emojisIn = text => Array.from(graphemeSeg.segment(text || ''), s => s.segment).filter(s => /\p{Extended_Pictographic}/u.test(s));
   const ask = (sourceItem, message, action) => presentation.present('popover', { message, buttons: [{ label: action, cls: 'danger', value: true }, { label: 'Abbrechen', value: false }] },
     { sourceItem }).result.then(v => v === true);
   const scroller = () => element.querySelector('.ad-segmentedcontrol-scroll');
@@ -3009,8 +3033,8 @@ function createEmojibar(element, { defaults, usage, hidden, textview = null, lab
     get items() { return [...items]; },
     count(before, after) {
       const n = usage(), diff = {};
-      emojisIn(after).forEach(m => { diff[m] = (diff[m] || 0) + 1; });
-      emojisIn(before).forEach(m => { diff[m] = (diff[m] || 0) - 1; });
+      emojis(after).forEach(m => { diff[m] = (diff[m] || 0) + 1; });
+      emojis(before).forEach(m => { diff[m] = (diff[m] || 0) - 1; });
       for (const [m, d] of Object.entries(diff)) {
         if (!d) continue;
         n[m] = Math.max(0, (n[m] || 0) + d);
@@ -3027,6 +3051,59 @@ function createEmojibar(element, { defaults, usage, hidden, textview = null, lab
   element.classList.add('ad-emojibar', 'emoji-row', 'strip');
   element.setAttribute('role', 'group'); element.setAttribute('aria-label', label);
   draw();
+  return bean;
+}
+
+/* ---------- AD-Bean sidebarlist: Liste der Seitenleiste bzw. Startliste (seit 5.26.0, APD-201, R-3.5, R-4.2, R-7.6, R-7.7, R-1.13) ---------- */
+
+// Die Spalte primary der AD-Bean splitview: Kopf mit Titel und Anzahl, Platz für Schaltflächen und ‚Seitenleiste ausblenden‘, Suchzeile, Zeilen mit Abschnitten, leerer Zustand,
+// Fuß. Kurz tippen meldet select, lange drücken contextmenu. Bis 5.25.0 schrieben Reiselogbuch (zweimal) und Vorlage dasselbe selbst.
+// Namen nach Vorbild (Zusammenarbeit 1): UIKit UICollectionLayoutListConfiguration mit appearance ‚sidebar‘, HIG ‚Sidebars‘.
+// Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
+//   createSidebarlist(element, { title, subtitle, items, searchfield, placeholder, accessory, footer, replacement })
+//     title: Titel im Kopf · subtitle: Funktion → Anzahl darunter · items (Pflicht): Funktion → [{ id, titleHtml, detailHtml, section, current }] – section: Kopf vor der ersten Zeile
+//     jedes Abschnitts (z. B. das Jahr) · searchfield: AD-Bean der Suche in der Liste · placeholder: Funktion → leerer Zustand (HTML) · accessory: Funktion → HTML hinter den
+//     Zeilen · footer: Funktion → HTML unter der Liste (z. B. backup.tileHtml()) · replacement: Funktion (hideButton) → HTML anstelle von Kopf, Suche und Liste, '' = nichts ersetzen
+//   l.refresh() – neu zeichnen
+//   l.on('select', ({ id }) => …) · l.on('contextmenu', ({ id, row }) => …) · l.on('refresh', () => …) – gezeichnet, z. B. für commands.toolbar an .side-head .grp → abmelden
+function createSidebarlist(element, { title = '', subtitle = null, items, searchfield = null, placeholder = null, accessory = null, footer = null, replacement = null } = {}) {
+  const listeners = { select: new Set(), contextmenu: new Set(), refresh: new Set() };
+  const emit = (name, info) => listeners[name].forEach(fn => { try { fn(info); } catch (e) { console.error(e); } });
+  const hideButton = `<button type="button" class="round" id="sideHide" aria-label="Seitenleiste ausblenden">${ic('panel-left')}</button>`;
+  const rowHtml = (x, i, all) => `${x.section && (!i || all[i - 1].section !== x.section) ? `<h3 class="side-sec">${esc(x.section)}</h3>` : ''}<button type="button" class="side-row ${x.current ? 'current' : ''}" data-id="${esc(x.id)}">
+        <span class="t"><b>${x.titleHtml}</b>${x.detailHtml || ''}</span>${ic('chevron-right')}</button>`;
+  const listHtml = () => {
+    const rows = items();
+    return `
+    <div class="side-head"><div class="ttl"><h2>${esc(title)}</h2><small>${subtitle?.() || ''}</small></div>
+      <span class="grp"></span>
+      ${hideButton}
+    </div>
+    ${searchfield?.html() || ''}
+    <div class="side-list">${rows.length ? rows.map(rowHtml).join('') : placeholder?.() || ''}${accessory?.() || ''}</div>`;
+  };
+  const bean = {
+    get title() { return title; }, set title(v) { title = v || ''; },
+    get items() { return items; }, get searchfield() { return searchfield; },
+    refresh() {
+      const other = replacement?.(hideButton) || '';
+      setHtml(element, `${other || listHtml()}
+    ${footer?.() || ''}`);
+      if (!other) emit('refresh');
+      const hide = element.querySelector('#sideHide'); if (hide) hide.onclick = () => splitview.hide('primary');
+      presentation.refresh();   // die Quelle eines offenen Fensters bzw. Menüs bleibt nach dem Neuaufbau getönt (R-3.3)
+      element.querySelectorAll('.side-list [data-id]').forEach(row => {
+        const press = createLongpress(row), id = row.dataset.id;
+        press.on('longpress', () => emit('contextmenu', { id, row }));
+        press.on('tap', () => emit('select', { id }));
+      });
+      if (!other) searchfield?.refresh();
+    },
+    on(name, fn) { const h = listeners[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
+  };
+  if (!(element instanceof Element) || typeof items !== 'function') { console.error('sidebarlist: element oder items fehlt'); return bean; }
+  element.dataset.adBean = 'sidebarlist';
+  element.classList.add('ad-sidebarlist');   // das Aussehen der Zeilen gilt auch außerhalb von #side
   return bean;
 }
 
@@ -6448,6 +6525,10 @@ return Object.seal({
   get createValidation() { return createValidation; }, set createValidation(v) { createValidation = v; },
   get createBackup() { return createBackup; }, set createBackup(v) { createBackup = v; },
   get createCommands() { return createCommands; }, set createCommands(v) { createCommands = v; },
+  get calendar() { return calendar; },
+  get emojis() { return emojis; },
+  get fieldTileHtml() { return fieldTileHtml; },
+  get graphemes() { return graphemes; },
   get dateformatter() { return dateformatter; },
   get createDatepicker() { return createDatepicker; }, set createDatepicker(v) { createDatepicker = v; },
   get createDecimal() { return createDecimal; }, set createDecimal(v) { createDecimal = v; },
@@ -6463,6 +6544,7 @@ return Object.seal({
   get createScrollanchor() { return createScrollanchor; }, set createScrollanchor(v) { createScrollanchor = v; },
   get createSearchfield() { return createSearchfield; }, set createSearchfield(v) { createSearchfield = v; },
   get createSourcehighlight() { return createSourcehighlight; }, set createSourcehighlight(v) { createSourcehighlight = v; },
+  get createSidebarlist() { return createSidebarlist; }, set createSidebarlist(v) { createSidebarlist = v; },
   get createSplitview() { return createSplitview; },
   get createStorage() { return createStorage; }, set createStorage(v) { createStorage = v; },
   get createSwipeactions() { return createSwipeactions; }, set createSwipeactions(v) { createSwipeactions = v; },
