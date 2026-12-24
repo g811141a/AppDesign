@@ -2994,14 +2994,14 @@ export async function checkFokus(p, { menue = null, untermenue = null, fenster =
     if (feld) { await p.locator(feld).focus(); await wait(p, 100); }
     await taste(p, 'Meta+Period'); await navFertig(p);
     if ((await offen()).dlg) { E('R-4.7', `⌘. ${feld ? 'aus einem Feld ' : ''}schließt das Fenster nicht`); await p.evaluate(() => AD.dlg.close()); }
-    // seit 5.24.0 (0070): dasselbe, wenn kurz vorher der Finger die Seite berührt hat – ui.js rollt dann beim Fokus zum Feld und verwirft 1 s lang den Klick danach (R-4.5, APD-36/B-3);
+    // APD-124/B-29 (seit 5.24.0): dasselbe, wenn kurz vorher der Finger die Seite berührt hat – ui.js rollt dann beim Fokus zum Feld und verwirft 1 s lang den Klick danach (R-4.5, APD-36/B-3);
     // Tasten dürfen darunter nicht leiden: Esc und ⌘. lösen das x selbst aus
     if (feld) for (const k of ['Escape', 'Meta+Period']) {
       await open(); await wait(p, 400); await navFertig(p);
       const gerollt = await p.evaluate(async sel => { const f = document.querySelector(sel), c = f.closest('.dlg-body'), kopf = document.querySelector('#dlg .dlg-head'); let n = 0; const h = () => n++; f.addEventListener('blur', h);
         for (const t of ['touchstart', 'touchend']) kopf.dispatchEvent(new Event(t, { bubbles: true })); f.focus({ preventScroll: true }); await new Promise(r => setTimeout(r, 100)); f.removeEventListener('blur', h); return n > 0 || c.style.getPropertyValue('--platz') !== ''; }, feld);
       await taste(p, k); await navFertig(p);
-      if ((await offen()).dlg) { E('R-4.7', `${k === 'Escape' ? 'Esc' : '⌘.'} gleich nach einer Berührung und dem Fokus in ${feld}${gerollt ? ' (Inhalt rollt zum Feld)' : ''} schließt das Fenster nicht`); await p.evaluate(() => AD.dlg.close()); }
+      if ((await offen()).dlg) { E('R-4.7', `${k === 'Escape' ? 'Esc' : '⌘.'} gleich nach einer Berührung und dem Fokus in ${feld}${gerollt ? ' (Inhalt rollt zum Feld)' : ''} schließt das Fenster nicht (APD-124/B-29)`); await p.evaluate(() => AD.dlg.close()); }
     }
     // K4, V6: x mit Änderung → Sprechblase mit Fokus (ohne Rahmen); Eingabe nie die rote Aktion; Esc = Abbrechen, Fenster bleibt
     if (change) {

@@ -1,9 +1,9 @@
 // Bean-Katalog, Teil ‚tippen‘ (seit 5.24.0, Sitzung AppDesign 0070): jede Stelle, die unter ‚Ausprobieren‘ auf eine Berührung reagiert, dreimal mit dem Finger (tests/tippen.mjs) –
-//   T-1 kurz (60 ms), T-2 lang (400 ms), T-3 das Loslassen kommt nicht an (Modell der Messung P-154/5: Ende und Klick erst mit der nächsten Berührung), danach T-4 eine
+//   APD-124/B-25 kurz (60 ms), APD-124/B-26 lang (400 ms), APD-124/B-27 das Loslassen kommt nicht an (Modell der Messung P-154/5: Ende und Klick erst mit der nächsten Berührung), danach APD-124/B-28 eine
 //   Berührung daneben: nichts bleibt gehoben. Maßstab ist dieselbe Stelle ohne Finger ausgelöst (el.click(), wie VoiceOver): Protokoll, Felder, Schalter und was offen ist, müssen gleich sein – also wirkt
-//   jedes Tippen genau einmal und nur dort. Dazu bei T-2 (R-3.6): die Schaltfläche hebt sich, bleibt unter dem Finger und wandert nicht (P-148/9); danach bleibt nichts gehoben (P-154/5).
+//   jedes Tippen genau einmal und nur dort. Dazu bei APD-124/B-26 (R-3.6): die Schaltfläche hebt sich, bleibt unter dem Finger und wandert nicht (P-148/9); danach bleibt nichts gehoben (P-154/5).
 // Stellen: alle antippbaren Elemente der Vorführung (navigationbar: auch die Kopfzeile), je Bean eines von gleich gebauten (PRUEF_JE_ART=2: zwei); dazu FAELLE, was erst nach einem Schritt da ist (Menü, Sprechblase, Fenster …).
-// Langes Drücken (Kacheln mit AD-Bean longpress, ab AX1 Schaltflächen einer Leiste: Großanzeige): bei T-3 geht nach 0,6 s das Kontextmenü bzw. die Großanzeige auf, der Finger liegt ja noch – dann zählt nur, dass danach nichts hängen bleibt.
+// Langes Drücken (Kacheln mit AD-Bean longpress, ab AX1 Schaltflächen einer Leiste: Großanzeige): bei APD-124/B-27 geht nach 0,6 s das Kontextmenü bzw. die Großanzeige auf, der Finger liegt ja noch – dann zählt nur, dass danach nichts hängen bleibt.
 import { pruefung } from './pruefe.mjs';
 import { arbeitsOrdner } from './version.mjs';
 import { safariWischen } from './safari.mjs';
@@ -14,13 +14,13 @@ const ORDNER = new URL(import.meta.url.includes('/fassung/') ? '../../../' : '..
 
 // Gegenproben (lauf.mjs --gegenprobe katalog, Fälle tippen…): je ein eingeschleuster Fehler in vN/ui.js bzw. vN/design.css
 export const GEGENPROBEN_TIPPEN = {
-  tippenRutscht: { was: 'T-2: die Schaltfläche rutscht beim Berühren weg', beans: ['highlight'], ersetze: [["el.classList.remove('highlight-fade'); el.classList.add('highlighted');", "el.classList.remove('highlight-fade'); el.classList.add('highlighted'); el.style.translate = '0 60px';"]],
-    zeichen: /T-2 highlight [^\n]*(rutscht|liegt nicht mehr)/ },
-  tippenBleibt: { was: 'T-1, T-2: die Schaltfläche bleibt nach dem Loslassen gehoben', beans: ['highlight'], ersetze: [["    el.classList.remove('highlighted');\n  };", '  };']], zeichen: /T-2 highlight [^\n]*bleibt gehoben/ },
-  tippenSperrt: { was: 'T-2: ein Tippen über 200 ms löst nichts aus', beans: ['highlight'], ersetze: [["addEventListener('pointerup', () => beruehrAus(), true);", "addEventListener('pointerup', e => { if (beruehr && e.timeStamp - beruehr.t0 > 200) beruehrAbbruch(); beruehrAus(); }, true);"], ['beruehr = { el, x0: e.clientX', 'beruehr = { el, t0: e.timeStamp, x0: e.clientX']],
-    zeichen: /T-2 highlight [^\n]*wirkt anders/ },
-  tippenDoppelt: { was: 'T-3: der verspätete Klick wirkt noch einmal', beans: ['field'], ersetze: [['fire(Infinity)', 'fire(performance.now())']], zeichen: /T-3 field [^\n]*Eingabe löschen/ },
-  tippenGross: { was: 'T-1: Skriptfehler beim Aufsetzen auf das ⓧ ab AX1 (5.20.0 vor der Korrektur)', beans: ['field'], text: '53', ersetze: [['button.matches(BAR_ITEMS)', 'button.matches(GROSS_SEL)']], zeichen: /T-1 field [^\n]*wirkt anders/ },
+  tippenRutscht: { was: 'APD-124/B-26: die Schaltfläche rutscht beim Berühren weg', beans: ['highlight'], ersetze: [["el.classList.remove('highlight-fade'); el.classList.add('highlighted');", "el.classList.remove('highlight-fade'); el.classList.add('highlighted'); el.style.translate = '0 60px';"]],
+    zeichen: /APD-124\/B-26 highlight [^\n]*(rutscht|liegt nicht mehr)/ },
+  tippenBleibt: { was: 'APD-124/B-25, APD-124/B-26: die Schaltfläche bleibt nach dem Loslassen gehoben', beans: ['highlight'], ersetze: [["    el.classList.remove('highlighted');\n  };", '  };']], zeichen: /APD-124\/B-26 highlight [^\n]*bleibt gehoben/ },
+  tippenSperrt: { was: 'APD-124/B-26: ein Tippen über 200 ms löst nichts aus', beans: ['highlight'], ersetze: [["addEventListener('pointerup', () => beruehrAus(), true);", "addEventListener('pointerup', e => { if (beruehr && e.timeStamp - beruehr.t0 > 200) beruehrAbbruch(); beruehrAus(); }, true);"], ['beruehr = { el, x0: e.clientX', 'beruehr = { el, t0: e.timeStamp, x0: e.clientX']],
+    zeichen: /APD-124\/B-26 highlight [^\n]*wirkt anders/ },
+  tippenDoppelt: { was: 'APD-124/B-27: der verspätete Klick wirkt noch einmal', beans: ['field'], ersetze: [['fire(Infinity)', 'fire(performance.now())']], zeichen: /APD-124\/B-27 field [^\n]*Eingabe löschen/ },
+  tippenGross: { was: 'APD-124/B-25: Skriptfehler beim Aufsetzen auf das ⓧ ab AX1 (5.20.0 vor der Korrektur)', beans: ['field'], text: '53', ersetze: [['button.matches(BAR_ITEMS)', 'button.matches(GROSS_SEL)']], zeichen: /APD-124\/B-25 field [^\n]*wirkt anders/ },
 };
 
 // Seiten gleichzeitig: ein Tippen besteht fast nur aus Warten (Dauer des Fingers, bis nichts mehr läuft)
@@ -112,27 +112,27 @@ export async function tippenKatalog(pw, { out, teil = '' } = {}) {
         const los = async () => { await start(bean, frisch, schritte); return wo(); };
         try {
           let el = await los();
-          if (!el) { if (schritte.length && !(bean === 'splitview')) t.fehler('R-3.6', `T-1 ${bean} ${stelle} fehlt nach ${schritte.map(s => s.text || s).join(' › ')}`); continue; }
+          if (!el) { if (schritte.length && !(bean === 'splitview')) t.fehler('R-3.6', `APD-124/B-25 ${bean} ${stelle} fehlt nach ${schritte.map(s => s.text || s).join(' › ')}`); continue; }
           const art = await el.evaluate(e => ({ name: e.id ? '#' + e.id : (e.getAttribute('aria-label') || e.textContent.trim().slice(0, 30) || e.className), lang: e.dataset.adBean === 'longpress' || (document.documentElement.classList.contains('ts-ax') && e.matches(':is(.ad-navigationbar, .bbar, .dlg-head, .side-head, #side .ad-searchfield, .ad-scrollview-buttons) button')), knopf: e.matches('button'), feld: e.matches('input, textarea'), schicht: e.matches('.layer') }));
           const name = `${bean} ${schritte.length ? (schritte.at(-1).text || schritte.at(-1)) + ' › ' : ''}${art.name}`; n++; k++;
           const setze = async (e, o) => art.schicht ? fingerTipp(p, await e.evaluate(e => { for (const [x, y] of [[12, innerHeight - 12], [innerWidth - 12, innerHeight - 12], [12, innerHeight / 2]]) if (document.elementFromPoint(x, y) === e) return { x, y }; return { x: 12, y: 12 }; }), o) : fingerTipp(p, e, o);
           // Maßstab: ohne Finger (Feld: Fokus)
           await el.evaluate(ausloesen); let soll = await steht(p, 200);
-          for (const [nr, ms] of [['T-1', 60], ['T-2', 400]]) {
+          for (const [nr, ms] of [['APD-124/B-25', 60], ['APD-124/B-26', 400]]) {
             el = await los(); const h = await setze(el, { ms }), ist = await steht(p, 200), rest = await haengt(p);
-            if (anders[stelle] && nr === 'T-1') { if (anders[stelle].test(JSON.parse(ist).protokoll[0])) soll = ist; else t.fehler('R-3.6', `T-1 ${name}: im Protokoll steht oben ‚${JSON.parse(ist).protokoll[0]}‘, erwartet ${anders[stelle]}`); }
+            if (anders[stelle] && nr === 'APD-124/B-25') { if (anders[stelle].test(JSON.parse(ist).protokoll[0])) soll = ist; else t.fehler('R-3.6', `APD-124/B-25 ${name}: im Protokoll steht oben ‚${JSON.parse(ist).protokoll[0]}‘, erwartet ${anders[stelle]}`); }
             else if (ist !== soll) t.fehler('R-3.6', `${nr} ${name}: Finger ${ms} ms wirkt anders als der Klick – ${unterschied(soll, ist)}`);
             if (rest) t.fehler('R-3.6', `${nr} ${name}: nach dem Loslassen (${ms} ms) bleibt gehoben: ${rest}`);
-            if (nr === 'T-2' && h && art.knopf) {
-              if (h.weg > 1 || !h.unter) t.fehler('R-3.6', `T-2 ${name}: ${h.weg > 1 ? `rutscht beim Drücken ${h.weg} px weg` : 'liegt nicht mehr unter dem Finger'}`);
-              if (!h.gehoben && !art.lang && !/ad-field-clear|clear$/.test(stelle)) t.fehler('R-3.6', `T-2 ${name}: hebt sich beim Berühren nicht`);
+            if (nr === 'APD-124/B-26' && h && art.knopf) {
+              if (h.weg > 1 || !h.unter) t.fehler('R-3.6', `APD-124/B-26 ${name}: ${h.weg > 1 ? `rutscht beim Drücken ${h.weg} px weg` : 'liegt nicht mehr unter dem Finger'}`);
+              if (!h.gehoben && !art.lang && !/ad-field-clear|clear$/.test(stelle)) t.fehler('R-3.6', `APD-124/B-26 ${name}: hebt sich beim Berühren nicht`);
             }
           }
           el = await los(); await setze(el, { ms: 900, ende: false }); await endeNach(p); const ist = await steht(p, 200);
-          if (!art.lang && ist !== soll) t.fehler('R-3.6', `T-3 ${name}: Loslassen nicht gemeldet, nach dem späten Ende anders als der Klick – ${unterschied(soll, ist)}`);
-          // T-4: die nächste Berührung (daneben) nimmt alles weg, was noch gehoben ist; ob gewöhnliches Tippen danach wirkt, zeigt T-1 der nächsten Stelle
+          if (!art.lang && ist !== soll) t.fehler('R-3.6', `APD-124/B-27 ${name}: Loslassen nicht gemeldet, nach dem späten Ende anders als der Klick – ${unterschied(soll, ist)}`);
+          // APD-124/B-28: die nächste Berührung (daneben) nimmt alles weg, was noch gehoben ist; ob gewöhnliches Tippen danach wirkt, zeigt APD-124/B-25 der nächsten Stelle
           await p.evaluate(() => { for (const typ of ['pointerdown', 'pointerup']) document.body.dispatchEvent(new PointerEvent(typ, { bubbles: true, pointerId: 990, pointerType: 'touch', isPrimary: true, clientX: 1, clientY: 1 })); }); await p.waitForTimeout(250);
-          const rest = await haengt(p); if (rest) t.fehler('R-3.6', `T-4 ${name}: nach einem nicht gemeldeten Loslassen bleibt auch bei der nächsten Berührung gehoben: ${rest}`);
+          const rest = await haengt(p); if (rest) t.fehler('R-3.6', `APD-124/B-28 ${name}: nach einem nicht gemeldeten Loslassen bleibt auch bei der nächsten Berührung gehoben: ${rest}`);
         } catch (e) { t.fehler('R-3.6', `${bean} ${stelle}: bricht ab – ${e.message.split('\n')[0]}`); frisch.z = await lade(bean); }
       }
       if (process.env.PRUEF_ZEIT) console.log(`ℹ ${ansicht} ${bean}${fall ? ' › ' + schritte.map(s => s.text || s).join(' › ') : ''}: ${k} Stellen, ${((Date.now() - t0) / 1000).toFixed(1)} s, ${frisch.n || 0}-mal neu geladen`);
