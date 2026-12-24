@@ -9,8 +9,8 @@
 | Version | Zweige | Stand | Usertest |
 |---|---|---|---|
 | 5.19.2 / 3.76.2 | `main` | **veröffentlicht 23.12.2026**, voll grün (218 von 218); Bericht `arbeit/0067 Bericht 5.19.2.md` | P-155 ok (Nutzer 23.12.2026, 0067) |
-| 5.19.3 / 3.76.3 | `main` | **veröffentlicht 24.12.2026**, voll grün (222 von 222, kein Wackler); Bericht `arbeit/0068 Bericht 5.19.3.md` | P-156, Rückmeldung offen |
-| 5.20.0 / 3.77.0 | `vorbereitung-5.20.0`, `vorbereitung-3.77.0`, Import `vorbereitung-bus` 25d1a23 (1.5.0) | enthält 5.19.2, Zusammenarbeit 3.31.0 und Designrichtlinie 13 ‚Loslassen nicht gemeldet‘; Backlog P-147, P-148, APD-194 nachgezogen; voller Lauf in 0067 gestartet | P-149 |
+| 5.19.3 / 3.76.3 | `main` | **veröffentlicht 24.12.2026**, voll grün (222 von 222, kein Wackler); Bericht `arbeit/0068 Bericht 5.19.3.md` | P-156 ok (Nutzer 24.12.2026, 0068) |
+| 5.20.0 / 3.77.0 | `vorbereitung-5.20.0` 2fe101f, `vorbereitung-3.77.0` 28430ad, Import `vorbereitung-bus` 25d1a23 (1.5.0) | enthält 5.19.3; Grundprüfungen grün, voller Lauf in 0068 gestartet (24.12.2026, 13:20 UTC) | P-149 |
 | 5.21.0 / 3.78.0 | `bau-0063-nacht` ef60612 / d2a75e9 | enthält 5.19.2 (laut 0063), voller Lauf offen | P-150 |
 | 5.22.0 / 3.79.0 und 5.23.0 / 3.80.0 | 3f76370 / bccf517 und 0edf375 / 6d16592 (in `bau-0063-field`) | enthalten 5.19.2 (laut 0063), voller Lauf offen; laut 0063 nur zusammen veröffentlichen | P-151, P-152 |
 | 5.24.0 / 3.81.0 | `bau-0063-field` fc3d2e4 / 247c07e | fertig gebaut, enthält 5.19.2 (laut 0063), voller Lauf offen, Veröffentlichen nicht freigegeben | P-153 |
@@ -35,9 +35,9 @@ Sitzungen: 0062 = session_01HyGMKQpwQuL3LdXsgfJQAD, 0063 = session_01HyGMKQENJHe
 
 ## 4. Auftrag
 
-**Stand 24.12.2026, 12:40 UTC:** Die Korrektur 5.19.3 / 3.76.3 ist veröffentlicht. Die Rückmeldung zu P-156 fragt 0068 im Fenster. Die Freigabe für 5.20.0 vom 22.12. gilt erst nach dieser Rückmeldung.
+**Stand 24.12.2026, 13:20 UTC:** 5.19.3 / 3.76.3 ist veröffentlicht, P-156 ok. 5.20.0 / 3.77.0 ist mit der Korrektur zusammengeführt.
 
-1. **Nach P-156 ok:** `origin/main` in `vorbereitung-5.20.0` und `vorbereitung-3.77.0` übernehmen (`GROSS_SEL` aus 5.19.3 heißt dort `BAR_ITEMS`), ESLint `no-undef` über `v5/ui.js`, betroffene Prüfungen, `fassung`, neuer voller Lauf, dann 5.20.0 / 3.77.0 und Import 1.5.0 (`vorbereitung-bus`) veröffentlichen. Die grünen Ergebnisse aus 0067 gelten nicht mehr. Bericht aus 0067: `arbeit/0067 Bericht 5.20.0.md`. **P-156 nicht ok:** zuerst beheben.
+1. **5.20.0:** vollen Lauf zu Ende bringen (`node tests/alle.mjs --gruen-uebernehmen`, nach 2 h neu starten), dann das Ja in der eigenen Sitzung einholen und `los --app reiselogbuch`, danach Import 1.5.0 (`vorbereitung-bus`) nach `main`. Danach P-149 fragen und 0063 die Commits melden.
 2. **P-155 ist ok**, der Auslöser des Zustands bleibt unbekannt (nach längerer Benutzung weiter darauf achten). Symbol ‚Test ⓧ‘ beim Nutzer erst nach einem Backup löschen lassen.
 3. Danach der Reihe nach weiter; 5.21.0 bis 5.25.0 sind nicht zum Veröffentlichen freigegeben, 0063 zieht dort 5.19.3 nach. 5.25.0 / 3.82.0 (P-157) hat 0063 mit dem Ja des Nutzers nur gebaut. Vor 5.21.0 die geänderte Prüfung `ablauf-abspielen` (APD-169/T-7) selbst ansehen, dem Nutzer zugesagt.
 4. Laut 0063 vom 23.12.2026 laufen fünf eigene Sitzungen, alle ab `bau-0063-field`, ohne Veröffentlichen: 0069 Fehlersuche in 5.24.0, 0070 Prüfungen tippen so lange wie ein echter Finger (Fund 0062), 0071 APD-195, 0072 RLB-6, 0073 APD-80 (nur Muster). Auftrag: `bau-0063-field`, `arbeit/0063 Auftrag Nacht 24.12.2026.md`. 0063 lässt nachts volle Läufe für 5.24.0, 5.21.0 und 5.23.0 laufen.
