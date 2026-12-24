@@ -33,7 +33,7 @@ import { checkSearchWords, langDruecken, checkMessung, sucheAuf, checkTitelBlase
 import { lies as liesMessung, ansicht as messAnsicht } from './abspielen.mjs';
 import { obenOhneKlick, festNachResize } from './safari.mjs';
 import { checkContextMenus } from './kontextmenue.mjs';
-import { checkBackup, checkBackupGeraet, checkSpeicherVoll } from './backup.mjs';
+import { checkBackup, checkBackupGeraet, checkSpeicherVoll, kachelHtml } from './backup.mjs';
 
 const hier = path.dirname(fileURLToPath(import.meta.url));
 // in der festen Fassung liegen ui.js und vorlage/ neben tests/, im Arbeitsstand ui.js unter vN/ (seit 5.0.0 v5/, arbeitsOrdner)
@@ -96,13 +96,13 @@ messung: {
 },
 'titel-blase': {
   keineBlase: fall('Titel-Blase', 'langes Drücken auf den gekürzten Titel zeigt keine Sprechblase',
-    [['    zeigeTitelBlase(t);\n  }, 600) };', '  }, 600) };']], /R-2\.5 .*(keine Sprechblase|Sprechblase fehlt|ohne Sprechblase)/),
+    [['      show(t);\n    }, 600) };', '    }, 600) };']], /R-2\.5 .*(keine Sprechblase|Sprechblase fehlt|ohne Sprechblase)/),
 },
 'titel-oben': {
   hoererWindow: fall('Titel antippen', 'Hörer von ‚Titel antippen‘ am window statt am document (Safari schickt den Klick nicht)',
     // seit 5.15.0 auch der Hörer der Kachel ‚Backup‘ am window: seit 5.11.0 (APD-142/W-27) hat das document seinetwegen immer einen Klick-Hörer – das
     // Safari-Modell schickte den Klick auf den Titel dann trotz Hörer am window, die Gegenprobe blieb ohne Meldung grün
-    [["document.addEventListener('click', e => {\n  const start = titelTipp;", "window.addEventListener('click', e => {\n  const start = titelTipp;"],
+    [["document.addEventListener('click', e => {\n      const start = titelTipp;", "window.addEventListener('click', e => {\n      const start = titelTipp;"],
       ["document.addEventListener('click', e => { if (e.target.closest?.('#hintBackup'))", "window.addEventListener('click', e => { if (e.target.closest?.('#hintBackup'))"]], /R-2\.7 .*H-1/),
 },
 'schicht-oben': {
@@ -117,7 +117,7 @@ messung: {
 },
 grossanzeige: {
   ohneAusloesen: fall('Großanzeige', 'Loslassen über einer Schaltfläche löst sie nicht aus',
-    [['if (k && !k.disabled) { grossSelbst = true;', 'if (false && k && !k.disabled) { grossSelbst = true;']], /R-2\.6 .*L-8/),
+    [['if (k && !k.disabled) { largeContentClick = true;', 'if (false && k && !k.disabled) { largeContentClick = true;']], /R-2\.6 .*L-8/),
 },
 // B-3.3 Schritt 1 (APD-135/Q-9, seit 4.65.0): je Teil ein Fehler, den bis Reiselogbuch 3.57.7 die bisherige Prüfung der App fand (ablauf-markierung-menues
 // bzw. regeln-ablauf; Nachweis-Tabelle im CHANGELOG). zeichen = die Meldung der Prüffunktion.
@@ -293,7 +293,6 @@ export async function checkWerte(p) {
       return { cls: d?.className, sym: !!d?.querySelector(':scope > svg.ic.sym[aria-hidden="true"]'), h3: d?.querySelector(':scope > h3')?.textContent ?? null,
         p: d?.querySelector(':scope > p')?.textContent ?? null, knopf: d?.querySelector(':scope > button.leer-knopf')?.id ?? null, knopfText: d?.querySelector(':scope > button')?.textContent ?? null }; };
     const datei = AD.backupFileOf('Neue App', { items: [{ id: 'x', title: 'A & B', sub: { u001: { text: '„Zitat“ 👍🏽' } } }], deleted: [] });
-    const tag = 864e5;
     return {
       icon: svg(AD.ic('pencil')), iconUnbekannt: (() => { const alt = console.error; let meldung = ''; console.error = (...a) => { meldung = a.join(' '); };
         try { return { html: AD.ic('gibt-es-nicht'), meldung }; } finally { console.error = alt; } })(), symbole: Object.keys(AD.ICONS), ellipsis: dom(AD.ic('ellipsis')).firstElementChild?.hasAttribute('data-mehr'),
@@ -306,7 +305,6 @@ export async function checkWerte(p) {
       mark: [AD.markWords('Café Crème in Zürich', AD.searchWords('cafe zurich')), AD.markWords('Sydney', []), AD.markWords('A &amp; B', AD.searchWords('&'))],
       css: AD.outputCss('.rt'), share: ['shared', 'downloaded', 'aborted', 'error'].map(k => AD.shareResultText(k, 'Neue App 2026.11.19 10.05.html')),
       datei: { name: datei.name, type: datei.type, content: datei.content },
-      kachel: { heute: AD.backupTileHtml(Date.now()), alt: AD.backupTileHtml(Date.now() - 3 * tag), nie: AD.backupTileHtml(0), leer: AD.backupTileHtml(0, true) },
     };
   });
   // Icons (R-1.8): svg.ic mit aria-hidden; unbekannter Name gibt kein kaputtes Markup (genau ein svg, nichts daneben)
@@ -357,10 +355,11 @@ export async function checkWerte(p) {
   if (rund.fehler || JSON.stringify(rund.data) !== JSON.stringify(sollDaten) || rund.at !== 'number' || rund.on !== 'string')
     E('R-9.1', 'Backup', `readBackup(backupFileOf(…)) ergibt ${JSON.stringify(rund).slice(0, 200)}, soll dieselben Daten mit savedAt und savedOn getrennt`);
   if (!/kein Backup dieser App/.test(rund.fremd || '')) E('R-9.1', 'Backup', `Backup einer anderen App wird gelesen (${rund.fremd || 'kein Fehler'})`);
-  const K = r.kachel, kachel = t => /class="bhint"/.test(t) && /id="hintBackup"/.test(t);
+  const jetzt = await p.evaluate(() => Date.now()), [heute, alt, nie, leer] = await kachelHtml(p, [[jetzt], [jetzt - 3 * 864e5], [0], [0, true]]);
+  const K = { heute, alt, nie, leer }, kachel = t => /class="bhint"/.test(t) && /id="hintBackup"/.test(t);
   if (kachel(K.heute) || !kachel(K.alt) || !kachel(K.nie) || kachel(K.leer) || ![K.heute, K.alt, K.nie, K.leer].every(t => t.startsWith('<div class="side-foot">'))
     || !/Noch kein Backup erstellt\./.test(K.nie) || !/Letztes Backup erstellt am \d{2}\.\d{2}\.\d{4} um \d{2}:\d{2}/.test(K.alt))
-    E('R-9.1', 'Backup', `backupTileHtml: Kachel heute ${kachel(K.heute)}, alt ${kachel(K.alt)}, nie ${kachel(K.nie)}, ohne Einträge ${kachel(K.leer)} – soll nur alt und nie`);
+    E('R-9.1', 'Backup', `tileHtml: Kachel heute ${kachel(K.heute)}, alt ${kachel(K.alt)}, nie ${kachel(K.nie)}, ohne Einträge ${kachel(K.leer)} – soll nur alt und nie`);
   // Abgleich (R-9.2 bis R-9.4): alle Fälle wie abgleich-regeln, mit sync der Mindestseite
   for (const f of await checkSync(p)) E((f.match(/^R-9\.\d/) || ['R-9.3'])[0], 'Abgleich', f.replace(/^R-9\.\d /, ''));
   return errors;
@@ -592,7 +591,7 @@ export async function ablaufTitelBlase(t, b) {
       await titelLang(p, FTITEL);
       t.wahr('L-11 vor dem Drehen ist die Sprechblase offen', await titelBlaseOffen(p), 'R-2.5');
       await t.schritt(p, 'L-11 drehen (hoch → quer → hoch)', async () => {
-        await p.setViewportSize({ width: 852, height: 393 }); await warteBis(p, `innerWidth === 852 && !document.querySelector('.titel-blase') && ${RUHE}`, { max: 3000 });
+        await p.setViewportSize({ width: 852, height: 393 }); await warteBis(p, `innerWidth === 852 && !document.querySelector('.ad-expansiontooltip') && ${RUHE}`, { max: 3000 });
         t.wahr('L-11 Drehen schließt die Sprechblase', !await titelBlaseOffen(p), 'R-2.5');
         await p.evaluate(() => { window.__gedreht = 0; }); await p.setViewportSize({ width: 393, height: 852 }); await bis(p, `innerWidth === 393 && ${RUHE} && (window.__gedreht = (window.__gedreht || 0) + 1) > 3`, 'zurückgedreht');
       });
@@ -616,7 +615,7 @@ export async function ablaufTitelBlase(t, b) {
       await vorlageStart(p, daten('b'));
       await pruefe(p, 'L-4 Kopfzeile, Titel mit 80 Zeichen', { sel: KOPF, esc: false }, true);
       await titelLang(p, KOPF);
-      const z = await p.evaluate(() => { const e = document.querySelector('.titel-blase'); return e ? Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)) : 0; });
+      const z = await p.evaluate(() => { const e = document.querySelector('.ad-expansiontooltip'); return e ? Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)) : 0; });
       t.wahr(`L-4 der lange Titel steht mehrzeilig in der Sprechblase (${z} Zeilen)`, z >= 2, 'R-2.5');
       await p.keyboard.press('Escape');
       await p.evaluate(() => openItemDialog(getItem('b'))); await fensterAuf(p); await langerTitel(p, `: ${LANG}`);
@@ -781,13 +780,13 @@ export async function ablaufGrossanzeige(t, b) {
       await t.schritt(p, 'Kopfzeile – Mehr echt auslösen', async () => {
         await finger(p, '#mainMore', [['warte', 700]], { fangen: false }); await p.waitForTimeout(300);
         t.ist('L-8 Loslassen über ‚Mehr‘ öffnet das Menü', await p.locator('.menu').count(), 1, 'R-2.6');
-        t.wahr('L-8 nach dem Loslassen ist die Großanzeige zu', !await p.locator('.grossanzeige').count(), 'R-2.6');
+        t.wahr('L-8 nach dem Loslassen ist die Großanzeige zu', !await p.locator('.ad-largecontentviewer').count(), 'R-2.6');
         // offenes Menü: die Schaltflächen unter der Sperrschicht sind verdeckt – langes Drücken dort zeigt keine Anzeige. APD-136/Y-3: Mehr kommt aus
         // commands.toolbar, ‚Ausgabe‘ in derselben Kopfzeile ist deshalb frei (Durchlass R-1.4) – der verdeckte Fall steht an ‚Ans Ende‘, der freie zusätzlich
         const lang = sel => p.evaluate(async sel => {
           const e = document.querySelector(sel), k = e.getBoundingClientRect(), x = k.left + k.width / 2, y = k.top + k.height / 2, z = document.elementFromPoint(x, y);
           const ev = typ => z.dispatchEvent(new PointerEvent(typ, { pointerId: 9, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, button: 0, buttons: typ === 'pointerup' ? 0 : 1, bubbles: true, cancelable: true }));
-          ev('pointerdown'); await new Promise(r => setTimeout(r, 700)); const gross = document.querySelector('.grossanzeige')?.textContent.trim() ?? null; ev('pointerup');
+          ev('pointerdown'); await new Promise(r => setTimeout(r, 700)); const gross = document.querySelector('.ad-largecontentviewer')?.textContent.trim() ?? null; ev('pointerup');
           return { frei: e.contains(z), gross };
         }, sel);
         const frei = await lang('#shareBtn'); await p.waitForTimeout(450);
@@ -827,11 +826,11 @@ export async function ablaufGrossanzeige(t, b) {
         const r = await p.evaluate(async () => {
           const k = document.querySelector('#dlgX'), q = k.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2;
           const ev = typ => k.dispatchEvent(new PointerEvent(typ, { pointerId: 10, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, button: 0, buttons: typ === 'pointerup' ? 0 : 1, bubbles: true, cancelable: true }));
-          ev('pointerdown'); await new Promise(r => setTimeout(r, 700)); window.__ev = ev; return !!document.querySelector('.grossanzeige');
+          ev('pointerdown'); await new Promise(r => setTimeout(r, 700)); window.__ev = ev; return !!document.querySelector('.ad-largecontentviewer');
         });
         t.wahr('vor dem Drehen ist die Großanzeige offen', r, 'R-2.6');
         await p.setViewportSize({ width: vp.height, height: vp.width }); await p.waitForTimeout(400);
-        t.wahr('Drehen schließt die Großanzeige', !await p.locator('.grossanzeige').count(), 'R-2.6');
+        t.wahr('Drehen schließt die Großanzeige', !await p.locator('.ad-largecontentviewer').count(), 'R-2.6');
         await p.evaluate(() => window.__ev('pointerup')); await p.waitForTimeout(300);
         t.wahr('nach dem Drehen löst das Loslassen ‚Abbrechen‘ nicht aus – das Fenster bleibt offen', await p.evaluate(() => AD.dlg.open), 'R-2.6');
         await p.setViewportSize(vp); await p.waitForTimeout(400);

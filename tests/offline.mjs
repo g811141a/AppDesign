@@ -112,7 +112,7 @@ export async function checkOffline(appDir, browser, { ansichten, grenze = 4500, 
     const vis = e => { if (!e || e.hidden) return null; const r = e.getBoundingClientRect(); return r.width && r.height ? { l: r.left, t: r.top, r: r.right, b: r.bottom } : null; };
     const side = document.getElementById('side'), phone = document.documentElement.classList.contains('phone');
     const foot = document.querySelector('#side .side-foot');
-    const t = document.querySelector('.nettoast'), line = document.querySelector('#side .side-foot .offl');
+    const t = document.querySelector('.ad-pathmonitor-toast'), line = document.querySelector('#side .side-foot .ad-pathmonitor-line');
     const lum = c => { const m = c.match(/[\d.]+/g).map(Number); const f = x => (x /= 255) <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; return .2126 * f(m[0]) + .7152 * f(m[1]) + .0722 * f(m[2]); };
     const kontrast = (fg, bg) => { const a = lum(fg), b = lum(bg); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); };
     const bgOf = e => { for (; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (!/rgba\(.*, 0\)$|transparent/.test(c)) return c; } return 'rgb(255,255,255)'; };
@@ -120,8 +120,8 @@ export async function checkOffline(appDir, browser, { ansichten, grenze = 4500, 
       .map(x => kontrast(getComputedStyle(x).color, bgOf(x)))) : null;
     return { toast: t ? t.innerText.replace(/\s+/g, ' ').trim() : null, toastR: vis(t), toastOben: t ? (() => { try { return t.matches(':popover-open'); } catch { return false; } })() : null,   // oberste Ebene: über einem offenen Fenster (Berührungen dort sperrt das Fenster)
       linie: vis(line) ? line.innerText.trim() : null, linieR: vis(line), fuss: !!vis(foot), bhint: vis(foot?.querySelector('.bhint')),
-      seite: !phone && side && !side.hidden ? vis(side) : null, fab: vis(document.getElementById('fab')), vw: innerWidth, vh: innerHeight,
-      kToast: kl(t), kLinie: vis(line) ? kl(line) : null, anzahl: document.querySelectorAll('.nettoast').length };
+      seite: !phone && side && !side.hidden ? vis(side) : null, fab: vis(document.querySelector('.ad-scrollview-buttons')), vw: innerWidth, vh: innerHeight,
+      kToast: kl(t), kLinie: vis(line) ? kl(line) : null, anzahl: document.querySelectorAll('.ad-pathmonitor-toast').length };
   }).catch(() => null), new Promise(r => setTimeout(() => r(null), 800))]);
   const TEXT_AUS = 'Du bist offline Die App arbeitet weiter; alles bleibt auf diesem Gerät.', TEXT_AN = 'Wieder online', LINIE = 'Offline – alles bleibt auf diesem Gerät';
   const ueber = (a, b) => a && b && a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
@@ -163,7 +163,7 @@ export async function checkOffline(appDir, browser, { ansichten, grenze = 4500, 
     // APD-6/F-16 (seit 4.34.0, APD-74): ohne Backup-Kachel (heute schon gesichert) steht die Zeile allein unten; der letzte Eintrag lässt sich
     // ganz über die Zeile wischen
     const ohne = await p.evaluate(() => { const b = document.querySelector('#side .bhint'); if (!b) return null; const platz = b.nextSibling, eltern = b.parentElement; b.remove();
-      const l = document.querySelector('#side .offl'), liste = document.querySelector('#side .side-list'), rows = liste?.querySelectorAll('.side-row');
+      const l = document.querySelector('#side .ad-pathmonitor-line'), liste = document.querySelector('#side .side-list'), rows = liste?.querySelectorAll('.side-row');
       const zeile = !!l && !l.hidden && l.getBoundingClientRect().height > 0; let frei = null;
       if (zeile && rows?.length && liste.scrollHeight > liste.clientHeight) { const alt = liste.scrollTop; liste.scrollTop = liste.scrollHeight; frei = rows[rows.length - 1].getBoundingClientRect().bottom <= l.getBoundingClientRect().top + 1; liste.scrollTop = alt; }
       eltern.insertBefore(b, platz); return { zeile, frei }; });

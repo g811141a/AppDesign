@@ -1387,7 +1387,7 @@ export async function checkSearchTop(p, { term, open = '#mainMore', close = '#sc
   return errors;
 }
 
-// R-3.2 Nach oben / Ans Ende (seit 4.27.0, APD-28, APD-28/F-12): die Kapsel (.fab) ist nur da, wenn es im Inhalt etwas zu rollen gibt;
+// R-3.2 Nach oben / Ans Ende (seit 4.27.0, APD-28, APD-28/F-12): die Kapsel (.ad-scrollview-buttons) ist nur da, wenn es im Inhalt etwas zu rollen gibt;
 // ‚Ans Ende‘ rollt den Inhalt ganz nach unten, ‚Nach oben‘ ganz nach oben – das Fenster rollt nie. Bei offener Tastatur (sichtbarer
 // Bereich niedriger, Safari nachgebildet) stehen Rahmen und Kapsel über ihr (B1). kurz(): macht den Inhalt so kurz, dass er auf
 // den Bildschirm passt (z. B. Suche ohne Treffer), danach muss die Kapsel weg sein.
@@ -1400,14 +1400,14 @@ export async function checkSearchTop(p, { term, open = '#mainMore', close = '#sc
 // ihr unterer Rand bleibt (APD-37/F-3). Dazu der Schnellroll-Griff (checkGriff, ab drei Höhen des Rollbereichs), bei offener Tastatur und
 // offenem Fenster weder Kapsel noch Griff (APD-37/F-6, APD-37/F-9), beim Drucken ausgeblendet (APD-37/F-13). fenster: öffnet ein Fenster (danach wird es
 // mit Escape geschlossen); griff: false prüft nur die Kapsel.
-export async function checkFab(p, { top = '.fab button:first-child', end = '.fab button:last-child', kurz = null, sichtbar = null, suche = null, sucheZu = '#sclose', fenster = null, griff = true, where = '' } = {}) {
+export async function checkFab(p, { top = '.ad-scrollview-buttons button:first-child', end = '.ad-scrollview-buttons button:last-child', kurz = null, sichtbar = null, suche = null, sucheZu = '#sclose', fenster = null, griff = true, where = '' } = {}) {
   const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-3.2 ${t}`);
-  const sicht = () => p.evaluate(() => { const f = document.querySelector('.fab'); return !!f && getComputedStyle(f).display !== 'none' && !f.hidden && f.getClientRects().length > 0; });
+  const sicht = () => p.evaluate(() => { const f = document.querySelector('.ad-scrollview-buttons'); return !!f && getComputedStyle(f).display !== 'none' && !f.hidden && f.getClientRects().length > 0; });
   const st = await rollstand(p);
   if (st.max <= 1) { E('Vorbereitung: der Inhalt ist zu kurz zum Rollen'); return errors; }
   if (!await sicht()) { E(`Kapsel fehlt, obwohl es ${st.max} px zu rollen gibt`); return errors; }
   // APD-37/F-3: Pfeile je Rollstand; nah = halbe Höhe des Rollbereichs, ende = Rollweg ohne den Platz unter dem Inhalt
-  const pfeile = () => p.evaluate(([R, top, end]) => { const r = eval(R), f = document.querySelector('.fab'), z = s => { const b = document.querySelector(s); return !!b && !b.hidden && b.getClientRects().length > 0; };
+  const pfeile = () => p.evaluate(([R, top, end]) => { const r = eval(R), f = document.querySelector('.ad-scrollview-buttons'), z = s => { const b = document.querySelector(s); return !!b && !b.hidden && b.getClientRects().length > 0; };
     const platz = parseFloat(r.el?.style.getPropertyValue('--platz')) || 0;
     return { oben: z(top), unten: z(end), y: Math.round(r.y), nah: Math.round(r.h / 2), ende: Math.round(r.max - platz), boden: Math.round(f.getBoundingClientRect().bottom), kapsel: getComputedStyle(f).display !== 'none' && f.getClientRects().length > 0 }; }, [ROLL, top, end]);
   const soll = s => ({ oben: s.y > s.nah, unten: s.ende - s.y > s.nah });
@@ -1422,7 +1422,7 @@ export async function checkFab(p, { top = '.fab button:first-child', end = '.fab
     if (s.kapsel && boden !== null && Math.abs(s.boden - boden) > 1) E(`${wo}: unterer Rand der Kapsel ${s.boden} px statt ${boden} px – sie steht unten fest (APD-37 B)`);
     if (s.kapsel) boden ??= s.boden;
   }
-  const fabH = await p.evaluate(() => { const b = [...document.querySelectorAll('.fab button')].find(x => x.offsetHeight); return b ? 2 * b.offsetHeight + 1 : 97; });
+  const fabH = await p.evaluate(() => { const b = [...document.querySelectorAll('.ad-scrollview-buttons button')].find(x => x.offsetHeight); return b ? 2 * b.offsetHeight + 1 : 97; });
   await rolle(p, 0); await wait(p, 200);
   if (!await p.locator(end).isVisible()) { E('Vorbereitung: ganz oben fehlt ‚Ans Ende‘ (Inhalt zu kurz für die Prüfung)'); return errors; }
   await p.click(end); await wait(p, 300); await rollRuht(p);
@@ -1440,10 +1440,10 @@ export async function checkFab(p, { top = '.fab button:first-child', end = '.fab
     const vv = window.visualViewport; if (!vv) return null;
     const h = Math.round(sichtbar ?? innerHeight - 300), frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
     Object.defineProperty(vv, 'height', { configurable: true, get: () => h }); vv.dispatchEvent(new Event('resize')); await frame(); await frame();
-    const fe = document.querySelector('.fab'), fv = !!fe && !fe.hidden && getComputedStyle(fe).display !== 'none' && fe.getClientRects().length > 0;
+    const fe = document.querySelector('.ad-scrollview-buttons'), fv = !!fe && !fe.hidden && getComputedStyle(fe).display !== 'none' && fe.getClientRects().length > 0;
     const f = fe?.getBoundingClientRect(), re = document.querySelector('#app > .rolle'), r = re?.getBoundingClientRect();
     const zeig = e => e.getClientRects().length > 0 && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden';
-    const leisten = [...new Set([...document.querySelectorAll('.ad-navigationbar, #app > :not(.rolle):not(.fab)')])].filter(zeig);
+    const leisten = [...new Set([...document.querySelectorAll('.ad-navigationbar, #app > :not(.rolle):not(.ad-scrollview-buttons)')])].filter(zeig);
     const schneidet = fv ? leisten.filter(l => { const b = l.getBoundingClientRect(); return f.top < b.bottom - .5 && f.bottom > b.top + .5 && f.left < b.right - .5 && f.right > b.left + .5; })
       .map(l => `${l.tagName.toLowerCase()}${l.id ? '#' + l.id : l.classList[0] ? '.' + l.classList[0] : ''} ${Math.round(l.getBoundingClientRect().top)}–${Math.round(l.getBoundingClientRect().bottom)}`) : [];
     const verdeckt = leisten.flatMap(l => [...l.querySelectorAll('button')]).filter(b => zeig(b) && b.getBoundingClientRect().width > 0).filter(b => {
@@ -1451,7 +1451,7 @@ export async function checkFab(p, { top = '.fab button:first-child', end = '.fab
       if (y < 0 || y > h) return false;
       const t = document.elementFromPoint(x, y); return !t || (t !== b && !b.contains(t));
     }).map(b => b.getAttribute('aria-label') || b.id || b.textContent.trim().slice(0, 12));
-    const g = document.querySelector('.schnell'), gv = !!g && !g.hidden && getComputedStyle(g).display !== 'none';
+    const g = document.querySelector('.ad-scrollview-fastscroll'), gv = !!g && !g.hidden && getComputedStyle(g).display !== 'none';
     const out = { h, fv, gv, fab: fv ? { top: Math.round(f.top), bottom: Math.round(f.bottom) } : null, rolle: r ? { top: Math.round(r.top), bottom: Math.round(r.bottom) } : null,
       raum: r ? Math.round(Math.min(r.bottom, h) - r.top) : null, max: re ? Math.round(re.scrollHeight - re.clientHeight) : null, schneidet, verdeckt };
     delete vv.height; vv.dispatchEvent(new Event('resize')); await frame(); await frame();
@@ -1480,7 +1480,7 @@ export async function checkFab(p, { top = '.fab button:first-child', end = '.fab
   if (fenster) {
     await rolle(p, '50%'); await wait(p, 150);
     await fenster(); await wait(p, 500);
-    const zu = await p.evaluate(() => ['.fab', '.schnell'].map(s => document.querySelector(s)).filter(Boolean)
+    const zu = await p.evaluate(() => ['.ad-scrollview-buttons', '.ad-scrollview-fastscroll'].map(s => document.querySelector(s)).filter(Boolean)
       .filter(e => !e.hidden && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden' && e.getClientRects().length).map(e => e.className.split(' ')[0]));
     if (zu.length) E(`bei offenem Fenster zu sehen: ${zu.join(', ')} (7 APD-37/F-9)`);
     await p.keyboard.press('Escape'); await wait(p, 400);
@@ -1488,7 +1488,7 @@ export async function checkFab(p, { top = '.fab button:first-child', end = '.fab
   }
   // APD-37/F-13: Drucken
   await p.emulateMedia({ media: 'print' });
-  const druck = await p.evaluate(() => ['.fab', '.schnell'].map(s => document.querySelector(s)).filter(e => e && getComputedStyle(e).display !== 'none').map(e => e.className.split(' ')[0]));
+  const druck = await p.evaluate(() => ['.ad-scrollview-buttons', '.ad-scrollview-fastscroll'].map(s => document.querySelector(s)).filter(e => e && getComputedStyle(e).display !== 'none').map(e => e.className.split(' ')[0]));
   await p.emulateMedia({ media: 'screen' });
   if (druck.length) E(`beim Drucken zu sehen: ${druck.join(', ')} (7 APD-37/F-13)`);
   if (griff) errors.push(...await checkGriff(p, { where }));
@@ -1497,7 +1497,7 @@ export async function checkFab(p, { top = '.fab button:first-child', end = '.fab
     const k = await rollstand(p);
     if (k.max <= 1 && await sicht()) E('Kapsel ist da, obwohl es nichts zu rollen gibt');
     if (k.max > 1) E(`Vorbereitung: kurz() macht den Inhalt nicht kurz genug (${k.max} px zu rollen)`);
-    if (await p.evaluate(() => !document.querySelector('.schnell')?.hidden)) E('Schnellroll-Griff ist da, obwohl es nichts zu rollen gibt (7 APD-37/F-2)');
+    if (await p.evaluate(() => !document.querySelector('.ad-scrollview-fastscroll')?.hidden)) E('Schnellroll-Griff ist da, obwohl es nichts zu rollen gibt (7 APD-37/F-2)');
   }
   return errors;
 }
@@ -1511,7 +1511,7 @@ export async function checkFab(p, { top = '.fab button:first-child', end = '.fab
 export async function checkGriff(p, { zeit = 2000, where = '' } = {}) {
   const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-3.2 Schnellroll-Griff: ${t}`);
   const g = () => p.evaluate(R => {
-    const r = eval(R), s = document.querySelector('.schnell'), gr = s?.querySelector('.griff'), bl = s?.querySelector('.blase'), f = document.querySelector('.fab');
+    const r = eval(R), s = document.querySelector('.ad-scrollview-fastscroll'), gr = s?.querySelector('.ad-scrollview-handle'), bl = s?.querySelector('.ad-scrollview-label'), f = document.querySelector('.ad-scrollview-buttons');
     const box = e => { const b = e.getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom), left: Math.round(b.left), right: Math.round(b.right) }; };
     // Kante: Oberkante des Inhalts, bei einer Tabelle mit haftendem Kopf darunter (der Kopf verdeckt die Zeilen dahinter)
     const marken = [...r.el.querySelectorAll('[data-marke]')], tab = marken.find(m => m.closest('table'))?.closest('table'), th = tab?.tHead?.querySelector('th');
@@ -1579,12 +1579,12 @@ export async function checkGriff(p, { zeit = 2000, where = '' } = {}) {
   // ziehen die Zeigerereignisse in der Seite, im selben Augenblick, in dem seine Lage gemessen wird.
   await rolle(p, 0); await wait(p, 200);
   const f5 = await p.evaluate(async R => {
-    const r = eval(R), gr = document.querySelector('.schnell .griff'), w = ms => new Promise(x => setTimeout(x, ms));
-    document.querySelector('.fab button:last-of-type').click(); await w(60);
-    const b = gr.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2, bahn = document.querySelector('.schnell').getBoundingClientRect();
+    const r = eval(R), gr = document.querySelector('.ad-scrollview-fastscroll .ad-scrollview-handle'), w = ms => new Promise(x => setTimeout(x, ms));
+    document.querySelector('.ad-scrollview-buttons button:last-of-type').click(); await w(60);
+    const b = gr.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2, bahn = document.querySelector('.ad-scrollview-fastscroll').getBoundingClientRect();
     const ev = (t, cy) => gr.dispatchEvent(new PointerEvent(t, { pointerId: 7, isPrimary: true, pointerType: 'touch', clientX: x, clientY: cy, bubbles: true, cancelable: true }));
     ev('pointerdown', y);
-    const zieht = document.querySelector('.schnell').classList.contains('zieht');
+    const zieht = document.querySelector('.ad-scrollview-fastscroll').classList.contains('dragging');
     const ziel = bahn.top + (bahn.height - b.height) / 4 + b.height / 2;
     for (let i = 1; i <= 4; i++) { ev('pointermove', y + (ziel - y) * i / 4); await w(16); }
     await w(500);
@@ -1593,17 +1593,17 @@ export async function checkGriff(p, { zeit = 2000, where = '' } = {}) {
   }, ROLL);
   if (!f5.zieht) E('während ‚Ans Ende‘ lässt sich der Griff nicht greifen (APD-37/F-5)');
   else if (Math.abs(f5.y - f5.ende / 4) > f5.ende * 0.1) E(`während ‚Ans Ende‘ gezogen: ${f5.y} px statt etwa ${Math.round(f5.ende / 4)} px – das weiche Rollen läuft weiter (APD-37/F-5)`);
-  await p.evaluate(() => AD.scrollView.stop()); await wait(p, 300);
+  await p.evaluate(() => AD.scrollview.stop()); await wait(p, 300);
   // APD-37/F-11: ‚Ans Ende‘ kommt schnell an
   await rolle(p, 0); await wait(p, 200);
   const t1 = Date.now();
-  await p.click('.fab button:last-of-type');
+  await p.click('.ad-scrollview-buttons button:last-of-type');
   let an = false;
   for (let i = 0; i < 40 && !an; i++) { await wait(p, 100); const a = await g(); an = Math.abs(a.ende - a.y) <= 2; }
   if (!an || Date.now() - t1 > zeit + 300) E(`‚Ans Ende‘ braucht ${Date.now() - t1} ms (höchstens ${zeit}, APD-37/F-11)`);
   // APD-37/F-15: Pfeiltaste springt einen Abschnitt (VoiceOver: Wischen nach oben/unten)
   await rolle(p, 0); await wait(p, 150);
-  const sprung = await p.evaluate(R => { const r = eval(R), gr = document.querySelector('.schnell .griff'), m = [...r.el.querySelectorAll('[data-marke]')];
+  const sprung = await p.evaluate(R => { const r = eval(R), gr = document.querySelector('.ad-scrollview-fastscroll .ad-scrollview-handle'), m = [...r.el.querySelectorAll('[data-marke]')];
     if (m.length < 3) return null;
     gr.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
     gr.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
@@ -1614,11 +1614,11 @@ export async function checkGriff(p, { zeit = 2000, where = '' } = {}) {
   // APD-37/F-14: eine Meldung überdeckt Griff und Kapsel nicht
   await rolle(p, '50%'); await wait(p, 150);
   const meldung = await p.evaluate(async () => {
-    if (typeof AD.showNetToast !== 'function') return null;
-    AD.showNetToast('an'); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-    const t = document.querySelector('.nettoast')?.getBoundingClientRect(), teile = ['.fab', '.schnell .griff'].map(s => document.querySelector(s)).filter(e => e && e.getClientRects().length);
+    // seit 5.20.0 (APD-136 Paket 4): offline und wieder online wie von Safari gemeldet – es steht ‚Wieder online‘
+    dispatchEvent(new Event('offline')); dispatchEvent(new Event('online')); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const t = document.querySelector('.ad-pathmonitor-toast')?.getBoundingClientRect(), teile = ['.ad-scrollview-buttons', '.ad-scrollview-fastscroll .ad-scrollview-handle'].map(s => document.querySelector(s)).filter(e => e && e.getClientRects().length);
     const ueber = t ? teile.filter(e => { const b = e.getBoundingClientRect(); return t.left < b.right && t.right > b.left && t.top < b.bottom && t.bottom > b.top; }).map(e => e.className.split(' ')[0]) : [];
-    document.querySelector('.nettoast')?.click();
+    document.querySelector('.ad-pathmonitor-toast')?.click();
     return ueber;
   });
   if (meldung?.length) E(`die Meldung überdeckt ${meldung.join(', ')} (APD-37/F-14)`);
@@ -1695,7 +1695,7 @@ export async function checkFieldVisible(p, { field, vorher = null, where = '' } 
 export const STILL_LEISTEN = { bar: '.ad-navigationbar', box: '.ad-searchfield-box', side: '#side', kopf: 'dialog[open] .dlg-head' };
 export const STILL_LINKS = { links: 'dialog[open]' };
 const STILL_NAME = { bar: 'Kopfzeile', box: 'Suchzeile', side: 'Seitenleiste', kopf: 'Fensterkopf', links: 'Fenster (linker Rand)' };
-export async function checkTastaturStill(p, { field, vorher = null, wechsel = null, fab = '.fab', taste = false, kapsel = null, wischen = false, where = '' } = {}) {
+export async function checkTastaturStill(p, { field, vorher = null, wechsel = null, fab = '.ad-scrollview-buttons', taste = false, kapsel = null, wischen = false, where = '' } = {}) {
   const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-4.5 ${t}`);
   if (!await p.evaluate(() => !!window.__safari?.lage().hasOwnProperty('kopf'))) { E('Vorbereitung: Safari-Modell mit auto und STILL_LEISTEN fehlt'); return errors; }
   if (vorher) { await vorher(); await wait(p, 400); }
@@ -1824,7 +1824,7 @@ export async function checkPrint(p, { print, mehr = 2, orientation = '', where =
   const r = await p.evaluate(() => { const cs = e => getComputedStyle(e), sichtbar = e => e && cs(e).display !== 'none' && e.getClientRects().length > 0;
     const inhalt = Math.max(...[...document.body.children].filter(sichtbar).map(e => e.getBoundingClientRect().bottom), 0);
     return { inhalt: Math.round(inhalt), h: innerHeight, html: cs(document.documentElement).overflowY + '/' + cs(document.documentElement).height,
-      body: cs(document.body).overflowY, leisten: ['.ad-navigationbar', '.fab', '.ad-searchfield-box'].filter(s => [...document.querySelectorAll(s)].some(sichtbar)) }; });
+      body: cs(document.body).overflowY, leisten: ['.ad-navigationbar', '.ad-scrollview-buttons', '.ad-searchfield-box'].filter(s => [...document.querySelectorAll(s)].some(sichtbar)) }; });
   if (/hidden/.test(r.html) || /hidden/.test(r.body)) E(`im Druck ist die Seite auf eine Bildschirmhöhe begrenzt (html ${r.html}, body ${r.body}) – es druckt nur ein Bildschirm`);
   if (r.leisten.length) E(`im Druck sind Leisten sichtbar: ${r.leisten.join(', ')}`);
   if (mehr > 1 && r.inhalt <= r.h) E(`Vorbereitung: der Druckinhalt ist nicht länger als ein Bildschirm (${r.inhalt} px)`);
@@ -2051,14 +2051,14 @@ export async function checkNavigation(p, { eintrag, titel, zurueck = '#back', wa
     }
     // APD-61/F-9: nach links; auf Schaltfläche und Kapsel
     await ziehe(w * 0.8, h * 0.6, w * 0.1, h * 0.6); await offen('APD-61/F-9 nach links gewischt');
-    for (const sel of [knopf, '.fab button:not([hidden])'].filter(Boolean)) {
+    for (const sel of [knopf, '.ad-scrollview-buttons button:not([hidden])'].filter(Boolean)) {
       const b = await box(sel);
       if (b && b.r < w * 0.7) { await ziehe(b.x, b.y, b.x + w * 0.6, b.y); await offen(`APD-61/F-9 auf ${sel} gewischt`); }
       if (await p.evaluate(() => !!document.querySelector('dialog[open], .menu'))) { await p.keyboard.press('Escape'); await wait(p, 300); await tippeLayer(); await wait(p, 200); }
     }
     // APD-61/F-10: Wischen, während ‚Ans Ende‘ weich rollt
-    if (await box('.fab button:last-of-type:not([hidden])')) {
-      await p.click('.fab button:last-of-type'); await wait(p, 40);
+    if (await box('.ad-scrollview-buttons button:last-of-type:not([hidden])')) {
+      await p.click('.ad-scrollview-buttons button:last-of-type'); await wait(p, 40);
       await ziehe(w * 0.3, h * 0.6, w * 0.95, h * 0.6); await zu('APD-61/F-10 Wischen während des weichen Rollens');
       if (!await oeffne()) return errors;
     }
@@ -2074,7 +2074,7 @@ export async function checkNavigation(p, { eintrag, titel, zurueck = '#back', wa
     if ((await lage()).menue) { await tippeLayer(); await wait(p, 200); }
     // APD-61/F-21: je Bild nur transform und opacity; keine langen Bildlücken beim Ziehen
     await p.evaluate(() => {
-      const els = [document.getElementById('app'), document.getElementById('side'), document.querySelector('.fab'), document.querySelector('.nav-schleier')].filter(Boolean);
+      const els = [document.getElementById('app'), document.getElementById('side'), document.querySelector('.ad-scrollview-buttons'), document.querySelector('.nav-schleier')].filter(Boolean);
       const props = e => new Set([...e.style].map(String));
       window.__nav = { vor: els.map(props), els, mehr: new Set(), bilder: [], an: true };
       window.__nav.mo = new MutationObserver(ms => ms.forEach(m => { const i = els.indexOf(m.target); if (i >= 0) props(m.target).forEach(x => { if (!window.__nav.vor[i].has(x)) window.__nav.mehr.add(x); }); }));
@@ -3037,7 +3037,7 @@ export async function checkFokus(p, { menue = null, untermenue = null, fenster =
       await p.keyboard.press('Tab'); await wait(p, 40);
       const x = await p.evaluate(() => { const a = document.activeElement; if (!a || a === document.body) return null;
         const c = getComputedStyle(a), r = a.getBoundingClientRect();
-        const teil = a.closest('.fab') ? 3 : a.closest('.ad-searchfield') ? 1 : a.closest('.ad-navigationbar') ? 0 : a.closest('#app > .rolle') ? 2 : a.closest('#side') ? -1 : 9;
+        const teil = a.closest('.ad-scrollview-buttons') ? 3 : a.closest('.ad-searchfield') ? 1 : a.closest('.ad-navigationbar') ? 0 : a.closest('#app > .rolle') ? 2 : a.closest('#side') ? -1 : 9;
         return { teil, sichtbar: r.width > 0 && r.height > 0 && c.visibility !== 'hidden', feld: a.matches('input:not([type=checkbox]), textarea'), ring: c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) > 0,
           wer: a.id ? '#' + a.id : a.tagName.toLowerCase() + (a.classList[0] ? '.' + a.classList[0] : '') }; });
       if (!x || folge.some(y => y.wer === x.wer && y.teil === x.teil) && folge.length > 3) break;
@@ -3149,9 +3149,9 @@ export async function checkRuhig(p, { fab = true, mic = null, fenster = null, wh
   const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-1.9 ${t}`);
   const vorher = await p.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
   await p.emulateMedia({ reducedMotion: 'reduce' }); await wait(p, 100);
-  if (fab && await p.locator('.fab:not(.still) button:not([hidden])').count()) {
+  if (fab && await p.locator('.ad-scrollview-buttons:not(.unavailable) button:not([hidden])').count()) {
     await rolle(p, '50%'); await wait(p, 200);
-    for (const [knopf, ziel] of [['.fab button:first-of-type', 'oben'], ['.fab button:last-of-type', 'ende']]) {
+    for (const [knopf, ziel] of [['.ad-scrollview-buttons button:first-of-type', 'oben'], ['.ad-scrollview-buttons button:last-of-type', 'ende']]) {
       if (!await p.locator(knopf).isVisible().catch(() => false)) { await rolle(p, ziel === 'oben' ? '60%' : '40%'); await wait(p, 150); }
       if (!await p.locator(knopf).isVisible().catch(() => false)) continue;
       await p.click(knopf); await wait(p, 60);
@@ -3641,7 +3641,7 @@ export async function checkHinweisBreite(p, { where = '' } = {}) {
 }
 
 // R-2.5 (seit 4.47.0, APD-101; Testfall-Liste arbeit/APD-101 Testfall-Liste.md L-1 bis L-10): gekürzter Titel – ein mit ‚…‘ gekürzter Titel
-// (sel: .dlg-head h3 oder .ad-navigationbar-title) zeigt beim langen Drücken den ganzen Titel in einer Sprechblase (.titel-blase) direkt unter
+// (sel: .dlg-head h3 oder .ad-navigationbar-title) zeigt beim langen Drücken den ganzen Titel in einer Sprechblase (.ad-expansiontooltip) direkt unter
 // seiner Kopfzeile: genau der Text des Titels, nicht gekürzt, ganz auf dem Bildschirm (R-4.5), über keiner Schaltfläche der Leiste, Pfeil zur
 // Titelmitte, Schrift wie der Titel; sie bleibt nach dem Loslassen stehen. Kurzes Antippen, Wandern des Fingers (mehr als 10 px) und
 // Rollen während des Drückens zeigen nichts (R-3.5). daneben: Schaltflächen, deren Tipp nur die Blase schließen darf (Fenster bleibt offen,
@@ -3651,7 +3651,7 @@ export async function titelLang(p, sel, ms = 750) {
   const bx = await p.locator(sel).boundingBox();
   await p.mouse.move(bx.x + bx.width / 2, bx.y + bx.height / 2); await p.mouse.down(); await wait(p, ms); await p.mouse.up(); await wait(p, 200);
 }
-export const titelBlaseOffen = p => p.evaluate(() => !!document.querySelector('.titel-blase'));
+export const titelBlaseOffen = p => p.evaluate(() => !!document.querySelector('.ad-expansiontooltip'));
 export async function checkTitelBlase(p, { sel, daneben = [], rollen = null, esc = true, where = '' } = {}) {
   const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-2.5 ${t}`);
   const info = await p.evaluate(sel => { const t = document.querySelector(sel); if (!t || !t.getClientRects().length) return null;
@@ -3680,18 +3680,18 @@ export async function checkTitelBlase(p, { sel, daneben = [], rollen = null, esc
         else if (i === 3) { const f = t.closest('dialog')?.querySelector('.dlg-body') || document.querySelector('#app > .rolle') || document.scrollingElement;
           f.dispatchEvent(new Event('scroll')); } }
       await warte(700);
-      const o = !!document.querySelector('.titel-blase');
+      const o = !!document.querySelector('.ad-expansiontooltip');
       ev('pointerup', art === 'wandert' ? 32 : 0);
       return o;
     }, { sel, art });
     if (r) E(`L-7 ${art === 'wandert' ? 'der Finger wandert 32 px' : 'der Inhalt rollt'} beim Drücken, trotzdem zeigt sich die Sprechblase (R-3.5)`);
-    await p.evaluate(() => document.querySelector('.titel-blase')?.remove());
+    await p.evaluate(() => document.querySelector('.ad-expansiontooltip')?.remove());
   }
   // L-1 bis L-4: langes Drücken zeigt den ganzen Titel darunter
   const zeige = async () => { await titelLang(p, sel); return offen(); };
   if (!await zeige()) { E(`L-1 langes Drücken auf den gekürzten Titel ‚${info.text}‘ zeigt keine Sprechblase (oder sie bleibt nach dem Loslassen nicht stehen)`); return { gekuerzt: true, errors }; }
   const m = await p.evaluate(sel => {
-    const t = document.querySelector(sel), b = document.querySelector('.titel-blase'), r = b.getBoundingClientRect(), tr = t.getBoundingClientRect();
+    const t = document.querySelector(sel), b = document.querySelector('.ad-expansiontooltip'), r = b.getBoundingClientRect(), tr = t.getBoundingClientRect();
     const kopf = t.closest('.dlg-head') || t.closest('#bar, .ad-navigationbar');
     const knoepfe = [...kopf.querySelectorAll('button')].map(k => k.getBoundingClientRect()).filter(k => k.width && k.height);
     const ueber = knoepfe.some(k => k.left < r.right - 1 && k.right > r.left + 1 && k.top < r.bottom - 1 && k.bottom > r.top + 1);
@@ -3737,7 +3737,7 @@ export async function checkTitelBlase(p, { sel, daneben = [], rollen = null, esc
     if (await offen()) E('L-10 Esc schließt die Sprechblase nicht (R-4.7)');
     if (await fenster() !== vorher) E('L-10 Esc schließt mit der Sprechblase auch das Fenster');
   }
-  await p.evaluate(() => document.querySelector('.titel-blase')?.remove());
+  await p.evaluate(() => document.querySelector('.ad-expansiontooltip')?.remove());
   return { gekuerzt: true, errors };
 }
 
@@ -3762,11 +3762,12 @@ export function finger(p, sel, schritte = [], { pointerType = 'touch', fangen = 
     // Klicks, die bis zum Dokument kommen (nach den Hörern von ui.js am Fenster), festhalten – und nicht weitergeben (keine Menüs, Fenster)
     const fang = e => { hoer(e); if (fangen) { e.preventDefault(); e.stopImmediatePropagation(); } };
     document.addEventListener('click', fang, true);
-    const stand = () => { const g = document.querySelector('.grossanzeige'), r = g?.getBoundingClientRect(), vv = window.visualViewport;
+    const stand = () => { const g = document.querySelector('.ad-largecontentviewer'), r = g?.getBoundingClientRect(), vv = window.visualViewport;
       return { gross: g ? { text: g.textContent.trim(), svg: !!g.querySelector('svg'), hidden: g.getAttribute('aria-hidden'),
         mitteX: Math.round(r.left + r.width / 2 - innerWidth / 2), mitteY: Math.round(r.top + r.height / 2 - (vv ? vv.offsetTop + vv.height / 2 : innerHeight / 2)),
         drin: r.left >= -0.5 && r.top >= -0.5 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5, schrift: parseFloat(getComputedStyle(g).fontSize),
         icon: Math.round(g.querySelector('svg')?.getBoundingClientRect().width || 0) } : null,
+        current: AD.largecontentviewer.current?.id ?? null,   // seit 5.20.0 (APD-136/Y-43)
         highlighted: el.classList.contains('highlighted'), lifted: el.classList.contains('lifted'), opacity: +getComputedStyle(el).opacity,
         hg: getComputedStyle(el.matches('tr') ? el.firstElementChild : el).backgroundColor, transform: getComputedStyle(el).transform,
         frage: !!document.querySelector('.pop, .menu'), uebergang: getComputedStyle(el).transitionDuration, ms: Math.round(performance.now() - t0),
@@ -3819,7 +3820,7 @@ export async function checkGrossanzeige(p, { knoepfe, daneben = null, ax = true,
   const [a, b] = knoepfe;
   const name = s => p.evaluate(s => { const k = document.querySelector(s); return (k?.getAttribute('aria-label') || k?.textContent || '').trim(); }, s);
   const na = await name(a), nb = b ? await name(b) : '';
-  const zu = async () => { await p.evaluate(() => { document.querySelector('.grossanzeige')?.remove(); }); await wait(p, 100); };
+  const zu = async () => { await p.evaluate(() => { document.querySelector('.ad-largecontentviewer')?.remove(); }); await wait(p, 100); };
   if (!ax) {
     // L-1, L-2: unter AX1 – langes Drücken zeigt nichts und wirkt wie Antippen
     let r = await finger(p, a, [['warte', 750], ['merke', 'lang']]);
@@ -3881,12 +3882,12 @@ export async function checkGrossanzeige(p, { knoepfe, daneben = null, ax = true,
 // gesperrt: gesperrte Schaltfläche (zeigt nichts); kapsel: Schaltfläche einer Kapsel (Rollbereich, nach 80 ms blass). Gibt Fehler zurück.
 const durchsichtig = c => !c || /rgba\(0, 0, 0, 0\)|transparent/.test(c);
 //
-// Seit 4.48.2 (APD-107, Testfall-Liste arbeit/APD-107 Testfall-Liste.md S-1 bis S-13): eine Schaltfläche einer Leiste (LEISTE_SEL wie GROSS_SEL in ui.js) hebt
+// Seit 4.48.2 (APD-107, Testfall-Liste arbeit/APD-107 Testfall-Liste.md S-1 bis S-13): eine Schaltfläche einer Leiste (LEISTE_SEL wie items der AD-Bean largecontentviewer) hebt
 // sich als helle Fläche (--heben) mit Schatten auf das 1,3-Fache über seine Kapsel, zuoberst, das Icon bleibt kräftig (‚Bewegung reduzieren‘: ohne
 // Wachsen), und senkt sich beim Loslassen in 0,2 s; andere Schaltflächen werden blass wie bisher (S-11). Wegziehen und 1 s liegen lassen, dann
 // loslassen – wie Safari ohne pointercancel, mit Klick – löst nichts aus (S-1, S-2, S-4); danach löst Antippen genau einmal aus (S-5), nach einem
 // Abbruch die Tastatur sofort (S-6).
-const LEISTE_SEL = ':is(.ad-navigationbar, .bbar, .dlg-head, .side-head, #side .ad-searchfield, .fab) button';
+const LEISTE_SEL = ':is(.ad-navigationbar, .bbar, .dlg-head, .side-head, #side .ad-searchfield, .ad-scrollview-buttons) button';
 const skalaVon = t => { const m = /matrix\(([-\d.e]+)/.exec(t || ''); return m ? +m[1] : 1; };
 export async function checkBeruehren(p, { knopf = null, zeile = null, rollen = null, gesperrt = null, kapsel = null, where = '' } = {}) {
   const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-3.6 ${t}`), E15 = t => errors.push(`${where ? where + ': ' : ''}R-1.15 ${t}`);   // Textauswahl seit 4.68.1 R-1.15
@@ -4089,7 +4090,7 @@ export async function checkTitelOben(p, { titel, rolle: rsel, still = [], ruhig 
   const y5 = (await lage()).y;
   await titelLang(p, titel); await wait(p, 300);
   if ((await lage()).y !== y5) E(`H-5 langes Drücken auf den Titel rollt (${y5} → ${(await lage()).y} px)`);
-  await p.evaluate(() => document.querySelector('.titel-blase')?.remove());
+  await p.evaluate(() => document.querySelector('.ad-expansiontooltip')?.remove());
   // H-6: ein Tipp (pointerdown) in den Inhalt während des Rollens hält es an
   if (!ruhig) {
     await setze(v0.max); await wait(p, 100);
@@ -4993,7 +4994,7 @@ export async function checkWachsen(p, { menue = null, untermenue = null, kontext
       await log();
       const r = await finger(p, menue, [['warte', 700], ['merke', 'lang']], { fangen: false });
       if (!r.gemerkt?.lang?.gross) E(`APD-62/M-9 langes Drücken auf ${menue} zeigt die Großanzeige nicht (R-2.6)`);
-      const w = await warteBis(p, () => !!document.querySelector('.menu:not(.submenu)') && !document.querySelector('.grossanzeige'), { was: 'Menü nach der Großanzeige', max: 2000 });
+      const w = await warteBis(p, () => !!document.querySelector('.menu:not(.submenu)') && !document.querySelector('.ad-largecontentviewer'), { was: 'Menü nach der Großanzeige', max: 2000 });
       if (w) E(`APD-62/M-9 ${w}`);
       else { pruefeAuf((await log()).find(x => x.art === 'menue'), `Menü ${menue} nach der Großanzeige`); await pruefeEnde('.menu:not(.submenu)', `Menü ${menue} nach der Großanzeige`, 'APD-62/M-9'); }
       await p.keyboard.press('Escape'); await ruht('Menü zu');

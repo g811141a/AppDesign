@@ -65,16 +65,12 @@
   #side .side-row.geplant { box-shadow: none; background: transparent; cursor: default; }
   #side .side-row.geplant b, #side .side-row.geplant small { color: var(--muted); }
   #side .side-row.geplant .bk-sym { background: var(--th-line); }
-  @media print { #app, #side, dialog, .fab { display: none !important; } }
+  @media print { #app, #side, dialog, .ad-scrollview-buttons { display: none !important; } }
 </style>
 </head>
 <body>
 <aside id="side" hidden></aside>
 <main id="app"></main>
-<div class="fab" id="fab" hidden>
-  <button type="button" id="toTop" aria-label="Nach oben"></button>
-  <button type="button" id="toEnd" aria-label="Ans Ende"></button>
-</div>
 <dialog id="dlg"></dialog>
 <dialog id="msg"></dialog>
 
@@ -99,14 +95,18 @@ function catalogBean(b) { BEANS.push(b); }
 <script src="navigationbar.js"></script>
 <script src="scrollanchor.js"></script>
 <script src="splitview.js"></script>
+<script src="scrollview.js"></script>
 <script src="storage.js"></script>
 <script src="backup.js"></script>
 <script src="highlight.js"></script>
+<script src="pathmonitor.js"></script>
 <script src="longpress.js"></script>
 <script src="emojibar.js"></script>
 <script src="liveregion.js"></script>
 <script src="appearance.js"></script>
 <script src="segmentedcontrol.js"></script>
+<script src="expansiontooltip.js"></script>
+<script src="largecontentviewer.js"></script>
 <script src="field.js"></script>
 <script src="textview.js"></script>
 <script src="decimal.js"></script>
@@ -121,7 +121,6 @@ function catalogBean(b) { BEANS.push(b); }
 const APP_NAME = 'Bean-Katalog';
 const app = document.getElementById('app');
 const side = document.getElementById('side');
-const fab = document.getElementById('fab');
 
 // Nur die Darstellung wird gespeichert (R-1.2); sonst hat der Katalog keine Daten. Seit 5.11.0 über die AD-Bean storage (APD-142/W-21: ui.js liest daraus Darstellung
 // und Glas); bis 5.10.0 stand unter adkatalog.v1 nur das Objekt settings – normalize übernimmt es.
@@ -180,7 +179,6 @@ function renderContent() {
   const b = getBean(currentId), key = `${currentId} ${AD.isPhone()} ${AD.splitview.displayMode}`;
   if (key === drawn && app.querySelector('#rolle')) return;
   drawn = key;
-  fab.hidden = false;
   const kopf = `<div class="bk-kopf"><div class="bk-icon">${AD.ic(b.icon)}</div><h1>${AD.esc(b.name)}</h1><p>${AD.esc(b.abstract)}</p>
     <div class="bk-steck"><code>${b.id}</code> · ${AD.esc(b.area)} · ${b.draft ? 'Entwurf' : `seit AppDesign ${b.since}`} · Designrichtlinie ${b.section}</div></div>`;
   const inhalt = teilProbe(b) + teilRegeln(b) + teilSchnittstelle(b) + teilVerlauf(b);
@@ -198,7 +196,7 @@ function showBean(id) {
   if (id !== currentId) ereignisse.length = 0;
   currentId = id;
   history.replaceState(null, '', '#' + id);
-  render(); AD.scrollView.to(0);
+  render(); AD.scrollview.to(0);
 }
 
 /* ---------- Seitenleiste bzw. Startliste ---------- */
@@ -224,7 +222,7 @@ function renderList() {
       ? `<div class="side-row geplant" aria-disabled="true"><span class="bk-sym">${AD.ic('ellipsis')}</span><span class="t"><b>${AD.esc(b.name)}</b><small><code>${b.id}</code> · geplant</small></span></div>`
       : `<button type="button" class="side-row ${b.id === currentId && !page ? 'current' : ''}" data-bean="${b.id}" data-id="${b.id}"><span class="bk-sym">${AD.ic(b.icon)}</span>
          <span class="t"><b>${AD.esc(b.name)}</b><small><code>${b.id}</code> · ${b.draft ? 'Entwurf' : `seit ${b.since}`}</small></span>${AD.ic('chevron-right')}</button>`).join('')}`).join('')}</div>
-    ${AD.backupTileHtml(0, true)}`);   // Fuß der Seitenleiste mit der Offline-Zeile (R-1.5); der Katalog hat nichts zu sichern
+    <div class="side-foot">${AD.pathmonitor.lineHtml()}</div>`);   // Fuß der Seitenleiste mit der Offline-Zeile (R-1.5); der Katalog hat nichts zu sichern
   sideToolbarOff?.();
   sideToolbarOff = commands.toolbar(side.querySelector('.bk-werkzeug'), [{ command: 'catalog.more', id: 'sideMore', align: 'left' }], { label: 'AD-Beans' });
   const hide = side.querySelector('#sideHide'); if (hide) hide.onclick = () => AD.splitview.hide('primary');
@@ -233,10 +231,6 @@ function renderList() {
 
 /* ---------- Anmelden und Start ---------- */
 
-document.getElementById('toTop').innerHTML = AD.ic('arrow-up-to-line');
-document.getElementById('toEnd').innerHTML = AD.ic('arrow-down-to-line');
-document.getElementById('toTop').onclick = AD.fabTop;
-document.getElementById('toEnd').onclick = AD.fabEnd;
 AD.createSplitview({ primary: renderList, secondary: renderContent, scrollanchor: listAnchor });
 AD.appearance.on('change', render);   // Darstellung umgeschaltet (AD-Bean appearance, seit 5.13.0)
 AD.appearance.refresh();

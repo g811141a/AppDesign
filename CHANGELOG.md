@@ -3,6 +3,76 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.20.0 – 24.12.2026
+
+AppDesign 5.20.0 · Designrichtlinie allgemein 5.20.0 · Zusammenarbeit allgemein 3.31.0 · Reiselogbuch 3.77.0 (Fassung 5.20.0)
+
+Ja zum Bau und zur Veröffentlichung, Prüflauf voll (Nutzer 22.12.2026, Sitzung AppDesign 0061, im Fenster ‚Alle Empfehlungen‘ – `arbeit/0061 Entscheidungen Vorarbeit.md`), APD-190 mit eigenem Ja
+(Nutzer 22.12.2026, Sitzung AppDesign 0064, im Chat). Gebaut in der Sitzung AppDesign 0064, zusammengeführt in 0063. Usertest: P-149 im Reiselogbuch.
+
+**APD-192 – großer Text: beim Drehen bleibt der oberste Eintrag oben**
+
+- **Selbst gefunden und behoben** (R-8.1, AD-Bean `scrollview`): Bei Schriftgröße 23 schaltet am iPad das Drehen den Aufbau um. Kam das vor dem Ereignis `resize`, las `keepPlace` den obersten Eintrag
+  aus der schon gedrehten Seite ab, und oben stand danach ein anderer. Jetzt gilt der vor dem Drehen gemerkte Eintrag. Das war der Wackler `hig (Text 23)` in WebKit (APD-173).
+- **Seit wann:** 4.59.0 (13.11.2026, laut Code); seitdem folgt der Aufbau der Breite des Inhalts sofort.
+- **Am Gerät nicht gemessen:** ob Safari auf dem iPad diese Lücke hat. In der Prüfumgebung trat sie unter Last auf.
+- **Durchgerutscht**, weil die Prüfung der Lücke (APD-133) nur mit normaler Schrift lief.
+- **Prüfung:** `ablauf-drehen-luecke` APD-192/T-1 und APD-192/T-2 im Reiselogbuch; T-2 ohne die Behebung in beiden Browsern rot.
+- AD-Bean: `scrollview`
+
+**APD-193 – Drehen: der oberste Eintrag bleibt oben, auch wenn der Inhalt seine Breite sehr spät bekommt**
+
+- **Selbst gefunden und behoben** (R-8.1): Kam die neue Breite des Inhalts erst mehr als 0,35 s nach dem Drehen, baute `splitview` zwischen Tabelle und Kästen um, nachdem `scrollview` den obersten Eintrag
+  zum letzten Mal eingestellt hatte. Danach stand ein anderer Tag oben. Jetzt stellt `restoreTurn` den gemerkten Eintrag nach diesem Umbau noch einmal ein, nicht bei offenem Fenster.
+- **Seit wann:** 5.19.0 (P-147/7); vorher blieb dieser Umbau ganz aus.
+- **Am Gerät nicht gemessen:** In der Prüfumgebung trat der Fehler unter Last auf (Wackler `ablauf-zuletzt-geloescht` in WebKit). Am iPad kam die neue Höhe nach 4 ms (RLB-130), dort ist er deshalb nicht
+  zu erwarten.
+- **Durchgerutscht**, weil die Prüfung von P-147/7 die Breite nur 4 ms verspätet.
+- **Prüfung:** `ablauf-zuletzt-geloescht` APD-193/T-1 im Reiselogbuch, ohne die Behebung in beiden Browsern rot.
+- AD-Bean: `splitview`, `scrollview`
+
+**APD-136 Paket 3 – Rollen und Drehen als AD-Bean `scrollview`** (ohne sichtbare Änderung)
+
+- **`v5/ui.js`:** `ui.js` legt die Bean an (`AD.scrollview`). Darin stehen Rollbereich, Kapsel ‚Nach oben / Ans Ende‘, Schnellroll-Griff, Titel antippen, die stille Seite hinter einem Fenster, der
+  oberste Eintrag beim Drehen und die Textgröße.
+- **Umstellen in der App:** `AD.scrollView` → `AD.scrollview`, `AD.openAt(e)` → `AD.scrollview.open(e)`, `AD.keepPlace(…)` → `AD.scrollview.keepPlace(…)`. Das Markup der Kapsel (`#fab` mit `#toTop`
+  und `#toEnd`), ihre Icons, die Aufrufe `AD.fabTop` und `AD.fabEnd` und `fab.hidden = …` entfallen: Die Bean legt die Kapsel an, ohne rollbaren Inhalt ist sie von selbst weg.
+- **Neu nutzbar:** `scrollsToTop`, `scrollButtons`, `fastScroll` (alle ein), `contentSizeCategory` (`'normal'` · `'xxl'` · `'ax'`), die Ereignisse `scroll` und `contentSizeCategoryChange`.
+- **Entfallen:** `scrollView`, `openAt`, `keepPlace`, `fabTop`, `fabEnd`, im Teil `pruefungen` `fastScroll`.
+- **`v5/design.css`:** `.fab` → `.ad-scrollview-buttons`, `.schnell` → `.ad-scrollview-fastscroll`, `.griff` → `.ad-scrollview-handle`, `.blase` → `.ad-scrollview-label`. `.rolle` bleibt.
+- **`katalog/scrollview.js`:** neue Vorführung mit drei Schaltern, 5 oder 60 Zeilen.
+- **Prüfungen:** APD-136/Y-30 bis APD-136/Y-39, neu `bean-katalog` APD-136/Y-34 bis APD-136/Y-36 mit drei Gegenproben, `ablauf-leer` APD-136/Y-37 und `schnittstelle-regeln` APD-136/Y-39.
+  `bean-katalog` läuft jetzt in den Teilen iPad, iPhone und presentation, weil er in WebKit in die Zeitgrenze lief. Der Teil `felder` aus 5.19.2 entfällt damit.
+- AD-Bean: `scrollview` (neu; Liste in Designrichtlinie 15)
+
+**APD-136 Paket 4 – drei kleine AD-Beans** (ohne sichtbare Änderung)
+
+- **`v5/ui.js`:** `pathmonitor` (Offline-Hinweis), `largecontentviewer` (Großanzeige ab AX1) und `expansiontooltip` (ganzer Titel beim langen Drücken). `ui.js` legt sie an, die Apps müssen nichts tun.
+- **Neu nutzbar:** `AD.pathmonitor.status` (`'satisfied'` · `'unsatisfied'`), `lineHtml()` und das Ereignis `change`.
+- **Backup:** Texte und Fuß der Liste stehen in `createBackup`. `AD.backupTileHtml` entfällt, dafür `tileHtml()` der AD-Bean `backup` bzw. `AD.pathmonitor.lineHtml()`.
+- **Entfallen** (nur Teil `pruefungen`): `backupTileHtml`, `isOffline`, `largeContent`, `netState`, `setNet`, `showNetToast`.
+- **`v5/design.css`:** `.offl` → `.ad-pathmonitor-line`, `.nettoast` → `.ad-pathmonitor-toast`, `.grossanzeige` → `.ad-largecontentviewer`, `.titel-blase` → `.ad-expansiontooltip`.
+- **Katalog:** drei neue Vorführungen.
+- **Prüfungen:** APD-136/Y-40 bis APD-136/Y-45, neu `bean-katalog` APD-136/Y-41 bis APD-136/Y-43 mit der Gegenprobe `katalog:grossanzeige` und `schnittstelle-regeln` APD-136/Y-45.
+- AD-Bean: `pathmonitor`, `largecontentviewer`, `expansiontooltip` (neu), `backup` (Texte und Fuß in der Fabrik); Liste in Designrichtlinie 15
+
+**APD-190 – Infotext im Menü mit Abstand** (Fehler vom Nutzer gemeldet)
+
+- **`v5/design.css`:** Der graue Text unter einem Menüpunkt steht jetzt immer mit Abstand darunter, auch wenn der Name zwei Zeilen hat oder die Schrift groß ist – z. B. im Teilen-Menü unter
+  ‚PDF (mit iOS 27 zurzeit nicht möglich)‘. Einzeilige Punkte bleiben bei normaler Schrift gleich hoch. Ursache: Der Infotext rückte 8 px nach oben, bei zwei Zeilen ist dort kein Platz.
+- **Prüfungen:** APD-190/T-1 nach jedem Schritt der Grundregeln (`hig`), Gegenprobe `masse:infotext`.
+- AD-Bean: keine, weil nur ein Abstand im CSS der Menüs.
+
+**Designrichtlinie 13 – ‚Loslassen nicht gemeldet‘**
+
+- Neuer Punkt mit der Messung aus P-154/5 (behoben in 5.19.2; Wortlaut freigegeben, Nutzer 23.12.2026, Sitzung AppDesign 0067, im Fenster).
+- AD-Bean: keine, weil nur ein Text der Richtlinie dazukommt.
+
+**Zusammenarbeit allgemein 3.31.0 – ‚Fachlich direkt‘**
+
+- Neuer Punkt in Abschnitt 1: Rückfragen setzen IT-Fachwissen voraus und fragen nach dem Wert selbst (Wortlaut freigegeben, Nutzer 23.12.2026, Sitzung AppDesign 0065, im Fenster).
+- AD-Bean: keine, weil nur ein Text der Zusammenarbeit dazukommt.
+
 ## 5.19.3 – 24.12.2026
 
 AppDesign 5.19.3 · Designrichtlinie allgemein 5.19.3 · Zusammenarbeit allgemein 3.30.0 · Reiselogbuch 3.76.3 (Fassung 5.19.3)

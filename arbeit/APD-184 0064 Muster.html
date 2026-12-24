@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Muster Schaltflächen</title>
+<style>
+:root { --bg:#f2f2f7; --card:#fff; --ink:#1c1c1e; --muted:#6e6e73; --accent:#007aff; --accent-ink:#fff; --btn:#f9f9f9; --btn-rim:#fff; --sel-bg:#dcebff; --heben:#fff; --grau:#e3e3e8;
+  --float:0 3px 28px rgba(0,0,0,.16); --glow:0 2px 4px rgba(0,0,0,.10), 0 5px 18px rgba(0,122,255,.50); --line:#d1d1d6; color-scheme:light; }
+@media (prefers-color-scheme: dark) { :root:not(.hell) { --bg:#000; --card:#1c1c1e; --ink:#fff; --muted:#98989d; --accent:#0a84ff; --btn:#3a3a3c; --btn-rim:rgba(255,255,255,.16); --sel-bg:#10335c; --heben:#636366; --grau:#2c2c2e;
+  --float:0 3px 28px rgba(0,0,0,.7); --glow:0 2px 4px rgba(0,0,0,.5), 0 5px 18px rgba(10,132,255,.50); --line:#38383a; color-scheme:dark; } }
+:root.dunkel { --bg:#000; --card:#1c1c1e; --ink:#fff; --muted:#98989d; --accent:#0a84ff; --btn:#3a3a3c; --btn-rim:rgba(255,255,255,.16); --sel-bg:#10335c; --heben:#636366; --grau:#2c2c2e;
+  --float:0 3px 28px rgba(0,0,0,.7); --glow:0 2px 4px rgba(0,0,0,.5), 0 5px 18px rgba(10,132,255,.50); --line:#38383a; color-scheme:dark; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.4 -apple-system, system-ui, sans-serif; }
+main { max-width:760px; margin:0 auto; padding:20px 16px 60px; }
+h1 { font-size:26px; margin:0 0 6px; } h2 { font-size:20px; margin:30px 0 8px; } p { margin:0 0 10px; } small, .m { color:var(--muted); font-size:15px; }
+.karte { background:var(--card); border-radius:14px; padding:16px; margin:12px 0; } .karte h3 { margin:0 0 4px; font-size:17px; }
+.reihe { display:flex; flex-wrap:wrap; gap:14px; align-items:center; padding:14px 0 10px; }
+ul, ol { margin:0; padding-left:22px; } li { margin:4px 0; } a { color:var(--accent); }
+button { font:inherit; font-size:15px; min-height:44px; padding:6px 16px; border-radius:22px; border:.5px solid var(--btn-rim); background:var(--btn); color:var(--ink); box-shadow:var(--float);
+  display:inline-flex; align-items:center; gap:8px; touch-action:manipulation; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; position:relative; cursor:default;
+  transition:transform .25s ease-out, box-shadow .25s ease-out, background-color .25s, border-color .25s, color .25s; }
+button.rund { width:44px; padding:0; justify-content:center; }
+button svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+button .hk { display:none; color:var(--accent); width:16px; height:16px; stroke-width:3; } button[aria-pressed=true] .hk { display:block; }
+button.an-finger { transform:scale(var(--s,1.3)); background:var(--heben) !important; color:var(--ink) !important; z-index:3; box-shadow:0 6px 20px rgba(0,0,0,.22), 0 0 0 .5px rgba(0,0,0,.08) !important; transition:transform .25s cubic-bezier(.2,.9,.3,1.25), box-shadow .2s; }
+/* gewählt */
+.v0 button[aria-pressed=true] { background:var(--sel-bg); border-color:var(--accent); box-shadow:var(--glow); }
+.vA button[aria-pressed=true] { background:var(--sel-bg); border-color:var(--accent); box-shadow:none; }
+.vB button[aria-pressed=true] { background:var(--grau); border-color:transparent; box-shadow:none; color:var(--accent); font-weight:600; }
+.vC button[aria-pressed=true] { background:var(--accent); border-color:transparent; box-shadow:none; color:var(--accent-ink); font-weight:600; }
+.vC button[aria-pressed=true] .hk { color:inherit; }
+.leiste button { background:var(--btn); } .leiste { display:flex; gap:10px; flex-wrap:wrap; margin:12px 0; }
+@media (prefers-reduced-motion: reduce) { button.an-finger { transform:none; } }
+</style></head><body><main>
+<h1>Schaltflächen: erhaben, gedrückt, flach</h1>
+<p>Dein Wunsch: Eine Schaltfläche steht erhaben, wächst unter dem Finger und liegt flach, sobald sie ausgewählt ist.</p>
+<p class="m">Tippe die Schaltflächen an. In jeder Reihe ist die erste schon ausgewählt.</p>
+<div class="leiste"><button type="button" id="hd">Hell / Dunkel</button></div>
+<div id="muster"></div>
+
+<h2>Was heute gilt</h2>
+<ul>
+<li><b>Erhaben:</b> gilt überall (R-3.2).</li>
+<li><b>Wird größer unter dem Finger:</b> gilt für alle Schaltflächen (R-3.6). In der Auswahl-Kapsel (Wetter, Reisemittel) wird sie stattdessen blass.</li>
+<li><b>Flach, wenn ausgewählt:</b> gilt nur in Kapseln, zum Beispiel bei Wetter und Reisemittel.</li>
+<li><b>Noch erhaben, obwohl ausgewählt:</b>
+  <ul><li>Options-Kapseln wie ‚keinen Google-Maps Link‘: blau getönt und sogar mit blauem Leuchten</li>
+  <li>einzelne Schaltflächen, deren Menü oder Fenster offen ist: blau getönt, der Schatten bleibt</li>
+  <li>die gewählte Kachel der Seitenleiste: blau gefüllt mit Leuchten</li></ul></li>
+</ul>
+
+<h2>Was Apple dazu sagt</h2>
+<ul>
+<li>Eine Schaltfläche, die ein- und ausschaltet, soll je Zustand anders aussehen, meist über den Hintergrund. (<a href="https://developer.apple.com/design/human-interface-guidelines/toggles">HIG – Toggles</a>)</li>
+<li>Farbe allein reicht nicht. Der fehlende Schatten und das Häkchen helfen hier also. (ebenda)</li>
+<li>Beispiel von Apple: Der Filter in der Telefon-App bekommt eine blaue Hervorhebung, wenn er an ist. (ebenda)</li>
+<li>Dass Ausgewähltes ‚flach‘ sein muss, habe ich bei Apple nicht gefunden. Es widerspricht dem Gefundenen aber nicht.</li>
+</ul>
+
+<h2>Mein Vorschlag</h2>
+<p><b>Variante A.</b> Sie sieht aus wie unsere Kapseln heute, Blau gefüllt bleibt der Hauptaktion vorbehalten, und die Farben ändern sich nicht. Weg fallen nur Schatten und Leuchten.</p>
+<p>Dazu drei Einzelheiten:</p>
+<ol>
+<li><b>Nur Ausgewähltes wird flach.</b> Schaltflächen, die einmal etwas tun (Teilen, Häkchen, Abbrechen), stehen nach dem Loslassen wieder erhaben. Sonst sähen sie aus, als wären sie eingeschaltet oder gesperrt.</li>
+<li><b>Offenes Menü oder Fenster:</b> Die Schaltfläche dazu liegt flach, solange es offen ist. Danach steht sie wieder auf.</li>
+<li><b>Seitenleiste:</b> Die gewählte Kachel bleibt blau gefüllt, verliert aber das Leuchten. Das wäre eine eigene Entscheidung.</li>
+</ol>
+
+<h2>Was sich ändern würde</h2>
+<ul>
+<li>Regeln R-3.2 und R-3.3 und der Abschnitt 4 ‚Farben‘. Den Wortlaut lege ich dir vor dem Bau vor.</li>
+<li>Der Stil in <code>design.css</code>, dazu eine neue Prüfung ‚Ausgewähltes hat keinen Schatten‘.</li>
+<li>Es gilt für alle Apps, sobald sie auf die neue Version gehoben werden.</li>
+</ul>
+<p class="m">Noch nichts gebaut. Die Werte für ‚Heute‘ stammen aus design.css, das Muster ist nachgebaut und nicht am Gerät geprüft.</p>
+</main>
+<script>
+const svg = (d, c = '') => `<svg viewBox="0 0 24 24" class="${c}" aria-hidden="true">${d}</svg>`, HK = svg('<path d="M20 6 9 17l-5-5"/>', 'hk');
+const SUN = svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>');
+const V = [['v0', 'Heute', 'Getönt, mit blauem Leuchten: Ausgewähltes steht stärker hervor als vorher.'], ['vA', 'A – flach und getönt (Empfohlen)', 'Wie heute in unseren Kapseln: blaue Tönung, feine Linie, kein Schatten.'],
+  ['vB', 'B – flach und grau', 'Graue Fläche, Schrift und Icon blau. Ruhiger, aber leichter mit ‚gesperrt‘ zu verwechseln.'], ['vC', 'C – flach und blau gefüllt', 'Am deutlichsten. Blau gefüllt heißt bei uns aber ‚Hauptaktion‘ (R-3.3), die Regel müsste sich ändern.']];
+document.getElementById('muster').innerHTML = V.map(([k, t, s]) => `<section class="karte ${k}"><h3>${t}</h3><small>${s}</small><div class="reihe">
+  <button type="button" aria-pressed="true">${HK}keinen Google-Maps Link</button><button type="button" aria-pressed="false">${HK}wie am Vortag</button>
+  <button type="button" class="rund" aria-pressed="true" aria-label="Sonne">${SUN}</button><button type="button" class="rund" aria-pressed="false" aria-label="Sonne">${SUN}</button></div></section>`).join('');
+let b = null; const los = () => { b?.classList.remove('an-finger'); b = null; };
+document.addEventListener('pointerdown', e => { b = e.target.closest('button'); if (b) { b.style.setProperty('--s', Math.min(1.3, 1 + 24 / b.offsetWidth)); b.classList.add('an-finger'); } });
+['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, los)); document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('click', e => { const x = e.target.closest('button'); if (!x) return;
+  if (x.id === 'hd') { const r = document.documentElement, d = getComputedStyle(r).colorScheme === 'dark'; r.classList.toggle('hell', d); r.classList.toggle('dunkel', !d); }
+  else x.setAttribute('aria-pressed', String(x.getAttribute('aria-pressed') !== 'true')); });
+</script></body></html>
