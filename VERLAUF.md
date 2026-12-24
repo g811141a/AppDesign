@@ -10,108 +10,16 @@ Enthält jede Nachricht des Nutzers und jede Entscheidung im Auswahlfenster, in 
 
 **2026-10-04 11:13 · Nutzer:** Am ende erwarte ich wie im beispiel im anhang. Ich möchte nur wenig aber in ganz einfachen schritten erfassen. Und in der letzten spalte ein funktionierender link zu google maps für das Quartier welcher automatisch erzeugt wird, wäre toll.  
   
+*(Das echte Reisetagebuch ist entfernt, Ja des Nutzers 24.12.2026, Sitzung AppDesign 0063, im Chat. Das Beispiel unten ist erfunden und zeigt nur den Aufbau.)*
+
 Reisetagebuch  
-Reiseteilnehmer:   Gerhild & Arnold  
-Reisezeitraum:  24.08.2026 - 11.11.2026  
+Reiseteilnehmer:   Anna & Bert  
+Reisezeitraum:  01.05.2026 - 03.05.2026  
 Tag	Programm	🙂☹️😉	😴💤  
-Mo, 24.08. 🌤	Anreise per ÖBB nach Wien	☹️Weil es immer wieder zu Zugausfällen und Verspätungen kam gingen wir diesmal auf Nummer sicher und reisten am Vortag an.	Prize by Radisson, Wien  
-Di, 25.08. 🌤	▫️Flug Wien-Singapur  
-▫️Erster Rundgang zum Akklimatisieren.	🤮 KI Empfehlung für Frūhstūck: Kaya Toast	Iyf Funan Singapore  
-Mi, 26.08. 🌤			Iyf Funan Singapore  
-Do, 27.08. 🌤			Iyf Funan Singapore  
-Fr, 28.08. 🌦			Iyf Funan Singapore  
-Sa, 29.08. 🌤			Iyf Funan Singapore  
-So, 30.08. 🌤	Flug Singapur-Cairns		Cascade Gardens, Cairns  
-Mo, 31.08. 🌤			Cascade Gardens, Cairns  
-Di, 01.09. 🌤			Cascade Gardens, Cairns  
-Mi, 02.09. 🌤	Tagesausflug Cape Tribulation, Mossman Gorge und Daintree Rainforest	😉 Tolle Tour mit vielen Sehenswürdigkeiten und über 300 km mit dem Bus unterwegs.	Cascade Gardens, Cairns  
-Do, 03.09. 🌤			Cascade Gardens, Cairns  
-Fr, 04.09. 🌤			Escape on Lake, Cairns  
-Sa, 05.09. 🌤			Escape on Lake, Cairns  
-So, 06.09. 🌤			Escape on Lake, Cairns  
-Mo, 07.09. 🌤	Wanderung zum Botanical Garden in Cairns und Mietautoabholumg.	😉 Das Mietauto ist ein Hyundai Tuscon mit über 80.000 km und einigen Schrammen und war ziemlich verdreckt. Natürlich wollten sie uns eine Vollkasko mit Null Selbstbehalt um 2000 € verkaufen. Diesmal haben wir schon im Vorfeld eine Versicherung bei rentalcover.com um 144 € zur Aufhebung des Selbstbehalts gekauft. Hoffen, dass wir damit ausreichend versichert sind. 🤷🏻‍♂️	Escape on Lake, Cairns  
-Di, 08.09. 🌤			Nightcap at marine Hotel, Cardwell  
-Mi, 09.09. 🌤			Oaks Townsville Hotel  
-Do, 10.09. 🌤	Wanderung auf der Insel Magnetic Island.	🙂 Über 15 km gewandert und ersten Koala in freier Natur getroffen. 👍	Oaks Townsville Hotel  
-Fr, 11.09. 🌦	Spaziergang am ‘The Strand‘ 		Oaks Townsville Hotel  
-Sa, 12.09. 🌤	Weiterfahrt nach Mackay	☹️ Bei einer Tankstelle gab es wegen der Hormuzkrise keinen Diesel! Gut, dass wir einen Benziner fahren. 	Shakespeare Motel, Mackay  
-So, 13.09. 🌤	Weiterfahrt nach Rockhampton	☹️ In Rockhampton haben wir bei freien Eintritt den Zoo und den ungepflegten Botanical Garden besucht. Im Zoo waren die meisten Tierareale leer. 	Citywalk Motor Inn, Rockhampton  
-Mo, 14.09. ☀️🌤🌦🌧	▫️Fahrt nach Mount Morgan  
-▫️Rundgang durch die alte Goldgräberstadt Mount Morgan und Besuch des Museums  
-▫️Weiterfahrt nach Bundaberg	😉 Das Goldbergwerk in Mount Morgan war einmal eines der größten Australiens und wurde 1981 geschlossen.	Riviera Motel, Bundaberg  
-Di, 15.09. 🌤	▫️Australiens finest Macadamia Producer besucht  
-▫️Weiterfahrt zum Marcoola Beach		White Shells Luxory Appartments  
-Mi, 16.09. 🌤	Ausgedehnter Strandspaziergang		White Shells Luxory Appartments  
-Do, 17.09. 🌤	Noosa Nationalpark / Boardwalk	🙂 Vom Boardwalk aus Delefine beobachtet.   
-🙂 Im Appartment mehrfach Steaks gemacht. 😋	White Shells Luxory Appartments  
-Fr, 18.09. ☀️	Weiterfahrt nach Brisbane über Montville, Marleny umd Mary Cairncross Reserve	🙂 Mary Cairncross mit tollen Blick auf die Glasshouse Mountan  
-🥶 In Brisbane ist es am Abend empfindlich kühler und eine Jacke wird empfohlen.	Morgan Suites - Brisbane  
-Sa, 19.09. ☀️	Riverwalk (16 km) in Brisbane mit vielen Eindrücken		Morgan Suites - Brisbane  
-So, 20.09. ☀️	Weiterfahrt zur Gold Coast, Surfers Paradise und Kingscliff	☹️ In Surfers Paradise steht eine Bettenhochburg nach der anderen aber am Nachmittag fast keine Surfer zu sehen.	Santai Resort - Kingscliff  
-Mo, 21.09. ☀️	Strandspaziergang vom Hotel nach Kingscliff 10 k )	☹️ Arnold hat die Keycard verloren und das Aufsperren kostete 100 Euro.	Santai Resort - Kingscliff  
-Di, 22.09. ☀️	Weiterfahrt über Byron Bay (Lighthouse), Yamba (Lighthouse nach Coffs Harbour	🙂 Bei der Rückgabe der Keycard wollte die Dame wissen, wie wir mit dem Appartement zufrieden waren. Solala, wegen Party im Nebenappartment und verlorener Keycard. Die Dame meinte, dass ist ok und eine etwaige Aufsperrgebühr (150 AUD) hat sie nicht angesprochen. Hoffentlich kommt keine nachträgliche Abbuchung.	Aquajet Motel - Coffs Harbour  
-Mi, 23.09. 🌦	 - Coffs Harbour City Tour – Muttonbird Island, Sealy Lookout  
- - Weiterfahrt nach Port Macquarie  
- - Besuch des Koala Hospital  
- - Besuch des Tacking Point Lighthouse	🙂 Arnold hat heute einen Magenschontag eingelegt weil er die letzten 2 Tage an einer intensiven Magenverstimmung (verkrampfter, aufgeblähter und harter Oberbauch) litt. Vermutlich aufgrund einer gelben Kiwi welche er nach seinem Müsli aß.  
-☹️ Leider kam vom Aquajet Motel für die verlorene Keycard nun doch eine Nachforderung von 50 AUD. Ist aber ok.	Port O’Call Motel - Port Macquarie  
-Do, 24.09. 🌤	 - Weiterfahrt nach Morpeth und und rundgang durch den Ort.  
- - Weiterfahrt nach Pokolbin.	🙂 In Morbeth gibt es einen uriger Laden mit Antiquitäten über 2 Stockwerke. Das Highlight zum Erwerben war ein Nazi-Eierbecher welcher angeblich von Hitler benutzt wurde. Kaufpreis: 12.500 AUD  
-😏 Die beiden Weinverkostungen in Pokolbin haben uns nicht überzeugt obwohl einer davon (Brokenwood) der Winemaker 2026 von Hunter Valley ist. Bei Brokenwood haben 2 Glas Semillon 30 € gekostet. Alkohol kostet in Australien grundsätzlich 1/3 mehr als bei uns.	Mercure Hunter Valleys Garden - Pokolbin  
-Fr, 25.09. 🌤	 - Weiterfahrt nach Newcastle  
- - Spaziergang zum Leuchtturm in Newcastle		Noah’s Hotel - Newcastle   
-Sa, 26.09. ☀️🌤🌦🌧	Weiterfahrt nach Manly / Sydney	😳 Die Booking.com Adresse fūhrte uns zu einem aufgelassenem Spital welches mit einem Bauzaungitter umgeben war. Beim Quartier selbst war keine andere Adresse hinterlegt. In der Nachricht welche nach der Buchung versendet wurde steht die richtige Adresse. Neue Erfahrung!  
-👍 Von Manly kommt man alle 20 Minuten mit der Fähre zum Cirqular Sqare. Sehr praktisch.  
-🤪 Das Parken kostet in Manly in Beachnähe eine Lawine, daher haben wir das Auto ins Hinterland gestellt. Dort steht es kostenfrei und hoffentlich sicher.	Central Studio with Pool - Manly  
-So, 27.09. 🌧	- Besuch den Australischen Museums in Sydney		Central Studio with Pool - Manly  
-Mo, 28.09. ☁️🌧	- Freetour in Sydney  
-- Arnold besuchte auch das Sydney Museum und in die State Library	😊 Viele Museen sind bei freien Eintritt zu besuchen. 👍	Central Studio with Pool - Manly  
-Di, 29.09. ☀️🌤🌦🌧	 Diverse Rundgänge in Seydney (Hidden garden, Harbour bridge, Glebe Park mit Fischmarkt, Newton)		Central Studio with Pool - Manly  
-Mi, 30.09. ☀️🌤🌦🌧	Rundgang in Manly		Central Studio with Pool - Manly  
-Do, 01.10. 🌤	Weiterfahrt nach Coogee (Sydney)		Little Coogee Hotel - Sydney  
-Fr, 02.10. 🌤	Coogee to Bondi Coastal walk		Little Coogee Hotel - Sydney  
-Sa, 03.10. 🌦	Weiterfahrt nach Berrima, Bowral, Moss Vale und Goulburn	😌 Heute hat es das erste Mal für 2 Stunden imtensiv geregnet. Auch ein Gewitter war dabei.	  
-So, 04.10. 🌤	 - Weiterfahrt nach Canberra  
- - Rundgang durch das Parlament  
- - Freetour		Knightsbridge Hotel - Canberra  
-Mo, 05.10. ☀️🌤🌦🌧			  
-Di, 06.10. ☀️🌤🌦🌧			  
-Mi, 07.10. ☀️🌤🌦🌧			  
-Do, 08.10. ☀️🌤🌦🌧			  
-Fr, 09.10. ☀️🌤🌦🌧			  
-Sa, 10.10. ☀️🌤🌦🌧			  
-So, 11.10. ☀️🌤🌦🌧			  
-Mo, 12.10. ☀️🌤🌦🌧			  
-Di, 13.10. ☀️🌤🌦🌧			  
-Mi, 14.10. ☀️🌤🌦🌧			  
-Do, 15.10. ☀️🌤🌦🌧			  
-Fr, 16.10. ☀️🌤🌦🌧			  
-Sa, 17.10. ☀️🌤🌦🌧			  
-So, 18.10. ☀️🌤🌦🌧			  
-Mo, 19.10. ☀️🌤🌦🌧			  
-Di, 20.10. ☀️🌤🌦🌧			  
-Mi, 21.10. ☀️🌤🌦🌧			  
-Do, 22.10. ☀️🌤🌦🌧			  
-Fr, 23.10. ☀️🌤🌦🌧			  
-Sa, 24.10. ☀️🌤🌦🌧			  
-So, 25.10. ☀️🌤🌦🌧			  
-Mo, 26.10. ☀️🌤🌦🌧			  
-Di, 27.10. ☀️🌤🌦🌧			  
-Mi, 28.10. ☀️🌤🌦🌧			  
-Do, 29.10. ☀️🌤🌦🌧			  
-Fr, 30.10. ☀️🌤🌦🌧			  
-Sa, 31.10. ☀️🌤🌦🌧			  
-So, 01.11. ☀️🌤🌦🌧			  
-Mo, 02.11. ☀️🌤🌦🌧			  
-Di, 03.11. ☀️🌤🌦🌧			  
-Mi, 04.11. ☀️🌤🌦🌧			  
-Do, 05.11. ☀️🌤🌦🌧			  
-Fr, 06.11. ☀️🌤🌦🌧			  
-Sa, 07.11. ☀️🌤🌦🌧			  
-So, 08.11. ☀️🌤🌦🌧			  
-Mo, 09.11. ☀️🌤🌦🌧			  
-Di, 10.11. ☀️🌤🌦🌧			  
-Mi, 11.11. ☀️🌤🌦🌧			  
+Fr, 01.05. 🌤	Anreise mit der Bahn	☹️ Der Zug hatte Verspätung.	Hotel Beispiel, Musterstadt  
+Sa, 02.05. ☀️	▫️Rundgang durch die Altstadt  
+▫️Besuch des Museums	🙂 Der Eintritt war frei.	Hotel Beispiel, Musterstadt  
+So, 03.05. ☀️🌤🌦🌧			  
   
 Fazit   
 *   
@@ -250,12 +158,12 @@ Entwirf ein explizites JSON-Schema und zeige es mir, bevor du codest. Es muss ab
 ## Zielbild der Ausgabe  
 ```  
 Reisetagebuch – <Titel>  
-Reiseteilnehmer:  Gerhild & Arnold  
-Reisezeitraum:    24.08.2026 - 11.11.2026  
+Reiseteilnehmer:  Anna & Bert  
+Reisezeitraum:    01.05.2026 - 03.05.2026  
 Reisemittel:      ✈️ Flugzeug, 🚗 PKW  
   
 | Tag             | Programm            | 🙂☹️😉              | 😴💤 (Quartier)         |  
-| Mo, 24.08. 🌤   | Anreise nach Wien   | ☹️ Kurzer Kommentar | Park Inn, Wien          |  
+| Fr, 01.05. 🌤   | Anreise mit der Bahn | ☹️ Kurzer Kommentar | Hotel Beispiel          |  
   
 Fazit  
 Gesamtkosten: € 0,-  
