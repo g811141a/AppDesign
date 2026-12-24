@@ -1,4 +1,4 @@
-// AppDesign · werkzeug/bean-aenderungen.mjs – schreibt katalog/bean-changes.js, das Änderungslog aller AD-Beans im Bean-Katalog (seit 5.26.0, Zentralkern-Architektur 12.3).
+// AppDesign · werkzeug/bean-aenderungen.mjs – schreibt katalog/bean-changes.js, das Änderungslog aller AD-Beans im Bean-Katalog (seit 5.26.0, Zentralkern-Architektur 13.3).
 //   node werkzeug/bean-aenderungen.mjs           Datei schreiben (nach dem CHANGELOG und nach … fassung)
 //   node werkzeug/bean-aenderungen.mjs --check   Rückgabewert 1, wenn die Datei nicht mehr passt oder eine geänderte Bean im CHANGELOG der neuesten Version fehlt
 // Zwei Quellen, damit nichts fehlt: die Themen im CHANGELOG mit ihrer Zeile ‚- AD-Bean: …‘ und der Vergleich des Codes jeder Bean mit der vorigen festen Fassung.

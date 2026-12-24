@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.2.0** · Stand 24.12.2026 · Entwurf zur Freigabe
+**Version 0.3.0** · Stand 24.12.2026 · Entwurf zur Freigabe
 
 ## 0. Über dieses Dokument
 
@@ -31,14 +31,15 @@ Widersprechen sich dieses Dokument und die Designrichtlinie, gilt bis zur Freiga
 | Du willst … | Kapitel |
 |---|---|
 | einen Überblick | 1, 2, 5 |
-| eine App bauen | 5, 6, 10, 14 |
-| eine Bean bauen oder ändern | 5, 8, 11, 12, 14 |
-| eine Bean ausprobieren oder eine Änderung testen | 12 |
-| Speicher, Dateien oder einen Server anbinden | 9, 10, 16 |
-| veröffentlichen | 13, 14 |
-| den Umbau planen | 3, 18, 20, 21 |
+| eine App bauen | 5, 6, 9, 11, 15 |
+| eine Bean bauen oder ändern | 5, 8, 9, 12, 13, 15 |
+| eine Bean ausprobieren oder eine Änderung testen | 13 |
+| Aussehen, Bedienung oder einen neuen Stil planen | 9 |
+| Speicher, Dateien oder einen Server anbinden | 10, 11, 17 |
+| veröffentlichen | 14, 15 |
+| den Umbau planen | 3, 19, 21, 22 |
 
-**Kennzeichnung:** **[heute]** gibt es schon · **[geplant]** wird mit den Schritten in Kapitel 18 gebaut · **[offen]** ist noch zu entscheiden. Namen in geplantem Code sind Vorschläge.
+**Kennzeichnung:** **[heute]** gibt es schon · **[geplant]** wird mit den Schritten in Kapitel 19 gebaut · **[offen]** ist noch zu entscheiden. Namen in geplantem Code sind Vorschläge.
 
 ## 1. Auf einen Blick
 
@@ -49,6 +50,7 @@ Widersprechen sich dieses Dokument und die Designrichtlinie, gilt bis zur Freiga
 5. Neue Beans und Anschlüsse **docken an**, ohne dass vorhandene Teile geändert werden. Auch eine Bean mit dem Namen einer vorhandenen ist erlaubt.
 6. Eine App **lädt nur die Beans, die sie wirklich braucht**.
 7. Der **Bean-Katalog** ist die Drehscheibe: nachsehen, ausprobieren, Änderungen testen.
+8. **Usability** ist eingebaut. Das **Aussehen** ist austauschbar: Der Benutzer wählt einen Stil, Größen und Bedienung bleiben gleich.
 
 ![Der Nucleus im Zentrum, darum Ablauf, Beans und Anschlüsse](katalog/zentralkern.svg)
 
@@ -92,6 +94,8 @@ flowchart TB
 | Leicht andocken | Eine neue Bean braucht nur einen neuen Ordner, keine Änderung an vorhandenen Beans |
 | Schlanke Apps | Eine App enthält nur die Beans, die sie nennt, und was diese brauchen |
 | Immer aktueller Katalog | Jede geänderte Bean steht mit ihrer Version im Änderungslog |
+| Gut bedienbar ohne eigenes Zutun | Eine neue App erfüllt 9.1 allein durch ihre Beschreibung |
+| Austauschbares Aussehen | Ein neuer Stil ist eine kleine Datei nur mit Werten, ohne Änderung an Beans oder Apps |
 | Einmal prüfen | Unveränderte Beans werden nicht noch einmal geprüft |
 | Schnelle Rückmeldung | Alle Fachregeln einer App sind in unter 5 Sekunden geprüft |
 | Kürzere Prüfläufe | Eine reine App-Version braucht etwa halb so lang wie heute (heute rund 3 Stunden für beide Browser) |
@@ -107,8 +111,8 @@ flowchart TB
 |---|---|---|
 | Reiselogbuch **[heute]** | Liste und Inhalt, offline | – |
 | Reise-Packliste | Liste und Inhalt, offline | Abhaken, Stückzahlen |
-| Kommerzanwendung | Listen, Formulare, mehrere Benutzer | Server, Datenbank, Anmeldung (16.1) |
-| Desktop-Agent | Aufträge und Ergebnisse | Zugriff auf Dateien des Mac (16.2) |
+| Kommerzanwendung | Listen, Formulare, mehrere Benutzer | Server, Datenbank, Anmeldung (17.1) |
+| Desktop-Agent | Aufträge und Ergebnisse | Zugriff auf Dateien des Mac (17.2) |
 
 ## 3. Ausgangslage [heute]
 
@@ -127,9 +131,10 @@ flowchart TB
 | Der gemeinsame Kern benutzt selbst Beans | dadurch kann fast jede Änderung fast jede Bean treffen (91 %) |
 | Beans bilden einen Ring | genau einer, mit 9 Beans (8.7) |
 | Aussehen nur teilweise einer Bean zugeordnet | 42 % der CSS-Regeln |
+| Aussehen noch nicht austauschbar | Farben zu gut 90 % über Variablen, aber alle 63 Rundungen und die Schriftart fest eingetragen |
 | Gerätezugriffe verstreut | acht Abschnitte in `ui.js` |
 | Allgemeines Verhalten nur in der App geprüft | 36 % der Prüfzeit |
-| Katalog nicht immer nachgezogen | bei 40 von 63 Bean-Änderungen fehlte die Version im Verlauf der Bean; seit 5.26.0 behoben (12.3) |
+| Katalog nicht immer nachgezogen | bei 40 von 63 Bean-Änderungen fehlte die Version im Verlauf der Bean; seit 5.26.0 behoben (13.3) |
 
 ## 4. Grundsätze
 
@@ -148,6 +153,8 @@ flowchart TB
 | **G-11** | Geladen wird nur, was gebraucht wird | schlanke Apps, weniger mögliche Fehlerquellen | Spring Boot: nur genannte Starter |
 | **G-12** | Gleicher Name, gleiche Aufgabe: die nächste Bean gilt | anpassen, ohne etwas umzubauen | Spring: Beans überschreiben |
 | **G-13** | Der Katalog zeigt immer den wahren Stand | alle arbeiten mit derselben Auskunft | Vorgabe des Nutzers |
+| **G-14** | Usability gehört dem Framework | jede App ist gut bedienbar, Verbesserungen kommen allen zugute | Vorgabe des Nutzers |
+| **G-15** | Das Aussehen ist austauschbar, Größen und Bedienung nicht | viele Stile, ohne Beans zu ändern | Java Swing: Look and Feel |
 
 ## 5. Architektur
 
@@ -197,7 +204,7 @@ Packliste/
   rules.cases.json   Prüffälle der Fachregeln: Eingabe und erwartetes Ergebnis
   manifest.json      Name und Symbol auf dem Home-Bildschirm
   sw.js              Offline-Betrieb, 5 Zeilen
-  lib/               Paket aus AppDesign: nur die nötigen Beans, vom Werkzeug gebaut
+  lib/               Paket aus AppDesign: nur die nötigen Beans und Stile, vom Werkzeug gebaut
   tests/             Prüfungen der App
 ```
 
@@ -252,12 +259,13 @@ app.launch();
 | Teil | Inhalt | Pflicht |
 |---|---|---|
 | `name`, `version`, `requires` | Name, Version der App, benötigte Fassung von AppDesign | ja |
-| `uses` | die Beans, die die App braucht, sonst nichts (13.3) | ja |
+| `uses` | die Beans, die die App braucht, sonst nichts (14.3) | ja |
 | `model` | Speicherschlüssel, Version des Datenformats, Felder mit Art, Bezeichnung, Vorgabe und Pflichttext | ja |
 | `list` | was in einer Zeile der Liste steht, Sortierung, Abschnitte | nein |
 | `detail` | Abschnitte des Inhalts | nein |
 | `commands` | Befehle, die AppDesign nicht mitbringt | nein |
 | `output` | Inhalt von Vorschau und PDF | nein |
+| `appearance` | angebotene Formen und Farben, die erste ist die Vorgabe (9.4) | nein |
 | `beans` | abweichende Einstellungen einzelner Beans | nein |
 
 ### 6.3 Fachregeln
@@ -288,13 +296,13 @@ Die Prüffälle stehen als Daten daneben. Damit sind sie in jeder Sprache verwen
 
 ### 6.4 Was im Nucleus verboten ist
 
-`document`, `window`, `localStorage`, `navigator`, eigenes Speichern, eigenes Neuzeichnen. Fachregeln laufen in der Prüfung in einer leeren Umgebung ohne diese Namen. Wer sie trotzdem benutzt, bekommt sofort einen Fehler (erprobt, 14.4).
+`document`, `window`, `localStorage`, `navigator`, eigenes Speichern, eigenes Neuzeichnen. Fachregeln laufen in der Prüfung in einer leeren Umgebung ohne diese Namen. Wer sie trotzdem benutzt, bekommt sofort einen Fehler (erprobt, 15.4).
 
 ### 6.5 Wenn eine App mehr braucht
 
 1. **Einstellen:** Die Bean kann es schon, `beans` setzt einen anderen Wert.
 2. **Eigene Ansicht:** `detail` liefert für einen Abschnitt eigenes HTML.
-3. **Gleicher Name:** Die App meldet eine eigene Bean mit dem Namen der vorhandenen an und ersetzt oder erweitert sie (11.3).
+3. **Gleicher Name:** Die App meldet eine eigene Bean mit dem Namen der vorhandenen an und ersetzt oder erweitert sie (12.3).
 4. **Andocken:** Eine zweite App braucht es auch, dann wird es eine Bean in AppDesign.
 
 ## 7. Schicht 2: der Ablauf [geplant]
@@ -425,7 +433,7 @@ function createContainer() {
 ```
 
 - `define` meldet eine Bean an und nennt ihre Herkunft: AppDesign, App oder Entwurf.
-- **Gleiche Namen sind erlaubt.** Es gilt die nächste: Entwurf vor App vor AppDesign (11.3).
+- **Gleiche Namen sind erlaubt.** Es gilt die nächste: Entwurf vor App vor AppDesign (12.3).
 - `extends` baut auf der vorhandenen Bean auf, sie steht als `original` bereit.
 - Nur zweimal derselbe Name aus derselben Herkunft ist ein Fehler, denn dann wäre unklar, welche gilt.
 - `order` findet Ringe und nennt ihren Weg, z. B. ‚Ring: a → b → c → a‘.
@@ -533,7 +541,7 @@ Eine beendete Bean hat alle Ereignisse abgemeldet, alle Zeitgeber gestoppt und i
 
 ### 8.6 Aussehen
 
-- Farben, Abstände und Schatten kommen aus gemeinsamen Variablen der Grundlage. So bleibt alles einheitlich, auch dunkel und bei großer Schrift.
+- Abstände und Größen kommen aus der Basis, Farben, Rundungen, Schriftart und Schatten aus dem gewählten Stil (9.3). In einer Bean stehen dafür nur Variablen, nie feste Werte.
 - Alles andere steht im `bean.css` der Bean und beginnt mit `.ad-<name>`.
 - **[offen] Web Components:** Der Browser kann eine Bean samt Aussehen echt abschirmen (Shadow DOM), wie Vaadin es macht. Das wird an `decimal` erprobt. Es gilt als gelungen, wenn VoiceOver, große Schrift, Fokus, Tastatur, ‚Kontrast erhöhen‘ und dunkler Modus in Safari unverändert funktionieren. Sonst bleibt es beim Präfix, überwacht durch eine Prüfung.
 
@@ -601,7 +609,188 @@ flowchart TB
 
 Über die letzten 13 Versionen gerechnet sinkt der betroffene Anteil im Mittel von 61 % auf 37 %. Der gemeinsame Kern ist dabei nicht mitgerechnet, mit ihm sind es heute 91 %.
 
-## 9. Schicht 4: die Anschlüsse [geplant]
+## 9. Oberfläche und Usability
+
+Gute Bedienung ist im Framework eingebaut, nicht Aufgabe der einzelnen App. Die App sagt, **was** etwas bedeutet, zum Beispiel ‚Pflichtfeld‘, ‚Betrag in €‘ oder ‚Löschen‘. AppDesign entscheidet, **wie** es sich bedient. Der Benutzer wählt, **wie es aussieht**.
+
+Die einzelnen Regeln (R-…) stehen weiter in der Designrichtlinie. Dieses Kapitel zeigt, wo sie eingebaut sind und wer dafür sorgt.
+
+### 9.1 Wer sorgt wofür
+
+| Grundsatz der Bedienung | Dafür sorgt | Geprüft |
+|---|---|---|
+| Nichts geht verloren: automatisch speichern, Rückgängig, ‚Zuletzt gelöscht‘ | Ablauf | automatisch |
+| Immer klar, was gerade passiert: Meldungen, Fehlertexte beim Feld | Ablauf, Bean `validation` | automatisch |
+| Alles gut zu treffen: mindestens 44 px, auch bei großer Schrift | Basis, Bean | automatisch |
+| Alles gut zu lesen: Kontrast, Textgröße des Geräts | Stil, Basis | automatisch |
+| Gleiches sieht gleich aus und verhält sich gleich | Bean, Seitenmuster | automatisch |
+| Bedienbar mit Finger, Maus, Tastatur und VoiceOver | Bean | automatisch, VoiceOver am Gerät |
+| Wenige Schritte bis zum Ziel | App mit dem passenden Seitenmuster | Usertest |
+| Fühlt sich ruhig an: nichts springt, nichts flackert | Bean | Usertest am Gerät |
+
+### 9.2 Seitenmuster [geplant]
+
+Eine neue App setzt sich aus fertigen Mustern zusammen, statt Seiten zu entwerfen. Die Beans dafür gibt es zum größten Teil schon, neu ist, dass der Ablauf sie aus der Beschreibung zusammensetzt.
+
+| Muster | Wofür | Teile |
+|---|---|---|
+| **Liste** | alles auf einen Blick, suchen, anlegen, löschen | `sidebarlist`, `searchfield`, `swipeactions` |
+| **Inhalt** | ein Eintrag mit seinen Abschnitten | `navigationbar`, `scrollview`, `commands` |
+| **Erfassen** | Fenster mit Feldern | `field`, `textview`, `decimal`, `datepicker`, `validation`, `autosave` |
+| **Geführt erfassen** | dieselben Felder Schritt für Schritt | `guidedform` |
+| **Zuletzt gelöscht** | wiederherstellen oder endgültig löschen | `recentlydeleted` |
+| **Ausgabe** | Vorschau, HTML, PDF | `quicklook` |
+| **Einstellungen** | Stil, Darstellung, Backup | `appearance`, `backup`, `segmentedcontrol` |
+
+Braucht eine App etwas anderes, liefert sie eine eigene Ansicht (6.5). Brauchen es zwei Apps, wird daraus ein Muster (G-9).
+
+### 9.3 Aussehen: Basis und Stil [geplant]
+
+Das Aussehen besteht aus einer festen Basis und einem austauschbaren **Stil**. Ein Stil hat zwei Teile, die getrennt wählbar sind: **Form** und **Farben**.
+
+![Drei Stile derselben Schaltflächen: gleiche Größe, andere Form und Farbe](katalog/zentralkern-stile.svg)
+
+```mermaid
+flowchart TB
+  B["<b>Basis</b><br/>base.css<br/>immer geladen"] --> S(["Seite"])
+  F["<b>Form</b><br/>form/round.css<br/>form/soft.css …"] -- "eine davon" --> S
+  C["<b>Farben</b><br/>color/apple.css<br/>color/slate.css …"] -- "eine davon" --> S
+  G["<b>Gerät</b><br/>dunkel, Textgröße,<br/>Kontrast erhöhen"] -- "gilt immer" --> S
+```
+
+| Datei | Bestimmt | Austauschbar |
+|---|---|---|
+| **Basis** | Größen, Abstände, Anordnung, Trefferflächen, Verhalten, Bedienungshilfen; dazu Vorgaben für alle Stilwerte | nein |
+| **Form** | Rundung von Schaltflächen, Kacheln, Menüs und Feldern; Schriftart, Linien, Schatten | ja |
+| **Farben** | Flächen, Text, Akzent, Warnung; je hell, dunkel und mit ‚Kontrast erhöhen‘ | ja |
+
+Drei Formen und fünf Farbkombinationen ergeben 15 Varianten aus nur acht kleinen Dateien.
+
+**Ein Stil enthält nur Werte, nie Regeln.** Er setzt Variablen aus einer festen Liste. Die Beispiele zeigen einen Auszug. Deshalb passt jede Bean sofort in jeden Stil, auch eine, die später dazukommt. Bei vollständigen CSS-Dateien je Stil müsste jede Änderung in jeder Datei nachgezogen werden.
+
+```css
+/* Form ‚leicht gerundet‘ */
+:root:root { --r-control: 8px; --r-card: 10px; --r-menu: 8px; --r-field: 6px; }
+```
+
+```css
+/* Farben ‚Schiefer‘: hell, dunkel und ‚Kontrast erhöhen‘ gehören immer zusammen */
+:root:root { --bg: #eef1f4; --card: #ffffff; --ink: #14202b; --muted: #55636f; --accent: #0b6b78; --accent-fill: #0b6b78; --accent-ink: #ffffff; }
+:root:root.ad-appearance-dark { --bg: #000000; --card: #1d2429; --ink: #ffffff; --muted: #a9b6c0; --accent: #5cc4d3; }
+@media (prefers-contrast: more) {
+  :root:root { --muted: #36424c; --accent: #074b55; --accent-fill: #074b55; }
+  :root:root.ad-appearance-dark { --muted: #d3dce2; --accent: #8fe0ec; }
+}
+```
+
+Für eine Bean heißt das: Im `bean.css` stehen nie feste Farben, Rundungen oder Schriften, sondern nur diese Variablen, zum Beispiel `border-radius: var(--r-control)`. Eine Prüfung überwacht das.
+
+**Erprobt am 24.12.2026** am Reiselogbuch, in Chromium und WebKit: drei Stile, gewechselt im laufenden Betrieb in höchstens 0,1 Sekunden. Schaltflächen und Felder blieben gleich hoch. Eine Kachel mit Text wurde mit der Serifenschrift in WebKit 5 px höher; solche Fälle findet die Prüfung in 9.5.
+
+**Grenze:** Schriften laufen verschieden breit. Mit einer anderen Schriftart werden Schaltflächen schmaler oder breiter, und Text bricht anders um. Schriftgröße und Zeilenhöhe bleiben gleich. Es kommen nur Schriften in Frage, die auf dem Gerät vorhanden sind oder deren Lizenz die Weitergabe erlaubt.
+
+### 9.4 Einen Stil auswählen [geplant]
+
+Die App nennt in ihrer Beschreibung, was sie anbietet. Der erste Eintrag ist die Vorgabe:
+
+```js
+appearance: { form: ['round', 'soft'], color: ['apple', 'slate'] },
+```
+
+Bietet sie mehr als einen an, erscheint in den Einstellungen die Auswahl mit einer kleinen Vorschau. Zuständig ist die **vorhandene Bean `appearance`**. Sie schaltet heute schon hell, dunkel und Glas um und bekommt Form und Farben dazu.
+
+```mermaid
+flowchart LR
+  A(["Benutzer wählt<br/>‚Schiefer‘"]) --> B["appearance lädt<br/>color/slate.css"]
+  B --> C{{"Datei da?"}}
+  C -- ja --> D["alten Stil entfernen,<br/>Wahl merken"]
+  D --> E(["neues Aussehen,<br/>ohne Neustart"])
+  C -- nein --> F(["alles bleibt,<br/>wie es war"])
+```
+
+So arbeitet der Wechsel, erprobt mit fehlender Datei und schnellem Umschalten:
+
+```js
+// Teil der Bean appearance: tauscht Form und Farben im laufenden Betrieb. choices: { form: ['round', …], color: ['apple', …] }
+function createStyles({ choices, path, storage }) {
+  const links = {}, wanted = {}, value = {};
+  for (const l of document.querySelectorAll('link[data-style]')) { links[l.dataset.style] = l; value[l.dataset.style] = l.dataset.name; }
+  const select = (kind, name) => new Promise(done => {
+    if (!choices[kind]?.includes(name)) throw new Error(`appearance: ${kind} ‚${name}‘ wird nicht angeboten`);
+    wanted[kind] = name;
+    const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `${path}${kind}/${name}.css` });
+    link.onload = () => {
+      if (wanted[kind] !== name) { link.remove(); return done(false); }   // inzwischen etwas anderes gewählt
+      links[kind]?.remove(); links[kind] = link; value[kind] = name;      // erst jetzt fällt der alte Stil weg
+      storage.setItem(`style.${kind}`, name); done(true);
+    };
+    link.onerror = () => { link.remove(); done(false); };                 // Datei fehlt: alles bleibt, wie es war
+    document.head.append(link);
+  });
+  return { select, get value() { return { ...value }; } };
+}
+```
+
+**Beim Start** muss der gewählte Stil gelten, bevor etwas zu sehen ist. In `index.html` steht dafür:
+
+```html
+<link rel="stylesheet" href="lib/base.css">
+<script>
+  // gewählten Stil laden, bevor etwas zu sehen ist; document.write hält das Zeichnen an, bis die kleinen Dateien da sind
+  for (const [kind, names] of [['form', ['round', 'soft']], ['color', ['apple', 'slate']]]) {
+    const saved = localStorage.getItem(`style.${kind}`), name = names.includes(saved) ? saved : names[0];
+    document.write(`<link rel="stylesheet" data-style="${kind}" data-name="${name}" href="lib/styles/${kind}/${name}.css">`);
+  }
+</script>
+```
+
+Erprobt mit absichtlich langsamem Laden: Wird der Stil erst nachträglich angehängt, blitzt in Chromium kurz der alte auf. Mit dieser Fassung ist in beiden Browsern vom ersten Bild an der richtige zu sehen.
+
+**Festlegungen:**
+- **Offline:** Alle angebotenen Stile liegen im Paket der App (14.3) und im Offline-Speicher.
+- **Das Gerät geht vor:** Dunkel, Textgröße und ‚Kontrast erhöhen‘ wirken in jedem Stil.
+- **Bedienung bleibt gleich:** Ein Stil ändert weder Größen noch Anordnung, Wörter oder Gesten.
+- **Vorschlag:** Die Wahl gilt je Gerät. Vorschau, HTML und PDF bleiben im neutralen Aussehen, weil andere sie lesen.
+
+### 9.5 Einen Stil prüfen [geplant]
+
+Ein neuer Stil darf den Testaufwand nicht vervielfachen. Weil er nur Werte enthält, reicht eine Prüfung je Stil, unabhängig von den Apps:
+
+| Prüfung | Wie | Dauer |
+|---|---|---|
+| Nur erlaubte Werte, keine Größen | ohne Browser | unter 1 Sekunde |
+| Kontrast: Text mindestens 4,5 : 1, Schaltflächen und Icons 3 : 1, mit ‚Kontrast erhöhen‘ je 1,5 mehr | ohne Browser, hell und dunkel | unter 1 Sekunde |
+| Größen gleich wie in der Vorgabe, kein Text abgeschnitten | Bean-Katalog, alle Beans, mit größter Schrift | Minuten |
+| Gefällt es? | Nutzer im Bean-Katalog | – |
+
+Die ersten zwei Prüfungen sind erprobt: ‚Schiefer‘ ist grün, vier absichtlich eingebaute Fehler werden rot (verbotene Größe und zu schwacher Kontrast hell, dunkel und mit ‚Kontrast erhöhen‘). Apps werden nur in der Vorgabe geprüft.
+
+### 9.6 Geräte
+
+Aus derselben Beschreibung entsteht für jede Breite die passende Anordnung:
+
+| Gerät | Anordnung | Stand |
+|---|---|---|
+| iPhone | eine Seite nach der anderen, Fenster von unten | **[heute]** |
+| iPad | Liste und Inhalt nebeneinander | **[heute]** |
+| Desktop mit Maus und Tastatur | wie iPad, dazu Tastenkürzel, Zeigerwirkung und dichtere Tabellen, wo eine App sie braucht | **[geplant]**, mit der Kommerzanwendung |
+
+### 9.7 Vom Wunsch zur neuen Oberfläche
+
+```mermaid
+flowchart TB
+  A(["Wunsch"]) --> B{{"Gibt es ein<br/>Muster oder<br/>eine Bean?"}}
+  B -- ja --> C["einstellen"]
+  B -- nein --> D["Bild als Muster<br/>für den Nutzer"]
+  D --> E["Bean bauen, im<br/>Katalog ausprobieren"]
+  C --> F["automatisch<br/>prüfen"]
+  E --> F
+  F --> G["Usertest nur für<br/>das sichtbar Neue"]
+```
+
+Neue Oberflächen beginnen immer mit einem Bild, nicht mit Code. Was der Nutzer einmal abgenommen hat, wird nicht noch einmal von Hand getestet.
+
+## 10. Schicht 4: die Anschlüsse [geplant]
 
 Ein Anschluss ist ein kleiner Vertrag: Er sagt, was das Gerät leisten muss, nicht wie. Dahinter steckt je Umgebung eine eigene Fassung.
 
@@ -647,9 +836,9 @@ async function checkStorage(port) {
 - **Verträge sind immer asynchron** (Promise), auch wenn der Browser es nicht bräuchte. Native Speicher und Server antworten später. Ein synchroner Vertrag müsste dann überall geändert werden.
 - **Eine Prüfung für alle Fassungen.** Wer einen Anschluss neu schreibt, muss nur dieselbe Prüfung bestehen.
 
-## 10. Daten
+## 11. Daten
 
-### 10.1 Aufbau
+### 11.1 Aufbau
 
 ```mermaid
 erDiagram
@@ -679,7 +868,7 @@ erDiagram
 
 Zeitpunkt je Feld, Merkliste der Löschungen und ‚Zuletzt gelöscht‘ gibt es **[heute]**. Neu ist die Nummer `format`.
 
-### 10.2 Das Datenformat ändern
+### 11.2 Das Datenformat ändern
 
 ```mermaid
 flowchart TD
@@ -694,14 +883,14 @@ flowchart TD
 - Jede Anhebung ist eine Fachregel mit Prüffällen aus erfundenen Beständen im alten Format.
 - Unbekannte Felder werden nie gelöscht. So verliert ein älteres Gerät nichts, was ein neueres eingetragen hat.
 
-### 10.3 Abgleich und Datenschutz
+### 11.3 Abgleich und Datenschutz
 
 - **Abgleich [heute]:** Zwei Geräte gleichen sich über eine Backup-Datei ab, je Feld gilt das Neuere. Das Rechnen kommt in den Ablauf und läuft ohne Browser, der Bericht wird eine Bean.
 - **Datenschutz:** Daten liegen nur auf dem Gerät. In Repos, Prüfungen und Dokumenten stehen nur erfundene Beispiele.
 
-## 11. Andocken: neue Beans und Anschlüsse
+## 12. Andocken: neue Beans und Anschlüsse
 
-### 11.1 Ablauf
+### 12.1 Ablauf
 
 ```mermaid
 flowchart TD
@@ -720,9 +909,9 @@ flowchart TD
 
 Entwürfe im Bean-Katalog gibt es **[heute]** schon (`katalog/entwurf/`).
 
-### 11.2 Checkliste für eine neue Bean
+### 12.2 Checkliste für eine neue Bean
 
-1. Name nach Apple-Vorbild, englisch. Gibt es ihn schon, muss die Aufgabe dieselbe sein (11.3).
+1. Name nach Apple-Vorbild, englisch. Gibt es ihn schon, muss die Aufgabe dieselbe sein (12.3).
 2. Steckbrief vollständig, jede Einstellung mit Vorgabe.
 3. `requires` stimmt mit dem Code überein und ergibt keinen Ring.
 4. Gerät nur über Anschlüsse.
@@ -731,11 +920,13 @@ Entwürfe im Bean-Katalog gibt es **[heute]** schon (`katalog/entwurf/`).
 7. Prüf-Griff mit fachlichen Schritten.
 8. Prüfungen in Chromium und WebKit grün, jede mit einer Gegenprobe rot.
 9. `disconnect` räumt alles ab.
-10. Vorführung im Katalog, Eintrag im CHANGELOG mit der Zeile ‚AD-Bean‘, Änderungslog erneuert (12.3).
+10. Vorführung im Katalog, Eintrag im CHANGELOG mit der Zeile ‚AD-Bean‘, Änderungslog erneuert (13.3).
 
-### 11.3 Gleicher Name: ersetzen oder erweitern
+### 12.3 Gleicher Name: ersetzen oder erweitern
 
 Eine Bean kann und soll den Namen einer vorhandenen tragen, wenn sie **dieselbe Aufgabe** hat. Der Name sagt, was eine Bean tut. Woher sie kommt, sagt die Herkunft.
+
+**Die vorhandenen Beans behalten beim Umbau alle ihre Namen.** `decimal` bleibt `decimal`, auch wenn das Innere neu gebaut wird. Neue Namen bekommen nur Teile, die heute noch keine Bean sind (19.2), und Beans mit einer neuen Aufgabe. Kommt zu einer Aufgabe etwas dazu, wächst die vorhandene Bean, zum Beispiel `appearance` um die Stile (9.4).
 
 ```mermaid
 flowchart LR
@@ -771,7 +962,7 @@ AD.define('decimal', {
 
 Brauchen zwei Apps dieselbe Besonderheit, wird sie eine Einstellung der Bean in AppDesign (G-9).
 
-### 11.4 Eine Bean ändern oder ablösen
+### 12.4 Eine Bean ändern oder ablösen
 
 | Änderung | Folge |
 |---|---|
@@ -780,7 +971,7 @@ Brauchen zwei Apps dieselbe Besonderheit, wird sie eine Einstellung der Bean in 
 | Einstellung entfällt oder bedeutet etwas anderes | erst als veraltet melden, entfernen frühestens mit der nächsten Hauptversion |
 | Bean wird abgelöst | neue Bean daneben, alte im Steckbrief mit ‚ersetzt durch …‘ |
 
-## 12. Der Bean-Katalog: die zentrale Drehscheibe
+## 13. Der Bean-Katalog: die zentrale Drehscheibe
 
 Der Bean-Katalog ist der eine Ort für alles rund um Beans. Wer etwas über eine Bean wissen, sie ausprobieren oder eine Änderung testen will, beginnt hier.
 
@@ -794,7 +985,7 @@ flowchart TB
   K --> L["Nachverfolgen<br/>Änderungslog und<br/>Zentralkern-Architektur"]
 ```
 
-### 12.1 Was der Katalog zeigt
+### 13.1 Was der Katalog zeigt
 
 | Teil | Inhalt | Stand |
 |---|---|---|
@@ -803,10 +994,11 @@ flowchart TB
 | Schnittstelle, Regeln, Verlauf | je Bean | **[heute]** |
 | Einstellungen live ändern | Regler und Schalter je Einstellung, das Ergebnis sofort sichtbar | **[geplant]** |
 | Alt und neu nebeneinander | Entwurf und heutige Bean gleichen Namens zum Vergleichen | **[geplant]** |
+| Stil umschalten | jede Bean in jeder Form und jeder Farbkombination | **[geplant]** |
 | Abhängigkeiten | was sie braucht, wer sie braucht, welche Apps sie laden | **[geplant]** |
 | Letztes Prüfergebnis | grün oder rot, wann, in welchem Browser | **[geplant]** |
 
-### 12.2 Eine Änderung testen
+### 13.2 Eine Änderung testen
 
 ```mermaid
 flowchart LR
@@ -820,7 +1012,7 @@ flowchart LR
 
 So bleibt die heutige Bean unberührt, bis die neue überzeugt.
 
-### 12.3 Immer aktuell [heute]
+### 13.3 Immer aktuell [heute]
 
 Der Katalog wird **mit jeder Änderung an einer Bean in derselben Version** nachgezogen. Das sichern Werkzeuge, nicht das Gedächtnis:
 
@@ -837,9 +1029,9 @@ flowchart LR
 - **Prüfung:** Ist eine Bean geändert, aber im CHANGELOG nicht genannt, wird die Prüfung rot. Ebenso, wenn das Änderungslog veraltet ist.
 - **Schnittstelle:** Eigenschaften, Methoden, Ereignisse und Regeln im Katalog werden mit der Bean-Liste verglichen.
 
-## 13. Zusammenbau und Versionen
+## 14. Zusammenbau und Versionen
 
-### 13.1 Ordner von AppDesign [geplant]
+### 14.1 Ordner von AppDesign [geplant]
 
 ```
 AppDesign/
@@ -849,13 +1041,14 @@ AppDesign/
     flow/                 Ablauf und Container
     beans/<name>/         je Bean ein Ordner
     ports/<name>/         je Anschluss ein Ordner
+    styles/               Stile: form/ und color/, je Stil eine kleine Datei
   fassung/X.Y.Z/          unveränderliche Versionen, mit denselben Ordnern
   katalog/                Bean-Katalog, lädt immer alle Beans und Entwürfe
   vorlage/                Startpunkt für neue Apps und Prüf-App
   werkzeug/               Paket bauen, Prüfauswahl, Änderungslog, Veröffentlichen
 ```
 
-### 13.2 Vom Ordner zur App
+### 14.2 Vom Ordner zur App
 
 ```mermaid
 flowchart TB
@@ -863,11 +1056,11 @@ flowchart TB
   F["Feste Fassung X.Y.Z<br/>mit allen Beans"] --> W
   W -- nein --> X["Abbruch mit Meldung"]
   W -- ja --> N["Genannte Beans und alles,<br/>was sie brauchen"]
-  N --> P["Paket der App:<br/>lib/appdesign.js und lib/appdesign.css"]
+  N --> P["Paket der App: lib/appdesign.js,<br/>lib/base.css und lib/styles/"]
   P --> A["App lädt nur ihr Paket"]
 ```
 
-### 13.3 Eine App lädt nur, was sie braucht
+### 14.3 Eine App lädt nur, was sie braucht
 
 Jede App bekommt ihr eigenes **Paket**. Darin stehen Grundlage, Ablauf, die genannten Beans und alles, was diese brauchen. Das Prinzip ist erprobt:
 
@@ -902,9 +1095,9 @@ function neededBeans(cards, uses) {
 - **Unabhängig:** Das Paket liegt im Repo der App. Sie läuft offline und braucht zur Laufzeit nichts von AppDesign, ähnlich dem ausführbaren JAR von Spring Boot.
 - **Feste Fassung bleibt:** Eine App hebt ihre Fassung, wann sie will. Dann baut das Werkzeug ihr Paket neu.
 
-**Übergang:** Das Reiselogbuch lädt `ui.js` und `design.css` weiter ganz, bis es umgestellt ist (18.1). Beide Wege funktionieren nebeneinander.
+**Übergang:** Das Reiselogbuch lädt `ui.js` und `design.css` weiter ganz, bis es umgestellt ist (19.1). Beide Wege funktionieren nebeneinander.
 
-### 13.4 Versionsnummern
+### 14.4 Versionsnummern
 
 `Haupt.Neben.Korrektur`, für AppDesign und jede App getrennt:
 
@@ -914,7 +1107,7 @@ function neededBeans(cards, uses) {
 | Neben | etwas Neues, alles Alte geht weiter | läuft unverändert |
 | Haupt | etwas Altes fällt weg | muss angepasst werden, neuer Ordner `v6/` |
 
-### 13.5 Zwei getrennte Wege [geplant]
+### 14.5 Zwei getrennte Wege [geplant]
 
 Beschlossen am 24.12.2026: AppDesign wird wie eine Java-Bibliothek getrennt von den Apps geprüft und veröffentlicht.
 
@@ -931,9 +1124,9 @@ flowchart TB
   AD -. "neue Fassung, übernommen,<br/>wann es der App passt" .-> AP
 ```
 
-## 14. Prüfen
+## 15. Prüfen
 
-### 14.1 Wer prüft was
+### 15.1 Wer prüft was
 
 | Ebene | Prüft | Wo | Dauer | Läuft |
 |---|---|---|---|---|
@@ -948,11 +1141,11 @@ Je weiter unten in der Tabelle, desto langsamer und desto weniger Prüfungen. Je
 
 **Beispiel Betrag im Reiselogbuch:** Ebene 3 prüft einmal Tausenderpunkt, Komma, Cursor, Einfügen und Löschen. Ebene 5 prüft nur: Das Feld zeigt €, der Betrag wird gespeichert und steht in der Statistik.
 
-### 14.2 Welche Prüfungen laufen [geplant]
+### 15.2 Welche Prüfungen laufen [geplant]
 
 Alles läuft, wenn einer dieser Fälle zutrifft:
 
-1. Grundlage, Ablauf oder gemeinsames Aussehen sind geändert.
+1. Grundlage, Ablauf oder Basis des Aussehens sind geändert.
 2. Es gibt einen neuen Prüf-Browser.
 3. Seit fünf Versionen gab es keinen vollen Lauf.
 4. Eine Änderung lässt sich keiner Bean zuordnen.
@@ -986,9 +1179,11 @@ function selectTests(cards, changed, { sharedChanged = false, browserChanged = f
 }
 ```
 
+Ein neuer oder geänderter **Stil** löst keinen vollen Lauf aus, sondern nur die Prüfungen aus 9.5.
+
 Auch über Umwege abhängige Beans laufen mit. So macht es Spring Modulith, im Quellcode nachgelesen.
 
-### 14.3 Prüf-Griff
+### 15.3 Prüf-Griff
 
 Prüfungen benutzen das Innere einer Bean nicht. Jede Bean liefert einen Griff mit Schritten in der Sprache des Nutzers:
 
@@ -1006,7 +1201,7 @@ export const decimalHandle = (page, id) => {
 
 **Warum:** Am 24.12.2026 waren drei Läufe nur deshalb rot, weil eine Prüfung eine innere Variable las, die es nach einem Umbau nicht mehr gab. Die App war in Ordnung.
 
-### 14.4 Fachregeln ohne Browser
+### 15.4 Fachregeln ohne Browser
 
 ```js
 // Fachregeln prüfen: in einer leeren Umgebung ohne document, window und localStorage
@@ -1023,7 +1218,7 @@ console.log(red ? `${red} rot` : 'Fachregeln: alles in Ordnung'); process.exitCo
 
 Erprobt: Der Lauf dauert 0,04 Sekunden. Ein absichtlich eingebauter Rechenfehler wird rot, ein Zugriff auf `document` bricht sofort ab.
 
-### 14.5 Regeln für verlässliche Prüfungen
+### 15.5 Regeln für verlässliche Prüfungen
 
 1. **Gegenprobe:** Eine Prüfung zählt erst, wenn sie bei eingebautem Fehler rot wird.
 2. **Auf Zustände warten,** nicht auf Zeiten.
@@ -1031,15 +1226,15 @@ Erprobt: Der Lauf dauert 0,04 Sekunden. Ein absichtlich eingebauter Rechenfehler
 4. **Jeder gefundene Fehler** bekommt eine Prüfung auf der höchsten möglichen Zeile von 14.1.
 5. **Keine Prüfung wird gelockert,** um grün zu werden.
 
-### 14.6 Fertig heißt
+### 15.6 Fertig heißt
 
 - Steckbrief, Code, Aussehen, Griff, Prüfungen und Katalogseite passen zusammen.
-- Die nach 14.2 ausgewählten Prüfungen sind in Chromium und WebKit grün.
+- Die nach 15.2 ausgewählten Prüfungen sind in Chromium und WebKit grün.
 - Der Bericht nennt ausgelassene Prüfungen und Wackler.
 - CHANGELOG, Änderungslog im Katalog und, wenn nötig, dieses Dokument sind nachgezogen.
 - Der Nutzer hat die Veröffentlichung freigegeben.
 
-## 15. Der Weg zu nativen Apps
+## 16. Der Weg zu nativen Apps
 
 Vorerst kein Thema, aber von Anfang an berücksichtigt (Nutzer, 24.12.2026).
 
@@ -1057,6 +1252,7 @@ flowchart LR
 | Daten auf den Geräten | bleiben lesbar | bleiben lesbar, Format ist beschrieben |
 | Ablauf | bleibt | neu |
 | Beans | bleiben | neu, Namen und Verhalten nach Apple erleichtern das |
+| Stile | bleiben | Werte übernehmbar |
 | Anschlüsse | native Fassung je Anschluss | neu |
 
 **Fünf Regeln, die den Weg offen halten:**
@@ -1066,9 +1262,9 @@ flowchart LR
 4. Beans und Eigenschaften heißen wie bei Apple.
 5. Prüffälle der Fachregeln stehen als Daten da.
 
-## 16. Apps, die mehr brauchen
+## 17. Apps, die mehr brauchen
 
-### 16.1 Kommerzanwendung mit Datenbank
+### 17.1 Kommerzanwendung mit Datenbank
 
 ```mermaid
 flowchart LR
@@ -1086,15 +1282,15 @@ flowchart LR
 - **Prüfregeln für Daten** gelten verbindlich auf dem Server. Die App prüft zusätzlich, damit der Nutzer sofort eine Meldung sieht.
 - **Alternative [offen]:** Vaadin, ganz in Java, aber ohne unser Aussehen und nicht offline.
 
-### 16.2 Desktop-Agent
+### 17.2 Desktop-Agent
 
 Eine Web-App in Safari hat keinen freien Zugriff auf Dateien des Mac. Der Agent braucht deshalb eine Hülle auf dem Mac, die den Anschluss `files` weiter fasst: Ordner lesen, verschieben, beobachten. Vor jeder Änderung an Dateien fragt er nach, und Löschen heißt immer Papierkorb.
 
-### 16.3 Reihenfolge
+### 17.3 Reihenfolge
 
 Beide Apps kommen nach der Packliste. Ihre Beans und Anschlüsse entstehen erst, wenn sie gebaut werden (G-9).
 
-## 17. Querschnitt
+## 18. Querschnitt
 
 | Thema | Festlegung | Zuständig |
 |---|---|---|
@@ -1106,9 +1302,9 @@ Beide Apps kommen nach der Packliste. Ihre Beans und Anschlüsse entstehen erst,
 | **Offline** | jede App ohne Server läuft vollständig ohne Netz | Anschluss `update` |
 | **Fremde Bibliotheken** | im ausgelieferten Code keine; für Prüfungen nur mit fester Version | AppDesign |
 
-## 18. Umsetzung in AppDesign
+## 19. Umsetzung in AppDesign
 
-### 18.1 Schritte
+### 19.1 Schritte
 
 ```mermaid
 flowchart TB
@@ -1123,7 +1319,7 @@ flowchart TB
   end
   subgraph G3["Beweisen und umstellen"]
     direction LR
-    S7["7 Packliste"] --> S8["8 Prüfauswahl, getrennt<br/>veröffentlichen"] --> S9["9 Rest und<br/>Reiselogbuch"]
+    S7["7 Stile"] --> S8["8 Packliste"] --> S9["9 Prüfauswahl, getrennt<br/>veröffentlichen"] --> S10["10 Rest und<br/>Reiselogbuch"]
   end
   G1 --> G2 --> G3
 ```
@@ -1136,17 +1332,18 @@ flowchart TB
 | **4. Ring auflösen** | die vier Lösungen aus 8.7 | kein Ring unter den Beans, Gesten am Gerät geprüft | keine sichtbare |
 | **5. Anschlüsse** | Gerätezugriffe nach `ports/` | keine Bean spricht direkt mit dem Gerät | keine sichtbare |
 | **6. Ablauf und Paket** | `application` um Beschreibung und `uses` erweitern, Container mit gleichen Namen, Paket je App, Bean für Fenster aus Feldern, Vorlage umstellen | Vorlage kommt ohne eigene Verdrahtung aus und lädt nur ihre Beans | alter Weg geht weiter |
-| **7. Packliste** | zweite App auf der neuen Grundlage | Nutzer hat sie am Gerät abgenommen, was klemmte, ist im Framework gelöst | neue App |
-| **8. Prüfauswahl** | Werkzeug wählt nach 14.2, AppDesign prüft sich an der Vorlage, Wege aus 13.5 | eine AppDesign-Version ist ohne das Reiselogbuch geprüft und veröffentlicht | Prüfläufe kürzer |
-| **9. Rest** | übrige Kernteile zu Beans, Katalog ausbauen (12.1), Reiselogbuch Teil für Teil | Kern leer, Reiselogbuch ohne Verdrahtung und mit eigenem Paket | schrittweise |
+| **7. Stile** | Rundungen, Schriftart und übrige feste Farben werden Variablen, Bean `appearance` lädt Form und Farben nach, zwei Formen und zwei Farbkombinationen | die Vorgabe sieht aus wie vorher, jeder Stil besteht 9.5, Nutzer hat ihn im Katalog abgenommen | auf Wunsch wählbar |
+| **8. Packliste** | zweite App auf der neuen Grundlage | Nutzer hat sie am Gerät abgenommen, was klemmte, ist im Framework gelöst | neue App |
+| **9. Prüfauswahl** | Werkzeug wählt nach 15.2, AppDesign prüft sich an der Vorlage, Wege aus 14.5 | eine AppDesign-Version ist ohne das Reiselogbuch geprüft und veröffentlicht | Prüfläufe kürzer |
+| **10. Rest** | übrige Kernteile zu Beans, Katalog ausbauen (13.1), Reiselogbuch Teil für Teil | Kern leer, Reiselogbuch ohne Verdrahtung und mit eigenem Paket | schrittweise |
 
-**Warum diese Reihenfolge:** Schritt 1 und 2 ändern nichts Ausgeliefertes und machen alles Weitere sicher. Der Ring kommt früh, weil er die Prüfauswahl sonst wirkungslos macht. Die Packliste kommt vor der Umstellung des Reiselogbuchs, damit das Framework an einer zweiten App lernt (G-9).
+**Warum diese Reihenfolge:** Schritt 1 und 2 ändern nichts Ausgeliefertes und machen alles Weitere sicher. Der Ring kommt früh, weil er die Prüfauswahl sonst wirkungslos macht. Die Packliste kommt vor der Umstellung des Reiselogbuchs, damit das Framework an einer zweiten App lernt (G-9). Die Stile kommen vor der Packliste, damit die erste neue App sie gleich mitbringt.
 
 **Warum erst nach 3.83.0:** Solange die vorbereiteten Versionen noch zusammengeführt werden, würde das Zerlegen von `ui.js` jede Übernahme zum Konflikt machen.
 
 **Zurück jederzeit möglich:** Jeder Schritt ist eine eigene Version. Apps bleiben auf ihrer festen Fassung, bis sie gehoben werden.
 
-### 18.2 Wohin die Teile von heute gehen
+### 19.2 Wohin die Teile von heute gehen
 
 Die 34 Beans aus `ui.js` bekommen je einen Ordner in `beans/`, `serviceworker` kommt dazu. Für die übrigen Teile von `ui.js` gilt dieser Vorschlag:
 
@@ -1165,19 +1362,19 @@ Die 34 Beans aus `ui.js` bekommen je einen Ordner in `beans/`, `serviceworker` k
 | Messmodus | 122 | Bean `measure`, nur für die Fehlersuche |
 | Namensraum `AD` | 101 | entsteht beim Zusammenbau |
 
-### 18.3 Was sich an Regeln ändert
+### 19.3 Was sich an Regeln ändert
 
-Betroffen sind Designrichtlinie 14 und 15, R-1.13 (Name einer Bean heute ‚nie wiederverwendet‘), R-1.14, R-10.3 (Paket statt gemeinsamer Datei) und Zusammenarbeit 0 Nr. 2. Jeder Wortlaut wird dem Nutzer vorher vorgelegt.
+Betroffen sind Designrichtlinie 14 und 15, R-1.13 (Name einer Bean heute ‚fest und nie wiederverwendet‘), Abschnitte 2 bis 4 (Farben, Schrift, Schaltflächen: Vorgabe-Stil statt einziges Aussehen), R-1.14, R-10.3 (Paket statt gemeinsamer Datei) und Zusammenarbeit 0 Nr. 2. Jeder Wortlaut wird dem Nutzer vorher vorgelegt.
 
-## 19. Arbeiten mit der Zentralkern-Architektur
+## 20. Arbeiten mit der Zentralkern-Architektur
 
-### 19.1 In jedem Chat
+### 20.1 In jedem Chat
 
 1. **Vor der Arbeit** am Framework oder an einer neuen App: Kapitel 1 lesen und das Kapitel zur Aufgabe (Tabelle in 0).
 2. **Während der Arbeit** gilt dieses Dokument. Passt es nicht zur Wirklichkeit, wird das gemeldet, nicht umgangen.
 3. **Nach der Arbeit** neue Erkenntnisse nachtragen: Kapitel, Entscheidungen (20), Änderungsverlauf, PDF.
 
-### 19.2 Änderungen
+### 20.2 Änderungen
 
 ```mermaid
 flowchart TD
@@ -1185,7 +1382,7 @@ flowchart TD
   A -- nein --> N["Nachtragen"]
   A -- ja --> F["Vorschlag mit Möglichkeiten an den Nutzer"]
   F -- "freigegeben" --> N
-  F -- "abgelehnt" --> V["Als verworfen in Kapitel 20<br/>mit Grund festhalten"]
+  F -- "abgelehnt" --> V["Als verworfen in Kapitel 21<br/>mit Grund festhalten"]
   N --> W(["Version, Änderungsverlauf und PDF erneuern"])
   V --> W
 ```
@@ -1198,7 +1395,7 @@ flowchart TD
 
 **PDF erzeugen:** `node werkzeug/architektur.mjs --module <Ordner>` baut `katalog/zentralkern-architektur.pdf` aus dieser Datei, die Diagramme sind darin als Mermaid-Text enthalten. `node werkzeug/architektur.mjs --check` meldet, wenn das PDF nicht mehr zum Text passt.
 
-### 19.3 Vorschlag für die Zusammenarbeit (noch nicht eingesetzt)
+### 20.3 Vorschlag für die Zusammenarbeit (noch nicht eingesetzt)
 
 Für `README - Zusammenarbeit allgemein.md`, Abschnitt 0:
 
@@ -1210,61 +1407,66 @@ Für `CLAUDE.md` von AppDesign und der Apps, Abschnitt ‚Zuerst lesen‘:
 
 > 4. `README - Zentralkern-Architektur.md` (AppDesign) – Kapitel 1 und das Kapitel zur Aufgabe, wenn am Framework oder an einer neuen App gearbeitet wird
 
-## 20. Entscheidungen
+## 21. Entscheidungen
 
-### 20.1 Getroffen
+### 21.1 Getroffen
 
 | Nr. | Entscheidung | Wann und wo | Warum |
 |---|---|---|---|
 | **Nucleus/E-1** | AppDesign wird getrennt von den Apps geprüft und veröffentlicht, wie eine Java-Bibliothek | Nutzer 24.12.2026, Sitzung AppDesign 0063 | größter Hebel gegen den Testaufwand |
 | **Nucleus/E-2** | Native App vorerst nicht, aber im Aufbau berücksichtigen | Nutzer 24.12.2026, Sitzung AppDesign 0063 | Weg offen halten ohne Aufwand heute |
 | **Nucleus/E-3** | Nachbau bewährter Muster, kein fremdes Framework im ausgelieferten Code | APD-149, Recherche 26.11.2026 | keine gefundene Lösung deckt Befehle und Fensterstapel nach Apple-Vorbild zusammen ab |
-| **Nucleus/E-11** | Eine Bean darf den Namen einer vorhandenen tragen; die nächste gilt | Nutzer 24.12.2026, Sitzung AppDesign 0063 | anpassen, ohne etwas umzubauen |
+| **Nucleus/E-11** | Vorhandene Beans behalten ihre Namen. Eine Bean darf den Namen einer vorhandenen tragen; die nächste gilt | Nutzer 24.12.2026, Sitzung AppDesign 0063 | anpassen, ohne etwas umzubauen |
 | **Nucleus/E-12** | Eine App lädt nur die Beans, die sie wirklich braucht | Nutzer 24.12.2026, Sitzung AppDesign 0063 | schlanke Apps |
 | **Nucleus/E-13** | Der Bean-Katalog ist die zentrale Drehscheibe, wird mit jeder Beanänderung erneuert und verlinkt das Änderungslog | Nutzer 24.12.2026, Sitzung AppDesign 0063 | ein Ort, immer der wahre Stand |
+| **Nucleus/E-15** | Das Aussehen ist austauschbar: eine Basis-CSS für alle, dazu kleine Dateien für Form und Farben, die die App nachlädt; der Benutzer wählt. Rundungen stehen im Stil, nicht fest im Code | Nutzer 24.12.2026, Sitzung AppDesign 0063 | mehrere Stile ohne Änderung an Beans |
 
-### 20.2 Vorgeschlagen, wartet auf Freigabe
+### 21.2 Vorgeschlagen, wartet auf Freigabe
 
 | Nr. | Vorschlag | Kapitel |
 |---|---|---|
 | **Nucleus/E-4** | vier Schichten, Benutzung nur nach unten | 5 |
-| **Nucleus/E-5** | gemeinsamer Kern in JavaScript; Java nur auf einem Server | 15, 16 |
+| **Nucleus/E-5** | gemeinsamer Kern in JavaScript; Java nur auf einem Server | 16, 17 |
 | **Nucleus/E-7** | Steckbrief als einzige Quelle der Schnittstelle | 8.3 |
-| **Nucleus/E-8** | Prüfauswahl mit allen abhängigen Beans, voller Lauf spätestens nach fünf Versionen | 14.2 |
-| **Nucleus/E-9** | Anschlüsse immer asynchron | 9 |
-| **Nucleus/E-10** | Packliste als zweite App, vor der Umstellung des Reiselogbuchs | 18 |
-| **Nucleus/E-14** | Paket je App liegt im Repo der App, gebaut aus einer festen Fassung (Umsetzung von Nucleus/E-12) | 13.3 |
+| **Nucleus/E-8** | Prüfauswahl mit allen abhängigen Beans, voller Lauf spätestens nach fünf Versionen | 15.2 |
+| **Nucleus/E-9** | Anschlüsse immer asynchron | 10 |
+| **Nucleus/E-10** | Packliste als zweite App, vor der Umstellung des Reiselogbuchs | 19 |
+| **Nucleus/E-16** | Usability gehört dem Framework: Zuständigkeiten (9.1) und Seitenmuster (9.2) | 9 |
+| **Nucleus/E-17** | Der Stil gilt je Gerät, Vorschau, HTML und PDF bleiben neutral | 9.4 |
+| **Nucleus/E-14** | Paket je App liegt im Repo der App, gebaut aus einer festen Fassung (Umsetzung von Nucleus/E-12) | 14.3 |
 
 Nucleus/E-6 (ein gemeinsames `ui.js` für alle Apps) ist verworfen und durch Nucleus/E-12 ersetzt.
 
-### 20.3 Offen
+### 21.3 Offen
 
 | Frage | Wann entschieden |
 |---|---|
 | Web Components für Beans? | nach Schritt 3 |
-| Name und Schnitt der neuen Kern-Beans (18.2) | je Schritt mit Muster |
+| Name und Schnitt der neuen Kern-Beans (19.2) | je Schritt mit Muster |
 | Oberfläche der Kommerzanwendung: AppDesign oder Vaadin | vor ihrem Beginn |
 | Technik des Desktop-Agenten | vor seinem Beginn |
 
-## 21. Risiken
+## 22. Risiken
 
 | Risiko | Wahrscheinlich | Folge | Gegenmittel |
 |---|---|---|---|
 | Framework passt nur zum Reiselogbuch | mittel | nächste App wird teuer | zweite App früh, G-9 |
 | Umbau der Gesten bricht Bedienung am Gerät | mittel | störend im Alltag | eigener Schritt, Messung am iPad, Usertest |
+| Zu viele Stile | gering | jede sichtbare Änderung muss in allen gefallen | mit zwei Formen und zwei Farbkombinationen beginnen, nur Werte, eine Prüfung je Stil |
 | Prüfauswahl lässt etwas aus | gering | Fehler kommt beim Nutzer an | im Zweifel voll, spätestens jede fünfte Version, Bericht nennt Ausgelassenes |
 | Zu viele Einstellungen | mittel | Beans werden schwer verständlich | neue Einstellung erst, wenn zwei Apps sie brauchen |
 | Ablauf verbirgt zu viel | mittel | Fehlersuche dauert länger | Beschreibung beim Start prüfen, Klartext |
-| Umbau zieht sich hin | mittel | zwei Wege nebeneinander | jeder Schritt für sich nützlich, Stand in Kapitel 18 |
-| Dieses Dokument veraltet | mittel | Chats arbeiten nach falschen Annahmen | 19.1, Prüfung des PDF |
+| Umbau zieht sich hin | mittel | zwei Wege nebeneinander | jeder Schritt für sich nützlich, Stand in Kapitel 19 |
+| Dieses Dokument veraltet | mittel | Chats arbeiten nach falschen Annahmen | 20.1, Prüfung des PDF |
 
-## 22. Glossar
+## 23. Glossar
 
 | Begriff | Bedeutung |
 |---|---|
 | **Ablauf** | Schicht 2, verbindet alles; bei Spring der Anwendungskontext |
 | **AD-Bean** | fertiger Baustein der Oberfläche oder ein Dienst mit fester Schnittstelle |
 | **Anschluss** | Vertrag mit dem Gerät, in Java ein Interface mit mehreren Implementierungen |
+| **Basis** | CSS mit Größen, Anordnung und Bedienungshilfen, gilt in jedem Stil |
 | **Beschreibung** | `app.js`, sagt, was die App ist |
 | **Container** | Teil des Ablaufs, der Beans und Anschlüsse verbindet |
 | **Fachregel** | reine Funktion mit Wissen der App |
@@ -1277,10 +1479,12 @@ Nucleus/E-6 (ein gemeinsames `ui.js` für alle Apps) ist verworfen und durch Nuc
 | **Paket** | die Beans einer App in einer Datei, gebaut aus einer Fassung; bei Java das ausführbare JAR |
 | **Prüf-Griff** | fachliche Schritte einer Bean für Prüfungen |
 | **Ring** | Beans benutzen sich im Kreis |
+| **Seitenmuster** | fertige Seite aus Beans, z. B. Liste oder Erfassen |
 | **Steckbrief** | `bean.json`, sagt, was eine Bean ist und braucht |
+| **Stil** | austauschbares Aussehen aus Form und Farben, enthält nur Werte; in Java Swing das Look and Feel |
 | **Vorlage** | kleine Beispiel-App, Startpunkt und Prüf-App |
 
-## 23. Quellen
+## 24. Quellen
 
 | Quelle | Wofür |
 |---|---|
@@ -1289,6 +1493,7 @@ Nucleus/E-6 (ein gemeinsames `ui.js` für alle Apps) ist verworfen und durch Nuc
 | Spring Framework Documentation 6.0 (16.11.2022), S. 2–3, 27, 203, 477, 725 | G-4, G-6, G-7, Ereignisse |
 | Spring Modulith 2.1.1, Quellcode von `spring-modulith-junit` | Prüfauswahl |
 | Book of Vaadin 14 (10.09.2019), S. 19–27, 95–118, 286–294, 313–349, 630–655 | Komponenten, Formulare, Prüf-Griff |
+| Messung an `design.css` 5.26.0 und Probe am Reiselogbuch 3.83.0 (24.12.2026, Sitzung AppDesign 0063) | Stile (9.3 bis 9.5) |
 | `arbeit/APD-149 0063 Java-Vorbilder und Ziele.md` | Ziele des Nutzers, Grundsätze mit Fundstellen |
 | `arbeit/APD-149 0063 Konzept Nucleus.md`, `arbeit/APD-147 0063 Konzept Bean einmal prüfen.md` | Zählungen und Messungen |
 
@@ -1340,5 +1545,6 @@ Stand AppDesign 5.26.0. ‚Betroffen‘: So viele andere Beans hängen von ihr a
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.3.0 | 24.12.2026 | Rückmeldung des Nutzers (24.12.2026, Sitzung AppDesign 0063): neues Kapitel 9 ‚Oberfläche und Usability‘ mit Zuständigkeiten, Seitenmustern und austauschbaren Stilen aus Basis, Form und Farben (Nucleus/E-15); Grundsätze G-14 und G-15; Schritt 7 ‚Stile‘; klargestellt, dass vorhandene Beans ihre Namen behalten (12.3). Kapitel ab 9 sind um eins verschoben |
 | 0.2.0 | 24.12.2026 | Rückmeldung des Nutzers (24.12.2026, Sitzung AppDesign 0063): neuer Name ‚Zentralkern-Architektur (Nucleus-Modell)‘, vorher ‚Bauplan‘; gleiche Namen für Beans erlaubt (11.3); eine App lädt nur ihre Beans (13.3), das ersetzt Nucleus/E-6; neues Kapitel 12 zum Bean-Katalog als Drehscheibe, Änderungslog gebaut (12.3). Kapitel ab 12 sind um eins verschoben |
 | 0.1.0 | 24.12.2026 | Erste Fassung zur Freigabe (Nutzer 24.12.2026, Sitzung AppDesign 0063): Ziele, vier Schichten, Andocken, Prüfen, Umsetzung in neun Schritten. Ersetzt `arbeit/APD-149 0063 Gesamtkonzept Framework.md` |

@@ -1,4 +1,4 @@
-// AppDesign · werkzeug/architektur.mjs – baut katalog/zentralkern-architektur.pdf aus ‚README - Zentralkern-Architektur.md‘ (dort 19.2): Titelseite, Inhaltsverzeichnis, Diagramme (Mermaid), Lesezeichen.
+// AppDesign · werkzeug/architektur.mjs – baut katalog/zentralkern-architektur.pdf aus ‚README - Zentralkern-Architektur.md‘ (dort 20.2): Titelseite, Inhaltsverzeichnis, Diagramme (Mermaid), Lesezeichen.
 //   node werkzeug/architektur.mjs --module <Ordner>   PDF und katalog/zentralkern-architektur.sha256 schreiben
 //   node werkzeug/architektur.mjs --check             Rückgabewert 1, wenn der Text seit dem letzten PDF geändert ist oder Version und Änderungsverlauf nicht zusammenpassen
 // <Ordner>: außerhalb der Repos, darin npm install marked@18 mermaid@13 playwright@1.56.1 (nur zum Bauen, nichts davon wird ausgeliefert).
@@ -34,7 +34,7 @@ marked.use({ renderer: {
     const text = this.parser.parseInline(tokens), id = slug(text);
     if (depth === 1) return '';   // der Titel steht auf der Titelseite
     if (depth <= 3) toc.push({ depth, text, id });
-    const fresh = depth === 2 && !/^(2|3|4|17|21|22|23)\.|^Änderungsverlauf/.test(text);   // kurze Kapitel schließen an
+    const fresh = depth === 2 && !/^(2|3|4|18|22|23|24)\.|^Änderungsverlauf/.test(text);   // kurze Kapitel schließen an
     return `<h${depth} id="${id}"${fresh ? ' class="new"' : ''}>${text}</h${depth}>\n`;
   },
   code({ text, lang }) {
