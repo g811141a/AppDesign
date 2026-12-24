@@ -75,14 +75,14 @@ const app = AD.createApplication({
   detail: { fields: ['date', 'price', 'note'] },
 
   commands: [
-    { id: 'item.copy', label: 'Ausflug kopieren', icon: 'copy',
+    { id: 'item.copy', label: 'Ausflug kopieren', icon: 'plus',
       execute: (x, app) => app.data.add({ ...x, title: `${x.title} (Kopie)` }) },
   ],
 });
 app.launch();
 ```
 
-**Ohne weitere Zeile dabei:** Liste nach Jahren, Suche mit Treffern, Fenster ‚Neuer Ausflug‘ und ‚Ausflug bearbeiten‘ mit Pflichtfeldern, automatischem Speichern und Rückgängig, ‚Zuletzt gelöscht‘, Backup und Abgleich zwischen iPad und iPhone, Vorschau und PDF, heller und dunkler Modus, große Schrift, Bedienungshilfen, Offline-Betrieb, Hinweis auf neue Versionen.
+**Ohne weitere Zeile wären dabei:** Liste nach Jahren, Suche mit Treffern, Fenster ‚Neuer Ausflug‘ und ‚Ausflug bearbeiten‘ mit Pflichtfeldern, automatischem Speichern und Rückgängig, ‚Zuletzt gelöscht‘, Backup und Abgleich zwischen iPad und iPhone, Vorschau und PDF, heller und dunkler Modus, große Schrift, Bedienungshilfen, Offline-Betrieb, Hinweis auf neue Versionen.
 
 **Prüfungen genauso:** AppDesign liest die Beschreibung und prüft daraus von selbst jedes Feld (eingeben, speichern, neu laden), jeden Befehl, das Backup hin und zurück und alle Ansichten. Die App braucht nur Prüfungen für ihre eigenen Regeln.
 
