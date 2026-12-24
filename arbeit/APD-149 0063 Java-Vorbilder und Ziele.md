@@ -19,6 +19,7 @@ Vier PDFs des Nutzers, Inhaltsverzeichnisse ganz, dazu rund 100 von 3780 Seiten 
 | B | Spring Boot Reference 3.2.2 | 19.01.2024 |
 | S | Spring Framework Documentation 6.0 | 16.11.2022 |
 | D | spring-boot (riptutorial, maschinell übersetzt, Beispielsammlung) | 17.01.2019 – für den Aufbau eines Frameworks kaum ergiebig |
+| V | Book of Vaadin 14 (817 Seiten, davon rund 50 gelesen: Aufbau, Formulare, Web-App, eigene Komponenten, Tests) | 10.09.2019 |
 
 ## Grundsätze mit Fundstelle
 
@@ -36,6 +37,15 @@ Vier PDFs des Nutzers, Inhaltsverzeichnisse ganz, dazu rund 100 von 3780 Seiten 
 | Nur den nötigen Ausschnitt laden und prüfen | B 158–159 |
 | Eingaben an einer festen Grenze prüfen, dahinter gelten Daten als gültig; Kern ohne Abhängigkeit von der Technik (hexagonal) | K 1113–1114 |
 | Nach Fachthemen gliedern | B 31 |
+| Oberfläche aus gekapselten Web Components (Standard des Browsers), „decoupled and sandboxed“; auch ohne Server und mit jedem Framework nutzbar | V 5, 19 |
+| Fenster aus der Fachklasse: Felder werden über ihren Namen verbunden, umgewandelt und nach den Regeln der Fachklasse geprüft (Binder) | V 95, 113–117 |
+| Neue Komponente aus vorhandenen zusammensetzen, das Innere nicht nach außen geben (Composite) | V 321 |
+| Prüfungen kennen den inneren Aufbau nicht: je Ansicht bzw. Komponente ein Griff mit fachlichen Schritten (Page Object), feste Kennungen statt Texte und HTML-Struktur | V 630–631, 654 |
+| Eine Prüfsammlung, die immer ein wenig rot ist, ist so gut wie keine; am besten läuft sie bei jeder Änderung | V 653 |
+
+**Grenze von Vaadin:** Die Oberfläche steuert der Server. Ohne Netz zeigt die Web-App von sich aus nur eine Hinweisseite (V 294). Für Apps, die offline arbeiten, scheidet es damit aus, für eine Kommerzanwendung mit Server ist es eine Möglichkeit neben Spring Boot mit AppDesign-Oberfläche.
+
+**Zu prüfen:** Web Components mit eigenem, abgeschirmtem CSS (Shadow DOM) für die AD-Beans – zuerst an einer einfachen Bean, wegen Bedienungshilfen, großer Schrift und Eingabefeldern in Safari.
 
 ## Heute
 
