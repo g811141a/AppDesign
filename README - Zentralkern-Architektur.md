@@ -6,7 +6,7 @@
 
 Die Zentralkern-Architektur beschreibt, wie AppDesign als Framework aufgebaut ist und wie Apps darauf entstehen. Im Zentrum jeder App steht ein schlanker Kern, der **Nucleus**. Dieses Dokument ist die gemeinsame Arbeitsunterlage für alle Chats und alle, die daran entwickeln.
 
-> **Zielbild:** Das Dokument beschreibt AppDesign ab Version 6, so wie es fertig ist. Was davon schon gebaut ist, steht im Umsetzungsplan. Das Reiselogbuch arbeitet bis zu seiner Umstellung nach den bisherigen Regeln.
+> **Zielbild:** Das Dokument beschreibt AppDesign ab Version 6, so wie es fertig ist. Was davon schon gebaut ist, steht im Umsetzungsplan (`arbeit/umbau/Umsetzungsplan.md`). Das Reiselogbuch arbeitet bis zu seiner Umstellung nach den bisherigen Regeln.
 
 | | |
 |---|---|

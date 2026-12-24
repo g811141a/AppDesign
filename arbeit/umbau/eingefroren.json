@@ -1,0 +1,953 @@
+{
+ "app": "Reiselogbuch 3.83.0",
+ "pruefungen": {
+  "abgleich-regeln.mjs": {
+   "sha": "9dd66b031c1809c1",
+   "nummern": [
+    "RLB-125/T-10"
+   ]
+  },
+  "ablauf-abgleich-faelle.mjs": {
+   "sha": "a00e952b92ea436b",
+   "nummern": [
+    "RLB-121/M-15"
+   ]
+  },
+  "ablauf-abgleich-gewuerfelt.mjs": {
+   "sha": "100081e049bda88d",
+   "nummern": []
+  },
+  "ablauf-abgleich-ui.mjs": {
+   "sha": "17921ab1d58cadc9",
+   "nummern": []
+  },
+  "ablauf-abgleich.mjs": {
+   "sha": "cd0a934db1d38263",
+   "nummern": [
+    "APD-116/B-1",
+    "APD-149/T-19",
+    "APD-149/T-20",
+    "APD-149/T-21",
+    "APD-149/T-5"
+   ]
+  },
+  "ablauf-abspielen.mjs": {
+   "sha": "043c715636eaa47a",
+   "nummern": [
+    "APD-118/X-8",
+    "APD-135/Z-14",
+    "APD-169/T-7",
+    "APD-31/M-5",
+    "APD-31/M-6",
+    "APD-34/F-11",
+    "APD-34/M-1",
+    "APD-34/M-5",
+    "APD-34/M-6",
+    "APD-77/F-12",
+    "APD-77/F-13",
+    "APD-77/F-14",
+    "P-63/9",
+    "P-69/3",
+    "P-97/6"
+   ]
+  },
+  "ablauf-backup-kachel.mjs": {
+   "sha": "cf4728a9c06b6c16",
+   "nummern": [
+    "APD-136/Y-21"
+   ]
+  },
+  "ablauf-bausteine.mjs": {
+   "sha": "edda008b2257d46b",
+   "nummern": [
+    "APD-118/X-10",
+    "APD-135/B-3",
+    "APD-135/E-13"
+   ]
+  },
+  "ablauf-bedienung.mjs": {
+   "sha": "390e6eec9c819f05",
+   "nummern": []
+  },
+  "ablauf-beruehren.mjs": {
+   "sha": "1eaf9bd7193ab465",
+   "nummern": [
+    "APD-107/S-10",
+    "APD-107/S-8",
+    "APD-108/W-5",
+    "APD-108/W-7",
+    "APD-135/B-3",
+    "APD-135/T-2",
+    "APD-135/T-23",
+    "APD-135/T-24",
+    "APD-135/T-3",
+    "APD-135/T-4",
+    "P-118/F-1",
+    "P-139/1",
+    "P-139/F-1",
+    "P-139/F-3"
+   ]
+  },
+  "ablauf-blatt.mjs": {
+   "sha": "5e3d14b7a8b87fa7",
+   "nummern": [
+    "APD-127/B-1",
+    "APD-127/B-10",
+    "APD-151/M-1",
+    "APD-151/M-18",
+    "APD-72/D-21"
+   ]
+  },
+  "ablauf-drehen-iphone.mjs": {
+   "sha": "640a981d6a6d53aa",
+   "nummern": [
+    "APD-129/M-10",
+    "APD-147/W-3",
+    "APD-157/T-7",
+    "APD-157/T-8",
+    "APD-168/T-1",
+    "APD-168/T-2",
+    "APD-168/T-6"
+   ]
+  },
+  "ablauf-drehen-luecke.mjs": {
+   "sha": "9be598489edf5a36",
+   "nummern": [
+    "APD-133/B-1",
+    "APD-133/B-2",
+    "APD-133/B-3",
+    "APD-133/B-4",
+    "APD-136/Y-46",
+    "APD-192/T-1",
+    "APD-192/T-2",
+    "APD-97/L-3"
+   ]
+  },
+  "ablauf-ein-aufbau.mjs": {
+   "sha": "c7d111d225044725",
+   "nummern": [
+    "RLB-141/T-1",
+    "RLB-141/T-2",
+    "RLB-141/T-3",
+    "RLB-141/T-4",
+    "RLB-141/T-5",
+    "RLB-141/T-6",
+    "RLB-141/T-7",
+    "RLB-141/T-8"
+   ]
+  },
+  "ablauf-einstellen.mjs": {
+   "sha": "a8bbbf3329ce64b5",
+   "nummern": [
+    "RLB-113/E-1",
+    "RLB-113/E-2",
+    "RLB-113/E-3",
+    "RLB-113/E-4",
+    "RLB-113/E-5",
+    "RLB-113/E-6",
+    "RLB-113/E-7"
+   ]
+  },
+  "ablauf-fehlersuche.mjs": {
+   "sha": "2624fb90ae6e1119",
+   "nummern": [
+    "RLB-142/T-1",
+    "RLB-142/T-2",
+    "RLB-142/T-3"
+   ]
+  },
+  "ablauf-feld-cursor.mjs": {
+   "sha": "88e52273186be49c",
+   "nummern": [
+    "APD-126/B-1",
+    "APD-126/B-11",
+    "APD-126/B-13",
+    "APD-126/B-9"
+   ]
+  },
+  "ablauf-feld-rollen.mjs": {
+   "sha": "6abf0ab810777dba",
+   "nummern": [
+    "APD-115/A-3",
+    "APD-115/E-11",
+    "APD-115/E-6",
+    "APD-115/M-1",
+    "APD-115/M-10",
+    "APD-115/M-11",
+    "APD-115/M-4",
+    "APD-115/M-5",
+    "APD-115/M-6",
+    "APD-115/M-7",
+    "APD-115/M-8",
+    "APD-115/N-1",
+    "APD-115/N-11",
+    "APD-115/N-13",
+    "APD-115/N-14",
+    "APD-115/N-16",
+    "APD-115/N-9",
+    "APD-115/W-4",
+    "APD-126/W-6",
+    "APD-161/T-1",
+    "APD-161/T-10",
+    "APD-161/T-2",
+    "APD-161/T-3",
+    "APD-161/T-4",
+    "APD-161/T-5",
+    "APD-161/T-7",
+    "APD-161/T-8",
+    "APD-36/B-4",
+    "APD-36/S-6",
+    "APD-36/S-9",
+    "RLB-123/B-1"
+   ]
+  },
+  "ablauf-feld-tastatur.mjs": {
+   "sha": "764b98544390bcc2",
+   "nummern": [
+    "APD-127/B-10",
+    "APD-127/B-2",
+    "APD-127/W-3",
+    "APD-34/F-1",
+    "APD-34/F-10",
+    "APD-34/F-2",
+    "APD-34/F-3",
+    "APD-34/F-4",
+    "APD-34/F-6"
+   ]
+  },
+  "ablauf-fenster-breite.mjs": {
+   "sha": "2f2f2d9c51f692e7",
+   "nummern": [
+    "P-76/4"
+   ]
+  },
+  "ablauf-fenster.mjs": {
+   "sha": "b10b876218aee4fb",
+   "nummern": [
+    "APD-135/S-7",
+    "APD-135/S-8",
+    "APD-149/J-13",
+    "APD-149/T-10",
+    "APD-149/T-11",
+    "APD-149/T-12",
+    "APD-151/M-20"
+   ]
+  },
+  "ablauf-fremdtext.mjs": {
+   "sha": "a375fc1dd032368e",
+   "nummern": [
+    "APD-54/T-1",
+    "APD-54/T-10",
+    "APD-54/T-2",
+    "APD-54/T-3",
+    "APD-54/T-4",
+    "APD-54/T-5",
+    "APD-54/T-6",
+    "APD-54/T-7",
+    "APD-54/T-8",
+    "APD-54/T-9"
+   ]
+  },
+  "ablauf-gefuehrt.mjs": {
+   "sha": "f021847638294016",
+   "nummern": [
+    "APD-139/T-7",
+    "APD-139/T-8",
+    "APD-139/T-9"
+   ]
+  },
+  "ablauf-gesamt.mjs": {
+   "sha": "c082e6f605ffab3d",
+   "nummern": [
+    "APD-116/B-1",
+    "APD-116/B-7",
+    "APD-135/Z-15",
+    "APD-135/Z-16",
+    "APD-30/V-7",
+    "APD-92/D-1",
+    "APD-92/D-3",
+    "APD-92/D-4",
+    "P-123/F-2"
+   ]
+  },
+  "ablauf-gewuerfelt.mjs": {
+   "sha": "9ddb06054882de71",
+   "nummern": []
+  },
+  "ablauf-glas.mjs": {
+   "sha": "1f71a857b45aff0b",
+   "nummern": [
+    "APD-120/J-1"
+   ]
+  },
+  "ablauf-iphone.mjs": {
+   "sha": "78281586942890c2",
+   "nummern": [
+    "APD-126/W-3",
+    "APD-149/S-65"
+   ]
+  },
+  "ablauf-jahre.mjs": {
+   "sha": "8707805aed3bcbd9",
+   "nummern": [
+    "RLB-114/Y-1",
+    "RLB-114/Y-10",
+    "RLB-114/Y-11",
+    "RLB-114/Y-2",
+    "RLB-114/Y-3",
+    "RLB-114/Y-4",
+    "RLB-114/Y-5",
+    "RLB-114/Y-6",
+    "RLB-114/Y-7",
+    "RLB-114/Y-8",
+    "RLB-114/Y-9"
+   ]
+  },
+  "ablauf-kapsel-pfeile.mjs": {
+   "sha": "5c6e0850bfe78e60",
+   "nummern": []
+  },
+  "ablauf-leer.mjs": {
+   "sha": "a248a30fd297156d",
+   "nummern": [
+    "APD-136/Y-37",
+    "APD-149/S-50",
+    "APD-149/S-64",
+    "P-92/4",
+    "P-92/5"
+   ]
+  },
+  "ablauf-liste-still.mjs": {
+   "sha": "1e2de64e826e6d0b",
+   "nummern": [
+    "P-51/5",
+    "P-52/2"
+   ]
+  },
+  "ablauf-markierung-menues.mjs": {
+   "sha": "b5bc09ec95c46cd3",
+   "nummern": [
+    "APD-135/B-3",
+    "APD-135/Q-10",
+    "APD-147/W-3",
+    "APD-149/J-13",
+    "APD-149/S-20",
+    "APD-149/S-21",
+    "APD-149/S-22",
+    "APD-149/S-25",
+    "APD-149/T-1",
+    "APD-149/T-13",
+    "APD-149/T-14",
+    "APD-149/T-2",
+    "APD-149/T-3",
+    "APD-149/T-4",
+    "APD-149/T-6",
+    "APD-149/T-8",
+    "APD-149/T-9",
+    "APD-157/T-1",
+    "APD-157/T-2",
+    "APD-187/T-1",
+    "APD-187/T-2",
+    "APD-188/T-1",
+    "APD-38/T-16",
+    "APD-38/T-37",
+    "APD-62/L-1",
+    "APD-62/M-1",
+    "APD-85/V-1",
+    "APD-85/V-2",
+    "APD-85/V-3",
+    "APD-87/E-1",
+    "APD-87/E-11",
+    "APD-87/E-3",
+    "APD-87/E-7",
+    "P-122/F-1",
+    "P-124/F-2",
+    "P-142/4"
+   ]
+  },
+  "ablauf-navigation.mjs": {
+   "sha": "0f89ee52bf1784be",
+   "nummern": [
+    "APD-127/B-10",
+    "APD-127/B-3",
+    "APD-38/T-7",
+    "APD-61/F-1",
+    "APD-61/F-21",
+    "APD-68/F-19",
+    "APD-68/Q-1",
+    "APD-68/Q-12"
+   ]
+  },
+  "ablauf-p120.mjs": {
+   "sha": "3335ea7b61313d87",
+   "nummern": [
+    "P-120/F-1",
+    "P-120/F-2",
+    "P-120/F-3",
+    "P-120/F-4",
+    "P-121/5",
+    "P-121/8",
+    "P-121/F-1",
+    "P-121/F-2",
+    "P-122/2",
+    "P-122/F-1",
+    "P-122/F-2",
+    "P-123/F-1",
+    "P-123/F-2",
+    "P-123/F-3",
+    "P-124/F-1",
+    "P-124/F-2"
+   ]
+  },
+  "ablauf-preis-km.mjs": {
+   "sha": "7c72f40ff51f22e9",
+   "nummern": [
+    "APD-124/B-15",
+    "APD-124/B-16",
+    "APD-124/T-20",
+    "APD-124/T-21",
+    "APD-124/T-22",
+    "APD-142/T-41",
+    "APD-142/T-42",
+    "APD-142/T-43",
+    "APD-142/T-44",
+    "APD-142/T-45",
+    "APD-142/T-46",
+    "APD-142/T-47",
+    "APD-142/T-48",
+    "APD-142/T-49",
+    "APD-142/T-50",
+    "APD-149/S-102",
+    "APD-149/S-75",
+    "APD-194/T-2",
+    "APD-92/D-1",
+    "APD-92/D-3",
+    "APD-92/D-4",
+    "APD-92/D-5",
+    "APD-92/D-6",
+    "APD-93/L-5",
+    "APD-93/L-6",
+    "APD-95/B-1",
+    "APD-95/B-2",
+    "APD-95/B-5",
+    "P-148/1",
+    "P-148/9",
+    "P-82/1",
+    "P-82/3",
+    "P-82/5",
+    "RLB-109/Q-1",
+    "RLB-109/Q-2",
+    "RLB-109/Q-3",
+    "RLB-109/Q-5",
+    "RLB-109/Q-6",
+    "RLB-109/Q-7",
+    "RLB-110/L-1",
+    "RLB-110/L-10",
+    "RLB-110/L-11",
+    "RLB-110/L-12",
+    "RLB-110/L-2",
+    "RLB-110/L-3",
+    "RLB-110/L-7",
+    "RLB-111/H-1",
+    "RLB-111/H-2",
+    "RLB-111/H-3",
+    "RLB-111/H-4",
+    "RLB-111/H-5",
+    "RLB-111/H-6",
+    "RLB-111/H-7",
+    "RLB-111/H-8",
+    "RLB-111/M-1",
+    "RLB-111/M-2",
+    "RLB-111/M-3",
+    "RLB-111/M-4",
+    "RLB-111/M-5",
+    "RLB-112/U-1",
+    "RLB-112/U-2",
+    "RLB-112/U-3",
+    "RLB-112/U-4",
+    "RLB-112/U-5",
+    "RLB-120/B-1",
+    "RLB-120/B-10",
+    "RLB-120/B-11",
+    "RLB-120/B-2",
+    "RLB-120/B-3",
+    "RLB-120/B-4",
+    "RLB-121/M-1",
+    "RLB-121/M-11",
+    "RLB-121/M-12",
+    "RLB-121/M-13",
+    "RLB-121/M-14",
+    "RLB-121/M-16",
+    "RLB-121/M-2",
+    "RLB-121/M-3",
+    "RLB-121/M-4",
+    "RLB-121/M-6",
+    "RLB-122/B-1",
+    "RLB-122/B-4",
+    "RLB-122/B-6",
+    "RLB-134/T-1",
+    "RLB-134/T-3",
+    "RLB-134/T-4",
+    "RLB-134/T-5"
+   ]
+  },
+  "ablauf-reisemittel-zeile.mjs": {
+   "sha": "96cc8822b67eeb86",
+   "nummern": [
+    "RLB-140/T-1",
+    "RLB-140/T-2",
+    "RLB-140/T-3",
+    "RLB-140/T-4"
+   ]
+  },
+  "ablauf-seitenleiste-drehen.mjs": {
+   "sha": "b83bf9de07748dcb",
+   "nummern": [
+    "RLB-128/T-1",
+    "RLB-128/T-2",
+    "RLB-128/T-3",
+    "RLB-128/T-4",
+    "RLB-128/T-5",
+    "RLB-128/T-6",
+    "RLB-128/T-7",
+    "RLB-128/T-8",
+    "RLB-128/T-9",
+    "RLB-129/T-1",
+    "RLB-129/T-2",
+    "RLB-129/T-3",
+    "RLB-129/T-4",
+    "RLB-129/T-5",
+    "RLB-129/T-6",
+    "RLB-129/T-7",
+    "RLB-129/T-8",
+    "RLB-132/T-1",
+    "RLB-132/T-2"
+   ]
+  },
+  "ablauf-seitenleiste-hoch.mjs": {
+   "sha": "2534b21b5546010f",
+   "nummern": [
+    "APD-97/D-1",
+    "APD-97/D-10",
+    "APD-97/D-3",
+    "APD-97/D-8",
+    "APD-97/L-1",
+    "APD-97/L-2",
+    "APD-97/L-3",
+    "APD-97/L-6",
+    "APD-97/L-7",
+    "APD-97/L-8"
+   ]
+  },
+  "ablauf-seitenleiste-kontextmenue.mjs": {
+   "sha": "44a36af3ad3fa511",
+   "nummern": []
+  },
+  "ablauf-seitenleiste-position.mjs": {
+   "sha": "9a55631b3ed11936",
+   "nummern": [
+    "APD-127/B-10",
+    "APD-127/B-4",
+    "APD-135/Z-17",
+    "APD-143/L-9",
+    "P-21/2"
+   ]
+  },
+  "ablauf-smiley-leiste.mjs": {
+   "sha": "7fc2bdce3a65f82d",
+   "nummern": [
+    "APD-149/S-23"
+   ]
+  },
+  "ablauf-sperre.mjs": {
+   "sha": "6fe4417ba44887a3",
+   "nummern": [
+    "P-123/F-2",
+    "RLB-125/T-1",
+    "RLB-125/T-10",
+    "RLB-125/T-11",
+    "RLB-125/T-12",
+    "RLB-125/T-13",
+    "RLB-125/T-2",
+    "RLB-125/T-3",
+    "RLB-125/T-4",
+    "RLB-125/T-5",
+    "RLB-125/T-6",
+    "RLB-125/T-7",
+    "RLB-125/T-9",
+    "RLB-126/J-9"
+   ]
+  },
+  "ablauf-suche-iphone.mjs": {
+   "sha": "4f30b8541a58c4d2",
+   "nummern": [
+    "APD-135/Z-14",
+    "APD-24/APD-27"
+   ]
+  },
+  "ablauf-suche-liste.mjs": {
+   "sha": "03c427590fda285d",
+   "nummern": [
+    "APD-91/S-12",
+    "RLB-92/F-10",
+    "RLB-92/F-11",
+    "RLB-92/F-15",
+    "RLB-92/F-16",
+    "RLB-92/F-19",
+    "RLB-92/F-3",
+    "RLB-92/F-9"
+   ]
+  },
+  "ablauf-suche-menue.mjs": {
+   "sha": "c39260aa02e1fa2c",
+   "nummern": [
+    "APD-91/S-13",
+    "APD-91/S-7"
+   ]
+  },
+  "ablauf-suche-tabelle.mjs": {
+   "sha": "f316d914f52dfebd",
+   "nummern": [
+    "APD-142/Q-13"
+   ]
+  },
+  "ablauf-suche-woerter.mjs": {
+   "sha": "9a50922b6fbe0781",
+   "nummern": [
+    "APD-122/S-1",
+    "APD-122/S-3",
+    "APD-122/S-4",
+    "APD-122/S-5",
+    "APD-122/S-6",
+    "APD-122/S-7",
+    "APD-63/A-1",
+    "APD-63/A-3",
+    "APD-63/A-5",
+    "APD-91/S-1"
+   ]
+  },
+  "ablauf-suche-zahl.mjs": {
+   "sha": "59530bc7ce1efb60",
+   "nummern": [
+    "APD-189/T-1",
+    "APD-189/T-2",
+    "APD-189/T-3",
+    "APD-189/T-4",
+    "APD-189/T-5"
+   ]
+  },
+  "ablauf-tastatur-still.mjs": {
+   "sha": "b657b7743d30d1e9",
+   "nummern": [
+    "APD-121/Y-5",
+    "APD-135/Z-14",
+    "APD-169/T-7",
+    "APD-36/B-1",
+    "APD-36/B-15",
+    "APD-36/B-18",
+    "APD-36/T-1",
+    "APD-36/T-7",
+    "APD-36/T-8",
+    "P-97/6"
+   ]
+  },
+  "ablauf-texte-ablaeufe.mjs": {
+   "sha": "1dec716a4bbc687f",
+   "nummern": [
+    "APD-135/Z-14",
+    "APD-40/B-5",
+    "APD-40/C-1",
+    "APD-40/C-5"
+   ]
+  },
+  "ablauf-verwerfen-abgleich.mjs": {
+   "sha": "806a7d8bb065f895",
+   "nummern": [
+    "P-96/1",
+    "RLB-118/V-1",
+    "RLB-118/V-2",
+    "RLB-118/V-3",
+    "RLB-118/V-4",
+    "RLB-118/V-5"
+   ]
+  },
+  "ablauf-wischen.mjs": {
+   "sha": "01ab5e2247555e6d",
+   "nummern": [
+    "P-107/F-4"
+   ]
+  },
+  "ablauf-zuletzt-geloescht.mjs": {
+   "sha": "930a155ae53d2dc6",
+   "nummern": [
+    "APD-149/S-54",
+    "APD-149/S-56",
+    "APD-149/S-67",
+    "APD-149/S-79",
+    "APD-149/S-98",
+    "APD-152/T-1",
+    "APD-152/T-4",
+    "APD-152/T-8",
+    "APD-155/T-1",
+    "APD-155/T-2",
+    "APD-155/T-3",
+    "APD-155/T-4",
+    "APD-155/T-5",
+    "APD-155/T-6",
+    "APD-193/T-1",
+    "P-147/7",
+    "RLB-126/T-1",
+    "RLB-126/T-10",
+    "RLB-126/T-11",
+    "RLB-126/T-12",
+    "RLB-126/T-13",
+    "RLB-126/T-14",
+    "RLB-126/T-15",
+    "RLB-126/T-2",
+    "RLB-126/T-3",
+    "RLB-126/T-4",
+    "RLB-126/T-5",
+    "RLB-126/T-6",
+    "RLB-126/T-7",
+    "RLB-126/T-8",
+    "RLB-126/T-9",
+    "RLB-133/T-1",
+    "RLB-133/T-2"
+   ]
+  },
+  "alle.mjs": {
+   "sha": "c0261a6139d98f9d",
+   "nummern": [
+    "APD-108/W-9",
+    "APD-135/B-3",
+    "APD-135/B-4",
+    "APD-142/Q-9",
+    "APD-38/T-43",
+    "APD-5/B-5",
+    "P-120/F-1",
+    "P-121/F-1",
+    "P-121/F-2",
+    "P-122/F-1",
+    "P-122/F-2",
+    "P-123/F-1",
+    "P-123/F-2",
+    "P-123/F-3",
+    "P-124/F-1",
+    "P-124/F-2",
+    "RLB-121/W-4",
+    "RLB-128/T-1"
+   ]
+  },
+  "backup-regeln.mjs": {
+   "sha": "0e3ac0fcfc034b06",
+   "nummern": [
+    "APD-135/S-9",
+    "APD-138/D-3",
+    "APD-142/T-27",
+    "APD-142/T-28",
+    "APD-145/T-8"
+   ]
+  },
+  "bausteine-pruefseite.mjs": {
+   "sha": "0620e3dacc53fbff",
+   "nummern": [
+    "APD-135/B-3"
+   ]
+  },
+  "bean-katalog.mjs": {
+   "sha": "8dab5fd3fc4a7f66",
+   "nummern": [
+    "APD-140/Z-1",
+    "APD-140/Z-2",
+    "APD-149/S-1"
+   ]
+  },
+  "doku-regeln.mjs": {
+   "sha": "ac0e83fb886829b6",
+   "nummern": [
+    "APD-153/T-2"
+   ]
+  },
+  "hig.mjs": {
+   "sha": "39294d5be8ad3070",
+   "nummern": [
+    "APD-135/Z-7",
+    "APD-154/T-1",
+    "APD-154/T-11",
+    "APD-154/T-2",
+    "APD-154/T-3",
+    "APD-154/T-4",
+    "APD-154/T-5",
+    "APD-154/T-6",
+    "APD-154/T-7",
+    "APD-154/T-8",
+    "APD-154/T-9",
+    "P-21/3",
+    "P-37/2"
+   ]
+  },
+  "kapsel-iphone.mjs": {
+   "sha": "7b86509b93a2bb33",
+   "nummern": [
+    "APD-33/H-1",
+    "APD-33/H-2",
+    "APD-33/H-5",
+    "APD-37/F-11",
+    "APD-37/F-19",
+    "P-58/2"
+   ]
+  },
+  "kontextmenue-regeln.mjs": {
+   "sha": "d4ebf3172aa08e6b",
+   "nummern": [
+    "APD-135/B-3",
+    "APD-135/T-25",
+    "APD-40/B-3",
+    "APD-5/B-5"
+   ]
+  },
+  "link-name.mjs": {
+   "sha": "86df13cf42ac5c5f",
+   "nummern": []
+  },
+  "oeffnen-position.mjs": {
+   "sha": "26839ea322f21dd4",
+   "nummern": [
+    "APD-106/H-10",
+    "APD-106/H-11",
+    "APD-16/APD-17",
+    "RLB-89/RLB-90"
+   ]
+  },
+  "offline-regeln.mjs": {
+   "sha": "2874dacd9d827cb3",
+   "nummern": [
+    "APD-6/F-13",
+    "P-37/3"
+   ]
+  },
+  "pixelvergleich.mjs": {
+   "sha": "840d440ae5f96ac1",
+   "nummern": []
+  },
+  "regeln-ablauf.mjs": {
+   "sha": "d440e803a02a33f8",
+   "nummern": [
+    "APD-124/B-11",
+    "APD-135/B-3",
+    "APD-135/F-2",
+    "APD-135/F-4",
+    "APD-135/F-5",
+    "APD-135/F-6",
+    "APD-135/F-8",
+    "APD-135/Q-6",
+    "APD-135/T-17",
+    "APD-135/T-18",
+    "APD-135/T-19",
+    "APD-135/T-20",
+    "APD-135/T-21",
+    "APD-135/T-22",
+    "APD-28/APD-29",
+    "APD-28/F-12",
+    "APD-28/F-16",
+    "APD-28/F-3",
+    "APD-28/F-4",
+    "APD-40/B-5",
+    "APD-63/X-5",
+    "APD-81/C10",
+    "APD-81/C14",
+    "APD-81/C16",
+    "P-123/F-2",
+    "P-154/5",
+    "P-32/1",
+    "P-32/4"
+   ]
+  },
+  "schnittstelle-regeln.mjs": {
+   "sha": "452bf98724b4e164",
+   "nummern": [
+    "APD-135/B-4",
+    "APD-145/T-1",
+    "APD-149/J-13",
+    "APD-149/S-101",
+    "APD-149/T-15",
+    "APD-149/T-22"
+   ]
+  },
+  "start-regeln.mjs": {
+   "sha": "feb8307e9ae9120c",
+   "nummern": [
+    "APD-142/T-33",
+    "APD-142/T-34",
+    "APD-145/T-8",
+    "RLB-84/F-1",
+    "RLB-84/F-10",
+    "RLB-84/F-11",
+    "RLB-84/F-12",
+    "RLB-84/F-13",
+    "RLB-84/F-14",
+    "RLB-84/F-15",
+    "RLB-84/F-16",
+    "RLB-84/F-17",
+    "RLB-84/F-18",
+    "RLB-84/F-2",
+    "RLB-84/F-3",
+    "RLB-84/F-4",
+    "RLB-84/F-5",
+    "RLB-84/F-6",
+    "RLB-84/F-7",
+    "RLB-84/F-8",
+    "RLB-84/F-9"
+   ]
+  },
+  "tastatur.mjs": {
+   "sha": "11cc981b80414c32",
+   "nummern": []
+  },
+  "text-regeln.mjs": {
+   "sha": "06b9ad703660fb84",
+   "nummern": []
+  },
+  "verlauf-vorschlaege.mjs": {
+   "sha": "63164b51112c240f",
+   "nummern": [
+    "APD-126/M-10",
+    "APD-126/M-11",
+    "APD-126/M-9",
+    "APD-126/W-4",
+    "RLB-123/B-1",
+    "RLB-123/B-2",
+    "RLB-123/B-3",
+    "RLB-123/B-4",
+    "RLB-123/B-5",
+    "RLB-123/B-6",
+    "RLB-123/B-7",
+    "RLB-123/B-8"
+   ]
+  },
+  "version-regeln.mjs": {
+   "sha": "9ab1080f78cd4073",
+   "nummern": []
+  }
+ },
+ "messungen": {
+  "2026-10-19 iPhone quer Suche Fenster Gesamtausgaben.txt": "ae3765a480d664a3",
+  "2026-10-20 iPad quer Fenster Ort.txt": "86685f736a7a7a9e",
+  "2026-10-20 iPhone hoch Fenster Ort.txt": "789962ac974e6e41",
+  "2026-10-22 iPhone hoch Ränder.txt": "99d67f5cb68c5c8c",
+  "2026-10-22 iPhone quer Ränder.txt": "fa9736d49cf26642",
+  "2026-10-24 iPhone hoch Blatt Zug am Rand.txt": "c64567027aa11efb",
+  "2026-10-26 iPhone quer Blatt Ort Quartier.txt": "49009ad511e7a319",
+  "2026-11-02 iPad quer Titel antippen Messmodus.txt": "a67f4760dcfac8f1",
+  "2026-11-06 iPhone quer Mehr-Menü oberer Rand.txt": "cd9d3e4cfe260c21",
+  "2026-11-07 iPhone quer Mehr-Knopf oben 1.txt": "e8a8b4ced1c43ae0",
+  "2026-11-07 iPhone quer Mehr-Knopf oben 2.txt": "310449f50a393292",
+  "2026-12-13 iPhone quer Tastatur Ort Programm.txt": "4ba6febceacbde9b"
+ },
+ "abweichungen": [
+  "Maps-Links der Lokale in der Tageskachel nur so hoch wie der Text (ca. 19 px)",
+  "Wetter-Symbole in der Tageserfassung auf dem iPhone 40 px breit (in der Kapsel, über dem Minimum von 28 pt), nur bei Textgröße Standard",
+  "Tagestabelle der Ausgabe mit festen Spaltenanteilen: ‚Tag‘ so schmal wie das Datum, Verlauf und ‚Wie war was?‘ je 28, ‚Gegangene Kilometer‘ 8, Essen und Quartier je 22 – unabhängig von der Textmenge, die letzten beiden Spalten gleich breit; fehlt eine Spalte, teilen sich die übrigen den Platz im selben Verhältnis",
+  "Menüpunkt und Fenster ‚Reiselogbuch einstellen‘ statt ‚Einstellungen‘ – im Mehr-Menü und im Kontextmenü der Seitenleiste bzw. Startliste, Icon `settings`"
+ ]
+}
