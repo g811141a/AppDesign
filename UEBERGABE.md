@@ -9,7 +9,7 @@
 | Version | Zweige | Stand | Usertest |
 |---|---|---|---|
 | 5.19.3 / 3.76.3 | `main` | veröffentlicht 24.12.2026; Bericht `arbeit/0068 Bericht 5.19.3.md` | P-156 ok (Nutzer 24.12.2026, 0068) |
-| 5.20.0 / 3.77.0, Import 1.5.0 | `main` | **veröffentlicht 24.12.2026**, voll grün (222 von 222, kein Wackler), beide Pages-Läufe `success`; Bericht `arbeit/0068 Bericht 5.20.0.md` | **P-149 offen, noch nicht gefragt** |
+| 5.20.0 / 3.77.0, Import 1.5.0 | `main` | **veröffentlicht 24.12.2026**, voll grün (222 von 222, kein Wackler), beide Pages-Läufe `success`; Bericht `arbeit/0068 Bericht 5.20.0.md` | **P-149 ok** (Nutzer 24.12.2026 im Fenster, 0074) |
 | 5.21.0 / 3.78.0 | `bau-0063-nacht` c83a3a8 / 5dba5a9 | laut 0063 mit 5.19.3, muss 5.20.0 vom `main` noch nachziehen; voller Lauf offen | P-150 |
 | 5.22.0 / 3.79.0 und 5.23.0 / 3.80.0 | 384343f / ff11662 und a146d4f / bde8701 (in `bau-0063-field`) | wie oben; laut 0063 nur zusammen veröffentlichen | P-151, P-152 |
 | 5.24.0 / 3.81.0, 5.25.0 / 3.82.0, 5.26.0 | a5ab700 / 6423580, c7e5c82 / b52fbaf, ebe0022 / f308576 (`bau-0063-field`) | wie oben | P-153, P-157 (5.25.0); für 5.26.0 bei 0063 nachsehen |
@@ -25,6 +25,7 @@ Sitzungen: 0063 = session_01HyGMKQENJHeSLzTQDFLeSR (arbeitet), 0062 = session_01
 - Laut 0063: alle zwölf Regeltexte zu APD-186, RLB-134, APD-189, APD-139 frei. Veröffentlichen von 5.21.0 bis 5.24.0 ist nicht freigegeben.
 - 23.12. in 0067 im Fenster: 5.19.2 / 3.76.2 veröffentlichen **Ja**; Designrichtlinie 13 ‚Loslassen nicht gemeldet‘ **Ja, mit 5.20.0**.
 - 24.12. in 0068 im Fenster: 5.19.3 / 3.76.3 veröffentlichen **Ja**; P-156 **alles ok**; 5.20.0, 3.77.0 und Import 1.5.0 veröffentlichen, wenn alles grün ist, **Ja** (erledigt).
+- 24.12. in 0074 im Fenster: P-149 **alles ok**.
 - 5.21.0 bis 5.26.0 sind **nicht** zum Veröffentlichen freigegeben.
 - Testfälle immer als Datei mitschicken.
 
@@ -36,7 +37,7 @@ Sitzungen: 0063 = session_01HyGMKQENJHeSLzTQDFLeSR (arbeitet), 0062 = session_01
 
 ## 4. Auftrag
 
-1. **P-149 stellen:** `arbeit/0068 Bericht 5.20.0.md` mit `SendUserFile` (`render`) zeigen, denselben Inhalt mit allen Testfällen /0 bis /9 im Chat, dann das Fenster zur Rückmeldung (ohne Empfehlung, mit ‚(Kontext N)‘).
+1. **Erledigt in 0074 (P-149 alles ok). P-149 stellen:** `arbeit/0068 Bericht 5.20.0.md` mit `SendUserFile` (`render`) zeigen, denselben Inhalt mit allen Testfällen /0 bis /9 im Chat, dann das Fenster zur Rückmeldung (ohne Empfehlung, mit ‚(Kontext N)‘).
 2. **Wackler `ablauf-wischen` (iPad, WebKit):** im Lauf von 0067 für 5.20.0 unter Last einmal rot, allein grün (‚Reiselogbuch löschen‘ nach 178 ms statt etwa 250 ms voll groß), in 0068 nicht aufgetreten. Er steht in keinem offenen Backlog-Punkt. Nach der Rückmeldung zu P-149 fragen: ins Backlog, Vorschlag Priorität 3 (0 Nr. 2 und 24). Freie APD-Nummer vorher bei 0063 erfragen, dort sind weitere vergeben.
 3. P-149 ok: im Backlog des Reiselogbuchs nach ‚Erledigt‘ (mit der nächsten Version). Nicht ok: 0 Nr. 1, zuerst App- und AppDesign-Version auf dem Gerät erfragen.
 4. **5.21.0 / 3.78.0:** 0063 hat die Commits auf `main` gemeldet bekommen und zieht 5.20.0 nach. Vor dem vollen Lauf die geänderte Prüfung `ablauf-abspielen` (APD-169/T-7) selbst ansehen, dem Nutzer zugesagt. Das Ja zum Veröffentlichen in der eigenen Sitzung einholen, die `los` startet. Danach der Reihe nach weiter.
