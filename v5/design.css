@@ -421,7 +421,7 @@ body.docked { padding-left: calc(var(--side-w) + max(10px, var(--safe-left)) + 2
 
 /* Backup-Hinweis gelb getönt mit blau gefüllter Schaltfläche, damit man die Funktion sofort erkennt (iPad und iPhone) */
 #side .bhint button, .bbar .bnote button { background: var(--accent-fill); color: var(--accent-ink); border: .5px solid var(--rim-color); box-shadow: var(--shadow-accent); --shadow-pressed: var(--shadow-accent-2); }
-:is(#side .bhint, .bbar .bnote) button.on { box-shadow: none; }   /* seit 5.24.0: auch hier liegt Ausgewähltes flach (APD-184) */
+:is(#side .bhint, .bbar .bnote) button.on { box-shadow: none; }   /* seit 5.21.0: auch hier liegt Ausgewähltes flach (APD-184) */
 /* Seit 4.34.0 (R-9.1, APD-74): die Backup-Kachel steht nur, solange heute noch kein Backup erstellt wurde – der weiße Zustand entfällt */
 .bbar .bnote.ok { background: var(--card); color: var(--muted); }
 .bbar .bnote.ok button { background: var(--btn); color: var(--ink); border-color: var(--btn-rim); box-shadow: var(--shadow-1); --shadow-pressed: var(--shadow-2); }

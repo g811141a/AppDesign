@@ -27,12 +27,6 @@ Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung
 - **Prüfungen:** APD-194/T-1 nach jedem Schritt (`hig`), Gegenprobe `masse:fensterkopf`; APD-194/T-2 im Reiselogbuch (`ablauf-preis-km`).
 - AD-Bean: keine, weil nur Werte im gemeinsamen CSS des Fensterkopfs.
 
-**APD-184 – Ausgewähltes liegt flach, auch in der Hinweis-Kachel**
-
-- **`v5/design.css`:** ‚Backup erstellen‘ warf in der Kachel und in der Erinnerung noch einen Schatten, solange sein Teilen-Menü offen war. Selbst gefunden und behoben; die Prüfung dazu lief im Reiselogbuch nicht mit.
-- **Prüfungen:** APD-184/T-1 nach jedem Schritt (`hig`), im Reiselogbuch `ablauf-p120` (P-123/F-3).
-- AD-Bean: `backup`
-
 **Zeile Reisemittel: Verlauf und Pfeil am Rand auch beim Suchen**
 
 - **`v5/ui.js`:** Beim Suchen verlor die seitlich wischbare Zeile am iPhone ihren Verlauf und den kleinen Pfeil am Rand, weil der Neuaufbau die Zeile behält und ihre Klassen zurücksetzt. Selbst gefunden und behoben.
@@ -87,6 +81,7 @@ APD-184, APD-185 und APD-187 und der Bau von APD-186 und RLB-134 sind freigegebe
 
 - **`v5/design.css`:** Eine ausgewählte Schaltfläche hat keinen Schatten und kein Leuchten mehr, solange sie ausgewählt oder ihr Menü bzw. Fenster offen ist. Das gilt auch für Options-Kapseln, den
   gewählten Eintrag der Seitenleiste und gewählte Zeilen in Listen. Farbe und Haarlinie bleiben. Die blaue Hauptaktion schwebt weiter.
+  Das gilt auch für ‚Backup erstellen‘ in der Hinweis-Kachel und in der Erinnerung, solange das Teilen-Menü offen ist.
 - **Prüfungen:** APD-184/T-1 nach jedem Schritt der Grundregeln (`hig`): Ausgewähltes ohne Schatten, alles andere mit. Gegenprobe `masse:flach`.
 - AD-Bean: keine, weil nur Werte im gemeinsamen CSS.
 
