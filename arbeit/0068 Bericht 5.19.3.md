@@ -33,7 +33,8 @@ Reiselogbuch 3.76.3 und AppDesign 5.19.3 sind online, beide Pages-Läufe erfolgr
 
 ## Warum die Prüfungen die Fehler vorher übersahen
 
-- **Speichern und Ansehen:** Keine Prüfung schickte die App in den Hintergrund oder schloss einen Tag ohne Änderung mit älteren Daten.
+- **App schnell verlassen:** Eine Prüfung schickte die App zwar in den Hintergrund, achtete aber nur auf Ansicht und Lage, nicht auf noch ungespeicherten Text.
+- **Nur ansehen:** Geprüft war, dass sich ein Tag ohne Änderung schließen lässt, nicht, ob seine Daten danach gleich sind.
 - **Abgleichen:** Geprüft waren einzelne Fälle, nicht zufällig gemischte Abläufe auf zwei Geräten. Das macht jetzt `ablauf-abgleich-gewuerfelt`.
 - **ⓧ der Suche:** Bei sehr großer Schrift war nur langes Drücken geprüft, nicht kurzes Tippen.
 
