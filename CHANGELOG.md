@@ -15,6 +15,7 @@ APD-184, APD-185 und APD-187 und der Bau von APD-186 und RLB-134 sind freigegebe
 
 - **`v5/design.css`:** Eine ausgewählte Schaltfläche hat keinen Schatten und kein Leuchten mehr, solange sie ausgewählt oder ihr Menü bzw. Fenster offen ist. Das gilt auch für Options-Kapseln, den
   gewählten Eintrag der Seitenleiste und gewählte Zeilen in Listen. Farbe und Haarlinie bleiben. Die blaue Hauptaktion schwebt weiter.
+  Das gilt auch für ‚Backup erstellen‘ in der Hinweis-Kachel und in der Erinnerung, solange das Teilen-Menü offen ist.
 - **Prüfungen:** APD-184/T-1 nach jedem Schritt der Grundregeln (`hig`): Ausgewähltes ohne Schatten, alles andere mit. Gegenprobe `masse:flach`.
 - AD-Bean: keine, weil nur Werte im gemeinsamen CSS.
 
