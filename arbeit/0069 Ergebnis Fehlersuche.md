@@ -53,8 +53,9 @@
 tastatur-still, blatt, fenster, fenster-breite, smiley-leiste, suche-liste, einstellen, preis-km, gefuehrt, zuletzt-geloescht, abgleich, abgleich-faelle, abgleich-ui, verwerfen-abgleich, texte-ablaeufe, fremdtext, iphone, von der
 Prüfseite die Teile felder, suche, fenster, menue, sprechblase, grossanzeige. Dazu doku-regeln, schnittstelle-regeln und version-regeln.
 
-Ein Teil davon lief vor den letzten Änderungen: feld-cursor, texte-ablaeufe, abgleich-ui und verwerfen-abgleich vor F-7 bis F-10; regeln-ablauf, feld-rollen, tastatur, tastatur-still, blatt und fenster-breite vor
-einer Umstellung derselben Bedingung in F-1 ohne neue Wirkung.
+Auf dem Endstand liefen die drei neuen Prüfungen, regeln-ablauf, tastatur, bean-katalog, verlauf-vorschlaege, doku-regeln, schnittstelle-regeln und feld-rollen, feld-cursor, tastatur-still, blatt, fenster-breite,
+smiley-leiste, abgleich-ui, verwerfen-abgleich, texte-ablaeufe. Die übrigen liefen auf einem Stand, der sich davon nur in der zurückgenommenen Änderung zu E-7 (Smiley einfügen) unterscheidet; version-regeln lief
+früher, an den Versionen ist nichts geändert.
 
 **Nicht geprüft**
 
