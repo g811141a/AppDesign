@@ -521,9 +521,10 @@ export function measurePage([skip, sources, frameCheck]) {
     const L1 = lum(mix), L2 = lum(bg), cr = (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05);
     // R-1.9 (seit 4.35.0, APD-43 H3): mit ‚Kontrast erhöhen‘ jeder Text mindestens 4,5 : 1, ohne Ausnahmen
     const need = mehr ? 4.5 : fs >= 18 || parseInt(s.fontWeight) >= 700 ? 3 : 4.5;
-    // Bewusste Abweichungen: Weiß auf Systemblau, Orange --warn
-    if (!mehr && (same(bg, accent) || same(mix, accent) || same(mix, warn))) continue;
-    if (cr < need) res.contrast.push(`${cr.toFixed(2)} : 1 (mind. ${need}) ${fs} px ‚${txt.slice(0, 30)}‘`);
+    // Bewusste Abweichungen: Weiß auf Systemblau, Orange --warn – nicht im Suchtreffer (seit 5.24.0): auf Gelb und Hellorange ist Blau nicht lesbar
+    // (dunkel 1,35 : 1), ein Treffer hat überall dieselbe Schrift. Gegenprobe masse:treffer
+    if (!mehr && !e.closest('mark') && (same(bg, accent) || same(mix, accent) || same(mix, warn))) continue;
+    if (cr < need) res.contrast.push(`${cr.toFixed(2)} : 1 (mind. ${need}) ${fs} px ‚${txt.slice(0, 30)}‘${e.closest('mark') ? ' im Suchtreffer' : ''}`);
   }
   // R-1.9 (seit 4.35.0, APD-43 H3): mit ‚Kontrast erhöhen‘ auch jedes Icon mindestens 4,5 : 1 zu seinem Hintergrund (gefüllte Flächen
   // aus ::before zählen mit – Schaltflächen in Kapseln)

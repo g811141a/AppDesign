@@ -42,7 +42,7 @@
   --glas-licht: inset 0 1px 0 rgba(255,255,255,.8);
   --mark: #ffe45c;
   --mark-cur: #ffc46b;
-  --mark-cur-ink: inherit;
+  --mark-cur-ink: var(--ink);
   /* seit 5.21.0 (APD-186, R-3.2): ein Schatten für alles – Licht gerade von oben: oben kein Schatten, nur eine feine Linie, unten eine klare Kante; gleiche Form, höher =
      länger: 1 Schaltfläche, Kachel, Feld · 2 Menü, Sprechblase, gedrückt · 3 Fenster. Gefüllte Schaltflächen dieselbe Form in ihrer Farbe, ohne Linie (…-2 gedrückt).
      Schattenwerte stehen nur hier, überall sonst var(--shadow-…), auch in den Apps (schnittstelle.mjs shadowValues). Bis 5.20.0 --float, --table-shadow, --glow-accent, --glow-danger */
@@ -210,11 +210,10 @@ button.primary .ic.red { color: inherit; }
 .ad-searchfield-box .ad-searchfield-clear { width: calc(44px * var(--fb)); height: calc(44px * var(--fb)); margin: -6px; min-height: 0; min-width: 0; padding: 0; border: none; box-shadow: none; background: none; color: #a1a1a6; border-radius: 50%; }
 .ad-searchfield-clear .ad-searchfield-clear-icon { width: calc(20px * var(--k)); height: calc(20px * var(--k)); }
 /* Treffer gelb (markWords), der aktuelle hellorange (bis 5.5.0 mark und mark.cur in jeder App) */
-mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 1px; }
+/* Seit 5.24.0 (R-10.2): ein Treffer hat überall dieselbe lesbare Schrift – bis 5.23.0 erbte er die Farbe seiner Umgebung, blau im Link (dunkel 1,35 : 1) */
+mark { background: var(--mark); color: var(--ink); border-radius: 3px; padding: 0 1px; }
 mark.ad-searchfield-current { background: var(--mark-cur); color: var(--mark-cur-ink); }
-/* Treffer in grauer Schrift (small, z. B. die Unterpunkte der Vorlage) in Textfarbe, der aktuelle schwarz – Grau auf Gelb bzw. Orange hätte zu wenig
-   Kontrast (R-10.2; seit 5.6.0 – bis 5.5.0 zeigte die Vorlage ohne eigenes mark-CSS die Farben des Browsers, schwarz auf Gelb) */
-small mark { color: var(--ink); }
+/* Der aktuelle Treffer in grauer Schrift (small, z. B. die Unterpunkte der Vorlage) schwarz (R-10.2, seit 5.6.0) */
 small mark.ad-searchfield-current { color: #000; }
 /* Komponente ⓧ in Textfeldern (seit 4.29.0, APD-63 C3, R-5.6): wie im Suchfeld – rechts im Feld, solange es den Fokus
    hat und etwas drinsteht (AD-Bean field setzt die Schaltfläche hinter das Feld); der Text läuft nicht darunter. Seit 4.41.0 (APD-81) auch in

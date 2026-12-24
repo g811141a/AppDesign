@@ -314,6 +314,8 @@ export const GEGENPROBEN_MASSE = {
   farbe: { zeichen: /R-3\.6 APD-185\/T-1 /, was: 'gefüllte Schaltfläche wird beim Berühren weiß (APD-185/T-1)' },
   // seit 5.24.0 (APD-194): die Zusatzzeile unter dem Titel macht den Fensterkopf am iPhone quer höher, wie bis 5.23.0
   fensterkopf: { zeichen: /R-2\.4 APD-194\/T-1 /, was: 'Zusatzzeile unter dem Titel am iPhone quer (APD-194/T-1)', test: 'ablauf-preis-km' },
+  // seit 5.24.0 (R-10.2): ein Treffer im Link erbt dessen Blau, wie bis 5.23.0
+  treffer: { zeichen: /R-1[0]\.2 Kontrast .*im Suchtreffer/, was: 'Suchtreffer im Link blau statt in Textfarbe', test: 'ablauf-suche-woerter' },
   schattenoben: { zeichen: /R-3\.2 APD-186\/T-2 /, was: 'Schatten reicht nach oben wie bis 5.20.0 (APD-186/T-2)' },
 };
 function gegenprobeMasse(fall) {
@@ -322,6 +324,7 @@ function gegenprobeMasse(fall) {
   const f = {
     verborgen: () => stil('[hidden]:not(dialog):not(#side) { display: flex !important; }'),
     hover: () => stil('button:hover { background: #ff0000; }'),
+    treffer: () => stil('a mark, a mark.ad-searchfield-current { color: inherit !important; }'),
     gesperrt: () => stil('button:disabled, button[aria-disabled="true"], .check.sw:has(input:disabled), .check.chip:has(input:disabled) { opacity: .5 !important; }'),
     abbrechen: () => stil('button { font-weight: 600 !important; }'),
     fensterbreit: () => stil('#dlg:not(.wide) { width: 95vw !important; max-width: none !important; }'),
