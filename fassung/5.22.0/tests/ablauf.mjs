@@ -2754,7 +2754,7 @@ export const FENSTER_GEGENPROBEN = {
   // Verzögerung und 10 ms Dauer ist kein Gleiten; bleibt das Fenster nach dem Schließen der Tastatur oben stehen, ist es nicht in der Mitte
   'APD-167/T-2': ['design.css', 'dialog.gleitet.runter { transition: top .25s ease-in-out; }', 'dialog.gleitet.runter { transition: none; }'],
   'APD-167/T-3': ['design.css', 'dialog.gleitet.runter { transition: top .25s ease-in-out; }', 'dialog.gleitet.runter { transition: top 10ms ease-in-out 200ms; }'],
-  'APD-167/T-4': ['ui.js', '    if (ganz && (kbOffen() || d.contains(document.activeElement) && document.activeElement.matches(FELD))) return;', '    if (ganz) return;'],
+  'APD-167/T-4': ['ui.js', '    if (ganz && (dlgPressed || kbOffen() || d.contains(document.activeElement) && document.activeElement.matches(FELD))) return;', '    if (ganz) return;'],
   // APD-169/T-3, T-4 (seit 5.12.0, Safari-Modell iPhone quer mit aufVerzug 100 und Tastatur 292 px): M-8 muss rot werden – ohne Umrandung und Schatten
   // (fokusRand 0) steht das Feld nur 4 px unter dem oberen Rand des Inhalts; rollt der Inhalt nach dem Öffnen der Tastatur 30 px weiter, liegt das Feld darüber
   // APD-168/T-2 (seit 5.12.0): wie bis 5.11.0 gleitet das Fenster bei jeder Meldung von Safari, auch beim Drehen – Reiselogbuch tests/ablauf-drehen-iphone.mjs,
