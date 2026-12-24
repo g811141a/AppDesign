@@ -46,6 +46,7 @@ Sitzungen: 0063 = session_01HyGMKQENJHeSLzTQDFLeSR (arbeitet), 0062 = session_01
    - **Bei gemeinsamer Veröffentlichung:** Import fe11502 (`bau-0072-rlb6`) muss spätestens mit auf dessen `main`, sonst wird sein Selbsttest rot.
    - Nächste freie Nummern laut 0063: APD-202, RLB-143, P-159.
    - **Stand 0074:** Zweige `vorbereitung-5.26.0` (AppDesign 771814e), `vorbereitung-3.83.0` (Reiselogbuch, 62ec30e plus Baudatum), Import 6efabf9 (`vorbereitung-bus`), Selbsttest gegen 3.83.0 grün. Voller Lauf mit `node tests/alle.mjs --gruen-uebernehmen` seit 24.12.2026, 22:15 Uhr (Berlin). Danach `los --app reiselogbuch`, dann Import auf `main`, dann Bericht mit P-158.
+   - **Danach 5.27.0, nur AppDesign (`los` ohne `--app`, Probe-Prüflauf):** `bau-0063-nacht`, Stand bfcc910, endgültigen Commit und grüne Katalog-Läufe meldet 0063. Freigabe laut 0063 im Chat 0063: ‚Ja, 5.27.0 nach 3.83.0 veröffentlichen, wenn alles grün ist‘. Vor `los` in 0074 selbst bestätigen lassen.
 5. **Offene Entscheidungen der Nacht-Sitzungen 0069 bis 0073** legt 0063 vor (Ergebnisse in `arbeit/` auf `bau-0063-field`): nicht doppelt fragen.
 6. Symbol ‚Test ⓧ‘ beim Nutzer erst nach einem Backup löschen lassen. Der Auslöser des Zustands aus P-155 bleibt unbekannt.
 7. Am Ende 0060 als Elternsitzung von 0061 informieren.
