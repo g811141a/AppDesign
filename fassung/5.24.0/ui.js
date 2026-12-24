@@ -2334,6 +2334,45 @@ function onDayChange(fn) {
   plane();
 }
 
+// Lage eines schwebenden Hinweises unten (Meldung der AD-Bean pathmonitor, seit 4.15.0; AD-Bean notice mit style 'floating', APD-195): mittig im freien
+// Bereich neben einer sichtbaren Seitenleiste, mit Platz für ‚Nach oben / Ans Ende‘, über Backup-Kachel, Offline-Zeile, unterer Leiste und Tastatur.
+// stays: der Hinweis bleibt stehen – seine Breite hängt dann nicht davon ab, ob die Schaltflächen gerade zu sehen sind; am iPhone steht er über ihnen.
+// keepPlaced hält ihn an seiner Stelle, bis die zurückgegebene Funktion läuft.
+function placeFloatingNotice(t, stays = false) {
+  if (!t.getClientRects().length) return;
+  const side = document.getElementById('side'), phone = document.documentElement.classList.contains('phone');
+  const r = side && !side.hidden && !phone ? side.getBoundingClientRect() : null;
+  const left = r && r.width ? r.right : 0;
+  // Mittig im freien Bereich; seitlich Platz für ‚Nach oben / Ans Ende‘ (72 px je Seite)
+  t.style.setProperty('--toast-x', Math.round((left + innerWidth) / 2) + 'px');
+  const fab = document.querySelector('.ad-scrollview-buttons:not([hidden]):not(.unavailable):not(.off)');
+  // stays: neben den Schaltflächen, wenn dort genug Platz bleibt (sie wachsen mit der Textgröße), sonst über ihnen
+  const buttons = stays ? document.querySelector('.ad-scrollview-buttons')?.getBoundingClientRect() : null;
+  const margin = Math.max(144, 2 * Math.round((buttons?.width || 0) + 28));
+  const beside = stays ? !phone && innerWidth - left - margin >= 300 * (buttons?.width || 44) / 44 : fab || left || innerWidth >= 700;
+  t.style.setProperty('--toast-w', Math.max(200, Math.round(innerWidth - left - (beside ? stays ? margin : 144 : 32))) + 'px');
+  // Über einer festen unteren Leiste (iPhone, .bbar), sonst am unteren Rand
+  // iPhone-Startliste: über der Backup-Kachel bzw. (ohne Kachel, seit 4.34.0) über der Offline-Zeile – die Meldung verdeckt sie nicht
+  const bar = document.querySelector('.bbar')?.getBoundingClientRect();
+  const tile = !left && side && !side.hidden ? sideFootRect(side) : null;
+  // die kurze Meldung steht über einem Hinweis, der bleibt
+  const card = stays ? null : document.querySelector('.ad-notice.floating:not([hidden])');
+  if (card) placeFloatingNotice(card, true);   // zuerst: die Offline-Zeile hebt gerade auch ihn an
+  const below = card?.getBoundingClientRect();
+  const above = (box, gap) => box && box.height ? innerHeight - box.top - 28 + gap : 0;
+  const lift = Math.max(bar && bar.height ? innerHeight - bar.top : 0, above(tile, 10), above(beside ? null : buttons, 10), above(below, 10));
+  t.style.setProperty('--toast-lift', Math.round(lift) + 'px');
+}
+function keepPlaced(t, root = document.body, stays = false) {
+  const place = () => requestAnimationFrame(() => t.isConnected && placeFloatingNotice(t, stays));
+  placeFloatingNotice(t, stays);
+  // Wechselt die Seite, solange der Hinweis steht (z. B. iPhone: zurück in die Startliste), neu ausrichten
+  const watch = new MutationObserver(place);
+  watch.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+  window.addEventListener('resize', place);
+  return () => { watch.disconnect(); window.removeEventListener('resize', place); };
+}
+
 /* ---------- AD-Bean pathmonitor: Offline-Hinweis (seit 4.15.0, R-1.5, APD-6 Variante c; seit 5.20.0 als Bean, APD-136 Paket 4, R-1.13) ---------- */
 
 // Solange die App offline arbeitet, steht unter der Backup-Kachel (Seitenleiste bzw. Startliste) grau ‚Offline – alles
@@ -2353,24 +2392,6 @@ function createPathmonitor(root) {
   const hoerer = { change: new Set() };
   let status = 'satisfied', toastTimer = null, toastClose = null;
   const offline = () => status === 'unsatisfied';
-  function placeToast() {
-    const t = document.querySelector('.ad-pathmonitor-toast');
-    if (!t) return;
-    const side = document.getElementById('side');
-    const r = side && !side.hidden && !document.documentElement.classList.contains('phone') ? side.getBoundingClientRect() : null;
-    const left = r && r.width ? r.right : 0;
-    // Mittig im freien Bereich; seitlich Platz für ‚Nach oben / Ans Ende‘ (72 px je Seite)
-    t.style.setProperty('--toast-x', Math.round((left + innerWidth) / 2) + 'px');
-    const fab = document.querySelector('.ad-scrollview-buttons:not([hidden]):not(.unavailable):not(.off)');
-    t.style.setProperty('--toast-w', Math.max(200, Math.round(innerWidth - left - (fab || left || innerWidth >= 700 ? 144 : 32))) + 'px');
-    // Über einer festen unteren Leiste (iPhone, .bbar), sonst am unteren Rand
-    // iPhone-Startliste: über der Backup-Kachel bzw. (ohne Kachel, seit 4.34.0) über der Offline-Zeile – die Meldung verdeckt sie nicht
-    const bar = document.querySelector('.bbar')?.getBoundingClientRect();
-    const tile = !left && side && !side.hidden ? sideFootRect(side) : null;
-    const lift = Math.max(bar && bar.height ? innerHeight - bar.top : 0, tile && tile.height ? innerHeight - tile.top - 28 + 10 : 0);
-    t.style.setProperty('--toast-lift', Math.round(lift) + 'px');
-  }
-  window.addEventListener('resize', () => requestAnimationFrame(placeToast));
   function showToast() {
     toastClose?.();   // höchstens eine Meldung zugleich (samt Beobachter)
     clearTimeout(toastTimer);
@@ -2383,11 +2404,8 @@ function createPathmonitor(root) {
     if (t.showPopover) t.popover = 'manual';
     root.appendChild(t);
     try { t.showPopover?.(); } catch {}
-    placeToast();
-    // Wechselt die Seite, solange die Meldung steht (z. B. iPhone: zurück in die Startliste), neu ausrichten
-    const watch = new MutationObserver(() => requestAnimationFrame(placeToast));
-    watch.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
-    const close = toastClose = () => { watch.disconnect(); t.remove(); toastClose = null; };
+    const stopPlacing = keepPlaced(t, root);
+    const close = toastClose = () => { stopPlacing(); t.remove(); toastClose = null; };
     t.onclick = close;
     toastTimer = setTimeout(close, 4000);
     // R-1.8 (seit 4.35.0, V13): angesagt über den Ansage-Bereich (auch bei offenem Fenster), die Meldung selbst ohne role="status"
@@ -2879,26 +2897,31 @@ const alert = createAlert(msg);
 // Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
 //   createNotice(element, { message, detail, buttons, style, icon, closable }) – macht element (z. B. ein leeres <div class="step">) zum Hinweis-Kasten
 //   n.message (HTML, lesen und setzen) · n.detail (HTML, Standard '') · n.buttons (Standard [], je { id, label, icon, primary }) – setzen baut neu auf
-//   n.style ('box' = Kasten, mittig; 'bar' = Hinweisleiste) · n.icon (Symbol der Leiste) · n.closable (x ‚Hinweis ausblenden‘ in der Leiste) – ebenso
+//   n.style ('box' = Kasten, mittig; 'bar' = Hinweisleiste; 'floating' = schwebende Karte unten) · n.icon (Symbol der Leiste) · n.closable (x ‚Hinweis ausblenden‘ in der Leiste) – ebenso
 //   n.remove() · n.on('action', ({ id }) => …) → abmelden – eine Schaltfläche wurde angetippt · n.on('close', …) – das x wurde angetippt
 // Seit 5.19.0 (APD-149 Stufe 5): Hinweisleiste (style 'bar'), z. B. ‚gesperrt‘ über einer Vorschau – Symbol, Text und Schaltfläche links in einer Zeile,
 // rechts das x; sie steht beim Rollen unter der Kopfzeile fest. Vorbild TipView (TipKit: Symbol, Text, Schaltfläche, x). Nach close nimmt die Bean die
 // Leiste weg, wenn die App sie nicht schon neu aufgebaut hat. Bis dahin baute das Reiselogbuch sie selbst (‚gesperrt‘).
-// CSS nur unter .ad-notice (Kasten; .ad-notice.bar Leiste mit .ad-notice-content, .ad-notice-icon, .ad-notice-text, .ad-notice-close) und
+// APD-195 (Entwurf): schwebende Karte (style 'floating') unten über der Seite, für einen Hinweis, der bleibt, bis man ihn antippt oder schließt – Text,
+// Schaltfläche und x in einer Zeile, Lage wie die Meldung ‚Du bist offline‘ (placeFloatingNotice). Sie sperrt nichts; angesagt wird sie von dem, der sie zeigt.
+// CSS nur unter .ad-notice (Kasten; .ad-notice.floating Karte; .ad-notice.bar Leiste mit .ad-notice-content, .ad-notice-icon, .ad-notice-text, .ad-notice-close) und
 // .ad-notice-buttons (Schaltflächenzeile).
 function createNotice(element, { message = '', detail = '', buttons = [], style = 'box', icon = '', closable = false } = {}) {
   const hoerer = { action: new Set(), close: new Set() };
   const stand = { message, detail, buttons, style, icon, closable };
+  let stopPlacing = null;
   const melde = (name, info) => hoerer[name].forEach(fn => { try { fn(info); } catch (e) { console.error(e); } });
   function aufbauen() {
     if (!(element instanceof Element)) return;
-    const leiste = stand.style === 'bar';
+    const karte = stand.style === 'floating', leiste = stand.style === 'bar' || karte;
     const knoepfe = (stand.buttons || []).map((b, i) => `<button type="button" data-i="${i}"${b.id ? ` id="${esc(b.id)}"` : ''}${b.primary ? ' class="primary"' : ''}>${b.icon ? ic(b.icon) : ''}${esc(b.label || '')}</button>`).join('');
     const text = `${stand.message || ''}${stand.detail ? `<div class="hint">${stand.detail}</div>` : ''}`, zeile = knoepfe ? `<div class="ad-notice-buttons">${knoepfe}</div>` : '';
-    element.classList.toggle('bar', leiste);
-    element.innerHTML = leiste ? `<div class="ad-notice-content" role="status">${stand.icon ? `<span class="ad-notice-icon">${ic(stand.icon)}</span>` : ''}<div class="ad-notice-text">${text}</div>${zeile}${
+    element.classList.toggle('bar', leiste && !karte);
+    element.classList.toggle('floating', karte);
+    element.innerHTML = leiste ? `<div class="ad-notice-content"${karte ? '' : ' role="status"'}>${stand.icon ? `<span class="ad-notice-icon">${ic(stand.icon)}</span>` : ''}<div class="ad-notice-text">${text}</div>${zeile}${
       stand.closable ? `<button type="button" class="round ad-notice-close" aria-label="Hinweis ausblenden">${ic('x')}</button>` : ''}</div>` : text + zeile;
     element.querySelectorAll('.ad-notice-buttons button').forEach(x => x.onclick = () => melde('action', { id: stand.buttons[+x.dataset.i]?.id || '' }));
+    stopPlacing?.(); stopPlacing = karte && element.isConnected ? keepPlaced(element, document.body, true) : null;
     const x = element.querySelector('.ad-notice-close');
     if (x) x.onclick = () => { melde('close'); if (x.isConnected) bean.remove(); };
     // seit 4.70.2 (P-124/F-1): steht der Kasten in einem offenen Hinweisfenster (AD-Bean alert), rechnet es Breite und Lage sofort neu
@@ -2908,10 +2931,10 @@ function createNotice(element, { message = '', detail = '', buttons = [], style 
     get message() { return stand.message; }, set message(v) { stand.message = v || ''; aufbauen(); },
     get detail() { return stand.detail; }, set detail(v) { stand.detail = v || ''; aufbauen(); },
     get buttons() { return [...stand.buttons]; }, set buttons(v) { stand.buttons = Array.isArray(v) ? v : []; aufbauen(); },
-    get style() { return stand.style; }, set style(v) { stand.style = v === 'bar' ? 'bar' : 'box'; aufbauen(); },
+    get style() { return stand.style; }, set style(v) { stand.style = ['bar', 'floating'].includes(v) ? v : 'box'; aufbauen(); },
     get icon() { return stand.icon; }, set icon(v) { stand.icon = v || ''; aufbauen(); },
     get closable() { return stand.closable; }, set closable(v) { stand.closable = !!v; aufbauen(); },
-    remove() { element?.remove?.(); },
+    remove() { stopPlacing?.(); stopPlacing = null; element?.remove?.(); },
     on(name, fn) { const h = hoerer[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
   };
   if (!(element instanceof Element)) { console.error('notice: element fehlt'); return bean; }
@@ -3206,9 +3229,62 @@ function createGuidedform(form, { pages = [], active = false } = {}) {
 //   a.versionItem() → { note: '<name> · Version <version>[ · erstellt am <built>] · AppDesign <Fassung>', longPress: true } (Eintrag fürs Mehr-Menü)
 //   a.launch() – Darstellung anwenden, history.scrollRestoration 'manual', Service Worker anmelden (nur unter https, updateViaCache 'none')
 //   a.on('mismatch', ({ requires, loaded }) => …) → abmelden – der Hinweis ‚Neue Version wird geladen‘ erscheint
+// APD-195 (Entwurf, Wortlaut nicht freigegeben): neue Version. launch() fragt bei der Rückkehr in die App, sobald wieder Netz da ist, und alle 10 min,
+// solange sie sichtbar ist, nach einer neuen sw.js. Der neue Service Worker lädt alle Dateien, übernimmt die Seite und nennt auf { version: '?' } seine
+// Version ({ version }, AD-Bean serviceworker). Ist sie neuer als version, steht unten die Karte ‚Neue Version‘ mit ‚Neu laden‘ und x (AD-Bean notice, floating).
+// Sie ist ausgeblendet, solange etwas offen ist (Fenster, Menü, Sprechblase, Teilen) oder ein Eingabefeld den Fokus hat – so geht beim Neuladen keine Eingabe
+// verloren. Ohne Netz kommt keine Meldung; nach dem x kommt sie für diese Version nicht wieder.
+//   a.update (nur lesen: '' oder die Version, die bereitliegt) · a.reload() → false, solange etwas offen ist, sonst lädt die App neu
+//   a.on('update', ({ version }) => …) → abmelden – eine neue Version liegt bereit
 // Kein eigenes CSS.
+const UPDATE_EVERY = 600000;
+const newerVersion = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number);
+  for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+  return false; };
 function createApplication({ name, version, built = '', requires, serviceWorker = 'sw.js' } = {}) {
-  const hoerer = { mismatch: new Set() };
+  const hoerer = { mismatch: new Set(), update: new Set() };
+  let update = '', card = null, launched = false;
+  const busy = () => presentation.stack.length > 0 || Boolean(document.activeElement?.matches?.(FELD));
+  function showCard() {
+    if (!card) return;
+    const off = busy();
+    if (card.hidden !== off) { card.hidden = off; if (!off) placeFloatingNotice(card, true); }   // sofort an seiner Stelle, nicht erst im nächsten Bild
+    if (off || card.dataset.announced) return;
+    card.dataset.announced = '1';
+    liveregion.announce(`Neue Version. ${name} ${update} ist bereit.`);
+  }
+  function offer(v) {
+    if (!/^\d+(\.\d+)*$/.test(v) || !newerVersion(v, update || version)) return;
+    update = v;
+    card?.remove();
+    card = document.createElement('div');
+    card.hidden = true;
+    document.body.append(card);
+    const n = createNotice(card, { style: 'floating', message: '<b>Neue Version</b>', detail: `${esc(name)} ${esc(v)}`,
+      buttons: [{ id: 'adReload', label: 'Neu laden' }], closable: true });
+    n.on('action', () => bean.reload());
+    n.on('close', () => { n.remove(); card = null; });
+    showCard();
+    hoerer.update.forEach(fn => { try { fn({ version: v }); } catch (e) { console.error(e); } });
+  }
+  function watchUpdates() {
+    const sw = navigator.serviceWorker, ask = () => sw.controller?.postMessage({ version: '?' });
+    const check = () => {
+      if (document.visibilityState !== 'visible' || pathmonitor.status !== 'satisfied') return;
+      ask();
+      sw.getRegistration().then(r => r?.update()).catch(() => {});   // ohne Netz scheitert die Frage – keine Meldung
+    };
+    sw.addEventListener('message', e => { if (typeof e.data?.version === 'string') offer(e.data.version); });
+    sw.addEventListener('controllerchange', ask);
+    sw.startMessages?.();
+    ask();
+    document.addEventListener('visibilitychange', check);
+    window.addEventListener('pageshow', e => { if (e.persisted) check(); });
+    pathmonitor.on('change', check);
+    setInterval(check, UPDATE_EVERY);
+    presentation.on('change', showCard);
+    ['focusin', 'focusout'].forEach(ev => document.addEventListener(ev, () => requestAnimationFrame(showCard)));
+  }
   // design.css nennt ihre Fassung in --ad-version; fehlt sie, ist die Datei älter
   const geladen = () => ({ script: AD_VERSION,
     style: getComputedStyle(document.documentElement).getPropertyValue('--ad-version').trim().replace(/"/g, '') || 'älter' });
@@ -3218,6 +3294,8 @@ function createApplication({ name, version, built = '', requires, serviceWorker 
     get requires() { return requires; }, get serviceWorker() { return serviceWorker; },
     get loaded() { return geladen(); },
     get outdated() { return anders(geladen()); },
+    get update() { return update; },
+    reload() { if (busy()) return false; location.reload(); return true; },
     versionItem() { return { note: `${name} · Version ${version}${built ? ` · erstellt am ${built}` : ''} · AppDesign ${AD_VERSION}`, longPress: true }; },
     launch() {
       appearance.refresh();
@@ -3227,6 +3305,7 @@ function createApplication({ name, version, built = '', requires, serviceWorker 
       if (serviceWorker && 'serviceWorker' in navigator && location.protocol === 'https:') {
         try { navigator.serviceWorker.register(serviceWorker, { updateViaCache: 'none' }).catch(() => {}); } catch (e) { /* ohne Service Worker */ }
       }
+      if (serviceWorker && 'serviceWorker' in navigator && !launched) { launched = true; watchUpdates(); }
     },
     on(ereignis, fn) { const h = hoerer[ereignis]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
   };
