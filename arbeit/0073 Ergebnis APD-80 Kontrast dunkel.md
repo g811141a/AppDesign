@@ -2,7 +2,7 @@
 
 **Stand 24.12.2026** · Zweig `bau-0073-apd80` · nur Muster und Vorlage, in `v5/` ist nichts geändert, nichts veröffentlicht. Gemessen am Stand 5.24.0 / 3.81.0.
 
-> **Entscheidung des Nutzers (24.12.2026, im Chat bei 0073): ‚Die empfohlene variante d bitte‘.** Auf die Frage ‚Soll es das hellere Blau (D2) werden?‘: **‚Ja‘**. Damit sind Punkt 1 und 2 in Abschnitt 8 entschieden: **D2**. Offen bleiben allgemeine Regel und Wortlaut. Das ist kein Ja zum Bauen: Die Bau-Frage folgt eigens.
+> **Entscheidung des Nutzers (24.12.2026, im Chat bei 0073): ‚Die empfohlene variante d bitte‘.** Auf die Frage ‚Soll es das hellere Blau (D2) werden?‘: **‚Ja‘**. Damit sind Punkt 1 und 2 in Abschnitt 8 entschieden: **D2**. Auf die Frage ‚Gibst du diesen Wortlaut als allgemeine Regel für alle Apps frei?‘, mit altem und neuem Text im Chat: **‚Ja‘**. Damit sind alle vier Punkte entschieden. Das ist kein Ja zum Bauen: Die Bau-Frage folgt eigens.
 
 **Für dich zum Ansehen** (Probeseite öffnen, sie startet mit D):
 1. Oben zwischen ‚Heute‘ und ‚D‘ wechseln: Heben sich die Kacheln genug ab, auch im Dunkeln?
@@ -97,7 +97,7 @@ Auffällig: Fenster und Kachel haben dieselbe Farbe (1,00 : 1), heute und in jed
 2. **Markierte Kacheln, besteht schon heute:** Blaue Links haben auf Gelb 3,11 : 1 und auf Blau 3,49 : 1. D ändert daran nichts, D2 behebt es (4,62 und 5,19).
 3. Sonst in keiner der 25 Ansichten ein Fund durch D.
 
-## 8. Zu entscheiden (noch 2)
+## 8. Entscheidungen (alle getroffen)
 
 1. ~~Welche Variante?~~ **Entschieden: D** (Nutzer, 24.12.2026).
 2. ~~Blau: D oder D2?~~ **Entschieden: D2** (Nutzer, 24.12.2026). D2 ist D mit `#54aaff` für blauen Text und blaue Icons. Gefüllte blaue Flächen behalten Apples `#0a84ff`.
@@ -111,10 +111,10 @@ Auffällig: Fenster und Kachel haben dieselbe Farbe (1,00 : 1), heute und in jed
 
    - **Grund:** R-10.2 verlangt 4,5 : 1. D verschlechtert die Links, D2 erfüllt die Regel auf all diesen Flächen, und die Ausnahme für blauen Text entfällt dunkel ganz. Auf Schaltflächen (`--btn`) wären es 3,97 : 1.
    - **Preis:** zwei Blautöne nebeneinander, und `#54aaff` ist kein Apple-Wert (Apple: `#0a84ff` bisher, `#5cb8ff` bei erhöhtem Kontrast). Apples `#409cff` reicht auf der Kachel (5,47), im Menü und auf Gelb aber nicht (4,26 und 4,00).
-3. **Als allgemeine Regel für alle Apps?** Empfehlung **ja**, die Farben stehen ohnehin nur in AppDesign.
-4. **Wortlaut in 9 freigeben?** Empfehlung **ja**.
+3. ~~Als allgemeine Regel für alle Apps?~~ **Entschieden: ja** (Nutzer, 24.12.2026), die Farben stehen ohnehin nur in AppDesign.
+4. ~~Wortlaut in 9 freigeben?~~ **Freigegeben** (Nutzer, 24.12.2026). Eingesetzt wird er zusammen mit dem Bau, damit Richtlinie und `design.css` zusammenpassen.
 
-## 9. Wortlaut (Entwurf für D2, nicht eingesetzt)
+## 9. Wortlaut für D2 (freigegeben 24.12.2026, noch nicht eingesetzt)
 
 **Designrichtlinie 2, Einleitung – alt:** ‚Helligkeitsstufen wie bei Apple: Hintergrund → Kasten/Fenster → Schaltfläche (im Dunkelmodus Schwarz → Dunkelgrau → heller).‘
 **neu:** ‚Helligkeitsstufen wie bei Apple: Hintergrund → Kasten/Fenster → Schaltfläche (im Dunkelmodus Schwarz → Dunkelgrau → heller). Dunkel ist ein Schatten auf Schwarz nicht zu sehen; darum setzen dort eine hellere Kante (`--shadow-line`) und Apples Graustufen für erhöhten Kontrast Kacheln, Menüs und Fenster ab.‘
@@ -163,7 +163,7 @@ R-1.9 und R-3.2 bleiben im Wortlaut.
 
 **Entwurf CHANGELOG:** ‚**Kontrast dunkel (APD-80):** Kacheln, Fenster und Menüs heben sich im dunklen Modus deutlicher ab: Flächen eine halbe Stufe heller (Kachel #242426), feine Kante heller, grauer und blauer Text besser lesbar. Die Seite bleibt schwarz, hell und Ausgabe unverändert. AD-Bean: keine, weil sich nur Farbwerte ändern.‘
 
-**Entwurf Backlog APD-80 (Ergänzung):** ‚Muster, Messung und Vorlage fertig (Sitzung 0073, `arbeit/0073 Ergebnis APD-80 Kontrast dunkel.md`): Variante D mit hellerem Blau (D2) gewählt (Nutzer 24.12.2026); offen: allgemeine Regel, Wortlaut, danach Bau-Frage.‘
+**Entwurf Backlog APD-80 (Ergänzung):** ‚Muster, Messung und Vorlage fertig (Sitzung 0073, `arbeit/0073 Ergebnis APD-80 Kontrast dunkel.md`): Variante D mit hellerem Blau (D2) gewählt, allgemeine Regel und Wortlaut freigegeben (Nutzer 24.12.2026); bereit, offen nur die Bau-Frage.‘
 
 ## 11. Folgeauftrag: Suchtreffer in blauen Links behoben (eigener Commit, unabhängig von APD-80)
 
