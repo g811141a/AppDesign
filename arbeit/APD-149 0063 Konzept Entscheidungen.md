@@ -35,6 +35,7 @@ Ins Konzept (22.1) kommen sie gesammelt, sobald alle fünf besprochen sind: Prü
 
 - **Nucleus/E-24 Speicher: ja** (‚Ja, die Daten sollen in die Datenbank umziehen‘). Je App eine eigene Datenbank im Browser (IndexedDB); die Packliste nutzt sie zuerst, das Reiselogbuch zieht in Schritt 4.2 um, die alten Daten bleiben als Kopie.
 - **Nucleus/E-17 Stil: ja** (‚Ja‘ auf ‚Soll der Stil je Gerät gelten?‘). Die Wahl gilt je Gerät und je App und wandert nicht mit dem Abgleich; Vorschau, HTML und PDF bleiben im neutralen, hellen Aussehen; ein Stil ändert nur das Aussehen.
+- **Nucleus/E-27 Fehlerprotokoll: ja** (‚Ja, mit Fehlerprotokoll ohne meine Inhalte‘). Nur Zeitpunkt, Version, Bean, Art und Stelle im Code, nie Eingaben oder Meldungstexte; verlässt das Gerät nur durch Teilen; Hinweis nach drei gleichen Fehlern an einem Tag; 50 Einträge.
 - **Beim Einarbeiten bereinigen:** ‚Zwei offene Fenster‘ steht doppelt (11.2 und 11.3), und die Fundliste in Kapitel 2 des Umsetzungsplans nennt es zu Unrecht als Lücke.
 
 ## Beim Einarbeiten berichtigt
