@@ -198,6 +198,36 @@ Ja zum Bau und zur Veröffentlichung, Prüflauf voll (Nutzer 22.12.2026, Sitzung
 - Neuer Punkt in Abschnitt 1: Rückfragen setzen IT-Fachwissen voraus und fragen nach dem Wert selbst (Wortlaut freigegeben, Nutzer 23.12.2026, Sitzung AppDesign 0065, im Fenster).
 - AD-Bean: keine, weil nur ein Text der Zusammenarbeit dazukommt.
 
+## 5.19.3 – 24.12.2026
+
+AppDesign 5.19.3 · Designrichtlinie allgemein 5.19.3 · Zusammenarbeit allgemein 3.30.0 · Reiselogbuch 3.76.3 (Fassung 5.19.3)
+
+Korrektur gegen Datenverlust, gefunden in der Fehlersuche der Sitzungen AppDesign 0069 und 0072. Ja zu Bau und Veröffentlichen nach grünem Prüflauf (Nutzer 24.12.2026,
+Sitzung AppDesign 0063, im Chat). Vorbereitet in 0063, gebaut in der Sitzung AppDesign 0068. Usertest: P-156 im Reiselogbuch.
+
+**APD-142 – Beim Abgleichen und Speichern geht nichts mehr still verloren**
+
+- **`v5/ui.js` (`createSync`):** ‚Zuletzt gelöscht‘ behält beim Abgleich den ganzen Inhalt, auch was das andere Gerät vor dem Löschen eingetragen hat. Bleibt ein Eintrag trotz einer Löschung, enthält er die Änderungen beider
+  Geräte. Eine Sperre gilt mit dem Stand beider Geräte.
+- **`v5/ui.js` (`createSync`):** Geleertes bleibt leer, auch wenn später ein älteres Backup abgeglichen wird. Vorher kam ein gelöschter Tag oder eine aufgehobene Sperre zurück.
+- **`v5/ui.js` (`storage`):** Ist der Speicher beim Start nicht lesbar, bleiben die lesbaren Einträge sichtbar, und der alte Text wird vor dem ersten Speichern beiseitegelegt. Vorher überschrieb das nächste Speichern alles.
+- **`v5/ui.js` (`backup`):** Eine Datei mit einem unbrauchbaren Eintrag wird mit Meldung abgelehnt.
+- **Prüfungen:** `abgleich.mjs`, `backup.mjs` (`checkSpeicherUnlesbar`), im Reiselogbuch `ablauf-fehlersuche` und `ablauf-abgleich-gewuerfelt`, gegen 5.19.2 rot.
+- AD-Bean: `storage`, `backup`
+
+**APD-124 – ⓧ bei großer Schrift, Klick nach dem Leeren**
+
+- **`v5/ui.js` (`touchUpInside`):** Ab der Textgröße AX1 wirkte das ⓧ der Suche mit dem Finger nicht (seit 5.19.2). Leert das ⓧ ein langes Textfeld und rückt der Inhalt nach, löst dieselbe Berührung nichts anderes mehr aus,
+  z. B. das ↺ der Smiley-Leiste.
+- **Prüfungen:** im Reiselogbuch `ablauf-fehlersuche`, gegen 5.19.2 rot.
+- AD-Bean: `field`, `searchfield`
+
+**APD-167 – Häkchen wirkt beim ersten Tipp, auch mit angeschlossener Tastatur**
+
+- **`v5/ui.js`:** Beim Drücken einer Schaltfläche rückte das beim Schreiben gewachsene Fenster in die Mitte, und der Tipp ging daneben. Jetzt steht es still, bis der Tipp fertig ist (R-4.4).
+- **Prüfungen:** im Reiselogbuch `ablauf-fehlersuche`, gegen 5.19.2 rot.
+- AD-Bean: keine, weil die Lage der Fenster ein innerer Teil von `ui.js` ist.
+
 ## 5.19.2 – 23.12.2026
 
 AppDesign 5.19.2 · Designrichtlinie allgemein 5.19.2 · Zusammenarbeit allgemein 3.30.0 · Reiselogbuch 3.76.2 (Fassung 5.19.2)
