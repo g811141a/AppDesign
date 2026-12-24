@@ -27,6 +27,12 @@
 9. **Agent:** Drei Stufen: ansehen (nur freigegebene Ordner), vorschlagen (Liste, der Nutzer bestätigt alles, einen Teil oder nichts), selbst erledigen (nur einzeln freigegebene Regeln, jederzeit widerrufbar). Nie endgültig löschen, nur Papierkorb; nie überschreiben; jede Aktion im Protokoll und rückgängig zu machen; nichts außerhalb der freigegebenen Ordner; Inhalte verlassen den Mac nur mit Zustimmung. Oberfläche AppDesign, dazu ein Hilfsprogramm auf dem Mac (Technik offen, Java möglich). Vorschlagen, bestätigen, protokollieren und rückgängig machen als allgemeine Beans.
 10. **Sprachen:** Deutsch und Englisch von Anfang an. Der Benutzer entscheidet selbst, die Vorgabe ist die aktuelle Spracheinstellung des Geräts. Ist dort keine der angebotenen Sprachen eingestellt, gilt Deutsch.
 
+## Festlegungen aus Kapitel 22.2 einzeln besprochen (Nutzer, Sitzung AppDesign 0063, im Chat)
+
+Ins Konzept (22.1) kommen sie gesammelt, sobald alle fünf besprochen sind: Prüfen, Speicher, Stil, Fehlerprotokoll, Adresse.
+
+- **Nucleus/E-8 Prüfen: ja** (‚Ja, geänderte und abhängige Beans prüfen genügt‘). Geprüft werden geänderte Beans und alle, die sie benutzen, dazu immer das Zusammenspiel; voller Lauf bei geänderter Grundlage, neuem Prüf-Browser, nicht zuzuordnender Änderung und spätestens nach fünf Versionen. Gilt ab AppDesign 6, der Wortlaut für Zusammenarbeit 0 Nr. 2 wird in Etappe 1 vorgelegt.
+
 ## Beim Einarbeiten berichtigt
 
 - Grundsätze heißen G-1 bis G-15, `G-n` ist aber für Gestaltungsregeln vergeben (Zusammenarbeit 2.4): umbenennen.
