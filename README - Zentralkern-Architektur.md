@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.7.0** · Stand 24.12.2026 · Entwurf zur Freigabe
+**Version 0.8.0** · Stand 24.12.2026 · Entwurf zur Freigabe
 
 ## 0. Über dieses Dokument
 
@@ -1412,6 +1412,22 @@ Viele Entscheidungen beruhen auf Vorbildern: Apples Human Interface Guidelines (
 
 Die Seite ‚Quellen‘ entsteht aus den Steckbriefen und ist deshalb immer vollständig.
 
+**Wo die Dokumente liegen:**
+
+| Dokument | Original | Bei uns |
+|---|---|---|
+| **HIG** (Human Interface Guidelines) | online: developer.apple.com/design/human-interface-guidelines | was wir übernehmen, in eigenen Worten im Steckbrief; feste Werte wie Textgrößen in der Basis |
+| **Apple-Entwickler-Dokumentation** (UIKit, SwiftUI, WebKit), WWDC-Videos, Foren | online: developer.apple.com | ebenso im Steckbrief |
+| **Apple-Benutzerhandbücher** | online: support.apple.com | ebenso im Steckbrief |
+| **Web-Standards und Safari-Fehlerberichte** | online: MDN, W3C, webkit.org | Steckbrief und Safari-Modell (15.9) |
+| **Fachbücher zu Java, Spring und Vaadin** | PDF beim Nutzer | Fundstellen mit Seitenzahl (25) und `arbeit/APD-149 0063 Java-Vorbilder und Ziele.md` |
+| **Vergleichsbilder aus Apple-Apps** | – | Repo: `apple-referenz/<Gerät>/<App>/` |
+| **Messungen von echten Geräten** | – | Repo: `tests/messungen/` |
+| **Vergleiche, Recherchen, Entscheidungen** | – | Repo: `arbeit/`, Dateiname beginnt mit der Themennummer |
+| **Regeln, Zusammenarbeit, Konzept** | – | Repo: Hauptordner, das Konzept auch im Bean-Katalog |
+
+**Reihenfolge beim Nachsehen: zuerst bei uns, dann online.** Unsere Zusammenfassung sagt, was wir schon wissen und entschieden haben. Online wird geprüft, ob es noch stimmt. Was online neu gefunden wird, kommt sofort in den Steckbrief, sonst ist es im nächsten Chat verloren.
+
 **So wird damit gearbeitet:**
 
 ```mermaid
@@ -1425,8 +1441,9 @@ flowchart TB
   F --> G
 ```
 
+- **Tote Links:** Das Werkzeug ruft alle Adressen auf und meldet jede, die es nicht mehr gibt.
 - **Quellen veralten:** Das Werkzeug nennt jede Quelle, die länger als ein Jahr oder seit der letzten großen iOS-Version nicht geprüft wurde. Claude gleicht sie ab und schlägt Änderungen vor. Von selbst ändert sich nichts.
-- **Link und eigene Worte:** Texte von Apple werden nicht kopiert. Unsere Zusammenfassung bleibt lesbar, auch wenn Apple eine Seite verschiebt oder löscht.
+- **Link und eigene Worte:** Texte von Apple und aus Büchern werden nicht kopiert, denn sie sind geschützt und unser Repo ist öffentlich. Unsere Zusammenfassung bleibt lesbar, auch wenn Apple eine Seite verschiebt oder löscht.
 - **Vergleichsbilder** sind eigene Aufnahmen. Private Inhalte sind darauf unkenntlich.
 
 ## 14. Zusammenbau und Versionen
@@ -2032,6 +2049,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.8.0 | 24.12.2026 | Frage des Nutzers (24.12.2026, Sitzung AppDesign 0063): Übersicht, wo welches Referenzdokument liegt, und Reihenfolge beim Nachsehen (13.4) |
 | 0.7.0 | 24.12.2026 | Frage des Nutzers (24.12.2026, Sitzung AppDesign 0063): Vorbilder und Quellen haben einen festen Platz im Steckbrief und im Bean-Katalog (7.3, 13.4) |
 | 0.6.0 | 24.12.2026 | Frage des Nutzers (24.12.2026, Sitzung AppDesign 0063): gleiche Aktion, gleiches Wort in allen Apps und Sprachen (9.7), was je App und was für alle gilt (9.8). Eine App kann gemeinsame Texte nicht mehr überschreiben (9.2). Konzept und Umsetzungsplan stehen im Bean-Katalog immer in der letzten Version |
 | 0.5.0 | 24.12.2026 | Vollständiger Abgleich mit Designrichtlinie, 89 Regeln, Safari-Erfahrungen und Zusammenarbeit (Nutzer 24.12.2026, Sitzung AppDesign 0063). Neu: Bedienungshilfen (8.8), Rahmen, Rollen und Tastatur (8.9), Offline und neue Version (16.4). Berichtigt: Zusammenführen ohne gemeinsamen Stand (11.3), Neuladen und Start (6.7), Anordnung nach Platz statt nach Gerät (8.6), Kennung der App im Stil-Code (8.4), Kontrast wie in der Regel (8.5). Ersatzsprache ist Deutsch statt Englisch (Nucleus/E-25) |

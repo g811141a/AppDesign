@@ -21,8 +21,11 @@ if (argv[0] === '--einfrieren') {
   // Quellen: jede Adresse von Apple, WebKit und anderen Fachseiten, mit Titel und allen Fundstellen; die meisten stehen nur in arbeit/
   const texte = ['README - Designrichtlinie allgemein.md', 'README - Zusammenarbeit allgemein.md', 'v5/ui.js', 'v5/design.css', 'v5/serviceworker.js', ...unter('arbeit').filter(f => /\.(md|html|txt)$/.test(f) && !f.startsWith('arbeit/umbau/'))];
   out.quellen = {};
-  for (const f of texte) for (const m of lies(AD + f).matchAll(/(?:\[([^\]\n]{3,120})\]\()?(https?:\/\/[^\s)>\]"'`|,;<]+)/g)) {
-    const url = m[2].replace(/[.:]+$/, ''); if (!/(?:apple\.com|webkit\.org|w3\.org|mozilla\.org|swift\.org|whatwg\.org|web\.dev|caniuse\.com|shdon\.com)\//.test(url) || /w3\.org\/(?:2000|1999)\/|apple\.com\/de\/$/.test(url)) continue;
+  // Adressen von Apple enthalten Klammern und Doppelpunkte (…/swipeactions(edge:content:)); nur eine überzählige Klammer am Ende gehört zum Text darum
+  const adresse = roh => { let u = roh.replace(/&(?:quot|gt|lt|#39);.*$/, ''); for (;;) { const v = u.replace(/[.,;:!?*_]+$/, ''), w = v.endsWith(')') && v.split(')').length > v.split('(').length ? v.slice(0, -1) : v; if (w === u) break; u = w; }
+    return u.replace('/tutorials/data/', '/').replace(/(developer\.apple\.com\/.*)\.(?:json|md)$/, '$1').replace(/\/$/, ''); };
+  for (const f of texte) for (const m of lies(AD + f).matchAll(/(?:\[([^\]\n]{3,120})\]\()?(https?:\/\/[^\s>"'`|<\]]+)/g)) {
+    const url = adresse(m[2]); if (!/(?:apple\.com|webkit\.org|w3\.org|mozilla\.org|swift\.org|whatwg\.org|web\.dev|caniuse\.com|shdon\.com)\//.test(url) || /w3\.org\/(?:2000|1999)\/|apple\.com\/de$/.test(url)) continue;
     const q = out.quellen[url] ??= { titel: '', in: [] }; if (m[1] && !q.titel) q.titel = m[1].replace(/[*`]/g, ''); if (!q.in.includes(f)) q.in.push(f);
   }
   out.bilder = Object.fromEntries(unter('apple-referenz').filter(f => f.endsWith('.png')).map(f => [f, sha(readFileSync(AD + f))]));

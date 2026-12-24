@@ -951,7 +951,7 @@
     "README - Designrichtlinie allgemein.md"
    ]
   },
-  "https://developer.apple.com/design/resources/": {
+  "https://developer.apple.com/design/resources": {
    "titel": "Apple Design Resources",
    "in": [
     "README - Designrichtlinie allgemein.md"
@@ -1093,6 +1093,7 @@
    "titel": "HIG – Menus",
    "in": [
     "README - Designrichtlinie allgemein.md",
+    "arbeit/0148 RLB-125 Klaerung.md",
     "arbeit/0164 APD-149 Recherche und Varianten.md",
     "arbeit/APD-135 Pakete 1 und 3 Wortlaut.md",
     "arbeit/APD-149 Recherche.md"
@@ -1103,7 +1104,8 @@
    "in": [
     "README - Designrichtlinie allgemein.md",
     "arbeit/0164 APD-149 Recherche und Varianten.md",
-    "arbeit/APD-149 Recherche.md"
+    "arbeit/APD-149 Recherche.md",
+    "arbeit/APD-30 Wischaktionen allgemeine Regel und Sprechblase.md"
    ]
   },
   "https://developer.apple.com/design/human-interface-guidelines/action-sheets": {
@@ -1196,7 +1198,7 @@
     "arbeit/0044 Antwort Bean statt Stichprobe.md"
    ]
   },
-  "https://developer.apple.com/videos/play/wwdc2020/10052/": {
+  "https://developer.apple.com/videos/play/wwdc2020/10052": {
    "titel": "WWDC20 Build with iOS pickers, menus and actions",
    "in": [
     "arbeit/0044 Antwort Bean statt Stichprobe.md"
@@ -1233,7 +1235,7 @@
     "arbeit/0072 Ergebnis Datensicherheit.md"
    ]
   },
-  "https://developer.apple.com/videos/play/wwdc2019/214/": {
+  "https://developer.apple.com/videos/play/wwdc2019/214": {
    "titel": "WWDC19, Implementing Dark Mode on iOS",
    "in": [
     "arbeit/0073 Ergebnis APD-80 Kontrast dunkel.md"
@@ -1275,26 +1277,26 @@
     "arbeit/0112 APD-129 Messung.md"
    ]
   },
-  "https://developer.apple.com/tutorials/data/documentation/swiftui/view/swipeactions(edge:allowsfullswipe:content": {
+  "https://developer.apple.com/documentation/swiftui/view/swipeactions(edge:allowsfullswipe:content:)": {
    "titel": "SwiftUI swipeActions",
    "in": [
     "arbeit/0125 APD-136 Schnittstelle swipeactions.md",
     "arbeit/APD-30 Wischaktionen Muster und Apple-Abgleich.md"
    ]
   },
-  "https://developer.apple.com/tutorials/data/documentation/swiftui/view/swipeactionscontainer(": {
+  "https://developer.apple.com/documentation/swiftui/view/swipeactionscontainer()": {
    "titel": "",
    "in": [
     "arbeit/0125 APD-136 Schnittstelle swipeactions.md"
    ]
   },
-  "https://developer.apple.com/documentation/uikit/uiswipeactionsconfiguration.md": {
+  "https://developer.apple.com/documentation/uikit/uiswipeactionsconfiguration": {
    "titel": "",
    "in": [
     "arbeit/0125 APD-136 Schnittstelle swipeactions.md"
    ]
   },
-  "https://developer.apple.com/documentation/uikit/uicontextualaction.md": {
+  "https://developer.apple.com/documentation/uikit/uicontextualaction": {
    "titel": "",
    "in": [
     "arbeit/0125 APD-136 Schnittstelle swipeactions.md"
@@ -1312,14 +1314,14 @@
     "arbeit/0125 APD-136 Schnittstelle swipeactions.md"
    ]
   },
-  "https://developer.apple.com/tutorials/data/documentation/uikit/uikit-catalog-creating-and-customizing-views-and-controls.md": {
+  "https://developer.apple.com/documentation/uikit/uikit-catalog-creating-and-customizing-views-and-controls": {
    "titel": "UIKit Catalog (Apple Developer)",
    "in": [
     "arbeit/0139 APD-140 Bean-Katalog Vorschlag.md",
     "arbeit/0141 APD-140 Muster.md"
    ]
   },
-  "https://developer.apple.com/documentation/uikit/views-and-controls.md": {
+  "https://developer.apple.com/documentation/uikit/views-and-controls": {
    "titel": "Views and controls",
    "in": [
     "arbeit/0139 APD-140 Bean-Katalog Vorschlag.md"
@@ -1331,13 +1333,7 @@
     "arbeit/0141 APD-140 Muster.md"
    ]
   },
-  "https://developer.apple.com/tutorials/data/design/human-interface-guidelines/menus.json": {
-   "titel": "",
-   "in": [
-    "arbeit/0148 RLB-125 Klaerung.md"
-   ]
-  },
-  "https://developer.apple.com/documentation/uikit/uiviewcontroller/dismiss(animated:completion": {
+  "https://developer.apple.com/documentation/uikit/uiviewcontroller/dismiss(animated:completion:)": {
    "titel": "dismiss",
    "in": [
     "arbeit/0164 APD-149 Recherche und Varianten.md",
@@ -1356,13 +1352,13 @@
     "arbeit/0164 APD-149 Recherche und Varianten.md"
    ]
   },
-  "https://developer.apple.com/documentation/uikit/uideferredmenuelement/uncached(_": {
+  "https://developer.apple.com/documentation/uikit/uideferredmenuelement/uncached(_:)": {
    "titel": "uncached",
    "in": [
     "arbeit/0164 APD-149 Recherche und Varianten.md"
    ]
   },
-  "https://developer.apple.com/documentation/swiftui/view/sheet(item:ondismiss:content": {
+  "https://developer.apple.com/documentation/swiftui/view/sheet(item:ondismiss:content:)": {
    "titel": "sheet(item:)",
    "in": [
     "arbeit/0164 APD-149 Recherche und Varianten.md"
@@ -1440,7 +1436,7 @@
     "arbeit/0164 RLB-126 Apple-Abgleich.md"
    ]
   },
-  "https://developer.apple.com/videos/play/wwdc2019/261/": {
+  "https://developer.apple.com/videos/play/wwdc2019/261": {
    "titel": "",
    "in": [
     "arbeit/APD-104 Testfall-Liste.md"
@@ -1603,7 +1599,7 @@
     "arbeit/APD-136 0059 Entscheidungsvorlage.md"
    ]
   },
-  "https://developer.apple.com/documentation/uikit/uiview/sizetofit(": {
+  "https://developer.apple.com/documentation/uikit/uiview/sizetofit()": {
    "titel": "Apple: sizeToFit()",
    "in": [
     "arbeit/APD-136 field 0061 Bau-Vorlage.md"
@@ -1621,7 +1617,7 @@
     "arbeit/APD-141 0061 Entscheidungsvorlage.md"
    ]
   },
-  "https://developer.apple.com/documentation/uikit/uiapplicationdelegate/application(_:didfinishlaunchingwithoptions": {
+  "https://developer.apple.com/documentation/uikit/uiapplicationdelegate/application(_:didfinishlaunchingwithoptions:)": {
    "titel": "application(_:didFinishLaunchingWithOptions:)",
    "in": [
     "arbeit/APD-142 0023 Klärung application.md"
@@ -1657,19 +1653,19 @@
     "arbeit/APD-142 0024 Klärung sw-Basis.md"
    ]
   },
-  "https://developer.apple.com/documentation/uikit/uifindinteraction.md": {
+  "https://developer.apple.com/documentation/uikit/uifindinteraction": {
    "titel": "Apple – UIFindInteraction",
    "in": [
     "arbeit/APD-142 0028 Möglichkeiten searchfield.md"
    ]
   },
-  "https://developer.apple.com/documentation/uikit/uifindsession.md": {
+  "https://developer.apple.com/documentation/uikit/uifindsession": {
    "titel": "Apple – UIFindSession",
    "in": [
     "arbeit/APD-142 0028 Möglichkeiten searchfield.md"
    ]
   },
-  "https://developer.apple.com/videos/play/wwdc2026/292/": {
+  "https://developer.apple.com/videos/play/wwdc2026/292": {
    "titel": "Apple – Design intuitive search experiences (WWDC26)",
    "in": [
     "arbeit/APD-142 0028 Möglichkeiten searchfield.md"
@@ -1749,7 +1745,7 @@
     "arbeit/APD-149 Recherche.md"
    ]
   },
-  "https://developer.apple.com/documentation/uikit/uipopovercontroller/present(from:permittedarrowdirections:animated": {
+  "https://developer.apple.com/documentation/uikit/uipopovercontroller/present(from:permittedarrowdirections:animated:)": {
    "titel": "Seite",
    "in": [
     "arbeit/APD-149 0001 H-6 Befund und Apple-Abgleich.md"
@@ -1762,7 +1758,7 @@
     "arbeit/APD-149 Recherche.md"
    ]
   },
-  "https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/detent/custom(identifier:resolver": {
+  "https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/detent/custom(identifier:resolver:)": {
    "titel": "",
    "in": [
     "arbeit/APD-149 0003 Schritt 15 und Blatt iPhone.md"
@@ -1774,19 +1770,19 @@
     "arbeit/APD-149 0051 Möglichkeiten Schritt 2.md"
    ]
   },
-  "https://developer.apple.com/videos/play/wwdc2022/10070/": {
+  "https://developer.apple.com/videos/play/wwdc2022/10070": {
    "titel": "Build a desktop-class iPad app (WWDC22)",
    "in": [
     "arbeit/APD-149 0051 Möglichkeiten Schritt 2.md"
    ]
   },
-  "https://developer.apple.com/documentation/uikit/uiadaptivepresentationcontrollerdelegate/presentationcontrollerdiddismiss(_": {
+  "https://developer.apple.com/documentation/uikit/uiadaptivepresentationcontrollerdelegate/presentationcontrollerdiddismiss(_:)": {
    "titel": "didDismiss",
    "in": [
     "arbeit/APD-149 Recherche.md"
    ]
   },
-  "https://developer.apple.com/documentation/uikit/uiadaptivepresentationcontrollerdelegate/presentationcontrollershoulddismiss(_": {
+  "https://developer.apple.com/documentation/uikit/uiadaptivepresentationcontrollerdelegate/presentationcontrollershoulddismiss(_:)": {
    "titel": "shouldDismiss",
    "in": [
     "arbeit/APD-149 Recherche.md"
@@ -1810,7 +1806,7 @@
     "arbeit/APD-149 Recherche.md"
    ]
   },
-  "https://developer.apple.com/documentation/swiftui/view/confirmationdialog(_:ispresented:titlevisibility:actions": {
+  "https://developer.apple.com/documentation/swiftui/view/confirmationdialog(_:ispresented:titlevisibility:actions:)": {
    "titel": "confirmationDialog",
    "in": [
     "arbeit/APD-149 Recherche.md"
@@ -1822,13 +1818,13 @@
     "arbeit/APD-149 Recherche.md"
    ]
   },
-  "https://developer.apple.com/documentation/uikit/uiresponder/canperformaction(_:withsender": {
+  "https://developer.apple.com/documentation/uikit/uiresponder/canperformaction(_:withsender:)": {
    "titel": "canPerformAction",
    "in": [
     "arbeit/APD-149 Recherche.md"
    ]
   },
-  "https://developer.apple.com/documentation/uikit/uiresponder/validate(_": {
+  "https://developer.apple.com/documentation/uikit/uiresponder/validate(_:)": {
    "titel": "validate",
    "in": [
     "arbeit/APD-149 Recherche.md"
@@ -1998,7 +1994,7 @@
     "arbeit/APD-30 Wischaktionen Muster und Apple-Abgleich.md"
    ]
   },
-  "https://developer.apple.com/documentation/uikit/uiactionsheet.md": {
+  "https://developer.apple.com/documentation/uikit/uiactionsheet": {
    "titel": "UIActionSheet",
    "in": [
     "arbeit/APD-30 Wischaktionen allgemeine Regel und Sprechblase.md"
@@ -2010,13 +2006,7 @@
     "arbeit/APD-30 Wischaktionen allgemeine Regel und Sprechblase.md"
    ]
   },
-  "https://developer.apple.com/design/human-interface-guidelines/popovers.md": {
-   "titel": "HIG – Popovers",
-   "in": [
-    "arbeit/APD-30 Wischaktionen allgemeine Regel und Sprechblase.md"
-   ]
-  },
-  "https://developer.apple.com/support/enrollment/": {
+  "https://developer.apple.com/support/enrollment": {
    "titel": "",
    "in": [
     "arbeit/APD-38 Framework-Vergleich.html"
@@ -2028,7 +2018,7 @@
     "arbeit/APD-38 Framework-Vergleich.html"
    ]
   },
-  "https://developer.apple.com/programs/whats-included/": {
+  "https://developer.apple.com/programs/whats-included": {
    "titel": "",
    "in": [
     "arbeit/APD-38 Framework-Vergleich.html"
@@ -2058,7 +2048,7 @@
     "arbeit/APD-61 Teil 2 Testfall-Liste.md"
    ]
   },
-  "https://webkit.org/blog/15865/webkit-features-in-safari-18-0/": {
+  "https://webkit.org/blog/15865/webkit-features-in-safari-18-0": {
    "titel": "WebKit – Features in Safari 18.0",
    "in": [
     "arbeit/APD-63 Testfall-Liste.md"
@@ -2106,7 +2096,7 @@
     "arbeit/APD-97 Klärung.md"
    ]
   },
-  "https://developer.apple.com/documentation/swiftui/view/menuactiondismissbehavior(_": {
+  "https://developer.apple.com/documentation/swiftui/view/menuactiondismissbehavior(_:)": {
    "titel": "",
    "in": [
     "arbeit/P-141 0048 Rückmeldung.md"

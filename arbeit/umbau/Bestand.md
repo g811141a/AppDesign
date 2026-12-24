@@ -2,7 +2,7 @@
 
 Erzeugt von `node werkzeug/bestand.mjs`, nicht von Hand ändern. Platz und Stand stehen in `bestand.json`.
 
-**543 Einträge und 1275 nummerierte Prüffälle, dazu 1033 Arbeitsdokumente: 0 umgezogen, 0 gestrichen, 543 offen**
+**541 Einträge und 1275 nummerierte Prüffälle, dazu 1033 Arbeitsdokumente: 0 umgezogen, 0 gestrichen, 541 offen**
 
 | Gruppe | Einträge | umgezogen | gestrichen | offen |
 |---|---|---|---|---|
@@ -17,7 +17,7 @@ Erzeugt von `node werkzeug/bestand.mjs`, nicht von Hand ändern. Platz und Stand
 | Prüfungen von AppDesign | 25 | 0 | 0 | 25 |
 | Prüfungen des Reiselogbuchs | 72 | 0 | 0 | 72 |
 | Messungen vom Gerät | 12 | 0 | 0 | 12 |
-| Quellen | 186 | 0 | 0 | 186 |
+| Quellen | 184 | 0 | 0 | 184 |
 | Vergleichsbilder | 13 | 0 | 0 | 13 |
 
 **Plätze:** `base` Grundlage und Basis-CSS · `flow` Ablauf und Seitenmuster · `bean` Bean, mit Zusicherung und Prüfung · `port` Anschluss · `styles` Stile · `texts` Textdateien und ihre Prüfung · `safari` gemeinsames Safari-Modell mit Messwerten · `test` gemeinsame Prüf-Hilfen und Vorlage als Prüf-App · `werkzeug` Werkzeuge · `app` Reiselogbuch · `quellen` Steckbrief der Bean und Quellenverzeichnis im Katalog · `konzept` Zentralkern-Architektur oder Designrichtlinie 6
@@ -426,7 +426,7 @@ Erzeugt von `node werkzeug/bestand.mjs`, nicht von Hand ändern. Platz und Stand
 | | Titel | Neuer Platz | Stand | Wortlaut |
 |---|---|---|---|---|
 | https://developer.apple.com/design/human-interface-guidelines | HIG (in 1 Datei) | quellen | offen |  |
-| https://developer.apple.com/design/resources/ | Apple Design Resources (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/design/resources | Apple Design Resources (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/design/human-interface-guidelines/color | HIG – Color (in 2 Dateien) | quellen | offen |  |
 | https://developer.apple.com/design/human-interface-guidelines/dark-mode | HIG – Dark Mode (in 2 Dateien) | quellen | offen |  |
 | https://developer.apple.com/design/human-interface-guidelines/typography | HIG – Typography (in 2 Dateien) | quellen | offen |  |
@@ -444,8 +444,8 @@ Erzeugt von `node werkzeug/bestand.mjs`, nicht von Hand ändern. Platz und Stand
 | https://developer.apple.com/design/human-interface-guidelines/toolbars | HIG – Toolbars (in 2 Dateien) | quellen | offen |  |
 | https://developer.apple.com/design/human-interface-guidelines/sidebars | HIG – Sidebars (in 3 Dateien) | quellen | offen |  |
 | https://developer.apple.com/design/human-interface-guidelines/context-menus | HIG – Context menus (in 6 Dateien) | quellen | offen |  |
-| https://developer.apple.com/design/human-interface-guidelines/menus | HIG – Menus (in 4 Dateien) | quellen | offen |  |
-| https://developer.apple.com/design/human-interface-guidelines/popovers | HIG – Popovers (in 3 Dateien) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/menus | HIG – Menus (in 5 Dateien) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/popovers | HIG – Popovers (in 4 Dateien) | quellen | offen |  |
 | https://developer.apple.com/design/human-interface-guidelines/action-sheets | HIG – Action sheets (in 2 Dateien) | quellen | offen |  |
 | https://developer.apple.com/design/human-interface-guidelines/alerts | HIG – Alerts (in 6 Dateien) | quellen | offen |  |
 | https://developer.apple.com/design/human-interface-guidelines/boxes | HIG – Boxes (in 1 Datei) | quellen | offen |  |
@@ -459,34 +459,33 @@ Erzeugt von `node werkzeug/bestand.mjs`, nicht von Hand ändern. Platz und Stand
 | https://developer.apple.com/design/human-interface-guidelines/writing | Writing (in 2 Dateien) | quellen | offen |  |
 | https://developer.apple.com/documentation/uikit/uicontrol/showsmenuasprimaryaction | showsMenuAsPrimaryAction (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/design/human-interface-guidelines/pull-down-buttons | Pull-down buttons (HIG) (in 1 Datei) | quellen | offen |  |
-| https://developer.apple.com/videos/play/wwdc2020/10052/ | WWDC20 Build with iOS pickers, menus and actions (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/videos/play/wwdc2020/10052 | WWDC20 Build with iOS pickers, menus and actions (in 1 Datei) | quellen | offen |  |
 | https://support.apple.com/102629 | Apple Support 102629 (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/design/human-interface-guidelines/feedback | HIG Feedback (in 2 Dateien) | quellen | offen |  |
 | https://developer.apple.com/design/human-interface-guidelines/launching | HIG Launching (in 1 Datei) | quellen | offen |  |
 | https://web.dev/learn/pwa/update | web.dev (in 1 Datei) | quellen | offen |  |
 | https://support.apple.com/guide/ipad/open-multiple-windows-of-an-app-ipad8dfdf86b/ipados | Apple Support (in 1 Datei) | quellen | offen |  |
-| https://developer.apple.com/videos/play/wwdc2019/214/ | WWDC19, Implementing Dark Mode on iOS (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/videos/play/wwdc2019/214 | WWDC19, Implementing Dark Mode on iOS (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/forums/thread/22911 | Apple-Forum: Drucken in Vollbild-Web-App (in 1 Datei) | quellen | offen |  |
 | https://support.apple.com/en-lamr/108806 | Apple Support 108806 (in 1 Datei) | quellen | offen |  |
 | https://support.apple.com/102329 | Apple Support 102329 (in 1 Datei) | quellen | offen |  |
 | https://support.apple.com/en-by/123096 | Apple Support 123096 (in 1 Datei) | quellen | offen |  |
 | https://bugs.webkit.org/show_bug.cgi?id=301994 | WebKit Bug 301994 (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/forums/thread/800134 | Apple-Forum: sicherer Rand nach dem Drehen falsch (in 1 Datei) | quellen | offen |  |
-| https://developer.apple.com/tutorials/data/documentation/swiftui/view/swipeactions(edge:allowsfullswipe:content | SwiftUI swipeActions (in 2 Dateien) | quellen | offen |  |
-| https://developer.apple.com/tutorials/data/documentation/swiftui/view/swipeactionscontainer( | swipeactionscontainer( (in 1 Datei) | quellen | offen |  |
-| https://developer.apple.com/documentation/uikit/uiswipeactionsconfiguration.md | uiswipeactionsconfiguration.md (in 1 Datei) | quellen | offen |  |
-| https://developer.apple.com/documentation/uikit/uicontextualaction.md | uicontextualaction.md (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/swiftui/view/swipeactions(edge:allowsfullswipe:content:) | SwiftUI swipeActions (in 2 Dateien) | quellen | offen |  |
+| https://developer.apple.com/documentation/swiftui/view/swipeactionscontainer() | swipeactionscontainer() (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uiswipeactionsconfiguration | uiswipeactionsconfiguration (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uicontextualaction | uicontextualaction (in 1 Datei) | quellen | offen |  |
 | https://bugs.webkit.org/show_bug.cgi?id=182671 | show_bug.cgi?id=182671 (in 1 Datei) | quellen | offen |  |
 | https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/is | is (in 1 Datei) | quellen | offen |  |
-| https://developer.apple.com/tutorials/data/documentation/uikit/uikit-catalog-creating-and-customizing-views-and-controls.md | UIKit Catalog (Apple Developer) (in 2 Dateien) | quellen | offen |  |
-| https://developer.apple.com/documentation/uikit/views-and-controls.md | Views and controls (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uikit-catalog-creating-and-customizing-views-and-controls | UIKit Catalog (Apple Developer) (in 2 Dateien) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/views-and-controls | Views and controls (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/design/human-interface-guidelines/split-views | HIG Split Views (in 1 Datei) | quellen | offen |  |
-| https://developer.apple.com/tutorials/data/design/human-interface-guidelines/menus.json | menus.json (in 1 Datei) | quellen | offen |  |
-| https://developer.apple.com/documentation/uikit/uiviewcontroller/dismiss(animated:completion | dismiss (in 2 Dateien) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uiviewcontroller/dismiss(animated:completion:) | dismiss (in 2 Dateien) | quellen | offen |  |
 | https://developer.apple.com/documentation/uikit/uiviewcontroller/presentedviewcontroller | presentedViewController (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/documentation/uikit/uiaction | UIAction (in 1 Datei) | quellen | offen |  |
-| https://developer.apple.com/documentation/uikit/uideferredmenuelement/uncached(_ | uncached (in 1 Datei) | quellen | offen |  |
-| https://developer.apple.com/documentation/swiftui/view/sheet(item:ondismiss:content | sheet(item:) (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uideferredmenuelement/uncached(_:) | uncached (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/swiftui/view/sheet(item:ondismiss:content:) | sheet(item:) (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/documentation/swiftui/navigationstack | NavigationStack (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/documentation/uikit/uipopoverpresentationcontroller/sourceitem | sourceItem (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/documentation/safari-release-notes/safari-17-release-notes | Safari 17 (in 1 Datei) | quellen | offen |  |
@@ -499,7 +498,7 @@ Erzeugt von `node werkzeug/bestand.mjs`, nicht von Hand ändern. Platz und Stand
 | https://support.apple.com/en-us/104953 | Dateien (in 1 Datei) | quellen | offen |  |
 | https://support.apple.com/guide/ipad/delete-and-recover-boards-ipadec649248/ipados | Freeform (in 1 Datei) | quellen | offen |  |
 | https://support.apple.com/de-de/guide/icloud/mm2f42f05cb9/1.0 | iCloud Notizen de (in 1 Datei) | quellen | offen |  |
-| https://developer.apple.com/videos/play/wwdc2019/261/ | 261 (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/videos/play/wwdc2019/261 | 261 (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/forums/thread/694625 | 694625 (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/forums/thread/787177 | 787177 (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/forums/thread/734073 | Forum 734073 (in 1 Datei) | quellen | offen |  |
@@ -525,18 +524,18 @@ Erzeugt von `node werkzeug/bestand.mjs`, nicht von Hand ändern. Platz und Stand
 | https://developer.apple.com/documentation/network/nwpathmonitor | NWPathMonitor (in 2 Dateien) | quellen | offen |  |
 | https://developer.apple.com/documentation/appkit/nscontrol/allowsexpansiontooltips | allowsExpansionToolTips (in 2 Dateien) | quellen | offen |  |
 | https://developer.apple.com/documentation/uikit/uikeyboardlayoutguide | UIKeyboardLayoutGuide (in 1 Datei) | quellen | offen |  |
-| https://developer.apple.com/documentation/uikit/uiview/sizetofit( | Apple: sizeToFit() (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uiview/sizetofit() | Apple: sizeToFit() (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/design/human-interface-guidelines/entering-data | HIG Entering data (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/design/human-interface-guidelines/edit-menus | HIG Edit menus (in 1 Datei) | quellen | offen |  |
-| https://developer.apple.com/documentation/uikit/uiapplicationdelegate/application(_:didfinishlaunchingwithoptions | application(_:didFinishLaunchingWithOptions:) (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uiapplicationdelegate/application(_:didfinishlaunchingwithoptions:) | application(_:didFinishLaunchingWithOptions:) (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html | Core Foundation Keys (in 1 Datei) | quellen | offen |  |
 | https://caniuse.com/mdn-api_serviceworkerregistration_updateviacache | caniuse (in 1 Datei) | quellen | offen |  |
 | https://developer.mozilla.org/docs/Web/API/ServiceWorkerRegistration/updateViaCache | MDN (in 1 Datei) | quellen | offen |  |
 | https://onbugs.webkit.org/show_bug.cgi?id=254283 | WebKit 254283 (in 1 Datei) | quellen | offen |  |
 | https://bugs.webkit.org/show_bug.cgi?id=180826 | WebKit 180826 (in 1 Datei) | quellen | offen |  |
-| https://developer.apple.com/documentation/uikit/uifindinteraction.md | Apple – UIFindInteraction (in 1 Datei) | quellen | offen |  |
-| https://developer.apple.com/documentation/uikit/uifindsession.md | Apple – UIFindSession (in 1 Datei) | quellen | offen |  |
-| https://developer.apple.com/videos/play/wwdc2026/292/ | Apple – Design intuitive search experiences (WWDC26) (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uifindinteraction | Apple – UIFindInteraction (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uifindsession | Apple – UIFindSession (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/videos/play/wwdc2026/292 | Apple – Design intuitive search experiences (WWDC26) (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/documentation/uikit/uinavigationitem | UINavigationItem (in 2 Dateien) | quellen | offen |  |
 | https://developer.apple.com/documentation/uikit/uisplitviewcontroller | UISplitViewController (in 2 Dateien) | quellen | offen |  |
 | https://developer.apple.com/documentation/uikit/uisplitviewcontroller/iscollapsed | isCollapsed (in 2 Dateien) | quellen | offen |  |
@@ -548,20 +547,20 @@ Erzeugt von `node werkzeug/bestand.mjs`, nicht von Hand ändern. Platz und Stand
 | https://developer.apple.com/design/human-interface-guidelines/offering-help | HIG – Offering help (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/documentation/uikit/uipopoverpresentationcontroller/barbuttonitem | Seite (in 2 Dateien) | quellen | offen |  |
 | https://developer.apple.com/documentation/uikit/uipopoverpresentationcontroller/passthroughviews | Seite (in 2 Dateien) | quellen | offen |  |
-| https://developer.apple.com/documentation/uikit/uipopovercontroller/present(from:permittedarrowdirections:animated | Seite (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uipopovercontroller/present(from:permittedarrowdirections:animated:) | Seite (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/documentation/uikit/uibarbuttonitem/menu | Seite (in 2 Dateien) | quellen | offen |  |
-| https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/detent/custom(identifier:resolver | custom(identifier:resolver (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/detent/custom(identifier:resolver:) | custom(identifier:resolver:) (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/documentation/uikit/uimenuelement/subtitle | subtitle (in 1 Datei) | quellen | offen |  |
-| https://developer.apple.com/videos/play/wwdc2022/10070/ | Build a desktop-class iPad app (WWDC22) (in 1 Datei) | quellen | offen |  |
-| https://developer.apple.com/documentation/uikit/uiadaptivepresentationcontrollerdelegate/presentationcontrollerdiddismiss(_ | didDismiss (in 1 Datei) | quellen | offen |  |
-| https://developer.apple.com/documentation/uikit/uiadaptivepresentationcontrollerdelegate/presentationcontrollershoulddismiss(_ | shouldDismiss (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/videos/play/wwdc2022/10070 | Build a desktop-class iPad app (WWDC22) (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uiadaptivepresentationcontrollerdelegate/presentationcontrollerdiddismiss(_:) | didDismiss (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uiadaptivepresentationcontrollerdelegate/presentationcontrollershoulddismiss(_:) | shouldDismiss (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/documentation/uikit/uiviewcontroller/ismodalinpresentation | isModalInPresentation (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/documentation/uikit/uimodalpresentationstyle/popover | popover (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/documentation/uikit/uimodalpresentationstyle/pagesheet | pageSheet (in 1 Datei) | quellen | offen |  |
-| https://developer.apple.com/documentation/swiftui/view/confirmationdialog(_:ispresented:titlevisibility:actions | confirmationDialog (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/swiftui/view/confirmationdialog(_:ispresented:titlevisibility:actions:) | confirmationDialog (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/documentation/uikit/uiview/tintadjustmentmode-swift.property | tintAdjustmentMode (in 1 Datei) | quellen | offen |  |
-| https://developer.apple.com/documentation/uikit/uiresponder/canperformaction(_:withsender | canPerformAction (in 1 Datei) | quellen | offen |  |
-| https://developer.apple.com/documentation/uikit/uiresponder/validate(_ | validate (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uiresponder/canperformaction(_:withsender:) | canPerformAction (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uiresponder/validate(_:) | validate (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/documentation/uikit/uimenuelement/attributes | Attributes (in 3 Dateien) | quellen | offen |  |
 | https://developer.apple.com/documentation/uikit/uimenuelement/state | State (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/documentation/uikit/uimenu/options-swift.struct | UIMenu.Options (in 1 Datei) | quellen | offen |  |
@@ -589,17 +588,16 @@ Erzeugt von `node werkzeug/bestand.mjs`, nicht von Hand ändern. Platz und Stand
 | https://developer.apple.com/documentation/uikit/uicalendarselection | Quelle (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/forums/thread/844562 | Apple-Entwicklerforum 844562 (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/forums/thread/811328 | Forum 811328 (in 1 Datei) | quellen | offen |  |
-| https://developer.apple.com/documentation/uikit/uiactionsheet.md | UIActionSheet (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uiactionsheet | UIActionSheet (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/forums/thread/720480 | Entwicklerforum 720480 (in 1 Datei) | quellen | offen |  |
-| https://developer.apple.com/design/human-interface-guidelines/popovers.md | HIG – Popovers (in 1 Datei) | quellen | offen |  |
-| https://developer.apple.com/support/enrollment/ | enrollment (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/support/enrollment | enrollment (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/xcode-cloud/get-started | get-started (in 1 Datei) | quellen | offen |  |
-| https://developer.apple.com/programs/whats-included/ | whats-included (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/programs/whats-included | whats-included (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/forums/thread/800125 | 800125 (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/help/app-store-connect/manage-app-accessibility/larger-text-evaluation-criteria | Larger Text evaluation criteria (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/design/human-interface-guidelines/gestures | HIG – Gestures (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/forums/thread/794998 | Apple-Entwicklerforum (in 1 Datei) | quellen | offen |  |
-| https://webkit.org/blog/15865/webkit-features-in-safari-18-0/ | WebKit – Features in Safari 18.0 (in 1 Datei) | quellen | offen |  |
+| https://webkit.org/blog/15865/webkit-features-in-safari-18-0 | WebKit – Features in Safari 18.0 (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/documentation/foundation/bundle/preferredlocalizations | preferredLocalizations (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/documentation/xcode/localizing-and-varying-text-with-a-string-catalog | String Catalog (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/documentation/tipkit/highlightingappfeatureswithtipkit | TipKit – Highlighting app features (in 1 Datei) | quellen | offen |  |
@@ -607,7 +605,7 @@ Erzeugt von `node werkzeug/bestand.mjs`, nicht von Hand ändern. Platz und Stand
 | https://developer.apple.com/documentation/uikit/uisplitviewcontroller/splitbehavior-swift.enum/tile | tile (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/documentation/uikit/uisplitviewcontroller/splitbehavior-swift.enum/overlay | overlay (in 1 Datei) | quellen | offen |  |
 | https://developer.apple.com/documentation/uikit/uisplitviewcontroller/preferredsplitbehavior | preferredsplitbehavior (in 1 Datei) | quellen | offen |  |
-| https://developer.apple.com/documentation/swiftui/view/menuactiondismissbehavior(_ | menuactiondismissbehavior(_ (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/swiftui/view/menuactiondismissbehavior(_:) | menuactiondismissbehavior(_:) (in 1 Datei) | quellen | offen |  |
 | https://support.apple.com/en-by/guide/iphone/iph12eb1545e/ios | Flyer (in 1 Datei) | quellen | offen |  |
 | https://support.apple.com/guide/iphone/learn-iphone-screen-visual-intelligence-emvqp5vyxukx/ios | Bildschirm (in 1 Datei) | quellen | offen |  |
 | https://support.apple.com/guide/shortcuts/use-apple-intelligence-in-shortcuts-tpg3vrvwmclv/ios | Kurzbefehle (in 1 Datei) | quellen | offen |  |
