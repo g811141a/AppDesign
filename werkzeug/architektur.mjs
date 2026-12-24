@@ -3,7 +3,7 @@
 //   node werkzeug/architektur.mjs --module <Ordner>   PDF jedes geänderten Dokuments und katalog/catalog-documents.js schreiben
 //   node werkzeug/architektur.mjs --check             Rückgabewert 1, wenn ein Text seit seinem PDF geändert ist oder Version und Änderungsverlauf nicht zusammenpassen
 //                                                     (läuft in doku-regeln, tests/doku.mjs checkKatalog; Gegenprobe DOCUMENTS_GEGENPROBE=1)
-// <Ordner>: außerhalb der Repos, darin npm install marked@18 mermaid@13 playwright@1.56.1 (nur zum Bauen, nichts davon wird ausgeliefert).
+// <Ordner>: außerhalb der Repos, darin npm install marked@18 mermaid@13 pdf-lib@1.17.1 playwright@1.56.1 (nur zum Bauen, nichts davon wird ausgeliefert).
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -34,7 +34,17 @@ if (argv.includes('--check')) { console.log(`✓ Dokumente: ${DOCS.map(d => `${d
 
 const dir = argv[argv.indexOf('--module') + 1];
 if (!argv.includes('--module') || !dir) { console.error('✗ Dokumente: --module <Ordner> fehlt (siehe Kopf dieser Datei)'); process.exit(1); }
-const req = createRequire(resolve(dir) + '/'), { marked } = req('marked'), { chromium } = req('playwright');
+const req = createRequire(resolve(dir) + '/'), { marked } = req('marked'), { chromium } = req('playwright'), { PDFDocument, PDFName } = req('pdf-lib');
+
+// Oben rechts auf jeder Seite nach dem Inhaltsverzeichnis: Tipp auf ‚↑ Inhalt‘ springt dorthin. Der Browser kann im Seitenkopf keine Links, darum nachträglich; die Fläche ist mit 75 × 16 mm groß genug für den Finger
+async function linkToContents(file) {
+  const pdf = await PDFDocument.load(readFileSync(file), { updateMetadata: false }), pages = pdf.getPages(), mm = 72 / 25.4, contents = pages[1];
+  for (const page of pages.slice(2)) {
+    const { width, height } = page.getSize();
+    page.node.addAnnot(pdf.context.register(pdf.context.obj({ Type: 'Annot', Subtype: 'Link', Rect: [width - 80 * mm, height - 17 * mm, width - 5 * mm, height - 1 * mm], Border: [0, 0, 0], F: 4, Dest: [contents.ref, PDFName.of('XYZ'), 0, contents.getHeight(), null] })));
+  }
+  writeFileSync(file, await pdf.save()); return pages.length - 2;
+}
 
 const slug = t => t.toLowerCase().replace(/<[^>]+>/g, '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
 let toc = [], doc;
@@ -92,9 +102,10 @@ for (const d of DOCS.filter(x => !x.current)) {
   if (open || failed.length) throw new Error(`${open} Diagramm(e) nicht gezeichnet ${failed.join(' · ')}`);
   const line = t => `<div style="width:100%;font:7.5pt Inter,sans-serif;color:#6e6e73;padding:0 17mm;display:flex;justify-content:space-between">${t}</div>`;
   await page.pdf({ path: fileURLToPath(new URL(`katalog/${d.href}`, AD)), format: 'A4', printBackground: true, preferCSSPageSize: true, displayHeaderFooter: true, tagged: true, outline: true,
-    headerTemplate: line(`<span>${d.title} ${d.version}</span><span>${d.name}</span>`), footerTemplate: line(`<span>Stand ${d.date}</span><span>Seite <span class="pageNumber"></span> von <span class="totalPages"></span></span>`) });
+    headerTemplate: line(`<span>${d.title} ${d.version}</span><span style="color:#0060df">↑ Inhalt · ${d.name}</span>`), footerTemplate: line(`<span>Stand ${d.date}</span><span>Seite <span class="pageNumber"></span> von <span class="totalPages"></span></span>`) });
   await page.close();
-  console.log(`✓ katalog/${d.href} · Version ${d.version} · ${(d.src.match(/^```mermaid/gm) || []).length} Diagramme`);
+  const links = await linkToContents(fileURLToPath(new URL(`katalog/${d.href}`, AD)));
+  console.log(`✓ katalog/${d.href} · Version ${d.version} · ${(d.src.match(/^```mermaid/gm) || []).length} Diagramme · ${links} Seiten mit Link zum Inhalt`);
 }
   writeFileSync(listFile, `// Erzeugt von werkzeug/architektur.mjs, nicht von Hand ändern: die Dokumente unter ‚Grundlagen‘ im Bean-Katalog\nconst DOCUMENTS = ${JSON.stringify(DOCS.map(({ id, title, name, version, date, state = '', href, sum }) => ({ id, title, name, version, date, state, href, sum })), null, 1)};\n`);
 } catch (e) { console.error(`✗ Dokumente: ${e.message}`); process.exitCode = 1; } finally { await browser.close(); }

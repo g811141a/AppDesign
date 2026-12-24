@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 0.4.2** · Stand 24.12.2026 · Entwurf zur Freigabe
+**Version 0.4.3** · Stand 24.12.2026 · Entwurf zur Freigabe
 
 ## 0. Wozu dieser Plan
 
@@ -257,6 +257,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.4.3 | 24.12.2026 | PDF: Tipp oben rechts springt zum Inhaltsverzeichnis (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.2 | 24.12.2026 | Schritt 2.1: Versuch mit Typprüfung an `decimal` (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.1 | 24.12.2026 | Fünf Festlegungen des Konzepts entschieden (8), Fundliste in 2 berichtigt: Zwei offene Fenster standen schon im Konzept |
 | 0.4.0 | 24.12.2026 | Vollständige Querprüfung von jeder Datei, jedem Absatz und jedem Namen im Code aus (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat); Kapitel 2 neu, Kapitel 10 dazu, Schritte 1.3, 2.6 und 4.2 ergänzt |

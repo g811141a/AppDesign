@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.11.0** · Stand 24.12.2026 · Entwurf zur Freigabe
+**Version 0.11.1** · Stand 24.12.2026 · Entwurf zur Freigabe
 
 ## 0. Über dieses Dokument
 
@@ -2105,6 +2105,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.11.1 | 24.12.2026 | PDF: Tipp oben rechts auf ‚↑ Inhalt · Nucleus-Modell‘ springt zum Inhaltsverzeichnis (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.11.0 | 24.12.2026 | Typprüfung beim Bauen als Versuch mit `decimal` (15.5, 22.3; Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.10.0 | 24.12.2026 | Fünf Festlegungen vom Nutzer entschieden (24.12.2026, Sitzung AppDesign 0063, im Chat): Prüfen, Speicher, Stil, Fehlerprotokoll, Adresse (22.1). Der Agent bekommt eine eigene Adresse (16.1). Doppelte Aussage zu zwei Fenstern entfernt |
 | 0.9.0 | 24.12.2026 | Querprüfung aller Dateien, Absätze und Namen (Nutzer 24.12.2026, Sitzung AppDesign 0063): Gesten und Bedienwege (8.10), zwei Fenster (11.3), Prüfregeln (15.5), Tageswechsel (16.4), wo welches Wissen steht (21.3) |
