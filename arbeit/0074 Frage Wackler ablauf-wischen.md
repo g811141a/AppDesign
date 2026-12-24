@@ -11,7 +11,7 @@
 
 ## Wackler `ablauf-wischen` (iPad, WebKit)
 
-- **Was war:** Im Prüflauf für 5.20.0 im Chat 0067 einmal rot unter Last, allein grün. ‚Reiselogbuch löschen‘ war beim Durchwischen nach 178 ms statt etwa 250 ms voll groß.
+- **Was war:** Im Prüflauf für 5.20.0 im Chat 0067 einmal rot unter Last, allein grün. ‚Reiselogbuch löschen‘ war nach 178 ms statt etwa 250 ms voll groß.
 - **Danach:** Im Lauf für die Veröffentlichung (0068) trat es nicht auf.
 - **Ursache:** nicht geklärt. Vermutung: Die Zeitmessung der Prüfung verschiebt sich unter Last, die App selbst ist nicht betroffen.
 - **Regel:** Jeder Wackler kommt nach Rückfrage ins Backlog (Zusammenarbeit 0 Nr. 2 und 24).
