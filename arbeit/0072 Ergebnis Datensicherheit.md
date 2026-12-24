@@ -83,9 +83,10 @@ Die Probe zu a) war in Chromium und WebKit grün (zwei Fenster ändern, leeren, 
 - **Gewürfelte Abläufe mit zwei Geräten in der echten App:** 3.81.0: 17 von 32 mit Abweichung vom erwarteten Ergebnis; `2e63645`: 0 von 31. Mit gemischten Versionen (3.59.0, 3.70.0, 3.76.2, 3.77.0 gegen `2e63645`) ging in 56 Abläufen auf dem korrigierten Gerät nichts verloren,
   jede Abweichung stammt aus einem Abgleich auf dem alten Gerät.
 - **Stand mit allen Behebungen** (mein Zweig `a929bd8` / `9a0eaf0` lokal mit 0069 `c45faa2` / `698eddb` zusammengeführt), in WebKit: 22 Abläufe ohne Abweichung. Gegen 3.76.2 und 3.77.0 20 Abläufe: auf dem neuen Gerät kein Verlust, auf dem alten
-  in 12. In einem Ablauf (Startwert 318) zeigen beide Geräte danach ‚Quartier wie Vortag‘ verschieden, weil nur das neue die Regel aus 0069/F-5 kennt; verloren ist nichts, mit gleicher Version ist es behoben.
+  in 12. In einem Ablauf (Startwert 318) zeigen beide Geräte danach ‚Quartier wie Vortag‘ verschieden, weil nur das neue die Regel aus 0069/F-5 kennt; verloren ist nichts, mit gleicher Version auf beiden Geräten dürfte es sich ausgleichen (nicht geprüft).
   D-3 bleibt in diesem Stand offen, die gewürfelten Abläufe laden keine alten Backups.
-- **Betroffene Prüfungen der App:** @@APP@@
+- **Betroffene Prüfungen der App:** 17 Läufe, alle grün. Chromium: `backup-regeln`, `ablauf-reisemittel-zeile`, `doku-regeln`, `schnittstelle-regeln`, `version-regeln`, `abgleich-regeln`, `ablauf-abgleich`, `ablauf-gesamt`, `bean-katalog`, `ablauf-fremdtext`,
+  `ablauf-gefuehrt`, `ablauf-preis-km`. WebKit: `backup-regeln`, `ablauf-reisemittel-zeile`, `abgleich-regeln`, `ablauf-abgleich`, `ablauf-verwerfen-abgleich`.
 
 **Nicht geprüft:** echte Geräte, iCloud, der volle Prüflauf, verschieden gehende Uhren auf iPhone und iPad (der Abgleich verlässt sich auf die Uhrzeit).
 
