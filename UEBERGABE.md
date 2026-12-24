@@ -1,21 +1,20 @@
 # Übergabe an die nächste Sitzung
 
-**Stand 24.12.2026, 12:40 UTC** · geschrieben in ‚AppDesign 0067‘, ergänzt in 0068. Gilt nur auf dem Zweig `vorarbeit-prio1`, auf `main` steht eine andere.
+**Stand 24.12.2026, 16:00 UTC** · geschrieben in ‚AppDesign 0068‘ (die Sitzung wurde zusammengefasst, Übergabe nach 0 Nr. 13). Gilt nur auf dem Zweig `vorarbeit-prio1`, auf `main` steht eine andere.
 
 ## 1. Lagebild
 
-`main`: AppDesign 5.19.3 (5ef4ea7), Reiselogbuch 3.76.3 (5c1233b), freigegeben vom Nutzer am 24.12.2026 in 0063 im Chat und in 0068 im Fenster.
+`main`: AppDesign 5.20.0 (2cc81b7), Reiselogbuch 3.77.0 (25d54fe), ReiseLogBuch-Import 1.5.0 (fc85f64). Chatnummer dieser Übergabe: **0074** (0069 bis 0073 sind vergeben), die nächste ist 0075. Sitzungskette: 0068 hat Tiefe 1 von 8. Modell `claude-opus-5-6`, Aufwand high.
 
 | Version | Zweige | Stand | Usertest |
 |---|---|---|---|
-| 5.19.2 / 3.76.2 | `main` | **veröffentlicht 23.12.2026**, voll grün (218 von 218); Bericht `arbeit/0067 Bericht 5.19.2.md` | P-155 ok (Nutzer 23.12.2026, 0067) |
-| 5.19.3 / 3.76.3 | `main` | **veröffentlicht 24.12.2026**, voll grün (222 von 222, kein Wackler); Bericht `arbeit/0068 Bericht 5.19.3.md` | P-156 ok (Nutzer 24.12.2026, 0068) |
-| 5.20.0 / 3.77.0 | `vorbereitung-5.20.0` 2fe101f, `vorbereitung-3.77.0` 28430ad, Import `vorbereitung-bus` 25d1a23 (1.5.0) | enthält 5.19.3; Grundprüfungen grün, voller Lauf in 0068 gestartet (24.12.2026, 13:20 UTC) | P-149 |
-| 5.21.0 / 3.78.0 | `bau-0063-nacht` ef60612 / d2a75e9 | enthält 5.19.2 (laut 0063), voller Lauf offen | P-150 |
-| 5.22.0 / 3.79.0 und 5.23.0 / 3.80.0 | 3f76370 / bccf517 und 0edf375 / 6d16592 (in `bau-0063-field`) | enthalten 5.19.2 (laut 0063), voller Lauf offen; laut 0063 nur zusammen veröffentlichen | P-151, P-152 |
-| 5.24.0 / 3.81.0 | `bau-0063-field` fc3d2e4 / 247c07e | fertig gebaut, enthält 5.19.2 (laut 0063), voller Lauf offen, Veröffentlichen nicht freigegeben | P-153 |
+| 5.19.3 / 3.76.3 | `main` | veröffentlicht 24.12.2026; Bericht `arbeit/0068 Bericht 5.19.3.md` | P-156 ok (Nutzer 24.12.2026, 0068) |
+| 5.20.0 / 3.77.0, Import 1.5.0 | `main` | **veröffentlicht 24.12.2026**, voll grün (222 von 222, kein Wackler), beide Pages-Läufe `success`; Bericht `arbeit/0068 Bericht 5.20.0.md` | **P-149 offen, noch nicht gefragt** |
+| 5.21.0 / 3.78.0 | `bau-0063-nacht` c83a3a8 / 5dba5a9 | laut 0063 mit 5.19.3, muss 5.20.0 vom `main` noch nachziehen; voller Lauf offen | P-150 |
+| 5.22.0 / 3.79.0 und 5.23.0 / 3.80.0 | 384343f / ff11662 und a146d4f / bde8701 (in `bau-0063-field`) | wie oben; laut 0063 nur zusammen veröffentlichen | P-151, P-152 |
+| 5.24.0 / 3.81.0, 5.25.0 / 3.82.0, 5.26.0 | a5ab700 / 6423580, c7e5c82 / b52fbaf, ebe0022 / f308576 (`bau-0063-field`) | wie oben | P-153, P-157 (5.25.0); für 5.26.0 bei 0063 nachsehen |
 
-Sitzungen: 0062 = session_01HyGMKQpwQuL3LdXsgfJQAD, 0063 = session_01HyGMKQENJHeSLzTQDFLeSR, 0061 = session_01HyGMKSAwU5JtvbqnxAZWZQ, 0065 = session_01HyGMKTUbduuaEnwA9CHk8t.
+Sitzungen: 0063 = session_01HyGMKQENJHeSLzTQDFLeSR (arbeitet), 0062 = session_01HyGMKQpwQuL3LdXsgfJQAD, 0061 = session_01HyGMKSAwU5JtvbqnxAZWZQ, 0060 = session_01HyGMKQxz78LqxdLxZYSHDw.
 
 ## 2. Entscheidungen des Nutzers
 
@@ -25,6 +24,8 @@ Sitzungen: 0062 = session_01HyGMKQpwQuL3LdXsgfJQAD, 0063 = session_01HyGMKQENJHe
 - 23.12. in 0065: ‚Fachlich direkt‘ kommt in die Zusammenarbeit, Abschnitt 1. Wortlaut in `arbeit/0065 Wortlaut R-5.1 und Rueckfragen.md`, Punkt 2. Eingetragen in 5.20.0 (3.31.0). Schon jetzt so fragen: direkt nach dem Wert, ohne Bedienschritte.
 - Laut 0063: alle zwölf Regeltexte zu APD-186, RLB-134, APD-189, APD-139 frei. Veröffentlichen von 5.21.0 bis 5.24.0 ist nicht freigegeben.
 - 23.12. in 0067 im Fenster: 5.19.2 / 3.76.2 veröffentlichen **Ja**; Designrichtlinie 13 ‚Loslassen nicht gemeldet‘ **Ja, mit 5.20.0**.
+- 24.12. in 0068 im Fenster: 5.19.3 / 3.76.3 veröffentlichen **Ja**; P-156 **alles ok**; 5.20.0, 3.77.0 und Import 1.5.0 veröffentlichen, wenn alles grün ist, **Ja** (erledigt).
+- 5.21.0 bis 5.26.0 sind **nicht** zum Veröffentlichen freigegeben.
 - Testfälle immer als Datei mitschicken.
 
 ## 3. P-148: was gilt
@@ -35,14 +36,14 @@ Sitzungen: 0062 = session_01HyGMKQpwQuL3LdXsgfJQAD, 0063 = session_01HyGMKQENJHe
 
 ## 4. Auftrag
 
-**Stand 24.12.2026, 13:20 UTC:** 5.19.3 / 3.76.3 ist veröffentlicht, P-156 ok. 5.20.0 / 3.77.0 ist mit der Korrektur zusammengeführt.
-
-1. **5.20.0:** vollen Lauf zu Ende bringen (`node tests/alle.mjs --gruen-uebernehmen`, nach 2 h neu starten), dann das Ja in der eigenen Sitzung einholen und `los --app reiselogbuch`, danach Import 1.5.0 (`vorbereitung-bus`) nach `main`. Danach P-149 fragen und 0063 die Commits melden.
-2. **P-155 ist ok**, der Auslöser des Zustands bleibt unbekannt (nach längerer Benutzung weiter darauf achten). Symbol ‚Test ⓧ‘ beim Nutzer erst nach einem Backup löschen lassen.
-3. Danach der Reihe nach weiter; 5.21.0 bis 5.25.0 sind nicht zum Veröffentlichen freigegeben, 0063 zieht dort 5.19.3 nach. 5.25.0 / 3.82.0 (P-157) hat 0063 mit dem Ja des Nutzers nur gebaut. Vor 5.21.0 die geänderte Prüfung `ablauf-abspielen` (APD-169/T-7) selbst ansehen, dem Nutzer zugesagt.
-4. Laut 0063 vom 23.12.2026 laufen fünf eigene Sitzungen, alle ab `bau-0063-field`, ohne Veröffentlichen: 0069 Fehlersuche in 5.24.0, 0070 Prüfungen tippen so lange wie ein echter Finger (Fund 0062), 0071 APD-195, 0072 RLB-6, 0073 APD-80 (nur Muster). Auftrag: `bau-0063-field`, `arbeit/0063 Auftrag Nacht 24.12.2026.md`. 0063 lässt nachts volle Läufe für 5.24.0, 5.21.0 und 5.23.0 laufen.
-5. Am Ende 0060 als Elternsitzung von 0061 informieren: session_01HyGMKQxz78LqxdLxZYSHDw.
-6. APD-194 steht im Backlog von 5.20.0 mit Priorität 2, das ist nur ein Vorschlag von Claude.
+1. **P-149 stellen:** `arbeit/0068 Bericht 5.20.0.md` mit `SendUserFile` (`render`) zeigen, denselben Inhalt mit allen Testfällen /0 bis /9 im Chat, dann das Fenster zur Rückmeldung (ohne Empfehlung, mit ‚(Kontext N)‘).
+2. **Wackler `ablauf-wischen` (iPad, WebKit):** im Lauf von 0067 für 5.20.0 unter Last einmal rot, allein grün (‚Reiselogbuch löschen‘ nach 178 ms statt etwa 250 ms voll groß), in 0068 nicht aufgetreten. Er steht in keinem offenen Backlog-Punkt. Nach der Rückmeldung zu P-149 fragen: ins Backlog, Vorschlag Priorität 3 (0 Nr. 2 und 24). Freie APD-Nummer vorher bei 0063 erfragen, dort sind weitere vergeben.
+3. P-149 ok: im Backlog des Reiselogbuchs nach ‚Erledigt‘ (mit der nächsten Version). Nicht ok: 0 Nr. 1, zuerst App- und AppDesign-Version auf dem Gerät erfragen.
+4. **5.21.0 / 3.78.0:** 0063 hat die Commits auf `main` gemeldet bekommen und zieht 5.20.0 nach. Vor dem vollen Lauf die geänderte Prüfung `ablauf-abspielen` (APD-169/T-7) selbst ansehen, dem Nutzer zugesagt. Das Ja zum Veröffentlichen in der eigenen Sitzung einholen, die `los` startet. Danach der Reihe nach weiter.
+5. **Offene Entscheidungen der Nacht-Sitzungen 0069 bis 0073** legt 0063 vor (Ergebnisse in `arbeit/` auf `bau-0063-field`): nicht doppelt fragen.
+6. Symbol ‚Test ⓧ‘ beim Nutzer erst nach einem Backup löschen lassen. Der Auslöser des Zustands aus P-155 bleibt unbekannt.
+7. Am Ende 0060 als Elternsitzung von 0061 informieren.
+8. APD-194 steht im Backlog mit Priorität 2, das ist nur ein Vorschlag von Claude.
 
 ## 5. Gemessen und gelernt
 
@@ -66,7 +67,7 @@ Sitzungen: 0062 = session_01HyGMKQpwQuL3LdXsgfJQAD, 0063 = session_01HyGMKQENJHe
 ## 6. Starttext
 
 ```
-AppDesign 0068 – Korrektur 5.19.3, dann 5.20.0
+AppDesign 0074 – Usertest P-149, dann 5.21.0
 
-Du übernimmst die Hauptsitzung von 0067. Arbeite im Repo g811141a/AppDesign, Zweig vorarbeit-prio1, und lies dort zuerst UEBERGABE.md (auf main steht eine andere), dann die ganze Zusammenarbeit allgemein und die Überschriften der Designrichtlinie. Hole ReiseLogBuch und ReiseLogBuch-Import nach CLAUDE.md mit add_repo dazu. Auftrag: UEBERGABE Abschnitt 4. Melde dich zuerst mit send_message bei 0063 (session_01HyGMKQENJHeSLzTQDFLeSR). Was ich freigegeben habe und was nicht, steht in Abschnitt 2. Meine Prioritäten: 1. Qualität, 2. Token, 3. Zeit. Antworten deutsch, per du, kurz.
+Du übernimmst die Hauptsitzung von 0068. Arbeite im Repo g811141a/AppDesign, Zweig vorarbeit-prio1, und lies dort zuerst UEBERGABE.md (auf main steht eine andere), dann die ganze Zusammenarbeit allgemein vom Branch main und die Überschriften der Designrichtlinie. Hole ReiseLogBuch und ReiseLogBuch-Import nach CLAUDE.md mit add_repo dazu, sobald du sie brauchst. AppDesign 5.20.0, Reiselogbuch 3.77.0 und Import 1.5.0 sind veröffentlicht. Auftrag: UEBERGABE Abschnitt 4, zuerst den Usertest P-149 mit Bericht als Datei und im Chat stellen und im Fenster nach der Rückmeldung fragen. Danach melde dich mit send_message bei 0063 (session_01HyGMKQENJHeSLzTQDFLeSR). 5.21.0 bis 5.26.0 sind nicht zum Veröffentlichen freigegeben; was der Nutzer entschieden hat, steht in Abschnitt 2. Seine Prioritäten: 1. Qualität, 2. Token, 3. Zeit. Antworten deutsch, per du, kurz.
 ```
