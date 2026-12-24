@@ -7,7 +7,7 @@
 - **11 Fehler gefunden und behoben**, 6 davon verlieren oder verdecken Daten (F-3 bis F-8). Zu jedem gibt es eine Prüfung, die vorher rot war.
 - **Eilig für 5.20.0:** F-9 steckt in 5.20.0 bis 5.24.0 (ein Skriptfehler durch die Übernahme aus 5.19.2) und in einem Teil schon in der veröffentlichten 5.19.2.
 - **Schon in der veröffentlichten Fassung** (nach dem Code): F-1 bis F-8, F-10, F-11 und der zweite Teil von F-9.
-- **5 Entscheidungen offen** (Abschnitt 4). E-1 kann Daten kosten.
+- **6 Entscheidungen offen** (Abschnitt 4). E-1 kann Daten kosten.
 
 ## 2. Funde, alle behoben
 
@@ -47,6 +47,7 @@ GEPRUEFT
 | E-3 | **Gelöscht vor mehr als 30 Tagen, dazwischen nie abgeglichen:** Beim Abgleich verschwindet das Reiselogbuch auf dem anderen Gerät sofort, ohne ‚Zuletzt gelöscht‘, auch mit Einträgen, die es nur dort gab. Der Abgleichbericht nennt es ‚gelöscht‘. | **Auch dort nach ‚Zuletzt gelöscht‘ legen**, Frist ab dem Abgleich. Betrifft 15.18 Fall 2 und 4, darum nicht gebaut. |
 | E-4 | **Zwei sichtbare Texte** mit falscher Einzahl, siehe Abschnitt 5. | Einsetzen. |
 | E-5 | **Unbekannte Namen im Code** (wie F-9) fallen heute erst auf, wenn die Stelle läuft. `eslint` mit der Regel `no-undef` fand F-9 sofort und sonst nichts in `ui.js` und im Skript der App. | **Als Prüfung in den Vorlauf** (`schnittstelle`), Laufzeit wenige Sekunden. |
+| E-6 | **Offline-Speicher bei einer zweiten App:** Der Service Worker löscht beim Aktualisieren jeden Speicher der Adresse außer dem eigenen, also auch den einer anderen App unter g811141a.github.io. Heute gibt es nur das Reiselogbuch, darum ohne Wirkung. Nur aus dem Code gelesen. | **Vor der zweiten App ändern:** nur Speicher mit dem Namen der eigenen App löschen. Nicht gebaut, weil 0071 an derselben Bean arbeitet. |
 
 ## 5. Texte (nur Entwurf, nicht eingesetzt)
 
@@ -87,6 +88,7 @@ GEPRUEFT
 - **E-2 Einstellen trotz Überschneidung** (Reiselogbuch, Priorität 2).
 - **E-3 Abgelaufene Löschung beim Abgleich** (AppDesign, `createSync`, Priorität 2).
 - **E-5 Prüfung auf unbekannte Namen** (AppDesign, Prüfungen, Priorität 2).
+- **E-6 Service Worker löscht nur den eigenen Speicher** (AppDesign, `serviceworker`, vor der zweiten App).
 
 ## 8. Zum Zusammenführen
 
