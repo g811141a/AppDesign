@@ -12,7 +12,7 @@
 | Zusammenarbeit | 3.31.0 | – |
 
 - **Offener Usertest:** nur P-149, unten vollständig.
-- **Nächste Version:** 5.21.0 / 3.78.0. Gebaut im Chat 0063, voller Prüflauf offen, zum Veröffentlichen nicht freigegeben.
+- **Nächste Version:** 5.21.0 / 3.78.0. Gebaut im Chat 0063 und laut 0063 auf dem veröffentlichten Stand (4018965 / ca75ee2), betroffene Prüfungen in beiden Browsern grün. Voller Prüflauf offen, zum Veröffentlichen nicht freigegeben, ebenso 5.22.0 bis 5.26.0.
 - **Backlog, Priorität 1:** APD-136, APD-142, APD-147, APD-149. Reiselogbuch, Priorität 2: RLB-134, RLB-135.
 - **Sitzung:** `claude-opus-5-6`, Aufwand high (eingestellt und tatsächlich), kein Rückfall. Nutzungsgrenze nicht erreicht, Rücksetzung 18:00 Uhr (Berlin). Arbeitsgrenze 500.000 Token. Sitzungskette 2 von 8.
 
