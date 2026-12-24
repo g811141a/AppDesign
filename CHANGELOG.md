@@ -29,6 +29,7 @@ Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 24.12.2026, Sitzung
 - **`v5/ui.js`:** Die neue Bean `sidebarlist` zeichnet Kopf, Suche, Zeilen mit Abschnitten, leeren Zustand und Fuß und meldet Antippen und langes Drücken. Das stand im Reiselogbuch zweimal und in der Vorlage.
 - **Reine Funktionen:** `AD.calendar` (Kalendertage), `AD.graphemes` und `AD.emojis` (Zeichen und Smileys), `AD.fieldTileHtml` (Kachel mit Feldern, R-6.6).
 - **Prüfungen:** APD-201/T-1 bis APD-201/T-4 im Bean-Katalog. Der erzeugte Aufbau des Reiselogbuchs ist in 22 Ansichten gleich wie in 3.82.0.
+- **Prüfungen:** `backup-regeln` (APD-196/T-1) wartet nach jedem Schreiben, bis beide Fenster denselben Speicher lesen – WebKit reicht ihn unter Last bis zu 7 ms später weiter.
 - AD-Bean: `sidebarlist` (neu), `emojibar`, `textview`
 
 ## 5.25.0 – 24.12.2026

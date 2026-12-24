@@ -238,7 +238,11 @@ export async function checkZweiFenster(page, { list, sub, schluessel, where = ''
   const vorher = await page.evaluate(k => localStorage.getItem(k), schluessel), url = page.url();
   const setze = raw => page.evaluate(([k, raw]) => { for (const x of Object.keys(localStorage)) if (x.startsWith(k)) localStorage.removeItem(x); if (raw !== null) localStorage.setItem(k, raw); }, [schluessel, raw]);
   const start = JSON.stringify({ settings: {}, [list]: [{ id: 'q', title: 'Fenster', start: '2026-08-24', end: '2026-08-28', [sub]: {} }, { id: 'r', title: 'Zweite', start: '2026-09-01', end: '2026-09-02', [sub]: {} }] });
-  const schreib = (p, key, text) => p.evaluate(([list, sub, key, text]) => { const e = AD.storage.data[list].find(x => x.id === 'q'); if (text === null) delete e[sub][key]; else e[sub][key] = { program: text }; return AD.storage.save(); }, [list, sub, key, text]);
+  // Seit 5.26.0: WebKit reicht localStorage unter Last bis zu 7 ms verzögert an das andere Fenster weiter (gemessen, 9 von 400) – nach jedem Schreiben erst weiter, wenn beide
+  // Fenster denselben Text lesen; nach 2 s ist das ein Fehler
+  const roh = p => p.evaluate(k => localStorage.getItem(k), schluessel);
+  const gleich = async p => { const soll = await roh(p), q = p === page ? zweite : page; for (let i = 0; i < 40; i++) { if (await roh(q) === soll) return; await new Promise(r => setTimeout(r, 50)); } E('das andere Fenster sieht den gespeicherten Stand nach 2 s nicht'); };
+  const schreib = async (p, key, text) => { await p.evaluate(([list, sub, key, text]) => { const e = AD.storage.data[list].find(x => x.id === 'q'); if (text === null) delete e[sub][key]; else e[sub][key] = { program: text }; return AD.storage.save(); }, [list, sub, key, text]); await gleich(p); };
   const lies = async () => { const d = JSON.parse(await page.evaluate(k => localStorage.getItem(k), schluessel)); return { ids: d[list].map(x => x.id).sort().join(), tage: Object.entries(d[list].find(x => x.id === 'q')?.[sub] || {}).map(([k, v]) => `${k.slice(8)}=${v.program || ''}`).sort().join() }; };
   let zweite = null, uhr = await page.evaluate(() => Date.now());
   const weiter = () => page.clock.setFixedTime(uhr += 1000);   // jede Änderung bekommt einen eigenen Zeitpunkt, auch wenn die Prüfung die Uhr angehalten hat
@@ -249,7 +253,7 @@ export async function checkZweiFenster(page, { list, sub, schluessel, where = ''
     await schreib(zweite, '2026-08-25', 'zwei'); await weiter();
     let d = await lies(); if (d.tage !== '24=eins,25=zwei') E(`zwei Fenster: gespeichert ‚${d.tage}‘ statt beider Änderungen`);
     await schreib(page, '2026-08-26', 'drei'); await weiter();
-    await zweite.evaluate(list => { const s = AD.storage; s.data[list] = s.data[list].filter(x => x.id !== 'r'); s.save(); }, list); await weiter();
+    await zweite.evaluate(list => { const s = AD.storage; s.data[list] = s.data[list].filter(x => x.id !== 'r'); s.save(); }, list); await gleich(zweite); await weiter();
     await schreib(page, '2026-08-24', null); await weiter(); await schreib(zweite, '2026-08-27', 'vier');
     d = await lies(); if (d.tage !== '25=zwei,26=drei,27=vier' || d.ids !== 'q') E(`zwei Fenster, geleert und gelöscht: gespeichert ‚${d.tage}‘, Einträge ‚${d.ids}‘ statt ‚25=zwei,26=drei,27=vier‘ und ‚q‘`);
     await zweite.close(); zweite = null;

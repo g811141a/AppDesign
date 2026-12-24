@@ -7,7 +7,7 @@ catalogBean({
   id: 'sidebarlist', name: 'Liste der Seitenleiste', area: 'Navigation und Suche', icon: 'panel-left', since: '5.26.0', section: '15.4',
   abstract: 'Die Liste in der Seitenleiste (iPhone: Startliste): Kopf mit Titel und Anzahl, Suchzeile, Zeilen mit Abschnitten, leerer Zustand und Fuß. Kurz tippen wählt aus, lange drücken meldet das Kontextmenü.',
   create: 'AD.createSidebarlist(element, { title, subtitle, items, searchfield, placeholder, accessory, footer, replacement })',
-  properties: [['title', "''", 'Titel im Kopf.'], ['subtitle', '–', 'Funktion → Anzahl unter dem Titel.'],
+  properties: [['title', "''", 'Titel im Kopf.'], ['subtitle', '–', 'Funktion (Zeilen aus items) → Anzahl unter dem Titel; so zählt eine Suche nur einmal.'],
     ['items', '–', 'Pflicht: Funktion → Liste { id, titleHtml, detailHtml, section, current }; section steht als Kopf vor der ersten Zeile des Abschnitts.'],
     ['searchfield', 'null', 'AD-Bean der Suche in der Liste.'], ['placeholder', '–', 'Funktion → leerer Zustand.'], ['accessory', '–', 'Funktion → Inhalt hinter den Zeilen, z. B. ‚Zuletzt gelöscht‘.'],
     ['footer', '–', 'Funktion → Inhalt unter der Liste, z. B. die Backup-Kachel.'], ['replacement', '–', 'Funktion (hideButton) → ersetzt Kopf, Suche und Liste, leer = nichts.']],
@@ -20,7 +20,7 @@ catalogBean({
   demo(el, log) {
     let rows = [['a', 'Hafen', '2026'], ['b', 'Markt', '2026'], ['c', 'Leuchtturm', '2025']], current = 'a';
     el.innerHTML = '<div id="bkSlBox"></div><div class="bk-knoepfe bk-liste"><button type="button" id="bkSlEmpty">Leeren</button></div>';
-    const list = AD.createSidebarlist(el.querySelector('#bkSlBox'), { title: 'Ausflüge', subtitle: () => `${rows.length} Ausflüge`,
+    const list = AD.createSidebarlist(el.querySelector('#bkSlBox'), { title: 'Ausflüge', subtitle: shown => `${shown.length} Ausflüge`,
       items: () => rows.map(([id, t, y]) => ({ id, titleHtml: AD.esc(t), detailHtml: `<small>${y}</small>`, section: y, current: id === current })),
       placeholder: () => AD.contentUnavailableHtml({ icon: 'book-open', title: 'Noch kein Ausflug', compact: true }) });
     list.on('refresh', () => el.querySelector('#bkSlBox #sideHide')?.remove());   // im Katalog gibt es diese Spalte nicht zum Ausblenden

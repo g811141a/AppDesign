@@ -180,7 +180,7 @@ const listWords = () => listSearch.active ? listSearch.words : [];
 const listedItems = () => listWords().length ? sortedItems().filter(e => listSearch.resultCountOf(e) > 0) : sortedItems();
 const itemList = AD.createSidebarlist(side, {
   title: 'Einträge', searchfield: listSearch, footer: () => backup.tileHtml(),
-  subtitle: () => { const n = sortedItems().length; return listWords().length ? `${listedItems().length} von ${n} ${n === 1 ? 'Eintrag' : 'Einträgen'}` : itemCount(n); },
+  subtitle: shown => { const n = db.items.length; return listWords().length ? `${shown.length} von ${n} ${n === 1 ? 'Eintrag' : 'Einträgen'}` : itemCount(n); },
   items: () => listedItems().map(e => ({ id: e.id, titleHtml: AD.esc(e.title), current: e.id === currentId && !(AD.isPhone() && !AD.splitview.opened),
     detailHtml: `<small>${subCount(Object.keys(e.sub).length)}</small>${listWords().length ? `<small class="chg hits">${listSearch.resultCountOf(e)} Treffer</small>` : sync.changedLine(e)}` })),
   placeholder: () => listWords().length ? AD.searchUnavailableHtml(listSearch.text.trim(), !AD.isPhone())

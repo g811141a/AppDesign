@@ -3061,7 +3061,7 @@ function createEmojibar(element, { defaults, usage, hidden, textview = null, lab
 // Namen nach Vorbild (Zusammenarbeit 1): UIKit UICollectionLayoutListConfiguration mit appearance ‚sidebar‘, HIG ‚Sidebars‘.
 // Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
 //   createSidebarlist(element, { title, subtitle, items, searchfield, placeholder, accessory, footer, replacement })
-//     title: Titel im Kopf · subtitle: Funktion → Anzahl darunter · items (Pflicht): Funktion → [{ id, titleHtml, detailHtml, section, current }] – section: Kopf vor der ersten Zeile
+//     title: Titel im Kopf · subtitle: Funktion (Zeilen aus items) → Anzahl darunter · items (Pflicht): Funktion → [{ id, titleHtml, detailHtml, section, current }] – section: Kopf vor der ersten Zeile
 //     jedes Abschnitts (z. B. das Jahr) · searchfield: AD-Bean der Suche in der Liste · placeholder: Funktion → leerer Zustand (HTML) · accessory: Funktion → HTML hinter den
 //     Zeilen · footer: Funktion → HTML unter der Liste (z. B. backup.tileHtml()) · replacement: Funktion (hideButton) → HTML anstelle von Kopf, Suche und Liste, '' = nichts ersetzen
 //   l.refresh() – neu zeichnen
@@ -3075,7 +3075,7 @@ function createSidebarlist(element, { title = '', subtitle = null, items, search
   const listHtml = () => {
     const rows = items();
     return `
-    <div class="side-head"><div class="ttl"><h2>${esc(title)}</h2><small>${subtitle?.() || ''}</small></div>
+    <div class="side-head"><div class="ttl"><h2>${esc(title)}</h2><small>${subtitle?.(rows) || ''}</small></div>
       <span class="grp"></span>
       ${hideButton}
     </div>
