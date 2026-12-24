@@ -21,7 +21,7 @@ Warum die Prüfungen F-1 übersahen: `p.click()` ist eine Maus, und die nimmt in
 ## Gebaut
 
 - **`tests/tippen.mjs`:** `fingerTipp(p, ziel, { ms, ende, nachgebildet })`. Chromium mit echten Berührungen, WebKit mit nachgebildeten Ereignissen in Safaris Folge, weil Playwright dort kein längeres Tippen kennt. `ende: false` lässt das Loslassen aus wie in der Messung zu P-154/5.
-- **Alle 26 Zeilen mit `tap()`** in beiden Repos nutzen `fingerTipp()` (`ablauf`, `presentation`, `abspielen`; Reiselogbuch `ablauf-feld-rollen`, `ablauf-abspielen`, `ablauf-bedienung`).
+- **Alle 29 Zeilen mit `tap()`** in beiden Repos nutzen `fingerTipp()` (`ablauf`, `presentation`, `abspielen`; Reiselogbuch `ablauf-feld-rollen`, `ablauf-abspielen`, `ablauf-bedienung`).
 - **Jedes `click()` in Chromium** auf einer Seite mit Touchscreen ist ein Finger. Abschalten mit `PRUEF_TIPPDAUER=0`, die Maus gibt es weiter mit `p.mouse.click()`.
 - **`tests/tippen-katalog.mjs`:** Teile `tippen iPad`, `tippen iPhone`, `tippen Text 28` (AX1) und `tippen Text 53` (AX5) von `bean-katalog`. Je Stelle: kurz 60 ms (APD-124/B-25), lang 400 ms (B-26), Loslassen kommt nicht an (B-27), nächste Berührung daneben (B-28). Maßstab ist dieselbe Stelle ohne Finger ausgelöst. Fünf Gegenproben `tippen…`.
 - **Drei Prüfungen angepasst**, weil sie sonst die Prüfung statt der App gemessen hätten:
@@ -31,11 +31,20 @@ Warum die Prüfungen F-1 übersahen: `p.click()` ist eine Maus, und die nimmt in
 
 ## Geprüft
 
-@@GEPRUEFT@@
+| Lauf | Ergebnis |
+|---|---|
+| Chromium, alle Prüfungen außer dem Vorlauf, mit Fingerklicks (113 Läufe, 89 min) | 109 grün, 4 rot: `ablauf-iphone` und `ablauf-suche-liste` mit Text 53 (F-1), `bausteine-pruefseite felder` und `kapsel-iphone` (Prüfung angepasst). Alle vier danach einzeln grün |
+| Chromium nach der letzten Änderung an `ui.js` | `regeln-ablauf`, `ablauf-preis-km`, `ablauf-bedienung`, `ablauf-feld-rollen`, `ablauf-suche-iphone`, `bean-katalog tippen Text 28` grün. **Kein zweiter voller Lauf** |
+| WebKit, 33 Läufe der betroffenen Prüfungen (33 min) | grün, ein Wackler: `bean-katalog tippen iPhone`. Ursache: Die Uhrzeit im Namen der Backup-Datei sprang um eine Minute. Behoben, danach grün |
+| Gegenproben `tippen…` | alle 5 in Chromium und WebKit rot mit der passenden Meldung |
+| Vorlauf (`doku-regeln`, `version-regeln`, `schnittstelle-regeln`), `lauf-selbsttest` | grün |
+
+Nicht gelaufen: WebKit für die übrigen Prüfungen, alle anderen Gegenproben mit Fingerklicks.
 
 ## Laufzeit
 
-@@LAUFZEIT@@
+- **Neue Teile** (Chromium, unter Last): `tippen iPad` 3:28, `tippen iPhone` 3:40, `tippen Text 53` 2:02 min; `tippen Text 28` ist gleich groß wie Text 53. Je Browser rund 11 min, bei 3 Läufen gleichzeitig rund 4 min, für beide Browser rund 8 min (gerechnet).
+- **Fingerklicks:** an zwei Prüfungen einzeln gemessen: `ablauf-gefuehrt` 47 → 60 s, `ablauf-seitenleiste-hoch` 45 → 48 s. Für den ganzen Lauf fehlt ein Vergleich ohne Finger.
 
 ## Nicht geprüft, Grenzen
 
@@ -69,7 +78,7 @@ Regeltexte und sichtbare Texte der App ändern sich nicht.
 
 - In Chromium liegt der Finger bei jedem Klick 130 ms auf, WebKit klickt mit der Maus. Neu `fingerTipp()` und die Teile `tippen` von `bean-katalog` (APD-124/B-25 bis APD-124/B-29).
 
-**Testfall (User):** Einstellungen › Anzeige & Helligkeit › Textgröße bzw. Bedienungshilfen › Größerer Text auf eine der großen Stufen stellen. Reiselogbuch öffnen, in der Liste ‚Suchen‘, ein Wort tippen, ⓧ kurz antippen. Erwartet: Das Feld ist leer, die Tastatur bleibt offen, alle Einträge sind wieder da.
+**Testfall (User):** Einstellungen › Anzeige & Helligkeit › Textgröße bzw. Bedienungshilfen › Größerer Text auf eine der großen Stufen stellen. Reiselogbuch öffnen, in der Liste ‚Suchen‘, ein Wort tippen, ⓧ kurz antippen. Erwartet: Das Feld ist leer, alle Einträge sind wieder da.
 
 ## Entwurf Backlog
 

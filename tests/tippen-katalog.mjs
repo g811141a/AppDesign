@@ -52,7 +52,7 @@ const FAELLE = [
 ];
 
 // Zustand der Seite ohne Uhrzeiten: Protokoll, Felder, Schalter, was offen ist, Auswahl der Seite (‚current gesetzt‘ meldet die Vorführung von highlight, solange der Finger liegt)
-function zustandHier() { const da = e => !!e?.getClientRects().length, alle = s => [...document.querySelectorAll(s)], ohneZeit = s => s.replace(/\d+:\d\d(:\d\d)?/g, 'Zeit').trim();
+function zustandHier() { const da = e => !!e?.getClientRects().length, alle = s => [...document.querySelectorAll(s)], ohneZeit = s => s.replace(/\d{4}\.\d\d\.\d\d \d\d\.\d\d/g, 'Zeit').replace(/\d+:\d\d(:\d\d)?/g, 'Zeit').trim();
   return JSON.stringify({ protokoll: alle('#bkProt li').map(l => { const k = l.cloneNode(true); k.querySelector('small')?.remove(); return ohneZeit(k.textContent).replace(/ · current gesetzt$/, ''); }),
     felder: alle('#app input, #app textarea, dialog[open] input, dialog[open] textarea').map(f => `${f.id}=${/checkbox|radio/.test(f.type) ? f.checked : f.value}`),
     an: alle('[aria-pressed], [aria-checked], [aria-expanded]').filter(da).map(e => ['pressed', 'checked', 'expanded'].map(k => e.getAttribute('aria-' + k)).join()).join(' '),
