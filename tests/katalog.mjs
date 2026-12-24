@@ -948,6 +948,46 @@ async function datepickerAusprobieren(t, p) {
 }
 
 // APD-149/S-35 bis APD-149/S-43 (seit 5.17.0): ‚Ausprobieren‘ der AD-Bean quicklook (katalog/quicklook.js: #bkQuHoch mit output.…, #bkQuQuer mit wide.… und backup)
+// APD-199/T-1 bis APD-199/T-5 (seit 5.26.0): ‚Ausprobieren‘ der AD-Bean autosave (katalog/autosave.js) – nur ansehen speichert nichts · nach 10 s · App im Hintergrund · Verwerfen · Häkchen
+async function autosaveAusprobieren(t, p) {
+  const E = (nr, was, ist, soll) => t.ist(`${nr} autosave: ${was}`, ist, soll, 'R-5.10'), ruhe = () => warteBis(p, () => !document.querySelector('.zu-geist') && !document.getAnimations().some(a => a.playState === 'running'), { max: 3000 });
+  const stand = () => p.evaluate(() => document.querySelector('#bkAsStand').textContent.replace('Gespeichert: ', '')), kopf = () => p.evaluate(() => document.querySelector('#dlgSub')?.textContent || '');
+  const melde = art => p.evaluate(art => [...document.querySelectorAll('#bkProt li')].filter(l => l.textContent.startsWith(art)).length, art);
+  const auf = () => t.schritt(p, 'autosave: Fenster öffnen', async () => { await p.click('#bkAsOpen'); await p.waitForTimeout(400); await ruhe(); });
+  const zu = async (knopf, dann) => { await p.click(knopf); await p.waitForTimeout(300); if (dann) await p.locator('.pop button', { hasText: dann }).click(); await p.waitForTimeout(400); await ruhe(); };
+  // die Uhr des Fensters schneller stellen: setInterval der Seite 10 s → 300 ms
+  await p.evaluate(() => { const alt = window.setInterval; window.__asAlt = alt; window.setInterval = (fn, ms, ...a) => alt(fn, ms === 10000 ? 300 : ms, ...a); });
+  try {
+    const m0 = await melde('save');
+    await auf(); await p.waitForTimeout(700); E('APD-199/T-1', 'nur ansehen: keine Meldung, nichts gespeichert', [await kopf(), await melde('save') - m0], ['', 0]);
+    await p.fill('#bkAsText', 'Hafen und Markt'); await p.waitForTimeout(700); E('APD-199/T-2', 'nach Ablauf der Zeit gespeichert, mit Meldung im Kopf', [await stand(), /^Automatisch gespeichert um \d\d?:\d\d$/.test(await kopf())], ['Hafen und Markt', true]);
+    await zu('#dlgX', 'verwerfen'); E('APD-199/T-4', '‚Änderungen verwerfen‘ stellt den Stand vom Öffnen her', [await stand(), await melde('revert') > 0], ['Hafen', true]);
+  } finally { await p.evaluate(() => { window.setInterval = window.__asAlt; }); }
+  await auf(); await p.fill('#bkAsText', 'Nur kurz');
+  await p.evaluate(() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' }); document.dispatchEvent(new Event('visibilitychange')); delete document.visibilityState; });
+  E('APD-199/T-3', 'App in den Hintergrund: sofort gespeichert', await stand(), 'Nur kurz');
+  await p.fill('#bkAsText', 'Fertig'); await zu('#dlgOk'); E('APD-199/T-5', 'Häkchen speichert', [await stand(), await p.evaluate(() => AD.dlg.open)], ['Fertig', false]);
+  const m1 = await melde('save'); await p.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); dispatchEvent(new Event('pagehide')); }); E('APD-199/T-5', 'nach dem Schließen speichert nichts mehr', await melde('save') - m1, 0);
+}
+// APD-200/T-1 bis APD-200/T-4 (seit 5.26.0): ‚Ausprobieren‘ der AD-Bean validation (katalog/validation.js) mit der Auswahl von segmentedcontrol – Meldung erst nach einer Eingabe · Häkchen
+// zeigt alles, Fokus auf dem ersten Feld bzw. der ersten Schaltfläche · alles ausgefüllt schließt
+async function validationAusprobieren(t, p) {
+  const E = (nr, was, ist, soll) => t.ist(`${nr} validation: ${was}`, ist, soll, 'R-5.3'), ruhe = () => warteBis(p, () => !document.getAnimations().some(a => a.playState === 'running'), { max: 3000 });
+  const warn = () => p.evaluate(() => ['#bkVaTitleWarn', '#bkVaKindWarn'].map(s => document.querySelector(s).hidden ? '' : document.querySelector(s).textContent)), T = 'Bitte einen Titel eingeben.', K = 'Bitte mindestens eine Art wählen.';
+  const fokus = () => p.evaluate(() => document.activeElement?.id || document.activeElement?.dataset?.kind || ''), art = k => p.click(`#bkVaKind [data-kind="${k}"]`);
+  await t.schritt(p, 'validation: Fenster öffnen', async () => { await p.click('#bkVaOpen'); await p.waitForTimeout(400); await ruhe(); });
+  E('APD-200/T-1', 'beim Öffnen keine Meldung', await warn(), ['', '']);
+  await p.fill('#bkVaTitle', 'H'); E('APD-200/T-1', 'nach einer Eingabe keine Meldung', await warn(), ['', '']);
+  await p.fill('#bkVaTitle', ''); E('APD-200/T-1', 'geleert: Meldung beim Titel, noch keine bei der Auswahl', await warn(), [T, '']);
+  await t.schritt(p, 'validation: Häkchen mit Fehlern', async () => { await p.click('#dlgOk'); await p.waitForTimeout(600); });
+  E('APD-200/T-2', 'Häkchen zeigt alle fehlenden Angaben, das Fenster bleibt, Fokus im ersten Feld', [await warn(), await p.evaluate(() => AD.dlg.open), await fokus()], [[T, K], true, 'bkVaTitle']);
+  await p.fill('#bkVaTitle', 'Hafen'); await p.click('#dlgOk'); await p.waitForTimeout(600);
+  E('APD-200/T-2', 'fehlt nur die Auswahl: Fokus auf ihrer ersten Schaltfläche', [await warn(), await fokus()], [['', K], 'Wandern']);
+  await art('Strand'); await art('Wandern'); E('APD-200/T-3', 'Auswahl: aria-pressed, Meldung weg', [await p.evaluate(() => [...document.querySelectorAll('#bkVaKind [aria-pressed="true"]')].map(b => b.dataset.kind)), await warn()], [['Wandern', 'Strand'], ['', '']]);
+  await art('Strand'); await art('Wandern'); E('APD-200/T-3', 'alles abgewählt: Meldung wieder da', await warn(), ['', K]);
+  await art('Stadt'); await p.click('#dlgOk'); await p.waitForTimeout(500); await ruhe();
+  E('APD-200/T-4', 'alles ausgefüllt: das Häkchen schließt', [await p.evaluate(() => AD.dlg.open), await p.evaluate(() => [...document.querySelectorAll('#bkProt li')].some(l => l.textContent.includes('Hafen · Stadt')))], [false, true]);
+}
 // APD-149/S-90 bis APD-149/S-95 (seit 5.19.0): ‚Ausprobieren‘ der AD-Bean emojibar (katalog/emojibar.js: #bkEmoji, #bkEmojiText, #bkEmojiStand, #bkEmojiCount, #bkEmojiRefresh)
 async function emojibarAusprobieren(t, p) {
   const E = (nr, was, ist, soll, regel = 'R-3.5') => t.ist(`APD-149/${nr} emojibar: ${was}`, ist, soll, regel);
@@ -1605,6 +1645,9 @@ export async function katalog(pw, { out, teil = '' } = {}) {
       // seit 5.19.0 (APD-149/S-90 bis S-95): die Smiley-Leiste, iPad quer und iPhone hoch
       if (kennung === 'emojibar' && ['iPad quer', 'iPhone hoch'].includes(ansicht))
         await emojibarAusprobieren(t, p).catch(e => t.fehler('R-3.5', `APD-149/S-90 emojibar: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+      // seit 5.26.0 (APD-199, APD-200): automatisch speichern, Pflichtfelder, Auswahl – iPad quer und iPhone hoch
+      if (kennung === 'autosave' && ['iPad quer', 'iPhone hoch'].includes(ansicht)) await autosaveAusprobieren(t, p).catch(e => t.fehler('R-5.10', `APD-199/T-1 autosave: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+      if (kennung === 'validation' && ['iPad quer', 'iPhone hoch'].includes(ansicht)) await validationAusprobieren(t, p).catch(e => t.fehler('R-5.3', `APD-200/T-1 validation: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
       // seit 5.23.0 (APD-139): die geführte Erfassung in jeder Lage
       if (kennung === 'guidedform') await guidedformAusprobieren(t, p).catch(e => t.fehler('R-1.13', `APD-139/T-1 guidedform: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
       // seit 5.19.0 (APD-149/S-98): die Hinweisleiste, iPad quer und iPhone hoch

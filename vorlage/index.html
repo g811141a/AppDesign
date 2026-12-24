@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f2f2f7">
 <title>Neue App</title>
-<!-- Vorlage für eine neue App (AppDesign 5.25.0) und zugleich die Prüfseite der Bausteine (Designrichtlinie 14, tests/pruefseite.mjs).
+<!-- Vorlage für eine neue App (AppDesign 5.26.0) und zugleich die Prüfseite der Bausteine (Designrichtlinie 14, tests/pruefseite.mjs).
      Eine kleine neutrale App mit Einträgen und Unterpunkten, gebaut wie das Reiselogbuch: Seitenleiste bzw. Startliste, Kopfzeile mit
      Teilen und Mehr, Rollbereich, ‚Nach oben / Ans Ende‘, Menüs, Kontextmenü, Löschen mit Sprechblase, Fenster, Suche, Backup und Abgleich,
      iPhone-Navigation. Menüs, Schaltflächen rechts in den Kopfzeilen und Kontextmenü kommen aus Befehlen (AD-Bean commands), alles, was erscheint,
@@ -23,7 +23,7 @@
        const AD_FASSUNG = '../AppDesign/fassung/X.Y.Z/';
        importScripts(AD_FASSUNG + 'serviceworker.js');
        AD.createServiceWorker({ cache: CACHE, fassung: AD_FASSUNG, files: ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-512.png'] }); -->
-<link rel="stylesheet" href="../fassung/5.25.0/design.css">
+<link rel="stylesheet" href="../fassung/5.26.0/design.css">
 <style>
   /* Nur, was zur App gehört – alles Gemeinsame kommt aus design.css */
 </style>
@@ -34,14 +34,14 @@
 <dialog id="dlg"></dialog>
 <dialog id="msg"></dialog>
 
-<script src="../fassung/5.25.0/ui.js"></script>
+<script src="../fassung/5.26.0/ui.js"></script>
 <script>
 'use strict';
 
 const APP_NAME = 'Neue App';
 const APP_VERSION = '0.1.0';
 // R-10.3: benötigte AppDesign-Fassung; ist eine andere geladen, erscheint beim Start ein Hinweis.
-const AD_NEEDED = '5.25.0';
+const AD_NEEDED = '5.26.0';
 // seit 5.4.0 (APD-142/J-3): AD-Bean application ganz oben – prüft beim Start die Fassung, auch wenn danach im Skript ein Fehler kommt; liefert die
 // Versionszeile im Mehr-Menü und startet die App (application.launch() unten). Die Vorlage hat kein sw.js (serviceWorker: '').
 const application = AD.createApplication({ name: APP_NAME, version: APP_VERSION, requires: AD_NEEDED, serviceWorker: '' });
@@ -263,7 +263,7 @@ function itemOutput() {
 
 // Fenster mit Kopfzeile (dlgHead: x, Titel, Häkchen – R-4.4) auf dem Stapel (present sheet); source nennt die Quelle (command bzw. sourceItem). dirty: das
 // Häkchen wird blau, sobald etwas geändert ist, und x fragt dann von selbst; dismiss meldet das Schließen, returnValue 'ok' heißt Häkchen.
-// Pflichtfeld: Fehlermeldung rot unter dem Feld (AD.field.setError, R-5.3), das Häkchen setzt den Fokus aufs erste fehlerhafte Feld.
+// Pflichtfeld: Fehlermeldung rot unter dem Feld, das Häkchen setzt den Fokus aufs erste fehlerhafte Feld (AD-Bean validation, R-5.3, seit 5.26.0).
 function openItemDialog(item, source) {
   const isNew = !item;
   let dirty = () => false;
@@ -271,19 +271,11 @@ function openItemDialog(item, source) {
     <div class="dlg-body"><div class="step"><label for="fTitle">Titel</label>
       <input type="text" id="fTitle" autocapitalize="sentences" autocorrect="on" spellcheck="true" value="${AD.esc(item?.title ?? '')}" placeholder="z. B. Erster Eintrag">
       <div class="warn" id="titleWarn" hidden></div></div></div></form>`, { ...source, dirty: () => dirty() });
-  const d = h.el, f = d.querySelector('#fTitle'), warn = d.querySelector('#titleWarn'), start = f.value;
-  let touched = false;
-  const validate = () => { const t = f.value.trim() ? '' : 'Bitte einen Titel eingeben.'; AD.field.setError([f], warn, touched ? t : ''); return !t; };
-  f.oninput = () => { if (!f.value.trim()) touched = true; validate(); };
-  f.onblur = () => { touched = true; validate(); };
+  const d = h.el, f = d.querySelector('#fTitle'), start = f.value;
   dirty = () => f.value !== start;
-  d.querySelector('#dlgOk').addEventListener('click', ev => {
-    if (!dirty()) { ev.preventDefault(); d.close('cancel'); return; }
-    if (validate()) return;
-    ev.preventDefault(); touched = true; validate(); AD.field.focusFirstInvalid(d);
-  });
+  const form = AD.createValidation(d, { unchanged: () => !dirty(), rules: { title: { fields: f, message: '#titleWarn', text: () => f.value.trim() ? '' : 'Bitte einen Titel eingeben.' } } });
   h.on('dismiss', ({ returnValue }) => {
-    if (returnValue !== 'ok' || !validate()) return render();
+    if (returnValue !== 'ok' || !form.isValid) return render();
     const target = item || { id: newId(), title: '', sub: {} };
     target.title = f.value.trim();
     if (isNew) db.items.push(target);

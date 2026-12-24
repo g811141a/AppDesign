@@ -1,4 +1,4 @@
-// AppDesign 5.25.0 · ui.js – gemeinsame Bausteine der iPad-Web-Apps von g811141a (Apple-like)
+// AppDesign 5.26.0 · ui.js – gemeinsame Bausteine der iPad-Web-Apps von g811141a (Apple-like)
 // Einbinden am Ende von <body>, vor dem Skript der App:  <script src="../AppDesign/fassung/X.Y.Z/ui.js"></script> (feste Fassung, R-10.3)
 // Klassisches Skript. Seit 5.0.0 (APD-145, R-1.14) steht global nur AD: die App ruft AD.<Name>, z. B. AD.setHtml(…), AD.createSync(…), AD.alert.
 //
@@ -25,7 +25,7 @@
 // Zeilen und Stellen der Gegenproben gleich bleiben. Am Ende gibt sie AD zurück – das Einzige, was global wird.
 const AD = (() => {
 // Version der Bausteine (R-10.3): die App vergleicht sie beim Start mit der benötigten Fassung.
-const AD_VERSION = '5.25.0';
+const AD_VERSION = '5.26.0';
 // ‚Bewegung reduzieren‘ (R-1.9) – die eine Abfrage für alle Bausteine (seit 4.64.0, APD-135/B-4.2; vorher fünfmal eigens gebaut)
 const bewegungRuhig = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 // APD-129 Teil 2 (seit 4.59.2, Messung 14.11.2026 arbeit/APD-129/messung-2026-11-14-2137.txt, Zeilen 9–17, 207–216, 263–272; Designrichtlinie 13
@@ -3030,6 +3030,100 @@ function createEmojibar(element, { defaults, usage, hidden, textview = null, lab
   return bean;
 }
 
+/* ---------- AD-Bean autosave: Automatisch speichern und verwerfen (seit 5.26.0, APD-199, R-5.10, R-1.13) ---------- */
+
+// Ein Fenster zum Erfassen speichert von selbst: alle 10 s, sobald die App in den Hintergrund geht (dort hält iOS die Uhr an und kann die App beenden, 0069/F-3), und mit dem
+// Häkchen. ‚Änderungen verwerfen‘ stellt den Stand vom Öffnen her. Gespeichert wird nur, was sich seit dem letzten Speichern geändert hat – verglichen wird die Maske mit der
+// Maske, nicht mit den gespeicherten Daten, die Felder weglassen können (0069/F-4): ansehen ändert nichts. Bis 5.25.0 stand das im Reiselogbuch, je Fenster noch einmal.
+// Namen nach Vorbild (Zusammenarbeit 1): UIKit UIDocument (autosave, hasUnsavedChanges, revert).
+// Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
+//   createAutosave(sheet, { value, save, revert, interval }) – sheet: der Griff von presentation.present('sheet', …), nach dem Füllen aller Felder anlegen
+//     value (Pflicht): Funktion → Inhalt der Maske, vergleichbar über JSON (Text, Objekt oder null) · save (Pflicht): Funktion (value) schreibt ihn in die Daten der App und
+//     speichert; false = hat nicht geklappt, beim nächsten Mal noch einmal · revert: Funktion, stellt die Daten vom Öffnen her (nur nach dem Verwerfen) · interval (10000 ms)
+//   a.edited (nur lesen: anders als beim Öffnen – für dirty von presentation) · a.hasUnsavedChanges (nur lesen: anders als zuletzt gespeichert)
+//   a.save() – jetzt speichern, true, wenn gespeichert wurde (z. B. vor dem Blättern)
+//   a.on('save', ({ value }) => …) · a.on('revert', () => …) → abmelden
+// Endet von selbst mit dem Fenster (dismiss), auch wenn sein Inhalt ersetzt wird. Unter dem Titel steht ‚Automatisch gespeichert um …‘ (nie angesagt, R-1.8 V11).
+function createAutosave(sheet, { value, save, revert = null, interval = 10000 } = {}) {
+  const listeners = { save: new Set(), revert: new Set() };
+  const emit = (name, info) => listeners[name].forEach(fn => { try { fn(info); } catch (e) { console.error(e); } });
+  const read = () => { const v = value(); return [v, JSON.stringify(v ?? null)]; };
+  let opened = '', saved = '', running = false;
+  const bean = {
+    get interval() { return interval; },
+    get edited() { return running && read()[1] !== opened; },
+    get hasUnsavedChanges() { return running && read()[1] !== saved; },
+    save() {
+      if (!running) return false;
+      const [v, text] = read(); if (text === saved) return false;
+      if (save(v) === false) return false;
+      saved = text;
+      const line = sheet.el?.querySelector('.dlg-head .sub'); if (line) line.textContent = `Automatisch gespeichert um ${dateformatter.string(Date.now(), 'time')}`;
+      emit('save', { value: v });
+      return true;
+    },
+    on(name, fn) { const h = listeners[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
+  };
+  if (!sheet?.on || typeof value !== 'function' || typeof save !== 'function') { console.error('autosave: sheet, value oder save fehlt'); return bean; }
+  [, opened] = read(); saved = opened; running = true;
+  const timer = setInterval(bean.save, interval), hidden = () => { if (document.visibilityState === 'hidden') bean.save(); };
+  document.addEventListener('visibilitychange', hidden); addEventListener('pagehide', bean.save);
+  sheet.on('dismiss', e => {
+    if (!running) return;
+    if (e.reason !== 'replaced' && e.returnValue === 'ok') bean.save();
+    running = false; clearInterval(timer); document.removeEventListener('visibilitychange', hidden); removeEventListener('pagehide', bean.save);
+    if (e.reason !== 'replaced' && e.returnValue !== 'ok') { revert?.(); emit('revert'); }
+  });
+  if (sheet.el) sheet.el.dataset.adBean = 'autosave';
+  return bean;
+}
+
+/* ---------- AD-Bean validation: Pflichtfelder prüfen (seit 5.26.0, APD-200, R-5.3, R-1.8, R-1.9, R-1.13) ---------- */
+
+// Prüft die Angaben eines Fensters. Eine Meldung erscheint rot unter ihrem Feld, aber erst nach einer Eingabe: wenn ein Textfeld leer verlassen oder geleert wurde, sonst mit
+// touch(). Das Häkchen zeigt alle fehlenden Angaben und springt zur ersten; ohne Änderung schließt es einfach. Meldung, roter Rand und Ansage kommen aus der AD-Bean field
+// (setError). Bis 5.25.0 schrieben Reiselogbuch und Vorlage das je Fenster selbst. Apple: HIG ‚Entering data‘ – Werte früh prüfen; einen Baustein dafür gibt es nicht.
+// Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
+//   createValidation(root, { rules, unchanged }) – root: das Fenster (dialog) mit dem Häkchen #dlgOk
+//     rules (Pflicht): { Name: { fields, message, text, after } } – fields: Eingabefelder (Liste, darf leer sein) · message: Element oder Selektor der Meldung · text: Funktion →
+//     Meldung, '' = in Ordnung · after: Name einer anderen Regel – ihre Eingabe genügt, damit auch diese Meldung erscheint
+//     unchanged: Funktion, true = nichts geändert, das Häkchen schließt ohne Prüfung
+//   v.isValid (nur lesen: ohne Meldungen zu zeigen) · v.validate() – prüfen und Meldungen zeichnen, true = alles in Ordnung · v.touch(name) – die Angabe wurde geändert
+function createValidation(root, { rules, unchanged = null } = {}) {
+  const state = new Map(Object.entries(rules || {}).map(([name, r]) => [name, { ...r, fields: [r.fields || []].flat(), box: typeof r.message === 'string' ? root?.querySelector?.(r.message) : r.message, touched: false, filled: false }]));
+  const bean = {
+    get isValid() { return [...state.values()].every(r => !r.text()); },
+    validate() {
+      let valid = true;
+      for (const r of state.values()) {
+        const text = r.text(); if (text) valid = false;
+        field.setError(r.fields, r.box, text && (r.touched || state.get(r.after)?.filled) ? text : '');
+      }
+      return valid;
+    },
+    touch(name) { const r = state.get(name); if (r) r.touched = true; return bean.validate(); },
+  };
+  if (!(root instanceof Element) || !state.size || [...state.values()].some(r => !r.box || typeof r.text !== 'function')) { console.error('validation: root, rules, message oder text fehlt'); return bean; }
+  for (const [name, r] of state) for (const f of r.fields.filter(x => x.matches('textarea, input[type=text]'))) {
+    r.filled ||= Boolean(f.value.trim());
+    f.addEventListener('input', () => { if (f.value.trim()) r.filled = true; else if (r.filled) r.touched = true; bean.validate(); });
+    f.addEventListener('blur', () => bean.touch(name));
+  }
+  root.querySelector('#dlgOk')?.addEventListener('click', e => {
+    if (unchanged?.()) { e.preventDefault(); root.close('cancel'); return; }
+    if (bean.validate()) return;
+    e.preventDefault();
+    state.forEach(r => { r.touched = true; }); bean.validate();
+    // Fokus aufs erste fehlerhafte Feld; fehlt nur eine Auswahl ohne Eingabefeld, auf die erste Schaltfläche ihres Abschnitts
+    if (field.focusFirstInvalid(root)) return;
+    const step = [...state.values()].find(r => !r.box.hidden)?.box.closest('.step');
+    step?.scrollIntoView({ behavior: bewegungRuhig() ? 'instant' : 'smooth', block: 'center' }); focus(step?.querySelector('button'));
+  });
+  root.dataset.adBean = 'validation';
+  bean.validate();
+  return bean;
+}
+
 /* ---------- AD-Bean guidedform: Geführte Erfassung (seit 5.23.0, APD-139, R-5.2, R-5.3, R-5.5, R-5.6, R-5.10, R-5.11, R-1.8, R-1.13) ---------- */
 
 // Führt Seite für Seite durch ein vorhandenes Formular in einem Fenster (Gestaltung A + E, Muster arbeit/APD-139 0063 Muster geführte Erfassung.html). Die Bean zeigt die
@@ -3838,6 +3932,9 @@ function revealRow(sel) {
 //   createSegmentedcontrol(root) – ui.js legt die eine Bean der Seite an (AD.segmentedcontrol); root: Ort, den refresh() ohne Angabe durchsucht (document.body)
 //   s.html(buttons, { id, row }) – Kapsel mit den Schaltflächen (HTML); id an der Rollfläche; row: true = Wischzeile ohne Kapsel-Form
 //   s.refresh(root) – Verlauf und Pfeile für neue Kapseln und Zeilen in root, nach dem Aufbau (ein Fenster stellt ui.js selbst)
+//   s.control(element, { attribute, selection, allowsMultipleSelection }) – seit 5.26.0 (APD-200): die Schaltflächen in element sind eine Auswahl (R-3.3, aria-pressed). Jede nennt
+//     ihren Wert in data-<attribute> ('value'); selection: die gewählten Werte; allowsMultipleSelection (ein; aus = genau einer). Ergebnis c: c.selection (lesen und setzen; in der
+//     Reihenfolge der Schaltflächen, Werte ohne Schaltfläche bleiben am Ende erhalten, z. B. aus einer neueren Version) · c.on('change', ({ value, selected }) => …) → abmelden
 function createSegmentedcontrol(root) {
   const fertig = new WeakMap();   // Rollfläche → Verlauf und Pfeile neu bestimmen
   return {
@@ -3863,6 +3960,23 @@ function createSegmentedcontrol(root) {
         new ResizeObserver(fade).observe(strip);
         requestAnimationFrame(fade);
       });
+    },
+    control(element, { attribute = 'value', selection = [], allowsMultipleSelection = true } = {}) {
+      const listeners = new Set(), chosen = new Set(selection), buttons = [...(element?.querySelectorAll(`button[data-${attribute}]`) || [])], valueOf = b => b.dataset[attribute];
+      const draw = () => buttons.forEach(b => b.setAttribute('aria-pressed', chosen.has(valueOf(b))));
+      if (!buttons.length) console.error(`segmentedcontrol: keine Schaltfläche mit data-${attribute}`);
+      buttons.forEach(b => b.addEventListener('click', () => {
+        const value = valueOf(b), selected = !allowsMultipleSelection || !chosen.has(value);
+        if (!allowsMultipleSelection) { if (chosen.has(value)) return; chosen.clear(); }
+        if (selected) chosen.add(value); else chosen.delete(value);
+        draw(); listeners.forEach(fn => { try { fn({ value, selected }); } catch (e) { console.error(e); } });
+      }));
+      draw();
+      return {
+        get selection() { const known = buttons.map(valueOf); return [...known.filter(v => chosen.has(v)), ...[...chosen].filter(v => !known.includes(v))]; },
+        set selection(v) { chosen.clear(); [v].flat().forEach(x => chosen.add(x)); draw(); },
+        on(name, fn) { if (name !== 'change' || typeof fn !== 'function') return () => {}; listeners.add(fn); return () => { listeners.delete(fn); }; },
+      };
     },
   };
 }
@@ -6330,6 +6444,8 @@ return Object.seal({
   get contentUnavailableHtml() { return contentUnavailableHtml; }, set contentUnavailableHtml(v) { contentUnavailableHtml = v; },
   get createAlert() { return createAlert; }, set createAlert(v) { createAlert = v; },
   get createApplication() { return createApplication; }, set createApplication(v) { createApplication = v; },
+  get createAutosave() { return createAutosave; }, set createAutosave(v) { createAutosave = v; },
+  get createValidation() { return createValidation; }, set createValidation(v) { createValidation = v; },
   get createBackup() { return createBackup; }, set createBackup(v) { createBackup = v; },
   get createCommands() { return createCommands; }, set createCommands(v) { createCommands = v; },
   get dateformatter() { return dateformatter; },

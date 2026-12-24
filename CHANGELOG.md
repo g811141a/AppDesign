@@ -3,6 +3,27 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.26.0 – 24.12.2026
+
+AppDesign 5.26.0 · Designrichtlinie allgemein 5.26.0 · Zusammenarbeit allgemein 3.31.0 · Reiselogbuch 3.83.0 (Fassung 5.26.0)
+
+Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja und fange an mit der umsetzung aller teile wo du mich nicht dazu brauchst‘). Grundlage: `arbeit/APD-149 0063 Rest auf Beans.md`. Für den Nutzer ändert sich nichts. Usertest: P-158 im Reiselogbuch.
+
+**APD-199 – Automatisch speichern und verwerfen als Bean**
+
+- **`v5/ui.js`:** Die neue Bean `autosave` speichert ein Fenster alle 10 s, beim Verlassen der App und mit dem Häkchen, und stellt nach dem Verwerfen den Stand vom Öffnen her. Nur ansehen ändert nichts. Bisher stand das im
+  Reiselogbuch zweimal, dort steckten die Fehler 0069/F-3 und 0069/F-4.
+- **Prüfungen:** APD-199/T-1 bis APD-199/T-5 im Bean-Katalog.
+- AD-Bean: `autosave` (neu)
+
+**APD-200 – Pflichtfelder und Auswahl als Bean**
+
+- **`v5/ui.js`:** Die neue Bean `validation` prüft die Angaben eines Fensters, zeigt Meldungen erst nach einer Eingabe und springt beim Häkchen zur ersten fehlenden Angabe. `segmentedcontrol` kann jetzt eine Auswahl halten
+  (`control`); Werte, die es nicht kennt, bleiben erhalten.
+- **Vorlage:** nutzt `validation`.
+- **Prüfungen:** APD-200/T-1 bis APD-200/T-4 im Bean-Katalog.
+- AD-Bean: `validation` (neu), `segmentedcontrol`
+
 ## 5.25.0 – 24.12.2026
 
 AppDesign 5.25.0 · Designrichtlinie allgemein 5.25.0 · Zusammenarbeit allgemein 3.31.0 · Reiselogbuch 3.82.0 (Fassung 5.25.0)
