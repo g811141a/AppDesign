@@ -4,10 +4,10 @@
 
 ## 1. Kurz
 
-- **11 Fehler gefunden und behoben**, 6 davon verlieren oder verdecken Daten (F-3 bis F-8). Zu jedem gibt es eine Prüfung, die vorher rot war.
+- **10 Fehler gefunden und behoben**, 6 davon verlieren oder verdecken Daten (F-3 bis F-8). Zu jedem gibt es eine Prüfung, die vorher rot war.
 - **Eilig für 5.20.0:** F-9 steckt in 5.20.0 bis 5.24.0 (ein Skriptfehler durch die Übernahme aus 5.19.2) und in einem Teil schon in der veröffentlichten 5.19.2.
-- **Schon in der veröffentlichten Fassung** (nach dem Code): F-1 bis F-8, F-10, F-11 und der zweite Teil von F-9.
-- **6 Entscheidungen offen** (Abschnitt 4). E-1 kann Daten kosten.
+- **Schon in der veröffentlichten Fassung** (nach dem Code): F-1 bis F-8, F-10 und der zweite Teil von F-9.
+- **7 Entscheidungen offen** (Abschnitt 4). E-1 kann Daten kosten.
 
 ## 2. Funde, alle behoben
 
@@ -23,7 +23,6 @@
 | F-8 | Ein Backup mit einem Reiselogbuch ohne brauchbares Datum machte die App nach jedem Start leer. An die übrigen Reiselogbücher kam man nicht mehr heran. | Der Aufbau der Liste brach ab. | 3.44.0 (Jahr als Kopf) | **ja**, nicht mehr erreichbar |
 | F-9 | Ab Textgröße AX1 wirkte ⓧ mit dem Finger nicht: in Textfeldern (Skriptfehler `GROSS_SEL is not defined`) und in beiden Suchen. | Umbenennung in 5.20.0 traf auf den Teil aus 5.19.2. In der Suche galt der Klick nach dem Loslassen als erledigt. | Textfelder 5.20.0, Suche 5.19.2 | nein |
 | F-10 | Betragsfeld: Cursor gleich hinter dem Tausenderpunkt, die Rücktaste tat nichts. | Gelöscht wurde nur der Punkt, den das Feld gleich wieder setzte. | 5.19.0 | nein |
-| F-11 | Smiley vor einem Leerzeichen eingefügt: zwei Leerzeichen (R-5.2). | Der Rest der Zeile begann noch mit dem Leerzeichen. | Version 11 oder früher | nein |
 
 **Vermutungen, am Gerät nicht gemessen**
 
@@ -48,6 +47,7 @@ GEPRUEFT
 | E-4 | **Zwei sichtbare Texte** mit falscher Einzahl, siehe Abschnitt 5. | Einsetzen. |
 | E-5 | **Unbekannte Namen im Code** (wie F-9) fallen heute erst auf, wenn die Stelle läuft. `eslint` mit der Regel `no-undef` fand F-9 sofort und sonst nichts in `ui.js` und im Skript der App. | **Als Prüfung in den Vorlauf** (`schnittstelle`), Laufzeit wenige Sekunden. |
 | E-6 | **Offline-Speicher bei einer zweiten App:** Der Service Worker löscht beim Aktualisieren jeden Speicher der Adresse außer dem eigenen, also auch den einer anderen App unter g811141a.github.io. Heute gibt es nur das Reiselogbuch, darum ohne Wirkung. Nur aus dem Code gelesen. | **Vor der zweiten App ändern:** nur Speicher mit dem Namen der eigenen App löschen. Nicht gebaut, weil 0071 an derselben Bean arbeitet. |
+| E-7 | **Smiley vor einem Leerzeichen eingefügt** (Cursor mitten im Text): Danach stehen zwei Leerzeichen da. R-5.2 verbietet doppelte Leerzeichen beim Tippen und Einfügen, die Prüfung APD-149/S-84 im Bean-Katalog erwartet hier aber genau zwei. Behebung gebaut und wieder zurückgenommen, die Prüfung blieb unverändert. | **Nur ein Leerzeichen**, Sollwert in S-84 mit deinem Ja anpassen. |
 
 ## 5. Texte (nur Entwurf, nicht eingesetzt)
 
@@ -66,7 +66,6 @@ GEPRUEFT
 - **Abgleich mit Gelöschtem** (0069/F-6, 0069/F-7, `createSync`): In ‚Zuletzt gelöscht‘ und in Einträgen, die trotz einer Löschung bleiben, stehen die Änderungen beider Geräte. Wer entsperrt und dann löscht, löscht auch auf dem anderen Gerät.
 - **Backup laden** (0069/F-8, `backup`): Eine Datei mit unlesbaren Einträgen wird abgelehnt.
 - **Zahlenfeld** (0069/F-10, `decimal`): Rücktaste und Entfernen am Tausenderpunkt löschen die Ziffer daneben.
-- **Smiley einfügen** (0069/F-11, `textview`): kein doppeltes Leerzeichen.
 
 **Reiselogbuch**
 

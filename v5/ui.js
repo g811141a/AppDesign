@@ -723,7 +723,7 @@ function createTextview(textarea, { text } = {}) {
       const v = f.value, pos = f.selectionStart ?? v.length, start = pos ? v.lastIndexOf('\n', pos - 1) + 1 : 0, head = v.slice(start, pos);
       const alone = (graphemeSeg ? [...graphemeSeg.segment(head)].map(s => s.segment) : [...head]).every(g => /\p{Extended_Pictographic}/u.test(g) || /^\s+$/.test(g));
       const before = alone ? v.slice(0, start) + head.trimEnd() + symbol + ' ' : v.slice(0, pos) + '\n' + symbol + ' ';
-      put(before + v.slice(pos).replace(/^[ \t]+/, ''), before.length, false);   // stand der Cursor vor einem Leerzeichen, blieben sonst zwei (Fund 0069/F-11, R-5.2)
+      put(before + v.slice(pos), before.length, false);
     },
     on(name, fn) { const h = hoerer[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
   };
