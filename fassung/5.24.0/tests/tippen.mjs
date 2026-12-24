@@ -7,7 +7,9 @@
 //     ende: false – Safari meldet das Loslassen nicht (Messung P-154/5, Modell wie checkMissingEnd in ablauf.mjs): pointerup kommt nie, touchend und Klick erst kurz vor dem nächsten
 //     nachgebildeten Tippen, das als zweiter Finger zählt (isPrimary false); endeNach(p) holt sie ohne neues Tippen nach.
 //     Zurück: was beim Halten zu sehen war (gemessen nach höchstens MESS_MS = 250 ms, denn ⓧ und Pfeil wirken nach 300 ms schon ohne Loslassen) – { gehoben: Klasse .highlighted am Ziel, unter: das Ziel liegt noch unter dem Finger, weg: px, die es seit dem Aufsetzen gewandert ist }.
-//   tippdauer(browser) – mit PRUEF_TIPPDAUER=<ms> dauert jedes click() und tap() der Prüfung so lange (Finger statt Maus): Werkzeug, um Prüfungen zu finden, bei denen die Dauer zählt.
+//   tippdauer(browser) – pruefe.mjs ruft es für jeden Browser auf: in Chromium ist jedes click() und tap() auf einer Seite mit Touchscreen ein Finger, der TIPP_MS aufliegt; WebKit klickt
+//     weiter mit der Maus (so laufen beide Wege). PRUEF_TIPPDAUER=<ms> stellt die Dauer für jeden Browser ein, 0 schaltet es ab. Eine Maus in Chromium: p.mouse.click(x, y). So fand
+//     Sitzung 0070 zwei Fehler, die mit der Maus nicht zu sehen waren (ⓧ ab AX1, ⌘. gleich nach dem Fokus).
 import { KLICK_NACH } from './safari.mjs';
 
 export const TIPP_MS = 130, TIPP_LANG_AB = 450, MESS_MS = 250;
@@ -92,7 +94,7 @@ export async function fingerTipp(p, ziel, { ms = TIPP_MS, ende = true, nachgebil
 }
 
 export async function tippdauer(b) {
-  const ms = Number(process.env.PRUEF_TIPPDAUER) || 0; if (!ms) return b;
+  const ms = process.env.PRUEF_TIPPDAUER ? Number(process.env.PRUEF_TIPPDAUER) : b.browserType().name() === 'chromium' ? TIPP_MS : 0; if (!ms) return b;
   const p = await b.newPage(), Frame = Object.getPrototypeOf(p.mainFrame()), Touch = Object.getPrototypeOf(p.touchscreen); await p.close();
   if (Frame.__tippdauer) return b;
   Frame.__tippdauer = true;

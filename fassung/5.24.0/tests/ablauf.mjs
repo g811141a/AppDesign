@@ -442,15 +442,16 @@ export async function checkTouchDuration(p, sel, E, { button = '.ad-field-clear'
   const state = () => p.evaluate(([sel, button]) => ({ n: window.__durN, value: document.querySelector(sel).value, focus: document.activeElement === document.querySelector(sel), big: !!document.querySelector(`${button}.highlighted`) }), [sel, button]);
   const once = async (was, nr, n = 1) => { const s = await state();
     if (s.n !== n) E(sel, `${was}: ${s.n} Wirkungen statt ${n || 'keiner'} (${nr})`); if (s.big) E(sel, `${was}: die Schaltfläche bleibt groß (${nr})`); if (!s.focus) E(sel, `${was}: das Feld hat keinen Fokus mehr (${nr})`); return s; };
+  const maus = async () => { const b = await p.locator(button).boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2); };   // p.click() ist in Chromium ein Finger (tippen.mjs)
   let value = text;
   const expect = (s, was, nr) => { value = value === '' ? text : ''; if (s.value !== value) { E(sel, `${was}: danach ‚${s.value}‘ statt ‚${value}‘ (${nr})`); value = s.value; } };
   for (const ms of durations) { await press(ms); await wait(p, 450); const was = `Finger ${ms} ms`; expect(await once(was, 'APD-124/B-19'), was, 'APD-124/B-19'); }
   await press(400, 40); await wait(p, 450); await once('Finger 40 px gewandert', 'APD-124/B-20', 0);
-  await p.evaluate(() => { window.__durN = 0; }); await p.click(button); await wait(p, 100); expect(await once('Maus', 'APD-124/B-21'), 'Maus', 'APD-124/B-21');
+  await p.evaluate(() => { window.__durN = 0; }); await maus(); await wait(p, 100); expect(await once('Maus', 'APD-124/B-21'), 'Maus', 'APD-124/B-21');
   await press(60); await wait(p, 100); expect(await once('Finger 60 ms', 'APD-124/B-21'), 'Finger 60 ms', 'APD-124/B-21');
-  await p.evaluate(() => { window.__durN = 0; }); await p.click(button); await wait(p, 100); expect(await once('Maus gleich nach dem Finger', 'APD-124/B-21'), 'Maus gleich nach dem Finger', 'APD-124/B-21');
+  await p.evaluate(() => { window.__durN = 0; }); await maus(); await wait(p, 100); expect(await once('Maus gleich nach dem Finger', 'APD-124/B-21'), 'Maus gleich nach dem Finger', 'APD-124/B-21');
   await wait(p, 450); await p.evaluate(button => { window.__durN = 0; document.querySelector(button).click(); }, button); await wait(p, 100); expect(await once('Klick ohne Zeiger (VoiceOver)', 'APD-124/B-21'), 'Klick ohne Zeiger (VoiceOver)', 'APD-124/B-21');
-  await p.evaluate(() => window.__durC.abort()); if (value === '') { await p.click(button); await wait(p, 100); }
+  await p.evaluate(() => window.__durC.abort()); if (value === '') { await maus(); await wait(p, 100); }
   await cdp?.detach();
 }
 // Seit 5.19.2 (P-154/5): das ⓧ des Suchfelds läuft über dieselbe Stelle – APD-124/B-22 Loslassen nicht gemeldet, APD-124/B-23 echtes Tippen mit dem Finger: leer, Fokus bleibt
