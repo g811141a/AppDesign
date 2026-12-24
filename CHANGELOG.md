@@ -92,7 +92,7 @@ APD-184, APD-185 und APD-187 und der Bau von APD-186 und RLB-134 sind freigegebe
 - **`tests/ablauf.mjs`:** `restoreOldPlaces` setzt in der geladenen `ui.js` jeder Fassung nur die genannten Stellen zurück. Fehlt eine Stelle, endet die Prüfung mit ‚Gegenprobe ungültig‘ statt still grün.
 - AD-Bean: keine, weil nur Prüfungen.
 
-## 5.20.0 – 22.12.2026
+## 5.20.0 – 24.12.2026
 
 AppDesign 5.20.0 · Designrichtlinie allgemein 5.20.0 · Zusammenarbeit allgemein 3.31.0 · Reiselogbuch 3.77.0 (Fassung 5.20.0)
 
