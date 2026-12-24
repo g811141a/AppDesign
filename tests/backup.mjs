@@ -201,6 +201,10 @@ export async function checkSpeicherUnlesbar(page, { list, schluessel, where = ''
   try {
     await start(kaputt);
     if (await page.evaluate(k => localStorage.getItem(k), schluessel) !== kaputt) E('der unlesbare Text ist schon beim Start überschrieben');
+    // seit 5.25.0 (APD-198/T-1): die App sagt es
+    const hinweis = () => page.evaluate(() => [...document.querySelectorAll('dialog[open]')].map(d => d.innerText.replace(/\s+/g, ' ').trim()).join(' | '));
+    if (!/Daten nicht lesbar.*Kopie bleibt auf diesem Gerät erhalten.*letztes Backup laden/.test(await hinweis())) E(`APD-198/T-1 kein Hinweis ‚Daten nicht lesbar‘ (offen: ‚${(await hinweis()).slice(0, 60)}‘)`);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
     // voller Speicher: die Kopie passt nicht
     const voll = await page.evaluate(k => { const alt = Storage.prototype.setItem; Storage.prototype.setItem = function () { throw new DOMException('Speicher voll', 'QuotaExceededError'); };
       try { return [AD.storage.save(), localStorage.getItem(k)]; } finally { Storage.prototype.setItem = alt; } }, schluessel);
@@ -219,8 +223,36 @@ export async function checkSpeicherUnlesbar(page, { list, schluessel, where = ''
     if (ids !== 'q') E(`ein kaputter Eintrag: sichtbar ‚${ids}‘ statt ‚q‘`);
     if (!vertraegt && k[0] !== mitKaputtem) E('ein kaputter Eintrag: der alte Text liegt nicht beiseite');
     // lesbar: keine Kopie
-    await start(gut); await page.evaluate(() => AD.storage.save());
+    await start(gut); if (/Daten nicht lesbar/.test(await hinweis())) E('APD-198/T-1 Hinweis, obwohl der Speicher lesbar ist');
+    await page.evaluate(() => AD.storage.save());
     if ((await kopien()).length) E('Kopie, obwohl der Speicher lesbar war');
   } finally { await setze(vorher); await page.reload(); await page.waitForTimeout(300); }
+  return errors;
+}
+
+// Seit 5.25.0 (APD-196/T-1): zwei offene Fenster derselben App überschreiben sich nicht – beide Änderungen bleiben, auch wenn eines etwas leert oder löscht.
+// Danach steht die Uhr der Seite wenige Sekunden weiter (page.clock).
+//   t.liste(await checkZweiFenster(p, { list: 'trips', sub: 'days', schluessel: 'reiselogbuch.v1', where: t.ort }));
+export async function checkZweiFenster(page, { list, sub, schluessel, where = '' }) {
+  const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-9.1 APD-196/T-1 ${t}`);
+  const vorher = await page.evaluate(k => localStorage.getItem(k), schluessel), url = page.url();
+  const setze = raw => page.evaluate(([k, raw]) => { for (const x of Object.keys(localStorage)) if (x.startsWith(k)) localStorage.removeItem(x); if (raw !== null) localStorage.setItem(k, raw); }, [schluessel, raw]);
+  const start = JSON.stringify({ settings: {}, [list]: [{ id: 'q', title: 'Fenster', start: '2026-08-24', end: '2026-08-28', [sub]: {} }, { id: 'r', title: 'Zweite', start: '2026-09-01', end: '2026-09-02', [sub]: {} }] });
+  const schreib = (p, key, text) => p.evaluate(([list, sub, key, text]) => { const e = AD.storage.data[list].find(x => x.id === 'q'); if (text === null) delete e[sub][key]; else e[sub][key] = { program: text }; return AD.storage.save(); }, [list, sub, key, text]);
+  const lies = async () => { const d = JSON.parse(await page.evaluate(k => localStorage.getItem(k), schluessel)); return { ids: d[list].map(x => x.id).sort().join(), tage: Object.entries(d[list].find(x => x.id === 'q')?.[sub] || {}).map(([k, v]) => `${k.slice(8)}=${v.program || ''}`).sort().join() }; };
+  let zweite = null, uhr = await page.evaluate(() => Date.now());
+  const weiter = () => page.clock.setFixedTime(uhr += 1000);   // jede Änderung bekommt einen eigenen Zeitpunkt, auch wenn die Prüfung die Uhr angehalten hat
+  try {
+    await setze(start); await page.reload(); await page.waitForTimeout(300);
+    zweite = await page.context().newPage(); await zweite.goto(url); await zweite.waitForTimeout(300);
+    await schreib(page, '2026-08-24', 'eins'); await weiter();
+    await schreib(zweite, '2026-08-25', 'zwei'); await weiter();
+    let d = await lies(); if (d.tage !== '24=eins,25=zwei') E(`zwei Fenster: gespeichert ‚${d.tage}‘ statt beider Änderungen`);
+    await schreib(page, '2026-08-26', 'drei'); await weiter();
+    await zweite.evaluate(list => { const s = AD.storage; s.data[list] = s.data[list].filter(x => x.id !== 'r'); s.save(); }, list); await weiter();
+    await schreib(page, '2026-08-24', null); await weiter(); await schreib(zweite, '2026-08-27', 'vier');
+    d = await lies(); if (d.tage !== '25=zwei,26=drei,27=vier' || d.ids !== 'q') E(`zwei Fenster, geleert und gelöscht: gespeichert ‚${d.tage}‘, Einträge ‚${d.ids}‘ statt ‚25=zwei,26=drei,27=vier‘ und ‚q‘`);
+    await zweite.close(); zweite = null;
+  } finally { await zweite?.close(); await setze(vorher); await page.reload(); await page.waitForTimeout(300); }
   return errors;
 }

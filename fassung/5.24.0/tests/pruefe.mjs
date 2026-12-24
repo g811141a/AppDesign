@@ -21,7 +21,6 @@
 // Einstellung ‚Textgröße‘ des Geräts; Ort mit Zusatz ‚· Text 53‘); PRUEF_GEGENPROBE=text:<fall> schleust einen Fehler der Textgröße ein.
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { safariKlick } from './safari.mjs';
-import { tippdauer } from './tippen.mjs';
 
 // Gemeinsame Ansichten (APD-5/C-2): iPad quer und hoch, iPhone hoch und quer – je hell oder dunkel über die Option theme.
 export const ANSICHTEN = {
@@ -315,8 +314,6 @@ export const GEGENPROBEN_MASSE = {
   farbe: { zeichen: /R-3\.6 APD-185\/T-1 /, was: 'gefüllte Schaltfläche wird beim Berühren weiß (APD-185/T-1)' },
   // seit 5.24.0 (APD-194): die Zusatzzeile unter dem Titel macht den Fensterkopf am iPhone quer höher, wie bis 5.23.0
   fensterkopf: { zeichen: /R-2\.4 APD-194\/T-1 /, was: 'Zusatzzeile unter dem Titel am iPhone quer (APD-194/T-1)', test: 'ablauf-preis-km' },
-  // seit 5.24.0 (R-10.2): ein Treffer im Link erbt dessen Blau, wie bis 5.23.0
-  treffer: { zeichen: /R-1[0]\.2 Kontrast .*im Suchtreffer/, was: 'Suchtreffer im Link blau statt in Textfarbe', test: 'ablauf-suche-woerter' },
   schattenoben: { zeichen: /R-3\.2 APD-186\/T-2 /, was: 'Schatten reicht nach oben wie bis 5.20.0 (APD-186/T-2)' },
 };
 function gegenprobeMasse(fall) {
@@ -325,7 +322,6 @@ function gegenprobeMasse(fall) {
   const f = {
     verborgen: () => stil('[hidden]:not(dialog):not(#side) { display: flex !important; }'),
     hover: () => stil('button:hover { background: #ff0000; }'),
-    treffer: () => stil('a mark, a mark.ad-searchfield-current { color: inherit !important; }'),
     gesperrt: () => stil('button:disabled, button[aria-disabled="true"], .check.sw:has(input:disabled), .check.chip:has(input:disabled) { opacity: .5 !important; }'),
     abbrechen: () => stil('button { font-weight: 600 !important; }'),
     fensterbreit: () => stil('#dlg:not(.wide) { width: 95vw !important; max-width: none !important; }'),
@@ -437,7 +433,7 @@ export function pruefung(name, pw, { hig = null, out = null } = {}) {
     async browser(opts = {}) {
       const typ = pw[browserName];
       if (!typ) throw new Error(`Unbekannter Browser ‚${browserName}‘ (PRUEF_BROWSER: chromium oder webkit)`);
-      try { return await tippdauer(await typ.launch(opts)); }
+      try { return await typ.launch(opts); }
       catch (e) {
         if (/Executable doesn't exist|install/i.test(e.message)) {
           console.error(`✗ ${browserName} fehlt – im Ordner tests der App: npx playwright install ${browserName}` +

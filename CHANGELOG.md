@@ -3,6 +3,54 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.25.0 – 24.12.2026
+
+AppDesign 5.25.0 · Designrichtlinie allgemein 5.25.0 · Zusammenarbeit allgemein 3.31.0 · Reiselogbuch 3.82.0 (Fassung 5.25.0)
+
+Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja‘ auf ‚Soll ich dunklen Modus, Versionshinweis und Zwei-Fenster-Schutz als 3.82.0 bauen, ohne zu veröffentlichen?‘). Texte und Punkte 1 bis 8 freigegeben
+(Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja‘). Muster und Proben aus den Sitzungen AppDesign 0069 bis 0073. Usertest: P-157 im Reiselogbuch.
+
+**APD-80 – Dunkler Modus mit mehr Kontrast** (Variante D mit hellerem Blau, Nutzer 24.12.2026, Sitzung AppDesign 0073, im Chat)
+
+- **`v5/design.css`:** Kacheln, Fenster und Menüs heben sich im dunklen Modus deutlicher ab: Flächen eine halbe Stufe heller (Kachel #242426), feine Kante heller, grauer und blauer Text besser lesbar. Die Seite bleibt
+  schwarz, hell und Ausgabe unverändert. Menü, Sprechblase und Erklärung haben mit `--menu-bg` eine gemeinsame Fläche.
+- **Prüfungen:** APD-80/T-1 (Kachel und Kante gegen die Seite), APD-80/T-2 (eine Fläche für Menüs) in `hig`. Blauer Text wird dunkel jetzt mitgeprüft (R-10.2), bisher war er ausgenommen.
+- AD-Bean: keine, weil sich nur Farbwerte ändern.
+
+**APD-195 – Hinweis, wenn eine neue Version bereitliegt** (`arbeit/0071 Ergebnis APD-195 Neue Version.md`)
+
+- **`v5/ui.js`, `v5/serviceworker.js`:** Liegt eine neue Version vollständig auf dem Gerät, steht unten eine Karte ‚Neue Version‘ mit ‚Neu laden‘ und x. Neu geladen wird nur auf Tipp und nie bei offenem Fenster, Menü oder
+  Eingabefeld. Wirkt erst ab der Version nach dieser.
+- **Prüfungen:** APD-195/T-1 bis APD-195/T-13 in `offline`, Gegenproben APD-195/U-1 bis APD-195/U-3.
+- AD-Bean: `application`, `notice`, `serviceworker`
+
+**APD-196 – Zwei offene Fenster überschreiben sich nicht**
+
+- **`v5/ui.js` (`storage`):** Hat ein anderes Fenster derselben App inzwischen gespeichert, wird sein Stand beim Speichern dazugeführt, je Feld gilt das Neuere (R-9.3). Zu sehen ist der gemeinsame Stand beim nächsten Start.
+- **Prüfungen:** APD-196/T-1 (`checkZweiFenster`), vorher rot.
+- AD-Bean: `storage`, `backup`
+
+**APD-197 – Abgleich: nach der Frist nach ‚Zuletzt gelöscht‘**
+
+- **`v5/ui.js` (`createSync`):** Hat das andere Gerät einen Eintrag vor mehr als 30 Tagen gelöscht, kommt er hier nach ‚Zuletzt gelöscht‘, statt sofort zu verschwinden. Endgültig Gelöschtes bleibt weg.
+- **Prüfungen:** APD-197/T-1 in `abgleich`.
+- AD-Bean: `recentlydeleted`
+
+**APD-198 – ‚Daten nicht lesbar‘**
+
+- **`v5/ui.js` (`storage`):** Konnte beim Start ein Teil der Daten nicht gelesen werden, sagt es ein Hinweisfenster.
+- **Prüfungen:** APD-198/T-1 in `backup`.
+- AD-Bean: `storage`
+
+**Aus der Fehlersuche** (`arbeit/0069 Ergebnis Fehlersuche.md`, `arbeit/0070 Ergebnis Tippdauer.md`, `arbeit/0073 Ergebnis APD-80 Kontrast dunkel.md`)
+
+- **Smiley vor einem Leerzeichen:** danach steht nur noch ein Leerzeichen (R-5.2, APD-149/S-84).
+- **Zahlenfeld:** Rücktaste und Entfernen am Tausenderpunkt löschen die Ziffer daneben.
+- **Suchtreffer in blauen Links** haben dieselbe lesbare Schrift wie andere Treffer, Gegenprobe `masse:treffer`.
+- **⌘.** gleich nach dem Wechsel in ein Feld schließt das Fenster.
+- **Prüfungen:** Chromium tippt mit einem Finger, der 130 ms aufliegt (`fingerTipp`, `tests/tippen.mjs`), neue Teile `tippen` in `bean-katalog`.
+- AD-Bean: `textview`, `decimal`, `searchfield`
+
 ## 5.24.0 – 23.12.2026
 
 AppDesign 5.24.0 · Designrichtlinie allgemein 5.24.0 · Zusammenarbeit allgemein 3.31.0 · Reiselogbuch 3.81.0 (Fassung 5.24.0)

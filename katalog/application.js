@@ -16,7 +16,7 @@ catalogBean({
   methods: [['reload()', 'Lädt die App neu; false, solange ein Fenster, Menü oder Eingabefeld offen ist.'], ['launch()', 'Start: Darstellung anwenden, history.scrollRestoration = manual, Service Worker anmelden (nur unter https, updateViaCache none).'],
     ['versionItem()', 'Eintrag fürs Mehr-Menü: { note: ‚<name> · Version … · erstellt am … · AppDesign …‘, longPress: true } – langes Drücken schaltet den Messmodus frei.']],
   events: [['mismatch', 'Das Fenster ‚Neue Version wird geladen‘ erscheint – { requires, loaded }.'], ['update', 'Eine neue Version liegt bereit – { version }.']],
-  rules: [['R-10.3', 'Versionskopplung'], ['R-1.5', 'Service Worker'], ['R-1.13', 'AD-Beans']],
+  rules: [['R-10.3', 'Versionskopplung'], ['R-10.10', 'Neue Version anbieten'], ['R-1.5', 'Service Worker'], ['R-1.13', 'AD-Beans']],
   history: [['5.24.0', 'Karte ‚Neue Version‘ mit ‚Neu laden‘: update, reload() und das Ereignis update (APD-195).'],
     ['5.4.0', 'Neu als AD-Bean (APD-142 Schritt 1, Entscheidungen APD-142/J-3 und APD-142/J-4): Versionsprüfung, Versionszeile und Start aus dem Reiselogbuch und der Vorlage übernommen; ein Text zum Schließen für alle Apps.']],
   howTo: 'Oben steht die Versionszeile dieser Seite. ‚Andere Fassung‘ legt eine zweite Bean an, die AppDesign 0.0.0 verlangt – das Fenster ‚Neue Version wird geladen‘ geht auf und meldet mismatch.',

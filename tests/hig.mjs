@@ -233,9 +233,9 @@ export function masseStile() {
     t.querySelectorAll('a[href]').forEach(a => { if (vis(a) && cs(a).textDecorationLine !== 'none') R('R-6.7', `${n}: Link ‚${name(a)}‘ unterstrichen`); });
     t.querySelectorAll('td.num, th.num').forEach(c => { if (vis(c) && !/right|end/.test(cs(c).textAlign)) R('R-6.7', `${n}: Zahlenspalte ‚${name(c)}‘ nicht rechtsbündig (${cs(c).textAlign})`); });
   });
-  // R-3.10 Hinweise mittig (P-122/F-2): in Hinweis-Kästen (.ad-notice ohne .bar), im Text des Hinweisfensters, in der Hinweis-Kachel (.bhint) und im leeren Zustand
+  // R-3.10 Hinweise mittig (P-122/F-2): in Hinweis-Kästen (.ad-notice ohne .bar und .floating), im Text des Hinweisfensters, in der Hinweis-Kachel (.bhint) und im leeren Zustand
   // ist der Text zentriert und jede Schaltfläche steht mittig im Inhalt (± 1,5 px); Hinweisleisten (Symbol, Text, x) gehören nicht dazu
-  document.querySelectorAll('.ad-notice:not(.bar), .ad-alert-message, .bhint, .leer').forEach(k => {
+  document.querySelectorAll('.ad-notice:not(.bar, .floating), .ad-alert-message, .bhint, .leer').forEach(k => {
     if (!vis(k)) return;
     const s = cs(k), b = k.getBoundingClientRect(), mitte = b.left + parseFloat(s.borderLeftWidth) + parseFloat(s.paddingLeft)
       + (b.width - parseFloat(s.borderLeftWidth) - parseFloat(s.borderRightWidth) - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)) / 2;
@@ -504,8 +504,19 @@ export function measurePage([skip, sources, frameCheck]) {
   const bgOf = e => { for (let x = e; x; x = x.parentElement) { const c = rgb(getComputedStyle(x).backgroundColor); if ((c[3] ?? 1) > .5) return c; } return rgb(getComputedStyle(document.body).backgroundColor); };
   const root = getComputedStyle(document.documentElement);
   const accent = rgb(root.getPropertyValue('--accent').trim().replace(/^#(..)(..)(..)$/, (m, a, b, c) => `rgb(${parseInt(a, 16)},${parseInt(b, 16)},${parseInt(c, 16)})`));
-  const warn = rgb(root.getPropertyValue('--warn').trim().replace(/^#(..)(..)(..)$/, (m, a, b, c) => `rgb(${parseInt(a, 16)},${parseInt(b, 16)},${parseInt(c, 16)})`));
   const same = (a, b) => a.slice(0, 3).every((v, i) => Math.abs(v - b[i]) < 3);
+  const varRgb = v => rgb(v.trim().replace(/^#(..)(..)(..)$/, (m, a, b, c) => `rgb(${parseInt(a, 16)},${parseInt(b, 16)},${parseInt(c, 16)})`));
+  // seit 5.25.0 (APD-80): dunkel gibt es die Ausnahme nur noch für weiße Schrift auf --accent-fill, blauer Text wird mitgeprüft; hell wie bisher
+  const dunkel = document.documentElement.classList.contains('ad-appearance-dark'), fillVar = root.getPropertyValue('--accent-fill').trim(), accentFill = /^#/.test(fillVar) ? varRgb(fillVar) : accent;
+  // APD-80/T-1: dunkel setzen sich Kachel und Kante von der Seite ab · APD-80/T-2: Menü, Sprechblase und Erklärung haben eine Fläche
+  if (dunkel) {
+    const L = v => lum(v) + .05, V = n => root.getPropertyValue(n), bgV = varRgb(V('--bg')), alpha = parseFloat((V('--shadow-line').match(/rgba\(255, ?255, ?255, ?([\d.]+)\)/) || [0, 0])[1]);
+    const card = L(varRgb(V('--card'))) / L(bgV), edge = L(bgV.slice(0, 3).map(v => v + (255 - v) * alpha)) / L(bgV);
+    if (card < 1.3) res.contrast.push(`APD-80/T-1 Kachel gegen Seite ${card.toFixed(2)} : 1 (mind. 1,3)`);
+    if (edge < 2) res.contrast.push(`APD-80/T-1 Kante gegen Seite ${edge.toFixed(2)} : 1 (mind. 2)`);
+    document.querySelectorAll('.menu, .pop, .ad-expansiontooltip').forEach(e => { const c = rgb(getComputedStyle(e).backgroundColor); if (vis(e) && !same(c, varRgb(V('--menu-bg')))) res.contrast.push(`APD-80/T-2 Fläche von .${e.classList[0]} ist ${c.slice(0, 3)} statt --menu-bg`); });
+  }
+  const warn = rgb(root.getPropertyValue('--warn').trim().replace(/^#(..)(..)(..)$/, (m, a, b, c) => `rgb(${parseInt(a, 16)},${parseInt(b, 16)},${parseInt(c, 16)})`));
   const seen = new Set(), mehr = matchMedia('(prefers-contrast: more)').matches;
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let t; (t = w.nextNode());) {
@@ -523,7 +534,7 @@ export function measurePage([skip, sources, frameCheck]) {
     const need = mehr ? 4.5 : fs >= 18 || parseInt(s.fontWeight) >= 700 ? 3 : 4.5;
     // Bewusste Abweichungen: Weiß auf Systemblau, Orange --warn – nicht im Suchtreffer (seit 5.24.0): auf Gelb und Hellorange ist Blau nicht lesbar
     // (dunkel 1,35 : 1), ein Treffer hat überall dieselbe Schrift. Gegenprobe masse:treffer
-    if (!mehr && !e.closest('mark') && (same(bg, accent) || same(mix, accent) || same(mix, warn))) continue;
+    if (!mehr && !e.closest('mark') && (same(bg, accentFill) || (!dunkel && same(mix, accent)) || same(mix, warn))) continue;
     if (cr < need) res.contrast.push(`${cr.toFixed(2)} : 1 (mind. ${need}) ${fs} px ‚${txt.slice(0, 30)}‘${e.closest('mark') ? ' im Suchtreffer' : ''}`);
   }
   // R-1.9 (seit 4.35.0, APD-43 H3): mit ‚Kontrast erhöhen‘ auch jedes Icon mindestens 4,5 : 1 zu seinem Hintergrund (gefüllte Flächen

@@ -1,6 +1,6 @@
 # AppDesign
 
-**Version 5.24.0** · Stand 23.12.2026
+**Version 5.25.0** · Stand 24.12.2026
 
 Gemeinsames Design für alle Web-Apps für iPad und iPhone von g811141a – Apple-like nach den
 [Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines).

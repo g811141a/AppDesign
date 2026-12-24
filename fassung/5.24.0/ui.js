@@ -373,24 +373,21 @@ function touchUpInside(button, action) {
   const known = touchActions.has(button);
   touchActions.set(button, action);
   if (known) return;
-  let touch = null, clickOnly = false, doneAt = -Infinity;   // doneAt: Zeit der letzten Wirkung bzw. des Loslassens; Infinity = gewirkt, das Ende steht noch aus
+  let touch = null, doneAt = -Infinity;   // doneAt: Zeit der letzten Wirkung bzw. des Loslassens; Infinity = gewirkt, das Ende steht noch aus
   const moved = e => Math.hypot(e.clientX - touch.x, e.clientY - touch.y) > 10;
   const end = () => { clearTimeout(touch?.timer); touch = null; };
   const fire = at => { end(); doneAt = at; highlight.clear(); if (button.isConnected) touchActions.get(button)(); };
   button.addEventListener('pointerdown', e => {
     end();
-    clickOnly = e.pointerType === 'mouse' || (document.documentElement.classList.contains('ts-ax') && button.matches(BAR_ITEMS));   // auch das Loslassen zählt dann nicht (Fund 0069/F-9: der Klick galt sonst als erledigt)
-    if (clickOnly) { doneAt = -Infinity; return; }
+    if (e.pointerType === 'mouse' || (document.documentElement.classList.contains('ts-ax') && button.matches(BAR_ITEMS))) { doneAt = -Infinity; return; }
     touch = { id: e.pointerId, x: e.clientX, y: e.clientY, timer: setTimeout(() => fire(Infinity), TOUCH_END_MAX) };
   });
   button.addEventListener('pointermove', e => { if (touch?.id === e.pointerId && moved(e)) end(); });
   button.addEventListener('pointercancel', e => { if (touch?.id === e.pointerId) end(); if (doneAt === Infinity) doneAt = performance.now(); });
   button.addEventListener('pointerup', e => {
-    if (clickOnly || (touch && touch.id !== e.pointerId)) return;
-    // Leeren und Zurückholen ändern die Höhe des Felds, der Inhalt rückt nach: der Klick dieser Berührung träfe dann, was jetzt unter dem Finger liegt, z. B. ↺ der
-    // Smiley-Leiste oder das Häkchen (Fund 0069/F-2, seit 5.19.2). Er gehört zur Berührung und zählt nirgends.
-    if (touch && !moved(e)) { klickVerschlucken(e.clientX, e.clientY); fire(performance.now()); }
-    else { if (doneAt === Infinity) klickVerschlucken(e.clientX, e.clientY); end(); doneAt = performance.now(); }
+    if (e.pointerType === 'mouse' || (touch && touch.id !== e.pointerId)) return;
+    if (touch && !moved(e)) fire(performance.now());
+    else { end(); doneAt = performance.now(); }
   });
   button.addEventListener('keydown', () => { doneAt = -Infinity; });
   button.addEventListener('click', e => {
@@ -816,8 +813,6 @@ function createDecimal(element, { maximumFractionDigits = 2, maximumIntegerDigit
     inserted = now.slice(from, now.length - after.length);
     let before = strip(last.slice(0, from)), rest = strip(after);
     const end = last.length - after.length;
-    // Cursor gleich hinter bzw. vor unserem Tausenderpunkt: gelöscht wird die Ziffer daneben, der Punkt kommt von uns (Fund 0069/F-10, vorher blieb die Rücktaste ohne Wirkung)
-    if (!inserted && last.slice(from, end) === '.') { if (inputType === 'deleteContentBackward') before = before.slice(0, -1); else if (inputType === 'deleteContentForward') rest = rest.slice(1); }
     const reject = () => { show(last); if (document.activeElement === input) input.setSelectionRange(from, inserted ? end : from); };
     // Ziffern vor dem Komma ohne führende Nullen, Nachkommastellen; null: mehr, als das Feld annimmt
     const digits = t => strip(t).split(',')[0].replace(/^0+/, '').length;
@@ -2334,45 +2329,6 @@ function onDayChange(fn) {
   plane();
 }
 
-// Lage eines schwebenden Hinweises unten (Meldung der AD-Bean pathmonitor, seit 4.15.0; AD-Bean notice mit style 'floating', APD-195): mittig im freien
-// Bereich neben einer sichtbaren Seitenleiste, mit Platz für ‚Nach oben / Ans Ende‘, über Backup-Kachel, Offline-Zeile, unterer Leiste und Tastatur.
-// stays: der Hinweis bleibt stehen – seine Breite hängt dann nicht davon ab, ob die Schaltflächen gerade zu sehen sind; am iPhone steht er über ihnen.
-// keepPlaced hält ihn an seiner Stelle, bis die zurückgegebene Funktion läuft.
-function placeFloatingNotice(t, stays = false) {
-  if (!t.getClientRects().length) return;
-  const side = document.getElementById('side'), phone = document.documentElement.classList.contains('phone');
-  const r = side && !side.hidden && !phone ? side.getBoundingClientRect() : null;
-  const left = r && r.width ? r.right : 0;
-  // Mittig im freien Bereich; seitlich Platz für ‚Nach oben / Ans Ende‘ (72 px je Seite)
-  t.style.setProperty('--toast-x', Math.round((left + innerWidth) / 2) + 'px');
-  const fab = document.querySelector('.ad-scrollview-buttons:not([hidden]):not(.unavailable):not(.off)');
-  // stays: neben den Schaltflächen, wenn dort genug Platz bleibt (sie wachsen mit der Textgröße), sonst über ihnen
-  const buttons = stays ? document.querySelector('.ad-scrollview-buttons')?.getBoundingClientRect() : null;
-  const margin = Math.max(144, 2 * Math.round((buttons?.width || 0) + 28));
-  const beside = stays ? !phone && innerWidth - left - margin >= 300 * (buttons?.width || 44) / 44 : fab || left || innerWidth >= 700;
-  t.style.setProperty('--toast-w', Math.max(200, Math.round(innerWidth - left - (beside ? stays ? margin : 144 : 32))) + 'px');
-  // Über einer festen unteren Leiste (iPhone, .bbar), sonst am unteren Rand
-  // iPhone-Startliste: über der Backup-Kachel bzw. (ohne Kachel, seit 4.34.0) über der Offline-Zeile – die Meldung verdeckt sie nicht
-  const bar = document.querySelector('.bbar')?.getBoundingClientRect();
-  const tile = !left && side && !side.hidden ? sideFootRect(side) : null;
-  // die kurze Meldung steht über einem Hinweis, der bleibt
-  const card = stays ? null : document.querySelector('.ad-notice.floating:not([hidden])');
-  if (card) placeFloatingNotice(card, true);   // zuerst: die Offline-Zeile hebt gerade auch ihn an
-  const below = card?.getBoundingClientRect();
-  const above = (box, gap) => box && box.height ? innerHeight - box.top - 28 + gap : 0;
-  const lift = Math.max(bar && bar.height ? innerHeight - bar.top : 0, above(tile, 10), above(beside ? null : buttons, 10), above(below, 10));
-  t.style.setProperty('--toast-lift', Math.round(lift) + 'px');
-}
-function keepPlaced(t, root = document.body, stays = false) {
-  const place = () => requestAnimationFrame(() => t.isConnected && placeFloatingNotice(t, stays));
-  placeFloatingNotice(t, stays);
-  // Wechselt die Seite, solange der Hinweis steht (z. B. iPhone: zurück in die Startliste), neu ausrichten
-  const watch = new MutationObserver(place);
-  watch.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
-  window.addEventListener('resize', place);
-  return () => { watch.disconnect(); window.removeEventListener('resize', place); };
-}
-
 /* ---------- AD-Bean pathmonitor: Offline-Hinweis (seit 4.15.0, R-1.5, APD-6 Variante c; seit 5.20.0 als Bean, APD-136 Paket 4, R-1.13) ---------- */
 
 // Solange die App offline arbeitet, steht unter der Backup-Kachel (Seitenleiste bzw. Startliste) grau ‚Offline – alles
@@ -2392,6 +2348,24 @@ function createPathmonitor(root) {
   const hoerer = { change: new Set() };
   let status = 'satisfied', toastTimer = null, toastClose = null;
   const offline = () => status === 'unsatisfied';
+  function placeToast() {
+    const t = document.querySelector('.ad-pathmonitor-toast');
+    if (!t) return;
+    const side = document.getElementById('side');
+    const r = side && !side.hidden && !document.documentElement.classList.contains('phone') ? side.getBoundingClientRect() : null;
+    const left = r && r.width ? r.right : 0;
+    // Mittig im freien Bereich; seitlich Platz für ‚Nach oben / Ans Ende‘ (72 px je Seite)
+    t.style.setProperty('--toast-x', Math.round((left + innerWidth) / 2) + 'px');
+    const fab = document.querySelector('.ad-scrollview-buttons:not([hidden]):not(.unavailable):not(.off)');
+    t.style.setProperty('--toast-w', Math.max(200, Math.round(innerWidth - left - (fab || left || innerWidth >= 700 ? 144 : 32))) + 'px');
+    // Über einer festen unteren Leiste (iPhone, .bbar), sonst am unteren Rand
+    // iPhone-Startliste: über der Backup-Kachel bzw. (ohne Kachel, seit 4.34.0) über der Offline-Zeile – die Meldung verdeckt sie nicht
+    const bar = document.querySelector('.bbar')?.getBoundingClientRect();
+    const tile = !left && side && !side.hidden ? sideFootRect(side) : null;
+    const lift = Math.max(bar && bar.height ? innerHeight - bar.top : 0, tile && tile.height ? innerHeight - tile.top - 28 + 10 : 0);
+    t.style.setProperty('--toast-lift', Math.round(lift) + 'px');
+  }
+  window.addEventListener('resize', () => requestAnimationFrame(placeToast));
   function showToast() {
     toastClose?.();   // höchstens eine Meldung zugleich (samt Beobachter)
     clearTimeout(toastTimer);
@@ -2404,8 +2378,11 @@ function createPathmonitor(root) {
     if (t.showPopover) t.popover = 'manual';
     root.appendChild(t);
     try { t.showPopover?.(); } catch {}
-    const stopPlacing = keepPlaced(t, root);
-    const close = toastClose = () => { stopPlacing(); t.remove(); toastClose = null; };
+    placeToast();
+    // Wechselt die Seite, solange die Meldung steht (z. B. iPhone: zurück in die Startliste), neu ausrichten
+    const watch = new MutationObserver(() => requestAnimationFrame(placeToast));
+    watch.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+    const close = toastClose = () => { watch.disconnect(); t.remove(); toastClose = null; };
     t.onclick = close;
     toastTimer = setTimeout(close, 4000);
     // R-1.8 (seit 4.35.0, V13): angesagt über den Ansage-Bereich (auch bei offenem Fenster), die Meldung selbst ohne role="status"
@@ -2535,11 +2512,9 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
   const latest = data => Math.max(0, ...data[list].map(e => e.changedAt || 0), ...(data.deleted || []).map(x => x.at || 0));
   // Seit 4.11.0 mit Feldlisten: taken – aus dem Backup übernommen (geleert: cleared), kept – hier neuer, das Backup ist älter.
   const same = (a, b) => (filled(a) ? JSON.stringify(a) : '') === (filled(b) ? JSON.stringify(b) : '');
-  // stamped (0069, D-3): auch Felder, die nur noch einen Zeitpunkt haben – auf beiden Geräten geleert. Fiele er weg, brächte ein älteres Backup den alten Wert zurück (R-9.3)
-  const stampedOf = at => at && typeof at === 'object' ? Object.keys(at) : [];
-  function mergeFields(l, r, timeL, timeR, stamped = []) {
+  function mergeFields(l, r, timeL, timeR) {
     const out = {}, at = {}, taken = [], cleared = [], kept = [];
-    for (const k of new Set([...Object.keys(l || {}), ...Object.keys(r || {}), ...stamped])) {
+    for (const k of new Set([...Object.keys(l || {}), ...Object.keys(r || {})])) {
       const la = timeL(k), ra = timeR(k);
       const useR = ra > la || (ra === la && !filled(l?.[k]) && filled(r?.[k]));
       const v = useR ? r?.[k] : l?.[k];
@@ -2564,59 +2539,42 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
     const del = new Map();
     for (const x of [...(local.deleted || []), ...(remote.deleted || [])]) if (!del.has(x.id) || del.get(x.id).at < x.at || (del.get(x.id).at === x.at && x.purged)) del.set(x.id, x);
     const L = new Map(local[list].map(e => [e.id, e])), R = new Map(remote[list].map(e => [e.id, e]));
-    // ein Eintrag aus zwei Fassungen: je Feld gilt das Neuere (R-9.3)
-    const mergeItem = (l, r) => {
-      const meta = mergeFields(metaObj(l), metaObj(r), k => metaTime(l, k), k => metaTime(r, k), [...stampedOf(l.metaAt), ...stampedOf(r.metaAt)]);
-      const e = { id: l.id, ...meta.out, metaAt: meta.at, [sub]: {}, [subAt]: {} };
-      const rows = [], newerRows = [];
-      if (meta.taken.length + meta.cleared.length) rows.push(row(null, [...meta.taken, ...meta.cleared], r));
-      if (meta.kept.length) newerRows.push(row(null, meta.kept, l));
-      for (const key of [...new Set([...Object.keys(l[sub] || {}), ...Object.keys(r[sub] || {}), ...Object.keys(l[subAt] || {}), ...Object.keys(r[subAt] || {})])].sort()) {
-        const d = mergeFields(l[sub]?.[key], r[sub]?.[key], k => subTime(l, key, k), k => subTime(r, key, k), [...stampedOf(l[subAt]?.[key]), ...stampedOf(r[subAt]?.[key])]);
-        if (Object.keys(d.out).length) e[sub][key] = d.out;
-        if (Object.keys(d.at).length) e[subAt][key] = d.at;
-        if (d.fromR) rows.push(row(key, [...d.taken, ...d.cleared], r));
-        if (d.kept.length) newerRows.push(row(key, d.kept, l));
-      }
-      const subs = rows.filter(x => x.key !== null).length;
-      const newer = (r.changedAt || 0) > (l.changedAt || 0) ? r : l;
-      e.changedAt = newer.changedAt; e.changedOn = newer.changedOn;
-      for (const k of maxFields) e[k] = Math.max(l[k] || 0, r[k] || 0);
-      return { e, rows, newerRows, subs };
-    };
-    // die Fassung eines Geräts in ‚Zuletzt gelöscht‘: Bleibt der Eintrag trotz der Löschung (danach geändert oder gesperrt), gehört dazu, was dort vor dem Löschen geschrieben
-    // war – sie fällt dabei aus ‚Zuletzt gelöscht‘ und wäre sonst ganz weg (Fund 0069/F-7, R-9.3)
-    const trashed = (d, id) => { const i = recentlyDeleted && (d[recentlyDeleted] || []).find(x => x?.id === id)?.item; return i && typeof i === 'object' ? i : null; };
     const out = [];
-    // Gesperrt gilt mit dem Stand beider Geräte: Wurde drüben entsperrt und danach gelöscht, schützt die alte Sperre von hier nicht mehr (Fund 0069/F-7)
-    const protectedWith = (e, other) => locked(other ? mergeItem(e, other).e : e);
-    const keep = (l, id) => {
-      const other = trashed(remote, id), m = other && mergeItem(l, other);
-      out.push(m ? m.e : l);
-      if (m?.rows.length) stats.updated.push({ title: m.e.title, subs: m.subs, rows: m.rows }); else stats.same++;
-    };
     for (const id of new Set([...L.keys(), ...R.keys()])) {
-      const l = L.get(id), gone = del.get(id);
-      let r = R.get(id);
+      const l = L.get(id), r = R.get(id), gone = del.get(id);
       if (l && r) {
-        const { e, rows, newerRows, subs } = mergeItem(l, r);
+        const meta = mergeFields(metaObj(l), metaObj(r), k => metaTime(l, k), k => metaTime(r, k));
+        const e = { id, ...meta.out, metaAt: meta.at, [sub]: {}, [subAt]: {} };
+        const rows = [], newerRows = [];
+        if (meta.taken.length + meta.cleared.length) rows.push(row(null, [...meta.taken, ...meta.cleared], r));
+        if (meta.kept.length) newerRows.push(row(null, meta.kept, l));
+        for (const key of [...new Set([...Object.keys(l[sub] || {}), ...Object.keys(r[sub] || {}), ...Object.keys(l[subAt] || {}), ...Object.keys(r[subAt] || {})])].sort()) {
+          const d = mergeFields(l[sub]?.[key], r[sub]?.[key], k => subTime(l, key, k), k => subTime(r, key, k));
+          if (Object.keys(d.out).length) e[sub][key] = d.out;
+          if (Object.keys(d.at).length) e[subAt][key] = d.at;
+          if (d.fromR) rows.push(row(key, [...d.taken, ...d.cleared], r));
+          if (d.kept.length) newerRows.push(row(key, d.kept, l));
+        }
+        const subs = rows.filter(x => x.key !== null).length;
+        const newer = (r.changedAt || 0) > (l.changedAt || 0) ? r : l;
+        e.changedAt = newer.changedAt; e.changedOn = newer.changedOn;
+        for (const k of maxFields) e[k] = Math.max(l[k] || 0, r[k] || 0);
         out.push(e);
         if (rows.length) stats.updated.push({ title: e.title, subs, rows }); else stats.same++;
         if (newerRows.length) stats.newer.push({ title: e.title, rows: newerRows });
       } else if (l) {
-        if (gone && gone.at > (l.changedAt || 0) && protectedWith(l, trashed(remote, id))) {   // Fall 23: drüben gelöscht, hier gesperrt – bleibt
-          keep(l, id); stats.keptProtected.push({ title: l.title, on: gone.on }); del.delete(id);
+        if (gone && gone.at > (l.changedAt || 0) && locked(l)) {   // Fall 23: drüben gelöscht, hier gesperrt – bleibt
+          out.push(l); stats.same++; stats.keptProtected.push({ title: l.title, on: gone.on }); del.delete(id);
         } else if (gone && gone.at > (l.changedAt || 0)) stats.removed.push({ title: l.title, at: gone.at, on: gone.on });
         else {
-          keep(l, id);
+          out.push(l); stats.same++;
           if (gone) stats.keptChanged.push({ title: l.title, on: gone.on });
           else stats.newer.push({ title: l.title, rows: [], only: true, subs: Object.keys(l[sub] || {}).length, at: l.changedAt, on: l.changedOn });   // nur hier
         }
-      } else if (gone && gone.at >= (r.changedAt || 0) && !protectedWith(r, trashed(local, id))) {
+      } else if (gone && gone.at >= (r.changedAt || 0) && !locked(r)) {
         stats.keptDeleted.push({ id, title: r.title, at: gone.at, on: gone.on });
       } else {
         if (gone && gone.at >= (r.changedAt || 0)) { stats.restored.push({ title: r.title, on: r.changedOn }); del.delete(id); }   // Fall 23: hier gelöscht, drüben gesperrt – kommt zurück
-        const old = trashed(local, id); if (old) r = mergeItem(old, r).e;
         out.push(structuredClone(r)); stats.added.push({ title: r.title, subs: Object.keys(r[sub] || {}).length, at: r.changedAt, on: r.changedOn });
       }
     }
@@ -2624,11 +2582,7 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
     if (recentlyDeleted) {
       const rd = new Map(), inList = new Set(out.map(e => e.id));
       for (const x of [...(local[recentlyDeleted] || []), ...(remote[recentlyDeleted] || [])]) if (x?.id && (!rd.has(x.id) || rd.get(x.id).at < x.at)) rd.set(x.id, x);
-      // der ganze Inhalt (R-7.10): dazu, was das andere Gerät noch in der Liste oder in ‚Zuletzt gelöscht‘ hat, je Feld das Neuere – sonst fehlte nach dem Wiederherstellen,
-      // was dort vor dem Löschen geschrieben, aber noch nicht abgeglichen war (Fund 0069/F-6)
-      const versions = x => [trashed(local, x.id), trashed(remote, x.id), L.get(x.id), R.get(x.id)].filter(i => i && i !== x.item);
-      result[recentlyDeleted] = [...rd.values()].filter(x => !inList.has(x.id) && del.has(x.id) && !del.get(x.id).purged)
-        .map(x => structuredClone({ ...x, item: versions(x).reduce((a, b) => mergeItem(a, b).e, x.item) }));
+      result[recentlyDeleted] = [...rd.values()].filter(x => !inList.has(x.id) && del.has(x.id) && !del.get(x.id).purged).map(x => structuredClone(x));
       // APD-152: hier gelöscht und noch in ‚Zuletzt gelöscht‘ – Restzeit für den Hinweis (left > 0: ‚Wiederherstellen‘ statt ‚Ersetzen‘)
       const kept = new Map(result[recentlyDeleted].map(x => [x.id, x]));
       for (const k of stats.keptDeleted) if (kept.has(k.id)) k.left = recentlyDeletedLeft(kept.get(k.id).at, recentlyDeletedDays.get(recentlyDeleted));
@@ -2897,31 +2851,26 @@ const alert = createAlert(msg);
 // Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
 //   createNotice(element, { message, detail, buttons, style, icon, closable }) – macht element (z. B. ein leeres <div class="step">) zum Hinweis-Kasten
 //   n.message (HTML, lesen und setzen) · n.detail (HTML, Standard '') · n.buttons (Standard [], je { id, label, icon, primary }) – setzen baut neu auf
-//   n.style ('box' = Kasten, mittig; 'bar' = Hinweisleiste; 'floating' = schwebende Karte unten) · n.icon (Symbol der Leiste) · n.closable (x ‚Hinweis ausblenden‘ in der Leiste) – ebenso
+//   n.style ('box' = Kasten, mittig; 'bar' = Hinweisleiste) · n.icon (Symbol der Leiste) · n.closable (x ‚Hinweis ausblenden‘ in der Leiste) – ebenso
 //   n.remove() · n.on('action', ({ id }) => …) → abmelden – eine Schaltfläche wurde angetippt · n.on('close', …) – das x wurde angetippt
 // Seit 5.19.0 (APD-149 Stufe 5): Hinweisleiste (style 'bar'), z. B. ‚gesperrt‘ über einer Vorschau – Symbol, Text und Schaltfläche links in einer Zeile,
 // rechts das x; sie steht beim Rollen unter der Kopfzeile fest. Vorbild TipView (TipKit: Symbol, Text, Schaltfläche, x). Nach close nimmt die Bean die
 // Leiste weg, wenn die App sie nicht schon neu aufgebaut hat. Bis dahin baute das Reiselogbuch sie selbst (‚gesperrt‘).
-// APD-195 (Entwurf): schwebende Karte (style 'floating') unten über der Seite, für einen Hinweis, der bleibt, bis man ihn antippt oder schließt – Text,
-// Schaltfläche und x in einer Zeile, Lage wie die Meldung ‚Du bist offline‘ (placeFloatingNotice). Sie sperrt nichts; angesagt wird sie von dem, der sie zeigt.
-// CSS nur unter .ad-notice (Kasten; .ad-notice.floating Karte; .ad-notice.bar Leiste mit .ad-notice-content, .ad-notice-icon, .ad-notice-text, .ad-notice-close) und
+// CSS nur unter .ad-notice (Kasten; .ad-notice.bar Leiste mit .ad-notice-content, .ad-notice-icon, .ad-notice-text, .ad-notice-close) und
 // .ad-notice-buttons (Schaltflächenzeile).
 function createNotice(element, { message = '', detail = '', buttons = [], style = 'box', icon = '', closable = false } = {}) {
   const hoerer = { action: new Set(), close: new Set() };
   const stand = { message, detail, buttons, style, icon, closable };
-  let stopPlacing = null;
   const melde = (name, info) => hoerer[name].forEach(fn => { try { fn(info); } catch (e) { console.error(e); } });
   function aufbauen() {
     if (!(element instanceof Element)) return;
-    const karte = stand.style === 'floating', leiste = stand.style === 'bar' || karte;
+    const leiste = stand.style === 'bar';
     const knoepfe = (stand.buttons || []).map((b, i) => `<button type="button" data-i="${i}"${b.id ? ` id="${esc(b.id)}"` : ''}${b.primary ? ' class="primary"' : ''}>${b.icon ? ic(b.icon) : ''}${esc(b.label || '')}</button>`).join('');
     const text = `${stand.message || ''}${stand.detail ? `<div class="hint">${stand.detail}</div>` : ''}`, zeile = knoepfe ? `<div class="ad-notice-buttons">${knoepfe}</div>` : '';
-    element.classList.toggle('bar', leiste && !karte);
-    element.classList.toggle('floating', karte);
-    element.innerHTML = leiste ? `<div class="ad-notice-content"${karte ? '' : ' role="status"'}>${stand.icon ? `<span class="ad-notice-icon">${ic(stand.icon)}</span>` : ''}<div class="ad-notice-text">${text}</div>${zeile}${
+    element.classList.toggle('bar', leiste);
+    element.innerHTML = leiste ? `<div class="ad-notice-content" role="status">${stand.icon ? `<span class="ad-notice-icon">${ic(stand.icon)}</span>` : ''}<div class="ad-notice-text">${text}</div>${zeile}${
       stand.closable ? `<button type="button" class="round ad-notice-close" aria-label="Hinweis ausblenden">${ic('x')}</button>` : ''}</div>` : text + zeile;
     element.querySelectorAll('.ad-notice-buttons button').forEach(x => x.onclick = () => melde('action', { id: stand.buttons[+x.dataset.i]?.id || '' }));
-    stopPlacing?.(); stopPlacing = karte && element.isConnected ? keepPlaced(element, document.body, true) : null;
     const x = element.querySelector('.ad-notice-close');
     if (x) x.onclick = () => { melde('close'); if (x.isConnected) bean.remove(); };
     // seit 4.70.2 (P-124/F-1): steht der Kasten in einem offenen Hinweisfenster (AD-Bean alert), rechnet es Breite und Lage sofort neu
@@ -2931,10 +2880,10 @@ function createNotice(element, { message = '', detail = '', buttons = [], style 
     get message() { return stand.message; }, set message(v) { stand.message = v || ''; aufbauen(); },
     get detail() { return stand.detail; }, set detail(v) { stand.detail = v || ''; aufbauen(); },
     get buttons() { return [...stand.buttons]; }, set buttons(v) { stand.buttons = Array.isArray(v) ? v : []; aufbauen(); },
-    get style() { return stand.style; }, set style(v) { stand.style = ['bar', 'floating'].includes(v) ? v : 'box'; aufbauen(); },
+    get style() { return stand.style; }, set style(v) { stand.style = v === 'bar' ? 'bar' : 'box'; aufbauen(); },
     get icon() { return stand.icon; }, set icon(v) { stand.icon = v || ''; aufbauen(); },
     get closable() { return stand.closable; }, set closable(v) { stand.closable = !!v; aufbauen(); },
-    remove() { stopPlacing?.(); stopPlacing = null; element?.remove?.(); },
+    remove() { element?.remove?.(); },
     on(name, fn) { const h = hoerer[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
   };
   if (!(element instanceof Element)) { console.error('notice: element fehlt'); return bean; }
@@ -3229,62 +3178,9 @@ function createGuidedform(form, { pages = [], active = false } = {}) {
 //   a.versionItem() → { note: '<name> · Version <version>[ · erstellt am <built>] · AppDesign <Fassung>', longPress: true } (Eintrag fürs Mehr-Menü)
 //   a.launch() – Darstellung anwenden, history.scrollRestoration 'manual', Service Worker anmelden (nur unter https, updateViaCache 'none')
 //   a.on('mismatch', ({ requires, loaded }) => …) → abmelden – der Hinweis ‚Neue Version wird geladen‘ erscheint
-// APD-195 (Entwurf, Wortlaut nicht freigegeben): neue Version. launch() fragt bei der Rückkehr in die App, sobald wieder Netz da ist, und alle 10 min,
-// solange sie sichtbar ist, nach einer neuen sw.js. Der neue Service Worker lädt alle Dateien, übernimmt die Seite und nennt auf { version: '?' } seine
-// Version ({ version }, AD-Bean serviceworker). Ist sie neuer als version, steht unten die Karte ‚Neue Version‘ mit ‚Neu laden‘ und x (AD-Bean notice, floating).
-// Sie ist ausgeblendet, solange etwas offen ist (Fenster, Menü, Sprechblase, Teilen) oder ein Eingabefeld den Fokus hat – so geht beim Neuladen keine Eingabe
-// verloren. Ohne Netz kommt keine Meldung; nach dem x kommt sie für diese Version nicht wieder.
-//   a.update (nur lesen: '' oder die Version, die bereitliegt) · a.reload() → false, solange etwas offen ist, sonst lädt die App neu
-//   a.on('update', ({ version }) => …) → abmelden – eine neue Version liegt bereit
 // Kein eigenes CSS.
-const UPDATE_EVERY = 600000;
-const newerVersion = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number);
-  for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
-  return false; };
 function createApplication({ name, version, built = '', requires, serviceWorker = 'sw.js' } = {}) {
-  const hoerer = { mismatch: new Set(), update: new Set() };
-  let update = '', card = null, launched = false;
-  const busy = () => presentation.stack.length > 0 || Boolean(document.activeElement?.matches?.(FELD));
-  function showCard() {
-    if (!card) return;
-    const off = busy();
-    if (card.hidden !== off) { card.hidden = off; if (!off) placeFloatingNotice(card, true); }   // sofort an seiner Stelle, nicht erst im nächsten Bild
-    if (off || card.dataset.announced) return;
-    card.dataset.announced = '1';
-    liveregion.announce(`Neue Version. ${name} ${update} ist bereit.`);
-  }
-  function offer(v) {
-    if (!/^\d+(\.\d+)*$/.test(v) || !newerVersion(v, update || version)) return;
-    update = v;
-    card?.remove();
-    card = document.createElement('div');
-    card.hidden = true;
-    document.body.append(card);
-    const n = createNotice(card, { style: 'floating', message: '<b>Neue Version</b>', detail: `${esc(name)} ${esc(v)}`,
-      buttons: [{ id: 'adReload', label: 'Neu laden' }], closable: true });
-    n.on('action', () => bean.reload());
-    n.on('close', () => { n.remove(); card = null; });
-    showCard();
-    hoerer.update.forEach(fn => { try { fn({ version: v }); } catch (e) { console.error(e); } });
-  }
-  function watchUpdates() {
-    const sw = navigator.serviceWorker, ask = () => sw.controller?.postMessage({ version: '?' });
-    const check = () => {
-      if (document.visibilityState !== 'visible' || pathmonitor.status !== 'satisfied') return;
-      ask();
-      sw.getRegistration().then(r => r?.update()).catch(() => {});   // ohne Netz scheitert die Frage – keine Meldung
-    };
-    sw.addEventListener('message', e => { if (typeof e.data?.version === 'string') offer(e.data.version); });
-    sw.addEventListener('controllerchange', ask);
-    sw.startMessages?.();
-    ask();
-    document.addEventListener('visibilitychange', check);
-    window.addEventListener('pageshow', e => { if (e.persisted) check(); });
-    pathmonitor.on('change', check);
-    setInterval(check, UPDATE_EVERY);
-    presentation.on('change', showCard);
-    ['focusin', 'focusout'].forEach(ev => document.addEventListener(ev, () => requestAnimationFrame(showCard)));
-  }
+  const hoerer = { mismatch: new Set() };
   // design.css nennt ihre Fassung in --ad-version; fehlt sie, ist die Datei älter
   const geladen = () => ({ script: AD_VERSION,
     style: getComputedStyle(document.documentElement).getPropertyValue('--ad-version').trim().replace(/"/g, '') || 'älter' });
@@ -3294,8 +3190,6 @@ function createApplication({ name, version, built = '', requires, serviceWorker 
     get requires() { return requires; }, get serviceWorker() { return serviceWorker; },
     get loaded() { return geladen(); },
     get outdated() { return anders(geladen()); },
-    get update() { return update; },
-    reload() { if (busy()) return false; location.reload(); return true; },
     versionItem() { return { note: `${name} · Version ${version}${built ? ` · erstellt am ${built}` : ''} · AppDesign ${AD_VERSION}`, longPress: true }; },
     launch() {
       appearance.refresh();
@@ -3305,7 +3199,6 @@ function createApplication({ name, version, built = '', requires, serviceWorker 
       if (serviceWorker && 'serviceWorker' in navigator && location.protocol === 'https:') {
         try { navigator.serviceWorker.register(serviceWorker, { updateViaCache: 'none' }).catch(() => {}); } catch (e) { /* ohne Service Worker */ }
       }
-      if (serviceWorker && 'serviceWorker' in navigator && !launched) { launched = true; watchUpdates(); }
     },
     on(ereignis, fn) { const h = hoerer[ereignis]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
   };
@@ -3344,7 +3237,6 @@ function createApplication({ name, version, built = '', requires, serviceWorker 
 function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, title = 'die App' } = {}) {
   const data = {};
   let snap = null, persisted = false, failed = null;
-  let unreadable = null;   // Speicher war beim Start nicht lesbar – wird vor dem ersten Speichern beiseitegelegt (0072)
   if (!key) console.error('storage: key fehlt');
   // normalize der App; settings ist immer ein Objekt (Darstellung, Glas, letztes Backup)
   const prepare = d => {
@@ -3353,23 +3245,11 @@ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, 
     return n;
   };
   const fill = d => { for (const k of Object.keys(data)) delete data[k]; Object.assign(data, d); };
-  // Was lesbar ist, bleibt sichtbar: Scheitert normalize an einzelnen Einträgen der Liste, starten die übrigen; sonst leer (0072)
-  const rescue = text => {
-    const list = sync?.config?.list, read = () => JSON.parse(text);
-    const fits = d => { try { return prepare(d); } catch (e) { return null; } };
-    try {
-      const n = Array.isArray(read()?.[list]) ? read()[list].length : 0;
-      const good = Array.from({ length: n }, (_, i) => i).filter(i => fits({ [list]: [read()[list][i]] }));
-      if (good.length) return fits({ ...read(), [list]: good.map(i => read()[list][i]) }) || prepare({ [list]: good.map(i => read()[list][i]) });
-    } catch (e) { /* kein lesbares JSON */ }
-    return prepare({});
-  };
-  let raw = null;
   try {
-    raw = localStorage.getItem(key);
+    let raw = localStorage.getItem(key);
     for (const k of formerKeys) { if (raw !== null) break; raw = localStorage.getItem(k); }
     fill(prepare(raw ? JSON.parse(raw) : {}));
-  } catch (e) { unreadable = raw; fill(rescue(raw)); }
+  } catch (e) { fill(prepare({})); }   // leer starten
   if (sync) snap = sync.snapshot(data);
   const bean = {
     get key() { return key; }, get formerKeys() { return [...formerKeys]; }, get normalize() { return normalize; }, get sync() { return sync; },
@@ -3379,13 +3259,6 @@ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, 
     save() {
       if (sync) snap = sync.stamp(data, snap);
       try {
-        // Unlesbares nie überschreiben: Es kommt vorher unter `${key}.unreadable` (eine frühere Kopie bleibt stehen). Passt die Kopie nicht mehr in den
-        // Speicher, wird nicht gespeichert und es bleibt beim Alten – mit dem Hinweis wie bei vollem Speicher.
-        if (unreadable) {
-          const copy = `${key}.unreadable`;
-          localStorage.setItem(localStorage.getItem(copy) === null ? copy : `${copy}.${Date.now()}`, unreadable);
-          unreadable = null;
-        }
         localStorage.setItem(key, JSON.stringify(data));
         return true;
       } catch (e) {
@@ -3560,7 +3433,7 @@ function backupFileOf(app, data) {
 async function readBackup(file, list) {
   let data;
   try { data = JSON.parse(await file.text()); } catch (e) { throw new Error('Die Datei ist kein Backup (kein lesbarer Inhalt).'); }
-  if (!data || !Array.isArray(data[list]) || data[list].some(e => !e || typeof e !== 'object')) throw new Error('Die Datei ist kein Backup dieser App.');
+  if (!data || !Array.isArray(data[list])) throw new Error('Die Datei ist kein Backup dieser App.');
   const savedAt = data.savedAt || file.lastModified, savedOn = data.savedOn;
   delete data.savedAt; delete data.savedOn;
   return { data, savedAt, savedOn };
@@ -5182,15 +5055,6 @@ window.addEventListener('pointercancel', e => releaseSheet(e, true), true);
 
 /* ---------- Tastatur und sichtbarer Bereich ---------- */
 
-// Das Fenster steht still, bis der Klick da ist (Fund 0069/F-1, R-4.4): Beim Drücken verliert das Feld den Fokus, und das beim Schreiben gewachsene Fenster rückte sofort in
-// die Mitte. Der Klick ging dann neben die Schaltfläche, Häkchen und Kästchen brauchten einen zweiten Tipp (iPad mit angeschlossener Tastatur; ist die Bildschirmtastatur
-// offen, blieb es schon stehen). Safari schickt mousedown, mouseup und click am Touchscreen erst nach pointerup, darum endet es mit dem Klick, spätestens 400 ms danach.
-let dlgPressed = false, dlgPressTimer = 0;
-const endDlgPress = () => { clearTimeout(dlgPressTimer); if (!dlgPressed) return; dlgPressed = false; if (dlg.open) placeDialogs(); };
-dlg.addEventListener('pointerdown', () => { clearTimeout(dlgPressTimer); dlgPressed = true; }, true);
-for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { if (dlgPressed) { clearTimeout(dlgPressTimer); dlgPressTimer = setTimeout(endDlgPress, 400); } }, true);
-addEventListener('click', () => { if (dlgPressed) setTimeout(endDlgPress); }, true);
-
 // Bei offener Tastatur verkleinert und verschiebt Safari den sichtbaren Bereich. Kopfzeile, Tabellenkopf
 // und alle Fenster richten sich danach: die Kopfzeilen bleiben sichtbar, nur der Inhalt scrollt.
 // Seit 4.28.1 (APD-36, Safari-Eigenheit APD-36/S-3): Höhe der Seite ohne Tastatur = innerHeight + scrollY – verschiebt Safari den sichtbaren
@@ -5256,7 +5120,6 @@ function placeDialogs({ turning = false } = {}) {
     if (dTop && d.style.top) { const g = d.classList.contains('gleitet'); d.classList.remove('gleitet');
       d.style.top = Math.round(parseFloat(d.style.top) + dTop) + 'px'; void d.offsetHeight; if (g) d.classList.add('gleitet'); }
     const jetzt = parseFloat(d.style.top), ganz = jetzt >= top + oben - 1 && jetzt + d.offsetHeight <= top + h - unten + 1;
-    if (ganz && dlgPressed) return;   // solange im Fenster gedrückt wird, bleibt es stehen (Fund 0069/F-1)
     if (ganz && (kbOffen() || d.contains(document.activeElement) && document.activeElement.matches(FELD))) return;
     // Mitte (R-4.6, seit 5.0.0 auch am iPhone hoch und quer, APD-151 – Gegenprobe APD-151/M-18 setzt es hier am iPhone wieder unten an)
     d.style.top = Math.round(top + oben + Math.max(0, (h - oben - unten - d.offsetHeight) / 2)) + 'px';

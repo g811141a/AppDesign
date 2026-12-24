@@ -3110,7 +3110,7 @@ export async function checkFokusZurueck(p, faelle, { where = '' } = {}) {
 //   vorschau: öffnet die Vorschau der Ausgabe (Fenster mit .rt) · fenster: { open, feld } – für das Umschalten bei offenem Fenster (H5)
 export const KONTRAST = {
   hell: { '--accent': '#0040dd', '--danger-fill': '#d70015', '--danger': '#b3261e', '--sw-on': '#248a3d', '--warn': '#c93400', '--muted': '#3c3c43', '--ink': '#000000', '--line': '#8e8e93' },
-  dunkel: { '--accent': '#409cff', '--accent-fill': '#0060df', '--danger': '#ff6961', '--danger-fill': '#d70015', '--sw-on': '#30db5b', '--warn': '#ffb340', '--muted': '#c7c7cc', '--line': '#636366' },
+  dunkel: { '--accent': '#5cb8ff', '--accent-fill': '#0060df', '--danger': '#ff8a82', '--danger-fill': '#d70015', '--sw-on': '#30db5b', '--warn': '#ffb340', '--muted': '#c7c7cc', '--line': '#7c7c80' },
 };
 export async function checkKontrast(p, { vorschau = null, fenster = null, where = '' } = {}) {
   const errors = [], E = (r, t) => errors.push(`${where ? where + ': ' : ''}${r} ${t}`);

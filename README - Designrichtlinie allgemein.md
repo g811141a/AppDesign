@@ -1,6 +1,6 @@
 # Designrichtlinie allgemein
 
-**Version 5.24.0** · Stand 23.12.2026
+**Version 5.25.0** · Stand 24.12.2026
 
 Allgemeine Gestaltungs- und Bedienregeln für alle Web-Apps von g811141a auf iPad und iPhone. Die Datei liegt im Design-Repo
 **AppDesign** (g811141a/AppDesign); ihre Versionsnummer ist die des Repos. Die Komponenten sind dort einmal programmiert und
@@ -57,36 +57,39 @@ Regeltext nicht; was dort ohne automatische Prüfung gilt, listet 17 als G-1 …
 
 CSS-Variablen auf `:root`; Dunkelmodus über die Klasse `ad-appearance-dark` an `<html>` (setzt die AD-Bean `appearance`, 15). Helligkeitsstufen wie bei
 Apple: Hintergrund → Kasten/Fenster → Schaltfläche (im Dunkelmodus Schwarz → Dunkelgrau →
-heller).
+heller). Dunkel ist ein Schatten auf
+Schwarz nicht zu sehen; darum setzen dort eine hellere Kante (`--shadow-line`) und Apples Graustufen für erhöhten Kontrast Kacheln, Menüs
+und Fenster ab.
 
 | Variable | Hell | Dunkel | Verwendung |
 |---|---|---|---|
 | `--bg` | `#f2f2f7` | `#000000` | Seitenhintergrund, Kopfzeile |
-| `--card` | `#ffffff` | `#1c1c1e` | Kästen, Tabelle, Eingabefelder, Seitenleiste, Menüs (dunkel `#2c2c2e`) |
-| `--dlg-bg` / `--dlg-card` / `--dlg-field` | `#f2f2f7` / `#ffffff` / `#ffffff` | `#1c1c1e` / `#2c2c2e` / `#1c1c1e` | Fenster, Kästen im Fenster, Felder im Fenster |
-| `--btn` | `#f9f9f9` | `#3a3a3c` | Fläche der Schaltflächen und Suchfelder |
+| `--card` | `#ffffff` | `#242426` | Kästen, Tabelle, Eingabefelder, Seitenleiste |
+| `--menu-bg` | `#ffffff` | `#363638` | Menüs, Sprechblase, Erklärung |
+| `--dlg-bg` / `--dlg-card` / `--dlg-field` | `#f2f2f7` / `#ffffff` / `#ffffff` | `#242426` / `#363638` / `#242426` | Fenster, Kästen im Fenster, Felder im Fenster |
+| `--btn` | `#f9f9f9` | `#444446` | Fläche der Schaltflächen und Suchfelder |
 | `--btn-rim` | `#ffffff` | `rgba(255,255,255,.16)` | Lichtkante (Haarlinie 0,5 px) |
-| `--shadow-line` | `0 0 0 .5px rgba(0,0,0,.10)` | `0 0 0 .5px rgba(255,255,255,.14)` | feine Linie, steckt in `--shadow-1` bis `--shadow-3` |
+| `--shadow-line` | `0 0 0 .5px rgba(0,0,0,.10)` | `0 0 0 .5px rgba(255,255,255,.27)` | feine Linie, steckt in `--shadow-1` bis `--shadow-3` |
 | `--shadow-1` | `0 2px 2px rgba(0,0,0,.10), 0 9px 16px -7px rgba(0,0,0,.30)` | `.5`, `.8` | Schatten von Schaltfläche, Kachel, Feld, Tabelle (R-3.2) |
 | `--shadow-2` | `0 3px 3px rgba(0,0,0,.08), 0 18px 28px -10px rgba(0,0,0,.34)` | `.5`, `.85` | Schatten von Menü, Sprechblase, Gedrücktem |
 | `--shadow-3` | `0 5px 6px rgba(0,0,0,.08), 0 32px 48px -16px rgba(0,0,0,.42)` | `.5`, `.9` | Schatten der Fenster |
 | `--ink` | `#1c1c1e` | `#ffffff` | Text |
-| `--muted` | `#6e6e73` | `#98989d` | dezente Texte, Hinweise (Kontrast ≥ 4,5 : 1) |
-| `--line` | `#d1d1d6` | `#38383a` | Trennlinien (Haarlinie) |
-| `--accent` | `#007aff` | `#0a84ff` | **Akzentfarbe Apple-Blau:** Hauptaktion, Auswahl, Schritt-Nummern, Links, Rahmen und Markierungen |
-| `--accent-fill` | = `--accent` | = `--accent` | gefüllte blaue Flächen (Hauptaktion, gewählte Kachel, Schritt-Nummer, Backup-Schaltfläche); eigener Wert nur mit ‚Kontrast erhöhen‘ |
+| `--muted` | `#6e6e73` | `#aeaeb2` | dezente Texte, Hinweise (Kontrast ≥ 4,5 : 1) |
+| `--line` | `#d1d1d6` | `#444446` | Trennlinien (Haarlinie) |
+| `--accent` | `#007aff` | `#54aaff` (blauer Text, blaue Icons) | **Akzentfarbe Apple-Blau:** Hauptaktion, Auswahl, Schritt-Nummern, Links, Rahmen und Markierungen |
+| `--accent-fill` | = `--accent` | `#0a84ff` | gefüllte blaue Flächen (Hauptaktion, gewählte Kachel, Schritt-Nummer, Backup-Schaltfläche) |
 | `--accent-ink` | `#ffffff` | `#ffffff` | Text auf Akzentfarbe |
 | `--sel-bg` | `#dcebff` | `#10335c` | Fläche eingeschalteter und gedrückter Schaltflächen, Options-Kapseln |
-| `--sw-on` / `--sw-off` | `#34c759` / `#e9e9eb` | `#30d158` / `#39393d` | Schalter ein (Apple-Grün) / aus |
+| `--sw-on` / `--sw-off` | `#34c759` / `#e9e9eb` | `#30d158` / `#48484a` | Schalter ein (Apple-Grün) / aus |
 | `--shadow-accent` | Form von `--shadow-1` ohne Linie in `rgba(0,122,255,.60)` | in `rgba(10,132,255,.60)` | Schatten blau gefüllter Schaltflächen; gedrückt `--shadow-accent-2` in der Form von `--shadow-2` |
-| `--danger` | `#b3261e` | `#ff6961` | Fehlermeldungen, Icon ban, roter Feldrahmen |
+| `--danger` | `#b3261e` | `#ff8a82` | Fehlermeldungen, Icon ban, roter Feldrahmen |
 | `--danger-fill` | `#d70015` | `#d70015` | Lösch-Schaltfläche (gefüllt; dunkel gleiches Rot, damit Weiß lesbar bleibt) |
 | `--shadow-danger` | Form von `--shadow-1` ohne Linie in `rgba(215,0,21,.60)` | in `rgba(215,0,21,.60)` | Schatten rot gefüllter Schaltflächen; gedrückt `--shadow-danger-2` in der Form von `--shadow-2` |
 | `--warn` | `#c07a12` | `#e2a64b` | Markierungen („fehlt“) |
 | `--focus` | `#fff1c2` | `#45391a` | markierte Zeile (gelb) |
-| `--th-bg` / `--th-line` | `#e5e5ea` / `#c7c7cc` | `#2c2c2e` / `#48484a` | Endfarbe des Kopfverlaufs; Ränder der Tabellen-Kopfzeile |
-| `--kopf-verlauf` | von `--kachel-bg` nach `--th-bg`: `--kachel-bg` bei 0 % und 25 %, mit 23 % `--th-bg` gemischt bei 50 %, mit 58 % bei 75 %, `--th-bg` bei 100 % (`color-mix`); auf Weiß `#ffffff`, `#ffffff`, `#f9f9fa`, `#f0f0f3`, `#e5e5ea` | dieselbe Formel, auf `--card` (`#1c1c1e`) nach `--th-bg` (`#2c2c2e`) | **Kopfverlauf** (lange in der Farbe der Fläche, das Grau erst zum Ende hin): Tabellen-Kopfzeile von oben nach unten; Bezeichnung im Kasten mit Feldern nebeneinander von links nach rechts, untereinander von oben nach unten (15.10). `--kachel-bg` ist die Farbe der Fläche: sonst `--card`, in einem markierten Kasten `--focus`, in einem ausgewählten `--sel-bg` |
-| `--zebra` | `#f7f7f9` | `#161618` | jede 2. sichtbare Tabellenzeile |
+| `--th-bg` / `--th-line` | `#e5e5ea` / `#c7c7cc` | `#363638` / `#545456` | Endfarbe des Kopfverlaufs; Ränder der Tabellen-Kopfzeile |
+| `--kopf-verlauf` | von `--kachel-bg` nach `--th-bg`: `--kachel-bg` bei 0 % und 25 %, mit 23 % `--th-bg` gemischt bei 50 %, mit 58 % bei 75 %, `--th-bg` bei 100 % (`color-mix`); auf Weiß `#ffffff`, `#ffffff`, `#f9f9fa`, `#f0f0f3`, `#e5e5ea` | dieselbe Formel, auf `--card` (`#242426`) nach `--th-bg` (`#363638`) | **Kopfverlauf** (lange in der Farbe der Fläche, das Grau erst zum Ende hin): Tabellen-Kopfzeile von oben nach unten; Bezeichnung im Kasten mit Feldern nebeneinander von links nach rechts, untereinander von oben nach unten (15.10). `--kachel-bg` ist die Farbe der Fläche: sonst `--card`, in einem markierten Kasten `--focus`, in einem ausgewählten `--sel-bg` |
+| `--zebra` | `#f7f7f9` | `#1c1c1e` | jede 2. sichtbare Tabellenzeile |
 | `--mark` / `--mark-cur` | `#ffe45c` / `#ffc46b` | `#8a6d00` / `#e08a1e` (schwarze Schrift) | Suchtreffer / Treffer im Fokus |
 
 - **Kontrast erhöhen** (R-1.9): ist die Bedienungshilfe des Geräts an (`prefers-contrast: more`), gilt eine
@@ -94,11 +97,12 @@ heller).
 
   | Variable | Hell | Dunkel |
   |---|---|---|
-  | `--accent` / `--accent-fill` | `#0040dd` / `#0040dd` | `#409cff` / `#0060df` (Weiß darauf 5,6 : 1) |
-  | `--danger` / `--danger-fill` | `#b3261e` / `#d70015` | `#ff6961` / `#d70015` |
+  | `--accent` / `--accent-fill` | `#0040dd` / `#0040dd` | `#5cb8ff` / `#0060df` (Weiß darauf 5,6 : 1) |
+  | `--danger` / `--danger-fill` | `#b3261e` / `#d70015` | `#ff8a82` / `#d70015` |
   | `--sw-on` · `--warn` | `#248a3d` · `#c93400` | `#30db5b` · `#ffb340` |
   | `--muted` · `--ink` | `#3c3c43` · `#000000` | `#c7c7cc` · `#ffffff` |
-  | `--line` · `--th-line` | `#8e8e93` | `#636366` |
+  | `--line` · `--th-line` | `#8e8e93` | `#7c7c80` |
+  | `--shadow-line` | unverändert | `0 0 0 .5px rgba(255,255,255,.5)` |
   | `--btn-rim` · `--rim-color` (Haarlinie sichtbar) | `rgba(0,0,0,.45)` · `rgba(0,0,0,.25)` | `rgba(255,255,255,.5)` |
 
   Icons, die sonst nur Linienfarbe haben (› in Listen, ⓧ in Feldern), stehen dann in `--muted`. Jeder Text und jedes Icon hat
@@ -424,7 +428,8 @@ Body = Grundgröße der Stufe (14 … 53). Zeilenabstände und Werte wörtlich a
   allgemein, Designrichtlinie <App> und Zusammenarbeit allgemein – je Version und Link (GitHub, Richtlinien und Bausteine aus dem
   Ordner der Fassung). Dieselben Versionen nennen die Versionszeile in `PROMPT.md` und der CHANGELOG-Eintrag. So ist auf GitHub
   auf einen Blick zu sehen, welche Fassung der allgemeinen Regeln die App verwendet.
-- Nach Updates die App einmal ganz schließen und neu öffnen.
+- Liegt eine neue Version bereit, bietet die App sie unten mit ‚Neu laden‘ an (R-10.10, AD-Beans `application`, `serviceworker` und `notice`). Ohne Tipp
+  kommt sie beim nächsten Start.
 
 ## 12. Designrichtlinien pflegen
 
@@ -685,11 +690,11 @@ und Meldungen · Eingabe · Inhalt · Dienste (ohne eigene Oberfläche).
 | `swipeactions` | Aktionen und Menüs | `AD.createSwipeactions(list, …)` | `rows` (Pflicht) · `actions` (Pflicht, dieselbe Funktion wie für das Kontextmenü; Einträge wie in einem Menü der AD-Bean `presentation`, mit `shortTitle`) | `openRow` · `metrics` | `close()` · `disconnect()` | `toggle` | R-7.8, R-4.12, R-4.13, R-1.4, R-1.8 | 15.4 |
 | `alert` | Fenster und Meldungen | `AD.createAlert(dialog, …)` | `fitFileName` (ein; wirkt nur am iPad) | `open` | `showModal(title, message, { wide, action, sourceItem })` · `close()` | `close` | R-10.8, R-1.8, R-4.3 | 7, 10; ersetzt `hinweis` (4.67.0) |
 | `sourcehighlight` | Aktionen und Menüs | `AD.createSourcehighlight(root)` | `sourceItem` (`''` – Auswahl der Quelle des offenen Fensters; setzen tönt sie und gibt die vorige frei, `''` gibt frei) | `heldItems` | `hold(item)` · `release(item)` · `refresh(root)` | `change` | R-3.3, R-4.13, R-8.1 | 4, 15.6 |
-| `notice` | Fenster und Meldungen | `AD.createNotice(element, …)` | `message` (`''`, HTML) · `detail` (`''`, grau darunter) · `buttons` (`[]`, je `{ id, label, icon, primary }`) · `style` (`'box'`; `'bar'` = Leiste mit Symbol links) · `icon` (`''`, Symbol der Leiste) · `closable` (aus; ein = x ‚Hinweis ausblenden‘) | – | `remove()` | `action` · `close` | R-3.10, R-1.13 | 4, 7 |
+| `notice` | Fenster und Meldungen | `AD.createNotice(element, …)` | `message` (`''`, HTML) · `detail` (`''`, grau darunter) · `buttons` (`[]`, je `{ id, label, icon, primary }`) · `style` (`'box'`; `'bar'` = Leiste mit Symbol links, `'floating'` = schwebende Karte unten) · `icon` (`''`, Symbol der Leiste) · `closable` (aus; ein = x ‚Hinweis ausblenden‘) | – | `remove()` | `action` · `close` | R-3.10, R-1.13 | 4, 7 |
 | `recentlydeleted` | Inhalt | `AD.createRecentlydeleted(root, …)` | `data` (Pflicht, Funktion → Daten der App) · `list` (Pflicht, Feld der Liste, z. B. `'trips'`) · `field` (`'recentlyDeleted'`) · `days` (30) · `nouns` (`[Einzahl, Mehrzahl, ‚Dieser …‘]`, Standard Eintrag · Einträge · Dieser Eintrag) · `label` (Titel der Kachel) · `detail` (Zeile darunter, `''`) · `question` (Text der Abfrage beim endgültigen Löschen) | `items` | `remove(item)` · `restore(id)` · `purge(id)` · `purgeAll()` · `daysLeft(id)` · `entryHtml()` · `listHtml({ current, end })` · `noticeHtml(id)` · `actions(row)` | `change` · `restore` · `purge` · `open` · `close` | R-7.10, R-4.12, R-7.8, R-1.13 | 15.24 |
 | `presentation` | Dienste | `AD.createPresentation(root)` | – | `stack` · `top` | `present(kind, content, { command, sourceItem, from, shouldDismiss, dirty, wide, align })` (Griff `{ kind, command, el, open, result, replace(content, opts), dismiss(), on('dismiss') }`; `replace` gibt dem offenen Fenster neuen Inhalt ohne Gleiten; ein Fenster mit `dirty` ohne `shouldDismiss` fragt beim Schließen mit Änderungen von selbst; `dismiss` nennt `reason`, beim Fenster auch `returnValue`) · `dismiss(handle, { reason })` · `refresh()` | `change` · `reject` | R-1.4, R-1.8, R-3.3, R-4.1, R-4.9, R-4.13, R-7.3, R-8.1, R-1.13 | 15.6, 15.7, 15.9; ui.js legt die eine Bean der Seite an (`AD.presentation`); auch die Dateiauswahl der AD-Bean `backup` legt ihren Eintrag auf diesen Stapel – getönt und freigegeben wird nur dort (APD-149/J-10) |
 | `commands` | Aktionen und Menüs | `AD.createCommands(…)` | `presentation` (`AD.presentation`, der Stapel, über den die Menüs der Kopfzeile erscheinen) · `context` (`{}`, Zustand der App, den `validate` und `execute` bekommen) | `ids` | `add(command)` (Befehl `{ id, label, icon, subtitle, shortTitle, role, validate, execute }`) · `menu(id, children, { label, icon })` (ein Eintrag einer Gruppe auch `{ items: (ctx, place) => [...] }` – fertige Einträge anderer Beans oder eine graue Zeile) · `execute(id, ctx)` · `validate(id, ctx)` · `revalidate(id)` · `items(id, { place, ctx })` · `toolbar(element, entries, { label })` (Eintrag: Kennung, Feld = Gruppe in einer Kapsel, oder `{ command, id, title, prominent, align }`) | `change` · `execute` | R-3.8, R-4.1, R-4.10, R-4.12, R-7.8, R-1.13 | 15.3, 15.6 |
-| `application` | Dienste | `AD.createApplication({ … })` | `name` (Pflicht) · `version` (Pflicht) · `built` (`''`, leer = ohne ‚erstellt am‘) · `requires` (Pflicht, benötigte AppDesign-Fassung) · `serviceWorker` (`'sw.js'`, `''` = keiner) | `loaded` · `outdated` | `launch()` · `versionItem()` | `mismatch` | R-10.3, R-1.5, R-1.13 | 11 |
+| `application` | Dienste | `AD.createApplication({ … })` | `name` (Pflicht) · `version` (Pflicht) · `built` (`''`, leer = ohne ‚erstellt am‘) · `requires` (Pflicht, benötigte AppDesign-Fassung) · `serviceWorker` (`'sw.js'`, `''` = keiner) | `loaded` · `outdated` · `update` (`''` oder die Version, die bereitliegt) | `launch()` · `reload()` (→ `false`, solange etwas offen ist) · `versionItem()` | `mismatch` · `update` (`{ version }`) | R-10.3, R-10.10, R-1.5, R-1.13 | 11 |
 | `serviceworker` | Dienste | `AD.createServiceWorker({ … })` | `cache` (Pflicht, Name des Speichers mit der App-Version) · `fassung` (Pflicht, Pfad der eigenen Fassung) · `files` (Pflicht, eigene Dateien der App) | `timeout` (3000 ms) · `stored` (alle Dateien im Speicher) | – | – | R-1.5, R-10.3, R-1.13 | 11, 15.20 |
 | `storage` | Dienste | `AD.createStorage({ … })` – ein Exemplar je Seite, danach `AD.storage` | `key` (Pflicht, Schlüssel im `localStorage`) · `formerKeys` (`[]`, frühere Schlüssel, gelesen nur ohne `key`) · `normalize` (`d => d`, Funktion der App: Standardwerte, Unbrauchbares weg) · `sync` (`null`, ein `createSync`; dann stempelt `save()` jede Änderung) · `title` (`'die App'`, Name im Satz zum Speicher, mit Artikel) | `data` (die Daten, immer dasselbe Objekt) · `persisted` (dauerhafter Speicher gewährt) | `save()` (→ `true`; scheitert es: Hinweis ‚Speichern fehlgeschlagen‘, → `false`) · `replace(data)` (neuer Inhalt im selben Objekt, ohne neue Zeitstempel, gespeichert) · `noteItem()` (Satz zum Speicher fürs Mehr-Menü) | – | R-1.13, R-9.1 | 1, 14, 15.4 |
 | `backup` | Dienste | `AD.createBackup({ … })` | `app` (Pflicht, Name in der Datei ‚Ω Backup <App> …‘) · `storage` (`AD.storage`) · `sync` (Pflicht, für Abfrage, Abgleich und Ergebnis) · `list` (Pflicht, Feld der Liste, z. B. `'trips'`; leer = nichts zu sichern) · `perDevice` (`[]`, weitere Felder in `settings`, die je Gerät gelten) · `focus` (`'#sideMore'`, Fokus, wenn die Kachel nach dem Backup weg ist) | `last` (Zeitpunkt des letzten Backups auf diesem Gerät) · `today` (heute schon eins) | `create(anchor, { inBox })` (Teilen; → Text des Ergebnisses; ohne `inBox` im Fenster ‚Backup‘) · `open(anchor)` (Dateiauswahl → Abfrage → Abgleichen oder Ersetzen → Ergebnis) · `menuItems(anchor)` (‚Backup erstellen‘, ‚Backup laden‘) · `tileHtml()` (Fuß mit Kachel und Offline-Zeile) · `remind(box)` (Erinnerung im Kasten, danach das Ergebnis) | `change` · `load` (`{ choice }`) | R-9.1, R-9.2, R-1.13 | 15.19 |
@@ -1326,7 +1331,8 @@ steht in der Spalte ‚außerdem‘ (ohne automatische Prüfung: G-19).
 
 | Was | Messwert | Grund | Entschieden |
 |---|---|---|---|
-| Weiße Schrift auf Systemblau (`--accent`): gewählte Zeile, ‚heute‘, Schrittnummern, Häkchen | 4,0 : 1 hell · 3,7 : 1 dunkel | Apple-Systemblau wie in allen Apple-Apps | 09.10.2026 |
+| Kachel dunkel heller als bei Apple, dazu eine feine helle Kante, und blauer Text heller als Apples Systemblau (Apple: #1c1c1e ohne Kante, #0a84ff) | Kachel 1,36 statt 1,23 : 1 · blauer Text auf Kachel 6,3 : 1 | Wunsch des Nutzers (APD-80) | 24.12.2026 |
+| Weiße Schrift auf Systemblau (`--accent-fill`): gewählte Zeile, ‚heute‘, Schrittnummern, Häkchen | 4,0 : 1 hell · 3,7 : 1 dunkel | Apple-Systemblau wie in allen Apple-Apps | 09.10.2026 |
 | Orange `--warn` (z. B. ‚fehlt‘) | 3,1–3,5 : 1 | bleibt wie es ist | 09.10.2026 |
 | Gekürzter Titel als Sprechblase (Apple: Großanzeige in der Mitte) | – | Wunsch des Nutzers (R-2.5); Leisten-Schaltflächen zeigen ab AX1 die Großanzeige wie Apple (R-2.6) | 31.10.2026 |
 | Titel antippen statt Statusleiste (Apple: Tipp auf die Statusleiste rollt nach oben) | – | wirkt in der Home-Bildschirm-App für eigene Rollbereiche nicht; Titel antippen rollt nach oben (R-2.7) | 31.10.2026 |
@@ -1405,7 +1411,7 @@ Testfall (User) in den Usertest, wenn eine Version es betrifft.
 | R-3.7 | **Keine Hover-Farbe:** auf iPad und iPhone ändert eine Schaltfläche beim Darüberfahren nichts; Stilregeln mit `:hover` stehen nur unter `@media (hover: hover)` | hig.mjs – `masseStile` (alle Stilregeln der Seite, design.css und App) | – | 4 |
 | R-3.8 | **Gesperrt und Abbrechen:** gesperrte Schaltflächen, Schalter und Options-Kapseln 40 % Deckkraft; ‚Abbrechen‘ ohne Icon, normale Schrift | hig.mjs – `masseStile` (jede Ansicht, jedes Fenster, nach jedem Schritt) | – | 4, 15.15, 15.16 |
 | R-3.9 | **Schwebendes aus Glas:** die Kapsel Nach oben / Ans Ende, Menü, Untermenü und Kontextmenü sowie Suchfeld und runde Schaltflächen der unteren Leiste (iPhone) sind aus Glas – Grundfarbe (hell Weiß, dunkel `--btn` bzw. `--card`) zu 75 % deckend, Unschärfe 20 px, Sättigung 180 %, Lichtkante und Schatten wie R-3.2; ‚Transparenz reduzieren‘ des Geräts: deckend (Grundfarbe ganz), wo der Browser es meldet (Safari am iPad nicht, 13); ebenso deckend mit dem Schalter ‚Glas‘ aus (Untermenü ‚Darstellung‘, Standard ein, gilt je Gerät; ein Backup bringt die Wahl nur mit, wenn das Gerät noch keine hat); Leisten, Fenster, Sprechblasen und alle übrigen Schaltflächen bleiben deckend | hig.mjs – `masseStile` (Unschärfe und Deckkraft genau an diesen Bausteinen, deckend bei ‚Transparenz reduzieren‘, keine Glas-Leiste); `checkGlas` mit Schalter (`ablauf-glas`, Bean-Katalog `appearance`) | Lesbarkeit und Flüssigkeit am Gerät | 4, 15.1, 15.6, 15.17 |
-| R-3.10 | **Hinweise mittig:** in Hinweisen – Hinweisfenster, Ergebnisfenster (z. B. ‚Ausgabe V…‘), Erinnerungen, Hinweis-Kacheln (Backup-Kachel) und leerer Zustand – stehen Text und Schaltflächen mittig, die Schaltfläche in ihrer Breite (nicht über die ganze Breite). Ausnahme: Hinweisleisten (AD-Bean `notice` mit `style: 'bar'`) mit Symbol, Text und x in einer Zeile (z. B. ‚gesperrt‘, ‚gelöscht‘) bleiben links. Kopfzeilen, Kapseln, Menüs, Sprechblasen und Eingabefenster regeln ihre eigenen Abschnitte | hig.mjs – `masseStile` (jede Ansicht, jedes Fenster, nach jedem Schritt) | – | 4, 7, 15.19, 15.23 |
+| R-3.10 | **Hinweise mittig:** in Hinweisen – Hinweisfenster, Ergebnisfenster (z. B. ‚Ausgabe V…‘), Erinnerungen, Hinweis-Kacheln (Backup-Kachel) und leerer Zustand – stehen Text und Schaltflächen mittig, die Schaltfläche in ihrer Breite (nicht über die ganze Breite). Ausnahme: Hinweisleisten und die schwebende Karte (AD-Bean `notice` mit `style: 'bar'` bzw. `'floating'`) mit Text und x in einer Zeile (z. B. ‚gesperrt‘, ‚gelöscht‘, ‚Neue Version‘) bleiben links. Kopfzeilen, Kapseln, Menüs, Sprechblasen und Eingabefenster regeln ihre eigenen Abschnitte | hig.mjs – `masseStile` (jede Ansicht, jedes Fenster, nach jedem Schritt) | – | 4, 7, 15.19, 15.23 |
 
 ### 4. Menüs, Abfragen, Fenster
 
@@ -1479,7 +1485,7 @@ Testfall (User) in den Usertest, wenn eine Version es betrifft.
 
 | Nr. | Regel | Prüfung | Gerät | Bau |
 |---|---|---|---|---|
-| R-9.1 | **Backup erstellen:** Backup-Kachel nur, solange heute auf diesem Gerät keines erstellt wurde und es Einträge gibt (kommt um 0:00 wieder), Mehr-Menü mit ‚Letztes Backup …‘; Teilen-Menü; Dateiname; Fenster ✅/⚠️; zählt nur abgeschlossen, je Gerät | backup.mjs | iCloud, Teilen | 15.19 |
+| R-9.1 | **Backup erstellen:** Backup-Kachel nur, solange heute auf diesem Gerät keines erstellt wurde und es Einträge gibt (kommt um 0:00 wieder), Mehr-Menü mit ‚Letztes Backup …‘; Teilen-Menü; Dateiname; Fenster ✅/⚠️; zählt nur abgeschlossen, je Gerät. Ist die App in zwei Fenstern offen, wird beim Speichern zusammengeführt (R-9.3), nie überschrieben. Ein unlesbarer Speicher wird nie überschrieben: Lesbares bleibt sichtbar, der alte Text bleibt als Kopie | backup.mjs | iCloud, Teilen | 15.19 |
 | R-9.2 | **Backup laden:** Abfrage mit Zeitpunkt, Gerät und ‚neuer/älter‘; Kacheln Abgleichen (blau) und Ersetzen (rot) mit Erklärung; unlesbare Datei ⚠️; Abbrechen ändert nichts | backup.mjs | – | 15.19 |
 | R-9.3 | **Abgleichen:** je Feld gilt das Neuere; leere Felder überschreiben nichts; Gelöschtes bleibt gelöscht, solange danach nicht geändert (Hinweis nennt die Geräte); ein gesperrter Eintrag (`protect`) wird nie gelöscht und kommt auf dem Gerät, das ihn gelöscht hat, gesperrt zurück; Zähler: größerer Wert; Einstellungen je Gerät | abgleich.mjs (Fälle 1–24, Gegenproben Fall 23 und 24) | – | 15.18 |
 | R-9.4 | **Ergebnis:** kleines Fenster ohne Einzelheiten, Schaltfläche ‚Abgleichbericht anzeigen‘ nur bei Inhalt; Bericht als Vorschau wie die Ausgabe | abgleich.mjs | – | 15.18 |
@@ -1497,6 +1503,7 @@ Testfall (User) in den Usertest, wenn eine Version es betrifft.
 | R-10.7 | **Datum und Dateinamen:** Datum in Texten TT.MM.JJJJ, Uhrzeit hh:mm; Dateinamen nach den Mustern aus 10 (Ausgabe, Backup, Abgleichbericht; Datum JJJJ.MM.TT, Uhrzeit hh.mm, nie zwei Leerzeichen) | hig.mjs – `texteMenues` (Datumsangaben und angezeigte Dateinamen nach jedem Schritt); backup.mjs (`dateinameFehler`) | – | 10 |
 | R-10.8 | **Dateiname im Hinweisfenster:** steht allein in einer eigenen Zeile unter dem Satz, fett und zentriert, ohne Punkt danach. Am iPad wird das Fenster so breit, dass der Name in einer Zeile steht – mindestens so breit wie sonst, höchstens Bildschirmbreite − 32 px (quer also breiter als hoch); passt er auch dann nicht, bricht er nur nach einem Leerzeichen um – nur ein Wort, das länger ist als die Zeile, bricht in sich (R-6.3). Am iPhone bleibt die Breite wie bei jedem Hinweisfenster | ablauf.mjs – `checkDateiname` (Backup, Ausgabe, Abgleichbericht; vier Lagen, große Schrift; iPad: eine Zeile und Höchstbreite; Gegenprobe) | – | 10, 15.19 |
 | R-10.9 | **Begriff ‚Schaltfläche‘:** in Texten, Kommentaren und Prüfmeldungen nie ‚Knopf‘ bzw. ‚Knöpfe‘ (auch nicht in Zusammensetzungen), Ausnahmen wie in 6 | doku.mjs – `checkBegriffe` (AppDesign und App: Doku, `v5/`, Katalog, Prüfungen, `index.html`; Namen im Code ausgenommen; Gegenprobe `--gegenprobe begriffe`) | – | 6 |
+| R-10.10 | **Neue Version anbieten:** Liegt eine neuere Version der App vollständig auf dem Gerät, steht unten eine Karte ‚Neue Version‘ mit ‚Neu laden‘ und x. Geprüft wird bei der Rückkehr in die App, sobald wieder Netz da ist, und alle 10 min. Neu geladen wird nur auf Tipp; solange ein Fenster, Menü oder Eingabefeld offen ist, ist die Karte ausgeblendet. Ohne Netz keine Meldung; nach dem x kommt sie für diese Version nicht wieder | offline.mjs | Gerät (Rückkehr in die App) | 11 |
 
 ### Regeln ohne automatische Prüfung
 

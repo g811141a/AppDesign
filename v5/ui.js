@@ -1,4 +1,4 @@
-// AppDesign 5.24.0 · ui.js – gemeinsame Bausteine der iPad-Web-Apps von g811141a (Apple-like)
+// AppDesign 5.25.0 · ui.js – gemeinsame Bausteine der iPad-Web-Apps von g811141a (Apple-like)
 // Einbinden am Ende von <body>, vor dem Skript der App:  <script src="../AppDesign/fassung/X.Y.Z/ui.js"></script> (feste Fassung, R-10.3)
 // Klassisches Skript. Seit 5.0.0 (APD-145, R-1.14) steht global nur AD: die App ruft AD.<Name>, z. B. AD.setHtml(…), AD.createSync(…), AD.alert.
 //
@@ -25,7 +25,7 @@
 // Zeilen und Stellen der Gegenproben gleich bleiben. Am Ende gibt sie AD zurück – das Einzige, was global wird.
 const AD = (() => {
 // Version der Bausteine (R-10.3): die App vergleicht sie beim Start mit der benötigten Fassung.
-const AD_VERSION = '5.24.0';
+const AD_VERSION = '5.25.0';
 // ‚Bewegung reduzieren‘ (R-1.9) – die eine Abfrage für alle Bausteine (seit 4.64.0, APD-135/B-4.2; vorher fünfmal eigens gebaut)
 const bewegungRuhig = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 // APD-129 Teil 2 (seit 4.59.2, Messung 14.11.2026 arbeit/APD-129/messung-2026-11-14-2137.txt, Zeilen 9–17, 207–216, 263–272; Designrichtlinie 13
@@ -723,7 +723,7 @@ function createTextview(textarea, { text } = {}) {
       const v = f.value, pos = f.selectionStart ?? v.length, start = pos ? v.lastIndexOf('\n', pos - 1) + 1 : 0, head = v.slice(start, pos);
       const alone = (graphemeSeg ? [...graphemeSeg.segment(head)].map(s => s.segment) : [...head]).every(g => /\p{Extended_Pictographic}/u.test(g) || /^\s+$/.test(g));
       const before = alone ? v.slice(0, start) + head.trimEnd() + symbol + ' ' : v.slice(0, pos) + '\n' + symbol + ' ';
-      put(before + v.slice(pos), before.length, false);
+      put(before + v.slice(pos).replace(/^[ \t]+/, ''), before.length, false);   // seit 5.25.0 (APD-149/S-84, R-5.2): stand der Cursor vor einem Leerzeichen, blieben sonst zwei
     },
     on(name, fn) { const h = hoerer[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
   };
@@ -2624,6 +2624,9 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
     if (recentlyDeleted) {
       const rd = new Map(), inList = new Set(out.map(e => e.id));
       for (const x of [...(local[recentlyDeleted] || []), ...(remote[recentlyDeleted] || [])]) if (x?.id && (!rd.has(x.id) || rd.get(x.id).at < x.at)) rd.set(x.id, x);
+      // seit 5.25.0 (APD-197): Drüben ist die Frist schon um (oder das Gerät kennt ‚Zuletzt gelöscht‘ noch nicht), hier war der Eintrag bis jetzt da – er kommt hier nach
+      // ‚Zuletzt gelöscht‘ statt sofort zu verschwinden, nach der Frist beginnt sie mit dem Abgleich neu. Endgültig Gelöschtes (purged) bleibt weg
+      for (const [id, l] of L) { const g = del.get(id); if (!inList.has(id) && g && !g.purged && !rd.has(id)) rd.set(id, { id, item: l, at: recentlyDeletedLeft(g.at, recentlyDeletedDays.get(recentlyDeleted)) > 0 ? g.at : Date.now(), on: g.on }); }
       // der ganze Inhalt (R-7.10): dazu, was das andere Gerät noch in der Liste oder in ‚Zuletzt gelöscht‘ hat, je Feld das Neuere – sonst fehlte nach dem Wiederherstellen,
       // was dort vor dem Löschen geschrieben, aber noch nicht abgeglichen war (Fund 0069/F-6)
       const versions = x => [trashed(local, x.id), trashed(remote, x.id), L.get(x.id), R.get(x.id)].filter(i => i && i !== x.item);
@@ -3345,6 +3348,8 @@ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, 
   const data = {};
   let snap = null, persisted = false, failed = null;
   let unreadable = null;   // Speicher war beim Start nicht lesbar – wird vor dem ersten Speichern beiseitegelegt (0072)
+  let written = null;      // was dieses Fenster zuletzt gelesen bzw. geschrieben hat (seit 5.25.0, APD-196)
+  let foreign = null;      // Stand eines anderen Fensters derselben App, der hier noch nicht geladen ist
   if (!key) console.error('storage: key fehlt');
   // normalize der App; settings ist immer ein Objekt (Darstellung, Glas, letztes Backup)
   const prepare = d => {
@@ -3366,17 +3371,22 @@ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, 
   };
   let raw = null;
   try {
-    raw = localStorage.getItem(key);
+    raw = written = localStorage.getItem(key);
     for (const k of formerKeys) { if (raw !== null) break; raw = localStorage.getItem(k); }
     fill(prepare(raw ? JSON.parse(raw) : {}));
   } catch (e) { unreadable = raw; fill(rescue(raw)); }
+  // seit 5.25.0 (APD-198): sagen, dass etwas fehlt – nach dem Aufbau der Seite, damit das Hinweisfenster über der App steht
+  if (unreadable) { const tell = () => setTimeout(() => presentation.present('alert', { title: 'Daten nicht lesbar',
+    message: 'Ein Teil der gespeicherten Daten konnte nicht gelesen werden. Eine Kopie bleibt auf diesem Gerät erhalten. Bitte dein letztes Backup laden.' }), 0);
+    if (document.readyState === 'complete') tell(); else addEventListener('load', tell, { once: true }); }
   if (sync) snap = sync.snapshot(data);
   const bean = {
     get key() { return key; }, get formerKeys() { return [...formerKeys]; }, get normalize() { return normalize; }, get sync() { return sync; },
     get title() { return title; },
     get data() { return data; },
     get persisted() { return persisted; },
-    save() {
+    // overwrite (nur innen): ‚Backup laden‘ mit ‚Ersetzen‘ hat den Stand gewählt, dann zählt kein anderer
+    save({ overwrite = false } = {}) {
       if (sync) snap = sync.stamp(data, snap);
       try {
         // Unlesbares nie überschreiben: Es kommt vorher unter `${key}.unreadable` (eine frühere Kopie bleibt stehen). Passt die Kopie nicht mehr in den
@@ -3384,9 +3394,16 @@ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, 
         if (unreadable) {
           const copy = `${key}.unreadable`;
           localStorage.setItem(localStorage.getItem(copy) === null ? copy : `${copy}.${Date.now()}`, unreadable);
-          unreadable = null;
+          unreadable = null; written = localStorage.getItem(key);
         }
-        localStorage.setItem(key, JSON.stringify(data));
+        // Seit 5.25.0 (APD-196): Hat inzwischen ein anderes Fenster derselben App gespeichert, wird sein Stand dazugeführt (sync.merge, je Feld das Neuere) statt
+        // überschrieben. Die Daten in diesem Fenster bleiben dieselben Objekte, offene Fenster der App halten sie fest; der gemeinsame Stand erscheint beim nächsten Start.
+        const now = localStorage.getItem(key);
+        if (overwrite) foreign = null;
+        else if (sync && now && now !== written) { try { foreign = prepare(JSON.parse(now)); } catch (e) { /* unlesbar: der Stand hier gilt */ } }
+        const text = JSON.stringify(foreign ? sync.merge(data, foreign).data : data);
+        localStorage.setItem(key, text);
+        written = text;
         return true;
       } catch (e) {
         // der Hinweis kommt einmal: jedes weitere Speichern, solange er offen ist oder hinter einem anderen wartet, stellt keinen zweiten an (seit 5.18.0, APD-136/Y-12)
@@ -3394,10 +3411,10 @@ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, 
         return false;
       }
     },
-    replace(next) {
+    replace(next, { overwrite = true } = {}) {
       fill(prepare(next === data ? { ...data } : next));
       if (sync) snap = sync.snapshot(data);   // ohne neue Zeitstempel
-      return bean.save();
+      return bean.save({ overwrite });
     },
     noteItem() {
       return { note: persisted ? `Die Daten bleiben in Safari gespeichert, solange ${title} auf dem Home-Bildschirm nicht entfernt wird.`
@@ -3473,7 +3490,7 @@ function createBackup({ app, storage = null, sync, list, perDevice = [], focus =
       const vorher = s.data.settings || {}, lastBackup = vorher.lastBackup, glas = vorher.glas, eigene = perDevice.map(k => [k, vorher[k]]);
       let stats = null, next = incoming;
       if (choice === 'merge') ({ data: next, stats } = sync.merge(s.data, incoming));
-      s.replace(next);   // übernommene Änderungen behalten Zeitpunkt und Gerät von drüben
+      s.replace(next, { overwrite: choice !== 'merge' });   // übernommene Änderungen behalten Zeitpunkt und Gerät von drüben
       const jetzt = s.data.settings;
       for (const [k, v] of [['lastBackup', lastBackup], ...eigene]) if (v === undefined) delete jetzt[k]; else jetzt[k] = v;
       if (typeof glas === 'boolean') jetzt.glas = glas; else if (typeof jetzt.glas !== 'boolean') delete jetzt.glas;

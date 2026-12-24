@@ -726,7 +726,7 @@ async function textviewAusprobieren(t, p, { nurFenster = false } = {}) {
     await E(84, 'Smiley ins leere Feld', '', 0, '#bkTvSymbol', '😋 |');
     await E(84, 'Smiley in leerer Zeile', 'Hafen\n', 6, '#bkTvSymbol', 'Hafen\n😋 |');
     await E(84, 'Smiley hinter Smiley (zusammengesetzt)', 'Hafen\n🤷🏻‍♂️ ', 14, '#bkTvSymbol', 'Hafen\n🤷🏻‍♂️😋 |');
-    await E(84, 'Smiley mitten im Text', 'Hafen am Morgen', 5, '#bkTvSymbol', 'Hafen\n😋 | am Morgen');
+    await E(84, 'Smiley mitten im Text', 'Hafen am Morgen', 5, '#bkTvSymbol', 'Hafen\n😋 |am Morgen');   // seit 5.25.0 nur ein Leerzeichen (R-5.2, Nutzer 24.12.2026)
     await E(84, 'Smiley ganz am Anfang vor einer leeren Zeile', '\nHafen', 0, '#bkTvSymbol', '😋 |\nHafen');
     // nach ⓧ ein Vorschlag: das Rückgängig verfällt, sonst holte es den alten Text zurück und der Vorschlag wäre weg (R-5.6, APD-124/E-3)
     await t.schritt(p, 'textview: ⓧ, dann Vorschlag (APD-149/S-83)', async () => { await act('Hafen', 5, '#bkTvText + .ad-field-clear'); await p.click('#bkTvLine'); await p.waitForTimeout(150); });

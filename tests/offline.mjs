@@ -48,10 +48,10 @@ const GEDREHT = w => `innerWidth === ${w} && ${RUHE} && (window.__gedreht = (win
 // Gegenproben (seit 5.5.0, APD-142/S-6): Fehler in der sw.js, die der Webserver liefert – ohne Stelle in vN/
 export const GEGENPROBEN_OFFLINE = {
   'S-6': { was: 'APD-142/S-6: sw.js bindet eine fehlende serviceworker.js ein', zeichen: /R-1\.5 .*: kein Service Worker – /u },
-  'U-1': { was: 'APD-195/U-1: der Service Worker nennt seine Version nicht', zeichen: /R-1\.5 .*APD-195\/T-1 .*Karte .* fehlt/u, datei: 'serviceworker.js', von: "e.data?.version === '?'", nach: 'false' },
-  'U-2': { was: 'APD-195/U-2: die Karte bleibt bei offenem Fenster stehen, neu laden ist nicht gesperrt', zeichen: /R-1\.5 .*APD-195\/T-4 /u, datei: 'ui.js',
+  'U-1': { was: 'APD-195/U-1: der Service Worker nennt seine Version nicht', zeichen: /APD-195\/T-1 .*Karte .* fehlt/u, datei: 'serviceworker.js', von: "e.data?.version === '?'", nach: 'false' },
+  'U-2': { was: 'APD-195/U-2: die Karte bleibt bei offenem Fenster stehen, neu laden ist nicht gesperrt', zeichen: /APD-195\/T-4 /u, datei: 'ui.js',
     von: 'const busy = () => presentation.stack.length > 0 || Boolean(document.activeElement?.matches?.(FELD));', nach: 'const busy = () => false;' },
-  'U-3': { was: 'APD-195/U-3: der Service Worker meldet die neue Version, obwohl index.html noch alt ist', zeichen: /R-1\.5 .*APD-195\/T-8 /u, datei: 'serviceworker.js',
+  'U-3': { was: 'APD-195/U-3: der Service Worker meldet die neue Version, obwohl index.html noch alt ist', zeichen: /APD-195\/T-8 /u, datei: 'serviceworker.js',
     von: "if (await names(await caches.match('./'))) return true;", nach: 'return true;' },
 };
 // Fassung B des Updates (APD-142/S-5): die Dateien der eigenen Fassung mit dieser Version
@@ -387,7 +387,7 @@ export async function checkOffline(appDir, browser, { ansichten, grenze = 4500, 
   // APD-195/T-13 iPhone im Reiselogbuch, gerollt
   async function neueVersion(name, a, versuch) {
     const app = readFileSync(join(wurzel, repo, 'index.html'), 'utf8').match(/const APP_VERSION = '(\d+)\.(\d+)\.(\d+)'/)?.slice(1).map(Number);
-    const N = `${app[0]}.${app[1]}.${app[2] + 1}`, N2 = `${app[0]}.${app[1] + 1}.0`, ALT = `${app[0] - 1}.0.0`, F = (t, x) => E(`${name}: ${t} ${x}`);
+    const N = `${app[0]}.${app[1]}.${app[2] + 1}`, N2 = `${app[0]}.${app[1] + 1}.0`, ALT = `${app[0] - 1}.0.0`, F = (t, x) => errors.push(`R-10.10 ${name}: ${t} ${x}`);
     const c = await (await browserFor(versuch)).newContext({ ...a, serviceWorkers: 'allow' }), p = await c.newPage();
     const zurueck = () => p.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); });
     const karte = () => p.evaluate(() => { const k = document.querySelector('.ad-notice.floating'); if (!k) return null; const R = e => { if (!e?.getClientRects().length) return null; const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
