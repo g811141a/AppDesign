@@ -1,6 +1,6 @@
 # Zentralkern-Architektur: Entscheidungen für Version 0.4.0 (Sitzung AppDesign 0063)
 
-**Stand 24.12.2026** · Diskussion mit dem Nutzer im Chat, noch nicht im Konzept eingearbeitet (dort 0.3.0).
+**Stand 24.12.2026** · Diskussion mit dem Nutzer im Chat, eingearbeitet in Version 0.4.0.
 
 ## Entschieden (Nutzer 24.12.2026, im Chat)
 
@@ -25,8 +25,9 @@
 7. **Neue App:** Sie besteht aus einer Beschreibung und kleinen Fachregeln, alles Übrige bringt AppDesign mit. Reicht das nicht: zuerst eine Bean anders einstellen, dann eine eigene Ansicht in der App, eine neue Bean erst, wenn eine zweite App dasselbe braucht. Beim Agenten ist der programmierte Teil größer.
 8. **Kommerzanwendung:** Oberfläche mit AppDesign, Server mit Spring Boot und Datenbank. Die App arbeitet auch ohne Netz weiter und prüft Eingaben sofort, verbindlich prüft der Server, dort auch Anmeldung, Rechte und Protokoll der Änderungen. Zwei Benutzer am selben Datensatz: verschiedene Felder gelten beide, beim selben Feld fragt die App nach. Tabellen und Diagramme werden erst mit der Anwendung gebaut, im Konzept nur Platz dafür. Offen: Zweck und Einsatzort (unterwegs oder Schreibtisch).
 9. **Agent:** Drei Stufen: ansehen (nur freigegebene Ordner), vorschlagen (Liste, der Nutzer bestätigt alles, einen Teil oder nichts), selbst erledigen (nur einzeln freigegebene Regeln, jederzeit widerrufbar). Nie endgültig löschen, nur Papierkorb; nie überschreiben; jede Aktion im Protokoll und rückgängig zu machen; nichts außerhalb der freigegebenen Ordner; Inhalte verlassen den Mac nur mit Zustimmung. Oberfläche AppDesign, dazu ein Hilfsprogramm auf dem Mac (Technik offen, Java möglich). Vorschlagen, bestätigen, protokollieren und rückgängig machen als allgemeine Beans.
+10. **Sprachen:** Deutsch und Englisch von Anfang an. Der Benutzer entscheidet selbst, die Vorgabe ist die aktuelle Spracheinstellung des Geräts.
 
-## Beim Einarbeiten berichtigen
+## Beim Einarbeiten berichtigt
 
 - Grundsätze heißen G-1 bis G-15, `G-n` ist aber für Gestaltungsregeln vergeben (Zusammenarbeit 2.4): umbenennen.
 - Namen zuerst nach der Web-Plattform, dann nach Apple (Zusammenarbeit 1). Antippflächen 44, in Kapseln und Schaltern mindestens 28 (R-3.1).
@@ -36,6 +37,6 @@
 
 Vier Etappen: ordnen, entkoppeln, beweisen (Stile, Packliste), umstellen (Reiselogbuch einmal). Neues AppDesign als Version 6 in eigenem Ordner. Usertests nur in Etappe 2 bis 4, ein Ja je Etappe (Ausnahme von Zusammenarbeit 0 Nr. 21 und 22, Wortlaut vorlegen). Jede der 89 Regeln zieht zu der Bean um, die sie erfüllt, oder wird vom Nutzer gestrichen.
 
-## Noch zu besprechen
+**Aus Fassung 0.3.0 zu übernehmen** (Commit 724d1c4, `README - Zentralkern-Architektur.md`): Ausgangslage (3), Ring und seine Auflösung (8.7), Schritte und ‚Wohin die Teile von heute gehen‘ (19), Wortlaut für Zusammenarbeit und `CLAUDE.md` (20.3), Zahlen zum Paket je App (14.3), Liste der Beans mit Abhängigkeiten (Anhang).
 
-Sprachen
+**Regeln, die sich mit dem Zielbild ändern** (Wortlaut im Umsetzungsplan vorlegen): Apple-Look für alles (Designrichtlinie 1 bis 4, R-3.2, Zusammenarbeit 0 Nr. 23) · Prüfen mit jeder App (0 Nr. 10) · Stufen des Prüflaufs (0 Nr. 2) · kein Build-Werkzeug, eine HTML-Datei (Designrichtlinie 1) · eine Person, kein Login (Designrichtlinie 1) · Einträge nie als Tabelle, Ausnahme Desktop (R-6.6) · Neuladen zeigt im iPhone-Aufbau die Liste (R-7.2, künftig dieselbe Stelle) · Texte nur deutsch (R-10.1) · ein Speicher in `localStorage` (Designrichtlinie 1) · Fassung aus dem gemeinsamen Ordner (R-10.3) · Regeln einer Bean in ihrem Steckbrief (R-1.13, R-1.14).

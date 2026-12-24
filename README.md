@@ -9,7 +9,7 @@ Jede Komponente ist hier einmal beschrieben **und** einmal programmiert; alle Ap
 | Datei / Ordner | Inhalt |
 |---|---|
 | `README - Designrichtlinie allgemein.md` | Gestaltungs- und Bedienregeln, Komponenten, HIG-Checkliste, Regelkatalog (Abschnitt 17) |
-| `README - Zentralkern-Architektur.md` | **Zentralkern-Architektur (Nucleus-Modell)** – Aufbau des Frameworks, Andocken von Beans, Bean-Katalog, Prüfen, Umsetzung in Schritten, mit Ablaufplänen; als PDF `katalog/zentralkern-architektur.pdf`, im Bean-Katalog unter ‚Grundlagen‘ (seit 5.26.0, APD-149) |
+| `README - Zentralkern-Architektur.md` | **Zentralkern-Architektur (Nucleus-Modell)** – Aufbau des Frameworks als Zielbild: Schichten, Andocken von Beans, Oberfläche, Sprachen, Daten, Prüfen, Betrieb, mit Ablaufplänen; als PDF `katalog/zentralkern-architektur.pdf`, im Bean-Katalog unter ‚Grundlagen‘ (seit 5.26.0, APD-149) |
 | `README - Zusammenarbeit allgemein.md` | Regeln für die Zusammenarbeit mit Claude |
 | `… Versionsgeschichte.md` | ausgelagerte Versionsgeschichten (Designrichtlinie 11) |
 | `UEBERGABE.md` | Stand der letzten Sitzung – Claude liest sie zu Beginn jeder Sitzung zuerst |
