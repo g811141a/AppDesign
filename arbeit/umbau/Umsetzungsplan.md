@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 0.4.4** · Stand 24.12.2026 · Entwurf zur Freigabe
+**Version 0.4.5** · Stand 24.12.2026 · Entwurf zur Freigabe
 
 ## 0. Wozu dieser Plan
 
@@ -33,6 +33,16 @@ flowchart LR
 ```
 
 Nach jeder Etappe steht etwas Fertiges. Wir können dort jederzeit anhalten oder umplanen.
+
+**Letzter Punkt jeder Etappe, auch von Etappe 0:** Ich frage dich, ob du jetzt eine Sicherung des ganzen Projekts erstellen möchtest (Zentralkern-Architektur 16.5). Die nächste Etappe beginnt erst nach deiner Antwort.
+
+| Nach Etappe | Gefragt am | Antwort |
+|---|---|---|
+| 0 | | |
+| 1 | | |
+| 2 | | |
+| 3 | | |
+| 4 | | |
 
 ## 2. Wie nichts verloren geht
 
@@ -259,6 +269,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.4.5 | 24.12.2026 | Frage nach einer Sicherung am Ende jeder Etappe (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.4 | 24.12.2026 | Ab Schritt 2.5 ein Chat je Bean möglich (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.3 | 24.12.2026 | PDF: Tipp oben rechts springt zum Inhaltsverzeichnis (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.2 | 24.12.2026 | Schritt 2.1: Versuch mit Typprüfung an `decimal` (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat) |

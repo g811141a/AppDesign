@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.13.0** · Stand 24.12.2026 · Entwurf zur Freigabe
+**Version 0.14.0** · Stand 24.12.2026 · Entwurf zur Freigabe
 
 ## 0. Über dieses Dokument
 
@@ -1834,6 +1834,17 @@ flowchart TB
 - **Tageswechsel:** Bleibt die App über Mitternacht offen, stellen sich ‚heute‘, Fristen und die Erinnerung ans Backup von selbst um.
 - **Passen Teile nicht zusammen,** etwa weil eine Veröffentlichung noch läuft, sagt die App das beim Start, statt halb zu funktionieren.
 
+### 16.5 Sicherung des Projekts
+
+Regeln, Code und Wissen liegen bei GitHub (21.3). Eine zweite Kopie gibt es nur, wenn der Nutzer sie will. **Claude fragt aktiv, der Nutzer entscheidet jedes Mal neu:**
+
+> Möchtest du jetzt eine Sicherung des ganzen Projekts erstellen?
+
+- **Wann gefragt wird:** am Ende jeder Etappe eines Umbaus, bevor die nächste beginnt, und nach jeder neuen Hauptversion von AppDesign.
+- **Bei Ja** entsteht je Repo eine Datei mit allen Dateien, Zweigen und der ganzen Geschichte. Vor der Übergabe wird daraus probeweise das Repo wiederhergestellt. Der Nutzer legt die Dateien bei sich ab, zum Beispiel in iCloud Drive.
+- **Bei Nein** geht es ohne Sicherung weiter. Bei der nächsten Gelegenheit wird wieder gefragt, mit dem Datum der letzten Sicherung.
+- **Nicht enthalten** sind die Daten der Apps. Die sichert der Benutzer mit dem Backup der App.
+
 ## 17. Der Weg zu nativen Apps
 
 Eine native App ist vorerst nicht geplant, aber von Anfang an berücksichtigt.
@@ -2061,6 +2072,7 @@ Alle am 24.12.2026 in der Sitzung AppDesign 0063, wenn nicht anders angegeben.
 | **Nucleus/E-27** | Fehlerprotokoll ohne Inhalte, es verlässt das Gerät nur durch Teilen (16.2) | Fehler finden, ohne Persönliches preiszugeben |
 | **Nucleus/E-26** | Private Apps teilen sich eine Adresse, die Kommerzanwendung bekommt eine eigene (16.1) | einfach für eigene Apps, getrennt bei fremden Daten |
 | **Nucleus/E-30** | Arbeiten mehrere Chats gleichzeitig, ändert jeder nur eine Bean; Gemeinsames ändert und veröffentlicht nur der Hauptchat (21.4) | niemand macht dem anderen etwas kaputt |
+| **Nucleus/E-31** | Sicherung des Projekts nur auf Wunsch: Claude fragt nach jeder Etappe aktiv, der Nutzer entscheidet (16.5) | zweite Kopie möglich, ohne sich festzulegen |
 | **Nucleus/E-25** | Ist am Gerät keine der angebotenen Sprachen eingestellt, gilt Deutsch | Vorgabe des Nutzers |
 
 ### 22.2 Mit der Freigabe von 1.0.0 beschlossen
@@ -2156,6 +2168,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.14.0 | 24.12.2026 | Sicherung des Projekts auf Nachfrage (16.5; Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.13.0 | 24.12.2026 | Namen an einer Stelle (7.8), vorher verstreut über 3, 12.3 und 20 (Frage des Nutzers 24.12.2026, Sitzung AppDesign 0063); zwei geplante Werkzeuge englisch benannt |
 | 0.12.0 | 24.12.2026 | Mehrere Chats gleichzeitig: ein Chat je Bean (21.4; Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.11.1 | 24.12.2026 | PDF: Tipp oben rechts auf ‚↑ Inhalt · Nucleus-Modell‘ springt zum Inhaltsverzeichnis (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat) |
