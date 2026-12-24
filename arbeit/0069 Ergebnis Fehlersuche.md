@@ -35,7 +35,32 @@
 
 ## 3. Geprüft
 
-GEPRUEFT
+**Neue Prüfungen** (im Lauf `tests/alle.mjs` und in `tests/README.md` eingetragen)
+
+- `ablauf-fehlersuche`: jeder Fund nachgestellt, vorher rot, jetzt grün in Chromium und WebKit.
+- `ablauf-gewuerfelt`: gewürfelte Bedienung mit festem Startwert. Nach jedem Schritt vergleicht sie die gespeicherten Daten mit einer eigenen Buchführung und misst die Grundregeln.
+- `ablauf-abgleich-gewuerfelt`: zwei Geräte ändern, löschen, sperren und gleichen gewürfelt ab.
+
+**Gewürfelt**
+
+- Bedienung: 41 Abläufe mit je 45 Schritten (28 Chromium, 13 WebKit), iPhone und iPad, hoch und quer, hell und dunkel, Text 17, 23 und 33, vier davon mit ‚Kontrast erhöhen‘ und ‚Bewegung reduzieren‘. Kein
+  Datenverlust und keine verletzte Grundregel mehr. Eine Abweichung lag an der Buchführung der Prüfung und ist berichtigt.
+- Abgleich: 30 000 Verläufe in Chromium, 2 000 in WebKit. Beide Geräte sind danach gleich, jedes Feld hat seinen neuesten Wert.
+- Wildes Tippen an zufällige Stellen: rund 7 100 Handgriffe, kein Skriptfehler, kein Reiselogbuch verschwunden (Handwerkzeug, nicht im Repo).
+- Betragsfeld: rund 3 300 Eingaben gegen ein Rechenmodell, nach F-10 ohne Abweichung (Handwerkzeug, nicht im Repo).
+
+**Vorhandene Prüfungen, je Chromium und WebKit grün:** regeln-ablauf, tastatur, text-regeln, start-regeln, abgleich-regeln, backup-regeln, bean-katalog, verlauf-vorschlaege, von `ablauf-…` feld-rollen, feld-cursor,
+tastatur-still, blatt, fenster, fenster-breite, smiley-leiste, suche-liste, einstellen, preis-km, gefuehrt, zuletzt-geloescht, abgleich, abgleich-faelle, abgleich-ui, verwerfen-abgleich, texte-ablaeufe, fremdtext, iphone, von der
+Prüfseite die Teile felder, suche, fenster, menue, sprechblase, grossanzeige. Dazu doku-regeln, schnittstelle-regeln und version-regeln.
+
+Ein Teil davon lief vor den letzten Änderungen: feld-cursor, texte-ablaeufe, abgleich-ui und verwerfen-abgleich vor F-7 bis F-10; regeln-ablauf, feld-rollen, tastatur, tastatur-still, blatt und fenster-breite vor
+einer Umstellung derselben Bedingung in F-1 ohne neue Wirkung.
+
+**Nicht geprüft**
+
+- Kein voller Prüflauf und kein Lauf am Gerät.
+- Die Bildschirmtastatur war beim Würfeln nicht nachgebildet, Diktieren und Teilen-Menü gar nicht.
+- `ablauf-gewuerfelt` tippt kurz, nicht mit der Dauer eines Fingers (Thema von 0070).
 
 ## 4. Zu entscheiden
 
