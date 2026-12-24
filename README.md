@@ -26,7 +26,8 @@ Jede Komponente ist hier einmal beschrieben **und** einmal programmiert; alle Ap
 | `werkzeug/lagebild.mjs` | Lagebild als `arbeit/Lagebild <Chatnummer>.md` mit ‚⚠ …‘ vor jeder Auffälligkeit (seit 5.10.0, APD-170, Zusammenarbeit 2.5) |
 | `werkzeug/geraetebild.mjs` | Bilder für den Nutzer in Gerätegröße, mit Statusleiste, in WebKit, erst nach dem Ende der Bewegung (seit 5.21.0, APD-188) |
 | `werkzeug/architektur.mjs` | baut die PDF von Zentralkern-Architektur und Umsetzungsplan und die Links dazu im Bean-Katalog; `--check` meldet, wenn Text, Änderungsverlauf und PDF nicht zusammenpassen (seit 5.26.0, APD-149) |
-| `werkzeug/bestand.mjs` | Bestandsliste für den Umbau auf AppDesign 6 (`arbeit/umbau/`): jede Regel, Prüfung, Safari-Erfahrung und Messung mit neuem Platz und Stand; `--check` meldet, was fehlt oder ohne Beleg als umgezogen gilt (APD-149) |
+| `werkzeug/bestand.mjs` | Bestandsliste für den Umbau auf AppDesign 6 (`arbeit/umbau/`): jede Datei, jede Regel, jeder Absatz, jeder Name im Code und jede Prüfung mit neuem Platz und Stand; `--check` meldet, was fehlt oder ohne Beleg als umgezogen gilt (APD-149) |
+| `werkzeug/bestand-einfrieren.mjs` | hat den Bestand dafür einmal zu Beginn festgehalten (`arbeit/umbau/eingefroren.json`) |
 | `werkzeug/bean-aenderungen.mjs` | schreibt das Änderungslog aller AD-Beans für den Bean-Katalog (`katalog/bean-changes.js`) aus CHANGELOG und Vergleich der Fassungen; `--check` läuft in `doku-regeln` (seit 5.26.0, APD-149) |
 | `werkzeug/pruefstufe.mjs` | Prüfstufe einer Version (APD-128, Zusammenarbeit 0 Nr. 2): erkennt ‚nur Texte‘ und wählt die Prüfungen der Stufe Text; seit 5.17.0 (APD-147/T-35 bis APD-147/T-41) Stufe Werkzeug mit den Prüfungen, deren Prüfdatei oder geladenes Modul sich geändert hat |
 | `apple-referenz/` | Vergleichsbilder aus Apple-Apps (private Inhalte verpixelt) |

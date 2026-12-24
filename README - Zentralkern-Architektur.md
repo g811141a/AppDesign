@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.8.0** · Stand 24.12.2026 · Entwurf zur Freigabe
+**Version 0.9.0** · Stand 24.12.2026 · Entwurf zur Freigabe
 
 ## 0. Über dieses Dokument
 
@@ -39,6 +39,7 @@ Die Zentralkern-Architektur beschreibt, wie AppDesign als Framework aufgebaut is
 | eine Sprache ergänzen oder Texte ändern | 9 |
 | Speicher, Dateien oder einen Server anbinden | 10, 11, 18 |
 | ein Vorbild bei Apple oder eine Quelle nachsehen | 13.4 |
+| wissen, wo etwas steht | 21.3 |
 | veröffentlichen oder einen Fehler zurücknehmen | 14, 15, 16 |
 
 ## 1. Auf einen Blick
@@ -849,6 +850,33 @@ Diese Bauweise ist fest. Sie ist das Ergebnis vieler Messungen am Gerät, und je
 
 Die einzelnen Eigenheiten mit Messwerten stehen beim Safari-Modell (15.9).
 
+### 8.10 Gesten und Bedienwege, die jede App mitbringt
+
+Eine App bekommt diese Bedienung fertig. Sie nennt nur, welche Aktionen ein Eintrag hat. Alles arbeitet auf iPhone und iPad gleich. Keine Aktion ist nur über eine Geste erreichbar: Sie steht immer auch in einem Menü.
+
+| Handlung | Wirkung | Bean |
+|---|---|---|
+| **Antippen** | wirkt sofort und nie doppelt; was der Finger berührt, hebt sich | `highlight` |
+| **Lange auf einen Eintrag drücken** | Menü mit seinen Aktionen direkt daneben | `longpress`, `menu` |
+| **Eintrag nach links wischen** | dieselben Aktionen als Schaltflächen; darüber hinaus wischen löst nichts aus | `swipeactions` |
+| **Nach rechts wischen** | iPhone: zurück zur Liste · iPad: Seitenleiste einblenden | `splitview` |
+| **Fenster nach unten ziehen** | schließt es, bei ungesicherten Eingaben mit Nachfrage | `sheet` |
+| **Titel antippen** | sanft ganz nach oben | `scrollview` |
+| **Lange Seite** | ‚Nach oben / Ans Ende‘ und ein Griff zum schnellen Rollen, mit Anzeige der Stelle | `scrollview` |
+| **Gekürzten Titel lange drücken** | zeigt ihn ganz | `expansiontooltip` |
+| **Leiste bei sehr großer Schrift lange drücken** | zeigt Symbol und Namen groß in der Mitte | `largecontentviewer` |
+| **Eintrag öffnen** | beginnt an der Stelle, die die App als nächste offene nennt, sonst oben; nach dem Schließen steht die Liste wie zuvor | `scrollview`, `scrollanchor` |
+| **Gerät drehen** | nur die Anordnung ändert sich, Offenes bleibt offen | alle |
+| **Suchen** | mehrere Wörter, ohne Rücksicht auf Akzente, mit Trefferzahl und Pfeilen | `searchfield` |
+| **Schreiben und Diktieren** | großer Anfangsbuchstabe, keine doppelten Leerzeichen, Cursor am Ende, Feld wächst mit; diktiert wird mit der Taste der Tastatur | `textview`, `field` |
+| **Feld leeren** | ein Tipp leert, ein zweiter holt den Text zurück; die Zwischenablage bleibt unberührt | `field` |
+| **Zahlen und Beträge** | richtige Tastatur, Tausenderzeichen schon beim Tippen, Eingesetztes wird erkannt | `decimal` |
+| **Smileys** | Leiste, sortiert nach Häufigkeit, anpassbar | `emojibar` |
+| **Schritt für Schritt erfassen** | eine Frage je Seite, mit Fortschritt | `guidedform` |
+| **Eintrag sperren** | nur noch lesen und ausgeben, bis er entsperrt wird | Ablauf |
+
+Die genauen Maße und Zeiten stehen als Zusicherungen im Steckbrief der Bean, jede mit einer Prüfung.
+
 ## 9. Texte und Sprachen
 
 ### 9.1 Grundsatz
@@ -1202,6 +1230,7 @@ function merge(mine, theirs, base) {
 - **Zähler** nehmen den größeren Wert, damit keine Nummer zweimal vorkommt.
 - **Einstellungen eines Geräts** (5.6) bleiben, wie sie sind.
 - **Doppelt gesendet** schadet nicht: Jede Änderung trägt eine Kennung, eine schon bekannte wird übergangen.
+- **Dieselbe App in zwei Fenstern:** Vor dem Speichern sieht `storage` nach, ob inzwischen ein anderes Fenster gespeichert hat, und führt dann genauso zusammen. Kein Fenster überschreibt das andere.
 
 Die Fälle, die zwischen zwei Geräten auftreten können, stehen als Prüffälle bei der Bean und gelten für jede Fassung von `sync`.
 
@@ -1663,6 +1692,9 @@ console.log(red ? `${red} rot` : 'Fachregeln: alles in Ordnung'); process.exitCo
 3. **Kein dauerhaftes Rot:** Ein Wackler wird gemeldet und geklärt, nie abgeschaltet.
 4. **Jeder gefundene Fehler** bekommt eine Prüfung auf der höchsten möglichen Zeile von 15.1.
 5. **Keine Prüfung wird gelockert,** um grün zu werden.
+6. **Tippen wie ein Finger:** Berührungen dauern in der Prüfung so lange wie in Wirklichkeit (rund 130 ms). Zu kurze Tipps übersehen Fehler.
+7. **Auch das Unerwartete:** Gewürfelte Abläufe tippen, drehen, speichern und gleichen in zufälliger Folge ab. Der Startwert steht im Bericht, damit sich jeder Fund wiederholen lässt.
+8. **Fehler im Code vor dem ersten Test:** Unbekannte und doppelte Namen meldet das Werkzeug beim Bauen.
 
 ### 15.6 Fertig heißt
 
@@ -1770,6 +1802,7 @@ flowchart TB
 - **Start:** Die App wartet höchstens 3 Sekunden auf das Netz, dann startet sie aus dem Offline-Speicher. Eine weiße Seite gibt es nie.
 - **Ohne Netz** steht unten in der Liste ein ruhiger Hinweis. Alles arbeitet weiter.
 - **Neue Version:** Liegt sie vollständig auf dem Gerät, erscheint unten eine Karte mit ‚Neu laden‘. Geladen wird nur auf Tipp und nie, solange ein Fenster oder Feld offen ist. Ohne Tipp gilt sie ab dem nächsten Start.
+- **Tageswechsel:** Bleibt die App über Mitternacht offen, stellen sich ‚heute‘, Fristen und die Erinnerung ans Backup von selbst um.
 - **Passen Teile nicht zusammen,** etwa weil eine Veröffentlichung noch läuft, sagt die App das beim Start, statt halb zu funktionieren.
 
 ## 17. Der Weg zu nativen Apps
@@ -1927,6 +1960,29 @@ flowchart TD
 
 **PDF erzeugen:** `node werkzeug/architektur.mjs --module <Ordner>` baut die PDF im Bean-Katalog neu und trägt die Version in den Link ein. Wird ein Text geändert und das PDF nicht, wird die Prüfung rot. So zeigt der Katalog immer die letzte Version.
 
+### 21.3 Wo welches Wissen steht
+
+Alles liegt in den Repos bei GitHub. Was nur in einem Chat steht, gilt als verloren und muss dorthin.
+
+| Du suchst … | Hier steht es |
+|---|---|
+| wie das Framework aufgebaut ist | dieses Dokument |
+| was eine Bean kann, ihre Regeln, Vorbilder, ihren Verlauf | Bean-Katalog (13) |
+| Gestaltungsregeln für alle Apps | `README - Designrichtlinie allgemein.md` |
+| Regeln für die Arbeit mit Claude, Nummern und Präfixe | `README - Zusammenarbeit allgemein.md` |
+| was eine App tut und wo sie bewusst abweicht | `PROMPT.md` im Repo der App |
+| was sich wann geändert hat, mit Testfällen | `CHANGELOG.md` je Repo, Versionsgeschichten der Richtlinien |
+| offene Themen und Ideen für später | `BACKLOG.md` je Repo |
+| Stand der letzten Sitzung | `UEBERGABE.md` |
+| deine Wünsche der ersten Wochen im Wortlaut | `VERLAUF.md`; danach stehen sie mit Datum bei jedem Thema in Backlog und CHANGELOG |
+| was alte Nummern bedeuten | `ZUORDNUNG.md` |
+| Vergleiche, Muster, Messungen, Entscheidungsvorlagen | `arbeit/`, Dateiname beginnt mit der Themennummer oder Sitzung |
+| wie eine Prüfung arbeitet | `tests/README.md` |
+| wie eine frühere Version aussah | `fassung/X.Y.Z/`, unveränderlich, mit ihren Regeln und Prüfungen |
+| wie alte Reisetagebücher umgewandelt werden | Repo ReiseLogBuch-Import, privat: Anleitung, Erkenntnisse, Prüfwerkzeug |
+
+**Umwandeln von außen:** Ein Werkzeug wie ReiseLogBuch-Import schreibt nie direkt in eine App. Es erzeugt eine Backup-Datei, die der Benutzer mit ‚Abgleichen‘ lädt. Welche Felder es gibt, liest es aus der Beschreibung der App (5.2), nicht aus deren Code.
+
 ## 22. Entscheidungen
 
 ### 22.1 Vom Nutzer getroffen
@@ -2049,6 +2105,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.9.0 | 24.12.2026 | Querprüfung aller Dateien, Absätze und Namen (Nutzer 24.12.2026, Sitzung AppDesign 0063): Gesten und Bedienwege (8.10), zwei Fenster (11.3), Prüfregeln (15.5), Tageswechsel (16.4), wo welches Wissen steht (21.3) |
 | 0.8.0 | 24.12.2026 | Frage des Nutzers (24.12.2026, Sitzung AppDesign 0063): Übersicht, wo welches Referenzdokument liegt, und Reihenfolge beim Nachsehen (13.4) |
 | 0.7.0 | 24.12.2026 | Frage des Nutzers (24.12.2026, Sitzung AppDesign 0063): Vorbilder und Quellen haben einen festen Platz im Steckbrief und im Bean-Katalog (7.3, 13.4) |
 | 0.6.0 | 24.12.2026 | Frage des Nutzers (24.12.2026, Sitzung AppDesign 0063): gleiche Aktion, gleiches Wort in allen Apps und Sprachen (9.7), was je App und was für alle gilt (9.8). Eine App kann gemeinsame Texte nicht mehr überschreiben (9.2). Konzept und Umsetzungsplan stehen im Bean-Katalog immer in der letzten Version |
