@@ -1,0 +1,38 @@
+# Zentralkern-Architektur: Entscheidungen für Version 0.4.0 (Sitzung AppDesign 0063)
+
+**Stand 24.12.2026** · Diskussion mit dem Nutzer im Chat, noch nicht im Konzept eingearbeitet (dort 0.3.0).
+
+## Entschieden (Nutzer 24.12.2026, im Chat)
+
+1. **Zwei Dokumente:** Das Konzept ist das Zielbild und beschreibt AppDesign nach der Umstellung, ohne Verweise auf alte Regeln und ohne ‚heute‘ und ‚geplant‘. Danach entsteht ein eigener Umsetzungsplan (Etappen, Beans mit Stand, 89 Regeln mit neuem Platz, Aufgaben des Nutzers).
+2. **Reiselogbuch ruht** nach 3.83.0, bis das Konzept umgesetzt ist.
+3. **Daten:** Jede App arbeitet zuerst auf dem Gerät. Der Abgleich ist ein austauschbarer Anschluss: Backup-Datei für die privaten Apps, Server für die Kommerzanwendung.
+4. **Vorhandene Beans behalten ihre Namen** (in 0.3.0).
+5. **Aussehen austauschbar:** Basis-CSS und kleine Dateien für Form und Farben (in 0.3.0).
+6. **Elf Punkte aufnehmen,** wie im Chat beschrieben:
+   1. Mehrere Apps unter derselben Adresse: gemeinsamer Speicher von 5,24 Mio. Zeichen (gemessen, Chromium und WebKit), Daten gegenseitig lesbar, `serviceworker.js` löscht beim Aktivieren alle fremden Zwischenspeicher. Vor der zweiten App lösen, eigener Backlog-Eintrag
+   2. Fehlerprotokoll auf dem Gerät, das der Nutzer schicken kann (heute fängt nichts unerwartete Fehler ab)
+   3. Rückweg nach einer fehlerhaften Version, auch für schon geänderte Daten
+   4. Neue App mit einem Befehl anlegen, Anleitung, Hilfe beim Heben einer Fassung
+   5. Daten: große Mengen und Fotos, ganz oder gar nicht speichern, Prüfungen über mehrere Felder
+   6. Navigation: nach dem Neuladen an derselben Stelle, Links auf einen Eintrag, Nachfrage bei ungesicherten Eingaben
+   7. Texte getrennt vom Code, Sprachen
+   8. Einstellungen: Rangfolge AppDesign, App, Benutzer, Gerät
+   9. Längere Vorgänge: Fortschritt, Abbrechen, Wiederholen
+   10. Kommerz und Agent, kurz: Rollen, Protokoll der Änderungen, gleichzeitiges Bearbeiten, große Tabellen, Diagramme; Agent zeigt vorher, was er tun will, alles rückgängig zu machen
+   11. Prüfen: Bildvergleich, Grenzwerte für Startzeit und Größe
+   - Bewusst weggelassen: Nachrichtensysteme, Container, reaktive Programmierung, Aspekte
+
+## Beim Einarbeiten berichtigen
+
+- Grundsätze heißen G-1 bis G-15, `G-n` ist aber für Gestaltungsregeln vergeben (Zusammenarbeit 2.4): umbenennen.
+- Namen zuerst nach der Web-Plattform, dann nach Apple (Zusammenarbeit 1). Antippflächen 44, in Kapseln und Schaltern mindestens 28 (R-3.1).
+- Aus der Zusammenarbeit als Ablaufplan aufnehmen: Apple-Abgleich, Muster und Testfall-Liste vor dem Bau; Safari nachbilden, zuerst am Gerät messen.
+
+## Vorschlag für den Umsetzungsplan (besprochen, noch nicht entschieden)
+
+Vier Etappen: ordnen, entkoppeln, beweisen (Stile, Packliste), umstellen (Reiselogbuch einmal). Neues AppDesign als Version 6 in eigenem Ordner. Usertests nur in Etappe 2 bis 4, ein Ja je Etappe (Ausnahme von Zusammenarbeit 0 Nr. 21 und 22, Wortlaut vorlegen). Jede der 89 Regeln zieht zu der Bean um, die sie erfüllt, oder wird vom Nutzer gestrichen.
+
+## Noch zu besprechen
+
+Neue App (beschreiben oder programmieren) · Kommerzanwendung (Oberfläche, Server) · Agent (Befugnisse) · Sprachen
