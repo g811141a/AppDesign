@@ -35,6 +35,7 @@
 - **Nucleus/E-17 Stil: ja** (‚Ja‘ auf ‚Soll der Stil je Gerät gelten?‘). Die Wahl gilt je Gerät und je App und wandert nicht mit dem Abgleich; Vorschau, HTML und PDF bleiben im neutralen, hellen Aussehen; ein Stil ändert nur das Aussehen.
 - **Nucleus/E-27 Fehlerprotokoll: ja** (‚Ja, mit Fehlerprotokoll ohne meine Inhalte‘). Nur Zeitpunkt, Version, Bean, Art und Stelle im Code, nie Eingaben oder Meldungstexte; verlässt das Gerät nur durch Teilen; Hinweis nach drei gleichen Fehlern an einem Tag; 50 Einträge.
 - **Nucleus/E-26 Adresse: ja** (‚Ja, private Apps gemeinsam, Kommerzanwendung mit eigener Adresse‘). Der Desktop-Agent bekommt ebenfalls eine eigene, dem Nutzer im selben Zug genannt.
+- **Typprüfung beim Bauen: als Versuch** (‚Ja, zuerst als Versuch an der Bean decimal‘). Normales JavaScript, Typen im Steckbrief, Werkzeug nur beim Bauen; Umstieg auf TypeScript nicht vorgesehen. In Konzept 0.11.0 und Umsetzungsplan 0.4.2.
 - **Eingearbeitet** in Konzept 0.10.0 und Umsetzungsplan 0.4.1; dabei die doppelte Aussage zu zwei offenen Fenstern entfernt.
 
 ## Beim Einarbeiten berichtigt

@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 0.4.1** · Stand 24.12.2026 · Entwurf zur Freigabe
+**Version 0.4.2** · Stand 24.12.2026 · Entwurf zur Freigabe
 
 ## 0. Wozu dieser Plan
 
@@ -128,7 +128,7 @@ flowchart TB
 
 | Schritt | Was geschieht | Fertig, wenn |
 |---|---|---|
-| 2.1 Probe `decimal` | die erste Bean ganz nach dem Zielbild, mit Griff und Texten; Versuch als Web Component | Ablauf aus Kapitel 3 hat sich bewährt, Entscheidung zu Web Components liegt vor |
+| 2.1 Probe `decimal` | die erste Bean ganz nach dem Zielbild, mit Griff und Texten; Versuch als Web Component; Versuch mit Typprüfung beim Bauen | Ablauf aus Kapitel 3 hat sich bewährt, Entscheidungen zu Web Components und Typprüfung liegen vor, mit gemessenem Aufwand und Nutzen |
 | 2.2 Ring auflösen | neun Beans, vier Ursachen (Kapitel 5) | kein Ring mehr, Gesten verhalten sich wie vorher |
 | 2.3 Anschlüsse | Gerätezugriffe nach `ports/`, Speicher in der Datenbank des Browsers, Abgleich mit den 24 Fällen | keine Bean spricht direkt mit dem Gerät |
 | 2.4 Ablauf | Container, Beschreibung, Einstellungen, Navigation, Vorgänge, Fehlerprotokoll | die Vorlage läuft ohne eigene Verdrahtung |
@@ -257,6 +257,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.4.2 | 24.12.2026 | Schritt 2.1: Versuch mit Typprüfung an `decimal` (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.1 | 24.12.2026 | Fünf Festlegungen des Konzepts entschieden (8), Fundliste in 2 berichtigt: Zwei offene Fenster standen schon im Konzept |
 | 0.4.0 | 24.12.2026 | Vollständige Querprüfung von jeder Datei, jedem Absatz und jedem Namen im Code aus (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat); Kapitel 2 neu, Kapitel 10 dazu, Schritte 1.3, 2.6 und 4.2 ergänzt |
 | 0.3.1 | 24.12.2026 | Quellen genauer gesammelt (184 statt 186, abgeschnittene Adressen berichtigt), Links geprüft |
