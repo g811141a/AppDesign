@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.11.1** · Stand 24.12.2026 · Entwurf zur Freigabe
+**Version 0.12.0** · Stand 24.12.2026 · Entwurf zur Freigabe
 
 ## 0. Über dieses Dokument
 
@@ -1982,6 +1982,26 @@ Alles liegt in den Repos bei GitHub. Was nur in einem Chat steht, gilt als verlo
 
 **Umwandeln von außen:** Ein Werkzeug wie ReiseLogBuch-Import schreibt nie direkt in eine App. Es erzeugt eine Backup-Datei, die der Benutzer mit ‚Abgleichen‘ lädt. Welche Felder es gibt, liest es aus der Beschreibung der App (5.2), nicht aus deren Code.
 
+### 21.4 Mehrere Chats gleichzeitig
+
+Weil jede Bean ihren eigenen Ordner hat, können mehrere Chats nebeneinander arbeiten, wie Teams an getrennten Java-Modulen:
+
+```mermaid
+flowchart LR
+  H["Hauptchat:<br/>Grundlage, Ablauf, Anschlüsse,<br/>Konzept, Plan"] -- "Auftrag" --> A["Chat A:<br/>eine Bean"]
+  H -- "Auftrag" --> B["Chat B:<br/>andere Bean"]
+  A -- "fertig" --> Z["Hauptchat führt zusammen,<br/>eine Bean nach der anderen,<br/>und prüft"]
+  B -- "fertig" --> Z
+  Z --> V(["Veröffentlichen<br/>mit Ja des Nutzers"])
+```
+
+1. **Ein Chat, eine Bean.** Er ändert nur ihren Ordner, also Code, Texte, Prüfungen und Katalogseite. Beans, die einander brauchen, bekommt derselbe Chat.
+2. **Gemeinsames nur im Hauptchat:** Grundlage, Ablauf, Anschlüsse, gemeinsame Texte, Konzept und Plan. Braucht ein anderer Chat dort etwas, meldet er es und ändert es nicht selbst.
+3. **Einer führt zusammen.** Der Hauptchat übernimmt fertige Beans einzeln und prüft sie nach 15.2. Nur er veröffentlicht.
+4. **Nichts bleibt liegen.** Ein Chat ist erst fertig, wenn auch seine Dokumente übernommen sind und auf seinem Zweig nichts steht, was woanders fehlt.
+
+Jeder weitere Chat muss sich erst einlesen und kostet dadurch mehr. Er wird deshalb nur eingesetzt, wenn es sich lohnt, und nur mit Zustimmung des Nutzers.
+
 ## 22. Entscheidungen
 
 ### 22.1 Vom Nutzer getroffen
@@ -2010,6 +2030,7 @@ Alle am 24.12.2026 in der Sitzung AppDesign 0063, wenn nicht anders angegeben.
 | **Nucleus/E-17** | Der Stil gilt je Gerät und je App; Vorschau, HTML und PDF bleiben im neutralen Aussehen (8.4) | ein Abgleich ändert nie überraschend das Aussehen |
 | **Nucleus/E-27** | Fehlerprotokoll ohne Inhalte, es verlässt das Gerät nur durch Teilen (16.2) | Fehler finden, ohne Persönliches preiszugeben |
 | **Nucleus/E-26** | Private Apps teilen sich eine Adresse, die Kommerzanwendung bekommt eine eigene (16.1) | einfach für eigene Apps, getrennt bei fremden Daten |
+| **Nucleus/E-30** | Arbeiten mehrere Chats gleichzeitig, ändert jeder nur eine Bean; Gemeinsames ändert und veröffentlicht nur der Hauptchat (21.4) | niemand macht dem anderen etwas kaputt |
 | **Nucleus/E-25** | Ist am Gerät keine der angebotenen Sprachen eingestellt, gilt Deutsch | Vorgabe des Nutzers |
 
 ### 22.2 Mit der Freigabe von 1.0.0 beschlossen
@@ -2105,6 +2126,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.12.0 | 24.12.2026 | Mehrere Chats gleichzeitig: ein Chat je Bean (21.4; Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.11.1 | 24.12.2026 | PDF: Tipp oben rechts auf ‚↑ Inhalt · Nucleus-Modell‘ springt zum Inhaltsverzeichnis (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.11.0 | 24.12.2026 | Typprüfung beim Bauen als Versuch mit `decimal` (15.5, 22.3; Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.10.0 | 24.12.2026 | Fünf Festlegungen vom Nutzer entschieden (24.12.2026, Sitzung AppDesign 0063, im Chat): Prüfen, Speicher, Stil, Fehlerprotokoll, Adresse (22.1). Der Agent bekommt eine eigene Adresse (16.1). Doppelte Aussage zu zwei Fenstern entfernt |

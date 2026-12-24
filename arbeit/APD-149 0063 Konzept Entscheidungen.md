@@ -36,6 +36,7 @@
 - **Nucleus/E-27 Fehlerprotokoll: ja** (‚Ja, mit Fehlerprotokoll ohne meine Inhalte‘). Nur Zeitpunkt, Version, Bean, Art und Stelle im Code, nie Eingaben oder Meldungstexte; verlässt das Gerät nur durch Teilen; Hinweis nach drei gleichen Fehlern an einem Tag; 50 Einträge.
 - **Nucleus/E-26 Adresse: ja** (‚Ja, private Apps gemeinsam, Kommerzanwendung mit eigener Adresse‘). Der Desktop-Agent bekommt ebenfalls eine eigene, dem Nutzer im selben Zug genannt.
 - **Typprüfung beim Bauen: als Versuch** (‚Ja, zuerst als Versuch an der Bean decimal‘). Normales JavaScript, Typen im Steckbrief, Werkzeug nur beim Bauen; Umstieg auf TypeScript nicht vorgesehen. In Konzept 0.11.0 und Umsetzungsplan 0.4.2.
+- **Nucleus/E-30 Mehrere Chats: ein Chat je Bean** (‚Ja, ein Chat je Bean ins Konzept‘). In Konzept 0.12.0 (21.4) und Umsetzungsplan 0.4.4. Nächste freie Nummer: Nucleus/E-31.
 - **Eingearbeitet** in Konzept 0.10.0 und Umsetzungsplan 0.4.1; dabei die doppelte Aussage zu zwei offenen Fenstern entfernt.
 
 ## Beim Einarbeiten berichtigt

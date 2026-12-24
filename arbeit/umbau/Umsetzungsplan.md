@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 0.4.3** · Stand 24.12.2026 · Entwurf zur Freigabe
+**Version 0.4.4** · Stand 24.12.2026 · Entwurf zur Freigabe
 
 ## 0. Wozu dieser Plan
 
@@ -135,6 +135,8 @@ flowchart TB
 | 2.5 Übrige Beans | Teile ohne Bean (Kapitel 6) und die restlichen Beans umbauen | jede Bean lädt allein mit dem, was ihr Steckbrief nennt |
 | 2.6 **Usertest im Bean-Katalog** | Wischen, langes Drücken, Ziehen, Tastatur, Drehen auf iPhone und iPad, falls vorhanden auch mit angeschlossener Tastatur | du meldest ok |
 
+Ab Schritt 2.5 können mehrere Chats gleichzeitig arbeiten, je einer an einer Bean (Zentralkern-Architektur 21.4). Ob und wie viele, frage ich dich vorher.
+
 ### Etappe 3: Beweisen
 
 | Schritt | Was geschieht | Fertig, wenn |
@@ -257,6 +259,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.4.4 | 24.12.2026 | Ab Schritt 2.5 ein Chat je Bean möglich (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.3 | 24.12.2026 | PDF: Tipp oben rechts springt zum Inhaltsverzeichnis (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.2 | 24.12.2026 | Schritt 2.1: Versuch mit Typprüfung an `decimal` (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.1 | 24.12.2026 | Fünf Festlegungen des Konzepts entschieden (8), Fundliste in 2 berichtigt: Zwei offene Fenster standen schon im Konzept |
