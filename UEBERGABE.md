@@ -25,7 +25,7 @@ Sitzungen: 0063 = session_01HyGMKQENJHeSLzTQDFLeSR (arbeitet), 0062 = session_01
 - Laut 0063: alle zwölf Regeltexte zu APD-186, RLB-134, APD-189, APD-139 frei. Veröffentlichen von 5.21.0 bis 5.24.0 ist nicht freigegeben.
 - 23.12. in 0067 im Fenster: 5.19.2 / 3.76.2 veröffentlichen **Ja**; Designrichtlinie 13 ‚Loslassen nicht gemeldet‘ **Ja, mit 5.20.0**.
 - 24.12. in 0068 im Fenster: 5.19.3 / 3.76.3 veröffentlichen **Ja**; P-156 **alles ok**; 5.20.0, 3.77.0 und Import 1.5.0 veröffentlichen, wenn alles grün ist, **Ja** (erledigt).
-- 24.12. in 0074 im Fenster: P-149 **alles ok**.
+- 24.12. in 0074 im Fenster: P-149 **alles ok**; Wackler `ablauf-wischen` ins Backlog **Nein**.
 - 5.21.0 bis 5.26.0 sind **nicht** zum Veröffentlichen freigegeben.
 - Testfälle immer als Datei mitschicken.
 
@@ -38,9 +38,9 @@ Sitzungen: 0063 = session_01HyGMKQENJHeSLzTQDFLeSR (arbeitet), 0062 = session_01
 ## 4. Auftrag
 
 1. **Erledigt in 0074 (P-149 alles ok). P-149 stellen:** `arbeit/0068 Bericht 5.20.0.md` mit `SendUserFile` (`render`) zeigen, denselben Inhalt mit allen Testfällen /0 bis /9 im Chat, dann das Fenster zur Rückmeldung (ohne Empfehlung, mit ‚(Kontext N)‘).
-2. **Wackler `ablauf-wischen` (iPad, WebKit):** im Lauf von 0067 für 5.20.0 unter Last einmal rot, allein grün (‚Reiselogbuch löschen‘ nach 178 ms statt etwa 250 ms voll groß), in 0068 nicht aufgetreten. Er steht in keinem offenen Backlog-Punkt. Nach der Rückmeldung zu P-149 fragen: ins Backlog, Vorschlag Priorität 3 (0 Nr. 2 und 24). Freie APD-Nummer vorher bei 0063 erfragen, dort sind weitere vergeben.
+2. **Wackler `ablauf-wischen` (iPad, WebKit): entschieden.** Nutzer 24.12.2026 im Fenster (0074): **nicht** ins Backlog. Nicht erneut fragen, solange er nicht wieder auftritt.
 3. P-149 ok: im Backlog des Reiselogbuchs nach ‚Erledigt‘ (mit der nächsten Version). Nicht ok: 0 Nr. 1, zuerst App- und AppDesign-Version auf dem Gerät erfragen.
-4. **5.21.0 / 3.78.0:** 0063 hat die Commits auf `main` gemeldet bekommen und zieht 5.20.0 nach. Vor dem vollen Lauf die geänderte Prüfung `ablauf-abspielen` (APD-169/T-7) selbst ansehen, dem Nutzer zugesagt. Das Ja zum Veröffentlichen in der eigenen Sitzung einholen, die `los` startet. Danach der Reihe nach weiter.
+4. **5.21.0 / 3.78.0:** 0063 hat die Commits auf `main` gemeldet bekommen und zieht 5.20.0 nach. Vor dem vollen Lauf die geänderte Prüfung `ablauf-abspielen` (APD-169/T-7) selbst ansehen, dem Nutzer zugesagt. **In 0074 gelesen (ca75ee2), nachvollziehbar;** P-150 hat dafür keinen Testfall am iPhone quer, 0063 hat den Vorschlag P-150/7 bekommen. Das Ja zum Veröffentlichen in der eigenen Sitzung einholen, die `los` startet. Danach der Reihe nach weiter.
 5. **Offene Entscheidungen der Nacht-Sitzungen 0069 bis 0073** legt 0063 vor (Ergebnisse in `arbeit/` auf `bau-0063-field`): nicht doppelt fragen.
 6. Symbol ‚Test ⓧ‘ beim Nutzer erst nach einem Backup löschen lassen. Der Auslöser des Zustands aus P-155 bleibt unbekannt.
 7. Am Ende 0060 als Elternsitzung von 0061 informieren.
