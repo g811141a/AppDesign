@@ -5399,6 +5399,8 @@ let tap = null, neuFokus = false, touchedAt = -1e9, scrolled = null, fieldHold =
 // Berührung, die das Feld fokussiert hat, wird unterdrückt
 addEventListener('touchstart', e => { touchedAt = performance.now(); scrolled = null; fieldHold = null; tap = { y: e.touches?.[0]?.clientY, t: touchedAt }; }, { capture: true, passive: true });
 addEventListener('pointerdown', e => { scrolled = null; fieldHold = null; if (e.pointerType !== 'touch') tap = { y: e.clientY, t: performance.now() }; }, { capture: true, passive: true });
+// seit 5.24.0 (R-4.7): auch jede Taste – ⌘. gleich nach dem Rollen zum Feld löst das x aus, dieser Klick gehört zu keiner Berührung
+addEventListener('keydown', () => { scrolled = null; }, true);
 addEventListener('touchend', e => {
   if (!kbOffen() || e.changedTouches?.length !== 1 || !tap || performance.now() - tap.t > 800) return;
   const f = e.target.closest?.(FELD), t = e.changedTouches[0];

@@ -21,6 +21,7 @@
 // Einstellung ‚Textgröße‘ des Geräts; Ort mit Zusatz ‚· Text 53‘); PRUEF_GEGENPROBE=text:<fall> schleust einen Fehler der Textgröße ein.
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { safariKlick } from './safari.mjs';
+import { tippdauer } from './tippen.mjs';
 
 // Gemeinsame Ansichten (APD-5/C-2): iPad quer und hoch, iPhone hoch und quer – je hell oder dunkel über die Option theme.
 export const ANSICHTEN = {
@@ -436,7 +437,7 @@ export function pruefung(name, pw, { hig = null, out = null } = {}) {
     async browser(opts = {}) {
       const typ = pw[browserName];
       if (!typ) throw new Error(`Unbekannter Browser ‚${browserName}‘ (PRUEF_BROWSER: chromium oder webkit)`);
-      try { return await typ.launch(opts); }
+      try { return await tippdauer(await typ.launch(opts)); }
       catch (e) {
         if (/Executable doesn't exist|install/i.test(e.message)) {
           console.error(`✗ ${browserName} fehlt – im Ordner tests der App: npx playwright install ${browserName}` +
