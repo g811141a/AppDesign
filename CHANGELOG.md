@@ -3,7 +3,7 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
-## 5.20.0 – 23.12.2026
+## 5.20.0 – 24.12.2026
 
 AppDesign 5.20.0 · Designrichtlinie allgemein 5.20.0 · Zusammenarbeit allgemein 3.31.0 · Reiselogbuch 3.77.0 (Fassung 5.20.0)
 
