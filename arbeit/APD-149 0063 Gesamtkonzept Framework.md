@@ -38,12 +38,60 @@ Sie meldet sich selbst an. Legt die App eine eigene an, tritt die Vorgabe zurüc
 
 Mehraufwand heute: gering, denn die Regeln 1, 2 und 5 braucht es ohnehin für schnelle Prüfungen.
 
-## 6. Weg
+## 6. So kommt es ins heutige AppDesign
 
-1. Vorbereitete Versionen bis 3.83.0 veröffentlichen.
-2. Schichten und Andockregel an wenigen Beans erproben, zuerst am Dezimalfeld, dabei Web Components testen.
-3. **Reise-Packliste** als zweite App bauen. Was klemmt, wird im Framework verbessert.
-4. Prüfungen vom Reiselogbuch nach AppDesign umziehen, dann getrennt veröffentlichen.
-5. Reiselogbuch schrittweise umstellen.
+**Heute** stecken alle 34 Beans, der gemeinsame Kern und die Gerätezugriffe in einer Datei `v5/ui.js` (6611 Zeilen), das Aussehen in `v5/design.css`. Gerätezugriffe (Speicher, Teilen, Netz, Drucken …) verteilen sich auf acht Abschnitte.
+
+**Künftig** hat jeder Teil seinen Platz:
+
+```
+v5/
+  base/                 Grundlage: Symbole, HTML-Hilfen
+  flow/                 Schicht 2, der Ablauf
+  ports/                Schicht 4, Anschlüsse: storage, share, files, network, print
+  beans/
+    decimal/            Schicht 3, je Bean ein Ordner
+      bean.json         Steckbrief: Zweck, braucht, Einstellungen, Ereignisse
+      bean.js           Code
+      bean.css          eigenes Aussehen
+      test.mjs          eigene Prüfungen und Prüf-Griff
+      catalog.js        Seite im Bean-Katalog
+  ui.js  design.css  schnittstelle.json      ← setzt das Werkzeug aus den Teilen zusammen
+```
+
+Schicht 1 liegt nicht in AppDesign, sondern in jeder App: `app.js` (Beschreibung) und `rules.js` (Fachregeln).
+
+**Für die Apps ändert sich beim Einbinden nichts:** Sie laden weiter ein `ui.js` und ein `design.css` aus ihrer festen Fassung und nutzen `AD.<Name>`. Eine neue Bean anzudocken heißt: Ordner anlegen, das Werkzeug nimmt sie auf.
+
+**Wohin die heutigen Teile gehen:**
+
+| Heute | Künftig |
+|---|---|
+| 34 AD-Beans | `beans/`, je ein Ordner |
+| Symbole, Hilfen | `base/` |
+| `application`, Verdrahtung aus Vorlage und Reiselogbuch | `flow/` |
+| `storage`, Teilen und Dateien in `backup`, Drucken in `quicklook`, Netz in `pathmonitor`, Zwischenablage in `field` | der Gerätezugriff nach `ports/`, die Bean bleibt |
+| Menüs, Dialoge, Fensterlage, Tastatur, iPhone-Teil | in `presentation` oder als eigene Beans |
+| `createSync` (Abgleich) | Rechnen ohne Browser nach `flow/`, der Bericht wird eine Bean |
+
+## 7. Umbau in Schritten
+
+| Schritt | Was in AppDesign geschieht | Wirkung auf Apps |
+|---|---|---|
+| **1. Aufteilen** | `ui.js` und `design.css` in Ordner zerlegen, das Werkzeug setzt sie wieder zusammen. Das Ergebnis muss gleich sein wie vorher | keine |
+| **2. Steckbriefe** | jede Bean nennt, was sie braucht. Eine Prüfung vergleicht das mit dem Code und verbietet neue Ringe | keine |
+| **3. Probe am Dezimalfeld** | nach der neuen Andockregel gebaut, mit eigenem Aussehen, Prüf-Griff und Versuch als Web Component | keine sichtbare |
+| **4. Anschlüsse** | Gerätezugriffe an einer Stelle sammeln | keine sichtbare |
+| **5. Ablauf** | `application` um die App-Beschreibung erweitern, zuerst die Vorlage umstellen | alter Weg geht weiter |
+| **6. Packliste** | zweite App auf der neuen Grundlage | neue App |
+| **7. Prüfauswahl** | das Werkzeug wählt die Prüfungen nach den Steckbriefen, AppDesign erscheint für sich | Prüfläufe kürzer |
+| **8. Rest** | übrige Beans, Ringe auflösen, Reiselogbuch umstellen | schrittweise |
+
+**Beginn:** erst wenn 3.83.0 veröffentlicht ist. Solange die vorbereiteten Versionen noch zusammengeführt werden, würde das Zerlegen von `ui.js` jede Übernahme zum Konflikt machen.
+**Version:** Alles bleibt in 5.x, weil der alte Weg weiter funktioniert. 6.0.0 kommt erst, wenn alte Wege wegfallen.
+**Prüfaufwand:** Schritt 1 und 2 ändern das ausgelieferte Ergebnis nicht. Dafür sollte die Stufe ‚Werkzeug‘ reichen, das Skript muss es bestätigen.
+**Regeln:** Designrichtlinie 14 und 15, R-1.13, R-1.14 und Zusammenarbeit 0 Nr. 2 müssen angepasst werden. Der Wortlaut kommt vorher zur Freigabe.
+
+## 8. Danach
 
 Später und getrennt: Kommerzanwendung (Server mit Spring Boot, Oberfläche AppDesign), Desktop-Agent (Mac-Hülle mit Dateizugriff). Ihre Beans und Anschlüsse entstehen erst, wenn sie gebaut werden.
