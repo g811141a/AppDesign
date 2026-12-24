@@ -1,14 +1,15 @@
 # Übergabe an die nächste Sitzung
 
-**Stand 23.12.2026** · geschrieben in ‚AppDesign 0067‘ für die nächste Sitzung (0068). Gilt nur auf dem Zweig `vorarbeit-prio1`, auf `main` steht eine andere.
+**Stand 24.12.2026, 12:40 UTC** · geschrieben in ‚AppDesign 0067‘, ergänzt in 0068. Gilt nur auf dem Zweig `vorarbeit-prio1`, auf `main` steht eine andere.
 
 ## 1. Lagebild
 
-`main`: AppDesign 5.19.2 (fea192d), Reiselogbuch 3.76.2 (b2385e6), freigegeben vom Nutzer in 0067 im Fenster.
+`main`: AppDesign 5.19.3 (5ef4ea7), Reiselogbuch 3.76.3 (5c1233b), freigegeben vom Nutzer am 24.12.2026 in 0063 im Chat und in 0068 im Fenster.
 
 | Version | Zweige | Stand | Usertest |
 |---|---|---|---|
 | 5.19.2 / 3.76.2 | `main` | **veröffentlicht 23.12.2026**, voll grün (218 von 218); Bericht `arbeit/0067 Bericht 5.19.2.md` | P-155 ok (Nutzer 23.12.2026, 0067) |
+| 5.19.3 / 3.76.3 | `main` | **veröffentlicht 24.12.2026**, voll grün (222 von 222, kein Wackler); Bericht `arbeit/0068 Bericht 5.19.3.md` | P-156, Rückmeldung offen |
 | 5.20.0 / 3.77.0 | `vorbereitung-5.20.0`, `vorbereitung-3.77.0`, Import `vorbereitung-bus` 25d1a23 (1.5.0) | enthält 5.19.2, Zusammenarbeit 3.31.0 und Designrichtlinie 13 ‚Loslassen nicht gemeldet‘; Backlog P-147, P-148, APD-194 nachgezogen; voller Lauf in 0067 gestartet | P-149 |
 | 5.21.0 / 3.78.0 | `bau-0063-nacht` ef60612 / d2a75e9 | enthält 5.19.2 (laut 0063), voller Lauf offen | P-150 |
 | 5.22.0 / 3.79.0 und 5.23.0 / 3.80.0 | 3f76370 / bccf517 und 0edf375 / 6d16592 (in `bau-0063-field`) | enthalten 5.19.2 (laut 0063), voller Lauf offen; laut 0063 nur zusammen veröffentlichen | P-151, P-152 |
@@ -34,12 +35,11 @@ Sitzungen: 0062 = session_01HyGMKQpwQuL3LdXsgfJQAD, 0063 = session_01HyGMKQENJHe
 
 ## 4. Auftrag
 
-**Stand 24.12.2026, 02:20 UTC:** 5.20.0 / 3.77.0 voll grün (218 von 218, 1 Wackler `ablauf-wischen` iPad WebKit), **nicht veröffentlicht**. **Nutzer 24.12.2026 in 0067 im Fenster: ‚Zuerst die Korrektur‘** (5.19.3 / 3.76.3, Usertest P-156, bei 0063 lokal vorbereitet). Das ist nur die Reihenfolge: Umfang, Bau und Veröffentlichen der Korrektur brauchen noch sein eigenes Ja, die Frage stellt 0063. Seine Freigabe für 5.20.0 vom 22.12. gilt damit erst nach der Korrektur und der Rückmeldung zu P-156. Bericht: `arbeit/0067 Bericht 5.20.0.md`.
-**Fehler in 5.19.2 und 5.20.0:** Ab AX1 leert das ⓧ der Suchen mit dem Finger nicht, `pointerup` setzt `doneAt` und der eigene Klick gilt als erledigt. Behebung laut 0063: c45faa2 auf `bau-0069-fehlersuche`. B-24 prüft nur das lange Drücken, kurzes Tippen ab AX1 fehlt.
+**Stand 24.12.2026, 12:40 UTC:** Die Korrektur 5.19.3 / 3.76.3 ist veröffentlicht. Die Rückmeldung zu P-156 fragt 0068 im Fenster. Die Freigabe für 5.20.0 vom 22.12. gilt erst nach dieser Rückmeldung.
 
-1. **Reihenfolge:** Korrektur 5.19.3 / 3.76.3 mit 0063 abstimmen (nicht doppelt bauen, nicht doppelt fragen). Danach `origin/main` in `vorbereitung-5.20.0`, `vorbereitung-3.77.0` übernehmen, ESLint `no-undef` über `v5/ui.js`, betroffene Prüfungen, neuer voller Lauf (`--jobs 4`, zuletzt 113 min), dann 5.20.0 / 3.77.0 und Import 1.5.0 (`vorbereitung-bus`) veröffentlichen. Die grünen Ergebnisse aus 0067 gelten dann nicht mehr.
+1. **Nach P-156 ok:** `origin/main` in `vorbereitung-5.20.0` und `vorbereitung-3.77.0` übernehmen (`GROSS_SEL` aus 5.19.3 heißt dort `BAR_ITEMS`), ESLint `no-undef` über `v5/ui.js`, betroffene Prüfungen, `fassung`, neuer voller Lauf, dann 5.20.0 / 3.77.0 und Import 1.5.0 (`vorbereitung-bus`) veröffentlichen. Die grünen Ergebnisse aus 0067 gelten nicht mehr. Bericht aus 0067: `arbeit/0067 Bericht 5.20.0.md`. **P-156 nicht ok:** zuerst beheben.
 2. **P-155 ist ok**, der Auslöser des Zustands bleibt unbekannt (nach längerer Benutzung weiter darauf achten). Symbol ‚Test ⓧ‘ beim Nutzer erst nach einem Backup löschen lassen.
-3. Danach der Reihe nach weiter; 5.21.0 bis 5.24.0 sind nicht freigegeben. Vor 5.21.0 die geänderte Prüfung `ablauf-abspielen` (APD-169/T-7) selbst ansehen, dem Nutzer zugesagt.
+3. Danach der Reihe nach weiter; 5.21.0 bis 5.25.0 sind nicht zum Veröffentlichen freigegeben, 0063 zieht dort 5.19.3 nach. 5.25.0 / 3.82.0 (P-157) hat 0063 mit dem Ja des Nutzers nur gebaut. Vor 5.21.0 die geänderte Prüfung `ablauf-abspielen` (APD-169/T-7) selbst ansehen, dem Nutzer zugesagt.
 4. Laut 0063 vom 23.12.2026 laufen fünf eigene Sitzungen, alle ab `bau-0063-field`, ohne Veröffentlichen: 0069 Fehlersuche in 5.24.0, 0070 Prüfungen tippen so lange wie ein echter Finger (Fund 0062), 0071 APD-195, 0072 RLB-6, 0073 APD-80 (nur Muster). Auftrag: `bau-0063-field`, `arbeit/0063 Auftrag Nacht 24.12.2026.md`. 0063 lässt nachts volle Läufe für 5.24.0, 5.21.0 und 5.23.0 laufen.
 5. Am Ende 0060 als Elternsitzung von 0061 informieren: session_01HyGMKQxz78LqxdLxZYSHDw.
 6. APD-194 steht im Backlog von 5.20.0 mit Priorität 2, das ist nur ein Vorschlag von Claude.
@@ -60,7 +60,8 @@ Sitzungen: 0062 = session_01HyGMKQpwQuL3LdXsgfJQAD, 0063 = session_01HyGMKQENJHe
 - Spätere Stände zusammenführen: `arbeit/0067 merge.py` gleicht vor dem Dreiwege-Vergleich Pfade und Versionswerte an, von 72 Konflikten im Reiselogbuch blieben 8.
 - `bean-katalog` ist in 5.19.2 nach Beans geteilt (`felder`), ab 5.20.0 nach Gerät (`iPad`, `iPhone`). Beim Zusammenführen gilt die Teilung nach Gerät.
 - Namen beim Zusammenführen: 5.19.2 brachte `GROSS_SEL` nach 5.20.0, dort heißt die Liste `BAR_ITEMS`. `node --check` und die Regelprüfungen finden so etwas nicht, ESLint mit `no-undef` über `v5/ui.js` in Sekunden (nur `onDialogOpen` ist dort erlaubt). Vor jedem vollen Lauf nach einem Zusammenführen machen.
-- **Datenverlust, gemeldet von 0069/0072 über 0063 (nicht nachgeprüft, schon in 3.76.2):** 1. Gerät A trägt ein, Gerät B löscht dieselbe Reise: nach dem Abgleich fehlt die Eingabe von A auch nach dem Wiederherstellen (`createSync.merge`). 2. Unlesbarer Bestand: Die App startet leer und überschreibt ihn beim nächsten Speichern. Ob es eine eigene Korrekturversion gibt, entscheidet der Nutzer.
+- **`los` in 0068 blockiert:** Der automatische Modus ließ das Veröffentlichen nicht zu, solange das Ja nur in einem anderen Chat stand. Die Veröffentlichen-Frage darum immer in der Sitzung stellen, die `los` startet.
+- **Datenverlust, behoben in 5.19.3 / 3.76.3:** 1. Gerät A trägt ein, Gerät B löscht dieselbe Reise: nach dem Abgleich fehlt die Eingabe von A auch nach dem Wiederherstellen (`createSync.merge`). 2. Unlesbarer Bestand: Die App startet leer und überschreibt ihn beim nächsten Speichern.
 
 ## 6. Starttext
 
