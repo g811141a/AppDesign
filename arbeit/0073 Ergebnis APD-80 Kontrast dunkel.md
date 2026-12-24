@@ -2,7 +2,7 @@
 
 **Stand 24.12.2026** · Zweig `bau-0073-apd80` · nur Muster und Vorlage, in `v5/` ist nichts geändert, nichts veröffentlicht. Gemessen am Stand 5.24.0 / 3.81.0.
 
-> **Entscheidung des Nutzers (24.12.2026, im Chat bei 0073): ‚Die empfohlene variante d bitte‘.** Damit ist Punkt 1 in Abschnitt 8 entschieden. Offen bleiben Blau, allgemeine Regel und Wortlaut. Das ist kein Ja zum Bauen: Die Bau-Frage folgt eigens.
+> **Entscheidung des Nutzers (24.12.2026, im Chat bei 0073): ‚Die empfohlene variante d bitte‘.** Auf die Frage ‚Soll es das hellere Blau (D2) werden?‘: **‚Ja‘**. Damit sind Punkt 1 und 2 in Abschnitt 8 entschieden: **D2**. Offen bleiben allgemeine Regel und Wortlaut. Das ist kein Ja zum Bauen: Die Bau-Frage folgt eigens.
 
 **Für dich zum Ansehen** (Probeseite öffnen, sie startet mit D):
 1. Oben zwischen ‚Heute‘ und ‚D‘ wechseln: Heben sich die Kacheln genug ab, auch im Dunkeln?
@@ -97,10 +97,10 @@ Auffällig: Fenster und Kachel haben dieselbe Farbe (1,00 : 1), heute und in jed
 2. **Markierte Kacheln, besteht schon heute:** Blaue Links haben auf Gelb 3,11 : 1 und auf Blau 3,49 : 1. D ändert daran nichts, D2 behebt es (4,62 und 5,19).
 3. Sonst in keiner der 25 Ansichten ein Fund durch D.
 
-## 8. Zu entscheiden (noch 3)
+## 8. Zu entscheiden (noch 2)
 
 1. ~~Welche Variante?~~ **Entschieden: D** (Nutzer, 24.12.2026).
-2. **Blau: D oder D2?** Empfehlung jetzt **D2**, die frühere Empfehlung (Blau lassen) ist überholt. D2 ist D mit `#54aaff` für blauen Text und blaue Icons. Gefüllte blaue Flächen behalten Apples `#0a84ff`.
+2. ~~Blau: D oder D2?~~ **Entschieden: D2** (Nutzer, 24.12.2026). D2 ist D mit `#54aaff` für blauen Text und blaue Icons. Gefüllte blaue Flächen behalten Apples `#0a84ff`.
 
    | Blau auf … | Heute | D | **D2** |
    |---|---|---|---|
@@ -112,9 +112,9 @@ Auffällig: Fenster und Kachel haben dieselbe Farbe (1,00 : 1), heute und in jed
    - **Grund:** R-10.2 verlangt 4,5 : 1. D verschlechtert die Links, D2 erfüllt die Regel auf all diesen Flächen, und die Ausnahme für blauen Text entfällt dunkel ganz. Auf Schaltflächen (`--btn`) wären es 3,97 : 1.
    - **Preis:** zwei Blautöne nebeneinander, und `#54aaff` ist kein Apple-Wert (Apple: `#0a84ff` bisher, `#5cb8ff` bei erhöhtem Kontrast). Apples `#409cff` reicht auf der Kachel (5,47), im Menü und auf Gelb aber nicht (4,26 und 4,00).
 3. **Als allgemeine Regel für alle Apps?** Empfehlung **ja**, die Farben stehen ohnehin nur in AppDesign.
-4. **Wortlaut in 9 freigeben?** Erst nach 2 und 3.
+4. **Wortlaut in 9 freigeben?** Empfehlung **ja**.
 
-## 9. Wortlaut (Entwurf für D, nicht eingesetzt)
+## 9. Wortlaut (Entwurf für D2, nicht eingesetzt)
 
 **Designrichtlinie 2, Einleitung – alt:** ‚Helligkeitsstufen wie bei Apple: Hintergrund → Kasten/Fenster → Schaltfläche (im Dunkelmodus Schwarz → Dunkelgrau → heller).‘
 **neu:** ‚Helligkeitsstufen wie bei Apple: Hintergrund → Kasten/Fenster → Schaltfläche (im Dunkelmodus Schwarz → Dunkelgrau → heller). Dunkel ist ein Schatten auf Schwarz nicht zu sehen; darum setzen dort eine hellere Kante (`--shadow-line`) und Apples Graustufen für erhöhten Kontrast Kacheln, Menüs und Fenster ab.‘
@@ -124,6 +124,8 @@ Auffällig: Fenster und Kachel haben dieselbe Farbe (1,00 : 1), heute und in jed
 | Variable | alt | neu |
 |---|---|---|
 | `--card` | `#1c1c1e` | `#242426` |
+| `--accent` (blauer Text, blaue Icons) | `#0a84ff` | `#54aaff` |
+| `--accent-fill` (blaue Flächen) | = `--accent` | `#0a84ff` |
 | `--dlg-bg` / `--dlg-card` / `--dlg-field` | `#1c1c1e` / `#2c2c2e` / `#1c1c1e` | `#242426` / `#363638` / `#242426` |
 | Menüs, Sprechblase, Erklärung (neu: `--menu-bg`, hell `#ffffff`) | `#2c2c2e`, fest an 4 Stellen | `#363638` |
 | `--btn` | `#3a3a3c` | `#444446` |
@@ -139,16 +141,15 @@ Die Zeile `--kopf-verlauf` nennt dunkel dann `#242426` und `#363638`. Ohne eigen
 
 **Tabelle ‚Kontrast erhöhen‘, Spalte ‚Dunkel‘:** `--accent` alt `#409cff`, neu `#5cb8ff` · `--danger` alt `#ff6961`, neu `#ff8a82` · `--line` · `--th-line` alt `#636366`, neu `#7c7c80` · neue Zeile `--shadow-line`: hell unverändert, dunkel `0 0 0 .5px rgba(255,255,255,.5)`.
 
-**Nur mit D2, Tabelle in 2:** `--accent` alt `#0a84ff`, neu `#54aaff` · `--accent-fill` alt ‚= `--accent`‘, neu `#0a84ff` · dazu nehmen Häkchen-Felder und der Fortschritt der geführten Erfassung `--accent-fill`. Die erste Zeile für Abschnitt 16 entfällt dann.
-
-**Abschnitt 16, neue Zeilen:**
-- ‚Blauer Text und blaue Icons auf Kachel, Kasten und Menü (`--accent`), dunkel | 4,3 : 1 Kachel · 3,3 : 1 Kasten und Menü | Apple-Systemblau wie in allen Apple-Apps; mit ‚Kontrast erhöhen‘ mindestens 4,5 : 1 | (Datum)‘
-- ‚Kachel dunkel heller als bei Apple, dazu eine feine helle Kante (Apple: #1c1c1e ohne Kante) | 1,36 statt 1,23 : 1 | Wunsch des Nutzers (APD-80) | (Datum)‘
+**Abschnitt 16:**
+- **alt:** ‚Weiße Schrift auf Systemblau (`--accent`): gewählte Zeile, …‘ · **neu:** ‚Weiße Schrift auf Systemblau (`--accent-fill`): gewählte Zeile, …‘ (Rest gleich)
+- **neue Zeile:** ‚Kachel dunkel heller als bei Apple, dazu eine feine helle Kante, und blauer Text heller als Apples Systemblau (Apple: #1c1c1e ohne Kante, #0a84ff) | Kachel 1,36 statt 1,23 : 1 · blauer Text auf Kachel 6,3 : 1 | Wunsch des Nutzers (APD-80) | 24.12.2026‘
 
 R-1.9 und R-3.2 bleiben im Wortlaut.
 
 ## 10. Für den Bau (später, nur mit deinem Ja)
 
+- Häkchen-Felder (`.check input`) und der Fortschritt der geführten Erfassung nehmen `--accent-fill` statt `--accent`.
 - AD-Bean: keine, weil sich nur Farbwerte ändern. Betroffen sind `v5/design.css` und der Sollwert für dunkel bei ‚Kontrast erhöhen‘ in `tests/ablauf.mjs`.
 - Testfälle (automatisch):
   - APD-80/T-1 dunkel: Kachel gegen Seite mindestens 1,3 : 1, Kante gegen Seite mindestens 2 : 1 (neu in `hig.mjs`, am heutigen Stand rot)
@@ -157,12 +158,12 @@ R-1.9 und R-3.2 bleiben im Wortlaut.
   - APD-80/T-4 hell und Ausgabe unverändert
   - APD-80/T-5 markierte, gesperrte und gelöschte Kacheln, große Schrift, alle vier Lagen
 - Testfall (User): iPhone und iPad dunkel, am Tag und im dunklen Raum: Kacheln, Menü und Fenster klar abgesetzt, nichts blendet.
-- Nur mit D2: `hig.mjs` nimmt heute alles aus, was die Farbe `--accent` hat. Künftig dunkel nur noch weiße Schrift auf `--accent-fill`; blauer Text wird dort mitgeprüft (strenger als heute). Hell bleibt die Ausnahme wie bisher.
+- `hig.mjs` nimmt heute alles aus, was die Farbe `--accent` hat. Künftig dunkel nur noch weiße Schrift auf `--accent-fill`; blauer Text wird dort mitgeprüft (strenger als heute). Hell bleibt die Ausnahme wie bisher.
 - Stufe: voll, weil sich `design.css` ändert.
 
-**Entwurf CHANGELOG:** ‚**Kontrast dunkel (APD-80):** Kacheln, Fenster und Menüs heben sich im dunklen Modus deutlicher ab: Flächen eine halbe Stufe heller (Kachel #242426), feine Kante heller, grauer Text besser lesbar. Die Seite bleibt schwarz, hell und Ausgabe unverändert. AD-Bean: keine, weil sich nur Farbwerte ändern.‘
+**Entwurf CHANGELOG:** ‚**Kontrast dunkel (APD-80):** Kacheln, Fenster und Menüs heben sich im dunklen Modus deutlicher ab: Flächen eine halbe Stufe heller (Kachel #242426), feine Kante heller, grauer und blauer Text besser lesbar. Die Seite bleibt schwarz, hell und Ausgabe unverändert. AD-Bean: keine, weil sich nur Farbwerte ändern.‘
 
-**Entwurf Backlog APD-80 (Ergänzung):** ‚Muster, Messung und Vorlage fertig (Sitzung 0073, `arbeit/0073 Ergebnis APD-80 Kontrast dunkel.md`): Variante D gewählt (Nutzer 24.12.2026); offen: Blau (Empfehlung D2), allgemeine Regel, Wortlaut, danach Bau-Frage.‘
+**Entwurf Backlog APD-80 (Ergänzung):** ‚Muster, Messung und Vorlage fertig (Sitzung 0073, `arbeit/0073 Ergebnis APD-80 Kontrast dunkel.md`): Variante D mit hellerem Blau (D2) gewählt (Nutzer 24.12.2026); offen: allgemeine Regel, Wortlaut, danach Bau-Frage.‘
 
 ## 11. Folgeauftrag: Suchtreffer in blauen Links behoben (eigener Commit, unabhängig von APD-80)
 
