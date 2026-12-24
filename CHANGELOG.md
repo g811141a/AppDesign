@@ -7,7 +7,9 @@ allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
 AppDesign 5.26.0 · Designrichtlinie allgemein 5.26.0 · Zusammenarbeit allgemein 3.31.0 · Reiselogbuch 3.83.0 (Fassung 5.26.0)
 
-Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja und fange an mit der umsetzung aller teile wo du mich nicht dazu brauchst‘). Grundlage: `arbeit/APD-149 0063 Rest auf Beans.md`. Für den Nutzer ändert sich nichts. Usertest: P-158 im Reiselogbuch.
+Veröffentlichung gemeinsam als Reiselogbuch 3.83.0 mit AppDesign 5.26.0 (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Gemeinsam als 3.83.0 veröffentlichen‘); ein voller Prüflauf für alle sechs Versionen.
+
+Ja zum Bau (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja und fange an mit der umsetzung aller teile wo du mich nicht dazu brauchst‘). Grundlage: `arbeit/APD-149 0063 Rest auf Beans.md`. Für den Nutzer ändert sich nichts. Usertest: P-158 im Reiselogbuch.
 
 **APD-199 – Automatisch speichern und verwerfen als Bean**
 
@@ -46,8 +48,10 @@ Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 24.12.2026, Sitzung
 
 AppDesign 5.25.0 · Designrichtlinie allgemein 5.25.0 · Zusammenarbeit allgemein 3.31.0 · Reiselogbuch 3.82.0 (Fassung 5.25.0)
 
-Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja‘ auf ‚Soll ich dunklen Modus, Versionshinweis und Zwei-Fenster-Schutz als 3.82.0 bauen, ohne zu veröffentlichen?‘). Texte und Punkte 1 bis 8 freigegeben
-(Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja‘). Muster und Proben aus den Sitzungen AppDesign 0069 bis 0073. Usertest: P-157 im Reiselogbuch.
+Nicht einzeln veröffentlicht. Veröffentlichung gemeinsam als Reiselogbuch 3.83.0 mit AppDesign 5.26.0 (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Gemeinsam als 3.83.0 veröffentlichen‘).
+
+Ja zum Bau (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja‘ auf ‚Soll ich dunklen Modus, Versionshinweis und Zwei-Fenster-Schutz als 3.82.0 bauen, ohne zu veröffentlichen?‘). Texte und Punkte 1 bis 8 freigegeben
+(Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja‘). Muster und Proben aus den Sitzungen AppDesign 0069 bis 0073. Usertest: P-158 im Reiselogbuch.
 
 **APD-80 – Dunkler Modus mit mehr Kontrast** (Variante D mit hellerem Blau, Nutzer 24.12.2026, Sitzung AppDesign 0073, im Chat)
 
@@ -94,7 +98,9 @@ Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 24.12.2026, Sitzung
 
 AppDesign 5.24.0 · Designrichtlinie allgemein 5.24.0 · Zusammenarbeit allgemein 3.31.0 · Reiselogbuch 3.81.0 (Fassung 5.24.0)
 
-Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung AppDesign 0061, im Chat). Die Regeltexte dazu
+Nicht einzeln veröffentlicht. Veröffentlichung gemeinsam als Reiselogbuch 3.83.0 mit AppDesign 5.26.0 (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Gemeinsam als 3.83.0 veröffentlichen‘).
+
+Ja zum Bau (Nutzer 23.12.2026, Sitzung AppDesign 0061, im Chat). Die Regeltexte dazu
 (`arbeit/RLB-141 0063 Wortlaut.md`) und APD-194 sind freigegeben und eingesetzt (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja‘ auf die Frage nach den elf Texten und dem Hinweis neben dem Titel).
 
 **RLB-141 – Ein Aufbau für alle Geräte und Formate** (Reiselogbuch 3.81.0)
@@ -124,7 +130,9 @@ Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung
 
 AppDesign 5.23.0 · Designrichtlinie allgemein 5.23.0 · Zusammenarbeit allgemein 3.31.0 · Reiselogbuch 3.80.0 (Fassung 5.23.0)
 
-Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja, alle fünf Punkte frei‘). Der Wortlaut dazu
+Nicht einzeln veröffentlicht. Veröffentlichung gemeinsam als Reiselogbuch 3.83.0 mit AppDesign 5.26.0 (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Gemeinsam als 3.83.0 veröffentlichen‘).
+
+Ja zum Bau (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja, alle fünf Punkte frei‘). Der Wortlaut dazu
 (`arbeit/APD-139 0063 Wortlaut.md`) und zu APD-189 (`arbeit/APD-189 0063 Wortlaut.md`) ist freigegeben und eingesetzt (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja, alle zwölf Regeltexte so einsetzen‘).
 
 **APD-139 – Geführte Erfassung** (Muster `arbeit/APD-139 0063 Muster geführte Erfassung.html`, Testfall-Liste und Apple-Abgleich `arbeit/APD-139 0061 Entscheidungsvorlage.md`)
@@ -143,7 +151,9 @@ Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung
 
 AppDesign 5.22.0 · Designrichtlinie allgemein 5.22.0 · Zusammenarbeit allgemein 3.31.0 · Reiselogbuch 3.79.0 (Fassung 5.22.0)
 
-Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja, alle fünf Punkte frei‘). Der Wortlaut zu 15.2 und R-2.3
+Nicht einzeln veröffentlicht. Veröffentlichung gemeinsam als Reiselogbuch 3.83.0 mit AppDesign 5.26.0 (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Gemeinsam als 3.83.0 veröffentlichen‘).
+
+Ja zum Bau (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja, alle fünf Punkte frei‘). Der Wortlaut zu 15.2 und R-2.3
 (`arbeit/APD-189 0063 Wortlaut.md`) ist freigegeben und mit 5.23.0 eingesetzt.
 
 **APD-189 – Suche ganz in der AD-Bean `searchfield`** (Entwurf `arbeit/APD-189 0063 Entwurf searchfield.md`)
@@ -160,9 +170,11 @@ Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung
 
 AppDesign 5.21.0 · Designrichtlinie allgemein 5.21.0 · Zusammenarbeit allgemein 3.31.0 · Reiselogbuch 3.78.0 (Fassung 5.21.0)
 
-Ja zum Bau, noch keine Freigabe zum Veröffentlichen (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚heute Nacht alle fünf bauen, nichts veröffentlichen‘). Der Wortlaut zu
+Nicht einzeln veröffentlicht. Veröffentlichung gemeinsam als Reiselogbuch 3.83.0 mit AppDesign 5.26.0 (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Gemeinsam als 3.83.0 veröffentlichen‘).
+
+Ja zum Bau (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚heute Nacht alle fünf bauen, nichts veröffentlichen‘). Der Wortlaut zu
 APD-184, APD-185 und APD-187 und der Bau von APD-186 und RLB-134 sind freigegeben (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja, alle fünf Punkte frei‘). Der Wortlaut zu APD-186 und RLB-134
-(`arbeit/0063 Wortlaut Schatten und Liste.md`) ist freigegeben und eingesetzt (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja, alle zwölf Regeltexte so einsetzen‘). Usertest: P-150 im Reiselogbuch.
+(`arbeit/0063 Wortlaut Schatten und Liste.md`) ist freigegeben und eingesetzt (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja, alle zwölf Regeltexte so einsetzen‘). Usertest: P-158 im Reiselogbuch.
 
 **APD-184 – Ausgewähltes liegt flach**
 
