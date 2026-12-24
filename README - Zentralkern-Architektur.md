@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.12.0** · Stand 24.12.2026 · Entwurf zur Freigabe
+**Version 0.13.0** · Stand 24.12.2026 · Entwurf zur Freigabe
 
 ## 0. Über dieses Dokument
 
@@ -40,6 +40,7 @@ Die Zentralkern-Architektur beschreibt, wie AppDesign als Framework aufgebaut is
 | Speicher, Dateien oder einen Server anbinden | 10, 11, 18 |
 | ein Vorbild bei Apple oder eine Quelle nachsehen | 13.4 |
 | wissen, wo etwas steht | 21.3 |
+| etwas benennen: Bean, Eigenschaft, CSS-Klasse, Datei | 7.8 |
 | veröffentlichen oder einen Fehler zurücknehmen | 14, 15, 16 |
 
 ## 1. Auf einen Blick
@@ -640,6 +641,35 @@ Beans benutzen einander nur in eine Richtung. Das Werkzeug lehnt einen Ring ab u
 | Mehrere Beans streiten um dieselbe Berührung | sie melden ihre Gesten bei `gesture` in der Grundlage an, dort wird entschieden. Vorbild ist Apples `UIGestureRecognizer` |
 | Zwei Beans teilen Code | er kommt in die Grundlage oder in eine dritte Bean |
 | Eine Bean legt eine andere an, die sie selbst braucht | die zweite meldet sich bei der ersten als Art an |
+
+### 7.8 Namen
+
+**Alle Namen im Code sind englisch. Alles, was man liest, ist deutsch,** also Kommentare, Dokumente und Prüfmeldungen. Sichtbare Texte der App stehen in den Textdateien (9).
+
+**Woher ein Name kommt,** in dieser Reihenfolge:
+
+1. **Web-Plattform** (HTML, DOM, CSS), z. B. `value`, `hidden`, `change`
+2. **Apple** (UIKit, SwiftUI, Human Interface Guidelines), z. B. `swipeactions`, `splitview`, `dismiss`
+3. **Selbst gewählt** nur ohne Vorbild, dann nach der Aufgabe, nie nach Geste oder Technik
+
+| Was | Regel | Beispiel |
+|---|---|---|
+| **Bean** und ihr Ordner | klein und zusammen, ohne Nummer | `searchfield`, `beans/searchfield/` |
+| **Fabrik-Funktion** | `create` und der Name | `AD.createSearchfield(…)` |
+| **Eigenschaft, Methode** | erster Buchstabe klein, weitere Wörter groß; ja oder nein ohne `is` | `minimumDate`, `scrollToResult()`, `open` |
+| **Ereignis** | was geschehen ist oder geschieht | `change`, `select`, `dismiss` |
+| **CSS-Klasse** | `ad-`, Name der Bean, Teil | `.ad-searchfield-clear` |
+| **Rolle** einer Aktion | Bedeutung, nicht das Wort auf der Schaltfläche (9.7) | `delete`, `share` |
+| **Anschluss** | die Aufgabe | `storage`, `sync` |
+| **Schlüssel** in Texten und Daten | englisch, Punkte trennen Ebenen | `trip.progress` |
+| **Neue Dateien und Werkzeuge** | englisch, Wörter mit Bindestrich | `create-app.mjs` |
+
+**Was fest bleibt:**
+- **Eine Kennung wird nie für etwas anderes verwendet.** Gleiche Aufgabe in anderer Form ist eine Eigenschaft, eine andere Aufgabe eine eigene Bean (12.4).
+- **Gespeicherte Namen** in Daten und Backups werden nie umbenannt, sonst findet eine App ihre Daten nicht mehr.
+- **Ältere Ordner** wie `fassung/`, `werkzeug/`, `vorlage/` und `katalog/` behalten ihren Namen, weil Apps, Regeln und Versionsgeschichten sie nennen.
+
+Das Werkzeug prüft beim Bauen, ob Kennung, Ordner, Fabrik-Funktion und CSS-Klassen zusammenpassen. Ob ein Name gut gewählt ist, entscheidet sich beim Muster (12.2).
 
 ## 8. Oberfläche und Usability
 
@@ -1304,7 +1334,7 @@ Dieselbe Reihenfolge gilt für eine Änderung an einer vorhandenen Bean.
 
 ### 12.3 Checkliste für eine neue Bean
 
-1. Name nach der Web-Plattform oder nach Apple, englisch. Gibt es ihn schon, muss die Aufgabe dieselbe sein (12.4).
+1. Name nach 7.8. Gibt es ihn schon, muss die Aufgabe dieselbe sein (12.4).
 2. Steckbrief vollständig, jede Einstellung mit Vorgabe, jede Zusicherung mit Prüfung.
 3. `requires` stimmt mit dem Code überein und ergibt keinen Ring.
 4. Gerät nur über Anschlüsse.
@@ -1562,7 +1592,7 @@ flowchart TB
 ### 14.6 Eine neue App anlegen
 
 ```
-node werkzeug/neue-app.mjs --name Packliste --id packliste
+node werkzeug/create-app.mjs --name Packliste --id packliste
 ```
 
 Das Werkzeug legt die Dateien aus 5.1 an, mit einem Datenmodell aus einem Feld, deutschen und englischen Texten und fertigen Prüfungen. Die App startet sofort, und ihre Prüfungen sind grün.
@@ -1579,7 +1609,7 @@ Das Werkzeug legt die Dateien aus 5.1 an, mit einem Datenmodell aus einem Feld, 
 ### 14.7 Eine App auf eine neue Fassung heben
 
 ```
-node werkzeug/heben.mjs --app packliste --fassung 6.2.0
+node werkzeug/upgrade-app.mjs --app packliste --version 6.2.0
 ```
 
 Das Werkzeug vergleicht die Steckbriefe beider Fassungen und meldet, was die App betrifft:
@@ -2126,6 +2156,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.13.0 | 24.12.2026 | Namen an einer Stelle (7.8), vorher verstreut über 3, 12.3 und 20 (Frage des Nutzers 24.12.2026, Sitzung AppDesign 0063); zwei geplante Werkzeuge englisch benannt |
 | 0.12.0 | 24.12.2026 | Mehrere Chats gleichzeitig: ein Chat je Bean (21.4; Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.11.1 | 24.12.2026 | PDF: Tipp oben rechts auf ‚↑ Inhalt · Nucleus-Modell‘ springt zum Inhaltsverzeichnis (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.11.0 | 24.12.2026 | Typprüfung beim Bauen als Versuch mit `decimal` (15.5, 22.3; Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat) |
