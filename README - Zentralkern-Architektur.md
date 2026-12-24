@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.6.0** · Stand 24.12.2026 · Entwurf zur Freigabe
+**Version 0.7.0** · Stand 24.12.2026 · Entwurf zur Freigabe
 
 ## 0. Über dieses Dokument
 
@@ -24,6 +24,7 @@ Die Zentralkern-Architektur beschreibt, wie AppDesign als Framework aufgebaut is
 | **Zentralkern-Architektur** | Wie ist das Framework aufgebaut, und warum so? |
 | Steckbrief und Katalogseite einer Bean | Was kann sie, wie verhält sie sich, welche Regeln erfüllt sie? |
 | Designrichtlinie | Welche Gestaltungsregeln gelten für alle Beans und Stile? |
+| Quellenverzeichnis im Bean-Katalog | Worauf beruht das: Apple-Vorbilder, Fachquellen, Vergleichsbilder (13.4) |
 | Zusammenarbeit | Wie arbeiten Nutzer und Claude zusammen? |
 | Umsetzungsplan | Was ist gebaut, was kommt als Nächstes? Nur bis der Umbau fertig ist |
 
@@ -37,6 +38,7 @@ Die Zentralkern-Architektur beschreibt, wie AppDesign als Framework aufgebaut is
 | Aussehen, Bedienung oder einen neuen Stil planen | 8 |
 | eine Sprache ergänzen oder Texte ändern | 9 |
 | Speicher, Dateien oder einen Server anbinden | 10, 11, 18 |
+| ein Vorbild bei Apple oder eine Quelle nachsehen | 13.4 |
 | veröffentlichen oder einen Fehler zurücknehmen | 14, 15, 16 |
 
 ## 1. Auf einen Blick
@@ -573,6 +575,13 @@ Texte der Bean stehen wie bei einer App in Deutsch und Englisch in `texts/` (9.2
   "rules": [
     "Betrag rechtsbündig, Tausenderpunkt schon beim Tippen",
     "Beim Antippen steht der Cursor am Ende, im aktiven Feld an der angetippten Stelle"
+  ],
+  "sources": [
+    { "title": "HIG – Text fields", "url": "https://developer.apple.com/design/human-interface-guidelines/text-fields",
+      "checked": "2026-10-09", "text": "Passende Tastatur je Inhalt, Text zum Leeren mit einem Tipp" }
+  ],
+  "deviations": [
+    { "text": "Cursor steht beim Antippen am Ende, bei Apple an der angetippten Stelle", "why": "Man schreibt am Ende weiter", "decided": "2026-11-08" }
   ]
 }
 ```
@@ -587,6 +596,8 @@ Texte der Bean stehen wie bei einer App in Deutsch und Englisch in `texts/` (9.2
 | `settings` | Eigenschaften mit Vorgabe und Beschreibung |
 | `methods`, `events` | übrige Schnittstelle |
 | `rules` | was sie zusichert, jede Zeile mit einer Prüfung in `test.mjs` |
+| `sources` | Vorbilder und Quellen mit Link, eigener Zusammenfassung und Datum der letzten Prüfung (13.4) |
+| `deviations` | wo sie bewusst vom Vorbild abweicht, warum und seit wann |
 
 Der Steckbrief ist die **einzige** Quelle. Bean-Liste, erlaubte Namen und die Tabellen im Katalog entstehen daraus. Auch die Regeln stehen hier: Wer eine Bean ändert, sieht sofort, was sie zusichert.
 
@@ -1252,7 +1263,7 @@ Bevor Code entsteht, ist geklärt, was gebaut wird:
 
 ```mermaid
 flowchart TB
-  A["Vergleich mit Apple:<br/>Wie lösen es deren Apps?"] --> B["Muster als Bild oder<br/>Entwurf im Katalog"]
+  A["Quellen ansehen, Vergleich mit<br/>Apple: Wie lösen es deren Apps?"] --> B["Muster als Bild oder<br/>Entwurf im Katalog"]
   B --> C["Testfall-Liste: Gerät, Lage,<br/>Darstellung, Handlung, Daten"]
   C --> D{{"Ja des<br/>Nutzers?"}}
   D -- nein --> B
@@ -1275,7 +1286,8 @@ Dieselbe Reihenfolge gilt für eine Änderung an einer vorhandenen Bean.
 8. Prüf-Griff mit fachlichen Schritten.
 9. Prüfungen in Chromium und WebKit grün, jede mit einer Gegenprobe rot.
 10. `disconnect` räumt alles ab.
-11. Vorführung im Katalog, Eintrag im CHANGELOG, Änderungslog erneuert (13.3).
+11. Vorbilder und bewusste Abweichungen im Steckbrief (13.4).
+12. Vorführung im Katalog, Eintrag im CHANGELOG, Änderungslog erneuert (13.3).
 
 ### 12.4 Gleicher Name: ersetzen oder erweitern
 
@@ -1350,6 +1362,7 @@ flowchart TB
 | Stil und Sprache umschalten | jede Bean in jeder Form, jeder Farbkombination und jeder Sprache |
 | Alt und neu nebeneinander | Entwurf und vorhandene Bean gleichen Namens zum Vergleichen |
 | Schnittstelle, Zusicherungen, Verlauf | je Bean, aus dem Steckbrief |
+| Vorbilder und Quellen | je Bean und als eigene Seite über alle (13.4) |
 | Abhängigkeiten | was sie braucht, wer sie braucht, welche Apps sie laden |
 | Letztes Prüfergebnis | grün oder rot, wann, in welchem Browser |
 
@@ -1383,6 +1396,38 @@ flowchart LR
 - **Änderungslog:** Es entsteht aus dem CHANGELOG. Zusätzlich vergleicht das Werkzeug den Code jeder Bean mit der vorigen Fassung. Eine Änderung, die niemand beschrieben hat, steht deshalb trotzdem da.
 - **Prüfung:** Ist eine Bean geändert, aber im CHANGELOG nicht genannt, wird die Prüfung rot. Ebenso, wenn das Änderungslog veraltet ist.
 - **Schnittstelle:** Eigenschaften, Methoden, Ereignisse und Zusicherungen im Katalog entstehen aus dem Steckbrief.
+
+### 13.4 Vorbilder und Quellen
+
+Viele Entscheidungen beruhen auf Vorbildern: Apples Human Interface Guidelines (HIG), Apples Entwickler-Dokumentation, Apple-Apps, Fachseiten und eigenen Messungen. Dieses Wissen steht **bei der Bean, die darauf beruht**, nicht in einem getrennten Dokument.
+
+| Was | Wo |
+|---|---|
+| **Vorbild** mit Link und dem, was wir davon übernehmen, in eigenen Worten | `sources` im Steckbrief |
+| **Bewusste Abweichung** vom Vorbild mit Grund und Datum | `deviations` im Steckbrief |
+| **Vergleichsbilder** aus Apple-Apps | auf der Katalogseite der Bean, neben ‚Ausprobieren‘ |
+| **Alles zusammen** | Seite ‚Quellen‘ im Bean-Katalog, durchsuchbar, je Quelle mit den Beans, die sie nutzen |
+| **Quellen ohne eigene Bean,** z. B. zu Farben oder Schrift | `sources.json` in der Grundlage, ebenfalls auf der Seite ‚Quellen‘ |
+| **Ausführliche Vergleiche und Entscheidungen** | Arbeitsdokumente im Repo (`arbeit/`), verlinkt über die Themennummer |
+
+Die Seite ‚Quellen‘ entsteht aus den Steckbriefen und ist deshalb immer vollständig.
+
+**So wird damit gearbeitet:**
+
+```mermaid
+flowchart TB
+  A["Neue Bean oder<br/>geänderte Bedienung"] --> B["Seite ‚Quellen‘:<br/>Was wissen wir schon?"]
+  B --> C["Apple-Abgleich:<br/>HIG, Dokumentation, Apple-Apps"]
+  C --> D{{"Übernehmen wir<br/>das Vorbild?"}}
+  D -- ja --> E["Quelle eintragen"]
+  D -- nein --> F["Nutzer entscheidet,<br/>Abweichung mit Grund eintragen"]
+  E --> G["Bean bauen und prüfen"]
+  F --> G
+```
+
+- **Quellen veralten:** Das Werkzeug nennt jede Quelle, die länger als ein Jahr oder seit der letzten großen iOS-Version nicht geprüft wurde. Claude gleicht sie ab und schlägt Änderungen vor. Von selbst ändert sich nichts.
+- **Link und eigene Worte:** Texte von Apple werden nicht kopiert. Unsere Zusammenfassung bleibt lesbar, auch wenn Apple eine Seite verschiebt oder löscht.
+- **Vergleichsbilder** sind eigene Aufnahmen. Private Inhalte sind darauf unkenntlich.
 
 ## 14. Zusammenbau und Versionen
 
@@ -1886,6 +1931,7 @@ Alle am 24.12.2026 in der Sitzung AppDesign 0063, wenn nicht anders angegeben.
 | **Nucleus/E-21** | Kommerzanwendung: Oberfläche AppDesign, Server Spring Boot | offline nutzbar, eine Bedienung für alle Apps |
 | **Nucleus/E-22** | Der Agent schlägt erst vor und erledigt nur Freigegebenes selbst | Kontrolle bleibt beim Benutzer |
 | **Nucleus/E-23** | Deutsch und Englisch von Anfang an, Vorgabe ist die Sprache des Geräts, der Benutzer kann umstellen | Texte nachträglich zu trennen wäre teuer |
+| **Nucleus/E-29** | Apple-Vorbilder, Fachquellen und Vergleichsbilder gehen nicht verloren: Sie stehen bei der Bean und gesammelt im Bean-Katalog (13.4) | Entscheidungen bleiben nachvollziehbar |
 | **Nucleus/E-28** | Gleiche Aktion heißt überall gleich: Übliche Aktionen stehen mit Bedeutung, Icon und Wort nur in AppDesign (9.7) | einheitliche Bedienung in allen Apps |
 | **Nucleus/E-25** | Ist am Gerät keine der angebotenen Sprachen eingestellt, gilt Deutsch | Vorgabe des Nutzers |
 
@@ -1960,6 +2006,8 @@ Nucleus/E-6 (ein gemeinsames `ui.js` für alle Apps) ist verworfen. Nucleus/E-10
 
 ## 25. Quellen
 
+Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedienung stehen im Quellenverzeichnis des Bean-Katalogs (13.4).
+
 | Quelle | Wofür |
 |---|---|
 | Enterprise Java, Kursnotizen (Jim Stafford, 14.02.2026), S. 24–38, 184–214, 274–277, 905–913, 1112–1114; Kapitel 134 und 156 | Grundsätze 1, 2, 9, Schichten, Prüfarten, wiederholbare Schritte, Fehlerberichte |
@@ -1984,6 +2032,7 @@ Nucleus/E-6 (ein gemeinsames `ui.js` für alle Apps) ist verworfen. Nucleus/E-10
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.7.0 | 24.12.2026 | Frage des Nutzers (24.12.2026, Sitzung AppDesign 0063): Vorbilder und Quellen haben einen festen Platz im Steckbrief und im Bean-Katalog (7.3, 13.4) |
 | 0.6.0 | 24.12.2026 | Frage des Nutzers (24.12.2026, Sitzung AppDesign 0063): gleiche Aktion, gleiches Wort in allen Apps und Sprachen (9.7), was je App und was für alle gilt (9.8). Eine App kann gemeinsame Texte nicht mehr überschreiben (9.2). Konzept und Umsetzungsplan stehen im Bean-Katalog immer in der letzten Version |
 | 0.5.0 | 24.12.2026 | Vollständiger Abgleich mit Designrichtlinie, 89 Regeln, Safari-Erfahrungen und Zusammenarbeit (Nutzer 24.12.2026, Sitzung AppDesign 0063). Neu: Bedienungshilfen (8.8), Rahmen, Rollen und Tastatur (8.9), Offline und neue Version (16.4). Berichtigt: Zusammenführen ohne gemeinsamen Stand (11.3), Neuladen und Start (6.7), Anordnung nach Platz statt nach Gerät (8.6), Kennung der App im Stil-Code (8.4), Kontrast wie in der Regel (8.5). Ersatzsprache ist Deutsch statt Englisch (Nucleus/E-25) |
 | 0.4.0 | 24.12.2026 | Neu als Zielbild geschrieben (Nutzer 24.12.2026, Sitzung AppDesign 0063): ohne Ausgangslage und Umsetzung, die kommen in den Umsetzungsplan. Neu sind Texte und Sprachen (9), Betrieb (16), Kommerzanwendung (18) und Agent (19), dazu Einstellungen (5.6), Navigation (6.7), längere Vorgänge (6.8), Speichern und Abgleich (11.2, 11.3, 11.5), der Weg zur fertigen Bean (12.2), App anlegen und heben (14.6, 14.7), Bildvergleich, Grenzwerte und Safari (15.7 bis 15.9). Grundsätze sind durchgezählt statt mit G-n benannt. Kapitel neu nummeriert |

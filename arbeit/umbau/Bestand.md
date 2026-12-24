@@ -2,7 +2,7 @@
 
 Erzeugt von `node werkzeug/bestand.mjs`, nicht von Hand ändern. Platz und Stand stehen in `bestand.json`.
 
-**344 Einträge und 1275 nummerierte Prüffälle: 0 umgezogen, 0 gestrichen, 344 offen**
+**543 Einträge und 1275 nummerierte Prüffälle, dazu 1033 Arbeitsdokumente: 0 umgezogen, 0 gestrichen, 543 offen**
 
 | Gruppe | Einträge | umgezogen | gestrichen | offen |
 |---|---|---|---|---|
@@ -17,8 +17,10 @@ Erzeugt von `node werkzeug/bestand.mjs`, nicht von Hand ändern. Platz und Stand
 | Prüfungen von AppDesign | 25 | 0 | 0 | 25 |
 | Prüfungen des Reiselogbuchs | 72 | 0 | 0 | 72 |
 | Messungen vom Gerät | 12 | 0 | 0 | 12 |
+| Quellen | 186 | 0 | 0 | 186 |
+| Vergleichsbilder | 13 | 0 | 0 | 13 |
 
-**Plätze:** `base` Grundlage und Basis-CSS · `flow` Ablauf und Seitenmuster · `bean` Bean, mit Zusicherung und Prüfung · `port` Anschluss · `styles` Stile · `texts` Textdateien und ihre Prüfung · `safari` gemeinsames Safari-Modell mit Messwerten · `test` gemeinsame Prüf-Hilfen und Vorlage als Prüf-App · `werkzeug` Werkzeuge · `app` Reiselogbuch · `konzept` Zentralkern-Architektur oder Designrichtlinie 6
+**Plätze:** `base` Grundlage und Basis-CSS · `flow` Ablauf und Seitenmuster · `bean` Bean, mit Zusicherung und Prüfung · `port` Anschluss · `styles` Stile · `texts` Textdateien und ihre Prüfung · `safari` gemeinsames Safari-Modell mit Messwerten · `test` gemeinsame Prüf-Hilfen und Vorlage als Prüf-App · `werkzeug` Werkzeuge · `app` Reiselogbuch · `quellen` Steckbrief der Bean und Quellenverzeichnis im Katalog · `konzept` Zentralkern-Architektur oder Designrichtlinie 6
 
 ## Regeln
 
@@ -418,3 +420,212 @@ Erzeugt von `node werkzeug/bestand.mjs`, nicht von Hand ändern. Platz und Stand
 | 2026-11-07 iPhone quer Mehr-Knopf oben 1.txt |  | safari | offen |  |
 | 2026-11-07 iPhone quer Mehr-Knopf oben 2.txt |  | safari | offen |  |
 | 2026-12-13 iPhone quer Tastatur Ort Programm.txt |  | safari | offen |  |
+
+## Quellen
+
+| | Titel | Neuer Platz | Stand | Wortlaut |
+|---|---|---|---|---|
+| https://developer.apple.com/design/human-interface-guidelines | HIG (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/design/resources/ | Apple Design Resources (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/color | HIG – Color (in 2 Dateien) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/dark-mode | HIG – Dark Mode (in 2 Dateien) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/typography | HIG – Typography (in 2 Dateien) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/layout | HIG – Layout (in 2 Dateien) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/buttons | HIG – Buttons (in 3 Dateien) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/lists-and-tables | HIG – Lists and tables (in 3 Dateien) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/icons | HIG – Icons (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/sf-symbols | HIG – SF Symbols (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/sheets | HIG – Sheets (in 9 Dateien) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/modality | HIG – Modality (in 2 Dateien) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/text-fields | HIG – Text fields (in 2 Dateien) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/pickers | HIG – Pickers (in 3 Dateien) | quellen | offen |  |
+| https://developer.apple.com/forums/thread/791605 | Apple-Forum – iOS 26 swipe to navigate back (in 2 Dateien) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/search-fields | HIG – Search fields (in 2 Dateien) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/toolbars | HIG – Toolbars (in 2 Dateien) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/sidebars | HIG – Sidebars (in 3 Dateien) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/context-menus | HIG – Context menus (in 6 Dateien) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/menus | HIG – Menus (in 4 Dateien) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/popovers | HIG – Popovers (in 3 Dateien) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/action-sheets | HIG – Action sheets (in 2 Dateien) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/alerts | HIG – Alerts (in 6 Dateien) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/boxes | HIG – Boxes (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/collections | HIG – Collections (in 2 Dateien) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/toggles | HIG – Toggles (in 3 Dateien) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/navigation-and-search | HIG – Navigation (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/activity-views | HIG – Activity views (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/file-management | HIG – File management (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/scroll-views | HIG – Scroll views (in 3 Dateien) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/accessibility | Accessibility (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/writing | Writing (in 2 Dateien) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uicontrol/showsmenuasprimaryaction | showsMenuAsPrimaryAction (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/pull-down-buttons | Pull-down buttons (HIG) (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/videos/play/wwdc2020/10052/ | WWDC20 Build with iOS pickers, menus and actions (in 1 Datei) | quellen | offen |  |
+| https://support.apple.com/102629 | Apple Support 102629 (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/feedback | HIG Feedback (in 2 Dateien) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/launching | HIG Launching (in 1 Datei) | quellen | offen |  |
+| https://web.dev/learn/pwa/update | web.dev (in 1 Datei) | quellen | offen |  |
+| https://support.apple.com/guide/ipad/open-multiple-windows-of-an-app-ipad8dfdf86b/ipados | Apple Support (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/videos/play/wwdc2019/214/ | WWDC19, Implementing Dark Mode on iOS (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/forums/thread/22911 | Apple-Forum: Drucken in Vollbild-Web-App (in 1 Datei) | quellen | offen |  |
+| https://support.apple.com/en-lamr/108806 | Apple Support 108806 (in 1 Datei) | quellen | offen |  |
+| https://support.apple.com/102329 | Apple Support 102329 (in 1 Datei) | quellen | offen |  |
+| https://support.apple.com/en-by/123096 | Apple Support 123096 (in 1 Datei) | quellen | offen |  |
+| https://bugs.webkit.org/show_bug.cgi?id=301994 | WebKit Bug 301994 (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/forums/thread/800134 | Apple-Forum: sicherer Rand nach dem Drehen falsch (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/tutorials/data/documentation/swiftui/view/swipeactions(edge:allowsfullswipe:content | SwiftUI swipeActions (in 2 Dateien) | quellen | offen |  |
+| https://developer.apple.com/tutorials/data/documentation/swiftui/view/swipeactionscontainer( | swipeactionscontainer( (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uiswipeactionsconfiguration.md | uiswipeactionsconfiguration.md (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uicontextualaction.md | uicontextualaction.md (in 1 Datei) | quellen | offen |  |
+| https://bugs.webkit.org/show_bug.cgi?id=182671 | show_bug.cgi?id=182671 (in 1 Datei) | quellen | offen |  |
+| https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/is | is (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/tutorials/data/documentation/uikit/uikit-catalog-creating-and-customizing-views-and-controls.md | UIKit Catalog (Apple Developer) (in 2 Dateien) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/views-and-controls.md | Views and controls (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/split-views | HIG Split Views (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/tutorials/data/design/human-interface-guidelines/menus.json | menus.json (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uiviewcontroller/dismiss(animated:completion | dismiss (in 2 Dateien) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uiviewcontroller/presentedviewcontroller | presentedViewController (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uiaction | UIAction (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uideferredmenuelement/uncached(_ | uncached (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/swiftui/view/sheet(item:ondismiss:content | sheet(item:) (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/swiftui/navigationstack | NavigationStack (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uipopoverpresentationcontroller/sourceitem | sourceItem (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/safari-release-notes/safari-17-release-notes | Safari 17 (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/safari-release-notes/safari-18_3-release-notes | Safari 18.3 (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/safari-release-notes/safari-26-release-notes | Safari 26 (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/safari-release-notes/safari-26_2-release-notes | Safari 26.2 (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/safari-release-notes/safari-27_3-release-notes | Safari 27.3 (in 1 Datei) | quellen | offen |  |
+| https://support.apple.com/guide/iphone/delete-and-recover-notes-iph904eee369/ios | Notizen (in 1 Datei) | quellen | offen |  |
+| https://support.apple.com/en-us/104967 | Fotos (in 1 Datei) | quellen | offen |  |
+| https://support.apple.com/en-us/104953 | Dateien (in 1 Datei) | quellen | offen |  |
+| https://support.apple.com/guide/ipad/delete-and-recover-boards-ipadec649248/ipados | Freeform (in 1 Datei) | quellen | offen |  |
+| https://support.apple.com/de-de/guide/icloud/mm2f42f05cb9/1.0 | iCloud Notizen de (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/videos/play/wwdc2019/261/ | 261 (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/forums/thread/694625 | 694625 (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/forums/thread/787177 | 787177 (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/forums/thread/734073 | Forum 734073 (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/forums/thread/102219 | Forum 102219 (in 1 Datei) | quellen | offen |  |
+| https://developer.mozilla.org/docs/Web/Accessibility/ARIA/ARIA_Live_Regions | MDN: ARIA live regions (in 1 Datei) | quellen | offen |  |
+| https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-live | MDN: aria-live (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uicontrol/ishighlighted | Apple: isHighlighted (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uicontrol/state-swift.struct | Apple: UIControl.State (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uilongpressgesturerecognizer | Apple: UILongPressGestureRecognizer (in 1 Datei) | quellen | offen |  |
+| https://developer.mozilla.org/en/docs/Web/CSS/color-scheme | MDN: color-scheme (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/swiftui/environmentvalues/colorscheme | Apple: colorScheme (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/swiftui/colorscheme | Apple: ColorScheme (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/choosing-a-specific-interface-style-for-your-ios-app | Apple: Choosing a specific interface style (in 1 Datei) | quellen | offen |  |
+| https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-transparency | MDN: prefers-reduced-transparency (in 1 Datei) | quellen | offen |  |
+| https://developer.mozilla.org/docs/Web/API/PreferenceManager/reducedTransparency | MDN: reducedTransparency (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/segmented-controls | Apple HIG: Segmented controls (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/SegmentedControl/Articles/SegmentedControlBasics.html | Apple: Segmented Controls Overview (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uiscrollview | UIScrollView (in 2 Dateien) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uiscrollview/scrollstotop | scrollsToTop (in 3 Dateien) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uitextfield | UITextField (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uitextfield/clearbuttonmode | clearButtonMode (in 2 Dateien) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uilargecontentviewerinteraction | UILargeContentViewerInteraction (in 2 Dateien) | quellen | offen |  |
+| https://developer.apple.com/documentation/network/nwpathmonitor | NWPathMonitor (in 2 Dateien) | quellen | offen |  |
+| https://developer.apple.com/documentation/appkit/nscontrol/allowsexpansiontooltips | allowsExpansionToolTips (in 2 Dateien) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uikeyboardlayoutguide | UIKeyboardLayoutGuide (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uiview/sizetofit( | Apple: sizeToFit() (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/entering-data | HIG Entering data (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/edit-menus | HIG Edit menus (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uiapplicationdelegate/application(_:didfinishlaunchingwithoptions | application(_:didFinishLaunchingWithOptions:) (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html | Core Foundation Keys (in 1 Datei) | quellen | offen |  |
+| https://caniuse.com/mdn-api_serviceworkerregistration_updateviacache | caniuse (in 1 Datei) | quellen | offen |  |
+| https://developer.mozilla.org/docs/Web/API/ServiceWorkerRegistration/updateViaCache | MDN (in 1 Datei) | quellen | offen |  |
+| https://onbugs.webkit.org/show_bug.cgi?id=254283 | WebKit 254283 (in 1 Datei) | quellen | offen |  |
+| https://bugs.webkit.org/show_bug.cgi?id=180826 | WebKit 180826 (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uifindinteraction.md | Apple – UIFindInteraction (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uifindsession.md | Apple – UIFindSession (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/videos/play/wwdc2026/292/ | Apple – Design intuitive search experiences (WWDC26) (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uinavigationitem | UINavigationItem (in 2 Dateien) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uisplitviewcontroller | UISplitViewController (in 2 Dateien) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uisplitviewcontroller/iscollapsed | isCollapsed (in 2 Dateien) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uisplitviewcontroller/preferredprimarycolumnwidth | preferredPrimaryColumnWidth (in 2 Dateien) | quellen | offen |  |
+| https://developer.apple.com/documentation/foundation/numberformatter/maximumintegerdigits | NumberFormatter (in 2 Dateien) | quellen | offen |  |
+| https://developer.apple.com/documentation/swiftui/textfield | TextField (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/foundation/date/formatstyle | Date.FormatStyle (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/tipkit/tipview | TipView (in 2 Dateien) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/offering-help | HIG – Offering help (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uipopoverpresentationcontroller/barbuttonitem | Seite (in 2 Dateien) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uipopoverpresentationcontroller/passthroughviews | Seite (in 2 Dateien) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uipopovercontroller/present(from:permittedarrowdirections:animated | Seite (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uibarbuttonitem/menu | Seite (in 2 Dateien) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/detent/custom(identifier:resolver | custom(identifier:resolver (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uimenuelement/subtitle | subtitle (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/videos/play/wwdc2022/10070/ | Build a desktop-class iPad app (WWDC22) (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uiadaptivepresentationcontrollerdelegate/presentationcontrollerdiddismiss(_ | didDismiss (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uiadaptivepresentationcontrollerdelegate/presentationcontrollershoulddismiss(_ | shouldDismiss (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uiviewcontroller/ismodalinpresentation | isModalInPresentation (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uimodalpresentationstyle/popover | popover (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uimodalpresentationstyle/pagesheet | pageSheet (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/swiftui/view/confirmationdialog(_:ispresented:titlevisibility:actions | confirmationDialog (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uiview/tintadjustmentmode-swift.property | tintAdjustmentMode (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uiresponder/canperformaction(_:withsender | canPerformAction (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uiresponder/validate(_ | validate (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uimenuelement/attributes | Attributes (in 3 Dateien) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uimenuelement/state | State (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uimenu/options-swift.struct | UIMenu.Options (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uibarbuttonitem/primaryaction | primaryAction (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/swiftui/buttonrole | ButtonRole (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/swiftui/toolbaritemplacement | ToolbarItemPlacement (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/the-menu-bar | The menu bar (in 1 Datei) | quellen | offen |  |
+| https://bugs.webkit.org/show_bug.cgi?id=15548 | WebKit 15548 (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/quicklook/qlpreviewcontroller | QLPreviewController (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uiactivityviewcontroller | UIActivityViewController (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uiprintinfo/orientation-swift.property | UIPrintInfo.orientation (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/foundation/numberformatter | NumberFormatter (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/foundation/numberformatter/maximumfractiondigits | maximumFractionDigits (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/foundation/numberformatter/usesgroupingseparator | usesGroupingSeparator (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uidatepicker | UIDatePicker (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uidatepickerstyle/compact | compact (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/foundation/dateformatter | DateFormatter (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uitextview | UITextView (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller | uisheetpresentationcontroller (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass | adopting-liquid-glass (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uinavigationcontroller/interactivepopgesturerecognizer | interactivePopGestureRecognizer (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uinavigationcontroller/interactivecontentpopgesturerecognizer | interactiveContentPopGestureRecognizer (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/forums/thread/824765 | Apple Developer Forums – iOS Safari keyboard shifts entire viewport and moves fixed header (in 1 Datei) | quellen | offen |  |
+| https://bugs.webkit.org/show_bug.cgi?id=300523 | WebKit Bugzilla 300523 (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uicalendarselection | Quelle (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/forums/thread/844562 | Apple-Entwicklerforum 844562 (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/forums/thread/811328 | Forum 811328 (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uiactionsheet.md | UIActionSheet (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/forums/thread/720480 | Entwicklerforum 720480 (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/popovers.md | HIG – Popovers (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/support/enrollment/ | enrollment (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/xcode-cloud/get-started | get-started (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/programs/whats-included/ | whats-included (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/forums/thread/800125 | 800125 (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/help/app-store-connect/manage-app-accessibility/larger-text-evaluation-criteria | Larger Text evaluation criteria (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/design/human-interface-guidelines/gestures | HIG – Gestures (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/forums/thread/794998 | Apple-Entwicklerforum (in 1 Datei) | quellen | offen |  |
+| https://webkit.org/blog/15865/webkit-features-in-safari-18-0/ | WebKit – Features in Safari 18.0 (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/foundation/bundle/preferredlocalizations | preferredLocalizations (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/xcode/localizing-and-varying-text-with-a-string-catalog | String Catalog (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/tipkit/highlightingappfeatureswithtipkit | TipKit – Highlighting app features (in 1 Datei) | quellen | offen |  |
+| https://lists.w3.org/Archives/Public/public-dxwg-wg/2017Sep/0060.html | W3C-Liste – Kennungen für Anforderungen (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uisplitviewcontroller/splitbehavior-swift.enum/tile | tile (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uisplitviewcontroller/splitbehavior-swift.enum/overlay | overlay (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/uikit/uisplitviewcontroller/preferredsplitbehavior | preferredsplitbehavior (in 1 Datei) | quellen | offen |  |
+| https://developer.apple.com/documentation/swiftui/view/menuactiondismissbehavior(_ | menuactiondismissbehavior(_ (in 1 Datei) | quellen | offen |  |
+| https://support.apple.com/en-by/guide/iphone/iph12eb1545e/ios | Flyer (in 1 Datei) | quellen | offen |  |
+| https://support.apple.com/guide/iphone/learn-iphone-screen-visual-intelligence-emvqp5vyxukx/ios | Bildschirm (in 1 Datei) | quellen | offen |  |
+| https://support.apple.com/guide/shortcuts/use-apple-intelligence-in-shortcuts-tpg3vrvwmclv/ios | Kurzbefehle (in 1 Datei) | quellen | offen |  |
+
+## Vergleichsbilder
+
+| | Titel | Neuer Platz | Stand | Wortlaut |
+|---|---|---|---|---|
+| apple-referenz/ipad/einstellungen/einstellungen-01-hoch.png |  | quellen | offen |  |
+| apple-referenz/ipad/einstellungen/einstellungen-02-quer.png |  | quellen | offen |  |
+| apple-referenz/ipad/notizen/notizen-01-hoch.png |  | quellen | offen |  |
+| apple-referenz/ipad/notizen/notizen-02-quer.png |  | quellen | offen |  |
+| apple-referenz/iphone/notizen/notizen-01-notiz-bearbeiten.png |  | quellen | offen |  |
+| apple-referenz/iphone/notizen/notizen-02-ordner-kontextmenue.png |  | quellen | offen |  |
+| apple-referenz/iphone/notizen/notizen-03-neue-notiz.png |  | quellen | offen |  |
+| apple-referenz/iphone/notizen/notizen-04-notiz-menue.png |  | quellen | offen |  |
+| apple-referenz/iphone/notizen/notizen-05-notiz-ansehen.png |  | quellen | offen |  |
+| apple-referenz/iphone/notizen/notizen-06-notizliste.png |  | quellen | offen |  |
+| apple-referenz/iphone/notizen/notizen-07-ordner.png |  | quellen | offen |  |
+| apple-referenz/iphone/notizen/notizen-08-suche-leer.png |  | quellen | offen |  |
+| apple-referenz/iphone/notizen/notizen-09-suche-treffer.png |  | quellen | offen |  |

@@ -10,6 +10,7 @@
   "test": "gemeinsame Prüf-Hilfen und Vorlage als Prüf-App",
   "werkzeug": "Werkzeuge",
   "app": "Reiselogbuch",
+  "quellen": "Steckbrief der Bean und Quellenverzeichnis im Katalog",
   "konzept": "Zentralkern-Architektur oder Designrichtlinie 6"
  },
  "kernteile": {
@@ -183,6 +184,8 @@
   "Abschnitt 14": "konzept",
   "Abschnitt 16": "konzept",
   "Abschnitt 17": "werkzeug",
+  "http *": "quellen",
+  "apple-referenz *": "quellen",
   "Safari *": "safari",
   "Abweichung *": "konzept",
   "Eigenheit *": "app",

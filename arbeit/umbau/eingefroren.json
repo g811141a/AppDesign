@@ -944,6 +944,2243 @@
   "2026-11-07 iPhone quer Mehr-Knopf oben 2.txt": "310449f50a393292",
   "2026-12-13 iPhone quer Tastatur Ort Programm.txt": "4ba6febceacbde9b"
  },
+ "quellen": {
+  "https://developer.apple.com/design/human-interface-guidelines": {
+   "titel": "HIG",
+   "in": [
+    "README - Designrichtlinie allgemein.md"
+   ]
+  },
+  "https://developer.apple.com/design/resources/": {
+   "titel": "Apple Design Resources",
+   "in": [
+    "README - Designrichtlinie allgemein.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/color": {
+   "titel": "HIG – Color",
+   "in": [
+    "README - Designrichtlinie allgemein.md",
+    "arbeit/0073 Ergebnis APD-80 Kontrast dunkel.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/dark-mode": {
+   "titel": "HIG – Dark Mode",
+   "in": [
+    "README - Designrichtlinie allgemein.md",
+    "arbeit/0073 Ergebnis APD-80 Kontrast dunkel.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/typography": {
+   "titel": "HIG – Typography",
+   "in": [
+    "README - Designrichtlinie allgemein.md",
+    "arbeit/APD-43 Teil 2 Klärung.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/layout": {
+   "titel": "HIG – Layout",
+   "in": [
+    "README - Designrichtlinie allgemein.md",
+    "arbeit/APD-63 Testfall-Liste.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/buttons": {
+   "titel": "HIG – Buttons",
+   "in": [
+    "README - Designrichtlinie allgemein.md",
+    "arbeit/0147 P-118 Muster.md",
+    "arbeit/0158 P-122 Vorschlag.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/lists-and-tables": {
+   "titel": "HIG – Lists and tables",
+   "in": [
+    "README - Designrichtlinie allgemein.md",
+    "arbeit/0073 Ergebnis APD-80 Kontrast dunkel.md",
+    "arbeit/0144 APD-136 Bean gedrueckt Vorschlag.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/icons": {
+   "titel": "HIG – Icons",
+   "in": [
+    "README - Designrichtlinie allgemein.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/sf-symbols": {
+   "titel": "HIG – SF Symbols",
+   "in": [
+    "README - Designrichtlinie allgemein.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/sheets": {
+   "titel": "HIG – Sheets",
+   "in": [
+    "README - Designrichtlinie allgemein.md",
+    "arbeit/0158 P-122 Vorschlag.md",
+    "arbeit/0160 P-123 Vorschlag.md",
+    "arbeit/0164 APD-149 Recherche und Varianten.md",
+    "arbeit/APD-139 0061 Entscheidungsvorlage.md",
+    "arbeit/APD-149 0003 Schritt 15 und Blatt iPhone.md",
+    "arbeit/APD-149 Recherche.md",
+    "arbeit/APD-151 Apple-Abgleich und Testfall-Liste.md",
+    "arbeit/APD-61 Teil 2 Testfall-Liste.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/modality": {
+   "titel": "HIG – Modality",
+   "in": [
+    "README - Designrichtlinie allgemein.md",
+    "arbeit/0164 APD-149 Recherche und Varianten.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/text-fields": {
+   "titel": "HIG – Text fields",
+   "in": [
+    "README - Designrichtlinie allgemein.md",
+    "arbeit/APD-63 Testfall-Liste.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/pickers": {
+   "titel": "HIG – Pickers",
+   "in": [
+    "README - Designrichtlinie allgemein.md",
+    "arbeit/APD-26 APD-31 APD-34 Testfall-Liste.md",
+    "arbeit/APD-26 Datumserfassung Apple und andere Apps.md"
+   ]
+  },
+  "https://developer.apple.com/forums/thread/791605": {
+   "titel": "Apple-Forum – iOS 26 swipe to navigate back",
+   "in": [
+    "README - Designrichtlinie allgemein.md",
+    "arbeit/APD-61 Teil 1 Testfall-Liste.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/search-fields": {
+   "titel": "HIG – Search fields",
+   "in": [
+    "README - Designrichtlinie allgemein.md",
+    "arbeit/APD-142 0028 Möglichkeiten searchfield.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/toolbars": {
+   "titel": "HIG – Toolbars",
+   "in": [
+    "README - Designrichtlinie allgemein.md",
+    "arbeit/APD-149 Recherche.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/sidebars": {
+   "titel": "HIG – Sidebars",
+   "in": [
+    "README - Designrichtlinie allgemein.md",
+    "arbeit/0141 APD-140 Muster.md",
+    "arbeit/APD-97 Klärung.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/context-menus": {
+   "titel": "HIG – Context menus",
+   "in": [
+    "README - Designrichtlinie allgemein.md",
+    "arbeit/APD-105 Testfall-Liste.md",
+    "arbeit/APD-135 Paket 4 Wortlaut.md",
+    "arbeit/APD-135 Pakete 1 und 3 Wortlaut.md",
+    "arbeit/APD-143 Wortlaut und Testfall-Liste.md",
+    "arbeit/APD-149 Recherche.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/menus": {
+   "titel": "HIG – Menus",
+   "in": [
+    "README - Designrichtlinie allgemein.md",
+    "arbeit/0164 APD-149 Recherche und Varianten.md",
+    "arbeit/APD-135 Pakete 1 und 3 Wortlaut.md",
+    "arbeit/APD-149 Recherche.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/popovers": {
+   "titel": "HIG – Popovers",
+   "in": [
+    "README - Designrichtlinie allgemein.md",
+    "arbeit/0164 APD-149 Recherche und Varianten.md",
+    "arbeit/APD-149 Recherche.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/action-sheets": {
+   "titel": "HIG – Action sheets",
+   "in": [
+    "README - Designrichtlinie allgemein.md",
+    "arbeit/0164 RLB-126 Apple-Abgleich.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/alerts": {
+   "titel": "HIG – Alerts",
+   "in": [
+    "README - Designrichtlinie allgemein.md",
+    "arbeit/0071 Ergebnis APD-195 Neue Version.md",
+    "arbeit/0158 P-122 Vorschlag.md",
+    "arbeit/0160 P-123 Vorschlag.md",
+    "arbeit/0164 RLB-126 Apple-Abgleich.md",
+    "arbeit/APD-149 Recherche.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/boxes": {
+   "titel": "HIG – Boxes",
+   "in": [
+    "README - Designrichtlinie allgemein.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/collections": {
+   "titel": "HIG – Collections",
+   "in": [
+    "README - Designrichtlinie allgemein.md",
+    "arbeit/APD-75 Testfall-Liste.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/toggles": {
+   "titel": "HIG – Toggles",
+   "in": [
+    "README - Designrichtlinie allgemein.md",
+    "arbeit/APD-184 0064 Muster.html",
+    "arbeit/APD-63 Testfall-Liste.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/navigation-and-search": {
+   "titel": "HIG – Navigation",
+   "in": [
+    "README - Designrichtlinie allgemein.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/activity-views": {
+   "titel": "HIG – Activity views",
+   "in": [
+    "README - Designrichtlinie allgemein.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/file-management": {
+   "titel": "HIG – File management",
+   "in": [
+    "README - Designrichtlinie allgemein.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/scroll-views": {
+   "titel": "HIG – Scroll views",
+   "in": [
+    "README - Designrichtlinie allgemein.md",
+    "arbeit/APD-37 Testfall-Liste.md",
+    "arbeit/APD-75 Testfall-Liste.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/accessibility": {
+   "titel": "Accessibility",
+   "in": [
+    "README - Designrichtlinie allgemein.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/writing": {
+   "titel": "Writing",
+   "in": [
+    "README - Designrichtlinie allgemein.md",
+    "arbeit/APD-135 Pakete 1 und 3 Wortlaut.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uicontrol/showsmenuasprimaryaction": {
+   "titel": "showsMenuAsPrimaryAction",
+   "in": [
+    "arbeit/0044 Antwort Bean statt Stichprobe.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/pull-down-buttons": {
+   "titel": "Pull-down buttons (HIG)",
+   "in": [
+    "arbeit/0044 Antwort Bean statt Stichprobe.md"
+   ]
+  },
+  "https://developer.apple.com/videos/play/wwdc2020/10052/": {
+   "titel": "WWDC20 Build with iOS pickers, menus and actions",
+   "in": [
+    "arbeit/0044 Antwort Bean statt Stichprobe.md"
+   ]
+  },
+  "https://support.apple.com/102629": {
+   "titel": "Apple Support 102629",
+   "in": [
+    "arbeit/0071 Ergebnis APD-195 Neue Version.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/feedback": {
+   "titel": "HIG Feedback",
+   "in": [
+    "arbeit/0071 Ergebnis APD-195 Neue Version.md",
+    "arbeit/APD-74 Testfall-Liste.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/launching": {
+   "titel": "HIG Launching",
+   "in": [
+    "arbeit/0071 Ergebnis APD-195 Neue Version.md"
+   ]
+  },
+  "https://web.dev/learn/pwa/update": {
+   "titel": "web.dev",
+   "in": [
+    "arbeit/0071 Ergebnis APD-195 Neue Version.md"
+   ]
+  },
+  "https://support.apple.com/guide/ipad/open-multiple-windows-of-an-app-ipad8dfdf86b/ipados": {
+   "titel": "Apple Support",
+   "in": [
+    "arbeit/0072 Ergebnis Datensicherheit.md"
+   ]
+  },
+  "https://developer.apple.com/videos/play/wwdc2019/214/": {
+   "titel": "WWDC19, Implementing Dark Mode on iOS",
+   "in": [
+    "arbeit/0073 Ergebnis APD-80 Kontrast dunkel.md"
+   ]
+  },
+  "https://developer.apple.com/forums/thread/22911": {
+   "titel": "Apple-Forum: Drucken in Vollbild-Web-App",
+   "in": [
+    "arbeit/0107 RLB-124 Befund.md"
+   ]
+  },
+  "https://support.apple.com/en-lamr/108806": {
+   "titel": "Apple Support 108806",
+   "in": [
+    "arbeit/0109 RLB-121 Muster.md"
+   ]
+  },
+  "https://support.apple.com/102329": {
+   "titel": "Apple Support 102329",
+   "in": [
+    "arbeit/0109 RLB-121 Muster.md"
+   ]
+  },
+  "https://support.apple.com/en-by/123096": {
+   "titel": "Apple Support 123096",
+   "in": [
+    "arbeit/0109 RLB-121 Muster.md"
+   ]
+  },
+  "https://bugs.webkit.org/show_bug.cgi?id=301994": {
+   "titel": "WebKit Bug 301994",
+   "in": [
+    "arbeit/0112 APD-129 Messung.md"
+   ]
+  },
+  "https://developer.apple.com/forums/thread/800134": {
+   "titel": "Apple-Forum: sicherer Rand nach dem Drehen falsch",
+   "in": [
+    "arbeit/0112 APD-129 Messung.md"
+   ]
+  },
+  "https://developer.apple.com/tutorials/data/documentation/swiftui/view/swipeactions(edge:allowsfullswipe:content": {
+   "titel": "SwiftUI swipeActions",
+   "in": [
+    "arbeit/0125 APD-136 Schnittstelle swipeactions.md",
+    "arbeit/APD-30 Wischaktionen Muster und Apple-Abgleich.md"
+   ]
+  },
+  "https://developer.apple.com/tutorials/data/documentation/swiftui/view/swipeactionscontainer(": {
+   "titel": "",
+   "in": [
+    "arbeit/0125 APD-136 Schnittstelle swipeactions.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uiswipeactionsconfiguration.md": {
+   "titel": "",
+   "in": [
+    "arbeit/0125 APD-136 Schnittstelle swipeactions.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uicontextualaction.md": {
+   "titel": "",
+   "in": [
+    "arbeit/0125 APD-136 Schnittstelle swipeactions.md"
+   ]
+  },
+  "https://bugs.webkit.org/show_bug.cgi?id=182671": {
+   "titel": "",
+   "in": [
+    "arbeit/0125 APD-136 Schnittstelle swipeactions.md"
+   ]
+  },
+  "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/is": {
+   "titel": "",
+   "in": [
+    "arbeit/0125 APD-136 Schnittstelle swipeactions.md"
+   ]
+  },
+  "https://developer.apple.com/tutorials/data/documentation/uikit/uikit-catalog-creating-and-customizing-views-and-controls.md": {
+   "titel": "UIKit Catalog (Apple Developer)",
+   "in": [
+    "arbeit/0139 APD-140 Bean-Katalog Vorschlag.md",
+    "arbeit/0141 APD-140 Muster.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/views-and-controls.md": {
+   "titel": "Views and controls",
+   "in": [
+    "arbeit/0139 APD-140 Bean-Katalog Vorschlag.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/split-views": {
+   "titel": "HIG Split Views",
+   "in": [
+    "arbeit/0141 APD-140 Muster.md"
+   ]
+  },
+  "https://developer.apple.com/tutorials/data/design/human-interface-guidelines/menus.json": {
+   "titel": "",
+   "in": [
+    "arbeit/0148 RLB-125 Klaerung.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uiviewcontroller/dismiss(animated:completion": {
+   "titel": "dismiss",
+   "in": [
+    "arbeit/0164 APD-149 Recherche und Varianten.md",
+    "arbeit/APD-149 Recherche.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uiviewcontroller/presentedviewcontroller": {
+   "titel": "presentedViewController",
+   "in": [
+    "arbeit/0164 APD-149 Recherche und Varianten.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uiaction": {
+   "titel": "UIAction",
+   "in": [
+    "arbeit/0164 APD-149 Recherche und Varianten.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uideferredmenuelement/uncached(_": {
+   "titel": "uncached",
+   "in": [
+    "arbeit/0164 APD-149 Recherche und Varianten.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/swiftui/view/sheet(item:ondismiss:content": {
+   "titel": "sheet(item:)",
+   "in": [
+    "arbeit/0164 APD-149 Recherche und Varianten.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/swiftui/navigationstack": {
+   "titel": "NavigationStack",
+   "in": [
+    "arbeit/0164 APD-149 Recherche und Varianten.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uipopoverpresentationcontroller/sourceitem": {
+   "titel": "sourceItem",
+   "in": [
+    "arbeit/0164 APD-149 Recherche und Varianten.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/safari-release-notes/safari-17-release-notes": {
+   "titel": "Safari 17",
+   "in": [
+    "arbeit/0164 APD-149 Recherche und Varianten.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/safari-release-notes/safari-18_3-release-notes": {
+   "titel": "Safari 18.3",
+   "in": [
+    "arbeit/0164 APD-149 Recherche und Varianten.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/safari-release-notes/safari-26-release-notes": {
+   "titel": "Safari 26",
+   "in": [
+    "arbeit/0164 APD-149 Recherche und Varianten.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/safari-release-notes/safari-26_2-release-notes": {
+   "titel": "Safari 26.2",
+   "in": [
+    "arbeit/0164 APD-149 Recherche und Varianten.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/safari-release-notes/safari-27_3-release-notes": {
+   "titel": "Safari 27.3",
+   "in": [
+    "arbeit/0164 APD-149 Recherche und Varianten.md"
+   ]
+  },
+  "https://support.apple.com/guide/iphone/delete-and-recover-notes-iph904eee369/ios": {
+   "titel": "Notizen",
+   "in": [
+    "arbeit/0164 RLB-126 Apple-Abgleich.md"
+   ]
+  },
+  "https://support.apple.com/en-us/104967": {
+   "titel": "Fotos",
+   "in": [
+    "arbeit/0164 RLB-126 Apple-Abgleich.md"
+   ]
+  },
+  "https://support.apple.com/en-us/104953": {
+   "titel": "Dateien",
+   "in": [
+    "arbeit/0164 RLB-126 Apple-Abgleich.md"
+   ]
+  },
+  "https://support.apple.com/guide/ipad/delete-and-recover-boards-ipadec649248/ipados": {
+   "titel": "Freeform",
+   "in": [
+    "arbeit/0164 RLB-126 Apple-Abgleich.md"
+   ]
+  },
+  "https://support.apple.com/de-de/guide/icloud/mm2f42f05cb9/1.0": {
+   "titel": "iCloud Notizen de",
+   "in": [
+    "arbeit/0164 RLB-126 Apple-Abgleich.md"
+   ]
+  },
+  "https://developer.apple.com/videos/play/wwdc2019/261/": {
+   "titel": "",
+   "in": [
+    "arbeit/APD-104 Testfall-Liste.md"
+   ]
+  },
+  "https://developer.apple.com/forums/thread/694625": {
+   "titel": "",
+   "in": [
+    "arbeit/APD-105 Testfall-Liste.md"
+   ]
+  },
+  "https://developer.apple.com/forums/thread/787177": {
+   "titel": "",
+   "in": [
+    "arbeit/APD-107 Wortlaut.md"
+   ]
+  },
+  "https://developer.apple.com/forums/thread/734073": {
+   "titel": "Forum 734073",
+   "in": [
+    "arbeit/APD-126 RLB-123 Klärung und Wortlaut.md"
+   ]
+  },
+  "https://developer.apple.com/forums/thread/102219": {
+   "titel": "Forum 102219",
+   "in": [
+    "arbeit/APD-126 RLB-123 Klärung und Wortlaut.md"
+   ]
+  },
+  "https://developer.mozilla.org/docs/Web/Accessibility/ARIA/ARIA_Live_Regions": {
+   "titel": "MDN: ARIA live regions",
+   "in": [
+    "arbeit/APD-135 0041 B-3.3 Schritt 3 Wortlaut Beans.md"
+   ]
+  },
+  "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-live": {
+   "titel": "MDN: aria-live",
+   "in": [
+    "arbeit/APD-135 0041 B-3.3 Schritt 3 Wortlaut Beans.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uicontrol/ishighlighted": {
+   "titel": "Apple: isHighlighted",
+   "in": [
+    "arbeit/APD-135 0041 B-3.3 Schritt 3 Wortlaut Beans.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uicontrol/state-swift.struct": {
+   "titel": "Apple: UIControl.State",
+   "in": [
+    "arbeit/APD-135 0041 B-3.3 Schritt 3 Wortlaut Beans.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uilongpressgesturerecognizer": {
+   "titel": "Apple: UILongPressGestureRecognizer",
+   "in": [
+    "arbeit/APD-135 0041 B-3.3 Schritt 3 Wortlaut Beans.md"
+   ]
+  },
+  "https://developer.mozilla.org/en/docs/Web/CSS/color-scheme": {
+   "titel": "MDN: color-scheme",
+   "in": [
+    "arbeit/APD-135 0045 Schritt 4 Wortlaut Beans.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/swiftui/environmentvalues/colorscheme": {
+   "titel": "Apple: colorScheme",
+   "in": [
+    "arbeit/APD-135 0045 Schritt 4 Wortlaut Beans.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/swiftui/colorscheme": {
+   "titel": "Apple: ColorScheme",
+   "in": [
+    "arbeit/APD-135 0045 Schritt 4 Wortlaut Beans.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/choosing-a-specific-interface-style-for-your-ios-app": {
+   "titel": "Apple: Choosing a specific interface style",
+   "in": [
+    "arbeit/APD-135 0045 Schritt 4 Wortlaut Beans.md"
+   ]
+  },
+  "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-transparency": {
+   "titel": "MDN: prefers-reduced-transparency",
+   "in": [
+    "arbeit/APD-135 0045 Schritt 4 Wortlaut Beans.md"
+   ]
+  },
+  "https://developer.mozilla.org/docs/Web/API/PreferenceManager/reducedTransparency": {
+   "titel": "MDN: reducedTransparency",
+   "in": [
+    "arbeit/APD-135 0045 Schritt 4 Wortlaut Beans.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/segmented-controls": {
+   "titel": "Apple HIG: Segmented controls",
+   "in": [
+    "arbeit/APD-135 0045 Schritt 4 Wortlaut Beans.md"
+   ]
+  },
+  "https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/SegmentedControl/Articles/SegmentedControlBasics.html": {
+   "titel": "Apple: Segmented Controls Overview",
+   "in": [
+    "arbeit/APD-135 0045 Schritt 4 Wortlaut Beans.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uiscrollview": {
+   "titel": "UIScrollView",
+   "in": [
+    "arbeit/APD-136 0059 Entscheidungsvorlage.md",
+    "arbeit/APD-136 Paket 3 scrollview 0061 Bau-Vorlage.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uiscrollview/scrollstotop": {
+   "titel": "scrollsToTop",
+   "in": [
+    "arbeit/APD-136 0059 Entscheidungsvorlage.md",
+    "arbeit/APD-136 Paket 3 scrollview 0061 Bau-Vorlage.md",
+    "arbeit/APD-37 Testfall-Liste.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uitextfield": {
+   "titel": "UITextField",
+   "in": [
+    "arbeit/APD-136 0059 Entscheidungsvorlage.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uitextfield/clearbuttonmode": {
+   "titel": "clearButtonMode",
+   "in": [
+    "arbeit/APD-136 0059 Entscheidungsvorlage.md",
+    "arbeit/APD-136 field 0061 Bau-Vorlage.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uilargecontentviewerinteraction": {
+   "titel": "UILargeContentViewerInteraction",
+   "in": [
+    "arbeit/APD-136 0059 Entscheidungsvorlage.md",
+    "arbeit/APD-136 Paket 4 0061 Bau-Vorlage.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/network/nwpathmonitor": {
+   "titel": "NWPathMonitor",
+   "in": [
+    "arbeit/APD-136 0059 Entscheidungsvorlage.md",
+    "arbeit/APD-136 Paket 4 0061 Bau-Vorlage.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/appkit/nscontrol/allowsexpansiontooltips": {
+   "titel": "allowsExpansionToolTips",
+   "in": [
+    "arbeit/APD-136 0059 Entscheidungsvorlage.md",
+    "arbeit/APD-136 Paket 4 0061 Bau-Vorlage.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uikeyboardlayoutguide": {
+   "titel": "UIKeyboardLayoutGuide",
+   "in": [
+    "arbeit/APD-136 0059 Entscheidungsvorlage.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uiview/sizetofit(": {
+   "titel": "Apple: sizeToFit()",
+   "in": [
+    "arbeit/APD-136 field 0061 Bau-Vorlage.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/entering-data": {
+   "titel": "HIG Entering data",
+   "in": [
+    "arbeit/APD-139 0061 Entscheidungsvorlage.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/edit-menus": {
+   "titel": "HIG Edit menus",
+   "in": [
+    "arbeit/APD-141 0061 Entscheidungsvorlage.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uiapplicationdelegate/application(_:didfinishlaunchingwithoptions": {
+   "titel": "application(_:didFinishLaunchingWithOptions:)",
+   "in": [
+    "arbeit/APD-142 0023 Klärung application.md"
+   ]
+  },
+  "https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html": {
+   "titel": "Core Foundation Keys",
+   "in": [
+    "arbeit/APD-142 0023 Klärung application.md"
+   ]
+  },
+  "https://caniuse.com/mdn-api_serviceworkerregistration_updateviacache": {
+   "titel": "caniuse",
+   "in": [
+    "arbeit/APD-142 0024 Klärung sw-Basis.md"
+   ]
+  },
+  "https://developer.mozilla.org/docs/Web/API/ServiceWorkerRegistration/updateViaCache": {
+   "titel": "MDN",
+   "in": [
+    "arbeit/APD-142 0024 Klärung sw-Basis.md"
+   ]
+  },
+  "https://onbugs.webkit.org/show_bug.cgi?id=254283": {
+   "titel": "WebKit 254283",
+   "in": [
+    "arbeit/APD-142 0024 Klärung sw-Basis.md"
+   ]
+  },
+  "https://bugs.webkit.org/show_bug.cgi?id=180826": {
+   "titel": "WebKit 180826",
+   "in": [
+    "arbeit/APD-142 0024 Klärung sw-Basis.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uifindinteraction.md": {
+   "titel": "Apple – UIFindInteraction",
+   "in": [
+    "arbeit/APD-142 0028 Möglichkeiten searchfield.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uifindsession.md": {
+   "titel": "Apple – UIFindSession",
+   "in": [
+    "arbeit/APD-142 0028 Möglichkeiten searchfield.md"
+   ]
+  },
+  "https://developer.apple.com/videos/play/wwdc2026/292/": {
+   "titel": "Apple – Design intuitive search experiences (WWDC26)",
+   "in": [
+    "arbeit/APD-142 0028 Möglichkeiten searchfield.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uinavigationitem": {
+   "titel": "UINavigationItem",
+   "in": [
+    "arbeit/APD-142 0058 Entscheidungsvorlage.md",
+    "arbeit/APD-149 Stufe 3 navigationbar 0061 Bau-Vorlage.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uisplitviewcontroller": {
+   "titel": "UISplitViewController",
+   "in": [
+    "arbeit/APD-142 0058 Entscheidungsvorlage.md",
+    "arbeit/APD-149 Stufe 3 splitview 0061 Bau-Vorlage.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uisplitviewcontroller/iscollapsed": {
+   "titel": "isCollapsed",
+   "in": [
+    "arbeit/APD-142 0058 Entscheidungsvorlage.md",
+    "arbeit/APD-149 Stufe 3 splitview 0061 Bau-Vorlage.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uisplitviewcontroller/preferredprimarycolumnwidth": {
+   "titel": "preferredPrimaryColumnWidth",
+   "in": [
+    "arbeit/APD-142 0058 Entscheidungsvorlage.md",
+    "arbeit/APD-149 Stufe 3 splitview 0061 Bau-Vorlage.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/foundation/numberformatter/maximumintegerdigits": {
+   "titel": "NumberFormatter",
+   "in": [
+    "arbeit/APD-142 0058 Entscheidungsvorlage.md",
+    "arbeit/APD-149 Stufe 4 0061 Bau-Vorlage.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/swiftui/textfield": {
+   "titel": "TextField",
+   "in": [
+    "arbeit/APD-142 0058 Entscheidungsvorlage.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/foundation/date/formatstyle": {
+   "titel": "Date.FormatStyle",
+   "in": [
+    "arbeit/APD-142 0058 Entscheidungsvorlage.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/tipkit/tipview": {
+   "titel": "TipView",
+   "in": [
+    "arbeit/APD-142 0058 Entscheidungsvorlage.md",
+    "arbeit/APD-149 Stufe 5 0061 Bau-Vorlage.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/offering-help": {
+   "titel": "HIG – Offering help",
+   "in": [
+    "arbeit/APD-142 0058 Entscheidungsvorlage.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uipopoverpresentationcontroller/barbuttonitem": {
+   "titel": "Seite",
+   "in": [
+    "arbeit/APD-149 0001 H-6 Befund und Apple-Abgleich.md",
+    "arbeit/APD-149 Recherche.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uipopoverpresentationcontroller/passthroughviews": {
+   "titel": "Seite",
+   "in": [
+    "arbeit/APD-149 0001 H-6 Befund und Apple-Abgleich.md",
+    "arbeit/APD-149 Recherche.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uipopovercontroller/present(from:permittedarrowdirections:animated": {
+   "titel": "Seite",
+   "in": [
+    "arbeit/APD-149 0001 H-6 Befund und Apple-Abgleich.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uibarbuttonitem/menu": {
+   "titel": "Seite",
+   "in": [
+    "arbeit/APD-149 0001 H-6 Befund und Apple-Abgleich.md",
+    "arbeit/APD-149 Recherche.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/detent/custom(identifier:resolver": {
+   "titel": "",
+   "in": [
+    "arbeit/APD-149 0003 Schritt 15 und Blatt iPhone.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uimenuelement/subtitle": {
+   "titel": "subtitle",
+   "in": [
+    "arbeit/APD-149 0051 Möglichkeiten Schritt 2.md"
+   ]
+  },
+  "https://developer.apple.com/videos/play/wwdc2022/10070/": {
+   "titel": "Build a desktop-class iPad app (WWDC22)",
+   "in": [
+    "arbeit/APD-149 0051 Möglichkeiten Schritt 2.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uiadaptivepresentationcontrollerdelegate/presentationcontrollerdiddismiss(_": {
+   "titel": "didDismiss",
+   "in": [
+    "arbeit/APD-149 Recherche.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uiadaptivepresentationcontrollerdelegate/presentationcontrollershoulddismiss(_": {
+   "titel": "shouldDismiss",
+   "in": [
+    "arbeit/APD-149 Recherche.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uiviewcontroller/ismodalinpresentation": {
+   "titel": "isModalInPresentation",
+   "in": [
+    "arbeit/APD-149 Recherche.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uimodalpresentationstyle/popover": {
+   "titel": "popover",
+   "in": [
+    "arbeit/APD-149 Recherche.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uimodalpresentationstyle/pagesheet": {
+   "titel": "pageSheet",
+   "in": [
+    "arbeit/APD-149 Recherche.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/swiftui/view/confirmationdialog(_:ispresented:titlevisibility:actions": {
+   "titel": "confirmationDialog",
+   "in": [
+    "arbeit/APD-149 Recherche.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uiview/tintadjustmentmode-swift.property": {
+   "titel": "tintAdjustmentMode",
+   "in": [
+    "arbeit/APD-149 Recherche.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uiresponder/canperformaction(_:withsender": {
+   "titel": "canPerformAction",
+   "in": [
+    "arbeit/APD-149 Recherche.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uiresponder/validate(_": {
+   "titel": "validate",
+   "in": [
+    "arbeit/APD-149 Recherche.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uimenuelement/attributes": {
+   "titel": "Attributes",
+   "in": [
+    "arbeit/APD-149 Recherche.md",
+    "arbeit/P-141 0048 Rückmeldung.md",
+    "arbeit/P-141 0048 Vorschlag Backlog.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uimenuelement/state": {
+   "titel": "State",
+   "in": [
+    "arbeit/APD-149 Recherche.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uimenu/options-swift.struct": {
+   "titel": "UIMenu.Options",
+   "in": [
+    "arbeit/APD-149 Recherche.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uibarbuttonitem/primaryaction": {
+   "titel": "primaryAction",
+   "in": [
+    "arbeit/APD-149 Recherche.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/swiftui/buttonrole": {
+   "titel": "ButtonRole",
+   "in": [
+    "arbeit/APD-149 Recherche.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/swiftui/toolbaritemplacement": {
+   "titel": "ToolbarItemPlacement",
+   "in": [
+    "arbeit/APD-149 Recherche.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/the-menu-bar": {
+   "titel": "The menu bar",
+   "in": [
+    "arbeit/APD-149 Recherche.md"
+   ]
+  },
+  "https://bugs.webkit.org/show_bug.cgi?id=15548": {
+   "titel": "WebKit 15548",
+   "in": [
+    "arbeit/APD-149 Stufe 2 0057 Entscheidungsvorlage.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/quicklook/qlpreviewcontroller": {
+   "titel": "QLPreviewController",
+   "in": [
+    "arbeit/APD-149 Stufe 2 0057 Entscheidungsvorlage.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uiactivityviewcontroller": {
+   "titel": "UIActivityViewController",
+   "in": [
+    "arbeit/APD-149 Stufe 2 0057 Entscheidungsvorlage.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uiprintinfo/orientation-swift.property": {
+   "titel": "UIPrintInfo.orientation",
+   "in": [
+    "arbeit/APD-149 Stufe 2 0057 Entscheidungsvorlage.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/foundation/numberformatter": {
+   "titel": "NumberFormatter",
+   "in": [
+    "arbeit/APD-149 Stufe 4 0061 Bau-Vorlage.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/foundation/numberformatter/maximumfractiondigits": {
+   "titel": "maximumFractionDigits",
+   "in": [
+    "arbeit/APD-149 Stufe 4 0061 Bau-Vorlage.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/foundation/numberformatter/usesgroupingseparator": {
+   "titel": "usesGroupingSeparator",
+   "in": [
+    "arbeit/APD-149 Stufe 4 0061 Bau-Vorlage.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uidatepicker": {
+   "titel": "UIDatePicker",
+   "in": [
+    "arbeit/APD-149 Stufe 4 0061 Bau-Vorlage.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uidatepickerstyle/compact": {
+   "titel": "compact",
+   "in": [
+    "arbeit/APD-149 Stufe 4 0061 Bau-Vorlage.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/foundation/dateformatter": {
+   "titel": "DateFormatter",
+   "in": [
+    "arbeit/APD-149 Stufe 4 0061 Bau-Vorlage.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uitextview": {
+   "titel": "UITextView",
+   "in": [
+    "arbeit/APD-149 Stufe 4 0061 Bau-Vorlage.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller": {
+   "titel": "",
+   "in": [
+    "arbeit/APD-151 Apple-Abgleich und Testfall-Liste.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass": {
+   "titel": "",
+   "in": [
+    "arbeit/APD-151 Apple-Abgleich und Testfall-Liste.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uinavigationcontroller/interactivepopgesturerecognizer": {
+   "titel": "interactivePopGestureRecognizer",
+   "in": [
+    "arbeit/APD-155 0061 Entscheidungsvorlage.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uinavigationcontroller/interactivecontentpopgesturerecognizer": {
+   "titel": "interactiveContentPopGestureRecognizer",
+   "in": [
+    "arbeit/APD-155 0061 Entscheidungsvorlage.md"
+   ]
+  },
+  "https://developer.apple.com/forums/thread/824765": {
+   "titel": "Apple Developer Forums – iOS Safari keyboard shifts entire viewport and moves fixed header",
+   "in": [
+    "arbeit/APD-24 Analyse nach P-56.md"
+   ]
+  },
+  "https://bugs.webkit.org/show_bug.cgi?id=300523": {
+   "titel": "WebKit Bugzilla 300523",
+   "in": [
+    "arbeit/APD-24 Analyse nach P-56.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uicalendarselection": {
+   "titel": "Quelle",
+   "in": [
+    "arbeit/APD-26 Datumserfassung Apple und andere Apps.md"
+   ]
+  },
+  "https://developer.apple.com/forums/thread/844562": {
+   "titel": "Apple-Entwicklerforum 844562",
+   "in": [
+    "arbeit/APD-30 Wischaktionen Muster und Apple-Abgleich.md"
+   ]
+  },
+  "https://developer.apple.com/forums/thread/811328": {
+   "titel": "Forum 811328",
+   "in": [
+    "arbeit/APD-30 Wischaktionen Muster und Apple-Abgleich.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uiactionsheet.md": {
+   "titel": "UIActionSheet",
+   "in": [
+    "arbeit/APD-30 Wischaktionen allgemeine Regel und Sprechblase.md"
+   ]
+  },
+  "https://developer.apple.com/forums/thread/720480": {
+   "titel": "Entwicklerforum 720480",
+   "in": [
+    "arbeit/APD-30 Wischaktionen allgemeine Regel und Sprechblase.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/popovers.md": {
+   "titel": "HIG – Popovers",
+   "in": [
+    "arbeit/APD-30 Wischaktionen allgemeine Regel und Sprechblase.md"
+   ]
+  },
+  "https://developer.apple.com/support/enrollment/": {
+   "titel": "",
+   "in": [
+    "arbeit/APD-38 Framework-Vergleich.html"
+   ]
+  },
+  "https://developer.apple.com/xcode-cloud/get-started": {
+   "titel": "",
+   "in": [
+    "arbeit/APD-38 Framework-Vergleich.html"
+   ]
+  },
+  "https://developer.apple.com/programs/whats-included/": {
+   "titel": "",
+   "in": [
+    "arbeit/APD-38 Framework-Vergleich.html"
+   ]
+  },
+  "https://developer.apple.com/forums/thread/800125": {
+   "titel": "",
+   "in": [
+    "arbeit/APD-38 Framework-Vergleich.html"
+   ]
+  },
+  "https://developer.apple.com/help/app-store-connect/manage-app-accessibility/larger-text-evaluation-criteria": {
+   "titel": "Larger Text evaluation criteria",
+   "in": [
+    "arbeit/APD-43 Teil 2 Klärung.md"
+   ]
+  },
+  "https://developer.apple.com/design/human-interface-guidelines/gestures": {
+   "titel": "HIG – Gestures",
+   "in": [
+    "arbeit/APD-61 Teil 1 Testfall-Liste.md"
+   ]
+  },
+  "https://developer.apple.com/forums/thread/794998": {
+   "titel": "Apple-Entwicklerforum",
+   "in": [
+    "arbeit/APD-61 Teil 2 Testfall-Liste.md"
+   ]
+  },
+  "https://webkit.org/blog/15865/webkit-features-in-safari-18-0/": {
+   "titel": "WebKit – Features in Safari 18.0",
+   "in": [
+    "arbeit/APD-63 Testfall-Liste.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/foundation/bundle/preferredlocalizations": {
+   "titel": "preferredLocalizations",
+   "in": [
+    "arbeit/APD-70 0061 Entscheidungsvorlage.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/xcode/localizing-and-varying-text-with-a-string-catalog": {
+   "titel": "String Catalog",
+   "in": [
+    "arbeit/APD-70 0061 Entscheidungsvorlage.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/tipkit/highlightingappfeatureswithtipkit": {
+   "titel": "TipKit – Highlighting app features",
+   "in": [
+    "arbeit/APD-74 Testfall-Liste.md"
+   ]
+  },
+  "https://lists.w3.org/Archives/Public/public-dxwg-wg/2017Sep/0060.html": {
+   "titel": "W3C-Liste – Kennungen für Anforderungen",
+   "in": [
+    "arbeit/APD-78 Recherche Präfixe.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uisplitviewcontroller/splitbehavior-swift.enum/tile": {
+   "titel": "",
+   "in": [
+    "arbeit/APD-97 Klärung.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uisplitviewcontroller/splitbehavior-swift.enum/overlay": {
+   "titel": "",
+   "in": [
+    "arbeit/APD-97 Klärung.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/uikit/uisplitviewcontroller/preferredsplitbehavior": {
+   "titel": "",
+   "in": [
+    "arbeit/APD-97 Klärung.md"
+   ]
+  },
+  "https://developer.apple.com/documentation/swiftui/view/menuactiondismissbehavior(_": {
+   "titel": "",
+   "in": [
+    "arbeit/P-141 0048 Rückmeldung.md"
+   ]
+  },
+  "https://support.apple.com/en-by/guide/iphone/iph12eb1545e/ios": {
+   "titel": "Flyer",
+   "in": [
+    "arbeit/RLB-6 0072 Entscheidungsvorlage.md"
+   ]
+  },
+  "https://support.apple.com/guide/iphone/learn-iphone-screen-visual-intelligence-emvqp5vyxukx/ios": {
+   "titel": "Bildschirm",
+   "in": [
+    "arbeit/RLB-6 0072 Entscheidungsvorlage.md"
+   ]
+  },
+  "https://support.apple.com/guide/shortcuts/use-apple-intelligence-in-shortcuts-tpg3vrvwmclv/ios": {
+   "titel": "Kurzbefehle",
+   "in": [
+    "arbeit/RLB-6 0072 Entscheidungsvorlage.md"
+   ]
+  }
+ },
+ "bilder": {
+  "apple-referenz/ipad/einstellungen/einstellungen-01-hoch.png": "a2ada166968da077",
+  "apple-referenz/ipad/einstellungen/einstellungen-02-quer.png": "e8f9206ab7a836a3",
+  "apple-referenz/ipad/notizen/notizen-01-hoch.png": "31e8aed7e2806c13",
+  "apple-referenz/ipad/notizen/notizen-02-quer.png": "76db8348ffe98a25",
+  "apple-referenz/iphone/notizen/notizen-01-notiz-bearbeiten.png": "642eaf66d031b75c",
+  "apple-referenz/iphone/notizen/notizen-02-ordner-kontextmenue.png": "9c278dd340110578",
+  "apple-referenz/iphone/notizen/notizen-03-neue-notiz.png": "b163030db32f5144",
+  "apple-referenz/iphone/notizen/notizen-04-notiz-menue.png": "aff4791b6a2efff8",
+  "apple-referenz/iphone/notizen/notizen-05-notiz-ansehen.png": "737bceeae88803db",
+  "apple-referenz/iphone/notizen/notizen-06-notizliste.png": "5c0e99aca630dc5c",
+  "apple-referenz/iphone/notizen/notizen-07-ordner.png": "b38578a58e2d182d",
+  "apple-referenz/iphone/notizen/notizen-08-suche-leer.png": "bec5aedc69bc36ba",
+  "apple-referenz/iphone/notizen/notizen-09-suche-treffer.png": "fd86ae71c7c54501"
+ },
+ "dokumente": [
+  "arbeit/0041 Nr. 30 Erinnerung Rücksetzzeit Wortlaut.md",
+  "arbeit/0042 Stand und Übergabe-Vorschlag.md",
+  "arbeit/0042 Workflow Hilfsagent und Vorprüfungen.md",
+  "arbeit/0043 Bericht 5.12.1.md",
+  "arbeit/0043 Nächstes APD-Thema.md",
+  "arbeit/0043 Nächstes Thema.md",
+  "arbeit/0043 Vorschlag 2 Prüfung alte CSS-Klassen.md",
+  "arbeit/0043 Vorschlag 3 Wortlaut R-1.8.md",
+  "arbeit/0044 Antwort Bean statt Stichprobe.md",
+  "arbeit/0044 Nächster Schritt.md",
+  "arbeit/0044 Reihenfolge APD-Themen.md",
+  "arbeit/0044 Vorschlag Mehr und Wachsen in der App.md",
+  "arbeit/0054 Entscheidungen Vorarbeit.md",
+  "arbeit/0055 Bau-Frage 5.16.0 mit V1.md",
+  "arbeit/0055 Bau-Frage 5.16.0.md",
+  "arbeit/0055 Bericht 5.16.0 mit V1.md",
+  "arbeit/0055 Bericht 5.16.0.md",
+  "arbeit/0055 Nach dem Nein zu 5.16.0.md",
+  "arbeit/0055 Nächster Schritt nach 5.16.0.md",
+  "arbeit/0055 Nächster Schritt nach dem Bericht.md",
+  "arbeit/0056 Alle Themen mit Priorität 1 vor 5.16.0.md",
+  "arbeit/0056 Bau-Frage 5.16.0 mit weiteren Themen.md",
+  "arbeit/0056 Bericht 5.16.0 – 3.73.0.md",
+  "arbeit/0056 Fragen für die Nacht.md",
+  "arbeit/0060 Entscheidungen Vorarbeit.md",
+  "arbeit/0061 Bündeln Auftrag Sitzungen.md",
+  "arbeit/0061 Entscheidungen Vorarbeit.md",
+  "arbeit/0061 Fehler selbst beheben und Tempo.md",
+  "arbeit/0061 Fragen aus den Bau-Sitzungen.md",
+  "arbeit/0061 Gefundene Fehler.md",
+  "arbeit/0061 Sichtung Später.md",
+  "arbeit/0061 Stand Hilfsagenten Vorarbeit.md",
+  "arbeit/0061 Wortlaut gesammelt.md",
+  "arbeit/0063 Auftrag Nacht 24.12.2026.md",
+  "arbeit/0063 Korrektur 5.19.3/AppDesign.patch",
+  "arbeit/0063 Korrektur 5.19.3/Lies mich.md",
+  "arbeit/0063 Korrektur 5.19.3/ReiseLogBuch.patch",
+  "arbeit/0063 Wortlaut 5.21.0.md",
+  "arbeit/0063 Wortlaut Schatten und Liste.md",
+  "arbeit/0065 P-148-1 Zwischenablage.md",
+  "arbeit/0065 Wortlaut R-5.1 und Rueckfragen.md",
+  "arbeit/0069 Ergebnis Fehlersuche.md",
+  "arbeit/0070 Ergebnis Tippdauer.md",
+  "arbeit/0071 Ergebnis APD-195 Neue Version.md",
+  "arbeit/0072 Ergebnis Datensicherheit.md",
+  "arbeit/0072 Ergebnis RLB-6.md",
+  "arbeit/0073 Ergebnis APD-80 Kontrast dunkel.md",
+  "arbeit/0103 Bau-Frage 4.57.0.md",
+  "arbeit/0103 Lagebild.md",
+  "arbeit/0103 Was noch offen ist.md",
+  "arbeit/0105 Bau-Frage 4.57.0.md",
+  "arbeit/0105 Lagebild.md",
+  "arbeit/0105 RLB-120 W-8 und B-11.md",
+  "arbeit/0106 Bericht 4.57.0.md",
+  "arbeit/0106 Lagebild.md",
+  "arbeit/0107 Bau-Frage 3.55.1.md",
+  "arbeit/0107 Bericht 3.55.1.md",
+  "arbeit/0107 Brainstorming Prüfumfang.md",
+  "arbeit/0107 Lagebild.md",
+  "arbeit/0107 P-101 Rückmeldung.md",
+  "arbeit/0107 RLB-124 Auswertung.md",
+  "arbeit/0107 RLB-124 Befund.md",
+  "arbeit/0107 RLB-124 Hinweis Wortlaut.md",
+  "arbeit/0107 RLB-124 Versuch.md",
+  "arbeit/0107 Rückfrage P-101.md",
+  "arbeit/0108 APD-128 Klärung.md",
+  "arbeit/0108 APD-128 Wortlaut.md",
+  "arbeit/0108 Bau-Frage 4.58.0.md",
+  "arbeit/0108 Bericht 4.58.0.md",
+  "arbeit/0108 Lagebild.md",
+  "arbeit/0108 RLB-121 Klärung.md",
+  "arbeit/0109 Lagebild.md",
+  "arbeit/0109 RLB-121 Bau-Frage.md",
+  "arbeit/0109 RLB-121 Muster.md",
+  "arbeit/0109 RLB-121 Wortlaut.md",
+  "arbeit/0109 RLB-121 allgemein.md",
+  "arbeit/0110 RLB-121 Wortlaut ts-um.md",
+  "arbeit/0110 RLB-121 iPad hoch.md",
+  "arbeit/0111 Bericht 3.56.0.md",
+  "arbeit/0112 APD-129 Bau-Frage.md",
+  "arbeit/0112 APD-129 Messung.md",
+  "arbeit/0112 Bericht 3.56.1.md",
+  "arbeit/0112 Lagebild.md",
+  "arbeit/0112 P-103 Rückmeldung.md",
+  "arbeit/0114 Bericht 4.59.2.md",
+  "arbeit/0114 Lagebild.md",
+  "arbeit/0116 Lagebild.md",
+  "arbeit/0116 Priorisierung größere Themen.md",
+  "arbeit/0118 Bau-Frage 4.59.3.md",
+  "arbeit/0118 Empfehlung zwei weitere kleine Themen.md",
+  "arbeit/0118 Stand nach dem ersten Prüflauf 4.59.3.md",
+  "arbeit/0122 Lagebild.md",
+  "arbeit/0122 Stand Befund APD-135.md",
+  "arbeit/0123 Bau-Frage 4.60.0.md",
+  "arbeit/0123 Entscheidungen APD-135.md",
+  "arbeit/0123 Kapselung Klärung.md",
+  "arbeit/0123 Lagebild.md",
+  "arbeit/0125 APD-136 Schnittstelle swipeactions.md",
+  "arbeit/0125 APD-136 Wortlaut allgemeine Regel.md",
+  "arbeit/0125 Bau 4.60.0 Zwischenstand.md",
+  "arbeit/0125 Bau-Frage 4.60.0.md",
+  "arbeit/0125 Bericht 4.60.0.md",
+  "arbeit/0125 Usertest P-107 Befund.md",
+  "arbeit/0125 messung Fehlalarm Modell.md",
+  "arbeit/0126 Lagebild.md",
+  "arbeit/0126 P-107 Fehler Befund und Wortlaut.md",
+  "arbeit/0126 Stand nach Nein zum Bau.md",
+  "arbeit/0127 Bau-Frage 4.60.1.md",
+  "arbeit/0127 Bericht 4.60.1.md",
+  "arbeit/0127 Frage AD-Bean-Prüfung.md",
+  "arbeit/0127 Lagebild.md",
+  "arbeit/0127 RLB-125 Reiselogbuch sperren.md",
+  "arbeit/0128 P-108 Notizen Messung.md",
+  "arbeit/0128 P-108 Rückmeldung und Klärung.md",
+  "arbeit/0128 P-108 Wischaktionen Muster.html",
+  "arbeit/0128 P-108 Wischaktionen Muster.md",
+  "arbeit/0129 Bericht 4.60.2.md",
+  "arbeit/0129 Lagebild.md",
+  "arbeit/0129 P-108 Bau-Frage.md",
+  "arbeit/0129 P-108 Wortlaut.md",
+  "arbeit/0130 Bericht 4.60.3.md",
+  "arbeit/0130 Lagebild.md",
+  "arbeit/0130 P-109 Bau-Frage.md",
+  "arbeit/0130 P-109 Notizen Messung.md",
+  "arbeit/0130 P-109 Rückmeldung.md",
+  "arbeit/0130 P-109 Wischaktionen Muster.html",
+  "arbeit/0130 P-109 Wischaktionen Muster.md",
+  "arbeit/0130 P-109 Wortlaut.md",
+  "arbeit/0130 Stand vor der Übergabe.md",
+  "arbeit/0131 Bericht 4.61.0.md",
+  "arbeit/0131 Lagebild.md",
+  "arbeit/0131 PROMPT W-33 Wortlaut.md",
+  "arbeit/0132 Bau-Frage Import 1.4.0.md",
+  "arbeit/0132 Bericht Import 1.4.0.md",
+  "arbeit/0133 Bau-Frage 4.62.0.md",
+  "arbeit/0133 Bericht 4.62.0.md",
+  "arbeit/0133 Kleine Themen.md",
+  "arbeit/0133 Lagebild.md",
+  "arbeit/0133 W-51 Rest Wortlaut.md",
+  "arbeit/0134 Analyse Sitzungsstart.md",
+  "arbeit/0134 Lagebild.md",
+  "arbeit/0134 RLB-127 Dateiname.md",
+  "arbeit/0134 Stand und Übergabe-Vorschlag.md",
+  "arbeit/0134 Vorschlag geführte Eingabe.md",
+  "arbeit/0134 Wizard Gestaltung Optionen.md",
+  "arbeit/0135 Bericht Paket 5 vorbereitet.md",
+  "arbeit/0135 Lagebild.md",
+  "arbeit/0136 AD-Bean zuerst.md",
+  "arbeit/0136 APD-138 Klärung.md",
+  "arbeit/0136 Bericht 4.63.0.md",
+  "arbeit/0136 Lagebild.md",
+  "arbeit/0137 Lagebild.md",
+  "arbeit/0137 Vorschlag AD-Bean hinweis und Absicherung.md",
+  "arbeit/0139 APD-140 Bean-Katalog Vorschlag.md",
+  "arbeit/0139 Bericht B-3.1.md",
+  "arbeit/0139 Lagebild.md",
+  "arbeit/0140 Bericht B-3.2.md",
+  "arbeit/0141 APD-140 Muster.md",
+  "arbeit/0141 Lagebild.md",
+  "arbeit/0142 APD-140 Bau-Frage.md",
+  "arbeit/0142 APD-140 Wortlaut R-1.13.md",
+  "arbeit/0142 APD-142 Vorschlag Backlog.md",
+  "arbeit/0142 Bau-Frage 4.65.0.md",
+  "arbeit/0142 Themen vor 4.65.0.md",
+  "arbeit/0143 Begriff Fabrik Vorschlag.md",
+  "arbeit/0144 APD-136 Bean gedrueckt Vorschlag.md",
+  "arbeit/0144 Bean-Namen englisch Vorschlag.md",
+  "arbeit/0144 Begriff Anlegen Wortlaut.md",
+  "arbeit/0145 APD-136 Bean sourcehighlight Vorschlag.md",
+  "arbeit/0145 Brainstorming Namen.md",
+  "arbeit/0145 Code englisch Wortlaut.md",
+  "arbeit/0145 Namen nach Vorbild.md",
+  "arbeit/0145 Praefix UI.md",
+  "arbeit/0145 entfernen disconnect.md",
+  "arbeit/0147 Bericht 4.67.1.md",
+  "arbeit/0147 Lagebild.md",
+  "arbeit/0147 Mehr-Schaltflaechen Vergleich.md",
+  "arbeit/0147 P-117 Rueckmeldung.md",
+  "arbeit/0147 P-118 Bau-Frage.md",
+  "arbeit/0147 P-118 Muster.html",
+  "arbeit/0147 P-118 Muster.md",
+  "arbeit/0147 P-118 Rueckmeldung.md",
+  "arbeit/0147 P-118 Wortlaut R-3.6.md",
+  "arbeit/0147 Usertest P-117.md",
+  "arbeit/0148 Bau-Frage 4.67.2.md",
+  "arbeit/0148 P-118 F-1 Satz R-3.6.md",
+  "arbeit/0148 P-118 F-2 Wortlaut.md",
+  "arbeit/0148 RLB-125 Klaerung.md",
+  "arbeit/0148 RLB-125 Muster 2.md",
+  "arbeit/0148 RLB-125 Muster.md",
+  "arbeit/0149 APD-135 B-3.3 Schritt 2 Vorschlag.md",
+  "arbeit/0149 APD-144 Geraetetest.md",
+  "arbeit/0149 Bau-Frage 4.67.2.md",
+  "arbeit/0149 Lagebild.md",
+  "arbeit/0149 RLB-125 Frage Muster 2.md",
+  "arbeit/0149 RLB-125 Muster 3.md",
+  "arbeit/0149 RLB-125 Regel und Loeschabfrage Wortlaut.md",
+  "arbeit/0149 Themen vor der Uebergabe.md",
+  "arbeit/0150 APD-145 APD-142 RLB-126 Klaerung.md",
+  "arbeit/0150 Bau-Frage 4.67.2.md",
+  "arbeit/0150 Lagebild.md",
+  "arbeit/0150 RLB-125 Rest.md",
+  "arbeit/0152 RLB-125 Bau-Frage.md",
+  "arbeit/0152 RLB-125 Stand Bau.md",
+  "arbeit/0153 Bericht 3.58.0.md",
+  "arbeit/0153 Lagebild.md",
+  "arbeit/0153 P-120 Auswertung.md",
+  "arbeit/0153 P-120 Rueckfrage.md",
+  "arbeit/0153 RLB-125 Kontextmenue iPhone quer.md",
+  "arbeit/0153-muster-ende.png",
+  "arbeit/0153-muster-t0.png",
+  "arbeit/0153-muster-t1.png",
+  "arbeit/0153-vorher-t0.png",
+  "arbeit/0154 Lagebild.md",
+  "arbeit/0154 P-120 Korrekturen.md",
+  "arbeit/0155 Lagebild.md",
+  "arbeit/0156 APD-135 B-3.3 Schritt 2 Stand.md",
+  "arbeit/0156 Bericht P-121 Korrekturen.md",
+  "arbeit/0156 Frage groesseres Thema.md",
+  "arbeit/0156 Lagebild.md",
+  "arbeit/0158 Bau-Frage.md",
+  "arbeit/0158 Lagebild.md",
+  "arbeit/0158 P-122 Vorschlag.md",
+  "arbeit/0159 AD-Bean notice Vorschlag.md",
+  "arbeit/0159 AD-Bean notice Wortlaut und Bau-Frage.md",
+  "arbeit/0159 Bericht 4.70.0 3.58.3.md",
+  "arbeit/0159 Lagebild.md",
+  "arbeit/0160 P-123 Vorschlag.md",
+  "arbeit/0161 APD-147 Analyse.md",
+  "arbeit/0161 APD-147 fertiges AppDesign.md",
+  "arbeit/0161 Bau-Frage.md",
+  "arbeit/0161 Bericht 4.70.1.md",
+  "arbeit/0161 Lagebild.md",
+  "arbeit/0161 Rückmeldung P-124.md",
+  "arbeit/0161 Zwei Themen.md",
+  "arbeit/0162 AD-Bean alert – wie sie rechnet.md",
+  "arbeit/0162 Framework Steuer-Bean Ideen.md",
+  "arbeit/0162 Lagebild.md",
+  "arbeit/0162 P-124 Nachbau und Vorschlag.md",
+  "arbeit/0163 Lagebild.md",
+  "arbeit/0164 APD-149 Recherche und Varianten.md",
+  "arbeit/0164 Lagebild.md",
+  "arbeit/0164 RLB-126 AD-Bean recentlydeleted Aufteilung.md",
+  "arbeit/0164 RLB-126 Apple-Abgleich.md",
+  "arbeit/0164 RLB-126 Plan Muster.md",
+  "arbeit/0164 Uebergabe Framework.md",
+  "arbeit/0164 Usertest P-125.md",
+  "arbeit/0164 Vorschlag aria-expanded.md",
+  "arbeit/0164 Wie weiter.md",
+  "arbeit/0165 Lagebild.md",
+  "arbeit/0165 RLB-126 Muster.md",
+  "arbeit/0165 RLB-126 Stand und wie weiter.md",
+  "arbeit/0166 Lagebild.md",
+  "arbeit/0166 RLB-126 Bau-Frage.md",
+  "arbeit/0166 Wo weiter.md",
+  "arbeit/0167 Bericht 4.71.0 – 3.59.0.md",
+  "arbeit/0167 Lagebild.md",
+  "arbeit/0168 Aufgefallen Punkt 1.md",
+  "arbeit/0168 Aufgefallen Punkt 2.md",
+  "arbeit/0168 Aufgefallen Punkt 3.md",
+  "arbeit/0168 Aufgefallen Punkt 4.md",
+  "arbeit/0168 Aufgefallen Punkt 5.md",
+  "arbeit/0168 Aufgefallen Punkt 6.md",
+  "arbeit/0168 Aufgefallen Punkt 7.md",
+  "arbeit/0168 Lagebild.md",
+  "arbeit/0168 P-126 Abfrage.md",
+  "arbeit/0168 Punkt 1 Vorschlag.md",
+  "arbeit/4.57.0 Testfall-Liste.md",
+  "arbeit/APD-101 Testfall-Liste.md",
+  "arbeit/APD-101 Wortlaut.md",
+  "arbeit/APD-102 Testfall-Liste.md",
+  "arbeit/APD-102 Wortlaut.md",
+  "arbeit/APD-103 Testfall-Liste.md",
+  "arbeit/APD-104 Muster.html",
+  "arbeit/APD-104 Testfall-Liste.md",
+  "arbeit/APD-104 Wortlaut.md",
+  "arbeit/APD-105 Muster.html",
+  "arbeit/APD-105 Testfall-Liste.md",
+  "arbeit/APD-105 Wortlaut.md",
+  "arbeit/APD-106 Messung.html",
+  "arbeit/APD-106 Messungen/2026-11-01 iPhone hoch Muster.txt",
+  "arbeit/APD-106 Muster prüfen.mjs",
+  "arbeit/APD-106 Smiley Muster.html",
+  "arbeit/APD-106 Testfall-Liste.md",
+  "arbeit/APD-106 auswerten.mjs",
+  "arbeit/APD-107 Muster.html",
+  "arbeit/APD-107 Testfall-Liste.md",
+  "arbeit/APD-107 Wortlaut.md",
+  "arbeit/APD-108 Testfall-Liste.md",
+  "arbeit/APD-109 Testfall-Liste.md",
+  "arbeit/APD-110 Testfall-Liste.md",
+  "arbeit/APD-111 Muster.html",
+  "arbeit/APD-112 Testfall-Liste.md",
+  "arbeit/APD-113 Push und Kontext Wortlaut und Testfall-Liste.md",
+  "arbeit/APD-113 Rest und APD-117 Wortlaut.md",
+  "arbeit/APD-113 Teil 6 Testfall-Liste.md",
+  "arbeit/APD-113 Teil 6 Wortlaut.md",
+  "arbeit/APD-113 Teile 1 bis 4 Befund und Testfall-Liste.md",
+  "arbeit/APD-114 Testfall-Liste.md",
+  "arbeit/APD-114 Wortlaut.md",
+  "arbeit/APD-115 0042 Behebung und Prüflauf 2.md",
+  "arbeit/APD-115 0042 Ursache Prüflauf.md",
+  "arbeit/APD-115 Befund.md",
+  "arbeit/APD-115 Messungen/2026-11-07 iPad quer Quartier dann Ort.txt",
+  "arbeit/APD-115 Messungen/2026-11-07 iPad quer W-1 Quartier dann Ort.txt",
+  "arbeit/APD-115 Messungen/2026-11-07 iPad quer W-1 zweite Messung.txt",
+  "arbeit/APD-115 Messungen/2026-11-07 iPad quer W-2 Quartier dann Ort.txt",
+  "arbeit/APD-115 Messungen/2026-11-07 iPad quer W-3 dritte Messung.txt",
+  "arbeit/APD-115 Messungen/2026-11-07 iPad quer W-4 dritte Messung.txt",
+  "arbeit/APD-115 Messungen/2026-11-07 iPhone hoch W-1 zweite Messung.txt",
+  "arbeit/APD-115 Messungen/2026-11-07 iPhone hoch W-2 Quartier dann Ort.txt",
+  "arbeit/APD-115 Messungen/2026-11-08 iPhone hoch W-3 dritte Messung.txt",
+  "arbeit/APD-115 Messungen/2026-11-08 iPhone hoch W-4 dritte Messung.txt",
+  "arbeit/APD-115 Muster bauen.mjs",
+  "arbeit/APD-115 Muster prüfen.mjs",
+  "arbeit/APD-115 Testfall-Liste.md",
+  "arbeit/APD-115/index.html",
+  "arbeit/APD-115/ui.js",
+  "arbeit/APD-116 Fertig klären.md",
+  "arbeit/APD-116 Klärung.md",
+  "arbeit/APD-116 Muster prüfen.mjs",
+  "arbeit/APD-116/index.html",
+  "arbeit/APD-118 0060 Tipp am oberen Rand.md",
+  "arbeit/APD-118 bis APD-120 Wortlaut Bau 4.54.0.md",
+  "arbeit/APD-12 Testfall-Liste.md",
+  "arbeit/APD-120 Muster.html",
+  "arbeit/APD-120 Testfall-Liste.md",
+  "arbeit/APD-121 Wortlaut und Testfall-Liste.md",
+  "arbeit/APD-122 RLB-119 Wortlaut und Testfall-Liste.md",
+  "arbeit/APD-123 Zusammenarbeit ohne Regelwächter Wortlaut.md",
+  "arbeit/APD-124 0067 Testfall-Liste.md",
+  "arbeit/APD-124 Klärung und Testfall-Liste.md",
+  "arbeit/APD-124 Muster bauen.mjs",
+  "arbeit/APD-124 Muster prüfen.mjs",
+  "arbeit/APD-124/index.html",
+  "arbeit/APD-124/ui.js",
+  "arbeit/APD-125 Datei vor jeder Kachel Wortlaut.md",
+  "arbeit/APD-126 Muster bauen.mjs",
+  "arbeit/APD-126 Muster prüfen.mjs",
+  "arbeit/APD-126 RLB-123 Klärung und Wortlaut.md",
+  "arbeit/APD-126/index.html",
+  "arbeit/APD-126/ui.js",
+  "arbeit/APD-127 Messung und Testfall-Liste.md",
+  "arbeit/APD-127 Muster R-1.12 prüfen.mjs",
+  "arbeit/APD-127 Muster bauen.mjs",
+  "arbeit/APD-127 Muster prüfen.mjs",
+  "arbeit/APD-127 auswerten.mjs",
+  "arbeit/APD-127/app/index.html",
+  "arbeit/APD-127/app/ui.js",
+  "arbeit/APD-127/index.html",
+  "arbeit/APD-128 Testfall-Liste.md",
+  "arbeit/APD-129 Befund und Testfall-Liste.md",
+  "arbeit/APD-129 Teil 2 Befund und Testfall-Liste.md",
+  "arbeit/APD-129 Teil 2 Wortlaut.md",
+  "arbeit/APD-129/messung-2026-11-14-0948.txt",
+  "arbeit/APD-129/messung-2026-11-14-2137.txt",
+  "arbeit/APD-13 Klärung und Testfall-Liste.md",
+  "arbeit/APD-130 Modell und Aufwand Wortlaut.md",
+  "arbeit/APD-130 Teil 2 Aufwand Wortlaut.md",
+  "arbeit/APD-131 Reste aus 0106 Wortlaut.md",
+  "arbeit/APD-133 Befund Drehen.md",
+  "arbeit/APD-133 Wortlaut Designrichtlinie 13.md",
+  "arbeit/APD-135 0041 B-3.3 Schritt 3 Möglichkeiten.md",
+  "arbeit/APD-135 0041 B-3.3 Schritt 3 Wortlaut Beans.md",
+  "arbeit/APD-135 0041 B-3.3 Schritt 3 Zuschnitt Beans.md",
+  "arbeit/APD-135 0041 Prüflauf 5.12.0 rot.md",
+  "arbeit/APD-135 0041 Stand Hilfsagenten.md",
+  "arbeit/APD-135 0043 Baustein-Anteil Nachweis-Tabelle.md",
+  "arbeit/APD-135 0043 Frage Möglichkeit.md",
+  "arbeit/APD-135 0043 Stand Hilfsagenten.md",
+  "arbeit/APD-135 0045 Bau-Frage.md",
+  "arbeit/APD-135 0045 Schritt 4 Möglichkeiten.md",
+  "arbeit/APD-135 0045 Schritt 4 Wortlaut Beans.md",
+  "arbeit/APD-135 0045 Schritt 4 Zuschnitt Beans.md",
+  "arbeit/APD-135 0045 Umgebung ohne WebKit.md",
+  "arbeit/APD-135 0046 Stand Hilfsagenten.md",
+  "arbeit/APD-135 0046 Wortlaut Nachtrag.md",
+  "arbeit/APD-135 0059 Entscheidungsvorlage.md",
+  "arbeit/APD-135 0059 Hörer messen.mjs",
+  "arbeit/APD-135 Befund Aufträge.md",
+  "arbeit/APD-135 Befund C Prüfungen.md",
+  "arbeit/APD-135 Befund C Tabelle.json",
+  "arbeit/APD-135 Befund D Designregeln.md",
+  "arbeit/APD-135 Befund F Arbeitsregeln.md",
+  "arbeit/APD-135 Befund L Ablage Backlog Code.md",
+  "arbeit/APD-135 Befund U Bausteine ui.js.md",
+  "arbeit/APD-135 Konsolidierung 3 Befund und Plan.md",
+  "arbeit/APD-135 Konsolidierung 3 Vorschlag.md",
+  "arbeit/APD-135 Messung Daten.json",
+  "arbeit/APD-135 Messung Laufzeiten und Abdeckung.md",
+  "arbeit/APD-135 Paket 2 Testfall-Liste.md",
+  "arbeit/APD-135 Paket 2 Wortlaut.md",
+  "arbeit/APD-135 Paket 4 Testfall-Liste.md",
+  "arbeit/APD-135 Paket 4 Wortlaut.md",
+  "arbeit/APD-135 Paket 4 pruefen.mjs",
+  "arbeit/APD-135 Paket 5 Testfall-Liste.md",
+  "arbeit/APD-135 Paket 5 Wortlaut.md",
+  "arbeit/APD-135 Paket 6 Schritt 1 Vorschlag.md",
+  "arbeit/APD-135 Paket 6 Schritt 2 Vorschlag.md",
+  "arbeit/APD-135 Paket 7 Schritt 1 Vorschlag.md",
+  "arbeit/APD-135 Pakete 1 und 3 Testfall-Liste.md",
+  "arbeit/APD-135 Pakete 1 und 3 Wortlaut.md",
+  "arbeit/APD-136 0059 Entscheidungsvorlage.md",
+  "arbeit/APD-136 0060 Stand Hilfsagenten.md",
+  "arbeit/APD-136 0060 Testfall-Liste.md",
+  "arbeit/APD-136 Kandidaten 4.66.0 Vorschlag.md",
+  "arbeit/APD-136 Paket 1 0061 Bau-Vorlage.md",
+  "arbeit/APD-136 Paket 3 0064 Hörerfolge messen.mjs",
+  "arbeit/APD-136 Paket 3 0064 Hörerfolge vorher.txt",
+  "arbeit/APD-136 Paket 3 0064 Stand.md",
+  "arbeit/APD-136 Paket 3 0064 Textentwurf.md",
+  "arbeit/APD-136 Paket 3 0064 Textstellen.mjs",
+  "arbeit/APD-136 Paket 3 scrollview 0061 Bau-Vorlage.md",
+  "arbeit/APD-136 Paket 4 0061 Bau-Vorlage.md",
+  "arbeit/APD-136 Paket 4 0064 Stand.md",
+  "arbeit/APD-136 Paket 4 0064 Textentwurf.md",
+  "arbeit/APD-136 Paket 4 0064 Textstellen.mjs",
+  "arbeit/APD-136 field 0061 Bau-Vorlage.md",
+  "arbeit/APD-136 field 0063 Stand.md",
+  "arbeit/APD-136 field 0063 Textentwurf.md",
+  "arbeit/APD-138 Muster/1-heute.png",
+  "arbeit/APD-138 Muster/2-neu.png",
+  "arbeit/APD-138 Muster/3-neu-sehr-lang.png",
+  "arbeit/APD-138 Testfall-Liste.md",
+  "arbeit/APD-139 0061 Entscheidungsvorlage.md",
+  "arbeit/APD-139 0063 Muster geführte Erfassung.html",
+  "arbeit/APD-139 0063 Muster geführte Erfassung.png",
+  "arbeit/APD-139 0063 Wortlaut.md",
+  "arbeit/APD-14 RLB-88 Testfall-Liste.md",
+  "arbeit/APD-140 Muster iPad quer 1.png",
+  "arbeit/APD-140 Muster iPad quer 2.png",
+  "arbeit/APD-140 Muster iPad quer 3.png",
+  "arbeit/APD-140 Muster iPad quer 4.png",
+  "arbeit/APD-140 Muster prüfen.mjs",
+  "arbeit/APD-140 Testfall-Liste.md",
+  "arbeit/APD-140/index.html",
+  "arbeit/APD-141 0061 Entscheidungsvorlage.md",
+  "arbeit/APD-142 0022 Auswertung.md",
+  "arbeit/APD-142 0022 Bestandsaufnahme.md",
+  "arbeit/APD-142 0022 Plan Bestandsaufnahme.md",
+  "arbeit/APD-142 0022 Stand Hilfsagenten.md",
+  "arbeit/APD-142 0023 Bericht 5.4.0.md",
+  "arbeit/APD-142 0023 Klärung application.md",
+  "arbeit/APD-142 0023 Lagebild.md",
+  "arbeit/APD-142 0023 Stand Hilfsagenten.md",
+  "arbeit/APD-142 0024 Klärung sw-Basis.md",
+  "arbeit/APD-142 0024 Lagebild.md",
+  "arbeit/APD-142 0024 Versuch Safari.md",
+  "arbeit/APD-142 0024 Versuch prüfen.mjs",
+  "arbeit/APD-142 0025 Bau-Frage.md",
+  "arbeit/APD-142 0025 Lagebild.md",
+  "arbeit/APD-142 0025 Muster serviceworker.md",
+  "arbeit/APD-142 0026 Bericht 5.5.0.md",
+  "arbeit/APD-142 0026 Lagebild.md",
+  "arbeit/APD-142 0026 Stand Hilfsagenten.md",
+  "arbeit/APD-142 0026 Zwischenbericht.md",
+  "arbeit/APD-142 0027 Ergebnis.md",
+  "arbeit/APD-142 0027 Lagebild.md",
+  "arbeit/APD-142 0027 P-133 Rueckmeldung.md",
+  "arbeit/APD-142 0027 Quartierliste.md",
+  "arbeit/APD-142 0028 Lagebild.md",
+  "arbeit/APD-142 0028 Möglichkeiten searchfield.md",
+  "arbeit/APD-142 0029 Bilder/1 iPad quer Suche offen leer.png",
+  "arbeit/APD-142 0029 Bilder/2 iPad quer beide Suchfelder Sydney.png",
+  "arbeit/APD-142 0029 Bilder/3 iPhone quer Suche im Reiselogbuch Sydney.png",
+  "arbeit/APD-142 0029 Bilder/4 iPhone quer Suche in der Startliste Sydney.png",
+  "arbeit/APD-142 0029 Lagebild.md",
+  "arbeit/APD-142 0029 Muster searchfield.md",
+  "arbeit/APD-142 0030 Bau-Frage.md",
+  "arbeit/APD-142 0030 Bericht Hilfsagent.md",
+  "arbeit/APD-142 0030 Lagebild.md",
+  "arbeit/APD-142 0030 Stand Hilfsagenten.md",
+  "arbeit/APD-142 0030 Wortlaut searchfield.md",
+  "arbeit/APD-142 0031 Bericht 5.6.0.md",
+  "arbeit/APD-142 0031 Lagebild.md",
+  "arbeit/APD-142 0037 Möglichkeiten scrollanchor.md",
+  "arbeit/APD-142 0038 Bau-Frage.md",
+  "arbeit/APD-142 0038 Wortlaut scrollanchor.md",
+  "arbeit/APD-142 0039 Bericht 5.10.0.md",
+  "arbeit/APD-142 0039 Stand Hilfsagenten.md",
+  "arbeit/APD-142 0040 Bericht 5.11.0.md",
+  "arbeit/APD-142 0040 Möglichkeiten backup und storage.md",
+  "arbeit/APD-142 0040 Stand Hilfsagenten.md",
+  "arbeit/APD-142 0040 Wortlaut backup und storage.md",
+  "arbeit/APD-142 0040 Zwischenstand Bau 5.11.0.md",
+  "arbeit/APD-142 0058 Entscheidungsvorlage.md",
+  "arbeit/APD-142 0060 Betragsfeld prüfen.mjs",
+  "arbeit/APD-142 0061 Betragsfeld Testfall-Liste.md",
+  "arbeit/APD-143 Wortlaut und Testfall-Liste.md",
+  "arbeit/APD-145 0011 Namen.md",
+  "arbeit/APD-147 0031 Prüflauf Analyse und Maßnahmen.md",
+  "arbeit/APD-147 0031 Wortlaut Regeln.md",
+  "arbeit/APD-147 0033 A Möglichkeiten und Testfall-Liste.md",
+  "arbeit/APD-147 0033 Lagebild.md",
+  "arbeit/APD-147 0034 A Wortlaut.md",
+  "arbeit/APD-147 0034 Bericht 5.8.0.md",
+  "arbeit/APD-147 0034 Frage Dauer.md",
+  "arbeit/APD-147 0034 Frage Übergabe.md",
+  "arbeit/APD-147 0034 Lagebild.md",
+  "arbeit/APD-147 0034 Meinung Beans und Prüfläufe.md",
+  "arbeit/APD-147 0034 Prüflauf 5.8.0.log",
+  "arbeit/APD-147 0034 Stand Hilfsagenten.md",
+  "arbeit/APD-147 0035 Lagebild.md",
+  "arbeit/APD-147 0035 Zählung.md",
+  "arbeit/APD-147 0036 Antwort Übergabe und Zusammenfassen.md",
+  "arbeit/APD-147 0036 B Möglichkeiten und Testfall-Liste.md",
+  "arbeit/APD-147 0036 B Wortlaut.md",
+  "arbeit/APD-147 0036 Bau-Frage.md",
+  "arbeit/APD-147 0036 Bericht 5.9.0.md",
+  "arbeit/APD-147 0036 Entscheidung B E Ausmustern.md",
+  "arbeit/APD-147 0036 Lagebild.md",
+  "arbeit/APD-147 0036 Stand Hilfsagenten.md",
+  "arbeit/APD-147 0043 Bau-Frage 2.md",
+  "arbeit/APD-147 0043 Bau-Frage 3.md",
+  "arbeit/APD-147 0043 Bau-Frage.md",
+  "arbeit/APD-147 0043 Messung Wartezeiten und Möglichkeiten.md",
+  "arbeit/APD-147 0043 Rückfrage Bau.md",
+  "arbeit/APD-147 0043 Stand Hilfsagenten.md",
+  "arbeit/APD-147 0059 Entscheidungsvorlage.md",
+  "arbeit/APD-147 0063 Konzept Bean einmal prüfen.md",
+  "arbeit/APD-149 0001 H-6 Befund und Apple-Abgleich.md",
+  "arbeit/APD-149 0001 Lagebild.md",
+  "arbeit/APD-149 0001 Wortlaut Entwurf im Katalog.md",
+  "arbeit/APD-149 0002 Bericht Muster.md",
+  "arbeit/APD-149 0002 Lagebild.md",
+  "arbeit/APD-149 0003 Bericht Ausprobieren.md",
+  "arbeit/APD-149 0003 Kasten Ereignisse.md",
+  "arbeit/APD-149 0003 Lagebild.md",
+  "arbeit/APD-149 0003 Rueckmeldung Muster.md",
+  "arbeit/APD-149 0003 Schritt 15 und Blatt iPhone.md",
+  "arbeit/APD-149 0003 Stand.md",
+  "arbeit/APD-149 0004 APD-151 Wie weiter.md",
+  "arbeit/APD-149 0004 Fund 1 R-1.4 Durchlass.md",
+  "arbeit/APD-149 0004 Fund 2 Escape v4.md",
+  "arbeit/APD-149 0004 Fund 3 Listen-Ebene.md",
+  "arbeit/APD-149 0004 Lagebild.md",
+  "arbeit/APD-149 0004 Parallele Ketten.md",
+  "arbeit/APD-149 0004 Punkt 5 Kasten Ereignisse.md",
+  "arbeit/APD-149 0004 Schnittstelle bestaetigen.md",
+  "arbeit/APD-149 0004 Stand.md",
+  "arbeit/APD-149 0005 Lagebild.md",
+  "arbeit/APD-149 0005 RLB-Backlog.md",
+  "arbeit/APD-149 0005 Stand.md",
+  "arbeit/APD-149 0006 Lagebild.md",
+  "arbeit/APD-149 0007 Lagebild.md",
+  "arbeit/APD-149 0008 Bau-Frage.md",
+  "arbeit/APD-149 0008 Lagebild.md",
+  "arbeit/APD-149 0008 Testfall-Listen v5.md",
+  "arbeit/APD-149 0011 Berichte Hilfsagenten.md",
+  "arbeit/APD-149 0011 Entscheidungen.md",
+  "arbeit/APD-149 0011 Für die Übergabe.md",
+  "arbeit/APD-149 0011 Lagebild.md",
+  "arbeit/APD-149 0011 Sparvorschläge.md",
+  "arbeit/APD-149 0011 Stand Hilfsagenten.md",
+  "arbeit/APD-149 0011 Wortlaut Zwischenstand Hilfsagenten.md",
+  "arbeit/APD-149 0012 Bau-Frage.md",
+  "arbeit/APD-149 0012 Lagebild.md",
+  "arbeit/APD-149 0012 Stand Hilfsagenten.md",
+  "arbeit/APD-149 0049 Bericht 5.14.0.md",
+  "arbeit/APD-149 0049 Möglichkeiten.md",
+  "arbeit/APD-149 0049 Nachtrag Wortlaut alert.md",
+  "arbeit/APD-149 0049 Stand Hilfsagenten.md",
+  "arbeit/APD-149 0049 Testfall-Liste Wortlaut Bau-Frage.md",
+  "arbeit/APD-149 0051 Alles über Beans.md",
+  "arbeit/APD-149 0051 Analyse App auf Beans.md",
+  "arbeit/APD-149 0051 Frage alle APD-Themen.md",
+  "arbeit/APD-149 0051 Möglichkeiten Schritt 2.md",
+  "arbeit/APD-149 0051 Unklare Teile.md",
+  "arbeit/APD-149 0051 Vorschlag Übergabe.md",
+  "arbeit/APD-149 0052 Stand Hilfsagenten.md",
+  "arbeit/APD-149 0052 Stufe 1 Schnittstelle Testfall-Liste Bau-Frage.md",
+  "arbeit/APD-149 0052 Warum kein Neustart nach der Pause.md",
+  "arbeit/APD-149 0053 Bericht 5.15.0.md",
+  "arbeit/APD-149 0061 Stand Hilfsagenten.md",
+  "arbeit/APD-149 0061 Textentwurf 5.17.0.md",
+  "arbeit/APD-149 0063 Gesamtkonzept Framework.md",
+  "arbeit/APD-149 0063 Java-Vorbilder und Ziele.md",
+  "arbeit/APD-149 0063 Konzept Entscheidungen.md",
+  "arbeit/APD-149 0063 Konzept Nucleus.md",
+  "arbeit/APD-149 0063 Rest auf Beans.md",
+  "arbeit/APD-149 0064 Muster Hinweisleiste.html",
+  "arbeit/APD-149 Grobentwurf V-3.md",
+  "arbeit/APD-149 Lagebild.md",
+  "arbeit/APD-149 Recherche.md",
+  "arbeit/APD-149 Stufe 2 0057 Entscheidungsvorlage.md",
+  "arbeit/APD-149 Stufe 3 0062 Stand.md",
+  "arbeit/APD-149 Stufe 3 0062 Textentwurf.md",
+  "arbeit/APD-149 Stufe 3 navigationbar 0061 Bau-Vorlage.md",
+  "arbeit/APD-149 Stufe 3 splitview 0061 Bau-Vorlage.md",
+  "arbeit/APD-149 Stufe 4 0061 Bau-Vorlage.md",
+  "arbeit/APD-149 Stufe 4 0063 Stand.md",
+  "arbeit/APD-149 Stufe 4 0063 Textentwurf.md",
+  "arbeit/APD-149 Stufe 5 0061 Bau-Vorlage.md",
+  "arbeit/APD-149 Stufe 5 0064 Stand.md",
+  "arbeit/APD-149 Stufe 5 0064 Textentwurf.md",
+  "arbeit/APD-149 Stufe 5 0064 Textstellen.mjs",
+  "arbeit/APD-149 Uebergabe.md",
+  "arbeit/APD-149/entwurf-regeln.mjs",
+  "arbeit/APD-149/muster-pruefen.mjs",
+  "arbeit/APD-15 Testfall-Liste.md",
+  "arbeit/APD-151 0006 Bericht Muster.md",
+  "arbeit/APD-151 0007 Bericht Muster.md",
+  "arbeit/APD-151 0007 Stand.md",
+  "arbeit/APD-151 0007 Wortlaut.md",
+  "arbeit/APD-151 0013 Stand Hilfsagenten.md",
+  "arbeit/APD-151 Apple-Abgleich und Testfall-Liste.md",
+  "arbeit/APD-151 Klaerung J-2.md",
+  "arbeit/APD-151 Rueckfrage wie am iPad.md",
+  "arbeit/APD-151 Testfall-Liste.md",
+  "arbeit/APD-154 Testfall-Liste.md",
+  "arbeit/APD-155 0061 Entscheidungsvorlage.md",
+  "arbeit/APD-157 0021 Wackler-Ausgabe.txt",
+  "arbeit/APD-157 0032 Bau-Frage.md",
+  "arbeit/APD-157 0032 Bericht 5.7.0.md",
+  "arbeit/APD-157 0032 Lagebild.md",
+  "arbeit/APD-157 0032 Möglichkeiten und Testfall-Liste.md",
+  "arbeit/APD-157 0032 Nachstellen.txt",
+  "arbeit/APD-157 0032 Stand Hilfsagenten.md",
+  "arbeit/APD-158 0014 Klärung.md",
+  "arbeit/APD-158 0014 Lagebild.md",
+  "arbeit/APD-158 0014 Vorschläge Backlog.md",
+  "arbeit/APD-158 0015 Bericht 5.1.0.md",
+  "arbeit/APD-158 0015 Lagebild.md",
+  "arbeit/APD-158 0015 Stand Hilfsagenten.md",
+  "arbeit/APD-16 APD-17 Testfall-Liste.md",
+  "arbeit/APD-161 0054 Entscheidungsvorlage.md",
+  "arbeit/APD-161 0056 Stand Hilfsagenten.md",
+  "arbeit/APD-162 0016 Lagebild.md",
+  "arbeit/APD-162 0016 Möglichkeiten.md",
+  "arbeit/APD-162 0017 Bau-Frage.md",
+  "arbeit/APD-162 0017 Bericht 5.2.0.md",
+  "arbeit/APD-162 0017 Freigabe.md",
+  "arbeit/APD-162 0017 Lagebild.md",
+  "arbeit/APD-162 0017 Stand Hilfsagenten.md",
+  "arbeit/APD-162 0017 Tokenvergleich.md",
+  "arbeit/APD-162 Testfall-Liste.md",
+  "arbeit/APD-164 0021 Bericht 5.3.0.md",
+  "arbeit/APD-164 0021 Stand Hilfsagenten.md",
+  "arbeit/APD-164 APD-163 0020 Klärung.md",
+  "arbeit/APD-165 0054 Entscheidungsvorlage.md",
+  "arbeit/APD-166 0054 Entscheidungsvorlage.md",
+  "arbeit/APD-166 0061 Entscheidungsvorlage.md",
+  "arbeit/APD-167 0041 Stand Hilfsagenten.md",
+  "arbeit/APD-167 0041 Ursachen Wackler.md",
+  "arbeit/APD-168 0041 Warum jedes Bild beim Drehen.md",
+  "arbeit/APD-169 0041 Auswertung Messung quer.md",
+  "arbeit/APD-169 0041 Messung iPhone quer.md",
+  "arbeit/APD-169 0042 Ursache Prüflauf.md",
+  "arbeit/APD-169/messung-2026-12-13-0007.txt",
+  "arbeit/APD-17 Korrektur Testfall-Liste.md",
+  "arbeit/APD-170 0038 Sitzungen und Token.md",
+  "arbeit/APD-171 0054 Entscheidungsvorlage.md",
+  "arbeit/APD-173 0054 Entscheidungsvorlage.md",
+  "arbeit/APD-174 0054 Entscheidungsvorlage.md",
+  "arbeit/APD-174 0055 Stand Hilfsagenten.md",
+  "arbeit/APD-175 0054 Entscheidungsvorlage.md",
+  "arbeit/APD-176 0054 Entscheidungsvorlage.md",
+  "arbeit/APD-176 0061 Entscheidungsvorlage.md",
+  "arbeit/APD-177 0050 Wortlaut Zusammenarbeit 0 Nr. 25.md",
+  "arbeit/APD-179 0051 Start Vorarbeit.md",
+  "arbeit/APD-179 0051 Wortlaut Vorarbeit und Übergabe.md",
+  "arbeit/APD-181 0054 Entscheidungsvorlage.md",
+  "arbeit/APD-184 0064 Muster.html",
+  "arbeit/APD-184 0064 Textentwurf.md",
+  "arbeit/APD-184 0064 Vorher nachher.png",
+  "arbeit/APD-184 bis APD-189 0064 Stand.md",
+  "arbeit/APD-186 0063 Muster Fenster dunkel.png",
+  "arbeit/APD-186 0063 Muster Fenster hell.png",
+  "arbeit/APD-186 0063 Muster Menü hell.png",
+  "arbeit/APD-186 0063 Muster Schatten.md",
+  "arbeit/APD-186 0063 Muster iPhone hell.png",
+  "arbeit/APD-186 0064 Schatten Befund.md",
+  "arbeit/APD-186 0064 Schatten dunkel.png",
+  "arbeit/APD-186 0064 Schatten hell.png",
+  "arbeit/APD-186 0064 Schatten messen.mjs",
+  "arbeit/APD-187 0063 Menü iPad Kopfzeile.png",
+  "arbeit/APD-187 0063 Menü iPad Seitenleiste.png",
+  "arbeit/APD-187 0063 Menü iPad dunkel.png",
+  "arbeit/APD-187 0063 Menü iPhone.png",
+  "arbeit/APD-187 0064 Mehr-Menü Befund.md",
+  "arbeit/APD-187 0064 Mehr-Menü messen.mjs",
+  "arbeit/APD-187 0064 Mehr-Menü wie am iPad.png",
+  "arbeit/APD-187 0064 Mehr-Menü.png",
+  "arbeit/APD-188 0064 Finger messen.mjs",
+  "arbeit/APD-188 0064 Messung am Gerät.md",
+  "arbeit/APD-188 0064 iPad quer berechnet.png",
+  "arbeit/APD-189 0063 Entwurf searchfield.md",
+  "arbeit/APD-189 0063 Wortlaut.md",
+  "arbeit/APD-190 0064 Infotext im Menü.png",
+  "arbeit/APD-190 0064 Textentwurf.md",
+  "arbeit/APD-195/Muster iPad.png",
+  "arbeit/APD-195/Muster iPhone.png",
+  "arbeit/APD-195/Regeln einsetzen.patch",
+  "arbeit/APD-2 Regelkatalog-Entwurf.md",
+  "arbeit/APD-2 Verlauf-Abgleich.md",
+  "arbeit/APD-20 Testfall-Liste.md",
+  "arbeit/APD-21 APD-22 Muster.html",
+  "arbeit/APD-21 APD-22 Testfall-Liste.md",
+  "arbeit/APD-23 RLB-94 Muster.html",
+  "arbeit/APD-23 RLB-94 Testfall-Liste.md",
+  "arbeit/APD-24 APD-25 Testfall-Liste.md",
+  "arbeit/APD-24 Analyse nach P-56.md",
+  "arbeit/APD-24 ablauf-suche-iphone.mjs",
+  "arbeit/APD-25 Muster.html",
+  "arbeit/APD-26 APD-31 APD-34 Testfall-Liste.md",
+  "arbeit/APD-26 Datumserfassung Apple und andere Apps.md",
+  "arbeit/APD-26 Muster.html",
+  "arbeit/APD-27 Auswertung P-57.md",
+  "arbeit/APD-27 Testfall-Liste.md",
+  "arbeit/APD-28 Muster.html",
+  "arbeit/APD-28 Testfall-Liste.md",
+  "arbeit/APD-2a Testfall-Liste.md",
+  "arbeit/APD-2b Testfall-Liste.md",
+  "arbeit/APD-30 Kurzmeldung und Wischaktionen Klärung.md",
+  "arbeit/APD-30 Muster.html",
+  "arbeit/APD-30 Testfall-Liste.md",
+  "arbeit/APD-30 Wischaktionen Muster und Apple-Abgleich.md",
+  "arbeit/APD-30 Wischaktionen Muster.html",
+  "arbeit/APD-30 Wischaktionen Testfall-Liste.md",
+  "arbeit/APD-30 Wischaktionen Wortlaut.md",
+  "arbeit/APD-30 Wischaktionen allgemeine Regel und Sprechblase.md",
+  "arbeit/APD-33 Testfall-Liste.md",
+  "arbeit/APD-36 Analyse P-60.md",
+  "arbeit/APD-36 Messungen/2026-10-20 15-53 Muster 2 iPad quer Fenster Ort.txt",
+  "arbeit/APD-36 Messungen/2026-10-20 15-54 Muster 2 iPhone hoch Fenster Ort.txt",
+  "arbeit/APD-36 Messungen/2026-10-20 16-00 Muster 2 iPhone quer Fenster Ort.txt",
+  "arbeit/APD-36 Messungen/2026-10-20 16-01 Muster 2 iPad hoch Fenster Notiz Ort.txt",
+  "arbeit/APD-36 Messungen/2026-10-20 21-56 Muster 3 iPhone (Heute).txt",
+  "arbeit/APD-36 Messungen/2026-10-20 22-06 Muster 3 iPad.txt",
+  "arbeit/APD-36 Messungen/2026-10-20 22-58 Muster 4 iPhone.txt",
+  "arbeit/APD-36 Messungen/2026-10-20 23-01 Muster 4 iPad.txt",
+  "arbeit/APD-36 Messungen/2026-10-20 23-26 Muster 4 iPhone (2).txt",
+  "arbeit/APD-36 Messungen/2026-10-20 23-27 Muster 5 iPad.txt",
+  "arbeit/APD-36 Messungen/2026-10-21 02-30 Muster 6 iPhone.txt",
+  "arbeit/APD-36 Messungen/2026-10-21 02-31 Muster 6 iPad.txt",
+  "arbeit/APD-36 Messungen/2026-10-21 04-21 Muster 7 iPhone.txt",
+  "arbeit/APD-36 Messungen/2026-10-21 04-22 Muster 7 iPad.txt",
+  "arbeit/APD-36 Messungen/2026-10-21 04-40 Muster 8 iPhone.txt",
+  "arbeit/APD-36 Messungen/2026-10-21 04-41 Muster 8 iPad.txt",
+  "arbeit/APD-36 Messungen/2026-10-21 12-59 Muster 9 iPad.txt",
+  "arbeit/APD-36 Messungen/2026-10-21 13-00 Muster 9 iPhone.txt",
+  "arbeit/APD-36 Messungen/2026-10-21 16-34 P-61 iPhone hoch.txt",
+  "arbeit/APD-36 Messungen/2026-10-21 16-37 P-61 iPad quer.txt",
+  "arbeit/APD-36 Messungen/2026-10-21 16-38 P-61 iPhone quer.txt",
+  "arbeit/APD-36 Muster prüfen.mjs",
+  "arbeit/APD-36 Muster.html",
+  "arbeit/APD-36 Testfall-Liste.md",
+  "arbeit/APD-36 auswerten.mjs",
+  "arbeit/APD-37 Muster prüfen.mjs",
+  "arbeit/APD-37 Muster.html",
+  "arbeit/APD-37 Testfall-Liste.md",
+  "arbeit/APD-38 Auftrag Analyse.md",
+  "arbeit/APD-38 Entscheidung.md",
+  "arbeit/APD-38 Framework-Vergleich.html",
+  "arbeit/APD-38 Framework7 Auswertung.md",
+  "arbeit/APD-38 Neubewertung T-3.md",
+  "arbeit/APD-39 Abgleichliste.md",
+  "arbeit/APD-39 Konsolidierung Plan.md",
+  "arbeit/APD-40 Einordnung.md",
+  "arbeit/APD-40 Paket A.md",
+  "arbeit/APD-40 Paket B.md",
+  "arbeit/APD-40 Paket C.md",
+  "arbeit/APD-43 Klärung.md",
+  "arbeit/APD-43 Teil 1 Testfall-Liste.md",
+  "arbeit/APD-43 Teil 2 Aufbereitung.md",
+  "arbeit/APD-43 Teil 2 Klärung.md",
+  "arbeit/APD-43 Teil 2 Muster prüfen.mjs",
+  "arbeit/APD-43 Teil 2 Muster.html",
+  "arbeit/APD-43 Teil 2 Testfall-Liste.md",
+  "arbeit/APD-5 Fund Markierung.md",
+  "arbeit/APD-5 Fund R-3.1 Quartier-Link.md",
+  "arbeit/APD-5 Testfall-Liste.md",
+  "arbeit/APD-54 Befund und Testfall-Liste.md",
+  "arbeit/APD-6 Muster und Testfall-Liste.md",
+  "arbeit/APD-61 Teil 1 Muster prüfen.mjs",
+  "arbeit/APD-61 Teil 1 Muster.html",
+  "arbeit/APD-61 Teil 1 Testfall-Liste.md",
+  "arbeit/APD-61 Teil 2 Muster prüfen.mjs",
+  "arbeit/APD-61 Teil 2 Muster.html",
+  "arbeit/APD-61 Teil 2 Testfall-Liste.md",
+  "arbeit/APD-62 Bewegung Muster.html",
+  "arbeit/APD-62 Bewegung Testfall-Liste.md",
+  "arbeit/APD-62 Glas Muster.html",
+  "arbeit/APD-62 Glas Testfall-Liste.md",
+  "arbeit/APD-62 Titel antippen Testfall-Liste und Wortlaut.md",
+  "arbeit/APD-63 Testfall-Liste.md",
+  "arbeit/APD-67 Testfall-Liste.md",
+  "arbeit/APD-68 Muster prüfen.mjs",
+  "arbeit/APD-68 Muster.html",
+  "arbeit/APD-68 Testfall-Liste.md",
+  "arbeit/APD-69 RLB-98 Testfall-Liste.md",
+  "arbeit/APD-70 0061 Entscheidungsvorlage.md",
+  "arbeit/APD-72 Muster.html",
+  "arbeit/APD-72 Testfall-Liste.md",
+  "arbeit/APD-74 Muster.html",
+  "arbeit/APD-74 Testfall-Liste.md",
+  "arbeit/APD-75 Muster.html",
+  "arbeit/APD-75 Testfall-Liste.md",
+  "arbeit/APD-76 Testfall-Liste.md",
+  "arbeit/APD-77 Testfall-Liste.md",
+  "arbeit/APD-78 Recherche Präfixe.md",
+  "arbeit/APD-78 Testfall-Liste.md",
+  "arbeit/APD-80/Ausschnitt Kanten.png",
+  "arbeit/APD-80/Blau D und D2.png",
+  "arbeit/APD-80/Kontrast erhöhen heute und D.png",
+  "arbeit/APD-80/Probeseite Kontrast dunkel.html",
+  "arbeit/APD-80/Variante A iPad quer.png",
+  "arbeit/APD-80/Variante A iPhone hoch.png",
+  "arbeit/APD-80/Variante B iPad quer.png",
+  "arbeit/APD-80/Variante B iPhone hoch.png",
+  "arbeit/APD-80/Variante C iPad quer.png",
+  "arbeit/APD-80/Variante C iPhone hoch.png",
+  "arbeit/APD-80/Variante D iPad quer.png",
+  "arbeit/APD-80/Variante D iPhone hoch.png",
+  "arbeit/APD-80/Weitere Ansichten heute und D.png",
+  "arbeit/APD-80/bilder.mjs",
+  "arbeit/APD-80/messen.mjs",
+  "arbeit/APD-80/probeseite-bauen.mjs",
+  "arbeit/APD-80/probeseite-pruefen.mjs",
+  "arbeit/APD-80/szenen.mjs",
+  "arbeit/APD-80/treffer.mjs",
+  "arbeit/APD-80/unveraendert.mjs",
+  "arbeit/APD-80/varianten.mjs",
+  "arbeit/APD-80/weitere.mjs",
+  "arbeit/APD-80/zusammensetzen.py",
+  "arbeit/APD-80/Übersicht iPhone hoch.png",
+  "arbeit/APD-81 Klärung.md",
+  "arbeit/APD-81 Messung 2026-10-29 iPad hoch Safari.txt",
+  "arbeit/APD-81 Muster prüfen.mjs",
+  "arbeit/APD-81 Muster.html",
+  "arbeit/APD-81 Testfall-Liste.md",
+  "arbeit/APD-81 auswerten.mjs",
+  "arbeit/APD-84 APD-83 Testfall-Liste.md",
+  "arbeit/APD-84 Konsolidierung Regelwerk Analyse und Plan.md",
+  "arbeit/APD-85 Teil 3 Testfall-Liste.md",
+  "arbeit/APD-85 Teil 4 Testfall-Liste.md",
+  "arbeit/APD-85 Teil 6 Befund und Testfall-Liste.md",
+  "arbeit/APD-85 Testfall-Liste.md",
+  "arbeit/APD-86 Testfall-Liste.md",
+  "arbeit/APD-87 Testfall-Liste.md",
+  "arbeit/APD-90 Testfall-Liste.md",
+  "arbeit/APD-91 Testfall-Liste.md",
+  "arbeit/APD-92 APD-93 RLB-108 RLB-109 RLB-110 Testfall-Liste.md",
+  "arbeit/APD-97 Klärung.md",
+  "arbeit/APD-97 Testfall-Liste.md",
+  "arbeit/APD-99 Testfall-Liste.md",
+  "arbeit/APD-99 Wortlaut.md",
+  "arbeit/Bericht 0042 Reiselogbuch 3.69.0.md",
+  "arbeit/Drehen 0041 bisherige Fehlerursachen.md",
+  "arbeit/Lagebild 0021.md",
+  "arbeit/Lagebild 0022.md",
+  "arbeit/Lagebild 0037.md",
+  "arbeit/Lagebild 0038.md",
+  "arbeit/Lagebild 0039.md",
+  "arbeit/Lagebild 0040.md",
+  "arbeit/Lagebild 0041.md",
+  "arbeit/Lagebild 0042.md",
+  "arbeit/Lagebild 0043.md",
+  "arbeit/Lagebild 0044.md",
+  "arbeit/Lagebild 0045.md",
+  "arbeit/Lagebild 0046.md",
+  "arbeit/Lagebild 0047.md",
+  "arbeit/Lagebild 0048.md",
+  "arbeit/Lagebild 0049.md",
+  "arbeit/Lagebild 0050.md",
+  "arbeit/Lagebild 0051.md",
+  "arbeit/Lagebild 0052.md",
+  "arbeit/Lagebild 0053.md",
+  "arbeit/Lagebild 0054.md",
+  "arbeit/Lagebild 0055.md",
+  "arbeit/Lagebild 0056.md",
+  "arbeit/Lagebild 0057.md",
+  "arbeit/Lagebild 0059.md",
+  "arbeit/Lagebild 0060.md",
+  "arbeit/P-120/index.html",
+  "arbeit/P-120/ipad-quer-1-gerollt.png",
+  "arbeit/P-120/ipad-quer-2-ausgeblendet.png",
+  "arbeit/P-120/iphone-hoch-1-gerollt.png",
+  "arbeit/P-120/iphone-hoch-2-ausgeblendet.png",
+  "arbeit/P-122/A-1-backup-kachel.png",
+  "arbeit/P-122/A-2-ergebnisfenster.png",
+  "arbeit/P-122/A-3-ueber-vorschau.png",
+  "arbeit/P-122/A-4-abgleich.png",
+  "arbeit/P-122/B-1-backup-kachel.png",
+  "arbeit/P-122/B-2-ergebnisfenster.png",
+  "arbeit/P-122/B-3-ueber-vorschau.png",
+  "arbeit/P-122/B-4-abgleich.png",
+  "arbeit/P-122/B2-1-backup-kachel.png",
+  "arbeit/P-122/B2-2-ergebnisfenster.png",
+  "arbeit/P-122/B2-3-ueber-vorschau.png",
+  "arbeit/P-122/B2-4-abgleich.png",
+  "arbeit/P-122/C-1-backup-kachel.png",
+  "arbeit/P-122/C-2-ergebnisfenster.png",
+  "arbeit/P-122/C-3-ueber-vorschau.png",
+  "arbeit/P-122/C-4-abgleich.png",
+  "arbeit/P-122/ist-1-backup-kachel.png",
+  "arbeit/P-122/ist-2-ergebnisfenster.png",
+  "arbeit/P-122/ist-3-ueber-vorschau.png",
+  "arbeit/P-122/ist-4-abgleich.png",
+  "arbeit/P-139 0042 Arbeitszeit ohne Prüflauf.md",
+  "arbeit/P-139 0042 Dauer Korrekturversion.md",
+  "arbeit/P-139 0042 Korrektur gewählte Kachel.md",
+  "arbeit/P-139 0042 Prüflauf-Frage 5.12.1.md",
+  "arbeit/P-139 0042 Warum so lange.md",
+  "arbeit/P-141 0048 Rückmeldung.md",
+  "arbeit/P-141 0048 Vorschlag Backlog.md",
+  "arbeit/P-147 0062 Vorschau nach dem Drehen.md",
+  "arbeit/P-32 Rückmeldung.md",
+  "arbeit/P-37 Rückmeldung.md",
+  "arbeit/P-39 Rückmeldung.md",
+  "arbeit/RLB-103 Messung 2026-10-26 iPhone quer Blatt Ort Quartier.txt",
+  "arbeit/RLB-111 APD-95 Testfall-Liste.md",
+  "arbeit/RLB-112 Testfall-Liste.md",
+  "arbeit/RLB-113 Testfall-Liste.md",
+  "arbeit/RLB-114 APD-100 Wortlaut.md",
+  "arbeit/RLB-114 Testfall-Liste.md",
+  "arbeit/RLB-120 Klärung.md",
+  "arbeit/RLB-120 Muster prüfen.mjs",
+  "arbeit/RLB-120 Verlauf prüfen.mjs",
+  "arbeit/RLB-120 Wortlaut.md",
+  "arbeit/RLB-120 heute iPhone hoch.png",
+  "arbeit/RLB-120/ausgabe.html",
+  "arbeit/RLB-120/farben.html",
+  "arbeit/RLB-120/index.html",
+  "arbeit/RLB-120/verlauf.html",
+  "arbeit/RLB-121 Muster iPad quer 1.png",
+  "arbeit/RLB-121 Muster iPad quer 2.png",
+  "arbeit/RLB-121 Muster iPad quer 3.png",
+  "arbeit/RLB-121 Muster iPad quer 4.png",
+  "arbeit/RLB-121 Muster prüfen.mjs",
+  "arbeit/RLB-121 Testfall-Liste.md",
+  "arbeit/RLB-121/index.html",
+  "arbeit/RLB-122 Klärung.md",
+  "arbeit/RLB-122 Muster prüfen.mjs",
+  "arbeit/RLB-122 heute iPhone hoch.png",
+  "arbeit/RLB-122/index.html",
+  "arbeit/RLB-124/auswerten.mjs",
+  "arbeit/RLB-124/index.html",
+  "arbeit/RLB-124/manifest.json",
+  "arbeit/RLB-124/messungen/messung-RLB-124-2026-11-12-23-07.txt",
+  "arbeit/RLB-124/pruefen.mjs",
+  "arbeit/RLB-125/bilder/1-gesperrt-kachel-und-kopfzeile.png",
+  "arbeit/RLB-125/bilder/10.png",
+  "arbeit/RLB-125/bilder/11.png",
+  "arbeit/RLB-125/bilder/12.png",
+  "arbeit/RLB-125/bilder/13.png",
+  "arbeit/RLB-125/bilder/14.png",
+  "arbeit/RLB-125/bilder/16.png",
+  "arbeit/RLB-125/bilder/17.png",
+  "arbeit/RLB-125/bilder/19.png",
+  "arbeit/RLB-125/bilder/2-kontextmenue-gesperrt.png",
+  "arbeit/RLB-125/bilder/21.png",
+  "arbeit/RLB-125/bilder/22.png",
+  "arbeit/RLB-125/bilder/24.png",
+  "arbeit/RLB-125/bilder/25.png",
+  "arbeit/RLB-125/bilder/26.png",
+  "arbeit/RLB-125/bilder/27.png",
+  "arbeit/RLB-125/bilder/3-tagesfenster-nur-lesen.png",
+  "arbeit/RLB-125/bilder/4-entsperren-sprechblase.png",
+  "arbeit/RLB-125/bilder/5-kontextmenue-nicht-gesperrt.png",
+  "arbeit/RLB-125/bilder/6-kachel-rotes-schloss.png",
+  "arbeit/RLB-125/bilder/7-vorschau-gesperrt.png",
+  "arbeit/RLB-125/bilder/8-nach-entsperren.png",
+  "arbeit/RLB-125/bilder/9.png",
+  "arbeit/RLB-125/index.html",
+  "arbeit/RLB-126/index.html",
+  "arbeit/RLB-128 Testfall-Liste.md",
+  "arbeit/RLB-129 Testfall-Liste.md",
+  "arbeit/RLB-130 0009 Entscheidungen.md",
+  "arbeit/RLB-130 Auswertung und Testfall-Liste.md",
+  "arbeit/RLB-130 Rückmeldung P-128.md",
+  "arbeit/RLB-130/messung-2026-11-28-0908 Auszug.txt",
+  "arbeit/RLB-130/messung-2026-11-28-0911 Auszug.txt",
+  "arbeit/RLB-132 0018 Klärung.md",
+  "arbeit/RLB-132 0019 Stand Hilfsagenten.md",
+  "arbeit/RLB-134 0063 Muster Quartierliste.md",
+  "arbeit/RLB-134 0063 Muster Quartierliste.png",
+  "arbeit/RLB-136 0044 Vorschlag Gegenprobe Esc.md",
+  "arbeit/RLB-137 0050 Befund und Möglichkeiten.md",
+  "arbeit/RLB-140 0064 Reisemittel Bus.png",
+  "arbeit/RLB-140 0064 Textentwurf.md",
+  "arbeit/RLB-141 0063 Wortlaut.md",
+  "arbeit/RLB-5 Anforderungen.md",
+  "arbeit/RLB-5 Brainstorming.md",
+  "arbeit/RLB-5 Fragen.md",
+  "arbeit/RLB-5 Testfall-Liste.md",
+  "arbeit/RLB-6 0072 Entscheidungsvorlage.md",
+  "arbeit/RLB-6 0072 Testfall-Liste.md",
+  "arbeit/RLB-84 Testfall-Liste.md",
+  "arbeit/RLB-86 Testfall-Liste.md",
+  "arbeit/RLB-92 Testfall-Liste.md",
+  "arbeit/RLB-92 Vorschläge.md",
+  "arbeit/Themenwahl 0041.md",
+  "arbeit/Zweites Thema 0041.md",
+  "arbeit/bilder/APD-101 1 heute Fenstertitel gekuerzt iPhone hoch.png",
+  "arbeit/bilder/APD-101 2 Variante A Grossanzeige Fenster iPhone hoch.png",
+  "arbeit/bilder/APD-101 3 Variante A Grossanzeige Kopfzeile iPhone hoch.png",
+  "arbeit/bilder/APD-101 4 Variante B Sprechblase Fenster iPhone hoch.png",
+  "arbeit/bilder/APD-101 5 Variante B Sprechblase Kopfzeile iPhone hoch.png",
+  "arbeit/bilder/APD-106 Smiley a gehoben.png",
+  "arbeit/bilder/APD-106 Smiley b gehoben.png",
+  "arbeit/bilder/APD-106 Smiley c Frage.png",
+  "arbeit/bilder/APD-106 Smiley c gehoben.png",
+  "arbeit/bilder/APD-25-muster-dunkel.png",
+  "arbeit/bilder/APD-25-muster-hell.png",
+  "arbeit/bilder/APD-43 T2 1 Standard 17.png",
+  "arbeit/bilder/APD-43 T2 2 groß 23.png",
+  "arbeit/bilder/APD-43 T2 3 AX2 33.png",
+  "arbeit/bilder/APD-43 T2 4 AX5 53.png",
+  "arbeit/bilder/APD-43 T2 5 Fenster AX5 53.png",
+  "arbeit/bilder/APD-43 T2 dunkel 1 iPhone hoch.png",
+  "arbeit/bilder/APD-43 T2 dunkel 2 iPhone hoch Fenster.png",
+  "arbeit/bilder/APD-43 T2 dunkel 3 iPhone quer.png",
+  "arbeit/bilder/APD-43 T2 dunkel 4 iPad.png",
+  "arbeit/bilder/APD-97 1 heute iPad 11 hoch.png",
+  "arbeit/bilder/APD-97 2 neu iPad 11 hoch.png",
+  "arbeit/bilder/APD-97 3 neu iPad 13 hoch.png",
+  "arbeit/bilder/APD-97 4 neu iPad 11 hoch Leiste aus.png",
+  "arbeit/bilder/P-37 Quartier quer Muster.png",
+  "arbeit/bilder/P-37 Quartier quer vorher.png",
+  "arbeit/bilder/RLB-114 1 heute iPad quer.png",
+  "arbeit/bilder/RLB-114 2 Variante A gross iPad quer.png",
+  "arbeit/bilder/RLB-114 3 Variante B klein grau iPad quer.png",
+  "arbeit/bilder/RLB-114 4 Variante A2 wie Leistenueberschrift iPad quer.png",
+  "arbeit/bilder/RLB-114 5 Variante A2 iPad hoch.png",
+  "arbeit/bilder/RLB-114 6 Variante A2 iPhone hoch.png",
+  "arbeit/bilder/RLB-121 iPad hoch xxxl A untereinander.png",
+  "arbeit/bilder/RLB-121 iPad hoch xxxl B Bezeichnung umbrechen.png",
+  "arbeit/bilder/RLB-121 iPad hoch xxxl heute.png",
+  "arbeit/muster-p32/0 jetzt.png",
+  "arbeit/muster-p32/a Verlauf breiter.png",
+  "arbeit/muster-p32/b alle gleich.png",
+  "arbeit/muster-p32/c zwei breit zwei schmal.png"
+ ],
  "abweichungen": [
   "Maps-Links der Lokale in der Tageskachel nur so hoch wie der Text (ca. 19 px)",
   "Wetter-Symbole in der Tageserfassung auf dem iPhone 40 px breit (in der Kapsel, über dem Minimum von 28 pt), nur bei Textgröße Standard",

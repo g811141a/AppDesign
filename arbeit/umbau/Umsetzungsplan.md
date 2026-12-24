@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 0.2.1** · Stand 24.12.2026 · Entwurf zur Freigabe
+**Version 0.3.0** · Stand 24.12.2026 · Entwurf zur Freigabe
 
 ## 0. Wozu dieser Plan
 
@@ -36,7 +36,7 @@ Nach jeder Etappe steht etwas Fertiges. Wir können dort jederzeit anhalten oder
 
 ## 2. Wie nichts verloren geht
 
-**Der Bestand:** 344 Einträge und 1.275 nummerierte Prüffälle.
+**Der Bestand:** 543 Einträge, 1.275 nummerierte Prüffälle und 1.033 Arbeitsdokumente.
 
 | Gruppe | Einträge |
 |---|---|
@@ -47,17 +47,21 @@ Nach jeder Etappe steht etwas Fertiges. Wir können dort jederzeit anhalten oder
 | Beans und Teile ohne Bean | 47 |
 | Prüfdateien (25 von AppDesign, 72 des Reiselogbuchs) | 97 |
 | Messungen von deinen Geräten | 12 |
+| Quellen: 42 Seiten der HIG, 127 weitere von Apple, 17 andere Fachquellen | 186 |
+| Vergleichsbilder aus Apple-Apps | 13 |
 
 **Sechs Sicherungen:**
 
-1. **Unveränderliche Quelle.** Die Liste entsteht aus der festen Fassung 5.26.0. Was darin steht, kann niemand löschen. Prüfungen des Reiselogbuchs und Messungen sind mit Prüfsumme festgehalten.
+1. **Unveränderliche Quelle.** Die Liste entsteht aus der festen Fassung 5.26.0. Was darin steht, kann niemand löschen. Prüfungen des Reiselogbuchs, Messungen und Vergleichsbilder sind mit Prüfsumme festgehalten. Kein Arbeitsdokument darf verschwinden.
 2. **Jeder Eintrag hat einen neuen Platz.** Fehlt einer, wird das Werkzeug rot.
 3. **‚Umgezogen‘ braucht einen Beleg.** Eine Regel oder ein Prüffall zählt erst, wenn seine Nummer in einer Prüfung von AppDesign 6 steht.
 4. **Gestrichen wird nur mit deinem Ja,** mit Datum in der Liste.
 5. **Alt gegen neu.** Jede umgebaute Bean bekommt dieselben Eingaben wie die alte und muss dasselbe Ergebnis und dasselbe Bild liefern.
 6. **Rückweg.** Das Reiselogbuch bleibt bis zuletzt auf seiner alten Fassung und kann nach der Umstellung wieder dorthin zurück.
 
-Das Werkzeug ist erprobt: Neun absichtlich eingebaute Fehler werden rot, zum Beispiel eine vergessene Regel, eine veränderte Messung und ein Streichen ohne Ja.
+Das Werkzeug ist erprobt: 13 absichtlich eingebaute Fehler werden rot, zum Beispiel eine vergessene Regel, eine veränderte Messung und ein Streichen ohne Ja.
+
+**Apple-Vorbilder und Quellen:** 154 der 186 Quellen stehen heute nur in Arbeitsdokumenten, also praktisch unauffindbar. In Schritt 1.5 bekommt jede ihren Platz im Steckbrief der passenden Bean und auf der Seite ‚Quellen‘ im Bean-Katalog (Zentralkern-Architektur 13.4). Die Arbeitsdokumente mit den ausführlichen Vergleichen bleiben, wo sie sind.
 
 **Grenze:** 33 Regeln haben einen Teil, den nur das Gerät zeigt, etwa das Wischgefühl. Dafür sind die drei Usertests da.
 
@@ -96,6 +100,7 @@ flowchart TB
 | 1.2 Steckbriefe | `bean.json` für alle 35 Beans, aus der Bean-Liste erzeugt | Steckbrief und Code stimmen überein, das Werkzeug zeigt Abhängigkeiten und Ringe |
 | 1.3 Prüfumgebung | je Bean eine eigene Prüfung im Katalog, Vergleich alt gegen neu, Bildvergleich | ein eingebauter Unterschied wird in allen dreien rot |
 | 1.4 Safari-Modell | alle 29 Erfahrungen mit Messwert an einer Stelle | jede hat eine Prüfung oder ist als ‚nur Wissen‘ gekennzeichnet |
+| 1.5 Quellen | 186 Quellen, 13 Vergleichsbilder und 17 Abweichungen von Apple in die Steckbriefe, Seite ‚Quellen‘ im Bean-Katalog | jede Quelle hat eine eigene Zusammenfassung, und der Katalog zeigt alle |
 
 ### Etappe 2: Entkoppeln
 
@@ -212,6 +217,7 @@ In `CLAUDE.md`, Abschnitt ‚Zuerst lesen‘:
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.3.0 | 24.12.2026 | Quellen, Vergleichsbilder und Arbeitsdokumente in der Bestandsliste, neuer Schritt 1.5 (Frage des Nutzers 24.12.2026, Sitzung AppDesign 0063) |
 | 0.2.1 | 24.12.2026 | Abschluss (4.5) genauer: Archiv statt Löschen, Link und Hinweise entfallen (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.2.0 | 24.12.2026 | Ausnahme und Hinweise freigegeben und eingesetzt (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat); Plan im Bean-Katalog verlinkt; Schritt 3.2 mit gemeinsamen Wörtern |
 | 0.1.0 | 24.12.2026 | Erste Fassung zur Freigabe (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚zuerst den Abgleich vollständig machen, dann den Umsetzungsplan‘) |
