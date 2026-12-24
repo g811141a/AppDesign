@@ -192,7 +192,7 @@ function changesHtml() {
   const chip = id => `<button type="button" class="bk-chip" data-open="${id}">${AD.esc(getBean(id)?.name || id)}</button>`;
   const row = (title, beans) => `<div class="irow bk-zeile"><span class="t"><b>${AD.esc(title)}</b><span class="bk-chips">${beans.map(chip).join('')}</span></span></div>`;
   return `<div class="bk-kopf"><div class="bk-icon">${AD.ic('list-ordered')}</div><h1>Änderungen</h1><p>Was sich an den AD-Beans geändert hat, die neueste Version zuerst. Eine Bean antippen öffnet ihre Seite.</p></div>
-    ${BEAN_CHANGES.map(c => `${abschnitt(`AppDesign ${c.version} · ${c.date}`)}<div class="ilist bk-version">${c.topics.map(t => row(t.title, t.beans)).join('')}${c.inner.length ? row('Code angepasst, Beschreibung unverändert', c.inner) : ''}</div>`).join('')}`;
+    ${BEAN_CHANGES.map(c => `${abschnitt(`AppDesign ${c.version} · ${c.date}`)}<div class="ilist bk-version">${c.topics.map(t => row(t.title, t.beans)).join('')}${c.inner.length ? row('Code angepasst, Beschreibung unverändert', c.inner) : ''}${c.topics.length || c.inner.length ? '' : row('Keine Bean geändert', [])}</div>`).join('')}`;
 }
 
 // Kopfzeile des Inhalts – AD-Bean navigationbar (seit 5.18.0, APD-149 Stufe 3)
