@@ -723,7 +723,7 @@ function createTextview(textarea, { text } = {}) {
       const v = f.value, pos = f.selectionStart ?? v.length, start = pos ? v.lastIndexOf('\n', pos - 1) + 1 : 0, head = v.slice(start, pos);
       const alone = (graphemeSeg ? [...graphemeSeg.segment(head)].map(s => s.segment) : [...head]).every(g => /\p{Extended_Pictographic}/u.test(g) || /^\s+$/.test(g));
       const before = alone ? v.slice(0, start) + head.trimEnd() + symbol + ' ' : v.slice(0, pos) + '\n' + symbol + ' ';
-      put(before + v.slice(pos), before.length, false);
+      put(before + v.slice(pos).replace(/^[ \t]+/, ''), before.length, false);   // stand der Cursor vor einem Leerzeichen, blieben sonst zwei (Fund 0069/F-11, R-5.2)
     },
     on(name, fn) { const h = hoerer[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
   };
@@ -816,6 +816,8 @@ function createDecimal(element, { maximumFractionDigits = 2, maximumIntegerDigit
     inserted = now.slice(from, now.length - after.length);
     let before = strip(last.slice(0, from)), rest = strip(after);
     const end = last.length - after.length;
+    // Cursor gleich hinter bzw. vor unserem Tausenderpunkt: gelöscht wird die Ziffer daneben, der Punkt kommt von uns (Fund 0069/F-10, vorher blieb die Rücktaste ohne Wirkung)
+    if (!inserted && last.slice(from, end) === '.') { if (inputType === 'deleteContentBackward') before = before.slice(0, -1); else if (inputType === 'deleteContentForward') rest = rest.slice(1); }
     const reject = () => { show(last); if (document.activeElement === input) input.setSelectionRange(from, inserted ? end : from); };
     // Ziffern vor dem Komma ohne führende Nullen, Nachkommastellen; null: mehr, als das Feld annimmt
     const digits = t => strip(t).split(',')[0].replace(/^0+/, '').length;
