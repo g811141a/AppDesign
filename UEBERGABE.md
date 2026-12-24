@@ -1,6 +1,6 @@
 # Übergabe an die nächste Sitzung
 
-**Stand 24.12.2026, 16:00 UTC** · geschrieben in ‚AppDesign 0068‘ (die Sitzung wurde zusammengefasst, Übergabe nach 0 Nr. 13). Gilt nur auf dem Zweig `vorarbeit-prio1`, auf `main` steht eine andere.
+**Stand 24.12.2026, 15:45 UTC** · geschrieben in ‚AppDesign 0068‘ (die Sitzung wurde zusammengefasst, Übergabe nach 0 Nr. 13). Gilt nur auf dem Zweig `vorarbeit-prio1`, auf `main` steht eine andere.
 
 ## 1. Lagebild
 
