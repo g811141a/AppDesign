@@ -22,6 +22,7 @@
    10. Kommerz und Agent, kurz: Rollen, Protokoll der Änderungen, gleichzeitiges Bearbeiten, große Tabellen, Diagramme; Agent zeigt vorher, was er tun will, alles rückgängig zu machen
    11. Prüfen: Bildvergleich, Grenzwerte für Startzeit und Größe
    - Bewusst weggelassen: Nachrichtensysteme, Container, reaktive Programmierung, Aspekte
+7. **Neue App:** Sie besteht aus einer Beschreibung und kleinen Fachregeln, alles Übrige bringt AppDesign mit. Reicht das nicht: zuerst eine Bean anders einstellen, dann eine eigene Ansicht in der App, eine neue Bean erst, wenn eine zweite App dasselbe braucht. Beim Agenten ist der programmierte Teil größer.
 
 ## Beim Einarbeiten berichtigen
 
@@ -35,4 +36,4 @@ Vier Etappen: ordnen, entkoppeln, beweisen (Stile, Packliste), umstellen (Reisel
 
 ## Noch zu besprechen
 
-Neue App (beschreiben oder programmieren) · Kommerzanwendung (Oberfläche, Server) · Agent (Befugnisse) · Sprachen
+Kommerzanwendung (Oberfläche, Server) · Agent (Befugnisse) · Sprachen
