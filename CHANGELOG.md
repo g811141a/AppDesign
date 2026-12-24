@@ -7,7 +7,7 @@ allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
 AppDesign 5.27.0 · Designrichtlinie allgemein 5.27.0 · Zusammenarbeit allgemein 3.32.0 · keine App gehoben
 
-Konzept und Umsetzungsplan für AppDesign 6 im Bean-Katalog (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat). An den Bausteinen ändert sich nichts, keine App muss gehoben werden. Noch keine Freigabe zum Veröffentlichen.
+Konzept und Umsetzungsplan für AppDesign 6 im Bean-Katalog (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat). An den Bausteinen ändert sich nichts, keine App muss gehoben werden. Veröffentlichung freigegeben (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja, 5.27.0 nach 3.83.0 veröffentlichen, wenn alles grün ist‘).
 
 **APD-149 – Zielbild und Weg zu AppDesign 6**
 
