@@ -372,21 +372,24 @@ function touchUpInside(button, action) {
   const known = touchActions.has(button);
   touchActions.set(button, action);
   if (known) return;
-  let touch = null, doneAt = -Infinity;   // doneAt: Zeit der letzten Wirkung bzw. des Loslassens; Infinity = gewirkt, das Ende steht noch aus
+  let touch = null, clickOnly = false, doneAt = -Infinity;   // doneAt: Zeit der letzten Wirkung bzw. des Loslassens; Infinity = gewirkt, das Ende steht noch aus
   const moved = e => Math.hypot(e.clientX - touch.x, e.clientY - touch.y) > 10;
   const end = () => { clearTimeout(touch?.timer); touch = null; };
   const fire = at => { end(); doneAt = at; highlight.clear(); if (button.isConnected) touchActions.get(button)(); };
   button.addEventListener('pointerdown', e => {
     end();
-    if (e.pointerType === 'mouse' || (document.documentElement.classList.contains('ts-ax') && button.matches(BAR_ITEMS))) { doneAt = -Infinity; return; }
+    clickOnly = e.pointerType === 'mouse' || (document.documentElement.classList.contains('ts-ax') && button.matches(BAR_ITEMS));   // auch das Loslassen zählt dann nicht (Fund 0069/F-9: der Klick galt sonst als erledigt)
+    if (clickOnly) { doneAt = -Infinity; return; }
     touch = { id: e.pointerId, x: e.clientX, y: e.clientY, timer: setTimeout(() => fire(Infinity), TOUCH_END_MAX) };
   });
   button.addEventListener('pointermove', e => { if (touch?.id === e.pointerId && moved(e)) end(); });
   button.addEventListener('pointercancel', e => { if (touch?.id === e.pointerId) end(); if (doneAt === Infinity) doneAt = performance.now(); });
   button.addEventListener('pointerup', e => {
-    if (e.pointerType === 'mouse' || (touch && touch.id !== e.pointerId)) return;
-    if (touch && !moved(e)) fire(performance.now());
-    else { end(); doneAt = performance.now(); }
+    if (clickOnly || (touch && touch.id !== e.pointerId)) return;
+    // Leeren und Zurückholen ändern die Höhe des Felds, der Inhalt rückt nach: der Klick dieser Berührung träfe dann, was jetzt unter dem Finger liegt, z. B. ↺ der
+    // Smiley-Leiste oder das Häkchen (Fund 0069/F-2, seit 5.19.2). Er gehört zur Berührung und zählt nirgends.
+    if (touch && !moved(e)) { klickVerschlucken(e.clientX, e.clientY); fire(performance.now()); }
+    else { if (doneAt === Infinity) klickVerschlucken(e.clientX, e.clientY); end(); doneAt = performance.now(); }
   });
   button.addEventListener('keydown', () => { doneAt = -Infinity; });
   button.addEventListener('click', e => {
@@ -2508,9 +2511,12 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
   const latest = data => Math.max(0, ...data[list].map(e => e.changedAt || 0), ...(data.deleted || []).map(x => x.at || 0));
   // Seit 4.11.0 mit Feldlisten: taken – aus dem Backup übernommen (geleert: cleared), kept – hier neuer, das Backup ist älter.
   const same = (a, b) => (filled(a) ? JSON.stringify(a) : '') === (filled(b) ? JSON.stringify(b) : '');
-  function mergeFields(l, r, timeL, timeR) {
+  // stamped: Felder mit Zeitpunkt, auch wenn sie auf beiden Seiten geleert sind – sonst ginge der Zeitpunkt des Leerens verloren, und ein älteres Backup
+  // brächte den alten Wert zurück (Fund 0072/D-3, seit 5.19.3)
+  const stampedOf = at => at && typeof at === 'object' ? Object.keys(at) : [];
+  function mergeFields(l, r, timeL, timeR, stamped = []) {
     const out = {}, at = {}, taken = [], cleared = [], kept = [];
-    for (const k of new Set([...Object.keys(l || {}), ...Object.keys(r || {})])) {
+    for (const k of new Set([...Object.keys(l || {}), ...Object.keys(r || {}), ...stamped])) {
       const la = timeL(k), ra = timeR(k);
       const useR = ra > la || (ra === la && !filled(l?.[k]) && filled(r?.[k]));
       const v = useR ? r?.[k] : l?.[k];
@@ -2535,42 +2541,59 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
     const del = new Map();
     for (const x of [...(local.deleted || []), ...(remote.deleted || [])]) if (!del.has(x.id) || del.get(x.id).at < x.at || (del.get(x.id).at === x.at && x.purged)) del.set(x.id, x);
     const L = new Map(local[list].map(e => [e.id, e])), R = new Map(remote[list].map(e => [e.id, e]));
+    // ein Eintrag aus zwei Fassungen: je Feld gilt das Neuere (R-9.3)
+    const mergeItem = (l, r) => {
+      const meta = mergeFields(metaObj(l), metaObj(r), k => metaTime(l, k), k => metaTime(r, k), [...stampedOf(l.metaAt), ...stampedOf(r.metaAt)]);
+      const e = { id: l.id, ...meta.out, metaAt: meta.at, [sub]: {}, [subAt]: {} };
+      const rows = [], newerRows = [];
+      if (meta.taken.length + meta.cleared.length) rows.push(row(null, [...meta.taken, ...meta.cleared], r));
+      if (meta.kept.length) newerRows.push(row(null, meta.kept, l));
+      for (const key of [...new Set([...Object.keys(l[sub] || {}), ...Object.keys(r[sub] || {}), ...Object.keys(l[subAt] || {}), ...Object.keys(r[subAt] || {})])].sort()) {
+        const d = mergeFields(l[sub]?.[key], r[sub]?.[key], k => subTime(l, key, k), k => subTime(r, key, k), [...stampedOf(l[subAt]?.[key]), ...stampedOf(r[subAt]?.[key])]);
+        if (Object.keys(d.out).length) e[sub][key] = d.out;
+        if (Object.keys(d.at).length) e[subAt][key] = d.at;
+        if (d.fromR) rows.push(row(key, [...d.taken, ...d.cleared], r));
+        if (d.kept.length) newerRows.push(row(key, d.kept, l));
+      }
+      const subs = rows.filter(x => x.key !== null).length;
+      const newer = (r.changedAt || 0) > (l.changedAt || 0) ? r : l;
+      e.changedAt = newer.changedAt; e.changedOn = newer.changedOn;
+      for (const k of maxFields) e[k] = Math.max(l[k] || 0, r[k] || 0);
+      return { e, rows, newerRows, subs };
+    };
+    // die Fassung eines Geräts in ‚Zuletzt gelöscht‘: Bleibt der Eintrag trotz der Löschung (danach geändert oder gesperrt), gehört dazu, was dort vor dem Löschen geschrieben
+    // war – sie fällt dabei aus ‚Zuletzt gelöscht‘ und wäre sonst ganz weg (Fund 0069/F-7, R-9.3)
+    const trashed = (d, id) => { const i = recentlyDeleted && (d[recentlyDeleted] || []).find(x => x?.id === id)?.item; return i && typeof i === 'object' ? i : null; };
     const out = [];
+    // Gesperrt gilt mit dem Stand beider Geräte: Wurde drüben entsperrt und danach gelöscht, schützt die alte Sperre von hier nicht mehr (Fund 0069/F-7)
+    const protectedWith = (e, other) => locked(other ? mergeItem(e, other).e : e);
+    const keep = (l, id) => {
+      const other = trashed(remote, id), m = other && mergeItem(l, other);
+      out.push(m ? m.e : l);
+      if (m?.rows.length) stats.updated.push({ title: m.e.title, subs: m.subs, rows: m.rows }); else stats.same++;
+    };
     for (const id of new Set([...L.keys(), ...R.keys()])) {
-      const l = L.get(id), r = R.get(id), gone = del.get(id);
+      const l = L.get(id), gone = del.get(id);
+      let r = R.get(id);
       if (l && r) {
-        const meta = mergeFields(metaObj(l), metaObj(r), k => metaTime(l, k), k => metaTime(r, k));
-        const e = { id, ...meta.out, metaAt: meta.at, [sub]: {}, [subAt]: {} };
-        const rows = [], newerRows = [];
-        if (meta.taken.length + meta.cleared.length) rows.push(row(null, [...meta.taken, ...meta.cleared], r));
-        if (meta.kept.length) newerRows.push(row(null, meta.kept, l));
-        for (const key of [...new Set([...Object.keys(l[sub] || {}), ...Object.keys(r[sub] || {}), ...Object.keys(l[subAt] || {}), ...Object.keys(r[subAt] || {})])].sort()) {
-          const d = mergeFields(l[sub]?.[key], r[sub]?.[key], k => subTime(l, key, k), k => subTime(r, key, k));
-          if (Object.keys(d.out).length) e[sub][key] = d.out;
-          if (Object.keys(d.at).length) e[subAt][key] = d.at;
-          if (d.fromR) rows.push(row(key, [...d.taken, ...d.cleared], r));
-          if (d.kept.length) newerRows.push(row(key, d.kept, l));
-        }
-        const subs = rows.filter(x => x.key !== null).length;
-        const newer = (r.changedAt || 0) > (l.changedAt || 0) ? r : l;
-        e.changedAt = newer.changedAt; e.changedOn = newer.changedOn;
-        for (const k of maxFields) e[k] = Math.max(l[k] || 0, r[k] || 0);
+        const { e, rows, newerRows, subs } = mergeItem(l, r);
         out.push(e);
         if (rows.length) stats.updated.push({ title: e.title, subs, rows }); else stats.same++;
         if (newerRows.length) stats.newer.push({ title: e.title, rows: newerRows });
       } else if (l) {
-        if (gone && gone.at > (l.changedAt || 0) && locked(l)) {   // Fall 23: drüben gelöscht, hier gesperrt – bleibt
-          out.push(l); stats.same++; stats.keptProtected.push({ title: l.title, on: gone.on }); del.delete(id);
+        if (gone && gone.at > (l.changedAt || 0) && protectedWith(l, trashed(remote, id))) {   // Fall 23: drüben gelöscht, hier gesperrt – bleibt
+          keep(l, id); stats.keptProtected.push({ title: l.title, on: gone.on }); del.delete(id);
         } else if (gone && gone.at > (l.changedAt || 0)) stats.removed.push({ title: l.title, at: gone.at, on: gone.on });
         else {
-          out.push(l); stats.same++;
+          keep(l, id);
           if (gone) stats.keptChanged.push({ title: l.title, on: gone.on });
           else stats.newer.push({ title: l.title, rows: [], only: true, subs: Object.keys(l[sub] || {}).length, at: l.changedAt, on: l.changedOn });   // nur hier
         }
-      } else if (gone && gone.at >= (r.changedAt || 0) && !locked(r)) {
+      } else if (gone && gone.at >= (r.changedAt || 0) && !protectedWith(r, trashed(local, id))) {
         stats.keptDeleted.push({ id, title: r.title, at: gone.at, on: gone.on });
       } else {
         if (gone && gone.at >= (r.changedAt || 0)) { stats.restored.push({ title: r.title, on: r.changedOn }); del.delete(id); }   // Fall 23: hier gelöscht, drüben gesperrt – kommt zurück
+        const old = trashed(local, id); if (old) r = mergeItem(old, r).e;
         out.push(structuredClone(r)); stats.added.push({ title: r.title, subs: Object.keys(r[sub] || {}).length, at: r.changedAt, on: r.changedOn });
       }
     }
@@ -2578,7 +2601,11 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
     if (recentlyDeleted) {
       const rd = new Map(), inList = new Set(out.map(e => e.id));
       for (const x of [...(local[recentlyDeleted] || []), ...(remote[recentlyDeleted] || [])]) if (x?.id && (!rd.has(x.id) || rd.get(x.id).at < x.at)) rd.set(x.id, x);
-      result[recentlyDeleted] = [...rd.values()].filter(x => !inList.has(x.id) && del.has(x.id) && !del.get(x.id).purged).map(x => structuredClone(x));
+      // der ganze Inhalt (R-7.10): dazu, was das andere Gerät noch in der Liste oder in ‚Zuletzt gelöscht‘ hat, je Feld das Neuere – sonst fehlte nach dem Wiederherstellen,
+      // was dort vor dem Löschen geschrieben, aber noch nicht abgeglichen war (Fund 0069/F-6)
+      const versions = x => [trashed(local, x.id), trashed(remote, x.id), L.get(x.id), R.get(x.id)].filter(i => i && i !== x.item);
+      result[recentlyDeleted] = [...rd.values()].filter(x => !inList.has(x.id) && del.has(x.id) && !del.get(x.id).purged)
+        .map(x => structuredClone({ ...x, item: versions(x).reduce((a, b) => mergeItem(a, b).e, x.item) }));
       // APD-152: hier gelöscht und noch in ‚Zuletzt gelöscht‘ – Restzeit für den Hinweis (left > 0: ‚Wiederherstellen‘ statt ‚Ersetzen‘)
       const kept = new Map(result[recentlyDeleted].map(x => [x.id, x]));
       for (const k of stats.keptDeleted) if (kept.has(k.id)) k.left = recentlyDeletedLeft(kept.get(k.id).at, recentlyDeletedDays.get(recentlyDeleted));
@@ -3045,6 +3072,7 @@ function createApplication({ name, version, built = '', requires, serviceWorker 
 function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, title = 'die App' } = {}) {
   const data = {};
   let snap = null, persisted = false, failed = null;
+  let unreadable = null;   // Speicher war beim Start nicht lesbar – wird vor dem ersten Speichern beiseitegelegt (0072)
   if (!key) console.error('storage: key fehlt');
   // normalize der App; settings ist immer ein Objekt (Darstellung, Glas, letztes Backup)
   const prepare = d => {
@@ -3053,11 +3081,23 @@ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, 
     return n;
   };
   const fill = d => { for (const k of Object.keys(data)) delete data[k]; Object.assign(data, d); };
+  // Was lesbar ist, bleibt sichtbar: Scheitert normalize an einzelnen Einträgen der Liste, starten die übrigen; sonst leer (0072)
+  const rescue = text => {
+    const list = sync?.config?.list, read = () => JSON.parse(text);
+    const fits = d => { try { return prepare(d); } catch (e) { return null; } };
+    try {
+      const n = Array.isArray(read()?.[list]) ? read()[list].length : 0;
+      const good = Array.from({ length: n }, (_, i) => i).filter(i => fits({ [list]: [read()[list][i]] }));
+      if (good.length) return fits({ ...read(), [list]: good.map(i => read()[list][i]) }) || prepare({ [list]: good.map(i => read()[list][i]) });
+    } catch (e) { /* kein lesbares JSON */ }
+    return prepare({});
+  };
+  let raw = null;
   try {
-    let raw = localStorage.getItem(key);
+    raw = localStorage.getItem(key);
     for (const k of formerKeys) { if (raw !== null) break; raw = localStorage.getItem(k); }
     fill(prepare(raw ? JSON.parse(raw) : {}));
-  } catch (e) { fill(prepare({})); }   // leer starten
+  } catch (e) { unreadable = raw; fill(rescue(raw)); }
   if (sync) snap = sync.snapshot(data);
   const bean = {
     get key() { return key; }, get formerKeys() { return [...formerKeys]; }, get normalize() { return normalize; }, get sync() { return sync; },
@@ -3067,6 +3107,13 @@ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, 
     save() {
       if (sync) snap = sync.stamp(data, snap);
       try {
+        // Unlesbares nie überschreiben: Es kommt vorher unter `${key}.unreadable` (eine frühere Kopie bleibt stehen). Passt die Kopie nicht mehr in den
+        // Speicher, wird nicht gespeichert und es bleibt beim Alten – mit dem Hinweis wie bei vollem Speicher.
+        if (unreadable) {
+          const copy = `${key}.unreadable`;
+          localStorage.setItem(localStorage.getItem(copy) === null ? copy : `${copy}.${Date.now()}`, unreadable);
+          unreadable = null;
+        }
         localStorage.setItem(key, JSON.stringify(data));
         return true;
       } catch (e) {
@@ -3241,7 +3288,7 @@ function backupFileOf(app, data) {
 async function readBackup(file, list) {
   let data;
   try { data = JSON.parse(await file.text()); } catch (e) { throw new Error('Die Datei ist kein Backup (kein lesbarer Inhalt).'); }
-  if (!data || !Array.isArray(data[list])) throw new Error('Die Datei ist kein Backup dieser App.');
+  if (!data || !Array.isArray(data[list]) || data[list].some(e => !e || typeof e !== 'object')) throw new Error('Die Datei ist kein Backup dieser App.');
   const savedAt = data.savedAt || file.lastModified, savedOn = data.savedOn;
   delete data.savedAt; delete data.savedOn;
   return { data, savedAt, savedOn };
@@ -4861,6 +4908,15 @@ window.addEventListener('pointercancel', e => releaseSheet(e, true), true);
 
 /* ---------- Tastatur und sichtbarer Bereich ---------- */
 
+// Das Fenster steht still, bis der Klick da ist (Fund 0069/F-1, R-4.4): Beim Drücken verliert das Feld den Fokus, und das beim Schreiben gewachsene Fenster rückte sofort in
+// die Mitte. Der Klick ging dann neben die Schaltfläche, Häkchen und Kästchen brauchten einen zweiten Tipp (iPad mit angeschlossener Tastatur; ist die Bildschirmtastatur
+// offen, blieb es schon stehen). Safari schickt mousedown, mouseup und click am Touchscreen erst nach pointerup, darum endet es mit dem Klick, spätestens 400 ms danach.
+let dlgPressed = false, dlgPressTimer = 0;
+const endDlgPress = () => { clearTimeout(dlgPressTimer); if (!dlgPressed) return; dlgPressed = false; if (dlg.open) placeDialogs(); };
+dlg.addEventListener('pointerdown', () => { clearTimeout(dlgPressTimer); dlgPressed = true; }, true);
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { if (dlgPressed) { clearTimeout(dlgPressTimer); dlgPressTimer = setTimeout(endDlgPress, 400); } }, true);
+addEventListener('click', () => { if (dlgPressed) setTimeout(endDlgPress); }, true);
+
 // Bei offener Tastatur verkleinert und verschiebt Safari den sichtbaren Bereich. Kopfzeile, Tabellenkopf
 // und alle Fenster richten sich danach: die Kopfzeilen bleiben sichtbar, nur der Inhalt scrollt.
 // Seit 4.28.1 (APD-36, Safari-Eigenheit APD-36/S-3): Höhe der Seite ohne Tastatur = innerHeight + scrollY – verschiebt Safari den sichtbaren
@@ -4926,7 +4982,8 @@ function placeDialogs({ turning = false } = {}) {
     if (dTop && d.style.top) { const g = d.classList.contains('gleitet'); d.classList.remove('gleitet');
       d.style.top = Math.round(parseFloat(d.style.top) + dTop) + 'px'; void d.offsetHeight; if (g) d.classList.add('gleitet'); }
     const jetzt = parseFloat(d.style.top), ganz = jetzt >= top + oben - 1 && jetzt + d.offsetHeight <= top + h - unten + 1;
-    if (ganz && (kbOffen() || d.contains(document.activeElement) && document.activeElement.matches(FELD))) return;
+    // solange im Fenster gedrückt wird, bleibt es ebenso stehen (dlgPressed)
+    if (ganz && (dlgPressed || kbOffen() || d.contains(document.activeElement) && document.activeElement.matches(FELD))) return;
     // Mitte (R-4.6, seit 5.0.0 auch am iPhone hoch und quer, APD-151 – Gegenprobe APD-151/M-18 setzt es hier am iPhone wieder unten an)
     d.style.top = Math.round(top + oben + Math.max(0, (h - oben - unten - d.offsetHeight) / 2)) + 'px';
   });

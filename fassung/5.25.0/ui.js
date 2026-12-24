@@ -5273,8 +5273,8 @@ function placeDialogs({ turning = false } = {}) {
     if (dTop && d.style.top) { const g = d.classList.contains('gleitet'); d.classList.remove('gleitet');
       d.style.top = Math.round(parseFloat(d.style.top) + dTop) + 'px'; void d.offsetHeight; if (g) d.classList.add('gleitet'); }
     const jetzt = parseFloat(d.style.top), ganz = jetzt >= top + oben - 1 && jetzt + d.offsetHeight <= top + h - unten + 1;
-    if (ganz && dlgPressed) return;   // solange im Fenster gedrückt wird, bleibt es stehen (Fund 0069/F-1)
-    if (ganz && (kbOffen() || d.contains(document.activeElement) && document.activeElement.matches(FELD))) return;
+    // solange im Fenster gedrückt wird, bleibt es ebenso stehen (dlgPressed)
+    if (ganz && (dlgPressed || kbOffen() || d.contains(document.activeElement) && document.activeElement.matches(FELD))) return;
     // Mitte (R-4.6, seit 5.0.0 auch am iPhone hoch und quer, APD-151 – Gegenprobe APD-151/M-18 setzt es hier am iPhone wieder unten an)
     d.style.top = Math.round(top + oben + Math.max(0, (h - oben - unten - d.offsetHeight) / 2)) + 'px';
   });
