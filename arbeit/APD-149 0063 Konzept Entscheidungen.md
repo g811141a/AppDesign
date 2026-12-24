@@ -34,6 +34,7 @@ Ins Konzept (22.1) kommen sie gesammelt, sobald alle fünf besprochen sind: Prü
 - **Nucleus/E-8 Prüfen: ja** (‚Ja, geänderte und abhängige Beans prüfen genügt‘). Geprüft werden geänderte Beans und alle, die sie benutzen, dazu immer das Zusammenspiel; voller Lauf bei geänderter Grundlage, neuem Prüf-Browser, nicht zuzuordnender Änderung und spätestens nach fünf Versionen. Gilt ab AppDesign 6, der Wortlaut für Zusammenarbeit 0 Nr. 2 wird in Etappe 1 vorgelegt.
 
 - **Nucleus/E-24 Speicher: ja** (‚Ja, die Daten sollen in die Datenbank umziehen‘). Je App eine eigene Datenbank im Browser (IndexedDB); die Packliste nutzt sie zuerst, das Reiselogbuch zieht in Schritt 4.2 um, die alten Daten bleiben als Kopie.
+- **Nucleus/E-17 Stil: ja** (‚Ja‘ auf ‚Soll der Stil je Gerät gelten?‘). Die Wahl gilt je Gerät und je App und wandert nicht mit dem Abgleich; Vorschau, HTML und PDF bleiben im neutralen, hellen Aussehen; ein Stil ändert nur das Aussehen.
 - **Beim Einarbeiten bereinigen:** ‚Zwei offene Fenster‘ steht doppelt (11.2 und 11.3), und die Fundliste in Kapitel 2 des Umsetzungsplans nennt es zu Unrecht als Lücke.
 
 ## Beim Einarbeiten berichtigt
