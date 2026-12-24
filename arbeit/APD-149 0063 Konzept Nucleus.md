@@ -1,5 +1,7 @@
 # Der Nucleus – schlanker Kern einer App (Konzept, Sitzung AppDesign 0063)
 
+**Hinweis:** Im Zweifel gilt `arbeit/APD-149 0063 Gesamtkonzept Framework.md` (24.12.2026). Diese Datei bleibt wegen der Zahlen.
+
 **Stand 24.12.2026** · Auftrag des Nutzers im Chat: ‚Erstelle ein konzept für den schlanken kern (nucleus) einer app und diskutieren wir darüber‘. Nichts gebaut, keine Regel geändert. Gezählt an 5.26.0 / 3.83.0. Angaben mit ‚etwa‘ sind Schätzungen.
 
 **Gehört zu** APD-149 (Framework) und zum Konzept `arbeit/APD-147 0063 Konzept Bean einmal prüfen.md`. Dort heißt der gemeinsame Teil von `ui.js` ‚Kern‘. Hier geht es um den Kern **der App**, darum durchgehend Nucleus.
