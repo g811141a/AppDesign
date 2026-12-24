@@ -7,7 +7,7 @@
 import { pruefung } from './pruefe.mjs';
 import { arbeitsOrdner } from './version.mjs';
 import { safariWischen } from './safari.mjs';
-import { tippe, endeNach } from './tippen.mjs';
+import { fingerTipp, endeNach } from './tippen.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 
 const ORDNER = new URL(import.meta.url.includes('/fassung/') ? '../../../' : '../', import.meta.url), V = arbeitsOrdner(ORDNER), JE_ART = +process.env.PRUEF_JE_ART || 1;   // PRUEF_ZEIT=1: Dauer je Bean
@@ -70,7 +70,7 @@ const steht = (p, min = 200) => p.evaluate(`(async min => { ${zustandHier}
 const ausloesen = e => e.ownerDocument.defaultView.eval('window.__fokusFrei()').then(() => e.matches('input:not([type=checkbox]), textarea') ? e.focus() : e.click());
 const haengt = p => p.evaluate(() => [...document.querySelectorAll('.highlighted, .lifted, .lift-layer:not(.gone), .ad-largecontentviewer')].map(e => `${e.id ? '#' + e.id : e.tagName.toLowerCase() + '.' + [...e.classList].join('.')} ‚${e.textContent.trim().slice(0, 30)}‘`).join(', '));
 
-export async function tippenKatalog(pw, { out, teil = '' } = {}) {
+export async function fingerTippnKatalog(pw, { out, teil = '' } = {}) {
   const gpName = (process.env.PRUEF_GEGENPROBE || '').match(/^katalog:(tippen\w+)$/)?.[1] || '', gp = gpName ? GEGENPROBEN_TIPPEN[gpName] : null;
   if (gp?.text) process.env.PRUEF_TEXT = gp.text;
   const t = pruefung('bean-katalog-tippen', pw, { out }), nur = gp?.beans || (process.env.PRUEF_BEANS || '').split(',').filter(Boolean);
@@ -115,7 +115,7 @@ export async function tippenKatalog(pw, { out, teil = '' } = {}) {
           if (!el) { if (schritte.length && !(bean === 'splitview')) t.fehler('R-3.6', `T-1 ${bean} ${stelle} fehlt nach ${schritte.map(s => s.text || s).join(' › ')}`); continue; }
           const art = await el.evaluate(e => ({ name: e.id ? '#' + e.id : (e.getAttribute('aria-label') || e.textContent.trim().slice(0, 30) || e.className), lang: e.dataset.adBean === 'longpress' || (document.documentElement.classList.contains('ts-ax') && e.matches(':is(.ad-navigationbar, .bbar, .dlg-head, .side-head, #side .ad-searchfield, .ad-scrollview-buttons) button')), knopf: e.matches('button'), feld: e.matches('input, textarea'), schicht: e.matches('.layer') }));
           const name = `${bean} ${schritte.length ? (schritte.at(-1).text || schritte.at(-1)) + ' › ' : ''}${art.name}`; n++; k++;
-          const setze = async (e, o) => art.schicht ? tippe(p, await e.evaluate(e => { for (const [x, y] of [[12, innerHeight - 12], [innerWidth - 12, innerHeight - 12], [12, innerHeight / 2]]) if (document.elementFromPoint(x, y) === e) return { x, y }; return { x: 12, y: 12 }; }), o) : tippe(p, e, o);
+          const setze = async (e, o) => art.schicht ? fingerTipp(p, await e.evaluate(e => { for (const [x, y] of [[12, innerHeight - 12], [innerWidth - 12, innerHeight - 12], [12, innerHeight / 2]]) if (document.elementFromPoint(x, y) === e) return { x, y }; return { x: 12, y: 12 }; }), o) : fingerTipp(p, e, o);
           // Maßstab: ohne Finger (Feld: Fokus)
           await el.evaluate(ausloesen); let soll = await steht(p, 200);
           for (const [nr, ms] of [['T-1', 60], ['T-2', 400]]) {

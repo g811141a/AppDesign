@@ -1,6 +1,6 @@
 // Tippen mit echter Dauer (seit 5.24.0, Sitzung AppDesign 0070): ein Finger liegt am Gerät rund 60 bis 200 ms auf, tap() von Playwright 0 ms. Die AD-Bean highlight hebt eine
 // Schaltfläche in einem Rollbereich erst nach 80 ms – was dabei schiefgeht (P-148/9: ⓧ rutscht unter dem Finger weg, P-154/5: bleibt groß stehen), zeigte tap() nie.
-//   tippe(p, ziel, { ms, ende, nachgebildet, timeout }) – ziel: Selektor, Locator oder { x, y }. Wartet wie tap() von Playwright, bis das Ziel zu sehen ist, ruht und nichts
+//   fingerTipp(p, ziel, { ms, ende, nachgebildet, timeout }) – ziel: Selektor, Locator oder { x, y }. Wartet wie tap() von Playwright, bis das Ziel zu sehen ist, ruht und nichts
 //     darüber liegt, setzt den Finger auf seine Mitte, hält ms (TIPP_MS = 130) und lässt los. Chromium: echte Berührung (CDP). WebKit kennt in Playwright kein längeres Tippen:
 //     dort nachgebildete Ereignisse in Safaris Folge pointerdown, touchstart … pointerup, touchend, dann (KLICK_NACH ms später, sofern beide touch-Ereignisse nicht verhindert
 //     sind) mousedown, Fokus, mouseup, click. nachgebildet: true auch in Chromium – nötig ab TIPP_LANG_AB ms, denn Chromium macht daraus ein langes Drücken ohne Klick, Safari nicht.
@@ -67,7 +67,7 @@ async function fingerNachbilden({ x, y, ms, ende, KLICK_NACH, MESS_MS }) {
 }
 export const endeNach = p => p.evaluate(() => window.__tippen?.nachholen?.());
 
-export async function tippe(p, ziel, { ms = TIPP_MS, ende = true, nachgebildet = false, timeout = 4000 } = {}) {
+export async function fingerTipp(p, ziel, { ms = TIPP_MS, ende = true, nachgebildet = false, timeout = 4000 } = {}) {
   let z = ziel;
   if (typeof ziel === 'string' || ziel?.tap) {
     const l = typeof ziel === 'string' ? p.locator(ziel).first() : ziel;
@@ -76,12 +76,12 @@ export async function tippe(p, ziel, { ms = TIPP_MS, ende = true, nachgebildet =
       const rest = Math.max(1, bis - performance.now()); let grund;
       try { await l.scrollIntoViewIfNeeded({ timeout: rest }); grund = await l.evaluate(bereit, rest, { timeout: rest + 1000 }); if (!grund) { z = await l.evaluate(punkt); break; } }
       catch (e) { if (performance.now() > bis || !/not attached|detached/.test(e.message)) throw e; continue; }
-      if (performance.now() > bis || grund !== WEG) throw new Error(`tippe: ${typeof ziel === 'string' ? ziel : l} ${grund}`);
+      if (performance.now() > bis || grund !== WEG) throw new Error(`fingerTipp: ${typeof ziel === 'string' ? ziel : l} ${grund}`);
     }
   } else await p.evaluate(({ x, y }) => { window.__tippZiel = document.elementFromPoint(x, y); }, z);
   const vor = await p.evaluate(mitteZiel), arg = { x: z.x, y: z.y, vor };
   if (ende && !nachgebildet && echtMoeglich(p)) {
-    if (ms >= TIPP_LANG_AB) throw new Error(`tippe: ${ms} ms – Chromium macht daraus ein langes Drücken, nachgebildet: true angeben`);
+    if (ms >= TIPP_LANG_AB) throw new Error(`fingerTipp: ${ms} ms – Chromium macht daraus ein langes Drücken, nachgebildet: true angeben`);
     const cdp = await cdpVon(p), send = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
     const t0 = performance.now(); await send('touchStart', [{ x: z.x, y: z.y }]);
     try { await wait(Math.max(0, Math.min(ms - 15, MESS_MS) - (performance.now() - t0))); const s = await p.evaluate(gehalten, arg).catch(() => null); await wait(Math.max(0, ms - (performance.now() - t0))); return s; }
@@ -101,8 +101,8 @@ export async function tippdauer(b) {
       const q = this.page(), finger = await q.evaluate(() => navigator.maxTouchPoints > 0 || 'ontouchstart' in window).catch(() => false);
       if (!finger || o.trial || o.force || o.position || o.button || o.modifiers || o.clickCount || o.delay || this !== q.mainFrame()) return orig.call(this, sel, o);
       const l = this.locator(sel); if (o.strict && await l.count() > 1) throw new Error(`strict mode violation: ${sel}`);
-      await tippe(q, l.first(), { ms, timeout: o.timeout ?? 30000 });
+      await fingerTipp(q, l.first(), { ms, timeout: o.timeout ?? 30000 });
     }; }
-  Touch.tap = async function (x, y) { await tippe(this._page, { x, y }, { ms }); };
+  Touch.tap = async function (x, y) { await fingerTipp(this._page, { x, y }, { ms }); };
   return b;
 }
