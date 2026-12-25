@@ -2,7 +2,7 @@
 
 Erzeugt von `node werkzeug/bestand.mjs`, nicht von Hand ändern. Platz und Stand stehen in `bestand.json`.
 
-**1909 Einträge, 1324 nummerierte Prüffälle, 1158 Absätze, 4449 Sätze und 1085 Arbeitsdokumente: 1714 offen, 0 umgezogen, 178 bleibt, 17 erledigt, 0 gestrichen**
+**1909 Einträge, 1324 nummerierte Prüffälle, 1158 Absätze, 4457 Sätze und 1085 Arbeitsdokumente: 1673 offen, 41 umgezogen, 178 bleibt, 17 erledigt, 0 gestrichen**
 
 ## Querprüfung
 
@@ -13,7 +13,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | Regeln | 98 | 98 | – | – | – | – | 0, 5, 6, 7, 8.3, 9, 10, 14, 14.1 | 1.1, 2.3, 2.4, 2.5, 3.1, 3.2, 3.3, 4.1, 4.5 |
 | Bauteile | 24 | 24 | – | – | – | – | 6, 7, 10, 14.1 | 1.1, 2.3, 2.4, 2.5 |
 | Abschnitte | 17 | 17 | – | – | – | – | 0, 6, 7, 8.3, 9, 13, 14, 14.1, 15.9 | 1.1, 1.2, 1.4, 2.4, 2.5, 3.1, 3.2, 3.3, 4.5 |
-| Safari-Erfahrungen | 29 | 29 | – | – | – | – | 15.9 | 1.4 |
+| Safari-Erfahrungen | 29 | – | 29 | – | – | – | 15.9 | 1.4 |
 | Abweichungen von Apple | 17 | 17 | – | – | – | – | 0 | 4.5 |
 | Abweichungen des Reiselogbuchs | 4 | 4 | – | – | – | – | 5 | 4.1 |
 | Zusammenarbeit | 42 | – | – | 42 | – | – | 21 | 4.5 |
@@ -30,7 +30,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | Datenfelder des Reiselogbuchs | 45 | 45 | – | – | – | – | 11 | 4.2 |
 | Prüfungen von AppDesign | 25 | 25 | – | – | – | – | 7, 10, 14, 15, 15.9 | 1.3, 1.4, 2.3, 2.5, 3.3 |
 | Prüfungen des Reiselogbuchs | 72 | 72 | – | – | – | – | 5, 6, 7, 10, 14, 14.1, 15, 15.9 | 1.1, 1.3, 1.4, 2.3, 2.4, 2.5, 3.3, 4.1 |
-| Messungen vom Gerät | 12 | 12 | – | – | – | – | 15.9 | 1.4 |
+| Messungen vom Gerät | 12 | – | 12 | – | – | – | 15.9 | 1.4 |
 | Quellen | 184 | 184 | – | – | – | – | 13.4 | 1.5 |
 | Vergleichsbilder | 13 | 13 | – | – | – | – | 13.4 | 1.5 |
 | Offene Themen | 17 | 17 | – | – | – | – | 5, 7, 9, 10, 14, 15, 21.3 | 1.3, 2.3, 2.5, 3.2, 3.3, 4.1, 10 |
@@ -218,35 +218,35 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 
 | | Titel | Neuer Platz | Stand | Wortlaut |
 |---|---|---|---|---|
-| Safari 1 | Sichere Ränder (Dynamic Island, Ecken, Home-Leiste) mit `viewport-fit=cover`; `e | safari | offen |  |
-| Safari 2 | Rollt ein Bereich seitlich, zählt Safari (WebKit) seinen rechten Innenabstand ni | safari | offen |  |
-| Safari 3 | Eingebauter Schalter `&lt;input type="checkbox" switch>` seit Safari 17.4, Haptik s | safari | offen |  |
-| Safari 4 | Speichern über `navigator.share` mit Dateien; Download-Links funktionieren in de | safari | offen |  |
-| Safari 5 | Long-Press-Menü und Textauswahl außerhalb von Eingabefeldern und Vorschau abscha | safari | offen |  |
-| Safari 6 | Textgröße pro App: ‚Größerer Text‘ unter Einstellungen → Bedienungshilfen → Eins | safari | offen |  |
-| Safari 7 | ‚Transparenz reduzieren‘ kommt in der Web-App nicht an: die Einstellung des iPad | safari | offen |  |
-| Safari 8 | Beim Drucken nur den Ausgabe-Inhalt zeigen: Seitenleiste, Fenster und deren Abst | safari | offen |  |
-| Safari 9 | Elemente mit `display` im CSS brauchen eine eigene `[hidden]`-Regel, sonst bleib | safari | offen |  |
-| Safari 10 | Emojis mit und ohne Variantenzeichen (z. B. ☹️/☹) als gleich behandeln. | safari | offen |  |
-| Safari 11 | Kein Scroll-Anker: ändern sich beim Drehen die Höhen, springt die Seite. ui.js m | safari | offen |  |
-| Safari 12 | Neue Fenstergröße vor `resize` (R-8.1, gemessen 15.11.2026 im WebKit der Prüfumg | safari | offen |  |
-| Safari 13 | Ein Drehen meldet mehrere `resize` (R-8.1, gemessen am iPhone 14.11.2026 – `arbe | safari | offen |  |
-| Safari 14 | Feste Elemente bekommen ihre neue Größe erst nach `resize` (iPad, Home-Bildschir | safari | offen |  |
-| Safari 15 | Verschiebung nach dem Drehen (iPhone, Home-Bildschirm): quer → hoch meldet Safar | safari | offen |  |
-| Safari 16 | Oberer Rand nach dem Drehen (iPhone, Home-Bildschirm): quer → hoch – nach der Me | safari | offen |  |
-| Safari 17 | Position beim Öffnen: `open(element \| null)` der AD-Bean `scrollview` (R-7.4) –  | safari | offen |  |
-| Safari 18 | Zwei Bereiche – nur der Inhalt rollt: Safari am iPhone unterscheidet den Layout- | safari | offen |  |
-| Safari 19 | Feld unter der Tastatur antippen: Liegt ein Feld im Rollbereich dort, wo die Tas | safari | offen |  |
-| Safari 20 | Tastatur ohne Springen (R-4.5) – gemessen mit dem Muster APD-36 (9 Fassungen, `a | safari | offen |  |
-| Safari 21 | Fokus-Rahmen in Textfeldern (R-3.4, gemessen 24.10.2026 in WebKit und Chromium d | safari | offen |  |
-| Safari 22 | Leeren und Rückgängig (R-5.6, gemessen am iPad hoch, Safari 26.6.3, 29.10.2026 – | safari | offen |  |
-| Safari 23 | Wischgesten (R-7.5): Sauber nur in der Home-Bildschirm-App – in Safari selbst ge | safari | offen |  |
-| Safari 24 | Weiches Rollen anhalten: WebKit hält ein laufendes `scrollTo({ behavior: 'smooth | safari | offen |  |
-| Safari 25 | Klick nur mit Hörer (Messung P-90 vom 02.11.2026): Safari auf iPad und iPhone sc | safari | offen |  |
-| Safari 26 | Klick nach dem Wischen (Messung APD-106 vom 01.11.2026, iPhone): Safari schickt  | safari | offen |  |
-| Safari 27 | Loslassen nicht gemeldet: Safari kann in der Web-App am iPad in einen Zustand ko | safari | offen |  |
-| Safari 28 | Am oberen Rand kein Klick (iPhone quer, Home-Bildschirm): eine Berührung bis y 2 | safari | offen |  |
-| Safari 29 | Neustart ist nicht erkennbar (R-7.2): Safari meldet nicht, warum eine Seite neu  | safari | offen |  |
+| Safari 1 | Sichere Ränder (Dynamic Island, Ecken, Home-Leiste) mit `viewport-fit=cover`; `e | safari | umgezogen (tests/safari-facts.json (facts), geprüft mit tests/safari-facts.mjs) |  |
+| Safari 2 | Rollt ein Bereich seitlich, zählt Safari (WebKit) seinen rechten Innenabstand ni | safari | umgezogen (tests/safari-facts.json (facts), geprüft mit tests/safari-facts.mjs) |  |
+| Safari 3 | Eingebauter Schalter `&lt;input type="checkbox" switch>` seit Safari 17.4, Haptik s | safari | umgezogen (tests/safari-facts.json (facts), geprüft mit tests/safari-facts.mjs) |  |
+| Safari 4 | Speichern über `navigator.share` mit Dateien; Download-Links funktionieren in de | safari | umgezogen (tests/safari-facts.json (facts), geprüft mit tests/safari-facts.mjs) |  |
+| Safari 5 | Long-Press-Menü und Textauswahl außerhalb von Eingabefeldern und Vorschau abscha | safari | umgezogen (tests/safari-facts.json (facts), geprüft mit tests/safari-facts.mjs) |  |
+| Safari 6 | Textgröße pro App: ‚Größerer Text‘ unter Einstellungen → Bedienungshilfen → Eins | safari | umgezogen (tests/safari-facts.json (facts), geprüft mit tests/safari-facts.mjs) |  |
+| Safari 7 | ‚Transparenz reduzieren‘ kommt in der Web-App nicht an: die Einstellung des iPad | safari | umgezogen (tests/safari-facts.json (facts), geprüft mit tests/safari-facts.mjs) |  |
+| Safari 8 | Beim Drucken nur den Ausgabe-Inhalt zeigen: Seitenleiste, Fenster und deren Abst | safari | umgezogen (tests/safari-facts.json (facts), geprüft mit tests/safari-facts.mjs) |  |
+| Safari 9 | Elemente mit `display` im CSS brauchen eine eigene `[hidden]`-Regel, sonst bleib | safari | umgezogen (tests/safari-facts.json (facts), geprüft mit tests/safari-facts.mjs) |  |
+| Safari 10 | Emojis mit und ohne Variantenzeichen (z. B. ☹️/☹) als gleich behandeln. | safari | umgezogen (tests/safari-facts.json (facts), geprüft mit tests/safari-facts.mjs) |  |
+| Safari 11 | Kein Scroll-Anker: ändern sich beim Drehen die Höhen, springt die Seite. ui.js m | safari | umgezogen (tests/safari-facts.json (facts), geprüft mit tests/safari-facts.mjs) |  |
+| Safari 12 | Neue Fenstergröße vor `resize` (R-8.1, gemessen 15.11.2026 im WebKit der Prüfumg | safari | umgezogen (tests/safari-facts.json (facts), geprüft mit tests/safari-facts.mjs) |  |
+| Safari 13 | Ein Drehen meldet mehrere `resize` (R-8.1, gemessen am iPhone 14.11.2026 – `arbe | safari | umgezogen (tests/safari-facts.json (facts), geprüft mit tests/safari-facts.mjs) |  |
+| Safari 14 | Feste Elemente bekommen ihre neue Größe erst nach `resize` (iPad, Home-Bildschir | safari | umgezogen (tests/safari-facts.json (facts), geprüft mit tests/safari-facts.mjs) |  |
+| Safari 15 | Verschiebung nach dem Drehen (iPhone, Home-Bildschirm): quer → hoch meldet Safar | safari | umgezogen (tests/safari-facts.json (facts), geprüft mit tests/safari-facts.mjs) |  |
+| Safari 16 | Oberer Rand nach dem Drehen (iPhone, Home-Bildschirm): quer → hoch – nach der Me | safari | umgezogen (tests/safari-facts.json (facts), geprüft mit tests/safari-facts.mjs) |  |
+| Safari 17 | Position beim Öffnen: `open(element \| null)` der AD-Bean `scrollview` (R-7.4) –  | safari | umgezogen (tests/safari-facts.json (facts), geprüft mit tests/safari-facts.mjs) |  |
+| Safari 18 | Zwei Bereiche – nur der Inhalt rollt: Safari am iPhone unterscheidet den Layout- | safari | umgezogen (tests/safari-facts.json (facts), geprüft mit tests/safari-facts.mjs) |  |
+| Safari 19 | Feld unter der Tastatur antippen: Liegt ein Feld im Rollbereich dort, wo die Tas | safari | umgezogen (tests/safari-facts.json (facts), geprüft mit tests/safari-facts.mjs) |  |
+| Safari 20 | Tastatur ohne Springen (R-4.5) – gemessen mit dem Muster APD-36 (9 Fassungen, `a | safari | umgezogen (tests/safari-facts.json (facts), geprüft mit tests/safari-facts.mjs) |  |
+| Safari 21 | Fokus-Rahmen in Textfeldern (R-3.4, gemessen 24.10.2026 in WebKit und Chromium d | safari | umgezogen (tests/safari-facts.json (facts), geprüft mit tests/safari-facts.mjs) |  |
+| Safari 22 | Leeren und Rückgängig (R-5.6, gemessen am iPad hoch, Safari 26.6.3, 29.10.2026 – | safari | umgezogen (tests/safari-facts.json (facts), geprüft mit tests/safari-facts.mjs) |  |
+| Safari 23 | Wischgesten (R-7.5): Sauber nur in der Home-Bildschirm-App – in Safari selbst ge | safari | umgezogen (tests/safari-facts.json (facts), geprüft mit tests/safari-facts.mjs) |  |
+| Safari 24 | Weiches Rollen anhalten: WebKit hält ein laufendes `scrollTo({ behavior: 'smooth | safari | umgezogen (tests/safari-facts.json (facts), geprüft mit tests/safari-facts.mjs) |  |
+| Safari 25 | Klick nur mit Hörer (Messung P-90 vom 02.11.2026): Safari auf iPad und iPhone sc | safari | umgezogen (tests/safari-facts.json (facts), geprüft mit tests/safari-facts.mjs) |  |
+| Safari 26 | Klick nach dem Wischen (Messung APD-106 vom 01.11.2026, iPhone): Safari schickt  | safari | umgezogen (tests/safari-facts.json (facts), geprüft mit tests/safari-facts.mjs) |  |
+| Safari 27 | Loslassen nicht gemeldet: Safari kann in der Web-App am iPad in einen Zustand ko | safari | umgezogen (tests/safari-facts.json (facts), geprüft mit tests/safari-facts.mjs) |  |
+| Safari 28 | Am oberen Rand kein Klick (iPhone quer, Home-Bildschirm): eine Berührung bis y 2 | safari | umgezogen (tests/safari-facts.json (facts), geprüft mit tests/safari-facts.mjs) |  |
+| Safari 29 | Neustart ist nicht erkennbar (R-7.2): Safari meldet nicht, warum eine Seite neu  | safari | umgezogen (tests/safari-facts.json (facts), geprüft mit tests/safari-facts.mjs) |  |
 
 ## Abweichungen von Apple
 
@@ -1593,18 +1593,18 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 
 | | Titel | Neuer Platz | Stand | Wortlaut |
 |---|---|---|---|---|
-| 2026-10-19 iPhone quer Suche Fenster Gesamtausgaben.txt |  | safari | offen |  |
-| 2026-10-20 iPad quer Fenster Ort.txt |  | safari | offen |  |
-| 2026-10-20 iPhone hoch Fenster Ort.txt |  | safari | offen |  |
-| 2026-10-22 iPhone hoch Ränder.txt |  | safari | offen |  |
-| 2026-10-22 iPhone quer Ränder.txt |  | safari | offen |  |
-| 2026-10-24 iPhone hoch Blatt Zug am Rand.txt |  | safari | offen |  |
-| 2026-10-26 iPhone quer Blatt Ort Quartier.txt |  | safari | offen |  |
-| 2026-11-02 iPad quer Titel antippen Messmodus.txt |  | safari | offen |  |
-| 2026-11-06 iPhone quer Mehr-Menü oberer Rand.txt |  | safari | offen |  |
-| 2026-11-07 iPhone quer Mehr-Knopf oben 1.txt |  | safari | offen |  |
-| 2026-11-07 iPhone quer Mehr-Knopf oben 2.txt |  | safari | offen |  |
-| 2026-12-13 iPhone quer Tastatur Ort Programm.txt |  | safari | offen |  |
+| 2026-10-19 iPhone quer Suche Fenster Gesamtausgaben.txt |  | safari | umgezogen (tests/safari-facts.json (recordings), geprüft mit tests/safari-facts.mjs) |  |
+| 2026-10-20 iPad quer Fenster Ort.txt |  | safari | umgezogen (tests/safari-facts.json (recordings), geprüft mit tests/safari-facts.mjs) |  |
+| 2026-10-20 iPhone hoch Fenster Ort.txt |  | safari | umgezogen (tests/safari-facts.json (recordings), geprüft mit tests/safari-facts.mjs) |  |
+| 2026-10-22 iPhone hoch Ränder.txt |  | safari | umgezogen (tests/safari-facts.json (recordings), geprüft mit tests/safari-facts.mjs) |  |
+| 2026-10-22 iPhone quer Ränder.txt |  | safari | umgezogen (tests/safari-facts.json (recordings), geprüft mit tests/safari-facts.mjs) |  |
+| 2026-10-24 iPhone hoch Blatt Zug am Rand.txt |  | safari | umgezogen (tests/safari-facts.json (recordings), geprüft mit tests/safari-facts.mjs) |  |
+| 2026-10-26 iPhone quer Blatt Ort Quartier.txt |  | safari | umgezogen (tests/safari-facts.json (recordings), geprüft mit tests/safari-facts.mjs) |  |
+| 2026-11-02 iPad quer Titel antippen Messmodus.txt |  | safari | umgezogen (tests/safari-facts.json (recordings), geprüft mit tests/safari-facts.mjs) |  |
+| 2026-11-06 iPhone quer Mehr-Menü oberer Rand.txt |  | safari | umgezogen (tests/safari-facts.json (recordings), geprüft mit tests/safari-facts.mjs) |  |
+| 2026-11-07 iPhone quer Mehr-Knopf oben 1.txt |  | safari | umgezogen (tests/safari-facts.json (recordings), geprüft mit tests/safari-facts.mjs) |  |
+| 2026-11-07 iPhone quer Mehr-Knopf oben 2.txt |  | safari | umgezogen (tests/safari-facts.json (recordings), geprüft mit tests/safari-facts.mjs) |  |
+| 2026-12-13 iPhone quer Tastatur Ort Programm.txt |  | safari | umgezogen (tests/safari-facts.json (recordings), geprüft mit tests/safari-facts.mjs) |  |
 
 ## Quellen
 

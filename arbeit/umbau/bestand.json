@@ -257,7 +257,11 @@
   "Abschnitt 14": "konzept",
   "Abschnitt 16": "konzept",
   "Abschnitt 17": "werkzeug",
-  "Safari *": "safari",
+  "Safari *": [
+   "safari",
+   "umgezogen",
+   "tests/safari-facts.json (facts), geprüft mit tests/safari-facts.mjs"
+  ],
   "Abweichung *": "konzept",
   "Eigenheit *": "app",
   "swipeactions": "bean:swipeactions",
@@ -392,18 +396,66 @@
   "Reiselogbuch text-regeln.mjs": "base",
   "Reiselogbuch verlauf-vorschlaege.mjs": "app",
   "Reiselogbuch version-regeln.mjs": "werkzeug",
-  "2026-10-19 iPhone quer Suche Fenster Gesamtausgaben.txt": "safari",
-  "2026-10-20 iPad quer Fenster Ort.txt": "safari",
-  "2026-10-20 iPhone hoch Fenster Ort.txt": "safari",
-  "2026-10-22 iPhone hoch Ränder.txt": "safari",
-  "2026-10-22 iPhone quer Ränder.txt": "safari",
-  "2026-10-24 iPhone hoch Blatt Zug am Rand.txt": "safari",
-  "2026-10-26 iPhone quer Blatt Ort Quartier.txt": "safari",
-  "2026-11-02 iPad quer Titel antippen Messmodus.txt": "safari",
-  "2026-11-06 iPhone quer Mehr-Menü oberer Rand.txt": "safari",
-  "2026-11-07 iPhone quer Mehr-Knopf oben 1.txt": "safari",
-  "2026-11-07 iPhone quer Mehr-Knopf oben 2.txt": "safari",
-  "2026-12-13 iPhone quer Tastatur Ort Programm.txt": "safari",
+  "2026-10-19 iPhone quer Suche Fenster Gesamtausgaben.txt": [
+   "safari",
+   "umgezogen",
+   "tests/safari-facts.json (recordings), geprüft mit tests/safari-facts.mjs"
+  ],
+  "2026-10-20 iPad quer Fenster Ort.txt": [
+   "safari",
+   "umgezogen",
+   "tests/safari-facts.json (recordings), geprüft mit tests/safari-facts.mjs"
+  ],
+  "2026-10-20 iPhone hoch Fenster Ort.txt": [
+   "safari",
+   "umgezogen",
+   "tests/safari-facts.json (recordings), geprüft mit tests/safari-facts.mjs"
+  ],
+  "2026-10-22 iPhone hoch Ränder.txt": [
+   "safari",
+   "umgezogen",
+   "tests/safari-facts.json (recordings), geprüft mit tests/safari-facts.mjs"
+  ],
+  "2026-10-22 iPhone quer Ränder.txt": [
+   "safari",
+   "umgezogen",
+   "tests/safari-facts.json (recordings), geprüft mit tests/safari-facts.mjs"
+  ],
+  "2026-10-24 iPhone hoch Blatt Zug am Rand.txt": [
+   "safari",
+   "umgezogen",
+   "tests/safari-facts.json (recordings), geprüft mit tests/safari-facts.mjs"
+  ],
+  "2026-10-26 iPhone quer Blatt Ort Quartier.txt": [
+   "safari",
+   "umgezogen",
+   "tests/safari-facts.json (recordings), geprüft mit tests/safari-facts.mjs"
+  ],
+  "2026-11-02 iPad quer Titel antippen Messmodus.txt": [
+   "safari",
+   "umgezogen",
+   "tests/safari-facts.json (recordings), geprüft mit tests/safari-facts.mjs"
+  ],
+  "2026-11-06 iPhone quer Mehr-Menü oberer Rand.txt": [
+   "safari",
+   "umgezogen",
+   "tests/safari-facts.json (recordings), geprüft mit tests/safari-facts.mjs"
+  ],
+  "2026-11-07 iPhone quer Mehr-Knopf oben 1.txt": [
+   "safari",
+   "umgezogen",
+   "tests/safari-facts.json (recordings), geprüft mit tests/safari-facts.mjs"
+  ],
+  "2026-11-07 iPhone quer Mehr-Knopf oben 2.txt": [
+   "safari",
+   "umgezogen",
+   "tests/safari-facts.json (recordings), geprüft mit tests/safari-facts.mjs"
+  ],
+  "2026-12-13 iPhone quer Tastatur Ort Programm.txt": [
+   "safari",
+   "umgezogen",
+   "tests/safari-facts.json (recordings), geprüft mit tests/safari-facts.mjs"
+  ],
   "Kopf": "base · werkzeug",
   "Icons": "base",
   "Hilfen": "base",
