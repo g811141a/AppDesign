@@ -50,5 +50,21 @@
  "4f83991de0": {
   "to": "README - Zusammenarbeit allgemein.md",
   "as": "Sperre mit lagebild.mjs (Schalter und Hook), dazu get_session (autocompact_state), wenn es den Wert nennt;"
+ },
+ "7ff023db97": {
+  "to": "v6/beans/expansiontooltip/bean.json",
+  "as": "\"id\": \"expansiontooltip\", \"title\": \"Gekürzter Titel\""
+ },
+ "8dbbe50112": {
+  "to": "v6/beans/expansiontooltip/bean.json",
+  "as": "\"text\": \"Gekürzter Titel als Sprechblase (Apple: Großanzeige in der Mitte)\""
+ },
+ "18abdc6509": {
+  "to": "v6/beans/expansiontooltip/bean.json",
+  "as": "\"id\": \"R-2.5\""
+ },
+ "b94ce011c7-3": {
+  "to": "v6/beans/expansiontooltip/bean.json",
+  "as": "\"id\": \"R-2.5\""
  }
 }

@@ -16,5 +16,19 @@
   },
   "methods": {},
   "events": {},
-  "rules": ["R-2.5", "R-1.13"]
+  "rules": [
+    { "id": "R-2.5", "text": "Gekürzter Titel: ein mit ‚…‘ gekürzter Titel in Kopfzeile oder Fenster-Kopfzeile zeigt beim langen Drücken den ganzen Titel in einer Sprechblase darunter – ganz sichtbar, bis zum nächsten Tippen (das nur sie schließt), Rollen, Esc oder Drehen; ein ganz sichtbarer Titel und kurzes Antippen zeigen nichts", "check": "ablauf.mjs – checkTitelBlase" },
+    { "id": "R-1.13", "see": "base" }
+  ],
+  "notes": [
+    "Für VoiceOver trägt der Titel selbst den ganzen Text (R-1.8), die Sprechblase ist nur zu sehen.",
+    "Die Sprechblase steht direkt unter der Kopfzeile, ihr Pfeil zeigt zur Mitte des Titels, ihre Schrift ist die des Titels.",
+    "Leisten-Schaltflächen zeigen ab AX1 die Großanzeige wie Apple (R-2.6)."
+  ],
+  "sources": [
+    { "title": "AppKit – allowsExpansionToolTips", "url": "https://developer.apple.com/documentation/appkit/nscontrol/allowsexpansiontooltips", "checked": "2026-12-22", "text": "Am Mac zeigt ein Bedienelement seinen ganzen Text als Hinweis, wenn er gekürzt ist. Daher kommt der Name der Bean. Für iPad und iPhone ist kein Vorbild gefunden." }
+  ],
+  "deviations": [
+    { "text": "Gekürzter Titel als Sprechblase (Apple: Großanzeige in der Mitte)", "why": "Wunsch des Nutzers (R-2.5)", "decided": "2026-10-31" }
+  ]
 }

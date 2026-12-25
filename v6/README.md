@@ -5,7 +5,7 @@ Hier entsteht AppDesign 6. Zurzeit ist es genau die Fassung 5.26.0, nur in Datei
 | Ordner | Inhalt |
 |---|---|
 | `base/` | Grundlage: was mehrere brauchen. `shared.css` enthält Regeln, die für mehrere Beans zugleich gelten, `components.css` Bausteine ohne eigene Bean |
-| `beans/<kennung>/` | eine Bean: Code in `bean.js`, Aussehen in `bean.css` |
+| `beans/<kennung>/` | eine Bean: Code in `bean.js`, Aussehen in `bean.css`, Steckbrief in `bean.json` |
 | `ports/<name>/` | Anschluss an das Gerät |
 | `order.json` | in welcher Reihenfolge die Stücke zusammengehören |
 
@@ -18,3 +18,5 @@ Hier entsteht AppDesign 6. Zurzeit ist es genau die Fassung 5.26.0, nur in Datei
 - `node tests/assemble.mjs` prüft das Werkzeug und diesen Ordner, mit Gegenproben.
 
 `base/namespace.js` umschließt alles: Das erste Stück öffnet die Funktion, das letzte schließt sie. Jedes andere Stück ist für sich gültiger Code.
+
+**Steckbriefe:** `node werkzeug/beans.mjs` zeigt, was jede Bean braucht, wer sie benutzt und was noch fehlt, `--check` vergleicht sie mit dem Code. `node werkzeug/brief.mjs <bean>` stellt alles zu einer Bean zusammen, bevor jemand sie ändert. `node tests/beans.mjs` prüft beide, mit Gegenproben.
