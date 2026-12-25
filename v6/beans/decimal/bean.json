@@ -29,5 +29,24 @@
   "events": {
     "change": "Bei jeder gültigen Eingabe – { value }."
   },
-  "rules": ["R-5.1", "R-5.6", "R-5.8", "R-1.13"]
+  "rules": [
+    { "id": "R-5.1", "text": "Betragsfelder rechtsbündig, ‚4.850,00 €‘, der Tausenderpunkt schon beim Tippen, fehlende Nachkommastellen ergänzt das Feld beim Verlassen (‚,00‘); jedes leere Zahlenfeld zeigt hellgrau sein Muster (‚0,00‘, ‚0,0‘), ein getippter Punkt gilt als Komma, ein eingefügter Betrag, der nicht zum vorhandenen passt, ersetzt ihn ganz, eine Ziffer über der Höchstzahl nimmt es nicht an, der Cursor bleibt beim Tippen an seiner Stelle", "check": "hig.mjs; Tippen, Ändern, Einfügen und Verlassen am Bean-Katalog decimal, die Anbindung in den Abläufen der App" },
+    "Beträge wie bei Apple (Region Deutschland, R-5.1): immer zwei Nachkommastellen, Tausenderpunkt schon beim Tippen, Währung hinter dem Betrag mit Leerzeichen – „4.850,00 €“. Im Eingabefeld steht das € rechts neben dem Feld; fehlen beim Verlassen die Nachkommastellen, ergänzt die App „,00“.",
+    "Zahlen- und Betragsfelder sind rechtsbündig und dynamisch breit: mindestens so breit, dass „100.000,00“ vollständig passt; längere Beträge lassen das Feld beim Tippen mitwachsen. Zahlenfelder mit kleinem Höchstwert (z. B. höchstens 99,9) sind nur so breit wie die größte Zahl plus Platz für das ⓧ; ohne Fokus steht die Zahl bündig am rechten Rand, mit Fokus rückt sie für das ⓧ nach links (wie beim Betragsfeld und bei Apple).",
+    { "id": "R-5.6", "see": "field" },
+    { "id": "R-5.8", "see": "field" },
+    { "id": "R-1.13", "see": "base" }
+  ],
+  "notes": [
+    "R-5.1 gilt für alle Felder: Bezeichnung und Feld stehen in field, Datumsfelder in datepicker, Schaltflächen im Schrittkopf in der Grundlage.",
+    "ⓧ und Rückgängig (R-5.6), Cursor am Ende (R-5.11), Eingabetaste (R-5.5) und Aussehen des Felds kommen aus field. Die Mindestbreite legt minimumWidth fest, zum Beispiel ‚100.000,00‘ für Beträge und ‚99,9‘ für Kilometer.",
+    "Einfügen (Bau-Vorlage APD-149 Stufe 4): Leerzeichen, ‚€‘ und ‚km‘ fallen weg. Stehen Punkt und Komma im Text, trennt das letzte der beiden Zeichen die Nachkommastellen. Ein einzelner Punkt mit genau drei Ziffern dahinter ist ein Tausenderpunkt, sonst ein Komma.",
+    "Anders als TextField von SwiftUI, das eine Zahl erst nach der Eingabe übernimmt, setzt die Bean Tausenderpunkte schon beim Tippen und führt den Cursor mit."
+  ],
+  "sources": [
+    { "title": "NumberFormatter", "url": "https://developer.apple.com/documentation/foundation/numberformatter", "checked": "2026-12-25", "text": "Wandelt Zahlen in Text und Text in Zahlen und legt Stellen und Grenzen fest. Wir übernehmen die Namen der Eigenschaften und string(number), die Schreibweise ist fest die deutsche." },
+    { "title": "NumberFormatter – maximumIntegerDigits", "url": "https://developer.apple.com/documentation/foundation/numberformatter/maximumintegerdigits", "checked": "2026-12-25", "text": "Höchstzahl der Ziffern vor dem Komma. Apple schneidet beim Formatieren vordere Ziffern weg, unser Feld nimmt eine Ziffer zu viel gar nicht erst an." },
+    { "title": "NumberFormatter – maximumFractionDigits", "url": "https://developer.apple.com/documentation/foundation/numberformatter/maximumfractiondigits", "checked": "2026-12-25", "text": "Höchstzahl der Ziffern nach dem Komma, bei Apple ohne Angabe 0 und beim Formatieren gerundet. Bei uns sind es 2, und nach dem Verlassen stehen genau so viele da." },
+    { "title": "NumberFormatter – usesGroupingSeparator", "url": "https://developer.apple.com/documentation/foundation/numberformatter/usesgroupingseparator", "checked": "2026-12-25", "text": "Schaltet die Trennzeichen zwischen den Tausendern ein oder aus. Bei uns ist es ohne Angabe ein und wirkt schon beim Tippen." }
+  ]
 }

@@ -14,5 +14,20 @@
     "string(date, style, { separator })": "Text zum Datum. date: JJJJ-MM-TT, Zeitpunkt in ms oder Date; ohne gültiges Datum leer. style: date, dayMonth, weekday, full, time, dateTime, file oder fileTime. separator steht bei dateTime zwischen Datum und Uhrzeit, sonst ‚ um ‘."
   },
   "events": {},
-  "rules": ["R-10.7", "R-1.13"]
+  "rules": [
+    { "id": "R-10.7", "text": "Datum und Dateinamen: Datum in Texten TT.MM.JJJJ, Uhrzeit hh:mm; Dateinamen nach den Mustern aus 10 (Ausgabe, Backup, Abgleichbericht; Datum JJJJ.MM.TT, Uhrzeit hh.mm, nie zwei Leerzeichen)", "check": "hig.mjs – texteMenues (Datumsangaben und angezeigte Dateinamen nach jedem Schritt); backup.mjs (dateinameFehler)" },
+    "Datumsformat in Texten TT.MM.JJJJ, in Dateinamen JJJJ.MM.TT, Uhrzeit hh:mm (im Dateinamen hh.mm) – R-10.7. Alle Datumstexte kommen aus der AD-Bean dateformatter.",
+    "Backup: „Ω Backup <App> JJJJ.MM.TT hh.mm.json“ (ohne Zähler).",
+    "Abgleichbericht: „Abgleichbericht <App> JJJJ.MM.TT hh.mm.html“.",
+    { "id": "R-1.13", "see": "base" }
+  ],
+  "notes": [
+    "Die ‚Muster aus 10‘ stehen in Abschnitt 10 der Designrichtlinie allgemein. Die beiden Dateinamen oben sind zwei davon, das dritte ist der Name einer Ausgabe mit Zeitraum und Zähler, er gehört zu quicklook.",
+    "Beispiele: date 05.03.2026, dayMonth 05.03., weekday Do, 05.03., full Donnerstag, 05.03.2026, time 14:07, dateTime 05.03.2026 um 14:07, file 2026.03.05, fileTime 2026.03.05 14.07.",
+    "Der Name der Messdatei folgt nicht diesem Muster, sondern R-1.6 (measure)."
+  ],
+  "sources": [
+    { "title": "DateFormatter", "url": "https://developer.apple.com/documentation/foundation/dateformatter", "checked": "2026-12-25", "text": "Wandelt Datum und Uhrzeit in Text und zurück, mit fertigen Formen für die Region oder festem Muster. Wir übernehmen Name und string(date), die Formen sind bei uns fest und nur in eine Richtung." },
+    { "title": "Date.FormatStyle", "url": "https://developer.apple.com/documentation/foundation/date/formatstyle", "checked": "2026-12-25", "text": "Die neuere Form in Swift: Ein Format wird einmal beschrieben und überall gleich benutzt. Daher kommt der Gedanke, alle Datumstexte an einer Stelle zu schreiben." }
+  ]
 }

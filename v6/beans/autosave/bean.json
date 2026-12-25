@@ -25,5 +25,18 @@
     "save": "Gespeichert – { value }.",
     "revert": "Verworfen."
   },
-  "rules": ["R-5.10", "R-4.4", "R-1.8", "R-1.13"]
+  "rules": [
+    { "id": "R-5.10", "text": "Automatisch speichern: ein Erfassungsfenster sichert Eingaben spätestens 10 s nach der Änderung, ohne Häkchen; ‚Änderungen verwerfen‘ (x) stellt danach den Stand beim Öffnen wieder her", "check": "ablauf.mjs – checkAutoSpeichern (Uhr der Prüfung vorgestellt; die App nennt ihre Erfassungsfenster und ihren Speicher)" },
+    "Automatisches Speichern spätestens 10 Sekunden nach der Änderung in Erfassungsfenstern (R-5.10); „Änderungen verwerfen“ (über x) stellt den Zustand beim Öffnen wieder her.",
+    { "id": "R-4.4", "see": "sheet" },
+    { "id": "R-1.8", "see": "liveregion" },
+    { "id": "R-1.13", "see": "base" }
+  ],
+  "notes": [
+    "‚Erfassungsfenster‘ ist ein Fenster, in dem man Angaben einträgt, zum Beispiel die Tageserfassung einer App. x (links) und Häkchen (rechts) stehen in seiner Kopfzeile, die Abfrage ‚Änderungen verwerfen‘ am x beschreibt R-4.4 in sheet.",
+    "Verworfen wird mit der Funktion revert der App. Ohne sie kann die Bean den Stand vom Öffnen nicht herstellen."
+  ],
+  "sources": [
+    { "title": "UIDocument", "url": "https://developer.apple.com/documentation/uikit/uidocument", "checked": "2026-12-25", "text": "UIKit prüft für ein Dokument in Abständen, ob es ungesicherte Änderungen gibt, und speichert dann von selbst. Genauso arbeitet die Bean, von dort kommen die Namen autosave, hasUnsavedChanges und revert." }
+  ]
 }

@@ -174,5 +174,53 @@
  "bdf545b0fc": {
   "to": "v6/beans/field/bean.json",
   "as": "Antippen, Tastatur bleibt, Rückgängig im Feld, kopieren, leeren, einsetzen, Undo-Taste, drei Finger, iPhone schütteln"
+ },
+ "a49da1d5f5": {
+  "to": "v6/beans/searchfield/bean.json",
+  "as": "Das Feld hat drei Zustände: leer, mit Treffern und ohne Treffer"
+ },
+ "98a9dff07e": {
+  "to": "v6/beans/navigationbar/bean.json",
+  "as": "\"id\": \"R-2.1\", \"see\": \"scrollview\""
+ },
+ "6f9a913ffd": {
+  "to": "v6/beans/searchfield/bean.json",
+  "as": "\"id\": \"R-2.3\", \"title\": \"Suche\""
+ },
+ "d24c7b8df5": {
+  "to": "v6/beans/searchfield/bean.json",
+  "as": "HIG – Search fields"
+ },
+ "baadb46064": {
+  "to": "v6/beans/navigationbar/bean.json",
+  "as": "\"text\": \"Deckende Leisten statt Glas-Leiste (Apple iOS 26: Inhalt läuft unter durchscheinende Leisten und wird am Rand weich ausgeblendet – Liquid Glass)\""
+ },
+ "1194ea6413": {
+  "to": "v6/beans/navigationbar/bean.json",
+  "as": "\"id\": \"R-2.2\""
+ },
+ "b94ce011c7-2": {
+  "to": "v6/beans/navigationbar/bean.json",
+  "as": "\"id\": \"R-2.4\""
+ },
+ "cd82cd73b2": {
+  "to": "v6/beans/commands/bean.json",
+  "as": "\"id\": \"R-3.8\""
+ },
+ "3194216eea": {
+  "to": "v6/beans/commands/bean.json",
+  "as": "\"id\": \"R-4.10\""
+ },
+ "c9f573245a": {
+  "to": "v6/beans/commands/bean.json",
+  "as": "\"id\": \"R-4.11\""
+ },
+ "7979749e42": {
+  "to": "v6/beans/commands/bean.json",
+  "as": "\"id\": \"R-4.12\""
+ },
+ "160d43168c": {
+  "to": "v6/beans/commands/bean.json",
+  "as": "\"id\": \"R-4.14\""
  }
 }

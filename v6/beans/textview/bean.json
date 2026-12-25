@@ -19,5 +19,20 @@
   "events": {
     "change": "Der Text hat sich geändert, auch nach den beiden Methoden – { text }."
   },
-  "rules": ["R-5.2", "R-4.5", "R-1.13"]
+  "rules": [
+    { "id": "R-5.2", "text": "nach einem Vorschlag klein weiter; Ein angetippter Smiley wird angehängt, wenn der Cursor in einer leeren Zeile oder hinter Smileys steht, sonst beginnt eine neue Zeile.", "check": "katalog.mjs (Bean-Katalog textview), im Reiselogbuch verlauf-vorschlaege.mjs" },
+    { "id": "R-4.5", "see": "keyboardlayoutguide" },
+    { "id": "R-1.13", "see": "base" }
+  ],
+  "notes": [
+    "Die übrigen Sätze von R-5.2 (Großbuchstabe am Zeilenanfang, keine doppelten Leerzeichen, leer einzeilig und wächst mit) stehen in field und gelten auch hier. Von dort kommen auch ⓧ und Rückgängig (R-5.6) und der Zeilenumbruch mit der Eingabetaste (R-5.5).",
+    "‚Klein weiter‘ heißt: Nach einem eingesetzten Vorschlag schreibt man mit einem Kleinbuchstaben weiter. ‚Vorschlag‘ meint einen fertigen Text zum Antippen, den appendLine als neue Zeile ans Ende setzt.",
+    "Die Smileys zum Antippen zeigt emojibar, eingesetzt werden sie hier mit insertSymbol."
+  ],
+  "sources": [
+    { "title": "UITextView", "url": "https://developer.apple.com/documentation/uikit/uitextview", "checked": "2026-12-25", "text": "Das mehrzeilige Textfeld von UIKit für längeren Text, es rollt in sich. Verdeckt die Tastatur einen Teil, soll die App das Feld verschieben. Wir übernehmen Namen und Aufgabe, unser Feld wächst aber mit dem Text, statt in sich zu rollen." }
+  ],
+  "deviations": [
+    { "text": "ⓧ auch in mehrzeiligen Textfeldern (Apple: UITextView – Notizen, Mail, Notizfelder in Kalender, Erinnerungen, Kontakte – hat kein ⓧ; geleert wird mit Auswählen → ‚Ausschneiden‘ bzw. Löschtaste)", "why": "Wunsch des Nutzers (P-73/1, APD-81); leert sofort, sicher durch das Rückgängig im Feld (APD-124, R-5.6)", "decided": "2026-10-26" }
+  ]
 }
