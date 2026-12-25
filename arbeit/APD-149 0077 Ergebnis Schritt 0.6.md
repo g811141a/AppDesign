@@ -34,6 +34,8 @@ Die `settings.json` im Repo gilt nur, solange die Sitzung mit **einem** Repo arb
 
 ## Wortlaut für das Zusammenarbeitsmodell (3.34.0)
 
+**Die Grenzen bleiben unverändert,** so wie sie in Nr. 13 schon ausgelotet und beschrieben sind: rund 90 % der Schwelle, höchstens 500.000 Token. Neu ist nur, dass ein Werkzeug sie durchsetzt.
+
 **1. 0 Nr. 13, Mitte**
 
 > **Alt:** **Der Kontext wird nie automatisch zusammengefasst** – nicht in der Hauptsitzung, nicht in weiteren Sitzungen, nicht bei Hilfsagenten. Vorher übergibt Claude **ohne Rückfrage**, sobald …
