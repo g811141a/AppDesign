@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.30.0** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.31.0** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Über dieses Dokument
 
@@ -2613,9 +2613,9 @@ Alle am 24. und 25.12.2026 in der Sitzung AppDesign 0063, wenn nicht anders ange
 | **Nucleus/E-53** | Gitleaks kommt dazu, Oxlint ersetzt ESLint im Versuch, Sicherheitsprüfung für den Server vorgemerkt (15.11, 18.4; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) | die Repos sind öffentlich; Oxlint findet dasselbe mit 2 statt 77 Paketen |
 | **Nucleus/E-25** | Ist am Gerät keine der angebotenen Sprachen eingestellt, gilt Deutsch | Vorgabe des Nutzers |
 
-### 22.2 Mit der Freigabe von 1.0.0 beschlossen
+### 22.2 Technische Festlegungen
 
-Diese Festlegungen schlägt Claude vor. Sie gelten, wenn der Nutzer das Dokument freigibt:
+Von Claude vorgeschlagen und vom Nutzer entschieden (25.12.2026, Sitzung AppDesign 0076, im Fenster). Vorteil, Nachteil und Alternative stehen in `arbeit/APD-149 0076 Festlegungen 22.2.md`.
 
 | Nr. | Festlegung | Kapitel |
 |---|---|---|
@@ -2717,6 +2717,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.31.0 | 25.12.2026 | Die sechs technischen Festlegungen in 22.2 gelten (Nucleus/E-4, Nucleus/E-5, Nucleus/E-7, Nucleus/E-9, Nucleus/E-14, Nucleus/E-16; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) |
 | 0.30.0 | 25.12.2026 | Gitleaks als Werkzeug, Oxlint statt ESLint im Versuch (15.11, 22.3), Sicherheitsprüfung für den Server vorgemerkt (18.4), nach Tipps von Gemini (Nucleus/E-53; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) |
 | 0.29.0 | 25.12.2026 | Fertige Werkzeuge mit drei Grenzen (15.11, 22.3, Nucleus/E-51), feste Regel bei gleichem Zeitpunkt (11.3, Nucleus/E-52; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) |
 | 0.28.0 | 25.12.2026 | Versuch zur Typprüfung mit dem fertigen Prüfer von TypeScript, mit drei Grenzen (15.5, 22.3, Nucleus/E-50; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Chat und im Fenster, Entscheidung an Claude übertragen) |

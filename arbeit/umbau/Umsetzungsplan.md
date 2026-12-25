@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 0.4.25** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.4.26** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Wozu dieser Plan
 
@@ -298,7 +298,7 @@ Die meisten Regeln beschreiben Verhalten und ziehen unverändert zu ihrer Bean. 
 
 ## 8. Was du freigeben musst
 
-**1. Das Konzept** als Version 1.0.0, mit den restlichen, rein technischen Festlegungen in seinem Kapitel 22.2. Prüfen, Speicher, Stil, Fehlerprotokoll und Adresse sind schon entschieden (Nutzer 24.12.2026).
+**1. Das Konzept** als Version 1.0.0. Alle Festlegungen darin sind schon entschieden (Nutzer 24. und 25.12.2026).
 
 **2. Diesen Plan,** auch die Packliste als erste neue App.
 
@@ -347,6 +347,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.4.26 | 25.12.2026 | Kapitel 8: Die technischen Festlegungen des Konzepts sind entschieden (Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) |
 | 0.4.25 | 25.12.2026 | Schritt 1.3: Gitleaks, Oxlint statt ESLint (Nucleus/E-53; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) |
 | 0.4.24 | 25.12.2026 | Fertige Werkzeuge: ESLint als Versuch, axe-core und Stryker in 1.3, fast-check in 2.3 (Nucleus/E-51; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) |
 | 0.4.23 | 25.12.2026 | Schritt 2.1: Typprüfung mit dem fertigen Prüfer von TypeScript (Nucleus/E-50; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Chat und im Fenster, Entscheidung an Claude übertragen) |

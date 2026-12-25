@@ -1,36 +1,31 @@
 # Übergabe an die nächste Sitzung
 
-**Stand 25.12.2026** · geschrieben in ‚AppDesign 0075‘, Zwischenstand von 0076 in Abschnitt 1 und 2 nachgetragen. Gilt auf dem Zweig `bau-0063-nacht`, auf `main` steht eine ältere. Laufende Sitzung: 0076. Nächste Chatnummer: **0077**. Sitzungsgröße 0075: rund 440.000 Token, nie zusammengefasst.
+**Stand 25.12.2026** · geschrieben in ‚AppDesign 0076‘, weil der Umsetzungsplan die Arbeitsgrenze überschreiten würde (Zusammenarbeitsmodell 0 Nr. 13). Gilt auf dem Zweig `bau-0063-nacht`, auf `main` steht eine ältere. Nächste Chatnummer: **0077**, danach 0078. Sitzungsgröße 0076: rund 430.000 Token, nie zusammengefasst.
 
 ## 1. Lagebild
 
-- **Veröffentlicht (`main`):** AppDesign 5.27.0, Reiselogbuch 3.83.0 (lädt AppDesign 5.26.0), ReiseLogBuch-Import 1.6.0. Kein Usertest offen, keine Version vorbereitet.
+- **Veröffentlicht (`main`):** AppDesign 5.27.0, Reiselogbuch 3.83.0 (lädt AppDesign 5.26.0), ReiseLogBuch-Import 1.6.0. Keine Version vorbereitet.
+- **Kein Usertest offen.** `lagebild.mjs` meldet P-158 trotzdem: Er ist ‚alles ok‘ (Nutzer 25.12.2026, Sitzung AppDesign 0074, im Fenster) und wird mit der nächsten Version des Reiselogbuchs eingetragen.
 - **Reiselogbuch ruht** bis Etappe 4. Ausnahme: Fehler, die Daten verlieren oder verfälschen.
-- **Arbeitszweig `bau-0063-nacht`:** Zusammenarbeitsmodell 3.33.0 (Wortlaut freigegeben 25.12.2026), Zentralkern-Architektur 0.30.0 und Umsetzungsplan 0.4.25, beide Entwurf und **nicht freigegeben**. Alle Prüfungen der Dokumente grün, PDF neu gebaut.
+- **Arbeitszweig `bau-0063-nacht`:** Zusammenarbeitsmodell 3.33.0 (freigegeben), Zentralkern-Architektur 0.31.0 und Umsetzungsplan 0.4.26, beide Entwurf und **nicht freigegeben**. Alle Prüfungen der Dokumente grün, PDF neu gebaut.
 - **Privates Repo `Kompendien`:** fünf Fachbücher. Nie von selbst holen, nur bei Bedarf und einzeln (dessen `CLAUDE.md`).
-- 0075 ist beendet. 0076 ist die eine Hauptsitzung: Sie bereitet die Freigabe vor und veröffentlicht später auch.
+- 0076 ist beendet. 0077 ist die eine Hauptsitzung.
 
 ## 2. Nächster Schritt
 
-**In 0076 erledigt: die drei Änderungen nach dem Gutachten von Gemini** (Nucleus/E-49), in Konzept 0.27.0 und Umsetzungsplan 0.4.22. Ergebnis für den Nutzer: `arbeit/APD-149 0076 Ergebnis Speicher Stil Vergleich.md`.
+1. **Fragen, ob das Konzept als 1.0.0 freigegeben ist** oder ob der Nutzer noch eigene Punkte oder Gutachten hat. Alle Festlegungen darin sind entschieden. Offen sind nur die fünf Fragen in 22.3, sie klären sich durch Versuche oder kurz vor dem jeweiligen Beginn.
+2. **Den Umsetzungsplan besprechen,** beginnend mit Etappe 1 (am 25.12.2026 vorgestellt, Antwort offen). Kurz und verständlich, je Etappe: was geschieht, was der Nutzer davon hat, was er tun muss.
 
-- Code in `arbeit/umbau/code/`: `store.js`, `merge.js`, `appearance.js`, `head.html`, `form/`, `color/`. Prüfen: `node arbeit/umbau/code/browser.mjs <Ordner mit playwright>`, dazu `--gegenprobe` (je Teil ein eingebauter Fehler, der rot werden muss).
-- Endgültig Gelöschtes: `write({ id: { deleted: Zeitpunkt } })`, gemerkt im Bereich `deleted`. Eine ältere Notiz bringt es nicht wieder.
+## 3. In 0076 erledigt
 
-- Fertige Werkzeuge (Nucleus/E-51, Konzept 15.11): fast-check, Stryker, axe-core und Gitleaks gelten, Oxlint ist ein Versuch in Schritt 1.3 (Nucleus/E-53). `arbeit/APD-149 0076 Werkzeuge.md` und `arbeit/APD-149 0076 Werkzeugtipps Gemini.md`. Ausgedachte Fälle: `node arbeit/umbau/code/generated.mjs <Ordner mit fast-check>`.
+- **Speicher, Stil und Vergleich** nach dem Gutachten von Gemini (Nucleus/E-49): `arbeit/APD-149 0076 Ergebnis Speicher Stil Vergleich.md`. Endgültig Gelöschtes wird mit Zeitpunkt gemerkt, `write({ id: { deleted: Zeitpunkt } })`.
+- **Typprüfung** (Nucleus/E-50): Der Versuch mit `decimal` benutzt den fertigen Prüfer von TypeScript. Der Nutzer ist dafür, will aber keine Abhängigkeit.
+- **Fertige Werkzeuge** (Nucleus/E-51, Nucleus/E-53, Konzept 15.11): fast-check, Stryker, axe-core und Gitleaks gelten, der Prüfer von TypeScript und Oxlint sind Versuche. Nie ausgeliefert, feste Version, verzichtbar. Rangfolge: `arbeit/APD-149 0076 Werkzeuge Rangfolge.md`. Eingebaut ist noch nichts, das kommt in Schritt 1.3 und 2.3. Gitleaks fand in der Geschichte beider öffentlichen Repos kein Geheimnis.
+- **Gleicher Zeitpunkt beim Abgleich** (Nucleus/E-52): feste Regel in `merge.js`, gefunden mit fast-check.
+- **Die sechs technischen Festlegungen** in 22.2 gelten: `arbeit/APD-149 0076 Festlegungen 22.2.md`.
+- **Nicht erneut vorschlagen:** jscpd, Stylelint, Biome als Formatierer, Zod und Ähnliche in der App, Regel für neue Browser-Versionen (Grok, Vorschlag C).
 
-**Als Nächstes:** Das Konzept weiter mit dem Nutzer besprechen und danach den Umsetzungsplan (Abschnitt 5).
-
-## 3. In 0075 erledigt
-
-- **Zusammenarbeitsmodell 3.33.0** eingesetzt, mit APD-149/Z-1 bis APD-149/Z-3. Es gilt **1:1**, die kürzere Neufassung entfällt.
-- **Namen der Dokumente entschieden:** ohne ‚README - ‘, Designrichtlinie wird Designmodell. Beide Titel sind schon neu, Dateien und alle Verweise folgen in Schritt 1.6 (`arbeit/APD-149 0075 Dokumentnamen.md`).
-- **Neu im Konzept:** Werkzeugliste und Übungsordner des Desktop-Agenten (19.5, 19.6), Prüfung der Schichten (15.10), Seite ‚Dokumente‘ (13.1).
-- **Neu im Plan:** Schritt 0.6 (Sperre gegen das Zusammenfassen), Prüfung der Schichten in 1.3, 2.3 und 2.5.
-- **Gutachten geprüft:** Grok (`arbeit/APD-149 0075 Bewertung Grok.md`), übernommen nur Vorschlag A. Die Regel für neue Browser-Versionen hat der Nutzer nicht übernommen, nicht erneut vorschlagen. Berichtigt in 0076: Der Versuch mit `decimal` benutzt den fertigen Prüfer von TypeScript, mit drei Grenzen (Nucleus/E-50, Konzept 22.3). Ob er für alle Beans kommt, entscheidet der Nutzer nach dem Versuch.
-- **`werkzeug/sentences.mjs` berichtigt:** Nummer und Datum in der Kopfzeile ‚Version … · Stand …‘ dürfen sich ändern.
-
-Die Regel ‚Alles zur Aufgabe mit einem Befehl‘ (21.8, `brief.mjs`) kommt erst mit Schritt 1.2 ins Zusammenarbeitsmodell, denn das Werkzeug gibt es noch nicht.
+Die Regel ‚Alles zur Aufgabe mit einem Befehl‘ (21.8, `brief.mjs`) kommt erst mit Schritt 1.2 ins Zusammenarbeitsmodell, denn das Werkzeug gibt es noch nicht. Die Dokumente heißen erst ab Schritt 1.6 neu (`arbeit/APD-149 0075 Dokumentnamen.md`).
 
 ## 4. Sperre gegen das Zusammenfassen (Schritt 0.6, nicht gebaut, nicht erprobt)
 
@@ -42,8 +37,8 @@ Die Regel ‚Alles zur Aufgabe mit einem Befehl‘ (21.8, `brief.mjs`) kommt ers
 ## 5. Danach
 
 1. **Regeln nicht neu aufrollen:** Das Zusammenarbeitsmodell gilt 1:1, Änderungen nur, wenn der Betrieb es zeigt (Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster).
-2. Der Nutzer holt gerade Gutachten zum Konzept ein (Grok, Gemini) und bespricht es weiter. Jeden Punkt am Konzept und am Code prüfen, nicht nur nach Meinung urteilen. Danach den Umsetzungsplan, beginnend mit Etappe 1 (vorgestellt am 25.12.2026, Antwort offen). Konzept und Plan als 1.0.0: am 25.12.2026 noch nicht freigegeben.
-3. Freigabe von Konzept 1.0.0 (mit 22.2) und Umsetzungsplan. Danach die Frage nach einer Sicherung des Projekts, erst dann Etappe 1.
+2. Weitere Gutachten: jeden Punkt am Konzept und am Code prüfen, nicht nur nach Meinung urteilen.
+3. Freigabe von Konzept und Umsetzungsplan. Danach die Frage nach einer Sicherung des Projekts, erst dann Etappe 1.
 4. Nächste AppDesign-Version nur mit Ja des Nutzers in der Sitzung, die `los` startet. Dabei: Konzept und Plan, Werkzeuge `sentences.mjs` und `concept-code.mjs`, APD-203, APD-204, die Dateien `0074 …` und `Lagebild 0074.md` vom Zweig `vorarbeit-prio1`.
 
 Vom Nutzer kommen später: Style Guide mit Farbkombinationen, Zweck und Einsatzort der Kommerzanwendung, eine echte Ausschreibung zum Testen des Imports.
@@ -53,6 +48,9 @@ Vom Nutzer kommen später: Style Guide mit Farbkombinationen, Zweck und Einsatzo
 - **Quelle ist die `.md` im Repo.** Neue Version: Kopfzeile, Änderungsverlauf, APD-149 im Backlog, `arbeit/APD-149 0063 Konzept Entscheidungen.md`.
 - **PDF:** Ordner außerhalb der Repos mit `npm install marked@18 mermaid@13 pdf-lib@1.17.1 playwright@1.56.1`, dann `node werkzeug/architektur.mjs --module <Ordner>`. Die Dateien mit Version im Namen liegen danach in `<Ordner>/ausgabe/`, nur diese bekommt der Nutzer. Vorher jede geänderte Seite ansehen.
 - **Prüfen:** `node werkzeug/architektur.mjs --check`, `node werkzeug/bestand.mjs --check`; `node werkzeug/veroeffentlichen.mjs probe`, dann in `../.probe-reiselogbuch` `node tests/{doku,version,schnittstelle}-regeln.mjs`, danach `… probe --loeschen`.
+- **Vorher einrichten:** ReiseLogBuch neben AppDesign klonen (öffentlich, zum Lesen genügt das), dort in `tests` `npm install playwright@1.56.1` und `package.json` samt `package-lock.json` löschen. Verweise für Chromium nach `CLAUDE.md`.
+- **Nummern der Entscheidungen immer mit Präfix** (`Nucleus/E-4`), sonst wird `doku-regeln` rot.
+- **Code des Konzepts:** nach Änderungen in `arbeit/umbau/code/` erst `node werkzeug/concept-code.mjs --write`, dann PDF. Prüfen mit `check.mjs`, `browser.mjs <Ordner>` (auch `--gegenprobe`) und `generated.mjs <Ordner mit fast-check>`.
 - **Nächste freie Nummern:** Nucleus/E-54, APD-205, RLB-143, P-159.
 
 ## 7. Grenzen, die weiter gelten
@@ -65,7 +63,7 @@ Vom Nutzer kommen später: Style Guide mit Farbkombinationen, Zweck und Einsatzo
 ## 8. Starttext
 
 ```
-AppDesign 0076 – Zentralkern-Architektur
+AppDesign 0077 – Umsetzungsplan
 
-Du bist die neue Hauptsitzung und übernimmst von AppDesign 0075. Arbeite im Repo g811141a/AppDesign auf dem Zweig bau-0063-nacht. Lies dort zuerst UEBERGABE.md (auf main steht eine ältere), dann die ganze README - Zusammenarbeit allgemein.md und in der README - Zentralkern-Architektur.md Kapitel 1 sowie 8.3, 8.4, 11.2, 11.3 und 21. Beginne sofort mit UEBERGABE.md, Abschnitt 2: Arbeite die drei freigegebenen Änderungen ins Konzept ein und zeig mir danach das Ergebnis. Danach besprechen wir das Konzept weiter und dann den Umsetzungsplan. Die Regeln des Zusammenarbeitsmodells gelten 1:1, roll sie nicht neu auf. Lies vor jeder Antwort deinen Kontextstand ab und übergib, bevor etwas gekürzt wird. Nichts veröffentlichen ohne mein Ja. Antworte deutsch, per du, kurz und verständlich.
+Du bist die neue Hauptsitzung und übernimmst von AppDesign 0076. Arbeite im Repo g811141a/AppDesign auf dem Zweig bau-0063-nacht. Lies dort zuerst UEBERGABE.md (auf main steht eine ältere), dann die ganze README - Zusammenarbeit allgemein.md, den ganzen arbeit/umbau/Umsetzungsplan.md und in der README - Zentralkern-Architektur.md Kapitel 1, 15.11, 21 und 22. Beginne mit UEBERGABE.md, Abschnitt 2: Frag mich zuerst, ob das Konzept als 1.0.0 freigegeben ist oder ob ich noch Punkte habe. Danach besprechen wir den Umsetzungsplan, beginnend mit Etappe 1. Die Regeln des Zusammenarbeitsmodells gelten 1:1, roll sie nicht neu auf. Lies vor jeder Antwort deinen Kontextstand ab und übergib, bevor etwas gekürzt wird. Nichts bauen und nichts veröffentlichen ohne mein Ja. Antworte deutsch, per du, kurz und verständlich.
 ```

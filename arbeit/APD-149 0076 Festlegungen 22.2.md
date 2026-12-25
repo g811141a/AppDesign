@@ -1,6 +1,6 @@
 # Die sechs Festlegungen aus 22.2
 
-**Stand 25.12.2026** · Sitzung AppDesign 0076 · Konzept 0.30.0 · zur Entscheidung
+**Stand 25.12.2026** · Sitzung AppDesign 0076 · Konzept 0.30.0 · **entschieden: ja, alle sechs** (Nutzer 25.12.2026, im Fenster)
 
 **Meine Empfehlung: alle sechs so festlegen.** Die wichtigste ist Nucleus/E-4, auf ihr bauen die anderen auf. Am ehesten zu überlegen sind Nucleus/E-5 und Nucleus/E-14, weil sie später Mehrarbeit bedeuten können.
 
@@ -54,4 +54,4 @@
 
 ## Wie es weitergeht
 
-Mit deinem Ja kommen die sechs von 22.2 nach 22.1. Das ist noch nicht die Freigabe von Konzept 1.0.0, die bleibt eine eigene Frage.
+Die sechs gelten seit Konzept 0.31.0 (22.2). Das ist noch nicht die Freigabe von Konzept 1.0.0, die bleibt eine eigene Frage.
