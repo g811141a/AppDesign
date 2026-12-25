@@ -246,5 +246,25 @@
  "7cf23cf06f": {
   "to": "v6/beans/navigationbar/bean.json",
   "as": "\"title\": \"HIG – Toolbars\", \"url\""
+ },
+ "bcf27e048b": {
+  "to": "v6/beans/alert/bean.json",
+  "as": "\"id\": \"R-4.3\""
+ },
+ "1dd4012a90": {
+  "to": "v6/beans/alert/bean.json",
+  "as": "\"id\": \"R-10.8\""
+ },
+ "fd0ea31a44": {
+  "to": "v6/beans/notice/bean.json",
+  "as": "\"id\": \"R-3.10\""
+ },
+ "655ba1a3fe": {
+  "to": "v6/beans/liveregion/bean.json",
+  "as": "\"id\": \"R-1.8\""
+ },
+ "00b75bc377": {
+  "to": "v6/beans/sourcehighlight/bean.json",
+  "as": "\"id\": \"R-3.3\""
  }
 }
