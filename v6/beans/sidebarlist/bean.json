@@ -53,6 +53,7 @@
     "Technisch .side-sec in .side-list. Vorbild Notizen (Gruppen ‚Pinned‘, ‚Notes‘).",
     "Vorbild Notizen (dort steht das Feld immer unter dem Titel; hier im Mehr-Menü wie im Eintrag – Entscheidung des Nutzers, Abweichung in 16).",
     "HIG – Context menus (Bean menu).",
+    "‚Kopf wie am iPad‘ beschreibt die Startliste im iPhone-Aufbau, dort ist die Liste eine ganze Seite. ‚Inhalt: Einstellungen …‘ sind die Punkte des Kontextmenüs einer Kachel.",
     "Eine Kachel ist ein Eintrag der Liste. Ein- und Ausblenden, Breite, Gesten und Aussehen der Seitenleiste selbst übernimmt die Bean splitview, die Lage der Liste scrollanchor, das Wischen einer Kachel swipeactions.",
     "Die Bean zeichnet nur Kopf, Zeilen, Abschnitte, leeren Zustand und Fuß. Kapsel, Mehr-Menü und Kontextmenü hängt die App an (select, contextmenu, refresh), die Backup-Kachel kommt über footer, ‚Zuletzt gelöscht‘ über accessory und seine Unterliste über replacement.",
     "Der leere Zustand (R-7.7) zeigt ohne Einträge und ohne Treffer Symbol, Titel und einen Satz, in der Seitenleiste neben dem Inhalt nur Symbol und Titel.",
