@@ -1,6 +1,6 @@
 # Nächste Themen im Zusammenarbeitsmodell
 
-**Version 0.1.0** · Stand 25.12.2026 · Vorschlag, Sitzung AppDesign 0075
+**Version 0.1.0** · Stand 25.12.2026 · **abgelehnt** (Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster): Regeln 1:1 übernehmen, nicht neu aufrollen
 
 ## Stand
 

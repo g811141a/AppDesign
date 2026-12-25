@@ -6,14 +6,14 @@
 
 - **Veröffentlicht (`main`):** AppDesign 5.27.0, Reiselogbuch 3.83.0 (lädt AppDesign 5.26.0), ReiseLogBuch-Import 1.6.0. Kein Usertest offen, keine Version vorbereitet.
 - **Reiselogbuch ruht** bis Etappe 4. Ausnahme: Fehler, die Daten verlieren oder verfälschen.
-- **Arbeitszweig `bau-0063-nacht`:** Zusammenarbeitsmodell 3.33.0 (Wortlaut freigegeben 25.12.2026), Zentralkern-Architektur 0.23.0 und Umsetzungsplan 0.4.19, beide Entwurf und **nicht freigegeben**. Alle Prüfungen der Dokumente grün, PDF neu gebaut.
+- **Arbeitszweig `bau-0063-nacht`:** Zusammenarbeitsmodell 3.33.0 (Wortlaut freigegeben 25.12.2026), Zentralkern-Architektur 0.24.0 und Umsetzungsplan 0.4.20, beide Entwurf und **nicht freigegeben**. Alle Prüfungen der Dokumente grün, PDF neu gebaut.
 - **Privates Repo `Kompendien`:** fünf Fachbücher. Nie von selbst holen, nur bei Bedarf und einzeln (dessen `CLAUDE.md`).
-- 0075 ist die eine Hauptsitzung: Sie diskutiert weiter und veröffentlicht später auch.
+- 0075 ist die eine Hauptsitzung: Sie bereitet die Freigabe vor und veröffentlicht später auch.
 
 ## 2. In 0075 erledigt
 
 - **Zusammenarbeitsmodell 3.33.0** eingesetzt, mit APD-149/Z-1 bis APD-149/Z-3. Das Arbeitsmodell steht nur noch dort, im Konzept stehen Verweise.
-- **Namen der Dokumente entschieden:** ohne ‚README - ‘, Designrichtlinie wird Designmodell. Umbenannt wird in Schritt 1.6 (`arbeit/APD-149 0075 Dokumentnamen.md`).
+- **Namen der Dokumente entschieden:** ohne ‚README - ‘, Designrichtlinie wird Designmodell. Beide Titel sind schon neu, Dateien und alle Verweise werden umbenannt in Schritt 1.6 (`arbeit/APD-149 0075 Dokumentnamen.md`).
 - **Neu im Plan:** Schritt 0.6 (Sperre gegen das Zusammenfassen), Seite ‚Dokumente‘ in 1.2.
 - **`werkzeug/sentences.mjs` berichtigt:** Nummer und Datum in der Kopfzeile ‚Version … · Stand …‘ dürfen sich ändern, vorher wäre jede neue Version rot geworden.
 
@@ -28,7 +28,7 @@ Die Regel ‚Alles zur Aufgabe mit einem Befehl‘ (21.8, `brief.mjs`) kommt ers
 
 ## 4. Danach
 
-1. **Weiter diskutieren:** Der Nutzer will bestehende Regelungen weiter aufarbeiten, besonders das Zusammenarbeitsmodell (‚wir haben da sicher noch nicht alles durch‘). Ein Thema nach dem anderen, mit Empfehlung, Nachteilen und Alternative. Drei vorgeschlagene Themen: `arbeit/APD-149 0075 Themen Zusammenarbeitsmodell.md`.
+1. **Regeln nicht neu aufrollen:** Das Zusammenarbeitsmodell gilt 1:1, Änderungen nur, wenn der Betrieb es zeigt (Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster).
 2. Umsetzungsplan besprechen, beginnend mit Etappe 1.
 3. Freigabe von Konzept 1.0.0 (mit 22.2) und Umsetzungsplan. Danach die Frage nach einer Sicherung des Projekts, erst dann Etappe 1.
 4. Nächste AppDesign-Version nur mit Ja des Nutzers in der Sitzung, die `los` startet. Dabei: Konzept und Plan, Werkzeuge `sentences.mjs` und `concept-code.mjs`, APD-203, APD-204, die Dateien `0074 …` und `Lagebild 0074.md` vom Zweig `vorarbeit-prio1`.
@@ -54,5 +54,5 @@ Vom Nutzer kommen später: Style Guide mit Farbkombinationen, Zweck und Einsatzo
 ```
 AppDesign 0076 – Zusammenarbeitsmodell und Konzept
 
-Du bist die neue Hauptsitzung und übernimmst von AppDesign 0075. Arbeite im Repo g811141a/AppDesign auf dem Zweig bau-0063-nacht. Lies dort zuerst UEBERGABE.md (auf main steht eine ältere), dann die ganze README - Zusammenarbeit allgemein.md und in der README - Zentralkern-Architektur.md Kapitel 1 und 21. Mach bei UEBERGABE.md, Abschnitt 4 weiter: Wir diskutieren die bestehenden Regelungen, ein Thema nach dem anderen. Lies vor jeder Antwort deinen Kontextstand ab und übergib, bevor etwas gekürzt wird. Nichts veröffentlichen ohne mein Ja. Antworte deutsch, per du, kurz und verständlich.
+Du bist die neue Hauptsitzung und übernimmst von AppDesign 0075. Arbeite im Repo g811141a/AppDesign auf dem Zweig bau-0063-nacht. Lies dort zuerst UEBERGABE.md (auf main steht eine ältere), dann die ganze README - Zusammenarbeit allgemein.md und in der README - Zentralkern-Architektur.md Kapitel 1 und 21. Mach bei UEBERGABE.md, Abschnitt 4 weiter. Die Regeln des Zusammenarbeitsmodells gelten 1:1, roll sie nicht neu auf. Lies vor jeder Antwort deinen Kontextstand ab und übergib, bevor etwas gekürzt wird. Nichts veröffentlichen ohne mein Ja. Antworte deutsch, per du, kurz und verständlich.
 ```

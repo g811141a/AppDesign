@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 0.4.19** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.4.20** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Wozu dieser Plan
 
@@ -68,11 +68,11 @@ Nach jeder Etappe steht etwas Fertiges. Wir können dort jederzeit anhalten oder
 
 Dazu kommen 1.158 Absätze aus Regeln und Anleitungen. Ein Abschnitt gilt erst als umgezogen, wenn jeder seiner Absätze abgehakt ist.
 
-**Jeder Satz einzeln:** Zusätzlich sind alle 4.448 Sätze, Tabellenzeilen und Anmerkungen der Regeln und Anleitungen erfasst (`arbeit/umbau/sentences.json`). Beim Zerlegen ist nachgezählt worden, dass kein Wort fehlt:
+**Jeder Satz einzeln:** Zusätzlich sind alle 4.449 Sätze, Tabellenzeilen und Anmerkungen der Regeln und Anleitungen erfasst (`arbeit/umbau/sentences.json`). Beim Zerlegen ist nachgezählt worden, dass kein Wort fehlt:
 
 | Dokument | Sätze |
 |---|---|
-| Designrichtlinie | 2.439 |
+| Designrichtlinie | 2.440 |
 | Zusammenarbeit | 463 |
 | übrige Anleitungen von AppDesign | 530 |
 | Anleitungen des Reiselogbuchs | 1.016 |
@@ -180,7 +180,7 @@ Ein Schritt ist erst fertig, wenn seine Teile aus dem Konzept heraus sind und do
 | `README - Zentralkern-Architektur.md` | `Zentralkern-Architektur.md` |
 | `README - Zusammenarbeit allgemein.md` | `Zusammenarbeitsmodell.md`, der Titel heißt schon so |
 | `README - Zusammenarbeit Versionsgeschichte.md` | `Zusammenarbeitsmodell Versionsgeschichte.md` |
-| `README - Designrichtlinie allgemein.md` | `Designmodell.md`, mit neuem Titel |
+| `README - Designrichtlinie allgemein.md` | `Designmodell.md`, der Titel heißt schon so |
 | `README - Designrichtlinie allgemein Versionsgeschichte.md` | `Designmodell Versionsgeschichte.md` |
 
 Alle anderen Dokumente behalten ihren Namen. `README - Designrichtlinie Reiselogbuch.md` löst sich in Etappe 4 auf: Abweichungen kommen nach `PROMPT.md`, allgemeine Regeln zu den Beans.
@@ -224,9 +224,11 @@ Ab Schritt 2.5 können mehrere gleichzeitig arbeiten, Hilfsagenten oder weitere 
 | 4.2 Daten übernehmen | aus dem heutigen Speicher in die Datenbank, der alte Bestand bleibt als Kopie. Die App behält Adresse und Symbol auf dem Home-Bildschirm. ReiseLogBuch-Import liest die Felder aus der Beschreibung statt aus `index.html` | Probe mit alten Backups, vorwärts und rückwärts, und mit einer schon installierten App; Selbsttest des Imports grün |
 | 4.3 Voller Prüflauf | beide Browser, alle Ansichten, Textgrößen und Bedienungshilfen | alles grün, Bestandsliste ohne offenen Eintrag |
 | 4.4 **Usertest des Reiselogbuchs** | ein Durchgang auf iPhone und iPad in ‚Reiselogbuch Test‘, mit einer Kopie deiner Reisen aus einem Backup | du meldest ok, erst danach wird die echte App umgestellt |
-| 4.5 Abschluss | Zusammenarbeitsmodell und Designmodell neu fassen, Aufräumen und Archiv, siehe unten | Designmodell, Zusammenarbeitsmodell und CLAUDE.md passen zum neuen Stand, `sentences.mjs --final` ist grün |
+| 4.5 Abschluss | Designmodell neu fassen, Zusammenarbeitsmodell 1:1 behalten, Aufräumen und Archiv, siehe unten | Designmodell, Zusammenarbeitsmodell und CLAUDE.md passen zum neuen Stand, `sentences.mjs --final` ist grün |
 
-**Zusammenarbeitsmodell und Designmodell neu fassen (4.5):** Bis dahin ändert sich je Etappe nur, was sonst falsch wäre (Kapitel 7), und die Regeln der Beans ziehen mit ihren Beans um. Danach entstehen die kurzen Fassungen (Zentralkern-Architektur 21.5 bis 21.8):
+**Das Zusammenarbeitsmodell bleibt 1:1 (4.5).** Je Etappe ändert sich nur, was sonst falsch wäre (Kapitel 7). Alles Weitere zeigt der Betrieb.
+
+**Designmodell neu fassen (4.5):** Die Regeln der Beans ziehen mit ihren Beans um. Danach entsteht die kurze Fassung für das Zusammenspiel (Zentralkern-Architektur 21.6 bis 21.8):
 
 1. **Schreiben:** Jeder Satz bekommt seinen Nachweis: wörtlich übernommen, neuer Wortlaut mit Datei oder ‚obsolet‘ mit Grund. Solange einer fehlt, ist die Prüfung rot.
 2. **Gegenprüfen:** Ein zweiter Chat vergleicht den Sinn von Alt und Neu. Er startet erst mit deinem Ja.
@@ -290,7 +292,6 @@ Die meisten Regeln beschreiben Verhalten und ziehen unverändert zu ihrer Bean. 
 | 3 | R-5.1, R-10.1, R-10.6, R-10.7 | Deutsch und Englisch, Zahlen und Datum nach der Sprache |
 | 3 | R-10.3, R-10.4, Designrichtlinie 1 | Paket je App, Dateien einer App, Anmeldung nur bei Apps mit Server |
 | 3 | Zusammenarbeit 0 Nr. 8 und 9 | AppDesign und Apps werden getrennt veröffentlicht (14.5) |
-| 4 | ganze Zusammenarbeit | kürzere Fassung 4.0.0 (4.5) |
 | 4 | ganze Designrichtlinie | kurze Fassung für das Zusammenspiel, alles andere steht bei den Beans (4.5) |
 | 4 | R-7.2 | lädt die App sich selbst neu, bleibt sie an derselben Stelle |
 | 4 | R-6.6 | Tabelle zusätzlich am Desktop, nur mit der Kommerzanwendung |
@@ -346,6 +347,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.4.20 | 25.12.2026 | Das Zusammenarbeitsmodell bleibt 1:1, die kürzere Fassung entfällt (4.5, Kapitel 7; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster); das Designmodell trägt seinen neuen Titel |
 | 0.4.19 | 25.12.2026 | Schritt 1.6 benennt auch die Dokumente um, mit Tabelle; Designmodell statt Designrichtlinie (Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) |
 | 0.4.18 | 25.12.2026 | Neuer Schritt 0.6 Sperre gegen das Zusammenfassen; Seite ‚Dokumente‘ in 1.2; Kapitel 7: ‚ein Chat je Bean‘ war falsch und entfällt, Version im Dateinamen ist mit Zusammenarbeitsmodell 3.33.0 erledigt (Nutzer 25.12.2026, Sitzungen AppDesign 0063 und 0075) |
 | 0.4.17 | 25.12.2026 | Satzliste gebaut (Schritt 0.5, Kapitel 2); Designrichtlinie in 1.2, 4.5 und Kapitel 7 (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |

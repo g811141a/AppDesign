@@ -1,4 +1,4 @@
-# Designrichtlinie allgemein
+# Designmodell
 
 **Version 5.27.0** · Stand 24.12.2026
 

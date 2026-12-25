@@ -4446,5 +4446,6 @@
 {"id":"01ca2443ba","doc":"README - Zusammenarbeit allgemein.md","part":"2.3 Bericht, Usertests und Rückmeldung","text":"5. Was würde ich als Nächstes tun wollen, und geht das?"},
 {"id":"7661726fb3","doc":"README - Zusammenarbeit allgemein.md","part":"2.3 Bericht, Usertests und Rückmeldung","text":"Das gilt auch für Berichte, Muster und Bilder. Prüfung: Selbstkontrolle;"},
 {"id":"7f772832a6","doc":"README - Zusammenarbeit allgemein.md","part":"2.3 Bericht, Usertests und Rückmeldung","text":"Seitenzahlen, Sprungziele und zu kleine Diagramme architektur.mjs."},
-{"id":"16e0a8513e","doc":"README - Zusammenarbeit allgemein.md","part":"2.5 Übergabe, neue Sitzung, Lagebild","text":"Hilfsagenten zählen nicht mit, und ein Chat, den der Nutzer selbst öffnet, beginnt eine neue Kette;"}
+{"id":"16e0a8513e","doc":"README - Zusammenarbeit allgemein.md","part":"2.5 Übergabe, neue Sitzung, Lagebild","text":"Hilfsagenten zählen nicht mit, und ein Chat, den der Nutzer selbst öffnet, beginnt eine neue Kette;"},
+{"id":"7bb8e3eb86","doc":"README - Designrichtlinie allgemein.md","part":"Designmodell","text":"Designmodell"}
 ]

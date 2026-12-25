@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.23.0** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.24.0** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Über dieses Dokument
 
@@ -2425,9 +2425,9 @@ Wie Nutzer und Claude zusammenarbeiten, steht in einem eigenen Dokument: `Zusamm
 |---|---|
 | wann Claude fragt und was der Nutzer freigibt | wie das Framework gebaut ist: dieses Dokument |
 | wie Muster, Usertests, Berichte und Übergaben ablaufen | Regeln einer Bean: ihr Steckbrief (7.3) |
-| Sprache, Ton und Prioritäten | was ein Werkzeug schon prüft: das Werkzeug nennt die Regel selbst |
+| Sprache, Ton und Prioritäten | |
 
-- **Kurz:** nur, was beide betrifft. Der Nutzer kann es in einem Zug lesen, und jeder Chat startet schneller.
+- **1:1 übernommen:** Die Regeln sind in Monaten erarbeitet und gelten unverändert weiter. Geändert wird nur, was durch den Umbau falsch würde oder was der Betrieb zeigt, jeweils mit Ja des Nutzers.
 - **Im Bean-Katalog** steht es als PDF unter ‚Grundlagen‘, neben diesem Dokument.
 
 ### 21.6 Das Designmodell
@@ -2516,7 +2516,7 @@ Alle am 24. und 25.12.2026 in der Sitzung AppDesign 0063, wenn nicht anders ange
 | **Nucleus/E-41** | Steckbrief ergänzt (7.3), feste Fehlernamen und Höchstwartezeit (10), eine Uhr (6.1), Dateien zuerst ganz prüfen (11.5), Bestätigung vom Server (11.3), Prüfregeln 9 bis 11 (15.5) | Lücken aus dem Abgleich mit den fünf Fachbüchern |
 | **Nucleus/E-42** | Feste Stufen, Farbpaare, Marken für Zustände, Zahlen gleich breit (8.17) | einheitlich und in jedem Stil lesbar |
 | **Nucleus/E-43** | Innerer Code steht hier nur, bis er gebaut ist. Beispiele bleiben (21.2) | Code steht nur an einer Stelle und veraltet nicht |
-| **Nucleus/E-44** | Das Zusammenarbeitsmodell bleibt ein eigenes Dokument und wird nach dem Umbau kürzer gefasst (21.5) | jeder Chat startet schneller |
+| **Nucleus/E-44** | Das Zusammenarbeitsmodell bleibt ein eigenes Dokument und wird 1:1 übernommen (21.5; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster, ersetzt die kürzere Neufassung) | Erarbeitetes wird nicht neu aufgerollt |
 | **Nucleus/E-45** | Ein kurzes Designmodell bleibt für das Zusammenspiel, alle anderen Regeln ziehen zu ihrer Bean; Seite ‚Regeln‘ im Bean-Katalog (21.6) | Regel, Code und Prüfung liegen beieinander |
 | **Nucleus/E-46** | Jeder Satz der Regeln und Anleitungen findet sich wieder, mit Nachweis, Sperre und Gegenprüfung (21.7, Zusammenarbeitsmodell 0 Nr. 36). Jeder Chat bekommt mit einem Befehl alles zu seiner Aufgabe (21.8) | nichts Erarbeitetes geht verloren, und jeder Chat arbeitet richtig |
 | **Nucleus/E-25** | Ist am Gerät keine der angebotenen Sprachen eingestellt, gilt Deutsch | Vorgabe des Nutzers |
@@ -2620,6 +2620,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.24.0 | 25.12.2026 | Das Zusammenarbeitsmodell wird 1:1 übernommen statt nach dem Umbau gekürzt (21.5, Nucleus/E-44; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) |
 | 0.23.0 | 25.12.2026 | Neue Namen der Dokumente: Designmodell statt Designrichtlinie, alle Dateien ohne ‚README - ‘ (7.8, 14.1, 21.3, 21.6); `CLAUDE.md` in der Dateiliste einer App (5.1); Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster |
 | 0.22.0 | 25.12.2026 | Das Arbeitsmodell steht nur noch im Zusammenarbeitsmodell 3.33.0, hier bleiben Verweise (21.2, 21.4, 21.7, Nucleus/E-30); Seite ‚Dokumente‘ im Bean-Katalog (13.1); Nutzer 25.12.2026, Sitzungen AppDesign 0063 und 0075 |
 | 0.21.0 | 25.12.2026 | Designrichtlinie nach dem Umbau (21.6), Nachweis für jeden Satz der Regeln und Anleitungen (21.7), alles zur Aufgabe mit einem Befehl und Probe mit einem frischen Chat (21.8), Feld `notes` im Steckbrief (7.3), Seite ‚Regeln‘ (13.1); Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat |
