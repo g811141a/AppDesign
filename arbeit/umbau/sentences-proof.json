@@ -634,5 +634,29 @@
  "d23eaebf22": {
   "to": "v6/beans/measure/bean.json",
   "as": "\"id\": \"R-1.6\""
+ },
+ "314809d667": {
+  "to": "v6/beans/pathmonitor/bean.json",
+  "as": "\"id\": \"R-1.5\""
+ },
+ "29c3558172": {
+  "to": "v6/beans/serviceworker/bean.json",
+  "as": "\"id\": \"G-14\""
+ },
+ "234213369e": {
+  "to": "v6/beans/application/bean.json",
+  "as": "\"id\": \"R-10.10\""
+ },
+ "c98241e945": {
+  "to": "v6/beans/application/bean.json",
+  "as": "Gerät (Rückkehr in die App)"
+ },
+ "0161f7b5d8-2": {
+  "to": "v6/beans/pathmonitor/bean.json",
+  "as": "\"id\": \"R-1.5\""
+ },
+ "85c1d45544": {
+  "to": "v6/beans/pathmonitor/bean.json",
+  "as": "15.20 Offline (Start und Hinweis)"
  }
 }

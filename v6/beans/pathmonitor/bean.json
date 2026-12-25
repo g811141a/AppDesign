@@ -18,5 +18,27 @@
   "events": {
     "change": "Der Zustand hat gewechselt – { status }."
   },
-  "rules": ["R-1.5", "R-1.8", "R-1.13"]
+  "rules": [
+    { "id": "R-1.5", "title": "Offline nutzbar und erkennbar", "text": "Offline nutzbar und erkennbar: die App startet ohne Netz aus dem Speicher – auch unter anderer Adresse und bei hängendem Netz nach höchstens 3 s, nie eine weiße Seite; arbeitet sie offline, steht unten in Seitenleiste bzw. Startliste (unter der Backup-Kachel bzw. ohne sie) grau ‚Offline – alles bleibt auf diesem Gerät‘, beim Wechsel und beim Start ohne Netz kurz die Meldung ‚Du bist offline‘ bzw. ‚Wieder online‘", "check": "offline.mjs · Gerät (Flugmodus)" },
+    "Zeile: solange die App offline arbeitet, unten in Seitenleiste (iPad) bzw. Startliste (iPhone) – unter der Backup-Kachel bzw., ohne Kachel und bei leerer Liste, allein am unteren Rand – grau, 13 pt, Icon wifi-off: ‚Offline – alles bleibt auf diesem Gerät‘ (.ad-pathmonitor-line im Fuß aus tileHtml() der AD-Bean backup, den die App immer setzt); die Liste läuft auch hinter der Zeile durch, der letzte Eintrag endet darüber.",
+    "Meldung beim Wechsel und beim Start ohne Netz: weiße Karte unten (.ad-pathmonitor-toast), Icon grau, ‚Du bist offline‘ und darunter grau ‚Die App arbeitet weiter; alles bleibt auf diesem Gerät.‘ bzw. ‚Wieder online‘ (wifi); mittig im freien Bereich neben einer sichtbaren Seitenleiste, mit Abstand zu ‚Nach oben / Ans Ende‘, auf dem iPhone über der Backup-Kachel bzw. der Zeile, bei offener Tastatur darüber; verschwindet nach 4 s, Antippen schließt sie; höchstens eine zugleich; sie ist kein Fenster (R-4.3), sperrt nichts und steht in der obersten Ebene auch über einem offenen Fenster.",
+    { "id": "R-1.8", "see": "liveregion" },
+    { "id": "R-1.13", "see": "base" }
+  ],
+  "notes": [
+    "Offline heißt zweierlei. ‚Netz aus‘: Das Gerät hat keine Verbindung, z. B. im Flugmodus. ‚Netz hängt‘: Es ist verbunden, aber das Netz antwortet nicht in 3 s; dann liefert der Service Worker die App aus dem Speicher.",
+    "Technisch: AD-Bean pathmonitor (Liste in 15); ‚Netz aus‘ meldet Safari (offline/online), ‚Netz hängt‘ meldet der Service Worker der App mit postMessage({ netz: 'aus' | 'an' }) (‚aus‘, sobald er aus dem Speicher liefert; ‚an‘, sobald das Netz antwortet). Die Seite fragt ihn beim Start { netz: '?' } (bei DOMContentLoaded, nicht erst bei load) und bei der Rückkehr in die App bzw. wenn Safari wieder Netz meldet { netz: 'pruefe' }; er antwortet immer.",
+    "Solange die App sichtbar ist, fragt sie alle 10 s (pruefe, der Service Worker ruft ./ mit HEAD ab) – das iPad als Home-Bildschirm-App meldet den Wechsel nicht zuverlässig (keine Ereignisse offline/online, navigator.onLine bleibt stehen); die Ereignisse beschleunigen nur. Jede Frage trägt eine laufende Nummer (id), die Antwort ebenso; Antworten auf Fragen von vor einer Meldung ‚offline‘ gelten nicht (schnelles Hin und Her).",
+    "Der Service Worker ist die Bean serviceworker. Dort steht, wann er aus dem Speicher liefert.",
+    "Die Zeile kommt aus lineHtml(). Die Bean backup setzt sie mit tileHtml() in den Fuß der Liste, deshalb steht sie unter der gelben Backup-Kachel. Fehlt die Kachel, steht sie allein.",
+    "wifi-off und wifi sind die Namen der Icons. Die weiße Karte ist eine Meldung über allem (oberste Ebene des Browsers, popover), kein Hinweisfenster der Bean alert. Liegt unten schon die Karte ‚Neue Version‘ der Bean application, steht die Meldung darüber.",
+    "Die Ansage für VoiceOver läuft über die Bean liveregion: beim Wechsel derselbe Text wie auf der Karte. Die Karte selbst wird nicht vorgelesen.",
+    "Apple: Vorbild Mail (Zustand klein und grau unten in der Liste) und Musik (‚Du bist offline‘); HIG *Feedback* und *Writing* – Zustand ruhig zeigen, sagen, was weiter geht.",
+    "Prüfung: tests/offline.mjs (Fälle APD-6/F-1 bis F-17; F-17 = Gerät ohne Safari-Meldung).",
+    "Muster und Testfall-Liste: arbeit/APD-6 Muster und Testfall-Liste.md.",
+    "Ihr Abschnitt in der Designrichtlinie: 15.20 Offline (Start und Hinweis). Abschnittsnummern in Klammern (z. B. 15.18) meinen die Designrichtlinie allgemein, Nummern wie R-1.5 ihren Regelkatalog."
+  ],
+  "sources": [
+    { "title": "Apple – NWPathMonitor", "url": "https://developer.apple.com/documentation/network/nwpathmonitor", "checked": "2026-12-25", "text": "Beobachtet das Netz und meldet jede Änderung. Daher kommen der Name der Bean, status mit ‚satisfied‘ und ‚unsatisfied‘ und das Ereignis change." }
+  ]
 }

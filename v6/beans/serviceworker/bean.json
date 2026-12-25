@@ -19,5 +19,31 @@
   },
   "methods": {},
   "events": {},
-  "rules": ["R-1.5", "R-10.3", "R-1.13"]
+  "rules": [
+    { "id": "G-14", "title": "Service Worker ‚network first‘", "text": "Service Worker ‚network first‘; Versionsnummer, Erstellungszeitpunkt und Cache-Name steigen mit jeder Version", "check": "teilweise offline.mjs, version.mjs; Veröffentlichungs-Skript" },
+    "Service Worker ‚network first‘ mit cache: 'no-cache': beim Start wird immer bei GitHub nachgefragt, neue Versionen sind nach einem Neustart sofort da. Das Netz wird höchstens 3 s abgewartet, dann kommt die App aus dem Speicher (sonst bliebe die Seite bei schlechtem oder abgeschaltetem Netz weiß); die feste Fassung (unveränderlich) zuerst aus dem Speicher; ohne Netz unter anderer Adresse geöffnet → die gespeicherte App; beim Einrichten alle Dateien frisch holen.",
+    "Start: der Service Worker wartet höchstens 3 s auf das Netz, dann aus dem Speicher (11).",
+    "Der Service Worker meldet der Seite, ob die App offline arbeitet ({ netz: 'aus' | 'an' }, 15.20). Diese Nachrichten beantwortet die AD-Bean serviceworker (11); die sw.js der App legt sie nur an.",
+    "Den gemeinsamen Teil bringt die AD-Bean serviceworker aus der festen Fassung mit (serviceworker.js, eingebunden mit importScripts); die sw.js der App nennt nur Cache-Name, Pfad der Fassung (AD_FASSUNG) und ihre eigenen Dateien (15). Der Service Worker der App bindet ../AppDesign/fassung/X.Y.Z/serviceworker.js ein.",
+    "Versionskopplung App ↔ AppDesign (R-10.3): ui.js und design.css kommen aus der festen Fassung der App, ../AppDesign/fassung/X.Y.Z/ – in index.html und, über AD_FASSUNG, in sw.js (serviceworker.js derselben Fassung nimmt beide in den Speicher), ohne Versionsanhang (der Pfad enthält die Version; kein alter Zwischenspeicher).",
+    { "id": "R-1.5", "see": "pathmonitor" },
+    { "id": "R-10.3", "see": "base" },
+    { "id": "R-1.13", "see": "base" }
+  ],
+  "notes": [
+    "Die Nachrichten: Die Seite fragt mit { netz: '?' } beim Start und mit { netz: 'pruefe', id } danach, die Antwort ist { netz: 'an' | 'aus', id }. Ändert sich der Zustand, meldet er ihn auch von sich aus. Was die Seite daraus macht, steht bei der Bean pathmonitor.",
+    "Auf { version: '?' } nennt er die Version aus dem Namen des Speichers, aber erst, wenn index.html wirklich in dieser Version kommt. Daran erkennt die Bean application, dass eine neue Version bereitliegt.",
+    "‚network first‘ heißt: zuerst das Netz, dann der Speicher. Der Zwischenspeicher von GitHub Pages wird dabei umgangen (no-cache). Eine Fassung ändert sich nie, deshalb kommt sie zuerst aus dem Speicher.",
+    "Eine neue Version legt einen neuen Speicher an, löscht die alten und übernimmt die offene Seite sofort. Diese läuft bis zum Neuladen noch mit der ui.js der alten Fassung, deshalb bleiben die Nachrichten von Version zu Version gleich.",
+    "Eine Fassung ist eine feste Version von AppDesign im Ordner fassung/X.Y.Z/. Jede App lädt genau ihre Fassung. AD_FASSUNG ist der Pfad dorthin.",
+    "Die sw.js der App meldet die Bean application mit launch() an, mit updateViaCache none.",
+    "Er läuft als eigene Datei serviceworker.js, weil es im Service Worker keine Seite gibt. Dort steht global nur AD mit createServiceWorker.",
+    "Abschnittsnummern in Klammern (z. B. 15.18) meinen die Designrichtlinie allgemein, Nummern wie R-1.5 ihren Regelkatalog."
+  ],
+  "sources": [
+    { "title": "MDN – updateViaCache", "url": "https://developer.mozilla.org/docs/Web/API/ServiceWorkerRegistration/updateViaCache", "checked": "2026-12-25", "text": "Legt fest, ob der Browser bei der Suche nach einer neuen Version seinen HTTP-Zwischenspeicher fragt. Mit none fragt er ihn nie, auch nicht für Dateien aus importScripts. So melden wir den Service Worker an." },
+    { "title": "caniuse – updateViaCache", "url": "https://caniuse.com/mdn-api_serviceworkerregistration_updateviacache", "checked": "2026-12-05", "text": "Safari auf iOS kennt updateViaCache ab 11.3, wir können es also überall nutzen." },
+    { "title": "WebKit 254283 – importScripts bei update()", "url": "https://onbugs.webkit.org/show_bug.cgi?id=254283", "checked": "2026-12-25", "text": "Offener Bericht von 2023 zu Safari 15 am Mac: update() holt nur die sw.js neu, nicht die Datei aus importScripts. Uns trifft das nicht, denn eine neue Fassung ändert den Pfad in der sw.js und damit die sw.js selbst." },
+    { "title": "WebKit 180826 – importScripts und updateViaCache", "url": "https://bugs.webkit.org/show_bug.cgi?id=180826", "checked": "2026-12-25", "text": "Seit 2017 als behoben gemeldet: importScripts beachtet im Service Worker die Vorgabe updateViaCache. Die Safari-Version dazu ist nicht belegt." }
+  ]
 }

@@ -25,5 +25,19 @@
     "noteItem()": "Satz zum Speicher fürs Mehr-Menü – je nach persisted ‚Die Daten bleiben in Safari gespeichert …‘ bzw. ‚Safari kann die Daten … löschen …‘."
   },
   "events": {},
-  "rules": ["R-1.13", "R-9.1"]
+  "rules": [
+    { "id": "R-9.1", "text": "Ist die App in zwei Fenstern offen, wird beim Speichern zusammengeführt (R-9.3), nie überschrieben. Ein unlesbarer Speicher wird nie überschrieben: Lesbares bleibt sichtbar, der alte Text bleibt als Kopie", "check": "backup.mjs" },
+    "Daten bleiben lokal (localStorage, AD-Bean storage); beim Start fordert die App dauerhaften Speicher an (navigator.storage.persist()), damit Safari die Daten nicht von selbst löscht.",
+    "Die App schreibt nicht selbst in den localStorage. Ihre Daten legt sie mit der AD-Bean storage an.",
+    { "id": "R-1.13", "see": "base" }
+  ],
+  "notes": [
+    "Zwei Fenster: Jedes Fenster hält alle Daten im Kopf. Hat ein anderes inzwischen gespeichert, führt save() beide Stände zusammen, je Feld gilt das Neuere (R-9.3). Das braucht sync. Den gemeinsamen Stand sieht man in diesem Fenster erst beim nächsten Start.",
+    "Unlesbarer Speicher: Die Kopie steht unter demselben Schlüssel mit der Endung .unreadable, geschrieben vor dem ersten Speichern. Eine frühere Kopie bleibt stehen. Beim Start sagt das Fenster ‚Daten nicht lesbar‘, dass etwas fehlt und dass das letzte Backup zu laden ist.",
+    "Ist der Speicher voll, kommt ‚Speichern fehlgeschlagen‘ nur einmal, auch wenn weiter gespeichert wird.",
+    "Beim Laden wird nichts geschrieben, auch nicht aus einem früheren Schlüssel. Unter key steht es mit dem ersten save().",
+    "Den dauerhaften Speicher fordert die Bean beim Anlegen selbst an, ohne Rückfrage. Ob Safari ihn gewährt, sagen persisted und der Satz im Mehr-Menü (noteItem()).",
+    "createSync ist der Abgleich zwischen Geräten, im Code der Anschluss v6/ports/sync/. Sichern und Laden als Datei macht die Bean backup, dort steht auch der Rest von R-9.1.",
+    "Abschnittsnummern in Klammern (z. B. 15.18) meinen die Designrichtlinie allgemein, Nummern wie R-1.5 ihren Regelkatalog."
+  ]
 }
