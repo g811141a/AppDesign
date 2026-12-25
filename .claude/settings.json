@@ -1,7 +1,3 @@
 {
-  "permissions": {
-    "allow": [
-      "mcp__claude-code-remote__create_session"
-    ]
-  }
+  "autoCompactWindow": 100000
 }
