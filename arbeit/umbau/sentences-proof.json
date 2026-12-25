@@ -266,5 +266,321 @@
  "00b75bc377": {
   "to": "v6/beans/sourcehighlight/bean.json",
   "as": "\"id\": \"R-3.3\""
+ },
+ "3591b0d36d": {
+  "to": "v6/beans/menu/bean.json",
+  "as": "\"id\": \"R-4.1\""
+ },
+ "bc2e555627": {
+  "to": "v6/beans/menu/bean.json",
+  "as": "\"id\": \"R-4.2\""
+ },
+ "40b1d918fd": {
+  "to": "v6/beans/menu/bean.json",
+  "as": "\"id\": \"R-4.9\""
+ },
+ "a31c04af1f": {
+  "to": "v6/beans/menu/bean.json",
+  "as": "\"id\": \"R-4.13\""
+ },
+ "1a094250ac": {
+  "to": "v6/beans/menu/bean.json",
+  "as": "\"id\": \"R-4.13\""
+ },
+ "977ccbb687": {
+  "to": "v6/beans/presentation/bean.json",
+  "as": "\"text\": \"Sprechblase lässt sich nicht wegtippen (Apple: ein Action Sheet am iPad schließt beim Tippen daneben = ‚Abbrechen‘)\""
+ },
+ "34cf554be7": {
+  "to": "v6/beans/presentation/bean.json",
+  "as": "\"id\": \"R-1.4\""
+ },
+ "05f2d8999e": {
+  "to": "v6/beans/presentation/bean.json",
+  "as": "\"id\": \"R-4.3\""
+ },
+ "07d8e6a1e7-2": {
+  "to": "v6/beans/presentation/bean.json",
+  "as": "\"id\": \"R-4.7\""
+ },
+ "c48e618a5e": {
+  "to": "v6/beans/presentation/bean.json",
+  "as": "\"id\": \"R-8.1\""
+ },
+ "0aa2e560d8": {
+  "to": "v6/beans/sheet/bean.json",
+  "as": "\"id\": \"R-4.4\""
+ },
+ "9a46109cef": {
+  "to": "v6/beans/sheet/bean.json",
+  "as": "\"id\": \"R-4.6\""
+ },
+ "44024a6e7c": {
+  "to": "v6/beans/sheet/bean.json",
+  "as": "\"id\": \"R-4.6\""
+ },
+ "9d107b356a": {
+  "to": "v6/beans/sheet/bean.json",
+  "as": "\"id\": \"R-4.8\""
+ },
+ "2eaf18573a": {
+  "to": "v6/beans/scrollanchor/bean.json",
+  "as": "\"id\": \"R-8.1\""
+ },
+ "f2621b860f": {
+  "to": "v6/beans/swipeactions/bean.json",
+  "as": "\"text\": \"Kein Durchwischen einer Kachel (Apple: in SwiftUI ist allowsFullSwipe standardmäßig true – Durchwischen löst die erste Aktion aus; Notizen nutzt es nicht)\""
+ },
+ "bba4e271ee": {
+  "to": "v6/beans/swipeactions/bean.json",
+  "as": "\"text\": \"Wischaktionen ohne VoiceOver-Aktionen am Eintrag (Apple: Aktionen-Rotor)\""
+ },
+ "aeb0d515f4": {
+  "to": "v6/beans/swipeactions/bean.json",
+  "as": "\"id\": \"R-7.8\""
+ },
+ "696188d8d1": {
+  "to": "v6/beans/menu/bean.json",
+  "as": "15.6 Menü"
+ },
+ "c7ce2d9c7e": {
+  "to": "v6/beans/menu/bean.json",
+  "as": "\"title\": \"HIG – Menus\""
+ },
+ "7448d84468": {
+  "to": "v6/beans/menu/bean.json",
+  "as": "\"id\": \"R-4.1\""
+ },
+ "d8844cbca5": {
+  "to": "v6/beans/presentation/bean.json",
+  "as": "15.7 Sprechblase (Abfrage)"
+ },
+ "109c049223": {
+  "to": "v6/beans/presentation/bean.json",
+  "as": "\"id\": \"R-4.3\""
+ },
+ "8038b76b75": {
+  "to": "v6/beans/presentation/bean.json",
+  "as": "Am Gerät: Esc, ⌘. (gibt Safari es weiter?)"
+ },
+ "65cb280481": {
+  "to": "v6/beans/sheet/bean.json",
+  "as": "\"id\": \"R-4.4\""
+ },
+ "7c80182b8c": {
+  "to": "v6/beans/sheet/bean.json",
+  "as": "\"id\": \"R-4.4\""
+ },
+ "76656750f9": {
+  "to": "v6/beans/sheet/bean.json",
+  "as": "7. Fenster (Dialoge)"
+ },
+ "34fedd21d4": {
+  "to": "v6/beans/sheet/bean.json",
+  "as": "15.8 Fenster-Kopfzeile"
+ },
+ "367b3dc204": {
+  "to": "v6/beans/sheet/bean.json",
+  "as": "15.9 Fenster, 15.17"
+ },
+ "e3261f5548": {
+  "to": "v6/beans/sheet/bean.json",
+  "as": "15.17 iPhone-Ansicht"
+ },
+ "a3d7383284": {
+  "to": "v6/beans/sheet/bean.json",
+  "as": "Fenster in der Mitte, nach unten ziehen – auf iPad und iPhone gleich: jedes Fenster außer Meldungen steht im sichtbaren Bereich in der Mitte, hoch und quer, wie ein Formblatt in iPadOS."
+ },
+ "787db3c0d0": {
+  "to": "v6/beans/sheet/bean.json",
+  "as": "\"title\": \"HIG – Sheets\""
+ },
+ "787db3c0d0-2": {
+  "to": "v6/beans/sheet/bean.json",
+  "as": "\"title\": \"HIG – Sheets\""
+ },
+ "9af03f650a": {
+  "to": "v6/beans/sheet/bean.json",
+  "as": "Apple: Blätter liegen am iPhone unten an"
+ },
+ "03b830a59c": {
+  "to": "v6/beans/sheet/bean.json",
+  "as": "dieselbe Bedienung wie am iPad (R-1.1, APD-151/J-2)"
+ },
+ "d143510a8e": {
+  "to": "v6/beans/swipeactions/bean.json",
+  "as": "Wischen nach links auf einer Kachel der zentralen Liste zeigt rechts neben ihr die Aktionen ihres Kontextmenüs (R-4.2) – gleiche Aktionen, gleiche Reihenfolge, die zerstörende rot und ganz außen – als Kapseln 66 × 44 mit Symbol und dem Wort darunter (Kapsel, Symbol und Wort wachsen mit der Textgröße wie die Schaltflächen der Leisten"
+ },
+ "c63bf833bc": {
+  "to": "v6/beans/swipeactions/bean.json",
+  "as": "Die Kapseln sind links und rechts rund und deckend, das Wort darunter ist klein (11 pt, z. B. ‚Einstellen‘, ‚Löschen‘). ‚Löschen‘ steht rot und ganz außen."
+ },
+ "2f3a7f4477": {
+  "to": "v6/beans/swipeactions/bean.json",
+  "as": "ein Abstand von 11 pt zwischen Kachel und Kapsel, zwischen den Kapseln und rechts außen"
+ },
+ "d5a2e36def": {
+  "to": "v6/beans/swipeactions/bean.json",
+  "as": "die Kachel gleitet auf und zu mit einer Feder ohne Nachschwingen, Antwortzeit 0,5 s, unabhängig vom Weg (gemessen in Notizen"
+ },
+ "4a27333526": {
+  "to": "v6/beans/swipeactions/bean.json",
+  "as": "keine rückt dabei nach rechts über ihren Platz hinaus."
+ },
+ "4b73fbf2a8": {
+  "to": "v6/beans/swipeactions/bean.json",
+  "as": "Kein Durchwischen: über die offene Breite hinaus folgt die Kachel nur mit starkem Widerstand (höchstens 60 px), die Kapseln rücken anteilig mit und werden höchstens 6 % größer, keine wird langgezogen;"
+ },
+ "c4d20907e3": {
+  "to": "v6/beans/swipeactions/bean.json",
+  "as": "Loslassen federt auf ‚offen‘ und löst nichts aus."
+ },
+ "ad23fb5026": {
+  "to": "v6/beans/swipeactions/bean.json",
+  "as": "sie schließt bei Tippen auf die Kachel oder daneben in der Liste (das Tippen löst sonst nichts aus; Schaltflächen außerhalb der Liste wirken sofort und schließen sie dabei)"
+ },
+ "dc15e67757": {
+  "to": "v6/beans/swipeactions/bean.json",
+  "as": "am Gerät: Wischgefühl, Widerstand und Zurückfedern, Rollen gegen Wischen, VoiceOver"
+ },
+ "9fad8c7ace": {
+  "to": "v6/beans/recentlydeleted/bean.json",
+  "as": "\"id\": \"recentlydeleted\", \"title\": \"Zuletzt gelöscht\""
+ },
+ "688e511749": {
+  "to": "v6/beans/recentlydeleted/bean.json",
+  "as": "am Gerät: Wischgefühl, Abgleich zweier Geräte, VoiceOver"
+ },
+ "58091f01e4": {
+  "to": "v6/beans/recentlydeleted/bean.json",
+  "as": "am Gerät: Wischgefühl, Abgleich zweier Geräte"
+ },
+ "9a6f8d4427": {
+  "to": "v6/beans/recentlydeleted/bean.json",
+  "as": "\"id\": \"R-7.10\", \"title\": \"Zuletzt gelöscht\""
+ },
+ "39cee590ba": {
+  "to": "v6/beans/presentation/bean.json",
+  "as": "HIG – Popovers · HIG – Action sheets · HIG – Alerts"
+ },
+ "df2fccb5a0": {
+  "to": "v6/beans/sheet/bean.json",
+  "as": "HIG – Sheets · HIG – Modality"
+ },
+ "4bbf7aebf5": {
+  "to": "v6/beans/sidebarlist/bean.json",
+  "as": "\"text\": \"Liste schmaler als bei Apple: dort gehen eingerückte Listen über die ganze Breite (Quelle noch offen)\""
+ },
+ "d3faca3580-2": {
+  "to": "v6/beans/sidebarlist/bean.json",
+  "as": "\"id\": \"R-2.2\""
+ },
+ "4e9d393671": {
+  "to": "v6/beans/sidebarlist/bean.json",
+  "as": "\"id\": \"R-7.1\""
+ },
+ "0d8d4ee697": {
+  "to": "v6/beans/sidebarlist/bean.json",
+  "as": "\"id\": \"R-7.6\""
+ },
+ "34b2d4a250": {
+  "to": "v6/beans/splitview/bean.json",
+  "as": "\"id\": \"R-7.2\""
+ },
+ "5301e85b7b": {
+  "to": "v6/beans/splitview/bean.json",
+  "as": "\"id\": \"R-7.5\""
+ },
+ "46c104b6b9": {
+  "to": "v6/beans/splitview/bean.json",
+  "as": "\"id\": \"R-7.5\""
+ },
+ "b9b2dbe551": {
+  "to": "v6/beans/sidebarlist/bean.json",
+  "as": "\"id\": \"sidebarlist\", \"title\": \"Liste der Seitenleiste\""
+ },
+ "a7de77702a": {
+  "to": "v6/beans/splitview/bean.json",
+  "as": "\"id\": \"R-7.1\", \"see\": \"sidebarlist\""
+ },
+ "da6d672361": {
+  "to": "v6/beans/splitview/bean.json",
+  "as": "\"id\": \"splitview\", \"title\": \"Spalten\""
+ },
+ "62c98fb799": {
+  "to": "v6/beans/splitview/bean.json",
+  "as": "nicht nach langem Drücken und nicht bei offenem Fenster, Menü oder offener Sprechblase;"
+ },
+ "3e69eca218": {
+  "to": "v6/beans/splitview/bean.json",
+  "as": "Wischen tippt nie an;"
+ },
+ "32f8f4c755": {
+  "to": "v6/beans/splitview/bean.json",
+  "as": "am Gerät (App neu öffnen)"
+ },
+ "f64cff7cd2": {
+  "to": "v6/beans/splitview/bean.json",
+  "as": "am Gerät: Wischgefühl, Rand mit dem Daumen, versehentliches Zurück, Home-Bildschirm-App, VoiceOver"
+ },
+ "75cc33856e": {
+  "to": "v6/beans/scrollview/bean.json",
+  "as": "\"id\": \"scrollview\", \"title\": \"Rollen und Drehen\""
+ },
+ "98a9dff07e-2": {
+  "to": "v6/beans/scrollview/bean.json",
+  "as": "\"id\": \"R-2.1\""
+ },
+ "001975ddcb": {
+  "to": "v6/beans/scrollview/bean.json",
+  "as": "\"id\": \"R-3.2\""
+ },
+ "001975ddcb-2": {
+  "to": "v6/beans/scrollview/bean.json",
+  "as": "\"id\": \"R-3.2\""
+ },
+ "68d751f12d": {
+  "to": "v6/beans/scrollview/bean.json",
+  "as": "\"text\": \"Titel antippen statt Statusleiste (Apple: Tipp auf die Statusleiste rollt nach oben)\""
+ },
+ "cb33cae367": {
+  "to": "v6/beans/scrollview/bean.json",
+  "as": "\"text\": \"Kapsel ‚Nach oben / Ans Ende‘ auch auf dem iPhone (Apple: Statusleiste antippen bzw. Scroll-Leiste ziehen)\""
+ },
+ "21f728d7e1": {
+  "to": "v6/beans/scrollview/bean.json",
+  "as": "\"id\": \"R-2.1\""
+ },
+ "1908d7846a": {
+  "to": "v6/beans/scrollview/bean.json",
+  "as": "\"id\": \"R-2.7\""
+ },
+ "bd9f8246f7": {
+  "to": "v6/beans/scrollview/bean.json",
+  "as": "\"id\": \"R-2.7\""
+ },
+ "a33aa1460a": {
+  "to": "v6/beans/scrollview/bean.json",
+  "as": "\"id\": \"R-3.2\""
+ },
+ "f7814151a2": {
+  "to": "v6/beans/scrollview/bean.json",
+  "as": "\"id\": \"R-7.3\""
+ },
+ "2079b40fe2": {
+  "to": "v6/beans/scrollview/bean.json",
+  "as": "\"id\": \"R-7.4\""
+ },
+ "812ea182aa": {
+  "to": "v6/beans/scrollview/bean.json",
+  "as": "die Kapsel Nach oben / Ans Ende aus Glas (R-3.9)"
+ },
+ "141c7dc43c": {
+  "to": "v6/beans/scrollview/bean.json",
+  "as": "am Gerät: Gefühl beim Ziehen, Daumen"
+ },
+ "212866cadb": {
+  "to": "v6/beans/scrollview/bean.json",
+  "as": "Nach oben / Ans Ende und Schnellroll-Griff wie am iPad (15.1, R-3.2)"
  }
 }
