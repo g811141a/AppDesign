@@ -7,14 +7,14 @@
 - **Veröffentlicht (`main`):** AppDesign 5.27.0, Reiselogbuch 3.83.0 (lädt AppDesign 5.26.0), ReiseLogBuch-Import 1.6.0. Keine Version vorbereitet.
 - **Kein Usertest offen.** `lagebild.mjs` meldet P-158 trotzdem: Er ist ‚alles ok‘ (Nutzer 25.12.2026, Sitzung AppDesign 0074, im Fenster) und wird mit der nächsten Version des Reiselogbuchs eingetragen.
 - **Reiselogbuch ruht** bis Etappe 4. Ausnahme: Fehler, die Daten verlieren oder verfälschen.
-- **Arbeitszweig `bau-0063-nacht`:** Zusammenarbeitsmodell 3.33.0 (freigegeben), Zentralkern-Architektur **1.0.0 (freigegeben 25.12.2026, Sitzung AppDesign 0077, im Fenster)** und Umsetzungsplan 0.4.27, Entwurf und **nicht freigegeben**. Alle Prüfungen der Dokumente grün, PDF neu gebaut.
+- **Arbeitszweig `bau-0063-nacht`:** Zusammenarbeitsmodell 3.33.0 (freigegeben), Zentralkern-Architektur **1.0.0 (freigegeben 25.12.2026, Sitzung AppDesign 0077, im Fenster)** und Umsetzungsplan 0.4.28, Entwurf und **nicht freigegeben**. Alle Prüfungen der Dokumente grün, PDF neu gebaut.
 - **Privates Repo `Kompendien`:** fünf Fachbücher. Nie von selbst holen, nur bei Bedarf und einzeln (dessen `CLAUDE.md`).
 - 0076 ist beendet. 0077 ist die eine Hauptsitzung.
 
 ## 2. Nächster Schritt
 
 1. **Erledigt in 0077:** Das Konzept ist als 1.0.0 freigegeben. Offen sind nur die fünf Fragen in 22.3, sie klären sich durch Versuche oder kurz vor dem jeweiligen Beginn.
-2. **Den Umsetzungsplan besprechen,** je Etappe kurz: was geschieht, was der Nutzer davon hat, was er tun muss. Etappe 1 und 2 passen (Nutzer 25.12.2026, im Fenster; `arbeit/APD-149 0077 Etappe 1.md`, `arbeit/APD-149 0077 Etappe 2.md`), Etappe 3 liegt vor (`arbeit/APD-149 0077 Etappe 3.md`). Danach Etappe 4, dann das Ja zum ganzen Plan, die Frage zu Schritt 0.6 (Empfehlung: vor Etappe 1) und zur Sicherung, erst dann das Ja zu Etappe 1.
+2. **Den Umsetzungsplan besprechen,** je Etappe kurz: was geschieht, was der Nutzer davon hat, was er tun muss. Etappe 1 bis 3 passen (Nutzer 25.12.2026, im Fenster; `arbeit/APD-149 0077 Etappe 1.md`, `arbeit/APD-149 0077 Etappe 2.md`, `arbeit/APD-149 0077 Etappe 3.md`), Etappe 4 liegt vor (`arbeit/APD-149 0077 Etappe 4.md`). Danach das Ja zum ganzen Plan, die Frage zu Schritt 0.6 (Empfehlung: vor Etappe 1) und zur Sicherung, erst dann das Ja zu Etappe 1.
 
 ## 3. In 0076 erledigt
 

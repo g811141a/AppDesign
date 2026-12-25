@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 0.4.27** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.4.28** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Wozu dieser Plan
 
@@ -211,7 +211,7 @@ Ab Schritt 2.5 können mehrere gleichzeitig arbeiten, Hilfsagenten oder weitere 
 | 3.2 Sprachen | alle Texte der Beans auf Deutsch und Englisch, gemeinsame Aktionen mit festem Wort | kein Text im Code, nichts abgeschnitten, Gleiches heißt überall gleich |
 | 3.3 Werkzeuge | App anlegen, Paket und Testversion bauen, Fassung heben, Prüfauswahl | eine leere App entsteht mit einem Befehl und ist grün |
 | 3.4 Mehrere Apps nebeneinander | eigene Namen, eigene Datenbank, eigene Offline-Dateien (APD-202) | zwei Apps stören einander in der Prüfung nicht |
-| 3.5 Packliste | erste App nach dem Zielbild | alle Punkte aus Zentralkern-Architektur 8.1 erfüllt |
+| 3.5 Packliste | zuerst ihr eigenes Repo anlegen, nur mit deinem Ja; dabei klären wir Name, Kürzel fürs Backlog und ob es öffentlich ist. Dann die erste App nach dem Zielbild | alle Punkte aus Zentralkern-Architektur 8.1 erfüllt |
 | 3.6 Rückweg proben | eine fehlerhafte Version zurücknehmen | Daten sind danach vollständig |
 | 3.7 Testversion proben | Packliste zusätzlich als ‚Packliste Test‘ mit eigener Kennung (Zentralkern-Architektur 16.6) | beide laufen nebeneinander, die Testversion ändert an der echten App nichts, und ihr Backup wird dort abgelehnt |
 | 3.8 **Usertest der Packliste** | auf iPhone und iPad, mit Stil und Sprache, zuerst in der Testversion | du meldest ok |
@@ -347,6 +347,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.4.28 | 25.12.2026 | Schritt 3.5: Repo für die Packliste anlegen, nur mit Ja (Nutzer 25.12.2026, Sitzung AppDesign 0077, im Fenster) |
 | 0.4.27 | 25.12.2026 | Schritt 0.4 und Kapitel 8: Das Konzept ist als 1.0.0 freigegeben (Nutzer 25.12.2026, Sitzung AppDesign 0077, im Fenster) |
 | 0.4.26 | 25.12.2026 | Kapitel 8: Die technischen Festlegungen des Konzepts sind entschieden (Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) |
 | 0.4.25 | 25.12.2026 | Schritt 1.3: Gitleaks, Oxlint statt ESLint (Nucleus/E-53; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) |

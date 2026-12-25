@@ -59,6 +59,7 @@
 - **Konzept 1.0.0: freigegeben** (Nutzer 25.12.2026, Sitzung AppDesign 0077, im Fenster: ‚Ja, freigegeben‘). Inhalt wie 0.31.0. Offen bleiben die fünf Fragen in 22.3. Der Umsetzungsplan ist noch nicht freigegeben.
 - **Umsetzungsplan, Etappe 1 besprochen: passt** (Nutzer 25.12.2026, Sitzung AppDesign 0077, im Fenster: ‚Passt, weiter zu Etappe 2‘). `arbeit/APD-149 0077 Etappe 1.md`. Das ist noch kein Ja zum Bauen.
 - **Umsetzungsplan, Etappe 2 besprochen: passt** (Nutzer 25.12.2026, Sitzung AppDesign 0077, im Fenster: ‚Passt, weiter zu Etappe 3‘). `arbeit/APD-149 0077 Etappe 2.md`. Das ist noch kein Ja zum Bauen.
+- **Umsetzungsplan, Etappe 3 besprochen: passt** (Nutzer 25.12.2026, Sitzung AppDesign 0077, im Fenster: ‚Passt, weiter zu Etappe 4‘), dazu das Anlegen des Repos für die Packliste in Schritt 3.5: ‚Ja, im Plan ergänzen‘. `arbeit/APD-149 0077 Etappe 3.md`, Umsetzungsplan 0.4.28. Das ist noch kein Ja zum Bauen und noch keins zum Anlegen des Repos.
 - **Dateinamen mit Version** (Nutzer 25.12.2026: ‚bitte halte fest, dass du bei den dateinamen die versionsnummer wieder angibst‘). Gilt für jede Datei an den Nutzer. In Konzept 0.20.1 (21.2), `werkzeug/architektur.mjs` legt die Kopien so ab; Regel für die Zusammenarbeit (2.3) kommt mit Etappe 1 zur Freigabe.
 - **Eingearbeitet** in Konzept 0.10.0 und Umsetzungsplan 0.4.1; dabei die doppelte Aussage zu zwei offenen Fenstern entfernt.
 
