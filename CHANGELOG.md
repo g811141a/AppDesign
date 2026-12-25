@@ -61,6 +61,12 @@ Ja zum Bau (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja und fange 
 - **Prüfungen:** `bean-katalog` APD-149/S-103 und APD-149/S-104, `doku-regeln` APD-149/S-105: rot, wenn eine geänderte Bean im CHANGELOG fehlt oder das Änderungslog veraltet ist (Gegenprobe `BEAN_CHANGES_GEGENPROBE=1`).
 - AD-Bean: keine, weil sich nur der Bean-Katalog und Werkzeuge ändern.
 
+**APD-128 – Selbsttest der Prüfstufe** (selbst gefunden, Sitzung AppDesign 0074)
+
+- **`werkzeug/veroeffentlichen-selbsttest.mjs`:** Der Fall APD-128/M-8 suchte in `index.html` des Reiselogbuchs eine Zeile, die mit 3.83.0 in die AD-Bean `validation` ging, und brach `los` vor dem Prüflauf ab. Er nimmt jetzt das
+  erste Ereignis der App, geprüft wird dasselbe. Die Apps sind nicht betroffen.
+- AD-Bean: keine, weil sich nur ein Selbsttest ändert.
+
 ## 5.25.0 – 24.12.2026
 
 AppDesign 5.25.0 · Designrichtlinie allgemein 5.25.0 · Zusammenarbeit allgemein 3.31.0 · Reiselogbuch 3.82.0 (Fassung 5.25.0)

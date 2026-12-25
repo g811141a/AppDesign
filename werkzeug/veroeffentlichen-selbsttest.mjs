@@ -423,8 +423,8 @@ try {
     const css = H.indexOf('const OUTPUT_CSS'), cssNeu = H.slice(0, css) + H.slice(css).replace(/(\d+)px/, (_, n) => `${+n + 1}px`);
     const e7a = B([html(H, ersetzt(H, "subtitle: 'Im Drucken-Menü Teilen,", "subtitle: 'Im Drucken-Menü <b>Teilen</b>,"))]), e7b = B([html(H, cssNeu)]);
     pruefe(istVoll(e7a, /kein Text/) && istVoll(e7b), `APD-128/M-7 HTML bzw. CSS in einer Zeichenkette: voll (${e7a.gruende.join(' · ')} | ${e7b.gruende.join(' · ')})`);
-    // M-8: Schlüssel, Ereignis, Klasse
-    const e8 = [B([html(H, ersetzt(H, "'reiselogbuch.v1'", "'reiselogbuch.v2'"))]), B([html(H, ersetzt(H, "ok.addEventListener('click'", "ok.addEventListener('pointerdown'"))]),
+    // M-8: Schlüssel, Ereignis, Klasse (seit 5.26.0 das erste Ereignis der App statt ok/click – der Baustein kam mit Reiselogbuch 3.83.0 in die AD-Bean validation)
+    const e8 = [B([html(H, ersetzt(H, "'reiselogbuch.v1'", "'reiselogbuch.v2'"))]), B([html(H, ersetzt(H, /\.addEventListener\('\w+'/, ".addEventListener('pointercancel'"))]),
       B([{ f: 'index.html', alt: "<script>el.className = 'mi on';</script>", neu: "<script>el.className = 'mi off';</script>" }])];
     pruefe(e8.every(x => istVoll(x, /kein Text/)), `APD-128/M-8 Schlüssel, Ereignis, Klasse: je voll (${e8.map(x => x.stufe).join(', ')})`);
     // M-9: <style>
