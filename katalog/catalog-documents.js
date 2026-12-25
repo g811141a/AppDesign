@@ -4,20 +4,20 @@ const DOCUMENTS = [
   "id": "architecture",
   "title": "Zentralkern-Architektur",
   "name": "Nucleus-Modell",
-  "version": "0.15.1",
+  "version": "0.15.2",
   "date": "25.12.2026",
   "state": "Entwurf zur Freigabe",
   "href": "zentralkern-architektur.pdf",
-  "sum": "e2eaed75950a7a3c8f9b2dfa7e26977588dbfc34e8d203f2111db2dbc5b301c3"
+  "sum": "4f9514d09de62da6bad098e71e90cad7b7a5fc6aae2acccbaaa4202ca6004dbb"
  },
  {
   "id": "plan",
   "title": "Umsetzungsplan",
   "name": "AppDesign 6",
-  "version": "0.4.7",
+  "version": "0.4.8",
   "date": "25.12.2026",
   "state": "Entwurf zur Freigabe",
   "href": "umsetzungsplan.pdf",
-  "sum": "b2b97d39101bbdee796f7a4535766001845c5ad230bff31cabd061598081ad08"
+  "sum": "3446eb8c546c6d17d83f8587d93ed2be18d0bbe20651c311041edf3ef86182ff"
  }
 ];

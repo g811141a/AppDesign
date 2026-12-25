@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.15.1** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.15.2** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Über dieses Dokument
 
@@ -2005,6 +2005,16 @@ flowchart TD
 
 **PDF erzeugen:** `node werkzeug/architektur.mjs --module <Ordner>` baut die PDF im Bean-Katalog neu und trägt die Version in den Link ein. Wird ein Text geändert und das PDF nicht, wird die Prüfung rot. So zeigt der Katalog immer die letzte Version.
 
+**Vor dem Weitergeben liest Claude jede PDF als Leser, nicht als Verfasser.** Seitenzahlen, Sprungziele und zu kleine Diagramme prüft das Werkzeug beim Bauen selbst. Den Rest zeigt nur ein Blick auf jede Seite:
+
+1. Finde ich mich zurecht? Inhaltsverzeichnis mit Seitenzahlen, Rücksprung, antippbare Verweise.
+2. Steht zusammen, was zusammengehört? Überschrift und Bild, Tabelle und Einleitung.
+3. Ist alles lesbar? Schrift in Diagrammen, schmale Spalten, abgeschnittene Zeilen.
+4. Verstehe ich den Text, ohne die Vorgeschichte zu kennen?
+5. Was würde ich als Nächstes tun wollen, und geht das?
+
+Die Punkte gelten ebenso für Berichte, Muster und Bilder, die der Nutzer bekommt.
+
 ### 21.3 Wo welches Wissen steht
 
 Alles liegt in den Repos bei GitHub. Was nur in einem Chat steht, gilt als verloren und muss dorthin.
@@ -2174,6 +2184,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.15.2 | 25.12.2026 | Jede PDF wird vor dem Weitergeben als Leser durchgesehen (21.2; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.15.1 | 25.12.2026 | PDF: Seitenzahlen im Inhaltsverzeichnis (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat), Verweise im Text antippbar, Bilder bei ihrer Überschrift, kurze Tabellen auf einer Seite, größere Diagramme |
 | 0.15.0 | 25.12.2026 | Ordnerstruktur auf Englisch (7.8, 14.1; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat); der Weg dorthin steht im Umsetzungsplan, Schritte 1.6 und 4.5 |
 | 0.14.0 | 24.12.2026 | Sicherung des Projekts auf Nachfrage (16.5; Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat) |

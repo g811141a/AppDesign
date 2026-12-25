@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 0.4.7** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.4.8** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Wozu dieser Plan
 
@@ -133,7 +133,6 @@ flowchart TB
 | 1.3 Prüfumgebung | je Bean eine eigene Prüfung im Katalog, Vergleich alt gegen neu, Bildvergleich, Meldung unbekannter und doppelter Namen | ein eingebauter Unterschied wird in allen dreien rot |
 | 1.4 Safari-Modell | alle 29 Erfahrungen mit Messwert an einer Stelle | jede hat eine Prüfung oder ist als ‚nur Wissen‘ gekennzeichnet |
 | 1.5 Quellen | 184 Quellen, 13 Vergleichsbilder und 17 Abweichungen von Apple in die Steckbriefe, Seite ‚Quellen‘ im Bean-Katalog | jede Quelle hat eine eigene Zusammenfassung, und der Katalog zeigt alle |
-
 | 1.6 Ordnernamen | alle Ordner außer `fassung` auf Englisch, mit einem Skript und samt allen Verweisen | kein alter Name in lebenden Dateien, alle Prüfungen grün, die Bestandsliste findet jede Datei am neuen Ort |
 
 **Ordnernamen** (Schritte 1.6 und 4.5):
@@ -290,6 +289,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.4.8 | 25.12.2026 | Schritt 1.6 steht wieder in der Tabelle von Etappe 1, breitere erste Spalte |
 | 0.4.7 | 25.12.2026 | PDF: Seitenzahlen im Inhaltsverzeichnis (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat), Verweise im Text antippbar, kurze Tabellen auf einer Seite |
 | 0.4.6 | 25.12.2026 | Schritt 1.6: Ordnernamen auf Englisch, `fassung` erst in 4.5 (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.5 | 24.12.2026 | Frage nach einer Sicherung am Ende jeder Etappe (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat) |

@@ -97,9 +97,9 @@ const css = `
   code { font: 8.6pt/1.4 "DejaVu Sans Mono", monospace; background: #f2f2f7; border-radius: 3px; padding: .2mm 1mm; hyphens: none; overflow-wrap: anywhere; }
   pre.code { background: #f7f7fa; border: .5pt solid #d1d1d6; border-radius: 6px; padding: 3mm 3.5mm; margin: 0 0 4mm; white-space: pre-wrap; } pre.code code { background: none; padding: 0; font-size: 7pt; }
   table { width: 100%; border-collapse: collapse; margin: 1mm 0 4mm; font-size: 8.8pt; line-height: 1.4; } th { text-align: left; background: #e9f2ff; } th:empty { padding: 0; }
-  th, td { border: .5pt solid #d1d1d6; padding: 1.3mm 1.8mm; vertical-align: top; } tr { break-inside: avoid; } thead { display: table-header-group; } td code { font-size: 7.8pt; } td.short strong, td.short code { white-space: nowrap; }
+  th, td { border: .5pt solid #d1d1d6; padding: 1.3mm 1.8mm; vertical-align: top; } tr { break-inside: avoid; } thead { display: table-header-group; } td code { font-size: 7.8pt; } td.short strong, td.short code { white-space: nowrap; } td:first-child:not(:only-child) { min-width: 24mm; } td.number { min-width: 0 !important; }
   blockquote { margin: 0 0 4mm; padding: 2mm 4mm; border-left: 2.5pt solid #0a84ff; background: #f2f7ff; } blockquote p { margin: 0; }
-  figure { margin: 3mm 0 5mm; text-align: center; break-inside: avoid; } figure svg { max-width: 100% !important; max-height: 150mm; height: auto; }`;
+  figure { margin: 3mm 0 5mm; text-align: center; break-inside: avoid; } figure svg { max-width: 100% !important; max-height: 132mm; height: auto; }`;
 const browser = await chromium.launch();
 try {
 for (const d of DOCS.filter(x => !x.current)) {
@@ -119,7 +119,7 @@ for (const d of DOCS.filter(x => !x.current)) {
     await document.fonts.ready;
     // Klasse ‚diagram‘ statt ‚mermaid‘: sonst zeichnet Mermaid schon beim Laden, ohne die Einstellungen oben
     // Kurze Tabellen und Codeblöcke bleiben auf einer Seite; Spalte 1 bricht nur bei langem Text um
-    for (const t of document.querySelectorAll('table')) { if (t.offsetHeight < 420) t.classList.add('keep'); for (const c of t.querySelectorAll('td:first-child')) if (c.textContent.length < 26) c.classList.add('short'); }
+    for (const t of document.querySelectorAll('table')) { if (t.offsetHeight < 420) t.classList.add('keep'); for (const c of t.querySelectorAll('td:first-child')) if (c.textContent.length < 26) c.classList.add('short'); for (const c of t.querySelectorAll('td:first-child')) if (c.textContent.trim().length < 8) c.classList.add('number'); }
     for (const c of document.querySelectorAll('pre.code')) if (c.offsetHeight < 330) c.classList.add('keep');
     const sources = new Map([...document.querySelectorAll('pre.diagram')].map(p => [p, p.textContent]));
     await mermaid.run({ querySelector: 'pre.diagram' });
@@ -140,10 +140,16 @@ for (const d of DOCS.filter(x => !x.current)) {
   await setPages(await pagesOf(await print()));
   const wrong = await setPages(await pagesOf(await print(fileURLToPath(new URL(`katalog/${d.href}`, AD)))));   // die Zahlen dürfen den Umbruch nicht verschoben haben
   if (wrong) throw new Error(`${d.title}: ${wrong} Seitenzahl(en) im Inhaltsverzeichnis stimmen nicht`);
+  // Mit den Augen eines Lesers (Zentralkern-Architektur 21.2): kein Sprung ins Leere, keine zerfallene Tabelle, kein Diagramm mit unlesbar kleiner Schrift
+  if (process.env.READER_GEGENPROBE) await page.evaluate(() => { document.querySelector('main').insertAdjacentHTML('beforeend', '<a href="#fehlt">Gegenprobe</a><p>| lose | Zeile |</p>'); window.smallest[0][0] = 40; });   // muss alle drei melden
+  const reader = await page.evaluate(() => [...[...document.querySelectorAll('a[href^="#"]')].filter(a => !document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))).map(a => `Verweis ‚${a.textContent}‘ führt ins Leere`),
+    ...[...document.querySelectorAll('main p')].filter(p => /^\||\|\s*---/.test(p.textContent.trim())).map(p => `Tabellenzeile steht als Text da: ‚${p.textContent.trim().slice(0, 40)}‘`),
+    ...window.smallest.filter(([percent]) => percent < 50).map(([percent, text]) => `Diagramm ‚${text}‘ ist nur ${percent} % groß`)]);
+  if (reader.length) throw new Error(`${d.title}: ${reader.join(' · ')}`);
   if (process.env.DOCUMENTS_REPORT) console.log(await page.evaluate(() => [window.smallest, [...document.querySelectorAll('a.ref')].map(a => a.textContent).length]));
   await page.close();
   const links = await linkToContents(fileURLToPath(new URL(`katalog/${d.href}`, AD)));
-  console.log(`✓ katalog/${d.href} · Version ${d.version} · ${(d.src.match(/^```mermaid/gm) || []).length} Diagramme · ${links} Seiten mit Link zum Inhalt`);
+  console.log(`✓ katalog/${d.href} · Version ${d.version} · ${(d.src.match(/^```mermaid/gm) || []).length} Diagramme · ${links} Seiten mit Link zum Inhalt\n  Vor dem Weitergeben jede Seite als Leser ansehen (Zentralkern-Architektur 21.2)`);
 }
   writeFileSync(listFile, `// Erzeugt von werkzeug/architektur.mjs, nicht von Hand ändern: die Dokumente unter ‚Grundlagen‘ im Bean-Katalog\nconst DOCUMENTS = ${JSON.stringify(DOCS.map(({ id, title, name, version, date, state = '', href, sum }) => ({ id, title, name, version, date, state, href, sum })), null, 1)};\n`);
 } catch (e) { console.error(`✗ Dokumente: ${e.message}`); process.exitCode = 1; } finally { await browser.close(); }
