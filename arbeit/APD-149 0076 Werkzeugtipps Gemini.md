@@ -1,6 +1,6 @@
 # Einschätzung der Werkzeugtipps von Gemini
 
-**Stand 25.12.2026** · Sitzung AppDesign 0076 · Vorschlag, nichts eingebaut
+**Stand 25.12.2026** · Sitzung AppDesign 0076 · Vorschlag, **freigegeben** (Nutzer 25.12.2026, im Fenster), Konzept 0.30.0
 
 ## Kurz
 

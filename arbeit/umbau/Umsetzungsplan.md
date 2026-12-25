@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 0.4.24** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.4.25** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Wozu dieser Plan
 
@@ -156,7 +156,7 @@ Ein Schritt ist erst fertig, wenn seine Teile aus dem Konzept heraus sind und do
 |---|---|---|
 | 1.1 Ordner `v6/` | `ui.js` und `design.css` in Ordner je Bean und für die Grundlage zerlegen | wieder zusammengesetzt sind sie Zeichen für Zeichen gleich wie 5.26.0 |
 | 1.2 Steckbriefe | `bean.json` für alle 35 Beans, aus der Bean-Liste erzeugt, mit `scope` und `optional` (Zentralkern-Architektur 6.5); Regeln und Erfahrungen der Bean dazu, Seiten ‚Regeln‘ und ‚Dokumente‘ im Bean-Katalog (13.1), `brief.mjs` mit allem zu einer Bean (21.6, 21.8) | Steckbrief und Code stimmen überein, das Werkzeug zeigt Abhängigkeiten und Ringe, jeder Satz einer umgezogenen Regel ist nachgewiesen |
-| 1.3 Prüfumgebung | je Bean eine eigene Prüfung im Katalog, Vergleich alt gegen neu, Bildvergleich, Meldung unbekannter und doppelter Namen, Prüfung der Schichten (15.10), dafür zuerst ein Versuch mit ESLint; axe-core je Bean, Stryker für Code ohne Browser (15.11) | ein eingebauter Unterschied wird in allen dreien rot; die Verstöße des alten Codes gegen die Schichten sind gezählt, neue werden rot. Die Entscheidung zu ESLint liegt vor, mit gemessenem Aufwand und Nutzen |
+| 1.3 Prüfumgebung | je Bean eine eigene Prüfung im Katalog, Vergleich alt gegen neu, Bildvergleich, Meldung unbekannter und doppelter Namen, Prüfung der Schichten (15.10), dafür zuerst ein Versuch mit Oxlint; Gitleaks vor jedem Hochladen und in `los`, axe-core je Bean, Stryker für Code ohne Browser (15.11) | ein eingebauter Unterschied wird in allen dreien rot; die Verstöße des alten Codes gegen die Schichten sind gezählt, neue werden rot. Die Entscheidung zu Oxlint liegt vor, mit gemessenem Aufwand und Nutzen |
 | 1.4 Safari-Modell | alle 29 Erfahrungen mit Messwert an einer Stelle | jede hat eine Prüfung oder ist als ‚nur Wissen‘ gekennzeichnet |
 | 1.5 Quellen | 184 Quellen, 13 Vergleichsbilder und 17 Abweichungen von Apple in die Steckbriefe, Seite ‚Quellen‘ im Bean-Katalog | jede Quelle hat eine eigene Zusammenfassung, und der Katalog zeigt alle |
 | 1.6 Namen von Ordnern und Dokumenten | alle Ordner außer `fassung` auf Englisch, die Dokumente nach der Tabelle unten, mit einem Skript und samt allen Verweisen | kein alter Name in lebenden Dateien, alle Prüfungen grün, die Bestandsliste findet jede Datei am neuen Ort |
@@ -347,6 +347,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.4.25 | 25.12.2026 | Schritt 1.3: Gitleaks, Oxlint statt ESLint (Nucleus/E-53; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) |
 | 0.4.24 | 25.12.2026 | Fertige Werkzeuge: ESLint als Versuch, axe-core und Stryker in 1.3, fast-check in 2.3 (Nucleus/E-51; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) |
 | 0.4.23 | 25.12.2026 | Schritt 2.1: Typprüfung mit dem fertigen Prüfer von TypeScript (Nucleus/E-50; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Chat und im Fenster, Entscheidung an Claude übertragen) |
 | 0.4.22 | 25.12.2026 | Speicher mit festen Fällen in 2.3, Stile in einer Datei in 3.1 (Nucleus/E-49; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) |

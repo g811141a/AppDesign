@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.29.0** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.30.0** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Über dieses Dokument
 
@@ -2118,9 +2118,10 @@ Was es schon gut und kostenlos gibt, bauen wir nicht selbst. Diese quelloffenen 
 |---|---|---|
 | **fast-check** | denkt sich Tausende Testfälle aus und kürzt einen Fehler auf das kleinste Beispiel | Zusammenführen, Datum, Fachregeln (15.4) |
 | **Stryker** | baut selbst Fehler in den Code ein und nennt jeden, den keine Prüfung bemerkt; automatische Gegenprobe (15.5) | Code, der ohne Browser geprüft wird, vor jeder Hauptversion und wenn er sich ändert |
+| **Gitleaks** | sucht Passwörter und Schlüssel, die nicht in ein öffentliches Repo gehören | vor jedem Hochladen und vor jeder Veröffentlichung |
 | **axe-core** | prüft Namen für VoiceOver, Rollen und Kontrast | jede Bean im Bean-Katalog, jede Ansicht der Vorlage |
 | **Prüfer von TypeScript** | findet falsche Typen | Versuch mit `decimal` (22.3) |
-| **ESLint** | findet verbotene Zugriffe und verdächtige Stellen | Versuch für die Prüfung der Schichten (15.10, 22.3) |
+| **Oxlint** | findet verbotene Zugriffe und verdächtige Stellen | Versuch für die Prüfung der Schichten (15.10, 22.3) |
 
 **Drei Grenzen gelten für alle:**
 1. **Nie ausgeliefert:** Keine App enthält etwas davon.
@@ -2128,6 +2129,7 @@ Was es schon gut und kostenlos gibt, bauen wir nicht selbst. Diese quelloffenen 
 3. **Verzichtbar:** Der Code läuft auch ohne sie. Fällt ein Werkzeug weg, fehlt nur seine Prüfung.
 
 - **Unsere Regeln gehen vor:** Ist ein Werkzeug strenger, etwa axe-core beim Kontrast von Schaltflächen, gilt der Wert aus 8.5. Die Ausnahme steht mit Grund in seiner Einstellung.
+- **Fehlalarme von Gitleaks,** etwa Namen von Speicherplätzen, stehen in einer kurzen Ausnahmeliste.
 - **Grenze von Stryker:** Für Prüfungen mit Browser ist es zu langsam, weil für jeden eingebauten Fehler alles neu läuft. Dort bleibt die Gegenprobe von Hand.
 
 ## 16. Betrieb
@@ -2334,6 +2336,8 @@ Sie ist an einer Stelle beschrieben (OpenAPI). Daraus entstehen die Prüfungen f
 ### 18.4 Was erst mit der Anwendung entsteht
 
 Große Tabellen mit Nachladen, Diagramme, Auswertungen und Massenänderungen werden Beans, wenn die Anwendung sie braucht (Grundsatz 9). Massenänderungen benutzen denselben Weg wie der Agent: vorschlagen, bestätigen, protokollieren (19.2).
+
+**Sicherheitslücken suchen:** Mit dem Server kommen eigener Servercode und fremde Pakete dazu. Dann wählen wir ein Werkzeug, das beides prüft, z. B. Semgrep, OSV-Scanner oder OWASP Dependency-Check.
 
 ## 19. Desktop-Agent
 
@@ -2606,6 +2610,7 @@ Alle am 24. und 25.12.2026 in der Sitzung AppDesign 0063, wenn nicht anders ange
 | **Nucleus/E-50** | Der Versuch zur Typprüfung mit `decimal` benutzt den fertigen Prüfer von TypeScript statt eines eigenen Werkzeugs, mit drei Grenzen (22.3; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Chat und im Fenster, Entscheidung an Claude übertragen) | kein eigenes Werkzeug zu pflegen, und keine Abhängigkeit in den Apps |
 | **Nucleus/E-51** | fast-check, Stryker und axe-core als Werkzeuge beim Entwickeln, ESLint als Versuch, alle mit drei Grenzen (15.11; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) | fanden schon in der Probe echte Lücken, und die Apps bleiben unabhängig |
 | **Nucleus/E-52** | Bei gleichem Zeitpunkt wählen alle Geräte nach einer festen Regel denselben Wert (11.3; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) | sonst behielten zwei Geräte auf Dauer verschiedene Werte |
+| **Nucleus/E-53** | Gitleaks kommt dazu, Oxlint ersetzt ESLint im Versuch, Sicherheitsprüfung für den Server vorgemerkt (15.11, 18.4; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) | die Repos sind öffentlich; Oxlint findet dasselbe mit 2 statt 77 Paketen |
 | **Nucleus/E-25** | Ist am Gerät keine der angebotenen Sprachen eingestellt, gilt Deutsch | Vorgabe des Nutzers |
 
 ### 22.2 Mit der Freigabe von 1.0.0 beschlossen
@@ -2629,7 +2634,7 @@ Nucleus/E-6 (ein gemeinsames `ui.js` für alle Apps) ist verworfen. Nucleus/E-10
 |---|---|
 | Beans zusätzlich als Web Components abschirmen? | nach einem Versuch mit einer einfachen Bean |
 | Typprüfung für alle Beans? Typen stehen als Kommentare (JSDoc) im Code, der fertige Prüfer von TypeScript vergleicht den Code damit. Es gelten die drei Grenzen aus 15.11, und der Code bleibt JavaScript (Nucleus/E-50) | nach dem Versuch mit `decimal` entscheidet der Nutzer; bringt er nichts oder macht er zu viel Arbeit, entfällt sie (Nutzer 24.12.2026) |
-| ESLint statt eines eigenen Werkzeugs für die Prüfung der Schichten (15.10)? | nach dem Versuch in Schritt 1.3 des Umsetzungsplans |
+| Oxlint statt eines eigenen Werkzeugs für die Prüfung der Schichten (15.10)? | nach dem Versuch in Schritt 1.3 des Umsetzungsplans |
 | Zweck und Einsatzort der Kommerzanwendung | vor ihrem Beginn |
 | Technik des Hilfsprogramms für den Agenten | vor seinem Beginn |
 
@@ -2705,13 +2710,14 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 | Speicher, neu gefasst (25.12.2026) | zwei Fenster gleichzeitig 20 von 20 Runden richtig, Eintrag mit 6 Millionen Zeichen, Foto, Abbruch und altes Löschen in Ordnung; ohne die Notiz wären in WebKit nur 3 von 25 abgebrochenen Änderungen erhalten geblieben |
 | Fehlerprotokoll | Fehler in Ereignissen und Promises werden festgehalten, ein Name in der Meldung steht nicht darin |
 | Zusammenführen, Vorgänge | mit und ohne gemeinsamen Stand, Konflikt, Wiederholung und Abbruch richtig; mit je 20.000 ausgedachten Fällen haben danach alle Geräte denselben Stand (25.12.2026) |
-| Fertige Werkzeuge (25.12.2026) | fast-check fand den Fehler bei gleichem Zeitpunkt, Stryker zwei ungeprüfte Regeln der Prüfauswahl, beides behoben. Einzelheiten: `arbeit/APD-149 0076 Werkzeuge.md` |
+| Fertige Werkzeuge (25.12.2026) | fast-check fand den Fehler bei gleichem Zeitpunkt, Stryker zwei ungeprüfte Regeln der Prüfauswahl, beides behoben. Gitleaks fand in der ganzen Geschichte beider öffentlichen Repos kein Geheimnis. Einzelheiten: `arbeit/APD-149 0076 Werkzeuge.md` und `arbeit/APD-149 0076 Werkzeugtipps Gemini.md` |
 | Tag und Zeitpunkt (25.12.2026) | in vier Zeitzonen richtig, auch über Zeitumstellung und Schaltjahr; geht eine Uhr eine Stunde nach, gewinnt trotzdem die spätere Änderung |
 
 ## Änderungsverlauf
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.30.0 | 25.12.2026 | Gitleaks als Werkzeug, Oxlint statt ESLint im Versuch (15.11, 22.3), Sicherheitsprüfung für den Server vorgemerkt (18.4), nach Tipps von Gemini (Nucleus/E-53; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) |
 | 0.29.0 | 25.12.2026 | Fertige Werkzeuge mit drei Grenzen (15.11, 22.3, Nucleus/E-51), feste Regel bei gleichem Zeitpunkt (11.3, Nucleus/E-52; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) |
 | 0.28.0 | 25.12.2026 | Versuch zur Typprüfung mit dem fertigen Prüfer von TypeScript, mit drei Grenzen (15.5, 22.3, Nucleus/E-50; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Chat und im Fenster, Entscheidung an Claude übertragen) |
 | 0.27.0 | 25.12.2026 | Speicher neu gefasst (11.2), alle Stile in einer Datei ohne Nachladen (8.3, 8.4, 14.2, 14.3), Vergleich ohne Reihenfolge der Schlüssel (11.3), nach dem Gutachten von Gemini (Nucleus/E-49; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) |
