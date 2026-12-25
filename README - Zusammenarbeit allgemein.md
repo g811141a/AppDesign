@@ -1,6 +1,6 @@
 # Zusammenarbeitsmodell
 
-**Version 3.33.0** · Stand 25.12.2026
+**Version 3.34.0** · Stand 25.12.2026
 
 So arbeiten der Nutzer und Claude bei allen Web-Apps für iPad und iPhone von g811141a zusammen. Hauptsitzung, weitere Sitzungen und Hilfsagenten
 richten sich danach. Das Modell lebt: Zeigt die Arbeit, dass eine Regel fehlt oder nicht hilft, schlägt Claude eine Änderung vor (Nr. 29). Die Datei
@@ -225,15 +225,17 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
     verloren; deshalb übergibt Claude vorher (Nr. 13). Prüfung: Selbstkontrolle.
 13. **Übergabe nach dem Thema, nie kürzen lassen:** Eine Sitzung arbeitet ihr Thema bis zum Ende (Version veröffentlicht und Bericht gegeben bzw. Entscheidung
     eingetragen); ist es abgeschlossen, schlägt Claude die Übergabe vor – in der Vorarbeit (Nr. 25) übergibt Claude dann selbst. **Der Kontext wird
-    nie automatisch zusammengefasst** – nicht in der Hauptsitzung, nicht in weiteren Sitzungen, nicht bei Hilfsagenten. Vorher übergibt Claude **ohne
-    Rückfrage**, sobald der Kontext die **Arbeitsgrenze** erreicht hat: etwa 90 % der
+    nie automatisch zusammengefasst** – nicht in der Hauptsitzung, nicht in weiteren Sitzungen, nicht bei Hilfsagenten. **Sperre:** Das automatische
+    Zusammenfassen ist abgeschaltet (`autoCompactEnabled: false`). **Bremse:** `werkzeug/context-guard.mjs` weist ab 90 % der Arbeitsgrenze darauf hin
+    und lässt ab der Arbeitsgrenze nur noch Sichern und Übergeben zu. Beide gelten auch bei Hilfsagenten, und Claude umgeht sie nie. Vorher übergibt
+    Claude **ohne Rückfrage**, sobald der Kontext die **Arbeitsgrenze** erreicht hat: etwa 90 % der
     Autocompact-Schwelle (`get_session`, sonst aus der Umgebung), höchstens 500.000 Token (beides meldet `messung.mjs` mit ‚⚠ Übergabe fällig‘).
     Würde der nächste Schritt (z. B. eine Schnittstelle mit viel Lesearbeit oder `los`) die Arbeitsgrenze voraussichtlich überschreiten, übergibt
     Claude vor diesem Schritt. Das gilt auch mitten in einer Diskussion: Claude nennt den Kontextstand und den Grund und übergibt. Immer nach dem
     laufenden Schritt, nie mitten in einem Bau oder Prüflauf: Übergabe schreiben (Nr. 14) und die neue Sitzung selbst starten (2.5).
     Eine offene Frage an den Nutzer (z. B. Rückmeldung zu Usertests) geht mit in die Übergabe und wird in der neuen Sitzung gestellt.
-    Wurde trotzdem einmal zusammengefasst, sagt Claude es in der nächsten Antwort und übergibt nach dem laufenden Schritt. Prüfung: Selbstkontrolle
-    anhand von `messung.mjs` und `get_session`.
+    Wurde trotzdem einmal zusammengefasst, sagt Claude es in der nächsten Antwort und übergibt nach dem laufenden Schritt. Prüfung:
+    `tests/context-guard.mjs` (Bremse, mit Gegenproben); Sperre mit `get_session` (`autocompact_state`); sonst Selbstkontrolle anhand von `messung.mjs`.
 14. **Übergabe** sofort nach `UEBERGABE.md` im Repo AppDesign schreiben und veröffentlichen, mit Starttext (2.5); am Ende der
     Antwort fett **‚Die Sitzung (Chat) ist damit beendet!‘**. Prüfung: Selbstkontrolle.
 15. **Beginn einer Sitzung:** lesen – `UEBERGABE.md`, **diese ganze Datei** (einmal je Sitzung), die Überschriften der
@@ -468,11 +470,11 @@ Elternnummer.
   Bei hoher Last weicht die Sitzung von selbst auf das nächste Modell aus (Eintrag `model_fallback` in der Sitzungsdatei, z. B.
   ‚Switched to Opus 5 … due to high demand for Opus 5.5‘) – `messung.mjs` hängt dann ‚⚠ Modell …‘ an (2.2), Claude nennt es in der
   nächsten Ausgabe. Die Nutzungsgrenze (`rate_limit_info`) und das automatische Zusammenfassen
-  (`autocompact_state`: an/aus und `threshold`) liest Claude mit `get_session` und nennt beide im Lagebild; liegt die Schwelle unter der Grenze für
-  die Übergabe (0 Nr. 13), sagt Claude es mit Empfehlung.
+  (`autocompact_state`: an/aus und `threshold`) liest Claude mit `get_session` und nennt beide im Lagebild; das Zusammenfassen muss aus sein
+  (0 Nr. 13). Ist es an, sagt Claude es sofort mit Empfehlung und übergibt vor der Schwelle.
 - **Lagebild per Werkzeug:** `node werkzeug/lagebild.mjs <Chatnummer>` schreibt das Lagebild als `arbeit/Lagebild <Chatnummer>.md` – Versionen (App,
   AppDesign, Fassung, Zusammenarbeit, `CLAUDE.md`), offene Usertests vollständig, Backlog-Spitze, `main` und Pages-Lauf, Modell, Aufwand und Rückfall
-  aus der Sitzungsdatei, Autocompact aus der Umgebung – und setzt ‚⚠ …‘ vor jede Auffälligkeit. Claude ergänzt nur, was nur `get_session` weiß
+  aus der Sitzungsdatei, Sperre und Bremse aus Umgebung und `settings.json` – und setzt ‚⚠ …‘ vor jede Auffälligkeit. Claude ergänzt nur, was nur `get_session` weiß
   (Nutzungsgrenze, Schwelle), zeigt die Datei und nennt die Auffälligkeiten im Chat. Auf Abruf (‚Lagebild‘) jederzeit. Prüfung: `tests/lagebild.mjs`
   (Gegenprobe: fehlender Usertest bzw. Rückfall bleibt rot).
 - Prüfung: Selbstkontrolle (Modell, Aufwand und Nutzungsgrenze mit `get_session`).

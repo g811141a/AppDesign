@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 1.0.0** · Stand 25.12.2026 · freigegeben
+**Version 1.1.0** · Stand 25.12.2026 · freigegeben
 
 ## 0. Wozu dieser Plan
 
@@ -148,7 +148,7 @@ Ein Schritt ist erst fertig, wenn seine Teile aus dem Konzept heraus sind und do
 | 0.3 Reiselogbuch 3.83.0 veröffentlicht und getestet | Usertest P-158 ist ok | erledigt 25.12.2026 |
 | 0.4 Freigaben | Konzept 1.0.0, dieser Plan (8) | erledigt 25.12.2026: Konzept 1.0.0 und dieser Plan freigegeben, Ausnahme und Hinweise schon am 24.12.2026 |
 | 0.5 Satzliste und Werkzeug | jeder Satz ist erfasst, Gegenproben sind rot | erledigt 25.12.2026 |
-| 0.6 Sperre gegen das Zusammenfassen bauen und erproben (`werkzeug/context-guard.mjs`) | in einer Probe-Sitzung mit kleinem Fenster bleibt das Zusammenfassen aus, und ab der Arbeitsgrenze geht nur noch Sichern und Übergeben, auch bei Hilfsagenten; danach liegt dir der Wortlaut für Zusammenarbeitsmodell 0 Nr. 13 vor | offen, die Probe-Sitzung startet nur mit deinem Ja |
+| 0.6 Sperre gegen das Zusammenfassen und Bremse an der Arbeitsgrenze (`autoCompactEnabled: false`, `werkzeug/context-guard.mjs`) | in einer Probe-Sitzung mit kleinem Fenster bleibt das Zusammenfassen aus, und ab der Arbeitsgrenze geht nur noch Sichern und Übergeben, auch bei Hilfsagenten; der Wortlaut steht im Zusammenarbeitsmodell 0 Nr. 13 | erledigt 25.12.2026, Zusammenarbeitsmodell 3.34.0; offen nur Sitzungen mit mehreren Repos |
 
 ### Etappe 1: Ordnen
 
@@ -347,6 +347,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 1.1.0 | 25.12.2026 | Schritt 0.6 erledigt, mit dem fertigen Schalter statt eines eigenen Werkzeugs zum Sperren (Nutzer 25.12.2026, Sitzung AppDesign 0077, im Fenster und im Chat) |
 | 1.0.0 | 25.12.2026 | Freigegeben; das Repo der Packliste heißt `PackListe` (3.5) (Nutzer 25.12.2026, Sitzung AppDesign 0077, im Chat) |
 | 0.4.28 | 25.12.2026 | Schritt 3.5: Repo für die Packliste anlegen, nur mit Ja (Nutzer 25.12.2026, Sitzung AppDesign 0077, im Fenster) |
 | 0.4.27 | 25.12.2026 | Schritt 0.4 und Kapitel 8: Das Konzept ist als 1.0.0 freigegeben (Nutzer 25.12.2026, Sitzung AppDesign 0077, im Fenster) |

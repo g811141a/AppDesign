@@ -4447,5 +4447,12 @@
 {"id":"7661726fb3","doc":"README - Zusammenarbeit allgemein.md","part":"2.3 Bericht, Usertests und Rückmeldung","text":"Das gilt auch für Berichte, Muster und Bilder. Prüfung: Selbstkontrolle;"},
 {"id":"7f772832a6","doc":"README - Zusammenarbeit allgemein.md","part":"2.3 Bericht, Usertests und Rückmeldung","text":"Seitenzahlen, Sprungziele und zu kleine Diagramme architektur.mjs."},
 {"id":"16e0a8513e","doc":"README - Zusammenarbeit allgemein.md","part":"2.5 Übergabe, neue Sitzung, Lagebild","text":"Hilfsagenten zählen nicht mit, und ein Chat, den der Nutzer selbst öffnet, beginnt eine neue Kette;"},
-{"id":"7bb8e3eb86","doc":"README - Designrichtlinie allgemein.md","part":"Designmodell","text":"Designmodell"}
+{"id":"7bb8e3eb86","doc":"README - Designrichtlinie allgemein.md","part":"Designmodell","text":"Designmodell"},
+{"id":"c58832a2e9","doc":"README - Zusammenarbeit allgemein.md","part":"0. Nr. 13","text":"Sperre: Das automatische Zusammenfassen ist abgeschaltet (autoCompactEnabled: false)."},
+{"id":"09b8c10175","doc":"README - Zusammenarbeit allgemein.md","part":"0. Nr. 13","text":"Bremse: werkzeug/context-guard.mjs weist ab 90 % der Arbeitsgrenze darauf hin und lässt ab der Arbeitsgrenze nur noch Sichern und Übergeben zu."},
+{"id":"e7256f4551","doc":"README - Zusammenarbeit allgemein.md","part":"0. Nr. 13","text":"Beide gelten auch bei Hilfsagenten, und Claude umgeht sie nie."},
+{"id":"6b300ab414","doc":"README - Zusammenarbeit allgemein.md","part":"0. Nr. 13","text":"Prüfung: tests/context-guard.mjs (Bremse, mit Gegenproben);"},
+{"id":"4f83991de0","doc":"README - Zusammenarbeit allgemein.md","part":"0. Nr. 13","text":"Sperre mit get_session (autocompact_state);"},
+{"id":"c7fab828aa","doc":"README - Zusammenarbeit allgemein.md","part":"0. Nr. 13","text":"sonst Selbstkontrolle anhand von messung.mjs."},
+{"id":"478aa314ce","doc":"README - Zusammenarbeit allgemein.md","part":"2.5 Übergabe, neue Sitzung, Lagebild","text":"das Zusammenfassen muss aus sein (0 Nr. 13)."}
 ]

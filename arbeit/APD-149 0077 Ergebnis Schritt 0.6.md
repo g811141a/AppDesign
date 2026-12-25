@@ -1,6 +1,6 @@
 # Schritt 0.6: Ergebnis der Proben und Wortlaut
 
-**Stand 25.12.2026** · Sitzung AppDesign 0077 · gebaut auf `bau-0063-nacht`, Wortlaut **noch nicht freigegeben**
+**Stand 25.12.2026** · Sitzung AppDesign 0077 · gebaut auf `bau-0063-nacht`, Wortlaut **freigegeben** (Nutzer 25.12.2026, im Chat) und eingetragen, Zusammenarbeitsmodell 3.34.0
 
 ## Ergebnis
 
