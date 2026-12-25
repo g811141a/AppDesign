@@ -20,7 +20,7 @@
  { "file": "command.js", "chapter": "6.9", "step": "2.4", "sign": "function runCommand(" },
  { "file": "journal.js", "chapter": "16.2", "step": "2.4", "sign": "function createJournal(" },
  { "file": "appearance.js", "chapter": "8.4", "step": "3.1", "sign": "function createStyles(" },
- { "file": "head.html", "chapter": "8.4", "step": "3.1", "sign": "data-style=\"${kind}\"" },
+ { "file": "head.html", "chapter": "8.4", "step": "3.1", "sign": "document.documentElement.dataset[kind] = names" },
  { "file": "pairs.js", "chapter": "8.17", "step": "3.1", "sign": "function checkPairs(" },
  { "file": "texts.js", "chapter": "9.3", "step": "3.2", "sign": "function createTexts(" },
  { "file": "check-texts.js", "chapter": "9.5", "step": "3.2", "sign": "function checkTexts(" },

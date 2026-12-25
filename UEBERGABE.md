@@ -1,24 +1,23 @@
 # Übergabe an die nächste Sitzung
 
-**Stand 25.12.2026** · geschrieben in ‚AppDesign 0075‘, weil der nächste Schritt die Arbeitsgrenze überschreiten würde (Zusammenarbeitsmodell 0 Nr. 13). Gilt auf dem Zweig `bau-0063-nacht`, auf `main` steht eine ältere. Nächste Chatnummer: **0076**, danach 0077. Sitzungsgröße 0075: rund 440.000 Token, nie zusammengefasst.
+**Stand 25.12.2026** · geschrieben in ‚AppDesign 0075‘, Zwischenstand von 0076 in Abschnitt 1 und 2 nachgetragen. Gilt auf dem Zweig `bau-0063-nacht`, auf `main` steht eine ältere. Laufende Sitzung: 0076. Nächste Chatnummer: **0077**. Sitzungsgröße 0075: rund 440.000 Token, nie zusammengefasst.
 
 ## 1. Lagebild
 
 - **Veröffentlicht (`main`):** AppDesign 5.27.0, Reiselogbuch 3.83.0 (lädt AppDesign 5.26.0), ReiseLogBuch-Import 1.6.0. Kein Usertest offen, keine Version vorbereitet.
 - **Reiselogbuch ruht** bis Etappe 4. Ausnahme: Fehler, die Daten verlieren oder verfälschen.
-- **Arbeitszweig `bau-0063-nacht`:** Zusammenarbeitsmodell 3.33.0 (Wortlaut freigegeben 25.12.2026), Zentralkern-Architektur 0.26.0 und Umsetzungsplan 0.4.21, beide Entwurf und **nicht freigegeben**. Alle Prüfungen der Dokumente grün, PDF neu gebaut.
+- **Arbeitszweig `bau-0063-nacht`:** Zusammenarbeitsmodell 3.33.0 (Wortlaut freigegeben 25.12.2026), Zentralkern-Architektur 0.27.0 und Umsetzungsplan 0.4.22, beide Entwurf und **nicht freigegeben**. Alle Prüfungen der Dokumente grün, PDF neu gebaut.
 - **Privates Repo `Kompendien`:** fünf Fachbücher. Nie von selbst holen, nur bei Bedarf und einzeln (dessen `CLAUDE.md`).
 - 0075 ist beendet. 0076 ist die eine Hauptsitzung: Sie bereitet die Freigabe vor und veröffentlicht später auch.
 
-## 2. Nächster Schritt (freigegeben, sofort beginnen)
+## 2. Nächster Schritt
 
-**Drei Änderungen ins Konzept einarbeiten** (Nutzer 25.12.2026, im Fenster: ‚1, 2 und 3‘). Befund, Messwerte und Vorschläge: `arbeit/APD-149 0075 Gutachten Gemini.md`.
+**In 0076 erledigt: die drei Änderungen nach dem Gutachten von Gemini** (Nucleus/E-49), in Konzept 0.27.0 und Umsetzungsplan 0.4.22. Ergebnis für den Nutzer: `arbeit/APD-149 0076 Ergebnis Speicher Stil Vergleich.md`.
 
-1. **Speicher neu fassen (11.2):** Entwurf `arbeit/APD-149 0075 Speicher Entwurf.js`, erprobt in Chromium und WebKit mit den drei Dateien `arbeit/APD-149 0075 Speicher Probe ….mjs` (starten in einem Ordner mit `playwright@1.56.1`, Pfade dort anpassen). Nach `arbeit/umbau/code/store.js` übernehmen, Block in 11.2 gleich ziehen, Text zu Fenstern, Fotos und Notiz anpassen. In `arbeit/umbau/code/browser.mjs` feste Fälle ergänzen: zwei Fenster, Eintrag mit 6 Mio Zeichen, Foto und gleich danach etwas anderes, Abbruch; jeweils rot gegen den alten Code. Noch zu klären: endgültig Gelöschtes darf eine alte Notiz beim Nachholen nicht wiederbringen.
-2. **Stil ohne `document.write` (8.3, 8.4, 14.3):** alle angebotenen Stile in einer Datei, ein Merkmal an `<html>` wählt aus. Betrifft `head.html`, `appearance.js` und die Beispiele `form/`, `color/`. Noch nicht erprobt: in beiden Browsern prüfen, dass beim Start kein falscher Stil aufblitzt.
-3. **Vergleich ohne Reihenfolge (11.3):** `merge.js`, `same` unabhängig von der Reihenfolge der Schlüssel, Prüffall in `check.mjs`.
+- Code in `arbeit/umbau/code/`: `store.js`, `merge.js`, `appearance.js`, `head.html`, `form/`, `color/`. Prüfen: `node arbeit/umbau/code/browser.mjs <Ordner mit playwright>`, dazu `--gegenprobe` (je Teil ein eingebauter Fehler, der rot werden muss).
+- Endgültig Gelöschtes: `write({ id: { deleted: Zeitpunkt } })`, gemerkt im Bereich `deleted`. Eine ältere Notiz bringt es nicht wieder.
 
-Dann Konzept 0.27.0 mit Entscheidung Nucleus/E-49, Quellen und Erprobt (25), Plan nachziehen (2.3, 3.1), PDF, Prüfungen (Abschnitt 6).
+**Als Nächstes:** Das Ergebnis mit dem Nutzer besprechen, dann das Konzept weiter und danach den Umsetzungsplan (Abschnitt 5).
 
 ## 3. In 0075 erledigt
 
@@ -52,7 +51,7 @@ Vom Nutzer kommen später: Style Guide mit Farbkombinationen, Zweck und Einsatzo
 - **Quelle ist die `.md` im Repo.** Neue Version: Kopfzeile, Änderungsverlauf, APD-149 im Backlog, `arbeit/APD-149 0063 Konzept Entscheidungen.md`.
 - **PDF:** Ordner außerhalb der Repos mit `npm install marked@18 mermaid@13 pdf-lib@1.17.1 playwright@1.56.1`, dann `node werkzeug/architektur.mjs --module <Ordner>`. Die Dateien mit Version im Namen liegen danach in `<Ordner>/ausgabe/`, nur diese bekommt der Nutzer. Vorher jede geänderte Seite ansehen.
 - **Prüfen:** `node werkzeug/architektur.mjs --check`, `node werkzeug/bestand.mjs --check`; `node werkzeug/veroeffentlichen.mjs probe`, dann in `../.probe-reiselogbuch` `node tests/{doku,version,schnittstelle}-regeln.mjs`, danach `… probe --loeschen`.
-- **Nächste freie Nummern:** Nucleus/E-49, APD-205, RLB-143, P-159.
+- **Nächste freie Nummern:** Nucleus/E-50, APD-205, RLB-143, P-159.
 
 ## 7. Grenzen, die weiter gelten
 

@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.26.0** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.27.0** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Über dieses Dokument
 
@@ -832,20 +832,20 @@ flowchart TB
 
 Drei Formen und fünf Farbkombinationen ergeben 15 Varianten aus nur acht kleinen Dateien.
 
-**Ein Stil enthält nur Werte, nie Regeln.** Er setzt Variablen aus einer festen Liste. Die Beispiele zeigen einen Auszug. Deshalb passt jede Bean sofort in jeden Stil, auch eine, die später dazukommt. Bei vollständigen CSS-Dateien je Stil müsste jede Änderung in jeder Datei nachgezogen werden.
+**Ein Stil enthält nur Werte, nie Regeln.** Er setzt Variablen aus einer festen Liste und nennt vorne seinen Namen, damit er nur gilt, wenn er gewählt ist. Die Beispiele zeigen einen Auszug. Deshalb passt jede Bean sofort in jeden Stil, auch eine, die später dazukommt. Bei vollständigen CSS-Dateien je Stil müsste jede Änderung in jeder Datei nachgezogen werden.
 
 ```css form/soft.css
 /* Form ‚leicht gerundet‘ */
-:root:root { --r-control: 8px; --r-card: 10px; --r-menu: 8px; --r-field: 6px; --r-sheet: 12px; }
+:root[data-form="soft"] { --r-control: 8px; --r-card: 10px; --r-menu: 8px; --r-field: 6px; --r-sheet: 12px; }
 ```
 
 ```css color/slate.css
 /* Farben ‚Schiefer‘: hell, dunkel und ‚Kontrast erhöhen‘ gehören immer zusammen */
-:root:root { --bg: #eef1f4; --card: #ffffff; --ink: #14202b; --muted: #55636f; --accent: #0b6b78; --accent-fill: #0b6b78; --accent-ink: #ffffff; }
-:root:root.ad-appearance-dark { --bg: #000000; --card: #1d2429; --ink: #ffffff; --muted: #a9b6c0; --accent: #5cc4d3; }
+:root[data-color="slate"] { --bg: #eef1f4; --card: #ffffff; --ink: #14202b; --muted: #55636f; --accent: #0b6b78; --accent-fill: #0b6b78; --accent-ink: #ffffff; }
+:root[data-color="slate"].ad-appearance-dark { --bg: #000000; --card: #1d2429; --ink: #ffffff; --muted: #a9b6c0; --accent: #5cc4d3; }
 @media (prefers-contrast: more) {
-  :root:root { --muted: #36424c; --accent: #074b55; --accent-fill: #074b55; }
-  :root:root.ad-appearance-dark { --muted: #d3dce2; --accent: #8fe0ec; }
+  :root[data-color="slate"] { --muted: #36424c; --accent: #074b55; --accent-fill: #074b55; }
+  :root[data-color="slate"].ad-appearance-dark { --muted: #d3dce2; --accent: #8fe0ec; }
 }
 ```
 
@@ -865,33 +865,23 @@ Bietet sie mehr als einen an, erscheint in den Einstellungen die Auswahl mit ein
 
 ```mermaid
 flowchart LR
-  A(["Benutzer wählt<br/>‚Schiefer‘"]) --> B["appearance lädt<br/>color/slate.css"]
-  B --> C{{"Datei da?"}}
-  C -- ja --> D["alten Stil entfernen,<br/>Wahl merken"]
-  D --> E(["neues Aussehen,<br/>ohne Neustart"])
-  C -- nein --> F(["alles bleibt,<br/>wie es war"])
+  A(["Benutzer wählt<br/>‚Schiefer‘"]) --> B["appearance trägt am Dokument<br/>data-color=&quot;slate&quot; ein"]
+  B --> C(["neues Aussehen,<br/>sofort"])
+  B --> D["Wahl merken"]
 ```
 
-So arbeitet der Wechsel, auch bei fehlender Datei und schnellem Umschalten:
+**Alle angebotenen Stile stehen in einer Datei,** `lib/styles.css`, und sind von Anfang an geladen. Ein Merkmal an `<html>` wählt aus, welche Form und welche Farben gelten. Beim Wechsel wird nichts nachgeladen, deshalb kann auch keine Datei fehlen:
 
 ```js appearance.js
-// Teil der Bean appearance: tauscht Form und Farben im laufenden Betrieb. choices: { form: ['round', …], color: ['apple', …] }
-function createStyles({ app, choices, path, storage }) {
-  const links = {}, wanted = {}, value = {};
-  for (const l of document.querySelectorAll('link[data-style]')) { links[l.dataset.style] = l; value[l.dataset.style] = l.dataset.name; }
-  const select = (kind, name) => new Promise(done => {
+// Teil der Bean appearance: wechselt Form und Farben im laufenden Betrieb. choices: { form: ['round', …], color: ['apple', …] }
+// Alle angebotenen Stile sind schon geladen, ein Merkmal an <html> wählt aus. Deshalb kann beim Wechsel keine Datei fehlen
+function createStyles({ app, choices, storage, root = document.documentElement }) {
+  const select = (kind, name) => {
     if (!choices[kind]?.includes(name)) throw new Error(`appearance: ${kind} ‚${name}‘ wird nicht angeboten`);
-    wanted[kind] = name;
-    const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `${path}${kind}/${name}.css` });
-    link.onload = () => {
-      if (wanted[kind] !== name) { link.remove(); return done(false); }   // inzwischen etwas anderes gewählt
-      links[kind]?.remove(); links[kind] = link; value[kind] = name;      // erst jetzt fällt der alte Stil weg
-      storage.setItem(`${app}.style.${kind}`, name); done(true);
-    };
-    link.onerror = () => { link.remove(); done(false); };                 // Datei fehlt: alles bleibt, wie es war
-    document.head.append(link);
-  });
-  return { select, get value() { return { ...value }; } };
+    root.dataset[kind] = name;
+    storage.setItem(`${app}.style.${kind}`, name);
+  };
+  return { select, get value() { return Object.fromEntries(Object.keys(choices).map(kind => [kind, root.dataset[kind]])); } };
 }
 ```
 
@@ -899,19 +889,20 @@ function createStyles({ app, choices, path, storage }) {
 
 ```html head.html
 <link rel="stylesheet" href="lib/base.css">
+<link rel="stylesheet" href="lib/styles.css">
 <script>
-  // gewählten Stil laden, bevor etwas zu sehen ist; document.write hält das Zeichnen an, bis die kleinen Dateien da sind
+  // gewählten Stil eintragen, bevor etwas zu sehen ist
   for (const [kind, names] of [['form', ['round', 'soft']], ['color', ['apple', 'slate']]]) {
-    const saved = localStorage.getItem(`packliste.style.${kind}`), name = names.includes(saved) ? saved : names[0];
-    document.write(`<link rel="stylesheet" data-style="${kind}" data-name="${name}" href="lib/styles/${kind}/${name}.css">`);
+    const saved = localStorage.getItem(`packliste.style.${kind}`);
+    document.documentElement.dataset[kind] = names.includes(saved) ? saved : names[0];
   }
 </script>
 ```
 
-**Warum so:** Wird der Stil erst nachträglich angehängt, blitzt beim Start kurz der alte auf.
+**Warum so:** Das Merkmal steht fest, bevor der Browser das erste Bild zeichnet. Käme es erst später, würde beim Start kurz der falsche Stil aufblitzen. Wird ein gemerkter Stil nicht mehr angeboten, gilt die Vorgabe.
 
 **Festlegungen:**
-- **Offline:** Alle angebotenen Stile liegen im Paket der App (14.3) und im Offline-Speicher.
+- **Offline:** `lib/styles.css` liegt im Paket der App (14.3) und im Offline-Speicher.
 - **Das Gerät geht vor:** Dunkel, Textgröße und ‚Kontrast erhöhen‘ wirken in jedem Stil.
 - **Bedienung bleibt gleich:** Ein Stil ändert weder Größen noch Anordnung, Wörter oder Gesten.
 - **Je Gerät:** Die Wahl gilt nur für dieses Gerät.
@@ -923,7 +914,7 @@ Ein neuer Stil darf den Testaufwand nicht vervielfachen. Weil er nur Werte enth�
 
 | Prüfung | Wie | Dauer |
 |---|---|---|
-| Nur erlaubte Werte, alle Farbpaare vollständig (8.17), keine Größen | ohne Browser | unter 1 Sekunde |
+| Nur erlaubte Werte, alle Farbpaare vollständig (8.17), keine Größen, Name im Stil wie Dateiname | ohne Browser | unter 1 Sekunde |
 | Kontrast: Text mindestens 4,5 : 1, große Schrift, Schaltflächen und Icons 3 : 1, mit ‚Kontrast erhöhen‘ alles 4,5 : 1 | ohne Browser, hell und dunkel | unter 1 Sekunde |
 | Hauptaktion, Zerstörendes und Eingeschaltet deutlich verschieden (8.13) | ohne Browser, hell und dunkel | unter 1 Sekunde |
 | Größen gleich wie in der Vorgabe, kein Text abgeschnitten | Bean-Katalog, alle Beans, mit größter Schrift | Minuten |
@@ -1462,31 +1453,43 @@ Jeder Eintrag merkt sich je Feld, wann es zuletzt geändert wurde. Das ist die G
 Daten liegen in der Datenbank des Browsers (IndexedDB). Sie fasst deutlich mehr als `localStorage`, auch Fotos, und schreibt mehrere Einträge entweder alle oder keinen.
 
 ```js store.js
-// Speicher für viele Daten: schreibt mehrere Einträge ganz oder gar nicht. db: IndexedDB mit dem Bereich ‚entries‘
-// Die letzte Änderung steht vorher in localStorage. Wird die App mittendrin beendet, holt recover() sie nach
-function createStore({ db, area, app }) {
-  const pending = `${app}.pending`;
-  const commit = changes => new Promise((done, failed) => {
-    const t = db.transaction('entries', 'readwrite'), entries = t.objectStore('entries');
-    for (const [id, entry] of Object.entries(changes)) entry === null ? entries.delete(id) : entries.put(entry, id);
-    t.oncomplete = done; t.onabort = () => failed(t.error);
+// Speicher für viele Daten: schreibt mehrere Einträge ganz oder gar nicht. db: IndexedDB mit den Bereichen ‚entries‘, ‚deleted‘ und ‚files‘
+// Lesen, Zusammenführen und Schreiben sind ein einziger Vorgang der Datenbank, deshalb überschreiben sich zwei Fenster nie
+// Ein Eintrag ist { values, at } wie in merge.js, endgültig gelöscht wird mit { deleted: Zeitpunkt }
+function createStore({ db, area, app, merge }) {
+  const prefix = `${app}.pending.`, last = entry => Math.max(0, ...Object.values(entry.at));
+  const change = (parts, work) => new Promise((done, failed) => {
+    const t = db.transaction(parts, 'readwrite'); work(...parts.map(p => t.objectStore(p)));
+    t.oncomplete = () => done(); t.onabort = () => failed(t.error);
   });
-  const write = async changes => {
-    const all = { ...JSON.parse(area.getItem(pending) ?? '{}'), ...changes };
-    area.setItem(pending, JSON.stringify(all));
-    await commit(all);
-    if (area.getItem(pending) === JSON.stringify(all)) area.removeItem(pending);   // inzwischen kam nichts dazu
-  };
-  const read = id => new Promise(done => { const r = db.transaction('entries').objectStore('entries').get(id); r.onsuccess = () => done(r.result ?? null); });
-  return { write, read, recover: () => write({}) };
+  const commit = changes => change(['entries', 'deleted'], (entries, deleted) => {
+    for (const [id, mine] of Object.entries(changes)) {
+      const gone = deleted.get(id), old = entries.get(id);
+      old.onsuccess = () => {                                                      // gone ist dann auch schon gelesen
+        const end = Math.max(gone.result ?? 0, mine.deleted ?? 0);
+        const { values, at } = mine.deleted ? old.result ?? { at: {} } : old.result ? merge(mine, old.result) : mine;
+        if (end) deleted.put(end, id);
+        if (end && last({ at }) <= end) entries.delete(id); else entries.put({ values, at }, id);   // gelöscht bleibt gelöscht, außer es wurde danach geändert
+      };
+    }
+  });
+  // Notiz für den Fall, dass die App mittendrin beendet wird. Passt sie nicht in localStorage, wird trotzdem gespeichert
+  const note = (key, changes) => { try { area.setItem(key, JSON.stringify(changes)); } catch { area.removeItem(key); } };
+  const write = async changes => { const key = prefix + crypto.randomUUID(); note(key, changes); await commit(changes); area.removeItem(key); };
+  const recover = async () => { for (const key of Object.keys(area).filter(k => k.startsWith(prefix))) { await commit(JSON.parse(area.getItem(key))); area.removeItem(key); } };
+  const writeFile = (id, file) => change(['files'], files => file === null ? files.delete(id) : files.put(file, id));   // Fotos: nie über die Notiz
+  const get = (part, id) => new Promise((done, failed) => { const r = db.transaction(part).objectStore(part).get(id); r.onsuccess = () => done(r.result ?? null); r.onerror = () => failed(r.error); });
+  return { write, recover, writeFile, read: id => get('entries', id), readFile: id => get('files', id) };
 }
 ```
 
-- **Beim Verlassen der App geht nichts verloren:** Die letzte Änderung steht zuerst in `localStorage`, das sofort schreibt. Wird die App beendet, bevor die Datenbank fertig ist, holt der nächste Start sie nach.
-- **Zwei offene Fenster** derselben App überschreiben einander nie: Vor dem Schreiben liest die App den gespeicherten Eintrag und führt ihn mit ihrem Stand zusammen (11.3).
+- **Beim Verlassen der App geht nichts verloren:** Jede Änderung schreibt zuerst eine eigene Notiz in `localStorage`, das sofort schreibt. Wird die App beendet, bevor die Datenbank fertig ist, holt der nächste Start sie nach.
+- **Zwei offene Fenster** derselben App überschreiben einander nie: Lesen, Zusammenführen (11.3) und Schreiben sind ein einziger Vorgang der Datenbank, das zweite Fenster wartet so lange.
+- **Große Einträge:** Passt die Notiz nicht in `localStorage`, wird trotzdem gespeichert. **Grenze:** Nur wenn die App genau in diesem Augenblick beendet wird, fehlt diese eine Änderung.
+- **Endgültig Gelöschtes kommt nicht wieder:** Die Datenbank merkt sich Kennung und Zeitpunkt. Eine ältere Notiz kann den Eintrag deshalb nicht zurückholen. Wurde er danach geändert, gilt die Änderung.
 - **Unlesbare Daten** werden nie überschrieben, sondern als Kopie beiseitegelegt.
 - **Große Bestände:** Die Liste lädt nur, was zu sehen ist. Suchen läuft über einen kleinen Auszug je Eintrag.
-- **Fotos** werden beim Hinzufügen verkleinert und getrennt vom Eintrag gespeichert. Ein Backup kann sie weglassen.
+- **Fotos** werden beim Hinzufügen verkleinert und getrennt vom Eintrag gespeichert, direkt in der Datenbank und ohne Notiz, denn `localStorage` nimmt nur Text. Zuerst kommt das Foto, dann der Eintrag, der es nennt. Ein Backup kann sie weglassen.
 - **Wird der Platz knapp,** meldet die App es, bevor etwas scheitert.
 
 ### 11.3 Zuerst auf dem Gerät, dann abgleichen
@@ -1516,7 +1519,8 @@ Wechselt eine private App später auf einen Server, wird nur dieser Anschluss ge
 // Zwei Stände eines Eintrags Feld für Feld zusammenführen. Jeder Stand: { values, at } mit dem Zeitpunkt je Feld
 // Mit base (letzter gemeinsamer Stand, kennt nur der Server) fällt ein Konflikt auf, ohne base gilt die neuere Änderung
 function merge(mine, theirs, base) {
-  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), values = {}, at = {}, conflicts = [];
+  const sorted = (_, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]])) : v;
+  const same = (a, b) => JSON.stringify(a, sorted) === JSON.stringify(b, sorted), values = {}, at = {}, conflicts = [];   // Reihenfolge der Schlüssel zählt nicht
   for (const field of new Set([...Object.keys(mine.values), ...Object.keys(theirs.values)])) {
     const time = side => side.at[field] ?? 0, changed = side => !base || !same(side.values[field], base.values[field]);
     let from = time(theirs) > time(mine) || !(field in mine.values) ? theirs : mine;
@@ -1530,6 +1534,7 @@ function merge(mine, theirs, base) {
 
 - **Verschiedene Felder:** Beide Änderungen gelten.
 - **Dasselbe Feld:** Bei der Backup-Datei gilt die neuere Änderung, der Bericht nennt sie. Beim Server steht das Feld in `conflicts`, und der Benutzer entscheidet.
+- **Gleich ist gleich:** Dieselben Werte in anderer Reihenfolge der Schlüssel sind kein Konflikt. In einer Liste zählt die Reihenfolge.
 - **Leere Felder** überschreiben nichts, außer der Benutzer hat das Feld geleert.
 - **Gelöscht** bleibt gelöscht, solange der Eintrag danach nicht geändert wurde.
 - **Gesperrte Einträge** werden durch einen Abgleich nie gelöscht.
@@ -1854,13 +1859,13 @@ flowchart TB
   F["Feste Fassung X.Y.Z<br/>mit allen Beans"] --> W
   W -- nein --> X["Abbruch mit Meldung"]
   W -- ja --> N["Genannte Beans und alles,<br/>was sie brauchen"]
-  N --> P["Paket der App: lib/appdesign.js,<br/>lib/base.css, lib/styles/<br/>und lib/texts/"]
+  N --> P["Paket der App: lib/appdesign.js,<br/>lib/base.css, lib/styles.css<br/>und lib/texts/"]
   P --> A["App lädt nur ihr Paket"]
 ```
 
 ### 14.3 Eine App lädt nur, was sie braucht
 
-Jede App bekommt ihr eigenes **Paket**. Darin stehen Grundlage, Ablauf, die genannten Beans, alles, was diese brauchen, und die angebotenen Stile und Sprachen.
+Jede App bekommt ihr eigenes **Paket**. Darin stehen Grundlage, Ablauf, die genannten Beans, alles, was diese brauchen, und die angebotenen Stile und Sprachen. Die Stile setzt das Werkzeug zu einer Datei zusammen (8.4).
 
 ```js needed.js
 // Welche Beans gehören ins Paket einer App? Die genannten und alles, was sie brauchen – sonst nichts
@@ -2573,6 +2578,7 @@ Alle am 24. und 25.12.2026 in der Sitzung AppDesign 0063, wenn nicht anders ange
 | **Nucleus/E-46** | Jeder Satz der Regeln und Anleitungen findet sich wieder, mit Nachweis, Sperre und Gegenprüfung (21.7, Zusammenarbeitsmodell 0 Nr. 36). Jeder Chat bekommt mit einem Befehl alles zu seiner Aufgabe (21.8) | nichts Erarbeitetes geht verloren, und jeder Chat arbeitet richtig |
 | **Nucleus/E-47** | Der Agent hat eine feste Liste von Werkzeugen mit Grenzen (19.5) und besteht vor jeder Auslieferung den Übungsordner (19.6; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) | Sicherheit hängt nicht davon ab, wie sich die KI verhält |
 | **Nucleus/E-48** | Ein Werkzeug prüft bei jeder Änderung, ob jede Schicht nur benutzt, was sie darf (15.10; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) | der Aufbau bleibt so, wie er gedacht ist, auch nach vielen Änderungen |
+| **Nucleus/E-49** | Der Speicher liest, führt zusammen und schreibt in einem Vorgang, jede Änderung hat ihre eigene Notiz (11.2); alle angebotenen Stile in einer Datei, ein Merkmal wählt aus (8.4); beim Vergleich zählt die Reihenfolge der Schlüssel nicht (11.3) (Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) | Fund aus dem Gutachten von Gemini: Der bisherige Entwurf konnte bei zwei Fenstern, großen Einträgen und Fotos Daten verlieren |
 | **Nucleus/E-25** | Ist am Gerät keine der angebotenen Sprachen eingestellt, gilt Deutsch | Vorgabe des Nutzers |
 
 ### 22.2 Mit der Freigabe von 1.0.0 beschlossen
@@ -2665,8 +2671,10 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 | Notansicht (25.12.2026) | ohne sie zeigt das Reiselogbuch bei einem Startfehler eine leere Seite; das Muster zeigt sie in beiden Browsern und sichert die Daten. Code: `arbeit/umbau/code/rescue.js` |
 | Beispiel Packliste | läuft in beiden Sprachen, jeder Schlüssel hat einen Text |
 | Texte und Wörter | ein fehlender Text, ein falscher Platzhalter und ein gemeinsames Wort ohne Rolle werden rot |
-| Stile am Reiselogbuch | Wechsel in höchstens 0,1 Sekunden, Schaltflächen bleiben gleich hoch, beim Start blitzt kein falscher Stil auf |
-| Speicher | `localStorage` fasst 5,24 Millionen Zeichen für alle Apps einer Adresse zusammen; die Datenbank nahm einen einzelnen Eintrag mit 8 Millionen; nach einem Abbruch holt der nächste Start die Änderung nach |
+| Stile am Reiselogbuch | Schaltflächen bleiben in jedem Stil gleich hoch |
+| Stil beim Start und beim Wechsel (25.12.2026) | jedes gezeichnete Bild zeigt von Anfang an den gewählten Stil, auch bei langsam geladener Datei; ein nicht mehr angebotener Stil fällt auf die Vorgabe zurück |
+| Speicher | `localStorage` fasst 5,24 Millionen Zeichen für alle Apps einer Adresse zusammen; die Datenbank nahm einen einzelnen Eintrag mit 8 Millionen |
+| Speicher, neu gefasst (25.12.2026) | zwei Fenster gleichzeitig 20 von 20 Runden richtig, Eintrag mit 6 Millionen Zeichen, Foto, Abbruch und altes Löschen in Ordnung; ohne die Notiz wären in WebKit nur 3 von 25 abgebrochenen Änderungen erhalten geblieben |
 | Fehlerprotokoll | Fehler in Ereignissen und Promises werden festgehalten, ein Name in der Meldung steht nicht darin |
 | Zusammenführen, Vorgänge | mit und ohne gemeinsamen Stand, Konflikt, Wiederholung und Abbruch richtig |
 | Tag und Zeitpunkt (25.12.2026) | in vier Zeitzonen richtig, auch über Zeitumstellung und Schaltjahr; geht eine Uhr eine Stunde nach, gewinnt trotzdem die spätere Änderung |
@@ -2675,6 +2683,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.27.0 | 25.12.2026 | Speicher neu gefasst (11.2), alle Stile in einer Datei ohne Nachladen (8.3, 8.4, 14.2, 14.3), Vergleich ohne Reihenfolge der Schlüssel (11.3), nach dem Gutachten von Gemini (Nucleus/E-49; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) |
 | 0.26.0 | 25.12.2026 | Schichten werden automatisch geprüft (4.1, 15.1, 15.10), nach der Bewertung durch Grok (Nucleus/E-48; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) |
 | 0.25.0 | 25.12.2026 | Desktop-Agent: feste Werkzeugliste (19.5) und Übungsordner (19.6), nach einem Hinweis zu Harness Engineering (Nucleus/E-47; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) |
 | 0.24.0 | 25.12.2026 | Das Zusammenarbeitsmodell wird 1:1 übernommen statt nach dem Umbau gekürzt (21.5, Nucleus/E-44; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) |

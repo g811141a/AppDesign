@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 0.4.21** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.4.22** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Wozu dieser Plan
 
@@ -196,7 +196,7 @@ Alle anderen Dokumente behalten ihren Namen. `README - Designrichtlinie Reiselog
 |---|---|---|
 | 2.1 Probe `decimal` | die erste Bean ganz nach dem Zielbild, mit Griff und Texten; dazu die gemeinsame Prüfung aller Eingabefelder (7.9); Versuch als Web Component; Versuch mit Typprüfung beim Bauen | Ablauf aus Kapitel 3 hat sich bewährt, Entscheidungen zu Web Components und Typprüfung liegen vor, mit gemessenem Aufwand und Nutzen |
 | 2.2 Ring auflösen | neun Beans, vier Ursachen (Kapitel 5) | kein Ring mehr, Gesten verhalten sich wie vorher |
-| 2.3 Anschlüsse | Gerätezugriffe nach `ports/`, Speicher in der Datenbank des Browsers, Abgleich mit den 24 Fällen, dazu Zeitzonen und falsch gehende Uhren (Zentralkern-Architektur 11.7), feste Fehlernamen (10), Dateien zuerst ganz prüfen (11.5) | keine Bean spricht direkt mit dem Gerät, belegt durch die Prüfung der Schichten |
+| 2.3 Anschlüsse | Gerätezugriffe nach `ports/`, Speicher in der Datenbank des Browsers (11.2, mit den festen Fällen aus `browser.mjs`: zwei Fenster, großer Eintrag, Foto, Abbruch, Gelöschtes), Abgleich mit den 24 Fällen, dazu Zeitzonen und falsch gehende Uhren (Zentralkern-Architektur 11.7), feste Fehlernamen (10), Dateien zuerst ganz prüfen (11.5) | keine Bean spricht direkt mit dem Gerät, belegt durch die Prüfung der Schichten |
 | 2.4 Ablauf | Container, Beschreibung, Einstellungen, Navigation, Vorgänge, fester Weg jedes Befehls (6.9), eine Uhr für Zeitgesteuertes (6.1), Fehlerprotokoll mit technischer Auskunft (16.2), Notansicht (16.7) | die Vorlage läuft ohne eigene Verdrahtung; mit eingebautem Startfehler erscheint die Notansicht, und ihr Backup lässt sich laden |
 | 2.5 Übrige Beans | Teile ohne Bean (Kapitel 6) und die restlichen Beans umbauen, dabei alle Meldungen nach den vier Regeln (APD-204) und die gemeinsamen Regeln aus Zentralkern-Architektur 8.12 bis 8.16; alle Eingabefelder bekommen dieselben Namen (7.9), z. B. wird `text` bei `textview` zu `value` | jede Bean lädt allein mit dem, was ihr Steckbrief nennt; kein Verstoß gegen die Schichten ist übrig |
 | 2.6 **Usertest im Bean-Katalog** | Wischen, langes Drücken, Ziehen, Tastatur, Drehen auf iPhone und iPad, falls vorhanden auch mit angeschlossener Tastatur | du meldest ok |
@@ -207,7 +207,7 @@ Ab Schritt 2.5 können mehrere gleichzeitig arbeiten, Hilfsagenten oder weitere 
 
 | Schritt | Was geschieht | Fertig, wenn |
 |---|---|---|
-| 3.1 Stile | zwei Formen, zwei Farbkombinationen mit vollständigen Farbpaaren, Abstände nur noch in zehn Stufen, neue Bean `badge` für Marken, Zahlen gleich breit (8.17) | die Vorgabe sieht aus wie vorher, jeder Stil besteht seine Prüfung. 244 von 282 Abständen passen schon, die übrigen 38 siehst du vorher im Bean-Katalog |
+| 3.1 Stile | zwei Formen, zwei Farbkombinationen mit vollständigen Farbpaaren, alle in einer Datei mit Auswahl am Dokument (8.4), Abstände nur noch in zehn Stufen, neue Bean `badge` für Marken, Zahlen gleich breit (8.17) | die Vorgabe sieht aus wie vorher, jeder Stil besteht seine Prüfung, beim Start blitzt kein falscher Stil auf. 244 von 282 Abständen passen schon, die übrigen 38 siehst du vorher im Bean-Katalog |
 | 3.2 Sprachen | alle Texte der Beans auf Deutsch und Englisch, gemeinsame Aktionen mit festem Wort | kein Text im Code, nichts abgeschnitten, Gleiches heißt überall gleich |
 | 3.3 Werkzeuge | App anlegen, Paket und Testversion bauen, Fassung heben, Prüfauswahl | eine leere App entsteht mit einem Befehl und ist grün |
 | 3.4 Mehrere Apps nebeneinander | eigene Namen, eigene Datenbank, eigene Offline-Dateien (APD-202) | zwei Apps stören einander in der Prüfung nicht |
@@ -347,6 +347,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.4.22 | 25.12.2026 | Speicher mit festen Fällen in 2.3, Stile in einer Datei in 3.1 (Nucleus/E-49; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) |
 | 0.4.21 | 25.12.2026 | Prüfung der Schichten in 1.3, 2.3 und 2.5 (Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) |
 | 0.4.20 | 25.12.2026 | Das Zusammenarbeitsmodell bleibt 1:1, die kürzere Fassung entfällt (4.5, Kapitel 7; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster); das Designmodell trägt seinen neuen Titel |
 | 0.4.19 | 25.12.2026 | Schritt 1.6 benennt auch die Dokumente um, mit Tabelle; Designmodell statt Designrichtlinie (Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) |
