@@ -1,6 +1,6 @@
 # Funde aus den fünf Kompendien (Sitzung AppDesign 0063)
 
-**Stand 25.12.2026** · Vorschläge zur Diskussion, nichts davon ist freigegeben oder eingebaut. Verglichen mit Zentralkern-Architektur 0.17.1, Umsetzungsplan 0.4.12, Designrichtlinie und `v5/design.css`.
+**Stand 25.12.2026** · Vorschläge zur Diskussion, freigegeben ist nur, was unten bei ‚Freigegeben‘ steht. Verglichen mit Zentralkern-Architektur 0.17.1, Umsetzungsplan 0.4.12, Designrichtlinie und `v5/design.css`.
 
 ## Gelesen
 
@@ -39,3 +39,77 @@ Seitenzahlen wie gedruckt: K = Kursnotizen (jhu784) · B = Spring Boot Reference
 - **Mehrfachauswahl** (V 60–64): erst, wenn eine App sie braucht (Grundsatz 9).
 - **Eigenes Austauschformat für Backups** (K 906–909): lohnt sich nur mit Server, dort gibt es die beschriebene Schnittstelle (18.3).
 - **Schon im Konzept:** Fehler in Klartext beim Start, Ringe finden, Herkunft einer Einstellung, Umstieg Schritt für Schritt, Rückweg, Prüf-Griff, wiederholbare Schritte, nichts doppelt senden, Offline-Vorgaben.
+
+## Freigegeben
+
+Alles Freigegebene kommt gesammelt in die nächste Fassung des Konzepts, sobald alle Vorschläge besprochen sind.
+
+### F-1 Lebensdauer einer Bean (Nutzer 25.12.2026, Entscheidung Nucleus/E-36)
+
+Wortlaut für 6.5, 7.3 (Pflichtfeld `scope`), 7.4 und 12.3:
+
+- **`scope` im Steckbrief** sagt, wie oft es eine Bean gibt: `app` = einmal je App, z. B. `presentation` und der Speicher; `use` = je Verwendung neu, z. B. `decimal`. Fehlt die Angabe, ist das ein Fehler beim Bauen.
+- **Was sich zwischen zwei Stellen unterscheiden kann,** etwa der Wert eines Felds, gehört in eine Bean mit `use`.
+- **Ein Fenster oder eine Ansicht** legt seine Beans über `open()` an. `close()` beendet sie alle, die zuletzt angelegte zuerst.
+- **Braucht eine Bean eine andere,** bekommt sie eine mit `app` fertig und eine mit `use` als Funktion zum Anlegen.
+- **Legt eine Bean mit `app` kurzlebige Beans an,** beendet sie diese selbst.
+
+Der Code ist geprüft: zwei Felder mit eigenem Wert, Einstellungen je Verwendung, Erweitern mit `extends`, Reihenfolge beim Beenden, doppeltes Schließen, Ring, fehlende Angabe.
+
+```js
+// Der Container verbindet Beans und Anschlüsse. Er kennt nur Steckbriefe, nicht den Inhalt.
+// Mehrere Beans dürfen gleich heißen: Es gilt die nächste, erst Entwurf, dann App, dann AppDesign.
+const SOURCES = ['appdesign', 'app', 'draft'], SCOPES = ['app', 'use'];
+function createContainer() {
+  const parts = new Map(), ready = new Map(), appBeans = [];
+  let settings = {};
+  const define = (id, part, source = 'appdesign') => {
+    const same = parts.get(id) || {};
+    if (same[source]) throw new Error(`‚${id}‘ gibt es in ‚${source}‘ schon`);
+    if (!part.extends && !SCOPES.includes(part.scope)) throw new Error(`‚${id}‘: scope fehlt, ‚app‘ oder ‚use‘`);
+    parts.set(id, { ...same, [source]: { requires: [], defaults: {}, extends: false, ...part } });
+  };
+  // Alle Beans mit diesem Namen, die nächste zuerst; ohne extends endet die Reihe bei ihr
+  const chain = id => {
+    const all = SOURCES.filter(s => parts.get(id)?.[s]).reverse().map(s => parts.get(id)[s]);
+    const end = all.findIndex(p => !p.extends);
+    return all.slice(0, end + 1);
+  };
+  const once = id => chain(id).at(-1).scope === 'app';
+  // Reihenfolge nach Abhängigkeiten; meldet fehlende Beans und Ringe mit ihrem Weg
+  const order = () => {
+    const done = [], path = [];
+    const visit = id => {
+      if (done.includes(id)) return;
+      if (path.includes(id)) throw new Error(`Ring: ${[...path.slice(path.indexOf(id)), id].join(' → ')}`);
+      if (!parts.has(id)) throw new Error(`‚${path.at(-1)}‘ braucht ‚${id}‘, das gibt es nicht`);
+      path.push(id); chain(id).flatMap(p => p.requires).forEach(visit); path.pop(); done.push(id);
+    };
+    [...parts.keys()].forEach(visit);
+    return done;
+  };
+  // Legt eine Bean an. Was es einmal gibt, bekommt sie fertig, alles andere als Funktion zum Anlegen
+  const build = (id, options, group) => {
+    const make = ([part, ...rest]) => {
+      const use = Object.fromEntries(part.requires.map(r => [r, once(r) ? ready.get(r) : o => build(r, o, group)]));
+      if (part.extends) use.original = make(rest);                                 // die Bean, auf der sie aufbaut
+      return part.create(use, { ...part.defaults, ...settings[id], ...options });
+    };
+    const bean = make(chain(id));
+    group?.push(bean);
+    return bean;
+  };
+  const end = group => { while (group.length) group.pop().disconnect?.(); };       // zuletzt angelegt, zuerst beendet
+  const start = (values = {}) => {
+    settings = values;
+    for (const id of order().filter(once)) { const bean = build(id); appBeans.push(bean); ready.set(id, bean); }
+  };
+  // Eine Ansicht oder ein Fenster: legt seine Beans an und beendet beim Schließen alle zusammen
+  const open = () => {
+    const group = [];
+    const create = (id, options) => { if (once(id)) throw new Error(`‚${id}‘ gibt es nur einmal`); return build(id, options, group); };
+    return { create, close: () => end(group) };
+  };
+  return { define, order, start, open, get: id => ready.get(id), stop: () => end(appBeans) };
+}
+```
