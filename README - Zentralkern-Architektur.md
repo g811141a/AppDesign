@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.21.0** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.22.0** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Über dieses Dokument
 
@@ -25,7 +25,7 @@ Die Zentralkern-Architektur beschreibt, wie AppDesign als Framework aufgebaut is
 | Steckbrief und Katalogseite einer Bean | Was kann sie, wie verhält sie sich, welche Regeln erfüllt sie? |
 | Designrichtlinie | Welche Gestaltungsregeln gelten für alle Beans und Stile? |
 | Quellenverzeichnis im Bean-Katalog | Worauf beruht das: Apple-Vorbilder, Fachquellen, Vergleichsbilder (13.4) |
-| Zusammenarbeit | Wie arbeiten Nutzer und Claude zusammen? |
+| Zusammenarbeitsmodell | Wie arbeiten Nutzer und Claude zusammen? |
 | Umsetzungsplan | Was ist gebaut, was kommt als Nächstes? Nur bis der Umbau fertig ist |
 
 **Was du lesen solltest:**
@@ -1730,6 +1730,7 @@ flowchart TB
 | Alt und neu nebeneinander | Entwurf und vorhandene Bean gleichen Namens zum Vergleichen |
 | Schnittstelle, Zusicherungen, Verlauf | je Bean, aus dem Steckbrief |
 | Regeln | alle Regeln mit Nummer, Bean und Prüfung auf einer Seite (21.6) |
+| Dokumente | alle Dokumente auf GitHub mit Zweck, Version und Link auf einer Seite; private öffnen sich nur mit Anmeldung (21.3) |
 | Vorbilder und Quellen | je Bean und als eigene Seite über alle (13.4) |
 | Abhängigkeiten | was sie braucht, wer sie braucht, welche Apps sie laden |
 | Letztes Prüfergebnis | grün oder rot, wann, in welchem Browser |
@@ -2369,7 +2370,7 @@ flowchart TD
 
 **PDF erzeugen:** `node werkzeug/architektur.mjs --module <Ordner>` baut die PDF im Bean-Katalog neu und trägt die Version in den Link ein. Wird ein Text geändert und das PDF nicht, wird die Prüfung rot. So zeigt der Katalog immer die letzte Version.
 
-**Dateiname mit Version:** Jede Datei, die der Nutzer bekommt, trägt ihre Version im Namen, z. B. ‚Zentralkern-Architektur 1.0.0.pdf‘. Das Werkzeug legt sie beim Bauen selbst so ab. Im Bean-Katalog bleibt der Name ohne Version, damit der Link immer gilt.
+**Dateien für den Nutzer:** Wie sie heißen und wie Claude sie vorher durchsieht, steht im Zusammenarbeitsmodell (2.3). Die Kopie mit Version im Namen legt das Werkzeug beim Bauen selbst ab. Seitenzahlen, Sprungziele und zu kleine Diagramme prüft es dabei auch. Im Bean-Katalog bleibt der Name ohne Version, damit der Link immer gilt.
 
 **Code in diesem Dokument** gibt es in zwei Arten:
 
@@ -2382,16 +2383,6 @@ flowchart TD
 - **Ist ein Teil gebaut,** erkennt das Werkzeug seinen Code im neuen AppDesign. Die Prüfung bleibt rot, bis der Block hier durch einen Satz mit der echten Datei ersetzt ist.
 - **Zu früh geht es auch nicht:** Fehlt ein Block, bevor sein Teil gebaut ist, wird die Prüfung ebenfalls rot.
 - **Der Stand:** `node werkzeug/concept-code.mjs` zeigt für jeden Teil, ob er gebaut ist und in welchem Schritt er drankommt.
-
-**Vor dem Weitergeben liest Claude jede PDF als Leser, nicht als Verfasser.** Seitenzahlen, Sprungziele und zu kleine Diagramme prüft das Werkzeug beim Bauen selbst. Den Rest zeigt nur ein Blick auf jede Seite:
-
-1. Finde ich mich zurecht? Inhaltsverzeichnis mit Seitenzahlen, Rücksprung, antippbare Verweise.
-2. Steht zusammen, was zusammengehört? Überschrift und Bild, Tabelle und Einleitung.
-3. Ist alles lesbar? Schrift in Diagrammen, schmale Spalten, abgeschnittene Zeilen.
-4. Verstehe ich den Text, ohne die Vorgeschichte zu kennen?
-5. Was würde ich als Nächstes tun wollen, und geht das?
-
-Die Punkte gelten ebenso für Berichte, Muster und Bilder, die der Nutzer bekommt.
 
 ### 21.3 Wo welches Wissen steht
 
@@ -2419,23 +2410,9 @@ Alles liegt in den Repos bei GitHub. Was nur in einem Chat steht, gilt als verlo
 
 ### 21.4 Mehrere Chats gleichzeitig
 
-Weil jede Bean ihren eigenen Ordner hat, können mehrere Chats nebeneinander arbeiten, wie Teams an getrennten Java-Modulen:
+Wer was macht, steht im Zusammenarbeitsmodell: Hilfsagenten in 0 Nr. 30, Hauptsitzung und weitere Sitzungen in 0 Nr. 35.
 
-```mermaid
-flowchart LR
-  H["Hauptchat:<br/>Grundlage, Ablauf, Anschlüsse,<br/>Konzept, Plan"] -- "Auftrag" --> A["Chat A:<br/>eine Bean"]
-  H -- "Auftrag" --> B["Chat B:<br/>andere Bean"]
-  A -- "fertig" --> Z["Hauptchat führt zusammen,<br/>eine Bean nach der anderen,<br/>und prüft"]
-  B -- "fertig" --> Z
-  Z --> V(["Veröffentlichen<br/>mit Ja des Nutzers"])
-```
-
-1. **Ein Chat, eine Bean.** Er ändert nur ihren Ordner, also Code, Texte, Prüfungen und Katalogseite. Beans, die einander brauchen, bekommt derselbe Chat.
-2. **Gemeinsames nur im Hauptchat:** Grundlage, Ablauf, Anschlüsse, gemeinsame Texte, Konzept und Plan. Braucht ein anderer Chat dort etwas, meldet er es und ändert es nicht selbst.
-3. **Einer führt zusammen.** Der Hauptchat übernimmt fertige Beans einzeln und prüft sie nach 15.2. Nur er veröffentlicht.
-4. **Nichts bleibt liegen.** Ein Chat ist erst fertig, wenn auch seine Dokumente übernommen sind und auf seinem Zweig nichts steht, was woanders fehlt.
-
-Jeder weitere Chat muss sich erst einlesen und kostet dadurch mehr. Er wird deshalb nur eingesetzt, wenn es sich lohnt, und nur mit Zustimmung des Nutzers.
+Der Aufbau macht es möglich: Jede Bean hat ihren eigenen Ordner mit Code, Texten und Prüfungen, wie getrennte Java-Module. Wer an verschiedenen Beans arbeitet, ändert deshalb verschiedene Dateien. Beans, die einander brauchen, gehören in einen Auftrag. **Gemeinsames** sind Grundlage, Ablauf, Anschlüsse, gemeinsame Texte, Konzept und Plan. Fertige Beans werden einzeln übernommen und nach 15.2 geprüft.
 
 ### 21.5 Das Zusammenarbeitsmodell
 
@@ -2467,24 +2444,12 @@ Fast alle ihrer Regeln gehören zu einer Bean und ziehen in deren Steckbrief. Do
 
 ### 21.7 Kein Satz geht verloren
 
-Regeln und Anleitungen sind mühsam erarbeitet. Werden sie umgezogen, neu gefasst oder gekürzt, muss sich **jeder einzelne Satz** wiederfinden. Das gilt für Zusammenarbeit, Designrichtlinie und alle Anleitungen, auch bei jeder späteren Änderung.
+Die Regel steht im Zusammenarbeitsmodell (0 Nr. 36). Das Werkzeug `sentences.mjs` setzt sie durch:
 
-1. **Das Alte bleibt** unverändert im Archiv.
-2. **Jeder Satz ist einzeln erfasst,** auch jede Tabellenzeile und jede Anmerkung. Er braucht einen Nachweis:
-
-| Verbleib | Nachweis | Prüft das Werkzeug |
-|---|---|---|
-| wörtlich übernommen | steht im neuen Stand | ja |
-| neu gefasst | Datei und genauer neuer Wortlaut | ja, der Wortlaut muss dort stehen |
-| obsolet | Grund und Ja des Nutzers mit Datum | ja |
-
-3. **Sperre:** Fehlt der Nachweis für einen einzigen Satz, ist die Prüfung rot, und nichts kann veröffentlicht werden. Im Zweifel bleibt ein Satz.
-4. **Unabhängige Gegenprüfung:** Das Werkzeug erkennt nicht, ob ein neu gefasster Satz noch dasselbe bedeutet. Deshalb vergleicht ein zweiter Chat, der nicht mitgeschrieben hat, den Sinn von Alt und Neu.
-5. **Der Nutzer entscheidet** über jeden Wegfall und sieht Alt und Neu nebeneinander.
-
-**Obsolet** heißt nur, dass der Anlass weggefallen ist. ‚Zu lang‘ oder ‚selten gebraucht‘ ist kein Grund.
-
-**Der Stand:** `node werkzeug/sentences.mjs` zeigt ihn je Dokument, mit `--compare` erscheinen Alt und Neu nebeneinander.
+- **Jeder Satz ist einzeln erfasst,** auch jede Tabellenzeile und jede Anmerkung.
+- **Sperre:** Fehlt der Nachweis für einen einzigen Satz, ist die Prüfung rot, und nichts kann veröffentlicht werden. Im Zweifel bleibt ein Satz.
+- **Grenze:** Ob ein neu gefasster Satz noch dasselbe bedeutet, erkennt es nicht. Dafür gibt es die Gegenprüfung.
+- **Der Stand:** `node werkzeug/sentences.mjs` zeigt ihn je Dokument, mit `--compare` erscheinen Alt und Neu nebeneinander.
 
 ### 21.8 Damit jeder Chat richtig arbeiten kann
 
@@ -2534,7 +2499,7 @@ Alle am 24. und 25.12.2026 in der Sitzung AppDesign 0063, wenn nicht anders ange
 | **Nucleus/E-17** | Der Stil gilt je Gerät und je App; Vorschau, HTML und PDF bleiben im neutralen Aussehen (8.4) | ein Abgleich ändert nie überraschend das Aussehen |
 | **Nucleus/E-27** | Fehlerprotokoll ohne Inhalte, es verlässt das Gerät nur durch Teilen (16.2) | Fehler finden, ohne Persönliches preiszugeben |
 | **Nucleus/E-26** | Private Apps teilen sich eine Adresse, die Kommerzanwendung bekommt eine eigene (16.1) | einfach für eigene Apps, getrennt bei fremden Daten |
-| **Nucleus/E-30** | Arbeiten mehrere Chats gleichzeitig, ändert jeder nur eine Bean; Gemeinsames ändert und veröffentlicht nur der Hauptchat (21.4) | niemand macht dem anderen etwas kaputt |
+| **Nucleus/E-30** | Arbeiten mehrere gleichzeitig, ändert jeder nur seine Dateien; Gemeinsames ändert die Hauptsitzung, und nur sie veröffentlicht (21.4, Zusammenarbeitsmodell 0 Nr. 30 und 35) | niemand macht dem anderen etwas kaputt |
 | **Nucleus/E-31** | Sicherung des Projekts nur auf Wunsch: Claude fragt nach jeder Etappe aktiv, der Nutzer entscheidet (16.5) | zweite Kopie möglich, ohne sich festzulegen |
 | **Nucleus/E-32** | Alle Ordner heißen englisch, Dokumente zum Lesen dürfen deutsch heißen (7.8, 14.1) | eine Sprache im Code und in der Ablage |
 | **Nucleus/E-33** | Meldungen nennen Ergebnis, Grund und nächsten Schritt, so leise wie möglich, ‚nichts geändert‘ nie allein (8.11) | der Benutzer hält nichts für einen Fehler, was keiner ist |
@@ -2548,9 +2513,9 @@ Alle am 24. und 25.12.2026 in der Sitzung AppDesign 0063, wenn nicht anders ange
 | **Nucleus/E-41** | Steckbrief ergänzt (7.3), feste Fehlernamen und Höchstwartezeit (10), eine Uhr (6.1), Dateien zuerst ganz prüfen (11.5), Bestätigung vom Server (11.3), Prüfregeln 9 bis 11 (15.5) | Lücken aus dem Abgleich mit den fünf Fachbüchern |
 | **Nucleus/E-42** | Feste Stufen, Farbpaare, Marken für Zustände, Zahlen gleich breit (8.17) | einheitlich und in jedem Stil lesbar |
 | **Nucleus/E-43** | Innerer Code steht hier nur, bis er gebaut ist. Beispiele bleiben (21.2) | Code steht nur an einer Stelle und veraltet nicht |
-| **Nucleus/E-44** | Die Zusammenarbeit bleibt ein eigenes Dokument und wird nach dem Umbau kürzer gefasst (21.5) | jeder Chat startet schneller |
+| **Nucleus/E-44** | Das Zusammenarbeitsmodell bleibt ein eigenes Dokument und wird nach dem Umbau kürzer gefasst (21.5) | jeder Chat startet schneller |
 | **Nucleus/E-45** | Eine kurze Designrichtlinie bleibt für das Zusammenspiel, alle anderen Regeln ziehen zu ihrer Bean; Seite ‚Regeln‘ im Bean-Katalog (21.6) | Regel, Code und Prüfung liegen beieinander |
-| **Nucleus/E-46** | Jeder Satz der Regeln und Anleitungen findet sich wieder, mit Nachweis, Sperre und Gegenprüfung (21.7). Jeder Chat bekommt mit einem Befehl alles zu seiner Aufgabe (21.8) | nichts Erarbeitetes geht verloren, und jeder Chat arbeitet richtig |
+| **Nucleus/E-46** | Jeder Satz der Regeln und Anleitungen findet sich wieder, mit Nachweis, Sperre und Gegenprüfung (21.7, Zusammenarbeitsmodell 0 Nr. 36). Jeder Chat bekommt mit einem Befehl alles zu seiner Aufgabe (21.8) | nichts Erarbeitetes geht verloren, und jeder Chat arbeitet richtig |
 | **Nucleus/E-25** | Ist am Gerät keine der angebotenen Sprachen eingestellt, gilt Deutsch | Vorgabe des Nutzers |
 
 ### 22.2 Mit der Freigabe von 1.0.0 beschlossen
@@ -2652,6 +2617,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.22.0 | 25.12.2026 | Das Arbeitsmodell steht nur noch im Zusammenarbeitsmodell 3.33.0, hier bleiben Verweise (21.2, 21.4, 21.7, Nucleus/E-30); Seite ‚Dokumente‘ im Bean-Katalog (13.1); Nutzer 25.12.2026, Sitzungen AppDesign 0063 und 0075 |
 | 0.21.0 | 25.12.2026 | Designrichtlinie nach dem Umbau (21.6), Nachweis für jeden Satz der Regeln und Anleitungen (21.7), alles zur Aufgabe mit einem Befehl und Probe mit einem frischen Chat (21.8), Feld `notes` im Steckbrief (7.3), Seite ‚Regeln‘ (13.1); Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat |
 | 0.20.1 | 25.12.2026 | Dateien für den Nutzer tragen die Version im Namen (21.2; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.20.0 | 25.12.2026 | Das Zusammenarbeitsmodell: eigenes Dokument, kürzere Neufassung mit fünf Sicherungen (21.5; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |

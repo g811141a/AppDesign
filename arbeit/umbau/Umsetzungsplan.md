@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 0.4.17** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.4.18** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Wozu dieser Plan
 
@@ -68,12 +68,12 @@ Nach jeder Etappe steht etwas Fertiges. Wir können dort jederzeit anhalten oder
 
 Dazu kommen 1.158 Absätze aus Regeln und Anleitungen. Ein Abschnitt gilt erst als umgezogen, wenn jeder seiner Absätze abgehakt ist.
 
-**Jeder Satz einzeln:** Zusätzlich sind alle 4.412 Sätze, Tabellenzeilen und Anmerkungen der Regeln und Anleitungen erfasst (`arbeit/umbau/sentences.json`). Beim Zerlegen ist nachgezählt worden, dass kein Wort fehlt:
+**Jeder Satz einzeln:** Zusätzlich sind alle 4.448 Sätze, Tabellenzeilen und Anmerkungen der Regeln und Anleitungen erfasst (`arbeit/umbau/sentences.json`). Beim Zerlegen ist nachgezählt worden, dass kein Wort fehlt:
 
 | Dokument | Sätze |
 |---|---|
 | Designrichtlinie | 2.439 |
-| Zusammenarbeit | 427 |
+| Zusammenarbeit | 463 |
 | übrige Anleitungen von AppDesign | 530 |
 | Anleitungen des Reiselogbuchs | 1.016 |
 
@@ -85,7 +85,7 @@ Dazu kommen 1.158 Absätze aus Regeln und Anleitungen. Ein Abschnitt gilt erst a
 4. **Auch Begründungen ziehen um.** Im Code steht bei vielen Stellen, warum sie so sind. Jede dort genannte Nummer muss im neuen Stand wieder vorkommen.
 5. **Gestrichen wird nur mit deinem Ja,** mit Datum in der Liste.
 6. **Alt gegen neu.** Jede umgebaute Bean bekommt dieselben Eingaben wie die alte und muss dasselbe Ergebnis und dasselbe Bild liefern.
-7. **Kein Satz verschwindet.** Fehlt ein Satz im alten wie im neuen Stand, wird die Prüfung sofort rot, schon ab heute. Nötig ist dann der neue Wortlaut mit Datei oder dein Ja, dass er obsolet ist (Zentralkern-Architektur 21.7).
+7. **Kein Satz verschwindet.** Fehlt ein Satz im alten wie im neuen Stand, wird die Prüfung sofort rot, schon ab heute. Nötig ist dann der neue Wortlaut mit Datei oder dein Ja, dass er obsolet ist (Zusammenarbeitsmodell 0 Nr. 36).
 8. **Rückweg.** Das Reiselogbuch bleibt bis zuletzt auf seiner alten Fassung und kann nach der Umstellung wieder dorthin zurück.
 
 Die Werkzeuge sind erprobt: Absichtlich eingebaute Fehler werden rot, 33 bei der Bestandsliste und 8 bei der Satzliste, zum Beispiel eine vergessene Regel, ein nicht abgehakter Absatz, ein gelöschter Halbsatz, eine neue Datei ohne Platz und ein Streichen ohne Ja.
@@ -148,13 +148,14 @@ Ein Schritt ist erst fertig, wenn seine Teile aus dem Konzept heraus sind und do
 | 0.3 Reiselogbuch 3.83.0 veröffentlicht und getestet | Usertest P-158 ist ok | erledigt 25.12.2026 |
 | 0.4 Freigaben | Konzept 1.0.0, dieser Plan (8) | offen; Ausnahme und Hinweise freigegeben 24.12.2026 |
 | 0.5 Satzliste und Werkzeug | jeder Satz ist erfasst, Gegenproben sind rot | erledigt 25.12.2026 |
+| 0.6 Sperre gegen das Zusammenfassen bauen und erproben (`werkzeug/context-guard.mjs`) | in einer Probe-Sitzung mit kleinem Fenster bleibt das Zusammenfassen aus, und ab der Arbeitsgrenze geht nur noch Sichern und Übergeben, auch bei Hilfsagenten; danach liegt dir der Wortlaut für Zusammenarbeitsmodell 0 Nr. 13 vor | offen, die Probe-Sitzung startet nur mit deinem Ja |
 
 ### Etappe 1: Ordnen
 
 | Schritt | Was geschieht | Fertig, wenn |
 |---|---|---|
 | 1.1 Ordner `v6/` | `ui.js` und `design.css` in Ordner je Bean und für die Grundlage zerlegen | wieder zusammengesetzt sind sie Zeichen für Zeichen gleich wie 5.26.0 |
-| 1.2 Steckbriefe | `bean.json` für alle 35 Beans, aus der Bean-Liste erzeugt, mit `scope` und `optional` (Zentralkern-Architektur 6.5); Regeln und Erfahrungen der Bean dazu, Seite ‚Regeln‘ im Bean-Katalog, `brief.mjs` mit allem zu einer Bean (21.6, 21.8) | Steckbrief und Code stimmen überein, das Werkzeug zeigt Abhängigkeiten und Ringe, jeder Satz einer umgezogenen Regel ist nachgewiesen |
+| 1.2 Steckbriefe | `bean.json` für alle 35 Beans, aus der Bean-Liste erzeugt, mit `scope` und `optional` (Zentralkern-Architektur 6.5); Regeln und Erfahrungen der Bean dazu, Seiten ‚Regeln‘ und ‚Dokumente‘ im Bean-Katalog (13.1), `brief.mjs` mit allem zu einer Bean (21.6, 21.8) | Steckbrief und Code stimmen überein, das Werkzeug zeigt Abhängigkeiten und Ringe, jeder Satz einer umgezogenen Regel ist nachgewiesen |
 | 1.3 Prüfumgebung | je Bean eine eigene Prüfung im Katalog, Vergleich alt gegen neu, Bildvergleich, Meldung unbekannter und doppelter Namen | ein eingebauter Unterschied wird in allen dreien rot |
 | 1.4 Safari-Modell | alle 29 Erfahrungen mit Messwert an einer Stelle | jede hat eine Prüfung oder ist als ‚nur Wissen‘ gekennzeichnet |
 | 1.5 Quellen | 184 Quellen, 13 Vergleichsbilder und 17 Abweichungen von Apple in die Steckbriefe, Seite ‚Quellen‘ im Bean-Katalog | jede Quelle hat eine eigene Zusammenfassung, und der Katalog zeigt alle |
@@ -188,7 +189,7 @@ Ein Schritt ist erst fertig, wenn seine Teile aus dem Konzept heraus sind und do
 | 2.5 Übrige Beans | Teile ohne Bean (Kapitel 6) und die restlichen Beans umbauen, dabei alle Meldungen nach den vier Regeln (APD-204) und die gemeinsamen Regeln aus Zentralkern-Architektur 8.12 bis 8.16; alle Eingabefelder bekommen dieselben Namen (7.9), z. B. wird `text` bei `textview` zu `value` | jede Bean lädt allein mit dem, was ihr Steckbrief nennt |
 | 2.6 **Usertest im Bean-Katalog** | Wischen, langes Drücken, Ziehen, Tastatur, Drehen auf iPhone und iPad, falls vorhanden auch mit angeschlossener Tastatur | du meldest ok |
 
-Ab Schritt 2.5 können mehrere Chats gleichzeitig arbeiten, je einer an einer Bean (Zentralkern-Architektur 21.4). Ob und wie viele, frage ich dich vorher.
+Ab Schritt 2.5 können mehrere gleichzeitig arbeiten, Hilfsagenten oder weitere Sitzungen (Zusammenarbeitsmodell 0 Nr. 30 und 35). Weitere Sitzungen gibt es nur mit deinem Ja.
 
 ### Etappe 3: Beweisen
 
@@ -266,11 +267,9 @@ Die meisten Regeln beschreiben Verhalten und ziehen unverändert zu ihrer Bean. 
 | 1 | R-1.13, R-1.14, Designrichtlinie 14 | Ordner je Bean, Steckbrief als einzige Quelle |
 | 1 | alle Stellen mit Ordnernamen, Zusammenarbeit 1 | englische Ordnernamen (1.6) |
 | 1 | Zusammenarbeit 0 Nr. 2 und 10 | AppDesign wird getrennt von den Apps geprüft, Prüfauswahl statt Stufen |
-| 1 | Zusammenarbeit 2.3 | Jede Datei, die du bekommst, trägt ihre Version im Namen |
 | 2 | Designrichtlinie 15.18, R-9.2 | Das kleine Fenster nach dem Abgleichen nennt den Grund, z. B. dass ein Eintrag gelöscht bleibt (APD-204, Zentralkern-Architektur 8.11) |
 | 2 | R-9.2, R-9.3 | Hinweis vor dem Abgleichen, wenn eine Uhr falsch geht (Zentralkern-Architektur 11.7) |
 | 2 | Bean-Liste, `storage`: Meldung ‚Speichern fehlgeschlagen‘ | Hinweis ‚Noch nicht gespeichert‘ bleibt stehen, bis es gelungen ist (6.9) |
-| 2 | Zusammenarbeit 0 Nr. 12, 13 und 30 | ein Chat je Bean, Gemeinsames nur im Hauptchat (21.4) |
 | 2 | Zusammenarbeit 0 Nr. 1 | Testfälle einer Bean stehen als Zusicherungen in ihrem Steckbrief (7.3) |
 | 3 | R-3.2, R-3.9, Designrichtlinie 2 bis 4, Zusammenarbeit 0 Nr. 23 | Apple ist der Vorgabe-Stil, die Bedienung bleibt nach Apple |
 | 3 | R-3.3 | Bedeutung statt Farbton, denn Blau, Grün und Rot sind dann nur noch die Vorgabe (8.13). Grün steht auch für ‚erledigt‘, Orange für ‚Achtung‘ |
@@ -335,6 +334,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.4.18 | 25.12.2026 | Neuer Schritt 0.6 Sperre gegen das Zusammenfassen; Seite ‚Dokumente‘ in 1.2; Kapitel 7: ‚ein Chat je Bean‘ war falsch und entfällt, Version im Dateinamen ist mit Zusammenarbeitsmodell 3.33.0 erledigt (Nutzer 25.12.2026, Sitzungen AppDesign 0063 und 0075) |
 | 0.4.17 | 25.12.2026 | Satzliste gebaut (Schritt 0.5, Kapitel 2); Designrichtlinie in 1.2, 4.5 und Kapitel 7 (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.16 | 25.12.2026 | Kapitel 7: Version im Dateinamen, auch als Regel der Zusammenarbeit (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.15 | 25.12.2026 | Schritt 4.5: Zusammenarbeit wird mit fünf Sicherungen kürzer gefasst; Kapitel 7 um betroffene Regeln der Zusammenarbeit ergänzt (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |

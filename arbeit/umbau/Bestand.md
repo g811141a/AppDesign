@@ -2,7 +2,7 @@
 
 Erzeugt von `node werkzeug/bestand.mjs`, nicht von Hand ändern. Platz und Stand stehen in `bestand.json`.
 
-**1909 Einträge, 1324 nummerierte Prüffälle, 1158 Absätze, 4412 Sätze und 1085 Arbeitsdokumente: 1714 offen, 0 umgezogen, 178 bleibt, 17 erledigt, 0 gestrichen**
+**1909 Einträge, 1324 nummerierte Prüffälle, 1158 Absätze, 4448 Sätze und 1085 Arbeitsdokumente: 1714 offen, 0 umgezogen, 178 bleibt, 17 erledigt, 0 gestrichen**
 
 ## Querprüfung
 
@@ -294,8 +294,8 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | Zusammenarbeit 0 Nr. 9 | Veröffentlichen mit dem Skript | zusammenarbeit | bleibt | ändert sich: AppDesign und Apps getrennt veröffentlicht |
 | Zusammenarbeit 0 Nr. 10 | Ablage und feste Fassung | zusammenarbeit | bleibt | ändert sich: Paket je App |
 | Zusammenarbeit 0 Nr. 11 | Bericht | zusammenarbeit | bleibt |  |
-| Zusammenarbeit 0 Nr. 12 | Ein Thema je Sitzung | zusammenarbeit | bleibt | ändert sich: ein Chat je Bean |
-| Zusammenarbeit 0 Nr. 13 | Übergabe nach dem Thema | zusammenarbeit | bleibt | ändert sich: ein Chat je Bean |
+| Zusammenarbeit 0 Nr. 12 | Ein Thema je Sitzung | zusammenarbeit | bleibt |  |
+| Zusammenarbeit 0 Nr. 13 | Übergabe nach dem Thema | zusammenarbeit | bleibt |  |
 | Zusammenarbeit 0 Nr. 14 | Übergabe | zusammenarbeit | bleibt |  |
 | Zusammenarbeit 0 Nr. 15 | Beginn einer Sitzung | zusammenarbeit | bleibt |  |
 | Zusammenarbeit 0 Nr. 16 | Übergabe statt Gedächtnis | zusammenarbeit | bleibt |  |
@@ -311,7 +311,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | Zusammenarbeit 0 Nr. 27 | Nur Belegtes | zusammenarbeit | bleibt |  |
 | Zusammenarbeit 0 Nr. 28 | Jede Frage im Fenster | zusammenarbeit | bleibt |  |
 | Zusammenarbeit 0 Nr. 29 | Regeln nur mit Genehmigung | zusammenarbeit | bleibt |  |
-| Zusammenarbeit 0 Nr. 30 | Hilfsagenten nur, wenn sie sich lohnen, mit Zwischenständen | zusammenarbeit | bleibt | ändert sich: ein Chat je Bean, Gemeinsames im Hauptchat |
+| Zusammenarbeit 0 Nr. 30 | Hilfsagenten nur, wenn sie sich lohnen, mit Zwischenständen | zusammenarbeit | bleibt |  |
 | Zusammenarbeit 0 Nr. 31 | Prioritäten | zusammenarbeit | bleibt |  |
 | Zusammenarbeit 0 Nr. 32 | Umbau auf AppDesign 6 | zusammenarbeit | bleibt | ändert sich: entfällt nach dem Umbau |
 | Zusammenarbeit 0 Nr. 33 | Zentralkern-Architektur | zusammenarbeit | bleibt | ändert sich: Verweis auf den Plan entfällt |

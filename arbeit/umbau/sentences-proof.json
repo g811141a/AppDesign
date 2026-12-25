@@ -1,0 +1,34 @@
+{
+ "173f061b62": {
+  "to": "README - Zusammenarbeit allgemein.md",
+  "as": "Zusammenarbeitsmodell Version 3"
+ },
+ "988f9a2986": {
+  "to": "README - Zusammenarbeit allgemein.md",
+  "as": "So arbeiten der Nutzer und Claude bei allen Web-Apps für iPad und iPhone von g811141a zusammen."
+ },
+ "295df33ecb": {
+  "to": "README - Zusammenarbeit allgemein.md",
+  "as": "Lange Sitzungen werden langsam, und beim automatischen Zusammenfassen gehen Einzelheiten verloren;"
+ },
+ "99ab2527c6": {
+  "to": "README - Zusammenarbeit allgemein.md",
+  "as": "Übergabe nach dem Thema, nie kürzen lassen: Eine Sitzung arbeitet ihr Thema bis zum Ende (Version veröffentlicht und Bericht gegeben bzw. Entscheidung eingetragen);"
+ },
+ "9f8680835c": {
+  "to": "README - Zusammenarbeit allgemein.md",
+  "as": "Vorher übergibt Claude ohne Rückfrage, sobald der Kontext die Arbeitsgrenze erreicht hat: etwa 90 % der Autocompact-Schwelle (get_session, sonst aus der Umgebung), höchstens 500.000 Token (beides meldet messung.mjs mit ‚⚠ Übergabe fällig‘)."
+ },
+ "f9b6f04be6": {
+  "to": "README - Zusammenarbeit allgemein.md",
+  "as": "was nicht auf GitHub steht, gibt es in der nächsten Sitzung nicht."
+ },
+ "4404a5fd76": {
+  "to": "README - Zusammenarbeit allgemein.md",
+  "as": "Claude liest den Kontextstand mit node ../AppDesign/werkzeug/messung.mjs (in AppDesign node werkzeug/messung.mjs) ab – unmittelbar vor jedem Fenster und vor jeder Antwort ohne Fenster, nie geschätzt – und setzt ihn als ‚(Kontext N)‘ ans Ende jeder Frage im Fenster (Kasten Punkt 5);"
+ },
+ "74fd441e77": {
+  "to": "README - Zusammenarbeit allgemein.md",
+  "as": "Die Kette selbst gestarteter Sitzungen ist begrenzt (lineage in get_session: depth und limit, zurzeit 8);"
+ }
+}

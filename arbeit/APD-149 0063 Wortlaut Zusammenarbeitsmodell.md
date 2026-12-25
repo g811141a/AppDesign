@@ -1,6 +1,6 @@
 # Wortlaut Zusammenarbeitsmodell 3.33.0 (Sitzung AppDesign 0063, 25.12.2026)
 
-**Entwurf zur Freigabe,** dem Nutzer am 25.12.2026 im Chat als PDF mit Alt und Neu nebeneinander vorgelegt. Neuer Name ‚Zusammenarbeitsmodell‘: Nutzer 25.12.2026, im Chat.
+**Freigegeben mit E-1 bis E-3** (Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) und eingesetzt. Dem Nutzer am 25.12.2026 im Chat als PDF mit Alt und Neu nebeneinander vorgelegt. Neuer Name ‚Zusammenarbeitsmodell‘: Nutzer 25.12.2026, im Chat.
 
 Danach kommen aus der Zentralkern-Architektur heraus: 21.2 (Dateiname, Durchsehen als Leser), 21.4, 21.7. Der Dateiname ändert sich erst mit Schritt 1.6 des Umsetzungsplans.
 
@@ -191,7 +191,7 @@ Danach kommen aus der Zentralkern-Architektur heraus: 21.2 (Dateiname, Durchsehe
 
 # Ergänzungen aus Sitzung 0075 (25.12.2026)
 
-**Vorschlag von Claude zur Freigabe,** beim Gegenlesen gefunden. E-1 ändert den Entwurf oben, E-2 und E-3 kommen dazu.
+**Vorschlag von Claude, freigegeben** (siehe oben), beim Gegenlesen gefunden. E-1 ändert den Entwurf oben, E-2 und E-3 kommen dazu.
 
 ## E-1 · 0 Nr. 13: Die Sperre erst nennen, wenn es sie gibt
 

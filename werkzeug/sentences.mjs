@@ -16,7 +16,9 @@ import { resolve } from 'node:path';
 const AD = fileURLToPath(new URL('../', import.meta.url)), LIST = 'arbeit/umbau/sentences.json', PROOF = 'arbeit/umbau/sentences-proof.json';
 const OWN = ['README - Designrichtlinie allgemein.md', 'README - Zusammenarbeit allgemein.md', 'CLAUDE.md', 'README.md', 'tests/README.md', 'apple-referenz/README.md'];
 const APP = ['PROMPT.md', 'README - Designrichtlinie Reiselogbuch.md', 'CLAUDE.md', 'README.md', 'tests/README.md'];
-const read = p => readFileSync(p, 'utf8'), words = t => t.match(/[\p{L}\p{N}]+/gu) ?? [], key = t => words(t).join(' ');
+// Kopfzeile ‚Version X.Y.Z · Stand TT.MM.JJJJ‘: muss dastehen, Nummer und Datum ändern sich mit jeder Version
+const STAMP = /^Version \d+\.\d+\.\d+ · Stand \d\d\.\d\d\.\d{4}$/;
+const read = p => readFileSync(p, 'utf8'), words = t => t.match(/[\p{L}\p{N}]+/gu) ?? [], key = t => STAMP.test(t) ? 'Version Stand' : words(t).join(' ');
 const plain = t => t.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/<br\s*\/?>/g, ' ').replace(/\*\*|`/g, '').replace(/\s+/g, ' ').trim();
 const SHORT = /(?:^|[\s(])(?:z\. ?B|d\. ?h|u\. ?a|bzw|usw|ca|vgl|Nr|Abs|Kap|S|max|min|evtl|ggf|inkl|sog|[A-Za-z]|\d+)\.$/;
 
