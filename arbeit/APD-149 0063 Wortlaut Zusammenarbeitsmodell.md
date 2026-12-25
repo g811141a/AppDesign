@@ -28,7 +28,7 @@ Danach kommen aus der Zentralkern-Architektur heraus: 21.2 (Dateiname, Durchsehe
 
 ## 0 Nr. 13: Übergabe, bevor gekürzt wird
 
-**Warum:** Dieser Chat wurde 22-mal gekürzt. Die Regel ließ das Kürzen zu und reagierte erst danach.
+**Warum:** Der Chat 0063 wurde 22-mal gekürzt. Die Regel ließ das Kürzen zu und reagierte erst danach.
 
 **Alt:**
 
@@ -186,3 +186,47 @@ Danach kommen aus der Zentralkern-Architektur heraus: 21.2 (Dateiname, Durchsehe
 >   erhöht die Nummer um 1, die nächste steht in `UEBERGABE.md`; Claude nennt dem Nutzer den Namen. Die Kette selbst gestarteter Sitzungen ist
 >   begrenzt (`lineage` in `get_session`: `depth` und `limit`, zurzeit 8); Hilfsagenten zählen nicht mit, und ein Chat, den der Nutzer selbst öffnet, beginnt eine neue Kette; bei der letzten möglichen Sitzung sagt Claude es im Lagebild, und ist das Limit
 >   erreicht, schreibt Claude die Übergabe und bittet den Nutzer, einen neuen Chat mit dem Starttext zu öffnen.
+
+---
+
+# Ergänzungen aus Sitzung 0075 (25.12.2026)
+
+**Vorschlag von Claude zur Freigabe,** beim Gegenlesen gefunden. E-1 ändert den Entwurf oben, E-2 und E-3 kommen dazu.
+
+## E-1 · 0 Nr. 13: Die Sperre erst nennen, wenn es sie gibt
+
+**Warum:** Der Entwurf beschreibt die Sperre so, als liefe sie schon. Sie ist weder gebaut noch erprobt. Nach Nr. 3 steht im Regeltext nur, was heute gilt. Sobald sie erprobt ist, bekommst du dafür einen eigenen Wortlaut.
+
+**Alt:**
+
+> **Sperre:** Eine technische Sperre verhindert das Zusammenfassen und lässt ab der Arbeitsgrenze nur noch Sichern und Übergeben zu. Wurde trotzdem einmal zusammengefasst, sagt Claude es in der nächsten Antwort und übergibt nach dem laufenden Schritt. Prüfung: Sperre `werkzeug/context-guard.mjs` mit Selbsttest; bis sie erprobt ist, Selbstkontrolle anhand von `messung.mjs` und `get_session`.
+
+**Neu:**
+
+> Wurde trotzdem einmal zusammengefasst, sagt Claude es in der nächsten Antwort und übergibt nach dem laufenden Schritt. Prüfung: Selbstkontrolle anhand von `messung.mjs` und `get_session`.
+
+## E-2 · 0 Nr. 12: Widerspruch zur neuen Nr. 13
+
+**Warum:** Nr. 12 beschreibt das Zusammenfassen als normal, die neue Nr. 13 verbietet es.
+
+**Alt:**
+
+> 12. **Ein Thema je Sitzung** – in der Vorarbeit (Nr. 25) mehrere nacheinander bis zur Arbeitsgrenze (Nr. 13). Lange Sitzungen werden langsam und automatisch zusammengefasst – dabei gehen Einzelheiten
+>     verloren. Prüfung: Selbstkontrolle.
+
+**Neu:**
+
+> 12. **Ein Thema je Sitzung** – in der Vorarbeit (Nr. 25) mehrere nacheinander bis zur Arbeitsgrenze (Nr. 13). Lange Sitzungen werden langsam, und beim automatischen Zusammenfassen gehen Einzelheiten
+>     verloren; deshalb übergibt Claude vorher (Nr. 13). Prüfung: Selbstkontrolle.
+
+## E-3 · Kasten ‚Jede Antwort‘, Punkt 7: Ablesen vor jeder Antwort
+
+**Warum:** Der Entwurf ändert nur 2.2. Vor jeder Antwort geht Claude aber den Kasten durch. Steht es dort nicht, bleibt die Lücke von 0063 offen.
+
+**Alt:**
+
+> 7. Meldet `messung.mjs` ‚⚠ Übergabe fällig‘: nach dem laufenden Schritt übergeben (Nr. 13).
+
+**Neu:**
+
+> 7. Kontextstand vor jeder Antwort ablesen, auch ohne Fenster (2.2). Meldet `messung.mjs` ‚⚠ Übergabe fällig‘: nach dem laufenden Schritt übergeben (Nr. 13).
