@@ -3,7 +3,7 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
-## 5.27.0 – 24.12.2026
+## 5.27.0 – 25.12.2026
 
 AppDesign 5.27.0 · Designrichtlinie allgemein 5.27.0 · Zusammenarbeit allgemein 3.32.0 · keine App gehoben
 
@@ -11,7 +11,7 @@ Konzept und Umsetzungsplan für AppDesign 6 im Bean-Katalog (Nutzer 24.12.2026, 
 
 **APD-149 – Zielbild und Weg zu AppDesign 6**
 
-- **Bean-Katalog:** Unter ‚Grundlagen‘ stehen Zentralkern-Architektur (0.15.2, Entwurf) und Umsetzungsplan (0.4.8, Entwurf); in beiden PDF springt ein Tipp oben rechts zum Inhaltsverzeichnis, und dort stehen die Seitenzahlen als PDF. Die Links nennen die Version und kommen aus `katalog/catalog-documents.js`.
+- **Bean-Katalog:** Unter ‚Grundlagen‘ stehen Zentralkern-Architektur (0.15.2, Entwurf) und Umsetzungsplan (0.4.9, Entwurf) als PDF, mit Seitenzahlen im Inhaltsverzeichnis, antippbaren Verweisen und einem Rücksprung oben rechts auf jeder Seite. Die Links nennen die Version und kommen aus `katalog/catalog-documents.js`.
 - **`werkzeug/architektur.mjs`** baut beide PDF. Passt eines nicht mehr zu seinem Text, wird `doku-regeln` rot – so zeigt der Katalog immer die letzte Version.
 - **Änderungslog:** Die neueste Version steht immer oben, auch wenn sie keine Bean ändert (‚Keine Bean geändert‘).
 - **Datenschutz:** Das echte Reisetagebuch in `VERLAUF.md` ist durch ein erfundenes Beispiel ersetzt (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja‘).

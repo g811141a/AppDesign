@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 0.4.8** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.4.9** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Wozu dieser Plan
 
@@ -121,7 +121,7 @@ flowchart TB
 |---|---|---|
 | 0.1 Vollständiger Abgleich der Regeln mit dem Konzept | Konzept 0.5.0 liegt vor | erledigt 24.12.2026 |
 | 0.2 Bestandsliste und Werkzeug | `--check` ist grün, Gegenproben sind rot | erledigt 24.12.2026 |
-| 0.3 Reiselogbuch 3.83.0 veröffentlicht und getestet | Usertest P-158 ist ok | läuft |
+| 0.3 Reiselogbuch 3.83.0 veröffentlicht und getestet | Usertest P-158 ist ok | erledigt 25.12.2026 |
 | 0.4 Freigaben | Konzept 1.0.0, dieser Plan (8) | offen; Ausnahme und Hinweise freigegeben 24.12.2026 |
 
 ### Etappe 1: Ordnen
@@ -289,6 +289,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.4.9 | 25.12.2026 | Schritt 0.3 erledigt: Reiselogbuch 3.83.0 veröffentlicht, Usertest P-158 alles ok (Nutzer 25.12.2026, Sitzung AppDesign 0074, im Fenster) |
 | 0.4.8 | 25.12.2026 | Schritt 1.6 steht wieder in der Tabelle von Etappe 1, breitere erste Spalte |
 | 0.4.7 | 25.12.2026 | PDF: Seitenzahlen im Inhaltsverzeichnis (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat), Verweise im Text antippbar, kurze Tabellen auf einer Seite |
 | 0.4.6 | 25.12.2026 | Schritt 1.6: Ordnernamen auf Englisch, `fassung` erst in 4.5 (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
