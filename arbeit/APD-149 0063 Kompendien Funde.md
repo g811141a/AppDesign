@@ -67,7 +67,7 @@ function createContainer() {
     const same = parts.get(id) || {};
     if (same[source]) throw new Error(`‚${id}‘ gibt es in ‚${source}‘ schon`);
     if (!part.extends && !SCOPES.includes(part.scope)) throw new Error(`‚${id}‘: scope fehlt, ‚app‘ oder ‚use‘`);
-    parts.set(id, { ...same, [source]: { requires: [], defaults: {}, extends: false, ...part } });
+    parts.set(id, { ...same, [source]: { requires: [], optional: [], defaults: {}, extends: false, ...part } });
   };
   // Alle Beans mit diesem Namen, die nächste zuerst; ohne extends endet die Reihe bei ihr
   const chain = id => {
@@ -75,6 +75,8 @@ function createContainer() {
     const end = all.findIndex(p => !p.extends);
     return all.slice(0, end + 1);
   };
+  // Was eine Bean braucht, dazu das Mitbenutzte, sofern die App es hat
+  const needs = p => [...p.requires, ...p.optional.filter(id => parts.has(id))];
   const once = id => chain(id).at(-1).scope === 'app';
   // Reihenfolge nach Abhängigkeiten; meldet fehlende Beans und Ringe mit ihrem Weg
   const order = () => {
@@ -83,7 +85,7 @@ function createContainer() {
       if (done.includes(id)) return;
       if (path.includes(id)) throw new Error(`Ring: ${[...path.slice(path.indexOf(id)), id].join(' → ')}`);
       if (!parts.has(id)) throw new Error(`‚${path.at(-1)}‘ braucht ‚${id}‘, das gibt es nicht`);
-      path.push(id); chain(id).flatMap(p => p.requires).forEach(visit); path.pop(); done.push(id);
+      path.push(id); chain(id).flatMap(needs).forEach(visit); path.pop(); done.push(id);
     };
     [...parts.keys()].forEach(visit);
     return done;
@@ -91,7 +93,7 @@ function createContainer() {
   // Legt eine Bean an. Was es einmal gibt, bekommt sie fertig, alles andere als Funktion zum Anlegen
   const build = (id, options, group) => {
     const make = ([part, ...rest]) => {
-      const use = Object.fromEntries(part.requires.map(r => [r, once(r) ? ready.get(r) : o => build(r, o, group)]));
+      const use = Object.fromEntries(needs(part).map(r => [r, once(r) ? ready.get(r) : o => build(r, o, group)]));
       if (part.extends) use.original = make(rest);                                 // die Bean, auf der sie aufbaut
       return part.create(use, { ...part.defaults, ...settings[id], ...options });
     };
@@ -282,3 +284,33 @@ function createTrail({ names, limit = 20, now = Date.now }) {
   return { add, read: () => [...steps] };
 }
 ```
+
+### F-6 bis F-11 Sechs Ergänzungen (Nutzer 25.12.2026, Entscheidung Nucleus/E-41)
+
+**F-6 Steckbrief (7.3, 6.5, 12.5):**
+- `optional`: Beans, die mitbenutzt werden, wenn die App sie hat. Das Paket holt sie nicht von selbst dazu. Beispiel: `textview` zeigt die Smiley-Leiste nur, wenn die App `emojibar` nennt. Im Container oben schon enthalten und geprüft.
+- `deprecated`: `{ since, why, replacement }`, an der ganzen Bean oder an einer Einstellung. Daraus entstehen die Meldungen beim Heben einer App (14.7).
+- `values`: erlaubte Werte einer Einstellung, wenn es eine feste Auswahl ist.
+
+**F-7 Fehlerarten der Anschlüsse (10, 6.6):** Jeder Anschluss meldet Fehler nur mit diesen Namen der Web-Plattform. Alles andere gilt als unerwartet und kommt ins Fehlerprotokoll. Der Text zu jeder Art steht einmal in AppDesign.
+
+| Name | Bedeutung |
+|---|---|
+| `QuotaExceededError` | Speicher voll |
+| `NotAllowedError` | nicht erlaubt |
+| `AbortError` | vom Benutzer abgebrochen, keine Meldung |
+| `NetworkError` | nicht erreichbar |
+| `TimeoutError` | keine Antwort in der Höchstwartezeit |
+| `NotReadableError` | Datei oder Daten nicht lesbar |
+
+**F-8 Zeitgesteuertes (6.1):** Erinnerung ans Backup, Ablauf von ‚Zuletzt gelöscht‘, automatisches Speichern und Tageswechsel meldet jede Bean beim Ablauf an. Er allein stellt die Uhr. Jede Aufgabe läuft nur einmal zur Zeit. War die App im Hintergrund, wird Versäumtes bei der Rückkehr einmal nachgeholt, nicht mehrfach.
+
+**F-9 Dateien von außen (11.5):** Zuerst wird die ganze Datei geprüft: Größe, Art, App, Format, dann alle Werte. Erst danach ändert sich etwas, und dann ganz oder gar nicht. Ist die Datei beschädigt oder von einer anderen App, wird nichts übernommen. Sind nur einzelne Werte falsch, nennt die App alle auf einmal, und der Benutzer entscheidet: ohne sie laden oder abbrechen. So sperrt ein einziger falscher Wert nie ein ganzes Backup.
+
+**F-10 Netz (10, 11.3, 18.2):** Jeder Aufruf hat eine Höchstwartezeit. Änderungen bleiben in einer Liste auf dem Gerät, bis der Server sie bestätigt hat, auch über einen Neustart. ‚Gesendet‘ reicht nicht. Nennt ein Befehl in einer App mit Anmeldung kein Recht, ist das ein Fehler beim Start.
+
+**F-11 Prüfregeln (15.3, 15.5):**
+- Ob etwas gespeichert ist, zeigt erst das Lesen nach einem Neustart der App.
+- Eine Prüfung nennt alle Abweichungen, nicht nur die erste.
+- Ein Netzaufruf, den die Prüfung nicht erwartet, ist rot.
+- Auch jedes Seitenmuster (8.2) hat einen Prüf-Griff.
