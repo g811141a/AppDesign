@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 0.4.26** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.4.27** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Wozu dieser Plan
 
@@ -146,7 +146,7 @@ Ein Schritt ist erst fertig, wenn seine Teile aus dem Konzept heraus sind und do
 | 0.1 Vollständiger Abgleich der Regeln mit dem Konzept | Konzept 0.5.0 liegt vor | erledigt 24.12.2026 |
 | 0.2 Bestandsliste und Werkzeug | `--check` ist grün, Gegenproben sind rot | erledigt 24.12.2026 |
 | 0.3 Reiselogbuch 3.83.0 veröffentlicht und getestet | Usertest P-158 ist ok | erledigt 25.12.2026 |
-| 0.4 Freigaben | Konzept 1.0.0, dieser Plan (8) | offen; Ausnahme und Hinweise freigegeben 24.12.2026 |
+| 0.4 Freigaben | Konzept 1.0.0, dieser Plan (8) | Plan offen; Konzept 1.0.0 freigegeben 25.12.2026, Ausnahme und Hinweise 24.12.2026 |
 | 0.5 Satzliste und Werkzeug | jeder Satz ist erfasst, Gegenproben sind rot | erledigt 25.12.2026 |
 | 0.6 Sperre gegen das Zusammenfassen bauen und erproben (`werkzeug/context-guard.mjs`) | in einer Probe-Sitzung mit kleinem Fenster bleibt das Zusammenfassen aus, und ab der Arbeitsgrenze geht nur noch Sichern und Übergeben, auch bei Hilfsagenten; danach liegt dir der Wortlaut für Zusammenarbeitsmodell 0 Nr. 13 vor | offen, die Probe-Sitzung startet nur mit deinem Ja |
 
@@ -298,7 +298,7 @@ Die meisten Regeln beschreiben Verhalten und ziehen unverändert zu ihrer Bean. 
 
 ## 8. Was du freigeben musst
 
-**1. Das Konzept** als Version 1.0.0. Alle Festlegungen darin sind schon entschieden (Nutzer 24. und 25.12.2026).
+**1. Das Konzept** als Version 1.0.0 – freigegeben (Nutzer 25.12.2026, Sitzung AppDesign 0077, im Fenster).
 
 **2. Diesen Plan,** auch die Packliste als erste neue App.
 
@@ -347,6 +347,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.4.27 | 25.12.2026 | Schritt 0.4 und Kapitel 8: Das Konzept ist als 1.0.0 freigegeben (Nutzer 25.12.2026, Sitzung AppDesign 0077, im Fenster) |
 | 0.4.26 | 25.12.2026 | Kapitel 8: Die technischen Festlegungen des Konzepts sind entschieden (Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) |
 | 0.4.25 | 25.12.2026 | Schritt 1.3: Gitleaks, Oxlint statt ESLint (Nucleus/E-53; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) |
 | 0.4.24 | 25.12.2026 | Fertige Werkzeuge: ESLint als Versuch, axe-core und Stryker in 1.3, fast-check in 2.3 (Nucleus/E-51; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) |

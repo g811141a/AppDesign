@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.31.0** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 1.0.0** · Stand 25.12.2026 · freigegeben
 
 ## 0. Über dieses Dokument
 
@@ -14,8 +14,8 @@ Die Zentralkern-Architektur beschreibt, wie AppDesign als Framework aufgebaut is
 | **Quelle** | `Zentralkern-Architektur.md` im Repo AppDesign |
 | **PDF** | im Bean-Katalog ganz oben unter ‚Grundlagen‘, immer in der letzten Version, daneben der Umsetzungsplan und die Änderungen aller Beans |
 | **Gilt für** | AppDesign und alle Apps, die darauf bauen |
-| **Freigabe** | Version 1.0.0 gibt der Nutzer frei |
-| **Nummern** | Kapitel und Abschnitte behalten ab 1.0.0 ihre Nummer. Neues kommt am Ende eines Kapitels dazu |
+| **Freigabe** | Version 1.0.0, freigegeben am 25.12.2026 |
+| **Nummern** | Kapitel und Abschnitte behalten ihre Nummer. Neues kommt am Ende eines Kapitels dazu |
 
 **Jede Aussage steht nur an einer Stelle:**
 
@@ -2717,6 +2717,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 1.0.0 | 25.12.2026 | Freigegeben, Inhalt wie 0.31.0 (Nutzer 25.12.2026, Sitzung AppDesign 0077, im Fenster) |
 | 0.31.0 | 25.12.2026 | Die sechs technischen Festlegungen in 22.2 gelten (Nucleus/E-4, Nucleus/E-5, Nucleus/E-7, Nucleus/E-9, Nucleus/E-14, Nucleus/E-16; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) |
 | 0.30.0 | 25.12.2026 | Gitleaks als Werkzeug, Oxlint statt ESLint im Versuch (15.11, 22.3), Sicherheitsprüfung für den Server vorgemerkt (18.4), nach Tipps von Gemini (Nucleus/E-53; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) |
 | 0.29.0 | 25.12.2026 | Fertige Werkzeuge mit drei Grenzen (15.11, 22.3, Nucleus/E-51), feste Regel bei gleichem Zeitpunkt (11.3, Nucleus/E-52; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) |
