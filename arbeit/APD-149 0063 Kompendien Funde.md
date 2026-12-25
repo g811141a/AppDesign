@@ -113,3 +113,40 @@ function createContainer() {
   return { define, order, start, open, get: id => ready.get(id), stop: () => end(appBeans) };
 }
 ```
+
+### F-2 Gemeinsamer Vertrag aller Eingabefelder (Nutzer 25.12.2026, Entscheidung Nucleus/E-37)
+
+Neuer Abschnitt am Ende von Kapitel 7, Verweise aus 11.5 und 12.3:
+
+| Teil | Bedeutung |
+|---|---|
+| `value` | der Inhalt als Zahl, Text, Datum oder Auswahl. Leer ist immer `null`, nur ein Schalter ist nie leer (`false`) |
+| `required`, `disabled`, `readOnly` | Pflicht; gesperrt; nur lesen, aber gut lesbar und auswählbar |
+| `error` | Fehlertext am Feld, leer = kein Fehler |
+| `focus()` | setzt den Cursor in das Feld |
+| `change` | nur bei einer Eingabe des Benutzers, mit `{ value }`. Setzt die App einen Wert, bleibt es still, wie bei HTML |
+
+- **Neue Feldart:** Besteht sie die gemeinsame Prüfung, arbeiten `validation`, `autosave` und `guidedform` sofort mit ihr.
+- **Umbau:** `textview.text` und `selection` der Auswahl werden zu `value`, der Leerwert von Text und Datum zu `null`. Gespeicherte Daten bleiben, wie sie sind: Ein leerer Text gilt beim Lesen als leer.
+
+```js
+// Dieselbe Prüfung für jedes Eingabefeld. enter: Eingabe wie vom Benutzer, sample: gültiger Wert, empty: Wert ohne Inhalt
+function checkField(create, { enter, sample, empty = null }) {
+  const errors = [], same = (a, b) => JSON.stringify(a) === JSON.stringify(b), events = [];
+  const field = create({}), off = field.on('change', e => events.push(e.value));
+  const expect = (ok, text) => { if (!ok) errors.push(text); };
+  expect(same(field.value, empty), 'neues Feld ist nicht leer');
+  field.value = sample; expect(same(field.value, sample), 'gesetzter Wert kommt nicht unverändert zurück');
+  expect(events.length === 0, 'change gemeldet, obwohl die App den Wert gesetzt hat');
+  field.value = empty; expect(same(field.value, empty), 'Feld lässt sich nicht leeren');
+  enter(field, sample); expect(same(events, [sample]), 'Eingabe des Benutzers nicht genau einmal gemeldet');
+  for (const state of ['required', 'disabled', 'readOnly']) { field[state] = true; expect(field[state] === true, `${state} fehlt`); field[state] = false; }
+  field.error = 'Bitte prüfen.'; expect(field.error === 'Bitte prüfen.', 'error fehlt'); field.error = '';
+  for (const state of ['disabled', 'readOnly']) {
+    field.value = empty; field[state] = true; enter(field, sample);
+    expect(same(field.value, empty) && events.length === 1, `${state}: Eingabe wirkt trotzdem`); field[state] = false;
+  }
+  off(); enter(field, sample); expect(events.length === 1, 'meldet nach der Abmeldung weiter');
+  return errors;
+}
+```
