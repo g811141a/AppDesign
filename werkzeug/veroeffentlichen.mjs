@@ -41,6 +41,8 @@
 //        Seit 5.21.0 (APD-191): vor dem Prüflauf jeder vorbereiteten App laufen die Selbsttests der Repos, die mit ihr arbeiten (werkzeug/apps.json, selbsttests –
 //        Reiselogbuch: ReiseLogBuch-Import, werkzeug/pruefen.mjs --selbsttest, rund 1 min in Chromium und WebKit), gegen die vorbereitete Version. Rot, oder das
 //        Repo bzw. sein werkzeug/node_modules fehlt: Abbruch, nichts veröffentlicht – das Prüfwerkzeug des Imports war seit AppDesign 5.0.0 unbemerkt kaputt.
+//        Seit Umsetzungsplan Schritt 1.3 (APD-149): vor allen Prüfungen sucht Gitleaks (werkzeug/secrets.mjs) in jedem Commit, der noch nicht auf main ist, nach Passwörtern
+//        und Schlüsseln. Ein Fund oder ein fehlendes Gitleaks: Abbruch, nichts veröffentlicht.
 //   node werkzeug/veroeffentlichen.mjs probe [--app reiselogbuch] [--loeschen]
 //        (seit 5.2.0, APD-162, Handwerkzeug) legt nur die Kopie des Probe-Prüflaufs an (wie los, ohne Prüfung) bzw. löscht sie mit --loeschen.
 //   node werkzeug/veroeffentlichen.mjs stufe [--app reiselogbuch]
@@ -51,7 +53,7 @@
 // Für den Selbsttest: --ad-dir <Ordner>, VEROEFF_PAGES=success|failure|haengt (Pages-Lauf nachgebildet), VEROEFF_PAGES_MAX_S,
 // VEROEFF_WARTE_MS (Grundzeit der Wiederholungen, Standard 1000 → 2, 4, 8, 16 s); seit 4.47.0 (APD-102) VEROEFF_FETCH_FEHLT=n (die ersten
 // n git fetch scheitern, APD-102/M-7) und VEROEFF_OHNE_VORHER=1 (Gegenprobe APD-102/M-8: kein Zusammenführen vor dem Prüflauf); seit 4.58.0
-// VEROEFF_GEGENPROBE=stufe (Gegenprobe APD-128/M-17: Code wird nicht verglichen); seit 5.21.0 VEROEFF_GEGENPROBE=selbsttests (Gegenprobe APD-191/T-4); seit 5.17.0 VEROEFF_GEGENPROBE=werkzeug (APD-147/T-38: ui.js wird nicht verglichen); seit 5.3.0 VEROEFF_GEGENPROBE=fassung (Gegenprobe APD-164/V-6:
+// VEROEFF_GEGENPROBE=stufe (Gegenprobe APD-128/M-17: Code wird nicht verglichen); seit 5.21.0 VEROEFF_GEGENPROBE=selbsttests (Gegenprobe APD-191/T-4); VEROEFF_GEGENPROBE=geheimnisse (Gegenprobe APD-149/GL-8); seit 5.17.0 VEROEFF_GEGENPROBE=werkzeug (APD-147/T-38: ui.js wird nicht verglichen); seit 5.3.0 VEROEFF_GEGENPROBE=fassung (Gegenprobe APD-164/V-6:
 // --fassung wird nicht übernommen) und VEROEFF_GEGENPROBE=wackler (Gegenprobe APD-163/W-4: Wackler-Ausgaben der Kopie werden nicht gesichert).
 import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, copyFileSync, lstatSync, unlinkSync, symlinkSync, readdirSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -59,6 +61,7 @@ import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
 import { vergleiche, fassungQuellen, fassungListe, pruefsummen, checkFassungen, arbeitsOrdner } from '../tests/version.mjs';
 import { bewerte, bewerteWerkzeug, pruefungenAusListe } from './pruefstufe.mjs';
+import { findSecrets } from './secrets.mjs';
 
 const argv = process.argv.slice(2), befehl = argv[0];
 const opt = n => { const i = argv.indexOf(n); return i < 0 ? undefined : argv[i + 1]; };
@@ -367,6 +370,10 @@ const WERKZEUG_SELBSTTESTS = [['tests/lauf-selbsttest.mjs', ['tests/lauf.mjs', '
   ['werkzeug/veroeffentlichen-selbsttest.mjs', ['werkzeug/veroeffentlichen.mjs', 'werkzeug/veroeffentlichen-selbsttest.mjs', 'werkzeug/pruefstufe.mjs']],
   ['tests/messung.mjs', ['werkzeug/messung.mjs', 'tests/messung.mjs']],
   ['tests/context-guard.mjs', ['werkzeug/context-guard.mjs', 'tests/context-guard.mjs']],   // Bremse an der Arbeitsgrenze (Umsetzungsplan Schritt 0.6, APD-149)
+  ['tests/beans.mjs', ['werkzeug/beans.mjs', 'werkzeug/brief.mjs', 'werkzeug/assemble.mjs', 'tests/beans.mjs', 'v6', 'arbeit/umbau']],   // Steckbriefe und Verteilung der Sätze (Schritt 1.2, APD-149)
+  ['tests/safari-facts.mjs', ['tests/safari-facts.mjs', 'tests/safari-facts.json', 'tests/safari.mjs', 'tests/abspielen.mjs', 'tests/messungen', 'README - Designrichtlinie allgemein.md']],   // Safari-Erfahrungen (Schritt 1.4, APD-149)
+  ['tests/layers.mjs', ['werkzeug/layers.mjs', 'werkzeug/layers.json', 'werkzeug/external.mjs', 'tests/layers.mjs', 'v6']],   // Schichten in v6/ (Schritt 1.3, APD-149)
+  ['tests/secrets.mjs', ['werkzeug/secrets.mjs', 'werkzeug/gitleaks.toml', 'werkzeug/external.mjs', 'tests/secrets.mjs']],
   ['tests/assemble.mjs', ['werkzeug/assemble.mjs', 'tests/assemble.mjs', 'v6']],   // v6/ ergibt wieder die alten Dateien (Umsetzungsplan Schritt 1.1, APD-149)
   ['tests/lagebild.mjs', ['werkzeug/lagebild.mjs', 'tests/lagebild.mjs', 'werkzeug/backlog.mjs', 'werkzeug/messung.mjs']]];   // seit 5.10.0 (APD-170/J-4)
 // geändert = der Arbeitsstand weicht von origin/main ab (auch noch nicht committet); ohne origin/main lieber prüfen
@@ -605,6 +612,12 @@ async function los() {
     if (!fassungListe(AD).includes(appFassung(a))) abbruch(`${a.titel} braucht die Fassung ${appFassung(a)}, die es in AppDesign nicht gibt`);
   });
   if (!apps.length && nurApp) abbruch('--nur-app, aber keine App ist vorbereitet (Version wie auf origin/main)');
+  // Zentralkern-Architektur 15.11 (APD-149/GL-7 bis GL-9): keine Passwörter und Schlüssel veröffentlichen, auch nicht in einem früheren Commit des Zweigs
+  if (process.env.VEROEFF_GEGENPROBE !== 'geheimnisse') for (const [name, dir] of [...(nurApp ? [] : [['AppDesign', AD]]), ...apps.map(a => [a.titel, a.dir])]) {
+    let funde; try { funde = findSecrets(pfad(dir), { base: 'origin/main' }); } catch (e) { abbruch(`${name}: Suche nach Passwörtern und Schlüsseln nicht möglich – ${e.message}\n  Nichts geprüft, nichts veröffentlicht.`); }
+    if (funde.length) abbruch(`${name}: mögliche Passwörter oder Schlüssel – nichts geprüft, nichts veröffentlicht:\n${funde.map(f => `    ${f}`).join('\n')}\n  Echt: ungültig machen und den Commit neu machen. Fehlalarm: mit Grund in werkzeug/gitleaks.toml`);
+    console.log(`✓ ${name}: keine Passwörter oder Schlüssel in den neuen Commits`);
+  }
   // APD-162 (seit 5.2.0): ohne vorbereitete App (und ohne --nur-app) der Probe-Prüflauf über eine Kopie jeder App neben AppDesign
   const probes = !apps.length && !nurApp ? APPS.filter(a => existsSync(new URL('index.html', a.dir))) : [];
   if (!apps.length) console.log(`ℹ Keine App vorbereitet – nur AppDesign ${X} (Apps bleiben auf ihrer Fassung)${probes.length ? ` – Probe-Prüflauf über eine Kopie (${probes.map(a => a.titel).join(', ')})` : ' – keine App neben AppDesign, kein Probe-Prüflauf'}`);
