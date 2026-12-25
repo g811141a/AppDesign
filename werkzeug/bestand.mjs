@@ -48,7 +48,9 @@ for (const f of Object.keys(fest.zweige)) dazu('Nur auf anderen Zweigen', `Zweig
 // offen = zieht noch um · umgezogen = im neuen Stand belegt · bleibt = gilt und bleibt, wo es ist · erledigt = schon ersetzt, mit Beleg · gestrichen = nur mit Ja des Nutzers
 const fehler = [], orte = plan.orte, muster = Object.keys(plan.bestand).filter(k => k.endsWith('*')).sort((a, b) => b.length - a.length), benutzt = new Set();
 const eintrag = id => { const k = Object.hasOwn(plan.bestand, id) ? id : muster.find(m => id.startsWith(m.slice(0, -1))); if (!k) return null; benutzt.add(k); const e = plan.bestand[k]; return Array.isArray(e) ? e : [e, 'offen', '']; };
-const neu = existsSync(`${AD}v6`) ? readdirSync(`${AD}v6`, { recursive: true }).filter(f => /\.(mjs|js|json|css)$/.test(f) && statSync(`${AD}v6/${f}`).isFile()).map(f => lies(`${AD}v6/${f}`)).join('\n') : '';
+// Die nur zerlegten Dateien (v6/order.json, Schritt 1.1) sind noch der alte Stand: Ihre Kommentare belegen keinen Umzug
+const unchanged = new Set(existsSync(`${AD}v6/order.json`) ? ['order.json', ...Object.values(JSON.parse(lies(`${AD}v6/order.json`)).files).flat()] : []);
+const neu = existsSync(`${AD}v6`) ? readdirSync(`${AD}v6`, { recursive: true }).filter(f => /\.(mjs|js|json|css)$/.test(f) && !unchanged.has(f) && statSync(`${AD}v6/${f}`).isFile()).map(f => lies(`${AD}v6/${f}`)).join('\n') : '';
 const enthaelt = n => new RegExp(`(?<![\\w-])${n.replace(/[./]/g, '\\$&')}(?!\\d)`).test(neu), alleNummern = new Set(), abgehakt = plan.abgehakt ?? {};
 const konzept = lies(`${AD}README - Zentralkern-Architektur.md`), schritte = lies(`${U}Umsetzungsplan.md`), jetztZA = lies(`${AD}README - Zusammenarbeit allgemein.md`);
 for (const [k, o] of Object.entries(orte)) {
