@@ -1,6 +1,6 @@
 # Einschätzung des Gutachtens von Gemini
 
-**Version 0.1.0** · Stand 25.12.2026 · Sitzung AppDesign 0075 · begutachtet wurde Konzept 0.24.0
+**Version 0.1.0** · Stand 25.12.2026 · Sitzung AppDesign 0075 · begutachtet wurde Konzept 0.24.0 · Vorschläge 1 bis 3 **freigegeben** (Nutzer 25.12.2026, im Fenster)
 
 ## Kurz
 
