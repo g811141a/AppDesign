@@ -366,6 +366,7 @@ const WERKZEUG_SELBSTTESTS = [['tests/lauf-selbsttest.mjs', ['tests/lauf.mjs', '
  
   ['werkzeug/veroeffentlichen-selbsttest.mjs', ['werkzeug/veroeffentlichen.mjs', 'werkzeug/veroeffentlichen-selbsttest.mjs', 'werkzeug/pruefstufe.mjs']],
   ['tests/messung.mjs', ['werkzeug/messung.mjs', 'tests/messung.mjs']],
+  ['tests/context-guard.mjs', ['werkzeug/context-guard.mjs', 'tests/context-guard.mjs']],   // Bremse an der Arbeitsgrenze (Umsetzungsplan Schritt 0.6, APD-149)
   ['tests/lagebild.mjs', ['werkzeug/lagebild.mjs', 'tests/lagebild.mjs', 'werkzeug/backlog.mjs', 'werkzeug/messung.mjs']]];   // seit 5.10.0 (APD-170/J-4)
 // geändert = der Arbeitsstand weicht von origin/main ab (auch noch nicht committet); ohne origin/main lieber prüfen
 const geaendertSeitMain = (dir, dateien) => { try { execFileSync('git', ['-C', pfad(dir), 'diff', '--quiet', 'origin/main', '--', ...dateien]); return false; } catch { return true; } };
