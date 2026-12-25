@@ -1,7 +1,8 @@
-// AppDesign · Prüfung der Bremse an der Arbeitsgrenze werkzeug/context-guard.mjs (Umsetzungsplan Schritt 0.6, APD-149/B-1 bis APD-149/B-9)
+// AppDesign · Prüfung der Bremse an der Arbeitsgrenze werkzeug/context-guard.mjs (Umsetzungsplan Schritt 0.6, APD-149/B-1 bis APD-149/B-10)
 // mit künstlichen Sitzungsdateien in einem Ordner auf Zeit; das Werkzeug läuft dabei als eigener Prozess, so wie Claude Code es aufruft.
 // Aufruf: node tests/context-guard.mjs (braucht kein Playwright). Gegenproben, müssen rot werden:
 //   --gegenprobe limit   die Grenze gilt nicht · --gegenprobe agent   der Hilfsagent bekommt den Stand der Hauptsitzung · --gegenprobe shell   jeder Befehl gilt als erlaubt
+//   --gegenprobe compact   der Hook PreCompact lässt das Zusammenfassen zu
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, cpSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -63,7 +64,13 @@ check(guard('Grep').denied, 'APD-149/B-8 letzter Aufruf wird auch hinter 1,6 MB 
 // B-9 Fehler sperren nicht, stehen aber da
 r = guard('Grep', {}, { path: join(dir, 'fehlt.jsonl') }); check(r.code === 0 && !r.denied && /Sitzungsdatei fehlt/.test(r.err), `APD-149/B-9 ohne Sitzungsdatei keine Sperre, aber ein Hinweis (${JSON.stringify(r)})`);
 r = spawnSync(process.execPath, [join(tools, 'context-guard.mjs')], { input: 'kein JSON', encoding: 'utf8' }); check(r.status === 1 && !r.stdout && /nichts gesperrt/.test(r.stderr), 'APD-149/B-9 unlesbare Eingabe sperrt nicht (Rückgabewert 1, nicht 2)');
+// B-10 Sperre in .claude/settings.json: Schalter aus, und fehlt er einmal, lehnt der Hook PreCompact jedes automatische Zusammenfassen ab (Rückgabewert 2)
+const settings = JSON.parse(readFileSync(new URL('../.claude/settings.json', import.meta.url), 'utf8'));
+check(settings.autoCompactEnabled === false, 'APD-149/B-10 autoCompactEnabled ist nicht false');
+const hook = settings.hooks?.PreCompact?.find(h => ['', '*', 'auto'].includes(h.matcher ?? ''))?.hooks?.[0]?.command ?? '';
+r = spawnSync('sh', ['-c', broken === 'compact' ? hook.replace('exit 2', 'exit 0') : hook], { input: '{"trigger":"auto"}', encoding: 'utf8' });
+check(r.status === 2, `APD-149/B-10 PreCompact lehnt nicht ab (Rückgabewert ${r.status})`);
 
 rmSync(dir, { recursive: true, force: true });
 if (errors.length) { console.error(errors.map(e => `✗ context-guard: ${e}`).join('\n')); process.exit(1); }
-console.log('✓ context-guard: Hinweis ab 90 %, Sperre an der Arbeitsgrenze, Sichern und Übergeben frei, Hilfsagenten einzeln (APD-149/B-1 bis B-9)');
+console.log('✓ context-guard: Hinweis ab 90 %, Sperre an der Arbeitsgrenze, Sichern und Übergeben frei, Hilfsagenten einzeln, Zusammenfassen gesperrt (APD-149/B-1 bis B-10)');

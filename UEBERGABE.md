@@ -2,6 +2,14 @@
 
 **Stand 25.12.2026** · geschrieben in ‚AppDesign 0077‘ kurz vor der Arbeitsgrenze, Schritt 0.6 ist gebaut (Zusammenarbeitsmodell 0 Nr. 13). Gilt auf dem Zweig `bau-0063-nacht`, auf `main` steht eine ältere. Nächste Chatnummer: **0078**, danach 0079. Sitzungsgröße 0077: rund 450.000 Token, nie zusammengefasst.
 
+## 0. Nachtrag aus 0078 (laufend, gilt vor allem Folgenden)
+
+- **Sperre und Bremse geprüft:** gelten in 0078, auch mit angehängtem ReiseLogBuch (`arbeit/APD-149 0078 Sperre geprüft, Fragen vor Etappe 1.md`).
+- **Zweite Sicherung `PreCompact`:** erprobt und eingebaut, Zusammenarbeitsmodell 3.35.0. In einer frischen Sitzung noch nachsehen, ob `~/.claude/settings.json` den Hook aus der Umgebung enthält.
+- **Sicherung des Projekts:** 25.12.2026, dem Nutzer übergeben. In die Tabelle in Kapitel 1 des Plans kommt sie mit dessen nächster Version.
+- **Etappe 1: Ja des Nutzers liegt vor.** Offen ist, wie sie umgesetzt wird (`arbeit/APD-149 0078 Token sparen in Etappe 1.md`): Der Nutzer schreibt dazu im Chat. Gebaut ist noch nichts.
+- Der Zweig `probe-0078-precompact` ist erledigt und nicht zu übernehmen.
+
 ## 1. Lagebild
 
 - **Veröffentlicht (`main`):** AppDesign 5.27.0, Reiselogbuch 3.83.0 (lädt AppDesign 5.26.0), ReiseLogBuch-Import 1.6.0. Keine Version vorbereitet.

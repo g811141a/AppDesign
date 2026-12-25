@@ -66,6 +66,7 @@
 - **Sicherung nach Etappe 0: ja** (Nutzer 25.12.2026, Sitzung AppDesign 0078, im Fenster). Am selben Tag erstellt, Wiederherstellung geprüft, Dateien übergeben.
 - **Etappe 1 ‚Ordnen‘: ja, beginnen** (Nutzer 25.12.2026, Sitzung AppDesign 0078, im Fenster). Das Ja gilt für die ganze Etappe (Zusammenarbeitsmodell 0 Nr. 32), zuerst kommt die Sicherung.
 - **Probe des Hooks `PreCompact`: ja** (Nutzer 25.12.2026, Sitzung AppDesign 0078, im Chat: ‚ja du kannst die probe-sitzung testen. Außerdem überlege, wie du im chart token sparen kannst indem du hilfsagenten beschäftigst oder weitere chats startest‘). Zweig `probe-0078-precompact`. Vorschlag zum Tokensparen: `arbeit/APD-149 0078 Token sparen in Etappe 1.md`.
+- **Hook `PreCompact` einbauen: ja, Wortlaut zu 0 Nr. 13: ja** (Nutzer 25.12.2026, Sitzung AppDesign 0078, im Fenster). Zusammenarbeitsmodell 3.35.0, auch im Setup-Skript der Umgebung ‚Standard‘. `arbeit/APD-149 0078 Ergebnis PreCompact.md`.
 - **Dateinamen mit Version** (Nutzer 25.12.2026: ‚bitte halte fest, dass du bei den dateinamen die versionsnummer wieder angibst‘). Gilt für jede Datei an den Nutzer. In Konzept 0.20.1 (21.2), `werkzeug/architektur.mjs` legt die Kopien so ab; Regel für die Zusammenarbeit (2.3) kommt mit Etappe 1 zur Freigabe.
 - **Eingearbeitet** in Konzept 0.10.0 und Umsetzungsplan 0.4.1; dabei die doppelte Aussage zu zwei offenen Fenstern entfernt.
 

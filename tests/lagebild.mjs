@@ -80,12 +80,13 @@ pruefe(text.includes('⚠ `CLAUDE_CODE_EFFORT_LEVEL` gesetzt (medium)'), 'APD-17
 pruefe(GRENZE === 500000 && text.includes('Schwelle 400.000 (40 % von 1.000.000) – ⚠ das Gespräch kann gekürzt werden (0 Nr. 13) – ⚠ Schwelle unter der Grenze für die Übergabe (500.000'), 'APD-170/L-6 Autocompact an und Schwelle unter der Grenze mit ⚠');
 pruefe(text.includes('⚠ Pages nicht lesbar'), 'APD-170/L-7 ohne Netz ‚⚠ Pages nicht lesbar‘');
 pruefe(text.includes('- **Nutzungsgrenze, Schwelle:** (aus get_session ergänzen)'), 'APD-170/L-8 Zeile ‚(aus get_session ergänzen)‘');
-pruefe(warnungen.length === 8, `APD-170/L-2 bis L-7 acht Auffälligkeiten (ist ${warnungen.length})`);
+pruefe(warnungen.length === 9, `APD-170/L-2 bis L-7 neun Auffälligkeiten (ist ${warnungen.length})`);
 const aus = lagebild(sammle({ ad, datei: dateiMit('b.jsonl', sitzung(false)), env: { DISABLE_AUTO_COMPACT: '1' }, ohneNetz: true }), { chat: '0001' });
+pruefe(aus.includes('⚠ Hook `PreCompact` fehlt'), 'APD-170/L-6 fehlender Hook PreCompact mit ⚠');
 pruefe(aus.includes('⚠ Automatisches Zusammenfassen aus (DISABLE_AUTO_COMPACT), aber ohne Bremse'), 'APD-170/L-6 Autocompact aus ohne Bremse mit ⚠');
 
 // Fall 2: alles in Ordnung – gekürzt wird nie, die Bremse ist eingerichtet (APD-149, Schritt 0.6)
-schreibe('AppDesign/.claude/settings.json', JSON.stringify({ autoCompactEnabled: false, hooks: { PreToolUse: [{ hooks: [{ type: 'command', command: 'node werkzeug/context-guard.mjs' }] }] } }));
+schreibe('AppDesign/.claude/settings.json', JSON.stringify({ autoCompactEnabled: false, hooks: { PreToolUse: [{ hooks: [{ type: 'command', command: 'node werkzeug/context-guard.mjs' }] }], PreCompact: [{ matcher: 'auto', hooks: [{ type: 'command', command: 'echo gesperrt >&2; exit 2' }] }] } }));
 schreibe('ProbeApp/BACKLOG.md', backlog(false));
 const d = sammle({ ad, datei: dateiMit('c.jsonl', sitzung(false)), env: { CLAUDE_EFFORT: 'high', CLAUDE_AUTOCOMPACT_PCT_OVERRIDE: '80', CLAUDE_CODE_AUTO_COMPACT_WINDOW: '980000' }, ohneNetz: true });
 d.ad.pages = { sha: 'abc1234', status: 'completed', conclusion: 'success' };

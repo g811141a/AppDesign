@@ -1,6 +1,6 @@
 # Zweite Sicherung `PreCompact`: Ergebnis und Wortlaut
 
-**Stand 25.12.2026** · Sitzung AppDesign 0078 · Vorschlag, noch nichts eingebaut
+**Stand 25.12.2026** · Sitzung AppDesign 0078 · eingebaut auf `bau-0063-nacht`, Wortlaut **freigegeben** (Nutzer 25.12.2026, im Fenster), Zusammenarbeitsmodell 3.35.0
 
 ## Ergebnis: Sie wirkt
 

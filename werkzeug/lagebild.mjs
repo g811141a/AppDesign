@@ -43,15 +43,17 @@ export function modellUndAufwand(zeilen) {
   return { modell, eingestellt, aufwand, aufrufe: aufrufe.length, rueckfall };
 }
 
-// Autocompact aus der Umgebung und den settings.json (soweit lesbar): an/aus, Prozent, Fenster, Schwelle; Bremse = Hook mit context-guard.mjs (APD-149, Schritt 0.6)
+// Autocompact aus der Umgebung und den settings.json (soweit lesbar): an/aus, Prozent, Fenster, Schwelle; Bremse = Hook mit context-guard.mjs,
+// ablehnen = Hook PreCompact, der das Zusammenfassen verbietet, falls der Schalter fehlt (APD-149, Schritt 0.6)
 export function autocompact(env, settings = []) {
   const aus = ['DISABLE_AUTO_COMPACT', 'DISABLE_COMPACT'].filter(n => env[n] && env[n] !== '0' && env[n] !== 'false');
   if (settings.some(s => s?.autoCompactEnabled === false)) aus.push('autoCompactEnabled');
   const bremse = settings.some(s => JSON.stringify(s?.hooks?.PreToolUse ?? '').includes('context-guard.mjs'));
+  const ablehnen = settings.some(s => JSON.stringify(s?.hooks?.PreCompact ?? '').includes('exit 2'));
   const pct = env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE ? +env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE : null;
   const fenster = env.CLAUDE_CODE_AUTO_COMPACT_WINDOW ? +env.CLAUDE_CODE_AUTO_COMPACT_WINDOW : null;
   const schwelle = pct && fenster ? Math.round(fenster * pct / 100) : null;
-  return { aus, bremse, pct, fenster, schwelle };
+  return { aus, bremse, ablehnen, pct, fenster, schwelle };
 }
 
 // Pages-Lauf des neuesten Commits von main (gh api wie veroeffentlichen.mjs); null = nicht lesbar
@@ -174,10 +176,11 @@ export function lagebild(d, { chat = '????', jetzt = new Date() } = {}) {
   }
   out.push(d.env.CLAUDE_CODE_EFFORT_LEVEL ? `- ${W(`\`CLAUDE_CODE_EFFORT_LEVEL\` gesetzt (${d.env.CLAUDE_CODE_EFFORT_LEVEL})`)} – übergeht die Einstellung im Chat (2.5).` : '- `CLAUDE_CODE_EFFORT_LEVEL` ungesetzt.');
   const ac = autocompact(d.env, d.settings);
-  if (ac.aus.length) out.push(ac.bremse ? `- **Automatisches Zusammenfassen:** aus (${ac.aus.join(', ')}), Bremse an der Arbeitsgrenze eingerichtet; mit get_session bestätigen (\`autocompact_state\`).`
+  if (ac.aus.length) out.push(ac.bremse ? `- **Automatisches Zusammenfassen:** aus (${ac.aus.join(', ')}), Bremse an der Arbeitsgrenze eingerichtet; mit get_session bestätigen (\`autocompact_state\`), wenn es den Wert nennt.`
     : `- ${W(`Automatisches Zusammenfassen aus (${ac.aus.join(', ')}), aber ohne Bremse`)} – die Sitzung endet am vollen Fenster (0 Nr. 13).`);
   else if (ac.schwelle !== null) out.push(`- **Autocompact:** an, Schwelle ${zahl(ac.schwelle)} (${ac.pct} % von ${zahl(ac.fenster)}) – ${W('das Gespräch kann gekürzt werden (0 Nr. 13)')}${ac.schwelle < GRENZE ? ` – ${W(`Schwelle unter der Grenze für die Übergabe (${zahl(GRENZE)}, 0 Nr. 13)`)}` : ''}.`);
   else out.push(`- **Autocompact:** an${ac.pct ? ` (\`CLAUDE_AUTOCOMPACT_PCT_OVERRIDE\` = ${ac.pct} %)` : ''} – ${W('das Gespräch kann gekürzt werden (0 Nr. 13)')}; Schwelle (aus get_session ergänzen).`);
+  out.push(ac.ablehnen ? '- **Zweite Sicherung:** Der Hook `PreCompact` lehnt jedes automatische Zusammenfassen ab.' : `- ${W('Hook `PreCompact` fehlt')} – ohne den Schalter würde gekürzt (0 Nr. 13).`);
   out.push('- **Nutzungsgrenze, Schwelle:** (aus get_session ergänzen)', '');
   out.push('## Auffälligkeiten', '', ...(warn.length ? warn.map(w => `- ${WARN} ${w}`) : ['- keine']), '');
   return out.join('\n');

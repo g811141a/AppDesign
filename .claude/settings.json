@@ -6,6 +6,14 @@
     ]
   },
   "hooks": {
+    "PreCompact": [
+      {
+        "matcher": "auto",
+        "hooks": [
+          { "type": "command", "command": "echo 'Automatisches Zusammenfassen gesperrt (Zusammenarbeitsmodell 0 Nr. 13)' >&2; exit 2", "timeout": 20 }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": "",

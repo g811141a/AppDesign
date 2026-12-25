@@ -1,6 +1,6 @@
 # Zusammenarbeitsmodell
 
-**Version 3.34.0** · Stand 25.12.2026
+**Version 3.35.0** · Stand 25.12.2026
 
 So arbeiten der Nutzer und Claude bei allen Web-Apps für iPad und iPhone von g811141a zusammen. Hauptsitzung, weitere Sitzungen und Hilfsagenten
 richten sich danach. Das Modell lebt: Zeigt die Arbeit, dass eine Regel fehlt oder nicht hilft, schlägt Claude eine Änderung vor (Nr. 29). Die Datei
@@ -226,7 +226,8 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
 13. **Übergabe nach dem Thema, nie kürzen lassen:** Eine Sitzung arbeitet ihr Thema bis zum Ende (Version veröffentlicht und Bericht gegeben bzw. Entscheidung
     eingetragen); ist es abgeschlossen, schlägt Claude die Übergabe vor – in der Vorarbeit (Nr. 25) übergibt Claude dann selbst. **Der Kontext wird
     nie automatisch zusammengefasst** – nicht in der Hauptsitzung, nicht in weiteren Sitzungen, nicht bei Hilfsagenten. **Sperre:** Das automatische
-    Zusammenfassen ist abgeschaltet (`autoCompactEnabled: false`). **Bremse:** `werkzeug/context-guard.mjs` weist ab 90 % der Arbeitsgrenze darauf hin
+    Zusammenfassen ist abgeschaltet (`autoCompactEnabled: false`). Fehlt der Schalter einmal, lehnt der Hook `PreCompact` es ab (bei Hilfsagenten nicht
+    erprobt). **Bremse:** `werkzeug/context-guard.mjs` weist ab 90 % der Arbeitsgrenze darauf hin
     und lässt ab der Arbeitsgrenze nur noch Sichern und Übergeben zu. Beide gelten auch bei Hilfsagenten, und Claude umgeht sie nie. Vorher übergibt
     Claude **ohne Rückfrage**, sobald der Kontext die **Arbeitsgrenze** erreicht hat: etwa 90 % der
     Autocompact-Schwelle (`get_session`, sonst aus der Umgebung), höchstens 500.000 Token (beides meldet `messung.mjs` mit ‚⚠ Übergabe fällig‘).
@@ -235,7 +236,8 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
     laufenden Schritt, nie mitten in einem Bau oder Prüflauf: Übergabe schreiben (Nr. 14) und die neue Sitzung selbst starten (2.5).
     Eine offene Frage an den Nutzer (z. B. Rückmeldung zu Usertests) geht mit in die Übergabe und wird in der neuen Sitzung gestellt.
     Wurde trotzdem einmal zusammengefasst, sagt Claude es in der nächsten Antwort und übergibt nach dem laufenden Schritt. Prüfung:
-    `tests/context-guard.mjs` (Bremse, mit Gegenproben); Sperre mit `get_session` (`autocompact_state`); sonst Selbstkontrolle anhand von `messung.mjs`.
+    `tests/context-guard.mjs` (Bremse, mit Gegenproben); Sperre mit `lagebild.mjs` (Schalter und Hook), dazu
+    `get_session` (`autocompact_state`), wenn es den Wert nennt; sonst Selbstkontrolle anhand von `messung.mjs`.
 14. **Übergabe** sofort nach `UEBERGABE.md` im Repo AppDesign schreiben und veröffentlichen, mit Starttext (2.5); am Ende der
     Antwort fett **‚Die Sitzung (Chat) ist damit beendet!‘**. Prüfung: Selbstkontrolle.
 15. **Beginn einer Sitzung:** lesen – `UEBERGABE.md`, **diese ganze Datei** (einmal je Sitzung), die Überschriften der

@@ -4454,5 +4454,6 @@
 {"id":"6b300ab414","doc":"README - Zusammenarbeit allgemein.md","part":"0. Nr. 13","text":"Prüfung: tests/context-guard.mjs (Bremse, mit Gegenproben);"},
 {"id":"4f83991de0","doc":"README - Zusammenarbeit allgemein.md","part":"0. Nr. 13","text":"Sperre mit get_session (autocompact_state);"},
 {"id":"c7fab828aa","doc":"README - Zusammenarbeit allgemein.md","part":"0. Nr. 13","text":"sonst Selbstkontrolle anhand von messung.mjs."},
-{"id":"478aa314ce","doc":"README - Zusammenarbeit allgemein.md","part":"2.5 Übergabe, neue Sitzung, Lagebild","text":"das Zusammenfassen muss aus sein (0 Nr. 13)."}
+{"id":"478aa314ce","doc":"README - Zusammenarbeit allgemein.md","part":"2.5 Übergabe, neue Sitzung, Lagebild","text":"das Zusammenfassen muss aus sein (0 Nr. 13)."},
+{"id":"ad331ac5ff","doc":"README - Zusammenarbeit allgemein.md","part":"0. Nr. 13","text":"Fehlt der Schalter einmal, lehnt der Hook PreCompact es ab (bei Hilfsagenten nicht erprobt)."}
 ]
