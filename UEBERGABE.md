@@ -28,7 +28,7 @@ Die Regel ‚Alles zur Aufgabe mit einem Befehl‘ (21.8, `brief.mjs`) kommt ers
 
 ## 4. Danach
 
-1. **Weiter diskutieren:** Der Nutzer will bestehende Regelungen weiter aufarbeiten, besonders das Zusammenarbeitsmodell (‚wir haben da sicher noch nicht alles durch‘). Ein Thema nach dem anderen, mit Empfehlung, Nachteilen und Alternative.
+1. **Weiter diskutieren:** Der Nutzer will bestehende Regelungen weiter aufarbeiten, besonders das Zusammenarbeitsmodell (‚wir haben da sicher noch nicht alles durch‘). Ein Thema nach dem anderen, mit Empfehlung, Nachteilen und Alternative. Drei vorgeschlagene Themen: `arbeit/APD-149 0075 Themen Zusammenarbeitsmodell.md`.
 2. Umsetzungsplan besprechen, beginnend mit Etappe 1.
 3. Freigabe von Konzept 1.0.0 (mit 22.2) und Umsetzungsplan. Danach die Frage nach einer Sicherung des Projekts, erst dann Etappe 1.
 4. Nächste AppDesign-Version nur mit Ja des Nutzers in der Sitzung, die `los` startet. Dabei: Konzept und Plan, Werkzeuge `sentences.mjs` und `concept-code.mjs`, APD-203, APD-204, die Dateien `0074 …` und `Lagebild 0074.md` vom Zweig `vorarbeit-prio1`.
