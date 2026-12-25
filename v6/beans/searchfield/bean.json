@@ -73,6 +73,8 @@
   ],
   "notes": [
     "Zweck: Suchen in der aktuellen Ansicht und in der zentralen Liste (15.4). Technisch: AD-Bean searchfield (R-1.13, Liste in 15) – die App legt zwei Exemplare an: eins im Inhalt mit Trefferführung, eins in der Liste (navigator: false); dazu searchWords und markWords (ui.js) für die Markierung. Die Bean rollt beim Öffnen und bei ⓧ ganz nach oben und gibt nach x ‚Suche beenden‘ den Fokus an ‚Mehr‘ zurück; die App nennt nur, was ein Eintrag ist und welche Felder durchsucht werden; suchen, filtern, zählen, beide Suchfelder gleich halten, ‚Suchen‘ und ⌘F übernimmt die Bean.",
+    "⌘F öffnet die Suche im offenen Eintrag, ohne offenen Eintrag die der Liste. Ist sie schon offen, setzt ⌘F nur den Cursor ins Feld, bei offenem Fenster oder Menü wirkt es nicht (R-4.7).",
+    "Eine Kachel ist ein Eintrag der zentralen Liste. Wer ihn bei gefüllter Suche öffnet, sieht denselben Begriff gleich im Inhalt gesucht. ‚1:1‘ heißt: Sind beide Suchfelder offen, steht jede Eingabe sofort auch im anderen (linkedSearchfield).",
     "Es gibt zwei x: Das x im Feld (ⓧ, grauer Kreis) leert nur die Eingabe. Das runde x rechts daneben beendet die Suche. ⌃ und ⌄ sind die Pfeile chevron-up und chevron-down.",
     "Feld bleibt beim Tippen: beim Tippen wird nur der Inhalt neu aufgebaut; das Suchfeld bleibt dasselbe Element und behält den Fokus (Baustein setHtml statt innerHTML) – sonst schließt Safari am iPhone die Tastatur kurz und Kopf- und Suchzeile zittern bei jedem Buchstaben.",
     "So steht das Feld in der zentralen Liste, der Seitenleiste (Bean sidebarlist): als Suchzeile unter dem Kopf (Platzhalter ‚In allen suchen‘, ohne Pfeile; AD-Bean searchfield mit navigator: false), Fokus im Feld.",

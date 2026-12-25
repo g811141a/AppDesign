@@ -14,7 +14,7 @@
     "trailingItems": { "default": [], "text": "Schaltflächen rechts aus den Befehlen, Einträge wie bei commands.toolbar; ein Feld ist eine Kapsel." },
     "backTitle": { "default": "Zurück", "text": "Name der Zurück-Schaltfläche (iPhone) – der Titel der Ansicht darunter." },
     "searchfield": { "default": null, "text": "AD-Bean searchfield; ihre Suchzeile steht als zweite Zeile, wenn sie aktiv ist." },
-    "commands": { "default": null, "text": "AD-Bean commands für trailingItems." }
+    "commands": { "default": null, "text": "AD-Bean commands für trailingItems; Pflicht, sobald es trailingItems gibt." }
   },
   "readOnly": {
     "element": "Die gezeichnete Kopfzeile oder null."
@@ -49,7 +49,7 @@
     "Abschnittsnummern in Klammern (z. B. 15.22) meinen die Designrichtlinie allgemein."
   ],
   "sources": [
-    { "title": "HIG – Toolbars", "url": "https://developer.apple.com/design/human-interface-guidelines/toolbars", "checked": "2026-11-26", "text": "Eine Leiste hat höchstens drei Gruppen und höchstens eine hervorgehobene Hauptaktion, und die steht rechts. Daran halten sich die Kapsel rechts und ihre Reihenfolge." },
+    { "title": "HIG – Toolbars", "url": "https://developer.apple.com/design/human-interface-guidelines/toolbars", "checked": "2026-11-26", "text": "Eine Leiste hat höchstens drei Gruppen und höchstens eine hervorgehobene Hauptaktion, und die steht rechts. Bei uns stehen die wichtigsten Aktionen zusammen in einer Kapsel rechts." },
     { "title": "UINavigationItem", "url": "https://developer.apple.com/documentation/uikit/uinavigationitem", "checked": "2026-12-22", "text": "Jede Ansicht beschreibt nur ihren Titel und ihre Schaltflächen, die Leiste zeichnet das System. Ebenso nennt die App der Bean nur title, trailingItems und backTitle." },
     { "title": "ToolbarItemPlacement", "url": "https://developer.apple.com/documentation/swiftui/toolbaritemplacement", "checked": "2026-11-26", "text": "Plätze in der Leiste sind nach ihrer Bedeutung benannt, etwa Bestätigen, Abbrechen oder Hauptaktion. Was nicht passt, wandert von selbst in ein Überlaufmenü. Bei uns steht das Mehr-Menü immer als letzte Schaltfläche in der Kapsel." }
   ],

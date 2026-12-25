@@ -41,7 +41,7 @@
   "notes": [
     "Den Grund, warum ein Befehl gerade nicht geht (R-4.14), gibt validate als subtitle zurück. Liefert validate enabled: false, zeigt das Menü den Punkt blass, im Kontextmenü und beim Wischen fehlt er.",
     "Rot wird ein Menüpunkt mit role: 'destructive'. Die Bean fragt nicht selbst nach: Die Rückfrage (R-4.12) öffnet execute über die Bean presentation. Die Sprechblase aus R-4.3 ist deren Abfrage.",
-    "Das Fenster aus R-4.11 öffnet ebenfalls execute. Sein Titel ist der label des Befehls.",
+    "Das Fenster aus R-4.11 öffnet ebenfalls execute. Den Titel setzt die App, er muss gleich lauten wie der label des Befehls.",
     "H-7 ist die Kennung aus der Vorarbeit (APD-149) für: derselbe Befehl, je Ort eine andere Darstellung.",
     "R-3.8 gilt auch für gesperrte Schaltflächen außerhalb der Kopfzeile. ‚Abbrechen‘ steht in Sprechblasen und Meldungen, nicht in dieser Bean.",
     "Die Menüs selbst zeichnet die Bean menu, ‚Zuletzt gelöscht‘ (R-7.10) ist die Bean recentlydeleted."
