@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 0.4.18** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.4.19** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Wozu dieser Plan
 
@@ -159,7 +159,7 @@ Ein Schritt ist erst fertig, wenn seine Teile aus dem Konzept heraus sind und do
 | 1.3 Prüfumgebung | je Bean eine eigene Prüfung im Katalog, Vergleich alt gegen neu, Bildvergleich, Meldung unbekannter und doppelter Namen | ein eingebauter Unterschied wird in allen dreien rot |
 | 1.4 Safari-Modell | alle 29 Erfahrungen mit Messwert an einer Stelle | jede hat eine Prüfung oder ist als ‚nur Wissen‘ gekennzeichnet |
 | 1.5 Quellen | 184 Quellen, 13 Vergleichsbilder und 17 Abweichungen von Apple in die Steckbriefe, Seite ‚Quellen‘ im Bean-Katalog | jede Quelle hat eine eigene Zusammenfassung, und der Katalog zeigt alle |
-| 1.6 Ordnernamen | alle Ordner außer `fassung` auf Englisch, mit einem Skript und samt allen Verweisen | kein alter Name in lebenden Dateien, alle Prüfungen grün, die Bestandsliste findet jede Datei am neuen Ort |
+| 1.6 Namen von Ordnern und Dokumenten | alle Ordner außer `fassung` auf Englisch, die Dokumente nach der Tabelle unten, mit einem Skript und samt allen Verweisen | kein alter Name in lebenden Dateien, alle Prüfungen grün, die Bestandsliste findet jede Datei am neuen Ort |
 
 **Ordnernamen** (Schritte 1.6 und 4.5):
 
@@ -173,10 +173,22 @@ Ein Schritt ist erst fertig, wenn seine Teile aus dem Konzept heraus sind und do
 | `tests/messungen` | `tests/recordings` | 1.6 |
 | `fassung` | `releases` | ab 6.0.0 neue Versionen, die alten erst in 4.5 |
 
+**Dokumente** (Schritt 1.6):
+
+| Heute | Künftig |
+|---|---|
+| `README - Zentralkern-Architektur.md` | `Zentralkern-Architektur.md` |
+| `README - Zusammenarbeit allgemein.md` | `Zusammenarbeitsmodell.md`, der Titel heißt schon so |
+| `README - Zusammenarbeit Versionsgeschichte.md` | `Zusammenarbeitsmodell Versionsgeschichte.md` |
+| `README - Designrichtlinie allgemein.md` | `Designmodell.md`, mit neuem Titel |
+| `README - Designrichtlinie allgemein Versionsgeschichte.md` | `Designmodell Versionsgeschichte.md` |
+
+Alle anderen Dokumente behalten ihren Namen. `README - Designrichtlinie Reiselogbuch.md` löst sich in Etappe 4 auf: Abweichungen kommen nach `PROMPT.md`, allgemeine Regeln zu den Beans.
+
 - **Warum `fassung` wartet:** Das Reiselogbuch lädt bis zur Umstellung sein AppDesign direkt aus diesem Ordner.
 - **Muss das Reiselogbuch vorher repariert werden** (Ausnahme in 0), laufen seine Prüfungen gegen den Stand von AppDesign vor der Umbenennung. Sie lesen Messungen und Katalog noch unter den alten Namen.
-- **Alte Versionen** bleiben im Inhalt unverändert, `ZUORDNUNG.md` bekommt eine Tabelle alt → neu.
-- **Regeltexte,** die Ordner nennen (Designrichtlinie, Zusammenarbeit, `CLAUDE.md`), ändern sich nur in diesen Namen. Die Liste der Stellen lege ich dir mit Etappe 1 vor.
+- **Alte Versionen** bleiben im Inhalt unverändert, `ZUORDNUNG.md` bekommt eine Tabelle alt → neu für Ordner und Dokumente.
+- **Regeltexte,** die Ordner oder Dokumente nennen (Designrichtlinie, Zusammenarbeit, `CLAUDE.md`), ändern sich nur in diesen Namen. Die Liste der Stellen lege ich dir mit Etappe 1 vor.
 
 ### Etappe 2: Entkoppeln
 
@@ -212,9 +224,9 @@ Ab Schritt 2.5 können mehrere gleichzeitig arbeiten, Hilfsagenten oder weitere 
 | 4.2 Daten übernehmen | aus dem heutigen Speicher in die Datenbank, der alte Bestand bleibt als Kopie. Die App behält Adresse und Symbol auf dem Home-Bildschirm. ReiseLogBuch-Import liest die Felder aus der Beschreibung statt aus `index.html` | Probe mit alten Backups, vorwärts und rückwärts, und mit einer schon installierten App; Selbsttest des Imports grün |
 | 4.3 Voller Prüflauf | beide Browser, alle Ansichten, Textgrößen und Bedienungshilfen | alles grün, Bestandsliste ohne offenen Eintrag |
 | 4.4 **Usertest des Reiselogbuchs** | ein Durchgang auf iPhone und iPad in ‚Reiselogbuch Test‘, mit einer Kopie deiner Reisen aus einem Backup | du meldest ok, erst danach wird die echte App umgestellt |
-| 4.5 Abschluss | Zusammenarbeit und Designrichtlinie neu fassen, Aufräumen und Archiv, siehe unten | Designrichtlinie, Zusammenarbeit und CLAUDE.md passen zum neuen Stand, `sentences.mjs --final` ist grün |
+| 4.5 Abschluss | Zusammenarbeitsmodell und Designmodell neu fassen, Aufräumen und Archiv, siehe unten | Designmodell, Zusammenarbeitsmodell und CLAUDE.md passen zum neuen Stand, `sentences.mjs --final` ist grün |
 
-**Zusammenarbeit und Designrichtlinie neu fassen (4.5):** Bis dahin ändert sich je Etappe nur, was sonst falsch wäre (Kapitel 7), und die Regeln der Beans ziehen mit ihren Beans um. Danach entstehen die kurzen Fassungen (Zentralkern-Architektur 21.5 bis 21.8):
+**Zusammenarbeitsmodell und Designmodell neu fassen (4.5):** Bis dahin ändert sich je Etappe nur, was sonst falsch wäre (Kapitel 7), und die Regeln der Beans ziehen mit ihren Beans um. Danach entstehen die kurzen Fassungen (Zentralkern-Architektur 21.5 bis 21.8):
 
 1. **Schreiben:** Jeder Satz bekommt seinen Nachweis: wörtlich übernommen, neuer Wortlaut mit Datei oder ‚obsolet‘ mit Grund. Solange einer fehlt, ist die Prüfung rot.
 2. **Gegenprüfen:** Ein zweiter Chat vergleicht den Sinn von Alt und Neu. Er startet erst mit deinem Ja.
@@ -265,7 +277,7 @@ Die meisten Regeln beschreiben Verhalten und ziehen unverändert zu ihrer Bean. 
 | Etappe | Regel | Änderung |
 |---|---|---|
 | 1 | R-1.13, R-1.14, Designrichtlinie 14 | Ordner je Bean, Steckbrief als einzige Quelle |
-| 1 | alle Stellen mit Ordnernamen, Zusammenarbeit 1 | englische Ordnernamen (1.6) |
+| 1 | alle Stellen mit Namen von Ordnern oder Dokumenten, Zusammenarbeit 1 | neue Namen (1.6), aus ‚Designrichtlinie‘ wird ‚Designmodell‘ |
 | 1 | Zusammenarbeit 0 Nr. 2 und 10 | AppDesign wird getrennt von den Apps geprüft, Prüfauswahl statt Stufen |
 | 2 | Designrichtlinie 15.18, R-9.2 | Das kleine Fenster nach dem Abgleichen nennt den Grund, z. B. dass ein Eintrag gelöscht bleibt (APD-204, Zentralkern-Architektur 8.11) |
 | 2 | R-9.2, R-9.3 | Hinweis vor dem Abgleichen, wenn eine Uhr falsch geht (Zentralkern-Architektur 11.7) |
@@ -334,6 +346,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.4.19 | 25.12.2026 | Schritt 1.6 benennt auch die Dokumente um, mit Tabelle; Designmodell statt Designrichtlinie (Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) |
 | 0.4.18 | 25.12.2026 | Neuer Schritt 0.6 Sperre gegen das Zusammenfassen; Seite ‚Dokumente‘ in 1.2; Kapitel 7: ‚ein Chat je Bean‘ war falsch und entfällt, Version im Dateinamen ist mit Zusammenarbeitsmodell 3.33.0 erledigt (Nutzer 25.12.2026, Sitzungen AppDesign 0063 und 0075) |
 | 0.4.17 | 25.12.2026 | Satzliste gebaut (Schritt 0.5, Kapitel 2); Designrichtlinie in 1.2, 4.5 und Kapitel 7 (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.16 | 25.12.2026 | Kapitel 7: Version im Dateinamen, auch als Regel der Zusammenarbeit (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |

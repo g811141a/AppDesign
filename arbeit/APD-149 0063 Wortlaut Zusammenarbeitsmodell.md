@@ -1,6 +1,6 @@
 # Wortlaut Zusammenarbeitsmodell 3.33.0 (Sitzung AppDesign 0063, 25.12.2026)
 
-**Freigegeben mit E-1 bis E-3** (Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) und eingesetzt. Dem Nutzer am 25.12.2026 im Chat als PDF mit Alt und Neu nebeneinander vorgelegt. Neuer Name ‚Zusammenarbeitsmodell‘: Nutzer 25.12.2026, im Chat.
+**Freigegeben mit Z-1 bis Z-3** (Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) und eingesetzt. Dem Nutzer am 25.12.2026 im Chat als PDF mit Alt und Neu nebeneinander vorgelegt. Neuer Name ‚Zusammenarbeitsmodell‘: Nutzer 25.12.2026, im Chat.
 
 Danach kommen aus der Zentralkern-Architektur heraus: 21.2 (Dateiname, Durchsehen als Leser), 21.4, 21.7. Der Dateiname ändert sich erst mit Schritt 1.6 des Umsetzungsplans.
 
@@ -191,9 +191,9 @@ Danach kommen aus der Zentralkern-Architektur heraus: 21.2 (Dateiname, Durchsehe
 
 # Ergänzungen aus Sitzung 0075 (25.12.2026)
 
-**Vorschlag von Claude, freigegeben** (siehe oben), beim Gegenlesen gefunden. E-1 ändert den Entwurf oben, E-2 und E-3 kommen dazu.
+**Vorschlag von Claude, freigegeben** (siehe oben), beim Gegenlesen gefunden. Z-1 ändert den Entwurf oben, Z-2 und Z-3 kommen dazu.
 
-## E-1 · 0 Nr. 13: Die Sperre erst nennen, wenn es sie gibt
+## Z-1 · 0 Nr. 13: Die Sperre erst nennen, wenn es sie gibt
 
 **Warum:** Der Entwurf beschreibt die Sperre so, als liefe sie schon. Sie ist weder gebaut noch erprobt. Nach Nr. 3 steht im Regeltext nur, was heute gilt. Sobald sie erprobt ist, bekommst du dafür einen eigenen Wortlaut.
 
@@ -205,7 +205,7 @@ Danach kommen aus der Zentralkern-Architektur heraus: 21.2 (Dateiname, Durchsehe
 
 > Wurde trotzdem einmal zusammengefasst, sagt Claude es in der nächsten Antwort und übergibt nach dem laufenden Schritt. Prüfung: Selbstkontrolle anhand von `messung.mjs` und `get_session`.
 
-## E-2 · 0 Nr. 12: Widerspruch zur neuen Nr. 13
+## Z-2 · 0 Nr. 12: Widerspruch zur neuen Nr. 13
 
 **Warum:** Nr. 12 beschreibt das Zusammenfassen als normal, die neue Nr. 13 verbietet es.
 
@@ -219,7 +219,7 @@ Danach kommen aus der Zentralkern-Architektur heraus: 21.2 (Dateiname, Durchsehe
 > 12. **Ein Thema je Sitzung** – in der Vorarbeit (Nr. 25) mehrere nacheinander bis zur Arbeitsgrenze (Nr. 13). Lange Sitzungen werden langsam, und beim automatischen Zusammenfassen gehen Einzelheiten
 >     verloren; deshalb übergibt Claude vorher (Nr. 13). Prüfung: Selbstkontrolle.
 
-## E-3 · Kasten ‚Jede Antwort‘, Punkt 7: Ablesen vor jeder Antwort
+## Z-3 · Kasten ‚Jede Antwort‘, Punkt 7: Ablesen vor jeder Antwort
 
 **Warum:** Der Entwurf ändert nur 2.2. Vor jeder Antwort geht Claude aber den Kasten durch. Steht es dort nicht, bleibt die Lücke von 0063 offen.
 

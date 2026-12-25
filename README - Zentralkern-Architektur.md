@@ -1,17 +1,17 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.22.0** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.23.0** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Über dieses Dokument
 
 Die Zentralkern-Architektur beschreibt, wie AppDesign als Framework aufgebaut ist und wie Apps darauf entstehen. Im Zentrum jeder App steht ein schlanker Kern, der **Nucleus**. Dieses Dokument ist die gemeinsame Arbeitsunterlage für alle Chats und alle, die daran entwickeln.
 
-> **Zielbild:** Das Dokument beschreibt AppDesign ab Version 6, so wie es fertig ist. Was davon schon gebaut ist, steht im Umsetzungsplan (`arbeit/umbau/Umsetzungsplan.md`). Das gilt auch für die englischen Ordnernamen, dort zeigt eine Tabelle alt und neu. Das Reiselogbuch arbeitet bis zu seiner Umstellung nach den bisherigen Regeln.
+> **Zielbild:** Das Dokument beschreibt AppDesign ab Version 6, so wie es fertig ist. Was davon schon gebaut ist, steht im Umsetzungsplan (`arbeit/umbau/Umsetzungsplan.md`). Das gilt auch für die neuen Namen von Ordnern und Dokumenten, dort zeigen Tabellen alt und neu. Das Reiselogbuch arbeitet bis zu seiner Umstellung nach den bisherigen Regeln.
 
 | | |
 |---|---|
 | **Name** | **Zentralkern-Architektur (Nucleus-Modell)** – in Chats genügt einer der beiden Namen, z. B. ‚laut Zentralkern-Architektur 7.3‘ oder ‚ergänze das Nucleus-Modell‘ |
-| **Quelle** | `README - Zentralkern-Architektur.md` im Repo AppDesign |
+| **Quelle** | `Zentralkern-Architektur.md` im Repo AppDesign |
 | **PDF** | im Bean-Katalog ganz oben unter ‚Grundlagen‘, immer in der letzten Version, daneben der Umsetzungsplan und die Änderungen aller Beans |
 | **Gilt für** | AppDesign und alle Apps, die darauf bauen |
 | **Freigabe** | Version 1.0.0 gibt der Nutzer frei |
@@ -23,7 +23,7 @@ Die Zentralkern-Architektur beschreibt, wie AppDesign als Framework aufgebaut is
 |---|---|
 | **Zentralkern-Architektur** | Wie ist das Framework aufgebaut, und warum so? |
 | Steckbrief und Katalogseite einer Bean | Was kann sie, wie verhält sie sich, welche Regeln erfüllt sie? |
-| Designrichtlinie | Welche Gestaltungsregeln gelten für alle Beans und Stile? |
+| Designmodell | Welche Gestaltungsregeln gelten für alle Beans und Stile? |
 | Quellenverzeichnis im Bean-Katalog | Worauf beruht das: Apple-Vorbilder, Fachquellen, Vergleichsbilder (13.4) |
 | Zusammenarbeitsmodell | Wie arbeiten Nutzer und Claude zusammen? |
 | Umsetzungsplan | Was ist gebaut, was kommt als Nächstes? Nur bis der Umbau fertig ist |
@@ -193,6 +193,7 @@ Packliste/
   tests/             Prüfungen der App
   README.md          Einstieg mit verwendeten Versionen
   PROMPT.md          Funktionsbeschreibung, dazu jede bewusste Abweichung vom Üblichen
+  CLAUDE.md          Hinweise für Claude: was zuerst zu lesen ist
   CHANGELOG.md, BACKLOG.md
 ```
 
@@ -745,7 +746,7 @@ Beans benutzen einander nur in eine Richtung. Das Werkzeug lehnt einen Ring ab u
 | **Schlüssel** in Texten und Daten | englisch, Punkte trennen Ebenen | `trip.progress` |
 | **Ordner** | englisch, klein (14.1) | `tools/`, `catalog/`, `releases/` |
 | **Code-Dateien und Werkzeuge** | englisch, Wörter mit Bindestrich | `create-app.mjs` |
-| **Dokumente zum Lesen** | dürfen deutsch heißen | `UEBERGABE.md` |
+| **Dokumente zum Lesen** | dürfen deutsch heißen; Datei, Titel und PDF tragen denselben Namen | `Designmodell.md`, `UEBERGABE.md` |
 
 **Was fest bleibt:**
 - **Eine Kennung wird nie für etwas anderes verwendet.** Gleiche Aufgabe in anderer Form ist eine Eigenschaft, eine andere Aufgabe eine eigene Bean (12.4).
@@ -1823,7 +1824,9 @@ flowchart TB
 
 ```
 AppDesign/
-  README - Zentralkern-Architektur.md    dieses Dokument
+  Zentralkern-Architektur.md   dieses Dokument
+  Designmodell.md              Gestaltungsregeln für das Zusammenspiel der Beans (21.6)
+  Zusammenarbeitsmodell.md     wie Nutzer und Claude arbeiten (21.5)
   v6/
     base/                 Grundlage: Symbole, HTML, Kalender, Gesten, Basis-CSS
     flow/                 Ablauf: Container, Navigation, Einstellungen, Vorgänge, Fehlerprotokoll
@@ -2392,11 +2395,11 @@ Alles liegt in den Repos bei GitHub. Was nur in einem Chat steht, gilt als verlo
 |---|---|
 | wie das Framework aufgebaut ist | dieses Dokument |
 | was eine Bean kann, ihre Regeln, Vorbilder, ihren Verlauf | Bean-Katalog (13) |
-| Regeln zum Zusammenspiel, für alle Apps | `README - Designrichtlinie allgemein.md` (21.6) |
+| Regeln zum Zusammenspiel, für alle Apps | `Designmodell.md` (21.6) |
 | alle Regeln auf einen Blick | Seite ‚Regeln‘ im Bean-Katalog |
-| Regeln für die Arbeit mit Claude, Nummern und Präfixe | `README - Zusammenarbeit allgemein.md` |
+| Regeln für die Arbeit mit Claude, Nummern und Präfixe | `Zusammenarbeitsmodell.md` |
 | was eine App tut und wo sie bewusst abweicht | `PROMPT.md` im Repo der App |
-| was sich wann geändert hat, mit Testfällen | `CHANGELOG.md` je Repo, Versionsgeschichten der Richtlinien |
+| was sich wann geändert hat, mit Testfällen | `CHANGELOG.md` je Repo, Versionsgeschichten von Designmodell und Zusammenarbeitsmodell |
 | offene Themen und Ideen für später | `BACKLOG.md` je Repo |
 | Stand der letzten Sitzung | `UEBERGABE.md` |
 | deine Wünsche der ersten Wochen im Wortlaut | `VERLAUF.md`; danach stehen sie mit Datum bei jedem Thema in Backlog und CHANGELOG |
@@ -2416,7 +2419,7 @@ Der Aufbau macht es möglich: Jede Bean hat ihren eigenen Ordner mit Code, Texte
 
 ### 21.5 Das Zusammenarbeitsmodell
 
-Wie Nutzer und Claude zusammenarbeiten, steht in einem eigenen Dokument: `README - Zusammenarbeit allgemein.md` im Hauptordner von AppDesign. Es gilt für alle Apps, und jeder Chat liest es am Anfang ganz.
+Wie Nutzer und Claude zusammenarbeiten, steht in einem eigenen Dokument: `Zusammenarbeitsmodell.md` im Hauptordner von AppDesign. Es gilt für alle Apps, und jeder Chat liest es am Anfang ganz.
 
 | Dort steht | Dort steht nicht |
 |---|---|
@@ -2427,7 +2430,7 @@ Wie Nutzer und Claude zusammenarbeiten, steht in einem eigenen Dokument: `README
 - **Kurz:** nur, was beide betrifft. Der Nutzer kann es in einem Zug lesen, und jeder Chat startet schneller.
 - **Im Bean-Katalog** steht es als PDF unter ‚Grundlagen‘, neben diesem Dokument.
 
-### 21.6 Die Designrichtlinie
+### 21.6 Das Designmodell
 
 Fast alle ihrer Regeln gehören zu einer Bean und ziehen in deren Steckbrief. Dort liegen Regel, Code und Prüfung beieinander.
 
@@ -2436,10 +2439,10 @@ Fast alle ihrer Regeln gehören zu einer Bean und ziehen in deren Steckbrief. Do
 | Komponenten und Regeln einer Bean | Steckbrief der Bean (7.3) |
 | Farben, Schrift, Abstände, Icons | Basis und Stile (8.3, 8.17) |
 | Erfahrungen mit Safari | Safari-Modell (15.9) |
-| Regeln zum Zusammenspiel | kurze Designrichtlinie |
+| Regeln zum Zusammenspiel | kurzes Designmodell |
 
-- **Die kurze Designrichtlinie** enthält nur, was keiner einzelnen Bean gehört: wann man was nimmt, z. B. Menü oder Fenster, welche Reihenfolge Schaltflächen haben, wie Texte klingen.
-- **Seite ‚Regeln‘ im Bean-Katalog:** alle Regeln mit Nummer, Bean und Prüfung, dazu die Regeln der kurzen Designrichtlinie. Sie entsteht aus den Steckbriefen und ist durchsuchbar.
+- **Das kurze Designmodell** enthält nur, was keiner einzelnen Bean gehört: wann man was nimmt, z. B. Menü oder Fenster, welche Reihenfolge Schaltflächen haben, wie Texte klingen.
+- **Seite ‚Regeln‘ im Bean-Katalog:** alle Regeln mit Nummer, Bean und Prüfung, dazu die Regeln des kurzen Designmodells. Sie entsteht aus den Steckbriefen und ist durchsuchbar.
 - **Nummern bleiben.** R-3.1 heißt überall weiter R-3.1, auch wenn die Regel umzieht.
 
 ### 21.7 Kein Satz geht verloren
@@ -2460,7 +2463,7 @@ Es reicht nicht, dass alles irgendwo steht. Ein Chat muss es auch finden, bevor 
 | Teil | Woher |
 |---|---|
 | Einstellungen, Regeln, Erfahrungen, Abweichungen, Quellen | Steckbrief |
-| Regeln zum Zusammenspiel, die sie betreffen | kurze Designrichtlinie |
+| Regeln zum Zusammenspiel, die sie betreffen | kurzes Designmodell |
 | bekannte Eigenheiten von Safari | Safari-Modell |
 | wer sie benutzt und was sie braucht | Abhängigkeiten |
 | welche Prüfungen laufen müssen | Prüfauswahl (15.2) |
@@ -2514,7 +2517,7 @@ Alle am 24. und 25.12.2026 in der Sitzung AppDesign 0063, wenn nicht anders ange
 | **Nucleus/E-42** | Feste Stufen, Farbpaare, Marken für Zustände, Zahlen gleich breit (8.17) | einheitlich und in jedem Stil lesbar |
 | **Nucleus/E-43** | Innerer Code steht hier nur, bis er gebaut ist. Beispiele bleiben (21.2) | Code steht nur an einer Stelle und veraltet nicht |
 | **Nucleus/E-44** | Das Zusammenarbeitsmodell bleibt ein eigenes Dokument und wird nach dem Umbau kürzer gefasst (21.5) | jeder Chat startet schneller |
-| **Nucleus/E-45** | Eine kurze Designrichtlinie bleibt für das Zusammenspiel, alle anderen Regeln ziehen zu ihrer Bean; Seite ‚Regeln‘ im Bean-Katalog (21.6) | Regel, Code und Prüfung liegen beieinander |
+| **Nucleus/E-45** | Ein kurzes Designmodell bleibt für das Zusammenspiel, alle anderen Regeln ziehen zu ihrer Bean; Seite ‚Regeln‘ im Bean-Katalog (21.6) | Regel, Code und Prüfung liegen beieinander |
 | **Nucleus/E-46** | Jeder Satz der Regeln und Anleitungen findet sich wieder, mit Nachweis, Sperre und Gegenprüfung (21.7, Zusammenarbeitsmodell 0 Nr. 36). Jeder Chat bekommt mit einem Befehl alles zu seiner Aufgabe (21.8) | nichts Erarbeitetes geht verloren, und jeder Chat arbeitet richtig |
 | **Nucleus/E-25** | Ist am Gerät keine der angebotenen Sprachen eingestellt, gilt Deutsch | Vorgabe des Nutzers |
 
@@ -2617,6 +2620,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.23.0 | 25.12.2026 | Neue Namen der Dokumente: Designmodell statt Designrichtlinie, alle Dateien ohne ‚README - ‘ (7.8, 14.1, 21.3, 21.6); `CLAUDE.md` in der Dateiliste einer App (5.1); Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster |
 | 0.22.0 | 25.12.2026 | Das Arbeitsmodell steht nur noch im Zusammenarbeitsmodell 3.33.0, hier bleiben Verweise (21.2, 21.4, 21.7, Nucleus/E-30); Seite ‚Dokumente‘ im Bean-Katalog (13.1); Nutzer 25.12.2026, Sitzungen AppDesign 0063 und 0075 |
 | 0.21.0 | 25.12.2026 | Designrichtlinie nach dem Umbau (21.6), Nachweis für jeden Satz der Regeln und Anleitungen (21.7), alles zur Aufgabe mit einem Befehl und Probe mit einem frischen Chat (21.8), Feld `notes` im Steckbrief (7.3), Seite ‚Regeln‘ (13.1); Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat |
 | 0.20.1 | 25.12.2026 | Dateien für den Nutzer tragen die Version im Namen (21.2; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |

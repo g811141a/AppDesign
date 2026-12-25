@@ -1,30 +1,25 @@
 # Übergabe an die nächste Sitzung
 
-**Stand 25.12.2026** · geschrieben in ‚AppDesign 0063‘, weil der Kontext an der Arbeitsgrenze war (Zusammenarbeit 0 Nr. 13). Gilt auf dem Zweig `bau-0063-nacht`, auf `main` steht eine ältere. Nächste Chatnummer: **0075**, danach 0076.
+**Stand 25.12.2026** · fortgeschrieben in ‚AppDesign 0075‘ (Zusammenarbeitsmodell 0 Nr. 16), die Sitzung läuft noch. Gilt auf dem Zweig `bau-0063-nacht`, auf `main` steht eine ältere. Nächste Chatnummer: **0076**.
 
 ## 1. Lagebild
 
 - **Veröffentlicht (`main`):** AppDesign 5.27.0, Reiselogbuch 3.83.0 (lädt AppDesign 5.26.0), ReiseLogBuch-Import 1.6.0. Kein Usertest offen, keine Version vorbereitet.
 - **Reiselogbuch ruht** bis Etappe 4. Ausnahme: Fehler, die Daten verlieren oder verfälschen.
-- **Arbeitszweig `bau-0063-nacht`:** Zentralkern-Architektur 0.21.0 und Umsetzungsplan 0.4.17, beide Entwurf und **nicht freigegeben**. Alle Prüfungen der Dokumente grün.
+- **Arbeitszweig `bau-0063-nacht`:** Zusammenarbeitsmodell 3.33.0 (Wortlaut freigegeben 25.12.2026), Zentralkern-Architektur 0.23.0 und Umsetzungsplan 0.4.19, beide Entwurf und **nicht freigegeben**. Alle Prüfungen der Dokumente grün, PDF neu gebaut.
 - **Privates Repo `Kompendien`:** fünf Fachbücher. Nie von selbst holen, nur bei Bedarf und einzeln (dessen `CLAUDE.md`).
-- 0074 ist beendet. 0075 ist die eine Hauptsitzung: Sie diskutiert weiter und veröffentlicht später auch.
+- 0075 ist die eine Hauptsitzung: Sie diskutiert weiter und veröffentlicht später auch.
 
-## 2. Offene Frage an den Nutzer (zuerst stellen)
+## 2. In 0075 erledigt
 
-**Wortlaut Zusammenarbeitsmodell 3.33.0:** neun Stellen, Alt und Neu in `arbeit/APD-149 0063 Wortlaut Zusammenarbeitsmodell.md`. Dem Nutzer am 25.12.2026 als PDF vorgelegt, sein Ja steht aus. Neuer Name ‚Zusammenarbeitsmodell‘ ist sein Wunsch.
-
-**Nach dem Ja, in dieser Reihenfolge:**
-1. In `README - Zusammenarbeit allgemein.md` einsetzen, Version 3.33.0, Zeile in der Versionsgeschichte. Der Dateiname bleibt bis Schritt 1.6, dort in die Tabelle der Umbenennungen aufnehmen.
-2. Geänderte Sätze in `arbeit/umbau/sentences-proof.json` nachweisen, neue mit `node werkzeug/sentences.mjs --add` aufnehmen.
-3. Aus der Zentralkern-Architektur herausnehmen und durch einen Verweis ersetzen: 21.2 (Dateiname mit Version, Durchsehen als Leser), 21.4, 21.7. Das Arbeitsmodell steht **nur** im Zusammenarbeitsmodell (Nutzer 25.12.2026), im Konzept ein Verweis, im Plan nur die Aufgaben.
-4. Umsetzungsplan, Kapitel 7, und `wortlaut` in `bestand.json` berichtigen: ‚ein Chat je Bean‘ bei 0 Nr. 12, 13 und 30 war falsch. Hauptsitzung, Hilfsagenten und Übergabe bleiben wie bisher.
-5. Aufnehmen: Seite ‚Dokumente‘ im Bean-Katalog (Zentralkern-Architektur 13.1, Plan 1.2). Sie nennt alle Dokumente auf GitHub mit Zweck, Version und Link; private öffnen sich nur mit Anmeldung (Auftrag des Nutzers 25.12.2026).
-6. Aufnehmen: neuer Schritt in Etappe 0 ‚Sperre gegen das Zusammenfassen bauen und erproben‘ (Abschnitt 3).
+- **Zusammenarbeitsmodell 3.33.0** eingesetzt, mit APD-149/Z-1 bis APD-149/Z-3. Das Arbeitsmodell steht nur noch dort, im Konzept stehen Verweise.
+- **Namen der Dokumente entschieden:** ohne ‚README - ‘, Designrichtlinie wird Designmodell. Umbenannt wird in Schritt 1.6 (`arbeit/APD-149 0075 Dokumentnamen.md`).
+- **Neu im Plan:** Schritt 0.6 (Sperre gegen das Zusammenfassen), Seite ‚Dokumente‘ in 1.2.
+- **`werkzeug/sentences.mjs` berichtigt:** Nummer und Datum in der Kopfzeile ‚Version … · Stand …‘ dürfen sich ändern, vorher wäre jede neue Version rot geworden.
 
 Die Regel ‚Alles zur Aufgabe mit einem Befehl‘ (21.8, `brief.mjs`) kommt erst mit Schritt 1.2 ins Zusammenarbeitsmodell, denn das Werkzeug gibt es noch nicht.
 
-## 3. Sperre gegen das Zusammenfassen (geplant, nicht gebaut, nicht erprobt)
+## 3. Sperre gegen das Zusammenfassen (Schritt 0.6, nicht gebaut, nicht erprobt)
 
 - **Anlass:** 0063 wurde 22-mal automatisch zusammengefasst, ohne zu übergeben. `messung.mjs` wurde nur vor Auswahlfenstern gelesen, in der Diskussion nie. Der Nutzer will das auf keinen Fall mehr: übergeben, bevor gekürzt wird.
 - **Laut Anleitung von Claude Code** (code.claude.com/docs/en/hooks): Ein Hook `PreCompact` mit Rückgabewert 2 verhindert das automatische Zusammenfassen, solange die harte Grenze des Modells nicht erreicht ist. Ist sie erreicht, scheitert die Anfrage. Hooks aus `.claude/settings.json` gelten auch in Hilfsagenten, und auch Hilfsagenten werden sonst automatisch zusammengefasst.
@@ -57,7 +52,7 @@ Vom Nutzer kommen später: Style Guide mit Farbkombinationen, Zweck und Einsatzo
 ## 7. Starttext
 
 ```
-AppDesign 0075 – Zusammenarbeitsmodell und Konzept
+AppDesign 0076 – Zusammenarbeitsmodell und Konzept
 
-Du bist die neue Hauptsitzung und übernimmst von AppDesign 0063. Arbeite im Repo g811141a/AppDesign auf dem Zweig bau-0063-nacht. Lies dort zuerst UEBERGABE.md (auf main steht eine ältere), dann die ganze README - Zusammenarbeit allgemein.md und in der README - Zentralkern-Architektur.md Kapitel 1 und 21. Beginne mit der offenen Frage aus UEBERGABE.md, Abschnitt 2: Zeig mir den Wortlaut des Zusammenarbeitsmodells 3.33.0 mit Alt und Neu und frag nach meinem Ja. Danach diskutieren wir die bestehenden Regelungen weiter, ein Thema nach dem anderen. Lies vor jeder Antwort deinen Kontextstand ab und übergib, bevor etwas gekürzt wird. Nichts veröffentlichen ohne mein Ja. Antworte deutsch, per du, kurz und verständlich.
+Du bist die neue Hauptsitzung und übernimmst von AppDesign 0075. Arbeite im Repo g811141a/AppDesign auf dem Zweig bau-0063-nacht. Lies dort zuerst UEBERGABE.md (auf main steht eine ältere), dann die ganze README - Zusammenarbeit allgemein.md und in der README - Zentralkern-Architektur.md Kapitel 1 und 21. Mach bei UEBERGABE.md, Abschnitt 4 weiter: Wir diskutieren die bestehenden Regelungen, ein Thema nach dem anderen. Lies vor jeder Antwort deinen Kontextstand ab und übergib, bevor etwas gekürzt wird. Nichts veröffentlichen ohne mein Ja. Antworte deutsch, per du, kurz und verständlich.
 ```

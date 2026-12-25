@@ -1,7 +1,7 @@
 // AppDesign · werkzeug/architektur.mjs – baut die PDF-Dokumente des Bean-Katalogs (Zentralkern-Architektur 21.2): Titelseite, Inhaltsverzeichnis, Diagramme (Mermaid), Lesezeichen,
 // dazu katalog/catalog-documents.js mit Titel, Version, Stand und Prüfsumme je Dokument – daraus zeichnet der Katalog die Links unter ‚Grundlagen‘.
 //   node werkzeug/architektur.mjs --module <Ordner>   PDF jedes geänderten Dokuments und katalog/catalog-documents.js schreiben
-//                                                     dazu je Dokument eine Kopie mit Version im Dateinamen in <Ordner>/ausgabe/ – nur diese bekommt der Nutzer (21.2)
+//                                                     dazu je Dokument eine Kopie mit Version im Dateinamen in <Ordner>/ausgabe/ – nur diese bekommt der Nutzer (Zusammenarbeitsmodell 2.3)
 //   node werkzeug/architektur.mjs --check             Rückgabewert 1, wenn ein Text seit seinem PDF geändert ist oder Version und Änderungsverlauf nicht zusammenpassen
 //                                                     (läuft in doku-regeln, tests/doku.mjs checkKatalog; Gegenprobe DOCUMENTS_GEGENPROBE=1)
 // <Ordner>: außerhalb der Repos, darin npm install marked@18 mermaid@13 pdf-lib@1.17.1 playwright@1.56.1 (nur zum Bauen, nichts davon wird ausgeliefert).
@@ -145,7 +145,7 @@ for (const d of DOCS.filter(x => !x.current)) {
   await setPages(await pagesOf(await print()));
   const wrong = await setPages(await pagesOf(await print(fileURLToPath(new URL(`katalog/${d.href}`, AD)))));   // die Zahlen dürfen den Umbruch nicht verschoben haben
   if (wrong) throw new Error(`${d.title}: ${wrong} Seitenzahl(en) im Inhaltsverzeichnis stimmen nicht`);
-  // Mit den Augen eines Lesers (Zentralkern-Architektur 21.2): kein Sprung ins Leere, keine zerfallene Tabelle, kein Diagramm mit unlesbar kleiner Schrift
+  // Mit den Augen eines Lesers (Zusammenarbeitsmodell 2.3): kein Sprung ins Leere, keine zerfallene Tabelle, kein Diagramm mit unlesbar kleiner Schrift
   if (process.env.READER_GEGENPROBE) await page.evaluate(() => { document.querySelector('main').insertAdjacentHTML('beforeend', '<a href="#fehlt">Gegenprobe</a><p>| lose | Zeile |</p>'); window.smallest[0][0] = 40; });   // muss alle drei melden
   const reader = await page.evaluate(() => [...[...document.querySelectorAll('a[href^="#"]')].filter(a => !document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))).map(a => `Verweis ‚${a.textContent}‘ führt ins Leere`),
     ...[...document.querySelectorAll('main p')].filter(p => /^\||\|\s*---/.test(p.textContent.trim())).map(p => `Tabellenzeile steht als Text da: ‚${p.textContent.trim().slice(0, 40)}‘`),
@@ -154,7 +154,7 @@ for (const d of DOCS.filter(x => !x.current)) {
   if (process.env.DOCUMENTS_REPORT) console.log(await page.evaluate(() => [window.smallest, [...document.querySelectorAll('a.ref')].map(a => a.textContent).length]));
   await page.close();
   const links = await linkToContents(fileURLToPath(new URL(`katalog/${d.href}`, AD)));
-  console.log(`✓ katalog/${d.href} · Version ${d.version} · ${(d.src.match(/^```mermaid/gm) || []).length} Diagramme · ${links} Seiten mit Link zum Inhalt\n  Vor dem Weitergeben jede Seite als Leser ansehen (Zentralkern-Architektur 21.2)`);
+  console.log(`✓ katalog/${d.href} · Version ${d.version} · ${(d.src.match(/^```mermaid/gm) || []).length} Diagramme · ${links} Seiten mit Link zum Inhalt\n  Vor dem Weitergeben jede Seite als Leser ansehen (Zusammenarbeitsmodell 2.3)`);
 }
   writeFileSync(listFile, `// Erzeugt von werkzeug/architektur.mjs, nicht von Hand ändern: die Dokumente unter ‚Grundlagen‘ im Bean-Katalog\nconst DOCUMENTS = ${JSON.stringify(DOCS.map(({ id, title, name, version, date, state = '', href, sum }) => ({ id, title, name, version, date, state, href, sum })), null, 1)};\n`);
   const out = resolve(dir, 'ausgabe'); mkdirSync(out, { recursive: true });

@@ -1,4 +1,4 @@
-// AppDesign · werkzeug/sentences.mjs – jeder Satz der Regeln und Anleitungen findet sich nach dem Umbau wieder (Zentralkern-Architektur 21.5, Umsetzungsplan 2 und 4.5)
+// AppDesign · werkzeug/sentences.mjs – jeder Satz der Regeln und Anleitungen findet sich nach dem Umbau wieder (Zusammenarbeitsmodell 0 Nr. 36, Zentralkern-Architektur 21.7, Umsetzungsplan 2 und 4.5)
 //   node werkzeug/sentences.mjs                    Übersicht je Dokument
 //   node werkzeug/sentences.mjs --check            Rückgabewert 1, sobald ein Satz ohne Nachweis fehlt; läuft in bestand.mjs --check und damit in doku-regeln
 //   node werkzeug/sentences.mjs --final            zusätzlich darf kein Satz mehr nur am alten Ort stehen (Abschluss, Schritt 4.5)
