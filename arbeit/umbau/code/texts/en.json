@@ -1,0 +1,16 @@
+{
+  "trip": { "one": "Packing list", "other": "Packing lists" },
+  "trip.title": "Trip",
+  "trip.title.required": "Please enter a name.",
+  "trip.days": "Days",
+  "trip.unpack": "Unpack all",
+  "trip.progress": "{done} of {n} packed",
+  "item": { "one": "Item", "other": "Items" },
+  "item.title": "Name",
+  "item.title.required": "Please enter something.",
+  "item.perDay": "Pieces per day",
+  "item.max": "At most",
+  "item.max.low": "That is less than for one day.",
+  "item.packed": "Packed",
+  "item.count": { "one": "{n} piece", "other": "{n} pieces" }
+}

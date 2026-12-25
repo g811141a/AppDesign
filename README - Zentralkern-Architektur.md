@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.18.0** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.19.0** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Über dieses Dokument
 
@@ -200,7 +200,7 @@ Packliste/
 
 Ein vollständiges Beispiel für die Packliste:
 
-```js
+```js app.js
 const app = AD.createApplication({
   id: 'packliste', version: '1.0.0', requires: '6.0.0',
   languages: ['de', 'en'],
@@ -263,7 +263,7 @@ app.launch();
 
 ### 5.3 Fachregeln
 
-```js
+```js rules.js
 // rules.js – Fachregeln der Packliste: reine Funktionen, kein Browser, kein AppDesign
 const rules = {
   // Stückzahl: fest oder je Tag, höchstens max
@@ -279,7 +279,7 @@ const rules = {
 
 Die Prüffälle stehen als Daten daneben. Damit sind sie in jeder Sprache verwendbar, auch in einer späteren nativen App:
 
-```json
+```json rules.cases.json
 [
   { "rule": "quantity", "args": [{ "perDay": 1, "max": 7 }, 10], "expect": 7 },
   { "rule": "quantity", "args": [{ "perDay": 0.5 }, 5], "expect": 3 },
@@ -317,7 +317,7 @@ Für jede Einstellung gibt es vier Ebenen. Die speziellere gewinnt:
 | **3. Benutzer** | eigene Smiley-Leiste | in den Daten, gilt auf allen seinen Geräten |
 | **4. Dieses Gerät** | Stil, Sprache, hell oder dunkel | nur auf dem Gerät, nicht im Abgleich |
 
-```js
+```js settings.js
 // Einstellungen: Es gilt die letzte Ebene, die etwas sagt. AppDesign gibt vor, das Gerät hat das letzte Wort
 const LEVELS = ['appdesign', 'app', 'user', 'device'];
 function createSettings(values) {
@@ -426,7 +426,7 @@ Das Verhalten liefern die Beans `presentation`, `autosave` und `validation`. Der
 
 Der Container verbindet Beans und Anschlüsse. Er kennt nur ihre Steckbriefe:
 
-```js
+```js container.js
 // Der Container verbindet Beans und Anschlüsse. Er kennt nur Steckbriefe, nicht den Inhalt.
 // Mehrere Beans dürfen gleich heißen: Es gilt die nächste, erst Entwurf, dann App, dann AppDesign.
 const SOURCES = ['appdesign', 'app', 'draft'], SCOPES = ['app', 'use'];
@@ -538,7 +538,7 @@ Jede Ansicht hat eine Adresse, auch in einer App ohne Server:
 
 Was länger als eine Sekunde dauert, läuft als Vorgang: ein großes Backup laden, mit einem Server abgleichen, viele Dateien ordnen.
 
-```js
+```js task.js
 // Längerer Vorgang: Fortschritt, Abbrechen und Wiederholen. Jeder Schritt darf mehrfach laufen, ohne doppelt zu wirken
 async function runTask(steps, { signal, onProgress = () => {}, retries = 2, pause = n => new Promise(r => setTimeout(r, 1000 * 2 ** n)) } = {}) {
   for (const [i, step] of steps.entries()) {
@@ -570,7 +570,7 @@ Löschen, duplizieren, ‚Alles auspacken‘: Jeder Befehl geht denselben Weg. E
 4. **Speichern.**
 5. **Melden,** erst wenn wirklich gespeichert ist.
 
-```js
+```js command.js
 // Der feste Weg jedes Befehls. Was gefragt, gezeichnet, gespeichert und gemeldet wird, stellt der Ablauf bereit (flow)
 async function runCommand(command, entry, flow) {
   if (!flow.allowed(command)) return flow.tell(command, 'right');
@@ -632,7 +632,7 @@ Texte der Bean stehen wie bei einer App in Deutsch und Englisch in `texts/` (9.2
 
 ### 7.3 Steckbrief
 
-```json
+```json bean.json
 {
   "id": "decimal",
   "title": "Zahlenfeld",
@@ -830,12 +830,12 @@ Drei Formen und fünf Farbkombinationen ergeben 15 Varianten aus nur acht kleine
 
 **Ein Stil enthält nur Werte, nie Regeln.** Er setzt Variablen aus einer festen Liste. Die Beispiele zeigen einen Auszug. Deshalb passt jede Bean sofort in jeden Stil, auch eine, die später dazukommt. Bei vollständigen CSS-Dateien je Stil müsste jede Änderung in jeder Datei nachgezogen werden.
 
-```css
+```css form/soft.css
 /* Form ‚leicht gerundet‘ */
 :root:root { --r-control: 8px; --r-card: 10px; --r-menu: 8px; --r-field: 6px; --r-sheet: 12px; }
 ```
 
-```css
+```css color/slate.css
 /* Farben ‚Schiefer‘: hell, dunkel und ‚Kontrast erhöhen‘ gehören immer zusammen */
 :root:root { --bg: #eef1f4; --card: #ffffff; --ink: #14202b; --muted: #55636f; --accent: #0b6b78; --accent-fill: #0b6b78; --accent-ink: #ffffff; }
 :root:root.ad-appearance-dark { --bg: #000000; --card: #1d2429; --ink: #ffffff; --muted: #a9b6c0; --accent: #5cc4d3; }
@@ -870,7 +870,7 @@ flowchart LR
 
 So arbeitet der Wechsel, auch bei fehlender Datei und schnellem Umschalten:
 
-```js
+```js appearance.js
 // Teil der Bean appearance: tauscht Form und Farben im laufenden Betrieb. choices: { form: ['round', …], color: ['apple', …] }
 function createStyles({ app, choices, path, storage }) {
   const links = {}, wanted = {}, value = {};
@@ -893,7 +893,7 @@ function createStyles({ app, choices, path, storage }) {
 
 **Beim Start** muss der gewählte Stil gelten, bevor etwas zu sehen ist. In `index.html` steht dafür:
 
-```html
+```html head.html
 <link rel="stylesheet" href="lib/base.css">
 <script>
   // gewählten Stil laden, bevor etwas zu sehen ist; document.write hält das Zeichnen an, bis die kleinen Dateien da sind
@@ -1099,7 +1099,7 @@ Die App nennt nur den Grund. Wie er gezeigt wird, entscheidet der Ort:
 | **Schaltfläche in einer Leiste** | bleibt an ihrer Stelle, blass |
 | **Häkchen eines Fensters** | nie gesperrt: Ein Tipp zeigt, was noch fehlt |
 
-```js
+```js available.js
 // available nennt den Schlüssel des Grunds, wenn der Befehl gerade nicht geht
 { id: 'trip.unpack', icon: 'rotate-ccw',
   available: trip => trip.items.some(x => x.packed) ? null : 'trip.unpack.nothing',
@@ -1135,7 +1135,7 @@ Die App liefert nur den Inhalt (`output`). Der Ablauf ist in jeder App gleich:
 
 **Farben treten immer als Paar auf,** eine Fläche und die Schrift darauf. Eine Farbkombination muss jedes Paar vollständig nennen. Ob man es lesen kann, rechnet das Werkzeug aus:
 
-```js
+```js pairs.js
 // Fläche und Schrift gehören zusammen. Zahl: Mindestkontrast, bei ‚Kontrast erhöhen‘ gilt überall 4,5 (Auszug)
 const PAIRS = [['bg', 'ink', 4.5], ['card', 'ink', 4.5], ['card', 'muted', 4.5], ['accent-fill', 'accent-ink', 3], ['danger-fill', 'danger-ink', 3],
   ['done', 'done-ink', 4.5], ['warning', 'warning-ink', 4.5], ['error', 'error-ink', 4.5], ['info', 'info-ink', 4.5]];
@@ -1178,7 +1178,7 @@ Kein sichtbarer Text steht im Code. Jede Sprache ist eine eigene Datei. AppDesig
 
 `texts/de.json`:
 
-```json
+```json texts/de.json
 {
   "trip": { "one": "Packliste", "other": "Packlisten" },
   "trip.title": "Reise",
@@ -1199,7 +1199,7 @@ Kein sichtbarer Text steht im Code. Jede Sprache ist eine eigene Datei. AppDesig
 
 `texts/en.json` hat dieselben Schlüssel:
 
-```json
+```json texts/en.json
 {
   "trip": { "one": "Packing list", "other": "Packing lists" },
   "trip.title": "Trip",
@@ -1234,7 +1234,7 @@ flowchart LR
   G -- nein --> E(["Deutsch"])
 ```
 
-```js
+```js texts.js
 // Texte in der gewählten Sprache. chosen: 'auto' folgt dem Gerät; ist dort keine der angebotenen Sprachen eingestellt, gilt Deutsch
 function createTexts({ tables, chosen = 'auto', device = navigator.languages ?? [] }) {
   const offered = l => Object.hasOwn(tables, l);
@@ -1264,7 +1264,7 @@ So lässt sich ein Backup von einem deutschen Gerät auf einem englischen laden.
 
 ### 9.5 Texte prüfen
 
-```js
+```js check-texts.js
 // Jeder Text in jeder Sprache vorhanden, mit denselben Platzhaltern?
 function checkTexts(tables) {
   const errors = [], keys = [...new Set(Object.values(tables).flatMap(Object.keys))];
@@ -1319,7 +1319,7 @@ Tun zwei Schaltflächen dasselbe, heißen sie gleich, in jeder App und in jeder 
 
 **Die App nennt nur, was geschieht, nicht wie es heißt:** `role: 'delete'`. Wort und Icon kommen aus AppDesign. Aus dem Namen des Eintrags wird von selbst ‚Reiselogbuch löschen‘ oder ‚Packliste löschen‘.
 
-```js
+```js words.js
 // Gemeinsame Aktionen: Bedeutung, Icon und Wort stehen einmal in AppDesign. Eine App nennt nur die Rolle
 const ACTIONS = {
   delete:  { icon: 'trash',      de: 'Löschen',      en: 'Delete',  entry: { de: '{entry} löschen',   en: 'Delete {entry}' } },
@@ -1336,7 +1336,7 @@ const commandLabel = (command, language, texts, entry) => !command.role ? texts[
 
 **Das Werkzeug passt auf:** Benutzt eine App ein gemeinsames Wort oder dessen Icon ohne Rolle, wird die Prüfung rot, auch wenn es nur in einer Sprache auffällt.
 
-```js
+```js check-words.js
 // Heißt Gleiches überall gleich? commands und texts einer App gegen die gemeinsamen Aktionen
 function checkWords({ app, commands, texts }) {
   const errors = [];
@@ -1388,7 +1388,7 @@ flowchart LR
 
 **Beispiel,** ein einfacher Speicher für Text in zwei Fassungen:
 
-```js
+```js storage.js
 // Vertrag des Anschlusses ‚storage‘: read und write geben immer ein Promise zurück.
 // Im Browser schreibt write sofort – beim Verlassen der App geht nichts verloren.
 const webStorage = area => ({ read: async key => area.getItem(key), write: async (key, text) => { area.setItem(key, text); } });
@@ -1457,7 +1457,7 @@ Jeder Eintrag merkt sich je Feld, wann es zuletzt geändert wurde. Das ist die G
 
 Daten liegen in der Datenbank des Browsers (IndexedDB). Sie fasst deutlich mehr als `localStorage`, auch Fotos, und schreibt mehrere Einträge entweder alle oder keinen.
 
-```js
+```js store.js
 // Speicher für viele Daten: schreibt mehrere Einträge ganz oder gar nicht. db: IndexedDB mit dem Bereich ‚entries‘
 // Die letzte Änderung steht vorher in localStorage. Wird die App mittendrin beendet, holt recover() sie nach
 function createStore({ db, area, app }) {
@@ -1508,7 +1508,7 @@ Wechselt eine private App später auf einen Server, wird nur dieser Anschluss ge
 
 **Zusammenführen** geht immer Feld für Feld. Eine Backup-Datei kennt nur zwei Stände und den Zeitpunkt jedes Felds. Ein Server kennt zusätzlich den letzten gemeinsamen Stand und bemerkt dadurch echte Konflikte:
 
-```js
+```js merge.js
 // Zwei Stände eines Eintrags Feld für Feld zusammenführen. Jeder Stand: { values, at } mit dem Zeitpunkt je Feld
 // Mit base (letzter gemeinsamer Stand, kennt nur der Server) fällt ein Konflikt auf, ohne base gilt die neuere Änderung
 function merge(mine, theirs, base) {
@@ -1582,7 +1582,7 @@ Ein Kalendertag und ein Zeitpunkt sind zwei verschiedene Dinge und werden nie ve
 | **Gespeichert** | `2026-12-24`, ohne Uhrzeit und Zeitzone | Millisekunden, weltweit gleich |
 | **In einer anderen Zeitzone** | bleibt derselbe Tag | wird in der Ortszeit des Geräts angezeigt |
 
-```js
+```js days.js
 // Kalendertag als Text. Gerechnet wird in UTC, damit die Sommerzeit nichts verschiebt
 const pad = n => String(n).padStart(2, '0');
 // Heute ist der Tag am Ort des Geräts
@@ -1680,7 +1680,7 @@ flowchart LR
 - **Ersetzen:** Die eigene Bean macht alles selbst.
 - **Erweitern** mit `extends`: Sie ändert nur, was anders sein soll, alles Übrige macht das Original:
 
-```js
+```js override.js
 // Eigene Bean der App mit dem Namen einer vorhandenen: erweitert sie, der Rest der App merkt nichts davon
 AD.define('decimal', {
   extends: true,
@@ -1852,7 +1852,7 @@ flowchart TB
 
 Jede App bekommt ihr eigenes **Paket**. Darin stehen Grundlage, Ablauf, die genannten Beans, alles, was diese brauchen, und die angebotenen Stile und Sprachen.
 
-```js
+```js needed.js
 // Welche Beans gehören ins Paket einer App? Die genannten und alles, was sie brauchen – sonst nichts
 function neededBeans(cards, uses) {
   const result = [];
@@ -1971,7 +1971,7 @@ flowchart LR
 
 Dieselbe Entscheidung als Code:
 
-```js
+```js select.js
 // Welche Prüfungen laufen? cards: { id: { requires: [...] } }, changed: Kennungen geänderter Teile
 function selectTests(cards, changed, { sharedChanged = false, browserChanged = false, sinceFull = 0 } = {}) {
   const all = Object.keys(cards);
@@ -1996,7 +1996,7 @@ Auch über Umwege abhängige Beans laufen mit. So macht es Spring Modulith.
 
 Prüfungen benutzen das Innere einer Bean nicht. Jede Bean liefert einen Griff mit Schritten in der Sprache des Nutzers:
 
-```js
+```js handle.mjs
 // beans/decimal/handle.mjs – Schritte für Prüfungen, ohne das Innere der Bean zu verraten
 export const decimalHandle = (page, id) => {
   const input = page.locator(`#${id}`);
@@ -2012,7 +2012,7 @@ Wird die Bean innen umgebaut, bleiben alle Prüfungen gültig, die nur den Griff
 
 ### 15.4 Fachregeln ohne Browser
 
-```js
+```js run-rules.mjs
 // Fachregeln prüfen: in einer leeren Umgebung ohne document, window und localStorage
 import vm from 'node:vm'; import { readFileSync } from 'node:fs'; import { isDeepStrictEqual } from 'node:util';
 const [code, cases] = ['rules.js', 'rules.cases.json'].map(f => readFileSync(f, 'utf8'));
@@ -2089,7 +2089,7 @@ Alle privaten Apps liegen unter derselben Internetadresse. Für den Browser geh�
 | Die Kennung einer App ändert sich nie | sonst findet sie ihre Daten nicht mehr |
 | Eine App mit fremden oder schützenswerten Daten bekommt eine **eigene Adresse** | nur sie trennt wirklich, Pflicht für die Kommerzanwendung und den Desktop-Agenten |
 
-```js
+```js own-cache.js
 // Service Worker: löscht beim Aktualisieren nur die eigenen alten Dateien, nie die einer anderen App
 const oldCaches = (names, app, version) => names.filter(n => n.startsWith(`${app}@`) && n !== `${app}@${version}`);
 ```
@@ -2100,7 +2100,7 @@ Eine App nachträglich auf eine andere Adresse umzuziehen heißt, ihre Daten üb
 
 Unerwartete Fehler hält die App auf dem Gerät fest, auch wenn der Benutzer nichts bemerkt:
 
-```js
+```js journal.js
 // Fehlerprotokoll: hält unerwartete Fehler auf dem Gerät fest. Eingaben des Nutzers stehen nie darin
 function createJournal({ storage, app, version, limit = 50 }) {
   const key = `${app}.journal`, read = () => JSON.parse(storage.getItem(key) ?? '[]');
@@ -2365,6 +2365,18 @@ flowchart TD
 
 **PDF erzeugen:** `node werkzeug/architektur.mjs --module <Ordner>` baut die PDF im Bean-Katalog neu und trägt die Version in den Link ein. Wird ein Text geändert und das PDF nicht, wird die Prüfung rot. So zeigt der Katalog immer die letzte Version.
 
+**Code in diesem Dokument** gibt es in zwei Arten:
+
+| Art | Zeigt | Wie lange |
+|---|---|---|
+| **Beispiel** | wie man etwas benutzt: Beschreibung, Steckbrief, Textdateien | bleibt |
+| **Innerer Code** | wie etwas innen arbeitet: Container, Speicher, Prüfauswahl | bis er gebaut ist |
+
+- **Jeder Block kommt aus einer geprüften Datei** in `arbeit/umbau/code/`. Weicht er davon ab, wird die Prüfung rot.
+- **Ist ein Teil gebaut,** erkennt das Werkzeug seinen Code im neuen AppDesign. Die Prüfung bleibt rot, bis der Block hier durch einen Satz mit der echten Datei ersetzt ist.
+- **Zu früh geht es auch nicht:** Fehlt ein Block, bevor sein Teil gebaut ist, wird die Prüfung ebenfalls rot.
+- **Der Stand:** `node werkzeug/concept-code.mjs` zeigt für jeden Teil, ob er gebaut ist und in welchem Schritt er drankommt.
+
 **Vor dem Weitergeben liest Claude jede PDF als Leser, nicht als Verfasser.** Seitenzahlen, Sprungziele und zu kleine Diagramme prüft das Werkzeug beim Bauen selbst. Den Rest zeigt nur ein Blick auf jede Seite:
 
 1. Finde ich mich zurecht? Inhaltsverzeichnis mit Seitenzahlen, Rücksprung, antippbare Verweise.
@@ -2459,6 +2471,7 @@ Alle am 24. und 25.12.2026 in der Sitzung AppDesign 0063, wenn nicht anders ange
 | **Nucleus/E-40** | Technische Auskunft mit den letzten Schritten, ohne Inhalte (16.2) | Fehler finden ohne viele Rückfragen |
 | **Nucleus/E-41** | Steckbrief ergänzt (7.3), feste Fehlernamen und Höchstwartezeit (10), eine Uhr (6.1), Dateien zuerst ganz prüfen (11.5), Bestätigung vom Server (11.3), Prüfregeln 9 bis 11 (15.5) | Lücken aus dem Abgleich mit den fünf Fachbüchern |
 | **Nucleus/E-42** | Feste Stufen, Farbpaare, Marken für Zustände, Zahlen gleich breit (8.17) | einheitlich und in jedem Stil lesbar |
+| **Nucleus/E-43** | Innerer Code steht hier nur, bis er gebaut ist. Beispiele bleiben (21.2) | Code steht nur an einer Stelle und veraltet nicht |
 | **Nucleus/E-25** | Ist am Gerät keine der angebotenen Sprachen eingestellt, gilt Deutsch | Vorgabe des Nutzers |
 
 ### 22.2 Mit der Freigabe von 1.0.0 beschlossen
@@ -2541,13 +2554,13 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 | Spring Modulith 2.1.1, Quellcode von `spring-modulith-junit` | Prüfauswahl |
 | Book of Vaadin 14 (10.09.2019), S. 19–27, 95–149, 286–294, 313–350, 424, 630–655, 798–807; Abschnitte 7.2, 7.7, 23.7, 25.2 | Komponenten, Formulare, Eingabefelder, Stufen und Marken, Prüf-Griff, Navigation, Bildvergleich, Sprachen |
 
-**Erprobt** am 24.12.2026 mit den hier abgedruckten Programmen, in Chromium und WebKit, soweit ein Browser nötig ist:
+**Erprobt** am 24.12.2026 mit den Programmen in `arbeit/umbau/code/`, in Chromium und WebKit, soweit ein Browser nötig ist:
 
 | Was | Ergebnis |
 |---|---|
 | Container, gleiche Namen, Bedarf, Prüfauswahl | alle Fälle richtig, ein Ring wird mit seinem Weg gemeldet; zwei Felder behalten je ihren Wert, beim Schließen wird in umgekehrter Reihenfolge beendet (25.12.2026) |
 | Weg eines Befehls, Eingabefelder, Farbpaare, letzte Schritte (25.12.2026) | alle Fälle richtig, eingebaute Fehler werden rot |
-| Notansicht (25.12.2026) | ohne sie zeigt das Reiselogbuch bei einem Startfehler eine leere Seite; das Muster zeigt sie in beiden Browsern und sichert die Daten. Code: `arbeit/APD-149 0063 Kompendien Funde.md` |
+| Notansicht (25.12.2026) | ohne sie zeigt das Reiselogbuch bei einem Startfehler eine leere Seite; das Muster zeigt sie in beiden Browsern und sichert die Daten. Code: `arbeit/umbau/code/rescue.js` |
 | Beispiel Packliste | läuft in beiden Sprachen, jeder Schlüssel hat einen Text |
 | Texte und Wörter | ein fehlender Text, ein falscher Platzhalter und ein gemeinsames Wort ohne Rolle werden rot |
 | Stile am Reiselogbuch | Wechsel in höchstens 0,1 Sekunden, Schaltflächen bleiben gleich hoch, beim Start blitzt kein falscher Stil auf |
@@ -2560,6 +2573,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.19.0 | 25.12.2026 | Code im Konzept kommt aus geprüften Dateien. Innerer Code fällt heraus, sobald er gebaut ist, Beispiele bleiben (21.2; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.18.0 | 25.12.2026 | Alle fünf Fachbücher ganz gelesen, daraus 15 Punkte: Lebensdauer einer Bean, dabei ein Fehler im Container berichtigt (6.5), fester Weg jedes Befehls (6.9), Eingabefelder (7.9), Stufen, Farbpaare und Marken (8.17), Notansicht (16.7), technische Auskunft (16.2) und kleinere Ergänzungen in 6.1, 7.3, 8.13, 10, 11.3, 11.5, 15.3, 15.5 und 18.2 (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.17.1 | 25.12.2026 | Testversion nur bei großen Änderungen und nach Rückfrage (16.6; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.17.0 | 25.12.2026 | Abgleich mit den bisherigen Regeln und den fünf Fachbüchern, sieben Ergänzungen: Ebenen (8.12), Farben (8.13), leere Ansichten (8.14), nicht mögliche Aktionen (8.15), Ausgabe (8.16), Tag und Zeitpunkt (11.7), Testversion (16.6) (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |

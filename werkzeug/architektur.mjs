@@ -9,6 +9,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkCode } from './concept-code.mjs';
 
 const AD = new URL('../', import.meta.url), argv = process.argv.slice(2);
 const DOCS = [
@@ -29,6 +30,7 @@ for (const d of DOCS) {
   d.current = before.find(b => b.id === d.id)?.sum === d.sum && existsSync(new URL(`katalog/${d.href}`, AD));
   if (argv.includes('--check') && !d.current) errors.push(`${d.title}: das PDF im Bean-Katalog passt nicht mehr zum Text – node werkzeug/architektur.mjs --module <Ordner>`);
 }
+if (argv.includes('--check')) errors.push(...checkCode());   // Codeblöcke kommen aus geprüften Dateien; was gebaut ist, steht nicht mehr im Konzept
 if (errors.length) { console.error(errors.map(e => `✗ Dokumente: ${e}`).join('\n')); process.exit(1); }
 if (argv.includes('--check')) { console.log(`✓ Dokumente: ${DOCS.map(d => `${d.title} ${d.version}`).join(', ')} – Text, Änderungsverlauf und PDF passen zusammen`); process.exit(0); }
 
@@ -63,6 +65,7 @@ marked.use({ renderer: {
     return `<h${depth} id="${id}"${fresh ? ' class="new"' : ''}>${text}</h${depth}>\n`;
   },
   code({ text, lang }) {
+    lang = lang?.split(' ')[0];   // dahinter steht die Datei, aus der der Block kommt
     const safe = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     return lang === 'mermaid' ? `<figure><pre class="diagram">${safe}</pre></figure>\n` : `<pre class="code"><code>${safe}</code></pre>\n`;
   },

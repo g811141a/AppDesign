@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 0.4.13** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.4.14** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Wozu dieser Plan
 
@@ -108,10 +108,24 @@ flowchart TB
   D --> E["Bean umbauen"]
   E --> F{{"Alle Prüfungen grün,<br/>alt und neu gleich?"}}
   F -- nein --> E
-  F -- ja --> G["Steckbrief, Texte, Katalogseite,<br/>Bestandsliste nachtragen"]
+  F -- ja --> G["Steckbrief, Texte, Katalogseite,<br/>Bestandsliste nachtragen,<br/>Code aus dem Konzept nehmen"]
 ```
 
 **Erst zieht die Prüfung um, dann der Code.** So kann der Umbau nie Verhalten verändern, das niemand mehr prüft.
+
+**Der innere Code verlässt das Konzept Schritt für Schritt.** 23 Teile sind schon erprobt und liegen mit ihren Prüfungen in `arbeit/umbau/code/`. Sie sind der Startpunkt beim Bauen:
+
+| Schritt | Teile |
+|---|---|
+| 2.1 | gemeinsame Prüfung der Eingabefelder |
+| 2.3 | Speicher-Vertrag, Datenbank, Zusammenführen, Tag und Zeitpunkt |
+| 2.4 | Einstellungen, Container, Vorgänge, Weg eines Befehls, Fehlerprotokoll, letzte Schritte, Notansicht |
+| 3.1 | Stil wechseln, Stil beim Start, Farbpaare |
+| 3.2 | Sprache, Texte prüfen, gemeinsame Wörter und ihre Prüfung |
+| 3.3 | Paket einer App, Prüfauswahl, Prüfung der Fachregeln |
+| 3.4 | Offline-Dateien je App |
+
+Ein Schritt ist erst fertig, wenn seine Teile aus dem Konzept heraus sind und dort die echte Datei steht. Vorher bleibt die Prüfung rot (Zentralkern-Architektur 21.2). Die Beispiele im Konzept kommen ab dann aus den echten Dateien.
 
 ## 4. Die Schritte
 
@@ -295,6 +309,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.4.14 | 25.12.2026 | Kapitel 3: Innerer Code verlässt das Konzept, sobald er gebaut ist, mit Zuordnung zu den Schritten (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.13 | 25.12.2026 | Schritte 1.2, 2.1, 2.3 bis 2.5 und 3.1 sowie Kapitel 6 und 7 nach den 15 Punkten aus den Fachbüchern ergänzt (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.12 | 25.12.2026 | Kapitel 7: Testversion nur bei großen Änderungen und nach Rückfrage (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.11 | 25.12.2026 | Neuer Schritt 3.7 Testversion, Usertest der Packliste jetzt 3.8; 4.4 testet mit einer Kopie der Reisen; 2.3 und 2.5 nach den sieben Ergänzungen des Konzepts (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
