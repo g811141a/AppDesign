@@ -64,10 +64,11 @@
     "Smileys (Emoji) werden gesucht, markiert und gezählt wie ein Wort – überall, wo sie stehen, auch in einer eigenen Smiley-Spalte am Zeilenanfang. Markiert wird immer das ganze Zeichen (mit Hautton). ‚☕‘ und ‚☕️‘ gelten als gleich; ‚👍‘ findet auch ‚👍🏽‘, ‚👍🏽‘ nur ‚👍🏽‘.",
     "Verhalten: Suche beim Tippen (Markierung sofort); jede Markierung ist ein Treffer; zum ersten wird erst nach einer kurzen Tipp-Pause (ca. 0,5 s) gesprungen. Der Treffer steht dann direkt unter der Suchzeile (und dem Tabellenkopf), nicht in der Bildmitte. Kopf- und Suchzeile bleiben fest oben, auch bei offener Tastatur. Treffer gelb (--mark), Treffer im Fokus hellorange (--mark-cur). Pfeile und Eingabetaste springen weiter, ohne Umlauf vom letzten zum ersten. x löscht die Eingabe, der Cursor bleibt im Feld. Gefiltert wird auf Einträge mit Treffern. Suche öffnen und ⓧ rollen den Inhalt ganz nach oben, der Fokus bleibt im Feld.",
     "Fokus: kein blauer Fokus-Rahmen (wie Apple) – der Cursor zeigt, dass man tippen kann; beim Blättern mit ⌃ ⌄ geht die Tastatur zu.",
+    "Tastatur der Suche: wischt man den Inhalt, während die Tastatur der Suche offen ist, schließt sie sich (wie bei Apple) – sonst verschiebt iOS den sichtbaren Bereich und die Leisten zittern (R-2.1).",
     "Suche wie am iPad (15.2): ‚Suchen‘ im Mehr-Menü öffnet unter der Leiste die Suchzeile mit ‚1 von 4‘, ⓧ, ⌃ ⌄ und x ‚Suche beenden‘.",
     { "id": "R-2.4", "see": "navigationbar" },
     { "id": "R-1.8", "see": "liveregion" },
-    "R-4.7",
+    { "id": "R-4.7", "see": "presentation" },
     { "id": "R-5.5", "see": "field" },
     { "id": "R-1.13", "see": "base" }
   ],

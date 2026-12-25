@@ -1,14 +1,14 @@
 # Etappe 1: Stand der Hilfsagenten (Hauptsitzung führt diese Liste)
 
-**Stand 25.12.2026, 23:50 UTC** · Sitzung AppDesign 0078
+**Stand 25.12.2026, 23:55 UTC** · Sitzung AppDesign 0078
 
 | Auftrag | Stand |
 |---|---|
 | 1.1 Ordner `v6/` | fertig, nachgeprüft |
 | 1.2a Gerüst der Steckbriefe | fertig, nachgeprüft |
-| 1.2 und 1.5 Gruppe 1 und 2 | fertig, nachgeprüft |
-| 1.2 und 1.5 Gruppe 3, 4 und 5 | läuft |
-| 1.2 und 1.5 Gruppe 6, danach Grundlage (rund 1.000 Sätze, noch ohne Ort) | offen |
+| 1.2 und 1.5 Gruppe 1, 2 und 4 | fertig, nachgeprüft |
+| 1.2 und 1.5 Gruppe 3, 5 und 6 | läuft |
+| 1.2 und 1.5 Grundlage (rund 1.000 Sätze, noch ohne Ort) | offen |
 | 1.3a Schichten, Oxlint, Gitleaks | läuft |
 | 1.3b Prüfung je Bean, alt gegen neu, Bildvergleich, unbekannte und doppelte Namen | offen |
 | 1.3c axe-core je Bean, Stryker | offen |
@@ -18,7 +18,7 @@
 
 ## Kleine Punkte für die Hauptsitzung
 
-- Nach Gruppe 4: bei `searchfield` `{ "id": "R-4.7", "see": "presentation" }` eintragen.
+- R-3.3 (Farbregel) eher zur Grundlage als zu einer Bean, beim Auftrag ‚Grundlage‘ klären.
 - Forum-Beitrag 694625 von `longpress` zu `highlight` (Zuordnung oben in `distribute.mjs`).
 - Konzept 7.3 um `readOnly`, `required`, `defaultCode` und Regeln als Objekt ergänzen (nur Nachtrag, Nr. 33).
 
@@ -31,3 +31,9 @@
 - `scope` für `menu`, `keyboardlayoutguide`, `measure`
 - Zwei Unterschiede zu Apple stehen nicht in der Tabelle der bewussten Abweichungen (Designrichtlinie 16): langes Drücken 0,6 s statt 0,5 s, Tausenderpunkt schon beim Tippen. Aufnehmen?
 - Doppelte Sätze in den Regeltexten (`… Stand 1.2 Gruppe 1.md`)
+- Zwei weitere Abweichungen von Apple nur im Text, nicht in der Tabelle: Fenster am iPhone in der Mitte, gleichbleibende Reihenfolge im Kontextmenü
+- Safari: sechs Erfahrungen ohne Messwert vom Gerät, zwei Zahlen in Designrichtlinie 13 veraltet (`… Stand 1.4.md`)
+
+## Übergabe geplant
+
+Die Hauptsitzung steht um 23:55 UTC bei rund 392.000 Token. Sie übergibt an 0079, sobald die laufenden Aufträge (1.2 Gruppe 3, 5 und 6, 1.3a, 1.4) fertig sind, denn laufende Hilfsagenten lassen sich nicht mitgeben.
