@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 0.4.16** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.4.17** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Wozu dieser Plan
 
@@ -68,7 +68,16 @@ Nach jeder Etappe steht etwas Fertiges. Wir können dort jederzeit anhalten oder
 
 Dazu kommen 1.158 Absätze aus Regeln und Anleitungen. Ein Abschnitt gilt erst als umgezogen, wenn jeder seiner Absätze abgehakt ist.
 
-**Sieben Sicherungen:**
+**Jeder Satz einzeln:** Zusätzlich sind alle 4.412 Sätze, Tabellenzeilen und Anmerkungen der Regeln und Anleitungen erfasst (`arbeit/umbau/sentences.json`). Beim Zerlegen ist nachgezählt worden, dass kein Wort fehlt:
+
+| Dokument | Sätze |
+|---|---|
+| Designrichtlinie | 2.439 |
+| Zusammenarbeit | 427 |
+| übrige Anleitungen von AppDesign | 530 |
+| Anleitungen des Reiselogbuchs | 1.016 |
+
+**Acht Sicherungen:**
 
 1. **Unveränderliche Quelle.** Die Liste entsteht aus der festen Fassung 5.26.0. Was nicht darin liegt, ist zusätzlich festgehalten: jede Datei mit Namen, Prüfungen, Messungen, Bilder und Absätze mit Prüfsumme. Keine Messung, kein Vergleichsbild, kein Arbeitsdokument und keine alte Fassung darf verschwinden.
 2. **Jeder Eintrag hat einen neuen Platz,** und zu jedem Platz gibt es ein Kapitel im Konzept und einen Schritt in diesem Plan. Fehlt etwas davon, wird das Werkzeug rot. Das gilt auch für neue Dateien.
@@ -76,9 +85,10 @@ Dazu kommen 1.158 Absätze aus Regeln und Anleitungen. Ein Abschnitt gilt erst a
 4. **Auch Begründungen ziehen um.** Im Code steht bei vielen Stellen, warum sie so sind. Jede dort genannte Nummer muss im neuen Stand wieder vorkommen.
 5. **Gestrichen wird nur mit deinem Ja,** mit Datum in der Liste.
 6. **Alt gegen neu.** Jede umgebaute Bean bekommt dieselben Eingaben wie die alte und muss dasselbe Ergebnis und dasselbe Bild liefern.
-7. **Rückweg.** Das Reiselogbuch bleibt bis zuletzt auf seiner alten Fassung und kann nach der Umstellung wieder dorthin zurück.
+7. **Kein Satz verschwindet.** Fehlt ein Satz im alten wie im neuen Stand, wird die Prüfung sofort rot, schon ab heute. Nötig ist dann der neue Wortlaut mit Datei oder dein Ja, dass er obsolet ist (Zentralkern-Architektur 21.7).
+8. **Rückweg.** Das Reiselogbuch bleibt bis zuletzt auf seiner alten Fassung und kann nach der Umstellung wieder dorthin zurück.
 
-Das Werkzeug ist erprobt: 33 absichtlich eingebaute Fehler werden rot, zum Beispiel eine vergessene Regel, ein nicht abgehakter Absatz, eine neue Datei ohne Platz und ein Streichen ohne Ja.
+Die Werkzeuge sind erprobt: Absichtlich eingebaute Fehler werden rot, 33 bei der Bestandsliste und 8 bei der Satzliste, zum Beispiel eine vergessene Regel, ein nicht abgehakter Absatz, ein gelöschter Halbsatz, eine neue Datei ohne Platz und ein Streichen ohne Ja.
 
 **Gefunden bei der Querprüfung** (24.12.2026) und ergänzt:
 
@@ -137,13 +147,14 @@ Ein Schritt ist erst fertig, wenn seine Teile aus dem Konzept heraus sind und do
 | 0.2 Bestandsliste und Werkzeug | `--check` ist grün, Gegenproben sind rot | erledigt 24.12.2026 |
 | 0.3 Reiselogbuch 3.83.0 veröffentlicht und getestet | Usertest P-158 ist ok | erledigt 25.12.2026 |
 | 0.4 Freigaben | Konzept 1.0.0, dieser Plan (8) | offen; Ausnahme und Hinweise freigegeben 24.12.2026 |
+| 0.5 Satzliste und Werkzeug | jeder Satz ist erfasst, Gegenproben sind rot | erledigt 25.12.2026 |
 
 ### Etappe 1: Ordnen
 
 | Schritt | Was geschieht | Fertig, wenn |
 |---|---|---|
 | 1.1 Ordner `v6/` | `ui.js` und `design.css` in Ordner je Bean und für die Grundlage zerlegen | wieder zusammengesetzt sind sie Zeichen für Zeichen gleich wie 5.26.0 |
-| 1.2 Steckbriefe | `bean.json` für alle 35 Beans, aus der Bean-Liste erzeugt, mit `scope` und `optional` (Zentralkern-Architektur 6.5) | Steckbrief und Code stimmen überein, das Werkzeug zeigt Abhängigkeiten und Ringe |
+| 1.2 Steckbriefe | `bean.json` für alle 35 Beans, aus der Bean-Liste erzeugt, mit `scope` und `optional` (Zentralkern-Architektur 6.5); Regeln und Erfahrungen der Bean dazu, Seite ‚Regeln‘ im Bean-Katalog, `brief.mjs` mit allem zu einer Bean (21.6, 21.8) | Steckbrief und Code stimmen überein, das Werkzeug zeigt Abhängigkeiten und Ringe, jeder Satz einer umgezogenen Regel ist nachgewiesen |
 | 1.3 Prüfumgebung | je Bean eine eigene Prüfung im Katalog, Vergleich alt gegen neu, Bildvergleich, Meldung unbekannter und doppelter Namen | ein eingebauter Unterschied wird in allen dreien rot |
 | 1.4 Safari-Modell | alle 29 Erfahrungen mit Messwert an einer Stelle | jede hat eine Prüfung oder ist als ‚nur Wissen‘ gekennzeichnet |
 | 1.5 Quellen | 184 Quellen, 13 Vergleichsbilder und 17 Abweichungen von Apple in die Steckbriefe, Seite ‚Quellen‘ im Bean-Katalog | jede Quelle hat eine eigene Zusammenfassung, und der Katalog zeigt alle |
@@ -200,15 +211,14 @@ Ab Schritt 2.5 können mehrere Chats gleichzeitig arbeiten, je einer an einer Be
 | 4.2 Daten übernehmen | aus dem heutigen Speicher in die Datenbank, der alte Bestand bleibt als Kopie. Die App behält Adresse und Symbol auf dem Home-Bildschirm. ReiseLogBuch-Import liest die Felder aus der Beschreibung statt aus `index.html` | Probe mit alten Backups, vorwärts und rückwärts, und mit einer schon installierten App; Selbsttest des Imports grün |
 | 4.3 Voller Prüflauf | beide Browser, alle Ansichten, Textgrößen und Bedienungshilfen | alles grün, Bestandsliste ohne offenen Eintrag |
 | 4.4 **Usertest des Reiselogbuchs** | ein Durchgang auf iPhone und iPad in ‚Reiselogbuch Test‘, mit einer Kopie deiner Reisen aus einem Backup | du meldest ok, erst danach wird die echte App umgestellt |
-| 4.5 Abschluss | Zusammenarbeit neu fassen, Aufräumen und Archiv, siehe unten | Designrichtlinie, Zusammenarbeit und CLAUDE.md passen zum neuen Stand |
+| 4.5 Abschluss | Zusammenarbeit und Designrichtlinie neu fassen, Aufräumen und Archiv, siehe unten | Designrichtlinie, Zusammenarbeit und CLAUDE.md passen zum neuen Stand, `sentences.mjs --final` ist grün |
 
-**Zusammenarbeit neu fassen (4.5):** Bis dahin ändert sich je Etappe nur, was sonst falsch wäre (Kapitel 7). Danach entsteht die kürzere Fassung 4.0.0, mit den fünf Sicherungen aus Zentralkern-Architektur 21.5:
+**Zusammenarbeit und Designrichtlinie neu fassen (4.5):** Bis dahin ändert sich je Etappe nur, was sonst falsch wäre (Kapitel 7), und die Regeln der Beans ziehen mit ihren Beans um. Danach entstehen die kurzen Fassungen (Zentralkern-Architektur 21.5 bis 21.8):
 
-1. **Erfassen:** Die heutige Fassung 3.32.0 kommt unverändert ins Archiv. Ein Werkzeug zerlegt sie in einzelne Sätze, rund 300. Bisher kennt die Bestandsliste nur die 42 Regeln, das ist dafür zu grob. Was du während des Umbaus freigibst, kommt dazu.
-2. **Schreiben:** Jeder Satz bekommt seinen Nachweis: Stelle im neuen Text, neuer Ort oder ‚obsolet‘ mit Grund.
-3. **Sperre:** Solange ein Nachweis fehlt, ist die Prüfung rot. Gegenprobe: Ein gelöschter Satz muss auffallen.
-4. **Gegenprüfen:** Ein zweiter Chat vergleicht den Sinn und beantwortet typische Fälle nur aus dem neuen Text. Er startet erst mit deinem Ja.
-5. **Freigeben:** Du bekommst je Regel Alt und Neu nebeneinander und die Liste der obsoleten Sätze, in Portionen. Ohne dein Ja entfällt nichts.
+1. **Schreiben:** Jeder Satz bekommt seinen Nachweis: wörtlich übernommen, neuer Wortlaut mit Datei oder ‚obsolet‘ mit Grund. Solange einer fehlt, ist die Prüfung rot.
+2. **Gegenprüfen:** Ein zweiter Chat vergleicht den Sinn von Alt und Neu. Er startet erst mit deinem Ja.
+3. **Freigeben:** Du bekommst je Regel Alt und Neu nebeneinander und die Liste der obsoleten Sätze, in Portionen. Ohne dein Ja entfällt nichts.
+4. **Probe:** Ein frischer Chat löst mit den neuen Dokumenten allein Aufgaben, die wir schon gelöst haben. Erst wenn alle Entscheidungen stimmen, kommen die alten Fassungen ins Archiv.
 
 **Beim Abschluss (4.5):**
 - Die alten Versionen ziehen von `fassung` nach `releases` um. Vorher wird geprüft, dass keine App mehr aus `fassung` lädt und beide Geräte auf der neuen Version laufen.
@@ -270,6 +280,7 @@ Die meisten Regeln beschreiben Verhalten und ziehen unverändert zu ihrer Bean. 
 | 3 | R-10.3, R-10.4, Designrichtlinie 1 | Paket je App, Dateien einer App, Anmeldung nur bei Apps mit Server |
 | 3 | Zusammenarbeit 0 Nr. 8 und 9 | AppDesign und Apps werden getrennt veröffentlicht (14.5) |
 | 4 | ganze Zusammenarbeit | kürzere Fassung 4.0.0 (4.5) |
+| 4 | ganze Designrichtlinie | kurze Fassung für das Zusammenspiel, alles andere steht bei den Beans (4.5) |
 | 4 | R-7.2 | lädt die App sich selbst neu, bleibt sie an derselben Stelle |
 | 4 | R-6.6 | Tabelle zusätzlich am Desktop, nur mit der Kommerzanwendung |
 
@@ -301,7 +312,8 @@ In `CLAUDE.md`, Abschnitt ‚Zuerst lesen‘:
 | Gesten fühlen sich am Gerät anders an | eigener Schritt, deine Messungen werden nachgespielt, Usertest schon in Etappe 2 |
 | Eine Prüfung zieht um, prüft aber nichts mehr | Gegenprobe in jedem Schritt (Kapitel 3) |
 | Daten gehen beim Wechsel des Speichers verloren | Kopie des alten Bestands, Probe in beide Richtungen, vorher Backup |
-| Beim Kürzen der Zusammenarbeit geht eine Regel verloren | Nachweis für jeden Satz, Sperre, Gegenprüfung durch einen zweiten Chat, dein Ja zu jedem Wegfall (4.5) |
+| Beim Umziehen oder Kürzen geht eine Regel verloren | Nachweis für jeden Satz, Sperre, Gegenprüfung durch einen zweiten Chat, dein Ja zu jedem Wegfall (4.5) |
+| Ein neuer Satz klingt gleich, bedeutet aber etwas anderes | Alt und Neu nebeneinander, Probe mit einem frischen Chat (4.5) |
 | Ein Chat hält das Zielbild für gebaut | Hinweis vorne im Konzept, Stand in diesem Plan |
 
 ## 10. Danach: offene Themen
@@ -323,6 +335,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.4.17 | 25.12.2026 | Satzliste gebaut (Schritt 0.5, Kapitel 2); Designrichtlinie in 1.2, 4.5 und Kapitel 7 (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.16 | 25.12.2026 | Kapitel 7: Version im Dateinamen, auch als Regel der Zusammenarbeit (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.15 | 25.12.2026 | Schritt 4.5: Zusammenarbeit wird mit fünf Sicherungen kürzer gefasst; Kapitel 7 um betroffene Regeln der Zusammenarbeit ergänzt (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.14 | 25.12.2026 | Kapitel 3: Innerer Code verlässt das Konzept, sobald er gebaut ist, mit Zuordnung zu den Schritten (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |

@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.20.1** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.21.0** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Über dieses Dokument
 
@@ -676,7 +676,8 @@ Texte der Bean stehen wie bei einer App in Deutsch und Englisch in `texts/` (9.2
 | `ports` | Anschlüsse, die sie benutzt |
 | `settings` | Eigenschaften mit Vorgabe und Beschreibung, bei fester Auswahl dazu `values` mit den erlaubten Werten |
 | `methods`, `events` | übrige Schnittstelle |
-| `rules` | was sie zusichert, jede Zeile mit einer Prüfung in `test.mjs` |
+| `rules` | was sie zusichert, mit Regelnummer, falls es eine gibt; jede Zeile mit einer Prüfung in `test.mjs` |
+| `notes` | Erfahrungen und Begründungen, die zu keiner Zusicherung gehören |
 | `sources` | Vorbilder und Quellen mit Link, eigener Zusammenfassung und Datum der letzten Prüfung (13.4) |
 | `deviations` | wo sie bewusst vom Vorbild abweicht, warum und seit wann |
 | `deprecated` | an der Bean oder an einer Einstellung: seit wann veraltet, warum und was sie ersetzt |
@@ -1728,6 +1729,7 @@ flowchart TB
 | Stil und Sprache umschalten | jede Bean in jeder Form, jeder Farbkombination und jeder Sprache |
 | Alt und neu nebeneinander | Entwurf und vorhandene Bean gleichen Namens zum Vergleichen |
 | Schnittstelle, Zusicherungen, Verlauf | je Bean, aus dem Steckbrief |
+| Regeln | alle Regeln mit Nummer, Bean und Prüfung auf einer Seite (21.6) |
 | Vorbilder und Quellen | je Bean und als eigene Seite über alle (13.4) |
 | Abhängigkeiten | was sie braucht, wer sie braucht, welche Apps sie laden |
 | Letztes Prüfergebnis | grün oder rot, wann, in welchem Browser |
@@ -2399,7 +2401,8 @@ Alles liegt in den Repos bei GitHub. Was nur in einem Chat steht, gilt als verlo
 |---|---|
 | wie das Framework aufgebaut ist | dieses Dokument |
 | was eine Bean kann, ihre Regeln, Vorbilder, ihren Verlauf | Bean-Katalog (13) |
-| Gestaltungsregeln für alle Apps | `README - Designrichtlinie allgemein.md` |
+| Regeln zum Zusammenspiel, für alle Apps | `README - Designrichtlinie allgemein.md` (21.6) |
+| alle Regeln auf einen Blick | Seite ‚Regeln‘ im Bean-Katalog |
 | Regeln für die Arbeit mit Claude, Nummern und Präfixe | `README - Zusammenarbeit allgemein.md` |
 | was eine App tut und wo sie bewusst abweicht | `PROMPT.md` im Repo der App |
 | was sich wann geändert hat, mit Testfällen | `CHANGELOG.md` je Repo, Versionsgeschichten der Richtlinien |
@@ -2447,22 +2450,61 @@ Wie Nutzer und Claude zusammenarbeiten, steht in einem eigenen Dokument: `README
 - **Kurz:** nur, was beide betrifft. Der Nutzer kann es in einem Zug lesen, und jeder Chat startet schneller.
 - **Im Bean-Katalog** steht es als PDF unter ‚Grundlagen‘, neben diesem Dokument.
 
-**Wird es neu gefasst oder gekürzt, geht nichts unbemerkt verloren.** Dafür sorgen fünf Sicherungen:
+### 21.6 Die Designrichtlinie
+
+Fast alle ihrer Regeln gehören zu einer Bean und ziehen in deren Steckbrief. Dort liegen Regel, Code und Prüfung beieinander.
+
+| Bisher | Künftig |
+|---|---|
+| Komponenten und Regeln einer Bean | Steckbrief der Bean (7.3) |
+| Farben, Schrift, Abstände, Icons | Basis und Stile (8.3, 8.17) |
+| Erfahrungen mit Safari | Safari-Modell (15.9) |
+| Regeln zum Zusammenspiel | kurze Designrichtlinie |
+
+- **Die kurze Designrichtlinie** enthält nur, was keiner einzelnen Bean gehört: wann man was nimmt, z. B. Menü oder Fenster, welche Reihenfolge Schaltflächen haben, wie Texte klingen.
+- **Seite ‚Regeln‘ im Bean-Katalog:** alle Regeln mit Nummer, Bean und Prüfung, dazu die Regeln der kurzen Designrichtlinie. Sie entsteht aus den Steckbriefen und ist durchsuchbar.
+- **Nummern bleiben.** R-3.1 heißt überall weiter R-3.1, auch wenn die Regel umzieht.
+
+### 21.7 Kein Satz geht verloren
+
+Regeln und Anleitungen sind mühsam erarbeitet. Werden sie umgezogen, neu gefasst oder gekürzt, muss sich **jeder einzelne Satz** wiederfinden. Das gilt für Zusammenarbeit, Designrichtlinie und alle Anleitungen, auch bei jeder späteren Änderung.
 
 1. **Das Alte bleibt** unverändert im Archiv.
-2. **Jeder Satz wird einzeln erfasst** und hat einen Nachweis:
+2. **Jeder Satz ist einzeln erfasst,** auch jede Tabellenzeile und jede Anmerkung. Er braucht einen Nachweis:
 
-| Verbleib | Nachweis |
-|---|---|
-| bleibt | genaue Stelle im neuen Text |
-| zieht um | Stelle in einem anderen Dokument oder das Werkzeug, das ihn prüft |
-| obsolet | Grund und Ja des Nutzers |
+| Verbleib | Nachweis | Prüft das Werkzeug |
+|---|---|---|
+| wörtlich übernommen | steht im neuen Stand | ja |
+| neu gefasst | Datei und genauer neuer Wortlaut | ja, der Wortlaut muss dort stehen |
+| obsolet | Grund und Ja des Nutzers mit Datum | ja |
 
-3. **Sperre:** Fehlt ein einziger Nachweis, ist die Prüfung rot, und die neue Fassung kann nicht erscheinen. Im Zweifel bleibt ein Satz.
-4. **Unabhängige Gegenprüfung:** Ein zweiter Chat, der nicht mitgeschrieben hat, vergleicht den Sinn von Alt und Neu. Dann beantwortet er typische Fälle allein aus dem neuen Text.
-5. **Der Nutzer entscheidet** über jeden Wegfall und sieht je Regel Alt und Neu nebeneinander.
+3. **Sperre:** Fehlt der Nachweis für einen einzigen Satz, ist die Prüfung rot, und nichts kann veröffentlicht werden. Im Zweifel bleibt ein Satz.
+4. **Unabhängige Gegenprüfung:** Das Werkzeug erkennt nicht, ob ein neu gefasster Satz noch dasselbe bedeutet. Deshalb vergleicht ein zweiter Chat, der nicht mitgeschrieben hat, den Sinn von Alt und Neu.
+5. **Der Nutzer entscheidet** über jeden Wegfall und sieht Alt und Neu nebeneinander.
 
 **Obsolet** heißt nur, dass der Anlass weggefallen ist. ‚Zu lang‘ oder ‚selten gebraucht‘ ist kein Grund.
+
+**Der Stand:** `node werkzeug/sentences.mjs` zeigt ihn je Dokument, mit `--compare` erscheinen Alt und Neu nebeneinander.
+
+### 21.8 Damit jeder Chat richtig arbeiten kann
+
+Es reicht nicht, dass alles irgendwo steht. Ein Chat muss es auch finden, bevor er etwas ändert.
+
+**Ein Befehl liefert alles zur Aufgabe:** `node tools/brief.mjs decimal` stellt für eine Bean zusammen:
+
+| Teil | Woher |
+|---|---|
+| Einstellungen, Regeln, Erfahrungen, Abweichungen, Quellen | Steckbrief |
+| Regeln zum Zusammenspiel, die sie betreffen | kurze Designrichtlinie |
+| bekannte Eigenheiten von Safari | Safari-Modell |
+| wer sie benutzt und was sie braucht | Abhängigkeiten |
+| welche Prüfungen laufen müssen | Prüfauswahl (15.2) |
+| offene Themen | Backlog |
+
+- **Pflicht vor jeder Änderung:** Ohne diese Zusammenstellung ändert kein Chat eine Bean. So muss er nicht raten, was er noch lesen sollte.
+- **Vollständig und nicht mehr:** Alles, was die Bean betrifft, und nichts, was nur andere betrifft.
+
+**Probe, bevor das Alte ins Archiv geht:** Ein frischer Chat bekommt nur die neuen Dokumente und löst Aufgaben, die wir schon einmal gelöst haben. Trifft er eine andere Entscheidung als damals, fehlt etwas in den Dokumenten. Es wird ergänzt und die Probe wiederholt. Erst wenn alle Aufgaben stimmen, gelten die neuen Dokumente allein.
 
 ## 22. Entscheidungen
 
@@ -2506,7 +2548,9 @@ Alle am 24. und 25.12.2026 in der Sitzung AppDesign 0063, wenn nicht anders ange
 | **Nucleus/E-41** | Steckbrief ergänzt (7.3), feste Fehlernamen und Höchstwartezeit (10), eine Uhr (6.1), Dateien zuerst ganz prüfen (11.5), Bestätigung vom Server (11.3), Prüfregeln 9 bis 11 (15.5) | Lücken aus dem Abgleich mit den fünf Fachbüchern |
 | **Nucleus/E-42** | Feste Stufen, Farbpaare, Marken für Zustände, Zahlen gleich breit (8.17) | einheitlich und in jedem Stil lesbar |
 | **Nucleus/E-43** | Innerer Code steht hier nur, bis er gebaut ist. Beispiele bleiben (21.2) | Code steht nur an einer Stelle und veraltet nicht |
-| **Nucleus/E-44** | Die Zusammenarbeit bleibt ein eigenes Dokument und wird nach dem Umbau kürzer gefasst, mit fünf Sicherungen (21.5) | jeder Chat startet schneller, und nichts geht verloren |
+| **Nucleus/E-44** | Die Zusammenarbeit bleibt ein eigenes Dokument und wird nach dem Umbau kürzer gefasst (21.5) | jeder Chat startet schneller |
+| **Nucleus/E-45** | Eine kurze Designrichtlinie bleibt für das Zusammenspiel, alle anderen Regeln ziehen zu ihrer Bean; Seite ‚Regeln‘ im Bean-Katalog (21.6) | Regel, Code und Prüfung liegen beieinander |
+| **Nucleus/E-46** | Jeder Satz der Regeln und Anleitungen findet sich wieder, mit Nachweis, Sperre und Gegenprüfung (21.7). Jeder Chat bekommt mit einem Befehl alles zu seiner Aufgabe (21.8) | nichts Erarbeitetes geht verloren, und jeder Chat arbeitet richtig |
 | **Nucleus/E-25** | Ist am Gerät keine der angebotenen Sprachen eingestellt, gilt Deutsch | Vorgabe des Nutzers |
 
 ### 22.2 Mit der Freigabe von 1.0.0 beschlossen
@@ -2608,6 +2652,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.21.0 | 25.12.2026 | Designrichtlinie nach dem Umbau (21.6), Nachweis für jeden Satz der Regeln und Anleitungen (21.7), alles zur Aufgabe mit einem Befehl und Probe mit einem frischen Chat (21.8), Feld `notes` im Steckbrief (7.3), Seite ‚Regeln‘ (13.1); Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat |
 | 0.20.1 | 25.12.2026 | Dateien für den Nutzer tragen die Version im Namen (21.2; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.20.0 | 25.12.2026 | Das Zusammenarbeitsmodell: eigenes Dokument, kürzere Neufassung mit fünf Sicherungen (21.5; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.19.2 | 25.12.2026 | Fachbücher werden nur bei Bedarf und einzeln geholt (13.4; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
