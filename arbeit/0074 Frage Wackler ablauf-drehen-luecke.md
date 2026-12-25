@@ -4,7 +4,7 @@
 
 ## 5.27.0
 
-0063 hat den endgültigen Stand gemeldet (1fbf837, Konzept 0.15.2 und Umsetzungsplan 0.4.9, beide Entwurf und nicht freigegeben). Der volle Prüflauf läuft seit 8:48 Uhr (Berlin). Veröffentlicht wird nur bei Grün.
+0063 hat den endgültigen Stand gemeldet (1fbf837, Konzept 0.15.2 und Umsetzungsplan 0.4.9, beide Entwurf und nicht freigegeben). Der volle Prüflauf läuft seit 8:46 Uhr (Berlin). Veröffentlicht wird nur bei Grün.
 
 ## Wackler `ablauf-drehen-luecke` (Chromium, iPad, Schriftgröße xxxl)
 
