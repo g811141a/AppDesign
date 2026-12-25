@@ -1,0 +1,9 @@
+/* Komponente ⓧ in Textfeldern (seit 4.29.0, APD-63 C3, R-5.6): wie im Suchfeld – rechts im Feld, solange es den Fokus
+   hat und etwas drinsteht (AD-Bean field setzt die Schaltfläche hinter das Feld); der Text läuft nicht darunter. Seit 4.41.0 (APD-81) auch in
+   mehrzeiligen Feldern, dort oben rechts auf Höhe der ersten Zeile; der Text läuft in allen Zeilen nicht darunter */
+.ad-field-clear { position: absolute; z-index: 2; display: flex; align-items: center; justify-content: center; width: max(44px, calc(20px * var(--k) + 24px)); height: max(44px, calc(20px * var(--k) + 24px)); margin: 0;
+  min-width: 0; min-height: 0; padding: 0; border: none; box-shadow: none; background: none; color: #a1a1a6; border-radius: 50%; touch-action: manipulation; }
+.ad-field-clear svg { width: calc(20px * var(--k)); height: calc(20px * var(--k)); }
+input.ad-field-clearable:is([type=text], [type=email], [type=url], [type=tel]), textarea.ad-field-clearable { padding-right: calc(16px + 20px * var(--k)); }
+/* ===== part ===== */
+input.ad-field-invalid { border: 1px solid var(--danger); }

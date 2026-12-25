@@ -1,0 +1,16 @@
+/* AD-Bean quicklook (seit 5.17.0, APD-149 Stufe 2): Vorschau einer Ausgabe – immer hell, in voller Seitenbreite (Mindestbreite pageWidth setzt die Bean), seitlich
+   wischen statt umbrechen (R-6.4). Bis 5.16.1 .sync-preview (Abgleichbericht) und eigenes CSS in der App. */
+.dlg-body.ad-quicklook { margin: 0; padding: 24px; background: #fff; color: #000; color-scheme: light; overflow: auto; }
+html.phone .dlg-body.ad-quicklook { padding: 16px; }
+/* Seit 4.29.0 (R-1.7, APD-63): am iPhone trägt die Seite selbst den rechten Rand – Safari zählt den rechten Innenabstand eines
+   Rollbereichs nicht mit, sonst blieben quer die letzten Pixel unter der Aussparung und ließen sich nicht hervorrollen */
+html.phone :is(#dlg, .sheet-ghost) .dlg-body.ad-quicklook { padding-right: 0; }
+html.phone :is(#dlg, .sheet-ghost) .ad-quicklook-page { box-sizing: content-box; padding-right: max(16px, var(--safe-right)); }
+/* Seit 4.11.2: Drucken (PDF) – nur der Inhalt von #printout, alles andere ausgeblendet; #printout füllt und leert die AD-Bean quicklook (seit 5.17.0) */
+#printout { display: none; }
+@media print {
+  html, body { background: #fff !important; color: #000; }
+  body, body.docked { margin: 0; padding: 0 !important; }
+  body > *:not(#printout) { display: none !important; }
+  #printout { display: block; }
+}

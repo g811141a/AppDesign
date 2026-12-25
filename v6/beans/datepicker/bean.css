@@ -1,0 +1,5 @@
+/* AD-Bean datepicker (seit 5.19.0, bis dahin .datebox): Datumsfeld so breit wie das Datum (--ad-datepicker-text, setzt die Bean) mit Kalender-Icon (R-5.1) */
+.ad-datepicker { position: relative; display: inline-flex; align-items: center; flex: none; }
+input.ad-datepicker-field[type=date] { width: calc(var(--ad-datepicker-text, 5.5em) + 12px + 20px + 20px * var(--k) + 14px); padding-right: calc(20px + 20px * var(--k)); }
+.ad-datepicker > .ad-datepicker-icon { position: absolute; right: 12px; pointer-events: none; }
+.ad-datepicker-field::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: auto; height: auto; opacity: 0; cursor: pointer; }

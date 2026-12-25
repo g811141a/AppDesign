@@ -1,0 +1,86 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+/* Seit 4.5.0: Leisten bewegen sich nie – die Seite federt am Rand nicht nach (iPad und iPhone) */
+html, body { overscroll-behavior: none; }
+/* R-1.10 (G1): Grundgröße an html – Rückfall 17 px (Mac, Chromium), auf iPhone und iPad die Einstellung ‚Textgröße‘ (-apple-system-body) */
+html { font: 17px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+@media (pointer: coarse) { html { font: -apple-system-body; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.45; } }
+html[data-ts] { line-height: var(--lh); }
+body {
+  font-size: 1rem;
+  padding: 0 max(16px, var(--safe-right)) calc(100px * var(--fb)) max(16px, var(--safe-left));
+  -webkit-text-size-adjust: 100%;
+}
+h1 { font-size: var(--t-title1); margin: 12px 0 6px; }
+h2 { font-size: var(--t-title3); margin: 28px 0 8px; }
+a { color: var(--accent); }
+button, input, textarea { font: inherit; color: inherit; }
+/* Schwebende Schaltfläche: fast weiße Fläche, weiße Lichtkante (Haarlinie), weicher Schatten, Kapselform */
+button {
+  border: .5px solid var(--btn-rim); background: var(--btn); border-radius: 22px; box-shadow: var(--shadow-1);
+  padding: 8px 14px; cursor: pointer; min-height: 44px; line-height: 1.2;
+}
+/* Seit 4.67.1 (P-117/F-2, R-3.6): langes Drücken auf eine Schaltfläche markiert keinen Text und zeigt weder Lupe noch Callout – wie bei Apple */
+button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+/* ===== part ===== */
+input:not([type=checkbox], [type=radio], [type=range], [type=button], [type=submit]), textarea, [contenteditable="true"], [contenteditable=""], .rt { -webkit-touch-callout: default; -webkit-user-select: text; user-select: text; }
+button:disabled, button[aria-disabled="true"] { opacity: .4; cursor: default; }
+button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+button[hidden] { display: none; }
+/* ===== part ===== */
+/* Seit 4.3.0: Doppeltippen vergrößert nie die Ansicht (Zoomen mit zwei Fingern bleibt möglich) */
+* { touch-action: manipulation; }
+/* R-3.4 (seit 4.35.0, APD-43 K6, K9): kein Fokus-Rahmen beim Antippen und beim Öffnen eines Fensters, in Textfeldern nie – auch nicht
+   Safaris blaue Umrandung (outline: auto 5px); der Cursor zeigt den Fokus (wie Apple). Bei Bedienung mit der Tastatur (html.tastatur,
+   setzt ui.js) ein eigener Ring in der Akzentfarbe mit 2 px Abstand – er folgt dem Radius; im Menü ist der Eintrag hinterlegt. */
+:focus { outline: none; }
+html.tastatur :is(button, a[href], summary, [role=slider], [role=switch], input[type=checkbox], input[type=radio], [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px; }
+/* ===== part ===== */
+/* Treffer gelb (markWords), der aktuelle hellorange (bis 5.5.0 mark und mark.cur in jeder App) */
+/* Seit 5.24.0 (R-10.2): ein Treffer hat überall dieselbe lesbare Schrift – bis 5.23.0 erbte er die Farbe seiner Umgebung, blau im Link (dunkel 1,35 : 1) */
+mark { background: var(--mark); color: var(--ink); border-radius: 3px; padding: 0 1px; }
+/* ===== part ===== */
+/* Gedrückt: Die Schaltfläche, von der ein offenes Menü, eine Sprechblase oder ein Fenster kommt, ist blau hinterlegt. */
+button.on { background: var(--sel-bg); border-color: var(--accent); }
+/* ===== part ===== */
+/* Grün gefüllt = Hauptaktion; grün getönt mit Rand = eingeschaltet; rot gefüllt = Löschen (jeweils mit farbigem Schein) */
+button.primary { background: var(--accent-fill); color: var(--accent-ink); border: .5px solid var(--rim-color); box-shadow: var(--shadow-accent); --shadow-pressed: var(--shadow-accent-2); }
+button.link { border: none; background: none; box-shadow: none; color: var(--accent); padding: 6px 8px; }
+button.danger { background: var(--danger-fill); color: #fff; border: .5px solid var(--rim-color); box-shadow: var(--shadow-danger); --shadow-pressed: var(--shadow-danger-2); }
+/* ===== part ===== */
+/* Seit 4.9.0: zerstörende Aktion in einer Abfrage mit mehreren Wegen (rote Schrift, wie bei Apple) */
+button.danger-text { color: var(--danger); }
+:root.ad-appearance-dark button.danger-text { color: #ff958e; }   /* Kontrast 4,5 : 1 auf der dunklen Schaltfläche (seit 5.25.0 heller, weil sie heller ist) */
+button[aria-pressed="true"] { background: var(--sel-bg); border: .5px solid var(--accent); color: var(--ink); }
+/* ===== part ===== */
+input[type=text], input[type=search], input[type=date], input[type=number], textarea {
+  width: 100%; border: .5px solid var(--btn-rim); border-radius: 10px; background: var(--card); box-shadow: var(--shadow-1);
+  padding: 10px 12px; min-height: 44px; font-size: max(16px, var(--t-body));   /* R-1.3: Feldtext mindestens 16 px (G5) */
+}
+input:disabled { opacity: .6; }
+/* ===== part ===== */
+/* Textfelder wachsen mit dem Inhalt; man muss nie innerhalb eines Feldes scrollen. Seit 4.57.0 (APD-126/W-1, W-5): leer bzw. mit einer
+   Zeile 44 px hoch wie die einzeiligen Felder (AD-Bean field macht sie so hoch wie ihren Inhalt); leer bleibt der Platzhalter einzeilig und
+   wird abgeschnitten (wie in iOS) – sonst wäre das leere Feld am iPhone zwei Zeilen hoch. */
+textarea { resize: none; overflow: hidden; min-height: 44px; }
+textarea:placeholder-shown { white-space: nowrap; }
+textarea::placeholder { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+/* Datumsfelder sind so breit wie das Datum (wird beim Öffnen berechnet). */
+input[type=date] { -webkit-appearance: none; appearance: none; text-align: left; }
+input[type=date]::-webkit-date-and-time-value { text-align: left; }
+/* ===== part ===== */
+/* seit 4.44.0 (APD-95, R-5.8): Bezeichnungen in normaler Schrift wie bei Apple – halbfett nur Überschriften (Schritt-Titel, Kasten-Überschrift) */
+label { display: block; font-weight: 400; margin: 0 0 6px; }
+/* ===== part ===== */
+/* R-3.6 (seit 4.48.1, APD-106): Safaris eigene Antipp-Markierung ist aus (das Grau beim Berühren war sie, Messung 01.11.2026); langes
+   Drücken auf antippbare Zeilen, Kacheln, Leisten und die Smiley-Leiste markiert keinen Text und zeigt keine Lupe (.tap-target setzt die AD-Bean highlight
+   beim Berühren jeder Zeile mit eigener Aktion) */
+html, html * { -webkit-tap-highlight-color: transparent; }
+/* ===== part ===== */
+/* ---------- iPhone (kompakte Breite) – seit 4.1.0 ----------
+   html.phone (setzt ui.js / applyLayout): iPhone hoch und quer sowie sehr schmale Fenster (unter 700 px breit
+   oder unter 500 px hoch). Wie Apple (Notizen, iOS 26): eine Seite nach der anderen mit großem Titel,
+   runde Zurück-Schaltfläche ohne Text, Suche unten, Fenster als Blatt (seit 4.32.0, R-4.6), Abfragen als Sprechblase an der Schaltfläche. */
+html.phone body { padding-bottom: calc(var(--safe-bottom) + 120px * var(--fb)); }
+html.phone body:has(.bnote) { padding-bottom: calc(var(--safe-bottom) + 150px * var(--fb)); }

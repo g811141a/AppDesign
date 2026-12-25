@@ -1,0 +1,127 @@
+/* AppDesign 5.26.0 · design.css – gemeinsame Gestaltung der iPad-Web-Apps von g811141a (Apple-like)
+   Einbinden im <head> vor dem eigenen <style> der App:  <link rel="stylesheet" href="../AppDesign/fassung/X.Y.Z/design.css"> (feste Fassung, R-10.3)
+   Farben als Variablen auf :root, Dunkelmodus über die Klasse ad-appearance-dark an <html> (setzt die AD-Bean appearance, seit 5.13.0; bis 5.12.1 data-theme="dark").
+   Komponenten: Schaltflächen, Suchfeld, Kapsel, Eingabefelder, Datumsfelder, Kopfzeile, Seitenleiste,
+   Menü, Sprechblase, schwebende Schaltflächen, Fenster, Kasten (Schritt), Auswahl-Kapsel, Schalter,
+   Options-Kapsel; seit 4.1.0 iPhone-Ansicht (html.phone: Seitenkopf, großer Titel, Liste, Kasten, untere Leiste). Regeln dazu: README - Designrichtlinie allgemein.md */
+/* Farben im Apple-Look: Hintergrund Hellgrau, Kästen weiß ohne Rand, schwebende Schaltflächen */
+:root {
+  --ad-version: "5.26.0";   /* R-10.3: Version der Bausteine, die App prüft sie beim Start */
+  --bg: #f2f2f7;
+  --card: #ffffff;
+  --ink: #1c1c1e;
+  --muted: #6e6e73;
+  --menu-bg: #ffffff;   /* seit 5.25.0 (APD-80): Fläche von Menü, Sprechblase und Erklärung */
+  --line: #d1d1d6;
+  --accent: #007aff;
+  --accent-fill: var(--accent);   /* seit 4.35.0 (APD-43 H3): gefüllte blaue Flächen – mit ‚Kontrast erhöhen‘ dunkel eigener Wert */
+  --accent-ink: #ffffff;
+  --sw-on: #34c759;
+  --sw-off: #e9e9eb;
+  --danger: #b3261e;
+  --danger-fill: #d70015;
+  --warn: #c07a12;
+  --focus: #fff1c2;
+  --row-hover: #ececf1;
+  --th-bg: #e5e5ea;
+  --th-line: #c7c7cc;
+  --zebra: #f7f7f9;
+  --field-line: #c7c7cc;
+  --dlg-bg: #f2f2f7;
+  --dlg-card: #ffffff;
+  --dlg-field: #ffffff;
+  --btn: #f9f9f9;
+  --btn-rim: #ffffff;
+  --sel-bg: #dcebff;
+  --beruehrt: #e5e5ea;   /* seit 4.48.0 (R-3.6): Zeile beim Berühren */
+  --heben: #ffffff;   /* seit 4.48.2 (R-3.6, APD-107): Leisten-Schaltfläche beim Berühren */
+  --gross-bg: rgba(242,242,247,.94);   /* seit 4.48.0 (R-2.6): Großanzeige */
+  /* seit 4.53.0 (R-3.9, APD-38/T-37): Glas für Schwebendes – Grundfarbe zu 75 % deckend, Unschärfe 20 px, Sättigung 180 %, Lichtkante oben */
+  --glas-knopf: rgba(255,255,255,.75);
+  --glas-karte: rgba(255,255,255,.75);
+  --glas-filter: blur(20px) saturate(180%);
+  --glas-licht: inset 0 1px 0 rgba(255,255,255,.8);
+  --mark: #ffe45c;
+  --mark-cur: #ffc46b;
+  --mark-cur-ink: var(--ink);
+  /* seit 5.21.0 (APD-186, R-3.2): ein Schatten für alles – Licht gerade von oben: oben kein Schatten, nur eine feine Linie, unten eine klare Kante; gleiche Form, höher =
+     länger: 1 Schaltfläche, Kachel, Feld · 2 Menü, Sprechblase, gedrückt · 3 Fenster. Gefüllte Schaltflächen dieselbe Form in ihrer Farbe, ohne Linie (…-2 gedrückt).
+     Schattenwerte stehen nur hier, überall sonst var(--shadow-…), auch in den Apps (schnittstelle.mjs shadowValues). Bis 5.20.0 --float, --table-shadow, --glow-accent, --glow-danger */
+  --shadow-line: 0 0 0 .5px rgba(0,0,0,.10);
+  --shadow-1: var(--shadow-line), 0 2px 2px rgba(0,0,0,.10), 0 9px 16px -7px rgba(0,0,0,.30);
+  --shadow-2: var(--shadow-line), 0 3px 3px rgba(0,0,0,.08), 0 18px 28px -10px rgba(0,0,0,.34);
+  --shadow-3: var(--shadow-line), 0 5px 6px rgba(0,0,0,.08), 0 32px 48px -16px rgba(0,0,0,.42);
+  --shadow-accent: 0 2px 2px rgba(0,0,0,.10), 0 9px 16px -7px rgba(0,122,255,.60);
+  --shadow-accent-2: 0 3px 3px rgba(0,0,0,.08), 0 18px 28px -10px rgba(0,122,255,.60);
+  --shadow-danger: 0 2px 2px rgba(0,0,0,.10), 0 9px 16px -7px rgba(215,0,21,.60);
+  --shadow-danger-2: 0 3px 3px rgba(0,0,0,.08), 0 18px 28px -10px rgba(215,0,21,.60);
+  --shadow-push: -6px 0 24px rgba(0,0,0,.14);   /* Kante der Seite, die sich beim Seitenwechsel darüberschiebt (R-7.5) */
+  --rim-color: rgba(255,255,255,.5);
+  --side-w: 0px;
+  --vv-top: 0px;
+  --vv-bottom: 0px;
+  /* R-1.7 (seit 4.29.0, APD-63): sichere Ränder (Dynamic Island, Ecken, Home-Leiste) nur hier aus env() – überall sonst
+     var(--safe-…); die Prüfungen setzen damit echte Gerätewerte (hig.mjs checkSafe), die Prüfbrowser liefern für env() immer 0 */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  color-scheme: light;
+}
+/* seit 5.25.0 (APD-80): auf Schwarz ist ein Schatten nicht zu sehen – Kacheln, Fenster und Menüs setzen sich mit Apples Graustufen für erhöhten Kontrast und einer helleren
+   Kante (--shadow-line) ab. Blauer Text und blaue Icons (--accent) sind heller als Apples Systemblau, gefüllte Flächen (--accent-fill) behalten es */
+:root.ad-appearance-dark {
+  --bg: #000000; --card: #242426; --menu-bg: #363638; --ink: #ffffff; --muted: #aeaeb2; --line: #444446;
+  --accent: #54aaff; --accent-fill: #0a84ff; --accent-ink: #ffffff; --sw-on: #30d158; --sw-off: #48484a; --danger: #ff8a82; --danger-fill: #d70015; --warn: #e2a64b;
+  --focus: #45391a; --row-hover: #363638;
+  --th-bg: #363638; --th-line: #545456; --zebra: #1c1c1e; --field-line: #545456;
+  --dlg-bg: #242426; --dlg-card: #363638; --dlg-field: #242426;
+  --btn: #444446; --btn-rim: rgba(255,255,255,.16); --sel-bg: #10335c;
+  --beruehrt: #444446; --gross-bg: rgba(54,54,56,.94); --heben: #6c6c70;
+  --glas-knopf: rgba(68,68,70,.75); --glas-karte: rgba(54,54,56,.75); --glas-licht: inset 0 1px 0 rgba(255,255,255,.08);   /* R-3.9: --btn bzw. Menüfarbe zu 75 % */
+  --mark: #8a6d00; --mark-cur: #e08a1e; --mark-cur-ink: #000;
+  --shadow-line: 0 0 0 .5px rgba(255,255,255,.27);
+  --shadow-1: var(--shadow-line), 0 2px 2px rgba(0,0,0,.5), 0 9px 16px -7px rgba(0,0,0,.8);
+  --shadow-2: var(--shadow-line), 0 3px 3px rgba(0,0,0,.5), 0 18px 28px -10px rgba(0,0,0,.85);
+  --shadow-3: var(--shadow-line), 0 5px 6px rgba(0,0,0,.5), 0 32px 48px -16px rgba(0,0,0,.9);
+  --shadow-accent: 0 2px 2px rgba(0,0,0,.5), 0 9px 16px -7px rgba(10,132,255,.60);
+  --shadow-accent-2: 0 3px 3px rgba(0,0,0,.5), 0 18px 28px -10px rgba(10,132,255,.60);
+  --shadow-danger: 0 2px 2px rgba(0,0,0,.5), 0 9px 16px -7px rgba(215,0,21,.60);
+  --shadow-danger-2: 0 3px 3px rgba(0,0,0,.5), 0 18px 28px -10px rgba(215,0,21,.60);
+  --rim-color: rgba(255,255,255,.4);
+  color-scheme: dark;
+}
+/* seit 4.57.0 (RLB-120, R-6.1, Designrichtlinie 2): Kopfverlauf – von --kachel-bg (Farbe der Fläche) nach --th-bg, lange in der Farbe der Fläche,
+   das Grau erst zum Ende hin (0 % und 25 % Fläche, 50 % mit 23 %, 75 % mit 58 % --th-bg gemischt, 100 % --th-bg); hell und dunkel dieselbe Formel.
+   Auf jedem Kasten neu berechnet: ein markierter bzw. ausgewählter Kasten setzt --kachel-bg auf seine Farbe, der Verlauf beginnt damit (RLB-120/W-8). */
+:root { --kachel-bg: var(--card); }
+:root, .box { --kopf-verlauf: var(--kachel-bg) 0%, var(--kachel-bg) 25%, color-mix(in srgb, var(--kachel-bg), var(--th-bg) 23%) 50%,
+  color-mix(in srgb, var(--kachel-bg), var(--th-bg) 58%) 75%, var(--th-bg) 100%; }
+/* R-1.9 (seit 4.35.0, APD-43 H1–H3, H5): ‚Kontrast erhöhen‘ des Geräts – zweite Farbtabelle nach Apple (hell und dunkel), jeder Text und
+   jedes Icon mindestens 4,5 : 1; nur Variablen, deshalb wechselt sie sofort ohne Neuaufbau. Die Ausgabe (HTML/PDF) bleibt hell (R-6.2). */
+@media (prefers-contrast: more) {
+  :root { --accent: #0040dd; --accent-fill: #0040dd; --danger: #b3261e; --danger-fill: #d70015; --sw-on: #248a3d; --warn: #c93400;
+    --muted: #3c3c43; --ink: #000000; --line: #8e8e93; --th-line: #8e8e93; --field-line: #8e8e93;
+    --btn-rim: rgba(0,0,0,.45); --rim-color: rgba(0,0,0,.25); }
+  :root.ad-appearance-dark { --accent: #5cb8ff; --accent-fill: #0060df; --danger: #ff8a82; --danger-fill: #d70015; --sw-on: #30db5b; --warn: #ffb340;
+    --muted: #c7c7cc; --ink: #ffffff; --line: #7c7c80; --th-line: #7c7c80; --field-line: #7c7c80; --shadow-line: 0 0 0 .5px rgba(255,255,255,.5);
+    --btn-rim: rgba(255,255,255,.5); --rim-color: rgba(255,255,255,.5); }
+}
+/* R-1.10 (seit 4.37.0, APD-43 Teil 2): Textgröße folgt dem Gerät – Apples Tabelle (HIG Typography) wörtlich. Je Stufe der Einstellung
+   ‚Textgröße‘ (xs … ax5; ui.js textStufe setzt html[data-ts]) Größe --t-<Stil> und Faktor --f-<Stil> (Größe ÷ Standard), Leisten nur bis
+   XXXL (--tb-<Stil>, Faktor --fb, L1), --lh Zeilenhöhe (1.45 bei Standard, große Stufen enger wie Apple). Ohne Stufe gilt Standard (L).
+   Keine Schriftgröße in px (außer Ausgabe und Druck): jede Größe ist ein Stil oder wächst mit dem Faktor des nächsten Stils (G4). */
+html[data-ts="xs"] { --t-large: 31px; --f-large: 0.9118; --t-title1: 25px; --f-title1: 0.8929; --t-title2: 19px; --f-title2: 0.8636; --t-title3: 17px; --f-title3: 0.85; --t-headline: 14px; --f-headline: 0.8235; --t-body: 14px; --f-body: 0.8235; --t-callout: 13px; --f-callout: 0.8125; --t-subhead: 12px; --f-subhead: 0.8; --t-footnote: 12px; --f-footnote: 0.9231; --t-caption1: 11px; --f-caption1: 0.9167; --t-caption2: 11px; --f-caption2: 1; --tb-body: 14px; --tb-title3: 17px; --tb-subhead: 12px; --tb-footnote: 12px; --fb: 1; --lh: 1.5206; }
+html[data-ts="s"] { --t-large: 32px; --f-large: 0.9412; --t-title1: 26px; --f-title1: 0.9286; --t-title2: 20px; --f-title2: 0.9091; --t-title3: 18px; --f-title3: 0.9; --t-headline: 15px; --f-headline: 0.8824; --t-body: 15px; --f-body: 0.8824; --t-callout: 14px; --f-callout: 0.875; --t-subhead: 13px; --f-subhead: 0.8667; --t-footnote: 12px; --f-footnote: 0.9231; --t-caption1: 11px; --f-caption1: 0.9167; --t-caption2: 11px; --f-caption2: 1; --tb-body: 15px; --tb-title3: 18px; --tb-subhead: 13px; --tb-footnote: 12px; --fb: 1; --lh: 1.4939; }
+html[data-ts="m"] { --t-large: 33px; --f-large: 0.9706; --t-title1: 27px; --f-title1: 0.9643; --t-title2: 21px; --f-title2: 0.9545; --t-title3: 19px; --f-title3: 0.95; --t-headline: 16px; --f-headline: 0.9412; --t-body: 16px; --f-body: 0.9412; --t-callout: 15px; --f-callout: 0.9375; --t-subhead: 14px; --f-subhead: 0.9333; --t-footnote: 12px; --f-footnote: 0.9231; --t-caption1: 11px; --f-caption1: 0.9167; --t-caption2: 11px; --f-caption2: 1; --tb-body: 16px; --tb-title3: 19px; --tb-subhead: 14px; --tb-footnote: 12px; --fb: 1; --lh: 1.4706; }
+:root, html[data-ts="l"] { --t-large: 34px; --f-large: 1; --t-title1: 28px; --f-title1: 1; --t-title2: 22px; --f-title2: 1; --t-title3: 20px; --f-title3: 1; --t-headline: 17px; --f-headline: 1; --t-body: 17px; --f-body: 1; --t-callout: 16px; --f-callout: 1; --t-subhead: 15px; --f-subhead: 1; --t-footnote: 13px; --f-footnote: 1; --t-caption1: 12px; --f-caption1: 1; --t-caption2: 11px; --f-caption2: 1; --tb-body: 17px; --tb-title3: 20px; --tb-subhead: 15px; --tb-footnote: 13px; --fb: 1; --lh: 1.45; }
+html[data-ts="xl"] { --t-large: 36px; --f-large: 1.0588; --t-title1: 30px; --f-title1: 1.0714; --t-title2: 24px; --f-title2: 1.0909; --t-title3: 22px; --f-title3: 1.1; --t-headline: 19px; --f-headline: 1.1176; --t-body: 19px; --f-body: 1.1176; --t-callout: 18px; --f-callout: 1.125; --t-subhead: 17px; --f-subhead: 1.1333; --t-footnote: 15px; --f-footnote: 1.1538; --t-caption1: 14px; --f-caption1: 1.1667; --t-caption2: 13px; --f-caption2: 1.1818; --tb-body: 19px; --tb-title3: 22px; --tb-subhead: 17px; --tb-footnote: 15px; --fb: 1.1176; --lh: 1.4153; }
+html[data-ts="xxl"] { --t-large: 38px; --f-large: 1.1176; --t-title1: 32px; --f-title1: 1.1429; --t-title2: 26px; --f-title2: 1.1818; --t-title3: 24px; --f-title3: 1.2; --t-headline: 21px; --f-headline: 1.2353; --t-body: 21px; --f-body: 1.2353; --t-callout: 20px; --f-callout: 1.25; --t-subhead: 19px; --f-subhead: 1.2667; --t-footnote: 17px; --f-footnote: 1.3077; --t-caption1: 16px; --f-caption1: 1.3333; --t-caption2: 15px; --f-caption2: 1.3636; --tb-body: 21px; --tb-title3: 24px; --tb-subhead: 19px; --tb-footnote: 17px; --fb: 1.2353; --lh: 1.3872; }
+html[data-ts="xxxl"] { --t-large: 40px; --f-large: 1.1765; --t-title1: 34px; --f-title1: 1.2143; --t-title2: 28px; --f-title2: 1.2727; --t-title3: 26px; --f-title3: 1.3; --t-headline: 23px; --f-headline: 1.3529; --t-body: 23px; --f-body: 1.3529; --t-callout: 22px; --f-callout: 1.375; --t-subhead: 21px; --f-subhead: 1.4; --t-footnote: 19px; --f-footnote: 1.4615; --t-caption1: 18px; --f-caption1: 1.5; --t-caption2: 17px; --f-caption2: 1.5455; --tb-body: 23px; --tb-title3: 26px; --tb-subhead: 21px; --tb-footnote: 19px; --fb: 1.3529; --lh: 1.4127; }
+html[data-ts="ax1"] { --t-large: 44px; --f-large: 1.2941; --t-title1: 38px; --f-title1: 1.3571; --t-title2: 34px; --f-title2: 1.5455; --t-title3: 31px; --f-title3: 1.55; --t-headline: 28px; --f-headline: 1.6471; --t-body: 28px; --f-body: 1.6471; --t-callout: 26px; --f-callout: 1.625; --t-subhead: 25px; --f-subhead: 1.6667; --t-footnote: 23px; --f-footnote: 1.7692; --t-caption1: 22px; --f-caption1: 1.8333; --t-caption2: 20px; --f-caption2: 1.8182; --tb-body: 23px; --tb-title3: 26px; --tb-subhead: 21px; --tb-footnote: 19px; --fb: 1.3529; --lh: 1.3606; }
+html[data-ts="ax2"] { --t-large: 48px; --f-large: 1.4118; --t-title1: 43px; --f-title1: 1.5357; --t-title2: 39px; --f-title2: 1.7727; --t-title3: 37px; --f-title3: 1.85; --t-headline: 33px; --f-headline: 1.9412; --t-body: 33px; --f-body: 1.9412; --t-callout: 32px; --f-callout: 2; --t-subhead: 30px; --f-subhead: 2; --t-footnote: 27px; --f-footnote: 2.0769; --t-caption1: 26px; --f-caption1: 2.1667; --t-caption2: 24px; --f-caption2: 2.1818; --tb-body: 23px; --tb-title3: 26px; --tb-subhead: 21px; --tb-footnote: 19px; --fb: 1.3529; --lh: 1.3581; }
+html[data-ts="ax3"] { --t-large: 52px; --f-large: 1.5294; --t-title1: 48px; --f-title1: 1.7143; --t-title2: 44px; --f-title2: 2; --t-title3: 43px; --f-title3: 2.15; --t-headline: 40px; --f-headline: 2.3529; --t-body: 40px; --f-body: 2.3529; --t-callout: 38px; --f-callout: 2.375; --t-subhead: 36px; --f-subhead: 2.4; --t-footnote: 33px; --f-footnote: 2.5385; --t-caption1: 32px; --f-caption1: 2.6667; --t-caption2: 29px; --f-caption2: 2.6364; --tb-body: 23px; --tb-title3: 26px; --tb-subhead: 21px; --tb-footnote: 19px; --fb: 1.3529; --lh: 1.3445; }
+html[data-ts="ax4"] { --t-large: 56px; --f-large: 1.6471; --t-title1: 53px; --f-title1: 1.8929; --t-title2: 50px; --f-title2: 2.2727; --t-title3: 49px; --f-title3: 2.45; --t-headline: 47px; --f-headline: 2.7647; --t-body: 47px; --f-body: 2.7647; --t-callout: 44px; --f-callout: 2.75; --t-subhead: 42px; --f-subhead: 2.8; --t-footnote: 38px; --f-footnote: 2.9231; --t-caption1: 37px; --f-caption1: 3.0833; --t-caption2: 34px; --f-caption2: 3.0909; --tb-body: 23px; --tb-title3: 26px; --tb-subhead: 21px; --tb-footnote: 19px; --fb: 1.3529; --lh: 1.335; }
+html[data-ts="ax5"] { --t-large: 60px; --f-large: 1.7647; --t-title1: 58px; --f-title1: 2.0714; --t-title2: 56px; --f-title2: 2.5455; --t-title3: 55px; --f-title3: 2.75; --t-headline: 53px; --f-headline: 3.1176; --t-body: 53px; --f-body: 3.1176; --t-callout: 51px; --f-callout: 3.1875; --t-subhead: 49px; --f-subhead: 3.2667; --t-footnote: 44px; --f-footnote: 3.3846; --t-caption1: 43px; --f-caption1: 3.5833; --t-caption2: 40px; --f-caption2: 3.6364; --tb-body: 23px; --tb-title3: 26px; --tb-subhead: 21px; --tb-footnote: 19px; --fb: 1.3529; --lh: 1.3107; }
+/* --k = Faktor des Bereichs für Icons und Höhen: im Inhalt Body, in Leisten --fb; Leisten haben als Grundschrift Body bis XXXL */
+:root { --k: var(--f-body); }

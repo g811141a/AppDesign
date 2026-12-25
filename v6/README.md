@@ -1,0 +1,20 @@
+# v6: AppDesign in Ordnern
+
+Hier entsteht AppDesign 6. Zurzeit ist es genau die Fassung 5.26.0, nur in Dateien zerlegt: eine je Bean, die Grundlage getrennt. Keine App lädt etwas aus diesem Ordner.
+
+| Ordner | Inhalt |
+|---|---|
+| `base/` | Grundlage: was mehrere brauchen. `shared.css` enthält Regeln, die für mehrere Beans zugleich gelten, `components.css` Bausteine ohne eigene Bean |
+| `beans/<kennung>/` | eine Bean: Code in `bean.js`, Aussehen in `bean.css` |
+| `ports/<name>/` | Anschluss an das Gerät |
+| `order.json` | in welcher Reihenfolge die Stücke zusammengehören |
+
+**Stücke:** Der Code einer Bean steht in `ui.js` an mehreren Stellen, und die Reihenfolge zählt. Deshalb kann eine Datei aus mehreren Stücken bestehen, getrennt durch die Zeile `/* ===== part ===== */`. In `order.json` steht jede Datei so oft, wie sie Stücke hat: Die erste Nennung meint das erste Stück, die zweite das zweite.
+
+**Zusammensetzen:**
+
+- `node werkzeug/assemble.mjs --check` vergleicht das Ergebnis Zeichen für Zeichen mit der Fassung, die in `order.json` unter `source` steht. Eine Datei, die dort nicht genannt ist, wird gemeldet.
+- `node werkzeug/assemble.mjs --out <Ordner>` schreibt `ui.js`, `design.css` und `serviceworker.js`.
+- `node tests/assemble.mjs` prüft das Werkzeug und diesen Ordner, mit Gegenproben.
+
+`base/namespace.js` umschließt alles: Das erste Stück öffnet die Funktion, das letzte schließt sie. Jedes andere Stück ist für sich gültiger Code.

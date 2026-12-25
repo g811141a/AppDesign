@@ -1,0 +1,75 @@
+.ad-navigationbar, .bbar, .dlg-head, .side-head, #side .side-foot, .ad-scrollview-buttons, .ad-scrollview-fastscroll, .ad-pathmonitor-toast, .ad-notice.floating { --k: var(--fb); font-size: var(--tb-body); }
+/* ===== part ===== */
+/* G6: Silbentrennung im Inhalt (lang="de"); overflow-wrap: anywhere bleibt letzter Ausweg (R-6.3). Ein einzelnes langes Wort
+   (‚Reiseteilnehmer:‘, ‚Gesamtausgaben‘) bricht bei großer Schrift im Wort um, statt den Rollbereich breiter zu machen. */
+/* Silbentrennung erst ab XXL (html.ts-gross): bei Standard sieht alles aus wie bisher (G4), und Chromium lädt sein Wörterbuch erst
+   später nach – die Zeilen änderten sich dann nach dem Drehen noch einmal (R-8.1) */
+html.ts-gross :is(.side-row .t, .irow .t, .box, td, th, .dlg-body, .ltitle, .step, .pop p, .menu .mi, .rolle, #side .side-list) { -webkit-hyphens: auto; hyphens: auto; }
+.rolle, .dlg-body, #side .side-list { overflow-wrap: break-word; }
+/* ===== part ===== */
+/* Seit 4.68.1 (P-120/F-1, R-1.15): Text ist nur in Eingabefeldern und in der Vorschau der Ausgabe (.rt, Lesetext zum Kopieren – HIG ‚Labels‘) wählbar;
+   sonst markiert langes Drücken, Doppeltippen oder Ziehen nichts und zeigt weder Lupe noch Callout (Designrichtlinie 13). dialog ausdrücklich: Chromium
+   setzt beim modalen Fenster selbst user-select: text. Die Felder ausdrücklich text – Safari hatte Probleme, wenn ein Elternelement none hat. */
+html, dialog { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+/* ===== part ===== */
+/* Seit 4.7.0: Kein Text ragt über seine Zelle oder Kachel hinaus – zu lange Wörter brechen im Wort um (R-6.3);
+   in Tabellen sorgt breakable() in ui.js für Umbruchstellen in sehr langen Wörtern */
+td, th, .ln .t, dd, .box .kv .v, .irow .t, .side-row .t, .fazit-box, .bhint, .bnote, .pop p { overflow-wrap: anywhere; }
+/* ===== part ===== */
+dialog, .dlg-body, .menu, #side { overscroll-behavior: contain; }
+/* ===== part ===== */
+/* Seit 5.21.0 (APD-184): Ausgewähltes liegt flach – kein Schatten und kein Leuchten, solange es ausgewählt bzw. sein Menü, seine Abfrage oder sein Fenster
+   offen ist (dazu .check.chip, #side .side-row.current und .irow.current); beim Berühren hebt es sich wie jede Schaltfläche (R-3.6) */
+button:is(.on, [aria-pressed="true"]), .ad-swipeactions-button.destructive.on { box-shadow: none; }
+/* ===== part ===== */
+/* allein im Rollbereich (Inhalt, Startliste): mittig im ganzen freien Bereich; unter anderem Inhalt (Kopf, Teilnehmer, Fortschritt) mittig in
+   einem Bereich von etwa der halben Höhe, damit Folgendes (z. B. Fazit) erreichbar bleibt */
+.rolle:has(> .leer:only-child), .side-list:has(> .leer:only-child:not(.klein)) { display: flex; flex-direction: column; }
+/* ===== part ===== */
+/* Backup-Hinweis gelb getönt mit blau gefüllter Schaltfläche, damit man die Funktion sofort erkennt (iPad und iPhone) */
+#side .bhint button, .bbar .bnote button { background: var(--accent-fill); color: var(--accent-ink); border: .5px solid var(--rim-color); box-shadow: var(--shadow-accent); --shadow-pressed: var(--shadow-accent-2); }
+:is(#side .bhint, .bbar .bnote) button.on { box-shadow: none; }   /* seit 5.21.0: auch hier liegt Ausgewähltes flach (APD-184) */
+/* ===== part ===== */
+.side-head small, .pnav-head small { display: block; font-size: var(--tb-footnote); font-weight: 400; color: var(--muted); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* ===== part ===== */
+:root.ad-appearance-dark .menu, :root.ad-appearance-dark .pop { background: var(--menu-bg); }
+/* ===== part ===== */
+:is(.side-row, .irow, .menu .mi, #app [data-day], .tap-target, .ad-segmentedcontrol, .emoji-row, .chips, .ad-segmentedcontrol-row) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* ===== part ===== */
+:is(.ad-navigationbar, .bbar, .dlg-head, .side-head, .ad-scrollview-buttons) button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+/* ===== part ===== */
+@media print { .ad-scrollview-fastscroll, .nav-schleier { display: none !important; } }
+
+/* ===== part ===== */
+/* Reine Icon-, Wetter- und Smiley-Schaltflächen einheitlich quadratisch 44 × 44 px */
+.mic, .emoji-row button.reset { width: max(44px, calc(20px * var(--k) + 24px)); min-width: max(44px, calc(20px * var(--k) + 24px)); height: max(44px, calc(20px * var(--k) + 24px)); padding: 0; border-radius: 50%; }
+/* ===== part ===== */
+@media print { .ad-notice.floating, .ad-pathmonitor-toast, .ad-pathmonitor-line { display: none !important; } }
+
+/* ===== part ===== */
+/* R-1.9 (seit 4.35.0, APD-43 H3): mit ‚Kontrast erhöhen‘ stehen Icons, die sonst nur Linienfarbe haben (› in Listen, ⓧ in Feldern und
+   im Suchfeld), in Grau Text – am Ende, damit es die Farben der Bauteile übersteuert */
+@media (prefers-contrast: more) {
+  :is(#side, .ad-sidebarlist) .side-row > .ic, .irow > .ic, .ad-field-clear { color: var(--muted); }
+  .ad-searchfield-box .ad-searchfield-clear { color: var(--muted); }
+  /* auf der gewählten Kachel ganz weiß (sonst 4,49 : 1 auf dem dunklen Blau), der Schnellroll-Griff in Textfarbe */
+  :is(#side, .ad-sidebarlist) .side-row.current small, :is(#side, .ad-sidebarlist) .side-row.current > .ic, .irow.current small, .irow.current > .ic { color: #ffffff; }
+  .ad-scrollview-fastscroll .ad-scrollview-handle > span { color: var(--ink); }
+}
+/* R-3.9 (seit 4.53.0, APD-38/T-37, Testfall-Liste APD-62/L-1 bis L-10): Schwebendes aus Glas wie iOS 26 – die Kapsel Nach oben / Ans Ende, Menü,
+   Untermenü und Kontextmenü sowie Suchfeld und runde Schaltflächen der unteren Leiste (iPhone): Grundfarbe zu 75 % deckend, Unschärfe 20 px, Sättigung 180 %,
+   Lichtkante (--btn-rim, mit ‚Kontrast erhöhen‘ kräftiger) und Schatten wie R-3.2. Leisten, Fenster, Sprechblasen und alle übrigen Schaltflächen bleiben
+   deckend. ‚Transparenz reduzieren‘ des Geräts und die Ausgabe: deckend wie bisher. Am Ende, damit es die Farben der Bauteile übersteuert. */
+.ad-scrollview-buttons, .menu, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"], .on) {
+  -webkit-backdrop-filter: var(--glas-filter); backdrop-filter: var(--glas-filter); box-shadow: var(--shadow-1), var(--glas-licht); }
+/* ===== part ===== */
+.ad-scrollview-buttons, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"], .on) { background: var(--glas-knopf); }
+/* ===== part ===== */
+@media (prefers-reduced-transparency: reduce) {
+  .ad-scrollview-buttons, .menu, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"], .on) { -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--shadow-1); }
+  .ad-scrollview-buttons, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"], .on) { background: var(--btn); }
+  .menu { background: var(--card); box-shadow: var(--shadow-2); }
+  :root.ad-appearance-dark .menu { background: var(--menu-bg); }
+}
+/* ===== part ===== */
+@media print { .ad-scrollview-buttons, .menu, .bbar .searchbox input[type=search], .bbar > button, .zu-geist { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } .zu-geist { display: none !important; } }
