@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.17.0** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.17.1** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Über dieses Dokument
 
@@ -2003,7 +2003,7 @@ Regeln, Code und Wissen liegen bei GitHub (21.3). Eine zweite Kopie gibt es nur,
 
 ### 16.6 Testversion und echte Daten
 
-Am Gerät wird nie zuerst mit den echten Daten getestet. Eine App gibt es deshalb in drei Umgebungen, bei Spring Boot heißen sie Profile:
+Große Änderungen werden am Gerät nie zuerst mit den echten Daten getestet. Dafür gibt es drei Umgebungen, bei Spring Boot heißen sie Profile:
 
 | | Prüfung | Testversion | Echte App |
 |---|---|---|---|
@@ -2020,10 +2020,10 @@ Am Gerät wird nie zuerst mit den echten Daten getestet. Eine App gibt es deshal
 - **Derselbe Code:** Nur Kennung, Name und Symbol unterscheiden sich. Freigegeben wird also genau das, was getestet wurde.
 - **Getrennt:** Durch die eigene Kennung hat die Testversion eine eigene Datenbank, eigene Einstellungen und eigene Offline-Dateien (16.1). Sie kann die echten Daten nicht versehentlich ändern.
 - **Kein Weg zurück:** Ein Backup der Testversion trägt ‚Test‘ im Namen und in der Datei. Die echte App nimmt es nicht an.
-- **Wann nötig:** wenn sich das Datenformat ändert, bei einer neuen Hauptversion und beim ersten Umstieg auf eine neue Fassung von AppDesign. Kleine Änderungen gehen den kurzen Weg ohne Testversion.
+- **Nur bei großen Änderungen:** wenn sich das Datenformat ändert, bei einer neuen Hauptversion und beim Umstieg auf eine neue Fassung von AppDesign. Kleine Änderungen gehen den kurzen Weg ohne Testversion.
+- **Claude fragt jedes Mal vorher,** ob es eine Testversion geben soll, und nennt den Grund. Der Nutzer entscheidet.
 - **Danach** löscht der Nutzer das Test-Symbol. Die nächste Testversion beginnt mit einer frischen Kopie.
 - **Datenschutz:** Die Kopie bleibt beim Nutzer. In ein Repo oder zu Claude kommt sie nie.
-- **Bereitgestellt** wird auch eine Testversion nur mit dem Ja des Nutzers.
 
 ## 17. Der Weg zu nativen Apps
 
@@ -2265,7 +2265,7 @@ Alle am 24. und 25.12.2026 in der Sitzung AppDesign 0063, wenn nicht anders ange
 | **Nucleus/E-31** | Sicherung des Projekts nur auf Wunsch: Claude fragt nach jeder Etappe aktiv, der Nutzer entscheidet (16.5) | zweite Kopie möglich, ohne sich festzulegen |
 | **Nucleus/E-32** | Alle Ordner heißen englisch, Dokumente zum Lesen dürfen deutsch heißen (7.8, 14.1) | eine Sprache im Code und in der Ablage |
 | **Nucleus/E-33** | Meldungen nennen Ergebnis, Grund und nächsten Schritt, so leise wie möglich, ‚nichts geändert‘ nie allein (8.11) | der Benutzer hält nichts für einen Fehler, was keiner ist |
-| **Nucleus/E-34** | Größere Änderungen laufen zuerst als Testversion mit einer Kopie der Daten (16.6) | echte Daten sind beim Testen nie in Gefahr |
+| **Nucleus/E-34** | Große Änderungen laufen zuerst als Testversion mit einer Kopie der Daten, Claude fragt jedes Mal vorher (16.6) | echte Daten sind beim Testen nie in Gefahr |
 | **Nucleus/E-35** | Bisherige Regeln gelten im Framework für alle Apps: Ebenen (8.12), Bedeutung der Farben (8.13), leere Ansichten (8.14), gerade nicht mögliche Aktionen (8.15), Ausgabe (8.16); neu dazu Tag und Zeitpunkt (11.7) | keine App muss sie selbst lösen |
 | **Nucleus/E-25** | Ist am Gerät keine der angebotenen Sprachen eingestellt, gilt Deutsch | Vorgabe des Nutzers |
 
@@ -2364,6 +2364,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.17.1 | 25.12.2026 | Testversion nur bei großen Änderungen und nach Rückfrage (16.6; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.17.0 | 25.12.2026 | Abgleich mit den bisherigen Regeln und den fünf Fachbüchern, sieben Ergänzungen: Ebenen (8.12), Farben (8.13), leere Ansichten (8.14), nicht mögliche Aktionen (8.15), Ausgabe (8.16), Tag und Zeitpunkt (11.7), Testversion (16.6) (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.16.0 | 25.12.2026 | Vier Regeln für Meldungen (8.11; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.15.2 | 25.12.2026 | Jede PDF wird vor dem Weitergeben als Leser durchgesehen (21.2; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |

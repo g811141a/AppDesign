@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 0.4.11** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.4.12** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Wozu dieser Plan
 
@@ -238,7 +238,7 @@ Die meisten Regeln beschreiben Verhalten und ziehen unverändert zu ihrer Bean. 
 | 3 | R-3.2, R-3.9, Designrichtlinie 2 bis 4, Zusammenarbeit 0 Nr. 23 | Apple ist der Vorgabe-Stil, die Bedienung bleibt nach Apple |
 | 2 | R-9.2, R-9.3 | Hinweis vor dem Abgleichen, wenn eine Uhr falsch geht (Zentralkern-Architektur 11.7) |
 | 3 | R-3.3 | Bedeutung statt Farbton, denn Blau, Grün und Rot sind dann nur noch die Vorgabe (8.13) |
-| 3 | Zusammenarbeit 0 Nr. 11 | größere Änderungen testest du zuerst in der Testversion (16.6) |
+| 3 | Zusammenarbeit 0 Nr. 11 | große Änderungen testest du zuerst in der Testversion, ich frage dich jedes Mal vorher (16.6) |
 | 3 | R-5.1, R-10.1, R-10.6, R-10.7 | Deutsch und Englisch, Zahlen und Datum nach der Sprache |
 | 3 | R-10.3, R-10.4, Designrichtlinie 1 | Paket je App, Dateien einer App, Anmeldung nur bei Apps mit Server |
 | 4 | R-7.2 | lädt die App sich selbst neu, bleibt sie an derselben Stelle |
@@ -293,6 +293,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.4.12 | 25.12.2026 | Kapitel 7: Testversion nur bei großen Änderungen und nach Rückfrage (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.11 | 25.12.2026 | Neuer Schritt 3.7 Testversion, Usertest der Packliste jetzt 3.8; 4.4 testet mit einer Kopie der Reisen; 2.3 und 2.5 nach den sieben Ergänzungen des Konzepts (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.10 | 25.12.2026 | Meldungen nach vier Regeln in Schritt 2.5, neue Backlog-Themen APD-203 und APD-204 zugeordnet, RLB-6 erledigt (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.9 | 25.12.2026 | Schritt 0.3 erledigt: Reiselogbuch 3.83.0 veröffentlicht, Usertest P-158 alles ok (Nutzer 25.12.2026, Sitzung AppDesign 0074, im Fenster) |
