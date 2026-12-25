@@ -7,7 +7,7 @@
 - **Sperre und Bremse geprüft:** gelten in 0078, auch mit angehängtem ReiseLogBuch (`arbeit/APD-149 0078 Sperre geprüft, Fragen vor Etappe 1.md`).
 - **Zweite Sicherung `PreCompact`:** erprobt und eingebaut, Zusammenarbeitsmodell 3.35.0. In einer frischen Sitzung noch nachsehen, ob `~/.claude/settings.json` den Hook aus der Umgebung enthält.
 - **Sicherung des Projekts:** 25.12.2026, dem Nutzer übergeben. In die Tabelle in Kapitel 1 des Plans kommt sie mit dessen nächster Version.
-- **Etappe 1: Ja des Nutzers liegt vor.** Offen ist, wie sie umgesetzt wird (`arbeit/APD-149 0078 Token sparen in Etappe 1.md`): Der Nutzer schreibt dazu im Chat. Gebaut ist noch nichts.
+- **Etappe 1 läuft mit Hilfsagenten, selbständig über Nacht** (Ja des Nutzers 25.12.2026). Was gilt: `arbeit/APD-149 0078 Nacht 25.12.2026.md` und `arbeit/APD-149 0078 Auftrag Hilfsagenten.md`. Stand je Schritt: `arbeit/APD-149 0078 Stand <Schritt>.md`. Reihenfolge: 1.1 und 1.4, dann 1.2 zusammen mit 1.5 (je Gruppe von Beans) und 1.3, zuletzt 1.6. In der Nacht kein Auswahlfenster, Fragen sammeln.
 - Der Zweig `probe-0078-precompact` ist erledigt und nicht zu übernehmen.
 
 ## 1. Lagebild
