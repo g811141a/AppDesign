@@ -52,6 +52,8 @@
     { "id": "R-1.13", "see": "base" }
   ],
   "notes": [
+    "‚Auch der Abgleichbericht nutzt sie‘ meint diese Bean. ‚Fenster 7‘ meint Abschnitt 7 der Designrichtlinie, die Regeln für Fenster stehen bei der Bean sheet.",
+    "Ein Smiley als Zeichen steht am Zeilenanfang wie ein Aufzählungspunkt: Folgezeilen beginnen unter dem Text, nicht unter dem Smiley (R-6.3).",
     "Technisch: AD-Bean quicklook (Liste in 15) – Vorschau, HTML über das Teilen-Menü, PDF über das Drucken-Menü, Meldung und Backup-Erinnerung; die App gibt nur Inhalt und Dateinamen.",
     "Ausgabe ist die fertige Datei: HTML zum Teilen oder PDF zum Drucken und Sichern. Die Vorschau zeigt dieselbe Datei im Fenster der App. Die Kapsel [PDF · Teilen] steht dort oben rechts.",
     "Teilen meldet, ob es abgeschlossen oder abgebrochen wurde. Das Drucken-Menü meldet nichts, deshalb kommt complete beim PDF, sobald es aufgeht. Übergeht iOS das Drucken in der App vom Home-Bildschirm (RLB-124), kommt kein Ereignis.",

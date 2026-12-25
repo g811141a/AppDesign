@@ -9,7 +9,7 @@
   "optional": ["storage"],
   "ports": ["share", "storage", "sync"],
   "settings": {
-    "app": { "required": true, "text": "Name in der Datei ‚Ω Backup JJJJ.MM.TT hh.mm.json‘." },
+    "app": { "required": true, "text": "Name in der Datei ‚Ω Backup <App> JJJJ.MM.TT hh.mm.json‘." },
     "storage": { "default": null, "text": "Die AD-Bean storage mit den Daten." },
     "sync": { "required": true, "text": "Ein createSync – für Abfrage, Abgleich und Ergebnis." },
     "list": { "required": true, "text": "Feld der Liste, z. B. 'trips'; leer = nichts zu sichern (keine Kachel, ‚Backup erstellen‘ gesperrt)." },
@@ -53,6 +53,8 @@
     { "id": "R-1.13", "see": "base" }
   ],
   "notes": [
+    "Kachel heißt hier zweierlei: die gelbe Backup-Kachel im Fuß der Liste, und in der Abfrage beim Laden je ein Kasten für ‚Abgleichen‘ und ‚Ersetzen‘.",
+    "Der Abgleichbericht enthält von oben nach unten: Kopf, ‚Änderungen auf diesem iPhone‘, ‚Auf diesem iPhone neuer als im Backup – bleibt so‘ und Hinweise. ‚Dateiname 10‘ meint Abschnitt 10 der Designrichtlinie, das Muster steht bei der Bean quicklook.",
     "Sicherung über eine Backup-Datei (AD-Bean backup, 15.19). abgeglichen wird über das Backup (15.18).",
     "Apple: iCloud gleicht ohne Rückfrage ab; ohne Entwicklerkonto geht es bei uns über ein Backup in iCloud Drive – mit derselben Grundregel wie Apple: die neuere Änderung gilt, je Feld.",
     "Weg: auf dem einen Gerät ‚Backup erstellen‘ → ‚In Dateien sichern‘ → iCloud Drive; auf dem anderen ‚Backup laden‘ → Datei wählen → Abfrage (15.19) → ‚Abgleichen‘ → Ergebnis.",

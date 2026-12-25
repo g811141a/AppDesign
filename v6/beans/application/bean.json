@@ -23,7 +23,7 @@
   "methods": {
     "reload()": "Lädt die App neu; false, solange ein Fenster, Menü oder Eingabefeld offen ist.",
     "launch()": "Start: Darstellung anwenden, history.scrollRestoration = manual, Service Worker anmelden (nur unter https, updateViaCache none).",
-    "versionItem()": "Eintrag fürs Mehr-Menü: { note: ‚ · Version … · erstellt am … · AppDesign …‘, longPress: true } – langes Drücken schaltet den Messmodus frei."
+    "versionItem()": "Eintrag fürs Mehr-Menü: { note: ‚<name> · Version … · erstellt am … · AppDesign …‘, longPress: true } – langes Drücken schaltet den Messmodus frei."
   },
   "events": {
     "mismatch": "Das Fenster ‚Neue Version wird geladen‘ erscheint – { requires, loaded }.",

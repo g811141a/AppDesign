@@ -26,6 +26,7 @@
     { "id": "R-1.13", "see": "base" }
   ],
   "notes": [
+    "Die App legt nichts an: ui.js legt die eine Bean der Seite an, sie heißt AD.pathmonitor.",
     "Offline heißt zweierlei. ‚Netz aus‘: Das Gerät hat keine Verbindung, z. B. im Flugmodus. ‚Netz hängt‘: Es ist verbunden, aber das Netz antwortet nicht in 3 s; dann liefert der Service Worker die App aus dem Speicher.",
     "Technisch: AD-Bean pathmonitor (Liste in 15); ‚Netz aus‘ meldet Safari (offline/online), ‚Netz hängt‘ meldet der Service Worker der App mit postMessage({ netz: 'aus' | 'an' }) (‚aus‘, sobald er aus dem Speicher liefert; ‚an‘, sobald das Netz antwortet). Die Seite fragt ihn beim Start { netz: '?' } (bei DOMContentLoaded, nicht erst bei load) und bei der Rückkehr in die App bzw. wenn Safari wieder Netz meldet { netz: 'pruefe' }; er antwortet immer.",
     "Solange die App sichtbar ist, fragt sie alle 10 s (pruefe, der Service Worker ruft ./ mit HEAD ab) – das iPad als Home-Bildschirm-App meldet den Wechsel nicht zuverlässig (keine Ereignisse offline/online, navigator.onLine bleibt stehen); die Ereignisse beschleunigen nur. Jede Frage trägt eine laufende Nummer (id), die Antwort ebenso; Antworten auf Fragen von vor einer Meldung ‚offline‘ gelten nicht (schnelles Hin und Her).",
