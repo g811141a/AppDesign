@@ -36,7 +36,7 @@
     "Smileys in einer Auswahl-Kapsel, rechts daneben ↺. Zurücksetzen (rotate-ccw) steht als eigene runde Schaltfläche rechts daneben.",
     { "id": "R-3.5", "see": "longpress" },
     { "id": "R-5.4", "see": "segmentedcontrol" },
-    "R-9.2",
+    { "id": "R-9.2", "see": "backup" },
     { "id": "R-1.13", "see": "base" }
   ],
   "notes": [

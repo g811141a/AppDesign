@@ -6,8 +6,7 @@
 |---|---|
 | 1.1 Ordner `v6/` | fertig, nachgeprüft |
 | 1.2a Gerüst der Steckbriefe | fertig, nachgeprüft |
-| 1.2 und 1.5 Gruppe 1 bis 5 | fertig, nachgeprüft |
-| 1.2 und 1.5 Gruppe 6 | läuft |
+| 1.2 und 1.5 Gruppe 1 bis 6, alle 39 Beans | fertig, nachgeprüft |
 | 1.2 und 1.5 Grundlage (rund 1.000 Sätze, noch ohne Ort) | offen |
 | 1.3a Schichten, Oxlint, Gitleaks | läuft |
 | 1.3b Prüfung je Bean, alt gegen neu, Bildvergleich, unbekannte und doppelte Namen | offen |
@@ -19,7 +18,7 @@
 ## Kleine Punkte für die Hauptsitzung
 
 - Abweichung ‚Liste schmaler‘ (`.ilist`) von `sidebarlist` zur Grundlage, Forum-Beitrag 794998 von `splitview` zu `sheet`.
-- Nach Gruppe 6: bei `emojibar` `{ "id": "R-9.2", "see": "backup" }` eintragen. Hauptort von R-3.2 zur Grundlage.
+- Zuordnung in `distribute.mjs`: WWDC19-Video 261 zu `largecontentviewer`, drei Apple-Support-Seiten zum Reiselogbuch (RLB-121), ‚Mehrere Fenster‘ zu `storage`. Hauptort von R-3.2 zur Grundlage.
 - R-3.3 (Farbregel) eher zur Grundlage als zu einer Bean, beim Auftrag ‚Grundlage‘ klären.
 - Forum-Beitrag 694625 von `longpress` zu `highlight` (Zuordnung oben in `distribute.mjs`).
 - Konzept 7.3 um `readOnly`, `required`, `defaultCode` und Regeln als Objekt ergänzen (nur Nachtrag, Nr. 33).
@@ -37,6 +36,7 @@
 - Safari: sechs Erfahrungen ohne Messwert vom Gerät, zwei Zahlen in Designrichtlinie 13 veraltet (`… Stand 1.4.md`)
 - ‚Löschen‘ fragt laut Designrichtlinie 15.4 immer, laut R-4.12 und R-7.10 bei ‚Zuletzt gelöscht‘ nicht: Satz in 15.4 ergänzen? (`… Stand 1.2 Gruppe 3.md`)
 - Drei weitere Unterschiede zu Apple nur im Text: Pfeile an wischbaren Reihen am iPhone, kein Federn am Rand (R-2.1), Auswahl-Kapsel mit mehr Segmenten und mehreren Auswahlen (`… Stand 1.2 Gruppe 5.md`)
+- ‚Neue Version wird geladen‘ hat kein Vorbild bei Apple und fehlt in der Tabelle der Abweichungen (`… Stand 1.2 Gruppe 6.md`)
 
 ## Übergabe geplant
 
