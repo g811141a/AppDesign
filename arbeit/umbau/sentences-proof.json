@@ -582,5 +582,9 @@
  "212866cadb": {
   "to": "v6/beans/scrollview/bean.json",
   "as": "Nach oben / Ans Ende und Schnellroll-Griff wie am iPad (15.1, R-3.2)"
+ },
+ "87ffe180d0": {
+  "to": "v6/beans/sidebarlist/bean.json",
+  "as": "\"title\": \"HIG – Sidebars\""
  }
 }
