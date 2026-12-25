@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 0.4.28** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 1.0.0** · Stand 25.12.2026 · freigegeben
 
 ## 0. Wozu dieser Plan
 
@@ -146,7 +146,7 @@ Ein Schritt ist erst fertig, wenn seine Teile aus dem Konzept heraus sind und do
 | 0.1 Vollständiger Abgleich der Regeln mit dem Konzept | Konzept 0.5.0 liegt vor | erledigt 24.12.2026 |
 | 0.2 Bestandsliste und Werkzeug | `--check` ist grün, Gegenproben sind rot | erledigt 24.12.2026 |
 | 0.3 Reiselogbuch 3.83.0 veröffentlicht und getestet | Usertest P-158 ist ok | erledigt 25.12.2026 |
-| 0.4 Freigaben | Konzept 1.0.0, dieser Plan (8) | Plan offen; Konzept 1.0.0 freigegeben 25.12.2026, Ausnahme und Hinweise 24.12.2026 |
+| 0.4 Freigaben | Konzept 1.0.0, dieser Plan (8) | erledigt 25.12.2026: Konzept 1.0.0 und dieser Plan freigegeben, Ausnahme und Hinweise schon am 24.12.2026 |
 | 0.5 Satzliste und Werkzeug | jeder Satz ist erfasst, Gegenproben sind rot | erledigt 25.12.2026 |
 | 0.6 Sperre gegen das Zusammenfassen bauen und erproben (`werkzeug/context-guard.mjs`) | in einer Probe-Sitzung mit kleinem Fenster bleibt das Zusammenfassen aus, und ab der Arbeitsgrenze geht nur noch Sichern und Übergeben, auch bei Hilfsagenten; danach liegt dir der Wortlaut für Zusammenarbeitsmodell 0 Nr. 13 vor | offen, die Probe-Sitzung startet nur mit deinem Ja |
 
@@ -211,7 +211,7 @@ Ab Schritt 2.5 können mehrere gleichzeitig arbeiten, Hilfsagenten oder weitere 
 | 3.2 Sprachen | alle Texte der Beans auf Deutsch und Englisch, gemeinsame Aktionen mit festem Wort | kein Text im Code, nichts abgeschnitten, Gleiches heißt überall gleich |
 | 3.3 Werkzeuge | App anlegen, Paket und Testversion bauen, Fassung heben, Prüfauswahl | eine leere App entsteht mit einem Befehl und ist grün |
 | 3.4 Mehrere Apps nebeneinander | eigene Namen, eigene Datenbank, eigene Offline-Dateien (APD-202) | zwei Apps stören einander in der Prüfung nicht |
-| 3.5 Packliste | zuerst ihr eigenes Repo anlegen, nur mit deinem Ja; dabei klären wir Name, Kürzel fürs Backlog und ob es öffentlich ist. Dann die erste App nach dem Zielbild | alle Punkte aus Zentralkern-Architektur 8.1 erfüllt |
+| 3.5 Packliste | zuerst ihr eigenes Repo `PackListe` auf GitHub anlegen, nur mit deinem Ja; dabei klären wir das Kürzel fürs Backlog und ob es öffentlich ist. Dann die erste App nach dem Zielbild | alle Punkte aus Zentralkern-Architektur 8.1 erfüllt |
 | 3.6 Rückweg proben | eine fehlerhafte Version zurücknehmen | Daten sind danach vollständig |
 | 3.7 Testversion proben | Packliste zusätzlich als ‚Packliste Test‘ mit eigener Kennung (Zentralkern-Architektur 16.6) | beide laufen nebeneinander, die Testversion ändert an der echten App nichts, und ihr Backup wird dort abgelehnt |
 | 3.8 **Usertest der Packliste** | auf iPhone und iPad, mit Stil und Sprache, zuerst in der Testversion | du meldest ok |
@@ -300,7 +300,7 @@ Die meisten Regeln beschreiben Verhalten und ziehen unverändert zu ihrer Bean. 
 
 **1. Das Konzept** als Version 1.0.0 – freigegeben (Nutzer 25.12.2026, Sitzung AppDesign 0077, im Fenster).
 
-**2. Diesen Plan,** auch die Packliste als erste neue App.
+**2. Diesen Plan,** auch die Packliste als erste neue App – freigegeben (Nutzer 25.12.2026, Sitzung AppDesign 0077, im Chat).
 
 **3. Eine Ausnahme für den Umbau** – freigegeben (Nutzer 24.12.2026) und eingesetzt in `README - Zusammenarbeit allgemein.md`, 0 Nr. 32, bis zum Ende des Umbaus:
 
@@ -347,6 +347,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 1.0.0 | 25.12.2026 | Freigegeben; das Repo der Packliste heißt `PackListe` (3.5) (Nutzer 25.12.2026, Sitzung AppDesign 0077, im Chat) |
 | 0.4.28 | 25.12.2026 | Schritt 3.5: Repo für die Packliste anlegen, nur mit Ja (Nutzer 25.12.2026, Sitzung AppDesign 0077, im Fenster) |
 | 0.4.27 | 25.12.2026 | Schritt 0.4 und Kapitel 8: Das Konzept ist als 1.0.0 freigegeben (Nutzer 25.12.2026, Sitzung AppDesign 0077, im Fenster) |
 | 0.4.26 | 25.12.2026 | Kapitel 8: Die technischen Festlegungen des Konzepts sind entschieden (Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) |

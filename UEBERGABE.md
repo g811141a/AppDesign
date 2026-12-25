@@ -7,14 +7,15 @@
 - **Veröffentlicht (`main`):** AppDesign 5.27.0, Reiselogbuch 3.83.0 (lädt AppDesign 5.26.0), ReiseLogBuch-Import 1.6.0. Keine Version vorbereitet.
 - **Kein Usertest offen.** `lagebild.mjs` meldet P-158 trotzdem: Er ist ‚alles ok‘ (Nutzer 25.12.2026, Sitzung AppDesign 0074, im Fenster) und wird mit der nächsten Version des Reiselogbuchs eingetragen.
 - **Reiselogbuch ruht** bis Etappe 4. Ausnahme: Fehler, die Daten verlieren oder verfälschen.
-- **Arbeitszweig `bau-0063-nacht`:** Zusammenarbeitsmodell 3.33.0 (freigegeben), Zentralkern-Architektur **1.0.0 (freigegeben 25.12.2026, Sitzung AppDesign 0077, im Fenster)** und Umsetzungsplan 0.4.28, Entwurf und **nicht freigegeben**. Alle Prüfungen der Dokumente grün, PDF neu gebaut.
+- **Arbeitszweig `bau-0063-nacht`:** Zusammenarbeitsmodell 3.33.0 (freigegeben), Zentralkern-Architektur **1.0.0 (freigegeben 25.12.2026, Sitzung AppDesign 0077, im Fenster)** und Umsetzungsplan **1.0.0 (freigegeben 25.12.2026, Sitzung AppDesign 0077, im Chat)**. Alle Prüfungen der Dokumente grün, PDF neu gebaut.
 - **Privates Repo `Kompendien`:** fünf Fachbücher. Nie von selbst holen, nur bei Bedarf und einzeln (dessen `CLAUDE.md`).
 - 0076 ist beendet. 0077 ist die eine Hauptsitzung.
 
 ## 2. Nächster Schritt
 
 1. **Erledigt in 0077:** Das Konzept ist als 1.0.0 freigegeben. Offen sind nur die fünf Fragen in 22.3, sie klären sich durch Versuche oder kurz vor dem jeweiligen Beginn.
-2. **Den Umsetzungsplan besprechen,** je Etappe kurz: was geschieht, was der Nutzer davon hat, was er tun muss. Etappe 1 bis 3 passen (Nutzer 25.12.2026, im Fenster; `arbeit/APD-149 0077 Etappe 1.md`, `arbeit/APD-149 0077 Etappe 2.md`, `arbeit/APD-149 0077 Etappe 3.md`), Etappe 4 liegt vor (`arbeit/APD-149 0077 Etappe 4.md`). Danach das Ja zum ganzen Plan, die Frage zu Schritt 0.6 (Empfehlung: vor Etappe 1) und zur Sicherung, erst dann das Ja zu Etappe 1.
+2. **Erledigt in 0077:** Der Umsetzungsplan ist als 1.0.0 freigegeben (`arbeit/APD-149 0077 Etappe 1.md` bis `arbeit/APD-149 0077 Etappe 4.md`). Das Repo der Packliste heißt `PackListe`, angelegt wird es in Schritt 3.5.
+3. **Schritt 0.6 entscheiden:** `arbeit/APD-149 0077 Schritt 0.6.md` liegt dem Nutzer vor. Danach die Frage nach einer Sicherung des Projekts, erst dann die Bau-Frage zu Etappe 1.
 
 ## 3. In 0076 erledigt
 
@@ -31,6 +32,7 @@ Die Regel ‚Alles zur Aufgabe mit einem Befehl‘ (21.8, `brief.mjs`) kommt ers
 
 - **Anlass:** 0063 wurde 22-mal automatisch zusammengefasst, ohne zu übergeben. `messung.mjs` wurde nur vor Auswahlfenstern gelesen, in der Diskussion nie. Der Nutzer will das auf keinen Fall mehr: übergeben, bevor gekürzt wird.
 - **Laut Anleitung von Claude Code** (code.claude.com/docs/en/hooks): Ein Hook `PreCompact` mit Rückgabewert 2 verhindert das automatische Zusammenfassen, solange die harte Grenze des Modells nicht erreicht ist. Ist sie erreicht, scheitert die Anfrage. Hooks aus `.claude/settings.json` gelten auch in Hilfsagenten, und auch Hilfsagenten werden sonst automatisch zusammengefasst.
+- **Neu gefunden in 0077:** Es gibt einen einfacheren Weg (Schalter `autoCompactEnabled`), und laut Anleitung kann schon bei rund 367.000 Token zusammengefasst werden: `arbeit/APD-149 0077 Schritt 0.6.md`. Bis die Sperre gilt, vorsichtshalber vor 330.000 Token übergeben.
 - **Idee:** `werkzeug/context-guard.mjs` als Hook für `PreCompact` (sperren) und `PreToolUse` (ab der Arbeitsgrenze nur noch Sichern und Übergeben). Zuerst in einer eigenen Probe-Sitzung mit kleinem Fenster erproben, nur mit Ja des Nutzers.
 - **Kette:** `lineage` zählt nur Sitzungen, die einander nacheinander gestartet haben (Grenze 8). 0063 (Tiefe 7) hat fünf nebeneinander gestartet, alle Tiefe 8. Öffnet der Nutzer selbst einen Chat, beginnt sie bei 0.
 
@@ -38,7 +40,7 @@ Die Regel ‚Alles zur Aufgabe mit einem Befehl‘ (21.8, `brief.mjs`) kommt ers
 
 1. **Regeln nicht neu aufrollen:** Das Zusammenarbeitsmodell gilt 1:1, Änderungen nur, wenn der Betrieb es zeigt (Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster).
 2. Weitere Gutachten: jeden Punkt am Konzept und am Code prüfen, nicht nur nach Meinung urteilen.
-3. Freigabe des Umsetzungsplans. Danach die Frage nach einer Sicherung des Projekts, erst dann Etappe 1.
+3. Schritt 0.6, dann die Frage nach einer Sicherung des Projekts, erst dann Etappe 1.
 4. Nächste AppDesign-Version nur mit Ja des Nutzers in der Sitzung, die `los` startet. Dabei: Konzept und Plan, Werkzeuge `sentences.mjs` und `concept-code.mjs`, APD-203, APD-204, die Dateien `0074 …` und `Lagebild 0074.md` vom Zweig `vorarbeit-prio1`.
 
 Vom Nutzer kommen später: Style Guide mit Farbkombinationen, Zweck und Einsatzort der Kommerzanwendung, eine echte Ausschreibung zum Testen des Imports.
