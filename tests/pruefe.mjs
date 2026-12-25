@@ -21,13 +21,14 @@
 // Einstellung ‚Textgröße‘ des Geräts; Ort mit Zusatz ‚· Text 53‘); PRUEF_GEGENPROBE=text:<fall> schleust einen Fehler der Textgröße ein.
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { safariKlick } from './safari.mjs';
+import { tippdauer } from './tippen.mjs';
 
 // Gemeinsame Ansichten (APD-5/C-2): iPad quer und hoch, iPhone hoch und quer – je hell oder dunkel über die Option theme.
 export const ANSICHTEN = {
-  'iPad quer': { viewport: { width: 1180, height: 820 } },
-  'iPad hoch': { viewport: { width: 820, height: 1180 } },
-  'iPhone hoch': { viewport: { width: 393, height: 852 }, isMobile: true },
-  'iPhone quer': { viewport: { width: 852, height: 393 }, isMobile: true },
+  'iPad quer': { viewport: { width: 1194, height: 802 } },
+  'iPad hoch': { viewport: { width: 834, height: 1162 } },
+  'iPhone hoch': { viewport: { width: 402, height: 812 }, isMobile: true },
+  'iPhone quer': { viewport: { width: 874, height: 402 }, isMobile: true },
 };
 
 // Vergleich: RegExp prüft den Text, eine Funktion entscheidet selbst, Listen und Objekte Stück für Stück, sonst gleich.
@@ -77,7 +78,7 @@ export const rollstand = p => p.evaluate(R => { const r = eval(R), m = Math.roun
 // Seit 4.30.0 (APD-61, R-7.5): wartet, bis ein Seitenwechsel bzw. die Bewegung der Seitenleiste fertig ist (höchstens 3 s) – der
 // Zustand der App ändert sich erst am Ende der Bewegung (Zurück, Wischen).
 // seit 4.32.0 (R-4.6): auch bis das Blatt auf dem iPhone ruht
-export const navFertig = p => p.waitForFunction(() => !/(^|\s)(nav-|blatt-faehrt|blatt-zieht)/.test(document.documentElement.className), null, { timeout: 3000 }).catch(() => {});
+export const navFertig = p => p.waitForFunction(() => !/(^|\s)(nav-|sheet-gliding|sheet-dragging)/.test(document.documentElement.className), null, { timeout: 3000 }).catch(() => {});
 // warteBis(p, bedingung, { was, max, arg }) (seit 4.49.0, APD-85 Teil 3, APD-85/Z-1, Z-2): wartet, bis `bedingung` (Funktion oder
 // Ausdruck, läuft in der Seite, bekommt `arg`) wahr ist – in jedem Bild geprüft, höchstens `max` ms. Ersetzt feste Pausen
 // (waitForTimeout), die unter Last zu kurz sind (Wackler). Rückgabe: null, wenn erreicht, sonst die Meldung mit `was` – nie ein
@@ -281,7 +282,7 @@ export const GEGENPROBEN_MASSE = {
   untermenue: { zeichen: /R-4\.9 Untermenü mit 6 Einträgen/, was: 'sechs Einträge im Untermenü (APD-40/A-6)' },
   schalter: { zeichen: /R-5\.9 Schalterzeile .*statt 52/, was: 'Schalterzeile 48 px (APD-40/A-7)' },
   kapsel: { zeichen: /R-5\.9 Options-Kapsel .*Schrift 16 px/, was: 'Options-Kapsel Schrift 16 px (APD-40/A-7)' },
-  kopf: { zeichen: /R-6\.7 .*haftet nicht/, was: 'Tabellenkopf ohne sticky (APD-40/A-8)' },
+  tabelle: { zeichen: /R-6\.6 Tabelle im Inhalt/, was: 'Tabelle im Inhalt der App (RLB-141, seit 5.24.0; bis 5.23.0 kopf: Tabellenkopf ohne sticky, APD-40/A-8)' },
   link: { zeichen: /R-6\.7 .*unterstrichen/, was: 'Link in der Tabelle unterstrichen (APD-40/A-8)' },
   // seit 4.52.0 (APD-40 Pakete B und C, arbeit/APD-40 Paket B.md und Paket C.md); test: die Prüfung der App, die den Fehler melden muss (sonst hig)
   punkte: { zeichen: /R-4\.10 .*endet auf ‚…‘/, was: 'Menüpunkt ‚Umbenennen …‘ (APD-40/B-1)' },
@@ -309,6 +310,14 @@ export const GEGENPROBEN_MASSE = {
   sicherrand: { zeichen: /R-1\.7 .*liegt \d+ px oben/, was: 'Kopfzeilen ohne sicheren Rand oben (APD-147/T-33)' },
   // seit 5.20.0 (APD-190/T-1): Menüpunkt mit Infotext ohne Abstand oben und unten, wie bis 5.19.0
   infotext: { zeichen: /R-4\.1 APD-190\/T-1 /, was: 'Infotext klebt am zweizeiligen Menüpunkt (APD-190/T-1)' },
+  // seit 5.21.0: Ausgewähltes leuchtet wie bis 5.20.0 (APD-184/T-1) · eine gefüllte Schaltfläche wird beim Berühren weiß (APD-185/T-1)
+  flach: { zeichen: /R-3\.2 APD-184\/T-1 /, was: 'Ausgewähltes wirft Schatten (APD-184/T-1)' },
+  farbe: { zeichen: /R-3\.6 APD-185\/T-1 /, was: 'gefüllte Schaltfläche wird beim Berühren weiß (APD-185/T-1)' },
+  // seit 5.24.0 (APD-194): die Zusatzzeile unter dem Titel macht den Fensterkopf am iPhone quer höher, wie bis 5.23.0
+  fensterkopf: { zeichen: /R-2\.4 APD-194\/T-1 /, was: 'Zusatzzeile unter dem Titel am iPhone quer (APD-194/T-1)', test: 'ablauf-preis-km' },
+  // seit 5.24.0 (R-10.2): ein Treffer im Link erbt dessen Blau, wie bis 5.23.0
+  treffer: { zeichen: /R-1[0]\.2 Kontrast .*im Suchtreffer/, was: 'Suchtreffer im Link blau statt in Textfarbe', test: 'ablauf-suche-woerter' },
+  schattenoben: { zeichen: /R-3\.2 APD-186\/T-2 /, was: 'Schatten reicht nach oben wie bis 5.20.0 (APD-186/T-2)' },
 };
 function gegenprobeMasse(fall) {
   const beob = fn => new MutationObserver(() => fn()).observe(document, { subtree: true, childList: true });
@@ -316,17 +325,22 @@ function gegenprobeMasse(fall) {
   const f = {
     verborgen: () => stil('[hidden]:not(dialog):not(#side) { display: flex !important; }'),
     hover: () => stil('button:hover { background: #ff0000; }'),
+    treffer: () => stil('a mark, a mark.ad-searchfield-current { color: inherit !important; }'),
     gesperrt: () => stil('button:disabled, button[aria-disabled="true"], .check.sw:has(input:disabled), .check.chip:has(input:disabled) { opacity: .5 !important; }'),
     abbrechen: () => stil('button { font-weight: 600 !important; }'),
     fensterbreit: () => stil('#dlg:not(.wide) { width: 95vw !important; max-width: none !important; }'),
     fensterschmal: () => stil('#dlg:not(.wide) { width: 400px !important; min-width: 0 !important; }'),
     menue: () => stil('.menu:not(.submenu) { width: 320px !important; }'),
+    flach: () => stil('.side-row.current, .irow.current, button.on, button[aria-pressed="true"], .check.chip:has(input:checked) { box-shadow: 0 2px 4px rgba(0,0,0,.1), 0 5px 18px rgba(0,122,255,.5) !important; }'),
+    farbe: () => stil('button.highlighted { background: #ffffff !important; }'),
+    fensterkopf: () => stil('.dlg-head .mid { display: block !important; }'),
+    schattenoben: () => stil(':root { --shadow-1: 0 3px 28px rgba(0,0,0,.16) !important; }'),
     infotext: () => stil('.menu .mi.has-sub { padding-top: 0 !important; padding-bottom: 0 !important; }'),
     untermenue: () => new MutationObserver(() => document.querySelectorAll('.menu.submenu').forEach(m => { const mi = m.querySelector('.mi');
       while (mi && m.querySelectorAll('.mi').length < 6) m.append(mi.cloneNode(true)); })).observe(document, { subtree: true, childList: true }),
     schalter: () => stil('.swlist .check { min-height: 48px !important; }'),
     kapsel: () => stil('.check.chip { font-size: 16px !important; }'),
-    kopf: () => stil('thead th { position: static !important; }'),
+    tabelle: () => beob(() => { const r = document.querySelector('#app > .rolle'); if (r && !r.querySelector('table[data-gp]')) r.insertAdjacentHTML('beforeend', '<table data-gp><tr><td>Tag</td></tr></table>'); }),
     link: () => stil('table a[href] { text-decoration: underline !important; }'),
     punkte: () => beob(() => document.querySelectorAll('.menu .mi:first-of-type').forEach(mi => { if (!mi.dataset.gp) { mi.dataset.gp = 1; mi.append(' …'); } })),
     icongruppe: () => beob(() => document.querySelectorAll('.menu').forEach(m => { const ic = x => x?.matches?.('.mi') && x.querySelector(':scope > svg.ic:not(.chev)');
@@ -384,7 +398,7 @@ function gegenprobeBedienung(fall) {
     haekchen: () => beob(() => document.querySelectorAll('[aria-checked]').forEach(b => b.removeAttribute('aria-checked'))),
     schliessen: () => document.addEventListener('close', e => { if (e.target.matches?.('#dlg, #msg')) setTimeout(() => document.activeElement?.blur(), 120); }, true),
     zurueck: () => { const alt = HTMLElement.prototype.focus; HTMLElement.prototype.focus = function (o) { if (this.closest('.menu, .pop') || this.matches('dialog, input, textarea, select')) return alt.call(this, o); }; },
-    inert: () => beob(() => document.querySelectorAll('[inert]').forEach(e => { if (!e.closest('.blatt-geist')) e.inert = false; })),
+    inert: () => beob(() => document.querySelectorAll('[inert]').forEach(e => { if (!e.closest('.sheet-ghost')) e.inert = false; })),
     modal: () => { HTMLDialogElement.prototype.showModal = HTMLDialogElement.prototype.show; },
     ansage: () => beob(() => document.querySelectorAll('[aria-live]').forEach(e => e.remove())),
     beschreibung: () => beob(() => document.querySelectorAll('[aria-describedby][aria-invalid]').forEach(e => e.removeAttribute('aria-describedby'))),
@@ -423,7 +437,7 @@ export function pruefung(name, pw, { hig = null, out = null } = {}) {
     async browser(opts = {}) {
       const typ = pw[browserName];
       if (!typ) throw new Error(`Unbekannter Browser ‚${browserName}‘ (PRUEF_BROWSER: chromium oder webkit)`);
-      try { return await typ.launch(opts); }
+      try { return await tippdauer(await typ.launch(opts)); }
       catch (e) {
         if (/Executable doesn't exist|install/i.test(e.message)) {
           console.error(`✗ ${browserName} fehlt – im Ordner tests der App: npx playwright install ${browserName}` +

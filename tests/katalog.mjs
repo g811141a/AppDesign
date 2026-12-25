@@ -83,7 +83,7 @@
 // Zeitgrenze von 10:00 (Chromium 9:52, WebKit 10:00).
 // Einbinden in der App (tests/bean-katalog.mjs):  import { katalog } from '../../AppDesign/fassung/X.Y.Z/tests/katalog.mjs';
 //                                                 await katalog(pw, { out: new URL('out/', import.meta.url), teil: process.env.PRUEF_TEIL });
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { pruefung, warteBis } from './pruefe.mjs';
 import { createCheck, checkGlas } from './hig.mjs';
 import { safariHalten, festNachResize } from './safari.mjs';
@@ -91,6 +91,7 @@ import { checkBeruehren, checkLangDruecken, langDruecken, checkAnheben, checkKap
   checkFieldErrors, textGroesseSetzen, checkTitelBlase, titelLang, checkClearTouch, checkTouchDuration, checkSearchClearTouch, checkPressPosition } from './ablauf.mjs';
 import { arbeitsOrdner } from './version.mjs';
 import { presentation } from './presentation.mjs';
+import { tippenKatalog, GEGENPROBEN_TIPPEN } from './tippen-katalog.mjs';
 
 const ORDNER = new URL(import.meta.url.includes('/fassung/') ? '../../../' : '../', import.meta.url), V = arbeitsOrdner(ORDNER);
 
@@ -142,6 +143,9 @@ export const GEGENPROBEN_KATALOG = {
   grossanzeige: { was: 'APD-136/Y-43: Esc löst die gezeigte Schaltfläche aus (largecontentviewer)', beans: ['largecontentviewer'],
     ersetze: [['if (press.open) verbrauchen(e); hide();', 'if (press.open) { verbrauchen(e); largeContentClick = true; highlight.click(press.button); largeContentClick = false; } hide();']],
     zeichen: /APD-136\/Y-43 largecontentviewer: [^\n]*Esc/ },
+  // seit 5.23.0 (APD-139/T-5): ‚Weiter‘ prüft nicht auf Fehler
+  weiterMitFehler: { was: 'APD-139/T-5: ‚Weiter‘ geht trotz Fehler zur nächsten Seite (guidedform)', beans: ['guidedform'], ersetze: [['if (!running || !current || blocked()) return;', 'if (!running || !current) return;']],
+    zeichen: /APD-139\/T-5 guidedform: mit Fehler bleibt die Seite/ },
   // seit 5.19.0 (APD-149/S-91): die Abfrage ‚Entfernen‘ kommt schon nach 0,6 s statt nach 1 s
   smileyfrist: { was: 'APD-149/S-91: langes Drücken auf einen Smiley fragt schon nach 0,6 s (emojibar)', beans: ['emojibar'],
     ersetze: [['press = createLongpress(b, { minimumPressDuration: 1000 });', 'press = createLongpress(b, { minimumPressDuration: 600 });']],
@@ -168,13 +172,14 @@ export const GEGENPROBEN_KATALOG = {
     zeichen: /APD-136\/Y-23 field Seite: [^\n]*APD-124\/B-18/ },
   kreuzAus: { was: 'APD-136/Y-25: field beachtet clearButtonMode nicht', beans: ['field'], ersetze: [["const an = mode !== 'never' && f?.matches?.(FX)", 'const an = f?.matches?.(FX)']],
     zeichen: /APD-136\/Y-25 field: clearButtonMode never/ },
+  ...GEGENPROBEN_TIPPEN,   // seit 5.24.0 (Sitzung 0070): Teil ‚tippen‘
 };
 const gpKatalog = () => (process.env.PRUEF_GEGENPROBE || '').match(/^katalog:(\w+)$/)?.[1] || '';
 
 // Seit 5.12.1 (APD-147/M-3, APD-147/T-33): nach dem Öffnen einer Bean bzw. dem Zurück zur Startliste statt fest 900 ms warten, bis der Zustand da ist – keine
 // Navigation mehr (nav-…, blatt-… an html; wie navFertig) und die Bean-Seite (Adresse #<kennung>, Name im Kopf, ‚Ausprobieren‘ bzw. ‚Einbinden‘ gefüllt) bzw.
 // die Startliste; höchstens 5 s (danach melden die folgenden Prüfungen, was fehlt).
-const NAV_FERTIG = `!/(^|\\s)(nav-|blatt-faehrt|blatt-zieht)/.test(document.documentElement.className)`;
+const NAV_FERTIG = `!/(^|\\s)(nav-|sheet-gliding|sheet-dragging)/.test(document.documentElement.className)`;
 const beanDa = (p, kennung) => warteBis(p, `${NAV_FERTIG} && location.hash === ${JSON.stringify('#' + kennung)} && !!document.querySelector('.bk-kopf h1')?.textContent
   && (!!document.querySelector('#bkProbe')?.children.length || !!document.querySelector('#bkCode')?.textContent.trim())`, { max: 5000 });
 const startlisteDa = p => warteBis(p, `${NAV_FERTIG} && side.classList.contains('page') && !side.hidden`, { max: 5000 });
@@ -721,7 +726,7 @@ async function textviewAusprobieren(t, p, { nurFenster = false } = {}) {
     await E(84, 'Smiley ins leere Feld', '', 0, '#bkTvSymbol', '😋 |');
     await E(84, 'Smiley in leerer Zeile', 'Hafen\n', 6, '#bkTvSymbol', 'Hafen\n😋 |');
     await E(84, 'Smiley hinter Smiley (zusammengesetzt)', 'Hafen\n🤷🏻‍♂️ ', 14, '#bkTvSymbol', 'Hafen\n🤷🏻‍♂️😋 |');
-    await E(84, 'Smiley mitten im Text', 'Hafen am Morgen', 5, '#bkTvSymbol', 'Hafen\n😋 | am Morgen');
+    await E(84, 'Smiley mitten im Text', 'Hafen am Morgen', 5, '#bkTvSymbol', 'Hafen\n😋 |am Morgen');   // seit 5.25.0 nur ein Leerzeichen (R-5.2, Nutzer 24.12.2026)
     await E(84, 'Smiley ganz am Anfang vor einer leeren Zeile', '\nHafen', 0, '#bkTvSymbol', '😋 |\nHafen');
     // nach ⓧ ein Vorschlag: das Rückgängig verfällt, sonst holte es den alten Text zurück und der Vorschlag wäre weg (R-5.6, APD-124/E-3)
     await t.schritt(p, 'textview: ⓧ, dann Vorschlag (APD-149/S-83)', async () => { await act('Hafen', 5, '#bkTvText + .ad-field-clear'); await p.click('#bkTvLine'); await p.waitForTimeout(150); });
@@ -943,6 +948,61 @@ async function datepickerAusprobieren(t, p) {
 }
 
 // APD-149/S-35 bis APD-149/S-43 (seit 5.17.0): ‚Ausprobieren‘ der AD-Bean quicklook (katalog/quicklook.js: #bkQuHoch mit output.…, #bkQuQuer mit wide.… und backup)
+// APD-199/T-1 bis APD-199/T-5 (seit 5.26.0): ‚Ausprobieren‘ der AD-Bean autosave (katalog/autosave.js) – nur ansehen speichert nichts · nach 10 s · App im Hintergrund · Verwerfen · Häkchen
+async function autosaveAusprobieren(t, p) {
+  const E = (nr, was, ist, soll) => t.ist(`${nr} autosave: ${was}`, ist, soll, 'R-5.10'), ruhe = () => warteBis(p, () => !document.querySelector('.zu-geist') && !document.getAnimations().some(a => a.playState === 'running'), { max: 3000 });
+  const stand = () => p.evaluate(() => document.querySelector('#bkAsStand').textContent.replace('Gespeichert: ', '')), kopf = () => p.evaluate(() => document.querySelector('#dlgSub')?.textContent || '');
+  const melde = art => p.evaluate(art => [...document.querySelectorAll('#bkProt li')].filter(l => l.textContent.startsWith(art)).length, art);
+  const auf = () => t.schritt(p, 'autosave: Fenster öffnen', async () => { await p.click('#bkAsOpen'); await p.waitForTimeout(400); await ruhe(); });
+  const zu = async (knopf, dann) => { await p.click(knopf); await p.waitForTimeout(300); if (dann) await p.locator('.pop button', { hasText: dann }).click(); await p.waitForTimeout(400); await ruhe(); };
+  // die Uhr des Fensters schneller stellen: setInterval der Seite 10 s → 300 ms
+  await p.evaluate(() => { const alt = window.setInterval; window.__asAlt = alt; window.setInterval = (fn, ms, ...a) => alt(fn, ms === 10000 ? 300 : ms, ...a); });
+  try {
+    const m0 = await melde('save');
+    await auf(); await p.waitForTimeout(700); E('APD-199/T-1', 'nur ansehen: keine Meldung, nichts gespeichert', [await kopf(), await melde('save') - m0], ['', 0]);
+    await p.fill('#bkAsText', 'Hafen und Markt'); await p.waitForTimeout(700); E('APD-199/T-2', 'nach Ablauf der Zeit gespeichert, mit Meldung im Kopf', [await stand(), /^Automatisch gespeichert um \d\d?:\d\d$/.test(await kopf())], ['Hafen und Markt', true]);
+    await zu('#dlgX', 'verwerfen'); E('APD-199/T-4', '‚Änderungen verwerfen‘ stellt den Stand vom Öffnen her', [await stand(), await melde('revert') > 0], ['Hafen', true]);
+  } finally { await p.evaluate(() => { window.setInterval = window.__asAlt; }); }
+  await auf(); await p.fill('#bkAsText', 'Nur kurz');
+  await p.evaluate(() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' }); document.dispatchEvent(new Event('visibilitychange')); delete document.visibilityState; });
+  E('APD-199/T-3', 'App in den Hintergrund: sofort gespeichert', await stand(), 'Nur kurz');
+  await p.fill('#bkAsText', 'Fertig'); await zu('#dlgOk'); E('APD-199/T-5', 'Häkchen speichert', [await stand(), await p.evaluate(() => AD.dlg.open)], ['Fertig', false]);
+  const m1 = await melde('save'); await p.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); dispatchEvent(new Event('pagehide')); }); E('APD-199/T-5', 'nach dem Schließen speichert nichts mehr', await melde('save') - m1, 0);
+}
+// APD-201/T-1 bis APD-201/T-4 (seit 5.26.0): ‚Ausprobieren‘ der AD-Bean sidebarlist (katalog/sidebarlist.js) – Aufbau mit Abschnitten · antippen und lange drücken · leer · dazu
+// AD.calendar, AD.graphemes, AD.emojis und AD.fieldTileHtml (reine Funktionen)
+async function sidebarlistAusprobieren(t, p) {
+  const E = (nr, was, ist, soll) => t.ist(`${nr} sidebarlist: ${was}`, ist, soll, 'R-7.6'), protokoll = () => p.evaluate(() => [...document.querySelectorAll('#bkProt li')].map(l => l.textContent).join(' | '));
+  const bau = () => p.evaluate(() => [...document.querySelectorAll('#bkSlBox .side-list > *')].map(e => e.matches('h3') ? `# ${e.textContent}` : e.matches('.side-row') ? `${e.classList.contains('current') ? '*' : ''}${e.querySelector('b').textContent}` : e.className));
+  E('APD-201/T-1', 'Kopf und Zeilen mit Abschnitten', [await p.evaluate(() => document.querySelector('#bkSlBox .side-head .ttl').innerText.replace(/\s+/g, ' ').trim()), await bau()], ['Ausflüge 3 Ausflüge', ['# 2026', '*Hafen', 'Markt', '# 2025', 'Leuchtturm']]);
+  const zeile = p.locator('#bkSlBox [data-id="b"]'); await t.schritt(p, 'sidebarlist: antippen', async () => { await zeile.scrollIntoViewIfNeeded(); await zeile.click(); await p.waitForTimeout(300); });
+  E('APD-201/T-2', 'antippen wählt aus', [(await bau())[2], /select.*b/.test(await protokoll())], ['*Markt', true]);
+  await t.schritt(p, 'sidebarlist: lange drücken', async () => { const r = await p.locator('#bkSlBox [data-id="c"]').boundingBox(); await p.mouse.move(r.x + 40, r.y + r.height / 2); await p.mouse.down(); await p.waitForTimeout(900); await p.mouse.up(); await p.waitForTimeout(200); });
+  E('APD-201/T-2', 'lange drücken meldet contextmenu und wählt nicht aus', [/contextmenu.*c/.test(await protokoll()), (await bau()).includes('*Leuchtturm')], [true, false]);
+  await t.schritt(p, 'sidebarlist: leer', async () => { await p.click('#bkSlEmpty'); await p.waitForTimeout(200); }); E('APD-201/T-3', 'leerer Zustand', await p.evaluate(() => document.querySelector('#bkSlBox .side-list').innerText.trim()), 'Noch kein Ausflug');
+  E('APD-201/T-4', 'Kalendertage über Zeitumstellung, Schaltjahr und Jahreswechsel', await p.evaluate(() => { const c = AD.calendar; return [c.adding('2026-03-28', 2), c.adding('2026-10-24', 2), c.adding('2028-02-28', 1), c.adding('2026-01-01', -1), c.days('2026-03-28', '2026-03-30'), c.isDate('2026-1-1'), c.isDate(c.today())]; }), ['2026-03-30', '2026-10-26', '2028-02-29', '2025-12-31', 2, false, true]);
+  E('APD-201/T-4', 'Zeichen und Smileys', await p.evaluate(() => [AD.graphemes('a🤷🏻‍♂️b').length, AD.emojis('Tee ☕️ und 🤷🏻‍♂️ 3'), AD.graphemes(null)]), [3, ['☕️', '🤷🏻‍♂️'], []]);
+  E('APD-201/T-4', 'Kachel mit Feldern: leere fehlen', await p.evaluate(() => { const d = document.createElement('div'); d.innerHTML = AD.fieldTileHtml({ headHtml: 'Mo', fields: [{ label: 'Verlauf', word: true, valueHtml: 'Hafen' }, { label: '🚶km', valueHtml: '' }, { label: '🚶km', valueHtml: '4' }], interactive: true }); const b = d.firstElementChild; return [b.getAttribute('role'), [...b.querySelectorAll('.kv')].map(k => k.innerText.replace(/\s+/g, ''))]; }), ['button', ['VerlaufHafen', '🚶km4']]);
+}
+// APD-200/T-1 bis APD-200/T-4 (seit 5.26.0): ‚Ausprobieren‘ der AD-Bean validation (katalog/validation.js) mit der Auswahl von segmentedcontrol – Meldung erst nach einer Eingabe · Häkchen
+// zeigt alles, Fokus auf dem ersten Feld bzw. der ersten Schaltfläche · alles ausgefüllt schließt
+async function validationAusprobieren(t, p) {
+  const E = (nr, was, ist, soll) => t.ist(`${nr} validation: ${was}`, ist, soll, 'R-5.3'), ruhe = () => warteBis(p, () => !document.getAnimations().some(a => a.playState === 'running'), { max: 3000 });
+  const warn = () => p.evaluate(() => ['#bkVaTitleWarn', '#bkVaKindWarn'].map(s => document.querySelector(s).hidden ? '' : document.querySelector(s).textContent)), T = 'Bitte einen Titel eingeben.', K = 'Bitte mindestens eine Art wählen.';
+  const fokus = () => p.evaluate(() => document.activeElement?.id || document.activeElement?.dataset?.kind || ''), art = k => p.click(`#bkVaKind [data-kind="${k}"]`);
+  await t.schritt(p, 'validation: Fenster öffnen', async () => { await p.click('#bkVaOpen'); await p.waitForTimeout(400); await ruhe(); });
+  E('APD-200/T-1', 'beim Öffnen keine Meldung', await warn(), ['', '']);
+  await p.fill('#bkVaTitle', 'H'); E('APD-200/T-1', 'nach einer Eingabe keine Meldung', await warn(), ['', '']);
+  await p.fill('#bkVaTitle', ''); E('APD-200/T-1', 'geleert: Meldung beim Titel, noch keine bei der Auswahl', await warn(), [T, '']);
+  await t.schritt(p, 'validation: Häkchen mit Fehlern', async () => { await p.click('#dlgOk'); await p.waitForTimeout(600); });
+  E('APD-200/T-2', 'Häkchen zeigt alle fehlenden Angaben, das Fenster bleibt, Fokus im ersten Feld', [await warn(), await p.evaluate(() => AD.dlg.open), await fokus()], [[T, K], true, 'bkVaTitle']);
+  await p.fill('#bkVaTitle', 'Hafen'); await p.click('#dlgOk'); await p.waitForTimeout(600);
+  E('APD-200/T-2', 'fehlt nur die Auswahl: Fokus auf ihrer ersten Schaltfläche', [await warn(), await fokus()], [['', K], 'Wandern']);
+  await art('Strand'); await art('Wandern'); E('APD-200/T-3', 'Auswahl: aria-pressed, Meldung weg', [await p.evaluate(() => [...document.querySelectorAll('#bkVaKind [aria-pressed="true"]')].map(b => b.dataset.kind)), await warn()], [['Wandern', 'Strand'], ['', '']]);
+  await art('Strand'); await art('Wandern'); E('APD-200/T-3', 'alles abgewählt: Meldung wieder da', await warn(), ['', K]);
+  await art('Stadt'); await p.click('#dlgOk'); await p.waitForTimeout(500); await ruhe();
+  E('APD-200/T-4', 'alles ausgefüllt: das Häkchen schließt', [await p.evaluate(() => AD.dlg.open), await p.evaluate(() => [...document.querySelectorAll('#bkProt li')].some(l => l.textContent.includes('Hafen · Stadt')))], [false, true]);
+}
 // APD-149/S-90 bis APD-149/S-95 (seit 5.19.0): ‚Ausprobieren‘ der AD-Bean emojibar (katalog/emojibar.js: #bkEmoji, #bkEmojiText, #bkEmojiStand, #bkEmojiCount, #bkEmojiRefresh)
 async function emojibarAusprobieren(t, p) {
   const E = (nr, was, ist, soll, regel = 'R-3.5') => t.ist(`APD-149/${nr} emojibar: ${was}`, ist, soll, regel);
@@ -1001,6 +1061,89 @@ async function emojibarAusprobieren(t, p) {
   await warteBis(p, () => !!document.querySelector('.pop') && !document.getAnimations().some(a => a.playState === 'running'), { max: 3000 });
   await t.schritt(p, 'emojibar: ‚Zurücksetzen‘ (APD-149/S-95)', async () => { await p.locator('.pop button', { hasText: 'Zurücksetzen' }).click(); await zu(); });
   E('S-95', 'Standardreihenfolge, Zähler leer', [await leiste(), await stand()], [start, 'Zähler: leer · entfernt: keine']);
+}
+
+// APD-139/T-1 bis APD-139/T-6 und APD-139/T-9 (seit 5.23.0): ‚Ausprobieren‘ der AD-Bean guidedform (katalog/guidedform.js: #bkGfOpen, #bkGfThird, Felder #bkGfName, #bkGfPlace,
+// #bkGfNote, #bkGfCode, Meldung #bkGfWarn) – Testfall-Liste arbeit/APD-139 0061 Entscheidungsvorlage.md
+async function guidedformAusprobieren(t, p) {
+  const E = (nr, was, ist, soll, regel = 'R-1.13') => t.ist(`APD-139/T-${nr} guidedform: ${was}`, ist, soll, regel);
+  const ruhig = () => warteBis(p, () => !document.getAnimations().some(a => a.playState === 'running'), { max: 3000 });
+  const tu = (was, fn) => t.schritt(p, `guidedform: ${was}`, async () => { await fn(); await p.waitForTimeout(60); await ruhig(); });
+  const tippe = (sel, was) => tu(was, () => p.click(sel));
+  const WEITER = '.ad-guidedform-foot button', FORT = '.ad-guidedform-step';
+  const stand = () => p.evaluate(() => { const zu = e => e && e.getClientRects().length > 0, d = document.querySelector('#dlg');
+    return { titel: zu(d.querySelector('.ad-guidedform-title h4')) ? d.querySelector('.ad-guidedform-title h4').textContent : null, schritt: d.querySelector('.ad-guidedform-step')?.textContent ?? null,
+      knopf: d.querySelector('.ad-guidedform-foot')?.textContent ?? null, kopf: [...d.querySelectorAll('.dlg-head button')].filter(zu).map(b => b.getAttribute('aria-label')),
+      felder: [...d.querySelectorAll('input, textarea')].filter(zu).map(f => f.id) }; });
+  const auf = async () => { await tippe('#bkGfOpen', '‚Im Fenster öffnen‘'); await warteBis(p, () => document.querySelector('#dlg')?.open && !document.getAnimations().some(a => a.playState === 'running'), { max: 3000 }); };
+  const zu = () => tu('Fenster schließen', async () => { await p.evaluate(() => AD.presentation.stack.forEach(h => h.dismiss())); await warteBis(p, () => !document.querySelector('#dlg').open, { max: 3000 }); });
+  const X = ['Abbrechen', 'Geführt erfassen', 'Fertig'], Z = ['Zurück', 'Geführt erfassen', 'Fertig'], ALLE = ['bkGfName', 'bkGfPlace', 'bkGfNote', 'bkGfCode'];
+  await auf();
+  const maske = await p.evaluate(() => document.querySelector('#dlg .dlg-body').innerText);
+  E(1, 'die Maske vorher', [(await stand()).felder, (await stand()).kopf], [ALLE, X]);
+  // APD-139/T-1: nur die Felder der ersten Seite, auch mit Tab
+  await tippe('.ad-guidedform-toggle', 'Icon ‚Geführt erfassen‘ (APD-139/T-1)');
+  E(1, 'erste Seite', await stand(), { titel: 'Ziel', schritt: 'Schritt 1 von 3', knopf: 'Überspringen', kopf: X, felder: ['bkGfName', 'bkGfPlace'] });
+  E(1, 'Name des Felds bleibt für VoiceOver (unsichtbare Beschriftung)', await p.evaluate(() => { const l = document.querySelector('#bkGfName').labels[0], r = l.getBoundingClientRect(); return [l.textContent, getComputedStyle(l).display !== 'none', r.width <= 1]; }), ['1Ziel', true, true], 'R-1.8');
+  await p.focus('#bkGfName');
+  const tab = []; for (let i = 0; i < 12; i++) { await p.keyboard.press('Tab'); tab.push(await p.evaluate(() => document.activeElement?.id || '')); }
+  E(1, 'mit Tab nur Felder der Seite', tab.filter(x => ['bkGfNote', 'bkGfCode'].includes(x)), [], 'R-4.7');
+  // APD-139/T-2: Weiter, Zurück, Übersicht, Sprung; Kopfzeile nie mit Abbrechen, Zurück und Fertig zusammen
+  await tippe(WEITER, '‚Überspringen‘ (APD-139/T-2)');
+  E(2, 'zweite Seite', await stand(), { titel: 'Notiz', schritt: 'Schritt 2 von 3', knopf: 'Überspringen', kopf: Z, felder: ['bkGfNote'] }, 'R-4.6');
+  E(9, 'Ansage der Seite', await warteBis(p, () => [...document.querySelectorAll('[aria-live]')].some(e => e.textContent === 'Schritt 2 von 3, Notiz'), { max: 2000 }), null, 'R-1.8');
+  await tu('Notiz schreiben', () => p.fill('#bkGfNote', 'Baden\nEis essen'));
+  E(2, 'ausgefüllt heißt es ‚Weiter‘', (await stand()).knopf, 'Weiter');
+  await tippe('.ad-guidedform-back', '‚Zurück‘ (APD-139/T-2)');
+  E(2, 'nach ‚Zurück‘', [(await stand()).titel, (await stand()).kopf], ['Ziel', X], 'R-4.6');
+  await tippe(FORT, '‚Schritt 1 von 3‘ öffnet die Übersicht (APD-139/T-2)');
+  E(2, 'Übersicht', { ...await stand(), zeilen: await p.evaluate(() => [...document.querySelectorAll('.ad-guidedform-list .irow')].map(z => z.innerText.trim().split('\n').map(x => x.trim()).filter(Boolean).join(' | '))) },
+    { titel: null, schritt: 'Übersicht', knopf: 'Fertig', kopf: Z, felder: [], zeilen: ['Ziel | noch leer', 'Notiz | Baden · Eis essen', 'Kennwort | noch leer'] });
+  E(2, 'die Übersicht ist so breit wie die Seite', await p.evaluate(() => { const l = document.querySelector('.ad-guidedform-list').getBoundingClientRect(), f = document.querySelector('.ad-guidedform-foot button').getBoundingClientRect(); return Math.abs(l.width - f.width) <= 1; }), true);
+  await tippe('.ad-guidedform-list [data-page="2"]', 'Zeile ‚Kennwort‘ (APD-139/T-2)');
+  E(2, 'Sprung zur dritten Seite', [(await stand()).titel, (await stand()).schritt], ['Kennwort', 'Schritt 3 von 3']);
+  // APD-139/T-5: ein Fehler hält auf der Seite
+  await tu('Ziffer eintippen', () => p.fill('#bkGfCode', 'abc1'));
+  await tippe(WEITER, '‚Weiter‘ mit Fehler (APD-139/T-5)');
+  E(5, 'mit Fehler bleibt die Seite, die Meldung ist zu sehen, der Cursor steht im Feld', [(await stand()).titel, await p.locator('#bkGfWarn').isVisible(), await p.evaluate(() => document.activeElement?.id)], ['Kennwort', true, 'bkGfCode'], 'R-5.3');
+  await tu('Fehler beheben', () => p.fill('#bkGfCode', 'abc'));
+  await tippe(WEITER, '‚Weiter‘ ohne Fehler (APD-139/T-5)');
+  E(5, 'ohne Fehler geht es zur Übersicht', (await stand()).schritt, 'Übersicht', 'R-5.3');
+  // APD-139/T-2: Fertig – wieder die Maske, alles wie vorher
+  await tippe(WEITER, '‚Fertig‘ (APD-139/T-2)');
+  E(2, 'nach ‚Fertig‘ steht die Maske wieder da', { ...await stand(), gleich: await p.evaluate(() => document.querySelector('#dlg .dlg-body').innerText) === maske, reste: await p.evaluate(() => document.querySelectorAll('#dlg [class*="ad-guidedform-"]:not(.ad-guidedform-toggle, .ad-guidedform-back)').length) },
+    { titel: null, schritt: null, knopf: null, kopf: X, felder: ALLE, gleich: true, reste: 0 });
+  E(2, 'complete einmal gemeldet', await p.evaluate(() => [...document.querySelectorAll('#bkProt li')].filter(l => l.textContent.startsWith('complete')).length), 1);
+  // APD-139/T-4: Eingabetaste
+  await tippe('.ad-guidedform-toggle', 'wieder geführt (APD-139/T-4)');
+  E(4, 'Eingabetaste heißt ‚Weiter‘', await p.getAttribute('#bkGfName', 'enterkeyhint'), 'next', 'R-5.5');
+  await p.focus('#bkGfName'); await tu('Eingabetaste im ersten Feld (APD-139/T-4)', () => p.keyboard.press('Enter'));
+  E(4, 'im ersten einzeiligen Feld: zum nächsten Feld der Seite', [(await stand()).titel, await p.evaluate(() => document.activeElement?.id)], ['Ziel', 'bkGfPlace'], 'R-5.5');
+  await tu('Eingabetaste im letzten Feld (APD-139/T-4)', () => p.keyboard.press('Enter'));
+  E(4, 'im letzten: zur nächsten Seite, der Cursor geht mit', [(await stand()).titel, await p.evaluate(() => document.activeElement?.id)], ['Notiz', 'bkGfNote'], 'R-5.5');
+  await tu('Eingabetaste im mehrzeiligen Feld (APD-139/T-4)', () => p.keyboard.press('Enter'));
+  E(4, 'mehrzeilig: neue Zeile, dieselbe Seite', [(await stand()).titel, await p.inputValue('#bkGfNote')], ['Notiz', 'Baden\nEis essen\n'], 'R-5.5');
+  // APD-139/T-6: Tastatur offen, auch mit großer Schrift: ‚Weiter‘ steht über ihr, das Feld mit dem Cursor ist zu sehen
+  const vp = p.viewportSize();
+  for (const ts of [null, 'ax1']) {
+    await textGroesseSetzen(p, ts);
+    await tu(`Tastatur auf, Text ${ts || 'normal'} (APD-139/T-6)`, () => p.evaluate(h => { Object.defineProperty(visualViewport, 'height', { get: () => h, configurable: true }); visualViewport.dispatchEvent(new Event('resize')); }, Math.round(vp.height * .5)));
+    await p.waitForTimeout(400);
+    const m = await p.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), h = visualViewport.height, w = r('.ad-guidedform-foot button'), b = r('#dlg .dlg-body');
+      return { weiter: w.top >= 0 && w.bottom <= h, platz: b.height >= 44, breite: document.querySelector('#dlg form').scrollWidth <= document.querySelector('#dlg form').clientWidth + 1 }; });
+    E(6, `Tastatur offen, Text ${ts || 'normal'}: ‚Weiter‘ über der Tastatur, Platz für ein Feld`, m, { weiter: true, platz: true, breite: true }, 'R-4.5');
+    await tu('Tastatur zu', () => p.evaluate(() => { delete visualViewport.height; visualViewport.dispatchEvent(new Event('resize')); }));
+  }
+  await textGroesseSetzen(p, null);
+  await zu();
+  // APD-139/T-3: eine Seite mit when fehlt
+  await tippe('#bkGfThird', '‚Dritte Seite‘ aus (APD-139/T-3)');
+  await auf(); await tippe('.ad-guidedform-toggle', 'geführt ohne dritte Seite (APD-139/T-3)');
+  await tippe(WEITER, 'zur zweiten Seite (APD-139/T-3)');
+  E(3, 'die Seite fehlt, die Zählung stimmt', (await stand()).schritt, 'Schritt 2 von 2');
+  await tippe(WEITER, 'zur Übersicht (APD-139/T-3)');
+  E(3, 'auch in der Übersicht fehlt sie', await p.locator('.ad-guidedform-list .irow').count(), 2);
+  await zu();
 }
 
 // APD-149/S-98 (seit 5.19.0): die Hinweisleiste der AD-Bean notice (katalog/notice.js: #bkNotice, Fälle [data-n]). Farben und Maße wie der Hinweis ‚gesperrt‘ des
@@ -1427,9 +1570,30 @@ async function listeStehtStill(t, b, ansicht, url) {
   finally { await p.close(); }
 }
 
+// APD-149/S-103, APD-149/S-104 (seit 5.26.0): ‚Änderungen‘ unter der Zentralkern-Architektur – neueste Version oben, jede genannte Bean gibt es, Antippen öffnet sie;
+// ihr Verlauf nennt jede Version, in der sie sich geändert hat
+async function changesPage(t, p, phone, ver) {
+  const S3 = (was, ist, soll) => t.ist(`APD-149/S-103 ${was}`, ist, soll, 'R-1.13');
+  S3('Grundlagen: zuerst das Konzept als PDF, darunter Änderungen', await p.evaluate(() => [...document.querySelectorAll('#side .side-list > *')].slice(0, 3).map(e => e.id || e.textContent)), ['Grundlagen', 'bkArchitecture', 'bkChanges']);
+  S3('das PDF ist da', await p.evaluate(() => document.querySelector('#bkArchitecture').getAttribute('href')) === 'zentralkern-architektur.pdf' && existsSync(new URL('katalog/zentralkern-architektur.pdf', ORDNER)), true);
+  await t.schritt(p, 'APD-149/S-103 Änderungen öffnen', async () => { await p.click('#bkChanges'); await p.waitForFunction(() => document.querySelector('.bk-version')); await p.waitForTimeout(500); });
+  const r = await p.evaluate(() => ({ title: document.querySelector('#bar .ad-navigationbar-title')?.textContent, first: document.querySelector('#rolle .bk-abschnitt')?.textContent.split(' · ')[0], count: document.querySelectorAll('.bk-version').length === BEAN_CHANGES.length,
+    unknown: [...new Set([...document.querySelectorAll('[data-open]')].map(x => x.dataset.open))].filter(id => !window.__katalog.beans().includes(id)), blue: document.querySelector('#side .current')?.id || null,
+    missing: BEAN_CHANGES.flatMap(c => [...c.inner, ...c.topics.flatMap(x => x.beans)].map(id => [id, c.version])) }));
+  S3('Titel, neueste Version oben, jede Version da, keine unbekannte Bean', [r.title, r.first, r.count, r.unknown], ['Änderungen', `AppDesign ${ver}`, true, []]);
+  if (!phone) S3('Zeile blau', r.blue, 'bkChanges');
+  const id = await p.evaluate(() => document.querySelector('[data-open]').dataset.open);
+  await t.schritt(p, `APD-149/S-104 ${id} aus den Änderungen öffnen`, async () => { await p.click('[data-open]'); await beanDa(p, id); });
+  const gaps = await p.evaluate(all => { const out = []; for (const id of new Set(all.map(x => x[0]))) { const b = BEANS.find(x => x.id === id), d = document.createElement('div'); d.innerHTML = teilVerlauf(b);
+    const shown = [...d.querySelectorAll('.irow b')].map(x => x.textContent.replace('AppDesign ', '')); for (const [i, v] of all) if (i === id && !shown.includes(v)) out.push(`${id} ${v}`); } return out; }, r.missing);
+  t.ist('APD-149/S-104 der Verlauf jeder Bean nennt jede geänderte Version', gaps, [], 'R-1.13');
+  if (phone) { await p.evaluate(() => AD.splitview.show('primary')); await startlisteDa(p); }
+}
+
 export async function katalog(pw, { out, teil = '' } = {}) {
   if (teil === 'presentation') return presentation(pw, { out });
-  if (teil && !['iPad', 'iPhone'].includes(teil)) { console.log(`✗ R-1.13 bean-katalog: unbekannter Teil ‚${teil}‘ (iPad, iPhone, presentation oder ohne)`); process.exit(1); }
+  if (/^tippen( iPad| iPhone| Text \d+)?$/.test(teil) || /^katalog:tippen/.test(process.env.PRUEF_GEGENPROBE || '')) return tippenKatalog(pw, { out, teil });   // seit 5.24.0 (0070)
+  if (teil && !['iPad', 'iPhone'].includes(teil)) { console.log(`✗ R-1.13 bean-katalog: unbekannter Teil ‚${teil}‘ (iPad, iPhone, presentation, tippen iPad, tippen iPhone, tippen Text 53 oder ohne)`); process.exit(1); }
   const t = pruefung('bean-katalog', pw, { hig: createCheck({ skipTargets: ['.dlg-body.ad-quicklook a'] }), out });
   const url = new URL('katalog/index.html', ORDNER).href;
   // Gegenprobe APD-135/T-9 (seit 5.12.0): vN/ui.js mit eingeschleustem Fehler; eine Stelle, die nicht genau einmal vorkommt, ist ein Fehler
@@ -1460,6 +1624,7 @@ export async function katalog(pw, { out, teil = '' } = {}) {
     await t.schritt(p, 'Mehr-Menü schließen', () => p.keyboard.press('Escape'));
     await allClosed(p);
     t.ist('APD-136/Y-8 Mehr-Menü der Seitenleiste – zu, Quelle frei', { offen: await p.locator('.menu').count(), ...await isTinted(p, '#sideMore') }, { offen: 0, on: false, held: 0 }, 'R-3.3');
+    if (!gp) await changesPage(t, p, phone, ver);   // seit 5.26.0 (APD-149/S-103, APD-149/S-104)
     // Z-2: jede Bean öffnen
     for (const kennung of gp ? v.beans.filter(k => (gp.beans || ['highlight', 'longpress', 'liveregion']).includes(k)) : v.beans) {
       await t.schritt(p, `Bean ${kennung} öffnen`, async () => {
@@ -1516,6 +1681,12 @@ export async function katalog(pw, { out, teil = '' } = {}) {
       // seit 5.19.0 (APD-149/S-90 bis S-95): die Smiley-Leiste, iPad quer und iPhone hoch
       if (kennung === 'emojibar' && ['iPad quer', 'iPhone hoch'].includes(ansicht))
         await emojibarAusprobieren(t, p).catch(e => t.fehler('R-3.5', `APD-149/S-90 emojibar: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+      // seit 5.26.0 (APD-199, APD-200): automatisch speichern, Pflichtfelder, Auswahl – iPad quer und iPhone hoch
+      if (kennung === 'autosave' && ['iPad quer', 'iPhone hoch'].includes(ansicht)) await autosaveAusprobieren(t, p).catch(e => t.fehler('R-5.10', `APD-199/T-1 autosave: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+      if (kennung === 'sidebarlist' && ['iPad quer', 'iPhone hoch'].includes(ansicht)) await sidebarlistAusprobieren(t, p).catch(e => t.fehler('R-7.6', `APD-201/T-1 sidebarlist: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+      if (kennung === 'validation' && ['iPad quer', 'iPhone hoch'].includes(ansicht)) await validationAusprobieren(t, p).catch(e => t.fehler('R-5.3', `APD-200/T-1 validation: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+      // seit 5.23.0 (APD-139): die geführte Erfassung in jeder Lage
+      if (kennung === 'guidedform') await guidedformAusprobieren(t, p).catch(e => t.fehler('R-1.13', `APD-139/T-1 guidedform: Ablauf bricht ab – ${e.message.split('\n')[0]}`));
       // seit 5.19.0 (APD-149/S-98): die Hinweisleiste, iPad quer und iPhone hoch
       if (kennung === 'notice' && ['iPad quer', 'iPhone hoch'].includes(ansicht))
         await noticeAusprobieren(t, p, phone).catch(e => t.fehler('R-3.10', `APD-149/S-98 notice: Ablauf bricht ab – ${e.message.split('\n')[0]}`));

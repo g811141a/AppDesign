@@ -6,17 +6,19 @@
 'use strict';
 catalogBean({
   id: 'application', name: 'App', area: 'Dienste', icon: 'settings', since: '5.4.0', section: '11',
-  abstract: 'Was jede App beim Start gleich braucht: Sie prüft die geladene AppDesign-Fassung (Fenster ‚Neue Version wird geladen‘, auch wenn danach im Skript ein Fehler kommt), liefert die Versionszeile fürs Mehr-Menü und startet die App – Darstellung, Anfang der Seite, Service Worker.',
+  abstract: 'Was jede App beim Start gleich braucht: Sie prüft die geladene AppDesign-Fassung (Fenster ‚Neue Version wird geladen‘, auch wenn danach im Skript ein Fehler kommt), liefert die Versionszeile fürs Mehr-Menü und startet die App – Darstellung, Anfang der Seite, Service Worker. Liegt eine neue Version bereit, bietet sie unten ‚Neu laden‘ an.',
   create: 'AD.createApplication({ name, version, built, requires, serviceWorker })',
   properties: [['name', 'Pflicht', 'Name der App, z. B. Reiselogbuch.'], ['version', 'Pflicht', 'Version der App (APP_VERSION).'],
     ['built', "''", 'Erstellt am (APP_BUILT); leer = die Versionszeile ohne ‚erstellt am‘.'], ['requires', 'Pflicht', 'Benötigte AppDesign-Fassung (AD_NEEDED).'],
     ['serviceWorker', "'sw.js'", "Service Worker, den launch() anmeldet (nur unter https); '' = keiner, z. B. die Vorlage."]],
-  readOnly: [['loaded', 'Geladene Fassung – { script, style } von ui.js und design.css.'], ['outdated', 'Wahr, wenn eine andere Fassung geladen ist als requires.']],
-  methods: [['launch()', 'Start: Darstellung anwenden, history.scrollRestoration = manual, Service Worker anmelden (nur unter https, updateViaCache none).'],
+  readOnly: [['loaded', 'Geladene Fassung – { script, style } von ui.js und design.css.'], ['outdated', 'Wahr, wenn eine andere Fassung geladen ist als requires.'],
+    ['update', 'Version, die bereitliegt, sonst leer – die Karte ‚Neue Version‘ bietet sie an.']],
+  methods: [['reload()', 'Lädt die App neu; false, solange ein Fenster, Menü oder Eingabefeld offen ist.'], ['launch()', 'Start: Darstellung anwenden, history.scrollRestoration = manual, Service Worker anmelden (nur unter https, updateViaCache none).'],
     ['versionItem()', 'Eintrag fürs Mehr-Menü: { note: ‚<name> · Version … · erstellt am … · AppDesign …‘, longPress: true } – langes Drücken schaltet den Messmodus frei.']],
-  events: [['mismatch', 'Das Fenster ‚Neue Version wird geladen‘ erscheint – { requires, loaded }.']],
-  rules: [['R-10.3', 'Versionskopplung'], ['R-1.5', 'Service Worker'], ['R-1.13', 'AD-Beans']],
-  history: [['5.4.0', 'Neu als AD-Bean (APD-142 Schritt 1, Entscheidungen APD-142/J-3 und APD-142/J-4): Versionsprüfung, Versionszeile und Start aus dem Reiselogbuch und der Vorlage übernommen; ein Text zum Schließen für alle Apps.']],
+  events: [['mismatch', 'Das Fenster ‚Neue Version wird geladen‘ erscheint – { requires, loaded }.'], ['update', 'Eine neue Version liegt bereit – { version }.']],
+  rules: [['R-10.3', 'Versionskopplung'], ['R-10.10', 'Neue Version anbieten'], ['R-1.5', 'Service Worker'], ['R-1.13', 'AD-Beans']],
+  history: [['5.24.0', 'Karte ‚Neue Version‘ mit ‚Neu laden‘: update, reload() und das Ereignis update (APD-195).'],
+    ['5.4.0', 'Neu als AD-Bean (APD-142 Schritt 1, Entscheidungen APD-142/J-3 und APD-142/J-4): Versionsprüfung, Versionszeile und Start aus dem Reiselogbuch und der Vorlage übernommen; ein Text zum Schließen für alle Apps.']],
   howTo: 'Oben steht die Versionszeile dieser Seite. ‚Andere Fassung‘ legt eine zweite Bean an, die AppDesign 0.0.0 verlangt – das Fenster ‚Neue Version wird geladen‘ geht auf und meldet mismatch.',
   demo(el, log) {
     const a = AD.createApplication({ name: 'Bean-Katalog', version: AD.AD_VERSION, requires: AD.AD_VERSION, serviceWorker: '' });

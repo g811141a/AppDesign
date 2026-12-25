@@ -3,6 +3,266 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.26.0 – 24.12.2026
+
+AppDesign 5.26.0 · Designrichtlinie allgemein 5.26.0 · Zusammenarbeit allgemein 3.31.0 · Reiselogbuch 3.83.0 (Fassung 5.26.0)
+
+Veröffentlichung gemeinsam als Reiselogbuch 3.83.0 mit AppDesign 5.26.0 (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Gemeinsam als 3.83.0 veröffentlichen‘); ein voller Prüflauf für alle sechs Versionen.
+
+Ja zum Bau (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja und fange an mit der umsetzung aller teile wo du mich nicht dazu brauchst‘). Grundlage: `arbeit/APD-149 0063 Rest auf Beans.md`. Für den Nutzer ändert sich nichts. Usertest: P-158 im Reiselogbuch.
+
+**APD-199 – Automatisch speichern und verwerfen als Bean**
+
+- **`v5/ui.js`:** Die neue Bean `autosave` speichert ein Fenster alle 10 s, beim Verlassen der App und mit dem Häkchen, und stellt nach dem Verwerfen den Stand vom Öffnen her. Nur ansehen ändert nichts. Bisher stand das im
+  Reiselogbuch zweimal, dort steckten die Fehler 0069/F-3 und 0069/F-4.
+- **Prüfungen:** APD-199/T-1 bis APD-199/T-5 im Bean-Katalog.
+- AD-Bean: `autosave` (neu)
+
+**APD-200 – Pflichtfelder und Auswahl als Bean**
+
+- **`v5/ui.js`:** Die neue Bean `validation` prüft die Angaben eines Fensters, zeigt Meldungen erst nach einer Eingabe und springt beim Häkchen zur ersten fehlenden Angabe. `segmentedcontrol` kann jetzt eine Auswahl halten
+  (`control`); Werte, die es nicht kennt, bleiben erhalten.
+- **Vorlage:** nutzt `validation`.
+- **Prüfungen:** APD-200/T-1 bis APD-200/T-4 im Bean-Katalog; APD-200/T-5 jedes genannte Symbol gibt es (`schnittstelle`, Gegenprobe `schnittstelle:unknownIcon`).
+- AD-Bean: `validation` (neu), `segmentedcontrol`
+
+**APD-201 – Liste der Seitenleiste als Bean, gemeinsame Hilfen**
+
+- **`v5/ui.js`:** Die neue Bean `sidebarlist` zeichnet Kopf, Suche, Zeilen mit Abschnitten, leeren Zustand und Fuß und meldet Antippen und langes Drücken. Das stand im Reiselogbuch zweimal und in der Vorlage.
+- **Reine Funktionen:** `AD.calendar` (Kalendertage), `AD.graphemes` und `AD.emojis` (Zeichen und Smileys), `AD.fieldTileHtml` (Kachel mit Feldern, R-6.6).
+- **Prüfungen:** APD-201/T-1 bis APD-201/T-4 im Bean-Katalog. Der erzeugte Aufbau des Reiselogbuchs ist in 22 Ansichten gleich wie in 3.82.0.
+- **Prüfungen:** `backup-regeln` (APD-196/T-1) wartet nach jedem Schreiben, bis beide Fenster denselben Speicher lesen – WebKit reicht ihn unter Last bis zu 7 ms später weiter.
+- AD-Bean: `sidebarlist` (neu), `emojibar`, `textview`
+
+**APD-149 – Zentralkern-Architektur und Änderungslog im Bean-Katalog**
+
+- **`README - Zentralkern-Architektur.md`, `katalog/zentralkern-architektur.pdf`:** Die Zentralkern-Architektur (Nucleus-Modell) beschreibt Aufbau und Weiterentwicklung des Frameworks (Version 0.2.0, Entwurf zur Freigabe). Im
+  Bean-Katalog steht sie oben unter ‚Grundlagen‘. `werkzeug/architektur.mjs` baut das PDF.
+- **Bean-Katalog, Änderungen:** Darunter führt ‚Änderungen‘ zum Änderungslog aller Beans, die neueste Version zuerst; eine Bean antippen öffnet ihre Seite. Der Verlauf jeder Bean ist jetzt vollständig, bisher fehlten dort
+  40 von 63 Änderungen seit 5.17.0.
+- **`werkzeug/bean-aenderungen.mjs`:** erzeugt das Änderungslog aus dem CHANGELOG und dem Vergleich der Fassungen.
+- **Prüfungen:** `bean-katalog` APD-149/S-103 und APD-149/S-104, `doku-regeln` APD-149/S-105: rot, wenn eine geänderte Bean im CHANGELOG fehlt oder das Änderungslog veraltet ist (Gegenprobe `BEAN_CHANGES_GEGENPROBE=1`).
+- AD-Bean: keine, weil sich nur der Bean-Katalog und Werkzeuge ändern.
+
+**APD-128 – Selbsttest der Prüfstufe** (selbst gefunden, Sitzung AppDesign 0074)
+
+- **`werkzeug/veroeffentlichen-selbsttest.mjs`:** Der Fall APD-128/M-8 suchte in `index.html` des Reiselogbuchs eine Zeile, die mit 3.83.0 in die AD-Bean `validation` ging, und brach `los` vor dem Prüflauf ab. Er nimmt jetzt das
+  erste Ereignis der App, geprüft wird dasselbe. Die Apps sind nicht betroffen.
+- AD-Bean: keine, weil sich nur ein Selbsttest ändert.
+
+## 5.25.0 – 24.12.2026
+
+AppDesign 5.25.0 · Designrichtlinie allgemein 5.25.0 · Zusammenarbeit allgemein 3.31.0 · Reiselogbuch 3.82.0 (Fassung 5.25.0)
+
+Nicht einzeln veröffentlicht. Veröffentlichung gemeinsam als Reiselogbuch 3.83.0 mit AppDesign 5.26.0 (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Gemeinsam als 3.83.0 veröffentlichen‘).
+
+Ja zum Bau (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja‘ auf ‚Soll ich dunklen Modus, Versionshinweis und Zwei-Fenster-Schutz als 3.82.0 bauen, ohne zu veröffentlichen?‘). Texte und Punkte 1 bis 8 freigegeben
+(Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja‘). Muster und Proben aus den Sitzungen AppDesign 0069 bis 0073. Usertest: P-158 im Reiselogbuch.
+
+**APD-80 – Dunkler Modus mit mehr Kontrast** (Variante D mit hellerem Blau, Nutzer 24.12.2026, Sitzung AppDesign 0073, im Chat)
+
+- **`v5/design.css`:** Kacheln, Fenster und Menüs heben sich im dunklen Modus deutlicher ab: Flächen eine halbe Stufe heller (Kachel #242426), feine Kante heller, grauer und blauer Text besser lesbar. Die Seite bleibt
+  schwarz, hell und Ausgabe unverändert. Menü, Sprechblase und Erklärung haben mit `--menu-bg` eine gemeinsame Fläche.
+- **Prüfungen:** APD-80/T-1 (Kachel und Kante gegen die Seite), APD-80/T-2 (eine Fläche für Menüs) in `hig`. Blauer Text wird dunkel jetzt mitgeprüft (R-10.2), bisher war er ausgenommen.
+- AD-Bean: keine, weil sich nur Farbwerte ändern.
+
+**APD-195 – Hinweis, wenn eine neue Version bereitliegt** (`arbeit/0071 Ergebnis APD-195 Neue Version.md`)
+
+- **`v5/ui.js`, `v5/serviceworker.js`:** Liegt eine neue Version vollständig auf dem Gerät, steht unten eine Karte ‚Neue Version‘ mit ‚Neu laden‘ und x. Neu geladen wird nur auf Tipp und nie bei offenem Fenster, Menü oder
+  Eingabefeld. Wirkt erst ab der Version nach dieser.
+- **Prüfungen:** APD-195/T-1 bis APD-195/T-13 in `offline`, Gegenproben APD-195/U-1 bis APD-195/U-3.
+- AD-Bean: `application`, `notice`, `serviceworker`
+
+**APD-196 – Zwei offene Fenster überschreiben sich nicht**
+
+- **`v5/ui.js` (`storage`):** Hat ein anderes Fenster derselben App inzwischen gespeichert, wird sein Stand beim Speichern dazugeführt, je Feld gilt das Neuere (R-9.3). Zu sehen ist der gemeinsame Stand beim nächsten Start.
+- **Prüfungen:** APD-196/T-1 (`checkZweiFenster`), vorher rot.
+- AD-Bean: `storage`, `backup`
+
+**APD-197 – Abgleich: nach der Frist nach ‚Zuletzt gelöscht‘**
+
+- **`v5/ui.js` (`createSync`):** Hat das andere Gerät einen Eintrag vor mehr als 30 Tagen gelöscht, kommt er hier nach ‚Zuletzt gelöscht‘, statt sofort zu verschwinden. Endgültig Gelöschtes bleibt weg.
+- **Prüfungen:** APD-197/T-1 in `abgleich`.
+- AD-Bean: `recentlydeleted`
+
+**APD-198 – ‚Daten nicht lesbar‘**
+
+- **`v5/ui.js` (`storage`):** Konnte beim Start ein Teil der Daten nicht gelesen werden, sagt es ein Hinweisfenster.
+- **Prüfungen:** APD-198/T-1 in `backup`.
+- AD-Bean: `storage`
+
+**Aus der Fehlersuche** (`arbeit/0069 Ergebnis Fehlersuche.md`, `arbeit/0070 Ergebnis Tippdauer.md`, `arbeit/0073 Ergebnis APD-80 Kontrast dunkel.md`)
+
+- **Smiley vor einem Leerzeichen:** danach steht nur noch ein Leerzeichen (R-5.2, APD-149/S-84).
+- **Zahlenfeld:** Rücktaste und Entfernen am Tausenderpunkt löschen die Ziffer daneben.
+- **Suchtreffer in blauen Links** haben dieselbe lesbare Schrift wie andere Treffer, Gegenprobe `masse:treffer`.
+- **⌘.** gleich nach dem Wechsel in ein Feld schließt das Fenster.
+- **Prüfungen:** Chromium tippt mit einem Finger, der 130 ms aufliegt (`fingerTipp`, `tests/tippen.mjs`), neue Teile `tippen` in `bean-katalog`.
+- AD-Bean: `textview`, `decimal`, `searchfield`
+
+## 5.24.0 – 23.12.2026
+
+AppDesign 5.24.0 · Designrichtlinie allgemein 5.24.0 · Zusammenarbeit allgemein 3.31.0 · Reiselogbuch 3.81.0 (Fassung 5.24.0)
+
+Nicht einzeln veröffentlicht. Veröffentlichung gemeinsam als Reiselogbuch 3.83.0 mit AppDesign 5.26.0 (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Gemeinsam als 3.83.0 veröffentlichen‘).
+
+Ja zum Bau (Nutzer 23.12.2026, Sitzung AppDesign 0061, im Chat). Die Regeltexte dazu
+(`arbeit/RLB-141 0063 Wortlaut.md`) und APD-194 sind freigegeben und eingesetzt (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja‘ auf die Frage nach den elf Texten und dem Hinweis neben dem Titel).
+
+**RLB-141 – Ein Aufbau für alle Geräte und Formate** (Reiselogbuch 3.81.0)
+
+- **`v5/ui.js`:** Steht im Rollbereich eine haftende Hinweisleiste (`.ad-notice.bar`), zählt ihre Unterkante als oberer Rand. Der oberste Eintrag bleibt beim Drehen und bei anderer Textgröße unter ihr stehen, und die Suche springt
+  nicht mehr hinter sie. Vorher verdeckte die Leiste den obersten Tag eines gesperrten oder gelöschten Reiselogbuchs.
+- **Designrichtlinie:** R-6.6 ‚Einträge immer als Kacheln‘; dazu R-1.10, R-6.1, R-6.5, R-6.7, 3, 9, 15.13 und 15.24.
+- **Schnittstelle:** `AD.compactWidth` entfällt, keine App fragt mehr danach.
+- **Prüfungen:** RLB-141/T-5 und RLB-141/T-7 im Reiselogbuch (`ablauf-ein-aufbau`). R-6.6 (`hig`) meldet jetzt jede Tabelle im Inhalt, auf jedem Gerät und in jeder Breite, Gegenprobe `masse:tabelle`. Sie ersetzt die
+  Prüfung auf den haftenden Tabellenkopf (R-6.7), den es im Inhalt nicht mehr gibt.
+- AD-Bean: `scrollview`, `searchfield`
+
+**APD-194 – Fensterkopf am iPhone quer bleibt gleich hoch** (selbst gefunden)
+
+- **`v5/design.css`:** Erschien beim Eintragen ‚Automatisch gespeichert um …‘ unter dem Titel, wurde der Kopf 12 px höher, und der Inhalt sprang unter dem Finger weg. Am iPhone quer steht der Hinweis jetzt neben dem
+  Titel, der Kopf bleibt 32 px hoch (R-2.4).
+- **Prüfungen:** APD-194/T-1 nach jedem Schritt (`hig`), Gegenprobe `masse:fensterkopf`; APD-194/T-2 im Reiselogbuch (`ablauf-preis-km`).
+- AD-Bean: keine, weil nur Werte im gemeinsamen CSS des Fensterkopfs.
+
+**Zeile Reisemittel: Verlauf und Pfeil am Rand auch beim Suchen**
+
+- **`v5/ui.js`:** Beim Suchen verlor die seitlich wischbare Zeile am iPhone ihren Verlauf und den kleinen Pfeil am Rand, weil der Neuaufbau die Zeile behält und ihre Klassen zurücksetzt. Selbst gefunden und behoben.
+- **Prüfungen:** Grundregel R-5.4 (`hig`) in RLB-141/T-7 (`ablauf-ein-aufbau`), vorher rot. R-6.3 zählt die Einträge einer Wischzeile nicht als hinausragend, wenn Icon und Name je ein Block sind.
+- AD-Bean: `segmentedcontrol`
+
+## 5.23.0 – 23.12.2026
+
+AppDesign 5.23.0 · Designrichtlinie allgemein 5.23.0 · Zusammenarbeit allgemein 3.31.0 · Reiselogbuch 3.80.0 (Fassung 5.23.0)
+
+Nicht einzeln veröffentlicht. Veröffentlichung gemeinsam als Reiselogbuch 3.83.0 mit AppDesign 5.26.0 (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Gemeinsam als 3.83.0 veröffentlichen‘).
+
+Ja zum Bau (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja, alle fünf Punkte frei‘). Der Wortlaut dazu
+(`arbeit/APD-139 0063 Wortlaut.md`) und zu APD-189 (`arbeit/APD-189 0063 Wortlaut.md`) ist freigegeben und eingesetzt (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja, alle zwölf Regeltexte so einsetzen‘).
+
+**APD-139 – Geführte Erfassung** (Muster `arbeit/APD-139 0063 Muster geführte Erfassung.html`, Testfall-Liste und Apple-Abgleich `arbeit/APD-139 0061 Entscheidungsvorlage.md`)
+
+- **`v5/ui.js`, `v5/design.css`:** Die neue Bean `guidedform` führt Seite für Seite durch ein vorhandenes Formular im Fenster. Sie zeigt die vorhandenen Felder und kopiert nichts, deshalb gelten ⓧ, Rückgängig,
+  Vorschläge, Smiley-Leisten, Fehlermeldungen und das automatische Speichern unverändert. Die Maske bleibt, wie sie ist.
+- **Ablauf:** Icon ‚Geführt erfassen‘ in der Kopfzeile, je Seite Überschrift, Hilfesatz und Felder, unten ‚Weiter‘ bzw. ‚Überspringen‘. ‚Schritt 1 von 6‘ öffnet die Übersicht, ‚Fertig‘ führt zurück zur Maske. Ab der
+  zweiten Seite steht links ‚Zurück‘ statt x (Apple, HIG ‚Sheets‘).
+- **Abweichungen vom Muster:** ‚Schritt 1 von 6‘ ist eine schwebende Kapsel statt bloßem Text (R-3.2). Das Häkchen bleibt weiß, solange ‚Weiter‘ blau ist (R-3.3, höchstens eine blaue Hauptaktion je Fenster).
+- **Wenig Höhe** (iPhone quer mit Tastatur): Fortschritt und ‚Weiter‘ stehen in einer Zeile.
+- **`presentation`:** Die Frage ‚Änderungen verwerfen‘ zeigt auf die sichtbare Schaltfläche links, also auch auf ‚Zurück‘.
+- **Prüfungen:** APD-139/T-1 bis APD-139/T-6 und APD-139/T-9 im Bean-Katalog in allen vier Lagen, Gegenprobe `katalog:weiterMitFehler`; APD-139/T-7 bis APD-139/T-9 im Reiselogbuch (`ablauf-gefuehrt`).
+- AD-Bean: `guidedform` (neu), `presentation`
+
+## 5.22.0 – 23.12.2026
+
+AppDesign 5.22.0 · Designrichtlinie allgemein 5.22.0 · Zusammenarbeit allgemein 3.31.0 · Reiselogbuch 3.79.0 (Fassung 5.22.0)
+
+Nicht einzeln veröffentlicht. Veröffentlichung gemeinsam als Reiselogbuch 3.83.0 mit AppDesign 5.26.0 (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Gemeinsam als 3.83.0 veröffentlichen‘).
+
+Ja zum Bau (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja, alle fünf Punkte frei‘). Der Wortlaut zu 15.2 und R-2.3
+(`arbeit/APD-189 0063 Wortlaut.md`) ist freigegeben und mit 5.23.0 eingesetzt.
+
+**APD-189 – Suche ganz in der AD-Bean `searchfield`** (Entwurf `arbeit/APD-189 0063 Entwurf searchfield.md`)
+
+- **`v5/ui.js`:** Die App nennt nur noch, was ein Eintrag ist (`entries`) und welche Felder durchsucht werden (`fields`). Die Bean sucht, filtert und zählt (`matches`, `visibleEntries`, `resultCountOf`), hält
+  beide Suchfelder gleich (`linkedSearchfield`) und stellt ‚Suchen‘ im Menü (`command()`) und ⌘F (`available`). Am Verhalten ändert sich nichts.
+- **Trefferzahl:** Gezählt werden wie bisher die gelben Stellen, wie die App sie zeichnet (`html` am Feld). Im gespeicherten Text gezählt weicht die Zahl ab; das weist eine Gegenprobe nach.
+- **Entfallen:** `AD.searchMenuItems` und `AD.searchRegister`; `AD.findsAll` und `AD.findsAny` sind nur noch für Prüfungen.
+- **Vorlage und Katalog** nutzen die neuen Eigenschaften.
+- **Prüfungen:** APD-189/T-1 bis APD-189/T-5 im Reiselogbuch (`ablauf-suche-zahl`), APD-189/T-6 alte Namen (`schnittstelle`).
+- AD-Bean: `searchfield` (Schnittstelle erweitert)
+
+## 5.21.0 – 23.12.2026
+
+AppDesign 5.21.0 · Designrichtlinie allgemein 5.21.0 · Zusammenarbeit allgemein 3.31.0 · Reiselogbuch 3.78.0 (Fassung 5.21.0)
+
+Nicht einzeln veröffentlicht. Veröffentlichung gemeinsam als Reiselogbuch 3.83.0 mit AppDesign 5.26.0 (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Gemeinsam als 3.83.0 veröffentlichen‘).
+
+Ja zum Bau (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚heute Nacht alle fünf bauen, nichts veröffentlichen‘). Der Wortlaut zu
+APD-184, APD-185 und APD-187 und der Bau von APD-186 und RLB-134 sind freigegeben (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja, alle fünf Punkte frei‘). Der Wortlaut zu APD-186 und RLB-134
+(`arbeit/0063 Wortlaut Schatten und Liste.md`) ist freigegeben und eingesetzt (Nutzer 23.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja, alle zwölf Regeltexte so einsetzen‘). Usertest: P-158 im Reiselogbuch.
+
+**APD-184 – Ausgewähltes liegt flach**
+
+- **`v5/design.css`:** Eine ausgewählte Schaltfläche hat keinen Schatten und kein Leuchten mehr, solange sie ausgewählt oder ihr Menü bzw. Fenster offen ist. Das gilt auch für Options-Kapseln, den
+  gewählten Eintrag der Seitenleiste und gewählte Zeilen in Listen. Farbe und Haarlinie bleiben. Die blaue Hauptaktion schwebt weiter.
+  Das gilt auch für ‚Backup erstellen‘ in der Hinweis-Kachel und in der Erinnerung, solange das Teilen-Menü offen ist.
+- **Prüfungen:** APD-184/T-1 nach jedem Schritt der Grundregeln (`hig`): Ausgewähltes ohne Schatten, alles andere mit. Gegenprobe `masse:flach`.
+- AD-Bean: keine, weil nur Werte im gemeinsamen CSS.
+
+**APD-185 – Gefüllte Schaltflächen behalten beim Berühren ihre Farbe** (Fehler vom Nutzer gemeldet)
+
+- **`v5/design.css`:** Die rote Kapsel ‚Löschen‘ beim Wischen und die blaue Schaltfläche im Backup-Hinweis am iPhone wurden unter dem Finger weiß, dunkel grau. Jetzt bleiben sie rot bzw. blau.
+- **Prüfungen:** APD-185/T-1 über alle gefüllten Schaltflächen (`hig`). Gegenprobe `masse:farbe`.
+- AD-Bean: `swipeactions` (nur CSS)
+
+**APD-186 – Ein Schatten für alles** (Nutzer 22.12.2026, Muster `arbeit/APD-186 0063 Muster Schatten.md`)
+
+- **`v5/design.css`:** Das Licht kommt gerade von oben: oben kein Schatten, nur eine feine Linie, unten eine klare Kante. Alle Schatten haben dieselbe Form in drei Höhen: Schaltflächen, Kacheln und Felder,
+  darüber Menüs, Sprechblasen und gedrückte Schaltflächen, ganz oben Fenster. Blaue und rote Schaltflächen werfen denselben Schatten in ihrer Farbe.
+- **Ein Ort für alle Werte:** `--shadow-1` bis `--shadow-3`, `--shadow-accent`, `--shadow-danger` und `--shadow-line` ersetzen `--float`, `--table-shadow`, `--glow-accent`, `--glow-danger` und sechs feste Werte.
+- **AD-Bean `swipeactions`:** Schatten und gedrückte Kapsel werden nicht mehr abgeschnitten.
+- **`v5/ui.js`, dabei gefunden:** Am iPhone quer rollte ein Feld bei offener Tastatur in zwei Schüben (26 px hinunter, 11 px zurück), weil es mit dem flachen Schatten jetzt knapp ganz in den Bereich
+  passt. Jetzt rollt es in einem Schub an seinen Platz, 16 px über dem Ende. Prüfung `ablauf-feld-rollen` APD-161/T-1.
+- **Prüfungen:** APD-186/T-1 keine eigenen Schattenwerte in App, Vorlage und Katalog (`schnittstelle`, Gegenprobe `schnittstelle:ownShadow`); APD-186/T-2 kein Schatten nach oben (`hig`, Gegenprobe
+  `masse:schattenoben`); APD-186/T-3 Wischaktionen schneiden nichts ab.
+- AD-Bean: `swipeactions` (nur CSS), sonst Werte im gemeinsamen CSS
+
+**RLB-134 – Liste nur so breit wie die breiteste Zeile**
+
+- **`v5/design.css`:** Eine Liste ohne einzelne Kacheln (`.ilist`) ist nur so breit wie ihre breiteste Zeile, höchstens so breit wie der Inhalt. Ihre Linien sind links und rechts 16 px eingerückt wie in der
+  Tageskachel. Im Reiselogbuch ist das die Quartierliste, sonst Vorlage und Katalog.
+- **Prüfungen:** RLB-134/T-1 bis RLB-134/T-5 im Reiselogbuch (`ablauf-preis-km`).
+- AD-Bean: keine, weil nur Werte im gemeinsamen CSS.
+
+**APD-187 – Das Menü beginnt am Ende der festen Leiste** (dabei ein Fehler gefunden und behoben)
+
+- **`v5/ui.js`:** Steht die Schaltfläche in der Kopfzeile, im Kopf der Seitenleiste oder im Kopf eines Fensters, beginnt ihr Menü genau am Ende dieser Leiste. Bisher blitzte dazwischen ein Streifen der Seite
+  durch. Ohne feste Leiste bleibt es bei 8 px unter der Schaltfläche.
+- **Selbst gefunden und behoben:** Die Lage wurde an der Schaltfläche gemessen, während sie unter dem Finger gewachsen war. Das Menü rutschte dadurch, je nachdem wie lange der Finger lag. Jetzt zählt die Ruhegröße.
+  Durchgerutscht, weil die Prüfungen ohne Dauer getippt haben.
+- **Prüfungen:** `checkMenuPosition` APD-187/T-1 bis APD-187/T-3, getippt mit 0, 120 und 400 ms. Gegenproben `pruefseite:leisteEgal` und `pruefseite:gewachsen`.
+- AD-Bean: `presentation` (Lage des Menüs)
+
+**APD-188 – Prüfungen und Bilder wie am Gerät**
+
+- **`v5/ui.js`:** Der Messmodus schreibt beim Öffnen eines Menüs die Lage von Menü, Schaltfläche und Leiste mit.
+- **Prüfgrößen wie gemessen:** iPad 1194 × 802 und 834 × 1162, iPhone 402 × 812 und 874 × 402 (`ANSICHTEN` in `tests/pruefe.mjs`), bisher 1180 × 820 und 393 × 852.
+- **Sollwerte vom Gerät:** Das Ende der Leisten auf zwei Bildschirmfotos ist Sollwert im Reiselogbuch (`ablauf-markierung-menues`).
+- **`werkzeug/geraetebild.mjs`** (neu): Bilder für den Nutzer in Gerätegröße, mit Statusleiste, in WebKit, erst nach dem Ende der Bewegung.
+- **Prüfung berichtigt (`tests/hig.mjs`, R-8.1):** Nach dem Drehen zählt als oberster Eintrag der erste, der unter dem haftenden Tabellenkopf hervorschaut. Bisher galt auch ein ganz vom Kopf
+  verdeckter Tag als oberster; mit 1194 × 802 und Text 14 wurde die Prüfung deshalb rot, obwohl der sichtbare Tag richtig stehen blieb.
+- **Prüfungen:** APD-188/T-1 und APD-188/T-2.
+- AD-Bean: keine, weil nur Messmodus, Prüfungen und Werkzeug.
+
+**APD-193 – aus 5.20.0 übernommen** (Drehen: der oberste Eintrag bleibt oben, siehe dort)
+
+**APD-191 – Selbsttest des Imports vor jeder App-Version**
+
+- **`werkzeug/veroeffentlichen.mjs`:** `los` startet vor dem Prüflauf den Selbsttest von ReiseLogBuch-Import gegen die vorbereitete Version. Ist er rot oder fehlt das Repo, wird nichts veröffentlicht. Welche
+  Selbsttests zu einer App gehören, steht in `werkzeug/apps.json`.
+- **Prüfungen:** `veroeffentlichen-selbsttest` APD-191/T-1 bis APD-191/T-4 (mit Gegenprobe).
+- AD-Bean: keine, weil nur ein Werkzeug.
+
+**APD-183 – Offline-Prüfung in WebKit wackelt nicht mehr**
+
+- **`tests/offline.mjs`:** Verliert der Browser der Prüfumgebung den Speicher, gelten die drei Versuche jetzt auch für den Schritt ‚Update‘, und jeder neue Versuch läuft in einem frischen Browser. Dreimal
+  verloren bleibt rot, ebenso eine weiße Seite bei gefülltem Speicher.
+- **Nachgewiesen** in WebKit unter Last mit `PRUEF_OFFLINE_VERLUST`: einmal verloren grün, dreimal verloren rot.
+- AD-Bean: keine, weil nur eine Prüfung.
+
+**APD-136 – alte Namen ‚blatt…‘ im Code**
+
+- **`v5/ui.js`, `v5/design.css`:** Die inneren Namen des Fensters am iPhone heißen englisch (`sheet…`, Klassen `.sheet-open`, `.sheet-scrim`, `.sheet-ghost`, `.sheet-gliding`, `.sheet-dragging`). Reine
+  Umbenennung, Aussehen und Bedienung bleiben gleich; die Prüfungen sind mitgezogen.
+- **`tests/schnittstelle.mjs` (APD-136/Y-47):** Die alten Klassen stehen in der Prüfung auf alte CSS-Klassen.
+- AD-Bean: keine, weil nur Namen geändert sind.
+
+**Gegenproben mit altem Verhalten greifen wieder** (Reiselogbuch RLB-135)
+
+- **`tests/ablauf.mjs`:** `restoreOldPlaces` setzt in der geladenen `ui.js` jeder Fassung nur die genannten Stellen zurück. Fehlt eine Stelle, endet die Prüfung mit ‚Gegenprobe ungültig‘ statt still grün.
+- AD-Bean: keine, weil nur Prüfungen.
+
 ## 5.20.0 – 24.12.2026
 
 AppDesign 5.20.0 · Designrichtlinie allgemein 5.20.0 · Zusammenarbeit allgemein 3.31.0 · Reiselogbuch 3.77.0 (Fassung 5.20.0)

@@ -38,6 +38,9 @@
 //        dieser Version beim ersten Versuch grün war und deren Prüfsumme gleich ist (tests/out/gruen.json); los nennt im Ergebnis je App ‚N übernommen‘
 //        (aus tests/out/uebernommen.json). Für den Probe-Prüflauf liegt gruen.json der Kopie im App-Repo als tests/out/gruen-probe.json (von Git ignoriert)
 //        und kommt beim nächsten Probe-Prüflauf zurück in die Kopie – die Kopie wird nach jedem Lauf gelöscht.
+//        Seit 5.21.0 (APD-191): vor dem Prüflauf jeder vorbereiteten App laufen die Selbsttests der Repos, die mit ihr arbeiten (werkzeug/apps.json, selbsttests –
+//        Reiselogbuch: ReiseLogBuch-Import, werkzeug/pruefen.mjs --selbsttest, rund 1 min in Chromium und WebKit), gegen die vorbereitete Version. Rot, oder das
+//        Repo bzw. sein werkzeug/node_modules fehlt: Abbruch, nichts veröffentlicht – das Prüfwerkzeug des Imports war seit AppDesign 5.0.0 unbemerkt kaputt.
 //   node werkzeug/veroeffentlichen.mjs probe [--app reiselogbuch] [--loeschen]
 //        (seit 5.2.0, APD-162, Handwerkzeug) legt nur die Kopie des Probe-Prüflaufs an (wie los, ohne Prüfung) bzw. löscht sie mit --loeschen.
 //   node werkzeug/veroeffentlichen.mjs stufe [--app reiselogbuch]
@@ -48,7 +51,7 @@
 // Für den Selbsttest: --ad-dir <Ordner>, VEROEFF_PAGES=success|failure|haengt (Pages-Lauf nachgebildet), VEROEFF_PAGES_MAX_S,
 // VEROEFF_WARTE_MS (Grundzeit der Wiederholungen, Standard 1000 → 2, 4, 8, 16 s); seit 4.47.0 (APD-102) VEROEFF_FETCH_FEHLT=n (die ersten
 // n git fetch scheitern, APD-102/M-7) und VEROEFF_OHNE_VORHER=1 (Gegenprobe APD-102/M-8: kein Zusammenführen vor dem Prüflauf); seit 4.58.0
-// VEROEFF_GEGENPROBE=stufe (Gegenprobe APD-128/M-17: Code wird nicht verglichen); seit 5.17.0 VEROEFF_GEGENPROBE=werkzeug (APD-147/T-38: ui.js wird nicht verglichen); seit 5.3.0 VEROEFF_GEGENPROBE=fassung (Gegenprobe APD-164/V-6:
+// VEROEFF_GEGENPROBE=stufe (Gegenprobe APD-128/M-17: Code wird nicht verglichen); seit 5.21.0 VEROEFF_GEGENPROBE=selbsttests (Gegenprobe APD-191/T-4); seit 5.17.0 VEROEFF_GEGENPROBE=werkzeug (APD-147/T-38: ui.js wird nicht verglichen); seit 5.3.0 VEROEFF_GEGENPROBE=fassung (Gegenprobe APD-164/V-6:
 // --fassung wird nicht übernommen) und VEROEFF_GEGENPROBE=wackler (Gegenprobe APD-163/W-4: Wackler-Ausgaben der Kopie werden nicht gesichert).
 import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, copyFileSync, lstatSync, unlinkSync, symlinkSync, readdirSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -523,6 +526,21 @@ function runAllTests(dir, nur) {
   return { ok: r.status === 0, wobbly: list, reused: Array.isArray(reused) ? reused.length : 0 };
 }
 
+// APD-191 (seit 5.21.0): Selbsttests der Repos, die mit einer App arbeiten – sie liegen neben AppDesign und prüfen gegen die vorbereitete Version
+const companionDir = s => new URL(`../${s.repo}/`, AD);
+function checkCompanions(a) {
+  for (const s of a.selbsttests || []) {
+    if (!existsSync(new URL(s.aufruf[0], companionDir(s)))) abbruch(`${s.repo} liegt nicht neben AppDesign (${s.aufruf[0]} fehlt) – sein Selbsttest gehört zu jeder Version von ${a.titel} (APD-191); klonen, dann noch einmal. Nichts geprüft, nichts veröffentlicht`);
+    if (!existsSync(new URL('node_modules/', new URL(s.aufruf[0], companionDir(s))))) abbruch(`${s.repo}: ${dirname(s.aufruf[0])}/node_modules fehlt – ${s.vorher} (APD-191). Nichts geprüft, nichts veröffentlicht`);
+  }
+}
+function runCompanions(a) {
+  for (const s of a.selbsttests || []) {
+    console.log(`\n— Selbsttest ${s.repo} gegen ${a.titel} ${appVersion(a)} (node ${s.aufruf.join(' ')}) —`);
+    const r = spawnSync(process.execPath, s.aufruf, { cwd: pfad(companionDir(s)), stdio: 'inherit' });
+    if (r.status !== 0) abbruch(`Selbsttest ${s.repo} rot gegen ${a.titel} ${appVersion(a)} – nichts veröffentlicht (APD-191). Gehört eine Änderung des Formats dazu, dort den passenden Zweig auschecken`);
+  }
+}
 async function los() {
   const nurApp = argv.includes('--nur-app'), namen = opts('--app');
   const X = adVersion(), apps = (namen.length ? namen.map(n => APPS.find(a => a.name === n) || abbruch(`App ‚${n}‘ steht nicht in werkzeug/apps.json`)) :
@@ -543,6 +561,7 @@ async function los() {
   const runVersions = [...(nurApp ? [] : [X]), ...apps.map(a => appVersion(a))];
   const runKey = [...(nurApp ? [] : [`AppDesign ${X}`]), ...apps.map(a => `${a.titel} ${appVersion(a)}`)].join(' · ');
   checkRestart(runKey, runVersions);
+  if (process.env.VEROEFF_GEGENPROBE !== 'selbsttests') apps.forEach(checkCompanions);
   // APD-128 (seit 4.58.0): --stufe text – vor allem anderen prüfen, ob die Stufe passt (Zweig unverändert, nichts geprüft, nichts gepusht)
   if (nurText) {
     for (const a of apps) {
@@ -599,6 +618,7 @@ async function los() {
   }
   // APD-5/E-4: alle Tests jeder App – einer rot: nichts veröffentlichen
   // APD-147 A, M-2 (seit 5.8.0): die Wackler auch maschinenlesbar – werkzeug/out/wackler.json nach dem Prüflauf, auch wenn er rot ist (dann die bis dahin erkannten)
+  if (process.env.VEROEFF_GEGENPROBE !== 'selbsttests') apps.forEach(runCompanions);   // APD-191
   const wackler = [], wobblyList = [], reusedLines = [];
   const merke = (a, list, probe) => { for (const w of list) { wackler.push(`${a.titel}${probe ? ' (Probe)' : ''}: ${w}`); wobblyList.push({ app: a.name, titel: a.titel, probe, pruefung: w }); } };
   for (const a of apps) {

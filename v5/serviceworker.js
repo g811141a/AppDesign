@@ -1,4 +1,4 @@
-// AppDesign 5.20.0 · serviceworker.js – der gemeinsame Teil des Service Workers der iPad-Web-Apps von g811141a (AD-Bean serviceworker, R-1.5, R-10.3, R-1.13)
+// AppDesign 5.26.0 · serviceworker.js – der gemeinsame Teil des Service Workers der iPad-Web-Apps von g811141a (AD-Bean serviceworker, R-1.5, R-10.3, R-1.13)
 // Einbinden in der sw.js der App (Designrichtlinie 11, 15; Vorbild Reiselogbuch) – die App nennt nur Cache-Name, Pfad ihrer Fassung und ihre eigenen Dateien:
 //   const CACHE = '<app>-X.Y.Z';
 //   const AD_FASSUNG = '../AppDesign/fassung/X.Y.Z/';
@@ -11,7 +11,7 @@
 'use strict';
 const AD = (() => {
 // Version dieser Datei (R-10.3): gleich der Fassung, in der sie liegt – setzt das Skript (veroeffentlichen.mjs vorbereiten).
-const AD_VERSION = '5.20.0';
+const AD_VERSION = '5.26.0';
 
 /* ---------- AD-Bean serviceworker: Service Worker (seit 5.5.0, APD-142, R-1.5, R-10.3, R-1.13) ---------- */
 
@@ -22,7 +22,7 @@ const AD_VERSION = '5.20.0';
 //          dann der Speicher; ohne Netz unter anderer Adresse (index.html?…) die gespeicherte App; jede Datei unter AppDesign/fassung/ zuerst aus
 //          dem Speicher (eine Fassung ist unveränderlich)
 //   Nachrichten mit der Seite (15.20), wörtlich wie bisher – beim Update übernimmt der neue Service Worker die offene Seite, die noch mit der ui.js
-//          der alten Fassung läuft: { netz: '?' } bzw. { netz: 'pruefe', id } → { netz: 'an' | 'aus', id }; von sich aus { netz } bei einer Änderung
+//          der alten Fassung läuft (seit APD-195 dazu { version: '?' } → { version }, unten): { netz: '?' } bzw. { netz: 'pruefe', id } → { netz: 'an' | 'aus', id }; von sich aus { netz } bei einer Änderung
 // Neu gegenüber 3.62.0: ui.js und design.css der eigenen Fassung nimmt die Bean selbst in den Speicher (stored); in den Speicher legt sie nur, solange
 // es ihn noch gibt (caches.has) – sonst legte der alte Service Worker nach dem Update mit einer späten Antwort seinen gelöschten Speicher neu an
 // (Befund aus 0024, APD-142/S-5).
@@ -62,7 +62,18 @@ function createServiceWorker({ cache, fassung, files } = {}) {
     const ok = await Promise.race([answer, new Promise(r => setTimeout(() => r(false), timeout))]);
     await report(ok ? 'an' : 'aus');
   };
+  // APD-195 (Entwurf): { version: '?' } → { version } – die Version aus dem Cache-Namen, erst wenn die App wirklich in dieser Version kommt. GitHub Pages kann
+  // die neue sw.js schon und index.html noch alt liefern: dann holt die Bean sie bei jeder Frage noch einmal und schweigt, bis beide zusammenpassen.
+  const version = cache.match(/\d+\.\d+\.\d+$/)?.[0] || '';
+  const names = async res => Boolean(res?.ok) && new RegExp(`(^|[^\\d.])${version.replaceAll('.', '\\.')}($|[^\\d.])`).test(await res.clone().text());
+  const ready = async () => {
+    if (!version) return false;
+    if (await names(await caches.match('./'))) return true;
+    const page = new Request('./');
+    return names(await fetch(page, { cache: 'no-cache' }).then(res => keep(page, res)));
+  };
   self.addEventListener('message', e => {
+    if (e.data?.version === '?') e.waitUntil(ready().then(yes => { if (yes) e.source?.postMessage({ version }); }, () => {}));
     if (!e.data || !('netz' in e.data)) return;
     // die Antwort trägt die Nummer der Frage (die Seite verwirft verspätete Antworten)
     if (e.data.netz === '?') e.source?.postMessage({ netz, id: e.data.id });

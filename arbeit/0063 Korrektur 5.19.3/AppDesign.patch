@@ -1,0 +1,553 @@
+diff --git a/BACKLOG.md b/BACKLOG.md
+index 07e482a..a3153b1 100644
+--- a/BACKLOG.md
++++ b/BACKLOG.md
+@@ -1,6 +1,6 @@
+ # AppDesign – Backlog (allgemeine Themen)
+ 
+-**Stand 23.12.2026** · Aktuelle Version: AppDesign 5.19.2
++**Stand 24.12.2026** · Aktuelle Version: AppDesign 5.19.3
+ 
+ Allgemeine Themen, die alle Apps betreffen. App-Themen stehen im Backlog der jeweiligen App.
+ Aufbau und Regeln wie in `README - Zusammenarbeit allgemein.md`, 0 Nr. 24 und 2.4.
+@@ -64,6 +64,8 @@ Aufbau und Regeln wie in `README - Zusammenarbeit allgemein.md`, 0 Nr. 24 und 2.
+ | APD-176 | **Wackler `ablauf-navigation` in WebKit:** Die Prüfung wartet auf die sichtbare Startliste und nennt sonst den vorigen Schritt; Ursache weiter unbekannt – tritt er wieder auf, neuer Punkt mit Ausgabe; APD-176/T-1, T-2 | 5.16.0 | 22.12.2026 |
+ | APD-174 | **‚In dieser Umgebung nicht messbar‘:** `werkzeug/messung.mjs` und `werkzeug/lagebild.mjs` melden es, wenn die Umgebung keine Sitzungsdatei schreibt; ohne Datei zur Kennung ℹ ‚neueste genommen‘ (nur `messung.mjs`); Zusammenarbeit 3.29.0, 2.2; Prüfungen APD-174/T-1 bis T-4 mit Gegenprobe | 5.16.0 | 21.12.2026 |
+ | APD-171 | **`lagebild.mjs` holt `main` vorher selbst** (höchstens 30 s je Repo, sonst ‚⚠ main nicht geholt‘, nicht mit `--ohne-netz`); Prüfungen APD-171/T-1 bis T-3 mit Gegenprobe | 5.16.0 | 21.12.2026 |
++| APD-142 (Datensicherheit) | **Beim Abgleichen und Speichern geht nichts mehr still verloren** (Fehlersuche 0069 und 0072, 24.12.2026): `createSync`, AD-Beans `storage` und `backup`; Usertest P-156 im Reiselogbuch | 5.19.3 | 24.12.2026 |
++| APD-167 (Häkchen) | **Häkchen wirkt beim ersten Tipp, auch mit angeschlossener Tastatur** (Fehlersuche 0069, 24.12.2026): das Fenster steht still, bis der Tipp fertig ist (R-4.4) | 5.19.3 | 24.12.2026 |
+ | APD-124 (P-154/5) | **ⓧ und Pfeil wirken auch, wenn Safari das Loslassen nicht meldet (Usertest P-154/5, Nutzer 23.12.2026):** `touchUpInside` in `ui.js` für die AD-Beans `field` und `searchfield`, spätestens 0,3 s nach dem Aufsetzen; Auslöser des Zustands unbekannt; Prüfungen APD-124/B-18 bis APD-124/B-24; Usertest P-155 im Reiselogbuch | 5.19.2 | 23.12.2026 |
+ | APD-124 (P-148) | **ⓧ und Pfeil bleiben beim Berühren an ihrer Stelle (Usertest P-148, Nutzer 23.12.2026):** die Regel für das Hervorheben nahm ihnen die Lage, in jedem Textfeld; Prüfungen APD-124/B-15 bis APD-124/B-17 mit echter Tippdauer; Usertest P-154/2 bis P-154/5 im Reiselogbuch | 5.19.1 | 23.12.2026 |
+ | APD-149 (P-148/1) | **Zahlenfeld: ein eingefügter Betrag ersetzt den alten ganz (Usertest P-148/1, Nutzer 23.12.2026):** ‚12.50‘ über ‚12.000,00‘ ergab 1.250,00, jetzt merkt sich die AD-Bean `decimal` die Auswahl vor der Eingabe; passt der Betrag nicht zum vorhandenen, ersetzt er ihn; das ⓧ schreibt nicht mehr in die Zwischenablage (APD-124, R-5.6); Prüfungen APD-149/S-102, APD-124/T-20 bis APD-124/T-22; Usertest P-154/1 im Reiselogbuch | 5.19.1 | 23.12.2026 |
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 9bf8147..5fe1a7a 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -3,6 +3,35 @@
+ Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
+ allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
+ 
++## 5.19.3 – 24.12.2026
++
++AppDesign 5.19.3 · Designrichtlinie allgemein 5.19.3 · Zusammenarbeit allgemein 3.30.0 · Reiselogbuch 3.76.3 (Fassung 5.19.3)
++
++Korrektur gegen Datenverlust, gefunden in der Fehlersuche der Sitzungen AppDesign 0069 und 0072. Lokale Probe der Sitzung AppDesign 0063, **noch nicht freigegeben**. Usertest: P-156 im Reiselogbuch.
++
++**APD-142 – Beim Abgleichen und Speichern geht nichts mehr still verloren**
++
++- **`v5/ui.js` (`createSync`):** ‚Zuletzt gelöscht‘ behält beim Abgleich den ganzen Inhalt, auch was das andere Gerät vor dem Löschen eingetragen hat. Bleibt ein Eintrag trotz einer Löschung, enthält er die Änderungen beider
++  Geräte. Eine Sperre gilt mit dem Stand beider Geräte.
++- **`v5/ui.js` (`createSync`):** Geleertes bleibt leer, auch wenn später ein älteres Backup abgeglichen wird. Vorher kam ein gelöschter Tag oder eine aufgehobene Sperre zurück.
++- **`v5/ui.js` (`storage`):** Ist der Speicher beim Start nicht lesbar, bleiben die lesbaren Einträge sichtbar, und der alte Text wird vor dem ersten Speichern beiseitegelegt. Vorher überschrieb das nächste Speichern alles.
++- **`v5/ui.js` (`backup`):** Eine Datei mit einem unbrauchbaren Eintrag wird mit Meldung abgelehnt.
++- **Prüfungen:** `abgleich.mjs`, `backup.mjs` (`checkSpeicherUnlesbar`), im Reiselogbuch `ablauf-fehlersuche` und `ablauf-abgleich-gewuerfelt`, gegen 5.19.2 rot.
++- AD-Bean: `storage`, `backup`
++
++**APD-124 – ⓧ bei großer Schrift, Klick nach dem Leeren**
++
++- **`v5/ui.js` (`touchUpInside`):** Ab der Textgröße AX1 wirkte das ⓧ der Suche mit dem Finger nicht (seit 5.19.2). Leert das ⓧ ein langes Textfeld und rückt der Inhalt nach, löst dieselbe Berührung nichts anderes mehr aus,
++  z. B. das ↺ der Smiley-Leiste.
++- **Prüfungen:** im Reiselogbuch `ablauf-fehlersuche`, gegen 5.19.2 rot.
++- AD-Bean: `field`, `searchfield`
++
++**APD-167 – Häkchen wirkt beim ersten Tipp, auch mit angeschlossener Tastatur**
++
++- **`v5/ui.js`:** Beim Drücken einer Schaltfläche rückte das beim Schreiben gewachsene Fenster in die Mitte, und der Tipp ging daneben. Jetzt steht es still, bis der Tipp fertig ist (R-4.4).
++- **Prüfungen:** im Reiselogbuch `ablauf-fehlersuche`, gegen 5.19.2 rot.
++- AD-Bean: keine, weil die Lage der Fenster ein innerer Teil von `ui.js` ist.
++
+ ## 5.19.2 – 23.12.2026
+ 
+ AppDesign 5.19.2 · Designrichtlinie allgemein 5.19.2 · Zusammenarbeit allgemein 3.30.0 · Reiselogbuch 3.76.2 (Fassung 5.19.2)
+diff --git a/README - Designrichtlinie allgemein Versionsgeschichte.md b/README - Designrichtlinie allgemein Versionsgeschichte.md
+index 0dd1040..2071f34 100644
+--- a/README - Designrichtlinie allgemein Versionsgeschichte.md	
++++ b/README - Designrichtlinie allgemein Versionsgeschichte.md	
+@@ -5,6 +5,7 @@ Regelnummern (R-01 bis R-52) stehen hier und in der Zuordnung des Katalogs (17).
+ 
+ | Version | Datum | Art | Inhalt |
+ |---|---|---|---|
++| 5.19.3 | 24.12.2026 | Korrektur | Keine Regeländerung – nur die Version (AppDesign 5.19.3: APD-142 Datensicherheit beim Abgleichen und Speichern, APD-124, APD-167). |
+ | 5.19.2 | 23.12.2026 | Korrektur | Keine Regeländerung – nur die Version (AppDesign 5.19.2: APD-124, P-154/5 – ⓧ und Rückgängig wirken auch, wenn Safari das Loslassen nicht meldet). |
+ | 5.19.1 | 23.12.2026 | Korrektur | P-148/1 (Wortlaut freigegeben 23.12.2026, Sitzung AppDesign 0065, im Fenster – `arbeit/0065 P-148-1 Zwischenablage.md`): R-5.6, 15.11 und 16 – das ⓧ lässt die Zwischenablage, wie sie ist; R-5.1 – ein eingefügter Betrag, der nicht zum vorhandenen passt, ersetzt ihn ganz (Wortlaut freigegeben 23.12.2026, Sitzung AppDesign 0062, im Chat) |
+ | 5.19.0 | 22.12.2026 | Neben | APD-149 Stufen 4 und 5 (Wortlaut freigegeben 22.12.2026, Sitzung AppDesign 0061, im Fenster – `arbeit/0061 Wortlaut gesammelt.md`): R-5.1 Muster im leeren Zahlenfeld, Punkt gilt als Komma, keine Ziffer über der Höchstzahl, Cursor bleibt stehen; R-3.10 Hinweisleisten aus `notice`; Technik-Sätze in 8, 10 und 15.12; Liste der AD-Beans (15) mit `decimal`, `datepicker`, `dateformatter`, `textview` und `emojibar`, Zeile `notice` ergänzt um `style`, `icon`, `closable` und `close`; 4 Hinweisleiste steht beim Rollen fest, ab AX1 rollt sie mit (Entscheidung A, Nutzer 22.12.2026, Sitzung AppDesign 0061; Satz und Ort, Nutzer, Sitzung AppDesign 0063, im Chat). |
+diff --git a/README - Designrichtlinie allgemein.md b/README - Designrichtlinie allgemein.md
+index 5ec34eb..c0f0e66 100644
+--- a/README - Designrichtlinie allgemein.md	
++++ b/README - Designrichtlinie allgemein.md	
+@@ -1,6 +1,6 @@
+ # Designrichtlinie allgemein
+ 
+-**Version 5.19.2** · Stand 23.12.2026
++**Version 5.19.3** · Stand 24.12.2026
+ 
+ Allgemeine Gestaltungs- und Bedienregeln für alle Web-Apps von g811141a auf iPad und iPhone. Die Datei liegt im Design-Repo
+ **AppDesign** (g811141a/AppDesign); ihre Versionsnummer ist die des Repos. Die Komponenten sind dort einmal programmiert und
+diff --git a/README.md b/README.md
+index 318e29a..9b2a7c8 100644
+--- a/README.md
++++ b/README.md
+@@ -1,6 +1,6 @@
+ # AppDesign
+ 
+-**Version 5.19.2** · Stand 23.12.2026
++**Version 5.19.3** · Stand 24.12.2026
+ 
+ Gemeinsames Design für alle Web-Apps für iPad und iPhone von g811141a – Apple-like nach den
+ [Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines).
+diff --git a/tests/abgleich.mjs b/tests/abgleich.mjs
+index a5587e7..0057c9a 100644
+--- a/tests/abgleich.mjs
++++ b/tests/abgleich.mjs
+@@ -192,6 +192,75 @@ export async function checkSync(page, { gegenprobe = '' } = {}) {
+       const plain = (typeof AD === 'object' ? AD : self).createSync({ ...sync.config, recentlyDeleted: null }), ohne = hint(0, { s: plain });
+       if (!ohne.includes(head) || !ohne.includes(replaceText) || restoreRe.test(ohne)) F24('APD-152/T-11', 'ohne recentlyDeleted: nicht der Hinweis ‚… Zurückholen nur mit ‚Backup laden‘ → ‚Ersetzen‘ …‘');
+     }
++    // Seit 5.24.0 (0072, Datensicherheit): Fälle 25 bis 27 und gewürfelte Abläufe – beim Löschen, Wiederherstellen und Leeren geht je Feld nichts still verloren
++    if (rdField) {
++      const FN = (nr, msg) => errors.push(`Abgleich Fall ${nr} – ${msg}`), J = x => JSON.stringify(x), subAt = sync.config.subAt;
++      const devR = name => { const d = { name, data: clone(start) }; d.data[rdField] = []; d.snap = sync.snapshot(d.data); return d; };
++      const actR = (d, at, fn) => { fn(d.data, at, d.name); d.snap = sync.stamp(d.data, d.snap, at, d.name); };
++      const load = (here, there) => { here.data = sync.merge(clone(here.data), clone(there.data)).data; here.snap = sync.snapshot(here.data); };
++      const trash = id => (data, at, on) => { const e = E(data, id); data[list] = data[list].filter(x => x.id !== id);
++        data[rdField] = [{ id, item: clone(e), at, on }, ...data[rdField].filter(x => x.id !== id)]; };
++      const restore = id => data => { const x = data[rdField].find(y => y.id === id); data[rdField] = data[rdField].filter(y => y.id !== id);
++        data.deleted = data.deleted.filter(y => y.id !== id); data[list] = [...data[list], x.item]; };
++      const inBin = (d, id) => d.data[rdField].find(x => x.id === id)?.item;
++      const now = Date.now() - 36e5, at = n => now + n * 1000;   // Löschzeit von heute, damit die Frist läuft
++      // Fall 25: das iPhone trägt etwas ein, das iPad löscht später, ohne es zu kennen – ‚Zuletzt gelöscht‘ enthält auf beiden Geräten die Eintragung
++      for (const first of ['iPhone', 'iPad']) {
++        const ipad = devR('iPad'), iphone = devR('iPhone');
++        actR(iphone, at(1), d => { setF('x', 'b', 'B iPhone')(d); setS('x', 'k2', 'p', 'P iPhone')(d); });
++        actR(ipad, at(2), trash('x'));
++        const [a, b] = first === 'iPhone' ? [iphone, ipad] : [ipad, iphone]; load(a, b); load(b, a);
++        for (const d of [ipad, iphone]) { const x = inBin(d, 'x');
++          if (E(d.data, 'x') || x?.b !== 'B iPhone' || S(x, 'k2').p !== 'P iPhone') FN(25, `auf dem iPhone geändert, danach auf dem iPad gelöscht (zuerst lädt das ${first}): in ‚Zuletzt gelöscht‘ auf dem ${d.name} fehlt die Eintragung vom iPhone (${J(x?.b)}, ${J(S(x, 'k2').p)}; R-9.3)`); }
++      }
++      // Gelöscht mit einer Version ohne ‚Zuletzt gelöscht‘ (vor 4.71.0) oder vor mehr als 30 Tagen: offene Entscheidung (0069/E-3), hier nicht geprüft
++      // Fall 26: das iPhone trägt etwas ein und löscht, das iPad ändert danach – der Eintrag bleibt, mit beidem
++      for (const first of ['iPhone', 'iPad']) {
++        const ipad = devR('iPad'), iphone = devR('iPhone');
++        actR(iphone, at(1), setS('x', 'k2', 'p', 'P iPhone')); actR(iphone, at(2), trash('x')); actR(ipad, at(3), setF('x', 'a', 'A iPad'));
++        const [a, b] = first === 'iPhone' ? [iphone, ipad] : [ipad, iphone]; load(a, b); load(b, a);
++        for (const d of [ipad, iphone]) { const x = E(d.data, 'x');
++          if (x?.a !== 'A iPad' || S(x, 'k2').p !== 'P iPhone' || inBin(d, 'x')) FN(26, `auf dem iPhone geändert und gelöscht, auf dem iPad danach geändert (zuerst lädt das ${first}): auf dem ${d.name} ${J(x?.a)}, ${J(S(x, 'k2').p)} – beides soll bleiben (R-9.3)`); }
++      }
++      // Fall 26: entsperrt und dann gelöscht, das andere Gerät kennt nur die Sperre – gelöscht (die Sperre gilt nach dem neueren Stand)
++      if (sync.config.protect) { const ipad = devR('iPad'), iphone = devR('iPhone'), lock = v => d => { if (v) E(d, 'x').locked = true; else delete E(d, 'x').locked; };
++        actR(ipad, at(1), lock(true)); load(iphone, ipad); actR(iphone, at(2), lock(false)); actR(iphone, at(3), trash('x')); load(iphone, ipad); load(ipad, iphone);
++        for (const d of [ipad, iphone]) if (E(d.data, 'x') || !inBin(d, 'x')) FN(26, `auf dem iPhone entsperrt und gelöscht: auf dem ${d.name} ${E(d.data, 'x') ? 'wieder da' : 'nicht in ‚Zuletzt gelöscht‘'}`); }
++      // Fall 27: geleert und auf beiden abgeglichen – ein älteres Backup bringt den alten Wert nicht zurück
++      { const ipad = devR('iPad'), iphone = devR('iPhone'), old = clone(ipad);
++        actR(ipad, at(1), d => { delete E(d, 'x').b; delete E(d, 'x')[sub].k1; }); load(iphone, ipad); load(ipad, iphone); load(ipad, old);
++        const x = E(ipad.data, 'x'); if (x.b || Object.keys(S(x, 'k1')).length) FN(27, `geleert, abgeglichen, danach ein älteres Backup: ${J(x.b)} und ${J(S(x, 'k1'))} sind wieder da`); }
++      // Gewürfelt mit festen Startwerten: zwei Geräte ändern, leeren, sperren, löschen, stellen wieder her und gleichen ab. Am Ende steht auf beiden je Feld
++      // der zuletzt eingetragene Wert, und die Reise ist genau dann gelöscht, wenn das Löschen das Letzte war.
++      let bad = 0;
++      for (let seed = 1; seed <= 200 && bad < 3; seed++) {
++        let s = seed; const rnd = n => { s = Math.imul(s ^ s >>> 15, 1 | s) + 0x6D2B79F5 | 0; const t = s ^ s >>> 7; return ((t ^ t >>> 14) >>> 0) % n; };
++        const devs = [devR('iPad'), devR('iPhone')], want = { x: { f: {}, s: {}, edit: 0, del: 0 }, y: { f: {}, s: {}, edit: 0, del: 0 } }, log = [];
++        for (let i = 1; i <= 40; i++) {
++          const d = devs[rnd(2)], o = devs.find(q => q !== d), id = ['x', 'y'][rnd(2)], w = want[id], e = E(d.data, id), t = at(i), v = rnd(3) ? `v${i}` : '';
++          const op = rnd(8);
++          if (op < 2) { load(o, d); log.push(`${d.name}→${o.name}`); continue; }
++          if (!e) { if (op < 5 && inBin(d, id)) { actR(d, t, restore(id)); w.edit = i; log.push(`${d.name} ${id} zurück`); } continue; }
++          if (op === 7) { if (e.locked) continue; actR(d, t, trash(id)); w.del = i; log.push(`${d.name} ${id} weg`); continue; }
++          if (op === 6 && sync.config.protect) { const on = !e.locked; actR(d, t, () => { if (on) e.locked = true; else delete e.locked; }); w.f.locked = on || ''; w.edit = i; log.push(`${d.name} ${id} ${on ? 'zu' : 'auf'}`); continue; }
++          if (e.locked) continue;
++          const k = ['a', 'b'][rnd(2)], key = `k${rnd(3)}`, isSub = rnd(2), before = isSub ? S(e, key)[k] : e[k];
++          if ((before || '') === v) continue;
++          actR(d, t, () => { if (isSub) (e[sub][key] ||= {})[k] = v; else e[k] = v; });
++          if (isSub) (w.s[key] ||= {})[k] = v; else w.f[k] = v; w.edit = i; log.push(`${d.name} ${id} ${isSub ? `${key}.` : ''}${k}=${v || '–'}`);
++        }
++        for (let i = 0; i < 2; i++) { load(devs[1], devs[0]); load(devs[0], devs[1]); }
++        const diff = [];
++        for (const d of devs) for (const [id, w] of Object.entries(want)) {
++          const e = E(d.data, id), x = e || inBin(d, id);
++          if (!x) { diff.push(`${d.name}: ${id} ganz weg`); continue; }
++          for (const [k, v] of Object.entries(w.f)) if ((x[k] || '') !== v) diff.push(`${d.name}: ${id}.${k} ${J(x[k])} statt ${J(v)}`);
++          for (const [key, o] of Object.entries(w.s)) for (const [k, v] of Object.entries(o)) if ((S(x, key)[k] || '') !== v) diff.push(`${d.name}: ${id}.${key}.${k} ${J(S(x, key)[k])} statt ${J(v)}`);
++          if (!w.f.locked && w.del && (w.del > w.edit) === !!e) diff.push(`${d.name}: ${id} ${e ? 'noch da' : 'gelöscht'}, zuletzt ${w.del > w.edit ? 'gelöscht' : 'geändert'}`);
++        }
++        if (diff.length) { bad++; errors.push(`Abgleich gewürfelt (Startwert ${seed}) – ${diff.slice(0, 3).join(' · ')} – Ablauf: ${log.join(', ')}`); }
++      }
++    }
+     // R-9.4 (seit 4.11.0): kurzes Fenster mit Schaltfläche ‚Abgleichbericht anzeigen‘ (nur, wenn es etwas zu berichten gibt),
+     // Bericht wie die Ausgabe: Kopf (abgeglichen am, Backup mit Gerät, Ergebnis), Tabelle der Änderungen (Eintrag · Tag · Feld ·
+     // Neu · Vorher · Vom Gerät · Geändert am) ohne Unverändertes, dessen Anzahl darunter, Tabelle ‚hier neuer‘.
+diff --git a/tests/ablauf.mjs b/tests/ablauf.mjs
+index 1659e03..3259ea1 100644
+--- a/tests/ablauf.mjs
++++ b/tests/ablauf.mjs
+@@ -2752,7 +2752,7 @@ export const FENSTER_GEGENPROBEN = {
+   // Verzögerung und 10 ms Dauer ist kein Gleiten; bleibt das Fenster nach dem Schließen der Tastatur oben stehen, ist es nicht in der Mitte
+   'APD-167/T-2': ['design.css', 'dialog.gleitet.runter { transition: top .25s ease-in-out; }', 'dialog.gleitet.runter { transition: none; }'],
+   'APD-167/T-3': ['design.css', 'dialog.gleitet.runter { transition: top .25s ease-in-out; }', 'dialog.gleitet.runter { transition: top 10ms ease-in-out 200ms; }'],
+-  'APD-167/T-4': ['ui.js', '    if (ganz && (kbOffen() || d.contains(document.activeElement) && document.activeElement.matches(FELD))) return;', '    if (ganz) return;'],
++  'APD-167/T-4': ['ui.js', '    if (ganz && (dlgPressed || kbOffen() || d.contains(document.activeElement) && document.activeElement.matches(FELD))) return;', '    if (ganz) return;'],
+   // APD-169/T-3, T-4 (seit 5.12.0, Safari-Modell iPhone quer mit aufVerzug 100 und Tastatur 292 px): M-8 muss rot werden – ohne Umrandung und Schatten
+   // (fokusRand 0) steht das Feld nur 4 px unter dem oberen Rand des Inhalts; rollt der Inhalt nach dem Öffnen der Tastatur 30 px weiter, liegt das Feld darüber
+   // APD-168/T-2 (seit 5.12.0): wie bis 5.11.0 gleitet das Fenster bei jeder Meldung von Safari, auch beim Drehen – Reiselogbuch tests/ablauf-drehen-iphone.mjs,
+diff --git a/tests/backup.mjs b/tests/backup.mjs
+index 663732f..2e1ff86 100644
+--- a/tests/backup.mjs
++++ b/tests/backup.mjs
+@@ -178,3 +178,40 @@ export async function checkSpeicherVoll(page, { menu = '#sideMore', schluessel,
+   for (let i = 0; i < 2 && await page.locator('.menu').count(); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(200); }
+   return errors;
+ }
++
++// Seit 5.24.0 (0072, Datensicherheit): ein unlesbarer Speicher wird nie still überschrieben – nach dem ersten Speichern liegt der alte Text wörtlich unter
++// `<schluessel>.unreadable`, eine frühere Kopie bleibt; passt die Kopie nicht in den Speicher, meldet save() false und der alte Text bleibt stehen.
++//   t.liste(await checkSpeicherUnlesbar(p, { list: 'trips', schluessel: 'reiselogbuch.v1', where: t.ort }));
++export async function checkSpeicherUnlesbar(page, { list, schluessel, where = '' }) {
++  const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-9.1 0072 ${t}`);
++  const vorher = await page.evaluate(k => localStorage.getItem(k), schluessel);
++  const setze = raw => page.evaluate(([k, raw]) => { for (const x of Object.keys(localStorage)) if (x.startsWith(k)) localStorage.removeItem(x); if (raw !== null) localStorage.setItem(k, raw); }, [schluessel, raw]);
++  const start = async (raw, leeren = true) => { if (leeren) await setze(raw); else await page.evaluate(([k, raw]) => localStorage.setItem(k, raw), [schluessel, raw]); await page.reload(); await page.waitForTimeout(300); };
++  const kopien = () => page.evaluate(k => Object.keys(localStorage).filter(x => x.startsWith(`${k}.unreadable`)).sort().map(x => localStorage.getItem(x)), schluessel);
++  const gut = JSON.stringify({ settings: {}, [list]: [{ id: 'q', title: 'Eintrag', start: '2026-08-24', end: '2026-08-28' }] }), kaputt = gut.slice(0, -9);
++  try {
++    await start(kaputt);
++    if (await page.evaluate(k => localStorage.getItem(k), schluessel) !== kaputt) E('der unlesbare Text ist schon beim Start überschrieben');
++    // voller Speicher: die Kopie passt nicht
++    const voll = await page.evaluate(k => { const alt = Storage.prototype.setItem; Storage.prototype.setItem = function () { throw new DOMException('Speicher voll', 'QuotaExceededError'); };
++      try { return [AD.storage.save(), localStorage.getItem(k)]; } finally { Storage.prototype.setItem = alt; } }, schluessel);
++    if (voll[0] !== false || voll[1] !== kaputt) E(`Speicher unlesbar und voll: save() ergibt ${voll[0]}, der alte Text ist ${voll[1] === kaputt ? 'noch da' : 'weg'}`);
++    await page.evaluate(() => { AD.storage.save(); AD.storage.save(); });
++    let k = await kopien(); if (k.length !== 1 || k[0] !== kaputt) E(`nach dem Speichern liegt der alte Text nicht genau einmal beiseite (${k.length} Kopien)`);
++    if (!await page.evaluate(k => { try { return !!JSON.parse(localStorage.getItem(k)); } catch (e) { return false; } }, schluessel)) E('nach dem Speichern ist der Speicher weiter unlesbar');
++    // ein zweites Mal unlesbar: die erste Kopie bleibt
++    await start(`${kaputt}#2`, false); await page.evaluate(() => AD.storage.save());
++    k = await kopien(); if (k.length !== 2 || !k.includes(kaputt) || !k.includes(`${kaputt}#2`)) E(`zum zweiten Mal unlesbar: ${k.length} Kopien statt beider`);
++    // ein kaputter Eintrag (leer): die übrigen bleiben sichtbar, der ganze Text liegt beiseite – wenn normalize der App ihn nicht selbst verträgt
++    const mitKaputtem = JSON.stringify({ ...JSON.parse(gut), [list]: [null, ...JSON.parse(gut)[list]] });
++    await start(mitKaputtem);
++    const vertraegt = await page.evaluate(t => { try { AD.storage.normalize(JSON.parse(t)); return true; } catch (e) { return false; } }, mitKaputtem);
++    const ids = await page.evaluate(list => AD.storage.data[list].map(x => x?.id).join(), list); await page.evaluate(() => AD.storage.save()); k = await kopien();
++    if (ids !== 'q') E(`ein kaputter Eintrag: sichtbar ‚${ids}‘ statt ‚q‘`);
++    if (!vertraegt && k[0] !== mitKaputtem) E('ein kaputter Eintrag: der alte Text liegt nicht beiseite');
++    // lesbar: keine Kopie
++    await start(gut); await page.evaluate(() => AD.storage.save());
++    if ((await kopien()).length) E('Kopie, obwohl der Speicher lesbar war');
++  } finally { await setze(vorher); await page.reload(); await page.waitForTimeout(300); }
++  return errors;
++}
+diff --git a/v5/design.css b/v5/design.css
+index 5232860..2eef9b4 100644
+--- a/v5/design.css
++++ b/v5/design.css
+@@ -1,4 +1,4 @@
+-/* AppDesign 5.19.2 · design.css – gemeinsame Gestaltung der iPad-Web-Apps von g811141a (Apple-like)
++/* AppDesign 5.19.3 · design.css – gemeinsame Gestaltung der iPad-Web-Apps von g811141a (Apple-like)
+    Einbinden im <head> vor dem eigenen <style> der App:  <link rel="stylesheet" href="../AppDesign/fassung/X.Y.Z/design.css"> (feste Fassung, R-10.3)
+    Farben als Variablen auf :root, Dunkelmodus über die Klasse ad-appearance-dark an <html> (setzt die AD-Bean appearance, seit 5.13.0; bis 5.12.1 data-theme="dark").
+    Komponenten: Schaltflächen, Suchfeld, Kapsel, Eingabefelder, Datumsfelder, Kopfzeile, Seitenleiste,
+@@ -6,7 +6,7 @@
+    Options-Kapsel; seit 4.1.0 iPhone-Ansicht (html.phone: Seitenkopf, großer Titel, Liste, Kasten, untere Leiste). Regeln dazu: README - Designrichtlinie allgemein.md */
+ /* Farben im Apple-Look: Hintergrund Hellgrau, Kästen weiß ohne Rand, schwebende Schaltflächen */
+ :root {
+-  --ad-version: "5.19.2";   /* R-10.3: Version der Bausteine, die App prüft sie beim Start */
++  --ad-version: "5.19.3";   /* R-10.3: Version der Bausteine, die App prüft sie beim Start */
+   --bg: #f2f2f7;
+   --card: #ffffff;
+   --ink: #1c1c1e;
+diff --git a/v5/serviceworker.js b/v5/serviceworker.js
+index 7f3f4f4..2bb7559 100644
+--- a/v5/serviceworker.js
++++ b/v5/serviceworker.js
+@@ -1,4 +1,4 @@
+-// AppDesign 5.19.2 · serviceworker.js – der gemeinsame Teil des Service Workers der iPad-Web-Apps von g811141a (AD-Bean serviceworker, R-1.5, R-10.3, R-1.13)
++// AppDesign 5.19.3 · serviceworker.js – der gemeinsame Teil des Service Workers der iPad-Web-Apps von g811141a (AD-Bean serviceworker, R-1.5, R-10.3, R-1.13)
+ // Einbinden in der sw.js der App (Designrichtlinie 11, 15; Vorbild Reiselogbuch) – die App nennt nur Cache-Name, Pfad ihrer Fassung und ihre eigenen Dateien:
+ //   const CACHE = '<app>-X.Y.Z';
+ //   const AD_FASSUNG = '../AppDesign/fassung/X.Y.Z/';
+@@ -11,7 +11,7 @@
+ 'use strict';
+ const AD = (() => {
+ // Version dieser Datei (R-10.3): gleich der Fassung, in der sie liegt – setzt das Skript (veroeffentlichen.mjs vorbereiten).
+-const AD_VERSION = '5.19.2';
++const AD_VERSION = '5.19.3';
+ 
+ /* ---------- AD-Bean serviceworker: Service Worker (seit 5.5.0, APD-142, R-1.5, R-10.3, R-1.13) ---------- */
+ 
+diff --git a/v5/ui.js b/v5/ui.js
+index 88d8d05..ffb62c5 100644
+--- a/v5/ui.js
++++ b/v5/ui.js
+@@ -1,4 +1,4 @@
+-// AppDesign 5.19.2 · ui.js – gemeinsame Bausteine der iPad-Web-Apps von g811141a (Apple-like)
++// AppDesign 5.19.3 · ui.js – gemeinsame Bausteine der iPad-Web-Apps von g811141a (Apple-like)
+ // Einbinden am Ende von <body>, vor dem Skript der App:  <script src="../AppDesign/fassung/X.Y.Z/ui.js"></script> (feste Fassung, R-10.3)
+ // Klassisches Skript. Seit 5.0.0 (APD-145, R-1.14) steht global nur AD: die App ruft AD.<Name>, z. B. AD.setHtml(…), AD.createSync(…), AD.alert.
+ //
+@@ -25,7 +25,7 @@
+ // Zeilen und Stellen der Gegenproben gleich bleiben. Am Ende gibt sie AD zurück – das Einzige, was global wird.
+ const AD = (() => {
+ // Version der Bausteine (R-10.3): die App vergleicht sie beim Start mit der benötigten Fassung.
+-const AD_VERSION = '5.19.2';
++const AD_VERSION = '5.19.3';
+ // ‚Bewegung reduzieren‘ (R-1.9) – die eine Abfrage für alle Bausteine (seit 4.64.0, APD-135/B-4.2; vorher fünfmal eigens gebaut)
+ const bewegungRuhig = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ // APD-129 Teil 2 (seit 4.59.2, Messung 14.11.2026 arbeit/APD-129/messung-2026-11-14-2137.txt, Zeilen 9–17, 207–216, 263–272; Designrichtlinie 13
+@@ -372,21 +372,24 @@ function touchUpInside(button, action) {
+   const known = touchActions.has(button);
+   touchActions.set(button, action);
+   if (known) return;
+-  let touch = null, doneAt = -Infinity;   // doneAt: Zeit der letzten Wirkung bzw. des Loslassens; Infinity = gewirkt, das Ende steht noch aus
++  let touch = null, clickOnly = false, doneAt = -Infinity;   // doneAt: Zeit der letzten Wirkung bzw. des Loslassens; Infinity = gewirkt, das Ende steht noch aus
+   const moved = e => Math.hypot(e.clientX - touch.x, e.clientY - touch.y) > 10;
+   const end = () => { clearTimeout(touch?.timer); touch = null; };
+   const fire = at => { end(); doneAt = at; highlight.clear(); if (button.isConnected) touchActions.get(button)(); };
+   button.addEventListener('pointerdown', e => {
+     end();
+-    if (e.pointerType === 'mouse' || (document.documentElement.classList.contains('ts-ax') && button.matches(GROSS_SEL))) { doneAt = -Infinity; return; }
++    clickOnly = e.pointerType === 'mouse' || (document.documentElement.classList.contains('ts-ax') && button.matches(GROSS_SEL));   // auch das Loslassen zählt dann nicht (Fund 0069/F-9: der Klick galt sonst als erledigt)
++    if (clickOnly) { doneAt = -Infinity; return; }
+     touch = { id: e.pointerId, x: e.clientX, y: e.clientY, timer: setTimeout(() => fire(Infinity), TOUCH_END_MAX) };
+   });
+   button.addEventListener('pointermove', e => { if (touch?.id === e.pointerId && moved(e)) end(); });
+   button.addEventListener('pointercancel', e => { if (touch?.id === e.pointerId) end(); if (doneAt === Infinity) doneAt = performance.now(); });
+   button.addEventListener('pointerup', e => {
+-    if (e.pointerType === 'mouse' || (touch && touch.id !== e.pointerId)) return;
+-    if (touch && !moved(e)) fire(performance.now());
+-    else { end(); doneAt = performance.now(); }
++    if (clickOnly || (touch && touch.id !== e.pointerId)) return;
++    // Leeren und Zurückholen ändern die Höhe des Felds, der Inhalt rückt nach: der Klick dieser Berührung träfe dann, was jetzt unter dem Finger liegt, z. B. ↺ der
++    // Smiley-Leiste oder das Häkchen (Fund 0069/F-2, seit 5.19.2). Er gehört zur Berührung und zählt nirgends.
++    if (touch && !moved(e)) { klickVerschlucken(e.clientX, e.clientY); fire(performance.now()); }
++    else { if (doneAt === Infinity) klickVerschlucken(e.clientX, e.clientY); end(); doneAt = performance.now(); }
+   });
+   button.addEventListener('keydown', () => { doneAt = -Infinity; });
+   button.addEventListener('click', e => {
+@@ -2014,7 +2017,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
+ async function readBackup(file, list) {
+   let data;
+   try { data = JSON.parse(await file.text()); } catch (e) { throw new Error('Die Datei ist kein Backup (kein lesbarer Inhalt).'); }
+-  if (!data || !Array.isArray(data[list])) throw new Error('Die Datei ist kein Backup dieser App.');
++  if (!data || !Array.isArray(data[list]) || data[list].some(e => !e || typeof e !== 'object')) throw new Error('Die Datei ist kein Backup dieser App.');
+   const savedAt = data.savedAt || file.lastModified, savedOn = data.savedOn;
+   delete data.savedAt; delete data.savedOn;
+   return { data, savedAt, savedOn };
+@@ -2106,9 +2109,12 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
+   const latest = data => Math.max(0, ...data[list].map(e => e.changedAt || 0), ...(data.deleted || []).map(x => x.at || 0));
+   // Seit 4.11.0 mit Feldlisten: taken – aus dem Backup übernommen (geleert: cleared), kept – hier neuer, das Backup ist älter.
+   const same = (a, b) => (filled(a) ? JSON.stringify(a) : '') === (filled(b) ? JSON.stringify(b) : '');
+-  function mergeFields(l, r, timeL, timeR) {
++  // stamped: Felder mit Zeitpunkt, auch wenn sie auf beiden Seiten geleert sind – sonst ginge der Zeitpunkt des Leerens verloren, und ein älteres Backup
++  // brächte den alten Wert zurück (Fund 0072/D-3, seit 5.19.3)
++  const stampedOf = at => at && typeof at === 'object' ? Object.keys(at) : [];
++  function mergeFields(l, r, timeL, timeR, stamped = []) {
+     const out = {}, at = {}, taken = [], cleared = [], kept = [];
+-    for (const k of new Set([...Object.keys(l || {}), ...Object.keys(r || {})])) {
++    for (const k of new Set([...Object.keys(l || {}), ...Object.keys(r || {}), ...stamped])) {
+       const la = timeL(k), ra = timeR(k);
+       const useR = ra > la || (ra === la && !filled(l?.[k]) && filled(r?.[k]));
+       const v = useR ? r?.[k] : l?.[k];
+@@ -2133,42 +2139,59 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
+     const del = new Map();
+     for (const x of [...(local.deleted || []), ...(remote.deleted || [])]) if (!del.has(x.id) || del.get(x.id).at < x.at || (del.get(x.id).at === x.at && x.purged)) del.set(x.id, x);
+     const L = new Map(local[list].map(e => [e.id, e])), R = new Map(remote[list].map(e => [e.id, e]));
++    // ein Eintrag aus zwei Fassungen: je Feld gilt das Neuere (R-9.3)
++    const mergeItem = (l, r) => {
++      const meta = mergeFields(metaObj(l), metaObj(r), k => metaTime(l, k), k => metaTime(r, k), [...stampedOf(l.metaAt), ...stampedOf(r.metaAt)]);
++      const e = { id: l.id, ...meta.out, metaAt: meta.at, [sub]: {}, [subAt]: {} };
++      const rows = [], newerRows = [];
++      if (meta.taken.length + meta.cleared.length) rows.push(row(null, [...meta.taken, ...meta.cleared], r));
++      if (meta.kept.length) newerRows.push(row(null, meta.kept, l));
++      for (const key of [...new Set([...Object.keys(l[sub] || {}), ...Object.keys(r[sub] || {}), ...Object.keys(l[subAt] || {}), ...Object.keys(r[subAt] || {})])].sort()) {
++        const d = mergeFields(l[sub]?.[key], r[sub]?.[key], k => subTime(l, key, k), k => subTime(r, key, k), [...stampedOf(l[subAt]?.[key]), ...stampedOf(r[subAt]?.[key])]);
++        if (Object.keys(d.out).length) e[sub][key] = d.out;
++        if (Object.keys(d.at).length) e[subAt][key] = d.at;
++        if (d.fromR) rows.push(row(key, [...d.taken, ...d.cleared], r));
++        if (d.kept.length) newerRows.push(row(key, d.kept, l));
++      }
++      const subs = rows.filter(x => x.key !== null).length;
++      const newer = (r.changedAt || 0) > (l.changedAt || 0) ? r : l;
++      e.changedAt = newer.changedAt; e.changedOn = newer.changedOn;
++      for (const k of maxFields) e[k] = Math.max(l[k] || 0, r[k] || 0);
++      return { e, rows, newerRows, subs };
++    };
++    // die Fassung eines Geräts in ‚Zuletzt gelöscht‘: Bleibt der Eintrag trotz der Löschung (danach geändert oder gesperrt), gehört dazu, was dort vor dem Löschen geschrieben
++    // war – sie fällt dabei aus ‚Zuletzt gelöscht‘ und wäre sonst ganz weg (Fund 0069/F-7, R-9.3)
++    const trashed = (d, id) => { const i = recentlyDeleted && (d[recentlyDeleted] || []).find(x => x?.id === id)?.item; return i && typeof i === 'object' ? i : null; };
+     const out = [];
++    // Gesperrt gilt mit dem Stand beider Geräte: Wurde drüben entsperrt und danach gelöscht, schützt die alte Sperre von hier nicht mehr (Fund 0069/F-7)
++    const protectedWith = (e, other) => locked(other ? mergeItem(e, other).e : e);
++    const keep = (l, id) => {
++      const other = trashed(remote, id), m = other && mergeItem(l, other);
++      out.push(m ? m.e : l);
++      if (m?.rows.length) stats.updated.push({ title: m.e.title, subs: m.subs, rows: m.rows }); else stats.same++;
++    };
+     for (const id of new Set([...L.keys(), ...R.keys()])) {
+-      const l = L.get(id), r = R.get(id), gone = del.get(id);
++      const l = L.get(id), gone = del.get(id);
++      let r = R.get(id);
+       if (l && r) {
+-        const meta = mergeFields(metaObj(l), metaObj(r), k => metaTime(l, k), k => metaTime(r, k));
+-        const e = { id, ...meta.out, metaAt: meta.at, [sub]: {}, [subAt]: {} };
+-        const rows = [], newerRows = [];
+-        if (meta.taken.length + meta.cleared.length) rows.push(row(null, [...meta.taken, ...meta.cleared], r));
+-        if (meta.kept.length) newerRows.push(row(null, meta.kept, l));
+-        for (const key of [...new Set([...Object.keys(l[sub] || {}), ...Object.keys(r[sub] || {}), ...Object.keys(l[subAt] || {}), ...Object.keys(r[subAt] || {})])].sort()) {
+-          const d = mergeFields(l[sub]?.[key], r[sub]?.[key], k => subTime(l, key, k), k => subTime(r, key, k));
+-          if (Object.keys(d.out).length) e[sub][key] = d.out;
+-          if (Object.keys(d.at).length) e[subAt][key] = d.at;
+-          if (d.fromR) rows.push(row(key, [...d.taken, ...d.cleared], r));
+-          if (d.kept.length) newerRows.push(row(key, d.kept, l));
+-        }
+-        const subs = rows.filter(x => x.key !== null).length;
+-        const newer = (r.changedAt || 0) > (l.changedAt || 0) ? r : l;
+-        e.changedAt = newer.changedAt; e.changedOn = newer.changedOn;
+-        for (const k of maxFields) e[k] = Math.max(l[k] || 0, r[k] || 0);
++        const { e, rows, newerRows, subs } = mergeItem(l, r);
+         out.push(e);
+         if (rows.length) stats.updated.push({ title: e.title, subs, rows }); else stats.same++;
+         if (newerRows.length) stats.newer.push({ title: e.title, rows: newerRows });
+       } else if (l) {
+-        if (gone && gone.at > (l.changedAt || 0) && locked(l)) {   // Fall 23: drüben gelöscht, hier gesperrt – bleibt
+-          out.push(l); stats.same++; stats.keptProtected.push({ title: l.title, on: gone.on }); del.delete(id);
++        if (gone && gone.at > (l.changedAt || 0) && protectedWith(l, trashed(remote, id))) {   // Fall 23: drüben gelöscht, hier gesperrt – bleibt
++          keep(l, id); stats.keptProtected.push({ title: l.title, on: gone.on }); del.delete(id);
+         } else if (gone && gone.at > (l.changedAt || 0)) stats.removed.push({ title: l.title, at: gone.at, on: gone.on });
+         else {
+-          out.push(l); stats.same++;
++          keep(l, id);
+           if (gone) stats.keptChanged.push({ title: l.title, on: gone.on });
+           else stats.newer.push({ title: l.title, rows: [], only: true, subs: Object.keys(l[sub] || {}).length, at: l.changedAt, on: l.changedOn });   // nur hier
+         }
+-      } else if (gone && gone.at >= (r.changedAt || 0) && !locked(r)) {
++      } else if (gone && gone.at >= (r.changedAt || 0) && !protectedWith(r, trashed(local, id))) {
+         stats.keptDeleted.push({ id, title: r.title, at: gone.at, on: gone.on });
+       } else {
+         if (gone && gone.at >= (r.changedAt || 0)) { stats.restored.push({ title: r.title, on: r.changedOn }); del.delete(id); }   // Fall 23: hier gelöscht, drüben gesperrt – kommt zurück
++        const old = trashed(local, id); if (old) r = mergeItem(old, r).e;
+         out.push(structuredClone(r)); stats.added.push({ title: r.title, subs: Object.keys(r[sub] || {}).length, at: r.changedAt, on: r.changedOn });
+       }
+     }
+@@ -2176,7 +2199,11 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
+     if (recentlyDeleted) {
+       const rd = new Map(), inList = new Set(out.map(e => e.id));
+       for (const x of [...(local[recentlyDeleted] || []), ...(remote[recentlyDeleted] || [])]) if (x?.id && (!rd.has(x.id) || rd.get(x.id).at < x.at)) rd.set(x.id, x);
+-      result[recentlyDeleted] = [...rd.values()].filter(x => !inList.has(x.id) && del.has(x.id) && !del.get(x.id).purged).map(x => structuredClone(x));
++      // der ganze Inhalt (R-7.10): dazu, was das andere Gerät noch in der Liste oder in ‚Zuletzt gelöscht‘ hat, je Feld das Neuere – sonst fehlte nach dem Wiederherstellen,
++      // was dort vor dem Löschen geschrieben, aber noch nicht abgeglichen war (Fund 0069/F-6)
++      const versions = x => [trashed(local, x.id), trashed(remote, x.id), L.get(x.id), R.get(x.id)].filter(i => i && i !== x.item);
++      result[recentlyDeleted] = [...rd.values()].filter(x => !inList.has(x.id) && del.has(x.id) && !del.get(x.id).purged)
++        .map(x => structuredClone({ ...x, item: versions(x).reduce((a, b) => mergeItem(a, b).e, x.item) }));
+       // APD-152: hier gelöscht und noch in ‚Zuletzt gelöscht‘ – Restzeit für den Hinweis (left > 0: ‚Wiederherstellen‘ statt ‚Ersetzen‘)
+       const kept = new Map(result[recentlyDeleted].map(x => [x.id, x]));
+       for (const k of stats.keptDeleted) if (kept.has(k.id)) k.left = recentlyDeletedLeft(kept.get(k.id).at, recentlyDeletedDays.get(recentlyDeleted));
+@@ -2643,6 +2670,7 @@ function createApplication({ name, version, built = '', requires, serviceWorker
+ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, title = 'die App' } = {}) {
+   const data = {};
+   let snap = null, persisted = false, failed = null;
++  let unreadable = null;   // Speicher war beim Start nicht lesbar – wird vor dem ersten Speichern beiseitegelegt (0072)
+   if (!key) console.error('storage: key fehlt');
+   // normalize der App; settings ist immer ein Objekt (Darstellung, Glas, letztes Backup)
+   const prepare = d => {
+@@ -2651,11 +2679,23 @@ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null,
+     return n;
+   };
+   const fill = d => { for (const k of Object.keys(data)) delete data[k]; Object.assign(data, d); };
++  // Was lesbar ist, bleibt sichtbar: Scheitert normalize an einzelnen Einträgen der Liste, starten die übrigen; sonst leer (0072)
++  const rescue = text => {
++    const list = sync?.config?.list, read = () => JSON.parse(text);
++    const fits = d => { try { return prepare(d); } catch (e) { return null; } };
++    try {
++      const n = Array.isArray(read()?.[list]) ? read()[list].length : 0;
++      const good = Array.from({ length: n }, (_, i) => i).filter(i => fits({ [list]: [read()[list][i]] }));
++      if (good.length) return fits({ ...read(), [list]: good.map(i => read()[list][i]) }) || prepare({ [list]: good.map(i => read()[list][i]) });
++    } catch (e) { /* kein lesbares JSON */ }
++    return prepare({});
++  };
++  let raw = null;
+   try {
+-    let raw = localStorage.getItem(key);
++    raw = localStorage.getItem(key);
+     for (const k of formerKeys) { if (raw !== null) break; raw = localStorage.getItem(k); }
+     fill(prepare(raw ? JSON.parse(raw) : {}));
+-  } catch (e) { fill(prepare({})); }   // leer starten
++  } catch (e) { unreadable = raw; fill(rescue(raw)); }
+   if (sync) snap = sync.snapshot(data);
+   const bean = {
+     get key() { return key; }, get formerKeys() { return [...formerKeys]; }, get normalize() { return normalize; }, get sync() { return sync; },
+@@ -2665,6 +2705,13 @@ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null,
+     save() {
+       if (sync) snap = sync.stamp(data, snap);
+       try {
++        // Unlesbares nie überschreiben: Es kommt vorher unter `${key}.unreadable` (eine frühere Kopie bleibt stehen). Passt die Kopie nicht mehr in den
++        // Speicher, wird nicht gespeichert und es bleibt beim Alten – mit dem Hinweis wie bei vollem Speicher.
++        if (unreadable) {
++          const copy = `${key}.unreadable`;
++          localStorage.setItem(localStorage.getItem(copy) === null ? copy : `${copy}.${Date.now()}`, unreadable);
++          unreadable = null;
++        }
+         localStorage.setItem(key, JSON.stringify(data));
+         return true;
+       } catch (e) {
+@@ -4691,6 +4738,15 @@ window.addEventListener('pointercancel', e => blattLos(e, true), true);
+ 
+ /* ---------- Tastatur und sichtbarer Bereich ---------- */
+ 
++// Das Fenster steht still, bis der Klick da ist (Fund 0069/F-1, R-4.4): Beim Drücken verliert das Feld den Fokus, und das beim Schreiben gewachsene Fenster rückte sofort in
++// die Mitte. Der Klick ging dann neben die Schaltfläche, Häkchen und Kästchen brauchten einen zweiten Tipp (iPad mit angeschlossener Tastatur; ist die Bildschirmtastatur
++// offen, blieb es schon stehen). Safari schickt mousedown, mouseup und click am Touchscreen erst nach pointerup, darum endet es mit dem Klick, spätestens 400 ms danach.
++let dlgPressed = false, dlgPressTimer = 0;
++const endDlgPress = () => { clearTimeout(dlgPressTimer); if (!dlgPressed) return; dlgPressed = false; if (dlg.open) placeDialogs(); };
++dlg.addEventListener('pointerdown', () => { clearTimeout(dlgPressTimer); dlgPressed = true; }, true);
++for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { if (dlgPressed) { clearTimeout(dlgPressTimer); dlgPressTimer = setTimeout(endDlgPress, 400); } }, true);
++addEventListener('click', () => { if (dlgPressed) setTimeout(endDlgPress); }, true);
++
+ // Bei offener Tastatur verkleinert und verschiebt Safari den sichtbaren Bereich. Kopfzeile, Tabellenkopf
+ // und alle Fenster richten sich danach: die Kopfzeilen bleiben sichtbar, nur der Inhalt scrollt.
+ // Seit 4.28.1 (APD-36, Safari-Eigenheit APD-36/S-3): Höhe der Seite ohne Tastatur = innerHeight + scrollY – verschiebt Safari den sichtbaren
+@@ -4756,7 +4812,8 @@ function placeDialogs({ turning = false } = {}) {
+     if (dTop && d.style.top) { const g = d.classList.contains('gleitet'); d.classList.remove('gleitet');
+       d.style.top = Math.round(parseFloat(d.style.top) + dTop) + 'px'; void d.offsetHeight; if (g) d.classList.add('gleitet'); }
+     const jetzt = parseFloat(d.style.top), ganz = jetzt >= top + oben - 1 && jetzt + d.offsetHeight <= top + h - unten + 1;
+-    if (ganz && (kbOffen() || d.contains(document.activeElement) && document.activeElement.matches(FELD))) return;
++    // solange im Fenster gedrückt wird, bleibt es ebenso stehen (dlgPressed)
++    if (ganz && (dlgPressed || kbOffen() || d.contains(document.activeElement) && document.activeElement.matches(FELD))) return;
+     // Mitte (R-4.6, seit 5.0.0 auch am iPhone hoch und quer, APD-151 – Gegenprobe APD-151/M-18 setzt es hier am iPhone wieder unten an)
+     d.style.top = Math.round(top + oben + Math.max(0, (h - oben - unten - d.offsetHeight) / 2)) + 'px';
+   });
+diff --git a/vorlage/index.html b/vorlage/index.html
+index ddba054..f4fd928 100644
+--- a/vorlage/index.html
++++ b/vorlage/index.html
+@@ -9,7 +9,7 @@
+ <meta name="apple-mobile-web-app-status-bar-style" content="default">
+ <meta name="theme-color" content="#f2f2f7">
+ <title>Neue App</title>
+-<!-- Vorlage für eine neue App (AppDesign 5.19.2) und zugleich die Prüfseite der Bausteine (Designrichtlinie 14, tests/pruefseite.mjs).
++<!-- Vorlage für eine neue App (AppDesign 5.19.3) und zugleich die Prüfseite der Bausteine (Designrichtlinie 14, tests/pruefseite.mjs).
+      Eine kleine neutrale App mit Einträgen und Unterpunkten, gebaut wie das Reiselogbuch: Seitenleiste bzw. Startliste, Kopfzeile mit
+      Teilen und Mehr, Rollbereich, ‚Nach oben / Ans Ende‘, Menüs, Kontextmenü, Löschen mit Sprechblase, Fenster, Suche, Backup und Abgleich,
+      iPhone-Navigation. Menüs, Schaltflächen rechts in den Kopfzeilen und Kontextmenü kommen aus Befehlen (AD-Bean commands), alles, was erscheint,
+@@ -23,7 +23,7 @@
+        const AD_FASSUNG = '../AppDesign/fassung/X.Y.Z/';
+        importScripts(AD_FASSUNG + 'serviceworker.js');
+        AD.createServiceWorker({ cache: CACHE, fassung: AD_FASSUNG, files: ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-512.png'] }); -->
+-<link rel="stylesheet" href="../fassung/5.19.2/design.css">
++<link rel="stylesheet" href="../fassung/5.19.3/design.css">
+ <style>
+   /* Nur, was zur App gehört – alles Gemeinsame kommt aus design.css */
+ </style>
+@@ -38,14 +38,14 @@
+ <dialog id="dlg"></dialog>
+ <dialog id="msg"></dialog>
+ 
+-<script src="../fassung/5.19.2/ui.js"></script>
++<script src="../fassung/5.19.3/ui.js"></script>
+ <script>
+ 'use strict';
+ 
+ const APP_NAME = 'Neue App';
+ const APP_VERSION = '0.1.0';
+ // R-10.3: benötigte AppDesign-Fassung; ist eine andere geladen, erscheint beim Start ein Hinweis.
+-const AD_NEEDED = '5.19.2';
++const AD_NEEDED = '5.19.3';
+ // seit 5.4.0 (APD-142/J-3): AD-Bean application ganz oben – prüft beim Start die Fassung, auch wenn danach im Skript ein Fehler kommt; liefert die
+ // Versionszeile im Mehr-Menü und startet die App (application.launch() unten). Die Vorlage hat kein sw.js (serviceWorker: '').
+ const application = AD.createApplication({ name: APP_NAME, version: APP_VERSION, requires: AD_NEEDED, serviceWorker: '' });

@@ -5,6 +5,7 @@
 //                                   fehler.push(...await checkSearch(page, { term: 'Sydney' }));
 import { ROLL, RING, rolle, rollstand, navFertig, rollRuht, ruhe, warteBis } from './pruefe.mjs';
 import { safariWischen, safariModell, mausWieFinger, safariHalten, KLICK_NACH, mausKlickSpaet, obenOhneKlick, KEIN_KLICK_OBEN } from './safari.mjs';
+import { fingerTipp } from './tippen.mjs';
 const wait = (p, ms = 250) => p.waitForTimeout(ms);
 // R-2.3 (seit 4.25.1, APD-24): beim Tippen bleibt das Suchfeld dasselbe Element und behält den Fokus – sonst schließt Safari am
 // iPhone die Tastatur kurz und Kopf- und Suchzeile zittern bei jedem Buchstaben. Tippt Buchstabe für Buchstabe (und löscht
@@ -441,15 +442,16 @@ export async function checkTouchDuration(p, sel, E, { button = '.ad-field-clear'
   const state = () => p.evaluate(([sel, button]) => ({ n: window.__durN, value: document.querySelector(sel).value, focus: document.activeElement === document.querySelector(sel), big: !!document.querySelector(`${button}.highlighted`) }), [sel, button]);
   const once = async (was, nr, n = 1) => { const s = await state();
     if (s.n !== n) E(sel, `${was}: ${s.n} Wirkungen statt ${n || 'keiner'} (${nr})`); if (s.big) E(sel, `${was}: die Schaltfläche bleibt groß (${nr})`); if (!s.focus) E(sel, `${was}: das Feld hat keinen Fokus mehr (${nr})`); return s; };
+  const maus = async () => { const b = await p.locator(button).boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2); };   // p.click() ist in Chromium ein Finger (tippen.mjs)
   let value = text;
   const expect = (s, was, nr) => { value = value === '' ? text : ''; if (s.value !== value) { E(sel, `${was}: danach ‚${s.value}‘ statt ‚${value}‘ (${nr})`); value = s.value; } };
   for (const ms of durations) { await press(ms); await wait(p, 450); const was = `Finger ${ms} ms`; expect(await once(was, 'APD-124/B-19'), was, 'APD-124/B-19'); }
   await press(400, 40); await wait(p, 450); await once('Finger 40 px gewandert', 'APD-124/B-20', 0);
-  await p.evaluate(() => { window.__durN = 0; }); await p.click(button); await wait(p, 100); expect(await once('Maus', 'APD-124/B-21'), 'Maus', 'APD-124/B-21');
+  await p.evaluate(() => { window.__durN = 0; }); await maus(); await wait(p, 100); expect(await once('Maus', 'APD-124/B-21'), 'Maus', 'APD-124/B-21');
   await press(60); await wait(p, 100); expect(await once('Finger 60 ms', 'APD-124/B-21'), 'Finger 60 ms', 'APD-124/B-21');
-  await p.evaluate(() => { window.__durN = 0; }); await p.click(button); await wait(p, 100); expect(await once('Maus gleich nach dem Finger', 'APD-124/B-21'), 'Maus gleich nach dem Finger', 'APD-124/B-21');
+  await p.evaluate(() => { window.__durN = 0; }); await maus(); await wait(p, 100); expect(await once('Maus gleich nach dem Finger', 'APD-124/B-21'), 'Maus gleich nach dem Finger', 'APD-124/B-21');
   await wait(p, 450); await p.evaluate(button => { window.__durN = 0; document.querySelector(button).click(); }, button); await wait(p, 100); expect(await once('Klick ohne Zeiger (VoiceOver)', 'APD-124/B-21'), 'Klick ohne Zeiger (VoiceOver)', 'APD-124/B-21');
-  await p.evaluate(() => window.__durC.abort()); if (value === '') { await p.click(button); await wait(p, 100); }
+  await p.evaluate(() => window.__durC.abort()); if (value === '') { await maus(); await wait(p, 100); }
   await cdp?.detach();
 }
 // Seit 5.19.2 (P-154/5): das ⓧ des Suchfelds läuft über dieselbe Stelle – APD-124/B-22 Loslassen nicht gemeldet, APD-124/B-23 echtes Tippen mit dem Finger: leer, Fokus bleibt
@@ -458,7 +460,7 @@ export async function checkSearchClearTouch(p, { input, clear, text, where = '' 
   const next = async () => { await p.locator(input).fill(text); await p.locator(clear).waitFor(); };
   await checkMissingEnd(p, input, E, { button: clear, values: [''], times: 2, next, nr: 'APD-124/B-22' });
   if (await p.evaluate(() => navigator.maxTouchPoints > 0 || 'ontouchstart' in window)) {
-    await next(); await wait(p, 600); const b = await p.locator(clear).boundingBox(); await p.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); await wait(p, 300);
+    await next(); await wait(p, 600); const b = await p.locator(clear).boundingBox(); await fingerTipp(p, { x: b.x + b.width / 2, y: b.y + b.height / 2 }); await wait(p, 300);
     const s = await p.evaluate(i => ({ value: document.querySelector(i)?.value, focus: document.activeElement === document.querySelector(i) }), input);
     if (s.value !== '' || !s.focus) E(input, `Tippen auf das ⓧ: danach ‚${s.value}‘${s.focus ? '' : ', das Feld hat keinen Fokus mehr'} (APD-124/B-23)`);
   }
@@ -485,7 +487,7 @@ export async function checkClearTouch(p, sel, E, text = 'Eins zwei') {
       } else addEventListener('pointerdown', () => { let b = f.parentElement; while (b && !/auto|scroll/.test(getComputedStyle(b).overflowY)) b = b.parentElement; (b || document).dispatchEvent(new Event('scroll')); }, { ...o, once: true });
     }, { sel, art });
     const tippe = async () => { const z = await p.evaluate(() => { const r = document.querySelector('.ad-field-clear')?.getBoundingClientRect(); return r?.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; });
-      if (!z) return false; await p.touchscreen.tap(z.x, z.y); await wait(p, 200); return true; };
+      if (!z) return false; await fingerTipp(p, z); await wait(p, 200); return true; };
     const stand = () => p.evaluate(sel => { const f = document.querySelector(sel); return { wert: f.value, fokus: document.activeElement === f, undo: !!document.querySelector('.ad-field-clear.undo'), menu: window.__clearTouch.menu }; }, sel);
     if (!await tippe()) { E(sel, `${name}: kein ⓧ zum Antippen (${nr})`); return; }
     const s = await stand();
@@ -588,7 +590,8 @@ export async function checkPressPosition(p, { where = '' } = {}) {
 export async function checkClear(p, { open, fields = [], ohne = [], where = '' } = {}) {
   const errors = [], E = (sel, t) => errors.push(`${where ? where + ': ' : ''}R-5.6 ${sel}: ${t}`);
   const webkit = p.context().browser()?.browserType().name() === 'webkit';
-  if (open) { await open(); await wait(p, 350); }
+  // 1,6 s: so lange nach einer Berührung rollt ui.js beim Fokus für die Tastatur vor (touchedAt); hier geht keine auf, das Feld läge halb unter dem Fensterkopf (Finger seit 5.24.0)
+  if (open) { await open(); await wait(p, 1600); }
   const lage = sel => p.evaluate(sel => {
     const f = document.querySelector(sel), x = [...document.querySelectorAll('.ad-field-clear')].find(b => b.getClientRects().length && getComputedStyle(b).visibility !== 'hidden');
     if (!x) return { x: false, fokus: document.activeElement === f, wert: f.value };
@@ -620,6 +623,8 @@ export async function checkClear(p, { open, fields = [], ohne = [], where = '' }
     if (l.tab !== -1 || l.name !== name) E(sel, `${k} ${wann}: fokussierbar (tabIndex ${l.tab}) oder Bezeichnung ‚${l.name}‘ statt ‚${name}‘ (APD-81/C15)`);
   };
   const tippeX = async sel => {
+    // seit 5.24.0 (0070): warten, bis das ⓧ steht – nach dem Drehen gleitet das Fenster noch, der Klick traf sonst daneben (Zusammenarbeit 0 Nr. 1)
+    await p.evaluate(async () => { for (let y = NaN, gleich = 0, n = 0; n < 60 && gleich < 4; n++) { const t = document.querySelector('.ad-field-clear')?.getBoundingClientRect().top; gleich = t === y ? gleich + 1 : 0; y = t; await new Promise(r => setTimeout(r, 33)); } });
     const ziel = await p.evaluate(() => { const r = document.querySelector('.ad-field-clear')?.getBoundingClientRect(); return r && r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; });
     if (!ziel || ziel.y < 0 || ziel.y > p.viewportSize().height) { E(sel, `ⓧ nicht zu sehen (${JSON.stringify(ziel)}) (APD-63/X-2)`); return false; }
     await p.mouse.click(ziel.x, ziel.y); await wait(p, 150); return true;
@@ -1286,7 +1291,9 @@ export async function checkMessung(p, { menu, search, secret = [], where = '' } 
   await p.setViewportSize(vp); await wait(p, 400);
   const z = await p.evaluate(() => AD.measurement.zeilen);
   for (const [re, was] of [[/! start$/, 'Start'], [new RegExp(`! focus ${input.replace('#', '')}$`), 'Fokus auf das Suchfeld'], [/! eingabe 1$/, 'Eingabe (Länge 1)'], [/! eingabe 3$/, 'Eingabe (Länge 3)'],
-    [/! tippen /, 'Tippen'], [/! resize$/, 'Größenänderung'], [/ quer( |$)/, 'Lage quer'], [/! neuaufbau /, 'Neuaufbau']])
+    [/! tippen /, 'Tippen'], [/! resize$/, 'Größenänderung'], [/ quer( |$)/, 'Lage quer'], [/! neuaufbau /, 'Neuaufbau'],
+    // APD-188/T-2 (seit 5.21.0): beim Öffnen die Lage von Menü, Schaltfläche und Leiste (links/oben/rechts/unten)
+    [/! menü (-?[\d.]+\/){3}-?[\d.]+ an \S+ (-?[\d.]+\/){3}-?[\d.]+ leiste (-?[\d.]+\/){3}-?[\d.]+$/, 'die Lage des Menüs (APD-188/T-2)']])
     if (!z.some(x => re.test(x))) E(`Datei ohne Zeile für ${was}`);
   const kopf = z[1].split(/\s+/);
   for (const k of ['t', 'sy', 'inh', 'sh', 'ih', 'vh', 'vt', 'vvtop', 'fokus', 'lage']) if (!kopf.includes(k)) E(`Spalte ‚${k}‘ fehlt (${z[1]})`);
@@ -1596,8 +1603,10 @@ export async function checkGriff(p, { zeit = 2000, where = '' } = {}) {
   await p.evaluate(() => AD.scrollview.stop()); await wait(p, 300);
   // APD-37/F-11: ‚Ans Ende‘ kommt schnell an
   await rolle(p, 0); await wait(p, 200);
-  const t1 = Date.now();
+  // gezählt ab dem Klick, nicht ab dem Aufsetzen des Fingers (seit 5.24.0 liegt er in Chromium 130 ms auf)
+  await p.evaluate(() => { window.__ansEnde = 0; addEventListener('click', () => { window.__ansEnde = Date.now(); }, { capture: true, once: true }); });
   await p.click('.ad-scrollview-buttons button:last-of-type');
+  const t1 = await p.evaluate(() => window.__ansEnde) || Date.now();
   let an = false;
   for (let i = 0; i < 40 && !an; i++) { await wait(p, 100); const a = await g(); an = Math.abs(a.ende - a.y) <= 2; }
   if (!an || Date.now() - t1 > zeit + 300) E(`‚Ans Ende‘ braucht ${Date.now() - t1} ms (höchstens ${zeit}, APD-37/F-11)`);
@@ -1759,7 +1768,7 @@ export async function checkTastaturStill(p, { field, vorher = null, wechsel = nu
     if (!v.kb && n.y !== v.y && n.neu === false) E(`${name}: ${sel} gerollt, aber im Messmodus keine Zeile ‚neu fokussiert‘ (APD-36/B-16)`);
   };
   let v = await vorAntippen(field);
-  await film('APD-36/T-1/T-2 Feld antippen', () => p.tap(field));
+  await film('APD-36/T-1/T-2 Feld antippen', () => fingerTipp(p, field));
   await ueber('APD-36/T-1/T-2 Feld antippen', field);
   await nachAntippen('APD-36/T-1/T-2 Feld antippen', field, v);
   if (taste) {
@@ -1767,7 +1776,7 @@ export async function checkTastaturStill(p, { field, vorher = null, wechsel = nu
     await film('APD-36/B-6 Tastatur-Taste', () => p.evaluate(() => __safari.tastatur(false)));
     if (await p.evaluate(sel => document.activeElement === document.querySelector(sel), field)) E(`APD-36/B-6 nach der Tastatur-Taste hat ${field} noch den Fokus`);
     v = await vorAntippen(field);
-    await film('APD-36/B-6 erneut antippen', () => p.tap(field));
+    await film('APD-36/B-6 erneut antippen', () => fingerTipp(p, field));
     await ueber('APD-36/B-6 erneut antippen', field);
     await nachAntippen('APD-36/B-6 erneut antippen', field, v);
   }
@@ -1776,12 +1785,12 @@ export async function checkTastaturStill(p, { field, vorher = null, wechsel = nu
     // (ein Wischen beginnt mit einer Berührung – sie beendet die Rückstellung, APD-36/B-4)
     await p.evaluate(sel => document.querySelector(sel).closest('.dlg-body, #app > .rolle')?.dispatchEvent(new Event('touchstart', { bubbles: true })), wechsel);
     await p.locator(wechsel).scrollIntoViewIfNeeded(); await wait(p, 300);
-    await film('APD-36/T-5 Feld wechseln', () => p.tap(wechsel));
+    await film('APD-36/T-5 Feld wechseln', () => fingerTipp(p, wechsel));
     await ueber('APD-36/T-5 Feld wechseln', wechsel);
   }
   if (kapsel) {
     // APD-36/B-8: ↑ bei offener Tastatur – ein Antippen genügt (das Antippen schließt die Tastatur, gerollt wird danach)
-    await film('APD-36/B-8 ↑ bei offener Tastatur', () => p.tap(kapsel.hoch));
+    await film('APD-36/B-8 ↑ bei offener Tastatur', () => fingerTipp(p, kapsel.hoch));
     // seit 4.49.1: wartet, bis der Inhalt oben steht und die Tastatur zu ist (höchstens 3 s), statt fest 500 ms – die feste Pause war unter Last
     // zu kurz (scrollTop 3 bei noch laufendem Rollen); ein zweites Antippen gibt es hier nicht, also bleibt ‚ein Antippen genügt‘ geprüft
     await warteBis(p, () => document.querySelector('#app > .rolle').scrollTop <= 1 && !__safari.offen, { was: 'oben und Tastatur zu', max: 3000 });
@@ -1789,7 +1798,7 @@ export async function checkTastaturStill(p, { field, vorher = null, wechsel = nu
     if (r.offen) E('APD-36/B-8 nach ↑ ist die Tastatur noch offen');
     if (r.y > 1) E(`APD-36/B-8 ↑ bei offener Tastatur rollt nicht ganz nach oben (scrollTop ${r.y}) – zweites Antippen nötig`);
     // APD-36/B-7: danach ↓ – der Inhalt endet am Ende, kein Platz bleibt darunter
-    await p.tap(kapsel.ende); await wait(p, 300); await rollRuht(p);
+    await fingerTipp(p, kapsel.ende); await wait(p, 300); await rollRuht(p);
     const e = await p.evaluate(() => { const c = document.querySelector('#app > .rolle'), pl = parseFloat(c.style.getPropertyValue('--platz')) || 0;
       return { y: Math.round(c.scrollTop), max: Math.round(c.scrollHeight - c.clientHeight - pl), platz: pl }; });
     if (e.platz) E(`APD-36/B-7 nach ↑ und ↓ steht noch ${e.platz} px Platz unter dem Inhalt`);
@@ -2321,14 +2330,14 @@ export async function checkSheet(p, { open, change = null, field = null, ok = nu
       if (body.scrollTop + body.clientHeight >= body.scrollHeight - 1) leer = Math.round(b.bottom - parseFloat(bs.paddingBottom) - parseFloat(bs.borderBottomWidth) - ende);
     }
     const kb = !!window.__safari?.offen, sichtbar = Math.round(window.__safari ? __safari.hoehe() : vv?.height || innerHeight);
-    const schleier = document.querySelector('.blatt-schleier'), a = document.activeElement;
+    const schleier = document.querySelector('.sheet-scrim'), a = document.activeElement;
     return { open: d.open, top: Math.round(r.top - o), bottom: Math.round(r.bottom - o), left: Math.round(r.left), right: Math.round(r.right), width: +r.width.toFixed(1), height: Math.round(r.height), t: Math.round(t),
       radien: ['TopLeft', 'TopRight', 'BottomLeft', 'BottomRight'].map(k => parseFloat(cs[`border${k}Radius`]) || 0), wide: d.classList.contains('wide'),
-      phone: H.classList.contains('phone'), blatt: H.classList.contains('blatt'), faehrt: H.classList.contains('blatt-faehrt'),
+      phone: H.classList.contains('phone'), blatt: H.classList.contains('sheet-open'), faehrt: H.classList.contains('sheet-gliding'),
       zurueck: H.classList.contains('blatt-zurueck') || seite.some(e => { const s = getComputedStyle(e).scale; return s && s !== 'none' && parseFloat(s) < 0.99; }),
       sichtbar, h: innerHeight, w: innerWidth, frei: innerWidth - 2 * seitlich, oben: Math.max(10, safeTop), unten: Math.max(10, kb ? 0 : safeBottom), kb, leer,
       rollt: body ? body.scrollHeight > body.clientHeight + 1 : false, kopfTop: kopf ? Math.round(kopf.top - o) : null,
-      pop: [...document.querySelectorAll('.pop button')].map(b => b.textContent.trim()), geist: !!document.querySelector('.blatt-geist'),
+      pop: [...document.querySelectorAll('.pop button')].map(b => b.textContent.trim()), geist: !!document.querySelector('.sheet-ghost'),
       bg: cs.backgroundColor, soll, quer: matchMedia('(orientation: landscape) and (max-height: 500px)').matches,
       fBody: parseFloat(getComputedStyle(H).getPropertyValue('--f-body')) || 1,
       // APD-72: Abdunkelung (Schleier) und ob die Seite dahinter sich bewegt (verschoben bzw. verkleinert)
@@ -2358,7 +2367,7 @@ export async function checkSheet(p, { open, change = null, field = null, ok = nu
         sende('pointerdown', x, y, 0);
         for (let i = 1; i <= 4; i++) sende('pointermove', x + dx * i / 4, y + dy * i / 4, i);
         const t = getComputedStyle(d).translate, m = t && t !== 'none' ? Math.round(parseFloat(t.split(' ')[1]) || 0) : 0;
-        const zieht = document.documentElement.classList.contains('blatt-zieht');
+        const zieht = document.documentElement.classList.contains('sheet-dragging');
         sende('pointerup', x + dx, y + dy, 5);
         window.__b4 = `getroffen ${el.id || el.tagName.toLowerCase()}${el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : ''}, ${zieht ? 'gezogen' : 'nicht gezogen'} ${m} px`;
         return m;
@@ -2380,7 +2389,7 @@ export async function checkSheet(p, { open, change = null, field = null, ok = nu
     const l = await lage();
     if (l.open) { E(`${was}: das Fenster bleibt offen (${l.t} px versetzt, ${await p.evaluate(() => document.documentElement.className)}${l.pop.length ? ', Rückfrage offen' : ''})`); await zu(); return false; }
     // seit 4.49.0 (APD-85 Teil 3, APD-85/Z-4): statt fester 600 ms warten, bis Fenster und Abbild weg sind und keine Bewegung mehr läuft (höchstens 5 s)
-    await warteBis(p, () => !document.documentElement.classList.contains('blatt') && !document.querySelector('.blatt-geist') && !document.getAnimations().some(a => a.playState === 'running'), { max: 5000 });
+    await warteBis(p, () => !document.documentElement.classList.contains('sheet-open') && !document.querySelector('.sheet-ghost') && !document.getAnimations().some(a => a.playState === 'running'), { max: 5000 });
     const n = await lage();
     if (n.blatt || n.zurueck || n.schleier) E(`${was}: nach dem Schließen bleibt die Seite abgedunkelt bzw. zurückgewichen`);
     if (n.geist) E(`${was}: das Abbild des Fensters bleibt nach dem Schließen stehen`);
@@ -2408,7 +2417,7 @@ export async function checkSheet(p, { open, change = null, field = null, ok = nu
   if (!l.open) { E('das Fenster öffnet nicht'); return errors; }
   const reduziert = await p.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
   const ansicht = `${l.phone ? 'iPhone' : 'iPad'} ${l.w > l.h ? 'quer' : 'hoch'}`;
-  if (!l.blatt) E(`${nr('D-1')} html.blatt fehlt`);
+  if (!l.blatt) E(`${nr('D-1')} html.sheet-open fehlt`);
   form(l, 'nach dem Öffnen');
   if (l.t) E(`${nr('D-1', 'M-1')} das Fenster ruht nicht an seinem Platz (${l.t} px versetzt)`);
   if (l.bg !== l.soll) E(`${nr('D-20')} Hintergrund des Fensters ${l.bg} statt --dlg-bg (${l.soll})`);
@@ -2539,13 +2548,13 @@ export async function checkSheet(p, { open, change = null, field = null, ok = nu
   if (replace) {
     l = await auf();
     await replace();
-    const g = await p.evaluate(() => { const y = v => parseFloat(String(v ?? '0 0').split(' ')[1]) || 0, geist = document.querySelector('.blatt-geist'), d = document.getElementById('dlg');
+    const g = await p.evaluate(() => { const y = v => parseFloat(String(v ?? '0 0').split(' ')[1]) || 0, geist = document.querySelector('.sheet-ghost'), d = document.getElementById('dlg');
       const k = geist?.getAnimations()[0]?.effect.getKeyframes() || [];
       return { geist: !!geist, hinaus: k.length > 1 && (y(k.at(-1).translate) > y(k[0].translate) + 50 || +k.at(-1).opacity === 0),
         herein: d.getAnimations().some(a => { const f = a.effect.getKeyframes(); return f.length > 1 && (y(f[0].translate) > 50 && Math.abs(y(f.at(-1).translate)) < 1 || +f[0].opacity === 0); }) }; });
     if (!g.geist || !g.hinaus) E(`${nr('', 'M-13')} Fenster ersetzen: das alte gleitet nicht als Abbild hinaus (${JSON.stringify(g)})`);
     if (!g.herein) E(`${nr('', 'M-13')} Fenster ersetzen: das neue gleitet nicht herein`);
-    await ruhig(); await warteBis(p, () => !document.querySelector('.blatt-geist') && !document.getAnimations().some(a => a.playState === 'running'), { max: 4000 });
+    await ruhig(); await warteBis(p, () => !document.querySelector('.sheet-ghost') && !document.getAnimations().some(a => a.playState === 'running'), { max: 4000 });
     const n = await lage();
     if (!n.open || !mitte(n) || n.t) E(`${nr('', 'M-13')} nach dem Ersetzen steht das neue Fenster nicht ruhig in der Mitte (${text(n)}, ${n.t} px)`);
   }
@@ -2565,7 +2574,7 @@ export async function checkSheet(p, { open, change = null, field = null, ok = nu
     await p.waitForFunction(() => !document.getElementById('dlg').open, null, { timeout: 3000 }).catch(() => {});
     // die Bewegung des Abbilds selbst (Anfang und Ziel) – unter Last begann sie in WebKit erst nach über 120 ms (iPad hoch)
     const g = await p.evaluate(() => {
-      const g = document.querySelector('.blatt-geist'), y = v => Math.round(parseFloat(String(v ?? '0 0').split(' ')[1]) || 0);
+      const g = document.querySelector('.sheet-ghost'), y = v => Math.round(parseFloat(String(v ?? '0 0').split(' ')[1]) || 0);
       const k = g?.getAnimations()[0]?.effect.getKeyframes() || [];
       return { da: !!g, offen: document.getElementById('dlg').open, von: y(k[0]?.translate), nach: y(k.at(-1)?.translate), aus: k.length > 1 && +k.at(-1).opacity === 0,
         unten: g ? Math.round(innerHeight - g.getBoundingClientRect().top) : 0 };
@@ -2588,7 +2597,7 @@ export async function checkSheet(p, { open, change = null, field = null, ok = nu
       await p.setViewportSize(groesse); await wait(p, 400); await ruhig();
       const d = await lage(), w = `${mitFokus ? 'mit Fokus im Feld ' : ''}nach dem Drehen (${n})`;
       if (!d.open) { E(`${nr('D-15', 'M-11')} Drehen ${w} schließt das Fenster`); break; }
-      if (!d.blatt) E(`${nr('D-15')} ${w} fehlt html.blatt`);
+      if (!d.blatt) E(`${nr('D-15')} ${w} fehlt html.sheet-open`);
       if (d.t) E(`${nr('D-15', 'M-11')} ${w} ruht das Fenster nicht an seinem Platz (${d.t} px)`);
       if (mitFokus ? !ganz(d) : !mitte(d)) E(`${nr('D-15', 'M-11')} ${w} steht das Fenster nicht ${mitFokus ? 'ganz sichtbar' : 'in der Mitte'} (${text(d)})`);
       if (d.zurueck || d.seiteBewegt) E(`${nr('D-15', 'M-11')} ${w} weicht die Seite zurück`);
@@ -2629,7 +2638,7 @@ export async function checkSheet(p, { open, change = null, field = null, ok = nu
     const tippen = async () => {
       // ein Mauszug wählt Text aus, Chromium fokussiert beim Antippen einer Auswahl nicht (der Finger am Gerät wählt nichts aus)
       await p.evaluate(() => getSelection().removeAllRanges());
-      await p.locator(field).first().tap(); await wait(p, 600);
+      await fingerTipp(p, field); await wait(p, 600);
       return p.evaluate(({ sel, RI }) => {
         const f = document.querySelector(`#dlg ${sel}`) || document.querySelector(sel), b = f.closest('.dlg-body'), r = f.getBoundingClientRect(), br = b.getBoundingClientRect();
         const x = Math.round(br.left + 4), y = Math.round((r.top + r.bottom) / 2), t = document.elementFromPoint(x, y), o = visualViewport?.offsetTop || 0;
@@ -2988,6 +2997,15 @@ export async function checkFokus(p, { menue = null, untermenue = null, fenster =
     if (feld) { await p.locator(feld).focus(); await wait(p, 100); }
     await taste(p, 'Meta+Period'); await navFertig(p);
     if ((await offen()).dlg) { E('R-4.7', `⌘. ${feld ? 'aus einem Feld ' : ''}schließt das Fenster nicht`); await p.evaluate(() => AD.dlg.close()); }
+    // APD-124/B-29 (seit 5.24.0): dasselbe, wenn kurz vorher der Finger die Seite berührt hat – ui.js rollt dann beim Fokus zum Feld und verwirft 1 s lang den Klick danach (R-4.5, APD-36/B-3);
+    // Tasten dürfen darunter nicht leiden: Esc und ⌘. lösen das x selbst aus
+    if (feld) for (const k of ['Escape', 'Meta+Period']) {
+      await open(); await wait(p, 400); await navFertig(p);
+      const gerollt = await p.evaluate(async sel => { const f = document.querySelector(sel), c = f.closest('.dlg-body'), kopf = document.querySelector('#dlg .dlg-head'); let n = 0; const h = () => n++; f.addEventListener('blur', h);
+        for (const t of ['touchstart', 'touchend']) kopf.dispatchEvent(new Event(t, { bubbles: true })); f.focus({ preventScroll: true }); await new Promise(r => setTimeout(r, 100)); f.removeEventListener('blur', h); return n > 0 || c.style.getPropertyValue('--platz') !== ''; }, feld);
+      await taste(p, k); await navFertig(p);
+      if ((await offen()).dlg) { E('R-4.7', `${k === 'Escape' ? 'Esc' : '⌘.'} gleich nach einer Berührung und dem Fokus in ${feld}${gerollt ? ' (Inhalt rollt zum Feld)' : ''} schließt das Fenster nicht (APD-124/B-29)`); await p.evaluate(() => AD.dlg.close()); }
+    }
     // K4, V6: x mit Änderung → Sprechblase mit Fokus (ohne Rahmen); Eingabe nie die rote Aktion; Esc = Abbrechen, Fenster bleibt
     if (change) {
       await open(); await wait(p, 400); await navFertig(p); await change(); await wait(p);
@@ -3024,7 +3042,7 @@ export async function checkFokus(p, { menue = null, untermenue = null, fenster =
   // K9, R-3.4: Textfelder nie mit Fokus-Rahmen – antippen und mit Tab erreichen
   for (const f of felder) {
     if (!await p.locator(f).first().isVisible().catch(() => false)) continue;
-    await p.locator(f).first().tap(); await wait(p, 150);
+    await fingerTipp(p, f); await wait(p, 150);
     const r = await p.evaluate(sel => { const e = document.querySelector(sel), c = getComputedStyle(e); return document.activeElement === e && c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) > 0 ? `${c.outlineStyle} ${c.outlineWidth}` : ''; }, f);
     if (r) E('R-3.4', `Textfeld ${f} mit Fokus-Rahmen nach dem Antippen (${r})`);
     await p.evaluate(() => document.activeElement?.blur());
@@ -3092,7 +3110,7 @@ export async function checkFokusZurueck(p, faelle, { where = '' } = {}) {
 //   vorschau: öffnet die Vorschau der Ausgabe (Fenster mit .rt) · fenster: { open, feld } – für das Umschalten bei offenem Fenster (H5)
 export const KONTRAST = {
   hell: { '--accent': '#0040dd', '--danger-fill': '#d70015', '--danger': '#b3261e', '--sw-on': '#248a3d', '--warn': '#c93400', '--muted': '#3c3c43', '--ink': '#000000', '--line': '#8e8e93' },
-  dunkel: { '--accent': '#409cff', '--accent-fill': '#0060df', '--danger': '#ff6961', '--danger-fill': '#d70015', '--sw-on': '#30db5b', '--warn': '#ffb340', '--muted': '#c7c7cc', '--line': '#636366' },
+  dunkel: { '--accent': '#5cb8ff', '--accent-fill': '#0060df', '--danger': '#ff8a82', '--danger-fill': '#d70015', '--sw-on': '#30db5b', '--warn': '#ffb340', '--muted': '#c7c7cc', '--line': '#7c7c80' },
 };
 export async function checkKontrast(p, { vorschau = null, fenster = null, where = '' } = {}) {
   const errors = [], E = (r, t) => errors.push(`${where ? where + ': ' : ''}${r} ${t}`);
@@ -3210,6 +3228,36 @@ export async function checkMehrKnopf(p, { sel, untermenue = null, where = '' } =
   if (x.menue) E('APD-87/E-5: Esc schließt das Mehr-Menü nicht');
   if (x.art !== 'waagrecht') E(`APD-87/E-5: nach dem Schließen nicht wieder waagrecht (${x.art})`);
   if (x.on || x.exp !== 'false') E(`APD-87/E-11: nach dem Schließen noch hervorgehoben bzw. aria-expanded ${x.exp}`);
+  return errors;
+}
+
+// APD-187/T-1 bis APD-187/T-3, APD-188/T-1 (seit 5.21.0, R-4.1): Lage des Menüs unter seiner Schaltfläche (sel). Getippt wird wie mit einem echten Finger – ohne Dauer,
+// 120 ms und 400 ms aufgelegt; bis 5.20.0 wuchs die Schaltfläche dabei (R-3.6) und das Menü rutschte bis 7 px, ohne Dauer war es nicht zu sehen.
+//   APD-187/T-1 in einer festen Leiste (bar) beginnt das Menü genau an ihrem Ende – kein Streifen, keine Überdeckung (±0,6 px) · APD-187/T-2 seine Lage hängt nicht davon ab, wie
+//   lange der Finger liegt · APD-187/T-3 ohne Leiste (bar: null) 8 px unter der Schaltfläche in Ruhegröße · APD-188/T-1 barEnd: Ende der Leiste wie auf dem Foto des
+//   Geräts (±1 px). Gemessen erst nach dem Ende der Bewegung. Gibt Fehler zurück.
+export async function checkMenuPosition(p, { sel, bar = null, barEnd = null, where = '' } = {}) {
+  const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-4.1 ${t}`), z = v => v.toFixed(1).replace('.', ',');
+  const still = `!document.getAnimations().some(a => a.playState === 'running' || a.pending) && !document.querySelector('.zu-geist, .highlighted, .highlight-fade')`;
+  const bis = async (bedingung, was) => { const m = await warteBis(p, bedingung, { was, max: 5000 }); if (m) E(`${sel}: ${m}`); return !m; };
+  const lagen = [];
+  for (const ms of [0, 120, 400]) {
+    if (!await bis(`!document.querySelector('.menu, .layer') && ${still}`, 'Menü zu')) return errors;
+    const vor = await p.evaluate(([sel, bar]) => { const b = document.querySelector(sel), l = b && bar ? b.closest(bar) : null, r = b?.getBoundingClientRect();
+      return b && { unten: r.bottom, leiste: l ? l.getBoundingClientRect().bottom : null }; }, [sel, bar]);
+    if (!vor || (bar && vor.leiste === null)) { E(`${sel} ${vor ? `steht nicht in ${bar}` : 'fehlt'}`); return errors; }
+    await finger(p, sel, ms ? [['warte', ms]] : [], { fangen: false });
+    if (!await bis(`!!document.querySelector('.menu:not(.submenu) .mi') && ${still}`, `Menü nach ${ms} ms offen`)) return errors;
+    const m = await p.evaluate(() => { const r = document.querySelector('.menu:not(.submenu)').getBoundingClientRect(); return { oben: r.top, links: r.left }; });
+    const soll = bar ? vor.leiste : vor.unten + 8, ab = m.oben - soll;
+    if (Math.abs(ab) > 0.6) E(`APD-187/T-${bar ? 1 : 3} ${sel}, Finger ${ms} ms: Menü beginnt bei ${z(m.oben)} statt ${z(soll)} px (${bar ? `Ende der Leiste, ${ab > 0 ? 'dazwischen blitzt die Seite durch' : 'überdeckt sie'}` : '8 px unter der Schaltfläche'})`);
+    if (barEnd !== null && ms === 0 && Math.abs(vor.leiste - barEnd) > 1) E(`APD-188/T-1 ${sel}: Leiste endet bei ${z(vor.leiste)} px, am Gerät bei ${z(barEnd)} px`);
+    lagen.push(m);
+    await p.keyboard.press('Escape');
+  }
+  await bis(`!document.querySelector('.menu, .layer') && ${still}`, 'Menü zu');
+  for (const [i, m] of lagen.entries()) if (Math.abs(m.oben - lagen[0].oben) > 0.6 || Math.abs(m.links - lagen[0].links) > 0.6)
+    E(`APD-187/T-2 ${sel}: mit dem Finger ${[0, 120, 400][i]} ms steht das Menü bei ${z(m.links)}/${z(m.oben)}, ohne Dauer bei ${z(lagen[0].links)}/${z(lagen[0].oben)} px`);
   return errors;
 }
 
@@ -4593,14 +4641,41 @@ export const GLEITEN_456 = { 'ui.js': [
   ['el.scrollTop = y0 * (1 - gleitFeder(k));', 'el.scrollTop = y0 * Math.pow(1 - k, 3);'],
   ['Math.max(GLEIT_MIN_MS, (auf ? GLEIT_AUF_MS : GLEIT_ZU_MS) * Math.abs(nach - von))', 'Math.max(150, 350 * Math.abs(nach - von))'],
   ["bewegungRuhig() ? 'cubic-bezier(.2,.8,.2,1)' : auf ? GLEIT_FEDER : GLEIT_ZU", "'cubic-bezier(.2,.8,.2,1)'"],
-  ['Math.max(GLEIT_MIN_MS, (zu ? GLEIT_ZU_MS : GLEIT_AUF_MS) * Math.min(1, Math.abs(nach - von) / Math.max(1, blattZu())))', 'Math.max(220, Math.min(480, Math.abs(nach - von) * 0.9))'],
+  ['Math.max(GLEIT_MIN_MS, (zu ? GLEIT_ZU_MS : GLEIT_AUF_MS) * Math.min(1, Math.abs(nach - von) / Math.max(1, sheetClosedOffset())))', 'Math.max(220, Math.min(480, Math.abs(nach - von) * 0.9))'],
   ['dauer, zu ? GLEIT_ZU : GLEIT_FEDER, () =>', `dauer, ${K456}, () =>`],
-  ["{ duration: GLEIT_ZU_MS, easing: GLEIT_ZU, fill: 'forwards' }", `{ duration: Math.max(220, Math.min(420, (blattZu() - blattY) * 0.5)), easing: ${K456}, fill: 'forwards' }`],
-  ["bewegungRuhig() ? 200 : GLEIT_ZU_MS, bewegungRuhig() ? 'ease-out' : GLEIT_ZU, blattAus", `bewegungRuhig() ? 200 : 380, bewegungRuhig() ? 'ease-out' : ${K456}, blattAus`],
-  ['blattFahre(zu, () => { blattWieX(); if (dlg.open) blattFahre(0); });', 'blattFahre(zu, () => { blattWieX(); if (dlg.open) blattFahre(0); }, Math.max(180, Math.min(360, (zu - blattY) * 0.5)));'],
+  ["{ duration: GLEIT_ZU_MS, easing: GLEIT_ZU, fill: 'forwards' }", `{ duration: Math.max(220, Math.min(420, (sheetClosedOffset() - sheetOffset) * 0.5)), easing: ${K456}, fill: 'forwards' }`],
+  ["bewegungRuhig() ? 200 : GLEIT_ZU_MS, bewegungRuhig() ? 'ease-out' : GLEIT_ZU, hideSheet", `bewegungRuhig() ? 200 : 380, bewegungRuhig() ? 'ease-out' : ${K456}, hideSheet`],
+  ['glideSheet(zu, () => { closeSheetLikeButton(); if (dlg.open) glideSheet(0); });', 'glideSheet(zu, () => { closeSheetLikeButton(); if (dlg.open) glideSheet(0); }, Math.max(180, Math.min(360, (zu - sheetOffset) * 0.5)));'],
   ["dlg.classList.toggle('runter', !offen); ", ''],
   ["dlg.classList.remove('gleitet', 'runter'), GLEIT_AUF_MS + 50)", "dlg.classList.remove('gleitet', 'runter'), 300)"]],
   'design.css': [[/$/, '\ndialog.gleitet, dialog.gleitet.runter { transition: top .25s ease; }\n@media (prefers-reduced-motion: reduce) { dialog.gleitet, dialog.gleitet.runter { transition: none; } }\n']] };
+// Gegenproben mit altem Verhalten (seit 5.21.0, RLB-135): setzt in der ui.js, die die App lädt – egal welche Fassung –, nur die genannten Stellen auf den alten
+// Stand zurück. Eine ganze alte ui.js passt nicht mehr zur App (Namen seit 5.0.0). Bis 5.20.0 nannten drei Prüfungen eine feste Fassung: Der Austausch griff nach
+// dem nächsten Heben nicht mehr, und die Gegenprobe war still grün. Darum hier: Fehlt eine Stelle oder lädt die Seite eine andere Datei, endet das Skript sofort mit
+// ‚Gegenprobe ungültig‘ und Rückgabewert 2 (1 = Gegenprobe rot, wie gewollt).
+//   feld-rollen  Stand vor 4.56.0 (APD-115): das Feld rollt in die Mitte, Safari setzt den Fokus beim Feldwechsel selbst
+//   feld-cursor  Stand vor 4.57.0 (APD-126): der Cursor bleibt an der angetippten Stelle, Textfelder werden beim Löschen nicht niedriger
+//   leeren       Stand vor 4.57.0 (APD-124): nach dem ⓧ gibt es kein Rückgängig
+export const OLD_PLACES = {
+  'feld-rollen': [['  else n = Math.max(r.bottom + dy - unten, r.bottom - jetzt);\n  return n;', '  return (r.top + r.bottom) / 2 + dy - Math.max(oben + r.height / 2, sichtbar / 2 - 24);'],
+    ['if (!kbOffen() || e.changedTouches?.length !== 1 || !tap || performance.now() - tap.t > 800) return;', 'return;']],
+  'feld-cursor': [['const ceEnde = f => { try { const n = f.value.length; if (f.selectionStart !== n || f.selectionEnd !== n) f.setSelectionRange(n, n); } catch {} };', 'const ceEnde = () => {};'],
+    ["ta.style.height = '0px';", "ta.style.height = 'auto';"]],
+  leeren: [["if (f.value === '') fxRueck = { feld: f, text };", '']],
+};
+export async function restoreOldPlaces(p, name, places = OLD_PLACES[name]) {
+  const { readFileSync } = await import('node:fs'), ungueltig = t => { console.log(`✗ Gegenprobe ungültig (${name}): ${t}`); process.exit(2); };
+  if (!places) ungueltig(`unbekannt – es gibt ${Object.keys(OLD_PLACES).join(', ')}`);
+  let ersetzt = false;
+  await p.route(/\/fassung\/\d+\.\d+\.\d+\/ui\.js(\?.*)?$/, r => {
+    const datei = decodeURIComponent(new URL(r.request().url()).pathname);
+    let text = readFileSync(datei, 'utf8');
+    for (const [neu, alt] of places) { if (text.split(neu).length !== 2) ungueltig(`Stelle fehlt in ${datei.split('/').slice(-2).join('/')}: ${neu.trim().slice(0, 80)}`); text = text.replace(neu, () => alt); }
+    ersetzt = true;
+    return r.fulfill({ body: text, contentType: 'text/javascript' });
+  });
+  p.on('load', () => { if (!ersetzt && /^(file|http)/.test(p.url())) ungueltig('die Seite hat keine ui.js aus fassung/X.Y.Z/ geladen, nichts ersetzt'); });
+}
 const gleitenGegenFehlt = [];
 export async function gleitenGegenprobe(p) {
   if (process.env.PRUEF_V !== 'heute') return false;
@@ -4629,7 +4704,7 @@ export async function checkGleiten(p, { blatt = null, x = 'dialog[open] .dlg-hea
       try {
         const kf = (Array.isArray(k) ? k : [k]).filter(Boolean), props = [...new Set(kf.flatMap(f => Object.keys(f)))].filter(n => !['offset', 'easing', 'composite'].includes(n));
         const aendert = n => new Set(kf.map(f => String(f[n] ?? ''))).size > 1, cls = typeof this.className === 'string' ? this.className : '';
-        window.__gleitLog.push({ el: this.classList?.contains('blatt-geist') ? 'Abbild des Blatts' : this.id ? '#' + this.id : this.tagName.toLowerCase() + (cls ? '.' + cls.trim().split(/\s+/)[0] : ''),
+        window.__gleitLog.push({ el: this.classList?.contains('sheet-ghost') ? 'Abbild des Blatts' : this.id ? '#' + this.id : this.tagName.toLowerCase() + (cls ? '.' + cls.trim().split(/\s+/)[0] : ''),
           cls, d: Math.round(typeof o === 'number' ? o : o?.duration ?? 0), e: (o && typeof o === 'object' && o.easing) || 'linear',
           lage: props.some(n => LAGE.includes(n) && aendert(n)), deck: props.includes('opacity') && aendert('opacity'), von: kf[0]?.translate ?? null, nach: kf.at(-1)?.translate ?? null });
       } catch {}
@@ -4640,12 +4715,12 @@ export async function checkGleiten(p, { blatt = null, x = 'dialog[open] .dlg-hea
   });
   const log = () => p.evaluate(() => window.__gleitLog.splice(0));
   const sofort = an => p.evaluate(v => { window.__gleitSofort = v; }, an);
-  const ruht = async was => { const m = await warteBis(p, () => !document.getAnimations().some(a => a.playState === 'running') && !/(^|\s)(nav-|blatt-faehrt|blatt-zieht)/.test(document.documentElement.className), { was, max: 5000 }); await ruhe(p); return m; };
+  const ruht = async was => { const m = await warteBis(p, () => !document.getAnimations().some(a => a.playState === 'running') && !/(^|\s)(nav-|sheet-gliding|sheet-dragging)/.test(document.documentElement.className), { was, max: 5000 }); await ruhe(p); return m; };
   const zustand = () => p.evaluate(() => {
     const r = e => { if (!e || !e.getClientRects().length) return null; const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(Math.round); };
-    const d = document.getElementById('dlg'), s = document.querySelector('.blatt-schleier');
+    const d = document.getElementById('dlg'), s = document.querySelector('.sheet-scrim');
     return { Fenster: d?.open ? r(d) : null, Inhalt: r(document.getElementById('app')), Seitenleiste: r(document.getElementById('side')),
-      Abdunkelung: s ? [Math.round(+getComputedStyle(s).opacity * 100)] : null, Abbild: document.querySelector('.blatt-geist') ? [1] : null };
+      Abdunkelung: s ? [Math.round(+getComputedStyle(s).opacity * 100)] : null, Abbild: document.querySelector('.sheet-ghost') ? [1] : null };
   });
   const vergleiche = (wo, ist, soll) => {
     const ab = Object.keys(soll).filter(k => { const a = ist[k], b = soll[k]; if (!a || !b) return !a !== !b; return a.some((v, i) => Math.abs(v - b[i]) > 1); });
@@ -5450,7 +5525,7 @@ export async function checkWischen(p, { bean, aktionen, liste = '#side', kacheln
       if (st.pop || st.offen || st.tx) E(`W-14 nach ‚Abbrechen‘: Sprechblase ${!!st.pop}, Kachel offen ${st.offen}`);
       if (await alles() !== s0) E('W-14 ‚Abbrechen‘ ändert den Speicher', 'R-4.12');
       if (!await p.evaluate(k => document.activeElement === document.querySelector(k), kachel)) E('W-14 nach ‚Abbrechen‘ liegt der Fokus nicht auf der Kachel', 'R-1.8');
-      const rest = await p.evaluate(() => ({ layer: document.querySelectorAll('.layer').length, inert: [...document.querySelectorAll('[inert]')].filter(e => !e.closest('.blatt-geist, .zu-geist')).length }));
+      const rest = await p.evaluate(() => ({ layer: document.querySelectorAll('.layer').length, inert: [...document.querySelectorAll('[inert]')].filter(e => !e.closest('.sheet-ghost, .zu-geist')).length }));
       if (rest.layer || rest.inert) E(`W-25 nach dem Schließen bleibt es grau bzw. gesperrt (Ebenen ${rest.layer}, inert ${rest.inert})`, 'R-1.4');
     }
     // W-12: erste Aktion (‚Einstellen‘) – derselbe Weg wie im Kontextmenü, die Kachel ist zu; nach x Fokus auf der Kachel

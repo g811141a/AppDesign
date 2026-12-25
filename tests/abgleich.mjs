@@ -213,7 +213,14 @@ export async function checkSync(page, { gegenprobe = '' } = {}) {
         for (const d of [ipad, iphone]) { const x = inBin(d, 'x');
           if (E(d.data, 'x') || x?.b !== 'B iPhone' || S(x, 'k2').p !== 'P iPhone') FN(25, `auf dem iPhone geändert, danach auf dem iPad gelöscht (zuerst lädt das ${first}): in ‚Zuletzt gelöscht‘ auf dem ${d.name} fehlt die Eintragung vom iPhone (${J(x?.b)}, ${J(S(x, 'k2').p)}; R-9.3)`); }
       }
-      // Gelöscht mit einer Version ohne ‚Zuletzt gelöscht‘ (vor 4.71.0) oder vor mehr als 30 Tagen: offene Entscheidung (0069/E-3), hier nicht geprüft
+      // seit 5.25.0 (APD-197): mit einer Version ohne ‚Zuletzt gelöscht‘ gelöscht, oder vor mehr als 30 Tagen – hier kommt der Eintrag nach ‚Zuletzt gelöscht‘; endgültig Gelöschtes bleibt weg
+      for (const [was, wann, purged, da] of [['mit einer Version ohne ‚Zuletzt gelöscht‘', at(2), false, true], ['vor 40 Tagen', Date.now() - 40 * 864e5, false, true], ['endgültig', at(2), true, false]]) {
+        const ipad = devR('iPad'), iphone = devR('iPhone');
+        for (const g of [ipad, iphone]) { const e = E(g.data, 'x'); if (e) { e.changedAt = Math.min(e.changedAt || 0, wann - 1000); } }
+        actR(ipad, wann, del('x')); delete ipad.data[rdField]; const g = ipad.data.deleted.find(y => y.id === 'x'); if (g && purged) g.purged = true;
+        load(iphone, ipad); const b = inBin(iphone, 'x');
+        if (E(iphone.data, 'x') || !!b !== da) FN(25, `${was} auf dem iPad gelöscht: der Eintrag ${da ? 'fehlt auf dem iPhone in' : 'steht auf dem iPhone noch in'} ‚Zuletzt gelöscht‘ (APD-197/T-1)`);
+      }
       // Fall 26: das iPhone trägt etwas ein und löscht, das iPad ändert danach – der Eintrag bleibt, mit beidem
       for (const first of ['iPhone', 'iPad']) {
         const ipad = devR('iPad'), iphone = devR('iPhone');

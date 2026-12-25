@@ -1,4 +1,4 @@
-// AppDesign 5.20.0 · ui.js – gemeinsame Bausteine der iPad-Web-Apps von g811141a (Apple-like)
+// AppDesign 5.26.0 · ui.js – gemeinsame Bausteine der iPad-Web-Apps von g811141a (Apple-like)
 // Einbinden am Ende von <body>, vor dem Skript der App:  <script src="../AppDesign/fassung/X.Y.Z/ui.js"></script> (feste Fassung, R-10.3)
 // Klassisches Skript. Seit 5.0.0 (APD-145, R-1.14) steht global nur AD: die App ruft AD.<Name>, z. B. AD.setHtml(…), AD.createSync(…), AD.alert.
 //
@@ -25,7 +25,7 @@
 // Zeilen und Stellen der Gegenproben gleich bleiben. Am Ende gibt sie AD zurück – das Einzige, was global wird.
 const AD = (() => {
 // Version der Bausteine (R-10.3): die App vergleicht sie beim Start mit der benötigten Fassung.
-const AD_VERSION = '5.20.0';
+const AD_VERSION = '5.26.0';
 // ‚Bewegung reduzieren‘ (R-1.9) – die eine Abfrage für alle Bausteine (seit 4.64.0, APD-135/B-4.2; vorher fünfmal eigens gebaut)
 const bewegungRuhig = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 // APD-129 Teil 2 (seit 4.59.2, Messung 14.11.2026 arbeit/APD-129/messung-2026-11-14-2137.txt, Zeilen 9–17, 207–216, 263–272; Designrichtlinie 13
@@ -76,6 +76,7 @@ const ICONS = {
   'pencil': '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
   'trash': '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
   'mic': '<path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>',
+  'list-ordered': '<path d="M11 5h10"/><path d="M11 12h10"/><path d="M11 19h10"/><path d="M4 4h1v5"/><path d="M4 9h2"/><path d="M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02"/>',
   'chevron-up': '<path d="m18 15-6-6-6 6"/>',
   'chevron-down': '<path d="m6 9 6 6 6-6"/>',
   'chevron-left': '<path d="m15 18-6-6 6-6"/>',
@@ -126,8 +127,33 @@ function esc(s) {
 // Umbruchstelle, damit sie auch in Tabellen genau am Spaltenrand umbrechen, statt über die Zelle hinauszuragen (R-6.3).
 // Seit 4.8.0 nach ganzen Zeichen (Graphemen): zusammengesetzte Smileys wie 🤷🏻‍♂️ bleiben ganz. Normale Wörter bleiben ganz.
 const graphemeSeg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('de', { granularity: 'grapheme' }) : null;
+// Seit 5.26.0 (APD-201): sichtbare Zeichen eines Textes (ein zusammengesetzter Smiley ist eines) und nur die Smileys daraus
+const graphemes = text => graphemeSeg ? Array.from(graphemeSeg.segment(text || ''), s => s.segment) : Array.from(text || '');
+const isEmoji = symbol => /\p{Extended_Pictographic}/u.test(symbol);
+const emojis = text => graphemes(text).filter(isEmoji);
+// Seit 5.26.0 (APD-201): Rechnen mit Kalendertagen im Format JJJJ-MM-TT, unabhängig von Zeitzone und Zeitumstellung (Namen nach Foundation Calendar)
+//   calendar.today() · calendar.adding(iso, days) · calendar.days(from, to) – Zahl der Tage dazwischen · calendar.isDate(text)
+const calendar = (() => {
+  const utc = iso => { const [y, m, d] = iso.split('-').map(Number); return Date.UTC(y, m - 1, d); }, iso = ms => new Date(ms).toISOString().slice(0, 10);
+  return {
+    today() { const n = new Date(); return iso(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())); },
+    adding(day, days) { return iso(utc(day) + days * 864e5); },
+    days(from, to) { return Math.round((utc(to) - utc(from)) / 864e5); },
+    isDate(text) { return typeof text === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(Date.parse(text)); },
+  };
+})();
+// Seit 5.26.0 (APD-201, R-6.5, R-6.6): Kachel mit Feldern statt einer Tabelle – Kopf und je Feld Bezeichnung und Wert; Felder ohne Wert fehlen. headHtml und valueHtml sind HTML der App.
+//   fieldTileHtml({ headHtml, fields: [{ label, valueHtml, word }], className, attributes, interactive }) – word: die Bezeichnung ist ein Wort in normaler Schrift, sonst Emojis mit
+//   mittigen Buchstaben daneben · attributes: weitere Attribute (z. B. { 'data-day': … }) · interactive: antippbar (role=button, mit Tab erreichbar)
+function fieldTileHtml({ headHtml = '', fields = [], className = '', attributes = {}, interactive = false } = {}) {
+  const field = f => f.valueHtml ? `<div class="kv"><span class="k ${f.word ? 'word' : ''}"><span class="l">${f.word ? f.label : f.label.replace(/\p{L}+/gu, w => `<span class="w">${w}</span>`)}</span></span><span class="v">${f.valueHtml}</span></div>` : '';
+  return `<div class="box ${className}"${Object.entries(attributes).map(([k, v]) => ` ${k}="${v}"`).join('')}${interactive ? ' role="button" tabindex="0"' : ''}>
+      <div class="h">${headHtml}</div>
+      ${fields.map(field).join('\n      ')}
+    </div>`;
+}
 function breakable(text) {
-  return String(text ?? '').replace(/\S{21,}/gu, w => (graphemeSeg ? Array.from(graphemeSeg.segment(w), s => s.segment) : Array.from(w)).join('\u200B'));
+  return String(text ?? '').replace(/\S{21,}/gu, w => graphemes(w).join('\u200B'));
 }
 // Seit 4.42.0 (APD-90, R-10.5): Icon und Text eines Eintrags bleiben zusammen – ein Eintrag ist ein Block in der Zeile (.ict), die Zeile
 // bricht nur zwischen den Einträgen um; ist ein Eintrag allein zu lang, bricht er im Text, nie direkt nach dem Icon (festes Leerzeichen).
@@ -720,9 +746,9 @@ function createTextview(textarea, { text } = {}) {
     insertSymbol(symbol) {
       if (!f || !symbol) return;
       const v = f.value, pos = f.selectionStart ?? v.length, start = pos ? v.lastIndexOf('\n', pos - 1) + 1 : 0, head = v.slice(start, pos);
-      const alone = (graphemeSeg ? [...graphemeSeg.segment(head)].map(s => s.segment) : [...head]).every(g => /\p{Extended_Pictographic}/u.test(g) || /^\s+$/.test(g));
+      const alone = graphemes(head).every(g => isEmoji(g) || /^\s+$/.test(g));
       const before = alone ? v.slice(0, start) + head.trimEnd() + symbol + ' ' : v.slice(0, pos) + '\n' + symbol + ' ';
-      put(before + v.slice(pos), before.length, false);
+      put(before + v.slice(pos).replace(/^[ \t]+/, ''), before.length, false);   // seit 5.25.0 (APD-149/S-84, R-5.2): stand der Cursor vor einem Leerzeichen, blieben sonst zwei
     },
     on(name, fn) { const h = hoerer[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
   };
@@ -815,6 +841,8 @@ function createDecimal(element, { maximumFractionDigits = 2, maximumIntegerDigit
     inserted = now.slice(from, now.length - after.length);
     let before = strip(last.slice(0, from)), rest = strip(after);
     const end = last.length - after.length;
+    // Cursor gleich hinter bzw. vor unserem Tausenderpunkt: gelöscht wird die Ziffer daneben, der Punkt kommt von uns (Fund 0069/F-10, vorher blieb die Rücktaste ohne Wirkung)
+    if (!inserted && last.slice(from, end) === '.') { if (inputType === 'deleteContentBackward') before = before.slice(0, -1); else if (inputType === 'deleteContentForward') rest = rest.slice(1); }
     const reject = () => { show(last); if (document.activeElement === input) input.setSelectionRange(from, inserted ? end : from); };
     // Ziffern vor dem Komma ohne führende Nullen, Nachkommastellen; null: mehr, als das Feld annimmt
     const digits = t => strip(t).split(',')[0].replace(/^0+/, '').length;
@@ -1230,7 +1258,7 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
       const start = titelTipp; titelTipp = null;
       if (!scrollsToTop) return;
       if (start === null || performance.now() - start >= 600 || e.defaultPrevented) return;   // nur kurzes Antippen (R-2.5: lang = Blase)
-      if (navZug?.aktiv || blattZug?.aktiv || /(^|\s)(nav-|blatt-faehrt|blatt-zieht)/.test(document.documentElement.className)) return;
+      if (navZug?.aktiv || sheetDrag?.aktiv || /(^|\s)(nav-|sheet-gliding|sheet-dragging)/.test(document.documentElement.className)) return;
       const treffer = TITEL_OBEN.find(([s]) => e.target.closest?.(s));
       const el = treffer && treffer[1](e.target.closest(treffer[0]));
       if (!el || el.scrollTop <= 0) return;   // H-4: schon oben
@@ -1271,7 +1299,10 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
   // Tabellenkopf; vorher zog nur openAt den Kopf ab, nach dem Aus- und Einblenden der Seitenleiste stand der oberste Tag halb darunter
   const kopfHoehe = el => { const th = el?.closest?.('table')?.tHead?.querySelector('th');
     return th && !th.closest('thead')?.contains(el) && getComputedStyle(th).position === 'sticky' ? th.offsetHeight : 0; };
-  const keepKante = el => keepEdge() + kopfHoehe(el);
+  // Seit 5.24.0 (R-8.1, R-7.4): darunter auch die Hinweisleiste der AD-Bean notice, die über dem Inhalt stehen bleibt (gesperrt, gelöscht) – sonst stand der oberste
+  // Eintrag nach dem Drehen hinter ihr
+  const leisteHoehe = () => { const n = bean.element?.querySelector(':scope > .ad-notice.bar'); return n && getComputedStyle(n).position === 'sticky' ? n.offsetHeight : 0; };
+  const keepKante = el => keepEdge() + leisteHoehe() + kopfHoehe(el);
   const keepKey = e => e.dataset.day ? `[data-day="${CSS.escape(e.dataset.day)}"]` : `[data-keep="${CSS.escape(e.dataset.keep)}"]`;
   // Oberster sichtbarer Eintrag unter der Leiste; ganz oben → null (ganz oben bleibt ganz oben). Steht oben kein Eintrag
   // (Ende der Seite, z. B. Fazit und Statistik), zählt der Abstand zum Ende – ganz unten bleibt ganz unten (seit 4.21.1).
@@ -1581,7 +1612,7 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
     keepPlace,
     on(name, fn) { const l = listeners[name]; if (!l || typeof fn !== 'function') return () => {}; l.add(fn); return () => { l.delete(fn); }; },
     [SCROLLVIEW_PART]: {
-      onRoll, listenHold, listenTitle, listenButtons, listenTurn, updateFab, lockPage, unlockPage, holdAlign, restoreTop, restoreTurn, KEEP_SEL, keepTurnedFrom, keepTurning, keepTurnReported,
+      onRoll, leisteHoehe, listenHold, listenTitle, listenButtons, listenTurn, updateFab, lockPage, unlockPage, holdAlign, restoreTop, restoreTurn, KEEP_SEL, keepTurnedFrom, keepTurning, keepTurnReported,
       get textName() { return textName; }, get textPx() { return textPx(); },
     },
   };
@@ -1641,6 +1672,16 @@ function popoverMargins() {
   const g = safeRand();
   return { L: Math.max(12, g.left), R: Math.max(12, g.right), T: Math.max(12, g.top), B: Math.max(12, kbOffen() ? 0 : g.bottom) };
 }
+// Seit 5.21.0 (APD-187): Lage der Schaltfläche in Ruhegröße – unter dem Finger ist sie bis 1,3-fach gewachsen (R-3.6) und wächst um ihre Mitte; gemessen in
+// diesem Augenblick rutschte das Menü bis 7 px
+function restRect(el) {
+  const r = el.getBoundingClientRect(), t = getComputedStyle(el).transform, m = t && t !== 'none' ? new DOMMatrixReadOnly(t) : null;
+  if (!m || !(m.a > 0) || !(m.d > 0)) return r;
+  const w = r.width / m.a, h = r.height / m.d;
+  return new DOMRect(r.left + (r.width - w) / 2, r.top + (r.height - h) / 2, w, h);
+}
+// Seit 5.21.0 (APD-187): die feste Leiste, in der die Schaltfläche steht – Kopfzeile, Kopf der Seitenleiste, Fensterkopf
+const fixedBar = el => el.closest('.ad-navigationbar, .side-head, .dlg-head');
 function placeAt(el, anchor, align) {
   // R-4.5/R-8.1: Menü und Sprechblase stehen unter ihrer Schaltfläche und passen immer ganz auf den Bildschirm.
   // Reicht der Platz darunter nicht, scrollt ihr Inhalt darin (erst bei weniger als 200 px Platz darunter
@@ -1649,7 +1690,7 @@ function placeAt(el, anchor, align) {
   el.style.maxHeight = ''; el.style.overflowY = '';   // nach dem Drehen neu messen
   // Seit 4.29.0 (R-1.7, APD-63): Abstand 12 px vom Rand, mindestens aber die sicheren Ränder (Aussparung, Home-Leiste)
   const { L, R, T, B } = popoverMargins();
-  let r = anchor.getBoundingClientRect();
+  let r = align === 'beside' ? anchor.getBoundingClientRect() : restRect(anchor);
   const fit = room => { if (el.scrollHeight > room) { el.style.maxHeight = room + 'px'; el.style.overflowY = 'auto'; el.style.overscrollBehavior = 'contain'; } };
   let top;
   // Seit 4.10.0: ist neben dem Eintrag kein Platz (iPhone: Kachel so breit wie der Bildschirm), steht das Menü
@@ -1712,8 +1753,11 @@ function placeAt(el, anchor, align) {
     fit(bottom - T);
     top = Math.max(T, Math.min(r.top, bottom - el.offsetHeight));
   } else {
-    const below = innerHeight - r.bottom - 8 - B, above = r.top - 8 - T;
-    if (el.scrollHeight <= below || below >= 200 || below >= above) { fit(below); top = r.bottom + 8; }
+    // Seit 5.21.0 (APD-187): steht die Schaltfläche in einer festen Leiste, beginnt das Menü genau am Ende der Leiste (dazwischen blitzte die Seite durch),
+    // sonst 8 px unter der Schaltfläche; die Sprechblase steht immer 8 px darunter
+    const bar = el.classList.contains('menu') ? fixedBar(anchor) : null, start = bar ? Math.max(r.bottom, bar.getBoundingClientRect().bottom) : r.bottom + 8;
+    const below = innerHeight - start - B, above = r.top - 8 - T;
+    if (el.scrollHeight <= below || below >= 200 || below >= above) { fit(below); top = start; }
     else { fit(above); top = r.top - 8 - el.offsetHeight; }
   }
   const w = el.offsetWidth;
@@ -1960,7 +2004,7 @@ function createExpansiontooltip(root, { items = TITLE_ITEMS } = {}) {
     if (!t || !e.isPrimary || e.button > 0 || document.querySelector('.menu, .pop')) return;
     press = { t, x0: e.clientX, y0: e.clientY, timer: setTimeout(() => {
       press = null;
-      if (navZug?.aktiv || blattZug?.aktiv || !t.isConnected || !truncated(t)) return;
+      if (navZug?.aktiv || sheetDrag?.aktiv || !t.isConnected || !truncated(t)) return;
       clickLockUntil = performance.now() + 1000;   // das Loslassen danach löst nichts aus
       show(t);
     }, 600) };
@@ -2136,7 +2180,7 @@ function createLargecontentviewer(root, { items = BAR_ITEMS } = {}) {
     const k = e.target.closest?.(items);
     if (!k || !e.isPrimary || e.button > 0 || !document.documentElement.classList.contains('ts-ax')) return;
     press = { button: null, x0: e.clientX, y0: e.clientY, open: false, timer: setTimeout(() => {
-      if (!press || navZug?.aktiv || blattZug?.aktiv || !k.isConnected) { press = null; return; }
+      if (!press || navZug?.aktiv || sheetDrag?.aktiv || !k.isConnected) { press = null; return; }
       press.open = true; clickLockUntil = Infinity;   // der Klick nach dem Loslassen gehört der Großanzeige
       highlight.clear();   // die Rückmeldung beim Berühren übernimmt die Großanzeige (seit 5.12.0 über die AD-Bean highlight)
       show(k);
@@ -2315,6 +2359,45 @@ function onDayChange(fn) {
   plane();
 }
 
+// Lage eines schwebenden Hinweises unten (Meldung der AD-Bean pathmonitor, seit 4.15.0; AD-Bean notice mit style 'floating', APD-195): mittig im freien
+// Bereich neben einer sichtbaren Seitenleiste, mit Platz für ‚Nach oben / Ans Ende‘, über Backup-Kachel, Offline-Zeile, unterer Leiste und Tastatur.
+// stays: der Hinweis bleibt stehen – seine Breite hängt dann nicht davon ab, ob die Schaltflächen gerade zu sehen sind; am iPhone steht er über ihnen.
+// keepPlaced hält ihn an seiner Stelle, bis die zurückgegebene Funktion läuft.
+function placeFloatingNotice(t, stays = false) {
+  if (!t.getClientRects().length) return;
+  const side = document.getElementById('side'), phone = document.documentElement.classList.contains('phone');
+  const r = side && !side.hidden && !phone ? side.getBoundingClientRect() : null;
+  const left = r && r.width ? r.right : 0;
+  // Mittig im freien Bereich; seitlich Platz für ‚Nach oben / Ans Ende‘ (72 px je Seite)
+  t.style.setProperty('--toast-x', Math.round((left + innerWidth) / 2) + 'px');
+  const fab = document.querySelector('.ad-scrollview-buttons:not([hidden]):not(.unavailable):not(.off)');
+  // stays: neben den Schaltflächen, wenn dort genug Platz bleibt (sie wachsen mit der Textgröße), sonst über ihnen
+  const buttons = stays ? document.querySelector('.ad-scrollview-buttons')?.getBoundingClientRect() : null;
+  const margin = Math.max(144, 2 * Math.round((buttons?.width || 0) + 28));
+  const beside = stays ? !phone && innerWidth - left - margin >= 300 * (buttons?.width || 44) / 44 : fab || left || innerWidth >= 700;
+  t.style.setProperty('--toast-w', Math.max(200, Math.round(innerWidth - left - (beside ? stays ? margin : 144 : 32))) + 'px');
+  // Über einer festen unteren Leiste (iPhone, .bbar), sonst am unteren Rand
+  // iPhone-Startliste: über der Backup-Kachel bzw. (ohne Kachel, seit 4.34.0) über der Offline-Zeile – die Meldung verdeckt sie nicht
+  const bar = document.querySelector('.bbar')?.getBoundingClientRect();
+  const tile = !left && side && !side.hidden ? sideFootRect(side) : null;
+  // die kurze Meldung steht über einem Hinweis, der bleibt
+  const card = stays ? null : document.querySelector('.ad-notice.floating:not([hidden])');
+  if (card) placeFloatingNotice(card, true);   // zuerst: die Offline-Zeile hebt gerade auch ihn an
+  const below = card?.getBoundingClientRect();
+  const above = (box, gap) => box && box.height ? innerHeight - box.top - 28 + gap : 0;
+  const lift = Math.max(bar && bar.height ? innerHeight - bar.top : 0, above(tile, 10), above(beside ? null : buttons, 10), above(below, 10));
+  t.style.setProperty('--toast-lift', Math.round(lift) + 'px');
+}
+function keepPlaced(t, root = document.body, stays = false) {
+  const place = () => requestAnimationFrame(() => t.isConnected && placeFloatingNotice(t, stays));
+  placeFloatingNotice(t, stays);
+  // Wechselt die Seite, solange der Hinweis steht (z. B. iPhone: zurück in die Startliste), neu ausrichten
+  const watch = new MutationObserver(place);
+  watch.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+  window.addEventListener('resize', place);
+  return () => { watch.disconnect(); window.removeEventListener('resize', place); };
+}
+
 /* ---------- AD-Bean pathmonitor: Offline-Hinweis (seit 4.15.0, R-1.5, APD-6 Variante c; seit 5.20.0 als Bean, APD-136 Paket 4, R-1.13) ---------- */
 
 // Solange die App offline arbeitet, steht unter der Backup-Kachel (Seitenleiste bzw. Startliste) grau ‚Offline – alles
@@ -2334,24 +2417,6 @@ function createPathmonitor(root) {
   const hoerer = { change: new Set() };
   let status = 'satisfied', toastTimer = null, toastClose = null;
   const offline = () => status === 'unsatisfied';
-  function placeToast() {
-    const t = document.querySelector('.ad-pathmonitor-toast');
-    if (!t) return;
-    const side = document.getElementById('side');
-    const r = side && !side.hidden && !document.documentElement.classList.contains('phone') ? side.getBoundingClientRect() : null;
-    const left = r && r.width ? r.right : 0;
-    // Mittig im freien Bereich; seitlich Platz für ‚Nach oben / Ans Ende‘ (72 px je Seite)
-    t.style.setProperty('--toast-x', Math.round((left + innerWidth) / 2) + 'px');
-    const fab = document.querySelector('.ad-scrollview-buttons:not([hidden]):not(.unavailable):not(.off)');
-    t.style.setProperty('--toast-w', Math.max(200, Math.round(innerWidth - left - (fab || left || innerWidth >= 700 ? 144 : 32))) + 'px');
-    // Über einer festen unteren Leiste (iPhone, .bbar), sonst am unteren Rand
-    // iPhone-Startliste: über der Backup-Kachel bzw. (ohne Kachel, seit 4.34.0) über der Offline-Zeile – die Meldung verdeckt sie nicht
-    const bar = document.querySelector('.bbar')?.getBoundingClientRect();
-    const tile = !left && side && !side.hidden ? sideFootRect(side) : null;
-    const lift = Math.max(bar && bar.height ? innerHeight - bar.top : 0, tile && tile.height ? innerHeight - tile.top - 28 + 10 : 0);
-    t.style.setProperty('--toast-lift', Math.round(lift) + 'px');
-  }
-  window.addEventListener('resize', () => requestAnimationFrame(placeToast));
   function showToast() {
     toastClose?.();   // höchstens eine Meldung zugleich (samt Beobachter)
     clearTimeout(toastTimer);
@@ -2364,11 +2429,8 @@ function createPathmonitor(root) {
     if (t.showPopover) t.popover = 'manual';
     root.appendChild(t);
     try { t.showPopover?.(); } catch {}
-    placeToast();
-    // Wechselt die Seite, solange die Meldung steht (z. B. iPhone: zurück in die Startliste), neu ausrichten
-    const watch = new MutationObserver(() => requestAnimationFrame(placeToast));
-    watch.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
-    const close = toastClose = () => { watch.disconnect(); t.remove(); toastClose = null; };
+    const stopPlacing = keepPlaced(t, root);
+    const close = toastClose = () => { stopPlacing(); t.remove(); toastClose = null; };
     t.onclick = close;
     toastTimer = setTimeout(close, 4000);
     // R-1.8 (seit 4.35.0, V13): angesagt über den Ansage-Bereich (auch bei offenem Fenster), die Meldung selbst ohne role="status"
@@ -2498,8 +2560,7 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
   const latest = data => Math.max(0, ...data[list].map(e => e.changedAt || 0), ...(data.deleted || []).map(x => x.at || 0));
   // Seit 4.11.0 mit Feldlisten: taken – aus dem Backup übernommen (geleert: cleared), kept – hier neuer, das Backup ist älter.
   const same = (a, b) => (filled(a) ? JSON.stringify(a) : '') === (filled(b) ? JSON.stringify(b) : '');
-  // stamped: Felder mit Zeitpunkt, auch wenn sie auf beiden Seiten geleert sind – sonst ginge der Zeitpunkt des Leerens verloren, und ein älteres Backup
-  // brächte den alten Wert zurück (Fund 0072/D-3, seit 5.19.3)
+  // stamped (0069, D-3): auch Felder, die nur noch einen Zeitpunkt haben – auf beiden Geräten geleert. Fiele er weg, brächte ein älteres Backup den alten Wert zurück (R-9.3)
   const stampedOf = at => at && typeof at === 'object' ? Object.keys(at) : [];
   function mergeFields(l, r, timeL, timeR, stamped = []) {
     const out = {}, at = {}, taken = [], cleared = [], kept = [];
@@ -2588,6 +2649,9 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
     if (recentlyDeleted) {
       const rd = new Map(), inList = new Set(out.map(e => e.id));
       for (const x of [...(local[recentlyDeleted] || []), ...(remote[recentlyDeleted] || [])]) if (x?.id && (!rd.has(x.id) || rd.get(x.id).at < x.at)) rd.set(x.id, x);
+      // seit 5.25.0 (APD-197): Drüben ist die Frist schon um (oder das Gerät kennt ‚Zuletzt gelöscht‘ noch nicht), hier war der Eintrag bis jetzt da – er kommt hier nach
+      // ‚Zuletzt gelöscht‘ statt sofort zu verschwinden, nach der Frist beginnt sie mit dem Abgleich neu. Endgültig Gelöschtes (purged) bleibt weg
+      for (const [id, l] of L) { const g = del.get(id); if (!inList.has(id) && g && !g.purged && !rd.has(id)) rd.set(id, { id, item: l, at: recentlyDeletedLeft(g.at, recentlyDeletedDays.get(recentlyDeleted)) > 0 ? g.at : Date.now(), on: g.on }); }
       // der ganze Inhalt (R-7.10): dazu, was das andere Gerät noch in der Liste oder in ‚Zuletzt gelöscht‘ hat, je Feld das Neuere – sonst fehlte nach dem Wiederherstellen,
       // was dort vor dem Löschen geschrieben, aber noch nicht abgeglichen war (Fund 0069/F-6)
       const versions = x => [trashed(local, x.id), trashed(remote, x.id), L.get(x.id), R.get(x.id)].filter(i => i && i !== x.item);
@@ -2861,26 +2925,31 @@ const alert = createAlert(msg);
 // Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
 //   createNotice(element, { message, detail, buttons, style, icon, closable }) – macht element (z. B. ein leeres <div class="step">) zum Hinweis-Kasten
 //   n.message (HTML, lesen und setzen) · n.detail (HTML, Standard '') · n.buttons (Standard [], je { id, label, icon, primary }) – setzen baut neu auf
-//   n.style ('box' = Kasten, mittig; 'bar' = Hinweisleiste) · n.icon (Symbol der Leiste) · n.closable (x ‚Hinweis ausblenden‘ in der Leiste) – ebenso
+//   n.style ('box' = Kasten, mittig; 'bar' = Hinweisleiste; 'floating' = schwebende Karte unten) · n.icon (Symbol der Leiste) · n.closable (x ‚Hinweis ausblenden‘ in der Leiste) – ebenso
 //   n.remove() · n.on('action', ({ id }) => …) → abmelden – eine Schaltfläche wurde angetippt · n.on('close', …) – das x wurde angetippt
 // Seit 5.19.0 (APD-149 Stufe 5): Hinweisleiste (style 'bar'), z. B. ‚gesperrt‘ über einer Vorschau – Symbol, Text und Schaltfläche links in einer Zeile,
 // rechts das x; sie steht beim Rollen unter der Kopfzeile fest. Vorbild TipView (TipKit: Symbol, Text, Schaltfläche, x). Nach close nimmt die Bean die
 // Leiste weg, wenn die App sie nicht schon neu aufgebaut hat. Bis dahin baute das Reiselogbuch sie selbst (‚gesperrt‘).
-// CSS nur unter .ad-notice (Kasten; .ad-notice.bar Leiste mit .ad-notice-content, .ad-notice-icon, .ad-notice-text, .ad-notice-close) und
+// APD-195 (Entwurf): schwebende Karte (style 'floating') unten über der Seite, für einen Hinweis, der bleibt, bis man ihn antippt oder schließt – Text,
+// Schaltfläche und x in einer Zeile, Lage wie die Meldung ‚Du bist offline‘ (placeFloatingNotice). Sie sperrt nichts; angesagt wird sie von dem, der sie zeigt.
+// CSS nur unter .ad-notice (Kasten; .ad-notice.floating Karte; .ad-notice.bar Leiste mit .ad-notice-content, .ad-notice-icon, .ad-notice-text, .ad-notice-close) und
 // .ad-notice-buttons (Schaltflächenzeile).
 function createNotice(element, { message = '', detail = '', buttons = [], style = 'box', icon = '', closable = false } = {}) {
   const hoerer = { action: new Set(), close: new Set() };
   const stand = { message, detail, buttons, style, icon, closable };
+  let stopPlacing = null;
   const melde = (name, info) => hoerer[name].forEach(fn => { try { fn(info); } catch (e) { console.error(e); } });
   function aufbauen() {
     if (!(element instanceof Element)) return;
-    const leiste = stand.style === 'bar';
+    const karte = stand.style === 'floating', leiste = stand.style === 'bar' || karte;
     const knoepfe = (stand.buttons || []).map((b, i) => `<button type="button" data-i="${i}"${b.id ? ` id="${esc(b.id)}"` : ''}${b.primary ? ' class="primary"' : ''}>${b.icon ? ic(b.icon) : ''}${esc(b.label || '')}</button>`).join('');
     const text = `${stand.message || ''}${stand.detail ? `<div class="hint">${stand.detail}</div>` : ''}`, zeile = knoepfe ? `<div class="ad-notice-buttons">${knoepfe}</div>` : '';
-    element.classList.toggle('bar', leiste);
-    element.innerHTML = leiste ? `<div class="ad-notice-content" role="status">${stand.icon ? `<span class="ad-notice-icon">${ic(stand.icon)}</span>` : ''}<div class="ad-notice-text">${text}</div>${zeile}${
+    element.classList.toggle('bar', leiste && !karte);
+    element.classList.toggle('floating', karte);
+    element.innerHTML = leiste ? `<div class="ad-notice-content"${karte ? '' : ' role="status"'}>${stand.icon ? `<span class="ad-notice-icon">${ic(stand.icon)}</span>` : ''}<div class="ad-notice-text">${text}</div>${zeile}${
       stand.closable ? `<button type="button" class="round ad-notice-close" aria-label="Hinweis ausblenden">${ic('x')}</button>` : ''}</div>` : text + zeile;
     element.querySelectorAll('.ad-notice-buttons button').forEach(x => x.onclick = () => melde('action', { id: stand.buttons[+x.dataset.i]?.id || '' }));
+    stopPlacing?.(); stopPlacing = karte && element.isConnected ? keepPlaced(element, document.body, true) : null;
     const x = element.querySelector('.ad-notice-close');
     if (x) x.onclick = () => { melde('close'); if (x.isConnected) bean.remove(); };
     // seit 4.70.2 (P-124/F-1): steht der Kasten in einem offenen Hinweisfenster (AD-Bean alert), rechnet es Breite und Lage sofort neu
@@ -2890,10 +2959,10 @@ function createNotice(element, { message = '', detail = '', buttons = [], style 
     get message() { return stand.message; }, set message(v) { stand.message = v || ''; aufbauen(); },
     get detail() { return stand.detail; }, set detail(v) { stand.detail = v || ''; aufbauen(); },
     get buttons() { return [...stand.buttons]; }, set buttons(v) { stand.buttons = Array.isArray(v) ? v : []; aufbauen(); },
-    get style() { return stand.style; }, set style(v) { stand.style = v === 'bar' ? 'bar' : 'box'; aufbauen(); },
+    get style() { return stand.style; }, set style(v) { stand.style = ['bar', 'floating'].includes(v) ? v : 'box'; aufbauen(); },
     get icon() { return stand.icon; }, set icon(v) { stand.icon = v || ''; aufbauen(); },
     get closable() { return stand.closable; }, set closable(v) { stand.closable = !!v; aufbauen(); },
-    remove() { element?.remove?.(); },
+    remove() { stopPlacing?.(); stopPlacing = null; element?.remove?.(); },
     on(name, fn) { const h = hoerer[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
   };
   if (!(element instanceof Element)) { console.error('notice: element fehlt'); return bean; }
@@ -2927,7 +2996,6 @@ function createEmojibar(element, { defaults, usage, hidden, textview = null, lab
     return [...new Set([...Object.keys(n), ...defaults])].filter(m => !gone.has(m) && (defaults.includes(m) || n[m] > 0))
       .sort((a, b) => (n[b] || 0) - (n[a] || 0) || at(a) - at(b));
   };
-  const emojisIn = text => Array.from(graphemeSeg.segment(text || ''), s => s.segment).filter(s => /\p{Extended_Pictographic}/u.test(s));
   const ask = (sourceItem, message, action) => presentation.present('popover', { message, buttons: [{ label: action, cls: 'danger', value: true }, { label: 'Abbrechen', value: false }] },
     { sourceItem }).result.then(v => v === true);
   const scroller = () => element.querySelector('.ad-segmentedcontrol-scroll');
@@ -2965,8 +3033,8 @@ function createEmojibar(element, { defaults, usage, hidden, textview = null, lab
     get items() { return [...items]; },
     count(before, after) {
       const n = usage(), diff = {};
-      emojisIn(after).forEach(m => { diff[m] = (diff[m] || 0) + 1; });
-      emojisIn(before).forEach(m => { diff[m] = (diff[m] || 0) - 1; });
+      emojis(after).forEach(m => { diff[m] = (diff[m] || 0) + 1; });
+      emojis(before).forEach(m => { diff[m] = (diff[m] || 0) - 1; });
       for (const [m, d] of Object.entries(diff)) {
         if (!d) continue;
         n[m] = Math.max(0, (n[m] || 0) + d);
@@ -2986,6 +3054,341 @@ function createEmojibar(element, { defaults, usage, hidden, textview = null, lab
   return bean;
 }
 
+/* ---------- AD-Bean sidebarlist: Liste der Seitenleiste bzw. Startliste (seit 5.26.0, APD-201, R-3.5, R-4.2, R-7.6, R-7.7, R-1.13) ---------- */
+
+// Die Spalte primary der AD-Bean splitview: Kopf mit Titel und Anzahl, Platz für Schaltflächen und ‚Seitenleiste ausblenden‘, Suchzeile, Zeilen mit Abschnitten, leerer Zustand,
+// Fuß. Kurz tippen meldet select, lange drücken contextmenu. Bis 5.25.0 schrieben Reiselogbuch (zweimal) und Vorlage dasselbe selbst.
+// Namen nach Vorbild (Zusammenarbeit 1): UIKit UICollectionLayoutListConfiguration mit appearance ‚sidebar‘, HIG ‚Sidebars‘.
+// Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
+//   createSidebarlist(element, { title, subtitle, items, searchfield, placeholder, accessory, footer, replacement })
+//     title: Titel im Kopf · subtitle: Funktion (Zeilen aus items) → Anzahl darunter · items (Pflicht): Funktion → [{ id, titleHtml, detailHtml, section, current }] – section: Kopf vor der ersten Zeile
+//     jedes Abschnitts (z. B. das Jahr) · searchfield: AD-Bean der Suche in der Liste · placeholder: Funktion → leerer Zustand (HTML) · accessory: Funktion → HTML hinter den
+//     Zeilen · footer: Funktion → HTML unter der Liste (z. B. backup.tileHtml()) · replacement: Funktion (hideButton) → HTML anstelle von Kopf, Suche und Liste, '' = nichts ersetzen
+//   l.refresh() – neu zeichnen
+//   l.on('select', ({ id }) => …) · l.on('contextmenu', ({ id, row }) => …) · l.on('refresh', () => …) – gezeichnet, z. B. für commands.toolbar an .side-head .grp → abmelden
+function createSidebarlist(element, { title = '', subtitle = null, items, searchfield = null, placeholder = null, accessory = null, footer = null, replacement = null } = {}) {
+  const listeners = { select: new Set(), contextmenu: new Set(), refresh: new Set() };
+  const emit = (name, info) => listeners[name].forEach(fn => { try { fn(info); } catch (e) { console.error(e); } });
+  const hideButton = `<button type="button" class="round" id="sideHide" aria-label="Seitenleiste ausblenden">${ic('panel-left')}</button>`;
+  const rowHtml = (x, i, all) => `${x.section && (!i || all[i - 1].section !== x.section) ? `<h3 class="side-sec">${esc(x.section)}</h3>` : ''}<button type="button" class="side-row ${x.current ? 'current' : ''}" data-id="${esc(x.id)}">
+        <span class="t"><b>${x.titleHtml}</b>${x.detailHtml || ''}</span>${ic('chevron-right')}</button>`;
+  const listHtml = () => {
+    const rows = items();
+    return `
+    <div class="side-head"><div class="ttl"><h2>${esc(title)}</h2><small>${subtitle?.(rows) || ''}</small></div>
+      <span class="grp"></span>
+      ${hideButton}
+    </div>
+    ${searchfield?.html() || ''}
+    <div class="side-list">${rows.length ? rows.map(rowHtml).join('') : placeholder?.() || ''}${accessory?.() || ''}</div>`;
+  };
+  const bean = {
+    get title() { return title; }, set title(v) { title = v || ''; },
+    get items() { return items; }, get searchfield() { return searchfield; },
+    refresh() {
+      const other = replacement?.(hideButton) || '';
+      setHtml(element, `${other || listHtml()}
+    ${footer?.() || ''}`);
+      if (!other) emit('refresh');
+      const hide = element.querySelector('#sideHide'); if (hide) hide.onclick = () => splitview.hide('primary');
+      presentation.refresh();   // die Quelle eines offenen Fensters bzw. Menüs bleibt nach dem Neuaufbau getönt (R-3.3)
+      element.querySelectorAll('.side-list [data-id]').forEach(row => {
+        const press = createLongpress(row), id = row.dataset.id;
+        press.on('longpress', () => emit('contextmenu', { id, row }));
+        press.on('tap', () => emit('select', { id }));
+      });
+      if (!other) searchfield?.refresh();
+    },
+    on(name, fn) { const h = listeners[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
+  };
+  if (!(element instanceof Element) || typeof items !== 'function') { console.error('sidebarlist: element oder items fehlt'); return bean; }
+  element.dataset.adBean = 'sidebarlist';
+  element.classList.add('ad-sidebarlist');   // das Aussehen der Zeilen gilt auch außerhalb von #side
+  return bean;
+}
+
+/* ---------- AD-Bean autosave: Automatisch speichern und verwerfen (seit 5.26.0, APD-199, R-5.10, R-1.13) ---------- */
+
+// Ein Fenster zum Erfassen speichert von selbst: alle 10 s, sobald die App in den Hintergrund geht (dort hält iOS die Uhr an und kann die App beenden, 0069/F-3), und mit dem
+// Häkchen. ‚Änderungen verwerfen‘ stellt den Stand vom Öffnen her. Gespeichert wird nur, was sich seit dem letzten Speichern geändert hat – verglichen wird die Maske mit der
+// Maske, nicht mit den gespeicherten Daten, die Felder weglassen können (0069/F-4): ansehen ändert nichts. Bis 5.25.0 stand das im Reiselogbuch, je Fenster noch einmal.
+// Namen nach Vorbild (Zusammenarbeit 1): UIKit UIDocument (autosave, hasUnsavedChanges, revert).
+// Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
+//   createAutosave(sheet, { value, save, revert, interval }) – sheet: der Griff von presentation.present('sheet', …), nach dem Füllen aller Felder anlegen
+//     value (Pflicht): Funktion → Inhalt der Maske, vergleichbar über JSON (Text, Objekt oder null) · save (Pflicht): Funktion (value) schreibt ihn in die Daten der App und
+//     speichert; false = hat nicht geklappt, beim nächsten Mal noch einmal · revert: Funktion, stellt die Daten vom Öffnen her (nur nach dem Verwerfen) · interval (10000 ms)
+//   a.edited (nur lesen: anders als beim Öffnen – für dirty von presentation) · a.hasUnsavedChanges (nur lesen: anders als zuletzt gespeichert)
+//   a.save() – jetzt speichern, true, wenn gespeichert wurde (z. B. vor dem Blättern)
+//   a.on('save', ({ value }) => …) · a.on('revert', () => …) → abmelden
+// Endet von selbst mit dem Fenster (dismiss), auch wenn sein Inhalt ersetzt wird. Unter dem Titel steht ‚Automatisch gespeichert um …‘ (nie angesagt, R-1.8 V11).
+function createAutosave(sheet, { value, save, revert = null, interval = 10000 } = {}) {
+  const listeners = { save: new Set(), revert: new Set() };
+  const emit = (name, info) => listeners[name].forEach(fn => { try { fn(info); } catch (e) { console.error(e); } });
+  const read = () => { const v = value(); return [v, JSON.stringify(v ?? null)]; };
+  let opened = '', saved = '', running = false;
+  const bean = {
+    get interval() { return interval; },
+    get edited() { return running && read()[1] !== opened; },
+    get hasUnsavedChanges() { return running && read()[1] !== saved; },
+    save() {
+      if (!running) return false;
+      const [v, text] = read(); if (text === saved) return false;
+      if (save(v) === false) return false;
+      saved = text;
+      const line = sheet.el?.querySelector('.dlg-head .sub'); if (line) line.textContent = `Automatisch gespeichert um ${dateformatter.string(Date.now(), 'time')}`;
+      emit('save', { value: v });
+      return true;
+    },
+    on(name, fn) { const h = listeners[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
+  };
+  if (!sheet?.on || typeof value !== 'function' || typeof save !== 'function') { console.error('autosave: sheet, value oder save fehlt'); return bean; }
+  [, opened] = read(); saved = opened; running = true;
+  const timer = setInterval(bean.save, interval), hidden = () => { if (document.visibilityState === 'hidden') bean.save(); };
+  document.addEventListener('visibilitychange', hidden); addEventListener('pagehide', bean.save);
+  sheet.on('dismiss', e => {
+    if (!running) return;
+    if (e.reason !== 'replaced' && e.returnValue === 'ok') bean.save();
+    running = false; clearInterval(timer); document.removeEventListener('visibilitychange', hidden); removeEventListener('pagehide', bean.save);
+    if (e.reason !== 'replaced' && e.returnValue !== 'ok') { revert?.(); emit('revert'); }
+  });
+  if (sheet.el) sheet.el.dataset.adBean = 'autosave';
+  return bean;
+}
+
+/* ---------- AD-Bean validation: Pflichtfelder prüfen (seit 5.26.0, APD-200, R-5.3, R-1.8, R-1.9, R-1.13) ---------- */
+
+// Prüft die Angaben eines Fensters. Eine Meldung erscheint rot unter ihrem Feld, aber erst nach einer Eingabe: wenn ein Textfeld leer verlassen oder geleert wurde, sonst mit
+// touch(). Das Häkchen zeigt alle fehlenden Angaben und springt zur ersten; ohne Änderung schließt es einfach. Meldung, roter Rand und Ansage kommen aus der AD-Bean field
+// (setError). Bis 5.25.0 schrieben Reiselogbuch und Vorlage das je Fenster selbst. Apple: HIG ‚Entering data‘ – Werte früh prüfen; einen Baustein dafür gibt es nicht.
+// Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
+//   createValidation(root, { rules, unchanged }) – root: das Fenster (dialog) mit dem Häkchen #dlgOk
+//     rules (Pflicht): { Name: { fields, message, text, after } } – fields: Eingabefelder (Liste, darf leer sein) · message: Element oder Selektor der Meldung · text: Funktion →
+//     Meldung, '' = in Ordnung · after: Name einer anderen Regel – ihre Eingabe genügt, damit auch diese Meldung erscheint
+//     unchanged: Funktion, true = nichts geändert, das Häkchen schließt ohne Prüfung
+//   v.isValid (nur lesen: ohne Meldungen zu zeigen) · v.validate() – prüfen und Meldungen zeichnen, true = alles in Ordnung · v.touch(name) – die Angabe wurde geändert
+function createValidation(root, { rules, unchanged = null } = {}) {
+  const state = new Map(Object.entries(rules || {}).map(([name, r]) => [name, { ...r, fields: [r.fields || []].flat(), box: typeof r.message === 'string' ? root?.querySelector?.(r.message) : r.message, touched: false, filled: false }]));
+  const bean = {
+    get isValid() { return [...state.values()].every(r => !r.text()); },
+    validate() {
+      let valid = true;
+      for (const r of state.values()) {
+        const text = r.text(); if (text) valid = false;
+        field.setError(r.fields, r.box, text && (r.touched || state.get(r.after)?.filled) ? text : '');
+      }
+      return valid;
+    },
+    touch(name) { const r = state.get(name); if (r) r.touched = true; return bean.validate(); },
+  };
+  if (!(root instanceof Element) || !state.size || [...state.values()].some(r => !r.box || typeof r.text !== 'function')) { console.error('validation: root, rules, message oder text fehlt'); return bean; }
+  for (const [name, r] of state) for (const f of r.fields.filter(x => x.matches('textarea, input[type=text]'))) {
+    r.filled ||= Boolean(f.value.trim());
+    f.addEventListener('input', () => { if (f.value.trim()) r.filled = true; else if (r.filled) r.touched = true; bean.validate(); });
+    f.addEventListener('blur', () => bean.touch(name));
+  }
+  root.querySelector('#dlgOk')?.addEventListener('click', e => {
+    if (unchanged?.()) { e.preventDefault(); root.close('cancel'); return; }
+    if (bean.validate()) return;
+    e.preventDefault();
+    state.forEach(r => { r.touched = true; }); bean.validate();
+    // Fokus aufs erste fehlerhafte Feld; fehlt nur eine Auswahl ohne Eingabefeld, auf die erste Schaltfläche ihres Abschnitts
+    if (field.focusFirstInvalid(root)) return;
+    const step = [...state.values()].find(r => !r.box.hidden)?.box.closest('.step');
+    step?.scrollIntoView({ behavior: bewegungRuhig() ? 'instant' : 'smooth', block: 'center' }); focus(step?.querySelector('button'));
+  });
+  root.dataset.adBean = 'validation';
+  bean.validate();
+  return bean;
+}
+
+/* ---------- AD-Bean guidedform: Geführte Erfassung (seit 5.23.0, APD-139, R-5.2, R-5.3, R-5.5, R-5.6, R-5.10, R-5.11, R-1.8, R-1.13) ---------- */
+
+// Führt Seite für Seite durch ein vorhandenes Formular in einem Fenster (Gestaltung A + E, Muster arbeit/APD-139 0063 Muster geführte Erfassung.html). Die Bean zeigt die
+// vorhandenen Felder, sie kopiert nichts: was nicht zur Seite gehört, ist ausgeblendet (display: none, also auch nicht mit Tab erreichbar). Darum gilt alles weiter, was die
+// Felder können – ⓧ und Rückgängig, Vorschläge, Smiley-Leisten, Fehlermeldung, automatisches Speichern, Cursor am Ende. Die Maske selbst bleibt unverändert.
+// Apple: HIG ‚Sheets‘ (developer.apple.com/design/human-interface-guidelines/sheets) – ab dem zweiten Schritt ersetzt ‚Zurück‘ das ‚Abbrechen‘, nie alle drei zusammen;
+// HIG ‚Entering data‘. Einen Baustein dafür gibt es nicht, Name nach der Aufgabe.
+// Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
+//   createGuidedform(form, { pages, active }) – form: das Formular eines Fensters mit .dlg-head und .dlg-body; die Bean setzt das Icon ‚Geführt erfassen‘ in die Kopfzeile
+//     pages (Pflicht): Liste { title, hint, elements, when, value } – elements: Selektoren oder Elemente, die zusammen eine Seite sind · when: Funktion, gibt es die Seite
+//     gerade · value: Funktion → Text für die Übersicht (ohne: der Inhalt der Felder und das Ausgewählte)
+//   g.active (aus, setzbar) · g.index (nur lesen, ab 0; −1 = Übersicht) · g.count (nur lesen, Zahl der Seiten, die es gerade gibt)
+//   g.next() · g.back() · g.show(index) · g.overview()
+//   g.on('change', ({ index }) => …) – andere Seite · g.on('complete', () => …) – ‚Fertig‘ in der Übersicht, danach steht wieder die Maske da
+function createGuidedform(form, { pages = [], active = false } = {}) {
+  const listeners = { change: new Set(), complete: new Set() };
+  const emit = (name, info) => listeners[name].forEach(fn => { try { fn(info); } catch (e) { console.error(e); } });
+  const FIELDS = 'textarea, input:not([type=checkbox], [type=radio], [type=hidden])';
+  let running = false, current = null, last = null, chrome = 0;   // current: die gezeigte Seite, null = Übersicht; last: die letzte gezeigte Seite
+  let head, body, toggle, backButton, progress, bar, stepButton, foot, title, list;
+  const elementsOf = p => (p.elements || []).flatMap(e => typeof e === 'string' ? [...form.querySelectorAll(e)] : [e]).filter(Boolean);
+  const available = () => pages.filter(p => (!p.when || p.when()) && elementsOf(p).length);
+  const shown = e => !e.closest('[hidden]');
+  const valueOf = p => {
+    if (p.value) return String(p.value() || '').trim();
+    const all = sel => elementsOf(p).flatMap(e => [...(e.matches(sel) ? [e] : []), ...e.querySelectorAll(sel)]).filter(shown);
+    return [all('[aria-pressed="true"]').map(b => b.textContent.trim()).join(' '), ...all(FIELDS).map(f => f.value.trim())].filter(Boolean).join(', ').replace(/\s*\n+\s*/g, ' · ');
+  };
+  const setClass = (name, on) => form.classList.toggle(name, on);
+  const make = (tag, cls, html = '') => { const e = document.createElement(tag); if (tag === 'button') e.type = 'button'; e.className = cls; e.innerHTML = html; return e; };
+
+  // Klassen an den Teilen der Maske, nur solange geführt: ausgeblendet, unsichtbare Beschriftung, Kasten ohne Karte, Kopf des Kastens, Optionen links
+  const PARTS = { '.step': 'ad-guidedform-plain', '.step-head': 'ad-guidedform-row', '.head-checks': 'ad-guidedform-checks' };
+  const MARKS = ['ad-guidedform-off', 'ad-guidedform-label', ...Object.values(PARTS)];
+  const icon = name => ic(name, 'ad-guidedform-icon');
+  function unmark() { form.querySelectorAll(MARKS.map(m => `.${m}`).join()).forEach(e => e.classList.remove(...MARKS)); }
+  // Nur die Elemente der Seite bleiben stehen. Die Beschriftung eines Felds, die nicht zur Seite zählt, sieht man nicht, sie gibt dem Feld aber weiter seinen Namen (R-1.8).
+  function mark() {
+    unmark();
+    const els = current ? elementsOf(current) : [];
+    const labels = [...body.querySelectorAll('label[for]')].filter(l => { const f = form.querySelector(`#${CSS.escape(l.htmlFor)}`); return f && els.some(e => e.contains(f)) && !els.some(e => e.contains(l)); });
+    const walk = node => [...node.children].forEach(c => {
+      if (c === title || c === list || c.classList.contains('ad-field-clear') || els.includes(c)) return;
+      if (labels.includes(c)) c.classList.add('ad-guidedform-label');
+      else if (els.some(e => c.contains(e)) || labels.some(l => c.contains(l))) walk(c);
+      else c.classList.add('ad-guidedform-off');
+    });
+    walk(body);
+    Object.entries(PARTS).forEach(([sel, cls]) => body.querySelectorAll(sel).forEach(e => e.classList.add(cls)));
+    [...head.querySelectorAll('.hr > *')].forEach(c => { if (c !== toggle && c.id !== 'dlgOk') c.classList.add('ad-guidedform-off'); });
+  }
+  // Fortschritt, Übersicht und Fußzeile nach dem Stand der Felder
+  function update() {
+    if (!running || !form.isConnected) return;
+    let list0 = available();
+    if (current && !list0.includes(current)) { current = list0.find(p => pages.indexOf(p) > pages.indexOf(current)) || list0.at(-1) || null; last = current; render(); return; }
+    const i = list0.indexOf(current), n = list0.length, name = current ? `Schritt ${i + 1} von ${n}` : 'Übersicht';
+    const parts = list0.map((p, k) => `<i${(current ? k <= i : valueOf(p)) ? ' class="on"' : ''}></i>`).join(''), html = name + icon(current ? 'chevron-down' : 'chevron-up');
+    if (bar.innerHTML !== parts) bar.innerHTML = parts;
+    if (stepButton.dataset.step !== name) { stepButton.dataset.step = name; stepButton.innerHTML = html; }
+    stepButton.setAttribute('aria-label', current ? `${name}, Übersicht zeigen` : 'Übersicht schließen');
+    stepButton.setAttribute('aria-expanded', String(!current));
+    const text = !current ? 'Fertig' : valueOf(current) ? 'Weiter' : 'Überspringen';
+    if (foot.firstChild.textContent !== text) foot.firstChild.textContent = text;
+    if (!current) {
+      const rows = list0.map((p, k) => { const v = valueOf(p);
+        return `<button type="button" class="irow" data-page="${k}"><span class="ad-guidedform-state${v ? ' on' : ''}">${v ? icon('check') : ''}</span><span class="t"><b>${esc(p.title)}</b><small class="ad-guidedform-value">${esc(v) || 'noch leer'}</small></span>${ic('chevron-right')}</button>`; }).join('');
+      if (list.innerHTML !== rows) list.innerHTML = rows;
+    }
+    const x = head.querySelector('#dlgX'), back = !current || i > 0;
+    if (x) x.hidden = back;
+    backButton.hidden = !back;
+  }
+  function render(direction = 0) {
+    const field0 = form.contains(document.activeElement) && document.activeElement.matches(CE) ? document.activeElement : null;
+    title.hidden = !current; list.hidden = !!current;
+    if (current) { title.innerHTML = `<h4>${esc(current.title)}</h4>${current.hint ? `<p>${esc(current.hint)}</p>` : ''}`; last = current; }
+    mark();
+    update();
+    body.scrollTop = 0;
+    // Tastatur bleibt ruhig: war sie offen und hat die neue Seite ein Textfeld, geht der Cursor noch in derselben Berührung dorthin; sonst schließt sie
+    if (field0 && !shownNow(field0)) { const next = textFields()[0]; next ? next.focus() : field0.blur(); }
+    form.querySelectorAll('textarea').forEach(ta => { if (shownNow(ta)) field.sizeToFit(ta); });
+    segmentedcontrol.refresh(body);
+    if (direction) slide(direction);
+    fit();
+  }
+  const shownNow = e => e.getClientRects().length > 0;
+  const textFields = () => current ? [...body.querySelectorAll(CE)].filter(f => shownNow(f) && !f.disabled && !f.readOnly) : [];
+  // Der Inhalt gleitet von der Seite herein; ‚Bewegung reduzieren‘ überblendet nur (R-1.12). Nie ganz durchsichtig: beginnt die Bewegung verspätet, stünde sonst kurz eine leere Seite da
+  function slide(direction) {
+    const from = bewegungRuhig() ? { opacity: .4 } : { opacity: .4, transform: `translateX(${direction * 48}px)` };
+    [...body.children].filter(shownNow).forEach(c => c.animate?.([from, { opacity: 1, transform: 'none' }], { duration: 250, easing: 'ease-out' }));
+  }
+  // Wenig Höhe (iPhone quer mit Tastatur, große Schrift): Fortschritt und ‚Weiter‘ in einer Zeile, damit das Feld Platz behält
+  function fit() {
+    if (!running) return;
+    const compact = form.classList.contains('ad-guidedform-compact');
+    if (!compact) chrome = head.offsetHeight + progress.offsetHeight + foot.offsetHeight;
+    const next = form.clientHeight < chrome + 120;
+    if (next !== compact) setClass('ad-guidedform-compact', next);
+  }
+  const resized = window.ResizeObserver ? new ResizeObserver(() => { if (form.isConnected) fit(); else resized.disconnect(); }) : null;
+  const say = () => { const p = available(); liveregion.announce(current ? `Schritt ${p.indexOf(current) + 1} von ${p.length}, ${current.title}` : 'Übersicht'); };
+  function go(page) {
+    if (!running || page === current) return;
+    const at = p => p ? pages.indexOf(p) : pages.length, direction = at(page) > at(current) ? 1 : -1;
+    current = page;
+    render(direction);
+    say();
+    emit('change', { index: bean.index });
+  }
+  // R-5.3: mit einem Fehler auf der Seite geht es nicht weiter, der Cursor geht ins fehlerhafte Feld
+  function blocked() {
+    const wrong = current && [...body.querySelectorAll('[aria-invalid="true"]')].find(shownNow);
+    if (wrong) field.focusFirstInvalid(body);
+    return !!wrong;
+  }
+  const onKey = e => {
+    // R-5.5 in der geführten Erfassung: in einzeiligen Feldern geht die Eingabetaste weiter – zum nächsten einzeiligen Feld der Seite, sonst zur nächsten Seite
+    if (!running || e.key !== 'Enter' || e.isComposing || e.defaultPrevented || !current || !e.target.matches?.(SINGLE_LINE)) return;
+    e.preventDefault();
+    const f = textFields(), next = f[f.indexOf(e.target) + 1];
+    if (next) next.focus(); else bean.next();
+  };
+  const later = () => setTimeout(update);
+  function setHints(on) {
+    body.querySelectorAll(SINGLE_LINE).forEach(f => {
+      if (on) { f.dataset.guidedformHint = f.getAttribute('enterkeyhint') || ''; f.setAttribute('enterkeyhint', 'next'); }
+      else if (f.dataset.guidedformHint !== undefined) { f.setAttribute('enterkeyhint', f.dataset.guidedformHint || 'done'); delete f.dataset.guidedformHint; }
+    });
+  }
+  function start() {
+    const p = available(); if (!p.length) return;
+    running = true; current = p[0];
+    head.after(progress); body.after(foot); body.prepend(title, list);
+    setClass('ad-guidedform-on', true); body.classList.add('ad-guidedform-body'); head.classList.add('ad-guidedform-head');
+    toggle.setAttribute('aria-pressed', 'true');
+    setHints(true);
+    resized?.observe(form);
+    render(1); say(); refreshOk();
+    emit('change', { index: 0 });
+  }
+  function stop() {
+    running = false; current = last = null;
+    unmark(); setHints(false); resized?.disconnect();
+    [progress, foot, title, list].forEach(e => e.remove());
+    body.classList.remove('ad-guidedform-body'); head.classList.remove('ad-guidedform-head'); setClass('ad-guidedform-on', false); setClass('ad-guidedform-compact', false);
+    toggle.setAttribute('aria-pressed', 'false');
+    backButton.hidden = true; const x = head.querySelector('#dlgX'); if (x) x.hidden = false;
+    body.scrollTop = 0;
+    segmentedcontrol.refresh(body); refreshOk();
+  }
+  const bean = {
+    get pages() { return [...pages]; },
+    get active() { return running; }, set active(v) { if (!!v !== running && toggle) v ? start() : stop(); },
+    get index() { return running && current ? available().indexOf(current) : -1; },
+    get count() { return available().length; },
+    next() { if (!running || !current || blocked()) return; const p = available(); go(p[p.indexOf(current) + 1] || null); },
+    back() { if (!running) return; const p = available(); if (!current) go(p.includes(last) ? last : p.at(-1)); else if (p.indexOf(current) > 0) go(p[p.indexOf(current) - 1]); },
+    show(index) { const p = available()[index]; if (p) go(p); },
+    overview() { go(null); },
+    on(name, fn) { const h = listeners[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
+  };
+  head = form?.querySelector?.('.dlg-head'); body = form?.querySelector?.('.dlg-body');
+  if (!head || !body || !pages.length) { console.error('guidedform: form mit .dlg-head und .dlg-body oder pages fehlt'); return bean; }
+  form.dataset.adBean = 'guidedform';
+  toggle = make('button', 'round ad-guidedform-toggle', ic('list-ordered'));
+  toggle.setAttribute('aria-label', 'Geführt erfassen'); toggle.setAttribute('aria-pressed', 'false');
+  toggle.onclick = () => { bean.active = !running; };
+  head.querySelector('.hr').prepend(toggle);
+  backButton = make('button', 'round ad-guidedform-back', ic('chevron-left')); backButton.setAttribute('aria-label', 'Zurück'); backButton.hidden = true;
+  backButton.onclick = () => bean.back();
+  head.querySelector('.hl').append(backButton);
+  // Fortschritt: Balken und darunter die schwebende Kapsel ‚Schritt 1 von 6‘ (R-3.2), sie öffnet und schließt die Übersicht
+  progress = make('div', 'ad-guidedform-progress'); bar = make('div', 'ad-guidedform-bar'); bar.setAttribute('aria-hidden', 'true');
+  stepButton = make('button', 'ad-guidedform-step'); stepButton.onclick = () => current ? bean.overview() : bean.back();
+  progress.append(bar, stepButton);
+  foot = make('div', 'ad-guidedform-foot', '<button type="button" class="primary"></button>');
+  foot.firstChild.onclick = () => { if (current) bean.next(); else { stop(); emit('complete', {}); } };
+  title = make('div', 'ad-guidedform-title'); list = make('div', 'ilist ad-guidedform-list');
+  list.onclick = e => { const row = e.target.closest('[data-page]'); if (row) bean.show(+row.dataset.page); };
+  form.addEventListener('keydown', onKey);
+  ['input', 'change', 'click'].forEach(ev => form.addEventListener(ev, later));
+  if (active) start();
+  return bean;
+}
+
 /* ---------- AD-Bean application: App (seit 5.4.0, APD-142/J-3, R-10.3, R-1.5, R-1.13) ---------- */
 
 // Seit 5.4.0 (APD-142 Schritt 1, Klärung arbeit/APD-142 0023 Klärung application.md, Entscheidungen APD-142/J-3 und APD-142/J-4): was jede App beim Start
@@ -3000,9 +3403,62 @@ function createEmojibar(element, { defaults, usage, hidden, textview = null, lab
 //   a.versionItem() → { note: '<name> · Version <version>[ · erstellt am <built>] · AppDesign <Fassung>', longPress: true } (Eintrag fürs Mehr-Menü)
 //   a.launch() – Darstellung anwenden, history.scrollRestoration 'manual', Service Worker anmelden (nur unter https, updateViaCache 'none')
 //   a.on('mismatch', ({ requires, loaded }) => …) → abmelden – der Hinweis ‚Neue Version wird geladen‘ erscheint
+// APD-195 (Entwurf, Wortlaut nicht freigegeben): neue Version. launch() fragt bei der Rückkehr in die App, sobald wieder Netz da ist, und alle 10 min,
+// solange sie sichtbar ist, nach einer neuen sw.js. Der neue Service Worker lädt alle Dateien, übernimmt die Seite und nennt auf { version: '?' } seine
+// Version ({ version }, AD-Bean serviceworker). Ist sie neuer als version, steht unten die Karte ‚Neue Version‘ mit ‚Neu laden‘ und x (AD-Bean notice, floating).
+// Sie ist ausgeblendet, solange etwas offen ist (Fenster, Menü, Sprechblase, Teilen) oder ein Eingabefeld den Fokus hat – so geht beim Neuladen keine Eingabe
+// verloren. Ohne Netz kommt keine Meldung; nach dem x kommt sie für diese Version nicht wieder.
+//   a.update (nur lesen: '' oder die Version, die bereitliegt) · a.reload() → false, solange etwas offen ist, sonst lädt die App neu
+//   a.on('update', ({ version }) => …) → abmelden – eine neue Version liegt bereit
 // Kein eigenes CSS.
+const UPDATE_EVERY = 600000;
+const newerVersion = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number);
+  for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+  return false; };
 function createApplication({ name, version, built = '', requires, serviceWorker = 'sw.js' } = {}) {
-  const hoerer = { mismatch: new Set() };
+  const hoerer = { mismatch: new Set(), update: new Set() };
+  let update = '', card = null, launched = false;
+  const busy = () => presentation.stack.length > 0 || Boolean(document.activeElement?.matches?.(FELD));
+  function showCard() {
+    if (!card) return;
+    const off = busy();
+    if (card.hidden !== off) { card.hidden = off; if (!off) placeFloatingNotice(card, true); }   // sofort an seiner Stelle, nicht erst im nächsten Bild
+    if (off || card.dataset.announced) return;
+    card.dataset.announced = '1';
+    liveregion.announce(`Neue Version. ${name} ${update} ist bereit.`);
+  }
+  function offer(v) {
+    if (!/^\d+(\.\d+)*$/.test(v) || !newerVersion(v, update || version)) return;
+    update = v;
+    card?.remove();
+    card = document.createElement('div');
+    card.hidden = true;
+    document.body.append(card);
+    const n = createNotice(card, { style: 'floating', message: '<b>Neue Version</b>', detail: `${esc(name)} ${esc(v)}`,
+      buttons: [{ id: 'adReload', label: 'Neu laden' }], closable: true });
+    n.on('action', () => bean.reload());
+    n.on('close', () => { n.remove(); card = null; });
+    showCard();
+    hoerer.update.forEach(fn => { try { fn({ version: v }); } catch (e) { console.error(e); } });
+  }
+  function watchUpdates() {
+    const sw = navigator.serviceWorker, ask = () => sw.controller?.postMessage({ version: '?' });
+    const check = () => {
+      if (document.visibilityState !== 'visible' || pathmonitor.status !== 'satisfied') return;
+      ask();
+      sw.getRegistration().then(r => r?.update()).catch(() => {});   // ohne Netz scheitert die Frage – keine Meldung
+    };
+    sw.addEventListener('message', e => { if (typeof e.data?.version === 'string') offer(e.data.version); });
+    sw.addEventListener('controllerchange', ask);
+    sw.startMessages?.();
+    ask();
+    document.addEventListener('visibilitychange', check);
+    window.addEventListener('pageshow', e => { if (e.persisted) check(); });
+    pathmonitor.on('change', check);
+    setInterval(check, UPDATE_EVERY);
+    presentation.on('change', showCard);
+    ['focusin', 'focusout'].forEach(ev => document.addEventListener(ev, () => requestAnimationFrame(showCard)));
+  }
   // design.css nennt ihre Fassung in --ad-version; fehlt sie, ist die Datei älter
   const geladen = () => ({ script: AD_VERSION,
     style: getComputedStyle(document.documentElement).getPropertyValue('--ad-version').trim().replace(/"/g, '') || 'älter' });
@@ -3012,6 +3468,8 @@ function createApplication({ name, version, built = '', requires, serviceWorker 
     get requires() { return requires; }, get serviceWorker() { return serviceWorker; },
     get loaded() { return geladen(); },
     get outdated() { return anders(geladen()); },
+    get update() { return update; },
+    reload() { if (busy()) return false; location.reload(); return true; },
     versionItem() { return { note: `${name} · Version ${version}${built ? ` · erstellt am ${built}` : ''} · AppDesign ${AD_VERSION}`, longPress: true }; },
     launch() {
       appearance.refresh();
@@ -3021,6 +3479,7 @@ function createApplication({ name, version, built = '', requires, serviceWorker 
       if (serviceWorker && 'serviceWorker' in navigator && location.protocol === 'https:') {
         try { navigator.serviceWorker.register(serviceWorker, { updateViaCache: 'none' }).catch(() => {}); } catch (e) { /* ohne Service Worker */ }
       }
+      if (serviceWorker && 'serviceWorker' in navigator && !launched) { launched = true; watchUpdates(); }
     },
     on(ereignis, fn) { const h = hoerer[ereignis]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
   };
@@ -3060,6 +3519,8 @@ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, 
   const data = {};
   let snap = null, persisted = false, failed = null;
   let unreadable = null;   // Speicher war beim Start nicht lesbar – wird vor dem ersten Speichern beiseitegelegt (0072)
+  let written = null;      // was dieses Fenster zuletzt gelesen bzw. geschrieben hat (seit 5.25.0, APD-196)
+  let foreign = null;      // Stand eines anderen Fensters derselben App, der hier noch nicht geladen ist
   if (!key) console.error('storage: key fehlt');
   // normalize der App; settings ist immer ein Objekt (Darstellung, Glas, letztes Backup)
   const prepare = d => {
@@ -3081,17 +3542,22 @@ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, 
   };
   let raw = null;
   try {
-    raw = localStorage.getItem(key);
+    raw = written = localStorage.getItem(key);
     for (const k of formerKeys) { if (raw !== null) break; raw = localStorage.getItem(k); }
     fill(prepare(raw ? JSON.parse(raw) : {}));
   } catch (e) { unreadable = raw; fill(rescue(raw)); }
+  // seit 5.25.0 (APD-198): sagen, dass etwas fehlt – nach dem Aufbau der Seite, damit das Hinweisfenster über der App steht
+  if (unreadable) { const tell = () => setTimeout(() => presentation.present('alert', { title: 'Daten nicht lesbar',
+    message: 'Ein Teil der gespeicherten Daten konnte nicht gelesen werden. Eine Kopie bleibt auf diesem Gerät erhalten. Bitte dein letztes Backup laden.' }), 0);
+    if (document.readyState === 'complete') tell(); else addEventListener('load', tell, { once: true }); }
   if (sync) snap = sync.snapshot(data);
   const bean = {
     get key() { return key; }, get formerKeys() { return [...formerKeys]; }, get normalize() { return normalize; }, get sync() { return sync; },
     get title() { return title; },
     get data() { return data; },
     get persisted() { return persisted; },
-    save() {
+    // overwrite (nur innen): ‚Backup laden‘ mit ‚Ersetzen‘ hat den Stand gewählt, dann zählt kein anderer
+    save({ overwrite = false } = {}) {
       if (sync) snap = sync.stamp(data, snap);
       try {
         // Unlesbares nie überschreiben: Es kommt vorher unter `${key}.unreadable` (eine frühere Kopie bleibt stehen). Passt die Kopie nicht mehr in den
@@ -3099,9 +3565,16 @@ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, 
         if (unreadable) {
           const copy = `${key}.unreadable`;
           localStorage.setItem(localStorage.getItem(copy) === null ? copy : `${copy}.${Date.now()}`, unreadable);
-          unreadable = null;
+          unreadable = null; written = localStorage.getItem(key);
         }
-        localStorage.setItem(key, JSON.stringify(data));
+        // Seit 5.25.0 (APD-196): Hat inzwischen ein anderes Fenster derselben App gespeichert, wird sein Stand dazugeführt (sync.merge, je Feld das Neuere) statt
+        // überschrieben. Die Daten in diesem Fenster bleiben dieselben Objekte, offene Fenster der App halten sie fest; der gemeinsame Stand erscheint beim nächsten Start.
+        const now = localStorage.getItem(key);
+        if (overwrite) foreign = null;
+        else if (sync && now && now !== written) { try { foreign = prepare(JSON.parse(now)); } catch (e) { /* unlesbar: der Stand hier gilt */ } }
+        const text = JSON.stringify(foreign ? sync.merge(data, foreign).data : data);
+        localStorage.setItem(key, text);
+        written = text;
         return true;
       } catch (e) {
         // der Hinweis kommt einmal: jedes weitere Speichern, solange er offen ist oder hinter einem anderen wartet, stellt keinen zweiten an (seit 5.18.0, APD-136/Y-12)
@@ -3109,10 +3582,10 @@ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, 
         return false;
       }
     },
-    replace(next) {
+    replace(next, { overwrite = true } = {}) {
       fill(prepare(next === data ? { ...data } : next));
       if (sync) snap = sync.snapshot(data);   // ohne neue Zeitstempel
-      return bean.save();
+      return bean.save({ overwrite });
     },
     noteItem() {
       return { note: persisted ? `Die Daten bleiben in Safari gespeichert, solange ${title} auf dem Home-Bildschirm nicht entfernt wird.`
@@ -3188,7 +3661,7 @@ function createBackup({ app, storage = null, sync, list, perDevice = [], focus =
       const vorher = s.data.settings || {}, lastBackup = vorher.lastBackup, glas = vorher.glas, eigene = perDevice.map(k => [k, vorher[k]]);
       let stats = null, next = incoming;
       if (choice === 'merge') ({ data: next, stats } = sync.merge(s.data, incoming));
-      s.replace(next);   // übernommene Änderungen behalten Zeitpunkt und Gerät von drüben
+      s.replace(next, { overwrite: choice !== 'merge' });   // übernommene Änderungen behalten Zeitpunkt und Gerät von drüben
       const jetzt = s.data.settings;
       for (const [k, v] of [['lastBackup', lastBackup], ...eigene]) if (v === undefined) delete jetzt[k]; else jetzt[k] = v;
       if (typeof glas === 'boolean') jetzt.glas = glas; else if (typeof jetzt.glas !== 'boolean') delete jetzt.glas;
@@ -3425,7 +3898,7 @@ function openDialogInner(html, wide = false) {
   if (neu) dlgVorher = document.activeElement;   // R-1.8 (APD-112): Rückgabe des Fokus, wenn keine Schaltfläche gemerkt ist
   if (neu) showModalQuiet(dlg);
   placeDialogs();
-  if (neu) blattAuf();   // R-4.6 (seit 4.32.0, APD-72; seit 5.0.0 auf iPad und iPhone gleich, APD-151): das Fenster gleitet von unten herein
+  if (neu) showSheet();   // R-4.6 (seit 4.32.0, APD-72; seit 5.0.0 auf iPad und iPhone gleich, APD-151): das Fenster gleitet von unten herein
   dlg.querySelector('.dlg-body')?.scrollTo(0, 0);
   sourcehighlight.refresh(document);
   segmentedcontrol.refresh(dlg);
@@ -3452,7 +3925,8 @@ function dlgHead(title, { sub = '', right = '', check = true } = {}) {
 
 // Häkchen blau, sobald etwas geändert wurde; Textfelder wachsen mit.
 function refreshOk() {
-  dlg.querySelector('#dlgOk')?.classList.toggle('primary', Boolean(sheetDirty?.()));
+  // seit 5.23.0 (APD-139): in der geführten Erfassung ist ‚Weiter‘ die eine blaue Hauptaktion (R-3.3), das Häkchen bleibt dort weiß
+  dlg.querySelector('#dlgOk')?.classList.toggle('primary', Boolean(sheetDirty?.()) && !dlg.querySelector('.ad-guidedform-on'));
   growAll();
   placeDialogs();
 }
@@ -3535,8 +4009,11 @@ function revealRow(sel) {
 //   createSegmentedcontrol(root) – ui.js legt die eine Bean der Seite an (AD.segmentedcontrol); root: Ort, den refresh() ohne Angabe durchsucht (document.body)
 //   s.html(buttons, { id, row }) – Kapsel mit den Schaltflächen (HTML); id an der Rollfläche; row: true = Wischzeile ohne Kapsel-Form
 //   s.refresh(root) – Verlauf und Pfeile für neue Kapseln und Zeilen in root, nach dem Aufbau (ein Fenster stellt ui.js selbst)
+//   s.control(element, { attribute, selection, allowsMultipleSelection }) – seit 5.26.0 (APD-200): die Schaltflächen in element sind eine Auswahl (R-3.3, aria-pressed). Jede nennt
+//     ihren Wert in data-<attribute> ('value'); selection: die gewählten Werte; allowsMultipleSelection (ein; aus = genau einer). Ergebnis c: c.selection (lesen und setzen; in der
+//     Reihenfolge der Schaltflächen, Werte ohne Schaltfläche bleiben am Ende erhalten, z. B. aus einer neueren Version) · c.on('change', ({ value, selected }) => …) → abmelden
 function createSegmentedcontrol(root) {
-  const fertig = new WeakSet();
+  const fertig = new WeakMap();   // Rollfläche → Verlauf und Pfeile neu bestimmen
   return {
     html(buttons, { id = '', row = false } = {}) {
       return `<div class="${row ? 'ad-segmentedcontrol-row' : 'ad-segmentedcontrol'}"><div class="ad-segmentedcontrol-scroll" ${id ? `id="${id}"` : ''}>${buttons}</div>`
@@ -3544,8 +4021,8 @@ function createSegmentedcontrol(root) {
     },
     refresh(el = root) {
       el.querySelectorAll(':is(.ad-segmentedcontrol, .ad-segmentedcontrol-row) > .ad-segmentedcontrol-scroll').forEach(strip => {
-        if (fertig.has(strip)) return;
-        fertig.add(strip);
+        // seit 5.24.0: schon eingerichtet – setHtml behält die Rollfläche, setzt aber ihre Klassen zurück (beim Suchen fehlten Verlauf und Pfeil)
+        if (fertig.has(strip)) return fertig.get(strip)();
         const box = strip.parentElement;
         box.dataset.adBean = 'segmentedcontrol';
         const fade = () => {
@@ -3555,10 +4032,28 @@ function createSegmentedcontrol(root) {
           box.querySelector(':scope > .ad-segmentedcontrol-arrow.leading')?.classList.toggle('visible', l);
           box.querySelector(':scope > .ad-segmentedcontrol-arrow.trailing')?.classList.toggle('visible', r);
         };
+        fertig.set(strip, fade);
         strip.addEventListener('scroll', fade, { passive: true });
         new ResizeObserver(fade).observe(strip);
         requestAnimationFrame(fade);
       });
+    },
+    control(element, { attribute = 'value', selection = [], allowsMultipleSelection = true } = {}) {
+      const listeners = new Set(), chosen = new Set(selection), buttons = [...(element?.querySelectorAll(`button[data-${attribute}]`) || [])], valueOf = b => b.dataset[attribute];
+      const draw = () => buttons.forEach(b => b.setAttribute('aria-pressed', chosen.has(valueOf(b))));
+      if (!buttons.length) console.error(`segmentedcontrol: keine Schaltfläche mit data-${attribute}`);
+      buttons.forEach(b => b.addEventListener('click', () => {
+        const value = valueOf(b), selected = !allowsMultipleSelection || !chosen.has(value);
+        if (!allowsMultipleSelection) { if (chosen.has(value)) return; chosen.clear(); }
+        if (selected) chosen.add(value); else chosen.delete(value);
+        draw(); listeners.forEach(fn => { try { fn({ value, selected }); } catch (e) { console.error(e); } });
+      }));
+      draw();
+      return {
+        get selection() { const known = buttons.map(valueOf); return [...known.filter(v => chosen.has(v)), ...[...chosen].filter(v => !known.includes(v))]; },
+        set selection(v) { chosen.clear(); [v].flat().forEach(x => chosen.add(x)); draw(); },
+        on(name, fn) { if (name !== 'change' || typeof fn !== 'function') return () => {}; listeners.add(fn); return () => { listeners.delete(fn); }; },
+      };
     },
   };
 }
@@ -3571,8 +4066,8 @@ const segmentedcontrol = createSegmentedcontrol(document.body);
 // Die App fragt isPhone() und baut ihre Seiten danach; bei einem Wechsel ruft ihr resize-Handler render().
 // Seit 4.28.1 (APD-36): die Höhe ohne Tastatur zählt (APD-36/S-3: verschiebt Safari den sichtbaren Bereich, wird innerHeight kleiner – das
 // iPad galt mit offener Tastatur als iPhone, das Fenster sprang an den linken Rand).
-// Seit 4.45.0 (APD-97, R-6.6): dieselbe Grenze für den Inhalt – ist er schmaler (z. B. am iPad hoch neben der Seitenleiste), zeigt die App
-// jede Tabelle im Inhalt als Kästen wie am iPhone. Die App fragt compactWidth(#app) beim Aufbau und baut bei einem Wechsel neu.
+// Seit 4.45.0 (APD-97): dieselbe Grenze für den Inhalt (z. B. am iPad hoch neben der Seitenleiste) – wechselt sie, baut splitview neu auf. Seit 5.24.0 (RLB-141, R-6.6)
+// hat der Inhalt in jeder Breite denselben Aufbau, darum steht compactWidth nicht mehr in der Schnittstelle.
 const SCHMAL = 700;
 const isPhone = () => innerWidth < SCHMAL || seitenHoehe() < 500;
 const compactWidth = el => !!el && el.clientWidth < SCHMAL;
@@ -3986,7 +4481,7 @@ function createSplitview({ primary, secondary, hasDetail = () => true, scrollanc
       announce: an => emit(an ? 'willShow' : 'willHide', { column: 'primary' }) },
   };
   navKlassen();
-  // Drehen, Fenstergröße, Textgröße: neu aufbauen, wenn sich Aufbau, Textgröße über AX1 oder die Grenze von 700 px (R-6.6) ändert, sonst nur messen.
+  // Drehen, Fenstergröße, Textgröße: neu aufbauen, wenn sich Aufbau, Textgröße über AX1 oder die Grenze von 700 px ändert, sonst nur messen.
   // Der Hörer läuft nach denen von ui.js (oberster Eintrag gemerkt, R-8.1); die Liste bleibt stehen (hold der AD-Bean scrollanchor)
   const check = () => {
     // R-8.1: ist ein Menü oder eine Abfrage aus der Seitenleiste offen, bleibt sie in jedem Fall sichtbar
@@ -4321,16 +4816,15 @@ function createSwipeactions(list, { rows, actions } = {}) {
 }
 
 // Seit 4.43.0 (APD-91, R-2.3, R-4.7): die Suche öffnet ‚Suchen‘ als erster Punkt im Mehr-Menü (darunter ein Strich, wie ‚Find in
-// Note‘ in Notizen) oder ⌘F – im offenen Eintrag, ohne offenen Eintrag in allen; das entscheidet die App (searchRegister). Ist die Suche
-// schon offen, setzt die App nur den Cursor ins Feld; bei offenem Fenster, Meldung oder Menü wirkt ⌘F nicht.
-const searchMenuItems = act => [{ icon: 'search', label: 'Suchen', act }, 'line'];
-let sucheApp = null;
-const searchRegister = fn => { sucheApp = fn; };
+// Note‘ in Notizen) oder ⌘F – im offenen Eintrag, ohne offenen Eintrag in allen. Ist die Suche schon offen, kommt nur der Cursor ins Feld; bei
+// offenem Fenster, Meldung oder Menü wirkt ⌘F nicht. Seit 5.22.0 (APD-189) macht das die AD-Bean searchfield: command() ist der Menüpunkt, ⌘F öffnet das
+// erste Suchfeld, dessen available() ja sagt – zuerst eins im Inhalt (navigator), dann das der Liste (bis 5.21.0 searchMenuItems und searchRegister).
+const searchfields = new Set();
 document.addEventListener('keydown', e => {
-  if (!e.metaKey || e.altKey || e.ctrlKey || e.key?.toLowerCase() !== 'f' || !sucheApp) return;
+  if (!e.metaKey || e.altKey || e.ctrlKey || e.key?.toLowerCase() !== 'f' || !searchfields.size) return;
   e.preventDefault();
   if (dlg.open || msg.open || document.querySelector('.menu, .pop')) return;
-  sucheApp();
+  [...searchfields].sort((a, b) => b.navigator - a.navigator).find(s => s.available())?.present();
 });
 // Runde Schaltfläche x rechts in der Suchzeile (15.2): schließt die Suchzeile – Filter und Markierung weg, der Inhalt steht ganz oben.
 const searchCancelHtml = id => `<button type="button" class="round sclose" id="${id}" aria-label="Suche beenden">${ic('x')}</button>`;
@@ -4340,8 +4834,8 @@ const searchCancelHtml = id => `<button type="button" class="round sclose" id="$
 // Seit 5.6.0 (APD-142/J-7, Muster arbeit/APD-142 0029 Muster searchfield.md, Antworten F-1 a und F-2 a): Suchzeile und Trefferführung (15.2, 15.4) als
 // AD-Bean (Navigation und Suche) – bis 5.5.0 baute jede App sie selbst (.nb2, .searchbox, .navgrp). Vorbild Apple UIFindInteraction (‚3 von 57‘
 // mit ⌃ ⌄) und die Suche in Notizen und Mail (die Liste filtert ohne Pfeile). Die App legt zwei Exemplare an: im Inhalt mit Trefferführung, in der Liste
-// navigator: false. Sie setzt html() in ihren Aufbau (setHtml – das Feld bleibt beim Tippen dasselbe Element mit Fokus) und ruft danach refresh(); was
-// ein Eintrag ist und wie gefiltert wird, legt sie fest (input, present, dismiss: neu aufbauen). Markiert wird sofort, gesprungen erst nach der
+// navigator: false. Sie setzt html() in ihren Aufbau (setHtml – das Feld bleibt beim Tippen dasselbe Element mit Fokus) und ruft danach refresh();
+// bei input, present und dismiss baut sie neu auf. Markiert wird sofort, gesprungen erst nach der
 // Tipp-Pause (SEARCHFIELD_PAUSE, 0,5 s) – der aktuelle Treffer direkt unter der Suchzeile (und offset(), z. B. dem Tabellenkopf); angesagt nach 0,7 s
 // (R-1.8). Öffnen, ⓧ und x ‚Suche beenden‘ rollen scrollView ganz nach oben (null = die App rollt selbst, z. B. die Liste der Seitenleiste); nach x
 // bekommt sourceItem den Fokus (‚Mehr‘, R-4.7). ⓧ steht im Inhalt erst bei einem Begriff ohne Leerzeichen am Rand, in der Liste schon bei einem
@@ -4351,11 +4845,18 @@ const searchCancelHtml = id => `<button type="button" class="round sclose" id="$
 //   der Suchzeile (Inhalt bzw. Seitenleiste); ids mit prefix wie bis 5.5.0 (#search, #scount, #sclear, #sprev, #snext, #sclose; 'l': #lsearch …)
 //   s.text · s.active (lesen und setzen – ohne Ereignis, Sprung, Ansage, Rollen und Fokus) · s.resultCount · s.highlightedResultIndex · s.words
 //   s.html() · s.refresh() · s.present() · s.dismiss() · s.findNext() · s.findPrevious() · s.scrollToResult({ pause })
-//   s.on('input' | 'present' | 'dismiss', fn) → abmelden; input meldet { text }
+//   s.on('input' | 'present' | 'dismiss', fn) → abmelden; input meldet { text, linked } (linked: auch linkedSearchfield hat den Begriff bekommen)
+// Seit 5.22.0 (APD-189) sucht, filtert und zählt die Bean – die App nennt nur, was durchsucht wird:
+//   entries(item) → die Einträge eines Objekts (z. B. Tage) · fields(item, entry) → durchsuchte Felder: Text oder { text, html(term) } – html zeichnet das Feld
+//   wie die App, gezählt werden dann seine Markierungen (‚N Treffer‘ = ‚1 von N‘, auch wo die App Smileys, Uhrzeiten oder Links umformt)
+//   scope 'item' (jedes Wort irgendwo im Objekt, gezeigt werden die Einträge mit mindestens einem Wort) oder 'entry' (jedes Wort im selben Eintrag)
+//   linkedSearchfield: ein Begriff für beide Suchfelder – ist das andere offen, wird jede Eingabe 1:1 übernommen (15.4); available() → geht die Suche gerade
+//   s.matches(item) · s.visibleEntries(item) (ohne Begriff alle) · s.resultCountOf(item) · s.command() → Menüpunkt ‚Suchen‘ mit Strich für commands.menu
 // CSS nur unter .ad-searchfield… (Zeile, Feld, Anzeige, ⓧ, Pfeile, x) und mark.ad-searchfield-current (aktueller Treffer); mark (gelb) für markWords.
 const SEARCHFIELD_PAUSE = 500;   // ms bis zum Sprung zum ersten Treffer (15.2 ‚kurze Tipp-Pause‘); Gegenprobe APD-142/Q-13: 0
 function createSearchfield(root, { placeholder = 'Suchen', navigator = true, hits = () => [], row = '', offset = () => 0, prefix = '', sourceItem = '',
-  scrollView = scrollview, announcement = null, text = '', active = false } = {}) {
+  scrollView = scrollview, announcement = null, text = '', active = false, entries = item => [item], fields = () => [], scope = 'item',
+  linkedSearchfield = null, available = null } = {}) {
   const hoerer = { input: new Set(), present: new Set(), dismiss: new Set() };
   const melde = (name, info) => hoerer[name].forEach(fn => { try { fn(info); } catch (e) { console.error(e); } });
   const stand = { text: String(text ?? ''), active: Boolean(active), index: 0 };
@@ -4397,7 +4898,7 @@ function createSearchfield(root, { placeholder = 'Suchen', navigator = true, hit
     if (!scrollView) return;
     const ziel = (row && m.closest(row)) || m;
     const oben = scrollView.element?.getBoundingClientRect().top ?? teil('search')?.closest('.ad-searchfield')?.parentElement?.getBoundingClientRect().bottom ?? 0;
-    scrollView.to(scrollView.y + ziel.getBoundingClientRect().top - oben - (offset?.() || 0) - 12);
+    scrollView.to(scrollView.y + ziel.getBoundingClientRect().top - oben - (scrollView[SCROLLVIEW_PART]?.leisteHoehe() || 0) - (offset?.() || 0) - 12);
   }
   function schritt(dir) {
     const n = treffer().length, next = stand.index + dir;
@@ -4411,14 +4912,32 @@ function createSearchfield(root, { placeholder = 'Suchen', navigator = true, hit
     clearTimeout(sprung);
     sprung = setTimeout(() => zeigen(true), SEARCHFIELD_PAUSE);
   }
+  // seit 5.22.0 (APD-189): Suchen, Filtern und Zählen – ohne Suche (zu oder nur Leerzeichen) sind alle Einträge zu sehen und kein Objekt hat Treffer
+  const searching = () => stand.active && Boolean(stand.text.trim());
+  const fieldsOf = (item, entry) => [...(fields(item, entry) || [])].map(f => typeof f === 'string' ? { text: f } : f).filter(f => f?.text);
+  const textOf = (item, entry) => fieldsOf(item, entry).map(f => f.text).join('\n');
+  const matchesItem = (item, words) => scope === 'entry' ? entries(item).some(e => findsAll(textOf(item, e), words)) : findsAll(entries(item).map(e => textOf(item, e)).join('\n'), words);
+  function found(item) {
+    const words = searchWords(stand.text);
+    if (!searching() || !matchesItem(item, words)) return [];
+    return entries(item).filter(e => (scope === 'entry' ? findsAll : findsAny)(textOf(item, e), words));
+  }
+  const marksIn = f => ((f.html ? f.html(stand.text.trim()) : markWords(esc(f.text), searchWords(stand.text))).match(/<mark>/g) || []).length;
+  // Eingabe: Begriff merken, ggf. ins andere Suchfeld übernehmen (am iPhone nie aus der Liste – der Inhalt ist dort zu), melden
+  function entered(text) {
+    stand.text = text; stand.index = 0;
+    const other = bean.linkedSearchfield, linked = Boolean(other?.active && (navigator || !isPhone()));
+    if (linked) other.text = text;
+    melde('input', { text, linked });
+    if (linked && !navigator) other.scrollToResult({ pause: true });
+  }
   function refresh() {
     const feld = teil('search');
     const close = teil('sclose'); if (close) close.onclick = () => bean.dismiss();
     if (!feld) return;
     feld.closest('.ad-searchfield').dataset.adBean = 'searchfield';
     feld.oninput = () => {
-      stand.text = feld.value; stand.index = 0;
-      melde('input', { text: stand.text });
+      entered(feld.value);
       zurueck();
       if (navigator) scrollToResult({ pause: true });
       if (stand.text.trim()) liveregion.announce(ansage(), { delay: 700 });   // RLB-100 (R-1.8, V9): nach der Tipp-Pause
@@ -4427,7 +4946,7 @@ function createSearchfield(root, { placeholder = 'Suchen', navigator = true, hit
     feld.onkeydown = e => { if (e.key !== 'Enter') return; e.preventDefault(); if (navigator) schritt(1); else feld.blur(); };
     // APD-29: ⓧ leert die Suche und rollt ganz nach oben; der Fokus bleibt im Feld
     const clear = teil('sclear');
-    if (clear) touchUpInside(clear, () => { clearTimeout(sprung); stand.text = ''; stand.index = 0; melde('input', { text: '' }); scrollView?.to(0); zurueck(); });   // seit 5.19.2 (P-154/5)
+    if (clear) touchUpInside(clear, () => { clearTimeout(sprung); entered(''); scrollView?.to(0); zurueck(); });   // seit 5.19.2 (P-154/5)
     if (!navigator || !gefuellt()) return;
     teil('sprev').onclick = () => schritt(-1);
     teil('snext').onclick = () => schritt(1);
@@ -4439,7 +4958,12 @@ function createSearchfield(root, { placeholder = 'Suchen', navigator = true, hit
     get resultCount() { return treffer().length; },
     get highlightedResultIndex() { return stand.index; },
     get words() { return searchWords(stand.text); },
+    linkedSearchfield,
     html, refresh, scrollToResult,
+    matches: item => searching() && matchesItem(item, searchWords(stand.text)),
+    visibleEntries: item => searching() ? found(item) : [...entries(item)],
+    resultCountOf: item => found(item).reduce((n, e) => n + fieldsOf(item, e).reduce((m, f) => m + marksIn(f), 0), 0),
+    command: () => ({ items: () => !available || available() ? [{ icon: 'search', label: 'Suchen', act: () => bean.present() }, 'line'] : [] }),
     // Seit 3.41.0 der Apps (APD-91, R-2.3): ‚Suchen‘ im Mehr-Menü bzw. ⌘F – ist die Suche offen, kommt nur der Cursor ins Feld
     present() {
       if (!stand.active) { stand.active = true; melde('present'); scrollView?.to(0); }
@@ -4458,6 +4982,8 @@ function createSearchfield(root, { placeholder = 'Suchen', navigator = true, hit
     on(name, fn) { const h = hoerer[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
   };
   if (!(root instanceof Element)) console.error('searchfield: root fehlt');
+  if (linkedSearchfield && !linkedSearchfield.linkedSearchfield) linkedSearchfield.linkedSearchfield = bean;   // gilt in beide Richtungen
+  if (available) searchfields.add({ navigator: Boolean(navigator), available, present: () => bean.present() });   // ⌘F
   return bean;
 }
 
@@ -4648,168 +5174,168 @@ function createScrollanchor(list, { rows = '[data-id]', current = '.current', in
 // Entschieden nach 8 px, deutlich senkrecht (1,2 × so weit wie waagerecht); waagerecht rollende Bereiche behalten ihr Rollen. Beim Loslassen zählt,
 // wo das Fenster mit dem Tempo auslaufen würde. Je Bild nur translate und opacity (Web-Animation, damit die Prüfungen auf ihr Ende warten);
 // ‚Bewegung reduzieren‘: Überblenden, das Ziehen folgt weiter dem Finger. Das Schließen bleibt sofort (dlg.close, Häkchen): ein Abbild des
-// Fensters gleitet hinaus. Die Namen blatt… sind innere Namen von ui.js (bis 4.71.1 ‚Blatt‘), die Klassen html.blatt, .blatt-schleier, .blatt-geist,
-// .blatt-faehrt und .blatt-zieht bleiben (Prüfungen der Apps lesen sie).
-const BLATT_ENTSCHEID = 8, BLATT_SENKRECHT = 1.2, BLATT_ZAEH = 0.3, BLATT_DUNKEL = 0.35, BLATT_AUSLAUF = 400;
+// Fensters gleitet hinaus. Die Namen sheet… sind innere Namen von ui.js, ebenso
+// die Klassen html.sheet-open, .sheet-scrim, .sheet-ghost, .sheet-gliding und .sheet-dragging (seit 5.21.0, APD-136/Y-47; bis 5.20.0 blatt…).
+const SHEET_DECISION = 8, SHEET_VERTICAL = 1.2, SHEET_RESISTANCE = 0.3, SHEET_DIMMING = 0.35, SHEET_RUNOUT = 400;
 // Kurven und Dauern seit 4.57.0 nach R-1.12 (GLEIT_FEDER, GLEIT_ZU; bis 4.56.0 BLATT_KURVE = cubic-bezier(.32,.72,0,1))
-const blattSchleier = document.createElement('div');
-blattSchleier.className = 'blatt-schleier';
-blattSchleier.setAttribute('aria-hidden', 'true');
-document.body.append(blattSchleier);
-let blattY = 0, blattZug = null, blattLauf = null, blattGeistEl = null;
-const blattSperre = highlight.clickLock();   // seit 4.50.0 (APD-108) statt blattKlickWeg; seit 5.12.0 Sperre der AD-Bean highlight
+const sheetScrim = document.createElement('div');
+sheetScrim.className = 'sheet-scrim';
+sheetScrim.setAttribute('aria-hidden', 'true');
+document.body.append(sheetScrim);
+let sheetOffset = 0, sheetDrag = null, sheetRun = null, sheetGhostElement = null;
+const sheetClickLock = highlight.clickLock();   // seit 4.50.0 (APD-108) statt blattKlickWeg; seit 5.12.0 Sperre der AD-Bean highlight
 // Versatz, bei dem das Fenster unten ganz hinaus ist – vom Platz des Fensters in der Mitte aus (APD-72; seit 5.0.0 auch am iPhone, APD-151)
-const blattZu = () => Math.max(innerHeight, seitenHoehe()) - Math.min(innerHeight - 1, parseFloat(dlg.style.top) || 0);
-// Bild zum Versatz o (0 = offen, blattZu() = unten hinaus): Fenster und Abdunkelung – die Seite dahinter bleibt (seit 5.0.0 auch am iPhone, APD-151)
-function blattBild(o) {
-  const q = Math.max(0, Math.min(1, 1 - o / blattZu()));
-  return { blatt: `0 ${Math.round(o)}px`, schleier: +(BLATT_DUNKEL * q).toFixed(3) };
+const sheetClosedOffset = () => Math.max(innerHeight, seitenHoehe()) - Math.min(innerHeight - 1, parseFloat(dlg.style.top) || 0);
+// Bild zum Versatz o (0 = offen, sheetClosedOffset() = unten hinaus): Fenster und Abdunkelung – die Seite dahinter bleibt (seit 5.0.0 auch am iPhone, APD-151)
+function sheetFrame(o) {
+  const q = Math.max(0, Math.min(1, 1 - o / sheetClosedOffset()));
+  return { sheet: `0 ${Math.round(o)}px`, schleier: +(SHEET_DIMMING * q).toFixed(3) };
 }
-function blattSetze(o) {
-  blattY = o;
-  const b = blattBild(o);
-  dlg.style.translate = o ? b.blatt : '';
-  blattSchleier.style.opacity = b.schleier;
+function setSheetOffset(o) {
+  sheetOffset = o;
+  const b = sheetFrame(o);
+  dlg.style.translate = o ? b.sheet : '';
+  sheetScrim.style.opacity = b.schleier;
 }
 // laufende Bewegung an der Stelle anhalten, an der sie gerade ist (Anfassen mitten im Gleiten)
-function blattStopp() {
-  if (!blattLauf) return;
-  const l = blattLauf; blattLauf = null;
+function stopSheet() {
+  if (!sheetRun) return;
+  const l = sheetRun; sheetRun = null;
   const t = getComputedStyle(dlg).translate, o = t && t !== 'none' ? parseFloat(t.split(' ')[1]) || 0 : 0;
   l.anims.forEach(a => a.cancel());
-  document.documentElement.classList.remove('blatt-faehrt');
-  if (dlg.open) blattSetze(o);
+  document.documentElement.classList.remove('sheet-gliding');
+  if (dlg.open) setSheetOffset(o);
 }
-function blattAnimiere(teile, dauer, easing, fertig) {
+function animateSheet(teile, dauer, easing, fertig) {
   const H = document.documentElement;
-  H.classList.add('blatt-faehrt');
+  H.classList.add('sheet-gliding');
   const anims = teile.map(([el, von, nach]) => el.animate([von, nach], { duration: dauer, easing, fill: 'forwards' }));
   const l = { anims };
-  blattLauf = l;
+  sheetRun = l;
   anims[0].onfinish = () => {
-    if (blattLauf !== l) return;
-    blattLauf = null;
+    if (sheetRun !== l) return;
+    sheetRun = null;
     fertig?.();
     anims.forEach(a => a.cancel());
-    H.classList.remove('blatt-faehrt');
+    H.classList.remove('sheet-gliding');
   };
 }
 // weich zum Versatz nach – Kurve wie iOS (schnell los, lang auslaufend), Dauer nach dem Weg
-function blattFahre(nach, fertig, dauer) {
-  blattStopp();
-  const von = blattY;
+function glideSheet(nach, fertig, dauer) {
+  stopSheet();
+  const von = sheetOffset;
   // R-1.9 (seit 4.35.0, M5): mit ‚Bewegung reduzieren‘ gleitet das Blatt nach dem Loslassen nicht (kein Nachfedern) – es steht sofort am Ziel
-  if (Math.abs(von - nach) < 1) { blattSetze(nach); fertig?.(); return; }
-  // erst nach dem Loslassen; das x kommt trotz blattSperre an (highlight.click in blattWieX, APD-108)
-  if (bewegungRuhig()) { blattSetze(nach); setTimeout(() => fertig?.()); return; }
+  if (Math.abs(von - nach) < 1) { setSheetOffset(nach); fertig?.(); return; }
+  // erst nach dem Loslassen; das x kommt trotz sheetClickLock an (highlight.click in closeSheetLikeButton, APD-108)
+  if (bewegungRuhig()) { setSheetOffset(nach); setTimeout(() => fertig?.()); return; }
   // R-1.12 (seit 4.57.0, APD-127/B-1): hinauf (öffnen, zurück nach dem Loslassen) mit der Feder in 0,5 s, hinunter (zu) ease-in-out in 0,25 s –
   // je nach Weg anteilig, mindestens 0,15 s (bis 4.56.0 0,22–0,48 s je nach Weg, Kurve BLATT_KURVE)
   const zu = nach > von;
-  dauer = dauer || Math.max(GLEIT_MIN_MS, (zu ? GLEIT_ZU_MS : GLEIT_AUF_MS) * Math.min(1, Math.abs(nach - von) / Math.max(1, blattZu())));
-  const a = blattBild(von), b = blattBild(nach);
-  blattSetze(Math.min(von, nach));
-  blattAnimiere([[dlg, { translate: a.blatt }, { translate: b.blatt }], [blattSchleier, { opacity: a.schleier }, { opacity: b.schleier }]],
-    dauer, zu ? GLEIT_ZU : GLEIT_FEDER, () => { blattSetze(nach); fertig?.(); });
+  dauer = dauer || Math.max(GLEIT_MIN_MS, (zu ? GLEIT_ZU_MS : GLEIT_AUF_MS) * Math.min(1, Math.abs(nach - von) / Math.max(1, sheetClosedOffset())));
+  const a = sheetFrame(von), b = sheetFrame(nach);
+  setSheetOffset(Math.min(von, nach));
+  animateSheet([[dlg, { translate: a.sheet }, { translate: b.sheet }], [sheetScrim, { opacity: a.schleier }, { opacity: b.schleier }]],
+    dauer, zu ? GLEIT_ZU : GLEIT_FEDER, () => { setSheetOffset(nach); fertig?.(); });
 }
 // Öffnen: von unten herein (APD-72/D-1); ‚Bewegung reduzieren‘: überblenden
-function blattAuf() {
-  blattStopp();
+function showSheet() {
+  stopSheet();
   if (!dlg.open) return;
-  document.documentElement.classList.add('blatt');
+  document.documentElement.classList.add('sheet-open');
   if (bewegungRuhig()) {
-    blattSetze(0);
-    blattAnimiere([[dlg, { opacity: 0 }, { opacity: 1 }], [blattSchleier, { opacity: 0 }, { opacity: blattBild(0).schleier }]], 200, 'ease-out');
+    setSheetOffset(0);
+    animateSheet([[dlg, { opacity: 0 }, { opacity: 1 }], [sheetScrim, { opacity: 0 }, { opacity: sheetFrame(0).schleier }]], 200, 'ease-out');
     return;
   }
-  blattSetze(blattZu());
-  blattFahre(0);
+  setSheetOffset(sheetClosedOffset());
+  glideSheet(0);
 }
 // geschlossen: alles zurück
-function blattAus() {
-  blattStopp();
-  blattY = 0;
+function hideSheet() {
+  stopSheet();
+  sheetOffset = 0;
   dlg.style.translate = '';
-  blattSchleier.style.opacity = 0;
-  document.documentElement.classList.remove('blatt', 'blatt-zieht');
+  sheetScrim.style.opacity = 0;
+  document.documentElement.classList.remove('sheet-open', 'sheet-dragging');
 }
 // Abbild des Fensters beim Schließen: dlg.close() bleibt sofort (die App baut danach neu auf), das Abbild gleitet hinaus
-function blattGeist() {
-  if (blattGeistEl || !dlg.open || !document.documentElement.classList.contains('blatt')) return;
+function createSheetGhost() {
+  if (sheetGhostElement || !dlg.open || !document.documentElement.classList.contains('sheet-open')) return;
   const r = dlg.getBoundingClientRect();
   if (r.top >= innerHeight - 1) return;
   const g = document.createElement('dialog');
-  g.className = `${dlg.className} blatt-geist`;
+  g.className = `${dlg.className} sheet-ghost`;
   g.setAttribute('aria-hidden', 'true');
   g.inert = true;
   for (const n of dlg.childNodes) g.append(n.cloneNode(true));
   g.querySelectorAll('[id], [name]').forEach(e => { e.removeAttribute('id'); e.removeAttribute('name'); });
-  g.style.cssText = `display:block;position:fixed;inset:auto;margin:0;left:${r.left}px;top:${parseFloat(dlg.style.top) || 0}px;width:${r.width}px;height:${dlg.offsetHeight}px;max-height:none;translate:0 ${Math.round(blattY)}px`;
+  g.style.cssText = `display:block;position:fixed;inset:auto;margin:0;left:${r.left}px;top:${parseFloat(dlg.style.top) || 0}px;width:${r.width}px;height:${dlg.offsetHeight}px;max-height:none;translate:0 ${Math.round(sheetOffset)}px`;
   document.body.append(g);
   const alt = [...dlg.querySelectorAll('*')], neu = [...g.querySelectorAll('*')];
   alt.forEach((e, i) => { if ((e.scrollTop || e.scrollLeft) && neu[i]) { neu[i].scrollTop = e.scrollTop; neu[i].scrollLeft = e.scrollLeft; } });
-  blattGeistEl = g;
-  const weg = () => { g.remove(); if (blattGeistEl === g) blattGeistEl = null; };
+  sheetGhostElement = g;
+  const weg = () => { g.remove(); if (sheetGhostElement === g) sheetGhostElement = null; };
   const a = bewegungRuhig() ? g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease-out', fill: 'forwards' })
-    : g.animate([{ translate: `0 ${Math.round(blattY)}px` }, { translate: `0 ${Math.round(blattZu())}px` }], { duration: GLEIT_ZU_MS, easing: GLEIT_ZU, fill: 'forwards' });   // R-1.12 (seit 4.57.0): 0,25 s ease-in-out
+    : g.animate([{ translate: `0 ${Math.round(sheetOffset)}px` }, { translate: `0 ${Math.round(sheetClosedOffset())}px` }], { duration: GLEIT_ZU_MS, easing: GLEIT_ZU, fill: 'forwards' });   // R-1.12 (seit 4.57.0): 0,25 s ease-in-out
   a.onfinish = weg; a.oncancel = weg;
 }
 // geschlossen: die Abdunkelung geht, gleichzeitig mit dem Abbild
-function blattWeg() {
+function dismissSheet() {
   const H = document.documentElement;
-  if (!H.classList.contains('blatt')) return;
-  blattZug = null;
-  blattStopp();
-  const von = blattBild(blattY);
-  H.classList.remove('blatt-zieht');
-  if (!von.schleier) return blattAus();
-  blattAnimiere([[blattSchleier, { opacity: von.schleier }, { opacity: 0 }]],
-    bewegungRuhig() ? 200 : GLEIT_ZU_MS, bewegungRuhig() ? 'ease-out' : GLEIT_ZU, blattAus);   // R-1.12 (seit 4.57.0): gleich mit dem Abbild (bis 4.56.0 0,38 s)
+  if (!H.classList.contains('sheet-open')) return;
+  sheetDrag = null;
+  stopSheet();
+  const von = sheetFrame(sheetOffset);
+  H.classList.remove('sheet-dragging');
+  if (!von.schleier) return hideSheet();
+  animateSheet([[sheetScrim, { opacity: von.schleier }, { opacity: 0 }]],
+    bewegungRuhig() ? 200 : GLEIT_ZU_MS, bewegungRuhig() ? 'ease-out' : GLEIT_ZU, hideSheet);   // R-1.12 (seit 4.57.0): gleich mit dem Abbild (bis 4.56.0 0,38 s)
 }
 const dlgSchliessen = dlg.close.bind(dlg);
-dlg.close = v => { blattGeist(); dlgSchliessen(v); };
+dlg.close = v => { createSheetGhost(); dlgSchliessen(v); };
 // Häkchen in <form method="dialog">: der Browser schließt nach dem submit-Ereignis
-dlg.addEventListener('submit', e => { if (!e.defaultPrevented && e.target.getAttribute?.('method') === 'dialog') blattGeist(); });
-dlg.addEventListener('close', () => { if (!dlg.open) blattWeg(); });
+dlg.addEventListener('submit', e => { if (!e.defaultPrevented && e.target.getAttribute?.('method') === 'dialog') createSheetGhost(); });
+dlg.addEventListener('close', () => { if (!dlg.open) dismissSheet(); });
 // Drehen bzw. anderer Aufbau mit offenem Fenster: bleibt offen in der Mitte (APD-72/D-15, APD-151/M-11; placeDialogs stellt es)
 window.addEventListener('resize', () => {
   if (!dlg.open) return;
-  document.documentElement.classList.add('blatt');
-  if (!blattLauf && !blattZug?.aktiv) blattSetze(blattY);
+  document.documentElement.classList.add('sheet-open');
+  if (!sheetRun && !sheetDrag?.aktiv) setSheetOffset(sheetOffset);
 });
-const blattX = () => dlg.querySelector('#dlgX');
+const sheetCloseButton = () => dlg.querySelector('#dlgX');
 // wie das x (Ziehen): mit Änderungen fragt die Sprechblase am x
-function blattWieX() { const x = blattX(); if (x) highlight.click(x); else dlg.close('cancel'); }
-const blattDraussen = e => { if (e.target !== dlg) return false; const r = dlg.getBoundingClientRect();
+function closeSheetLikeButton() { const x = sheetCloseButton(); if (x) highlight.click(x); else dlg.close('cancel'); }
+const outsideSheet = e => { if (e.target !== dlg) return false; const r = dlg.getBoundingClientRect();
   return e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right; };
 // Antippen der Abdunkelung schließt nicht, auf iPad und iPhone (wie iPadOS; seit 5.0.0, APD-151/J-3 Nr. 4 – bis 4.71.1 am iPhone wie x)
-window.addEventListener('click', e => { if (blattSperre.take()) { e.preventDefault(); e.stopPropagation(); } }, true);
-window.addEventListener('pointerdown', e => { if (e.isPrimary) blattSperre.release(); }, true);
+window.addEventListener('click', e => { if (sheetClickLock.take()) { e.preventDefault(); e.stopPropagation(); } }, true);
+window.addEventListener('pointerdown', e => { if (e.isPrimary) sheetClickLock.release(); }, true);
 // steht der Inhalt unter dem Finger schon ganz oben? (auch Bereiche mit eigenem senkrechten Rollen)
-function blattGanzOben(t) {
+function sheetScrolledToTop(t) {
   for (let e = t; e && e !== dlg; e = e.parentElement) if (e.scrollTop > 0 && e.scrollHeight > e.clientHeight + 1) return false;
   return true;
 }
-const blattFeld = () => { const a = document.activeElement; return dlg.contains(a) && a.matches?.(FELD) ? a : null; };
+const sheetFocusedField = () => { const a = document.activeElement; return dlg.contains(a) && a.matches?.(FELD) ? a : null; };
 dlg.addEventListener('pointerdown', e => {
-  blattZug = null;
-  if (!dlg.open || !e.isPrimary || e.button > 0 || blattDraussen(e) || document.querySelector('.pop, .menu')) return;
+  sheetDrag = null;
+  if (!dlg.open || !e.isPrimary || e.button > 0 || outsideSheet(e) || document.querySelector('.pop, .menu')) return;
   if (e.target.closest?.('[data-eigene-geste], input[type=range], .pop, .menu')) return;
-  blattZug = { id: e.pointerId, x0: e.clientX, y0: e.clientY, o: blattY, kopf: !!e.target.closest('.dlg-head'), t: e.target, aktiv: false,
-    feld: blattFeld() ? e.target.closest?.(FELD) : null, spur: [[e.timeStamp, e.clientY]] };
+  sheetDrag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, o: sheetOffset, kopf: !!e.target.closest('.dlg-head'), t: e.target, aktiv: false,
+    feld: sheetFocusedField() ? e.target.closest?.(FELD) : null, spur: [[e.timeStamp, e.clientY]] };
 });
-function blattErlaubt(z, dx, dy) {
-  if (dy <= 0 || Math.abs(dy) <= Math.abs(dx) * BLATT_SENKRECHT) return false;
+function sheetDragAllowed(z, dx, dy) {
+  if (dy <= 0 || Math.abs(dy) <= Math.abs(dx) * SHEET_VERTICAL) return false;
   if (z.feld) return !(z.feld.scrollTop > 0 && z.feld.scrollHeight > z.feld.clientHeight + 1);   // APD-71: Feld bei offener Tastatur
-  return z.kopf || blattGanzOben(z.t);
+  return z.kopf || sheetScrolledToTop(z.t);
 }
 // Ist der Zug entschieden, verhindert touchmove das Rollen (Safari entscheidet sonst selbst, 13)
 dlg.addEventListener('touchmove', e => {
-  const z = blattZug, t = e.touches?.[0];
+  const z = sheetDrag, t = e.touches?.[0];
   if (!z || !t || z.nurTastatur) return;
-  if (e.cancelable && (z.aktiv || (Math.abs(t.clientY - z.y0) > 1 && blattErlaubt(z, t.clientX - z.x0, t.clientY - z.y0)))) e.preventDefault();
+  if (e.cancelable && (z.aktiv || (Math.abs(t.clientY - z.y0) > 1 && sheetDragAllowed(z, t.clientX - z.x0, t.clientY - z.y0)))) e.preventDefault();
 }, { passive: false });
 window.addEventListener('pointermove', e => {
-  const z = blattZug;
+  const z = sheetDrag;
   if (!z || e.pointerId !== z.id) return;
   // seit 4.32.2 (APD-73, P-69/3): ein Zug, der das Blatt nicht zieht (zuerst nach oben oder waagerecht), bleibt bei offener Tastatur
   // beobachtet – geht der Finger danach mindestens 8 px unter seinen höchsten Punkt, deutlich senkrecht, schließt die Tastatur (wie iOS);
@@ -4817,50 +5343,50 @@ window.addEventListener('pointermove', e => {
   if (z.nurTastatur) {
     if (e.clientY < z.hy) { z.hx = e.clientX; z.hy = e.clientY; }
     const hx = e.clientX - z.hx, hy = e.clientY - z.hy;
-    if (hy >= BLATT_ENTSCHEID && hy > Math.abs(hx) * BLATT_SENKRECHT) { blattFeld()?.blur(); blattZug = null; }
+    if (hy >= SHEET_DECISION && hy > Math.abs(hx) * SHEET_VERTICAL) { sheetFocusedField()?.blur(); sheetDrag = null; }
     return;
   }
   const dx = e.clientX - z.x0, dy = e.clientY - z.y0;
   if (!z.aktiv) {
-    if (Math.abs(dx) < BLATT_ENTSCHEID && Math.abs(dy) < BLATT_ENTSCHEID) return;
+    if (Math.abs(dx) < SHEET_DECISION && Math.abs(dy) < SHEET_DECISION) return;
     // nach unten ziehen schließt die Tastatur (wie iOS) – im gerollten Inhalt rollt er weiter, am Kopf, auf einem Feld bzw. ganz oben
     // folgt das Blatt
-    if (dy > Math.abs(dx) * BLATT_SENKRECHT) blattFeld()?.blur();
-    if (!blattErlaubt(z, dx, dy)) { blattZug = blattFeld() ? Object.assign(z, { nurTastatur: true, hx: e.clientX, hy: Math.min(e.clientY, z.y0) }) : null; return; }
+    if (dy > Math.abs(dx) * SHEET_VERTICAL) sheetFocusedField()?.blur();
+    if (!sheetDragAllowed(z, dx, dy)) { sheetDrag = sheetFocusedField() ? Object.assign(z, { nurTastatur: true, hx: e.clientX, hy: Math.min(e.clientY, z.y0) }) : null; return; }
     z.aktiv = true;
-    blattSperre.begin();
-    blattStopp();
-    z.o = blattY;
-    document.documentElement.classList.add('blatt-zieht');
+    sheetClickLock.begin();
+    stopSheet();
+    z.o = sheetOffset;
+    document.documentElement.classList.add('sheet-dragging');
     try { dlg.setPointerCapture(e.pointerId); } catch {}
   }
   if (e.cancelable) e.preventDefault();
-  blattFeld()?.blur();                              // während des Ziehens bekommt kein Feld den Fokus (WebKit mit Maus)
+  sheetFocusedField()?.blur();                              // während des Ziehens bekommt kein Feld den Fokus (WebKit mit Maus)
   z.spur.push([e.timeStamp, e.clientY]);
   if (z.spur.length > 8) z.spur.shift();
   let o = z.o + dy;
   if (o < 0) o = -Math.pow(-o, 0.7);               // über ‚groß‘ hinaus: Gummiband
   z.roh = o;                                        // ungebremst – danach wird entschieden
-  if (o > 0 && sheetDirty?.()) o *= BLATT_ZAEH;       // mit Änderungen zäh: es schließt nicht
-  blattSetze(o);
+  if (o > 0 && sheetDirty?.()) o *= SHEET_RESISTANCE;       // mit Änderungen zäh: es schließt nicht
+  setSheetOffset(o);
 }, { passive: false });
-function blattLos(e, abbruch) {
-  const z = blattZug;
+function releaseSheet(e, abbruch) {
+  const z = sheetDrag;
   if (!z || e.pointerId !== z.id) return;
-  blattZug = null;
+  sheetDrag = null;
   if (!z.aktiv) return;
-  document.documentElement.classList.remove('blatt-zieht');
-  blattFeld()?.blur();
-  blattSperre.begin(); blattSperre.end();   // APD-108: bis 400 ms nach dem Loslassen genau ein Klick
+  document.documentElement.classList.remove('sheet-dragging');
+  sheetFocusedField()?.blur();
+  sheetClickLock.begin(); sheetClickLock.end();   // APD-108: bis 400 ms nach dem Loslassen genau ein Klick
   const spur = z.spur.filter(([t]) => t >= e.timeStamp - 100);
   const tempo = spur.length > 1 && spur.at(-1)[0] > spur[0][0] ? (spur.at(-1)[1] - spur[0][1]) / (spur.at(-1)[0] - spur[0][0]) : 0;   // px/ms nach unten
-  const wohin = (z.roh ?? blattY) + tempo * BLATT_AUSLAUF, zu = blattZu();
-  if (abbruch || Math.abs(wohin) <= Math.abs(zu - wohin)) { blattFahre(0); return; }
-  if (sheetDirty?.()) { blattFahre(0); setTimeout(() => { if (dlg.open) blattWieX(); }, 260); return; }
-  blattFahre(zu, () => { blattWieX(); if (dlg.open) blattFahre(0); });   // R-1.12 (seit 4.57.0): Rest anteilig in blattFahre (bis 4.56.0 0,18–0,36 s)
+  const wohin = (z.roh ?? sheetOffset) + tempo * SHEET_RUNOUT, zu = sheetClosedOffset();
+  if (abbruch || Math.abs(wohin) <= Math.abs(zu - wohin)) { glideSheet(0); return; }
+  if (sheetDirty?.()) { glideSheet(0); setTimeout(() => { if (dlg.open) closeSheetLikeButton(); }, 260); return; }
+  glideSheet(zu, () => { closeSheetLikeButton(); if (dlg.open) glideSheet(0); });   // R-1.12 (seit 4.57.0): Rest anteilig in glideSheet (bis 4.56.0 0,18–0,36 s)
 }
-window.addEventListener('pointerup', e => blattLos(e, false), true);
-window.addEventListener('pointercancel', e => blattLos(e, true), true);
+window.addEventListener('pointerup', e => releaseSheet(e, false), true);
+window.addEventListener('pointercancel', e => releaseSheet(e, true), true);
 
 /* ---------- Tastatur und sichtbarer Bereich ---------- */
 
@@ -4997,7 +5523,7 @@ function scrollBy(c, d) {
   c.scrollTop += d;
 }
 // seit 4.32.2 (APD-73, P-69/3 quer): wie weit Fokus-Umrandung und Schatten des Felds über seine Oberkante reichen (berechneter Stil) –
-// so viel Abstand hält es zum oberen Rand seines Bereichs, sonst schneidet der Rollbereich sie ab (Reiselogbuch: Schatten 25 px)
+// so viel Abstand hält es zum oberen Rand seines Bereichs, sonst schneidet der Rollbereich sie ab (bis 5.20.0 Schatten 25 px, seit 5.21.0 nach oben nur die feine Linie)
 function fokusRand(f) {
   const c = getComputedStyle(f);
   let n = c.outlineStyle !== 'none' ? (parseFloat(c.outlineWidth) || 0) + (parseFloat(c.outlineOffset) || 0) : 0;
@@ -5071,7 +5597,8 @@ function feldZeigen(f) {
   }
   else if (r.height > unten - oben - rand) { if (Math.abs(ro - oben - rand) > 1) scrollBy(c, ro - oben - rand); }
   else if (ru > unten) scrollBy(c, ru - unten);
-  else if (ro < oben + rand) scrollBy(c, ro - oben - Math.max(16, rand));
+  // seit 5.21.0 (APD-186): höchstens so weit, dass das Feld 16 px über dem Ende bleibt – sonst folgte bei wenig Platz ein zweiter Schub (‚ru > unten‘)
+  else if (ro < oben + rand) scrollBy(c, ro - oben - Math.min(Math.max(16, rand), unten - oben - r.height));
 }
 let tap = null, neuFokus = false, touchedAt = -1e9, scrolled = null, fieldHold = null, kbWar = false, nachKb = null;
 // die Ereignisse des neuen Fokus nicht an die App weitergeben (Safari-Modell und Safari selbst lesen die Lage vorher, auf window)
@@ -5080,6 +5607,8 @@ let tap = null, neuFokus = false, touchedAt = -1e9, scrolled = null, fieldHold =
 // Berührung, die das Feld fokussiert hat, wird unterdrückt
 addEventListener('touchstart', e => { touchedAt = performance.now(); scrolled = null; fieldHold = null; tap = { y: e.touches?.[0]?.clientY, t: touchedAt }; }, { capture: true, passive: true });
 addEventListener('pointerdown', e => { scrolled = null; fieldHold = null; if (e.pointerType !== 'touch') tap = { y: e.clientY, t: performance.now() }; }, { capture: true, passive: true });
+// seit 5.24.0 (R-4.7): auch jede Taste – ⌘. gleich nach dem Rollen zum Feld löst das x aus, dieser Klick gehört zu keiner Berührung
+addEventListener('keydown', () => { scrolled = null; }, true);
 addEventListener('touchend', e => {
   if (!kbOffen() || e.changedTouches?.length !== 1 || !tap || performance.now() - tap.t > 800) return;
   const f = e.target.closest?.(FELD), t = e.changedTouches[0];
@@ -5282,7 +5811,7 @@ function createPresentation(root = document.body) {
   // Lage: eine layout() für alle Arten im Stapel; Fenster und Hinweisfenster legt ui.js selbst (placeDialogs, alert), die Sprechblase legt choosePopInner
   function layout() {
     for (const h of stack) {
-      if (h.kind === 'menu' && h.source) { placeAt(h.el, h.source, h.align); cutOut(h); }
+      if (h.kind === 'menu' && h.source) { placeAt(h.el, h.source, h.align); measureMenu(h.el, h.source); cutOut(h); }
       if (h.kind === 'submenu' && h.source) placeSubmenu(h);
     }
   }
@@ -5391,7 +5920,7 @@ function createPresentation(root = document.body) {
 
   // Schließen durch den Nutzer (daneben tippen beim Menü, Escape, x, Ziehen nach unten): vorher shouldDismiss (H-9)
   // seit 5.15.0 (APD-149/J-13): ohne Rückfrage (shouldDismiss gibt gleich true, z. B. die Standardfrage ohne Änderungen) schließt es sofort – das Ziehen
-  // nach unten (blattLos) fährt das Blatt sonst noch einmal hoch, bevor es zugeht (APD-127/B-1)
+  // nach unten (releaseSheet) fährt das Blatt sonst noch einmal hoch, bevor es zugeht (APD-127/B-1)
   async function requestDismiss(h) {
     if (!h.open || h.asking) return false;
     if (h.shouldDismiss) {
@@ -5435,7 +5964,7 @@ function createPresentation(root = document.body) {
 
   // seit 5.15.0 (L-10): die Standardfrage eines Fensters mit dirty ohne shouldDismiss – mit Änderungen als Sprechblase am x
   const askDiscard = h => () => !h.dirty?.() || bean.present('popover', { message: 'Die Änderungen in diesem Fenster gehen verloren.',
-    buttons: [{ label: 'Änderungen verwerfen', cls: 'danger', value: true }, { label: 'Weiter bearbeiten', value: false }] }, { sourceItem: dlg.querySelector('#dlgX') }).result.then(v => v === true);
+    buttons: [{ label: 'Änderungen verwerfen', cls: 'danger', value: true }, { label: 'Weiter bearbeiten', value: false }] }, { sourceItem: dlg.querySelector('.dlg-head .hl button:not([hidden])') || dlg.querySelector('#dlgX') }).result.then(v => v === true);
   // Angaben eines Fensters, die replace neu setzt (seit 5.15.0, L-7): Befehl, Quelle, dirty, shouldDismiss bzw. die Standardfrage
   function takeSheetOptions(h, opts) {
     h.command = opts.command || '';
@@ -5490,7 +6019,7 @@ function createPresentation(root = document.body) {
       if (typeof content === 'string' && !cmds) console.error(`presentation: Menü ‚${content}‘ ohne commands`);
       if (typeof content === 'string' && cmds) { h.commands = cmds; h.rerender = () => rerenderMenu(h, cmds.items(content, { place })); }
       renderMenu(h, typeof content === 'string' ? (cmds ? cmds.items(content, { place }) : []) : content);
-      if (a && h.kind === 'menu') { placeAt(h.el, a, h.align); wachsen(h.el, a); }   // R-4.13: wächst aus der Schaltfläche bzw. der Kachel (Kontextmenü)
+      if (a && h.kind === 'menu') { placeAt(h.el, a, h.align); measureMenu(h.el, a); wachsen(h.el, a); }   // R-4.13: wächst aus der Schaltfläche bzw. der Kachel (Kontextmenü)
       if (a && h.kind === 'submenu') { placeSubmenu(h); wachsen(h.el, a); }   // R-4.13: wächst aus seinem Menüpunkt
       if (!tastenStapel.includes(keys)) tastenStapel.push(keys);
       focus(h.el.querySelector('.mi:not(:disabled)'));   // V5: Fokus auf den ersten wählbaren Eintrag
@@ -5511,9 +6040,9 @@ function createPresentation(root = document.body) {
       sheetEntry = h;
       // H-3 mit Gleiten: das alte Fenster gleitet als Abbild hinaus, das neue gleitet wie beim Öffnen herein; die Abdunkelung bleibt
       const replaced = dlg.open;
-      if (replaced) blattGeist();
+      if (replaced) createSheetGhost();
       openDialogInner(content, !!opts.wide);
-      if (replaced && dlg.open) dlg.animate(bewegungRuhig() ? [{ opacity: 0 }, { opacity: 1 }] : [{ translate: `0 ${Math.round(blattZu())}px` }, { translate: '0 0' }],
+      if (replaced && dlg.open) dlg.animate(bewegungRuhig() ? [{ opacity: 0 }, { opacity: 1 }] : [{ translate: `0 ${Math.round(sheetClosedOffset())}px` }, { translate: '0 0' }],
         bewegungRuhig() ? { duration: 200, easing: 'ease-out' } : { duration: GLEIT_AUF_MS, easing: GLEIT_FEDER });
       wireSheet(h);
       h.el = dlg;   // seit 5.15.0 (L-12): der Griff nennt das Dialog-Element
@@ -5898,6 +6427,14 @@ function measureLine(ereignis) {
   if (t > MEASURE_MAX_MS || measurement.zeilen.length >= MESS_MAX_ZEILEN) measureOff('Grenze erreicht');
 }
 const messEreignis = e => measureLine(e);
+// Seit 5.21.0 (APD-188): Lage des Menüs, seiner Schaltfläche (in Ruhegröße) und der festen Leiste, je links/oben/rechts/unten in px – aus left/top statt
+// gemessen, weil das Menü in diesem Augenblick noch wächst; keine Texte
+function measureMenu(el, anchor) {
+  if (!measurement?.an) return;
+  const f = (l, t, r, b) => [l, t, r, b].map(v => Math.round(v * 10) / 10).join('/'), box = r => r ? f(r.left, r.top, r.right, r.bottom) : '-';
+  const x = parseFloat(el.style.left), y = parseFloat(el.style.top);
+  messEreignis(`menü ${f(x, y, x + el.offsetWidth, y + el.offsetHeight)} an ${messId(anchor)} ${box(restRect(anchor))} leiste ${box(fixedBar(anchor)?.getBoundingClientRect())}`);
+}
 function messBild() { if (!measurement?.an) return; measureLine(); measurement.bild = requestAnimationFrame(messBild); }
 function measureOff(grund) {
   if (!measurement?.an) return;
@@ -5981,16 +6518,22 @@ return Object.seal({
   get AD_VERSION() { return AD_VERSION; },
   get appearance() { return appearance; },
   get breakable() { return breakable; }, set breakable(v) { breakable = v; },
-  get compactWidth() { return compactWidth; },
   get contentUnavailableHtml() { return contentUnavailableHtml; }, set contentUnavailableHtml(v) { contentUnavailableHtml = v; },
   get createAlert() { return createAlert; }, set createAlert(v) { createAlert = v; },
   get createApplication() { return createApplication; }, set createApplication(v) { createApplication = v; },
+  get createAutosave() { return createAutosave; }, set createAutosave(v) { createAutosave = v; },
+  get createValidation() { return createValidation; }, set createValidation(v) { createValidation = v; },
   get createBackup() { return createBackup; }, set createBackup(v) { createBackup = v; },
   get createCommands() { return createCommands; }, set createCommands(v) { createCommands = v; },
+  get calendar() { return calendar; },
+  get emojis() { return emojis; },
+  get fieldTileHtml() { return fieldTileHtml; },
+  get graphemes() { return graphemes; },
   get dateformatter() { return dateformatter; },
   get createDatepicker() { return createDatepicker; }, set createDatepicker(v) { createDatepicker = v; },
   get createDecimal() { return createDecimal; }, set createDecimal(v) { createDecimal = v; },
   get createEmojibar() { return createEmojibar; }, set createEmojibar(v) { createEmojibar = v; },
+  get createGuidedform() { return createGuidedform; }, set createGuidedform(v) { createGuidedform = v; },
   get createField() { return createField; }, set createField(v) { createField = v; },
   get createLongpress() { return createLongpress; }, set createLongpress(v) { createLongpress = v; },
   get createNavigationbar() { return createNavigationbar; }, set createNavigationbar(v) { createNavigationbar = v; },
@@ -6001,6 +6544,7 @@ return Object.seal({
   get createScrollanchor() { return createScrollanchor; }, set createScrollanchor(v) { createScrollanchor = v; },
   get createSearchfield() { return createSearchfield; }, set createSearchfield(v) { createSearchfield = v; },
   get createSourcehighlight() { return createSourcehighlight; }, set createSourcehighlight(v) { createSourcehighlight = v; },
+  get createSidebarlist() { return createSidebarlist; }, set createSidebarlist(v) { createSidebarlist = v; },
   get createSplitview() { return createSplitview; },
   get createStorage() { return createStorage; }, set createStorage(v) { createStorage = v; },
   get createSwipeactions() { return createSwipeactions; }, set createSwipeactions(v) { createSwipeactions = v; },
@@ -6032,8 +6576,6 @@ return Object.seal({
   get scrollBy() { return scrollBy; }, set scrollBy(v) { scrollBy = v; },
   get scrollview() { return scrollview; },
   get searchCancelHtml() { return searchCancelHtml; },
-  get searchMenuItems() { return searchMenuItems; },
-  get searchRegister() { return searchRegister; },
   get searchUnavailableHtml() { return searchUnavailableHtml; },
   get searchWords() { return searchWords; }, set searchWords(v) { searchWords = v; },
   get segmentedcontrol() { return segmentedcontrol; },

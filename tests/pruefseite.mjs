@@ -27,7 +27,7 @@ import { arbeitsOrdner } from './version.mjs';
 import { createCheck, sideListState, sideStands } from './hig.mjs';
 import { checkSync } from './abgleich.mjs';
 import { checkSearchWords, langDruecken, checkMessung, sucheAuf, checkTitelBlase, titelLang, titelBlaseOffen, checkTitelOben, checkSafariKlick,
-  checkSafariWischKlick, checkGleiten, checkSchichtOben, checkGrossanzeige, finger, checkWachsen, checkMehrKnopf, checkFokus, checkFokusZurueck, checkRuhig,
+  checkSafariWischKlick, checkGleiten, checkSchichtOben, checkGrossanzeige, finger, checkWachsen, checkMehrKnopf, checkMenuPosition, checkFokus, checkFokusZurueck, checkRuhig,
   checkDialogHead, checkFieldErrors, checkCapital, checkSpaces, checkEnterDone, checkClear, checkCursorEnde, checkFeldCursor, checkSearch, checkListSearch,
   checkSucheBeenden, checkCmdF } from './ablauf.mjs';
 import { lies as liesMessung, ansicht as messAnsicht } from './abspielen.mjs';
@@ -127,7 +127,10 @@ menue: {
     /R-4\.1 APD-87\/E-1: Mehr-Schaltfläche bei offenem Menü nicht mit drei senkrechten Punkten/),
   menueWaechstNicht: fall('Menü', 'Menü wächst nicht aus seiner Schaltfläche (erscheint ohne Bewegung)',
     // seit 5.14.0 (APD-149/J-10): die Stelle im Stapel (AD-Bean presentation)
-    [["if (a && h.kind === 'menu') { placeAt(h.el, a, h.align); wachsen(h.el, a); }", "if (a && h.kind === 'menu') { placeAt(h.el, a, h.align); }"]], /R-4\.13 APD-62\/M-[17] Menü #/),
+    [["if (a && h.kind === 'menu') { placeAt(h.el, a, h.align); measureMenu(h.el, a); wachsen(h.el, a); }", "if (a && h.kind === 'menu') { placeAt(h.el, a, h.align); measureMenu(h.el, a); }"]], /R-4\.13 APD-62\/M-[17] Menü #/),
+  // APD-187 (seit 5.21.0): das Menü steht wie bis 5.20.0 immer 8 px unter der Schaltfläche · die Schaltfläche wird gemessen, während sie unter dem Finger gewachsen ist
+  leisteEgal: fall('Menü', 'Menü richtet sich nicht nach der festen Leiste', [["const bar = el.classList.contains('menu') ? fixedBar(anchor) : null,", 'const bar = null,']], /R-4\.1 APD-187\/T-1 /),
+  gewachsen: fall('Menü', 'Schaltfläche wird unter dem Finger gewachsen gemessen', [["align === 'beside' ? anchor.getBoundingClientRect() : restRect(anchor)", 'anchor.getBoundingClientRect()']], /R-4\.1 APD-187\/T-[23] /),
   // APD-136/Y-10: commands.toolbar nennt dem Stapel die Kapsel statt der Schaltfläche – Mehr der Vorlage (kommt aus commands.toolbar) bleibt bei offenem Menü ungetönt
   toolbarQuelle: fall('Mehr-Schaltfläche', 'commands.toolbar hebt die Schaltfläche des offenen Menüs nicht hervor',
     [["p.present('menu', id, { command: id, commands: bean,", "p.present('menu', id, { command: id, sourceItem: element, commands: bean,"]], /APD-136\/S-6 offenes Menü: Mehr-Schaltfläche in heldItems und blau/),
@@ -151,7 +154,7 @@ sprechblase: {
 },
 fenster: {
   haekchenGrau: fall('Fenster', 'Häkchen wird nach einer Änderung nicht blau',
-    [["dlg.querySelector('#dlgOk')?.classList.toggle('primary', Boolean(sheetDirty?.()));", "dlg.querySelector('#dlgOk')?.classList.toggle('primary', false);"]],
+    [["dlg.querySelector('#dlgOk')?.classList.toggle('primary', Boolean(sheetDirty?.()) && !dlg.querySelector('.ad-guidedform-on'));", "dlg.querySelector('#dlgOk')?.classList.toggle('primary', false);"]],
     /R-4\.4 Häkchen wird nach einer Änderung nicht blau/),
   // seit 4.67.0 (APD-136, AD-Bean sourcehighlight, Gegenprobe zu S-9 und S-10)
   quelleNichtGetoent: fall('Hervorgehobene Quelle', 'sourceItem tönt die Quelle nicht (ohne on)',
@@ -191,7 +194,7 @@ suche: {
     /R-2\.3 .*beim Tippen .*wird das Suchfeld ersetzt/),
   // seit 5.18.0 (APD-166): Fehler in der Vorlage statt in ui.js (vorlage: […]) – der Filter bis 5.17.0 über Titel und alle Unterpunkte zusammen
   alterFilter: { ...fall('Liste', 'die Liste der Vorlage filtert über Titel und alle Unterpunkte zusammen (0 Treffer)', [], /R-2\.3 APD-166\/T-1 /),
-    vorlage: [['all.filter(e => treffer(e) > 0)', "all.filter(e => AD.findsAll([e.title, ...Object.values(e.sub).map(s => s.text)].join('\\n'), words))"]] },
+    vorlage: [['all.filter(e => listSearch.resultCountOf(e) > 0)', "all.filter(e => AD.findsAll([e.title, ...Object.values(e.sub).map(s => s.text)].join('\\n'), words))"]] },
 } };
 const gpFall = () => (process.env.PRUEF_GEGENPROBE || '').match(/^pruefseite:(.+)$/)?.[1] || null;
 const gpSuche = name => name && Object.values(GEGENPROBEN_PRUEFSEITE).map(t => t[name]).find(Boolean);
@@ -526,7 +529,7 @@ const gespeichert = p => p.evaluate(k => JSON.parse(localStorage.getItem(k) || '
 // je mit vielen Unterpunkten und leer. F10 leer: starten und teilen (neutral statt ‚Neues Reiselogbuch‘ beim Start – das prüft die App).
 export async function ablaufMessung(t, b) {
   const daten = datenEintraege([{ id: 'a', title: 'Garten', n: 60, text: i => `Zitrone ${i} und Ausflug ans Meer` }, { id: 'b', title: 'Werkstatt' }]);
-  for (const [w, h, cs, dev] of [[1180, 820, 'light', 'iPad quer'], [393, 852, 'dark', 'iPhone hoch dunkel'], [852, 393, 'light', 'iPhone quer']]) {
+  for (const [w, h, cs, dev] of [[1194, 802, 'light', 'iPad quer'], [402, 812, 'dark', 'iPhone hoch dunkel'], [874, 402, 'light', 'iPhone quer']]) {
     for (const leer of [false, true]) {
       const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: w < 700 || h < 500, colorScheme: cs, acceptDownloads: true });
       const p = await ctx.newPage(); t.ort = `${dev}${leer ? ' leer' : ''}`;
@@ -591,9 +594,9 @@ export async function ablaufTitelBlase(t, b) {
       await titelLang(p, FTITEL);
       t.wahr('L-11 vor dem Drehen ist die Sprechblase offen', await titelBlaseOffen(p), 'R-2.5');
       await t.schritt(p, 'L-11 drehen (hoch → quer → hoch)', async () => {
-        await p.setViewportSize({ width: 852, height: 393 }); await warteBis(p, `innerWidth === 852 && !document.querySelector('.ad-expansiontooltip') && ${RUHE}`, { max: 3000 });
+        await p.setViewportSize({ width: 874, height: 402 }); await warteBis(p, `innerWidth === 874 && !document.querySelector('.ad-expansiontooltip') && ${RUHE}`, { max: 3000 });
         t.wahr('L-11 Drehen schließt die Sprechblase', !await titelBlaseOffen(p), 'R-2.5');
-        await p.evaluate(() => { window.__gedreht = 0; }); await p.setViewportSize({ width: 393, height: 852 }); await bis(p, `innerWidth === 393 && ${RUHE} && (window.__gedreht = (window.__gedreht || 0) + 1) > 3`, 'zurückgedreht');
+        await p.evaluate(() => { window.__gedreht = 0; }); await p.setViewportSize({ width: 402, height: 812 }); await bis(p, `innerWidth === 402 && ${RUHE} && (window.__gedreht = (window.__gedreht || 0) + 1) > 3`, 'zurückgedreht');
       });
       t.wahr('L-11 nach dem Drehen ist das Fenster noch offen', await p.evaluate(() => AD.dlg.open), 'R-2.5');
       await zuFenster(p);
@@ -647,7 +650,7 @@ export async function ablaufTitelOben(t, b) {
   const daten = datenEintraege([{ id: 'a', title: 'Erster Eintrag', n: 40, text: i => `Text ${i}\nzweite Zeile` },
     ...Array.from({ length: 40 }, (_, i) => ({ id: `e${i}`, title: `Eintrag ${String(i + 1).padStart(2, '0')}` }))], 'a');
   const ruht = sel => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); return !!e && e.getBoundingClientRect().height > 0
-    && !document.getAnimations().some(a => a.playState === 'running') && !/(^|\\s)(nav-|blatt-faehrt|blatt-zieht)/.test(document.documentElement.className); })()`;
+    && !document.getAnimations().some(a => a.playState === 'running') && !/(^|\\s)(nav-|sheet-gliding|sheet-dragging)/.test(document.documentElement.className); })()`;
   const pruefe = async (p, name, opts) => { await t.schritt(p, name, async () => t.liste(await checkTitelOben(p, { ...opts, where: name }))); };
   // Fenster eines Unterpunkts mit langem Inhalt (H-3): ist er zu kurz zum Rollen, verlängert ihn ein Platzhalter (nur in der Prüfung)
   const fenster = async p => {
@@ -997,6 +1000,17 @@ export async function ablaufMenue(t, b) {
       // Kopfzeile
       await t.schritt(p, 'Q-2 Mehr der Kopfzeile', async () => t.liste(await checkMehrKnopf(p, { sel: '#mainMore', where: wo('Mehr der Kopfzeile') })));
       await t.schritt(p, 'Q-1 Menü der Kopfzeile wächst', async () => t.liste(await checkWachsen(p, { menue: '#mainMore', where: wo('Kopfzeile') })));
+      // APD-187/T-1 bis T-3 (seit 5.21.0): Lage des Menüs – Kopfzeile, Fensterkopf und Schaltfläche im Fenster (ohne Leiste)
+      if (!ruhig) await t.schritt(p, 'APD-187 Lage des Menüs an der Kopfzeile', async () => t.liste(await checkMenuPosition(p, { sel: '#mainMore', bar: '.ad-navigationbar', where: wo('Kopfzeile') })));
+      if (!ruhig) await t.schritt(p, 'APD-187 Lage des Menüs im Fenster', async () => {
+        await p.evaluate(() => { const h = AD.presentation.present('sheet', `<form method="dialog">${AD.dlgHead('Prüffenster')}<div class="dlg-body"><button type="button" id="pmBody" class="round" aria-label="Mehr">${AD.ic('ellipsis')}</button><p>Text</p></div></form>`);
+          const b = document.createElement('button'); b.type = 'button'; b.id = 'pmHead'; b.className = 'round'; b.setAttribute('aria-label', 'Mehr'); b.innerHTML = AD.ic('ellipsis');
+          document.querySelector('#dlg .dlg-head :is(.hr, .hl)').append(b); window.__pm = h;
+          for (const x of [b, document.querySelector('#pmBody')]) x.onclick = () => AD.presentation.present('menu', [{ icon: 'check', label: 'Eintrag', act() {} }, { icon: 'x', label: 'Noch ein Eintrag', act() {} }], { sourceItem: x }); });
+        await bis(p, `!!document.querySelector('#pmHead') && ${RUHE}`, 'Prüffenster offen');
+        t.liste(await checkMenuPosition(p, { sel: '#pmHead', bar: '.dlg-head', where: wo('Fensterkopf') }));
+        t.liste(await checkMenuPosition(p, { sel: '#pmBody', where: wo('im Fenster, ohne Leiste') }));
+        await p.evaluate(() => AD.presentation.dismiss(window.__pm)); await bis(p, `!document.querySelector('dialog[open]') && ${RUHE}`, 'Prüffenster zu'); });
       if (!ruhig) {
         await t.schritt(p, 'Mehr-Menü der Kopfzeile offen', () => menueAuf(p, '#mainMore'));
         // APD-136/S-6 (seit 4.67.0, AD-Bean sourcehighlight): die Mehr-Schaltfläche ist gehaltene Quelle, solange ihr Menü offen ist, danach ist nichts gehalten
@@ -1015,6 +1029,8 @@ export async function ablaufMenue(t, b) {
       // Liste mit Untermenü ‚Darstellung‘ und Kontextmenü der zweiten Kachel – im iPhone quer rollte die Liste bis 4.66.0 dafür 8 px und beim Schließen
       // zurück, das Abbild schrumpfte zur alten Lage (Befund B-3.3); seit 4.67.0 steht das Menü darüber, die Liste bleibt (APD-143/L-2)
       await zurListe(p);
+      // vor den Kontextmenüs: deren Prüfung schließt bei 5/5, und der nachgebildete Klick (el.click(), Lage 0/0) gälte 700 ms lang als der Klick nach dem Schließen
+      if (!ruhig) await t.schritt(p, 'APD-187 Lage des Menüs an der Liste', async () => t.liste(await checkMenuPosition(p, { sel: '#sideMore', bar: '.side-head', where: wo('Liste') })));
       await t.schritt(p, 'Q-2 Mehr der Liste mit Untermenü', async () => t.liste(await checkMehrKnopf(p, { sel: '#sideMore', untermenue: 'Darstellung', where: wo('Mehr der Liste') })));
       await t.schritt(p, 'Q-1 Menü, Untermenü und Kontextmenü der Liste wachsen', async () => t.liste(await checkWachsen(p, { menue: '#sideMore', untermenue: 'Darstellung',
         kontext: () => kachelLang(p, 'Zweiter Eintrag'), drehen: ipad && !ruhig ? [h, w] : null, where: wo('Liste') })));

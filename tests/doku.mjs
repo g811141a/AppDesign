@@ -833,6 +833,10 @@ export function checkKatalog(appDir) {
   }
   for (const k of beans.keys()) if (!zeilen.some(z => z.kennung === k)) E(`katalog/${k}.js gehört zu keiner Bean der Liste der AD-Beans`);
   errors.push(...checkDrafts(appDir, { ad, kat, index, listed: zeilen.map(z => z.kennung), built: [...beans.keys()] }));
+  // seit 5.26.0 (APD-149/S-105): das Änderungslog im Katalog passt zu CHANGELOG und Fassungen, jede geänderte Bean ist im CHANGELOG genannt (werkzeug/bean-aenderungen.mjs)
+  // Gegenprobe BEAN_CHANGES_GEGENPROBE=1
+  const log = spawnSync(process.execPath, [fileURLToPath(new URL('werkzeug/bean-aenderungen.mjs', ad)), '--check'], { encoding: 'utf8' });
+  if (log.status) errors.push(...(log.stdout || log.stderr || 'Werkzeug fehlt').trim().split('\n').map(x => `R-1.13 APD-149/S-105 ${x}`));
   return errors;
 }
 

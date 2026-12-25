@@ -35,7 +35,15 @@ function kopie() {
     git(nach, 'checkout', '-q', '-b', 'vorbereitung-test');
     dirs[repo] = nach;
   }
-  return { ad: dirs.AppDesign, app: dirs.ReiseLogBuch };
+  // seit 5.21.0 (APD-191): das Repo mit dem Selbsttest daneben, nachgebildet – SCHEIN_IMPORT_ROT=1 → rot; schreibt, gegen welche Version der App es lief
+  const imp = join(wurzel, 'ReiseLogBuch-Import');
+  mkdirSync(join(imp, 'werkzeug/node_modules'), { recursive: true });
+  writeFileSync(join(imp, 'werkzeug/pruefen.mjs'), `import { readFileSync, writeFileSync } from 'node:fs';
+const v = readFileSync(new URL('../../ReiseLogBuch/index.html', import.meta.url), 'utf8').match(/const APP_VERSION = '([\\d.]+)'/)[1];
+writeFileSync(new URL('../lief', import.meta.url), v + ' ' + process.argv.slice(2).join(' '));
+process.exit(process.env.SCHEIN_IMPORT_ROT ? 1 : 0);
+`);
+  return { ad: dirs.AppDesign, app: dirs.ReiseLogBuch, imp };
 }
 const skript = (k, env, ...a) => {
   const r = spawnSync(process.execPath, [join(k.ad, 'werkzeug/veroeffentlichen.mjs'), ...a, '--ad-dir', k.ad], { encoding: 'utf8',
@@ -261,6 +269,25 @@ try {
   pruefe(r.code === 0 && new RegExp(`AppDesign ${X.replace(/\./g, '\\.')}: Commit`).test(r.text) && new RegExp(`Reiselogbuch ${Y.replace(/\./g, '\\.')}: Commit`).test(r.text) &&
     r.text.indexOf(`✓ AppDesign ${X}: `) < r.text.indexOf(`✓ Reiselogbuch ${Y}: `) && r.text.indexOf(`✓ AppDesign ${X}: `) >= 0, 'APD-5/E-7 los: erst AppDesign, dann die App, ‚Fertig‘ mit Versionen, Commits und Pages-Läufen');
   pruefe(r.code === 0 && !/main ist neuer/.test(r.text) && !/main hat sich während/.test(r.text), 'APD-102/M-1 main nicht neuer: kein Zusammenführen vor dem Prüflauf, kein Hinweis');
+  // APD-191/T-1 (seit 5.21.0): vor dem Prüflauf lief der Selbsttest von ReiseLogBuch-Import gegen die vorbereitete Version
+  pruefe(r.code === 0 && existsSync(join(k.imp, 'lief')) && lies(k.imp, 'lief') === `${Y} --selbsttest` && r.text.indexOf('— Selbsttest ReiseLogBuch-Import') >= 0 &&
+    r.text.indexOf('— Selbsttest ReiseLogBuch-Import') < r.text.indexOf('— Prüfungen Reiselogbuch'), `APD-191/T-1 los: Selbsttest von ReiseLogBuch-Import gegen Reiselogbuch ${Y}, vor dem Prüflauf`);
+  {
+    const k = kopie(), vorher = () => [remote(k, 'ad'), remote(k, 'app')].join();
+    skript(k, {}, 'vorbereiten', '--ad', X, '--app', `reiselogbuch=${Y}`); texte(k, X, Y); commitAlle(k, 'bereit');
+    const stand = vorher();
+    // APD-191/T-2 rot → Abbruch · APD-191/T-3 Repo bzw. node_modules fehlt → Abbruch vor allem · APD-191/T-4 Gegenprobe: ohne die Selbsttests ginge die Version trotz rotem Import hinaus
+    let r = skript(k, { SCHEIN_IMPORT_ROT: '1' }, 'los');
+    pruefe(r.code === 1 && /Selbsttest ReiseLogBuch-Import rot gegen Reiselogbuch/.test(r.text) && !/— Prüfungen Reiselogbuch/.test(r.text) && vorher() === stand, 'APD-191/T-2 Selbsttest des Imports rot → Abbruch vor dem Prüflauf, nichts veröffentlicht');
+    rmSync(join(k.imp, 'werkzeug/node_modules'), { recursive: true });
+    r = skript(k, {}, 'los');
+    pruefe(r.code === 1 && /ReiseLogBuch-Import: werkzeug\/node_modules fehlt – npm install/.test(r.text) && vorher() === stand, 'APD-191/T-3 node_modules des Imports fehlt → Abbruch mit dem Weg');
+    rmSync(k.imp, { recursive: true });
+    r = skript(k, {}, 'los');
+    pruefe(r.code === 1 && /ReiseLogBuch-Import liegt nicht neben AppDesign/.test(r.text) && vorher() === stand, 'APD-191/T-3 Repo des Imports fehlt → Abbruch, nichts still ausgelassen');
+    r = skript(k, { SCHEIN_IMPORT_ROT: '1', VEROEFF_GEGENPROBE: 'selbsttests' }, 'los');
+    pruefe(r.code === 0 && vorher() !== stand, 'APD-191/T-4 Gegenprobe: ohne die Selbsttests bleibt ein kaputtes Prüfwerkzeug unbemerkt (APD-191/T-2 und APD-191/T-3 wären rot)');
+  }
   // APD-162/F-4 (seit 5.2.0): derselbe grüne Lauf mit vorbereiteter App – keine Probe, keine Kopie, der Prüflauf läuft im App-Repo
   pruefe(r.code === 0 && !/Probe-Prüflauf|Keine App vorbereitet/.test(r.text) && /— Prüfungen Reiselogbuch \(node tests\/alle\.mjs\) —/.test(r.text) &&
     geprueft(k) === git(k.app, 'rev-parse', 'vorbereitung-test^{tree}') && !existsSync(join(dirname(k.ad), '.probe-reiselogbuch')),
@@ -396,8 +423,8 @@ try {
     const css = H.indexOf('const OUTPUT_CSS'), cssNeu = H.slice(0, css) + H.slice(css).replace(/(\d+)px/, (_, n) => `${+n + 1}px`);
     const e7a = B([html(H, ersetzt(H, "subtitle: 'Im Drucken-Menü Teilen,", "subtitle: 'Im Drucken-Menü <b>Teilen</b>,"))]), e7b = B([html(H, cssNeu)]);
     pruefe(istVoll(e7a, /kein Text/) && istVoll(e7b), `APD-128/M-7 HTML bzw. CSS in einer Zeichenkette: voll (${e7a.gruende.join(' · ')} | ${e7b.gruende.join(' · ')})`);
-    // M-8: Schlüssel, Ereignis, Klasse
-    const e8 = [B([html(H, ersetzt(H, "'reiselogbuch.v1'", "'reiselogbuch.v2'"))]), B([html(H, ersetzt(H, "ok.addEventListener('click'", "ok.addEventListener('pointerdown'"))]),
+    // M-8: Schlüssel, Ereignis, Klasse (seit 5.26.0 das erste Ereignis der App statt ok/click – der Baustein kam mit Reiselogbuch 3.83.0 in die AD-Bean validation)
+    const e8 = [B([html(H, ersetzt(H, "'reiselogbuch.v1'", "'reiselogbuch.v2'"))]), B([html(H, ersetzt(H, /\.addEventListener\('\w+'/, ".addEventListener('pointercancel'"))]),
       B([{ f: 'index.html', alt: "<script>el.className = 'mi on';</script>", neu: "<script>el.className = 'mi off';</script>" }])];
     pruefe(e8.every(x => istVoll(x, /kein Text/)), `APD-128/M-8 Schlüssel, Ereignis, Klasse: je voll (${e8.map(x => x.stufe).join(', ')})`);
     // M-9: <style>

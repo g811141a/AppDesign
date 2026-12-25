@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="../v5/design.css">
 <style>
   /* Nur, was der Katalog selbst braucht – alles Gemeinsame kommt aus design.css */
-  .bk-kopf { background: var(--card); border-radius: 22px; box-shadow: var(--table-shadow); padding: calc(18px * var(--f-body)) 20px; margin-top: 12px; }
+  .bk-kopf { background: var(--card); border-radius: 22px; box-shadow: var(--shadow-1); padding: calc(18px * var(--f-body)) 20px; margin-top: 12px; }
   .bk-icon { width: calc(56px * var(--f-body)); height: calc(56px * var(--f-body)); border-radius: 14px; background: var(--accent-fill); color: #fff;
     display: flex; align-items: center; justify-content: center; }
   .bk-werkzeug { display: flex; }
@@ -46,7 +46,7 @@
   .bk-felder > * { min-width: 0; }
   .bk-knoepfe { display: flex; flex-wrap: wrap; gap: 12px; padding: 4px 16px 12px; }
   .bk-kachel { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: none; background: var(--card); border-radius: 22px;
-    box-shadow: var(--table-shadow); padding: calc(12px * var(--f-body)) 16px; margin-bottom: 10px; min-height: 60px; font: inherit; color: inherit; }
+    box-shadow: var(--shadow-1); padding: calc(12px * var(--f-body)) 16px; margin-bottom: 10px; min-height: 60px; font: inherit; color: inherit; }
   .bk-kachel .t { flex: 1; min-width: 0; } .bk-kachel b { display: block; font-weight: 600; } .bk-kachel small { display: block; color: var(--muted); font-size: var(--t-subhead); }
   .bk-kachel > .ic { color: var(--th-line); }
   .bk-kachel.on { background: var(--sel-bg); box-shadow: inset 0 0 0 .5px var(--accent); }
@@ -61,6 +61,10 @@
   .side-row .bk-sym { flex: none; width: calc(30px * var(--f-body)); height: calc(30px * var(--f-body)); border-radius: 8px; background: var(--accent-fill);
     color: #fff; display: flex; align-items: center; justify-content: center; }
   .side-row .bk-sym .ic { width: 62%; height: 62%; }
+  a.side-row { text-decoration: none; color: inherit; line-height: normal; }   /* Zentralkern-Architektur: Link auf das PDF, sieht aus wie eine Zeile */
+  .bk-version { width: 100%; box-sizing: border-box; }
+  .bk-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .bk-chip { min-height: 44px; padding: 0 14px; border: none; border-radius: 22px; background: var(--sel-bg); color: var(--ink); font: inherit; font-size: var(--t-subhead); }
   .side-row.current .bk-sym { background: rgba(255,255,255,.25); }
   #side .side-row.geplant { box-shadow: none; background: transparent; cursor: default; }
   #side .side-row.geplant b, #side .side-row.geplant small { color: var(--muted); }
@@ -102,6 +106,9 @@ function catalogBean(b) { BEANS.push(b); }
 <script src="pathmonitor.js"></script>
 <script src="longpress.js"></script>
 <script src="emojibar.js"></script>
+<script src="autosave.js"></script>
+<script src="sidebarlist.js"></script>
+<script src="validation.js"></script>
 <script src="liveregion.js"></script>
 <script src="appearance.js"></script>
 <script src="segmentedcontrol.js"></script>
@@ -111,7 +118,9 @@ function catalogBean(b) { BEANS.push(b); }
 <script src="textview.js"></script>
 <script src="decimal.js"></script>
 <script src="datepicker.js"></script>
+<script src="guidedform.js"></script>
 <script src="dateformatter.js"></script>
+<script src="bean-changes.js"></script>
 <!-- Beans im Entwurf (Designrichtlinie 14, APD-149/J-1): je Datei entwurf/<name>.js eine Zeile <script src="entwurf/<name>.js"></script> hier, nach den
      gebauten Beans; eigener Code auf v5/, in der Seitenleiste unter ‚Entwurf‘, in keiner Fassung (checkKatalog, tests/doku.mjs). Seit 5.0.0 (APD-149)
      sind commands und presentation gebaut (v5/ui.js, presentation.js, commands.js) – zurzeit gibt es keinen Entwurf. -->
@@ -137,7 +146,8 @@ const GEPLANT = [
 /* ---------- Zustand ---------- */
 
 let currentId = new URLSearchParams(location.search).get('bean') || location.hash.slice(1) || BEANS[0].id;
-if (!BEANS.some(b => b.id === currentId)) currentId = BEANS[0].id;
+const CHANGES = 'aenderungen';   // Seite ‚Änderungen‘ (seit 5.26.0): Änderungslog aller Beans aus bean-changes.js, erzeugt von werkzeug/bean-aenderungen.mjs
+if (currentId !== CHANGES && !BEANS.some(b => b.id === currentId)) currentId = BEANS[0].id;
 let abmelden = null;
 const ereignisse = [];
 const getBean = id => BEANS.find(b => b.id === id);
@@ -166,7 +176,23 @@ function teilSchnittstelle(b) {
     ${abschnitt('Eigenschaften')}${zeilen(b.properties, true)}${abschnitt('Nur lesen')}${zeilen(b.readOnly)}
     ${abschnitt('Methoden')}${zeilen(b.methods)}${abschnitt('Ereignisse <code>on(…)</code>')}${zeilen(b.events)}`;
 }
-function teilVerlauf(b) { return `${abschnitt('Verlauf')}${textZeilen(b.history.map(([v, s]) => [b.draft ? v : `AppDesign ${v}`, s]))}`; }
+// Verlauf einer Bean: die Texte ihrer Katalogdatei, dazu aus dem Änderungslog jede Version, die dort fehlt (seit 5.26.0) – so ist er immer vollständig
+const versionNumber = v => v.split('.').reduce((a, x) => a * 1000 + Number(x), 0);
+function teilVerlauf(b) {
+  if (b.draft) return `${abschnitt('Verlauf')}${textZeilen(b.history)}`;
+  const own = new Set(b.history.map(([v]) => v)), log = BEAN_CHANGES.filter(c => !own.has(c.version)).flatMap(c => {
+    const titles = c.topics.filter(t => t.beans.includes(b.id)).map(t => t.title);
+    return titles.length ? [[c.version, titles.join(' · ')]] : c.inner.includes(b.id) ? [[c.version, 'Code angepasst, Beschreibung unverändert.']] : [];
+  });
+  return `${abschnitt('Verlauf')}${textZeilen([...b.history, ...log].sort((x, y) => versionNumber(y[0]) - versionNumber(x[0])).map(([v, s]) => [`AppDesign ${v}`, s]))}`;
+}
+// Seite ‚Änderungen‘: neueste Version oben, je Thema die betroffenen Beans – antippen öffnet die Bean
+function changesHtml() {
+  const chip = id => `<button type="button" class="bk-chip" data-open="${id}">${AD.esc(getBean(id)?.name || id)}</button>`;
+  const row = (title, beans) => `<div class="irow bk-zeile"><span class="t"><b>${AD.esc(title)}</b><span class="bk-chips">${beans.map(chip).join('')}</span></span></div>`;
+  return `<div class="bk-kopf"><div class="bk-icon">${AD.ic('list-ordered')}</div><h1>Änderungen</h1><p>Was sich an den AD-Beans geändert hat, die neueste Version zuerst. Eine Bean antippen öffnet ihre Seite.</p></div>
+    ${BEAN_CHANGES.map(c => `${abschnitt(`AppDesign ${c.version} · ${c.date}`)}<div class="ilist bk-version">${c.topics.map(t => row(t.title, t.beans)).join('')}${c.inner.length ? row('Code angepasst, Beschreibung unverändert', c.inner) : ''}</div>`).join('')}`;
+}
 
 // Kopfzeile des Inhalts – AD-Bean navigationbar (seit 5.18.0, APD-149 Stufe 3)
 const bar = AD.createNavigationbar(app, { backTitle: 'AD-Beans' });
@@ -176,20 +202,21 @@ function render() { drawn = ''; AD.splitview.render(); }
 // (Rollstand der Kapsel, R-5.4). Neu gezeichnet wird sie nur für eine andere Bean, im anderen Aufbau (iPad, iPhone), mit bzw. ohne Seitenleiste (panel-left) und bei render()
 let drawn = '';
 function renderContent() {
-  const b = getBean(currentId), key = `${currentId} ${AD.isPhone()} ${AD.splitview.displayMode}`;
+  const changes = currentId === CHANGES, b = changes ? null : getBean(currentId), key = `${currentId} ${AD.isPhone()} ${AD.splitview.displayMode}`;
   if (key === drawn && app.querySelector('#rolle')) return;
   drawn = key;
-  const kopf = `<div class="bk-kopf"><div class="bk-icon">${AD.ic(b.icon)}</div><h1>${AD.esc(b.name)}</h1><p>${AD.esc(b.abstract)}</p>
+  const kopf = changes ? '' : `<div class="bk-kopf"><div class="bk-icon">${AD.ic(b.icon)}</div><h1>${AD.esc(b.name)}</h1><p>${AD.esc(b.abstract)}</p>
     <div class="bk-steck"><code>${b.id}</code> · ${AD.esc(b.area)} · ${b.draft ? 'Entwurf' : `seit AppDesign ${b.since}`} · Designrichtlinie ${b.section}</div></div>`;
-  const inhalt = teilProbe(b) + teilRegeln(b) + teilSchnittstelle(b) + teilVerlauf(b);
-  Object.assign(bar, { title: b.name, titleSymbol: null, trailingItems: [], searchfield: null, commands: null });
+  const inhalt = changes ? changesHtml() : teilProbe(b) + teilRegeln(b) + teilSchnittstelle(b) + teilVerlauf(b);
+  Object.assign(bar, { title: changes ? 'Änderungen' : b.name, titleSymbol: null, trailingItems: [], searchfield: null, commands: null });
   AD.setHtml(app, `
     ${bar.html()}
     <div class="rolle" id="rolle">${kopf}${inhalt}<div style="height:24px"></div></div>`);
   bar.refresh();   // iPhone: ohne großen Titel steht der Titel in der Leiste (R-2.2)
   abmelden?.(); abmelden = null;
   const probe = app.querySelector('#bkProbe');
-  if (probe && b.demo) abmelden = b.demo(probe, protokoll, bar);   // bar: die echte Kopfzeile, für die Vorführung der Bean navigationbar
+  app.querySelectorAll('[data-open]').forEach(x => { x.onclick = () => showBean(x.dataset.open); });
+  if (probe && b?.demo) abmelden = b.demo(probe, protokoll, bar);   // bar: die echte Kopfzeile, für die Vorführung der Bean navigationbar
 }
 
 function showBean(id) {
@@ -208,6 +235,7 @@ let sideToolbarOff = null;
 // Lage der Liste (AD-Bean scrollanchor, 15.4, R-8.1): nach jedem Aufbau restore() – sie steht, wo sie stand, die gewählte Bean ganz im Bild (die Kacheln tragen data-id)
 const listAnchor = AD.createScrollanchor('#side .side-list');
 
+// Oben ‚Grundlagen‘ (seit 5.26.0): die Zentralkern-Architektur als PDF (gebaut mit werkzeug/architektur.mjs), darunter die Änderungen aller Beans
 function renderList() {
   const page = AD.isPhone();
   const gruppen = [...BEREICHE.map(g => [g, [...BEANS.filter(b => b.area === g && !b.draft), ...GEPLANT.filter(b => b.area === g).map(b => ({ ...b, geplant: true }))]]),
@@ -218,7 +246,9 @@ function renderList() {
       <span class="bk-werkzeug"></span>
       ${page ? '' : `<button type="button" class="round" id="sideHide" aria-label="Seitenleiste ausblenden">${AD.ic('panel-left')}</button>`}
     </div>
-    <div class="side-list">${gruppen.map(([g, l]) => `<h3 class="side-sec">${g}</h3>${l.map(b => b.geplant
+    <div class="side-list"><h3 class="side-sec">Grundlagen</h3><a class="side-row" id="bkArchitecture" href="zentralkern-architektur.pdf" target="_blank" rel="noopener"><span class="bk-sym">${AD.ic('book-open')}</span>
+         <span class="t"><b>Zentralkern-Architektur</b><small>Nucleus-Modell · PDF</small></span>${AD.ic('chevron-right')}</a><button type="button" class="side-row ${currentId === CHANGES && !page ? 'current' : ''}" id="bkChanges" data-id="${CHANGES}"><span class="bk-sym">${AD.ic('list-ordered')}</span>
+         <span class="t"><b>Änderungen</b><small>alle Beans · neueste ${BEAN_CHANGES[0].version}</small></span>${AD.ic('chevron-right')}</button>${gruppen.map(([g, l]) => `<h3 class="side-sec">${g}</h3>${l.map(b => b.geplant
       ? `<div class="side-row geplant" aria-disabled="true"><span class="bk-sym">${AD.ic('ellipsis')}</span><span class="t"><b>${AD.esc(b.name)}</b><small><code>${b.id}</code> · geplant</small></span></div>`
       : `<button type="button" class="side-row ${b.id === currentId && !page ? 'current' : ''}" data-bean="${b.id}" data-id="${b.id}"><span class="bk-sym">${AD.ic(b.icon)}</span>
          <span class="t"><b>${AD.esc(b.name)}</b><small><code>${b.id}</code> · ${b.draft ? 'Entwurf' : `seit ${b.since}`}</small></span>${AD.ic('chevron-right')}</button>`).join('')}`).join('')}</div>
@@ -226,6 +256,7 @@ function renderList() {
   sideToolbarOff?.();
   sideToolbarOff = commands.toolbar(side.querySelector('.bk-werkzeug'), [{ command: 'catalog.more', id: 'sideMore', align: 'left' }], { label: 'AD-Beans' });
   const hide = side.querySelector('#sideHide'); if (hide) hide.onclick = () => AD.splitview.hide('primary');
+  side.querySelector('#bkChanges').onclick = () => AD.splitview.show('secondary', () => showBean(CHANGES));
   side.querySelectorAll('[data-bean]').forEach(x => x.onclick = () => AD.splitview.show('secondary', () => showBean(x.dataset.bean)));
 }
 
