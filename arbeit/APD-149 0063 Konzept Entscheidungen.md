@@ -58,6 +58,7 @@
 - **Technische Festlegungen aus 22.2 (Nucleus/E-4, Nucleus/E-5, Nucleus/E-7, Nucleus/E-9, Nucleus/E-14, Nucleus/E-16): ja** (Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster: ‚Ja, alle sechs‘). `arbeit/APD-149 0076 Festlegungen 22.2.md`. Das ist noch nicht die Freigabe von Konzept 1.0.0. In Konzept 0.31.0 (22.2) und Umsetzungsplan 0.4.26 (8).
 - **Konzept 1.0.0: freigegeben** (Nutzer 25.12.2026, Sitzung AppDesign 0077, im Fenster: ‚Ja, freigegeben‘). Inhalt wie 0.31.0. Offen bleiben die fünf Fragen in 22.3. Der Umsetzungsplan ist noch nicht freigegeben.
 - **Umsetzungsplan, Etappe 1 besprochen: passt** (Nutzer 25.12.2026, Sitzung AppDesign 0077, im Fenster: ‚Passt, weiter zu Etappe 2‘). `arbeit/APD-149 0077 Etappe 1.md`. Das ist noch kein Ja zum Bauen.
+- **Umsetzungsplan, Etappe 2 besprochen: passt** (Nutzer 25.12.2026, Sitzung AppDesign 0077, im Fenster: ‚Passt, weiter zu Etappe 3‘). `arbeit/APD-149 0077 Etappe 2.md`. Das ist noch kein Ja zum Bauen.
 - **Dateinamen mit Version** (Nutzer 25.12.2026: ‚bitte halte fest, dass du bei den dateinamen die versionsnummer wieder angibst‘). Gilt für jede Datei an den Nutzer. In Konzept 0.20.1 (21.2), `werkzeug/architektur.mjs` legt die Kopien so ab; Regel für die Zusammenarbeit (2.3) kommt mit Etappe 1 zur Freigabe.
 - **Eingearbeitet** in Konzept 0.10.0 und Umsetzungsplan 0.4.1; dabei die doppelte Aussage zu zwei offenen Fenstern entfernt.
 

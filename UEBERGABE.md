@@ -14,7 +14,7 @@
 ## 2. Nächster Schritt
 
 1. **Erledigt in 0077:** Das Konzept ist als 1.0.0 freigegeben. Offen sind nur die fünf Fragen in 22.3, sie klären sich durch Versuche oder kurz vor dem jeweiligen Beginn.
-2. **Den Umsetzungsplan besprechen,** je Etappe kurz: was geschieht, was der Nutzer davon hat, was er tun muss. Etappe 1 passt (Nutzer 25.12.2026, im Fenster; `arbeit/APD-149 0077 Etappe 1.md`), Etappe 2 liegt vor (`arbeit/APD-149 0077 Etappe 2.md`). Danach Etappe 3 und 4, dann das Ja zum ganzen Plan, die Frage zu Schritt 0.6 (Empfehlung: vor Etappe 1) und zur Sicherung, erst dann das Ja zu Etappe 1.
+2. **Den Umsetzungsplan besprechen,** je Etappe kurz: was geschieht, was der Nutzer davon hat, was er tun muss. Etappe 1 und 2 passen (Nutzer 25.12.2026, im Fenster; `arbeit/APD-149 0077 Etappe 1.md`, `arbeit/APD-149 0077 Etappe 2.md`), Etappe 3 liegt vor (`arbeit/APD-149 0077 Etappe 3.md`). Danach Etappe 4, dann das Ja zum ganzen Plan, die Frage zu Schritt 0.6 (Empfehlung: vor Etappe 1) und zur Sicherung, erst dann das Ja zu Etappe 1.
 
 ## 3. In 0076 erledigt
 
