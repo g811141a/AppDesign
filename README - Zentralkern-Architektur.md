@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.20.0** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.20.1** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Über dieses Dokument
 
@@ -2367,6 +2367,8 @@ flowchart TD
 
 **PDF erzeugen:** `node werkzeug/architektur.mjs --module <Ordner>` baut die PDF im Bean-Katalog neu und trägt die Version in den Link ein. Wird ein Text geändert und das PDF nicht, wird die Prüfung rot. So zeigt der Katalog immer die letzte Version.
 
+**Dateiname mit Version:** Jede Datei, die der Nutzer bekommt, trägt ihre Version im Namen, z. B. ‚Zentralkern-Architektur 1.0.0.pdf‘. Das Werkzeug legt sie beim Bauen selbst so ab. Im Bean-Katalog bleibt der Name ohne Version, damit der Link immer gilt.
+
 **Code in diesem Dokument** gibt es in zwei Arten:
 
 | Art | Zeigt | Wie lange |
@@ -2606,6 +2608,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.20.1 | 25.12.2026 | Dateien für den Nutzer tragen die Version im Namen (21.2; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.20.0 | 25.12.2026 | Das Zusammenarbeitsmodell: eigenes Dokument, kürzere Neufassung mit fünf Sicherungen (21.5; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.19.2 | 25.12.2026 | Fachbücher werden nur bei Bedarf und einzeln geholt (13.4; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.19.1 | 25.12.2026 | Die Fachbücher liegen im privaten Repo `Kompendien` (13.4; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |

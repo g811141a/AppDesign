@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 0.4.15** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.4.16** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Wozu dieser Plan
 
@@ -256,6 +256,7 @@ Die meisten Regeln beschreiben Verhalten und ziehen unverändert zu ihrer Bean. 
 | 1 | R-1.13, R-1.14, Designrichtlinie 14 | Ordner je Bean, Steckbrief als einzige Quelle |
 | 1 | alle Stellen mit Ordnernamen, Zusammenarbeit 1 | englische Ordnernamen (1.6) |
 | 1 | Zusammenarbeit 0 Nr. 2 und 10 | AppDesign wird getrennt von den Apps geprüft, Prüfauswahl statt Stufen |
+| 1 | Zusammenarbeit 2.3 | Jede Datei, die du bekommst, trägt ihre Version im Namen |
 | 2 | Designrichtlinie 15.18, R-9.2 | Das kleine Fenster nach dem Abgleichen nennt den Grund, z. B. dass ein Eintrag gelöscht bleibt (APD-204, Zentralkern-Architektur 8.11) |
 | 2 | R-9.2, R-9.3 | Hinweis vor dem Abgleichen, wenn eine Uhr falsch geht (Zentralkern-Architektur 11.7) |
 | 2 | Bean-Liste, `storage`: Meldung ‚Speichern fehlgeschlagen‘ | Hinweis ‚Noch nicht gespeichert‘ bleibt stehen, bis es gelungen ist (6.9) |
@@ -322,6 +323,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.4.16 | 25.12.2026 | Kapitel 7: Version im Dateinamen, auch als Regel der Zusammenarbeit (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.15 | 25.12.2026 | Schritt 4.5: Zusammenarbeit wird mit fünf Sicherungen kürzer gefasst; Kapitel 7 um betroffene Regeln der Zusammenarbeit ergänzt (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.14 | 25.12.2026 | Kapitel 3: Innerer Code verlässt das Konzept, sobald er gebaut ist, mit Zuordnung zu den Schritten (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.13 | 25.12.2026 | Schritte 1.2, 2.1, 2.3 bis 2.5 und 3.1 sowie Kapitel 6 und 7 nach den 15 Punkten aus den Fachbüchern ergänzt (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
