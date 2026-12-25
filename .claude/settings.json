@@ -8,7 +8,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "CONTEXT_GUARD_LIMIT=160000 node \"$CLAUDE_PROJECT_DIR/werkzeug/context-guard.mjs\"",
+            "command": "i=$(cat); case \"$i\" in *'\"agent_id\"'*) l=120000;; *) l=400000;; esac; printf '%s' \"$i\" | CONTEXT_GUARD_LIMIT=$l node \"$CLAUDE_PROJECT_DIR/werkzeug/context-guard.mjs\"",
             "timeout": 20
           }
         ]
