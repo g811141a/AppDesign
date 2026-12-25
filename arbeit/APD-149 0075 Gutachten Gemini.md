@@ -28,7 +28,7 @@ Ich habe den Speicher und das Zusammenführen mit unserem Code in Chromium und W
 | Chromium | 23 von 25 | 25 von 25 |
 | WebKit | **3 von 25** | **25 von 25** |
 
-Seinen Zusatz, beim Verlassen noch schnell zu speichern, habe ich nicht eigens geprüft. Er schreibt aber in dieselbe Datenbank und hätte dasselbe Problem.
+Seinen Zusatz, beim Verlassen noch schnell zu speichern, habe ich nicht eigens geprüft. Er schreibt aber in dieselbe Datenbank und hat deshalb vermutlich dasselbe Problem.
 
 ## Die Warnungen
 
