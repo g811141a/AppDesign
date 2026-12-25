@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 0.4.5** · Stand 24.12.2026 · Entwurf zur Freigabe
+**Version 0.4.6** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Wozu dieser Plan
 
@@ -134,6 +134,25 @@ flowchart TB
 | 1.4 Safari-Modell | alle 29 Erfahrungen mit Messwert an einer Stelle | jede hat eine Prüfung oder ist als ‚nur Wissen‘ gekennzeichnet |
 | 1.5 Quellen | 184 Quellen, 13 Vergleichsbilder und 17 Abweichungen von Apple in die Steckbriefe, Seite ‚Quellen‘ im Bean-Katalog | jede Quelle hat eine eigene Zusammenfassung, und der Katalog zeigt alle |
 
+| 1.6 Ordnernamen | alle Ordner außer `fassung` auf Englisch, mit einem Skript und samt allen Verweisen | kein alter Name in lebenden Dateien, alle Prüfungen grün, die Bestandsliste findet jede Datei am neuen Ort |
+
+**Ordnernamen** (Schritte 1.6 und 4.5):
+
+| Heute | Künftig | Wann |
+|---|---|---|
+| `werkzeug` | `tools` | 1.6 |
+| `katalog`, darin `entwurf` | `catalog`, darin `drafts` | 1.6, die alte Adresse leitet bis 4.5 weiter |
+| `vorlage` | `template` | 1.6 |
+| `arbeit`, darin `umbau` | `notes`, darin `rebuild` | 1.6 |
+| `apple-referenz` | `references` | 1.6 |
+| `tests/messungen` | `tests/recordings` | 1.6 |
+| `fassung` | `releases` | ab 6.0.0 neue Versionen, die alten erst in 4.5 |
+
+- **Warum `fassung` wartet:** Das Reiselogbuch lädt bis zur Umstellung sein AppDesign direkt aus diesem Ordner.
+- **Muss das Reiselogbuch vorher repariert werden** (Ausnahme in 0), laufen seine Prüfungen gegen den Stand von AppDesign vor der Umbenennung. Sie lesen Messungen und Katalog noch unter den alten Namen.
+- **Alte Versionen** bleiben im Inhalt unverändert, `ZUORDNUNG.md` bekommt eine Tabelle alt → neu.
+- **Regeltexte,** die Ordner nennen (Designrichtlinie, Zusammenarbeit, `CLAUDE.md`), ändern sich nur in diesen Namen. Die Liste der Stellen lege ich dir mit Etappe 1 vor.
+
 ### Etappe 2: Entkoppeln
 
 | Schritt | Was geschieht | Fertig, wenn |
@@ -170,6 +189,7 @@ Ab Schritt 2.5 können mehrere Chats gleichzeitig arbeiten, je einer an einer Be
 | 4.5 Abschluss | Aufräumen und Archiv, siehe unten | Designrichtlinie, Zusammenarbeit und CLAUDE.md passen zum neuen Stand |
 
 **Beim Abschluss (4.5):**
+- Die alten Versionen ziehen von `fassung` nach `releases` um. Vorher wird geprüft, dass keine App mehr aus `fassung` lädt und beide Geräte auf der neuen Version laufen.
 - Umsetzungsplan, Bestandsliste und alte Regeln kommen ins Archiv des Repos (`arbeit/umbau/archiv/`). Die Bestandsliste bleibt der Nachweis, wohin jede alte Regel und Prüfung gewandert ist.
 - Der Link auf den Plan verschwindet aus dem Bean-Katalog, das Konzept bleibt.
 - Zusammenarbeit 0 Nr. 32 (ein Ja je Etappe) entfällt, danach gelten wieder Nr. 21 und 22. In Nr. 33 und in `CLAUDE.md` entfällt der Verweis auf den Plan.
@@ -212,6 +232,7 @@ Die meisten Regeln beschreiben Verhalten und ziehen unverändert zu ihrer Bean. 
 | Etappe | Regel | Änderung |
 |---|---|---|
 | 1 | R-1.13, R-1.14, Designrichtlinie 14 | Ordner je Bean, Steckbrief als einzige Quelle |
+| 1 | alle Stellen mit Ordnernamen, Zusammenarbeit 1 | englische Ordnernamen (1.6) |
 | 1 | Zusammenarbeit 0 Nr. 2 und 10 | AppDesign wird getrennt von den Apps geprüft, Prüfauswahl statt Stufen |
 | 3 | R-3.2, R-3.9, Designrichtlinie 2 bis 4, Zusammenarbeit 0 Nr. 23 | Apple ist der Vorgabe-Stil, die Bedienung bleibt nach Apple |
 | 3 | R-5.1, R-10.1, R-10.6, R-10.7 | Deutsch und Englisch, Zahlen und Datum nach der Sprache |
@@ -269,6 +290,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.4.6 | 25.12.2026 | Schritt 1.6: Ordnernamen auf Englisch, `fassung` erst in 4.5 (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.5 | 24.12.2026 | Frage nach einer Sicherung am Ende jeder Etappe (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.4 | 24.12.2026 | Ab Schritt 2.5 ein Chat je Bean möglich (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.3 | 24.12.2026 | PDF: Tipp oben rechts springt zum Inhaltsverzeichnis (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat) |

@@ -37,7 +37,8 @@
 - **Nucleus/E-26 Adresse: ja** (‚Ja, private Apps gemeinsam, Kommerzanwendung mit eigener Adresse‘). Der Desktop-Agent bekommt ebenfalls eine eigene, dem Nutzer im selben Zug genannt.
 - **Typprüfung beim Bauen: als Versuch** (‚Ja, zuerst als Versuch an der Bean decimal‘). Normales JavaScript, Typen im Steckbrief, Werkzeug nur beim Bauen; Umstieg auf TypeScript nicht vorgesehen. In Konzept 0.11.0 und Umsetzungsplan 0.4.2.
 - **Nucleus/E-30 Mehrere Chats: ein Chat je Bean** (‚Ja, ein Chat je Bean ins Konzept‘). In Konzept 0.12.0 (21.4) und Umsetzungsplan 0.4.4. 
-- **Nucleus/E-31 Sicherung des Projekts: auf Nachfrage** (‚dass ich nach jeder Etappe aktiv vom System gefragt werde, ob ich nun eine Sicherung erstellen möchte‘). In Konzept 0.14.0 (16.5) und Umsetzungsplan 0.4.5. Die Frage auch nach jeder neuen Hauptversion hat Claude ergänzt. Nächste freie Nummer: Nucleus/E-32.
+- **Nucleus/E-31 Sicherung des Projekts: auf Nachfrage** (‚dass ich nach jeder Etappe aktiv vom System gefragt werde, ob ich nun eine Sicherung erstellen möchte‘). In Konzept 0.14.0 (16.5) und Umsetzungsplan 0.4.5. Die Frage auch nach jeder neuen Hauptversion hat Claude ergänzt. 
+- **Nucleus/E-32 Ordner englisch: ja** (Nutzer 25.12.2026: ‚Ich möchte die ganze Ordnerstruktur auf Englisch haben‘, ‚Ja‘ zu Namen und Reihenfolge). In Konzept 0.15.0 (7.8, 14.1) und Umsetzungsplan 0.4.6 (1.6, 4.5). Nächste freie Nummer: Nucleus/E-33.
 - **Eingearbeitet** in Konzept 0.10.0 und Umsetzungsplan 0.4.1; dabei die doppelte Aussage zu zwei offenen Fenstern entfernt.
 
 ## Beim Einarbeiten berichtigt

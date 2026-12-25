@@ -1,12 +1,12 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.14.0** · Stand 24.12.2026 · Entwurf zur Freigabe
+**Version 0.15.0** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Über dieses Dokument
 
 Die Zentralkern-Architektur beschreibt, wie AppDesign als Framework aufgebaut ist und wie Apps darauf entstehen. Im Zentrum jeder App steht ein schlanker Kern, der **Nucleus**. Dieses Dokument ist die gemeinsame Arbeitsunterlage für alle Chats und alle, die daran entwickeln.
 
-> **Zielbild:** Das Dokument beschreibt AppDesign ab Version 6, so wie es fertig ist. Was davon schon gebaut ist, steht im Umsetzungsplan (`arbeit/umbau/Umsetzungsplan.md`). Das Reiselogbuch arbeitet bis zu seiner Umstellung nach den bisherigen Regeln.
+> **Zielbild:** Das Dokument beschreibt AppDesign ab Version 6, so wie es fertig ist. Was davon schon gebaut ist, steht im Umsetzungsplan (`arbeit/umbau/Umsetzungsplan.md`). Das gilt auch für die englischen Ordnernamen, dort zeigt eine Tabelle alt und neu. Das Reiselogbuch arbeitet bis zu seiner Umstellung nach den bisherigen Regeln.
 
 | | |
 |---|---|
@@ -537,7 +537,7 @@ Eine Bean ist ein in sich geschlossener Baustein mit fester Schnittstelle. Wer s
 | Listener | `on('change', …)`, gibt die Abmeldung zurück |
 | `@Autowired` | `requires` im Steckbrief |
 | `@ConditionalOnMissingBean` | eine Bean der App mit gleichem Namen geht vor |
-| Maven-Artefakt mit Version | feste Fassung `fassung/X.Y.Z/` |
+| Maven-Artefakt mit Version | feste Fassung `releases/X.Y.Z/` |
 
 Alles, was zu einer Bean gehört, trägt ihren Namen: Ordner, Fabrik-Funktion und CSS-Präfix `.ad-<name>`.
 
@@ -662,12 +662,14 @@ Beans benutzen einander nur in eine Richtung. Das Werkzeug lehnt einen Ring ab u
 | **Rolle** einer Aktion | Bedeutung, nicht das Wort auf der Schaltfläche (9.7) | `delete`, `share` |
 | **Anschluss** | die Aufgabe | `storage`, `sync` |
 | **Schlüssel** in Texten und Daten | englisch, Punkte trennen Ebenen | `trip.progress` |
-| **Neue Dateien und Werkzeuge** | englisch, Wörter mit Bindestrich | `create-app.mjs` |
+| **Ordner** | englisch, klein (14.1) | `tools/`, `catalog/`, `releases/` |
+| **Code-Dateien und Werkzeuge** | englisch, Wörter mit Bindestrich | `create-app.mjs` |
+| **Dokumente zum Lesen** | dürfen deutsch heißen | `UEBERGABE.md` |
 
 **Was fest bleibt:**
 - **Eine Kennung wird nie für etwas anderes verwendet.** Gleiche Aufgabe in anderer Form ist eine Eigenschaft, eine andere Aufgabe eine eigene Bean (12.4).
 - **Gespeicherte Namen** in Daten und Backups werden nie umbenannt, sonst findet eine App ihre Daten nicht mehr.
-- **Ältere Ordner** wie `fassung/`, `werkzeug/`, `vorlage/` und `katalog/` behalten ihren Namen, weil Apps, Regeln und Versionsgeschichten sie nennen.
+- **Alte Versionen** werden nie geändert. In ihnen stehen weiter die früheren deutschen Ordnernamen, `ZUORDNUNG.md` übersetzt sie.
 
 Das Werkzeug prüft beim Bauen, ob Kennung, Ordner, Fabrik-Funktion und CSS-Klassen zusammenpassen. Ob ein Name gut gewählt ist, entscheidet sich beim Muster (12.2).
 
@@ -1313,7 +1315,7 @@ flowchart TD
   T --> H["Neue Fassung, Katalog erneuert,<br/>die App nimmt die Bean in uses auf"]
 ```
 
-Entwürfe liegen in `katalog/entwurf/`. Keine App lädt sie.
+Entwürfe liegen in `catalog/drafts/`. Keine App lädt sie.
 
 ### 12.2 Vom Wunsch zur fertigen Bean
 
@@ -1444,7 +1446,7 @@ Der Katalog wird **mit jeder Änderung an einer Bean in derselben Version** nach
 
 ```mermaid
 flowchart LR
-  C["CHANGELOG<br/>Themen mit Zeile ‚AD-Bean‘"] --> W["werkzeug/<br/>bean-aenderungen.mjs"]
+  C["CHANGELOG<br/>Themen mit Zeile ‚AD-Bean‘"] --> W["tools/<br/>bean-changes.mjs"]
   F["Vergleich der<br/>festen Fassungen"] --> W
   W --> L["Änderungslog<br/>im Katalog"]
   W --> V["Verlauf auf der<br/>Seite jeder Bean"]
@@ -1466,7 +1468,7 @@ Viele Entscheidungen beruhen auf Vorbildern: Apples Human Interface Guidelines (
 | **Vergleichsbilder** aus Apple-Apps | auf der Katalogseite der Bean, neben ‚Ausprobieren‘ |
 | **Alles zusammen** | Seite ‚Quellen‘ im Bean-Katalog, durchsuchbar, je Quelle mit den Beans, die sie nutzen |
 | **Quellen ohne eigene Bean,** z. B. zu Farben oder Schrift | `sources.json` in der Grundlage, ebenfalls auf der Seite ‚Quellen‘ |
-| **Ausführliche Vergleiche und Entscheidungen** | Arbeitsdokumente im Repo (`arbeit/`), verlinkt über die Themennummer |
+| **Ausführliche Vergleiche und Entscheidungen** | Arbeitsdokumente im Repo (`notes/`), verlinkt über die Themennummer |
 
 Die Seite ‚Quellen‘ entsteht aus den Steckbriefen und ist deshalb immer vollständig.
 
@@ -1479,9 +1481,9 @@ Die Seite ‚Quellen‘ entsteht aus den Steckbriefen und ist deshalb immer voll
 | **Apple-Benutzerhandbücher** | online: support.apple.com | ebenso im Steckbrief |
 | **Web-Standards und Safari-Fehlerberichte** | online: MDN, W3C, webkit.org | Steckbrief und Safari-Modell (15.9) |
 | **Fachbücher zu Java, Spring und Vaadin** | PDF beim Nutzer | Fundstellen mit Seitenzahl (25) und `arbeit/APD-149 0063 Java-Vorbilder und Ziele.md` |
-| **Vergleichsbilder aus Apple-Apps** | – | Repo: `apple-referenz/<Gerät>/<App>/` |
-| **Messungen von echten Geräten** | – | Repo: `tests/messungen/` |
-| **Vergleiche, Recherchen, Entscheidungen** | – | Repo: `arbeit/`, Dateiname beginnt mit der Themennummer |
+| **Vergleichsbilder aus Apple-Apps** | – | Repo: `references/<Gerät>/<App>/` |
+| **Messungen von echten Geräten** | – | Repo: `tests/recordings/` |
+| **Vergleiche, Recherchen, Entscheidungen** | – | Repo: `notes/`, Dateiname beginnt mit der Themennummer |
 | **Regeln, Zusammenarbeit, Konzept** | – | Repo: Hauptordner, das Konzept auch im Bean-Katalog |
 
 **Reihenfolge beim Nachsehen: zuerst bei uns, dann online.** Unsere Zusammenfassung sagt, was wir schon wissen und entschieden haben. Online wird geprüft, ob es noch stimmt. Was online neu gefunden wird, kommt sofort in den Steckbrief, sonst ist es im nächsten Chat verloren.
@@ -1517,10 +1519,13 @@ AppDesign/
     beans/<name>/         je Bean ein Ordner
     ports/<name>/         je Anschluss ein Ordner
     styles/               Stile: form/ und color/, je Stil eine kleine Datei
-  fassung/X.Y.Z/          unveränderliche Versionen, mit denselben Ordnern
-  katalog/                Bean-Katalog, lädt immer alle Beans und Entwürfe
-  vorlage/                Startpunkt für neue Apps und Prüf-App
-  werkzeug/               App anlegen, Paket bauen, Prüfauswahl, Änderungslog, Veröffentlichen
+  releases/X.Y.Z/         unveränderliche Versionen, mit denselben Ordnern
+  catalog/                Bean-Katalog, lädt immer alle Beans und Entwürfe
+  template/               Startpunkt für neue Apps und Prüf-App
+  tools/                  App anlegen, Paket bauen, Prüfauswahl, Änderungslog, Veröffentlichen
+  tests/                  gemeinsame Prüf-Hilfen, in recordings/ die Messungen vom Gerät
+  references/             Vergleichsbilder aus Apple-Apps
+  notes/                  Vergleiche, Muster, Entscheidungsvorlagen
 ```
 
 Jede App hat ihr eigenes Repo. AppDesign enthält nichts, was nur eine App betrifft.
@@ -1592,7 +1597,7 @@ flowchart TB
 ### 14.6 Eine neue App anlegen
 
 ```
-node werkzeug/create-app.mjs --name Packliste --id packliste
+node tools/create-app.mjs --name Packliste --id packliste
 ```
 
 Das Werkzeug legt die Dateien aus 5.1 an, mit einem Datenmodell aus einem Feld, deutschen und englischen Texten und fertigen Prüfungen. Die App startet sofort, und ihre Prüfungen sind grün.
@@ -1609,7 +1614,7 @@ Das Werkzeug legt die Dateien aus 5.1 an, mit einem Datenmodell aus einem Feld, 
 ### 14.7 Eine App auf eine neue Fassung heben
 
 ```
-node werkzeug/upgrade-app.mjs --app packliste --version 6.2.0
+node tools/upgrade-app.mjs --app packliste --version 6.2.0
 ```
 
 Das Werkzeug vergleicht die Steckbriefe beider Fassungen und meldet, was die App betrifft:
@@ -2016,9 +2021,9 @@ Alles liegt in den Repos bei GitHub. Was nur in einem Chat steht, gilt als verlo
 | Stand der letzten Sitzung | `UEBERGABE.md` |
 | deine Wünsche der ersten Wochen im Wortlaut | `VERLAUF.md`; danach stehen sie mit Datum bei jedem Thema in Backlog und CHANGELOG |
 | was alte Nummern bedeuten | `ZUORDNUNG.md` |
-| Vergleiche, Muster, Messungen, Entscheidungsvorlagen | `arbeit/`, Dateiname beginnt mit der Themennummer oder Sitzung |
+| Vergleiche, Muster, Messungen, Entscheidungsvorlagen | `notes/`, Dateiname beginnt mit der Themennummer oder Sitzung |
 | wie eine Prüfung arbeitet | `tests/README.md` |
-| wie eine frühere Version aussah | `fassung/X.Y.Z/`, unveränderlich, mit ihren Regeln und Prüfungen |
+| wie eine frühere Version aussah | `releases/X.Y.Z/`, unveränderlich, mit ihren Regeln und Prüfungen |
 | wie alte Reisetagebücher umgewandelt werden | Repo ReiseLogBuch-Import, privat: Anleitung, Erkenntnisse, Prüfwerkzeug |
 
 **Umwandeln von außen:** Ein Werkzeug wie ReiseLogBuch-Import schreibt nie direkt in eine App. Es erzeugt eine Backup-Datei, die der Benutzer mit ‚Abgleichen‘ lädt. Welche Felder es gibt, liest es aus der Beschreibung der App (5.2), nicht aus deren Code.
@@ -2047,7 +2052,7 @@ Jeder weitere Chat muss sich erst einlesen und kostet dadurch mehr. Er wird desh
 
 ### 22.1 Vom Nutzer getroffen
 
-Alle am 24.12.2026 in der Sitzung AppDesign 0063, wenn nicht anders angegeben.
+Alle am 24. und 25.12.2026 in der Sitzung AppDesign 0063, wenn nicht anders angegeben.
 
 | Nr. | Entscheidung | Warum |
 |---|---|---|
@@ -2073,6 +2078,7 @@ Alle am 24.12.2026 in der Sitzung AppDesign 0063, wenn nicht anders angegeben.
 | **Nucleus/E-26** | Private Apps teilen sich eine Adresse, die Kommerzanwendung bekommt eine eigene (16.1) | einfach für eigene Apps, getrennt bei fremden Daten |
 | **Nucleus/E-30** | Arbeiten mehrere Chats gleichzeitig, ändert jeder nur eine Bean; Gemeinsames ändert und veröffentlicht nur der Hauptchat (21.4) | niemand macht dem anderen etwas kaputt |
 | **Nucleus/E-31** | Sicherung des Projekts nur auf Wunsch: Claude fragt nach jeder Etappe aktiv, der Nutzer entscheidet (16.5) | zweite Kopie möglich, ohne sich festzulegen |
+| **Nucleus/E-32** | Alle Ordner heißen englisch, Dokumente zum Lesen dürfen deutsch heißen (7.8, 14.1) | eine Sprache im Code und in der Ablage |
 | **Nucleus/E-25** | Ist am Gerät keine der angebotenen Sprachen eingestellt, gilt Deutsch | Vorgabe des Nutzers |
 
 ### 22.2 Mit der Freigabe von 1.0.0 beschlossen
@@ -2168,6 +2174,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.15.0 | 25.12.2026 | Ordnerstruktur auf Englisch (7.8, 14.1; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat); der Weg dorthin steht im Umsetzungsplan, Schritte 1.6 und 4.5 |
 | 0.14.0 | 24.12.2026 | Sicherung des Projekts auf Nachfrage (16.5; Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.13.0 | 24.12.2026 | Namen an einer Stelle (7.8), vorher verstreut über 3, 12.3 und 20 (Frage des Nutzers 24.12.2026, Sitzung AppDesign 0063); zwei geplante Werkzeuge englisch benannt |
 | 0.12.0 | 24.12.2026 | Mehrere Chats gleichzeitig: ein Chat je Bean (21.4; Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat) |
