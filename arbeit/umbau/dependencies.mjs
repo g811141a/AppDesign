@@ -1,7 +1,8 @@
 // AppDesign · arbeit/umbau/dependencies.mjs – welche Datei in v6/ benutzt Namen aus welcher anderen? Erste Liste für die Steckbriefe (Umsetzungsplan Schritt 1.2, APD-149).
 //   node arbeit/umbau/dependencies.mjs --module <Ordner>   schreibt arbeit/umbau/dependencies.json und nennt Ringe
 // <Ordner>: außerhalb der Repos, darin npm install espree@10.4.0 eslint-scope@8.4.0. Gezählt werden echte Bezüge (ein gleichnamiger Parameter zählt nicht),
-// die Liste der öffentlichen Namen am Ende von ui.js nicht. Nicht erfasst: Bezüge über Texte, z. B. ein Selektor mit der CSS-Klasse einer anderen Bean.
+// die Liste der öffentlichen Namen am Ende von ui.js nicht. ‚code‘ ist die Prüfsumme des gelesenen Codes: werkzeug/beans.mjs erkennt daran eine veraltete Liste. Nicht erfasst: Bezüge über Texte, z. B. ein Selektor mit der CSS-Klasse einer anderen Bean.
+import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -33,8 +34,8 @@ function rings(names) {
   return out;
 }
 const beans = [...readFileSync(`${root}README - Designrichtlinie allgemein.md`, 'utf8').split('**Liste der AD-Beans**')[1].split('### 15.1 ')[0].matchAll(/^\| `([a-z]+)` \|/gm)].map(m => m[1]);
-const all = new Set(Object.keys(uses)), result = { source, rings: { listed: rings(new Set(beans)), withoutBase: rings(new Set([...all].filter(n => n !== 'base'))), all: rings(all) }, uses, base: plain(baseFiles) };
+const all = new Set(Object.keys(uses)), code = createHash('sha256').update(text).digest('hex').slice(0, 16), result = { source, code, rings: { listed: rings(new Set(beans)), withoutBase: rings(new Set([...all].filter(n => n !== 'base'))), all: rings(all) }, uses, base: plain(baseFiles) };
 const json = v => JSON.stringify(v), block = o => `{\n${Object.entries(o).map(([k, v]) => `    ${json(k)}: ${Object.keys(v).length ? `{\n${Object.entries(v).map(([t, n]) => `      ${json(t)}: ${json(n)}`).join(',\n')}\n    }` : '{}'}`).join(',\n')}\n  }`;
-writeFileSync(`${root}arbeit/umbau/dependencies.json`, `{\n  "source": ${json(source)},\n  "rings": {\n${Object.entries(result.rings).map(([k, v]) => `    ${json(k)}: ${json(v)}`).join(',\n')}\n  },\n  "uses": ${block(uses)},\n  "base": ${block(result.base)}\n}\n`);
+writeFileSync(`${root}arbeit/umbau/dependencies.json`, `{\n  "source": ${json(source)},\n  "code": ${json(code)},\n  "rings": {\n${Object.entries(result.rings).map(([k, v]) => `    ${json(k)}: ${json(v)}`).join(',\n')}\n  },\n  "uses": ${block(uses)},\n  "base": ${block(result.base)}\n}\n`);
 JSON.parse(readFileSync(`${root}arbeit/umbau/dependencies.json`, 'utf8'));
 for (const [k, v] of Object.entries(result.rings)) console.log(`${k}: ${v.map(r => `${r.length} im Ring – ${r.join(', ')}`).join(' | ') || 'kein Ring'}`);

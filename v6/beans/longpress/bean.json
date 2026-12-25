@@ -1,0 +1,25 @@
+{
+  "id": "longpress",
+  "title": "Langes Drücken",
+  "area": "Aktionen und Menüs",
+  "summary": "Langes Drücken auf ein Element: ab 0,15 s hebt es sich an, nach 0,6 s kommt die Aktion (z. B. das Kontextmenü). Es gilt nur, solange der Finger still steht – Wegziehen oder Rollen senkt das Element wieder.",
+  "since": "5.12.0",
+  "scope": "use",
+  "requires": ["highlight", "splitview", "swipeactions"],
+  "optional": [],
+  "ports": [],
+  "settings": {
+    "minimumPressDuration": { "default": 600, "text": "So lange (ms) muss der Finger liegen; 1000 für ‚Entfernen‘." },
+    "allowableMovement": { "default": 10, "text": "So weit (px) darf der Finger wandern, sonst ist es abgebrochen." },
+    "liftDelay": { "default": 150, "text": "Danach (ms) hebt sich das Element; in einer Kapsel auf einem hellen Kreis über der Leiste." }
+  },
+  "readOnly": {},
+  "methods": {
+    "disconnect()": "Nimmt alle Hörer ab."
+  },
+  "events": {
+    "longpress": "Frist erreicht – { element }.",
+    "tap": "Kurz angetippt – { element }."
+  },
+  "rules": ["R-3.5", "R-1.15", "R-3.6"]
+}

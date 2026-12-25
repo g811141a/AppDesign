@@ -1,0 +1,28 @@
+{
+  "id": "navigationbar",
+  "title": "Kopfzeile",
+  "area": "Navigation und Suche",
+  "summary": "Oberste Zeile des Inhalts: links Zurück (iPhone) bzw. panel-left (iPad ohne Seitenleiste), in der Mitte der Titel, rechts die Schaltflächen, darunter die Suchzeile.",
+  "since": "5.18.0",
+  "scope": "use",
+  "requires": ["splitview"],
+  "optional": ["commands", "searchfield"],
+  "ports": [],
+  "settings": {
+    "title": { "default": "", "text": "Titel als Text, die Bean maskiert ihn; leer = leere Mitte, die Leiste behält ihre Höhe." },
+    "titleSymbol": { "default": null, "text": "Symbol vor dem Titel mit Namen für VoiceOver – { icon, label }, z. B. ein Schloss." },
+    "trailingItems": { "default": [], "text": "Schaltflächen rechts aus den Befehlen, Einträge wie bei commands.toolbar; ein Feld ist eine Kapsel." },
+    "backTitle": { "default": "Zurück", "text": "Name der Zurück-Schaltfläche (iPhone) – der Titel der Ansicht darunter." },
+    "searchfield": { "default": null, "text": "AD-Bean searchfield; ihre Suchzeile steht als zweite Zeile, wenn sie aktiv ist." },
+    "commands": { "default": null, "text": "AD-Bean commands für trailingItems." }
+  },
+  "readOnly": {
+    "element": "Die gezeichnete Kopfzeile oder null."
+  },
+  "methods": {
+    "html()": "HTML der Kopfzeile – die App setzt es vor den Rollbereich.",
+    "refresh()": "Nach jedem Aufbau: Schaltflächen, Zurück bzw. panel-left, Suchzeile und Haarlinie; die Schaltflächen des vorigen Aufbaus sind abgemeldet."
+  },
+  "events": {},
+  "rules": ["R-2.1", "R-2.2", "R-2.4", "R-1.8", "R-1.13"]
+}

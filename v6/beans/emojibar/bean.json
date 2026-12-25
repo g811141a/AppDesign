@@ -1,0 +1,30 @@
+{
+  "id": "emojibar",
+  "title": "Smiley-Leiste",
+  "area": "Eingabe",
+  "summary": "Schnellauswahl von Smileys über einem Textfeld: antippen fügt ein, 1 s drücken entfernt aus der Leiste, ↺ stellt die Standard-Smileys wieder her. Oft benutzte stehen vorn; Zähler und entfernte Smileys gehören der App.",
+  "since": "5.19.0",
+  "scope": "use",
+  "requires": ["longpress", "presentation", "segmentedcontrol"],
+  "optional": ["textview"],
+  "ports": [],
+  "settings": {
+    "defaults": { "required": true, "text": "Pflicht: Smileys in Standardreihenfolge." },
+    "usage": { "required": true, "text": "Pflicht: Funktion, gibt das Objekt mit den Zählern der App." },
+    "hidden": { "required": true, "text": "Pflicht: Funktion, gibt die Liste der entfernten Smileys der App." },
+    "textview": { "default": null, "text": "Die Bean textview, in die ein Tipp einfügt; null = nur select." },
+    "label": { "default": "Smileys", "text": "Name der Leiste für VoiceOver." }
+  },
+  "readOnly": {
+    "items": "Smileys in der gezeigten Reihenfolge."
+  },
+  "methods": {
+    "count(before, after)": "Zähler nach einer Textänderung anpassen; zeichnet nicht neu.",
+    "refresh()": "Neu zeichnen, die Lage der Leiste bleibt."
+  },
+  "events": {
+    "select": "Smiley angetippt – { symbol }.",
+    "change": "Zähler oder entfernte Smileys geändert – { reason } 'remove' oder 'reset'; die App speichert."
+  },
+  "rules": ["R-3.5", "R-5.4", "R-9.2", "R-1.13"]
+}

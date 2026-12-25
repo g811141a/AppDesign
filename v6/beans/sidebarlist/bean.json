@@ -1,0 +1,31 @@
+{
+  "id": "sidebarlist",
+  "title": "Liste der Seitenleiste",
+  "area": "Navigation und Suche",
+  "summary": "Die Liste in der Seitenleiste (iPhone: Startliste): Kopf mit Titel und Anzahl, Suchzeile, Zeilen mit Abschnitten, leerer Zustand und Fuß. Kurz tippen wählt aus, lange drücken meldet das Kontextmenü.",
+  "since": "5.26.0",
+  "scope": "use",
+  "requires": ["longpress", "presentation"],
+  "optional": ["searchfield", "splitview"],
+  "ports": [],
+  "settings": {
+    "title": { "default": "", "text": "Titel im Kopf." },
+    "subtitle": { "default": null, "text": "Funktion (Zeilen aus items) → Anzahl unter dem Titel; so zählt eine Suche nur einmal." },
+    "items": { "required": true, "text": "Pflicht: Funktion → Liste { id, titleHtml, detailHtml, section, current }; section steht als Kopf vor der ersten Zeile des Abschnitts." },
+    "searchfield": { "default": null, "text": "AD-Bean der Suche in der Liste." },
+    "placeholder": { "default": null, "text": "Funktion → leerer Zustand." },
+    "accessory": { "default": null, "text": "Funktion → Inhalt hinter den Zeilen, z. B. ‚Zuletzt gelöscht‘." },
+    "footer": { "default": null, "text": "Funktion → Inhalt unter der Liste, z. B. die Backup-Kachel." },
+    "replacement": { "default": null, "text": "Funktion (hideButton) → ersetzt Kopf, Suche und Liste, leer = nichts." }
+  },
+  "readOnly": {},
+  "methods": {
+    "refresh()": "Neu zeichnen."
+  },
+  "events": {
+    "select": "Zeile angetippt – { id }.",
+    "contextmenu": "Zeile lange gedrückt – { id, row }.",
+    "refresh": "Neu gezeichnet, z. B. für die Schaltflächen im Kopf."
+  },
+  "rules": ["R-3.5", "R-4.2", "R-7.6", "R-7.7", "R-1.13"]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "alert",
+  "title": "Hinweisfenster",
+  "area": "Fenster und Meldungen",
+  "summary": "Kleines Fenster mit rundem x für eine Meldung ohne Entscheidung, z. B. nach dem Teilen. Steht ein Dateiname darin, wird das Fenster am iPad so breit, dass er in einer Zeile steht.",
+  "since": "4.64.0",
+  "scope": "app",
+  "requires": ["keyboardlayoutguide", "presentation", "scrollview", "sheet"],
+  "optional": [],
+  "ports": [],
+  "settings": {
+    "fitFileName": { "default": true, "text": "Am iPad wächst das Fenster mit dem Dateinamen (höchstens Bildschirmbreite − 32 px); am iPhone ohne Wirkung." }
+  },
+  "readOnly": {
+    "open": "Ist das Fenster offen?"
+  },
+  "methods": {
+    "showModal(title, message, { wide, action, sourceItem })": "Zeigt das Fenster; erfüllt beim Schließen. message = HTML oder ein fertiges Element; action = blaue Schaltfläche unter dem Text; sourceItem = Quelle, die getönt bleibt, bis das Fenster zu ist.",
+    "close()": "Schließt das Fenster."
+  },
+  "events": {
+    "close": "Das Fenster ist geschlossen."
+  },
+  "rules": ["R-10.8", "R-1.8", "R-4.3"]
+}

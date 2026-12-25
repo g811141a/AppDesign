@@ -1,0 +1,35 @@
+{
+  "id": "backup",
+  "title": "Backup",
+  "area": "Dienste",
+  "summary": "Der ganze Ablauf von Backup erstellen und Backup laden: gelbe Kachel und Mehr-Menü, Teilen-Menü mit Fenster ‚Backup‘, Erinnerung nach einer Ausgabe, Dateiauswahl, Abfrage, Abgleichen oder Ersetzen mit Ergebnis – die Werte je Gerät bleiben.",
+  "since": "5.11.0",
+  "scope": "app",
+  "requires": ["appearance", "dateformatter", "notice", "pathmonitor", "presentation", "sheet"],
+  "optional": ["storage"],
+  "ports": ["share", "storage", "sync"],
+  "settings": {
+    "app": { "required": true, "text": "Name in der Datei ‚Ω Backup JJJJ.MM.TT hh.mm.json‘." },
+    "storage": { "default": null, "text": "Die AD-Bean storage mit den Daten." },
+    "sync": { "required": true, "text": "Ein createSync – für Abfrage, Abgleich und Ergebnis." },
+    "list": { "required": true, "text": "Feld der Liste, z. B. 'trips'; leer = nichts zu sichern (keine Kachel, ‚Backup erstellen‘ gesperrt)." },
+    "perDevice": { "default": [], "text": "Weitere Felder in settings, die je Gerät gelten, z. B. ['lastTrip'] (lastBackup und Glas kennt die Bean selbst)." },
+    "focus": { "default": "#sideMore", "text": "Fokus, wenn die Kachel nach dem Backup weg ist." }
+  },
+  "readOnly": {
+    "last": "Zeitpunkt des letzten Backups auf diesem Gerät (0 = noch keins).",
+    "today": "Heute schon ein Backup erstellt."
+  },
+  "methods": {
+    "create(anchor, { inBox })": "Teilen-Menü; ‚Letztes Backup‘ zählt nur abgeschlossen; ohne inBox danach das Fenster ‚Backup‘ → Text des Ergebnisses.",
+    "open(anchor)": "Dateiauswahl → Abfrage → Abgleichen oder Ersetzen → Ergebnis; anchor bleibt bis zum Ende blau.",
+    "menuItems(anchor)": "Die Einträge ‚Backup erstellen‘ (darunter ‚Letztes Backup …‘) und ‚Backup laden‘ fürs Mehr-Menü.",
+    "tileHtml()": "Fuß der Seitenleiste: gelbe Kachel (nur ohne Backup heute und mit Einträgen) und Offline-Zeile; die Kachel bindet die Bean selbst.",
+    "remind(box)": "Erinnerung nach einer Ausgabe im Kasten box mit ‚Backup erstellen‘ – danach steht dort das Ergebnis."
+  },
+  "events": {
+    "change": "Ein Backup wurde erstellt – die App baut die Liste neu (die Kachel ist weg).",
+    "load": "Ein Backup wurde geladen – { choice: 'merge' | 'replace' }; die App baut ihre Ansicht neu, bevor das Ergebnis erscheint."
+  },
+  "rules": ["R-9.1", "R-9.2", "R-1.13"]
+}

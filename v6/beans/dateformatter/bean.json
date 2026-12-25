@@ -1,0 +1,18 @@
+{
+  "id": "dateformatter",
+  "title": "Datumstexte",
+  "area": "Dienste",
+  "summary": "Schreibt Datum und Uhrzeit überall gleich, in der Zeitzone des Geräts. Mit Tagen rechnet die App selbst.",
+  "since": "5.19.0",
+  "scope": "app",
+  "requires": [],
+  "optional": [],
+  "ports": [],
+  "settings": {},
+  "readOnly": {},
+  "methods": {
+    "string(date, style, { separator })": "Text zum Datum. date: JJJJ-MM-TT, Zeitpunkt in ms oder Date; ohne gültiges Datum leer. style: date, dayMonth, weekday, full, time, dateTime, file oder fileTime. separator steht bei dateTime zwischen Datum und Uhrzeit, sonst ‚ um ‘."
+  },
+  "events": {},
+  "rules": ["R-10.7", "R-1.13"]
+}

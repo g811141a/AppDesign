@@ -1,0 +1,20 @@
+{
+  "id": "largecontentviewer",
+  "title": "Großanzeige",
+  "area": "Aktionen und Menüs",
+  "summary": "Ab der Textgröße AX1 zeigt langes Drücken auf eine Schaltfläche einer Leiste ihr Icon und ihren Namen groß in der Mitte; Gleiten wechselt, Loslassen über einer Schaltfläche löst sie aus.",
+  "since": "5.20.0",
+  "scope": "app",
+  "requires": ["highlight", "longpress", "sheet", "splitview"],
+  "optional": [],
+  "ports": [],
+  "settings": {
+    "items": { "default": ":is(.ad-navigationbar, .bbar, .dlg-head, .side-head, #side .ad-searchfield, .ad-scrollview-buttons) button", "text": "Selektor der Schaltflächen aller Leisten." }
+  },
+  "readOnly": {
+    "current": "Die gezeigte Schaltfläche oder null."
+  },
+  "methods": {},
+  "events": {},
+  "rules": ["R-2.6", "R-1.10", "R-1.13"]
+}

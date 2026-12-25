@@ -1,0 +1,27 @@
+{
+  "id": "field",
+  "title": "Eingabefeld (Grundlage)",
+  "area": "Eingabe",
+  "summary": "Was jedes Textfeld von selbst macht, auch ein später eingefügtes: ⓧ zum Leeren und danach Rückgängig, Cursor am Ende, Mitwachsen, Großbuchstabe am Zeilenanfang (im Fenster), keine doppelten Leerzeichen, ‚Fertig‘ auf der Eingabetaste – dazu die Fehlermeldung unter dem Feld.",
+  "since": "5.18.0",
+  "scope": "app",
+  "requires": ["highlight", "largecontentviewer", "liveregion", "menu", "sheet"],
+  "optional": [],
+  "ports": [],
+  "settings": {
+    "clearButtonMode": { "default": "whileEditing", "values": ["whileEditing", "never"], "text": "ⓧ, solange das Feld den Fokus hat und etwas drinsteht; 'never' = kein ⓧ auf der Seite. Für ein einzelnes Feld: data-noclear." }
+  },
+  "readOnly": {
+    "active": "Das Textfeld mit dem Fokus oder null."
+  },
+  "methods": {
+    "setError(fields, element, text)": "Meldung in element zeigen, Felder rot umranden, für VoiceOver verknüpfen und einmal ansagen; leerer Text nimmt alles weg. Ergebnis: true, solange ein Fehler steht.",
+    "focusFirstInvalid(root)": "Zum ersten fehlerhaften Feld rollen und es aktivieren; false, wenn keins fehlerhaft ist.",
+    "sizeToFit(field)": "Ein mehrzeiliges Feld so hoch wie sein Inhalt – nur nötig, wenn die App den Text selbst setzt."
+  },
+  "events": {
+    "clear": "Das ⓧ hat ein Feld geleert – { field }.",
+    "undo": "Rückgängig hat den Text zurückgeholt – { field }."
+  },
+  "rules": ["R-5.2", "R-5.3", "R-5.5", "R-5.6", "R-5.11", "R-1.13"]
+}

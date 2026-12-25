@@ -1,0 +1,26 @@
+{
+  "id": "appearance",
+  "title": "Darstellung",
+  "area": "Dienste",
+  "summary": "Hell oder dunkel wie das Gerät, im Mehr-Menü übersteuerbar (Automatisch · Hell · Dunkel), dazu der Schalter ‚Glas‘: aus macht Schwebendes deckend. Die Wahl bleibt in den Daten der App (AD.storage).",
+  "since": "5.13.0",
+  "scope": "app",
+  "requires": [],
+  "optional": [],
+  "ports": ["storage"],
+  "settings": {
+    "preferredColorScheme": { "default": "auto", "values": ["auto", "light", "dark"], "text": "'auto' folgt dem Gerät, 'light' und 'dark' übersteuern; gespeichert über AD.storage (ohne storage gilt die Wahl nur auf dieser Seite)." },
+    "reducedTransparency": { "default": false, "text": "Ein = Schwebendes deckend wie ‚Transparenz reduzieren‘ (Schalter ‚Glas‘ aus); gilt je Gerät, ein Backup bringt die Wahl nur mit, wenn das Gerät noch keine hat." }
+  },
+  "readOnly": {
+    "colorScheme": "'light' oder 'dark' – was gerade gilt (an die Klasse ad-appearance-light bzw. ad-appearance-dark)."
+  },
+  "methods": {
+    "menuItem()": "‚Darstellung ›‘ fürs Mehr-Menü: rechts grau der Wert, Untermenü Automatisch · Hell · Dunkel mit Häkchen, darunter der Schalter ‚Glas‘ – das Menü bleibt beim Umschalten offen.",
+    "refresh()": "Darstellung aus den Einstellungen neu anwenden (beim Start, nach dem Laden eines Backups)."
+  },
+  "events": {
+    "change": "Nach jedem Umschalten und wenn das Gerät bei ‚Automatisch‘ wechselt – { colorScheme, preferredColorScheme, reducedTransparency }; die App baut neu auf."
+  },
+  "rules": ["R-1.2", "R-3.9", "R-1.13"]
+}

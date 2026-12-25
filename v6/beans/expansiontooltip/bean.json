@@ -1,0 +1,20 @@
+{
+  "id": "expansiontooltip",
+  "title": "Gekürzter Titel",
+  "area": "Navigation und Suche",
+  "summary": "Ist der Titel einer Kopfzeile mit ‚…‘ gekürzt, zeigt langes Drücken ihn ganz in einer Sprechblase darunter – bis zum nächsten Tippen, Rollen, Esc oder Drehen.",
+  "since": "5.20.0",
+  "scope": "app",
+  "requires": ["longpress", "menu", "sheet", "splitview"],
+  "optional": [],
+  "ports": [],
+  "settings": {
+    "items": { "default": ".dlg-head h3, .ad-navigationbar-title", "text": "Selektor der Titel in Kopfzeile und Fenster-Kopfzeile." }
+  },
+  "readOnly": {
+    "current": "Der Titel mit offener Sprechblase oder null."
+  },
+  "methods": {},
+  "events": {},
+  "rules": ["R-2.5", "R-1.13"]
+}

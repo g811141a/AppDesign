@@ -1,0 +1,23 @@
+{
+  "id": "serviceworker",
+  "title": "Service Worker",
+  "area": "Dienste",
+  "summary": "Der gemeinsame Teil des Service Workers: Die App startet auch ohne Netz, holt eine neue Version sofort, wartet auf ein hängendes Netz höchstens 3 Sekunden und meldet der Seite, ob sie offline arbeitet. Die sw.js der App hat nur 5 Zeilen.",
+  "since": "5.5.0",
+  "scope": "app",
+  "requires": [],
+  "optional": [],
+  "ports": [],
+  "settings": {
+    "cache": { "required": true, "text": "Name des Speichers mit der App-Version, z. B. reiselogbuch-3.63.0 – eine neue Version legt einen neuen Speicher an und löscht die alten." },
+    "fassung": { "required": true, "text": "Pfad der eigenen Fassung (AD_FASSUNG), z. B. ../AppDesign/fassung/5.5.0/ – daraus kommen ui.js und design.css." },
+    "files": { "required": true, "text": "Eigene Dateien der App, z. B. ./, index.html, manifest.json und die Icons." }
+  },
+  "readOnly": {
+    "timeout": "Frist für das Netz: 3000 ms – danach kommt die App aus dem Speicher.",
+    "stored": "Alle Dateien im Speicher: files, dazu ui.js und design.css der eigenen Fassung."
+  },
+  "methods": {},
+  "events": {},
+  "rules": ["R-1.5", "R-10.3", "R-1.13"]
+}

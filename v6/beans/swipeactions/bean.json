@@ -1,0 +1,27 @@
+{
+  "id": "swipeactions",
+  "title": "Wischaktionen",
+  "area": "Aktionen und Menüs",
+  "summary": "Wischen nach links auf einer Kachel zeigt rechts neben ihr die Aktionen ihres Kontextmenüs als Kapseln – wie in Notizen. Gelöscht wird nur über die rote Kapsel, sie fragt vorher.",
+  "since": "4.60.0",
+  "scope": "use",
+  "requires": ["alert", "highlight", "keyboardlayoutguide", "measure", "sheet", "splitview"],
+  "optional": [],
+  "ports": [],
+  "settings": {
+    "rows": { "required": true, "text": "Welche Elemente der Liste Kacheln sind (CSS-Auswahl, z. B. [data-id])." },
+    "actions": { "required": true, "text": "Funktion: Kachel → Einträge wie im Kontextmenü, je Eintrag mit shortTitle (Wort unter der Kapsel); act bekommt { sourceView } (die Kapsel)." }
+  },
+  "readOnly": {
+    "openRow": "Die offene Kachel oder null.",
+    "metrics": "Kapsel 66 × 44, Abstand 11 pt, offen ab halber Breite, Widerstand höchstens 60 px."
+  },
+  "methods": {
+    "close()": "Schließt die offene Kachel (z. B. beim Ausblenden der Seitenleiste).",
+    "disconnect()": "Meldet die Liste ab."
+  },
+  "events": {
+    "toggle": "Eine Kachel geht auf oder zu – { row, newState: open | closed }."
+  },
+  "rules": ["R-7.8", "R-4.12", "R-4.13", "R-1.4", "R-1.8"]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "pathmonitor",
+  "title": "Offline-Hinweis",
+  "area": "Dienste",
+  "summary": "Merkt, ob die App offline arbeitet: graue Zeile unten in der Liste, beim Wechsel eine kurze Meldung und eine Ansage.",
+  "since": "5.20.0",
+  "scope": "app",
+  "requires": ["liveregion"],
+  "optional": [],
+  "ports": [],
+  "settings": {},
+  "readOnly": {
+    "status": "'satisfied' (online) oder 'unsatisfied' (offline)."
+  },
+  "methods": {
+    "lineHtml()": "Graue Zeile ‚Offline – alles bleibt auf diesem Gerät‘ für den Fuß der Liste – die Bean blendet sie beim Wechsel ein und aus."
+  },
+  "events": {
+    "change": "Der Zustand hat gewechselt – { status }."
+  },
+  "rules": ["R-1.5", "R-1.8", "R-1.13"]
+}

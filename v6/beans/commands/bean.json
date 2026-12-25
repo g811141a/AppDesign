@@ -1,0 +1,32 @@
+{
+  "id": "commands",
+  "title": "Befehle",
+  "area": "Aktionen und Menüs",
+  "summary": "Die App beschreibt Befehle – was es gibt und wann es möglich ist –, nicht die Schaltflächen. Derselbe Befehl erscheint je Ort anders: im Menü gedimmt, im Kontextmenü und beim Wischen fehlt er, zerstörend steht er rot zuletzt.",
+  "since": "5.0.0",
+  "scope": "use",
+  "requires": ["presentation"],
+  "optional": [],
+  "ports": [],
+  "settings": {
+    "presentation": { "default": null, "text": "Der Stapel, über den die Menüs der Kopfzeile erscheinen." },
+    "context": { "default": {  }, "text": "Zustand der App, den validate und execute bekommen (z. B. { selection })." }
+  },
+  "readOnly": {
+    "ids": "Die Kennungen aller Befehle."
+  },
+  "methods": {
+    "add(command)": "{ id, label, icon, subtitle, shortTitle, role, validate(ctx) → { enabled, hidden, state, label, subtitle }, execute(ctx) }; subtitle steht grau unter dem Namen, nur im Menü.",
+    "menu(id, children, { label, icon })": "Menü aus Befehlen; Gruppen durch Abstand getrennt, { title, children, singleSelection } ist ein Untermenü; ein Eintrag einer Gruppe auch { items: (ctx, place) => [...] } – fertige Einträge anderer Beans oder eine graue Zeile.",
+    "execute(id, ctx)": "Führt den Befehl aus, wenn er möglich ist.",
+    "validate(id, ctx)": "Fragt { enabled, hidden, state, label }.",
+    "revalidate(id)": "Fragt neu und zeichnet Kopfzeilen und offene Menüs neu.",
+    "items(id, { place, ctx })": "Einträge eines Menüs für menu, context oder swipe (Darstellung je Ort, H-7).",
+    "toolbar(element, entries, { label })": "Kopfzeile aus Befehlen und Menüs; Eintrag: Kennung, Feld = Gruppe in einer Kapsel, oder { command, id, title, prominent, align }; bei offenem Menü wirkt jede andere Schaltfläche beim ersten Tipp (Durchlass, R-1.4)."
+  },
+  "events": {
+    "change": "Nach revalidate – { id }.",
+    "execute": "Ein Befehl läuft – { id }."
+  },
+  "rules": ["R-3.8", "R-4.1", "R-4.10", "R-4.12", "R-7.8", "R-1.13"]
+}

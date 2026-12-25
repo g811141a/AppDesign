@@ -1,0 +1,36 @@
+{
+  "id": "splitview",
+  "title": "Spalten",
+  "area": "Navigation und Suche",
+  "summary": "Liste und Inhalt: am iPad nebeneinander, die Seitenleiste lässt sich aus- und einblenden; am iPhone eine Spalte, der Inhalt schiebt sich herein und lässt sich zurückwischen.",
+  "since": "5.18.0",
+  "scope": "app",
+  "requires": ["alert", "highlight", "keyboardlayoutguide", "measure", "presentation", "scrollview", "sheet", "swipeactions"],
+  "optional": ["scrollanchor"],
+  "ports": [],
+  "settings": {
+    "primary": { "required": true, "text": "Funktion der App: zeichnet die Liste in #side (iPad Seitenleiste, iPhone Startliste)." },
+    "secondary": { "required": true, "text": "Funktion der App: zeichnet den Inhalt in #app." },
+    "hasDetail": { "defaultCode": "() => true", "text": "Ist ein Eintrag offen? Ohne Eintrag steht am iPhone die Startliste da." },
+    "scrollanchor": { "default": null, "text": "AD-Bean scrollanchor der Liste – sie bleibt beim Neuaufbau und Drehen stehen." }
+  },
+  "readOnly": {
+    "isCollapsed": "iPhone-Aufbau: eine Spalte.",
+    "topColumn": "Was im iPhone-Aufbau zu sehen ist: 'primary' (Liste) oder 'secondary' (Inhalt).",
+    "displayMode": "iPad: 'twoBesideSecondary' (Seitenleiste neben dem Inhalt) oder 'secondaryOnly' (ohne).",
+    "opened": "Seit dem Neuladen wurde ein Eintrag geöffnet – vorher ist am iPhone keiner blau (R-7.2).",
+    "primaryColumnWidth": "Breite der Seitenleiste in px."
+  },
+  "methods": {
+    "render({ primary, secondary, keepWidth })": "Neu aufbauen, ohne Angabe beide Spalten. keepWidth: true hält die Breite der Hauptliste, solange eine Unterliste zu sehen ist; false misst wieder.",
+    "show(column, change, { animated })": "'secondary' öffnet einen Eintrag: change ändert den Zustand der App und baut neu auf, am iPhone schiebt er sich herein. 'primary' geht am iPhone zurück und blendet am iPad die Seitenleiste ein. animated: false ohne Bewegung.",
+    "hide(column)": "'primary' blendet die Seitenleiste aus (iPad).",
+    "toggle()": "Seitenleiste aus- bzw. einblenden (iPad)."
+  },
+  "events": {
+    "willShow": "Eine Spalte erscheint – { column }; nicht bei einem abgebrochenen Wischen.",
+    "willHide": "Eine Spalte verschwindet – { column }.",
+    "collapse": "Wechsel zwischen iPhone- und iPad-Aufbau – { isCollapsed }."
+  },
+  "rules": ["R-7.1", "R-7.2", "R-7.5", "R-8.1", "R-1.13"]
+}

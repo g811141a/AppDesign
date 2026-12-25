@@ -1,0 +1,28 @@
+{
+  "id": "highlight",
+  "title": "Berühren",
+  "area": "Dienste",
+  "summary": "Rückmeldung, solange der Finger liegt: eine Schaltfläche hebt sich, eine Zeile wird grau – in Rollbereichen erst nach einem kurzen Verzug. Wischen oder Wegziehen bricht ab, und das Loslassen danach löst nichts aus.",
+  "since": "5.12.0",
+  "scope": "app",
+  "requires": ["largecontentviewer", "longpress"],
+  "optional": [],
+  "ports": [],
+  "settings": {
+    "delay": { "default": 80, "text": "Verzug in Rollbereichen (ms), damit beim Rollen nichts aufblitzt." },
+    "rows": { "default": ".side-row, .irow, .menu .mi, tr, .box, li", "text": "Zeilen, die grau werden, wenn die App ihnen ein onclick gibt." },
+    "exclude": { "default": "input, textarea, select, label, a, dialog, .layer, .nav-schleier, .menu .note", "text": "Elemente ohne Rückmeldung." },
+    "allowableMovement": { "default": 10, "text": "So weit (px) darf der Finger wandern; mehr Weg bricht ab." }
+  },
+  "readOnly": {
+    "current": "Das berührte Element oder null."
+  },
+  "methods": {
+    "cancel()": "Bricht ab; das Loslassen danach löst nichts aus.",
+    "clear()": "Nimmt die Hervorhebung sofort weg.",
+    "clickLock()": "Sperre { begin(), end(), release(), active, take() } – Wischen tippt nie an: begin() bis zum Loslassen, end() danach noch 400 ms für genau ein Antippen, take() verbraucht es.",
+    "click(element)": "Antippen, das ui.js selbst auslöst, ohne Sperre."
+  },
+  "events": {},
+  "rules": ["R-3.6", "R-1.15"]
+}

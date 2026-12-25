@@ -1,0 +1,36 @@
+{
+  "id": "scrollview",
+  "title": "Rollen und Drehen",
+  "area": "Inhalt",
+  "summary": "Der Rollbereich der Seite: Kapsel ‚Nach oben / Ans Ende‘, Schnellroll-Griff, Titel antippen rollt nach oben. Beim Drehen, bei anderer Textgröße und hinter einem offenen Fenster bleibt oben derselbe Eintrag stehen.",
+  "since": "5.20.0",
+  "scope": "app",
+  "requires": ["alert", "keyboardlayoutguide", "measure", "sheet", "splitview"],
+  "optional": [],
+  "ports": [],
+  "settings": {
+    "scrollsToTop": { "default": true, "text": "Titel antippen rollt nach oben – Inhalt, Seitenleiste und Fenster." },
+    "scrollButtons": { "default": true, "text": "Kapsel ‚Nach oben / Ans Ende‘; ohne rollbaren Inhalt ist sie von selbst weg." },
+    "fastScroll": { "default": true, "text": "Schnellroll-Griff rechts, ab drei Höhen Inhalt. data-marke an einem Eintrag beschriftet ihn." }
+  },
+  "readOnly": {
+    "element": "Der Rollbereich oder null.",
+    "y": "Lage in px, 0 = ganz oben.",
+    "max": "Größte Lage.",
+    "remaining": "Abstand zum Ende.",
+    "contentSizeCategory": "Textgröße: 'normal', 'xxl' (ab 21 px) oder 'ax' (ab 28 px)."
+  },
+  "methods": {
+    "to(y, smooth)": "Rollt an eine Lage, mit smooth weich.",
+    "by(d)": "Rollt um d px weiter.",
+    "end(smooth)": "Rollt ans Ende des Inhalts.",
+    "stop()": "Hält ein weiches Rollen an.",
+    "open(element)": "Lage beim Öffnen: Das Element steht direkt unter dem Kopf; null = ganz oben.",
+    "keepPlace(change)": "Ändert die App die Anordnung selbst, bleibt oben derselbe Eintrag. Einträge nennt die App mit data-day oder data-keep."
+  },
+  "events": {
+    "scroll": "Der Inhalt ist gerollt – { y }, höchstens einmal je Bild.",
+    "contentSizeCategoryChange": "Die Textgröße hat eine Grenze überschritten – { contentSizeCategory }."
+  },
+  "rules": ["R-2.1", "R-2.7", "R-3.2", "R-7.3", "R-7.4", "R-8.1", "R-1.10", "R-1.13"]
+}

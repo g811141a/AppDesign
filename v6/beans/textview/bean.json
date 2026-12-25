@@ -1,0 +1,23 @@
+{
+  "id": "textview",
+  "title": "Mehrzeiliges Textfeld",
+  "area": "Eingabe",
+  "summary": "Vorschläge und Smileys in ein mehrzeiliges Textfeld setzen: ein Vorschlag kommt als neue Zeile ans Ende und ist danach zu sehen, ein Smiley steht neben anderen Smileys, sonst in einer neuen Zeile. ⓧ, Mitwachsen und Großbuchstabe kommen aus der Grundlage field.",
+  "since": "5.19.0",
+  "scope": "use",
+  "requires": ["field"],
+  "optional": [],
+  "ports": [],
+  "settings": {
+    "text": { "default": null, "text": "Der Text; setzen lässt das Feld mitwachsen und meldet nichts." }
+  },
+  "readOnly": {},
+  "methods": {
+    "appendLine(text)": "Vorschlag als neue Zeile nach der letzten, auch wenn der Cursor woanders steht; leerer Text hängt eine leere Zeile an, nie zwei.",
+    "insertSymbol(symbol)": "Smiley an der Stelle des Cursors: in einer leeren Zeile und hinter Smileys daneben, sonst in einer neuen Zeile."
+  },
+  "events": {
+    "change": "Der Text hat sich geändert, auch nach den beiden Methoden – { text }."
+  },
+  "rules": ["R-5.2", "R-4.5", "R-1.13"]
+}

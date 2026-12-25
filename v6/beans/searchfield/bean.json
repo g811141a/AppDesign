@@ -1,0 +1,53 @@
+{
+  "id": "searchfield",
+  "title": "Suchfeld",
+  "area": "Navigation und Suche",
+  "summary": "Suchzeile unter der Kopfzeile: im Inhalt mit ‚3 von 57‘ und Pfeilen ⌃ ⌄, in der Liste ohne Pfeile – die Liste filtert. Rechts x ‚Suche beenden‘.",
+  "since": "5.6.0",
+  "scope": "use",
+  "requires": ["alert", "field", "liveregion", "scrollview", "sheet"],
+  "optional": [],
+  "ports": [],
+  "settings": {
+    "placeholder": { "default": "Suchen", "text": "Platzhalter im Feld (Liste: ‚In allen suchen‘)." },
+    "navigator": { "default": true, "text": "Ein: ‚3 von 57‘ und ⌃ ⌄, die Eingabetaste springt weiter. Aus: Listen-Form ohne Pfeile, die Eingabetaste schließt nur die Tastatur." },
+    "hits": { "defaultCode": "() => []", "text": "Funktion → die markierten Treffer (mark) in Reihenfolge." },
+    "row": { "default": "", "text": "Selektor der Zeile, die beim Sprung unter die Suchzeile rollt (z. B. tr); leer = der Treffer selbst." },
+    "offset": { "defaultCode": "() => 0", "text": "Funktion → Höhe über dem Treffer, z. B. ein haftender Tabellenkopf." },
+    "prefix": { "default": "", "text": "Vorsilbe der ids: #search, #scount, #sclear, #sprev, #snext, #sclose; mit l: #lsearch, #lsclear, #lsclose." },
+    "sourceItem": { "default": "", "text": "Schaltfläche, die nach dismiss() den Fokus bekommt (‚Mehr‘); leer = kein Fokuswechsel." },
+    "scrollView": { "defaultCode": "scrollview", "text": "Rollbereich, den Öffnen, ⓧ und x ganz nach oben rollen; null = die App rollt selbst." },
+    "announcement": { "default": null, "text": "Funktion → Text der Ansage 0,7 s nach dem Tippen (sonst ‚N Treffer‘ bzw. ‚Keine Treffer‘)." },
+    "text": { "default": "", "text": "Suchbegriff; setzen übernimmt ihn 1:1, ohne Ereignis, Sprung und Ansage." },
+    "active": { "default": false, "text": "Suchzeile eingeblendet; setzen ändert nur den Zustand – die App baut danach neu auf." },
+    "entries": { "defaultCode": "item => [item]", "text": "Funktion → die Einträge eines Objekts, z. B. die Tage." },
+    "fields": { "defaultCode": "() => []", "text": "Funktion (item, entry) → durchsuchte Felder: Text oder { text, html(term) }; mit html werden die Markierungen im gezeichneten Feld gezählt." },
+    "scope": { "default": "item", "values": ["item", "entry"], "text": "'item': jedes Wort irgendwo im Objekt; 'entry': jedes Wort im selben Eintrag." },
+    "linkedSearchfield": { "default": null, "text": "Das andere Suchfeld: ist es offen, wird jede Eingabe 1:1 übernommen, in beide Richtungen." },
+    "available": { "default": null, "text": "Funktion → geht die Suche gerade; dann stehen ‚Suchen‘ im Menü und ⌘F bereit. Leer = kein ⌘F." }
+  },
+  "readOnly": {
+    "resultCount": "Zahl der Treffer.",
+    "highlightedResultIndex": "Aktueller Treffer, ab 0.",
+    "words": "Die Wörter der Suche (searchWords)."
+  },
+  "methods": {
+    "html()": "HTML der Suchzeile, wenn active – die App setzt es in ihren Aufbau ein.",
+    "refresh()": "Nach jedem Aufbau: Schaltflächen anbinden, ‚3 von 57‘, gesperrte Pfeile, aktueller Treffer hellorange.",
+    "present()": "Suche öffnen (Mehr-Menü, ⌘F): einblenden, ganz nach oben, Fokus ins Feld; ist sie offen, nur der Fokus.",
+    "dismiss()": "x ‚Suche beenden‘: ausblenden, Begriff leer, ganz nach oben, Fokus auf sourceItem.",
+    "findNext()": "Nächster Treffer, ohne Umlauf.",
+    "findPrevious()": "Voriger Treffer, ohne Umlauf.",
+    "scrollToResult({ pause })": "Aktuellen Treffer direkt unter die Suchzeile rollen; pause: erst nach der Tipp-Pause (0,5 s).",
+    "matches(item)": "Passt das Objekt zur Suche?",
+    "visibleEntries(item)": "Die Einträge, die zu zeigen sind; ohne Suche alle.",
+    "resultCountOf(item)": "Zahl der Treffer für ‚N Treffer‘ – gezählt wie ‚1 von N‘.",
+    "command()": "Menüpunkt ‚Suchen‘ mit Strich für commands.menu."
+  },
+  "events": {
+    "input": "Der Begriff wurde getippt oder mit ⓧ geleert – { text, linked }; die App baut neu auf.",
+    "present": "Suchzeile auf – die App baut neu auf.",
+    "dismiss": "Suchzeile zu – die App baut neu auf."
+  },
+  "rules": ["R-2.3", "R-2.4", "R-1.8", "R-4.7", "R-5.5", "R-1.13"]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "scrollanchor",
+  "title": "Lage der Liste",
+  "area": "Navigation und Suche",
+  "summary": "Die Liste der Seitenleiste behält beim Neuaufbau und beim Drehen ihre Lage: oben bleibt derselbe Eintrag, der gewählte Eintrag rückt ganz ins Bild – nicht unter Kopf oder Backup-Kachel.",
+  "since": "5.10.0",
+  "scope": "use",
+  "requires": ["scrollview", "sourcehighlight"],
+  "optional": [],
+  "ports": [],
+  "settings": {
+    "rows": { "default": "[data-id]", "text": "Selektor der Kacheln; ihr data-id ist der Schlüssel." },
+    "current": { "default": ".current", "text": "Selektor des gewählten Eintrags." },
+    "insetBottom": { "default": "", "text": "Selektor eines festen Elements über dem unteren Rand der Liste, z. B. der Backup-Kachel; eine Kachel ist erst über seiner Oberkante ganz sichtbar." }
+  },
+  "readOnly": {
+    "top": "Oberster sichtbarer Eintrag { id, offset }, null = keiner.",
+    "turning": "Gerade gedreht – bis 600 ms nach dem letzten resize eines Drehens."
+  },
+  "methods": {
+    "hold(change)": "Baut mit change um, ohne dass die Liste sich bewegt – auch wenn der gewählte Eintrag außerhalb liegt; beim Drehen bleibt oben derselbe Eintrag.",
+    "restore()": "Nach jedem Aufbau: die Liste steht, wo sie stand, der gewählte Eintrag rückt ganz ins Bild.",
+    "reset()": "Beim nächsten Aufbau ganz nach oben (Suche ein/aus, Eingabe in der Suche).",
+    "reveal(row)": "Rollt die Liste nur so weit, dass die Kachel row ganz sichtbar ist."
+  },
+  "events": {},
+  "rules": ["R-7.1", "R-8.1", "R-1.13"]
+}

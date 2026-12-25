@@ -11,12 +11,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 // Marke zwischen zwei Stücken derselben Datei, gültig in JavaScript und CSS
 export const PART = '/* ===== part ===== */\n';
 // Dateien in v6/, die kein Stück sind
-const OTHER = ['README.md', 'order.json'];
+const OTHER = f => ['README.md', 'order.json'].includes(f) || /^beans\/[a-z]+\/bean\.json$/.test(f);
 
 // Liefert je Ergebnisdatei ihre Stücke in Reihenfolge: { source, outputs: { 'ui.js': [{ path, text }] }, errors }
 export function readParts(v6) {
   const { source, files } = JSON.parse(readFileSync(join(v6, 'order.json'), 'utf8')), errors = [], pieces = new Map(), used = new Map(), outputs = {};
-  for (const f of readdirSync(v6, { recursive: true }).map(f => f.replaceAll('\\', '/')).sort()) if (statSync(join(v6, f)).isFile() && !OTHER.includes(f)) pieces.set(f, readFileSync(join(v6, f), 'utf8').split(PART));
+  for (const f of readdirSync(v6, { recursive: true }).map(f => f.replaceAll('\\', '/')).sort()) if (statSync(join(v6, f)).isFile() && !OTHER(f)) pieces.set(f, readFileSync(join(v6, f), 'utf8').split(PART));
   for (const [name, order] of Object.entries(files)) {
     outputs[name] = [];
     for (const path of order) {

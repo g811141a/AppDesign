@@ -1,0 +1,24 @@
+{
+  "id": "validation",
+  "title": "Pflichtfelder prüfen",
+  "area": "Eingabe",
+  "summary": "Prüft die Angaben eines Fensters. Eine Meldung steht rot unter ihrem Feld, aber erst nach einer Eingabe; das Häkchen zeigt alle fehlenden Angaben und springt zur ersten. Ohne Änderung schließt es einfach.",
+  "since": "5.26.0",
+  "scope": "use",
+  "requires": ["field"],
+  "optional": [],
+  "ports": [],
+  "settings": {
+    "rules": { "required": true, "text": "Pflicht: { Name: { fields, message, text, after } } – text ist eine Funktion → Meldung, leer = in Ordnung; after nennt eine Regel, deren Eingabe genügt." },
+    "unchanged": { "default": null, "text": "Funktion, true = nichts geändert, das Häkchen schließt ohne Prüfung." }
+  },
+  "readOnly": {
+    "isValid": "Alles in Ordnung, ohne Meldungen zu zeigen."
+  },
+  "methods": {
+    "validate()": "Prüfen und Meldungen zeichnen; true = alles in Ordnung.",
+    "touch(name)": "Die Angabe wurde geändert, ihre Meldung darf erscheinen."
+  },
+  "events": {},
+  "rules": ["R-5.3", "R-4.4", "R-1.8", "R-1.9", "R-1.13"]
+}

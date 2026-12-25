@@ -1,0 +1,16 @@
+{
+  "id": "measure",
+  "title": "Messmodus",
+  "area": "",
+  "summary": "",
+  "since": "",
+  "scope": "",
+  "requires": ["keyboardlayoutguide", "menu", "presentation", "scrollview"],
+  "optional": [],
+  "ports": ["share"],
+  "settings": {},
+  "readOnly": {},
+  "methods": {},
+  "events": {},
+  "rules": ["R-1.6"]
+}

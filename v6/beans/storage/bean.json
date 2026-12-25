@@ -1,0 +1,29 @@
+{
+  "id": "storage",
+  "title": "Speicher",
+  "area": "Dienste",
+  "summary": "Lädt und speichert die Daten der App im localStorage – mit Standardwerten der App, Zeitstempeln für den Abgleich und der Meldung ‚Speichern fehlgeschlagen‘; fordert dauerhaften Speicher an und liefert den Satz zum Speicher fürs Mehr-Menü. Darstellung und Glas liest ui.js daraus.",
+  "since": "5.11.0",
+  "scope": "app",
+  "requires": ["presentation"],
+  "optional": [],
+  "ports": ["storage", "sync"],
+  "settings": {
+    "key": { "required": true, "text": "Schlüssel im localStorage, z. B. reiselogbuch.v1." },
+    "formerKeys": { "default": [], "text": "Frühere Schlüssel – gelesen nur, wenn unter key nichts steht (z. B. reisetagebuch.v1)." },
+    "normalize": { "defaultCode": "d => d", "text": "Funktion der App: Standardwerte, Unbrauchbares weg (beim Laden und bei replace)." },
+    "sync": { "default": null, "text": "Ein createSync – dann stempelt save() jede Änderung für den Abgleich." },
+    "title": { "default": "die App", "text": "Name im Satz zum Speicher, mit Artikel (‚solange das Reiselogbuch …‘)." }
+  },
+  "readOnly": {
+    "data": "Die Daten – immer dasselbe Objekt (die App hält es als const db = store.data).",
+    "persisted": "Dauerhafter Speicher gewährt."
+  },
+  "methods": {
+    "save()": "Speichert (mit sync: stempelt jede Änderung) → true; scheitert es, Hinweis ‚Speichern fehlgeschlagen‘ → false.",
+    "replace(data)": "Neuer Inhalt im selben Objekt, ohne neue Zeitstempel, gespeichert (nach ‚Backup laden‘).",
+    "noteItem()": "Satz zum Speicher fürs Mehr-Menü – je nach persisted ‚Die Daten bleiben in Safari gespeichert …‘ bzw. ‚Safari kann die Daten … löschen …‘."
+  },
+  "events": {},
+  "rules": ["R-1.13", "R-9.1"]
+}

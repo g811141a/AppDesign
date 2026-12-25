@@ -1,0 +1,18 @@
+{
+  "id": "liveregion",
+  "title": "Ansage",
+  "area": "Dienste",
+  "summary": "Ergebnisse höflich ansagen: VoiceOver liest sie, sobald es fertig gesprochen hat – im obersten offenen Fenster, sonst auf der Seite.",
+  "since": "5.12.0",
+  "scope": "app",
+  "requires": ["alert", "sheet"],
+  "optional": [],
+  "ports": [],
+  "settings": {},
+  "readOnly": {},
+  "methods": {
+    "announce(text, { delay })": "Höflich ansagen (aria-live=\"polite\"); delay: erst nach einer Pause (ms). Eine neue Ansage ersetzt eine wartende; derselbe Text wird noch einmal gelesen."
+  },
+  "events": {},
+  "rules": ["R-1.8"]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "segmentedcontrol",
+  "title": "Auswahl-Kapsel",
+  "area": "Eingabe",
+  "summary": "Mehrere Auswahl-Schaltflächen in einer Kapsel; ist sie zu schmal, wischt der Inhalt seitlich – Verlauf und kleiner Pfeil am Rand zeigen, wo es weitergeht. Als Wischzeile (row: true) dasselbe für eine Zeile Text ohne Kapsel-Form.",
+  "since": "5.13.0",
+  "scope": "app",
+  "requires": [],
+  "optional": [],
+  "ports": [],
+  "settings": {},
+  "readOnly": {},
+  "methods": {
+    "html(buttons, { id, row })": "Kapsel mit den Schaltflächen (HTML); id an der Rollfläche; row: true = Wischzeile ohne Kapsel-Form, z. B. Reisemittel im Kopf am iPhone.",
+    "refresh(root)": "Verlauf und Pfeile für neue Kapseln und Zeilen in root, nach dem Aufbau; Rollen, Drehen und Größenänderung stellen beides von selbst neu (ein Fenster stellt ui.js selbst).",
+    "control(element, { attribute, selection, allowsMultipleSelection })": "Die Schaltflächen in element als Auswahl; Ergebnis mit selection (lesen und setzen) und on('change', ({ value, selected }))."
+  },
+  "events": {},
+  "rules": ["R-5.4", "R-3.1", "R-1.13"]
+}

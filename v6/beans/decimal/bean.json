@@ -1,0 +1,33 @@
+{
+  "id": "decimal",
+  "title": "Zahlenfeld",
+  "area": "Eingabe",
+  "summary": "Ein Feld für Beträge oder andere Zahlen mit Komma. Tausenderpunkte kommen beim Tippen von selbst, ein getippter Punkt gilt als Komma, der Cursor bleibt an seiner Ziffer. Was über die Höchstzahl der Stellen ginge, nimmt das Feld nicht an. Beim Verlassen kommen fehlende Nachkommastellen dazu.",
+  "since": "5.19.0",
+  "scope": "use",
+  "requires": [],
+  "optional": [],
+  "ports": [],
+  "settings": {
+    "maximumFractionDigits": { "default": 2, "text": "Höchstzahl der Nachkommastellen; so viele stehen nach dem Verlassen da." },
+    "maximumIntegerDigits": { "default": 9, "text": "Höchstzahl der Ziffern vor dem Komma." },
+    "usesGroupingSeparator": { "default": true, "text": "Tausenderpunkte." },
+    "allowsZero": { "default": true, "text": "false: eine 0 wird beim Verlassen leer." },
+    "unit": { "default": "", "text": "Einheit rechts daneben, z. B. € oder km." },
+    "placeholder": { "default": "", "text": "Hellgraues Muster im leeren Feld; ohne Angabe aus den Stellen, z. B. 0,00." },
+    "minimumWidth": { "default": "", "text": "Text, der mindestens in das Feld passt, auch mit ⓧ." },
+    "id": { "default": "", "text": "Kennung des Eingabefelds." },
+    "label": { "default": "", "text": "Name für VoiceOver, wenn keine Bezeichnung daneben steht." },
+    "value": { "default": null, "text": "Die Zahl oder null; setzen meldet nichts." }
+  },
+  "readOnly": {
+    "element": "Das Eingabefeld."
+  },
+  "methods": {
+    "string(number)": "Text wie nach dem Verlassen, ohne Einheit – für Anzeige und Ausgabe. Mit AD.createDecimal(null, { … }) geht das auch ohne Feld."
+  },
+  "events": {
+    "change": "Bei jeder gültigen Eingabe – { value }."
+  },
+  "rules": ["R-5.1", "R-5.6", "R-5.8", "R-1.13"]
+}

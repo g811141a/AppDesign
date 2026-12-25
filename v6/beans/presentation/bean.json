@@ -1,0 +1,26 @@
+{
+  "id": "presentation",
+  "title": "Stapel",
+  "area": "Dienste",
+  "summary": "Alles, was erscheint und wieder geht – Fenster, Hinweisfenster, Menü, Untermenü, Sprechblase, laufende Aktion – liegt auf einem Stapel. Tönung der Quelle, aria-expanded, Sperre, Escape, Fokus und Lage folgen aus ihm, auch nach einem Neuaufbau.",
+  "since": "5.0.0",
+  "scope": "app",
+  "requires": ["alert", "longpress", "measure", "menu", "scrollview", "sheet", "sourcehighlight", "swipeactions"],
+  "optional": [],
+  "ports": [],
+  "settings": {},
+  "readOnly": {
+    "stack": "Die offenen Einträge von unten nach oben (Griffe).",
+    "top": "Der oberste Eintrag oder null."
+  },
+  "methods": {
+    "present(kind, content, { command, sourceItem, from, shouldDismiss, dirty, wide, align })": "Zeigt sheet, alert, menu, submenu, popover oder activity; gibt einen Griff { kind, command, el, open, result, replace(content, opts), dismiss(), on('dismiss') } zurück. Die Quelle kommt über data-command bzw. sourceItem. replace gibt dem offenen Fenster neuen Inhalt ohne Gleiten; ein Fenster mit dirty ohne shouldDismiss fragt beim Schließen mit Änderungen von selbst; wide: breites Fenster; dismiss nennt reason, beim Fenster auch returnValue.",
+    "dismiss(handle, { reason })": "Schließt den Eintrag (ohne Griff: den obersten); reason user | app | replaced | parent.",
+    "refresh()": "Leitet Tönung, aria-expanded, Sperre und Lage neu ab (nach einem Neuaufbau geschieht es von selbst)."
+  },
+  "events": {
+    "change": "Der Stapel hat sich geändert – { stack }.",
+    "reject": "Eine zweite laufende Aktion wurde abgelehnt (H-8) – { kind, command }."
+  },
+  "rules": ["R-1.4", "R-1.8", "R-3.3", "R-4.1", "R-4.9", "R-4.13", "R-7.3", "R-8.1", "R-1.13"]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "guidedform",
+  "title": "Geführte Erfassung",
+  "area": "Eingabe",
+  "summary": "Führt Seite für Seite durch ein vorhandenes Formular im Fenster. Gezeigt werden die vorhandenen Felder mit allem, was sie können; die Maske bleibt unverändert. Eine Übersicht zeigt, was ausgefüllt und was noch leer ist.",
+  "since": "5.23.0",
+  "scope": "use",
+  "requires": ["field", "liveregion", "segmentedcontrol", "sheet"],
+  "optional": [],
+  "ports": [],
+  "settings": {
+    "pages": { "required": true, "default": [], "text": "Pflicht: Liste der Seiten { title, hint, elements, when, value } – elements: Selektoren oder Elemente; when: Funktion, gibt es die Seite gerade; value: Funktion → Text für die Übersicht." },
+    "active": { "default": false, "text": "Geführte Ansicht ein oder aus, wie das Icon in der Kopfzeile." }
+  },
+  "readOnly": {
+    "index": "Gezeigte Seite ab 0; −1 = Übersicht oder aus.",
+    "count": "Zahl der Seiten, die es gerade gibt."
+  },
+  "methods": {
+    "next()": "Weiter; nach der letzten Seite die Übersicht. Mit einem Fehler auf der Seite bleibt sie stehen.",
+    "back()": "Zurück; aus der Übersicht zur letzten Seite.",
+    "show(index)": "Zu einer Seite springen.",
+    "overview()": "Übersicht aller Seiten."
+  },
+  "events": {
+    "change": "Andere Seite – { index }.",
+    "complete": "‚Fertig‘ in der Übersicht; danach steht wieder die Maske da."
+  },
+  "rules": ["R-1.8", "R-1.12", "R-3.3", "R-4.5", "R-4.6", "R-5.3", "R-5.5", "R-5.10", "R-1.13"]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "datepicker",
+  "title": "Datumsfeld",
+  "area": "Eingabe",
+  "summary": "Safaris Datumsfeld mit unserem Kalender-Icon. Es ist so breit wie das Datum, auch nach einer Änderung und mit größerer Schrift.",
+  "since": "5.19.0",
+  "scope": "use",
+  "requires": [],
+  "optional": [],
+  "ports": [],
+  "settings": {
+    "value": { "default": "", "text": "Das Datum als JJJJ-MM-TT; setzen meldet nichts." },
+    "minimumDate": { "default": "", "text": "Frühestes Datum." },
+    "maximumDate": { "default": "", "text": "Spätestes Datum." },
+    "id": { "default": "", "text": "Kennung des Eingabefelds." },
+    "label": { "default": "", "text": "Name für VoiceOver." }
+  },
+  "readOnly": {
+    "element": "Das Eingabefeld."
+  },
+  "methods": {},
+  "events": {
+    "change": "Das Datum hat sich geändert oder ist leer – { value }."
+  },
+  "rules": ["R-5.1", "R-1.13"]
+}

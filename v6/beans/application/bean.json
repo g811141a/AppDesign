@@ -1,0 +1,33 @@
+{
+  "id": "application",
+  "title": "App",
+  "area": "Dienste",
+  "summary": "Was jede App beim Start gleich braucht: Sie prüft die geladene AppDesign-Fassung (Fenster ‚Neue Version wird geladen‘, auch wenn danach im Skript ein Fehler kommt), liefert die Versionszeile fürs Mehr-Menü und startet die App – Darstellung, Anfang der Seite, Service Worker. Liegt eine neue Version bereit, bietet sie unten ‚Neu laden‘ an.",
+  "since": "5.4.0",
+  "scope": "app",
+  "requires": ["appearance", "keyboardlayoutguide", "liveregion", "notice", "pathmonitor", "presentation"],
+  "optional": [],
+  "ports": [],
+  "settings": {
+    "name": { "required": true, "text": "Name der App, z. B. Reiselogbuch." },
+    "version": { "required": true, "text": "Version der App (APP_VERSION)." },
+    "built": { "default": "", "text": "Erstellt am (APP_BUILT); leer = die Versionszeile ohne ‚erstellt am‘." },
+    "requires": { "required": true, "text": "Benötigte AppDesign-Fassung (AD_NEEDED)." },
+    "serviceWorker": { "default": "sw.js", "text": "Service Worker, den launch() anmeldet (nur unter https); '' = keiner, z. B. die Vorlage." }
+  },
+  "readOnly": {
+    "loaded": "Geladene Fassung – { script, style } von ui.js und design.css.",
+    "outdated": "Wahr, wenn eine andere Fassung geladen ist als requires.",
+    "update": "Version, die bereitliegt, sonst leer – die Karte ‚Neue Version‘ bietet sie an."
+  },
+  "methods": {
+    "reload()": "Lädt die App neu; false, solange ein Fenster, Menü oder Eingabefeld offen ist.",
+    "launch()": "Start: Darstellung anwenden, history.scrollRestoration = manual, Service Worker anmelden (nur unter https, updateViaCache none).",
+    "versionItem()": "Eintrag fürs Mehr-Menü: { note: ‚ · Version … · erstellt am … · AppDesign …‘, longPress: true } – langes Drücken schaltet den Messmodus frei."
+  },
+  "events": {
+    "mismatch": "Das Fenster ‚Neue Version wird geladen‘ erscheint – { requires, loaded }.",
+    "update": "Eine neue Version liegt bereit – { version }."
+  },
+  "rules": ["R-10.3", "R-10.10", "R-1.5", "R-1.13"]
+}

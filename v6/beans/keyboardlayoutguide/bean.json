@@ -1,0 +1,16 @@
+{
+  "id": "keyboardlayoutguide",
+  "title": "Tastatur und sichtbarer Bereich",
+  "area": "",
+  "summary": "",
+  "since": "",
+  "scope": "",
+  "requires": ["alert", "field", "measure", "scrollview", "sheet"],
+  "optional": [],
+  "ports": [],
+  "settings": {},
+  "readOnly": {},
+  "methods": {},
+  "events": {},
+  "rules": ["R-4.5"]
+}

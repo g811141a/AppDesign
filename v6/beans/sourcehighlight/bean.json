@@ -1,0 +1,26 @@
+{
+  "id": "sourcehighlight",
+  "title": "Hervorgehobene Quelle",
+  "area": "Aktionen und Menüs",
+  "summary": "Die Schaltfläche, Zeile oder Kachel, aus der ein Fenster, ein Menü, eine Sprechblase oder eine laufende Aktion kommt, bleibt blau getönt, bis es fertig ist – auch nach einem Neuaufbau und nach dem Drehen.",
+  "since": "4.67.0",
+  "scope": "app",
+  "requires": ["sheet"],
+  "optional": [],
+  "ports": [],
+  "settings": {
+    "sourceItem": { "default": "", "text": "Quelle des offenen Fensters (CSS-Auswahl): setzen tönt sie und gibt die vorige frei, leer gibt frei." }
+  },
+  "readOnly": {
+    "heldItems": "Die gehaltenen Quellen – laufende Aktion, offenes Menü, Untermenü, Sprechblase."
+  },
+  "methods": {
+    "hold(item)": "Hält eine Quelle (CSS-Auswahl oder Element) getönt.",
+    "release(item)": "Gibt sie frei – blau bleibt sie nur, wenn sie noch Quelle ist.",
+    "refresh(root)": "Tönt nach einem Neuaufbau in root alle Quellen wieder."
+  },
+  "events": {
+    "change": "Eine Quelle wird getönt oder frei – { item, highlighted }."
+  },
+  "rules": ["R-3.3", "R-4.13", "R-8.1"]
+}

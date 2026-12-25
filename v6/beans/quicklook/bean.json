@@ -1,0 +1,31 @@
+{
+  "id": "quicklook",
+  "title": "Vorschau und Ausgabe",
+  "area": "Inhalt",
+  "summary": "Der ganze Ablauf einer Ausgabe: Vorschau im breiten Fenster, HTML-Datei über das Teilen-Menü, PDF über das Drucken-Menü, danach die Meldung mit dem Dateinamen und die Erinnerung an ein Backup. Die App gibt nur Inhalt und Dateinamen – die vier Befehle für Menüs und Kopfzeilen meldet die Bean selbst an.",
+  "since": "5.17.0",
+  "scope": "use",
+  "requires": ["commands", "notice", "presentation", "sheet"],
+  "optional": ["backup"],
+  "ports": ["share"],
+  "settings": {
+    "item": { "required": true, "text": "Funktion → { title, name, html, css }: Titel der Meldung, Dateiname ohne Endung, Inhalt und sein CSS (unter einer eigenen Klasse) – bei jedem Öffnen, Teilen und Drucken neu gefragt." },
+    "commands": { "required": true, "text": "Die AD-Bean commands der App – dort meldet die Bean ihre Befehle an." },
+    "prefix": { "default": "output", "text": "Vorsilbe der Befehle: .preview, .html, .pdf und .share." },
+    "orientation": { "default": "portrait", "values": ["portrait", "landscape"], "text": "Seitenlage im PDF; 'landscape' = quer, wenn der Inhalt breiter ist als eine Seite im Hochformat." },
+    "pageWidth": { "default": 760, "text": "Mindestbreite des Inhalts in der Vorschau (px) – schmalere Fenster wischen seitlich." },
+    "backup": { "default": null, "text": "Die AD-Bean backup – dann erinnert die Meldung an ein Backup, solange heute keins erstellt wurde." }
+  },
+  "readOnly": {
+    "open": "Die Vorschau ist offen."
+  },
+  "methods": {
+    "preview(source)": "Vorschau im breiten Fenster, immer hell, oben rechts PDF und Teilen.",
+    "share(source)": "HTML-Datei über das Teilen-Menü, danach die Meldung; läuft schon ein Teilen, geschieht nichts.",
+    "print(source)": "PDF über das Drucken-Menü, der Dateiname ist der Seitentitel; Titel und Druckbereich räumt die Bean wieder auf."
+  },
+  "events": {
+    "complete": "Eine Ausgabe ist fertig – { item, activityType: 'share' | 'print', completed }; abgebrochen oder gescheitert: completed false. Beim PDF kommt es, sobald das Drucken-Menü aufgeht."
+  },
+  "rules": ["R-6.2", "R-6.3", "R-6.4", "R-10.8", "R-1.13"]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "notice",
+  "title": "Hinweis-Kasten",
+  "area": "Fenster und Meldungen",
+  "summary": "Kasten für ein Ergebnis oder eine Erinnerung im Fenster oder im Hinweisfenster: Text, darunter grau ein Detail, darunter Schaltflächen – alles mittig. Oder als Leiste über dem Inhalt: Symbol, Text, Schaltfläche und x. Oder als schwebende Karte unten, die stehen bleibt.",
+  "since": "4.70.0",
+  "scope": "use",
+  "requires": ["alert"],
+  "optional": [],
+  "ports": [],
+  "settings": {
+    "message": { "default": "", "text": "Text des Kastens (HTML); setzen baut den Kasten neu auf." },
+    "detail": { "default": "", "text": "Grauer Text darunter (HTML), leer = keiner." },
+    "buttons": { "default": [], "text": "Schaltflächen darunter, mittig – je { id, label, icon, primary }." },
+    "style": { "default": "box", "values": ["box", "bar", "floating"], "text": "‚box‘ = Kasten, alles mittig; ‚bar‘ = Leiste mit Symbol links, steht beim Rollen unter der Kopfzeile fest; ‚floating‘ = schwebende Karte unten über der Seite." },
+    "icon": { "default": "", "text": "Symbol der Leiste, z. B. lock oder trash." },
+    "closable": { "default": false, "text": "Ein = x ‚Hinweis ausblenden‘ in der Leiste." }
+  },
+  "readOnly": {},
+  "methods": {
+    "remove()": "Entfernt den Kasten."
+  },
+  "events": {
+    "action": "Eine Schaltfläche wurde angetippt – { id }.",
+    "close": "Das x der Leiste wurde angetippt; danach nimmt die Bean sie weg."
+  },
+  "rules": ["R-3.10", "R-1.13"]
+}
