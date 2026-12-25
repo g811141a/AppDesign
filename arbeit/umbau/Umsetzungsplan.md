@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 0.4.23** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.4.24** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Wozu dieser Plan
 
@@ -156,7 +156,7 @@ Ein Schritt ist erst fertig, wenn seine Teile aus dem Konzept heraus sind und do
 |---|---|---|
 | 1.1 Ordner `v6/` | `ui.js` und `design.css` in Ordner je Bean und für die Grundlage zerlegen | wieder zusammengesetzt sind sie Zeichen für Zeichen gleich wie 5.26.0 |
 | 1.2 Steckbriefe | `bean.json` für alle 35 Beans, aus der Bean-Liste erzeugt, mit `scope` und `optional` (Zentralkern-Architektur 6.5); Regeln und Erfahrungen der Bean dazu, Seiten ‚Regeln‘ und ‚Dokumente‘ im Bean-Katalog (13.1), `brief.mjs` mit allem zu einer Bean (21.6, 21.8) | Steckbrief und Code stimmen überein, das Werkzeug zeigt Abhängigkeiten und Ringe, jeder Satz einer umgezogenen Regel ist nachgewiesen |
-| 1.3 Prüfumgebung | je Bean eine eigene Prüfung im Katalog, Vergleich alt gegen neu, Bildvergleich, Meldung unbekannter und doppelter Namen, Prüfung der Schichten (15.10) | ein eingebauter Unterschied wird in allen dreien rot; die Verstöße des alten Codes gegen die Schichten sind gezählt, neue werden rot |
+| 1.3 Prüfumgebung | je Bean eine eigene Prüfung im Katalog, Vergleich alt gegen neu, Bildvergleich, Meldung unbekannter und doppelter Namen, Prüfung der Schichten (15.10), dafür zuerst ein Versuch mit ESLint; axe-core je Bean, Stryker für Code ohne Browser (15.11) | ein eingebauter Unterschied wird in allen dreien rot; die Verstöße des alten Codes gegen die Schichten sind gezählt, neue werden rot. Die Entscheidung zu ESLint liegt vor, mit gemessenem Aufwand und Nutzen |
 | 1.4 Safari-Modell | alle 29 Erfahrungen mit Messwert an einer Stelle | jede hat eine Prüfung oder ist als ‚nur Wissen‘ gekennzeichnet |
 | 1.5 Quellen | 184 Quellen, 13 Vergleichsbilder und 17 Abweichungen von Apple in die Steckbriefe, Seite ‚Quellen‘ im Bean-Katalog | jede Quelle hat eine eigene Zusammenfassung, und der Katalog zeigt alle |
 | 1.6 Namen von Ordnern und Dokumenten | alle Ordner außer `fassung` auf Englisch, die Dokumente nach der Tabelle unten, mit einem Skript und samt allen Verweisen | kein alter Name in lebenden Dateien, alle Prüfungen grün, die Bestandsliste findet jede Datei am neuen Ort |
@@ -196,7 +196,7 @@ Alle anderen Dokumente behalten ihren Namen. `README - Designrichtlinie Reiselog
 |---|---|---|
 | 2.1 Probe `decimal` | die erste Bean ganz nach dem Zielbild, mit Griff und Texten; dazu die gemeinsame Prüfung aller Eingabefelder (7.9); Versuch als Web Component; Versuch mit Typprüfung durch den fertigen Prüfer von TypeScript in fester Version, nur beim Entwickeln (`tsc --noEmit --allowJs --checkJs`, Zentralkern-Architektur 22.3) | Ablauf aus Kapitel 3 hat sich bewährt, Entscheidungen zu Web Components und Typprüfung liegen vor, mit gemessenem Aufwand und Nutzen |
 | 2.2 Ring auflösen | neun Beans, vier Ursachen (Kapitel 5) | kein Ring mehr, Gesten verhalten sich wie vorher |
-| 2.3 Anschlüsse | Gerätezugriffe nach `ports/`, Speicher in der Datenbank des Browsers (11.2, mit den festen Fällen aus `browser.mjs`: zwei Fenster, großer Eintrag, Foto, Abbruch, Gelöschtes), Abgleich mit den 24 Fällen, dazu Zeitzonen und falsch gehende Uhren (Zentralkern-Architektur 11.7), feste Fehlernamen (10), Dateien zuerst ganz prüfen (11.5) | keine Bean spricht direkt mit dem Gerät, belegt durch die Prüfung der Schichten |
+| 2.3 Anschlüsse | Gerätezugriffe nach `ports/`, Speicher in der Datenbank des Browsers (11.2, mit den festen Fällen aus `browser.mjs`: zwei Fenster, großer Eintrag, Foto, Abbruch, Gelöschtes), Abgleich mit den 24 Fällen und ausgedachten Fällen von fast-check (`generated.mjs`), dazu Zeitzonen und falsch gehende Uhren (Zentralkern-Architektur 11.7), feste Fehlernamen (10), Dateien zuerst ganz prüfen (11.5) | keine Bean spricht direkt mit dem Gerät, belegt durch die Prüfung der Schichten |
 | 2.4 Ablauf | Container, Beschreibung, Einstellungen, Navigation, Vorgänge, fester Weg jedes Befehls (6.9), eine Uhr für Zeitgesteuertes (6.1), Fehlerprotokoll mit technischer Auskunft (16.2), Notansicht (16.7) | die Vorlage läuft ohne eigene Verdrahtung; mit eingebautem Startfehler erscheint die Notansicht, und ihr Backup lässt sich laden |
 | 2.5 Übrige Beans | Teile ohne Bean (Kapitel 6) und die restlichen Beans umbauen, dabei alle Meldungen nach den vier Regeln (APD-204) und die gemeinsamen Regeln aus Zentralkern-Architektur 8.12 bis 8.16; alle Eingabefelder bekommen dieselben Namen (7.9), z. B. wird `text` bei `textview` zu `value` | jede Bean lädt allein mit dem, was ihr Steckbrief nennt; kein Verstoß gegen die Schichten ist übrig |
 | 2.6 **Usertest im Bean-Katalog** | Wischen, langes Drücken, Ziehen, Tastatur, Drehen auf iPhone und iPad, falls vorhanden auch mit angeschlossener Tastatur | du meldest ok |
@@ -347,6 +347,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.4.24 | 25.12.2026 | Fertige Werkzeuge: ESLint als Versuch, axe-core und Stryker in 1.3, fast-check in 2.3 (Nucleus/E-51; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) |
 | 0.4.23 | 25.12.2026 | Schritt 2.1: Typprüfung mit dem fertigen Prüfer von TypeScript (Nucleus/E-50; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Chat und im Fenster, Entscheidung an Claude übertragen) |
 | 0.4.22 | 25.12.2026 | Speicher mit festen Fällen in 2.3, Stile in einer Datei in 3.1 (Nucleus/E-49; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) |
 | 0.4.21 | 25.12.2026 | Prüfung der Schichten in 1.3, 2.3 und 2.5 (Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) |

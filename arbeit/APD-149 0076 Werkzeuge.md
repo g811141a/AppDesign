@@ -1,6 +1,6 @@
 # Welche fertigen Werkzeuge helfen uns noch?
 
-**Stand 25.12.2026** · Sitzung AppDesign 0076 · Vorschlag, nichts eingebaut
+**Stand 25.12.2026** · Sitzung AppDesign 0076 · Vorschlag, **freigegeben** und die zwei Funde behoben (Nutzer 25.12.2026, im Fenster), Konzept 0.29.0
 
 ## Kurz
 

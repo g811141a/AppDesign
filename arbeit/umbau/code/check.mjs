@@ -58,6 +58,10 @@ await part('Prüfauswahl', ["select.js"], async () => {
   const selectTests = load('select.js', 'selectTests');
   const s = { field: { requires: [] }, decimal: { requires: ['field'] }, form: { requires: ['decimal'] }, backup: { requires: [] } };
   assert.deepEqual(selectTests(s, ['decimal']).run, ['decimal', 'form']); assert.equal(selectTests(s, ['fremd']).run.length, 4);
+  for (const [why, reason] of [[{ sharedChanged: true }, /Grundlage/], [{ browserChanged: true }, /Prüf-Browser/], [{ sinceFull: 5 }, /fünf Versionen/]]) { const r = selectTests(s, ['decimal'], why); assert.equal(r.run.length, 4); assert.match(r.reason, reason); }
+  assert.equal(selectTests(s, ['decimal'], { sinceFull: 4 }).run.length, 2);
+  assert.equal(selectTests(s, ['decimal', 'fremd']).run.length, 4);                                            // eine unbekannte genügt
+  assert.deepEqual(selectTests({ c: { requires: ['b'] }, b: { requires: ['a'] }, a: { requires: [] } }, ['a']).run, ['a', 'b', 'c']);   // über Umwege, egal in welcher Reihenfolge
 });
 
 await part('Farbpaare', ["pairs.js"], async () => {
@@ -135,6 +139,8 @@ await part('Zusammenführen', ["merge.js"], async () => {
   is('ohne Zeitpunkte bleibt Vorhandenes, Fehlendes kommt dazu', c.merge(st({ a: 1 }, {}), st({ a: 2, b: 3 }, {})).values, { a: 1, b: 3 });
   is('mit Server: Konflikt nur beim selben Feld', c.merge(st({ a: 2, b: 1, c: 2 }, { a: 5, c: 9 }), st({ a: 1, b: 3, c: 4 }, { b: 6, c: 8 }), st({ a: 1, b: 1, c: 1 }, {})), { values: { a: 2, b: 3, c: 2 }, at: { a: 5, b: 6, c: 9 }, conflicts: ['c'] });
   is('mit Server: ältere Änderung geht nicht verloren', c.merge(st({ a: 1 }, { a: 9 }), st({ a: 2 }, { a: 3 }), st({ a: 1 }, {})).values, { a: 2 });
+  for (const [x, y, wins] of [['A', 'B', 'B'], ['', 'A', 'A'], [null, 'A', 'A'], [[], ['A'], ['A']], [9, 10, 9]])
+    is('gleicher Zeitpunkt: beide Geräte wählen dasselbe', [c.merge(st({ a: x }, { a: 5 }), st({ a: y }, { a: 5 })).values.a, c.merge(st({ a: y }, { a: 5 }), st({ a: x }, { a: 5 })).values.a], [wins, wins]);
   const order = (a, b, base) => c.merge(st({ o: a }, { o: 5 }), st({ o: b }, { o: 6 }), st({ o: base }, {})).conflicts;
   is('gleiche Werte in anderer Reihenfolge sind kein Konflikt', order({ a: 1, b: { c: 2, d: 3 } }, { b: { d: 3, c: 2 }, a: 1 }, { a: 0 }), []);
   is('andere Werte und anders geordnete Listen sind einer', [order({ a: 1, b: 2 }, { b: 1, a: 2 }, {}), order([1, 2], [2, 1], [])], [['o'], ['o']]);

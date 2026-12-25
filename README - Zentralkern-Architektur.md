@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.28.0** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.29.0** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Über dieses Dokument
 
@@ -1520,10 +1520,13 @@ Wechselt eine private App später auf einen Server, wird nur dieser Anschluss ge
 // Mit base (letzter gemeinsamer Stand, kennt nur der Server) fällt ein Konflikt auf, ohne base gilt die neuere Änderung
 function merge(mine, theirs, base) {
   const sorted = (_, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]])) : v;
-  const same = (a, b) => JSON.stringify(a, sorted) === JSON.stringify(b, sorted), values = {}, at = {}, conflicts = [];   // Reihenfolge der Schlüssel zählt nicht
+  const text = v => v === undefined || v === null || v.length === 0 ? '' : JSON.stringify(v, sorted);   // Reihenfolge der Schlüssel zählt nicht
+  const same = (a, b) => JSON.stringify(a, sorted) === JSON.stringify(b, sorted), values = {}, at = {}, conflicts = [];
   for (const field of new Set([...Object.keys(mine.values), ...Object.keys(theirs.values)])) {
     const time = side => side.at[field] ?? 0, changed = side => !base || !same(side.values[field], base.values[field]);
     let from = time(theirs) > time(mine) || !(field in mine.values) ? theirs : mine;
+    // gleicher Zeitpunkt: feste Regel, damit beide Geräte denselben Wert wählen, ein ausgefüllter gilt vor einem leeren
+    if (time(mine) && time(mine) === time(theirs) && text(theirs.values[field]) > text(mine.values[field])) from = theirs;
     if (base && changed(mine) !== changed(theirs)) from = changed(mine) ? mine : theirs;
     else if (base && changed(mine) && !same(mine.values[field], theirs.values[field])) conflicts.push(field);   // hier entscheidet der Benutzer
     values[field] = from.values[field]; at[field] = time(from);
@@ -1534,6 +1537,7 @@ function merge(mine, theirs, base) {
 
 - **Verschiedene Felder:** Beide Änderungen gelten.
 - **Dasselbe Feld:** Bei der Backup-Datei gilt die neuere Änderung, der Bericht nennt sie. Beim Server steht das Feld in `conflicts`, und der Benutzer entscheidet.
+- **Gleicher Zeitpunkt, verschiedene Werte:** Alle Geräte wählen nach derselben festen Regel denselben Wert, ein ausgefüllter gilt vor einem leeren. Der Bericht nennt beide. Das kommt vor, wenn mehrere Uhren nachgehen (11.7).
 - **Gleich ist gleich:** Dieselben Werte in anderer Reihenfolge der Schlüssel sind kein Konflikt. In einer Liste zählt die Reihenfolge.
 - **Leere Felder** überschreiben nichts, außer der Benutzer hat das Feld geleert.
 - **Gelöscht** bleibt gelöscht, solange der Eintrag danach nicht geändert wurde.
@@ -2049,7 +2053,7 @@ console.log(red ? `${red} rot` : 'Fachregeln: alles in Ordnung'); process.exitCo
 5. **Keine Prüfung wird gelockert,** um grün zu werden.
 6. **Tippen wie ein Finger:** Berührungen dauern in der Prüfung so lange wie in Wirklichkeit (rund 130 ms). Zu kurze Tipps übersehen Fehler.
 7. **Auch das Unerwartete:** Gewürfelte Abläufe tippen, drehen, speichern und gleichen in zufälliger Folge ab. Der Startwert steht im Bericht, damit sich jeder Fund wiederholen lässt.
-8. **Fehler im Code vor dem ersten Test:** Unbekannte und doppelte Namen meldet das Werkzeug beim Bauen. Falsche Typen, etwa Text statt Zahl, findet der fertige Prüfer von TypeScript. Ob er für alle Beans kommt, entscheidet ein Versuch (22.3).
+8. **Fehler im Code vor dem ersten Test:** Unbekannte und doppelte Namen meldet das Werkzeug beim Bauen. Falsche Typen, etwa Text statt Zahl, findet der fertige Prüfer von TypeScript. Ob er für alle Beans kommt, entscheidet ein Versuch (15.11, 22.3).
 9. **Gespeichert heißt: nach einem Neustart der App noch da.**
 10. **Alles auf einmal:** Eine Prüfung nennt alle Abweichungen, nicht nur die erste.
 11. **Kein heimliches Netz:** Ein unerwarteter Netzaufruf ist rot.
@@ -2105,6 +2109,26 @@ Ein Werkzeug liest den Code und vergleicht ihn mit der Tabelle in 4.1. Benutzt e
 - **Gerät** heißt: Speicher, Dateien, Teilen, Drucken, Zwischenablage und Netz. Das darf nur ein Anschluss.
 - **Ausnahmen** stehen mit Grund in einer kurzen Liste, z. B. die Notansicht (16.7). Sie muss auch laufen, wenn sonst nichts mehr geht.
 - **Gegenprobe:** Zu jeder Zeile der Tabelle gibt es einen eingebauten Verstoß, der rot werden muss.
+
+### 15.11 Fertige Werkzeuge
+
+Was es schon gut und kostenlos gibt, bauen wir nicht selbst. Diese quelloffenen Werkzeuge helfen beim Entwickeln:
+
+| Werkzeug | Tut | Wo eingesetzt |
+|---|---|---|
+| **fast-check** | denkt sich Tausende Testfälle aus und kürzt einen Fehler auf das kleinste Beispiel | Zusammenführen, Datum, Fachregeln (15.4) |
+| **Stryker** | baut selbst Fehler in den Code ein und nennt jeden, den keine Prüfung bemerkt; automatische Gegenprobe (15.5) | Code, der ohne Browser geprüft wird, vor jeder Hauptversion und wenn er sich ändert |
+| **axe-core** | prüft Namen für VoiceOver, Rollen und Kontrast | jede Bean im Bean-Katalog, jede Ansicht der Vorlage |
+| **Prüfer von TypeScript** | findet falsche Typen | Versuch mit `decimal` (22.3) |
+| **ESLint** | findet verbotene Zugriffe und verdächtige Stellen | Versuch für die Prüfung der Schichten (15.10, 22.3) |
+
+**Drei Grenzen gelten für alle:**
+1. **Nie ausgeliefert:** Keine App enthält etwas davon.
+2. **Feste Version:** Eine neue kommt nur bewusst und mit vollem Lauf.
+3. **Verzichtbar:** Der Code läuft auch ohne sie. Fällt ein Werkzeug weg, fehlt nur seine Prüfung.
+
+- **Unsere Regeln gehen vor:** Ist ein Werkzeug strenger, etwa axe-core beim Kontrast von Schaltflächen, gilt der Wert aus 8.5. Die Ausnahme steht mit Grund in seiner Einstellung.
+- **Grenze von Stryker:** Für Prüfungen mit Browser ist es zu langsam, weil für jeden eingebauten Fehler alles neu läuft. Dort bleibt die Gegenprobe von Hand.
 
 ## 16. Betrieb
 
@@ -2580,6 +2604,8 @@ Alle am 24. und 25.12.2026 in der Sitzung AppDesign 0063, wenn nicht anders ange
 | **Nucleus/E-48** | Ein Werkzeug prüft bei jeder Änderung, ob jede Schicht nur benutzt, was sie darf (15.10; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) | der Aufbau bleibt so, wie er gedacht ist, auch nach vielen Änderungen |
 | **Nucleus/E-49** | Der Speicher liest, führt zusammen und schreibt in einem Vorgang, jede Änderung hat ihre eigene Notiz (11.2); alle angebotenen Stile in einer Datei, ein Merkmal wählt aus (8.4); beim Vergleich zählt die Reihenfolge der Schlüssel nicht (11.3) (Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) | Fund aus dem Gutachten von Gemini: Der bisherige Entwurf konnte bei zwei Fenstern, großen Einträgen und Fotos Daten verlieren |
 | **Nucleus/E-50** | Der Versuch zur Typprüfung mit `decimal` benutzt den fertigen Prüfer von TypeScript statt eines eigenen Werkzeugs, mit drei Grenzen (22.3; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Chat und im Fenster, Entscheidung an Claude übertragen) | kein eigenes Werkzeug zu pflegen, und keine Abhängigkeit in den Apps |
+| **Nucleus/E-51** | fast-check, Stryker und axe-core als Werkzeuge beim Entwickeln, ESLint als Versuch, alle mit drei Grenzen (15.11; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) | fanden schon in der Probe echte Lücken, und die Apps bleiben unabhängig |
+| **Nucleus/E-52** | Bei gleichem Zeitpunkt wählen alle Geräte nach einer festen Regel denselben Wert (11.3; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) | sonst behielten zwei Geräte auf Dauer verschiedene Werte |
 | **Nucleus/E-25** | Ist am Gerät keine der angebotenen Sprachen eingestellt, gilt Deutsch | Vorgabe des Nutzers |
 
 ### 22.2 Mit der Freigabe von 1.0.0 beschlossen
@@ -2602,7 +2628,8 @@ Nucleus/E-6 (ein gemeinsames `ui.js` für alle Apps) ist verworfen. Nucleus/E-10
 | Frage | Wann entschieden |
 |---|---|
 | Beans zusätzlich als Web Components abschirmen? | nach einem Versuch mit einer einfachen Bean |
-| Typprüfung für alle Beans? Typen stehen als Kommentare (JSDoc) im Code, der fertige Prüfer von TypeScript vergleicht den Code damit. Drei Grenzen (Nucleus/E-50): Er wird nie ausgeliefert, seine Version ist festgelegt, und der Code bleibt JavaScript, das auch ohne ihn läuft | nach dem Versuch mit `decimal` entscheidet der Nutzer; bringt er nichts oder macht er zu viel Arbeit, entfällt sie (Nutzer 24.12.2026) |
+| Typprüfung für alle Beans? Typen stehen als Kommentare (JSDoc) im Code, der fertige Prüfer von TypeScript vergleicht den Code damit. Es gelten die drei Grenzen aus 15.11, und der Code bleibt JavaScript (Nucleus/E-50) | nach dem Versuch mit `decimal` entscheidet der Nutzer; bringt er nichts oder macht er zu viel Arbeit, entfällt sie (Nutzer 24.12.2026) |
+| ESLint statt eines eigenen Werkzeugs für die Prüfung der Schichten (15.10)? | nach dem Versuch in Schritt 1.3 des Umsetzungsplans |
 | Zweck und Einsatzort der Kommerzanwendung | vor ihrem Beginn |
 | Technik des Hilfsprogramms für den Agenten | vor seinem Beginn |
 
@@ -2677,13 +2704,15 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 | Speicher | `localStorage` fasst 5,24 Millionen Zeichen für alle Apps einer Adresse zusammen; die Datenbank nahm einen einzelnen Eintrag mit 8 Millionen |
 | Speicher, neu gefasst (25.12.2026) | zwei Fenster gleichzeitig 20 von 20 Runden richtig, Eintrag mit 6 Millionen Zeichen, Foto, Abbruch und altes Löschen in Ordnung; ohne die Notiz wären in WebKit nur 3 von 25 abgebrochenen Änderungen erhalten geblieben |
 | Fehlerprotokoll | Fehler in Ereignissen und Promises werden festgehalten, ein Name in der Meldung steht nicht darin |
-| Zusammenführen, Vorgänge | mit und ohne gemeinsamen Stand, Konflikt, Wiederholung und Abbruch richtig |
+| Zusammenführen, Vorgänge | mit und ohne gemeinsamen Stand, Konflikt, Wiederholung und Abbruch richtig; mit je 20.000 ausgedachten Fällen haben danach alle Geräte denselben Stand (25.12.2026) |
+| Fertige Werkzeuge (25.12.2026) | fast-check fand den Fehler bei gleichem Zeitpunkt, Stryker zwei ungeprüfte Regeln der Prüfauswahl, beides behoben. Einzelheiten: `arbeit/APD-149 0076 Werkzeuge.md` |
 | Tag und Zeitpunkt (25.12.2026) | in vier Zeitzonen richtig, auch über Zeitumstellung und Schaltjahr; geht eine Uhr eine Stunde nach, gewinnt trotzdem die spätere Änderung |
 
 ## Änderungsverlauf
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.29.0 | 25.12.2026 | Fertige Werkzeuge mit drei Grenzen (15.11, 22.3, Nucleus/E-51), feste Regel bei gleichem Zeitpunkt (11.3, Nucleus/E-52; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) |
 | 0.28.0 | 25.12.2026 | Versuch zur Typprüfung mit dem fertigen Prüfer von TypeScript, mit drei Grenzen (15.5, 22.3, Nucleus/E-50; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Chat und im Fenster, Entscheidung an Claude übertragen) |
 | 0.27.0 | 25.12.2026 | Speicher neu gefasst (11.2), alle Stile in einer Datei ohne Nachladen (8.3, 8.4, 14.2, 14.3), Vergleich ohne Reihenfolge der Schlüssel (11.3), nach dem Gutachten von Gemini (Nucleus/E-49; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) |
 | 0.26.0 | 25.12.2026 | Schichten werden automatisch geprüft (4.1, 15.1, 15.10), nach der Bewertung durch Grok (Nucleus/E-48; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) |
