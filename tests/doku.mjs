@@ -837,6 +837,12 @@ export function checkKatalog(appDir) {
   // Gegenprobe BEAN_CHANGES_GEGENPROBE=1
   const log = spawnSync(process.execPath, [fileURLToPath(new URL('werkzeug/bean-aenderungen.mjs', ad)), '--check'], { encoding: 'utf8' });
   if (log.status) errors.push(...(log.stdout || log.stderr || 'Werkzeug fehlt').trim().split('\n').map(x => `R-1.13 APD-149/S-105 ${x}`));
+  // seit 5.27.0 (APD-149/S-107): die PDF im Katalog passen zum Text von Konzept und Umsetzungsplan (werkzeug/architektur.mjs), Gegenprobe DOCUMENTS_GEGENPROBE=1;
+  // die Bestandsliste für den Umbau auf AppDesign 6 ist vollständig (werkzeug/bestand.mjs)
+  for (const tool of ['architektur', 'bestand']) {
+    const run = spawnSync(process.execPath, [fileURLToPath(new URL(`werkzeug/${tool}.mjs`, ad)), '--check'], { encoding: 'utf8' });
+    if (run.status) errors.push(...(run.stdout + run.stderr || 'Werkzeug fehlt').trim().split('\n').map(x => `R-1.13 APD-149/S-107 ${x}`));
+  }
   return errors;
 }
 

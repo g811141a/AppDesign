@@ -1,6 +1,6 @@
 # AppDesign – Hinweise für Claude
 
-**Version 2.20.0** · Stand 22.12.2026
+**Version 2.21.0** · Stand 24.12.2026
 
 ## Zuerst lesen (gezielt, Zusammenarbeit 0 Nr. 15)
 
@@ -9,6 +9,8 @@
    der ersten Antwort
 3. `README - Designrichtlinie allgemein.md` – nur die Überschriften (`grep -n '^##'`); einzelne Abschnitte, `README.md`,
    `CHANGELOG.md` und `BACKLOG.md` erst, wenn die Aufgabe sie braucht
+4. `README - Zentralkern-Architektur.md` und `arbeit/umbau/Umsetzungsplan.md` (AppDesign) – Kapitel 1 und das Kapitel zur
+   Aufgabe, wenn am Framework oder an einer neuen App gearbeitet wird
 
 ## Verpflichtend
 

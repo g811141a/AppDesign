@@ -1574,8 +1574,12 @@ async function listeStehtStill(t, b, ansicht, url) {
 // ihr Verlauf nennt jede Version, in der sie sich geändert hat
 async function changesPage(t, p, phone, ver) {
   const S3 = (was, ist, soll) => t.ist(`APD-149/S-103 ${was}`, ist, soll, 'R-1.13');
-  S3('Grundlagen: zuerst das Konzept als PDF, darunter Änderungen', await p.evaluate(() => [...document.querySelectorAll('#side .side-list > *')].slice(0, 3).map(e => e.id || e.textContent)), ['Grundlagen', 'bkArchitecture', 'bkChanges']);
-  S3('das PDF ist da', await p.evaluate(() => document.querySelector('#bkArchitecture').getAttribute('href')) === 'zentralkern-architektur.pdf' && existsSync(new URL('katalog/zentralkern-architektur.pdf', ORDNER)), true);
+  S3('Grundlagen: Konzept und Umsetzungsplan als PDF, darunter Änderungen', await p.evaluate(() => [...document.querySelectorAll('#side .side-list > *')].slice(0, 4).map(e => e.id || e.textContent)), ['Grundlagen', 'bkDoc-architecture', 'bkDoc-plan', 'bkChanges']);
+  // APD-149/S-106 (seit 5.27.0): jeder Link nennt die Version des Texts und führt auf ein vorhandenes PDF
+  const docs = await p.evaluate(() => [...document.querySelectorAll('#side a[id^="bkDoc-"]')].map(a => ({ href: a.getAttribute('href').split('?')[0], text: a.querySelector('small').textContent })));
+  const source = [['zentralkern-architektur.pdf', 'README - Zentralkern-Architektur.md'], ['umsetzungsplan.pdf', 'arbeit/umbau/Umsetzungsplan.md']].map(([href, f]) => { const [, v, state] = /^\*\*Version ([\d.]+)\*\* · Stand [\d.]+(?: · (.+))?$/m.exec(readFileSync(new URL(f, ORDNER), 'utf8')); return { href, text: `Version ${v}${state ? ' · Entwurf' : ''} · PDF` }; });
+  t.ist('APD-149/S-106 Links nennen die letzte Version', docs, source, 'R-1.13');
+  t.ist('APD-149/S-106 PDF sind da', docs.map(d => existsSync(new URL(`katalog/${d.href}`, ORDNER))), [true, true], 'R-1.13');
   await t.schritt(p, 'APD-149/S-103 Änderungen öffnen', async () => { await p.click('#bkChanges'); await p.waitForFunction(() => document.querySelector('.bk-version')); await p.waitForTimeout(500); });
   const r = await p.evaluate(() => ({ title: document.querySelector('#bar .ad-navigationbar-title')?.textContent, first: document.querySelector('#rolle .bk-abschnitt')?.textContent.split(' · ')[0], count: document.querySelectorAll('.bk-version').length === BEAN_CHANGES.length,
     unknown: [...new Set([...document.querySelectorAll('[data-open]')].map(x => x.dataset.open))].filter(id => !window.__katalog.beans().includes(id)), blue: document.querySelector('#side .current')?.id || null,

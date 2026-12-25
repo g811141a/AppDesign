@@ -1,0 +1,56 @@
+# Zentralkern-Architektur: Entscheidungen für Version 0.4.0 (Sitzung AppDesign 0063)
+
+**Stand 24.12.2026** · Diskussion mit dem Nutzer im Chat, eingearbeitet in Version 0.4.0, nach dem vollständigen Abgleich 0.5.0.
+
+## Entschieden (Nutzer 24.12.2026, im Chat)
+
+1. **Zwei Dokumente:** Das Konzept ist das Zielbild und beschreibt AppDesign nach der Umstellung, ohne Verweise auf alte Regeln und ohne ‚heute‘ und ‚geplant‘. Danach entsteht ein eigener Umsetzungsplan (Etappen, Beans mit Stand, 89 Regeln mit neuem Platz, Aufgaben des Nutzers).
+2. **Reiselogbuch ruht** nach 3.83.0, bis das Konzept umgesetzt ist.
+3. **Daten:** Jede App arbeitet zuerst auf dem Gerät. Der Abgleich ist ein austauschbarer Anschluss: Backup-Datei für die privaten Apps, Server für die Kommerzanwendung.
+4. **Vorhandene Beans behalten ihre Namen** (in 0.3.0).
+5. **Aussehen austauschbar:** Basis-CSS und kleine Dateien für Form und Farben (in 0.3.0).
+6. **Elf Punkte aufnehmen,** wie im Chat beschrieben:
+   1. Mehrere Apps unter derselben Adresse: gemeinsamer Speicher von 5,24 Mio. Zeichen (gemessen, Chromium und WebKit), Daten gegenseitig lesbar, `serviceworker.js` löscht beim Aktivieren alle fremden Zwischenspeicher. Vor der zweiten App lösen, eigener Backlog-Eintrag
+   2. Fehlerprotokoll auf dem Gerät, das der Nutzer schicken kann (heute fängt nichts unerwartete Fehler ab)
+   3. Rückweg nach einer fehlerhaften Version, auch für schon geänderte Daten
+   4. Neue App mit einem Befehl anlegen, Anleitung, Hilfe beim Heben einer Fassung
+   5. Daten: große Mengen und Fotos, ganz oder gar nicht speichern, Prüfungen über mehrere Felder
+   6. Navigation: nach dem Neuladen an derselben Stelle, Links auf einen Eintrag, Nachfrage bei ungesicherten Eingaben
+   7. Texte getrennt vom Code, Sprachen
+   8. Einstellungen: Rangfolge AppDesign, App, Benutzer, Gerät
+   9. Längere Vorgänge: Fortschritt, Abbrechen, Wiederholen
+   10. Kommerz und Agent, kurz: Rollen, Protokoll der Änderungen, gleichzeitiges Bearbeiten, große Tabellen, Diagramme; Agent zeigt vorher, was er tun will, alles rückgängig zu machen
+   11. Prüfen: Bildvergleich, Grenzwerte für Startzeit und Größe
+   - Bewusst weggelassen: Nachrichtensysteme, Container, reaktive Programmierung, Aspekte
+7. **Neue App:** Sie besteht aus einer Beschreibung und kleinen Fachregeln, alles Übrige bringt AppDesign mit. Reicht das nicht: zuerst eine Bean anders einstellen, dann eine eigene Ansicht in der App, eine neue Bean erst, wenn eine zweite App dasselbe braucht. Beim Agenten ist der programmierte Teil größer.
+8. **Kommerzanwendung:** Oberfläche mit AppDesign, Server mit Spring Boot und Datenbank. Die App arbeitet auch ohne Netz weiter und prüft Eingaben sofort, verbindlich prüft der Server, dort auch Anmeldung, Rechte und Protokoll der Änderungen. Zwei Benutzer am selben Datensatz: verschiedene Felder gelten beide, beim selben Feld fragt die App nach. Tabellen und Diagramme werden erst mit der Anwendung gebaut, im Konzept nur Platz dafür. Offen: Zweck und Einsatzort (unterwegs oder Schreibtisch).
+9. **Agent:** Drei Stufen: ansehen (nur freigegebene Ordner), vorschlagen (Liste, der Nutzer bestätigt alles, einen Teil oder nichts), selbst erledigen (nur einzeln freigegebene Regeln, jederzeit widerrufbar). Nie endgültig löschen, nur Papierkorb; nie überschreiben; jede Aktion im Protokoll und rückgängig zu machen; nichts außerhalb der freigegebenen Ordner; Inhalte verlassen den Mac nur mit Zustimmung. Oberfläche AppDesign, dazu ein Hilfsprogramm auf dem Mac (Technik offen, Java möglich). Vorschlagen, bestätigen, protokollieren und rückgängig machen als allgemeine Beans.
+10. **Sprachen:** Deutsch und Englisch von Anfang an. Der Benutzer entscheidet selbst, die Vorgabe ist die aktuelle Spracheinstellung des Geräts. Ist dort keine der angebotenen Sprachen eingestellt, gilt Deutsch.
+
+## Festlegungen aus Kapitel 22.2 einzeln besprochen (Nutzer, Sitzung AppDesign 0063, im Chat)
+
+- **Nucleus/E-8 Prüfen: ja** (‚Ja, geänderte und abhängige Beans prüfen genügt‘). Geprüft werden geänderte Beans und alle, die sie benutzen, dazu immer das Zusammenspiel; voller Lauf bei geänderter Grundlage, neuem Prüf-Browser, nicht zuzuordnender Änderung und spätestens nach fünf Versionen. Gilt ab AppDesign 6, der Wortlaut für Zusammenarbeit 0 Nr. 2 wird in Etappe 1 vorgelegt.
+
+- **Nucleus/E-24 Speicher: ja** (‚Ja, die Daten sollen in die Datenbank umziehen‘). Je App eine eigene Datenbank im Browser (IndexedDB); die Packliste nutzt sie zuerst, das Reiselogbuch zieht in Schritt 4.2 um, die alten Daten bleiben als Kopie.
+- **Nucleus/E-17 Stil: ja** (‚Ja‘ auf ‚Soll der Stil je Gerät gelten?‘). Die Wahl gilt je Gerät und je App und wandert nicht mit dem Abgleich; Vorschau, HTML und PDF bleiben im neutralen, hellen Aussehen; ein Stil ändert nur das Aussehen.
+- **Nucleus/E-27 Fehlerprotokoll: ja** (‚Ja, mit Fehlerprotokoll ohne meine Inhalte‘). Nur Zeitpunkt, Version, Bean, Art und Stelle im Code, nie Eingaben oder Meldungstexte; verlässt das Gerät nur durch Teilen; Hinweis nach drei gleichen Fehlern an einem Tag; 50 Einträge.
+- **Nucleus/E-26 Adresse: ja** (‚Ja, private Apps gemeinsam, Kommerzanwendung mit eigener Adresse‘). Der Desktop-Agent bekommt ebenfalls eine eigene, dem Nutzer im selben Zug genannt.
+- **Typprüfung beim Bauen: als Versuch** (‚Ja, zuerst als Versuch an der Bean decimal‘). Normales JavaScript, Typen im Steckbrief, Werkzeug nur beim Bauen; Umstieg auf TypeScript nicht vorgesehen. In Konzept 0.11.0 und Umsetzungsplan 0.4.2.
+- **Nucleus/E-30 Mehrere Chats: ein Chat je Bean** (‚Ja, ein Chat je Bean ins Konzept‘). In Konzept 0.12.0 (21.4) und Umsetzungsplan 0.4.4. 
+- **Nucleus/E-31 Sicherung des Projekts: auf Nachfrage** (‚dass ich nach jeder Etappe aktiv vom System gefragt werde, ob ich nun eine Sicherung erstellen möchte‘). In Konzept 0.14.0 (16.5) und Umsetzungsplan 0.4.5. Die Frage auch nach jeder neuen Hauptversion hat Claude ergänzt. 
+- **Nucleus/E-32 Ordner englisch: ja** (Nutzer 25.12.2026: ‚Ich möchte die ganze Ordnerstruktur auf Englisch haben‘, ‚Ja‘ zu Namen und Reihenfolge). In Konzept 0.15.0 (7.8, 14.1) und Umsetzungsplan 0.4.6 (1.6, 4.5). Nächste freie Nummer: Nucleus/E-33.
+- **Eingearbeitet** in Konzept 0.10.0 und Umsetzungsplan 0.4.1; dabei die doppelte Aussage zu zwei offenen Fenstern entfernt.
+
+## Beim Einarbeiten berichtigt
+
+- Grundsätze heißen G-1 bis G-15, `G-n` ist aber für Gestaltungsregeln vergeben (Zusammenarbeit 2.4): umbenennen.
+- Namen zuerst nach der Web-Plattform, dann nach Apple (Zusammenarbeit 1). Antippflächen 44, in Kapseln und Schaltern mindestens 28 (R-3.1).
+- Aus der Zusammenarbeit als Ablaufplan aufnehmen: Apple-Abgleich, Muster und Testfall-Liste vor dem Bau; Safari nachbilden, zuerst am Gerät messen.
+
+## Vorschlag für den Umsetzungsplan (besprochen, noch nicht entschieden)
+
+Vier Etappen: ordnen, entkoppeln, beweisen (Stile, Packliste), umstellen (Reiselogbuch einmal). Neues AppDesign als Version 6 in eigenem Ordner. Usertests nur in Etappe 2 bis 4, ein Ja je Etappe (Ausnahme von Zusammenarbeit 0 Nr. 21 und 22, Wortlaut vorlegen). Jede der 89 Regeln zieht zu der Bean um, die sie erfüllt, oder wird vom Nutzer gestrichen.
+
+**Aus Fassung 0.3.0 zu übernehmen** (Commit 724d1c4, `README - Zentralkern-Architektur.md`): Ausgangslage (3), Ring und seine Auflösung (8.7), Schritte und ‚Wohin die Teile von heute gehen‘ (19), Wortlaut für Zusammenarbeit und `CLAUDE.md` (20.3), Zahlen zum Paket je App (14.3), Liste der Beans mit Abhängigkeiten (Anhang).
+
+**Regeln, die sich mit dem Zielbild ändern** (Wortlaut im Umsetzungsplan vorlegen): Apple-Look für alles (Designrichtlinie 1 bis 4, R-3.2, Zusammenarbeit 0 Nr. 23) · Prüfen mit jeder App (0 Nr. 10) · Stufen des Prüflaufs (0 Nr. 2) · kein Build-Werkzeug, eine HTML-Datei (Designrichtlinie 1) · eine Person, kein Login (Designrichtlinie 1) · Einträge nie als Tabelle, Ausnahme Desktop (R-6.6) · Neuladen zeigt im iPhone-Aufbau die Liste (R-7.2, künftig dieselbe Stelle) · Texte nur deutsch (R-10.1) · ein Speicher in `localStorage` (Designrichtlinie 1) · Fassung aus dem gemeinsamen Ordner (R-10.3) · Regeln einer Bean in ihrem Steckbrief (R-1.13, R-1.14).

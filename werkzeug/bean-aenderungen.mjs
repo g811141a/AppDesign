@@ -1,4 +1,4 @@
-// AppDesign · werkzeug/bean-aenderungen.mjs – schreibt katalog/bean-changes.js, das Änderungslog aller AD-Beans im Bean-Katalog (seit 5.26.0, Zentralkern-Architektur 12.3).
+// AppDesign · werkzeug/bean-aenderungen.mjs – schreibt katalog/bean-changes.js, das Änderungslog aller AD-Beans im Bean-Katalog (seit 5.26.0, Zentralkern-Architektur 13.3).
 //   node werkzeug/bean-aenderungen.mjs           Datei schreiben (nach dem CHANGELOG und nach … fassung)
 //   node werkzeug/bean-aenderungen.mjs --check   Rückgabewert 1, wenn die Datei nicht mehr passt oder eine geänderte Bean im CHANGELOG der neuesten Version fehlt
 // Zwei Quellen, damit nichts fehlt: die Themen im CHANGELOG mit ihrer Zeile ‚- AD-Bean: …‘ und der Vergleich des Codes jeder Bean mit der vorigen festen Fassung.
@@ -37,7 +37,8 @@ for (const v of versions) {
   v.inner = [...now.keys()].filter(b => known.has(b) && before.has(b) && before.get(b) !== now.get(b) && !named.has(b)).sort();
   if (i === fixed.length - 1 && v.inner.length) errors.push(`CHANGELOG ${v.version}: geändert, aber in keiner Zeile ‚- AD-Bean: …‘ genannt: ${v.inner.join(', ')}`);
 }
-const list = versions.filter(v => v.topics.length || v.inner.length);
+// die neueste Version steht immer da, auch ohne geänderte Bean (seit 5.27.0) – sonst sähe das Änderungslog veraltet aus
+const list = versions.filter((v, i) => !i || v.topics.length || v.inner.length);
 const text = `// Änderungslog der AD-Beans – erzeugt von werkzeug/bean-aenderungen.mjs, nicht von Hand ändern\nconst BEAN_CHANGES = [\n${list.map(v => '  ' + JSON.stringify(v)).join(',\n')}\n];\n`;
 if (process.argv.includes('--check')) {
   if (!existsSync(out) || readFileSync(out, 'utf8') !== text) errors.push('katalog/bean-changes.js passt nicht mehr zu CHANGELOG und Fassungen – node werkzeug/bean-aenderungen.mjs');

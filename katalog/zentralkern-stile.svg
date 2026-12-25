@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" role="img" aria-label="Drei Stile: rund mit Apple-Farben, sanft gerundet mit Schiefer-Farben, eckig mit warmen Farben; Schaltflächen und Felder sind überall gleich groß">
+  <defs><filter id="s" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity=".22"/></filter></defs>
+  <g transform="translate(0 0)" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">
+    <rect x="0" y="0" width="200" height="300" rx="14" fill="#f2f2f7"/>
+    <text x="16" y="30" font-size="15" font-weight="700" fill="#1c1c1e">Rund · Apple</text><text x="16" y="47" font-size="10.5" fill="#6e6e73">Form round, Farben apple</text>
+    <rect x="16" y="62" width="168" height="60" rx="16" fill="#ffffff" stroke="#e5e5ea" filter="url(#s)"/><text x="30" y="88" font-size="13" font-weight="600" fill="#1c1c1e">Hotel Seeblick</text><text x="30" y="106" font-size="11" fill="#6e6e73">2 Nächte in Lindau</text>
+    <rect x="16" y="138" width="168" height="40" rx="10" fill="#ffffff" stroke="#e5e5ea"/><text x="30" y="163" font-size="12.5" fill="#1c1c1e">74,00 €</text>
+    <rect x="16" y="194" width="78" height="40" rx="20" fill="#ffffff" stroke="#e5e5ea" filter="url(#s)"/><text x="55" y="219" font-size="12.5" text-anchor="middle" fill="#1c1c1e">Zurück</text>
+    <rect x="106" y="194" width="78" height="40" rx="20" fill="#007aff" filter="url(#s)"/><text x="145" y="219" font-size="12.5" font-weight="600" text-anchor="middle" fill="#ffffff">Fertig</text>
+    <path d="M16 256h78M16 252v8M94 252v8M106 256h78M106 252v8M184 252v8" stroke="#6e6e73" fill="none"/><text x="100" y="280" font-size="10.5" text-anchor="middle" fill="#6e6e73">gleich breit und gleich hoch</text>
+  </g>
+  <g transform="translate(220 0)" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">
+    <rect x="0" y="0" width="200" height="300" rx="14" fill="#eef1f4"/>
+    <text x="16" y="30" font-size="15" font-weight="700" fill="#14202b">Sanft · Schiefer</text><text x="16" y="47" font-size="10.5" fill="#55636f">Form soft, Farben slate</text>
+    <rect x="16" y="62" width="168" height="60" rx="10" fill="#ffffff" stroke="#b4c0c9" /><text x="30" y="88" font-size="13" font-weight="600" fill="#14202b">Hotel Seeblick</text><text x="30" y="106" font-size="11" fill="#55636f">2 Nächte in Lindau</text>
+    <rect x="16" y="138" width="168" height="40" rx="6" fill="#ffffff" stroke="#b4c0c9"/><text x="30" y="163" font-size="12.5" fill="#14202b">74,00 €</text>
+    <rect x="16" y="194" width="78" height="40" rx="8" fill="#ffffff" stroke="#b4c0c9" /><text x="55" y="219" font-size="12.5" text-anchor="middle" fill="#14202b">Zurück</text>
+    <rect x="106" y="194" width="78" height="40" rx="8" fill="#0b6b78" /><text x="145" y="219" font-size="12.5" font-weight="600" text-anchor="middle" fill="#ffffff">Fertig</text>
+    <path d="M16 256h78M16 252v8M94 252v8M106 256h78M106 252v8M184 252v8" stroke="#55636f" fill="none"/><text x="100" y="280" font-size="10.5" text-anchor="middle" fill="#55636f">gleich breit und gleich hoch</text>
+  </g>
+  <g transform="translate(440 0)" font-family="'New York', Charter, Georgia, serif">
+    <rect x="0" y="0" width="200" height="300" rx="14" fill="#f3ede1"/>
+    <text x="16" y="30" font-size="15" font-weight="700" fill="#2b2118">Eckig · Papier</text><text x="16" y="47" font-size="10.5" fill="#6b5b4b">Beispiel für einen dritten Stil</text>
+    <rect x="16" y="62" width="168" height="60" rx="3" fill="#fffdf8" stroke="#cdbda5" /><text x="30" y="88" font-size="13" font-weight="600" fill="#2b2118">Hotel Seeblick</text><text x="30" y="106" font-size="11" fill="#6b5b4b">2 Nächte in Lindau</text>
+    <rect x="16" y="138" width="168" height="40" rx="2" fill="#fffdf8" stroke="#cdbda5"/><text x="30" y="163" font-size="12.5" fill="#2b2118">74,00 €</text>
+    <rect x="16" y="194" width="78" height="40" rx="2" fill="#fffdf8" stroke="#cdbda5" /><text x="55" y="219" font-size="12.5" text-anchor="middle" fill="#2b2118">Zurück</text>
+    <rect x="106" y="194" width="78" height="40" rx="2" fill="#9a3b1e" /><text x="145" y="219" font-size="12.5" font-weight="600" text-anchor="middle" fill="#ffffff">Fertig</text>
+    <path d="M16 256h78M16 252v8M94 252v8M106 256h78M106 252v8M184 252v8" stroke="#6b5b4b" fill="none"/><text x="100" y="280" font-size="10.5" text-anchor="middle" fill="#6b5b4b">gleich breit und gleich hoch</text>
+  </g>
+</svg>

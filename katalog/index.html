@@ -121,6 +121,7 @@ function catalogBean(b) { BEANS.push(b); }
 <script src="guidedform.js"></script>
 <script src="dateformatter.js"></script>
 <script src="bean-changes.js"></script>
+<script src="catalog-documents.js"></script>
 <!-- Beans im Entwurf (Designrichtlinie 14, APD-149/J-1): je Datei entwurf/<name>.js eine Zeile <script src="entwurf/<name>.js"></script> hier, nach den
      gebauten Beans; eigener Code auf v5/, in der Seitenleiste unter ‚Entwurf‘, in keiner Fassung (checkKatalog, tests/doku.mjs). Seit 5.0.0 (APD-149)
      sind commands und presentation gebaut (v5/ui.js, presentation.js, commands.js) – zurzeit gibt es keinen Entwurf. -->
@@ -191,7 +192,7 @@ function changesHtml() {
   const chip = id => `<button type="button" class="bk-chip" data-open="${id}">${AD.esc(getBean(id)?.name || id)}</button>`;
   const row = (title, beans) => `<div class="irow bk-zeile"><span class="t"><b>${AD.esc(title)}</b><span class="bk-chips">${beans.map(chip).join('')}</span></span></div>`;
   return `<div class="bk-kopf"><div class="bk-icon">${AD.ic('list-ordered')}</div><h1>Änderungen</h1><p>Was sich an den AD-Beans geändert hat, die neueste Version zuerst. Eine Bean antippen öffnet ihre Seite.</p></div>
-    ${BEAN_CHANGES.map(c => `${abschnitt(`AppDesign ${c.version} · ${c.date}`)}<div class="ilist bk-version">${c.topics.map(t => row(t.title, t.beans)).join('')}${c.inner.length ? row('Code angepasst, Beschreibung unverändert', c.inner) : ''}</div>`).join('')}`;
+    ${BEAN_CHANGES.map(c => `${abschnitt(`AppDesign ${c.version} · ${c.date}`)}<div class="ilist bk-version">${c.topics.map(t => row(t.title, t.beans)).join('')}${c.inner.length ? row('Code angepasst, Beschreibung unverändert', c.inner) : ''}${c.topics.length || c.inner.length ? '' : row('Keine Bean geändert', [])}</div>`).join('')}`;
 }
 
 // Kopfzeile des Inhalts – AD-Bean navigationbar (seit 5.18.0, APD-149 Stufe 3)
@@ -235,7 +236,7 @@ let sideToolbarOff = null;
 // Lage der Liste (AD-Bean scrollanchor, 15.4, R-8.1): nach jedem Aufbau restore() – sie steht, wo sie stand, die gewählte Bean ganz im Bild (die Kacheln tragen data-id)
 const listAnchor = AD.createScrollanchor('#side .side-list');
 
-// Oben ‚Grundlagen‘ (seit 5.26.0): die Zentralkern-Architektur als PDF (gebaut mit werkzeug/architektur.mjs), darunter die Änderungen aller Beans
+// Oben ‚Grundlagen‘ (seit 5.26.0): Zentralkern-Architektur und (seit 5.27.0) Umsetzungsplan als PDF, immer mit der Version aus catalog-documents.js (werkzeug/architektur.mjs), darunter die Änderungen aller Beans
 function renderList() {
   const page = AD.isPhone();
   const gruppen = [...BEREICHE.map(g => [g, [...BEANS.filter(b => b.area === g && !b.draft), ...GEPLANT.filter(b => b.area === g).map(b => ({ ...b, geplant: true }))]]),
@@ -246,8 +247,8 @@ function renderList() {
       <span class="bk-werkzeug"></span>
       ${page ? '' : `<button type="button" class="round" id="sideHide" aria-label="Seitenleiste ausblenden">${AD.ic('panel-left')}</button>`}
     </div>
-    <div class="side-list"><h3 class="side-sec">Grundlagen</h3><a class="side-row" id="bkArchitecture" href="zentralkern-architektur.pdf" target="_blank" rel="noopener"><span class="bk-sym">${AD.ic('book-open')}</span>
-         <span class="t"><b>Zentralkern-Architektur</b><small>Nucleus-Modell · PDF</small></span>${AD.ic('chevron-right')}</a><button type="button" class="side-row ${currentId === CHANGES && !page ? 'current' : ''}" id="bkChanges" data-id="${CHANGES}"><span class="bk-sym">${AD.ic('list-ordered')}</span>
+    <div class="side-list"><h3 class="side-sec">Grundlagen</h3>${DOCUMENTS.map(d => `<a class="side-row" id="bkDoc-${d.id}" href="${d.href}?v=${d.version}" target="_blank" rel="noopener"><span class="bk-sym">${AD.ic('book-open')}</span>
+         <span class="t"><b>${AD.esc(d.title)}</b><small>Version ${d.version}${d.state ? ' · Entwurf' : ''} · PDF</small></span>${AD.ic('chevron-right')}</a>`).join('')}<button type="button" class="side-row ${currentId === CHANGES && !page ? 'current' : ''}" id="bkChanges" data-id="${CHANGES}"><span class="bk-sym">${AD.ic('list-ordered')}</span>
          <span class="t"><b>Änderungen</b><small>alle Beans · neueste ${BEAN_CHANGES[0].version}</small></span>${AD.ic('chevron-right')}</button>${gruppen.map(([g, l]) => `<h3 class="side-sec">${g}</h3>${l.map(b => b.geplant
       ? `<div class="side-row geplant" aria-disabled="true"><span class="bk-sym">${AD.ic('ellipsis')}</span><span class="t"><b>${AD.esc(b.name)}</b><small><code>${b.id}</code> · geplant</small></span></div>`
       : `<button type="button" class="side-row ${b.id === currentId && !page ? 'current' : ''}" data-bean="${b.id}" data-id="${b.id}"><span class="bk-sym">${AD.ic(b.icon)}</span>

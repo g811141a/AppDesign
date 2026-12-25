@@ -3,6 +3,23 @@
 Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
 allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
+## 5.27.0 – 25.12.2026
+
+AppDesign 5.27.0 · Designrichtlinie allgemein 5.27.0 · Zusammenarbeit allgemein 3.32.0 · keine App gehoben
+
+Konzept und Umsetzungsplan für AppDesign 6 im Bean-Katalog (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat). An den Bausteinen ändert sich nichts, keine App muss gehoben werden. Veröffentlichung freigegeben (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja, 5.27.0 nach 3.83.0 veröffentlichen, wenn alles grün ist‘).
+
+**APD-149 – Zielbild und Weg zu AppDesign 6**
+
+- **Bean-Katalog:** Unter ‚Grundlagen‘ stehen Zentralkern-Architektur (0.15.2, Entwurf) und Umsetzungsplan (0.4.9, Entwurf) als PDF, mit Seitenzahlen im Inhaltsverzeichnis, antippbaren Verweisen und einem Rücksprung oben rechts auf jeder Seite. Die Links nennen die Version und kommen aus `katalog/catalog-documents.js`.
+- **`werkzeug/architektur.mjs`** baut beide PDF. Passt eines nicht mehr zu seinem Text, wird `doku-regeln` rot – so zeigt der Katalog immer die letzte Version.
+- **Änderungslog:** Die neueste Version steht immer oben, auch wenn sie keine Bean ändert (‚Keine Bean geändert‘).
+- **Datenschutz:** Das echte Reisetagebuch in `VERLAUF.md` ist durch ein erfundenes Beispiel ersetzt (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat: ‚Ja‘).
+- **`werkzeug/bestand.mjs`** und `arbeit/umbau/`: Bestandsliste, ausgehend von jeder Datei der drei Repos, jedem Absatz der Anleitungen und jedem Namen im Code, je mit neuem Platz, Kapitel im Konzept und Schritt im Umsetzungsplan. 33 eingebaute Fehler werden rot. Aus dem Zweig `vorarbeit-prio1` sind 52 Dokumente nach `arbeit/` übernommen.
+- **Zusammenarbeit 3.32.0:** 0 Nr. 32 bis 34; `CLAUDE.md` 2.21.0 nennt beide Dokumente unter ‚Zuerst lesen‘.
+- **Prüfungen:** APD-149/S-106 (`katalog`: Links nennen die letzte Version, PDF sind da), APD-149/S-107 (`doku`: PDF und Bestandsliste aktuell, Gegenprobe `DOCUMENTS_GEGENPROBE=1`).
+- AD-Bean: keine, weil nur Katalog, Werkzeuge und Texte geändert sind
+
 ## 5.26.0 – 24.12.2026
 
 AppDesign 5.26.0 · Designrichtlinie allgemein 5.26.0 · Zusammenarbeit allgemein 3.31.0 · Reiselogbuch 3.83.0 (Fassung 5.26.0)

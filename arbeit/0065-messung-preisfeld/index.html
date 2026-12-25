@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preisfeld messen</title>
+<meta name="claude:search" content="Kleine Messseite für ein Zahlenfeld am iPhone. Man setzt eine kopierte Zahl nacheinander in drei Felder ein, die Seite zeichnet dabei jedes Eingabe-Ereignis auf, und am Ende kopiert man die Messung. Schlichte helle Seite mit vier nummerierten Schritten.">
+<link rel="stylesheet" href="design.css">
+<style>
+body{margin:0;padding:20px 16px 60px;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,system-ui,sans-serif;max-width:600px;margin-inline:auto;overflow-x:clip}
+h1{font-size:28px;line-height:1.1;margin:0 0 6px}p{margin:0 0 12px}
+section{background:var(--card);border-radius:14px;padding:16px;margin:0 0 14px}
+h2{font-size:19px;margin:0 0 6px}#next{font-weight:600}
+#roh{font:inherit;width:9em;min-height:44px;padding:0 10px;border:1px solid #8e8e93;border-radius:10px;background:transparent;color:inherit;text-align:right}
+.ok{color:#1f7a37;font-weight:600;min-height:1.45em}
+#kopieren{font:inherit;font-weight:600;min-height:48px;width:100%;border:0;border-radius:12px;background:#0a60c9;color:#fff}
+#kopieren:disabled{background:#8e8e93}
+#text{width:100%;height:180px;font:13px/1.4 ui-monospace,monospace;margin-top:12px;box-sizing:border-box}
+#dlg{all:unset;display:block}
+#app,#side,#fab{display:none!important}
+</style></head><body>
+<aside id="side" hidden></aside><main id="app"></main><div class="fab" id="fab" hidden><button type="button" id="toTop" aria-label="Nach oben"></button><button type="button" id="toEnd" aria-label="Ans Ende"></button></div><dialog id="msg"></dialog>
+<dialog id="dlg" open>
+<h1>Preisfeld messen</h1>
+<p>Kopiere zuerst in einer anderen App 12.50, so wie beim letzten Test.</p>
+<p id="next">Nächster Schritt: 1</p>
+<section><h2>1. Preisfeld aus AppDesign 5.19.0</h2><p>In das Feld tippen, ‚Einsetzen‘ wählen, dann neben das Feld tippen.</p><div id="bean"></div><p class="ok" id="ok1"></p></section>
+<section><h2>2. Preisfeld aus 5.19.1, noch nicht veröffentlicht</h2><p>In das Feld tippen, ‚Einsetzen‘ wählen, dann neben das Feld tippen.</p><div id="bean2"></div><p class="ok" id="ok4"></p></section>
+<section><h2>3. Einfaches Feld</h2><p>In das Feld tippen, ‚Einsetzen‘ wählen, dann neben das Feld tippen.</p><input id="roh" type="text" inputmode="decimal" autocomplete="off" aria-label="Einfaches Feld" data-noclear><p class="ok" id="ok2"></p></section>
+<section><h2>4. Messung an Claude</h2><p>Messung kopieren und im Chat einsetzen.</p><button id="kopieren" disabled>Messung kopieren</button><p class="ok" id="ok3" aria-live="polite"></p><textarea id="text" hidden readonly aria-label="Messung" data-noclear></textarea></section>
+</dialog>
+<script>
+{
+try{navigator.serviceWorker}catch{Object.defineProperty(navigator,'serviceWorker',{value:Object.assign(new EventTarget(),{controller:null,ready:new Promise(()=>{}),register:()=>new Promise(()=>{}),getRegistration:async()=>undefined,getRegistrations:async()=>[]})})}
+const $=i=>document.getElementById(i),L=[],t0=performance.now(),fertig={},codes=s=>s==null?'null':JSON.stringify(s)+'['+[...s].map(c=>c.codePointAt(0).toString(16)).join(' ')+']';
+const log=(...a)=>L.push(Math.round(performance.now()-t0)+' '+a.join(' '));
+window.MESS={L};
+addEventListener('error',e=>log('FEHLER',e.message,(e.filename||'').split('/').pop()+':'+e.lineno));
+log('Gerät',navigator.userAgent);log('Sprache',navigator.languages?.join(','),'Zahl',(1250.5).toLocaleString(),'Rahmen',self!==top);
+const stand=f=>codes(f.value)+' cursor '+f.selectionStart+'-'+f.selectionEnd;
+const feld=e=>['messPreis','messNeu','roh'].includes(e.target?.id);
+for(const t of ['focusin','focusout','keydown','paste','beforeinput','input','change','compositionstart','compositionend'])addEventListener(t,e=>{
+ if(!feld(e))return;const f=e.target;let x='';
+ if(t==='paste')x='typen '+[...(e.clipboardData?.types||[])].join(',')+' text '+codes(e.clipboardData?.getData('text/plain'));
+ if(t==='beforeinput'||t==='input')x=e.inputType+' data '+codes(e.data)+' dt '+codes(e.dataTransfer?.getData('text/plain'))+' '+e.constructor.name+(e.isTrusted?'':' vom Skript');
+ if(t==='keydown')x=e.key.length===1?'Zeichen '+codes(e.key):e.key;
+ log(f.id,t,x,'| vorher',stand(f));
+ queueMicrotask(()=>log(f.id,t,'| danach',stand(f)));
+ if(t==='input')for(const ms of [0,50,300])setTimeout(()=>log(f.id,'+'+ms+' ms',stand(f)),ms);
+ if(t==='input'&&f.value)fertig[f.id]=1;
+ if(t==='focusout'&&fertig[f.id])setTimeout(()=>{log(f.id,'verlassen',stand(f));fertig[f.id]=2;zeigen()},150);
+},true);
+const zeigen=()=>{const a=fertig.messPreis===2,n=fertig.messNeu===2,b=fertig.roh===2;$('ok4').textContent=n?'aufgenommen':'';$('ok1').textContent=a?'aufgenommen':'';$('ok2').textContent=b?'aufgenommen':'';$('kopieren').disabled=!(a&&n&&b);$('next').textContent='Nächster Schritt: '+(!a?1:!n?2:!b?3:4)};
+$('kopieren').addEventListener('click',async()=>{const s=L.join('\n');$('text').value=s;$('text').hidden=false;
+ try{await navigator.clipboard.writeText(s);$('ok3').textContent='Kopiert. Jetzt im Chat einsetzen.'}catch{$('text').focus();$('text').select();$('ok3').textContent='Bitte den Text unten auswählen und kopieren.'}});
+}
+</script>
+<script src="ui.js"></script>
+<script src="decimal-5.19.1.js"></script>
+<script>
+{
+MESS.L.push('AppDesign '+(typeof AD==='undefined'?'fehlt':AD.VERSION||getComputedStyle(document.documentElement).getPropertyValue('--ad-version')));
+const d=AD.createDecimal(document.getElementById('bean'),{unit:'€',minimumWidth:'100.000,00',id:'messPreis',label:'Preis'});
+const n=createDecimal5191(document.getElementById('bean2'),{unit:'€',minimumWidth:'100.000,00',id:'messNeu',label:'Preis neu'});
+n.on('change',({value})=>MESS.L.push('  5.19.1 change '+value));
+d.on('change',({value})=>MESS.L.push('  bean change '+value));
+}
+</script>
+</body></html>

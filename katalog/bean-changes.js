@@ -1,5 +1,6 @@
 // Änderungslog der AD-Beans – erzeugt von werkzeug/bean-aenderungen.mjs, nicht von Hand ändern
 const BEAN_CHANGES = [
+  {"version":"5.27.0","date":"25.12.2026","topics":[],"inner":[]},
   {"version":"5.26.0","date":"24.12.2026","topics":[{"title":"Automatisch speichern und verwerfen als Bean","beans":["autosave"]},{"title":"Pflichtfelder und Auswahl als Bean","beans":["validation","segmentedcontrol"]},{"title":"Liste der Seitenleiste als Bean, gemeinsame Hilfen","beans":["sidebarlist","emojibar","textview"]}],"inner":[]},
   {"version":"5.25.0","date":"24.12.2026","topics":[{"title":"Hinweis, wenn eine neue Version bereitliegt","beans":["application","notice","serviceworker"]},{"title":"Zwei offene Fenster überschreiben sich nicht","beans":["storage","backup"]},{"title":"Abgleich: nach der Frist nach ‚Zuletzt gelöscht‘","beans":["recentlydeleted"]},{"title":"‚Daten nicht lesbar‘","beans":["storage"]},{"title":"Aus der Fehlersuche","beans":["textview","decimal","searchfield"]}],"inner":["pathmonitor"]},
   {"version":"5.24.0","date":"23.12.2026","topics":[{"title":"Ein Aufbau für alle Geräte und Formate","beans":["scrollview","searchfield"]},{"title":"Zeile Reisemittel: Verlauf und Pfeil am Rand auch beim Suchen","beans":["segmentedcontrol"]}],"inner":[]},
