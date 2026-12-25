@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 0.4.10** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.4.11** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Wozu dieser Plan
 
@@ -158,9 +158,9 @@ flowchart TB
 |---|---|---|
 | 2.1 Probe `decimal` | die erste Bean ganz nach dem Zielbild, mit Griff und Texten; Versuch als Web Component; Versuch mit Typprüfung beim Bauen | Ablauf aus Kapitel 3 hat sich bewährt, Entscheidungen zu Web Components und Typprüfung liegen vor, mit gemessenem Aufwand und Nutzen |
 | 2.2 Ring auflösen | neun Beans, vier Ursachen (Kapitel 5) | kein Ring mehr, Gesten verhalten sich wie vorher |
-| 2.3 Anschlüsse | Gerätezugriffe nach `ports/`, Speicher in der Datenbank des Browsers, Abgleich mit den 24 Fällen | keine Bean spricht direkt mit dem Gerät |
+| 2.3 Anschlüsse | Gerätezugriffe nach `ports/`, Speicher in der Datenbank des Browsers, Abgleich mit den 24 Fällen, dazu Zeitzonen und falsch gehende Uhren (Zentralkern-Architektur 11.7) | keine Bean spricht direkt mit dem Gerät |
 | 2.4 Ablauf | Container, Beschreibung, Einstellungen, Navigation, Vorgänge, Fehlerprotokoll | die Vorlage läuft ohne eigene Verdrahtung |
-| 2.5 Übrige Beans | Teile ohne Bean (Kapitel 6) und die restlichen Beans umbauen, dabei alle Meldungen nach den vier Regeln (APD-204) | jede Bean lädt allein mit dem, was ihr Steckbrief nennt |
+| 2.5 Übrige Beans | Teile ohne Bean (Kapitel 6) und die restlichen Beans umbauen, dabei alle Meldungen nach den vier Regeln (APD-204) und die gemeinsamen Regeln aus Zentralkern-Architektur 8.12 bis 8.16 | jede Bean lädt allein mit dem, was ihr Steckbrief nennt |
 | 2.6 **Usertest im Bean-Katalog** | Wischen, langes Drücken, Ziehen, Tastatur, Drehen auf iPhone und iPad, falls vorhanden auch mit angeschlossener Tastatur | du meldest ok |
 
 Ab Schritt 2.5 können mehrere Chats gleichzeitig arbeiten, je einer an einer Bean (Zentralkern-Architektur 21.4). Ob und wie viele, frage ich dich vorher.
@@ -171,11 +171,12 @@ Ab Schritt 2.5 können mehrere Chats gleichzeitig arbeiten, je einer an einer Be
 |---|---|---|
 | 3.1 Stile | zwei Formen, zwei Farbkombinationen | die Vorgabe sieht aus wie vorher, jeder Stil besteht seine Prüfung |
 | 3.2 Sprachen | alle Texte der Beans auf Deutsch und Englisch, gemeinsame Aktionen mit festem Wort | kein Text im Code, nichts abgeschnitten, Gleiches heißt überall gleich |
-| 3.3 Werkzeuge | App anlegen, Paket bauen, Fassung heben, Prüfauswahl | eine leere App entsteht mit einem Befehl und ist grün |
+| 3.3 Werkzeuge | App anlegen, Paket und Testversion bauen, Fassung heben, Prüfauswahl | eine leere App entsteht mit einem Befehl und ist grün |
 | 3.4 Mehrere Apps nebeneinander | eigene Namen, eigene Datenbank, eigene Offline-Dateien (APD-202) | zwei Apps stören einander in der Prüfung nicht |
 | 3.5 Packliste | erste App nach dem Zielbild | alle Punkte aus Zentralkern-Architektur 8.1 erfüllt |
 | 3.6 Rückweg proben | eine fehlerhafte Version zurücknehmen | Daten sind danach vollständig |
-| 3.7 **Usertest der Packliste** | auf iPhone und iPad, mit Stil und Sprache | du meldest ok |
+| 3.7 Testversion proben | Packliste zusätzlich als ‚Packliste Test‘ mit eigener Kennung (Zentralkern-Architektur 16.6) | beide laufen nebeneinander, die Testversion ändert an der echten App nichts, und ihr Backup wird dort abgelehnt |
+| 3.8 **Usertest der Packliste** | auf iPhone und iPad, mit Stil und Sprache, zuerst in der Testversion | du meldest ok |
 
 ### Etappe 4: Umstellen
 
@@ -184,7 +185,7 @@ Ab Schritt 2.5 können mehrere Chats gleichzeitig arbeiten, je einer an einer Be
 | 4.1 Beschreibung | Reiselogbuch als `app.js`, `rules.js` und Textdateien | die 72 Prüfdateien sind umgezogen |
 | 4.2 Daten übernehmen | aus dem heutigen Speicher in die Datenbank, der alte Bestand bleibt als Kopie. Die App behält Adresse und Symbol auf dem Home-Bildschirm. ReiseLogBuch-Import liest die Felder aus der Beschreibung statt aus `index.html` | Probe mit alten Backups, vorwärts und rückwärts, und mit einer schon installierten App; Selbsttest des Imports grün |
 | 4.3 Voller Prüflauf | beide Browser, alle Ansichten, Textgrößen und Bedienungshilfen | alles grün, Bestandsliste ohne offenen Eintrag |
-| 4.4 **Usertest des Reiselogbuchs** | ein Durchgang auf iPhone und iPad | du meldest ok |
+| 4.4 **Usertest des Reiselogbuchs** | ein Durchgang auf iPhone und iPad in ‚Reiselogbuch Test‘, mit einer Kopie deiner Reisen aus einem Backup | du meldest ok, erst danach wird die echte App umgestellt |
 | 4.5 Abschluss | Aufräumen und Archiv, siehe unten | Designrichtlinie, Zusammenarbeit und CLAUDE.md passen zum neuen Stand |
 
 **Beim Abschluss (4.5):**
@@ -235,6 +236,9 @@ Die meisten Regeln beschreiben Verhalten und ziehen unverändert zu ihrer Bean. 
 | 1 | Zusammenarbeit 0 Nr. 2 und 10 | AppDesign wird getrennt von den Apps geprüft, Prüfauswahl statt Stufen |
 | 2 | Designrichtlinie 15.18, R-9.2 | Das kleine Fenster nach dem Abgleichen nennt den Grund, z. B. dass ein Eintrag gelöscht bleibt (APD-204, Zentralkern-Architektur 8.11) |
 | 3 | R-3.2, R-3.9, Designrichtlinie 2 bis 4, Zusammenarbeit 0 Nr. 23 | Apple ist der Vorgabe-Stil, die Bedienung bleibt nach Apple |
+| 2 | R-9.2, R-9.3 | Hinweis vor dem Abgleichen, wenn eine Uhr falsch geht (Zentralkern-Architektur 11.7) |
+| 3 | R-3.3 | Bedeutung statt Farbton, denn Blau, Grün und Rot sind dann nur noch die Vorgabe (8.13) |
+| 3 | Zusammenarbeit 0 Nr. 11 | größere Änderungen testest du zuerst in der Testversion (16.6) |
 | 3 | R-5.1, R-10.1, R-10.6, R-10.7 | Deutsch und Englisch, Zahlen und Datum nach der Sprache |
 | 3 | R-10.3, R-10.4, Designrichtlinie 1 | Paket je App, Dateien einer App, Anmeldung nur bei Apps mit Server |
 | 4 | R-7.2 | lädt die App sich selbst neu, bleibt sie an derselben Stelle |
@@ -289,6 +293,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.4.11 | 25.12.2026 | Neuer Schritt 3.7 Testversion, Usertest der Packliste jetzt 3.8; 4.4 testet mit einer Kopie der Reisen; 2.3 und 2.5 nach den sieben Ergänzungen des Konzepts (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.10 | 25.12.2026 | Meldungen nach vier Regeln in Schritt 2.5, neue Backlog-Themen APD-203 und APD-204 zugeordnet, RLB-6 erledigt (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.9 | 25.12.2026 | Schritt 0.3 erledigt: Reiselogbuch 3.83.0 veröffentlicht, Usertest P-158 alles ok (Nutzer 25.12.2026, Sitzung AppDesign 0074, im Fenster) |
 | 0.4.8 | 25.12.2026 | Schritt 1.6 steht wieder in der Tabelle von Etappe 1, breitere erste Spalte |

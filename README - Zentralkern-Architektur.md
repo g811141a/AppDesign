@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.16.0** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.17.0** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Über dieses Dokument
 
@@ -41,7 +41,7 @@ Die Zentralkern-Architektur beschreibt, wie AppDesign als Framework aufgebaut is
 | ein Vorbild bei Apple oder eine Quelle nachsehen | 13.4 |
 | wissen, wo etwas steht | 21.3 |
 | etwas benennen: Bean, Eigenschaft, CSS-Klasse, Datei | 7.8 |
-| veröffentlichen oder einen Fehler zurücknehmen | 14, 15, 16 |
+| am Gerät testen, veröffentlichen oder einen Fehler zurücknehmen | 14, 15, 16 |
 
 ## 1. Auf einen Blick
 
@@ -257,7 +257,7 @@ app.launch();
 | `appearance` | angebotene Formen und Farben, die erste ist die Vorgabe (8.4) | nein |
 | `list` | was in einer Zeile der Liste steht, Sortierung, Abschnitte | nein |
 | `detail` | Abschnitte des Inhalts | nein |
-| `commands` | Befehle, die AppDesign nicht mitbringt. Tun sie etwas Übliches wie Löschen, nennen sie nur dessen Rolle (9.7) | nein |
+| `commands` | Befehle, die AppDesign nicht mitbringt. Tun sie etwas Übliches wie Löschen, nennen sie nur dessen Rolle (9.7). `available` nennt den Grund, wenn einer gerade nicht geht (8.15) | nein |
 | `output` | Inhalt von Vorschau und PDF | nein |
 | `beans` | abweichende Einstellungen einzelner Beans | nein |
 
@@ -703,7 +703,7 @@ Eine App setzt sich aus fertigen Mustern zusammen, statt Seiten zu entwerfen. De
 | **Erfassen** | Fenster mit Feldern | `field`, `textview`, `decimal`, `datepicker`, `validation`, `autosave` |
 | **Geführt erfassen** | dieselben Felder Schritt für Schritt | `guidedform` |
 | **Zuletzt gelöscht** | wiederherstellen oder endgültig löschen | `recentlydeleted` |
-| **Ausgabe** | Vorschau, HTML, PDF | `quicklook` |
+| **Ausgabe** | Vorschau, HTML, PDF (8.16) | `quicklook` |
 | **Einstellungen** | Stil, Darstellung, Backup | `appearance`, `backup`, `segmentedcontrol` |
 
 Braucht eine App etwas anderes, liefert sie eine eigene Ansicht (5.5). Brauchen es zwei Apps, wird daraus ein Muster (Grundsatz 9).
@@ -823,6 +823,7 @@ Ein neuer Stil darf den Testaufwand nicht vervielfachen. Weil er nur Werte enth�
 |---|---|---|
 | Nur erlaubte Werte, keine Größen | ohne Browser | unter 1 Sekunde |
 | Kontrast: Text mindestens 4,5 : 1, große Schrift, Schaltflächen und Icons 3 : 1, mit ‚Kontrast erhöhen‘ alles 4,5 : 1 | ohne Browser, hell und dunkel | unter 1 Sekunde |
+| Hauptaktion, Zerstörendes und Eingeschaltet deutlich verschieden (8.13) | ohne Browser, hell und dunkel | unter 1 Sekunde |
 | Größen gleich wie in der Vorgabe, kein Text abgeschnitten | Bean-Katalog, alle Beans, mit größter Schrift | Minuten |
 | Gefällt es? | Nutzer im Bean-Katalog | – |
 
@@ -936,6 +937,98 @@ Eine Meldung muss für sich allein verständlich sein. Vier Regeln gelten in jed
 - **Die App liefert nur, was passiert ist** (Art, Zahl, Grund, mögliche Aktion). Form, Platz und Verhalten bringt die Bean mit, das Wort auf der Schaltfläche die gemeinsamen Aktionen (9.7).
 - **Eine Meldung ohne Grund** ist ein Fehler in der Beschreibung und fällt in der Prüfung auf.
 - **VoiceOver** liest jede Meldung vor, auch den kleinen Hinweis.
+
+### 8.12 Was über was liegen darf
+
+Menüs, Fenster und Meldungen öffnet immer die Bean `presentation`. Sie kennt alles, was gerade offen ist, und setzt diese Ordnung durch. Eine App kann sie nicht umgehen.
+
+| Ebene, von oben | Wie viele | Was darunter geschieht |
+|---|---|---|
+| **Meldung** | eine; die nächste wartet, bis sie geschlossen ist | alles andere ist gesperrt |
+| **Menü oder Abfrage** | eines, dazu höchstens ein Untermenü; ein neues ersetzt das offene | alles andere ist gesperrt; beim Menü bleiben die Schaltflächen der Kopfzeile bedienbar |
+| **Fenster** | eines; ein weiteres ersetzt es | die Seite ist gesperrt und bewegt sich nicht |
+| **Seite** | eine | – |
+
+- **Menü zuerst zu:** Öffnet ein Menüpunkt ein Fenster oder eine Meldung, schließt sich vorher das Menü.
+- **Esc und Zurück** wirken immer auf das Oberste, nie auf mehreres zugleich.
+- **Daneben tippen** schließt ein Menü. Eine Abfrage und ein Fenster bleiben offen, damit nichts versehentlich verloren geht.
+- **Nichts geht verloren:** Vor jedem Schließen fragt `presentation` das Fenster, ob noch etwas ungesichert ist.
+- **Nur eine Aktion des Geräts zur Zeit:** Solange das Teilen- oder Druckmenü offen ist, öffnet sich kein zweites.
+- **Danach** steht der Fokus wieder dort, wo er vorher war.
+
+### 8.13 Farben haben eine Bedeutung
+
+Farbkombinationen sind austauschbar (8.3), die Bedeutung der Farben nicht. Ein Stil legt nur fest, **welcher** Farbton eine Aufgabe übernimmt:
+
+| Aufgabe | Wo | In der Vorgabe |
+|---|---|---|
+| **Hauptaktion** | gefüllte Schaltfläche, höchstens eine je Fenster oder Abfrage | Blau gefüllt |
+| **Ausgewählt oder offen** | der gewählte Eintrag und die Schaltfläche, zu der ein offenes Menü oder Fenster gehört | Blau, meist getönt |
+| **Eingeschaltet** | Schalter | Grün |
+| **Zerstörend** | Löschen, Verwerfen, Zurücksetzen, sonst nichts | Rot |
+| **Fehler** | Meldung und Rahmen am Feld | Rot als Text und Linie |
+| **Hervorgehoben** | Suchtreffer, nächster offener Eintrag | Gelb |
+
+- **Farbe steht nie allein.** Dazu gehört immer ein Wort, ein Symbol oder eine Form. Das hilft auch Menschen, die Farben schlecht unterscheiden.
+- **Hauptaktion und Zerstörendes** sehen in jeder Farbkombination deutlich verschieden aus. Ein Stil mit roter Hauptfarbe braucht deshalb für die Hauptaktion einen anderen Ton. Das Werkzeug prüft es mit dem Stil (8.5).
+- **Die App nennt nur die Aufgabe,** nie eine Farbe. Bei gemeinsamen Aktionen ergibt sie sich aus der Rolle (9.7).
+
+### 8.14 Leere Ansichten und erster Start
+
+Eine leere Fläche sieht aus wie ein Fehler. Deshalb sagt jede leere Ansicht, warum sie leer ist und wie es weitergeht. Der Ablauf zeigt sie von selbst, die App liefert nur Symbol und Texte.
+
+| Warum leer | Die Ansicht sagt | Schaltfläche |
+|---|---|---|
+| **Noch nichts angelegt** | was hier stehen wird, z. B. ‚Noch keine Packliste‘ | ‚Neue Packliste‘ |
+| **Nichts gefunden** | ‚Keine Treffer‘ mit dem Suchwort und einem Rat | keine |
+| **Alles ausgeblendet** | welcher Filter gerade wirkt | Filter aufheben |
+
+- **Aufbau:** Symbol, Titel, ein Satz, höchstens eine Schaltfläche. Vorbild ist `ContentUnavailableView` von Apple.
+- **Erster Start:** Das Fenster zum Anlegen öffnet sich einmal von selbst. Wer es schließt, sieht die leere Ansicht.
+- **Zweites Gerät:** ‚Backup laden‘ ist auch ohne einen einzigen Eintrag erreichbar.
+- **Keine Anleitung, keine Tour:** Muss eine App erklärt werden, wird ihre Oberfläche verbessert.
+- **Geprüft** wird jede App auch ganz ohne Daten.
+
+### 8.15 Wenn eine Aktion gerade nicht geht
+
+Die App nennt nur den Grund. Wie er gezeigt wird, entscheidet der Ort:
+
+| Ort | Verhalten |
+|---|---|
+| **Menü** | bleibt an seiner Stelle, blass, mit dem Grund darunter |
+| **Lange drücken und wischen** | wird weggelassen, denn dort zählt der kurze Weg |
+| **Schaltfläche in einer Leiste** | bleibt an ihrer Stelle, blass |
+| **Häkchen eines Fensters** | nie gesperrt: Ein Tipp zeigt, was noch fehlt |
+
+```js
+// available nennt den Schlüssel des Grunds, wenn der Befehl gerade nicht geht
+{ id: 'trip.unpack', icon: 'rotate-ccw',
+  available: trip => trip.items.some(x => x.packed) ? null : 'trip.unpack.nothing',
+  execute: (trip, app) => app.data.update(trip, t => t.items.forEach(x => { x.packed = false; })) },
+```
+
+Der Grund ist ein Text wie jeder andere, hier ‚Es ist noch nichts eingepackt.‘ VoiceOver liest ihn mit. Weggelassen wird im Menü nie etwas, sonst sucht man es vergeblich.
+
+### 8.16 Vorschau, Teilen und PDF
+
+Die App liefert nur den Inhalt (`output`). Der Ablauf ist in jeder App gleich:
+
+1. **Vorschau** ansehen
+2. **Teilen oder PDF** wählen, das Gerät zeigt sein Menü
+3. **Meldung** mit dem Dateinamen
+4. **Erinnerung** ans Backup
+
+- **Die Vorschau zeigt genau die Datei,** die danach entsteht. Das PDF enthält immer alles, nicht nur den sichtbaren Teil.
+- **Ehrliche Meldung:** Der Browser verrät nur, ob das Menü benutzt oder abgebrochen wurde, nicht, ob die Datei wirklich gespeichert ist. Mehr behauptet die App nicht.
+- **Dateinamen** baut AppDesign nach einem festen Muster, in jeder Sprache gleich. So sortieren sie sich von selbst:
+
+| Datei | Muster |
+|---|---|
+| **Ausgabe** | App, Titel, Zeitraum, laufende Nummer: ‚Reiselogbuch Australien 2026.08.24-2026.11.11 V003.pdf‘ |
+| **Backup** | ‚Ω Backup Reiselogbuch 2026.12.24 18.30.json‘ |
+
+- **Die Nummer** zählt je Eintrag, steigt nur bei einer Ausgabe, nicht bei der Vorschau, und wandert im Backup mit.
+- **Aussehen:** immer hell und neutral (8.4).
 
 ## 9. Texte und Sprachen
 
@@ -1323,6 +1416,36 @@ Hinter diesen Grenzen gelten Daten als gültig. Keine Bean prüft noch einmal.
 - **Löschen** verschiebt nach ‚Zuletzt gelöscht‘. Erst nach Ablauf der Frist oder auf ausdrücklichen Wunsch ist etwas endgültig weg.
 - **Datenschutz:** Ohne Server liegen Daten nur auf dem Gerät. In Repos, Prüfungen und Dokumenten stehen nur erfundene Beispiele.
 - **Dauerhafter Speicher:** Beim Start bittet die App das Gerät, ihre Daten nicht von selbst zu löschen.
+
+### 11.7 Tag und Zeitpunkt
+
+Ein Kalendertag und ein Zeitpunkt sind zwei verschiedene Dinge und werden nie vermischt. Java trennt sie genauso, als `LocalDate` und `Instant`.
+
+| | Kalendertag | Zeitpunkt |
+|---|---|---|
+| **Wofür** | Reisetag, Beginn und Ende, Fristen | wann etwas geändert, gelöscht oder gesichert wurde |
+| **Gespeichert** | `2026-12-24`, ohne Uhrzeit und Zeitzone | Millisekunden, weltweit gleich |
+| **In einer anderen Zeitzone** | bleibt derselbe Tag | wird in der Ortszeit des Geräts angezeigt |
+
+```js
+// Kalendertag als Text. Gerechnet wird in UTC, damit die Sommerzeit nichts verschiebt
+const pad = n => String(n).padStart(2, '0');
+// Heute ist der Tag am Ort des Geräts
+const today = (now = new Date()) => `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+const addDays = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+
+// Eine Änderung ist nie älter als der Stand, auf dem sie beruht, auch wenn die Uhr nachgeht
+const changedAt = (previous = 0, now = Date.now()) => Math.max(now, previous + 1);
+// Ein Backup liegt mehr als fünf Minuten in der Zukunft: eine der beiden Uhren geht falsch
+const clockIsOff = (savedAt, now = Date.now()) => savedAt - now > 5 * 60_000;
+```
+
+- **‚Heute‘** ist der Tag am Ort des Geräts. Auf Reisen stimmt er, sobald sich das Gerät umstellt.
+- **Uhrzeiten, die der Benutzer einträgt,** etwa eine Abfahrt, gelten am Ort des Geschehens und werden nie umgerechnet.
+- **Eine Uhr geht nach:** Wer einen Stand ändert, den er gerade vor sich hat, macht immer die neuere Änderung. Dafür sorgt `changedAt`.
+- **Eine Uhr geht vor:** Kommt ein Backup scheinbar aus der Zukunft, sagt die App das vor dem Abgleichen und nennt beide Uhrzeiten.
+- **Grenze:** Ändern zwei Geräte dasselbe Feld, ohne voneinander zu wissen, und eine Uhr geht falsch, kann die ältere Änderung gewinnen. Der Bericht nennt deshalb beide Werte.
+- **Geprüft** wird in mehreren Zeitzonen und über die Zeitumstellung hinweg.
 
 ## 12. Andocken: neue Beans und Anschlüsse
 
@@ -1878,6 +2001,30 @@ Regeln, Code und Wissen liegen bei GitHub (21.3). Eine zweite Kopie gibt es nur,
 - **Bei Nein** geht es ohne Sicherung weiter. Bei der nächsten Gelegenheit wird wieder gefragt, mit dem Datum der letzten Sicherung.
 - **Nicht enthalten** sind die Daten der Apps. Die sichert der Benutzer mit dem Backup der App.
 
+### 16.6 Testversion und echte Daten
+
+Am Gerät wird nie zuerst mit den echten Daten getestet. Eine App gibt es deshalb in drei Umgebungen, bei Spring Boot heißen sie Profile:
+
+| | Prüfung | Testversion | Echte App |
+|---|---|---|---|
+| **Wer** | Werkzeuge | der Nutzer am Gerät | der Benutzer |
+| **Daten** | erfunden, nur im Arbeitsspeicher | Kopie aus einem Backup | echt |
+| **Kennung** | – | `packliste-test` | `packliste` |
+| **Name** | – | ‚Packliste Test‘ mit eigenem Symbol | ‚Packliste‘ |
+
+1. In der echten App ein Backup erstellen.
+2. Das Backup in der Testversion laden.
+3. Testen. Bei Fehlern wird behoben und erneut getestet.
+4. Ist alles ok, wird genau dieser Stand die echte App.
+
+- **Derselbe Code:** Nur Kennung, Name und Symbol unterscheiden sich. Freigegeben wird also genau das, was getestet wurde.
+- **Getrennt:** Durch die eigene Kennung hat die Testversion eine eigene Datenbank, eigene Einstellungen und eigene Offline-Dateien (16.1). Sie kann die echten Daten nicht versehentlich ändern.
+- **Kein Weg zurück:** Ein Backup der Testversion trägt ‚Test‘ im Namen und in der Datei. Die echte App nimmt es nicht an.
+- **Wann nötig:** wenn sich das Datenformat ändert, bei einer neuen Hauptversion und beim ersten Umstieg auf eine neue Fassung von AppDesign. Kleine Änderungen gehen den kurzen Weg ohne Testversion.
+- **Danach** löscht der Nutzer das Test-Symbol. Die nächste Testversion beginnt mit einer frischen Kopie.
+- **Datenschutz:** Die Kopie bleibt beim Nutzer. In ein Repo oder zu Claude kommt sie nie.
+- **Bereitgestellt** wird auch eine Testversion nur mit dem Ja des Nutzers.
+
 ## 17. Der Weg zu nativen Apps
 
 Eine native App ist vorerst nicht geplant, aber von Anfang an berücksichtigt.
@@ -2118,6 +2265,8 @@ Alle am 24. und 25.12.2026 in der Sitzung AppDesign 0063, wenn nicht anders ange
 | **Nucleus/E-31** | Sicherung des Projekts nur auf Wunsch: Claude fragt nach jeder Etappe aktiv, der Nutzer entscheidet (16.5) | zweite Kopie möglich, ohne sich festzulegen |
 | **Nucleus/E-32** | Alle Ordner heißen englisch, Dokumente zum Lesen dürfen deutsch heißen (7.8, 14.1) | eine Sprache im Code und in der Ablage |
 | **Nucleus/E-33** | Meldungen nennen Ergebnis, Grund und nächsten Schritt, so leise wie möglich, ‚nichts geändert‘ nie allein (8.11) | der Benutzer hält nichts für einen Fehler, was keiner ist |
+| **Nucleus/E-34** | Größere Änderungen laufen zuerst als Testversion mit einer Kopie der Daten (16.6) | echte Daten sind beim Testen nie in Gefahr |
+| **Nucleus/E-35** | Bisherige Regeln gelten im Framework für alle Apps: Ebenen (8.12), Bedeutung der Farben (8.13), leere Ansichten (8.14), gerade nicht mögliche Aktionen (8.15), Ausgabe (8.16); neu dazu Tag und Zeitpunkt (11.7) | keine App muss sie selbst lösen |
 | **Nucleus/E-25** | Ist am Gerät keine der angebotenen Sprachen eingestellt, gilt Deutsch | Vorgabe des Nutzers |
 
 ### 22.2 Mit der Freigabe von 1.0.0 beschlossen
@@ -2154,6 +2303,7 @@ Nucleus/E-6 (ein gemeinsames `ui.js` für alle Apps) ist verworfen. Nucleus/E-10
 | Zu viele Einstellungen | mittel | Beans werden schwer verständlich | neue Einstellung erst, wenn zwei Apps sie brauchen |
 | Ablauf verbirgt zu viel | mittel | Fehlersuche dauert länger | Beschreibung beim Start prüfen, Klartext, Fehlerprotokoll |
 | Safari ändert sein Verhalten | mittel | Bedienung am Gerät gestört | Safari-Modell, Messmodus, Rückweg |
+| Uhr eines Geräts geht falsch | gering | beim Abgleich gewinnt die ältere Änderung | `changedAt`, Hinweis vor dem Abgleichen, Bericht nennt beide Werte (11.7) |
 | Browser löscht Daten von selbst | gering | Datenverlust | dauerhafter Speicher, Backup-Erinnerung |
 | Dieses Dokument veraltet | mittel | Chats arbeiten nach falschen Annahmen | 21.1, Prüfung des PDF |
 
@@ -2191,8 +2341,8 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Quelle | Wofür |
 |---|---|
-| Enterprise Java, Kursnotizen (Jim Stafford, 14.02.2026), S. 24–38, 184–214, 274–277, 905–913, 1112–1114; Kapitel 134 und 156 | Grundsätze 1, 2, 9, Schichten, Prüfarten, wiederholbare Schritte, Fehlerberichte |
-| Spring Boot Reference 3.2.2 (19.01.2024), S. 7, 31–33, 158–159, 239–248; Abschnitte 5.2, 7.1.1, 7.2, 7.5, 13.2, 13.9 | Grundsätze 3, 5, 17, Andocken, Umstieg, Einstellungen, Sprachen, Zustand der App |
+| Enterprise Java, Kursnotizen (Jim Stafford, 14.02.2026), S. 24–38, 184–214, 274–277, 420–421, 905–913, 1112–1114; Kapitel 134 und 156 | Grundsätze 1, 2, 9, Schichten, Prüfarten, wiederholbare Schritte, Fehlerberichte, Tag und Zeitpunkt |
+| Spring Boot Reference 3.2.2 (19.01.2024), S. 7, 31–33, 115, 158–159, 239–248; Abschnitte 5.2, 7.1.1, 7.2, 7.3, 7.5, 13.2, 13.9 | Grundsätze 3, 5, 17, Andocken, Umstieg, Einstellungen, Umgebungen, Sprachen, Zustand der App |
 | Spring Framework Documentation 6.0 (16.11.2022), S. 2–3, 27, 203, 477, 725; Abschnitt 4.1 | Grundsätze 4, 6, 7, Ereignisse, Transaktionen |
 | Spring Modulith 2.1.1, Quellcode von `spring-modulith-junit` | Prüfauswahl |
 | Book of Vaadin 14 (10.09.2019), S. 19–27, 95–118, 286–294, 313–349, 630–655; Abschnitte 7.2, 7.7, 23.7, 25.2 | Komponenten, Formulare, Prüf-Griff, Navigation, Bildvergleich, Sprachen |
@@ -2208,11 +2358,13 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 | Speicher | `localStorage` fasst 5,24 Millionen Zeichen für alle Apps einer Adresse zusammen; die Datenbank nahm einen einzelnen Eintrag mit 8 Millionen; nach einem Abbruch holt der nächste Start die Änderung nach |
 | Fehlerprotokoll | Fehler in Ereignissen und Promises werden festgehalten, ein Name in der Meldung steht nicht darin |
 | Zusammenführen, Vorgänge | mit und ohne gemeinsamen Stand, Konflikt, Wiederholung und Abbruch richtig |
+| Tag und Zeitpunkt (25.12.2026) | in vier Zeitzonen richtig, auch über Zeitumstellung und Schaltjahr; geht eine Uhr eine Stunde nach, gewinnt trotzdem die spätere Änderung |
 
 ## Änderungsverlauf
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.17.0 | 25.12.2026 | Abgleich mit den bisherigen Regeln und den fünf Fachbüchern, sieben Ergänzungen: Ebenen (8.12), Farben (8.13), leere Ansichten (8.14), nicht mögliche Aktionen (8.15), Ausgabe (8.16), Tag und Zeitpunkt (11.7), Testversion (16.6) (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.16.0 | 25.12.2026 | Vier Regeln für Meldungen (8.11; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.15.2 | 25.12.2026 | Jede PDF wird vor dem Weitergeben als Leser durchgesehen (21.2; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.15.1 | 25.12.2026 | PDF: Seitenzahlen im Inhaltsverzeichnis (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat), Verweise im Text antippbar, Bilder bei ihrer Überschrift, kurze Tabellen auf einer Seite, größere Diagramme |

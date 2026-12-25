@@ -39,7 +39,8 @@
 - **Nucleus/E-30 Mehrere Chats: ein Chat je Bean** (‚Ja, ein Chat je Bean ins Konzept‘). In Konzept 0.12.0 (21.4) und Umsetzungsplan 0.4.4. 
 - **Nucleus/E-31 Sicherung des Projekts: auf Nachfrage** (‚dass ich nach jeder Etappe aktiv vom System gefragt werde, ob ich nun eine Sicherung erstellen möchte‘). In Konzept 0.14.0 (16.5) und Umsetzungsplan 0.4.5. Die Frage auch nach jeder neuen Hauptversion hat Claude ergänzt. 
 - **Nucleus/E-32 Ordner englisch: ja** (Nutzer 25.12.2026: ‚Ich möchte die ganze Ordnerstruktur auf Englisch haben‘, ‚Ja‘ zu Namen und Reihenfolge). In Konzept 0.15.0 (7.8, 14.1) und Umsetzungsplan 0.4.6 (1.6, 4.5). 
-- **Nucleus/E-33 Meldungen: ja** (Nutzer 25.12.2026: ‚Ja, die vier Regeln für Meldungen ins Konzept aufnehmen‘). In Konzept 0.16.0 (8.11) und Umsetzungsplan 0.4.10 (2.5, Kapitel 7). Nächste freie Nummer: Nucleus/E-34.
+- **Nucleus/E-33 Meldungen: ja** (Nutzer 25.12.2026: ‚Ja, die vier Regeln für Meldungen ins Konzept aufnehmen‘). In Konzept 0.16.0 (8.11) und Umsetzungsplan 0.4.10 (2.5, Kapitel 7).
+- **Nucleus/E-34 Testversion mit Kopie der Daten, Nucleus/E-35 bisherige Regeln ins Framework: ja** (Nutzer 25.12.2026: ‚Ja‘ auf ‚Soll ich alle sieben Punkte ins Konzept aufnehmen und Punkt 1 auch in den Umsetzungsplan?‘). In Konzept 0.17.0 (8.12 bis 8.16, 11.7, 16.6) und Umsetzungsplan 0.4.11 (2.3, 2.5, 3.3, 3.7, 3.8, 4.4, Kapitel 7). Einzelheiten der Regeln, z. B. wann eine Testversion nötig ist, hat Claude ergänzt. Nächste freie Nummer: Nucleus/E-36.
 - **Eingearbeitet** in Konzept 0.10.0 und Umsetzungsplan 0.4.1; dabei die doppelte Aussage zu zwei offenen Fenstern entfernt.
 
 ## Beim Einarbeiten berichtigt
