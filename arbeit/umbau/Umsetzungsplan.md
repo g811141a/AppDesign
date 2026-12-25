@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 0.4.6** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.4.7** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Wozu dieser Plan
 
@@ -290,6 +290,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.4.7 | 25.12.2026 | PDF: Seitenzahlen im Inhaltsverzeichnis (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat), Verweise im Text antippbar, kurze Tabellen auf einer Seite |
 | 0.4.6 | 25.12.2026 | Schritt 1.6: Ordnernamen auf Englisch, `fassung` erst in 4.5 (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.5 | 24.12.2026 | Frage nach einer Sicherung am Ende jeder Etappe (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.4 | 24.12.2026 | Ab Schritt 2.5 ein Chat je Bean möglich (Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat) |

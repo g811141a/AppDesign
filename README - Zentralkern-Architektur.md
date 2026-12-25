@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.15.0** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.15.1** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Über dieses Dokument
 
@@ -2174,6 +2174,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.15.1 | 25.12.2026 | PDF: Seitenzahlen im Inhaltsverzeichnis (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat), Verweise im Text antippbar, Bilder bei ihrer Überschrift, kurze Tabellen auf einer Seite, größere Diagramme |
 | 0.15.0 | 25.12.2026 | Ordnerstruktur auf Englisch (7.8, 14.1; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat); der Weg dorthin steht im Umsetzungsplan, Schritte 1.6 und 4.5 |
 | 0.14.0 | 24.12.2026 | Sicherung des Projekts auf Nachfrage (16.5; Nutzer 24.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.13.0 | 24.12.2026 | Namen an einer Stelle (7.8), vorher verstreut über 3, 12.3 und 20 (Frage des Nutzers 24.12.2026, Sitzung AppDesign 0063); zwei geplante Werkzeuge englisch benannt |
