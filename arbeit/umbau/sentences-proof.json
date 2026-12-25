@@ -586,5 +586,53 @@
  "87ffe180d0": {
   "to": "v6/beans/sidebarlist/bean.json",
   "as": "\"title\": \"HIG – Sidebars\""
+ },
+ "ab67515c63": {
+  "to": "v6/beans/emojibar/bean.json",
+  "as": "\"id\": \"emojibar\", \"title\": \"Smiley-Leiste\""
+ },
+ "55fb5dcbae": {
+  "to": "v6/beans/emojibar/bean.json",
+  "as": "\"title\": \"HIG – Collections\""
+ },
+ "fe72b6be61": {
+  "to": "v6/beans/emojibar/bean.json",
+  "as": "\"id\": \"emojibar\", \"title\": \"Smiley-Leiste\""
+ },
+ "f93b0a231d": {
+  "to": "v6/beans/measure/bean.json",
+  "as": "\"id\": \"measure\", \"title\": \"Messmodus\""
+ },
+ "ac4b64460c": {
+  "to": "v6/beans/measure/bean.json",
+  "as": "\"id\": \"R-1.6\""
+ },
+ "22858ed8d8": {
+  "to": "v6/beans/segmentedcontrol/bean.json",
+  "as": "am iPhone zeigt Apple bei wischbaren Reihen keine Pfeile (nur Mac und iPad mit Zeiger)\", \"why\": \"die Pfeile machen das Wischen erkennbar"
+ },
+ "5d1095a4a8": {
+  "to": "v6/beans/appearance/bean.json",
+  "as": "am Gerät: Lesbarkeit und Flüssigkeit am Gerät"
+ },
+ "70549ee314": {
+  "to": "v6/beans/segmentedcontrol/bean.json",
+  "as": "\"id\": \"R-5.4\""
+ },
+ "f341d7b731": {
+  "to": "v6/beans/emojibar/bean.json",
+  "as": "\"id\": \"G-9\""
+ },
+ "2c0e24d9d4": {
+  "to": "v6/beans/appearance/bean.json",
+  "as": "\"id\": \"R-1.2\""
+ },
+ "1bda29497e": {
+  "to": "v6/beans/appearance/bean.json",
+  "as": "\"id\": \"R-3.9\""
+ },
+ "d23eaebf22": {
+  "to": "v6/beans/measure/bean.json",
+  "as": "\"id\": \"R-1.6\""
  }
 }

@@ -16,5 +16,29 @@
     "control(element, { attribute, selection, allowsMultipleSelection })": "Die Schaltflächen in element als Auswahl; Ergebnis mit selection (lesen und setzen) und on('change', ({ value, selected }))."
   },
   "events": {},
-  "rules": ["R-5.4", "R-3.1", "R-1.13"]
+  "rules": [
+    { "id": "R-5.4", "title": "Auswahl-Kapsel und Wischzeile", "text": "Auswahl-Kapsel und Wischzeile: mehrere Auswahl-Schaltflächen in einer Kapsel, seitlich wischbar; jeder seitlich wischbare Bereich bis etwa zwei Zeilen Höhe (Kapsel oder Wischzeile) zeigt, wo es weitergeht, mit Verlauf und kleinem Pfeil am Rand (nur Anzeige), am jeweiligen Ende verschwinden beide; Markierung als eigene Form innen, Breite ändert sich nicht", "check": "hig.mjs – Verlauf und Pfeile am Rand, kein wischbarer Bereich ohne sie, Breite beim Wählen (Ablauf: checkKapsel; Bean-Katalog segmentedcontrol); am Gerät: Wischen, Pfeile verständlich" },
+    "Auswahl-Kapsel (R-5.4): Mehrere Auswahl-Schaltflächen (Smileys, Wetter, Reisemittel …) stehen in einer schwebenden Kapsel (44 px hoch, Lichtkante, Schatten, keine Ränder dazwischen). Schaltflächen füllen genau den Innenraum der Kapsel.",
+    "Reicht der Platz nicht, lässt sich der Inhalt nach links/rechts wischen; am Rand, wo es weitergeht, ein weicher Verlauf (48 px, die äußeren 28 px ganz frei) und darin ein kleiner Pfeil (chevron-left/-right, 14 px, --muted, 9 px vom Rand, nur Anzeige: fängt kein Antippen ab, aria-hidden).",
+    "Ein Pfeil steht nur, solange es auf seiner Seite weitergeht; am Ende blendet er in 0,2 s aus (‚Bewegung reduzieren‘: ohne Überblenden). Passt alles, gibt es weder Verlauf noch Pfeil; Drehen und andere Größenänderungen stellen beides neu.",
+    "Gewählte Einträge sind blau getönt (Haarlinie --accent), und zwar als eigene Form innerhalb der Schaltfläche mit Luft rundherum (wie Tapback): bei Emojis ein Kreis von 36 px, bei Text eine Kapsel mit 3 px Abstand nach innen – markierte Nachbarn stoßen nie aneinander.",
+    "Wischzeile (R-5.4): Jeder andere Bereich, der seitlich wischt (z. B. die Zeile ‚Reisemittel‘ im Kopf am iPhone), zeigt genauso mit Verlauf und Pfeil am Rand, wo es weitergeht – nie ein harter Schnitt mitten im Wort. Ausgenommen sind Flächen, die höher als etwa zwei Zeilen sind (Vorschau, breite Tabellen) – dort zeigt der angeschnittene Inhalt selbst, dass es weitergeht.",
+    { "id": "R-3.1", "see": "base" },
+    { "id": "R-1.13", "see": "base" }
+  ],
+  "notes": [
+    "Vorbild: Tapback-Leiste in Nachrichten. Apples Segmented Control wischt nicht, unsere Kapsel schon.",
+    "Technisch AD-Bean segmentedcontrol (15): .ad-segmentedcontrol > .ad-segmentedcontrol-scroll + .ad-segmentedcontrol-arrow. Technisch AD-Bean segmentedcontrol mit row: true (.ad-segmentedcontrol-row, refresh(root) nach dem Aufbau der Seite).",
+    "Die Wischzeile ist eine Form derselben Bean (row: true), weil beide einen Mechanismus teilen.",
+    "html() zeichnet nur. Was gewählt ist, führt control(): Die Schaltflächen nennen ihren Wert in data-<attribute>. Mehrere dürfen gewählt sein, mit allowsMultipleSelection: false genau eine. Seit 5.26.0 (APD-200).",
+    "Verlauf, Pfeile und ihre Maße: gewählt im Muster arbeit/APD-75 Muster.html, Testfälle in arbeit/APD-75 Testfall-Liste.md.",
+    "Zahlen in Klammern ohne R- sind Abschnitte der Designrichtlinie allgemein."
+  ],
+  "sources": [
+    { "title": "HIG – Segmented controls", "url": "https://developer.apple.com/design/human-interface-guidelines/segmented-controls", "checked": "2026-12-25", "text": "Eine Reihe aus zwei oder mehr Segmenten, jedes wirkt wie eine Schaltfläche. Am iPhone rät Apple zu höchstens etwa fünf gleich breiten Segmenten mit einer Auswahl, mehrere gibt es nur am Mac. Wir übernehmen Name und Grundform, erlauben aber mehrere Auswahlen und so viele Segmente, wie die Kapsel seitlich wischen kann." },
+    { "title": "Segmented Controls Overview", "url": "https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/SegmentedControl/Articles/SegmentedControlBasics.html", "checked": "2026-12-25", "text": "AppKit kennt drei Arten: genau eine Auswahl, beliebig viele oder nur solange gedrückt wird. Wir haben die ersten zwei (allowsMultipleSelection)." }
+  ],
+  "deviations": [
+    { "text": "am iPhone zeigt Apple bei wischbaren Reihen keine Pfeile (nur Mac und iPad mit Zeiger)", "why": "die Pfeile machen das Wischen erkennbar (Vorgabe des Nutzers, APD-75)", "decided": "2026-10-24" }
+  ]
 }

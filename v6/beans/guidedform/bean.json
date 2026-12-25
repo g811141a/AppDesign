@@ -26,5 +26,30 @@
     "change": "Andere Seite – { index }.",
     "complete": "‚Fertig‘ in der Übersicht; danach steht wieder die Maske da."
   },
-  "rules": ["R-1.8", "R-1.12", "R-3.3", "R-4.5", "R-4.6", "R-5.3", "R-5.5", "R-5.10", "R-1.13"]
+  "rules": [
+    "Geführte Erfassung: Ein Erfassungsfenster mit mehreren Kästen kann über das Icon ‚Geführt erfassen‘ Seite für Seite durch dieselben Felder führen.",
+    "Unten steht ‚Weiter‘, bei leerer Seite ‚Überspringen‘. ‚Schritt 1 von 6‘ öffnet die Übersicht. Ab der zweiten Seite ersetzt ‚Zurück‘ das x.",
+    { "id": "R-5.3", "title": "Fehlermeldungen", "text": "Mit einem Fehler auf der Seite bleibt die geführte Erfassung dort stehen", "check": "Bean-Katalog guidedform (APD-139/T-5), Gegenprobe katalog:weiterMitFehler" },
+    { "id": "R-1.8", "see": "liveregion" },
+    { "id": "R-1.12", "see": "base" },
+    { "id": "R-3.3", "see": "sourcehighlight" },
+    { "id": "R-4.5", "see": "keyboardlayoutguide" },
+    { "id": "R-4.6", "see": "sheet" },
+    { "id": "R-5.5", "see": "field" },
+    { "id": "R-5.10", "see": "autosave" },
+    { "id": "R-1.13", "see": "base" }
+  ],
+  "notes": [
+    "Das Icon ‚Geführt erfassen‘ (list-ordered) steht in der Kopfzeile des Fensters, die Bean setzt es selbst. ‚Weiter‘ ist immer frei, nur ein Fehler hält auf (R-5.3). Dann geht der Cursor in das fehlerhafte Feld.",
+    "Die Übersicht zeigt je Seite den Wert oder ‚noch leer‘ und führt mit einem Tipp dorthin. ‚Fertig‘ in der Übersicht führt zurück zur gewohnten Maske, es schließt das Fenster nicht.",
+    "Die Bean zeigt die vorhandenen Felder und kopiert nichts: Was nicht zur Seite gehört, ist ausgeblendet und auch mit Tab nicht erreichbar. Deshalb gelten ⓧ, Rückgängig, Vorschläge, Smiley-Leisten, Fehlermeldungen und das automatische Speichern unverändert.",
+    "‚Schritt 1 von 6‘ ist eine schwebende Kapsel (R-3.2). Das Häkchen bleibt weiß, solange ‚Weiter‘ blau ist, denn je Fenster gibt es höchstens eine blaue Hauptaktion (R-3.3).",
+    "‚Zurück‘ statt x ab der zweiten Seite kommt aus Apples HIG ‚Sheets‘ (Quelle bei der Bean sheet): nie Abbrechen, Fertig und Zurück zusammen. Die Frage ‚Änderungen verwerfen‘ zeigt dann auf ‚Zurück‘.",
+    "Eingabetaste (R-5.5): in einzeiligen Feldern zum nächsten Feld der Seite, sonst zur nächsten Seite.",
+    "Wenig Höhe (iPhone quer mit Tastatur, große Schrift): Fortschritt und ‚Weiter‘ stehen in einer Zeile, damit das Feld Platz behält.",
+    "Seit 5.23.0 (APD-139). Muster arbeit/APD-139 0063 Muster geführte Erfassung.html, Testfälle in arbeit/APD-139 0061 Entscheidungsvorlage.md. Einen Baustein dafür gibt es bei Apple nicht, der Name kommt von der Aufgabe."
+  ],
+  "sources": [
+    { "title": "HIG – Boxes", "url": "https://developer.apple.com/design/human-interface-guidelines/boxes", "checked": "2026-12-25", "text": "Ein Kasten fasst Zusammengehöriges mit Rand oder Hintergrund zusammen, dazu ein kurzer Titel, und bleibt klein im Verhältnis zum Fenster. Bei uns ist ein Kasten ein Schritt der Maske, die geführte Erfassung zeigt seine Felder einzeln." }
+  ]
 }

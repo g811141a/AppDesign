@@ -12,5 +12,29 @@
   "readOnly": {},
   "methods": {},
   "events": {},
-  "rules": ["R-1.6"]
+  "rules": [
+    { "id": "R-1.6", "title": "Messmodus", "text": "Messmodus: im Mehr-Menü der Seitenleiste bzw. Startliste ‚Messung starten‘ (grau ‚Für Claude: Bewegungen aufzeichnen‘) erst nach langem Drücken auf die graue Versionszeile (bis zum Neustart) und ‚Messung beenden und teilen‘ (grau ‚läuft · m:ss · N Zeilen‘); aus, solange nicht gestartet; je Bild eine Zeile nur bei Änderung, dazu jedes Ereignis; keine Texte (nur Längen und ids); endet nach 5 min bzw. 20 000 Zeilen; Datei messung-JJJJ-MM-TT-hhmm.txt über das Teilen-Menü; neu laden verwirft", "check": "ablauf.mjs – checkMessung; Gerät (Messung, Teilen)" },
+    "Bedienung: Mehr-Menü der Seitenleiste (iPhone: Startliste), nach der Darstellung durch Abstand getrennt: ‚Messung starten‘ (activity, grau ‚Für Claude: Bewegungen aufzeichnen‘) – versteckt, bis langes Drücken (R-3.5) auf die graue Versionszeile im selben Menü ihn freischaltet; das Menü bleibt dabei offen, die Freischaltung gilt bis zum Neustart der App (nichts gespeichert), kurzes Tippen tut nichts.",
+    "Während und nach der Messung ‚Messung beenden und teilen‘ (circle-stop, grau ‚läuft · 0:42 · 1.318 Zeilen‘ bzw. ‚beendet · …‘). Kein Zeichen auf dem Bildschirm – es würde selbst mitrutschen.",
+    "Teilen-Menü mit messung-JJJJ-MM-TT-hhmm.txt (ohne Teilen-Menü: laden); abgebrochen bleibt die Messung.",
+    "Inhalt: Kopf mit App, AppDesign, Gerät, Home-Bildschirm/Safari, Bildschirm, Darstellung, Startzeit; dann je Bild eine Zeile, nur wenn sich ein Wert geändert hat: t (ms), scrollY, inh (Rollstand des Inhalts), Seitenhöhe, innerHeight, visualViewport Höhe und offsetTop, --vv-top, Oberkante der Teile der App (Kopf, Suchzeile, erster Inhalt …), Rollstand eigener Bereiche, Fokus (id), Lage.",
+    "Ereignisse sofort mit den Werten im Augenblick: focus/blur, Eingabe (Länge), Tippen (id), scroll, resize, Drehen, visualViewport resize/scroll, Neuaufbau (setHtml), und was ui.js bei der Tastatur tut: ‚neu fokussiert <id>‘, ‚klick unterdrückt <id>‘, ‚zurückgestellt <id> alt → neu‘, ‚platz weg <id>‘; beim Beenden im Menü ‚messung beendet‘.",
+    "Berührungen und Gesten: ‚zeiger down|move|up|cancel x y Art Ziel‘ (Lage in px, Art touch/mouse/pen, ‚neben‘ für einen weiteren Finger; move nur bei gedrücktem Zeiger), ‚touchcancel Finger Ziel‘, ‚touchmove frei|verhindert|fest‘ (beim Wechsel: Safari darf noch rollen, die Geste hält den Finger, Safari rollt schon). Ziel ohne Texte: id bzw. Tag mit Klassen und Rolle, ‚in …‘ das antippbare Element darum, ‚@…‘ die nächste id (z. B. ‚span in div.box.day[button] @app‘).",
+    "Dazu die Entscheidungen der Gestenstelle (R-7.5): ‚nav kandidat <art>‘ bzw. ‚nav kein kandidat [eigen]‘, ‚nav verworfen richtung|gehalten|offen dx dy‘, ‚nav aktiv <art> dx dy‘, ‚nav fertig|zurück gefedert|abgebrochen weg W tempo T‘ (Weg als Anteil der Breite, Tempo in px/ms), ‚nav abgebrochen vor der entscheidung‘, ‚nav abgebrochen drehen‘ – sie stehen vor der Zeigerzeile desselben Augenblicks.",
+    "Ebenso die Wischaktionen (R-7.8): ‚wisch kandidat‘, ‚wisch verworfen dx dy‘, ‚wisch offen|zurück gefedert|abgebrochen weg W‘ (Weg in px).",
+    "Grenzen: aus, solange nicht gestartet (kein requestAnimationFrame, keine Hörer); keine Texte; nichts gespeichert (neu laden verwirft); Ende nach 5 Minuten oder 20 000 Zeilen."
+  ],
+  "notes": [
+    "Wozu: Bewegungsfehler am Gerät (Zittern, Springen, Rollen) werden zuerst gemessen, nicht erraten (Zusammenarbeit 0 Nr. 20). Die App zeichnet auf, was Safari tut; Claude richtet damit das Safari-Modell der Prüfungen aus.",
+    "So macht es Apple: Diagnose und Entwickler-Werkzeuge sind versteckt, bis man sie bewusst freischaltet.",
+    "Technisch { note, longPress: true } im Menü, measureMenuItems liefert bis dahin nur einen Platzhalter. Damit ist die graue Versionszeile gemeint: Sie ist eine Hinweiszeile des Menüs, die auf langes Drücken wartet.",
+    "Technisch: ui.js – measureMenuItems({ app, elements, scrollers }) ins Menü der Seitenleiste; elements/scrollers = Spalte → Selektor (erstes sichtbares Element).",
+    "Prüfung checkMessung (Testfall-Liste arbeit/APD-27 Testfall-Liste.md, F1–F12), Berührungen und Gesten checkNavigation APD-67/F-22 und F-23 (arbeit/APD-67 Testfall-Liste.md).",
+    "Abspielen: Messdateien liegen in tests/messungen/ (nur Zahlen, Längen und ids, keine Texte) und laufen in den Prüfungen der App mit: tests/abspielen.mjs – lies(text) (Kopf, Spalten, Zeilen; Fehler mit Zeilennummer), ansicht(m) (Größe und Darstellung des Geräts), spieleAb(p, m, { ziele, woerter, bis, nachSchritt }) spielt Tippen, Eingaben und das Schließen der Tastatur nach, Safari meldet sichtbare Höhe und offsetTop genau wie gemessen (__safari.setze). Am Ende jedes Schritts: Kopf- und Suchzeile ± 1 px und Fokus wie gemessen; der Inhalt hängt an den eigenen Daten und wird nicht verglichen.",
+    "Was ui.js bei der Tastatur aufschreibt (Bean keyboardlayoutguide, R-4.5): ‚neu fokussiert‘ = der Fokus wurde noch einmal gesetzt, ‚klick unterdrückt‘ = nach dem Rollen zum Feld landete der Klick neben ihm und wurde verworfen, ‚zurückgestellt‘ = ein von Safari verschobener Rollstand wurde wiederhergestellt, ‚platz weg‘ = der zusätzliche Platz unter dem Inhalt wurde entfernt. --vv-top ist der Abstand, um den Safari den sichtbaren Bereich verschoben hat.",
+    "Gegenprobe: dieselbe Messung um 20 px verschoben wird rot.",
+    "Das Beenden der Messung (die letzten beiden Handlungen ‚tippen <Mehr-Schaltfläche>‘ und ‚tippen button‘, vor ‚messung beendet‘) wird nicht nachgespielt; ‚klick unterdrückt … (Feld <id>)‘ zählt als Antippen des Felds.",
+    "Grenze: Berührungen und Gesten stehen in der Messung, nachgespielt werden sie nicht – dafür bleibt das Safari-Modell. Testfall-Liste arbeit/APD-26 APD-31 APD-34 Testfall-Liste.md (2.3, APD-34/M-1 bis M-6).",
+    "Die Gestenstelle (R-7.5) ist der Teil der Bean splitview, der entscheidet, ob ein Finger zwischen Liste und Inhalt wischt. Die Wischaktionen (R-7.8) kommen aus swipeactions. Safari-Modell heißt das nachgebildete Verhalten von Safari in den Prüfungen."
+  ]
 }

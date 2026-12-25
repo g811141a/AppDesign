@@ -75,6 +75,7 @@
     "Die allgemeinen Sätze von R-3.2 (alle Schaltflächen schweben, Licht und Schatten) gehören zur Grundlage. Hier steht nur, was Kapsel und Schnellroll-Griff betrifft.",
     "In Prüfungen rollen und messen rolle(p, y) und rollstand(p) (pruefe.mjs); die Regeln dazu prüft der Katalog (R-2.1, R-2.3, R-3.2, R-4.5, R-6.4).",
     "Testfall-Liste und Muster: arbeit/APD-28 Testfall-Liste.md, arbeit/APD-28 Muster.html. Für Kapsel und Schnellroll-Griff: arbeit/APD-37 Testfall-Liste.md.",
+    "Regeln anderer Beans in diesem Text: R-2.3 bei searchfield, R-3.9 bei appearance, R-4.5 bei keyboardlayoutguide, R-6.4 bei quicklook. setHtml ist die Funktion in ui.js, mit der die App eine Seite neu aufbaut.",
     "Zahlen in Klammern ohne R- (4, 13, 15.1, 15.22) sind Abschnitte der Designrichtlinie allgemein."
   ],
   "sources": [

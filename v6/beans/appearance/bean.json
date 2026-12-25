@@ -22,5 +22,27 @@
   "events": {
     "change": "Nach jedem Umschalten und wenn das Gerät bei ‚Automatisch‘ wechselt – { colorScheme, preferredColorScheme, reducedTransparency }; die App baut neu auf."
   },
-  "rules": ["R-1.2", "R-3.9", "R-1.13"]
+  "rules": [
+    { "id": "R-1.2", "title": "Darstellung", "text": "Darstellung folgt dem Gerät (‚Automatisch‘), im Mehr-Menü der Seitenleiste übersteuerbar (Automatisch · Hell · Dunkel), nie im Menü eines Eintrags", "check": "hig.mjs; Bean-Katalog appearance (APD-135/T-34, T-35)" },
+    "Darstellung (R-1.2): ‚Automatisch‘ wechselt sofort mit; im Mehr-Menü der Seitenleiste (iPhone: Startliste) nach Backup erstellen und Backup laden, weil sie für die ganze App gilt: Untermenü ‚Darstellung ›‘ (sun-moon, rechts grau der aktuelle Wert) mit Automatisch · Hell · Dunkel (Häkchen), darunter als eigene Gruppe der Schalter ‚Glas‘ (R-3.9). Gespeichert in settings.appearance (auto | light | dark).",
+    { "id": "R-3.9", "title": "Schwebendes aus Glas", "text": "Schwebendes aus Glas: die Kapsel Nach oben / Ans Ende, Menü, Untermenü und Kontextmenü sowie Suchfeld und runde Schaltflächen der unteren Leiste (iPhone) sind aus Glas – Grundfarbe (hell Weiß, dunkel --btn bzw. --card) zu 75 % deckend, Unschärfe 20 px, Sättigung 180 %, Lichtkante und Schatten wie R-3.2; ‚Transparenz reduzieren‘ des Geräts: deckend (Grundfarbe ganz), wo der Browser es meldet (Safari am iPad nicht, 13); ebenso deckend mit dem Schalter ‚Glas‘ aus (Untermenü ‚Darstellung‘, Standard ein, gilt je Gerät; ein Backup bringt die Wahl nur mit, wenn das Gerät noch keine hat); Leisten, Fenster, Sprechblasen und alle übrigen Schaltflächen bleiben deckend", "check": "hig.mjs – masseStile (Unschärfe und Deckkraft genau an diesen Bausteinen, deckend bei ‚Transparenz reduzieren‘, keine Glas-Leiste); checkGlas mit Schalter (ablauf-glas, Bean-Katalog appearance); am Gerät: Lesbarkeit und Flüssigkeit am Gerät" },
+    { "id": "R-1.13", "see": "base" }
+  ],
+  "notes": [
+    "Dunkelmodus über die Klasse ad-appearance-dark an <html> (setzt die AD-Bean appearance, 15).",
+    "Die App legt ihre Daten mit der AD-Bean storage an; daraus liest die AD-Bean appearance settings.appearance (auto | light | dark) und settings.glas und speichert sie; nach jedem Wechsel meldet sie change (die App: AD.appearance.on('change', render)).",
+    "settings.glas ist das Gegenteil von reducedTransparency: Glas aus heißt reducedTransparency ein.",
+    "preferredColorScheme heißt wie bei SwiftUI, kennt aber 'auto' statt nil. So steht der Wert schon in den gespeicherten Daten (R-9.2).",
+    "Was aus Glas ist, zeichnen die Beans scrollview, menu und searchfield und das gemeinsame Design. appearance schaltet es nur um. Lichtkante und Schatten (R-3.2) gehören zur Grundlage.",
+    "Zahlen in Klammern ohne R- sind Abschnitte der Designrichtlinie allgemein."
+  ],
+  "sources": [
+    { "title": "WWDC19 – Implementing Dark Mode on iOS", "url": "https://developer.apple.com/videos/play/wwdc2019/214", "checked": "2026-12-25", "text": "Im dunklen Modus gibt es zwei Stufen: ‚base‘ für den Grund und das hellere ‚elevated‘ für das, was darüberliegt, z. B. ein Blatt. Wir trennen ebenso, die Farbwerte sind eigene (APD-80)." },
+    { "title": "MDN: color-scheme", "url": "https://developer.mozilla.org/en/docs/Web/CSS/color-scheme", "checked": "2026-12-25", "text": "Sagt dem Browser, ob eine Seite hell, dunkel oder beides kann. Danach färbt er Rollbalken, Formularteile und den Grund." },
+    { "title": "SwiftUI: colorScheme", "url": "https://developer.apple.com/documentation/swiftui/environmentvalues/colorscheme", "checked": "2026-12-25", "text": "Liest, ob gerade hell oder dunkel gilt. Übersteuert wird nicht hier, sondern mit preferredColorScheme. Beide Namen und die Trennung übernehmen wir." },
+    { "title": "SwiftUI: ColorScheme", "url": "https://developer.apple.com/documentation/swiftui/colorscheme", "checked": "2026-12-25", "text": "Die zwei Werte hell und dunkel. Wechselt die Darstellung, zeichnet SwiftUI neu. Bei uns meldet change den Wechsel, und die App baut neu auf." },
+    { "title": "UIKit: Choosing a specific interface style", "url": "https://developer.apple.com/documentation/uikit/choosing-a-specific-interface-style-for-your-ios-app", "checked": "2026-12-25", "text": "Apple empfiehlt, hell und dunkel zu unterstützen; mit overrideUserInterfaceStyle legt man eine Darstellung fest. Bei uns wählt das der Nutzer im Mehr-Menü." },
+    { "title": "MDN: prefers-reduced-transparency", "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-transparency", "checked": "2026-12-25", "text": "Medienmerkmal für die Einstellung ‚Transparenz reduzieren‘, mit den Werten reduce und no-preference. Wo der Browser es meldet, wird Schwebendes deckend (R-3.9)." },
+    { "title": "MDN: reducedTransparency", "url": "https://developer.mozilla.org/docs/Web/API/PreferenceManager/reducedTransparency", "checked": "2026-12-25", "text": "Noch nicht überall verfügbare Schnittstelle, mit der eine Seite diese Einstellung für sich übersteuert. Wir übernehmen nur den Namen, unser Wert ist ein oder aus." }
+  ]
 }
