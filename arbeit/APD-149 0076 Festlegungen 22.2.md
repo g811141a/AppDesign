@@ -2,9 +2,9 @@
 
 **Stand 25.12.2026** · Sitzung AppDesign 0076 · Konzept 0.30.0 · zur Entscheidung
 
-**Meine Empfehlung: alle sechs so festlegen.** Die wichtigste ist E-4, auf ihr bauen die anderen auf. Am ehesten zu überlegen sind E-5 und E-14, weil sie später Mehrarbeit bedeuten können.
+**Meine Empfehlung: alle sechs so festlegen.** Die wichtigste ist Nucleus/E-4, auf ihr bauen die anderen auf. Am ehesten zu überlegen sind Nucleus/E-5 und Nucleus/E-14, weil sie später Mehrarbeit bedeuten können.
 
-## E-4: Vier Schichten, benutzt wird nur nach unten
+## Nucleus/E-4: Vier Schichten, benutzt wird nur nach unten
 
 **Heißt:** App → Ablauf → Beans → Anschlüsse. Eine Bean ruft nie die App auf, sie meldet nur, dass etwas passiert ist. In Java kennst du das von Controller, Service und Repository.
 
@@ -12,15 +12,15 @@
 - **Nachteil:** Manchmal ein Umweg, wo ein direkter Zugriff kürzer wäre.
 - **Alternative:** freie Zugriffe wie heute in `ui.js`. Am Anfang schneller, aber dann hängt bald wieder alles zusammen.
 
-## E-5: Gemeinsamer Kern in JavaScript, Java nur auf einem Server
+## Nucleus/E-5: Gemeinsamer Kern in JavaScript, Java nur auf einem Server
 
 **Heißt:** Alles, was auf iPad und iPhone läuft, ist JavaScript. Java kommt erst mit der Kommerzanwendung dazu.
 
 - **Vorteil:** Läuft im Browser ohne Übersetzen und ohne Netz.
 - **Nachteil:** Regeln, die auch der Server verbindlich prüft, gibt es dann zweimal, in JavaScript und in Java. Dagegen hilft, dass die Prüffälle als Daten vorliegen und beide Seiten dieselben bestehen müssen.
-- **Alternative:** auch den Server in JavaScript schreiben. Dann gäbe es jede Regel nur einmal, aber Spring Boot fiele weg, und das hast du schon gewählt (E-21).
+- **Alternative:** auch den Server in JavaScript schreiben. Dann gäbe es jede Regel nur einmal, aber Spring Boot fiele weg, und das hast du schon gewählt (Nucleus/E-21).
 
-## E-7: Der Steckbrief ist die einzige Quelle
+## Nucleus/E-7: Der Steckbrief ist die einzige Quelle
 
 **Heißt:** Was eine Bean kann, braucht und welche Regeln für sie gelten, steht nur in ihrer `bean.json`. Bean-Katalog, Prüfungen und die Seite ‚Regeln‘ entstehen daraus.
 
@@ -28,15 +28,15 @@
 - **Nachteil:** einmalig viel Arbeit, denn alle 35 Beans brauchen einen (Schritt 1.2).
 - **Alternative:** Regeln weiter in der Designrichtlinie sammeln. Dann muss jeder Chat wieder suchen, was zu einer Bean gehört.
 
-## E-9: Anschlüsse immer asynchron
+## Nucleus/E-9: Anschlüsse immer asynchron
 
 **Heißt:** Wer etwas speichert, liest oder überträgt, bekommt die Antwort etwas später und wartet darauf, ohne dass die Oberfläche stehen bleibt. In Java wäre das ein `CompletableFuture`.
 
 - **Vorteil:** Derselbe Code passt zu Datenbank, Server und nativer App.
 - **Nachteil:** Der Code muss mit dem Warten umgehen, das ist etwas anspruchsvoller. Der Ablauf nimmt das der App ab.
-- **Alternative:** direkt lesen und schreiben wie heute. Mit der beschlossenen Datenbank (E-24) geht das gar nicht mehr, sie antwortet immer später.
+- **Alternative:** direkt lesen und schreiben wie heute. Mit der beschlossenen Datenbank (Nucleus/E-24) geht das gar nicht mehr, sie antwortet immer später.
 
-## E-14: Das Paket einer App liegt in ihrem eigenen Repo
+## Nucleus/E-14: Das Paket einer App liegt in ihrem eigenen Repo
 
 **Heißt:** Jede App enthält ihr AppDesign fertig zusammengebaut, aus einer festen Fassung. Heute lädt sie es aus dem Repo AppDesign.
 
@@ -44,7 +44,7 @@
 - **Nachteil:** Eine Verbesserung kommt nicht von selbst an. Jede App muss einzeln gehoben werden.
 - **Alternative:** weiter gemeinsam laden. Spart Platz, bindet aber alle Apps an ein Repo und dessen Adresse.
 
-## E-16: Für die Usability ist das Framework zuständig
+## Nucleus/E-16: Für die Usability ist das Framework zuständig
 
 **Heißt:** Die App sagt, was etwas ist, zum Beispiel ‚Pflichtfeld‘ oder ‚Löschen‘. AppDesign entscheidet, wie es sich bedient.
 
