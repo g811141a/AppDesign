@@ -33,4 +33,4 @@ Ansehen kannst du den Katalog hier: https://g811141a.github.io/AppDesign/katalog
 
 Kein Usertest ist offen, keine weitere Version ist vorbereitet. Konzept und Umsetzungsplan besprichst du mit 0063. Darum schlage ich vor, diesen Chat zu beenden. Alles steht in der Übergabe.
 
-Nächste Version: 0 Punkte bereit · Offen im Backlog: APD-136, APD-142, APD-147, APD-149 (Priorität 1)
+Nächste Version: 0 Punkte bereit · Offen im Backlog: APD-136, APD-142, APD-147, APD-149, APD-202 (Priorität 1)
