@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.25.0** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.26.0** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Über dieses Dokument
 
@@ -152,6 +152,8 @@ flowchart TB
 | **Grundlage** | nein | nein | nein | nein | – |
 
 Die **Grundlage** ist keine eigene Schicht, sondern der Werkzeugkasten darunter: Symbole, HTML sicher setzen, Kalenderrechnung, Farben und Abstände. Sie ist klein und ändert sich selten, denn jede Änderung an ihr löst einen vollen Prüflauf aus.
+
+Ob sich der Code an diese Tabelle hält, prüft ein Werkzeug bei jeder Änderung (15.10).
 
 ### 4.2 Wohin gehört mein Code?
 
@@ -1948,7 +1950,7 @@ Danach baut es das Paket neu und startet die Prüfungen der App. Veraltetes entf
 | Ebene | Prüft | Wo | Dauer | Läuft |
 |---|---|---|---|---|
 | **1. Fachregeln** | Rechnen und Entscheiden | ohne Browser | Millisekunden | bei jeder Änderung |
-| **2. Steckbriefe, Stile, Texte** | Ringe, Schnittstellen, verbotene Namen, Kontrast, fehlende Texte | ohne Browser | Sekunden | bei jeder Änderung |
+| **2. Steckbriefe, Stile, Texte** | Ringe, Schichten (15.10), Schnittstellen, verbotene Namen, Kontrast, fehlende Texte | ohne Browser | Sekunden | bei jeder Änderung |
 | **3. Bean** | Verhalten, Aussehen, Bedienungshilfen; lädt auch allein nur mit ihren Abhängigkeiten | Bean-Katalog, Chromium und WebKit | Minuten | wenn sie betroffen ist |
 | **4. Zusammenspiel** | Tastatur, Fenster, Drehen, Fokus | Vorlage als Prüf-App | Minuten | bei jeder AppDesign-Version |
 | **5. App** | Einstellungen, wichtigste Abläufe | App, Chromium und WebKit | Minuten | bei jeder App-Version |
@@ -2082,6 +2084,22 @@ Safari auf iPhone und iPad verhält sich anders als ein Prüf-Browser, vor allem
 - **Erst messen, dann beheben:** Springt oder zittert etwas am Gerät, zeichnet zuerst der Messmodus der App die Bewegung auf. Die Prüfung muss genau dieses Muster rot zeigen.
 - **Neue Eigenheiten** kommen in das Modell, nicht in eine einzelne Prüfung, mit Messwert, Gerät und Datum.
 - **Messungen bleiben erhalten:** Aufzeichnungen vom Gerät werden in den Prüfungen nachgespielt. Sie enthalten nur Zahlen, nie Texte.
+
+### 15.10 Schichten prüfen
+
+Ein Werkzeug liest den Code und vergleicht ihn mit der Tabelle in 4.1. Benutzt ein Teil etwas, das ihm nicht erlaubt ist, wird die Prüfung rot und nennt Datei, Zeile und den richtigen Weg:
+
+| Teil | Rot, wenn er … | Richtiger Weg |
+|---|---|---|
+| **App** | selbst auf die Seite (`document`, `window`) oder das Gerät zugreift | eigene Ansicht liefert HTML (5.5), Gerät über den Ablauf |
+| **Ablauf** | das Innere einer Bean benutzt oder das Gerät direkt anspricht | Schnittstelle der Bean, Anschluss |
+| **Bean** | App oder Ablauf ruft, eine nicht genannte Bean oder einen nicht genannten Anschluss benutzt | Ereignis melden, im Steckbrief nennen (7.3) |
+| **Anschluss** | App, Ablauf oder eine Bean ruft | Ergebnis zurückgeben |
+| **Grundlage** | irgendeinen Teil darüber benutzt | dorthin verschieben, wo es gebraucht wird |
+
+- **Gerät** heißt: Speicher, Dateien, Teilen, Drucken, Zwischenablage und Netz. Das darf nur ein Anschluss.
+- **Ausnahmen** stehen mit Grund in einer kurzen Liste, z. B. die Notansicht (16.7). Sie muss auch laufen, wenn sonst nichts mehr geht.
+- **Gegenprobe:** Zu jeder Zeile der Tabelle gibt es einen eingebauten Verstoß, der rot werden muss.
 
 ## 16. Betrieb
 
@@ -2554,6 +2572,7 @@ Alle am 24. und 25.12.2026 in der Sitzung AppDesign 0063, wenn nicht anders ange
 | **Nucleus/E-45** | Ein kurzes Designmodell bleibt für das Zusammenspiel, alle anderen Regeln ziehen zu ihrer Bean; Seite ‚Regeln‘ im Bean-Katalog (21.6) | Regel, Code und Prüfung liegen beieinander |
 | **Nucleus/E-46** | Jeder Satz der Regeln und Anleitungen findet sich wieder, mit Nachweis, Sperre und Gegenprüfung (21.7, Zusammenarbeitsmodell 0 Nr. 36). Jeder Chat bekommt mit einem Befehl alles zu seiner Aufgabe (21.8) | nichts Erarbeitetes geht verloren, und jeder Chat arbeitet richtig |
 | **Nucleus/E-47** | Der Agent hat eine feste Liste von Werkzeugen mit Grenzen (19.5) und besteht vor jeder Auslieferung den Übungsordner (19.6; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) | Sicherheit hängt nicht davon ab, wie sich die KI verhält |
+| **Nucleus/E-48** | Ein Werkzeug prüft bei jeder Änderung, ob jede Schicht nur benutzt, was sie darf (15.10; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) | der Aufbau bleibt so, wie er gedacht ist, auch nach vielen Änderungen |
 | **Nucleus/E-25** | Ist am Gerät keine der angebotenen Sprachen eingestellt, gilt Deutsch | Vorgabe des Nutzers |
 
 ### 22.2 Mit der Freigabe von 1.0.0 beschlossen
@@ -2656,6 +2675,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.26.0 | 25.12.2026 | Schichten werden automatisch geprüft (4.1, 15.1, 15.10), nach der Bewertung durch Grok (Nucleus/E-48; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) |
 | 0.25.0 | 25.12.2026 | Desktop-Agent: feste Werkzeugliste (19.5) und Übungsordner (19.6), nach einem Hinweis zu Harness Engineering (Nucleus/E-47; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) |
 | 0.24.0 | 25.12.2026 | Das Zusammenarbeitsmodell wird 1:1 übernommen statt nach dem Umbau gekürzt (21.5, Nucleus/E-44; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) |
 | 0.23.0 | 25.12.2026 | Neue Namen der Dokumente: Designmodell statt Designrichtlinie, alle Dateien ohne ‚README - ‘ (7.8, 14.1, 21.3, 21.6); `CLAUDE.md` in der Dateiliste einer App (5.1); Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster |
