@@ -1,7 +1,18 @@
 {
-  "permissions": {
-    "allow": [
-      "mcp__claude-code-remote__create_session"
+  "autoCompactWindow": 100000,
+  "autoCompactEnabled": false,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "CONTEXT_GUARD_LIMIT=160000 node \"$CLAUDE_PROJECT_DIR/werkzeug/context-guard.mjs\"",
+            "timeout": 20
+          }
+        ]
+      }
     ]
   }
 }
