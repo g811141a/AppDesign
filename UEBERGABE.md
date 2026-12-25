@@ -79,8 +79,10 @@ Sitzungen: 0063 = session_01HyGMKQENJHeSLzTQDFLeSR (arbeitet), 0062 = session_01
 
 ## 6. Starttext
 
-```
-AppDesign 0074 – Usertest P-149, dann 5.21.0
+Der Nutzer hat am 25.12.2026 im Fenster entschieden, 0074 zu beenden und in 0063 mit Konzept und Umsetzungsplan weiterzumachen. Eine neue Hauptsitzung (0075) wurde nicht gestartet; 0063 oder der Nutzer startet sie bei Bedarf, z. B. für die nächste Veröffentlichung:
 
-Du übernimmst die Hauptsitzung von 0068. Arbeite im Repo g811141a/AppDesign, Zweig vorarbeit-prio1, und lies dort zuerst UEBERGABE.md (auf main steht eine andere), dann die ganze Zusammenarbeit allgemein vom Branch main und die Überschriften der Designrichtlinie. Hole ReiseLogBuch und ReiseLogBuch-Import nach CLAUDE.md mit add_repo dazu, sobald du sie brauchst. AppDesign 5.20.0, Reiselogbuch 3.77.0 und Import 1.5.0 sind veröffentlicht. Auftrag: UEBERGABE Abschnitt 4, zuerst den Usertest P-149 mit Bericht als Datei und im Chat stellen und im Fenster nach der Rückmeldung fragen. Danach melde dich mit send_message bei 0063 (session_01HyGMKQENJHeSLzTQDFLeSR). 5.21.0 bis 5.26.0 sind nicht zum Veröffentlichen freigegeben; was der Nutzer entschieden hat, steht in Abschnitt 2. Seine Prioritäten: 1. Qualität, 2. Token, 3. Zeit. Antworten deutsch, per du, kurz.
+```
+AppDesign 0075 – nächste Veröffentlichung
+
+Du übernimmst das Veröffentlichen von 0074. Arbeite im Repo g811141a/AppDesign, Zweig vorarbeit-prio1, und lies dort zuerst UEBERGABE.md (auf main steht eine andere, der neueste Stand steht in Abschnitt 4 Punkt 4), dann die ganze Zusammenarbeit allgemein vom Branch main und die Überschriften der Designrichtlinie. Hole ReiseLogBuch und ReiseLogBuch-Import nach CLAUDE.md mit add_repo dazu, sobald du sie brauchst. Veröffentlicht sind AppDesign 5.27.0, Reiselogbuch 3.83.0 und Import 1.6.0, kein Usertest ist offen. Frag 0063 (session_01HyGMKQENJHeSLzTQDFLeSR) mit send_message nach dem fertigen Stand der nächsten Version. Das Ja zum Veröffentlichen holst du beim Nutzer in deinem Chat ein. Seine Prioritäten: 1. Qualität, 2. Token, 3. Zeit. Antworten deutsch, per du, kurz.
 ```
