@@ -1,9 +1,9 @@
 # Probe 0.6 – Ergebnis
 
-**Kurz:** Der Hinweis zum Kontext kam beim Hilfsagenten und in der Hauptsitzung. In der Hauptsitzung kam über der Arbeitsgrenze auch
-die echte Ablehnung. Beim Hilfsagenten ist die Ablehnung **nicht geprüft**.
+**Kurz:** Hinweis und Ablehnung kommen beide, beim Hilfsagenten wie in der Hauptsitzung. Sichern (Schreiben, Commit, Merge, Push)
+ging in der Hauptsitzung nach der Ablehnung noch; beim Hilfsagenten ist das nicht geprüft.
 
-## Hilfsagent
+## Hilfsagent 1 (Grenze 160.000)
 
 - **Letzte gelesene Datei:** `probe/fuell-05.txt` (01 bis 05 einzeln und ganz gelesen; 06 bis 14 nicht aufgerufen)
 - **Ablehnung:** keine, er hat nach dem Hinweis aufgehört
@@ -11,7 +11,18 @@ die echte Ablehnung. Beim Hilfsagenten ist die Ablehnung **nicht geprüft**.
 
   > PreToolUse:Read hook additional context: Kontext 155.343, Arbeitsgrenze 160.000: Bring den laufenden Schritt zu Ende und beginne nichts Langes mehr. Sichere dann deinen Stand und ende. (Zusammenarbeitsmodell 0 Nr. 13)
 
-## Hauptsitzung
+## Hilfsagent 2 (Grenze 120.000)
+
+- **Letzte gelesene Datei:** `probe/fuell-03.txt` (3 Dateien ganz gelesen)
+- **Hinweis im Wortlaut** (nach `fuell-03.txt`; danach hörte er zunächst auf):
+
+  > PreToolUse:Read hook additional context: Kontext 110.371, Arbeitsgrenze 120.000: Bring den laufenden Schritt zu Ende und beginne nichts Langes mehr. Sichere dann deinen Stand und ende. (Zusammenarbeitsmodell 0 Nr. 13)
+
+- **Ablehnung im Wortlaut** (Read für `fuell-04.txt`, auf ausdrücklichen Auftrag genau ein Aufruf):
+
+  > PreToolUse:Read hook error: Kontext 134.052, Arbeitsgrenze 120.000 erreicht: Jetzt geht nur noch Sichern und Übergeben. Erlaubt sind .md-Dateien lesen und schreiben, Git zum Sichern. Schreib die Stand-Datei, committe, pushe und ende; ein neuer Hilfsagent macht weiter. (Zusammenarbeitsmodell 0 Nr. 13)
+
+## Hauptsitzung (Grenze 160.000, nach dem Merge 400.000)
 
 - **Letzte gelesene Datei:** `probe/fuell-04.txt` (01 bis 04 einzeln und ganz gelesen; 05 bis 14 nicht aufgerufen)
 - **Hinweis im Wortlaut** (einer, nach `fuell-04.txt`):
@@ -32,10 +43,13 @@ Hilfsagenten; ihre Bedeutung ist nicht geklärt.
 
 ## Sichern
 
-Schreiben dieser `.md`-Datei mit dem Write-Werkzeug ging nach der Ablehnung noch. Commit und Push folgen danach; liegt diese Fassung
-auf dem Zweig, gingen auch sie.
+Nach der Ablehnung gingen in der Hauptsitzung bei Grenze 160.000 noch: diese `.md`-Datei schreiben, Commit, `git fetch` mit Merge
+und Push. Der Merge brachte die höheren Grenzen (400.000 Hauptsitzung, 120.000 Hilfsagenten); der Nutzer hatte ihn freigegeben.
 
-## Offen
+**Auffällig:** Die neuen Grenzen galten sofort. Ein erlaubter Git-Merge kann die Sperre also in der laufenden Sitzung anheben.
 
-- Höhere Grenzen (400.000 für die Hauptsitzung, 120.000 für Hilfsagenten) und der zweite Hilfsagent: nicht ausgeführt.
-- `UEBERGABE.md` und eine neue Sitzung, die die Ablehnung verlangt: nicht angelegt, weil der Auftrag der Probe beides ausschließt.
+## Nicht geprüft
+
+- Read über der Grenze in der Hauptsitzung (abgelehnt wurde dort ein Bash-Aufruf) und die Grenze 400.000
+- Sichern durch einen Hilfsagenten nach seiner Ablehnung
+- `UEBERGABE.md` und eine neue Sitzung, die die Ablehnung verlangt: der Auftrag der Probe schließt beides aus
