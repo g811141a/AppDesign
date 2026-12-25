@@ -28,7 +28,7 @@
 
 **A. Schichten automatisch prüfen (4.1, 15.1).** Ein Werkzeug liest den Code und wird rot, sobald eine Schicht etwas benutzt, das ihr die Tabelle in 4.1 verbietet, zum Beispiel wenn eine App direkt auf `document` oder den Speicher zugreift. Mit Gegenprobe. Läuft in Sekunden bei jeder Änderung.
 
-**B. Typprüfung mit dem fertigen Prüfer (22.3, Plan 2.1).** Der Versuch mit `decimal` benutzt JSDoc-Kommentare und den TypeScript-Prüfer statt eines eigenen Werkzeugs. Der Steckbrief nennt den Typ jeder Einstellung. Ausgeliefert wird weiter normales JavaScript. Bringt der Versuch nichts, entfällt er wie geplant.
+**B. Typprüfung mit dem fertigen Prüfer (22.3, Plan 2.1).** Der Versuch mit `decimal` benutzt JSDoc-Kommentare und den TypeScript-Prüfer statt eines eigenen Werkzeugs. Der Steckbrief nennt den Typ jeder Einstellung. Ausgeliefert wird weiter normales JavaScript. Bringt der Versuch nichts, entfällt er wie geplant. **Nachtrag 25.12.2026:** gilt, mit drei Grenzen (Nucleus/E-50).
 
 **C. Neue Browser-Version beim Bildvergleich (15.7).** Wechselt der Prüf-Browser, werden zuerst alle Vergleichsbilder aus dem unveränderten Stand neu erzeugt, erst danach wird weitergebaut. So vermischt sich nie eine Änderung am Browser mit einer an der Bean.
 

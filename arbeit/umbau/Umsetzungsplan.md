@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 0.4.22** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.4.23** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Wozu dieser Plan
 
@@ -194,7 +194,7 @@ Alle anderen Dokumente behalten ihren Namen. `README - Designrichtlinie Reiselog
 
 | Schritt | Was geschieht | Fertig, wenn |
 |---|---|---|
-| 2.1 Probe `decimal` | die erste Bean ganz nach dem Zielbild, mit Griff und Texten; dazu die gemeinsame Prüfung aller Eingabefelder (7.9); Versuch als Web Component; Versuch mit Typprüfung beim Bauen | Ablauf aus Kapitel 3 hat sich bewährt, Entscheidungen zu Web Components und Typprüfung liegen vor, mit gemessenem Aufwand und Nutzen |
+| 2.1 Probe `decimal` | die erste Bean ganz nach dem Zielbild, mit Griff und Texten; dazu die gemeinsame Prüfung aller Eingabefelder (7.9); Versuch als Web Component; Versuch mit Typprüfung durch den fertigen Prüfer von TypeScript in fester Version, nur beim Entwickeln (`tsc --noEmit --allowJs --checkJs`, Zentralkern-Architektur 22.3) | Ablauf aus Kapitel 3 hat sich bewährt, Entscheidungen zu Web Components und Typprüfung liegen vor, mit gemessenem Aufwand und Nutzen |
 | 2.2 Ring auflösen | neun Beans, vier Ursachen (Kapitel 5) | kein Ring mehr, Gesten verhalten sich wie vorher |
 | 2.3 Anschlüsse | Gerätezugriffe nach `ports/`, Speicher in der Datenbank des Browsers (11.2, mit den festen Fällen aus `browser.mjs`: zwei Fenster, großer Eintrag, Foto, Abbruch, Gelöschtes), Abgleich mit den 24 Fällen, dazu Zeitzonen und falsch gehende Uhren (Zentralkern-Architektur 11.7), feste Fehlernamen (10), Dateien zuerst ganz prüfen (11.5) | keine Bean spricht direkt mit dem Gerät, belegt durch die Prüfung der Schichten |
 | 2.4 Ablauf | Container, Beschreibung, Einstellungen, Navigation, Vorgänge, fester Weg jedes Befehls (6.9), eine Uhr für Zeitgesteuertes (6.1), Fehlerprotokoll mit technischer Auskunft (16.2), Notansicht (16.7) | die Vorlage läuft ohne eigene Verdrahtung; mit eingebautem Startfehler erscheint die Notansicht, und ihr Backup lässt sich laden |
@@ -347,6 +347,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.4.23 | 25.12.2026 | Schritt 2.1: Typprüfung mit dem fertigen Prüfer von TypeScript (Nucleus/E-50; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Chat und im Fenster, Entscheidung an Claude übertragen) |
 | 0.4.22 | 25.12.2026 | Speicher mit festen Fällen in 2.3, Stile in einer Datei in 3.1 (Nucleus/E-49; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) |
 | 0.4.21 | 25.12.2026 | Prüfung der Schichten in 1.3, 2.3 und 2.5 (Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) |
 | 0.4.20 | 25.12.2026 | Das Zusammenarbeitsmodell bleibt 1:1, die kürzere Fassung entfällt (4.5, Kapitel 7; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster); das Designmodell trägt seinen neuen Titel |

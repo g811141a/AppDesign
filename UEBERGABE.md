@@ -6,7 +6,7 @@
 
 - **Veröffentlicht (`main`):** AppDesign 5.27.0, Reiselogbuch 3.83.0 (lädt AppDesign 5.26.0), ReiseLogBuch-Import 1.6.0. Kein Usertest offen, keine Version vorbereitet.
 - **Reiselogbuch ruht** bis Etappe 4. Ausnahme: Fehler, die Daten verlieren oder verfälschen.
-- **Arbeitszweig `bau-0063-nacht`:** Zusammenarbeitsmodell 3.33.0 (Wortlaut freigegeben 25.12.2026), Zentralkern-Architektur 0.27.0 und Umsetzungsplan 0.4.22, beide Entwurf und **nicht freigegeben**. Alle Prüfungen der Dokumente grün, PDF neu gebaut.
+- **Arbeitszweig `bau-0063-nacht`:** Zusammenarbeitsmodell 3.33.0 (Wortlaut freigegeben 25.12.2026), Zentralkern-Architektur 0.28.0 und Umsetzungsplan 0.4.23, beide Entwurf und **nicht freigegeben**. Alle Prüfungen der Dokumente grün, PDF neu gebaut.
 - **Privates Repo `Kompendien`:** fünf Fachbücher. Nie von selbst holen, nur bei Bedarf und einzeln (dessen `CLAUDE.md`).
 - 0075 ist beendet. 0076 ist die eine Hauptsitzung: Sie bereitet die Freigabe vor und veröffentlicht später auch.
 
@@ -25,7 +25,7 @@
 - **Namen der Dokumente entschieden:** ohne ‚README - ‘, Designrichtlinie wird Designmodell. Beide Titel sind schon neu, Dateien und alle Verweise folgen in Schritt 1.6 (`arbeit/APD-149 0075 Dokumentnamen.md`).
 - **Neu im Konzept:** Werkzeugliste und Übungsordner des Desktop-Agenten (19.5, 19.6), Prüfung der Schichten (15.10), Seite ‚Dokumente‘ (13.1).
 - **Neu im Plan:** Schritt 0.6 (Sperre gegen das Zusammenfassen), Prüfung der Schichten in 1.3, 2.3 und 2.5.
-- **Gutachten geprüft:** Grok (`arbeit/APD-149 0075 Bewertung Grok.md`), übernommen nur Vorschlag A. Die verpflichtende Typprüfung und die Regel für neue Browser-Versionen hat der Nutzer nicht übernommen, nicht erneut vorschlagen. Der Versuch mit `decimal` (22.3) bleibt.
+- **Gutachten geprüft:** Grok (`arbeit/APD-149 0075 Bewertung Grok.md`), übernommen nur Vorschlag A. Die Regel für neue Browser-Versionen hat der Nutzer nicht übernommen, nicht erneut vorschlagen. Berichtigt in 0076: Der Versuch mit `decimal` benutzt den fertigen Prüfer von TypeScript, mit drei Grenzen (Nucleus/E-50, Konzept 22.3). Ob er für alle Beans kommt, entscheidet der Nutzer nach dem Versuch.
 - **`werkzeug/sentences.mjs` berichtigt:** Nummer und Datum in der Kopfzeile ‚Version … · Stand …‘ dürfen sich ändern.
 
 Die Regel ‚Alles zur Aufgabe mit einem Befehl‘ (21.8, `brief.mjs`) kommt erst mit Schritt 1.2 ins Zusammenarbeitsmodell, denn das Werkzeug gibt es noch nicht.
@@ -51,7 +51,7 @@ Vom Nutzer kommen später: Style Guide mit Farbkombinationen, Zweck und Einsatzo
 - **Quelle ist die `.md` im Repo.** Neue Version: Kopfzeile, Änderungsverlauf, APD-149 im Backlog, `arbeit/APD-149 0063 Konzept Entscheidungen.md`.
 - **PDF:** Ordner außerhalb der Repos mit `npm install marked@18 mermaid@13 pdf-lib@1.17.1 playwright@1.56.1`, dann `node werkzeug/architektur.mjs --module <Ordner>`. Die Dateien mit Version im Namen liegen danach in `<Ordner>/ausgabe/`, nur diese bekommt der Nutzer. Vorher jede geänderte Seite ansehen.
 - **Prüfen:** `node werkzeug/architektur.mjs --check`, `node werkzeug/bestand.mjs --check`; `node werkzeug/veroeffentlichen.mjs probe`, dann in `../.probe-reiselogbuch` `node tests/{doku,version,schnittstelle}-regeln.mjs`, danach `… probe --loeschen`.
-- **Nächste freie Nummern:** Nucleus/E-50, APD-205, RLB-143, P-159.
+- **Nächste freie Nummern:** Nucleus/E-51, APD-205, RLB-143, P-159.
 
 ## 7. Grenzen, die weiter gelten
 

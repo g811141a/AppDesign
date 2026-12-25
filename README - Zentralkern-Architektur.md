@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.27.0** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.28.0** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Über dieses Dokument
 
@@ -2049,7 +2049,7 @@ console.log(red ? `${red} rot` : 'Fachregeln: alles in Ordnung'); process.exitCo
 5. **Keine Prüfung wird gelockert,** um grün zu werden.
 6. **Tippen wie ein Finger:** Berührungen dauern in der Prüfung so lange wie in Wirklichkeit (rund 130 ms). Zu kurze Tipps übersehen Fehler.
 7. **Auch das Unerwartete:** Gewürfelte Abläufe tippen, drehen, speichern und gleichen in zufälliger Folge ab. Der Startwert steht im Bericht, damit sich jeder Fund wiederholen lässt.
-8. **Fehler im Code vor dem ersten Test:** Unbekannte und doppelte Namen meldet das Werkzeug beim Bauen. Ob es auch falsche Typen meldet, etwa Text statt Zahl, entscheidet ein Versuch (22.3).
+8. **Fehler im Code vor dem ersten Test:** Unbekannte und doppelte Namen meldet das Werkzeug beim Bauen. Falsche Typen, etwa Text statt Zahl, findet der fertige Prüfer von TypeScript. Ob er für alle Beans kommt, entscheidet ein Versuch (22.3).
 9. **Gespeichert heißt: nach einem Neustart der App noch da.**
 10. **Alles auf einmal:** Eine Prüfung nennt alle Abweichungen, nicht nur die erste.
 11. **Kein heimliches Netz:** Ein unerwarteter Netzaufruf ist rot.
@@ -2579,6 +2579,7 @@ Alle am 24. und 25.12.2026 in der Sitzung AppDesign 0063, wenn nicht anders ange
 | **Nucleus/E-47** | Der Agent hat eine feste Liste von Werkzeugen mit Grenzen (19.5) und besteht vor jeder Auslieferung den Übungsordner (19.6; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) | Sicherheit hängt nicht davon ab, wie sich die KI verhält |
 | **Nucleus/E-48** | Ein Werkzeug prüft bei jeder Änderung, ob jede Schicht nur benutzt, was sie darf (15.10; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) | der Aufbau bleibt so, wie er gedacht ist, auch nach vielen Änderungen |
 | **Nucleus/E-49** | Der Speicher liest, führt zusammen und schreibt in einem Vorgang, jede Änderung hat ihre eigene Notiz (11.2); alle angebotenen Stile in einer Datei, ein Merkmal wählt aus (8.4); beim Vergleich zählt die Reihenfolge der Schlüssel nicht (11.3) (Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) | Fund aus dem Gutachten von Gemini: Der bisherige Entwurf konnte bei zwei Fenstern, großen Einträgen und Fotos Daten verlieren |
+| **Nucleus/E-50** | Der Versuch zur Typprüfung mit `decimal` benutzt den fertigen Prüfer von TypeScript statt eines eigenen Werkzeugs, mit drei Grenzen (22.3; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Chat und im Fenster, Entscheidung an Claude übertragen) | kein eigenes Werkzeug zu pflegen, und keine Abhängigkeit in den Apps |
 | **Nucleus/E-25** | Ist am Gerät keine der angebotenen Sprachen eingestellt, gilt Deutsch | Vorgabe des Nutzers |
 
 ### 22.2 Mit der Freigabe von 1.0.0 beschlossen
@@ -2601,7 +2602,7 @@ Nucleus/E-6 (ein gemeinsames `ui.js` für alle Apps) ist verworfen. Nucleus/E-10
 | Frage | Wann entschieden |
 |---|---|
 | Beans zusätzlich als Web Components abschirmen? | nach einem Versuch mit einer einfachen Bean |
-| Typprüfung beim Bauen: Der Steckbrief nennt je Eigenschaft und Methode den Typ, ein Werkzeug vergleicht den Code damit. Der Code bleibt normales JavaScript | nach dem Versuch mit `decimal`; bringt er nichts oder macht er zu viel Arbeit, entfällt sie (Nutzer 24.12.2026) |
+| Typprüfung für alle Beans? Typen stehen als Kommentare (JSDoc) im Code, der fertige Prüfer von TypeScript vergleicht den Code damit. Drei Grenzen (Nucleus/E-50): Er wird nie ausgeliefert, seine Version ist festgelegt, und der Code bleibt JavaScript, das auch ohne ihn läuft | nach dem Versuch mit `decimal` entscheidet der Nutzer; bringt er nichts oder macht er zu viel Arbeit, entfällt sie (Nutzer 24.12.2026) |
 | Zweck und Einsatzort der Kommerzanwendung | vor ihrem Beginn |
 | Technik des Hilfsprogramms für den Agenten | vor seinem Beginn |
 
@@ -2683,6 +2684,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.28.0 | 25.12.2026 | Versuch zur Typprüfung mit dem fertigen Prüfer von TypeScript, mit drei Grenzen (15.5, 22.3, Nucleus/E-50; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Chat und im Fenster, Entscheidung an Claude übertragen) |
 | 0.27.0 | 25.12.2026 | Speicher neu gefasst (11.2), alle Stile in einer Datei ohne Nachladen (8.3, 8.4, 14.2, 14.3), Vergleich ohne Reihenfolge der Schlüssel (11.3), nach dem Gutachten von Gemini (Nucleus/E-49; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) |
 | 0.26.0 | 25.12.2026 | Schichten werden automatisch geprüft (4.1, 15.1, 15.10), nach der Bewertung durch Grok (Nucleus/E-48; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) |
 | 0.25.0 | 25.12.2026 | Desktop-Agent: feste Werkzeugliste (19.5) und Übungsordner (19.6), nach einem Hinweis zu Harness Engineering (Nucleus/E-47; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) |

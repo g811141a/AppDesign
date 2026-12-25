@@ -34,7 +34,7 @@ Seinen Zusatz, beim Verlassen noch schnell zu speichern, habe ich nicht eigens g
 
 | Gemini sagt | Meine Einschätzung |
 |---|---|
-| Typprüfung zur Pflicht machen | Beide Gutachten raten dazu, und ich halte es weiter für sinnvoll. Du hast dich vorhin dagegen entschieden. Der Versuch mit `decimal` bleibt geplant (22.3), danach entscheidest du |
+| Typprüfung zur Pflicht machen | Beide Gutachten raten dazu, und ich halte es weiter für sinnvoll. **Berichtigt 25.12.2026:** Du bist auch dafür, willst aber keine Abhängigkeit. Der Versuch mit `decimal` benutzt den fertigen Prüfer von TypeScript mit drei Grenzen (22.3, Nucleus/E-50), danach entscheidest du |
 | Uhren der Geräte sind unzuverlässig | Für Backups stimmt das, es steht als Risiko im Konzept (11.7). Für die Kommerzanwendung ist es weitgehend gelöst: Mit dem gemeinsamen Stand vom Server war das Ergebnis auch bei falscher Uhr richtig |
 | Satzliste nach dem Umbau abschalten | Die Liste kommt nach dem Umbau ins Archiv (4.5). Die Regel ‚Kein Satz geht verloren‘ ist deine ausdrückliche Vorgabe und bleibt |
 | `node:vm` ist keine sichere Sandbox | Das behauptet das Konzept auch nicht. Es dient nur dazu, verbotene Zugriffe zu finden. Seit 0.26.0 gibt es zusätzlich die Prüfung der Schichten |
