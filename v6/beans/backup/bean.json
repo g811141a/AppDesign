@@ -31,5 +31,46 @@
     "change": "Ein Backup wurde erstellt – die App baut die Liste neu (die Kachel ist weg).",
     "load": "Ein Backup wurde geladen – { choice: 'merge' | 'replace' }; die App baut ihre Ansicht neu, bevor das Ergebnis erscheint."
   },
-  "rules": ["R-9.1", "R-9.2", "R-1.13"]
+  "rules": [
+    { "id": "R-9.1", "title": "Backup erstellen", "text": "Backup erstellen: Backup-Kachel nur, solange heute auf diesem Gerät keines erstellt wurde und es Einträge gibt (kommt um 0:00 wieder), Mehr-Menü mit ‚Letztes Backup …‘; Teilen-Menü; Dateiname; Fenster ✅/⚠️; zählt nur abgeschlossen, je Gerät.", "check": "backup.mjs · Gerät (iCloud, Teilen)" },
+    "Wo: Backup-Kachel unten in der Seitenleiste bzw. Startliste – nur, solange heute auf diesem Gerät noch kein Backup erstellt wurde und es Einträge gibt: gelb, ‚Letztes Backup erstellt am …‘ bzw. ‚Noch kein Backup erstellt.‘ und die blaue Schaltfläche ‚Backup erstellen‘, Text und Schaltfläche mittig (R-3.10); danach verschwindet sie (wie die Hinweise ‚iPhone nicht gesichert‘ in den Einstellungen), um 0:00 und bei der Rückkehr am nächsten Tag kommt sie von selbst wieder (onDayChange()).",
+    "Immer im Mehr-Menü der Seitenleiste: ‚Backup erstellen‘ (Icon save, darunter grau ‚Letztes Backup erstellt am …‘), direkt darunter ‚Backup laden‘ (Icon folder-open).",
+    "Ablauf: Teilen-Menü (iOS) → ‚In Dateien sichern‘ (z. B. iCloud Drive). Datei ‚Ω Backup <App> JJJJ.MM.TT hh.mm.json‘ mit allen Daten, Zeitpunkt und Gerät.",
+    "Danach: kleines Fenster ‚Backup‘ mit ✅ und Ort der Datei bzw. ⚠️ bei Abbruch, der Dateiname allein in einer Zeile unter dem Satz (R-10.8); ‚Letztes Backup‘ zählt nur, wenn das Teilen abgeschlossen wurde, und gilt je Gerät (ein Backup des anderen Geräts, Abgleich und ‚Backup laden‘ zählen nicht); die Backup-Kachel verschwindet ohne Bewegung, der Fokus geht auf ‚Mehr‘.",
+    "Nach einer Ausgabe erinnert das Ergebnisfenster an ein Backup (R-9.1, 15.19).",
+    { "id": "R-9.2", "title": "Backup laden", "text": "Backup laden: Abfrage mit Zeitpunkt, Gerät und ‚neuer/älter‘; Kacheln Abgleichen (blau) und Ersetzen (rot) mit Erklärung; unlesbare Datei ⚠️; Abbrechen ändert nichts", "check": "backup.mjs" },
+    "Ablauf: Mehr-Menü → ‚Backup laden‘ → Dateiauswahl (z. B. iCloud Drive) → Abfrage → Ergebnis (15.18).",
+    "Abfrage (Sprechblase an der Schaltfläche, 400 px breit, R-4.3): oben grau ‚Backup vom … (Gerät) mit n …‘ und ‚Es ist neuer/älter/gleich alt als die Daten auf diesem Gerät (zuletzt geändert am …)‘, kurz erklärt; darunter je Weg eine Kachel (Hintergrund --bg, Radius 14 px): oben die Erklärung in derselben Schrift wie ‚Backup vom …‘ (15 px, grau), darunter die Schaltfläche – Kachel 1 ‚Abgleichen‘ (blau gefüllt), Kachel 2 ‚Ersetzen‘ (rote Schrift); unter den Kacheln ‚Abbrechen‘ wie in jeder Abfrage. iPhone quer: Kacheln nebeneinander (R-4.5).",
+    "Unlesbare Datei: kleines Fenster ‚Backup laden‘ mit ⚠️ und dem Grund. Abbrechen: nichts ändert sich.",
+    "Werte je Gerät (lastBackup, Glas, perDevice) bleiben beim Laden.",
+    { "id": "R-9.4", "title": "Ergebnis", "text": "Ergebnis: kleines Fenster ohne Einzelheiten, Schaltfläche ‚Abgleichbericht anzeigen‘ nur bei Inhalt; Bericht als Vorschau wie die Ausgabe", "check": "abgleich.mjs" },
+    "Ergebnis in zwei Stufen – sync.showResult(stats, savedAt, savedOn): Kleines Fenster ‚Abgleichen‘ (wie jede Meldung): ‚✅ Abgeglichen mit dem Backup vom iPad (13.10.2026 um 10:05).‘ und ein Satz – ‚Auf diesem iPhone hat sich etwas geändert – Einzelheiten im Abgleichbericht.‘ bzw. ‚… nichts geändert – Hinweise im Abgleichbericht.‘; darunter die blaue Schaltfläche ‚Abgleichbericht anzeigen‘ (Icon eye). Keine Einzelheiten im Fenster. Ohne jede Änderung und ohne Hinweis nur ‚Alles war schon auf dem gleichen Stand.‘ – ohne Schaltfläche.",
+    "Abgleichbericht (sync.openReport): Vorschau wie die Ausgabe der App – großes Fenster, immer hell, Kopf ‚Abgleichbericht‘ mit Dateiname, oben rechts die Kapsel wie bei der Vorschau der Ausgabe: PDF (Drucken-Menü) und Teilen (HTML-Datei, Dateiname 10); auf dem iPhone und am iPad hoch seitlich wischen – der Inhalt jeder Zelle bricht um und ragt nie in die Nachbarzelle (R-6.3). Inhalt:",
+    "Kopf: ‚Abgeglichen am … auf diesem iPhone‘ · ‚Backup: vom iPad, erstellt am …‘ · ‚Ergebnis: 1 aktualisiert · 1 neu · 1 gelöscht · 3 unverändert‘.",
+    "‚Änderungen auf diesem iPhone‘ – Tabelle wie in der Ausgabe (grauer Kopf, Spaltenköpfe halbfett, Linien): Eintrag (z. B. Reiselogbuch) · Tag (‚Mo, 12.10.2026‘, ‚–‘ für Kopfdaten) · Feld (Namen aus labels) · Neu · Vorher (Werte wie in der App über values) · Vom Gerät · Geändert am; je Feld eine Zeile; der Eintrag ist in der ersten Spalte über alle seine Zeilen zusammengefasst (Tag, Gerät und Zeitpunkt je Tag) und bildet eine Tabellenzeile – sie ist ganz weiß oder ganz grau, im Wechsel je Eintrag (R-6.2); neu angelegte Einträge ‚neu angelegt (n Tage)‘ blau, gelöschte ‚gelöscht‘ rot. Unveränderte Einträge stehen nicht in der Tabelle, darunter nur ‚n Reiselogbücher sind unverändert.‘",
+    "‚Auf diesem iPhone neuer als im Backup – bleibt so‘ – gleiche Tabelle (Spalten ‚Auf diesem iPhone‘ · ‚Im Backup‘) und ‚Damit das iPad diesen Stand bekommt: hier ‚Backup erstellen‘, dort ‚Backup laden‘ → ‚Abgleichen‘.‘",
+    "Hinweise zu Gelöschtem (R-9.3), zuletzt ‚Erstellt mit <App> am …‘.",
+    { "id": "R-1.13", "see": "base" }
+  ],
+  "notes": [
+    "Sicherung über eine Backup-Datei (AD-Bean backup, 15.19). abgeglichen wird über das Backup (15.18).",
+    "Apple: iCloud gleicht ohne Rückfrage ab; ohne Entwicklerkonto geht es bei uns über ein Backup in iCloud Drive – mit derselben Grundregel wie Apple: die neuere Änderung gilt, je Feld.",
+    "Weg: auf dem einen Gerät ‚Backup erstellen‘ → ‚In Dateien sichern‘ → iCloud Drive; auf dem anderen ‚Backup laden‘ → Datei wählen → Abfrage (15.19) → ‚Abgleichen‘ → Ergebnis.",
+    "Welche Änderung gilt, was mit Gelöschtem und Gesperrtem geschieht und die Fälle dazu stehen in R-9.3 und 15.18, nicht hier. Das rechnet createSync (Einstellung sync), im Code der Anschluss v6/ports/sync/. Er zeigt auch Abfrage und Ergebnis.",
+    "Technisch: AD-Bean backup (Liste in 15) – Kachel, Mehr-Menü, Backup erstellen, Erinnerung nach einer Ausgabe und Backup laden mit Abgleichen oder Ersetzen; Die Daten kommen aus der AD-Bean storage, der Abgleich aus createSync() (15.18). Die App baut nach den Ereignissen change und load nur ihre Ansicht neu. Jede App mit Backup nutzt die Bean – keine eigene Umsetzung (R-1.1). Regeln R-9.1, R-9.2.",
+    "In der Datei stehen neben den Daten Zeitpunkt und Gerät: das Backup enthält savedAt und savedOn.",
+    "Werte je Gerät: lastBackup ist der Zeitpunkt hinter ‚Letztes Backup‘. Glas kommt nur dann aus der Datei, wenn es auf diesem Gerät noch nicht gewählt ist. Weitere Felder nennt die App in perDevice.",
+    "Der Fuß der Seitenleiste aus tileHtml() enthält die gelbe Kachel und die graue Offline-Zeile der Bean pathmonitor.",
+    "In den Texten sind iPhone und iPad Beispiele. ‚Auf diesem iPhone‘ meint das Gerät, auf dem man gerade lädt, ‚vom iPad‘ das Gerät, von dem das Backup kommt.",
+    "‚Wie die Ausgabe‘ heißt: Den Bericht zeigt die Bean quicklook, dort stehen Vorschau, Kapsel und Mustertabelle. labels und values sind Einstellungen von createSync: Namen der Felder und wie ein Wert angezeigt wird.",
+    "Die Abfrage ist eine Sprechblase der Bean presentation, das Fenster ‚Backup‘ ein Hinweisfenster der Bean alert. ‚In einer Zeile unter dem Satz‘ steht der Dateiname, damit er nicht mitten im Satz umbricht (R-10.8).",
+    "save, folder-open und eye sind Namen von Icons, --bg ist die Hintergrundfarbe der App. onDayChange() ist ein innerer Baustein, er meldet den Wechsel des Tages um 0:00 und bei der Rückkehr in die App.",
+    "Prüfung: tests/backup.mjs bedient Menü, Backup erstellen, Backup laden (Abfrage, Abbrechen, unlesbare Datei) in jeder App und prüft Texte, Layout, Schriftgrößen und Ergebnis. Zum Abgleichen: das Prüfskript misst Fenster und Bericht (HIG).",
+    "Muster und Testfall-Liste: arbeit/APD-74 Testfall-Liste.md.",
+    "15.19 Backup erstellen und Backup laden. Apple: HIG – Activity views (Teilen-Menü) · HIG – File management (Dateien-App, iCloud Drive)",
+    "Abschnittsnummern in Klammern (z. B. 15.18) meinen die Designrichtlinie allgemein, Nummern wie R-1.5 ihren Regelkatalog."
+  ],
+  "sources": [
+    { "title": "HIG – File management", "url": "https://developer.apple.com/design/human-interface-guidelines/file-management", "checked": "2026-12-25", "text": "Auf iPad und iPhone verwalten Menschen ihre Dateien in der App Dateien, und eine Auswahl soll den ganzen Speicher zeigen, nicht nur einen Ordner. Unser Backup ist deshalb eine gewöhnliche Datei dort, z. B. in iCloud Drive, und geladen wird mit der Dateiauswahl des Systems." }
+  ]
 }

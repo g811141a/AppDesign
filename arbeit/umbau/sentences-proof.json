@@ -658,5 +658,77 @@
  "85c1d45544": {
   "to": "v6/beans/pathmonitor/bean.json",
   "as": "15.20 Offline (Start und Hinweis)"
+ },
+ "68e81d4df1": {
+  "to": "v6/beans/backup/bean.json",
+  "as": "\"id\": \"R-9.1\""
+ },
+ "0078117b0f": {
+  "to": "v6/beans/backup/bean.json",
+  "as": "\"id\": \"R-9.2\""
+ },
+ "20ce200ff9": {
+  "to": "v6/beans/backup/bean.json",
+  "as": "\"id\": \"R-9.4\""
+ },
+ "c82427cff6": {
+  "to": "v6/beans/quicklook/bean.json",
+  "as": "\"id\": \"R-6.2\""
+ },
+ "da863734c8": {
+  "to": "v6/beans/quicklook/bean.json",
+  "as": "\"id\": \"R-6.4\""
+ },
+ "30ccb0b408": {
+  "to": "v6/beans/quicklook/bean.json",
+  "as": "\"id\": \"R-6.4\""
+ },
+ "593939ae1b": {
+  "to": "v6/beans/quicklook/bean.json",
+  "as": "\"id\": \"R-6.7\""
+ },
+ "1fbbe8b441": {
+  "to": "v6/beans/quicklook/bean.json",
+  "as": "\"id\": \"G-11\""
+ },
+ "de10328f81": {
+  "to": "v6/beans/backup/bean.json",
+  "as": "das Backup enthält savedAt und savedOn."
+ },
+ "5373f7c1cd": {
+  "to": "v6/beans/backup/bean.json",
+  "as": "Ergebnis in zwei Stufen – sync.showResult(stats, savedAt, savedOn):"
+ },
+ "ffc99d4227": {
+  "to": "v6/beans/backup/bean.json",
+  "as": "Kleines Fenster ‚Abgleichen‘ (wie jede Meldung): ‚✅ Abgeglichen mit dem Backup vom iPad (13.10.2026 um 10:05).‘"
+ },
+ "6951f5b76a": {
+  "to": "v6/beans/backup/bean.json",
+  "as": "das Prüfskript misst Fenster und Bericht (HIG)."
+ },
+ "97031379b9": {
+  "to": "v6/beans/quicklook/bean.json",
+  "as": "9. Tabellen (App, HTML und PDF)"
+ },
+ "00010a3b83": {
+  "to": "v6/beans/quicklook/bean.json",
+  "as": "Ausgabe: „<App> <Titel> JJJJ.MM.TT-JJJJ.MM.TT V001“ – fortlaufender Zähler je Eintrag (gemeinsam für HTML und PDF, im Backup enthalten), nie zwei Leerzeichen hintereinander."
+ },
+ "d19b714851": {
+  "to": "v6/beans/quicklook/bean.json",
+  "as": "ablauf.mjs – checkPreview, checkPrint"
+ },
+ "aeaba3723f": {
+  "to": "v6/beans/quicklook/bean.json",
+  "as": "15.13 Tabelle"
+ },
+ "42676178af": {
+  "to": "v6/beans/quicklook/bean.json",
+  "as": "Dateinamen-Muster: Ausgabe: „<App> <Titel>"
+ },
+ "7ff8d9b7e5": {
+  "to": "v6/beans/quicklook/bean.json",
+  "as": "Siehe 9; Regeln R-6.1 bis R-6.3."
  }
 }
