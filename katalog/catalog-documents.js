@@ -4,11 +4,11 @@ const DOCUMENTS = [
   "id": "architecture",
   "title": "Zentralkern-Architektur",
   "name": "Nucleus-Modell",
-  "version": "0.24.0",
+  "version": "0.25.0",
   "date": "25.12.2026",
   "state": "Entwurf zur Freigabe",
   "href": "zentralkern-architektur.pdf",
-  "sum": "4022bdbe388dc309e4b974771d726e1869386e551234090aef7f8bc24ade213b"
+  "sum": "6c3c13f4aaeaa04730e4098cd45abf728f51be16d11d75c0db4d844a916c4646"
  },
  {
   "id": "plan",

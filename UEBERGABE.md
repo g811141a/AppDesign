@@ -6,7 +6,7 @@
 
 - **Veröffentlicht (`main`):** AppDesign 5.27.0, Reiselogbuch 3.83.0 (lädt AppDesign 5.26.0), ReiseLogBuch-Import 1.6.0. Kein Usertest offen, keine Version vorbereitet.
 - **Reiselogbuch ruht** bis Etappe 4. Ausnahme: Fehler, die Daten verlieren oder verfälschen.
-- **Arbeitszweig `bau-0063-nacht`:** Zusammenarbeitsmodell 3.33.0 (Wortlaut freigegeben 25.12.2026), Zentralkern-Architektur 0.24.0 und Umsetzungsplan 0.4.20, beide Entwurf und **nicht freigegeben**. Alle Prüfungen der Dokumente grün, PDF neu gebaut.
+- **Arbeitszweig `bau-0063-nacht`:** Zusammenarbeitsmodell 3.33.0 (Wortlaut freigegeben 25.12.2026), Zentralkern-Architektur 0.25.0 und Umsetzungsplan 0.4.20, beide Entwurf und **nicht freigegeben**. Alle Prüfungen der Dokumente grün, PDF neu gebaut.
 - **Privates Repo `Kompendien`:** fünf Fachbücher. Nie von selbst holen, nur bei Bedarf und einzeln (dessen `CLAUDE.md`).
 - 0075 ist die eine Hauptsitzung: Sie bereitet die Freigabe vor und veröffentlicht später auch.
 
@@ -29,7 +29,7 @@ Die Regel ‚Alles zur Aufgabe mit einem Befehl‘ (21.8, `brief.mjs`) kommt ers
 ## 4. Danach
 
 1. **Regeln nicht neu aufrollen:** Das Zusammenarbeitsmodell gilt 1:1, Änderungen nur, wenn der Betrieb es zeigt (Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster).
-2. Umsetzungsplan besprechen, beginnend mit Etappe 1.
+2. Der Nutzer bespricht zuerst noch das Konzept weiter. Danach den Umsetzungsplan, beginnend mit Etappe 1 (vorgestellt am 25.12.2026, Antwort offen). Konzept und Plan als 1.0.0: am 25.12.2026 noch nicht freigegeben.
 3. Freigabe von Konzept 1.0.0 (mit 22.2) und Umsetzungsplan. Danach die Frage nach einer Sicherung des Projekts, erst dann Etappe 1.
 4. Nächste AppDesign-Version nur mit Ja des Nutzers in der Sitzung, die `los` startet. Dabei: Konzept und Plan, Werkzeuge `sentences.mjs` und `concept-code.mjs`, APD-203, APD-204, die Dateien `0074 …` und `Lagebild 0074.md` vom Zweig `vorarbeit-prio1`.
 
@@ -40,7 +40,7 @@ Vom Nutzer kommen später: Style Guide mit Farbkombinationen, Zweck und Einsatzo
 - **Quelle ist die `.md` im Repo.** Neue Version: Kopfzeile, Änderungsverlauf, APD-149 im Backlog, `arbeit/APD-149 0063 Konzept Entscheidungen.md`.
 - **PDF:** Ordner außerhalb der Repos mit `npm install marked@18 mermaid@13 pdf-lib@1.17.1 playwright@1.56.1`, dann `node werkzeug/architektur.mjs --module <Ordner>`. Die Dateien mit Version im Namen liegen danach in `<Ordner>/ausgabe/`, nur diese bekommt der Nutzer. Vorher jede geänderte Seite ansehen.
 - **Prüfen:** `node werkzeug/architektur.mjs --check`, `node werkzeug/bestand.mjs --check`; `node werkzeug/veroeffentlichen.mjs probe`, dann in `../.probe-reiselogbuch` `node tests/{doku,version,schnittstelle}-regeln.mjs`, danach `… probe --loeschen`.
-- **Nächste freie Nummern:** Nucleus/E-47, APD-205, RLB-143, P-159.
+- **Nächste freie Nummern:** Nucleus/E-48, APD-205, RLB-143, P-159.
 
 ## 6. Grenzen, die weiter gelten
 

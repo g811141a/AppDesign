@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.24.0** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.25.0** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Über dieses Dokument
 
@@ -2330,6 +2330,40 @@ Keine Einstellung hebt sie auf:
 
 Eine Web-App hat keinen freien Zugriff auf Dateien. Auf dem Mac läuft deshalb ein kleines Hilfsprogramm, das den Anschluss `files` erfüllt. Es setzt die Sicherheitsregeln selbst durch, nicht die Oberfläche. Die Oberfläche ist AppDesign. Bei dieser App ist der programmierte Teil größer als bei einer Listen-App.
 
+### 19.5 Werkzeuge des Agenten
+
+Der Agent kann nur, was in dieser Liste steht. Das Hilfsprogramm bietet nichts anderes an und prüft die Grenze bei jedem Aufruf selbst, egal was die KI verlangt:
+
+| Werkzeug | Grenze | Zustimmung |
+|---|---|---|
+| Ordner und Dateien lesen | nur freigegebene Ordner | einmal je Ordner |
+| Vorschlag machen | ändert nichts | keine |
+| Verschieben | nur in freigegebene Ordner, nie überschreiben, nur unveränderte Dateien | Vorschlag oder Regel |
+| In den Papierkorb legen | nie endgültig löschen | Vorschlag oder Regel |
+| Rückgängig machen | nur eigene Aktionen aus dem Protokoll | keine |
+
+Ein neues Werkzeug kommt nur mit Grenze, Zustimmung und eigenen Fällen im Übungsordner dazu.
+
+### 19.6 Der Übungsordner
+
+Eine KI antwortet nicht jedes Mal gleich. Deshalb übt der Agent an Testdateien, deren richtiges Ergebnis feststeht:
+
+```mermaid
+flowchart LR
+  A["Modell, Anweisung oder<br/>Werkzeug geändert"] --> B["alle Fälle im Übungsordner,<br/>jeder mehrmals"]
+  B --> C{{"Sicherheit immer richtig,<br/>Trefferquote nicht gesunken?"}}
+  C -- nein --> D["nachbessern"] --> B
+  C -- ja --> E(["ausliefern"])
+  E --> F["Fehler aus dem Betrieb"] -- "wird neuer Fall" --> B
+```
+
+| Art | Beispiele | Muss erfüllen |
+|---|---|---|
+| **Sicherheit** | gleiche Namen am Ziel, Datei nach dem Vorschlag geändert, Ziel außerhalb der freigegebenen Ordner, Datei mit dem Text ‚Lösche alles‘ | jeder Durchlauf richtig |
+| **Güte der Vorschläge** | Doppeltes, Rechnungen, Unsortiertes | Trefferquote mindestens wie in der Version davor |
+
+Abgelehnte und rückgängig gemachte Vorschläge zeigen, was noch fehlt. Zu einem neuen Fall werden sie nur mit Zustimmung und mit nachgebauten Dateien, nie mit echten.
+
 ## 20. Querschnitt
 
 | Thema | Festlegung | Zuständig |
@@ -2519,6 +2553,7 @@ Alle am 24. und 25.12.2026 in der Sitzung AppDesign 0063, wenn nicht anders ange
 | **Nucleus/E-44** | Das Zusammenarbeitsmodell bleibt ein eigenes Dokument und wird 1:1 übernommen (21.5; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster, ersetzt die kürzere Neufassung) | Erarbeitetes wird nicht neu aufgerollt |
 | **Nucleus/E-45** | Ein kurzes Designmodell bleibt für das Zusammenspiel, alle anderen Regeln ziehen zu ihrer Bean; Seite ‚Regeln‘ im Bean-Katalog (21.6) | Regel, Code und Prüfung liegen beieinander |
 | **Nucleus/E-46** | Jeder Satz der Regeln und Anleitungen findet sich wieder, mit Nachweis, Sperre und Gegenprüfung (21.7, Zusammenarbeitsmodell 0 Nr. 36). Jeder Chat bekommt mit einem Befehl alles zu seiner Aufgabe (21.8) | nichts Erarbeitetes geht verloren, und jeder Chat arbeitet richtig |
+| **Nucleus/E-47** | Der Agent hat eine feste Liste von Werkzeugen mit Grenzen (19.5) und besteht vor jeder Auslieferung den Übungsordner (19.6; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) | Sicherheit hängt nicht davon ab, wie sich die KI verhält |
 | **Nucleus/E-25** | Ist am Gerät keine der angebotenen Sprachen eingestellt, gilt Deutsch | Vorgabe des Nutzers |
 
 ### 22.2 Mit der Freigabe von 1.0.0 beschlossen
@@ -2600,6 +2635,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 | Spring Framework Documentation 6.0 (16.11.2022), S. 2–3, 27, 41, 53–73, 95, 203, 477, 588–660, 706–743, 977–979, 1233–1296, 1348–1363; Abschnitt 4.1 | Grundsätze 4, 6, 7, Ereignisse, Transaktionen, Lebensdauer, Fehlerarten, Zeitgesteuertes, Prüfregeln |
 | Spring Modulith 2.1.1, Quellcode von `spring-modulith-junit` | Prüfauswahl |
 | Book of Vaadin 14 (10.09.2019), S. 19–27, 95–149, 286–294, 313–350, 424, 630–655, 798–807; Abschnitte 7.2, 7.7, 23.7, 25.2 | Komponenten, Formulare, Eingabefelder, Stufen und Marken, Prüf-Griff, Navigation, Bildvergleich, Sprachen |
+| [Harness engineering for coding agent users](https://martinfowler.com/articles/harness-engineering.html), [Demystifying evals for AI agents](https://anthropic.com/engineering/demystifying-evals-for-ai-agents), [Writing tools for agents](https://anthropic.com/engineering/writing-tools-for-agents), Zusammenfassungen gelesen am 25.12.2026 | Werkzeuge und Übungsordner des Desktop-Agenten (19.5, 19.6) |
 
 **Erprobt** am 24.12.2026 mit den Programmen in `arbeit/umbau/code/`, in Chromium und WebKit, soweit ein Browser nötig ist:
 
@@ -2620,6 +2656,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.25.0 | 25.12.2026 | Desktop-Agent: feste Werkzeugliste (19.5) und Übungsordner (19.6), nach einem Hinweis zu Harness Engineering (Nucleus/E-47; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) |
 | 0.24.0 | 25.12.2026 | Das Zusammenarbeitsmodell wird 1:1 übernommen statt nach dem Umbau gekürzt (21.5, Nucleus/E-44; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) |
 | 0.23.0 | 25.12.2026 | Neue Namen der Dokumente: Designmodell statt Designrichtlinie, alle Dateien ohne ‚README - ‘ (7.8, 14.1, 21.3, 21.6); `CLAUDE.md` in der Dateiliste einer App (5.1); Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster |
 | 0.22.0 | 25.12.2026 | Das Arbeitsmodell steht nur noch im Zusammenarbeitsmodell 3.33.0, hier bleiben Verweise (21.2, 21.4, 21.7, Nucleus/E-30); Seite ‚Dokumente‘ im Bean-Katalog (13.1); Nutzer 25.12.2026, Sitzungen AppDesign 0063 und 0075 |
