@@ -1,16 +1,20 @@
 {
-  "autoCompactEnabled": false,
-  "permissions": {
-    "allow": [
-      "mcp__claude-code-remote__create_session"
-    ]
-  },
+  "autoCompactEnabled": true,
+  "autoCompactWindow": 100000,
   "hooks": {
+    "PreCompact": [
+      {
+        "matcher": "auto",
+        "hooks": [
+          { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/probe/precompact.sh\"", "timeout": 20 }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": "",
         "hooks": [
-          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/werkzeug/context-guard.mjs\"", "timeout": 20 }
+          { "type": "command", "command": "CONTEXT_GUARD_LIMIT=180000 node \"$CLAUDE_PROJECT_DIR/werkzeug/context-guard.mjs\"", "timeout": 20 }
         ]
       }
     ]
