@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.15.2** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.16.0** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Über dieses Dokument
 
@@ -908,6 +908,34 @@ Eine App bekommt diese Bedienung fertig. Sie nennt nur, welche Aktionen ein Eint
 | **Eintrag sperren** | nur noch lesen und ausgeben, bis er entsperrt wird | Ablauf |
 
 Die genauen Maße und Zeiten stehen als Zusicherungen im Steckbrief der Bean, jede mit einer Prüfung.
+
+### 8.11 Meldungen
+
+Eine Meldung muss für sich allein verständlich sein. Vier Regeln gelten in jeder App:
+
+1. **Das Wichtigste sofort:** Ergebnis und Grund stehen in der Meldung selbst. Ein Bericht darf Einzelheiten zeigen, aber nie den Grund verstecken.
+2. **Gleich der nächste Schritt:** Kann der Benutzer etwas tun, steht die passende Schaltfläche dabei.
+3. **So leise wie möglich:** Die Art der Meldung richtet sich danach, was der Benutzer wissen muss.
+4. **‚Nichts geändert‘ nie allein:** Hat der Benutzer etwas ausgelöst und es passiert nichts, sagt die App, warum.
+
+| Was ist passiert? | So sagt es die App | Bean |
+|---|---|---|
+| Alles hat geklappt, das Ergebnis ist zu sehen | gar nicht | – |
+| Gut zu wissen, nichts zu tun | kleiner Hinweis, der nichts verdeckt und nichts unterbricht | `notice` |
+| Eine Eingabe stimmt nicht | direkt am Feld, mit dem, was zu tun ist | `validation` |
+| Der Benutzer muss etwas wissen oder entscheiden | Fenster | `alert` |
+| Es dauert länger | Fortschritt (6.8) | Ablauf |
+
+**Beispiel:** Ein Backup enthält einen Eintrag, der auf diesem Gerät gelöscht wurde.
+
+| | Text |
+|---|---|
+| **So nicht** | ‚Es hat sich nichts geändert. Hinweise im Abgleichbericht.‘ |
+| **So** | ‚1 Eintrag bleibt gelöscht, weil du ihn auf diesem Gerät gelöscht hast.‘ Schaltflächen: ‚Wiederherstellen‘ und ‚Schließen‘ |
+
+- **Die App liefert nur, was passiert ist** (Art, Zahl, Grund, mögliche Aktion). Form, Platz und Verhalten bringt die Bean mit, das Wort auf der Schaltfläche die gemeinsamen Aktionen (9.7).
+- **Eine Meldung ohne Grund** ist ein Fehler in der Beschreibung und fällt in der Prüfung auf.
+- **VoiceOver** liest jede Meldung vor, auch den kleinen Hinweis.
 
 ## 9. Texte und Sprachen
 
@@ -2089,6 +2117,7 @@ Alle am 24. und 25.12.2026 in der Sitzung AppDesign 0063, wenn nicht anders ange
 | **Nucleus/E-30** | Arbeiten mehrere Chats gleichzeitig, ändert jeder nur eine Bean; Gemeinsames ändert und veröffentlicht nur der Hauptchat (21.4) | niemand macht dem anderen etwas kaputt |
 | **Nucleus/E-31** | Sicherung des Projekts nur auf Wunsch: Claude fragt nach jeder Etappe aktiv, der Nutzer entscheidet (16.5) | zweite Kopie möglich, ohne sich festzulegen |
 | **Nucleus/E-32** | Alle Ordner heißen englisch, Dokumente zum Lesen dürfen deutsch heißen (7.8, 14.1) | eine Sprache im Code und in der Ablage |
+| **Nucleus/E-33** | Meldungen nennen Ergebnis, Grund und nächsten Schritt, so leise wie möglich, ‚nichts geändert‘ nie allein (8.11) | der Benutzer hält nichts für einen Fehler, was keiner ist |
 | **Nucleus/E-25** | Ist am Gerät keine der angebotenen Sprachen eingestellt, gilt Deutsch | Vorgabe des Nutzers |
 
 ### 22.2 Mit der Freigabe von 1.0.0 beschlossen
@@ -2184,6 +2213,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.16.0 | 25.12.2026 | Vier Regeln für Meldungen (8.11; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.15.2 | 25.12.2026 | Jede PDF wird vor dem Weitergeben als Leser durchgesehen (21.2; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.15.1 | 25.12.2026 | PDF: Seitenzahlen im Inhaltsverzeichnis (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat), Verweise im Text antippbar, Bilder bei ihrer Überschrift, kurze Tabellen auf einer Seite, größere Diagramme |
 | 0.15.0 | 25.12.2026 | Ordnerstruktur auf Englisch (7.8, 14.1; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat); der Weg dorthin steht im Umsetzungsplan, Schritte 1.6 und 4.5 |

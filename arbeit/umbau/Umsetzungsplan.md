@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 0.4.9** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.4.10** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Wozu dieser Plan
 
@@ -160,7 +160,7 @@ flowchart TB
 | 2.2 Ring auflösen | neun Beans, vier Ursachen (Kapitel 5) | kein Ring mehr, Gesten verhalten sich wie vorher |
 | 2.3 Anschlüsse | Gerätezugriffe nach `ports/`, Speicher in der Datenbank des Browsers, Abgleich mit den 24 Fällen | keine Bean spricht direkt mit dem Gerät |
 | 2.4 Ablauf | Container, Beschreibung, Einstellungen, Navigation, Vorgänge, Fehlerprotokoll | die Vorlage läuft ohne eigene Verdrahtung |
-| 2.5 Übrige Beans | Teile ohne Bean (Kapitel 6) und die restlichen Beans umbauen | jede Bean lädt allein mit dem, was ihr Steckbrief nennt |
+| 2.5 Übrige Beans | Teile ohne Bean (Kapitel 6) und die restlichen Beans umbauen, dabei alle Meldungen nach den vier Regeln (APD-204) | jede Bean lädt allein mit dem, was ihr Steckbrief nennt |
 | 2.6 **Usertest im Bean-Katalog** | Wischen, langes Drücken, Ziehen, Tastatur, Drehen auf iPhone und iPad, falls vorhanden auch mit angeschlossener Tastatur | du meldest ok |
 
 Ab Schritt 2.5 können mehrere Chats gleichzeitig arbeiten, je einer an einer Bean (Zentralkern-Architektur 21.4). Ob und wie viele, frage ich dich vorher.
@@ -233,6 +233,7 @@ Die meisten Regeln beschreiben Verhalten und ziehen unverändert zu ihrer Bean. 
 | 1 | R-1.13, R-1.14, Designrichtlinie 14 | Ordner je Bean, Steckbrief als einzige Quelle |
 | 1 | alle Stellen mit Ordnernamen, Zusammenarbeit 1 | englische Ordnernamen (1.6) |
 | 1 | Zusammenarbeit 0 Nr. 2 und 10 | AppDesign wird getrennt von den Apps geprüft, Prüfauswahl statt Stufen |
+| 2 | Designrichtlinie 15.18, R-9.2 | Das kleine Fenster nach dem Abgleichen nennt den Grund, z. B. dass ein Eintrag gelöscht bleibt (APD-204, Zentralkern-Architektur 8.11) |
 | 3 | R-3.2, R-3.9, Designrichtlinie 2 bis 4, Zusammenarbeit 0 Nr. 23 | Apple ist der Vorgabe-Stil, die Bedienung bleibt nach Apple |
 | 3 | R-5.1, R-10.1, R-10.6, R-10.7 | Deutsch und Englisch, Zahlen und Datum nach der Sprache |
 | 3 | R-10.3, R-10.4, Designrichtlinie 1 | Paket je App, Dateien einer App, Anmeldung nur bei Apps mit Server |
@@ -275,7 +276,6 @@ Diese Themen sind kein Teil des Umbaus. Sie bleiben im Backlog und bekommen dort
 
 | Thema | Vorbereitet durch |
 |---|---|
-| **RLB-6** Ausschreibungen von Reiseveranstaltern umwandeln; Probe fertig auf dem Zweig `bau-0072-rlb6`, acht Entscheidungen offen | Backup-Datei als Weg in die App (21.3) |
 | **APD-46** Abschnittsköpfe, die oben stehen bleiben · **APD-47** aufklappbare Abschnitte · **APD-48** Umsortieren durch Ziehen | Bean `sidebarlist`, Seitenmuster (8.2) |
 | **APD-49** Lade- und Fortschrittsanzeige | längere Vorgänge (6.8), entsteht schon in Schritt 2.4 |
 | **APD-52** lange Listen schonend bauen | Grenzwerte (15.8) |
@@ -283,12 +283,13 @@ Diese Themen sind kein Teil des Umbaus. Sie bleiben im Backlog und bekommen dort
 | **APD-59** Regel ‚ohne Ruckeln‘ | Grenzwerte (15.8) |
 | **APD-60** Fotos ansehen | Speicher in der Datenbank (11.2) |
 
-Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Schritte 1.1 bis 2.5 und 4.1), APD-147 (1.3 und 3.3), APD-70 (3.2), APD-202 (3.4).
+Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Schritte 1.1 bis 2.5 und 4.1), APD-147 (1.3 und 3.3), APD-203 (1.3), APD-204 (2.5), APD-70 (3.2), APD-202 (3.4). RLB-6 (Ausschreibungen umwandeln) ist erledigt, veröffentlicht als Import 1.6.0 am 25.12.2026.
 
 ## Änderungsverlauf
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.4.10 | 25.12.2026 | Meldungen nach vier Regeln in Schritt 2.5, neue Backlog-Themen APD-203 und APD-204 zugeordnet, RLB-6 erledigt (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.9 | 25.12.2026 | Schritt 0.3 erledigt: Reiselogbuch 3.83.0 veröffentlicht, Usertest P-158 alles ok (Nutzer 25.12.2026, Sitzung AppDesign 0074, im Fenster) |
 | 0.4.8 | 25.12.2026 | Schritt 1.6 steht wieder in der Tabelle von Etappe 1, breitere erste Spalte |
 | 0.4.7 | 25.12.2026 | PDF: Seitenzahlen im Inhaltsverzeichnis (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat), Verweise im Text antippbar, kurze Tabellen auf einer Seite |
