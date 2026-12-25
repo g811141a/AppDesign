@@ -253,3 +253,32 @@ function createRescue({ app, version, wait = 2000 }) {
   return { ready: () => { ready = true; } };
 }
 ```
+
+### F-5 Technische Auskunft (Nutzer 25.12.2026, Entscheidung Nucleus/E-40)
+
+Ergänzung in 16.2: Langes Drücken auf die Versionsnummer in ‚Über diese App‘ öffnet die Seite ‚Technische Auskunft‘. Sie ist bewusst versteckt, wie bei Apple, und deshalb nur so erreichbar.
+
+| Auskunft | Inhalt |
+|---|---|
+| **Einstellungen** | jeder Wert und seine Herkunft (`origin`, 5.6) |
+| **Daten** | Datenformat, letzte Umstellung, Zahl der Einträge |
+| **Start** | Dauer bis zur ersten Ansicht |
+| **Letzte Schritte** | höchstens 20 vor jedem Fehler |
+
+- **Nie Inhalte:** Ein Schritt nennt nur Namen aus dem Code, z. B. ‚open trip‘. Etwas anderes lehnt der Code ab.
+- **Im Normalfall wird nichts gespeichert:** Die Schritte stehen nur im Arbeitsspeicher. Erst ein Fehler schreibt sie mit ins Fehlerprotokoll.
+- **‚Teilen‘** schickt alles zusammen. Anders verlässt nichts das Gerät.
+
+```js
+// Die letzten Schritte, nur im Arbeitsspeicher. Erst ein Fehler schreibt sie mit ins Protokoll (16.2)
+// Ein Schritt nennt nur Namen aus dem Code, z. B. ‚open trip‘. Werte lehnt add ab, damit nie ein Inhalt hineingerät
+function createTrail({ names, limit = 20, now = Date.now }) {
+  const steps = [], begin = now();
+  const add = (action, target = '') => {
+    for (const name of [action, target]) if (name && !names.has(name)) throw new Error('trail: Schritt mit unbekanntem Namen');
+    steps.push(`${((now() - begin) / 1000).toFixed(1)} s ${action} ${target}`.trim());
+    if (steps.length > limit) steps.shift();                                       // die ältesten fallen weg
+  };
+  return { add, read: () => [...steps] };
+}
+```
