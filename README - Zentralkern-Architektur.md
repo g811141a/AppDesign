@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.19.2** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.20.0** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Über dieses Dokument
 
@@ -2432,6 +2432,36 @@ flowchart LR
 
 Jeder weitere Chat muss sich erst einlesen und kostet dadurch mehr. Er wird deshalb nur eingesetzt, wenn es sich lohnt, und nur mit Zustimmung des Nutzers.
 
+### 21.5 Das Zusammenarbeitsmodell
+
+Wie Nutzer und Claude zusammenarbeiten, steht in einem eigenen Dokument: `README - Zusammenarbeit allgemein.md` im Hauptordner von AppDesign. Es gilt für alle Apps, und jeder Chat liest es am Anfang ganz.
+
+| Dort steht | Dort steht nicht |
+|---|---|
+| wann Claude fragt und was der Nutzer freigibt | wie das Framework gebaut ist: dieses Dokument |
+| wie Muster, Usertests, Berichte und Übergaben ablaufen | Regeln einer Bean: ihr Steckbrief (7.3) |
+| Sprache, Ton und Prioritäten | was ein Werkzeug schon prüft: das Werkzeug nennt die Regel selbst |
+
+- **Kurz:** nur, was beide betrifft. Der Nutzer kann es in einem Zug lesen, und jeder Chat startet schneller.
+- **Im Bean-Katalog** steht es als PDF unter ‚Grundlagen‘, neben diesem Dokument.
+
+**Wird es neu gefasst oder gekürzt, geht nichts unbemerkt verloren.** Dafür sorgen fünf Sicherungen:
+
+1. **Das Alte bleibt** unverändert im Archiv.
+2. **Jeder Satz wird einzeln erfasst** und hat einen Nachweis:
+
+| Verbleib | Nachweis |
+|---|---|
+| bleibt | genaue Stelle im neuen Text |
+| zieht um | Stelle in einem anderen Dokument oder das Werkzeug, das ihn prüft |
+| obsolet | Grund und Ja des Nutzers |
+
+3. **Sperre:** Fehlt ein einziger Nachweis, ist die Prüfung rot, und die neue Fassung kann nicht erscheinen. Im Zweifel bleibt ein Satz.
+4. **Unabhängige Gegenprüfung:** Ein zweiter Chat, der nicht mitgeschrieben hat, vergleicht den Sinn von Alt und Neu. Dann beantwortet er typische Fälle allein aus dem neuen Text.
+5. **Der Nutzer entscheidet** über jeden Wegfall und sieht je Regel Alt und Neu nebeneinander.
+
+**Obsolet** heißt nur, dass der Anlass weggefallen ist. ‚Zu lang‘ oder ‚selten gebraucht‘ ist kein Grund.
+
 ## 22. Entscheidungen
 
 ### 22.1 Vom Nutzer getroffen
@@ -2474,6 +2504,7 @@ Alle am 24. und 25.12.2026 in der Sitzung AppDesign 0063, wenn nicht anders ange
 | **Nucleus/E-41** | Steckbrief ergänzt (7.3), feste Fehlernamen und Höchstwartezeit (10), eine Uhr (6.1), Dateien zuerst ganz prüfen (11.5), Bestätigung vom Server (11.3), Prüfregeln 9 bis 11 (15.5) | Lücken aus dem Abgleich mit den fünf Fachbüchern |
 | **Nucleus/E-42** | Feste Stufen, Farbpaare, Marken für Zustände, Zahlen gleich breit (8.17) | einheitlich und in jedem Stil lesbar |
 | **Nucleus/E-43** | Innerer Code steht hier nur, bis er gebaut ist. Beispiele bleiben (21.2) | Code steht nur an einer Stelle und veraltet nicht |
+| **Nucleus/E-44** | Die Zusammenarbeit bleibt ein eigenes Dokument und wird nach dem Umbau kürzer gefasst, mit fünf Sicherungen (21.5) | jeder Chat startet schneller, und nichts geht verloren |
 | **Nucleus/E-25** | Ist am Gerät keine der angebotenen Sprachen eingestellt, gilt Deutsch | Vorgabe des Nutzers |
 
 ### 22.2 Mit der Freigabe von 1.0.0 beschlossen
@@ -2575,6 +2606,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.20.0 | 25.12.2026 | Das Zusammenarbeitsmodell: eigenes Dokument, kürzere Neufassung mit fünf Sicherungen (21.5; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.19.2 | 25.12.2026 | Fachbücher werden nur bei Bedarf und einzeln geholt (13.4; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.19.1 | 25.12.2026 | Die Fachbücher liegen im privaten Repo `Kompendien` (13.4; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.19.0 | 25.12.2026 | Code im Konzept kommt aus geprüften Dateien. Innerer Code fällt heraus, sobald er gebaut ist, Beispiele bleiben (21.2; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |

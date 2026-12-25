@@ -283,19 +283,19 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 
 | | Titel | Neuer Platz | Stand | Wortlaut |
 |---|---|---|---|---|
-| Zusammenarbeit 0 Nr. 1 | Testfall-Liste vor jedem Bau | zusammenarbeit | bleibt |  |
+| Zusammenarbeit 0 Nr. 1 | Testfall-Liste vor jedem Bau | zusammenarbeit | bleibt | ändert sich: Testfälle einer Bean als Zusicherungen im Steckbrief |
 | Zusammenarbeit 0 Nr. 2 | Prüfen parallel und sparsam | zusammenarbeit | bleibt | ändert sich: AppDesign wird getrennt geprüft, Prüfauswahl statt Stufen |
 | Zusammenarbeit 0 Nr. 3 | Regeln schlank halten | zusammenarbeit | bleibt |  |
 | Zusammenarbeit 0 Nr. 4 | Allgemeine Regel immer erfragen | zusammenarbeit | bleibt |  |
 | Zusammenarbeit 0 Nr. 5 | Safari nachbilden | zusammenarbeit | bleibt |  |
 | Zusammenarbeit 0 Nr. 6 | Muster | zusammenarbeit | bleibt |  |
 | Zusammenarbeit 0 Nr. 7 | Auswahlfenster | zusammenarbeit | bleibt |  |
-| Zusammenarbeit 0 Nr. 8 | Sammelversionen und kleine Versionen | zusammenarbeit | bleibt |  |
-| Zusammenarbeit 0 Nr. 9 | Veröffentlichen mit dem Skript | zusammenarbeit | bleibt |  |
+| Zusammenarbeit 0 Nr. 8 | Sammelversionen und kleine Versionen | zusammenarbeit | bleibt | ändert sich: AppDesign und Apps getrennt veröffentlicht |
+| Zusammenarbeit 0 Nr. 9 | Veröffentlichen mit dem Skript | zusammenarbeit | bleibt | ändert sich: AppDesign und Apps getrennt veröffentlicht |
 | Zusammenarbeit 0 Nr. 10 | Ablage und feste Fassung | zusammenarbeit | bleibt | ändert sich: Paket je App |
 | Zusammenarbeit 0 Nr. 11 | Bericht | zusammenarbeit | bleibt |  |
-| Zusammenarbeit 0 Nr. 12 | Ein Thema je Sitzung | zusammenarbeit | bleibt |  |
-| Zusammenarbeit 0 Nr. 13 | Übergabe nach dem Thema | zusammenarbeit | bleibt |  |
+| Zusammenarbeit 0 Nr. 12 | Ein Thema je Sitzung | zusammenarbeit | bleibt | ändert sich: ein Chat je Bean |
+| Zusammenarbeit 0 Nr. 13 | Übergabe nach dem Thema | zusammenarbeit | bleibt | ändert sich: ein Chat je Bean |
 | Zusammenarbeit 0 Nr. 14 | Übergabe | zusammenarbeit | bleibt |  |
 | Zusammenarbeit 0 Nr. 15 | Beginn einer Sitzung | zusammenarbeit | bleibt |  |
 | Zusammenarbeit 0 Nr. 16 | Übergabe statt Gedächtnis | zusammenarbeit | bleibt |  |
@@ -311,7 +311,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | Zusammenarbeit 0 Nr. 27 | Nur Belegtes | zusammenarbeit | bleibt |  |
 | Zusammenarbeit 0 Nr. 28 | Jede Frage im Fenster | zusammenarbeit | bleibt |  |
 | Zusammenarbeit 0 Nr. 29 | Regeln nur mit Genehmigung | zusammenarbeit | bleibt |  |
-| Zusammenarbeit 0 Nr. 30 | Hilfsagenten nur, wenn sie sich lohnen, mit Zwischenständen | zusammenarbeit | bleibt |  |
+| Zusammenarbeit 0 Nr. 30 | Hilfsagenten nur, wenn sie sich lohnen, mit Zwischenständen | zusammenarbeit | bleibt | ändert sich: ein Chat je Bean, Gemeinsames im Hauptchat |
 | Zusammenarbeit 0 Nr. 31 | Prioritäten | zusammenarbeit | bleibt |  |
 | Zusammenarbeit 0 Nr. 32 | Umbau auf AppDesign 6 | zusammenarbeit | bleibt | ändert sich: entfällt nach dem Umbau |
 | Zusammenarbeit 0 Nr. 33 | Zentralkern-Architektur | zusammenarbeit | bleibt | ändert sich: Verweis auf den Plan entfällt |

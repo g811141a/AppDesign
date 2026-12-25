@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 0.4.14** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.4.15** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Wozu dieser Plan
 
@@ -200,12 +200,20 @@ Ab Schritt 2.5 können mehrere Chats gleichzeitig arbeiten, je einer an einer Be
 | 4.2 Daten übernehmen | aus dem heutigen Speicher in die Datenbank, der alte Bestand bleibt als Kopie. Die App behält Adresse und Symbol auf dem Home-Bildschirm. ReiseLogBuch-Import liest die Felder aus der Beschreibung statt aus `index.html` | Probe mit alten Backups, vorwärts und rückwärts, und mit einer schon installierten App; Selbsttest des Imports grün |
 | 4.3 Voller Prüflauf | beide Browser, alle Ansichten, Textgrößen und Bedienungshilfen | alles grün, Bestandsliste ohne offenen Eintrag |
 | 4.4 **Usertest des Reiselogbuchs** | ein Durchgang auf iPhone und iPad in ‚Reiselogbuch Test‘, mit einer Kopie deiner Reisen aus einem Backup | du meldest ok, erst danach wird die echte App umgestellt |
-| 4.5 Abschluss | Aufräumen und Archiv, siehe unten | Designrichtlinie, Zusammenarbeit und CLAUDE.md passen zum neuen Stand |
+| 4.5 Abschluss | Zusammenarbeit neu fassen, Aufräumen und Archiv, siehe unten | Designrichtlinie, Zusammenarbeit und CLAUDE.md passen zum neuen Stand |
+
+**Zusammenarbeit neu fassen (4.5):** Bis dahin ändert sich je Etappe nur, was sonst falsch wäre (Kapitel 7). Danach entsteht die kürzere Fassung 4.0.0, mit den fünf Sicherungen aus Zentralkern-Architektur 21.5:
+
+1. **Erfassen:** Die heutige Fassung 3.32.0 kommt unverändert ins Archiv. Ein Werkzeug zerlegt sie in einzelne Sätze, rund 300. Bisher kennt die Bestandsliste nur die 42 Regeln, das ist dafür zu grob. Was du während des Umbaus freigibst, kommt dazu.
+2. **Schreiben:** Jeder Satz bekommt seinen Nachweis: Stelle im neuen Text, neuer Ort oder ‚obsolet‘ mit Grund.
+3. **Sperre:** Solange ein Nachweis fehlt, ist die Prüfung rot. Gegenprobe: Ein gelöschter Satz muss auffallen.
+4. **Gegenprüfen:** Ein zweiter Chat vergleicht den Sinn und beantwortet typische Fälle nur aus dem neuen Text. Er startet erst mit deinem Ja.
+5. **Freigeben:** Du bekommst je Regel Alt und Neu nebeneinander und die Liste der obsoleten Sätze, in Portionen. Ohne dein Ja entfällt nichts.
 
 **Beim Abschluss (4.5):**
 - Die alten Versionen ziehen von `fassung` nach `releases` um. Vorher wird geprüft, dass keine App mehr aus `fassung` lädt und beide Geräte auf der neuen Version laufen.
-- Umsetzungsplan, Bestandsliste und alte Regeln kommen ins Archiv des Repos (`arbeit/umbau/archiv/`). Die Bestandsliste bleibt der Nachweis, wohin jede alte Regel und Prüfung gewandert ist.
-- Der Link auf den Plan verschwindet aus dem Bean-Katalog, das Konzept bleibt.
+- Umsetzungsplan, Bestandsliste, Satzliste und alte Regeln kommen ins Archiv des Repos (`arbeit/umbau/archiv/`). Die Bestandsliste bleibt der Nachweis, wohin jede alte Regel und Prüfung gewandert ist.
+- Der Link auf den Plan verschwindet aus dem Bean-Katalog, das Konzept bleibt, die Zusammenarbeit kommt als PDF dazu.
 - Zusammenarbeit 0 Nr. 32 (ein Ja je Etappe) entfällt, danach gelten wieder Nr. 21 und 22. In Nr. 33 und in `CLAUDE.md` entfällt der Verweis auf den Plan.
 - Im Konzept entfällt der Hinweis ‚Zielbild‘, denn dann ist es der tatsächliche Stand.
 
@@ -249,14 +257,18 @@ Die meisten Regeln beschreiben Verhalten und ziehen unverändert zu ihrer Bean. 
 | 1 | alle Stellen mit Ordnernamen, Zusammenarbeit 1 | englische Ordnernamen (1.6) |
 | 1 | Zusammenarbeit 0 Nr. 2 und 10 | AppDesign wird getrennt von den Apps geprüft, Prüfauswahl statt Stufen |
 | 2 | Designrichtlinie 15.18, R-9.2 | Das kleine Fenster nach dem Abgleichen nennt den Grund, z. B. dass ein Eintrag gelöscht bleibt (APD-204, Zentralkern-Architektur 8.11) |
-| 3 | R-3.2, R-3.9, Designrichtlinie 2 bis 4, Zusammenarbeit 0 Nr. 23 | Apple ist der Vorgabe-Stil, die Bedienung bleibt nach Apple |
 | 2 | R-9.2, R-9.3 | Hinweis vor dem Abgleichen, wenn eine Uhr falsch geht (Zentralkern-Architektur 11.7) |
+| 2 | Bean-Liste, `storage`: Meldung ‚Speichern fehlgeschlagen‘ | Hinweis ‚Noch nicht gespeichert‘ bleibt stehen, bis es gelungen ist (6.9) |
+| 2 | Zusammenarbeit 0 Nr. 12, 13 und 30 | ein Chat je Bean, Gemeinsames nur im Hauptchat (21.4) |
+| 2 | Zusammenarbeit 0 Nr. 1 | Testfälle einer Bean stehen als Zusicherungen in ihrem Steckbrief (7.3) |
+| 3 | R-3.2, R-3.9, Designrichtlinie 2 bis 4, Zusammenarbeit 0 Nr. 23 | Apple ist der Vorgabe-Stil, die Bedienung bleibt nach Apple |
 | 3 | R-3.3 | Bedeutung statt Farbton, denn Blau, Grün und Rot sind dann nur noch die Vorgabe (8.13). Grün steht auch für ‚erledigt‘, Orange für ‚Achtung‘ |
 | 3 | Designrichtlinie 2 und 3 | Farbpaare, Stufen für Abstände, Zahlen gleich breit (8.17) |
-| 2 | Bean-Liste, `storage`: Meldung ‚Speichern fehlgeschlagen‘ | Hinweis ‚Noch nicht gespeichert‘ bleibt stehen, bis es gelungen ist (6.9) |
 | 3 | Zusammenarbeit 0 Nr. 11 | große Änderungen testest du zuerst in der Testversion, ich frage dich jedes Mal vorher (16.6) |
 | 3 | R-5.1, R-10.1, R-10.6, R-10.7 | Deutsch und Englisch, Zahlen und Datum nach der Sprache |
 | 3 | R-10.3, R-10.4, Designrichtlinie 1 | Paket je App, Dateien einer App, Anmeldung nur bei Apps mit Server |
+| 3 | Zusammenarbeit 0 Nr. 8 und 9 | AppDesign und Apps werden getrennt veröffentlicht (14.5) |
+| 4 | ganze Zusammenarbeit | kürzere Fassung 4.0.0 (4.5) |
 | 4 | R-7.2 | lädt die App sich selbst neu, bleibt sie an derselben Stelle |
 | 4 | R-6.6 | Tabelle zusätzlich am Desktop, nur mit der Kommerzanwendung |
 
@@ -288,6 +300,7 @@ In `CLAUDE.md`, Abschnitt ‚Zuerst lesen‘:
 | Gesten fühlen sich am Gerät anders an | eigener Schritt, deine Messungen werden nachgespielt, Usertest schon in Etappe 2 |
 | Eine Prüfung zieht um, prüft aber nichts mehr | Gegenprobe in jedem Schritt (Kapitel 3) |
 | Daten gehen beim Wechsel des Speichers verloren | Kopie des alten Bestands, Probe in beide Richtungen, vorher Backup |
+| Beim Kürzen der Zusammenarbeit geht eine Regel verloren | Nachweis für jeden Satz, Sperre, Gegenprüfung durch einen zweiten Chat, dein Ja zu jedem Wegfall (4.5) |
 | Ein Chat hält das Zielbild für gebaut | Hinweis vorne im Konzept, Stand in diesem Plan |
 
 ## 10. Danach: offene Themen
@@ -309,6 +322,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.4.15 | 25.12.2026 | Schritt 4.5: Zusammenarbeit wird mit fünf Sicherungen kürzer gefasst; Kapitel 7 um betroffene Regeln der Zusammenarbeit ergänzt (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.14 | 25.12.2026 | Kapitel 3: Innerer Code verlässt das Konzept, sobald er gebaut ist, mit Zuordnung zu den Schritten (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.13 | 25.12.2026 | Schritte 1.2, 2.1, 2.3 bis 2.5 und 3.1 sowie Kapitel 6 und 7 nach den 15 Punkten aus den Fachbüchern ergänzt (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.12 | 25.12.2026 | Kapitel 7: Testversion nur bei großen Änderungen und nach Rückfrage (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
