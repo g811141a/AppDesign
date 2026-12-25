@@ -1,0 +1,70 @@
+// AppDesign · Prüfung von werkzeug/layers.mjs, den Schichten in v6/ (Zentralkern-Architektur 15.10, Umsetzungsplan Schritt 1.3, APD-149/L-1 bis APD-149/L-6)
+// Zu jeder Zeile der Tabelle in 15.10 ein eingebauter Verstoß in einem kleinen Baum auf Zeit; jeder muss rot werden und Datei, Zeile und richtigen Weg nennen.
+// Aufruf: node tests/layers.mjs (braucht kein Playwright). Gegenproben, müssen rot werden:
+//   --gegenprobe device   Gerätezugriffe nicht erkannt · --gegenprobe owner   fremde Namen nicht erkannt · --gegenprobe known   Neues zählt nicht · --gegenprobe scope   Gültigkeitsbereich nicht beachtet
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const at = process.argv.indexOf('--gegenprobe'), broken = at >= 0 ? process.argv[at + 1] : null;
+const root = fileURLToPath(new URL('../', import.meta.url)), dir = mkdtempSync(join(tmpdir(), 'layers-')), errors = [], check = (ok, text) => { if (!ok) errors.push(text); };
+process.on('exit', () => rmSync(dir, { recursive: true, force: true }));
+const WEAKER = { device: ["from !== 'ports' && DEVICE.has(u.name)", 'false'], owner: ['!allowed(u.file, u.to, cards)', 'false'], known: ['now.length > before', 'false'], scope: ['new Set(globalScope.through.map(r => r.identifier))', '{ has: () => true, *[Symbol.iterator]() { const l = []; (function w(n) { if (!n || typeof n !== "object") return; if (n.type === "Identifier") l.push(n); for (const v of Object.values(n)) w(v); })(ast); yield* l; } }'] };
+let code = readFileSync(`${root}werkzeug/layers.mjs`, 'utf8');
+if (broken) { const [from, to] = WEAKER[broken] ?? []; if (!from || !code.includes(from)) { console.error(`✗ layers: Gegenprobe ‚${broken}‘ gibt es nicht oder sie passt nicht mehr`); process.exit(2); } code = code.replace(from, () => to); }
+writeFileSync(join(dir, 'layers.mjs'), code); cpSync(`${root}werkzeug/external.mjs`, join(dir, 'external.mjs'));
+const run = (...args) => { const r = spawnSync(process.execPath, [join(dir, 'layers.mjs'), ...args], { encoding: 'utf8' }); return { code: r.status, text: r.stdout + r.stderr }; };
+
+// L-1 der Stand im Repo
+const now = run('--root', root, '--check'); check(now.code === 0, `APD-149/L-1 v6/: ${now.text}`);
+
+// Kleiner Baum: field nennt im Steckbrief notice und den Anschluss share, nicht alert und nicht storage
+const TREE = { 'v6/base/html.js': 'const setHtml = () => {};', 'v6/base/text.js': 'const plural = n => n;', 'v6/flow/container.js': 'const createContainer = () => {};', 'v6/flow/launch.js': 'const launch = () => {};', 'v6/beans/alert/bean.js': 'const createAlert = () => {};', 'v6/beans/alert/layout.js': 'const alertLayouts = [];',
+  'v6/beans/notice/bean.js': 'const createNotice = () => {};', 'v6/beans/field/bean.js': 'const createField = () => {};', 'v6/beans/field/bean.json': '{"requires":["notice"],"optional":[],"ports":["share"]}', 'v6/ports/share/port.js': 'const shareFiles = () => {};', 'v6/ports/storage/port.js': 'const pageStorage = {};',
+  'app/app.js': 'const app = AD.createContainer();', 'app/rules.js': 'const rules = {};', 'werkzeug/layers.json': '{"exceptions":[],"known":{}}' };
+let n = 0;
+function tried(file, line, { module, list } = {}) {
+  const base = join(dir, `tree-${++n}`), tree = { ...TREE }; if (list) tree['werkzeug/layers.json'] = JSON.stringify(list);
+  tree[file] += `\n${line}\n`;
+  for (const [f, t] of Object.entries(tree)) { mkdirSync(dirname(join(base, f)), { recursive: true }); writeFileSync(join(base, f), module && f.endsWith('.js') ? t.replace(/^const/, 'export const') : t); }
+  return { ...run('--root', base, '--app', join(base, 'app'), '--check'), base };
+}
+const FIELD = 'v6/beans/field/bean.js', APP = 'app/app.js', PORT = 'v6/ports/share/port.js', BASE = 'v6/base/html.js', FLOW = 'v6/flow/launch.js';
+const red = (id, what, file, line, way, options) => { const r = tried(file, line, options), where = `${file.replace(/^(v6|app)\//, '')}:2 `; check(r.code === 1 && r.text.includes(where) && r.text.includes(way), `${id} ${what} wird nicht mit Datei, Zeile und Weg gemeldet: ${line} → ${r.text.trim().slice(0, 200)}`); };
+const green = (id, what, file, line, options) => { const r = tried(file, line, options); check(r.code === 0, `${id} Fehlalarm, ${what}: ${line} → ${r.text.trim().slice(0, 200)}`); };
+
+// L-2 je Zeile der Tabelle ein Verstoß: [Teil, Datei, Code, als Modul oder null, richtiger Weg]
+for (const [what, file, line, module, way] of [
+  ['App benutzt die Seite', APP, 'document.title;', null, 'eigene Ansicht liefert HTML (5.5)'], ['App benutzt window', APP, 'window.scrollTo(0, 0);', null, 'eigene Ansicht'], ['Fachregel benutzt die Seite', 'app/rules.js', 'document.title;', null, 'eigene Ansicht'], ['App benutzt das Gerät', APP, 'localStorage.a;', null, 'über den Ablauf'],
+  ['App ruft eine Bean', APP, 'AD.createAlert();', "import { createAlert } from '../v6/beans/alert/bean.js';", 'unter beans.alert (5.5)'], ['App ruft einen Anschluss', APP, 'AD.shareFiles();', null, 'über den Ablauf'],
+  ['Ablauf benutzt das Innere einer Bean', FLOW, 'alertLayouts.length;', "import { alertLayouts } from '../beans/alert/layout.js';", 'Schnittstelle in beans/alert/bean.js'], ['Ablauf benutzt das Gerät', FLOW, "fetch('a');", null, 'Anschluss network'], ['Ablauf ruft die App', FLOW, 'onDialogOpen();', null, 'Beschreibung der App'],
+  ['Bean ruft den Ablauf', FIELD, 'launch();', "import { launch } from '../../flow/launch.js';", 'Ereignis melden'], ['Bean ruft die App', FIELD, 'onDialogOpen();', null, 'Ereignis melden'], ['Bean benutzt eine nicht genannte Bean', FIELD, 'createAlert();', "import { createAlert } from '../alert/bean.js';", 'unter requires oder optional nennen'],
+  ['Bean benutzt einen nicht genannten Anschluss', FIELD, 'pageStorage.a;', "import { pageStorage } from '../../ports/storage/port.js';", 'unter ports nennen'], ['Bean benutzt das Gerät', FIELD, 'localStorage.a;', null, 'Anschluss storage'],
+  ['Anschluss ruft eine Bean', PORT, 'createNotice();', "import { createNotice } from '../../beans/notice/bean.js';", 'Ergebnis zurückgeben'], ['Anschluss ruft den Ablauf', PORT, 'launch();', "import { launch } from '../../flow/launch.js';", 'Ergebnis zurückgeben'], ['Anschluss ruft die App', PORT, 'onSave();', null, 'Ergebnis zurückgeben'], ['Anschluss ruft einen anderen', PORT, 'pageStorage.a;', "import { pageStorage } from '../storage/port.js';", 'Ergebnis zurückgeben'],
+  ['Grundlage benutzt eine Bean', BASE, 'createAlert();', "import { createAlert } from '../beans/alert/bean.js';", 'dorthin verschieben'], ['Grundlage benutzt einen Anschluss', BASE, 'shareFiles();', "import { shareFiles } from '../ports/share/port.js';", 'dorthin verschieben'], ['Grundlage benutzt den Ablauf', BASE, 'launch();', "import { launch } from '../flow/launch.js';", 'dorthin verschieben'], ['Grundlage benutzt das Gerät', BASE, 'navigator.share({});', null, 'Anschluss share'],
+]) { red('APD-149/L-2', what, file, line, way); if (module && file !== APP) red('APD-149/L-2 (Module)', what, file, module, way, { module: true }); }
+
+// L-3 andere Schreibweisen derselben Zugriffe
+for (const line of ['window.localStorage.a;', "window['localStorage'];", "globalThis.fetch('a');", 'window.navigator.share({});', 'navigator?.share({});', 'const { share } = navigator;', 'const { localStorage: a } = window;', "window.addEventListener('offline', () => {});", "document.execCommand('copy');", 'const nav = navigator;', '`${createAlert()}`;', 'const a = {}; a[createAlert];', 'const b = { createAlert };', 'AD.createAlert();']) red('APD-149/L-3', 'die Schreibweise', FIELD, line, '');
+for (const line of ["import('../alert/bean.js');", "export { createAlert } from '../alert/bean.js';"]) red('APD-149/L-3 (Module)', 'die Schreibweise', FIELD, line, 'nennen (7.3)', { module: true });
+
+// L-4 Erlaubtes und gleiche Namen mit anderer Bedeutung bleiben grün
+for (const [file, line, options] of [[FIELD, 'createNotice(); shareFiles(); setHtml(document.body);'], [FLOW, 'createAlert(); shareFiles(); createContainer(); plural(1);'], [APP, 'AD.launch(); AD.plural(1); rules.a;'], [PORT, "navigator.share({}); localStorage.a; fetch('a'); setHtml();"], [FIELD, "import { createNotice } from '../notice/bean.js';", { module: true }],
+  [FIELD, '(createAlert => createAlert())(() => {});'], [FIELD, 'const o = { createAlert: 1, fetch() {} }; o.createAlert; o.fetch();'], [FIELD, "'createAlert localStorage'; // createAlert(); fetch()"], [FIELD, '{ const print = () => {}; print(); }'], [FIELD, "document.execCommand('delete'); navigator.maxTouchPoints; 'share' in navigator;"], [FIELD, "/createAlert/.test('');"]]) green('APD-149/L-4', 'das ist erlaubt', file, line, options);
+
+// L-5 die Liste: Bekanntes ist grün, einer mehr rot, Behobenes muss heraus, --tidy nimmt nur heraus
+const known = c => ({ exceptions: [], known: { 'beans/field/bean.js': { createAlert: c } } });
+green('APD-149/L-5', 'ein bekannter Verstoß', FIELD, 'createAlert();', { list: known(1) });
+red('APD-149/L-5', 'ein zweiter neben einem bekannten', FIELD, 'createAlert(); createAlert();', '2-mal, bekannt 1-mal', { list: known(1) });
+const fixed = tried(FIELD, 'createAlert();', { list: known(2) }); check(fixed.code === 1 && /‚createAlert‘ ist behoben \(1 statt 2\)/.test(fixed.text), `APD-149/L-5 ein behobener Verstoß bleibt unbemerkt: ${fixed.text}`);
+run('--root', fixed.base, '--tidy'); check(run('--root', fixed.base, '--check').code === 0, 'APD-149/L-5 nach --tidy ist die Liste nicht grün');
+const fresh = tried(FIELD, 'createAlert();'); run('--root', fresh.base, '--tidy'); check(run('--root', fresh.base, '--check').code === 1, 'APD-149/L-5 --tidy trägt einen neuen Verstoß ein');
+// L-6 Ausnahmen: nur mit Grund, nur solange gebraucht
+const except = why => ({ exceptions: [{ file: 'beans/field/bean.js', names: ['localStorage'], why }], known: {} });
+green('APD-149/L-6', 'eine Ausnahme mit Grund', FIELD, 'localStorage.a;', { list: except('Notansicht') });
+for (const [what, line, why, message] of [['ohne Grund', 'localStorage.a;', '', 'hat keinen Grund'], ['die niemand braucht', '', 'Notansicht', 'wird nicht mehr gebraucht'], ['für einen anderen Namen', 'sessionStorage.a;', 'Notansicht', '‚sessionStorage‘']]) { const r = tried(FIELD, line, { list: except(why) }); check(r.code === 1 && r.text.includes(message), `APD-149/L-6 eine Ausnahme ${what} wird nicht gemeldet: ${r.text}`); }
+
+if (errors.length) { console.error(errors.map(e => `✗ layers: ${e}`).join('\n')); process.exit(1); }
+console.log(`✓ layers: ${now.text.trim().replace(/^✓ layers: /, '')}, ${n} eingebaute Fälle stimmen (APD-149/L-1 bis L-6)`);
