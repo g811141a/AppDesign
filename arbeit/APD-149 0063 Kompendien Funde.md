@@ -150,3 +150,43 @@ function checkField(create, { enter, sample, empty = null }) {
   return errors;
 }
 ```
+
+### F-3 Der feste Weg jedes Befehls (Nutzer 25.12.2026, Entscheidung Nucleus/E-38)
+
+Neuer Abschnitt am Ende von Kapitel 6, Verweise aus 5.2, 6.6 und 8.15:
+
+1. **Erlaubt und möglich?** Sonst nennt die App den Grund.
+2. **Nachfragen,** nur wenn etwas endgültig verloren ginge.
+3. **Ausführen und prüfen.** Stimmt danach etwas nicht, gilt der Stand von vorher.
+4. **Speichern.**
+5. **Melden,** erst wenn wirklich gespeichert ist.
+
+- **Scheitert das Speichern,** bleibt die Änderung sichtbar. Der Hinweis ‚noch nicht gespeichert‘ mit ‚Erneut versuchen‘ und ‚Backup erstellen‘ bleibt stehen, bis das Speichern gelungen ist.
+- **Kein Schritt lässt sich überspringen.** Ein Befehl macht nur seine eigenen Angaben, z. B. `available`.
+- **Kein Aspekt (AOP):** Der Weg steht an einer Stelle im Ablauf und ist dort zu lesen.
+
+Geprüft: acht Fälle, darunter fehlendes Recht, Abbruch, Fehler mittendrin und gescheitertes Speichern.
+
+```js
+// Der feste Weg jedes Befehls. Was gefragt, gezeichnet, gespeichert und gemeldet wird, stellt der Ablauf bereit (flow)
+async function runCommand(command, entry, flow) {
+  if (!flow.allowed(command)) return flow.tell(command, 'right');
+  const reason = command.available?.(entry);
+  if (reason) return flow.tell(command, reason);
+  if (command.final && !await flow.confirm(command)) return 'cancelled';           // nur, wenn etwas endgültig weg wäre
+  const before = structuredClone(entry);
+  try {
+    await command.execute(entry);
+    const errors = flow.check(entry);
+    if (errors.length) throw Object.assign(new Error('check'), { errors });
+  } catch (error) {                                                                // nichts halb Geändertes bleibt stehen
+    for (const key of Object.keys(entry)) delete entry[key];
+    Object.assign(entry, before);
+    flow.draw(entry);
+    return flow.fail(command, error);
+  }
+  flow.draw(entry);
+  if (!await flow.save(entry)) return flow.unsaved(command);                       // Änderung bleibt sichtbar, Hinweis bleibt bis gespeichert ist
+  return flow.report(command);
+}
+```
