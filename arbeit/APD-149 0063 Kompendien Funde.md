@@ -1,6 +1,6 @@
 # Funde aus den fünf Kompendien (Sitzung AppDesign 0063)
 
-**Stand 25.12.2026** · Vorschläge zur Diskussion, freigegeben ist nur, was unten bei ‚Freigegeben‘ steht. Verglichen mit Zentralkern-Architektur 0.17.1, Umsetzungsplan 0.4.12, Designrichtlinie und `v5/design.css`.
+**Stand 25.12.2026** · Alle 15 Vorschläge sind freigegeben und in Zentralkern-Architektur 0.18.0 und Umsetzungsplan 0.4.13 eingearbeitet. Verglichen wurde mit Zentralkern-Architektur 0.17.1, Umsetzungsplan 0.4.12, Designrichtlinie und `v5/design.css`.
 
 ## Gelesen
 
@@ -42,7 +42,7 @@ Seitenzahlen wie gedruckt: K = Kursnotizen (jhu784) · B = Spring Boot Reference
 
 ## Freigegeben
 
-Alles Freigegebene kommt gesammelt in die nächste Fassung des Konzepts, sobald alle Vorschläge besprochen sind.
+Eingearbeitet in Zentralkern-Architektur 0.18.0. Bei Abweichungen gilt das Konzept.
 
 ### F-1 Lebensdauer einer Bean (Nutzer 25.12.2026, Entscheidung Nucleus/E-36)
 
@@ -314,3 +314,14 @@ function createTrail({ names, limit = 20, now = Date.now }) {
 - Eine Prüfung nennt alle Abweichungen, nicht nur die erste.
 - Ein Netzaufruf, den die Prüfung nicht erwartet, ist rot.
 - Auch jedes Seitenmuster (8.2) hat einen Prüf-Griff.
+
+### S-1 bis S-4 Style Guide (Nutzer 25.12.2026, Entscheidung Nucleus/E-42)
+
+Wortlaut in Zentralkern-Architektur 8.17. Werte der Marken aus dem Muster, das der Nutzer gesehen hat (Schrift auf Fläche):
+
+| Zustand | Hell | Dunkel |
+|---|---|---|
+| Erledigt | `#1b6e30` auf `#e1f4e6`, 5,5 : 1 | `#6fdc88` auf `#17361f`, 7,7 : 1 |
+| Achtung | `#8f4500` auf `#fdecd8`, 6,0 : 1 | `#ffb957` auf `#3f2b0e`, 7,9 : 1 |
+| Fehler | `#a8221b` auf `#fde6e4`, 6,1 : 1 | `#ff958e` auf `#47211f`, 6,6 : 1 |
+| Hinweis | `#4c4c52` auf `#e8e8ed`, 7,0 : 1 | `#d0d0d5` auf `#3e3e42`, 6,9 : 1 |

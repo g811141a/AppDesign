@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 0.4.12** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.4.13** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Wozu dieser Plan
 
@@ -129,7 +129,7 @@ flowchart TB
 | Schritt | Was geschieht | Fertig, wenn |
 |---|---|---|
 | 1.1 Ordner `v6/` | `ui.js` und `design.css` in Ordner je Bean und für die Grundlage zerlegen | wieder zusammengesetzt sind sie Zeichen für Zeichen gleich wie 5.26.0 |
-| 1.2 Steckbriefe | `bean.json` für alle 35 Beans, aus der Bean-Liste erzeugt | Steckbrief und Code stimmen überein, das Werkzeug zeigt Abhängigkeiten und Ringe |
+| 1.2 Steckbriefe | `bean.json` für alle 35 Beans, aus der Bean-Liste erzeugt, mit `scope` und `optional` (Zentralkern-Architektur 6.5) | Steckbrief und Code stimmen überein, das Werkzeug zeigt Abhängigkeiten und Ringe |
 | 1.3 Prüfumgebung | je Bean eine eigene Prüfung im Katalog, Vergleich alt gegen neu, Bildvergleich, Meldung unbekannter und doppelter Namen | ein eingebauter Unterschied wird in allen dreien rot |
 | 1.4 Safari-Modell | alle 29 Erfahrungen mit Messwert an einer Stelle | jede hat eine Prüfung oder ist als ‚nur Wissen‘ gekennzeichnet |
 | 1.5 Quellen | 184 Quellen, 13 Vergleichsbilder und 17 Abweichungen von Apple in die Steckbriefe, Seite ‚Quellen‘ im Bean-Katalog | jede Quelle hat eine eigene Zusammenfassung, und der Katalog zeigt alle |
@@ -156,11 +156,11 @@ flowchart TB
 
 | Schritt | Was geschieht | Fertig, wenn |
 |---|---|---|
-| 2.1 Probe `decimal` | die erste Bean ganz nach dem Zielbild, mit Griff und Texten; Versuch als Web Component; Versuch mit Typprüfung beim Bauen | Ablauf aus Kapitel 3 hat sich bewährt, Entscheidungen zu Web Components und Typprüfung liegen vor, mit gemessenem Aufwand und Nutzen |
+| 2.1 Probe `decimal` | die erste Bean ganz nach dem Zielbild, mit Griff und Texten; dazu die gemeinsame Prüfung aller Eingabefelder (7.9); Versuch als Web Component; Versuch mit Typprüfung beim Bauen | Ablauf aus Kapitel 3 hat sich bewährt, Entscheidungen zu Web Components und Typprüfung liegen vor, mit gemessenem Aufwand und Nutzen |
 | 2.2 Ring auflösen | neun Beans, vier Ursachen (Kapitel 5) | kein Ring mehr, Gesten verhalten sich wie vorher |
-| 2.3 Anschlüsse | Gerätezugriffe nach `ports/`, Speicher in der Datenbank des Browsers, Abgleich mit den 24 Fällen, dazu Zeitzonen und falsch gehende Uhren (Zentralkern-Architektur 11.7) | keine Bean spricht direkt mit dem Gerät |
-| 2.4 Ablauf | Container, Beschreibung, Einstellungen, Navigation, Vorgänge, Fehlerprotokoll | die Vorlage läuft ohne eigene Verdrahtung |
-| 2.5 Übrige Beans | Teile ohne Bean (Kapitel 6) und die restlichen Beans umbauen, dabei alle Meldungen nach den vier Regeln (APD-204) und die gemeinsamen Regeln aus Zentralkern-Architektur 8.12 bis 8.16 | jede Bean lädt allein mit dem, was ihr Steckbrief nennt |
+| 2.3 Anschlüsse | Gerätezugriffe nach `ports/`, Speicher in der Datenbank des Browsers, Abgleich mit den 24 Fällen, dazu Zeitzonen und falsch gehende Uhren (Zentralkern-Architektur 11.7), feste Fehlernamen (10), Dateien zuerst ganz prüfen (11.5) | keine Bean spricht direkt mit dem Gerät |
+| 2.4 Ablauf | Container, Beschreibung, Einstellungen, Navigation, Vorgänge, fester Weg jedes Befehls (6.9), eine Uhr für Zeitgesteuertes (6.1), Fehlerprotokoll mit technischer Auskunft (16.2), Notansicht (16.7) | die Vorlage läuft ohne eigene Verdrahtung; mit eingebautem Startfehler erscheint die Notansicht, und ihr Backup lässt sich laden |
+| 2.5 Übrige Beans | Teile ohne Bean (Kapitel 6) und die restlichen Beans umbauen, dabei alle Meldungen nach den vier Regeln (APD-204) und die gemeinsamen Regeln aus Zentralkern-Architektur 8.12 bis 8.16; alle Eingabefelder bekommen dieselben Namen (7.9), z. B. wird `text` bei `textview` zu `value` | jede Bean lädt allein mit dem, was ihr Steckbrief nennt |
 | 2.6 **Usertest im Bean-Katalog** | Wischen, langes Drücken, Ziehen, Tastatur, Drehen auf iPhone und iPad, falls vorhanden auch mit angeschlossener Tastatur | du meldest ok |
 
 Ab Schritt 2.5 können mehrere Chats gleichzeitig arbeiten, je einer an einer Bean (Zentralkern-Architektur 21.4). Ob und wie viele, frage ich dich vorher.
@@ -169,7 +169,7 @@ Ab Schritt 2.5 können mehrere Chats gleichzeitig arbeiten, je einer an einer Be
 
 | Schritt | Was geschieht | Fertig, wenn |
 |---|---|---|
-| 3.1 Stile | zwei Formen, zwei Farbkombinationen | die Vorgabe sieht aus wie vorher, jeder Stil besteht seine Prüfung |
+| 3.1 Stile | zwei Formen, zwei Farbkombinationen mit vollständigen Farbpaaren, Abstände nur noch in zehn Stufen, neue Bean `badge` für Marken, Zahlen gleich breit (8.17) | die Vorgabe sieht aus wie vorher, jeder Stil besteht seine Prüfung. 244 von 282 Abständen passen schon, die übrigen 38 siehst du vorher im Bean-Katalog |
 | 3.2 Sprachen | alle Texte der Beans auf Deutsch und Englisch, gemeinsame Aktionen mit festem Wort | kein Text im Code, nichts abgeschnitten, Gleiches heißt überall gleich |
 | 3.3 Werkzeuge | App anlegen, Paket und Testversion bauen, Fassung heben, Prüfauswahl | eine leere App entsteht mit einem Befehl und ist grün |
 | 3.4 Mehrere Apps nebeneinander | eigene Namen, eigene Datenbank, eigene Offline-Dateien (APD-202) | zwei Apps stören einander in der Prüfung nicht |
@@ -223,7 +223,7 @@ Neun Beans benutzen einander im Kreis: `alert`, `field`, `highlight`, `largecont
 | Abgleich zwischen Geräten | Anschluss `sync`, Bericht in `backup` |
 | Gemerkte Werte je Gerät | Anschluss `storage` |
 
-Neue Namen gibt es nur für diese Teile. Alle 35 Beans behalten ihren.
+Neue Namen gibt es nur für diese Teile und für die neue Bean `badge` (3.1). Alle 35 Beans behalten ihren.
 
 ## 7. Was sich an Regeln ändert
 
@@ -237,7 +237,9 @@ Die meisten Regeln beschreiben Verhalten und ziehen unverändert zu ihrer Bean. 
 | 2 | Designrichtlinie 15.18, R-9.2 | Das kleine Fenster nach dem Abgleichen nennt den Grund, z. B. dass ein Eintrag gelöscht bleibt (APD-204, Zentralkern-Architektur 8.11) |
 | 3 | R-3.2, R-3.9, Designrichtlinie 2 bis 4, Zusammenarbeit 0 Nr. 23 | Apple ist der Vorgabe-Stil, die Bedienung bleibt nach Apple |
 | 2 | R-9.2, R-9.3 | Hinweis vor dem Abgleichen, wenn eine Uhr falsch geht (Zentralkern-Architektur 11.7) |
-| 3 | R-3.3 | Bedeutung statt Farbton, denn Blau, Grün und Rot sind dann nur noch die Vorgabe (8.13) |
+| 3 | R-3.3 | Bedeutung statt Farbton, denn Blau, Grün und Rot sind dann nur noch die Vorgabe (8.13). Grün steht auch für ‚erledigt‘, Orange für ‚Achtung‘ |
+| 3 | Designrichtlinie 2 und 3 | Farbpaare, Stufen für Abstände, Zahlen gleich breit (8.17) |
+| 2 | Bean-Liste, `storage`: Meldung ‚Speichern fehlgeschlagen‘ | Hinweis ‚Noch nicht gespeichert‘ bleibt stehen, bis es gelungen ist (6.9) |
 | 3 | Zusammenarbeit 0 Nr. 11 | große Änderungen testest du zuerst in der Testversion, ich frage dich jedes Mal vorher (16.6) |
 | 3 | R-5.1, R-10.1, R-10.6, R-10.7 | Deutsch und Englisch, Zahlen und Datum nach der Sprache |
 | 3 | R-10.3, R-10.4, Designrichtlinie 1 | Paket je App, Dateien einer App, Anmeldung nur bei Apps mit Server |
@@ -293,6 +295,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.4.13 | 25.12.2026 | Schritte 1.2, 2.1, 2.3 bis 2.5 und 3.1 sowie Kapitel 6 und 7 nach den 15 Punkten aus den Fachbüchern ergänzt (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.12 | 25.12.2026 | Kapitel 7: Testversion nur bei großen Änderungen und nach Rückfrage (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.11 | 25.12.2026 | Neuer Schritt 3.7 Testversion, Usertest der Packliste jetzt 3.8; 4.4 testet mit einer Kopie der Reisen; 2.3 und 2.5 nach den sieben Ergänzungen des Konzepts (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.4.10 | 25.12.2026 | Meldungen nach vier Regeln in Schritt 2.5, neue Backlog-Themen APD-203 und APD-204 zugeordnet, RLB-6 erledigt (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
