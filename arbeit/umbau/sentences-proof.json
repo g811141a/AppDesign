@@ -66,5 +66,113 @@
  "b94ce011c7-3": {
   "to": "v6/beans/expansiontooltip/bean.json",
   "as": "\"id\": \"R-2.5\""
+ },
+ "5fa88db9b6": {
+  "to": "v6/beans/longpress/bean.json",
+  "as": "Smiley-Leiste ziehen, Anheben"
+ },
+ "9d2c054570": {
+  "to": "v6/beans/largecontentviewer/bean.json",
+  "as": "\"id\": \"largecontentviewer\", \"title\": \"Großanzeige\""
+ },
+ "2813881b02": {
+  "to": "v6/beans/largecontentviewer/bean.json",
+  "as": "\"id\": \"R-2.6\""
+ },
+ "193f6be27b": {
+  "to": "v6/beans/largecontentviewer/bean.json",
+  "as": "\"id\": \"R-2.6\""
+ },
+ "1b28cb92d9": {
+  "to": "v6/beans/highlight/bean.json",
+  "as": "\"id\": \"R-3.6\""
+ },
+ "1ca5f6e942": {
+  "to": "v6/beans/highlight/bean.json",
+  "as": "\"id\": \"R-3.6\""
+ },
+ "d390035281": {
+  "to": "v6/beans/longpress/bean.json",
+  "as": "\"id\": \"R-3.5\""
+ },
+ "3c2ad0c4c1": {
+  "to": "v6/beans/field/bean.json",
+  "as": "\"text\": \"Feldtext bei xS bis M mindestens 16 px (Apple: 14–16)\""
+ },
+ "dd6db6f338": {
+  "to": "v6/beans/field/bean.json",
+  "as": "\"text\": \"Rückgängig im Feld nach dem Leeren (Apple: das ⓧ leert nur, Rückgängig über Undo-Taste, drei Finger, Schütteln – ein solches Icon gibt es nicht)\""
+ },
+ "2e2c7ac9dc": {
+  "to": "v6/beans/field/bean.json",
+  "as": "\"text\": \"Cursor am Ende beim Aktivieren eines Felds (Apple: der Cursor steht an der angetippten Stelle)\""
+ },
+ "d12e0d90fe": {
+  "to": "v6/beans/field/bean.json",
+  "as": "\"id\": \"R-5.2\""
+ },
+ "8820f550d8": {
+  "to": "v6/beans/field/bean.json",
+  "as": "\"id\": \"R-5.5\""
+ },
+ "a48a8a3ec7": {
+  "to": "v6/beans/field/bean.json",
+  "as": "\"id\": \"R-5.6\""
+ },
+ "ac6479fd66": {
+  "to": "v6/beans/field/bean.json",
+  "as": "\"id\": \"R-5.8\""
+ },
+ "b10f1e3a91": {
+  "to": "v6/beans/field/bean.json",
+  "as": "\"id\": \"R-5.11\""
+ },
+ "9d104c048e": {
+  "to": "v6/beans/textview/bean.json",
+  "as": "\"text\": \"ⓧ auch in mehrzeiligen Textfeldern (Apple: UITextView – Notizen, Mail, Notizfelder in Kalender, Erinnerungen, Kontakte – hat kein ⓧ; geleert wird mit Auswählen → ‚Ausschneiden‘ bzw. Löschtaste)\""
+ },
+ "1854df3dc4": {
+  "to": "v6/beans/decimal/bean.json",
+  "as": "\"id\": \"R-5.1\""
+ },
+ "4c982177c1": {
+  "to": "v6/beans/dateformatter/bean.json",
+  "as": "\"id\": \"R-10.7\""
+ },
+ "7a6ca69078": {
+  "to": "v6/beans/validation/bean.json",
+  "as": "\"id\": \"R-5.3\""
+ },
+ "f9f819844c": {
+  "to": "v6/beans/autosave/bean.json",
+  "as": "\"id\": \"R-5.10\""
+ },
+ "69eff522b8": {
+  "to": "v6/beans/keyboardlayoutguide/bean.json",
+  "as": "\"id\": \"R-4.5\""
+ },
+ "075796ec1f": {
+  "to": "v6/beans/field/bean.json",
+  "as": "8. Eingaben, Pflichtfelder und Fehlermeldungen"
+ },
+ "7f714e0330": {
+  "to": "v6/beans/field/bean.json",
+  "as": "HIG – Text fields, für Datumsfelder HIG – Pickers"
+ },
+ "05beb71933": {
+  "to": "v6/beans/field/bean.json",
+  "as": "15.11 Eingabefeld mit Fehlermeldung"
+ },
+ "11bf573ee7": {
+  "to": "v6/beans/field/bean.json",
+  "as": "HIG – Text fields"
+ },
+ "ee70f003ab": {
+  "to": "v6/beans/field/bean.json",
+  "as": "iOS-Tastatur (Beschriftung, iPhone-Ziffernfeld)"
+ },
+ "bdf545b0fc": {
+  "to": "v6/beans/field/bean.json",
+  "as": "Antippen, Tastatur bleibt, Rückgängig im Feld, kopieren, leeren, einsetzen, Undo-Taste, drei Finger, iPhone schütteln"
  }
 }

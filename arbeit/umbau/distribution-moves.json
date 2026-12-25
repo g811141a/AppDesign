@@ -47,5 +47,16 @@
  "965be0d158": "presentation",
  "f165b7b512": "alert",
  "ce56e50285": "alert",
- "1107692cef": "alert"
+ "1107692cef": "alert",
+ "750bb8a9b4": "largecontentviewer",
+ "6cbe4066b1": "largecontentviewer",
+ "3bb2984f10": "highlight",
+ "05b85d49f5": "highlight",
+ "27c5f357ca": "highlight",
+ "305f717527": "highlight",
+ "32752f461a": "longpress",
+ "fa42e4ff87": "longpress",
+ "e7572a0e6a": "navigationbar",
+ "3a27990b0a": "searchfield",
+ "da27730d6c": "measure"
 }
