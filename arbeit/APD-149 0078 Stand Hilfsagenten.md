@@ -6,8 +6,8 @@
 |---|---|
 | 1.1 Ordner `v6/` | fertig, nachgeprüft |
 | 1.2a Gerüst der Steckbriefe | fertig, nachgeprüft |
-| 1.2 und 1.5 Gruppe 1, 2 und 4 | fertig, nachgeprüft |
-| 1.2 und 1.5 Gruppe 3, 5 und 6 | läuft |
+| 1.2 und 1.5 Gruppe 1 bis 4 | fertig, nachgeprüft |
+| 1.2 und 1.5 Gruppe 5 und 6 | läuft |
 | 1.2 und 1.5 Grundlage (rund 1.000 Sätze, noch ohne Ort) | offen |
 | 1.3a Schichten, Oxlint, Gitleaks | läuft |
 | 1.3b Prüfung je Bean, alt gegen neu, Bildvergleich, unbekannte und doppelte Namen | offen |
@@ -18,6 +18,7 @@
 
 ## Kleine Punkte für die Hauptsitzung
 
+- Abweichung ‚Liste schmaler‘ (`.ilist`) von `sidebarlist` zur Grundlage, Forum-Beitrag 794998 von `splitview` zu `sheet`.
 - R-3.3 (Farbregel) eher zur Grundlage als zu einer Bean, beim Auftrag ‚Grundlage‘ klären.
 - Forum-Beitrag 694625 von `longpress` zu `highlight` (Zuordnung oben in `distribute.mjs`).
 - Konzept 7.3 um `readOnly`, `required`, `defaultCode` und Regeln als Objekt ergänzen (nur Nachtrag, Nr. 33).
@@ -33,6 +34,7 @@
 - Doppelte Sätze in den Regeltexten (`… Stand 1.2 Gruppe 1.md`)
 - Zwei weitere Abweichungen von Apple nur im Text, nicht in der Tabelle: Fenster am iPhone in der Mitte, gleichbleibende Reihenfolge im Kontextmenü
 - Safari: sechs Erfahrungen ohne Messwert vom Gerät, zwei Zahlen in Designrichtlinie 13 veraltet (`… Stand 1.4.md`)
+- ‚Löschen‘ fragt laut Designrichtlinie 15.4 immer, laut R-4.12 und R-7.10 bei ‚Zuletzt gelöscht‘ nicht: Satz in 15.4 ergänzen? (`… Stand 1.2 Gruppe 3.md`)
 
 ## Übergabe geplant
 
