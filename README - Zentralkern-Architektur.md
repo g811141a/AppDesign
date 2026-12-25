@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.19.0** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 0.19.1** · Stand 25.12.2026 · Entwurf zur Freigabe
 
 ## 0. Über dieses Dokument
 
@@ -1786,7 +1786,7 @@ Die Seite ‚Quellen‘ entsteht aus den Steckbriefen und ist deshalb immer voll
 | **Apple-Entwickler-Dokumentation** (UIKit, SwiftUI, WebKit), WWDC-Videos, Foren | online: developer.apple.com | ebenso im Steckbrief |
 | **Apple-Benutzerhandbücher** | online: support.apple.com | ebenso im Steckbrief |
 | **Web-Standards und Safari-Fehlerberichte** | online: MDN, W3C, webkit.org | Steckbrief und Safari-Modell (15.9) |
-| **Fachbücher zu Java, Spring und Vaadin** | PDF beim Nutzer | Fundstellen mit Seitenzahl (25) und `arbeit/APD-149 0063 Java-Vorbilder und Ziele.md` |
+| **Fachbücher zu Java, Spring und Vaadin** | privates Repo `Kompendien`, dort auch neue Bücher | Fundstellen mit Seitenzahl (25) und `arbeit/APD-149 0063 Java-Vorbilder und Ziele.md` |
 | **Vergleichsbilder aus Apple-Apps** | – | Repo: `references/<Gerät>/<App>/` |
 | **Messungen von echten Geräten** | – | Repo: `tests/recordings/` |
 | **Vergleiche, Recherchen, Entscheidungen** | – | Repo: `notes/`, Dateiname beginnt mit der Themennummer |
@@ -2573,6 +2573,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 0.19.1 | 25.12.2026 | Die Fachbücher liegen im privaten Repo `Kompendien` (13.4; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.19.0 | 25.12.2026 | Code im Konzept kommt aus geprüften Dateien. Innerer Code fällt heraus, sobald er gebaut ist, Beispiele bleiben (21.2; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.18.0 | 25.12.2026 | Alle fünf Fachbücher ganz gelesen, daraus 15 Punkte: Lebensdauer einer Bean, dabei ein Fehler im Container berichtigt (6.5), fester Weg jedes Befehls (6.9), Eingabefelder (7.9), Stufen, Farbpaare und Marken (8.17), Notansicht (16.7), technische Auskunft (16.2) und kleinere Ergänzungen in 6.1, 7.3, 8.13, 10, 11.3, 11.5, 15.3, 15.5 und 18.2 (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.17.1 | 25.12.2026 | Testversion nur bei großen Änderungen und nach Rückfrage (16.6; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |

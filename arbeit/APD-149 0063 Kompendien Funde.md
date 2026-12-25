@@ -4,6 +4,8 @@
 
 ## Gelesen
 
+Die Bücher liegen seit 25.12.2026 im privaten Repo `Kompendien` (Nutzer, im Chat), mit Übersicht und Umrechnung der Seitenzahlen in dessen `README.md`.
+
 Alle fünf PDFs des Nutzers von vorn bis hinten, zusammen 4.597 Seiten. Gelesen ist der ganze Fließtext. Von längeren Code-Beispielen ist nur die erste Zeile gelesen, Text in Bildern gar nicht, reine Einstellungs- und Versionslisten in Spring Boot sind nur überflogen.
 
 Seitenzahlen wie gedruckt: K = Kursnotizen (jhu784) · B = Spring Boot Reference · S = Spring Framework · V = Book of Vaadin 14. Die deutsche Spring-Boot-Sammlung brachte nichts Neues.
