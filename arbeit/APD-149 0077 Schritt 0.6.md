@@ -1,6 +1,6 @@
 # Schritt 0.6: Sperre gegen das automatische Zusammenfassen
 
-**Stand 25.12.2026** · Sitzung AppDesign 0077 · Vorschlag, noch nichts gebaut
+**Stand 25.12.2026** · Sitzung AppDesign 0077 · entschieden: **Möglichkeit a** (Nutzer 25.12.2026, im Fenster), noch nichts gebaut
 
 ## Zuerst: Plan freigegeben
 
