@@ -9,6 +9,7 @@
 - Nur diese Datei, deine Zeile in `arbeit/umbau/Umsetzungsplan.md` (Kapitel 4) und die genannten Kapitel in `README - Zentralkern-Architektur.md` (mit `grep -n '^##'` finden, dann nur den Abschnitt lesen). Nicht `UEBERGABE.md`, nicht die ganze Zusammenarbeit, nicht die ganze Designrichtlinie: Das Nötige steht hier.
 - `v5/ui.js` hat über 500.000 Zeichen: nie ganz lesen, nur über Überschriften und Ausschnitte. Lange Ausgaben in eine Datei im Notizordner, davon nur das Nötige ansehen.
 - Zusammengehörige Befehle in einem Aufruf.
+- **Eigener Unterordner im Notizordner:** Den Notizordner teilen sich alle Agenten. Leg dir einen Ordner mit dem Namen deines Auftrags an und schreib nur dort hinein, sonst überschreibt ihr euch Hilfsdateien.
 
 ## Grenzen
 
