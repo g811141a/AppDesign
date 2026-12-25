@@ -32,8 +32,8 @@
     "Verhalten: feste Zeile des Rahmens (15.22) – nur der Inhalt darunter rollt (Hintergrund --bg, sobald der Inhalt gerollt ist, Haarlinie unten); keine Glas-Leiste.",
     "iPhone quer niedrig (R-2.4, wie iOS quer): Markierung in Kapseln 25 × 25; die Antippfläche 44 × 44 der runden Schaltflächen ist unsichtbar.",
     "Seitenkopf (AD-Bean navigationbar, 15.3): bleibt fest oben stehen; links runde Zurück-Schaltfläche mit chevron-left ohne Text, rechts dieselbe Kapsel wie am iPad (z. B. [share | ellipsis] im Inhalt).",
-    "Titel einer Inhaltsseite steht wie am iPad immer in der Leiste (.ad-navigationbar-title, ohne großen Titel darüber, R-2.2).",
-    "Einen großen Titel (.ltitle) hat der Inhalt nur bei Bedarf. Wie Notizen: wird er hochgeschoben, erscheint der Titel klein (17 pt halbfett) in der Mitte der Leiste (.ad-navigationbar.titled, AD-Bean navigationbar) und bleibt dort, bis man wieder ganz nach unten zieht.",
+    "Titel einer Inhaltsseite steht wie am iPad immer in der Leiste (.ad-navigationbar-title, ohne großen Titel darüber, R-2.2); darunter die Angaben mit Bezeichnung, auf dem iPhone mit Umbruch nach dem Doppelpunkt.",
+    "Großer Titel (.ltitle, 34 pt fett, nur bei Bedarf) mit grauer Zeile darunter (.lcount). Wie Notizen: wird er hochgeschoben, erscheint der Titel klein (17 pt halbfett) in der Mitte der Leiste (.ad-navigationbar.titled, AD-Bean navigationbar) und bleibt dort, bis man wieder ganz nach unten zieht.",
     { "id": "R-1.8", "see": "liveregion" },
     { "id": "R-1.13", "see": "base" }
   ],

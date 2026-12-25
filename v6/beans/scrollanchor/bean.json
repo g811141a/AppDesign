@@ -24,5 +24,20 @@
     "reveal(row)": "Rollt die Liste nur so weit, dass die Kachel row ganz sichtbar ist."
   },
   "events": {},
-  "rules": ["R-7.1", "R-8.1", "R-1.13"]
+  "rules": [
+    "Lage der Liste (R-7.1, R-8.1; AD-Bean scrollanchor): Nach jedem Aufbau ruft die App restore(): die Liste steht, wo sie stand, und der gewählte Eintrag rückt ganz ins Bild – nicht unter Kopf oder Backup-Kachel; bei großer Schrift genügt sein Anfang.",
+    "hold(change) baut so um, dass die Liste genau stehen bleibt, auch wenn der gewählte Eintrag außerhalb liegt (Einstellen abgebrochen, anderer Eintrag gelöscht, in ‚Zuletzt gelöscht‘ wiederhergestellt oder endgültig gelöscht).",
+    "reset() stellt die Liste beim nächsten Aufbau ganz nach oben (Suche ein/aus, Eingabe in der Suche, ‚Zuletzt gelöscht‘ hin und zurück).",
+    { "id": "R-8.1", "title": "Drehen ändert nur die Anordnung", "text": "Drehen: oben bleibt derselbe Eintrag im selben Abstand (top); kürzt der Browser den Rollweg, bleibt dieser Eintrag ganz sichtbar, und die gemerkte Lage gilt weiter – zurück in der alten Lage steht oben wieder derselbe Eintrag. Gemerkt wird nur, wohin du rollst bzw. die Bean bewusst rollt, nie was der Browser beim Drehen erzwingt (turning, 13).", "check": "hig.mjs – topKeep (Inhalt und Seitenleiste); am Gerät: Drehen" },
+    "Die Kachel eines offenen Menüs bzw. einer Sprechblase bleibt im Bild; hast du nach einem Drehen einen Eintrag gewählt, ohne zu rollen, bleibt er beim nächsten Drehen im Bild.",
+    { "id": "R-7.1", "see": "sidebarlist" },
+    { "id": "R-1.13", "see": "base" }
+  ],
+  "notes": [
+    "Vorbild der Kennung: CSS Scroll Anchoring (overflow-anchor), das Safari nicht kann.",
+    "Die Liste ist die zentrale Liste der App: am iPad in der Seitenleiste, im iPhone-Aufbau als Startliste. Eine Kachel ist ein Eintrag. Kopf, Kacheln und Backup-Kachel (fest unten, wird mit insetBottom genannt) zeichnet die Bean sidebarlist.",
+    "‚Zuletzt gelöscht‘ ist die Unterliste der Bean recentlydeleted. ‚Einstellen abgebrochen‘ meint das Fenster ‚Einstellungen‘ aus dem Kontextmenü eines Eintrags.",
+    "Beim Drehen meldet Safari die neue Größe in mehreren Schritten und kürzt dazwischen Rollwege. Deshalb zählt ein Rollen der Liste bis 600 ms nach dem letzten resize eines Drehens nicht als deines (turning, 13).",
+    "Abschnittsnummern in Klammern (z. B. 15.4) meinen die Designrichtlinie allgemein."
+  ]
 }
