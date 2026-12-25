@@ -222,5 +222,29 @@
  "160d43168c": {
   "to": "v6/beans/commands/bean.json",
   "as": "\"id\": \"R-4.14\""
+ },
+ "ccd263300f": {
+  "to": "v6/beans/searchfield/bean.json",
+  "as": "\"text\": \"Suche in der Liste (Seitenleiste, iPhone-Startliste) im Mehr-Menü (Apple: Suchfeld in der Liste immer sichtbar, iPhone unten)\""
+ },
+ "4d8a3c36a0": {
+  "to": "v6/beans/searchfield/bean.json",
+  "as": "\"text\": \"Geöffnete Suchzeile am iPhone oben (Apple iOS 26: über der Tastatur)\""
+ },
+ "dfcabbf16b": {
+  "to": "v6/beans/searchfield/bean.json",
+  "as": "\"id\": \"R-2.3\""
+ },
+ "d859b6ca35": {
+  "to": "v6/beans/searchfield/bean.json",
+  "as": "\"id\": \"searchfield\", \"title\": \"Suchfeld\""
+ },
+ "ef923ceb9d": {
+  "to": "v6/beans/navigationbar/bean.json",
+  "as": "\"id\": \"navigationbar\", \"title\": \"Kopfzeile\""
+ },
+ "7cf23cf06f": {
+  "to": "v6/beans/navigationbar/bean.json",
+  "as": "\"title\": \"HIG – Toolbars\", \"url\""
  }
 }

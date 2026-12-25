@@ -49,5 +49,46 @@
     "present": "Suchzeile auf – die App baut neu auf.",
     "dismiss": "Suchzeile zu – die App baut neu auf."
   },
-  "rules": ["R-2.3", "R-2.4", "R-1.8", "R-4.7", "R-5.5", "R-1.13"]
+  "rules": [
+    { "id": "R-2.3", "title": "Suche", "text": "Suche: Suchzeile unter der Leiste über die volle Breite; Treffer ‚3 von 57‘ bzw. ‚0‘; nach kurzer Pause steht der Treffer direkt unter der Suchzeile; Pfeile ohne Umlauf; gefiltert auf Einträge mit Treffern; gleich auf iPad und iPhone; beim Tippen bleibt das Suchfeld dasselbe Feld mit Fokus; mehrere Wörter (alle müssen vorkommen, Reihenfolge egal, „…“ = genaue Folge, alle markiert; die Einheit legt die App fest, gesucht wird in jeder App gleich); Smileys wie Wörter gesucht, markiert und gezählt, auch am Zeilenanfang, markiert als ganzes Zeichen; geöffnet über ‚Suchen‘ als ersten Punkt im Mehr-Menü (darunter ein Strich) oder ⌘F, beendet mit dem runden x rechts in der Suchzeile, keine Lupe in der Kapsel; auch in der zentralen Liste (‚Suchen‘ im Mehr-Menü der Seitenleiste): filtert die Einträge, Kachel ‚N Treffer‘ je Fundstelle wie ‚1 von N‘, Öffnen mit gefüllter Suche, beide Suchfelder offen = 1:1, ‚Keine Treffer‘; Suche öffnen und ⓧ rollen den Inhalt ganz nach oben, der Fokus bleibt im Feld; ohne Akzente (‚Zurich‘ findet ‚Zürich‘ und umgekehrt, markiert wird das Wort wie im Text; ß, ø, æ sind eigene Buchstaben)", "check": "ablauf.mjs – checkSearch, checkListSearch, checkSearchWords, checkSearchPlace, Feld bleibt beim Tippen, checkSearchTop, checkSucheBeenden, checkCmdF · pruefseite.mjs (dieselben Prüfungen in der Vorlage)" },
+    "Aufbau: Lupe (search) · Eingabe „Suchen“ · Trefferanzeige · x-Schaltfläche; rechts daneben Kapsel-Gruppe chevron-up / chevron-down, dann die runde Schaltfläche x ‚Suche beenden‘ (schließt die Suchzeile).",
+    "Geöffnet wird die Suche über ‚Suchen‘ (search) als ersten Punkt im Mehr-Menü, darunter ein Strich (wie ‚Find in Note‘ in Notizen), oder mit ⌘F (R-4.7); eine eigene Lupe in der Kapsel gibt es nicht. Die Mehr-Schaltfläche bleibt bei offener Suche normal (blau getönt und senkrecht nur bei offenem Menü, 15.6).",
+    "Maße: 44 px hoch (iPhone quer 32 px, R-2.4), Kapsel; in der zweiten Zeile der Kopfzeile über die volle Breite, Treffer-Navigation immer am rechten Rand; Abstand 12 px.",
+    "Aussehen: wie die schwebende Schaltfläche; Lupe, Trefferanzeige grau; x als grauer Kreis mit weißem Kreuz.",
+    "Das Feld hat drei Zustände: leer, mit Treffern und ohne Treffer.",
+    "leer: nur Lupe und Platzhalter, Pfeile ausgegraut",
+    "mit Treffern: rechtsbündig „3 von 57“ (ohne das Wort „Treffer“), x; Navigation sichtbar; am ersten Treffer chevron-up ausgegraut, am letzten chevron-down",
+    "ohne Treffer: rechtsbündig „0“, beide Pfeile ausgegraut",
+    "Mehrere Wörter: Leerzeichen trennt Wörter; ein Eintrag passt, wenn jedes Wort darin vorkommt – Reihenfolge und Groß/klein egal (wie Mail, Notizen, Fotos); „…“ sucht eine genaue Wortfolge (‚„Opera House“ sydney‘). Markiert und gezählt werden alle Wörter, längere zuerst, aneinanderstoßende Stellen als eine Markierung. Was ‚ein Eintrag‘ ist, legt die App fest.",
+    "Ohne Akzente (wie Apple): ‚Zurich‘ findet ‚Zürich‘ und umgekehrt, ‚cafe‘ findet ‚Café‘; markiert wird das Wort, wie es im Text steht. ß, ø, æ sind eigene Buchstaben (‚Strasse‘ findet ‚Straße‘ nicht).",
+    "Smileys (Emoji) werden gesucht, markiert und gezählt wie ein Wort – überall, wo sie stehen, auch in einer eigenen Smiley-Spalte am Zeilenanfang. Markiert wird immer das ganze Zeichen (mit Hautton). ‚☕‘ und ‚☕️‘ gelten als gleich; ‚👍‘ findet auch ‚👍🏽‘, ‚👍🏽‘ nur ‚👍🏽‘.",
+    "Verhalten: Suche beim Tippen (Markierung sofort); jede Markierung ist ein Treffer; zum ersten wird erst nach einer kurzen Tipp-Pause (ca. 0,5 s) gesprungen. Der Treffer steht dann direkt unter der Suchzeile (und dem Tabellenkopf), nicht in der Bildmitte. Kopf- und Suchzeile bleiben fest oben, auch bei offener Tastatur. Treffer gelb (--mark), Treffer im Fokus hellorange (--mark-cur). Pfeile und Eingabetaste springen weiter, ohne Umlauf vom letzten zum ersten. x löscht die Eingabe, der Cursor bleibt im Feld. Gefiltert wird auf Einträge mit Treffern. Suche öffnen und ⓧ rollen den Inhalt ganz nach oben, der Fokus bleibt im Feld.",
+    "Fokus: kein blauer Fokus-Rahmen (wie Apple) – der Cursor zeigt, dass man tippen kann; beim Blättern mit ⌃ ⌄ geht die Tastatur zu.",
+    "Suche wie am iPad (15.2): ‚Suchen‘ im Mehr-Menü öffnet unter der Leiste die Suchzeile mit ‚1 von 4‘, ⓧ, ⌃ ⌄ und x ‚Suche beenden‘.",
+    { "id": "R-2.4", "see": "navigationbar" },
+    { "id": "R-1.8", "see": "liveregion" },
+    "R-4.7",
+    { "id": "R-5.5", "see": "field" },
+    { "id": "R-1.13", "see": "base" }
+  ],
+  "notes": [
+    "Zweck: Suchen in der aktuellen Ansicht und in der zentralen Liste (15.4). Technisch: AD-Bean searchfield (R-1.13, Liste in 15) – die App legt zwei Exemplare an: eins im Inhalt mit Trefferführung, eins in der Liste (navigator: false); dazu searchWords und markWords (ui.js) für die Markierung. Die Bean rollt beim Öffnen und bei ⓧ ganz nach oben und gibt nach x ‚Suche beenden‘ den Fokus an ‚Mehr‘ zurück; die App nennt nur, was ein Eintrag ist und welche Felder durchsucht werden; suchen, filtern, zählen, beide Suchfelder gleich halten, ‚Suchen‘ und ⌘F übernimmt die Bean.",
+    "Es gibt zwei x: Das x im Feld (ⓧ, grauer Kreis) leert nur die Eingabe. Das runde x rechts daneben beendet die Suche. ⌃ und ⌄ sind die Pfeile chevron-up und chevron-down.",
+    "Feld bleibt beim Tippen: beim Tippen wird nur der Inhalt neu aufgebaut; das Suchfeld bleibt dasselbe Element und behält den Fokus (Baustein setHtml statt innerHTML) – sonst schließt Safari am iPhone die Tastatur kurz und Kopf- und Suchzeile zittern bei jedem Buchstaben.",
+    "So steht das Feld in der zentralen Liste, der Seitenleiste (Bean sidebarlist): als Suchzeile unter dem Kopf (Platzhalter ‚In allen suchen‘, ohne Pfeile; AD-Bean searchfield mit navigator: false), Fokus im Feld.",
+    "Die Pfeile stehen zusammen in einer Kapsel. Technisch .grp (die Treffer-Pfeile .ad-searchfield-navigator, 15.2).",
+    "‚Suche wie am iPad‘ beschreibt den iPhone-Aufbau: Suche und Suchzeile sind dort gleich.",
+    "Die Suchzeile steht in der Kopfzeile (Bean navigationbar) als zweite Zeile. Die blaue Tönung der Mehr-Schaltfläche gehört zur Bean sourcehighlight.",
+    "Abschnittsnummern in Klammern (z. B. 15.4) meinen die Designrichtlinie allgemein."
+  ],
+  "sources": [
+    { "title": "HIG – Search fields", "url": "https://developer.apple.com/design/human-interface-guidelines/search-fields", "checked": "2026-12-05", "text": "Der Platzhalter sagt, was durchsucht wird, und die Suche darf schon beim Tippen beginnen. Beides übernehmen wir. Eine Leiste zum Eingrenzen gibt es nur bei Bedarf, wir haben keine." },
+    { "title": "Apple – UIFindInteraction", "url": "https://developer.apple.com/documentation/uikit/uifindinteraction", "checked": "2026-12-05", "text": "Das Suchfeld des Systems, etwa in Notizen und Safari, zeigt den aktuellen Treffer und die Gesamtzahl und springt zum nächsten oder vorigen. Daher kommen ‚3 von 57‘, die Pfeile und die Namen findNext und findPrevious." },
+    { "title": "Apple – UIFindSession", "url": "https://developer.apple.com/documentation/uikit/uifindsession", "checked": "2026-12-25", "text": "Eine Sitzung hält den Stand einer laufenden Suche und liefert der Anzeige die Zahl der Treffer und den aktuellen Treffer. Daher kommen resultCount und highlightedResultIndex." },
+    { "title": "Apple – Design intuitive search experiences (WWDC26)", "url": "https://developer.apple.com/videos/play/wwdc2026/292", "checked": "2026-12-25", "text": "Apple bevorzugt die Suche am iPhone unten in der Leiste, dann steht das Feld über der Tastatur; ein Feld im Inhalt bleibt oben. Am iPad steht sie rechts in der Leiste oder in der Seitenleiste, je nachdem, was sie durchsucht. Wir lassen sie oben (Abweichung) und sagen ebenfalls, wenn nichts gefunden wurde." }
+  ],
+  "deviations": [
+    { "text": "Suche in der Liste (Seitenleiste, iPhone-Startliste) im Mehr-Menü (Apple: Suchfeld in der Liste immer sichtbar, iPhone unten)", "why": "Wunsch des Nutzers (APD-91): gleich wie im Eintrag, ruhiger Kopf", "decided": "2026-10-30" },
+    { "text": "Geöffnete Suchzeile am iPhone oben (Apple iOS 26: über der Tastatur)", "why": "oben ohne Springen gemessen (R-4.5, APD-36); in Safaris Leiste über der Tastatur kann eine Web-App nichts einbauen – unten erst mit einer App-Hülle (APD-38, APD-57)", "decided": "2026-10-30" }
+  ]
 }

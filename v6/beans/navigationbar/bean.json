@@ -24,5 +24,36 @@
     "refresh()": "Nach jedem Aufbau: Schaltflächen, Zurück bzw. panel-left, Suchzeile und Haarlinie; die Schaltflächen des vorigen Aufbaus sind abgemeldet."
   },
   "events": {},
-  "rules": ["R-2.1", "R-2.2", "R-2.4", "R-1.8", "R-1.13"]
+  "rules": [
+    { "id": "R-2.1", "see": "scrollview" },
+    { "id": "R-2.2", "title": "Titel in der Leiste", "text": "Titel in der Leiste: Titel einer Inhaltsseite steht in der Leiste", "check": "hig.mjs" },
+    { "id": "R-2.4", "title": "iPhone quer: niedrige Leisten", "text": "iPhone quer: niedrige Leisten (wie iOS quer): Kopfzeile, Suchzeile und Fensterkopf 32 statt 44 px hoch – Schaltflächen in Kapseln 31 px, runde Schaltflächen 32 × 32 mit Antippfläche 44 × 44, das Suchfeld als Kapsel 32 px (R-3.1: Kapseln ab 28); damit liegen Suche und Felder darunter bei offener Tastatur in der oberen Hälfte (R-4.5). Hoch und am iPad 44 px", "check": "hig.mjs – Höhe der Schaltflächen und des Suchfelds in Kopfzeile und Fensterkopf (iPhone quer 32, hoch 44), ganzer Fensterkopf quer (APD-194/T-1)" },
+    "Aufbau: links panel-left (nur wenn die Seitenleiste ausgeblendet ist) · Titel in der Mitte (Headline, halbfett) · rechts eine Kapsel mit den wichtigsten Aktionen, zuletzt ellipsis (Mehr-Menü). ‚Suchen‘ im Mehr-Menü blendet eine zweite Zeile mit dem Suchfeld über die volle Breite ein, Treffer-Navigation und x ‚Suche beenden‘ rechts – auf iPad und iPhone oben (R-4.5).",
+    "Verhalten: feste Zeile des Rahmens (15.22) – nur der Inhalt darunter rollt (Hintergrund --bg, sobald der Inhalt gerollt ist, Haarlinie unten); keine Glas-Leiste.",
+    "iPhone quer niedrig (R-2.4, wie iOS quer): Markierung in Kapseln 25 × 25; die Antippfläche 44 × 44 der runden Schaltflächen ist unsichtbar.",
+    "Seitenkopf (AD-Bean navigationbar, 15.3): bleibt fest oben stehen; links runde Zurück-Schaltfläche mit chevron-left ohne Text, rechts dieselbe Kapsel wie am iPad (z. B. [share | ellipsis] im Inhalt).",
+    "Titel einer Inhaltsseite steht wie am iPad immer in der Leiste (.ad-navigationbar-title, ohne großen Titel darüber, R-2.2).",
+    "Einen großen Titel (.ltitle) hat der Inhalt nur bei Bedarf. Wie Notizen: wird er hochgeschoben, erscheint der Titel klein (17 pt halbfett) in der Mitte der Leiste (.ad-navigationbar.titled, AD-Bean navigationbar) und bleibt dort, bis man wieder ganz nach unten zieht.",
+    { "id": "R-1.8", "see": "liveregion" },
+    { "id": "R-1.13", "see": "base" }
+  ],
+  "notes": [
+    "Zweck: oberste Zeile des Inhalts. Technisch: AD-Bean navigationbar (Liste in 15) – die App nennt Titel, Schaltflächen und Suchfeld, die Bean zeichnet die Leiste am iPad und am iPhone.",
+    "Aufbau: #app ist ein Rahmen aus festen Zeilen: oben die Kopfzeile (AD-Bean navigationbar, mit Suchzeile), darunter der Rollbereich <div class=\"rolle\" id=\"rolle\"> mit dem ganzen Inhalt.",
+    "Gekürzter Titel: wie in der Fenster-Kopfzeile (15.8, R-2.5). Das macht die Bean expansiontooltip: Langes Drücken zeigt den ganzen Titel in einer Sprechblase.",
+    "Titel antippen (R-2.7): Ersatz für das Antippen der Statusleiste bei Apple, das in der Home-Bildschirm-App für eigene Rollbereiche nicht wirkt (Abweichung, 16). Der Inhalt rollt dann ganz nach oben, das macht die Bean scrollview.",
+    "In die Leiste gehört auch ein Filter der Liste, der beim Start und beim Öffnen eines Eintrags immer auf ‚Alle‘ steht. Filter (z. B. „Alle / Nur erfasste“, R-7.9).",
+    "‚Seitenkopf‘ ist die Kopfzeile im iPhone-Aufbau. Das ist jede Ansicht unter 700 px Breite oder unter 500 px Höhe, auch ein schmales Fenster am iPad.",
+    "Die zweite Zeile zeichnet die Bean searchfield. Der Fensterkopf, der dieselben Höhen hat, gehört zur Bean sheet. Die Großanzeige bei großer Schrift macht die Bean largecontentviewer.",
+    "R-4.5 verlangt, dass ein Feld mit Fokus immer über der Tastatur steht und die Leisten dabei stillstehen (Bean keyboardlayoutguide).",
+    "Abschnittsnummern in Klammern (z. B. 15.22) meinen die Designrichtlinie allgemein."
+  ],
+  "sources": [
+    { "title": "HIG – Toolbars", "url": "https://developer.apple.com/design/human-interface-guidelines/toolbars", "checked": "2026-11-26", "text": "Eine Leiste hat höchstens drei Gruppen und höchstens eine hervorgehobene Hauptaktion, und die steht rechts. Daran halten sich die Kapsel rechts und ihre Reihenfolge." },
+    { "title": "UINavigationItem", "url": "https://developer.apple.com/documentation/uikit/uinavigationitem", "checked": "2026-12-22", "text": "Jede Ansicht beschreibt nur ihren Titel und ihre Schaltflächen, die Leiste zeichnet das System. Ebenso nennt die App der Bean nur title, trailingItems und backTitle." },
+    { "title": "ToolbarItemPlacement", "url": "https://developer.apple.com/documentation/swiftui/toolbaritemplacement", "checked": "2026-11-26", "text": "Plätze in der Leiste sind nach ihrer Bedeutung benannt, etwa Bestätigen, Abbrechen oder Hauptaktion. Was nicht passt, wandert von selbst in ein Überlaufmenü. Bei uns steht das Mehr-Menü immer als letzte Schaltfläche in der Kapsel." }
+  ],
+  "deviations": [
+    { "text": "Deckende Leisten statt Glas-Leiste (Apple iOS 26: Inhalt läuft unter durchscheinende Leisten und wird am Rand weich ausgeblendet – Liquid Glass)", "why": "schlechter lesbar (1); schwebende Bausteine sind aus Glas (R-3.9); neu bewerten erst mit einem Muster am Gerät (Backlog APD-55)", "decided": "2026-11-06" }
+  ]
 }
