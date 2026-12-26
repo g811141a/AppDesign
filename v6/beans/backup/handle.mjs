@@ -2,7 +2,7 @@
 // sonst misst die Sprechblase ihre Schaltfläche, während sie noch zurückfedert, und steht zufällig 0,02 px anders
 const KEY = 'adkatalog.backup.v1';
 export const backupHandle = page => {
-  const click = selector => page.locator(selector).evaluate(b => { b.scrollIntoView({ block: 'center' }); b.click(); });
+  const click = selector => page.locator(selector).evaluate(b => { b.scrollIntoView({ block: 'nearest' }); b.click(); });
   return {
     tile: () => page.evaluate(() => { const f = document.querySelector('#bkBuFuss .side-foot'), b = f.querySelector('.bhint'); return b && [b.querySelector('div').textContent, b.querySelector('button').textContent]; }),
     createFromTile: () => click('#bkBuFuss #hintBackup'), menu: () => click('#bkBuMehr'), forget: () => click('#bkBuZurueck'), reminder: () => click('#bkBuErinnerung'),

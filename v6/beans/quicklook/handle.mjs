@@ -1,6 +1,6 @@
 // Prüf-Griff der Bean quicklook (Zentralkern-Architektur 15.3): Vorschau, Teilen und PDF der zwei Exemplare im Katalog (output hoch, wide quer), Teilen- und Drucken-Menü sind nachgebildet
 export const quicklookHandle = page => {
-  const press = selector => page.locator(selector).evaluate(b => { b.scrollIntoView({ block: 'center' }); b.click(); });
+  const press = selector => page.locator(selector).evaluate(b => { b.scrollIntoView({ block: 'nearest' }); b.click(); });
   return {
     // command: preview, pdf oder share; in der Vorschau: inPreview
     run: (command, prefix = 'output') => press(`#bkQu${prefix === 'wide' ? 'Quer' : 'Hoch'} [data-command="${prefix}.${command}"]`),
