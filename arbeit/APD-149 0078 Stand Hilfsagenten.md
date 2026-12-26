@@ -9,10 +9,10 @@
 | 1.2 und 1.5 Gruppe 1 bis 6, alle 39 Beans | fertig, nachgeprüft |
 | 1.2 und 1.5 Grundlage: `sources.json` und Abweichungen; die rund 1.000 Sätze bleiben bis 4.5 in der Designrichtlinie | fertig, nachgeprüft (`… 0079 Stand 1.2 Grundlage.md`) |
 | 1.3a Schichten, Oxlint, Gitleaks | fertig, nachgeprüft |
-| 1.3b Teil 1: Gerüst mit `decimal`, `segmentedcontrol`, `alert` | läuft (`… 0079 Stand 1.3b.md`) |
-| 1.3b Teil 2: übrige 36 Beans in Gruppen | offen, nach Teil 1 |
+| 1.3b Teil 1: Gerüst mit `decimal`, `segmentedcontrol`, `alert` | fertig, nachgeprüft mit eigenen eingebauten Fehlern (`… 0079 Stand 1.3b.md`) |
+| 1.3b Teil 2: übrige Beans in den Gruppen A bis F (`… 0079 Auftrag Bean-Prüfungen.md`) | A und B laufen, C bis F offen |
 | 1.3c Stryker | fertig, nachgeprüft (`… 0079 Stand 1.3c Stryker.md`) |
-| 1.3c axe-core je Bean | offen, nach 1.3b Teil 1 |
+| 1.3c axe-core je Bean | läuft (`… 0079 Stand 1.3c axe.md`) |
 | 1.4 Safari-Modell | fertig |
 | 1.2b Seiten ‚Regeln‘, ‚Dokumente‘, ‚Quellen‘ im Bean-Katalog | fertig, nachgeprüft (`… 0079 Stand 1.2b.md`), Bilder in `arbeit/APD-149 0079 Katalogseiten/` |
 | 1.6 Namen | offen, ganz zuletzt |
@@ -37,6 +37,7 @@
 - Abweichung von der HIG aufnehmen: eigene Einstellung für Hell und Dunkel (R-1.2)
 - WebKit-Fehler 301994 (Streifen oben in der Home-Bildschirm-App) ist für iOS 27 wieder offen: am iPhone einmal ansehen
 - R-10.6 (kein ‚wir‘ in sichtbaren Texten): 133 der 185 Zusammenfassungen auf der Seite ‚Quellen‘ sagen ‚Wir übernehmen …‘. Empfehlung: Ausnahme für diese Seite, der Katalog ist unser Arbeitsmittel und keine App
+- Alter Fehler: Am iPhone steht das breite Hinweisfenster (`alert`) 4 px zu weit rechts, Rand 16 und 8 px. Empfehlung: beim Umbau von `alert` beheben
 - R-3.3 (Farbregel) wie R-3.2 teilen, Hauptort Grundlage, erst mit 4.5
 - Zwei Unterschiede zu Apple stehen nicht in der Tabelle der bewussten Abweichungen (Designrichtlinie 16): langes Drücken 0,6 s statt 0,5 s, Tausenderpunkt schon beim Tippen. Aufnehmen?
 - Doppelte Sätze in den Regeltexten (`… Stand 1.2 Gruppe 1.md`)
