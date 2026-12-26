@@ -364,7 +364,8 @@ async function veroeffentliche(dir, name, branch, pruefe, zusatz = '') {
   return { name, sha, pages, dauer: Math.round((Date.now() - t0) / 1000), geaendert };
 }
 
-// APD-135/Z-11 bis Z-13 (C-47): Selbsttest → die Werkzeuge, deren Änderung ihn nötig macht
+// APD-135/Z-11 bis Z-13 (C-47): Selbsttest → die Werkzeuge, deren Änderung ihn nötig macht, dazu bei Bedarf Zusätze für den Aufruf
+const BEAN_SOURCES = ['v6', 'katalog', 'tests/bean.mjs', 'tests/accessibility.mjs', 'tests/accessibility.json', 'werkzeug/assemble.mjs', 'werkzeug/external.mjs'];
 const WERKZEUG_SELBSTTESTS = [['tests/lauf-selbsttest.mjs', ['tests/lauf.mjs', 'tests/offline.mjs']],   // offline.mjs seit 5.16.0 (APD-165/T-4: APD-181/T-1 bis T-3 liegen im Selbsttest)
  
   ['werkzeug/veroeffentlichen-selbsttest.mjs', ['werkzeug/veroeffentlichen.mjs', 'werkzeug/veroeffentlichen-selbsttest.mjs', 'werkzeug/pruefstufe.mjs']],
@@ -372,11 +373,12 @@ const WERKZEUG_SELBSTTESTS = [['tests/lauf-selbsttest.mjs', ['tests/lauf.mjs', '
   ['tests/context-guard.mjs', ['werkzeug/context-guard.mjs', 'tests/context-guard.mjs']],   // Bremse an der Arbeitsgrenze (Umsetzungsplan Schritt 0.6, APD-149)
   ['tests/beans.mjs', ['werkzeug/beans.mjs', 'werkzeug/brief.mjs', 'werkzeug/assemble.mjs', 'tests/beans.mjs', 'v6', 'arbeit/umbau']],   // Steckbriefe und Verteilung der Sätze (Schritt 1.2, APD-149)
   ['tests/safari-facts.mjs', ['tests/safari-facts.mjs', 'tests/safari-facts.json', 'tests/safari.mjs', 'tests/abspielen.mjs', 'tests/messungen']],   // Safari-Erfahrungen (Schritt 1.4, APD-149); ohne die Designrichtlinie, deren Versionszeile sich jedes Mal ändert
-  ['tests/layers.mjs', ['werkzeug/layers.mjs', 'werkzeug/layers.json', 'werkzeug/external.mjs', 'tests/layers.mjs', 'v6']],   // Schichten in v6/ (Schritt 1.3, APD-149)
+  ['tests/layers.mjs', ['werkzeug/layers.mjs', 'werkzeug/layers.json', 'werkzeug/external.mjs', 'tests/layers.mjs', 'v6', 'katalog']],   // Schichten in v6/ und Namen in katalog/ (Schritt 1.3, APD-149)
   ['tests/catalog-pages.mjs', ['werkzeug/catalog-pages.mjs', 'tests/catalog-pages.mjs', 'v6', 'katalog', 'apple-referenz', 'arbeit/umbau', 'README - Zentralkern-Architektur.md']],   // Seiten im Bean-Katalog (Schritt 1.2, APD-149); ohne die Designrichtlinie, deren Versionszeile sich jedes Mal ändert
   ['tests/secrets.mjs', ['werkzeug/secrets.mjs', 'werkzeug/gitleaks.toml', 'werkzeug/external.mjs', 'tests/secrets.mjs']],
   ['tests/mutation.mjs', ['werkzeug/mutation.mjs', 'werkzeug/external.mjs', 'tests/mutation.mjs']],   // Stryker an einem kleinen Beispiel (Schritt 1.3, APD-149); der Lauf am echten Code steht darunter
   ['werkzeug/mutation.mjs', ['werkzeug/mutation.mjs', 'werkzeug/mutation.json', 'arbeit/umbau/code']],   // Stryker am Code ohne Browser, rund 1,5 min (Zentralkern-Architektur 15.11)
+  ['tests/bean.mjs', BEAN_SOURCES], ['tests/bean.mjs', BEAN_SOURCES, ['--browser', 'webkit']],   // jede Bean im Bean-Katalog, alt gegen neu, mit axe-core (Schritt 1.3, APD-149)
   ['tests/assemble.mjs', ['werkzeug/assemble.mjs', 'tests/assemble.mjs', 'v6']],   // v6/ ergibt wieder die alten Dateien (Umsetzungsplan Schritt 1.1, APD-149)
   ['tests/lagebild.mjs', ['werkzeug/lagebild.mjs', 'tests/lagebild.mjs', 'werkzeug/backlog.mjs', 'werkzeug/messung.mjs']]];   // seit 5.10.0 (APD-170/J-4)
 // geändert = der Arbeitsstand weicht von origin/main ab (auch noch nicht committet); ohne origin/main lieber prüfen
@@ -628,11 +630,11 @@ async function los() {
   // (abgeschaltet; tests/regelwaechter.mjs bleibt im Repo). Seit 4.63.0 (APD-135/Z-11 bis Z-13, C-47): die Selbsttests der Werkzeuge, die sich seit
   // origin/main geändert haben – lauf.mjs → lauf-selbsttest, Veröffentlichungs-Skript bzw. pruefstufe.mjs → veroeffentlichen-selbsttest,
   // messung.mjs → messung, seit 5.10.0 lagebild.mjs (und die Werkzeuge, die es nutzt) → lagebild; ohne Änderung keiner.
-  if (!nurApp) for (const [t, quellen] of WERKZEUG_SELBSTTESTS) {
+  if (!nurApp) for (const [t, quellen, zusatz = []] of WERKZEUG_SELBSTTESTS) {
     if (!existsSync(new URL(t, AD)) || !geaendertSeitMain(AD, quellen)) continue;
-    console.log(`\n— Selbsttest AppDesign (node ${t}) – geändert seit main: ${quellen.join(', ')} —`);
-    const r = spawnSync(process.execPath, [t], { cwd: pfad(AD), stdio: 'inherit' });
-    if (r.status !== 0) abbruch(`AppDesign ${t} rot – nichts veröffentlicht`);
+    console.log(`\n— Selbsttest AppDesign (node ${[t, ...zusatz].join(' ')}) – geändert seit main: ${quellen.join(', ')} —`);
+    const r = spawnSync(process.execPath, [t, ...zusatz], { cwd: pfad(AD), stdio: 'inherit' });
+    if (r.status !== 0) abbruch(`AppDesign ${[t, ...zusatz].join(' ')} rot – nichts veröffentlicht`);
   }
   // APD-5/E-4: alle Tests jeder App – einer rot: nichts veröffentlichen
   // APD-147 A, M-2 (seit 5.8.0): die Wackler auch maschinenlesbar – werkzeug/out/wackler.json nach dem Prüflauf, auch wenn er rot ist (dann die bis dahin erkannten)
