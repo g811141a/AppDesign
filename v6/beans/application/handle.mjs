@@ -11,7 +11,7 @@ export const applicationHandle = page => ({
   // Antwort des Service Workers
   say: data => page.evaluate(data => { navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data })); }, data),
   asked: () => page.evaluate(() => window.asked.splice(0)),
-  card: () => page.evaluate(CARD => { const l = [...document.querySelectorAll(CARD)], c = l[0]; if (l.length !== 1) return l.length; const r = c.getBoundingClientRect(), shown = !c.hidden && r.height > 0; return { text: c.innerText.replace(/\s+/g, ' ').trim() || c.textContent.replace(/\s+/g, ' ').trim(), shown }; }, CARD),
+  card: () => page.evaluate(CARD => { const l = [...document.querySelectorAll(CARD)], c = l[0]; if (l.length !== 1) return l.length; const r = c.getBoundingClientRect(), shown = !c.hidden && r.height > 0; const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT), text = []; while (w.nextNode()) text.push(w.currentNode.data.trim()); return { text: text.filter(Boolean).join(' '), shown }; }, CARD),
   place: () => page.locator(CARD).evaluate(c => { const r = c.getBoundingClientRect(), side = document.querySelector('#side'), free = document.documentElement.classList.contains('phone') || side.hidden ? 0 : side.getBoundingClientRect().right; return { offset: Math.abs(r.left + r.width / 2 - (free + innerWidth) / 2), left: r.left - free, right: innerWidth - r.right, top: r.top, bottom: innerHeight - r.bottom }; }),
   dismiss: () => page.locator(CARD).getByRole('button', { name: 'Hinweis ausblenden' }).click(),
   said: () => page.evaluate(() => document.querySelector('body > .live-region')?.textContent ?? null),
