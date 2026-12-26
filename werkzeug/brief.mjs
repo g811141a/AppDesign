@@ -1,7 +1,7 @@
 // AppDesign · werkzeug/brief.mjs – alles zu einer Bean, bevor jemand sie ändert (Zentralkern-Architektur 21.8, Umsetzungsplan Schritt 1.2, APD-149)
 //   node werkzeug/brief.mjs <bean>          Steckbrief, Regeln, Safari-Eigenheiten, wer sie benutzt, Prüfungen, offene Themen
 //   node werkzeug/brief.mjs <bean> --json   dasselbe als JSON
-// Quellen: v6/beans/<bean>/bean.json, tests/safari-facts.json, Designrichtlinie, arbeit/umbau/bestand.json, BACKLOG.md, tests/ von AppDesign und, wenn es daneben liegt, vom Reiselogbuch.
+// Quellen: der Steckbrief in v6/beans/<bean>/, die Erfahrungen mit Safari (tests/safari-facts.json), Regeltexte, Bestandsliste, Backlog, die Prüfungen von AppDesign und, wenn es daneben liegt, vom Reiselogbuch.
 // Solange die Steckbriefe gefüllt werden (Etappe 1), nennt es auch die Sätze der Designrichtlinie, die zu der Bean gehören und dort noch fehlen (arbeit/umbau/distribute.mjs).
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';

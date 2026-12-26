@@ -64,7 +64,7 @@ red('B-8', 'ein fehlender Wert einer Auswahl', ({ brief }) => brief('searchfield
 red('B-9', 'eine fehlende Methode', ({ brief }) => brief('decimal', b => { b.methods = {}; }), /Methode ‚string‘ steht im Code, aber nicht im Steckbrief/);
 red('B-9', 'ein erfundenes Ereignis', ({ brief }) => brief('decimal', b => { b.events.close = 'zu'; }), /Ereignis ‚close‘ steht im Steckbrief, aber nicht im Code/);
 red('B-9', 'eine fehlende Eigenschaft zum Lesen', ({ brief }) => brief('decimal', b => { b.readOnly = {}; }), /Eigenschaft zum Lesen ‚element‘ steht im Code/);
-red('B-10', 'eine veraltete Liste der Bezüge', ({ edit }) => edit('v6/beans/decimal/bean.js', t => t.replace('const decimalInputs', 'const decimalFields')), /dependencies\.json passt nicht mehr zum Code/);
+red('B-10', 'eine veraltete Liste der Bezüge', ({ edit }) => edit('v6/beans/decimal/bean.js', t => t.replace('const decimalInputs', 'const decimalFields')), /Liste der Abhängigkeiten passt nicht mehr zum Code/);
 
 // B-11 brief.mjs läuft für jede Bean und nennt, was dazugehört
 if (!broken) {

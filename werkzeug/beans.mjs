@@ -213,7 +213,7 @@ export function checkCycles(graph, base, known) {
 export const upward = base => Object.entries(base).flatMap(([f, u]) => Object.entries(u).flatMap(([t, names]) => names.map(n => `${f} → ${t}: ${n}`))).sort();
 export function checkAll(root) {
   const project = readProject(root), { beans, errors } = readBeans(root), missing = []; errors.push(...project.errors);
-  if (project.stale) errors.push('arbeit/umbau/dependencies.json passt nicht mehr zum Code in v6/ – node arbeit/umbau/dependencies.mjs --module <Ordner>');
+  if (project.stale) errors.push('Die Liste der Abhängigkeiten passt nicht mehr zum Code in v6/ – node arbeit/umbau/dependencies.mjs --module <Ordner>');
   for (const [id, b] of Object.entries(beans)) { const f = checkFormat(id, b); errors.push(...f.errors); missing.push(...f.missing); if (f.errors.some(e => /fehlt$|falsche Art$/.test(e))) continue; const c = checkCode(id, b, project); errors.push(...c.errors); missing.push(...c.missing); }
   // Verweise auf Regeln: Der Wortlaut steht dort, oder die Bean nennt die Nummer schon
   for (const [id, b] of Object.entries(beans)) for (const r of typeOf(b.rules) === 'list' ? b.rules : []) if (r?.see && r.see !== 'base' && !beans[r.see]?.rules?.some(x => x === r.id || x?.id === r.id && x.text)) errors.push(`${id}: Regel ${r.id} verweist auf ‚${r.see}‘, dort steht sie nicht`);
