@@ -216,7 +216,7 @@ async function check(bean, view, theme, { files = NEW, old = OLD, steps: wanted 
       const idle = () => page.evaluate(() => window.__idle()), is = (what, actual, expected) => { if (!isDeepStrictEqual(actual, expected)) fail('test', `${what}: ist ${show(actual)}, soll ${show(expected)}`, side); };
       // Seite angehalten (zu, abgestürzt) oder ein Schritt, der nicht geht: rot, der nächste läuft trotzdem
       try { await action({ page, is, ok, idle, settle, resize, textSize, elapse, view, theme, phone: view === 'iPhone', browser: browserName, events: () => page.evaluate(() => window.__events.splice(0)),
-        onDevice: async (device, work) => { const other = await open(bean, side, side === 'alt' ? old : files, view, theme, test, card, fail, device); try { return await work(other.page); } finally { await other.page.close(); } } }); } catch (e) { fail('test', `Schritt bricht ab: ${e.message.split('\n')[0]}`, side); }
+        onDevice: async (device, work) => { const other = await open(bean, side, side === 'alt' ? old : files, view, theme, test, card, fail, device); try { await other.read(); return await work(other.page); } finally { await other.page.close(); } } }); } catch (e) { fail('test', `Schritt bricht ab: ${e.message.split('\n')[0]}`, side); }
     }));
     const acted = Date.now(), [a, b] = await Promise.all(sides.map(s => snapshot(s, fail))), taken = Date.now();
     if (axe) try { for (const text of await session.examine(sides[1].page)) fail('accessibility', text, 'neu'); } catch (e) { fail('accessibility', `axe-core bricht ab: ${e.message.split('\n')[0]}`, 'neu'); }
