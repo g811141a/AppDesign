@@ -1,6 +1,6 @@
 # Oxlint oder eigene Prüfung für die Schichten?
 
-**Stand 25.12.2026** · Umsetzungsplan Schritt 1.3 · Entscheidung des Nutzers
+**Stand 26.12.2026** · Umsetzungsplan Schritt 1.3 · Entscheidung des Nutzers
 
 ## Worum es geht
 

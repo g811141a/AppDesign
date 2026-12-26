@@ -509,7 +509,7 @@ try {
       for (const f of SELBST) schreibe(k.ad, f, `import { appendFileSync } from 'node:fs';\nif (process.env.SCHEIN_SELBST) appendFileSync(process.env.SCHEIN_SELBST, '${f}\\n');\n`);
       for (const d of [k.app, k.ad]) { git(d, 'add', '-A'); git(d, 'commit', '-qm', 'Prüfungen nachgebildet'); git(d, 'push', '-q', 'origin', 'HEAD:main'); git(d, 'fetch', '-q', 'origin'); }
       // Steht die App noch auf einer älteren Fassung, zählt, ob ihr letzter Stand älter ist als AppDesign (ermittleWerkzeug). In der Kopie entsteht sie nach AppDesign, darum ein
-      // letzter Commit an ui.js, ein paar Sekunden später – sonst wären T-35 bis T-38 und T-41 rot, sobald AppDesign ohne die App veröffentlicht ist
+      // letzter Commit an ui.js, ein paar Sekunden später – sonst wären APD-147/T-35 bis APD-147/T-38 und APD-147/T-41 rot, sobald AppDesign ohne die App veröffentlicht ist
       ersetze(k.ad, `${V0}/ui.js`, /$/, '\n'); git(k.ad, 'add', '-A'); execFileSync('git', ['-C', k.ad, 'commit', '-qm', 'zuletzt AppDesign'], { env: { ...process.env, GIT_COMMITTER_DATE: `${Math.floor(Date.now() / 1000) + 5} +0000` } });
       git(k.ad, 'push', '-q', 'origin', 'HEAD:main'); git(k.ad, 'fetch', '-q', 'origin');
       return k;
