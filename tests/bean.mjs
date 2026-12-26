@@ -30,7 +30,7 @@ const SETTLE_MS = 60, SETTLE_MAX_MS = 6000, SHOWN = 12;
 // ---------- In der Seite ----------
 // Was kein Standbild zeigt: Bewegung und Bedienung
 const STYLE = ['transition-property', 'transition-duration', 'transition-timing-function', 'transition-delay', 'animation-name', 'animation-duration', 'cursor', 'pointer-events', 'touch-action', 'user-select', '-webkit-user-select', 'overflow-x', 'overflow-y', 'overscroll-behavior-y', 'position', 'z-index'], MOTION = 'Bewegung und Bedienung';
-// Vor allen Skripten: feste Uhr, fester Zufall, Zeitgeber in der Hand der Prüfung. Bis 1 s laufen sie echt, und read() wartet auf sie. Bis 3 s (z. B. Knöpfe, die sich nach
+// Vor allen Skripten: feste Uhr, fester Zufall, Zeitgeber in der Hand der Prüfung. Bis 1 s laufen sie echt, und read() wartet auf sie. Bis 3 s (z. B. Schaltflächen, die sich nach
 // einer Ruhezeit ausblenden) zieht read() sie vor. Längere und alle setInterval laufen nur mit t.elapse(ms), auch die Uhr geht nur dann weiter.
 function prepare(clock) {
   const RealDate = Date; window.Date = class extends RealDate { constructor(...a) { if (a.length) super(...a); else super(clock); } static now() { return clock; } };
