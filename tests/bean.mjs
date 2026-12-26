@@ -50,6 +50,9 @@ function prepare(clock) {
   const due = () => [...held].sort(([, a], [, b]) => a.at - b.at);
   window.__timers = { open, soon: () => { const l = due().filter(([, t]) => t.soon); l.forEach(([id, t]) => { if (held.has(id)) fire(id, t); }); return l.length; },
     elapse: ms => { const end = clock + ms; for (let d; (d = due()[0]) && d[1].at <= end;) { clock = Math.max(clock, d[1].at); fire(...d); } clock = end; } };
+  // Beim Drehen steht performance.now, höchstens 5 s: scrollview hält die Lage der Listen bis 600 ms nach dem resize fest, auf einer langsamen Seite wäre das sonst vor dem Umbau vorbei
+  const now = Performance.prototype.now, real = window.__now = () => now.call(performance); let still = null; Performance.prototype.now = () => still !== null && real() - still < 5000 ? still : real();
+  window.__turn = { begin: () => { still = real(); }, end: async () => { const until = still + 650; still = null; while (real() < until) await window.__frame(); } };
   // Kurz warten: ein Bild, dann kein kurzer Zeitgeber und kein angefordertes Bild mehr offen. Auch in page.evaluate benutzbar, das spart Wege in langen Falltabellen
   window.__idle = async () => { do await window.__frame(); while (open.size); };
 }
@@ -89,10 +92,10 @@ async function readPage({ objects, names, min, max, STYLE, MOTION }) {
   const moving = l => l.contains('nav-faehrt') || l.contains('sheet-gliding') || [...l].some(c => c.startsWith('nav-')) && !l.contains('nav-zieht');
   const { open, soon } = window.__timers, busy = () => open.size ? `Zeitgeber offen (${[...open.values()].join(', ')})` : document.getAnimations().some(a => a.effect?.getTiming().iterations !== Infinity && (a.playState === 'running' || a.pending || a.playState === 'finished' && !/forwards|both/.test(a.effect?.getTiming().fill))) ? 'Bewegung läuft'
     : [...document.images].some(i => !i.complete && (i.loading !== 'lazy' || onScreen(i))) ? 'Bild lädt' : moving(document.documentElement.classList) ? 'Wechsel läuft' : '';
-  const start = performance.now(); let last = null, since = 0;
+  const start = window.__now(); let last = null, since = 0;
   await frame(); await frame();
   for (;;) {
-    const wait = busy(), now = performance.now(), text = wait ? null : JSON.stringify(collect());
+    const wait = busy(), now = window.__now(), text = wait ? null : JSON.stringify(collect());
     if (text !== null && text === last && now - since >= min) { if (!soon()) return { text }; last = null; }
     if (now - start > max) return { text: text ?? JSON.stringify(collect()), before: last, unsettled: wait || 'die Seite ändert sich immer weiter' };
     else if (text !== last) { last = text; since = now; }
@@ -211,7 +214,7 @@ async function check(bean, view, theme, { files = NEW, old = OLD, steps: wanted 
     await Promise.all(sides.map(async ({ side, page, read }) => {
       const ok = (what, right) => { if (!right) fail('test', what, side); }, settle = () => rest(read, fail, side);
       // Erst ruhen, dann weiter: Nach neuer Größe oder Schrift stellt AppDesign die Lage bis zu 350 ms später noch einmal ein
-      const resize = async (width, height) => { const m = await rotateTo(page, { width, height }); if (m) fail('test', m, side); await settle(); }, textSize = async size => { await textGroesseSetzen(page, size); await settle(); };
+      const resize = async (width, height) => { await page.evaluate(() => window.__turn.begin()); const m = await rotateTo(page, { width, height }); if (m) fail('test', m, side); await settle(); await page.evaluate(() => window.__turn.end()); }, textSize = async size => { await textGroesseSetzen(page, size); await settle(); };
       const elapse = async ms => { await page.evaluate(ms => window.__timers.elapse(ms), ms); await settle(); };
       const idle = () => page.evaluate(() => window.__idle()), is = (what, actual, expected) => { if (!isDeepStrictEqual(actual, expected)) fail('test', `${what}: ist ${show(actual)}, soll ${show(expected)}`, side); };
       // Seite angehalten (zu, abgestürzt) oder ein Schritt, der nicht geht: rot, der nächste läuft trotzdem
