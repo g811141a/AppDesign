@@ -373,6 +373,7 @@ const WERKZEUG_SELBSTTESTS = [['tests/lauf-selbsttest.mjs', ['tests/lauf.mjs', '
   ['tests/beans.mjs', ['werkzeug/beans.mjs', 'werkzeug/brief.mjs', 'werkzeug/assemble.mjs', 'tests/beans.mjs', 'v6', 'arbeit/umbau']],   // Steckbriefe und Verteilung der Sätze (Schritt 1.2, APD-149)
   ['tests/safari-facts.mjs', ['tests/safari-facts.mjs', 'tests/safari-facts.json', 'tests/safari.mjs', 'tests/abspielen.mjs', 'tests/messungen']],   // Safari-Erfahrungen (Schritt 1.4, APD-149); ohne die Designrichtlinie, deren Versionszeile sich jedes Mal ändert
   ['tests/layers.mjs', ['werkzeug/layers.mjs', 'werkzeug/layers.json', 'werkzeug/external.mjs', 'tests/layers.mjs', 'v6']],   // Schichten in v6/ (Schritt 1.3, APD-149)
+  ['tests/catalog-pages.mjs', ['werkzeug/catalog-pages.mjs', 'tests/catalog-pages.mjs', 'v6', 'katalog', 'apple-referenz', 'arbeit/umbau', 'README - Zentralkern-Architektur.md']],   // Seiten im Bean-Katalog (Schritt 1.2, APD-149); ohne die Designrichtlinie, deren Versionszeile sich jedes Mal ändert
   ['tests/secrets.mjs', ['werkzeug/secrets.mjs', 'werkzeug/gitleaks.toml', 'werkzeug/external.mjs', 'tests/secrets.mjs']],
   ['tests/mutation.mjs', ['werkzeug/mutation.mjs', 'werkzeug/external.mjs', 'tests/mutation.mjs']],   // Stryker an einem kleinen Beispiel (Schritt 1.3, APD-149); der Lauf am echten Code ist werkzeug/mutation.mjs
   ['tests/assemble.mjs', ['werkzeug/assemble.mjs', 'tests/assemble.mjs', 'v6']],   // v6/ ergibt wieder die alten Dateien (Umsetzungsplan Schritt 1.1, APD-149)
