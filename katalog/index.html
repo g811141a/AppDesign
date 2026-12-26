@@ -286,7 +286,7 @@ function picturesHtml(id) {
   return `${abschnitt('Vergleichsbilder')}<div class="ilist">${list.map(row).join('')}</div><p class="hint bk-anleitung">Bildschirmfotos aus Apple-Apps. Antippen öffnet ein Bild in voller Größe.</p>`;
 }
 // Beans, die zu einer anderen gehören und keine Katalogdatei haben (z. B. menu): kurze Seite mit Bildern und Regeln, damit jeder Verweis ein Ziel hat
-const partHtml = id => `<div class="bk-kopf"><div class="bk-icon">${AD.ic('settings')}</div><h1>${AD.esc(PARTS[id].name)}</h1><p>Innerer Teil von AppDesign ohne eigene Vorführung. Hier stehen seine Regeln und Vergleichsbilder.</p>
+const partHtml = id => `<div class="bk-kopf"><div class="bk-icon">${AD.ic('settings')}</div><h1>${AD.esc(PARTS[id].name)}</h1><p>Innerer Teil von AppDesign ohne eigene Vorführung. Hier stehen seine Regeln${PICTURES.some(p => p.beans.includes(id)) ? ' und Vergleichsbilder' : ''}.</p>
   <div class="bk-steck"><code>${id}</code></div></div>${picturesHtml(id)}${teilRegeln(PARTS[id])}`;
 
 // Kopfzeile des Inhalts – AD-Bean navigationbar (seit 5.18.0, APD-149 Stufe 3)
