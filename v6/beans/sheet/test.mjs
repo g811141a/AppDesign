@@ -1,7 +1,7 @@
 // Prüfungen der Bean sheet (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs sheet. Zu sehen auf der Seite von presentation, denn dort öffnen sich die Fenster.
 // B-1 bis B-10 (APD-127) und Q-6 (APD-135) stammen aus tests/ablauf.mjs (checkGleiten, checkDialogHead).
 // checkSheet (D-1 bis D-21 aus APD-72, M-1 bis M-20 aus APD-151) läuft in tests/presentation.mjs. Hier stehen dieselben Fälle einzeln: Die Prüfung dort wartet feste Zeiten und wurde in WebKit unter Last rot.
-// Anderswo geprüft: Stapel, Rückfrage und Ersetzen in presentation, Meldungen (R-4.3) in alert, Lage über der Tastatur (R-4.5, M-8, M-9, M-19) in keyboardlayoutguide, gekürzter Titel (R-2.5) in expansiontooltip, Erfassung in autosave, Vorschau (R-6.4) in quicklook, Liste steht still (R-7.3) in scrollview. Nur am Gerät: Wischgefühl, Tastatur.
+// Anderswo geprüft: Stapel, Rückfrage und Ersetzen in presentation, Meldungen (R-4.3) in alert, Lage über der Tastatur (R-4.5, M-8, M-9, M-19) in keyboardlayoutguide, ‚Neues …‘ ohne Einträge (15.23) in ReiseLogBuch/tests/ablauf-leer.mjs, gekürzter Titel (R-2.5) in expansiontooltip, Erfassung in autosave, Vorschau (R-6.4) in quicklook, Liste steht still (R-7.3) in scrollview. Nur am Gerät: Wischgefühl, Tastatur.
 import { checkDialogHead, checkGleiten } from '../../../tests/ablauf.mjs';
 import { longpressHandle } from '../longpress/handle.mjs';
 import { sheetHandle } from './handle.mjs';
@@ -57,6 +57,10 @@ export default {
     ['Langer Inhalt, oben gezogen', async t => { const h = sheetHandle(t.page); await h.scroll(0); await h.drag(0, 120, '.dlg-body p:nth-of-type(3)'); await t.settle(); t.ok('R-4.6 ganz oben zieht auch der Inhalt', near((await h.layout()).shift, 120, 2)); await h.release(); await t.settle(); t.is('zurück', (await h.layout()).shift, 0); }, behaviour],
     ['Langes Fenster gedreht', async t => { const h = sheetHandle(t.page); await turn(t); t.is('R-4.6 bleibt offen', await h.isOpen(), true); if (t.phone) t.is('R-2.4 iPhone quer: Kopf 32 px', (await h.head()).buttons, [[32, 32], [32, 32]]); await checkForm(t, h); }],
     ['Langes Fenster zurückgedreht', async t => { await turnBack(t); await checkForm(t, sheetHandle(t.page)); }, behaviour],
+    ['Sichere Ränder', async t => {   // wie iPhone mit Statusleiste und Home-Leiste
+      const root = (top, side, bottom) => t.page.evaluate(v => { for (const [k, x] of Object.entries(v)) if (x) document.documentElement.style.setProperty(`--safe-${k}`, `${x}px`); else document.documentElement.style.removeProperty(`--safe-${k}`); dispatchEvent(new Event('resize')); }, { top, bottom, left: side, right: side }), h = sheetHandle(t.page);
+      await root(59, 0, 34); await t.settle(); const l = await h.layout(); t.ok(`R-4.6 nie unter Statusleiste oder Home-Leiste (${JSON.stringify(l)})`, l.top >= 58.5 && l.bottom >= 33.5 && l.scrolls); if (t.phone) { await turn(t); await root(0, 62, 21); await t.settle(); const q = await h.layout(); t.ok(`R-1.7 quer neben der Aussparung (${JSON.stringify(q)})`, q.left >= 61.5 && q.right >= 61.5 && q.bottom >= 20.5); await turnBack(t); } await root(0, 0, 0); await t.settle(); await checkForm(t, h);
+    }, behaviour],
     ['Breites Fenster', async t => { await closeAll(t); const h = await present(t, 'Breites Fenster', '<p>Erfassung und Vorschau.</p>', { wide: true }); await checkForm(t, h, true); }],
     ['Breites Fenster gedreht', async t => { const h = sheetHandle(t.page); await turn(t); const l = await h.layout(); t.ok(`R-4.8 (${JSON.stringify(l)})`, near(l.left, l.right, 2) && l.width <= 1101 && l.left >= 11); }],
     ['Breites Fenster zurückgedreht', async t => { await turnBack(t); await closeAll(t); }],
