@@ -7,23 +7,20 @@
 | 1.1 Ordner `v6/` | fertig, nachgeprüft |
 | 1.2a Gerüst der Steckbriefe | fertig, nachgeprüft |
 | 1.2 und 1.5 Gruppe 1 bis 6, alle 39 Beans | fertig, nachgeprüft |
-| 1.2 und 1.5 Grundlage: `sources.json` und Abweichungen; die rund 1.000 Sätze bleiben bis 4.5 in der Designrichtlinie | läuft (`… 0079 Stand 1.2 Grundlage.md`) |
+| 1.2 und 1.5 Grundlage: `sources.json` und Abweichungen; die rund 1.000 Sätze bleiben bis 4.5 in der Designrichtlinie | fertig, nachgeprüft (`… 0079 Stand 1.2 Grundlage.md`) |
 | 1.3a Schichten, Oxlint, Gitleaks | fertig, nachgeprüft |
 | 1.3b Teil 1: Gerüst mit `decimal`, `segmentedcontrol`, `alert` | läuft (`… 0079 Stand 1.3b.md`) |
 | 1.3b Teil 2: übrige 36 Beans in Gruppen | offen, nach Teil 1 |
 | 1.3c Stryker | läuft (`… 0079 Stand 1.3c Stryker.md`) |
 | 1.3c axe-core je Bean | offen, nach 1.3b Teil 1 |
 | 1.4 Safari-Modell | fertig |
-| 1.2b Seiten ‚Regeln‘, ‚Dokumente‘, ‚Quellen‘ im Bean-Katalog | offen, nach den Steckbriefen |
+| 1.2b Seiten ‚Regeln‘, ‚Dokumente‘, ‚Quellen‘ im Bean-Katalog | läuft (`… 0079 Stand 1.2b.md`) |
 | 1.6 Namen | offen, ganz zuletzt |
 
 ## Kleine Punkte für die Hauptsitzung
 
-- Abweichung ‚Liste schmaler‘ (`.ilist`) von `sidebarlist` zur Grundlage, Forum-Beitrag 794998 von `splitview` zu `sheet`.
-- Zuordnung in `distribute.mjs`: WWDC19-Video 261 zu `largecontentviewer`, drei Apple-Support-Seiten zum Reiselogbuch (RLB-121), ‚Mehrere Fenster‘ zu `storage`. Hauptort von R-3.2 zur Grundlage.
-- R-3.3 (Farbregel) eher zur Grundlage als zu einer Bean, beim Auftrag ‚Grundlage‘ klären.
-- Forum-Beitrag 694625 von `longpress` zu `highlight` (Zuordnung oben in `distribute.mjs`).
-- Konzept 7.3 um `readOnly`, `required`, `defaultCode` und Regeln als Objekt ergänzen (nur Nachtrag, Nr. 33).
+- Konzept 7.3 um `readOnly`, `required`, `defaultCode` und Regeln als Objekt ergänzen, 13.4 um das Feld `app` (nur Nachtrag, Nr. 33).
+- Safari 27.3 kann `closedby` für Fenster: beim Umbau von `sheet` und `presentation` ansehen (Etappe 2).
 
 ## Fragen für den Nutzer am Morgen
 
@@ -32,7 +29,10 @@
 - Korrekturen an `v5/` während des Umbaus: kommen in derselben Version auch nach `v6/`? Steht nicht im Plan, Empfehlung ja
 - `v6/` auf `main` erst nach einer Version mit der Korrektur in `tests/version.mjs`
 - Plan Kapitel 5: Die Ringe sind größer als beschrieben (`arbeit/APD-149 0078 Stand 1.1.md`, `… Stand 1.2a.md`)
-- `scope` für `menu`, `keyboardlayoutguide`, `measure`
+- Bereich, Zusammenfassung und `scope` für `menu`, `sheet`, `keyboardlayoutguide`, `measure`: Vorschläge in `… 0079 Stand 1.2 Grundlage.md`
+- Abweichung von der HIG aufnehmen: eigene Einstellung für Hell und Dunkel (R-1.2)
+- WebKit-Fehler 301994 (Streifen oben in der Home-Bildschirm-App) ist für iOS 27 wieder offen: am iPhone einmal ansehen
+- R-3.3 (Farbregel) wie R-3.2 teilen, Hauptort Grundlage, erst mit 4.5
 - Zwei Unterschiede zu Apple stehen nicht in der Tabelle der bewussten Abweichungen (Designrichtlinie 16): langes Drücken 0,6 s statt 0,5 s, Tausenderpunkt schon beim Tippen. Aufnehmen?
 - Doppelte Sätze in den Regeltexten (`… Stand 1.2 Gruppe 1.md`)
 - Zwei weitere Abweichungen von Apple nur im Text, nicht in der Tabelle: Fenster am iPhone in der Mitte, gleichbleibende Reihenfolge im Kontextmenü
