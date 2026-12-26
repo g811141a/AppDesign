@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 1.1.0** · Stand 25.12.2026 · freigegeben
+**Version 1.2.0** · Stand 26.12.2026 · freigegeben
 
 ## 0. Wozu dieser Plan
 
@@ -18,8 +18,8 @@ Der Plan beschreibt den Weg von AppDesign 5.26.0 zum Zielbild, der Zentralkern-A
 
 | Etappe | Ergebnis | Dein Aufwand | Stand |
 |---|---|---|---|
-| **0. Vorbereiten** | nichts kann verloren gehen | Freigaben (Kapitel 8) | in Arbeit |
-| **1. Ordnen** | Code liegt je Bean in einem Ordner, Verhalten unverändert | keiner | offen |
+| **0. Vorbereiten** | nichts kann verloren gehen | Freigaben (Kapitel 8) | erledigt 25.12.2026 |
+| **1. Ordnen** | Code liegt je Bean in einem Ordner, Verhalten unverändert | keiner | in Arbeit seit 25.12.2026 |
 | **2. Entkoppeln** | Beans sind unabhängig, Ablauf und Anschlüsse gebaut | Usertest der Gesten im Bean-Katalog | offen |
 | **3. Beweisen** | Stile, Deutsch und Englisch, Packliste | Usertest der Packliste | offen |
 | **4. Umstellen** | Reiselogbuch läuft auf AppDesign 6 | Usertest des Reiselogbuchs | offen |
@@ -38,7 +38,7 @@ Nach jeder Etappe steht etwas Fertiges. Wir können dort jederzeit anhalten oder
 
 | Nach Etappe | Gefragt am | Antwort |
 |---|---|---|
-| 0 | | |
+| 0 | 25.12.2026 | ja, am selben Tag erstellt und übergeben, Wiederherstellung geprüft |
 | 1 | | |
 | 2 | | |
 | 3 | | |
@@ -123,6 +123,8 @@ flowchart TB
 
 **Erst zieht die Prüfung um, dann der Code.** So kann der Umbau nie Verhalten verändern, das niemand mehr prüft.
 
+**Alte Fehler** aus den Prüfungen der Etappe 1 (Stand-Dateien `arbeit/APD-149 0079 Stand 1.3…`) behebt Claude beim Umbau ihrer Bean. Was man sieht, bekommt der Nutzer vorher als Muster (Nutzer 26.12.2026, Sitzung AppDesign 0079, im Fenster).
+
 **Der innere Code verlässt das Konzept Schritt für Schritt.** 23 Teile sind schon erprobt und liegen mit ihren Prüfungen in `arbeit/umbau/code/`. Sie sind der Startpunkt beim Bauen:
 
 | Schritt | Teile |
@@ -156,7 +158,7 @@ Ein Schritt ist erst fertig, wenn seine Teile aus dem Konzept heraus sind und do
 |---|---|---|
 | 1.1 Ordner `v6/` | `ui.js` und `design.css` in Ordner je Bean und für die Grundlage zerlegen | wieder zusammengesetzt sind sie Zeichen für Zeichen gleich wie 5.26.0 |
 | 1.2 Steckbriefe | `bean.json` für alle 35 Beans, aus der Bean-Liste erzeugt, mit `scope` und `optional` (Zentralkern-Architektur 6.5); Regeln und Erfahrungen der Bean dazu, Seiten ‚Regeln‘ und ‚Dokumente‘ im Bean-Katalog (13.1), `brief.mjs` mit allem zu einer Bean (21.6, 21.8) | Steckbrief und Code stimmen überein, das Werkzeug zeigt Abhängigkeiten und Ringe, jeder Satz einer umgezogenen Regel ist nachgewiesen |
-| 1.3 Prüfumgebung | je Bean eine eigene Prüfung im Katalog, Vergleich alt gegen neu, Bildvergleich, Meldung unbekannter und doppelter Namen, Prüfung der Schichten (15.10), dafür zuerst ein Versuch mit Oxlint; Gitleaks vor jedem Hochladen und in `los`, axe-core je Bean, Stryker für Code ohne Browser (15.11) | ein eingebauter Unterschied wird in allen dreien rot; die Verstöße des alten Codes gegen die Schichten sind gezählt, neue werden rot. Die Entscheidung zu Oxlint liegt vor, mit gemessenem Aufwand und Nutzen |
+| 1.3 Prüfumgebung | je Bean eine eigene Prüfung im Katalog, Vergleich alt gegen neu, Bildvergleich, Meldung unbekannter und doppelter Namen, Prüfung der Schichten (15.10), dafür zuerst ein Versuch mit Oxlint; Gitleaks vor jedem Hochladen und in `los`, axe-core je Bean, Stryker für Code ohne Browser (15.11) | ein eingebauter Unterschied wird in allen dreien rot; die Verstöße des alten Codes gegen die Schichten sind gezählt, neue werden rot. Die Entscheidung zu Oxlint liegt vor, mit gemessenem Aufwand und Nutzen: Die eigene Prüfung bleibt (Nutzer 26.12.2026, Sitzung AppDesign 0079, im Fenster) |
 | 1.4 Safari-Modell | alle 29 Erfahrungen mit Messwert an einer Stelle | jede hat eine Prüfung oder ist als ‚nur Wissen‘ gekennzeichnet |
 | 1.5 Quellen | 184 Quellen, 13 Vergleichsbilder und 17 Abweichungen von Apple in die Steckbriefe, Seite ‚Quellen‘ im Bean-Katalog | jede Quelle hat eine eigene Zusammenfassung, und der Katalog zeigt alle |
 | 1.6 Namen von Ordnern und Dokumenten | alle Ordner außer `fassung` auf Englisch, die Dokumente nach der Tabelle unten, mit einem Skript und samt allen Verweisen | kein alter Name in lebenden Dateien, alle Prüfungen grün, die Bestandsliste findet jede Datei am neuen Ort |
@@ -253,7 +255,14 @@ Neun Beans benutzen einander im Kreis: `alert`, `field`, `highlight`, `largecont
 | `scrollview` ruft `splitview` beim Drehen | `scrollview` meldet ein Ereignis, `splitview` hört zu |
 | `longpress` räumt Felder von `field` ab | `field` meldet sich in der Grundlage zum Aufräumen an |
 
-**Wirkung,** gemessen an 5.26.0: Ändert sich `field`, sind heute 24 Beans betroffen, danach 6. Bei `splitview` sind es 24 und danach 3.
+**Berichtigt am 26.12.2026:** Mit den Teilen ohne Bean (Kapitel 6) und den Einstellungen gerechnet ist der Ring größer als oben, und es gibt einen zweiten. Schritt 2.2 löst beide auf (`arbeit/APD-149 0078 Stand 1.1.md`, `arbeit/APD-149 0078 Stand 1.2a.md`):
+
+- **Erster Ring, 16 Beans:** die neun oben, dazu `keyboardlayoutguide`, `liveregion`, `measure`, `menu`, `scrollanchor`, `sheet` und `sourcehighlight`.
+- **Zweiter Ring, 5 Teile:** `backup`, `quicklook`, `recentlydeleted`, `storage` und der Anschluss `sync`. Drei kleine Hilfen in der Grundlage lösen seinen Kern.
+- **Die Grundlage benutzt an 12 Stellen Beans,** das verbieten die Schichten.
+- **Vierte Ursache genauer:** Nicht `longpress` räumt Felder ab, sondern die gemeinsame Hilfe `setHtml`.
+
+**Wirkung,** gemessen an 5.26.0 ohne die Teile aus Kapitel 6: Ändert sich `field`, sind heute 24 Beans betroffen, danach 6. Bei `splitview` sind es 24 und danach 3.
 
 ## 6. Wohin die Teile ohne Bean gehen
 
@@ -278,9 +287,9 @@ Die meisten Regeln beschreiben Verhalten und ziehen unverändert zu ihrer Bean. 
 
 | Etappe | Regel | Änderung |
 |---|---|---|
-| 1 | R-1.13, R-1.14, Designrichtlinie 14 | Ordner je Bean, Steckbrief als einzige Quelle |
+| 1 | R-1.13, R-1.14, Designrichtlinie 14, Zusammenarbeit 0 Nr. 2 und 9 | Ordner je Bean mit Steckbrief, eigene Prüfung je Bean, Hochladen mit Suche nach Geheimnissen; eingesetzt (Nutzer 26.12.2026, Sitzung AppDesign 0079, im Fenster). Die Bean-Liste entfällt, wenn keine App mehr `v5/` lädt |
 | 1 | alle Stellen mit Namen von Ordnern oder Dokumenten, Zusammenarbeit 1 | neue Namen (1.6), aus ‚Designrichtlinie‘ wird ‚Designmodell‘ |
-| 1 | Zusammenarbeit 0 Nr. 2 und 10 | AppDesign wird getrennt von den Apps geprüft, Prüfauswahl statt Stufen |
+| 3 | Zusammenarbeit 0 Nr. 2 und 10 | AppDesign wird getrennt von den Apps geprüft, Prüfauswahl statt Stufen |
 | 2 | Designrichtlinie 15.18, R-9.2 | Das kleine Fenster nach dem Abgleichen nennt den Grund, z. B. dass ein Eintrag gelöscht bleibt (APD-204, Zentralkern-Architektur 8.11) |
 | 2 | R-9.2, R-9.3 | Hinweis vor dem Abgleichen, wenn eine Uhr falsch geht (Zentralkern-Architektur 11.7) |
 | 2 | Bean-Liste, `storage`: Meldung ‚Speichern fehlgeschlagen‘ | Hinweis ‚Noch nicht gespeichert‘ bleibt stehen, bis es gelungen ist (6.9) |
@@ -347,6 +356,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 1.2.0 | 26.12.2026 | Stand der Etappen 0 und 1, Oxlint entschieden (1.3), Ringe berichtigt (5), Zusammenarbeit 0 Nr. 2 und 10 erst in Etappe 3 (7); alte Fehler werden beim Umbau ihrer Bean behoben (3); Nutzer 26.12.2026, Sitzung AppDesign 0079, im Fenster |
 | 1.1.0 | 25.12.2026 | Schritt 0.6 erledigt, mit dem fertigen Schalter statt eines eigenen Werkzeugs zum Sperren (Nutzer 25.12.2026, Sitzung AppDesign 0077, im Fenster und im Chat) |
 | 1.0.0 | 25.12.2026 | Freigegeben; das Repo der Packliste heißt `PackListe` (3.5) (Nutzer 25.12.2026, Sitzung AppDesign 0077, im Chat) |
 | 0.4.28 | 25.12.2026 | Schritt 3.5: Repo für die Packliste anlegen, nur mit Ja (Nutzer 25.12.2026, Sitzung AppDesign 0077, im Fenster) |

@@ -1,6 +1,6 @@
 # Zusammenarbeitsmodell
 
-**Version 3.35.0** · Stand 25.12.2026
+**Version 3.36.0** · Stand 26.12.2026
 
 So arbeiten der Nutzer und Claude bei allen Web-Apps für iPad und iPhone von g811141a zusammen. Hauptsitzung, weitere Sitzungen und Hilfsagenten
 richten sich danach. Das Modell lebt: Zeigt die Arbeit, dass eine Regel fehlt oder nicht hilft, schlägt Claude eine Änderung vor (Nr. 29). Die Datei
@@ -134,7 +134,8 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
    allen geladenen Modulen, ausgelieferte Dateien der App, Fassung, `katalog/`, Playwright und Browser mit Revision); Wackler laufen immer
    neu, der Bericht nennt die übernommenen Prüfungen. Das Skript schlägt die Stufe aus dem Unterschied vor, Claude nennt sie in der Bau-Frage (Nr. 21), im Zweifel voll.
    Geräte-Regeln des Katalogs kommen als Testfall (User) in den Usertest, wenn die Version sie betrifft. Hilfsagenten bzw. eigene Sitzungen
-   arbeiten parallel, **wenn möglich und sinnvoll**. Prüfung: `lauf.mjs` (Selbsttest `tests/lauf-selbsttest.mjs`, für die übernommenen Ergebnisse mit Gegenprobe), Stufe
+   arbeiten parallel, **wenn möglich und sinnvoll**. Beim Umbau auf AppDesign 6 läuft nach jeder Änderung an einer Bean ihre eigene Prüfung, alt
+   gegen neu, in Chromium und WebKit (`node tests/bean.mjs <kennung>`). Prüfung: `lauf.mjs` (Selbsttest `tests/lauf-selbsttest.mjs`, für die übernommenen Ergebnisse mit Gegenprobe), Stufe
    und Meldepflicht `veroeffentlichen.mjs` (`los` merkt sich die Wackler, `vorbereiten` bricht ab, solange einer in keinem offenen Backlog-Punkt
    steht – nur im selben Container, sonst Selbstkontrolle; Selbsttest `werkzeug/veroeffentlichen-selbsttest.mjs`), Stellen der Gegenproben `doku.mjs` – `checkGegenproben` (jede
    Stelle genau einmal im Arbeitsstand (heute `v5/`), Gegenprobe `--gegenprobe schema`).
@@ -206,7 +207,9 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
    Versionen, Claude schreibt CHANGELOG mit Testfällen (2.3), Backlog und Richtlinien, `los` prüft – vorher die Selbsttests
    der Werkzeuge, die sich seit `main` geändert haben (`lauf.mjs`, Veröffentlichungs-Skript, `messung.mjs`) –, veröffentlicht **erst
    AppDesign, dann die App** und wartet auf Pages. ‚Fertig‘ erst, wenn beide Pages-Läufe erfolgreich sind und die Dateien die
-   neue Version enthalten (`APP_VERSION`, `AD_NEEDED`, `AD_VERSION`); vorher keine Aufforderung zum Testen. Prüfung: das Skript
+   neue Version enthalten (`APP_VERSION`, `AD_NEEDED`, `AD_VERSION`); vorher keine Aufforderung zum Testen. Jeder Zweig wird mit
+   `node werkzeug/secrets.mjs --push origin <Zweig>` hochgeladen: Es sucht zuerst nach Passwörtern und Schlüsseln und lädt nur hoch, wenn keine da
+   sind. Prüfung: das Skript
    (Selbsttest `werkzeug/veroeffentlichen-selbsttest.mjs`), `doku.mjs`.
 10. **Ablage und feste Fassung:** ein Repo pro App (Pages aus `main`); Allgemeines in AppDesign (Designrichtlinie 14),
     App-Eigenes im App-Repo (`CLAUDE.md`, `PROMPT.md`, `CHANGELOG.md`, `BACKLOG.md`, App-Richtlinie) ohne Wiederholungen.

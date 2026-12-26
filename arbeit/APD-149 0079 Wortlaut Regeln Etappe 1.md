@@ -1,6 +1,6 @@
 # Wortlaut der Regeln, die sich mit Etappe 1 ändern
 
-**Stand 26.12.2026** · Sitzung AppDesign 0079 · Vorschlag, eingesetzt ist nichts (Zusammenarbeitsmodell 0 Nr. 29)
+**Stand 26.12.2026** · Sitzung AppDesign 0079 · **freigegeben und eingesetzt** (Nutzer 26.12.2026, Sitzung AppDesign 0079, im Fenster: ‚Ja, alle‘). Bis Schritt 1.6 steht in den Regeltexten noch `werkzeug/` statt `tools/`
 
 Es ändert sich nur, was sonst falsch oder unvollständig wäre. Bis Etappe 4 gelten zwei Stände nebeneinander: `v5/` ist, was Apps laden, `v6/` ist der Umbau. Deshalb wird meist ergänzt und nichts ersetzt. Die Namen von Ordnern und Dokumenten sind schon die neuen aus Schritt 1.6.
 

@@ -4455,5 +4455,14 @@
 {"id":"4f83991de0","doc":"README - Zusammenarbeit allgemein.md","part":"0. Nr. 13","text":"Sperre mit get_session (autocompact_state);"},
 {"id":"c7fab828aa","doc":"README - Zusammenarbeit allgemein.md","part":"0. Nr. 13","text":"sonst Selbstkontrolle anhand von messung.mjs."},
 {"id":"478aa314ce","doc":"README - Zusammenarbeit allgemein.md","part":"2.5 Übergabe, neue Sitzung, Lagebild","text":"das Zusammenfassen muss aus sein (0 Nr. 13)."},
-{"id":"ad331ac5ff","doc":"README - Zusammenarbeit allgemein.md","part":"0. Nr. 13","text":"Fehlt der Schalter einmal, lehnt der Hook PreCompact es ab (bei Hilfsagenten nicht erprobt)."}
+{"id":"ad331ac5ff","doc":"README - Zusammenarbeit allgemein.md","part":"0. Nr. 13","text":"Fehlt der Schalter einmal, lehnt der Hook PreCompact es ab (bei Hilfsagenten nicht erprobt)."},
+{"id":"340310e8f4","doc":"README - Designrichtlinie allgemein.md","part":"14. Design-Repo AppDesign","text":"AppDesign 6 im Umbau (v6/, Umsetzungsplan): der Code von 5.26.0, zerlegt in Grundlage (base/), Beans (beans/) und Anschlüsse (ports/)."},
+{"id":"e28e9a80cc","doc":"README - Designrichtlinie allgemein.md","part":"14. Design-Repo AppDesign","text":"node werkzeug/assemble.mjs --check vergleicht ihn zusammengesetzt mit seiner Fassung."},
+{"id":"0c0878ebfc","doc":"README - Designrichtlinie allgemein.md","part":"14. Design-Repo AppDesign","text":"Wird v5/ in der Zeit des Umbaus korrigiert, kommt dieselbe Korrektur in derselben Version auch nach v6/."},
+{"id":"2acf02770b","doc":"README - Designrichtlinie allgemein.md","part":"R-1.13","text":"In AppDesign 6 (v6/) hat jede Bean einen Ordner v6/beans/<kennung>/ mit Code, Aussehen und Steckbrief bean.json."},
+{"id":"685b957e2e","doc":"README - Designrichtlinie allgemein.md","part":"R-1.13","text":"Der Steckbrief nennt Schnittstelle, Abhängigkeiten, Regeln, Erfahrungen, Quellen und Abweichungen der Bean."},
+{"id":"02e1c7c6f8","doc":"README - Designrichtlinie allgemein.md","part":"R-1.13","text":"Wer dort eine Bean ändert, liest vorher node werkzeug/brief.mjs <kennung> und zieht den Steckbrief in derselben Änderung nach"},
+{"id":"215d8e2273","doc":"README - Designrichtlinie allgemein.md","part":"R-1.14","text":"In AppDesign 6 steht die Schnittstelle einer Bean in ihrem Steckbrief (R-1.13)"},
+{"id":"470cfa2acb","doc":"README - Zusammenarbeit allgemein.md","part":"0. Nr. 2","text":"Beim Umbau auf AppDesign 6 läuft nach jeder Änderung an einer Bean ihre eigene Prüfung, alt gegen neu, in Chromium und WebKit (node tests/bean.mjs <kennung>)."},
+{"id":"860ab56902","doc":"README - Zusammenarbeit allgemein.md","part":"0. Nr. 9","text":"Jeder Zweig wird mit node werkzeug/secrets.mjs --push origin <Zweig> hochgeladen: Es sucht zuerst nach Passwörtern und Schlüsseln und lädt nur hoch, wenn keine da sind."}
 ]

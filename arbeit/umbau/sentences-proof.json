@@ -742,5 +742,6 @@
  "f5d78d9ad3": {
   "to": "v6/base/sources.json",
   "as": "\"text\": \"Orange --warn (z. B. ‚fehlt‘)\""
- }
+ },
+  "75734b9e79": {"to": "README - Designrichtlinie allgemein.md", "as": "Namen der Liste – Kennung, Anlegen, Eigenschaften, Nur lesen, Methoden, Ereignisse – ohne Umlaut und ß und ohne ein Wort der Sperrliste deutscher Namen, Gegenprobe `beans:englisch`) · `katalog.mjs` (Katalog lädt fehlerfrei, jede Bean geöffnet – auch die im Entwurf –, Grundregeln, Versionszeile = `AD_VERSION`)"}
 }

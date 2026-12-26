@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 1.0.0** · Stand 25.12.2026 · freigegeben
+**Version 1.1.0** · Stand 26.12.2026 · freigegeben
 
 ## 0. Über dieses Dokument
 
@@ -677,9 +677,10 @@ Texte der Bean stehen wie bei einer App in Deutsch und Englisch in `texts/` (9.2
 | `requires` | andere Beans, die sie braucht |
 | `optional` | Beans, die sie mitbenutzt, wenn die App sie hat; das Paket holt sie nicht von selbst dazu |
 | `ports` | Anschlüsse, die sie benutzt |
-| `settings` | Eigenschaften mit Vorgabe und Beschreibung, bei fester Auswahl dazu `values` mit den erlaubten Werten |
+| `settings` | Eigenschaften mit Vorgabe und Beschreibung, bei fester Auswahl dazu `values` mit den erlaubten Werten. `required` heißt Pflicht, `defaultCode` eine Vorgabe, die erst im Code entsteht |
+| `readOnly` | Eigenschaften, die man nur lesen kann |
 | `methods`, `events` | übrige Schnittstelle |
-| `rules` | was sie zusichert, mit Regelnummer, falls es eine gibt; jede Zeile mit einer Prüfung in `test.mjs` |
+| `rules` | was sie zusichert, mit Regelnummer, falls es eine gibt; jede Zeile mit einer Prüfung in `test.mjs`. Eine Regel mit Nummer ist ein Objekt aus `id`, `title`, `text` und `check`; steht ihr Wortlaut bei einer anderen Bean oder in der Grundlage, nennt `see` den Ort |
 | `notes` | Erfahrungen und Begründungen, die zu keiner Zusicherung gehören |
 | `sources` | Vorbilder und Quellen mit Link, eigener Zusammenfassung und Datum der letzten Prüfung (13.4) |
 | `deviations` | wo sie bewusst vom Vorbild abweicht, warum und seit wann |
@@ -1788,7 +1789,7 @@ Viele Entscheidungen beruhen auf Vorbildern: Apples Human Interface Guidelines (
 | **Bewusste Abweichung** vom Vorbild mit Grund und Datum | `deviations` im Steckbrief |
 | **Vergleichsbilder** aus Apple-Apps | auf der Katalogseite der Bean, neben ‚Ausprobieren‘ |
 | **Alles zusammen** | Seite ‚Quellen‘ im Bean-Katalog, durchsuchbar, je Quelle mit den Beans, die sie nutzen |
-| **Quellen ohne eigene Bean,** z. B. zu Farben oder Schrift | `sources.json` in der Grundlage, ebenfalls auf der Seite ‚Quellen‘ |
+| **Quellen ohne eigene Bean,** z. B. zu Farben oder Schrift | `sources.json` in der Grundlage, ebenfalls auf der Seite ‚Quellen‘; gehört ein Vorbild nur zu einer App, nennt `app` ihren Namen |
 | **Ausführliche Vergleiche und Entscheidungen** | Arbeitsdokumente im Repo (`notes/`), verlinkt über die Themennummer |
 
 Die Seite ‚Quellen‘ entsteht aus den Steckbriefen und ist deshalb immer vollständig.
@@ -2096,7 +2097,7 @@ Safari auf iPhone und iPad verhält sich anders als ein Prüf-Browser, vor allem
 
 ### 15.10 Schichten prüfen
 
-Ein Werkzeug liest den Code und vergleicht ihn mit der Tabelle in 4.1. Benutzt ein Teil etwas, das ihm nicht erlaubt ist, wird die Prüfung rot und nennt Datei, Zeile und den richtigen Weg:
+Das Werkzeug `tools/layers.mjs` liest den Code und vergleicht ihn mit der Tabelle in 4.1. Benutzt ein Teil etwas, das ihm nicht erlaubt ist, wird die Prüfung rot und nennt Datei, Zeile und den richtigen Weg:
 
 | Teil | Rot, wenn er … | Richtiger Weg |
 |---|---|---|
@@ -2121,7 +2122,6 @@ Was es schon gut und kostenlos gibt, bauen wir nicht selbst. Diese quelloffenen 
 | **Gitleaks** | sucht Passwörter und Schlüssel, die nicht in ein öffentliches Repo gehören | vor jedem Hochladen und vor jeder Veröffentlichung |
 | **axe-core** | prüft Namen für VoiceOver, Rollen und Kontrast | jede Bean im Bean-Katalog, jede Ansicht der Vorlage |
 | **Prüfer von TypeScript** | findet falsche Typen | Versuch mit `decimal` (22.3) |
-| **Oxlint** | findet verbotene Zugriffe und verdächtige Stellen | Versuch für die Prüfung der Schichten (15.10, 22.3) |
 
 **Drei Grenzen gelten für alle:**
 1. **Nie ausgeliefert:** Keine App enthält etwas davon.
@@ -2611,6 +2611,7 @@ Alle am 24. und 25.12.2026 in der Sitzung AppDesign 0063, wenn nicht anders ange
 | **Nucleus/E-51** | fast-check, Stryker und axe-core als Werkzeuge beim Entwickeln, ESLint als Versuch, alle mit drei Grenzen (15.11; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) | fanden schon in der Probe echte Lücken, und die Apps bleiben unabhängig |
 | **Nucleus/E-52** | Bei gleichem Zeitpunkt wählen alle Geräte nach einer festen Regel denselben Wert (11.3; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) | sonst behielten zwei Geräte auf Dauer verschiedene Werte |
 | **Nucleus/E-53** | Gitleaks kommt dazu, Oxlint ersetzt ESLint im Versuch, Sicherheitsprüfung für den Server vorgemerkt (15.11, 18.4; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) | die Repos sind öffentlich; Oxlint findet dasselbe mit 2 statt 77 Paketen |
+| **Nucleus/E-54** | Die Schichten prüft ein eigenes kleines Werkzeug, nicht Oxlint (15.10; Nutzer 26.12.2026, Sitzung AppDesign 0079, im Fenster) | im Vergleich übersah es 1 statt 5 von 17 Schreibweisen, und Oxlint hätte kaum eigenen Code gespart |
 | **Nucleus/E-25** | Ist am Gerät keine der angebotenen Sprachen eingestellt, gilt Deutsch | Vorgabe des Nutzers |
 
 ### 22.2 Technische Festlegungen
@@ -2634,7 +2635,6 @@ Nucleus/E-6 (ein gemeinsames `ui.js` für alle Apps) ist verworfen. Nucleus/E-10
 |---|---|
 | Beans zusätzlich als Web Components abschirmen? | nach einem Versuch mit einer einfachen Bean |
 | Typprüfung für alle Beans? Typen stehen als Kommentare (JSDoc) im Code, der fertige Prüfer von TypeScript vergleicht den Code damit. Es gelten die drei Grenzen aus 15.11, und der Code bleibt JavaScript (Nucleus/E-50) | nach dem Versuch mit `decimal` entscheidet der Nutzer; bringt er nichts oder macht er zu viel Arbeit, entfällt sie (Nutzer 24.12.2026) |
-| Oxlint statt eines eigenen Werkzeugs für die Prüfung der Schichten (15.10)? | nach dem Versuch in Schritt 1.3 des Umsetzungsplans |
 | Zweck und Einsatzort der Kommerzanwendung | vor ihrem Beginn |
 | Technik des Hilfsprogramms für den Agenten | vor seinem Beginn |
 
@@ -2717,6 +2717,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 1.1.0 | 26.12.2026 | Eigene Prüfung der Schichten statt Oxlint (15.10, 15.11, 22.3, Nucleus/E-54; Nutzer 26.12.2026, Sitzung AppDesign 0079, im Fenster); Nachträge aus Etappe 1: weitere Felder im Steckbrief (7.3), Vorbilder einer App (13.4) |
 | 1.0.0 | 25.12.2026 | Freigegeben, Inhalt wie 0.31.0 (Nutzer 25.12.2026, Sitzung AppDesign 0077, im Fenster) |
 | 0.31.0 | 25.12.2026 | Die sechs technischen Festlegungen in 22.2 gelten (Nucleus/E-4, Nucleus/E-5, Nucleus/E-7, Nucleus/E-9, Nucleus/E-14, Nucleus/E-16; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) |
 | 0.30.0 | 25.12.2026 | Gitleaks als Werkzeug, Oxlint statt ESLint im Versuch (15.11, 22.3), Sicherheitsprüfung für den Server vorgemerkt (18.4), nach Tipps von Gemini (Nucleus/E-53; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) |
