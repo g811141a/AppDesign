@@ -85,8 +85,9 @@ async function readPage({ objects, names, min, max, STYLE, MOTION }) {
   };
   // WebKit lädt ein Vergleichsbild (loading="lazy") weit unten auf der Katalogseite erst beim Rollen, darauf wird nicht gewartet
   const onScreen = i => { const r = i.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width > 0; };
+  // Liegt der Finger still auf der gezogenen Seite (nav-zieht) bzw. dem gezogenen Blatt (sheet-dragging), ruht sie
   const { open, soon } = window.__timers, busy = () => open.size ? `Zeitgeber offen (${[...open.values()].join(', ')})` : document.getAnimations().some(a => a.effect?.getTiming().iterations !== Infinity && (a.playState === 'running' || a.pending || a.playState === 'finished' && !/forwards|both/.test(a.effect?.getTiming().fill))) ? 'Bewegung läuft'
-    : [...document.images].some(i => !i.complete && (i.loading !== 'lazy' || onScreen(i))) ? 'Bild lädt' : /(^|\s)(nav-|sheet-gliding|sheet-dragging)/.test(document.documentElement.className) ? 'Wechsel läuft' : '';
+    : [...document.images].some(i => !i.complete && (i.loading !== 'lazy' || onScreen(i))) ? 'Bild lädt' : /(^|\s)(nav-|sheet-gliding|sheet-dragging)/.test(document.documentElement.className) && !/(^|\s)(nav-zieht|sheet-dragging)(\s|$)/.test(document.documentElement.className) ? 'Wechsel läuft' : '';
   const start = performance.now(); let last = null, since = 0;
   await frame(); await frame();
   for (;;) {
