@@ -281,7 +281,7 @@ function pageHtml(id) {
 // Vergleichsbilder aus Apple-Apps auf der Seite jeder Bean, der sie zugeordnet sind (13.4): verkleinert, antippen öffnet das Original
 function picturesHtml(id) {
   const list = PICTURES.filter(p => p.beans.includes(id)); if (!list.length) return '';
-  const row = p => `<div class="irow bk-zeile bk-picture"><a href="${PICTURE_FOLDER}${p.file}" target="_blank" rel="noopener"><img src="${PICTURE_FOLDER}${p.file}" width="${p.width}" height="${p.height}" loading="lazy" alt="${AD.esc(p.alt)}"></a>
+  const row = p => `<div class="irow bk-zeile bk-picture"><a href="${PICTURE_FOLDER}${p.file}" target="_blank" rel="noopener" aria-label="${AD.esc(p.alt)} – in voller Größe öffnen"><img src="${PICTURE_FOLDER}${p.file}" width="${p.width}" height="${p.height}" loading="lazy" alt="${AD.esc(p.alt)}"></a>
     <span class="t"><b>${AD.esc(p.alt)}</b><p>Daraus gelernt: ${AD.esc(p.learned)}</p></span></div>`;
   return `${abschnitt('Vergleichsbilder')}<div class="ilist">${list.map(row).join('')}</div><p class="hint bk-anleitung">Bildschirmfotos aus Apple-Apps. Antippen öffnet ein Bild in voller Größe.</p>`;
 }

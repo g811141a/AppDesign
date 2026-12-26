@@ -20,3 +20,5 @@ Hier entsteht AppDesign 6. Zurzeit ist es genau die Fassung 5.26.0, nur in Datei
 `base/namespace.js` umschließt alles: Das erste Stück öffnet die Funktion, das letzte schließt sie. Jedes andere Stück ist für sich gültiger Code.
 
 **Steckbriefe:** `node werkzeug/beans.mjs` zeigt, was jede Bean braucht, wer sie benutzt und was noch fehlt, `--check` vergleicht sie mit dem Code. `node werkzeug/brief.mjs <bean>` stellt alles zu einer Bean zusammen, bevor jemand sie ändert. `node tests/beans.mjs` prüft beide, mit Gegenproben.
+
+**Quellen ohne eigene Bean:** `base/sources.json` nennt Vorbilder und bewusste Abweichungen, die für alles gelten, z. B. zu Farbe und Schrift. Das Feld `app` heißt: Dieses Vorbild gehört zu der genannten App.

@@ -843,6 +843,9 @@ export function checkKatalog(appDir) {
     const run = spawnSync(process.execPath, [fileURLToPath(new URL(`werkzeug/${tool}.mjs`, ad)), '--check'], { encoding: 'utf8' });
     if (run.status) errors.push(...(run.stdout + run.stderr || 'Werkzeug fehlt').trim().split('\n').map(x => `R-1.13 APD-149/S-107 ${x}`));
   }
+  // die Seiten ‚Regeln‘, ‚Quellen‘ und ‚Dokumente‘ und die Vergleichsbilder passen zu Steckbriefen, Regelkatalog und Dokumenten (werkzeug/catalog-pages.mjs), Gegenproben in tests/catalog-pages.mjs
+  const pages = spawnSync(process.execPath, [fileURLToPath(new URL('werkzeug/catalog-pages.mjs', ad)), '--check'], { encoding: 'utf8' });
+  if (pages.status) errors.push(...(pages.stdout + pages.stderr || 'Werkzeug fehlt').trim().split('\n').map(x => `R-1.13 APD-149/K-1 ${x}`));
   return errors;
 }
 
