@@ -1,5 +1,5 @@
 // AppDesign · werkzeug/layers.mjs – prüft die Schichten: Benutzt ein Teil von v6/ nur, was ihm erlaubt ist? (Zentralkern-Architektur 4.1 und 15.10, Umsetzungsplan Schritt 1.3, APD-149)
-//   node werkzeug/layers.mjs --check          Rückgabewert 1 bei einem neuen Verstoß und bei einem behobenen, der noch in der Liste steht
+//   node werkzeug/layers.mjs --check          Rückgabewert 1 bei einem neuen Verstoß, bei einem behobenen, der noch in der Liste steht, und bei unbekannten oder doppelten Namen in v6/ und katalog/ (15.5 Nr. 8)
 //   node werkzeug/layers.mjs --count          Verstöße gezählt: wer benutzt was
 //   node werkzeug/layers.mjs --tidy           nimmt Behobenes aus der Liste; Neues trägt es nie ein
 //   dazu --root <Ordner> (anderes AppDesign)  und --app <Ordner> (app.js und rules.js einer App mitprüfen)
@@ -41,15 +41,23 @@ function way(from, to) {
 // ---------- Code lesen ----------
 // Alle Dateien teilen sich einen Gültigkeitsbereich: Ein Name, den eine Datei benutzt, aber nicht selbst anlegt, gehört einer anderen Datei, dem Browser oder der App.
 // Auch echte Module werden gelesen (import, export … from, import()), falls die Beans später welche werden.
-function readUses(files) {
+function parser() {
   const load = npmPackages('parser-1', ['espree@10.4.0', 'eslint-scope@8.4.0', 'globals@16.5.0', 'acorn@8.19.2', 'acorn-jsx@5.3.2', 'eslint-visitor-keys@4.2.1', 'esrecurse@4.3.0', 'estraverse@5.3.0']);
   const espree = load('espree'), { analyze } = load('eslint-scope'), g = load('globals'), platform = new Set([g.browser, g.builtin, g.serviceworker].flatMap(Object.keys).concat('undefined'));
+  const parse = (file, text) => {
+    const sourceType = /^(import|export)\b/m.test(text) ? 'module' : 'script'; let ast;
+    try { ast = espree.parse(text, { ecmaVersion: 'latest', sourceType, range: true, loc: true }); } catch (e) { throw new Error(`${file}:${e.lineNumber ?? '?'} ist kein gültiger Code: ${e.message}`); }
+    return { ast, sourceType, manager: analyze(ast, { ecmaVersion: 2024, sourceType, childVisitorKeys: espree.VisitorKeys }) };
+  };
+  const walk = (n, visit) => { visit(n); for (const k of espree.VisitorKeys[n.type] ?? []) for (const c of [n[k]].flat()) if (c?.type) walk(c, visit); };
+  return { parse, walk, platform, keys: espree.VisitorKeys };
+}
+function readUses(files) {
+  const { parse, platform, keys } = parser();
   const literal = n => n?.type === 'Literal' ? String(n.value) : n?.type === 'TemplateLiteral' && !n.expressions.length ? n.quasis[0].value.cooked : null, key = n => n.computed ? literal(n.property) : n.property.name;
   const owner = new Map(), read = [], uses = [];
   for (const [file, text] of files) {
-    const sourceType = /^(import|export)\b/m.test(text) ? 'module' : 'script'; let ast;
-    try { ast = espree.parse(text, { ecmaVersion: 'latest', sourceType, range: true, loc: true }); } catch (e) { throw new Error(`${file}:${e.lineNumber ?? '?'} ist kein gültiger Code: ${e.message}`); }
-    const { globalScope } = analyze(ast, { ecmaVersion: 2024, sourceType, childVisitorKeys: espree.VisitorKeys }), top = file === FRAME ? [globalScope, globalScope.childScopes[0]] : [globalScope];
+    const { ast, sourceType, manager: { globalScope } } = parse(file, text), top = file === FRAME ? [globalScope, globalScope.childScopes[0]] : [globalScope];
     if (file !== SEPARATE && sourceType === 'script') for (const v of top.flatMap(s => s.variables)) if (v.defs.length) owner.set(v.name, file);
     read.push({ file, ast, free: new Set(globalScope.through.map(r => r.identifier)) });
   }
@@ -73,7 +81,7 @@ function readUses(files) {
         const name = n.callee.type === 'MemberExpression' ? key(n.callee) : n.callee.name, call = `${name}('${literal(n.arguments[0])}')`; if (DEVICE.has(call)) add(n, call, 'platform');
       }
       if (/^(Import|Export)/.test(n.type) && literal(n.source)?.startsWith('.')) { const to = posix.join(posix.dirname(file), literal(n.source)); add(n, to, to); }
-      for (const k of espree.VisitorKeys[n.type] ?? []) for (const c of [n[k]].flat()) if (c?.type) visit(c, n);
+      for (const k of keys[n.type] ?? []) for (const c of [n[k]].flat()) if (c?.type) visit(c, n);
     };
     visit(ast);
   }
@@ -100,6 +108,45 @@ export function violations(root, app) {
     else if (from === 'app' && PAGE.includes(u.name)) add('page', 'ist die Seite. Richtiger Weg: Eine eigene Ansicht liefert HTML (5.5)');
   }
   return found.sort((a, b) => a.file < b.file ? -1 : a.file > b.file ? 1 : a.line - b.line);
+}
+
+// ---------- Unbekannte und doppelte Namen (15.5 Nr. 8) ----------
+// Für v6/ und katalog/: Was der Browser erst beim Benutzen merkt oder gar nicht, z. B. eine zweite Funktion mit demselben Namen. Unbekannte Namen in v6/ meldet schon violations()
+export function nameErrors(root) {
+  const { parse, walk, platform } = parser(), errors = [], v6 = join(root, 'v6'), shop = join(root, 'katalog'), read = f => readFileSync(join(root, f), 'utf8');
+  const list = (dir, end) => existsSync(dir) ? readdirSync(dir, { recursive: true }).map(f => f.replaceAll('\\', '/')).filter(f => end.test(f)).sort() : [];
+  const code = { v6: list(v6, /\.js$/).map(f => [`v6/${f}`, read(`v6/${f}`)]), katalog: list(shop, /^[^/]+\.js$/).map(f => [`katalog/${f}`, read(`katalog/${f}`)]) }, page = existsSync(join(shop, 'index.html')) ? read('katalog/index.html') : '';
+  // Skripte in index.html, mit Leerzeilen davor, damit die Zeilennummer stimmt
+  for (const m of page.matchAll(/<script>([\s\S]*?)<\/script>/g)) code.katalog.push(['katalog/index.html', '\n'.repeat(page.slice(0, m.index).split('\n').length - 1) + m[1]]);
+  const at = (file, n) => `${file}:${n.loc.start.line}`, keyOf = p => p.computed || !p.key ? null : String(p.key.name ?? p.key.value), cards = new Map(list(join(v6, 'beans'), /^[^/]+\/bean\.json$/).map(f => [f.split('/')[0], JSON.parse(read(`v6/beans/${f}`))]));
+  const frame = code.v6.find(([f]) => f === `v6/${FRAME}`), known = new Set(); if (frame) walk(parse(...frame).ast, n => { if (n.type === 'Property' && n.kind === 'get') known.add(keyOf(n)); });
+  for (const [group, files] of Object.entries(code)) {
+    const first = new Map(), free = [];
+    for (const [file, text] of files) {
+      const { ast, manager, sourceType } = parse(file, text), top = file === `v6/${FRAME}` ? manager.globalScope.childScopes[0] : manager.globalScope;
+      for (const scope of manager.scopes) for (const v of scope.variables) {
+        const defs = v.defs.map(d => at(file, d.name));
+        if (defs.length > 1) errors.push(`${defs[1]} legt ‚${v.name}‘ noch einmal an, zuerst ${defs[0]}`);
+        if (defs.length && scope === top && sourceType === 'script' && file !== `v6/${SEPARATE}`) { if (first.has(v.name)) errors.push(`${defs[0]} legt ‚${v.name}‘ noch einmal an, zuerst ${first.get(v.name)}`); else first.set(v.name, defs[0]); }
+      }
+      for (const r of manager.globalScope.through) free.push([file, r.identifier]);
+      walk(ast, n => {
+        if (n.type === 'ObjectExpression' || n.type === 'ClassBody') { const seen = new Map(); for (const p of n.properties ?? n.body) { const k = keyOf(p), id = `${p.static ? 'static ' : ''}${k}${/^[gs]et$/.test(p.kind) ? ` ${p.kind}` : ''}`; if (k === null || k === undefined) continue; if (seen.has(id)) errors.push(`${at(file, p)} nennt ‚${k}‘ noch einmal, zuerst ${at(file, seen.get(id))}`); else seen.set(id, p); } }
+        if (n.type === 'MemberExpression' && n.object.name === 'AD' && known.size && !n.computed && !known.has(n.property.name)) errors.push(`${at(file, n)} benutzt ‚AD.${n.property.name}‘, das gibt es nicht`);
+        // AD.createDecimal(…, { … }): nur Einstellungen aus dem Steckbrief, eine unbekannte bliebe sonst ohne Wirkung
+        if (n.type === 'CallExpression' && n.callee.object?.name === 'AD') { const id = /^create(\w+)$/.exec(n.callee.property.name)?.[1].toLowerCase(), o = n.arguments.at(-1); if (cards.has(id) && o?.type === 'ObjectExpression') for (const p of o.properties) if (keyOf(p) && !(keyOf(p) in cards.get(id).settings)) errors.push(`${at(file, p)} setzt ‚${keyOf(p)}‘, das steht nicht in den Einstellungen von ${id} (bean.json)`); }
+      });
+    }
+    if (group === 'katalog') for (const [file, id] of free) if (id.name !== 'AD' && !first.has(id.name) && !platform.has(id.name)) errors.push(`${at(file, id)} benutzt ‚${id.name}‘, das gibt es nicht`);
+  }
+  // CSS: Variablen, die niemand setzt, und doppelte Bewegungen
+  const styles = [...list(v6, /\.css$/).map(f => [`v6/${f}`, read(`v6/${f}`)]), ['katalog/index.html', page]], all = [...styles, ...code.v6, ...code.katalog].map(([, t]) => t).join('\n'), set = new Set([...all.matchAll(/(--[\w-]+)['"`]?\s*[:,]/g)].map(m => m[1])), motions = new Map();
+  for (const [file, text] of styles) {
+    const plain = text.replace(/\/\*[\s\S]*?\*\//g, c => c.replace(/[^\n]/g, ' ')), line = i => `${file}:${plain.slice(0, i).split('\n').length}`;
+    for (const m of plain.matchAll(/var\((--[\w-]+)\)/g)) if (!set.has(m[1])) errors.push(`${line(m.index)} benutzt ‚${m[1]}‘, das niemand setzt`);
+    for (const m of plain.matchAll(/@keyframes\s+([\w-]+)/g)) if (motions.has(m[1])) errors.push(`${line(m.index)} legt die Bewegung ‚${m[1]}‘ noch einmal an, zuerst ${motions.get(m[1])}`); else motions.set(m[1], line(m.index));
+  }
+  return errors;
 }
 
 // Vergleich mit der Liste: { errors, all, open } – open = Verstöße ohne die Ausnahmen, tidy = Liste ohne Behobenes
@@ -129,8 +176,9 @@ function main() {
     writeFileSync(file, `{\n  "exceptions": [\n${list.exceptions.map(e => `    ${JSON.stringify(e)}`).join(',\n')}\n  ],\n  "known": {\n${lines(tidy)}\n  }\n}\n`);
     console.log(`Bekannte Verstöße: ${total(list.known)} → ${total(tidy)}`);
   } else if (argv.includes('--check')) {
+    errors.push(...nameErrors(root));
     if (errors.length) { console.error(errors.map(e => `✗ layers: ${e}`).join('\n')); process.exit(1); }
-    console.log(`✓ layers: kein neuer Verstoß gegen die Schichten, ${total(list.known)} bekannte im alten Code`);
+    console.log(`✓ layers: kein neuer Verstoß gegen die Schichten, ${total(list.known)} bekannte im alten Code, kein unbekannter und kein doppelter Name`);
   } else { console.error('Aufruf: node werkzeug/layers.mjs --check | --count | --tidy [--root <Ordner>] [--app <Ordner>]'); process.exit(1); }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) { try { main(); } catch (e) { console.error(`✗ layers: ${e.message}`); process.exit(1); } }

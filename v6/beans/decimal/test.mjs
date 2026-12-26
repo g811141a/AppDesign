@@ -122,6 +122,8 @@ export default {
         t.ok(`APD-124/B-15 ${name(id)}: Die Schaltfläche hebt sich nicht, die Prüfung prüft nichts`, r.lifted);
         t.is(`APD-124/B-15 ${name(id)}: [Tipp, unter dem Finger, rutscht nicht, danach am Platz, Text]`, r.seen, [['ⓧ', true, true, true, ''], ['Pfeil', true, true, true, '12'], ['ⓧ zum zweiten Mal', true, true, true, '']]);
       }
+      // Hat nur eine Seite wiederholt, stünden verschieden viele Ereignisse da: sechs neue füllen das Protokoll, dann von vorn zählen
+      await (await start(t, M)).type('123456'); await t.settle(); await t.events();
     }, behaviour],
     ['Verlassen (S-74)', async t => {
       for (const [id, keys, text, value] of LEFT) { const h = await start(t, id); await h.type(keys); await h.leave(); t.is(`APD-149/S-74 ${name(id)} mit ‚${keys}‘ verlassen`, await readPlain(t.page, id), [text, value]); }

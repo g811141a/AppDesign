@@ -1,7 +1,7 @@
-// AppDesign · Prüfung von werkzeug/layers.mjs, den Schichten in v6/ (Zentralkern-Architektur 15.10, Umsetzungsplan Schritt 1.3, APD-149/LA-1 bis APD-149/LA-6)
+// AppDesign · Prüfung von werkzeug/layers.mjs, den Schichten in v6/ (Zentralkern-Architektur 15.10, Umsetzungsplan Schritt 1.3, APD-149/LA-1 bis APD-149/LA-7)
 // Zu jeder Zeile der Tabelle in 15.10 ein eingebauter Verstoß in einem kleinen Baum auf Zeit; jeder muss rot werden und Datei, Zeile und richtigen Weg nennen.
 // Aufruf: node tests/layers.mjs (braucht kein Playwright). Gegenproben, müssen rot werden:
-//   --gegenprobe device   Gerätezugriffe nicht erkannt · --gegenprobe owner   fremde Namen nicht erkannt · --gegenprobe known   Neues zählt nicht · --gegenprobe scope   Gültigkeitsbereich nicht beachtet
+//   --gegenprobe device   Gerätezugriffe nicht erkannt · --gegenprobe owner   fremde Namen nicht erkannt · --gegenprobe known   Neues zählt nicht · --gegenprobe scope   Gültigkeitsbereich nicht beachtet · --gegenprobe names   unbekannte und doppelte Namen nicht gemeldet
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const at = process.argv.indexOf('--gegenprobe'), broken = at >= 0 ? process.argv[at + 1] : null;
 const root = fileURLToPath(new URL('../', import.meta.url)), dir = mkdtempSync(join(tmpdir(), 'layers-')), errors = [], check = (ok, text) => { if (!ok) errors.push(text); };
 process.on('exit', () => rmSync(dir, { recursive: true, force: true }));
-const WEAKER = { device: ["from !== 'ports' && DEVICE.has(u.name)", 'false'], owner: ['!allowed(u.file, u.to, cards)', 'false'], known: ['now.length > before', 'false'], scope: ['new Set(globalScope.through.map(r => r.identifier))', '{ has: () => true, *[Symbol.iterator]() { const l = []; (function w(n) { if (!n || typeof n !== "object") return; if (n.type === "Identifier") l.push(n); for (const v of Object.values(n)) w(v); })(ast); yield* l; } }'] };
+const WEAKER = { names: ['errors.push(...nameErrors(root));', ''], device: ["from !== 'ports' && DEVICE.has(u.name)", 'false'], owner: ['!allowed(u.file, u.to, cards)', 'false'], known: ['now.length > before', 'false'], scope: ['new Set(globalScope.through.map(r => r.identifier))', '{ has: () => true, *[Symbol.iterator]() { const l = []; (function w(n) { if (!n || typeof n !== "object") return; if (n.type === "Identifier") l.push(n); for (const v of Object.values(n)) w(v); })(ast); yield* l; } }'] };
 let code = readFileSync(`${root}werkzeug/layers.mjs`, 'utf8');
 if (broken) { const [from, to] = WEAKER[broken] ?? []; if (!from || !code.includes(from)) { console.error(`✗ layers: Gegenprobe ‚${broken}‘ gibt es nicht oder sie passt nicht mehr`); process.exit(2); } code = code.replace(from, () => to); }
 writeFileSync(join(dir, 'layers.mjs'), code); cpSync(`${root}werkzeug/external.mjs`, join(dir, 'external.mjs'));
@@ -66,5 +66,19 @@ const except = why => ({ exceptions: [{ file: 'beans/field/bean.js', names: ['lo
 green('APD-149/LA-6', 'eine Ausnahme mit Grund', FIELD, 'localStorage.a;', { list: except('Notansicht') });
 for (const [what, line, why, message] of [['ohne Grund', 'localStorage.a;', '', 'hat keinen Grund'], ['die niemand braucht', '', 'Notansicht', 'wird nicht mehr gebraucht'], ['für einen anderen Namen', 'sessionStorage.a;', 'Notansicht', '‚sessionStorage‘']]) { const r = tried(FIELD, line, { list: except(why) }); check(r.code === 1 && r.text.includes(message), `APD-149/LA-6 eine Ausnahme ${what} wird nicht gemeldet: ${r.text}`); }
 
+// LA-7 unbekannte und doppelte Namen (15.5 Nr. 8): [was, Datei, Zeile dazu, Meldung]. Ein kleiner Katalog und die Liste der Namen unter AD kommen dazu
+const NAMES = { 'v6/base/namespace.js': '(function () { return { get createAlert() { return createAlert; }, set createAlert(v) {} }; })();', 'katalog/index.html': '<style>:root { --a: 1px; }</style>\n<script>\nconst BEANS = [];\n</script>', 'katalog/alert.js': 'BEANS.push(AD.createAlert(null, { wide: true }));',
+  'v6/beans/alert/bean.json': '{"settings":{"wide":{}}}', 'v6/beans/alert/bean.css': '.a { width: var(--a); }\n@keyframes turn { to { opacity: 1; } }' };
+const named = (file, line) => { Object.assign(TREE, NAMES); const old = TREE[file]; if (line.startsWith('<')) TREE[file] = `${old}\n${line}`; const r = tried(file, line.startsWith('<') ? '' : line, { list: { exceptions: [{ file: 'base/namespace.js', to: ['beans'], why: 'nennt alle Namen' }], known: {} } }); TREE[file] = old; for (const f of Object.keys(NAMES)) delete TREE[f]; return r; };
+const none = named('katalog/alert.js', ''); check(none.code === 0, `APD-149/LA-7 der unveränderte Baum ist nicht grün: ${none.text}`);
+for (const [what, file, line, message] of [
+  ['eine Funktion in zwei Dateien', FIELD, 'function createAlert() {}', 'v6/beans/field/bean.js:2 legt ‚createAlert‘ noch einmal an, zuerst v6/beans/alert/bean.js:1'], ['eine Funktion zweimal in einer Datei', FIELD, 'function a() {} function a() {}', 'v6/beans/field/bean.js:2 legt ‚a‘ noch einmal an'],
+  ['eine innere Funktion zweimal', FIELD, 'const o = () => { function a() {} function a() {} };', '‚a‘ noch einmal'], ['eine Eigenschaft zweimal', FIELD, 'const o = { a: 1, b: 2, a: 3 };', '‚a‘ noch einmal'], ['eine Methode zweimal', FIELD, 'class A { a() {} a() {} }', '‚a‘ noch einmal'],
+  ['ein unbekannter Name in v6/', FIELD, 'creatAlert();', '‚creatAlert‘'], ['ein unbekannter Name im Katalog', 'katalog/alert.js', 'BEANZ.push();', 'katalog/alert.js:2 benutzt ‚BEANZ‘'], ['ein unbekannter Name unter AD', 'katalog/alert.js', 'AD.createAlrt();', '‚AD.createAlrt‘, das gibt es nicht'],
+  ['eine unbekannte Einstellung', 'katalog/alert.js', 'AD.createAlert(null, { wied: true });', '‚wied‘, das steht nicht in den Einstellungen von alert'], ['ein doppelter Name im Katalog', 'katalog/alert.js', 'function BEANS() {}', '‚BEANS‘ noch einmal'], ['ein Skript in index.html', 'katalog/index.html', '<script>BEANZ;</script>', 'katalog/index.html:5 benutzt ‚BEANZ‘'],
+  ['eine unbekannte CSS-Variable', 'v6/beans/alert/bean.css', '.b { width: var(--b); }', 'v6/beans/alert/bean.css:3 benutzt ‚--b‘'], ['eine doppelte Bewegung', 'v6/beans/alert/bean.css', '@keyframes turn { to { opacity: 0; } }', '‚turn‘ noch einmal'],
+]) { const r = named(file, line); check(r.code === 1 && r.text.includes(message), `APD-149/LA-7 ${what} wird nicht gemeldet: ${line} → ${r.text.trim().slice(0, 300)}`); }
+for (const [file, line] of [[FIELD, 'const o = { get a() { return 1; }, set a(v) {} };'], [FIELD, 'class A { a() {} static a() {} }'], [FIELD, 'const o = () => { const n = 1; return () => { const n = 2; return n; }; };'], ['v6/beans/alert/bean.css', '.b { width: var(--b, 2px); }']]) { const r = named(file, line); check(r.code === 0, `APD-149/LA-7 Fehlalarm: ${line} → ${r.text.trim().slice(0, 300)}`); }
+
 if (errors.length) { console.error(errors.map(e => `✗ layers: ${e}`).join('\n')); process.exit(1); }
-console.log(`✓ layers: ${now.text.trim().replace(/^✓ layers: /, '')}, ${n} eingebaute Fälle stimmen (APD-149/LA-1 bis LA-6)`);
+console.log(`✓ layers: ${now.text.trim().replace(/^✓ layers: /, '')}, ${n} eingebaute Fälle stimmen (APD-149/LA-1 bis LA-7)`);

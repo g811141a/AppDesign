@@ -132,7 +132,11 @@ function compareStates(a, b) {
   const out = [];
   if (a.text !== b.text) {
     const x = JSON.parse(a.text), y = JSON.parse(b.text);
-    for (const k of new Set([...Object.keys(x.state), ...Object.keys(y.state)])) if (!isDeepStrictEqual(x.state[k], y.state[k])) out.push(`${k}: ${show(y.state[k])} statt ${show(x.state[k])}`);
+    for (const k of new Set([...Object.keys(x.state), ...Object.keys(y.state)])) {
+      let u = x.state[k], v = y.state[k], n = 0; if (isDeepStrictEqual(u, v)) continue;
+      if (Array.isArray(u) && Array.isArray(v)) { while (n < u.length && n < v.length && isDeepStrictEqual(u[n], v[n])) n++; u = u.slice(n); v = v.slice(n); }   // nur ab der ersten Abweichung
+      out.push(`${k}${n ? ` ab Nr. ${n + 1}` : ''}: ${show(v)} statt ${show(u)}`);
+    }
     differences(x.tree, y.tree, [], out);
   }
   if (a.aria !== b.aria) for (const [x, y] of align(a.aria.split('\n'), b.aria.split('\n'), (x, y) => x === y)) if (!x || !y) out.push(`VoiceOver: ${(x ?? y).trim()} ${x ? 'fehlt' : 'ist neu'}`);
@@ -164,8 +168,9 @@ async function open(bean, side, files, view, theme, test, card, fail) {
   await page.goto(new URL('katalog/index.html', base).href);
   await page.waitForFunction(() => window.__katalog); await page.evaluate(record);
   if (!served.has('ui.js') || !served.has('design.css')) throw new Error(`der Katalog lädt nicht ${side}, sondern v5/ (umgeleitet: ${[...served].join(', ') || 'nichts'})`);
-  await page.click(`#side [data-bean="${bean}"]`);
-  await page.waitForFunction(b => location.hash === `#${b}` && (document.querySelector('#bkProbe')?.children.length || document.querySelector('#bkCode')?.textContent), bean, { timeout: 8000 });
+  const shown = test.catalog ?? bean;   // Bean ohne eigene Seite im Katalog: catalog nennt die Seite, auf der man sie sieht
+  await page.click(`#side [data-bean="${shown}"]`);
+  await page.waitForFunction(b => location.hash === `#${b}` && (document.querySelector('#bkProbe')?.children.length || document.querySelector('#bkCode')?.textContent), shown, { timeout: 8000 });
   const names = [...Object.keys(card.settings), ...Object.keys(card.readOnly ?? {})].map(k => k.match(/^\w+/)[0]), read = () => page.evaluate(readPage, { objects: test.objects ? String(test.objects) : null, names, min: SETTLE_MS, max: SETTLE_MAX_MS, STYLE, MOTION });
   return { side, page, read };
 }
