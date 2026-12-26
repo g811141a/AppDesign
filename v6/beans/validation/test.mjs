@@ -29,7 +29,8 @@ export default {
     ['Art gewählt (T-3)', async t => { const h = validationHandle(t.page); await t.events(); await h.pick('Strand'); await t.settle(); t.is('APD-200/T-3 Meldung weg', [await h.warnings(), await t.events()], [['', ''], ['gewählt · Strand']]); }],
     ['Letzte Art abgewählt (T-3)', async t => { const h = validationHandle(t.page); await h.pick('Strand'); await t.settle(); t.is('APD-200/T-3, R-5.3 Meldung wieder da', [await h.warnings(), await t.events()], [['', K], ['abgewählt · Strand']]); }],
     ['Alles ausgefüllt (T-4)', async t => { const h = validationHandle(t.page); await h.pick('Stadt'); await h.done(); await t.settle(); t.is('APD-200/T-4 das Häkchen schließt', [await h.isOpen(), await t.events()], [false, ['gewählt · Stadt', 'dismiss · Hafen · Stadt']]); }],
-    ['Leer verlassen', async t => { const h = validationHandle(t.page); await h.open(); await t.settle(); await h.title.tap(); await h.title.leave(); await t.settle(); t.is('R-5.3 Textfeld leer verlassen: Meldung', await h.warnings(), [T, '']); }],
+    // Nach dem Antippen erst ruhen: keyboardlayoutguide rollt am iPhone 5 px vor. Geht der Fokus weg, bevor das Rollen gemeldet ist, nimmt sie den Platz darunter wieder weg, sonst bleibt er
+    ['Leer verlassen', async t => { const h = validationHandle(t.page); await h.open(); await t.settle(); await h.title.tap(); await t.settle(); await h.title.leave(); await t.settle(); t.is('R-5.3 Textfeld leer verlassen: Meldung', await h.warnings(), [T, '']); }],
     ['Sofort das Häkchen', async t => {
       const h = validationHandle(t.page); await h.cancel(); await t.settle(); await h.open(); await t.settle(); await h.done(); await t.settle(); t.is('R-5.3 alle Meldungen, Fokus im ersten Feld', [await h.warnings(), await h.focused()], [[T, K], 'bkVaTitle']);
       await h.title.type('x'); await h.cancel(); await t.settle(); await h.discard(); await t.settle(); t.is('verworfen', await h.isOpen(), false); await t.events();
