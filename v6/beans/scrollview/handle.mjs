@@ -8,7 +8,7 @@ export const scrollviewHandle = page => {
     // rollen; der Griff ist danach 1,5 s zu sehen, grab() fasst ihn an, bevor er ausblendet
     scroll: y => page.evaluate(y => AD.scrollview.to(y), y), grab: y => page.evaluate(async y => { AD.scrollview.to(y); await window.__frame(); await window.__frame(); }, y).then(() => send('pointerdown')),
     // Griff um dy px bzw. um einen Teil seiner Bahn ziehen, in ganzen px (WebKit schneidet clientY ab); moveBy nennt den wirklich gezogenen Teil
-    move: dy => send('pointermove', dy), moveBy: async part => { const way = await page.locator('.ad-scrollview-fastscroll').evaluate(f => f.offsetHeight - 48), dy = Math.round(part * way); await send('pointermove', dy); return dy / way; }, drop: () => send('pointerup'),
+    move: dy => send('pointermove', dy), moveBy: async part => { const way = await page.locator('.ad-scrollview-fastscroll').evaluate(f => f.getBoundingClientRect().height - 48), dy = Math.round(part * way); await send('pointermove', dy); return dy / way; }, drop: () => send('pointerup'),
     key: name => grip.press(name),
     // Lage: Rollstand und Eintrag oben unter der Kopfzeile (mit Abstand); above: was zusätzlich oben steht (haftender Tabellenkopf)
     place: (above = 0) => page.evaluate(above => { const s = AD.scrollview, edge = document.querySelector('.ad-navigationbar').getBoundingClientRect().bottom + above, e = [...document.querySelectorAll('#app [data-keep], #app [data-day]')].find(x => x.getClientRects().length && x.getBoundingClientRect().bottom > edge + 2); return { y: Math.round(s.y), rest: Math.round(s.remaining), top: e?.dataset.keep ?? e?.dataset.day ?? null, offset: e ? Math.round(e.getBoundingClientRect().top - edge) : null }; }, above),
