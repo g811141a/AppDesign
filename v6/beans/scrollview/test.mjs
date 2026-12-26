@@ -8,7 +8,7 @@ const UP = 'Nach oben', DOWN = 'Ans Ende', TITLE = '#bar .ad-navigationbar-title
 const near = (a, b, d = 1) => Math.abs(a - b) <= d;
 const h = t => scrollviewHandle(t.page);
 const press = (t, name) => t.page.locator('#bkProbe').getByRole('button', { name, exact: true }).evaluate(b => b.click());
-const rows = async (t, n) => { if (await t.page.locator('#bkSvList [data-keep]').count() !== n) { await h(t).scroll(0); await press(t, `${n} Zeilen`); } await t.settle(); };
+const rows = async (t, n) => { if (await t.page.locator('#bkSvList [data-keep]').count() !== n) { await h(t).scroll(0); await t.settle(); await press(t, `${n} Zeilen`); } await t.settle(); };
 const size = t => t.page.evaluate(() => { const s = AD.scrollview; return { max: s.max, height: s.element.clientHeight }; });
 const to = async (t, y) => { await h(t).scroll(y); await t.settle(); };
 const open = async (t, key) => { await t.page.evaluate(k => AD.scrollview.open(k && document.querySelector(`[data-keep="${k}"]`)), key); await t.settle(); };
