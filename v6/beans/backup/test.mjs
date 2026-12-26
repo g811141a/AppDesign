@@ -80,6 +80,7 @@ export default {
         const y = make(null); out['neues Gerät'] = JSON.stringify(y.s.data); await y.choose(content); await answer('Ersetzen'); out['geladen wie gesichert'] = stored() === text; out.gemeldet = [x.seen, y.seen]; return out;
       }, { Text: ['✅ Teilen-Menü abgeschlossen für Ω Backup Probe 2026.11.19 14.07.json Wenn du ‚In Dateien sichern‘ gewählt hast, liegt die Datei im gewählten Ordner. '], Datei: ['Ω Backup Probe 2026.11.19 14.07.json', 'application/json', true, true], 'ohne Fenster (inBox)': null, 'danach nur lastBackup dazu': true, 'neues Gerät': '{"deleted":[],"items":[],"settings":{}}', 'geladen wie gesichert': true, gemeldet: [['change'], ['load {"choice":"replace"}']] });
     }, behaviour],
+    // Glas kommt beim ‚Abgleichen‘ nie aus der Datei, auch wenn es hier noch nicht gewählt ist (Fund 6 in der Stand-Datei Gruppe E)
     ['Werte je Gerät', async t => {
       await table(t, 'APD-142/T-27', async () => {
         const out = {}, file = (settings, more = {}) => JSON.stringify({ items: [{ id: 'a', title: 'x', changedAt: 5 }], settings, savedAt: 9, savedOn: 'iPhone', ...more }), here = settings => ({ items: [{ id: 'a', title: 'x', changedAt: 5 }], settings });
@@ -97,6 +98,7 @@ export default {
       }, { 'ohne Zeitpunkt und Gerät: die Datei selbst': 'Backup vom 01.01.1970 um 01:00 mit 1 Eintrag. Es ist gleich alt wie die Daten auf diesem GERÄT (zuletzt geändert am 01.01.1970 um 01:00).'.replace('GERÄT', t.view), 'alles gleich: kein Bericht': ['Abgleichen: ✅ Abgeglichen mit dem Backup (01.01.1970 um 01:00). Alles war schon auf dem gleichen Stand.', null],
         'älter als hier, Gerät ohne HTML': `Backup vom 01.01.1970 um 01:00 (<b>x</b>) mit 1 Eintrag. Es ist älter als die Daten auf diesem ${t.view} (zuletzt geändert am 01.01.1970 um 01:00).`, 'offenes Fenster schließt': false, 'Fehler der App hält nichts auf': [['Fehler der App'], 0] });
     }, behaviour],
+    // Alter Fehler: Bei vollem Speicher zeigt die App nach ‚Ersetzen‘ den neuen Stand, gespeichert ist der alte (‚gemeldet wird trotzdem‘, Fund 4 in der Stand-Datei Gruppe E)
     ['Speicher voll oder beschädigt', async t => {
       await table(t, 'Speicher', async () => {
         const out = {}, real = Storage.prototype.setItem, full = () => { Storage.prototype.setItem = function () { throw new DOMException('voll', 'QuotaExceededError'); }; }, text = '{"items":[{"id":"a","title":"hier"}],"settings":{}}', file = JSON.stringify({ items: [{ id: 'b', title: 'drüben' }], savedAt: 9, savedOn: 'iPhone' });

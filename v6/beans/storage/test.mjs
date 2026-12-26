@@ -59,6 +59,7 @@ export default {
         gelöscht: '{"items":[],"settings":{},"deleted":[{"id":"a","at":SPÄTER,"on":GERÄT}]}', 'replace ohne neue Zeitstempel': '{"items":[{"id":"b","title":"Siena","changedAt":5,"changedOn":"drüben","daysAt":{},"metaAt":{}}],"settings":{},"deleted":[]}',
       });
     }, behaviour],
+    // Alter Fehler: Was erst nach dem Start unlesbar wird, überschreibt save() ohne Kopie (‚drüben unlesbar‘, Fund 3 in der Stand-Datei Gruppe E)
     ['Zwei Fenster (sync)', async t => {
       await table(t, 'zwei Fenster', async () => {
         const out = {}, sync = AD.createSync({ list: 'items', sub: 'days' }), open = () => AD.createStorage({ key: K, sync, normalize: d => ({ items: [], ...d }) }), days = () => { const d = JSON.parse(stored()); return `${d.items.map(x => x.id)}: ${Object.entries(d.items.find(x => x.id === 'q').days).map(([k, v]) => `${k}=${v.program}`).sort()}`; };
