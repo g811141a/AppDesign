@@ -1,0 +1,132 @@
+// Prüfungen der Bean storage (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs storage. T-21, T-32 (APD-142), 0072, T-1 (APD-196) und T-1 (APD-198) stammen aus tests/katalog.mjs und tests/backup.mjs.
+// Nach jedem Schritt vergleicht tests/bean.mjs den ganzen localStorage wörtlich, alt gegen neu. Hier stehen dazu die erwarteten Texte.
+// Anderswo geprüft: welches Feld beim Zusammenführen gilt (R-9.3) in tests/abgleich.mjs; dass außer dieser Bean niemand den Speicher anfasst in werkzeug/layers.mjs; Darstellung und Glas aus dem Speicher in appearance; R-1.13 Steckbrief gegen Code in tests/beans.mjs; dieselben Fälle an einer ganzen App in tests/backup.mjs.
+import { inStorage, storageHandle } from './handle.mjs';
+
+const behaviour = { dark: false };
+const THREE = '{"items":[{"id":"p1","title":"Sydney"},{"id":"p2","title":"Uluru"},{"id":"p3","title":"Cairns"}],"settings":{}}', KEY = 'adkatalog.probe.v1';
+const NOTE = { no: 'Safari kann die Daten bei Speichermangel löschen – bitte regelmäßig ein Backup erstellen.', yes: name => `Die Daten bleiben in Safari gespeichert, solange ${name} auf dem Home-Bildschirm nicht entfernt wird.` };
+const FULL = ['Speichern fehlgeschlagen', 'Der Speicher ist voll oder nicht verfügbar. Bitte ein Backup erstellen.'];
+const UNREADABLE = ['Daten nicht lesbar', 'Ein Teil der gespeicherten Daten konnte nicht gelesen werden. Eine Kopie bleibt auf diesem Gerät erhalten. Bitte dein letztes Backup laden.'];
+const table = async (t, what, work, expected) => { const got = await inStorage(t.page, work); for (const k of new Set([...Object.keys(expected), ...Object.keys(got)])) t.is(`${what}: ${k}`, got[k], expected[k]); };
+
+export default {
+  invisible: 'die Bean zeichnet nichts, ihre zwei Hinweise zeigt alert',
+  objects: () => ({ storage: AD.storage }),
+  steps: [
+    ['Drei Einträge (replace)', async t => { const h = storageHandle(t.page); await h.tap('Drei Einträge'); await t.settle(); t.is('APD-142/T-21 wörtlich gespeichert', [await h.stored(), await t.events()], [{ [KEY]: THREE }, ['replace – 3 Einträge · gespeichert']]); t.is('zu sehen', await h.shown(), ['Sydney · Uluru · Cairns', 'nicht gewährt', NOTE.no]); }],
+    ['Eintrag dazu (save)', async t => { const h = storageHandle(t.page); await h.tap('Eintrag dazu'); await t.settle(); const s = JSON.parse((await h.stored())[KEY]); t.is('APD-142/T-21', [s.items.map(x => x.title), await t.events()], [['Sydney', 'Uluru', 'Cairns', 'Eintrag 4'], ['save – gespeichert · 4 Einträge']]); }],
+    ['Neu anlegen', async t => {
+      const h = storageHandle(t.page), before = await h.stored(); await h.tap('Neu anlegen'); await t.settle(); t.is('APD-142/T-21 liest wie beim Start, schreibt nichts', [await t.events(), await h.stored()], [['neu angelegt – 4 Einträge'], before]);
+      t.is('AD.storage bleibt das erste Exemplar der Seite', await t.page.evaluate(() => [AD.storage.key, AD.storage.title, document.documentElement.dataset.adBean]), ['adkatalog.v1', 'der Bean-Katalog', 'storage']);
+    }],
+    ['Laden', async t => {
+      await table(t, 'Beim Laden', async () => {
+        const out = {}, load = (put, options = {}) => { clean(); for (const [k, v] of Object.entries(put)) real.call(localStorage, k, v); watch(); const s = AD.createStorage({ key: K, ...options }), r = [JSON.stringify(s.data), writes.length, keys().length]; normal(); return [s, ...r]; };
+        const show = l => l.slice(1), items = d => ({ items: [], ...d });
+        out.leer = show(load({}, { normalize: items })); out['leerer Text'] = show(load({ [K]: '' }, { normalize: items }));
+        out['unter key'] = show(load({ [K]: '{"items":[1]}', frueher1: '{"items":[2]}' }, { formerKeys: ['frueher1'] }));
+        const [s, ...former] = load({ frueher2: '{"items":[2]}', frueher3: '{"items":[3]}' }, { formerKeys: ['frueher1', 'frueher2', 'frueher3'] }); out['früherer Schlüssel'] = former; s.save(); out['danach gespeichert'] = [stored(), stored('frueher2')];
+        for (const [name, text] of [['Liste', '[1,2]'], ['Zahl', '5'], ['null', 'null'], ['Text', '"x"'], ['settings kaputt', '{"a":1,"settings":7}'], ['fremde Felder', '{"neu":{"tief":[1,{"x":"ä„“\\n"}]},"settings":{"theme":"dark"}}']]) out[name] = show(load({ [K]: text }));
+        out['normalize ohne Rückgabe'] = show(load({ [K]: '{"a":1}' }, { normalize: d => { d.b = 2; } })); out.Meldung = await message(); return out;
+      }, {
+        leer: ['{"items":[],"settings":{}}', 0, 0], 'leerer Text': ['{"items":[],"settings":{}}', 0, 1], 'unter key': ['{"items":[1],"settings":{}}', 0, 1], 'früherer Schlüssel': ['{"items":[2],"settings":{}}', 0, 0], 'danach gespeichert': ['{"items":[2],"settings":{}}', '{"items":[2]}'],
+        Liste: ['{"settings":{}}', 0, 1], Zahl: ['{"settings":{}}', 0, 1], null: ['{"settings":{}}', 0, 1], Text: ['{"settings":{}}', 0, 1], 'settings kaputt': ['{"a":1,"settings":{}}', 0, 1], 'fremde Felder': ['{"neu":{"tief":[1,{"x":"ä„“\\n"}]},"settings":{"theme":"dark"}}', 0, 1],
+        'normalize ohne Rückgabe': ['{"a":1,"b":2,"settings":{}}', 0, 1], Meldung: null,
+      });
+    }, behaviour],
+    ['Speichern und Ersetzen', async t => {
+      await table(t, 'Speichern', async () => {
+        const out = {}, s = AD.createStorage({ key: K, normalize: d => ({ items: [], ...d }) }), data = s.data; watch();
+        s.data.items.push({ id: 'a', title: 'ä„“ 🇦🇺\n"\\' }); out.save = [s.save(), stored(), writes.length]; out.replace = [s.replace({ items: [{ id: 'b' }], neu: 1 }), stored(), s.data === data];
+        out['replace mit den eigenen Daten'] = [s.replace(s.data), stored(), s.data === data]; out['replace mit Unbrauchbarem'] = [s.replace(null), stored(), s.data === data]; normal();
+        // Ohne sync führt nichts zusammen, das zuletzt Gespeicherte gilt
+        const other = AD.createStorage({ key: K }); other.data.von = 'drüben'; other.save(); s.data.von = 'hier'; s.save(); out['zwei Fenster ohne sync'] = stored(); return out;
+      }, {
+        save: [true, '{"items":[{"id":"a","title":"ä„“ 🇦🇺\\n\\"\\\\"}],"settings":{}}', 1], replace: [true, '{"items":[{"id":"b"}],"neu":1,"settings":{}}', true], 'replace mit den eigenen Daten': [true, '{"items":[{"id":"b"}],"neu":1,"settings":{}}', true], 'replace mit Unbrauchbarem': [true, '{"items":[],"settings":{}}', true],
+        'zwei Fenster ohne sync': '{"items":[],"settings":{},"von":"hier"}',
+      });
+    }, behaviour],
+    ['Zeitstempel (sync)', async t => {
+      await table(t, 'mit sync', async () => {
+        const out = {}, sync = AD.createSync({ list: 'items', sub: 'days' }), now = Date.now(), text = () => stored().replaceAll(String(now), 'JETZT').replaceAll(String(now + 5000), 'SPÄTER').replaceAll(document.documentElement.classList.contains('phone') ? '"iPhone"' : '"iPad"', 'GERÄT');
+        const s = AD.createStorage({ key: K, sync, normalize: d => ({ items: [], ...d }) }); s.data.items.push({ id: 'a', title: 'Rom', days: { '2026-08-24': { program: 'Forum' } } }); s.save(); out['neu angelegt'] = text();
+        s.save(); out['ohne Änderung'] = text() === out['neu angelegt']; __timers.elapse(5000); s.data.items[0].days['2026-08-24'].program = 'Kolosseum'; s.save(); out['ein Feld geändert'] = text();
+        s.data.items.length = 0; s.save(); out['gelöscht'] = text(); s.replace({ items: [{ id: 'b', title: 'Siena', changedAt: 5, changedOn: 'drüben' }] }); out['replace ohne neue Zeitstempel'] = text(); return out;
+      }, {
+        'neu angelegt': '{"items":[{"id":"a","title":"Rom","days":{"2026-08-24":{"program":"Forum"}},"daysAt":{"2026-08-24":{"program":JETZT}},"metaAt":{"id":JETZT,"title":JETZT},"changedAt":JETZT,"changedOn":GERÄT}],"settings":{},"deleted":[]}', 'ohne Änderung': true,
+        'ein Feld geändert': '{"items":[{"id":"a","title":"Rom","days":{"2026-08-24":{"program":"Kolosseum"}},"daysAt":{"2026-08-24":{"program":SPÄTER}},"metaAt":{"id":JETZT,"title":JETZT},"changedAt":SPÄTER,"changedOn":GERÄT}],"settings":{},"deleted":[]}',
+        gelöscht: '{"items":[],"settings":{},"deleted":[{"id":"a","at":SPÄTER,"on":GERÄT}]}', 'replace ohne neue Zeitstempel': '{"items":[{"id":"b","title":"Siena","changedAt":5,"changedOn":"drüben","daysAt":{},"metaAt":{}}],"settings":{},"deleted":[]}',
+      });
+    }, behaviour],
+    ['Zwei Fenster (sync)', async t => {
+      await table(t, 'zwei Fenster', async () => {
+        const out = {}, sync = AD.createSync({ list: 'items', sub: 'days' }), open = () => AD.createStorage({ key: K, sync, normalize: d => ({ items: [], ...d }) }), days = () => { const d = JSON.parse(stored()); return `${d.items.map(x => x.id)}: ${Object.entries(d.items.find(x => x.id === 'q').days).map(([k, v]) => `${k}=${v.program}`).sort()}`; };
+        const write = (s, day, text) => { __timers.elapse(1000); const e = s.data.items.find(x => x.id === 'q'); if (text) e.days[day] = { program: text }; else delete e.days[day]; return s.save(); };
+        real.call(localStorage, K, JSON.stringify({ items: [{ id: 'q', title: 'Fenster', days: {} }, { id: 'r', title: 'Zweite', days: {} }] })); const a = open(), b = open(), kept = a.data.items[0];
+        write(a, '24', 'eins'); write(b, '25', 'zwei'); out['beide Änderungen bleiben'] = days(); write(a, '26', 'drei'); __timers.elapse(1000); b.data.items = b.data.items.filter(x => x.id !== 'r'); b.save(); write(a, '24'); write(b, '27', 'vier'); out['geleert und gelöscht'] = days();
+        out['im Fenster bleibt der eigene Stand, dieselben Objekte'] = [Object.keys(a.data.items[0].days).join(), a.data.items.length, a.data.items[0] === kept]; out['beim nächsten Start der gemeinsame'] = Object.keys(open().data.items[0].days).join();
+        __timers.elapse(1000); real.call(localStorage, K, '{kaputt'); out['drüben unlesbar: der Stand hier gilt'] = [write(a, '28', 'fünf'), days()];
+        const c = open(); __timers.elapse(1000); write(c, '29', 'sechs'); a.replace({ items: [{ id: 'q', title: 'Neu', days: {} }] }); out['replace gilt allein'] = days();
+        const d = open(); write(d, '30', 'sieben'); a.replace({ items: [{ id: 'q', title: 'Neu', days: {} }] }, { overwrite: false }); out['replace nach dem Abgleichen führt zusammen'] = days(); return out;
+      }, {
+        'beide Änderungen bleiben': 'q,r: 24=eins,25=zwei', 'geleert und gelöscht': 'q: 25=zwei,26=drei,27=vier', 'im Fenster bleibt der eigene Stand, dieselben Objekte': ['26', 2, true], 'beim nächsten Start der gemeinsame': '25,26,27',
+        'drüben unlesbar: der Stand hier gilt': [true, 'q: 25=zwei,26=drei,28=fünf'], 'replace gilt allein': 'q: ', 'replace nach dem Abgleichen führt zusammen': 'q: 30=sieben',
+      });
+    }, behaviour],
+    ['Unlesbarer Speicher', async t => {
+      await table(t, 'unlesbar', async () => {
+        const out = {}, BAD = '{"items":[{"id":"q","title":"Eintrag"}],"settings":{}', normalize = d => ({ items: [], ...d }), strict = d => ({ ...d, items: (d.items || []).map(x => ({ ...x, id: x.id })) }), sync = AD.createSync({ list: 'items', sub: 'days' });
+        real.call(localStorage, K, BAD); let s = AD.createStorage({ key: K, normalize }); out['beim Start nicht überschrieben'] = [stored() === BAD, JSON.stringify(s.data), keys()]; out.Hinweis = await message(); await close();
+        full(); out['Speicher voll: es bleibt beim Alten'] = [s.save(), stored() === BAD, keys()]; out['mit Hinweis'] = await message(); await close(); watch(); out['erst die Kopie, dann der neue Stand'] = [s.save(), writes.map(([k, v]) => [k, v === BAD ? 'der alte Text' : v])]; s.save(); normal(); out['nur eine Kopie'] = [keys(), stored(`${K}.unreadable`) === BAD];
+        real.call(localStorage, K, `${BAD}#2`); s = AD.createStorage({ key: K, normalize }); await close(); s.save(); out['die frühere Kopie bleibt'] = [keys().map(k => k.replace(String(Date.now()), 'ZEIT')), stored(`${K}.unreadable`) === BAD, stored(`${K}.unreadable.${Date.now()}`) === `${BAD}#2`];
+        // ein Eintrag, den normalize nicht verträgt: Die übrigen und alle anderen Felder bleiben
+        clean(); const mixed = '{"items":[null,{"id":"q"},{"id":"r"}],"settings":{"theme":"dark"},"neu":1}'; real.call(localStorage, K, mixed); s = AD.createStorage({ key: K, normalize: strict, sync }); out['Lesbares bleibt sichtbar'] = JSON.stringify(s.data); out['auch dann der Hinweis'] = await message(); await close(); s.save(); out['der ganze Text liegt beiseite'] = [stored(`${K}.unreadable`) === mixed, JSON.parse(stored()).items.map(x => x.id)];
+        clean(); real.call(localStorage, K, mixed); s = AD.createStorage({ key: K, normalize: strict }); out['ohne sync kennt sie die Liste nicht'] = JSON.stringify(s.data); await close();
+        clean(); real.call(localStorage, 'frueher1', BAD); s = AD.createStorage({ key: K, formerKeys: ['frueher1'], normalize }); await close(); s.save(); out['früherer Schlüssel unlesbar'] = [stored('frueher1') === BAD, stored(`${K}.unreadable`) === BAD, stored()];
+        clean(); real.call(localStorage, K, '{"items":[]}'); s = AD.createStorage({ key: K, normalize }); s.save(); out['lesbar: keine Kopie, kein Hinweis'] = [keys(), await message()]; return out;
+      }, {
+        'beim Start nicht überschrieben': [true, '{"items":[],"settings":{}}', ['probe.v9']], Hinweis: UNREADABLE[0], 'Speicher voll: es bleibt beim Alten': [false, true, ['probe.v9']], 'mit Hinweis': FULL[0], 'erst die Kopie, dann der neue Stand': [true, [['probe.v9.unreadable', 'der alte Text'], ['probe.v9', '{"items":[],"settings":{}}']]], 'nur eine Kopie': [['probe.v9', 'probe.v9.unreadable'], true],
+        'die frühere Kopie bleibt': [['probe.v9', 'probe.v9.unreadable', 'probe.v9.unreadable.ZEIT'], true, true], 'Lesbares bleibt sichtbar': '{"items":[{"id":"q"},{"id":"r"}],"settings":{"theme":"dark"},"neu":1}', 'auch dann der Hinweis': UNREADABLE[0], 'der ganze Text liegt beiseite': [true, ['q', 'r']],
+        'ohne sync kennt sie die Liste nicht': '{"items":[],"settings":{}}', 'früherer Schlüssel unlesbar': [true, true, '{"items":[],"settings":{}}'], 'lesbar: keine Kopie, kein Hinweis': [['probe.v9'], null],
+      });
+    }, behaviour],
+    ['Speicher voll', async t => {
+      const h = storageHandle(t.page), before = await h.stored(); await t.events(); await t.page.evaluate(() => { window.__set = Storage.prototype.setItem; Storage.prototype.setItem = function () { throw new DOMException('voll', 'QuotaExceededError'); }; });
+      await h.tap('Eintrag dazu'); await t.settle(); t.is('APD-142/T-32 save() → false, Hinweis, der Speicher bleibt', [await t.events(), await h.message(), await h.stored()], [['save – nicht gespeichert · 5 Einträge'], FULL, before]);
+    }],
+    ['Speicher voll, noch einmal', async t => {
+      const h = storageHandle(t.page); t.is('APD-136/Y-12 der Hinweis kommt nur einmal', await inStorage(t.page, async () => { const s = AD.createStorage({ key: K }); full(); const r = [s.save(), s.save()]; await __idle(); await close(); const second = await message(); await close(); return [...r, second, await message()]; }), [false, false, FULL[0], null]);
+      await t.page.evaluate(() => { Storage.prototype.setItem = window.__set; }); await t.settle(); t.is('zu', await h.message(), null);
+    }, { dark: true }],
+    ['Wirklich voller Speicher', async t => {
+      t.is('nicht nachgestellt: der Browser lehnt ab, der alte Stand bleibt', await inStorage(t.page, async () => {
+        const s = AD.createStorage({ key: K }); s.data.a = 'alt'; const first = s.save(), old = stored(); let size = 1 << 21; for (let i = 0; size > 512; i++) try { real.call(localStorage, `${K}.fill${i}`, 'x'.repeat(size)); } catch { size >>= 1; }
+        s.data.a = 'neu'.repeat(1000); const second = s.save(), same = stored() === old; await message(); await close(); keys().filter(k => k.includes('fill')).forEach(k => localStorage.removeItem(k)); return [first, second, same, s.save(), stored() === JSON.stringify(s.data)];
+      }), [true, false, true, true, true]);
+    }, behaviour],
+    ['Daten nicht lesbar', async t => { const h = storageHandle(t.page); await t.page.evaluate(k => localStorage.setItem(k, '{"items":['), KEY); await t.events(); await h.tap('Neu anlegen'); await t.settle(); t.is('APD-198/T-1 der Hinweis sagt es, der Text bleibt stehen', [await h.message(), await h.stored(), await t.events()], [UNREADABLE, { [KEY]: '{"items":[' }, ['neu angelegt – 0 Einträge']]); }],
+    ['Danach gespeichert', async t => { const h = storageHandle(t.page); await h.close(); await t.settle(); await h.tap('Drei Einträge'); await t.settle(); t.is('0072 die Kopie liegt daneben', await h.stored(), { [KEY]: THREE, [`${KEY}.unreadable`]: '{"items":[' }); }],
+    ['Beim Start der Seite unlesbar', async t => {
+      await t.onDevice({}, async p => { await p.addInitScript(() => { if (!localStorage.getItem('adkatalog.v1.unreadable')) localStorage.setItem('adkatalog.v1', '{"settings":'); }); await p.reload(); await p.waitForFunction(() => window.__katalog); await p.waitForFunction(() => document.querySelector('#msg[open]')); await p.evaluate(() => window.__idle()); const h = storageHandle(p, 'adkatalog.v1');
+        t.is('APD-198/T-1 nach dem Aufbau der Seite', [await h.message(), (await h.stored())['adkatalog.v1']], [UNREADABLE, '{"settings":']); await h.close(); await p.evaluate(() => { AD.storage.save(); }); t.is('beiseitegelegt', (await h.stored())['adkatalog.v1.unreadable'], '{"settings":'); });
+    }, behaviour],
+    ['Dauerhafter Speicher', async t => {
+      await table(t, 'persist', async () => {
+        const out = {}, run = async (storage, title) => { const asked = []; Object.defineProperty(navigator, 'storage', { configurable: true, get: () => storage && { persisted: async () => storage.had, persist: async () => { asked.push('persist'); if (storage.error) throw new Error('nein'); return storage.gives; } } }); try { const s = AD.createStorage({ key: K, ...(title ? { title } : {}) }), first = s.persisted; await __idle(); return [first, s.persisted, asked.length, s.noteItem().note]; } finally { delete navigator.storage; } };
+        out['gewährt'] = await run({ had: false, gives: true }, 'das Reiselogbuch'); out['schon gewährt'] = await run({ had: true }); out['nicht gewährt'] = await run({ had: false, gives: false }); out['Fehler'] = await run({ had: false, error: true }); out['ohne navigator.storage'] = await run(undefined); return out;
+      }, { gewährt: [false, true, 1, NOTE.yes('das Reiselogbuch')], 'schon gewährt': [false, true, 0, NOTE.yes('die App')], 'nicht gewährt': [false, false, 1, NOTE.no], Fehler: [false, false, 1, NOTE.no], 'ohne navigator.storage': [false, false, 0, NOTE.no] });
+    }, behaviour],
+    ['Einstellungen', async t => {
+      await table(t, 'Einstellungen', async () => {
+        const normalize = d => ({ items: [], ...d }), sync = AD.createSync({ list: 'items', sub: 'days' }), former = ['frueher1'], s = AD.createStorage({ key: K, formerKeys: former, normalize, sync, title: 'die Probe' }), error = console.error, said = []; s.formerKeys.push('weg'); console.error = x => said.push(x); const none = AD.createStorage(); console.error = error;
+        return { lesbar: [s.key, s.formerKeys, s.normalize === normalize, s.sync === sync, s.title], Standard: [none.formerKeys, none.normalize({ a: 1 }), none.sync, none.title, JSON.stringify(none.data)], 'ohne key': said };
+      }, { lesbar: ['probe.v9', ['frueher1'], true, true, 'die Probe'], Standard: [[], { a: 1 }, null, 'die App', '{"settings":{}}'], 'ohne key': ['storage: key fehlt'] });
+    }, behaviour],
+  ],
+  counterchecks: {
+    rule: { red: ['test'], both: true, file: 'beans/storage/bean.js', from: 'if (!failed?.open && !failed?.queued) failed', to: 'failed', steps: ['Drei Einträge', 'Eintrag dazu', 'Speicher voll'] },
+    behaviour: { red: ['test', 'compare'], file: 'beans/storage/bean.js', from: 'for (const k of Object.keys(data)) delete data[k]; Object.assign(data, d);', to: 'Object.assign(data, d); data.alt = 1;', steps: ['Drei Einträge'] },
+    structure: { red: ['compare'], file: 'beans/storage/bean.js', from: 'else if (sync && now && now !== written)', to: "localStorage.setItem('zuviel', '1'); if (!overwrite && sync && now && now !== written)", steps: ['Drei Einträge', 'Eintrag dazu'] },
+  },
+};

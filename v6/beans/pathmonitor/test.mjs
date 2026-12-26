@@ -13,7 +13,7 @@ const place = async (t, h, size) => {
   // Alter Fehler: Bei größter Schrift und im schmalen geteilten Bildschirm liegt der Rand der Karte 1 bis 5 px auf ‚Ans Ende‘ (Stand-Datei Gruppe E), dort nur alt gegen neu
   if (!size) t.is(`verdeckt weder ‚Nach oben / Ans Ende‘ noch Kachel, Zeile oder Hinweis (${text})`, p.overlaps, 0);
   t.is(`nichts abgeschnitten, obenauf, ohne role (${text})`, [p.cut, p.front, p.role], [false, true, null]);
-  if (!size) t.is('weiße Karte, Icon grau, 22 px', [p.background, p.iconGrey, p.icon], [t.theme === 'dark' ? 'rgb(28, 28, 30)' : 'rgb(255, 255, 255)', true, [22, 22]]); return p;
+  if (!size) t.is('weiße Karte, Icon grau, 22 px', [p.background, p.iconGrey, p.icon], [t.theme === 'dark' ? 'rgb(36, 36, 38)' : 'rgb(255, 255, 255)', true, [22, 22]]); return p;
 };
 // Beim Verlassen der Vorführung stellt der Katalog selbst wieder ‚online‘, deshalb vorher auf eine andere Seite
 const list = t => t.page.evaluate(() => AD.splitview.show('primary')), page = (t, id = 'pathmonitor') => t.page.evaluate(id => AD.splitview.show('secondary', () => window.__katalog.showBean(id)), id);
