@@ -1,8 +1,9 @@
 // Prüf-Griff der Bean backup (Zentralkern-Architektur 15.3): Kachel, Mehr-Menü, Fenster ‚Backup‘, Dateiauswahl und Abfrage. Geöffnet wird mit einem Klick statt mit dem Finger,
 // sonst misst die Sprechblase ihre Schaltfläche, während sie noch zurückfedert, und steht zufällig 0,02 px anders
 const KEY = 'adkatalog.backup.v1';
-export const backupHandle = page => {
-  const click = selector => page.locator(selector).evaluate(b => { b.scrollIntoView({ block: 'nearest' }); b.click(); });
+export const backupHandle = (page, settle) => {
+  // Ohne Finger klicken, aber erst, wenn die Seite ruht (settle aus t). Nach dem Rollen und nach dem Bild des vorigen Schritts misst sie in WebKit verspätet noch einmal: Ist das Fenster dann schon offen, verschwindet der Schnellroll-Griff
+  const click = async selector => { const b = page.locator(selector); await b.evaluate(b => b.scrollIntoView({ block: 'nearest' })); await settle(); await b.evaluate(b => b.click()); };
   return {
     tile: () => page.evaluate(() => { const f = document.querySelector('#bkBuFuss .side-foot'), b = f.querySelector('.bhint'); return b && [b.querySelector('div').textContent, b.querySelector('button').textContent]; }),
     createFromTile: () => click('#bkBuFuss #hintBackup'), menu: () => click('#bkBuMehr'), forget: () => click('#bkBuZurueck'), reminder: () => click('#bkBuErinnerung'),

@@ -1,6 +1,7 @@
 // Prüf-Griff der Bean quicklook (Zentralkern-Architektur 15.3): Vorschau, Teilen und PDF der zwei Exemplare im Katalog (output hoch, wide quer), Teilen- und Drucken-Menü sind nachgebildet
-export const quicklookHandle = page => {
-  const press = selector => page.locator(selector).evaluate(b => { b.scrollIntoView({ block: 'nearest' }); b.click(); });
+export const quicklookHandle = (page, settle) => {
+  // Ohne Finger klicken, aber erst, wenn die Seite ruht (settle aus t). Nach dem Rollen und nach dem Bild des vorigen Schritts misst sie in WebKit verspätet noch einmal: Ist das Fenster dann schon offen, verschwindet der Schnellroll-Griff
+  const press = async selector => { const b = page.locator(selector); await b.evaluate(b => b.scrollIntoView({ block: 'nearest' })); await settle(); await b.evaluate(b => b.click()); };
   return {
     // command: preview, pdf oder share; in der Vorschau: inPreview
     run: (command, prefix = 'output') => press(`#bkQu${prefix === 'wide' ? 'Quer' : 'Hoch'} [data-command="${prefix}.${command}"]`),
