@@ -11,7 +11,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 // Marke zwischen zwei Stücken derselben Datei, gültig in JavaScript und CSS
 export const PART = '/* ===== part ===== */\n';
 // Dateien in v6/, die kein Stück sind
-const OTHER = f => ['README.md', 'order.json', 'base/sources.json'].includes(f) || /^beans\/[a-z]+\/bean\.json$/.test(f);
+const OTHER = f => ['README.md', 'order.json', 'base/sources.json'].includes(f) || /^beans\/[a-z]+\/(bean\.json|test\.mjs|handle\.mjs)$/.test(f);
 
 // Liefert je Ergebnisdatei ihre Stücke in Reihenfolge: { source, outputs: { 'ui.js': [{ path, text }] }, errors }
 export function readParts(v6) {
