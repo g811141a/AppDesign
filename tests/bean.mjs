@@ -1,16 +1,17 @@
 // AppDesign · tests/bean.mjs – prüft eine Bean im Bean-Katalog, alt gegen neu (Zentralkern-Architektur 7.2, 15.1, 15.3, 15.5, 15.7, Umsetzungsplan Schritt 1.3, APD-149)
-//   node tests/bean.mjs <bean> [<bean> …]      ohne Namen: alle Beans mit einer Prüfung v6/beans/<bean>/test.mjs
-//     --browser webkit      statt chromium    --view iPad | iPhone    --theme light | dark    --step '<Teil des Namens>|<noch einer>'   nur dieser Teil, so laufen Teile nebeneinander
+//   node tests/bean.mjs <bean> [<bean> …]      ohne Namen: alle Beans. Ohne eigene Prüfung v6/beans/<bean>/test.mjs wird nur die Seite im Katalog geöffnet
+//     --browser webkit      statt chromium    --view iPad | iPhone    --theme light | dark    --step '<Teil des Namens>|<noch einer>'   nur dieser Teil, so laufen Teile nebeneinander; 'geöffnet' = nur die geöffnete Seite
 //     --countercheck <name> | all             Gegenproben aus test.mjs: 0, wenn genau die erwarteten Prüfungen rot werden, sonst 1
 //                           invisible: '<Grund>' in test.mjs = nichts Eigenes zu sehen, dann ohne die Gegenprobe zum Bild
 //     --jobs <n>            so viele Teile zugleich in dem einen Browser, sonst so viele wie Kerne
 //     --times               Dauer je Schritt
 //     --out <Ordner>        Bilder und lange Listen, sonst werkzeug/out/bean (nicht im Repo)
 // alt = fassung/<source aus v6/order.json>, neu = v6/ zusammengesetzt. Beide öffnen denselben Katalog in demselben Browser, umgeleitet sind nur ui.js, design.css und serviceworker.js aus v5/.
-// Jeder Schritt läuft auf beiden mit denselben Eingaben. Drei Prüfungen, jede kann allein rot werden:
+// Jeder Schritt läuft auf beiden mit denselben Eingaben. Vier Prüfungen, jede kann allein rot werden:
 //   Prüfung    die Zusicherungen aus test.mjs, auf alt und neu; dazu Fehler der Seite und jeder Netzaufruf
 //   Vergleich  nach jedem Schritt: Ereignisse, öffentliche Eigenschaften, Fokus, Speicher, Aufbau der Seite mit Attributen, Lage, Größe und Bewegung, Rollen und Namen für VoiceOver
 //   Bild       nach jedem Schritt Bildpunkt für Bildpunkt; bei Abweichung alt, neu und Unterschied nebeneinander als PNG
+//   Bedienungshilfen  nach jedem Schritt auf neu: Namen für VoiceOver, Rollen und Kontrast mit axe-core, Ausnahmen mit Grund in tests/accessibility.json, Näheres in tests/accessibility.mjs
 // Die Uhr steht auf CLOCK, der Zufall ist fest. Gewartet wird auf einen Zustand: keine Bewegung, kein kurzer Zeitgeber offen, alles zweimal gleich.
 // Anleitung für die nächste Bean: arbeit/APD-149 0079 Anleitung Bean-Prüfungen.md
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -20,12 +21,13 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { assemble, readParts } from '../werkzeug/assemble.mjs';
+import { createAccessibility } from './accessibility.mjs';
 import { textGroesseSetzen } from './ablauf.mjs';
 import { pruefung, rotateTo } from './pruefe.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url)), FILES = ['ui.js', 'design.css', 'serviceworker.js'], TYPE = { js: 'text/javascript', css: 'text/css' };
 const CLOCK = Date.UTC(2026, 10, 19, 13, 7, 30);   // Donnerstag, 19.11.2026, 14:07:30 in Berlin
-const VIEWS = { iPad: 'iPad quer', iPhone: 'iPhone hoch' }, THEMES = { light: 'hell', dark: 'dunkel' }, KINDS = { test: 'Prüfung', compare: 'Vergleich', picture: 'Bild' };
+const VIEWS = { iPad: 'iPad quer', iPhone: 'iPhone hoch' }, THEMES = { light: 'hell', dark: 'dunkel' }, KINDS = { test: 'Prüfung', compare: 'Vergleich', picture: 'Bild', accessibility: 'Bedienungshilfen' };
 const SETTLE_MS = 60, SETTLE_MAX_MS = 6000, SHOWN = 12;
 
 // ---------- In der Seite ----------
@@ -151,12 +153,15 @@ const argv = process.argv.slice(2), option = n => { const i = argv.indexOf(`--${
 const pick = (name, value, all) => { if (value && !all.includes(value)) { console.error(`✗ bean: --${name} ${value} gibt es nicht (${all.join(', ')})`); process.exit(2); } return value ? [value] : all; };
 const times = argv.includes('--times') && !!argv.splice(argv.indexOf('--times'), 1);
 const browserName = pick('browser', option('browser') ?? 'chromium', ['chromium', 'webkit'])[0], views = pick('view', option('view'), Object.keys(VIEWS)), themes = pick('theme', option('theme'), Object.keys(THEMES)), only = option('step'), jobs = Number(option('jobs') ?? availableParallelism()), counter = option('countercheck'), out = resolve(option('out') ?? join(root, 'werkzeug/out/bean'));
-const withTest = readdirSync(join(root, 'v6/beans')).filter(b => existsSync(join(root, 'v6/beans', b, 'test.mjs'))), beans = argv.length ? argv : withTest;
-for (const b of beans) if (!withTest.includes(b)) { console.error(`✗ bean: ${b} hat keine Prüfung v6/beans/${b}/test.mjs`); process.exit(2); }
+const withTest = readdirSync(join(root, 'v6/beans')).filter(b => existsSync(join(root, 'v6/beans', b, 'test.mjs'))), known = readdirSync(join(root, 'v6/beans')), shown = b => withTest.includes(b) || existsSync(join(root, 'katalog', `${b}.js`));
+const all = !argv.length, beans = all ? counter ? withTest : known.filter(shown) : argv, hidden = known.filter(b => !shown(b));
+for (const b of beans) if (!known.includes(b) || !shown(b) || counter && !withTest.includes(b)) { console.error(`✗ bean: ${known.includes(b) ? `${b} hat keine Prüfung v6/beans/${b}/test.mjs${counter ? '' : ' und keine Seite im Katalog'}` : `${b} gibt es nicht`}`); process.exit(2); }
+const loadTest = async bean => withTest.includes(bean) ? (await import(pathToFileURL(join(root, 'v6/beans', bean, 'test.mjs')).href)).default : { steps: [], counterchecks: {} };
 
 const { source, outputs, errors } = readParts(join(root, 'v6')); if (errors.length) { console.error(errors.map(e => `✗ bean: ${e}`).join('\n')); process.exit(1); }
 const OLD = Object.fromEntries(FILES.map(f => [f, readFileSync(join(root, source, f), 'utf8')])), NEW = Object.fromEntries(FILES.map(f => [f, assemble(outputs[f])]));
 process.env.PRUEF_BROWSER = browserName;
+let accessibility; try { accessibility = createAccessibility(browserName); } catch (e) { console.error(`✗ bean: ${e.message}`); process.exit(1); }   // ohne axe-core nie grün
 const require = createRequire(process.env.PLAYWRIGHT_FROM ?? join(root, '../ReiseLogBuch/tests/')), run = pruefung('bean', require('playwright')), browser = await run.browser();
 let comparer = null;
 
@@ -188,13 +193,14 @@ async function snapshot({ side, page, read }, fail) {
   return { text, aria: await page.locator('body').ariaSnapshot(), picture: await page.screenshot({ animations: 'disabled', caret: 'hide' }) };
 }
 
-// Alle Schritte in einer Ansicht: Liste { kind, step, text, side }
-async function check(bean, view, theme, { files = NEW, old = OLD, steps: wanted = only ? only.split('|') : null, folder }) {
-  const dir = join(root, 'v6/beans', bean), test = (await import(pathToFileURL(join(dir, 'test.mjs')).href)).default, card = JSON.parse(readFileSync(join(dir, 'bean.json'), 'utf8')), found = [];
+// Alle Schritte in einer Ansicht: Liste { kind, step, text, side }. axe: Bedienungshilfen prüfen, exceptions: weitere Ausnahmen dafür
+async function check(bean, view, theme, { files = NEW, old = OLD, steps: wanted = only ? only.split('|') : null, folder, axe = true, exceptions }) {
+  const dir = join(root, 'v6/beans', bean), test = await loadTest(bean), session = accessibility.session({ bean, view, theme }, exceptions), card = JSON.parse(readFileSync(join(dir, 'bean.json'), 'utf8')), found = [];
   const steps = [['geöffnet', async () => {}], ...test.steps].filter(([name, , { dark = true } = {}]) => (dark || theme === 'light') && (!wanted || wanted.some(w => name.includes(w))));
   if (wanted && !steps.length) throw new Error(`${bean} hat keinen Schritt ‚${wanted}‘ in ${VIEWS[view]} ${THEMES[theme]}`);
   let step = 'öffnen'; const fail = (kind, text, side) => found.push({ kind, step, text, side });
   const sides = await Promise.all([open(bean, 'alt', old, view, theme, test, card, fail), open(bean, 'neu', files, view, theme, test, card, fail)]);
+  if (axe) await accessibility.prepare(sides[1].page);
   for (const [name, action] of steps) {
     step = name; const began = Date.now();
     await Promise.all(sides.map(async ({ side, page, read }) => {
@@ -207,8 +213,9 @@ async function check(bean, view, theme, { files = NEW, old = OLD, steps: wanted 
       try { await action({ page, is, ok, idle, settle, resize, textSize, elapse, view, theme, phone: view === 'iPhone', browser: browserName, events: () => page.evaluate(() => window.__events.splice(0)),
         onDevice: async (device, work) => { const other = await open(bean, side, side === 'alt' ? old : files, view, theme, test, card, fail, device); try { return await work(other.page); } finally { await other.page.close(); } } }); } catch (e) { fail('test', `Schritt bricht ab: ${e.message.split('\n')[0]}`, side); }
     }));
-    const acted = Date.now(), [a, b] = await Promise.all(sides.map(s => snapshot(s, fail)));
-    if (times) console.log(`  ${VIEWS[view]} ${THEMES[theme]} · ${name}: Schritt ${acted - began} ms, Zustand und Bild ${Date.now() - acted} ms`);
+    const acted = Date.now(), [a, b] = await Promise.all(sides.map(s => snapshot(s, fail))), taken = Date.now();
+    if (axe) try { for (const text of await session.examine(sides[1].page)) fail('accessibility', text, 'neu'); } catch (e) { fail('accessibility', `axe-core bricht ab: ${e.message.split('\n')[0]}`, 'neu'); }
+    if (times) console.log(`  ${VIEWS[view]} ${THEMES[theme]} · ${name}: Schritt ${acted - began} ms, Zustand und Bild ${taken - acted} ms, Bedienungshilfen ${Date.now() - taken} ms`);
     for (const text of compareStates(a, b)) fail('compare', text);
     if (!a.picture.equals(b.picture)) {
       comparer ??= await browser.newPage(); const r = await comparer.evaluate(comparePictures, [a.picture, b.picture].map(p => p.toString('base64')));
@@ -216,8 +223,9 @@ async function check(bean, view, theme, { files = NEW, old = OLD, steps: wanted 
         fail('picture', `${r.count} Bildpunkte anders, von ${r.box[0] / 2}, ${r.box[1] / 2} bis ${r.box[2] / 2}, ${r.box[3] / 2} px → ${file}`); }
     }
   }
+  if (axe) for (const text of session.stale(steps.map(([name]) => name))) { step = 'Ausnahmen'; fail('accessibility', text, 'neu'); }
   await Promise.all(sides.map(s => s.page.close()));
-  return { found, steps: steps.length };
+  return { found, steps: steps.length, ...session.count };
 }
 // Gleiche Meldung auf beiden Seiten nur einmal; mehr als SHOWN je Schritt stehen in einer Datei
 function report(bean, view, theme, found, folder) {
@@ -231,6 +239,7 @@ function report(bean, view, theme, found, folder) {
 }
 // Eingebauter Unterschied: { file, from, to } in v6/, both: auch in alt, dann darf nur die Prüfung rot werden
 function broken({ file, from, to, both }) {
+  if (!file) return {};   // Gegenprobe nur mit einer Ausnahme zu viel (exceptions)
   const change = (text, what) => { if (text.split(from).length !== 2) throw new Error(`‚${from}‘ steht ${text.split(from).length - 1}-mal in ${what}, die Gegenprobe braucht es genau einmal`); return text.replace(from, () => to); };
   const name = file.endsWith('.css') ? 'design.css' : 'ui.js', at = outputs[name].findIndex(p => p.path === file && p.text.includes(from)); change(outputs[name].filter(p => p.path === file).map(p => p.text).join(''), file);
   return { files: { ...NEW, [name]: assemble(outputs[name].map((p, i) => i === at ? { ...p, text: change(p.text, file) } : p)) }, old: both ? { ...OLD, [name]: change(OLD[name], `${source}/${name}`) } : OLD };
@@ -244,22 +253,26 @@ try {
   for (const bean of beans) {
     const folder = join(out, bean, counter ? 'countercheck' : 'run', `${browserName}${views.length > 1 ? '' : ` ${views[0]}`}${themes.length > 1 ? '' : ` ${themes[0]}`}`), begin = Date.now(); rmSync(folder, { recursive: true, force: true });
     if (counter) {
-      const { counterchecks: all, invisible } = (await import(pathToFileURL(join(root, 'v6/beans', bean, 'test.mjs')).href)).default, names = counter === 'all' ? Object.keys(all) : [counter];
-      if (counter === 'all') for (const k of Object.keys(KINDS)) if (!(k === 'picture' && invisible) && !Object.values(all).some(c => String(c.red) === k)) { red++; console.log(`✗ ${bean}: keine Gegenprobe, bei der nur ‚${KINDS[k]}‘ rot wird`); }
+      const { counterchecks: all, invisible } = await loadTest(bean), names = counter === 'all' ? Object.keys(all) : [counter];
+      if (counter === 'all') for (const k of ['test', 'compare', 'picture']) if (!(k === 'picture' && invisible) && !Object.values(all).some(c => String(c.red) === k)) { red++; console.log(`✗ ${bean}: keine Gegenprobe, bei der nur ‚${KINDS[k]}‘ rot wird`); }
       await inParallel(names, async name => {
         const c = all[name], view = c?.view ?? views[0], theme = c?.theme ?? themes[0], bad = text => { red++; console.log(`✗ ${bean} · Gegenprobe ‚${name}‘: ${text}`); }; if (!c) return bad(`gibt es nicht (${Object.keys(all).join(', ')})`);
         let files; try { files = broken(c); } catch (e) { return bad(e.message); }
-        const { found } = await check(bean, view, theme, { ...files, steps: c.steps, folder: join(folder, name) }), got = Object.keys(KINDS).filter(k => found.some(f => f.kind === k)), words = l => l.map(k => KINDS[k]).join(', ');
+        const { found } = await check(bean, view, theme, { ...files, steps: c.steps, folder: join(folder, name), axe: c.red.includes('accessibility'), exceptions: c.exceptions }), got = Object.keys(KINDS).filter(k => found.some(f => f.kind === k)), words = l => l.map(k => KINDS[k]).join(', ');
         if (!isDeepStrictEqual(got, Object.keys(KINDS).filter(k => c.red.includes(k)))) { report(bean, view, theme, found, join(folder, name)); return bad(`rot in ${words(got) || 'keiner Prüfung'}, soll ${words(c.red)}`); }
         console.log(`✓ ${bean} · ${browserName} · Gegenprobe ‚${name}‘: rot in ${words(got)}, z. B. ${found[0].step}: ${found[0].text.slice(0, 160)}`);
       });
       console.log(`  Dauer ${((Date.now() - begin) / 1000).toFixed(0)} s`);
     } else {
-      let count = 0, bad = 0;
-      await inParallel(themes.flatMap(theme => views.map(view => ({ theme, view }))), async ({ theme, view }) => { const r = await check(bean, view, theme, { folder }); count += r.steps; bad += report(bean, view, theme, r.found, folder); });
+      let count = 0, bad = 0, excused = 0, undecided = 0;
+      await inParallel(themes.flatMap(theme => views.map(view => ({ theme, view }))), async ({ theme, view }) => { const r = await check(bean, view, theme, { folder }); count += r.steps; excused += r.excused; undecided += r.undecided; bad += report(bean, view, theme, r.found, folder); });
       if (bad) red++;
-      console.log(`${bad ? '✗' : '✓'} ${bean} · ${browserName} · ${views.map(v => VIEWS[v]).join(', ')} · ${themes.map(t => THEMES[t]).join(', ')}: ${count} Schritte, ${bad ? `${bad} Abweichungen` : `alles in Ordnung, v6/ gleich wie ${source}`}, ${((Date.now() - begin) / 1000).toFixed(0)} s`);
+      console.log(`${bad ? '✗' : '✓'} ${bean} · ${browserName} · ${views.map(v => VIEWS[v]).join(', ')} · ${themes.map(t => THEMES[t]).join(', ')}: ${count} Schritte, ${bad ? `${bad} Abweichungen` : `alles in Ordnung, v6/ gleich wie ${source}`}${withTest.includes(bean) ? '' : ', nur geöffnet, keine eigene Prüfung'}, Bedienungshilfen ${excused} Funde ausgenommen, ${undecided} Kontraste offen, ${((Date.now() - begin) / 1000).toFixed(0)} s`);
     }
+  }
+  if (all && !counter) {
+    if (hidden.length) console.log(`  ohne Seite im Katalog und ohne eigene Prüfung, nicht geprüft: ${hidden.join(', ')}`);
+    if (views.length > 1 && themes.length > 1) for (const text of accessibility.unused()) { red++; console.log(`✗ ${browserName} · Bedienungshilfen: ${text}`); }
   }
 } catch (e) { red++; console.log(`✗ bean: ${e.message}`); }
 await browser.close();

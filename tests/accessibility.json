@@ -1,0 +1,19 @@
+{
+  "exceptions": [
+    { "rule": "color-contrast", "selector": ".side-row.current b", "colors": ["#ffffff", "--accent-fill"], "atLeast": 3.6, "kind": "deliberate", "why": "R-10.2: weiße Schrift auf Systemblau in der gewählten Zeile, 4,0 : 1 hell, 3,6 : 1 dunkel, wie bei Apple (Designrichtlinie 16, entschieden 09.10.2026)" },
+    { "rule": "color-contrast", "selector": ".side-row.current small, .side-row.current small code", "atLeast": 3, "kind": "known", "why": "R-10.2: zweite Zeile der gewählten Zeile ist weiß mit 85 % Deckkraft, 3,3 : 1 hell, 3,04 : 1 dunkel, weniger als die entschiedene Abweichung (Fund 1)" },
+    { "rule": "region", "selector": ".ad-scrollview-handle", "kind": "falseAlarm", "why": "R-3.2: der Schnellroll-Griff liegt mit Absicht über der Seite und nicht in main, er ist als Schieberegler benannt" },
+    { "rule": "scrollable-region-focusable", "selector": ".ad-segmentedcontrol-row > .ad-segmentedcontrol-scroll", "bean": "segmentedcontrol", "kind": "known", "why": "R-5.4: die Wischzeile aus reinem Text lässt sich mit der Tastatur nicht rollen, VoiceOver liest sie ganz vor (Fund 2)" },
+    { "rule": "scrollable-region-focusable", "selector": "#bkHlListe", "bean": "highlight", "kind": "known", "why": "Vorführung im Katalog, nicht die Bean: Die Zeilen sind keine Schaltflächen, deshalb kommt die Tastatur nicht in die Liste (Fund 3)" },
+    { "rule": "scrollable-region-focusable", "selector": "#rolle", "kind": "known", "why": "Steht im Inhalt nichts zum Antippen, kommt die Tastatur nicht hinein und kann nicht rollen (Zentralkern-Architektur 8.8, Fund 2)" },
+    { "rule": "color-contrast", "selector": "button.primary", "colors": ["#ffffff", "--accent-fill"], "atLeast": 3.6, "kind": "deliberate", "why": "Zentralkern-Architektur 8.5: für Schaltflächen gelten 3 : 1; weiße Schrift auf Systemblau ist entschieden (R-10.2, Designrichtlinie 16)" },
+    { "rule": "scrollable-region-focusable", "selector": ".ad-alert-form > .dlg-body", "bean": "alert", "step": "Langer Text rollt", "kind": "known", "why": "langer Text im Hinweisfenster lässt sich mit der Tastatur nicht rollen, VoiceOver liest ihn ganz vor (Fund 2)" },
+    { "rule": "region", "selector": ".menu", "kind": "falseAlarm", "why": "ein Menü hängt mit Absicht direkt an body, damit nichts es abschneidet; es hat die Rolle menu, und der Fokus geht hinein" },
+    { "rule": "color-contrast", "selector": ".ad-searchfield-status span", "theme": "dark", "atLeast": 4.3, "bean": "searchfield", "step": "Sydney", "kind": "known", "why": "R-10.2: Trefferzahl im Suchfeld dunkel 4,39 : 1 statt 4,5 : 1 (Fund 4)" },
+    { "rule": "page-has-heading-one", "selector": "html", "view": "iPad", "kind": "known", "why": "R-1.8: der Titel in der Kopfzeile ist am iPad keine Überschrift, VoiceOver findet ihn nicht über den Rotor (Fund 5)" },
+    { "rule": "aria-required-children", "selector": ".menu", "bean": "navigationbar", "step": "Mehr-Menü", "kind": "falseAlarm", "why": "Vorführung: das Menü besteht nur aus einer Hinweiszeile, in einer App steht dort immer ein Punkt zum Antippen" },
+    { "rule": "bypass", "selector": "html", "kind": "falseAlarm", "why": "Solange ein Fenster oder eine Sprechblase offen ist, ist der Rest der Seite gesperrt; es gibt nichts zu überspringen" },
+    { "rule": "aria-required-children", "selector": ".menu", "bean": "commands", "step": "Mehr links bündig", "kind": "known", "why": "R-5.7: ein Schalter im Menü hat die Rolle switch, im Menü erlaubt ARIA nur menuitemcheckbox (Fund 6)" },
+    { "rule": "color-contrast", "selector": ".menu > .mi > .val", "bean": "commands", "step": "Mehr links bündig", "theme": "light", "atLeast": 4.1, "kind": "known", "why": "R-10.2: grauer Wert in der hervorgehobenen Menüzeile hell 4,19 : 1 statt 4,5 : 1 (Fund 4)" }
+  ]
+}

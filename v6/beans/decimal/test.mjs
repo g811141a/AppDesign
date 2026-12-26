@@ -158,5 +158,9 @@ export default {
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/decimal/bean.js', from: 'const leave = () => show(string(number));', to: 'const leave = () => {};', steps: ['Verlassen (S-74)'] },
     structure: { red: ['compare'], file: 'beans/decimal/bean.js', from: "inputmode: 'decimal', autocomplete", to: "inputmode: 'text', autocomplete", steps: ['geöffnet'] },
     appearance: { red: ['picture'], file: 'beans/decimal/bean.css', from: '.ad-decimal-unit { flex: none;', to: '.ad-decimal-unit { color: #a00; flex: none;', steps: ['geöffnet'] },
+    // Bedienungshilfen: falsche Rolle, zu schwacher Kontrast, eine Ausnahme, die nicht mehr zutrifft
+    role: { red: ['accessibility'], both: true, file: 'beans/decimal/bean.js', from: "inputmode: 'decimal', autocomplete", to: "role: 'zahlenfeld', inputmode: 'decimal', autocomplete", steps: ['geöffnet'] },
+    contrast: { red: ['accessibility'], both: true, file: 'beans/decimal/bean.css', from: '.ad-decimal-unit { flex: none;', to: '.ad-decimal-unit { color: #999; flex: none;', steps: ['geöffnet'] },
+    exception: { red: ['accessibility'], exceptions: [{ rule: 'button-name', selector: '.round', bean: 'decimal', kind: 'falseAlarm', why: 'Gegenprobe' }], steps: ['geöffnet'] },
   },
 };

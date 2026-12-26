@@ -20,6 +20,8 @@
 
 **Nichts Eigenes zu sehen:** `invisible: '<Grund>'` in `test.mjs`, dann verlangt `--countercheck all` keine Gegenprobe zum Bild.
 
+**Bedienungshilfen:** Nach jedem Schritt sucht axe-core auf dem neuen Stand nach fehlenden Namen, falschen Rollen und zu schwachem Kontrast. Ein Fund kommt mit `bean`, `selector`, `step`, `kind` und Grund in `tests/accessibility.json` (Felder: Kopf von `tests/accessibility.mjs`), ein alter Fehler (`known`) dazu in die Stand-Datei. Ein Eintrag, der nicht mehr zutrifft, wird rot. Eine eigene Gegenprobe mit `red: ['accessibility']` ist möglich, aber nicht nötig; in allen anderen Gegenproben läuft axe-core nicht mit.
+
 ## Dauer
 
 Gemessen am 26.12.2026 auf 4 Kernen, ein Browser zugleich, drei Läufe hintereinander: beide Geräte, hell und dunkel, alt und neu.

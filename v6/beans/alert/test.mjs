@@ -41,5 +41,6 @@ export default {
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/alert/bean.js', from: 'const n = fitFileName && dialog', to: 'const n = !fitFileName && dialog', steps: ['Langer Dateiname'], view: 'iPad' },
     structure: { red: ['compare'], file: 'beans/alert/bean.js', from: "dialog.setAttribute('aria-describedby', 'msgText');", to: '', steps: ['Kurze Meldung'] },
     appearance: { red: ['picture'], file: 'beans/alert/bean.css', from: '.ad-alert .ad-alert-message { text-align: center;', to: '.ad-alert .ad-alert-message { color: #060; text-align: center;', steps: ['Kurze Meldung'] },
+    name: { red: ['accessibility'], both: true, file: 'beans/alert/bean.js', from: 'data-x aria-label="Schließen"', to: 'data-x', steps: ['Mit Schaltfläche'] },   // Schaltfläche ohne Namen
   },
 };

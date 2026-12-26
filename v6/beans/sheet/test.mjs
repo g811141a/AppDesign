@@ -17,5 +17,6 @@ export default {
     rule: { red: ['test'], both: true, file: 'beans/sheet/bean.js', from: "aria-label=\"${check ? 'Abbrechen' : 'Schließen'}\"", to: "aria-label=\"${check ? 'Schließen' : 'Abbrechen'}\"", steps: ['Fenster offen'] },
     structure: { red: ['compare'], file: 'beans/sheet/bean.js', from: "if (s) { s.id ||= d.id + 'Zusatz'; d.setAttribute('aria-describedby', s.id); } else d.removeAttribute('aria-describedby');", to: "d.setAttribute('aria-describedby', 'x');", steps: ['Fenster offen'] },
     appearance: { red: ['picture'], file: 'beans/sheet/bean.css', from: 'dialog::backdrop { background: rgba(0,0,0,.35); }', to: 'dialog::backdrop { background: rgba(0,0,0,.35); } .dlg-head h3 { color: #060; }', steps: ['Fenster offen'] },
+    contrast: { red: ['accessibility'], both: true, file: 'beans/sheet/bean.css', from: 'dialog::backdrop { background: rgba(0,0,0,.35); }', to: 'dialog::backdrop { background: rgba(0,0,0,.35); } .dlg-head h3 { color: #aaa; }', steps: ['Fenster offen'], theme: 'light' },   // im Fenster misst axe-core nicht, die eigene Rechnung schon
   },
 };
