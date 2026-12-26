@@ -468,7 +468,7 @@
   "as": "HIG – Sheets · HIG – Modality"
  },
  "4bbf7aebf5": {
-  "to": "v6/beans/sidebarlist/bean.json",
+  "to": "v6/base/sources.json",
   "as": "\"text\": \"Liste schmaler als bei Apple: dort gehen eingerückte Listen über die ganze Breite (Quelle noch offen)\""
  },
  "d3faca3580-2": {
@@ -730,5 +730,17 @@
  "7ff8d9b7e5": {
   "to": "v6/beans/quicklook/bean.json",
   "as": "Siehe 9; Regeln R-6.1 bis R-6.3."
+ },
+ "c9c0b90f57": {
+  "to": "v6/base/sources.json",
+  "as": "\"text\": \"Kachel dunkel heller als bei Apple, dazu eine feine helle Kante, und blauer Text heller als Apples Systemblau (Apple: #1c1c1e ohne Kante, #0a84ff)\""
+ },
+ "3fe136cdc0": {
+  "to": "v6/base/sources.json",
+  "as": "\"text\": \"Weiße Schrift auf Systemblau (--accent-fill): gewählte Zeile, ‚heute‘, Schrittnummern, Häkchen\""
+ },
+ "f5d78d9ad3": {
+  "to": "v6/base/sources.json",
+  "as": "\"text\": \"Orange --warn (z. B. ‚fehlt‘)\""
  }
 }

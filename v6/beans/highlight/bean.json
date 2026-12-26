@@ -36,8 +36,9 @@
     "Abschnittsnummern in Klammern (z. B. 15.12) meinen die Designrichtlinie allgemein."
   ],
   "sources": [
-    { "title": "Apple: isHighlighted", "url": "https://developer.apple.com/documentation/uikit/uicontrol/ishighlighted", "checked": "", "text": "Ein Bedienelement zeichnet sich hervorgehoben, solange der Finger es drückt; ohne Druck ist der Wert aus. Daher kommt der Name der Bean." },
-    { "title": "Apple: UIControl.State", "url": "https://developer.apple.com/documentation/uikit/uicontrol/state-swift.struct", "checked": "", "text": "‚Hervorgehoben‘ ist bei Apple einer der festen Zustände eines Bedienelements. Wir führen ihn ebenso als eigenen Zustand, den die Bean setzt und wieder wegnimmt." }
+    { "title": "Apple: isHighlighted", "url": "https://developer.apple.com/documentation/uikit/uicontrol/ishighlighted", "checked": "2026-12-26", "text": "Ein Bedienelement zeichnet sich hervorgehoben, solange der Finger es drückt; ohne Druck ist der Wert aus. Daher kommt der Name der Bean." },
+    { "title": "Apple: UIControl.State", "url": "https://developer.apple.com/documentation/uikit/uicontrol/state-swift.struct", "checked": "2026-12-26", "text": "‚Hervorgehoben‘ ist bei Apple einer der festen Zustände eines Bedienelements. Wir führen ihn ebenso als eigenen Zustand, den die Bean setzt und wieder wegnimmt." },
+    { "title": "Apple Developer Forums – Schaltfläche beim Berühren", "url": "https://developer.apple.com/forums/thread/694625", "checked": "2026-10-31", "text": "iOS dimmt eine Schaltfläche, solange der Finger darauf liegt, und das ist von Haus aus eingeschaltet. Eine zweitrangige Quelle; sie war ein Ausgangspunkt für unsere Rückmeldung beim Berühren (R-3.6)." }
   ],
   "deviations": []
 }

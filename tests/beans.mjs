@@ -1,8 +1,10 @@
-// AppDesign · Prüfung der Steckbriefe v6/beans/<id>/bean.json und ihrer Werkzeuge (Umsetzungsplan Schritt 1.2, APD-149/B-1 bis APD-149/B-12)
-// Jeder Steckbrief passt zu Format und Code; ein eingebauter Fehler in einer Kopie auf Zeit wird rot. Dazu brief.mjs und die Verteilung auf die Steckbriefe.
+// AppDesign · Prüfung der Steckbriefe v6/beans/<id>/bean.json und ihrer Werkzeuge (Umsetzungsplan Schritt 1.2, APD-149/B-1 bis APD-149/B-16)
+// Jeder Steckbrief passt zu Format und Code; ein eingebauter Fehler in einer Kopie auf Zeit wird rot. Dazu brief.mjs, die Verteilung auf die Steckbriefe und die Quellen der Grundlage (v6/base/sources.json):
+// Jede Quelle und jede Abweichung der Bestandsliste steht an genau einem Ort.
 // Aufruf: node tests/beans.mjs (braucht kein Playwright). Gegenproben, müssen rot werden:
 //   --gegenprobe scope    das Werkzeug vergleicht scope nicht · --gegenprobe needs   es vergleicht die Bezüge nicht · --gegenprobe cycle   es meldet keinen neuen Ring
 //   --gegenprobe default  es vergleicht die Vorgaben nicht · --gegenprobe base   es meldet keinen neuen Bezug der Grundlage · --gegenprobe stale   es erkennt eine veraltete Liste der Bezüge nicht
+//   --gegenprobe sources  es prüft das Format der Grundlage nicht · --gegenprobe place   es meldet nicht, was nirgends steht · --gegenprobe double   es meldet keinen zweiten Ort · --gegenprobe owner   es meldet keinen falschen Ort
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -19,6 +21,10 @@ const WEAKER = {
   cycle: ['if (!old.has(e)) errors.push(', 'if (false) errors.push('],
   default: ["else if (!('default' in s) || !same(s.default, v)) E(", 'else if (false) E('],
   base: ['if (!was.has(u)) errors.push(', 'if (false) errors.push('],
+  sources: ['errors.push(...f.errors); missing.push(...f.missing); return base;', 'return base;'],
+  place: ['if (!found.length) errors.push(', 'if (false) errors.push('],
+  double: ['if (found.length > 1) errors.push(', 'if (false) errors.push('],
+  owner: ['if (found.length === 1 && found[0] !== owner) errors.push(', 'if (false) errors.push('],
   stale: ['if (project.stale) errors.push(', 'if (false) errors.push('],
 };
 let code = read(`${root}werkzeug/beans.mjs`);
@@ -33,9 +39,10 @@ const now = run(root); check(now.code === 0, `APD-149/B-1 die Steckbriefe passen
 let n = 0;
 function spoiled(change) {
   const base = join(dir, `copy-${++n}`); mkdirSync(join(base, 'arbeit/umbau'), { recursive: true }); cpSync(`${root}v6`, join(base, 'v6'), { recursive: true });
-  for (const f of ['dependencies.json', 'known-cycles.json']) cpSync(`${root}arbeit/umbau/${f}`, join(base, 'arbeit/umbau', f));
+  mkdirSync(join(base, 'werkzeug')); cpSync(`${root}werkzeug/apps.json`, join(base, 'werkzeug/apps.json'));
+  for (const f of ['dependencies.json', 'known-cycles.json', 'distribution.json', 'eingefroren.json']) cpSync(`${root}arbeit/umbau/${f}`, join(base, 'arbeit/umbau', f));
   const edit = (f, fn) => { const t = read(join(base, f)), u = fn(t); if (t === u) throw new Error(`Die Prüfung ändert ${f} nicht`); writeFileSync(join(base, f), u); }, data = (f, fn) => edit(f, t => { const o = JSON.parse(t); fn(o); return JSON.stringify(o); });
-  change({ base, edit, brief: (id, fn) => data(`v6/beans/${id}/bean.json`, fn), uses: fn => data('arbeit/umbau/dependencies.json', fn), known: fn => data('arbeit/umbau/known-cycles.json', fn) });
+  change({ base, edit, brief: (id, fn) => data(`v6/beans/${id}/bean.json`, fn), sources: fn => data('v6/base/sources.json', fn), uses: fn => data('arbeit/umbau/dependencies.json', fn), known: fn => data('arbeit/umbau/known-cycles.json', fn) });
   return run(base);
 }
 const red = (id, what, change, message) => { const r = spoiled(change); check(r.code === 1 && message.test(r.text), `APD-149/${id} ${what} wird nicht gemeldet (Rückgabewert ${r.code}): ${r.text.slice(0, 200)}`); };
@@ -66,6 +73,24 @@ red('B-9', 'ein erfundenes Ereignis', ({ brief }) => brief('decimal', b => { b.e
 red('B-9', 'eine fehlende Eigenschaft zum Lesen', ({ brief }) => brief('decimal', b => { b.readOnly = {}; }), /Eigenschaft zum Lesen ‚element‘ steht im Code/);
 red('B-10', 'eine veraltete Liste der Bezüge', ({ edit }) => edit('v6/beans/decimal/bean.js', t => t.replace('const decimalInputs', 'const decimalFields')), /Liste der Abhängigkeiten passt nicht mehr zum Code/);
 
+// B-13 bis B-16: die Quellen und Abweichungen der Grundlage, und jede Quelle und Abweichung der Bestandsliste an genau einem Ort
+const COLOR = 'https://developer.apple.com/design/human-interface-guidelines/color', at0 = (d, url) => d.sources.findIndex(s => s.url === url);
+red('B-13', 'eine fehlende Datei der Grundlage', ({ base }) => rmSync(join(base, 'v6/base/sources.json')), /base: sources\.json fehlt/);
+red('B-13', 'ein unbekanntes Feld der Grundlage', ({ sources }) => sources(d => { d.rules = []; }), /base: Feld ‚rules‘ gibt es in sources\.json nicht/);
+red('B-13', 'eine Quelle der Grundlage ohne Titel', ({ sources }) => sources(d => { d.sources[0].title = ''; }), /base: Quelle ‚.*‘: gebraucht werden title, url, checked und text/);
+red('B-13', 'eine doppelte Adresse in der Grundlage', ({ sources }) => sources(d => { d.sources.push({ ...d.sources[0] }); }), /base: Quelle ‚.*‘ steht doppelt/);
+red('B-13', 'ein künftiges Datum der Grundlage', ({ sources }) => sources(d => { d.sources[0].checked = '2999-01-01'; }), /base: Quelle ‚.*‘: checked ‚2999-01-01‘ ist kein vergangener Tag/);
+red('B-13', 'eine unbekannte App', ({ sources }) => sources(d => { d.sources[at0(d, COLOR)].app = 'kochbuch'; }), /base: Quelle ‚HIG – Color‘: die App ‚kochbuch‘ gibt es nicht/);
+red('B-13', 'eine Quelle der App bei einer Bean', ({ brief }) => brief('backup', b => { b.sources[0].app = 'reiselogbuch'; }), /backup: Quelle ‚.*‘: gebraucht werden title/);
+red('B-13', 'eine Quelle, bei der die App nicht mehr genannt ist', ({ sources }) => sources(d => { delete d.sources.find(s => s.app).app; }), /gehört zur App ‚reiselogbuch‘, der Eintrag nennt sie nicht/);
+{ const r = spoiled(({ sources }) => sources(d => { const s = d.sources[at0(d, COLOR)]; s.checked = ''; s.text = ''; d.deviations[0].why = ''; })), count = t => +(/(\d+) Angaben fehlen noch/.exec(t)?.[1] ?? NaN); check(r.code === 0 && count(r.text) === count(now.text) + 3, `APD-149/B-13 leere Felder der Grundlage zählen nicht als ‚fehlt noch‘: ${r.text.slice(0, 200)}`); }
+red('B-14', 'eine Quelle, die nirgends steht (Grundlage)', ({ sources }) => sources(d => { d.sources.splice(at0(d, COLOR), 1); }), /Quelle ‚HIG – Color‘ .* steht nirgends, vorgesehen ist ‚base‘/);
+red('B-14', 'eine Quelle, die nirgends steht (Bean)', ({ brief }) => brief('expansiontooltip', b => { b.sources = []; }), /Quelle .*allowsexpansiontooltips.* steht nirgends, vorgesehen ist ‚expansiontooltip‘/);
+red('B-14', 'eine Abweichung, die nirgends steht', ({ sources }) => sources(d => { d.deviations.pop(); }), /Abweichung ‚.*‘ steht nirgends, vorgesehen ist ‚base‘/);
+red('B-15', 'eine Quelle an zwei Orten', ({ sources, brief }) => { let s; sources(d => { s = { ...d.sources[at0(d, COLOR)] }; d.sources[0].text += ' Ende.'; }); brief('decimal', b => { b.sources.push({ ...s, url: `${s.url}/` }); }); }, /Quelle .* steht an zwei Orten: base, decimal/);
+red('B-15', 'eine Abweichung an zwei Orten', ({ sources, brief }) => { let v; sources(d => { v = { ...d.deviations[0] }; d.sources[0].text += ' Ende.'; }); brief('decimal', b => { b.deviations = [...b.deviations ?? [], v]; }); }, /Abweichung ‚.*‘ steht an zwei Orten: base, decimal/);
+red('B-16', 'eine Quelle am falschen Ort', ({ sources, brief }) => { let s; sources(d => { [s] = d.sources.splice(at0(d, COLOR), 1); }); brief('decimal', b => { b.sources.push(s); }); }, /Quelle .* steht bei ‚decimal‘, der Hauptort ist ‚base‘/);
+
 // B-11 brief.mjs läuft für jede Bean und nennt, was dazugehört
 if (!broken) {
   const { collect, print } = await import('../werkzeug/brief.mjs');
@@ -78,4 +103,4 @@ if (!broken) {
 }
 
 if (errors.length) { console.error(errors.map(e => `✗ beans: ${e}`).join('\n')); process.exit(1); }
-console.log(`✓ beans: ${readdirSync(`${root}v6/beans`).length} Steckbriefe passen zum Code, Abweichungen werden gemeldet, brief.mjs und Verteilung sind vollständig (APD-149/B-1 bis B-12)`);
+console.log(`✓ beans: ${readdirSync(`${root}v6/beans`).length} Steckbriefe passen zum Code, Abweichungen werden gemeldet, jede Quelle und Abweichung hat genau einen Ort, brief.mjs und Verteilung sind vollständig (APD-149/B-1 bis B-16)`);

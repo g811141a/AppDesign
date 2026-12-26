@@ -28,7 +28,8 @@
     "Ein gekürzter Titel zeigt beim langen Drücken nicht die Großanzeige, sondern eine Sprechblase (Bean expansiontooltip, R-2.5)."
   ],
   "sources": [
-    { "title": "UILargeContentViewerInteraction", "url": "https://developer.apple.com/documentation/uikit/uilargecontentviewerinteraction", "checked": "2026-12-22", "text": "Vorbild für Schaltflächen, die mit der Textgröße nicht mitwachsen können: Langes Drücken zeigt sie groß. Daher kommen Name und Verhalten der Bean." }
+    { "title": "UILargeContentViewerInteraction", "url": "https://developer.apple.com/documentation/uikit/uilargecontentviewerinteraction", "checked": "2026-12-22", "text": "Vorbild für Schaltflächen, die mit der Textgröße nicht mitwachsen können: Langes Drücken zeigt sie groß. Daher kommen Name und Verhalten der Bean." },
+    { "title": "WWDC19 – Large Content Viewer", "url": "https://developer.apple.com/videos/play/wwdc2019/261", "checked": "2026-10-31", "text": "Bei den Textgrößen für Bedienungshilfen zeigt langes Drücken auf eine Leisten-Schaltfläche ihr Icon und ihren Namen groß. Das ist unser Vorbild für die Großanzeige (R-2.6)." }
   ],
   "deviations": []
 }

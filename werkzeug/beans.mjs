@@ -1,6 +1,8 @@
 // AppDesign · werkzeug/beans.mjs – die Steckbriefe v6/beans/<id>/bean.json (Zentralkern-Architektur 7.3, Umsetzungsplan Schritt 1.2, APD-149): Format, Vergleich mit dem Code, Abhängigkeiten und Ringe
+// Dazu v6/base/sources.json, die Quellen und Abweichungen ohne eigene Bean (13.4): dasselbe Format, bei Vorbildern einer App zusätzlich "app" mit ihrem Namen aus werkzeug/apps.json.
+// Jede Quelle aus arbeit/umbau/eingefroren.json und jede Abweichung aus arbeit/umbau/distribution.json steht an genau einem Ort, dem Hauptort (owner) der Verteilung.
 //   node werkzeug/beans.mjs            Übersicht: was jede Bean braucht, wer sie benutzt, Ringe mit ihrem Weg, was noch fehlt
-//   node werkzeug/beans.mjs --check    Rückgabewert 1 bei falschem Format, Abweichung vom Code, neuem Ring oder neuem Bezug der Grundlage nach oben
+//   node werkzeug/beans.mjs --check    Rückgabewert 1 bei falschem Format, Abweichung vom Code, neuem Ring, neuem Bezug der Grundlage nach oben oder einer Quelle ohne oder mit zwei Orten
 //   node werkzeug/beans.mjs --known    schreibt arbeit/umbau/known-cycles.json neu, nur wenn die Liste dabei kürzer wird
 //   --root <Ordner>                    anderer Hauptordner (Prüfung tests/beans.mjs)
 // Bezüge zwischen den Beans liefert arbeit/umbau/dependencies.mjs. Die bekannten Ringe stehen gezählt in arbeit/umbau/known-cycles.json und dürfen nur weniger werden (Schritt 2.2).
@@ -128,6 +130,23 @@ export function readProject(root) {
 }
 
 // ---------- Prüfen: { errors, missing } ----------
+// Quellen und Abweichungen, gleich im Steckbrief und in der Grundlage; apps = Namen der Apps, nur in der Grundlage darf eine Quelle zu einer App gehören
+const address = url => String(url).replace(/\/$/, '');
+function checkEntries(b, today, E, M, apps = null) {
+  const urls = new Set();
+  for (const s of b.sources ?? []) {
+    const n = `Quelle ‚${s?.title ?? s?.url ?? '?'}‘`;
+    if (typeOf(s) !== 'object' || Object.keys(s).some(k => !['title', 'url', 'checked', 'text', ...(apps ? ['app'] : [])].includes(k)) || !s.title?.trim() || !/^https:\/\/\S+$/.test(s.url ?? '')) { E(`${n}: gebraucht werden title, url, checked und text`); continue; }
+    if (urls.has(address(s.url))) E(`${n} steht doppelt`); urls.add(address(s.url));
+    if ('app' in s && !apps.includes(s.app)) E(`${n}: die App ‚${s.app}‘ gibt es nicht`);
+    if (!s.checked) M(`${n}: Datum der letzten Prüfung`); else if (!DAY.test(s.checked) || s.checked > today) E(`${n}: checked ‚${s.checked}‘ ist kein vergangener Tag JJJJ-MM-TT`);
+    if (!s.text?.trim()) M(`${n}: eigene Zusammenfassung`); else if (s.text.trim().split(/\s+/).length < 4) E(`${n}: die Zusammenfassung ist zu kurz`);
+  }
+  for (const d of b.deviations ?? []) {
+    if (typeOf(d) !== 'object' || Object.keys(d).some(k => !['text', 'why', 'decided'].includes(k)) || !d.text?.trim()) { E('Abweichung: gebraucht werden text, why und decided'); continue; }
+    const n = `Abweichung ‚${d.text.slice(0, 40)}‘`; if (!d.why?.trim()) M(`${n}: Grund`); if (!d.decided) M(`${n}: Datum`); else if (!DAY.test(d.decided) || d.decided > today) E(`${n}: decided ‚${d.decided}‘ ist kein vergangener Tag JJJJ-MM-TT`);
+  }
+}
 export function checkFormat(id, b, today = new Date().toISOString().slice(0, 10)) {
   const errors = [], missing = [], E = t => errors.push(`${id}: ${t}`), M = t => missing.push(`${id}: ${t}`);
   for (const k of Object.keys(REQUIRED)) if (!(k in b)) E(`Feld ‚${k}‘ fehlt`);
@@ -158,18 +177,7 @@ export function checkFormat(id, b, today = new Date().toISOString().slice(0, 10)
   }
   if (!b.rules.length) M('Regeln');
   if (!(b.notes ?? []).every(n => typeof n === 'string' && n.trim())) E('notes enthält etwas anderes als Text');
-  const urls = new Set();
-  for (const s of b.sources ?? []) {
-    const n = `Quelle ‚${s?.title ?? s?.url ?? '?'}‘`;
-    if (typeOf(s) !== 'object' || Object.keys(s).some(k => !['title', 'url', 'checked', 'text'].includes(k)) || !s.title?.trim() || !/^https:\/\/\S+$/.test(s.url ?? '')) { E(`${n}: gebraucht werden title, url, checked und text`); continue; }
-    if (urls.has(s.url)) E(`${n} steht doppelt`); urls.add(s.url);
-    if (!s.checked) M(`${n}: Datum der letzten Prüfung`); else if (!DAY.test(s.checked) || s.checked > today) E(`${n}: checked ‚${s.checked}‘ ist kein vergangener Tag JJJJ-MM-TT`);
-    if (!s.text?.trim()) M(`${n}: eigene Zusammenfassung`); else if (s.text.trim().split(/\s+/).length < 4) E(`${n}: die Zusammenfassung ist zu kurz`);
-  }
-  for (const d of b.deviations ?? []) {
-    if (typeOf(d) !== 'object' || Object.keys(d).some(k => !['text', 'why', 'decided'].includes(k)) || !d.text?.trim()) { E('Abweichung: gebraucht werden text, why und decided'); continue; }
-    const n = `Abweichung ‚${d.text.slice(0, 40)}‘`; if (!d.why?.trim()) M(`${n}: Grund`); if (!d.decided) M(`${n}: Datum`); else if (!DAY.test(d.decided) || d.decided > today) E(`${n}: decided ‚${d.decided}‘ ist kein vergangener Tag JJJJ-MM-TT`);
-  }
+  checkEntries(b, today, E, M);
   return { errors, missing };
 }
 // Kennt der Code einen Wert: als Text 'bar' oder als Schlüssel bar: einer Tabelle
@@ -210,21 +218,54 @@ export function checkCycles(graph, base, known) {
   if (known.count !== known.edges.length || known.baseCount !== known.base.length) errors.push('known-cycles.json: die Anzahl passt nicht zur Liste');
   return errors;
 }
+// Die Grundlage: v6/base/sources.json mit sources und deviations
+const jsonOf = (root, f) => { try { return JSON.parse(read(`${root}/${f}`)); } catch { return null; } };
+export function checkBase(b, apps, today = new Date().toISOString().slice(0, 10)) {
+  const errors = [], missing = [], E = t => errors.push(`base: ${t}`), M = t => missing.push(`base: ${t}`), own = ['sources', 'deviations'];
+  if (typeOf(b) !== 'object') { E('sources.json fehlt oder ist kein gültiges JSON'); return { errors, missing }; }
+  for (const k of Object.keys(b)) if (!own.includes(k)) E(`Feld ‚${k}‘ gibt es in sources.json nicht`);
+  for (const k of own) if (typeOf(b[k]) !== 'list') E(`Feld ‚${k}‘ fehlt oder hat die falsche Art`);
+  if (own.every(k => typeOf(b[k]) === 'list')) checkEntries(b, today, E, M, apps);
+  return { errors, missing };
+}
+// Jede Quelle und jede Abweichung der Bestandsliste an genau einem Ort: places = { base, <bean>: … }, frozen = eingefroren.json, plan = distribution.json
+export function checkPlaces(places, frozen, plan) {
+  if (!frozen?.quellen || !plan?.sources || !plan?.deviations) return ['arbeit/umbau/eingefroren.json oder distribution.json fehlt oder ist unlesbar – ohne sie ist nicht zu prüfen, ob jede Quelle ihren Ort hat'];
+  const errors = [], key = t => (String(t).match(/[\p{L}\p{N}]+/gu) ?? []).join(' '), where = (field, of) => { const at = new Map(); for (const [p, b] of Object.entries(places)) for (const x of typeOf(b?.[field]) === 'list' ? b[field] : []) if (x) { const k = of(x); at.set(k, [...new Set([...(at.get(k) ?? []), p])]); } return at; };
+  const sources = where('sources', s => address(s.url)), deviations = where('deviations', d => key(d.text)), wanted = new Map(), short = t => t.length > 60 ? `${t.slice(0, 60)} …` : t;
+  for (const [u, q] of Object.entries(frozen.quellen)) wanted.set(`s ${address(u)}`, [`Quelle ‚${q.titel || u}‘ (${u})`, plan.sources[u]?.owner ?? '?']);
+  for (const d of Object.values(plan.deviations)) wanted.set(`d ${key(d.text)}`, [`Abweichung ‚${short(d.text)}‘`, d.owner]);
+  // auch was neu dazukam, steht nur an einem Ort
+  for (const u of sources.keys()) if (!wanted.has(`s ${u}`)) wanted.set(`s ${u}`, [`Quelle ${u}`, null]); for (const d of deviations.keys()) if (!wanted.has(`d ${d}`)) wanted.set(`d ${d}`, [`Abweichung ‚${short(d)}‘`, null]);
+  for (const [k, [name, owner]] of wanted) {
+    const found = (k[0] === 's' ? sources : deviations).get(k.slice(2)) ?? [];
+    if (!found.length) errors.push(`${name} steht nirgends, vorgesehen ist ‚${owner}‘`);
+    if (found.length > 1) errors.push(`${name} steht an zwei Orten: ${found.join(', ')}`);
+    if (owner === null) continue;
+    if (found.length === 1 && found[0] !== owner) errors.push(`${name} steht bei ‚${found[0]}‘, der Hauptort ist ‚${owner}‘`);
+  }
+  const app = new Map((places.base?.sources ?? []).map?.(s => [address(s?.url), s?.app]) ?? []);
+  for (const [u, e] of Object.entries(plan.sources)) if (e.app && app.has(address(u)) && app.get(address(u)) !== e.app) errors.push(`Quelle ‚${e.title || u}‘ gehört zur App ‚${e.app}‘, der Eintrag nennt sie nicht`);
+  return errors;
+}
 export const upward = base => Object.entries(base).flatMap(([f, u]) => Object.entries(u).flatMap(([t, names]) => names.map(n => `${f} → ${t}: ${n}`))).sort();
 export function checkAll(root) {
   const project = readProject(root), { beans, errors } = readBeans(root), missing = []; errors.push(...project.errors);
   if (project.stale) errors.push('Die Liste der Abhängigkeiten passt nicht mehr zum Code in v6/ – node arbeit/umbau/dependencies.mjs --module <Ordner>');
   for (const [id, b] of Object.entries(beans)) { const f = checkFormat(id, b); errors.push(...f.errors); missing.push(...f.missing); if (f.errors.some(e => /fehlt$|falsche Art$/.test(e))) continue; const c = checkCode(id, b, project); errors.push(...c.errors); missing.push(...c.missing); }
+  // Quellen und Abweichungen der Grundlage, dann: jede genau einmal
+  const readBase = () => { const base = jsonOf(root, 'v6/base/sources.json'), f = checkBase(base, (jsonOf(root, 'werkzeug/apps.json') ?? []).map(a => a.name)); errors.push(...f.errors); missing.push(...f.missing); return base; };
+  const base = readBase(); errors.push(...checkPlaces({ base, ...beans }, jsonOf(root, 'arbeit/umbau/eingefroren.json'), jsonOf(root, 'arbeit/umbau/distribution.json')));
   // Verweise auf Regeln: Der Wortlaut steht dort, oder die Bean nennt die Nummer schon
   for (const [id, b] of Object.entries(beans)) for (const r of typeOf(b.rules) === 'list' ? b.rules : []) if (r?.see && r.see !== 'base' && !beans[r.see]?.rules?.some(x => x === r.id || x?.id === r.id && x.text)) errors.push(`${id}: Regel ${r.id} verweist auf ‚${r.see}‘, dort steht sie nicht`);
   const graph = graphOf(beans, project.uses), known = `${root}/arbeit/umbau/known-cycles.json`;
   errors.push(...checkCycles(graph, project.base, existsSync(known) ? JSON.parse(read(known)) : { edges: [], count: 0, base: [], baseCount: 0 }));
-  return { project, beans, graph, errors, missing };
+  return { project, beans, base, graph, errors, missing };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const argv = process.argv.slice(2), at = argv.indexOf('--root'), root = resolve(at >= 0 ? argv[at + 1] : fileURLToPath(new URL('../', import.meta.url)));
-  const { beans, graph, project, errors, missing } = checkAll(root), { rings, edges } = cycles(graph);
+  const { beans, base, graph, project, errors, missing } = checkAll(root), { rings, edges } = cycles(graph);
   if (argv.includes('--known')) {
     const f = `${root}/arbeit/umbau/known-cycles.json`, old = existsSync(f) ? JSON.parse(read(f)) : null, base = upward(project.base), more = old ? [...edges.filter(e => !old.edges.includes(e)), ...base.filter(e => !old.base.includes(e))] : [];
     if (more.length) { console.error(`✗ Steckbriefe: die Liste darf nicht wachsen, neu wären ${more.join(' · ')}`); process.exit(1); }
@@ -235,8 +276,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     for (const [id, b] of Object.entries(beans)) console.log(`${id} (${b.scope || 'scope fehlt'}): braucht ${b.requires.join(', ') || '–'}${b.optional.length ? ` · mitbenutzt ${b.optional.join(', ')}` : ''}${b.ports.length ? ` · Anschlüsse ${b.ports.join(', ')}` : ''} · benutzt von ${usedBy(id).join(', ') || '–'}`);
     for (const r of rings) console.log(`\nRing mit ${r.length}: ${r.join(', ')}\n  kürzester Weg: ${r.map(n => path(graph, n, n)).sort((a, b) => a.length - b.length)[0].join(' → ')}`);
     console.log(`\nDie Grundlage benutzt Beans an ${upward(project.base).length} Stellen (erlaubt bis Schritt 2.2)`);
-    if (missing.length) console.log(`\nFehlt noch (${missing.length}):\n${Object.keys(beans).map(id => [id, missing.filter(m => m.startsWith(`${id}: `)).map(m => m.slice(id.length + 2))]).filter(x => x[1].length).map(([id, m]) => `  ${id}: ${m.join(' · ').replace(/ · Wortlaut der Regel /g, ', ')}`).join('\n')}`);
+    if (missing.length) console.log(`\nFehlt noch (${missing.length}):\n${['base', ...Object.keys(beans)].map(id => [id, missing.filter(m => m.startsWith(`${id}: `)).map(m => m.slice(id.length + 2))]).filter(x => x[1].length).map(([id, m]) => `  ${id}: ${m.join(' · ').replace(/ · Wortlaut der Regel /g, ', ')}`).join('\n')}`);
   }
   if (errors.length) { console.error(errors.map(e => `✗ Steckbriefe: ${e}`).join('\n')); process.exit(1); }
-  console.log(`✓ Steckbriefe: ${Object.keys(beans).length} Beans passen zum Code, ${missing.length} Angaben fehlen noch, ${rings.length} bekannte Ringe mit ${edges.length} Bezügen, ${upward(project.base).length} Bezüge der Grundlage nach oben`);
+  console.log(`✓ Steckbriefe: ${Object.keys(beans).length} Beans passen zum Code, ${Object.values({ base, ...beans }).reduce((n, b) => n + (b.sources?.length ?? 0), 0)} Quellen und ${Object.values({ base, ...beans }).reduce((n, b) => n + (b.deviations?.length ?? 0), 0)} Abweichungen haben je einen Ort, ${missing.length} Angaben fehlen noch, ${rings.length} bekannte Ringe mit ${edges.length} Bezügen, ${upward(project.base).length} Bezüge der Grundlage nach oben`);
 }

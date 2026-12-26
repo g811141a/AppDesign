@@ -63,8 +63,5 @@
   ],
   "sources": [
     { "title": "HIG – Sidebars", "url": "https://developer.apple.com/design/human-interface-guidelines/sidebars", "checked": "2026-11-19", "text": "Gruppen bekommen kurze, sprechende Überschriften, es gibt höchstens zwei Ebenen, und die Seitenleiste ist nicht von vornherein ausgeblendet. Alles drei übernehmen wir. Symbole vor den Zeilen haben wir nicht." }
-  ],
-  "deviations": [
-    { "text": "Liste schmaler als bei Apple: dort gehen eingerückte Listen über die ganze Breite (Quelle noch offen)", "why": "Wunsch des Nutzers (RLB-134, 15.17)", "decided": "2026-12-23" }
   ]
 }

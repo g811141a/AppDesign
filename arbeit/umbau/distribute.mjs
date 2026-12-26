@@ -25,16 +25,19 @@ const WORDS = {
   segmentedcontrol: /Auswahl-Kapsel|Wischzeile|Verlauf und (?:kleine[mr]? )?Pfeil/, serviceworker: /Service Worker|sw\.js/, sheet: /\bFenster\b|Fenster-Kopfzeile|\bBlatt/, sidebarlist: /Kachel|Seitenleiste|Anzahl/, sourcehighlight: /[Qq]uelle.*(?:getönt|hervorgehoben)|getönt/,
   splitview: /Spalte|Wischen vom Rand|Zurück-Wischen|Seitenleiste (?:ein|aus)/, storage: /localStorage|gespeicherte Daten/, swipeactions: /Wischaktion/, textview: /mehrzeilig|Notizfeld/, validation: /Pflichtfeld|Pflichtangabe/,
 };
-// Quellen in der Reihenfolge von eingefroren.json (steht fest): Nummern → Bean mit dem Hauptort, dann Verweise. Von Hand zugeordnet nach Titel und Fundstelle
+// Quellen in der Reihenfolge von eingefroren.json (steht fest): Nummern → Bean mit dem Hauptort, dann Verweise. Von Hand zugeordnet nach Titel und Fundstelle.
+// ‚@reiselogbuch‘ = Vorbild einer App, kein Teil von AppDesign: Bis die App ihren eigenen Ort hat, steht es in v6/base/sources.json mit "app"
 const SOURCES = `0-9 base|7 base sidebarlist highlight|6 base commands|10 sheet|11 presentation sheet|12 field|13 datepicker|14 splitview|15 searchfield|16 navigationbar commands|17 sidebarlist splitview|18 menu longpress sidebarlist|19 menu|20-21 presentation|22 alert presentation
-23 guidedform|24 emojibar segmentedcontrol|25-26 base|27 quicklook backup|28 backup|29 scrollview|30 base liveregion|31 base|32 menu commands|33 menu|34 menu datepicker|35 application|36 notice alert|37-39 application|40 appearance|41 quicklook
-42-44 application|45-46 base keyboardlayoutguide|47-50 swipeactions|51-54 base|55 splitview|56 presentation sheet|57 presentation|58 commands menu|59 menu commands|60 sheet presentation|61 splitview|62 presentation sourcehighlight|63-67 base|68-72 recentlydeleted
-73 quicklook|74 longpress menu|75 base keyboardlayoutguide|76-77 field keyboardlayoutguide|78-79 liveregion|80-81 highlight|82 longpress|83-88 appearance|89-90 segmentedcontrol|91-92 scrollview|93-94 field|95 largecontentviewer|96 pathmonitor|97 expansiontooltip|98 keyboardlayoutguide|99 field textview
+23 guidedform|24 emojibar segmentedcontrol|25-26 base|27 quicklook backup|28 backup|29 scrollview|30 base liveregion|31 base|32 menu commands|33 menu|34 menu datepicker|35 application|36 notice alert|37-38 application|39 storage application|40 appearance|41 quicklook
+42-44 base @reiselogbuch|45-46 base keyboardlayoutguide|47-50 swipeactions|51-54 base|55 splitview|56 presentation sheet|57 presentation|58 commands menu|59 menu commands|60 sheet presentation|61 splitview|62 presentation sourcehighlight|63-67 base|68-72 recentlydeleted
+73 largecontentviewer|74 highlight longpress|75 base keyboardlayoutguide|76-77 field keyboardlayoutguide|78-79 liveregion|80-81 highlight|82 longpress|83-88 appearance|89-90 segmentedcontrol|91-92 scrollview|93-94 field|95 largecontentviewer|96 pathmonitor|97 expansiontooltip|98 keyboardlayoutguide|99 field textview
 100 validation field|101 field|102-103 application|104-107 serviceworker application|108-110 searchfield|111 navigationbar|112-114 splitview|115 decimal|116 field textview|117 dateformatter|118-119 notice|120-122 presentation menu|123 menu commands|124 sheet|125 menu commands|126 commands navigationbar
 127-129 presentation sheet|130 presentation|131 sheet|132-133 presentation|134-135 commands|136-138 menu commands|139 commands menu|140 commands|141 navigationbar commands|142 commands menu|143 quicklook|144-146 quicklook|147-149 decimal|150-151 datepicker|152 dateformatter|153 textview|154 sheet|155 base appearance|156-157 splitview
-158-159 keyboardlayoutguide|160 datepicker|161-162 swipeactions|163-164 presentation|165-169 base|170 base splitview|171 splitview|172 base|173-174 base|175 notice|176 base|177-179 splitview|180 menu|181-183 base`;
+158-159 keyboardlayoutguide|160 datepicker|161-162 swipeactions|163-164 presentation|165-169 base|170 base splitview|171 sheet appearance|172 base|173-174 base|175 notice|176 base|177-179 splitview|180 menu|181-183 base @reiselogbuch`;
 // Abweichungen von Apple in der Reihenfolge der Tabelle in Abschnitt 16
-const DEVIATIONS = ['base appearance sidebarlist', 'base', 'base', 'expansiontooltip largecontentviewer', 'scrollview navigationbar', 'field base', 'textview field', 'field', 'field', 'scrollview', 'searchfield sidebarlist', 'searchfield keyboardlayoutguide', 'swipeactions', 'swipeactions liveregion', 'presentation', 'sidebarlist splitview', 'navigationbar base appearance'];
+const DEVIATIONS = ['base appearance sidebarlist', 'base', 'base', 'expansiontooltip largecontentviewer', 'scrollview navigationbar', 'field base', 'textview field', 'field', 'field', 'scrollview', 'searchfield sidebarlist', 'searchfield keyboardlayoutguide', 'swipeactions', 'swipeactions liveregion', 'presentation', 'base sidebarlist splitview', 'navigationbar base appearance'];
+// Regeln, deren Hauptort nicht dort liegt, wo die meisten ihrer Sätze sind: R-3.2 gilt für alles, was schwebt, nur Kapsel und Schnellroll-Griff gehören zu scrollview
+const RULES = { 'R-3.2': 'base' };
 // Vergleichsbilder: Dateiname ohne Nummer → Beans
 const IMAGES = { 'einstellungen-01-hoch': 'splitview sidebarlist', 'einstellungen-02-quer': 'splitview sidebarlist', 'notizen-01-hoch': 'splitview sidebarlist', 'notizen-02-quer': 'splitview navigationbar', 'notizen-01-notiz-bearbeiten': 'navigationbar field', 'notizen-02-ordner-kontextmenue': 'menu longpress',
   'notizen-03-neue-notiz': 'navigationbar', 'notizen-04-notiz-menue': 'menu', 'notizen-05-notiz-ansehen': 'navigationbar scrollview', 'notizen-06-notizliste': 'sidebarlist', 'notizen-07-ordner': 'sidebarlist navigationbar', 'notizen-08-suche-leer': 'searchfield keyboardlayoutguide', 'notizen-09-suche-treffer': 'searchfield' };
@@ -42,7 +45,7 @@ const IMAGES = { 'einstellungen-01-hoch': 'splitview sidebarlist', 'einstellunge
 // Spalte ‚Abschnitt‘ der Bean-Liste: 15.x → Beans, für die Verweise
 const sections = {}; for (const [, id, row] of read(root + DOC).split('**Liste der AD-Beans**')[1].split('### 15.1 ')[0].matchAll(/^\| `([a-z]+)` \|(.+)\|$/gm)) for (const n of row.split(' | ').pop().split(';')[0].match(/15\.\d+/g) ?? []) (sections[n] ??= []).push(id);
 const placeOf = part => { const k = /^(?:R-\d|G-\d)/.test(part) ? part : /^(15\.\d+) /.exec(part)?.[1] ?? (/^(\d+)\. /.test(part) ? `Abschnitt ${/^\d+/.exec(part)[0]}` : null); return k && places[k] ? { key: k, list: [places[k]].flat()[0].split(' · ') } : { key: null, list: [] }; };
-const split = (text, extra = {}) => { const [owner, ...refs] = text.split(' '); return { owner, refs, ...extra }; };
+const split = (text, extra = {}) => { const [owner, ...rest] = text.split(' '), app = rest.find(x => x.startsWith('@'))?.slice(1); return { owner, refs: rest.filter(x => !x.startsWith('@')), ...(app ? { app } : {}), ...extra }; };
 // Name einer Bean im Satz: nur wenn ‚AD-Bean‘ oder create… davor steht oder der Name eindeutig ist (field, menu, alert sind auch gewöhnliche Wörter)
 const PLAIN = new Set(['alert', 'field', 'menu', 'sheet', 'measure', 'highlight', 'storage', 'backup', 'notice', 'commands', 'application', 'presentation', 'decimal', 'validation', 'appearance']);
 export const named = t => beans.filter(b => new RegExp(PLAIN.has(b) ? `AD-Beans? (?:\\w+,? (?:und )?)*${b}\\b|\\bAD\\.${b}\\b|\\bcreate${b}\\b|\\.ad-${b}\\b|\\b${b} \\(Bean\\)` : `\\b${b}\\b`, 'i').test(t));
@@ -69,11 +72,11 @@ export function distribute() {
   // Regeln: Hauptort ist, wo die meisten ihrer Sätze liegen; bei Gleichstand der erste Platz der Bestandsliste
   for (const id of Object.keys(places).filter(k => /^(?:R-\d|G-\d)/.test(k))) {
     const mine = sentences.filter(s => s.part === id).map(s => out.sentences[s.id].owner), first = placeOf(id).list.map(p => p.startsWith('bean:') ? p.slice(5) : 'base'), count = b => mine.filter(x => x === b).length;
-    const all = [...new Set([...first, ...mine])].sort((a, b) => count(b) - count(a) || (first.indexOf(a) + 99) % 99 - (first.indexOf(b) + 99) % 99); out.rules[id] = { owner: all[0], refs: all.slice(1) };
+    const all = [...new Set([...first, ...mine])].sort((a, b) => (b === RULES[id]) - (a === RULES[id]) || count(b) - count(a) || (first.indexOf(a) + 99) % 99 - (first.indexOf(b) + 99) % 99); out.rules[id] = { owner: all[0], refs: all.slice(1) };
     if (!mine.length) errors.push(`Regel ${id}: kein Satz`);
   }
   const urls = Object.keys(frozen.quellen); for (const part of SOURCES.split(/[|\n]/)) { const [range, ...who] = part.split(' '), [a, b = a] = range.split('-').map(Number); for (let i = a; i <= b; i++) { if (out.sources[urls[i]] && b > a) errors.push(`Quelle ${i} doppelt`); out.sources[urls[i]] = split(who.join(' '), { title: frozen.quellen[urls[i]].titel, in: frozen.quellen[urls[i]].in }); } }
-  deviations.forEach((t, i) => { out.deviations[`Abweichung ${i + 1}`] = split(DEVIATIONS[i] ?? '?', { text: t.slice(0, 90) }); });
+  deviations.forEach((t, i) => { out.deviations[`Abweichung ${i + 1}`] = split(DEVIATIONS[i] ?? '?', { text: t.split(' | ')[0] }); });
   for (const f of Object.keys(frozen.bilder)) out.images[f] = split(IMAGES[f.split('/').pop().replace('.png', '')] ?? '?');
   if (deviations.length !== DEVIATIONS.length) errors.push(`${deviations.length} Abweichungen, zugeordnet ${DEVIATIONS.length}`);
   for (const [k, n] of [['sentences', sentences.length], ['sources', urls.length], ['deviations', deviations.length], ['images', Object.keys(frozen.bilder).length]]) if (Object.keys(out[k]).length !== n) errors.push(`${k}: ${Object.keys(out[k]).length} zugeordnet, ${n} gibt es`);
@@ -109,7 +112,7 @@ function update(file, change) {
 }
 // Titelzeilen ohne eigene Aussage: Nummer mit Titel, Prüfung und Abschnitt einer Regel, ‚Technisch AD-Bean …‘, Titel und Datum einer Abweichung. { as } steht so im Steckbrief, { error } nennt, was dort fehlt
 export function headProof(s, brief) {
-  const cells = s.text.split(' · ').map(c => c.trim()), rule = brief.rules.find(r => r?.id === s.part && r.text), number = c => /^(?:–|[\d., ]+|[RG]-[\d., RG-]+)$/.test(c);
+  const cells = s.text.split(' · ').map(c => c.trim()), rule = (brief.rules ?? []).find(r => r?.id === s.part && r.text), number = c => /^(?:–|[\d., ]+|[RG]-[\d., RG-]+)$/.test(c);
   if (/^[RG]-/.test(s.part) && (cells[0] === s.part || cells.every(number))) {
     if (!rule) return { error: `${s.part}: im Steckbrief fehlt die Regel mit Wortlaut` };
     const lost = cells.filter(c => !number(c) && !words(`${rule.title ?? ''} ${rule.text} ${rule.check ?? ''}`).includes(words(c))); return lost.length ? { error: `${s.part}: title oder check fehlt ‚${lost.join('‘, ‚')}‘` } : { as: `"id": "${s.part}"` };
@@ -118,19 +121,19 @@ export function headProof(s, brief) {
   const day = cells.map(c => /^(\d\d)\.(\d\d)\.(\d{4})$/.exec(c)).find(Boolean), d = s.part.startsWith('16. ') && (brief.deviations ?? []).find(d => words(d.text) === words(cells[0]));
   return d ? day && d.decided !== `${day[3]}-${day[2]}-${day[1]}` ? { error: `Abweichung ‚${d.text.slice(0, 40)}‘: decided passt nicht zu ${day[0]}` } : { as: `"text": "${d.text}"` } : null;
 }
-const words = t => (t.match(/[\p{L}\p{N}]+/gu) ?? []).join(' '), briefFile = b => b === 'base' ? null : `v6/beans/${b}/bean.json`;
+const words = t => (t.match(/[\p{L}\p{N}]+/gu) ?? []).join(' '), briefFile = b => b === 'base' ? 'v6/base/sources.json' : `v6/beans/${b}/bean.json`;
 let proven = null;
 export function work(bean, all = false) {
-  const d = json(OUT), { moved } = proven ??= checkSentences(), mine = sentences.filter(s => d.sentences[s.id]?.owner === bean), open = mine.filter(s => (all || !moved.has(s.id)) && !d.sentences[s.id].list), row = mine.filter(s => d.sentences[s.id].list), of = k => Object.entries(d[k]).filter(([, e]) => e.owner === bean), file = briefFile(bean), brief = file ? json(root + file) : {};
+  const d = json(OUT), { moved } = proven ??= checkSentences(), mine = sentences.filter(s => d.sentences[s.id]?.owner === bean), open = mine.filter(s => (all || !moved.has(s.id)) && !d.sentences[s.id].list), row = mine.filter(s => d.sentences[s.id].list), of = k => Object.entries(d[k]).filter(([, e]) => e.owner === bean), brief = json(root + briefFile(bean));
   const have = new Set((brief.sources ?? []).map(s => s.url)), deviating = Object.keys(d.deviations);
-  return { mine: mine.filter(s => !row.includes(s)), open, row, rules: of('rules'), sources: of('sources').filter(([u]) => all || !have.has(u)), deviations: of('deviations').map(([k]) => [k, deviations[deviating.indexOf(k)]]), images: of('images').map(([f]) => f), refs: Object.entries(d.sources).filter(([, e]) => e.refs.includes(bean)), bare: (brief.rules ?? []).filter(r => typeof r === 'string' && /^[RG]-[\d.]+$/.test(r)).map(id => [id, d.rules[id]?.owner, sentences.some(s => s.part === id && d.sentences[s.id].owner === bean)]) };
+  return { mine: mine.filter(s => !row.includes(s)), open, row, rules: of('rules'), sources: of('sources').filter(([u]) => all || !have.has(u)), deviations: of('deviations').filter(([, e]) => all || !(brief.deviations ?? []).some(v => words(v.text) === words(e.text))).map(([k]) => [k, deviations[deviating.indexOf(k)]]), images: of('images').map(([f]) => f), refs: Object.entries(d.sources).filter(([, e]) => e.refs.includes(bean)), bare: (brief.rules ?? []).filter(r => typeof r === 'string' && /^[RG]-[\d.]+$/.test(r)).map(id => [id, d.rules[id]?.owner, sentences.some(s => s.part === id && d.sentences[s.id].owner === bean)]) };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const argv = process.argv.slice(2), arg = n => argv[argv.indexOf(n) + 1], die = t => { console.error(`✗ Verteilung: ${t}`); process.exit(1); };
   if (argv.includes('--move')) { const [id, b] = argv.slice(argv.indexOf('--move') + 1); if (!sentences.some(s => s.id === id)) die(`Satz ${id} gibt es nicht`); if (b !== 'base' && !beans.includes(b)) die(`Bean ‚${b}‘ gibt es nicht`); update(MOVES, v => { v[id] = b; }); }
   if (argv.includes('--prove') || argv.includes('--prove-heads')) {
-    const add = (id, b, as) => { const f = briefFile(b); if (!f || !sentences.some(s => s.id === id)) die(`Satz ${id} oder Bean ‚${b}‘ gibt es nicht`); if (words(as).split(' ').length < 3 || !words(read(root + f)).includes(words(as))) return `${id}: ‚${as.slice(0, 60)}‘ steht nicht in ${f}`; update(PROOF, v => { v[id] = { to: f, as }; }); return ''; };
+    const add = (id, b, as) => { const f = briefFile(b); if (b !== 'base' && !beans.includes(b) || !sentences.some(s => s.id === id)) die(`Satz ${id} oder Bean ‚${b}‘ gibt es nicht`); if (words(as).split(' ').length < 3 || !words(read(root + f)).includes(words(as))) return `${id}: ‚${as.slice(0, 60)}‘ steht nicht in ${f}`; update(PROOF, v => { v[id] = { to: f, as }; }); return ''; };
     if (argv.includes('--prove')) { const e = add(...argv.slice(argv.indexOf('--prove') + 1)); if (e) die(e); console.log('✓ Nachweis eingetragen'); }
     else { const b = arg('--prove-heads'), { open } = work(b), done = [], left = [], brief = json(root + briefFile(b)); for (const s of open) { const h = headProof(s, brief); if (!h) continue; const e = h.error ?? add(s.id, b, h.as); (e ? left : done).push(e || s.id); } console.log(`✓ ${done.length} Titelzeilen nachgewiesen${left.length ? `\n${left.map(l => `  offen: ${l}`).join('\n')}` : ''}`); }
     process.exit(0);

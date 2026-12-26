@@ -33,7 +33,6 @@
     "Was der Finger kurz nach dem Aufsetzen zeigt, regelt R-3.6 (Bean highlight). Dass langes Drücken keinen Text auswählt, regelt R-1.15."
   ],
   "sources": [
-    { "title": "Apple Developer Forums – Schaltfläche beim Berühren", "url": "https://developer.apple.com/forums/thread/694625", "checked": "2026-10-31", "text": "iOS dimmt eine Schaltfläche, solange der Finger darauf liegt, und das ist von Haus aus eingeschaltet. Eine zweitrangige Quelle; sie war ein Ausgangspunkt für unsere Rückmeldung beim Berühren (R-3.6, Bean highlight)." },
     { "title": "Apple: UILongPressGestureRecognizer", "url": "https://developer.apple.com/documentation/uikit/uilongpressgesturerecognizer", "checked": "2026-12-25", "text": "Die Geste gilt erst, wenn der Finger eine Mindestzeit liegt und dabei nicht zu weit wandert, sonst scheitert sie; Vorgabe sind 0,5 Sekunden und 10 Punkte. Wir übernehmen die Namen minimumPressDuration und allowableMovement und die 10 px, warten aber 0,6 s." }
   ],
   "deviations": []

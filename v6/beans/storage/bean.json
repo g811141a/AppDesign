@@ -40,5 +40,8 @@
     "Den dauerhaften Speicher fordert die Bean beim Anlegen selbst an, ohne Rückfrage. Ob Safari ihn gewährt, sagen persisted und der Satz im Mehr-Menü (noteItem()).",
     "createSync ist der Abgleich zwischen Geräten, im Code der Anschluss v6/ports/sync/. Sichern und Laden als Datei macht die Bean backup, dort steht auch der Rest von R-9.1.",
     "Abschnittsnummern in Klammern (z. B. 15.18) meinen die Designrichtlinie allgemein, Nummern wie R-1.5 ihren Regelkatalog."
+  ],
+  "sources": [
+    { "title": "Apple Support – Mehrere Fenster einer App am iPad", "url": "https://support.apple.com/guide/ipad/open-multiple-windows-of-an-app-ipad8dfdf86b/ipados", "checked": "2026-12-24", "text": "Viele Apps, etwa Mail, Notizen, Safari und Dateien, lassen am iPad mehrere Fenster zugleich zu. Damit muss auch unsere App rechnen: Beim Speichern führt die Bean die Stände beider Fenster zusammen (R-9.1)." }
   ]
 }
