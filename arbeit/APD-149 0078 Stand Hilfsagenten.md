@@ -11,7 +11,7 @@
 | 1.3a Schichten, Oxlint, Gitleaks | fertig, nachgeprüft |
 | 1.3b Teil 1: Gerüst mit `decimal`, `segmentedcontrol`, `alert` | läuft (`… 0079 Stand 1.3b.md`) |
 | 1.3b Teil 2: übrige 36 Beans in Gruppen | offen, nach Teil 1 |
-| 1.3c Stryker | läuft (`… 0079 Stand 1.3c Stryker.md`) |
+| 1.3c Stryker | fertig, nachgeprüft (`… 0079 Stand 1.3c Stryker.md`) |
 | 1.3c axe-core je Bean | offen, nach 1.3b Teil 1 |
 | 1.4 Safari-Modell | fertig |
 | 1.2b Seiten ‚Regeln‘, ‚Dokumente‘, ‚Quellen‘ im Bean-Katalog | läuft (`… 0079 Stand 1.2b.md`) |
@@ -20,6 +20,8 @@
 ## Kleine Punkte für die Hauptsitzung
 
 - Konzept 7.3 um `readOnly`, `required`, `defaultCode` und Regeln als Objekt ergänzen, 13.4 um das Feld `app` (nur Nachtrag, Nr. 33).
+- Für Etappe 2: `generated.mjs` (fast-check) in Schritt 2.3 einbinden, `create()` mit unbekannter Bean braucht in 2.4 eine eigene Meldung, `werkzeug/mutation.json` beim Umzug eines Teils nach `v6/` nachziehen.
+- `veroeffentlichen-selbsttest.mjs` (18 min) nach 1.6 noch einmal ganz laufen lassen.
 - Safari 27.3 kann `closedby` für Fenster: beim Umbau von `sheet` und `presentation` ansehen (Etappe 2).
 
 ## Fragen für den Nutzer am Morgen
