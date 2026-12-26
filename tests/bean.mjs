@@ -3,6 +3,7 @@
 //     --browser webkit      statt chromium    --view iPad | iPhone    --theme light | dark    --step '<Teil des Namens>|<noch einer>'   nur dieser Teil, so laufen Teile nebeneinander; 'geöffnet' = nur die geöffnete Seite
 //     --countercheck <name> | all             Gegenproben aus test.mjs: 0, wenn genau die erwarteten Prüfungen rot werden, sonst 1
 //                           invisible: '<Grund>' in test.mjs = nichts Eigenes zu sehen, dann ohne die Gegenprobe zum Bild
+//                           names: [...] in test.mjs = weitere Eigenschaften aus objects vergleichen, die nicht im Steckbrief stehen
 //     --jobs <n>            so viele Teile zugleich in dem einen Browser, sonst so viele wie Kerne
 //     --times               Dauer je Schritt
 //     --out <Ordner>        Bilder und lange Listen, sonst werkzeug/out/bean (nicht im Repo)
@@ -187,7 +188,7 @@ async function open(bean, side, files, view, theme, test, card, fail, device = {
   const shown = test.catalog ?? bean;   // Bean ohne eigene Seite im Katalog: catalog nennt die Seite, auf der man sie sieht
   await page.click(`#side [data-bean="${shown}"]`);
   await page.waitForFunction(b => location.hash === `#${b}` && (document.querySelector('#bkProbe')?.children.length || document.querySelector('#bkCode')?.textContent), shown, { timeout: 8000 });
-  const names = [...Object.keys(card.settings), ...Object.keys(card.readOnly ?? {})].map(k => k.match(/^\w+/)[0]), read = () => page.evaluate(readPage, { objects: test.objects ? String(test.objects) : null, names, min: SETTLE_MS, max: SETTLE_MAX_MS, STYLE, MOTION });
+  const names = [...Object.keys(card.settings), ...Object.keys(card.readOnly ?? {}), ...test.names ?? []].map(k => k.match(/^\w+/)[0]), read = () => page.evaluate(readPage, { objects: test.objects ? String(test.objects) : null, names, min: SETTLE_MS, max: SETTLE_MAX_MS, STYLE, MOTION });
   return { side, page, read };
 }
 // Warten, bis die Seite ruht; sonst steht in der Meldung, was sich noch ändert

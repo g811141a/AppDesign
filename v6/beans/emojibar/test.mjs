@@ -12,7 +12,6 @@ const ASK_RESET = { text: 'Standard-Smileys wiederherstellen und alle Zähler au
 const holdOn = async (t, m) => { const h = bar(t); await h.reveal(m); await t.settle(); await h.hold(m).down(); await t.settle(); await h.hold(m).up(); };
 
 export default {
-  objects: () => ({ probe: { text: document.querySelector('#bkEmojiText')?.value } }),
   steps: [
     ['Ansehen', async t => {
       const h = bar(t); await h.show(); await t.settle(); const l = await h.layout();
