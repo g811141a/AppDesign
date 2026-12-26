@@ -25,6 +25,8 @@
 - Der Teil ‚iPhone‘ des Katalogs dauert 540 s, die Grenze in `alle.mjs` des Reiselogbuchs ist 600 s: mit der nächsten Fassung dort den eigenen Teil ‚pages‘ eintragen.
 - `v6/` auf `main` erst nach einer Version mit der Korrektur in `tests/version.mjs`, die das Reiselogbuch lädt.
 - Neue Version eines Dokuments: danach `node werkzeug/catalog-pages.mjs`, sonst ist die Dokumentprüfung rot.
+- Gegenprobe zu D: Deckt `keyboardlayoutguide` die Fälle APD-151/M-8 und M-9 (Fenster über der Tastatur) ab? `sheet` verweist dorthin, namentlich genannt ist dort nur M-19.
+- Wackler ohne Ursache: `presentation`, ‚Zwei Hinweise‘, WebKit, einmal nur im Bild rot, danach zwei Läufe grün.
 - Safari 27.3 kann `closedby` für Fenster: beim Umbau von `sheet` und `presentation` ansehen (Etappe 2).
 
 ## Entschieden am 26.12.2026 (Nutzer, im Fenster)
@@ -36,6 +38,8 @@
 
 ## Noch offene Fragen (Wortlaut später gesammelt vorlegen)
 
+- **Alter Fehler, iPhone:** Liegt die Schaltfläche nach dem Drehen unter dem Bildschirmrand, liegen auch ihr Menü bzw. ihre Sprechblase dort. Bei der Sprechblase ist dann alles gesperrt, ohne dass man die Frage sieht. Ins Backlog mit Priorität?
+- **Zwei Fehler beim Speichern** (`storage`, `backup`, `… Stand 1.3b Gruppe E.md`): Korrekturversion vor dem Umbau?
 - Bereich, Zusammenfassung und `scope` für `menu`, `sheet`, `keyboardlayoutguide`, `measure`: Vorschläge in `… 0079 Stand 1.2 Grundlage.md`
 - Abweichung von der HIG aufnehmen: eigene Einstellung für Hell und Dunkel (R-1.2)
 - WebKit-Fehler 301994 (Streifen oben in der Home-Bildschirm-App) ist für iOS 27 wieder offen: am iPhone einmal ansehen
