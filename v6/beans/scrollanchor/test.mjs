@@ -9,7 +9,7 @@ const demo = t => scrollanchorHandle(t.page, DEMO), own = t => scrollanchorHandl
 const press = async (t, name) => { await t.page.locator('#bkProbe').getByRole('button', { name, exact: true }).click(); await t.settle(); };
 // Eigene Liste über der ganzen Seite, damit sie sich beim Drehen ändert; unten liegt eine Kachel darüber. rebuild: wie die App beim Drehen in hold() neu aufbauen
 const ownList = () => {
-  const box = document.createElement('div'); box.id = 'own'; box.style.cssText = 'position:fixed;inset:0;z-index:40;background:var(--bg)'; box.innerHTML = '<div id="ownPlace" style="position:absolute;inset:60px 0 0"></div><div id="ownTile" style="position:absolute;left:0;right:0;bottom:0;height:90px;background:var(--card)">Kachel unten</div>'; document.body.append(box);
+  const box = document.createElement('div'); box.id = 'own'; box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'Eigene Liste'); box.style.cssText = 'position:fixed;inset:0;z-index:40;background:var(--bg)'; box.innerHTML = '<div id="ownPlace" style="position:absolute;inset:60px 0 0"></div><div id="ownTile" style="position:absolute;left:0;right:0;bottom:0;height:90px;background:var(--card)">Kachel unten</div>'; document.body.append(box);
   const o = window.__own = { count: 40, current: 'o3', rebuild: false, long: null, anchor: AD.createScrollanchor('#ownList', { insetBottom: '#ownTile' }) };
   o.draw = () => {
     box.firstChild.innerHTML = `<div id="ownList" style="position:absolute;inset:0;overflow-y:auto;overflow-anchor:none;padding:4px 16px 110px">${Array.from({ length: o.count }, (_, i) => `<button type="button" class="bk-kachel${`o${i}` === o.current ? ' current' : ''}" data-id="o${i}"${`o${i}` === o.long ? ' style="height:1500px"' : ''}><span class="t"><b>Eintrag ${i}</b><small>${i % 3 ? 'kurz' : 'Diese zweite Zeile ist so lang, dass sie im schmalen Fenster umbricht und im breiten nicht. '.repeat(2)}</small></span></button>`).join('')}</div>`;
@@ -21,7 +21,7 @@ const set = async (t, values, how = 'draw') => { await t.page.evaluate(([v, how]
 // drehen und zurück; danach warten, bis ein Rollen wieder als deines gilt (0,6 s)
 const quiet = t => t.page.waitForFunction(() => !window.__own.anchor.turning);
 const turn = async (t, other = true) => { const wide = t.phone ? [812, 402] : [1194, 802], tall = t.phone ? [402, 812] : [802, 1194]; await t.resize(...(other === t.phone ? wide : tall)); await quiet(t); };
-const place = l => [l.top, l.offset];
+const place = l => [l.top, l.offset], same = (a, b) => a[0] === b[0] && near(a[1], b[1]);   // Rollstände sind ganze px, Zeilen nicht
 const both = [[false, 'ohne Neuaufbau'], [true, 'mit Neuaufbau in hold']];
 
 export default {
@@ -42,7 +42,7 @@ export default {
     ['Sehr hoher Eintrag', async t => { const h = own(t); await set(t, { long: 'o5', current: 'o5' }); t.is('RLB-101 höher als der Platz: sein Anfang genügt, 6 px', (await h.gaps('o5'))[0], 6); await h.scrollTo('o4', 0); await t.settle(); const before = await h.look(); await set(t, {}); t.is('steht der Anfang im Bild, bleibt die Liste', await h.look(), before); await set(t, { long: null, current: 'o1' }); }, behaviour],
 
     ...both.map(([rebuild, name]) => [`Gedreht, ${name}`, async t => {
-      const h = own(t); await set(t, { rebuild, current: 'o1' }); await h.scrollTo('o17', 25); await t.settle(); const before = await h.look(); await turn(t); const l = await h.look(); t.is('R-8.1 oben derselbe Eintrag im selben Abstand', place(l), place(before)); t.is('top gilt weiter', await t.page.evaluate(() => { const x = window.__own.anchor.top; return [x.id, Math.round(x.offset)]; }), place(before));
+      const h = own(t); await set(t, { rebuild, current: 'o1' }); await h.scrollTo('o17', 25); await t.settle(); const before = await h.look(); await turn(t); const l = await h.look(); t.ok(`R-8.1 oben derselbe Eintrag im selben Abstand (${place(l)}, vorher ${place(before)})`, same(place(l), place(before))); t.is('top gilt weiter', await t.page.evaluate(() => { const x = window.__own.anchor.top; return [x.id, Math.round(x.offset)]; }), place(before));
       await turn(t, false); t.is('R-8.1 zurück wieder derselbe', await h.look(), before);
     }, behaviour]),
     ['Gedreht am Ende', async t => {   // im anderen Format reicht der Rollweg nicht

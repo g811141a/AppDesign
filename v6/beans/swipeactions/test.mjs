@@ -10,7 +10,7 @@ const h = t => swipeactionsHandle(t.page, LIST);
 const WIDE = 165;   // zwei Kapseln: 11 + 66 + 11 + 66 + 11
 const spring = ms => (x => 1 - (1 + x) * Math.exp(-x))(12.6 * ms / 1000) / (1 - (1 + 12.6 * 0.75) * Math.exp(-12.6 * 0.75));   // Notizen: Antwortzeit 0,5 s
 const NAME = 'Erster Eintrag: Rom, Florenz, Siena und Lucca', SECOND = 'Zweiter Eintrag mit einem langen Titel, der umbricht';
-const open = async (t, row = K1) => { await h(t).drag(row, [-120, 0]); await h(t).release(); await t.settle(); };
+const open = async (t, row = K1, dx = -120) => { await h(t).drag(row, [dx, 0]); await h(t).release(); await t.settle(); };
 const isOpen = async (t, row = K1) => (await h(t).look(row)).moved > 0;
 const popText = page => page.locator('.pop p').allTextContents();
 const seen = l => l.buttons.map(b => [b.scale, b.opacity]);
@@ -54,7 +54,7 @@ export default {
       t.is('W-39 Abbruch und zweiter Finger: Zustand wie vorher, zu bzw. offen', [first, second, await isOpen(t), await t.events()], [false, false, true, [`toggle · open · ${NAME}`]]);
     }, behaviour],
     ['Liste rollt, neu gebaut', async t => {
-      await t.page.evaluate(() => document.querySelector('#rolle').dispatchEvent(new Event('scroll'))); await t.settle(); const rolled = await h(t).count(); await open(t); await t.page.locator(LIST).evaluate(l => l.append(document.createElement('p'))); await t.settle(); const rebuilt = await h(t).count(); await t.page.locator(LIST).evaluate(l => l.lastElementChild.remove()); await open(t); await t.page.locator('#bkCode').evaluate(e => e.dispatchEvent(new Event('scroll'))); await t.settle(); const other = await isOpen(t);
+      await t.page.evaluate(() => document.querySelector('#rolle').dispatchEvent(new Event('scroll'))); await t.settle(); const rolled = await h(t).count(); await open(t); await t.page.locator(LIST).evaluate(l => l.append(document.createElement('p'))); await t.settle(); const rebuilt = await h(t).count(); await t.page.locator(LIST).evaluate(l => l.lastElementChild.remove()); await open(t); await t.page.locator('.bk-kopf').evaluate(e => e.dispatchEvent(new Event('scroll'))); await t.settle(); const other = await isOpen(t);
       t.is('W-29 Rollen und Neuaufbau schließen, Rollen anderswo nicht', [rolled, rebuilt, other], [0, 0, true]); await t.events();
     }, behaviour],
     ['Gedreht', async t => {
@@ -78,8 +78,8 @@ export default {
 
     // die Uhr der Seite steht, jede Lage ist genau bekannt
     ['Bewegung auf', async t => {
-      await h(t).drag(K1, [-100, 0]); await t.settle(); const times = [100, 250, 500, 900], film = await h(t).film('release', times, K1); t.is('W-100 Feder mit 0,5 s Antwortzeit, ohne Nachschwingen', film.map(l => l.moved), times.map(ms => Math.round(100 + (WIDE - 100) * Math.min(1, spring(ms)))));
-      t.ok(`W-101 die innere Kapsel beginnt erst, wenn sie frei ist (${JSON.stringify(film.map(l => seen(l)[0]))})`, film[0].buttons[0].opacity === 0 && film[1].buttons[0].opacity < 1 && film[2].buttons[0].opacity === 1 && film[3].buttons[0].scale === 1); await t.settle();
+      await h(t).drag(K1, [-100, 0]); await t.settle(); const times = [100, 250, 300, 400, 500, 900], film = await h(t).film('release', times, K1); t.is('W-100 Feder mit 0,5 s Antwortzeit, ohne Nachschwingen', film.map(l => l.moved), times.map(ms => Math.round(100 + (WIDE - 100) * Math.min(1, spring(ms)))));
+      t.is('W-101 die innere Kapsel beginnt erst, wenn sie bei rund 300 ms frei ist, voll zu sehen nach 0,1 s, ganz groß nach 0,25 s', film.map(l => seen(l)[0]), [[0.001, 0], [0.001, 0], [0.001, 0], [0.64, 1], [0.96, 1], [1, 1]]); await t.settle();
     }, behaviour],
     ['Bewegung zu', async t => {
       const times = [115, 230, 500, 900], film = await h(t).film('() => { const e = document.querySelector("#bkListe [data-k=k2]"), r = e.getBoundingClientRect(); e.dispatchEvent(new PointerEvent("pointerdown", { pointerId: 50, isPrimary: true, clientX: r.x + 9, clientY: r.y + 9, bubbles: true })); e.dispatchEvent(new PointerEvent("pointerup", { pointerId: 50, isPrimary: true, clientX: r.x + 9, clientY: r.y + 9, bubbles: true })); }', times, K1);
@@ -88,12 +88,12 @@ export default {
     ['Bewegung reduzieren', async t => {
       await t.page.emulateMedia({ reducedMotion: 'reduce' }); await h(t).drag(K1, [-WIDE - 300, 0]); await t.settle(); const l = await h(t).look(K1); t.is('R-7.8 die Kapseln stehen an ihrem Platz, rücken und wachsen nicht', l.buttons.map(b => [b.scale, b.shift, b.opacity]), [[1, 0, 1], [1, 0, 1]]);
     }],
-    ['Bewegung reduzieren, zu', async t => { await h(t).release(); await t.settle(); const film = await h(t).film('() => { document.querySelector("#bkListe [data-k=k2]").dispatchEvent(new PointerEvent("pointerdown", { pointerId: 50, isPrimary: true, bubbles: true })); }', [115], K1); t.is('nur Ausblenden, in voller Größe; die Kachel steht sofort', [film[0].moved, seen(film[0])], [0, [[1, 0.5], [1, 0.5]]]); await t.page.emulateMedia({ reducedMotion: null }); await t.settle(); await t.events(); }],
+    ['Bewegung reduzieren, zu', async t => { await h(t).release(); await t.settle(); const film = await h(t).film('() => { for (const type of ["pointerdown", "pointerup"]) document.querySelector("#bkListe [data-k=k2]").dispatchEvent(new PointerEvent(type, { pointerId: 50, isPrimary: true, bubbles: true })); }', [115], K1); t.is('nur Ausblenden, in voller Größe; die Kachel steht sofort', [film[0].moved, seen(film[0])], [0, [[1, 0.5], [1, 0.5]]]); await t.page.emulateMedia({ reducedMotion: null }); await t.settle(); await t.events(); }],
 
     ['Schrift ax5', async t => {
-      await t.textSize('ax5'); await h(t).show(); await t.settle(); await open(t); const l = await h(t).look(K1), [a, b] = l.buttons; t.ok(`W-86 Kapsel, Abstand und Wort wachsen (${b.size}, ${b.gapRight}, ${b.wordFont})`, b.size[0] > 66 && b.size[1] > 44 && near(b.size[0] / b.size[1], 1.5, 0.05) && b.gapRight > 11 && near(b.gapRight, b.gapLeft, 2) && b.wordFont > 11); t.ok('kein Wort abgeschnitten, nichts ragt hinaus, von der Kachel bleibt etwas zu sehen', [a, b].every(x => x.wordWhole && x.wordIn) && l.moved < await t.page.locator(`${LIST} ${K1}`).evaluate(e => e.offsetWidth) - 40);
+      await t.textSize('ax5'); await h(t).show(); await t.settle(); await open(t, K1, -400); const l = await h(t).look(K1), [a, b] = l.buttons; t.ok(`W-86 Kapsel, Abstand und Wort wachsen (${b.size}, ${b.gapRight}, ${b.wordFont})`, b.size[0] > 66 && b.size[1] > 44 && near(b.size[0] / b.size[1], 1.5, 0.05) && b.gapRight > 11 && a.gapLeft > 11 && b.gapLeft > 11 && b.wordFont > 11); t.ok('kein Wort abgeschnitten, nichts ragt hinaus, von der Kachel bleibt etwas zu sehen', [a, b].every(x => x.wordWhole && x.wordIn) && l.moved < await t.page.locator(`${LIST} ${K1}`).evaluate(e => e.offsetWidth) - 40);
     }],
-    ['Schrift zurück', async t => { await t.textSize(null); await t.settle(); await t.page.keyboard.press('Escape'); await t.settle(); await h(t).show(); await t.settle(); t.is('zu', await h(t).count(), 0); await t.events(); }],
+    ['Schrift zurück', async t => { await t.textSize(null); await t.settle(); if (await isOpen(t)) { await t.page.keyboard.press('Escape'); await t.settle(); } await h(t).show(); await t.settle(); t.is('zu', await h(t).count(), 0); await t.events(); }],
     ['Schnittstelle', async t => {
       t.is('Pflichtangaben, metrics, openRow, close, abmelden, Promise', await t.page.evaluate(async () => {
         const box = document.createElement('div'), r = {}, seen = [], said = [], error = console.error, idle = () => new Promise(done => { const go = () => box.querySelector('.ad-swipeactions-actions') && document.getAnimations().some(a => a.id === 'swipeactions') ? window.__frame().then(go) : done(); window.__frame().then(window.__frame).then(go); });
