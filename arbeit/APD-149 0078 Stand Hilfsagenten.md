@@ -10,7 +10,7 @@
 | 1.2 und 1.5 Grundlage: `sources.json` und Abweichungen; die rund 1.000 Sätze bleiben bis 4.5 in der Designrichtlinie | fertig, nachgeprüft (`… 0079 Stand 1.2 Grundlage.md`) |
 | 1.3a Schichten, Oxlint, Gitleaks | fertig, nachgeprüft |
 | 1.3b Teil 1: Gerüst mit `decimal`, `segmentedcontrol`, `alert` | fertig, nachgeprüft mit eigenen eingebauten Fehlern (`… 0079 Stand 1.3b.md`) |
-| 1.3b Teil 2: übrige Beans in den Gruppen A bis F (`… 0079 Auftrag Bean-Prüfungen.md`) | A, B und C laufen, D bis F offen |
+| 1.3b Teil 2: übrige Beans in den Gruppen A bis F (`… 0079 Auftrag Bean-Prüfungen.md`) | B fertig, A, C und D laufen, E und F offen |
 | 1.3c Stryker | fertig, nachgeprüft (`… 0079 Stand 1.3c Stryker.md`) |
 | 1.3c axe-core je Bean | fertig, nachgeprüft (`… 0079 Stand 1.3c axe.md`) |
 | 1.4 Safari-Modell | fertig |
