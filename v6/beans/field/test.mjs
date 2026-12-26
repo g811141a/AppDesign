@@ -134,7 +134,8 @@ export default {
       if (t.browser !== 'webkit') t.is('R-5.11 Fokus durch die App: am Ende', end, [19, 19]); else await note(t, 'Alter Fehler in Safari: Der Cursor bleibt, wo er zuletzt stand', end);
       const a = await start(t, LINE, SYDNEY), b = fieldHandle(t.page, TEXT); await b.fill('Zwei\nZeilen'); await a.focus(); await t.settle(); await a.press('Tab'); await t.settle(); t.is('APD-126/B-3 Tab: am Ende, nichts ausgewählt', await b.textWithCursor(), 'Zwei\nZeilen|'); t.is('kein Fokus-Rahmen, auch nicht mit Tab (R-3.4)', (await b.look()).outline, 'kein Rahmen');
       await a.leave(); await a.select(0); await b.focus(); await a.press('Shift+Tab'); await t.settle(); t.is('APD-126/B-3 zurück mit Tab', await a.textWithCursor(), `${SYDNEY}|`);
-      await b.fill('');
+      // Leeren wie die App, nicht mit fill: Das wählt alles aus, und die Bean setzt nach der Tab-Taste 0,7 s lang den Cursor ans Ende, dann löscht es nichts
+      await t.page.evaluate(id => { const f = document.getElementById(id); f.value = ''; f.dispatchEvent(new Event('input', { bubbles: true })); }, TEXT);
     }, behaviour],
     ['Jede Feldart', async t => {
       const seen = await t.page.evaluate(async ([list, webkit]) => {
