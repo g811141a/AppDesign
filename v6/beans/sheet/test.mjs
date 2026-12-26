@@ -1,7 +1,9 @@
 // Prüfungen der Bean sheet (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs sheet. Zu sehen auf der Seite von presentation, denn dort öffnen sich die Fenster.
-// Die Fälle D-1 bis D-21 (APD-72), M-1 bis M-20 (APD-151), B-1 bis B-10 (APD-127) und Q-6 (APD-135) stammen aus tests/ablauf.mjs (checkSheet, checkGleiten, checkDialogHead).
-// Anderswo geprüft: Stapel, Rückfrage und Ersetzen in presentation, Meldungen (R-4.3) in alert, Tastatur (R-4.5) in keyboardlayoutguide, gekürzter Titel (R-2.5) in expansiontooltip, Erfassung in autosave, Vorschau (R-6.4) in quicklook, Liste steht still (R-7.3) in scrollview. Nur am Gerät: Wischgefühl, Tastatur.
-import { checkDialogHead, checkGleiten, checkSheet } from '../../../tests/ablauf.mjs';
+// B-1 bis B-10 (APD-127) und Q-6 (APD-135) stammen aus tests/ablauf.mjs (checkGleiten, checkDialogHead).
+// checkSheet (D-1 bis D-21 aus APD-72, M-1 bis M-20 aus APD-151) läuft in tests/presentation.mjs. Hier stehen dieselben Fälle einzeln: Die Prüfung dort wartet feste Zeiten und wurde in WebKit unter Last rot.
+// Anderswo geprüft: Stapel, Rückfrage und Ersetzen in presentation, Meldungen (R-4.3) in alert, Lage über der Tastatur (R-4.5, M-8, M-9, M-19) in keyboardlayoutguide, gekürzter Titel (R-2.5) in expansiontooltip, Erfassung in autosave, Vorschau (R-6.4) in quicklook, Liste steht still (R-7.3) in scrollview. Nur am Gerät: Wischgefühl, Tastatur.
+import { checkDialogHead, checkGleiten } from '../../../tests/ablauf.mjs';
+import { longpressHandle } from '../longpress/handle.mjs';
 import { sheetHandle } from './handle.mjs';
 
 const behaviour = { dark: false };
@@ -25,7 +27,7 @@ export default {
   catalog: 'presentation',
   steps: [
     ['Fenster offen', async t => {
-      const before = await sheetHandle(t.page).page(), h = await open(t); t.is('R-4.6 die Seite dahinter bleibt groß', await h.page(), before); t.is('R-4.4 x links, Titel, Häkchen rechts, grau', [(await h.head()).parts, (await h.head()).blue], [['Abbrechen', 'Neuer Eintrag', 'Fertig'], false]); t.is('44 × 44', (await h.head()).buttons, [[44, 44], [44, 44]]); await checkForm(t, h);
+      await t.settle(); const before = await sheetHandle(t.page).page(), h = await open(t); t.is('R-4.6 die Seite dahinter bleibt groß', await h.page(), before); t.is('R-4.4 x links, Titel, Häkchen rechts, grau', [(await h.head()).parts, (await h.head()).blue], [['Abbrechen', 'Neuer Eintrag', 'Fertig'], false]); t.is('44 × 44', (await h.head()).buttons, [[44, 44], [44, 44]]); await checkForm(t, h);
       t.is('R-1.8 heißt wie sein Titel, der Fokus liegt auf dem Fenster', await h.voice(), { name: 'Neuer Eintrag', described: '', focus: 'Fenster' });
     }],
     ['Etwas geändert', async t => { const h = sheetHandle(t.page), before = await h.layout(); await h.fill(FIELD, 'Rom und Florenz, Siena, Lucca und noch viel weiter bis ans Meer'); await t.settle(); t.is('R-4.4 Häkchen blau', (await h.head()).blue, true); const after = await h.layout(); t.is('R-4.6 Breite und Lage bleiben', [after.left, after.width, after.top], [before.left, before.width, before.top]); }],
@@ -33,7 +35,7 @@ export default {
     ['Weiter bearbeiten', async t => { const h = sheetHandle(t.page); await h.answer('Weiter bearbeiten'); await t.settle(); t.is('die Eingabe bleibt', [await h.isOpen(), await t.page.locator(FIELD).inputValue()], [true, 'Rom und Florenz, Siena, Lucca und noch viel weiter bis ans Meer']); }],
     ['Zäh gezogen', async t => { const h = sheetHandle(t.page); await h.drag(0, 200); await t.settle(); const l = await h.layout(); t.ok(`R-4.6 mit Änderungen nur 30 % (${JSON.stringify(l)})`, near(l.shift, 60, 3)); }],
     ['Zäh losgelassen', async t => { const h = sheetHandle(t.page); await h.release(); await t.settle(); t.is('federt zurück, ohne Frage', [(await h.layout()).shift, await h.isOpen(), await h.question()], [0, true, []]); }],
-    ['Mit Änderungen weit gezogen', async t => { const h = sheetHandle(t.page); await h.drag(0, t.phone ? 420 : 380); await h.release(); await t.settle(); t.is('R-4.6 bleibt und fragt am x', [(await h.layout()).shift, await h.isOpen(), await h.question()], [0, true, ['Änderungen verwerfen', 'Weiter bearbeiten']]); }, behaviour],
+    ['Mit Änderungen weit gezogen', async t => { const h = sheetHandle(t.page); await h.drag(0, t.phone ? 420 : 380); await h.release(); await t.settle(); t.is('R-4.6 bleibt und fragt am x', [(await h.layout()).shift, await h.isOpen(), await h.question()], [0, true, ['Änderungen verwerfen', 'Weiter bearbeiten']]); await h.answer('Weiter bearbeiten'); await t.settle(); }, behaviour],   // zu, sonst liegt die Frage zufällig 0,04 px daneben: Sie misst, kurz bevor das Fenster ganz zurück ist
     ['Verwerfen', async t => { const h = sheetHandle(t.page); if (!(await h.question()).length) { await h.x(); await t.settle(); } await t.events(); await h.answer('Änderungen verwerfen'); await t.settle(); t.is('zu, nichts bleibt übrig', [await h.isOpen(), await h.leftovers(), lines(await t.events())], [false, [0, []], ['Fenster ‚Neuer Eintrag‘ zu · user · returnValue ‚cancel‘']]); t.is('R-1.8 Fokus zurück', (await h.voice()).focus, 'Neuer Eintrag'); }],
     ['Häkchen', async t => { const h = await open(t); await t.events(); await h.check(); await t.settle(); t.is('R-4.4 ohne Änderung schließt es einfach', [await h.isOpen(), await h.leftovers(), lines(await t.events())], [false, [0, []], ['Fenster ‚Neuer Eintrag‘ zu · user · returnValue ‚ok‘']]); }, behaviour],
     ['Gezogen', async t => { const before = await sheetHandle(t.page).page(), h = await open(t), at = (await h.layout()).top; await h.drag(0, 150); await t.settle(); const l = await h.layout(); t.ok(`R-4.6 folgt dem Finger, die Abdunkelung wird heller (${JSON.stringify(l)})`, near(l.shift, 150, 2) && near(l.top, at + 150, 2) && l.dim < .34 && l.dim > .1); t.is('die Seite dahinter bleibt', await h.page(), before); }],
@@ -75,7 +77,17 @@ export default {
     }, behaviour],
     ['Kopfzeile wie im Ablauf geprüft', async t => { await t.settle(); t.is('APD-135/Q-6', await checkDialogHead(t.page, { open: () => t.page.click(ADD), change: () => t.page.fill(FIELD, 'Rom und Florenz') }), []); await t.settle(); await t.events(); }, behaviour],
     ['Gleiten (B-1 bis B-10)', async t => { await t.settle(); t.is('R-1.12, APD-127', await checkGleiten(t.page, { blatt: () => t.page.click(ADD) }), []); await closeAll(t); }, behaviour],
-    ['Fenster wie im Ablauf geprüft (D-1 bis D-21, M-1 bis M-20)', async t => { t.is('APD-72, APD-151', await checkSheet(t.page, { open: () => t.page.evaluate(() => __catalogCommands.execute('entry.edit')), change: () => t.page.fill(FIELD, 'Rom und Florenz'), field: FIELD, replace: () => t.page.click('#adAnderes') }), []); await closeAll(t); }, behaviour],
+    ['Schnell gewischt', async t => {
+      const h = await open(t); await h.flick(20); await t.settle(); t.is('APD-72/D-6 kurz und langsam: bleibt', await h.isOpen(), true); await h.flick(60); await t.settle(); t.is('R-4.6 kurz und schnell: zu', [await h.isOpen(), await h.leftovers()], [false, [0, []]]);
+      await open(t); await h.flick(-60); await t.settle(); t.is('hinauf: bleibt', await h.isOpen(), true); await h.flick(60, { cancel: true }); await t.settle(); t.is('vom System abgebrochen: bleibt', [await h.isOpen(), (await h.layout()).shift], [true, 0]); await closeAll(t);
+    }, behaviour],
+    ['Im Gleiten angefasst', async t => { const h = sheetHandle(t.page), r = await h.grab(ADD); t.ok(`APD-72/D-8 hält dort an, wo es gerade ist (${JSON.stringify(r)})`, r.from > 20 && Math.abs(r.at - r.from - 20) <= 3); await t.settle(); t.is('danach offen in der Mitte', [(await h.layout()).shift, await h.isOpen()], [0, true]); await closeAll(t); }, behaviour],
+    // nachgebildeter Finger: Eine Maus nähme dem Feld schon beim Aufsetzen den Fokus
+    ['Tastatur schließt zuerst', async t => {
+      const h = await present(t, 'Eingaben', `<div class="step"><label for="ownA">Name</label><input type="text" id="ownA" value="Rom"></div>${LONG}`), pull = async (target, ...way) => { const f = longpressHandle(t.page, `#dlg ${target}`), seen = []; await t.page.locator('#ownA').evaluate(e => e.focus({ preventScroll: true })); await f.down(); for (const dy of way) { await f.move(0, dy); await t.settle(); seen.push([(await h.voice()).focus === 'ownA', Math.round((await h.layout()).shift)]); } await f.up(); await t.settle(); return seen; };
+      t.is('R-4.6 am Kopf: Tastatur zu, das Fenster folgt', await pull('.dlg-head h3', 5, 60, 100), [[true, 0], [false, 60], [false, 100]]); t.is('APD-71 auf dem Feld: ebenso', await pull('#ownA', 5, 100), [[true, 0], [false, 100]]); await h.scroll(400); await t.settle();
+      t.is('im gerollten Inhalt daneben: Tastatur zu, das Fenster bleibt', await pull('.dlg-body p:nth-of-type(14)', 80), [[false, 0]]); t.is('APD-73 erst hinauf: sie bleibt, danach hinunter: sie geht zu', await pull('.dlg-body p:nth-of-type(14)', -60, -55, -20), [[true, 0], [true, 0], [false, 0]]); t.is('waagerecht: sie bleibt', await (async () => { await t.page.locator('#ownA').evaluate(e => e.focus({ preventScroll: true })); const f = longpressHandle(t.page, '#dlg .dlg-head h3'); await f.down(); await f.move(60, 10); await f.up(); return (await h.voice()).focus; })(), 'ownA'); await closeAll(t);
+    }, behaviour],
   ],
   counterchecks: {
     rule: { red: ['test'], both: true, file: 'beans/sheet/bean.js', from: "aria-label=\"${check ? 'Abbrechen' : 'Schließen'}\"", to: "aria-label=\"${check ? 'Schließen' : 'Abbrechen'}\"", steps: ['Fenster offen'] },
