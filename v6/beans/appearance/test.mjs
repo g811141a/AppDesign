@@ -1,6 +1,6 @@
 // Prüfungen der Bean appearance (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs appearance. Die Fälle T-34 bis T-36 (APD-135) stammen aus tests/katalog.mjs, J-1 bis J-12 (APD-120) aus tests/hig.mjs.
 // Anderswo geprüft: Glas in jeder Ansicht der App, Ausgabe ohne Unschärfe und alles Übrige deckend (R-3.9) hig.mjs, Menü und Schalter menu, Backup bringt die Wahl nur mit, wenn das Gerät noch keine hat backup,
-// Platz im Mehr-Menü der App ReiseLogBuch/tests/ablauf-glas.mjs, R-1.13 tests/beans.mjs und tests/doku.mjs. Nur am Gerät: Lesbarkeit und Flüssigkeit
+// nie im Menü eines Eintrags (R-1.2) hig.mjs, Platz nach dem Backup ReiseLogBuch/tests/ablauf-markierung-menues.mjs, R-1.13 tests/beans.mjs und tests/doku.mjs. Nur am Gerät: Lesbarkeit und Flüssigkeit
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { appearanceHandle } from './handle.mjs';
 
