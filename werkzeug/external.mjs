@@ -23,11 +23,12 @@ function setUp(name, install) {
   } finally { rmSync(temp, { recursive: true, force: true }); }
 }
 
-// Pakete von npm: packages nennt alle mit genauer Version, auch die mittelbar benötigten. Ergebnis: require-Funktion für diese Pakete
-export function npmPackages(name, packages) {
+// Pakete von npm: packages nennt alle mit genauer Version, auch die mittelbar benötigten. Sind das zu viele, legt before (JJJJ-MM-TT) sie fest:
+// npm nimmt dann nur, was es an diesem Tag schon gab. Ergebnis: require-Funktion für diese Pakete
+export function npmPackages(name, packages, { before } = {}) {
   const dir = setUp(name, temp => {
     writeFileSync(join(temp, 'package.json'), '{"private":true}\n');
-    return spawnSync('npm', ['install', '--save-exact', '--ignore-scripts', '--no-audit', '--no-fund', ...packages], { cwd: temp, encoding: 'utf8' });
+    return spawnSync('npm', ['install', '--save-exact', '--ignore-scripts', '--no-audit', '--no-fund', ...before ? [`--before=${before}`] : [], ...packages], { cwd: temp, encoding: 'utf8' });
   });
   return createRequire(join(dir, 'x.js'));
 }

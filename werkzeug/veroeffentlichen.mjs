@@ -374,6 +374,7 @@ const WERKZEUG_SELBSTTESTS = [['tests/lauf-selbsttest.mjs', ['tests/lauf.mjs', '
   ['tests/safari-facts.mjs', ['tests/safari-facts.mjs', 'tests/safari-facts.json', 'tests/safari.mjs', 'tests/abspielen.mjs', 'tests/messungen']],   // Safari-Erfahrungen (Schritt 1.4, APD-149); ohne die Designrichtlinie, deren Versionszeile sich jedes Mal ändert
   ['tests/layers.mjs', ['werkzeug/layers.mjs', 'werkzeug/layers.json', 'werkzeug/external.mjs', 'tests/layers.mjs', 'v6']],   // Schichten in v6/ (Schritt 1.3, APD-149)
   ['tests/secrets.mjs', ['werkzeug/secrets.mjs', 'werkzeug/gitleaks.toml', 'werkzeug/external.mjs', 'tests/secrets.mjs']],
+  ['tests/mutation.mjs', ['werkzeug/mutation.mjs', 'werkzeug/external.mjs', 'tests/mutation.mjs']],   // Stryker an einem kleinen Beispiel (Schritt 1.3, APD-149); der Lauf am echten Code ist werkzeug/mutation.mjs
   ['tests/assemble.mjs', ['werkzeug/assemble.mjs', 'tests/assemble.mjs', 'v6']],   // v6/ ergibt wieder die alten Dateien (Umsetzungsplan Schritt 1.1, APD-149)
   ['tests/lagebild.mjs', ['werkzeug/lagebild.mjs', 'tests/lagebild.mjs', 'werkzeug/backlog.mjs', 'werkzeug/messung.mjs']]];   // seit 5.10.0 (APD-170/J-4)
 // geändert = der Arbeitsstand weicht von origin/main ab (auch noch nicht committet); ohne origin/main lieber prüfen
