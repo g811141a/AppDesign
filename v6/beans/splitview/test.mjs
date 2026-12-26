@@ -45,13 +45,13 @@ const priority = async (t, h) => {
 };
 // Neu geladen (R-7.2)
 const reloaded = t => t.onDevice({}, async page => { await page.reload(); await page.waitForFunction(() => window.__katalog); return page.evaluate(() => { const s = AD.splitview; return { top: s.topColumn, opened: s.opened, list: !side.hidden, page: side.classList.contains('page'), atTop: document.querySelector('#side .side-list').scrollTop === 0, blue: [...document.querySelectorAll('#side .current')].map(e => { const l = document.querySelector('#side .side-list').getBoundingClientRect(), r = e.getBoundingClientRect(); return [e.dataset.id, r.top >= l.top && r.bottom <= l.bottom]; }), content: Boolean(document.querySelector('#app > .rolle')) }; }); });
-// Eigene lange Seite, damit zu sehen ist, welcher Eintrag oben steht
-const rows = () => { document.querySelector('#rolle').insertAdjacentHTML('beforeend', `<div class="ilist" id="ownRows">${Array.from({ length: 40 }, (_, n) => `<div class="irow" data-own="${n}"><span class="t">Zeile ${n}<br>zweite Zeile</span></div>`).join('')}</div>`); };
+// Eigene lange Seite, damit zu sehen ist, welcher Eintrag oben steht (data-keep nennt ihn). Über allem: Das Protokoll wächst mit jedem Ereignis und schöbe die Zeilen sonst in WebKit weiter
+const rows = () => { document.querySelector('#rolle').insertAdjacentHTML('afterbegin', `<div class="ilist" id="ownRows">${Array.from({ length: 40 }, (_, n) => `<div class="irow" data-keep="${n}"><span class="t">Zeile ${n}<br>zweite Zeile</span></div>`).join('')}</div>`); };
 
 export default {
   objects: () => ({ splitview: AD.splitview }),
   steps: [
-    ['iPhone: Eintrag offen', iPhone(async (t, h) => { t.is('APD-149/S-57', await h.state(), OPEN); })],
+    ['iPhone: Eintrag offen', iPhone(async (t, h) => { await t.settle(); t.is('APD-149/S-57', await h.state(), OPEN); })],
     ['iPhone: halb gezogen', iPhone(async (t, h) => {
       const start = await h.pointIn(INTRO); t.is('folgt dem Finger', await h.drag(start, 160), true); await t.settle(); const l = await h.layout(), w = t.page.viewportSize().width;
       t.is('APD-61/F-4 der Inhalt so weit wie der Finger', l.appMoved, { x: 160, opacity: 1 }); t.ok(`die Liste ist darunter zu sehen, ein Drittel nach links, leicht dunkel (${l.sideMoved.x}, ${l.veil})`, l.page && near(l.sideMoved.x, -0.3 * (w - 160)) && near(l.veil, 0.1 * (1 - 160 / w), 0.005)); t.is('noch nichts gemeldet', await t.events(), []);
@@ -87,8 +87,8 @@ export default {
     ['iPad: hereingewischt', iPad(async (t, h) => { await h.drag(await h.pointIn(INTRO), 300); await h.release(); await t.settle(); t.is('rastet ein, einmal gemeldet', [await h.state(), await t.events()], [BESIDE, ['willShow primary']]); const l = await h.layout(); t.ok('der Inhalt ist schmaler', near(l.content.left, l.side.right + 4) && l.content.right === 1194); })],
     ['iPad: schnell hereingewischt', iPad(async (t, h) => { await t.page.evaluate(() => AD.splitview.toggle()); await t.settle(); await h.flick(await h.pointIn(INTRO), 90); await t.settle(); t.is('kurz und schnell reicht', await h.state(), BESIDE); await t.events(); }), behaviour],
     ['iPad: oberster Eintrag', iPad(async (t, h) => {
-      await t.page.evaluate(rows); await t.settle(); await t.page.evaluate(() => AD.scrollview.to(document.querySelector('[data-own="12"]').getBoundingClientRect().top - document.querySelector('#bar').getBoundingClientRect().bottom + AD.scrollview.y)); await t.settle(); const top = await h.topRow(); t.is('R-8.1 vorher', top, '12');
-      await t.page.evaluate(() => AD.splitview.hide('primary')); await t.page.evaluate(() => document.getAnimations().forEach(a => { if (a.id === 'nav') a.pause(); })); t.is('beim Ausblenden bleibt er', await h.topRow(), top); await t.page.evaluate(() => document.getAnimations().forEach(a => { if (a.id === 'nav') a.finish(); })); await t.settle(); await t.events();
+      await t.page.evaluate(rows); await t.settle(); await t.page.evaluate(() => AD.scrollview.to(document.querySelector('[data-keep="12"]').getBoundingClientRect().top - document.querySelector('#bar').getBoundingClientRect().bottom + AD.scrollview.y)); await t.settle(); const top = await h.topRow(); t.is('R-8.1 vorher', top, '12');
+      await t.page.evaluate(() => AD.splitview.hide('primary')); await t.page.evaluate(() => document.getAnimations().forEach(a => { if (a.id === 'nav') a.pause(); })); t.is('beim Ausblenden bleibt er', await h.topRow(), top); await t.page.evaluate(() => document.getAnimations().forEach(a => { if (a.id === 'nav') a.finish(); })); await t.settle(); await t.events(); await t.page.evaluate(() => document.querySelector('#ownRows')?.remove());
     }), behaviour],
     ['iPad: Vorrang', iPad(async (t, h) => { await t.page.evaluate(() => AD.scrollview.to(0)); await t.settle(); await priority(t, h); }), behaviour],
     ['iPad: gedreht beim Ziehen', iPad(async (t, h) => { const s = t.page.viewportSize(); await alone(t, h); await h.drag(await h.pointIn(INTRO), 160); await t.resize(s.height, s.width); t.is('APD-61/F-14 Zustand wie vorher', [await h.state(), await t.events()], [ALONE, []]); await h.cancel(); await t.settle(); })],
@@ -119,8 +119,8 @@ export default {
     }, behaviour],
   ],
   counterchecks: {
-    rule: { red: ['test'], both: true, file: 'beans/splitview/bean.js', from: 'NAV_WAAGRECHT = 1.2', to: 'NAV_WAAGRECHT = 0.1', steps: ['iPhone: Vorrang'], view: 'iPhone' },
-    behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/splitview/bean.js', from: 'weg > 0.5 ||', to: 'weg > 0.2 ||', steps: ['iPhone: halb gezogen', 'iPhone: zurückgefedert'], view: 'iPhone' },
+    rule: { red: ['test'], both: true, file: 'beans/splitview/bean.js', from: 'NAV_WAAGRECHT = 1.2', to: 'NAV_WAAGRECHT = 0.1', steps: ['iPhone: Eintrag offen', 'iPhone: Vorrang'], view: 'iPhone' },
+    behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/splitview/bean.js', from: 'weg > 0.5 ||', to: 'weg > 0.2 ||', steps: ['iPhone: Eintrag offen', 'iPhone: halb gezogen', 'iPhone: zurückgefedert'], view: 'iPhone' },
     structure: { red: ['compare'], file: 'beans/splitview/bean.css', from: 'z-index: 6; background: #000;', to: 'z-index: 8; background: #000;', steps: ['geöffnet'] },
     appearance: { red: ['picture'], file: 'beans/splitview/bean.css', from: 'border-radius: 22px; box-shadow: var(--shadow-1);', to: 'border-radius: 20px; box-shadow: var(--shadow-1);', steps: ['geöffnet'], view: 'iPad' },
   },
