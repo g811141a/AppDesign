@@ -27,6 +27,8 @@
     { "rule": "aria-required-children", "selector": ".menu", "bean": "menu", "step": "Alle Arten", "kind": "known", "why": "R-5.7: ein Schalter im Menü hat die Rolle switch, im Menü erlaubt ARIA nur menuitemcheckbox (Fund 6)" },
     { "rule": "color-contrast", "selector": ".menu > .mi > .val", "bean": "menu", "step": "In einer festen Leiste (T-1)", "theme": "light", "atLeast": 4.1, "kind": "known", "why": "R-10.2: grauer Wert in der hervorgehobenen Menüzeile hell 4,19 : 1 statt 4,5 : 1 (Fund 4)" },
     { "rule": "region", "selector": ".ad-pathmonitor-toast > div", "bean": "pathmonitor", "step": "Netz aus", "kind": "falseAlarm", "why": "R-1.5: die Karte ist nach 4 s wieder weg, und VoiceOver hört ihren Text über die Ansage (R-1.8), hinspringen muss dort niemand" },
-    { "rule": "scrollable-region-focusable", "selector": "#dlg > form > .dlg-body", "bean": "sheet", "step": "Langer Inhalt", "kind": "known", "why": "steht im langen Fenster nichts zum Antippen, lässt es sich mit der Tastatur nicht rollen, VoiceOver liest es ganz vor (Fund 2)" }
+    { "rule": "scrollable-region-focusable", "selector": "#dlg > form > .dlg-body", "bean": "sheet", "step": "Langer Inhalt", "kind": "known", "why": "steht im langen Fenster nichts zum Antippen, lässt es sich mit der Tastatur nicht rollen, VoiceOver liest es ganz vor (Fund 2)" },
+    { "rule": "aria-required-children", "selector": ".menu", "bean": "presentation", "step": "Versionszeile lange gedrückt (S-27)", "kind": "known", "why": "R-5.7: ein Schalter im Menü hat die Rolle switch, im Menü erlaubt ARIA nur menuitemcheckbox (Fund 6)" },
+    { "rule": "aria-allowed-attr", "selector": "input[type=text][data-ad-presentation-source]", "bean": "presentation", "step": "Abfrage am Feld (APD-81)", "kind": "known", "why": "R-1.8: hängt die Sprechblase an einem Textfeld (ⓧ, APD-81), bekommt es aria-expanded, das ist dort nicht erlaubt (Fund 3 in arbeit/APD-149 0079 Stand 1.3b Gruppe D.md)" }
   ]
 }
