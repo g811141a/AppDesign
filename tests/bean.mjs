@@ -1,6 +1,6 @@
 // AppDesign · tests/bean.mjs – prüft eine Bean im Bean-Katalog, alt gegen neu (Zentralkern-Architektur 7.2, 15.1, 15.3, 15.5, 15.7, Umsetzungsplan Schritt 1.3, APD-149)
 //   node tests/bean.mjs <bean> [<bean> …]      ohne Namen: alle Beans mit einer Prüfung v6/beans/<bean>/test.mjs
-//     --browser webkit      statt chromium    --view iPad | iPhone    --theme light | dark    --step '<Teil des Namens>'   nur dieser Teil, so laufen Teile nebeneinander
+//     --browser webkit      statt chromium    --view iPad | iPhone    --theme light | dark    --step '<Teil des Namens>|<noch einer>'   nur dieser Teil, so laufen Teile nebeneinander
 //     --countercheck <name> | all             Gegenproben aus test.mjs: 0, wenn genau die erwarteten Prüfungen rot werden, sonst 1
 //     --jobs <n>            so viele Teile zugleich in dem einen Browser, sonst so viele wie Kerne
 //     --times               Dauer je Schritt
@@ -186,7 +186,7 @@ async function snapshot({ side, page, read }, fail) {
 }
 
 // Alle Schritte in einer Ansicht: Liste { kind, step, text, side }
-async function check(bean, view, theme, { files = NEW, old = OLD, steps: wanted = only ? [only] : null, folder }) {
+async function check(bean, view, theme, { files = NEW, old = OLD, steps: wanted = only ? only.split('|') : null, folder }) {
   const dir = join(root, 'v6/beans', bean), test = (await import(pathToFileURL(join(dir, 'test.mjs')).href)).default, card = JSON.parse(readFileSync(join(dir, 'bean.json'), 'utf8')), found = [];
   const steps = [['geöffnet', async () => {}], ...test.steps].filter(([name, , { dark = true } = {}]) => (dark || theme === 'light') && (!wanted || wanted.some(w => name.includes(w))));
   if (wanted && !steps.length) throw new Error(`${bean} hat keinen Schritt ‚${wanted}‘ in ${VIEWS[view]} ${THEMES[theme]}`);
