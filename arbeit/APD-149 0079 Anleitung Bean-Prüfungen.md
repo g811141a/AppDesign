@@ -16,7 +16,9 @@
 5. **Laufen lassen,** je Browser nacheinander und zweimal: `node tests/bean.mjs <bean>`, dann mit `--browser webkit`, dann beide mit `--countercheck all`. Beim Schreiben reicht `--view iPad --theme light --step '<Name>'`.
 6. **Namen:** `node werkzeug/layers.mjs --check` meldet unbekannte und doppelte Namen in `v6/` und `katalog/`.
 
-**In `t`:** `page`, `is(was, ist, soll)`, `ok(was, bedingung)`, `events()` (neue Ereignisse, leert die Liste), `settle()` (Seite ruht ganz), `idle()` (kurz, für Tabellen), `resize(b, h)`, `textSize('ax5')`, `elapse(ms)`, `phone`, `view`, `theme`, `browser`.
+**In `t`:** `page`, `is(was, ist, soll)`, `ok(was, bedingung)`, `events()` (neue Ereignisse, leert die Liste), `settle()` (Seite ruht ganz), `idle()` (kurz, für Tabellen), `resize(b, h)`, `textSize('ax5')`, `elapse(ms)`, `phone`, `view`, `theme`, `browser`, `onDevice({ timezoneId, locale }, async page => { … })` (dieselbe Katalogseite auf einem Gerät mit anderer Zeitzone oder Sprache).
+
+**Nichts Eigenes zu sehen:** `invisible: '<Grund>'` in `test.mjs`, dann verlangt `--countercheck all` keine Gegenprobe zum Bild.
 
 ## Dauer
 

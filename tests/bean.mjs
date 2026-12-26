@@ -2,6 +2,7 @@
 //   node tests/bean.mjs <bean> [<bean> …]      ohne Namen: alle Beans mit einer Prüfung v6/beans/<bean>/test.mjs
 //     --browser webkit      statt chromium    --view iPad | iPhone    --theme light | dark    --step '<Teil des Namens>|<noch einer>'   nur dieser Teil, so laufen Teile nebeneinander
 //     --countercheck <name> | all             Gegenproben aus test.mjs: 0, wenn genau die erwarteten Prüfungen rot werden, sonst 1
+//                           invisible: '<Grund>' in test.mjs = nichts Eigenes zu sehen, dann ohne die Gegenprobe zum Bild
 //     --jobs <n>            so viele Teile zugleich in dem einen Browser, sonst so viele wie Kerne
 //     --times               Dauer je Schritt
 //     --out <Ordner>        Bilder und lange Listen, sonst werkzeug/out/bean (nicht im Repo)
@@ -158,8 +159,8 @@ const require = createRequire(process.env.PLAYWRIGHT_FROM ?? join(root, '../Reis
 let comparer = null;
 
 // Eine Seite mit der Bean: side = alt oder neu, files = was sie statt v5/ lädt
-async function open(bean, side, files, view, theme, test, card, fail) {
-  const page = await run.seite(browser, VIEWS[view], { theme, deviceScaleFactor: 2, locale: 'de-DE', timezoneId: 'Europe/Berlin' }), served = new Set(), base = pathToFileURL(root).href;
+async function open(bean, side, files, view, theme, test, card, fail, device = {}) {
+  const page = await run.seite(browser, VIEWS[view], { theme, deviceScaleFactor: 2, locale: 'de-DE', timezoneId: 'Europe/Berlin', ...device }), served = new Set(), base = pathToFileURL(root).href;
   page.on('pageerror', e => fail('test', `Fehler der Seite: ${e.message.split('\n')[0]}`, side));
   page.on('console', m => { if (m.type() === 'error') fail('test', `Fehler in der Konsole: ${m.text().split('\n')[0]}`, side); });
   page.on('request', r => { if (!r.url().startsWith(base) && !/^(data|blob|about):/.test(r.url())) fail('test', `Netzaufruf ${r.url()}`, side); });
@@ -201,7 +202,8 @@ async function check(bean, view, theme, { files = NEW, old = OLD, steps: wanted 
       const elapse = async ms => { await page.evaluate(ms => window.__timers.elapse(ms), ms); await settle(); };
       const idle = () => page.evaluate(() => window.__idle()), is = (what, actual, expected) => { if (!isDeepStrictEqual(actual, expected)) fail('test', `${what}: ist ${show(actual)}, soll ${show(expected)}`, side); };
       // Seite angehalten (zu, abgestürzt) oder ein Schritt, der nicht geht: rot, der nächste läuft trotzdem
-      try { await action({ page, is, ok, idle, settle, resize, textSize, elapse, view, theme, phone: view === 'iPhone', browser: browserName, events: () => page.evaluate(() => window.__events.splice(0)) }); } catch (e) { fail('test', `Schritt bricht ab: ${e.message.split('\n')[0]}`, side); }
+      try { await action({ page, is, ok, idle, settle, resize, textSize, elapse, view, theme, phone: view === 'iPhone', browser: browserName, events: () => page.evaluate(() => window.__events.splice(0)),
+        onDevice: async (device, work) => { const other = await open(bean, side, side === 'alt' ? old : files, view, theme, test, card, fail, device); try { return await work(other.page); } finally { await other.page.close(); } } }); } catch (e) { fail('test', `Schritt bricht ab: ${e.message.split('\n')[0]}`, side); }
     }));
     const acted = Date.now(), [a, b] = await Promise.all(sides.map(s => snapshot(s, fail)));
     if (times) console.log(`  ${VIEWS[view]} ${THEMES[theme]} · ${name}: Schritt ${acted - began} ms, Zustand und Bild ${Date.now() - acted} ms`);
@@ -240,8 +242,8 @@ try {
   for (const bean of beans) {
     const folder = join(out, bean, counter ? 'countercheck' : 'run', `${browserName}${views.length > 1 ? '' : ` ${views[0]}`}${themes.length > 1 ? '' : ` ${themes[0]}`}`), begin = Date.now(); rmSync(folder, { recursive: true, force: true });
     if (counter) {
-      const all = (await import(pathToFileURL(join(root, 'v6/beans', bean, 'test.mjs')).href)).default.counterchecks, names = counter === 'all' ? Object.keys(all) : [counter];
-      if (counter === 'all') for (const k of Object.keys(KINDS)) if (!Object.values(all).some(c => String(c.red) === k)) { red++; console.log(`✗ ${bean}: keine Gegenprobe, bei der nur ‚${KINDS[k]}‘ rot wird`); }
+      const { counterchecks: all, invisible } = (await import(pathToFileURL(join(root, 'v6/beans', bean, 'test.mjs')).href)).default, names = counter === 'all' ? Object.keys(all) : [counter];
+      if (counter === 'all') for (const k of Object.keys(KINDS)) if (!(k === 'picture' && invisible) && !Object.values(all).some(c => String(c.red) === k)) { red++; console.log(`✗ ${bean}: keine Gegenprobe, bei der nur ‚${KINDS[k]}‘ rot wird`); }
       await inParallel(names, async name => {
         const c = all[name], view = c?.view ?? views[0], theme = c?.theme ?? themes[0], bad = text => { red++; console.log(`✗ ${bean} · Gegenprobe ‚${name}‘: ${text}`); }; if (!c) return bad(`gibt es nicht (${Object.keys(all).join(', ')})`);
         let files; try { files = broken(c); } catch (e) { return bad(e.message); }
