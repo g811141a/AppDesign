@@ -65,12 +65,13 @@ async function readPage({ objects, names, min, max, STYLE, MOTION }) {
     : v && typeof v === 'object' ? depth > 4 ? '‹tief›' : Array.isArray(v) ? v.map(x => plain(x, depth + 1)) : Object.fromEntries(Object.keys(v).sort().map(k => [k, plain(v[k], depth + 1)])) : v === undefined ? '‹undefined›' : v;
   const styleOf = (e, pseudo) => { const c = getComputedStyle(e, pseudo); if (pseudo && (c.content === 'none' || c.content === 'normal')) return null; return STYLE.map(k => c.getPropertyValue(k)).join(' | '); };
   const PROPS = ['value', 'checked', 'indeterminate', 'disabled', 'selectionStart', 'selectionEnd', 'open', 'inert', 'hidden'];
+  // Leeres class zählt wie keins: Es bleibt stehen, wenn das Leuchten beim Antippen (highlight) an und wieder aus ging, und das hängt unter Last an der echten Dauer des Tippens
   const node = (e, base) => {
     const r = e.getBoundingClientRect(), n = v => Math.round(v * 100) / 100, props = {}, text = [...e.childNodes].filter(c => c.nodeType === 3).map(c => c.data).join('·').replace(/\s+/g, ' ').trim();
     for (const k of PROPS) { let v; try { v = e[k]; } catch {} if (v !== undefined && v !== null && v !== false && typeof v !== 'object') props[k] = v; }
     if (e.scrollTop) props.scrollTop = n(e.scrollTop); if (e.scrollLeft) props.scrollLeft = n(e.scrollLeft);
     for (const s of ['', '::before', '::after']) { const v = styleOf(e, s || undefined); if (v) props[MOTION + s] = v; }
-    return { label: label(e), text, box: [n(r.left - base.left), n(r.top - base.top), n(r.width), n(r.height)], attributes: Object.fromEntries([...e.attributes].map(a => [a.name, a.name === 'style' ? a.value.split(/;\s*/).filter(Boolean).sort().join('; ') : a.value]).sort(([a], [b]) => a < b ? -1 : 1)), props,
+    return { label: label(e), text, box: [n(r.left - base.left), n(r.top - base.top), n(r.width), n(r.height)], attributes: Object.fromEntries([...e.attributes].filter(a => a.name !== 'class' || a.value).map(a => [a.name, a.name === 'style' ? a.value.split(/;\s*/).filter(Boolean).sort().join('; ') : a.value]).sort(([a], [b]) => a < b ? -1 : 1)), props,
       children: e instanceof SVGElement ? [e.innerHTML] : [...e.children].filter(c => !/^(SCRIPT|STYLE)$/.test(c.tagName)).map(c => node(c, r)) };
   };
   const collect = () => {
@@ -272,7 +273,7 @@ try {
   }
   if (all && !counter) {
     if (hidden.length) console.log(`  ohne Seite im Katalog und ohne eigene Prüfung, nicht geprüft: ${hidden.join(', ')}`);
-    if (views.length > 1 && themes.length > 1) for (const text of accessibility.unused()) { red++; console.log(`✗ ${browserName} · Bedienungshilfen: ${text}`); }
+    if (!only && views.length > 1 && themes.length > 1) for (const text of accessibility.unused()) { red++; console.log(`✗ ${browserName} · Bedienungshilfen: ${text}`); }
   }
 } catch (e) { red++; console.log(`✗ bean: ${e.message}`); }
 await browser.close();
