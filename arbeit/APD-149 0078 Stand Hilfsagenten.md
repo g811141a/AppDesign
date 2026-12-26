@@ -1,16 +1,18 @@
 # Etappe 1: Stand der Hilfsagenten (Hauptsitzung führt diese Liste)
 
-**Stand 26.12.2026, 00:30 UTC** · Sitzung AppDesign 0078
+**Stand 26.12.2026** · geführt von Sitzung AppDesign 0079
 
 | Auftrag | Stand |
 |---|---|
 | 1.1 Ordner `v6/` | fertig, nachgeprüft |
 | 1.2a Gerüst der Steckbriefe | fertig, nachgeprüft |
 | 1.2 und 1.5 Gruppe 1 bis 6, alle 39 Beans | fertig, nachgeprüft |
-| 1.2 und 1.5 Grundlage (rund 1.000 Sätze, noch ohne Ort) | offen |
+| 1.2 und 1.5 Grundlage: `sources.json` und Abweichungen; die rund 1.000 Sätze bleiben bis 4.5 in der Designrichtlinie | läuft (`… 0079 Stand 1.2 Grundlage.md`) |
 | 1.3a Schichten, Oxlint, Gitleaks | fertig, nachgeprüft |
-| 1.3b Prüfung je Bean, alt gegen neu, Bildvergleich, unbekannte und doppelte Namen | offen |
-| 1.3c axe-core je Bean, Stryker | offen |
+| 1.3b Teil 1: Gerüst mit `decimal`, `segmentedcontrol`, `alert` | läuft (`… 0079 Stand 1.3b.md`) |
+| 1.3b Teil 2: übrige 36 Beans in Gruppen | offen, nach Teil 1 |
+| 1.3c Stryker | läuft (`… 0079 Stand 1.3c Stryker.md`) |
+| 1.3c axe-core je Bean | offen, nach 1.3b Teil 1 |
 | 1.4 Safari-Modell | fertig |
 | 1.2b Seiten ‚Regeln‘, ‚Dokumente‘, ‚Quellen‘ im Bean-Katalog | offen, nach den Steckbriefen |
 | 1.6 Namen | offen, ganz zuletzt |
@@ -26,7 +28,8 @@
 ## Fragen für den Nutzer am Morgen
 
 - Oxlint oder eigene Prüfung
-- Wortlaut der Regeln, die sich mit Etappe 1 ändern
+- Wortlaut der Regeln, die sich mit Etappe 1 ändern (`arbeit/APD-149 0079 Wortlaut Regeln Etappe 1.md`); Empfehlung darin: 0 Nr. 2 und 10 erst mit Schritt 3.3 ändern
+- Korrekturen an `v5/` während des Umbaus: kommen in derselben Version auch nach `v6/`? Steht nicht im Plan, Empfehlung ja
 - `v6/` auf `main` erst nach einer Version mit der Korrektur in `tests/version.mjs`
 - Plan Kapitel 5: Die Ringe sind größer als beschrieben (`arbeit/APD-149 0078 Stand 1.1.md`, `… Stand 1.2a.md`)
 - `scope` für `menu`, `keyboardlayoutguide`, `measure`
