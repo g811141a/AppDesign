@@ -14,6 +14,9 @@ const submenu = (chosen, glass) => [...['Automatisch', 'Hell', 'Dunkel'].map(n =
 const BARE_URL = new URL('../../../werkzeug/out/bean/ohne-storage.html', import.meta.url), BARE = `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Ohne storage</title><link rel="stylesheet" href="../../../v5/design.css"></head><body><aside id="side" hidden></aside><main id="app"><button type="button" id="sideMore" aria-haspopup="menu" aria-expanded="false">Mehr</button></main><dialog id="dlg"></dialog><dialog id="msg"></dialog>
 <script src="../../../v5/ui.js"></script><script>document.getElementById('sideMore').onclick = e => AD.presentation.present('menu', [AD.appearance.menuItem()], { sourceItem: e.currentTarget }); AD.appearance.refresh();</script></body></html>`;
 
+// nur einmal: Alt, neu und beide Ansichten laden sie gleichzeitig, beim erneuten Schreiben wäre sie einen Augenblick leer
+let written = false; const writeBare = () => { if (written) return; written = true; mkdirSync(new URL('./', BARE_URL), { recursive: true }); writeFileSync(BARE_URL, BARE); };
+
 export default {
   objects: () => ({ appearance: AD.appearance }),
   steps: [
@@ -41,7 +44,7 @@ export default {
     ['Neu geladen (J-3)', async t => { t.is('APD-120/J-3 die Wahl bleibt', await t.onDevice({}, async page => { const h = appearanceHandle(page); await h.press('dark'); await h.press('glass'); await page.reload(); await page.waitForFunction(() => window.__katalog); return [await h.look(), await h.saved()]; }), [look('dark', 'dark', true), ['dark', false]]); }, behaviour],
     ['Ohne storage (T-36)', async t => {
       t.is('APD-135/T-36 die Wahl gilt nur auf der Seite, nichts gespeichert', await t.onDevice({ colorScheme: 'dark' }, async page => {
-        mkdirSync(new URL('./', BARE_URL), { recursive: true }); writeFileSync(BARE_URL, BARE); const ready = () => page.waitForFunction(() => typeof AD !== 'undefined' && AD.appearance), h = appearanceHandle(page), keys = () => page.evaluate(() => JSON.stringify(localStorage)), idle = () => page.evaluate(() => window.__idle());
+        writeBare(); const ready = () => page.waitForFunction(() => typeof AD !== 'undefined' && AD.appearance), h = appearanceHandle(page), keys = () => page.evaluate(() => JSON.stringify(localStorage)), idle = () => page.evaluate(() => window.__idle());
         await page.goto(BARE_URL.href); await ready(); const first = await h.look(), before = await keys(); await h.openMenu(); await idle(); await h.openSubmenu(); await idle(); await h.glassSwitch().evaluate(b => b.click()); await idle(); await h.choose('Hell'); await idle(); const chosen = await h.look(), same = await keys() === before; await page.reload(); await ready(); return [first, chosen, same, await h.look()];
       }), [look('dark', 'auto'), look('light', 'light', true), true, look('dark', 'auto')]);
     }, behaviour],

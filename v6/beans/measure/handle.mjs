@@ -14,8 +14,8 @@ export const measureHandle = page => {
     selectable: () => page.locator('.menu .note.halten').evaluate(e => { const c = getComputedStyle(e); return [c.userSelect || c.webkitUserSelect, getSelection().toString()]; }),
     // Die Messung selbst: an, Zeilen. freeze: keine Zeile je Bild mehr, sonst ruht die Seite nie
     running: () => page.evaluate(() => AD.measurement && AD.measurement.an), freeze: () => page.evaluate(() => cancelAnimationFrame(AD.measurement.bild)), lines: () => page.evaluate(() => [...AD.measurement.zeilen]),
-    // so tun, als liefe sie seit seconds, und das Menü im selben Augenblick öffnen: mit dem Tippen auf die Schaltfläche sind es count Zeilen
-    openMenuAfter: (seconds, count) => page.evaluate(([s, n, source]) => { const m = AD.measurement; m.start = performance.now() - s * 1000; while (m.zeilen.length < n + 1) m.zeilen.push('0'); m.zeilen.length = n + 1; document.querySelector(source).click(); }, [seconds, count, SOURCE]),
+    // so tun, als liefe sie seit seconds mit count Zeilen, und das Menü im selben Augenblick öffnen, sonst zeigen alt und neu manchmal eine andere Sekunde. Läuft sie, zählt das Tippen auf die Schaltfläche mit
+    openMenuAfter: (seconds, count) => page.evaluate(([s, n, source]) => { const m = AD.measurement; m.start = performance.now() - s * 1000; const length = n + (m.an ? 1 : 2); while (m.zeilen.length < length) m.zeilen.push('0'); m.zeilen.length = length; document.querySelector(source).click(); }, [seconds, count, SOURCE]),
     // seit fünf Minuten und einer Sekunde: die nächste Zeile beendet sie
     timeUp: () => page.evaluate(() => { AD.measurement.start = performance.now() - AD.MEASURE_MAX_MS - 1000; AD.measureLine('grenze'); }),
     // work() in der Seite ausführen: welche Ereignisse kamen dazu?
