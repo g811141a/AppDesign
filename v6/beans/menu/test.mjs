@@ -1,7 +1,7 @@
 // Prüfungen der Bean menu (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs menu. Eigene Schaltflächen liegen über der Vorführung von presentation, damit jede Lage vorkommt.
 // APD-62/M-1 bis M-11, APD-87/E-1 bis E-11, APD-187/T-1 bis T-3 und APD-118/X-2 bis X-6 stammen aus tests/ablauf.mjs, S-1, S-4, S-13 und S-24 (APD-149) aus tests/presentation.mjs.
 // Anderswo geprüft: welche Punkte und Texte im Menü stehen in commands (R-4.1, R-4.10 bis R-4.14), Stapel, Durchlass (R-1.4) und Sprechblase in presentation, langes Drücken in longpress, Glas (R-3.9) in appearance, Messung in measure. Nur am Gerät: das Gefühl beim Wachsen, am oberen Rand kein Klick.
-import { checkMehrKnopf, checkMenuPosition, checkWachsen } from '../../../tests/ablauf.mjs';
+import { checkMehrKnopf, checkWachsen, finger } from '../../../tests/ablauf.mjs';
 import { menuHandle } from './handle.mjs';
 
 const behaviour = { dark: false };
@@ -69,7 +69,11 @@ export default {
       await open(t, '#ownMore'); await t.page.evaluate(() => document.querySelector('.layer').click()); await t.settle(); t.is('Klick ohne Finger schließt auch', await h.count(), 0); await open(t, '#ownMore'); t.is('Wischen bewegt die Seite dahinter nicht', await t.page.evaluate(() => { const e = new Event('touchmove', { cancelable: true }); document.querySelector('.layer').dispatchEvent(e); return e.defaultPrevented; }), true); await shut(t);
     }, behaviour],
     ['Mehr-Schaltfläche (E-1 bis E-11)', async t => { t.is('APD-87', await checkMehrKnopf(t.page, { sel: '#ownMore', untermenue: 'Ansicht' }), []); await t.settle(); }, behaviour],
-    ['Lage mit dem Finger (T-2, T-3)', async t => { await t.settle(); t.is('APD-187', await checkMenuPosition(t.page, { sel: '#ownMore' }), []); await t.settle(); }, behaviour],
+    // wie checkMenuPosition in tests/ablauf.mjs, gemessen erst, wenn die Seite ganz ruht: Dort maß WebKit unter Last mitten im Wachsen
+    ['Lage mit dem Finger (T-2, T-3)', async t => {
+      const h = menuHandle(t.page), at = []; for (const ms of [0, 120, 400]) { const b = await h.anchorBox('#ownMore'); await finger(t.page, '#ownMore', ms ? [['warte', ms]] : [], { fangen: false }); await t.settle(); const m = await h.box(); t.ok(`APD-187/T-3 Finger ${ms} ms: 8 px unter der Schaltfläche in Ruhegröße (${JSON.stringify([m, b])})`, near(m.top, b.bottom + 8, .6)); at.push(m); await shut(t); }
+      t.ok(`APD-187/T-2 die Lage hängt nicht davon ab, wie lange der Finger liegt (${JSON.stringify(at)})`, at.every(m => near(m.top, at[0].top, .6) && near(m.left, at[0].left, .6)));
+    }, behaviour],
     ['Wachsen (M-1 bis M-8)', async t => { const { width, height } = t.page.viewportSize(); t.is('APD-62', await checkWachsen(t.page, { menue: '#ownMore', untermenue: 'Ansicht', kontext: () => t.page.evaluate(() => { document.querySelector('#ownList').hidden = false; ownOpen('ownRow2', 'few', 'beside'); }), drehen: t.phone ? null : [height, width] }), []); await shut(t); await (t.phone ? t.resize(402, 812) : t.resize(1194, 802)); }, behaviour],
     ['Bewegung reduzieren (M-7)', async t => { await t.page.emulateMedia({ reducedMotion: 'reduce' }); await t.settle(); t.is('APD-62/M-7 nur Überblenden', await checkWachsen(t.page, { menue: '#ownMore', untermenue: 'Ansicht' }), []); await shut(t); await t.page.emulateMedia({ reducedMotion: null }); await t.settle(); }, behaviour],
     ['Kontextmenü', async t => {
