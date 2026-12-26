@@ -176,6 +176,8 @@ async function open(bean, side, files, view, theme, test, card, fail, device = {
   await page.route(/\/v5\/[^/]+$/, r => { const f = new URL(r.request().url()).pathname.split('/').pop(); if (!files[f]) return r.continue(); served.add(f); return r.fulfill({ body: files[f], contentType: `${TYPE[f.split('.').pop()]}; charset=utf-8` }); });
   await page.goto(new URL('katalog/index.html', base).href);
   await page.waitForFunction(() => window.__katalog); await page.evaluate(record);
+  // Die Vergleichsbilder gehören zum Katalog, nicht zur Bean: WebKit verkleinert sie nach dem Drehen nicht immer gleich. Platz und Namen bleiben
+  await page.addStyleTag({ content: '.bk-picture img { opacity: 0; }' });
   if (!served.has('ui.js') || !served.has('design.css')) throw new Error(`der Katalog lädt nicht ${side}, sondern v5/ (umgeleitet: ${[...served].join(', ') || 'nichts'})`);
   const shown = test.catalog ?? bean;   // Bean ohne eigene Seite im Katalog: catalog nennt die Seite, auf der man sie sieht
   await page.click(`#side [data-bean="${shown}"]`);
