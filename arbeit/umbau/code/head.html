@@ -1,0 +1,9 @@
+<link rel="stylesheet" href="lib/base.css">
+<link rel="stylesheet" href="lib/styles.css">
+<script>
+  // gewählten Stil eintragen, bevor etwas zu sehen ist
+  for (const [kind, names] of [['form', ['round', 'soft']], ['color', ['apple', 'slate']]]) {
+    const saved = localStorage.getItem(`packliste.style.${kind}`);
+    document.documentElement.dataset[kind] = names.includes(saved) ? saved : names[0];
+  }
+</script>

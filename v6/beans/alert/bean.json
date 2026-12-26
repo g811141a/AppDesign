@@ -1,0 +1,41 @@
+{
+  "id": "alert",
+  "title": "Hinweisfenster",
+  "area": "Fenster und Meldungen",
+  "summary": "Kleines Fenster mit rundem x für eine Meldung ohne Entscheidung, z. B. nach dem Teilen. Steht ein Dateiname darin, wird das Fenster am iPad so breit, dass er in einer Zeile steht.",
+  "since": "4.64.0",
+  "scope": "app",
+  "requires": ["keyboardlayoutguide", "presentation", "scrollview", "sheet"],
+  "optional": [],
+  "ports": [],
+  "settings": {
+    "fitFileName": { "default": true, "text": "Am iPad wächst das Fenster mit dem Dateinamen (höchstens Bildschirmbreite − 32 px); am iPhone ohne Wirkung." }
+  },
+  "readOnly": {
+    "open": "Ist das Fenster offen?"
+  },
+  "methods": {
+    "showModal(title, message, { wide, action, sourceItem })": "Zeigt das Fenster; erfüllt beim Schließen. message = HTML oder ein fertiges Element; action = blaue Schaltfläche unter dem Text; sourceItem = Quelle, die getönt bleibt, bis das Fenster zu ist.",
+    "close()": "Schließt das Fenster."
+  },
+  "events": {
+    "close": "Das Fenster ist geschlossen."
+  },
+  "rules": [
+    { "id": "R-10.8", "title": "Dateiname im Hinweisfenster", "text": "Dateiname im Hinweisfenster: steht allein in einer eigenen Zeile unter dem Satz, fett und zentriert, ohne Punkt danach. Am iPad wird das Fenster so breit, dass der Name in einer Zeile steht – mindestens so breit wie sonst, höchstens Bildschirmbreite − 32 px (quer also breiter als hoch); passt er auch dann nicht, bricht er nur nach einem Leerzeichen um – nur ein Wort, das länger ist als die Zeile, bricht in sich (R-6.3). Am iPhone bleibt die Breite wie bei jedem Hinweisfenster", "check": "ablauf.mjs – checkDateiname (Backup, Ausgabe, Abgleichbericht; vier Lagen, große Schrift; iPad: eine Zeile und Höchstbreite; Gegenprobe)" },
+    { "id": "R-4.3", "title": "Meldung im kleinen Fenster", "text": "Meldung im kleinen Fenster mit höchstens einer Schaltfläche zu den Einzelheiten", "check": "hig.mjs" },
+    "Meldung mit Weiterweg: ein kleines Fenster darf unter dem Text eine blaue Schaltfläche haben, die zu den Einzelheiten führt (AD.presentation.present('alert', { title, message, action: { label, icon, run } }), z. B. ‚Abgleichbericht anzeigen‘); sie schließt das Fenster und öffnet die Einzelheiten. Ohne Einzelheiten keine Schaltfläche (R-4.3).",
+    "Meldung (ohne Entscheidung, z. B. Fehler) und Ergebnisfenster: x links oben, Titel, Text und Schaltflächen zentriert (R-3.10); höchstens eine Schaltfläche zu den Einzelheiten (10).",
+    { "id": "R-1.8", "see": "liveregion" }
+  ],
+  "notes": [
+    "Zahlen in Klammern meinen Abschnitte der Designrichtlinie allgemein: 7 Fenster, 10 Ausgabe, Teilen und Meldungen, 15.7 Sprechblase, 15.19 Backup erstellen und Backup laden.",
+    "ein zweiter Dialog nur für Meldungen. Er ist vom Dialog der Fenster (sheet) getrennt und liegt über einem offenen Fenster, zum Beispiel mit dem Ergebnis nach dem Teilen aus der Vorschau.",
+    "Genannte Regeln an anderer Stelle: Eine Abfrage mit Entscheidung ist kein Hinweisfenster, sondern die Sprechblase (R-4.3 in presentation). R-3.10 (Text und Schaltflächen mittig) steht in notice, R-6.3 (kein Text ragt hinaus) in der Grundlage. Lage, Ziehen und Breite der Fenster (R-4.6, R-4.8 in sheet) gelten für Meldungen nicht.",
+    "Die Bean rechnet Breite, Höhe und Lage auf einmal: so breit, wie der Inhalt braucht, mindestens 360 px × Textgröße (breit 600 px × Textgröße), höchstens der sichtbare Bereich mit 16 px Rand je Seite. Das sind die ‚32 px‘ aus R-10.8. Ist der Inhalt höher, rollt der Text.",
+    "Ersetzt seit 4.67.0 die Bean hinweis (Schnittstelle englisch, Aussehen unverändert). ui.js legt die eine Bean der Seite an, die App zeigt eine Meldung über AD.presentation.present mit der Art alert."
+  ],
+  "sources": [
+    { "title": "HIG – Alerts", "url": "https://developer.apple.com/design/human-interface-guidelines/alerts", "checked": "2026-12-25", "text": "Ein Alert unterbricht und ist für Wichtiges gedacht, möglichst nicht nur zur Information und nicht beim Start. Er hat einen Titel, einen kurzen Text und höchstens drei Schaltflächen. Wir übernehmen Titel und kurzen Text, zeigen darin aber auch reine Ergebnisse, geschlossen wird mit dem x statt mit ‚OK‘. Entscheidungen gehören bei uns in die Sprechblase." }
+  ]
+}

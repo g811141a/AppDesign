@@ -1,0 +1,14 @@
+/* R-3.5 Anheben (seit 4.48.0, APD-105; seit 5.12.0 .lifted der AD-Bean longpress): ein Eintrag mit eigener Aktion für langes Drücken hebt sich ab 0,15 s an – wächst, Schatten;
+   in der Kapsel (Smiley) wächst das Zeichen und wirft Schatten, damit nichts am Rand der Kapsel abgeschnitten wird */
+.lifted { position: relative; z-index: 2; transform: scale(1.03); box-shadow: var(--shadow-2) !important; opacity: 1 !important;
+  transition: transform .45s ease-out, box-shadow .45s; }
+/* Seit 4.48.1 (APD-106 Variante C, Muster arbeit/APD-106 Smiley Muster.html): in der Kapsel (Smiley) hebt sich das Zeichen auf einem hellen
+   Kreis mit Schatten als eigene Ebene über die Leiste (.lift-layer, setzt die AD-Bean longpress) – die Kapsel schneidet nichts ab; der drop-shadow am Emoji war
+   am Gerät nicht zu sehen (Messung 01.11.2026) */
+.ad-segmentedcontrol > .ad-segmentedcontrol-scroll button.lifted { transform: none; box-shadow: none !important; filter: none; }
+.lift-layer { position: fixed; z-index: 60; pointer-events: none; display: grid; place-items: center; border-radius: 50%; background: #fff;
+  box-shadow: var(--shadow-2); transform: scale(1); opacity: 1;
+  transition: transform .35s cubic-bezier(.2,.9,.3,1.2), opacity .15s; -webkit-user-select: none; user-select: none; }
+.lift-layer.up { transform: scale(1.3); }
+.lift-layer.gone { opacity: 0; transform: scale(1); }
+@media (prefers-reduced-motion: reduce) { .lifted, .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button.lifted, .lift-layer, .lift-layer.up { transform: none; transition: opacity .15s; } }

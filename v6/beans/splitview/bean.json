@@ -1,0 +1,81 @@
+{
+  "id": "splitview",
+  "title": "Spalten",
+  "area": "Navigation und Suche",
+  "summary": "Liste und Inhalt: am iPad nebeneinander, die Seitenleiste lässt sich aus- und einblenden; am iPhone eine Spalte, der Inhalt schiebt sich herein und lässt sich zurückwischen.",
+  "since": "5.18.0",
+  "scope": "app",
+  "requires": ["alert", "highlight", "keyboardlayoutguide", "measure", "presentation", "scrollview", "sheet", "swipeactions"],
+  "optional": ["scrollanchor"],
+  "ports": [],
+  "settings": {
+    "primary": { "required": true, "text": "Funktion der App: zeichnet die Liste in #side (iPad Seitenleiste, iPhone Startliste)." },
+    "secondary": { "required": true, "text": "Funktion der App: zeichnet den Inhalt in #app." },
+    "hasDetail": { "defaultCode": "() => true", "text": "Ist ein Eintrag offen? Ohne Eintrag steht am iPhone die Startliste da." },
+    "scrollanchor": { "default": null, "text": "AD-Bean scrollanchor der Liste – sie bleibt beim Neuaufbau und Drehen stehen." }
+  },
+  "readOnly": {
+    "isCollapsed": "iPhone-Aufbau: eine Spalte.",
+    "topColumn": "Was im iPhone-Aufbau zu sehen ist: 'primary' (Liste) oder 'secondary' (Inhalt).",
+    "displayMode": "iPad: 'twoBesideSecondary' (Seitenleiste neben dem Inhalt) oder 'secondaryOnly' (ohne).",
+    "opened": "Seit dem Neuladen wurde ein Eintrag geöffnet – vorher ist am iPhone keiner blau (R-7.2).",
+    "primaryColumnWidth": "Breite der Seitenleiste in px."
+  },
+  "methods": {
+    "render({ primary, secondary, keepWidth })": "Neu aufbauen, ohne Angabe beide Spalten. keepWidth: true hält die Breite der Hauptliste, solange eine Unterliste zu sehen ist; false misst wieder.",
+    "show(column, change, { animated })": "'secondary' öffnet einen Eintrag: change ändert den Zustand der App und baut neu auf, am iPhone schiebt er sich herein. 'primary' geht am iPhone zurück und blendet am iPad die Seitenleiste ein. animated: false ohne Bewegung.",
+    "hide(column)": "'primary' blendet die Seitenleiste aus (iPad).",
+    "toggle()": "Seitenleiste aus- bzw. einblenden (iPad)."
+  },
+  "events": {
+    "willShow": "Eine Spalte erscheint – { column }; nicht bei einem abgebrochenen Wischen.",
+    "willHide": "Eine Spalte verschwindet – { column }.",
+    "collapse": "Wechsel zwischen iPhone- und iPad-Aufbau – { isCollapsed }."
+  },
+  "rules": [
+    { "id": "R-7.5", "title": "Navigation und Gesten", "text": "Navigation und Gesten (wie iOS 26): im iPhone-Aufbau schiebt sich der Inhalt beim Öffnen herein und beim Zurück hinaus; Zurückwischen von überall im Inhalt folgt dem Finger, vom linken Rand (24 px) auch über seitlich rollendem Inhalt, fertig nach halber Breite oder schnellem Wischen, sonst federt es zurück; am iPad hoch und quer holt Wischen nach rechts die ausgeblendete Seitenleiste herein, der Inhalt rückt mit und wird beim Einrasten schmaler, ausblenden nur mit panel-left (gleitet). Vorrang an einer Stelle: senkrechtes Rollen, eigenes waagrechtes Rollen (außer am linken Rand), Felder, Schaltflächen, Kapseln, Schnellroll-Griff; nicht nach langem Drücken und nicht bei offenem Fenster, Menü oder offener Sprechblase; Tastatur schließt zuerst; Drehen beim Ziehen = Zustand wie vorher; Wischen tippt nie an; ‚Bewegung reduzieren‘ überblendet; je Bild nur transform und opacity", "check": "ablauf.mjs – checkNavigation; am Gerät: Wischgefühl, Rand mit dem Daumen, versehentliches Zurück, Home-Bildschirm-App, VoiceOver" },
+    { "id": "R-7.2", "title": "Start im iPhone-Aufbau in der Startliste", "text": "Start im iPhone-Aufbau in der Startliste: jedes Neuladen zeigt im iPhone-Aufbau (auch iPad im schmalen Fenster) die Startliste ganz oben ohne blauen Eintrag; der iPad-Aufbau öffnet den aktuellen Eintrag; Rückkehr aus dem Hintergrund ändert nichts", "check": "start.mjs; am Gerät (App neu öffnen)" },
+    "Wann: iPhone hoch und quer sowie sehr schmale Fenster – unter 700 px breit oder unter 500 px hoch.",
+    "Regel R-1.1: gleiche Bausteine und Bedienung wie am iPad, nur eine Seite nach der anderen statt Seitenleiste.",
+    "Startliste = Seitenleiste: die Startliste ist die Seitenleiste #side als ganze Seite (#side.page) – kein eigener Nachbau.",
+    "Start (R-7.2): kein Eintrag blau, weil nichts geöffnet ist (HIG 4); nach ‚Zurück‘ ist der zuletzt geöffnete blau.",
+    "Es entscheidet der Aufbau (isPhone()), nicht das Gerät; was als Neuladen zählt: 13. Die App merkt sich den Start-Eintrag trotzdem, damit ein breiteres Fenster ihn mit der Seitenleiste zeigt.",
+    "Seitenwechsel und Zurückwischen (R-7.5, wie iOS 26): Öffnen aus der Startliste schiebt den Inhalt von rechts herein, die Liste weicht ein Drittel nach links und dunkelt leicht ab; die Zurück-Schaltfläche schiebt ihn wieder hinaus (R-1.12).",
+    "Zurück geht es auch durch Wischen nach rechts von überall im Inhalt – die Seite folgt dem Finger, die Startliste ist darunter zu sehen; fertig nach halber Breite oder schnellem Wischen (über 0,3 px/ms in den letzten 100 ms), sonst federt sie zurück.",
+    "Vorrang haben das senkrechte Rollen, Bereiche mit eigenem waagrechtem Rollen (nicht in den 24 px am linken Rand), Felder, Schaltflächen, Kapseln, Kapsel und Schnellroll-Griff; entschieden wird nach 10 px (deutlich waagrecht, 1,2 × so weit wie senkrecht, nach rechts); wer erst hält (langes Drücken), wischt nicht.",
+    "Bei offener Tastatur schließt das Wischen sie und geht zurück. Der Rollstand der Startliste bleibt, der zuletzt geöffnete Eintrag ist blau (R-7.2). ‚Bewegung reduzieren‘: Überblenden statt Schieben, auch beim Wischen. VoiceOver: Zurück-Schaltfläche, ‚Zurück‘-Geste (Escape).",
+    "Verhalten: beim Start immer eingeblendet, quer und hoch fest links neben dem Inhalt (wie Apple tile), mit dem aktuellen Eintrag geöffnet (im iPhone-Aufbau stattdessen die Startliste ohne blauen Eintrag, R-7.2); mit panel-left aus- und einblendbar (gleitet, bis zum nächsten Start); keine Abdunkelung, die Auswahl lässt sie stehen. Bei offener Tastatur folgt sie dem sichtbaren Bereich (--vv-top).",
+    "Gesten (R-7.5): Hoch wie quer: ist sie ausgeblendet, holt Wischen nach rechts von überall im Inhalt sie herein – sie folgt dem Finger und der Inhalt rückt mit; fertig nach halber Breite oder schnellem Wischen, dann rastet sie links ein und der Inhalt wird schmaler (der oberste Eintrag bleibt), sonst federt sie zurück. Ausblenden nur mit panel-left (gleitet, R-1.12) – nach links wischen blendet sie nie aus; auf einer Kachel zeigt es die Wischaktionen.",
+    { "id": "R-8.1", "title": "Drehen ändert nur die Anordnung", "text": "Drehen (R-8.1): die Seitenleiste behält ihren Zustand – sichtbar bleibt sichtbar (neben dem Inhalt), ausgeblendet bleibt ausgeblendet; technisch ein einziger Zustand für quer und hoch, den nur Tippen bzw. ein fertiges Wischen ändert (Schaltfläche panel-left bzw. Hereinwischen, R-7.5) – nie das Drehen und keine Zwischengrößen, die iOS beim Drehen meldet; Drehen während des Ziehens bricht es ab.", "check": "ablauf.mjs – checkSideToggle; am Gerät: Drehen" },
+    "Maße und Aussehen: schwebend wie in Safari – eigenes Rechteck mit 10 px Abstand oben und links und 4 px unten (der Schatten endet fast am unteren Bildschirmrand), Radius 22 px, Lichtkante --btn-rim und Schatten --shadow-1 wie die Schaltflächen; so breit wie Kopf bzw. längster Titel, 340–420 px; Hintergrund --bg (wie die iPhone-Startliste, damit die weißen Kacheln sich abheben).",
+    { "id": "R-7.1", "see": "sidebarlist" },
+    { "id": "R-1.1", "see": "base" },
+    { "id": "R-1.13", "see": "base" }
+  ],
+  "notes": [
+    "Ein- und Ausblenden, Breite und Gesten übernimmt die AD-Bean splitview, die Lage der Liste hält die AD-Bean scrollanchor (Liste in 15).",
+    "Aufbau und Aussehen der Liste (Kopf, Kacheln, Backup-Kachel) stehen bei der Bean sidebarlist, die Kopfzeile des Inhalts mit panel-left und der Zurück-Schaltfläche bei navigationbar. panel-left ist die Schaltfläche, die die Seitenleiste aus- und einblendet.",
+    "Technisch: isPhone() in ui.js; <html> bekommt die Klasse phone (applyLayout, auch beim Drehen); die AD-Bean splitview baut Liste und Inhalt bei einem Wechsel neu auf.",
+    "Technisch: AD-Bean splitview (show, hide, toggle); je Bild nur transform und opacity (Web-Animation), wo gewischt werden kann touch-action: pan-y pinch-zoom (html.wischt); ist die Geste entschieden, verhindert ui.js touchmove – Safari rollt dann nicht mehr dazwischen (13 Wischgesten).",
+    "Als Neuladen zählt jeder neue Aufbau der Seite: die App weggewischt, von iOS im Hintergrund beendet oder eine neue Version geladen. Safari nennt den Grund nicht (13).",
+    "R-1.12 beschreibt die Bewegung: eine Feder ohne Nachschwingen wie an der Seitenleiste in Notizen, Antwortzeit 0,35 s. ‚HIG 4‘ ist Zeile 4 der HIG-Checkliste (16): Was zu einem Inhalt führt, bleibt markiert, solange dieser offen ist.",
+    "In Safari selbst gehört das Wischen vom linken Rand dem Verlauf des Browsers. Sauber wirkt die Geste deshalb nur in der App vom Home-Bildschirm.",
+    "‚Verhalten‘, ‚Gesten‘ sowie ‚Maße und Aussehen‘ beschreiben die Seitenleiste am iPad. Seitenwechsel, Zurückwischen und Vorrang gelten im iPhone-Aufbau, der Vorrang auch beim Hereinwischen der Seitenleiste.",
+    "Startliste heißt die Seitenleiste im iPhone-Aufbau, dort füllt sie die ganze Seite. Der iPhone-Aufbau gilt auch in einem schmalen Fenster am iPad. R-1.1 verlangt gleiche Bausteine und gleiche Bedienung auf beiden Geräten.",
+    "Apple: HIG – Layout · HIG – Navigation · Vorbild Notizen auf dem iPhone (iOS 26, apple-referenz/iphone/notizen).",
+    "Abschnittsnummern in Klammern (z. B. 15.4) und Verweise wie ‚13‘ oder ‚16‘ meinen die Designrichtlinie allgemein."
+  ],
+  "sources": [
+    { "title": "HIG – Split views", "url": "https://developer.apple.com/design/human-interface-guidelines/split-views", "checked": "2026-11-19", "text": "In jeder Spalte, die zu einem Inhalt führt, bleibt die Auswahl dauerhaft hervorgehoben. Deshalb ist der offene Eintrag am iPad blau, solange sein Inhalt daneben steht." },
+    { "title": "UIKit – UISplitViewController", "url": "https://developer.apple.com/documentation/uikit/uisplitviewcontroller", "checked": "2026-12-22", "text": "Die geteilte Ansicht entscheidet selbst, ob eine oder zwei Spalten zu sehen sind, und bringt die Wischgeste mit. Sie ist das Vorbild der ganzen Bean, mit primary und secondary als Namen der Spalten." },
+    { "title": "UIKit – isCollapsed", "url": "https://developer.apple.com/documentation/uikit/uisplitviewcontroller/iscollapsed", "checked": "2026-12-22", "text": "Sagt, ob gerade nur eine Spalte zu sehen ist. Bei uns heißt dasselbe isCollapsed und meint den iPhone-Aufbau." },
+    { "title": "UIKit – preferredPrimaryColumnWidth", "url": "https://developer.apple.com/documentation/uikit/uisplitviewcontroller/preferredprimarycolumnwidth", "checked": "2026-12-22", "text": "Die Breite der Spalte gehört zur geteilten Ansicht, mit Wunsch-, Mindest- und Höchstwert, nicht zur gerade gezeigten Liste. Darum misst bei uns die Bean die Breite (340–420 px) und hält sie auch bei einer Unterliste." },
+    { "title": "UIKit – SplitBehavior.tile", "url": "https://developer.apple.com/documentation/uikit/uisplitviewcontroller/splitbehavior-swift.enum/tile", "checked": "2026-10-31", "text": "Seitenleiste und Inhalt stehen nebeneinander, und der Inhalt bleibt voll bedienbar. So steht unsere Seitenleiste am iPad quer und hoch." },
+    { "title": "UIKit – SplitBehavior.overlay", "url": "https://developer.apple.com/documentation/uikit/uisplitviewcontroller/splitbehavior-swift.enum/overlay", "checked": "2026-10-31", "text": "Die Seitenleiste liegt über dem Inhalt. Das haben wir auch für das iPad hoch verworfen (APD-97)." },
+    { "title": "UIKit – preferredSplitBehavior", "url": "https://developer.apple.com/documentation/uikit/uisplitviewcontroller/preferredsplitbehavior", "checked": "2026-10-31", "text": "Von Haus aus wählt das System das Verhalten nach dem verfügbaren Platz. Wir legen es fest: am iPad immer nebeneinander." },
+    { "title": "UIKit – interactivePopGestureRecognizer", "url": "https://developer.apple.com/documentation/uikit/uinavigationcontroller/interactivepopgesturerecognizer", "checked": "2026-12-22", "text": "Vom vorderen Bildschirmrand führt Wischen immer zurück. Wie breit dieser Rand ist, steht dort nicht. Bei uns sind es 24 px, und dort wirkt die Geste auch über seitlich rollendem Inhalt." },
+    { "title": "UIKit – interactiveContentPopGestureRecognizer", "url": "https://developer.apple.com/documentation/uikit/uinavigationcontroller/interactivecontentpopgesturerecognizer", "checked": "2026-12-25", "text": "Seit iOS 26 geht es auch aus der ganzen Fläche des Inhalts zurück, wo die Randgeste nicht greift. Das übernehmen wir als Zurückwischen von überall im Inhalt." },
+    { "title": "Apple Developer Forums – Zurückwischen in iOS 26", "url": "https://developer.apple.com/forums/thread/791605", "checked": "2026-10-22", "text": "Das Zurückwischen von überall nimmt Elemente mit eigener Geste aus, etwa Regler und waagrecht rollende Bereiche. Daraus ist unsere Reihenfolge des Vorrangs entstanden." },
+    { "title": "SwiftUI – NavigationStack", "url": "https://developer.apple.com/documentation/swiftui/navigationstack", "checked": "2026-11-26", "text": "SwiftUI führt die Navigation als Liste der offenen Seiten. Wir haben nur zwei Ebenen, Liste und Inhalt, deshalb genügt topColumn." }
+  ]
+}

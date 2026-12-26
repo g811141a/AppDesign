@@ -1,0 +1,22 @@
+/* Komponente Sprechblase (Abfrage): an der angetippten Schaltfläche; rote Schaltfläche, darunter der Weg zurück */
+.pop { position: fixed; z-index: 30; width: min(max(320px, calc(320px * var(--f-body))), calc(100vw - 24px - var(--safe-left) - var(--safe-right)));   /* B2 */
+  background: var(--card); border-radius: 14px; border: .5px solid var(--btn-rim); box-shadow: var(--shadow-2); padding: 16px; text-align: center; }
+.pop p { margin: 0 0 14px; font-size: var(--t-subhead); color: var(--muted); }
+.pop .btns { display: flex; flex-direction: column; gap: 10px; }
+.pop .btns button { width: 100%; }
+/* Seit 4.10.0 (R-9.2): Sprechblase mit Kacheln – je Weg eine Kachel mit Erklärung (gleiche Schrift wie der Text oben) und Schaltfläche */
+.pop.wide { width: min(max(400px, calc(400px * var(--f-body))), calc(100vw - 24px)); }
+.pop .tiles { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+.pop .tile { background: var(--bg); border-radius: 14px; padding: 12px; text-align: left; }
+.pop .tile p { margin: 0 0 10px; font-size: var(--t-subhead); color: var(--muted); }
+.pop .tile button { width: 100%; }
+/* Seit 4.9.1: iPhone quer – Sprechblase breiter, damit sie ohne Wischen ganz zu sehen ist (R-4.5) */
+@media (max-height: 500px) { .pop, .pop.wide { width: min(640px, calc(100vw - 24px)); } .pop .btns, .pop .tiles { flex-direction: row; } .pop .tile { flex: 1; display: flex; flex-direction: column; justify-content: space-between; } }
+/* B2: ab AX1 stehen Schaltflächen und Kacheln immer untereinander (auch iPhone quer) */
+html.ts-ax .pop .btns, html.ts-ax .pop .tiles { flex-direction: column; }
+/* ===== part ===== */
+/* Seit 4.60.0 (APD-30/V-7, V-8, R-1.4): solange eine Sprechblase offen ist, ist alles daneben leicht eingegraut (Schwarz 20 %, hell und dunkel)
+   und gesperrt – daneben tippen ändert nichts. Gehört sie zu einer offenen Kachel der Wischaktionen, bleibt diese frei (Loch im Grau, ui.js) */
+.layer.schleier { background: rgba(0,0,0,.2); }
+.layer.schleier.mit-loch { background: none; overflow: hidden; }
+.schleier-loch { position: fixed; border-radius: 22px; box-shadow: 0 0 0 200vmax rgba(0,0,0,.2); pointer-events: none; }

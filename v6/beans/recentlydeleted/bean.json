@@ -1,0 +1,68 @@
+{
+  "id": "recentlydeleted",
+  "title": "Zuletzt gelöscht",
+  "area": "Inhalt",
+  "summary": "Gelöschte Einträge bleiben 30 Tage (je App einstellbar) unter ‚Zuletzt gelöscht‘ und lassen sich wiederherstellen – wie in Notizen. Löschen fragt nicht, nur ‚Endgültig löschen‘.",
+  "since": "4.71.0",
+  "scope": "use",
+  "requires": ["backup", "dateformatter", "liveregion", "notice", "presentation"],
+  "optional": [],
+  "ports": [],
+  "settings": {
+    "data": { "required": true, "text": "Funktion, die die Daten der App liefert (z. B. () => db)." },
+    "list": { "required": true, "text": "Feld der zentralen Liste in den Daten (z. B. trips)." },
+    "field": { "default": "recentlyDeleted", "text": "Feld für ‚Zuletzt gelöscht‘ – je Eintrag { id, item, at, on }; kommt so ins Backup." },
+    "days": { "default": 30, "text": "Frist in Kalendertagen; danach endgültig gelöscht (beim Start, um 0:00, beim Lesen)." },
+    "nouns": { "default": null, "text": "Einzahl, Mehrzahl und ‚Dieser …‘ für Anzahl, Hinweis zur Frist und Hinweis über der Vorschau." },
+    "label": { "defaultCode": "x => x.title || ''", "text": "Titel der Kachel." },
+    "detail": { "defaultCode": "() => ''", "text": "Zeile unter dem Titel (HTML)." },
+    "question": { "default": null, "text": "Text der Abfrage beim endgültigen Löschen (HTML)." }
+  },
+  "readOnly": {
+    "items": "Die gelöschten Einträge, zuletzt gelöschte oben, ohne Abgelaufenes."
+  },
+  "methods": {
+    "remove(item)": "Verschiebt einen Eintrag ohne Abfrage nach ‚Zuletzt gelöscht‘.",
+    "restore(id)": "Setzt ihn zurück in die Liste.",
+    "purge(id)": "Löscht endgültig (ohne Abfrage – die stellt actions()).",
+    "purgeAll()": "Löscht alle endgültig.",
+    "daysLeft(id)": "Resttage.",
+    "entryHtml()": "Kachel ‚Zuletzt gelöscht‘ (leer, wenn nichts gelöscht).",
+    "listHtml({ current, end })": "Kopf, Hinweis zur Frist und Kacheln.",
+    "noticeHtml(id)": "Hinweis über der Vorschau mit ‚Wiederherstellen‘.",
+    "actions(row)": "Einträge für Kontextmenü und Wischen."
+  },
+  "events": {
+    "change": "Daten geändert – die App speichert.",
+    "restore": "Wiederhergestellt – { id, item, origin }.",
+    "purge": "Endgültig gelöscht – { id }.",
+    "open": "Kachel ‚Zuletzt gelöscht‘ angetippt.",
+    "close": "‹ angetippt."
+  },
+  "rules": [
+    { "id": "R-7.10", "title": "Zuletzt gelöscht", "text": "Zuletzt gelöscht: Löschen eines Eintrags der zentralen Liste verschiebt ihn ohne Abfrage nach ‚Zuletzt gelöscht‘ (R-4.12); dort bleibt er mit ganzem Inhalt eine feste Zahl von Tagen (Standard 30, je App), danach wird er endgültig gelöscht. ‚Zuletzt gelöscht‘ ist die letzte Kachel der Liste, mit Papierkorb und Anzahl, nur wenn nicht leer; sie öffnet die Liste der gelöschten Einträge – Kopf mit ‹ und ‚Zuletzt gelöscht‘, darunter der Hinweis zur Frist, zuletzt gelöschte oben, je Kachel ‚Gelöscht am … · noch N Tage‘. Antippen zeigt den Eintrag nur zum Lesen, darüber der Hinweis mit Löschdatum, Restzeit und ‚Wiederherstellen‘. Kontextmenü und Wischen: ‚Wiederherstellen‘ · ‚Endgültig löschen‘ (rot, mit Abfrage). Wiederherstellen setzt den Eintrag an seinen Platz zurück. Löschen, Wiederherstellen und endgültig Löschen gelten beim Abgleich auf beiden Geräten; Wiederherstellen behält die Zeitpunkte der Felder (beim Abgleich gilt je Feld weiter das Neuere, R-9.3); ‚Zuletzt gelöscht‘ kommt mit Löschdatum ins Backup", "check": "ablauf.mjs – checkRecentlyDeleted (RLB-126/T-1 bis T-15, Teil ‚Wiederherstellen und Abgleich‘); abgleich.mjs Fall 24; am Gerät: Wischgefühl, Abgleich zweier Geräte, VoiceOver" },
+    "Aufbau: AD-Bean recentlydeleted (createRecentlydeleted(root, { data, list, days … })): letzte Kachel der Liste ‚Zuletzt gelöscht‘ mit Papierkorb und Anzahl (entryHtml()); Liste mit Kopf ‹, ‚Zuletzt gelöscht‘ und Anzahl, Hinweis zur Frist, je Kachel ‚Gelöscht am … · noch N Tage‘ (listHtml()); über dem Eintrag, der aussieht wie ein aktiver und nur zum Lesen ist, der Hinweis ‚… ist gelöscht. Gelöscht am … – wird in N Tagen endgültig gelöscht.‘ mit ‚Wiederherstellen‘ (noticeHtml()); Kontextmenü und Wischen ‚Wiederherstellen‘ · ‚Endgültig löschen‘ (actions()). Den Inhalt zeichnet die App.",
+    "Verhalten: Frist in Kalendertagen (am Tag des Löschens days, nach days Tagen weg – beim Start, um 0:00 und beim Lesen); Daten { id, item, at, on } im Feld field der Daten der App, damit im Backup; Abgleich über createSync({ …, recentlyDeleted: 'recentlyDeleted' }); beim Wiederherstellen behalten Felder und Unterdaten ihre Zeitpunkte, nur ‚geändert am‘ ist neu.",
+    { "id": "R-4.12", "see": "commands" },
+    { "id": "R-7.8", "see": "swipeactions" },
+    { "id": "R-1.13", "see": "base" }
+  ],
+  "notes": [
+    "Zweck: Ein gelöschter Eintrag der zentralen Liste lässt sich eine feste Zahl von Tagen zurückholen. Regel R-7.10, Ausnahme in R-4.12.",
+    "Apple: *Recently Deleted* in Notizen, Fotos, Dateien, Erinnerungen und Freeform – 30 Tage, nur sichtbar, wenn nicht leer; normales Löschen ohne Abfrage, endgültig löschen mit Abfrage (HIG – Alerts).",
+    "Die zentrale Liste zeichnet die Bean sidebarlist, am iPad in der Seitenleiste, im iPhone-Aufbau als Startliste. Eine Kachel ist ein Eintrag darin. ‹ führt zurück zur Hauptliste.",
+    "R-4.12 verlangt eine Abfrage vor dem Löschen. Die Ausnahme ist ein Eintrag, der nach ‚Zuletzt gelöscht‘ kommt: Er lässt sich zurückholen. ‚Endgültig löschen‘ fragt deshalb immer, purge(id) selbst fragt nicht.",
+    "In den Daten { id, item, at, on } ist item der ganze Eintrag, at der Zeitpunkt des Löschens und on das Gerät. createSync ist der Abgleich zwischen den Geräten (15.18), R-9.3 lässt dabei je Feld die neuere Eingabe gelten.",
+    "Die Restzeit ‚noch N Tage‘ und die Vorschau nur zum Lesen sind eigene Ergänzungen (RLB-126/J-3, J-4). Für die Restzeit ist bei Apple kein Vorbild belegt, und Freeform öffnet gelöschte Boards gar nicht. Die Vorschau zeigt vor dem Wiederherstellen, welcher Eintrag es ist.",
+    "Solange die Liste der gelöschten Einträge zu sehen ist, behält die Seitenleiste ihre Breite (R-7.1).",
+    "Ohne nouns heißen die Wörter ‚Eintrag‘, ‚Einträge‘ und ‚Dieser Eintrag‘. Aus dem dritten entsteht der Hinweis ‚… ist gelöscht‘ über der Vorschau.",
+    "Abschnittsnummern in Klammern (z. B. 15.4) meinen die Designrichtlinie allgemein."
+  ],
+  "sources": [
+    { "title": "iPhone-Handbuch – Notizen löschen und wiederherstellen", "url": "https://support.apple.com/guide/iphone/delete-and-recover-notes-iph904eee369/ios", "checked": "2026-12-25", "text": "Gelöschte Notizen liegen 30 Tage im Ordner ‚Recently Deleted‘ und lassen sich dort zurückholen oder endgültig löschen. Ist nichts darin, fehlt der Ordner. Frist und Verhalten übernehmen wir." },
+    { "title": "Apple Support – Fotos und Videos löschen und wiederherstellen", "url": "https://support.apple.com/en-us/104967", "checked": "2026-12-25", "text": "Fotos bewahrt Gelöschtes 30 Tage in einem eigenen Album auf, das mit Face ID oder Touch ID gesperrt ist. Einzelnes oder alles lässt sich zurückholen. Wir übernehmen die Frist, eine Sperre gibt es bei uns nicht." },
+    { "title": "Apple Support – gelöschte Dateien wiederherstellen", "url": "https://support.apple.com/en-us/104953", "checked": "2026-12-25", "text": "Eine wiederhergestellte Datei kommt an ihren alten Ort zurück, nach 30 Tagen ist sie endgültig weg. Daher setzt auch bei uns ‚Wiederherstellen‘ den Eintrag an seinen Platz zurück." },
+    { "title": "iPad-Handbuch – Freeform-Boards löschen und wiederherstellen", "url": "https://support.apple.com/guide/ipad/delete-and-recover-boards-ipadec649248/ipados", "checked": "2026-12-25", "text": "Am iPad steht ‚Recently Deleted‘ in der Seitenleiste, die Frist ist ebenfalls 30 Tage. Ein gelöschtes Board lässt sich dort nicht öffnen. Bei uns zeigt Antippen den Eintrag nur zum Lesen." },
+    { "title": "iCloud-Handbuch – Notizen löschen und wiederherstellen (deutsch)", "url": "https://support.apple.com/de-de/guide/icloud/mm2f42f05cb9/1.0", "checked": "2026-12-25", "text": "Hier ist das deutsche Wort ‚Zuletzt gelöscht‘ belegt. Löschen gilt auf allen Geräten desselben Accounts, nach 30 Tagen ist die Notiz überall weg. Beides übernehmen wir, auch für den Abgleich." }
+  ]
+}

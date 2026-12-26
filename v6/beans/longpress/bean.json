@@ -1,0 +1,39 @@
+{
+  "id": "longpress",
+  "title": "Langes Drücken",
+  "area": "Aktionen und Menüs",
+  "summary": "Langes Drücken auf ein Element: ab 0,15 s hebt es sich an, nach 0,6 s kommt die Aktion (z. B. das Kontextmenü). Es gilt nur, solange der Finger still steht – Wegziehen oder Rollen senkt das Element wieder.",
+  "since": "5.12.0",
+  "scope": "use",
+  "requires": ["highlight", "splitview", "swipeactions"],
+  "optional": [],
+  "ports": [],
+  "settings": {
+    "minimumPressDuration": { "default": 600, "text": "So lange (ms) muss der Finger liegen; 1000 für ‚Entfernen‘." },
+    "allowableMovement": { "default": 10, "text": "So weit (px) darf der Finger wandern, sonst ist es abgebrochen." },
+    "liftDelay": { "default": 150, "text": "Danach (ms) hebt sich das Element; in einer Kapsel auf einem hellen Kreis über der Leiste." }
+  },
+  "readOnly": {},
+  "methods": {
+    "disconnect()": "Nimmt alle Hörer ab."
+  },
+  "events": {
+    "longpress": "Frist erreicht – { element }.",
+    "tap": "Kurz angetippt – { element }."
+  },
+  "rules": [
+    { "id": "R-3.5", "title": "Langes Drücken", "text": "Langes Drücken (0,6 s; Entfernen, z. B. eines Smileys, 1 s) gilt nur, solange der Finger still steht: wandert er mehr als 10 px oder rollt die Fläche um ihn herum (Leiste seitlich ziehen), ist es abgebrochen – Finger und Maus; kurz antippen bleibt Antippen; Anheben: ein Eintrag mit eigener Aktion für langes Drücken (z. B. Smiley) hebt sich ab 0,15 s an (wächst, Schatten – ein Emoji hebt sich auf einem hellen Kreis mit Schatten über die Leiste; ‚Bewegung reduzieren‘: nur Schatten) und senkt sich bei Abbruch wieder", "check": "ablauf.mjs – checkLangDruecken, checkAnheben; am Gerät: Smiley-Leiste ziehen, Anheben" },
+    { "id": "R-1.15", "see": "base" },
+    { "id": "R-3.6", "see": "highlight" }
+  ],
+  "notes": [
+    "So nutzt es die Smiley-Leiste (Bean emojibar), wo langes Drücken ein Emoji entfernt; beim Halten hebt sich das Emoji auf einem hellen Kreis mit Schatten über die Leiste – Ziehen ist kein langes Drücken: wandert der Finger mehr als 10 px oder rollt die Leiste, ist es abgebrochen und er senkt sich wieder (AD-Bean longpress mit minimumPressDuration: 1000).",
+    "Langes Drücken in einem waagrechten Rollbereich (R-3.5): zieht der Finger die Smiley-Leiste seitlich, meldet Safari der Seite kein pointercancel – ein Zeitgeber für langes Drücken lief weiter und fragte nach 0,6 s (Fehler am Gerät, 24.10.2026, APD-76). Die AD-Bean longpress bricht deshalb selbst ab: bei mehr Weg als allowableMovement (10 px, pointermove) und beim scroll einer Fläche, die die Schaltfläche enthält (Hörer in der Einfangphase, nur solange der Zeitgeber läuft).",
+    "Die Frist weicht von Apple ab: bei uns 600 ms, bei Apple 0,5 s. Der erlaubte Weg von 10 px entspricht Apples Vorgabe. Die 1000 ms für ‚Entfernen‘ hat der Nutzer am 01.11.2026 festgelegt.",
+    "Was der Finger kurz nach dem Aufsetzen zeigt, regelt R-3.6 (Bean highlight). Dass langes Drücken keinen Text auswählt, regelt R-1.15."
+  ],
+  "sources": [
+    { "title": "Apple: UILongPressGestureRecognizer", "url": "https://developer.apple.com/documentation/uikit/uilongpressgesturerecognizer", "checked": "2026-12-25", "text": "Die Geste gilt erst, wenn der Finger eine Mindestzeit liegt und dabei nicht zu weit wandert, sonst scheitert sie; Vorgabe sind 0,5 Sekunden und 10 Punkte. Wir übernehmen die Namen minimumPressDuration und allowableMovement und die 10 px, warten aber 0,6 s." }
+  ],
+  "deviations": []
+}

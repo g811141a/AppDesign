@@ -5,7 +5,7 @@
 //   APD-170/L-3 Rückfall (model_fallback) mit ‚⚠‘ und dem Text aus der Sitzungsdatei; anderes Modell als eingestellt mit ‚⚠‘
 //   APD-170/L-4 Aufwand anders als eingestellt (CLAUDE_EFFORT) mit ‚⚠‘ und den Zahlen aus der Sitzungsdatei (ohne Hilfsagenten)
 //   APD-170/L-5 CLAUDE_CODE_EFFORT_LEVEL gesetzt mit ‚⚠‘
-//   APD-170/L-6 Autocompact: Schwelle unter der Grenze für die Übergabe (GRENZE) mit ‚⚠‘; aus mit ‚⚠‘
+//   APD-170/L-6 Autocompact: an mit ‚⚠‘, dazu Schwelle unter der Grenze für die Übergabe (GRENZE); aus ohne Bremse mit ‚⚠‘ (seit APD-149, Schritt 0.6)
 //   APD-170/L-7 ohne Netz ‚⚠ Pages nicht lesbar‘ statt Abbruch
 //   APD-170/L-8 die Zeile ‚(aus get_session ergänzen)‘ für Nutzungsgrenze und Schwelle
 //   APD-170/L-9 alles in Ordnung: kein ‚⚠‘, ‚Auffälligkeiten: keine‘
@@ -77,21 +77,23 @@ pruefe(/⚠ Rückfall \(model_fallback, 1×\):.*Switched to Opus 5 due to high d
 pruefe(/`claude-opus-5` \(eingestellt `claude-opus-5-5`\) – ⚠ anderes Modell als eingestellt/.test(text), 'APD-170/L-3 anderes Modell als eingestellt mit ⚠');
 pruefe(/eingestellt hoch \(`CLAUDE_EFFORT`\), tatsächlich hoch 2 von 3, mittel 1 von 3 – ⚠ Aufwand anders als eingestellt/.test(text), 'APD-170/L-4 Aufwand anders als eingestellt (ohne Hilfsagent)');
 pruefe(text.includes('⚠ `CLAUDE_CODE_EFFORT_LEVEL` gesetzt (medium)'), 'APD-170/L-5 CLAUDE_CODE_EFFORT_LEVEL gesetzt mit ⚠');
-pruefe(GRENZE === 500000 && text.includes('Schwelle 400.000 (40 % von 1.000.000) – ⚠ Schwelle unter der Grenze für die Übergabe (500.000'), 'APD-170/L-6 Schwelle unter der Grenze mit ⚠');
+pruefe(GRENZE === 500000 && text.includes('Schwelle 400.000 (40 % von 1.000.000) – ⚠ das Gespräch kann gekürzt werden (0 Nr. 13) – ⚠ Schwelle unter der Grenze für die Übergabe (500.000'), 'APD-170/L-6 Autocompact an und Schwelle unter der Grenze mit ⚠');
 pruefe(text.includes('⚠ Pages nicht lesbar'), 'APD-170/L-7 ohne Netz ‚⚠ Pages nicht lesbar‘');
 pruefe(text.includes('- **Nutzungsgrenze, Schwelle:** (aus get_session ergänzen)'), 'APD-170/L-8 Zeile ‚(aus get_session ergänzen)‘');
-pruefe(warnungen.length === 7, `APD-170/L-2 bis L-7 sieben Auffälligkeiten (ist ${warnungen.length})`);
+pruefe(warnungen.length === 9, `APD-170/L-2 bis L-7 neun Auffälligkeiten (ist ${warnungen.length})`);
 const aus = lagebild(sammle({ ad, datei: dateiMit('b.jsonl', sitzung(false)), env: { DISABLE_AUTO_COMPACT: '1' }, ohneNetz: true }), { chat: '0001' });
-pruefe(aus.includes('⚠ Autocompact aus (DISABLE_AUTO_COMPACT)'), 'APD-170/L-6 Autocompact aus mit ⚠');
+pruefe(aus.includes('⚠ Hook `PreCompact` fehlt'), 'APD-170/L-6 fehlender Hook PreCompact mit ⚠');
+pruefe(aus.includes('⚠ Automatisches Zusammenfassen aus (DISABLE_AUTO_COMPACT), aber ohne Bremse'), 'APD-170/L-6 Autocompact aus ohne Bremse mit ⚠');
 
-// Fall 2: alles in Ordnung
+// Fall 2: alles in Ordnung – gekürzt wird nie, die Bremse ist eingerichtet (APD-149, Schritt 0.6)
+schreibe('AppDesign/.claude/settings.json', JSON.stringify({ autoCompactEnabled: false, hooks: { PreToolUse: [{ hooks: [{ type: 'command', command: 'node werkzeug/context-guard.mjs' }] }], PreCompact: [{ matcher: 'auto', hooks: [{ type: 'command', command: 'echo gesperrt >&2; exit 2' }] }] } }));
 schreibe('ProbeApp/BACKLOG.md', backlog(false));
 const d = sammle({ ad, datei: dateiMit('c.jsonl', sitzung(false)), env: { CLAUDE_EFFORT: 'high', CLAUDE_AUTOCOMPACT_PCT_OVERRIDE: '80', CLAUDE_CODE_AUTO_COMPACT_WINDOW: '980000' }, ohneNetz: true });
 d.ad.pages = { sha: 'abc1234', status: 'completed', conclusion: 'success' };
 const gut = lagebild(d, { chat: '0002' });
 pruefe(!gut.includes('⚠') && /## Auffälligkeiten\n\n- keine/.test(gut), `APD-170/L-9 alles in Ordnung ohne ⚠ (${(gut.match(/⚠[^\n]*/g) || []).join(' | ')})`);
 pruefe(gut.includes('- **Keine** (AppDesign und Probe-App: ‚Auf iPad und iPhone prüfen: keine‘).') && gut.includes('XY-3 Wichtiges Thema'), 'APD-170/L-9 keine Usertests, Backlog-Spitze mit Titel');
-pruefe(gut.includes('Schwelle 784.000 (80 % von 980.000)') && gut.includes('Pages-Lauf (abc1234) ‚success‘'), 'APD-170/L-9 Schwelle und Pages');
+pruefe(gut.includes('Zusammenfassen:** aus (autoCompactEnabled), Bremse an der Arbeitsgrenze eingerichtet') && gut.includes('Pages-Lauf (abc1234) ‚success‘'), 'APD-170/L-9 Sperre, Bremse und Pages');
 
 // APD-170/L-10 hauptprogramm
 const fe = console.error, fl = console.log; console.error = () => {}; console.log = () => {};

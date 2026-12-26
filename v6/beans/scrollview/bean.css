@@ -1,0 +1,59 @@
+/* Seit 4.2.0: Was im Vordergrund ist, bekommt jedes Wischen – die Seite dahinter bewegt sich nicht */
+html.locked, html.locked body { overflow: hidden; }
+html.locked .rolle { overflow: hidden; }   /* seit 4.27.0 (APD-28): auch der Rollbereich steht still, solange ein Fenster offen ist */
+/* ===== part ===== */
+/* Rahmen und Rollbereich (seit 4.27.0, APD-28, R-2.1): Die Seite rollt nie, nur der Inhalt. #app ist ein Rahmen aus festen
+   Zeilen – Kopfzeile (AD-Bean navigationbar, mit Suchzeile), darunter der Rollbereich .rolle. Der Rahmen ist so hoch wie der
+   sichtbare Bereich (--vv-h, setzt ui.js) und endet bei offener Tastatur über ihr (B1). Neben der festen Seitenleiste beginnt
+   er rechts davon. Tabellenköpfe haften im Rollbereich mit top: 0. */
+html:has(#app > .rolle), html:has(#app > .rolle) body { height: 100%; overflow: hidden; }
+body:has(> #app > .rolle) { padding: 0; }
+#app:has(> .rolle) { position: fixed; top: var(--vv-top); left: 0; right: 0; height: var(--vv-h, 100dvh); display: flex; flex-direction: column; padding: 0; }
+body.docked #app:has(> .rolle) { left: calc(var(--side-w) + max(10px, var(--safe-left)) + 4px); }
+.rolle { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  padding: 0 max(16px, var(--safe-right)) 0 max(16px, var(--safe-left)); }
+/* Seit 4.27.1 (APD-33): der Abstand unter dem Inhalt (100 px, Platz für die Kapsel) als Platzhalter am Ende statt als Innenabstand –
+   so wird der Rollbereich auch bei sehr niedrigem sichtbarem Bereich (iPhone quer mit Tastatur) nicht höher als sein Platz. */
+.rolle::after { content: ''; display: block; height: calc(var(--unten-h, 100px) + var(--platz, 0px)); }   /* --unten-h: gemessen (B7) */
+/* ===== part ===== */
+body.docked .rolle { padding-left: 16px; }
+@media print {
+  html:has(#app > .rolle), html:has(#app > .rolle) body { height: auto; overflow: visible; }
+}
+
+/* ===== part ===== */
+/* Seit 4.3.0: Nach oben / Ans Ende in einer senkrechten Kapsel */
+.ad-scrollview-buttons { position: fixed; right: max(16px, var(--safe-right)); bottom: calc(16px + max(var(--vv-bottom), var(--safe-bottom))); display: flex; flex-direction: column; z-index: 4;
+  border-radius: 22px; background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--shadow-1); }
+.ad-scrollview-buttons button { padding: 0; font-size: calc(20px * var(--fb)); background: none; border: none; box-shadow: none; }
+.ad-scrollview-buttons[hidden] { display: none; }
+/* Seit 4.30.0 (APD-37 B, R-3.2): nur die Pfeile, die etwas bewirken – die Kapsel steht unten fest und wird niedriger.
+   Solange ein Fenster offen ist, sind Kapsel und Schnellroll-Griff nicht zu sehen. */
+.ad-scrollview-buttons button[hidden] { display: none; }
+html.locked .ad-scrollview-buttons, html.locked .ad-scrollview-fastscroll { visibility: hidden; }
+/* Seit 4.30.0 (APD-37 C, R-3.2, 15.1): Schnellroll-Griff rechts über der Kapsel (ui.js setzt Bahn und Lage), Blase links daneben.
+   Ein- und Ausblenden nur über die Deckkraft (auch bei ‚Bewegung reduzieren‘). */
+.ad-scrollview-fastscroll { position: fixed; right: max(2px, var(--safe-right)); width: 44px; z-index: 4; pointer-events: none; }
+.ad-scrollview-fastscroll[hidden] { display: none; }
+.ad-scrollview-fastscroll .ad-scrollview-handle { position: absolute; top: 0; right: 0; width: 44px; height: 48px; display: grid; justify-items: end; align-items: center;
+  padding-right: 2px; box-sizing: border-box; pointer-events: auto; touch-action: none; transition: opacity .25s; outline: none;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.ad-scrollview-fastscroll .ad-scrollview-handle > span { width: 34px; height: 48px; border-radius: 17px; display: grid; place-items: center; box-sizing: border-box;
+  background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--shadow-1); color: var(--accent); }
+.ad-scrollview-fastscroll .ad-scrollview-handle .ad-scrollview-icon { width: 18px; height: 18px; }
+.ad-scrollview-fastscroll.idle .ad-scrollview-handle { opacity: 0; pointer-events: none; }
+.ad-scrollview-fastscroll .ad-scrollview-label { position: absolute; top: 0; right: 48px; max-width: calc(100vw - 72px - var(--safe-left) - var(--safe-right));
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--tb-subhead); font-weight: 600; line-height: 1.2; padding: 8px 12px;
+  border-radius: 18px; background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--shadow-1); color: var(--ink);
+  opacity: 0; transition: opacity .15s; pointer-events: none; }
+.ad-scrollview-fastscroll .ad-scrollview-label:empty { display: none; }
+.ad-scrollview-fastscroll.dragging .ad-scrollview-label { opacity: 1; }
+/* ===== part ===== */
+.ad-scrollview-buttons button { width: calc(44px * var(--fb)); min-width: calc(44px * var(--fb)); height: calc(44px * var(--fb)); padding: 0; border-radius: 50%; }
+/* ===== part ===== */
+html.phone .rolle::after { height: calc(var(--safe-bottom) + var(--unten-h, 120px) + var(--platz, 0px)); }   /* seit 4.27.1 Platzhalter statt Innenabstand (APD-33) */
+html.phone body:has(.bnote) .rolle::after { height: calc(var(--safe-bottom) + var(--unten-h, 150px) + var(--platz, 0px)); }
+/* ===== part ===== */
+/* Seit 4.20.0 (APD-15): Kapsel ‚Nach oben / Ans Ende‘ auch im iPhone-Aufbau; ausgeblendet, wenn es nichts zu scrollen gibt (R-3.2) */
+.ad-scrollview-buttons.unavailable { display: none; }
+.ad-scrollview-buttons.off { visibility: hidden; }   /* scrollButtons aus (AD-Bean scrollview): die Lage gilt weiter für den Schnellroll-Griff */

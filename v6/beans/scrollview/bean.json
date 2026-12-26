@@ -1,0 +1,90 @@
+{
+  "id": "scrollview",
+  "title": "Rollen und Drehen",
+  "area": "Inhalt",
+  "summary": "Der Rollbereich der Seite: Kapsel ‚Nach oben / Ans Ende‘, Schnellroll-Griff, Titel antippen rollt nach oben. Beim Drehen, bei anderer Textgröße und hinter einem offenen Fenster bleibt oben derselbe Eintrag stehen.",
+  "since": "5.20.0",
+  "scope": "app",
+  "requires": ["alert", "keyboardlayoutguide", "measure", "sheet", "splitview"],
+  "optional": [],
+  "ports": [],
+  "settings": {
+    "scrollsToTop": { "default": true, "text": "Titel antippen rollt nach oben – Inhalt, Seitenleiste und Fenster." },
+    "scrollButtons": { "default": true, "text": "Kapsel ‚Nach oben / Ans Ende‘; ohne rollbaren Inhalt ist sie von selbst weg." },
+    "fastScroll": { "default": true, "text": "Schnellroll-Griff rechts, ab drei Höhen Inhalt. data-marke an einem Eintrag beschriftet ihn." }
+  },
+  "readOnly": {
+    "element": "Der Rollbereich oder null.",
+    "y": "Lage in px, 0 = ganz oben.",
+    "max": "Größte Lage.",
+    "remaining": "Abstand zum Ende.",
+    "contentSizeCategory": "Textgröße: 'normal', 'xxl' (ab 21 px) oder 'ax' (ab 28 px)."
+  },
+  "methods": {
+    "to(y, smooth)": "Rollt an eine Lage, mit smooth weich.",
+    "by(d)": "Rollt um d px weiter.",
+    "end(smooth)": "Rollt ans Ende des Inhalts.",
+    "stop()": "Hält ein weiches Rollen an.",
+    "open(element)": "Lage beim Öffnen: Das Element steht direkt unter dem Kopf; null = ganz oben.",
+    "keepPlace(change)": "Ändert die App die Anordnung selbst, bleibt oben derselbe Eintrag. Einträge nennt die App mit data-day oder data-keep."
+  },
+  "events": {
+    "scroll": "Der Inhalt ist gerollt – { y }, höchstens einmal je Bild.",
+    "contentSizeCategoryChange": "Die Textgröße hat eine Grenze überschritten – { contentSizeCategory }."
+  },
+  "rules": [
+    { "id": "R-2.1", "title": "Leisten stehen fest", "text": "Leisten stehen fest – keinen Millimeter: Kopfzeile, Seitenkopf, Seitenleisten-Kopf, mit und ohne Suchzeile, beim Wischen, am Rand, bei offener und beim Schließen der Tastatur; nichts federt; erstes Wischen bei offener Tastatur schließt nur die Tastatur. Die Seite rollt nie, nur der Inhalt – Rahmen mit festen Zeilen und Rollbereich, so hoch wie der sichtbare Bereich", "check": "hig.mjs – barStill: Lage der Leiste beim Rollen des Inhalts gemessen, auch mit nachgebildeter Tastatur; Grundregel ‚Seite rollt nie‘ (scrollY bleibt 0); am Gerät: Federn, Tastatur, Wischgefühl" },
+    { "id": "R-2.7", "title": "Titel antippen = nach oben", "text": "Titel antippen = nach oben: kurzes Antippen des Titels in Kopfzeile, Seitenleiste oder Fenster-Kopfzeile rollt den zugehörigen Bereich sanft ganz nach oben (‚Bewegung reduzieren‘: sofort); schon oben nichts; Tippen oder Wischen hält das Rollen an", "check": "ablauf.mjs – checkTitelOben" },
+    { "id": "R-3.2", "title": "Schweben und Kapseln", "text": "Nach oben / Ans Ende in einer senkrechten Kapsel unten rechts – am iPad und am iPhone in der Inhaltsansicht, nur wenn es etwas zu rollen gibt, nur mit den Pfeilen, die etwas bewirken (nah an einem Ende – halbe Höhe des Rollbereichs – fehlt dessen Pfeil; unten fest); sie rollt den Inhalt, steht bei offener Tastatur über ihr und überdeckt nie Kopf- oder Suchzeile – passt sie nicht ganz in den Inhalt (volle Kapsel + 2 × 16 px), ist sie ausgeblendet; bei offenem Fenster und im Druck nicht zu sehen. Schnellroll-Griff ab drei Höhen Inhalt: erscheint beim Rollen, blendet nach 1,5 s aus (nur Deckkraft), Bahn unter Kopf- bzw. Suchzeile bis über die volle Kapsel, Ziehen springt verhältnisgleich (darüber hinaus = Anfang/Ende), Blase mit der Marke des Abschnitts oben (data-marke), Regler für VoiceOver; nicht bei offener Tastatur", "check": "hig.mjs (Grundregel ‚Kapsel schneidet keine Leiste‘), ablauf.mjs – checkFab (Pfeile je Rollstand, Tastatur quer und Suche, Fenster, Drucken) mit checkGriff; am Gerät: Gefühl beim Ziehen, Daumen" },
+    "Nach oben / Ans Ende (.ad-scrollview-buttons, AD-Bean scrollview): senkrechte Kapsel unten rechts (4), rollt den Rollbereich (15.22) und steht bei offener Tastatur über ihr; passt sie nicht mit 16 px Abstand oben und unten in den sichtbaren Teil des Rollbereichs (z. B. iPhone quer mit offener Tastatur), ist sie ausgeblendet (updateFab).",
+    "Nur wirksame Pfeile: ganz oben nur arrow-down-to-line, am Ende nur arrow-up-to-line, dazwischen beide; näher als eine halbe Höhe des Rollbereichs an einem Ende fehlt dessen Pfeil. Die Kapsel steht unten fest (ihr unterer Rand bleibt, sie wird nur niedriger); ob sie passt, entscheidet ihre volle Höhe. Solange ein Fenster offen ist, ist sie nicht zu sehen.",
+    "Aussehen der Kapsel: die Kapsel Nach oben / Ans Ende aus Glas (R-3.9).",
+    "iPhone-Aufbau: Nach oben / Ans Ende und Schnellroll-Griff wie am iPad (15.1, R-3.2). Im iPhone-Aufbau unten 120 px Platz, damit der letzte Inhalt nicht verdeckt wird.",
+    "VoiceOver nennt nur die sichtbaren Pfeile (‚Nach oben‘, ‚Ans Ende‘).",
+    "Schnellroll-Griff (AD-Bean scrollview) – Vorbild Apple Fotos und Kontakte (Rollbalken ziehen): ab drei Höhen des Rollbereichs Inhalt erscheint beim Rollen rechts ein schwebender Griff (34 × 48 px, chevrons-up-down, Antippfläche 44 × 48) und blendet nach 1,5 s ohne Rollen wieder aus – nur über die Deckkraft, auch bei ‚Bewegung reduzieren‘.",
+    "Ihn halten und ziehen springt verhältnisgleich durch den ganzen Inhalt; ganz oben bzw. unten (auch über die Bahn hinaus) = Anfang bzw. Ende; der Inhalt rollt dabei nicht zusätzlich, nichts darunter wird angetippt, ein weiches Rollen (‚Ans Ende‘) endet.",
+    "Die Bahn beginnt 8 px unter Kopf- bzw. Suchzeile und endet über der Kapsel in deren voller Höhe (2 × 48 px und 8 px Abstand), rechts im sicheren Bereich (--safe-right, mindestens 2 px).",
+    "Beim Ziehen zeigt eine Blase links daneben (15 px halbfett, schwebend wie eine Schaltfläche, nie abgeschnitten) die Marke des Abschnitts oben im Bild: die App setzt data-marke an Tage bzw. Abschnitte (z. B. ‚Tag 19 · Fr 20.03.‘, ‚Fazit‘), es gilt die letzte Marke, die oben schon begonnen hat; ohne Marken keine Blase.",
+    "Wie die Kapsel nur in der Inhaltsansicht, nicht bei offener Tastatur, offenem Fenster und im Druck.",
+    "VoiceOver: Regler ‚Schnell rollen‘ mit der Marke als Wert; Wischen nach oben bzw. unten (Pfeiltasten) springt einen Abschnitt.",
+    "Neben der festen Seitenleiste beginnt der Rahmen rechts davon. Tabellenköpfe haften im Rollbereich mit top: 0. Keine Feder am Rand (overscroll-behavior: none auf html/body).",
+    "Höhe: der Rahmen ist so hoch wie der sichtbare Bereich (--vv-h) und endet bei offener Tastatur über ihr – das letzte Ergebnis lässt sich bis über die Tastatur rollen; die Kapsel ‚Nach oben / Ans Ende‘ steht über der Tastatur (--vv-bottom, 15.1).",
+    "Schließt sich die Tastatur und passt der Inhalt eines Fensters ohne diesen Platz, fällt er sofort weg – das Fenster wird nicht höher (R-4.5).",
+    "Beim Neuaufbau bleibt der Rollbereich dasselbe Element (setHtml), der Rollstand bleibt.",
+    "Solange ein Fenster offen ist, steht er still (html.locked).",
+    "Im Druck ist nichts auf Bildschirmhöhe begrenzt (R-6.4).",
+    "Die App ruft nie window.scrollTo.",
+    "Ohne Rollbereich (#app ohne .rolle, z. B. die Startliste am iPhone) beziehen sich scrollview und das Ereignis scroll auf das Fenster.",
+    { "id": "R-7.3", "title": "Liste steht still", "text": "Liste steht still: solange ein Fenster aus einer Zeile (bzw. einem Kasten) offen ist, bewegt sich die Liste dahinter nicht – auch wenn Safari beim Schreiben die Seite für die Tastatur schiebt; nach dem Schließen (Häkchen oder x) steht sie genau wie vorher – die oberste Zeile an derselben Stelle, auch wenn die Tastatur offen war –, die Zeile wird 2 s blau hinterlegt und blendet in 1 s aus (‚Bewegung reduzieren‘: 2 s ohne Ausblenden; endet, sobald das nächste Fenster aufgeht); auch nach ‹ › im Fenster steht die Liste wie beim Öffnen; iPad und iPhone gleich", "check": "ablauf.mjs – checkListStill (Start z. B. mit dem ersten fehlenden Tag oben; Zeile oben, 3 tiefer, untere Hälfte, 2 px unter dem Kopf, nach 5× ‹ ›; Häkchen und x; Safari-Tastatur einzeln und zusammen: sichtbarer Bereich, Fensterhöhe, Nachrollen beim Zugehen); Gerät (echte Tastatur, Diktieren)" },
+    { "id": "R-7.4", "title": "Position beim Öffnen", "text": "Position beim Öffnen: ein Eintrag öffnet ganz oben; ein ‚nächster offener‘ Eintrag (von der App bestimmt) steht hervorgehoben direkt unter dem Kopf bzw. Tabellenkopf, nie in der Mitte; legt die App stattdessen einen aktuellen Eintrag fest (z. B. heute), steht er ebenso direkt unter dem Kopf, aber ohne Hervorhebung – hervorgehoben wird nur Offenes, nie Künftiges", "check": "ablauf.mjs – checkOpenAt (mit markiert)" },
+    { "id": "R-8.1", "title": "Drehen ändert nur die Anordnung", "text": "oben bleibt derselbe Eintrag stehen, ganz zu sehen unter der Leiste und einem haftenden Tabellenkopf (Safari nachgebildet) – ebenso bei jeder anderen Änderung der Anordnung, z. B. Seitenleiste ein/aus. Ändert die App die Anordnung und steht der erste Eintrag der Seite ganz unter der Leiste (darüber nur der Kopf des Inhalts), bleibt statt des Anteils sein Abstand in px – sonst rückt er mit, wenn er schmaler oder breiter anders hoch wird. Steht oben kein Eintrag (Ende der Seite: Fazit, Statistik), bleibt der Abstand zum Ende gleich; ganz oben bleibt ganz oben, ganz unten bleibt ganz unten.", "check": "hig.mjs – topKeep (Inhalt und Seitenleiste); ablauf.mjs – checkSideToggle; am Gerät: Drehen" },
+    { "id": "R-1.10", "see": "base" },
+    { "id": "R-1.13", "see": "base" }
+  ],
+  "notes": [
+    "Der Rollbereich ist <div class=\"rolle\" id=\"rolle\"> im Rahmen #app, unter den festen Leisten. Den Rahmen und seine Zeilen beschreibt die Bean navigationbar.",
+    "Apple: HIG – Scroll views – wie in den Apps von Apple rollt nur der Inhalt unter der Leiste, nie die Leiste selbst. Zweck: Die Seite rollt nie, nur der Inhalt; damit hat Safari bei offener Tastatur nichts zu verschieben (13).",
+    "Verhalten: Treffer, Nach oben / Ans Ende, Schnellroll-Griff, Öffnen (R-7.4), Drehen (R-8.1), Liste steht still (R-7.3) und der Messmodus rollen bzw. messen nur den Rollbereich.",
+    "Technisch: design.css (#app:has(> .rolle), .rolle), AD-Bean scrollview (Liste in 15) – Rollen, Lage beim Drehen (R-8.1), Position beim Öffnen (R-7.4), Kapsel und Schnellroll-Griff (15.1).",
+    "Der Platz unter dem Inhalt ist ein Platzhalter am Ende (.rolle::after), kein Innenabstand – so wird der Rollbereich nie höher als sein Platz. Beim Antippen eines Felds verlängert ui.js ihn um --platz (ebenso .dlg-body::after im Fenster), damit das Feld so weit wie nötig über die Tastatur rollen kann (R-4.5, 13); scrollview.end() zählt diesen Platz nicht.",
+    "R-7.3 im Einzelnen: Beim Öffnen eines Fensters merkt sich ui.js, welche Zeile oben unter der Leiste steht; nach dem Schließen hält ui.js diese Zeile 1,5 s lang fest (Safari rollt beim Zugehen der Tastatur noch einmal bzw. ändert die Fensterhöhe – jede solche Bewegung wird zurückgenommen; ein Tippen oder Wischen beendet das Festhalten). Solange ein Fenster offen ist, steht der Rollbereich still (html.locked).",
+    "‚Liste‘ in R-7.3 sind die Einträge hinter dem Fenster, z. B. die Tage im Inhalt. Die Lage der zentralen Liste hält die Bean scrollanchor. ‚Häkchen‘ und ‚x‘ schließen das Fenster, ‹ › darin wechseln zum vorigen und nächsten Eintrag.",
+    "Kein Scroll-Anker: ändern sich beim Drehen die Höhen, springt die Seite. ui.js merkt sich beim Rollen den obersten sichtbaren Eintrag unter der Leiste (data-day bzw. data-keep) und den sichtbaren Anteil und rückt ihn nach dem Drehen und nach jeder Änderung der Anordnung durch die App (z. B. Seitenleiste ein/aus: AD.scrollview.keepPlace(() => { …; render(); })) wieder an dieselbe Stelle. Tests bilden das nach (overflow-anchor: none), sonst verdeckt Chrome den Fehler (R-8.1).",
+    "Position beim Öffnen: open(element | null) der AD-Bean scrollview (R-7.4) – ein ‚nächster offener‘ bzw. aktueller Eintrag steht unter der Leiste und einem haftenden Tabellenkopf; ist die Seite nicht so weit rollbar, ganz unten. Ob er hervorgehoben ist, legt die App mit ihrer Klasse fest (nur Offenes).",
+    "R-8.1 gilt auch für offene Menüs, Sprechblasen und die Seitenleiste. Das steht bei den Beans presentation und scrollanchor.",
+    "Die allgemeinen Sätze von R-3.2 (alle Schaltflächen schweben, Licht und Schatten) gehören zur Grundlage. Hier steht nur, was Kapsel und Schnellroll-Griff betrifft.",
+    "In Prüfungen rollen und messen rolle(p, y) und rollstand(p) (pruefe.mjs); die Regeln dazu prüft der Katalog (R-2.1, R-2.3, R-3.2, R-4.5, R-6.4).",
+    "Testfall-Liste und Muster: arbeit/APD-28 Testfall-Liste.md, arbeit/APD-28 Muster.html. Für Kapsel und Schnellroll-Griff: arbeit/APD-37 Testfall-Liste.md.",
+    "Regeln anderer Beans in diesem Text: R-2.3 bei searchfield, R-3.9 bei appearance, R-4.5 bei keyboardlayoutguide, R-6.4 bei quicklook. setHtml ist die Funktion in ui.js, mit der die App eine Seite neu aufbaut.",
+    "Zahlen in Klammern ohne R- (4, 13, 15.1, 15.22) sind Abschnitte der Designrichtlinie allgemein."
+  ],
+  "sources": [
+    { "title": "HIG – Scroll views", "url": "https://developer.apple.com/design/human-interface-guidelines/scroll-views", "checked": "2026-12-25", "text": "Ein Rollbereich nimmt die gewohnten Gesten an, zeigt, dass es weitergeht, und rollt von selbst nur so weit wie nötig. Das übernehmen wir. Apple erwartet am Rand ein Federn, wir schalten es ab, damit die Leisten fest stehen (R-2.1)." },
+    { "title": "UIScrollView", "url": "https://developer.apple.com/documentation/uikit/uiscrollview", "checked": "2026-12-25", "text": "Apples Klasse für alles, was rollt. Sie kennt die Lage des Inhalts und seine Größe und federt am Rand. Daher kommt der Name der Bean." },
+    { "title": "scrollsToTop", "url": "https://developer.apple.com/documentation/uikit/uiscrollview/scrollstotop", "checked": "2026-12-25", "text": "Ein Tipp auf die Statusleiste rollt den nächstgelegenen Rollbereich nach oben, von Haus aus ein; ist er schon oben, geschieht nichts. Wir übernehmen Namen und Vorgabe, angetippt wird bei uns der Titel (R-2.7)." }
+  ],
+  "deviations": [
+    { "text": "Titel antippen statt Statusleiste (Apple: Tipp auf die Statusleiste rollt nach oben)", "why": "wirkt in der Home-Bildschirm-App für eigene Rollbereiche nicht; Titel antippen rollt nach oben (R-2.7)", "decided": "2026-10-31" },
+    { "text": "Kapsel ‚Nach oben / Ans Ende‘ auch auf dem iPhone (Apple: Statusleiste antippen bzw. Scroll-Leiste ziehen)", "why": "der Apple-Weg war dem Nutzer zu schwerfällig (R-3.2); das Ziehen der Scroll-Leiste gibt es dazu als Schnellroll-Griff", "decided": "2026-10-17" }
+  ]
+}

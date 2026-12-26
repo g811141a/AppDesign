@@ -1,0 +1,52 @@
+#side.page .side-head { margin: -8px -16px 0; padding: calc(var(--safe-top) + 8px) 16px 8px 20px; }
+#side.page #sideHide { display: none; }
+#side.page .side-list { margin: 0 -16px; padding: 6px 16px calc(var(--fuss-h, 144px) + 16px); }
+/* Seit 4.3.0: Seitenleiste und iPhone-Startliste gleich – Kopf mit Titel links bleibt stehen, die Einträge sind Kacheln
+   und laufen darunter durch, der Backup-Hinweis ist eine gelbe Kachel fest am unteren Rand */
+.side-head { display: flex; align-items: center; gap: 12px; min-height: calc(44px * var(--fb)); padding-left: 8px;
+  flex: none; background: var(--bg); margin: -10px -12px 0; padding: 10px 12px 10px 20px; }
+/* Seit 4.5.1: Nur die Kacheln scrollen; Kopf und Backup-Kachel liegen außerhalb und bewegen sich nie */
+#side .side-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: none; margin: 0 -12px -14px; padding: 6px 12px calc(var(--fuss-h, 134px) + 16px); }   /* --fuss-h gemessen (B7) */
+/* Seit 4.7.0: Die Backup-Kachel liegt fest über dem unteren Ende der Liste; die Kacheln laufen dahinter aus (wie auf dem iPhone) */
+#side .side-foot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 30px 12px 14px;
+  background: linear-gradient(to bottom, transparent, var(--bg) 40px); pointer-events: none; }
+#side.page .side-foot { padding: 30px max(16px, var(--safe-right)) calc(10px + var(--safe-bottom)) max(16px, var(--safe-left)); }
+#side .side-foot > * { pointer-events: auto; }
+.side-head h2 { margin: 0 4px 0 0; flex: 1; font-size: var(--tb-title3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* L3 */
+:is(#side, .ad-sidebarlist) .side-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: none; background: var(--card); border-radius: 22px;
+  box-shadow: var(--shadow-1); padding: calc(12px * var(--f-body)) 16px; margin-bottom: 10px; min-height: 60px;
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+:is(#side, .ad-sidebarlist) .side-row .t { flex: 1; min-width: 0; }
+:is(#side, .ad-sidebarlist) .side-row > .ic { color: var(--th-line); }
+:is(#side, .ad-sidebarlist) .side-row.current > .ic { color: rgba(255,255,255,.85); }
+/* Langes Drücken (Kontextmenü): Eintrag blau getönt, solange das Menü bzw. die Abfrage offen ist */
+:is(#side, .ad-sidebarlist) .side-row.on { background: var(--sel-bg); box-shadow: inset 0 0 0 .5px var(--accent); color: var(--ink); }
+:is(#side, .ad-sidebarlist) .side-row.on small { color: var(--muted); }
+.side-row b { display: block; font-size: var(--t-headline); font-weight: 600; overflow-wrap: anywhere; }
+/* Seit 4.45.0 (APD-97, R-6.3): die Zeile darf umbrechen – die Seitenleiste wird so breit wie die Zeile (max-content) bis zu ihrer
+   Höchstbreite; am iPad hoch steht sie fest daneben und ist schmaler als früher darübergelegt (bei XXL und XXXL ragte sie hinaus) */
+.side-row small { display: block; color: var(--muted); font-size: var(--t-subhead); }
+/* Seit 4.9.0: dritte Zeile der Kachel – ‚geändert am … · Gerät‘ */
+.side-row small.chg { font-size: var(--t-footnote); margin-top: 2px; }
+:is(#side, .ad-sidebarlist) .side-row.current { background: var(--accent-fill); color: var(--accent-ink); box-shadow: none; }
+/* seit 5.12.1 (P-139/1, R-7.1): auch mit #side – sonst gewinnt bei offenem Kontextmenü #side .side-row.on small (grau auf Blau) */
+.side-row.current small, :is(#side, .ad-sidebarlist) .side-row.current small { color: rgba(255,255,255,.85); }
+/* Seit 4.46.0 (APD-100, R-7.6): Abschnittsköpfe in der Liste (z. B. Jahre) – genau wie die Überschrift des Kopfs (Title 3, fett, Textfarbe,
+   wächst mit der Textgröße), linksbündig über den Kacheln; rollen mit (haften nicht), sind nicht antippbar */
+#side .side-sec { margin: 18px 0 8px; padding: 0 8px; font-size: var(--tb-title3); font-weight: 700; color: inherit; font-family: inherit; line-height: 1.25;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#side .side-list > .side-sec:first-child { margin-top: 6px; }
+/* ===== part ===== */
+/* Seit 4.4.0: Anzahl der Einträge klein und grau unter dem Titel (Seitenleiste und iPhone-Startliste) */
+.side-head .ttl { flex: 1; min-width: 0; overflow: hidden; }
+.side-head .ttl h2 { margin: 0; }
+/* ===== part ===== */
+/* Die Liste läuft auch hinter der Zeile durch, der letzte Eintrag bleibt erreichbar */
+#side:has(.ad-pathmonitor-line:not([hidden])) .side-list { padding-bottom: calc(var(--fuss-h, 160px) + 16px); }
+/* Seit 4.34.0 (R-9.1, APD-74): ohne Backup-Kachel nur so viel Platz unten, dass der letzte Eintrag über dem Rand bzw. über der
+   Offline-Zeile endet; der Fuß hat dann einen kurzen, deckenden Verlauf – die Zeile steht nie über einer Kachel */
+#side:not(:has(.side-foot .bhint)) .side-list { padding-bottom: 24px; }
+#side.page:not(:has(.side-foot .bhint)) .side-list { padding-bottom: calc(24px + var(--safe-bottom)); }
+#side:not(:has(.side-foot .bhint)):has(.ad-pathmonitor-line:not([hidden])) .side-list { padding-bottom: calc(72px * var(--fb)); }
+#side.page:not(:has(.side-foot .bhint)):has(.ad-pathmonitor-line:not([hidden])) .side-list { padding-bottom: calc(72px * var(--fb) + var(--safe-bottom)); }
+#side:not(:has(.side-foot .bhint)) .side-foot { padding-top: 26px; background: linear-gradient(to bottom, transparent, var(--bg) 22px); }

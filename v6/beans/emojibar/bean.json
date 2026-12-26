@@ -1,0 +1,54 @@
+{
+  "id": "emojibar",
+  "title": "Smiley-Leiste",
+  "area": "Eingabe",
+  "summary": "Schnellauswahl von Smileys über einem Textfeld: antippen fügt ein, 1 s drücken entfernt aus der Leiste, ↺ stellt die Standard-Smileys wieder her. Oft benutzte stehen vorn; Zähler und entfernte Smileys gehören der App.",
+  "since": "5.19.0",
+  "scope": "use",
+  "requires": ["longpress", "presentation", "segmentedcontrol"],
+  "optional": ["textview"],
+  "ports": [],
+  "settings": {
+    "defaults": { "required": true, "text": "Pflicht: Smileys in Standardreihenfolge." },
+    "usage": { "required": true, "text": "Pflicht: Funktion, gibt das Objekt mit den Zählern der App." },
+    "hidden": { "required": true, "text": "Pflicht: Funktion, gibt die Liste der entfernten Smileys der App." },
+    "textview": { "default": null, "text": "Die Bean textview, in die ein Tipp einfügt; null = nur select." },
+    "label": { "default": "Smileys", "text": "Name der Leiste für VoiceOver." }
+  },
+  "readOnly": {
+    "items": "Smileys in der gezeigten Reihenfolge."
+  },
+  "methods": {
+    "count(before, after)": "Zähler nach einer Textänderung anpassen; zeichnet nicht neu.",
+    "refresh()": "Neu zeichnen, die Lage der Leiste bleibt."
+  },
+  "events": {
+    "select": "Smiley angetippt – { symbol }.",
+    "change": "Zähler oder entfernte Smileys geändert – { reason } 'remove' oder 'reset'; die App speichert."
+  },
+  "rules": [
+    { "id": "G-9", "title": "Smiley-Leiste", "text": "Smiley-Leiste: Häufigkeit, Entfernen, Zurücksetzen, Anhängen in der Zeile", "check": "Abläufe der App (teilweise)" },
+    "Smiley-Leisten (Schnellauswahl über einem Textfeld, Bau 15.12): nur einzeilig, mit dem Finger nach links/rechts wischen, Verlauf am Rand als Hinweis auf weitere Smileys, Zurücksetzen (rotate-ccw) fest rechts daneben.",
+    "Sortiert nach Häufigkeit (meistbenutzte vorne), nie benutzte in Standardreihenfolge dahinter.",
+    "Langes Drücken auf derselben Stelle entfernt einen Smiley (Sprechblase „Entfernen“, rot; Ziehen der Leiste nicht, R-3.5); wird er wieder verwendet, kommt er zurück.",
+    "Langes Drücken (R-3.5) auf einem Smiley entfernt ihn (8) nach 1 s; entfernt wird erst mit einem Tipp auf ‚Entfernen‘ in der Sprechblase.",
+    "Zurücksetzen stellt die Standard-Smileys her und setzt die Zähler auf null (Sprechblase „Zurücksetzen“, rot).",
+    "Smileys in einer Auswahl-Kapsel, rechts daneben ↺. Zurücksetzen (rotate-ccw) steht als eigene runde Schaltfläche rechts daneben.",
+    { "id": "R-3.5", "see": "longpress" },
+    { "id": "R-5.4", "see": "segmentedcontrol" },
+    { "id": "R-9.2", "see": "backup" },
+    { "id": "R-1.13", "see": "base" }
+  ],
+  "notes": [
+    "Form wie die Tapback-Leiste in Nachrichten. Einen fertigen Baustein dafür gibt es bei Apple nicht, der Name kommt von der Aufgabe.",
+    "↺ ist das Icon rotate-ccw. Kapsel, Verlauf und Pfeile am Rand kommen von der Bean segmentedcontrol, das lange Drücken mit dem Anheben von longpress, die roten Sprechblasen von presentation.",
+    "‚Anhängen in der Zeile‘ (G-9): Ein Tipp fügt den Smiley in das Textfeld ein, das mit textview genannt ist. Ohne textview meldet die Bean nur select.",
+    "Die Daten gehören der App und stehen in ihrem Backup (R-9.2): Die Bean ändert nur den Inhalt von usage() und hidden() und meldet change, die App speichert.",
+    "count() zeichnet nicht neu, sonst sprängen die Smileys unter dem Finger.",
+    "Seit 5.19.0 eine Bean, vorher baute das Reiselogbuch die Leiste selbst.",
+    "Zahlen in Klammern ohne R- sind Abschnitte der Designrichtlinie allgemein."
+  ],
+  "sources": [
+    { "title": "HIG – Collections", "url": "https://developer.apple.com/design/human-interface-guidelines/collections", "checked": "2026-12-25", "text": "Eine Sammlung zeigt Inhalte von Haus aus als waagrechte Reihe oder Raster. Tippen wählt, Halten bearbeitet, Wischen rollt. So bedient man auch die Smiley-Leiste." }
+  ]
+}

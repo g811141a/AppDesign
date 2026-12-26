@@ -1,0 +1,40 @@
+{
+  "id": "sourcehighlight",
+  "title": "Hervorgehobene Quelle",
+  "area": "Aktionen und Menüs",
+  "summary": "Die Schaltfläche, Zeile oder Kachel, aus der ein Fenster, ein Menü, eine Sprechblase oder eine laufende Aktion kommt, bleibt blau getönt, bis es fertig ist – auch nach einem Neuaufbau und nach dem Drehen.",
+  "since": "4.67.0",
+  "scope": "app",
+  "requires": ["sheet"],
+  "optional": [],
+  "ports": [],
+  "settings": {
+    "sourceItem": { "default": "", "text": "Quelle des offenen Fensters (CSS-Auswahl): setzen tönt sie und gibt die vorige frei, leer gibt frei." }
+  },
+  "readOnly": {
+    "heldItems": "Die gehaltenen Quellen – laufende Aktion, offenes Menü, Untermenü, Sprechblase."
+  },
+  "methods": {
+    "hold(item)": "Hält eine Quelle (CSS-Auswahl oder Element) getönt.",
+    "release(item)": "Gibt sie frei – blau bleibt sie nur, wenn sie noch Quelle ist.",
+    "refresh(root)": "Tönt nach einem Neuaufbau in root alle Quellen wieder."
+  },
+  "events": {
+    "change": "Eine Quelle wird getönt oder frei – { item, highlighted }."
+  },
+  "rules": [
+    { "id": "R-3.3", "title": "Jede Farbe hat eine Bedeutung", "text": "Jede Farbe hat eine Bedeutung: blau gefüllt nur die Hauptaktion – in einem Fenster bzw. einer Sprechblase höchstens eine – sowie die Schaltfläche der Backup-Kachel bzw. des festen Hinweises unten und der gewählte Eintrag der Liste; Gewähltes bleibt blau getönt, solange sein Menü, Fenster oder seine Abfrage offen ist; Grün nur für eingeschaltete Schalter; Rot nur für Löschen", "check": "hig.mjs – höchstens eine blaue Hauptaktion, stays" },
+    "Blau getönt = gedrückt (Klasse .on): Die Schaltfläche, von der ein offenes Menü, eine Sprechblase oder ein Fenster kommt, ist so lange --sel-bg mit Haarlinie --accent, wie es offen ist – auch über Folgeschritte (Teilen-Menü, Dateiauswahl, Meldung danach), bis alles abgeschlossen ist.",
+    "Grundsatz: Gewähltes bleibt eingefärbt, solange es sichtbar ist – auch Listenzeilen (Eintrag der Seitenleiste, z. B. über das Kontextmenü → Einstellungen), Tabellenzeilen (Tag; beim Blättern wandert die Markierung mit) und Kästen (Fazit).",
+    { "id": "R-4.13", "see": "menu" },
+    { "id": "R-8.1", "see": "presentation" }
+  ],
+  "notes": [
+    "Zahlen in Klammern meinen Abschnitte der Designrichtlinie allgemein: 4 Schaltflächen, 15.6 Menü.",
+    "R-3.3 ist die Farbregel für die ganze App. Diese Bean macht davon den Satz ‚Gewähltes bleibt blau getönt‘. Blau gefüllt, Grün und Rot setzen die Beans, die das Element zeichnen.",
+    "--sel-bg ist die Farbe der Auswahl, --accent das Blau der App. ‚stays‘ ist die Prüfung in hig.mjs, dass die Tönung bleibt.",
+    "Technisch setOpener(selector). Das war der Weg vor 4.67.0: Die Bean ersetzt setOpener, hold, release, markHeld, markOpener und dlgOpener. Heute setzt sourceItem die Quelle des Fensters, für alles andere gibt es hold und release.",
+    "Eine Quelle ist erst frei, wenn sie weder Quelle des Fensters noch gehalten ist. Hat die App das Element neu aufgebaut, findet refresh es über id, data-id oder data-day wieder (P-124/F-2).",
+    "Apple tönt die Quelle nach dem, was belegt ist, nicht: Die Tönung ist unser eigenes Merkmal (arbeit/APD-149 Recherche.md). Der Name kommt von sourceItem, die Quelle dazu steht in presentation."
+  ]
+}

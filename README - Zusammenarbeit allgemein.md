@@ -1,8 +1,10 @@
-# Zusammenarbeit allgemein
+# Zusammenarbeitsmodell
 
-**Version 3.32.0** · Stand 24.12.2026
+**Version 3.36.0** · Stand 26.12.2026
 
-Regeln für die Zusammenarbeit mit Claude bei allen Web-Apps für iPad und iPhone von g811141a. Die Datei liegt im Design-Repo **AppDesign**
+So arbeiten der Nutzer und Claude bei allen Web-Apps für iPad und iPhone von g811141a zusammen. Hauptsitzung, weitere Sitzungen und Hilfsagenten
+richten sich danach. Das Modell lebt: Zeigt die Arbeit, dass eine Regel fehlt oder nicht hilft, schlägt Claude eine Änderung vor (Nr. 29). Die Datei
+liegt im Design-Repo **AppDesign**
 (g811141a/AppDesign); App-Eigenes steht in der `CLAUDE.md` des App-Repos. **Abschnitt 0 ist das Arbeitsmodell** (oben der Kasten ‚Immer‘ und ‚Jede
 Antwort‘), Abschnitt 1 die Sprache, Abschnitt 2 die Einzelheiten und Formate. Jede Regel nennt ihre Prüfung – eine Prüfdatei
 oder **Selbstkontrolle** (Claude prüft vor dem Senden selbst).
@@ -33,7 +35,7 @@ oder **Selbstkontrolle** (Claude prüft vor dem Senden selbst).
 > 5. **Kontextstand in der Kachel:** jede Frage im Fenster endet mit ‚(Kontext N)‘, N abgelesen aus `messung.mjs` unmittelbar vor dem
 >    Fenster – nie geschätzt (Nr. 21, 28).
 > 6. Wurde etwas gebaut oder entschieden: die Backlog-Erinnerung ‚Nächste Version …: N Punkte bereit (…) · Offen im Backlog: …‘ (2.4).
-> 7. Meldet `messung.mjs` ‚⚠ Übergabe fällig‘: nach dem laufenden Schritt übergeben (Nr. 13).
+> 7. Kontextstand vor jeder Antwort ablesen, auch ohne Fenster (2.2). Meldet `messung.mjs` ‚⚠ Übergabe fällig‘: nach dem laufenden Schritt übergeben (Nr. 13).
 
 Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und sparsam arbeiten. Die Nummern bleiben fest
 (Verweise in Code und Changelogs), neue Punkte bekommen die nächste freie Nummer. Einzelheiten und Formate: Abschnitt 2.
@@ -84,6 +86,16 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
 34. **Bean-Katalog:** Er ist die zentrale Drehscheibe für alle AD-Beans. Mit jeder Änderung an einer Bean zieht Claude in derselben Version
     Katalogseite, CHANGELOG und Änderungslog nach. Eine Änderung an einer Bean probiert der Nutzer zuerst dort als Entwurf aus. Prüfung:
     `werkzeug/bean-aenderungen.mjs`; sonst Selbstkontrolle.
+35. **Hauptsitzung und weitere Sitzungen:** Die Hauptsitzung redet mit dem Nutzer, plant, führt zusammen und veröffentlicht. Gebaut wird in ihr selbst
+    oder von Hilfsagenten (Nr. 30). Weitere Sitzungen gibt es nur mit Ja des Nutzers, wenn große Themen gleichzeitig laufen sollen. Die Hauptsitzung
+    startet sie alle selbst, denn die Kette (2.5) zählt nur, wie viele Sitzungen einander nacheinander gestartet haben. Eine weitere Sitzung ändert
+    nur, was in ihrem Auftrag steht, veröffentlicht nichts und meldet ihr Ergebnis der Hauptsitzung. Sie ist erst fertig, wenn ihr Stand übernommen
+    ist und auf ihrem Zweig nichts liegt, was woanders fehlt. Prüfung: Selbstkontrolle.
+36. **Kein Satz geht verloren:** Werden Regeln oder Anleitungen umgezogen, neu gefasst oder gekürzt, hat jeder einzelne Satz einen Nachweis: Er steht
+    wörtlich im neuen Stand, sein neuer Wortlaut steht an einer genannten Stelle, oder er ist obsolet, mit Grund und Ja des Nutzers. Obsolet heißt
+    nur, dass der Anlass weggefallen ist; ‚zu lang‘ oder ‚selten gebraucht‘ ist kein Grund. Der Nutzer sieht Alt und Neu nebeneinander. Bei einer
+    Neufassung ganzer Dokumente vergleicht zusätzlich eine Sitzung, die nicht mitgeschrieben hat, den Sinn. Die alte Fassung bleibt unverändert im
+    Archiv. Prüfung: `werkzeug/sentences.mjs`; Sinn: Selbstkontrolle.
 
 **A. Testen und Qualität**
 
@@ -122,7 +134,8 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
    allen geladenen Modulen, ausgelieferte Dateien der App, Fassung, `katalog/`, Playwright und Browser mit Revision); Wackler laufen immer
    neu, der Bericht nennt die übernommenen Prüfungen. Das Skript schlägt die Stufe aus dem Unterschied vor, Claude nennt sie in der Bau-Frage (Nr. 21), im Zweifel voll.
    Geräte-Regeln des Katalogs kommen als Testfall (User) in den Usertest, wenn die Version sie betrifft. Hilfsagenten bzw. eigene Sitzungen
-   arbeiten parallel, **wenn möglich und sinnvoll**. Prüfung: `lauf.mjs` (Selbsttest `tests/lauf-selbsttest.mjs`, für die übernommenen Ergebnisse mit Gegenprobe), Stufe
+   arbeiten parallel, **wenn möglich und sinnvoll**. Beim Umbau auf AppDesign 6 läuft nach jeder Änderung an einer Bean ihre eigene Prüfung, alt
+   gegen neu, in Chromium und WebKit (`node tests/bean.mjs <kennung>`). Prüfung: `lauf.mjs` (Selbsttest `tests/lauf-selbsttest.mjs`, für die übernommenen Ergebnisse mit Gegenprobe), Stufe
    und Meldepflicht `veroeffentlichen.mjs` (`los` merkt sich die Wackler, `vorbereiten` bricht ab, solange einer in keinem offenen Backlog-Punkt
    steht – nur im selben Container, sonst Selbstkontrolle; Selbsttest `werkzeug/veroeffentlichen-selbsttest.mjs`), Stellen der Gegenproben `doku.mjs` – `checkGegenproben` (jede
    Stelle genau einmal im Arbeitsstand (heute `v5/`), Gegenprobe `--gegenprobe schema`).
@@ -194,7 +207,9 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
    Versionen, Claude schreibt CHANGELOG mit Testfällen (2.3), Backlog und Richtlinien, `los` prüft – vorher die Selbsttests
    der Werkzeuge, die sich seit `main` geändert haben (`lauf.mjs`, Veröffentlichungs-Skript, `messung.mjs`) –, veröffentlicht **erst
    AppDesign, dann die App** und wartet auf Pages. ‚Fertig‘ erst, wenn beide Pages-Läufe erfolgreich sind und die Dateien die
-   neue Version enthalten (`APP_VERSION`, `AD_NEEDED`, `AD_VERSION`); vorher keine Aufforderung zum Testen. Prüfung: das Skript
+   neue Version enthalten (`APP_VERSION`, `AD_NEEDED`, `AD_VERSION`); vorher keine Aufforderung zum Testen. Jeder Zweig wird mit
+   `node werkzeug/secrets.mjs --push origin <Zweig>` hochgeladen: Es sucht zuerst nach Passwörtern und Schlüsseln und lädt nur hoch, wenn keine da
+   sind. Prüfung: das Skript
    (Selbsttest `werkzeug/veroeffentlichen-selbsttest.mjs`), `doku.mjs`.
 10. **Ablage und feste Fassung:** ein Repo pro App (Pages aus `main`); Allgemeines in AppDesign (Designrichtlinie 14),
     App-Eigenes im App-Repo (`CLAUDE.md`, `PROMPT.md`, `CHANGELOG.md`, `BACKLOG.md`, App-Richtlinie) ohne Wiederholungen.
@@ -208,16 +223,24 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
 
 **E. Sitzungen und Übergabe**
 
-12. **Ein Thema je Sitzung** – in der Vorarbeit (Nr. 25) mehrere nacheinander bis zur Arbeitsgrenze (Nr. 13). Lange Sitzungen werden langsam und automatisch zusammengefasst – dabei gehen Einzelheiten
-    verloren. Prüfung: Selbstkontrolle.
-13. **Übergabe nach dem Thema:** Eine Sitzung arbeitet ihr Thema bis zum Ende (Version veröffentlicht und Bericht gegeben bzw. Entscheidung
-    eingetragen); ist es abgeschlossen, schlägt Claude die Übergabe vor – in der Vorarbeit (Nr. 25) übergibt Claude dann selbst. Vorher übergibt Claude
-    **ohne Rückfrage**, wenn die Sitzung zusammengefasst wurde oder der Kontext die **Arbeitsgrenze** erreicht hat: etwa 90 % der
+12. **Ein Thema je Sitzung** – in der Vorarbeit (Nr. 25) mehrere nacheinander bis zur Arbeitsgrenze (Nr. 13). Lange Sitzungen werden langsam, und beim
+    automatischen Zusammenfassen gehen Einzelheiten
+    verloren; deshalb übergibt Claude vorher (Nr. 13). Prüfung: Selbstkontrolle.
+13. **Übergabe nach dem Thema, nie kürzen lassen:** Eine Sitzung arbeitet ihr Thema bis zum Ende (Version veröffentlicht und Bericht gegeben bzw. Entscheidung
+    eingetragen); ist es abgeschlossen, schlägt Claude die Übergabe vor – in der Vorarbeit (Nr. 25) übergibt Claude dann selbst. **Der Kontext wird
+    nie automatisch zusammengefasst** – nicht in der Hauptsitzung, nicht in weiteren Sitzungen, nicht bei Hilfsagenten. **Sperre:** Das automatische
+    Zusammenfassen ist abgeschaltet (`autoCompactEnabled: false`). Fehlt der Schalter einmal, lehnt der Hook `PreCompact` es ab (bei Hilfsagenten nicht
+    erprobt). **Bremse:** `werkzeug/context-guard.mjs` weist ab 90 % der Arbeitsgrenze darauf hin
+    und lässt ab der Arbeitsgrenze nur noch Sichern und Übergeben zu. Beide gelten auch bei Hilfsagenten, und Claude umgeht sie nie. Vorher übergibt
+    Claude **ohne Rückfrage**, sobald der Kontext die **Arbeitsgrenze** erreicht hat: etwa 90 % der
     Autocompact-Schwelle (`get_session`, sonst aus der Umgebung), höchstens 500.000 Token (beides meldet `messung.mjs` mit ‚⚠ Übergabe fällig‘).
     Würde der nächste Schritt (z. B. eine Schnittstelle mit viel Lesearbeit oder `los`) die Arbeitsgrenze voraussichtlich überschreiten, übergibt
-    Claude vor diesem Schritt. Immer nach dem laufenden Schritt, nie mitten in einem Bau oder Prüflauf: Übergabe schreiben (Nr. 14) und die neue Sitzung selbst starten (2.5).
+    Claude vor diesem Schritt. Das gilt auch mitten in einer Diskussion: Claude nennt den Kontextstand und den Grund und übergibt. Immer nach dem
+    laufenden Schritt, nie mitten in einem Bau oder Prüflauf: Übergabe schreiben (Nr. 14) und die neue Sitzung selbst starten (2.5).
     Eine offene Frage an den Nutzer (z. B. Rückmeldung zu Usertests) geht mit in die Übergabe und wird in der neuen Sitzung gestellt.
-    Prüfung: Selbstkontrolle anhand von `messung.mjs` und `get_session`.
+    Wurde trotzdem einmal zusammengefasst, sagt Claude es in der nächsten Antwort und übergibt nach dem laufenden Schritt. Prüfung:
+    `tests/context-guard.mjs` (Bremse, mit Gegenproben); Sperre mit `lagebild.mjs` (Schalter und Hook), dazu
+    `get_session` (`autocompact_state`), wenn es den Wert nennt; sonst Selbstkontrolle anhand von `messung.mjs`.
 14. **Übergabe** sofort nach `UEBERGABE.md` im Repo AppDesign schreiben und veröffentlichen, mit Starttext (2.5); am Ende der
     Antwort fett **‚Die Sitzung (Chat) ist damit beendet!‘**. Prüfung: Selbstkontrolle.
 15. **Beginn einer Sitzung:** lesen – `UEBERGABE.md`, **diese ganze Datei** (einmal je Sitzung), die Überschriften der
@@ -228,18 +251,23 @@ Ziel: nichts vergessen, Fehler finden, bevor der Nutzer sie findet, schnell und 
     Fenster kommt mit der ersten Frage zur Arbeit. Gibt es offene Usertests, fragt das Lagebild als eigene Antwort zuerst danach (Nr. 22). Prüfung:
     `doku.mjs` (beide `CLAUDE.md` nennen zuerst `UEBERGABE.md`, dann die ganze Zusammenarbeit); sonst Selbstkontrolle.
 16. **Übergabe statt Gedächtnis:** jede Vereinbarung sofort an ihre Stelle in den Richtlinien (Nr. 3); was nicht auf GitHub
-    steht, gibt es in der nächsten Sitzung nicht. Prüfung: Selbstkontrolle.
+    steht, gibt es in der nächsten Sitzung nicht. Nach jedem fertigen Schritt kommt der Stand auf den Arbeitszweig (Ergebnis, Entscheidungen, nächster
+    Schritt), nicht erst bei der Übergabe. Prüfung: Selbstkontrolle.
 17. **Rückmeldung kurz:** Nummer, ‚nicht ok‘ und ein Stichwort genügen; bei Unklarem fragt Claude nach. Prüfung:
     Selbstkontrolle.
 30. **Hilfsagenten nur, wenn sie sich lohnen, mit Zwischenständen:** Vor jeder Umsetzung (Code oder Prüfungen ändern – `v5/`, `tests/`, `index.html`,
     Werkzeuge – und dafür prüfen) schätzt Claude ihre Dauer ohne Prüflauf und entscheidet selbst: Bei höchstens etwa 30 min und höchstens 3 Dateien setzt
     die Hauptsitzung sie selbst um. Sonst, oder wenn der Kontext der Hauptsitzung dadurch die Grenze für die Übergabe (Nr. 13) erreichen würde, übernimmt sie
-    ein Hilfsagent mit eigenem Kontext. Das Einlesen eines Hilfsagenten kostet selbst Zeit und Token. Die Bau-Frage nennt die Wahl mit Grund (Nr. 21). Die
+    ein Hilfsagent mit eigenem Kontext. Das Einlesen eines Hilfsagenten kostet selbst Zeit und Token. Ein Auftrag ist so klein, dass er sicher unter
+    der Arbeitsgrenze (Nr. 13) fertig wird, beim Umbau eine Bean oder wenige zusammengehörige. Arbeiten mehrere gleichzeitig, ändert jeder nur seine
+    Dateien; Gemeinsames ändert die Hauptsitzung. Die Bau-Frage nennt die Wahl mit Grund (Nr. 21). Die
     Hauptsitzung klärt, fragt, schreibt die Texte (CHANGELOG, Backlog, Regeln), wertet den Bericht aus und startet `los`. Jeder Auftrag
     an einen Hilfsagenten verlangt, den Stand nach jedem fertigen Teilschritt (spätestens alle
     20–30 min) und vor jedem langen Prüflauf zu sichern. Dazu gehören eine Stand-Datei `arbeit/<Thema> <Chatnummer> Stand Hilfsagenten.md` (erledigt, gerade dran,
     nächste Schritte, Prüfungen mit Ergebnis) und nach Änderungen an AppDesign `node werkzeug/veroeffentlichen.mjs fassung`. Danach kommen Commit und Push
-    auf den Vorbereitungs- bzw. Arbeitszweig. Bricht ein Hilfsagent ab (z. B. an der Nutzungsgrenze), setzt Claude ihn fort (`SendMessage`), statt neu zu beginnen. Der Hilfsagent
+    auf den Vorbereitungs- bzw. Arbeitszweig. Kommt ein Hilfsagent an die Arbeitsgrenze, sichert er seinen Stand und endet; ein neuer arbeitet mit der
+    Stand-Datei weiter. Bricht ein Hilfsagent ab (z. B. an der Nutzungsgrenze), setzt Claude ihn fort (`SendMessage`), statt neu zu beginnen. Der
+    Hilfsagent
     liest dann zuerst die Stand-Datei und `git status`. Nennt der Abbruch eine Rücksetzzeit, legt Claude sofort eine Erinnerung (`send_later`) auf diese Zeit
     plus 5 min an und setzt den Hilfsagenten dann ohne Rückfrage fort. Beim Start eines Hilfsagenten und bei jeder neuen Erinnerung legt Claude zusätzlich alle 2 h eine
     Erinnerung (`send_later`) an, solange er läuft, und immer eine auf die nächste Rücksetzzeit der Nutzungsgrenze plus 5 min (`rate_limit_info.resetsAt` aus
@@ -328,7 +356,7 @@ Prüfung: Selbstkontrolle; Namen der AD-Beans `checkBeans` (R-1.13).
 ### 2.2 Kontextstand
 
 - Claude liest den Kontextstand mit `node ../AppDesign/werkzeug/messung.mjs` (in AppDesign `node werkzeug/messung.mjs`) ab –
-  unmittelbar vor jedem Fenster, nie geschätzt – und setzt ihn als ‚(Kontext N)‘ ans Ende jeder Frage im Fenster (Kasten Punkt 5);
+  unmittelbar vor jedem Fenster und vor jeder Antwort ohne Fenster, nie geschätzt – und setzt ihn als ‚(Kontext N)‘ ans Ende jeder Frage im Fenster (Kasten Punkt 5);
   meldet das Werkzeug einen Fehler, steht der Fehler statt der Zahl da; meldet es ‚nicht messbar‘ (die Umgebung schreibt keine
   Sitzungsdatei), sagt Claude es im Lagebild und übergibt nach dem Thema. Die Zeitzeile des Werkzeugs und die Uhrzeitzeile stehen
   nicht in der Antwort.
@@ -356,6 +384,10 @@ Prüfung: Selbstkontrolle; Namen der AD-Beans `checkBeans` (R-1.13).
 - **Rückmeldung:** in der Kachel (z. B. ‚P-99: alles ok‘ / ‚nicht ok‘) oder im Chat, z. B. ‚ok bis auf 3‘; Link und Schritte stehen in
   der Datei neben der Kachel; den Push bringt das Fenster (`PushNotification` kommt am iPad nicht an); Abweichungen kommen wieder in
   ‚0. Nächste Version‘.
+- **Dateien für den Nutzer** tragen ihre Version im Namen (z. B. ‚Zentralkern-Architektur 1.0.0.pdf‘). Vor dem Weitergeben sieht Claude jede Seite als
+  Leser an, nicht als Verfasser: 1. Finde ich mich zurecht? 2. Steht zusammen, was zusammengehört? 3. Ist alles lesbar? 4. Verstehe ich es ohne die
+  Vorgeschichte? 5. Was würde ich als Nächstes tun wollen, und geht das? Das gilt auch für Berichte, Muster und Bilder. Prüfung: Selbstkontrolle;
+  Seitenzahlen, Sprungziele und zu kleine Diagramme `architektur.mjs`.
 - Prüfung: `doku.mjs` (Testfälle der neuesten Version beginnen mit /0, nennen App- und AppDesign-Version, jeder Testfall mit
   nummerierten Schritten und ‚Erwartet‘).
 
@@ -430,7 +462,8 @@ Elternnummer.
   der Nutzer einen neuen Chat in derselben Umgebung und fügt den Starttext ein. **Name** `<App> <Chatnummer> – <Thema>` mit
   vierstelliger, aufsteigender Nummer (z. B. ‚Reiselogbuch 0001 – AppDesign 4.12.0‘); jede Sitzung, die die nächste startet,
   erhöht die Nummer um 1, die nächste steht in `UEBERGABE.md`; Claude nennt dem Nutzer den Namen. Die Kette selbst gestarteter Sitzungen ist
-  begrenzt (`lineage` in `get_session`: `depth` und `limit`); bei der letzten möglichen Sitzung sagt Claude es im Lagebild, und ist das Limit
+  begrenzt (`lineage` in `get_session`: `depth` und `limit`, zurzeit 8); Hilfsagenten zählen nicht mit, und ein Chat, den der Nutzer selbst öffnet,
+  beginnt eine neue Kette; bei der letzten möglichen Sitzung sagt Claude es im Lagebild, und ist das Limit
   erreicht, schreibt Claude die Übergabe und bittet den Nutzer, einen neuen Chat mit dem Starttext zu öffnen.
 - **Aufwand:** `create_session` übernimmt ihn nicht von selbst – Claude gibt ihn mit (`effort`). Die Umgebungsvariable
   `CLAUDE_CODE_EFFORT_LEVEL` bleibt ungesetzt: Sie übergeht die Einstellung im Chat.
@@ -442,11 +475,11 @@ Elternnummer.
   Bei hoher Last weicht die Sitzung von selbst auf das nächste Modell aus (Eintrag `model_fallback` in der Sitzungsdatei, z. B.
   ‚Switched to Opus 5 … due to high demand for Opus 5.5‘) – `messung.mjs` hängt dann ‚⚠ Modell …‘ an (2.2), Claude nennt es in der
   nächsten Ausgabe. Die Nutzungsgrenze (`rate_limit_info`) und das automatische Zusammenfassen
-  (`autocompact_state`: an/aus und `threshold`) liest Claude mit `get_session` und nennt beide im Lagebild; liegt die Schwelle unter der Grenze für
-  die Übergabe (0 Nr. 13), sagt Claude es mit Empfehlung.
+  (`autocompact_state`: an/aus und `threshold`) liest Claude mit `get_session` und nennt beide im Lagebild; das Zusammenfassen muss aus sein
+  (0 Nr. 13). Ist es an, sagt Claude es sofort mit Empfehlung und übergibt vor der Schwelle.
 - **Lagebild per Werkzeug:** `node werkzeug/lagebild.mjs <Chatnummer>` schreibt das Lagebild als `arbeit/Lagebild <Chatnummer>.md` – Versionen (App,
   AppDesign, Fassung, Zusammenarbeit, `CLAUDE.md`), offene Usertests vollständig, Backlog-Spitze, `main` und Pages-Lauf, Modell, Aufwand und Rückfall
-  aus der Sitzungsdatei, Autocompact aus der Umgebung – und setzt ‚⚠ …‘ vor jede Auffälligkeit. Claude ergänzt nur, was nur `get_session` weiß
+  aus der Sitzungsdatei, Sperre und Bremse aus Umgebung und `settings.json` – und setzt ‚⚠ …‘ vor jede Auffälligkeit. Claude ergänzt nur, was nur `get_session` weiß
   (Nutzungsgrenze, Schwelle), zeigt die Datei und nennt die Auffälligkeiten im Chat. Auf Abruf (‚Lagebild‘) jederzeit. Prüfung: `tests/lagebild.mjs`
   (Gegenprobe: fehlender Usertest bzw. Rückfall bleibt rot).
 - Prüfung: Selbstkontrolle (Modell, Aufwand und Nutzungsgrenze mit `get_session`).

@@ -1,0 +1,7 @@
+/* R-7.10 (seit 4.71.0, RLB-126): AD-Bean recentlydeleted – Kachel ‚Zuletzt gelöscht‘ als letzte der Liste (Papierkorb blau, Anzahl grau rechts), Hinweis
+   zur Frist (macht die Seitenleiste nicht breiter), Restzeit in der Kachel; der Hinweis über der Vorschau mit ‚Wiederherstellen‘ ist die Hinweisleiste der AD-Bean notice (seit 5.19.0). */
+#side .side-row.ad-recentlydeleted-entry { margin-top: 18px; }
+.ad-recentlydeleted-icon { display: inline-flex; flex: none; color: var(--accent); }
+.side-row.current .ad-recentlydeleted-icon { color: inherit; }
+.ad-recentlydeleted-count { color: var(--muted); margin-left: auto; font-variant-numeric: tabular-nums; }
+.ad-recentlydeleted-note { color: var(--muted); font-size: var(--t-footnote, 13px); margin: 0 16px 10px; contain: inline-size; }

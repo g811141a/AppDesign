@@ -1,0 +1,747 @@
+{
+ "173f061b62": {
+  "to": "README - Zusammenarbeit allgemein.md",
+  "as": "Zusammenarbeitsmodell Version 3"
+ },
+ "988f9a2986": {
+  "to": "README - Zusammenarbeit allgemein.md",
+  "as": "So arbeiten der Nutzer und Claude bei allen Web-Apps für iPad und iPhone von g811141a zusammen."
+ },
+ "295df33ecb": {
+  "to": "README - Zusammenarbeit allgemein.md",
+  "as": "Lange Sitzungen werden langsam, und beim automatischen Zusammenfassen gehen Einzelheiten verloren;"
+ },
+ "99ab2527c6": {
+  "to": "README - Zusammenarbeit allgemein.md",
+  "as": "Übergabe nach dem Thema, nie kürzen lassen: Eine Sitzung arbeitet ihr Thema bis zum Ende (Version veröffentlicht und Bericht gegeben bzw. Entscheidung eingetragen);"
+ },
+ "9f8680835c": {
+  "to": "README - Zusammenarbeit allgemein.md",
+  "as": "Vorher übergibt Claude ohne Rückfrage, sobald der Kontext die Arbeitsgrenze erreicht hat: etwa 90 % der Autocompact-Schwelle (get_session, sonst aus der Umgebung), höchstens 500.000 Token (beides meldet messung.mjs mit ‚⚠ Übergabe fällig‘)."
+ },
+ "f9b6f04be6": {
+  "to": "README - Zusammenarbeit allgemein.md",
+  "as": "was nicht auf GitHub steht, gibt es in der nächsten Sitzung nicht."
+ },
+ "4404a5fd76": {
+  "to": "README - Zusammenarbeit allgemein.md",
+  "as": "Claude liest den Kontextstand mit node ../AppDesign/werkzeug/messung.mjs (in AppDesign node werkzeug/messung.mjs) ab – unmittelbar vor jedem Fenster und vor jeder Antwort ohne Fenster, nie geschätzt – und setzt ihn als ‚(Kontext N)‘ ans Ende jeder Frage im Fenster (Kasten Punkt 5);"
+ },
+ "74fd441e77": {
+  "to": "README - Zusammenarbeit allgemein.md",
+  "as": "Die Kette selbst gestarteter Sitzungen ist begrenzt (lineage in get_session: depth und limit, zurzeit 8);"
+ },
+ "254b88febb": {
+  "to": "README - Zentralkern-Architektur.md",
+  "as": "Designmodell | Welche Gestaltungsregeln gelten"
+ },
+ "407b0ee058": {
+  "to": "README - Zusammenarbeit allgemein.md",
+  "as": "sonst Selbstkontrolle anhand von messung.mjs."
+ },
+ "04a8a2f94c": {
+  "to": "README - Zusammenarbeit allgemein.md",
+  "as": "Ist es an, sagt Claude es sofort mit Empfehlung und übergibt vor der Schwelle."
+ },
+ "725819fcf7": {
+  "to": "README - Zusammenarbeit allgemein.md",
+  "as": "Lagebild per Werkzeug: node werkzeug/lagebild.mjs <Chatnummer> schreibt das Lagebild als arbeit/Lagebild <Chatnummer>.md – Versionen (App, AppDesign, Fassung, Zusammenarbeit, CLAUDE.md), offene Usertests vollständig, Backlog-Spitze, main und Pages-Lauf, Modell, Aufwand und Rückfall aus der Sitzungsdatei, Sperre und Bremse aus Umgebung und settings.json – und setzt ‚⚠ …‘ vor jede Auffälligkeit."
+ },
+ "4f83991de0": {
+  "to": "README - Zusammenarbeit allgemein.md",
+  "as": "Sperre mit lagebild.mjs (Schalter und Hook), dazu get_session (autocompact_state), wenn es den Wert nennt;"
+ },
+ "7ff023db97": {
+  "to": "v6/beans/expansiontooltip/bean.json",
+  "as": "\"id\": \"expansiontooltip\", \"title\": \"Gekürzter Titel\""
+ },
+ "8dbbe50112": {
+  "to": "v6/beans/expansiontooltip/bean.json",
+  "as": "\"text\": \"Gekürzter Titel als Sprechblase (Apple: Großanzeige in der Mitte)\""
+ },
+ "18abdc6509": {
+  "to": "v6/beans/expansiontooltip/bean.json",
+  "as": "\"id\": \"R-2.5\""
+ },
+ "b94ce011c7-3": {
+  "to": "v6/beans/expansiontooltip/bean.json",
+  "as": "\"id\": \"R-2.5\""
+ },
+ "5fa88db9b6": {
+  "to": "v6/beans/longpress/bean.json",
+  "as": "Smiley-Leiste ziehen, Anheben"
+ },
+ "9d2c054570": {
+  "to": "v6/beans/largecontentviewer/bean.json",
+  "as": "\"id\": \"largecontentviewer\", \"title\": \"Großanzeige\""
+ },
+ "2813881b02": {
+  "to": "v6/beans/largecontentviewer/bean.json",
+  "as": "\"id\": \"R-2.6\""
+ },
+ "193f6be27b": {
+  "to": "v6/beans/largecontentviewer/bean.json",
+  "as": "\"id\": \"R-2.6\""
+ },
+ "1b28cb92d9": {
+  "to": "v6/beans/highlight/bean.json",
+  "as": "\"id\": \"R-3.6\""
+ },
+ "1ca5f6e942": {
+  "to": "v6/beans/highlight/bean.json",
+  "as": "\"id\": \"R-3.6\""
+ },
+ "d390035281": {
+  "to": "v6/beans/longpress/bean.json",
+  "as": "\"id\": \"R-3.5\""
+ },
+ "3c2ad0c4c1": {
+  "to": "v6/beans/field/bean.json",
+  "as": "\"text\": \"Feldtext bei xS bis M mindestens 16 px (Apple: 14–16)\""
+ },
+ "dd6db6f338": {
+  "to": "v6/beans/field/bean.json",
+  "as": "\"text\": \"Rückgängig im Feld nach dem Leeren (Apple: das ⓧ leert nur, Rückgängig über Undo-Taste, drei Finger, Schütteln – ein solches Icon gibt es nicht)\""
+ },
+ "2e2c7ac9dc": {
+  "to": "v6/beans/field/bean.json",
+  "as": "\"text\": \"Cursor am Ende beim Aktivieren eines Felds (Apple: der Cursor steht an der angetippten Stelle)\""
+ },
+ "d12e0d90fe": {
+  "to": "v6/beans/field/bean.json",
+  "as": "\"id\": \"R-5.2\""
+ },
+ "8820f550d8": {
+  "to": "v6/beans/field/bean.json",
+  "as": "\"id\": \"R-5.5\""
+ },
+ "a48a8a3ec7": {
+  "to": "v6/beans/field/bean.json",
+  "as": "\"id\": \"R-5.6\""
+ },
+ "ac6479fd66": {
+  "to": "v6/beans/field/bean.json",
+  "as": "\"id\": \"R-5.8\""
+ },
+ "b10f1e3a91": {
+  "to": "v6/beans/field/bean.json",
+  "as": "\"id\": \"R-5.11\""
+ },
+ "9d104c048e": {
+  "to": "v6/beans/textview/bean.json",
+  "as": "\"text\": \"ⓧ auch in mehrzeiligen Textfeldern (Apple: UITextView – Notizen, Mail, Notizfelder in Kalender, Erinnerungen, Kontakte – hat kein ⓧ; geleert wird mit Auswählen → ‚Ausschneiden‘ bzw. Löschtaste)\""
+ },
+ "1854df3dc4": {
+  "to": "v6/beans/decimal/bean.json",
+  "as": "\"id\": \"R-5.1\""
+ },
+ "4c982177c1": {
+  "to": "v6/beans/dateformatter/bean.json",
+  "as": "\"id\": \"R-10.7\""
+ },
+ "7a6ca69078": {
+  "to": "v6/beans/validation/bean.json",
+  "as": "\"id\": \"R-5.3\""
+ },
+ "f9f819844c": {
+  "to": "v6/beans/autosave/bean.json",
+  "as": "\"id\": \"R-5.10\""
+ },
+ "69eff522b8": {
+  "to": "v6/beans/keyboardlayoutguide/bean.json",
+  "as": "\"id\": \"R-4.5\""
+ },
+ "075796ec1f": {
+  "to": "v6/beans/field/bean.json",
+  "as": "8. Eingaben, Pflichtfelder und Fehlermeldungen"
+ },
+ "7f714e0330": {
+  "to": "v6/beans/field/bean.json",
+  "as": "HIG – Text fields, für Datumsfelder HIG – Pickers"
+ },
+ "05beb71933": {
+  "to": "v6/beans/field/bean.json",
+  "as": "15.11 Eingabefeld mit Fehlermeldung"
+ },
+ "11bf573ee7": {
+  "to": "v6/beans/field/bean.json",
+  "as": "HIG – Text fields"
+ },
+ "ee70f003ab": {
+  "to": "v6/beans/field/bean.json",
+  "as": "iOS-Tastatur (Beschriftung, iPhone-Ziffernfeld)"
+ },
+ "bdf545b0fc": {
+  "to": "v6/beans/field/bean.json",
+  "as": "Antippen, Tastatur bleibt, Rückgängig im Feld, kopieren, leeren, einsetzen, Undo-Taste, drei Finger, iPhone schütteln"
+ },
+ "a49da1d5f5": {
+  "to": "v6/beans/searchfield/bean.json",
+  "as": "Das Feld hat drei Zustände: leer, mit Treffern und ohne Treffer"
+ },
+ "98a9dff07e": {
+  "to": "v6/beans/navigationbar/bean.json",
+  "as": "\"id\": \"R-2.1\", \"see\": \"scrollview\""
+ },
+ "6f9a913ffd": {
+  "to": "v6/beans/searchfield/bean.json",
+  "as": "\"id\": \"R-2.3\", \"title\": \"Suche\""
+ },
+ "d24c7b8df5": {
+  "to": "v6/beans/searchfield/bean.json",
+  "as": "HIG – Search fields"
+ },
+ "baadb46064": {
+  "to": "v6/beans/navigationbar/bean.json",
+  "as": "\"text\": \"Deckende Leisten statt Glas-Leiste (Apple iOS 26: Inhalt läuft unter durchscheinende Leisten und wird am Rand weich ausgeblendet – Liquid Glass)\""
+ },
+ "1194ea6413": {
+  "to": "v6/beans/navigationbar/bean.json",
+  "as": "\"id\": \"R-2.2\""
+ },
+ "b94ce011c7-2": {
+  "to": "v6/beans/navigationbar/bean.json",
+  "as": "\"id\": \"R-2.4\""
+ },
+ "cd82cd73b2": {
+  "to": "v6/beans/commands/bean.json",
+  "as": "\"id\": \"R-3.8\""
+ },
+ "3194216eea": {
+  "to": "v6/beans/commands/bean.json",
+  "as": "\"id\": \"R-4.10\""
+ },
+ "c9f573245a": {
+  "to": "v6/beans/commands/bean.json",
+  "as": "\"id\": \"R-4.11\""
+ },
+ "7979749e42": {
+  "to": "v6/beans/commands/bean.json",
+  "as": "\"id\": \"R-4.12\""
+ },
+ "160d43168c": {
+  "to": "v6/beans/commands/bean.json",
+  "as": "\"id\": \"R-4.14\""
+ },
+ "ccd263300f": {
+  "to": "v6/beans/searchfield/bean.json",
+  "as": "\"text\": \"Suche in der Liste (Seitenleiste, iPhone-Startliste) im Mehr-Menü (Apple: Suchfeld in der Liste immer sichtbar, iPhone unten)\""
+ },
+ "4d8a3c36a0": {
+  "to": "v6/beans/searchfield/bean.json",
+  "as": "\"text\": \"Geöffnete Suchzeile am iPhone oben (Apple iOS 26: über der Tastatur)\""
+ },
+ "dfcabbf16b": {
+  "to": "v6/beans/searchfield/bean.json",
+  "as": "\"id\": \"R-2.3\""
+ },
+ "d859b6ca35": {
+  "to": "v6/beans/searchfield/bean.json",
+  "as": "\"id\": \"searchfield\", \"title\": \"Suchfeld\""
+ },
+ "ef923ceb9d": {
+  "to": "v6/beans/navigationbar/bean.json",
+  "as": "\"id\": \"navigationbar\", \"title\": \"Kopfzeile\""
+ },
+ "7cf23cf06f": {
+  "to": "v6/beans/navigationbar/bean.json",
+  "as": "\"title\": \"HIG – Toolbars\", \"url\""
+ },
+ "bcf27e048b": {
+  "to": "v6/beans/alert/bean.json",
+  "as": "\"id\": \"R-4.3\""
+ },
+ "1dd4012a90": {
+  "to": "v6/beans/alert/bean.json",
+  "as": "\"id\": \"R-10.8\""
+ },
+ "fd0ea31a44": {
+  "to": "v6/beans/notice/bean.json",
+  "as": "\"id\": \"R-3.10\""
+ },
+ "655ba1a3fe": {
+  "to": "v6/beans/liveregion/bean.json",
+  "as": "\"id\": \"R-1.8\""
+ },
+ "00b75bc377": {
+  "to": "v6/beans/sourcehighlight/bean.json",
+  "as": "\"id\": \"R-3.3\""
+ },
+ "3591b0d36d": {
+  "to": "v6/beans/menu/bean.json",
+  "as": "\"id\": \"R-4.1\""
+ },
+ "bc2e555627": {
+  "to": "v6/beans/menu/bean.json",
+  "as": "\"id\": \"R-4.2\""
+ },
+ "40b1d918fd": {
+  "to": "v6/beans/menu/bean.json",
+  "as": "\"id\": \"R-4.9\""
+ },
+ "a31c04af1f": {
+  "to": "v6/beans/menu/bean.json",
+  "as": "\"id\": \"R-4.13\""
+ },
+ "1a094250ac": {
+  "to": "v6/beans/menu/bean.json",
+  "as": "\"id\": \"R-4.13\""
+ },
+ "977ccbb687": {
+  "to": "v6/beans/presentation/bean.json",
+  "as": "\"text\": \"Sprechblase lässt sich nicht wegtippen (Apple: ein Action Sheet am iPad schließt beim Tippen daneben = ‚Abbrechen‘)\""
+ },
+ "34cf554be7": {
+  "to": "v6/beans/presentation/bean.json",
+  "as": "\"id\": \"R-1.4\""
+ },
+ "05f2d8999e": {
+  "to": "v6/beans/presentation/bean.json",
+  "as": "\"id\": \"R-4.3\""
+ },
+ "07d8e6a1e7-2": {
+  "to": "v6/beans/presentation/bean.json",
+  "as": "\"id\": \"R-4.7\""
+ },
+ "c48e618a5e": {
+  "to": "v6/beans/presentation/bean.json",
+  "as": "\"id\": \"R-8.1\""
+ },
+ "0aa2e560d8": {
+  "to": "v6/beans/sheet/bean.json",
+  "as": "\"id\": \"R-4.4\""
+ },
+ "9a46109cef": {
+  "to": "v6/beans/sheet/bean.json",
+  "as": "\"id\": \"R-4.6\""
+ },
+ "44024a6e7c": {
+  "to": "v6/beans/sheet/bean.json",
+  "as": "\"id\": \"R-4.6\""
+ },
+ "9d107b356a": {
+  "to": "v6/beans/sheet/bean.json",
+  "as": "\"id\": \"R-4.8\""
+ },
+ "2eaf18573a": {
+  "to": "v6/beans/scrollanchor/bean.json",
+  "as": "\"id\": \"R-8.1\""
+ },
+ "f2621b860f": {
+  "to": "v6/beans/swipeactions/bean.json",
+  "as": "\"text\": \"Kein Durchwischen einer Kachel (Apple: in SwiftUI ist allowsFullSwipe standardmäßig true – Durchwischen löst die erste Aktion aus; Notizen nutzt es nicht)\""
+ },
+ "bba4e271ee": {
+  "to": "v6/beans/swipeactions/bean.json",
+  "as": "\"text\": \"Wischaktionen ohne VoiceOver-Aktionen am Eintrag (Apple: Aktionen-Rotor)\""
+ },
+ "aeb0d515f4": {
+  "to": "v6/beans/swipeactions/bean.json",
+  "as": "\"id\": \"R-7.8\""
+ },
+ "696188d8d1": {
+  "to": "v6/beans/menu/bean.json",
+  "as": "15.6 Menü"
+ },
+ "c7ce2d9c7e": {
+  "to": "v6/beans/menu/bean.json",
+  "as": "\"title\": \"HIG – Menus\""
+ },
+ "7448d84468": {
+  "to": "v6/beans/menu/bean.json",
+  "as": "\"id\": \"R-4.1\""
+ },
+ "d8844cbca5": {
+  "to": "v6/beans/presentation/bean.json",
+  "as": "15.7 Sprechblase (Abfrage)"
+ },
+ "109c049223": {
+  "to": "v6/beans/presentation/bean.json",
+  "as": "\"id\": \"R-4.3\""
+ },
+ "8038b76b75": {
+  "to": "v6/beans/presentation/bean.json",
+  "as": "Am Gerät: Esc, ⌘. (gibt Safari es weiter?)"
+ },
+ "65cb280481": {
+  "to": "v6/beans/sheet/bean.json",
+  "as": "\"id\": \"R-4.4\""
+ },
+ "7c80182b8c": {
+  "to": "v6/beans/sheet/bean.json",
+  "as": "\"id\": \"R-4.4\""
+ },
+ "76656750f9": {
+  "to": "v6/beans/sheet/bean.json",
+  "as": "7. Fenster (Dialoge)"
+ },
+ "34fedd21d4": {
+  "to": "v6/beans/sheet/bean.json",
+  "as": "15.8 Fenster-Kopfzeile"
+ },
+ "367b3dc204": {
+  "to": "v6/beans/sheet/bean.json",
+  "as": "15.9 Fenster, 15.17"
+ },
+ "e3261f5548": {
+  "to": "v6/beans/sheet/bean.json",
+  "as": "15.17 iPhone-Ansicht"
+ },
+ "a3d7383284": {
+  "to": "v6/beans/sheet/bean.json",
+  "as": "Fenster in der Mitte, nach unten ziehen – auf iPad und iPhone gleich: jedes Fenster außer Meldungen steht im sichtbaren Bereich in der Mitte, hoch und quer, wie ein Formblatt in iPadOS."
+ },
+ "787db3c0d0": {
+  "to": "v6/beans/sheet/bean.json",
+  "as": "\"title\": \"HIG – Sheets\""
+ },
+ "787db3c0d0-2": {
+  "to": "v6/beans/sheet/bean.json",
+  "as": "\"title\": \"HIG – Sheets\""
+ },
+ "9af03f650a": {
+  "to": "v6/beans/sheet/bean.json",
+  "as": "Apple: Blätter liegen am iPhone unten an"
+ },
+ "03b830a59c": {
+  "to": "v6/beans/sheet/bean.json",
+  "as": "dieselbe Bedienung wie am iPad (R-1.1, APD-151/J-2)"
+ },
+ "d143510a8e": {
+  "to": "v6/beans/swipeactions/bean.json",
+  "as": "Wischen nach links auf einer Kachel der zentralen Liste zeigt rechts neben ihr die Aktionen ihres Kontextmenüs (R-4.2) – gleiche Aktionen, gleiche Reihenfolge, die zerstörende rot und ganz außen – als Kapseln 66 × 44 mit Symbol und dem Wort darunter (Kapsel, Symbol und Wort wachsen mit der Textgröße wie die Schaltflächen der Leisten"
+ },
+ "c63bf833bc": {
+  "to": "v6/beans/swipeactions/bean.json",
+  "as": "Die Kapseln sind links und rechts rund und deckend, das Wort darunter ist klein (11 pt, z. B. ‚Einstellen‘, ‚Löschen‘). ‚Löschen‘ steht rot und ganz außen."
+ },
+ "2f3a7f4477": {
+  "to": "v6/beans/swipeactions/bean.json",
+  "as": "ein Abstand von 11 pt zwischen Kachel und Kapsel, zwischen den Kapseln und rechts außen"
+ },
+ "d5a2e36def": {
+  "to": "v6/beans/swipeactions/bean.json",
+  "as": "die Kachel gleitet auf und zu mit einer Feder ohne Nachschwingen, Antwortzeit 0,5 s, unabhängig vom Weg (gemessen in Notizen"
+ },
+ "4a27333526": {
+  "to": "v6/beans/swipeactions/bean.json",
+  "as": "keine rückt dabei nach rechts über ihren Platz hinaus."
+ },
+ "4b73fbf2a8": {
+  "to": "v6/beans/swipeactions/bean.json",
+  "as": "Kein Durchwischen: über die offene Breite hinaus folgt die Kachel nur mit starkem Widerstand (höchstens 60 px), die Kapseln rücken anteilig mit und werden höchstens 6 % größer, keine wird langgezogen;"
+ },
+ "c4d20907e3": {
+  "to": "v6/beans/swipeactions/bean.json",
+  "as": "Loslassen federt auf ‚offen‘ und löst nichts aus."
+ },
+ "ad23fb5026": {
+  "to": "v6/beans/swipeactions/bean.json",
+  "as": "sie schließt bei Tippen auf die Kachel oder daneben in der Liste (das Tippen löst sonst nichts aus; Schaltflächen außerhalb der Liste wirken sofort und schließen sie dabei)"
+ },
+ "dc15e67757": {
+  "to": "v6/beans/swipeactions/bean.json",
+  "as": "am Gerät: Wischgefühl, Widerstand und Zurückfedern, Rollen gegen Wischen, VoiceOver"
+ },
+ "9fad8c7ace": {
+  "to": "v6/beans/recentlydeleted/bean.json",
+  "as": "\"id\": \"recentlydeleted\", \"title\": \"Zuletzt gelöscht\""
+ },
+ "688e511749": {
+  "to": "v6/beans/recentlydeleted/bean.json",
+  "as": "am Gerät: Wischgefühl, Abgleich zweier Geräte, VoiceOver"
+ },
+ "58091f01e4": {
+  "to": "v6/beans/recentlydeleted/bean.json",
+  "as": "am Gerät: Wischgefühl, Abgleich zweier Geräte"
+ },
+ "9a6f8d4427": {
+  "to": "v6/beans/recentlydeleted/bean.json",
+  "as": "\"id\": \"R-7.10\", \"title\": \"Zuletzt gelöscht\""
+ },
+ "39cee590ba": {
+  "to": "v6/beans/presentation/bean.json",
+  "as": "HIG – Popovers · HIG – Action sheets · HIG – Alerts"
+ },
+ "df2fccb5a0": {
+  "to": "v6/beans/sheet/bean.json",
+  "as": "HIG – Sheets · HIG – Modality"
+ },
+ "4bbf7aebf5": {
+  "to": "v6/base/sources.json",
+  "as": "\"text\": \"Liste schmaler als bei Apple: dort gehen eingerückte Listen über die ganze Breite (Quelle noch offen)\""
+ },
+ "d3faca3580-2": {
+  "to": "v6/beans/sidebarlist/bean.json",
+  "as": "\"id\": \"R-2.2\""
+ },
+ "4e9d393671": {
+  "to": "v6/beans/sidebarlist/bean.json",
+  "as": "\"id\": \"R-7.1\""
+ },
+ "0d8d4ee697": {
+  "to": "v6/beans/sidebarlist/bean.json",
+  "as": "\"id\": \"R-7.6\""
+ },
+ "34b2d4a250": {
+  "to": "v6/beans/splitview/bean.json",
+  "as": "\"id\": \"R-7.2\""
+ },
+ "5301e85b7b": {
+  "to": "v6/beans/splitview/bean.json",
+  "as": "\"id\": \"R-7.5\""
+ },
+ "46c104b6b9": {
+  "to": "v6/beans/splitview/bean.json",
+  "as": "\"id\": \"R-7.5\""
+ },
+ "b9b2dbe551": {
+  "to": "v6/beans/sidebarlist/bean.json",
+  "as": "\"id\": \"sidebarlist\", \"title\": \"Liste der Seitenleiste\""
+ },
+ "a7de77702a": {
+  "to": "v6/beans/splitview/bean.json",
+  "as": "\"id\": \"R-7.1\", \"see\": \"sidebarlist\""
+ },
+ "da6d672361": {
+  "to": "v6/beans/splitview/bean.json",
+  "as": "\"id\": \"splitview\", \"title\": \"Spalten\""
+ },
+ "62c98fb799": {
+  "to": "v6/beans/splitview/bean.json",
+  "as": "nicht nach langem Drücken und nicht bei offenem Fenster, Menü oder offener Sprechblase;"
+ },
+ "3e69eca218": {
+  "to": "v6/beans/splitview/bean.json",
+  "as": "Wischen tippt nie an;"
+ },
+ "32f8f4c755": {
+  "to": "v6/beans/splitview/bean.json",
+  "as": "am Gerät (App neu öffnen)"
+ },
+ "f64cff7cd2": {
+  "to": "v6/beans/splitview/bean.json",
+  "as": "am Gerät: Wischgefühl, Rand mit dem Daumen, versehentliches Zurück, Home-Bildschirm-App, VoiceOver"
+ },
+ "75cc33856e": {
+  "to": "v6/beans/scrollview/bean.json",
+  "as": "\"id\": \"scrollview\", \"title\": \"Rollen und Drehen\""
+ },
+ "98a9dff07e-2": {
+  "to": "v6/beans/scrollview/bean.json",
+  "as": "\"id\": \"R-2.1\""
+ },
+ "001975ddcb": {
+  "to": "v6/beans/scrollview/bean.json",
+  "as": "\"id\": \"R-3.2\""
+ },
+ "001975ddcb-2": {
+  "to": "v6/beans/scrollview/bean.json",
+  "as": "\"id\": \"R-3.2\""
+ },
+ "68d751f12d": {
+  "to": "v6/beans/scrollview/bean.json",
+  "as": "\"text\": \"Titel antippen statt Statusleiste (Apple: Tipp auf die Statusleiste rollt nach oben)\""
+ },
+ "cb33cae367": {
+  "to": "v6/beans/scrollview/bean.json",
+  "as": "\"text\": \"Kapsel ‚Nach oben / Ans Ende‘ auch auf dem iPhone (Apple: Statusleiste antippen bzw. Scroll-Leiste ziehen)\""
+ },
+ "21f728d7e1": {
+  "to": "v6/beans/scrollview/bean.json",
+  "as": "\"id\": \"R-2.1\""
+ },
+ "1908d7846a": {
+  "to": "v6/beans/scrollview/bean.json",
+  "as": "\"id\": \"R-2.7\""
+ },
+ "bd9f8246f7": {
+  "to": "v6/beans/scrollview/bean.json",
+  "as": "\"id\": \"R-2.7\""
+ },
+ "a33aa1460a": {
+  "to": "v6/beans/scrollview/bean.json",
+  "as": "\"id\": \"R-3.2\""
+ },
+ "f7814151a2": {
+  "to": "v6/beans/scrollview/bean.json",
+  "as": "\"id\": \"R-7.3\""
+ },
+ "2079b40fe2": {
+  "to": "v6/beans/scrollview/bean.json",
+  "as": "\"id\": \"R-7.4\""
+ },
+ "812ea182aa": {
+  "to": "v6/beans/scrollview/bean.json",
+  "as": "die Kapsel Nach oben / Ans Ende aus Glas (R-3.9)"
+ },
+ "141c7dc43c": {
+  "to": "v6/beans/scrollview/bean.json",
+  "as": "am Gerät: Gefühl beim Ziehen, Daumen"
+ },
+ "212866cadb": {
+  "to": "v6/beans/scrollview/bean.json",
+  "as": "Nach oben / Ans Ende und Schnellroll-Griff wie am iPad (15.1, R-3.2)"
+ },
+ "87ffe180d0": {
+  "to": "v6/beans/sidebarlist/bean.json",
+  "as": "\"title\": \"HIG – Sidebars\""
+ },
+ "ab67515c63": {
+  "to": "v6/beans/emojibar/bean.json",
+  "as": "\"id\": \"emojibar\", \"title\": \"Smiley-Leiste\""
+ },
+ "55fb5dcbae": {
+  "to": "v6/beans/emojibar/bean.json",
+  "as": "\"title\": \"HIG – Collections\""
+ },
+ "fe72b6be61": {
+  "to": "v6/beans/emojibar/bean.json",
+  "as": "\"id\": \"emojibar\", \"title\": \"Smiley-Leiste\""
+ },
+ "f93b0a231d": {
+  "to": "v6/beans/measure/bean.json",
+  "as": "\"id\": \"measure\", \"title\": \"Messmodus\""
+ },
+ "ac4b64460c": {
+  "to": "v6/beans/measure/bean.json",
+  "as": "\"id\": \"R-1.6\""
+ },
+ "22858ed8d8": {
+  "to": "v6/beans/segmentedcontrol/bean.json",
+  "as": "am iPhone zeigt Apple bei wischbaren Reihen keine Pfeile (nur Mac und iPad mit Zeiger)\", \"why\": \"die Pfeile machen das Wischen erkennbar"
+ },
+ "5d1095a4a8": {
+  "to": "v6/beans/appearance/bean.json",
+  "as": "am Gerät: Lesbarkeit und Flüssigkeit am Gerät"
+ },
+ "70549ee314": {
+  "to": "v6/beans/segmentedcontrol/bean.json",
+  "as": "\"id\": \"R-5.4\""
+ },
+ "f341d7b731": {
+  "to": "v6/beans/emojibar/bean.json",
+  "as": "\"id\": \"G-9\""
+ },
+ "2c0e24d9d4": {
+  "to": "v6/beans/appearance/bean.json",
+  "as": "\"id\": \"R-1.2\""
+ },
+ "1bda29497e": {
+  "to": "v6/beans/appearance/bean.json",
+  "as": "\"id\": \"R-3.9\""
+ },
+ "d23eaebf22": {
+  "to": "v6/beans/measure/bean.json",
+  "as": "\"id\": \"R-1.6\""
+ },
+ "314809d667": {
+  "to": "v6/beans/pathmonitor/bean.json",
+  "as": "\"id\": \"R-1.5\""
+ },
+ "29c3558172": {
+  "to": "v6/beans/serviceworker/bean.json",
+  "as": "\"id\": \"G-14\""
+ },
+ "234213369e": {
+  "to": "v6/beans/application/bean.json",
+  "as": "\"id\": \"R-10.10\""
+ },
+ "c98241e945": {
+  "to": "v6/beans/application/bean.json",
+  "as": "Gerät (Rückkehr in die App)"
+ },
+ "0161f7b5d8-2": {
+  "to": "v6/beans/pathmonitor/bean.json",
+  "as": "\"id\": \"R-1.5\""
+ },
+ "85c1d45544": {
+  "to": "v6/beans/pathmonitor/bean.json",
+  "as": "15.20 Offline (Start und Hinweis)"
+ },
+ "68e81d4df1": {
+  "to": "v6/beans/backup/bean.json",
+  "as": "\"id\": \"R-9.1\""
+ },
+ "0078117b0f": {
+  "to": "v6/beans/backup/bean.json",
+  "as": "\"id\": \"R-9.2\""
+ },
+ "20ce200ff9": {
+  "to": "v6/beans/backup/bean.json",
+  "as": "\"id\": \"R-9.4\""
+ },
+ "c82427cff6": {
+  "to": "v6/beans/quicklook/bean.json",
+  "as": "\"id\": \"R-6.2\""
+ },
+ "da863734c8": {
+  "to": "v6/beans/quicklook/bean.json",
+  "as": "\"id\": \"R-6.4\""
+ },
+ "30ccb0b408": {
+  "to": "v6/beans/quicklook/bean.json",
+  "as": "\"id\": \"R-6.4\""
+ },
+ "593939ae1b": {
+  "to": "v6/beans/quicklook/bean.json",
+  "as": "\"id\": \"R-6.7\""
+ },
+ "1fbbe8b441": {
+  "to": "v6/beans/quicklook/bean.json",
+  "as": "\"id\": \"G-11\""
+ },
+ "de10328f81": {
+  "to": "v6/beans/backup/bean.json",
+  "as": "das Backup enthält savedAt und savedOn."
+ },
+ "5373f7c1cd": {
+  "to": "v6/beans/backup/bean.json",
+  "as": "Ergebnis in zwei Stufen – sync.showResult(stats, savedAt, savedOn):"
+ },
+ "ffc99d4227": {
+  "to": "v6/beans/backup/bean.json",
+  "as": "Kleines Fenster ‚Abgleichen‘ (wie jede Meldung): ‚✅ Abgeglichen mit dem Backup vom iPad (13.10.2026 um 10:05).‘"
+ },
+ "6951f5b76a": {
+  "to": "v6/beans/backup/bean.json",
+  "as": "das Prüfskript misst Fenster und Bericht (HIG)."
+ },
+ "97031379b9": {
+  "to": "v6/beans/quicklook/bean.json",
+  "as": "9. Tabellen (App, HTML und PDF)"
+ },
+ "00010a3b83": {
+  "to": "v6/beans/quicklook/bean.json",
+  "as": "Ausgabe: „<App> <Titel> JJJJ.MM.TT-JJJJ.MM.TT V001“ – fortlaufender Zähler je Eintrag (gemeinsam für HTML und PDF, im Backup enthalten), nie zwei Leerzeichen hintereinander."
+ },
+ "d19b714851": {
+  "to": "v6/beans/quicklook/bean.json",
+  "as": "ablauf.mjs – checkPreview, checkPrint"
+ },
+ "aeaba3723f": {
+  "to": "v6/beans/quicklook/bean.json",
+  "as": "15.13 Tabelle"
+ },
+ "42676178af": {
+  "to": "v6/beans/quicklook/bean.json",
+  "as": "Dateinamen-Muster: Ausgabe: „<App> <Titel>"
+ },
+ "7ff8d9b7e5": {
+  "to": "v6/beans/quicklook/bean.json",
+  "as": "Siehe 9; Regeln R-6.1 bis R-6.3."
+ },
+ "c9c0b90f57": {
+  "to": "v6/base/sources.json",
+  "as": "\"text\": \"Kachel dunkel heller als bei Apple, dazu eine feine helle Kante, und blauer Text heller als Apples Systemblau (Apple: #1c1c1e ohne Kante, #0a84ff)\""
+ },
+ "3fe136cdc0": {
+  "to": "v6/base/sources.json",
+  "as": "\"text\": \"Weiße Schrift auf Systemblau (--accent-fill): gewählte Zeile, ‚heute‘, Schrittnummern, Häkchen\""
+ },
+ "f5d78d9ad3": {
+  "to": "v6/base/sources.json",
+  "as": "\"text\": \"Orange --warn (z. B. ‚fehlt‘)\""
+ },
+  "75734b9e79": {"to": "README - Designrichtlinie allgemein.md", "as": "Namen der Liste – Kennung, Anlegen, Eigenschaften, Nur lesen, Methoden, Ereignisse – ohne Umlaut und ß und ohne ein Wort der Sperrliste deutscher Namen, Gegenprobe `beans:englisch`) · `katalog.mjs` (Katalog lädt fehlerfrei, jede Bean geöffnet – auch die im Entwurf –, Grundregeln, Versionszeile = `AD_VERSION`)"}
+}

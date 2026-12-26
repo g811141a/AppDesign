@@ -1,0 +1,35 @@
+{
+  "id": "largecontentviewer",
+  "title": "Großanzeige",
+  "area": "Aktionen und Menüs",
+  "summary": "Ab der Textgröße AX1 zeigt langes Drücken auf eine Schaltfläche einer Leiste ihr Icon und ihren Namen groß in der Mitte; Gleiten wechselt, Loslassen über einer Schaltfläche löst sie aus.",
+  "since": "5.20.0",
+  "scope": "app",
+  "requires": ["highlight", "longpress", "sheet", "splitview"],
+  "optional": [],
+  "ports": [],
+  "settings": {
+    "items": { "default": ":is(.ad-navigationbar, .bbar, .dlg-head, .side-head, #side .ad-searchfield, .ad-scrollview-buttons) button", "text": "Selektor der Schaltflächen aller Leisten." }
+  },
+  "readOnly": {
+    "current": "Die gezeigte Schaltfläche oder null."
+  },
+  "methods": {},
+  "events": {},
+  "rules": [
+    { "id": "R-2.6", "title": "Großanzeige für Leisten-Schaltflächen", "text": "Großanzeige für Leisten-Schaltflächen: ab der Textgröße AX1 zeigt langes Drücken (R-3.5) auf eine Schaltfläche einer Leiste (Kopfzeile, Fenster-Kopfzeile, Seitenleiste, schwebende Schaltflächen) Icon und Namen groß in der Mitte des Bildschirms; Gleiten über die Schaltflächen wechselt die Anzeige, Loslassen über einer Schaltfläche löst sie aus, daneben schließt sie nur; unter AX1 und bei kurzem Antippen nichts davon", "check": "ablauf.mjs – checkGrossanzeige; am Gerät: Gleiten, keine Lupe" },
+    { "id": "R-1.10", "see": "base" },
+    { "id": "R-1.13", "see": "base" }
+  ],
+  "notes": [
+    "Großanzeige (R-2.6, wie Apple): weil die Leisten ab AX1 nicht mehr mitwachsen (R-1.10). Die Anzeige ist nur zu sehen – VoiceOver nennt jede Schaltfläche mit Namen (R-1.8).",
+    "AX1 ist die kleinste der fünf besonders großen Textgrößen (AX1 bis AX5) aus den Bedienungshilfen des Geräts.",
+    "Ab wann ein Druck als lang gilt, legt die Bean longpress fest (R-3.5). ‚Keine Lupe‘ heißt: Safari darf dabei keinen Text auswählen und seine Lupe nicht zeigen (R-1.15).",
+    "Ein gekürzter Titel zeigt beim langen Drücken nicht die Großanzeige, sondern eine Sprechblase (Bean expansiontooltip, R-2.5)."
+  ],
+  "sources": [
+    { "title": "UILargeContentViewerInteraction", "url": "https://developer.apple.com/documentation/uikit/uilargecontentviewerinteraction", "checked": "2026-12-22", "text": "Vorbild für Schaltflächen, die mit der Textgröße nicht mitwachsen können: Langes Drücken zeigt sie groß. Daher kommen Name und Verhalten der Bean." },
+    { "title": "WWDC19 – Large Content Viewer", "url": "https://developer.apple.com/videos/play/wwdc2019/261", "checked": "2026-10-31", "text": "Bei den Textgrößen für Bedienungshilfen zeigt langes Drücken auf eine Leisten-Schaltfläche ihr Icon und ihren Namen groß. Das ist unser Vorbild für die Großanzeige (R-2.6)." }
+  ],
+  "deviations": []
+}

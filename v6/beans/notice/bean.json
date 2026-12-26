@@ -1,0 +1,45 @@
+{
+  "id": "notice",
+  "title": "Hinweis-Kasten",
+  "area": "Fenster und Meldungen",
+  "summary": "Kasten für ein Ergebnis oder eine Erinnerung im Fenster oder im Hinweisfenster: Text, darunter grau ein Detail, darunter Schaltflächen – alles mittig. Oder als Leiste über dem Inhalt: Symbol, Text, Schaltfläche und x. Oder als schwebende Karte unten, die stehen bleibt.",
+  "since": "4.70.0",
+  "scope": "use",
+  "requires": ["alert"],
+  "optional": [],
+  "ports": [],
+  "settings": {
+    "message": { "default": "", "text": "Text des Kastens (HTML); setzen baut den Kasten neu auf." },
+    "detail": { "default": "", "text": "Grauer Text darunter (HTML), leer = keiner." },
+    "buttons": { "default": [], "text": "Schaltflächen darunter, mittig – je { id, label, icon, primary }." },
+    "style": { "default": "box", "values": ["box", "bar", "floating"], "text": "‚box‘ = Kasten, alles mittig; ‚bar‘ = Leiste mit Symbol links, steht beim Rollen unter der Kopfzeile fest; ‚floating‘ = schwebende Karte unten über der Seite." },
+    "icon": { "default": "", "text": "Symbol der Leiste, z. B. lock oder trash." },
+    "closable": { "default": false, "text": "Ein = x ‚Hinweis ausblenden‘ in der Leiste." }
+  },
+  "readOnly": {},
+  "methods": {
+    "remove()": "Entfernt den Kasten."
+  },
+  "events": {
+    "action": "Eine Schaltfläche wurde angetippt – { id }.",
+    "close": "Das x der Leiste wurde angetippt; danach nimmt die Bean sie weg."
+  },
+  "rules": [
+    { "id": "R-3.10", "title": "Hinweise mittig", "text": "Hinweise mittig: in Hinweisen – Hinweisfenster, Ergebnisfenster (z. B. ‚Ausgabe V…‘), Erinnerungen, Hinweis-Kacheln (Backup-Kachel) und leerer Zustand – stehen Text und Schaltflächen mittig, die Schaltfläche in ihrer Breite (nicht über die ganze Breite). Ausnahme: Hinweisleisten und die schwebende Karte (AD-Bean notice mit style: 'bar' bzw. 'floating') mit Text und x in einer Zeile (z. B. ‚gesperrt‘, ‚gelöscht‘, ‚Neue Version‘) bleiben links. Kopfzeilen, Kapseln, Menüs, Sprechblasen und Eingabefenster regeln ihre eigenen Abschnitte", "check": "hig.mjs – masseStile (jede Ansicht, jedes Fenster, nach jedem Schritt)" },
+    "Hinweise mittig (R-3.10, wie Text und Dateiname im Hinweisfenster, R-10.8): in Hinweisfenstern, Ergebnisfenstern, Erinnerungen, Hinweis-Kacheln und im leeren Zustand stehen Text und Schaltflächen mittig; Hinweisleisten (Symbol, Text, x in einer Zeile) bleiben links.",
+    "Eine Hinweisleiste steht beim Rollen unter der Kopfzeile fest; ab der Textgröße AX1 rollt sie mit, sonst verdeckte sie den Inhalt.",
+    { "id": "R-1.13", "see": "base" }
+  ],
+  "notes": [
+    "Technisch: Hinweis-Kasten über die AD-Bean notice (Ergebnis und Erinnerung, im Fenster und im Hinweisfenster; Liste in 15) – keine eigene Ausrichtung in der App.",
+    "Zahlen in Klammern meinen Abschnitte der Designrichtlinie allgemein: 4 Schaltflächen, 7 Fenster, 15 Komponenten mit der Liste der AD-Beans, 15.19 Backup erstellen und Backup laden, 15.23 Leerer Zustand.",
+    "R-3.10 gilt auch dort, wo kein Kasten dieser Bean steht: im Hinweisfenster (alert, Dateiname nach R-10.8), in der Backup-Kachel (backup) und im leeren Zustand. Hinweisleiste heißt style bar, schwebende Karte style floating. AX1 ist die erste der großen Textgrößen für Bedienungshilfen.",
+    "Die schwebende Karte sperrt nichts und bleibt, bis man sie antippt oder schließt, zum Beispiel ‚Neue Version‘ (APD-195). Angesagt wird sie von dem, der sie zeigt (liveregion)."
+  ],
+  "sources": [
+    { "title": "HIG – Feedback", "url": "https://developer.apple.com/design/human-interface-guidelines/feedback", "checked": "2026-12-25", "text": "Eine Rückmeldung soll so auffällig sein, wie die Nachricht wichtig ist, und Zustände sollen ruhig dort stehen, wo sie hingehören. Daraus kommen Kasten, Leiste und Karte, die nichts unterbrechen. Nur was unterbrechen muss, ist ein Hinweisfenster oder eine Abfrage." },
+    { "title": "TipKit – TipView", "url": "https://developer.apple.com/documentation/tipkit/tipview", "checked": "2026-12-25", "text": "Ein Tipp, der im Inhalt neben der passenden Funktion steht, mit Text und Schaltflächen. Vorbild für die Leiste: Symbol, kurzer Text, Schaltfläche und x. Den Pfeil auf ein Bedienelement übernehmen wir nicht." },
+    { "title": "HIG – Offering help", "url": "https://developer.apple.com/design/human-interface-guidelines/offering-help", "checked": "2026-12-25", "text": "Hilfe soll zur Aufgabe passen, kurz sein und sich leicht schließen lassen. Ein Tipp in der Seite lässt den Inhalt daneben sichtbar. Wir übernehmen den kurzen Text und das x (closable)." },
+    { "title": "TipKit – Highlighting app features", "url": "https://developer.apple.com/documentation/tipkit/highlightingappfeatureswithtipkit", "checked": "2026-12-25", "text": "Apples Beispiel zeigt Tipps in der Seite oder als Popover, mit Schaltflächen und Regeln, wann sie erscheinen. Laut Abgleich zu APD-74 verschwindet ein Tipp, sobald die Handlung erledigt ist. So verschwindet auch die Erinnerung ans Backup nach dem Teilen." }
+  ]
+}

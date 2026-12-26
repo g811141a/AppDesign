@@ -1,0 +1,9 @@
+# Einstellung von Gitleaks für werkzeug/secrets.mjs: alle mitgelieferten Regeln, dazu die Fehlalarme von hier, jeder mit Grund (Zentralkern-Architektur 15.11).
+# Nur eng fassen: genau der Wert, nie ganze Dateien oder Ordner. Ein echtes Geheimnis kommt nie hierher, es wird ungültig gemacht.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Name des Speicherplatzes im Browser (STORAGE_KEY) des Reiselogbuchs und seiner Muster: steht offen im Code und schützt nichts"
+regexTarget = "secret"
+regexes = ['''^reise(logbuch|tagebuch)\.(v1|muster-[a-z0-9]+([.-]alt)?)$''']

@@ -1,0 +1,13 @@
+/* AD-Bean alert – Hinweisfenster (seit 4.66.0 alles unter der Bean, APD-136 b1, R-1.13; englische Namen seit 4.67.0, APD-136: vorher .ad-hinweis…) */
+.ad-alert { width: min(max(360px, calc(360px * var(--f-body))), calc(100vw - 32px)); min-width: 0; }   /* Grundbreite vor layout() (AD-Bean alert); am iPad rechnet layout() Breite, Höhe und Lage (seit 4.70.2, P-124/F-1) */
+.ad-alert, .ad-alert .ad-alert-form { max-height: var(--msg-max, calc(100vh - 40px)); }
+.ad-alert .ad-alert-head { border: none; }
+.ad-alert .ad-alert-message { text-align: center; padding: 0 4px 10px; overflow-wrap: anywhere; }
+/* ===== part ===== */
+/* Seit 4.11.0 (R-9.4): kleines Fenster mit einer blauen Schaltfläche unter dem Text (z. B. ‚Abgleichbericht anzeigen‘) */
+.ad-alert.ad-alert-wide { width: min(max(600px, calc(600px * var(--f-body))), calc(100vw - 32px)); max-width: none; }
+.ad-alert .ad-alert-buttons { display: flex; justify-content: center; padding: 2px 0 6px; }
+.ad-alert-buttons .ad-alert-button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 999px; font-size: var(--t-body); }
+/* ===== part ===== */
+html.phone .ad-alert { width: min(360px, calc(100vw - 32px)); }
+html.phone .ad-alert.ad-alert-wide { width: min(600px, calc(100vw - 24px)); }

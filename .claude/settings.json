@@ -1,7 +1,26 @@
 {
+  "autoCompactEnabled": false,
   "permissions": {
     "allow": [
       "mcp__claude-code-remote__create_session"
+    ]
+  },
+  "hooks": {
+    "PreCompact": [
+      {
+        "matcher": "auto",
+        "hooks": [
+          { "type": "command", "command": "echo 'Automatisches Zusammenfassen gesperrt (Zusammenarbeitsmodell 0 Nr. 13)' >&2; exit 2", "timeout": 20 }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "",
+        "hooks": [
+          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/werkzeug/context-guard.mjs\"", "timeout": 20 }
+        ]
+      }
     ]
   }
 }

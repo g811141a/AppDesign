@@ -1,0 +1,41 @@
+{
+  "id": "validation",
+  "title": "Pflichtfelder prüfen",
+  "area": "Eingabe",
+  "summary": "Prüft die Angaben eines Fensters. Eine Meldung steht rot unter ihrem Feld, aber erst nach einer Eingabe; das Häkchen zeigt alle fehlenden Angaben und springt zur ersten. Ohne Änderung schließt es einfach.",
+  "since": "5.26.0",
+  "scope": "use",
+  "requires": ["field"],
+  "optional": [],
+  "ports": [],
+  "settings": {
+    "rules": { "required": true, "text": "Pflicht: { Name: { fields, message, text, after } } – text ist eine Funktion → Meldung, leer = in Ordnung; after nennt eine Regel, deren Eingabe genügt." },
+    "unchanged": { "default": null, "text": "Funktion, true = nichts geändert, das Häkchen schließt ohne Prüfung." }
+  },
+  "readOnly": {
+    "isValid": "Alles in Ordnung, ohne Meldungen zu zeigen."
+  },
+  "methods": {
+    "validate()": "Prüfen und Meldungen zeichnen; true = alles in Ordnung.",
+    "touch(name)": "Die Angabe wurde geändert, ihre Meldung darf erscheinen."
+  },
+  "events": {},
+  "rules": [
+    { "id": "R-5.3", "text": "Fehlermeldungen: rot direkt unter dem Feld (Feld rot umrandet), erst nach einer Eingabe bzw. beim Häkchen; Pflichtfelder werden nicht gekennzeichnet; auch hörbar – Feld aria-invalid, Meldung mit dem Feld verknüpft (aria-describedby) und einmal angesagt;", "check": "ablauf.mjs – checkFieldErrors" },
+    "Pflichtfelder werden nicht gekennzeichnet (kein Sternchen, kein „erforderlich“, auch kein „optional“).",
+    "Beim Öffnen eines Fensters erscheint keine Meldung, erst nach einer Eingabe: Textfeld leer verlassen oder geleert, Datum geändert, letzte Auswahl abgewählt.",
+    "Das Häkchen ist grau, bis etwas geändert wurde, dann blau; ein Tippen auf das Häkchen zeigt alle fehlenden Angaben und rollt zur ersten (R-5.3).",
+    { "id": "R-4.4", "see": "sheet" },
+    { "id": "R-1.8", "see": "liveregion" },
+    { "id": "R-1.9", "see": "base" },
+    { "id": "R-1.13", "see": "base" }
+  ],
+  "notes": [
+    "‚Häkchen‘ ist die Schaltfläche rechts in der Kopfzeile eines Fensters, sie übernimmt die Eingaben (sheet, R-4.4).",
+    "Meldung, roter Rand, Ansage und der Sprung zum ersten fehlerhaften Feld kommen aus field (setError, focusFirstInvalid). In der geführten Erfassung bleibt die Seite mit einem Fehler stehen (guidedform, R-5.3).",
+    "Mit ‚Bewegung reduzieren‘ (R-1.9) springt die Seite zur ersten fehlenden Angabe, statt zu rollen."
+  ],
+  "sources": [
+    { "title": "HIG – Entering data", "url": "https://developer.apple.com/design/human-interface-guidelines/entering-data", "checked": "2026-12-25", "text": "Eingaben sollen sofort geprüft werden, damit niemand am Ende zurückgehen muss, und es soll klar sein, was gebraucht wird. Wir prüfen nach der Eingabe und beim Häkchen. Anders als dort empfohlen sperren wir nicht: Das Häkchen zeigt, was fehlt." }
+  ]
+}

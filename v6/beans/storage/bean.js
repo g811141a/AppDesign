@@ -1,0 +1,105 @@
+/* ---------- AD-Bean storage: Speicher (seit 5.11.0, APD-142/J-10, J-11, R-1.13, R-9.1) ---------- */
+
+// Seit 5.11.0 (APD-142 Schritt 4 mit APD-148, Möglichkeit a, Wortlaut arbeit/APD-142 0040 Wortlaut backup und storage.md, freigegeben APD-142/J-11): Laden
+// und Speichern der Daten der App im localStorage – bis Reiselogbuch 3.67.0 und zur Vorlage von 5.10.0 schrieb jede App load(), save(), db, lastSnap und die
+// Anforderung des dauerhaften Speichers selbst. Vorbild die Web-Plattform (Web Storage, navigator.storage; Bestandsaufnahme B-19). Ein Exemplar je Seite
+// (AD.storage): ui.js liest daraus Darstellung und Glas (APD-142/W-21), die AD-Bean backup sichert und lädt seine Daten.
+//   - Laden: key, ohne key die früheren Schlüssel (formerKeys, in dieser Reihenfolge); unlesbar = leer; dann normalize der App. Beim Laden wird nichts
+//     geschrieben – unter key steht es mit dem ersten save().
+//   - data ist immer dasselbe Objekt (APD-142/W-22): die App hält es als const db = store.data; replace(data) tauscht den Inhalt darin aus.
+//   - Mit sync (createSync) merkt sich die Bean den Stand beim Laden; save() stempelt jede Änderung (sync.stamp), replace(data) übernimmt einen Stand
+//     ohne neue Zeitstempel – übernommene Änderungen behalten Zeitpunkt und Gerät von drüben (APD-142/W-23). Ohne sync speichert save() ohne Stempel.
+//   - Beim Anlegen fordert die Bean einmal den dauerhaften Speicher an (navigator.storage.persist(), nicht, wenn er schon gewährt ist); das Ergebnis
+//     steht in persisted und im Satz zum Speicher (noteItem(), 15.4).
+// Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
+//   createStorage({ key, formerKeys, normalize, sync, title }) – key Pflicht; formerKeys []; normalize d => d; sync null; title 'die App' (Name im Satz,
+//     mit Artikel) – ein Exemplar je Seite, danach AD.storage (das erste, das die Seite anlegt)
+//   s.data · s.persisted (nur lesen) · s.save() → true, scheitert es: Hinweis ‚Speichern fehlgeschlagen‘, → false · s.replace(data) (gespeichert, → wie save())
+//   s.noteItem() → { note } – der Satz zum Speicher fürs Mehr-Menü
+// Kein eigenes CSS.
+function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, title = 'die App' } = {}) {
+  const data = {};
+  let snap = null, persisted = false, failed = null;
+  let unreadable = null;   // Speicher war beim Start nicht lesbar – wird vor dem ersten Speichern beiseitegelegt (0072)
+  let written = null;      // was dieses Fenster zuletzt gelesen bzw. geschrieben hat (seit 5.25.0, APD-196)
+  let foreign = null;      // Stand eines anderen Fensters derselben App, der hier noch nicht geladen ist
+  if (!key) console.error('storage: key fehlt');
+  // normalize der App; settings ist immer ein Objekt (Darstellung, Glas, letztes Backup)
+  const prepare = d => {
+    const n = normalize(d && typeof d === 'object' && !Array.isArray(d) ? d : {}) || d;
+    if (!n.settings || typeof n.settings !== 'object') n.settings = {};
+    return n;
+  };
+  const fill = d => { for (const k of Object.keys(data)) delete data[k]; Object.assign(data, d); };
+  // Was lesbar ist, bleibt sichtbar: Scheitert normalize an einzelnen Einträgen der Liste, starten die übrigen; sonst leer (0072)
+  const rescue = text => {
+    const list = sync?.config?.list, read = () => JSON.parse(text);
+    const fits = d => { try { return prepare(d); } catch (e) { return null; } };
+    try {
+      const n = Array.isArray(read()?.[list]) ? read()[list].length : 0;
+      const good = Array.from({ length: n }, (_, i) => i).filter(i => fits({ [list]: [read()[list][i]] }));
+      if (good.length) return fits({ ...read(), [list]: good.map(i => read()[list][i]) }) || prepare({ [list]: good.map(i => read()[list][i]) });
+    } catch (e) { /* kein lesbares JSON */ }
+    return prepare({});
+  };
+  let raw = null;
+  try {
+    raw = written = localStorage.getItem(key);
+    for (const k of formerKeys) { if (raw !== null) break; raw = localStorage.getItem(k); }
+    fill(prepare(raw ? JSON.parse(raw) : {}));
+  } catch (e) { unreadable = raw; fill(rescue(raw)); }
+  // seit 5.25.0 (APD-198): sagen, dass etwas fehlt – nach dem Aufbau der Seite, damit das Hinweisfenster über der App steht
+  if (unreadable) { const tell = () => setTimeout(() => presentation.present('alert', { title: 'Daten nicht lesbar',
+    message: 'Ein Teil der gespeicherten Daten konnte nicht gelesen werden. Eine Kopie bleibt auf diesem Gerät erhalten. Bitte dein letztes Backup laden.' }), 0);
+    if (document.readyState === 'complete') tell(); else addEventListener('load', tell, { once: true }); }
+  if (sync) snap = sync.snapshot(data);
+  const bean = {
+    get key() { return key; }, get formerKeys() { return [...formerKeys]; }, get normalize() { return normalize; }, get sync() { return sync; },
+    get title() { return title; },
+    get data() { return data; },
+    get persisted() { return persisted; },
+    // overwrite (nur innen): ‚Backup laden‘ mit ‚Ersetzen‘ hat den Stand gewählt, dann zählt kein anderer
+    save({ overwrite = false } = {}) {
+      if (sync) snap = sync.stamp(data, snap);
+      try {
+        // Unlesbares nie überschreiben: Es kommt vorher unter `${key}.unreadable` (eine frühere Kopie bleibt stehen). Passt die Kopie nicht mehr in den
+        // Speicher, wird nicht gespeichert und es bleibt beim Alten – mit dem Hinweis wie bei vollem Speicher.
+        if (unreadable) {
+          const copy = `${key}.unreadable`;
+          localStorage.setItem(localStorage.getItem(copy) === null ? copy : `${copy}.${Date.now()}`, unreadable);
+          unreadable = null; written = localStorage.getItem(key);
+        }
+        // Seit 5.25.0 (APD-196): Hat inzwischen ein anderes Fenster derselben App gespeichert, wird sein Stand dazugeführt (sync.merge, je Feld das Neuere) statt
+        // überschrieben. Die Daten in diesem Fenster bleiben dieselben Objekte, offene Fenster der App halten sie fest; der gemeinsame Stand erscheint beim nächsten Start.
+        const now = localStorage.getItem(key);
+        if (overwrite) foreign = null;
+        else if (sync && now && now !== written) { try { foreign = prepare(JSON.parse(now)); } catch (e) { /* unlesbar: der Stand hier gilt */ } }
+        const text = JSON.stringify(foreign ? sync.merge(data, foreign).data : data);
+        localStorage.setItem(key, text);
+        written = text;
+        return true;
+      } catch (e) {
+        // der Hinweis kommt einmal: jedes weitere Speichern, solange er offen ist oder hinter einem anderen wartet, stellt keinen zweiten an (seit 5.18.0, APD-136/Y-12)
+        if (!failed?.open && !failed?.queued) failed = presentation.present('alert', { title: 'Speichern fehlgeschlagen', message: 'Der Speicher ist voll oder nicht verfügbar. Bitte ein Backup erstellen.' });
+        return false;
+      }
+    },
+    replace(next, { overwrite = true } = {}) {
+      fill(prepare(next === data ? { ...data } : next));
+      if (sync) snap = sync.snapshot(data);   // ohne neue Zeitstempel
+      return bean.save({ overwrite });
+    },
+    noteItem() {
+      return { note: persisted ? `Die Daten bleiben in Safari gespeichert, solange ${title} auf dem Home-Bildschirm nicht entfernt wird.`
+        : 'Safari kann die Daten bei Speichermangel löschen – bitte regelmäßig ein Backup erstellen.' };
+    },
+  };
+  // Dauerhaften Speicher anfordern (einmalig, ohne Rückfrage), damit Safari die Daten nicht von selbst löscht
+  try {
+    if (navigator.storage?.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()).then(p => { persisted = Boolean(p); }).catch(() => {});
+  } catch (e) { /* ohne navigator.storage */ }
+  document.documentElement.dataset.adBean = 'storage';
+  storage ||= bean;   // das erste Exemplar der Seite ist AD.storage – ein weiteres (z. B. im Bean-Katalog) bekommt die AD-Bean backup über ihre Eigenschaft storage
+  return bean;
+}
+

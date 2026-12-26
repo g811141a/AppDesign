@@ -1,0 +1,10 @@
+/* AD-Bean decimal (seit 5.19.0, APD-149 Stufe 4, R-5.1, R-5.8): Zahlenfeld mit Einheit – rechtsbündig, so breit wie die Zahl, mindestens wie minimumWidth
+   (--ad-decimal-digits, setzt die Bean), plus Innenabstand und Platz für das ⓧ. Ohne Fokus bündig am rechten Rand, mit ⓧ (.ad-field-clearable) rückt die Zahl nach
+   links. Die Breite wächst mit der Schrift (ch, R-1.10). Bis 5.18.0 .zahl-schmal und .zahl-einheit (APD-93, APD-95) */
+.ad-decimal { display: inline-flex; align-items: center; gap: 10px; min-width: 0; max-width: 100%; }
+input.ad-decimal-field[type=text] { width: calc(var(--ad-decimal-digits, 4) * 1ch + 16px + 16px + 20px * var(--k)); min-width: 0; flex: 0 1 auto; text-align: right;
+  padding-right: 16px; font-variant-numeric: tabular-nums; }
+input.ad-decimal-field.ad-field-clearable[type=text] { padding-right: calc(16px + 20px * var(--k)); }
+/* ===== part ===== */
+/* Einheit nach einem Feld (‚€‘, ‚km‘) normal und so groß wie das Feld – mindestens 16 px wie der Feldtext (R-1.3, R-5.8) */
+.ad-decimal-unit { flex: none; font-weight: 400; font-size: max(16px, var(--t-body)); }

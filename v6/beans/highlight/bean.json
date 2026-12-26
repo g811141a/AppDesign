@@ -1,0 +1,44 @@
+{
+  "id": "highlight",
+  "title": "Berühren",
+  "area": "Dienste",
+  "summary": "Rückmeldung, solange der Finger liegt: eine Schaltfläche hebt sich, eine Zeile wird grau – in Rollbereichen erst nach einem kurzen Verzug. Wischen oder Wegziehen bricht ab, und das Loslassen danach löst nichts aus.",
+  "since": "5.12.0",
+  "scope": "app",
+  "requires": ["largecontentviewer", "longpress"],
+  "optional": [],
+  "ports": [],
+  "settings": {
+    "delay": { "default": 80, "text": "Verzug in Rollbereichen (ms), damit beim Rollen nichts aufblitzt." },
+    "rows": { "default": ".side-row, .irow, .menu .mi, tr, .box, li", "text": "Zeilen, die grau werden, wenn die App ihnen ein onclick gibt." },
+    "exclude": { "default": "input, textarea, select, label, a, dialog, .layer, .nav-schleier, .menu .note", "text": "Elemente ohne Rückmeldung." },
+    "allowableMovement": { "default": 10, "text": "So weit (px) darf der Finger wandern; mehr Weg bricht ab." }
+  },
+  "readOnly": {
+    "current": "Das berührte Element oder null."
+  },
+  "methods": {
+    "cancel()": "Bricht ab; das Loslassen danach löst nichts aus.",
+    "clear()": "Nimmt die Hervorhebung sofort weg.",
+    "clickLock()": "Sperre { begin(), end(), release(), active, take() } – Wischen tippt nie an: begin() bis zum Loslassen, end() danach noch 400 ms für genau ein Antippen, take() verbraucht es.",
+    "click(element)": "Antippen, das ui.js selbst auslöst, ohne Sperre."
+  },
+  "events": {},
+  "rules": [
+    { "id": "R-3.6", "title": "Rückmeldung beim Berühren", "text": "Rückmeldung beim Berühren: solange der Finger liegt, hebt sich jede Schaltfläche als helle Fläche mit Schatten und wird größer – 1,3-fach, höchstens aber 24 px breiter (eine Leisten-Schaltfläche über ihre Kapsel; ‚Bewegung reduzieren‘: nur Schatten) –, ausgenommen die Schaltflächen der Auswahl-Kapsel (15.12): sie werden blass (Icon und Text 35 %), ihr Anheben beim langen Drücken regelt R-3.5. Gefüllte Schaltflächen behalten beim Berühren ihre Farbe, auch im Schatten. Eine Listen- oder Tabellenzeile wird grau – Schaltflächen sofort, in Rollbereichen (Liste, Smiley-Leiste, Kapsel) nach 80 ms; mehr als 10 px Bewegung oder Rollen hebt es auf, ohne auszulösen – das Loslassen danach löst nichts aus, wie lange der Finger auch liegt; Loslassen blendet in 0,15 s aus; gesperrte Schaltflächen zeigen nichts; Safaris eigene Antipp-Markierung ist aus (Textauswahl und Lupe: R-1.15)", "check": "ablauf.mjs – checkBeruehren; katalog.mjs – APD-140/Z-7; am Gerät: Rollen ohne Aufblitzen" },
+    "Berühren (R-3.6, wie Apple): Schaltflächen einer Leiste sind die der Kopfzeile, Fenster-Kopfzeile, Seitenleiste und die schwebenden Schaltflächen; ihre helle Fläche ist neben dem Finger zu sehen, wie Liquid Glass in iOS 26 (‚Bewegung reduzieren‘: ohne Wachsen). In Rollbereichen erst nach 80 ms, damit beim Rollen nichts aufblitzt. ‚Blau getönt = gedrückt‘ (offenes Menü) bleibt davon unberührt.",
+    { "id": "R-1.15", "see": "base" }
+  ],
+  "notes": [
+    "Die 80 ms sind die Einstellung delay, die 10 px allowableMovement. Welche Zeilen grau werden, sagt rows.",
+    "Die Auswahl-Kapsel ist die Bean segmentedcontrol. Die blaue Tönung bei offenem Menü oder Fenster gehört zur Bean sourcehighlight. Das Anheben beim langen Drücken (R-3.5) macht die Bean longpress.",
+    "Zur Verzögerung in Rollbereichen gibt es Vergleichswerte anderer Frameworks: Framework7 wartet 80 ms, Ionic 100 ms (APD-38/T-33).",
+    "Abschnittsnummern in Klammern (z. B. 15.12) meinen die Designrichtlinie allgemein."
+  ],
+  "sources": [
+    { "title": "Apple: isHighlighted", "url": "https://developer.apple.com/documentation/uikit/uicontrol/ishighlighted", "checked": "2026-12-26", "text": "Ein Bedienelement zeichnet sich hervorgehoben, solange der Finger es drückt; ohne Druck ist der Wert aus. Daher kommt der Name der Bean." },
+    { "title": "Apple: UIControl.State", "url": "https://developer.apple.com/documentation/uikit/uicontrol/state-swift.struct", "checked": "2026-12-26", "text": "‚Hervorgehoben‘ ist bei Apple einer der festen Zustände eines Bedienelements. Wir führen ihn ebenso als eigenen Zustand, den die Bean setzt und wieder wegnimmt." },
+    { "title": "Apple Developer Forums – Schaltfläche beim Berühren", "url": "https://developer.apple.com/forums/thread/694625", "checked": "2026-10-31", "text": "iOS dimmt eine Schaltfläche, solange der Finger darauf liegt, und das ist von Haus aus eingeschaltet. Eine zweitrangige Quelle; sie war ein Ausgangspunkt für unsere Rückmeldung beim Berühren (R-3.6)." }
+  ],
+  "deviations": []
+}

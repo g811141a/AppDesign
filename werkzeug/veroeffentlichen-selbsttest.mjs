@@ -7,6 +7,7 @@
 // gruen.json der Kopie bleibt als tests/out/gruen-probe.json im App-Repo und kommt mit der nächsten Kopie zurück.
 import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, readFileSync, rmSync, cpSync, existsSync, realpathSync, readdirSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -507,6 +508,10 @@ try {
         "mkdirSync('tests/out', { recursive: true }); writeFileSync('tests/out/argv', JSON.stringify(process.argv.slice(2))); writeFileSync(process.env.SCHEIN_ARGV || 'tests/out/argv2', JSON.stringify(process.argv.slice(2))); writeFileSync('tests/out/wackelt.json', '[]');"));
       for (const f of SELBST) schreibe(k.ad, f, `import { appendFileSync } from 'node:fs';\nif (process.env.SCHEIN_SELBST) appendFileSync(process.env.SCHEIN_SELBST, '${f}\\n');\n`);
       for (const d of [k.app, k.ad]) { git(d, 'add', '-A'); git(d, 'commit', '-qm', 'Prüfungen nachgebildet'); git(d, 'push', '-q', 'origin', 'HEAD:main'); git(d, 'fetch', '-q', 'origin'); }
+      // Steht die App noch auf einer älteren Fassung, zählt, ob ihr letzter Stand älter ist als AppDesign (ermittleWerkzeug). In der Kopie entsteht sie nach AppDesign, darum ein
+      // letzter Commit an ui.js, ein paar Sekunden später – sonst wären APD-147/T-35 bis APD-147/T-38 und APD-147/T-41 rot, sobald AppDesign ohne die App veröffentlicht ist
+      ersetze(k.ad, `${V0}/ui.js`, /$/, '\n'); git(k.ad, 'add', '-A'); execFileSync('git', ['-C', k.ad, 'commit', '-qm', 'zuletzt AppDesign'], { env: { ...process.env, GIT_COMMITTER_DATE: `${Math.floor(Date.now() / 1000) + 5} +0000` } });
+      git(k.ad, 'push', '-q', 'origin', 'HEAD:main'); git(k.ad, 'fetch', '-q', 'origin');
       return k;
     };
     // vorbereiten + Texte + Änderung; mitApp: die App wird mit gehoben, sonst Probe-Prüflauf
@@ -664,6 +669,23 @@ try {
     r = skript(k, { SCHEIN_ROT: '1' }, 'los');
     pruefe(r.code === 1 && /rot – nichts veröffentlicht/.test(r.text) && !/AD-Bean: .*fehlt/.test(r.text), 'APD-138/D-17 nur die Versionsstellen in ui.js und design.css geändert → keine Zeile verlangt');
     pruefe(!d15({ VEROEFF_GEGENPROBE: 'adbean' }), 'APD-138/D-18 Gegenprobe: prüft das Skript die Zeile nicht, ist D-15 rot');
+  }
+
+  // ——— APD-149/GL-7 bis GL-9 (Umsetzungsplan Schritt 1.3): Passwörter und Schlüssel – der Schlüssel ist erfunden und entsteht erst hier ———
+  {
+    const key = ['ghp', randomBytes(60).toString('base64').replace(/[^A-Za-z0-9]/g, '').slice(0, 36)].join('_');
+    // im Zweig hinzugefügt und wieder entfernt: Der frühere Commit käme trotzdem auf main
+    const mitSchluessel = (repo, env = {}) => { const k = bereit(), stand = [remote(k, 'ad'), remote(k, 'app')].join();
+      schreibe(k[repo], 'zugang.txt', `${key}\n`); commitAlle(k, 'mit Schlüssel'); rmSync(join(k[repo], 'zugang.txt')); commitAlle(k, 'wieder entfernt');
+      r = skript(k, env, 'los');
+      return r.code === 1 && /mögliche Passwörter oder Schlüssel – nichts geprüft, nichts veröffentlicht:\n +zugang\.txt:1 in Commit/.test(r.text) && !r.text.includes(key) && !geprueft(k) && [remote(k, 'ad'), remote(k, 'app')].join() === stand; };
+    pruefe(mitSchluessel('ad'), 'APD-149/GL-7 ein Schlüssel in einem früheren Commit von AppDesign → Abbruch vor dem Prüflauf mit der Stelle, ohne den Wert, nichts gepusht');
+    pruefe(mitSchluessel('app'), 'APD-149/GL-7 ein Schlüssel im Zweig der App → auch AppDesign wird nicht veröffentlicht');
+    pruefe(!mitSchluessel('ad', { VEROEFF_GEGENPROBE: 'geheimnisse' }), 'APD-149/GL-8 Gegenprobe: sucht das Skript nicht, ist GL-7 rot');
+    const k = bereit(), stand = [remote(k, 'ad'), remote(k, 'app')].join();
+    r = skript(k, { APPDESIGN_TOOLS: join(TMP, 'ohne'), GOPROXY: 'off', GOMODCACHE: join(TMP, 'mod'), GOFLAGS: '-modcacherw' }, 'los');
+    pruefe(r.code === 1 && /AppDesign: Suche nach Passwörtern und Schlüsseln nicht möglich – gitleaks-[\d.]+ lässt sich nicht einrichten/.test(r.text) && !geprueft(k) && [remote(k, 'ad'), remote(k, 'app')].join() === stand,
+      'APD-149/GL-9 Gitleaks fehlt und lässt sich nicht einrichten → Abbruch vor dem Prüflauf mit Grund, nichts gepusht');
   }
 
   // ——— APD-162 (seit 5.2.0): Probe-Prüflauf ohne vorbereitete App – Testfall-Liste arbeit/APD-162 Testfall-Liste.md (F-1 bis F-3) ———

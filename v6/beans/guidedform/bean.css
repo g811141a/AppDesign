@@ -1,0 +1,31 @@
+/* AD-Bean guidedform (seit 5.23.0, APD-139): Seite für Seite durch ein Formular – Kopfzeile, Fortschritt, eine Seite, ‚Weiter‘ unten; gleich hoch auf jeder Seite, damit ‚Weiter‘ stehen bleibt */
+.ad-guidedform-off, .ad-guidedform-title[hidden], .ad-guidedform-list[hidden] { display: none !important; }
+.ad-guidedform-row > .ad-guidedform-label.ad-guidedform-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#dlg form.ad-guidedform-on { height: min(620px, var(--dlg-max, calc(100vh - 40px))); }
+html.phone #dlg form.ad-guidedform-on { height: var(--dlg-max, calc(100vh - 40px)); }
+.ad-guidedform-body { min-height: 0; }
+form .ad-guidedform-plain.ad-guidedform-plain { background: none; padding: 0; margin-top: 0; }
+form .ad-guidedform-row.ad-guidedform-row { margin-bottom: 0; }
+html .ad-guidedform-row .ad-guidedform-checks.ad-guidedform-checks { justify-content: flex-start; margin: 0 0 12px; }
+.ad-guidedform-title h4 { margin: 8px 0 4px; font-size: var(--t-title1); line-height: 1.2143; font-weight: 700; }
+.ad-guidedform-title p { font-size: var(--t-body); margin: 0 0 12px; color: var(--muted); }
+.ad-guidedform-progress { flex: none; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 16px 8px; }
+.ad-guidedform-bar { display: flex; gap: 6px; width: 100%; }
+.ad-guidedform-bar i { flex: 1; height: 4px; border-radius: 2px; background: var(--line); }
+.ad-guidedform-bar i.on { background: var(--accent-fill); }
+.ad-guidedform-step { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: var(--t-subhead); }
+.ad-guidedform-icon.ad-guidedform-icon { width: 16px; height: 16px; }
+.ad-guidedform-foot { flex: none; padding: 10px 16px 16px; }
+.ad-guidedform-foot button { font-size: var(--t-body); width: 100%; min-height: 50px; border-radius: 999px; font-weight: 600; }
+.ad-guidedform-on .ilist.ad-guidedform-list { width: auto; margin-top: 8px; }
+.ad-guidedform-list .irow .ad-guidedform-value { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ad-guidedform-state { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--th-line); display: grid; place-items: center; }
+.ad-guidedform-state.on { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--accent-ink); }
+.ad-guidedform-compact { display: grid !important; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) auto; }
+.ad-guidedform-compact > .ad-guidedform-head { grid-column: 1 / -1; }
+.ad-guidedform-compact > .ad-guidedform-body { grid-area: 3 / 1 / auto / -1; }
+.ad-guidedform-compact > .ad-guidedform-progress { flex-direction: row; padding: 2px 16px; }
+.ad-guidedform-compact .ad-guidedform-bar { flex: 1; width: auto; }
+.ad-guidedform-compact > .ad-guidedform-foot { grid-area: 2 / 2; padding: 2px 16px 2px 0; }
+.ad-guidedform-compact > .ad-guidedform-foot button { min-height: 44px; }
+

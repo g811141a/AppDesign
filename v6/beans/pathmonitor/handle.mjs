@@ -1,0 +1,26 @@
+// Prüf-Griff der Bean pathmonitor (Zentralkern-Architektur 15.3): Netz aus und an wie Safari es meldet, die kurze Meldung unten und die graue Zeile im Fuß der Liste
+const TOAST = '.ad-pathmonitor-toast', LINE = '.ad-pathmonitor-line';
+export const pathmonitorHandle = page => ({
+  // über die Schaltflächen der Vorführung
+  tap: on => page.locator(on ? '#bkPmAn' : '#bkPmAus').click(),
+  // ohne Schaltfläche, z. B. solange die Startliste oder ein Fenster davor ist
+  net: on => page.evaluate(on => { dispatchEvent(new Event(on ? 'online' : 'offline')); }, on),
+  close: () => page.locator(TOAST).click(),
+  // status, alle Meldungen und alle sichtbaren Zeilen mit ihrem Ort (Vorführung oder Liste)
+  state: () => page.evaluate(([TOAST, LINE]) => ({ status: AD.pathmonitor.status, toasts: [...document.querySelectorAll(TOAST)].map(t => t.innerText.replace(/\s+/g, ' ').trim()),
+    lines: [...document.querySelectorAll(LINE)].filter(l => l.getClientRects().length).map(l => `${l.closest('#side') ? 'Liste' : 'Seite'}: ${l.innerText.trim()}`) }), [TOAST, LINE]),
+  // merkt sich die Meldung bzw. sagt, ob es noch dieselbe ist
+  mark: () => page.locator(TOAST).evaluate(t => { t.__marked = true; }), marked: () => page.locator(TOAST).evaluate(t => Boolean(t.__marked)),
+  toast: () => page.locator(TOAST).evaluate(t => {
+    const r = t.getBoundingClientRect(), side = document.querySelector('#side'), free = document.documentElement.classList.contains('phone') || side.hidden ? 0 : side.getBoundingClientRect().right, c = getComputedStyle(t), s = t.querySelector('svg').getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    const boxes = [...document.querySelectorAll('.ad-scrollview-buttons, .side-foot .bhint, .side-foot .ad-pathmonitor-line, .ad-notice.floating')].filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && !e.matches('.unavailable, .off') && (!e.closest('#side') || !free)).map(e => e.getBoundingClientRect());
+    return { offset: Math.abs(r.left + r.width / 2 - (free + innerWidth) / 2), left: r.left - free, right: innerWidth - r.right, bottom: innerHeight - r.bottom, top: r.top, overlaps: boxes.filter(b => b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top).length, above: Math.min(...boxes.map(b => b.top - r.bottom)),
+      icon: [s.width, s.height], role: t.getAttribute('role'), // über einem Fenster zählt nur die oberste Ebene: Das Fenster sperrt die Seite, und damit auch die Meldung, für den Finger
+      front: document.querySelector('dialog[open]') ? t.matches(':popover-open') : Boolean(hit && t.contains(hit)), background: c.backgroundColor, iconGrey: getComputedStyle(t.querySelector('svg')).color === getComputedStyle(document.querySelector('.ad-pathmonitor-line')).color, cut: [...t.querySelectorAll('b, small')].some(e => e.scrollWidth > e.clientWidth + 1) };
+  }),
+  // graue Zeile in der Liste: Schrift, Icon, Lage und ob der letzte Eintrag darüber endet
+  line: () => page.evaluate(async () => { const l = document.querySelector('#side .ad-pathmonitor-line'), list = document.querySelector('#side .side-list'), at = list.scrollTop, r = l.getBoundingClientRect(), s = l.querySelector('svg').getBoundingClientRect(), c = getComputedStyle(l), side = document.querySelector('#side').getBoundingClientRect();
+    list.scrollTop = 1e6; await window.__idle(); const last = [...list.querySelectorAll('.side-row')].at(-1).getBoundingClientRect().bottom; list.scrollTop = at; await window.__idle();
+    return { font: c.fontSize, icon: [s.width, s.height], centred: Math.abs(r.left + r.right - side.left - side.right) <= 2, bottom: side.bottom - r.bottom, lastAbove: last <= r.top + .5 }; }),
+  said: () => page.evaluate(() => [...document.querySelectorAll('.live-region')].map(a => `${a.parentElement.id || a.parentElement.tagName}: ${a.textContent}`)),
+});

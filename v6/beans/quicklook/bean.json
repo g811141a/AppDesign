@@ -1,0 +1,77 @@
+{
+  "id": "quicklook",
+  "title": "Vorschau und Ausgabe",
+  "area": "Inhalt",
+  "summary": "Der ganze Ablauf einer Ausgabe: Vorschau im breiten Fenster, HTML-Datei über das Teilen-Menü, PDF über das Drucken-Menü, danach die Meldung mit dem Dateinamen und die Erinnerung an ein Backup. Die App gibt nur Inhalt und Dateinamen – die vier Befehle für Menüs und Kopfzeilen meldet die Bean selbst an.",
+  "since": "5.17.0",
+  "scope": "use",
+  "requires": ["commands", "notice", "presentation", "sheet"],
+  "optional": ["backup"],
+  "ports": ["share"],
+  "settings": {
+    "item": { "required": true, "text": "Funktion → { title, name, html, css }: Titel der Meldung, Dateiname ohne Endung, Inhalt und sein CSS (unter einer eigenen Klasse) – bei jedem Öffnen, Teilen und Drucken neu gefragt." },
+    "commands": { "required": true, "text": "Die AD-Bean commands der App – dort meldet die Bean ihre Befehle an." },
+    "prefix": { "default": "output", "text": "Vorsilbe der Befehle: .preview, .html, .pdf und .share." },
+    "orientation": { "default": "portrait", "values": ["portrait", "landscape"], "text": "Seitenlage im PDF; 'landscape' = quer, wenn der Inhalt breiter ist als eine Seite im Hochformat." },
+    "pageWidth": { "default": 760, "text": "Mindestbreite des Inhalts in der Vorschau (px) – schmalere Fenster wischen seitlich." },
+    "backup": { "default": null, "text": "Die AD-Bean backup – dann erinnert die Meldung an ein Backup, solange heute keins erstellt wurde." }
+  },
+  "readOnly": {
+    "open": "Die Vorschau ist offen."
+  },
+  "methods": {
+    "preview(source)": "Vorschau im breiten Fenster, immer hell, oben rechts PDF und Teilen.",
+    "share(source)": "HTML-Datei über das Teilen-Menü, danach die Meldung; läuft schon ein Teilen, geschieht nichts.",
+    "print(source)": "PDF über das Drucken-Menü, der Dateiname ist der Seitentitel; Titel und Druckbereich räumt die Bean wieder auf."
+  },
+  "events": {
+    "complete": "Eine Ausgabe ist fertig – { item, activityType: 'share' | 'print', completed }; abgebrochen oder gescheitert: completed false. Beim PDF kommt es, sobald das Drucken-Menü aufgeht."
+  },
+  "rules": [
+    { "id": "R-6.4", "title": "Ausgabe und Vorschau", "text": "Ausgabe und Vorschau: immer hell; Vorschau zeigt genau die Datei, in voller Seitenbreite, seitlich wischen (iPad und iPhone); Kapsel [PDF · Teilen]; Dateinamen nach Muster; das PDF druckt die ganze Ausgabe, nie nur einen Bildschirm", "check": "ablauf.mjs – checkPreview, checkPrint · Gerät (Teilen, Drucken)" },
+    "Ausgabe und Vorschau immer hell, Vorschau in voller Breite und seitlich wischbar, Kapsel [PDF · Teilen] (R-6.4, Fenster 7).",
+    "Vorschau vor dem Sichern im App-Fenster; sie erhöht keinen Zähler.",
+    { "id": "G-11", "title": "Speichern über das Teilen-Menü", "text": "Speichern über das Teilen-Menü, ehrliche Meldung über Teilen- und Drucken-Menü", "check": "Gerät" },
+    "Speichern immer über das Teilen-Menü („In Dateien sichern“); PDF über das Drucken-Menü.",
+    "Die App meldet ehrlich, dass das Menü geöffnet bzw. abgebrochen wurde – auf jedem Weg im Hinweisfenster (AD-Bean alert, so hoch wie nötig; aus der Vorschau darüber); der Dateiname steht dabei allein in einer Zeile unter dem Satz (R-10.8).",
+    "Dateinamen-Muster: Ausgabe: „<App> <Titel> JJJJ.MM.TT-JJJJ.MM.TT V001“ – fortlaufender Zähler je Eintrag (gemeinsam für HTML und PDF, im Backup enthalten), nie zwei Leerzeichen hintereinander.",
+    "PDF im Hochformat; ist der Inhalt breiter als eine Seite im Hochformat, setzt die App orientation: 'landscape' (z. B. die Tagestabelle des Reiselogbuchs); weißer Seitenhintergrund, Dateiname als Seitentitel; das PDF druckt die ganze Ausgabe (R-6.4).",
+    "Beim Drucken nur den Ausgabe-Inhalt zeigen: Seitenleiste, Fenster und deren Abstände (z. B. padding-left für die Seitenleiste) ausblenden bzw. auf 0 setzen; im Druck ist nichts auf Bildschirmhöhe begrenzt (15.22).",
+    { "id": "R-6.2", "title": "Mustertabelle der Ausgabe", "text": "Mustertabelle der Ausgabe (outputCss): jede Tabelle in Ausgabe, Vorschau und Bericht, Kopf mit Kopfverlauf von oben nach unten (Weiß → #d9d9d9), Zebra je Tabellenzeile, keine eigene Nachbildung", "check": "hig.mjs – Vergleich mit unsichtbarer Mustertabelle (auch der Verlauf des Kopfs)" },
+    "Ausgabe-Design (HTML und PDF) = Mustertabelle der Ausgabe (R-6.2), ein Baustein outputCss(scope) in ui.js für jede Ausgabe, Vorschau und jeden Bericht (z. B. HTML-Ausgabe des Reiselogbuchs, Abgleichbericht), keine eigenen Nachbildungen: Systemschrift 11 pt, h1 20 pt, h2 14 pt, schwarzer Text auf Weiß, Links #1a5fb4 ohne Unterstreichung, Tabellen wie in der App (Kopf mit dem Kopfverlauf von oben nach unten, Weiß → #d9d9d9: #ffffff 0 %, #ffffff 25 %, #f6f6f6 50 %, #e9e9e9 75 %, #d9d9d9 100 %; Ränder #a5a5a5, Zebra #f5f5f5), Zeilen nicht über Seitenumbrüche teilen. Dezente letzte Zeile (9 pt, #6b6b6b, Kontrast 4,5 : 1): „Ausgabe V003 erstellt am TT.MM.JJJJ um hh:mm“.",
+    "Ausgabe-Inhalt unter einer eigenen CSS-Klasse, damit er nicht in die App durchschlägt.",
+    "Auch der Abgleichbericht (15.18) nutzt sie.",
+    { "id": "R-6.7", "title": "Tabelle in Vorschau und Ausgabe", "text": "Tabelle in Vorschau und Ausgabe: Links ohne Unterstreichung, Zahlenspalten rechtsbündig", "check": "hig.mjs – masseStile (jede Tabelle)" },
+    "Kopfzeile mit dem Kopfverlauf von oben nach unten (--kopf-verlauf: oben weiß, das Grau erst zum unteren Rand hin) und Rändern --th-line; in der Ausgabe (HTML/PDF) derselbe Verlauf nach #d9d9d9 (R-6.2). Die Tabelle selbst ohne äußeren Rand, mit Schatten --shadow-1, damit die seitlichen Grenzen gut zu sehen sind.",
+    "Zebra je Tabellenzeile (gezählt werden nur sichtbare Zeilen), Trennlinien zwischen allen Spalten, gelbe Markierung ohne blauen Rand; eine markierte Zeile bleibt gelb (R-6.1).",
+    "Kein Text ragt hinaus (R-6.3): zwischen ganzen Wörtern umbrechen (die Spalte wird so breit wie das längste Wort); ein Wort über 20 Zeichen bricht im Wort um (breakable() in ui.js, overflow-wrap in design.css). Höchstens drei Smileys am Zeilenanfang werden zum Zeichen (hängender Einzug), eine längere Reihe ist Inhalt; zusammengesetzte Smileys (z. B. 🤷🏻‍♂️) bleiben ganz.",
+    "Spaltenbreiten passen sich dem Inhalt an; kompakte Tabellen nur so breit wie nötig; Zahlenspalten rechtsbündig (Überschrift und Werte). Links ohne Unterstreichung. Statistiken bleiben schlichte Listen.",
+    "Im Inhalt der App stehen Einträge als Kacheln (.box mit .kv, R-6.6); Tabellen gibt es nur in Vorschau und Ausgabe (R-6.2).",
+    { "id": "R-6.3", "see": "base" },
+    { "id": "R-10.8", "see": "alert" },
+    { "id": "R-1.13", "see": "base" }
+  ],
+  "notes": [
+    "‚Auch der Abgleichbericht nutzt sie‘ meint diese Bean. ‚Fenster 7‘ meint Abschnitt 7 der Designrichtlinie, die Regeln für Fenster stehen bei der Bean sheet.",
+    "Ein Smiley als Zeichen steht am Zeilenanfang wie ein Aufzählungspunkt: Folgezeilen beginnen unter dem Text, nicht unter dem Smiley (R-6.3).",
+    "Technisch: AD-Bean quicklook (Liste in 15) – Vorschau, HTML über das Teilen-Menü, PDF über das Drucken-Menü, Meldung und Backup-Erinnerung; die App gibt nur Inhalt und Dateinamen.",
+    "Ausgabe ist die fertige Datei: HTML zum Teilen oder PDF zum Drucken und Sichern. Die Vorschau zeigt dieselbe Datei im Fenster der App. Die Kapsel [PDF · Teilen] steht dort oben rechts.",
+    "Teilen meldet, ob es abgeschlossen oder abgebrochen wurde. Das Drucken-Menü meldet nichts, deshalb kommt complete beim PDF, sobald es aufgeht. Übergeht iOS das Drucken in der App vom Home-Bildschirm (RLB-124), kommt kein Ereignis.",
+    "Die Seitenlage steht als Maß im Druckbereich (210 × 297 mm oder umgekehrt), nicht als Wort: portrait und landscape kennt Safari laut MDN nicht.",
+    "Den Zähler V001 führt die App. Er steigt mit jeder Datei, nicht mit der Vorschau. Der Dateiname mit JJJJ.MM.TT kommt über die Einstellung item.",
+    "‚Aus der Vorschau darüber‘ heißt: Wird aus der offenen Vorschau geteilt, liegt das Hinweisfenster über ihr. Die Erinnerung an ein Backup kommt von der Bean backup, nie nach Abbruch oder Fehler.",
+    "outputCss(scope) ist der gemeinsame Stil für jede Ausgabe, scope die eigene CSS-Klasse. --kopf-verlauf, --th-line und --shadow-1 sind Variablen aus design.css. Der Abgleichbericht gehört zur Bean backup.",
+    "Die gelbe Markierung beschreibt R-6.1. Zebra heißt: jede zweite Zeile leicht grau.",
+    "Seine Regeln in der Designrichtlinie stehen in: 9. Tabellen (App, HTML und PDF). 10. Ausgabe, Teilen und Meldungen. 15.13 Tabelle. Siehe 9; Regeln R-6.1 bis R-6.3.",
+    "Apple: HIG – Lists and tables",
+    "Abschnittsnummern in Klammern (z. B. 15.18) meinen die Designrichtlinie allgemein, Nummern wie R-1.5 ihren Regelkatalog."
+  ],
+  "sources": [
+    { "title": "HIG – Activity views", "url": "https://developer.apple.com/design/human-interface-guidelines/activity-views", "checked": "2026-12-25", "text": "Das Teilen-Menü öffnet man mit der Schaltfläche Teilen, es enthält auch Aktionen wie das Sichern in Dateien und das Drucken. Wir öffnen es für die HTML-Datei mit genau dieser Schaltfläche und bauen es nicht nach." },
+    { "title": "Apple – QLPreviewController", "url": "https://developer.apple.com/documentation/quicklook/qlpreviewcontroller", "checked": "2026-12-25", "text": "Die fertige Vorschau des Systems bekommt von der App nur, was sie zeigen soll. Daher kommen der Name der Bean und der Schnitt: Die App gibt Inhalt und Dateinamen, den Rest macht die Bean." },
+    { "title": "Apple – UIActivityViewController", "url": "https://developer.apple.com/documentation/uikit/uiactivityviewcontroller", "checked": "2026-12-22", "text": "Das Teilen-Menü meldet der App danach, ob geteilt oder abgebrochen wurde. Daher kommt das Ereignis complete mit activityType und completed." },
+    { "title": "Apple – UIPrintInfo.orientation", "url": "https://developer.apple.com/documentation/uikit/uiprintinfo/orientation-swift.property", "checked": "2026-12-25", "text": "Die App darf die Lage der gedruckten Seite setzen, passend zum Inhalt. Daher kommt orientation, bei uns ist Hochformat die Vorgabe." },
+    { "title": "WebKit 15548 – @page", "url": "https://bugs.webkit.org/show_bug.cgi?id=15548", "checked": "2026-12-25", "text": "Seit Safari 18.2 wirken Ränder und Seitengröße aus @page. Ein Beitrag von 2025 meldet, dass es unter iOS 18.3 nicht geht. Ob das Querformat am Gerät wirkt, zeigt deshalb nur ein Test dort." },
+    { "title": "Apple-Forum – Drucken in einer Vollbild-Web-App", "url": "https://developer.apple.com/forums/thread/22911", "checked": "", "text": "Eine Meldung, die unserem Befund RLB-124 ähnelt: Eine Web-App vom Home-Bildschirm kann das Drucken-Menü nicht immer öffnen. Die Ursache belegt sie nicht." }
+  ]
+}

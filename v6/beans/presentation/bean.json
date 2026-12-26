@@ -1,0 +1,81 @@
+{
+  "id": "presentation",
+  "title": "Stapel",
+  "area": "Dienste",
+  "summary": "Alles, was erscheint und wieder geht – Fenster, Hinweisfenster, Menü, Untermenü, Sprechblase, laufende Aktion – liegt auf einem Stapel. Tönung der Quelle, aria-expanded, Sperre, Escape, Fokus und Lage folgen aus ihm, auch nach einem Neuaufbau.",
+  "since": "5.0.0",
+  "scope": "app",
+  "requires": ["alert", "longpress", "measure", "menu", "scrollview", "sheet", "sourcehighlight", "swipeactions"],
+  "optional": [],
+  "ports": [],
+  "settings": {},
+  "readOnly": {
+    "stack": "Die offenen Einträge von unten nach oben (Griffe).",
+    "top": "Der oberste Eintrag oder null."
+  },
+  "methods": {
+    "present(kind, content, { command, sourceItem, from, shouldDismiss, dirty, wide, align })": "Zeigt sheet, alert, menu, submenu, popover oder activity; gibt einen Griff { kind, command, el, open, result, replace(content, opts), dismiss(), on('dismiss') } zurück. Die Quelle kommt über data-command bzw. sourceItem. replace gibt dem offenen Fenster neuen Inhalt ohne Gleiten; ein Fenster mit dirty ohne shouldDismiss fragt beim Schließen mit Änderungen von selbst; wide: breites Fenster; dismiss nennt reason, beim Fenster auch returnValue.",
+    "dismiss(handle, { reason })": "Schließt den Eintrag (ohne Griff: den obersten); reason user | app | replaced | parent.",
+    "refresh()": "Leitet Tönung, aria-expanded, Sperre und Lage neu ab (nach einem Neuaufbau geschieht es von selbst)."
+  },
+  "events": {
+    "change": "Der Stapel hat sich geändert – { stack }.",
+    "reject": "Eine zweite laufende Aktion wurde abgelehnt (H-8) – { kind, command }."
+  },
+  "rules": [
+    { "id": "R-1.4", "title": "Nur der Vordergrund reagiert", "text": "Nur der Vordergrund reagiert – auch für VoiceOver und Tastatur: offenes Fenster sperrt die Seite (Fenster und Meldung sind modal), Menü und Sprechblase fangen Wischen ab; daneben tippen schließt das Menü, bei der Sprechblase ändert es nichts – dort ist alles daneben eingegraut (Schwarz 20 %), bis eine ihrer Schaltflächen gewählt ist; bei offenem Menü und offener Sprechblase ist alles daneben gesperrt (inert – Seite bzw. übriger Fensterinhalt), beim Menü außer der Kopfzeile seiner Schaltfläche (Durchlass: dort wirkt jede andere Schaltfläche beim ersten Tipp, das Menü geht dabei zu); nach jedem Schließen (auch beim Drehen, R-8.1) wieder frei und ohne Grau", "check": "hig.mjs (Sperre, modal, nach dem Schließen frei, eingegraut, daneben tippen ändert nichts, Durchlass: frei nur die Kopfzeile der Schaltfläche); Prüfung der Bean presentation – presentation.mjs (Durchlass beim ersten Tipp, aus APD-149/S-5)" },
+    { "id": "R-4.3", "title": "Abfragen und Meldungen", "text": "Abfragen und Meldungen: keine Systemfenster; Abfrage als Sprechblase an der Schaltfläche, rote Schaltfläche mit dem Verb, ‚Abbrechen‘ zuletzt; mehrere Wege: empfohlener blau zuerst, zerstörender rot.", "check": "hig.mjs" },
+    { "id": "R-4.7", "title": "Hardware-Tastatur (Grundlagen)", "text": "Hardware-Tastatur (Grundlagen): Esc und ⌘. schließen das oberste Menü (offenes Untermenü zuerst), die Sprechblase (= Abbrechen) und das Fenster (wie x, mit Änderungen die Rückfrage) – die Taste ist damit verbraucht; ↑ ↓ (Tab wie ↓) mit Umlauf, Pos1/Ende in Menüs und Untermenüs, → öffnet und ← schließt das Untermenü, Eingabe bzw. Leertaste wählt; in der Sprechblase löst Eingabe den empfohlenen bzw. den Weg zurück – nie die rote Aktion, Tab und Pfeile markieren, die Leertaste drückt die markierte Schaltfläche; Tab bleibt im Vordergrund (Fenster mit Umlauf) und folgt der sichtbaren Reihenfolge (Leiste → Suche → Inhalt → Kapsel); Esc auf der Seite geht im iPhone-Aufbau zurück; ⌘F öffnet die Suche im offenen Eintrag, ohne offenen Eintrag die Suche in allen; ist die Suche offen, setzt ⌘F nur den Cursor ins Feld; bei offenem Fenster oder Menü wirkt ⌘F nicht; sonst keine Kurzbefehle", "check": "ablauf.mjs – checkFokus, checkCmdF. Am Gerät: Esc, ⌘. (gibt Safari es weiter?), Pfeile, Eingabe, Tab (Tastatursteuerung)" },
+    { "id": "R-8.1", "title": "Drehen ändert nur die Anordnung", "text": "Drehen ändert nur die Anordnung: offene Menüs, Untermenüs und Sprechblasen werden neu ausgerichtet (Schaltfläche bleibt blau); die Seitenleiste behält ihren Zustand; oben bleibt derselbe Eintrag stehen, ganz zu sehen unter der Leiste und einem haftenden Tabellenkopf (Safari nachgebildet) – ebenso bei jeder anderen Änderung der Anordnung, z. B. Seitenleiste ein/aus", "check": "hig.mjs – Drehprüfung jeder Ansicht, hin und zurück, mit Zwischengrößen (Menü und Sprechblase an ihrer Schaltfläche bzw. neben ihrer Kachel, ‚beside‘), topKeep (Inhalt und Seitenleiste); ablauf.mjs – checkSideToggle" },
+    "Keine Systemfenster – Abfragen als Sprechblase (15.7), Meldungen im kleinen Fenster (R-4.3).",
+    "Sicherheitsabfrage (Sprechblase) vor jeder Lösch-, Ersetz- oder Rücksetz-Aktion (R-4.12).",
+    "Aufbau: grauer Text · rote Schaltfläche mit dem Verb der Aktion · darunter der Weg zurück („Abbrechen“ bzw. „Weiter bearbeiten“, normale Schrift); Schaltflächen ohne Icons wie in Apple-Abfragen; Breite 320 px.",
+    "Mehrere Wege : wie eine Apple-Abfrage mit drei Schaltflächen – die empfohlene Aktion blau gefüllt (primary) zuerst, eine zerstörende in roter Schrift (danger-text), zuletzt ‚Abbrechen‘; eine kurze graue Erklärung der Wege steht im Text.",
+    "Bekommt ein Weg eine Erklärung (desc), steht er in einer eigenen Kachel – Erklärung oben (gleiche Schrift wie der Text der Sprechblase), Schaltfläche darunter; ‚Abbrechen‘ darunter.",
+    "Bestätigungen immer mit dem Verb der Aktion: „Löschen“, „Entfernen“, „Zurücksetzen“, „Ersetzen“, „Änderungen verwerfen“ (R-4.3).",
+    "Verhalten: an der angetippten Schaltfläche (diese ist gedrückt), wächst aus ihr (R-4.13). Solange sie offen ist, ist alles daneben leicht eingegraut (Schwarz 20 %) und gesperrt – daneben tippen ändert nichts; man entscheidet sich für eine Schaltfläche der Sprechblase (Esc bzw. ⌘. = ‚Abbrechen‘, R-4.7).",
+    "Gehört die Abfrage zu einem Textfeld (ⓧ), bleiben Fokus und Tastatur im Feld.",
+    "Passt immer auf den Bildschirm (R-4.5): auf dem iPhone quer ist die Sprechblase breiter (bis 600 px) und die Schaltflächen stehen nebeneinander; reicht der Platz trotzdem nicht, rollt der Inhalt in ihr. Gilt ebenso für Menüs und Fenster.",
+    "Abfragen wie auf dem iPad als Sprechblase an der angetippten Schaltfläche (iOS 26 zeigt Abfragen ebenfalls an der Schaltfläche).",
+    { "id": "R-1.8", "see": "liveregion" },
+    { "id": "R-3.3", "see": "sourcehighlight" },
+    { "id": "R-4.1", "see": "menu" },
+    { "id": "R-4.9", "see": "menu" },
+    { "id": "R-4.13", "see": "menu" },
+    { "id": "R-7.3", "see": "scrollview" },
+    { "id": "R-1.13", "see": "base" }
+  ],
+  "notes": [
+    "Zahlen in Klammern meinen Abschnitte der Designrichtlinie allgemein: 1 Grundprinzipien, 13 Safari und iPad, 15.4 Seitenleiste, 15.6 Menü, 15.7 Sprechblase (Abfrage), 15.9 Fenster.",
+    "Zweck: jede Abfrage mit Entscheidung. Technisch: .pop (AD-Bean presentation, Art popover). Gezeichnet wird sie hier (popover.js), Lage und Wachsen kommen von menu. Fenster zeichnet sheet, Hinweisfenster alert.",
+    "So liegt es auf dem Stapel (H-1 bis H-9 aus arbeit/APD-149 Grobentwurf V-3.md): nur ein Menü oder eine Sprechblase zugleich, Untermenü nur eine Ebene, nur ein Fenster, Hinweisfenster warten in einer Reihe, das Menü schließt vor dem Fenster oder Hinweis daraus. H-6 ist der Durchlass, H-8 heißt: nur eine laufende Aktion (Teilen, Dateiauswahl) zur Zeit.",
+    "Durchlass heißt: Bei offenem Menü bleibt nur die Kopfzeile seiner Schaltfläche bedienbar. Mit ‚eingegraut‘ ist die Abdunkelung Schwarz 20 % gemeint, die der Fenster beträgt 35 % (sheet, R-4.6).",
+    "Genannte Regeln an anderer Stelle: R-4.12 (erst fragen, dann zerstören) in commands, R-4.5 (passt immer auf den Bildschirm) in keyboardlayoutguide, der Teil von R-4.3 zur Meldung in alert. ⌘F aus R-4.7 setzt searchfield um. R-8.1 gilt für die ganze Ansicht: Seitenleiste und stehen bleibender Eintrag liegen bei splitview, scrollview und scrollanchor.",
+    "ui.js legt die eine Bean der Seite an (AD.presentation). Auch die Dateiauswahl der Bean backup legt ihren Eintrag auf diesen Stapel, getönt und freigegeben wird nur hier (APD-149/J-10). Vor jedem Seitenwechsel in der Navigation wird der Stapel geleert (APD-149/J-7).",
+    "Vorbild Notizen (Abfrage beim Löschen) und der Alert, der sich nicht wegtippen lässt.",
+    "Vorbilder: HIG – Popovers · HIG – Action sheets · HIG – Alerts (die Quelle zu Alerts steht bei alert).",
+    "Kein Text der HIG nennt einen Wert für die Abdunkelung. Schwarz 20 % stammt aus dem Muster zu APD-30, und dass Notizen beim Löschen eingraut und sperrt, hat der Nutzer am Gerät gesehen (15.11.2026)."
+  ],
+  "sources": [
+    { "title": "HIG – Modality", "url": "https://developer.apple.com/design/human-interface-guidelines/modality", "checked": "2026-12-25", "text": "Etwas Modales sperrt den Rest und braucht einen klaren Weg hinaus. Könnten Eingaben verloren gehen, wird vor dem Schließen gefragt, und vor dem nächsten Modalen schließt das vorige. Daraus kommen die Sperre (R-1.4), die Rückfrage bei Änderungen und ‚nur ein Fenster zugleich‘." },
+    { "title": "HIG – Popovers", "url": "https://developer.apple.com/design/human-interface-guidelines/popovers", "checked": "2026-12-25", "text": "Immer nur ein Popover, keine Kaskade, darüber höchstens ein Alert, und ein Tipp soll das eine schließen und das andere öffnen können. Für Warnungen rät die Seite ab, weil man ein Popover leicht versehentlich schließt. Wir behalten die Form an der Schaltfläche, sperren aber das Wegtippen." },
+    { "title": "HIG – Action sheets", "url": "https://developer.apple.com/design/human-interface-guidelines/action-sheets", "checked": "2026-12-25", "text": "Für eine Wahl nach einer gewollten Aktion, mit deutlich sichtbarer zerstörender Schaltfläche oben und ‚Abbrechen‘ unten, sparsam und ohne Rollen. So ist unsere Sprechblase aufgebaut. Rollen darf ihr Inhalt nur, wenn der Platz sonst nicht reicht." },
+    { "title": "UIViewController – dismiss", "url": "https://developer.apple.com/documentation/uikit/uiviewcontroller/dismiss(animated:completion:)", "checked": "2026-12-25", "text": "Nacheinander gezeigte Ansichten bilden einen Stapel. Wird eine tiefere geschlossen, gehen alle darüber mit zu, und nur die oberste bewegt sich. So arbeitet dismiss bei uns (reason parent)." },
+    { "title": "UIViewController – presentedViewController", "url": "https://developer.apple.com/documentation/uikit/uiviewcontroller/presentedviewcontroller", "checked": "2026-12-25", "text": "Jede Ansicht zeigt höchstens eine weitere. Bei uns steht dieselbe Auskunft in stack und top." },
+    { "title": "UIPopoverPresentationController – sourceItem", "url": "https://developer.apple.com/documentation/uikit/uipopoverpresentationcontroller/sourceitem", "checked": "2026-12-25", "text": "Die Schaltfläche, an der ein Popover hängt. Seit iOS 26 wächst es aus ihr heraus und ersetzt sie, bis es schließt. Name und Wachsen übernehmen wir (R-4.13), die Schaltfläche bleibt aber sichtbar und getönt." },
+    { "title": "UIPopoverPresentationController – barButtonItem", "url": "https://developer.apple.com/documentation/uikit/uipopoverpresentationcontroller/barbuttonitem", "checked": "2026-11-26", "text": "Vorbild für den Durchlass: Die übrigen Schaltflächen derselben Leiste bleiben bei offenem Popover bedienbar, die eigene schließt es. Dass ein Tipp daneben auch schließt, muss dort die App selbst machen, bei uns macht es die Bean. Laut Seite abgelöst durch sourceItem." },
+    { "title": "UIPopoverPresentationController – passthroughViews", "url": "https://developer.apple.com/documentation/uikit/uipopoverpresentationcontroller/passthroughviews", "checked": "2026-11-26", "text": "Solange ein Popover offen ist, reagiert der Rest nicht, außer den hier genannten Ansichten. So sperren wir die Seite bis auf die Kopfzeile der Schaltfläche." },
+    { "title": "UIPopoverController – present(from:)", "url": "https://developer.apple.com/documentation/uikit/uipopovercontroller/present(from:permittedarrowdirections:animated:)", "checked": "2026-11-26", "text": "Der alte Weg bis iOS 9. Er bestätigt den Durchlass: Ein Tipp in die Leiste löst dort sofort die Aktion der Schaltfläche aus." },
+    { "title": "presentationControllerDidDismiss", "url": "https://developer.apple.com/documentation/uikit/uiadaptivepresentationcontrollerdelegate/presentationcontrollerdiddismiss(_:)", "checked": "2026-12-25", "text": "Diese Meldung kommt nur, wenn der Nutzer schließt, nicht wenn die App es tut. Bei uns kommt dismiss immer und nennt dafür den Grund (reason)." },
+    { "title": "presentationControllerShouldDismiss", "url": "https://developer.apple.com/documentation/uikit/uiadaptivepresentationcontrollerdelegate/presentationcontrollershoulddismiss(_:)", "checked": "2026-12-25", "text": "Die App wird vor dem Schließen gefragt und kann es ablehnen. Daher kommt shouldDismiss, zum Beispiel für die Rückfrage ‚Änderungen verwerfen‘." },
+    { "title": "UIViewController – isModalInPresentation", "url": "https://developer.apple.com/documentation/uikit/uiviewcontroller/ismodalinpresentation", "checked": "2026-12-25", "text": "Sperrt alles außerhalb und verhindert das Schließen durch Wischen oder Danebentippen. So verhält sich unsere Sprechblase immer." },
+    { "title": "UIModalPresentationStyle – popover", "url": "https://developer.apple.com/documentation/uikit/uimodalpresentationstyle/popover", "checked": "2026-12-25", "text": "Auf dem iPad ein Popover, bei dem Danebentippen schließt, auf dem iPhone wird daraus ein Blatt. Wir zeigen auf beiden dieselbe Sprechblase an der Schaltfläche." },
+    { "title": "SwiftUI – confirmationDialog", "url": "https://developer.apple.com/documentation/swiftui/view/confirmationdialog(_:ispresented:titlevisibility:actions:)", "checked": "2026-12-25", "text": "Eine Abfrage mit Hauptaktion, zerstörender Aktion und Abbrechen, am iPad als Popover, das ein Tipp daneben schließt. Jede Wahl schließt die Abfrage. Den Aufbau übernehmen wir, das Wegtippen nicht." },
+    { "title": "UIView – tintAdjustmentMode", "url": "https://developer.apple.com/documentation/uikit/uiview/tintadjustmentmode-swift.property", "checked": "2026-12-25", "text": "Damit lässt sich die Farbe einer Ansicht samt Inhalt abschwächen. Eine Tönung der Quelle beschreibt Apple nicht, sie ist unser eigenes Merkmal (sourcehighlight)." },
+    { "title": "UIActionSheet", "url": "https://developer.apple.com/documentation/uikit/uiactionsheet", "checked": "2026-11-15", "text": "Der Vorgänger der heutigen Abfrage. Am iPad erscheint er als Popover, und ein Tipp daneben gilt als ‚Abbrechen‘. Davon weichen wir bewusst ab." },
+    { "title": "Entwicklerforum 720480", "url": "https://developer.apple.com/forums/thread/720480", "checked": "2026-11-15", "text": "Beleg im Forum, dass eine solche Abfrage am iPad beim Tippen daneben schließt und das als ‚Abbrechen‘ gilt." }
+  ],
+  "deviations": [
+    { "text": "Sprechblase lässt sich nicht wegtippen (Apple: ein Action Sheet am iPad schließt beim Tippen daneben = ‚Abbrechen‘)", "why": "unsere Sprechblase stellt immer eine Entscheidung, meist vor dem Zerstören – wie der Alert, der sich nicht wegtippen lässt; die HIG rät bei Warnungen vom Popover ab, weil es sich leicht versehentlich schließt (APD-30)", "decided": "2026-11-15" }
+  ]
+}

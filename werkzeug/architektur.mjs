@@ -1,14 +1,16 @@
 // AppDesign · werkzeug/architektur.mjs – baut die PDF-Dokumente des Bean-Katalogs (Zentralkern-Architektur 21.2): Titelseite, Inhaltsverzeichnis, Diagramme (Mermaid), Lesezeichen,
 // dazu katalog/catalog-documents.js mit Titel, Version, Stand und Prüfsumme je Dokument – daraus zeichnet der Katalog die Links unter ‚Grundlagen‘.
 //   node werkzeug/architektur.mjs --module <Ordner>   PDF jedes geänderten Dokuments und katalog/catalog-documents.js schreiben
+//                                                     dazu je Dokument eine Kopie mit Version im Dateinamen in <Ordner>/ausgabe/ – nur diese bekommt der Nutzer (Zusammenarbeitsmodell 2.3)
 //   node werkzeug/architektur.mjs --check             Rückgabewert 1, wenn ein Text seit seinem PDF geändert ist oder Version und Änderungsverlauf nicht zusammenpassen
 //                                                     (läuft in doku-regeln, tests/doku.mjs checkKatalog; Gegenprobe DOCUMENTS_GEGENPROBE=1)
 // <Ordner>: außerhalb der Repos, darin npm install marked@18 mermaid@13 pdf-lib@1.17.1 playwright@1.56.1 (nur zum Bauen, nichts davon wird ausgeliefert).
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkCode } from './concept-code.mjs';
 
 const AD = new URL('../', import.meta.url), argv = process.argv.slice(2);
 const DOCS = [
@@ -29,6 +31,7 @@ for (const d of DOCS) {
   d.current = before.find(b => b.id === d.id)?.sum === d.sum && existsSync(new URL(`katalog/${d.href}`, AD));
   if (argv.includes('--check') && !d.current) errors.push(`${d.title}: das PDF im Bean-Katalog passt nicht mehr zum Text – node werkzeug/architektur.mjs --module <Ordner>`);
 }
+if (argv.includes('--check')) errors.push(...checkCode());   // Codeblöcke kommen aus geprüften Dateien; was gebaut ist, steht nicht mehr im Konzept
 if (errors.length) { console.error(errors.map(e => `✗ Dokumente: ${e}`).join('\n')); process.exit(1); }
 if (argv.includes('--check')) { console.log(`✓ Dokumente: ${DOCS.map(d => `${d.title} ${d.version}`).join(', ')} – Text, Änderungsverlauf und PDF passen zusammen`); process.exit(0); }
 
@@ -63,6 +66,7 @@ marked.use({ renderer: {
     return `<h${depth} id="${id}"${fresh ? ' class="new"' : ''}>${text}</h${depth}>\n`;
   },
   code({ text, lang }) {
+    lang = lang?.split(' ')[0];   // dahinter steht die Datei, aus der der Block kommt
     const safe = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     return lang === 'mermaid' ? `<figure><pre class="diagram">${safe}</pre></figure>\n` : `<pre class="code"><code>${safe}</code></pre>\n`;
   },
@@ -93,11 +97,11 @@ const css = `
   .toc li { margin: 0 0 .7mm; break-inside: avoid; } .toc .d2 { font-weight: 600; margin-top: 1.7mm; } .toc .d3 { padding-left: 5mm; color: #48484a; } .toc a { color: inherit; text-decoration: none; display: flex; align-items: baseline; gap: 1.5mm; } .toc i { flex: 1; min-width: 4mm; border-bottom: .6pt dotted #aeaeb2; } .toc b { font-weight: inherit; font-variant-numeric: tabular-nums; }
   h2 { font-size: 20pt; line-height: 1.2; letter-spacing: -.01em; margin: 0 0 4mm; padding-bottom: 2mm; border-bottom: 1.5pt solid #0a84ff; margin-top: 12mm; break-after: avoid; hyphens: none; } h2.new { break-before: page; margin-top: 0; }
   h3 { font-size: 13pt; margin: 7mm 0 2mm; break-after: avoid; hyphens: none; }
-  p, ul, ol { margin: 0 0 3mm; orphans: 3; widows: 3; } p:has(+ figure), p:has(+ table), p:has(+ pre) { break-after: avoid; } .keep { break-inside: avoid; } a.ref { text-decoration: none; } li { margin-bottom: .8mm; } a { color: #0060df; }
+  p, ul, ol { margin: 0 0 3mm; orphans: 3; widows: 3; } p:has(+ figure), p:has(+ table), p:has(+ pre), ol:has(+ table), ul:has(+ table), :is(ol, ul):has(+ table) > li:last-child { break-after: avoid; } .keep { break-inside: avoid; } a.ref { text-decoration: none; } li { margin-bottom: .8mm; } a { color: #0060df; }
   code { font: 8.6pt/1.4 "DejaVu Sans Mono", monospace; background: #f2f2f7; border-radius: 3px; padding: .2mm 1mm; hyphens: none; overflow-wrap: anywhere; }
   pre.code { background: #f7f7fa; border: .5pt solid #d1d1d6; border-radius: 6px; padding: 3mm 3.5mm; margin: 0 0 4mm; white-space: pre-wrap; } pre.code code { background: none; padding: 0; font-size: 7pt; }
   table { width: 100%; border-collapse: collapse; margin: 1mm 0 4mm; font-size: 8.8pt; line-height: 1.4; } th { text-align: left; background: #e9f2ff; } th:empty { padding: 0; }
-  th, td { border: .5pt solid #d1d1d6; padding: 1.3mm 1.8mm; vertical-align: top; } tr { break-inside: avoid; } thead { display: table-header-group; } td code { font-size: 7.8pt; } td.short strong, td.short code { white-space: nowrap; } td:first-child:not(:only-child) { min-width: 24mm; } td.number { min-width: 0 !important; }
+  th, td { border: .5pt solid #d1d1d6; padding: 1.3mm 1.8mm; vertical-align: top; } tr { break-inside: avoid; } thead { display: table-header-group; } td code { font-size: 7.8pt; } td.short strong, td.short code { white-space: nowrap; } td:first-child:not(:only-child) { min-width: 24mm; } td.number { min-width: 0 !important; } code.whole { white-space: nowrap; }
   blockquote { margin: 0 0 4mm; padding: 2mm 4mm; border-left: 2.5pt solid #0a84ff; background: #f2f7ff; } blockquote p { margin: 0; }
   figure { margin: 3mm 0 5mm; text-align: center; break-inside: avoid; } figure svg { max-width: 100% !important; max-height: 132mm; height: auto; }`;
 const browser = await chromium.launch();
@@ -120,6 +124,7 @@ for (const d of DOCS.filter(x => !x.current)) {
     // Klasse ‚diagram‘ statt ‚mermaid‘: sonst zeichnet Mermaid schon beim Laden, ohne die Einstellungen oben
     // Kurze Tabellen und Codeblöcke bleiben auf einer Seite; Spalte 1 bricht nur bei langem Text um
     for (const t of document.querySelectorAll('table')) { if (t.offsetHeight < 420) t.classList.add('keep'); for (const c of t.querySelectorAll('td:first-child')) if (c.textContent.length < 26) c.classList.add('short'); for (const c of t.querySelectorAll('td:first-child')) if (c.textContent.trim().length < 8) c.classList.add('number'); }
+    for (const c of document.querySelectorAll('td code')) if (c.textContent.length < 26) c.classList.add('whole');   // Namen nie mitten im Wort trennen
     for (const c of document.querySelectorAll('pre.code')) if (c.offsetHeight < 330) c.classList.add('keep');
     const sources = new Map([...document.querySelectorAll('pre.diagram')].map(p => [p, p.textContent]));
     await mermaid.run({ querySelector: 'pre.diagram' });
@@ -140,7 +145,7 @@ for (const d of DOCS.filter(x => !x.current)) {
   await setPages(await pagesOf(await print()));
   const wrong = await setPages(await pagesOf(await print(fileURLToPath(new URL(`katalog/${d.href}`, AD)))));   // die Zahlen dürfen den Umbruch nicht verschoben haben
   if (wrong) throw new Error(`${d.title}: ${wrong} Seitenzahl(en) im Inhaltsverzeichnis stimmen nicht`);
-  // Mit den Augen eines Lesers (Zentralkern-Architektur 21.2): kein Sprung ins Leere, keine zerfallene Tabelle, kein Diagramm mit unlesbar kleiner Schrift
+  // Mit den Augen eines Lesers (Zusammenarbeitsmodell 2.3): kein Sprung ins Leere, keine zerfallene Tabelle, kein Diagramm mit unlesbar kleiner Schrift
   if (process.env.READER_GEGENPROBE) await page.evaluate(() => { document.querySelector('main').insertAdjacentHTML('beforeend', '<a href="#fehlt">Gegenprobe</a><p>| lose | Zeile |</p>'); window.smallest[0][0] = 40; });   // muss alle drei melden
   const reader = await page.evaluate(() => [...[...document.querySelectorAll('a[href^="#"]')].filter(a => !document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))).map(a => `Verweis ‚${a.textContent}‘ führt ins Leere`),
     ...[...document.querySelectorAll('main p')].filter(p => /^\||\|\s*---/.test(p.textContent.trim())).map(p => `Tabellenzeile steht als Text da: ‚${p.textContent.trim().slice(0, 40)}‘`),
@@ -149,7 +154,9 @@ for (const d of DOCS.filter(x => !x.current)) {
   if (process.env.DOCUMENTS_REPORT) console.log(await page.evaluate(() => [window.smallest, [...document.querySelectorAll('a.ref')].map(a => a.textContent).length]));
   await page.close();
   const links = await linkToContents(fileURLToPath(new URL(`katalog/${d.href}`, AD)));
-  console.log(`✓ katalog/${d.href} · Version ${d.version} · ${(d.src.match(/^```mermaid/gm) || []).length} Diagramme · ${links} Seiten mit Link zum Inhalt\n  Vor dem Weitergeben jede Seite als Leser ansehen (Zentralkern-Architektur 21.2)`);
+  console.log(`✓ katalog/${d.href} · Version ${d.version} · ${(d.src.match(/^```mermaid/gm) || []).length} Diagramme · ${links} Seiten mit Link zum Inhalt\n  Vor dem Weitergeben jede Seite als Leser ansehen (Zusammenarbeitsmodell 2.3)`);
 }
   writeFileSync(listFile, `// Erzeugt von werkzeug/architektur.mjs, nicht von Hand ändern: die Dokumente unter ‚Grundlagen‘ im Bean-Katalog\nconst DOCUMENTS = ${JSON.stringify(DOCS.map(({ id, title, name, version, date, state = '', href, sum }) => ({ id, title, name, version, date, state, href, sum })), null, 1)};\n`);
+  const out = resolve(dir, 'ausgabe'); mkdirSync(out, { recursive: true });
+  for (const d of DOCS) { const to = resolve(out, `${d.title} ${d.version}.pdf`); copyFileSync(new URL(`katalog/${d.href}`, AD), to); console.log(`  Zum Weitergeben: ${to}`); }
 } catch (e) { console.error(`✗ Dokumente: ${e.message}`); process.exitCode = 1; } finally { await browser.close(); }

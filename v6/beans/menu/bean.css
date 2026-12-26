@@ -1,0 +1,47 @@
+/* Umbau bei großer Schrift (U1, U2): html.ts-um ab AX1, auf dem iPhone hoch schon ab XXL – Nebeneinanderliegendes steht untereinander */
+html.ts-um .menu .mi { flex-wrap: wrap; padding-top: 6px; padding-bottom: 6px; }
+html.ts-um .menu .mi .val { order: 9; flex: 1 0 100%; margin-left: 0; padding-left: calc(10px + 20px * var(--k)); }
+/* ===== part ===== */
+html.tastatur .menu .mi:focus-visible { outline: none; background: var(--sel-bg); }
+/* ===== part ===== */
+.layer { touch-action: none; }
+/* ===== part ===== */
+/* Komponente Menü: Karte mit Schatten wie die Schaltflächen, Icons vor dem Text; antippen daneben schließt */
+.layer { position: fixed; inset: 0; z-index: 29; }
+.menu { position: fixed; z-index: 30; width: min(max(340px, calc(340px * var(--f-body))), calc(100vw - 24px - var(--safe-left) - var(--safe-right)));   /* B1 */
+  background: var(--card); border-radius: 14px; border: .5px solid var(--btn-rim); box-shadow: var(--shadow-2); overflow: hidden; }
+.menu .mi { display: flex; justify-content: flex-start; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 0 16px; font-size: var(--t-body); text-align: left;
+  border: none; border-radius: 0; background: none; box-shadow: none; }
+/* Wie Apple (iOS 26): keine Linien zwischen einzelnen Punkten – nur die eingerückte Linie zwischen Gruppen */
+.menu .mi.red { color: var(--danger); }
+.menu .tick { width: calc(20px * var(--k)); display: inline-flex; color: var(--accent); }
+.menu .mi .val { margin-left: auto; color: var(--muted); font-size: var(--t-subhead); }
+.menu .mi .chev { margin-left: auto; color: var(--muted); }
+.menu .mi .val + .chev { margin-left: 6px; }
+.menu .mi.on { background: var(--sel-bg); }
+/* Seit 4.54.0 (APD-120): Schalter im Menü (Untermenü ‚Darstellung‘ → Glas) – Text links, Schalter rechts wie in den Einstellungen (15.15) */
+.menu .mi.sw .schalter { flex: none; margin-left: auto; width: 51px; height: 31px; border-radius: 16px;
+  background: radial-gradient(circle at 15.5px 50%, #fff 13.5px, transparent 14px), var(--sw-off); transition: background .2s; }
+.menu .mi.sw[aria-checked="true"] .schalter { background: radial-gradient(circle at calc(100% - 15.5px) 50%, #fff 13.5px, transparent 14px), var(--sw-on); }
+.menu .mi.on .val { color: var(--ink); }
+.menu.submenu { width: min(max(260px, calc(260px * var(--f-body))), calc(100vw - 24px - var(--safe-left) - var(--safe-right))); }
+/* Seit 5.20.0 (APD-190, R-4.1): der Infotext rückt 8 px hinauf – der Punkt darüber braucht dafür unten Luft, auch wenn sein Name zwei Zeilen hat oder die
+   Schrift groß ist (html: gilt auch gegen html.ts-um .menu .mi) */
+html .menu .mi.has-sub { padding-top: 12px; padding-bottom: 12px; }
+.menu .sub { font-size: var(--t-footnote); color: var(--muted); padding: 0 16px 10px calc(26px + 20px * var(--k)); margin-top: -8px; }
+/* Gruppen getrennt durch eine dünne, links und rechts eingerückte Linie (wie Apple, iOS 26) */
+.menu .sep, .menu .line { height: 0; border-top: 1px solid var(--line); margin: 6px 20px; background: none; }
+.menu .note { font-size: var(--t-footnote); color: var(--muted); padding: 10px 16px; }
+/* R-1.6 (seit 4.40.0, APD-77): die Versionszeile reagiert auf langes Drücken – ohne Textauswahl, Lupe und Safari-Menü */
+.menu .note.halten { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+/* 'line': durchgehender Strich vor den technischen Informationen, diese ohne Leerzeilen */
+.menu .line ~ .note { padding: 2px 16px; line-height: 1.35; }
+.menu .line + .note { padding-top: 8px; }
+.menu .line ~ .note:last-child { padding-bottom: 10px; }
+/* ===== part ===== */
+.menu { box-shadow: var(--shadow-2), var(--glas-licht); }
+/* ===== part ===== */
+.menu, :root.ad-appearance-dark .menu { background: var(--glas-karte); }
+/* ===== part ===== */
+/* R-4.13 (seit 4.53.0, APD-38/T-16): Abbild eines schließenden Menüs bzw. einer Sprechblase – schrumpft zur Schaltfläche, nicht bedienbar (Stile setzt ui.js) */
+.zu-geist { pointer-events: none !important; }

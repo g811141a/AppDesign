@@ -95,17 +95,15 @@
 // - Tastatur quer 292 px (innerHeight 402, sichtbar 110, alle fünf Male) statt 276 (APD-27 3, iOS 26.6.2).
 // - Safaris Verschiebung bei offener Tastatur quer (scrollY und offsetTop 37 px bei ‚Ort‘, 26 px bei ‚Programm‘, innerHeight 365 bzw. 376) folgt aus der Regel
 //   ‚bis zur Mitte‘ (APD-36/S-1, S-5, S-8: das Feld nach dem Rollen der App beim neuen Fokus, sichtbar 110) – kein eigener Wert (fokusSchub bleibt 0).
-export const ABSTAND = 24, ABSTAND_FENSTER = 0;
-export const SAFARI = {
-  'iPhone hoch': { tastatur: 403, ziffern: 376, fokusRollen: -120, fokusSchub: 0, zuVerzug: 400, wechselVerzug: 88, aufVerzug: 100 },
-  'iPhone quer': { tastatur: 292, ziffern: 232, fokusRollen: 0, fokusSchub: 0, zuVerzug: 400, wechselVerzug: 88, aufVerzug: 100 },
-  'iPad quer': { tastatur: 428, fokusRollen: 0, fokusSchub: 0, wechselVerzug: 135 },
-  'iPad hoch': { tastatur: 340, fokusRollen: 0, fokusSchub: 0, wechselVerzug: 135 },
-};
+// Seit Umsetzungsplan Schritt 1.4 (APD-149/SM-5): alle Zahlen des Modells stehen in tests/safari-facts.json (model), je mit Messwert, Gerät, Datum und Quelle;
+// neue Werte nur dort eintragen, geprüft in tests/safari-facts.mjs. Zahlen in den Kommentaren hier beschreiben, wann was gemessen wurde – gerechnet wird mit der Datei.
+import { readFileSync } from 'node:fs';
+const { model: MODEL } = JSON.parse(readFileSync(new URL('./safari-facts.json', import.meta.url), 'utf8'));
+export const { SAFARI, ABSTAND, ABSTAND_FENSTER } = MODEL;
 
 export async function safariModell(p, ansicht, { leisten = { bar: '.ad-navigationbar', box: '.ad-searchfield-box' }, links = {}, auto = false, abstand = ABSTAND, abstandFenster = ABSTAND_FENSTER, apd115 = true, fokusSelbst = true } = {}) {   // seit 4.56.0 (APD-115) apd115 Standard; apd115: false = Modell bis 4.55.0 (Gegenprobe)
   const werte = { abstand, abstandFenster, ...SAFARI[ansicht], apd115, fokusSelbst: apd115 && fokusSelbst, zuVerzug: apd115 ? (SAFARI[ansicht]?.zuVerzug ?? 0) : 0,
-    wechselVerzug: apd115 ? (SAFARI[ansicht]?.wechselVerzug ?? 0) : 0, aufVerzug: apd115 ? (SAFARI[ansicht]?.aufVerzug ?? 0) : 0 };   // aufVerzug seit 4.57.0 (APD-127/W-3)
+    wechselVerzug: apd115 ? (SAFARI[ansicht]?.wechselVerzug ?? 0) : 0, aufVerzug: apd115 ? (SAFARI[ansicht]?.aufVerzug ?? 0) : 0, meldeBilder: MODEL.MELDE_BILDER };   // aufVerzug seit 4.57.0 (APD-127/W-3)
   if (!werte) throw new Error(`Safari-Modell: keine Werte für ${ansicht}`);
   await p.evaluate(({ werte, leisten, links, auto }) => {
     const vv = window.visualViewport;
@@ -147,7 +145,7 @@ export async function safariModell(p, ansicht, { leisten = { bar: '.ad-navigatio
         if (s.wechselT && !sofort) return;   // APD-115/N-13: ebenso bis zur Meldung der Verschiebung beim Wechsel
         if (sofort && s.warte) { cancelAnimationFrame(s.warte); s.warte = null; }
         if (s.warte) return;
-        let n = sofort ? 0 : 2;
+        let n = sofort ? 0 : werte.meldeBilder;
         const go = () => { if (--n > 0) return requestAnimationFrame(go);
           s.warte = null;
           if (s.fest) return;
@@ -339,14 +337,13 @@ export async function safariModell(p, ansicht, { leisten = { bar: '.ad-navigatio
 // Seit 5.12.0 (APD-168, Testfall-Liste APD-168/T-1 bis T-6 in arbeit/APD-167 0041 Ursachen Wackler.md): { phase } – Dauer der Zwischenphase mit der ganzen
 // Bildschirmhöhe in ms, Standard 30 (am Gerät 27 ms, arbeit/APD-129/messung-2026-11-14-0948.txt Zeilen 22–25); eine lange Phase (100 ms) deckt ein Gleiten
 // des Fensters beim Drehen sicher auf (gegen 5.11.0 bei 80 ms 4 von 5 rot).
-export const DREH_REST = 62;
-export const RAND_NACH = 280;
+export const { DREH_REST, RAND_NACH } = MODEL;
 export async function safeOben(p, px) {
   await p.evaluate(px => { let st = document.getElementById('__safeOben');
     if (!st) { st = document.createElement('style'); st.id = '__safeOben'; document.head.append(st); }
     st.textContent = px ? `html:root { --safe-top: ${px}px; }` : ''; }, px);
 }
-export async function safariDrehenHoch(p, { rand = true, bilder = null, phase = 30 } = {}) {
+export async function safariDrehenHoch(p, { rand = true, bilder = null, phase = MODEL.DREH_PHASE } = {}) {
   const hoch = p.viewportSize();
   await p.evaluate(([w, h]) => { Object.defineProperty(navigator, 'standalone', { configurable: true, get: () => true });
     Object.defineProperty(screen, 'width', { configurable: true, get: () => w }); Object.defineProperty(screen, 'height', { configurable: true, get: () => h }); },
@@ -366,7 +363,7 @@ export async function safariDrehenHoch(p, { rand = true, bilder = null, phase = 
 
 // RLB-130 (seit 4.71.1, Kopf oben): festNachResize(p, groesse) – Fenster auf die neue Größe; die festen Elemente (sel) behalten über eine Stilregel
 // ihre alte Höhe (oben fest, bottom auto), bis FEST_NACH ms nach dem ersten resize; kommt kein resize, nach 1 s. Danach wie die App es setzt.
-export const FEST_NACH = 4;
+export const { FEST_NACH } = MODEL;
 export async function festNachResize(p, groesse, { sel = '#side', ms = FEST_NACH } = {}) {
   await p.evaluate(([sel, ms]) => {
     const el = document.querySelector(sel);
@@ -382,13 +379,13 @@ export async function festNachResize(p, groesse, { sel = '#side', ms = FEST_NACH
   await p.setViewportSize(groesse);
 }
 
-export const WISCH_SCHWELLE = 10;
+export const { WISCH_SCHWELLE } = MODEL;
 // Seit 4.50.0 (APD-108/W-A, Messung arbeit/APD-106 Messungen/2026-11-01 iPhone hoch Muster.txt, Fall 3, Zeilen 73–80; Designrichtlinie 13
 // ‚Klick nach dem Wischen‘): Safari schickt nach dem Loslassen einen click an das Element unter dem Aufsetzen, auch nach weitem Weg (gemessen
 // bis 154 px), solange nichts gerollt hat (kein pointercancel) – als eigene Aufgabe 1–4 ms nach pointerup, also nach einem setTimeout 0 der
 // Seite. Nur, wenn das Element antippbar ist (‚Klick nur mit Hörer‘, safariKlick). iPad: Vermutung (APD-108/W-E). Es gilt für safariWischen,
 // finger() (tests/ablauf.mjs) und den Mauszug wie mit dem Finger (mausKlickSpaet).
-export const KLICK_NACH = 4;
+export const { KLICK_NACH } = MODEL;
 export async function safariWischen(p, x, y, schritte, { schwelle = WISCH_SCHWELLE } = {}) {
   return p.evaluate(async ({ x, y, schritte, schwelle, KLICK_NACH }) => {
     const warte = ms => new Promise(r => setTimeout(r, ms));
@@ -443,7 +440,7 @@ export const mausWieFinger = p => p.evaluate(() => { if (window.__mausWieFinger)
 // Seit 4.55.0 (APD-121, Messungen tests/messungen/2026-11-07 iPhone quer Mehr-Knopf oben 1.txt und … 2.txt, iOS 18.7): Grenze 21 statt 23 – bis
 // y 20 kein click (790/20 am 06.11.2026), ab y 21 schon (Mehr-Schaltfläche bei y 21 viermal geöffnet, bei 23, 26, 27–36 jedes Mal); höher als y 21 kam
 // der Finger am Gerät nicht.
-export const KEIN_KLICK_OBEN = 21;
+export const { KEIN_KLICK_OBEN } = MODEL;
 export const obenOhneKlick = (p, an = true) => p.evaluate(y => { if (window.__safariKlick) window.__safariKlick.oben = y; }, an ? KEIN_KLICK_OBEN : 0);
 export const mausKlickSpaet = (p, an = true) => p.evaluate(ms => { if (window.__safariKlick) window.__safariKlick.spaet = ms; }, an ? KLICK_NACH : 0);
 

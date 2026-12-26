@@ -38,8 +38,10 @@ const dateien = (dir, pre = '') => readdirSync(dir).flatMap(f => statSync(new UR
 export const TEXTE = ['README - Designrichtlinie allgemein.md', 'README - Zusammenarbeit allgemein.md'];
 // Seit 5.0.0 (APD-145/T-9, T-12, Designrichtlinie 14): der Arbeitsstand ist der Ordner vN/ mit der höchsten Hauptversion (v5/);
 // ältere Ordner (v4/) bleiben auf der letzten Fassung ihrer Hauptversion stehen.
-export const arbeitsOrdner = ad => `v${Math.max(...readdirSync(ad).filter(d => /^v\d+$/.test(d)).map(d => +d.slice(1)))}`;
-export const alteOrdner = ad => readdirSync(ad).filter(d => /^v\d+$/.test(d) && d !== arbeitsOrdner(ad)).sort();
+// Ein Ordner ohne ui.js zählt nicht: v6/ entsteht im Umbau zerlegt (APD-149, Umsetzungsplan Schritt 1.1), Arbeitsstand bleibt solange v5/.
+const versionsOrdner = ad => readdirSync(ad).filter(d => /^v\d+$/.test(d) && existsSync(new URL(`${d}/ui.js`, ad)));
+export const arbeitsOrdner = ad => `v${Math.max(...versionsOrdner(ad).map(d => +d.slice(1)))}`;
+export const alteOrdner = ad => versionsOrdner(ad).filter(d => d !== arbeitsOrdner(ad)).sort();
 export function fassungQuellen(ad) {
   const V = arbeitsOrdner(ad);
   const q = { 'design.css': `${V}/design.css`, 'ui.js': `${V}/ui.js`, ...Object.fromEntries(TEXTE.map(f => [f, f])) };

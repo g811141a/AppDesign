@@ -1,0 +1,59 @@
+{
+  "id": "application",
+  "title": "App",
+  "area": "Dienste",
+  "summary": "Was jede App beim Start gleich braucht: Sie prüft die geladene AppDesign-Fassung (Fenster ‚Neue Version wird geladen‘, auch wenn danach im Skript ein Fehler kommt), liefert die Versionszeile fürs Mehr-Menü und startet die App – Darstellung, Anfang der Seite, Service Worker. Liegt eine neue Version bereit, bietet sie unten ‚Neu laden‘ an.",
+  "since": "5.4.0",
+  "scope": "app",
+  "requires": ["appearance", "keyboardlayoutguide", "liveregion", "notice", "pathmonitor", "presentation"],
+  "optional": [],
+  "ports": [],
+  "settings": {
+    "name": { "required": true, "text": "Name der App, z. B. Reiselogbuch." },
+    "version": { "required": true, "text": "Version der App (APP_VERSION)." },
+    "built": { "default": "", "text": "Erstellt am (APP_BUILT); leer = die Versionszeile ohne ‚erstellt am‘." },
+    "requires": { "required": true, "text": "Benötigte AppDesign-Fassung (AD_NEEDED)." },
+    "serviceWorker": { "default": "sw.js", "text": "Service Worker, den launch() anmeldet (nur unter https); '' = keiner, z. B. die Vorlage." }
+  },
+  "readOnly": {
+    "loaded": "Geladene Fassung – { script, style } von ui.js und design.css.",
+    "outdated": "Wahr, wenn eine andere Fassung geladen ist als requires.",
+    "update": "Version, die bereitliegt, sonst leer – die Karte ‚Neue Version‘ bietet sie an."
+  },
+  "methods": {
+    "reload()": "Lädt die App neu; false, solange ein Fenster, Menü oder Eingabefeld offen ist.",
+    "launch()": "Start: Darstellung anwenden, history.scrollRestoration = manual, Service Worker anmelden (nur unter https, updateViaCache none).",
+    "versionItem()": "Eintrag fürs Mehr-Menü: { note: ‚<name> · Version … · erstellt am … · AppDesign …‘, longPress: true } – langes Drücken schaltet den Messmodus frei."
+  },
+  "events": {
+    "mismatch": "Das Fenster ‚Neue Version wird geladen‘ erscheint – { requires, loaded }.",
+    "update": "Eine neue Version liegt bereit – { version }."
+  },
+  "rules": [
+    { "id": "R-10.10", "title": "Neue Version anbieten", "text": "Neue Version anbieten: Liegt eine neuere Version der App vollständig auf dem Gerät, steht unten eine Karte ‚Neue Version‘ mit ‚Neu laden‘ und x. Geprüft wird bei der Rückkehr in die App, sobald wieder Netz da ist, und alle 10 min. Neu geladen wird nur auf Tipp; solange ein Fenster, Menü oder Eingabefeld offen ist, ist die Karte ausgeblendet. Ohne Netz keine Meldung; nach dem x kommt sie für diese Version nicht wieder", "check": "offline.mjs · Gerät (Rückkehr in die App)" },
+    "Liegt eine neue Version bereit, bietet die App sie unten mit ‚Neu laden‘ an (R-10.10, AD-Beans application, serviceworker und notice). Ohne Tipp kommt sie beim nächsten Start.",
+    "ui.js nennt ihre Version in AD_VERSION, design.css in --ad-version; die App nennt die benötigte in AD_NEEDED und legt ganz oben im Skript die AD-Bean application an (15). Sie zeigt beim Start ein kleines Fenster ‚Neue Version wird geladen‘ (⚠️ benötigt/geladen, ‚Bitte die App ganz schließen (vom unteren Rand nach oben wischen und wegschieben) und nach ein paar Minuten neu öffnen.‘ – derselbe Text in jeder App), wenn eine andere Fassung geladen ist (z. B. GitHub Pages noch nicht fertig), auch wenn danach im Skript ein Fehler auftritt.",
+    "Die Versionszeile im Mehr-Menü (versionItem()) nennt auch ‚AppDesign X.Y.Z‘.",
+    "Den Service Worker meldet die App nicht selbst an. Angemeldet wird er beim Start von der AD-Bean application (launch(), nur unter https).",
+    { "id": "R-10.3", "see": "base" },
+    { "id": "R-1.5", "see": "pathmonitor" },
+    { "id": "R-1.13", "see": "base" }
+  ],
+  "notes": [
+    "Zwei Fälle nicht verwechseln. ‚Neue Version‘ (Karte unten): Eine neuere App liegt bereit, neu geladen wird nur auf Tipp. ‚Neue Version wird geladen‘ (kleines Fenster): Die App läuft, aber mit einer anderen AppDesign-Fassung, als sie braucht.",
+    "AD_NEEDED gibt die App als requires an die Bean. Eine Fassung ist eine feste Version von AppDesign im Ordner fassung/X.Y.Z/.",
+    "Die Bean steht ganz oben im Skript, damit das Fenster auch dann kommt, wenn später im Skript ein Fehler auftritt, z. B. weil eine andere Fassung einen Namen nicht kennt.",
+    "Die Karte ist die Bean notice mit style: 'floating'. Fett steht ‚Neue Version‘, darunter grau Name und Version der App. VoiceOver sagt ‚Neue Version. Reiselogbuch 3.82.0 ist bereit.‘ (Beispiel). Ist wieder alles geschlossen, kommt die ausgeblendete Karte zurück.",
+    "Angeboten wird nur eine höhere Nummer. Vollständig auf dem Gerät heißt: Der Service Worker hat alle Dateien der neuen Version geladen und nennt ihre Nummer. Die Rückfrage alle 10 min läuft nur, solange die App sichtbar ist, z. B. am iPad mit zwei Apps nebeneinander.",
+    "Nach ‚Neu laden‘ beginnt die App wie nach jedem Neustart (R-7.2), die Stelle davor wird nicht wiederhergestellt.",
+    "Das Fenster ‚Neue Version wird geladen‘ hat bei Apple kein Vorbild: Apps aus dem App Store kommen immer ganz, eine Web-App kann Teile aus verschiedenen Ständen laden.",
+    "‚Er‘ ist die sw.js der App (Bean serviceworker). Abschnittsnummern in Klammern (z. B. 15.18) meinen die Designrichtlinie allgemein, Nummern wie R-1.5 ihren Regelkatalog."
+  ],
+  "sources": [
+    { "title": "Apple – application(_:didFinishLaunchingWithOptions:)", "url": "https://developer.apple.com/documentation/uikit/uiapplicationdelegate/application(_:didfinishlaunchingwithoptions:)", "checked": "2026-12-25", "text": "Die Stelle, an der eine App ihren Start abschließt, bevor sie läuft. Daher kommen der Name der Bean und die Methode launch()." },
+    { "title": "Apple – Core Foundation Keys", "url": "https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html", "checked": "2026-12-25", "text": "Apple trennt die sichtbare Version mit drei Zahlen (Haupt-, Neben- und Korrekturversion) von der Nummer des Baus. Bei uns sind das version und built." },
+    { "title": "HIG – Launching", "url": "https://developer.apple.com/design/human-interface-guidelines/launching", "checked": "2026-12-25", "text": "Der Start soll kurz sein, und nach einem Neustart soll man dort weitermachen, wo man war. Schnell starten wir auch, den Zustand stellen wir nach ‚Neu laden‘ nicht wieder her (R-7.2)." },
+    { "title": "Apple Support 102629 – Apps von Hand aktualisieren", "url": "https://support.apple.com/102629", "checked": "2026-12-25", "text": "Apps aus dem App Store aktualisieren sich von selbst, von Hand geht es im App Store je App oder für alle. Ein Hinweis in der App selbst kommt dort nicht vor, unsere Karte ist für Web-Apps dazugekommen." },
+    { "title": "web.dev – PWA: Update", "url": "https://web.dev/learn/pwa/update", "checked": "", "text": "Üblich im Web ist ein Hinweis mit Schaltfläche, neu geladen wird erst auf Tipp. So machen wir es auch." }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "keyboardlayoutguide",
+  "title": "Tastatur und sichtbarer Bereich",
+  "area": "",
+  "summary": "",
+  "since": "",
+  "scope": "",
+  "requires": ["alert", "field", "measure", "scrollview", "sheet"],
+  "optional": [],
+  "ports": [],
+  "settings": {},
+  "readOnly": {},
+  "methods": {},
+  "events": {},
+  "rules": [
+    { "id": "R-4.5", "text": "Passt immer auf den Bildschirm: Menü, Sprechblase und Fenster ganz sichtbar (auch iPhone quer), zu hoher Inhalt rollt darin; ein Fenster steht bei offener Tastatur über ihr (R-4.6). Ein Feld mit Fokus steht immer über der Tastatur, wie bei Apple nur so weit gerollt wie nötig: es endet 16 px über ihr (im Inhalt 28 px); ein mehrzeiliges Feld, das nicht ganz passt, zeigt die Zeile mit dem Cursor und eine halbe Zeile darunter, auch beim Tippen; liegt es schon darüber, rollt nichts; beim Wechsel bei offener Tastatur höchstens bis zur Mitte des sichtbaren Teils. Das alles ohne Springen: Safari verschiebt nichts; Kopfzeile, Suchzeile, Seitenleiste und Fensterkopf stehen in jedem Bild still, das Feld springt nicht, das Fenster gleitet mit der Tastatur; nach dem Schließen der Tastatur ist es wieder so hoch wie vorher, ohne leeren Platz unter dem Inhalt", "check": "hig.mjs, ablauf.mjs – checkFieldVisible (Safari-Modell: Feld unter der Tastatur antippen), checkTastaturStill (jedes Bild), checkSheet (Abstand über dem Feld ≥ RING, Höhe nach dem Schließen der Tastatur), Reiselogbuch ablauf-feld-rollen (APD-115/M-1 bis M-11)" }
+  ],
+  "notes": [
+    "R-4.6 (Fenster in der Mitte, zu hoher Inhalt rollt, der Kopf steht still) steht in sheet. Menü und Sprechblase zeichnen menu und presentation, den Platz nach R-4.5 bekommen sie von hier.",
+    "Die 28 px gelten im Inhalt der Seite, weil Safari sonst selbst verschiebt (APD-36), die 16 px überall sonst, zum Beispiel im Fenster. ‚Jedes Bild‘ heißt: Die Prüfung misst jedes einzelne gezeichnete Bild. ‚RING‘ ist, wie weit Rand und Schatten eines Felds über seine Oberkante reichen.",
+    "Warum Safari nichts verschieben darf: Am iPhone verkleinert die Tastatur nur den sichtbaren Bereich, nicht die Seite. Ist die Seite zu kurz zum Rollen, schiebt Safari den sichtbaren Bereich (visualViewport.offsetTop), und feste Leisten rutschen mit. Nachführen mit JavaScript kommt ein Bild zu spät und zittert (APD-24)."
+  ],
+  "sources": [
+    { "title": "UIKeyboardLayoutGuide", "url": "https://developer.apple.com/documentation/uikit/uikeyboardlayoutguide", "checked": "2026-12-25", "text": "Beschreibt den Platz, den die Tastatur einnimmt, damit die Oberfläche ihr beim Öffnen, Schließen und Bewegen folgt. Daher kommt der Name der Bean. Im Web berechnen wir den Platz selbst aus dem sichtbaren Bereich." },
+    { "title": "Apple-Entwicklerforum 824765: Tastatur verschiebt die feste Kopfzeile", "url": "https://developer.apple.com/forums/thread/824765", "checked": "2026-10-19", "text": "Bericht von Entwicklern: In Safari am iPhone verschiebt die offene Tastatur den ganzen sichtbaren Bereich mit der festen Kopfzeile. Einen fertigen Weg dagegen gibt es nicht, darum lassen wir Safari gar nicht erst schieben." },
+    { "title": "WebKit Bugzilla 300523", "url": "https://bugs.webkit.org/show_bug.cgi?id=300523", "checked": "2026-12-25", "text": "Gemeldeter Fehler seit iOS 26 auf iPhones mit Dynamic Island: Nach dem Schließen der Tastatur ist der sichtbare Bereich falsch berechnet und etwas nach oben verschoben, feste Kopfzeilen rutschen in den sicheren Rand." }
+  ]
+}

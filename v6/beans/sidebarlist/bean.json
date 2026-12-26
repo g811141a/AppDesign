@@ -1,0 +1,67 @@
+{
+  "id": "sidebarlist",
+  "title": "Liste der Seitenleiste",
+  "area": "Navigation und Suche",
+  "summary": "Die Liste in der Seitenleiste (iPhone: Startliste): Kopf mit Titel und Anzahl, Suchzeile, Zeilen mit Abschnitten, leerer Zustand und Fuß. Kurz tippen wählt aus, lange drücken meldet das Kontextmenü.",
+  "since": "5.26.0",
+  "scope": "use",
+  "requires": ["longpress", "presentation"],
+  "optional": ["searchfield", "splitview"],
+  "ports": [],
+  "settings": {
+    "title": { "default": "", "text": "Titel im Kopf." },
+    "subtitle": { "default": null, "text": "Funktion (Zeilen aus items) → Anzahl unter dem Titel; so zählt eine Suche nur einmal." },
+    "items": { "required": true, "text": "Pflicht: Funktion → Liste { id, titleHtml, detailHtml, section, current }; section steht als Kopf vor der ersten Zeile des Abschnitts." },
+    "searchfield": { "default": null, "text": "AD-Bean der Suche in der Liste." },
+    "placeholder": { "default": null, "text": "Funktion → leerer Zustand." },
+    "accessory": { "default": null, "text": "Funktion → Inhalt hinter den Zeilen, z. B. ‚Zuletzt gelöscht‘." },
+    "footer": { "default": null, "text": "Funktion → Inhalt unter der Liste, z. B. die Backup-Kachel." },
+    "replacement": { "default": null, "text": "Funktion (hideButton) → ersetzt Kopf, Suche und Liste, leer = nichts." }
+  },
+  "readOnly": {},
+  "methods": {
+    "refresh()": "Neu zeichnen."
+  },
+  "events": {
+    "select": "Zeile angetippt – { id }.",
+    "contextmenu": "Zeile lange gedrückt – { id, row }.",
+    "refresh": "Neu gezeichnet, z. B. für die Schaltflächen im Kopf."
+  },
+  "rules": [
+    { "id": "R-7.1", "title": "Zentrale Liste als Kacheln", "text": "Zentrale Liste als Kacheln: höchstens ein Eintrag blau; je Kachel ‚geändert am … · Gerät‘; Kacheln laufen unter dem Kopf und hinter der Backup-Kachel durch; Position bleibt beim Neuaufbau, der gewählte Eintrag bleibt sichtbar; der blaue Eintrag behält Hintergrund und Schriftfarben, auch während sein Kontextmenü offen ist; die Seitenleiste behält ihre Breite, wenn eine Unterliste (z. B. ‚Zuletzt gelöscht‘) die Hauptliste ablöst", "check": "hig.mjs; Reiselogbuch ablauf-beruehren (P-139/F-1 bis P-139/F-3); ablauf-zuletzt-geloescht der App" },
+    { "id": "R-7.6", "title": "Abschnittsköpfe in der Liste", "text": "Abschnittsköpfe in der Liste: jede Gruppe hat eine Überschrift, auch die erste; Schrift wie die Überschrift des Kopfs (Größe, Stärke, Farbe, Schrift), wächst mit der Textgröße; rollt mit; Rolle heading, nicht antippbar; bei der Suche nur Gruppen mit Treffern", "check": "hig.mjs" },
+    { "id": "R-2.2", "title": "Titel in der Leiste", "text": "unter dem Titel der Seitenleiste bzw. Startliste klein und grau die Anzahl", "check": "hig.mjs" },
+    "Aufbau: Kopf: Überschrift (Title 3, fett, linksbündig) · Kapsel [plus | ellipsis] – im Mehr-Menü zuerst ‚Suchen‘ (nur, wenn es Einträge gibt), darunter ein Strich · runde Schaltfläche panel-left (ausblenden); unter der Überschrift klein und grau die Anzahl (‚5 Reiselogbücher‘); der Kopf bleibt oben stehen.",
+    "Darunter die Einträge als Kacheln (wie auf dem iPhone): Titel fett, darunter grau Zeitraum · Status, rechts ›; gewählter Eintrag blau gefüllt; reichen sie über den Rand, wischt man sie nach oben – sie laufen unter dem Kopf und hinter der Backup-Kachel durch (keine starre Begrenzung); nur .side-list rollt, Kopf und Backup-Kachel nie.",
+    "Die Liste behält beim Neuaufbau ihre Position; der gewählte Eintrag bleibt sichtbar, auch wenn er erst durch Wischen sichtbar wurde.",
+    "Unten fest die Backup-Kachel (R-9.1, 15.19, auch während der Suche); darunter, solange die App offline arbeitet, die Zeile ‚Offline – alles bleibt auf diesem Gerät‘ (15.20) – auch ohne Kachel und bei leerer Liste. Ohne Kachel läuft die Liste bis an den unteren Rand bzw. bis über die Zeile.",
+    "Geändert am: jede Kachel zeigt als dritte Zeile klein und grau (Footnote) ‚geändert am TT.MM.JJJJ um hh:mm · iPad‘ bzw. ‚· iPhone‘ (small.chg); das Gerät liefert deviceName(). Ohne bekannte Änderung entfällt die Zeile.",
+    "Abschnittsköpfe (R-7.6): Teilt die App die Liste in Gruppen (z. B. nach Jahr), steht über jeder Gruppe – auch über der ersten – eine Überschrift, genau wie die Überschrift des Kopfs (Title 3 --tb-title3, fett, Textfarbe, wächst mit der Textgröße), linksbündig über den Kacheln. Sie rollt mit (haftet nicht, APD-46), ist eine Überschrift (Rolle heading) und lässt sich weder antippen noch lange drücken; bei der Suche stehen nur die Köpfe der Gruppen mit Treffern.",
+    "Kopf wie am iPad (Titel links, 20 pt fett, darunter klein und grau die Anzahl, rechts [plus | ellipsis]; panel-left entfällt), Kacheln und Backup-Kachel wie 15.4.",
+    "Suche in der Liste (Regel R-2.3): ‚Suchen‘ im Mehr-Menü der Seitenleiste blendet unter dem Kopf eine Suchzeile ein (wie 15.2, Platzhalter ‚In allen suchen‘, ⓧ, ohne Pfeile, rechts x ‚Suche beenden‘; AD-Bean searchfield mit navigator: false), Fokus im Feld. Jede Kachel mit Treffer zeigt ‚N Treffer‘ statt ‚geändert am …‘ (nur sichtbare Felder), unter der Überschrift ‚2 von 5 <Einträgen>‘. Gefiltert bleibt, bis x ‚Suche beenden‘ die Suche beendet; Neuladen beginnt ohne Suche. Ein daneben offener Eintrag (iPad) bleibt unberührt, solange seine Suche zu ist; sind beide Suchfelder offen, wird jede Eingabe (auch x) übernommen. Die Eingabetaste ‚Suchen‘ schließt nur die Tastatur (R-5.5).",
+    "Mehr-Menü der Seitenleiste: Suchen (nur mit Einträgen) · Strich · Backup erstellen (darunter grau „Letztes Backup erstellt am …“) · Backup laden · Abstand · Darstellung › (2) · Abstand · Messung starten (15.21) · durchgehender Strich · darunter ohne Leerzeilen grau die Versionszeile „<App> · Version X.Y.Z · erstellt am …“ (mit ‚AppDesign X.Y.Z‘, 11) und ein verständlicher Satz zum Speicher (AD-Bean storage, noteItem()): „Die Daten bleiben in Safari gespeichert, solange <App> auf dem Home-Bildschirm nicht entfernt wird.“ bzw. (nicht dauerhaft) „Safari kann die Daten bei Speichermangel löschen – bitte regelmäßig ein Backup erstellen.“ Backup laden = Abgleich zwischen den Geräten (15.18, 15.19).",
+    "Kontextmenü (R-4.2): langes Drücken (ca. 0,6 s, R-3.5) auf einen Eintrag öffnet ein Menü (15.6) rechts neben der Kachel, ohne Platz daneben (iPhone) linksbündig darunter, reicht der Platz darunter nicht, darüber (wie Apple); passt es auch darüber nicht und ist die Kachel mindestens doppelt so breit wie das Menü (iPhone quer), steht es rechtsbündig auf der Kachel, oben bündig mit ihr (wie neben der Kachel am iPad); die Liste bleibt stehen – nur wenn das Menü auf keine dieser Arten ganz passt, rückt sie und bekommt bei wenigen Einträgen unten Platz; die Lage über der Backup-Kachel bzw. der Offline-Zeile liefert sideFootRect().",
+    "Inhalt: Einstellungen (settings) · … löschen (rot, Sprechblase) – ohne ‚Öffnen‘, weil Tippen öffnet (wie Notizen); der Eintrag ist dabei blau getönt (R-3.3). Dieselben Aktionen zeigt das Wischen nach links (Wischaktionen). Kein Hinweistext.",
+    { "id": "R-3.5", "see": "longpress" },
+    { "id": "R-4.2", "see": "menu" },
+    { "id": "R-7.7", "see": "base" },
+    { "id": "R-1.13", "see": "base" }
+  ],
+  "notes": [
+    "Zweck: zentrale Liste der App; im iPhone-Aufbau dieselbe als Startliste (15.17).",
+    "Technisch: #side, Kacheln .side-row in .side-list, Backup-Kachel .side-foot;",
+    "Technisch .side-sec in .side-list. Vorbild Notizen (Gruppen ‚Pinned‘, ‚Notes‘).",
+    "Vorbild Notizen (dort steht das Feld immer unter dem Titel; hier im Mehr-Menü wie im Eintrag – Entscheidung des Nutzers, Abweichung in 16).",
+    "HIG – Context menus (Bean menu).",
+    "‚Kopf wie am iPad‘ beschreibt die Startliste im iPhone-Aufbau, dort ist die Liste eine ganze Seite. ‚Inhalt: Einstellungen …‘ sind die Punkte des Kontextmenüs einer Kachel.",
+    "Eine Kachel ist ein Eintrag der Liste. Ein- und Ausblenden, Breite, Gesten und Aussehen der Seitenleiste selbst übernimmt die Bean splitview, die Lage der Liste scrollanchor, das Wischen einer Kachel swipeactions.",
+    "Die Bean zeichnet nur Kopf, Zeilen, Abschnitte, leeren Zustand und Fuß. Kapsel, Mehr-Menü und Kontextmenü hängt die App an (select, contextmenu, refresh), die Backup-Kachel kommt über footer, ‚Zuletzt gelöscht‘ über accessory und seine Unterliste über replacement.",
+    "Der leere Zustand (R-7.7) zeigt ohne Einträge und ohne Treffer Symbol, Titel und einen Satz, in der Seitenleiste neben dem Inhalt nur Symbol und Titel.",
+    "plus legt einen Eintrag an, ellipsis ist das Mehr-Menü, panel-left blendet die Seitenleiste aus. ‚Lange drücken‘ dauert 0,6 s (R-3.5).",
+    "R-9.1 ist die Regel zur Backup-Kachel, R-2.3 die zur Suche (Bean searchfield). R-3.3 gibt jeder Farbe eine Bedeutung: Der gewählte Eintrag ist blau gefüllt, und Gewähltes bleibt blau getönt, solange sein Menü offen ist. R-5.5 regelt die Eingabetaste.",
+    "Abschnittsnummern in Klammern (z. B. 15.4) und Verweise wie ‚13‘ oder ‚16‘ meinen die Designrichtlinie allgemein."
+  ],
+  "sources": [
+    { "title": "HIG – Sidebars", "url": "https://developer.apple.com/design/human-interface-guidelines/sidebars", "checked": "2026-11-19", "text": "Gruppen bekommen kurze, sprechende Überschriften, es gibt höchstens zwei Ebenen, und die Seitenleiste ist nicht von vornherein ausgeblendet. Alles drei übernehmen wir. Symbole vor den Zeilen haben wir nicht." }
+  ]
+}

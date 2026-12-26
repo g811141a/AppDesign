@@ -1,21 +1,21 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 0.15.2** · Stand 25.12.2026 · Entwurf zur Freigabe
+**Version 1.1.0** · Stand 26.12.2026 · freigegeben
 
 ## 0. Über dieses Dokument
 
 Die Zentralkern-Architektur beschreibt, wie AppDesign als Framework aufgebaut ist und wie Apps darauf entstehen. Im Zentrum jeder App steht ein schlanker Kern, der **Nucleus**. Dieses Dokument ist die gemeinsame Arbeitsunterlage für alle Chats und alle, die daran entwickeln.
 
-> **Zielbild:** Das Dokument beschreibt AppDesign ab Version 6, so wie es fertig ist. Was davon schon gebaut ist, steht im Umsetzungsplan (`arbeit/umbau/Umsetzungsplan.md`). Das gilt auch für die englischen Ordnernamen, dort zeigt eine Tabelle alt und neu. Das Reiselogbuch arbeitet bis zu seiner Umstellung nach den bisherigen Regeln.
+> **Zielbild:** Das Dokument beschreibt AppDesign ab Version 6, so wie es fertig ist. Was davon schon gebaut ist, steht im Umsetzungsplan (`arbeit/umbau/Umsetzungsplan.md`). Das gilt auch für die neuen Namen von Ordnern und Dokumenten, dort zeigen Tabellen alt und neu. Das Reiselogbuch arbeitet bis zu seiner Umstellung nach den bisherigen Regeln.
 
 | | |
 |---|---|
 | **Name** | **Zentralkern-Architektur (Nucleus-Modell)** – in Chats genügt einer der beiden Namen, z. B. ‚laut Zentralkern-Architektur 7.3‘ oder ‚ergänze das Nucleus-Modell‘ |
-| **Quelle** | `README - Zentralkern-Architektur.md` im Repo AppDesign |
+| **Quelle** | `Zentralkern-Architektur.md` im Repo AppDesign |
 | **PDF** | im Bean-Katalog ganz oben unter ‚Grundlagen‘, immer in der letzten Version, daneben der Umsetzungsplan und die Änderungen aller Beans |
 | **Gilt für** | AppDesign und alle Apps, die darauf bauen |
-| **Freigabe** | Version 1.0.0 gibt der Nutzer frei |
-| **Nummern** | Kapitel und Abschnitte behalten ab 1.0.0 ihre Nummer. Neues kommt am Ende eines Kapitels dazu |
+| **Freigabe** | Version 1.0.0, freigegeben am 25.12.2026 |
+| **Nummern** | Kapitel und Abschnitte behalten ihre Nummer. Neues kommt am Ende eines Kapitels dazu |
 
 **Jede Aussage steht nur an einer Stelle:**
 
@@ -23,9 +23,9 @@ Die Zentralkern-Architektur beschreibt, wie AppDesign als Framework aufgebaut is
 |---|---|
 | **Zentralkern-Architektur** | Wie ist das Framework aufgebaut, und warum so? |
 | Steckbrief und Katalogseite einer Bean | Was kann sie, wie verhält sie sich, welche Regeln erfüllt sie? |
-| Designrichtlinie | Welche Gestaltungsregeln gelten für alle Beans und Stile? |
+| Designmodell | Welche Gestaltungsregeln gelten für alle Beans und Stile? |
 | Quellenverzeichnis im Bean-Katalog | Worauf beruht das: Apple-Vorbilder, Fachquellen, Vergleichsbilder (13.4) |
-| Zusammenarbeit | Wie arbeiten Nutzer und Claude zusammen? |
+| Zusammenarbeitsmodell | Wie arbeiten Nutzer und Claude zusammen? |
 | Umsetzungsplan | Was ist gebaut, was kommt als Nächstes? Nur bis der Umbau fertig ist |
 
 **Was du lesen solltest:**
@@ -41,7 +41,7 @@ Die Zentralkern-Architektur beschreibt, wie AppDesign als Framework aufgebaut is
 | ein Vorbild bei Apple oder eine Quelle nachsehen | 13.4 |
 | wissen, wo etwas steht | 21.3 |
 | etwas benennen: Bean, Eigenschaft, CSS-Klasse, Datei | 7.8 |
-| veröffentlichen oder einen Fehler zurücknehmen | 14, 15, 16 |
+| am Gerät testen, veröffentlichen oder einen Fehler zurücknehmen | 14, 15, 16 |
 
 ## 1. Auf einen Blick
 
@@ -153,6 +153,8 @@ flowchart TB
 
 Die **Grundlage** ist keine eigene Schicht, sondern der Werkzeugkasten darunter: Symbole, HTML sicher setzen, Kalenderrechnung, Farben und Abstände. Sie ist klein und ändert sich selten, denn jede Änderung an ihr löst einen vollen Prüflauf aus.
 
+Ob sich der Code an diese Tabelle hält, prüft ein Werkzeug bei jeder Änderung (15.10).
+
 ### 4.2 Wohin gehört mein Code?
 
 ```mermaid
@@ -181,7 +183,7 @@ Der **Nucleus** ist der schlanke Kern jeder App und ihr oberstes Steuerelement: 
 
 ```
 Packliste/
-  index.html         nur Rahmen: lädt Paket, Texte, rules.js und app.js
+  index.html         nur Rahmen: Notansicht (16.7), lädt Paket, Texte, rules.js und app.js
   app.js             Beschreibung der App
   rules.js           Fachregeln, reine Funktionen
   rules.cases.json   Prüffälle der Fachregeln: Eingabe und erwartetes Ergebnis
@@ -193,6 +195,7 @@ Packliste/
   tests/             Prüfungen der App
   README.md          Einstieg mit verwendeten Versionen
   PROMPT.md          Funktionsbeschreibung, dazu jede bewusste Abweichung vom Üblichen
+  CLAUDE.md          Hinweise für Claude: was zuerst zu lesen ist
   CHANGELOG.md, BACKLOG.md
 ```
 
@@ -200,7 +203,7 @@ Packliste/
 
 Ein vollständiges Beispiel für die Packliste:
 
-```js
+```js app.js
 const app = AD.createApplication({
   id: 'packliste', version: '1.0.0', requires: '6.0.0',
   languages: ['de', 'en'],
@@ -257,13 +260,13 @@ app.launch();
 | `appearance` | angebotene Formen und Farben, die erste ist die Vorgabe (8.4) | nein |
 | `list` | was in einer Zeile der Liste steht, Sortierung, Abschnitte | nein |
 | `detail` | Abschnitte des Inhalts | nein |
-| `commands` | Befehle, die AppDesign nicht mitbringt. Tun sie etwas Übliches wie Löschen, nennen sie nur dessen Rolle (9.7) | nein |
+| `commands` | Befehle, die AppDesign nicht mitbringt. Tun sie etwas Übliches wie Löschen, nennen sie nur dessen Rolle (9.7). `available` nennt den Grund, wenn einer gerade nicht geht (8.15) | nein |
 | `output` | Inhalt von Vorschau und PDF | nein |
 | `beans` | abweichende Einstellungen einzelner Beans | nein |
 
 ### 5.3 Fachregeln
 
-```js
+```js rules.js
 // rules.js – Fachregeln der Packliste: reine Funktionen, kein Browser, kein AppDesign
 const rules = {
   // Stückzahl: fest oder je Tag, höchstens max
@@ -279,7 +282,7 @@ const rules = {
 
 Die Prüffälle stehen als Daten daneben. Damit sind sie in jeder Sprache verwendbar, auch in einer späteren nativen App:
 
-```json
+```json rules.cases.json
 [
   { "rule": "quantity", "args": [{ "perDay": 1, "max": 7 }, 10], "expect": 7 },
   { "rule": "quantity", "args": [{ "perDay": 0.5 }, 5], "expect": 3 },
@@ -317,7 +320,7 @@ Für jede Einstellung gibt es vier Ebenen. Die speziellere gewinnt:
 | **3. Benutzer** | eigene Smiley-Leiste | in den Daten, gilt auf allen seinen Geräten |
 | **4. Dieses Gerät** | Stil, Sprache, hell oder dunkel | nur auf dem Gerät, nicht im Abgleich |
 
-```js
+```js settings.js
 // Einstellungen: Es gilt die letzte Ebene, die etwas sagt. AppDesign gibt vor, das Gerät hat das letzte Wort
 const LEVELS = ['appdesign', 'app', 'user', 'device'];
 function createSettings(values) {
@@ -344,7 +347,10 @@ Der Ablauf ist die gemeinsame Verdrahtung, die keine App selbst schreibt.
 | Neu zeichnen | nur die betroffenen Ansichten, einmal je Änderung |
 | Navigieren | Liste, Inhalt, Zurück, Drehen |
 | Befehle ausführen | eigene der App und mitgebrachte (Anlegen, Bearbeiten, Löschen, Suchen, Backup) |
+| Zeitgesteuertes | eine Uhr für alles, was zu einer bestimmten Zeit geschieht (siehe unten) |
 | Fehler melden | verständlich für den Benutzer, genau für den Entwickler |
+
+**Zeitgesteuertes** wie die Erinnerung ans Backup, der Ablauf von ‚Zuletzt gelöscht‘, automatisches Speichern und der Tageswechsel meldet jede Bean beim Ablauf an. Nur er stellt die Uhr. Jede Aufgabe läuft höchstens einmal zur Zeit. War die App im Hintergrund, holt er Versäumtes bei der Rückkehr einmal nach, nicht mehrfach.
 
 ### 6.2 Start
 
@@ -371,6 +377,8 @@ sequenceDiagram
 ```
 
 Eine falsche Beschreibung fällt in Schritt 3 auf, mit Klartext: ‚trip.days: Art ‚decimall‘ gibt es nicht, gemeint ist ‚decimal‘?‘
+
+Scheitert der Start aus einem anderen Grund, erscheint die Notansicht (16.7).
 
 ### 6.3 Eine Änderung
 
@@ -421,16 +429,18 @@ Das Verhalten liefern die Beans `presentation`, `autosave` und `validation`. Der
 
 Der Container verbindet Beans und Anschlüsse. Er kennt nur ihre Steckbriefe:
 
-```js
+```js container.js
 // Der Container verbindet Beans und Anschlüsse. Er kennt nur Steckbriefe, nicht den Inhalt.
 // Mehrere Beans dürfen gleich heißen: Es gilt die nächste, erst Entwurf, dann App, dann AppDesign.
-const SOURCES = ['appdesign', 'app', 'draft'];
+const SOURCES = ['appdesign', 'app', 'draft'], SCOPES = ['app', 'use'];
 function createContainer() {
-  const parts = new Map(), ready = new Map();
+  const parts = new Map(), ready = new Map(), appBeans = [];
+  let settings = {};
   const define = (id, part, source = 'appdesign') => {
     const same = parts.get(id) || {};
     if (same[source]) throw new Error(`‚${id}‘ gibt es in ‚${source}‘ schon`);
-    parts.set(id, { ...same, [source]: { requires: [], defaults: {}, extends: false, ...part } });
+    if (!part.extends && !SCOPES.includes(part.scope)) throw new Error(`‚${id}‘: scope fehlt, ‚app‘ oder ‚use‘`);
+    parts.set(id, { ...same, [source]: { requires: [], optional: [], defaults: {}, extends: false, ...part } });
   };
   // Alle Beans mit diesem Namen, die nächste zuerst; ohne extends endet die Reihe bei ihr
   const chain = id => {
@@ -438,6 +448,9 @@ function createContainer() {
     const end = all.findIndex(p => !p.extends);
     return all.slice(0, end + 1);
   };
+  // Was eine Bean braucht, dazu das Mitbenutzte, sofern die App es hat
+  const needs = p => [...p.requires, ...p.optional.filter(id => parts.has(id))];
+  const once = id => chain(id).at(-1).scope === 'app';
   // Reihenfolge nach Abhängigkeiten; meldet fehlende Beans und Ringe mit ihrem Weg
   const order = () => {
     const done = [], path = [];
@@ -445,20 +458,34 @@ function createContainer() {
       if (done.includes(id)) return;
       if (path.includes(id)) throw new Error(`Ring: ${[...path.slice(path.indexOf(id)), id].join(' → ')}`);
       if (!parts.has(id)) throw new Error(`‚${path.at(-1)}‘ braucht ‚${id}‘, das gibt es nicht`);
-      path.push(id); chain(id).flatMap(p => p.requires).forEach(visit); path.pop(); done.push(id);
+      path.push(id); chain(id).flatMap(needs).forEach(visit); path.pop(); done.push(id);
     };
     [...parts.keys()].forEach(visit);
     return done;
   };
-  const start = (settings = {}) => order().forEach(id => {
-    const build = ([part, ...rest]) => {
-      const use = Object.fromEntries(part.requires.map(r => [r, ready.get(r)]));   // nur, was im Steckbrief steht
-      if (part.extends) use.original = build(rest);                               // die Bean, auf der sie aufbaut
-      return part.create(use, { ...part.defaults, ...settings[id] });
+  // Legt eine Bean an. Was es einmal gibt, bekommt sie fertig, alles andere als Funktion zum Anlegen
+  const build = (id, options, group) => {
+    const make = ([part, ...rest]) => {
+      const use = Object.fromEntries(needs(part).map(r => [r, once(r) ? ready.get(r) : o => build(r, o, group)]));
+      if (part.extends) use.original = make(rest);                                 // die Bean, auf der sie aufbaut
+      return part.create(use, { ...part.defaults, ...settings[id], ...options });
     };
-    ready.set(id, build(chain(id)));
-  });
-  return { define, order, start, get: id => ready.get(id) };
+    const bean = make(chain(id));
+    group?.push(bean);
+    return bean;
+  };
+  const end = group => { while (group.length) group.pop().disconnect?.(); };       // zuletzt angelegt, zuerst beendet
+  const start = (values = {}) => {
+    settings = values;
+    for (const id of order().filter(once)) { const bean = build(id); appBeans.push(bean); ready.set(id, bean); }
+  };
+  // Eine Ansicht oder ein Fenster: legt seine Beans an und beendet beim Schließen alle zusammen
+  const open = () => {
+    const group = [];
+    const create = (id, options) => { if (once(id)) throw new Error(`‚${id}‘ gibt es nur einmal`); return build(id, options, group); };
+    return { create, close: () => end(group) };
+  };
+  return { define, order, start, open, get: id => ready.get(id), stop: () => end(appBeans) };
 }
 ```
 
@@ -468,14 +495,27 @@ function createContainer() {
 - Nur zweimal derselbe Name aus derselben Herkunft ist ein Fehler, denn dann wäre unklar, welche gilt.
 - `order` findet Ringe und nennt ihren Weg, z. B. ‚Ring: a → b → c → a‘.
 - `create` bekommt nur die Teile, die im Steckbrief stehen. Heimliche Abhängigkeiten gibt es nicht.
+- `optional` nennt Beans, die nur mitbenutzt werden, wenn die App sie hat. Fehlt eine, ist sie `undefined`.
+
+**Wie oft es eine Bean gibt,** sagt `scope` im Steckbrief:
+
+| `scope` | Es gibt sie | Beispiele | Andere Beans bekommen |
+|---|---|---|---|
+| `app` | einmal je App | `presentation`, `appearance`, Speicher | die fertige Bean |
+| `use` | je Verwendung neu | `decimal`, `textview`, `sheet` | eine Funktion, die eine neue anlegt |
+
+- **Faustregel:** Was sich zwischen zwei Stellen unterscheiden kann, etwa der Wert eines Felds, gehört in eine Bean mit `use`.
+- **Ein Fenster oder eine Ansicht** legt seine Beans über `open()` an. `close()` beendet sie alle, die zuletzt angelegte zuerst.
+- **Legt eine Bean mit `app` kurzlebige Beans an,** beendet sie diese selbst.
 
 ### 6.6 Fehler
 
 | Fall | Für den Benutzer | Für den Entwickler |
 |---|---|---|
-| Speicher voll | Fenster ‚Speichern fehlgeschlagen‘ mit Rat | Ereignis `error` mit Ursache |
+| Speichern scheitert | Änderung bleibt sichtbar, Hinweis ‚Noch nicht gespeichert‘ mit ‚Erneut versuchen‘ und ‚Backup erstellen‘ (6.9) | Ereignis `error` mit Ursache |
 | Daten nicht lesbar | Lesbares bleibt sichtbar, Kopie wird beiseitegelegt | Text unter `<app>.unreadable` |
-| Falsche Beschreibung | App startet nicht | Klartext mit Feld und Vorschlag |
+| Fehler beim Start | Notansicht (16.7) | Art und Stelle im Protokoll |
+| Falsche Beschreibung | App startet nicht, fällt schon in der Prüfung auf | Klartext mit Feld und Vorschlag |
 | Unerwarteter Fehler | übrige Bedienung läuft weiter | Eintrag im Fehlerprotokoll (16.2) |
 
 ### 6.7 Navigation
@@ -501,7 +541,7 @@ Jede Ansicht hat eine Adresse, auch in einer App ohne Server:
 
 Was länger als eine Sekunde dauert, läuft als Vorgang: ein großes Backup laden, mit einem Server abgleichen, viele Dateien ordnen.
 
-```js
+```js task.js
 // Längerer Vorgang: Fortschritt, Abbrechen und Wiederholen. Jeder Schritt darf mehrfach laufen, ohne doppelt zu wirken
 async function runTask(steps, { signal, onProgress = () => {}, retries = 2, pause = n => new Promise(r => setTimeout(r, 1000 * 2 ** n)) } = {}) {
   for (const [i, step] of steps.entries()) {
@@ -522,6 +562,44 @@ async function runTask(steps, { signal, onProgress = () => {}, retries = 2, paus
 | länger | Fortschritt mit Zahl (‚12 von 40‘) und ‚Abbrechen‘ |
 
 Abbrechen hält nach dem laufenden Schritt an. Weil ein Schritt wiederholt werden kann, muss zweimaliges Ausführen dasselbe Ergebnis haben wie einmaliges.
+
+### 6.9 Der feste Weg jedes Befehls
+
+Löschen, duplizieren, ‚Alles auspacken‘: Jeder Befehl geht denselben Weg. Eine App kann keinen Schritt vergessen oder überspringen.
+
+1. **Erlaubt und möglich?** Sonst nennt die App den Grund (8.15).
+2. **Nachfragen,** nur wenn etwas endgültig verloren ginge.
+3. **Ausführen und prüfen.** Stimmt danach etwas nicht, gilt wieder der Stand von vorher.
+4. **Speichern.**
+5. **Melden,** erst wenn wirklich gespeichert ist.
+
+```js command.js
+// Der feste Weg jedes Befehls. Was gefragt, gezeichnet, gespeichert und gemeldet wird, stellt der Ablauf bereit (flow)
+async function runCommand(command, entry, flow) {
+  if (!flow.allowed(command)) return flow.tell(command, 'right');
+  const reason = command.available?.(entry);
+  if (reason) return flow.tell(command, reason);
+  if (command.final && !await flow.confirm(command)) return 'cancelled';           // nur, wenn etwas endgültig weg wäre
+  const before = structuredClone(entry);
+  try {
+    await command.execute(entry);
+    const errors = flow.check(entry);
+    if (errors.length) throw Object.assign(new Error('check'), { errors });
+  } catch (error) {                                                                // nichts halb Geändertes bleibt stehen
+    for (const key of Object.keys(entry)) delete entry[key];
+    Object.assign(entry, before);
+    flow.draw(entry);
+    return flow.fail(command, error);
+  }
+  flow.draw(entry);
+  if (!await flow.save(entry)) return flow.unsaved(command);                       // Änderung bleibt sichtbar, Hinweis bleibt bis gespeichert ist
+  return flow.report(command);
+}
+```
+
+- **Scheitert das Speichern,** geht nichts verloren: Die Änderung bleibt sichtbar, und der Hinweis ‚Noch nicht gespeichert‘ bleibt stehen, bis es gelungen ist.
+- **`final`** ergibt sich bei gemeinsamen Aktionen aus der Rolle (9.7), z. B. bei ‚Endgültig löschen‘.
+- **Kein Aspekt (AOP):** Der Weg steht an einer Stelle im Ablauf und ist dort zu lesen.
 
 ## 7. Schicht 3: die Beans
 
@@ -557,14 +635,16 @@ Texte der Bean stehen wie bei einer App in Deutsch und Englisch in `texts/` (9.2
 
 ### 7.3 Steckbrief
 
-```json
+```json bean.json
 {
   "id": "decimal",
   "title": "Zahlenfeld",
   "area": "Eingabe",
   "summary": "Ein Feld für Beträge und andere Zahlen mit Komma.",
   "since": "5.19.0",
+  "scope": "use",
   "requires": [],
+  "optional": [],
   "ports": [],
   "settings": {
     "maximumFractionDigits": { "default": 2, "text": "Höchstzahl der Nachkommastellen" },
@@ -593,13 +673,18 @@ Texte der Bean stehen wie bei einer App in Deutsch und Englisch in `texts/` (9.2
 | `id`, `title`, `area` | Kennung, Name und Bereich im Katalog |
 | `summary` | ein Satz, was die Bean tut |
 | `since` | erste Version von AppDesign mit dieser Bean |
-| `requires` | andere Beans, die sie benutzt |
+| `scope` | wie oft es sie gibt: `app` oder `use` (6.5), Pflicht |
+| `requires` | andere Beans, die sie braucht |
+| `optional` | Beans, die sie mitbenutzt, wenn die App sie hat; das Paket holt sie nicht von selbst dazu |
 | `ports` | Anschlüsse, die sie benutzt |
-| `settings` | Eigenschaften mit Vorgabe und Beschreibung |
+| `settings` | Eigenschaften mit Vorgabe und Beschreibung, bei fester Auswahl dazu `values` mit den erlaubten Werten. `required` heißt Pflicht, `defaultCode` eine Vorgabe, die erst im Code entsteht |
+| `readOnly` | Eigenschaften, die man nur lesen kann |
 | `methods`, `events` | übrige Schnittstelle |
-| `rules` | was sie zusichert, jede Zeile mit einer Prüfung in `test.mjs` |
+| `rules` | was sie zusichert, mit Regelnummer, falls es eine gibt; jede Zeile mit einer Prüfung in `test.mjs`. Eine Regel mit Nummer ist ein Objekt aus `id`, `title`, `text` und `check`; steht ihr Wortlaut bei einer anderen Bean oder in der Grundlage, nennt `see` den Ort |
+| `notes` | Erfahrungen und Begründungen, die zu keiner Zusicherung gehören |
 | `sources` | Vorbilder und Quellen mit Link, eigener Zusammenfassung und Datum der letzten Prüfung (13.4) |
 | `deviations` | wo sie bewusst vom Vorbild abweicht, warum und seit wann |
+| `deprecated` | an der Bean oder an einer Einstellung: seit wann veraltet, warum und was sie ersetzt |
 
 Der Steckbrief ist die **einzige** Quelle. Bean-Liste, erlaubte Namen und die Tabellen im Katalog entstehen daraus. Auch die Regeln stehen hier: Wer eine Bean ändert, sieht sofort, was sie zusichert.
 
@@ -664,7 +749,7 @@ Beans benutzen einander nur in eine Richtung. Das Werkzeug lehnt einen Ring ab u
 | **Schlüssel** in Texten und Daten | englisch, Punkte trennen Ebenen | `trip.progress` |
 | **Ordner** | englisch, klein (14.1) | `tools/`, `catalog/`, `releases/` |
 | **Code-Dateien und Werkzeuge** | englisch, Wörter mit Bindestrich | `create-app.mjs` |
-| **Dokumente zum Lesen** | dürfen deutsch heißen | `UEBERGABE.md` |
+| **Dokumente zum Lesen** | dürfen deutsch heißen; Datei, Titel und PDF tragen denselben Namen | `Designmodell.md`, `UEBERGABE.md` |
 
 **Was fest bleibt:**
 - **Eine Kennung wird nie für etwas anderes verwendet.** Gleiche Aufgabe in anderer Form ist eine Eigenschaft, eine andere Aufgabe eine eigene Bean (12.4).
@@ -672,6 +757,24 @@ Beans benutzen einander nur in eine Richtung. Das Werkzeug lehnt einen Ring ab u
 - **Alte Versionen** werden nie geändert. In ihnen stehen weiter die früheren deutschen Ordnernamen, `ZUORDNUNG.md` übersetzt sie.
 
 Das Werkzeug prüft beim Bauen, ob Kennung, Ordner, Fabrik-Funktion und CSS-Klassen zusammenpassen. Ob ein Name gut gewählt ist, entscheidet sich beim Muster (12.2).
+
+### 7.9 Alle Eingabefelder gleich
+
+Jedes Eingabefeld, ob Text, Zahl, Datum oder Auswahl, hat dieselben Namen und verhält sich gleich:
+
+| Teil | Bedeutung |
+|---|---|
+| `value` | der Inhalt. Leer ist immer `null`, nur ein Schalter ist nie leer (`false`) |
+| `required` | Pflichtfeld |
+| `disabled` | gesperrt, blass und nicht erreichbar |
+| `readOnly` | nur lesen: gut lesbar, Text lässt sich auswählen |
+| `error` | Fehlertext am Feld, leer bedeutet kein Fehler |
+| `focus()` | setzt den Cursor in das Feld |
+| `change` | meldet `{ value }`, aber nur bei einer Eingabe des Benutzers |
+
+- **Setzt die App einen Wert, bleibt `change` still,** wie bei HTML. So lösen sich zwei Felder nie endlos gegenseitig aus.
+- **Eine Prüfung für alle Feldarten:** Eine neue muss nur sie bestehen. Dann arbeiten `validation`, `autosave` und `guidedform` sofort mit ihr, ohne sie zu kennen.
+- **Gespeicherte Daten** ändern sich dadurch nicht. Ein leerer Text aus älteren Daten gilt als leer.
 
 ## 8. Oberfläche und Usability
 
@@ -703,7 +806,7 @@ Eine App setzt sich aus fertigen Mustern zusammen, statt Seiten zu entwerfen. De
 | **Erfassen** | Fenster mit Feldern | `field`, `textview`, `decimal`, `datepicker`, `validation`, `autosave` |
 | **Geführt erfassen** | dieselben Felder Schritt für Schritt | `guidedform` |
 | **Zuletzt gelöscht** | wiederherstellen oder endgültig löschen | `recentlydeleted` |
-| **Ausgabe** | Vorschau, HTML, PDF | `quicklook` |
+| **Ausgabe** | Vorschau, HTML, PDF (8.16) | `quicklook` |
 | **Einstellungen** | Stil, Darstellung, Backup | `appearance`, `backup`, `segmentedcontrol` |
 
 Braucht eine App etwas anderes, liefert sie eine eigene Ansicht (5.5). Brauchen es zwei Apps, wird daraus ein Muster (Grundsatz 9).
@@ -730,20 +833,20 @@ flowchart TB
 
 Drei Formen und fünf Farbkombinationen ergeben 15 Varianten aus nur acht kleinen Dateien.
 
-**Ein Stil enthält nur Werte, nie Regeln.** Er setzt Variablen aus einer festen Liste. Die Beispiele zeigen einen Auszug. Deshalb passt jede Bean sofort in jeden Stil, auch eine, die später dazukommt. Bei vollständigen CSS-Dateien je Stil müsste jede Änderung in jeder Datei nachgezogen werden.
+**Ein Stil enthält nur Werte, nie Regeln.** Er setzt Variablen aus einer festen Liste und nennt vorne seinen Namen, damit er nur gilt, wenn er gewählt ist. Die Beispiele zeigen einen Auszug. Deshalb passt jede Bean sofort in jeden Stil, auch eine, die später dazukommt. Bei vollständigen CSS-Dateien je Stil müsste jede Änderung in jeder Datei nachgezogen werden.
 
-```css
+```css form/soft.css
 /* Form ‚leicht gerundet‘ */
-:root:root { --r-control: 8px; --r-card: 10px; --r-menu: 8px; --r-field: 6px; --r-sheet: 12px; }
+:root[data-form="soft"] { --r-control: 8px; --r-card: 10px; --r-menu: 8px; --r-field: 6px; --r-sheet: 12px; }
 ```
 
-```css
+```css color/slate.css
 /* Farben ‚Schiefer‘: hell, dunkel und ‚Kontrast erhöhen‘ gehören immer zusammen */
-:root:root { --bg: #eef1f4; --card: #ffffff; --ink: #14202b; --muted: #55636f; --accent: #0b6b78; --accent-fill: #0b6b78; --accent-ink: #ffffff; }
-:root:root.ad-appearance-dark { --bg: #000000; --card: #1d2429; --ink: #ffffff; --muted: #a9b6c0; --accent: #5cc4d3; }
+:root[data-color="slate"] { --bg: #eef1f4; --card: #ffffff; --ink: #14202b; --muted: #55636f; --accent: #0b6b78; --accent-fill: #0b6b78; --accent-ink: #ffffff; }
+:root[data-color="slate"].ad-appearance-dark { --bg: #000000; --card: #1d2429; --ink: #ffffff; --muted: #a9b6c0; --accent: #5cc4d3; }
 @media (prefers-contrast: more) {
-  :root:root { --muted: #36424c; --accent: #074b55; --accent-fill: #074b55; }
-  :root:root.ad-appearance-dark { --muted: #d3dce2; --accent: #8fe0ec; }
+  :root[data-color="slate"] { --muted: #36424c; --accent: #074b55; --accent-fill: #074b55; }
+  :root[data-color="slate"].ad-appearance-dark { --muted: #d3dce2; --accent: #8fe0ec; }
 }
 ```
 
@@ -763,53 +866,44 @@ Bietet sie mehr als einen an, erscheint in den Einstellungen die Auswahl mit ein
 
 ```mermaid
 flowchart LR
-  A(["Benutzer wählt<br/>‚Schiefer‘"]) --> B["appearance lädt<br/>color/slate.css"]
-  B --> C{{"Datei da?"}}
-  C -- ja --> D["alten Stil entfernen,<br/>Wahl merken"]
-  D --> E(["neues Aussehen,<br/>ohne Neustart"])
-  C -- nein --> F(["alles bleibt,<br/>wie es war"])
+  A(["Benutzer wählt<br/>‚Schiefer‘"]) --> B["appearance trägt am Dokument<br/>data-color=&quot;slate&quot; ein"]
+  B --> C(["neues Aussehen,<br/>sofort"])
+  B --> D["Wahl merken"]
 ```
 
-So arbeitet der Wechsel, auch bei fehlender Datei und schnellem Umschalten:
+**Alle angebotenen Stile stehen in einer Datei,** `lib/styles.css`, und sind von Anfang an geladen. Ein Merkmal an `<html>` wählt aus, welche Form und welche Farben gelten. Beim Wechsel wird nichts nachgeladen, deshalb kann auch keine Datei fehlen:
 
-```js
-// Teil der Bean appearance: tauscht Form und Farben im laufenden Betrieb. choices: { form: ['round', …], color: ['apple', …] }
-function createStyles({ app, choices, path, storage }) {
-  const links = {}, wanted = {}, value = {};
-  for (const l of document.querySelectorAll('link[data-style]')) { links[l.dataset.style] = l; value[l.dataset.style] = l.dataset.name; }
-  const select = (kind, name) => new Promise(done => {
+```js appearance.js
+// Teil der Bean appearance: wechselt Form und Farben im laufenden Betrieb. choices: { form: ['round', …], color: ['apple', …] }
+// Alle angebotenen Stile sind schon geladen, ein Merkmal an <html> wählt aus. Deshalb kann beim Wechsel keine Datei fehlen
+function createStyles({ app, choices, storage, root = document.documentElement }) {
+  const select = (kind, name) => {
     if (!choices[kind]?.includes(name)) throw new Error(`appearance: ${kind} ‚${name}‘ wird nicht angeboten`);
-    wanted[kind] = name;
-    const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `${path}${kind}/${name}.css` });
-    link.onload = () => {
-      if (wanted[kind] !== name) { link.remove(); return done(false); }   // inzwischen etwas anderes gewählt
-      links[kind]?.remove(); links[kind] = link; value[kind] = name;      // erst jetzt fällt der alte Stil weg
-      storage.setItem(`${app}.style.${kind}`, name); done(true);
-    };
-    link.onerror = () => { link.remove(); done(false); };                 // Datei fehlt: alles bleibt, wie es war
-    document.head.append(link);
-  });
-  return { select, get value() { return { ...value }; } };
+    root.dataset[kind] = name;
+    storage.setItem(`${app}.style.${kind}`, name);
+  };
+  return { select, get value() { return Object.fromEntries(Object.keys(choices).map(kind => [kind, root.dataset[kind]])); } };
 }
 ```
 
 **Beim Start** muss der gewählte Stil gelten, bevor etwas zu sehen ist. In `index.html` steht dafür:
 
-```html
+```html head.html
 <link rel="stylesheet" href="lib/base.css">
+<link rel="stylesheet" href="lib/styles.css">
 <script>
-  // gewählten Stil laden, bevor etwas zu sehen ist; document.write hält das Zeichnen an, bis die kleinen Dateien da sind
+  // gewählten Stil eintragen, bevor etwas zu sehen ist
   for (const [kind, names] of [['form', ['round', 'soft']], ['color', ['apple', 'slate']]]) {
-    const saved = localStorage.getItem(`packliste.style.${kind}`), name = names.includes(saved) ? saved : names[0];
-    document.write(`<link rel="stylesheet" data-style="${kind}" data-name="${name}" href="lib/styles/${kind}/${name}.css">`);
+    const saved = localStorage.getItem(`packliste.style.${kind}`);
+    document.documentElement.dataset[kind] = names.includes(saved) ? saved : names[0];
   }
 </script>
 ```
 
-**Warum so:** Wird der Stil erst nachträglich angehängt, blitzt beim Start kurz der alte auf.
+**Warum so:** Das Merkmal steht fest, bevor der Browser das erste Bild zeichnet. Käme es erst später, würde beim Start kurz der falsche Stil aufblitzen. Wird ein gemerkter Stil nicht mehr angeboten, gilt die Vorgabe.
 
 **Festlegungen:**
-- **Offline:** Alle angebotenen Stile liegen im Paket der App (14.3) und im Offline-Speicher.
+- **Offline:** `lib/styles.css` liegt im Paket der App (14.3) und im Offline-Speicher.
 - **Das Gerät geht vor:** Dunkel, Textgröße und ‚Kontrast erhöhen‘ wirken in jedem Stil.
 - **Bedienung bleibt gleich:** Ein Stil ändert weder Größen noch Anordnung, Wörter oder Gesten.
 - **Je Gerät:** Die Wahl gilt nur für dieses Gerät.
@@ -821,8 +915,9 @@ Ein neuer Stil darf den Testaufwand nicht vervielfachen. Weil er nur Werte enth�
 
 | Prüfung | Wie | Dauer |
 |---|---|---|
-| Nur erlaubte Werte, keine Größen | ohne Browser | unter 1 Sekunde |
+| Nur erlaubte Werte, alle Farbpaare vollständig (8.17), keine Größen, Name im Stil wie Dateiname | ohne Browser | unter 1 Sekunde |
 | Kontrast: Text mindestens 4,5 : 1, große Schrift, Schaltflächen und Icons 3 : 1, mit ‚Kontrast erhöhen‘ alles 4,5 : 1 | ohne Browser, hell und dunkel | unter 1 Sekunde |
+| Hauptaktion, Zerstörendes und Eingeschaltet deutlich verschieden (8.13) | ohne Browser, hell und dunkel | unter 1 Sekunde |
 | Größen gleich wie in der Vorgabe, kein Text abgeschnitten | Bean-Katalog, alle Beans, mit größter Schrift | Minuten |
 | Gefällt es? | Nutzer im Bean-Katalog | – |
 
@@ -909,6 +1004,164 @@ Eine App bekommt diese Bedienung fertig. Sie nennt nur, welche Aktionen ein Eint
 
 Die genauen Maße und Zeiten stehen als Zusicherungen im Steckbrief der Bean, jede mit einer Prüfung.
 
+### 8.11 Meldungen
+
+Eine Meldung muss für sich allein verständlich sein. Vier Regeln gelten in jeder App:
+
+1. **Das Wichtigste sofort:** Ergebnis und Grund stehen in der Meldung selbst. Ein Bericht darf Einzelheiten zeigen, aber nie den Grund verstecken.
+2. **Gleich der nächste Schritt:** Kann der Benutzer etwas tun, steht die passende Schaltfläche dabei.
+3. **So leise wie möglich:** Die Art der Meldung richtet sich danach, was der Benutzer wissen muss.
+4. **‚Nichts geändert‘ nie allein:** Hat der Benutzer etwas ausgelöst und es passiert nichts, sagt die App, warum.
+
+| Was ist passiert? | So sagt es die App | Bean |
+|---|---|---|
+| Alles hat geklappt, das Ergebnis ist zu sehen | gar nicht | – |
+| Gut zu wissen, nichts zu tun | kleiner Hinweis, der nichts verdeckt und nichts unterbricht | `notice` |
+| Eine Eingabe stimmt nicht | direkt am Feld, mit dem, was zu tun ist | `validation` |
+| Der Benutzer muss etwas wissen oder entscheiden | Fenster | `alert` |
+| Es dauert länger | Fortschritt (6.8) | Ablauf |
+
+**Beispiel:** Ein Backup enthält einen Eintrag, der auf diesem Gerät gelöscht wurde.
+
+| | Text |
+|---|---|
+| **So nicht** | ‚Es hat sich nichts geändert. Hinweise im Abgleichbericht.‘ |
+| **So** | ‚1 Eintrag bleibt gelöscht, weil du ihn auf diesem Gerät gelöscht hast.‘ Schaltflächen: ‚Wiederherstellen‘ und ‚Schließen‘ |
+
+- **Die App liefert nur, was passiert ist** (Art, Zahl, Grund, mögliche Aktion). Form, Platz und Verhalten bringt die Bean mit, das Wort auf der Schaltfläche die gemeinsamen Aktionen (9.7).
+- **Eine Meldung ohne Grund** ist ein Fehler in der Beschreibung und fällt in der Prüfung auf.
+- **VoiceOver** liest jede Meldung vor, auch den kleinen Hinweis.
+
+### 8.12 Was über was liegen darf
+
+Menüs, Fenster und Meldungen öffnet immer die Bean `presentation`. Sie kennt alles, was gerade offen ist, und setzt diese Ordnung durch. Eine App kann sie nicht umgehen.
+
+| Ebene, von oben | Wie viele | Was darunter geschieht |
+|---|---|---|
+| **Meldung** | eine; die nächste wartet, bis sie geschlossen ist | alles andere ist gesperrt |
+| **Menü oder Abfrage** | eines, dazu höchstens ein Untermenü; ein neues ersetzt das offene | alles andere ist gesperrt; beim Menü bleiben die Schaltflächen der Kopfzeile bedienbar |
+| **Fenster** | eines; ein weiteres ersetzt es | die Seite ist gesperrt und bewegt sich nicht |
+| **Seite** | eine | – |
+
+- **Menü zuerst zu:** Öffnet ein Menüpunkt ein Fenster oder eine Meldung, schließt sich vorher das Menü.
+- **Esc und Zurück** wirken immer auf das Oberste, nie auf mehreres zugleich.
+- **Daneben tippen** schließt ein Menü. Eine Abfrage und ein Fenster bleiben offen, damit nichts versehentlich verloren geht.
+- **Nichts geht verloren:** Vor jedem Schließen fragt `presentation` das Fenster, ob noch etwas ungesichert ist.
+- **Nur eine Aktion des Geräts zur Zeit:** Solange das Teilen- oder Druckmenü offen ist, öffnet sich kein zweites.
+- **Danach** steht der Fokus wieder dort, wo er vorher war.
+
+### 8.13 Farben haben eine Bedeutung
+
+Farbkombinationen sind austauschbar (8.3), die Bedeutung der Farben nicht. Ein Stil legt nur fest, **welcher** Farbton eine Aufgabe übernimmt:
+
+| Aufgabe | Wo | In der Vorgabe |
+|---|---|---|
+| **Hauptaktion** | gefüllte Schaltfläche, höchstens eine je Fenster oder Abfrage | Blau gefüllt |
+| **Ausgewählt oder offen** | der gewählte Eintrag und die Schaltfläche, zu der ein offenes Menü oder Fenster gehört | Blau, meist getönt |
+| **Eingeschaltet oder erledigt** | Schalter, Marke (8.17) | Grün |
+| **Achtung** | Marke, z. B. ‚bald fällig‘ | Orange |
+| **Zerstörend** | Löschen, Verwerfen, Zurücksetzen | Rot, als Schaltfläche gefüllt |
+| **Fehler** | Meldung und Rahmen am Feld, Marke | Rot als Text und Linie, nie als gefüllte Schaltfläche |
+| **Hervorgehoben** | Suchtreffer, nächster offener Eintrag | Gelb |
+
+- **Farbe steht nie allein.** Dazu gehört immer ein Wort, ein Symbol oder eine Form. Das hilft auch Menschen, die Farben schlecht unterscheiden.
+- **Hauptaktion und Zerstörendes** sehen in jeder Farbkombination deutlich verschieden aus. Ein Stil mit roter Hauptfarbe braucht deshalb für die Hauptaktion einen anderen Ton. Das Werkzeug prüft es mit dem Stil (8.5).
+- **Die App nennt nur die Aufgabe,** nie eine Farbe. Bei gemeinsamen Aktionen ergibt sie sich aus der Rolle (9.7).
+
+### 8.14 Leere Ansichten und erster Start
+
+Eine leere Fläche sieht aus wie ein Fehler. Deshalb sagt jede leere Ansicht, warum sie leer ist und wie es weitergeht. Der Ablauf zeigt sie von selbst, die App liefert nur Symbol und Texte.
+
+| Warum leer | Die Ansicht sagt | Schaltfläche |
+|---|---|---|
+| **Noch nichts angelegt** | was hier stehen wird, z. B. ‚Noch keine Packliste‘ | ‚Neue Packliste‘ |
+| **Nichts gefunden** | ‚Keine Treffer‘ mit dem Suchwort und einem Rat | keine |
+| **Alles ausgeblendet** | welcher Filter gerade wirkt | Filter aufheben |
+
+- **Aufbau:** Symbol, Titel, ein Satz, höchstens eine Schaltfläche. Vorbild ist `ContentUnavailableView` von Apple.
+- **Erster Start:** Das Fenster zum Anlegen öffnet sich einmal von selbst. Wer es schließt, sieht die leere Ansicht.
+- **Zweites Gerät:** ‚Backup laden‘ ist auch ohne einen einzigen Eintrag erreichbar.
+- **Keine Anleitung, keine Tour:** Muss eine App erklärt werden, wird ihre Oberfläche verbessert.
+- **Geprüft** wird jede App auch ganz ohne Daten.
+
+### 8.15 Wenn eine Aktion gerade nicht geht
+
+Die App nennt nur den Grund. Wie er gezeigt wird, entscheidet der Ort:
+
+| Ort | Verhalten |
+|---|---|
+| **Menü** | bleibt an seiner Stelle, blass, mit dem Grund darunter |
+| **Lange drücken und wischen** | wird weggelassen, denn dort zählt der kurze Weg |
+| **Schaltfläche in einer Leiste** | bleibt an ihrer Stelle, blass |
+| **Häkchen eines Fensters** | nie gesperrt: Ein Tipp zeigt, was noch fehlt |
+
+```js available.js
+// available nennt den Schlüssel des Grunds, wenn der Befehl gerade nicht geht
+{ id: 'trip.unpack', icon: 'rotate-ccw',
+  available: trip => trip.items.some(x => x.packed) ? null : 'trip.unpack.nothing',
+  execute: (trip, app) => app.data.update(trip, t => t.items.forEach(x => { x.packed = false; })) },
+```
+
+Der Grund ist ein Text wie jeder andere, hier ‚Es ist noch nichts eingepackt.‘ VoiceOver liest ihn mit. Weggelassen wird im Menü nie etwas, sonst sucht man es vergeblich.
+
+### 8.16 Vorschau, Teilen und PDF
+
+Die App liefert nur den Inhalt (`output`). Der Ablauf ist in jeder App gleich:
+
+1. **Vorschau** ansehen
+2. **Teilen oder PDF** wählen, das Gerät zeigt sein Menü
+3. **Meldung** mit dem Dateinamen
+4. **Erinnerung** ans Backup
+
+- **Die Vorschau zeigt genau die Datei,** die danach entsteht. Das PDF enthält immer alles, nicht nur den sichtbaren Teil.
+- **Ehrliche Meldung:** Der Browser verrät nur, ob das Menü benutzt oder abgebrochen wurde, nicht, ob die Datei wirklich gespeichert ist. Mehr behauptet die App nicht.
+- **Dateinamen** baut AppDesign nach einem festen Muster, in jeder Sprache gleich. So sortieren sie sich von selbst:
+
+| Datei | Muster |
+|---|---|
+| **Ausgabe** | App, Titel, Zeitraum, laufende Nummer: ‚Reiselogbuch Australien 2026.08.24-2026.11.11 V003.pdf‘ |
+| **Backup** | ‚Ω Backup Reiselogbuch 2026.12.24 18.30.json‘ |
+
+- **Die Nummer** zählt je Eintrag, steigt nur bei einer Ausgabe, nicht bei der Vorschau, und wandert im Backup mit.
+- **Aussehen:** immer hell und neutral (8.4).
+
+### 8.17 Stufen, Farbpaare und Marken
+
+**Abstände gibt es nur in zehn Stufen:** 2, 4, 6, 8, 10, 12, 16, 20, 24 und 32 px. Sie stehen in der Basis und heißen nach ihrem Wert, z. B. `--space-12`. Andere Abstände lehnt die Prüfung ab. Rundungen haben je Aufgabe genau einen Wert, den die Form festlegt (8.3): Schaltfläche, Kachel, Menü, Feld, Fenster.
+
+**Farben treten immer als Paar auf,** eine Fläche und die Schrift darauf. Eine Farbkombination muss jedes Paar vollständig nennen. Ob man es lesen kann, rechnet das Werkzeug aus:
+
+```js pairs.js
+// Fläche und Schrift gehören zusammen. Zahl: Mindestkontrast, bei ‚Kontrast erhöhen‘ gilt überall 4,5 (Auszug)
+const PAIRS = [['bg', 'ink', 4.5], ['card', 'ink', 4.5], ['card', 'muted', 4.5], ['accent-fill', 'accent-ink', 3], ['danger-fill', 'danger-ink', 3],
+  ['done', 'done-ink', 4.5], ['warning', 'warning-ink', 4.5], ['error', 'error-ink', 4.5], ['info', 'info-ink', 4.5]];
+const light = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+  .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+const contrast = (a, b) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05);
+// values: die Farbwerte eines Stils, je einmal für hell, dunkel und ‚Kontrast erhöhen‘
+function checkPairs(values, more = false) {
+  return PAIRS.flatMap(([surface, text, minimum]) => {
+    const missing = [surface, text].filter(name => !values[name]);
+    if (missing.length) return [`${missing.join(' und ')} fehlt`];
+    const is = contrast(values[surface], values[text]), min = more ? 4.5 : minimum;
+    return is < min ? [`${text} auf ${surface}: ${is.toFixed(1)} : 1, nötig ${min} : 1`] : [];
+  });
+}
+```
+
+**Marken** zeigen einen Zustand auf einen Blick, zum Beispiel in einer Liste:
+
+| Zustand | Farbe in der Vorgabe | Symbol | Beispiel |
+|---|---|---|---|
+| **Erledigt** `done` | Grün | Häkchen | bezahlt |
+| **Achtung** `warning` | Orange | Ausrufezeichen | bald fällig |
+| **Fehler** `error` | Rot | x | nicht gesendet |
+| **Hinweis** `info` | Grau, denn Blau gehört der Hauptaktion | i | Entwurf |
+
+- **Die App nennt nur den Zustand und das Wort.** Farbe und Symbol bringt die Bean `badge` mit.
+- **Eine Marke ist keine Schaltfläche.** Sie lässt sich nicht antippen.
+- **Zahlen stehen gleich breit** (`tabular-nums`), überall wo sie untereinander stehen: in Spalten, Beträgen, Zählern und Statistiken.
+
 ## 9. Texte und Sprachen
 
 ### 9.1 Grundsatz
@@ -921,7 +1174,7 @@ Kein sichtbarer Text steht im Code. Jede Sprache ist eine eigene Datei. AppDesig
 
 `texts/de.json`:
 
-```json
+```json texts/de.json
 {
   "trip": { "one": "Packliste", "other": "Packlisten" },
   "trip.title": "Reise",
@@ -942,7 +1195,7 @@ Kein sichtbarer Text steht im Code. Jede Sprache ist eine eigene Datei. AppDesig
 
 `texts/en.json` hat dieselben Schlüssel:
 
-```json
+```json texts/en.json
 {
   "trip": { "one": "Packing list", "other": "Packing lists" },
   "trip.title": "Trip",
@@ -977,7 +1230,7 @@ flowchart LR
   G -- nein --> E(["Deutsch"])
 ```
 
-```js
+```js texts.js
 // Texte in der gewählten Sprache. chosen: 'auto' folgt dem Gerät; ist dort keine der angebotenen Sprachen eingestellt, gilt Deutsch
 function createTexts({ tables, chosen = 'auto', device = navigator.languages ?? [] }) {
   const offered = l => Object.hasOwn(tables, l);
@@ -1007,7 +1260,7 @@ So lässt sich ein Backup von einem deutschen Gerät auf einem englischen laden.
 
 ### 9.5 Texte prüfen
 
-```js
+```js check-texts.js
 // Jeder Text in jeder Sprache vorhanden, mit denselben Platzhaltern?
 function checkTexts(tables) {
   const errors = [], keys = [...new Set(Object.values(tables).flatMap(Object.keys))];
@@ -1062,7 +1315,7 @@ Tun zwei Schaltflächen dasselbe, heißen sie gleich, in jeder App und in jeder 
 
 **Die App nennt nur, was geschieht, nicht wie es heißt:** `role: 'delete'`. Wort und Icon kommen aus AppDesign. Aus dem Namen des Eintrags wird von selbst ‚Reiselogbuch löschen‘ oder ‚Packliste löschen‘.
 
-```js
+```js words.js
 // Gemeinsame Aktionen: Bedeutung, Icon und Wort stehen einmal in AppDesign. Eine App nennt nur die Rolle
 const ACTIONS = {
   delete:  { icon: 'trash',      de: 'Löschen',      en: 'Delete',  entry: { de: '{entry} löschen',   en: 'Delete {entry}' } },
@@ -1079,7 +1332,7 @@ const commandLabel = (command, language, texts, entry) => !command.role ? texts[
 
 **Das Werkzeug passt auf:** Benutzt eine App ein gemeinsames Wort oder dessen Icon ohne Rolle, wird die Prüfung rot, auch wenn es nur in einer Sprache auffällt.
 
-```js
+```js check-words.js
 // Heißt Gleiches überall gleich? commands und texts einer App gegen die gemeinsamen Aktionen
 function checkWords({ app, commands, texts }) {
   const errors = [];
@@ -1131,7 +1384,7 @@ flowchart LR
 
 **Beispiel,** ein einfacher Speicher für Text in zwei Fassungen:
 
-```js
+```js storage.js
 // Vertrag des Anschlusses ‚storage‘: read und write geben immer ein Promise zurück.
 // Im Browser schreibt write sofort – beim Verlassen der App geht nichts verloren.
 const webStorage = area => ({ read: async key => area.getItem(key), write: async (key, text) => { area.setItem(key, text); } });
@@ -1150,6 +1403,19 @@ async function checkStorage(port) {
 **Zwei Festlegungen, die viel ersparen:**
 - **Verträge sind immer asynchron** (Promise), auch wenn der Browser es nicht bräuchte. Datenbanken, native Speicher und Server antworten später.
 - **Eine Prüfung für alle Fassungen.** Wer einen Anschluss neu schreibt, muss nur dieselbe Prüfung bestehen.
+
+**Fehler haben feste Namen,** die der Web-Plattform. Jeder Anschluss meldet nur diese, und der Text dazu steht einmal in AppDesign. Alles andere gilt als unerwartet und kommt ins Fehlerprotokoll:
+
+| Name | Bedeutung |
+|---|---|
+| `QuotaExceededError` | Speicher voll |
+| `NotAllowedError` | nicht erlaubt |
+| `NotReadableError` | Datei oder Daten nicht lesbar |
+| `NetworkError` | nicht erreichbar |
+| `TimeoutError` | keine Antwort in der Höchstwartezeit |
+| `AbortError` | vom Benutzer abgebrochen, keine Meldung |
+
+**Netz:** Jeder Aufruf hat eine Höchstwartezeit. Ohne sie wartet eine App im schlechten Netz endlos.
 
 ## 11. Daten
 
@@ -1187,32 +1453,44 @@ Jeder Eintrag merkt sich je Feld, wann es zuletzt geändert wurde. Das ist die G
 
 Daten liegen in der Datenbank des Browsers (IndexedDB). Sie fasst deutlich mehr als `localStorage`, auch Fotos, und schreibt mehrere Einträge entweder alle oder keinen.
 
-```js
-// Speicher für viele Daten: schreibt mehrere Einträge ganz oder gar nicht. db: IndexedDB mit dem Bereich ‚entries‘
-// Die letzte Änderung steht vorher in localStorage. Wird die App mittendrin beendet, holt recover() sie nach
-function createStore({ db, area, app }) {
-  const pending = `${app}.pending`;
-  const commit = changes => new Promise((done, failed) => {
-    const t = db.transaction('entries', 'readwrite'), entries = t.objectStore('entries');
-    for (const [id, entry] of Object.entries(changes)) entry === null ? entries.delete(id) : entries.put(entry, id);
-    t.oncomplete = done; t.onabort = () => failed(t.error);
+```js store.js
+// Speicher für viele Daten: schreibt mehrere Einträge ganz oder gar nicht. db: IndexedDB mit den Bereichen ‚entries‘, ‚deleted‘ und ‚files‘
+// Lesen, Zusammenführen und Schreiben sind ein einziger Vorgang der Datenbank, deshalb überschreiben sich zwei Fenster nie
+// Ein Eintrag ist { values, at } wie in merge.js, endgültig gelöscht wird mit { deleted: Zeitpunkt }
+function createStore({ db, area, app, merge }) {
+  const prefix = `${app}.pending.`, last = entry => Math.max(0, ...Object.values(entry.at));
+  const change = (parts, work) => new Promise((done, failed) => {
+    const t = db.transaction(parts, 'readwrite'); work(...parts.map(p => t.objectStore(p)));
+    t.oncomplete = () => done(); t.onabort = () => failed(t.error);
   });
-  const write = async changes => {
-    const all = { ...JSON.parse(area.getItem(pending) ?? '{}'), ...changes };
-    area.setItem(pending, JSON.stringify(all));
-    await commit(all);
-    if (area.getItem(pending) === JSON.stringify(all)) area.removeItem(pending);   // inzwischen kam nichts dazu
-  };
-  const read = id => new Promise(done => { const r = db.transaction('entries').objectStore('entries').get(id); r.onsuccess = () => done(r.result ?? null); });
-  return { write, read, recover: () => write({}) };
+  const commit = changes => change(['entries', 'deleted'], (entries, deleted) => {
+    for (const [id, mine] of Object.entries(changes)) {
+      const gone = deleted.get(id), old = entries.get(id);
+      old.onsuccess = () => {                                                      // gone ist dann auch schon gelesen
+        const end = Math.max(gone.result ?? 0, mine.deleted ?? 0);
+        const { values, at } = mine.deleted ? old.result ?? { at: {} } : old.result ? merge(mine, old.result) : mine;
+        if (end) deleted.put(end, id);
+        if (end && last({ at }) <= end) entries.delete(id); else entries.put({ values, at }, id);   // gelöscht bleibt gelöscht, außer es wurde danach geändert
+      };
+    }
+  });
+  // Notiz für den Fall, dass die App mittendrin beendet wird. Passt sie nicht in localStorage, wird trotzdem gespeichert
+  const note = (key, changes) => { try { area.setItem(key, JSON.stringify(changes)); } catch { area.removeItem(key); } };
+  const write = async changes => { const key = prefix + crypto.randomUUID(); note(key, changes); await commit(changes); area.removeItem(key); };
+  const recover = async () => { for (const key of Object.keys(area).filter(k => k.startsWith(prefix))) { await commit(JSON.parse(area.getItem(key))); area.removeItem(key); } };
+  const writeFile = (id, file) => change(['files'], files => file === null ? files.delete(id) : files.put(file, id));   // Fotos: nie über die Notiz
+  const get = (part, id) => new Promise((done, failed) => { const r = db.transaction(part).objectStore(part).get(id); r.onsuccess = () => done(r.result ?? null); r.onerror = () => failed(r.error); });
+  return { write, recover, writeFile, read: id => get('entries', id), readFile: id => get('files', id) };
 }
 ```
 
-- **Beim Verlassen der App geht nichts verloren:** Die letzte Änderung steht zuerst in `localStorage`, das sofort schreibt. Wird die App beendet, bevor die Datenbank fertig ist, holt der nächste Start sie nach.
-- **Zwei offene Fenster** derselben App überschreiben einander nie: Vor dem Schreiben liest die App den gespeicherten Eintrag und führt ihn mit ihrem Stand zusammen (11.3).
+- **Beim Verlassen der App geht nichts verloren:** Jede Änderung schreibt zuerst eine eigene Notiz in `localStorage`, das sofort schreibt. Wird die App beendet, bevor die Datenbank fertig ist, holt der nächste Start sie nach.
+- **Zwei offene Fenster** derselben App überschreiben einander nie: Lesen, Zusammenführen (11.3) und Schreiben sind ein einziger Vorgang der Datenbank, das zweite Fenster wartet so lange.
+- **Große Einträge:** Passt die Notiz nicht in `localStorage`, wird trotzdem gespeichert. **Grenze:** Nur wenn die App genau in diesem Augenblick beendet wird, fehlt diese eine Änderung.
+- **Endgültig Gelöschtes kommt nicht wieder:** Die Datenbank merkt sich Kennung und Zeitpunkt. Eine ältere Notiz kann den Eintrag deshalb nicht zurückholen. Wurde er danach geändert, gilt die Änderung.
 - **Unlesbare Daten** werden nie überschrieben, sondern als Kopie beiseitegelegt.
 - **Große Bestände:** Die Liste lädt nur, was zu sehen ist. Suchen läuft über einen kleinen Auszug je Eintrag.
-- **Fotos** werden beim Hinzufügen verkleinert und getrennt vom Eintrag gespeichert. Ein Backup kann sie weglassen.
+- **Fotos** werden beim Hinzufügen verkleinert und getrennt vom Eintrag gespeichert, direkt in der Datenbank und ohne Notiz, denn `localStorage` nimmt nur Text. Zuerst kommt das Foto, dann der Eintrag, der es nennt. Ein Backup kann sie weglassen.
 - **Wird der Platz knapp,** meldet die App es, bevor etwas scheitert.
 
 ### 11.3 Zuerst auf dem Gerät, dann abgleichen
@@ -1238,14 +1516,18 @@ Wechselt eine private App später auf einen Server, wird nur dieser Anschluss ge
 
 **Zusammenführen** geht immer Feld für Feld. Eine Backup-Datei kennt nur zwei Stände und den Zeitpunkt jedes Felds. Ein Server kennt zusätzlich den letzten gemeinsamen Stand und bemerkt dadurch echte Konflikte:
 
-```js
+```js merge.js
 // Zwei Stände eines Eintrags Feld für Feld zusammenführen. Jeder Stand: { values, at } mit dem Zeitpunkt je Feld
 // Mit base (letzter gemeinsamer Stand, kennt nur der Server) fällt ein Konflikt auf, ohne base gilt die neuere Änderung
 function merge(mine, theirs, base) {
-  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), values = {}, at = {}, conflicts = [];
+  const sorted = (_, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]])) : v;
+  const text = v => v === undefined || v === null || v.length === 0 ? '' : JSON.stringify(v, sorted);   // Reihenfolge der Schlüssel zählt nicht
+  const same = (a, b) => JSON.stringify(a, sorted) === JSON.stringify(b, sorted), values = {}, at = {}, conflicts = [];
   for (const field of new Set([...Object.keys(mine.values), ...Object.keys(theirs.values)])) {
     const time = side => side.at[field] ?? 0, changed = side => !base || !same(side.values[field], base.values[field]);
     let from = time(theirs) > time(mine) || !(field in mine.values) ? theirs : mine;
+    // gleicher Zeitpunkt: feste Regel, damit beide Geräte denselben Wert wählen, ein ausgefüllter gilt vor einem leeren
+    if (time(mine) && time(mine) === time(theirs) && text(theirs.values[field]) > text(mine.values[field])) from = theirs;
     if (base && changed(mine) !== changed(theirs)) from = changed(mine) ? mine : theirs;
     else if (base && changed(mine) && !same(mine.values[field], theirs.values[field])) conflicts.push(field);   // hier entscheidet der Benutzer
     values[field] = from.values[field]; at[field] = time(from);
@@ -1256,12 +1538,15 @@ function merge(mine, theirs, base) {
 
 - **Verschiedene Felder:** Beide Änderungen gelten.
 - **Dasselbe Feld:** Bei der Backup-Datei gilt die neuere Änderung, der Bericht nennt sie. Beim Server steht das Feld in `conflicts`, und der Benutzer entscheidet.
+- **Gleicher Zeitpunkt, verschiedene Werte:** Alle Geräte wählen nach derselben festen Regel denselben Wert, ein ausgefüllter gilt vor einem leeren. Der Bericht nennt beide. Das kommt vor, wenn mehrere Uhren nachgehen (11.7).
+- **Gleich ist gleich:** Dieselben Werte in anderer Reihenfolge der Schlüssel sind kein Konflikt. In einer Liste zählt die Reihenfolge.
 - **Leere Felder** überschreiben nichts, außer der Benutzer hat das Feld geleert.
 - **Gelöscht** bleibt gelöscht, solange der Eintrag danach nicht geändert wurde.
 - **Gesperrte Einträge** werden durch einen Abgleich nie gelöscht.
 - **Zähler** nehmen den größeren Wert, damit keine Nummer zweimal vorkommt.
 - **Einstellungen eines Geräts** (5.6) bleiben, wie sie sind.
 - **Doppelt gesendet** schadet nicht: Jede Änderung trägt eine Kennung, eine schon bekannte wird übergangen.
+- **Gesendet ist nicht angekommen:** Beim Server bleibt jede Änderung in einer Liste auf dem Gerät, bis er sie bestätigt, auch über einen Neustart.
 
 Die Fälle, die zwischen zwei Geräten auftreten können, stehen als Prüffälle bei der Bean und gelten für jede Fassung von `sync`.
 
@@ -1290,11 +1575,46 @@ flowchart TD
 
 Hinter diesen Grenzen gelten Daten als gültig. Keine Bean prüft noch einmal.
 
+**Eine Datei von außen wird zuerst ganz geprüft:** Größe, Art, App und Format, dann alle Werte. Erst danach ändert sich etwas, und dann ganz oder gar nicht.
+
+- **Beschädigt oder von einer anderen App:** Nichts wird übernommen.
+- **Nur einzelne Werte falsch:** Die App nennt alle auf einmal. Der Benutzer entscheidet, ob er ohne sie lädt oder abbricht. Ein einziger falscher Wert sperrt nie ein ganzes Backup.
+
 ### 11.6 Löschen und Datenschutz
 
 - **Löschen** verschiebt nach ‚Zuletzt gelöscht‘. Erst nach Ablauf der Frist oder auf ausdrücklichen Wunsch ist etwas endgültig weg.
 - **Datenschutz:** Ohne Server liegen Daten nur auf dem Gerät. In Repos, Prüfungen und Dokumenten stehen nur erfundene Beispiele.
 - **Dauerhafter Speicher:** Beim Start bittet die App das Gerät, ihre Daten nicht von selbst zu löschen.
+
+### 11.7 Tag und Zeitpunkt
+
+Ein Kalendertag und ein Zeitpunkt sind zwei verschiedene Dinge und werden nie vermischt. Java trennt sie genauso, als `LocalDate` und `Instant`.
+
+| | Kalendertag | Zeitpunkt |
+|---|---|---|
+| **Wofür** | Reisetag, Beginn und Ende, Fristen | wann etwas geändert, gelöscht oder gesichert wurde |
+| **Gespeichert** | `2026-12-24`, ohne Uhrzeit und Zeitzone | Millisekunden, weltweit gleich |
+| **In einer anderen Zeitzone** | bleibt derselbe Tag | wird in der Ortszeit des Geräts angezeigt |
+
+```js days.js
+// Kalendertag als Text. Gerechnet wird in UTC, damit die Sommerzeit nichts verschiebt
+const pad = n => String(n).padStart(2, '0');
+// Heute ist der Tag am Ort des Geräts
+const today = (now = new Date()) => `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+const addDays = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+
+// Eine Änderung ist nie älter als der Stand, auf dem sie beruht, auch wenn die Uhr nachgeht
+const changedAt = (previous = 0, now = Date.now()) => Math.max(now, previous + 1);
+// Ein Backup liegt mehr als fünf Minuten in der Zukunft: eine der beiden Uhren geht falsch
+const clockIsOff = (savedAt, now = Date.now()) => savedAt - now > 5 * 60_000;
+```
+
+- **‚Heute‘** ist der Tag am Ort des Geräts. Auf Reisen stimmt er, sobald sich das Gerät umstellt.
+- **Uhrzeiten, die der Benutzer einträgt,** etwa eine Abfahrt, gelten am Ort des Geschehens und werden nie umgerechnet.
+- **Eine Uhr geht nach:** Wer einen Stand ändert, den er gerade vor sich hat, macht immer die neuere Änderung. Dafür sorgt `changedAt`.
+- **Eine Uhr geht vor:** Kommt ein Backup scheinbar aus der Zukunft, sagt die App das vor dem Abgleichen und nennt beide Uhrzeiten.
+- **Grenze:** Ändern zwei Geräte dasselbe Feld, ohne voneinander zu wissen, und eine Uhr geht falsch, kann die ältere Änderung gewinnen. Der Bericht nennt deshalb beide Werte.
+- **Geprüft** wird in mehreren Zeitzonen und über die Zeitumstellung hinweg.
 
 ## 12. Andocken: neue Beans und Anschlüsse
 
@@ -1337,7 +1657,7 @@ Dieselbe Reihenfolge gilt für eine Änderung an einer vorhandenen Bean.
 ### 12.3 Checkliste für eine neue Bean
 
 1. Name nach 7.8. Gibt es ihn schon, muss die Aufgabe dieselbe sein (12.4).
-2. Steckbrief vollständig, jede Einstellung mit Vorgabe, jede Zusicherung mit Prüfung.
+2. Steckbrief vollständig mit `scope`, jede Einstellung mit Vorgabe, jede Zusicherung mit Prüfung. Ein Eingabefeld besteht zusätzlich die gemeinsame Prüfung (7.9).
 3. `requires` stimmt mit dem Code überein und ergibt keinen Ring.
 4. Gerät nur über Anschlüsse.
 5. Aussehen nur unter `.ad-<name>` und nur mit Variablen, in jedem Stil, hell, dunkel, mit großer Schrift und ‚Kontrast erhöhen‘.
@@ -1374,7 +1694,7 @@ flowchart LR
 - **Ersetzen:** Die eigene Bean macht alles selbst.
 - **Erweitern** mit `extends`: Sie ändert nur, was anders sein soll, alles Übrige macht das Original:
 
-```js
+```js override.js
 // Eigene Bean der App mit dem Namen einer vorhandenen: erweitert sie, der Rest der App merkt nichts davon
 AD.define('decimal', {
   extends: true,
@@ -1395,8 +1715,8 @@ Brauchen zwei Apps dieselbe Besonderheit, wird sie eine Einstellung der Bean in 
 |---|---|
 | Fehler behoben, Verhalten wie beschrieben | Korrekturversion |
 | Neue Einstellung oder neues Ereignis mit Vorgabe | Nebenversion, Apps laufen unverändert |
-| Einstellung entfällt oder bedeutet etwas anderes | erst als veraltet melden, entfernen frühestens mit der nächsten Hauptversion |
-| Bean wird abgelöst | neue Bean daneben, alte im Steckbrief mit ‚ersetzt durch …‘ |
+| Einstellung entfällt oder bedeutet etwas anderes | erst als veraltet melden (`deprecated` im Steckbrief), entfernen frühestens mit der nächsten Hauptversion |
+| Bean wird abgelöst | neue Bean daneben, die alte nennt sie in `deprecated` als Ersatz |
 
 ## 13. Der Bean-Katalog: die zentrale Drehscheibe
 
@@ -1422,6 +1742,8 @@ flowchart TB
 | Stil und Sprache umschalten | jede Bean in jeder Form, jeder Farbkombination und jeder Sprache |
 | Alt und neu nebeneinander | Entwurf und vorhandene Bean gleichen Namens zum Vergleichen |
 | Schnittstelle, Zusicherungen, Verlauf | je Bean, aus dem Steckbrief |
+| Regeln | alle Regeln mit Nummer, Bean und Prüfung auf einer Seite (21.6) |
+| Dokumente | alle Dokumente auf GitHub mit Zweck, Version und Link auf einer Seite; private öffnen sich nur mit Anmeldung (21.3) |
 | Vorbilder und Quellen | je Bean und als eigene Seite über alle (13.4) |
 | Abhängigkeiten | was sie braucht, wer sie braucht, welche Apps sie laden |
 | Letztes Prüfergebnis | grün oder rot, wann, in welchem Browser |
@@ -1467,7 +1789,7 @@ Viele Entscheidungen beruhen auf Vorbildern: Apples Human Interface Guidelines (
 | **Bewusste Abweichung** vom Vorbild mit Grund und Datum | `deviations` im Steckbrief |
 | **Vergleichsbilder** aus Apple-Apps | auf der Katalogseite der Bean, neben ‚Ausprobieren‘ |
 | **Alles zusammen** | Seite ‚Quellen‘ im Bean-Katalog, durchsuchbar, je Quelle mit den Beans, die sie nutzen |
-| **Quellen ohne eigene Bean,** z. B. zu Farben oder Schrift | `sources.json` in der Grundlage, ebenfalls auf der Seite ‚Quellen‘ |
+| **Quellen ohne eigene Bean,** z. B. zu Farben oder Schrift | `sources.json` in der Grundlage, ebenfalls auf der Seite ‚Quellen‘; gehört ein Vorbild nur zu einer App, nennt `app` ihren Namen |
 | **Ausführliche Vergleiche und Entscheidungen** | Arbeitsdokumente im Repo (`notes/`), verlinkt über die Themennummer |
 
 Die Seite ‚Quellen‘ entsteht aus den Steckbriefen und ist deshalb immer vollständig.
@@ -1480,13 +1802,15 @@ Die Seite ‚Quellen‘ entsteht aus den Steckbriefen und ist deshalb immer voll
 | **Apple-Entwickler-Dokumentation** (UIKit, SwiftUI, WebKit), WWDC-Videos, Foren | online: developer.apple.com | ebenso im Steckbrief |
 | **Apple-Benutzerhandbücher** | online: support.apple.com | ebenso im Steckbrief |
 | **Web-Standards und Safari-Fehlerberichte** | online: MDN, W3C, webkit.org | Steckbrief und Safari-Modell (15.9) |
-| **Fachbücher zu Java, Spring und Vaadin** | PDF beim Nutzer | Fundstellen mit Seitenzahl (25) und `arbeit/APD-149 0063 Java-Vorbilder und Ziele.md` |
+| **Fachbücher zu Java, Spring und Vaadin** | privates Repo `Kompendien`, dort auch neue Bücher | Fundstellen mit Seitenzahl (25) und `arbeit/APD-149 0063 Java-Vorbilder und Ziele.md` |
 | **Vergleichsbilder aus Apple-Apps** | – | Repo: `references/<Gerät>/<App>/` |
 | **Messungen von echten Geräten** | – | Repo: `tests/recordings/` |
 | **Vergleiche, Recherchen, Entscheidungen** | – | Repo: `notes/`, Dateiname beginnt mit der Themennummer |
 | **Regeln, Zusammenarbeit, Konzept** | – | Repo: Hauptordner, das Konzept auch im Bean-Katalog |
 
 **Reihenfolge beim Nachsehen: zuerst bei uns, dann online.** Unsere Zusammenfassung sagt, was wir schon wissen und entschieden haben. Online wird geprüft, ob es noch stimmt. Was online neu gefunden wird, kommt sofort in den Steckbrief, sonst ist es im nächsten Chat verloren.
+
+**Die Fachbücher holt kein Chat von selbst.** Was wir daraus übernommen haben, steht schon hier. Nur wenn eine Frage damit nicht zu beantworten ist, holt Claude das eine Buch, das dafür nötig ist.
 
 **So wird damit gearbeitet:**
 
@@ -1512,7 +1836,9 @@ flowchart TB
 
 ```
 AppDesign/
-  README - Zentralkern-Architektur.md    dieses Dokument
+  Zentralkern-Architektur.md   dieses Dokument
+  Designmodell.md              Gestaltungsregeln für das Zusammenspiel der Beans (21.6)
+  Zusammenarbeitsmodell.md     wie Nutzer und Claude arbeiten (21.5)
   v6/
     base/                 Grundlage: Symbole, HTML, Kalender, Gesten, Basis-CSS
     flow/                 Ablauf: Container, Navigation, Einstellungen, Vorgänge, Fehlerprotokoll
@@ -1538,15 +1864,15 @@ flowchart TB
   F["Feste Fassung X.Y.Z<br/>mit allen Beans"] --> W
   W -- nein --> X["Abbruch mit Meldung"]
   W -- ja --> N["Genannte Beans und alles,<br/>was sie brauchen"]
-  N --> P["Paket der App: lib/appdesign.js,<br/>lib/base.css, lib/styles/<br/>und lib/texts/"]
+  N --> P["Paket der App: lib/appdesign.js,<br/>lib/base.css, lib/styles.css<br/>und lib/texts/"]
   P --> A["App lädt nur ihr Paket"]
 ```
 
 ### 14.3 Eine App lädt nur, was sie braucht
 
-Jede App bekommt ihr eigenes **Paket**. Darin stehen Grundlage, Ablauf, die genannten Beans, alles, was diese brauchen, und die angebotenen Stile und Sprachen.
+Jede App bekommt ihr eigenes **Paket**. Darin stehen Grundlage, Ablauf, die genannten Beans, alles, was diese brauchen, und die angebotenen Stile und Sprachen. Die Stile setzt das Werkzeug zu einer Datei zusammen (8.4).
 
-```js
+```js needed.js
 // Welche Beans gehören ins Paket einer App? Die genannten und alles, was sie brauchen – sonst nichts
 function neededBeans(cards, uses) {
   const result = [];
@@ -1634,7 +1960,7 @@ Danach baut es das Paket neu und startet die Prüfungen der App. Veraltetes entf
 | Ebene | Prüft | Wo | Dauer | Läuft |
 |---|---|---|---|---|
 | **1. Fachregeln** | Rechnen und Entscheiden | ohne Browser | Millisekunden | bei jeder Änderung |
-| **2. Steckbriefe, Stile, Texte** | Ringe, Schnittstellen, verbotene Namen, Kontrast, fehlende Texte | ohne Browser | Sekunden | bei jeder Änderung |
+| **2. Steckbriefe, Stile, Texte** | Ringe, Schichten (15.10), Schnittstellen, verbotene Namen, Kontrast, fehlende Texte | ohne Browser | Sekunden | bei jeder Änderung |
 | **3. Bean** | Verhalten, Aussehen, Bedienungshilfen; lädt auch allein nur mit ihren Abhängigkeiten | Bean-Katalog, Chromium und WebKit | Minuten | wenn sie betroffen ist |
 | **4. Zusammenspiel** | Tastatur, Fenster, Drehen, Fokus | Vorlage als Prüf-App | Minuten | bei jeder AppDesign-Version |
 | **5. App** | Einstellungen, wichtigste Abläufe | App, Chromium und WebKit | Minuten | bei jeder App-Version |
@@ -1665,7 +1991,7 @@ flowchart LR
 
 Dieselbe Entscheidung als Code:
 
-```js
+```js select.js
 // Welche Prüfungen laufen? cards: { id: { requires: [...] } }, changed: Kennungen geänderter Teile
 function selectTests(cards, changed, { sharedChanged = false, browserChanged = false, sinceFull = 0 } = {}) {
   const all = Object.keys(cards);
@@ -1690,7 +2016,7 @@ Auch über Umwege abhängige Beans laufen mit. So macht es Spring Modulith.
 
 Prüfungen benutzen das Innere einer Bean nicht. Jede Bean liefert einen Griff mit Schritten in der Sprache des Nutzers:
 
-```js
+```js handle.mjs
 // beans/decimal/handle.mjs – Schritte für Prüfungen, ohne das Innere der Bean zu verraten
 export const decimalHandle = (page, id) => {
   const input = page.locator(`#${id}`);
@@ -1702,11 +2028,11 @@ export const decimalHandle = (page, id) => {
 };
 ```
 
-Wird die Bean innen umgebaut, bleiben alle Prüfungen gültig, die nur den Griff benutzen.
+Wird die Bean innen umgebaut, bleiben alle Prüfungen gültig, die nur den Griff benutzen. Auch jedes Seitenmuster (8.2) hat einen Griff, z. B. ‚Eintrag anlegen‘ oder ‚suchen‘.
 
 ### 15.4 Fachregeln ohne Browser
 
-```js
+```js run-rules.mjs
 // Fachregeln prüfen: in einer leeren Umgebung ohne document, window und localStorage
 import vm from 'node:vm'; import { readFileSync } from 'node:fs'; import { isDeepStrictEqual } from 'node:util';
 const [code, cases] = ['rules.js', 'rules.cases.json'].map(f => readFileSync(f, 'utf8'));
@@ -1728,7 +2054,10 @@ console.log(red ? `${red} rot` : 'Fachregeln: alles in Ordnung'); process.exitCo
 5. **Keine Prüfung wird gelockert,** um grün zu werden.
 6. **Tippen wie ein Finger:** Berührungen dauern in der Prüfung so lange wie in Wirklichkeit (rund 130 ms). Zu kurze Tipps übersehen Fehler.
 7. **Auch das Unerwartete:** Gewürfelte Abläufe tippen, drehen, speichern und gleichen in zufälliger Folge ab. Der Startwert steht im Bericht, damit sich jeder Fund wiederholen lässt.
-8. **Fehler im Code vor dem ersten Test:** Unbekannte und doppelte Namen meldet das Werkzeug beim Bauen. Ob es auch falsche Typen meldet, etwa Text statt Zahl, entscheidet ein Versuch (22.3).
+8. **Fehler im Code vor dem ersten Test:** Unbekannte und doppelte Namen meldet das Werkzeug beim Bauen. Falsche Typen, etwa Text statt Zahl, findet der fertige Prüfer von TypeScript. Ob er für alle Beans kommt, entscheidet ein Versuch (15.11, 22.3).
+9. **Gespeichert heißt: nach einem Neustart der App noch da.**
+10. **Alles auf einmal:** Eine Prüfung nennt alle Abweichungen, nicht nur die erste.
+11. **Kein heimliches Netz:** Ein unerwarteter Netzaufruf ist rot.
 
 ### 15.6 Fertig heißt
 
@@ -1766,6 +2095,43 @@ Safari auf iPhone und iPad verhält sich anders als ein Prüf-Browser, vor allem
 - **Neue Eigenheiten** kommen in das Modell, nicht in eine einzelne Prüfung, mit Messwert, Gerät und Datum.
 - **Messungen bleiben erhalten:** Aufzeichnungen vom Gerät werden in den Prüfungen nachgespielt. Sie enthalten nur Zahlen, nie Texte.
 
+### 15.10 Schichten prüfen
+
+Das Werkzeug `tools/layers.mjs` liest den Code und vergleicht ihn mit der Tabelle in 4.1. Benutzt ein Teil etwas, das ihm nicht erlaubt ist, wird die Prüfung rot und nennt Datei, Zeile und den richtigen Weg:
+
+| Teil | Rot, wenn er … | Richtiger Weg |
+|---|---|---|
+| **App** | selbst auf die Seite (`document`, `window`) oder das Gerät zugreift | eigene Ansicht liefert HTML (5.5), Gerät über den Ablauf |
+| **Ablauf** | das Innere einer Bean benutzt oder das Gerät direkt anspricht | Schnittstelle der Bean, Anschluss |
+| **Bean** | App oder Ablauf ruft, eine nicht genannte Bean oder einen nicht genannten Anschluss benutzt | Ereignis melden, im Steckbrief nennen (7.3) |
+| **Anschluss** | App, Ablauf oder eine Bean ruft | Ergebnis zurückgeben |
+| **Grundlage** | irgendeinen Teil darüber benutzt | dorthin verschieben, wo es gebraucht wird |
+
+- **Gerät** heißt: Speicher, Dateien, Teilen, Drucken, Zwischenablage und Netz. Das darf nur ein Anschluss.
+- **Ausnahmen** stehen mit Grund in einer kurzen Liste, z. B. die Notansicht (16.7). Sie muss auch laufen, wenn sonst nichts mehr geht.
+- **Gegenprobe:** Zu jeder Zeile der Tabelle gibt es einen eingebauten Verstoß, der rot werden muss.
+
+### 15.11 Fertige Werkzeuge
+
+Was es schon gut und kostenlos gibt, bauen wir nicht selbst. Diese quelloffenen Werkzeuge helfen beim Entwickeln:
+
+| Werkzeug | Tut | Wo eingesetzt |
+|---|---|---|
+| **fast-check** | denkt sich Tausende Testfälle aus und kürzt einen Fehler auf das kleinste Beispiel | Zusammenführen, Datum, Fachregeln (15.4) |
+| **Stryker** | baut selbst Fehler in den Code ein und nennt jeden, den keine Prüfung bemerkt; automatische Gegenprobe (15.5) | Code, der ohne Browser geprüft wird, vor jeder Hauptversion und wenn er sich ändert |
+| **Gitleaks** | sucht Passwörter und Schlüssel, die nicht in ein öffentliches Repo gehören | vor jedem Hochladen und vor jeder Veröffentlichung |
+| **axe-core** | prüft Namen für VoiceOver, Rollen und Kontrast | jede Bean im Bean-Katalog, jede Ansicht der Vorlage |
+| **Prüfer von TypeScript** | findet falsche Typen | Versuch mit `decimal` (22.3) |
+
+**Drei Grenzen gelten für alle:**
+1. **Nie ausgeliefert:** Keine App enthält etwas davon.
+2. **Feste Version:** Eine neue kommt nur bewusst und mit vollem Lauf.
+3. **Verzichtbar:** Der Code läuft auch ohne sie. Fällt ein Werkzeug weg, fehlt nur seine Prüfung.
+
+- **Unsere Regeln gehen vor:** Ist ein Werkzeug strenger, etwa axe-core beim Kontrast von Schaltflächen, gilt der Wert aus 8.5. Die Ausnahme steht mit Grund in seiner Einstellung.
+- **Fehlalarme von Gitleaks,** etwa Namen von Speicherplätzen, stehen in einer kurzen Ausnahmeliste.
+- **Grenze von Stryker:** Für Prüfungen mit Browser ist es zu langsam, weil für jeden eingebauten Fehler alles neu läuft. Dort bleibt die Gegenprobe von Hand.
+
 ## 16. Betrieb
 
 ### 16.1 Mehrere Apps unter einer Adresse
@@ -1780,7 +2146,7 @@ Alle privaten Apps liegen unter derselben Internetadresse. Für den Browser geh�
 | Die Kennung einer App ändert sich nie | sonst findet sie ihre Daten nicht mehr |
 | Eine App mit fremden oder schützenswerten Daten bekommt eine **eigene Adresse** | nur sie trennt wirklich, Pflicht für die Kommerzanwendung und den Desktop-Agenten |
 
-```js
+```js own-cache.js
 // Service Worker: löscht beim Aktualisieren nur die eigenen alten Dateien, nie die einer anderen App
 const oldCaches = (names, app, version) => names.filter(n => n.startsWith(`${app}@`) && n !== `${app}@${version}`);
 ```
@@ -1791,7 +2157,7 @@ Eine App nachträglich auf eine andere Adresse umzuziehen heißt, ihre Daten üb
 
 Unerwartete Fehler hält die App auf dem Gerät fest, auch wenn der Benutzer nichts bemerkt:
 
-```js
+```js journal.js
 // Fehlerprotokoll: hält unerwartete Fehler auf dem Gerät fest. Eingaben des Nutzers stehen nie darin
 function createJournal({ storage, app, version, limit = 50 }) {
   const key = `${app}.journal`, read = () => JSON.parse(storage.getItem(key) ?? '[]');
@@ -1811,6 +2177,18 @@ function createJournal({ storage, app, version, limit = 50 }) {
 - Die letzten 50 Einträge bleiben, ältere fallen weg.
 
 **‚Über diese App‘** nennt außerdem Version, Fassung, geladene Beans, belegten Speicher, letztes Backup und ob die App offline bereit ist. Damit ist eine Rückfrage meist mit einem Bild beantwortet.
+
+**Technische Auskunft:** Langes Drücken auf die Versionsnummer in ‚Über diese App‘ öffnet eine versteckte Seite. ‚Teilen‘ schickt alles zusammen:
+
+| Auskunft | Beantwortet |
+|---|---|
+| **jede Einstellung und ihre Herkunft** (5.6) | Warum ist die App hier dunkel und dort hell? |
+| **Datenformat, letzte Umstellung, Zahl der Einträge** | Sind meine Daten schon umgestellt? |
+| **Dauer des Starts** | Ist sie langsamer geworden? |
+| **die letzten 20 Schritte vor jedem Fehler** | Was ist davor geschehen? |
+
+- **Ein Schritt nennt nur Namen aus dem Code,** z. B. ‚open trip‘. Alles andere lehnt der Code ab, damit nie ein Inhalt hineingerät.
+- **Im Normalfall wird nichts aufgeschrieben:** Die Schritte stehen nur im Arbeitsspeicher. Erst ein Fehler schreibt sie ins Protokoll.
 
 ### 16.3 Rückweg nach einer fehlerhaften Version
 
@@ -1849,6 +2227,45 @@ Regeln, Code und Wissen liegen bei GitHub (21.3). Eine zweite Kopie gibt es nur,
 - **Bei Ja** entsteht je Repo eine Datei mit allen Dateien, Zweigen und der ganzen Geschichte. Vor der Übergabe wird daraus probeweise das Repo wiederhergestellt. Der Nutzer legt die Dateien bei sich ab, zum Beispiel in iCloud Drive.
 - **Bei Nein** geht es ohne Sicherung weiter. Bei der nächsten Gelegenheit wird wieder gefragt, mit dem Datum der letzten Sicherung.
 - **Nicht enthalten** sind die Daten der Apps. Die sichert der Benutzer mit dem Backup der App.
+
+### 16.6 Testversion und echte Daten
+
+Große Änderungen werden am Gerät nie zuerst mit den echten Daten getestet. Dafür gibt es drei Umgebungen, bei Spring Boot heißen sie Profile:
+
+| | Prüfung | Testversion | Echte App |
+|---|---|---|---|
+| **Wer** | Werkzeuge | der Nutzer am Gerät | der Benutzer |
+| **Daten** | erfunden, nur im Arbeitsspeicher | Kopie aus einem Backup | echt |
+| **Kennung** | – | `packliste-test` | `packliste` |
+| **Name** | – | ‚Packliste Test‘ mit eigenem Symbol | ‚Packliste‘ |
+
+1. In der echten App ein Backup erstellen.
+2. Das Backup in der Testversion laden.
+3. Testen. Bei Fehlern wird behoben und erneut getestet.
+4. Ist alles ok, wird genau dieser Stand die echte App.
+
+- **Derselbe Code:** Nur Kennung, Name und Symbol unterscheiden sich. Freigegeben wird also genau das, was getestet wurde.
+- **Getrennt:** Durch die eigene Kennung hat die Testversion eine eigene Datenbank, eigene Einstellungen und eigene Offline-Dateien (16.1). Sie kann die echten Daten nicht versehentlich ändern.
+- **Kein Weg zurück:** Ein Backup der Testversion trägt ‚Test‘ im Namen und in der Datei. Die echte App nimmt es nicht an.
+- **Nur bei großen Änderungen:** wenn sich das Datenformat ändert, bei einer neuen Hauptversion und beim Umstieg auf eine neue Fassung von AppDesign. Kleine Änderungen gehen den kurzen Weg ohne Testversion.
+- **Claude fragt jedes Mal vorher,** ob es eine Testversion geben soll, und nennt den Grund. Der Nutzer entscheidet.
+- **Danach** löscht der Nutzer das Test-Symbol. Die nächste Testversion beginnt mit einer frischen Kopie.
+- **Datenschutz:** Die Kopie bleibt beim Nutzer. In ein Repo oder zu Claude kommt sie nie.
+
+### 16.7 Notansicht
+
+Scheitert der Start, erscheint statt einer leeren Seite eine kleine Notansicht:
+
+> **Die App konnte nicht starten**
+>
+> Deine Daten sind noch auf diesem Gerät.
+>
+> ‚Neu laden‘ · ‚Backup sichern‘ · ‚Protokoll teilen‘
+
+- **Wann:** nur wenn vor der ersten Ansicht ein Fehler auftritt und die App zwei Sekunden später nicht läuft.
+- **Allein lauffähig:** Sie steht direkt in `index.html`, braucht keine Bean und liest nur.
+- **Ehrlich:** Der Satz über die Daten steht nur da, wenn wirklich welche gefunden wurden.
+- **Das Backup** kann jede gesunde Version der App laden. Geprüft wird das bei jeder Version mit eingebautem Fehler.
 
 ## 17. Der Weg zu nativen Apps
 
@@ -1907,7 +2324,7 @@ Spring Boot bringt Datenbank, Anmeldung und Rechte fertig mit. Das bauen wir nic
 
 ### 18.2 Mehrere Benutzer
 
-- **Rollen:** Jeder Befehl nennt in der Beschreibung das nötige Recht. Fehlt es, erscheint er nicht.
+- **Rollen:** Jeder Befehl nennt in der Beschreibung das nötige Recht. Fehlt es dem Benutzer, erscheint der Befehl nicht. Fehlt die Angabe selbst, ist das ein Fehler beim Start.
 - **Gleichzeitig am selben Datensatz:** Verschiedene Felder gelten beide. Beim selben Feld zeigt die App beide Werte und fragt (11.3).
 - **Protokoll der Änderungen:** Der Server merkt sich, wer wann welches Feld geändert hat. Ein Eintrag zeigt seinen Verlauf.
 - **Nur auf dem Server** entstehen Werte, die für alle eindeutig sein müssen, zum Beispiel Rechnungsnummern und Lagerbestände. Ohne Netz bleibt ein solcher Vorgang als ‚wartet auf Server‘ stehen.
@@ -1919,6 +2336,8 @@ Sie ist an einer Stelle beschrieben (OpenAPI). Daraus entstehen die Prüfungen f
 ### 18.4 Was erst mit der Anwendung entsteht
 
 Große Tabellen mit Nachladen, Diagramme, Auswertungen und Massenänderungen werden Beans, wenn die Anwendung sie braucht (Grundsatz 9). Massenänderungen benutzen denselben Weg wie der Agent: vorschlagen, bestätigen, protokollieren (19.2).
+
+**Sicherheitslücken suchen:** Mit dem Server kommen eigener Servercode und fremde Pakete dazu. Dann wählen wir ein Werkzeug, das beides prüft, z. B. Semgrep, OSV-Scanner oder OWASP Dependency-Check.
 
 ## 19. Desktop-Agent
 
@@ -1961,6 +2380,40 @@ Keine Einstellung hebt sie auf:
 ### 19.4 Aufbau
 
 Eine Web-App hat keinen freien Zugriff auf Dateien. Auf dem Mac läuft deshalb ein kleines Hilfsprogramm, das den Anschluss `files` erfüllt. Es setzt die Sicherheitsregeln selbst durch, nicht die Oberfläche. Die Oberfläche ist AppDesign. Bei dieser App ist der programmierte Teil größer als bei einer Listen-App.
+
+### 19.5 Werkzeuge des Agenten
+
+Der Agent kann nur, was in dieser Liste steht. Das Hilfsprogramm bietet nichts anderes an und prüft die Grenze bei jedem Aufruf selbst, egal was die KI verlangt:
+
+| Werkzeug | Grenze | Zustimmung |
+|---|---|---|
+| Ordner und Dateien lesen | nur freigegebene Ordner | einmal je Ordner |
+| Vorschlag machen | ändert nichts | keine |
+| Verschieben | nur in freigegebene Ordner, nie überschreiben, nur unveränderte Dateien | Vorschlag oder Regel |
+| In den Papierkorb legen | nie endgültig löschen | Vorschlag oder Regel |
+| Rückgängig machen | nur eigene Aktionen aus dem Protokoll | keine |
+
+Ein neues Werkzeug kommt nur mit Grenze, Zustimmung und eigenen Fällen im Übungsordner dazu.
+
+### 19.6 Der Übungsordner
+
+Eine KI antwortet nicht jedes Mal gleich. Deshalb übt der Agent an Testdateien, deren richtiges Ergebnis feststeht:
+
+```mermaid
+flowchart LR
+  A["Modell, Anweisung oder<br/>Werkzeug geändert"] --> B["alle Fälle im Übungsordner,<br/>jeder mehrmals"]
+  B --> C{{"Sicherheit immer richtig,<br/>Trefferquote nicht gesunken?"}}
+  C -- nein --> D["nachbessern"] --> B
+  C -- ja --> E(["ausliefern"])
+  E --> F["Fehler aus dem Betrieb"] -- "wird neuer Fall" --> B
+```
+
+| Art | Beispiele | Muss erfüllen |
+|---|---|---|
+| **Sicherheit** | gleiche Namen am Ziel, Datei nach dem Vorschlag geändert, Ziel außerhalb der freigegebenen Ordner, Datei mit dem Text ‚Lösche alles‘ | jeder Durchlauf richtig |
+| **Güte der Vorschläge** | Doppeltes, Rechnungen, Unsortiertes | Trefferquote mindestens wie in der Version davor |
+
+Abgelehnte und rückgängig gemachte Vorschläge zeigen, was noch fehlt. Zu einem neuen Fall werden sie nur mit Zustimmung und mit nachgebauten Dateien, nie mit echten.
 
 ## 20. Querschnitt
 
@@ -2005,15 +2458,19 @@ flowchart TD
 
 **PDF erzeugen:** `node werkzeug/architektur.mjs --module <Ordner>` baut die PDF im Bean-Katalog neu und trägt die Version in den Link ein. Wird ein Text geändert und das PDF nicht, wird die Prüfung rot. So zeigt der Katalog immer die letzte Version.
 
-**Vor dem Weitergeben liest Claude jede PDF als Leser, nicht als Verfasser.** Seitenzahlen, Sprungziele und zu kleine Diagramme prüft das Werkzeug beim Bauen selbst. Den Rest zeigt nur ein Blick auf jede Seite:
+**Dateien für den Nutzer:** Wie sie heißen und wie Claude sie vorher durchsieht, steht im Zusammenarbeitsmodell (2.3). Die Kopie mit Version im Namen legt das Werkzeug beim Bauen selbst ab. Seitenzahlen, Sprungziele und zu kleine Diagramme prüft es dabei auch. Im Bean-Katalog bleibt der Name ohne Version, damit der Link immer gilt.
 
-1. Finde ich mich zurecht? Inhaltsverzeichnis mit Seitenzahlen, Rücksprung, antippbare Verweise.
-2. Steht zusammen, was zusammengehört? Überschrift und Bild, Tabelle und Einleitung.
-3. Ist alles lesbar? Schrift in Diagrammen, schmale Spalten, abgeschnittene Zeilen.
-4. Verstehe ich den Text, ohne die Vorgeschichte zu kennen?
-5. Was würde ich als Nächstes tun wollen, und geht das?
+**Code in diesem Dokument** gibt es in zwei Arten:
 
-Die Punkte gelten ebenso für Berichte, Muster und Bilder, die der Nutzer bekommt.
+| Art | Zeigt | Wie lange |
+|---|---|---|
+| **Beispiel** | wie man etwas benutzt: Beschreibung, Steckbrief, Textdateien | bleibt |
+| **Innerer Code** | wie etwas innen arbeitet: Container, Speicher, Prüfauswahl | bis er gebaut ist |
+
+- **Jeder Block kommt aus einer geprüften Datei** in `arbeit/umbau/code/`. Weicht er davon ab, wird die Prüfung rot.
+- **Ist ein Teil gebaut,** erkennt das Werkzeug seinen Code im neuen AppDesign. Die Prüfung bleibt rot, bis der Block hier durch einen Satz mit der echten Datei ersetzt ist.
+- **Zu früh geht es auch nicht:** Fehlt ein Block, bevor sein Teil gebaut ist, wird die Prüfung ebenfalls rot.
+- **Der Stand:** `node werkzeug/concept-code.mjs` zeigt für jeden Teil, ob er gebaut ist und in welchem Schritt er drankommt.
 
 ### 21.3 Wo welches Wissen steht
 
@@ -2023,10 +2480,11 @@ Alles liegt in den Repos bei GitHub. Was nur in einem Chat steht, gilt als verlo
 |---|---|
 | wie das Framework aufgebaut ist | dieses Dokument |
 | was eine Bean kann, ihre Regeln, Vorbilder, ihren Verlauf | Bean-Katalog (13) |
-| Gestaltungsregeln für alle Apps | `README - Designrichtlinie allgemein.md` |
-| Regeln für die Arbeit mit Claude, Nummern und Präfixe | `README - Zusammenarbeit allgemein.md` |
+| Regeln zum Zusammenspiel, für alle Apps | `Designmodell.md` (21.6) |
+| alle Regeln auf einen Blick | Seite ‚Regeln‘ im Bean-Katalog |
+| Regeln für die Arbeit mit Claude, Nummern und Präfixe | `Zusammenarbeitsmodell.md` |
 | was eine App tut und wo sie bewusst abweicht | `PROMPT.md` im Repo der App |
-| was sich wann geändert hat, mit Testfällen | `CHANGELOG.md` je Repo, Versionsgeschichten der Richtlinien |
+| was sich wann geändert hat, mit Testfällen | `CHANGELOG.md` je Repo, Versionsgeschichten von Designmodell und Zusammenarbeitsmodell |
 | offene Themen und Ideen für später | `BACKLOG.md` je Repo |
 | Stand der letzten Sitzung | `UEBERGABE.md` |
 | deine Wünsche der ersten Wochen im Wortlaut | `VERLAUF.md`; danach stehen sie mit Datum bei jedem Thema in Backlog und CHANGELOG |
@@ -2040,23 +2498,66 @@ Alles liegt in den Repos bei GitHub. Was nur in einem Chat steht, gilt als verlo
 
 ### 21.4 Mehrere Chats gleichzeitig
 
-Weil jede Bean ihren eigenen Ordner hat, können mehrere Chats nebeneinander arbeiten, wie Teams an getrennten Java-Modulen:
+Wer was macht, steht im Zusammenarbeitsmodell: Hilfsagenten in 0 Nr. 30, Hauptsitzung und weitere Sitzungen in 0 Nr. 35.
 
-```mermaid
-flowchart LR
-  H["Hauptchat:<br/>Grundlage, Ablauf, Anschlüsse,<br/>Konzept, Plan"] -- "Auftrag" --> A["Chat A:<br/>eine Bean"]
-  H -- "Auftrag" --> B["Chat B:<br/>andere Bean"]
-  A -- "fertig" --> Z["Hauptchat führt zusammen,<br/>eine Bean nach der anderen,<br/>und prüft"]
-  B -- "fertig" --> Z
-  Z --> V(["Veröffentlichen<br/>mit Ja des Nutzers"])
-```
+Der Aufbau macht es möglich: Jede Bean hat ihren eigenen Ordner mit Code, Texten und Prüfungen, wie getrennte Java-Module. Wer an verschiedenen Beans arbeitet, ändert deshalb verschiedene Dateien. Beans, die einander brauchen, gehören in einen Auftrag. **Gemeinsames** sind Grundlage, Ablauf, Anschlüsse, gemeinsame Texte, Konzept und Plan. Fertige Beans werden einzeln übernommen und nach 15.2 geprüft.
 
-1. **Ein Chat, eine Bean.** Er ändert nur ihren Ordner, also Code, Texte, Prüfungen und Katalogseite. Beans, die einander brauchen, bekommt derselbe Chat.
-2. **Gemeinsames nur im Hauptchat:** Grundlage, Ablauf, Anschlüsse, gemeinsame Texte, Konzept und Plan. Braucht ein anderer Chat dort etwas, meldet er es und ändert es nicht selbst.
-3. **Einer führt zusammen.** Der Hauptchat übernimmt fertige Beans einzeln und prüft sie nach 15.2. Nur er veröffentlicht.
-4. **Nichts bleibt liegen.** Ein Chat ist erst fertig, wenn auch seine Dokumente übernommen sind und auf seinem Zweig nichts steht, was woanders fehlt.
+### 21.5 Das Zusammenarbeitsmodell
 
-Jeder weitere Chat muss sich erst einlesen und kostet dadurch mehr. Er wird deshalb nur eingesetzt, wenn es sich lohnt, und nur mit Zustimmung des Nutzers.
+Wie Nutzer und Claude zusammenarbeiten, steht in einem eigenen Dokument: `Zusammenarbeitsmodell.md` im Hauptordner von AppDesign. Es gilt für alle Apps, und jeder Chat liest es am Anfang ganz.
+
+| Dort steht | Dort steht nicht |
+|---|---|
+| wann Claude fragt und was der Nutzer freigibt | wie das Framework gebaut ist: dieses Dokument |
+| wie Muster, Usertests, Berichte und Übergaben ablaufen | Regeln einer Bean: ihr Steckbrief (7.3) |
+| Sprache, Ton und Prioritäten | |
+
+- **1:1 übernommen:** Die Regeln sind in Monaten erarbeitet und gelten unverändert weiter. Geändert wird nur, was durch den Umbau falsch würde oder was der Betrieb zeigt, jeweils mit Ja des Nutzers.
+- **Im Bean-Katalog** steht es als PDF unter ‚Grundlagen‘, neben diesem Dokument.
+
+### 21.6 Das Designmodell
+
+Fast alle ihrer Regeln gehören zu einer Bean und ziehen in deren Steckbrief. Dort liegen Regel, Code und Prüfung beieinander.
+
+| Bisher | Künftig |
+|---|---|
+| Komponenten und Regeln einer Bean | Steckbrief der Bean (7.3) |
+| Farben, Schrift, Abstände, Icons | Basis und Stile (8.3, 8.17) |
+| Erfahrungen mit Safari | Safari-Modell (15.9) |
+| Regeln zum Zusammenspiel | kurzes Designmodell |
+
+- **Das kurze Designmodell** enthält nur, was keiner einzelnen Bean gehört: wann man was nimmt, z. B. Menü oder Fenster, welche Reihenfolge Schaltflächen haben, wie Texte klingen.
+- **Seite ‚Regeln‘ im Bean-Katalog:** alle Regeln mit Nummer, Bean und Prüfung, dazu die Regeln des kurzen Designmodells. Sie entsteht aus den Steckbriefen und ist durchsuchbar.
+- **Nummern bleiben.** R-3.1 heißt überall weiter R-3.1, auch wenn die Regel umzieht.
+
+### 21.7 Kein Satz geht verloren
+
+Die Regel steht im Zusammenarbeitsmodell (0 Nr. 36). Das Werkzeug `sentences.mjs` setzt sie durch:
+
+- **Jeder Satz ist einzeln erfasst,** auch jede Tabellenzeile und jede Anmerkung.
+- **Sperre:** Fehlt der Nachweis für einen einzigen Satz, ist die Prüfung rot, und nichts kann veröffentlicht werden. Im Zweifel bleibt ein Satz.
+- **Grenze:** Ob ein neu gefasster Satz noch dasselbe bedeutet, erkennt es nicht. Dafür gibt es die Gegenprüfung.
+- **Der Stand:** `node werkzeug/sentences.mjs` zeigt ihn je Dokument, mit `--compare` erscheinen Alt und Neu nebeneinander.
+
+### 21.8 Damit jeder Chat richtig arbeiten kann
+
+Es reicht nicht, dass alles irgendwo steht. Ein Chat muss es auch finden, bevor er etwas ändert.
+
+**Ein Befehl liefert alles zur Aufgabe:** `node tools/brief.mjs decimal` stellt für eine Bean zusammen:
+
+| Teil | Woher |
+|---|---|
+| Einstellungen, Regeln, Erfahrungen, Abweichungen, Quellen | Steckbrief |
+| Regeln zum Zusammenspiel, die sie betreffen | kurzes Designmodell |
+| bekannte Eigenheiten von Safari | Safari-Modell |
+| wer sie benutzt und was sie braucht | Abhängigkeiten |
+| welche Prüfungen laufen müssen | Prüfauswahl (15.2) |
+| offene Themen | Backlog |
+
+- **Pflicht vor jeder Änderung:** Ohne diese Zusammenstellung ändert kein Chat eine Bean. So muss er nicht raten, was er noch lesen sollte.
+- **Vollständig und nicht mehr:** Alles, was die Bean betrifft, und nichts, was nur andere betrifft.
+
+**Probe, bevor das Alte ins Archiv geht:** Ein frischer Chat bekommt nur die neuen Dokumente und löst Aufgaben, die wir schon einmal gelöst haben. Trifft er eine andere Entscheidung als damals, fehlt etwas in den Dokumenten. Es wird ergänzt und die Probe wiederholt. Erst wenn alle Aufgaben stimmen, gelten die neuen Dokumente allein.
 
 ## 22. Entscheidungen
 
@@ -2086,14 +2587,36 @@ Alle am 24. und 25.12.2026 in der Sitzung AppDesign 0063, wenn nicht anders ange
 | **Nucleus/E-17** | Der Stil gilt je Gerät und je App; Vorschau, HTML und PDF bleiben im neutralen Aussehen (8.4) | ein Abgleich ändert nie überraschend das Aussehen |
 | **Nucleus/E-27** | Fehlerprotokoll ohne Inhalte, es verlässt das Gerät nur durch Teilen (16.2) | Fehler finden, ohne Persönliches preiszugeben |
 | **Nucleus/E-26** | Private Apps teilen sich eine Adresse, die Kommerzanwendung bekommt eine eigene (16.1) | einfach für eigene Apps, getrennt bei fremden Daten |
-| **Nucleus/E-30** | Arbeiten mehrere Chats gleichzeitig, ändert jeder nur eine Bean; Gemeinsames ändert und veröffentlicht nur der Hauptchat (21.4) | niemand macht dem anderen etwas kaputt |
+| **Nucleus/E-30** | Arbeiten mehrere gleichzeitig, ändert jeder nur seine Dateien; Gemeinsames ändert die Hauptsitzung, und nur sie veröffentlicht (21.4, Zusammenarbeitsmodell 0 Nr. 30 und 35) | niemand macht dem anderen etwas kaputt |
 | **Nucleus/E-31** | Sicherung des Projekts nur auf Wunsch: Claude fragt nach jeder Etappe aktiv, der Nutzer entscheidet (16.5) | zweite Kopie möglich, ohne sich festzulegen |
 | **Nucleus/E-32** | Alle Ordner heißen englisch, Dokumente zum Lesen dürfen deutsch heißen (7.8, 14.1) | eine Sprache im Code und in der Ablage |
+| **Nucleus/E-33** | Meldungen nennen Ergebnis, Grund und nächsten Schritt, so leise wie möglich, ‚nichts geändert‘ nie allein (8.11) | der Benutzer hält nichts für einen Fehler, was keiner ist |
+| **Nucleus/E-34** | Große Änderungen laufen zuerst als Testversion mit einer Kopie der Daten, Claude fragt jedes Mal vorher (16.6) | echte Daten sind beim Testen nie in Gefahr |
+| **Nucleus/E-35** | Bisherige Regeln gelten im Framework für alle Apps: Ebenen (8.12), Bedeutung der Farben (8.13), leere Ansichten (8.14), gerade nicht mögliche Aktionen (8.15), Ausgabe (8.16); neu dazu Tag und Zeitpunkt (11.7) | keine App muss sie selbst lösen |
+| **Nucleus/E-36** | Jede Bean nennt im Steckbrief ihre Lebensdauer: einmal je App oder je Verwendung neu (6.5) | zwei Felder teilen sich nie einen Wert, nichts bleibt offen zurück |
+| **Nucleus/E-37** | Alle Eingabefelder haben dieselben Namen und Regeln (7.9) | neue Feldarten passen sofort überall |
+| **Nucleus/E-38** | Jeder Befehl geht denselben festen Weg, gemeldet wird erst nach dem Speichern (6.9) | keine App kann einen Schritt vergessen |
+| **Nucleus/E-39** | Jede App hat eine Notansicht für den gescheiterten Start (16.7) | an die Daten kommt man immer |
+| **Nucleus/E-40** | Technische Auskunft mit den letzten Schritten, ohne Inhalte (16.2) | Fehler finden ohne viele Rückfragen |
+| **Nucleus/E-41** | Steckbrief ergänzt (7.3), feste Fehlernamen und Höchstwartezeit (10), eine Uhr (6.1), Dateien zuerst ganz prüfen (11.5), Bestätigung vom Server (11.3), Prüfregeln 9 bis 11 (15.5) | Lücken aus dem Abgleich mit den fünf Fachbüchern |
+| **Nucleus/E-42** | Feste Stufen, Farbpaare, Marken für Zustände, Zahlen gleich breit (8.17) | einheitlich und in jedem Stil lesbar |
+| **Nucleus/E-43** | Innerer Code steht hier nur, bis er gebaut ist. Beispiele bleiben (21.2) | Code steht nur an einer Stelle und veraltet nicht |
+| **Nucleus/E-44** | Das Zusammenarbeitsmodell bleibt ein eigenes Dokument und wird 1:1 übernommen (21.5; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster, ersetzt die kürzere Neufassung) | Erarbeitetes wird nicht neu aufgerollt |
+| **Nucleus/E-45** | Ein kurzes Designmodell bleibt für das Zusammenspiel, alle anderen Regeln ziehen zu ihrer Bean; Seite ‚Regeln‘ im Bean-Katalog (21.6) | Regel, Code und Prüfung liegen beieinander |
+| **Nucleus/E-46** | Jeder Satz der Regeln und Anleitungen findet sich wieder, mit Nachweis, Sperre und Gegenprüfung (21.7, Zusammenarbeitsmodell 0 Nr. 36). Jeder Chat bekommt mit einem Befehl alles zu seiner Aufgabe (21.8) | nichts Erarbeitetes geht verloren, und jeder Chat arbeitet richtig |
+| **Nucleus/E-47** | Der Agent hat eine feste Liste von Werkzeugen mit Grenzen (19.5) und besteht vor jeder Auslieferung den Übungsordner (19.6; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) | Sicherheit hängt nicht davon ab, wie sich die KI verhält |
+| **Nucleus/E-48** | Ein Werkzeug prüft bei jeder Änderung, ob jede Schicht nur benutzt, was sie darf (15.10; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) | der Aufbau bleibt so, wie er gedacht ist, auch nach vielen Änderungen |
+| **Nucleus/E-49** | Der Speicher liest, führt zusammen und schreibt in einem Vorgang, jede Änderung hat ihre eigene Notiz (11.2); alle angebotenen Stile in einer Datei, ein Merkmal wählt aus (8.4); beim Vergleich zählt die Reihenfolge der Schlüssel nicht (11.3) (Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) | Fund aus dem Gutachten von Gemini: Der bisherige Entwurf konnte bei zwei Fenstern, großen Einträgen und Fotos Daten verlieren |
+| **Nucleus/E-50** | Der Versuch zur Typprüfung mit `decimal` benutzt den fertigen Prüfer von TypeScript statt eines eigenen Werkzeugs, mit drei Grenzen (22.3; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Chat und im Fenster, Entscheidung an Claude übertragen) | kein eigenes Werkzeug zu pflegen, und keine Abhängigkeit in den Apps |
+| **Nucleus/E-51** | fast-check, Stryker und axe-core als Werkzeuge beim Entwickeln, ESLint als Versuch, alle mit drei Grenzen (15.11; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) | fanden schon in der Probe echte Lücken, und die Apps bleiben unabhängig |
+| **Nucleus/E-52** | Bei gleichem Zeitpunkt wählen alle Geräte nach einer festen Regel denselben Wert (11.3; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) | sonst behielten zwei Geräte auf Dauer verschiedene Werte |
+| **Nucleus/E-53** | Gitleaks kommt dazu, Oxlint ersetzt ESLint im Versuch, Sicherheitsprüfung für den Server vorgemerkt (15.11, 18.4; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) | die Repos sind öffentlich; Oxlint findet dasselbe mit 2 statt 77 Paketen |
+| **Nucleus/E-54** | Die Schichten prüft ein eigenes kleines Werkzeug, nicht Oxlint (15.10; Nutzer 26.12.2026, Sitzung AppDesign 0079, im Fenster) | im Vergleich übersah es 1 statt 5 von 17 Schreibweisen, und Oxlint hätte kaum eigenen Code gespart |
 | **Nucleus/E-25** | Ist am Gerät keine der angebotenen Sprachen eingestellt, gilt Deutsch | Vorgabe des Nutzers |
 
-### 22.2 Mit der Freigabe von 1.0.0 beschlossen
+### 22.2 Technische Festlegungen
 
-Diese Festlegungen schlägt Claude vor. Sie gelten, wenn der Nutzer das Dokument freigibt:
+Von Claude vorgeschlagen und vom Nutzer entschieden (25.12.2026, Sitzung AppDesign 0076, im Fenster). Vorteil, Nachteil und Alternative stehen in `arbeit/APD-149 0076 Festlegungen 22.2.md`.
 
 | Nr. | Festlegung | Kapitel |
 |---|---|---|
@@ -2111,7 +2634,7 @@ Nucleus/E-6 (ein gemeinsames `ui.js` für alle Apps) ist verworfen. Nucleus/E-10
 | Frage | Wann entschieden |
 |---|---|
 | Beans zusätzlich als Web Components abschirmen? | nach einem Versuch mit einer einfachen Bean |
-| Typprüfung beim Bauen: Der Steckbrief nennt je Eigenschaft und Methode den Typ, ein Werkzeug vergleicht den Code damit. Der Code bleibt normales JavaScript | nach dem Versuch mit `decimal`; bringt er nichts oder macht er zu viel Arbeit, entfällt sie (Nutzer 24.12.2026) |
+| Typprüfung für alle Beans? Typen stehen als Kommentare (JSDoc) im Code, der fertige Prüfer von TypeScript vergleicht den Code damit. Es gelten die drei Grenzen aus 15.11, und der Code bleibt JavaScript (Nucleus/E-50) | nach dem Versuch mit `decimal` entscheidet der Nutzer; bringt er nichts oder macht er zu viel Arbeit, entfällt sie (Nutzer 24.12.2026) |
 | Zweck und Einsatzort der Kommerzanwendung | vor ihrem Beginn |
 | Technik des Hilfsprogramms für den Agenten | vor seinem Beginn |
 
@@ -2125,6 +2648,7 @@ Nucleus/E-6 (ein gemeinsames `ui.js` für alle Apps) ist verworfen. Nucleus/E-10
 | Zu viele Einstellungen | mittel | Beans werden schwer verständlich | neue Einstellung erst, wenn zwei Apps sie brauchen |
 | Ablauf verbirgt zu viel | mittel | Fehlersuche dauert länger | Beschreibung beim Start prüfen, Klartext, Fehlerprotokoll |
 | Safari ändert sein Verhalten | mittel | Bedienung am Gerät gestört | Safari-Modell, Messmodus, Rückweg |
+| Uhr eines Geräts geht falsch | gering | beim Abgleich gewinnt die ältere Änderung | `changedAt`, Hinweis vor dem Abgleichen, Bericht nennt beide Werte (11.7) |
 | Browser löscht Daten von selbst | gering | Datenverlust | dauerhafter Speicher, Backup-Erinnerung |
 | Dieses Dokument veraltet | mittel | Chats arbeiten nach falschen Annahmen | 21.1, Prüfung des PDF |
 
@@ -2144,6 +2668,8 @@ Nucleus/E-6 (ein gemeinsames `ui.js` für alle Apps) ist verworfen. Nucleus/E-10
 | **Gegenprobe** | Prüfung mit eingebautem Fehler, muss rot werden |
 | **Grundlage** | gemeinsame Hilfen ohne eigenes Verhalten |
 | **Herkunft** | woher eine Bean kommt: Entwurf, App oder AppDesign |
+| **Marke** | kleines Schild mit Symbol und Wort für einen Zustand, bei Apple Badge |
+| **Notansicht** | kleine Seite, die erscheint, wenn eine App nicht starten kann |
 | **Nutzer, Benutzer** | Nutzer: der Auftraggeber von AppDesign. Benutzer: wer eine App bedient |
 | **Nucleus, Zentralkern** | schlanker Kern einer App: Beschreibung und Fachregeln |
 | **Paket** | die Beans einer App in einer Datei, gebaut aus einer Fassung; bei Java das ausführbare JAR |
@@ -2162,28 +2688,57 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Quelle | Wofür |
 |---|---|
-| Enterprise Java, Kursnotizen (Jim Stafford, 14.02.2026), S. 24–38, 184–214, 274–277, 905–913, 1112–1114; Kapitel 134 und 156 | Grundsätze 1, 2, 9, Schichten, Prüfarten, wiederholbare Schritte, Fehlerberichte |
-| Spring Boot Reference 3.2.2 (19.01.2024), S. 7, 31–33, 158–159, 239–248; Abschnitte 5.2, 7.1.1, 7.2, 7.5, 13.2, 13.9 | Grundsätze 3, 5, 17, Andocken, Umstieg, Einstellungen, Sprachen, Zustand der App |
-| Spring Framework Documentation 6.0 (16.11.2022), S. 2–3, 27, 203, 477, 725; Abschnitt 4.1 | Grundsätze 4, 6, 7, Ereignisse, Transaktionen |
+| Enterprise Java, Kursnotizen (Jim Stafford, 14.02.2026), S. 24–38, 184–231, 274–277, 298–299, 404–421, 514–519, 628–671, 854–858, 905–913, 1064–1093, 1112–1114; Kapitel 134 und 156 | Grundsätze 1, 2, 9, Schichten, Prüfarten, wiederholbare Schritte, Fehlerberichte, Tag und Zeitpunkt, Weg eines Befehls, Prüfen von Dateien |
+| Spring Boot Reference 3.2.2 (19.01.2024), S. 7, 31–33, 54–63, 115, 158–159, 239–248, 443, 473–511, 861–864; Abschnitte 5.2, 7.1.1, 7.2, 7.3, 7.5, 13.2, 13.9 | Grundsätze 3, 5, 17, Andocken, Umstieg, Einstellungen, Umgebungen, Sprachen, Zustand der App, Auskunft, Abkündigung |
+| Spring Framework Documentation 6.0 (16.11.2022), S. 2–3, 27, 41, 53–73, 95, 203, 477, 588–660, 706–743, 977–979, 1233–1296, 1348–1363; Abschnitt 4.1 | Grundsätze 4, 6, 7, Ereignisse, Transaktionen, Lebensdauer, Fehlerarten, Zeitgesteuertes, Prüfregeln |
 | Spring Modulith 2.1.1, Quellcode von `spring-modulith-junit` | Prüfauswahl |
-| Book of Vaadin 14 (10.09.2019), S. 19–27, 95–118, 286–294, 313–349, 630–655; Abschnitte 7.2, 7.7, 23.7, 25.2 | Komponenten, Formulare, Prüf-Griff, Navigation, Bildvergleich, Sprachen |
+| Book of Vaadin 14 (10.09.2019), S. 19–27, 95–149, 286–294, 313–350, 424, 630–655, 798–807; Abschnitte 7.2, 7.7, 23.7, 25.2 | Komponenten, Formulare, Eingabefelder, Stufen und Marken, Prüf-Griff, Navigation, Bildvergleich, Sprachen |
+| [Harness engineering for coding agent users](https://martinfowler.com/articles/harness-engineering.html), [Demystifying evals for AI agents](https://anthropic.com/engineering/demystifying-evals-for-ai-agents), [Writing tools for agents](https://anthropic.com/engineering/writing-tools-for-agents), Zusammenfassungen gelesen am 25.12.2026 | Werkzeuge und Übungsordner des Desktop-Agenten (19.5, 19.6) |
 
-**Erprobt** am 24.12.2026 mit den hier abgedruckten Programmen, in Chromium und WebKit, soweit ein Browser nötig ist:
+**Erprobt** am 24.12.2026 mit den Programmen in `arbeit/umbau/code/`, in Chromium und WebKit, soweit ein Browser nötig ist:
 
 | Was | Ergebnis |
 |---|---|
-| Container, gleiche Namen, Bedarf, Prüfauswahl | alle Fälle richtig, ein Ring wird mit seinem Weg gemeldet |
+| Container, gleiche Namen, Bedarf, Prüfauswahl | alle Fälle richtig, ein Ring wird mit seinem Weg gemeldet; zwei Felder behalten je ihren Wert, beim Schließen wird in umgekehrter Reihenfolge beendet (25.12.2026) |
+| Weg eines Befehls, Eingabefelder, Farbpaare, letzte Schritte (25.12.2026) | alle Fälle richtig, eingebaute Fehler werden rot |
+| Notansicht (25.12.2026) | ohne sie zeigt das Reiselogbuch bei einem Startfehler eine leere Seite; das Muster zeigt sie in beiden Browsern und sichert die Daten. Code: `arbeit/umbau/code/rescue.js` |
 | Beispiel Packliste | läuft in beiden Sprachen, jeder Schlüssel hat einen Text |
 | Texte und Wörter | ein fehlender Text, ein falscher Platzhalter und ein gemeinsames Wort ohne Rolle werden rot |
-| Stile am Reiselogbuch | Wechsel in höchstens 0,1 Sekunden, Schaltflächen bleiben gleich hoch, beim Start blitzt kein falscher Stil auf |
-| Speicher | `localStorage` fasst 5,24 Millionen Zeichen für alle Apps einer Adresse zusammen; die Datenbank nahm einen einzelnen Eintrag mit 8 Millionen; nach einem Abbruch holt der nächste Start die Änderung nach |
+| Stile am Reiselogbuch | Schaltflächen bleiben in jedem Stil gleich hoch |
+| Stil beim Start und beim Wechsel (25.12.2026) | jedes gezeichnete Bild zeigt von Anfang an den gewählten Stil, auch bei langsam geladener Datei; ein nicht mehr angebotener Stil fällt auf die Vorgabe zurück |
+| Speicher | `localStorage` fasst 5,24 Millionen Zeichen für alle Apps einer Adresse zusammen; die Datenbank nahm einen einzelnen Eintrag mit 8 Millionen |
+| Speicher, neu gefasst (25.12.2026) | zwei Fenster gleichzeitig 20 von 20 Runden richtig, Eintrag mit 6 Millionen Zeichen, Foto, Abbruch und altes Löschen in Ordnung; ohne die Notiz wären in WebKit nur 3 von 25 abgebrochenen Änderungen erhalten geblieben |
 | Fehlerprotokoll | Fehler in Ereignissen und Promises werden festgehalten, ein Name in der Meldung steht nicht darin |
-| Zusammenführen, Vorgänge | mit und ohne gemeinsamen Stand, Konflikt, Wiederholung und Abbruch richtig |
+| Zusammenführen, Vorgänge | mit und ohne gemeinsamen Stand, Konflikt, Wiederholung und Abbruch richtig; mit je 20.000 ausgedachten Fällen haben danach alle Geräte denselben Stand (25.12.2026) |
+| Fertige Werkzeuge (25.12.2026) | fast-check fand den Fehler bei gleichem Zeitpunkt, Stryker zwei ungeprüfte Regeln der Prüfauswahl, beides behoben. Gitleaks fand in der ganzen Geschichte beider öffentlichen Repos kein Geheimnis. Einzelheiten: `arbeit/APD-149 0076 Werkzeuge.md` und `arbeit/APD-149 0076 Werkzeugtipps Gemini.md` |
+| Tag und Zeitpunkt (25.12.2026) | in vier Zeitzonen richtig, auch über Zeitumstellung und Schaltjahr; geht eine Uhr eine Stunde nach, gewinnt trotzdem die spätere Änderung |
 
 ## Änderungsverlauf
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 1.1.0 | 26.12.2026 | Eigene Prüfung der Schichten statt Oxlint (15.10, 15.11, 22.3, Nucleus/E-54; Nutzer 26.12.2026, Sitzung AppDesign 0079, im Fenster); Nachträge aus Etappe 1: weitere Felder im Steckbrief (7.3), Vorbilder einer App (13.4) |
+| 1.0.0 | 25.12.2026 | Freigegeben, Inhalt wie 0.31.0 (Nutzer 25.12.2026, Sitzung AppDesign 0077, im Fenster) |
+| 0.31.0 | 25.12.2026 | Die sechs technischen Festlegungen in 22.2 gelten (Nucleus/E-4, Nucleus/E-5, Nucleus/E-7, Nucleus/E-9, Nucleus/E-14, Nucleus/E-16; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) |
+| 0.30.0 | 25.12.2026 | Gitleaks als Werkzeug, Oxlint statt ESLint im Versuch (15.11, 22.3), Sicherheitsprüfung für den Server vorgemerkt (18.4), nach Tipps von Gemini (Nucleus/E-53; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) |
+| 0.29.0 | 25.12.2026 | Fertige Werkzeuge mit drei Grenzen (15.11, 22.3, Nucleus/E-51), feste Regel bei gleichem Zeitpunkt (11.3, Nucleus/E-52; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) |
+| 0.28.0 | 25.12.2026 | Versuch zur Typprüfung mit dem fertigen Prüfer von TypeScript, mit drei Grenzen (15.5, 22.3, Nucleus/E-50; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Chat und im Fenster, Entscheidung an Claude übertragen) |
+| 0.27.0 | 25.12.2026 | Speicher neu gefasst (11.2), alle Stile in einer Datei ohne Nachladen (8.3, 8.4, 14.2, 14.3), Vergleich ohne Reihenfolge der Schlüssel (11.3), nach dem Gutachten von Gemini (Nucleus/E-49; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) |
+| 0.26.0 | 25.12.2026 | Schichten werden automatisch geprüft (4.1, 15.1, 15.10), nach der Bewertung durch Grok (Nucleus/E-48; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) |
+| 0.25.0 | 25.12.2026 | Desktop-Agent: feste Werkzeugliste (19.5) und Übungsordner (19.6), nach einem Hinweis zu Harness Engineering (Nucleus/E-47; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) |
+| 0.24.0 | 25.12.2026 | Das Zusammenarbeitsmodell wird 1:1 übernommen statt nach dem Umbau gekürzt (21.5, Nucleus/E-44; Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster) |
+| 0.23.0 | 25.12.2026 | Neue Namen der Dokumente: Designmodell statt Designrichtlinie, alle Dateien ohne ‚README - ‘ (7.8, 14.1, 21.3, 21.6); `CLAUDE.md` in der Dateiliste einer App (5.1); Nutzer 25.12.2026, Sitzung AppDesign 0075, im Fenster |
+| 0.22.0 | 25.12.2026 | Das Arbeitsmodell steht nur noch im Zusammenarbeitsmodell 3.33.0, hier bleiben Verweise (21.2, 21.4, 21.7, Nucleus/E-30); Seite ‚Dokumente‘ im Bean-Katalog (13.1); Nutzer 25.12.2026, Sitzungen AppDesign 0063 und 0075 |
+| 0.21.0 | 25.12.2026 | Designrichtlinie nach dem Umbau (21.6), Nachweis für jeden Satz der Regeln und Anleitungen (21.7), alles zur Aufgabe mit einem Befehl und Probe mit einem frischen Chat (21.8), Feld `notes` im Steckbrief (7.3), Seite ‚Regeln‘ (13.1); Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat |
+| 0.20.1 | 25.12.2026 | Dateien für den Nutzer tragen die Version im Namen (21.2; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
+| 0.20.0 | 25.12.2026 | Das Zusammenarbeitsmodell: eigenes Dokument, kürzere Neufassung mit fünf Sicherungen (21.5; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
+| 0.19.2 | 25.12.2026 | Fachbücher werden nur bei Bedarf und einzeln geholt (13.4; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
+| 0.19.1 | 25.12.2026 | Die Fachbücher liegen im privaten Repo `Kompendien` (13.4; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
+| 0.19.0 | 25.12.2026 | Code im Konzept kommt aus geprüften Dateien. Innerer Code fällt heraus, sobald er gebaut ist, Beispiele bleiben (21.2; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
+| 0.18.0 | 25.12.2026 | Alle fünf Fachbücher ganz gelesen, daraus 15 Punkte: Lebensdauer einer Bean, dabei ein Fehler im Container berichtigt (6.5), fester Weg jedes Befehls (6.9), Eingabefelder (7.9), Stufen, Farbpaare und Marken (8.17), Notansicht (16.7), technische Auskunft (16.2) und kleinere Ergänzungen in 6.1, 7.3, 8.13, 10, 11.3, 11.5, 15.3, 15.5 und 18.2 (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
+| 0.17.1 | 25.12.2026 | Testversion nur bei großen Änderungen und nach Rückfrage (16.6; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
+| 0.17.0 | 25.12.2026 | Abgleich mit den bisherigen Regeln und den fünf Fachbüchern, sieben Ergänzungen: Ebenen (8.12), Farben (8.13), leere Ansichten (8.14), nicht mögliche Aktionen (8.15), Ausgabe (8.16), Tag und Zeitpunkt (11.7), Testversion (16.6) (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
+| 0.16.0 | 25.12.2026 | Vier Regeln für Meldungen (8.11; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.15.2 | 25.12.2026 | Jede PDF wird vor dem Weitergeben als Leser durchgesehen (21.2; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat) |
 | 0.15.1 | 25.12.2026 | PDF: Seitenzahlen im Inhaltsverzeichnis (Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat), Verweise im Text antippbar, Bilder bei ihrer Überschrift, kurze Tabellen auf einer Seite, größere Diagramme |
 | 0.15.0 | 25.12.2026 | Ordnerstruktur auf Englisch (7.8, 14.1; Nutzer 25.12.2026, Sitzung AppDesign 0063, im Chat); der Weg dorthin steht im Umsetzungsplan, Schritte 1.6 und 4.5 |

@@ -1,0 +1,40 @@
+{
+  "id": "datepicker",
+  "title": "Datumsfeld",
+  "area": "Eingabe",
+  "summary": "Safaris Datumsfeld mit unserem Kalender-Icon. Es ist so breit wie das Datum, auch nach einer Änderung und mit größerer Schrift.",
+  "since": "5.19.0",
+  "scope": "use",
+  "requires": [],
+  "optional": [],
+  "ports": [],
+  "settings": {
+    "value": { "default": "", "text": "Das Datum als JJJJ-MM-TT; setzen meldet nichts." },
+    "minimumDate": { "default": "", "text": "Frühestes Datum." },
+    "maximumDate": { "default": "", "text": "Spätestes Datum." },
+    "id": { "default": "", "text": "Kennung des Eingabefelds." },
+    "label": { "default": "", "text": "Name für VoiceOver." }
+  },
+  "readOnly": {
+    "element": "Das Eingabefeld."
+  },
+  "methods": {},
+  "events": {
+    "change": "Das Datum hat sich geändert oder ist leer – { value }."
+  },
+  "rules": [
+    { "id": "R-5.1", "text": "Datumsfelder so breit wie das Datum mit Kalender-Icon; Datumsfelder sind so breit wie das Datum und haben rechts ein eigenes Kalender-Icon (Lucide calendar, auf allen Geräten gleich, kurzer Abstand zum Datum); zwei zusammengehörige Daten mit grauer Beschriftung „Von“ · „Bis“ in einer Zeile (R-5.1). Datumsfelder so breit wie das Datum.", "check": "hig.mjs" },
+    { "id": "R-1.13", "see": "base" }
+  ],
+  "notes": [
+    "Reicht der Platz für ‚Von‘ und ‚Bis‘ nicht, bricht die Zeile vor der Bezeichnung um (R-5.1 in field).",
+    "Datumsfelder haben kein ⓧ (R-5.6), und der Cursor am Ende (R-5.11) gilt für sie nicht. Beides regelt field.",
+    "Das Datum als Text schreibt dateformatter. Die Bean arbeitet mit JJJJ-MM-TT."
+  ],
+  "sources": [
+    { "title": "HIG – Pickers", "url": "https://developer.apple.com/design/human-interface-guidelines/pickers", "checked": "2026-10-19", "text": "Bei wenig Platz passt die kompakte Form: eine Schaltfläche zeigt das Datum und öffnet darüber einen Kalender, geschlossen wird mit Tippen daneben. Die Auswahl soll nahe beim Feld stehen. Wir nehmen dafür Safaris Datumsfeld." },
+    { "title": "UIDatePicker", "url": "https://developer.apple.com/documentation/uikit/uidatepicker", "checked": "2026-12-25", "text": "Das Bedienelement von UIKit für Datum und Uhrzeit mit frühestem und spätestem Datum. Von dort kommen Name, minimumDate und maximumDate, eine Uhrzeit wählt unsere Bean nicht." },
+    { "title": "UIDatePickerStyle – compact", "url": "https://developer.apple.com/documentation/uikit/uidatepickerstyle/compact", "checked": "2026-12-25", "text": "Die Form, in der nur das Datum dasteht und beim Antippen ein Kalender aufgeht. So sieht auch unser Datumsfeld aus." },
+    { "title": "UICalendarSelection", "url": "https://developer.apple.com/documentation/uikit/uicalendarselection", "checked": "2026-10-19", "text": "Im Kalender von UIKit lassen sich ein Tag oder mehrere einzelne Tage wählen, aber kein Zeitraum. Für ‚Von‘ und ‚Bis‘ stehen deshalb zwei Datumsfelder nebeneinander." }
+  ]
+}

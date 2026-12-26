@@ -84,7 +84,7 @@
 // Einbinden in der App (tests/bean-katalog.mjs):  import { katalog } from '../../AppDesign/fassung/X.Y.Z/tests/katalog.mjs';
 //                                                 await katalog(pw, { out: new URL('out/', import.meta.url), teil: process.env.PRUEF_TEIL });
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
-import { pruefung, warteBis } from './pruefe.mjs';
+import { pruefung, rolle, warteBis } from './pruefe.mjs';
 import { createCheck, checkGlas } from './hig.mjs';
 import { safariHalten, festNachResize } from './safari.mjs';
 import { checkBeruehren, checkLangDruecken, langDruecken, checkAnheben, checkKapsel, wischKlick, ansage, finger, checkClear, checkCursorEnde, checkFeldCursor, checkCapital, checkSpaces, checkEnterDone,
@@ -1577,7 +1577,7 @@ async function changesPage(t, p, phone, ver) {
   S3('Grundlagen: Konzept und Umsetzungsplan als PDF, darunter Änderungen', await p.evaluate(() => [...document.querySelectorAll('#side .side-list > *')].slice(0, 4).map(e => e.id || e.textContent)), ['Grundlagen', 'bkDoc-architecture', 'bkDoc-plan', 'bkChanges']);
   // APD-149/S-106 (seit 5.27.0): jeder Link nennt die Version des Texts und führt auf ein vorhandenes PDF
   const docs = await p.evaluate(() => [...document.querySelectorAll('#side a[id^="bkDoc-"]')].map(a => ({ href: a.getAttribute('href').split('?')[0], text: a.querySelector('small').textContent })));
-  const source = [['zentralkern-architektur.pdf', 'README - Zentralkern-Architektur.md'], ['umsetzungsplan.pdf', 'arbeit/umbau/Umsetzungsplan.md']].map(([href, f]) => { const [, v, state] = /^\*\*Version ([\d.]+)\*\* · Stand [\d.]+(?: · (.+))?$/m.exec(readFileSync(new URL(f, ORDNER), 'utf8')); return { href, text: `Version ${v}${state ? ' · Entwurf' : ''} · PDF` }; });
+  const source = [['zentralkern-architektur.pdf', 'README - Zentralkern-Architektur.md'], ['umsetzungsplan.pdf', 'arbeit/umbau/Umsetzungsplan.md']].map(([href, f]) => { const [, v, state] = /^\*\*Version ([\d.]+)\*\* · Stand [\d.]+(?: · (.+))?$/m.exec(readFileSync(new URL(f, ORDNER), 'utf8')); return { href, text: `Version ${v}${/entwurf/i.test(state) ? ' · Entwurf' : ''} · PDF` }; });
   t.ist('APD-149/S-106 Links nennen die letzte Version', docs, source, 'R-1.13');
   t.ist('APD-149/S-106 PDF sind da', docs.map(d => existsSync(new URL(`katalog/${d.href}`, ORDNER))), [true, true], 'R-1.13');
   await t.schritt(p, 'APD-149/S-103 Änderungen öffnen', async () => { await p.click('#bkChanges'); await p.waitForFunction(() => document.querySelector('.bk-version')); await p.waitForTimeout(500); });
@@ -1594,10 +1594,104 @@ async function changesPage(t, p, phone, ver) {
   if (phone) { await p.evaluate(() => AD.splitview.show('primary')); await startlisteDa(p); }
 }
 
+// APD-149/K-8 bis APD-149/K-13: Seiten ‚Regeln‘, ‚Quellen‘ und ‚Dokumente‘, die Vergleichsbilder und die kurzen Seiten der Beans ohne Katalogdatei. Ob die Daten vollständig sind, prüft
+// tests/catalog-pages.mjs; hier, ob alles zu sehen und zu bedienen ist, nach jedem Schritt mit den Grundregeln.
+//   K-8 Seite aus der Seitenleiste öffnen, ihre Daten lädt sie erst dann · K-9 jede Zeile steht einmal da, jeder Verweis hat ein Ziel, Links öffnen sich in einem neuen Fenster ·
+//   K-10 Suchen filtert und zählt, ohne Treffer der leere Zustand, x zeigt wieder alles · K-11 ein Tipp auf eine Bean öffnet ihre Seite · K-12 Bilder laden, mit Alternativtext ·
+//   K-13 ohne Verbindung steht ein Hinweis da, ‚Erneut laden‘ holt die Seite (iPad quer)
+// Einzeln: teil ‚pages‘ oder ‚pages iPhone hoch‘. Gegenproben PRUEF_GEGENPROBE=catalogpages:<Name> – ein Fehler in katalog/index.html, die genannte Prüfung wird rot:
+const PAGE_FAULTS = {
+  eager: ['K-8', '<script src="page-index.js"></script>', '<script src="page-index.js"></script><script>function catalogPage() {}</script><script src="page-rules.js"></script>'],
+  target: ['K-9', "data-open=\"${id}\">${mark(beanName(id))}", "data-open=\"${id}x\">${mark(beanName(id))}"],
+  filter: ['K-10', 'list.filter(row => search.matches(row))', 'list.filter(() => true)'],
+  chip: ['K-11', "showBean(x.dataset.open)", "showBean('alert')"],
+  alt: ['K-12', 'loading="lazy" alt="${AD.esc(p.alt)}"', 'loading="lazy" alt=""'],
+  reload: ['K-13', "reload.onclick = () => {", "reload.ondblclick = () => {"],
+};
+const CATALOG_ROWS = { rules: "[...document.querySelectorAll('#rolle .bk-zeile b')].map(e => e.textContent.split(' · ')[0])", sources: "[...document.querySelectorAll('#rolle .bk-link')].map(e => e.getAttribute('href'))", documents: "[...document.querySelectorAll('#rolle a.bk-zeile')].map(e => e.getAttribute('href'))" };
+const pageDa = (p, id) => warteBis(p, `${NAV_FERTIG} && location.hash === '#${id}' && ${CATALOG_ROWS[id]}.length > 0`, { was: `Seite ${id}`, max: 5000 });
+async function dataPages(t, p, phone, ansicht) {
+  const E = (nr, was, ist, soll, regel = 'R-1.13') => t.ist(`APD-149/${nr} ${was}`, ist, soll, regel);
+  const home = async () => { if (phone) { await p.evaluate(() => AD.splitview.show('primary')); await startlisteDa(p); } };
+  const texts = { rules: 'Regeln', sources: 'Quellen', documents: 'Dokumente' };
+  const open = async (id, row) => { await home(); await p.click(row); const late = await pageDa(p, id); if (late) t.fehler('R-1.13', `APD-149/K-8 ${late}`); };
+  for (const [id, title] of Object.entries(texts)) {
+    const row = `#bk${id[0].toUpperCase()}${id.slice(1)}`, before = await p.evaluate(id => [...performance.getEntriesByType('resource')].some(r => r.name.includes(`page-${id}.js`)) || Boolean(pageData[id]) || [...document.scripts].some(s => s.src.includes(`page-${id}.js`)), id);
+    E('K-8', `${title}: Daten erst mit der Seite geladen`, before, false);
+    await t.schritt(p, `APD-149/K-8 ${title} öffnen`, () => open(id, row));
+    const s = await p.evaluate(([rows]) => { const shown = eval(rows), ids = [...document.querySelectorAll('#rolle [data-open]')].map(e => e.dataset.open), links = [...document.querySelectorAll('#rolle a[href]')];
+      return { title: document.querySelector('#bar .ad-navigationbar-title')?.textContent, blue: document.querySelector('#side .current')?.id || null, count: shown.length, double: shown.filter((x, i) => shown.indexOf(x) !== i),
+        dead: [...new Set(ids)].filter(i => !BEANS.some(b => b.id === i) && !PARTS[i]), links: links.filter(a => !/^https:/.test(a.href) || a.target !== '_blank' || a.rel !== 'noopener').map(a => a.href), deviations: [...document.querySelectorAll('#rolle small')].filter(e => e.textContent.startsWith('entschieden am')).length, counts: PAGE_COUNTS }; }, [CATALOG_ROWS[id]]);
+    E('K-8', `${title}: Titel${phone ? '' : ' und blaue Zeile'}`, phone ? [s.title] : [s.title, s.blue], phone ? [title] : [title, row.slice(1)], 'R-2.2');
+    E('K-9', `${title}: jede Zeile einmal, Verweise und Links haben ein Ziel`, { count: s.count, double: s.double, dead: s.dead, links: s.links }, { count: s.counts[id], double: [], dead: [], links: [] });
+    if (id === 'sources') E('K-9', 'Quellen: jede Abweichung', s.deviations, s.counts.deviations);
+    await t.schritt(p, `APD-149/K-9 ${title}: in der Mitte`, () => rolle(p, '50%'));
+    await t.schritt(p, `APD-149/K-9 ${title}: am Ende`, () => rolle(p, 'ende'));
+    if (id === 'documents') continue;
+    // K-10 Suchen über das Mehr-Menü, wie im Eintrag (R-2.3)
+    await t.schritt(p, `APD-149/K-10 ${title}: Mehr-Menü`, () => p.click('#pageMore'));
+    await t.schritt(p, `APD-149/K-10 ${title}: Suchen`, async () => { await p.click('.menu .mi'); await p.waitForSelector('#pagesearch'); });
+    await t.schritt(p, `APD-149/K-10 ${title}: ‚Kachel‘ eingeben`, () => p.keyboard.type('Kachel'));
+    const found = await p.evaluate(([rows]) => { const list = [...document.querySelectorAll('#rolle .bk-zeile')]; return { some: list.length, without: list.filter(e => !/kachel/i.test(e.textContent)).length, marks: document.querySelectorAll('#rolle mark').length > 0,
+      text: document.querySelector('#bkCount')?.textContent, shown: eval(rows).length, focus: document.activeElement?.id, y: AD.scrollview.y }; }, [CATALOG_ROWS[id]]);
+    E('K-10', `${title}: nur Zeilen mit dem Begriff, markiert, Anzahl darüber, Feld behält den Fokus, ganz oben`, [found.some > 0 && found.shown < s.count, found.without, found.marks, found.text?.startsWith(`${found.shown} von ${s.count} `), found.focus, found.y], [true, 0, true, true, 'pagesearch', 0], 'R-2.3');
+    await t.schritt(p, `APD-149/K-10 ${title}: ohne Treffer`, () => p.keyboard.type('xyz'));
+    E('K-10', `${title}: leerer Zustand`, await p.evaluate(() => [document.querySelectorAll('#rolle .bk-zeile').length, document.querySelector('#rolle .leer h3')?.textContent]), [0, 'Keine Treffer für ‚Kachelxyz‘'], 'R-7.7');
+    await t.schritt(p, `APD-149/K-10 ${title}: Suche beenden`, () => p.click('#pagesclose'));
+    E('K-10', `${title}: danach wieder alle Zeilen, Fokus auf ‚Mehr‘`, await p.evaluate(([rows]) => [eval(rows).length, Boolean(document.querySelector('#pagesearch')), document.activeElement?.id], [CATALOG_ROWS[id]]), [s.count, false, 'pageMore'], 'R-2.3');
+    // K-11 der erste Verweis, der nicht auf die erste Bean des Katalogs führt
+    const bean = await p.evaluate(() => [...document.querySelectorAll('#rolle [data-open]')].map(e => e.dataset.open).find(i => i !== 'alert' && BEANS.some(b => b.id === i)) ?? document.querySelector('#rolle [data-open]').dataset.open);
+    await t.schritt(p, `APD-149/K-11 ${title}: ${bean} antippen`, async () => { await p.locator(`#rolle [data-open="${bean}"]`).first().click(); await beanDa(p, bean); });
+    E('K-11', `${title}: ${bean} ist offen, ganz oben`, await p.evaluate(() => [location.hash.slice(1), document.querySelector('.bk-kopf h1')?.textContent === BEANS.find(b => b.id === location.hash.slice(1))?.name, AD.scrollview.y]), [bean, true, 0]);
+  }
+  // K-12 jede Bean mit Vergleichsbild; Bilder laden beim Rollen, hier alle auf einmal
+  const places = await p.evaluate(() => [...new Set([...PICTURES.flatMap(x => x.beans), ...Object.keys(PARTS)])]);
+  for (const id of places) {
+    await t.schritt(p, `APD-149/K-12 ${id} mit Vergleichsbildern`, async () => { await p.evaluate(id => { if (AD.isPhone()) AD.splitview.show('secondary', () => window.__katalog.showBean(id), { animated: false }); else window.__katalog.showBean(id); }, id); await p.waitForTimeout(200);
+      await p.evaluate(() => { document.querySelector('.bk-picture')?.scrollIntoView({ block: 'center' }); }); });
+    const s = await p.evaluate(async id => { const list = [...document.querySelectorAll('#rolle .bk-picture')], wanted = PICTURES.filter(x => x.beans.includes(id));
+      const wrong = []; for (const [i, e] of list.entries()) { const img = e.querySelector('img'), link = e.querySelector('a'); img.loading = 'eager'; await img.decode().catch(() => {});
+        if (!img.naturalWidth || Math.abs(img.clientWidth / img.clientHeight - img.naturalWidth / img.naturalHeight) > .02) wrong.push(`${wanted[i]?.file} lädt nicht oder ist verzerrt`); if (img.alt !== wanted[i]?.alt || !img.alt) wrong.push(`${wanted[i]?.file} ohne Alternativtext`);
+        if (link.target !== '_blank' || link.href !== img.src || img.clientWidth > 220) wrong.push(`${wanted[i]?.file}: nicht verkleinert oder ohne Link auf das Original`); }
+      return { title: document.querySelector('.bk-kopf h1')?.textContent, count: list.length === wanted.length, wrong, rules: document.querySelector('#rolle').textContent.includes('Regeln') }; }, id);
+    E('K-12', `${id}: Name, Bilder und Regeln`, [Boolean(s.title), s.count, s.wrong, s.rules], [true, true, [], true]);
+  }
+  await home();
+}
+// K-13: eigene Seite, damit die absichtlich gesperrte Datei nicht als Konsolenfehler zählt
+async function dataPageOffline(t, b, url, prepare) {
+  const p = await t.seite(b, 'iPad quer'); let blocked = true; await prepare(p);
+  await p.route(/page-rules\.js/, r => blocked ? r.abort() : r.fallback());
+  try {
+    await t.schritt(p, 'APD-149/K-13 Regeln ohne Verbindung öffnen', async () => { await p.goto(`${url}#rules`); await p.waitForSelector('#bkReload', { timeout: 5000 }); });
+    t.ist('APD-149/K-13 Hinweis statt leerer Seite', await p.evaluate(() => document.querySelector('#rolle .leer h3')?.textContent), 'Seite nicht geladen', 'R-7.7');
+    blocked = false;
+    let late; await t.schritt(p, 'APD-149/K-13 Erneut laden', async () => { await p.click('#bkReload'); late = await pageDa(p, 'rules'); });
+    t.ist('APD-149/K-13 danach stehen die Regeln da', late, null, 'R-7.7');
+  } catch (e) { t.fehler('R-7.7', `APD-149/K-13 Ablauf bricht ab – ${e.message.split('\n')[0]}`); }
+  finally { await p.close(); }
+}
+async function pagesOnly(pw, { out, only }) {
+  const t = pruefung('bean-katalog', pw, { hig: createCheck(), out }), url = new URL('katalog/index.html', ORDNER).href, b = await t.browser();
+  const name = (process.env.PRUEF_GEGENPROBE || '').match(/^catalogpages:(\w+)$/)?.[1], fault = name && PAGE_FAULTS[name]; let body = null;
+  if (name) { const html = readFileSync(new URL(url), 'utf8'); if (!fault || html.split(fault[1]).length !== 2) t.fehler('R-1.13', `Gegenprobe catalogpages:${name}: Stelle nicht genau einmal in katalog/index.html`); else body = html.replace(fault[1], () => fault[2]); }
+  const prepare = async p => { if (body) await p.route(/katalog\/index\.html/, r => r.fulfill({ body, contentType: 'text/html' })); };
+  for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch', 'iPhone quer'].filter(a => name ? a === 'iPad quer' : a.startsWith(only))) {
+    const p = await t.seite(b, ansicht); await prepare(p);
+    p.on('console', m => { if (m.type() === 'error') t.fehler('R-1.13', `APD-149/K-8 Konsolenfehler: ${m.text().split('\n')[0]}`); });
+    await t.schritt(p, 'Katalog öffnen', async () => { await p.goto(url); await p.waitForFunction(() => window.__katalog); await p.waitForTimeout(400); });
+    await dataPages(t, p, ansicht.startsWith('iPhone'), ansicht).catch(e => t.fehler('R-1.13', `APD-149/K-8 bis APD-149/K-12 Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+    await p.close();
+    if (ansicht === 'iPad quer') await dataPageOffline(t, b, url, prepare);
+  }
+  await t.ende(b);
+}
+
 export async function katalog(pw, { out, teil = '' } = {}) {
+  if (/^pages(?: |$)/.test(teil) || /^catalogpages:/.test(process.env.PRUEF_GEGENPROBE || '')) return pagesOnly(pw, { out, only: teil.replace(/^pages ?/, '') });
   if (teil === 'presentation') return presentation(pw, { out });
   if (/^tippen( iPad| iPhone| Text \d+)?$/.test(teil) || /^katalog:tippen/.test(process.env.PRUEF_GEGENPROBE || '')) return tippenKatalog(pw, { out, teil });   // seit 5.24.0 (0070)
-  if (teil && !['iPad', 'iPhone'].includes(teil)) { console.log(`✗ R-1.13 bean-katalog: unbekannter Teil ‚${teil}‘ (iPad, iPhone, presentation, tippen iPad, tippen iPhone, tippen Text 53 oder ohne)`); process.exit(1); }
+  if (teil && !['iPad', 'iPhone'].includes(teil)) { console.log(`✗ R-1.13 bean-katalog: unbekannter Teil ‚${teil}‘ (iPad, iPhone, presentation, tippen iPad, tippen iPhone, tippen Text 53, pages, pages iPhone hoch oder ohne)`); process.exit(1); }
   const t = pruefung('bean-katalog', pw, { hig: createCheck({ skipTargets: ['.dlg-body.ad-quicklook a'] }), out });
   const url = new URL('katalog/index.html', ORDNER).href;
   // Gegenprobe APD-135/T-9 (seit 5.12.0): vN/ui.js mit eingeschleustem Fehler; eine Stelle, die nicht genau einmal vorkommt, ist ein Fehler
@@ -1629,6 +1723,8 @@ export async function katalog(pw, { out, teil = '' } = {}) {
     await allClosed(p);
     t.ist('APD-136/Y-8 Mehr-Menü der Seitenleiste – zu, Quelle frei', { offen: await p.locator('.menu').count(), ...await isTinted(p, '#sideMore') }, { offen: 0, on: false, held: 0 }, 'R-3.3');
     if (!gp) await changesPage(t, p, phone, ver);   // seit 5.26.0 (APD-149/S-103, APD-149/S-104)
+    if (!gp) await dataPages(t, p, phone, ansicht).catch(e => t.fehler('R-1.13', `APD-149/K-8 bis APD-149/K-12 Ablauf bricht ab – ${e.message.split('\n')[0]}`));
+    if (!gp && ansicht === 'iPad quer') await dataPageOffline(t, b, url, async () => {});
     // Z-2: jede Bean öffnen
     for (const kennung of gp ? v.beans.filter(k => (gp.beans || ['highlight', 'longpress', 'liveregion']).includes(k)) : v.beans) {
       await t.schritt(p, `Bean ${kennung} öffnen`, async () => {

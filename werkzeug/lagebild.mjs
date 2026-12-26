@@ -3,9 +3,9 @@
 //   Versionen (je App aus werkzeug/apps.json: App und Fassung; AppDesign: Arbeitsstand und neueste Fassung; Zusammenarbeit; beide CLAUDE.md) ·
 //   offene Usertests vollständig (Abschnitt ‚Auf iPad und iPhone prüfen‘ jedes Backlogs, wie werkzeug/backlog.mjs) · Backlog-Spitze ·
 //   main (Commit) und Pages-Lauf (GitHub-API mit gh wie veroeffentlichen.mjs; ohne Netz ‚⚠ Pages nicht lesbar‘) · Modell, Aufwand und Rückfall
-//   (model_fallback) aus der Sitzungsdatei (so wie werkzeug/messung.mjs sie findet) · Autocompact aus der Umgebung.
+//   (model_fallback) aus der Sitzungsdatei (so wie werkzeug/messung.mjs sie findet) · Autocompact und Bremse aus der Umgebung und den settings.json.
 // Vor jeder Auffälligkeit steht ‚⚠ …‘: offener Usertest, Rückfall bzw. anderes Modell als eingestellt, Aufwand anders als eingestellt (CLAUDE_EFFORT),
-// CLAUDE_CODE_EFFORT_LEVEL gesetzt, Autocompact aus bzw. Schwelle unter der Grenze für die Übergabe (GRENZE, messung.mjs), Pages nicht lesbar bzw. rot.
+// CLAUDE_CODE_EFFORT_LEVEL gesetzt, Autocompact an, ohne Bremse aus bzw. Schwelle unter der Grenze für die Übergabe (GRENZE, messung.mjs), Pages nicht lesbar bzw. rot.
 // Seit 5.16.0: vor dem Lesen von main holt es main je Repo selbst (APD-171; nicht mit --ohne-netz) – scheitert das, ‚⚠ main nicht geholt …‘; schreibt die
 // Umgebung keine Sitzungsdatei, ‚⚠ in dieser Umgebung nicht messbar …‘ (APD-174, nichtMessbar aus messung.mjs);
 // fehlt nur die Datei zur Kennung, ‚⚠ Datei zur Kennung fehlt – neueste genommen‘ (APD-182).
@@ -43,13 +43,17 @@ export function modellUndAufwand(zeilen) {
   return { modell, eingestellt, aufwand, aufrufe: aufrufe.length, rueckfall };
 }
 
-// Autocompact aus der Umgebung (soweit lesbar): an/aus, Prozent, Fenster, Schwelle
-export function autocompact(env) {
+// Autocompact aus der Umgebung und den settings.json (soweit lesbar): an/aus, Prozent, Fenster, Schwelle; Bremse = Hook mit context-guard.mjs,
+// ablehnen = Hook PreCompact, der das Zusammenfassen verbietet, falls der Schalter fehlt (APD-149, Schritt 0.6)
+export function autocompact(env, settings = []) {
   const aus = ['DISABLE_AUTO_COMPACT', 'DISABLE_COMPACT'].filter(n => env[n] && env[n] !== '0' && env[n] !== 'false');
+  if (settings.some(s => s?.autoCompactEnabled === false)) aus.push('autoCompactEnabled');
+  const bremse = settings.some(s => JSON.stringify(s?.hooks?.PreToolUse ?? '').includes('context-guard.mjs'));
+  const ablehnen = settings.some(s => JSON.stringify(s?.hooks?.PreCompact ?? '').includes('exit 2'));
   const pct = env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE ? +env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE : null;
   const fenster = env.CLAUDE_CODE_AUTO_COMPACT_WINDOW ? +env.CLAUDE_CODE_AUTO_COMPACT_WINDOW : null;
   const schwelle = pct && fenster ? Math.round(fenster * pct / 100) : null;
-  return { aus, pct, fenster, schwelle };
+  return { aus, bremse, ablehnen, pct, fenster, schwelle };
 }
 
 // Pages-Lauf des neuesten Commits von main (gh api wie veroeffentlichen.mjs); null = nicht lesbar
@@ -91,6 +95,7 @@ export function mainStand(dir) {
 }
 
 // Alles sammeln, was das Lagebild braucht (Dateien, git, gh); lagebild() macht daraus den Text
+const settingsAus = f => { try { return JSON.parse(readFileSync(f, 'utf8')); } catch { return null; } };
 export function sammle({ ad = AD, env = process.env, wurzel, datei = sitzungsdatei(env.CLAUDE_CODE_SESSION_ID, wurzel), gesucht = false, ohneNetz = false } = {}) {
   const ui = lies(new URL('v5/ui.js', ad)) || '';
   let apps = [];
@@ -104,7 +109,7 @@ export function sammle({ ad = AD, env = process.env, wurzel, datei = sitzungsdat
       return { titel: a.titel, da: html !== null, version: html?.match(/const APP_VERSION = '([\d.]+)'/)?.[1] || null, fassung: html?.match(/const AD_NEEDED = '([\d.]+)'/)?.[1] || null,
         claude: version(lies(new URL('CLAUDE.md', dir))), nichtGeholt: html !== null ? holeMain(dir, { ohneNetz }) : null, main: html !== null ? mainStand(dir) : null }; }),
     backlogs: repos(ad).map(([name, u]) => ({ name, text: lies(new URL('BACKLOG.md', u)) })),
-    datei, zeilen: sitzung(datei), env, nichtMessbar: !datei && nichtMessbar(env, wurzel),
+    datei, zeilen: sitzung(datei), env, settings: [new URL('.claude/settings.json', ad), ...(env.HOME ? [resolve(env.HOME, '.claude/settings.json')] : [])].map(settingsAus), nichtMessbar: !datei && nichtMessbar(env, wurzel),
     // seit 5.16.0 (APD-182): selbst gesucht, aber die Datei zur Kennung fehlt – sitzungsdatei() nimmt dann die neueste einer anderen Sitzung
     fremdeDatei: Boolean(gesucht && datei && env.CLAUDE_CODE_SESSION_ID && basename(datei) !== `${env.CLAUDE_CODE_SESSION_ID}.jsonl`),
   };
@@ -170,10 +175,12 @@ export function lagebild(d, { chat = '????', jetzt = new Date() } = {}) {
     out.push(`- **Aufwand:** ${soll ? `eingestellt ${AUFWAND[soll] || soll} (\`CLAUDE_EFFORT\`)` : 'eingestellt: aus `get_session` ergänzen'}, tatsächlich ${ist}${abw ? ` – ${W('Aufwand anders als eingestellt')}` : ''}.`);
   }
   out.push(d.env.CLAUDE_CODE_EFFORT_LEVEL ? `- ${W(`\`CLAUDE_CODE_EFFORT_LEVEL\` gesetzt (${d.env.CLAUDE_CODE_EFFORT_LEVEL})`)} – übergeht die Einstellung im Chat (2.5).` : '- `CLAUDE_CODE_EFFORT_LEVEL` ungesetzt.');
-  const ac = autocompact(d.env);
-  if (ac.aus.length) out.push(`- ${W(`Autocompact aus (${ac.aus.join(', ')})`)} – ohne Notnetz endet eine Sitzung am vollen Fenster.`);
-  else if (ac.schwelle !== null) out.push(`- **Autocompact:** an, Schwelle ${zahl(ac.schwelle)} (${ac.pct} % von ${zahl(ac.fenster)})${ac.schwelle < GRENZE ? ` – ${W(`Schwelle unter der Grenze für die Übergabe (${zahl(GRENZE)}, 0 Nr. 13)`)}` : ''}.`);
-  else out.push(`- **Autocompact:** an${ac.pct ? ` (\`CLAUDE_AUTOCOMPACT_PCT_OVERRIDE\` = ${ac.pct} %)` : ''}; Schwelle (aus get_session ergänzen).`);
+  const ac = autocompact(d.env, d.settings);
+  if (ac.aus.length) out.push(ac.bremse ? `- **Automatisches Zusammenfassen:** aus (${ac.aus.join(', ')}), Bremse an der Arbeitsgrenze eingerichtet; mit get_session bestätigen (\`autocompact_state\`), wenn es den Wert nennt.`
+    : `- ${W(`Automatisches Zusammenfassen aus (${ac.aus.join(', ')}), aber ohne Bremse`)} – die Sitzung endet am vollen Fenster (0 Nr. 13).`);
+  else if (ac.schwelle !== null) out.push(`- **Autocompact:** an, Schwelle ${zahl(ac.schwelle)} (${ac.pct} % von ${zahl(ac.fenster)}) – ${W('das Gespräch kann gekürzt werden (0 Nr. 13)')}${ac.schwelle < GRENZE ? ` – ${W(`Schwelle unter der Grenze für die Übergabe (${zahl(GRENZE)}, 0 Nr. 13)`)}` : ''}.`);
+  else out.push(`- **Autocompact:** an${ac.pct ? ` (\`CLAUDE_AUTOCOMPACT_PCT_OVERRIDE\` = ${ac.pct} %)` : ''} – ${W('das Gespräch kann gekürzt werden (0 Nr. 13)')}; Schwelle (aus get_session ergänzen).`);
+  out.push(ac.ablehnen ? '- **Zweite Sicherung:** Der Hook `PreCompact` lehnt jedes automatische Zusammenfassen ab.' : `- ${W('Hook `PreCompact` fehlt')} – ohne den Schalter würde gekürzt (0 Nr. 13).`);
   out.push('- **Nutzungsgrenze, Schwelle:** (aus get_session ergänzen)', '');
   out.push('## Auffälligkeiten', '', ...(warn.length ? warn.map(w => `- ${WARN} ${w}`) : ['- keine']), '');
   return out.join('\n');

@@ -1,0 +1,31 @@
+{
+  "groups": [
+    {
+      "folder": "../arbeit/umbau/code",
+      "test": "check.mjs",
+      "parts": ["select", "task", "merge", "container", "storage", "days", "rules", "command", "field", "settings", "texts", "trail", "words", "check-texts", "check-words", "pairs", "needed", "own-cache"],
+      "without": {
+        "store.js": "braucht IndexedDB, browser.mjs prüft sie",
+        "journal.js": "braucht das Fenster des Browsers, browser.mjs prüft sie",
+        "rescue.js": "braucht den Browser, browser.mjs prüft sie",
+        "appearance.js": "braucht den Browser, browser.mjs prüft sie",
+        "app.js": "Beispiel einer App, kein Teil von AppDesign",
+        "override.js": "Beispiel einer App, kein Teil von AppDesign",
+        "available.js": "Ausschnitt eines Beispiels, allein kein gültiger Code"
+      }
+    }
+  ],
+  "harmless": [
+    {"part": "container", "old": "[]", "new": "[\"Stryker was here\"]", "after": "appBeans = ", "reason": "beim Beenden hat der eingesetzte Text kein disconnect und wird übergangen"},
+    {"part": "container", "old": "[]", "new": "[\"Stryker was here\"]", "after": "optional: ", "reason": "needs lässt Namen weg, die es nicht gibt"},
+    {"part": "container", "old": "parts.get(id)?.[s]", "new": "parts.get(id)[s]", "reason": "trifft nur eine unbekannte Bean, und da folgt so oder so ein TypeError"},
+    {"part": "container", "old": "[]", "new": "[\"Stryker was here\"]", "after": "path = ", "reason": "der Anfang des Wegs erscheint in keiner Meldung"},
+    {"part": "container", "old": "[]", "new": "[\"Stryker was here\"]", "after": "group = ", "reason": "beim Schließen hat der eingesetzte Text kein disconnect und wird übergangen"},
+    {"part": "merge", "old": "text(theirs.values[field]) > text(mine.values[field])", "new": "text(theirs.values[field]) >= text(mine.values[field])", "reason": "bei Gleichstand sind beide Werte gleich oder beide leer"},
+    {"part": "storage", "old": "'fehlt'", "new": "\"\"", "reason": "jeder Schlüssel, den es nicht gibt, ist recht"},
+    {"part": "texts", "old": "'auto'", "new": "\"\"", "reason": "beides ist keine Sprache, also gilt die des Geräts"},
+    {"part": "texts", "old": "[]", "new": "[\"Stryker was here\"]", "after": "navigator.languages ?? ", "reason": "beides nennt keine angebotene Sprache, also gilt Deutsch"},
+    {"part": "check-words", "old": "''", "new": "\"Stryker was here!\"", "after": "t[id] ?? ", "reason": "der eingesetzte Text enthält kein Wort einer Aktion"},
+    {"part": "pairs", "old": "v <= 0.03928", "new": "v < 0.03928", "reason": "kein Farbwert von 0 bis 255 ergibt genau 0,03928"}
+  ]
+}

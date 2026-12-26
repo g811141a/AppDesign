@@ -1,0 +1,31 @@
+{
+  "id": "liveregion",
+  "title": "Ansage",
+  "area": "Dienste",
+  "summary": "Ergebnisse höflich ansagen: VoiceOver liest sie, sobald es fertig gesprochen hat – im obersten offenen Fenster, sonst auf der Seite.",
+  "since": "5.12.0",
+  "scope": "app",
+  "requires": ["alert", "sheet"],
+  "optional": [],
+  "ports": [],
+  "settings": {},
+  "readOnly": {},
+  "methods": {
+    "announce(text, { delay })": "Höflich ansagen (aria-live=\"polite\"); delay: erst nach einer Pause (ms). Eine neue Ansage ersetzt eine wartende; derselbe Text wird noch einmal gelesen."
+  },
+  "events": {},
+  "rules": [
+    { "id": "R-1.8", "title": "VoiceOver", "text": "VoiceOver: jedes Bedienelement hat Namen, Rolle und Zustand – Icon-Schaltflächen aria-label, Felder über ihr label, Icons aria-hidden; Menü-Schaltflächen ‚öffnet Menü‘ mit offen/zu (aria-haspopup, aria-expanded), Einträge mit Häkchen ‚ausgewählt‘ (menuitemcheckbox, aria-checked), Untermenü-Einträge wie Menü-Schaltflächen; Fenster, Meldung und Blatt heißen wie ihr Titel, die Zusatzzeile ist ihre Beschreibung; die Sprechblase ist eine modale Abfrage mit ihrem Text als Namen. Fokus: ins Menü auf den ersten wählbaren Eintrag, in die Sprechblase auf die Blase, ins Fenster auf das Fenster – danach zurück auf die Schaltfläche (fehlt er: Kopfzeile), immer ohne Rollen; iPhone: Eintrag öffnen → Seitentitel, zurück → blaue Zeile bzw. Titel der Startliste. Ansagen höflich über die AD-Bean liveregion (AD.liveregion.announce(), im obersten Fenster, sonst auf der Seite): Treffer der Suche nach 0,7 s Pause, ‚Treffer 2 von 3‘, Filter der Liste, Fehlermeldungen (R-5.3), offline/online; ‚Automatisch gespeichert‘ nicht", "check": "hig.mjs – Namen, Rollen, Zustände in jeder Ansicht; ablauf.mjs – checkFokus, ansage (Ansage-Bereich), checkFieldErrors. – (keine VoiceOver-Prüfung am Gerät, Nutzer 23.10.2026)" },
+    "Bedienungshilfen: VoiceOver (R-1.8) – jedes Bedienelement mit Namen, Rolle und Zustand, der Fokus geht in Menü, Sprechblase und Fenster und zurück, Ergebnisse werden angesagt (AD-Bean liveregion, 15)."
+  ],
+  "notes": [
+    "Zahlen in Klammern meinen Abschnitte der Designrichtlinie allgemein: 1 Grundprinzipien, 15 Komponenten, 15.6 Menü, 15.7 Sprechblase, 15.9 Fenster.",
+    "Diese Bean macht nur die Ansagen. Namen, Rollen und Fokus aus R-1.8 setzen die Beans, die das Element zeichnen: menu, presentation (Sprechblase), sheet, alert, navigationbar und splitview (Seitenwechsel am iPhone). Was angesagt wird, entscheiden searchfield, sidebarlist, field (R-5.3) und pathmonitor. ‚Automatisch gespeichert‘ zeigt autosave nur an.",
+    "Der Ansage-Bereich liegt im obersten offenen Fenster, weil VoiceOver außerhalb eines modalen Fensters nichts hört. Vor derselben Ansage wird er erst geleert, sonst liest VoiceOver sie nicht noch einmal.",
+    "ui.js legt die eine Bean der Seite an (AD.liveregion)."
+  ],
+  "sources": [
+    { "title": "MDN: ARIA live regions", "url": "https://developer.mozilla.org/docs/Web/Accessibility/ARIA/ARIA_Live_Regions", "checked": "2026-12-25", "text": "Ein Bereich mit aria-live wird vorgelesen, wenn sich sein Inhalt ändert, ohne dass er den Fokus bekommt. Normal ist polite: Gelesen wird, sobald nichts anderes spricht. Der Bereich soll schon leer dastehen, bevor der Text hineinkommt. So macht es die Bean, daher kommt auch ihr Name." },
+    { "title": "MDN: aria-live", "url": "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-live", "checked": "2026-12-25", "text": "Das Attribut legt fest, wie dringend eine Änderung gemeldet wird. Bedienungshilfen lesen den Bereich vor, der Fokus bleibt, wo er ist. Wir nutzen nur polite." }
+  ]
+}

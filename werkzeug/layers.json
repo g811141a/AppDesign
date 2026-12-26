@@ -1,0 +1,20 @@
+{
+  "exceptions": [
+    {"file":"base/namespace.js","to":["beans","ports"],"why":"setzt AppDesign zusammen: nennt alle Namen, die unter AD erreichbar sind"},
+    {"file":"beans/serviceworker/bean.js","names":["caches","fetch"],"why":"läuft getrennt von der Seite und ist selbst der Offline-Betrieb, ein Anschluss ist dort nicht erreichbar"}
+  ],
+  "known": {
+    "base/focus.js": {"dlg":3,"liveAnchor":1},
+    "base/html.js": {"measurement":1,"messEreignis":1,"field":1,"FIELD_DETACH":1},
+    "base/layout.js": {"seitenHoehe":1,"scrollview":1,"updateFab":1,"onRoll":1},
+    "base/safearea.js": {"placeDialogs":1,"drehRestWeg":1},
+    "beans/application/bean.js": {"navigator.serviceWorker":2},
+    "beans/keyboardlayoutguide/bean.js": {"localStorage":2},
+    "beans/pathmonitor/bean.js": {"navigator.serviceWorker":4,"addEventListener('offline')":1,"addEventListener('online')":1,"navigator.onLine":1},
+    "beans/quicklook/bean.js": {"print":1},
+    "beans/sheet/bean.js": {"onDialogOpen":2},
+    "beans/storage/bean.js": {"localStorage":7,"navigator.storage":3},
+    "ports/share/port.js": {"MIME":2,"downloadFile":1},
+    "ports/sync/port.js": {"dateformatter":4,"recentlyDeletedLeft":2,"recentlyDeletedDays":2,"presentation":2,"outputCss":1,"PREVIEW_TITLE":1,"createQuicklook":1,"createCommands":1}
+  }
+}

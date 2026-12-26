@@ -5,6 +5,7 @@
 import { readFileSync, writeFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { checkSentences } from './sentences.mjs';
 const AD = fileURLToPath(new URL('../', import.meta.url)), F = `${AD}fassung/5.26.0/`, U = `${AD}arbeit/umbau/`, argv = process.argv.slice(2);
 const lies = p => readFileSync(p, 'utf8'), sha = t => createHash('sha256').update(t).digest('hex').slice(0, 16);
 const nummern = t => [...new Set(t.match(/\b(?:APD|RLB|RLI)-\d+\/[A-Z]+-?\d+|\bP-\d+\/(?:[A-Z]+-)?\d+/g) || [])].sort();
@@ -47,7 +48,9 @@ for (const f of Object.keys(fest.zweige)) dazu('Nur auf anderen Zweigen', `Zweig
 // offen = zieht noch um · umgezogen = im neuen Stand belegt · bleibt = gilt und bleibt, wo es ist · erledigt = schon ersetzt, mit Beleg · gestrichen = nur mit Ja des Nutzers
 const fehler = [], orte = plan.orte, muster = Object.keys(plan.bestand).filter(k => k.endsWith('*')).sort((a, b) => b.length - a.length), benutzt = new Set();
 const eintrag = id => { const k = Object.hasOwn(plan.bestand, id) ? id : muster.find(m => id.startsWith(m.slice(0, -1))); if (!k) return null; benutzt.add(k); const e = plan.bestand[k]; return Array.isArray(e) ? e : [e, 'offen', '']; };
-const neu = existsSync(`${AD}v6`) ? readdirSync(`${AD}v6`, { recursive: true }).filter(f => /\.(mjs|js|json|css)$/.test(f) && statSync(`${AD}v6/${f}`).isFile()).map(f => lies(`${AD}v6/${f}`)).join('\n') : '';
+// Die nur zerlegten Dateien (v6/order.json, Schritt 1.1) sind noch der alte Stand: Ihre Kommentare belegen keinen Umzug
+const unchanged = new Set(existsSync(`${AD}v6/order.json`) ? ['order.json', ...Object.values(JSON.parse(lies(`${AD}v6/order.json`)).files).flat()] : []);
+const neu = existsSync(`${AD}v6`) ? readdirSync(`${AD}v6`, { recursive: true }).filter(f => /\.(mjs|js|json|css)$/.test(f) && !unchanged.has(f) && statSync(`${AD}v6/${f}`).isFile()).map(f => lies(`${AD}v6/${f}`)).join('\n') : '';
 const enthaelt = n => new RegExp(`(?<![\\w-])${n.replace(/[./]/g, '\\$&')}(?!\\d)`).test(neu), alleNummern = new Set(), abgehakt = plan.abgehakt ?? {};
 const konzept = lies(`${AD}README - Zentralkern-Architektur.md`), schritte = lies(`${U}Umsetzungsplan.md`), jetztZA = lies(`${AD}README - Zusammenarbeit allgemein.md`);
 for (const [k, o] of Object.entries(orte)) {
@@ -73,6 +76,12 @@ for (const [gruppe, id, , abs, eigene] of alles) {
     if (!beleg && !['Regeln', 'Quellen', 'Sichtbare Texte', 'Prüfungen von AppDesign', 'Prüfungen des Reiselogbuchs'].includes(gruppe)) fehler.push(`‚${id}‘ gilt als umgezogen, es fehlt der Beleg (Datei)`);
   }
 }
+// Jeder einzelne Satz der Regeln und Anleitungen (werkzeug/sentences.mjs): keiner verschwindet, und ein umgezogener Teil hat für jeden seiner Sätze einen Nachweis im neuen Stand
+const saetze = checkSentences(); fehler.push(...saetze.errors); if (saetze.added.length) fehler.push(`${saetze.added.length} neue Sätze sind noch nicht gesichert, z. B. ‚${saetze.added[0].text.slice(0, 60)}‘ in ${saetze.added[0].doc} – node werkzeug/sentences.mjs --add`);
+for (const [gruppe, id, titel] of alles) if (['Regeln', 'Bauteile', 'Abschnitte'].includes(gruppe) && eintrag(id)?.[1] === 'umgezogen') {
+  const mein = saetze.list.filter(s => s.doc === 'README - Designrichtlinie allgemein.md' && (gruppe === 'Regeln' ? s.part === id : gruppe === 'Bauteile' ? s.part.startsWith(`${id} `) : s.part.startsWith(`${id.slice(10)}. `)));
+  const lose = mein.filter(s => saetze.state.get(s.id) === 'unverändert' && !saetze.moved.has(s.id)); if (lose.length) fehler.push(`‚${id}‘ gilt als umgezogen, ${lose.length} von ${mein.length} Sätzen stehen nur am alten Ort: ‚${lose[0].text.slice(0, 80)}‘`);
+}
 for (const k of Object.keys(plan.bestand)) if (!benutzt.has(k)) fehler.push(`‚${k}‘ steht in der Liste, aber nicht im Bestand`);
 for (const [f, s] of Object.entries(fest.messungen)) if (!existsSync(`${AD}tests/messungen/${f}`) || sha(lies(`${AD}tests/messungen/${f}`)) !== s) fehler.push(`Messung ‚${f}‘ fehlt oder ist geändert`);
 for (const [f, s] of Object.entries(fest.bilder)) if (!existsSync(AD + f) || sha(readFileSync(AD + f)) !== s) fehler.push(`Vergleichsbild ‚${f}‘ fehlt oder ist geändert`);
@@ -82,7 +91,7 @@ for (const v of fest.fassungen) if (!existsSync(`${AD}fassung/${v}`)) fehler.pus
 for (const d of ['', 'werkzeug/', 'vorlage/', 'v5/']) for (const f of readdirSync(AD + d)) if (statSync(AD + d + f).isFile() && f !== '.git' && !eintrag(`AppDesign/${d}${f}`)) fehler.push(`Datei ‚${d}${f}‘ ist neu und hat keinen Platz`);
 
 const zaehl = (g, s) => alles.filter(a => (!g || a[0] === g) && (!s || eintrag(a[1])?.[1] === s)).length, absGesamt = Object.values(fest.absaetze).reduce((n, a) => n + a.length, 0);
-const staende = ['offen', 'umgezogen', 'bleibt', 'erledigt', 'gestrichen'], zahl = `${alles.length} Einträge, ${alleNummern.size} nummerierte Prüffälle, ${absGesamt} Absätze und ${fest.dokumente.length} Arbeitsdokumente: ${staende.map(s => `${zaehl('', s)} ${s}`).join(', ')}`;
+const staende = ['offen', 'umgezogen', 'bleibt', 'erledigt', 'gestrichen'], zahl = `${alles.length} Einträge, ${alleNummern.size} nummerierte Prüffälle, ${absGesamt} Absätze, ${saetze.list.length} Sätze und ${fest.dokumente.length} Arbeitsdokumente: ${staende.map(s => `${zaehl('', s)} ${s}`).join(', ')}`;
 if (!argv.includes('--check') && !fehler.length) {
   const g = [...new Set(alles.map(a => a[0]))], stellen = x => { const o = [...new Set(alles.filter(a => a[0] === x).flatMap(a => eintrag(a[1])[0].split(' · ').map(y => y.split(':')[0])))], u = k => [...new Set(o.map(y => orte[y][k]))].sort((a, b) => a - b || a.localeCompare(b, 'de', { numeric: true })).join(', '); return [u('konzept'), u('schritt')]; };
   writeFileSync(`${U}Bestand.md`, `# Bestandsliste für den Umbau auf AppDesign 6\n\nErzeugt von \`node werkzeug/bestand.mjs\`, nicht von Hand ändern. Platz und Stand stehen in \`bestand.json\`.\n\n**${zahl}**\n\n## Querprüfung\n\nJede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des Umsetzungsplans, in denen sie vorkommt. Fehlt ein Kapitel oder ein Schritt, wird das Werkzeug rot.\n\n| Gruppe | Einträge | ${staende.join(' | ')} | Zentralkern-Architektur | Umsetzungsplan |\n|---|---|${staende.map(() => '---').join('|')}|---|---|\n${g.map(x => `| ${x} | ${zaehl(x)} | ${staende.map(s => zaehl(x, s) || '–').join(' | ')} | ${stellen(x).join(' | ')} |`).join('\n')}\n\n**Plätze**\n\n| Platz | Bedeutung | Zentralkern-Architektur | Umsetzungsplan |\n|---|---|---|---|\n${Object.entries(orte).map(([k, o]) => `| \`${k}\` | ${o.titel} | ${o.konzept} | ${o.schritt} |`).join('\n')}\n${g.map(x => `\n## ${x}\n\n| | Titel | Neuer Platz | Stand | Wortlaut |\n|---|---|---|---|---|\n${alles.filter(a => a[0] === x).map(([, id, t, abs]) => { const [o, s, b] = eintrag(id), z = v => (v.startsWith('Zweig ') ? v.replace('arbeit/', 'arbeit › ') : v).replace(/\|/g, '\\|').replace(/</g, '&lt;'); return `| ${z(id)} | ${z(t)}${abs.length ? `${t ? ' · ' : ''}${abs.length} ${abs.length === 1 ? 'Absatz' : 'Absätze'}` : ''} | ${o} | ${s}${b ? ` (${b})` : ''} | ${plan.wortlaut[id] ? `ändert sich: ${plan.wortlaut[id]}` : ''} |`; }).join('\n')}\n`).join('')}`);
