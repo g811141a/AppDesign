@@ -1,6 +1,6 @@
 # Etappe 1: Stand der Hilfsagenten (Hauptsitzung führt diese Liste)
 
-**Stand 25.12.2026, 23:55 UTC** · Sitzung AppDesign 0078
+**Stand 26.12.2026, 00:30 UTC** · Sitzung AppDesign 0078
 
 | Auftrag | Stand |
 |---|---|
@@ -8,10 +8,10 @@
 | 1.2a Gerüst der Steckbriefe | fertig, nachgeprüft |
 | 1.2 und 1.5 Gruppe 1 bis 6, alle 39 Beans | fertig, nachgeprüft |
 | 1.2 und 1.5 Grundlage (rund 1.000 Sätze, noch ohne Ort) | offen |
-| 1.3a Schichten, Oxlint, Gitleaks | läuft |
+| 1.3a Schichten, Oxlint, Gitleaks | fertig, nachgeprüft |
 | 1.3b Prüfung je Bean, alt gegen neu, Bildvergleich, unbekannte und doppelte Namen | offen |
 | 1.3c axe-core je Bean, Stryker | offen |
-| 1.4 Safari-Modell | läuft |
+| 1.4 Safari-Modell | fertig |
 | 1.2b Seiten ‚Regeln‘, ‚Dokumente‘, ‚Quellen‘ im Bean-Katalog | offen, nach den Steckbriefen |
 | 1.6 Namen | offen, ganz zuletzt |
 
@@ -37,7 +37,9 @@
 - ‚Löschen‘ fragt laut Designrichtlinie 15.4 immer, laut R-4.12 und R-7.10 bei ‚Zuletzt gelöscht‘ nicht: Satz in 15.4 ergänzen? (`… Stand 1.2 Gruppe 3.md`)
 - Drei weitere Unterschiede zu Apple nur im Text: Pfeile an wischbaren Reihen am iPhone, kein Federn am Rand (R-2.1), Auswahl-Kapsel mit mehr Segmenten und mehreren Auswahlen (`… Stand 1.2 Gruppe 5.md`)
 - ‚Neue Version wird geladen‘ hat kein Vorbild bei Apple und fehlt in der Tabelle der Abweichungen (`… Stand 1.2 Gruppe 6.md`)
+- **Zwei Wackler in WebKit** (Meldepflicht, 0 Nr. 2): `kapsel-iphone` 2 von 3 rot (R-3.2, Pfeile am iPad), mit unverändertem 5.26.0 auch 1 von 2; `ablauf-abspielen` einmal rot, danach dreimal grün. Ins Backlog, mit welcher Priorität?
+- Das Safari-Modell weicht an zwei Stellen von Messungen ab (Tastatur schließen am iPhone hoch, öffnen am iPad quer): beim nächsten Messen am Gerät klären (`… Stand 1.4.md`)
 
-## Übergabe geplant
+## Übergabe
 
-Die Hauptsitzung steht um 23:55 UTC bei rund 392.000 Token. Sie übergibt an 0079, sobald die laufenden Aufträge (1.2 Gruppe 3, 5 und 6, 1.3a, 1.4) fertig sind, denn laufende Hilfsagenten lassen sich nicht mitgeben.
+0078 hat am 26.12.2026 an 0079 übergeben, als kein Hilfsagent mehr lief. Ab hier führt 0079 diese Liste.

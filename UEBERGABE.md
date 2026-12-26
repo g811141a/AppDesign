@@ -1,6 +1,6 @@
 # Übergabe an die nächste Sitzung
 
-**Stand 26.12.2026** · geschrieben in ‚AppDesign 0078‘ vor der Arbeitsgrenze, mitten in Etappe 1 (Zusammenarbeitsmodell 0 Nr. 13). Gilt auf dem Zweig `bau-0063-nacht`, auf `main` steht eine ältere. Nächste Chatnummer: **0079**, danach 0080. Sitzungsgröße 0078: @@KONTEXT@@ Token, nie zusammengefasst.
+**Stand 26.12.2026** · geschrieben in ‚AppDesign 0078‘ vor der Arbeitsgrenze, mitten in Etappe 1 (Zusammenarbeitsmodell 0 Nr. 13). Gilt auf dem Zweig `bau-0063-nacht`, auf `main` steht eine ältere. Nächste Chatnummer: **0079**, danach 0080. Sitzungsgröße 0078: rund 431.852 Token, nie zusammengefasst.
 
 ## 1. Lagebild
 
@@ -20,7 +20,6 @@
 
 | Auftrag | Hinweise |
 |---|---|
-| **1.4 Abschluss** | @@S14@@ |
 | **1.3b** Prüfung je Bean im Katalog, alt gegen neu, Bildvergleich, Meldung unbekannter und doppelter Namen | mit Browser, zuerst das Gerüst an einer Bean, dann der Rest. Ein eingebauter Unterschied muss in allen dreien rot werden |
 | **1.3c** axe-core je Bean, Stryker für Code ohne Browser | Konzept 15.11. Unsere Regeln gehen vor, Ausnahmen mit Grund |
 | **1.2 und 1.5, Grundlage** | Empfehlung: jetzt nur `sources.json` und die Abweichungen der Grundlage. Die rund 1.000 Sätze ohne Bean bleiben in der Designrichtlinie, denn das Zusammenspiel fasst erst Schritt 4.5 neu. So im Plan nachlesen, bevor es beauftragt wird |
@@ -35,7 +34,7 @@
 - **1.1:** `v6/` ergibt zusammengesetzt Zeichen für Zeichen 5.26.0 (`werkzeug/assemble.mjs --check`).
 - **1.2 und 1.5 für alle 39 Beans:** Steckbriefe gefüllt, jeder zugeordnete Satz nachgewiesen (`werkzeug/beans.mjs`, `werkzeug/brief.mjs <bean>`).
 - **1.3a:** Prüfung der Schichten vorläufig mit eigenem Werkzeug (`werkzeug/layers.mjs`), Vorlage `arbeit/APD-149 0078 Oxlint oder eigene Prüfung.md`. Gitleaks in `los` und vor dem Hochladen: **`node werkzeug/secrets.mjs --push origin <Zweig>` statt `git push`**.
-- **1.4:** `tests/safari-facts.json` mit allen 29 Erfahrungen, das Modell liest seine Zahlen dort.
+- **1.4:** `tests/safari-facts.json` mit allen 29 Erfahrungen, das Modell liest seine Zahlen dort. App-Prüfungen mit dem Modell: Chromium 14 von 14 grün, WebKit 12 grün, zwei wackeln (`kapsel-iphone`, `ablauf-abspielen`), `kapsel-iphone` auch mit unverändertem 5.26.0.
 - **Selbsttest des Veröffentlichens:** Ursache der acht roten Fälle behoben, sie lag nur im Selbsttest.
 - **Geheimnisse in der ganzen Geschichte:** keine gefunden. Gitleaks lief über die vollständigen Kopien aller drei Repos mit allen Zweigen (AppDesign 2144, ReiseLogBuch 750, ReiseLogBuch-Import 24 geprüfte Commits).
 - Die Zweige `probe-0078-precompact`, `probe-0-6-ohne-sperre` und `probe-0-6-mit-sperre` sind erledigt und nicht zu übernehmen.
