@@ -43,6 +43,11 @@ export default {
       const h = keyboardHandle(t.page); await h.toTop(LINE); await t.settle(); const before = (await h.look(LINE)).scrollTop; await h.tap(LINE); await h.opened(); await t.settle(); const l = await h.look(LINE); t.is('R-4.5 rollt nichts', [l.scrollTop, l.focus], [before, true]);
       await t.page.evaluate(() => { visualViewport.dispatchEvent(new Event('resize')); visualViewport.dispatchEvent(new Event('scroll')); }); await t.settle(); t.is('APD-34/F-3 auch nicht bei der nächsten Meldung von Safari', (await h.look(LINE)).scrollTop, before);
     }],
+    ['Zu hohes Feld', async t => {   // 20 Zeilen, höher als der Platz über der Tastatur
+      const h = keyboardHandle(t.page); await t.page.evaluate(() => { const f = document.querySelector('#bkFiText'); f.value = Array.from({ length: 20 }, (_, i) => `Zeile ${i + 1}`).join('\n'); AD.field.sizeToFit(f); }); await h.leave(); await h.closed(); await h.toBottom(TEXT); await t.settle(); await h.tap(TEXT); await h.opened(); await t.settle();
+      const l = await h.look(TEXT); t.ok(`R-4.5 die letzte Zeile und eine halbe darunter sind zu sehen (${l.caretGap})`, l.focus && lineAndHalf(l)); await h.scrollTo(TEXT, l.scrollTop - 300); await t.page.evaluate(() => { visualViewport.dispatchEvent(new Event('resize')); }); await t.settle(); const back = await h.look(TEXT); t.ok(`R-4.5 bei der nächsten Meldung von Safari wieder (${back.caretGap})`, lineAndHalf(back));
+      await h.leave(); await h.closed(); await t.page.evaluate(() => { const f = document.querySelector('#bkFiText'); f.value = ''; AD.field.sizeToFit(f); }); await h.scrollTo(TEXT, 0); await t.settle(); await h.tap(LINE); await h.opened();
+    }, behaviour],
     ['Tastatur-Taste', async t => { const h = keyboardHandle(t.page); await h.keyboardKey(); await h.closed(); await t.settle(); t.is('APD-36/B-6 das Feld gibt den Fokus ab', (await h.look(LINE)).focus, false); await h.scrollTo(LINE, 0); }, behaviour],
     // ---------- im Fenster ----------
     ['Fenster, Notiz angetippt', async t => {
@@ -97,7 +102,7 @@ export default {
   ],
   counterchecks: {
     rule: { red: ['test'], both: true, file: 'beans/keyboardlayoutguide/bean.js', from: 'const abstand = d ? 16 : 28;', to: 'const abstand = d ? 16 : 40;', steps: ['Safari-Modell an', 'Feld unter der Tastatur', 'Feld gewechselt'] },
-    behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/keyboardlayoutguide/bean.js', from: 'if (offen && feld) { kbMerken(feld); feldZeigen(feld); }', to: 'if (offen && feld) { kbMerken(feld); }', steps: ['Safari-Modell an', 'Feld unter der Tastatur'] },
+    behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/keyboardlayoutguide/bean.js', from: "root.setProperty('--vv-h', Math.round(h) + 'px');", to: "root.setProperty('--vv-h', Math.round(h) + 60 + 'px');", steps: ['Safari-Modell an', 'Feld unter der Tastatur'] },
     structure: { red: ['compare'], file: 'beans/keyboardlayoutguide/bean.js', from: "const KB_SPEICHER = 'appdesign.tastatur';", to: "const KB_SPEICHER = 'appdesign.tastatur', KB_NEU = localStorage.setItem('appdesign.neu', '1');", steps: ['Ohne Tastatur'] },
   },
 };
