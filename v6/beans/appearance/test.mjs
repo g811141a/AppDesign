@@ -1,6 +1,7 @@
 // Prüfungen der Bean appearance (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs appearance. Die Fälle T-34 bis T-36 (APD-135) stammen aus tests/katalog.mjs, J-1 bis J-12 (APD-120) aus tests/hig.mjs.
 // Anderswo geprüft: Glas in jeder Ansicht der App, Ausgabe ohne Unschärfe und alles Übrige deckend (R-3.9) hig.mjs, Menü und Schalter menu, Backup bringt die Wahl nur mit, wenn das Gerät noch keine hat backup,
 // Platz im Mehr-Menü der App ReiseLogBuch/tests/ablauf-glas.mjs, R-1.13 tests/beans.mjs und tests/doku.mjs. Nur am Gerät: Lesbarkeit und Flüssigkeit
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { appearanceHandle } from './handle.mjs';
 
 const behaviour = { dark: false }, handle = t => appearanceHandle(t.page), OTHER = { light: 'dark', dark: 'light' };
@@ -9,9 +10,9 @@ const change = (scheme, preferred, glass = 'ein') => `change · ${preferred} · 
 // Über die Kapsel, ein Menü und eine untere Leiste wie am iPhone liegt Inhalt: nur so sieht man Glas
 const bottomBar = () => { const n = document.createElement('nav'); n.setAttribute('aria-label', 'Untere Leiste'); n.id = 'ownBar'; n.innerHTML = `<div class="bbar"><div class="searchbox"><input type="search" aria-label="Suchen" placeholder="Suchen"></div><button type="button" class="round" aria-label="Neu">${AD.ic('plus')}</button></div>`; document.body.append(n); };
 const submenu = (chosen, glass) => [...['Automatisch', 'Hell', 'Dunkel'].map(n => `${n} menuitemcheckbox ${n === chosen}`), '—', `Glas switch ${glass}`];
-// Seite nur mit ui.js und design.css, ohne die Daten einer App
-const BARE = `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Ohne storage</title><link rel="stylesheet" href="../v5/design.css"></head><body><aside id="side" hidden></aside><main id="app"><button type="button" id="sideMore" aria-haspopup="menu" aria-expanded="false">Mehr</button></main><dialog id="dlg"></dialog><dialog id="msg"></dialog>
-<script src="../v5/ui.js"></script><script>document.getElementById('sideMore').onclick = e => AD.presentation.present('menu', [AD.appearance.menuItem()], { sourceItem: e.currentTarget }); AD.appearance.refresh();</script></body></html>`;
+// Seite nur mit ui.js und design.css, ohne die Daten einer App. Sie liegt als Datei im Ausgabeordner (nicht im Repo): Eine nur untergeschobene Seite darf in WebKit keine Dateien laden
+const BARE_URL = new URL('../../../werkzeug/out/bean/ohne-storage.html', import.meta.url), BARE = `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Ohne storage</title><link rel="stylesheet" href="../../../v5/design.css"></head><body><aside id="side" hidden></aside><main id="app"><button type="button" id="sideMore" aria-haspopup="menu" aria-expanded="false">Mehr</button></main><dialog id="dlg"></dialog><dialog id="msg"></dialog>
+<script src="../../../v5/ui.js"></script><script>document.getElementById('sideMore').onclick = e => AD.presentation.present('menu', [AD.appearance.menuItem()], { sourceItem: e.currentTarget }); AD.appearance.refresh();</script></body></html>`;
 
 export default {
   objects: () => ({ appearance: AD.appearance }),
@@ -37,11 +38,11 @@ export default {
       if (t.browser !== 'chromium') return; const cdp = await t.page.context().newCDPSession(t.page), h = handle(t); await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }, { name: 'prefers-color-scheme', value: t.theme }] }); t.is('APD-62/L-4 deckend, auch wenn ‚Glas‘ an ist', [(await h.glass()).buttons, (await h.look()).opaque], ['deckend', false]);
       await cdp.send('Emulation.setEmulatedMedia', { features: [] }); await cdp.detach(); await h.device(t.theme); await t.settle(); await t.events();
     }, behaviour],
-    ['Neu geladen (J-3)', async t => { t.is('APD-120/J-3 die Wahl bleibt', await t.onDevice({}, async page => { const h = appearanceHandle(page); await h.press('dark'); await h.press('glass'); await page.reload(); await page.waitForFunction(() => window.__katalog); return [await h.look(), await h.pressed()]; }), [look('dark', 'dark', true), ['dark']]); }, behaviour],
+    ['Neu geladen (J-3)', async t => { t.is('APD-120/J-3 die Wahl bleibt', await t.onDevice({}, async page => { const h = appearanceHandle(page); await h.press('dark'); await h.press('glass'); await page.reload(); await page.waitForFunction(() => window.__katalog); return [await h.look(), await h.saved()]; }), [look('dark', 'dark', true), ['dark', false]]); }, behaviour],
     ['Ohne storage (T-36)', async t => {
       t.is('APD-135/T-36 die Wahl gilt nur auf der Seite, nichts gespeichert', await t.onDevice({ colorScheme: 'dark' }, async page => {
-        const url = new URL('ohne-storage.html', page.url()).href; await page.route(url, r => r.fulfill({ body: BARE, contentType: 'text/html; charset=utf-8' })); const ready = () => page.waitForFunction(() => typeof AD !== 'undefined' && AD.appearance), h = appearanceHandle(page), keys = () => page.evaluate(() => JSON.stringify(localStorage)), idle = () => page.evaluate(() => window.__idle());
-        await page.goto(url); await ready(); const first = await h.look(), before = await keys(); await h.openMenu(); await idle(); await h.openSubmenu(); await idle(); await h.glassSwitch().evaluate(b => b.click()); await idle(); await h.choose('Hell'); await idle(); const chosen = await h.look(), same = await keys() === before; await page.reload(); await ready(); return [first, chosen, same, await h.look()];
+        mkdirSync(new URL('./', BARE_URL), { recursive: true }); writeFileSync(BARE_URL, BARE); const ready = () => page.waitForFunction(() => typeof AD !== 'undefined' && AD.appearance), h = appearanceHandle(page), keys = () => page.evaluate(() => JSON.stringify(localStorage)), idle = () => page.evaluate(() => window.__idle());
+        await page.goto(BARE_URL.href); await ready(); const first = await h.look(), before = await keys(); await h.openMenu(); await idle(); await h.openSubmenu(); await idle(); await h.glassSwitch().evaluate(b => b.click()); await idle(); await h.choose('Hell'); await idle(); const chosen = await h.look(), same = await keys() === before; await page.reload(); await ready(); return [first, chosen, same, await h.look()];
       }), [look('dark', 'auto'), look('light', 'light', true), true, look('dark', 'auto')]);
     }, behaviour],
     ['Schnittstelle', async t => {
