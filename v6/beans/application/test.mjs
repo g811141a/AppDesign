@@ -11,6 +11,7 @@ const hides = (what, open, close) => async t => { const h = applicationHandle(t.
 const place = async (t, big) => { const p = await applicationHandle(t.page).place(); t.ok(`APD-195/T-10 T-11 mittig im freien Bereich, ganz zu sehen (${JSON.stringify(p)})`, p.offset <= 1 && p.left >= 0 && p.right >= 0 && p.top >= 0 && p.bottom >= (big ? 0 : 20)); };
 
 export default {
+  invisible: 'die Bean hat kein eigenes CSS, das Fenster zeichnet alert, die Karte notice',
   objects: () => window.probe ? { probe: window.probe } : {},
   steps: [
     ['Ansehen', async t => { const h = applicationHandle(t.page); t.is('Versionszeile, geladene Fassung', [await h.rows(), await h.message(), await t.events()], [{ 'Versionszeile (versionItem)': `Bean-Katalog · Version ${VERSION} · AppDesign ${VERSION}`, 'Geladen (loaded)': `ui.js ${VERSION} · design.css ${VERSION}`, 'Andere Fassung? (outdated)': 'nein' }, null, []]); }],
@@ -70,6 +71,5 @@ export default {
     rule: { red: ['test'], both: true, file: 'beans/application/bean.js', from: 'const UPDATE_EVERY = 600000;', to: 'const UPDATE_EVERY = 900000;', steps: ['Start', 'Wann gefragt'] },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/application/bean.js', from: 'const off = busy();', to: 'const off = false;', steps: ['Start', 'Neue Version', 'Fenster offen'] },
     structure: { red: ['compare'], file: 'beans/application/bean.js', from: "card.dataset.announced = '1';", to: "card.dataset.announced = '2';", steps: ['Start', 'Neue Version'] },
-    appearance: { red: ['picture'], file: 'beans/application/bean.js', from: "message: '<b>Neue Version</b>'", to: "message: '<b style=\"color:red\">Neue Version</b>'", steps: ['Start', 'Neue Version'] },
   },
 };
