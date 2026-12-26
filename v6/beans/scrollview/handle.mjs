@@ -16,7 +16,7 @@ export const scrollviewHandle = page => {
     look: () => page.evaluate(() => {
       const seen = e => e.getClientRects().length > 0 && getComputedStyle(e).visibility === 'visible' && getComputedStyle(e).opacity > 0, box = e => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height }; };
       const c = document.querySelector('.ad-scrollview-buttons'), f = document.querySelector('.ad-scrollview-fastscroll'), g = f.querySelector('.ad-scrollview-handle'), l = f.querySelector('.ad-scrollview-label');
-      return { arrows: [...c.children].filter(seen).map(b => b.getAttribute('aria-label')), capsule: box(c), handle: seen(g) ? box(g.firstElementChild) : null, reach: box(g), track: box(f), label: seen(l) ? l.textContent : null, labelBox: box(l), slider: [g.getAttribute('role'), g.getAttribute('aria-label'), g.getAttribute('aria-valuenow'), g.getAttribute('aria-valuetext')], content: box(document.querySelector('#rolle') ?? document.body), bar: box(document.querySelector('.ad-navigationbar') ?? document.body) };
+      return { arrows: [...c.children].filter(seen).map(b => b.getAttribute('aria-label')), capsule: box(c), button: [...c.children].filter(seen).map(b => [box(b).width, box(b).height]), handle: seen(g) ? box(g.firstElementChild) : null, reach: box(g), track: box(f), label: seen(l) ? l.textContent : null, labelBox: box(l), slider: [g.getAttribute('role'), g.getAttribute('aria-label'), g.getAttribute('aria-valuenow'), g.getAttribute('aria-valuetext')], content: box(document.querySelector('#rolle') ?? document.body), bar: box(document.querySelector('.ad-navigationbar') ?? document.body) };
     }),
   };
 };

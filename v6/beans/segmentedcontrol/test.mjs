@@ -6,6 +6,8 @@ const DAYS = 'bkScKapsel', FITS = 'bkScPasst', ROW = 'bkScZeile';
 const behaviour = { dark: false };
 const START = { arrows: '›', faded: true, swipes: true }, MIDDLE = { arrows: '‹›', faded: true, swipes: true }, END = { arrows: '‹', faded: true, swipes: true }, ALL = { arrows: '', faded: false, swipes: false };
 const swiped = (id, to, expected) => async t => { const h = segmentedcontrolHandle(t.page, id); await h.show(); await h.swipe(to); await t.settle(); t.is('R-5.4 Verlauf und Pfeil nur, wo es weitergeht', await h.look(), expected); };
+// Auf die ruhende Seite warten, nicht auf eine Zeit: Unter Last meldet WebKit die neue Größe erst nach über 0,5 s
+const waits = t => ({ settle: () => t.settle(), resize: s => t.resize(s.width, s.height) });
 
 export default {
   objects: () => ({ segmentedcontrol: AD.segmentedcontrol }),
@@ -35,10 +37,10 @@ export default {
     }],
     ['Größe zurück', async t => { await (t.phone ? t.resize(402, 812) : t.resize(1194, 802)); }],
     ['Kapsel wie im Katalog geprüft (T-38 bis T-41)', async t => {
-      const list = []; for (const [id, options] of [[DAYS, { drehen: t.phone, schmaler: t.phone ? null : 700 }], [FITS, {}], [ROW, { drehen: t.phone }]]) { await segmentedcontrolHandle(t.page, id).show(); await t.settle(); list.push(...await checkKapsel(t.page, { sel: `#${id}`, where: id, ...options })); }
+      const list = []; for (const [id, options] of [[DAYS, { drehen: t.phone, schmaler: t.phone ? null : 700 }], [FITS, {}], [ROW, { drehen: t.phone }]]) { await segmentedcontrolHandle(t.page, id).show(); await t.settle(); list.push(...await checkKapsel(t.page, { sel: `#${id}`, where: id, ...waits(t), ...options })); }
       t.is('APD-135/T-38 bis APD-135/T-41', list, []);
     }, behaviour],
-    ['Bewegung reduzieren (T-38)', async t => { await t.page.emulateMedia({ reducedMotion: 'reduce' }); await segmentedcontrolHandle(t.page, DAYS).show(); await t.settle(); t.is('APD-135/T-38 Pfeile ohne Überblenden', await checkKapsel(t.page, { sel: `#${DAYS}` }), []); }, behaviour],
+    ['Bewegung reduzieren (T-38)', async t => { await t.page.emulateMedia({ reducedMotion: 'reduce' }); await segmentedcontrolHandle(t.page, DAYS).show(); await t.settle(); t.is('APD-135/T-38 Pfeile ohne Überblenden', await checkKapsel(t.page, { sel: `#${DAYS}`, ...waits(t) }), []); }, behaviour],
     ['Bewegung wieder normal', async t => { await t.page.emulateMedia({ reducedMotion: null }); }, behaviour],
     ['Schrift ax5', async t => { await t.textSize('ax5'); const h = segmentedcontrolHandle(t.page, DAYS); await h.show(); await h.swipe(0); await t.settle(); t.is('R-1.10 große Schrift', await h.look(), START); }, behaviour],
     ['Schrift zurück', async t => { await t.textSize(null); }, behaviour],
@@ -52,6 +54,7 @@ export default {
     }, behaviour],
   ],
   counterchecks: {
+    resized: { red: ['test'], both: true, file: 'beans/segmentedcontrol/bean.js', from: 'new ResizeObserver(fade).observe(strip);', to: '', view: 'iPhone', steps: ['wie im Katalog'] },   // ohne neue Pfeile nach dem Drehen
     rule: { red: ['test'], both: true, file: 'beans/segmentedcontrol/bean.js', from: 'if (chosen.has(value)) return; chosen.clear();', to: 'chosen.clear();', steps: ['Genau einer'] },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/segmentedcontrol/bean.js', from: 'strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 2', to: 'true', steps: ['Kapsel Ende'] },
     structure: { red: ['compare'], file: 'beans/segmentedcontrol/bean.css', from: 'opacity: 0; transition: opacity .2s;', to: 'opacity: 0; transition: opacity .6s;', steps: ['geöffnet'] },

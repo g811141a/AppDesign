@@ -2847,14 +2847,15 @@ export async function checkLangDruecken(p, { sel, frage = '.pop, .menu', dauer =
 // reduzieren‘: sofort); Antippen unter dem Pfeil wählt den Eintrag darunter (der Pfeil fängt nichts ab), Wählen ändert weder Breite
 // noch Pfeile; Drehen bzw. ein schmaleres Fenster stellt Verlauf und Pfeile neu, der Rollstand bleibt. sel: die Rollfläche (.ad-segmentedcontrol-scroll);
 // drehen: true dreht die Ansicht hin und zurück; schmaler: Breite in px für K7 (Fenster schmaler, iPad geteilt). Gibt Fehler zurück.
-export async function checkKapsel(p, { sel, drehen = false, schmaler = null, where = '' } = {}) {
+export async function checkKapsel(p, { sel, drehen = false, schmaler = null, where = '', settle = ms => wait(p, ms), resize = async g => { await p.setViewportSize(g); await wait(p, 500); } } = {}) {
+  // settle, resize (Etappe 1, APD-149): warten, bis die Seite ruht, statt eine feste Zeit – unter Last meldet WebKit Rollen und neue Größe erst später (tests/bean.mjs gibt beide mit)
   const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-5.4 ${t}`);
   const lage = () => p.evaluate(sel => { const s = document.querySelector(sel), cap = s.parentElement, pf = x => cap.querySelector(`:scope > .ad-segmentedcontrol-arrow.${x === 'l' ? 'leading' : 'trailing'}`);
     // seit 5.13.0: fehlen die Pfeile (andere Klassen), meldet soll ‚Pfeile – –‘ und pfeile false statt abzubrechen
     const deck = e => e ? +getComputedStyle(e).opacity : NaN;
     return { sl: Math.round(s.scrollLeft), max: Math.round(s.scrollWidth - s.clientWidth), l: !!pf('l')?.classList.contains('visible'), r: !!pf('r')?.classList.contains('visible'),
       ol: deck(pf('l')), or: deck(pf('r')), dauer: pf('r') ? getComputedStyle(pf('r')).transitionDuration : '', pfeile: !!pf('l') && !!pf('r'), breite: Math.round(cap.getBoundingClientRect().width) }; }, sel);
-  const rolle = async x => { await p.evaluate(([sel, x]) => { const s = document.querySelector(sel); s.scrollLeft = x === 'ende' ? s.scrollWidth : x === 'mitte' ? (s.scrollWidth - s.clientWidth) / 2 : x; }, [sel, x]); await wait(p, 300);
+  const rolle = async x => { await p.evaluate(([sel, x]) => { const s = document.querySelector(sel); s.scrollLeft = x === 'ende' ? s.scrollWidth : x === 'mitte' ? (s.scrollWidth - s.clientWidth) / 2 : x; }, [sel, x]); await settle(300);
     // seit 4.37.0: unter Last läuft das Überblenden (0,2 s, geprüft über ‚dauer‘) später zu Ende – auf sein Ende warten, dann messen
     await p.evaluate(sel => Promise.all([...document.querySelector(sel).parentElement.querySelectorAll(':scope > .ad-segmentedcontrol-arrow')].flatMap(e => e.getAnimations()).map(a => a.finished.catch(() => {}))), sel);
     return lage(); };
@@ -2878,23 +2879,23 @@ export async function checkKapsel(p, { sel, drehen = false, schmaler = null, whe
       return { x, y, im: !!u && s.contains(u) && (!e || s.contains(e)), druck: e?.getAttribute('aria-pressed') ?? null }; }, sel);
     if (!ziel.im) E('K9: unter dem Pfeil › liegt nicht die Kapsel bzw. Wischzeile – der Pfeil fängt das Antippen ab');
     else if (ziel.druck !== null) {
-      await p.mouse.click(ziel.x, ziel.y); await wait(p, 300);
+      await p.mouse.click(ziel.x, ziel.y); await settle(300);
       const y = await lage(), jetzt = await p.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('button')?.getAttribute('aria-pressed'), [ziel.x, ziel.y]);
       if (jetzt === ziel.druck) E('K9: Antippen unter dem Pfeil › wählt den Eintrag darunter nicht');
       if (y.breite !== x.breite) E(`K10: Wählen ändert die Breite der Kapsel (${x.breite} → ${y.breite} px)`);
       soll('K10 nach dem Wählen', y, y.sl > 2, y.sl < y.max - 2);
-      await p.mouse.click(ziel.x, ziel.y); await wait(p, 300);
+      await p.mouse.click(ziel.x, ziel.y); await settle(300);
     }
   }
   // K6 / K7: Drehen bzw. schmaler – Verlauf und Pfeile neu, Rollstand bleibt (soweit möglich)
   const vp = p.viewportSize();
   for (const [k, gr] of [drehen && ['K6 gedreht', { width: vp.height, height: vp.width }], schmaler && ['K7 schmaler', { width: schmaler, height: vp.height }]].filter(Boolean)) {
     const vor = await rolle(x.max > 2 ? 'mitte' : 0);
-    await p.setViewportSize(gr); await wait(p, 500);
+    await resize(gr);
     let n = await lage();
     soll(k, n, n.sl > 2, n.sl < n.max - 2);
     if (Math.abs(n.sl - Math.min(vor.sl, n.max)) > 2) E(`${k}: Rollstand der Kapsel ${vor.sl} → ${n.sl} px (Ende ${n.max}) – soll bleiben`);
-    await p.setViewportSize(vp); await wait(p, 500);
+    await resize(vp);
     n = await lage();
     soll(`${k} und zurück`, n, n.sl > 2, n.sl < n.max - 2);
   }

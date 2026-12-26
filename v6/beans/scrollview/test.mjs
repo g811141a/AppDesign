@@ -8,7 +8,7 @@ const UP = 'Nach oben', DOWN = 'Ans Ende', TITLE = '#bar .ad-navigationbar-title
 const near = (a, b, d = 1) => Math.abs(a - b) <= d;
 const h = t => scrollviewHandle(t.page);
 const press = (t, name) => t.page.locator('#bkProbe').getByRole('button', { name, exact: true }).evaluate(b => b.click());
-const rows = async (t, n) => { if (await t.page.locator('#bkSvList [data-keep]').count() !== n) { await h(t).scroll(0); await press(t, '60 Zeilen'); } await t.settle(); };
+const rows = async (t, n) => { if (await t.page.locator('#bkSvList [data-keep]').count() !== n) { await h(t).scroll(0); await press(t, `${n} Zeilen`); } await t.settle(); };
 const size = t => t.page.evaluate(() => { const s = AD.scrollview; return { max: s.max, height: s.element.clientHeight }; });
 const to = async (t, y) => { await h(t).scroll(y); await t.settle(); };
 const open = async (t, key) => { await t.page.evaluate(k => AD.scrollview.open(k && document.querySelector(`[data-keep="${k}"]`)), key); await t.settle(); };
@@ -16,7 +16,7 @@ const open = async (t, key) => { await t.page.evaluate(k => AD.scrollview.open(k
 const same = (a, b, d = 2) => a.top === b.top && near(a.offset, b.offset, d);
 // Tastatur nachgebildet: Der sichtbare Bereich wird niedriger, das Fenster nicht
 const keyboard = async (t, height) => { await t.page.evaluate(height => { const real = window.__vv ??= window.visualViewport; if (height) { const fake = { height, width: innerWidth, offsetTop: 0, offsetLeft: 0, pageTop: 0, pageLeft: 0, scale: 1, addEventListener() {}, removeEventListener() {} }; Object.defineProperty(window, 'visualViewport', { configurable: true, get: () => fake }); } else Object.defineProperty(window, 'visualViewport', { configurable: true, get: () => real }); real.dispatchEvent(new Event('resize')); }, height); await t.settle(); };
-const sheet = t => t.page.evaluate(() => { AD.presentation.present('sheet', `<form method="dialog">${AD.dlgHead('Zeile')}<div class="dlg-body">${'<p>Langer Text im Fenster.</p>'.repeat(60)}</div></form>`, {}); });
+const sheet = t => t.page.evaluate(() => { AD.presentation.present('sheet', `<form method="dialog">${AD.dlgHead('Zeile')}<div class="dlg-body"><button type="button">Oben</button>${'<p>Langer Text im Fenster.</p>'.repeat(60)}</div></form>`, {}); });
 
 export default {
   objects: () => ({ scrollview: AD.scrollview }),
@@ -24,7 +24,7 @@ export default {
     ['Ansehen', async t => {
       await t.page.addStyleTag({ content: '* { overflow-anchor: none !important; }' });   // Safari hält die Stelle nicht, Chromium soll nicht aushelfen
       const l = await h(t).look(), v = t.page.viewportSize(); t.is('R-2.1 der Inhalt füllt den Rahmen unter der Kopfzeile', [near(l.content.top, l.bar.bottom), l.content.bottom, l.content.right], [true, v.height, v.width]); t.is('ganz oben nur ‚Ans Ende‘, kein Griff', [l.arrows, l.handle], [[DOWN], null]);
-      t.is('R-3.2 unten rechts, 16 px, 44 px breit', [v.width - l.capsule.right, v.height - l.capsule.bottom, Math.round(l.capsule.width)], [16, 16, 45]);
+      t.is('R-3.2 unten rechts, 16 px, Schaltfläche 44 px', [v.width - l.capsule.right, v.height - l.capsule.bottom, l.button], [16, 16, [[44, 44]]]);
     }],
     ['60 Zeilen, Mitte', async t => {
       await rows(t, 60); const top = await h(t).look(); await to(t, (await size(t)).max / 2); const l = await h(t).look(); t.is('R-3.2 beide Pfeile, der Griff ist nach 1,5 s Ruhe weg', [l.arrows, l.handle], [[UP, DOWN], null]); t.is('die Kapsel steht unten fest und wird nur höher', [l.capsule.bottom, l.capsule.right, l.capsule.height > top.capsule.height + 40], [top.capsule.bottom, top.capsule.right, true]);
@@ -63,7 +63,7 @@ export default {
     ['Rollen angehalten', async t => {
       if ((await t.page.locator('#rolle').count()) === 0) { await t.page.locator('#side [data-bean="scrollview"]').click(); await t.settle(); } await rows(t, 60); await to(t, 2000);
       const r = await t.page.evaluate(async () => { const s = AD.scrollview, title = document.querySelector('#bar .ad-navigationbar-title'), row = document.querySelector('.bk-kopf p'), send = (e, type) => e.dispatchEvent(new PointerEvent(type, { pointerId: 51, isPrimary: true, button: 0, bubbles: true, cancelable: true })); send(title, 'pointerdown'); send(title, 'pointerup'); title.click(); while (s.y > 1900) await window.__frame();
-        let clicks = 0; row.onclick = () => { clicks++; }; send(row, 'pointerdown'); const y = s.y; send(row, 'pointerup'); row.click(); for (let i = 0; i < 5; i++) await window.__frame(); const still = s.y === y; row.click(); row.onclick = null; return { moving: y > 0 && y < 1950, still, clicks }; }); t.is('APD-62/H-6 Tippen hält an und löst sonst nichts aus, das nächste wirkt', r, { moving: true, still: true, clicks: 1 }); await t.settle();
+        let clicks = 0; row.onclick = () => { clicks++; }; send(row, 'pointerdown'); const y = s.y; send(row, 'pointerup'); row.click(); for (let i = 0; i < 5; i++) await window.__frame(); const still = s.y === y; row.click(); row.onclick = null; return { moving: y > 0 && y < 1950, still, clicks }; }); t.is('APD-62/H-6 Tippen hält an und löst sonst nichts aus, das nächste wirkt', r, { moving: true, still: true, clicks: 1 }); await to(t, 2000);   // wo es anhält, hängt am Bildtakt
     }, behaviour],
     ['Titel der Seitenleiste', async t => { if (t.phone) return; const list = t.page.locator('#side .side-list'); await list.evaluate(l => { l.scrollTop = 500; }); await t.settle(); await t.page.locator('#side .side-head h2').click(); await t.settle(); t.is('APD-62/H-2 nur ihre Liste', [await list.evaluate(l => l.scrollTop), (await h(t).place()).y > 0], [0, true]); }, behaviour],
 
@@ -101,8 +101,8 @@ export default {
     ['Tastatur, kaum Platz', async t => { await keyboard(t, 180); t.is('APD-33 die Kapsel überdeckt nie die Leiste: ausgeblendet', (await h(t).look()).arrows, []); }],
     ['Tastatur zu', async t => { await keyboard(t, 0); const l = await h(t).look(); t.is('wieder da', [l.arrows, l.content.bottom], [[UP, DOWN], t.page.viewportSize().height]); }],
 
-    ['Kapsel aus', async t => { await press(t, 'Kapsel'); await t.settle(); const off = (await h(t).look()).arrows; await h(t).grab(1500); const l = await h(t).look(); t.is('APD-136/Y-35 nur die Kapsel fehlt', [off, l.arrows, Boolean(l.handle)], [[], [], true]); await h(t).drop(); await press(t, 'Kapsel'); await t.settle(); }, behaviour],
-    ['Griff aus', async t => { await press(t, 'Schnellroll-Griff'); await h(t).scroll(1600); await t.idle(); const l = await h(t).look(); t.is('APD-136/Y-35 nur der Griff fehlt', [l.arrows, l.handle], [[UP, DOWN], null]); await press(t, 'Schnellroll-Griff'); await t.settle(); }, behaviour],
+    ['Kapsel aus', async t => { await press(t, 'Kapsel'); await t.settle(); const off = (await h(t).look()).arrows; await h(t).grab(1500); await t.settle(); const l = await h(t).look(); t.is('APD-136/Y-35 nur die Kapsel fehlt', [off, l.arrows, Boolean(l.handle)], [[], [], true]); await h(t).drop(); await press(t, 'Kapsel'); await t.settle(); }, behaviour],
+    ['Griff aus', async t => { await press(t, 'Schnellroll-Griff'); await h(t).scroll(1600); await t.idle(); const l = await h(t).look(); t.is('APD-136/Y-35 nur der Griff fehlt', [l.arrows, await t.page.locator('.ad-scrollview-fastscroll').evaluate(f => f.hidden)], [[UP, DOWN], true]); await press(t, 'Schnellroll-Griff'); await t.settle(); }, behaviour],
     ['Titel aus', async t => { await press(t, 'Titel antippen'); await to(t, 1500); await t.page.locator(TITLE).click(); await t.settle(); t.is('APD-136/Y-35 rollt nicht', (await h(t).place()).y, 1500); await press(t, 'Titel antippen'); await t.settle(); }, behaviour],
     ['Leerer Zustand', async t => { const html = await t.page.evaluate(() => { const e = document.querySelector('#rolle'), old = [...e.childNodes]; window.__old = old; e.replaceChildren(); e.innerHTML = AD.contentUnavailableHtml({ icon: 'book-open', title: 'Nichts da' }); bar.refresh(); return e.children.length; }); await t.settle(); t.is('R-7.7 ohne Inhalt keine Kapsel, kein Griff', [html, (await h(t).look()).arrows, (await h(t).look()).handle], [1, [], null]); await t.page.evaluate(() => { document.querySelector('#rolle').replaceChildren(...window.__old); bar.refresh(); }); await t.settle(); }, behaviour],
     ['Im Druck', async t => { await t.page.emulateMedia({ media: 'print' }); t.is('nichts auf Bildschirmhöhe begrenzt', await t.page.evaluate(() => [getComputedStyle(document.documentElement).overflowY, getComputedStyle(document.body).overflowY]), ['visible', 'visible']); await t.page.emulateMedia({ media: 'screen' }); await t.settle(); }, behaviour],
