@@ -20,7 +20,7 @@ export const splitviewHandle = page => {
     // Lage der Ebenen, auch mitten im Ziehen
     layout: () => page.evaluate(() => {
       const at = e => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width }; }, moved = e => { const c = getComputedStyle(e); return { x: c.transform === 'none' ? 0 : new DOMMatrixReadOnly(c.transform).e, opacity: Number(c.opacity) }; }, c = getComputedStyle(side), veil = document.querySelector('.nav-schleier'), title = document.querySelector('#bar .ad-navigationbar-title');
-      return { side: at(side), sideMoved: moved(side), appMoved: moved(app), veil: getComputedStyle(veil).display === 'none' ? null : Number(getComputedStyle(veil).opacity), bar: title && at(title.closest('.ad-navigationbar')), title: title && at(title), padding: parseFloat(getComputedStyle(document.body).paddingLeft), radius: c.borderRadius, shadow: c.boxShadow !== 'none', back: c.backgroundColor, page: side.classList.contains('page'), width: AD.splitview.primaryColumnWidth };
+      return { side: at(side), sideMoved: moved(side), appMoved: moved(app), veil: getComputedStyle(veil).display === 'none' ? null : Number(getComputedStyle(veil).opacity), bar: title && at(title.closest('.ad-navigationbar')), content: at(app), radius: c.borderRadius, shadow: c.boxShadow !== 'none', back: c.backgroundColor, page: side.classList.contains('page'), width: AD.splitview.primaryColumnWidth };
     }),
     topRow: () => page.evaluate(() => { const top = document.querySelector('#bar').getBoundingClientRect().bottom; return [...document.querySelectorAll('#rolle [data-own]')].find(e => e.getBoundingClientRect().bottom > top + 1)?.dataset.own; }),
   };
