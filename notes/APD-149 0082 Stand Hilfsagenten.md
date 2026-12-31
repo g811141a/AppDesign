@@ -8,7 +8,7 @@
 | Teil B: Gesten | fertig, 47 → 20 Bezüge, nachgeprüft mit drei eigenen eingebauten Fehlern, zwei Prüflücken geschlossen (`… 0082 Stand 2.2 Teil B.md`) |
 | Teil C: Tastatur und Drehen | fertig, 20 → 6 Bezüge, nachgeprüft mit vier eigenen eingebauten Fehlern, alle rot (`… 0082 Stand 2.2 Teil C.md`) |
 | Teil D: Fenster und Meldungen | fertig, 6 → 0 Bezüge, nachgeprüft mit vier eigenen eingebauten Fehlern, alle rot (`… 0082 Stand 2.2 Teil D.md`) |
-| Voller Lauf aller Beans | ERGEBNIS-VOLL |
+| Voller Lauf aller Beans | 156 von 156 Teilen grün (39 Beans, beide Browser, iPad und iPhone, hell und dunkel, Stand 5e3515cb), auch `field`, das zuvor gewackelt hatte |
 | Reiselogbuch in einer Kopie mit `v6/`: 25 Prüfungen zu Gesten, Tastatur, Drehen und Fenstern | ERGEBNIS-RLB |
 
 ## Entscheidungen des Nutzers (31.12.2026, Sitzung AppDesign 0082, im Fenster)

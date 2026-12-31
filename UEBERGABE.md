@@ -8,7 +8,7 @@
 - **Kein Usertest offen.** P-147, P-148, P-154, P-155 und P-158 sind geprüft und stehen im Backlog des Reiselogbuchs nur im falschen Abschnitt, `lagebild.mjs` meldet sie deshalb.
 - **Reiselogbuch ruht** bis Etappe 4. Ausnahme: Fehler, die Daten verlieren oder verfälschen.
 - **Etappe 2 ist freigegeben** (Nutzer 31.12.2026, Sitzung AppDesign 0080, im Fenster), mit höchstens zwei Hilfsagenten zugleich. Kein Hilfsagent läuft.
-- **Fertig in Etappe 2:** Schritt 2.1 und 2.2. Kein Ring mehr, die Grundlage benutzt keine Bean mehr. ERGEBNIS-VOLL ERGEBNIS-RLB Übersicht: `notes/APD-149 0082 Stand Hilfsagenten.md`.
+- **Fertig in Etappe 2:** Schritt 2.1 und 2.2. Kein Ring mehr, die Grundlage benutzt keine Bean mehr. Voller Lauf aller Beans am 31.12.2026: 156 von 156 Teilen grün. ERGEBNIS-RLB Übersicht: `notes/APD-149 0082 Stand Hilfsagenten.md`.
 - **Zusammenarbeitsmodell 3.36.0, Zentralkern-Architektur 1.2.0, Umsetzungsplan 1.2.4** (PDF noch nicht neu erzeugt).
 
 ## 2. Nächster Schritt (sofort beginnen)
