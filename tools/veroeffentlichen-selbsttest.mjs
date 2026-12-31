@@ -167,7 +167,7 @@ try {
   // V-6 zuerst (danach die App zurück auf den Ausgangsstand), dann V-1
   pruefe(!(await v1({ VEROEFF_GEGENPROBE: 'fassung' })), 'APD-164/V-6 Gegenprobe: übernimmt die Zeile F = … --fassung nicht, ist V-1 rot');
   git(k.app, 'checkout', '-q', '--', '.');
-  pruefe(!(await v1({ VEROEFF_GEGENPROBE: 'recordings' })) && r.code === 0 && !newPlace(lies(k.app, OLD_PLACE)), 'APD-149/N-1 Gegenprobe: ersetzt vorbereiten den alten Ort der Messungen nicht, ist APD-164/V-1 rot');
+  pruefe(!(await v1({ VEROEFF_GEGENPROBE: 'recordings' })) && r.code === 0 && !newPlace(lies(k.app, OLD_PLACE)), 'APD-149/NA-8 Gegenprobe: ersetzt vorbereiten den alten Ort der Messungen nicht, ist APD-164/V-1 rot');
   git(k.app, 'checkout', '-q', '--', '.');
   pruefe(await v1({}), `APD-164/V-1 vorbereiten --app reiselogbuch=${Y} --fassung ${X}: index.html, sw.js (CACHE, AD_FASSUNG – APD-142/S-8) und tests/ laden fassung/${X}/, AD_NEEDED = ${X}, ` +
     `README, PROMPT.md, eigene Designrichtlinie und BACKLOG nennen AppDesign ${X} (Designrichtlinie allgemein ${RA}, Zusammenarbeit allgemein ${ZUS}), version.mjs grün, AppDesign unverändert`);

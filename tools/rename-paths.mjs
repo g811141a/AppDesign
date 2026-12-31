@@ -19,6 +19,8 @@ export const DOCUMENTS = [
   ['README - Zusammenarbeit allgemein.md', 'Zusammenarbeitsmodell.md'], ['README - Zusammenarbeit Versionsgeschichte.md', 'Zusammenarbeitsmodell Versionsgeschichte.md'],
   ['README - Designrichtlinie allgemein.md', 'Designmodell.md'], ['README - Designrichtlinie allgemein Versionsgeschichte.md', 'Designmodell Versionsgeschichte.md'],
 ];
+// Alte Adresse des Bean-Katalogs: Diese Seiten liegen mit Absicht noch dort und leiten weiter (bis Schritt 4.5), sobald der Katalog umgezogen ist. Für einzelne Dateien wie die PDF leitet 404.html
+const REDIRECTS = ['katalog/index.html', 'katalog/entwurf/index.html'], stays = (f, files) => REDIRECTS.includes(f) && files.includes('catalog/index.html');
 // Neuer Ort einer Datei; path zählt ab dem Hauptordner von AppDesign
 export function newPath(path) {
   const document = DOCUMENTS.find(([old]) => old === path), folder = FOLDERS.find(([old]) => path === old || path.startsWith(`${old}/`));
@@ -70,6 +72,8 @@ const isCode = f => /\.(?:mjs|js|html|css)$/.test(f), comment = l => /^\s*(?:\/\
 // Stellen, an denen ein alter Name stehen bleibt: [Datei am neuen Ort, Muster in der Zeile, Grund]. Das Muster umfasst genau die geduldete Stelle
 export const KEEP = [
   ['notes/rebuild/Umsetzungsplan.md', /^\| `[^|]*\| `[^|]*(?:\| (?:1\.6|ab 6)[^|]*)?\|$|`README - Designrichtlinie allgemein\.md`|‚Designrichtlinie‘ wird/, 'die Tabelle alt → neu im Plan'],
+  ['tools/veroeffentlichen.mjs', /'katalog\/(?:entwurf\/)?index\.html'/, 'die Seiten der alten Adresse, bis Schritt 4.5'],
+  ['404.html', /\\\/katalog\\\/\(entwurf|alten Adresse katalog\//, 'erkennt die alte Adresse und leitet weiter'],
   ['UEBERGABE.md', /nennt noch `werkzeug\/`|\*\*`katalog\/`:\*\*/, 'spricht über den alten Namen'],
   ['CLAUDE.md', /Ordner `werkzeug` von ReiseLogBuch-Import|git checkout -- werkzeug\/package-lock\.json/, 'Ordner im Repo ReiseLogBuch-Import'],
   [/^tools\/(?:apps\.json|veroeffentlichen(?:-selbsttest)?\.mjs)$/, /werkzeug\/(?:pruefen\.mjs|package-lock\.json|node_modules)/, 'Ordner im Repo ReiseLogBuch-Import'],
@@ -162,7 +166,7 @@ export const NO_FILE = [
 ];
 export function check(root) {
   const errors = [], kept = [], files = filesOf(root), known = new Set(files), app = join(root, '../ReiseLogBuch'), appHere = existsSync(join(app, 'tests'));
-  for (const f of files) if (newPath(f) !== f) errors.push(`${f} liegt noch am alten Ort, neu ${newPath(f)}`);
+  for (const f of files) if (newPath(f) !== f && !stays(f, files)) errors.push(`${f} liegt noch am alten Ort, neu ${newPath(f)}`);
   for (const f of livingFiles(files)) {
     const text = readFileSync(join(root, f), 'utf8'), living = livingLines(f, text);
     text.split('\n').forEach((line, i) => {
@@ -198,7 +202,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(errors.length ? errors.slice(0, 60).map(e => `✗ Namen: ${e}`).join('\n') + (errors.length > 60 ? `\n✗ Namen: … und ${errors.length - 60} weitere` : '') : `✓ Namen: kein alter Name in ${living} lebenden Dateien, jeder Verweis führt zu einer Datei, ${kept.length} Stellen bleiben mit Grund`);
     process.exitCode = errors.length ? 1 : 0;
   } else {
-    const write = argv.includes('--write'), files = filesOf(root), moves = files.filter(f => newPath(f) !== f); let places = 0, changed = 0;
+    const write = argv.includes('--write'), files = filesOf(root), moves = files.filter(f => newPath(f) !== f && !stays(f, files)); let places = 0, changed = 0;
     for (const f of livingFiles(files).filter(f => !GENERATED.test(f))) {
       const text = readFileSync(join(root, f), 'utf8'), r = renameText(f, text); if (r.text === text) continue;
       changed++; places += r.hits.length;
@@ -208,7 +212,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (write) {
       // Erst der äußere Ordner, dann der innere, der dabei schon mitgewandert ist (arbeit/umbau liegt danach in notes/umbau)
       const depth = ([a]) => a.split('/').length, here = a => `${newPath(dirname(a))}/${a.split('/').at(-1)}`.replace(/^\.\//, '');
-      for (const [a, b] of [...FOLDERS.filter(([a]) => files.some(f => f.startsWith(`${a}/`))).sort((x, y) => depth(x) - depth(y)), ...DOCUMENTS.filter(([a]) => files.includes(a))]) execFileSync('git', ['-C', root, 'mv', here(a), b]);
+      for (const [a, b] of [...FOLDERS.filter(([a]) => moves.some(f => f.startsWith(`${a}/`))).sort((x, y) => depth(x) - depth(y)), ...DOCUMENTS.filter(([a]) => files.includes(a))]) execFileSync('git', ['-C', root, 'mv', here(a), b]);
       // Was Git nicht kennt (werkzeug/out), bleibt beim Umzug eines Ordners liegen: mitnehmen, nie löschen
       for (const [a, b] of FOLDERS) if (existsSync(join(root, a)) && !filesOf(root).some(f => f.startsWith(`${a}/`))) for (const e of readdirSync(join(root, a))) if (!existsSync(join(root, b, e))) renameSync(join(root, a, e), join(root, b, e));
     }

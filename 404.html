@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!-- GitHub Pages zeigt diese Seite für jede Adresse, die es nicht gibt. Dateien des Bean-Katalogs, die unter der alten Adresse katalog/ gesucht werden (zum Beispiel die PDF), findet sie unter
+     catalog/ und behält Suchteil und Sprungziel (APD-149, Umsetzungsplan Schritt 1.6). Die Weiterleitung entfällt in Schritt 4.5. Prüfung: tests/rename-paths.mjs -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seite nicht gefunden</title>
+<script>
+const moved = location.pathname.replace(/\/katalog\/(entwurf(?=\/))?/, (_, drafts) => drafts ? '/catalog/drafts' : '/catalog/');
+if (moved !== location.pathname) location.replace(moved + location.search + location.hash);
+</script>
+</head>
+<body><p>Diese Seite gibt es nicht.</p></body>
+</html>

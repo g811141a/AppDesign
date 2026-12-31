@@ -86,13 +86,13 @@ for (const [gruppe, id, titel] of alles) if (['Regeln', 'Bauteile', 'Abschnitte'
   const mein = saetze.list.filter(s => s.doc === 'Designmodell.md' && (gruppe === 'Regeln' ? s.part === id : gruppe === 'Bauteile' ? s.part.startsWith(`${id} `) : s.part.startsWith(`${id.slice(10)}. `)));
   const lose = mein.filter(s => saetze.state.get(s.id) === 'unverändert' && !saetze.moved.has(s.id)); if (lose.length) fehler.push(`‚${id}‘ gilt als umgezogen, ${lose.length} von ${mein.length} Sätzen stehen nur am alten Ort: ‚${lose[0].text.slice(0, 80)}‘`);
 }
-for (const k of Object.keys(plan.bestand)) if (!benutzt.has(k)) fehler.push(`‚${k}‘ steht in der Liste, aber nicht im Bestand`);
 for (const [f, s] of Object.entries(fest.messungen)) if (!existsSync(`${AD}tests/recordings/${f}`) || sha(lies(`${AD}tests/recordings/${f}`)) !== s) fehler.push(`Messung ‚${f}‘ fehlt oder ist geändert`);
 for (const [f, s] of Object.entries(fest.bilder)) if (!existsSync(AD + f) || sha(readFileSync(AD + f)) !== s) fehler.push(`Vergleichsbild ‚${f}‘ fehlt oder ist geändert`);
 for (const f of fest.dokumente) if (!existsSync(AD + f)) fehler.push(`Arbeitsdokument ‚${f}‘ fehlt`);
 for (const v of fest.fassungen) if (!existsSync(`${AD}fassung/${v}`)) fehler.push(`Fassung ${v} fehlt`);
 // Neue Dateien in AppDesign: keine darf unbemerkt neben dem Bestand entstehen, die niemand einordnet
 for (const d of ['', 'tools/', 'template/', 'v5/']) for (const f of readdirSync(AD + d)) if (statSync(AD + d + f).isFile() && f !== '.git' && !eintrag(`AppDesign/${d}${f}`)) fehler.push(`Datei ‚${d}${f}‘ ist neu und hat keinen Platz`);
+for (const k of Object.keys(plan.bestand)) if (!benutzt.has(k)) fehler.push(`‚${k}‘ steht in der Liste, aber nicht im Bestand`);   // erst hier: Auch eine Datei, die im Umbau dazukam, benutzt ihren Eintrag
 
 const zaehl = (g, s) => alles.filter(a => (!g || a[0] === g) && (!s || eintrag(a[1])?.[1] === s)).length, absGesamt = Object.values(fest.absaetze).reduce((n, a) => n + a.length, 0);
 const staende = ['offen', 'umgezogen', 'bleibt', 'erledigt', 'gestrichen'], zahl = `${alles.length} Einträge, ${alleNummern.size} nummerierte Prüffälle, ${absGesamt} Absätze, ${saetze.list.length} Sätze und ${fest.dokumente.length} Arbeitsdokumente: ${staende.map(s => `${zaehl('', s)} ${s}`).join(', ')}`;

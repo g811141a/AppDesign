@@ -381,6 +381,7 @@ const WERKZEUG_SELBSTTESTS = [['tests/lauf-selbsttest.mjs', ['tests/lauf.mjs', '
   ['tests/layers.mjs', ['tools/layers.mjs', 'tools/layers.json', 'tools/external.mjs', 'tests/layers.mjs', 'v6', 'catalog']],   // Schichten in v6/ und Namen in catalog/ (Schritt 1.3, APD-149)
   ['tests/catalog-pages.mjs', ['tools/catalog-pages.mjs', 'tests/catalog-pages.mjs', 'v6', 'catalog', 'references', 'notes/rebuild', 'Zentralkern-Architektur.md']],   // Seiten im Bean-Katalog (Schritt 1.2, APD-149); ohne das Designmodell, dessen Versionszeile sich jedes Mal ändert
   ['tests/secrets.mjs', ['tools/secrets.mjs', 'tools/gitleaks.toml', 'tools/external.mjs', 'tests/secrets.mjs']],
+  ['tests/rename-paths.mjs', ['tools/rename-paths.mjs', 'tests/rename-paths.mjs', 'ZUORDNUNG.md', 'katalog/index.html', 'katalog/entwurf/index.html', '404.html']],   // Namen von Ordnern und Dokumenten (Schritt 1.6, APD-149)
   ['tests/mutation.mjs', ['tools/mutation.mjs', 'tools/external.mjs', 'tests/mutation.mjs']],   // Stryker an einem kleinen Beispiel (Schritt 1.3, APD-149); der Lauf am echten Code steht darunter
   ['tools/mutation.mjs', ['tools/mutation.mjs', 'tools/mutation.json', 'notes/rebuild/code']],   // Stryker am Code ohne Browser, rund 1,5 min (Zentralkern-Architektur 15.11)
   ['tests/bean.mjs', BEAN_SOURCES], ['tests/bean.mjs', BEAN_SOURCES, ['--browser', 'webkit']],   // jede Bean im Bean-Katalog, alt gegen neu, mit axe-core (Schritt 1.3, APD-149)

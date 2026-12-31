@@ -846,6 +846,9 @@ export function checkKatalog(appDir) {
   // die Seiten ‚Regeln‘, ‚Quellen‘ und ‚Dokumente‘ und die Vergleichsbilder passen zu Steckbriefen, Regelkatalog und Dokumenten (tools/catalog-pages.mjs), Gegenproben in tests/catalog-pages.mjs
   const pages = spawnSync(process.execPath, [fileURLToPath(new URL('tools/catalog-pages.mjs', ad)), '--check'], { encoding: 'utf8' });
   if (pages.status) errors.push(...(pages.stdout + pages.stderr || 'Werkzeug fehlt').trim().split('\n').map(x => `R-1.13 APD-149/K-1 ${x}`));
+  // Ordner und Dokumente mit ihren neuen Namen: kein alter Name in einer lebenden Datei, kein Verweis ins Leere (tools/rename-paths.mjs), Gegenproben in tests/rename-paths.mjs
+  const names = spawnSync(process.execPath, [fileURLToPath(new URL('tools/rename-paths.mjs', ad)), '--check'], { encoding: 'utf8' });
+  if (names.status) errors.push(...(names.stdout + names.stderr || 'Werkzeug fehlt').trim().split('\n').map(x => `R-1.13 APD-149/NA-4 ${x}`));
   return errors;
 }
 
