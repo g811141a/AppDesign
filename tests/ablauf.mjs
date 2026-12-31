@@ -517,14 +517,15 @@ export async function checkClearTouch(p, sel, E, text = 'Eins zwei') {
   }, [130, sel]);
   const lage = () => p.evaluate(sel => { const f = document.querySelector(sel), k = document.querySelector('.ad-field-clear'), a = f.getBoundingClientRect(), r = k?.getBoundingClientRect();
     return { wert: f.value, art: !k ? 'keine Schaltfläche' : k.classList.contains('undo') ? 'Pfeil' : 'ⓧ', rechts: r ? Math.round(a.right - r.right) : null, oben: r ? Math.round(r.top + r.height / 2 - a.top) : null }; }, sel);
-  // warten, bis das Feld ruht (Rollen nach dem Fokus): sonst wandert die Schaltfläche mit der Seite unter dem Finger weg
-  const ruht = () => p.evaluate(async sel => { const f = document.querySelector(sel); let y = ''; for (let i = 0, gleich = 0; i < 60 && gleich < 6; i++) { await new Promise(r => setTimeout(r, 33)); const k = document.querySelector('.ad-field-clear')?.getBoundingClientRect(), n = [f.getBoundingClientRect().top, k?.right, k?.top].join(); gleich = n === y ? gleich + 1 : 0; y = n; } }, sel);
+  // warten, bis das Feld ruht (Rollen nach dem Fokus): sonst wandert die Schaltfläche mit der Seite unter dem Finger weg. Auch die Schaltfläche muss ruhen: Nach dem Loslassen
+  // schrumpft sie in 0,2 s von 1,3-fach auf normal, unter Last beginnt das später, und sie stand 5 px über dem Rand (WebKit, 31.12.2026). Höchstens 2 s, danach wird gemessen, was dasteht
+  const ruht = () => p.evaluate(async sel => { const f = document.querySelector(sel); let y = ''; for (let i = 0, gleich = 0; i < 60 && gleich < 6; i++) { await new Promise(r => setTimeout(r, 33)); const b = document.querySelector('.ad-field-clear'), k = b?.getBoundingClientRect(), n = [f.getBoundingClientRect().top, k?.right, k?.top].join(), lifted = b?.matches('.highlighted, .highlight-fade') || b?.getAnimations().length; gleich = n === y && !lifted ? gleich + 1 : 0; y = n; } }, sel);
   const gehalten = async () => {
     await p.locator(sel).fill(''); await p.locator(sel).focus(); await p.keyboard.type(text); await wait(p, 150);
     await p.locator(sel).scrollIntoViewIfNeeded(); await wait(p, 150); await ruht();
     const soll = await lage(), amPlatz = l => l.rechts !== null && Math.abs(l.rechts - soll.rechts) <= 1 && Math.abs(l.oben - soll.oben) <= 1;
     for (const [was, wert, art] of [['ⓧ', '', 'Pfeil'], ['Pfeil', text, 'ⓧ'], ['ⓧ zum zweiten Mal', '', 'Pfeil']]) {
-      await ruht(); const h = await halte(); await wait(p, 300); const l = await lage(), n = `Finger 130 ms auf ${was}`;
+      await ruht(); const h = await halte(); await wait(p, 300); await ruht(); const l = await lage(), n = `Finger 130 ms auf ${was}`;
       if (!h?.frei) { E(sel, `${n}: ${h ? 'ein anderes Element liegt darüber' : 'keine Schaltfläche'} (APD-124/B-15)`); return; }
       if (!h.gehoben) E(sel, `${n}: die Schaltfläche hebt sich nicht – die Prüfung prüft nichts (APD-124/B-15)`);
       if (h.weg > 1 || !h.unter) E(sel, `${n}: die Schaltfläche rutscht beim Drücken ${h.weg} px weg${h.unter ? '' : ', unter dem Finger liegt etwas anderes'} (APD-124/B-15)`);
