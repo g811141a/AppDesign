@@ -79,6 +79,9 @@ export default {
   counterchecks: {
     rule: { red: ['test'], both: true, file: 'beans/navigationbar/bean.js', from: "symbol(bean.titleSymbol)}${esc(bean.title ?? '')}", to: "symbol(bean.titleSymbol)}${bean.title ?? ''}", steps: ['Titel ist Text (S-44)'] },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/navigationbar/bean.js', from: 'navApp && !navApp.sidebar.shown()', to: 'navApp && navApp.sidebar.shown()', steps: ['Ansehen', 'Ohne Seitenleiste'], view: 'iPad' },
+    early: { red: ['test'], file: 'base/layout.js', from: 'viewport.y > 4', to: 'viewport.y > 3', steps: ['geöffnet', 'Haarlinie ab'] },
+    late: { red: ['test', 'compare', 'picture'], file: 'base/layout.js', from: 'viewport.y > 4', to: 'viewport.y > 5', steps: ['geöffnet', 'Haarlinie ab'] },
+    unheard: { red: ['test', 'compare', 'picture'], file: 'base/layout.js', from: 'onRoll(updateBar);', to: '', steps: ['geöffnet', 'Gerollt'] },
     structure: { red: ['compare'], file: 'beans/navigationbar/bean.js', from: '<span class="ad-navigationbar-leading">', to: '<span class="ad-navigationbar-leading" title="links">', steps: ['geöffnet'] },
     appearance: { red: ['picture'], file: 'beans/navigationbar/bean.css', from: '.ad-navigationbar-title { font-weight: 600;', to: '.ad-navigationbar-title { color: #060; font-weight: 600;', steps: ['geöffnet'] },
   },

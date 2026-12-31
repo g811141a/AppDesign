@@ -25,7 +25,8 @@
 //   a.fitFileName (lesen und setzen) · a.open (nur lesen) · a.showModal(title, message, { wide, action, sourceItem }) → Promise · a.close() · a.on('close', fn) → abmelden
 // CSS nur unter .ad-alert (Fenster), .ad-alert-wide, -form, -head, -message, -buttons, -button (seit 4.66.0 unter der Bean, APD-136 b1; englisch seit 4.67.0).
 const ALERT_RAND = 16;
-const alertLayouts = new Map();   // dialog → layout() jeder AD-Bean alert (placeDialogs und AD-Bean notice rufen sie)
+const alertLayouts = new Map();   // dialog → layout() jeder AD-Bean alert (AD-Bean notice ruft sie, ebenso jede neue Lage der Fenster)
+viewport.on('dialogs', () => alertLayouts.forEach(layout => layout()));
 function createAlert(dialog, { fitFileName = true } = {}) {
   const hoerer = { close: new Set() };
   let fertig = null;

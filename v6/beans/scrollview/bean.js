@@ -28,8 +28,6 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
   // Ereignis scroll: höchstens einmal je Bild, mit der Lage in diesem Bild
   let scrollFrame = 0;
   const announceScroll = () => { if (!listeners.scroll.size || scrollFrame) return; scrollFrame = requestAnimationFrame(() => { scrollFrame = 0; emit('scroll', { y: bean.y }); }); };
-  // Rollen hören (Fenster und Rollbereich): scroll-Ereignisse von Elementen steigen nicht auf – deshalb in der Einfangphase.
-  const onRoll = fn => window.addEventListener('scroll', e => { if (e.target === document || e.target === bean.element) fn(e); }, { capture: true, passive: true });
 
   /* Seite still, solange ein Fenster offen ist (R-7.3) */
 
@@ -484,7 +482,7 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
     keepPlace,
     on(name, fn) { const l = listeners[name]; if (!l || typeof fn !== 'function') return () => {}; l.add(fn); return () => { l.delete(fn); }; },
     [SCROLLVIEW_PART]: {
-      onRoll, onUpdate, leisteHoehe, listenHold, listenTitle, listenButtons, listenTurn, updateFab, lockPage, unlockPage, holdAlign, restoreTop, restoreTurn, KEEP_SEL, keepTurnedFrom, keepTurning, keepTurnReported,
+      onUpdate, leisteHoehe, listenHold, listenTitle, listenButtons, listenTurn, updateFab, lockPage, unlockPage, holdAlign, restoreTop, restoreTurn, KEEP_SEL, keepTurnedFrom, keepTurning, keepTurnReported,
       get textName() { return textName; }, get textPx() { return textPx(); },
     },
   };
@@ -492,7 +490,10 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
 }
 const scrollview = createScrollview(document.body);
 // Teile, die andere Bausteine von ui.js brauchen (Fenster, Kopfzeile, splitview, scrollanchor, Hervorheben); die Apps kennen sie nicht
-const { onRoll, onUpdate, lockPage, unlockPage, holdAlign, updateFab, restoreTop, restoreTurn, KEEP_SEL, keepTurnedFrom, keepTurning, keepTurnReported } = scrollview[SCROLLVIEW_PART];
+const { onUpdate, lockPage, unlockPage, holdAlign, updateFab, restoreTop, restoreTurn, KEEP_SEL, keepTurnedFrom, keepTurning, keepTurnReported } = scrollview[SCROLLVIEW_PART];
+// Rollbereich, Lage und Drehen erfragen Grundlage und Tastatur in viewport. Nach jedem Einstellen der Kopfzeile folgt die Kapsel (Umsetzungsplan Schritt 2.2)
+viewport.connect({ get element() { return scrollview.element; }, get y() { return scrollview.y; }, get turning() { return keepTurning(); } });
+viewport.on('bar', updateFab);
 
 /* ===== part ===== */
 scrollview[SCROLLVIEW_PART].listenHold();   // Seite still: Hörer an dieser Stelle der Reihe

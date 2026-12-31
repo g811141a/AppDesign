@@ -1,36 +1,16 @@
 {
  "about": "Bekannte Ringe zwischen Beans und Bezüge der Grundlage auf Beans, erlaubt bis Umsetzungsplan Schritt 2.2. Erzeugt von tools/beans.mjs --known, darf nur kürzer werden.",
- "count": 20,
+ "count": 6,
  "edges": [
-  "alert → keyboardlayoutguide",
   "alert → presentation",
-  "alert → scrollview",
-  "alert → sheet",
-  "keyboardlayoutguide → alert",
-  "keyboardlayoutguide → scrollview",
-  "menu → keyboardlayoutguide",
-  "menu → sourcehighlight",
   "presentation → alert",
-  "presentation → menu",
-  "presentation → scrollview",
-  "presentation → sheet",
-  "presentation → sourcehighlight",
-  "scrollview → keyboardlayoutguide",
-  "sheet → keyboardlayoutguide",
-  "sheet → scrollview",
-  "sheet → sourcehighlight",
-  "sourcehighlight → sheet",
   "highlight → largecontentviewer",
-  "largecontentviewer → highlight"
+  "largecontentviewer → highlight",
+  "sheet → sourcehighlight",
+  "sourcehighlight → sheet"
  ],
- "baseCount": 7,
+ "baseCount": 1,
  "base": [
-  "base/focus.js → menu: liveAnchor",
-  "base/layout.js → keyboardlayoutguide: seitenHoehe",
-  "base/layout.js → scrollview: onRoll",
-  "base/layout.js → scrollview: scrollview",
-  "base/layout.js → scrollview: updateFab",
-  "base/safearea.js → keyboardlayoutguide: drehRestWeg",
-  "base/safearea.js → keyboardlayoutguide: placeDialogs"
+  "base/focus.js → menu: liveAnchor"
  ]
 }

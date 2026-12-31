@@ -13,5 +13,3 @@ function randOben() {
   else if (randEigen) { randEigen = false; if (root.getPropertyValue('--safe-top') === '0px') root.removeProperty('--safe-top'); return true; }
   return false;
 }
-// Ändert sich der Rand, stellt placeDialogs das Fenster sofort neu (es steht über style.top, R-4.6)
-addEventListener('resize', () => { if (randOben()) placeDialogs(); drehRestWeg(); });

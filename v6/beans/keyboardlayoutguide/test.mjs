@@ -144,6 +144,13 @@ export default {
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/keyboardlayoutguide/bean.js', from: "root.setProperty('--vv-h', Math.round(h) + 'px');", to: "root.setProperty('--vv-h', Math.round(h) + 60 + 'px');", steps: ['Safari-Modell an', 'Feld unter der Tastatur'] },
     cursor: { red: ['test'], file: 'beans/keyboardlayoutguide/bean.js', from: 'textInput.moveToEnd(f); ', to: '', steps: ['Zu hohes Feld, Cursor am Anfang'] },
     glide: { red: ['test'], both: true, file: 'beans/keyboardlayoutguide/bean.js', from: "dlg.classList.add('gleitet'); dlg.classList.toggle('runter', !offen);", to: "dlg.classList.toggle('runter', !offen);", steps: ['Fenster gleitet mit'] },
+    swapped: { red: ['test'], both: true, file: 'beans/keyboardlayoutguide/bean.js', from: "addEventListener('resize', () => { if (randOben()) placeDialogs(); drehRestWeg(); });", to: "addEventListener('load', () => addEventListener('resize', () => { if (randOben()) placeDialogs(); drehRestWeg(); }));", steps: ['Drehen: zuerst'] },   // der erste Hörer läuft zuletzt
+    unplaced: { red: ['test'], both: true, file: 'beans/keyboardlayoutguide/bean.js', from: 'if (randOben()) placeDialogs(); drehRestWeg();', to: 'randOben(); drehRestWeg();', steps: ['Drehen: zuerst'], view: 'iPhone' },
+    turning: { red: ['test'], file: 'beans/keyboardlayoutguide/bean.js', from: 'turning: viewport.turning }', to: 'turning: false }', steps: ['Drehen, während'] },
+    unturned: { red: ['test'], file: 'beans/scrollview/bean.js', from: 'get turning() { return keepTurning(); }', to: 'get turning() { return true; }', steps: ['Drehen, während'] },
+    shifted: { red: ['test'], file: 'base/viewport.js', from: '(viewport.element ? Math.max(0, scrollY) : 0)', to: '0', steps: ['Höhe der Seite'] },
+    rolled: { red: ['test'], file: 'base/viewport.js', from: '(viewport.element ? Math.max(0, scrollY) : 0)', to: 'Math.max(0, scrollY)', steps: ['Höhe der Seite'] },
+    bounced: { red: ['test'], file: 'base/viewport.js', from: '(viewport.element ? Math.max(0, scrollY) : 0)', to: '(viewport.element ? scrollY : 0)', steps: ['Höhe der Seite'] },
     structure: { red: ['compare'], file: 'beans/keyboardlayoutguide/bean.js', from: "const KB_SPEICHER = 'appdesign.tastatur';", to: "const KB_SPEICHER = 'appdesign.tastatur', KB_NEU = localStorage.setItem('appdesign.neu', '1');", steps: ['Ohne Tastatur'] },
   },
 };

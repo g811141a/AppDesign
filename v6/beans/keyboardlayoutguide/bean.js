@@ -1,3 +1,7 @@
+// Erster Hörer von ‚resize‘ überhaupt, vor allen, die messen: sein Stück steht in order.json gleich nach base/safearea.js
+// Ändert sich der Rand, stellt placeDialogs das Fenster sofort neu (es steht über style.top, R-4.6)
+addEventListener('resize', () => { if (randOben()) placeDialogs(); drehRestWeg(); });
+/* ===== part ===== */
 /* ---------- Tastatur und sichtbarer Bereich ---------- */
 
 // Das Fenster steht still, bis der Klick da ist (Fund 0069/F-1, R-4.4): Beim Drücken verliert das Feld den Fokus, und das beim Schreiben gewachsene Fenster rückte sofort in
@@ -11,10 +15,6 @@ addEventListener('click', () => { if (dlgPressed) setTimeout(endDlgPress); }, tr
 
 // Bei offener Tastatur verkleinert und verschiebt Safari den sichtbaren Bereich. Kopfzeile, Tabellenkopf
 // und alle Fenster richten sich danach: die Kopfzeilen bleiben sichtbar, nur der Inhalt scrollt.
-// Seit 4.28.1 (APD-36, Safari-Eigenheit APD-36/S-3): Höhe der Seite ohne Tastatur = innerHeight + scrollY – verschiebt Safari den sichtbaren
-// Bereich, wird innerHeight um genau so viel kleiner. Daraus der Abstand der Tastatur vom unteren Rand (Kapsel) und ob sie offen ist.
-// Mit Rollbereich rollt die Seite selbst nie – scrollY ist dann nur Safaris Verschiebung (ohne Rollbereich rollt das Fenster).
-function seitenHoehe() { return innerHeight + (scrollview.element ? Math.max(0, scrollY) : 0); }
 function kbOffen() { return !!window.visualViewport && visualViewport.height < seitenHoehe() - 80; }
 // Felder, die eine Tastatur öffnen (Datum, Uhrzeit, Auswahl und Schalter öffnen keine)
 const FELD = 'textarea, input:not([type=date],[type=time],[type=datetime-local],[type=month],[type=checkbox],[type=radio],[type=button],[type=submit],[type=reset],[type=range],[type=color],[type=file],[type=hidden]):not([readonly])';
@@ -29,12 +29,12 @@ function safeRand() {
   return { top: parseFloat(c.paddingTop) || 0, bottom: parseFloat(c.paddingBottom) || 0, left: parseFloat(c.paddingLeft) || 0, right: parseFloat(c.paddingRight) || 0 };
 }
 function drehRestWeg() {
-  if (window.visualViewport && scrollY > 0 && (scrollview.element || document.documentElement.scrollHeight <= innerHeight + 1) && !kbOffen() && !document.activeElement?.matches?.(FELD)) scrollTo(0, 0);
+  if (window.visualViewport && scrollY > 0 && (viewport.element || document.documentElement.scrollHeight <= innerHeight + 1) && !kbOffen() && !document.activeElement?.matches?.(FELD)) scrollTo(0, 0);
 }
 // Abstand des Fensters über der offenen Tastatur: 10 px; ist der sichtbare Bereich sehr niedrig (iPhone quer, etwa 120 px), 0 – sonst passten ein Feld
 // und seine Fokus-Umrandung nicht mehr in den Inhalt (R-4.5; seit 5.0.0, APD-151/M-8, M-20 – bis 4.71.1 reichte das Blatt dort unter die Tastatur)
 const kbAbstand = h => h < 200 ? 0 : 10;
-// turning (seit 5.12.0, APD-168): aufgerufen vom resize beim Drehen (keepTurning) – das Fenster steht sofort an der neuen Lage, ein Gleiten (.gleitet) endet
+// turning (seit 5.12.0, APD-168): aufgerufen vom resize beim Drehen (viewport.turning) – das Fenster steht sofort an der neuen Lage, ein Gleiten (.gleitet) endet
 function placeDialogs({ turning = false } = {}) {
   const vv = window.visualViewport;
   // APD-129 (seit 4.59.1, Messung 14.11.2026 arbeit/APD-129/messung-2026-11-14-0948.txt, iPhone vom Home-Bildschirm): nach dem Zurückdrehen auf hoch
@@ -45,7 +45,7 @@ function placeDialogs({ turning = false } = {}) {
   drehRestWeg();
   // APD-115/N-11 (Messung 07.11.2026): beim Schließen der Tastatur setzt Safari scrollY sofort auf 0, meldet offsetTop aber noch bis zu 400 ms
   // alt (iPhone) – mit Rollbereich ist scrollY nur Safaris Verschiebung, darum zählt der kleinere Wert
-  const top = vv ? Math.max(0, scrollview.element ? Math.min(vv.offsetTop, scrollY) : vv.offsetTop) : 0;
+  const top = vv ? Math.max(0, viewport.element ? Math.min(vv.offsetTop, scrollY) : vv.offsetTop) : 0;
   const h = vv ? vv.height : innerHeight;
   const root = document.documentElement.style;
   const dTop = top - (placeDialogs.top ?? top); placeDialogs.top = top;
@@ -79,7 +79,7 @@ function placeDialogs({ turning = false } = {}) {
     // Mitte (R-4.6, seit 5.0.0 auch am iPhone hoch und quer, APD-151 – Gegenprobe APD-151/M-18 setzt es hier am iPhone wieder unten an)
     d.style.top = Math.round(top + oben + Math.max(0, (h - oben - unten - d.offsetHeight) / 2)) + 'px';
   });
-  alertLayouts.forEach(layout => layout());
+  viewport.emit('dialogs');   // die Meldungen stellen sich danach selbst, sofort
 }
 placeDialogs();   // --vv-h (Höhe des Rahmens, APD-28) gleich beim Start
 // Seit 4.9.1 (R-4.5): wächst ein Fenster nach dem Öffnen (Inhalt, Textfelder), wird es neu platziert –
@@ -288,7 +288,7 @@ document.addEventListener('input', e => {
 // rutscht – vor dem Wachsen des Rahmens Platz geben, sonst kürzt der Browser den Rollstand. Das Fenster gleitet mit (R-1.12).
 // Schließt die Tastatur (iPad: Tastatur-Taste), gibt das Feld den Fokus ab – erneutes Antippen ist dann ein gewöhnliches.
 function viewportResized() {
-  const cs = [scrollview.element, dlg.open ? dlg.querySelector('.dlg-body') : null].filter(Boolean), y = cs.map(c => c.scrollTop);
+  const cs = [viewport.element, dlg.open ? dlg.querySelector('.dlg-body') : null].filter(Boolean), y = cs.map(c => c.scrollTop);
   const offen = kbOffen(), f = document.activeElement, feld = f?.matches?.(FELD) ? f : null;
   // R-1.12 (seit 4.57.0, APD-127/B-2): hoch (Tastatur auf) mit der Feder 0,5 s, runter (.runter, Tastatur zu) ease-in-out 0,25 s (design.css).
   // APD-168 (seit 5.12.0, Möglichkeit 1 in arbeit/APD-167 0041 Ursachen Wackler.md, Testfall-Liste APD-168/T-1 bis T-6): gleiten nur mit der Tastatur – wenn
@@ -324,7 +324,7 @@ function trimDialogSpace() {
 }
 if (window.visualViewport) ['resize', 'scroll'].forEach(t => visualViewport.addEventListener(t, viewportResized));
 // APD-115/N-11: beim Schließen kommt Safaris ‚scroll‘ der Seite (scrollY 0) bis zu 400 ms vor ‚vv resize‘ – mit Rollbereich sofort neu stellen
-addEventListener('scroll', e => { if (scrollview.element && (e.target === document || e.target === window) && Math.max(0, scrollY) !== placeDialogs.top) viewportResized(); }, { passive: true });
+addEventListener('scroll', e => { if (viewport.element && (e.target === document || e.target === window) && Math.max(0, scrollY) !== placeDialogs.top) viewportResized(); }, { passive: true });
 // Seit 4.28.1 (APD-36, 6n): ‚Nach oben / Ans Ende‘ bei offener Tastatur – das Antippen schließt die Tastatur; gerollt wird erst danach
 // (sonst bricht der Ausgleich beim Schließen das sanfte Rollen ab und es braucht ein zweites Antippen), spätestens nach 600 ms.
 function nachTastatur(fn) {
@@ -336,6 +336,6 @@ function nachTastatur(fn) {
 /* ===== part ===== */
 // Bei jedem resize stellt ui.js die Fenster selbst neu (placeDialogs; seit 4.64.0, APD-135/B-4.2 – bis dahin die erste Zeile im resize-Hörer
 // der App). Als letzter Hörer von ui.js beim Laden: er läuft wie bisher nach allen anderen von ui.js und direkt vor dem der App.
-// Seit 5.12.0 (APD-168): beim Drehen (keepTurning, Erkennung der AD-Bean scrollanchor – ihr resize-Hörer läuft vorher) ohne Gleiten.
-window.addEventListener('resize', () => placeDialogs({ turning: keepTurning() }));
+// Seit 5.12.0 (APD-168): beim Drehen (viewport.turning, der Hörer, der es erkennt, läuft vorher) ohne Gleiten.
+window.addEventListener('resize', () => placeDialogs({ turning: viewport.turning }));
 

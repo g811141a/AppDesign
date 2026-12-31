@@ -48,7 +48,7 @@ red('APD-149/O-4', 'ein fehlendes Stück', ({ edit }) => edit('beans/sheet/bean.
 red('APD-149/O-4', 'eine fehlende Datei', ({ v6 }) => rmSync(join(v6, 'beans/alert/bean.js')), /beans\/alert\/bean\.js steht in order\.json, fehlt aber/);
 red('APD-149/O-5', 'eine nicht genannte Datei', ({ v6 }) => writeFileSync(join(v6, 'base/new.js'), '// neu\n'), /base\/new\.js steht nicht in order\.json/);
 red('APD-149/O-5', 'ein übriges Stück', ({ edit }) => edit('base/text.js', t => `${t}${MARK}// übrig\n`), /base\/text\.js: 3 Stücke, in order\.json nur 2/);
-red('APD-149/O-6', 'eine vertauschte Reihenfolge', ({ editOrder }) => editOrder(o => { const u = o['ui.js']; [u[3], u[4]] = [u[4], u[3]]; }), /ui\.js weicht ab Zeile \d+ ab/);
+red('APD-149/O-6', 'eine vertauschte Reihenfolge', ({ editOrder }) => editOrder(o => { const u = o['ui.js'], i = u.indexOf('base/icons.js'); [u[i], u[i + 1]] = [u[i + 1], u[i]]; }), /ui\.js weicht ab Zeile \d+ ab/);
 red('APD-149/O-6', 'ein doppelt genanntes Stück', ({ editOrder }) => editOrder(o => o['design.css'].push('base/tokens.css')), /base\/tokens\.css: Stück \d+ fehlt/);
 red('APD-149/O-7', 'eine Ergebnisdatei, die in order.json fehlt', ({ editOrder, v6 }) => { editOrder(o => { delete o['serviceworker.js']; }); rmSync(join(v6, 'beans/serviceworker/bean.js')); }, /serviceworker\.js fehlt in order\.json/);
 

@@ -47,6 +47,9 @@ export default {
   counterchecks: {
     rule: { red: ['test'], both: true, file: 'beans/alert/bean.js', from: 'if (action) dialog.querySelector(\'[data-act]\').onclick = () => { done(); action.run(); };', to: 'if (action) dialog.querySelector(\'[data-act]\').onclick = () => { action.run(); done(); };', steps: ['Mit Schaltfläche', 'Schaltfläche angetippt'] },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/alert/bean.js', from: 'const n = fitFileName && dialog', to: 'const n = !fitFileName && dialog', steps: ['Langer Dateiname'], view: 'iPad' },
+    placed: { red: ['test'], file: 'beans/keyboardlayoutguide/bean.js', from: "viewport.emit('dialogs');", to: '', steps: ['während sie offen'] },
+    later: { red: ['test'], file: 'beans/keyboardlayoutguide/bean.js', from: "viewport.emit('dialogs');", to: "queueMicrotask(() => viewport.emit('dialogs'));", steps: ['während sie offen'] },   // nicht sofort
+    reversed: { red: ['test'], file: 'beans/alert/bean.js', from: 'alertLayouts.forEach(layout => layout())', to: '[...alertLayouts.values()].reverse().forEach(layout => layout())', steps: ['während sie offen'] },
     structure: { red: ['compare'], file: 'beans/alert/bean.js', from: "dialog.setAttribute('aria-describedby', 'msgText');", to: '', steps: ['Kurze Meldung'] },
     appearance: { red: ['picture'], file: 'beans/alert/bean.css', from: '.ad-alert .ad-alert-message { text-align: center;', to: '.ad-alert .ad-alert-message { color: #060; text-align: center;', steps: ['Kurze Meldung'] },
     name: { red: ['accessibility'], both: true, file: 'beans/alert/bean.js', from: 'data-x aria-label="Schließen"', to: 'data-x', steps: ['Mit Schaltfläche'] },   // Schaltfläche ohne Namen

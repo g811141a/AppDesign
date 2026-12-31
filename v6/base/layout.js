@@ -30,12 +30,12 @@ window.visualViewport?.addEventListener('resize', () => untenMessen());   // B7:
 function updateBar() {
   const bar = document.querySelector('.ad-navigationbar');
   if (!bar) return;
-  bar.classList.toggle('line', scrollview.y > 4);
+  bar.classList.toggle('line', viewport.y > 4);
   untenMessen();
   const big = document.querySelector('.ltitle');
   // Ohne großen Titel steht der Titel immer in der Leiste.
   if (isPhone()) bar.classList.toggle('titled', !big || big.getBoundingClientRect().bottom < bar.getBoundingClientRect().bottom);
-  updateFab();
+  viewport.emit('bar');
 }
 onRoll(updateBar);
 window.addEventListener('resize', updateBar);
