@@ -147,11 +147,11 @@ export default {
       KINDS.forEach(([html, clear, key, end], i) => t.is(`APD-81/C14, R-5.5, R-5.11 ${html}`, [...seen[i].slice(0, 2), end === null ? null : seen[i][2]], [clear, key, end]));
     }, behaviour],
     ['Seite neu aufgebaut', async t => {
-      t.is('setHtml: dasselbe Feld behält Fokus und ⓧ, ohne das Feld ist es weg', await t.page.evaluate(async () => {
+      t.is('setHtml: dasselbe Feld behält Fokus und ⓧ, ohne das Feld ist es weg. Beim Umbau draußen, gleich danach wieder da', await t.page.evaluate(async () => {
         const box = document.createElement('div'), html = '<div><input type="text" id="fiKeep" value="Neu"></div>', count = () => document.querySelectorAll('.ad-field-clear').length; document.querySelector('#bkProbe').append(box); box.innerHTML = html;
-        const f = box.querySelector('input'); f.focus(); await window.__idle(); const first = count(); AD.setHtml(box, `${html}<p>dazu</p>`); await window.__idle(); const kept = [document.activeElement === f, count(), f.nextElementSibling?.className, getComputedStyle(f.parentElement).position];
-        AD.setHtml(box, '<p>leer</p>'); await window.__idle(); const gone = count(); box.remove(); return { first, kept, gone };
-      }), { first: 1, kept: [true, 1, 'ad-field-clear', 'relative'], gone: 0 });
+        const f = box.querySelector('input'); f.focus(); await window.__idle(); const first = count(); AD.setHtml(box, `${html}<p>dazu</p>`); const during = count(); await null; const back = count(); await window.__idle(); const kept = [document.activeElement === f, count(), f.nextElementSibling?.className, getComputedStyle(f.parentElement).position];
+        AD.setHtml(box, '<p>leer</p>'); await window.__idle(); const gone = count(); box.remove(); return { first, during, back, kept, gone };
+      }), { first: 1, during: 0, back: 1, kept: [true, 1, 'ad-field-clear', 'relative'], gone: 0 });
       t.is('der Rahmen um das Feld ist danach wie vorher', await t.page.evaluate(async id => { const f = document.getElementById(id), p = f.parentElement, before = p.style.position; f.focus(); await window.__idle(); const on = p.style.position; f.blur(); await window.__idle(); return [before, on, p.style.position]; }, LINE), ['', 'relative', '']);
     }, behaviour],
     // ---------- im Fenster ----------
@@ -225,6 +225,8 @@ export default {
   counterchecks: {
     rule: { red: ['test'], both: true, file: 'beans/field/bean.js', from: "return !/[\\p{L}\\p{N}]/u.test(before) || /[.!?]\\s+$/.test(before);", to: "return !/[\\p{L}\\p{N}]/u.test(before);", steps: ['Fenster offen', 'Großbuchstaben (Y-23)'] },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/field/bean.js', from: "if (f.value === '') fxRueck = { feld: f, text };", to: '', steps: ['Vorn angetippt', 'Geleert mit ⓧ (Y-24)'] },
+    rebuilt: { red: ['test'], file: 'base/html.js', from: 'textInput.detach(el);', to: '', steps: ['Seite neu aufgebaut'] },
+    connected: { red: ['test'], file: 'beans/field/bean.js', from: 'textInput.connect(field[FIELD_INPUT]);', to: '', steps: ['Seite neu aufgebaut'] },   // nicht bei der Grundlage angemeldet
     structure: { red: ['compare'], file: 'beans/field/bean.js', from: "fxBtn.dataset.adBean = 'field';", to: '', steps: ['Vorn angetippt'] },
     appearance: { red: ['picture'], file: 'beans/field/bean.css', from: 'background: none; color: #a1a1a6; border-radius: 50%;', to: 'background: none; color: #b1b1b6; border-radius: 50%;', steps: ['Vorn angetippt'] },
   },

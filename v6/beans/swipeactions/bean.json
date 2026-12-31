@@ -5,7 +5,7 @@
   "summary": "Wischen nach links auf einer Kachel zeigt rechts neben ihr die Aktionen ihres Kontextmenüs als Kapseln – wie in Notizen. Gelöscht wird nur über die rote Kapsel, sie fragt vorher.",
   "since": "4.60.0",
   "scope": "use",
-  "requires": ["alert", "highlight", "keyboardlayoutguide", "measure", "sheet", "splitview"],
+  "requires": ["highlight", "keyboardlayoutguide", "splitview"],
   "optional": [],
   "ports": [],
   "settings": {

@@ -32,7 +32,7 @@ let navApp = null, navZug = null, navLauf = null;
 const navSperre = highlight.clickLock();   // seit 4.50.0 (APD-108) statt navKlickWeg; seit 5.12.0 Sperre der AD-Bean highlight
 // seit 4.30.1 (APD-67): die Entscheidungen der Gestenstelle stehen in der Messung (15.21) – ‚nav kandidat‘, ‚nav verworfen‘, ‚nav aktiv‘,
 // ‚nav fertig‘, ‚nav zurück gefedert‘, ‚nav abgebrochen‘ mit Weg (Anteil der Breite) und Tempo (px/ms)
-const navMess = t => { if (measurement?.an) messEreignis('nav ' + t); };
+const navMess = t => { if (eventLog.active) eventLog.write('nav ' + t); };
 // touch-action: pan-y nur, wo gewischt werden kann (Seite mit AD-Bean splitview) – sonst bleibt alles wie bisher
 function navKlassen() {
   document.documentElement.classList.toggle('wischt', !!navApp);

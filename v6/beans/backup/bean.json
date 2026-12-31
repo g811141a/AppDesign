@@ -5,7 +5,7 @@
   "summary": "Der ganze Ablauf von Backup erstellen und Backup laden: gelbe Kachel und Mehr-Menü, Teilen-Menü mit Fenster ‚Backup‘, Erinnerung nach einer Ausgabe, Dateiauswahl, Abfrage, Abgleichen oder Ersetzen mit Ergebnis – die Werte je Gerät bleiben.",
   "since": "5.11.0",
   "scope": "app",
-  "requires": ["appearance", "dateformatter", "notice", "pathmonitor", "presentation", "sheet"],
+  "requires": ["appearance", "dateformatter", "notice", "pathmonitor", "presentation"],
   "optional": ["storage"],
   "ports": ["share", "storage", "sync"],
   "settings": {

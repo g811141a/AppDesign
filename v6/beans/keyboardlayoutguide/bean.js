@@ -224,7 +224,7 @@ addEventListener('touchend', e => {
   const f = e.target.closest?.(FELD), t = e.changedTouches[0];
   if (!f || f === document.activeElement || Math.abs(t.clientY - tap.y) > 10) return;   // nur Antippen, kein Rollen
   if (!behaelter(f)) return;
-  e.preventDefault(); f.focus({ preventScroll: true }); measureLine(`W-4 ${messId(f)} Fokus selbst`);
+  e.preventDefault(); f.focus({ preventScroll: true }); eventLog.write(`W-4 ${messId(f)} Fokus selbst`);
 }, { capture: true, passive: false });
 addEventListener('focusout', () => { if (!neuFokus) fieldHold = null; }, true);
 document.addEventListener('focusin', e => {
@@ -233,14 +233,14 @@ document.addEventListener('focusin', e => {
   const c = behaelter(f);
   if (!c) return;
   const n = noetig(f, c);
-  measureLine(`V-3 ${messId(f)} rollt ${Math.round(n)}`);
+  eventLog.write(`V-3 ${messId(f)} rollt ${Math.round(n)}`);
   // seit 5.0.0 (APD-115/M-7, APD-151): Feld wechseln bei offener Tastatur, das neue Feld reicht mit Umrandung und Schatten über den oberen Rand des
   // Bereichs (am iPhone quer endet das Fenster an der Tastatur, sein Inhalt ist nur etwa 74 px hoch) – gleich hier zurückrollen wie feldZeigen, im
   // selben Schub wie das Rollen des Browsers beim Fokus; sonst rollte erst die nächste Meldung von Safari (viewportResized) es zurück, ein zweiter Schub
   // seit 5.16.0 (APD-161/T-10): vorher den Cursor ans Ende (APD-126/W-2 setzt ihn sonst erst danach) – feldZeigen rollt bei einem zu hohen Textfeld zur
   // Cursorzeile, mit dem Cursor am Anfang folgte ein zweiter Schub; eine Auswahl durch die App (select() vor focus()) setzt Safari danach trotzdem
   if (n <= 0) {
-    if (kbOffen() && f.getBoundingClientRect().top < c.getBoundingClientRect().top + fokusRand(f) - 1) { field[FIELD_END](f); feldZeigen(f); }
+    if (kbOffen() && f.getBoundingClientRect().top < c.getBoundingClientRect().top + fokusRand(f) - 1) { textInput.moveToEnd(f); feldZeigen(f); }
     return;
   }
   if (c.closest('dialog') === dlg && !dlgFest) { dlgFest = Math.round(dlg.offsetHeight); placeDialogs(); }
@@ -252,27 +252,27 @@ document.addEventListener('focusin', e => {
   if (kbOffen()) return;
   neuFokus = true;
   try { f.blur(); f.focus({ preventScroll: true }); } finally { neuFokus = false; }
-  measureLine(`neu fokussiert ${messId(f)}${document.activeElement === f ? '' : ' Fokus weg'}`);
+  eventLog.write(`neu fokussiert ${messId(f)}${document.activeElement === f ? '' : ' Fokus weg'}`);
 }, true);
 addEventListener('click', e => {
   const g = scrolled;
   scrolled = null;
   if (!g || performance.now() - g.t > 1000 || g.f.contains(e.target)) return;
   e.preventDefault(); e.stopImmediatePropagation();
-  measureLine(`klick unterdrückt ${messId(e.target)} (Feld ${messId(g.f)})`);
+  eventLog.write(`klick unterdrückt ${messId(e.target)} (Feld ${messId(g.f)})`);
 }, true);
 // Rückstellung (APD-36/S-9) und Platz schrumpft (nach dem Schließen der Tastatur, ohne Feld mit Fokus im Bereich)
 addEventListener('scroll', e => {
   const c = e.target, h = fieldHold;
   if (h && c === h.c) {
     if (performance.now() > h.bis || document.activeElement !== h.f) fieldHold = null;
-    else if (c.scrollTop < h.y - 20) { const alt = Math.round(c.scrollTop); c.scrollTop = h.y; measureLine(`zurückgestellt ${messId(h.f)} ${alt} → ${Math.round(c.scrollTop)}`); return; }
+    else if (c.scrollTop < h.y - 20) { const alt = Math.round(c.scrollTop); c.scrollTop = h.y; eventLog.write(`zurückgestellt ${messId(h.f)} ${alt} → ${Math.round(c.scrollTop)}`); return; }
   }
   if (!c.style?.getPropertyValue('--platz') || !c.matches?.('.dlg-body, #app > .rolle') || kbOffen() || c.contains(document.activeElement)) return;
   const pad = platzVon(c), n = Math.ceil(c.scrollTop + c.clientHeight - (c.scrollHeight - pad));
   if (n <= 0) {
     c.style.removeProperty('--platz');
-    measureLine(`platz weg ${messId(c)}`);
+    eventLog.write(`platz weg ${messId(c)}`);
     if (dlgFest && c.closest('dialog') === dlg) { dlgFest = 0; placeDialogs(); }
   } else if (n < pad) reserveSpace(c, n);
 }, { capture: true, passive: true });
@@ -282,7 +282,7 @@ document.addEventListener('input', e => {
   requestAnimationFrame(() => { const c = behaelter(f); if (!c) return;
     const d = f.closest('dialog'), dy = d ? (parseFloat(d.style.top) || 0) - d.getBoundingClientRect().top : 0;
     const b = c.getBoundingClientRect(), unten = Math.min(b.bottom + dy, visualViewport.offsetTop + visualViewport.height) - 16, z = cursorZeile(f), zu = z.bottom + z.lh / 2 + dy;
-    if (zu > unten) { scrollBy(c, zu - unten); measureLine(`V-3 Cursor ${messId(f)} ${Math.round(zu - unten)}`); } });
+    if (zu > unten) { scrollBy(c, zu - unten); eventLog.write(`V-3 Cursor ${messId(f)} ${Math.round(zu - unten)}`); } });
 });
 // Jede Meldung von Safari (Tastatur auf und zu, sichtbarer Bereich verschoben): Rahmen und Fenster neu stellen, ohne dass ein Inhalt
 // rutscht – vor dem Wachsen des Rahmens Platz geben, sonst kürzt der Browser den Rollstand. Das Fenster gleitet mit (R-1.12).
@@ -318,7 +318,7 @@ function trimDialogSpace() {
   const c = dlg.open ? dlg.querySelector('.dlg-body') : null, a = document.activeElement, pl = c ? platzVon(c) : 0;
   if (!pl || kbOffen() || (dlg.contains(a) && a.matches?.(FELD)) || c.scrollHeight - pl > c.clientHeight + 1) return;
   c.style.removeProperty('--platz');
-  measureLine(`platz weg ${messId(c)} (Tastatur zu)`);
+  eventLog.write(`platz weg ${messId(c)} (Tastatur zu)`);
   dlgFest = 0;
   placeDialogs();
 }

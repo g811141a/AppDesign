@@ -43,7 +43,7 @@ function spoiled(change) {
 }
 const red = (id, what, change, message) => { const r = spoiled(change); check(r.code === 1 && message.test(r.text), `${id} ${what} wird nicht gemeldet (Rückgabewert ${r.code}): ${r.text.slice(0, 200)}`); };
 check(spoiled(() => {}).code === 0, 'APD-149/O-3 die unveränderte Kopie ist nicht grün');
-for (const f of ['beans/field/bean.js', 'beans/menu/bean.css', 'beans/serviceworker/bean.js']) red('APD-149/O-3', `ein geändertes Zeichen in ${f}`, ({ edit }) => edit(f, t => t.replace('e', 'E')), new RegExp(`weicht ab Zeile \\d+ ab \\(Stück aus ${f}\\)`));
+for (const f of ['beans/textview/bean.js', 'beans/menu/bean.css', 'beans/serviceworker/bean.js']) red('APD-149/O-3', `ein geändertes Zeichen in ${f}`, ({ edit }) => edit(f, t => t.replace('e', 'E')), new RegExp(`weicht ab Zeile \\d+ ab \\(Stück aus ${f}\\)`));
 red('APD-149/O-4', 'ein fehlendes Stück', ({ edit }) => edit('beans/sheet/bean.js', t => t.split(MARK).slice(0, -1).join(MARK)), /beans\/sheet\/bean\.js: Stück \d+ fehlt/);
 red('APD-149/O-4', 'eine fehlende Datei', ({ v6 }) => rmSync(join(v6, 'beans/alert/bean.js')), /beans\/alert\/bean\.js steht in order\.json, fehlt aber/);
 red('APD-149/O-5', 'eine nicht genannte Datei', ({ v6 }) => writeFileSync(join(v6, 'base/new.js'), '// neu\n'), /base\/new\.js steht nicht in order\.json/);

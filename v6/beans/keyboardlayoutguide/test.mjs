@@ -48,6 +48,16 @@ export default {
       const l = await h.look(TEXT); t.ok(`R-4.5 die letzte Zeile und eine halbe darunter sind zu sehen (${l.caretGap})`, l.focus && lineAndHalf(l)); await h.scrollTo(TEXT, l.scrollTop - 300); await t.page.evaluate(() => { visualViewport.dispatchEvent(new Event('resize')); }); await t.settle(); const back = await h.look(TEXT); t.ok(`R-4.5 bei der nächsten Meldung von Safari wieder (${back.caretGap})`, lineAndHalf(back));
       await h.leave(); await h.closed(); await t.page.evaluate(() => { const f = document.querySelector('#bkFiText'); f.value = ''; AD.field.sizeToFit(f); }); await h.scrollTo(TEXT, 0); await t.settle(); await h.tap(LINE); await h.opened();
     }, behaviour],
+    ['Zu hohes Feld, Cursor am Anfang', async t => {   // APD-161/T-10: Tastatur schon offen, die App setzt den Fokus: gleich zur letzten Zeile, nicht erst zum Anfang und dann noch einmal
+      await freshPage(t, device(t), null, async (page, h) => {
+        await h.toBottom(LINE); await h.tap(LINE); await h.opened(); await page.evaluate(() => window.__idle());
+        const r = await page.evaluate(async () => {
+          const f = document.querySelector('#bkFiText'), c = f.closest('#app > .rolle'); f.value = Array.from({ length: 20 }, (_, i) => `Zeile ${i + 1}`).join('\n'); AD.field.sizeToFit(f); f.setSelectionRange(0, 0); await window.__idle();
+          c.dispatchEvent(new Event('touchstart', { bubbles: true })); c.scrollTop += f.getBoundingClientRect().top - c.getBoundingClientRect().top + 40; const before = c.scrollTop; f.focus({ preventScroll: true }); const first = c.scrollTop, cursor = f.selectionStart === f.value.length;
+          await window.__idle(); visualViewport.dispatchEvent(new Event('resize')); await window.__idle(); return { cursor, down: first > before, more: c.scrollTop - first };
+        }); const l = await h.look(TEXT); t.is('in einem Schub, der Cursor steht schon am Ende', [r, l.focus && lineAndHalf(l)], [{ cursor: true, down: true, more: 0 }, true]);
+      });
+    }, behaviour],
     ['Tastatur-Taste', async t => { const h = keyboardHandle(t.page); await h.keyboardKey(); await h.closed(); await t.settle(); t.is('APD-36/B-6 das Feld gibt den Fokus ab', (await h.look(LINE)).focus, false); await h.scrollTo(LINE, 0); }, behaviour],
     // ---------- im Fenster ----------
     ['Fenster, Notiz angetippt', async t => {
@@ -103,6 +113,7 @@ export default {
   counterchecks: {
     rule: { red: ['test'], both: true, file: 'beans/keyboardlayoutguide/bean.js', from: 'const abstand = d ? 16 : 28;', to: 'const abstand = d ? 16 : 40;', steps: ['Safari-Modell an', 'Feld unter der Tastatur', 'Feld gewechselt'] },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/keyboardlayoutguide/bean.js', from: "root.setProperty('--vv-h', Math.round(h) + 'px');", to: "root.setProperty('--vv-h', Math.round(h) + 60 + 'px');", steps: ['Safari-Modell an', 'Feld unter der Tastatur'] },
+    cursor: { red: ['test'], file: 'beans/keyboardlayoutguide/bean.js', from: 'textInput.moveToEnd(f); ', to: '', steps: ['Zu hohes Feld, Cursor am Anfang'] },
     structure: { red: ['compare'], file: 'beans/keyboardlayoutguide/bean.js', from: "const KB_SPEICHER = 'appdesign.tastatur';", to: "const KB_SPEICHER = 'appdesign.tastatur', KB_NEU = localStorage.setItem('appdesign.neu', '1');", steps: ['Ohne Tastatur'] },
   },
 };

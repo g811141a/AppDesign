@@ -45,7 +45,7 @@ function createSwipeactions(list, { rows, actions } = {}) {
   if (!kacheln || typeof kacheln !== 'string') return fehlt('rows');
   if (typeof aktionen !== 'function') return fehlt('actions');
   const melde = (newState, row) => hoerer.toggle.forEach(fn => { try { fn({ row, newState }); } catch (e) { console.error(e); } });
-  const wm = t => { if (measurement?.an) messEreignis('wisch ' + t); };
+  const wm = t => { if (eventLog.active) eventLog.write('wisch ' + t); };
   const kachelVon = t => { const k = t instanceof Element ? t.closest(kacheln) : null; return k && k !== liste && liste.contains(k) ? k : null; };
   const eintraegeVon = k => {
     let alle;

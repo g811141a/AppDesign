@@ -1,5 +1,3 @@
-const msg = document.getElementById('msg');
-/* ===== part ===== */
 /* ---------- Meldungen und Sicherheitsabfragen ---------- */
 
 // Kleines Fenster mit rundem x; Abfragen mit Entscheidung sind Sprechblasen (AD-Bean presentation, Art popover).

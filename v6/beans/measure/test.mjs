@@ -4,6 +4,7 @@
 // Solange gemessen wird, fordert die Bean jedes Bild an. Schritte, die mit laufender Messung enden, halten das an (freeze), sonst ruht die Seite nie
 import { splitviewHandle } from '../splitview/handle.mjs';
 import { swipeactionsHandle } from '../swipeactions/handle.mjs';
+import { textGroesseSetzen } from '../../../tests/ablauf.mjs';
 import { measureHandle } from './handle.mjs';
 
 const behaviour = { dark: false }, handle = t => measureHandle(t.page), REST = ['—', '(Text)', '(Text)'], START = ['Messung starten · Für Claude: Bewegungen aufzeichnen', ...REST];
@@ -83,6 +84,23 @@ export default {
         await page.evaluate(() => { const b = document.createElement('div'); b.innerHTML = '<div style="height: 900px"></div><p id="ownText">Text</p><textarea id="ownArea" aria-label="Notiz"></textarea>'; document.querySelector('#rolle').append(b); const r = document.querySelector('#rolle'); r.scrollTop = r.scrollHeight; }); await h.still(); await start();
         const seen = await h.recorded(`async () => { const f = ownArea, r = document.querySelector('#rolle'), frames = async () => { for (let i = 0; i < 4; i++) await window.__frame(); }; const e = new Event('touchstart', { bubbles: true }); e.touches = [{ clientX: 0, clientY: 0 }]; f.dispatchEvent(e); f.focus({ preventScroll: true }); ownText.click(); await frames(); r.scrollTop -= 100; await frames(); f.blur(); r.scrollTop = 0; await frames(); }`);
         t.is('APD-36/B-16 was AppDesign bei der Tastatur tut, je einmal', seen.filter(x => !/^(scroll|V-3|focus|blur)/.test(x)).map(x => x.replace(/ (\d+) → (\d+)$/, (_, a, b) => b - a === 100 ? ' um 100 px' : ` ${a} → ${b}`)), ['neu fokussiert ownArea', 'klick unterdrückt ownText (Feld ownArea)', 'zurückgestellt ownArea um 100 px', 'platz weg rolle']);
+        t.ok(`R-4.5 dazu, wie weit gerollt wird (${seen.filter(x => x.startsWith('V-3'))})`, seen.some(x => /^V-3 ownArea rollt [1-9]\d*$/.test(x)));
+      });
+    }, behaviour],
+    ['Menü neu gestellt, Textgröße gewechselt', async t => {
+      await measured(t, async ({ page, h, start }) => {
+        await start(); await h.openMenu(); await h.still(); const again = await h.during('menü', async () => { await page.evaluate(() => { dispatchEvent(new Event('resize')); }); await page.waitForTimeout(400); await h.still(); });
+        t.ok(`APD-188/T-2 neue Größe bei offenem Menü: wieder seine Lage, unverändert (${again.length}: ${again[0]})`, again.length > 0 && again.every(x => x === again[0] && / an adSeiteMehr /.test(x))); await h.escape(); await h.still();
+        await start(); await textGroesseSetzen(page, 'ax5'); t.is('APD-43/W4 Textgröße alt → neu, einmal', (await h.lines()).filter(z => z.includes('! text ')).map(z => z.slice(z.indexOf('! ') + 2)), ['text l → ax5']);
+      });
+    }, behaviour],
+    ['Ohne Messung (F1), Aufzeichnung ersetzt', async t => {
+      await measured(t, async ({ page }) => {
+        t.is('APD-27/F1 läuft keine Messung, wird auch kein Text dafür gebildet; AD.measureLine und AD.measurement lassen sich setzen', await page.evaluate(() => {
+          const box = document.createElement('div'); let asked = 0; Object.defineProperty(box, 'id', { configurable: true, get: () => { asked++; return 'ownProbe'; } }); document.body.append(box);
+          AD.setHtml(box, '<i></i>'); const idle = asked, real = AD.measureLine, seen = []; AD.measureLine = text => seen.push(text); AD.setHtml(box, '<b></b>'); const off = seen.length;
+          AD.measurement = { an: true }; AD.setHtml(box, '<i></i>'); AD.measurement = { an: false }; AD.setHtml(box, '<b></b>'); AD.measurement = null; AD.measureLine = real; box.remove(); return [idle, off, seen];
+        }), [0, 0, ['neuaufbau ownProbe']]);
       });
     }, behaviour],
     ['Gesten (F-22, Q-10, W-67)', async t => {
@@ -107,6 +125,13 @@ export default {
   counterchecks: {
     rule: { red: ['test'], both: true, file: 'beans/measure/bean.js', from: "'eingabe ' + (e.target.value?.length ?? 0)", to: "'eingabe ' + e.target.value", steps: ['Ereignisse'] },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/measure/bean.js', from: 'if (!measurement && !measureAllowed) return', to: 'if (false) return', steps: ['Versteckt'] },
+    // Schritt 2.2: Anmeldung bei eventLog und bei presentation
+    connected: { red: ['test'], file: 'beans/measure/bean.js', from: 'eventLog.connect({ get active() { return measurement?.an; }, write: text => measureLine(text) });', to: '', steps: ['Ereignisse', 'Gesten', 'Menü neu gestellt', 'Tastatur (B-16)', 'Ohne Messung'] },
+    silent: { red: ['test'], file: 'base/log.js', from: 'get active() { return !!logRecorder?.active; }', to: 'get active() { return true; }', steps: ['Ohne Messung'] },
+    placed: { red: ['test'], file: 'beans/measure/bean.js', from: '  placed: measureMenu,', to: '  placed() {},', steps: ['Ereignisse', 'Menü neu gestellt'] },
+    again: { red: ['test'], file: 'beans/presentation/bean.js', from: 'placeAt(h.el, h.source, h.align); menuExtension?.placed(h.el, h.source);', to: 'placeAt(h.el, h.source, h.align);', steps: ['Menü neu gestellt'] },
+    reveal: { red: ['test', 'compare', 'picture'], file: 'beans/measure/bean.js', from: 'return items.flatMap(it => it?.messPlatz ? measureMenuItems(it.messPlatz) : [it]); }', to: 'return items; }', steps: ['Versteckt', 'Freigeschaltet'] },
+    hidden: { red: ['test', 'compare', 'picture'], file: 'beans/measure/bean.js', from: 'get hidden() { return !measureAllowed; }', to: 'hidden: false', steps: ['Versteckt', 'Freigeschaltet'] },
     structure: { red: ['compare'], file: 'beans/measure/bean.js', from: '${navigator.userAgent} · ${st', to: '${navigator.userAgent} x · ${st', steps: ['Versteckt', 'Freigeschaltet', 'Gestartet'] },
   },
 };

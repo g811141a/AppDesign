@@ -58,8 +58,7 @@ function touchUpInside(button, action) {
 }
 // Innen: die Hörer, die erst nach denen der Menüs und Fenster kommen dürfen (Reihenfolge, siehe Aufruf weiter unten)
 const FIELD_LISTEN = Symbol('field: Hörer nach Menüs und Fenstern');
-const FIELD_END = Symbol('field.end');   // für den Tastaturbereich: Cursor ans Ende, solange das Feld nach dem Antippen noch ohne Auswahl ist
-const FIELD_DETACH = Symbol('field.detach');   // für setHtml: das ⓧ aus el nehmen, danach steht es wieder am Feld mit Fokus
+const FIELD_INPUT = Symbol('field.input');   // für textInput in der Grundlage
 function createField(root, { clearButtonMode = 'whileEditing' } = {}) {
   const hoerer = { clear: new Set(), undo: new Set() };
   const melde = (name, e) => hoerer[name].forEach(fn => { try { fn(e); } catch (x) { console.error(x); } });
@@ -296,8 +295,10 @@ function createField(root, { clearButtonMode = 'whileEditing' } = {}) {
     focusFirstInvalid,
     sizeToFit(f) { if (f?.tagName === 'TEXTAREA') autoGrow(f); },
     on(name, fn) { const h = hoerer[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
-    [FIELD_END](f) { if (ceFeld === f && f.selectionStart === f.selectionEnd) ceEnde(f); },
-    [FIELD_DETACH](el) { if (el.contains(fxBtn)) { fxBtn.remove(); queueMicrotask(fxZeigen); } },
+    [FIELD_INPUT]: {
+      moveToEnd(f) { if (ceFeld === f && f.selectionStart === f.selectionEnd) ceEnde(f); },
+      detach(el) { if (el.contains(fxBtn)) { fxBtn.remove(); queueMicrotask(fxZeigen); } },
+    },
     [FIELD_LISTEN]() {
       // R-5.5 (seit 4.19.0, APD-14): in einzeiligen Feldern bestätigt die Eingabetaste und schließt die Tastatur (‚Fertig‘, HIG);
       // mehrzeilige Felder machen einen Zeilenumbruch. Das Suchfeld (type=search) behält ‚Suchen‘ und seine eigene Eingabetaste.
@@ -337,6 +338,7 @@ function createField(root, { clearButtonMode = 'whileEditing' } = {}) {
   return bean;
 }
 const field = createField(document);
+textInput.connect(field[FIELD_INPUT]);
 
 /* ===== part ===== */
 // AD-Bean field: Eingabetaste, Großbuchstabe und Leerzeichen hören hier – nach der Tastenliste der Menüs (sie verbraucht die Eingabetaste zuerst) und vor refreshOk

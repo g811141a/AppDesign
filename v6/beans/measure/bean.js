@@ -9,7 +9,6 @@
 const MEASURE_MAX_MS = 5 * 60e3, MESS_MAX_ZEILEN = 20000;
 let measurement = null;
 const messSicht = sel => [...document.querySelectorAll(sel)].find(e => e.getClientRects().length);
-const messId = e => !e || e === document.body ? '-' : e.id || e.tagName.toLowerCase();
 // seit 4.30.1 (APD-67): Ziel einer Berührung ohne Texte – id bzw. Tag mit Klassen und Rolle, dazu das antippbare Element darum
 // (‚in …‘) und die nächste id (‚@…‘), z. B. ‚span in div.box.day[button] @app‘
 const messKurz = e => e.id || e.tagName.toLowerCase() + [...e.classList].slice(0, 3).map(c => '.' + c).join('') + (e.getAttribute('role') ? `[${e.getAttribute('role')}]` : '');
@@ -38,6 +37,8 @@ function measureLine(ereignis) {
   if (t > MEASURE_MAX_MS || measurement.zeilen.length >= MESS_MAX_ZEILEN) measureOff('Grenze erreicht');
 }
 const messEreignis = e => measureLine(e);
+// Schritt 2.2: Die anderen schreiben ins Protokoll der Grundlage (eventLog), hier wird daraus eine Zeile der Messung
+eventLog.connect({ get active() { return measurement?.an; }, write: text => measureLine(text) });
 // Seit 5.21.0 (APD-188): Lage des Menüs, seiner Schaltfläche (in Ruhegröße) und der festen Leiste, je links/oben/rechts/unten in px – aus left/top statt
 // gemessen, weil das Menü in diesem Augenblick noch wächst; keine Texte
 function measureMenu(el, anchor) {
@@ -115,3 +116,9 @@ function measureMenuItems(opt) {
   return [{ icon: 'circle-stop', label: 'Messung beenden und teilen', act: share,
     sub: `${measurement.an ? 'läuft' : 'beendet'} · ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} · ${n.toLocaleString('de-DE')} Zeilen` }];
 }
+// Schritt 2.2: presentation kennt den Messmodus nicht, er meldet sich dort an – für die Lage jedes Menüs und für den versteckten Eintrag
+extendMenus({
+  placed: measureMenu,
+  get hidden() { return !measureAllowed; },
+  reveal(items) { measureAllowed = true; return items.flatMap(it => it?.messPlatz ? measureMenuItems(it.messPlatz) : [it]); },
+});

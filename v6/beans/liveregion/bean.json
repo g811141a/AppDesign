@@ -5,7 +5,7 @@
   "summary": "Ergebnisse höflich ansagen: VoiceOver liest sie, sobald es fertig gesprochen hat – im obersten offenen Fenster, sonst auf der Seite.",
   "since": "5.12.0",
   "scope": "app",
-  "requires": ["alert", "sheet"],
+  "requires": [],
   "optional": [],
   "ports": [],
   "settings": {},

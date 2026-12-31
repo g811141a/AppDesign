@@ -5,7 +5,7 @@
   "summary": "Suchzeile unter der Kopfzeile: im Inhalt mit ‚3 von 57‘ und Pfeilen ⌃ ⌄, in der Liste ohne Pfeile – die Liste filtert. Rechts x ‚Suche beenden‘.",
   "since": "5.6.0",
   "scope": "use",
-  "requires": ["alert", "field", "liveregion", "scrollview", "sheet"],
+  "requires": ["field", "liveregion", "scrollview"],
   "optional": [],
   "ports": [],
   "settings": {

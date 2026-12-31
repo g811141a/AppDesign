@@ -5,7 +5,7 @@
   "summary": "Fenster in der Mitte mit x und Häkchen, so hoch wie sein Inhalt, nach unten ziehen schließt. Auf iPad und iPhone gleich.",
   "since": "",
   "scope": "use",
-  "requires": ["alert", "field", "highlight", "keyboardlayoutguide", "scrollview", "segmentedcontrol", "sourcehighlight"],
+  "requires": ["field", "highlight", "keyboardlayoutguide", "scrollview", "segmentedcontrol", "sourcehighlight"],
   "optional": [],
   "ports": [],
   "settings": {},

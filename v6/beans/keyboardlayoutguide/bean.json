@@ -5,7 +5,7 @@
   "summary": "Hält das Feld mit Fokus über der Tastatur und jedes Fenster im sichtbaren Bereich, ohne dass etwas springt.",
   "since": "",
   "scope": "app",
-  "requires": ["alert", "field", "measure", "scrollview", "sheet"],
+  "requires": ["alert", "scrollview"],
   "optional": [],
   "ports": [],
   "settings": {},

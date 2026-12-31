@@ -42,9 +42,9 @@ function listHtml(liste) {
 // Seit 4.27.0 (APD-28): der Rollbereich (.rolle mit id, direkt in el) bleibt dasselbe Element – nur sein Inhalt wird ersetzt. So
 // bleibt der Rollstand beim Neuaufbau erhalten (wie früher der des Fensters), und ein laufender Schwung reißt nicht ab.
 function setHtml(el, html) {
-  if (measurement?.an) messEreignis('neuaufbau ' + (el.id || el.className || el.tagName.toLowerCase()));
+  if (eventLog.active) eventLog.write('neuaufbau ' + (el.id || el.className || el.tagName.toLowerCase()));
   // seit 4.29.0: das ⓧ im Feld (APD-63 C3) steht nicht im neuen Inhalt – vorher heraus, danach wieder an das Feld mit Fokus
-  field[FIELD_DETACH](el);
+  textInput.detach(el);
   const f = document.activeElement;
   const tpl = document.createElement('template');
   tpl.innerHTML = html;

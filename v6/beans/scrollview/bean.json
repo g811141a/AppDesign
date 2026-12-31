@@ -5,7 +5,7 @@
   "summary": "Der Rollbereich der Seite: Kapsel ‚Nach oben / Ans Ende‘, Schnellroll-Griff, Titel antippen rollt nach oben. Beim Drehen, bei anderer Textgröße und hinter einem offenen Fenster bleibt oben derselbe Eintrag stehen.",
   "since": "5.20.0",
   "scope": "app",
-  "requires": ["alert", "keyboardlayoutguide", "measure", "sheet", "splitview"],
+  "requires": ["keyboardlayoutguide", "sheet", "splitview"],
   "optional": [],
   "ports": [],
   "settings": {

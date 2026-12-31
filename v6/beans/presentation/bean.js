@@ -20,6 +20,12 @@ const PRESENTATION_KINDS = ['sheet', 'alert', 'menu', 'submenu', 'popover', 'act
 const PRESENTATION_MENUS = new Set(['menu', 'submenu']), PRESENTATION_EXPANDS = new Set(['menu', 'submenu', 'popover']);
 const presentationEmit = (set, data) => set.forEach(fn => { try { fn(data); } catch (e) { console.error(e); } });
 const presentationListen = set => fn => { if (typeof fn !== 'function') return () => {}; set.add(fn); return () => { set.delete(fn); }; };
+// Schritt 2.2: Eine Bean, die Menüs erweitert, meldet sich hier an, presentation kennt sie nicht. Alles läuft sofort:
+//   placed(el, source)  nach jedem Stellen eines Menüs
+//   hidden              true, solange ein versteckter Eintrag auf langes Drücken der grauen Zeile (.note.halten) wartet
+//   reveal(items)       gibt ihn frei und liefert die Einträge mit ihm
+let menuExtension = null;
+function extendMenus(extension) { menuExtension = extension; }
 function createPresentation(root = document.body) {
   const stack = [], queue = [], listeners = { change: new Set(), reject: new Set() };
   let unlock = null, sheetEntry = null, focusTarget = null, acting = false;
@@ -86,7 +92,7 @@ function createPresentation(root = document.body) {
   // Lage: eine layout() für alle Arten im Stapel; Fenster und Hinweisfenster legt ui.js selbst (placeDialogs, alert), die Sprechblase legt choosePopInner
   function layout() {
     for (const h of stack) {
-      if (h.kind === 'menu' && h.source) { placeAt(h.el, h.source, h.align); measureMenu(h.el, h.source); cutOut(h); }
+      if (h.kind === 'menu' && h.source) { placeAt(h.el, h.source, h.align); menuExtension?.placed(h.el, h.source); cutOut(h); }
       if (h.kind === 'submenu' && h.source) placeSubmenu(h);
     }
   }
@@ -124,10 +130,9 @@ function createPresentation(root = document.body) {
     el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => choose(h, items[b.dataset.i], b));
     // R-1.6 (seit 4.40.0, APD-77; im Stapel seit 5.14.0, APD-149/J-10): langes Drücken auf die graue Zeile mit der Version schaltet den Messmodus
     // bis zum Neustart frei – das Menü bleibt offen und zeigt ‚Messung starten‘ an seinem Platz; kurzes Tippen tut nichts
-    if (!measureAllowed) el.querySelectorAll('.note.halten').forEach(n => createLongpress(n).on('longpress', () => {   // AD-Bean longpress (APD-135/B-3.3)
-      if (measureAllowed || !h.open) return;
-      measureAllowed = true;
-      renderMenu(h, h.items.flatMap(it => it?.messPlatz ? measureMenuItems(it.messPlatz) : [it]));
+    if (menuExtension?.hidden) el.querySelectorAll('.note.halten').forEach(n => createLongpress(n).on('longpress', () => {   // AD-Bean longpress (APD-135/B-3.3)
+      if (!menuExtension.hidden || !h.open) return;
+      renderMenu(h, menuExtension.reveal(h.items));
       if (h.source) layout(o => o === h || o.parent === h);
     }));
     if (!h.el) {
@@ -294,7 +299,7 @@ function createPresentation(root = document.body) {
       if (typeof content === 'string' && !cmds) console.error(`presentation: Menü ‚${content}‘ ohne commands`);
       if (typeof content === 'string' && cmds) { h.commands = cmds; h.rerender = () => rerenderMenu(h, cmds.items(content, { place })); }
       renderMenu(h, typeof content === 'string' ? (cmds ? cmds.items(content, { place }) : []) : content);
-      if (a && h.kind === 'menu') { placeAt(h.el, a, h.align); measureMenu(h.el, a); wachsen(h.el, a); }   // R-4.13: wächst aus der Schaltfläche bzw. der Kachel (Kontextmenü)
+      if (a && h.kind === 'menu') { placeAt(h.el, a, h.align); menuExtension?.placed(h.el, a); wachsen(h.el, a); }   // R-4.13: wächst aus der Schaltfläche bzw. der Kachel (Kontextmenü)
       if (a && h.kind === 'submenu') { placeSubmenu(h); wachsen(h.el, a); }   // R-4.13: wächst aus seinem Menüpunkt
       if (!tastenStapel.includes(keys)) tastenStapel.push(keys);
       focus(h.el.querySelector('.mi:not(:disabled)'));   // V5: Fokus auf den ersten wählbaren Eintrag

@@ -5,7 +5,7 @@
   "summary": "Liste und Inhalt: am iPad nebeneinander, die Seitenleiste lässt sich aus- und einblenden; am iPhone eine Spalte, der Inhalt schiebt sich herein und lässt sich zurückwischen.",
   "since": "5.18.0",
   "scope": "app",
-  "requires": ["alert", "highlight", "keyboardlayoutguide", "measure", "presentation", "scrollview", "sheet", "swipeactions"],
+  "requires": ["highlight", "keyboardlayoutguide", "presentation", "scrollview", "swipeactions"],
   "optional": ["scrollanchor"],
   "ports": [],
   "settings": {

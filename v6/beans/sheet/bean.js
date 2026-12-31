@@ -1,6 +1,3 @@
-// Feste Elemente jeder App: <dialog id="dlg"> (Fenster) und <dialog id="msg"> (Meldungen).
-const dlg = document.getElementById('dlg');
-/* ===== part ===== */
 let sheetDirty = null;       // Prüft, ob im offenen Fenster etwas geändert wurde
 
 /* ===== part ===== */

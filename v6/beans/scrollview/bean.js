@@ -269,7 +269,7 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
       r.classList.toggle('ts-gross', TEXT_STUFEN[name] >= 21); r.classList.toggle('ts-ax', TEXT_STUFEN[name] >= 28); textUm();
     };
     if (erst) return setzen();
-    if (measurement?.an) messEreignis(`text ${alt} → ${name}`);   // W4
+    if (eventLog.active) eventLog.write(`text ${alt} → ${name}`);   // W4
     textWechsel(setzen);
   }
   // W1: ein Wechsel bei offener App wirkt wie das Drehen (R-8.1) – oberster Eintrag bleibt, Leisten, Menüs, Sprechblasen und Fenster
