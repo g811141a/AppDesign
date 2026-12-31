@@ -6,7 +6,7 @@ Hier entsteht AppDesign 6. Es ist die Fassung 5.26.0, in Dateien zerlegt: eine j
 |---|---|
 | `base/` | Grundlage: was mehrere brauchen. `shared.js` enthält Hilfen, die mehrere Beans und Anschlüsse brauchen, `shared.css` enthält Regeln, die für mehrere Beans zugleich gelten, `components.css` Bausteine ohne eigene Bean |
 | `beans/<kennung>/` | eine Bean: Code in `bean.js`, Aussehen in `bean.css`, Steckbrief in `bean.json` |
-| `ports/<name>/` | Anschluss an das Gerät: `port.js` für den Browser, `memory.mjs` ohne Browser nur für Prüfungen, `test.mjs` mit einer Prüfung für beide (`node tests/ports.mjs`) |
+| `ports/<name>/` | Anschluss an das Gerät: `port.js` für den Browser, `memory.mjs` ohne Browser nur für Prüfungen, `test.mjs` mit einer Prüfung für beide (`node tests/ports.mjs`). `ports/storage/` enthält dazu die Datenbank (`store.js`) und das Exemplar der Seite für `AD.storage` (`page.js`) |
 | `order.json` | in welcher Reihenfolge die Stücke zusammengehören |
 
 **Stücke:** Der Code einer Bean steht in `ui.js` an mehreren Stellen, und die Reihenfolge zählt. Deshalb kann eine Datei aus mehreren Stücken bestehen, getrennt durch die Zeile `/* ===== part ===== */`. In `order.json` steht jede Datei so oft, wie sie Stücke hat: Die erste Nennung meint das erste Stück, die zweite das zweite. Eine umgebaute Bean hat je Datei nur noch ein Stück.
@@ -23,5 +23,7 @@ Hier entsteht AppDesign 6. Es ist die Fassung 5.26.0, in Dateien zerlegt: eine j
 `base/namespace.js` umschließt alles: Das erste Stück öffnet die Funktion, das letzte schließt sie. Jedes andere Stück ist für sich gültiger Code.
 
 **Steckbriefe:** `node tools/beans.mjs` zeigt, was jede Bean braucht, wer sie benutzt und was noch fehlt, `--check` vergleicht sie mit dem Code. `node tools/brief.mjs <bean>` stellt alles zu einer Bean zusammen, bevor jemand sie ändert. `node tests/beans.mjs` prüft beide, mit Gegenproben.
+
+**Prüfen:** `node tests/bean.mjs <bean>` an der ganzen Seite, `node v6/base/test.mjs` ohne Browser für `merge.js`, `days.js` und `calendar.js`, `node tests/generated.mjs` mit ausgedachten Fällen für `merge.js`.
 
 **Quellen ohne eigene Bean:** `base/sources.json` nennt Vorbilder und bewusste Abweichungen, die für alles gelten, z. B. zu Farbe und Schrift. Das Feld `app` heißt: Dieses Vorbild gehört zu der genannten App.

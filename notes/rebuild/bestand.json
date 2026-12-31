@@ -273,7 +273,11 @@
   "commands": "bean:commands",
   "application": "bean:application",
   "serviceworker": "bean:serviceworker",
-  "storage": "bean:storage · port:storage",
+  "storage": [
+   "bean:storage · port:storage",
+   "umgezogen",
+   "v6/beans/storage/bean.js und v6/ports/storage/, Schritt 2.3"
+  ],
   "backup": "bean:backup",
   "searchfield": "bean:searchfield",
   "navigationbar": "bean:navigationbar",
@@ -516,7 +520,11 @@
   "AD.createSidebarlist": "bean:sidebarlist",
   "AD.createSourcehighlight": "bean:sourcehighlight",
   "AD.createSplitview": "bean:splitview",
-  "AD.createStorage": "bean:storage",
+  "AD.createStorage": [
+   "bean:storage",
+   "umgezogen",
+   "v6/beans/storage/bean.js und v6/ports/storage/, Schritt 2.3"
+  ],
   "AD.createSwipeactions": "bean:swipeactions",
   "AD.createSync": "port:sync · bean:backup",
   "AD.createTextview": "bean:textview",

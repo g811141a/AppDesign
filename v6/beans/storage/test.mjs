@@ -128,6 +128,13 @@ export default {
       const h = storageHandle(t.page); t.is('APD-136/Y-12 der Hinweis kommt nur einmal', await inStorage(t.page, async () => { const s = AD.createStorage({ key: K }); full(); const r = [s.save(), s.save()]; await __idle(); await close(); const second = await message(); await close(); return [...r, second, await message()]; }), [false, false, FULL[0], null]);
       await t.page.evaluate(() => { Storage.prototype.setItem = window.__set; }); await t.settle(); t.is('zu', await h.message(), null);
     }, { dark: true }],
+    ['Speicher gesperrt', async t => {
+      t.is('startet leer, save() → false mit Hinweis, danach geht es weiter und der alte Stand bleibt dabei', await inStorage(t.page, async () => {
+        const text = '{"items":[{"id":"q","title":"Alt","days":{}}]}', own = Object.getOwnPropertyDescriptor(window, 'localStorage'), options = { key: K, sync: AD.createSync({ list: 'items', sub: 'days' }), normalize: d => ({ items: [], ...d }) }; real.call(localStorage, K, text);
+        Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new DOMException('gesperrt', 'SecurityError'); } }); let s, r; try { s = AD.createStorage(options); r = [JSON.stringify(s.data), s.save()]; } finally { Object.defineProperty(window, 'localStorage', own); }
+        r.push(await message(), stored() === text); await close(); s.data.items.push({ id: 'neu', title: 'Neu', days: {} }); return [...r, s.save(), JSON.parse(stored()).items.map(x => x.id).sort(), keys().length];
+      }), ['{"items":[],"settings":{}}', false, FULL[0], true, true, ['neu', 'q'], 1]);
+    }, behaviour],
     ['Wirklich voller Speicher', async t => {
       t.is('nicht nachgestellt: der Browser lehnt ab, der alte Stand bleibt', await inStorage(t.page, async () => {
         const s = AD.createStorage({ key: K }); s.data.a = 'alt'; const first = s.save(), old = stored(); let size = 1 << 21; for (let i = 0; size > 512; i++) try { real.call(localStorage, `${K}.fill${i}`, 'x'.repeat(size)); } catch { size >>= 1; }

@@ -2,7 +2,7 @@
 
 Erzeugt von `node tools/bestand.mjs`, nicht von Hand ändern. Platz und Stand stehen in `bestand.json`.
 
-**1909 Einträge, 1324 nummerierte Prüffälle, 1158 Absätze, 4487 Sätze und 1085 Arbeitsdokumente: 1660 offen, 54 umgezogen, 178 bleibt, 17 erledigt, 0 gestrichen**
+**1909 Einträge, 1324 nummerierte Prüffälle, 1158 Absätze, 4487 Sätze und 1085 Arbeitsdokumente: 1658 offen, 56 umgezogen, 178 bleibt, 17 erledigt, 0 gestrichen**
 
 ## Querprüfung
 
@@ -20,9 +20,9 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | Funktionen des Reiselogbuchs | 79 | 79 | – | – | – | – | 5 | 4.1 |
 | Übrige Anleitungen | 48 | 23 | – | 25 | – | – | 0, 5, 13.4, 15, 21, 21.3 | 1.3, 1.5, 4.1, 4.2, 4.5 |
 | Regeln und Erkenntnisse der Konvertierung | 27 | – | – | 27 | – | – | 21.3 | 4.2 |
-| Beans | 35 | 34 | 1 | – | – | – | 7, 10 | 2.3, 2.5 |
+| Beans | 35 | 33 | 2 | – | – | – | 7, 10 | 2.3, 2.5 |
 | Teile ohne Bean | 16 | 16 | – | – | – | – | 7, 10, 14, 14.1 | 1.1, 2.3, 2.5, 3.3 |
-| Öffentliche Namen | 92 | 83 | 9 | – | – | – | 6, 7, 10, 14, 14.1 | 1.1, 2.3, 2.4, 2.5, 3.3 |
+| Öffentliche Namen | 92 | 82 | 10 | – | – | – | 6, 7, 10, 14, 14.1 | 1.1, 2.3, 2.4, 2.5, 3.3 |
 | Farben und Maße | 89 | 89 | – | – | – | – | 7, 8.3, 14, 14.1 | 1.1, 2.5, 3.1, 3.3 |
 | Icons | 42 | 42 | – | – | – | – | 14.1 | 1.1 |
 | CSS-Klassen | 233 | 230 | 3 | – | – | – | 5, 6, 7, 14.1 | 1.1, 2.4, 2.5, 4.1 |
@@ -508,7 +508,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | commands | 133 Zeilen | bean:commands | offen |  |
 | application | 107 Zeilen | bean:application | offen |  |
 | serviceworker | eigene Datei | bean:serviceworker | offen |  |
-| storage | 105 Zeilen | bean:storage · port:storage | offen |  |
+| storage | 105 Zeilen | bean:storage · port:storage | umgezogen (v6/beans/storage/bean.js und v6/ports/storage/, Schritt 2.3) |  |
 | backup | 153 Zeilen | bean:backup | offen |  |
 | searchfield | 158 Zeilen | bean:searchfield | offen |  |
 | navigationbar | 50 Zeilen | bean:navigationbar | offen |  |
@@ -592,7 +592,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | AD.createSidebarlist |  | bean:sidebarlist | offen |  |
 | AD.createSourcehighlight |  | bean:sourcehighlight | offen |  |
 | AD.createSplitview |  | bean:splitview | offen |  |
-| AD.createStorage |  | bean:storage | offen |  |
+| AD.createStorage |  | bean:storage | umgezogen (v6/beans/storage/bean.js und v6/ports/storage/, Schritt 2.3) |  |
 | AD.createSwipeactions |  | bean:swipeactions | offen |  |
 | AD.createSync |  | port:sync · bean:backup | offen |  |
 | AD.createTextview |  | bean:textview | offen |  |
