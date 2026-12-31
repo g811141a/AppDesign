@@ -19,6 +19,7 @@ import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
+import { Script } from 'node:vm';
 import { assemble, readParts } from '../tools/assemble.mjs';
 
 const argv = process.argv.slice(2), take = n => { const i = argv.indexOf(n); return i < 0 ? null : argv.splice(i, 2)[1]; }, flag = n => { const i = argv.indexOf(n); return i >= 0 && !!argv.splice(i, 1); };
@@ -32,7 +33,9 @@ function script(port, fault) {
   const parts = outputs['ui.js'].map(p => ({ ...p })), last = parts.pop();
   if (last.path !== FRAME) throw new Error(`${FRAME} steht nicht am Ende von ui.js`);
   if (fault) { const hit = parts.filter(p => p.path === fault.file && p.text.includes(fault.find)); if (hit.length !== 1 || hit[0].text.split(fault.find).length !== 2) throw new Error(`Stelle der Gegenprobe fehlt oder ist nicht eindeutig: ${fault.file}`); hit[0].text = hit[0].text.replace(fault.find, () => fault.replace); }
-  return `${assemble(parts)}\nwindow.__ports = { port: ${port}, ERROR_NAMES, ERROR_TEXTS };\n${last.text}`;
+  const text = `${assemble(parts)}\nwindow.__ports = { port: ${port}, ERROR_NAMES, ERROR_TEXTS };\n${last.text}`;
+  try { new Script(text); } catch (e) { throw new Error(`${fault ? `Gegenprobe in ${fault.file} ist` : 'ui.js ist'} kein gültiger Code: ${e.message}`); }   // sonst wäre alles rot, auch ohne dass eine Prüfung etwas merkt
+  return text;
 }
 // Werkzeuge der Prüfung, laufen in der Seite und hier. equal: Vergleich, in der Seite über den Text
 function tools(ERROR_NAMES, equal) {

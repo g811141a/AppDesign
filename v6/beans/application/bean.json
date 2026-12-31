@@ -7,7 +7,7 @@
   "scope": "app",
   "requires": ["appearance", "keyboardlayoutguide", "liveregion", "notice", "pathmonitor", "presentation"],
   "optional": [],
-  "ports": [],
+  "ports": ["update"],
   "settings": {
     "name": { "required": true, "text": "Name der App, z. B. Reiselogbuch." },
     "version": { "required": true, "text": "Version der App (APP_VERSION)." },
