@@ -16,7 +16,7 @@
 | 1.4 Safari-Modell | fertig |
 | 1.2b Seiten ‚Regeln‘, ‚Dokumente‘, ‚Quellen‘ im Bean-Katalog | fertig, nachgeprüft (`… 0079 Stand 1.2b.md`), Bilder in `notes/APD-149 0079 Katalogseiten/` |
 | 1.6 Namen | umbenannt und geprüft (`… 0080 Stand 1.6.md`). Offen: `CLAUDE.md` und `.claude/settings.json`, sie warten auf das Ja des Nutzers in der Sitzung. Danach `node tools/rename-paths.mjs --write` |
-| Abschluss | PDF gebaut, Dokumentprüfung bis auf `CLAUDE.md` grün. Voller Lauf aller Beans und `veroeffentlichen-selbsttest.mjs` laufen seit 31.12.2026, 11:35 UTC, in einer Kopie außerhalb des Repos |
+| Abschluss | PDF gebaut. Voller Lauf aller Beans: 149 von 152 Teilen sofort grün, `field` behoben, `presentation` und `textview` wackeln. Selbsttest des Veröffentlichens 125 Fälle grün. Dokumentprüfung bis auf `CLAUDE.md` grün. Bericht: `… 0080 Bericht Etappe 1.md` |
 
 ## Kleine Punkte für die Hauptsitzung
 
@@ -27,6 +27,7 @@
 - `v6/` auf `main` erst nach einer Version mit der Korrektur in `tests/version.mjs`, die das Reiselogbuch lädt.
 - Neue Version eines Dokuments: danach `node tools/catalog-pages.mjs`, sonst ist die Dokumentprüfung rot.
 - Gegenprobe zu D: Deckt `keyboardlayoutguide` die Fälle APD-151/M-8 und M-9 (Fenster über der Tastatur) ab? `sheet` verweist dorthin, namentlich genannt ist dort nur M-19.
+- **Wackler `textview`, ‚Fenster zu‘, Chromium, iPad quer dunkel:** am 31.12.2026 einmal im vollen Lauf rot, danach dreimal allein grün. Auf der neuen Seite war der Schnellroll-Griff zu sehen, auf der alten nicht: Beim Schließen des Fensters kam nur auf einer Seite ein Roll-Ereignis an. Vorschlag: vor dem Vergleich warten, bis der Griff wieder weg ist, und den Rollstand beider Seiten angleichen. Ursache noch nicht nachgestellt.
 - **Wackler `presentation`, ‚Zwei Hinweise‘, WebKit, iPad quer hell:** am 26. und am 31.12.2026 je einmal nur im Bild rot, beide Male dieselben 352 Bildpunkte (373 bis 416,5 und 369 bis 370,5 px). Es ist ein Rest des blauen Fokusrahmens an der Zeile ‚Zwei Hinweise‘, der am 31.12.2026 auf der alten Seite (5.26.0) stehen blieb. Aufbau, Fokus und Lage sind gleich, vermutlich zeichnet WebKit die Stelle nicht neu. Vorschlag: Weicht nur das Bild ab, beide Seiten einmal ganz neu zeichnen lassen und noch einmal vergleichen. Ein echter Unterschied bleibt rot, die Gegenproben zum Bild belegen es.
 - Safari 27.3 kann `closedby` für Fenster: beim Umbau von `sheet` und `presentation` ansehen (Etappe 2).
 

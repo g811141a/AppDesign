@@ -7,7 +7,7 @@
 ## Was ich von dir brauche
 
 1. **Ja oder Nein: Namen in `CLAUDE.md` und `.claude/settings.json` austauschen.** 13 Stellen, nur Namen von Ordnern und Dokumenten. Ohne das zeigt im Projekt die Bremse an der Arbeitsgrenze auf eine umgezogene Datei, und die Dokumentprüfung bleibt rot. In einer Kopie mit diesen Änderungen ist sie grün.
-2. **Vier Entscheidungen** mit Wortlaut: `notes/APD-149 0080 Fragen Abschluss Etappe 1.md`.
+2. **Fünf Entscheidungen** mit Wortlaut: `notes/APD-149 0080 Fragen Abschluss Etappe 1.md`.
 3. **Möchtest du jetzt eine Sicherung des ganzen Projekts?** So sieht es der Plan nach jeder Etappe vor.
 4. **Etappe 2:** beginnt erst mit deinem Ja. Mein Vorschlag, wer woran arbeitet: `notes/APD-149 0080 Aufteilung Etappe 2.md`.
 
@@ -26,9 +26,10 @@
 
 | Prüfung | Ergebnis |
 |---|---|
-| Voller Lauf aller Beans, Chromium und WebKit, iPad und iPhone, hell und dunkel | @VOLL@ |
+| Voller Lauf aller Beans, Chromium und WebKit, iPad und iPhone, hell und dunkel | 149 von 152 Teilen sofort grün. `field` · WebKit · iPad behoben und ganz grün, `presentation` · WebKit · iPad und `textview` · Chromium · iPad wackeln: allein grün |
 | Selbsttest des Veröffentlichens | 125 Fälle grün, rund 16 bis 18 min |
 | Dokumentprüfung | grün in der Kopie mit den zwei Dateien |
+| Bean-Katalog, 14 Teile in beiden Browsern | @KATALOG@ |
 | Bestandsliste | 1909 Einträge, 0 gestrichen |
 | Satzliste | 4466 Sätze gesichert, keiner fehlt |
 
@@ -46,7 +47,7 @@
 - **Das Reiselogbuch in Betrieb** lädt nur `fassung/5.26.0/` und ist nicht betroffen. Seine erste Version nach dem Umbenennen läuft durch den vollen Prüflauf, weil sich zwei seiner Prüfungen mit ändern.
 - **Muss es vorher repariert werden,** geht das nur mit dem Stand von AppDesign vor dem Umbenennen (`e504689`). Der Plan sieht das so vor.
 - **`v6/` darf erst auf `main`,** wenn eine Version mit der Korrektur in `tests/version.mjs` veröffentlicht ist und das Reiselogbuch sie lädt.
-- **Dauer:** @DAUER@
+- **Dauer:** Der volle Lauf aller Beans braucht 177 min Rechenzeit, bei 2 bis 3 Browsern zugleich waren es 76 min, zeitweise neben dem Selbsttest. Um so viel würde `los` länger, wenn alle Beans immer mitlaufen. Empfehlung für Etappe 2: Nach jeder Änderung laufen nur die betroffenen Beans, der volle Lauf am Ende eines Schritts.
 
 ## Geänderte Stellen in den Regeltexten
 

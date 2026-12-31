@@ -58,13 +58,18 @@ Die vier entstehen beim Umbau als eigene Bean, bisher fehlen ihre Angaben im Ste
 
 **Empfehlung: Ja, so eintragen.**
 
-## Frage 5: Wackler `presentation` · WebKit ins Backlog?
+## Frage 5: Zwei Wackler ins Backlog?
 
-Der Schritt ‚Zwei Hinweise‘ war am 26. und am 31.12.2026 je einmal rot, nur im Bild. Auf der alten Seite blieb ein Rest des blauen Fokusrahmens stehen, vermutlich ein Zeichenfehler von WebKit. An `v6/` liegt es nicht. Unbehoben kann er später eine Veröffentlichung aufhalten.
+Beide waren im vollen Lauf am 31.12.2026 einmal rot und allein wieder grün. Unbehoben können sie später eine Veröffentlichung aufhalten.
 
-**Vorschlag:** Weicht nur das Bild ab, zeichnet die Prüfung beide Seiten einmal neu und vergleicht noch einmal. Ein echter Unterschied bleibt rot.
+| Wackler | Was geschah | Vorschlag |
+|---|---|---|
+| `presentation` · WebKit · iPad, ‚Zwei Hinweise‘, schon am 26.12.2026 einmal | Auf der alten Seite blieb ein Rest des blauen Fokusrahmens stehen, vermutlich ein Zeichenfehler von WebKit | Weicht nur das Bild ab, beide Seiten neu zeichnen und noch einmal vergleichen |
+| `textview` · Chromium · iPad, ‚Fenster zu‘ | Nur auf einer Seite kam beim Schließen ein Roll-Ereignis an, dort erschien der Schnellroll-Griff | Vor dem Vergleich warten, bis der Griff weg ist |
 
-**Empfehlung: Ja, Priorität 2,** beheben zu Beginn von Etappe 2.
+Ein echter Unterschied bleibt in beiden Fällen rot, belegt mit Gegenproben.
+
+**Empfehlung: Ja, beide mit Priorität 2,** beheben zu Beginn von Etappe 2.
 
 ## Zur Kenntnis
 
