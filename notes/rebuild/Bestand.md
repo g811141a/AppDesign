@@ -2,7 +2,7 @@
 
 Erzeugt von `node tools/bestand.mjs`, nicht von Hand ändern. Platz und Stand stehen in `bestand.json`.
 
-**1909 Einträge, 1324 nummerierte Prüffälle, 1158 Absätze, 4466 Sätze und 1085 Arbeitsdokumente: 1673 offen, 41 umgezogen, 178 bleibt, 17 erledigt, 0 gestrichen**
+**1909 Einträge, 1324 nummerierte Prüffälle, 1158 Absätze, 4487 Sätze und 1085 Arbeitsdokumente: 1673 offen, 41 umgezogen, 178 bleibt, 17 erledigt, 0 gestrichen**
 
 ## Querprüfung
 

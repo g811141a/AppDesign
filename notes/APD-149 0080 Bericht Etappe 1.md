@@ -24,7 +24,7 @@ Das Fenster fragt nach vier Dingen:
 | 1.3 Prüfumgebung | 38 Beans mit eigener Prüfung, alt gegen neu. `serviceworker` hat keine eigene, ihn prüft `tests/offline.mjs` |
 | 1.4 Safari-Modell | fertig, 29 Erfahrungen an einer Stelle |
 | 1.5 Quellen | fertig, 185 Quellen und 19 Abweichungen auf eigener Seite im Bean-Katalog |
-| 1.6 Namen | umbenannt, bis auf die zwei Dateien oben |
+| 1.6 Namen | fertig, die letzten zwei Dateien nach dem Ja vom 31.12.2026 |
 
 ## Prüfungen vom 31.12.2026
 

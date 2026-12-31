@@ -1,10 +1,10 @@
 {
   "id": "keyboardlayoutguide",
   "title": "Tastatur und sichtbarer Bereich",
-  "area": "",
-  "summary": "",
+  "area": "Eingabe",
+  "summary": "Hält das Feld mit Fokus über der Tastatur und jedes Fenster im sichtbaren Bereich, ohne dass etwas springt.",
   "since": "",
-  "scope": "",
+  "scope": "app",
   "requires": ["alert", "field", "measure", "scrollview", "sheet"],
   "optional": [],
   "ports": [],

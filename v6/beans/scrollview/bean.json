@@ -85,6 +85,7 @@
   ],
   "deviations": [
     { "text": "Titel antippen statt Statusleiste (Apple: Tipp auf die Statusleiste rollt nach oben)", "why": "wirkt in der Home-Bildschirm-App für eigene Rollbereiche nicht; Titel antippen rollt nach oben (R-2.7)", "decided": "2026-10-31" },
-    { "text": "Kapsel ‚Nach oben / Ans Ende‘ auch auf dem iPhone (Apple: Statusleiste antippen bzw. Scroll-Leiste ziehen)", "why": "der Apple-Weg war dem Nutzer zu schwerfällig (R-3.2); das Ziehen der Scroll-Leiste gibt es dazu als Schnellroll-Griff", "decided": "2026-10-17" }
+    { "text": "Kapsel ‚Nach oben / Ans Ende‘ auch auf dem iPhone (Apple: Statusleiste antippen bzw. Scroll-Leiste ziehen)", "why": "der Apple-Weg war dem Nutzer zu schwerfällig (R-3.2); das Ziehen der Scroll-Leiste gibt es dazu als Schnellroll-Griff", "decided": "2026-10-17" },
+    { "text": "Kein Federn am Rand (Apple: Inhalt federt beim Rollen über das Ende)", "why": "Leisten stehen fest, die Seite rollt nie (R-2.1)", "decided": "2026-12-31" }
   ]
 }

@@ -40,7 +40,8 @@ const SOURCES = `0-9 base|7 base sidebarlist highlight|6 base commands|10 sheet|
 127-129 presentation sheet|130 presentation|131 sheet|132-133 presentation|134-135 commands|136-138 menu commands|139 commands menu|140 commands|141 navigationbar commands|142 commands menu|143 quicklook|144-146 quicklook|147-149 decimal|150-151 datepicker|152 dateformatter|153 textview|154 sheet|155 base appearance|156-157 splitview
 158-159 keyboardlayoutguide|160 datepicker|161-162 swipeactions|163-164 presentation|165-169 base|170 base splitview|171 sheet appearance|172 base|173-174 base|175 notice|176 base|177-179 splitview|180 menu|181-183 base @reiselogbuch`;
 // Abweichungen von Apple in der Reihenfolge der Tabelle in Abschnitt 16
-const DEVIATIONS = ['base appearance sidebarlist', 'base', 'base', 'expansiontooltip largecontentviewer', 'scrollview navigationbar', 'field base', 'textview field', 'field', 'field', 'scrollview', 'searchfield sidebarlist', 'searchfield keyboardlayoutguide', 'swipeactions', 'swipeactions liveregion', 'presentation', 'base sidebarlist splitview', 'navigationbar base appearance'];
+const DEVIATIONS = ['base appearance sidebarlist', 'base', 'base', 'expansiontooltip largecontentviewer', 'scrollview navigationbar', 'field base', 'textview field', 'field', 'field', 'scrollview', 'searchfield sidebarlist', 'searchfield keyboardlayoutguide', 'swipeactions', 'swipeactions liveregion', 'presentation', 'base sidebarlist splitview', 'navigationbar base appearance',
+  'appearance', 'longpress', 'decimal', 'sheet', 'menu', 'segmentedcontrol', 'scrollview', 'segmentedcontrol', 'application'];
 // Regeln, deren Hauptort nicht dort liegt, wo die meisten ihrer Sätze sind: R-3.2 gilt für alles, was schwebt, nur Kapsel und Schnellroll-Griff gehören zu scrollview
 const RULES = { 'R-3.2': 'base' };
 // Vergleichsbilder: Dateiname ohne Nummer → Beans

@@ -30,7 +30,7 @@
     "Die Kapseln erscheinen wie in Notizen: jede steht an ihrem Platz und wächst mit eigener Zeit aus ihrer Mitte – sobald die Kachel sie ganz freigibt, in 0,25 s (Deckkraft voll nach 0,1 s), auch wenn die Kachel schon steht; so kommt zuerst ‚Löschen‘, dann die nächste.",
     "Beim Zurückwischen und beim Tippen auf die offene Kachel vergeht jede, sobald die Kachel sie erreicht, beim Schließen durch Tippen daneben oder auf eine andere Kachel alle zugleich – je in 0,23 s, zur Mitte schrumpfend und ausblendend, die Kachel gleitet darüber.",
     "‚Bewegung reduzieren‘: die Kapseln stehen an ihrem Platz in voller Größe und blenden zu denselben Zeitpunkten nur ein und aus (0,1 s bzw. 0,23 s; kein Wachsen, kein Mitrücken).",
-    "Gelöscht wird nur über die Kapsel ‚Löschen‘; sie fragt mit der Sprechblase (R-4.12, 15.7), die aus der roten Kapsel wächst – die Kachel bleibt offen, bis entschieden ist.",
+    "Gelöscht wird nur über die Kapsel ‚Löschen‘; sie fragt mit der Sprechblase (R-4.12, 15.7), die aus der roten Kapsel wächst – die Kachel bleibt offen, bis entschieden ist. Geht der Eintrag nach ‚Zuletzt gelöscht‘ (R-7.10), fragt sie nicht.",
     { "id": "R-4.12", "see": "commands" },
     { "id": "R-4.13", "see": "menu" },
     { "id": "R-1.4", "see": "presentation" },
@@ -55,7 +55,7 @@
     { "title": "Apple Developer Forums – runde Ecken der Zeile in Mail", "url": "https://developer.apple.com/forums/thread/811328", "checked": "2026-11-15", "text": "In Mail bekommt eine Zeile unter iOS 26 beim Wischen runde Ecken. Eine zweitrangige Quelle; unsere Kacheln haben immer runde Ecken." }
   ],
   "deviations": [
-    { "text": "Kein Durchwischen einer Kachel (Apple: in SwiftUI ist allowsFullSwipe standardmäßig true – Durchwischen löst die erste Aktion aus; Notizen nutzt es nicht)", "why": "wie Notizen (P-108); ein Reiselogbuch mit allen Einträgen soll nie versehentlich weg sein – gelöscht wird nur über die Kapsel, sie fragt (R-4.12)", "decided": "2026-11-18" },
+    { "text": "Kein Durchwischen einer Kachel (Apple: in SwiftUI ist allowsFullSwipe standardmäßig true – Durchwischen löst die erste Aktion aus; Notizen nutzt es nicht)", "why": "wie Notizen (P-108); ein Reiselogbuch mit allen Einträgen soll nie versehentlich weg sein – gelöscht wird nur über die Kapsel, sie fragt, außer der Eintrag geht nach ‚Zuletzt gelöscht‘ (R-4.12, R-7.10)", "decided": "2026-11-18" },
     { "text": "Wischaktionen ohne VoiceOver-Aktionen am Eintrag (Apple: Aktionen-Rotor)", "why": "im Web nicht möglich; dieselben Aktionen stehen im Kontextmenü (R-7.8, R-1.8)", "decided": "2026-11-15" }
   ]
 }

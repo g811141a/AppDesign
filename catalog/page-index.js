@@ -1,5 +1,5 @@
 // Bean-Katalog: Anzahlen, Vergleichsbilder und Beans ohne eigene Seite – erzeugt von tools/catalog-pages.mjs, nicht von Hand ändern
-const PAGE_COUNTS = {"rules":98,"sources":185,"deviations":19,"documents":25};
+const PAGE_COUNTS = {"rules":98,"sources":185,"deviations":26,"documents":25};
 const PARTS = {"keyboardlayoutguide":{"name":"Tastatur und sichtbarer Bereich","rules":[["R-4.5","Passt immer auf den Bildschirm"]]},"measure":{"name":"Messmodus","rules":[["R-1.6","Messmodus"]]},"menu":{"name":"Menüs und Sprechblasen","rules":[["R-4.1","Menüs"],["R-4.2","Kontextmenü"],["R-4.9","Menümaße"],["R-4.13","Menüs und Sprechblasen wachsen aus der Schaltfläche"]]},"sheet":{"name":"Dialoge","rules":[["R-4.4","Fenster-Kopfzeile"],["R-4.6","Fenster in der Mitte, nach unten ziehen"],["R-4.8","Fensterbreite"]]}};
 const PICTURE_FOLDER = '../references/';
 const PICTURES = [

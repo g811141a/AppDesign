@@ -44,5 +44,8 @@
     { "title": "UIKit: Choosing a specific interface style", "url": "https://developer.apple.com/documentation/uikit/choosing-a-specific-interface-style-for-your-ios-app", "checked": "2026-12-25", "text": "Apple empfiehlt, hell und dunkel zu unterstützen; mit overrideUserInterfaceStyle legt man eine Darstellung fest. Bei uns wählt das der Nutzer im Mehr-Menü." },
     { "title": "MDN: prefers-reduced-transparency", "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-transparency", "checked": "2026-12-25", "text": "Medienmerkmal für die Einstellung ‚Transparenz reduzieren‘, mit den Werten reduce und no-preference. Wo der Browser es meldet, wird Schwebendes deckend (R-3.9)." },
     { "title": "MDN: reducedTransparency", "url": "https://developer.mozilla.org/docs/Web/API/PreferenceManager/reducedTransparency", "checked": "2026-12-25", "text": "Noch nicht überall verfügbare Schnittstelle, mit der eine Seite diese Einstellung für sich übersteuert. Wir übernehmen nur den Namen, unser Wert ist ein oder aus." }
+  ],
+  "deviations": [
+    { "text": "Eigene Einstellung für Hell und Dunkel (Apple: Die Darstellung folgt dem Gerät, die HIG rät von einer Einstellung in der App ab)", "why": "Hell und Dunkel lassen sich je App wählen, ‚Automatisch‘ ist der Standard (R-1.2)", "decided": "2026-12-31" }
   ]
 }

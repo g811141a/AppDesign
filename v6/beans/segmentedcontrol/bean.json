@@ -39,6 +39,7 @@
     { "title": "Segmented Controls Overview", "url": "https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/SegmentedControl/Articles/SegmentedControlBasics.html", "checked": "2026-12-25", "text": "AppKit kennt drei Arten: genau eine Auswahl, beliebig viele oder nur solange gedrückt wird. Wir haben die ersten zwei (allowsMultipleSelection)." }
   ],
   "deviations": [
-    { "text": "am iPhone zeigt Apple bei wischbaren Reihen keine Pfeile (nur Mac und iPad mit Zeiger)", "why": "die Pfeile machen das Wischen erkennbar (Vorgabe des Nutzers, APD-75)", "decided": "2026-10-24" }
+    { "text": "Pfeile an wischbaren Reihen am iPhone (Apple: nur am Mac und am iPad mit Zeiger)", "why": "die Pfeile machen das Wischen erkennbar (Vorgabe des Nutzers, APD-75)", "decided": "2026-10-24" },
+    { "text": "Auswahl-Kapsel wischt, hat mehr Segmente und erlaubt mehrere Auswahlen (Apple: am iPhone höchstens etwa fünf Segmente, eine Auswahl)", "why": "alle Möglichkeiten bleiben in einer Zeile sichtbar", "decided": "2026-12-31" }
   ]
 }

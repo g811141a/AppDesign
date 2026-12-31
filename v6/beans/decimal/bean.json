@@ -48,5 +48,8 @@
     { "title": "NumberFormatter – maximumIntegerDigits", "url": "https://developer.apple.com/documentation/foundation/numberformatter/maximumintegerdigits", "checked": "2026-12-25", "text": "Höchstzahl der Ziffern vor dem Komma. Apple schneidet beim Formatieren vordere Ziffern weg, unser Feld nimmt eine Ziffer zu viel gar nicht erst an." },
     { "title": "NumberFormatter – maximumFractionDigits", "url": "https://developer.apple.com/documentation/foundation/numberformatter/maximumfractiondigits", "checked": "2026-12-25", "text": "Höchstzahl der Ziffern nach dem Komma, bei Apple ohne Angabe 0 und beim Formatieren gerundet. Bei uns sind es 2, und nach dem Verlassen stehen genau so viele da." },
     { "title": "NumberFormatter – usesGroupingSeparator", "url": "https://developer.apple.com/documentation/foundation/numberformatter/usesgroupingseparator", "checked": "2026-12-25", "text": "Schaltet die Trennzeichen zwischen den Tausendern ein oder aus. Bei uns ist es ohne Angabe ein und wirkt schon beim Tippen." }
+  ],
+  "deviations": [
+    { "text": "Tausenderpunkt schon beim Tippen (Apple: TextField in SwiftUI formatiert erst nach der Eingabe)", "why": "große Beträge sind schon beim Tippen lesbar (R-5.1)", "decided": "2026-12-31" }
   ]
 }

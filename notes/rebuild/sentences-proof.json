@@ -743,5 +743,12 @@
   "to": "v6/base/sources.json",
   "as": "\"text\": \"Orange --warn (z. B. ‚fehlt‘)\""
  },
-  "75734b9e79": {"to": "Designmodell.md", "as": "Namen der Liste – Kennung, Anlegen, Eigenschaften, Nur lesen, Methoden, Ereignisse – ohne Umlaut und ß und ohne ein Wort der Sperrliste deutscher Namen, Gegenprobe `beans:englisch`) · `katalog.mjs` (Katalog lädt fehlerfrei, jede Bean geöffnet – auch die im Entwurf –, Grundregeln, Versionszeile = `AD_VERSION`)"}
+ "75734b9e79": {
+  "to": "Designmodell.md",
+  "as": "Namen der Liste – Kennung, Anlegen, Eigenschaften, Nur lesen, Methoden, Ereignisse – ohne Umlaut und ß und ohne ein Wort der Sperrliste deutscher Namen, Gegenprobe `beans:englisch`) · `katalog.mjs` (Katalog lädt fehlerfrei, jede Bean geöffnet – auch die im Entwurf –, Grundregeln, Versionszeile = `AD_VERSION`)"
+ },
+ "3d513e0adf": {
+  "to": "Designmodell.md",
+  "as": "ein Reiselogbuch mit allen Einträgen soll nie versehentlich weg sein – gelöscht wird nur über die Kapsel, sie fragt, außer der Eintrag geht nach ‚Zuletzt gelöscht‘ (R-4.12, R-7.10)"
+ }
 }

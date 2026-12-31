@@ -1,10 +1,10 @@
 {
   "id": "menu",
   "title": "Menüs und Sprechblasen",
-  "area": "",
-  "summary": "",
+  "area": "Aktionen und Menüs",
+  "summary": "Menüs, Untermenüs und Kontextmenüs: Karte aus Glas, die aus ihrer Schaltfläche wächst und immer ganz auf den Bildschirm passt.",
   "since": "",
-  "scope": "",
+  "scope": "app",
   "requires": ["keyboardlayoutguide", "sourcehighlight"],
   "optional": [],
   "ports": [],
@@ -45,5 +45,8 @@
     { "title": "UIMenuElement – state", "url": "https://developer.apple.com/documentation/uikit/uimenuelement/state", "checked": "2026-11-26", "text": "Ein Punkt ist ein, aus oder gemischt. Wir nutzen ein und aus als blaues Häkchen vorne." },
     { "title": "UIMenu.Options", "url": "https://developer.apple.com/documentation/uikit/uimenu/options-swift.struct", "checked": "2026-11-26", "text": "Ein Menü kann seine Punkte als Gruppe mit Trennlinie statt als Untermenü zeigen oder nur eine Auswahl zulassen. Beides gibt es bei uns: Gruppen mit eingerückter Linie, Auswahl mit einem Häkchen." },
     { "title": "SwiftUI – menuActionDismissBehavior", "url": "https://developer.apple.com/documentation/swiftui/view/menuactiondismissbehavior(_:)", "checked": "2026-12-25", "text": "Legt fest, ob ein Menü nach einer Aktion offen bleibt. Vorbild dafür, dass Umschalten eines Schalters das Menü offen lässt." }
+  ],
+  "deviations": [
+    { "text": "Gleiche Reihenfolge im Kontextmenü, auch wenn es über der Kachel aufgeht (Apple: Reihenfolge eventuell umdrehen)", "why": "passt so immer zu den Wischaktionen (R-7.8, APD-143)", "decided": "2026-12-31" }
   ]
 }

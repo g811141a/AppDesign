@@ -35,5 +35,7 @@
   "sources": [
     { "title": "Apple: UILongPressGestureRecognizer", "url": "https://developer.apple.com/documentation/uikit/uilongpressgesturerecognizer", "checked": "2026-12-25", "text": "Die Geste gilt erst, wenn der Finger eine Mindestzeit liegt und dabei nicht zu weit wandert, sonst scheitert sie; Vorgabe sind 0,5 Sekunden und 10 Punkte. Wir übernehmen die Namen minimumPressDuration und allowableMovement und die 10 px, warten aber 0,6 s." }
   ],
-  "deviations": []
+  "deviations": [
+    { "text": "Langes Drücken dauert länger als bei Apple", "why": "0,6 s statt 0,5 s, bleibt wie es ist (R-3.5)", "decided": "2026-12-31" }
+  ]
 }

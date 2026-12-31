@@ -1,10 +1,10 @@
 {
   "id": "measure",
   "title": "Messmodus",
-  "area": "",
-  "summary": "",
+  "area": "Dienste",
+  "summary": "Zeichnet auf, was Safari bei Tastatur, Rollen und Gesten tut, und teilt es als Textdatei. Versteckt, bis man lange auf die Versionszeile drückt.",
   "since": "",
-  "scope": "",
+  "scope": "app",
   "requires": ["keyboardlayoutguide", "menu", "presentation", "scrollview"],
   "optional": [],
   "ports": ["share"],

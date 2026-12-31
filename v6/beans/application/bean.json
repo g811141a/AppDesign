@@ -55,5 +55,8 @@
     { "title": "HIG – Launching", "url": "https://developer.apple.com/design/human-interface-guidelines/launching", "checked": "2026-12-25", "text": "Der Start soll kurz sein, und nach einem Neustart soll man dort weitermachen, wo man war. Schnell starten wir auch, den Zustand stellen wir nach ‚Neu laden‘ nicht wieder her (R-7.2)." },
     { "title": "Apple Support 102629 – Apps von Hand aktualisieren", "url": "https://support.apple.com/102629", "checked": "2026-12-25", "text": "Apps aus dem App Store aktualisieren sich von selbst, von Hand geht es im App Store je App oder für alle. Ein Hinweis in der App selbst kommt dort nicht vor, unsere Karte ist für Web-Apps dazugekommen." },
     { "title": "web.dev – PWA: Update", "url": "https://web.dev/learn/pwa/update", "checked": "", "text": "Üblich im Web ist ein Hinweis mit Schaltfläche, neu geladen wird erst auf Tipp. So machen wir es auch." }
+  ],
+  "deviations": [
+    { "text": "Fenster ‚Neue Version wird geladen‘ (bei Apple ohne Vorbild)", "why": "Eine Web-App kann Teile aus verschiedenen Ständen laden, eine App aus dem App Store kommt immer ganz", "decided": "2026-12-31" }
   ]
 }

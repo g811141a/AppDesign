@@ -1,12 +1,12 @@
 {
 "about": "Erzeugt von notes/rebuild/distribute.mjs, nicht von Hand ändern. owner = Hauptort, genau einer (base = Grundlage), refs = weitere Beans. load = Zeichen der Sätze und Zuschlag je Quelle, Abweichung und Bild.",
 "groups": [
-  {"group":1,"beans":["field","textview","decimal","datepicker","dateformatter","validation","autosave","keyboardlayoutguide"],"load":27137,"sentences":182,"sources":23},
-  {"group":2,"beans":["searchfield","navigationbar","commands","expansiontooltip","largecontentviewer","highlight","longpress"],"load":30594,"sentences":224,"sources":21},
-  {"group":3,"beans":["sidebarlist","splitview","scrollanchor","swipeactions","recentlydeleted"],"load":34099,"sentences":246,"sources":23},
-  {"group":4,"beans":["menu","presentation","alert","sheet","sourcehighlight","notice","liveregion"],"load":41821,"sentences":283,"sources":42},
-  {"group":5,"beans":["scrollview","measure","emojibar","segmentedcontrol","guidedform","appearance"],"load":30170,"sentences":247,"sources":14},
-  {"group":6,"beans":["backup","storage","quicklook","application","serviceworker","pathmonitor"],"load":28100,"sentences":229,"sources":18}
+  {"group":1,"beans":["field","textview","decimal","datepicker","dateformatter","validation","autosave","keyboardlayoutguide"],"load":27500,"sentences":184,"sources":23},
+  {"group":2,"beans":["searchfield","navigationbar","commands","expansiontooltip","largecontentviewer","highlight","longpress"],"load":30891,"sentences":227,"sources":21},
+  {"group":3,"beans":["sidebarlist","splitview","scrollanchor","swipeactions","recentlydeleted"],"load":34042,"sentences":246,"sources":23},
+  {"group":4,"beans":["menu","presentation","alert","sheet","sourcehighlight","notice","liveregion"],"load":42543,"sentences":287,"sources":42},
+  {"group":5,"beans":["scrollview","measure","emojibar","segmentedcontrol","guidedform","appearance"],"load":31662,"sentences":255,"sources":14},
+  {"group":6,"beans":["backup","storage","quicklook","application","serviceworker","pathmonitor"],"load":28477,"sentences":231,"sources":18}
 ],
 "sentences": {
   "1436147051": {"owner":"commands","by":"place","refs":["menu"]},
@@ -1735,7 +1735,7 @@
   "40b8a778c4": {"owner":"searchfield","by":"name","refs":["keyboardlayoutguide"]},
   "f2621b860f": {"owner":"swipeactions","by":"name","refs":["sidebarlist"]},
   "3cdc91a05e": {"owner":"swipeactions","by":"name","refs":[]},
-  "3d513e0adf": {"owner":"swipeactions","by":"name","refs":[]},
+  "3d513e0adf": {"owner":"base","by":"place","place":"konzept","refs":[]},
   "bba4e271ee": {"owner":"swipeactions","by":"name","refs":["liveregion"]},
   "6a85417217": {"owner":"swipeactions","by":"name","refs":[]},
   "33db2a4bda": {"owner":"swipeactions","by":"name","refs":["menu"]},
@@ -2455,7 +2455,28 @@
   "2acf02770b": {"owner":"base","by":"place","place":"werkzeug","refs":[]},
   "685b957e2e": {"owner":"base","by":"place","place":"werkzeug","refs":[]},
   "02e1c7c6f8": {"owner":"base","by":"place","place":"werkzeug","refs":[]},
-  "215d8e2273": {"owner":"base","by":"place","place":"werkzeug","refs":[]}
+  "215d8e2273": {"owner":"base","by":"place","place":"werkzeug","refs":[]},
+  "4ae2adc764": {"owner":"splitview","by":"place","refs":["sidebarlist","scrollanchor","swipeactions","storage","searchfield"]},
+  "94a7e95c69": {"owner":"appearance","by":"name","refs":[]},
+  "4f70326122": {"owner":"appearance","by":"name","refs":[]},
+  "d298b6f476": {"owner":"longpress","by":"name","refs":[]},
+  "4d2f281219": {"owner":"longpress","by":"name","refs":[]},
+  "91da488bca": {"owner":"longpress","by":"name","refs":[]},
+  "f86e48ad60": {"owner":"decimal","by":"name","refs":[]},
+  "fc0a0c78f5": {"owner":"decimal","by":"name","refs":[]},
+  "5cfb83ee12": {"owner":"sheet","by":"name","refs":[]},
+  "3ea0b90f92": {"owner":"sheet","by":"name","refs":[]},
+  "d6bb2890e3": {"owner":"menu","by":"name","refs":["sidebarlist"]},
+  "610c1f0961": {"owner":"menu","by":"name","refs":["swipeactions"]},
+  "9ef584a421": {"owner":"segmentedcontrol","by":"name","refs":[]},
+  "9ced81bcbe": {"owner":"segmentedcontrol","by":"name","refs":[]},
+  "38e2ea8409": {"owner":"scrollview","by":"name","refs":[]},
+  "93c7ea3c67": {"owner":"scrollview","by":"name","refs":[]},
+  "5a73694733": {"owner":"segmentedcontrol","by":"name","refs":[]},
+  "bdc98dde8f": {"owner":"segmentedcontrol","by":"name","refs":[]},
+  "4f037e3400": {"owner":"application","by":"name","refs":["sheet"]},
+  "bff2e7b63f": {"owner":"application","by":"name","refs":[]},
+  "fbc426d74d": {"owner":"base","by":"place","place":"texts","refs":[]}
 },
 "rules": {
   "R-1.1": {"owner":"base","refs":[]},
@@ -2760,7 +2781,16 @@
   "Abweichung 14": {"owner":"swipeactions","refs":["liveregion"],"text":"Wischaktionen ohne VoiceOver-Aktionen am Eintrag (Apple: Aktionen-Rotor)"},
   "Abweichung 15": {"owner":"presentation","refs":[],"text":"Sprechblase lässt sich nicht wegtippen (Apple: ein Action Sheet am iPad schließt beim Tippen daneben = ‚Abbrechen‘)"},
   "Abweichung 16": {"owner":"base","refs":["sidebarlist","splitview"],"text":"Liste schmaler als bei Apple: dort gehen eingerückte Listen über die ganze Breite (Quelle noch offen)"},
-  "Abweichung 17": {"owner":"navigationbar","refs":["base","appearance"],"text":"Deckende Leisten statt Glas-Leiste (Apple iOS 26: Inhalt läuft unter durchscheinende Leisten und wird am Rand weich ausgeblendet – Liquid Glass)"}
+  "Abweichung 17": {"owner":"navigationbar","refs":["base","appearance"],"text":"Deckende Leisten statt Glas-Leiste (Apple iOS 26: Inhalt läuft unter durchscheinende Leisten und wird am Rand weich ausgeblendet – Liquid Glass)"},
+  "Abweichung 18": {"owner":"appearance","refs":[],"text":"Eigene Einstellung für Hell und Dunkel (Apple: Die Darstellung folgt dem Gerät, die HIG rät von einer Einstellung in der App ab)"},
+  "Abweichung 19": {"owner":"longpress","refs":[],"text":"Langes Drücken dauert länger als bei Apple"},
+  "Abweichung 20": {"owner":"decimal","refs":[],"text":"Tausenderpunkt schon beim Tippen (Apple: TextField in SwiftUI formatiert erst nach der Eingabe)"},
+  "Abweichung 21": {"owner":"sheet","refs":[],"text":"Fenster am iPhone in der Mitte (Apple: Blätter liegen am iPhone unten an)"},
+  "Abweichung 22": {"owner":"menu","refs":[],"text":"Gleiche Reihenfolge im Kontextmenü, auch wenn es über der Kachel aufgeht (Apple: Reihenfolge eventuell umdrehen)"},
+  "Abweichung 23": {"owner":"segmentedcontrol","refs":[],"text":"Pfeile an wischbaren Reihen am iPhone (Apple: nur am Mac und am iPad mit Zeiger)"},
+  "Abweichung 24": {"owner":"scrollview","refs":[],"text":"Kein Federn am Rand (Apple: Inhalt federt beim Rollen über das Ende)"},
+  "Abweichung 25": {"owner":"segmentedcontrol","refs":[],"text":"Auswahl-Kapsel wischt, hat mehr Segmente und erlaubt mehrere Auswahlen (Apple: am iPhone höchstens etwa fünf Segmente, eine Auswahl)"},
+  "Abweichung 26": {"owner":"application","refs":[],"text":"Fenster ‚Neue Version wird geladen‘ (bei Apple ohne Vorbild)"}
 },
 "images": {
   "references/ipad/einstellungen/einstellungen-01-hoch.png": {"owner":"splitview","refs":["sidebarlist"]},
