@@ -16,6 +16,20 @@
    `node notes/rebuild/dependencies.mjs --module ~/.cache/appdesign-tools/parser-1`, `node tools/beans.mjs --known`, `node tools/bestand.mjs`, `node tools/catalog-pages.mjs`.
 9. **Am Ende:** beide Browser ganz, beide mit `--countercheck all`, die Beans, die sie benutzen, `tests/assemble.mjs`, `tests/beans.mjs` und die Werkzeuge mit `--check`.
 
+## Dauer
+
+Bei `decimal` lagen zwischen Beginn und erstem gesichertem Umbau 18 Minuten eines Agenten, nach den Zeiten der Dateien etwa so verteilt:
+
+| Teil | Dauer | Bei der nächsten Bean |
+|---|---|---|
+| Lesen (Auftrag, Konzept, Steckbrief, Code, Werkzeuge) | 3 min | gleich |
+| Werkzeuge: gewollte Unterschiede, `rebuilt`, gemeinsame Feldprüfung mit Gegenproben | 6 min | entfällt |
+| Code, Aussehen und Steckbrief | 3 min | je nach Größe, `decimal` hat 140 Zeilen |
+| Eigene Prüfungen und Katalogseite | 3 min | gleich |
+| Läufe in beiden Browsern, Konzept mit PDF, Bestandsliste | 3 min | Konzept nur, wenn ein Teil aus `notes/rebuild/code/` kommt |
+
+Danach kamen Muster, Griff und die letzten Läufe dazu. **Läufe von `decimal`,** Chromium und WebKit nebeneinander: 68 s und 106 s, alle Gegenproben 36 s und 155 s. In dieser Zeit lässt sich die Doku schreiben.
+
 ## Fallen
 
 - **Neue Schaltflächen im Katalog** verschieben die Seite auch für alt. Deshalb muss die Vorführung mit alter und neuer Bean gleich aussehen. Bei `decimal` macht sie auf der alten Bean dasselbe von Hand (Attribut, `AD.field.setError`). Das beweist nebenbei, dass die neuen Namen genau das alte Aussehen haben.
