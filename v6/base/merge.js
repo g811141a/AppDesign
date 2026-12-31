@@ -1,3 +1,5 @@
+/* ---------- Zusammenführen (Zentralkern-Architektur 11.3) ---------- */
+
 // Zwei Stände eines Eintrags Feld für Feld zusammenführen. Jeder Stand: { values, at } mit dem Zeitpunkt je Feld
 // Mit base (letzter gemeinsamer Stand, kennt nur der Server) fällt ein Konflikt auf, ohne base gilt die neuere Änderung
 function merge(mine, theirs, base) {
@@ -15,3 +17,4 @@ function merge(mine, theirs, base) {
   }
   return { values, at, conflicts };
 }
+

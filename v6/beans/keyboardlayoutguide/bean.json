@@ -7,7 +7,7 @@
   "scope": "app",
   "requires": [],
   "optional": [],
-  "ports": [],
+  "ports": ["storage"],
   "settings": {},
   "readOnly": {},
   "methods": {},

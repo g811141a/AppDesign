@@ -114,6 +114,19 @@ export default {
         const text = await need(() => {}), digits = await need(() => { document.querySelector('#bkFiLine').inputMode = 'decimal'; }); t.is('R-4.5 so viel weniger rollt die Zifferntastatur', text - digits, t.phone ? 27 : 0);
       });
     }, behaviour],
+    ['Gemerkte Höhe nach dem Neustart', async t => {   // Gelesen wird beim Laden der Datei. Der erste Fokus rollt nach dem gemerkten Wert, erst danach meldet das Modell die echte Höhe
+      const key = `${device(t)} text`, first = stored => t.onDevice({}, async page => {
+        if (stored === 'gesperrt') await page.addInitScript(() => { if (localStorage) Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('gesperrt', 'SecurityError'); } }); }); else await page.evaluate(v => { if (v) localStorage.setItem('appdesign.tastatur', v); else localStorage.removeItem('appdesign.tastatur'); }, stored);
+        await page.reload(); await page.waitForFunction(() => window.__katalog); await page.click('#side [data-bean="field"]'); await page.evaluate(() => window.__idle()); const h = keyboardHandle(page); await h.install(device(t)); await h.toBottom(LINE); await page.evaluate(() => window.__idle()); const before = (await h.look(LINE)).scrollTop;
+        const top = await page.evaluate(id => new Promise(done => { const c = document.querySelector('#app > .rolle'), f = document.getElementById(id); dispatchEvent(new Event('touchstart')); f.addEventListener('focusin', () => done(c.scrollTop), { once: true }); f.focus({ preventScroll: true }); }), LINE); await h.leave(); await h.closed(); return top - before;
+      });
+      const guessed = await first(null), out = {}; for (const [name, stored] of [['50 px höher gemerkt', JSON.stringify({ [key]: KEYBOARD[device(t)] + 50 })], ['andere Lage gemerkt', '{"iPad hoch text":900}'], ['unlesbar', '{"iP'], ['null', 'null'], ['Speicher gesperrt', 'gesperrt']]) out[name] = await first(stored) - guessed;
+      t.is('gilt vor der Schätzung, ohne lesbaren Wert die Schätzung', out, { '50 px höher gemerkt': 50, 'andere Lage gemerkt': 0, unlesbar: 0, null: 0, 'Speicher gesperrt': 0 });
+    }, behaviour],
+    ['Kein Platz zum Merken', async t => {
+      const { stored, errors } = await freshPage(t, device(t), null, async (page, h) => { await page.evaluate(() => { window.__lost = []; addEventListener('unhandledrejection', e => { __lost.push(String(e.reason)); }); Storage.prototype.setItem = () => { throw new DOMException('voll', 'QuotaExceededError'); }; }); await h.toBottom(LINE); await h.tap(LINE); await h.opened(); await page.evaluate(() => window.__idle()); return page.evaluate(() => ({ stored: localStorage.getItem('appdesign.tastatur'), errors: __lost })); });
+      t.is('nichts gemerkt, kein Fehler der Seite', [stored, errors], [null, []]);
+    }, behaviour],
     ['Verschoben nach dem Drehen', async t => {   // APD-129: Safari lässt die Seite nach dem Drehen verschoben stehen, ohne Tastatur stellt die Bean sie zurück
       t.is('zurück auf 0, aber nicht, solange ein Textfeld den Fokus hat', await t.page.evaluate(async () => { const calls = [], real = window.scrollTo, y = Object.getOwnPropertyDescriptor(window, 'scrollY'), field = document.querySelector('#bkFiLine'), seen = async () => { calls.length = 0; dispatchEvent(new Event('resize')); await window.__idle(); return [...new Set(calls)]; };
         window.scrollTo = (...a) => { calls.push(a.join()); }; Object.defineProperty(window, 'scrollY', { configurable: true, get: () => 62 }); try { const free = await seen(); field.focus({ preventScroll: true }); await window.__idle(); return [free, await seen()]; } finally { field.blur(); window.scrollTo = real; Object.defineProperty(window, 'scrollY', y); await window.__idle(); dispatchEvent(new Event('resize')); } }), [['0,0'], []]);
@@ -140,6 +153,9 @@ export default {
     }, behaviour],
   ],
   counterchecks: {
+    forgotten: { red: ['test'], file: 'beans/keyboardlayoutguide/bean.js', from: "storagePort.readNow(KB_SPEICHER) || '{}'", to: "'{}'", steps: ['Gemerkte Höhe'] },
+    blocked: { red: ['test'], file: 'beans/keyboardlayoutguide/bean.js', from: "let kbGemerkt = {}; try { kbGemerkt = JSON.parse(storagePort.readNow(KB_SPEICHER) || '{}') || {}; } catch {}", to: "let kbGemerkt = JSON.parse(storagePort.readNow(KB_SPEICHER) || '{}') || {};", steps: ['Gemerkte Höhe'], view: 'iPhone' },
+    unsaved: { red: ['test'], file: 'beans/keyboardlayoutguide/bean.js', from: '.catch(() => {});   // kein Platz', to: ';   // kein Platz', steps: ['Kein Platz zum Merken'] },
     rule: { red: ['test'], both: true, file: 'beans/keyboardlayoutguide/bean.js', from: 'const abstand = d ? 16 : 28;', to: 'const abstand = d ? 16 : 40;', steps: ['Safari-Modell an', 'Feld unter der Tastatur', 'Feld gewechselt'] },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/keyboardlayoutguide/bean.js', from: "root.setProperty('--vv-h', Math.round(h) + 'px');", to: "root.setProperty('--vv-h', Math.round(h) + 60 + 'px');", steps: ['Safari-Modell an', 'Feld unter der Tastatur'] },
     cursor: { red: ['test'], file: 'beans/keyboardlayoutguide/bean.js', from: 'textInput.moveToEnd(f); ', to: '', steps: ['Zu hohes Feld, Cursor am Anfang'] },
