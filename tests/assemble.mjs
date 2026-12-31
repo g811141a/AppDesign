@@ -1,7 +1,8 @@
-// AppDesign · Prüfung von tools/assemble.mjs und der Ordner in v6/ (Umsetzungsplan Schritt 1.1, APD-149/O-1 bis APD-149/O-9)
-// Zusammengesetzt sind ui.js, design.css und serviceworker.js Zeichen für Zeichen gleich wie die Fassung in v6/order.json; jede Abweichung in einer Kopie auf Zeit wird rot.
+// AppDesign · Prüfung von tools/assemble.mjs und der Ordner in v6/ (Umsetzungsplan Schritt 1.1, APD-149/O-1 bis APD-149/O-10)
+// Zusammengesetzt sind ui.js, design.css und serviceworker.js Zeichen für Zeichen gleich wie die Fassung in v6/order.json, bis auf die umgebauten Dateien, die dort unter rebuilt stehen; jede Abweichung in einer Kopie auf Zeit wird rot.
 // Aufruf: node tests/assemble.mjs (braucht kein Playwright). Gegenproben, müssen rot werden:
 //   --gegenprobe compare   das Werkzeug vergleicht nicht · --gegenprobe list   es meldet keine Datei, die in order.json fehlt · --gegenprobe rest   es meldet kein übriges Stück
+//   --gegenprobe idle   es meldet keinen überflüssigen Eintrag unter rebuilt · --gegenprobe range   es meldet keine falschen Zeilen
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -14,7 +15,8 @@ const root = fileURLToPath(new URL('../', import.meta.url)), dir = mkdtempSync(j
 const read = f => readFileSync(f, 'utf8'), MARK = '/* ===== part ===== */\n', OUTPUTS = ['ui.js', 'design.css', 'serviceworker.js'];
 process.on('exit', () => rmSync(dir, { recursive: true, force: true }));
 
-const tool = join(dir, 'assemble.mjs'), WEAKER = { compare: ['if (d) errors.push(d);', ''], list: ['errors.push(`${path} steht nicht in order.json`)', 'void 0'], rest: ['errors.push(`${path}: ${list.length} Stücke, in order.json nur ${n}`)', 'void 0'] };
+const tool = join(dir, 'assemble.mjs'), WEAKER = { compare: ['if (d) errors.push(d);', ''], list: ['errors.push(`${path} steht nicht in order.json`)', 'void 0'], rest: ['errors.push(`${path}: ${list.length} Stücke, in order.json nur ${n}`)', 'void 0'],
+  idle: ['if (Object.keys(old).every(', 'if (false && Object.keys(old).every('], range: ['errors.push(`rebuilt: Zeilen ${from}', 'void (`rebuilt: Zeilen ${from}'] };
 let code = read(`${root}tools/assemble.mjs`);
 if (broken) { const [from, to] = WEAKER[broken] ?? []; if (!from || !code.includes(from)) { console.error(`✗ assemble: Gegenprobe ‚${broken}‘ gibt es nicht oder sie passt nicht mehr`); process.exit(2); } code = code.replace(from, () => to); }
 writeFileSync(tool, code);
@@ -23,8 +25,12 @@ const run = (base, ...args) => { const r = spawnSync(process.execPath, [tool, '-
 // O-1 der Stand im Repo · O-2 --out schreibt dieselben Zeichen
 const order = JSON.parse(read(`${root}v6/order.json`)), now = run(root, '--check');
 check(now.code === 0, `APD-149/O-1 v6/ ergibt nicht ${order.source}: ${now.text}`);
+// eigene Rechnung, unabhängig vom Werkzeug: Stücke in Reihenfolge, und die Fassung ohne die Zeilen, die umgebaute Dateien ersetzen
+const pieces = f => { const seen = {}; return order.files[f].map(path => ({ path, text: read(join(root, 'v6', path)).split(MARK)[seen[path] = (seen[path] ?? -1) + 1] })); }, rebuilt = order.rebuilt ?? {};
+const kept = f => { const gone = Object.values(rebuilt).flatMap(x => x.replaces[f] ?? []); return read(join(root, order.source, f)).split('\n').filter((l, i) => !gone.some(([from, to]) => i + 1 >= from && i + 1 <= to)).join('\n'); };
+for (const f of OUTPUTS) check(pieces(f).filter(x => !rebuilt[x.path]).map(x => x.text).join('') === kept(f), `APD-149/O-1 ${f}: ohne die umgebauten Dateien nicht gleich wie ${order.source}`);
 const written = run(root, '--out', join(dir, 'out'));
-check(written.code === 0 && OUTPUTS.every(f => readFileSync(join(dir, 'out', f)).equals(readFileSync(join(root, order.source, f)))), `APD-149/O-2 --out schreibt andere Zeichen: ${written.text}`);
+check(written.code === 0 && OUTPUTS.every(f => read(join(dir, 'out', f)) === pieces(f).map(x => x.text).join('')), `APD-149/O-2 --out schreibt andere Zeichen: ${written.text}`);
 
 // O-3 bis O-7: ein Fehler in einer Kopie wird gemeldet
 let n = 0;
@@ -32,7 +38,7 @@ function spoiled(change) {
   const base = join(dir, `copy-${++n}`), v6 = join(base, 'v6'); mkdirSync(join(base, order.source), { recursive: true }); cpSync(`${root}v6`, v6, { recursive: true });
   for (const f of OUTPUTS) cpSync(join(root, order.source, f), join(base, order.source, f));
   const edit = (f, fn) => { const t = read(join(v6, f)), u = fn(t); if (t === u) throw new Error(`Die Prüfung ändert ${f} nicht`); writeFileSync(join(v6, f), u); };
-  change({ v6, edit, editOrder: fn => edit('order.json', t => { const o = JSON.parse(t); fn(o.files); return JSON.stringify(o); }) });
+  change({ v6, edit, editOrder: fn => edit('order.json', t => { const o = JSON.parse(t); fn(o.files, o.rebuilt); return JSON.stringify(o); }) });
   return run(base, '--check');
 }
 const red = (id, what, change, message) => { const r = spoiled(change); check(r.code === 1 && message.test(r.text), `${id} ${what} wird nicht gemeldet (Rückgabewert ${r.code}): ${r.text.slice(0, 200)}`); };
@@ -41,10 +47,28 @@ for (const f of ['beans/field/bean.js', 'beans/menu/bean.css', 'beans/servicewor
 red('APD-149/O-4', 'ein fehlendes Stück', ({ edit }) => edit('beans/sheet/bean.js', t => t.split(MARK).slice(0, -1).join(MARK)), /beans\/sheet\/bean\.js: Stück \d+ fehlt/);
 red('APD-149/O-4', 'eine fehlende Datei', ({ v6 }) => rmSync(join(v6, 'beans/alert/bean.js')), /beans\/alert\/bean\.js steht in order\.json, fehlt aber/);
 red('APD-149/O-5', 'eine nicht genannte Datei', ({ v6 }) => writeFileSync(join(v6, 'base/new.js'), '// neu\n'), /base\/new\.js steht nicht in order\.json/);
-red('APD-149/O-5', 'ein übriges Stück', ({ edit }) => edit('base/text.js', t => `${t}${MARK}// übrig\n`), /base\/text\.js: 2 Stücke, in order\.json nur 1/);
+red('APD-149/O-5', 'ein übriges Stück', ({ edit }) => edit('base/text.js', t => `${t}${MARK}// übrig\n`), /base\/text\.js: 3 Stücke, in order\.json nur 2/);
 red('APD-149/O-6', 'eine vertauschte Reihenfolge', ({ editOrder }) => editOrder(o => { const u = o['ui.js']; [u[3], u[4]] = [u[4], u[3]]; }), /ui\.js weicht ab Zeile \d+ ab/);
 red('APD-149/O-6', 'ein doppelt genanntes Stück', ({ editOrder }) => editOrder(o => o['design.css'].push('base/tokens.css')), /base\/tokens\.css: Stück \d+ fehlt/);
 red('APD-149/O-7', 'eine Ergebnisdatei, die in order.json fehlt', ({ editOrder, v6 }) => { editOrder(o => { delete o['serviceworker.js']; }); rmSync(join(v6, 'beans/serviceworker/bean.js')); }, /serviceworker\.js fehlt in order\.json/);
+
+// O-10 umgebaute Dateien: genannt mit Grund und genau den Zeilen, die sie ersetzen; alles daneben bleibt geprüft
+const D = 'beans/decimal/bean.js';
+check(spoiled(({ edit }) => edit(D, t => t.replace('Zahlenfeld', 'Feld für Zahlen'))).code === 0, 'APD-149/O-10 eine umgebaute Datei darf sich weiter ändern');
+red('APD-149/O-10', 'eine umgebaute Datei, die nicht genannt ist', ({ editOrder }) => editOrder((o, r) => { delete r[D]; }), new RegExp(`ui\\.js weicht ab Zeile \\d+ ab \\(Stück aus ${D}\\)`));
+red('APD-149/O-10', 'ein geändertes Zeichen gleich daneben', ({ edit }) => edit('beans/datepicker/bean.js', t => t.replace('AD-Bean', 'AD-bean')), /ui\.js weicht ab Zeile 891 ab \(Stück aus beans\/datepicker\/bean\.js\)/);
+red('APD-149/O-10', 'eine Zeile zu viel', ({ editOrder }) => editOrder((o, r) => { r[D].replaces['ui.js'][0][1]++; }), /ui\.js weicht ab Zeile \d+ ab/);
+red('APD-149/O-10', 'eine Zeile, die es nicht gibt', ({ editOrder }) => editOrder((o, r) => { r[D].replaces['ui.js'].push([99998, 99999]); }), /rebuilt: Zeilen 99998 bis 99999 von ui\.js gibt es nicht oder doppelt/);
+red('APD-149/O-10', 'eine doppelt genannte Zeile', ({ editOrder }) => editOrder((o, r) => { r[D].replaces['ui.js'].push([890, 890]); }), /rebuilt: Zeilen 890 bis 890 von ui\.js gibt es nicht oder doppelt/);
+red('APD-149/O-10', 'ein Umbau ohne Grund', ({ editOrder }) => editOrder((o, r) => { r[D].why = ''; }), /beans\/decimal\/bean\.js: rebuilt braucht why und replaces/);
+red('APD-149/O-10', 'eine genannte Datei, die niemand umgebaut hat', ({ v6, editOrder }) => editOrder((o, r) => { r['beans/datepicker/bean.js'] = { why: 'Prüfung', replaces: linesOf('beans/datepicker/bean.js') }; }), /beans\/datepicker\/bean\.js steht unter rebuilt, ist aber unverändert/);
+// --lines nennt für jede noch nicht umgebaute Datei genau ihre Zeilen, auch hinter einer umgebauten
+function linesOf(path) { const r = run(root, '--lines', path); return r.code ? {} : JSON.parse(`{${r.text}}`)[path].replaces; }
+for (const path of ['base/text.js', 'beans/datepicker/bean.js', 'beans/searchfield/bean.css', 'beans/serviceworker/bean.js', 'base/namespace.js']) {
+  const text = Object.entries(linesOf(path)).map(([f, list]) => list.map(([from, to]) => read(join(root, order.source, f)).split(/(?<=\n)/).slice(from - 1, to).join('')).join('')).join('');
+  check(text === read(join(root, 'v6', path)).replaceAll(MARK, ''), `APD-149/O-10 --lines ${path} nennt andere Zeilen`);
+}
+check(/ist schon umgebaut/.test(run(root, '--lines', D).text), 'APD-149/O-10 --lines meldet eine schon umgebaute Datei nicht');
 
 // O-8 jede Bean der Liste hat einen Ordner mit Code; ihr CSS liegt bei ihr, in base/ nur Regeln für mehrere (shared.css)
 const beans = [...read(`${root}Designmodell.md`).split('**Liste der AD-Beans**')[1].split('### 15.1 ')[0].matchAll(/^\| `([a-z]+)` \|/gm)].map(m => m[1]);
@@ -67,4 +91,4 @@ for (const f of new Set(Object.values(order.files).flat())) {
 }
 
 if (errors.length) { console.error(errors.map(e => `✗ assemble: ${e}`).join('\n')); process.exit(1); }
-console.log(`✓ assemble: v6/ ergibt ${order.source} Zeichen für Zeichen, ${beans.length} Beans haben ihren Ordner, Abweichungen werden gemeldet (APD-149/O-1 bis O-9)`);
+console.log(`✓ assemble: v6/ ergibt ${order.source} Zeichen für Zeichen${Object.keys(rebuilt).length ? ` bis auf ${Object.keys(rebuilt).length} umgebaute Dateien` : ''}, ${beans.length} Beans haben ihren Ordner, Abweichungen werden gemeldet (APD-149/O-1 bis O-10)`);

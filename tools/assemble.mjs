@@ -1,6 +1,7 @@
 // AppDesign · tools/assemble.mjs – setzt ui.js, design.css und serviceworker.js aus den Stücken in v6/ zusammen (Umsetzungsplan Schritt 1.1, APD-149; Erklärung in v6/README.md).
 //   node tools/assemble.mjs --check          Rückgabewert 1, wenn das Ergebnis nicht Zeichen für Zeichen der Fassung in v6/order.json (source) gleicht,
-//                                               ein Stück fehlt oder übrig ist oder eine Datei in v6/ nicht genannt wird
+//                                               ein Stück fehlt oder übrig ist oder eine Datei in v6/ nicht genannt wird. Umgebaute Dateien stehen in order.json unter rebuilt
+//   node tools/assemble.mjs --lines <Datei>  vor dem Umbau: welche Zeilen der Fassung diese Datei ersetzt, fertig für rebuilt
 //   node tools/assemble.mjs --out <Ordner>   schreibt die zusammengesetzten Dateien nach <Ordner>
 //   dazu --root <Ordner>                        anderes AppDesign statt dieses (für die Prüfung tests/assemble.mjs)
 // Prüfung: node tests/assemble.mjs (mit Gegenproben)
@@ -15,7 +16,7 @@ const OTHER = f => ['README.md', 'order.json', 'base/sources.json'].includes(f) 
 
 // Liefert je Ergebnisdatei ihre Stücke in Reihenfolge: { source, outputs: { 'ui.js': [{ path, text }] }, errors }
 export function readParts(v6) {
-  const { source, files } = JSON.parse(readFileSync(join(v6, 'order.json'), 'utf8')), errors = [], pieces = new Map(), used = new Map(), outputs = {};
+  const { source, files, rebuilt = {} } = JSON.parse(readFileSync(join(v6, 'order.json'), 'utf8')), errors = [], pieces = new Map(), used = new Map(), outputs = {};
   for (const f of readdirSync(v6, { recursive: true }).map(f => f.replaceAll('\\', '/')).sort()) if (statSync(join(v6, f)).isFile() && !OTHER(f)) pieces.set(f, readFileSync(join(v6, f), 'utf8').split(PART));
   for (const [name, order] of Object.entries(files)) {
     outputs[name] = [];
@@ -30,34 +31,60 @@ export function readParts(v6) {
     if (!n) errors.push(`${path} steht nicht in order.json`); else if (n < list.length) errors.push(`${path}: ${list.length} Stücke, in order.json nur ${n}`);
     if (list.some(t => !t)) errors.push(`${path}: ein Stück ist leer`);
   }
-  return { source, outputs, errors };
+  return { source, rebuilt, outputs, errors };
 }
 export const assemble = parts => parts.map(p => p.text).join('');
 
+// Umgebaute Dateien (rebuilt in order.json): { '<Datei>': { why, replaces: { 'ui.js': [[von, bis], …] } } }, Zeilen der Fassung, die es dafür nicht mehr gibt.
+// Verglichen wird die Fassung ohne diese Zeilen mit dem Ergebnis ohne diese Dateien. So bleibt jedes andere Stück Zeichen für Zeichen geprüft
+const lines = text => text.split(/(?<=\n)/), startOf = (parts, i) => parts.slice(0, i).reduce((n, p) => n + lines(p.text).length, 0);
+function rangesOf(name, rebuilt) { return Object.values(rebuilt).flatMap(r => r.replaces?.[name] ?? []).sort((a, b) => a[0] - b[0]); }
+function checkRebuilt(rebuilt, outputs, old) {
+  const errors = [], paths = new Set(Object.values(outputs).flat().map(p => p.path));
+  for (const [path, { why, replaces } = {}] of Object.entries(rebuilt)) {
+    if (!paths.has(path)) errors.push(`${path} steht unter rebuilt, aber in keiner Reihenfolge`);
+    if (!why || !Object.keys(replaces ?? {}).length) errors.push(`${path}: rebuilt braucht why und replaces`);
+    for (const name of Object.keys(replaces ?? {})) if (!old[name]) errors.push(`${path}: ${name} gibt es nicht`);
+    // Ist das Ergebnis auch ohne diesen Eintrag gleich, ist an der Datei nichts umgebaut
+    const { [path]: _, ...others } = rebuilt; if (Object.keys(old).every(f => !difference(f, outputs[f], old[f], others))) errors.push(`${path} steht unter rebuilt, ist aber unverändert`);
+  }
+  for (const name of Object.keys(old)) rangesOf(name, rebuilt).forEach(([from, to], i, all) => { if (!(from >= 1 && to >= from && to <= lines(old[name]).length) || i && from <= all[i - 1][1]) errors.push(`rebuilt: Zeilen ${from} bis ${to} von ${name} gibt es nicht oder doppelt`); });
+  return errors;
+}
+
 // Erste Abweichung mit Datei und Zeile, damit man sie findet
-function difference(name, parts, expected) {
+function difference(name, all, whole, rebuilt) {
+  const ranges = rangesOf(name, rebuilt), parts = all.filter(p => !rebuilt[p.path]), kept = lines(whole).map((l, i) => [l, i + 1]).filter(([, n]) => !ranges.some(([from, to]) => n >= from && n <= to)), expected = kept.map(([l]) => l).join('');
   const text = assemble(parts); if (Buffer.from(text).equals(Buffer.from(expected))) return null;
   let i = 0; while (i < text.length && text[i] === expected[i]) i++;
-  let end = 0; const at = parts.find(p => (end += p.text.length) > i) ?? parts.at(-1), line = expected.slice(0, i).split('\n').length;
+  let end = 0; const at = parts.find(p => (end += p.text.length) > i) ?? parts.at(-1), line = kept[expected.slice(0, i).split('\n').length - 1]?.[1] ?? 'Ende';
   return `${name} weicht ab Zeile ${line} ab (Stück aus ${at?.path}): ${JSON.stringify(text.slice(i, i + 50))} statt ${JSON.stringify(expected.slice(i, i + 50))}`;
 }
 
 function main() {
   const argv = process.argv.slice(2), arg = n => { const i = argv.indexOf(n); return i < 0 ? null : argv[i + 1]; };
   const root = arg('--root') ? resolve(arg('--root')) : fileURLToPath(new URL('../', import.meta.url)), out = arg('--out');
-  if (!argv.includes('--check') && !out) { console.error('Aufruf: node tools/assemble.mjs --check | --out <Ordner>'); return 1; }
-  const { source, outputs, errors } = readParts(join(root, 'v6')), names = Object.keys(outputs);
-  if (argv.includes('--check')) {
+  if (!argv.includes('--check') && !out && !arg('--lines')) { console.error('Aufruf: node tools/assemble.mjs --check | --lines <Datei> | --out <Ordner>'); return 1; }
+  const { source, rebuilt, outputs, errors } = readParts(join(root, 'v6')), names = Object.keys(outputs), files = Object.keys(rebuilt);
+  if (argv.includes('--check') || arg('--lines')) {
+    errors.push(...checkRebuilt(rebuilt, outputs, Object.fromEntries(names.filter(f => existsSync(join(root, source, f))).map(f => [f, readFileSync(join(root, source, f), 'utf8')]))));
     for (const f of ['ui.js', 'design.css', 'serviceworker.js']) if (!names.includes(f)) errors.push(`${f} fehlt in order.json`);
     for (const f of names) {
       const file = join(root, source, f); if (!existsSync(file)) { errors.push(`${source}/${f} fehlt`); continue; }
-      const d = difference(f, outputs[f], readFileSync(file, 'utf8')); if (d) errors.push(d);
+      const d = difference(f, outputs[f], readFileSync(file, 'utf8'), rebuilt); if (d) errors.push(d);
     }
   }
   if (errors.length) { console.error(errors.map(e => `✗ Zusammensetzen: ${e}`).join('\n')); return 1; }
+  if (arg('--lines')) {
+    const path = arg('--lines'), replaces = {}; if (rebuilt[path] || !names.some(f => outputs[f].some(p => p.path === path))) { console.error(`✗ Zusammensetzen: ${path} ${rebuilt[path] ? 'ist schon umgebaut' : 'gibt es nicht'}`); return 1; }
+    // ohne die umgebauten Dateien gezählt, dann um die Zeilen verschoben, die es dafür nicht mehr gibt
+    for (const f of names) { const same = outputs[f].filter(p => !rebuilt[p.path]), gone = rangesOf(f, rebuilt), shift = n => { for (const [from, to] of gone) if (from <= n) n += to - from + 1; return n; };
+      const list = same.flatMap((p, i) => p.path === path ? [[shift(startOf(same, i) + 1), shift(startOf(same, i + 1))]] : []); if (list.length) replaces[f] = list; }
+    console.log(`${JSON.stringify(path)}: { "why": "", "replaces": ${JSON.stringify(replaces)} }`); return 0;
+  }
   if (out) { mkdirSync(out, { recursive: true }); for (const f of names) writeFileSync(join(out, f), assemble(outputs[f])); }
   const count = names.reduce((n, f) => n + outputs[f].length, 0), paths = new Set(names.flatMap(f => outputs[f].map(p => p.path)));
-  console.log(`✓ Zusammensetzen: ${names.join(', ')} aus ${count} Stücken in ${paths.size} Dateien${argv.includes('--check') ? `, Zeichen für Zeichen gleich wie ${source}` : ''}`);
+  console.log(`✓ Zusammensetzen: ${names.join(', ')} aus ${count} Stücken in ${paths.size} Dateien${argv.includes('--check') ? `, Zeichen für Zeichen gleich wie ${source}${files.length ? `, umgebaut sind ${files.join(', ')}` : ''}` : ''}`);
   return 0;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.exitCode = main();

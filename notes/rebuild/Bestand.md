@@ -2,7 +2,7 @@
 
 Erzeugt von `node tools/bestand.mjs`, nicht von Hand ändern. Platz und Stand stehen in `bestand.json`.
 
-**1909 Einträge, 1324 nummerierte Prüffälle, 1158 Absätze, 4487 Sätze und 1085 Arbeitsdokumente: 1673 offen, 41 umgezogen, 178 bleibt, 17 erledigt, 0 gestrichen**
+**1909 Einträge, 1324 nummerierte Prüffälle, 1158 Absätze, 4487 Sätze und 1085 Arbeitsdokumente: 1665 offen, 49 umgezogen, 178 bleibt, 17 erledigt, 0 gestrichen**
 
 ## Querprüfung
 
@@ -20,12 +20,12 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | Funktionen des Reiselogbuchs | 79 | 79 | – | – | – | – | 5 | 4.1 |
 | Übrige Anleitungen | 48 | 23 | – | 25 | – | – | 0, 5, 13.4, 15, 21, 21.3 | 1.3, 1.5, 4.1, 4.2, 4.5 |
 | Regeln und Erkenntnisse der Konvertierung | 27 | – | – | 27 | – | – | 21.3 | 4.2 |
-| Beans | 35 | 35 | – | – | – | – | 7, 10 | 2.3, 2.5 |
+| Beans | 35 | 34 | 1 | – | – | – | 7, 10 | 2.3, 2.5 |
 | Teile ohne Bean | 16 | 16 | – | – | – | – | 7, 10, 14, 14.1 | 1.1, 2.3, 2.5, 3.3 |
-| Öffentliche Namen | 92 | 92 | – | – | – | – | 6, 7, 10, 14, 14.1 | 1.1, 2.3, 2.4, 2.5, 3.3 |
+| Öffentliche Namen | 92 | 88 | 4 | – | – | – | 6, 7, 10, 14, 14.1 | 1.1, 2.3, 2.4, 2.5, 3.3 |
 | Farben und Maße | 89 | 89 | – | – | – | – | 7, 8.3, 14, 14.1 | 1.1, 2.5, 3.1, 3.3 |
 | Icons | 42 | 42 | – | – | – | – | 14.1 | 1.1 |
-| CSS-Klassen | 233 | 233 | – | – | – | – | 5, 6, 7, 14.1 | 1.1, 2.4, 2.5, 4.1 |
+| CSS-Klassen | 233 | 230 | 3 | – | – | – | 5, 6, 7, 14.1 | 1.1, 2.4, 2.5, 4.1 |
 | Sichtbare Texte | 395 | 395 | – | – | – | – | 9 | 3.2 |
 | Datenfelder des Reiselogbuchs | 45 | 45 | – | – | – | – | 11 | 4.2 |
 | Prüfungen von AppDesign | 25 | 25 | – | – | – | – | 7, 10, 14, 15, 15.9 | 1.3, 1.4, 2.3, 2.5, 3.3 |
@@ -523,7 +523,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | longpress | 180 Zeilen | bean:longpress | offen |  |
 | liveregion | 89 Zeilen | bean:liveregion | offen |  |
 | appearance | 67 Zeilen | bean:appearance | offen |  |
-| decimal | 129 Zeilen | bean:decimal | offen |  |
+| decimal | 129 Zeilen | bean:decimal | umgezogen (v6/beans/decimal/bean.js, Schritt 2.1) |  |
 | datepicker | 39 Zeilen | bean:datepicker | offen |  |
 | dateformatter | 36 Zeilen | bean:dateformatter | offen |  |
 | textview | 52 Zeilen | bean:textview | offen |  |
@@ -577,7 +577,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | AD.createBackup |  | bean:backup | offen |  |
 | AD.createCommands |  | bean:commands | offen |  |
 | AD.createDatepicker |  | bean:datepicker | offen |  |
-| AD.createDecimal |  | bean:decimal | offen |  |
+| AD.createDecimal |  | bean:decimal | umgezogen (v6/beans/decimal/bean.js, Schritt 2.1) |  |
 | AD.createEmojibar |  | bean:emojibar | offen |  |
 | AD.createField |  | bean:field | offen |  |
 | AD.createGuidedform |  | bean:guidedform | offen |  |
@@ -608,7 +608,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | AD.findsAll |  | bean:searchfield | offen |  |
 | AD.findsAny |  | bean:searchfield | offen |  |
 | AD.focus |  | bean:liveregion | offen |  |
-| AD.formatEuro |  | bean:decimal | offen |  |
+| AD.formatEuro |  | base | umgezogen (v6/base/text.js, Schritt 2.1) |  |
 | AD.graphemes |  | base | offen |  |
 | AD.highlight |  | bean:highlight | offen |  |
 | AD.ic |  | base | offen |  |
@@ -624,7 +624,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | AD.measureOff |  | bean:measure | offen |  |
 | AD.measureStart |  | bean:measure | offen |  |
 | AD.measurement |  | bean:measure | offen |  |
-| AD.money |  | bean:decimal | offen |  |
+| AD.money |  | base | umgezogen (v6/base/text.js, Schritt 2.1) |  |
 | AD.msg |  | bean:alert | offen |  |
 | AD.navCandidate |  | bean:splitview | offen |  |
 | AD.onDayChange |  | bean:backup | offen |  |
@@ -649,7 +649,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | AD.splitview |  | bean:splitview | offen |  |
 | AD.storage |  | port:storage | offen |  |
 | AD.tap |  | bean:keyboardlayoutguide | offen |  |
-| AD.thousands |  | bean:decimal | offen |  |
+| AD.thousands |  | base | umgezogen (v6/base/text.js, Schritt 2.1) |  |
 | AD.touchedAt |  | bean:highlight | offen |  |
 | AD.viewportResized |  | bean:keyboardlayoutguide | offen |  |
 
@@ -811,9 +811,9 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | .ad-datepicker |  | bean:datepicker | offen |  |
 | .ad-datepicker-field |  | bean:datepicker | offen |  |
 | .ad-datepicker-icon |  | bean:datepicker | offen |  |
-| .ad-decimal |  | bean:decimal | offen |  |
-| .ad-decimal-field |  | bean:decimal | offen |  |
-| .ad-decimal-unit |  | bean:decimal | offen |  |
+| .ad-decimal |  | bean:decimal | umgezogen (v6/beans/decimal/bean.css, Schritt 2.1) |  |
+| .ad-decimal-field |  | bean:decimal | umgezogen (v6/beans/decimal/bean.css, Schritt 2.1) |  |
+| .ad-decimal-unit |  | bean:decimal | umgezogen (v6/beans/decimal/bean.css, Schritt 2.1) |  |
 | .ad-expansiontooltip |  | bean:expansiontooltip | offen |  |
 | .ad-field-clear |  | bean:field | offen |  |
 | .ad-field-clearable |  | bean:field | offen |  |

@@ -102,30 +102,6 @@ await part('Weg eines Befehls', ["command.js"], async () => {
   a.deepEqual(await lauf({},{save:async()=>false}),['execute draw unsaved',neu]);
 });
 
-await part('Eingabefelder', ["field.js"], async () => {
-  const a = assert;
-  const checkField = load('field.js', 'checkField');
-  const mk=(bug={})=>()=>{const l=new Set();let v=null;const f={required:false,disabled:false,readOnly:false,error:'',get value(){return v},set value(x){v=x;if(bug.laut)l.forEach(g=>g({value:v}))},on:(type,g)=>{if(type!=='change')return()=>{};l.add(g);return()=>bug.taub||l.delete(g)},type(x){if(f.disabled||(f.readOnly&&!bug.offen))return;v=x;l.forEach(g=>g({value:v}))}};return f};
-  const o={enter:(f,x)=>f.type(x),sample:4850};
-  a.deepEqual(checkField(mk(),o),[]);
-  // je ein Fehler im Feld, dazu genau die Meldungen, die er auslösen muss
-  const field=(over={})=>()=>{let v=null,off=false;const l=[],base={required:false,disabled:false,readOnly:false,error:'',get value(){return v},set value(x){v=x},on:(_,g)=>{l.push(g);return()=>{off=true}},type(x){if(!base.disabled&&!base.readOnly)base.put(x)},put(x){v=x;base.tell()},tell(){if(!off)l.forEach(g=>g({value:v}))}};
-   Object.defineProperties(base,Object.getOwnPropertyDescriptors(over(base,x=>{v=x},()=>v)));return base};
-  const fixed=(name,value)=>()=>({get [name](){return value},set [name](x){}}), blocked=(name,act)=>b=>({type(x){if(b[name])act(b,x);else if(!b.disabled&&!b.readOnly)b.put(x)}});
-  for(const [over,want] of [
-   [()=>({}),[]],
-   [(b,set,get)=>({get value(){return get()??0},set value(x){set(x)}}),['neues Feld ist nicht leer','Feld lässt sich nicht leeren','disabled: Eingabe wirkt trotzdem','readOnly: Eingabe wirkt trotzdem']],
-   [(b,set,get)=>({get value(){return get()},set value(x){set(x&&x+1)}}),['gesetzter Wert kommt nicht unverändert zurück']],
-   [(b,set,get)=>({get value(){return get()},set value(x){if(x!==null)set(x)}}),['Feld lässt sich nicht leeren','disabled: Eingabe wirkt trotzdem','readOnly: Eingabe wirkt trotzdem']],
-   [(b,set)=>({put(x){set(x);b.tell();b.tell()}}),['Eingabe des Benutzers nicht genau einmal gemeldet','disabled: Eingabe wirkt trotzdem','readOnly: Eingabe wirkt trotzdem','meldet nach der Abmeldung weiter']],
-   [fixed('required',false),['required fehlt']], [fixed('error',''),['error fehlt']],
-   [fixed('disabled',false),['disabled fehlt','disabled: Eingabe wirkt trotzdem','readOnly: Eingabe wirkt trotzdem','meldet nach der Abmeldung weiter']], [fixed('readOnly',false),['readOnly fehlt','readOnly: Eingabe wirkt trotzdem','meldet nach der Abmeldung weiter']],
-   [(b,set)=>blocked('disabled',(f,x)=>set(x))(b),['disabled: Eingabe wirkt trotzdem']], [blocked('readOnly',f=>f.tell()),['readOnly: Eingabe wirkt trotzdem','meldet nach der Abmeldung weiter']],
-  ]) a.deepEqual(checkField(field(over),o),want);
-  let last; checkField(()=>last=field(()=>({}))(),o); a.deepEqual([last.error,last.required,last.disabled,last.readOnly],['',false,false,false]);   // das Feld ist danach wieder frei
-  for(const [k,re] of [['laut',/gesetzt hat/],['offen',/readOnly/],['taub',/Abmeldung/]]) a.match(checkField(mk({[k]:1}),o).join(),re);
-});
-
 await part('Letzte Schritte', ["trail.js"], async () => {
   const a = assert;
   const mk = load('trail.js', 'createTrail');

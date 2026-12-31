@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 1.1.0** · Stand 26.12.2026 · freigegeben
+**Version 1.1.1** · Stand 31.12.2026 · freigegeben
 
 ## 0. Über dieses Dokument
 
@@ -773,7 +773,7 @@ Jedes Eingabefeld, ob Text, Zahl, Datum oder Auswahl, hat dieselben Namen und ve
 | `change` | meldet `{ value }`, aber nur bei einer Eingabe des Benutzers |
 
 - **Setzt die App einen Wert, bleibt `change` still,** wie bei HTML. So lösen sich zwei Felder nie endlos gegenseitig aus.
-- **Eine Prüfung für alle Feldarten:** Eine neue muss nur sie bestehen. Dann arbeiten `validation`, `autosave` und `guidedform` sofort mit ihr, ohne sie zu kennen.
+- **Eine Prüfung für alle Feldarten** (`tests/fields.mjs`): Eine neue muss nur sie bestehen. Dann arbeiten `validation`, `autosave` und `guidedform` sofort mit ihr, ohne sie zu kennen.
 - **Gespeicherte Daten** ändern sich dadurch nicht. Ein leerer Text aus älteren Daten gilt als leer.
 
 ## 8. Oberfläche und Usability
@@ -2717,6 +2717,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 1.1.1 | 31.12.2026 | Gemeinsame Prüfung der Eingabefelder ist gebaut, 7.9 nennt ihre Datei (Umsetzungsplan 2.1) |
 | 1.1.0 | 26.12.2026 | Eigene Prüfung der Schichten statt Oxlint (15.10, 15.11, 22.3, Nucleus/E-54; Nutzer 26.12.2026, Sitzung AppDesign 0079, im Fenster); Nachträge aus Etappe 1: weitere Felder im Steckbrief (7.3), Vorbilder einer App (13.4) |
 | 1.0.0 | 25.12.2026 | Freigegeben, Inhalt wie 0.31.0 (Nutzer 25.12.2026, Sitzung AppDesign 0077, im Fenster) |
 | 0.31.0 | 25.12.2026 | Die sechs technischen Festlegungen in 22.2 gelten (Nucleus/E-4, Nucleus/E-5, Nucleus/E-7, Nucleus/E-9, Nucleus/E-14, Nucleus/E-16; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) |

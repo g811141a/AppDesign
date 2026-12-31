@@ -1,5 +1,9 @@
 {
   "source": "fassung/5.26.0",
+  "rebuilt": {
+    "beans/decimal/bean.js": { "why": "Schritt 2.1: ein Stück, Zustände und disconnect() wie jedes Eingabefeld", "replaces": { "ui.js": [[762, 890]] } },
+    "beans/decimal/bean.css": { "why": "Schritt 2.1: ein Stück", "replaces": { "design.css": [[228, 234], [305, 306]] } }
+  },
   "files": {
     "ui.js": [
       "base/namespace.js",
@@ -15,7 +19,7 @@
       "beans/emojibar/bean.js",
       "base/calendar.js",
       "base/html.js",
-      "beans/decimal/bean.js",
+      "base/text.js",
       "beans/sheet/bean.js",
       "beans/longpress/bean.js",
       "beans/searchfield/bean.js",
@@ -138,7 +142,6 @@
       "beans/datepicker/bean.css",
       "base/elements.css",
       "base/components.css",
-      "beans/decimal/bean.css",
       "base/components.css",
       "beans/navigationbar/bean.css",
       "beans/searchfield/bean.css",

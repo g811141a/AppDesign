@@ -1,37 +1,15 @@
-// Ganze Zahl mit Tausenderpunkt, z. B. 4850 → "4.850".
-function thousands(n) {
-  return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-}
-// Betrag mit zwei Nachkommastellen wie bei Apple: "4.850,00" (ohne Währung).
-function money(n) {
-  const [i, d] = (Math.round((Number(n) || 0) * 100) / 100).toFixed(2).split('.');
-  return thousands(i) + ',' + d;
-}
-function formatEuro(value) {
-  return money(value) + ' €';
-}
+/* ---------- AD-Bean decimal: Zahlenfeld (seit 5.19.0, APD-149 Stufe 4, umgebaut in Schritt 2.1; R-5.1, R-5.6, R-5.8, R-1.13) ---------- */
 
-/* ===== part ===== */
-/* ---------- AD-Bean decimal: Zahlenfeld (seit 5.19.0, APD-149 Stufe 4, R-5.1, R-5.6, R-5.8, R-1.13) ---------- */
-
-// Ein Feld für Zahlen mit Komma: Betrag (‚4.850,00 €‘) oder Kilometer (‚12,5 km‘). Bis 5.18.0 zwei eigene Lösungen im Reiselogbuch (bindMoney, fKmDay;
-// RLB-138, RLB-139, Prüfungen APD-142/T-41 bis T-50). ⓧ, Rückgängig und ‚Fertig‘ kommen aus der AD-Bean field.
-// Namen nach Vorbild (Zusammenarbeit 1): Foundation NumberFormatter.
-// Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
-//   createDecimal(element, { … }) – element: ein leerer Platz; steht schon ein Eingabefeld darin, nimmt die Bean dieses (setHtml behält so beim Neuaufbau das
-//     Feld mit dem Fokus, R-2.3); null: nur string(), ohne Feld (AD.createDecimal)
-//   maximumFractionDigits 2 · maximumIntegerDigits 9 · usesGroupingSeparator true · allowsZero true (false: 0 wird leer) · unit '' (steht rechts daneben) ·
-//   placeholder '' (leer = aus den Stellen, ‚0,00‘) · minimumWidth '' (Text, der mindestens passt) · id '' · label '' (Name für VoiceOver)
-//   d.value – Zahl oder null, lesen und setzen; setzen meldet nichts · d.element – das Eingabefeld (nur lesen)
-//   d.string(number) – Text wie nach dem Verlassen, ohne Einheit
-//   d.on('change', ({ value }) => …) – bei jeder gültigen Eingabe; on gibt eine Abmelde-Funktion zurück
+// Ein Feld für Zahlen mit Komma: Betrag (‚4.850,00 €‘) oder Kilometer (‚12,5 km‘). Schnittstelle, Regeln und Vorbilder stehen im Steckbrief (bean.json).
+// element ist ein leerer Platz. Steht schon ein Eingabefeld darin, nimmt die Bean dieses (setHtml behält so beim Neuaufbau das Feld mit dem Fokus, R-2.3).
+// null: ohne Feld, nur für string(). ⓧ, Rückgängig, ‚Fertig‘ und die Fehlermeldung kommen aus der AD-Bean field.
 // Regeln des Tippens: Ziffern und ein Komma, ein getippter Punkt gilt als Komma · ‚,5‘ wird ‚0,5‘, führende Nullen vor dem Cursor fallen weg, wenn eine Ziffer folgt · was über die Höchstzahl der Stellen
 // ginge, nimmt das Feld nicht an, es bleibt wie vorher · der Cursor bleibt an seiner Ziffer · eingefügter Text ohne Leerzeichen, ‚€‘ und ‚km‘ (normalize) ·
 // beim Verlassen kommen fehlende Nachkommastellen dazu.
-const decimalInputs = new WeakMap();   // Eingabefeld → Hörer der Bean abnehmen (nimmt eine neue Bean dasselbe Feld)
+const decimalInputs = new WeakMap();   // Eingabefeld → seine Bean: Nimmt eine neue dasselbe Feld, endet die alte
 function createDecimal(element, { maximumFractionDigits = 2, maximumIntegerDigits = 9, usesGroupingSeparator = true, allowsZero = true, unit = '', placeholder = '', minimumWidth = '',
-  id = '', label = '', value = null } = {}) {
-  const hoerer = { change: new Set() };
+  id = '', label = '', value = null, required = false, disabled = false, readOnly = false, error = '' } = {}) {
+  const listeners = { change: new Set() }, ended = new AbortController(), state = { required: false, disabled: false, readOnly: false, error: '' };
   const group = int => usesGroupingSeparator ? int.replace(/\B(?=(\d{3})+$)/g, '.') : int;
   const strip = text => text.replace(/\./g, '');   // unsere Tausenderpunkte
   const string = n => {
@@ -53,21 +31,42 @@ function createDecimal(element, { maximumFractionDigits = 2, maximumIntegerDigit
     if (/[.,]/.test(int) && !/^\d+([.,])\d{3}(\1\d{3})*$/.test(int)) return null;
     return int.replace(/[.,]/g, '') + (at < 0 ? '' : ',' + s.slice(at + 1));
   };
-  let input = null, last = '', number = null;   // last: der Text, wie ihn die Bean zuletzt gesetzt hat
+  let input = null, last = '', number = null, message = null;   // last: der Text, wie ihn die Bean zuletzt gesetzt hat · message: Zeile der Fehlermeldung, erst beim ersten Fehler
   const show = text => { last = input.value = text;
     // Breite in Ziffern (Punkt und Komma zählen halb): der breitere aus Text und Mindestbreite, design.css rechnet den Platz für das ⓧ dazu
     input.style.setProperty('--ad-decimal-digits', Math.max(...[text, minimumWidth, input.placeholder].map(t => t.replace(/[.,]/g, '').length + (t.match(/[.,]/g) || []).length / 2))); };
+  // Gesperrt oder nur lesen: ein Feld mit Cursor vorher verlassen. So ist die Zahl fertig, und das ⓧ ist weg
+  const block = (name, on) => { state[name] = Boolean(on); if (state[name] && input && document.activeElement === input) input.blur(); if (input) input[name] = state[name]; };
   const bean = {
     get value() { return number; },
     set value(v) { const text = string(v); number = text ? Number(strip(text).replace(',', '.')) : null; if (input) show(text); },
+    // Zustände, bei jedem Eingabefeld gleich (Zentralkern-Architektur 7.9)
+    get required() { return state.required; },
+    set required(on) { state.required = Boolean(on); if (state.required) input?.setAttribute('aria-required', 'true'); else input?.removeAttribute('aria-required'); },
+    get disabled() { return state.disabled; },
+    set disabled(on) { block('disabled', on); },
+    get readOnly() { return state.readOnly; },
+    set readOnly(on) { block('readOnly', on); },
+    get error() { return state.error; },
+    // Meldung unter dem Platz, roter Rand, Verbindung und Ansage für VoiceOver wie bei jedem Feld (setError)
+    set error(text) {
+      state.error = String(text || ''); if (!input || !message && !state.error) return;
+      if (!message) { message = document.createElement('div'); message.className = 'warn'; message.hidden = true; }
+      if (element.nextSibling !== message) element.after(message);
+      field.setError(input, message, state.error);
+    },
     get element() { return input; },
+    focus() { input?.focus(); },
     string,
-    on(name, fn) { const h = hoerer[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
+    // Ende (7.4): alles abgemeldet. Feld und Text bleiben stehen, das Feld ist frei für eine neue Bean
+    disconnect() { ended.abort(); listeners.change.clear(); if (!input) return; bean.error = ''; message?.remove(); decimalInputs.delete(input); input = null; },
+    on(name, fn) { const h = listeners[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
   };
-  if (element === null) { bean.value = value; return bean; }
+  const start = () => Object.assign(bean, { value, required, disabled, readOnly, error });
+  if (element === null) return start();
   if (!(element instanceof Element)) { console.error('decimal: element fehlt'); return bean; }
   input = element.querySelector('input') || document.createElement('input');
-  decimalInputs.get(input)?.();
+  decimalInputs.get(input)?.disconnect(); decimalInputs.set(input, bean);
   for (const [k, v] of Object.entries({ type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: placeholder || (maximumFractionDigits ? '0,' + '0'.repeat(maximumFractionDigits) : '0'), id, 'aria-label': label }))
     if (v) input.setAttribute(k, v); else input.removeAttribute(k);
   input.classList.add('ad-decimal-field');
@@ -78,6 +77,7 @@ function createDecimal(element, { maximumFractionDigits = 2, maximumIntegerDigit
   let selected = null;   // Text und Auswahl vor der Eingabe
   const select = () => { selected = { text: input.value, start: input.selectionStart ?? 0, end: input.selectionEnd ?? 0 }; };
   const typed = ({ data, inputType } = {}) => {
+    if (state.readOnly) { show(last); return; }   // eingefügter Text mit Leerzeichen: field schreibt ihn selbst ins Feld, auch wenn es nur zum Lesen ist
     // was wurde eingefügt? Auswahl vor der Eingabe (beforeinput) bzw. eingefügter Text (data) sagen es genau. Raten allein genügt nicht: ersetzt ‚12.50‘ den Betrag
     // ‚12.000,00‘, ist ‚12.‘ gleich, aber neu (seit 5.19.1, P-148/1). Fehlt beides (Löschen, Undo-Taste): davor und hinter dem Cursor steht der alte Text
     const now = input.value, caret = input.selectionStart ?? now.length, s = selected;
@@ -132,12 +132,10 @@ function createDecimal(element, { maximumFractionDigits = 2, maximumIntegerDigit
     for (let n = rest.length; n > 0 && pos > 0; pos--) if (text[pos - 1] !== '.') n--;
     if (text[pos - 1] === '.') pos--;
     if (document.activeElement === input) input.setSelectionRange(pos, pos);
-    if (changed) hoerer.change.forEach(fn => { try { fn({ value: number }); } catch (e) { console.error(e); } });
+    if (changed) listeners.change.forEach(fn => { try { fn({ value: number }); } catch (e) { console.error(e); } });
   };
   const leave = () => show(string(number));
-  input.addEventListener('beforeinput', select); input.addEventListener('input', typed); input.addEventListener('blur', leave);
-  decimalInputs.set(input, () => { input.removeEventListener('beforeinput', select); input.removeEventListener('input', typed); input.removeEventListener('blur', leave); });
-  bean.value = value;
-  return bean;
+  for (const [type, fn] of [['beforeinput', select], ['input', typed], ['blur', leave]]) input.addEventListener(type, fn, { signal: ended.signal });
+  return start();
 }
 

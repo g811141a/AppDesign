@@ -4,7 +4,7 @@
 //   node tools/concept-code.mjs --check   Rückgabewert 1 bei einem Fehler; läuft auch in architektur.mjs --check und damit in doku-regeln
 // Ein Block beginnt mit ```js container.js. Liste: notes/rebuild/code/index.json
 //   example  zeigt, wie man etwas benutzt, und bleibt im Konzept. Gibt es die echte Datei, nennt source: '<Pfad>' sie, und der Block kommt von dort
-//   sign     Stelle, an der man den gebauten Code erkennt. Taucht sie in v6/, tools/, template/ auf, muss der Block aus dem Konzept heraus.
+//   sign     Stelle, an der man den gebauten Code erkennt. Taucht sie in v6/, tools/, template/, tests/ auf, muss der Block aus dem Konzept heraus.
 //            Danach steht im Eintrag built: '<Pfad>', die Datei hier ist gelöscht, und das Konzept nennt den Pfad. Vorher darf der Block nicht fehlen.
 //   text     im Konzept nur in Worten beschrieben, ohne Block
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 const AD = new URL('../', import.meta.url), CODE = new URL('notes/rebuild/code/', AD), DOC = new URL('Zentralkern-Architektur.md', AD), FENCE = /^```(js|json|css|html|mjs)(?: (\S+))?\n([\s\S]*?)^```$/gm;
 const fileOf = e => new URL(e?.source ?? `notes/rebuild/code/${e?.file}`, AD);
 const read = u => readFileSync(u, 'utf8');
-const built = () => ['v6/', 'tools/', 'template/'].filter(d => existsSync(new URL(d, AD))).flatMap(d => readdirSync(new URL(d, AD), { recursive: true })
+const built = () => ['v6/', 'tools/', 'template/', 'tests/'].filter(d => existsSync(new URL(d, AD))).flatMap(d => readdirSync(new URL(d, AD), { recursive: true })
   .filter(f => /\.(m?js|html)$/.test(f) && f !== 'concept-code.mjs').map(f => ({ path: d + f, text: read(new URL(d + f.split('/').map(encodeURIComponent).join('/'), AD)) })));
 
 export function checkCode({ doc = read(DOC), list = JSON.parse(read(new URL('index.json', CODE))), sources = built(), run = true } = {}) {

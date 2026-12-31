@@ -2,8 +2,10 @@
 //   node tests/bean.mjs <bean> [<bean> …]      ohne Namen: alle Beans. Ohne eigene Prüfung v6/beans/<bean>/test.mjs wird nur die Seite im Katalog geöffnet
 //     --browser webkit      statt chromium    --view iPad | iPhone    --theme light | dark    --step '<Teil des Namens>|<noch einer>'   nur dieser Teil, so laufen Teile nebeneinander; 'geöffnet' = nur die geöffnete Seite
 //     --countercheck <name> | all             Gegenproben aus test.mjs: 0, wenn genau die erwarteten Prüfungen rot werden, sonst 1
+//                           ebenso die Gegenproben zur gemeinsamen Prüfung der Eingabefelder (FAULTS in tests/fields.mjs)
 //                           invisible: '<Grund>' in test.mjs = nichts Eigenes zu sehen, dann ohne die Gegenprobe zum Bild
 //                           names: [...] in test.mjs = weitere Eigenschaften aus objects vergleichen, die nicht im Steckbrief stehen
+//                           changes: [...] in test.mjs = gewollte Unterschiede zu alt, jeder einzeln mit Grund (siehe wantedChanges)
 //     --jobs <n>            so viele Teile zugleich in dem einen Browser, sonst so viele wie Kerne
 //     --times               Dauer je Schritt
 //     --out <Ordner>        Bilder und lange Listen, sonst tools/out/bean (nicht im Repo)
@@ -13,6 +15,7 @@
 //   Vergleich  nach jedem Schritt: Ereignisse, öffentliche Eigenschaften, Fokus, Speicher, Aufbau der Seite mit Attributen, Lage, Größe und Bewegung, Rollen und Namen für VoiceOver
 //   Bild       nach jedem Schritt Bildpunkt für Bildpunkt, weicht nur das Bild ab, nach neuem Zeichnen noch einmal; bei Abweichung alt, neu und Unterschied nebeneinander als PNG
 //   Bedienungshilfen  nach jedem Schritt auf neu: Namen für VoiceOver, Rollen und Kontrast mit axe-core, Ausnahmen mit Grund in tests/accessibility.json, Näheres in tests/accessibility.mjs
+//   Eingabefeld  einmal je Browser auf neu, wenn test.mjs einen Eintrag field hat: verhält es sich wie jedes Eingabefeld? (tests/fields.mjs)
 // Die Uhr steht auf CLOCK, der Zufall ist fest. Gewartet wird auf einen Zustand: keine Bewegung, kein kurzer Zeitgeber offen, alles zweimal gleich.
 // Anleitung für die nächste Bean: notes/APD-149 0079 Anleitung Bean-Prüfungen.md
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -24,11 +27,12 @@ import { isDeepStrictEqual } from 'node:util';
 import { assemble, readParts } from '../tools/assemble.mjs';
 import { createAccessibility } from './accessibility.mjs';
 import { textGroesseSetzen } from './ablauf.mjs';
+import { FAULTS, TEXTS, checkField } from './fields.mjs';
 import { pruefung, rotateTo } from './pruefe.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url)), FILES = ['ui.js', 'design.css', 'serviceworker.js'], TYPE = { js: 'text/javascript', css: 'text/css' };
 const CLOCK = Date.UTC(2026, 10, 19, 13, 7, 30);   // Donnerstag, 19.11.2026, 14:07:30 in Berlin
-const VIEWS = { iPad: 'iPad quer', iPhone: 'iPhone hoch' }, THEMES = { light: 'hell', dark: 'dunkel' }, KINDS = { test: 'Prüfung', compare: 'Vergleich', picture: 'Bild', accessibility: 'Bedienungshilfen' };
+const VIEWS = { iPad: 'iPad quer', iPhone: 'iPhone hoch' }, THEMES = { light: 'hell', dark: 'dunkel' }, KINDS = { test: 'Prüfung', compare: 'Vergleich', picture: 'Bild', accessibility: 'Bedienungshilfen', field: 'Eingabefeld' };
 const SETTLE_MS = 60, SETTLE_MAX_MS = 6000, SHOWN = 12;
 
 // ---------- In der Seite ----------
@@ -109,18 +113,20 @@ async function repaint() {
   style.textContent = '*, *::before, *::after, *::backdrop { color: #123 !important; background-color: #456 !important; outline-color: #789 !important; border-color: #abc !important; transition: none !important; }';
   document.head.append(style); await frames(); style.remove(); await frames();
 }
-// Zwei Bilder Punkt für Punkt: { count, box, sheet } – sheet: alt, neu und Unterschied nebeneinander als PNG
-async function comparePictures([a, b]) {
+// Zwei Bilder Punkt für Punkt: { count, inside, box, sheet } – sheet: alt, neu und Unterschied nebeneinander als PNG. areas: je gewolltem Unterschied seine Flächen,
+// was darin abweicht, zählt in inside statt in count und ist im Unterschied blau
+async function comparePictures([a, b, areas]) {
   const load = async d => { const i = new Image(); i.src = `data:image/png;base64,${d}`; await i.decode(); return i; }, [x, y] = [await load(a), await load(b)], w = Math.max(x.width, y.width), h = Math.max(x.height, y.height);
-  const pixels = i => { const c = new OffscreenCanvas(w, h).getContext('2d'); c.drawImage(i, 0, 0); return c.getImageData(0, 0, w, h); }, p = pixels(x), q = pixels(y), d = new ImageData(w, h), box = [w, h, 0, 0]; let count = 0;
+  const pixels = i => { const c = new OffscreenCanvas(w, h).getContext('2d'); c.drawImage(i, 0, 0); return c.getImageData(0, 0, w, h); }, p = pixels(x), q = pixels(y), d = new ImageData(w, h), box = [w, h, 0, 0], inside = areas.map(() => 0); let count = 0;
   for (let i = 0; i < p.data.length; i += 4) {
     const other = p.data[i] !== q.data[i] || p.data[i + 1] !== q.data[i + 1] || p.data[i + 2] !== q.data[i + 2] || p.data[i + 3] !== q.data[i + 3], grey = 200 + (p.data[i] + p.data[i + 1] + p.data[i + 2]) / 14;
-    d.data.set(other ? [220, 0, 0, 255] : [grey, grey, grey, 255], i);
-    if (other) { const px = i / 4 % w, py = Math.floor(i / 4 / w); count++; box[0] = Math.min(box[0], px); box[1] = Math.min(box[1], py); box[2] = Math.max(box[2], px); box[3] = Math.max(box[3], py); }
+    const px = i / 4 % w, py = Math.floor(i / 4 / w), at = other ? areas.findIndex(l => l.some(([left, top, right, bottom]) => px >= left && px < right && py >= top && py < bottom)) : -1;
+    d.data.set(at >= 0 ? [0, 130, 255, 255] : other ? [220, 0, 0, 255] : [grey, grey, grey, 255], i);
+    if (at >= 0) inside[at]++; else if (other) { count++; box[0] = Math.min(box[0], px); box[1] = Math.min(box[1], py); box[2] = Math.max(box[2], px); box[3] = Math.max(box[3], py); }
   }
-  if (!count) return { count };
+  if (!count) return { count, inside };
   const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 3 * w + 40; c.height = h; g.fillStyle = '#08f'; g.fillRect(0, 0, c.width, h); g.drawImage(x, 0, 0); g.drawImage(y, w + 20, 0); g.putImageData(d, 2 * w + 40, 0);
-  return { count, box, size: [x.width, x.height, y.width, y.height], sheet: c.toDataURL('image/png').split(',')[1] };
+  return { count, inside, box, size: [x.width, x.height, y.width, y.height], sheet: c.toDataURL('image/png').split(',')[1] };
 }
 
 // ---------- Vergleichen: jede Abweichung als eine Zeile ----------
@@ -152,6 +158,9 @@ function compareStates(a, b) {
     const x = JSON.parse(a.text), y = JSON.parse(b.text);
     for (const k of new Set([...Object.keys(x.state), ...Object.keys(y.state)])) {
       let u = x.state[k], v = y.state[k], n = 0; if (isDeepStrictEqual(u, v)) continue;
+      const [, object, name] = /^(.*)\.(\w+)$/.exec(k) ?? [], NAMES = ': öffentliche Namen', has = s => s.state[object + NAMES]?.includes(name);
+      if (k.endsWith(NAMES) && u && v) { const o = k.slice(0, -NAMES.length); for (const m of v) if (!u.includes(m)) out.push(`${o}: Name ‚${m}‘ ist neu`); for (const m of u) if (!v.includes(m)) out.push(`${o}: Name ‚${m}‘ fehlt`); continue; }
+      if (name && has(x) !== has(y) && (u === undefined || v === undefined)) continue;   // gibt es nur auf einer Seite, der Name ist schon gemeldet
       if (Array.isArray(u) && Array.isArray(v)) { while (n < u.length && n < v.length && isDeepStrictEqual(u[n], v[n])) n++; u = u.slice(n); v = v.slice(n); }   // nur ab der ersten Abweichung
       out.push(`${k}${n ? ` ab Nr. ${n + 1}` : ''}: ${show(v)} statt ${show(u)}`);
     }
@@ -159,6 +168,16 @@ function compareStates(a, b) {
   }
   if (a.aria !== b.aria) for (const [x, y] of align(a.aria.split('\n'), b.aria.split('\n'), (x, y) => x === y)) if (!x || !y) out.push(`VoiceOver: ${(x ?? y).trim()} ${x ? 'fehlt' : 'ist neu'}`);
   return out;
+}
+
+// Gewollte Unterschiede, changes in test.mjs: { text: '<Zeile, wie der Vergleich sie meldet>' oder picture: '<Selektor, dort darf das Bild abweichen>', why: '<Grund>' },
+// dazu auf Wunsch steps: [Namen], view, theme, browser, sonst gilt der Eintrag überall. Wo er gilt, muss der Unterschied auftreten: Ein überholter Eintrag wird rot.
+function wantedChanges(bean, changes, steps) {
+  for (const c of changes) {
+    const bad = !c.why ? 'why fehlt' : !c.text === !c.picture ? 'gebraucht wird text oder picture' : c.steps?.find(s => !steps.includes(s));
+    if (bad) throw new Error(`${bean}: gewollter Unterschied ‚${c.text ?? c.picture}‘: ${c.why && bad !== 'gebraucht wird text oder picture' ? `Schritt ‚${bad}‘ gibt es nicht` : bad}`);
+  }
+  return (view, theme, step) => changes.filter(c => (!c.steps || c.steps.includes(step)) && (c.view ?? view) === view && (c.theme ?? theme) === theme && (c.browser ?? browserName) === browserName);
 }
 
 // ---------- Ablauf ----------
@@ -203,7 +222,9 @@ async function rest(read, fail, side) {
   return r;
 }
 const shoot = page => page.screenshot({ animations: 'disabled', caret: 'hide' }), place = r => `${r.count} Bildpunkte anders, von ${r.box[0] / 2}, ${r.box[1] / 2} bis ${r.box[2] / 2}, ${r.box[3] / 2} px`;
-async function compareShots([a, b]) { if (a.equals(b)) return { count: 0 }; comparer ??= await browser.newPage(); return comparer.evaluate(comparePictures, [a, b].map(p => p.toString('base64'))); }
+async function compareShots([a, b], areas = []) { if (a.equals(b)) return { count: 0, inside: areas.map(() => 0) }; comparer ??= await browser.newPage(); return comparer.evaluate(comparePictures, [...[a, b].map(p => p.toString('base64')), areas]); }
+// Flächen eines gewollten Unterschieds auf einer Seite, in Bildpunkten
+const areaOf = (page, selector) => page.evaluate(s => [...document.querySelectorAll(s)].map(e => { const r = e.getBoundingClientRect(), n = devicePixelRatio; return [Math.floor(r.left * n), Math.floor(r.top * n), Math.ceil(r.right * n), Math.ceil(r.bottom * n)]; }), selector);
 // Zustand und Bild einer ruhenden Seite
 async function snapshot({ side, page, read }, fail) {
   const { text } = await rest(read, fail, side);
@@ -211,9 +232,10 @@ async function snapshot({ side, page, read }, fail) {
 }
 
 // Alle Schritte in einer Ansicht: Liste { kind, step, text, side }. axe: Bedienungshilfen prüfen, exceptions: weitere Ausnahmen dafür
-async function check(bean, view, theme, { files = NEW, old = OLD, steps: wanted = only ? only.split('|') : null, folder, axe = true, exceptions }) {
+async function check(bean, view, theme, { files = NEW, old = OLD, steps: wanted = only ? only.split('|') : null, folder, axe = true, exceptions, changes: more = [] }) {
   const dir = join(root, 'v6/beans', bean), test = await loadTest(bean), session = accessibility.session({ bean, view, theme }, exceptions), card = JSON.parse(readFileSync(join(dir, 'bean.json'), 'utf8')), found = [];
   const steps = [['geöffnet', async () => {}], ...test.steps].filter(([name, , { dark = true } = {}]) => (dark || theme === 'light') && (!wanted || wanted.some(w => name.includes(w))));
+  const wantedIn = wantedChanges(bean, [...test.changes ?? [], ...more], ['geöffnet', ...test.steps.map(([name]) => name)]); const agreed = new Set();
   if (wanted && !steps.length) throw new Error(`${bean} hat keinen Schritt ‚${wanted}‘ in ${VIEWS[view]} ${THEMES[theme]}`);
   let step = 'öffnen'; const fail = (kind, text, side) => found.push({ kind, step, text, side });
   const sides = await Promise.all([open(bean, 'alt', old, view, theme, test, card, fail), open(bean, 'neu', files, view, theme, test, card, fail)]);
@@ -227,25 +249,34 @@ async function check(bean, view, theme, { files = NEW, old = OLD, steps: wanted 
       const elapse = async ms => { await page.evaluate(ms => window.__timers.elapse(ms), ms); await settle(); };
       const idle = () => page.evaluate(() => window.__idle()), is = (what, actual, expected) => { if (!isDeepStrictEqual(actual, expected)) fail('test', `${what}: ist ${show(actual)}, soll ${show(expected)}`, side); };
       // Seite angehalten (zu, abgestürzt) oder ein Schritt, der nicht geht: rot, der nächste läuft trotzdem
-      try { await action({ page, is, ok, idle, settle, resize, textSize, elapse, view, theme, phone: view === 'iPhone', browser: browserName, events: () => page.evaluate(() => window.__events.splice(0)),
+      try { await action({ side, page, is, ok, idle, settle, resize, textSize, elapse, view, theme, phone: view === 'iPhone', browser: browserName, events: () => page.evaluate(() => window.__events.splice(0)),
         onDevice: async (device, work) => { const other = await open(bean, side, side === 'alt' ? old : files, view, theme, test, card, fail, device); try { await other.read(); return await work(other.page); } finally { await other.page.close(); } } }); } catch (e) { fail('test', `Schritt bricht ab: ${e.message.split('\n')[0]}`, side); }
     }));
     const acted = Date.now(), [a, b] = await Promise.all(sides.map(s => snapshot(s, fail))), taken = Date.now();
     if (axe) try { for (const text of await session.examine(sides[1].page)) fail('accessibility', text, 'neu'); } catch (e) { fail('accessibility', `axe-core bricht ab: ${e.message.split('\n')[0]}`, 'neu'); }
     if (times) console.log(`  ${VIEWS[view]} ${THEMES[theme]} · ${name}: Schritt ${acted - began} ms, Zustand und Bild ${taken - acted} ms, Bedienungshilfen ${Date.now() - taken} ms`);
-    const changes = compareStates(a, b); for (const text of changes) fail('compare', text);
-    let r = await compareShots([a.picture, b.picture]);
+    const changes = compareStates(a, b), agreedHere = wantedIn(view, theme, name), gone = c => `gewollter Unterschied kommt nicht mehr vor: ‚${c.text ?? c.picture}‘ (${c.why})`; agreedHere.forEach(c => agreed.add(c.text ?? c.picture));
+    for (const c of agreedHere) if (c.text) { const i = changes.indexOf(c.text); if (i < 0) fail('compare', gone(c)); else changes.splice(i, 1); }
+    for (const text of changes) fail('compare', text);
+    const places = agreedHere.filter(c => c.picture), areas = await Promise.all(places.map(async c => (await Promise.all(sides.map(s => areaOf(s.page, c.picture)))).flat()));
+    let r = await compareShots([a.picture, b.picture], areas);
     // Nur das Bild weicht ab: WebKit lässt unter Last manchmal auf einer Seite einen Rest stehen, z. B. vom Fokusrahmen (APD-208). Beide neu zeichnen und noch einmal vergleichen; ein echter Unterschied bleibt
     if (r.count && !changes.length) {
       const first = r; await Promise.all(sides.map(s => s.page.evaluate(repaint))); for (const s of sides) await rest(s.read, fail, s.side);
-      r = await compareShots(await Promise.all(sides.map(s => shoot(s.page))));
+      r = await compareShots(await Promise.all(sides.map(s => shoot(s.page))), areas);
       if (!r.count) console.log(`  ${bean} · ${browserName} · ${VIEWS[view]} ${THEMES[theme]} · ${name}: Bild wich einmal ab (${place(first)}), neu gezeichnet gleich`);
     }
+    places.forEach((c, i) => { if (!r.inside[i]) fail('picture', gone(c)); });
     if (r.count) { const file = join(folder, `${bean} ${browserName} ${VIEWS[view]} ${THEMES[theme]} ${name}.png`.replace(/[^\p{L}\p{N}. -]+/gu, '_')); mkdirSync(folder, { recursive: true }); writeFileSync(file, Buffer.from(r.sheet, 'base64')); fail('picture', `${place(r)} → ${file}`); }
   }
   if (axe) for (const text of session.stale(steps.map(([name]) => name))) { step = 'Ausnahmen'; fail('accessibility', text, 'neu'); }
   await Promise.all(sides.map(s => s.page.close()));
-  return { found, steps: steps.length, ...session.count };
+  return { found, steps: steps.length, agreed, ...session.count };
+}
+// Die gemeinsame Prüfung aller Eingabefelder (tests/fields.mjs), fault: Name einer Gegenprobe. Ergebnis: Namen der Zusicherungen, die nicht stimmen, und Fehler der Seite
+async function checkInput(bean, fault) {
+  const test = await loadTest(bean), card = JSON.parse(readFileSync(join(root, 'v6/beans', bean, 'bean.json'), 'utf8')), problems = [], { page } = await open(bean, 'neu', NEW, views[0], themes[0], test, card, (kind, text) => problems.push(text));
+  try { return { red: await checkField(page, { create: `create${bean[0].toUpperCase()}${bean.slice(1)}`, ...test.field }, fault && FAULTS[fault].fault), problems }; } catch (e) { return { red: [], problems: [...problems, `bricht ab: ${e.message.split('\n')[0]}`] }; } finally { await page.close(); }
 }
 // Gleiche Meldung auf beiden Seiten nur einmal; mehr als SHOWN je Schritt stehen in einer Datei
 function report(bean, view, theme, found, folder) {
@@ -273,21 +304,34 @@ try {
   for (const bean of beans) {
     const folder = join(out, bean, counter ? 'countercheck' : 'run', `${browserName}${views.length > 1 ? '' : ` ${views[0]}`}${themes.length > 1 ? '' : ` ${themes[0]}`}`), begin = Date.now(); rmSync(folder, { recursive: true, force: true });
     if (counter) {
-      const { counterchecks: all, invisible } = await loadTest(bean), names = counter === 'all' ? Object.keys(all) : [counter];
+      const { counterchecks: all, invisible } = await loadTest(bean), withField = !!(await loadTest(bean)).field, faults = !withField ? [] : counter === 'all' ? Object.keys(FAULTS) : Object.keys(FAULTS).filter(n => n === counter), names = counter === 'all' ? Object.keys(all) : faults.length ? [] : [counter];
       if (counter === 'all') for (const k of ['test', 'compare', 'picture']) if (!(k === 'picture' && invisible) && !Object.values(all).some(c => String(c.red) === k)) { red++; console.log(`✗ ${bean}: keine Gegenprobe, bei der nur ‚${KINDS[k]}‘ rot wird`); }
       await inParallel(names, async name => {
         const c = all[name], view = c?.view ?? views[0], theme = c?.theme ?? themes[0], bad = text => { red++; console.log(`✗ ${bean} · Gegenprobe ‚${name}‘: ${text}`); }; if (!c) return bad(`gibt es nicht (${Object.keys(all).join(', ')})`);
         let files; try { files = broken(c); } catch (e) { return bad(e.message); }
-        const { found } = await check(bean, view, theme, { ...files, steps: c.steps, folder: join(folder, name), axe: c.red.includes('accessibility'), exceptions: c.exceptions }), got = Object.keys(KINDS).filter(k => found.some(f => f.kind === k)), words = l => l.map(k => KINDS[k]).join(', ');
-        if (!isDeepStrictEqual(got, Object.keys(KINDS).filter(k => c.red.includes(k)))) { report(bean, view, theme, found, join(folder, name)); return bad(`rot in ${words(got) || 'keiner Prüfung'}, soll ${words(c.red)}`); }
-        console.log(`✓ ${bean} · ${browserName} · Gegenprobe ‚${name}‘: rot in ${words(got)}, z. B. ${found[0].step}: ${found[0].text.slice(0, 160)}`);
+        const { found } = await check(bean, view, theme, { ...files, steps: c.steps, folder: join(folder, name), axe: c.red.includes('accessibility'), exceptions: c.exceptions, changes: c.changes }), got = Object.keys(KINDS).filter(k => found.some(f => f.kind === k)), words = l => l.map(k => KINDS[k]).join(', ');
+        if (!isDeepStrictEqual(got, Object.keys(KINDS).filter(k => c.red.includes(k)))) { report(bean, view, theme, found, join(folder, name)); return bad(`rot in ${words(got) || 'keiner Prüfung'}, soll ${words(c.red) || 'keiner'}`); }
+        console.log(`✓ ${bean} · ${browserName} · Gegenprobe ‚${name}‘: ${got.length ? `rot in ${words(got)}, z. B. ${found[0].step}: ${found[0].text.slice(0, 160)}` : 'grün, wie es sein soll'}`);
       });
+      // Gegenproben zur gemeinsamen Prüfung der Eingabefelder: je eingebautem Fehler genau die genannten Zusicherungen, und jede Zusicherung kommt vor
+      if (faults.length) {
+        const never = counter !== 'all' ? [] : Object.keys(TEXTS).filter(n => !Object.values(FAULTS).some(f => f.red.includes(n))); if (never.length) { red++; console.log(`✗ ${bean} · ${KINDS.field}: keine Gegenprobe zu ${never.join(', ')}`); }
+        let good = 0; await inParallel(faults, async name => {
+          const { red: got, problems } = await checkInput(bean, name), want = FAULTS[name].red; if (!problems.length && isDeepStrictEqual([...got].sort(), [...want].sort())) { good++; return; }
+          red++; console.log(`✗ ${bean} · ${browserName} · ${KINDS.field}, Gegenprobe ‚${name}‘: rot ist ${got.join(', ') || 'nichts'}, soll ${want.join(', ')}${problems.length ? ` · ${problems.join(' · ')}` : ''}`);
+        });
+        console.log(`${good === faults.length ? '✓' : ' '} ${bean} · ${browserName} · ${KINDS.field}: ${good} von ${faults.length} Gegenproben wie erwartet`);
+      }
       console.log(`  Dauer ${((Date.now() - begin) / 1000).toFixed(0)} s`);
     } else {
-      let count = 0, bad = 0, excused = 0, undecided = 0;
-      await inParallel(themes.flatMap(theme => views.map(view => ({ theme, view }))), async ({ theme, view }) => { const r = await check(bean, view, theme, { folder }); count += r.steps; excused += r.excused; undecided += r.undecided; bad += report(bean, view, theme, r.found, folder); });
+      const withField = !!(await loadTest(bean)).field && (!only || only.split('|').some(w => KINDS.field.includes(w)));
+      let count = 0, bad = 0, excused = 0, undecided = 0; const agreed = new Set();
+      await inParallel([...withField ? [{}] : [], ...themes.flatMap(theme => views.map(view => ({ theme, view })))], async ({ theme, view }) => {
+        if (!view) { const { red, problems } = await checkInput(bean); for (const text of [...red.map(n => TEXTS[n]), ...problems]) { bad++; console.log(`✗ ${bean} · ${browserName} · ${KINDS.field}: ${text}`); } return; }
+        if (only === KINDS.field) return;
+        const r = await check(bean, view, theme, { folder }); count += r.steps; r.agreed.forEach(x => agreed.add(x)); excused += r.excused; undecided += r.undecided; bad += report(bean, view, theme, r.found, folder); });
       if (bad) red++;
-      console.log(`${bad ? '✗' : '✓'} ${bean} · ${browserName} · ${views.map(v => VIEWS[v]).join(', ')} · ${themes.map(t => THEMES[t]).join(', ')}: ${count} Schritte, ${bad ? `${bad} Abweichungen` : `alles in Ordnung, v6/ gleich wie ${source}`}${withTest.includes(bean) ? '' : ', nur geöffnet, keine eigene Prüfung'}, Bedienungshilfen ${excused} Funde ausgenommen, ${undecided} Kontraste offen, ${((Date.now() - begin) / 1000).toFixed(0)} s`);
+      console.log(`${bad ? '✗' : '✓'} ${bean} · ${browserName} · ${views.map(v => VIEWS[v]).join(', ')} · ${themes.map(t => THEMES[t]).join(', ')}: ${count} Schritte, ${bad ? `${bad} Abweichungen` : `${count ? `alles in Ordnung, v6/ gleich wie ${source}${agreed.size ? ` bis auf ${agreed.size} gewollte Unterschiede` : ''}` : 'nicht verglichen'}`}${withTest.includes(bean) ? withField ? `, ${Object.keys(TEXTS).length} Zusicherungen für Eingabefelder` : '' : ', nur geöffnet, keine eigene Prüfung'}, Bedienungshilfen ${excused} Funde ausgenommen, ${undecided} Kontraste offen, ${((Date.now() - begin) / 1000).toFixed(0)} s`);
     }
   }
   if (all && !counter) {

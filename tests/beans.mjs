@@ -59,10 +59,10 @@ red('B-4', 'ein falscher scope (je Verwendung)', ({ brief }) => brief('decimal',
 red('B-5', 'eine nicht genannte Abhängigkeit', ({ brief }) => brief('validation', b => { b.requires = []; }), /validation: braucht ‚field‘ laut Code \(field\), requires nennt es nicht/);
 red('B-5', 'eine nicht genannte mitbenutzte Bean', ({ brief }) => brief('emojibar', b => { b.optional = []; }), /emojibar: benutzt mit ‚textview‘ laut Code/);
 red('B-5', 'ein nicht genannter Anschluss', ({ brief }) => brief('quicklook', b => { b.ports = []; }), /quicklook: benutzt den Anschluss ‚share‘/);
-red('B-5', 'eine erfundene Abhängigkeit', ({ brief }) => brief('decimal', b => { b.requires = ['field']; }), /decimal: requires nennt ‚field‘, im Code gibt es dafür keinen Bezug/);
+red('B-5', 'eine erfundene Abhängigkeit', ({ brief }) => brief('decimal', b => { b.requires.push('notice'); }), /decimal: requires nennt ‚notice‘, im Code gibt es dafür keinen Bezug/);
 red('B-6', 'ein neuer Ring', ({ brief, uses }) => { uses(d => { d.uses.dateformatter.autosave = ['createAutosave']; }); brief('dateformatter', b => { b.requires = ['autosave']; }); }, /neuer Ring durch ‚autosave → dateformatter‘: autosave → dateformatter → autosave/);
 red('B-6', 'ein neuer Bezug in einem bekannten Ring', ({ brief, uses }) => { uses(d => { d.uses.liveregion.scrollview = ['scrollview']; }); brief('liveregion', b => { b.requires.push('scrollview'); }); }, /neuer Ring durch ‚liveregion → scrollview‘/);
-red('B-6', 'ein aufgelöster Bezug, der noch in der Liste steht', ({ known }) => known(k => { k.edges.push('decimal → field'); k.count++; }), /Ring-Bezug ‚decimal → field‘ ist weg/);
+red('B-6', 'ein aufgelöster Bezug, der noch in der Liste steht', ({ known }) => known(k => { k.edges.push('decimal → notice'); k.count++; }), /Ring-Bezug ‚decimal → notice‘ ist weg/);
 red('B-7', 'ein neuer Bezug der Grundlage nach oben', ({ uses }) => uses(d => { d.base['base/text.js'] = { decimal: ['money'] }; }), /die Grundlage benutzt neu eine Bean: base\/text\.js → decimal: money/);
 red('B-8', 'eine falsche Vorgabe', ({ brief }) => brief('decimal', b => { b.settings.maximumFractionDigits.default = 3; }), /‚maximumFractionDigits‘: Vorgabe im Code ist 2, im Steckbrief 3/);
 red('B-8', 'eine falsche Vorgabe aus einer Konstante', ({ brief }) => brief('longpress', b => { b.settings.minimumPressDuration.default = 500; }), /‚minimumPressDuration‘: Vorgabe im Code ist 600, im Steckbrief 500/);

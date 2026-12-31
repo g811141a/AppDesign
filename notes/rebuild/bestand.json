@@ -288,7 +288,11 @@
   "longpress": "bean:longpress",
   "liveregion": "bean:liveregion",
   "appearance": "bean:appearance",
-  "decimal": "bean:decimal",
+  "decimal": [
+   "bean:decimal",
+   "umgezogen",
+   "v6/beans/decimal/bean.js, Schritt 2.1"
+  ],
   "datepicker": "bean:datepicker",
   "dateformatter": "bean:dateformatter",
   "textview": "bean:textview",
@@ -489,7 +493,11 @@
   "AD.createBackup": "bean:backup",
   "AD.createCommands": "bean:commands",
   "AD.createDatepicker": "bean:datepicker",
-  "AD.createDecimal": "bean:decimal",
+  "AD.createDecimal": [
+   "bean:decimal",
+   "umgezogen",
+   "v6/beans/decimal/bean.js, Schritt 2.1"
+  ],
   "AD.createEmojibar": "bean:emojibar",
   "AD.createField": "bean:field",
   "AD.createGuidedform": "bean:guidedform",
@@ -520,7 +528,11 @@
   "AD.findsAll": "bean:searchfield",
   "AD.findsAny": "bean:searchfield",
   "AD.focus": "bean:liveregion",
-  "AD.formatEuro": "bean:decimal",
+  "AD.formatEuro": [
+   "base",
+   "umgezogen",
+   "v6/base/text.js, Schritt 2.1"
+  ],
   "AD.graphemes": "base",
   "AD.highlight": "bean:highlight",
   "AD.ic": "base",
@@ -536,7 +548,11 @@
   "AD.measureOff": "bean:measure",
   "AD.measureStart": "bean:measure",
   "AD.measurement": "bean:measure",
-  "AD.money": "bean:decimal",
+  "AD.money": [
+   "base",
+   "umgezogen",
+   "v6/base/text.js, Schritt 2.1"
+  ],
   "AD.msg": "bean:alert",
   "AD.navCandidate": "bean:splitview",
   "AD.onDayChange": "bean:backup",
@@ -561,7 +577,11 @@
   "AD.splitview": "bean:splitview",
   "AD.storage": "port:storage",
   "AD.tap": "bean:keyboardlayoutguide",
-  "AD.thousands": "bean:decimal",
+  "AD.thousands": [
+   "base",
+   "umgezogen",
+   "v6/base/text.js, Schritt 2.1"
+  ],
   "AD.touchedAt": "bean:highlight",
   "AD.viewportResized": "bean:keyboardlayoutguide",
   "--accent": "styles",
@@ -666,9 +686,21 @@
   ".ad-datepicker": "bean:datepicker",
   ".ad-datepicker-field": "bean:datepicker",
   ".ad-datepicker-icon": "bean:datepicker",
-  ".ad-decimal": "bean:decimal",
-  ".ad-decimal-field": "bean:decimal",
-  ".ad-decimal-unit": "bean:decimal",
+  ".ad-decimal": [
+   "bean:decimal",
+   "umgezogen",
+   "v6/beans/decimal/bean.css, Schritt 2.1"
+  ],
+  ".ad-decimal-field": [
+   "bean:decimal",
+   "umgezogen",
+   "v6/beans/decimal/bean.css, Schritt 2.1"
+  ],
+  ".ad-decimal-unit": [
+   "bean:decimal",
+   "umgezogen",
+   "v6/beans/decimal/bean.css, Schritt 2.1"
+  ],
   ".ad-expansiontooltip": "bean:expansiontooltip",
   ".ad-field-clear": "bean:field",
   ".ad-field-clearable": "bean:field",

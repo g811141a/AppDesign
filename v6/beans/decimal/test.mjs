@@ -43,10 +43,13 @@ const start = async ({ page }, id, value = null) => { await page.evaluate(([id, 
 const valueOf = (page, id) => page.evaluate(id => document.querySelector('#bkProbe').__decimal[id].value, id);
 // [Text mit Cursor, value]
 const read = (page, id) => page.evaluate(id => { const f = document.getElementById(id), at = f.selectionStart; return [`${f.value.slice(0, at)}|${f.value.slice(at)}`, document.querySelector('#bkProbe').__decimal[id].value]; }, id), readPlain = async (page, id) => { const [t, v] = await read(page, id); return [t.replace('|', ''), v]; };
-const behaviour = { dark: false };
+const behaviour = { dark: false }, state = async ({ page, settle }, name) => { await page.click(`#bkDc-${name}`); await settle(); };
 
 export default {
   objects: () => document.querySelector('#bkProbe').__decimal,
+  // Namen wie bei jedem Eingabefeld (Zentralkern-Architektur 7.9), 5.26.0 kennt sie nicht
+  changes: ['bkDcMoney', 'bkDcKm'].flatMap(id => ['required', 'disabled', 'readOnly', 'error', 'focus', 'disconnect'].map(name => ({ text: `${id}: Name ‚${name}‘ ist neu`, why: 'Schritt 2.1, 7.9 und 7.4' }))),
+  field: { value: 4850.5, typed: '4850,5', shown: '4.850,50' },
   steps: [
     ['Ansehen', async ({ page, is, ok }) => {
       for (const [id, text, unit] of [[M, '4.850,00', '€'], [K, '12,5', 'km']]) {
@@ -151,6 +154,26 @@ export default {
       is('abmelden wirkt, unbekanntes Ereignis stört nicht', await page.evaluate(() => { const d = document.querySelector('#bkProbe').__decimal.bkDcMoney, f = d.element, seen = [], off = d.on('change', e => seen.push(e.value)), type = x => { f.value = x; f.dispatchEvent(new Event('input')); };
         d.value = null; d.on('gibtesnicht', () => {})(); type('1'); off(); type('12'); d.value = 4850; return seen; }), [1]);
     }, behaviour],
+    // Zustände (7.9): Pflichtfeld, gesperrt und Fehler sehen aus wie bisher, alt zeigt sie über Attribute und AD.field.setError. Was jedes Eingabefeld kann, prüft tests/fields.mjs
+    ['Pflichtfeld', async t => { await set(t.page, M, 4850); await state(t, 'required'); t.is('VoiceOver erfährt es', await t.page.locator(`#${M}`).getAttribute('aria-required'), 'true'); }],
+    ['Gesperrt', async t => { await state(t, 'required'); await state(t, 'disabled'); t.is('gesperrt, der Betrag bleibt', [await decimalHandle(t.page, M).blocked(), await decimalHandle(t.page, M).text()], [true, '4.850,00']); }],
+    ['Fehler', async t => { await state(t, 'disabled'); await state(t, 'error'); t.is('Meldung unter dem Feld, mit ihm verbunden', await decimalHandle(t.page, M).error(), ['Bitte den Betrag prüfen.', 'true']); }],
+    ['Fehler mit Cursor', async t => { const h = decimalHandle(t.page, M); await h.tap(); await t.settle(); const l = await h.layout(); t.ok('Zahl und ⓧ passen weiter ins Feld', l.fits && l.clearInside && l.inPage); }],
+    ['Fehler weg', async t => { await decimalHandle(t.page, M).leave(); await state(t, 'error'); t.is('keine Meldung mehr', await decimalHandle(t.page, M).error(), ['', null]); }],
+    // Nur neu, auf einer eigenen Seite: 5.26.0 kennt diese Namen nicht
+    ['Zustände und Ende (7.4, 7.9)', ({ side, is, onDevice }) => side === 'neu' && onDevice({}, async page => {
+      await page.evaluate(() => { const box = document.createElement('div'), place = document.createElement('div'); box.append(place); document.querySelector('#bkProbe').append(box); window.__own = { place, seen: [] }; const d = window.__own.d = AD.createDecimal(place, { id: 'ownField', label: 'Eigenes' }); d.on('change', e => window.__own.seen.push(e.value)); });
+      const h = decimalHandle(page, 'ownField'), own = fn => page.evaluate(`(${fn})(window.__own)`);
+      for (const name of ['disabled', 'readOnly']) {
+        await own('o => { o.d.value = null; o.d.focus(); }'); await h.type('1500,5'); await own(`o => { o.d.${name} = true; }`);
+        is(`${name} beim Tippen: Die Zahl ist fertig, gemeldet ist jede Ziffer`, [await h.text(), await own('o => o.d.value'), (await own('o => o.seen.splice(0)')).length], ['1.500,50', 1500.5, 6]); await own(`o => { o.d.${name} = false; }`);
+      }
+      is('leer, null und undefined heißen kein Fehler', await own("o => ['', null, undefined].map(x => { o.d.error = 'Falsch.'; const n = o.place.parentNode.children.length; o.d.error = x; return [n, o.d.error, o.d.element.hasAttribute('aria-invalid')]; })"), Array(3).fill([2, '', false]));
+      is('Nimmt eine neue Bean das Feld, endet die alte: value setzen und Eingaben wirken nur noch bei der neuen', await own(`o => { const f = o.d.element, e = AD.createDecimal(o.place, { id: 'ownField', value: 7, required: true }); o.d.value = 99; o.seen.length = 0;
+        const now = []; e.on('change', x => now.push(x.value)); f.value = '8'; f.dispatchEvent(new Event('input')); const r = [e.element === f, f.value, o.d.element, o.seen.length, now, f.getAttribute('aria-required')]; o.d = e; return r; }`), [true, '8', null, 0, [8], 'true']);
+      is('disconnect() lässt Feld und Text stehen, zweimal schadet nicht', await own("o => { o.d.error = 'Falsch.'; const f = o.d.element; o.d.disconnect(); o.d.disconnect(); f.focus(); f.blur(); return [f.isConnected, f.value, o.place.parentNode.children.length, o.d.element]; }"), [true, '8', 1, null]);
+      is('ohne Feld: Zustände lassen sich lesen und setzen', await own("() => { const d = AD.createDecimal(null, { required: true, error: 'x' }); d.disabled = true; d.focus(); const r = [d.required, d.disabled, d.readOnly, d.error, d.element]; d.disconnect(); return r; }"), [true, true, false, 'x', null]);
+    }), behaviour],
   ],
   // red: welche Prüfungen rot werden müssen. both: der Fehler steht auch in alt, dann sieht ihn nur die Prüfung
   counterchecks: {
@@ -161,6 +184,14 @@ export default {
     // Bedienungshilfen: falsche Rolle, zu schwacher Kontrast, eine Ausnahme, die nicht mehr zutrifft
     role: { red: ['accessibility'], both: true, file: 'beans/decimal/bean.js', from: "inputmode: 'decimal', autocomplete", to: "role: 'zahlenfeld', inputmode: 'decimal', autocomplete", steps: ['geöffnet'] },
     contrast: { red: ['accessibility'], both: true, file: 'beans/decimal/bean.css', from: '.ad-decimal-unit { flex: none;', to: '.ad-decimal-unit { color: #999; flex: none;', steps: ['geöffnet'] },
+    // Lebenslauf und Zustände: nur in neu
+    finish: { red: ['test'], file: 'beans/decimal/bean.js', from: 'document.activeElement === input) input.blur();', to: 'false) input.blur();', steps: ['Zustände und Ende'] },
+    ending: { red: ['test'], file: 'beans/decimal/bean.js', from: 'decimalInputs.get(input)?.disconnect();', to: '', steps: ['Zustände und Ende'] },
+    // gewollte Unterschiede: ein überholter Eintrag für Vergleich und Bild wird rot, einer, der zutrifft, nimmt nur seine Stelle aus
+    staleText: { red: ['compare'], changes: [{ text: 'bkDcMoney: Name ‚gone‘ ist neu', why: 'Gegenprobe' }], steps: ['geöffnet'] },
+    stalePicture: { red: ['picture'], changes: [{ picture: '#bkDcMoney', why: 'Gegenprobe' }], steps: ['geöffnet'] },
+    agreed: { red: [], file: 'beans/decimal/bean.css', from: '.ad-decimal-unit { flex: none;', to: '.ad-decimal-unit { color: #a00; flex: none;', changes: [{ picture: '.ad-decimal-unit', why: 'Gegenprobe' }], steps: ['geöffnet'] },
+    elsewhere: { red: ['picture'], file: 'beans/decimal/bean.css', from: '.ad-decimal-unit { flex: none;', to: '.ad-decimal-unit { color: #a00; flex: none;', changes: [{ picture: '#bkDcMoneyBox .ad-decimal-unit', why: 'Gegenprobe' }], steps: ['geöffnet'] },
     exception: { red: ['accessibility'], exceptions: [{ rule: 'button-name', selector: '.round', bean: 'decimal', kind: 'falseAlarm', why: 'Gegenprobe' }], steps: ['geöffnet'] },
   },
 };

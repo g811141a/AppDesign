@@ -30,7 +30,7 @@
  { "file": "select.js", "chapter": "15.2", "step": "3.3", "sign": "function selectTests(" },
  { "file": "run-rules.mjs", "chapter": "15.4", "step": "3.3", "sign": "isDeepStrictEqual(got, expect)" },
  { "file": "own-cache.js", "chapter": "16.1", "step": "3.4", "sign": "const oldCaches" },
- { "file": "field.js", "chapter": "7.9", "step": "2.1", "sign": "function checkField(", "text": true },
+ { "file": "field.js", "chapter": "7.9", "step": "2.1", "sign": "function checkField(", "built": "tests/fields.mjs" },
  { "file": "rescue.js", "chapter": "16.7", "step": "2.4", "sign": "function createRescue(", "text": true },
  { "file": "trail.js", "chapter": "16.2", "step": "2.4", "sign": "function createTrail(", "text": true }
 ]

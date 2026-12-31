@@ -20,6 +20,9 @@ export const decimalHandle = (page, id) => {
     // Text mit | am Cursor, z. B. ‚12|,5‘
     textWithCursor: () => input.evaluate(f => `${f.value.slice(0, f.selectionStart)}|${f.value.slice(f.selectionStart)}`),
     pattern: () => input.evaluate(f => f.matches(':placeholder-shown') ? f.placeholder : ''),
+    // Meldung unter dem Feld und was VoiceOver dazu sagt
+    error: () => input.evaluate(f => { const e = document.getElementById(f.getAttribute('aria-describedby')); return [e?.checkVisibility() ? e.textContent : '', f.getAttribute('aria-invalid')]; }),
+    blocked: () => input.isDisabled(),
     unit: () => box.locator('.ad-decimal-unit').textContent(),
     // Lage: rechtsbündig, passt die Zahl ins Feld, liegt ⓧ darin, bleibt alles in der Seite
     layout: () => input.evaluate(f => { const r = f.getBoundingClientRect(), x = f.parentElement.querySelector('.ad-field-clear')?.getBoundingClientRect(), u = f.parentElement.querySelector('.ad-decimal-unit').getBoundingClientRect();
