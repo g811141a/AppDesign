@@ -4,8 +4,8 @@
 
 | Auftrag | Stand |
 |---|---|
-| 2.2 Erster Ring, Teil A: Seite, Messmodus, Aufräumen (`… 0082 Auftrag 2.2 Erster Ring.md`) | läuft |
-| Teil B: Gesten | offen |
+| 2.2 Erster Ring, Teil A: Seite, Messmodus, Aufräumen (`… 0082 Auftrag 2.2 Erster Ring.md`) | umgebaut und nachgeprüft (Code gelesen, eigene eingebaute Fehler), letzte Läufe der Benutzer-Beans offen |
+| Teil B: Gesten | läuft seit 31.12.2026, eigener Klon im Notizordner |
 | Teil C: Tastatur und Drehen | offen |
 | Teil D: Fenster und Meldungen | offen |
 | Voller Lauf aller Beans | offen, nach Teil D |
