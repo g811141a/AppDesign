@@ -1,9 +1,22 @@
 // Prüf-Griff der Bean decimal (Zentralkern-Architektur 15.3): was ein Nutzer mit dem Zahlenfeld tut und sieht, ohne das Innere der Bean
 import { fingerTipp } from '../../../tests/tippen.mjs';
 
-export const decimalHandle = (page, id) => {
+// object: Ausdruck, der in der Seite die Bean liefert, für alles über ihre Schnittstelle
+export const decimalHandle = (page, id, object = `document.querySelector('#bkProbe').__decimal['${id}']`) => {
   const input = page.locator(`#${id}`), button = page.locator(`#${id} + .ad-field-clear`), box = input.locator('..');
+  // Eine Anfrage je Aufruf statt fünf: In WebKit kostet jede rund 25 ms
+  const inPage = (work, arg) => page.evaluate(`(${work})(${object}, document.getElementById('${id}'), ${JSON.stringify(arg ?? null)})`);
   return {
+    // wie die App: Wert setzen und lesen
+    set: value => inPage('(d, f, v) => { d.value = v; }', value),
+    value: () => inPage('d => d.value'),
+    // verlassen, Wert setzen, Cursor hinein, warten, bis field ihn ans Ende gesetzt hat
+    start: value => inPage('(d, f, v) => { document.activeElement?.blur(); d.value = v; f.focus(); return window.__idle(); }', value),
+    // [Text mit | am Cursor, value] und dasselbe ohne Cursor
+    read: () => inPage('(d, f) => [`${f.value.slice(0, f.selectionStart)}|${f.value.slice(f.selectionStart)}`, d.value]'),
+    readPlain: () => inPage('(d, f) => [f.value, d.value]'),
+    // die Seite setzt value am Eingabefeld und meldet input, ohne Auswahl und Text
+    replace: text => inPage("(d, f, x) => { f.value = x; f.dispatchEvent(new Event('input', { bubbles: true })); }", text),
     tap: () => input.click(),
     focus: () => input.focus(),
     leave: () => input.blur(),
@@ -22,6 +35,7 @@ export const decimalHandle = (page, id) => {
     pattern: () => input.evaluate(f => f.matches(':placeholder-shown') ? f.placeholder : ''),
     // Meldung unter dem Feld und was VoiceOver dazu sagt
     error: () => input.evaluate(f => { const e = document.getElementById(f.getAttribute('aria-describedby')); return [e?.checkVisibility() ? e.textContent : '', f.getAttribute('aria-invalid')]; }),
+    required: async () => await input.getAttribute('aria-required') === 'true',
     blocked: () => input.isDisabled(),
     unit: () => box.locator('.ad-decimal-unit').textContent(),
     // Lage: rechtsbündig, passt die Zahl ins Feld, liegt ⓧ darin, bleibt alles in der Seite

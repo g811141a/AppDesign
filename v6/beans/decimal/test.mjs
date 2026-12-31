@@ -36,13 +36,7 @@ const PASTED = [
 ];
 const LEFT = [[M, '12', '12,00', 12], [M, '12,5', '12,50', 12.5], [M, '0', '0,00', 0], [M, '', '', null], [M, ',', '0,00', 0], [K, '12', '12,0', 12], [K, '12,5', '12,5', 12.5], [K, '0', '', null], [K, '', '', null]];
 
-// Eine Anfrage je Fall statt fünf: In WebKit kostet jede rund 25 ms
-const set = (page, id, value) => page.evaluate(([id, v]) => { document.querySelector('#bkProbe').__decimal[id].value = v; }, [id, value]);
-// verlassen, Wert setzen wie die App, Fokus, warten, bis field den Cursor ans Ende gesetzt hat
-const start = async ({ page }, id, value = null) => { await page.evaluate(([id, v]) => { document.activeElement?.blur(); document.querySelector('#bkProbe').__decimal[id].value = v; document.getElementById(id).focus(); return window.__idle(); }, [id, value]); return decimalHandle(page, id); };
-const valueOf = (page, id) => page.evaluate(id => document.querySelector('#bkProbe').__decimal[id].value, id);
-// [Text mit Cursor, value]
-const read = (page, id) => page.evaluate(id => { const f = document.getElementById(id), at = f.selectionStart; return [`${f.value.slice(0, at)}|${f.value.slice(at)}`, document.querySelector('#bkProbe').__decimal[id].value]; }, id), readPlain = async (page, id) => { const [t, v] = await read(page, id); return [t.replace('|', ''), v]; };
+const start = async ({ page }, id, value = null) => { const h = decimalHandle(page, id); await h.start(value); return h; };
 const behaviour = { dark: false }, state = async ({ page, settle }, name) => { await page.click(`#bkDc-${name}`); await settle(); };
 
 export default {
@@ -61,28 +55,28 @@ export default {
     ['Antippen', async ({ page, is, idle }) => { const h = decimalHandle(page, M); await h.tap(); await idle(); is('Cursor am Ende, der Text bleibt', await h.textWithCursor(), '4.850,00|'); }],
     ['Weiter zum nächsten Feld', async ({ page, is, idle }) => { const h = decimalHandle(page, K); await h.tap(); await idle(); is('Cursor am Ende', await h.textWithCursor(), '12,5|'); is('Betrag nach dem Verlassen', await decimalHandle(page, M).text(), '4.850,00'); }],
     ['Tippen (S-70)', async t => {
-      for (const [id, keys, text, value] of TYPED) { const h = await start(t, id); await h.type(keys); t.is(`APD-149/S-70 ${name(id)} ‚${keys}‘ getippt`, await read(t.page, id), [`${text}|`, value]); }
+      for (const [id, keys, text, value] of TYPED) { const h = await start(t, id); await h.type(keys); t.is(`APD-149/S-70 ${name(id)} ‚${keys}‘ getippt`, await h.read(), [`${text}|`, value]); }
     }, behaviour],
     ['In der Mitte ändern (S-71)', async t => {
       for (const [what, id, text, at, keys, after, value] of EDITED) {
         const h = await start(t, id); await h.paste(text); await h.select(at); t.is(`APD-149/S-71 ${what}, vorher`, await h.textWithCursor(), `${text.slice(0, at)}|${text.slice(at)}`);
-        for (const k of keys) await h.press(k); t.is(`APD-149/S-71 ${what}`, await read(t.page, id), [after, value]);
+        for (const k of keys) await h.press(k); t.is(`APD-149/S-71 ${what}`, await h.read(), [after, value]);
       }
     }, behaviour],
     ['Einfügen (S-72)', async t => {
-      for (const [id, paste, text, value] of PASTED) { const h = await start(t, id, 77); await h.selectAll(); await h.paste(paste); t.is(`APD-149/S-72 ${name(id)} ‚${paste}‘ statt ‚77‘`, await readPlain(t.page, id), [text, value]); }
-      const h = await start(t, M); await h.paste('1.234'); await h.select(3); await h.paste('56'); t.is('APD-149/S-72 ‚56‘ in die Mitte von ‚1.234‘', await read(t.page, M), ['125.6|34', 125634]);
+      for (const [id, paste, text, value] of PASTED) { const h = await start(t, id, 77); await h.selectAll(); await h.paste(paste); t.is(`APD-149/S-72 ${name(id)} ‚${paste}‘ statt ‚77‘`, await h.readPlain(), [text, value]); }
+      const h = await start(t, M); await h.paste('1.234'); await h.select(3); await h.paste('56'); t.is('APD-149/S-72 ‚56‘ in die Mitte von ‚1.234‘', await h.read(), ['125.6|34', 125634]);
     }, behaviour],
     ['Über eine Auswahl einsetzen (S-102)', async t => {
       for (const [id, text, from, to, insert, after, value] of REPLACED) {
         const h = await start(t, id); await h.paste(text); await h.select(from, to); t.is(`APD-149/S-102 ${name(id)}, vorher`, await h.text(), text);
-        await h.paste(insert); t.is(`APD-149/S-102 ${name(id)} ‚${text.slice(0, from)}[${text.slice(from, to)}]${text.slice(to)}‘, eingesetzt ‚${insert}‘`, await readPlain(t.page, id), [after, value]);
+        await h.paste(insert); t.is(`APD-149/S-102 ${name(id)} ‚${text.slice(0, from)}[${text.slice(from, to)}]${text.slice(to)}‘, eingesetzt ‚${insert}‘`, await h.readPlain(), [after, value]);
       }
       // die Seite setzt value und meldet input, ohne Auswahl und Text
       for (const [before, text, value] of [['15.234,00', '1.234,00', 1234], ['12.000,00', '12,50', 12.5], ['', '1.250,00', 1250]]) {
         const h = await start(t, M); if (before) await h.paste(before);
-        await t.page.locator(`#${M}`).evaluate((f, x) => { f.value = x; f.dispatchEvent(new Event('input', { bubbles: true })); }, text);
-        t.is(`APD-149/S-102 value ‚${text}‘ statt ‚${before}‘ gesetzt und gemeldet`, await readPlain(t.page, M), [text, value]);
+        await h.replace(text);
+        t.is(`APD-149/S-102 value ‚${text}‘ statt ‚${before}‘ gesetzt und gemeldet`, await h.readPlain(), [text, value]);
       }
     }, behaviour],
     ['Jeder Wert, jede Auswahl, jeder Text (S-102)', async t => {
@@ -107,11 +101,11 @@ export default {
     ['Betrag getippt', async t => { const h = await start(t, M); await h.type('1234567,8'); t.is('Text mit Cursor', await h.textWithCursor(), '1.234.567,8|'); }],
     ['Ereignisse', async t => {
       const h = await start(t, M); await t.events(); await h.type('12a'); await h.press('Backspace');
-      t.is('change nur bei gültiger Eingabe', await t.events(), ['change · Betrag: 1', 'change · Betrag: 12', 'change · Betrag: 1']); await set(t.page, M, 5); t.is('value setzen meldet nichts', await t.events(), []);
+      t.is('change nur bei gültiger Eingabe', await t.events(), ['change · Betrag: 1', 'change · Betrag: 12', 'change · Betrag: 1']); await h.set(5); t.is('value setzen meldet nichts', await t.events(), []);
     }, behaviour],
-    ['Geleert mit ⓧ (S-73)', async t => { const h = await start(t, M, 1234.5); await t.events(); await h.clear(); await t.idle(); t.is('APD-149/S-73 leer mit Muster', [await h.text(), await valueOf(t.page, M), await h.pattern(), await t.events()], ['', null, '0,00', ['change · Betrag: null']]); }],
-    ['Rückgängig (S-73)', async t => { const h = decimalHandle(t.page, M); await h.undo(); await t.idle(); t.is('APD-149/S-73 wieder da', [await h.text(), await valueOf(t.page, M), await t.events()], ['1.234,50', 1234.5, ['change · Betrag: 1234.5']]); }],
-    ['Kilometer geleert (S-73)', async t => { const h = await start(t, K, 12.5); await h.clear(); await t.idle(); t.is('APD-149/S-73 leer mit Muster', [await h.text(), await valueOf(t.page, K), await h.pattern()], ['', null, '0,0']); await h.undo(); await t.idle(); t.is('APD-149/S-73 wieder da', await h.text(), '12,5'); }, behaviour],
+    ['Geleert mit ⓧ (S-73)', async t => { const h = await start(t, M, 1234.5); await t.events(); await h.clear(); await t.idle(); t.is('APD-149/S-73 leer mit Muster', [await h.text(), await h.value(), await h.pattern(), await t.events()], ['', null, '0,00', ['change · Betrag: null']]); }],
+    ['Rückgängig (S-73)', async t => { const h = decimalHandle(t.page, M); await h.undo(); await t.idle(); t.is('APD-149/S-73 wieder da', [await h.text(), await h.value(), await t.events()], ['1.234,50', 1234.5, ['change · Betrag: 1234.5']]); }],
+    ['Kilometer geleert (S-73)', async t => { const h = await start(t, K, 12.5); await h.clear(); await t.idle(); t.is('APD-149/S-73 leer mit Muster', [await h.text(), await h.value(), await h.pattern()], ['', null, '0,0']); await h.undo(); await t.idle(); t.is('APD-149/S-73 wieder da', await h.text(), '12,5'); }, behaviour],
     // Der Finger liegt 130 ms auf: Die Schaltfläche hebt sich und bleibt unter ihm. Alles Weitere zum ⓧ (Text-Geste, fehlendes Loslassen, Undo-Taste) gehört zu field, bis dahin tests/katalog.mjs
     ['Finger auf ⓧ und Pfeil (B-15)', async t => {
       const press = async id => {
@@ -129,12 +123,12 @@ export default {
       await (await start(t, M)).type('123456'); await t.settle(); await t.events();
     }, behaviour],
     ['Verlassen (S-74)', async t => {
-      for (const [id, keys, text, value] of LEFT) { const h = await start(t, id); await h.type(keys); await h.leave(); t.is(`APD-149/S-74 ${name(id)} mit ‚${keys}‘ verlassen`, await readPlain(t.page, id), [text, value]); }
+      for (const [id, keys, text, value] of LEFT) { const h = await start(t, id); await h.type(keys); await h.leave(); t.is(`APD-149/S-74 ${name(id)} mit ‚${keys}‘ verlassen`, await h.readPlain(), [text, value]); }
     }, behaviour],
     ['Beide leer', async t => { for (const id of [M, K]) { const h = await start(t, id); await h.leave(); t.ok(`${name(id)} zeigt sein Muster`, await h.pattern()); } }],
     ...[[M, 123456789.99], [M, 100000], [K, 99.9]].map(([id, value]) => [`Breite ${name(id)} ${value} (S-74)`, async t => { const h = await start(t, id, value); await t.settle(); const l = await h.layout(); t.ok('APD-149/S-74 Zahl und ⓧ passen ins Feld', l.fits && l.clearInside && l.inPage); }]),
     ['Mindestbreite', async t => {
-      const width = async (id, v) => { await set(t.page, id, v); await t.idle(); return (await decimalHandle(t.page, id).layout()).width; }; await decimalHandle(t.page, K).leave();
+      const width = async (id, v) => { const h = decimalHandle(t.page, id); await h.set(v); await t.idle(); return (await h.layout()).width; }; await decimalHandle(t.page, K).leave();
       const [small, border, long] = [await width(M, 1), await width(M, 100000), await width(M, 123456789)];
       t.ok(`R-5.1 so breit wie ‚100.000,00‘, danach wächst das Feld (${small}, ${border}, ${long})`, small === border && long > border); t.is('R-5.1 Kilometer so breit wie ‚99,9‘', await width(K, 1), await width(K, 99.9));
     }, behaviour],
@@ -155,7 +149,7 @@ export default {
         d.value = null; d.on('gibtesnicht', () => {})(); type('1'); off(); type('12'); d.value = 4850; return seen; }), [1]);
     }, behaviour],
     // Zustände (7.9): Pflichtfeld, gesperrt und Fehler sehen aus wie bisher, alt zeigt sie über Attribute und AD.field.setError. Was jedes Eingabefeld kann, prüft tests/fields.mjs
-    ['Pflichtfeld', async t => { await set(t.page, M, 4850); await state(t, 'required'); t.is('VoiceOver erfährt es', await t.page.locator(`#${M}`).getAttribute('aria-required'), 'true'); }],
+    ['Pflichtfeld', async t => { const h = decimalHandle(t.page, M); await h.set(4850); await state(t, 'required'); t.ok('VoiceOver erfährt es', await h.required()); }],
     ['Gesperrt', async t => { await state(t, 'required'); await state(t, 'disabled'); t.is('gesperrt, der Betrag bleibt', [await decimalHandle(t.page, M).blocked(), await decimalHandle(t.page, M).text()], [true, '4.850,00']); }],
     ['Fehler', async t => { await state(t, 'disabled'); await state(t, 'error'); t.is('Meldung unter dem Feld, mit ihm verbunden', await decimalHandle(t.page, M).error(), ['Bitte den Betrag prüfen.', 'true']); }],
     ['Fehler mit Cursor', async t => { const h = decimalHandle(t.page, M); await h.tap(); await t.settle(); const l = await h.layout(); t.ok('Zahl und ⓧ passen weiter ins Feld', l.fits && l.clearInside && l.inPage); }],
@@ -163,7 +157,7 @@ export default {
     // Nur neu, auf einer eigenen Seite: 5.26.0 kennt diese Namen nicht
     ['Zustände und Ende (7.4, 7.9)', ({ side, is, onDevice }) => side === 'neu' && onDevice({}, async page => {
       await page.evaluate(() => { const box = document.createElement('div'), place = document.createElement('div'); box.append(place); document.querySelector('#bkProbe').append(box); window.__own = { place, seen: [] }; const d = window.__own.d = AD.createDecimal(place, { id: 'ownField', label: 'Eigenes' }); d.on('change', e => window.__own.seen.push(e.value)); });
-      const h = decimalHandle(page, 'ownField'), own = fn => page.evaluate(`(${fn})(window.__own)`);
+      const h = decimalHandle(page, 'ownField', 'window.__own.d'), own = fn => page.evaluate(`(${fn})(window.__own)`);
       for (const name of ['disabled', 'readOnly']) {
         await own('o => { o.d.value = null; o.d.focus(); }'); await h.type('1500,5'); await own(`o => { o.d.${name} = true; }`);
         is(`${name} beim Tippen: Die Zahl ist fertig, gemeldet ist jede Ziffer`, [await h.text(), await own('o => o.d.value'), (await own('o => o.seen.splice(0)')).length], ['1.500,50', 1500.5, 6]); await own(`o => { o.d.${name} = false; }`);
