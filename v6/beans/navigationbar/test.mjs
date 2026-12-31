@@ -23,6 +23,7 @@ export default {
       t.ok('oben, der Inhalt beginnt darunter, ohne Haarlinie, deckend statt Glas', l.bar.top === 0 && l.content.top >= l.bar.bottom - 1 && !l.line && l.solid && l.filter === 'none');
     }],
     ['Gerollt', async t => { const h = navigationbarHandle(t.page), before = await h.layout(); await scroll(t, 300); const l = await h.layout(); t.is('steht fest, Haarlinie unten', [l.bar, l.line], [before.bar, true]); }],
+    ['Haarlinie ab 5 px', async t => { const lines = []; for (const y of [4, 5]) { await scroll(t, y); lines.push((await navigationbarHandle(t.page).layout()).line); } t.is('bei 4 px noch keine', lines, [false, true]); }, behaviour],
     ['Wieder oben', async t => { await scroll(t, 0); t.is('ohne Haarlinie', (await navigationbarHandle(t.page).layout()).line, false); }, behaviour],
     ['Schaltflächen', async t => {
       await toggle(t.page, 'Schaltflächen'); await t.settle(); const h = navigationbarHandle(t.page), l = await h.layout();

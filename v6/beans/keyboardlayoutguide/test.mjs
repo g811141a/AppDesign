@@ -86,6 +86,15 @@ export default {
       t.is('R-1.12 gleitet hoch in 0,5 s, runter in 0,25 s', await style(), ['top', '0.5s', '0.25s']); await t.page.emulateMedia({ reducedMotion: 'reduce' }); const [name, , down] = await style(); t.ok(`R-1.9 ohne Gleiten (${name})`, name === 'none' || down === '0s'); await t.page.emulateMedia({ reducedMotion: null });
     }, behaviour],
     ['Fenster zu', async t => { const h = keyboardHandle(t.page); await h.leave(); await h.closed(); await t.page.evaluate(() => document.querySelector('dialog[open]').close()); await t.settle(); }],
+    ['Fenster gleitet mit der Tastatur', async t => {   // APD-151/M-8 und M-9. Nachgesehen wird im selben Ereignis, gleich nach der Bean: Das Ziel steht schon, zu sehen ist noch die alte Lage
+      await freshPage(t, device(t), null, async (page, h) => {
+        await windowField(page); await page.evaluate(() => { const d = document.querySelector('#dlg'), onScreen = y => Math.round(y - visualViewport.offsetTop); window.__glide = []; visualViewport.addEventListener('resize', () => window.__glide.push({ glides: d.classList.contains('gleitet'), down: d.classList.contains('runter'), shown: onScreen(d.getBoundingClientRect().top), target: onScreen(parseFloat(d.style.top)) })); });
+        const rest = () => page.waitForFunction(() => { const d = document.querySelector('#dlg'); return !d.classList.contains('gleitet') && Math.abs(d.getBoundingClientRect().top - parseFloat(d.style.top)) < 1; }), first = () => page.evaluate(() => window.__glide.splice(0)[0]); await page.waitForFunction(() => !document.getAnimations().some(a => a.playState === 'running' || a.pending)); await page.evaluate(() => window.__idle()); const start = (await h.look(NOTE)).dialog;
+        await h.tap(NOTE); await h.opened(); const up = await first(); await rest(); const above = await h.look(NOTE); await first(); await h.leave(); await h.closed(); const down = await first(); await rest(); const end = (await h.look(NOTE)).dialog;
+        t.is('R-1.12 hoch und runter gleitet es, ohne Sprung', [up, down].map(g => [g.glides, g.down, Math.abs(g.target - g.shown) > 20]), [[true, false, true], [true, true, true]]); t.ok(`beim Öffnen beginnt es, wo es stand (${up.shown}, ${start.top})`, Math.abs(up.shown - start.top) <= 1); t.ok(`beim Schließen ebenso (${down.shown}, ${above.dialog.top})`, Math.abs(down.shown - above.dialog.top) <= 1);
+        t.is('R-4.6 über der Tastatur in der Mitte, mindestens 10 px, danach wieder wie vorher', [Math.abs(above.dialog.top - above.dialog.bottom) <= 1, above.dialog.bottom >= 10, end], [true, true, start]); t.ok(`R-4.5 Feld mindestens 16 px über ihr (${above.gap})`, above.focus && above.gap >= 16);
+      });
+    }, behaviour],
     // ---------- jede Lage des Geräts, jedes Bild ----------
     // ↑ nur, wo der Katalog dafür weit genug rollt
     ...DEVICES.flatMap(([name, view, size]) => [
@@ -109,11 +118,32 @@ export default {
       t.is('zurück auf 0, aber nicht, solange ein Textfeld den Fokus hat', await t.page.evaluate(async () => { const calls = [], real = window.scrollTo, y = Object.getOwnPropertyDescriptor(window, 'scrollY'), field = document.querySelector('#bkFiLine'), seen = async () => { calls.length = 0; dispatchEvent(new Event('resize')); await window.__idle(); return [...new Set(calls)]; };
         window.scrollTo = (...a) => { calls.push(a.join()); }; Object.defineProperty(window, 'scrollY', { configurable: true, get: () => 62 }); try { const free = await seen(); field.focus({ preventScroll: true }); await window.__idle(); return [free, await seen()]; } finally { field.blur(); window.scrollTo = real; Object.defineProperty(window, 'scrollY', y); await window.__idle(); dispatchEvent(new Event('resize')); } }), [['0,0'], []]);
     }, behaviour],
+    // Vom Home-Bildschirm quer → hoch: Rand oben 0, die Seite 62 px verschoben. Beides ist gerichtet, bevor ein anderer Hörer misst (‚--unten-h‘ stellt die Kopfzeile, sie misst). Je Wert zählt das erste Mal
+    ['Drehen: zuerst Rand und Verschiebung', async t => {
+      await t.onDevice({}, async page => t.is('APD-129 Reihenfolge im resize', await page.evaluate(() => {
+        const seen = [], set = CSSStyleDeclaration.prototype.setProperty; Object.defineProperty(navigator, 'standalone', { configurable: true, value: true }); Object.defineProperty(screen, 'height', { configurable: true, get: () => innerHeight + 62 }); Object.defineProperty(window, 'scrollY', { configurable: true, get: () => 62 });
+        CSSStyleDeclaration.prototype.setProperty = function (name, ...rest) { seen.push(name); return set.call(this, name, ...rest); }; window.scrollTo = () => { seen.push('scrollTo'); }; dispatchEvent(new Event('resize')); return [...new Set(seen)].filter(n => ['--safe-top', 'scrollTo', '--dlg-max', '--unten-h'].includes(n));
+      }), t.phone ? ['--safe-top', 'scrollTo', '--dlg-max', '--unten-h'] : ['scrollTo', '--unten-h', '--dlg-max']));
+    }, behaviour],
+    ['Drehen, während das Fenster gleitet', async t => {   // APD-168: Beim Drehen steht es sofort, bei einer kleinen Änderung der Höhe gleitet es weiter
+      await t.onDevice({}, async page => {
+        await openWindow(page); await page.evaluate(() => window.__idle()); await page.evaluate(() => { document.querySelector('#dlg').classList.add('gleitet'); addEventListener('resize', () => { window.__glides = [innerWidth, innerHeight, document.querySelector('#dlg').classList.contains('gleitet')]; }); });
+        const { width, height } = page.viewportSize(), sized = async (width, height) => { await page.setViewportSize({ width, height }); await page.waitForFunction(([w, h]) => window.__glides?.[0] === w && window.__glides[1] === h, [width, height]); return page.evaluate(() => window.__glides[2]); };
+        t.is('gleitet weiter, gleitet nicht mehr', [await sized(width, height - 60), await sized(height, width)], [true, false]);
+      });
+    }, behaviour],
+    ['Höhe der Seite', async t => {   // APD-36/S-3: Verschiebt Safari den sichtbaren Bereich, wird innerHeight um so viel kleiner. Ohne Rollbereich rollt das Fenster, dann zählt scrollY nicht
+      await t.onDevice({}, async page => t.is('unter 500 px gilt der iPhone-Aufbau [450 + 62, 437 + 62, 438 + 62, 500 − 62 beim Federn], ohne Rollbereich [450 + 62, 500 + 62]', await page.evaluate(() => {
+        let height, y; for (const [name, get] of [['innerWidth', () => 900], ['innerHeight', () => height], ['scrollY', () => y]]) Object.defineProperty(window, name, { configurable: true, get }); const phone = (h, s) => { height = h; y = s; return AD.isPhone(); };
+        const inside = [phone(450, 62), phone(437, 62), phone(438, 62), phone(500, -62)]; document.querySelector('#rolle').classList.remove('rolle'); return [inside, [phone(450, 62), phone(500, 62)]];
+      }), [[false, true, false, false], [true, false]]));
+    }, behaviour],
   ],
   counterchecks: {
     rule: { red: ['test'], both: true, file: 'beans/keyboardlayoutguide/bean.js', from: 'const abstand = d ? 16 : 28;', to: 'const abstand = d ? 16 : 40;', steps: ['Safari-Modell an', 'Feld unter der Tastatur', 'Feld gewechselt'] },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/keyboardlayoutguide/bean.js', from: "root.setProperty('--vv-h', Math.round(h) + 'px');", to: "root.setProperty('--vv-h', Math.round(h) + 60 + 'px');", steps: ['Safari-Modell an', 'Feld unter der Tastatur'] },
     cursor: { red: ['test'], file: 'beans/keyboardlayoutguide/bean.js', from: 'textInput.moveToEnd(f); ', to: '', steps: ['Zu hohes Feld, Cursor am Anfang'] },
+    glide: { red: ['test'], both: true, file: 'beans/keyboardlayoutguide/bean.js', from: "dlg.classList.add('gleitet'); dlg.classList.toggle('runter', !offen);", to: "dlg.classList.toggle('runter', !offen);", steps: ['Fenster gleitet mit'] },
     structure: { red: ['compare'], file: 'beans/keyboardlayoutguide/bean.js', from: "const KB_SPEICHER = 'appdesign.tastatur';", to: "const KB_SPEICHER = 'appdesign.tastatur', KB_NEU = localStorage.setItem('appdesign.neu', '1');", steps: ['Ohne Tastatur'] },
   },
 };
