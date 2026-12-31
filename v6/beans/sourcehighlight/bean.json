@@ -5,7 +5,7 @@
   "summary": "Die Schaltfläche, Zeile oder Kachel, aus der ein Fenster, ein Menü, eine Sprechblase oder eine laufende Aktion kommt, bleibt blau getönt, bis es fertig ist – auch nach einem Neuaufbau und nach dem Drehen.",
   "since": "4.67.0",
   "scope": "app",
-  "requires": ["sheet"],
+  "requires": [],
   "optional": [],
   "ports": [],
   "settings": {

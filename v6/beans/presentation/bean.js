@@ -16,7 +16,6 @@
 // folgt opts. Ein Fenster mit dirty ohne shouldDismiss fragt beim Schließen mit Änderungen von selbst (x, Escape, ⌘., Ziehen; Sprechblase am x wie der alte
 // Weg). dismiss eines Fensters nennt returnValue (wie HTMLDialogElement.returnValue: 'ok' beim Häkchen, 'cancel' bei x bzw. Escape). Der Griff eines Fensters
 // hat el (das Dialog-Element). wide (breites Fenster) gab es schon.
-const PRESENTATION_KINDS = ['sheet', 'alert', 'menu', 'submenu', 'popover', 'activity'];
 const PRESENTATION_MENUS = new Set(['menu', 'submenu']), PRESENTATION_EXPANDS = new Set(['menu', 'submenu', 'popover']);
 const presentationEmit = (set, data) => set.forEach(fn => { try { fn(data); } catch (e) { console.error(e); } });
 const presentationListen = set => fn => { if (typeof fn !== 'function') return () => {}; set.add(fn); return () => { set.delete(fn); }; };
@@ -232,12 +231,12 @@ function createPresentation(root = document.body) {
     // erst später, die App baut aber schon in ihrem Hörer dismiss neu auf; wie beim Häkchen (und bis 5.14.0 bei dlg.onclose) zuerst Rollstand und oberste Zeile
     // zurück, dann der Neuaufbau (R-7.3)
     if (h.kind === 'sheet') { sheetEntry = null; if (reason !== 'replaced' && dlg.open && !h.closed) { dlg.close('cancel'); unlockPage(); } }
-    if (h.kind === 'alert' && !h.closed) alert.close();
+    if (h.kind === 'alert' && !h.closed) presenters.get('alert').close();
     releaseSource(h);
     lockOthers();
     // seit 5.15.0 (L-11): beim Fenster auch returnValue ('ok' beim Häkchen, 'cancel' bei x, Escape und dismiss der App, '' beim Ersetzen)
     presentationEmit(h.listeners.dismiss, h.kind === 'sheet' ? { reason, kind: h.kind, returnValue: dlg.returnValue } : { reason, kind: h.kind });
-    if (restoreFocus && PRESENTATION_MENUS.has(h.kind)) fokusZurueck(h.source, h.host);
+    if (restoreFocus && PRESENTATION_MENUS.has(h.kind)) fokusZurueck(h.source && liveAnchor(h.source), h.host);
     if (h.kind === 'alert' && queue.length) { const [q, content, opts] = queue.shift(); show(q, content, opts); }
     notifyChange();
   }
@@ -285,8 +284,8 @@ function createPresentation(root = document.body) {
     if (kind === 'sheet') takeSheetOptions(h, opts);
     return h;
   }
-  // Hinweisfenster zeigen (AD-Bean alert der Seite ohne Stapel); erfüllt, wenn es zu ist
-  const showAlert = (h, content) => alert[OHNE_STAPEL](content.title, content.message, { wide: !!content.wide, action: content.action || null })
+  // Hinweisfenster zeigen (die Bean, die sich dafür angemeldet hat, kinds.js); erfüllt, wenn es zu ist
+  const showAlert = (h, content) => presenters.get('alert').show(content)
     .then(() => { h.closed = true; if (h.open) remove(h, 'user'); });
   function show(h, content, opts) {
     h.open = true; h.queued = false;
@@ -342,6 +341,7 @@ function createPresentation(root = document.body) {
     get top() { return stack.at(-1) || null; },
     present(kind, content, opts = {}) {
       if (!PRESENTATION_KINDS.includes(kind)) { console.error(`presentation: unbekannte Art ‚${kind}‘`); return null; }
+      if (kind === 'alert' && !presenters.has(kind)) { console.error(`presentation: für die Art ‚${kind}‘ ist keine Bean angemeldet`); return null; }
       const top = stack.at(-1);
       if (kind === 'submenu' && top?.kind !== 'menu') { console.error('presentation: ein Untermenü nur aus einem Menü (H-2)'); return null; }
       if (kind === 'activity' && stack.some(h => h.kind === 'activity')) { presentationEmit(listeners.reject, { kind, command: opts.command || '' }); return null; }   // H-8

@@ -10,7 +10,7 @@
     "base/textinput.js": { "why": "Schritt 2.2: field meldet sich in der Grundlage an", "replaces": { "ui.js": [[430, 431]] } },
     "base/html.js": { "why": "Schritt 2.2: setHtml schreibt ins Protokoll und benutzt textInput statt measure und field", "replaces": { "ui.js": [[121, 125], [145, 174], [320, 369]] } },
     "beans/measure/bean.js": { "why": "Schritt 2.2: meldet sich bei eventLog und presentation an", "replaces": { "ui.js": [[6390, 6400], [6402, 6506]] } },
-    "beans/presentation/bean.js": { "why": "Schritt 2.2: kennt den Messmodus nicht mehr, er meldet sich mit extendMenus an", "replaces": { "ui.js": [[5726, 6133]] } },
+    "beans/presentation/bean.js": { "why": "Schritt 2.2: kennt den Messmodus nicht mehr, er meldet sich mit extendMenus an, und alert nur über seine Anmeldung in kinds.js", "replaces": { "ui.js": [[5726, 5743], [5745, 6133]] } },
     "beans/field/bean.js": { "why": "Schritt 2.2: meldet sich bei textInput an", "replaces": { "ui.js": [[370, 429], [432, 709], [3935, 3937]] } },
     "beans/keyboardlayoutguide/bean.js": { "why": "Schritt 2.2: benutzt eventLog, textInput und viewport statt measure, field, scrollview und alert, der erste Hörer von resize steht jetzt hier", "replaces": { "ui.js": [[46, 47], [5391, 5403], [5408, 5725], [6507, 6511]] } },
     "beans/scrollview/bean.js": { "why": "Schritt 2.2: schreibt ins Protokoll der Grundlage statt in measure, meldet jeden Aufbau, statt splitview zu rufen, und Rollbereich, Lage und Drehen bei viewport", "replaces": { "ui.js": [[1131, 1160], [1163, 1624], [1658, 1659], [2022, 2023], [3933, 3934], [4121, 4122]] } },
@@ -18,13 +18,17 @@
     "beans/swipeactions/bean.js": { "why": "Schritt 2.2: schreibt ins Protokoll der Grundlage statt in measure, meldet Geste und Kacheln bei gesture an", "replaces": { "ui.js": [[4505, 4817]] } },
     "base/gesture.js": { "why": "Schritt 2.2: Anmeldung der Gesten, gemeinsame Schwellen und klickVerschlucken aus menu", "replaces": { "ui.js": [[1633, 1640]] } },
     "base/layout.js": { "why": "Schritt 2.2: fragt viewport statt scrollview", "replaces": { "ui.js": [[4062, 4120]] } },
-    "beans/alert/bean.js": { "why": "Schritt 2.2: hört bei viewport auf die neue Lage der Fenster, statt dass keyboardlayoutguide sie ruft", "replaces": { "ui.js": [[2807, 2919], [3956, 3956], [3973, 3975]] } },
+    "beans/alert/bean.js": { "why": "Schritt 2.2: hört bei viewport auf die neue Lage der Fenster, statt dass keyboardlayoutguide sie ruft, und meldet sich bei presentation als Art an", "replaces": { "ui.js": [[2807, 2919], [3956, 3956], [3973, 3975]] } },
     "base/viewport.js": { "why": "Schritt 2.2: Rollbereich, Lage und Drehen der Seite in der Grundlage, scrollview meldet sich an; onRoll und seitenHoehe von dort", "replaces": { "ui.js": [[1161, 1162], [5404, 5407]] } },
     "beans/longpress/bean.js": { "why": "Schritt 2.2: fragt gesture statt splitview und swipeactions", "replaces": { "ui.js": [[190, 259]] } },
-    "beans/largecontentviewer/bean.js": { "why": "Schritt 2.2: fragt gesture statt splitview und sheet", "replaces": { "ui.js": [[2130, 2221]] } },
+    "beans/largecontentviewer/bean.js": { "why": "Schritt 2.2: fragt gesture statt splitview und sheet, der Durchlass durch die Klicksperre gehört highlight", "replaces": { "ui.js": [[2130, 2221]] } },
     "beans/expansiontooltip/bean.js": { "why": "Schritt 2.2: fragt gesture statt splitview und sheet", "replaces": { "ui.js": [[1948, 2021]] } },
-    "beans/sheet/bean.js": { "why": "Schritt 2.2: meldet das Ziehen des Fensters bei gesture an", "replaces": { "ui.js": [[119, 120], [188, 189], [1660, 1667], [3883, 3932], [3938, 3955], [3957, 3972], [3976, 3996], [5162, 5390]] } },
-    "beans/presentation/popover.js": { "why": "Schritt 2.2: Hier melden Beans an, was beim Grau der Sprechblase frei bleibt (schleierFrei aus swipeactions)", "replaces": { "ui.js": [[1856, 1947]] } }
+    "beans/sheet/bean.js": { "why": "Schritt 2.2: meldet das Ziehen des Fensters bei gesture an und beendet die Hervorhebung über onNextSource von sourcehighlight", "replaces": { "ui.js": [[119, 120], [188, 189], [1660, 1667], [3883, 3932], [3938, 3955], [3957, 3972], [3976, 3996], [5162, 5390]] } },
+    "beans/presentation/popover.js": { "why": "Schritt 2.2: Hier melden Beans an, was beim Grau der Sprechblase frei bleibt (schleierFrei aus swipeactions); sucht die Schaltfläche für den Fokus selbst", "replaces": { "ui.js": [[1856, 1947]] } },
+    "beans/presentation/kinds.js": { "why": "Schritt 2.2: Hier meldet sich an, wer eine Art zeigt (alert)", "replaces": { "ui.js": [[5744, 5744]] } },
+    "beans/highlight/bean.js": { "why": "Schritt 2.2: Der Durchlass durch die Klicksperre gehört highlight", "replaces": { "ui.js": [[2024, 2129]] } },
+    "beans/sourcehighlight/bean.js": { "why": "Schritt 2.2: meldet die nächste Quelle mit onNextSource, statt sheet zu rufen", "replaces": { "ui.js": [[2222, 2288]] } },
+    "base/focus.js": { "why": "Schritt 2.2: fokusZurueck bekommt die gefundene Schaltfläche, statt sie über menu zu suchen", "replaces": { "ui.js": [[966, 967], [1000, 1056]] } }
   },
   "files": {
     "ui.js": [
@@ -68,6 +72,7 @@
       "base/motion.js",
       "beans/menu/bean.js",
       "beans/presentation/popover.js",
+      "beans/presentation/kinds.js",
       "beans/expansiontooltip/bean.js",
       "beans/scrollview/bean.js",
       "beans/highlight/bean.js",

@@ -5,7 +5,7 @@
   "summary": "Alles, was erscheint und wieder geht – Fenster, Hinweisfenster, Menü, Untermenü, Sprechblase, laufende Aktion – liegt auf einem Stapel. Tönung der Quelle, aria-expanded, Sperre, Escape, Fokus und Lage folgen aus ihm, auch nach einem Neuaufbau.",
   "since": "5.0.0",
   "scope": "app",
-  "requires": ["alert", "longpress", "menu", "scrollview", "sheet", "sourcehighlight"],
+  "requires": ["longpress", "menu", "scrollview", "sheet", "sourcehighlight"],
   "optional": [],
   "ports": [],
   "settings": {},

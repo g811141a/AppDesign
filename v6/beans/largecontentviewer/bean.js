@@ -12,7 +12,6 @@
 //     (document.body), items: Selektor der Schaltflächen aller Leisten
 //   l.current (nur lesen) – die gezeigte Schaltfläche oder null
 // CSS nur unter .ad-largecontentviewer.
-let largeContentClick = false;   // die Großanzeige löst gerade eine Schaltfläche aus – die Klicksperre der AD-Bean highlight (oben) lässt diesen Klick durch
 const BAR_ITEMS = ':is(.ad-navigationbar, .bbar, .dlg-head, .side-head, #side .ad-searchfield, .ad-scrollview-buttons) button';
 function createLargecontentviewer(root, { items = BAR_ITEMS } = {}) {
   let press = null, view = null, clickLockUntil = 0;   // press: { button, x0, y0, open, timer }
@@ -70,13 +69,14 @@ function createLargecontentviewer(root, { items = BAR_ITEMS } = {}) {
     const k = e.type === 'pointerup' ? buttonAt(e.clientX, e.clientY) : null;
     removeView(); press = null;
     clickLockUntil = performance.now() + 400;
-    // seit 4.50.0 (APD-108): eigener Klick – die Sperre ‚Wischen tippt nie an‘ (clickLock der AD-Bean highlight) gilt für ihn nicht, der Finger glitt über die Schaltflächen
-    if (k && !k.disabled) { largeContentClick = true; try { highlight.click(k); } finally { largeContentClick = false; } }
+    // seit 4.50.0 (APD-108): eigener Klick – die Sperre ‚Wischen tippt nie an‘ (clickLock der AD-Bean highlight) gilt für ihn nicht, der Finger glitt über die Schaltflächen.
+    // clickPass lässt ihn auch durch die Sperre nach einem abgebrochenen Berühren und durch die eigene unten
+    if (k && !k.disabled) clickPass.click(k);
   }
   addEventListener('pointerup', release, true);
   addEventListener('pointercancel', release, true);
   addEventListener('click', e => {
-    if (largeContentClick || performance.now() >= clickLockUntil) return;
+    if (clickPass.active || performance.now() >= clickLockUntil) return;
     clickLockUntil = 0; e.preventDefault(); e.stopImmediatePropagation();
   }, true);
   addEventListener('touchmove', e => { if (press?.open && e.cancelable) e.preventDefault(); }, { passive: false, capture: true });

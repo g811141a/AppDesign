@@ -111,6 +111,10 @@ function createAlert(dialog, { fitFileName = true } = {}) {
   return bean;
 }
 const alert = createAlert(msg);
+presenters.set('alert', {
+  show: content => alert[OHNE_STAPEL](content.title, content.message, { wide: !!content.wide, action: content.action || null }),
+  close: () => alert.close(),
+});
 
 /* ===== part ===== */
 msg.addEventListener('close', unlockPage);

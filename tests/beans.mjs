@@ -61,9 +61,14 @@ red('B-5', 'eine nicht genannte mitbenutzte Bean', ({ brief }) => brief('emojiba
 red('B-5', 'ein nicht genannter Anschluss', ({ brief }) => brief('quicklook', b => { b.ports = []; }), /quicklook: benutzt den Anschluss ‚share‘/);
 red('B-5', 'eine erfundene Abhängigkeit', ({ brief }) => brief('decimal', b => { b.requires.push('notice'); }), /decimal: requires nennt ‚notice‘, im Code gibt es dafür keinen Bezug/);
 red('B-6', 'ein neuer Ring', ({ brief, uses }) => { uses(d => { d.uses.dateformatter.autosave = ['createAutosave']; }); brief('dateformatter', b => { b.requires = ['autosave']; }); }, /neuer Ring durch ‚autosave → dateformatter‘: autosave → dateformatter → autosave/);
-red('B-6', 'ein neuer Bezug in einem bekannten Ring', ({ brief, uses }) => { uses(d => { d.uses.sheet.alert = ['alert']; }); brief('sheet', b => { b.requires.push('alert'); }); }, /neuer Ring durch ‚sheet → alert‘/);
+// Seit Schritt 2.2 gibt es keinen Ring und keinen Bezug der Grundlage nach oben mehr: Die Liste bleibt leer, und jeder neue wird mit seinem Weg gemeldet
+{ const k = JSON.parse(read(`${root}notes/rebuild/known-cycles.json`)); check(k.count === 0 && k.baseCount === 0 && !k.edges.length && !k.base.length, `APD-149/B-6 known-cycles.json ist nicht leer: ${JSON.stringify([k.edges, k.base]).slice(0, 200)}`); }
+const ring = ({ brief, uses }) => { uses(d => { d.uses.presentation.alert = ['alert']; }); brief('presentation', b => { b.requires.push('alert'); }); }, listed = ({ known }) => known(k => { k.edges.push('alert → presentation', 'presentation → alert'); k.count = 2; });
+red('B-6', 'ein aufgelöster Ring, der wiederkommt', ring, /neuer Ring durch ‚presentation → alert‘: presentation → alert → presentation/);
+red('B-6', 'ein neuer Bezug in einem bekannten Ring', c => { ring(c); listed(c); c.uses(d => { d.uses.sheet.alert = ['alert']; }); c.brief('sheet', b => { b.requires.push('alert'); }); }, /neuer Ring durch ‚sheet → alert‘: sheet → alert → sheet/);
 red('B-6', 'ein aufgelöster Bezug, der noch in der Liste steht', ({ known }) => known(k => { k.edges.push('decimal → notice'); k.count++; }), /Ring-Bezug ‚decimal → notice‘ ist weg/);
 red('B-7', 'ein neuer Bezug der Grundlage nach oben', ({ uses }) => uses(d => { d.base['base/text.js'] = { decimal: ['money'] }; }), /die Grundlage benutzt neu eine Bean: base\/text\.js → decimal: money/);
+red('B-7', 'ein aufgelöster Bezug der Grundlage, der wiederkommt', ({ uses }) => uses(d => { d.base['base/focus.js'] = { menu: ['liveAnchor'] }; }), /die Grundlage benutzt neu eine Bean: base\/focus\.js → menu: liveAnchor/);
 red('B-8', 'eine falsche Vorgabe', ({ brief }) => brief('decimal', b => { b.settings.maximumFractionDigits.default = 3; }), /‚maximumFractionDigits‘: Vorgabe im Code ist 2, im Steckbrief 3/);
 red('B-8', 'eine falsche Vorgabe aus einer Konstante', ({ brief }) => brief('longpress', b => { b.settings.minimumPressDuration.default = 500; }), /‚minimumPressDuration‘: Vorgabe im Code ist 600, im Steckbrief 500/);
 red('B-8', 'eine fehlende Einstellung', ({ brief }) => brief('decimal', b => { delete b.settings.unit; }), /Einstellung ‚unit‘ steht im Code, aber nicht im Steckbrief/);

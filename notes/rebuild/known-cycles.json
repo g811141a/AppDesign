@@ -1,16 +1,7 @@
 {
  "about": "Bekannte Ringe zwischen Beans und Bezüge der Grundlage auf Beans, erlaubt bis Umsetzungsplan Schritt 2.2. Erzeugt von tools/beans.mjs --known, darf nur kürzer werden.",
- "count": 6,
- "edges": [
-  "alert → presentation",
-  "presentation → alert",
-  "highlight → largecontentviewer",
-  "largecontentviewer → highlight",
-  "sheet → sourcehighlight",
-  "sourcehighlight → sheet"
- ],
- "baseCount": 1,
- "base": [
-  "base/focus.js → menu: liveAnchor"
- ]
+ "count": 0,
+ "edges": [],
+ "baseCount": 0,
+ "base": []
 }

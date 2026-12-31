@@ -53,7 +53,7 @@ function choosePopInner(anchor, html, buttons, { feld = null } = {}) {
       if (!pop.isConnected) return;
       floating.delete(place); schrumpfen(pop, visible ? anchor : null); layer.remove(); pop.remove();
       entsperren?.(); tastenStapel.splice(tastenStapel.indexOf(tasten) >>> 0, 1);
-      if (!feld) fokusZurueck(visible ? anchor : null, host);   // V6: zurück auf die Schaltfläche bzw. die Kopfzeile, ohne Rollen
+      if (!feld) fokusZurueck(visible ? liveAnchor(anchor) : null, host);   // V6: zurück auf die Schaltfläche bzw. die Kopfzeile, ohne Rollen
       resolve(v);
     };
     zu = done;

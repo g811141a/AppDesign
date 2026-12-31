@@ -37,9 +37,9 @@ function fokusNachFenster(sel, vorher) {
   if (dlg.open) focus(dlg.querySelector('.dlg-head h3') || dlg);
   else focus(document.querySelector('#app .ad-navigationbar, .ad-navigationbar'));
 }
+// anchor: die Schaltfläche, wie sie jetzt auf der Seite steht. Wer sie nach einem Neuaufbau wiederfinden muss, tut das vorher (liveAnchor in menu)
 function fokusZurueck(anchor, host) {
-  const a = anchor && liveAnchor(anchor);
-  if (a && focus(a)) return;
+  if (anchor && focus(anchor)) return;
   if (host?.matches?.('dialog[open]')) focus(host.querySelector('.dlg-head h3') || host);
   else focus(document.querySelector('#app .ad-navigationbar, .ad-navigationbar'));
 }

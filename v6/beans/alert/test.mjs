@@ -50,6 +50,8 @@ export default {
     placed: { red: ['test'], file: 'beans/keyboardlayoutguide/bean.js', from: "viewport.emit('dialogs');", to: '', steps: ['während sie offen'] },
     later: { red: ['test'], file: 'beans/keyboardlayoutguide/bean.js', from: "viewport.emit('dialogs');", to: "queueMicrotask(() => viewport.emit('dialogs'));", steps: ['während sie offen'] },   // nicht sofort
     reversed: { red: ['test'], file: 'beans/alert/bean.js', from: 'alertLayouts.forEach(layout => layout())', to: '[...alertLayouts.values()].reverse().forEach(layout => layout())', steps: ['während sie offen'] },
+    wide: { red: ['test', 'compare', 'picture'], file: 'beans/alert/bean.js', from: 'wide: !!content.wide, action: content.action || null }),', to: 'wide: false, action: content.action || null }),', steps: ['Breites Fenster'], view: 'iPad' },   // geht bei der Anmeldung verloren
+    action: { red: ['test', 'compare', 'picture'], file: 'beans/alert/bean.js', from: 'wide: !!content.wide, action: content.action || null }),', to: 'wide: !!content.wide, action: null }),', steps: ['Mit Schaltfläche'] },
     structure: { red: ['compare'], file: 'beans/alert/bean.js', from: "dialog.setAttribute('aria-describedby', 'msgText');", to: '', steps: ['Kurze Meldung'] },
     appearance: { red: ['picture'], file: 'beans/alert/bean.css', from: '.ad-alert .ad-alert-message { text-align: center;', to: '.ad-alert .ad-alert-message { color: #060; text-align: center;', steps: ['Kurze Meldung'] },
     name: { red: ['accessibility'], both: true, file: 'beans/alert/bean.js', from: 'data-x aria-label="Schließen"', to: 'data-x', steps: ['Mit Schaltfläche'] },   // Schaltfläche ohne Namen

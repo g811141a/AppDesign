@@ -113,10 +113,21 @@ export default {
     ['Fokus zurück auf die neu gebaute Schaltfläche (R-1.8)', async t => {
       t.is('V-6 [Fokus sofort, Fokus danach, getönt]', await t.page.evaluate(async () => {
         const p = AD.presentation, box = document.createElement('div'), out = {}, name = () => { const a = document.activeElement; return a.dataset.own ?? (a.matches('.ad-navigationbar') ? 'Kopfzeile' : a.matches('.dlg-head h3') ? 'Titel des Fensters' : a.id || a.tagName); }, build = n => { box.innerHTML = `<button type="button" id="ownBack" data-own="${n}">Zurück</button>`; };
-        const run = async (what, change, host) => { host.append(box); build('alt'); p.present('popover', { message: 'Probe?' }, { sourceItem: box.firstChild }); await __idle(); change(); document.querySelector('.pop button').click(); const at = name(); await __idle(); out[what] = [at, name(), box.firstChild?.classList.contains('on') ?? null]; box.remove(); };
-        const page = document.querySelector('#bkProbe'); await run('neu', () => build('neu'), page); await run('gleich', () => {}, page); await run('weg', () => { box.innerHTML = ''; }, page);
+        const run = async (what, change, host, kind = 'popover') => { host.append(box); build('alt'); p.present(kind, kind === 'menu' ? [{ label: 'Probe', act() {} }] : { message: 'Probe?' }, { sourceItem: box.firstChild }); await __idle(); change(); if (kind === 'menu') p.dismiss(p.top, { reason: 'user' }); else document.querySelector('.pop button').click(); const at = name(); await __idle(); out[what] = [at, name(), box.firstChild?.classList.contains('on') ?? null]; box.remove(); };
+        const page = document.querySelector('#bkProbe'); await run('neu', () => build('neu'), page); await run('gleich', () => {}, page); await run('weg', () => { box.innerHTML = ''; }, page); await run('Menü neu', () => build('neu'), page, 'menu'); await run('Menü weg', () => { box.innerHTML = ''; }, page, 'menu');
         const h = p.present('sheet', `<form method="dialog">${AD.dlgHead('Fenster')}<div class="dlg-body"></div></form>`); await __idle(); await run('weg im Fenster', () => { box.innerHTML = ''; }, AD.dlg.querySelector('.dlg-body')); p.dismiss(h); await __idle(); document.activeElement.blur(); return out;
-      }), { neu: ['neu', 'neu', false], gleich: ['alt', 'alt', false], weg: ['Kopfzeile', 'Kopfzeile', null], 'weg im Fenster': ['Titel des Fensters', 'Titel des Fensters', null] }); await closed(t);
+      }), { neu: ['neu', 'neu', false], gleich: ['alt', 'alt', false], weg: ['Kopfzeile', 'Kopfzeile', null], 'Menü neu': ['neu', 'neu', false], 'Menü weg': ['Kopfzeile', 'Kopfzeile', null], 'weg im Fenster': ['Titel des Fensters', 'Titel des Fensters', null] }); await closed(t);
+    }, behaviour],
+    // Nur neu: dieselbe Seite noch einmal, aber alert meldet sich unter einem anderen Namen an
+    ['Hinweisfenster nicht angemeldet', async t => {
+      if (t.side !== 'neu') return; await t.onDevice({}, async page => {
+        const load = async () => { const [r] = await Promise.all([page.waitForResponse(/\/v5\/ui\.js$/), page.reload()]); await page.waitForFunction(() => window.__katalog); return r.text(); }, code = await load(), without = code.replace("\npresenters.set('alert', {", "\npresenters.set('other', {"); t.ok('die Anmeldung steht im Code', without !== code);
+        await page.route(/\/v5\/ui\.js$/, r => r.fulfill({ body: without, contentType: 'text/javascript; charset=utf-8' })); await load();
+        t.is('klare Meldung, kein Absturz, was offen ist, bleibt', await page.evaluate(async () => {
+          const p = AD.presentation, error = console.error, said = []; console.error = x => said.push(String(x)); const menu = p.present('menu', [{ label: 'Probe', act() {} }], { sourceItem: '#side button' }), r = p.present('alert', { title: 'Eins', message: 'Nur Probe.' }); await __idle();
+          const out = [r, said, p.stack.map(h => h.kind), menu.open, AD.msg.open]; p.dismiss(); await __idle(); console.error = error; return [...out, p.stack.length];
+        }), [null, ['presentation: für die Art ‚alert‘ ist keine Bean angemeldet'], ['menu'], true, false, 0]);
+      });
     }, behaviour],
     ['Fragt vorher (H-9)', async t => {
       const r = await t.page.evaluate(async () => { const said = []; let answer = false; const h = AD.presentation.present('menu', [{ label: 'Probe', act() {} }], { sourceItem: '#adSeiteMehr', shouldDismiss: () => { said.push('gefragt'); return Promise.resolve(answer); } }); h.on('dismiss', e => said.push(e.reason)); const layer = document.querySelector('.layer'); layer.click(); await __idle(); said.push(h.open); answer = true; layer.click(); await __idle(); said.push(h.open); return said; }); t.is('shouldDismiss entscheidet', r, ['gefragt', true, 'gefragt', 'user', false]); await t.settle();
@@ -145,6 +156,12 @@ export default {
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/presentation/bean.js', from: '      highlightSource(h, el);\n', to: '', steps: ['Menü (S-1)'] },   // S-15 ‚ableitung‘
     release: { red: ['test', 'compare', 'picture'], file: 'beans/presentation/bean.js', from: 'function releaseSource(h) {\n    const el = h.source; if (!el) return;', to: 'function releaseSource(h) {\n    const el = h.source; return;', steps: ['Menü (S-1)', 'Andere Schaltfläche'] },   // S-15 ‚freigabe‘
     waiting: { red: ['test', 'compare', 'picture'], file: 'beans/presentation/bean.js', from: "if (h.kind === 'alert' && queue.length) {", to: "if (h.kind === 'alert' && queue.length > 9) {", steps: ['Fenster aus dem Menü', 'Zwei Hinweise'] },   // Y-17 ‚warten‘
+    closed: { red: ['test'], file: 'beans/presentation/bean.js', from: "presenters.get('alert').close();", to: ';', steps: ['der Reihe nach'] },
+    closedLater: { red: ['test'], file: 'beans/presentation/bean.js', from: "presenters.get('alert').close();", to: "queueMicrotask(() => presenters.get('alert').close());", steps: ['der Reihe nach'] },   // nicht sofort
+    result: { red: ['test'], file: 'beans/presentation/bean.js', from: "presenters.get('alert').show(content)\n", to: "(presenters.get('alert').show(content), Promise.resolve())\n", steps: ['der Reihe nach'] },   // erfüllt, bevor es zu ist
+    unregistered: { red: ['test'], file: 'beans/presentation/bean.js', from: "if (kind === 'alert' && !presenters.has(kind)) {", to: 'if (false) {', steps: ['nicht angemeldet'] },
+    refound: { red: ['test'], file: 'beans/presentation/popover.js', from: 'fokusZurueck(visible ? liveAnchor(anchor) : null, host)', to: 'fokusZurueck(visible ? anchor : null, host)', steps: ['neu gebaute Schaltfläche'] },
+    refoundMenu: { red: ['test'], file: 'beans/presentation/bean.js', from: 'fokusZurueck(h.source && liveAnchor(h.source), h.host)', to: 'fokusZurueck(h.source, h.host)', steps: ['neu gebaute Schaltfläche'] },
     structure: { red: ['compare'], file: 'beans/presentation/popover.js', from: "pop.tabIndex = -1;", to: "pop.tabIndex = -1; pop.title = 'x';", steps: ['Standardfrage'] },
     appearance: { red: ['picture'], file: 'beans/presentation/bean.css', from: '.pop p { margin: 0 0 14px; font-size: var(--t-subhead); color: var(--muted); }', to: '.pop p { margin: 0 0 14px; font-size: var(--t-subhead); color: var(--ink); }', steps: ['Standardfrage'] },
   },

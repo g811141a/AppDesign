@@ -13,6 +13,10 @@
 //   s.on('change', ({ item, highlighted }) => …) → abmelden
 // Eine Stelle ist frei erst, wenn sie weder Quelle noch gehalten ist. Ein Element, das die App neu aufgebaut hat, findet refresh über id, data-id
 // bzw. data-day wieder (wie fokusNachFenster); hold und release mit dem alten Element wirken danach auf das neue (seit 4.70.2, P-124/F-2).
+// Schritt 2.2: Wer etwas beenden will, sobald das nächste Fenster aufgeht, meldet sich mit onNextSource(fn) an. fn läuft sofort, bevor die neue Quelle getönt
+// und gemeldet wird, auch wenn dieselbe noch einmal gesetzt wird, nicht beim Freigeben
+const nextSourceListeners = new Set();
+const onNextSource = fn => { nextSourceListeners.add(fn); };
 function createSourcehighlight(root, { sourceItem = '' } = {}) {
   const hoerer = { change: new Set() };
   const gehalten = new Set();
@@ -30,7 +34,7 @@ function createSourcehighlight(root, { sourceItem = '' } = {}) {
     get sourceItem() { return quelle; },
     set sourceItem(v) {
       v = v || '';
-      if (v) endReveal();   // APD-23: eine laufende Hervorhebung endet, sobald das nächste Fenster aufgeht
+      if (v) nextSourceListeners.forEach(fn => fn());
       if (v === quelle) { toenen(v); return; }
       const vorher = quelle; quelle = v;
       if (vorher) { freigeben(vorher); melde(vorher, false); }

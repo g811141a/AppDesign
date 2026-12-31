@@ -108,6 +108,7 @@ dlg.addEventListener('close', () => {
 const REVEAL_HOLD = 2000, REVEAL_FADE = 1000;
 let revealing = null;
 function endReveal() { revealing?.cancel(); revealing = null; }
+onNextSource(endReveal);   // APD-23: eine laufende Hervorhebung endet, sobald das nächste Fenster aufgeht
 function revealRow(sel) {
   endReveal();
   const el = document.querySelector(sel);

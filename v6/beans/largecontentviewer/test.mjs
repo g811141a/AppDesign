@@ -84,6 +84,11 @@ export default {
     rule: { red: ['test'], both: true, file: 'beans/largecontentviewer/bean.js', from: "if (press.open) verbrauchen(e); hide(); clickLockUntil = performance.now() + 400;", to: 'if (press.open) verbrauchen(e); hide(); clickLockUntil = 0;', steps: ['Fenster mit AX1', 'Esc (Y-43)'] },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/largecontentviewer/bean.js', from: 'if (k && k !== press.button) show(k);', to: '', steps: ['Fenster mit AX1', 'Gehalten', 'geglitten'] },
     dragged: { red: ['test'], file: 'beans/largecontentviewer/bean.js', from: "gesture.active('column', 'window') || ", to: '', steps: ['Fenster mit AX1', 'Das Fenster folgt'] },
+    passed: { red: ['test'], file: 'beans/highlight/bean.js', from: ' && !clickPass.active)', to: ')', steps: ['Fenster mit AX1', 'Klicksperre'] },
+    passedOwn: { red: ['test'], file: 'beans/largecontentviewer/bean.js', from: 'if (clickPass.active || performance', to: 'if (performance', steps: ['Fenster mit AX1', 'Klicksperre'] },
+    passStuck: { red: ['test'], file: 'beans/highlight/bean.js', from: 'finally { clickPassing = false; }', to: 'finally { }', steps: ['Fenster mit AX1', 'Klicksperre'] },
+    passThrown: { red: ['test'], file: 'beans/highlight/bean.js', from: 'try { highlight.click(element); } finally { clickPassing = false; }', to: 'highlight.click(element); clickPassing = false;', steps: ['Fenster mit AX1', 'Klicksperre'] },   // nach einem Fehler im Klick
+    passPlain: { red: ['test'], file: 'beans/highlight/bean.js', from: 'highlight.click(element);', to: 'element.click();', steps: ['Fenster mit AX1', 'Klicksperre'] },   // clickLock hielte ihn auf
     structure: { red: ['compare'], file: 'beans/largecontentviewer/bean.js', from: "view.className = 'ad-largecontentviewer';", to: "view.className = 'ad-largecontentviewer x';", steps: ['Fenster mit AX1', 'Gehalten'] },
     appearance: { red: ['picture'], file: 'beans/largecontentviewer/bean.css', from: 'text-align: center; color: var(--ink);', to: 'text-align: center; color: var(--danger);', steps: ['Fenster mit AX1', 'Gehalten'] },
   },

@@ -26,6 +26,13 @@ const BERUEHR_ZEILE = '.side-row, .irow, .menu .mi, tr, .box, li';
 const BERUEHR_NICHT = 'input, textarea, select, label, a, dialog, .layer, .nav-schleier, .menu .note';
 // R-3.6 (seit 4.67.2, P-118/F-1 Variante B): Maß des Hebens aus der Breite – 1,3-fach, höchstens aber 24 px breiter (design.css --press-scale)
 function pressScale(el) { const w = el.offsetWidth; if (w > 0) el.style.setProperty('--press-scale', Math.min(1.3, (w + 24) / w).toFixed(3)); }
+// Ein Klick, den eine andere Bean selbst auslöst und der auch durch die Sperre nach einem abgebrochenen Berühren soll (die Großanzeige): active ist nur wahr,
+// solange er läuft, auch nach einem Fehler darin. Wer selbst Klicks sperrt, fragt active und lässt ihn durch
+let clickPassing = false;
+const clickPass = {
+  get active() { return clickPassing; },
+  click(element) { clickPassing = true; try { highlight.click(element); } finally { clickPassing = false; } },
+};
 function createHighlight(root, { delay = BERUEHR_VERZUG, rows = BERUEHR_ZEILE, exclude = BERUEHR_NICHT, allowableMovement = LANG_WEG } = {}) {
   let beruehr = null, beruehrWeg = null, klickEigen = false;
   const beruehrZiel = t => {
@@ -78,7 +85,7 @@ function createHighlight(root, { delay = BERUEHR_VERZUG, rows = BERUEHR_ZEILE, e
   addEventListener('keydown', () => { beruehrWeg = null; }, true);
   addEventListener('click', e => {
     const w = beruehrWeg; beruehrWeg = null;
-    if (w && performance.now() < w.bis && w.el.contains(e.target) && !largeContentClick) { e.preventDefault(); e.stopImmediatePropagation(); }
+    if (w && performance.now() < w.bis && w.el.contains(e.target) && !clickPass.active) { e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);
   const bean = {
     get current() { return beruehr?.el || null; },
