@@ -609,7 +609,7 @@
  },
  "22858ed8d8": {
   "to": "v6/beans/segmentedcontrol/bean.json",
-  "as": "am iPhone zeigt Apple bei wischbaren Reihen keine Pfeile (nur Mac und iPad mit Zeiger)\", \"why\": \"die Pfeile machen das Wischen erkennbar"
+  "as": "Bewusste Abweichung von Apple: am iPhone zeigt Apple bei wischbaren Reihen keine Pfeile (nur Mac und iPad mit Zeiger) – die Pfeile machen das Wischen erkennbar."
  },
  "5d1095a4a8": {
   "to": "v6/beans/appearance/bean.json",

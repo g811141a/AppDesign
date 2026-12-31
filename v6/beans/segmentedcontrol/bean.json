@@ -27,6 +27,7 @@
     { "id": "R-1.13", "see": "base" }
   ],
   "notes": [
+    "Bewusste Abweichung von Apple: am iPhone zeigt Apple bei wischbaren Reihen keine Pfeile (nur Mac und iPad mit Zeiger) – die Pfeile machen das Wischen erkennbar.",
     "Vorbild: Tapback-Leiste in Nachrichten. Apples Segmented Control wischt nicht, unsere Kapsel schon.",
     "Technisch AD-Bean segmentedcontrol (15): .ad-segmentedcontrol > .ad-segmentedcontrol-scroll + .ad-segmentedcontrol-arrow. Technisch AD-Bean segmentedcontrol mit row: true (.ad-segmentedcontrol-row, refresh(root) nach dem Aufbau der Seite).",
     "Die Wischzeile ist eine Form derselben Bean (row: true), weil beide einen Mechanismus teilen.",
