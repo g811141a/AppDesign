@@ -58,6 +58,20 @@ export default {
       await t.page.evaluate(() => { const n = document.createElement('div'); n.className = 'bbar'; n.id = 'ownBar'; n.innerHTML = '<button type="button">Unten</button>'; document.body.append(n); }); await t.settle(); await check('#ownBar button', 'Unten');
       await h.down('#bkLcFenster'); await t.settle(); t.is('eine Zeile im Inhalt nicht', await h.isOpen(), false); await release(t, h); await t.page.evaluate(() => { document.querySelector('#ownBar').remove(); AD.scrollview.to(0); });
     }, behaviour],
+    // Nachgebildeter Finger auf einer eigenen Schaltfläche: So kommt nur der Klick der Großanzeige, und der Klick danach ist einzeln zu prüfen. Alles ab dem Loslassen läuft in einem Zug, 400 ms Sperre sind auch unter Last genug
+    ['Klicksperre lässt nur den eigenen Klick durch', async t => {
+      await t.page.evaluate(() => { for (const h of [...AD.presentation.stack].reverse()) AD.presentation.dismiss(h); }); await t.settle(); t.is('APD-108 [gezeigt, ausgelöst, Klick danach gesperrt, der nächste wieder frei]', await t.page.evaluate(async () => {
+        const bar = document.createElement('div'); bar.className = 'bbar'; bar.id = 'ownBar'; bar.innerHTML = '<button type="button">Unten</button>'; document.body.append(bar); await __idle();
+        const b = bar.firstChild, h = AD.highlight, r = b.getBoundingClientRect(), out = {}; let count = 0; b.addEventListener('click', () => { count++; });
+        const send = type => b.dispatchEvent(new PointerEvent(type, { pointerId: 49, pointerType: 'touch', isPrimary: true, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, bubbles: true, cancelable: true })), tap = () => { const e = new MouseEvent('click', { bubbles: true, cancelable: true }); b.dispatchEvent(e); return e.defaultPrevented; };
+        const run = async (name, before) => { count = 0; send('pointerdown'); before?.(); await __idle(); const shown = AD.largecontentviewer.current === b; send('pointerup'); out[name] = [shown, count, tap(), tap()]; };
+        await run('losgelassen'); await run('vorher abgebrochen', () => h.cancel());
+        const lock = h.clickLock(), took = [], take = () => took.push(lock.take()); lock.begin(); b.addEventListener('click', take); await run('Wischen gesperrt'); b.removeEventListener('click', take); out.lock = took; lock.release();
+        // der Klick selbst wirft einen Fehler: Danach gilt die Sperre wieder. WebKit nennt hier keinen Text, darum gezählt statt verglichen
+        out.errors = 0; const quiet = e => { out.errors++; e.preventDefault(); }; addEventListener('error', quiet); b.click = () => { throw new Error('ownFault'); }; await run('Fehler im Klick'); delete b.click; removeEventListener('error', quiet);
+        bar.remove(); await __idle(); return out;
+      }), { losgelassen: [true, 1, true, false], 'vorher abgebrochen': [true, 1, true, false], 'Wischen gesperrt': [true, 1, true, false], lock: [false, true], errors: 1, 'Fehler im Klick': [true, 0, true, false] }); await events(t);
+    }, behaviour],
     ['Ohne Zeichen, langer Name, gesperrt', async t => {
       const h = largecontentviewerHandle(t.page); await t.page.evaluate(() => { const b = document.createElement('button'); b.type = 'button'; b.id = 'ownText'; b.disabled = false; b.textContent = 'Donaudampfschifffahrtsgesellschaft <b>'; b.onclick = () => protokoll('ausgelöst'); document.querySelector('#bar .ad-navigationbar-trailing').append(b); }); await t.settle(); await h.down('#ownText'); await t.settle(); const l = await h.layout();
       t.is('nur der Name, als Text', [await h.text(), l.icon], ['Donaudampfschifffahrtsgesellschaft <b>', 0]); t.ok('bricht um, ganz im Bild', l.margin >= 11 && l.whole); await t.events(); await t.page.evaluate(() => { document.querySelector('#ownText').disabled = true; }); await h.up(); await t.settle(); t.is('gesperrt: löst nichts aus', (await t.events()).includes('ausgelöst'), false); await t.page.evaluate(() => document.querySelector('#ownText').remove());

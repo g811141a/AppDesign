@@ -101,6 +101,23 @@ export default {
     ['Hinweise warten (Y-17)', async t => {
       const h = presentationHandle(t.page), two = () => t.page.evaluate(() => { for (const n of ['Eins', 'Zwei']) AD.presentation.present('alert', { title: n, message: 'Nur Probe.' }).result.then(() => protokoll('erfüllt', n)); }); await two(); await t.settle(); await t.events(); t.is('erst der erste', partly(await h.look(), 'stack', 'alert'), { stack: 'alert', alert: 'Eins' }); await act(t, h => h.closeAlert()); t.is('dann der zweite', (await h.look()).alert, 'Zwei'); await act(t, h => h.closeAlert()); t.is('beide erfüllt', [lines(await t.events()), await h.leftovers()], [['erfüllt · Eins', 'erfüllt · Zwei'], QUIET]);
     }, behaviour],
+    // Jede Zeile nennt, was in diesem Augenblick zu sehen ist: Titel des offenen Hinweises und Einträge auf dem Stapel
+    ['Hinweise der Reihe nach (H-4)', async t => {
+      t.is('erst zu, dann gemeldet, dann der nächste, zuletzt das Ergebnis', await t.page.evaluate(async () => {
+        const p = AD.presentation, seen = [], now = () => `${AD.msg.open ? document.querySelector('#msg h3').textContent : 'zu'} ${p.stack.length}`, note = text => seen.push(`${text}: ${now()}`), off = AD.alert.on('close', () => note('close')), offChange = p.on('change', () => note('change'));
+        const [a, b, c] = ['Eins', 'Zwei', 'Drei'].map(title => { const h = p.present('alert', { title, message: 'Nur Probe.' }); h.on('dismiss', e => note(`${title} ${e.reason}`)); h.result.then(v => note(`Ergebnis ${title} ${v}`)); return h; });
+        seen.length = 0; p.dismiss(a); note('nach dismiss'); await __idle(); const app = seen.splice(0); document.querySelector('#msg [data-x]').click(); note('nach x'); await __idle(); const user = seen.splice(0);
+        const states = [a, b, c].map(h => [h.open, h.queued]); AD.alert.close(); note('nach close'); await __idle(); const closed = seen.splice(0); off(); offChange(); return { app, user, states, closed };
+      }), { app: ['close: zu 0', 'Eins app: zu 0', 'change: Zwei 1', 'change: Zwei 1', 'nach dismiss: Zwei 1', 'Ergebnis Eins undefined: Zwei 1'], user: ['close: zu 1', 'nach x: zu 1', 'Zwei user: zu 0', 'change: Drei 1', 'change: Drei 1', 'Ergebnis Zwei undefined: Drei 1'], states: [[false, false], [false, false], [true, false]], closed: ['close: zu 1', 'nach close: zu 1', 'Drei user: zu 0', 'change: zu 0', 'Ergebnis Drei undefined: zu 0'] }); await t.settle(); await t.events();
+    }, behaviour],
+    ['Fokus zurück auf die neu gebaute Schaltfläche (R-1.8)', async t => {
+      t.is('V-6 [Fokus sofort, Fokus danach, getönt]', await t.page.evaluate(async () => {
+        const p = AD.presentation, box = document.createElement('div'), out = {}, name = () => { const a = document.activeElement; return a.dataset.own ?? (a.matches('.ad-navigationbar') ? 'Kopfzeile' : a.matches('.dlg-head h3') ? 'Titel des Fensters' : a.id || a.tagName); }, build = n => { box.innerHTML = `<button type="button" id="ownBack" data-own="${n}">Zurück</button>`; };
+        const run = async (what, change, host) => { host.append(box); build('alt'); p.present('popover', { message: 'Probe?' }, { sourceItem: box.firstChild }); await __idle(); change(); document.querySelector('.pop button').click(); const at = name(); await __idle(); out[what] = [at, name(), box.firstChild?.classList.contains('on') ?? null]; box.remove(); };
+        const page = document.querySelector('#bkProbe'); await run('neu', () => build('neu'), page); await run('gleich', () => {}, page); await run('weg', () => { box.innerHTML = ''; }, page);
+        const h = p.present('sheet', `<form method="dialog">${AD.dlgHead('Fenster')}<div class="dlg-body"></div></form>`); await __idle(); await run('weg im Fenster', () => { box.innerHTML = ''; }, AD.dlg.querySelector('.dlg-body')); p.dismiss(h); await __idle(); document.activeElement.blur(); return out;
+      }), { neu: ['neu', 'neu', false], gleich: ['alt', 'alt', false], weg: ['Kopfzeile', 'Kopfzeile', null], 'weg im Fenster': ['Titel des Fensters', 'Titel des Fensters', null] }); await closed(t);
+    }, behaviour],
     ['Fragt vorher (H-9)', async t => {
       const r = await t.page.evaluate(async () => { const said = []; let answer = false; const h = AD.presentation.present('menu', [{ label: 'Probe', act() {} }], { sourceItem: '#adSeiteMehr', shouldDismiss: () => { said.push('gefragt'); return Promise.resolve(answer); } }); h.on('dismiss', e => said.push(e.reason)); const layer = document.querySelector('.layer'); layer.click(); await __idle(); said.push(h.open); answer = true; layer.click(); await __idle(); said.push(h.open); return said; }); t.is('shouldDismiss entscheidet', r, ['gefragt', true, 'gefragt', 'user', false]); await t.settle();
     }, behaviour],
