@@ -1,4 +1,4 @@
-// Prüfungen der Bean backup (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs backup. T-22, T-27 (APD-142) und APD-74 stammen aus tests/katalog.mjs und tests/backup.mjs.
+// Prüfungen der Bean backup (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs backup. APD-142/T-22, T-27 und APD-74 stammen aus tests/katalog.mjs und tests/backup.mjs.
 // Nach jedem Schritt vergleicht tests/bean.mjs den ganzen localStorage wörtlich, alt gegen neu. Die Backup-Datei steht hier Zeichen für Zeichen.
 // Anderswo geprüft: welche Änderung beim Abgleichen gilt, alle Texte und die Maße des Abgleichberichts (R-9.3, R-9.4) in tests/abgleich.mjs; Dateiname in der Meldung (R-10.8) in alert; Vorschau, PDF und Teilen des Berichts in quicklook; Offline-Zeile in pathmonitor; die Erinnerung nach einer echten Ausgabe in quicklook; ein Backup aus einer alten App-Version in tests/backup.mjs; R-1.13 in tests/beans.mjs. Nur am Gerät: iCloud Drive, das echte Teilen-Menü.
 import { readFileSync } from 'node:fs';

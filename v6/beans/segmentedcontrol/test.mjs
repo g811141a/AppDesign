@@ -1,4 +1,4 @@
-// Prüfungen der Bean segmentedcontrol (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs segmentedcontrol. Die Fälle T-38 bis T-41 stammen aus tests/katalog.mjs.
+// Prüfungen der Bean segmentedcontrol (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs segmentedcontrol. Die Fälle APD-135/T-38 bis T-41 stammen aus tests/katalog.mjs.
 import { checkKapsel } from '../../../tests/ablauf.mjs';
 import { segmentedcontrolHandle } from './handle.mjs';
 
@@ -36,11 +36,11 @@ export default {
       const h = segmentedcontrolHandle(t.page, DAYS); await h.show(); await t.settle(); await h.swipe(1); await t.settle(); t.is('R-5.4 nach der neuen Größe', await h.look(), END);
     }],
     ['Größe zurück', async t => { await (t.phone ? t.resize(402, 812) : t.resize(1194, 802)); }],
-    ['Kapsel wie im Katalog geprüft (T-38 bis T-41)', async t => {
+    ['Kapsel wie im Katalog geprüft (APD-135/T-38 bis T-41)', async t => {
       const list = []; for (const [id, options] of [[DAYS, { drehen: t.phone, schmaler: t.phone ? null : 700 }], [FITS, {}], [ROW, { drehen: t.phone }]]) { await segmentedcontrolHandle(t.page, id).show(); await t.settle(); list.push(...await checkKapsel(t.page, { sel: `#${id}`, where: id, ...waits(t), ...options })); }
       t.is('APD-135/T-38 bis APD-135/T-41', list, []);
     }, behaviour],
-    ['Bewegung reduzieren (T-38)', async t => { await t.page.emulateMedia({ reducedMotion: 'reduce' }); await segmentedcontrolHandle(t.page, DAYS).show(); await t.settle(); t.is('APD-135/T-38 Pfeile ohne Überblenden', await checkKapsel(t.page, { sel: `#${DAYS}`, ...waits(t) }), []); }, behaviour],
+    ['Bewegung reduzieren (APD-135/T-38)', async t => { await t.page.emulateMedia({ reducedMotion: 'reduce' }); await segmentedcontrolHandle(t.page, DAYS).show(); await t.settle(); t.is('APD-135/T-38 Pfeile ohne Überblenden', await checkKapsel(t.page, { sel: `#${DAYS}`, ...waits(t) }), []); }, behaviour],
     ['Bewegung wieder normal', async t => { await t.page.emulateMedia({ reducedMotion: null }); }, behaviour],
     ['Schrift ax5', async t => { await t.textSize('ax5'); const h = segmentedcontrolHandle(t.page, DAYS); await h.show(); await h.swipe(0); await t.settle(); t.is('R-1.10 große Schrift', await h.look(), START); }, behaviour],
     ['Schrift zurück', async t => { await t.textSize(null); }, behaviour],

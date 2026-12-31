@@ -1,6 +1,6 @@
-// Prüfungen der Bean guidedform (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs guidedform. Die Fälle T-1 bis T-6 und T-9 (APD-139) stammen aus tests/katalog.mjs.
-// Anderswo geprüft: ein ganzer Tag geführt erfasst, gespeichert und verworfen (T-7 bis T-9, R-5.10) in ReiseLogBuch/tests/ablauf-gefuehrt.mjs, ⓧ und Fehlermeldung field, Fenster sheet, automatisches Speichern autosave,
-// Lage über einer echten Tastatur keyboardlayoutguide, Ansage liveregion, R-1.13 in tests/beans.mjs und tests/doku.mjs. Nur am Gerät: Tastatur bleibt ruhig (T-10)
+// Prüfungen der Bean guidedform (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs guidedform. Die Fälle APD-139/T-1 bis T-6 und T-9 stammen aus tests/katalog.mjs.
+// Anderswo geprüft: ein ganzer Tag geführt erfasst, gespeichert und verworfen (APD-139/T-7 bis T-9, R-5.10) in ReiseLogBuch/tests/ablauf-gefuehrt.mjs, ⓧ und Fehlermeldung field, Fenster sheet, automatisches Speichern autosave,
+// Lage über einer echten Tastatur keyboardlayoutguide, Ansage liveregion, R-1.13 in tests/beans.mjs und tests/doku.mjs. Nur am Gerät: Tastatur bleibt ruhig (APD-139/T-10)
 import { guidedformHandle } from './handle.mjs';
 
 const behaviour = { dark: false }, NOTE = 'Baden\nEis essen', ALL = ['bkGfName', 'bkGfPlace', 'bkGfNote', 'bkGfCode'], X = ['Abbrechen', 'Geführt erfassen', 'Fertig'], BACK = ['Zurück', 'Geführt erfassen', 'Fertig'];
@@ -27,29 +27,29 @@ export default {
   objects: () => ({ guided: window.ownGuided ?? {} }),
   steps: [
     ['Maske', async t => { const h = await open(t); t.is('APD-139/T-1 vorher: alle Felder, das Icon in der Kopfzeile, nicht gedrückt', [await h.look(), await t.page.locator('.ad-guidedform-toggle').getAttribute('aria-pressed')], [MASK, 'false']); await t.events(); }],
-    ['Erste Seite (T-1)', async t => {
+    ['Erste Seite (APD-139/T-1)', async t => {
       const h = handle(t); await h.toggle(); await t.settle(); t.is('APD-139/T-1 nur die Felder der ersten Seite, leer heißt es ‚Überspringen‘', [await h.look(), await t.events()], [FIRST, ['change · 0']]);
       t.is('R-1.8 die Beschriftung sieht man nicht, VoiceOver liest sie', await h.label('bkGfName'), ['1Ziel', true]); t.is('APD-139/T-9 Ansage, Zustände', await h.voice(), { toggle: 'true', step: 'Schritt 1 von 3, Übersicht zeigen', open: 'false', bars: 'true', said: ['Schritt 1 von 3, Ziel'] });
       t.is('R-3.3 blau ist nur ‚Überspringen‘', await h.blue(), ['Überspringen']); const l = await h.layout(); t.ok(`Kapsel und Schaltfläche groß genug (${l.step}, ${l.button.height})`, l.step >= 44 && l.button.height >= 50); t.is('nichts ragt hinaus', l.fits, true);
     }],
-    ['Tab bleibt auf der Seite (T-1)', async t => { const h = handle(t); await h.focus('bkGfName'); const seen = []; for (let i = 0; i < 12; i++) { await h.key('Tab'); seen.push(await h.focused()); } t.is('APD-139/T-1 mit Tab keine Felder anderer Seiten', seen.filter(x => ['bkGfNote', 'bkGfCode'].includes(x)), []); await t.page.evaluate(() => document.activeElement.blur()); }, behaviour],
-    ['Zweite Seite (T-2)', async t => {
+    ['Tab bleibt auf der Seite (APD-139/T-1)', async t => { const h = handle(t); await h.focus('bkGfName'); const seen = []; for (let i = 0; i < 12; i++) { await h.key('Tab'); seen.push(await h.focused()); } t.is('APD-139/T-1 mit Tab keine Felder anderer Seiten', seen.filter(x => ['bkGfNote', 'bkGfCode'].includes(x)), []); await t.page.evaluate(() => document.activeElement.blur()); }, behaviour],
+    ['Zweite Seite (APD-139/T-2)', async t => {
       const h = handle(t), before = (await h.layout()).button; await h.next(); await t.settle(); t.is('APD-139/T-2 ab der zweiten Seite ‚Zurück‘ statt x', [await h.look(), await t.events()], [SECOND, ['change · 1']]); t.is('‚Weiter‘ steht an derselben Stelle', (await h.layout()).button, before); t.is('APD-139/T-9 Ansage', (await h.voice()).said, ['Schritt 2 von 3, Notiz']);
     }],
-    ['Ausgefüllt (T-2)', async t => { const h = handle(t); await h.fill('bkGfNote', NOTE); await t.settle(); t.is('APD-139/T-2 ausgefüllt heißt es ‚Weiter‘', (await h.look()).button, 'Weiter'); }],
-    ['Zurück (T-2)', async t => { const h = handle(t); await h.back(); await t.settle(); t.is('APD-139/T-2 auf der ersten Seite wieder x, nie Abbrechen, Zurück und Fertig zusammen', [await h.look(), await t.events()], [FIRST, ['change · 0']]); }],
-    ['Übersicht (T-2)', async t => {
+    ['Ausgefüllt (APD-139/T-2)', async t => { const h = handle(t); await h.fill('bkGfNote', NOTE); await t.settle(); t.is('APD-139/T-2 ausgefüllt heißt es ‚Weiter‘', (await h.look()).button, 'Weiter'); }],
+    ['Zurück (APD-139/T-2)', async t => { const h = handle(t); await h.back(); await t.settle(); t.is('APD-139/T-2 auf der ersten Seite wieder x, nie Abbrechen, Zurück und Fertig zusammen', [await h.look(), await t.events()], [FIRST, ['change · 0']]); }],
+    ['Übersicht (APD-139/T-2)', async t => {
       const h = handle(t); await h.step(); await t.settle(); t.is('APD-139/T-2 ‚Schritt 1 von 3‘ öffnet die Übersicht', [await h.look(), await h.rows(), await t.events()], [{ ...OVERVIEW, bars: '○●○' }, [['Ziel', 'noch leer', false], ['Notiz', 'Baden · Eis essen', true], ['Kennwort', 'noch leer', false]], ['change · -1']]);
       t.is('für VoiceOver aufgeklappt', await h.voice(), { toggle: 'true', step: 'Übersicht schließen', open: 'true', bars: 'true', said: ['Übersicht'] }); const l = await h.layout(); t.ok('so breit wie die Schaltfläche darunter', Math.abs(l.list - l.button.width) <= 1);
     }],
     ['Übersicht zu', async t => { const h = handle(t); await h.step(); await t.settle(); t.is('noch einmal angetippt: zur letzten gezeigten Seite', [(await h.look()).title, await t.events()], ['Ziel', ['change · 0']]); await h.step(); await t.settle(); await h.back(); await t.settle(); t.is('‚Zurück‘ in der Übersicht ebenso', (await h.look()).title, 'Ziel'); await h.step(); await t.settle(); await t.events(); }, behaviour],
-    ['Sprung (T-2)', async t => { const h = handle(t); if ((await h.look()).step !== 'Übersicht') { await h.step(); await t.settle(); } await t.events(); await h.row('Kennwort'); await t.settle(); t.is('APD-139/T-2 eine Zeile führt zu ihrer Seite', [await h.look(), await t.events()], [THIRD, ['change · 2']]); }],
-    ['Fehler hält auf (T-5)', async t => { const h = handle(t); await h.fill('bkGfCode', 'abc1'); await h.next(); await t.settle(); t.is('APD-139/T-5 die Seite bleibt, Meldung zu sehen, Cursor im Feld', [(await h.look()).title, await h.warning('bkGfWarn'), await h.focused(), await t.events()], ['Kennwort', 'Bitte nur Buchstaben eingeben.', 'bkGfCode', []]); }],
-    ['Fehler behoben (T-5)', async t => { const h = handle(t); await h.fill('bkGfCode', 'abc'); await h.next(); await t.settle(); t.is('APD-139/T-5 nach der letzten Seite die Übersicht', [await h.look(), await h.focused() === 'bkGfCode', await t.events()], [{ ...OVERVIEW, bars: '○●●' }, false, ['change · -1']]); }],
-    ['Fertig (T-2)', async t => {
+    ['Sprung (APD-139/T-2)', async t => { const h = handle(t); if ((await h.look()).step !== 'Übersicht') { await h.step(); await t.settle(); } await t.events(); await h.row('Kennwort'); await t.settle(); t.is('APD-139/T-2 eine Zeile führt zu ihrer Seite', [await h.look(), await t.events()], [THIRD, ['change · 2']]); }],
+    ['Fehler hält auf (APD-139/T-5)', async t => { const h = handle(t); await h.fill('bkGfCode', 'abc1'); await h.next(); await t.settle(); t.is('APD-139/T-5 die Seite bleibt, Meldung zu sehen, Cursor im Feld', [(await h.look()).title, await h.warning('bkGfWarn'), await h.focused(), await t.events()], ['Kennwort', 'Bitte nur Buchstaben eingeben.', 'bkGfCode', []]); }],
+    ['Fehler behoben (APD-139/T-5)', async t => { const h = handle(t); await h.fill('bkGfCode', 'abc'); await h.next(); await t.settle(); t.is('APD-139/T-5 nach der letzten Seite die Übersicht', [await h.look(), await h.focused() === 'bkGfCode', await t.events()], [{ ...OVERVIEW, bars: '○●●' }, false, ['change · -1']]); }],
+    ['Fertig (APD-139/T-2)', async t => {
       const h = handle(t); await h.next(); await t.settle(); t.is('APD-139/T-2 die Maske steht wieder da, das Fenster bleibt offen, complete einmal', [await h.look(), await h.leftovers(), await t.events()], [MASK, 0, ['complete']]); t.is('Werte bleiben, Eingabetaste wie vorher', [await h.value('bkGfNote'), await h.value('bkGfCode'), await h.enterKey('bkGfName')], [NOTE, 'Abc', 'done']);
     }],
-    ['Eingabetaste (T-4)', async t => {
+    ['Eingabetaste (APD-139/T-4)', async t => {
       const h = handle(t); await h.toggle(); await t.settle(); t.is('R-5.5 heißt ‚Weiter‘, in der Notiz nicht', [await h.enterKey('bkGfName'), await h.enterKey('bkGfCode'), await h.enterKey('bkGfNote')], ['next', 'next', null]);
       await h.focus('bkGfName'); await h.key('Enter'); await t.settle(); t.is('APD-139/T-4 zum nächsten Feld der Seite', [(await h.look()).title, await h.focused()], ['Ziel', 'bkGfPlace']); await h.key('Enter'); await t.settle(); t.is('APD-139/T-4 im letzten zur nächsten Seite, der Cursor geht mit', [(await h.look()).title, await h.focused()], ['Notiz', 'bkGfNote']);
       await h.key('Enter'); await t.settle(); t.is('APD-139/T-4 mehrzeilig: neue Zeile, dieselbe Seite', [(await h.look()).title, await h.value('bkGfNote')], ['Notiz', `${NOTE}\n`]);
@@ -58,8 +58,8 @@ export default {
       const h = handle(t); await h.focus('bkGfNote'); const forward = await h.glide('.ad-guidedform-foot button'); await t.settle(); const back = await h.glide('.ad-guidedform-back'); await t.settle(); t.is('R-4.5 die Tastatur bliebe offen; R-1.12 der Inhalt gleitet von der Seite, nie ganz durchsichtig', [forward, back], [{ focus: 'bkGfCode', from: ['translateX(48px)', '0.4'] }, { focus: 'bkGfNote', from: ['translateX(-48px)', '0.4'] }]);
       await t.page.emulateMedia({ reducedMotion: 'reduce' }); const still = await h.glide('.ad-guidedform-step'); await t.settle(); t.is('Übersicht ohne Textfeld: die Tastatur schließt; R-1.12 ‚Bewegung reduzieren‘ blendet nur über', [still.focus !== 'bkGfNote', still.from], [true, ['keine', '0.4']]); await t.page.emulateMedia({ reducedMotion: null }); await h.row('Notiz'); await t.settle();
     }, behaviour],
-    ['Tastatur offen (T-6)', async t => { const h = handle(t); if ((await h.look()).title !== 'Notiz') throw new Error('nicht auf der Seite Notiz'); await h.keyboard(Math.round(t.page.viewportSize().height / 2)); await t.settle(); const l = await h.layout(); t.is('APD-139/T-6 ‚Weiter‘ über der Tastatur, nichts ragt hinaus', [l.above, l.fits], [true, true]); t.ok(`Platz für ein Feld (${l.room})`, l.room >= 44); }],
-    ['Tastatur offen, Schrift ax1 (T-6)', async t => { const h = handle(t); await t.textSize('ax1'); const l = await h.layout(); t.is('APD-139/T-6 mit großer Schrift', [l.above, l.fits], [true, true]); t.ok(`Platz für ein Feld (${l.room})`, l.room >= 44); }],
+    ['Tastatur offen (APD-139/T-6)', async t => { const h = handle(t); if ((await h.look()).title !== 'Notiz') throw new Error('nicht auf der Seite Notiz'); await h.keyboard(Math.round(t.page.viewportSize().height / 2)); await t.settle(); const l = await h.layout(); t.is('APD-139/T-6 ‚Weiter‘ über der Tastatur, nichts ragt hinaus', [l.above, l.fits], [true, true]); t.ok(`Platz für ein Feld (${l.room})`, l.room >= 44); }],
+    ['Tastatur offen, Schrift ax1 (APD-139/T-6)', async t => { const h = handle(t); await t.textSize('ax1'); const l = await h.layout(); t.is('APD-139/T-6 mit großer Schrift', [l.above, l.fits], [true, true]); t.ok(`Platz für ein Feld (${l.room})`, l.room >= 44); }],
     ['Tastatur und Schrift zurück', async t => { const h = handle(t); await t.textSize(null); await h.keyboard(0); await t.settle(); t.is('R-3.2 wieder untereinander', (await h.layout()).beside, false); }],
     ['iPhone quer mit Tastatur', async t => {
       if (!t.phone) return; const h = handle(t); await t.resize(812, 402); t.is('ohne Tastatur', (await h.layout()).above, true); await h.keyboard(200); await t.settle(); const l = await h.layout(); t.is('wenig Höhe: Fortschritt und ‚Weiter‘ in einer Zeile, damit das Feld Platz behält', [l.beside, l.above, l.fits, l.button.height], [true, true, true, 44]); t.ok(`Platz für ein Feld (${l.room})`, l.room >= 44);
@@ -68,7 +68,7 @@ export default {
     ['Schrift ax5', async t => { await t.textSize('ax5'); const h = handle(t), l = await h.layout(); t.is('R-1.10', [l.above, l.fits], [true, true]); }, behaviour],
     ['Schrift zurück', async t => { await t.textSize(null); }, behaviour],
     ['Icon schaltet aus', async t => { const h = handle(t); await t.events(); await h.toggle(); await t.settle(); t.is('mitten drin wieder die Maske, kein complete', [await h.look(), await h.leftovers(), await t.events()], [MASK, 0, []]); await close(t); }],
-    ['Dritte Seite fehlt (T-3)', async t => {
+    ['Dritte Seite fehlt (APD-139/T-3)', async t => {
       await t.page.locator('#bkGfThird').evaluate(b => b.click()); const h = await open(t); await t.events(); await h.toggle(); await t.settle(); await h.next(); await t.settle(); t.is('APD-139/T-3 mit when fehlt die Seite, die Zählung stimmt', await h.look(), { ...SECOND, step: 'Schritt 2 von 2', bars: '●●' });
       await h.next(); await t.settle(); t.is('APD-139/T-3 auch in der Übersicht', (await h.rows()).map(r => r[0]), ['Ziel', 'Notiz']); await close(t);
     }, behaviour],
@@ -95,7 +95,7 @@ export default {
     }, behaviour],
   ],
   counterchecks: {
-    rule: { red: ['test'], both: true, file: 'beans/guidedform/bean.js', from: 'if (!running || !current || blocked()) return;', to: 'if (!running || !current) return;', steps: ['Maske', 'Erste Seite', 'Sprung (T-2)', 'Fehler hält auf'] },   // weiterMitFehler aus tests/katalog.mjs
+    rule: { red: ['test'], both: true, file: 'beans/guidedform/bean.js', from: 'if (!running || !current || blocked()) return;', to: 'if (!running || !current) return;', steps: ['Maske', 'Erste Seite', 'Sprung (APD-139/T-2)', 'Fehler hält auf'] },   // weiterMitFehler aus tests/katalog.mjs
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/guidedform/bean.js', from: 'backButton.hidden = !back;', to: '', steps: ['Maske', 'Erste Seite', 'Zweite Seite'] },
     structure: { red: ['compare'], file: 'beans/guidedform/bean.js', from: "bar.setAttribute('aria-hidden', 'true');", to: "bar.setAttribute('aria-hidden', 'true'); bar.title = 'x';", steps: ['Maske', 'Erste Seite'] },
     appearance: { red: ['picture'], file: 'beans/guidedform/bean.css', from: '.ad-guidedform-bar i.on { background: var(--accent-fill); }', to: '.ad-guidedform-bar i.on { background: var(--muted); }', steps: ['Maske', 'Erste Seite'] },

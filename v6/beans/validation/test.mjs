@@ -15,20 +15,20 @@ const inPage = (t, body) => t.page.evaluate(async body => {
 export default {
   invisible: 'Die Bean zeichnet nichts, Meldung und roter Rand gehören zu field und base.',
   steps: [
-    ['Fenster offen (T-1)', async t => {
+    ['Fenster offen (APD-200/T-1)', async t => {
       const h = validationHandle(t.page); await h.open(); await t.settle(); t.is('APD-200/T-1, R-5.3 beim Öffnen keine Meldung', [await h.isOpen(), await h.warnings(), (await h.title.error()).invalid], [true, ['', ''], null]);
       t.is('R-5.3 Pflichtfelder nicht gekennzeichnet', await h.labels(), ['Titel', 'Art']); t.is('R-4.4 Häkchen grau, solange nichts geändert ist', await h.doneBlue(), false);
     }],
-    ['Titel geschrieben (T-1)', async t => { const h = validationHandle(t.page); await h.title.tap(); await h.title.type('H'); await t.settle(); t.is('APD-200/T-1 keine Meldung, Häkchen blau', [await h.warnings(), await h.doneBlue()], [['', ''], true]); }],
-    ['Titel geleert (T-1)', async t => {
+    ['Titel geschrieben (APD-200/T-1)', async t => { const h = validationHandle(t.page); await h.title.tap(); await h.title.type('H'); await t.settle(); t.is('APD-200/T-1 keine Meldung, Häkchen blau', [await h.warnings(), await h.doneBlue()], [['', ''], true]); }],
+    ['Titel geleert (APD-200/T-1)', async t => {
       const h = validationHandle(t.page); await h.title.press('Backspace'); await t.settle(); t.is('APD-200/T-1 Meldung beim Titel, noch keine bei der Art', await h.warnings(), [T, '']); t.is('R-5.3 rot direkt darunter', await h.warningLayout(), [{ below: true, colour: RED[t.theme] }]);
       t.is('R-1.8 ungültig, verknüpft, angesagt', [await h.title.error(), await h.announced()], [{ invalid: 'true', described: [T] }, T]);
     }],
-    ['Häkchen mit Fehlern (T-2)', async t => { const h = validationHandle(t.page); await h.done(); await t.settle(); t.is('APD-200/T-2 alle Meldungen, Fenster bleibt, Fokus im ersten Feld', [await h.warnings(), await h.isOpen(), await h.focused()], [[T, K], true, 'bkVaTitle']); t.is('R-5.3 beide rot direkt darunter', await h.warningLayout(), [1, 2].map(() => ({ below: true, colour: RED[t.theme] }))); }],
-    ['Nur die Art fehlt (T-2)', async t => { const h = validationHandle(t.page); await h.title.type('Hafen'); await h.done(); await t.settle(); t.is('APD-200/T-2 Fokus auf der ersten Schaltfläche der Auswahl', [await h.warnings(), await h.focused(), await h.isOpen()], [['', K], 'Wandern', true]); }],
-    ['Art gewählt (T-3)', async t => { const h = validationHandle(t.page); await t.events(); await h.pick('Strand'); await t.settle(); t.is('APD-200/T-3 Meldung weg', [await h.warnings(), await t.events()], [['', ''], ['gewählt · Strand']]); }],
-    ['Letzte Art abgewählt (T-3)', async t => { const h = validationHandle(t.page); await h.pick('Strand'); await t.settle(); t.is('APD-200/T-3, R-5.3 Meldung wieder da', [await h.warnings(), await t.events()], [['', K], ['abgewählt · Strand']]); }],
-    ['Alles ausgefüllt (T-4)', async t => { const h = validationHandle(t.page); await h.pick('Stadt'); await h.done(); await t.settle(); t.is('APD-200/T-4 das Häkchen schließt', [await h.isOpen(), await t.events()], [false, ['gewählt · Stadt', 'dismiss · Hafen · Stadt']]); }],
+    ['Häkchen mit Fehlern (APD-200/T-2)', async t => { const h = validationHandle(t.page); await h.done(); await t.settle(); t.is('APD-200/T-2 alle Meldungen, Fenster bleibt, Fokus im ersten Feld', [await h.warnings(), await h.isOpen(), await h.focused()], [[T, K], true, 'bkVaTitle']); t.is('R-5.3 beide rot direkt darunter', await h.warningLayout(), [1, 2].map(() => ({ below: true, colour: RED[t.theme] }))); }],
+    ['Nur die Art fehlt (APD-200/T-2)', async t => { const h = validationHandle(t.page); await h.title.type('Hafen'); await h.done(); await t.settle(); t.is('APD-200/T-2 Fokus auf der ersten Schaltfläche der Auswahl', [await h.warnings(), await h.focused(), await h.isOpen()], [['', K], 'Wandern', true]); }],
+    ['Art gewählt (APD-200/T-3)', async t => { const h = validationHandle(t.page); await t.events(); await h.pick('Strand'); await t.settle(); t.is('APD-200/T-3 Meldung weg', [await h.warnings(), await t.events()], [['', ''], ['gewählt · Strand']]); }],
+    ['Letzte Art abgewählt (APD-200/T-3)', async t => { const h = validationHandle(t.page); await h.pick('Strand'); await t.settle(); t.is('APD-200/T-3, R-5.3 Meldung wieder da', [await h.warnings(), await t.events()], [['', K], ['abgewählt · Strand']]); }],
+    ['Alles ausgefüllt (APD-200/T-4)', async t => { const h = validationHandle(t.page); await h.pick('Stadt'); await h.done(); await t.settle(); t.is('APD-200/T-4 das Häkchen schließt', [await h.isOpen(), await t.events()], [false, ['gewählt · Stadt', 'dismiss · Hafen · Stadt']]); }],
     // Nach dem Antippen erst ruhen: keyboardlayoutguide rollt am iPhone 5 px vor. Geht der Fokus weg, bevor das Rollen gemeldet ist, nimmt sie den Platz darunter wieder weg, sonst bleibt er
     ['Leer verlassen', async t => { const h = validationHandle(t.page); await h.open(); await t.settle(); await h.title.tap(); await t.settle(); await h.title.leave(); await t.settle(); t.is('R-5.3 Textfeld leer verlassen: Meldung', await h.warnings(), [T, '']); }],
     ['Sofort das Häkchen', async t => {

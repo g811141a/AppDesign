@@ -1,4 +1,4 @@
-// Prüfungen der Bean liveregion (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs liveregion. Die Fälle T-8 (APD-135) stammen aus tests/katalog.mjs.
+// Prüfungen der Bean liveregion (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs liveregion. Die Fälle APD-135/T-8 stammen aus tests/katalog.mjs.
 // Anderswo geprüft (R-1.8): Namen, Rollen und Fokus in menu, presentation, sheet, alert, navigationbar und splitview; was angesagt wird, in searchfield, sidebarlist, field und pathmonitor. Nur am Gerät: ob VoiceOver es liest.
 import { liveregionHandle } from './handle.mjs';
 

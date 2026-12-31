@@ -1,4 +1,4 @@
-// Prüfungen der Bean sidebarlist (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs sidebarlist. Die Fälle T-1 bis T-4 (APD-201) stammen aus tests/katalog.mjs.
+// Prüfungen der Bean sidebarlist (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs sidebarlist. Die Fälle APD-201/T-1 bis T-4 stammen aus tests/katalog.mjs.
 // Anderswo geprüft: Lage der Liste beim Neuaufbau und gewählter Eintrag im Bild scrollanchor, Breite (auch bei einer Unterliste, keepWidth), Ein- und Ausblenden splitview, Wischen einer Kachel swipeactions, langes Drücken longpress (R-3.5), Suche und Treffer zählen searchfield (R-2.3),
 // Lage des Kontextmenüs menu und tests/kontextmenue.mjs (R-4.2), Kapsel und Mehr-Menü commands, Backup-Kachel backup (R-9.1), leerer Zustand tests/hig.mjs (R-7.7), R-1.13 tests/beans.mjs. Punkte in Mehr- und Kontextmenü wählt die App.
 import { sidebarlistHandle } from './handle.mjs';
@@ -88,7 +88,7 @@ export default {
     ['Schrift zurück', async t => { await t.textSize(null); await t.page.evaluate(() => window.__own.list.refresh()); await t.settle(); }, behaviour],
     ['Ausgeblendet', async t => { if (t.phone) return; await t.page.locator('#sideHide').click(); await t.settle(); t.is('panel-left blendet die Seitenleiste aus', await t.page.locator('#side').isVisible(), false); }, behaviour],
 
-    ['Kalender, Zeichen, Kachel mit Feldern (T-4)', async t => {
+    ['Kalender, Zeichen, Kachel mit Feldern (APD-201/T-4)', async t => {
       t.is('APD-201/T-4 Kalendertage über Zeitumstellung, Schaltjahr und Jahreswechsel', await t.page.evaluate(() => { const c = AD.calendar; return [c.adding('2026-03-28', 2), c.adding('2026-10-24', 2), c.adding('2028-02-28', 1), c.adding('2026-01-01', -1), c.days('2026-03-28', '2026-03-30'), c.isDate('2026-1-1'), c.isDate(c.today())]; }), ['2026-03-30', '2026-10-26', '2028-02-29', '2025-12-31', 2, false, true]);
       t.is('APD-201/T-4 Zeichen und Smileys', await t.page.evaluate(() => [AD.graphemes('a🤷🏻‍♂️b').length, AD.emojis('Tee ☕️ und 🤷🏻‍♂️ 3'), AD.graphemes(null)]), [3, ['☕️', '🤷🏻‍♂️'], []]);
       t.is('APD-201/T-4 Kachel mit Feldern: leere fehlen', await t.page.evaluate(() => { const d = document.createElement('div'); d.innerHTML = AD.fieldTileHtml({ headHtml: 'Mo', fields: [{ label: 'Verlauf', word: true, valueHtml: 'Hafen' }, { label: '🚶km', valueHtml: '' }, { label: '🚶km', valueHtml: '4' }], interactive: true }); const b = d.firstElementChild; return [b.getAttribute('role'), [...b.querySelectorAll('.kv')].map(k => k.innerText.replace(/\s+/g, ''))]; }), ['button', ['VerlaufHafen', '🚶km4']]);

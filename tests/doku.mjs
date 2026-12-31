@@ -489,7 +489,7 @@ export function checkKasten(appDir, app, gp = (process.env.PRUEF_GEGENPROBE || '
   else for (const x of KASTEN_PFLICHTEN) if (!new RegExp(`(?<![\\d.])${x.replace('.', '\\.')}(?![\\d])`).test(kasten)) E(`APD-84/C-2 Zusammenarbeit: der Kasten ‚Jede Antwort‘ nennt ${x} nicht`);
   // APD-84/C-3 und C-4
   for (const [name, t] of Object.entries(claude)) {
-    const z = t.split(/\n## Zuerst lesen/)[1]?.split(/\n## /)[0].split(/\n(?=\d+\. )/).find(l => /Zusammenarbeit allgemein/.test(l)) || '';
+    const z = t.split(/\n## Zuerst lesen/)[1]?.split(/\n## /)[0].split(/\n(?=\d+\. )/).find(l => /Zusammenarbeit allgemein|Zusammenarbeitsmodell/.test(l)) || '';
     if (!/die ganze Datei/.test(z) || /nur Abschnitte/.test(z)) E(`APD-84/C-3 ${name}: liest zu Beginn nicht die ganze Zusammenarbeit (‚die ganze Datei‘)`);
   }
   const nr = n => null0.match(new RegExp(`\\n${n}\\. ([\\s\\S]*?)(?=\\n\\d+\\. |\\n\\n)`))?.[1] || '';
@@ -550,7 +550,7 @@ export function checkSchema(appDir, app, gp = (process.env.PRUEF_GEGENPROBE || '
   if (gp === 'S-3') text['AppDesign/notes' + '/APD-99 Testfall-Liste.md'] = '| K-1 | Gegenprobe |\n';
   if (gp === 'S-4') plus('AppDesign/CHANGELOG.md', '\nGegenprobe APD-' + '07\n');
   if (gp === 'S-5') zu = zu.replace(/(\n## 2\. [^\n]*\n(?:[^\n]*\n)*?)(\| E-\d+ \|[^\n]*\n)/, '$1$2$2');
-  if (gp === 'S-6') text['AppDesign/BACKLOG.md'] = (text['AppDesign/BACKLOG.md'] || '').replace('\n## Erledigt', '\n| APD-80 | 3 | Gegenprobe | offen |\n\n## Erledigt');
+  if (gp === 'S-6') text['AppDesign/BACKLOG.md'] = (text['AppDesign/BACKLOG.md'] || '').replace('\n## Erledigt', '\n| APD-80 | 3 | Gegenprobe | offen |\n| APD-80 | 3 | Gegenprobe | offen |\n\n## Erledigt');
   if (gp === 'S-7') plus('AppDesign/CHANGELOG.md', '\nGegenprobe ' + ALT[1] + '\n');
   if (gp === 'S-9') plus('AppDesign/CHANGELOG.md', '\nGegenprobe `' + 'notes' + '/APD-99 fehlt.md`\n');
   if (gp === 'S-10') text[collabKey] = (text[collabKey] || '').replace(/\n\| \*\*RLB-n\*\* \|[^\n]*/, '');

@@ -1,4 +1,4 @@
-// Prüfungen der Bean scrollanchor (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs scrollanchor. T-1 (APD-142) stammt aus tests/katalog.mjs, die Fälle RLB-101 bis RLB-132 sind der App nachgebaut (ReiseLogBuch/tests/ablauf-seitenleiste-position.mjs, ablauf-seitenleiste-drehen.mjs).
+// Prüfungen der Bean scrollanchor (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs scrollanchor. APD-142/T-1 stammt aus tests/katalog.mjs, die Fälle RLB-101 bis RLB-132 sind der App nachgebaut (ReiseLogBuch/tests/ablauf-seitenleiste-position.mjs, ablauf-seitenleiste-drehen.mjs).
 // Anderswo geprüft: Aufbau der Liste sidebarlist (R-7.1), Seitenleiste und Liste nach dem Drehen splitview, oberster Eintrag des Inhalts scrollview (R-8.1), Suche ein und aus searchfield, ‚Zuletzt gelöscht‘ recentlydeleted, R-1.13 tests/beans.mjs. Safari mit später Höhe fester Elemente (RLB-130) in der App.
 import { scrollanchorHandle } from './handle.mjs';
 

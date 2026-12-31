@@ -1,4 +1,4 @@
-// Prüfungen der Bean application (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs application. T-9 bis T-12 (APD-195) stammen aus tests/offline.mjs.
+// Prüfungen der Bean application (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs application. APD-195/T-9 bis T-12 stammen aus tests/offline.mjs.
 // Anderswo geprüft: Anmeldung des Service Workers (nur unter https, updateViaCache 'none', R-1.5) und das Neuladen mit einer wirklich neuen Version (R-10.10) in tests/offline.mjs, im Katalog läuft keiner; die Karte selbst in notice; ‚Du bist offline‘ über der Karte in pathmonitor; langes Drücken auf die Versionszeile in menu; Versionskopplung (R-10.3) App gegen AppDesign in tests/doku.mjs; R-1.13 in tests/beans.mjs. Nur am Gerät: Rückkehr in die App.
 import { readFileSync } from 'node:fs';
 import { applicationHandle } from './handle.mjs';

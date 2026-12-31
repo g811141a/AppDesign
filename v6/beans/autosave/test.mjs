@@ -7,21 +7,21 @@ const behaviour = { dark: false }, AT = time => `Automatisch gespeichert um ${ti
 export default {
   invisible: 'Die Bean zeichnet nichts, sie schreibt nur die Zeile unter dem Titel, deren Aussehen gehört zu sheet.',
   steps: [
-    ['Nur ansehen (T-1)', async t => { const h = autosaveHandle(t.page); await h.open(); await t.settle(); await t.elapse(25000); t.is('APD-199/T-1 nach 25 s nichts gespeichert, keine Zeile', [await h.isOpen(), await h.saved(), await h.line(), await t.events()], [true, 'Hafen', '', []]); }],
+    ['Nur ansehen (APD-199/T-1)', async t => { const h = autosaveHandle(t.page); await h.open(); await t.settle(); await t.elapse(25000); t.is('APD-199/T-1 nach 25 s nichts gespeichert, keine Zeile', [await h.isOpen(), await h.saved(), await h.line(), await t.events()], [true, 'Hafen', '', []]); }],
     ['Geschrieben, noch nicht gespeichert', async t => { const h = autosaveHandle(t.page); await h.text.tap(); await h.text.type(' und Markt'); await t.elapse(4000); t.is('R-5.10 vor Ablauf nichts', [await h.saved(), await h.line(), await t.events()], ['Hafen', '', []]); }],
-    ['Nach 10 s gespeichert (T-2)', async t => {   // geschrieben bei 25 s, die nächste Runde ist bei 30 s: spätestens 10 s nach der Änderung
+    ['Nach 10 s gespeichert (APD-199/T-2)', async t => {   // geschrieben bei 25 s, die nächste Runde ist bei 30 s: spätestens 10 s nach der Änderung
       const h = autosaveHandle(t.page); await t.elapse(6000); await t.settle(); t.is('APD-199/T-2 gespeichert, Zeile unter dem Titel', [await h.saved(), await h.line(), await t.events()], ['Hafen und Markt', AT('14:08'), ['save · Hafen und Markt']]); t.is('R-1.8 nie angesagt', (await h.announced()).filter(x => /gespeichert/.test(x)), []);
     }],
     ['Unverändert weiter', async t => { const h = autosaveHandle(t.page); await t.elapse(130000); t.is('R-5.10 ohne neue Änderung nicht noch einmal, die Zeile bleibt', [await h.line(), await t.events()], [AT('14:08'), []]); }],
     ['x fragt', async t => { const h = autosaveHandle(t.page); await h.cancel(); await t.settle(); t.is('R-4.4 auch nach dem Speichern: anders als beim Öffnen', [await h.asks(), await h.isOpen()], [true, true]); }],
     ['Weiter bearbeiten', async t => { const h = autosaveHandle(t.page); await h.keepEditing(); await t.settle(); await h.text.focus(); await h.text.type(', dann Oper'); await t.elapse(10000); t.is('R-5.10 die nächste Änderung', [await h.saved(), await h.line(), await t.events()], ['Hafen und Markt, dann Oper', AT('14:10'), ['save · Hafen und Markt, dann Oper']]); }],
-    ['Verworfen (T-4)', async t => { const h = autosaveHandle(t.page); await h.cancel(); await t.settle(); await h.discard(); await t.settle(); t.is('APD-199/T-4 Stand vom Öffnen', [await h.isOpen(), await h.saved(), await t.events()], [false, 'Hafen', ['revert']]); }],
-    ['Nach dem Schließen (T-5)', async t => { const h = autosaveHandle(t.page); await t.elapse(30000); await h.background(); await h.leavePage(); t.is('APD-199/T-5 speichert nichts mehr', [await h.saved(), await t.events()], ['Hafen', []]); }, behaviour],
-    ['App im Hintergrund (T-3)', async t => {
+    ['Verworfen (APD-199/T-4)', async t => { const h = autosaveHandle(t.page); await h.cancel(); await t.settle(); await h.discard(); await t.settle(); t.is('APD-199/T-4 Stand vom Öffnen', [await h.isOpen(), await h.saved(), await t.events()], [false, 'Hafen', ['revert']]); }],
+    ['Nach dem Schließen (APD-199/T-5)', async t => { const h = autosaveHandle(t.page); await t.elapse(30000); await h.background(); await h.leavePage(); t.is('APD-199/T-5 speichert nichts mehr', [await h.saved(), await t.events()], ['Hafen', []]); }, behaviour],
+    ['App im Hintergrund (APD-199/T-3)', async t => {
       const h = autosaveHandle(t.page); await h.open(); await t.settle(); await h.text.fill('Nur kurz'); await h.foreground(); t.is('App wieder vorn: nichts', await t.events(), []); await h.background(); t.is('APD-199/T-3 sofort gespeichert', [await h.saved(), await t.events()], ['Nur kurz', ['save · Nur kurz']]);
       await h.text.fill('Seite weg'); await h.leavePage(); t.is('R-5.10 auch beim Verlassen der Seite', [await h.saved(), await t.events()], ['Seite weg', ['save · Seite weg']]);
     }, behaviour],
-    ['Häkchen (T-5), danach ohne Änderung', async t => {
+    ['Häkchen (APD-199/T-5), danach ohne Änderung', async t => {
       const h = autosaveHandle(t.page); await h.text.fill('Fertig'); await t.settle(); await h.done(); await t.settle(); t.is('APD-199/T-5 gespeichert und zu', [await h.isOpen(), await h.saved(), await t.events()], [false, 'Fertig', ['save · Fertig']]);
       // im selben Schritt noch einmal auf: Ob das Häkchen im geschlossenen Fenster noch blau ist, hängt in WebKit vom Augenblick ab
       await h.open(); await t.settle(); await h.done(); await t.settle(); t.is('nichts gespeichert', [await h.isOpen(), await h.saved(), await t.events()], [false, 'Fertig', []]);

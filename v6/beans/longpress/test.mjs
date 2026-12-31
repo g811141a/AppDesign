@@ -1,4 +1,4 @@
-// Prüfungen der Bean longpress (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs longpress. Die Fälle T-5 und T-6 (APD-135) und Y-8 stammen aus tests/katalog.mjs, L-1 bis L-4 (APD-76) und B-5 bis B-8 (APD-105) aus tests/ablauf.mjs.
+// Prüfungen der Bean longpress (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs longpress. Die Fälle APD-135/T-5 und T-6 und Y-8 stammen aus tests/katalog.mjs, L-1 bis L-4 (APD-76) und B-5 bis B-8 (APD-105) aus tests/ablauf.mjs.
 // Anderswo geprüft: Kontextmenü menu, Rückmeldung beim Berühren highlight (R-3.6), Entfernen eines Smileys emojibar, R-1.15 Safari-Modell in tests/ablauf.mjs. Nur am Gerät: die Smiley-Leiste mit dem Finger ziehen.
 import { checkAnheben, checkLangDruecken } from '../../../tests/ablauf.mjs';
 import { longpressHandle } from './handle.mjs';
@@ -30,7 +30,7 @@ export default {
       await t.page.evaluate(() => { const html = AD.segmentedcontrol.html('<button type="button" id="ownInside" data-value="a">😀</button>'); AD.presentation.present('sheet', `<form method="dialog">${AD.dlgHead('Smileys')}<div class="dlg-body">${html}</div></form>`, {}); AD.createLongpress(document.querySelector('#ownInside'), { minimumPressDuration: 5000 }); }); await t.settle();
       const h = longpressHandle(t.page, '#ownInside'); await h.down(); await t.settle(); const c = (await h.look()).circle; t.is('APD-107/S-7 im offenen Fenster, nicht dahinter', c.host, 'DIALOG'); t.ok('mittig', c.offset <= 1); await h.cancel(); await t.settle(); t.is('pointercancel senkt', (await h.look()).lifted, false); await t.page.locator('#dlgX').click(); await t.settle();
     }, behaviour],
-    ['Bewegung reduzieren (T-6)', async t => {
+    ['Bewegung reduzieren (APD-135/T-6)', async t => {
       await t.page.emulateMedia({ reducedMotion: 'reduce' }); const h = await show(t, SLOW); await h.down(); await t.settle(); const l = await h.look(); t.is('APD-135/T-6 nur Schatten', [l.lifted, l.scale, l.shadow], [true, 1, true]); await h.up(); const s = await show(t, SMILEY); await s.down(); await t.settle(); t.is('APD-135/T-6 Kreis ohne Wachsen', (await s.look()).circle.scale, 1); await s.up(); await t.page.emulateMedia({ reducedMotion: null }); await t.settle();
     }, behaviour],
     ['Frist', async t => {
@@ -42,8 +42,8 @@ export default {
     ['Punkt gewählt', async t => { await t.page.locator('.menu .mi').evaluate(b => b.click()); await t.settle(); t.is('APD-136/Y-8 Menü zu, Kachel frei', [await menus(t.page), lifts(await t.events()), await t.page.locator(FIRST).evaluate(e => e.classList.contains('on'))], [0, ['Menüpunkt gewählt'], false]); }],
     ['Angetippt', async t => { await t.page.locator(SECOND).click(); await t.settle(); t.is('tap', [await t.events(), await menus(t.page)], [['tap · Kachel 2'], 0]); }, behaviour],
     // mit echter Dauer, Finger und Maus: seitlich ziehen, erst still und dann ziehen, höchstens 10 px wackeln
-    ['Ziehen ist kein langes Drücken (T-5)', async t => { await show(t, FIRST); t.is('APD-76/L-1 bis APD-76/L-4', await checkLangDruecken(t.page, { sel: FIRST, frage: '.menu' }), []); await t.settle(); }, behaviour],
-    ['Anheben wie im Katalog geprüft (T-5)', async t => { await show(t, FIRST); t.is('APD-105/B-5 bis APD-105/B-8', await checkAnheben(t.page, { sel: FIRST, frage: '.menu' }), []); await t.settle(); }, behaviour],
+    ['Ziehen ist kein langes Drücken (APD-135/T-5)', async t => { await show(t, FIRST); t.is('APD-76/L-1 bis APD-76/L-4', await checkLangDruecken(t.page, { sel: FIRST, frage: '.menu' }), []); await t.settle(); }, behaviour],
+    ['Anheben wie im Katalog geprüft (APD-135/T-5)', async t => { await show(t, FIRST); t.is('APD-105/B-5 bis APD-105/B-8', await checkAnheben(t.page, { sel: FIRST, frage: '.menu' }), []); await t.settle(); }, behaviour],
     ['Abgemeldet', async t => { await t.page.locator('#bkLpAb').click(); await t.settle(); await t.events(); const h = await show(t, THIRD); await h.down(); await t.settle(); t.is('APD-135/T-5 nach disconnect() kein Anheben, kein Menü', [(await h.look()).lifted, await menus(t.page)], [false, 0]); await h.up(); await h.click(); t.is('kein Antippen', await t.events(), []); }, behaviour],
     ['Schnittstelle', async t => {
       t.is('Einstellungen, Ereignisse, abmelden', await t.page.evaluate(async () => {

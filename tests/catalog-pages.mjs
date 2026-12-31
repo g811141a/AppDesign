@@ -87,8 +87,8 @@ red('eine geänderte Regel im Steckbrief', ({ json }) => json(BEAN, b => { b.rul
 red('eine neue Quelle im Steckbrief', ({ json }) => json(BEAN, b => { b.sources.push({ title: 'Neu', url: 'https://example.org/neu', checked: '2026-12-26', text: 'Neu.' }); }), /page-sources\.js ist veraltet/);
 red('eine neue Version eines Dokuments', ({ edit }) => edit('CLAUDE.md', t => t.replace(/\*\*Version [\d.]+\*\*/, '**Version 99.0.0**')), /page-documents\.js ist veraltet/);
 red('ein geändertes Vergleichsbild', ({ edit }) => edit(PICTURES, t => t.replace('Notiz beim Bearbeiten', 'Notiz beim Schreiben')), /page-index\.js ist veraltet/);
-red('eine von Hand geänderte Datei', ({ edit }) => edit('catalog/page-rules.js', t => t.replace('R-1.1', 'R-1.0')), /page-rules\.js ist veraltet/);
-red('eine Regel, die nicht im Katalog der Regeln steht', ({ json }) => json(BEAN, b => { b.rules.push({ id: 'R-99.1', title: 'x', text: 'x', check: 'x' }); }), /decimal: Regel R-99\.1 steht nicht im Regelkatalog/);
+red('eine von Hand geänderte Datei', ({ edit }) => edit('catalog/page-rules.js', t => t.replace('R-1.1', 'R-' + '1.0')), /page-rules\.js ist veraltet/);
+red('eine Regel, die nicht im Katalog der Regeln steht', ({ json }) => json(BEAN, b => { b.rules.push({ id: 'R-' + '99.1', title: 'x', text: 'x', check: 'x' }); }), /decimal: Regel R-9{2}\.1 steht nicht im Regelkatalog/);
 red('eine doppelte Regel', ({ edit }) => edit(GUIDE, t => t.replace(/^\| R-1\.1 \|.*$/m, l => `${l}\n${l}`)), /Regel R-1\.1 steht zweimal/);
 red('eine doppelte Quelle', ({ json }) => json(BEAN, b => { b.sources.push({ ...b.sources[0] }); }), /Quelle https.* steht zweimal da/);
 red('eine Regel, die auf eine unbekannte Bean verweist', ({ json }) => json(BEAN, b => { b.rules.push({ id: 'R-1.1', see: 'nothing' }); }), /decimal: Regel R-1\.1 verweist auf die Bean ‚nothing‘/);

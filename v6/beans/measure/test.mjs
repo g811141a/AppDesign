@@ -1,5 +1,5 @@
 // Prüfungen des Messmodus (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs measure. Zu sehen auf der Seite von presentation, dort steht er im Mehr-Menü der zweiten Kopfzeile.
-// F1 bis F12 (APD-27), F-1 bis F-9 (APD-77), T-7 (APD-149) aus tests/ablauf.mjs (checkMessung), F-22 und F-23 (APD-67) aus checkNavigation, Q-10 (APD-68), W-67 aus checkWischen, B-16 (APD-36).
+// F1 bis F12 (APD-27), F-1 bis F-9 (APD-77), APD-149/T-7 aus tests/ablauf.mjs (checkMessung), F-22 und F-23 (APD-67) aus checkNavigation, Q-10 (APD-68), W-67 aus checkWischen, B-16 (APD-36).
 // Anderswo geprüft: Platz im Mehr-Menü nach der Darstellung ReiseLogBuch/tests/ablauf-markierung-menues.mjs, Nachspielen der Messungen vom Gerät tests/abspielen.mjs mit ablauf-abspielen. Nur am Gerät: Messung und Teilen.
 // Solange gemessen wird, fordert die Bean jedes Bild an. Schritte, die mit laufender Messung enden, halten das an (freeze), sonst ruht die Seite nie
 import { splitviewHandle } from '../splitview/handle.mjs';
@@ -41,7 +41,7 @@ export default {
       const h = handle(t); await h.escape(); await t.settle(); await h.timeUp(); const last = (await h.lines()).slice(-2); t.is('APD-27/F7 endet von selbst', [await h.running(), last[0].endsWith('! grenze'), last[1]], [false, true, '# Ende nach 301 s · Grenze erreicht']); await t.page.evaluate(() => { AD.measureAllowed = false; });
       await h.openMenuAfter(301, 1400); await t.settle(); t.is('APD-77/F-8 der Punkt bleibt, auch ohne Freischaltung', tail(await h.items()), ['Messung beenden und teilen · beendet · 5:01 · 1.400 Zeilen', ...REST]); await t.page.evaluate(() => { AD.measureAllowed = true; });
     }],
-    ['Teilen-Menü offen (T-7)', async t => {
+    ['Teilen-Menü offen (APD-149/T-7)', async t => {
       const h = await menu(t); await h.share(); await h.choose(); await t.settle(); t.is('APD-149/T-7 eine laufende Aktion auf dem Stapel, die Schaltfläche bleibt blau, Menü zu', [await h.stack(), (await h.source()).tinted, await h.menus()], ['activity', true, 0]); const [name, type, text] = (await h.files())[0]; t.is('APD-27/F8 Datei', [name, type, text.split('\n').length, text.endsWith('\n')], ['messung-2026-11-19-1407.txt', 'text/plain', 1403, true]);
     }],
     ['Teilen abgebrochen', async t => { const h = handle(t); await h.finish('AbortError'); await t.settle(); t.is('die Messung bleibt, die Schaltfläche ist frei', [await h.running(), await h.stack(), (await h.source()).tinted], [false, '', false]); await h.openMenuAfter(301, 1400); await t.settle(); t.is('und lässt sich noch einmal teilen', tail(await h.items()), ['Messung beenden und teilen · beendet · 5:01 · 1.400 Zeilen', ...REST]); }],

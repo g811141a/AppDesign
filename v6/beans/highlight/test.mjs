@@ -1,4 +1,4 @@
-// Prüfungen der Bean highlight (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs highlight. Die Fälle T-2 bis T-4 und T-7 (APD-135) stammen aus tests/katalog.mjs, B-1 bis B-4 und S-1 bis S-13 aus tests/ablauf.mjs (checkBeruehren).
+// Prüfungen der Bean highlight (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs highlight. Die Fälle APD-135/T-2 bis T-4 und T-7 stammen aus tests/katalog.mjs, B-1 bis B-4 und S-1 bis S-13 aus tests/ablauf.mjs (checkBeruehren).
 // Anderswo geprüft: Anheben beim langen Drücken longpress (R-3.5), blaue Tönung sourcehighlight, R-1.15 Safari-Modell in tests/ablauf.mjs. createHighlight ist nicht öffentlich, darum nur die eine Bean der Seite mit den Voreinstellungen. Rollen ohne Aufblitzen ist nur am Gerät zu sehen.
 import { checkBeruehren, wischKlick } from '../../../tests/ablauf.mjs';
 import { highlightHandle } from './handle.mjs';
@@ -42,9 +42,9 @@ export default {
       await r.show(); await t.settle(); await r.down(); await t.settle(); await t.page.locator(LIST).evaluate(l => { l.scrollTop += 30; }); await t.settle(); t.is('APD-105/B-4 gerollt', await on(r), [false, null]); await r.up(); await r.click(); t.is('und löst nichts aus', await t.events(), []); await t.page.locator(LIST).evaluate(l => { l.scrollTop = 0; }); await t.settle();
     }, behaviour],
     // jede Prüfung mit echter Dauer: Verzug 80 ms, wegziehen und liegen lassen, Loslassen blendet aus
-    ['Schaltfläche wie im Katalog geprüft (T-2)', async t => { await highlightHandle(t.page, BUTTON).show(); await t.settle(); t.is('APD-135/T-2', await checkBeruehren(t.page, { knopf: BUTTON }), []); }, behaviour],
-    ['Zeile wie im Katalog geprüft (T-3)', async t => { await highlightHandle(t.page, ROW).show(); await t.settle(); t.is('APD-135/T-3', await checkBeruehren(t.page, { zeile: ROW, rollen: LIST }), []); }, behaviour],
-    ['Wischen tippt nie an (T-7)', async t => {
+    ['Schaltfläche wie im Katalog geprüft (APD-135/T-2)', async t => { await highlightHandle(t.page, BUTTON).show(); await t.settle(); t.is('APD-135/T-2', await checkBeruehren(t.page, { knopf: BUTTON }), []); }, behaviour],
+    ['Zeile wie im Katalog geprüft (APD-135/T-3)', async t => { await highlightHandle(t.page, ROW).show(); await t.settle(); t.is('APD-135/T-3', await checkBeruehren(t.page, { zeile: ROW, rollen: LIST }), []); }, behaviour],
+    ['Wischen tippt nie an (APD-135/T-7)', async t => {
       for (const target of [SWIPE, '#bkHlListe [data-z="3"]']) { await highlightHandle(t.page, target).show(); await t.settle(); const w = await wischKlick(t.page, target, [[-10, 0], [-20, 0], [-30, 0]], { tipp: true }); t.is(`APD-135/T-7 ${target}: gewischt gesperrt, gleich danach getippt einmal`, [w.wisch, w.tipp], [0, 1]); }
       await t.events(); await t.page.locator('#bkHlEigen').evaluate(b => b.click()); t.is('APD-135/T-7 click(element) kommt trotz Sperre an', await t.events(), ['Wischfläche angetippt', 'click(element) · Sperre bleibt']);
     }, behaviour],
