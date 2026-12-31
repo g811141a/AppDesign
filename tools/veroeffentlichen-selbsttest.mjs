@@ -49,6 +49,8 @@ process.exit(process.env.SCHEIN_IMPORT_ROT ? 1 : 0);
 `);
   return { ad: dirs.AppDesign, app: dirs.ReiseLogBuch, imp };
 }
+// Die App liest die Messungen schon am neuen Ort, wie nach ihrer ersten Version seit der Umbenennung. Sonst ändert vorbereiten ihre Prüfungen, und die Stufen Text und Werkzeug scheiden zu Recht aus (APD-149/NA-9)
+const atNewPlace = k => { for (const f of readdirSync(join(k.app, 'tests')).filter(f => f.endsWith('.mjs'))) if (lies(k.app, `tests/${f}`).includes('AppDesign/tests/messungen/')) schreibe(k.app, `tests/${f}`, lies(k.app, `tests/${f}`).replaceAll('AppDesign/tests/messungen/', 'AppDesign/tests/recordings/')); };
 const skript = (k, env, ...a) => {
   const r = spawnSync(process.execPath, [join(k.ad, 'tools/veroeffentlichen.mjs'), ...a, '--ad-dir', k.ad], { encoding: 'utf8',
     env: { ...process.env, VEROEFF_WARTE_MS: '1', VEROEFF_PAGES: 'success', ...env } });
@@ -287,7 +289,7 @@ try {
     pruefe(r.code === 1 && /Selbsttest ReiseLogBuch-Import rot gegen Reiselogbuch/.test(r.text) && !/— Prüfungen Reiselogbuch/.test(r.text) && vorher() === stand, 'APD-191/T-2 Selbsttest des Imports rot → Abbruch vor dem Prüflauf, nichts veröffentlicht');
     rmSync(join(k.imp, 'werkzeug/node_modules'), { recursive: true });
     r = skript(k, {}, 'los');
-    pruefe(r.code === 1 && /ReiseLogBuch-Import: tools\/node_modules fehlt – npm install/.test(r.text) && vorher() === stand, 'APD-191/T-3 node_modules des Imports fehlt → Abbruch mit dem Weg');
+    pruefe(r.code === 1 && r.text.includes('ReiseLogBuch-Import: werkzeug/node_modules fehlt – npm install') && vorher() === stand, 'APD-191/T-3 node_modules des Imports fehlt → Abbruch mit dem Weg');
     rmSync(k.imp, { recursive: true });
     r = skript(k, {}, 'los');
     pruefe(r.code === 1 && /ReiseLogBuch-Import liegt nicht neben AppDesign/.test(r.text) && vorher() === stand, 'APD-191/T-3 Repo des Imports fehlt → Abbruch, nichts still ausgelassen');
@@ -458,11 +460,11 @@ try {
     pruefe([m5, m6, m9].every(a => B(a, { ohneCode: true }).stufe === 'text'), 'APD-128/M-17 Gegenprobe: ohne Codevergleich wären M-5, M-6 und M-9 Stufe Text (rot)');
 
     // M-14 bis M-16 und M-13 in Kopien: die Prüfungen der App nachgebildet (tests/alle.mjs mit der echten Liste, schreibt die Aufrufparameter)
-    const appBereit = (aendere) => {
+    const appBereit = (aendere, moved = true) => {
       const k = kopie(), alle = lies(k.app, 'tests/alle.mjs');
       schreibe(k.app, 'tests/alle.mjs', "import { mkdirSync, writeFileSync } from 'node:fs';\n" + alle.replace(/^import .*$/gm, '').replace(/^process\.exit\(await lauf\(.*$/m,
         "mkdirSync('tests/out', { recursive: true }); writeFileSync('tests/out/argv', JSON.stringify(process.argv.slice(2))); writeFileSync('tests/out/wackelt.json', '[]');"));
-      schreibe(k.app, 'index.html', mitMuster(lies(k.app, 'index.html')));
+      schreibe(k.app, 'index.html', mitMuster(lies(k.app, 'index.html'))); if (moved) atNewPlace(k);
       git(k.app, 'add', '-A'); git(k.app, 'commit', '-qm', 'Prüfungen nachgebildet'); git(k.app, 'push', '-q', 'origin', 'HEAD:main'); git(k.app, 'fetch', '-q', 'origin');
       skript(k, {}, 'vorbereiten', '--app', `reiselogbuch=${Y}`);
       ersetze(k.app, 'CHANGELOG.md', /\n## /, `\n## ${Y} – 01.01.2030 (Korrektur)\n\nTestfälle P-99\n\n**P-99/0 – Version prüfen**\n1. Versionszeile ansehen. Erwartet: Reiselogbuch ${Y} · AppDesign ${X0}\n\n## `);
@@ -480,6 +482,9 @@ try {
         git(k.app, 'rev-parse', 'HEAD') === kopf && remote(k, 'app') === app0, 'APD-128/M-14 los --stufe text bei Code-Änderung: Abbruch vor dem Prüflauf mit Grund, Zweig unverändert, nichts gepusht');
       r = skript(k, {}, 'los', '--app', 'reiselogbuch', '--stufe', 'text');
       pruefe(r.code === 1 && /--stufe text nur mit --nur-app/.test(r.text), 'APD-128/M-14 los --stufe text ohne --nur-app: Abbruch'); }
+    // APD-149/NA-9: Die erste Version der App nach der Umbenennung ändert ihre Prüfungen mit und läuft deshalb voll, auch wenn sonst nur ein Text neu ist
+    k = appBereit(textAenderung, false); r = skript(k, {}, 'stufe', '--app', 'reiselogbuch');
+    pruefe(/Vorschlag voll – Grund: [^\n]*AppDesign\/tests\/messungen\/‘ → /.test(r.text), 'APD-149/NA-9 erste Version der App nach der Umbenennung: voll, weil sich ihre Prüfungen mit ändern');
     // M-15 (und M-1 im echten Ablauf): stufe schlägt Text vor, los --stufe text prüft genau diese Liste und markiert den Merge-Commit
     k = appBereit(textAenderung);
     r = skript(k, {}, 'stufe', '--app', 'reiselogbuch');
@@ -509,6 +514,7 @@ try {
     const SELBST = ['tests/lauf-selbsttest.mjs', 'tools/veroeffentlichen-selbsttest.mjs', 'tests/messung.mjs', 'tests/lagebild.mjs'];
     const basis = () => {
       const k = kopie(), alle = lies(k.app, 'tests/alle.mjs');
+      atNewPlace(k);
       schreibe(k.app, 'tests/alle.mjs', "import { mkdirSync, writeFileSync } from 'node:fs';\n" + alle.replace(/^import .*$/gm, '').replace(/^process\.exit\(await lauf\(.*$/m,
         "mkdirSync('tests/out', { recursive: true }); writeFileSync('tests/out/argv', JSON.stringify(process.argv.slice(2))); writeFileSync(process.env.SCHEIN_ARGV || 'tests/out/argv2', JSON.stringify(process.argv.slice(2))); writeFileSync('tests/out/wackelt.json', '[]');"));
       for (const f of SELBST) schreibe(k.ad, f, `import { appendFileSync } from 'node:fs';\nif (process.env.SCHEIN_SELBST) appendFileSync(process.env.SCHEIN_SELBST, '${f}\\n');\n`);
