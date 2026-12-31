@@ -6,3 +6,7 @@ input.ad-decimal-field[type=text] { width: calc(var(--ad-decimal-digits, 4) * 1c
 input.ad-decimal-field.ad-field-clearable[type=text] { padding-right: calc(16px + 20px * var(--k)); }
 /* Einheit nach dem Feld (‚€‘, ‚km‘) normal und so groß wie das Feld – mindestens 16 px wie der Feldtext (R-1.3, R-5.8) */
 .ad-decimal-unit { flex: none; font-weight: 400; font-size: max(16px, var(--t-body)); }
+/* Nur lesen: nur der Text, linksbündig, ohne Rahmen, Fläche und Schatten, so breit wie die Zahl. Die Höhe bleibt, damit beim Umschalten nichts springt.
+   Gesperrt: Die Einheit ist so blass wie das Feld (input:disabled in base/elements.css) */
+input.ad-decimal-field[readonly] { width: calc(var(--ad-decimal-digits, 4) * 1ch + 2px); padding-left: 0; padding-right: 0; text-align: left; border-color: transparent; background: none; box-shadow: none; }
+.ad-decimal-field:disabled ~ .ad-decimal-unit { opacity: .6; }

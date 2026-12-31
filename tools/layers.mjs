@@ -1,11 +1,12 @@
 // AppDesign · tools/layers.mjs – prüft die Schichten: Benutzt ein Teil von v6/ nur, was ihm erlaubt ist? (Zentralkern-Architektur 4.1 und 15.10, Umsetzungsplan Schritt 1.3, APD-149)
 //   node tools/layers.mjs --check          Rückgabewert 1 bei einem neuen Verstoß, bei einem behobenen, der noch in der Liste steht, und bei unbekannten oder doppelten Namen in v6/ und catalog/ (15.5 Nr. 8)
-//   node tools/layers.mjs --count          Verstöße gezählt: wer benutzt was
+//   node tools/layers.mjs --count          Verstöße gezählt: wer benutzt was, fremde CSS-Klassen je Bean
 //   node tools/layers.mjs --tidy           nimmt Behobenes aus der Liste; Neues trägt es nie ein
 //   dazu --root <Ordner> (anderes AppDesign)  und --app <Ordner> (app.js und rules.js einer App mitprüfen)
 // Bekannte Verstöße des alten Codes (Anzahl je Datei und Name) und Ausnahmen mit Grund: tools/layers.json.
 // Vorläufig statt Oxlint, die Entscheidung trifft der Nutzer (notes/APD-149 0078 Oxlint oder eigene Prüfung.md). Prüfung mit Gegenproben: node tests/layers.mjs
-// Nicht erkannt: eval, Bezüge in Texten (CSS-Klasse einer anderen Bean, <input type="file">). Ringe und den Vergleich mit dem Steckbrief prüft tools/beans.mjs.
+// Dazu CSS-Klassen einer anderen Bean (.ad-<Bean>…), im Aussehen und im Code (7.6). Erkannt an ihrem Namen: Klassen ohne diesen Anfang (.side-row) und zusammengesetzte (`ad-${name}`) sieht die Prüfung nicht, die App prüft sie darauf nicht.
+// Nicht erkannt: eval, Bezüge in Texten (<input type="file">). Ringe und den Vergleich mit dem Steckbrief prüft tools/beans.mjs.
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, posix, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -88,14 +89,33 @@ function readUses(files) {
   return uses;
 }
 
+// ---------- CSS-Klassen einer anderen Bean (7.6) ----------
+// files: Datei → Text, .css und .js aus v6/. Kommentare zählen nicht. Welcher Bean eine Klasse gehört, sagt ihr Name; Klassen aus der Grundlage (.ad-check) nennen keine Bean und sind erlaubt
+const CLASS = /(?<![\w-])ad-([a-z]+)(?![a-z0-9_])[\w-]*/g;
+function classUses(files, beans) {
+  const { parse, walk } = parser(), uses = [];
+  for (const [file, text] of files) {
+    const own = layerOf(file) === 'beans' ? idOf(file) : null;
+    const find = (text, line) => { for (const m of text.matchAll(CLASS)) if (beans.has(m[1]) && m[1] !== own) uses.push({ file, line: line + text.slice(0, m.index).split('\n').length - 1, name: `.${m[0]}`, owner: m[1] }); };
+    if (file.endsWith('.css')) find(text.replace(/\/\*[\s\S]*?\*\//g, c => c.replace(/[^\n]/g, ' ')), 1);
+    else walk(parse(file, text).ast, n => { if (n.type === 'Literal' && (typeof n.value === 'string' || n.regex)) find(n.raw, n.loc.start.line); else if (n.type === 'TemplateElement') find(n.value.raw, n.loc.start.line); });
+  }
+  return uses;
+}
+const classWay = ({ file, owner }) => owner === 'appearance' ? 'eine Farbe aus base/tokens.css benutzen, sie wechselt selbst zwischen hell und dunkel' : layerOf(file) === 'base' ? `das Aussehen nach beans/${owner}/bean.css verschieben, was alle brauchen, bekommt in der Grundlage einen eigenen Namen` : layerOf(file) === 'ports' ? 'das Ergebnis zurückgeben'
+  : file.endsWith('.css') ? `in beans/${owner}/bean.css regeln und dort eine Einstellung oder CSS-Variable anbieten` : `die Schnittstelle in beans/${owner}/bean.js benutzen, was fehlt, dort als Eigenschaft, Methode oder Ereignis ergänzen`;
+
 // ---------- Prüfen ----------
 // Alle Verstöße, sortiert: { file, line, name, from, to, text }
 export function violations(root, app) {
-  const v6 = join(root, 'v6'), files = new Map(), cards = {}, found = [];
+  const v6 = join(root, 'v6'), files = new Map(), styles = new Map(), beans = new Set(), cards = {}, found = [];
   for (const f of readdirSync(v6, { recursive: true }).map(f => f.replaceAll('\\', '/')).sort()) {
     if (f.endsWith('.js') && !f.endsWith('/catalog.js')) files.set(f, readFileSync(join(v6, f), 'utf8'));   // catalog.js: Vorführung im Bean-Katalog, kein Teil von AppDesign
+    if (f.endsWith('.css')) styles.set(f, readFileSync(join(v6, f), 'utf8'));
+    if (/^beans\/[^/]+\/./.test(f)) beans.add(idOf(f));
     if (/^beans\/[^/]+\/bean\.json$/.test(f)) cards[partOf(f)] = JSON.parse(readFileSync(join(v6, f), 'utf8'));
   }
+  for (const u of classUses([...files, ...styles], beans)) found.push({ ...u, from: layerOf(u.file), to: 'class', text: `gehört zu beans/${u.owner}. Richtiger Weg: ${classWay(u)} (7.6)` });
   if (app) { for (const f of ['app.js', 'rules.js']) if (existsSync(join(app, f))) files.set(f, readFileSync(join(app, f), 'utf8')); if (!files.has('app.js')) throw new Error(`${app} hat keine app.js`); }
   for (const f of files.keys()) if (!LAYERS.includes(layerOf(f))) throw new Error(`v6/${f} gehört zu keiner Schicht (base, flow, beans, ports)`);
   for (const u of readUses(files)) {
@@ -163,14 +183,14 @@ export function compare(all, { exceptions, known }) {
   }
   return { errors, open, tidy };
 }
-const total = known => Object.values(known).flatMap(Object.values).reduce((a, b) => a + b, 0);
+const total = (known, classes) => Object.values(known).flatMap(Object.entries).filter(([name]) => classes === undefined || name.startsWith('.') === classes).reduce((a, [, n]) => a + n, 0);
 
 function main() {
   const argv = process.argv.slice(2), value = o => argv.includes(o) ? argv[argv.indexOf(o) + 1] : null, root = resolve(value('--root') ?? fileURLToPath(new URL('../', import.meta.url))), file = join(root, 'tools/layers.json');
   const list = JSON.parse(readFileSync(file, 'utf8')), all = violations(root, value('--app')), { errors, open, tidy } = compare(all, list);
   if (argv.includes('--count')) {
-    const NAME = { app: 'App', flow: 'Ablauf', beans: 'Beans', ports: 'Anschlüsse', base: 'Grundlage', device: 'Gerät', page: 'Seite' }, n = {}; for (const v of open) { const k = `${NAME[v.from]} → ${NAME[v.to]}`; n[k] = (n[k] ?? 0) + 1; }
-    console.log([...Object.entries(n).map(([k, c]) => `${k}: ${c}`), `zusammen ${open.length}, dazu ${all.length - open.length} durch Ausnahmen erlaubt`].join('\n'));
+    const NAME = { app: 'App', flow: 'Ablauf', beans: 'Beans', ports: 'Anschlüsse', base: 'Grundlage', device: 'Gerät', page: 'Seite' }, n = {}; for (const v of open) { const k = v.to === 'class' ? `CSS-Klassen ${v.file.endsWith('.css') ? 'im Aussehen' : 'im Code'}: ${v.from === 'base' ? 'Grundlage' : idOf(v.file)} → ${v.owner}` : `${NAME[v.from]} → ${NAME[v.to]}`; n[k] = (n[k] ?? 0) + 1; }
+    console.log([...Object.entries(n).map(([k, c]) => `${k}: ${c}`), `zusammen ${open.length}, davon ${open.filter(v => v.to === 'class').length} CSS-Klassen, dazu ${all.length - open.length} durch Ausnahmen erlaubt`].join('\n'));
   } else if (argv.includes('--tidy')) {
     const lines = o => Object.entries(o).map(([f, names]) => `    ${JSON.stringify(f)}: ${JSON.stringify(names)}`).join(',\n');
     writeFileSync(file, `{\n  "exceptions": [\n${list.exceptions.map(e => `    ${JSON.stringify(e)}`).join(',\n')}\n  ],\n  "known": {\n${lines(tidy)}\n  }\n}\n`);
@@ -178,7 +198,7 @@ function main() {
   } else if (argv.includes('--check')) {
     errors.push(...nameErrors(root));
     if (errors.length) { console.error(errors.map(e => `✗ layers: ${e}`).join('\n')); process.exit(1); }
-    console.log(`✓ layers: kein neuer Verstoß gegen die Schichten, ${total(list.known)} bekannte im alten Code, kein unbekannter und kein doppelter Name`);
+    console.log(`✓ layers: kein neuer Verstoß gegen die Schichten, ${total(list.known, false)} bekannte im alten Code, dazu ${total(list.known, true)} bekannte CSS-Klassen anderer Beans, kein unbekannter und kein doppelter Name`);
   } else { console.error('Aufruf: node tools/layers.mjs --check | --count | --tidy [--root <Ordner>] [--app <Ordner>]'); process.exit(1); }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) { try { main(); } catch (e) { console.error(`✗ layers: ${e.message}`); process.exit(1); } }

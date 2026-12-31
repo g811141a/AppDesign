@@ -1,7 +1,7 @@
-// AppDesign · Prüfung von tools/layers.mjs, den Schichten in v6/ (Zentralkern-Architektur 15.10, Umsetzungsplan Schritt 1.3, APD-149/LA-1 bis APD-149/LA-7)
+// AppDesign · Prüfung von tools/layers.mjs, den Schichten in v6/ (Zentralkern-Architektur 15.10, Umsetzungsplan Schritt 1.3, APD-149/LA-1 bis APD-149/LA-8)
 // Zu jeder Zeile der Tabelle in 15.10 ein eingebauter Verstoß in einem kleinen Baum auf Zeit; jeder muss rot werden und Datei, Zeile und richtigen Weg nennen.
 // Aufruf: node tests/layers.mjs (braucht kein Playwright). Gegenproben, müssen rot werden:
-//   --gegenprobe device   Gerätezugriffe nicht erkannt · --gegenprobe owner   fremde Namen nicht erkannt · --gegenprobe known   Neues zählt nicht · --gegenprobe scope   Gültigkeitsbereich nicht beachtet · --gegenprobe names   unbekannte und doppelte Namen nicht gemeldet
+//   --gegenprobe device   Gerätezugriffe nicht erkannt · --gegenprobe owner   fremde Namen nicht erkannt · --gegenprobe known   Neues zählt nicht · --gegenprobe scope   Gültigkeitsbereich nicht beachtet · --gegenprobe names   unbekannte und doppelte Namen nicht gemeldet · --gegenprobe classes   CSS-Klassen anderer Beans nicht erkannt
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const at = process.argv.indexOf('--gegenprobe'), broken = at >= 0 ? process.argv[at + 1] : null;
 const root = fileURLToPath(new URL('../', import.meta.url)), dir = mkdtempSync(join(tmpdir(), 'layers-')), errors = [], check = (ok, text) => { if (!ok) errors.push(text); };
 process.on('exit', () => rmSync(dir, { recursive: true, force: true }));
-const WEAKER = { names: ['errors.push(...nameErrors(root));', ''], device: ["from !== 'ports' && DEVICE.has(u.name)", 'false'], owner: ['!allowed(u.file, u.to, cards)', 'false'], known: ['now.length > before', 'false'], scope: ['new Set(globalScope.through.map(r => r.identifier))', '{ has: () => true, *[Symbol.iterator]() { const l = []; (function w(n) { if (!n || typeof n !== "object") return; if (n.type === "Identifier") l.push(n); for (const v of Object.values(n)) w(v); })(ast); yield* l; } }'] };
+const WEAKER = { classes: ['beans.has(m[1]) && m[1] !== own', 'false'], names: ['errors.push(...nameErrors(root));', ''], device: ["from !== 'ports' && DEVICE.has(u.name)", 'false'], owner: ['!allowed(u.file, u.to, cards)', 'false'], known: ['now.length > before', 'false'], scope: ['new Set(globalScope.through.map(r => r.identifier))', '{ has: () => true, *[Symbol.iterator]() { const l = []; (function w(n) { if (!n || typeof n !== "object") return; if (n.type === "Identifier") l.push(n); for (const v of Object.values(n)) w(v); })(ast); yield* l; } }'] };
 let code = readFileSync(`${root}tools/layers.mjs`, 'utf8');
 if (broken) { const [from, to] = WEAKER[broken] ?? []; if (!from || !code.includes(from)) { console.error(`✗ layers: Gegenprobe ‚${broken}‘ gibt es nicht oder sie passt nicht mehr`); process.exit(2); } code = code.replace(from, () => to); }
 writeFileSync(join(dir, 'layers.mjs'), code); cpSync(`${root}tools/external.mjs`, join(dir, 'external.mjs'));
@@ -22,7 +22,7 @@ const now = run('--root', root, '--check'); check(now.code === 0, `APD-149/LA-1 
 
 // Kleiner Baum: field nennt im Steckbrief notice und den Anschluss share, nicht alert und nicht storage
 const TREE = { 'v6/base/html.js': 'const setHtml = () => {};', 'v6/base/text.js': 'const plural = n => n;', 'v6/flow/container.js': 'const createContainer = () => {};', 'v6/flow/launch.js': 'const launch = () => {};', 'v6/beans/alert/bean.js': 'const createAlert = () => {};', 'v6/beans/alert/layout.js': 'const alertLayouts = [];',
-  'v6/beans/notice/bean.js': 'const createNotice = () => {};', 'v6/beans/field/bean.js': 'const createField = () => {};', 'v6/beans/field/bean.json': '{"requires":["notice"],"optional":[],"ports":["share"]}', 'v6/ports/share/port.js': 'const shareFiles = () => {};', 'v6/ports/storage/port.js': 'const pageStorage = {};',
+  'v6/beans/notice/bean.js': 'const createNotice = () => {};', 'v6/beans/field/bean.js': 'const createField = () => {};', 'v6/beans/field/bean.json': '{"requires":["notice"],"optional":[],"ports":["share"]}', 'v6/beans/field/bean.css': '.ad-field { width: 1px; }', 'v6/base/elements.css': '.ad-check { width: 1px; }', 'v6/ports/share/port.js': 'const shareFiles = () => {};', 'v6/ports/storage/port.js': 'const pageStorage = {};',
   'app/app.js': 'const app = AD.createContainer();', 'app/rules.js': 'const rules = {};', 'tools/layers.json': '{"exceptions":[],"known":{}}' };
 let n = 0;
 function tried(file, line, { module, list } = {}) {
@@ -80,5 +80,23 @@ for (const [what, file, line, message] of [
 ]) { const r = named(file, line); check(r.code === 1 && r.text.includes(message), `APD-149/LA-7 ${what} wird nicht gemeldet: ${line} → ${r.text.trim().slice(0, 300)}`); }
 for (const [file, line] of [[FIELD, 'const o = { get a() { return 1; }, set a(v) {} };'], [FIELD, 'class A { a() {} static a() {} }'], [FIELD, 'const o = () => { const n = 1; return () => { const n = 2; return n; }; };'], ['v6/beans/alert/bean.css', '.b { width: var(--b, 2px); }']]) { const r = named(file, line); check(r.code === 0, `APD-149/LA-7 Fehlalarm: ${line} → ${r.text.trim().slice(0, 300)}`); }
 
+// LA-8 CSS-Klassen einer anderen Bean (7.6): im Aussehen und im Code, field nennt notice im Steckbrief und darf ihre Klassen trotzdem nicht benutzen
+const CSS = 'v6/beans/field/bean.css', LOOK = 'v6/base/elements.css';
+for (const [what, file, line, way] of [
+  ['im Aussehen', CSS, '.ad-field .ad-notice-line { width: 2px; }', '‚.ad-notice-line‘: gehört zu beans/notice. Richtiger Weg: in beans/notice/bean.css regeln'], ['als Zustand', CSS, '.ad-field:not(.ad-alert) { width: 2px; }', '‚.ad-alert‘'], ['über das Attribut', CSS, '[class*="ad-alert-row"] { width: 2px; }', '‚.ad-alert-row‘'],
+  ['mit querySelector', FIELD, "document.querySelector('.x > .ad-notice');", '‚.ad-notice‘: gehört zu beans/notice. Richtiger Weg: die Schnittstelle in beans/notice/bean.js benutzen'], ['mit classList', FIELD, "document.body.classList.contains('ad-notice-line');", '‚.ad-notice-line‘'], ['in HTML', FIELD, '`<b class="x ad-alert-row">${1}</b>`;', '‚.ad-alert-row‘'],
+  ['im Anschluss', PORT, "document.querySelector('.ad-notice');", 'das Ergebnis zurückgeben'], ['im Ablauf', FLOW, "document.querySelector('.ad-notice');", 'Schnittstelle in beans/notice/bean.js'], ['in der Grundlage, Code', BASE, "document.querySelector('.ad-notice');", 'nach beans/notice/bean.css verschieben'], ['in der Grundlage, Aussehen', LOOK, '.ad-notice { width: 2px; }', 'nach beans/notice/bean.css verschieben'],
+]) red('APD-149/LA-8', `eine CSS-Klasse einer anderen Bean ${what}`, file, line, way);
+const lines = tried(FIELD, '`\n\n<b class="ad-alert">`;'); check(lines.text.includes('beans/field/bean.js:4 '), `APD-149/LA-8 falsche Zeile in einem langen Text: ${lines.text.trim().slice(0, 200)}`);
+for (const [file, line] of [[CSS, '.ad-field-clear .ad-check, .ad-fieldset, .x-ad-notice { width: 2px; }'], [CSS, '/* .ad-notice */ .ad-field { --ad-notice-height: 2px; }'], [FIELD, "document.querySelector('.ad-field, .ad-checks'); // .ad-notice"], [FIELD, "document.body.style.setProperty('--ad-notice-height', '2px');"], [FIELD, "'ad-notices ad-noticeboard';"], [LOOK, '.ad-checks { width: 2px; }']]) green('APD-149/LA-8', 'keine Klasse einer anderen Bean', file, line);
+// dieselbe Liste wie bei den Schichten: Bekanntes grün, einer mehr rot, Überholtes muss heraus
+const classes = (file, c) => ({ exceptions: [], known: { [file]: { '.ad-notice': c } } }), look = 'beans/field/bean.css';
+green('APD-149/LA-8', 'eine bekannte Klasse', CSS, '.ad-notice { width: 2px; }', { list: classes(look, 1) });
+red('APD-149/LA-8', 'eine zweite neben einer bekannten', CSS, '.ad-notice { width: 2px; } .ad-notice b { width: 2px; }', '2-mal, bekannt 1-mal', { list: classes(look, 1) });
+for (const [file, line, name] of [[CSS, '.ad-field { width: 2px; }', look], [FIELD, "document.querySelector('.ad-field');", 'beans/field/bean.js']]) {
+  const old = tried(file, line, { list: classes(name, 1) }); check(old.code === 1 && old.text.includes(`${name}: ‚.ad-notice‘ ist behoben (0 statt 1)`), `APD-149/LA-8 ein überholter Eintrag bleibt unbemerkt: ${old.text}`);
+  run('--root', old.base, '--tidy'); check(run('--root', old.base, '--check').code === 0, 'APD-149/LA-8 nach --tidy ist die Liste nicht grün');
+}
+
 if (errors.length) { console.error(errors.map(e => `✗ layers: ${e}`).join('\n')); process.exit(1); }
-console.log(`✓ layers: ${now.text.trim().replace(/^✓ layers: /, '')}, ${n} eingebaute Fälle stimmen (APD-149/LA-1 bis LA-7)`);
+console.log(`✓ layers: ${now.text.trim().replace(/^✓ layers: /, '')}, ${n} eingebaute Fälle stimmen (APD-149/LA-1 bis LA-8)`);

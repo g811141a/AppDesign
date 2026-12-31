@@ -1,4 +1,5 @@
 // Prüfungen der Bean decimal (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs decimal. Die Fälle S-70 bis S-77 und S-102 stammen aus tests/katalog.mjs.
+import { textGroesseSetzen } from '../../../tests/ablauf.mjs';
 import { decimalHandle } from './handle.mjs';
 
 const M = 'bkDcMoney', K = 'bkDcKm', name = id => id === M ? 'Betrag' : 'Kilometer';
@@ -42,7 +43,8 @@ const behaviour = { dark: false }, state = async ({ page, settle }, name) => { a
 export default {
   objects: () => document.querySelector('#bkProbe').__decimal,
   // Namen wie bei jedem Eingabefeld (Zentralkern-Architektur 7.9), 5.26.0 kennt sie nicht
-  changes: ['bkDcMoney', 'bkDcKm'].flatMap(id => ['required', 'disabled', 'readOnly', 'error', 'focus', 'disconnect'].map(name => ({ text: `${id}: Name ‚${name}‘ ist neu`, why: 'Schritt 2.1, 7.9 und 7.4' }))),
+  changes: [...['bkDcMoney', 'bkDcKm'].flatMap(id => ['required', 'disabled', 'readOnly', 'error', 'focus', 'disconnect'].map(name => ({ text: `${id}: Name ‚${name}‘ ist neu`, why: 'Schritt 2.1, 7.9 und 7.4' }))),
+    { picture: '#bkDcMoneyBox .ad-decimal-unit', why: 'Gesperrt ist auch die Einheit blass (Nutzer 31.12.2026, Muster E)', steps: ['Gesperrt'] }],
   field: { value: 4850.5, typed: '4850,5', shown: '4.850,50' },
   steps: [
     ['Ansehen', async ({ page, is, ok }) => {
@@ -150,10 +152,26 @@ export default {
     }, behaviour],
     // Zustände (7.9): Pflichtfeld, gesperrt und Fehler sehen aus wie bisher, alt zeigt sie über Attribute und AD.field.setError. Was jedes Eingabefeld kann, prüft tests/fields.mjs
     ['Pflichtfeld', async t => { const h = decimalHandle(t.page, M); await h.set(4850); await state(t, 'required'); t.ok('VoiceOver erfährt es', await h.required()); }],
-    ['Gesperrt', async t => { await state(t, 'required'); await state(t, 'disabled'); t.is('gesperrt, der Betrag bleibt', [await decimalHandle(t.page, M).blocked(), await decimalHandle(t.page, M).text()], [true, '4.850,00']); }],
+    ['Gesperrt', async t => { await state(t, 'required'); await state(t, 'disabled'); t.is('gesperrt, der Betrag bleibt', [await decimalHandle(t.page, M).blocked(), await decimalHandle(t.page, M).text()], [true, '4.850,00']);
+      if (t.side === 'neu') { const l = await decimalHandle(t.page, M).look(); t.is('die Einheit ist so blass wie das Feld, der Rahmen bleibt', [l.unit, l.frame, l.area], [l.field, true, true]); t.ok('beide sind blass', Number(l.field) < 1); } }],
     ['Fehler', async t => { await state(t, 'disabled'); await state(t, 'error'); t.is('Meldung unter dem Feld, mit ihm verbunden', await decimalHandle(t.page, M).error(), ['Bitte den Betrag prüfen.', 'true']); }],
     ['Fehler mit Cursor', async t => { const h = decimalHandle(t.page, M); await h.tap(); await t.settle(); const l = await h.layout(); t.ok('Zahl und ⓧ passen weiter ins Feld', l.fits && l.clearInside && l.inPage); }],
     ['Fehler weg', async t => { await decimalHandle(t.page, M).leave(); await state(t, 'error'); t.is('keine Meldung mehr', await decimalHandle(t.page, M).error(), ['', null]); }],
+    // Nur lesen (Nutzer 31.12.2026): Text und Einheit ohne Rahmen, Fläche und Schatten, linksbündig. Auf einer eigenen Seite, weil 5.26.0 weiter ein Feld zum Eingeben zeigt
+    ['Nur lesen', t => t.onDevice({}, async page => {
+      const h = decimalHandle(page, M), before = await h.look(), idle = () => page.evaluate(() => window.__idle()), press = async () => { await page.click('#bkDc-readOnly'); await idle(); };
+      const look = async what => {
+        const { fits, inPage, unitBeside } = await h.layout(); t.ok(`${what}: Zahl ganz zu sehen, Einheit daneben, in der Seite`, fits && inPage && unitBeside); if (t.side !== 'neu') return;
+        const l = await h.look(); t.is(`${what}: [Rahmen, Fläche, Schatten, Deckkraft]`, [l.frame, l.area, l.shadow, l.field, l.unit], [false, false, false, '1', '1']);
+        t.ok(`${what}: Zahl am linken Rand (${l.start}), Einheit gleich dahinter (${l.gap})`, l.start >= 0 && l.start < 2 && l.gap >= 9 && l.gap < 24); return l;
+      };
+      t.is('vorher ein Feld zum Eingeben', [before.frame, before.area], [true, true]); await press();
+      const l = await look('nur lesen'); if (l) t.is('beim Umschalten springt nichts: gleich hoch', l.height, before.height);
+      await h.tap(); await idle(); await h.selectAll(); t.is('der Text lässt sich auswählen', await h.selection(), '4.850,00'); await h.type('7'); t.is('aber nicht ändern', await h.readPlain(), ['4.850,00', 4850]); await h.leave();
+      for (const value of [1, 123456789.99]) { await h.set(value); await idle(); await look(`nur lesen, ${value}`); }
+      await h.set(4850); for (const size of ['ax2', 'ax5']) { await textGroesseSetzen(page, size); await idle(); await look(`nur lesen, Schrift ${size}`); }
+      await textGroesseSetzen(page, null); await press(); t.is('danach wieder wie vorher', await h.look(), before); await h.start(null); await h.type('5'); t.is('Eingaben wirken wieder', await h.readPlain(), ['5', 5]);
+    })],
     // Nur neu, auf einer eigenen Seite: 5.26.0 kennt diese Namen nicht
     ['Zustände und Ende (7.4, 7.9)', ({ side, is, onDevice }) => side === 'neu' && onDevice({}, async page => {
       await page.evaluate(() => { const box = document.createElement('div'), place = document.createElement('div'); box.append(place); document.querySelector('#bkProbe').append(box); window.__own = { place, seen: [] }; const d = window.__own.d = AD.createDecimal(place, { id: 'ownField', label: 'Eigenes' }); d.on('change', e => window.__own.seen.push(e.value)); });
@@ -182,6 +200,12 @@ export default {
     finish: { red: ['test'], file: 'beans/decimal/bean.js', from: 'document.activeElement === input) input.blur();', to: 'false) input.blur();', steps: ['Zustände und Ende'] },
     ending: { red: ['test'], file: 'beans/decimal/bean.js', from: 'decimalInputs.get(input)?.disconnect();', to: '', steps: ['Zustände und Ende'] },
     readOnlyPaste: { red: ['field'], file: 'beans/decimal/bean.js', from: 'if (state.readOnly) { show(last); return; }', to: '' },
+    // Aussehen der Zustände (Nutzer 31.12.2026)
+    paleUnit: { red: ['test'], file: 'beans/decimal/bean.css', from: '.ad-decimal-unit { opacity: .6; }', to: '.ad-decimal-unit { opacity: .4; }', steps: ['Pflichtfeld', 'Gesperrt'] },
+    paleGone: { red: ['test', 'picture'], file: 'beans/decimal/bean.css', from: '.ad-decimal-unit { opacity: .6; }', to: '.ad-decimal-unit { }', steps: ['Pflichtfeld', 'Gesperrt'] },
+    readOnlyFrame: { red: ['test'], file: 'beans/decimal/bean.css', from: 'border-color: transparent; background: none; box-shadow: none;', to: '', steps: ['Nur lesen'] },
+    readOnlyRight: { red: ['test'], file: 'beans/decimal/bean.css', from: 'padding-left: 0; padding-right: 0; text-align: left;', to: '', steps: ['Nur lesen'] },
+    readOnlyWide: { red: ['test'], file: 'beans/decimal/bean.js', from: 'if (input) fit(); },', to: '},', steps: ['Nur lesen'] },
     // gewollte Unterschiede: ein überholter Eintrag für Vergleich und Bild wird rot, einer, der zutrifft, nimmt nur seine Stelle aus
     staleText: { red: ['compare'], changes: [{ text: 'bkDcMoney: Name ‚gone‘ ist neu', why: 'Gegenprobe' }], steps: ['geöffnet'] },
     stalePicture: { red: ['picture'], changes: [{ picture: '#bkDcMoney', why: 'Gegenprobe' }], steps: ['geöffnet'] },

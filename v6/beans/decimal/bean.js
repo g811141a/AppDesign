@@ -32,9 +32,9 @@ function createDecimal(element, { maximumFractionDigits = 2, maximumIntegerDigit
     return int.replace(/[.,]/g, '') + (at < 0 ? '' : ',' + s.slice(at + 1));
   };
   let input = null, last = '', number = null, message = null;   // last: der Text, wie ihn die Bean zuletzt gesetzt hat · message: Zeile der Fehlermeldung, erst beim ersten Fehler
-  const show = text => { last = input.value = text;
-    // Breite in Ziffern (Punkt und Komma zählen halb): der breitere aus Text und Mindestbreite, design.css rechnet den Platz für das ⓧ dazu
-    input.style.setProperty('--ad-decimal-digits', Math.max(...[text, minimumWidth, input.placeholder].map(t => t.replace(/[.,]/g, '').length + (t.match(/[.,]/g) || []).length / 2))); };
+  // Breite in Ziffern (Punkt und Komma zählen halb): der breitere aus Text und Mindestbreite, bean.css rechnet den Platz für das ⓧ dazu. Nur lesen: genau so breit wie der Text
+  const fit = () => input.style.setProperty('--ad-decimal-digits', Math.max(...(state.readOnly ? [last || input.placeholder] : [last, minimumWidth, input.placeholder]).map(t => t.replace(/[.,]/g, '').length + (t.match(/[.,]/g) || []).length / 2)));
+  const show = text => { last = input.value = text; fit(); };
   // Gesperrt oder nur lesen: ein Feld mit Cursor vorher verlassen. So ist die Zahl fertig, und das ⓧ ist weg
   const block = (name, on) => { state[name] = Boolean(on); if (state[name] && input && document.activeElement === input) input.blur(); if (input) input[name] = state[name]; };
   const bean = {
@@ -46,7 +46,7 @@ function createDecimal(element, { maximumFractionDigits = 2, maximumIntegerDigit
     get disabled() { return state.disabled; },
     set disabled(on) { block('disabled', on); },
     get readOnly() { return state.readOnly; },
-    set readOnly(on) { block('readOnly', on); },
+    set readOnly(on) { block('readOnly', on); if (input) fit(); },
     get error() { return state.error; },
     // Meldung unter dem Platz, roter Rand, Verbindung und Ansage für VoiceOver wie bei jedem Feld (setError)
     set error(text) {

@@ -37,6 +37,13 @@ export const decimalHandle = (page, id, object = `document.querySelector('#bkPro
     error: () => input.evaluate(f => { const e = document.getElementById(f.getAttribute('aria-describedby')); return [e?.checkVisibility() ? e.textContent : '', f.getAttribute('aria-invalid')]; }),
     required: async () => await input.getAttribute('aria-required') === 'true',
     blocked: () => input.isDisabled(),
+    // Aussehen: Rahmen, Fläche, Schatten, Deckkraft von Feld und Einheit, Abstand der Zahl vom linken Rand und der Einheit von der Zahl. Wie breit die Zahl ist, sagt eine Kopie des Textes
+    look: () => input.evaluate(f => { const s = getComputedStyle(f), u = f.parentElement.querySelector('.ad-decimal-unit'), clear = c => /^(transparent|rgba\(.*, 0\))$/.test(c), copy = document.body.appendChild(document.createElement('span'));
+      copy.textContent = f.value; copy.style.cssText = `position: fixed; white-space: pre; font-family: ${s.fontFamily}; font-size: ${s.fontSize}; font-weight: ${s.fontWeight}; letter-spacing: ${s.letterSpacing}; font-variant-numeric: ${s.fontVariantNumeric}`; const text = copy.getBoundingClientRect().width; copy.remove();
+      const r = f.getBoundingClientRect(), edge = side => parseFloat(s[`padding${side}`]) + parseFloat(s[`border${side}Width`]), start = r.left + (s.textAlign === 'right' ? r.width - edge('Right') - text : edge('Left'));
+      return { frame: !clear(s.borderTopColor) && parseFloat(s.borderTopWidth) > 0, area: !clear(s.backgroundColor), shadow: s.boxShadow !== 'none', field: s.opacity, unit: getComputedStyle(u).opacity, start: start - f.parentElement.getBoundingClientRect().left, gap: u.getBoundingClientRect().left - start - text, height: r.height }; }),
+    // der ausgewählte Text
+    selection: () => input.evaluate(f => f.value.slice(f.selectionStart, f.selectionEnd)),
     unit: () => box.locator('.ad-decimal-unit').textContent(),
     // Lage: rechtsbündig, passt die Zahl ins Feld, liegt ⓧ darin, bleibt alles in der Seite
     layout: () => input.evaluate(f => { const r = f.getBoundingClientRect(), x = f.parentElement.querySelector('.ad-field-clear')?.getBoundingClientRect(), u = f.parentElement.querySelector('.ad-decimal-unit').getBoundingClientRect();
