@@ -187,6 +187,7 @@ export default {
     // Lebenslauf und Zustände: nur in neu
     finish: { red: ['test'], file: 'beans/decimal/bean.js', from: 'document.activeElement === input) input.blur();', to: 'false) input.blur();', steps: ['Zustände und Ende'] },
     ending: { red: ['test'], file: 'beans/decimal/bean.js', from: 'decimalInputs.get(input)?.disconnect();', to: '', steps: ['Zustände und Ende'] },
+    readOnlyPaste: { red: ['field'], file: 'beans/decimal/bean.js', from: 'if (state.readOnly) { show(last); return; }', to: '' },
     // gewollte Unterschiede: ein überholter Eintrag für Vergleich und Bild wird rot, einer, der zutrifft, nimmt nur seine Stelle aus
     staleText: { red: ['compare'], changes: [{ text: 'bkDcMoney: Name ‚gone‘ ist neu', why: 'Gegenprobe' }], steps: ['geöffnet'] },
     stalePicture: { red: ['picture'], changes: [{ picture: '#bkDcMoney', why: 'Gegenprobe' }], steps: ['geöffnet'] },

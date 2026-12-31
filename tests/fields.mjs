@@ -27,7 +27,7 @@ function setUp({ factory, fault, INPUT }) {
     events: [], input: () => document.querySelector(INPUT),
     open(options = {}, keep = false) {
       if (!keep) document.querySelector('#bkProbe').innerHTML = '<button type="button" id="fieldBefore">davor</button><div id="fieldPlace"></div><button type="button" id="fieldAfter">danach</button>';
-      watching = true; try { test.field = wrap(AD[factory](document.querySelector('#fieldPlace'), options), test, options); } finally { watching = false; }
+      listeners.length = 0; watching = true; try { test.field = wrap(AD[factory](document.querySelector('#fieldPlace'), options), test, options); } finally { watching = false; }
       test.events = []; test.off = test.field.on('change', e => test.events.push(e)); return window.__idle();
     },
     active: () => test.input() === document.activeElement, clearButton: () => !!document.querySelector('#bkProbe .ad-field-clear'),
@@ -81,7 +81,7 @@ export async function checkField(page, { create, value, typed, shown, enter = (p
   await set('error', ''); expect('errorEnd', !await read('invalid') && !await read('description') && !await run(() => document.querySelector('#bkProbe').innerText.includes('Zweite Meldung')));
 
   // Lebenslauf (7.4): beendet heißt abgemeldet, und der Platz ist frei für die nächste
-  const idleBefore = await read('listening'); await open(); await set('error', MESSAGE); await run(() => window.__test.field.disconnect()); await idle(); expect('listeners', await read('listening') === idleBefore);
+  await open(); await set('error', MESSAGE); await run(() => window.__test.field.disconnect()); await idle(); expect('listeners', !await read('listening'));
   await run(() => window.__test.input().focus()); await idle(); await events(); await input(); expect('disconnect', !(await events()).length && !await read('invalid') && !await read('description'));
   await open({}, true); await run(() => { document.activeElement.blur(); window.__test.input().focus(); return window.__idle(); }); await set('value', null); await input(); expect('again', same(await events(), [{ value }]));
   return [...red];

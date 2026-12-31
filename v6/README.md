@@ -1,6 +1,6 @@
 # v6: AppDesign in Ordnern
 
-Hier entsteht AppDesign 6. Zurzeit ist es genau die Fassung 5.26.0, nur in Dateien zerlegt: eine je Bean, die Grundlage getrennt. Keine App lädt etwas aus diesem Ordner.
+Hier entsteht AppDesign 6. Es ist die Fassung 5.26.0, in Dateien zerlegt: eine je Bean, die Grundlage getrennt. Umgebaute Dateien nennt `order.json` unter `rebuilt`, alle anderen gleichen 5.26.0 noch Zeichen für Zeichen. Keine App lädt etwas aus diesem Ordner.
 
 | Ordner | Inhalt |
 |---|---|
@@ -9,11 +9,14 @@ Hier entsteht AppDesign 6. Zurzeit ist es genau die Fassung 5.26.0, nur in Datei
 | `ports/<name>/` | Anschluss an das Gerät |
 | `order.json` | in welcher Reihenfolge die Stücke zusammengehören |
 
-**Stücke:** Der Code einer Bean steht in `ui.js` an mehreren Stellen, und die Reihenfolge zählt. Deshalb kann eine Datei aus mehreren Stücken bestehen, getrennt durch die Zeile `/* ===== part ===== */`. In `order.json` steht jede Datei so oft, wie sie Stücke hat: Die erste Nennung meint das erste Stück, die zweite das zweite.
+**Stücke:** Der Code einer Bean steht in `ui.js` an mehreren Stellen, und die Reihenfolge zählt. Deshalb kann eine Datei aus mehreren Stücken bestehen, getrennt durch die Zeile `/* ===== part ===== */`. In `order.json` steht jede Datei so oft, wie sie Stücke hat: Die erste Nennung meint das erste Stück, die zweite das zweite. Eine umgebaute Bean hat je Datei nur noch ein Stück.
+
+**Umgebaut** (`rebuilt` in `order.json`): je Datei der Grund (`why`) und die Zeilen der alten Fassung, die sie ersetzt (`replaces`). Wie eine Bean umgebaut wird: `notes/APD-149 0081 Anleitung Umbau.md`.
 
 **Zusammensetzen:**
 
-- `node tools/assemble.mjs --check` vergleicht das Ergebnis Zeichen für Zeichen mit der Fassung, die in `order.json` unter `source` steht. Eine Datei, die dort nicht genannt ist, wird gemeldet.
+- `node tools/assemble.mjs --check` vergleicht das Ergebnis ohne die umgebauten Dateien Zeichen für Zeichen mit der Fassung, die in `order.json` unter `source` steht. Eine Datei, die dort nicht genannt ist, wird gemeldet.
+- `node tools/assemble.mjs --lines <Datei>` nennt vor einem Umbau die Zeilen für `replaces`.
 - `node tools/assemble.mjs --out <Ordner>` schreibt `ui.js`, `design.css` und `serviceworker.js`.
 - `node tests/assemble.mjs` prüft das Werkzeug und diesen Ordner, mit Gegenproben.
 

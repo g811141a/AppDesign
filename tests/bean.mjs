@@ -274,8 +274,8 @@ async function check(bean, view, theme, { files = NEW, old = OLD, steps: wanted 
   return { found, steps: steps.length, agreed, ...session.count };
 }
 // Die gemeinsame Prüfung aller Eingabefelder (tests/fields.mjs), fault: Name einer Gegenprobe. Ergebnis: Namen der Zusicherungen, die nicht stimmen, und Fehler der Seite
-async function checkInput(bean, fault) {
-  const test = await loadTest(bean), card = JSON.parse(readFileSync(join(root, 'v6/beans', bean, 'bean.json'), 'utf8')), problems = [], { page } = await open(bean, 'neu', NEW, views[0], themes[0], test, card, (kind, text) => problems.push(text));
+async function checkInput(bean, fault, files = NEW) {
+  const test = await loadTest(bean), card = JSON.parse(readFileSync(join(root, 'v6/beans', bean, 'bean.json'), 'utf8')), problems = [], { page } = await open(bean, 'neu', files, views[0], themes[0], test, card, (kind, text) => problems.push(text));
   try { return { red: await checkField(page, { create: `create${bean[0].toUpperCase()}${bean.slice(1)}`, ...test.field }, fault && FAULTS[fault].fault), problems }; } catch (e) { return { red: [], problems: [...problems, `bricht ab: ${e.message.split('\n')[0]}`] }; } finally { await page.close(); }
 }
 // Gleiche Meldung auf beiden Seiten nur einmal; mehr als SHOWN je Schritt stehen in einer Datei
@@ -309,7 +309,7 @@ try {
       await inParallel(names, async name => {
         const c = all[name], view = c?.view ?? views[0], theme = c?.theme ?? themes[0], bad = text => { red++; console.log(`✗ ${bean} · Gegenprobe ‚${name}‘: ${text}`); }; if (!c) return bad(`gibt es nicht (${Object.keys(all).join(', ')})`);
         let files; try { files = broken(c); } catch (e) { return bad(e.message); }
-        const { found } = await check(bean, view, theme, { ...files, steps: c.steps, folder: join(folder, name), axe: c.red.includes('accessibility'), exceptions: c.exceptions, changes: c.changes }), got = Object.keys(KINDS).filter(k => found.some(f => f.kind === k)), words = l => l.map(k => KINDS[k]).join(', ');
+        const { found } = c.red.includes('field') ? { found: (await checkInput(bean, null, files.files)).red.map(n => ({ kind: 'field', step: KINDS.field, text: TEXTS[n] })) } : await check(bean, view, theme, { ...files, steps: c.steps, folder: join(folder, name), axe: c.red.includes('accessibility'), exceptions: c.exceptions, changes: c.changes }), got = Object.keys(KINDS).filter(k => found.some(f => f.kind === k)), words = l => l.map(k => KINDS[k]).join(', ');
         if (!isDeepStrictEqual(got, Object.keys(KINDS).filter(k => c.red.includes(k)))) { report(bean, view, theme, found, join(folder, name)); return bad(`rot in ${words(got) || 'keiner Prüfung'}, soll ${words(c.red) || 'keiner'}`); }
         console.log(`✓ ${bean} · ${browserName} · Gegenprobe ‚${name}‘: ${got.length ? `rot in ${words(got)}, z. B. ${found[0].step}: ${found[0].text.slice(0, 160)}` : 'grün, wie es sein soll'}`);
       });
