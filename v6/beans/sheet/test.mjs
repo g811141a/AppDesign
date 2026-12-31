@@ -79,6 +79,18 @@ export default {
       t.is('APD-23 2 s voll, dann 1 s ausblenden', await t.page.evaluate(async () => { const e = document.querySelector('#ownRow'); for (let i = 0; i < 60 && !e.getAnimations().length; i++) await new Promise(requestAnimationFrame); const a = e.getAnimations()[0], k = a?.effect.getKeyframes(); return a && [a.effect.getTiming().duration, k.map(x => Math.round(x.computedOffset * 100) / 100), k[0].backgroundColor === k[1].backgroundColor]; }), [3000, [0, .67, 1], true]);
       await present(t, 'Nächstes', '<p>Inhalt</p>', { sourceItem: '#adListe [data-id="z1"]' }); t.is('das nächste Fenster beendet sie', await t.page.locator('#ownRow').evaluate(e => e.getAnimations().length), 0); await closeAll(t); await t.page.evaluate(() => { document.querySelector('#ownRow').remove(); });
     }, behaviour],
+    // Ohne Fenster: Die App setzt die Quelle selbst. Alles in einem Aufruf, die Hervorhebung läuft in echter Zeit
+    ['Hervorhebung endet mit der nächsten Quelle', async t => {
+      await t.settle(); t.is('APD-23 [vorher, bei der Meldung change, sofort danach]', await t.page.evaluate(async () => {
+        const s = AD.sourcehighlight, probe = document.querySelector('#bkProbe'), rows = ['ownRow', 'ownNext'].map(id => { const e = document.createElement('div'); e.dataset.keep = e.id = id; e.textContent = 'Zeile'; return e; }), [row] = rows; probe.prepend(...rows);
+        const lit = () => row.getAnimations().length, out = {}, run = async (name, act, closed) => {
+          AD.presentation.present('sheet', `<form method="dialog">${AD.dlgHead('Aus einer Zeile')}<div class="dlg-body"><p>Inhalt</p></div></form>`, { sourceItem: '#ownRow' }); await __idle(); if (closed) AD.dlg.addEventListener('close', closed, { once: true }); document.querySelector('#dlgX').click();
+          for (let i = 0; i < 60 && !lit(); i++) await new Promise(requestAnimationFrame); const seen = [lit()], off = s.on('change', () => seen.push(lit())); act(); off(); seen.push(lit()); out[name] = seen; s.sourceItem = ''; s.release('#ownNext'); row.getAnimations().forEach(a => a.cancel()); await __idle();
+        };
+        await run('andere Quelle', () => { s.sourceItem = '#ownNext'; }); await run('dieselbe noch einmal', () => { s.sourceItem = '#ownNext'; }, () => { s.sourceItem = '#ownNext'; }); await run('keine Quelle', () => { s.sourceItem = ''; }); await run('nur gehalten', () => s.hold('#ownNext'));
+        rows.forEach(e => e.remove()); return out;
+      }), { 'andere Quelle': [1, 0, 0], 'dieselbe noch einmal': [1, 0], 'keine Quelle': [1, 1], 'nur gehalten': [1, 1, 1] }); await closeAll(t);
+    }, behaviour],
     ['Kopfzeile wie im Ablauf geprüft', async t => { await t.settle(); t.is('APD-135/Q-6', await checkDialogHead(t.page, { open: () => t.page.click(ADD), change: () => t.page.fill(FIELD, 'Rom und Florenz') }), []); await t.settle(); await t.events(); }, behaviour],
     ['Gleiten (B-1 bis B-10)', async t => { await t.settle(); t.is('R-1.12, APD-127', await checkGleiten(t.page, { blatt: () => t.page.click(ADD) }), []); await closeAll(t); }, behaviour],
     ['Schnell gewischt', async t => {
