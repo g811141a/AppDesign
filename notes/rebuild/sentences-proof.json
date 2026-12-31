@@ -750,5 +750,13 @@
  "3d513e0adf": {
   "to": "Designmodell.md",
   "as": "ein Reiselogbuch mit allen Einträgen soll nie versehentlich weg sein – gelöscht wird nur über die Kapsel, sie fragt, außer der Eintrag geht nach ‚Zuletzt gelöscht‘ (R-4.12, R-7.10)"
+ },
+ "7027272342": {
+  "to": "Designmodell.md",
+  "as": "Pflichtfelder werden nicht sichtbar gekennzeichnet (kein Sternchen, kein „erforderlich“, auch kein „optional“), VoiceOver nennt sie (aria-required)."
+ },
+ "34d8e36033": {
+  "to": "Designmodell.md",
+  "as": "Pflichtfelder werden nicht sichtbar gekennzeichnet, VoiceOver nennt sie (aria-required);"
  }
 }

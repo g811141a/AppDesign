@@ -70,6 +70,9 @@
 - **Hook `PreCompact` einbauen: ja, Wortlaut zu 0 Nr. 13: ja** (Nutzer 25.12.2026, Sitzung AppDesign 0078, im Fenster). Zusammenarbeitsmodell 3.35.0, auch im Setup-Skript der Umgebung ‚Standard‘. `arbeit/APD-149 0078 Ergebnis PreCompact.md`.
 - **Etappe 1 mit Hilfsagenten, selbständig über Nacht** (Nutzer 25.12.2026, Sitzung AppDesign 0078, im Chat: ‚a: mit hilfsagenten‘). Im Fenster dazu: Austausch der Namen in den Regeltexten nach der Tabelle: ja, nur die Namen. Oxlint oder eigene Prüfung: vorläufig einbauen, was nach der Messung besser abschneidet, die Entscheidung trifft der Nutzer danach. Ist Etappe 1 früher fertig: vorbereiten, Etappe 2 nicht beginnen. `arbeit/APD-149 0078 Nacht 25.12.2026.md`.
 - **Dateinamen mit Version** (Nutzer 25.12.2026: ‚bitte halte fest, dass du bei den dateinamen die versionsnummer wieder angibst‘). Gilt für jede Datei an den Nutzer. In Konzept 0.20.1 (21.2), `werkzeug/architektur.mjs` legt die Kopien so ab; Regel für die Zusammenarbeit (2.3) kommt mit Etappe 1 zur Freigabe.
+- **Web Components: nein** (Nutzer 31.12.2026, Sitzung AppDesign 0081, im Fenster). Dafür meldet `tools/layers.mjs` fremde CSS-Klassen. `notes/APD-149 0081 Versuch Web Component.md`. Kommt als Nucleus/E-55 in das Konzept, zusammen mit der Entscheidung zur Typprüfung.
+- **Aussehen ‚nur lesen‘: B,** nur der Text ohne Rahmen; **gesperrtes Feld: E,** auch die Einheit ist blass (Nutzer 31.12.2026, Sitzung AppDesign 0081, im Fenster). `notes/APD-149 0081 Muster readOnly.png`
+- **VoiceOver nennt Pflichtfelder: ja, mit Wortlaut** für Designmodell 8 und R-5.3 (Nutzer 31.12.2026, Sitzung AppDesign 0081, im Fenster).
 - **Eingearbeitet** in Konzept 0.10.0 und Umsetzungsplan 0.4.1; dabei die doppelte Aussage zu zwei offenen Fenstern entfernt.
 
 ## Beim Einarbeiten berichtigt

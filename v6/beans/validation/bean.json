@@ -21,8 +21,8 @@
   },
   "events": {},
   "rules": [
-    { "id": "R-5.3", "text": "Fehlermeldungen: rot direkt unter dem Feld (Feld rot umrandet), erst nach einer Eingabe bzw. beim Häkchen; Pflichtfelder werden nicht gekennzeichnet; auch hörbar – Feld aria-invalid, Meldung mit dem Feld verknüpft (aria-describedby) und einmal angesagt;", "check": "ablauf.mjs – checkFieldErrors" },
-    "Pflichtfelder werden nicht gekennzeichnet (kein Sternchen, kein „erforderlich“, auch kein „optional“).",
+    { "id": "R-5.3", "text": "Fehlermeldungen: rot direkt unter dem Feld (Feld rot umrandet), erst nach einer Eingabe bzw. beim Häkchen; Pflichtfelder werden nicht sichtbar gekennzeichnet, VoiceOver nennt sie (aria-required); auch hörbar – Feld aria-invalid, Meldung mit dem Feld verknüpft (aria-describedby) und einmal angesagt;", "check": "ablauf.mjs – checkFieldErrors" },
+    "Pflichtfelder werden nicht sichtbar gekennzeichnet (kein Sternchen, kein „erforderlich“, auch kein „optional“), VoiceOver nennt sie (aria-required).",
     "Beim Öffnen eines Fensters erscheint keine Meldung, erst nach einer Eingabe: Textfeld leer verlassen oder geleert, Datum geändert, letzte Auswahl abgewählt.",
     "Das Häkchen ist grau, bis etwas geändert wurde, dann blau; ein Tippen auf das Häkchen zeigt alle fehlenden Angaben und rollt zur ersten (R-5.3).",
     { "id": "R-4.4", "see": "sheet" },
