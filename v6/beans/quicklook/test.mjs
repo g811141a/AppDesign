@@ -100,6 +100,6 @@ export default {
     rule: { red: ['test'], both: true, file: 'beans/quicklook/bean.js', from: "complete(it, 'share', result === 'shared' || result === 'downloaded');", to: "complete(it, 'share', true);", steps: ['Abgebrochen'] },
     behaviour: { red: ['test', 'compare'], file: 'beans/quicklook/bean.js', from: "area.innerHTML = '';", to: '', steps: ['PDF', 'Nach dem Druck'] },
     structure: { red: ['compare'], file: 'beans/quicklook/bean.js', from: "a.rel = 'noopener'; });", to: "a.rel = 'noopener'; a.title = 'x'; });", steps: ['Vorschau quer'] },
-    appearance: { red: ['picture'], file: 'beans/quicklook/bean.js', from: 'border: 1px solid #999; padding: 6px 8px;', to: 'border: 1px solid #aaa; padding: 6px 8px;', steps: ['Vorschau quer'] },
+    appearance: { red: ['picture'], file: 'base/shared.js', from: 'border: 1px solid #999; padding: 6px 8px;', to: 'border: 1px solid #aaa; padding: 6px 8px;', steps: ['Vorschau quer'] },
   },
 };
