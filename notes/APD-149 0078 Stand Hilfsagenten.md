@@ -15,7 +15,7 @@
 | 1.3c axe-core je Bean | fertig, nachgeprüft (`… 0079 Stand 1.3c axe.md`) |
 | 1.4 Safari-Modell | fertig |
 | 1.2b Seiten ‚Regeln‘, ‚Dokumente‘, ‚Quellen‘ im Bean-Katalog | fertig, nachgeprüft (`… 0079 Stand 1.2b.md`), Bilder in `notes/APD-149 0079 Katalogseiten/` |
-| 1.6 Namen | umbenannt und geprüft (`… 0080 Stand 1.6.md`). Offen: `CLAUDE.md` und `.claude/settings.json`, sie warten auf das Ja des Nutzers in der Sitzung. Danach `node tools/rename-paths.mjs --write` |
+| 1.6 Namen | fertig, `CLAUDE.md` und `.claude/settings.json` nach dem Ja vom 31.12.2026 |
 | Abschluss | PDF gebaut. Voller Lauf aller Beans: 149 von 152 Teilen sofort grün, `field` behoben, `presentation` und `textview` wackeln. Selbsttest des Veröffentlichens 125 Fälle grün. Dokumentprüfung bis auf `CLAUDE.md` grün. Bericht: `… 0080 Bericht Etappe 1.md` |
 
 ## Kleine Punkte für die Hauptsitzung

@@ -4,9 +4,9 @@
 
 **Etappe 1 ist gebaut.** Der Code von AppDesign 5.26.0 liegt in `v6/` je Bean in einem eigenen Ordner, mit Steckbrief, eigener Prüfung und Quellen. Das Verhalten ist unverändert. Veröffentlicht ist nichts, alles liegt auf dem Zweig `bau-0063-nacht`. Dein Reiselogbuch ist unberührt.
 
-## Was ich von dir brauche
+## Was ich von dir brauchte
 
-Das Fenster fragt nach vier Dingen:
+**Beantwortet am 31.12.2026 im Fenster: viermal Ja, wie empfohlen.** Alles ist umgesetzt, die Sicherung ist übergeben.
 
 | | Frage | Empfehlung |
 |---|---|---|
@@ -55,7 +55,7 @@ Das Fenster fragt nach vier Dingen:
 
 ## Geänderte Stellen in den Regeltexten
 
-150 Stellen in sechs Dateien, zwei davon mit anderem Artikel. Alt und neu nebeneinander: `notes/APD-149 0080 Geänderte Stellen in den Regeltexten.md`. Die 12 Stellen in `CLAUDE.md` sind darin enthalten, aber noch nicht geschrieben.
+150 Stellen in sechs Dateien, zwei davon mit anderem Artikel. Alt und neu nebeneinander: `notes/APD-149 0080 Geänderte Stellen in den Regeltexten.md`. Die 12 Stellen in `CLAUDE.md` sind darin enthalten und seit dem Ja vom 31.12.2026 geschrieben.
 
 ## Punkte A bis E: Wortlaut und Empfehlung
 
