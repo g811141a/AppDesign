@@ -9,7 +9,7 @@
 - **Reiselogbuch ruht** bis Etappe 4. Ausnahme: Fehler, die Daten verlieren oder verfälschen.
 - **Etappe 2 ist freigegeben** (Nutzer 31.12.2026, Sitzung AppDesign 0080, im Fenster), mit höchstens zwei Hilfsagenten zugleich. Kein Hilfsagent läuft.
 - **Fertig in Etappe 2:** Schritt 2.1 und 2.2. Kein Ring mehr, die Grundlage benutzt keine Bean mehr. Voller Lauf aller Beans am 31.12.2026: 156 von 156 Teilen grün. Reiselogbuch in einer Kopie mit `v6/`: 25 Prüfungen zu Gesten, Tastatur, Drehen und Fenstern je Browser grün, bis auf den Wackler APD-203 (Einschränkung in der Übersicht, beim Umbau von `scrollview` in 2.5 klären). Übersicht: `notes/APD-149 0082 Stand Hilfsagenten.md`.
-- **Zusammenarbeitsmodell 3.36.0, Zentralkern-Architektur 1.2.0, Umsetzungsplan 1.2.4** (PDF noch nicht neu erzeugt).
+- **Zusammenarbeitsmodell 3.36.0, Zentralkern-Architektur 1.2.0, Umsetzungsplan 1.2.4**.
 
 ## 2. Nächster Schritt (sofort beginnen)
 
@@ -31,7 +31,7 @@
 ## 4. Zu beachten
 
 - **`v6/` darf erst auf `main`, wenn eine Version mit der Korrektur in `tests/version.mjs` veröffentlicht ist** und das Reiselogbuch sie lädt.
-- **Dokumentprüfung bis dahin:** `node tools/veroeffentlichen.mjs probe`, dann in `../.probe-reiselogbuch/tests/doku-regeln.mjs` den Pfad `AppDesign/fassung/<Version>/tests/` durch `AppDesign/tests/` ersetzen, laufen lassen, danach `… probe --loeschen`. Zuletzt am 31.12.2026 in 0082: ein falscher Verweis in einer Notiz, berichtigt, danach nicht wiederholt.
+- **Dokumentprüfung bis dahin:** `node tools/veroeffentlichen.mjs probe`, dann in `../.probe-reiselogbuch/tests/doku-regeln.mjs` den Pfad `AppDesign/fassung/<Version>/tests/` durch `AppDesign/tests/` ersetzen, laufen lassen, danach `… probe --loeschen`. Zuletzt am 31.12.2026 am Ende von 0082 gelaufen, grün.
 - **`version-regeln` ist auf dem Arbeitszweig rot,** weil `tests/` von 5.27.0 abweicht. Löst sich mit der nächsten Version, nie mit `… fassung` für 5.27.0.
 - **Regeltexte sind seit 5.27.0 geändert** (26. und 31.12.2026, mit Ja, zuletzt Pflichtfelder in Designmodell 8 und R-5.3), das Designmodell trägt noch 5.27.0. Die nächste Version nennt es in CHANGELOG und Versionsgeschichte.
 - **Neue Abweichung von Apple** im Designmodell 16: auch in `DEVIATIONS` in `notes/rebuild/distribute.mjs` und wortgleich im Steckbrief eintragen. **Geänderter Satz in einem Regeltext:** Nachweis in `notes/rebuild/sentences-proof.json`, dann `node tools/sentences.mjs --add` und `node tools/catalog-pages.mjs`.
