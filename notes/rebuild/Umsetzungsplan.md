@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 1.2.0** · Stand 26.12.2026 · freigegeben
+**Version 1.2.1** · Stand 31.12.2026 · freigegeben
 
 ## 0. Wozu dieser Plan
 
@@ -19,7 +19,7 @@ Der Plan beschreibt den Weg von AppDesign 5.26.0 zum Zielbild, der Zentralkern-A
 | Etappe | Ergebnis | Dein Aufwand | Stand |
 |---|---|---|---|
 | **0. Vorbereiten** | nichts kann verloren gehen | Freigaben (Kapitel 8) | erledigt 25.12.2026 |
-| **1. Ordnen** | Code liegt je Bean in einem Ordner, Verhalten unverändert | keiner | in Arbeit seit 25.12.2026 |
+| **1. Ordnen** | Code liegt je Bean in einem Ordner, Verhalten unverändert | keiner | gebaut 31.12.2026, wartet auf deine Antworten |
 | **2. Entkoppeln** | Beans sind unabhängig, Ablauf und Anschlüsse gebaut | Usertest der Gesten im Bean-Katalog | offen |
 | **3. Beweisen** | Stile, Deutsch und Englisch, Packliste | Usertest der Packliste | offen |
 | **4. Umstellen** | Reiselogbuch läuft auf AppDesign 6 | Usertest des Reiselogbuchs | offen |
@@ -356,6 +356,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 1.2.1 | 31.12.2026 | Nur der Stand: Etappe 1 bis auf die Antworten des Nutzers fertig; Ordner und Dokumente heißen wie in Schritt 1.6 |
 | 1.2.0 | 26.12.2026 | Stand der Etappen 0 und 1, Oxlint entschieden (1.3), Ringe berichtigt (5), Zusammenarbeit 0 Nr. 2 und 10 erst in Etappe 3 (7); alte Fehler werden beim Umbau ihrer Bean behoben (3); Nutzer 26.12.2026, Sitzung AppDesign 0079, im Fenster |
 | 1.1.0 | 25.12.2026 | Schritt 0.6 erledigt, mit dem fertigen Schalter statt eines eigenen Werkzeugs zum Sperren (Nutzer 25.12.2026, Sitzung AppDesign 0077, im Fenster und im Chat) |
 | 1.0.0 | 25.12.2026 | Freigegeben; das Repo der Packliste heißt `PackListe` (3.5) (Nutzer 25.12.2026, Sitzung AppDesign 0077, im Chat) |

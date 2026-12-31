@@ -14,10 +14,10 @@ const DOCUMENTS = [
   "id": "plan",
   "title": "Umsetzungsplan",
   "name": "AppDesign 6",
-  "version": "1.2.0",
-  "date": "26.12.2026",
+  "version": "1.2.1",
+  "date": "31.12.2026",
   "state": "freigegeben",
   "href": "umsetzungsplan.pdf",
-  "sum": "ed5cb5bd8ef2291d3a76760c1ef5288dc312ed4b0f584e4a7770977feaaf93a3"
+  "sum": "69c4d00cc82f6273cd6c041d3ae1c542f04095da951124b1d52be5dc5fc97156"
  }
 ];

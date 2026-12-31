@@ -518,7 +518,7 @@ export async function checkClearTouch(p, sel, E, text = 'Eins zwei') {
   const lage = () => p.evaluate(sel => { const f = document.querySelector(sel), k = document.querySelector('.ad-field-clear'), a = f.getBoundingClientRect(), r = k?.getBoundingClientRect();
     return { wert: f.value, art: !k ? 'keine Schaltfläche' : k.classList.contains('undo') ? 'Pfeil' : 'ⓧ', rechts: r ? Math.round(a.right - r.right) : null, oben: r ? Math.round(r.top + r.height / 2 - a.top) : null }; }, sel);
   // warten, bis das Feld ruht (Rollen nach dem Fokus): sonst wandert die Schaltfläche mit der Seite unter dem Finger weg
-  const ruht = () => p.evaluate(async sel => { const f = document.querySelector(sel); let y = NaN; for (let i = 0, gleich = 0; i < 60 && gleich < 6; i++) { await new Promise(r => setTimeout(r, 33)); const n = f.getBoundingClientRect().top; gleich = n === y ? gleich + 1 : 0; y = n; } }, sel);
+  const ruht = () => p.evaluate(async sel => { const f = document.querySelector(sel); let y = ''; for (let i = 0, gleich = 0; i < 60 && gleich < 6; i++) { await new Promise(r => setTimeout(r, 33)); const k = document.querySelector('.ad-field-clear')?.getBoundingClientRect(), n = [f.getBoundingClientRect().top, k?.right, k?.top].join(); gleich = n === y ? gleich + 1 : 0; y = n; } }, sel);
   const gehalten = async () => {
     await p.locator(sel).fill(''); await p.locator(sel).focus(); await p.keyboard.type(text); await wait(p, 150);
     await p.locator(sel).scrollIntoViewIfNeeded(); await wait(p, 150); await ruht();
@@ -533,7 +533,7 @@ export async function checkClearTouch(p, sel, E, text = 'Eins zwei') {
       if (l.wert !== wert || l.art !== art) return;
     }
     await p.locator(sel).fill(text); await p.locator(sel).focus(); await wait(p, 150);
-    await halte(); await p.evaluate(([sel, text]) => { const f = document.querySelector(sel); f.value = text; f.dispatchEvent(new Event('input', { bubbles: true })); }, [sel, text]); await wait(p, 300);
+    await halte(); await p.evaluate(([sel, text]) => { const f = document.querySelector(sel); f.value = text; f.dispatchEvent(new Event('input', { bubbles: true })); }, [sel, text]); await wait(p, 300); await ruht();
     const l = await lage();
     if (l.art !== 'ⓧ' || !amPlatz(l)) E(sel, `Text gleich nach dem ⓧ eingesetzt: ${l.art} ${l.rechts} px vom rechten Rand, ${l.oben} px von oben statt ⓧ bei ${soll.rechts} und ${soll.oben} (APD-124/B-16)`);
   };
