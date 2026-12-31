@@ -1,6 +1,6 @@
 {
   "source": "fassung/5.26.0",
-  "code": "08d87b88800dc477",
+  "code": "ef5fff42f303f43f",
   "rings": {
     "listed": [],
     "withoutBase": [],
@@ -114,11 +114,14 @@
     },
     "pathmonitor": {
       "base": ["ic","keepPlaced"],
-      "liveregion": ["liveregion"]
+      "liveregion": ["liveregion"],
+      "port:network": ["networkPort"]
     },
     "port:files": {
       "base": ["portError"]
     },
+    "port:network": {},
+    "port:print": {},
     "port:share": {
       "base": ["portError"]
     },
@@ -140,6 +143,7 @@
       "base": ["dlg","esc","shareResultText"],
       "commands": ["createCommands"],
       "notice": ["createNotice"],
+      "port:print": ["printPort"],
       "port:share": ["shareFiles"],
       "port:sync": ["reportViewer"],
       "presentation": ["presentationEmit","presentationListen"],

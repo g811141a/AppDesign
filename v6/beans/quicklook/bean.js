@@ -24,7 +24,6 @@
 // CSS nur unter .ad-quicklook (Rollbereich der Vorschau) und .ad-quicklook-page (Seite).
 const PAGE_SIZE = { portrait: '210mm 297mm', landscape: '297mm 210mm' };
 const PREVIEW_TITLE = Symbol('previewTitle');   // nur in ui.js: anderer Titel des Fensters statt ‚Vorschau‘ (Abgleichbericht)
-let printCleanup = null;   // räumt den laufenden Druck auf – der Druckbereich gehört allen Exemplaren
 function createQuicklook({ item, commands, prefix = 'output', orientation = 'portrait', pageWidth = 760, backup = null } = {}) {
   const listeners = { complete: new Set() };
   let sheet = null;
@@ -86,27 +85,20 @@ ${styleOf(it)}</head>
     },
     print(source = sourceOf('pdf')) {
       const it = current(); if (!it) return;
-      printCleanup?.();
+      printPort.finish();   // vor allem anderen: Der Druckbereich gehört allen Exemplaren, und der alte Seitentitel muss zurück sein
       const h = showResult(it, `${it.name}.pdf`, 'print', source);
       let area = document.getElementById('printout');
       if (!area) { area = document.createElement('div'); area.id = 'printout'; document.body.append(area); }
       area.innerHTML = `<style>@page { size: ${PAGE_SIZE[orientation] || PAGE_SIZE.portrait}; margin: 12mm; }</style>${styleOf(it)}${it.html}`;
       const title = document.title;
       document.title = it.name;
-      const restoreTitle = () => { removeEventListener('afterprint', restoreTitle); if (document.title === it.name) document.title = title; };
-      const opened = () => { removeEventListener('beforeprint', opened); complete(it, 'print', true); };
-      const cleanup = () => {
-        if (printCleanup !== cleanup) return;
-        printCleanup = null;
-        removeEventListener('beforeprint', opened);
-        restoreTitle();
-        area.innerHTML = '';
-      };
-      printCleanup = cleanup;
-      addEventListener('afterprint', restoreTitle);
-      addEventListener('beforeprint', opened);
-      h.result.then(cleanup);
-      setTimeout(() => { if (printCleanup === cleanup) window.print(); }, 50);
+      const restoreTitle = () => { if (document.title === it.name) document.title = title; };
+      const finish = printPort.print({
+        opened: () => complete(it, 'print', true),
+        closed: restoreTitle,
+        finished: () => { restoreTitle(); area.innerHTML = ''; },
+      });
+      h.result.then(finish);
     },
     on(name, fn) { const s = listeners[name]; return s ? presentationListen(s)(fn) : () => {}; },
   };

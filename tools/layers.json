@@ -27,8 +27,6 @@
     "beans/menu/bean.css": {".ad-appearance-dark":1},
     "beans/menu/bean.js": {".ad-navigationbar":1},
     "beans/notice/bean.css": {".ad-appearance-dark":1},
-    "beans/pathmonitor/bean.js": {"navigator.serviceWorker":4,"addEventListener('offline')":1,"addEventListener('online')":1,"navigator.onLine":1},
-    "beans/quicklook/bean.js": {"print":1},
     "beans/recentlydeleted/bean.js": {".ad-notice-buttons":1},
     "beans/scrollview/bean.js": {".ad-navigationbar-title":1,".ad-navigationbar":1,".ad-notice":1},
     "beans/sheet/bean.css": {".ad-navigationbar":9,".ad-searchfield":1,".ad-searchfield-navigator":2,".ad-searchfield-step":1,".ad-searchfield-box":1,".ad-searchfield-input":1},

@@ -43,26 +43,15 @@ function createPathmonitor(root) {
     showToast();
     hoerer.change.forEach(fn => { try { fn({ status }); } catch (e) { console.error(e); } });
   }
-  // Seit 4.15.1 (Fund P-39/1 und /2): Das iPad als Home-Bildschirm-App meldet den Wechsel nicht zuverlässig (keine
-  // Ereignisse offline/online, navigator.onLine bleibt stehen) – deshalb fragt die App, solange sie sichtbar ist, alle 10 s
-  // den Service Worker; die Ereignisse beschleunigen nur. Jede Frage hat eine laufende Nummer: Antworten auf Fragen, die vor
-  // einer Meldung ‚offline‘ von Safari gestellt wurden, gelten nicht (schnelles Hin und Her).
-  let seq = 0, blockedSeq = 0;
-  const ask = what => navigator.serviceWorker?.controller?.postMessage({ netz: what, id: ++seq });
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.addEventListener('message', e => {
-      if (!e.data || !('netz' in e.data)) return;
-      if (e.data.id && e.data.id <= blockedSeq) return;
-      if (e.data.netz === 'aus') update('unsatisfied'); else if (e.data.netz === 'an') update('satisfied');
-    });
-    navigator.serviceWorker.startMessages?.();
-  }
-  window.addEventListener('offline', () => { blockedSeq = seq; update('unsatisfied'); });
-  window.addEventListener('online', () => { if (navigator.serviceWorker?.controller) ask('pruefe'); else update('satisfied'); });
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ask('pruefe'); });
-  setInterval(() => { if (document.visibilityState === 'visible') ask('pruefe'); }, 10000);
+  // Was das Gerät und der Service Worker melden, kommt vom Anschluss network. Seit 4.15.1 (Fund P-39/1 und /2): Das iPad als Home-Bildschirm-App
+  // meldet den Wechsel nicht zuverlässig (keine Ereignisse offline/online, navigator.onLine bleibt stehen) – deshalb fragt die App, solange sie
+  // sichtbar ist, alle 10 s den Service Worker; die Meldungen des Geräts beschleunigen nur.
+  networkPort.onStatus(s => update(s === 'offline' ? 'unsatisfied' : 'satisfied'));
+  const check = () => { if (document.visibilityState === 'visible') networkPort.check(); };
+  document.addEventListener('visibilitychange', check);
+  setInterval(check, 10000);
   // Beim Start: Safari meldet kein Netz → offline; sonst den Service Worker fragen (er weiß, ob die App aus dem Speicher kam).
-  const start = () => { if (navigator.onLine === false) update('unsatisfied'); else ask('?'); };
+  const start = () => { if (networkPort.offlineNow()) update('unsatisfied'); else networkPort.recall(); };
   // Nicht erst bei ‚load‘ – das wartet bei hängendem Netz zusätzlich auf Manifest und Icons.
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else setTimeout(start);
   if (root instanceof Element) root.dataset.adBean = 'pathmonitor';

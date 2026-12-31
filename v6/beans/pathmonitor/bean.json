@@ -7,7 +7,7 @@
   "scope": "app",
   "requires": ["liveregion"],
   "optional": [],
-  "ports": [],
+  "ports": ["network"],
   "settings": {},
   "readOnly": {
     "status": "'satisfied' (online) oder 'unsatisfied' (offline)."
