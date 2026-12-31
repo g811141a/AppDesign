@@ -2,7 +2,7 @@
 
 **Stand 31.12.2026** · Sitzung AppDesign 0080
 
-Vier Entscheidungen brauche ich von dir. Alles Weitere unten ist nur zur Kenntnis. Am Verhalten der Apps ändert sich durch keine der vier etwas.
+Fünf Entscheidungen brauche ich von dir. Alles Weitere unten ist nur zur Kenntnis. Am Verhalten der Apps ändert sich durch keine der fünf etwas.
 
 ## Frage 1: Neun Abweichungen von Apple in die Tabelle aufnehmen?
 
@@ -57,6 +57,14 @@ Die vier entstehen beim Umbau als eigene Bean, bisher fehlen ihre Angaben im Ste
 | `measure` | Dienste | einmal je App | Zeichnet auf, was Safari bei Tastatur, Rollen und Gesten tut, und teilt es als Textdatei. Versteckt, bis man lange auf die Versionszeile drückt. |
 
 **Empfehlung: Ja, so eintragen.**
+
+## Frage 5: Wackler `presentation` · WebKit ins Backlog?
+
+Der Schritt ‚Zwei Hinweise‘ war am 26. und am 31.12.2026 je einmal rot, nur im Bild. Auf der alten Seite blieb ein Rest des blauen Fokusrahmens stehen, vermutlich ein Zeichenfehler von WebKit. An `v6/` liegt es nicht. Unbehoben kann er später eine Veröffentlichung aufhalten.
+
+**Vorschlag:** Weicht nur das Bild ab, zeichnet die Prüfung beide Seiten einmal neu und vergleicht noch einmal. Ein echter Unterschied bleibt rot.
+
+**Empfehlung: Ja, Priorität 2,** beheben zu Beginn von Etappe 2.
 
 ## Zur Kenntnis
 

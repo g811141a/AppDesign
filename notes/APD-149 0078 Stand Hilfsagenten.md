@@ -27,7 +27,7 @@
 - `v6/` auf `main` erst nach einer Version mit der Korrektur in `tests/version.mjs`, die das Reiselogbuch lädt.
 - Neue Version eines Dokuments: danach `node tools/catalog-pages.mjs`, sonst ist die Dokumentprüfung rot.
 - Gegenprobe zu D: Deckt `keyboardlayoutguide` die Fälle APD-151/M-8 und M-9 (Fenster über der Tastatur) ab? `sheet` verweist dorthin, namentlich genannt ist dort nur M-19.
-- Wackler ohne Ursache: `presentation`, ‚Zwei Hinweise‘, WebKit, einmal nur im Bild rot, danach zwei Läufe grün.
+- **Wackler `presentation`, ‚Zwei Hinweise‘, WebKit, iPad quer hell:** am 26. und am 31.12.2026 je einmal nur im Bild rot, beide Male dieselben 352 Bildpunkte (373 bis 416,5 und 369 bis 370,5 px). Es ist ein Rest des blauen Fokusrahmens an der Zeile ‚Zwei Hinweise‘, der am 31.12.2026 auf der alten Seite (5.26.0) stehen blieb. Aufbau, Fokus und Lage sind gleich, vermutlich zeichnet WebKit die Stelle nicht neu. Vorschlag: Weicht nur das Bild ab, beide Seiten einmal ganz neu zeichnen lassen und noch einmal vergleichen. Ein echter Unterschied bleibt rot, die Gegenproben zum Bild belegen es.
 - Safari 27.3 kann `closedby` für Fenster: beim Umbau von `sheet` und `presentation` ansehen (Etappe 2).
 
 ## Entschieden am 26.12.2026 (Nutzer, im Fenster)
