@@ -14,7 +14,7 @@ import { npmPackages } from './external.mjs';
 
 // ---------- Was erlaubt ist (4.1) ----------
 const PORT = { storage: ['localStorage', 'sessionStorage', 'indexedDB', 'caches', 'cookieStore', 'document.cookie', 'navigator.storage'],
-  files: ['FileReader', 'showOpenFilePicker', 'showSaveFilePicker', 'showDirectoryPicker', 'URL.createObjectURL'], share: ['navigator.share', 'navigator.canShare'], print: ['print'],
+  files: ['FileReader', 'showOpenFilePicker', 'showSaveFilePicker', 'showDirectoryPicker'], share: ['navigator.share', 'navigator.canShare', 'URL.createObjectURL'], print: ['print'],
   clipboard: ['navigator.clipboard', "execCommand('copy')", "execCommand('cut')", "execCommand('paste')"], update: ['navigator.serviceWorker'],
   network: ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'navigator.onLine', 'navigator.connection', 'navigator.sendBeacon', "addEventListener('online')", "addEventListener('offline')"] };
 const DEVICE = new Map(Object.entries(PORT).flatMap(([port, names]) => names.map(n => [n, port])));

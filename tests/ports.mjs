@@ -25,7 +25,7 @@ import { assemble, readParts } from '../tools/assemble.mjs';
 const argv = process.argv.slice(2), take = n => { const i = argv.indexOf(n); return i < 0 ? null : argv.splice(i, 2)[1]; }, flag = n => { const i = argv.indexOf(n); return i >= 0 && !!argv.splice(i, 1); };
 const root = resolve(take('--root') ?? fileURLToPath(new URL('../', import.meta.url))), browserName = take('--browser') ?? 'chromium', counter = flag('--countercheck');
 const { outputs, errors } = readParts(join(root, 'v6')); if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
-const FRAME = 'base/namespace.js', all = readdirSync(join(root, 'v6/ports')).filter(n => existsSync(join(root, `v6/ports/${n}/test.mjs`))).sort(), names = argv.length ? argv : all;
+const LIMIT_MS = 60000, FRAME = 'base/namespace.js', all = readdirSync(join(root, 'v6/ports')).filter(n => existsSync(join(root, `v6/ports/${n}/test.mjs`))).sort(), names = argv.length ? argv : all;
 for (const n of names) if (!all.includes(n)) { console.error(`✗ v6/ports/${n}/test.mjs fehlt`); process.exit(1); }
 
 // ui.js mit eingebautem Fehler. Die Anschlüsse sind innen, die Prüfung bekommt sie über window.__ports
@@ -66,7 +66,10 @@ async function runBrowser(test, fault) {
   served = script(test.port, fault);
   const found = []; let count = 0;
   const open = async () => { const context = await browser.newContext({ locale: 'de-DE', timezoneId: 'Europe/Berlin' }), page = await context.newPage(); page.setDefaultTimeout(15000); page.on('pageerror', e => found.push(`Fehler der Seite: ${e.message}`)); await page.goto(url); return { context, page }; };
-  const one = async (name, run) => { const { context, page } = await open(); try { await run(page, context); } catch (e) { found.push(`${name}: bricht ab, ${e.message.split('\n')[0]}`); } await context.close(); };
+  // Eine Gegenprobe ist mit der erwarteten Meldung fertig. Ein Aufruf, der nie endet, hält den Lauf nicht an
+  const done = () => fault && found.some(f => f.includes(fault.expect));
+  const limited = run => { let timer; return Promise.race([run, new Promise((_, no) => { timer = setTimeout(() => no(new Error(`nach ${LIMIT_MS / 1000} s nicht fertig`)), LIMIT_MS); })]).finally(() => clearTimeout(timer)); };
+  const one = async (name, run) => { if (done()) return; const { context, page } = await open(); try { await limited(run(page, context)); } catch (e) { found.push(`${name}: bricht ab, ${e.message.split('\n')[0]}`); } await context.close(); };
   await one('Vertrag', async page => {
     const devices = Object.entries(test.devices?.browser ?? {}).map(([k, f]) => `${JSON.stringify(k)}: ${f}`).join(',\n');
     const r = await page.evaluate(`(async () => { ${inPage}

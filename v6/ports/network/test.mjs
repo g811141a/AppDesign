@@ -11,7 +11,7 @@ export const contract = async (port, t, device) => {
   await device('Netz da'); t.same('ohne Service Worker gilt die Meldung des Geräts', take(), ['online']); port.recall(); port.check(); t.same('ohne Service Worker keine Frage, kein Fehler', [take(), await device('Fragen')], [[], []]);
   await device('mit Service Worker'); port.recall(); port.check(); t.same('zwei Arten zu fragen, noch keine Antwort', [await device('Fragen'), take()], [['recall', 'check'], []]);
   await device('letzte Antwort: aus'); t.same('Netz hängt', take(), ['offline']); await device('letzte Antwort: an'); t.same('Netz antwortet', take(), ['online']);
-  await device('Netz weg'); await device('erste Antwort: an'); t.same('Antwort auf eine Frage von vor ‚kein Netz‘ gilt nicht', take(), ['offline']);
+  await device('Netz weg'); await device('erste Antwort: an'); t.same('Antwort auf eine Frage von vor ‚kein Netz‘ gilt nicht', take(), ['offline']); await device('letzte Antwort: an'); t.same('auch nicht auf die letzte davor', take(), []);
   await device('Netz da'); t.same('mit Service Worker wird erst gefragt', [take(), await device('Fragen')], [[], ['check']]); await device('erste Antwort: an'); t.same('die alte Antwort gilt weiter nicht', take(), []); await device('letzte Antwort: an'); t.same('die neue gilt', take(), ['online']);
   await device('von selbst: aus'); t.same('der Service Worker meldet sich von selbst', take(), ['offline']); await device('Fremdes'); t.same('fremde Nachrichten zählen nicht', take(), []);
   const more = [], stop = port.onStatus(s => more.push(s)); off(); await device('von selbst: an'); t.same('abgemeldet ist nur, wer sich abmeldet', [take(), more.splice(0)], [[], ['online']]);
@@ -69,6 +69,7 @@ export const faults = {
   'Antworten vertauscht': { file, find: "data.netz === 'aus'", replace: "data.netz !== 'aus'", expect: 'Netz hängt' },
   'Antwort ‚an‘ überhört': { file, find: "else if (data.netz === 'an') tell('online');", replace: '', expect: 'Netz antwortet' },
   'keine Sperre alter Antworten': { file, find: 'blockedSeq = seq; ', replace: '', expect: 'von vor ‚kein Netz‘ gilt nicht' },
+  'letzte Frage davor nicht gesperrt': { file, find: 'blockedSeq = seq;', replace: 'blockedSeq = seq - 1;', expect: 'auch nicht auf die letzte davor' },
   'Sperre zu weit': { file, find: 'data.id <= blockedSeq', replace: 'data.id <= blockedSeq + 1', expect: 'die neue gilt' },
   'dieselbe Nummer für alle Fragen': { file, find: 'id: ++seq', replace: 'id: seq || ++seq', expect: 'die neue gilt' },
   'online ohne zu fragen': { file, find: "if (worker()) ask('pruefe'); else tell('online');", replace: "tell('online');", expect: 'mit Service Worker wird erst gefragt' },
