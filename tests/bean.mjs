@@ -11,7 +11,7 @@
 // Jeder Schritt läuft auf beiden mit denselben Eingaben. Vier Prüfungen, jede kann allein rot werden:
 //   Prüfung    die Zusicherungen aus test.mjs, auf alt und neu; dazu Fehler der Seite und jeder Netzaufruf
 //   Vergleich  nach jedem Schritt: Ereignisse, öffentliche Eigenschaften, Fokus, Speicher, Aufbau der Seite mit Attributen, Lage, Größe und Bewegung, Rollen und Namen für VoiceOver
-//   Bild       nach jedem Schritt Bildpunkt für Bildpunkt; bei Abweichung alt, neu und Unterschied nebeneinander als PNG
+//   Bild       nach jedem Schritt Bildpunkt für Bildpunkt, weicht nur das Bild ab, nach neuem Zeichnen noch einmal; bei Abweichung alt, neu und Unterschied nebeneinander als PNG
 //   Bedienungshilfen  nach jedem Schritt auf neu: Namen für VoiceOver, Rollen und Kontrast mit axe-core, Ausnahmen mit Grund in tests/accessibility.json, Näheres in tests/accessibility.mjs
 // Die Uhr steht auf CLOCK, der Zufall ist fest. Gewartet wird auf einen Zustand: keine Bewegung, kein kurzer Zeitgeber offen, alles zweimal gleich.
 // Anleitung für die nächste Bean: notes/APD-149 0079 Anleitung Bean-Prüfungen.md
@@ -102,6 +102,12 @@ async function readPage({ objects, names, min, max, STYLE, MOTION }) {
     else if (text !== last) { last = text; since = now; }
     await frame(); await frame();
   }
+}
+// Alles neu zeichnen, ohne etwas zu ändern: für zwei Bilder andere Farben auf jedem Element, danach wieder wie vorher
+async function repaint() {
+  const style = document.createElement('style'), frames = async () => { await window.__frame(); await window.__frame(); };
+  style.textContent = '*, *::before, *::after, *::backdrop { color: #123 !important; background-color: #456 !important; outline-color: #789 !important; border-color: #abc !important; transition: none !important; }';
+  document.head.append(style); await frames(); style.remove(); await frames();
 }
 // Zwei Bilder Punkt für Punkt: { count, box, sheet } – sheet: alt, neu und Unterschied nebeneinander als PNG
 async function comparePictures([a, b]) {
@@ -196,10 +202,12 @@ async function rest(read, fail, side) {
   const r = await read(); if (r.unsettled) fail('test', `kommt nicht zur Ruhe: ${r.unsettled}${r.before && r.before !== r.text ? `, ${compareStates({ text: r.before }, r).slice(0, 3).join(', ')}` : ''}`, side);
   return r;
 }
+const shoot = page => page.screenshot({ animations: 'disabled', caret: 'hide' }), place = r => `${r.count} Bildpunkte anders, von ${r.box[0] / 2}, ${r.box[1] / 2} bis ${r.box[2] / 2}, ${r.box[3] / 2} px`;
+async function compareShots([a, b]) { if (a.equals(b)) return { count: 0 }; comparer ??= await browser.newPage(); return comparer.evaluate(comparePictures, [a, b].map(p => p.toString('base64'))); }
 // Zustand und Bild einer ruhenden Seite
 async function snapshot({ side, page, read }, fail) {
   const { text } = await rest(read, fail, side);
-  return { text, aria: await page.locator('body').ariaSnapshot(), picture: await page.screenshot({ animations: 'disabled', caret: 'hide' }) };
+  return { text, aria: await page.locator('body').ariaSnapshot(), picture: await shoot(page) };
 }
 
 // Alle Schritte in einer Ansicht: Liste { kind, step, text, side }. axe: Bedienungshilfen prüfen, exceptions: weitere Ausnahmen dafür
@@ -225,12 +233,15 @@ async function check(bean, view, theme, { files = NEW, old = OLD, steps: wanted 
     const acted = Date.now(), [a, b] = await Promise.all(sides.map(s => snapshot(s, fail))), taken = Date.now();
     if (axe) try { for (const text of await session.examine(sides[1].page)) fail('accessibility', text, 'neu'); } catch (e) { fail('accessibility', `axe-core bricht ab: ${e.message.split('\n')[0]}`, 'neu'); }
     if (times) console.log(`  ${VIEWS[view]} ${THEMES[theme]} · ${name}: Schritt ${acted - began} ms, Zustand und Bild ${taken - acted} ms, Bedienungshilfen ${Date.now() - taken} ms`);
-    for (const text of compareStates(a, b)) fail('compare', text);
-    if (!a.picture.equals(b.picture)) {
-      comparer ??= await browser.newPage(); const r = await comparer.evaluate(comparePictures, [a.picture, b.picture].map(p => p.toString('base64')));
-      if (r.count) { const file = join(folder, `${bean} ${browserName} ${VIEWS[view]} ${THEMES[theme]} ${name}.png`.replace(/[^\p{L}\p{N}. -]+/gu, '_')); mkdirSync(folder, { recursive: true }); writeFileSync(file, Buffer.from(r.sheet, 'base64'));
-        fail('picture', `${r.count} Bildpunkte anders, von ${r.box[0] / 2}, ${r.box[1] / 2} bis ${r.box[2] / 2}, ${r.box[3] / 2} px → ${file}`); }
+    const changes = compareStates(a, b); for (const text of changes) fail('compare', text);
+    let r = await compareShots([a.picture, b.picture]);
+    // Nur das Bild weicht ab: WebKit lässt unter Last manchmal auf einer Seite einen Rest stehen, z. B. vom Fokusrahmen (APD-208). Beide neu zeichnen und noch einmal vergleichen; ein echter Unterschied bleibt
+    if (r.count && !changes.length) {
+      const first = r; await Promise.all(sides.map(s => s.page.evaluate(repaint))); for (const s of sides) await rest(s.read, fail, s.side);
+      r = await compareShots(await Promise.all(sides.map(s => shoot(s.page))));
+      if (!r.count) console.log(`  ${bean} · ${browserName} · ${VIEWS[view]} ${THEMES[theme]} · ${name}: Bild wich einmal ab (${place(first)}), neu gezeichnet gleich`);
     }
+    if (r.count) { const file = join(folder, `${bean} ${browserName} ${VIEWS[view]} ${THEMES[theme]} ${name}.png`.replace(/[^\p{L}\p{N}. -]+/gu, '_')); mkdirSync(folder, { recursive: true }); writeFileSync(file, Buffer.from(r.sheet, 'base64')); fail('picture', `${place(r)} → ${file}`); }
   }
   if (axe) for (const text of session.stale(steps.map(([name]) => name))) { step = 'Ausnahmen'; fail('accessibility', text, 'neu'); }
   await Promise.all(sides.map(s => s.page.close()));

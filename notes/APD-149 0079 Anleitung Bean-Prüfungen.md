@@ -44,4 +44,6 @@ Ein sichtbarer Zustand kostet rund 1 s in Chromium und 1,5 bis 2 s in WebKit. Da
 - **Zwei Browser zugleich** sparen auf 4 Kernen nichts (`decimal` in beiden: 108 s statt 113 s) und bringen Unruhe.
 - **Rot auf ‚alt und neu‘** heißt: Die Prüfung ist falsch oder du hast einen alten Fehler gefunden. Fehler nicht beheben, sondern in die Stand-Datei, und dort nur alt gegen neu vergleichen lassen.
 - **Ohne eigene Katalogseite** (`keyboardlayoutguide`, `measure`, `menu`, `sheet`): `catalog: '<andere Bean>'` nennt die Seite, auf der man sie sieht. Beispiel mit zwei Schritten: `v6/beans/sheet/test.mjs`, dort fehlt noch das meiste.
+- **Schnellroll-Griff nach dem Schließen eines Fensters** (APD-209): Kommt nur auf einer Seite ein Roll-Ereignis an, steht der Griff dort unsichtbar im Aufbau. `contentScrolled()` im Griff von `textview` gleicht beide an.
+- **‚Bild wich einmal ab, neu gezeichnet gleich‘** (APD-208) ist kein Fehler: WebKit hatte auf einer Seite einen Rest stehen lassen.
 - **Service Worker** laufen hier nicht, weil der Katalog als Datei geöffnet wird. `serviceworker` bleibt bei `tests/offline.mjs`.

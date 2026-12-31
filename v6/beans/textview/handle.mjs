@@ -8,6 +8,8 @@ export const textviewHandle = (page, prefix) => {
     suggest: () => tap('Line'), emptyLine: () => tap('Empty'), smiley: () => tap('Symbol'),
     // Ende des Felds: ganz im Rollbereich zu sehen
     endVisible: () => input.evaluate(f => f.getBoundingClientRect().bottom <= f.closest('.dlg-body, .rolle').getBoundingClientRect().bottom + 1),
+    // Der Inhalt der Seite meldet ein Rollen, ohne sich zu bewegen
+    contentScrolled: () => page.evaluate(() => AD.scrollview.element?.dispatchEvent(new Event('scroll'))),
     scrollTop: to => input.evaluate((f, to) => { const c = f.closest('.dlg-body, .rolle'); if (to !== undefined) c.scrollTop = to; return c.scrollTop; }, to),
   };
 };

@@ -34,7 +34,8 @@ export default {
     ['Smiley oben im Fenster', async t => {
       const h = textviewHandle(t.page, WINDOW); await h.select(7); await h.scrollTop(0); await t.settle(); await h.smiley(); await t.settle(); t.is('APD-149/S-84 hinter Zeile 1', (await h.textWithCursor()).split('\n').slice(0, 3), ['Zeile 1', `${FACE} |`, 'Zeile 2']);
     }],
-    ['Fenster zu', async t => { await t.page.evaluate(() => document.querySelector('dialog[open]').close()); await t.settle(); t.is('zu', await t.page.locator('dialog[open]').count(), 0); await t.events(); }],
+    // Beim Schließen meldet Chromium unter Last manchmal auf nur einer Seite ein Rollen des Inhalts (APD-209): Dort steht danach der Schnellroll-Griff von scrollview im Aufbau, unsichtbar. Ein Roll-Ereignis auf beiden gleicht das an
+    ['Fenster zu', async t => { await t.page.evaluate(() => document.querySelector('dialog[open]').close()); await t.settle(); await textviewHandle(t.page, PAGE).contentScrolled(); await t.settle(); t.is('zu', await t.page.locator('dialog[open]').count(), 0); await t.events(); }],
     ['Schnittstelle', async t => {
       t.is('text setzen: wächst mit, meldet nichts', await t.page.evaluate(() => {
         const box = document.createElement('div'); box.innerHTML = '<textarea>da</textarea><textarea>weg</textarea>'; document.querySelector('#bkProbe').append(box); const [f, g] = box.children, a = AD.createTextview(f), b = AD.createTextview(g, { text: 'neu' }), seen = [], off = a.on('change', e => seen.push(e)), h = () => f.getBoundingClientRect().height;
@@ -48,6 +49,7 @@ export default {
   counterchecks: {
     rule: { red: ['test'], both: true, file: 'beans/textview/bean.js', from: "(v && !v.endsWith('\\n') ? '\\n' : '')", to: "(v ? '\\n' : '')", steps: ['Jede Stelle'] },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/textview/bean.js', from: 'if (d > 0) c.scrollTop += d;', to: '', steps: ['Fenster offen', 'Vorschlag im Fenster', 'Noch ein Vorschlag'] },
+    scroller: { red: ['compare', 'picture'], file: 'beans/scrollview/bean.js', from: 'SCHNELL_RUHE = 1500', to: 'SCHNELL_RUHE = 9000', steps: ['Fenster'] },   // APD-209: Bleibt der Griff wirklich stehen, wird es rot. Erst mit allen Schritten im Fenster ist die Seite lang genug für ihn
     structure: { red: ['compare'], file: 'beans/textview/bean.js', from: "f.dataset.adBean = 'textview';", to: '', steps: ['Ansehen'] },
   },
 };
