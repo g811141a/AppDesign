@@ -25,6 +25,6 @@ Vorlage mit Bild: `notes/APD-149 0082 Fragen aus 0081.html`
 - **`swipeactions`,** nur gelesen: Kommt das Ende einer Berührung nie an, bliebe langes Drücken gesperrt.
 - **`scrollview.open()`** kurz nach dem Schließen eines Fensters rollt sofort zurück, weil die Seite noch 1,5 s festgehalten wird. Nachgestellt mit 5.26.0.
 
-## Werkzeuge, offen
+## Werkzeuge
 
-- `assemble.mjs --check` merkt nicht, wenn ein umgebautes Stück in `order.json` an die falsche Stelle rutscht. Die Reihenfolge der Hörer prüft bisher nur `notes/APD-149/listener-order.mjs` von Hand. Empfehlung: als feste Prüfung nach `tests/`, am Ende von 2.2.
+- `assemble.mjs --check` merkt nicht, wenn ein umgebautes Stück in `order.json` an die falsche Stelle rutscht. Dafür gibt es jetzt `tests/listener-order.mjs`, mit Gegenprobe. Es vergleicht die Reihenfolge der Hörer alt gegen neu und merkt es, sobald sich diese dadurch ändert. Läuft am Ende jedes Schritts mit, noch von Hand.

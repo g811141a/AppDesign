@@ -1,19 +1,20 @@
-// Reihenfolge der Hörer für resize, scroll und visualViewport, alt gegen neu (Umsetzungsplan Schritt 2.2, Teil C, APD-149)
-//   node notes/APD-149/listener-order.mjs [--browser webkit] [--list] [--swap]
+// AppDesign · tests/listener-order.mjs – Reihenfolge der Hörer für resize, scroll und visualViewport, alt gegen neu (Umsetzungsplan Schritt 2.2, Teil C, APD-149)
+//   node tests/listener-order.mjs [--browser webkit] [--list] [--countercheck]
 // alt = Fassung aus v6/order.json, neu = v6/ zusammengesetzt. Schreibt jede Anmeldung mit und jeden Lauf: beim Laden, beim Rollen, beim Drehen (mit Fenster, mit Meldung, mit Rand oben 0) und
-// beim Öffnen und Schließen der Tastatur. Je Hörer dazu, was er stellt (setProperty, top, scrollTo). --list zeigt die Reihenfolge, --swap meldet zur Gegenprobe den ersten Hörer zuletzt an.
+// beim Öffnen und Schließen der Tastatur. Je Hörer dazu, was er stellt (setProperty, top, scrollTo). --list zeigt die Reihenfolge. --countercheck meldet den ersten Hörer zuletzt an: 0, wenn das rot wird, sonst 1.
+// Merkt auch, wenn ein umgebautes Stück in v6/order.json an die falsche Stelle rutscht, das sieht tools/assemble.mjs --check nicht. Läuft rund 1,5 min, nach jedem Umbau, der Hörer anmeldet oder Stücke verschiebt.
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { assemble, readParts } from '../../tools/assemble.mjs';
-import { safariModell } from '../../tests/safari.mjs';
+import { assemble, readParts } from '../tools/assemble.mjs';
+import { safariModell } from './safari.mjs';
 
-const root = fileURLToPath(new URL('../../', import.meta.url)), argv = process.argv.slice(2), browserName = argv.includes('--browser') ? argv[argv.indexOf('--browser') + 1] : 'chromium';
+const root = fileURLToPath(new URL('../', import.meta.url)), argv = process.argv.slice(2), browserName = argv.includes('--browser') ? argv[argv.indexOf('--browser') + 1] : 'chromium';
 const { source, outputs } = readParts(join(root, 'v6')), FILES = ['ui.js', 'design.css', 'serviceworker.js'], old = Object.fromEntries(FILES.map(f => [f, readFileSync(join(root, source, f), 'utf8')])), now = Object.fromEntries(FILES.map(f => [f, assemble(outputs[f])]));
 const FIRST = "addEventListener('resize', () => { if (randOben()) placeDialogs(); drehRestWeg(); });";
-if (argv.includes('--swap')) { if (now['ui.js'].split(FIRST).length !== 2) throw new Error('erster Hörer nicht gefunden'); now['ui.js'] = now['ui.js'].replace(FIRST, `addEventListener('load', () => ${FIRST.slice(0, -1)});`); }
-const playwright = createRequire(join(root, '../ReiseLogBuch/tests/'))('playwright');
+if (argv.includes('--countercheck')) { if (now['ui.js'].split(FIRST).length !== 2) throw new Error('erster Hörer nicht gefunden'); now['ui.js'] = now['ui.js'].replace(FIRST, `addEventListener('load', () => ${FIRST.slice(0, -1)});`); }
+const playwright = createRequire(process.env.PLAYWRIGHT_FROM ?? join(root, '../ReiseLogBuch/tests/'))('playwright');
 
 function spy() {
   const log = window.__order = { added: [], runs: [] }, add = EventTarget.prototype.addEventListener, remove = EventTarget.prototype.removeEventListener, map = new WeakMap(); let current = null;
@@ -69,8 +70,9 @@ async function record(browser, files) {
 const browser = await playwright[browserName].launch(); let red = 0;
 const a = await record(browser, old), b = await record(browser, now); await browser.close();
 for (const k of Object.keys(a)) {
-  const same = JSON.stringify(a[k]) === JSON.stringify(b[k]); if (!same) red++; console.log(`${same ? '✓' : '✗'} ${browserName} · ${k} (${a[k].length})${a[k].length ? '' : ' – nichts aufgezeichnet'}`);
+  const same = a[k].length > 0 && JSON.stringify(a[k]) === JSON.stringify(b[k]);   // nichts aufgezeichnet ist kein Beweis
+  if (!same) red++; console.log(`${same ? '✓' : '✗'} ${browserName} · ${k} (${a[k].length})${a[k].length ? '' : ' – nichts aufgezeichnet'}`);
   if (!same) for (let i = 0; i < Math.max(a[k].length, b[k].length); i++) if (a[k][i] !== b[k][i]) { console.log(`    alt ${i + 1}: ${a[k][i]}\n    neu ${i + 1}: ${b[k][i]}`); break; }
   if (argv.includes('--list')) console.log(a[k].map((x, i) => `    ${i + 1}. ${x}`).join('\n'));
 }
-console.log(red ? `✗ ${red} von ${Object.keys(a).length} Reihenfolgen anders` : `✓ alle ${Object.keys(a).length} Reihenfolgen gleich`); process.exit(red ? 1 : 0);
+console.log(red ? `✗ ${red} von ${Object.keys(a).length} Reihenfolgen anders` : `✓ alle ${Object.keys(a).length} Reihenfolgen gleich`); process.exit(argv.includes('--countercheck') ? (red ? 0 : 1) : red ? 1 : 0);
