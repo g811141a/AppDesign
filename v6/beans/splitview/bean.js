@@ -23,12 +23,13 @@
 //   b.show('secondary', change, { animated }) – Eintrag öffnen; change ändert den Zustand der App und baut neu auf (ohne change baut die Bean auf); am iPhone
 //   schiebt er sich herein (animated: false – ohne Bewegung) · b.show('primary') – iPhone zurück zur Startliste, iPad Seitenleiste ein · b.hide('primary') ·
 //   b.toggle() · b.on('willShow' | 'willHide', { column }) – nur bei einem wirklichen Wechsel, nicht beim abgebrochenen Wischen · b.on('collapse', { isCollapsed })
-const NAV_ENTSCHEID = 10, NAV_WAAGRECHT = 1.2, NAV_TEMPO = 0.3, NAV_HALTEN = 500, NAV_DUNKEL = 0.1, NAV_EDGE = 24;
+const NAV_TEMPO = 0.3, NAV_DUNKEL = 0.1, NAV_EDGE = 24;
 const NAV_EIGEN = 'input, textarea, select, [contenteditable], .ad-segmentedcontrol, .ad-scrollview-buttons, .ad-scrollview-fastscroll, .ad-searchfield-box, [data-eigene-geste], button:not(.side-row)';
 const navSchleier = document.createElement('div');
 navSchleier.className = 'nav-schleier';
 document.body.append(navSchleier);
 let navApp = null, navZug = null, navLauf = null;
+gesture.add('column', { get active() { return navZug?.aktiv; } });
 const navSperre = highlight.clickLock();   // seit 4.50.0 (APD-108) statt navKlickWeg; seit 5.12.0 Sperre der AD-Bean highlight
 // seit 4.30.1 (APD-67): die Entscheidungen der Gestenstelle stehen in der Messung (15.21) – ‚nav kandidat‘, ‚nav verworfen‘, ‚nav aktiv‘,
 // ‚nav fertig‘, ‚nav zurück gefedert‘, ‚nav abgebrochen‘ mit Weg (Anteil der Breite) und Tempo (px/ms)
@@ -37,6 +38,7 @@ const navMess = t => { if (eventLog.active) eventLog.write('nav ' + t); };
 function navKlassen() {
   document.documentElement.classList.toggle('wischt', !!navApp);
 }
+onUpdate(navKlassen);   // nach jedem Aufbau: wo gewischt werden kann, hängt auch vom Inhalt ab (z. B. erst ein offener Eintrag)
 const navTeile = art => art === 'phone'
   ? [document.getElementById('app'), document.querySelector('.ad-scrollview-buttons'), document.getElementById('side'), navSchleier].filter(Boolean)
   : [document.getElementById('side'), document.getElementById('app'), document.querySelector('.ad-scrollview-buttons')].filter(Boolean);
@@ -152,7 +154,7 @@ function navCandidate(e) {
   if (!navApp || e.button > 0 || !e.isPrimary || navLauf) return null;
   const t = e.target;
   if (!(t instanceof Element) || dlg.open || msg.open || document.querySelector('.menu, .pop, .layer') || t.closest(NAV_EIGEN)) return null;
-  if (swipeFaengt(t)) return null;   // seit 4.60.0 (APD-30, R-7.8): auf einer wischbaren Kachel gehört das Wischen den Wischaktionen
+  if (gesture.claimed(t)) return null;   // seit 4.60.0 (APD-30, R-7.8): auf einer wischbaren Kachel gehört das Wischen den Wischaktionen
   const app = document.getElementById('app');
   if (!app?.contains(t)) return null;
   const scrolls = navEigenesRollen(t, app), edge = scrolls && e.clientX <= NAV_EDGE;

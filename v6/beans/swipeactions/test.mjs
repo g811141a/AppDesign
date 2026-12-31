@@ -14,6 +14,12 @@ const open = async (t, row = K1, dx = -120) => { await h(t).drag(row, [dx, 0]); 
 const isOpen = async (t, row = K1) => (await h(t).look(row)).moved > 0;
 const popText = page => page.locator('.pop p').allTextContents();
 const seen = l => l.buttons.map(b => [b.scale, b.opacity]);
+// Eigene Liste mit einer Kachel, die auch auf langes Drücken hört
+const ownRows = () => {
+  const list = document.createElement('div'); list.id = 'ownList'; list.innerHTML = '<div id="ownRow" style="height:60px">Kachel</div>'; document.querySelector('#bkProbe').prepend(list); window.ownSwipe = AD.createSwipeactions(list, { rows: '#ownRow', actions: () => [{ label: 'Weg', shortTitle: 'Weg', act() {} }] });
+  const e = list.firstElementChild; window.ownPresses = 0; window.ownLifted = false; AD.createLongpress(e, { minimumPressDuration: 120, allowableMovement: 1000, liftDelay: 40 }).on('longpress', () => { ownPresses++; });
+  new MutationObserver(() => { if (e.classList.contains('lifted')) ownLifted = true; }).observe(e, { attributes: true });
+};
 
 export default {
   steps: [
@@ -63,6 +69,7 @@ export default {
     ['Einstellen', async t => { await open(t); await t.events(); await h(t).choose('Einstellungen'); await t.settle(); t.is('W-12 Aktion läuft, die Kachel schließt', [await t.events(), await h(t).count()], [['Aktion ‚Einstellen‘', `toggle · closed · ${NAME}`], 0]); }, behaviour],
     ['Löschen fragt', async t => {
       await open(t); await t.events(); await h(t).choose(`‚${NAME}‘ löschen`); await t.settle(); t.is('W-13, R-4.12 Sprechblase, nichts geschehen, die Kachel bleibt offen', [await popText(t.page), await t.events(), await isOpen(t)], [[`‚${NAME}‘ löschen? (nur Vorführung – nichts wird gelöscht)`], [], true]);
+      t.is('W-22 das Grau lässt Kachel und Kapseln frei', await t.page.evaluate(() => { const l = document.querySelector('.layer.mit-loch .schleier-loch')?.getBoundingClientRect(), a = document.querySelector('#bkListe').getBoundingClientRect(), k = document.querySelector('#bkListe [data-k="k1"]').getBoundingClientRect(); return l && [Math.abs(l.top - k.top) <= 1, Math.abs(l.height - k.height) <= 1, l.left >= a.left - 1, l.right > k.right + 100]; }), [true, true, true, true]);
       t.ok('R-4.13 sie gehört zur roten Kapsel', await t.page.locator(`${LIST} .ad-swipeactions-button.destructive`).evaluate(e => e.classList.contains('on') || e.getAttribute('aria-expanded') === 'true'));
     }],
     ['Bei offener Abfrage', async t => { await h(t).drag(K2, [-100, 0]); t.is('W-23, W-24 daneben wischt nichts', [(await h(t).look(K2)).moved, await isOpen(t), (await popText(t.page)).length], [0, true, 1]); await h(t).cancel(); await t.page.evaluate(() => document.querySelector('#rolle').dispatchEvent(new Event('scroll'))); await t.settle(); t.is('Rollen schließt jetzt nicht', await isOpen(t), true); }, behaviour],
@@ -75,6 +82,31 @@ export default {
     // wirklich angetippt: Nach dem Wischen sperrt highlight 0,4 s lang einen Klick, erst das nächste Aufsetzen gibt ihn frei
     ['Löschen aus dem Kontextmenü', async t => { await t.page.locator('.menu .mi').nth(1).click(); await t.settle(); t.is('APD-136/Y-8 fragt an der getönten Kachel', [(await popText(t.page)).length, await t.page.locator(`${LIST} ${K1}`).evaluate(e => e.classList.contains('on')), await t.page.locator('.pop button').allTextContents()], [1, true, ['Löschen', 'Abbrechen']]); }],
     ['Abfrage zu', async t => { await t.page.locator('.pop').getByRole('button', { name: 'Abbrechen' }).click(); await t.settle(); t.is('APD-136/Y-8 nichts bleibt', [await t.events(), await t.page.locator(`${LIST} ${K1}`).evaluate(e => e.classList.contains('on')), await t.page.locator('.pop, .menu').count()], [['‚Löschen‘ abgebrochen'], false, 0]); }],
+    ['Wischen und langes Drücken', async t => {   // R-3.5, R-7.8: Bliebe eine Geste hängen, löste langes Drücken nie wieder aus. allowableMovement ist groß, sonst bräche schon der Weg des Fingers es ab
+      const f = swipeactionsHandle(t.page, '#ownList'), ROW = '#ownRow', { width, height } = t.page.viewportSize(), out = {}; await t.page.evaluate(ownRows); await t.settle();
+      const seen = () => t.page.evaluate(() => { const r = [ownPresses, ownLifted]; ownPresses = 0; ownLifted = false; return r; }), call = work => t.page.evaluate(work);
+      const ends = {
+        losgelassen: () => f.release(), abgebrochen: () => f.cancel(), gedreht: async () => { await t.resize(height, width); await f.cancel(); await t.resize(width, height); }, 'close()': async () => { await call(() => ownSwipe.close()); await f.cancel(); },
+        'zweiter Finger': async () => { await call(() => { for (const type of ['pointerdown', 'pointerup']) document.body.dispatchEvent(new PointerEvent(type, { pointerId: 48, isPrimary: false, bubbles: true, cancelable: true })); }); await t.settle(); await f.cancel(); },
+        'neu gebaut': async () => { await call(() => { document.querySelector('#ownList').append(document.createElement('p')); }); await t.settle(); await f.cancel(); }, 'disconnect()': async () => { await call(() => ownSwipe.disconnect()); await f.cancel(); },
+      };
+      for (const [name, end] of Object.entries(ends)) {
+        await f.show(); await t.settle(); await f.drag(ROW, [-30, 0]); await t.settle(); const moved = await call(() => new DOMMatrixReadOnly(getComputedStyle(document.querySelector('#ownRow')).transform).e), during = await seen(); await end(); await t.settle(); await seen();
+        await f.show(); await t.settle(); await f.drag(ROW, [0, 0]); await t.settle(); out[name] = [moved, during, await seen()]; await f.cancel(); await t.settle();
+      }
+      t.is('[Weg der Kachel, dabei gedrückt und angehoben, danach]', out, Object.fromEntries(Object.keys(ends).map(n => [n, [-30, [0, false], [1, true]]]))); await call(() => document.querySelector('#ownList').remove()); await t.settle(); await t.events();
+    }, behaviour],
+    ['Erst gehalten, dann gezogen', async t => {   // R-7.8: wer 500 ms hält, wischt nicht mehr. Eigene Kachel, denn an den anderen öffnete sich nach 0,6 s das Kontextmenü und hielte das Wischen schon auf
+      const f = swipeactionsHandle(t.page, '#ownList'), moved = () => t.page.evaluate(() => [new DOMMatrixReadOnly(getComputedStyle(document.querySelector('#ownRow')).transform).e, document.querySelectorAll('.ad-swipeactions-actions').length]); await t.page.evaluate(ownRows); await f.show(); await t.settle();
+      await f.drag('#ownRow', [0, 0]); await t.page.evaluate(() => new Promise(r => setTimeout(r, 700))); await f.move(-60); const held = await moved(); await f.cancel(); await t.settle(); await f.drag('#ownRow', [-60, 0]); t.is('nach 700 ms folgt die Kachel nicht, sofort gezogen schon', [held, await moved()], [[0, 0], [-60, 1]]);
+      await f.cancel(); await t.settle(); await t.page.evaluate(() => document.querySelector('#ownList').remove()); await t.settle(); await h(t).show(); await t.settle(); await t.events();
+    }, behaviour],
+    ['Wem das Wischen gehört', async t => {   // R-7.8: auf einer wischbaren Kachel nie der Seite, auch nicht nach rechts, wo die Kachel steht
+      const list = t.phone ? null : await t.page.evaluate(() => { const shown = AD.splitview.displayMode === 'twoBesideSecondary'; if (shown) AD.splitview.hide('primary'); return shown; }); await t.settle();
+      const f = swipeactionsHandle(t.page, '#ownList'), follows = async () => { await f.show(); await t.settle(); await f.drag('#ownRow', [60, 0]); const r = await t.page.evaluate(() => document.documentElement.classList.contains('nav-zieht')); await f.cancel(); await t.settle(); return r; };
+      await t.page.evaluate(ownRows); await t.settle(); const claimed = await follows(); await t.page.evaluate(() => ownSwipe.disconnect()); t.is('angemeldet nicht, nach disconnect() folgt die Seite', [claimed, await follows()], [false, true]);
+      await t.page.evaluate(list => { document.querySelector('#ownList').remove(); if (list) AD.splitview.show('primary'); }, list); await t.settle(); await h(t).show(); await t.settle(); await t.events();
+    }, behaviour],
     ['Gewischt und gehalten', async t => { await h(t).drag(K1, [-30, 0]); await t.settle(); t.is('W-31 kein Kontextmenü, nicht angehoben', [await t.page.locator('.menu').count(), await t.page.locator(`${LIST} ${K1}`).evaluate(e => e.classList.contains('lifted')), (await h(t).look(K1)).moved], [0, false, 30]); await h(t).cancel(); await t.settle(); }, behaviour],
 
     // die Uhr der Seite steht, jede Lage ist genau bekannt
@@ -112,6 +144,17 @@ export default {
   counterchecks: {
     rule: { red: ['test'], both: true, file: 'beans/swipeactions/bean.js', from: 'overshootMax: 60,', to: 'overshootMax: 200,', steps: ['100 px gezogen', 'Ganz aufgezogen', 'Weit gezogen'] },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/swipeactions/bean.js', from: 'if (r > u.breite * masse.openAt)', to: 'if (r > u.breite * 3)', steps: ['100 px gezogen', 'Ganz aufgezogen', 'Weit gezogen', 'Losgelassen, offen'] },
+    unreported: { red: ['test'], file: 'beans/swipeactions/bean.js', from: "gesture.add('row', { get active() { return swipeZieht; } });", to: '', steps: ['Wischen und langes Drücken'] },
+    // je Weg, auf dem das Wischen endet: Bleibt es angemeldet, löst langes Drücken nie wieder aus
+    releasedStuck: { red: ['test'], both: true, file: 'beans/swipeactions/bean.js', from: 'const a = z;\n    ziehenAus();', to: 'const a = z;\n    z = null;', steps: ['Wischen und langes Drücken'] },   // losgelassen, abgebrochen, zweiter Finger
+    turnedStuck: { red: ['test'], both: true, file: 'beans/swipeactions/bean.js', from: 'ziehenAus(); zumachen(true); return; }', to: 'z = null; zumachen(true); return; }', steps: ['Wischen und langes Drücken'] },
+    rebuiltStuck: { red: ['test'], both: true, file: 'beans/swipeactions/bean.js', from: 'if (!ui.k.isConnected || fremd) { ziehenAus(); zumachen(true); }', to: 'if (!ui.k.isConnected || fremd) { z = null; zumachen(true); }', steps: ['Wischen und langes Drücken'] },
+    closedStuck: { red: ['test'], both: true, file: 'beans/swipeactions/bean.js', from: 'bean.close = () => { ziehenAus(); zumachen(); };', to: 'bean.close = () => { z = null; zumachen(); };', steps: ['Wischen und langes Drücken'] },
+    disconnectedStuck: { red: ['test'], both: true, file: 'beans/swipeactions/bean.js', from: 'bean.disconnect = () => {\n    ziehenAus(); zumachen(true);', to: 'bean.disconnect = () => {\n    z = null; zumachen(true);', steps: ['Wischen und langes Drücken'] },
+    held: { red: ['test'], both: true, file: 'base/gesture.js', from: 'NAV_HALTEN = 500', to: 'NAV_HALTEN = 5000', steps: ['Erst gehalten'] },
+    claimed: { red: ['test'], file: 'beans/swipeactions/bean.js', from: 'const freigeben = gesture.claim(t => !!kachelVon(t));', to: 'const freigeben = () => {};', steps: ['Wem das Wischen gehört'] },
+    claimStuck: { red: ['test'], file: 'beans/swipeactions/bean.js', from: 'mo.disconnect(); freigeben();', to: 'mo.disconnect();', steps: ['Wem das Wischen gehört'] },
+    hole: { red: ['test'], both: true, file: 'beans/presentation/popover.js', from: 'const loch = (anchor && schleierFrei.get(anchor)) || null;', to: 'const loch = null;', steps: ['Ansehen', 'Löschen fragt'] },
     structure: { red: ['compare'], file: 'beans/swipeactions/bean.js', from: 'box.inert = true;   // erst offen erreichbar (D-7)', to: "box.inert = true; box.title = 'x';", steps: ['100 px gezogen'] },
     appearance: { red: ['picture'], file: 'beans/swipeactions/bean.css', from: 'background: var(--danger-fill); color: #fff;', to: 'background: #a00; color: #fff;', steps: ['100 px gezogen'] },
   },

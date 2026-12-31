@@ -57,7 +57,7 @@ function createExpansiontooltip(root, { items = TITLE_ITEMS } = {}) {
     if (!t || !e.isPrimary || e.button > 0 || document.querySelector('.menu, .pop')) return;
     press = { t, x0: e.clientX, y0: e.clientY, timer: setTimeout(() => {
       press = null;
-      if (navZug?.aktiv || sheetDrag?.aktiv || !t.isConnected || !truncated(t)) return;
+      if (gesture.active('column', 'window') || !t.isConnected || !truncated(t)) return;
       clickLockUntil = performance.now() + 1000;   // das Loslassen danach löst nichts aus
       show(t);
     }, 600) };

@@ -72,6 +72,19 @@ export default {
       const low = await h.anchorBox('#ownLow'); await open(t, '#ownMore'); await h.press(low.left + 20, low.top + 20); await t.settle(); t.is('APD-118/X-3, X-4 zu, was darunter liegt, reagiert nicht', [await h.count(), await h.focused()], [0, 'ownMore']); await t.page.waitForTimeout(0); await t.settle();
       await open(t, '#ownMore'); await t.page.evaluate(() => document.querySelector('.layer').click()); await t.settle(); t.is('Klick ohne Finger schließt auch', await h.count(), 0); await open(t, '#ownMore'); t.is('Wischen bewegt die Seite dahinter nicht', await t.page.evaluate(() => { const e = new Event('touchmove', { cancelable: true }); document.querySelector('.layer').dispatchEvent(e); return e.defaultPrevented; }), true); await shut(t);
     }, behaviour],
+    ['Klick nach dem Loslassen (APD-118)', async t => {   // Die Ebene schließt schon beim Loslassen, der Klick dieser Berührung träfe dann, was darunter liegt
+      await open(t, '#ownMore'); t.is('X-3 der erste wird verschluckt, der nächste zählt, 41 px daneben auch', await t.page.evaluate(() => {
+        const e = document.querySelector('#ownLow'), r = e.getBoundingClientRect(), o = { pointerId: 6, pointerType: 'touch', isPrimary: true, clientX: r.x + 20, clientY: r.y + 20, bubbles: true, cancelable: true }, out = []; let n = 0; const count = x => { x.stopImmediatePropagation(); n++; }, click = (dx = 0) => { e.dispatchEvent(new MouseEvent('click', { ...o, clientX: o.clientX + dx })); out.push(n); };
+        e.addEventListener('click', count, true); const layer = document.querySelector('.layer'); for (const type of ['pointerdown', 'pointerup']) layer.dispatchEvent(new PointerEvent(type, o)); click(41); click(); click(); e.removeEventListener('click', count, true); return out;
+      }), [1, 1, 2]); await t.settle(); t.is('zu', await menuHandle(t.page).count(), 0); await t.events();
+    }, behaviour],
+    ['Später Klick nach dem Loslassen (APD-118)', async t => {   // Safari schickt ihn manchmal erst später. Gewartet wird in der Seite: Zeitgeber laufen dort auch unter Last in der Reihenfolge ihrer Frist, die Grenze liegt bei 700 ms
+      const late = async ms => { await open(t, '#ownMore'); const n = await t.page.evaluate(async ms => {
+        const e = document.querySelector('#ownLow'), r = e.getBoundingClientRect(), o = { pointerId: 6, pointerType: 'touch', isPrimary: true, clientX: r.x + 20, clientY: r.y + 20, bubbles: true, cancelable: true }, layer = document.querySelector('.layer'); let n = 0; const count = x => { x.stopImmediatePropagation(); n++; };
+        e.addEventListener('click', count, true); for (const type of ['pointerdown', 'pointerup']) layer.dispatchEvent(new PointerEvent(type, o)); await new Promise(r => setTimeout(r, ms)); e.dispatchEvent(new MouseEvent('click', o)); e.removeEventListener('click', count, true); return n;
+      }, ms); await t.settle(); return n; };
+      t.is('nach 300 ms verschluckt, nach 900 ms nicht mehr', [await late(300), await late(900)], [0, 1]); t.is('zu', await menuHandle(t.page).count(), 0); await t.events();
+    }, behaviour],
     ['Mehr-Schaltfläche (APD-87/E-1 bis E-11)', async t => { t.is('APD-87', await checkMehrKnopf(t.page, { sel: '#ownMore', untermenue: 'Ansicht' }), []); await t.settle(); }, behaviour],
     // wie checkMenuPosition in tests/ablauf.mjs, gemessen erst, wenn die Seite ganz ruht: Dort maß WebKit unter Last mitten im Wachsen
     ['Lage mit dem Finger (APD-187/T-2, T-3)', async t => {
@@ -119,6 +132,9 @@ export default {
   counterchecks: {
     rule: { red: ['test'], both: true, file: 'beans/menu/bean.css', from: 'width: 100%; min-height: 46px;', to: 'width: 100%; min-height: 44px;', steps: ['Eigene Schaltflächen', 'Alle Arten'] },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/menu/bean.js', from: ': r.bottom + 8;\n    const below', to: ': r.bottom + 6;\n    const below', steps: ['Eigene Schaltflächen', 'Alle Arten'] },
+    swallowed: { red: ['test'], both: true, file: 'base/gesture.js', from: 'function klickVerschlucken(x, y) {', to: 'function klickVerschlucken(x, y) { return;', steps: ['Eigene Schaltflächen', 'Klick nach dem Loslassen'] },
+    early: { red: ['test'], both: true, file: 'base/gesture.js', from: 'SCHICHT_KLICK_MS = 700', to: 'SCHICHT_KLICK_MS = 0', steps: ['Eigene Schaltflächen', 'Später Klick'] },
+    late: { red: ['test'], both: true, file: 'base/gesture.js', from: 'SCHICHT_KLICK_MS = 700', to: 'SCHICHT_KLICK_MS = 7000', steps: ['Eigene Schaltflächen', 'Später Klick'] },
     structure: { red: ['compare'], file: 'beans/menu/bean.js', from: '<div class="sep" role="separator"></div>', to: '<div class="sep"></div>', steps: ['Eigene Schaltflächen', 'Alle Arten'] },
     appearance: { red: ['picture'], file: 'beans/menu/bean.css', from: '.menu .mi.red { color: var(--danger); }', to: '.menu .mi.red { color: var(--ink); }', steps: ['Eigene Schaltflächen', 'Alle Arten'] },
   },

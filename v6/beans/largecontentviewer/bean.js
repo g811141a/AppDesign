@@ -51,7 +51,7 @@ function createLargecontentviewer(root, { items = BAR_ITEMS } = {}) {
     const k = e.target.closest?.(items);
     if (!k || !e.isPrimary || e.button > 0 || !document.documentElement.classList.contains('ts-ax')) return;
     press = { button: null, x0: e.clientX, y0: e.clientY, open: false, timer: setTimeout(() => {
-      if (!press || navZug?.aktiv || sheetDrag?.aktiv || !k.isConnected) { press = null; return; }
+      if (!press || gesture.active('column', 'window') || !k.isConnected) { press = null; return; }
       press.open = true; clickLockUntil = Infinity;   // der Klick nach dem Loslassen gehört der Großanzeige
       highlight.clear();   // die Rückmeldung beim Berühren übernimmt die Großanzeige (seit 5.12.0 über die AD-Bean highlight)
       show(k);

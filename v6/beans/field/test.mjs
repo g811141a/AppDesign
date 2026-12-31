@@ -227,6 +227,7 @@ export default {
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/field/bean.js', from: "if (f.value === '') fxRueck = { feld: f, text };", to: '', steps: ['Vorn angetippt', 'Geleert mit ⓧ (Y-24)'] },
     rebuilt: { red: ['test'], file: 'base/html.js', from: 'textInput.detach(el);', to: '', steps: ['Seite neu aufgebaut'] },
     connected: { red: ['test'], file: 'beans/field/bean.js', from: 'textInput.connect(field[FIELD_INPUT]);', to: '', steps: ['Seite neu aufgebaut'] },   // nicht bei der Grundlage angemeldet
+    swallowed: { red: ['test'], both: true, file: 'base/gesture.js', from: 'function klickVerschlucken(x, y) {', to: 'function klickVerschlucken(x, y) { return;', steps: ['nachrückt'] },
     structure: { red: ['compare'], file: 'beans/field/bean.js', from: "fxBtn.dataset.adBean = 'field';", to: '', steps: ['Vorn angetippt'] },
     appearance: { red: ['picture'], file: 'beans/field/bean.css', from: 'background: none; color: #a1a1a6; border-radius: 50%;', to: 'background: none; color: #b1b1b6; border-radius: 50%;', steps: ['Vorn angetippt'] },
   },

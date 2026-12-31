@@ -5,7 +5,7 @@
   "summary": "Langes Drücken auf ein Element: ab 0,15 s hebt es sich an, nach 0,6 s kommt die Aktion (z. B. das Kontextmenü). Es gilt nur, solange der Finger still steht – Wegziehen oder Rollen senkt das Element wieder.",
   "since": "5.12.0",
   "scope": "use",
-  "requires": ["highlight", "splitview", "swipeactions"],
+  "requires": ["highlight"],
   "optional": [],
   "ports": [],
   "settings": {

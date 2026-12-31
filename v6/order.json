@@ -13,9 +13,15 @@
     "beans/presentation/bean.js": { "why": "Schritt 2.2: kennt den Messmodus nicht mehr, er meldet sich mit extendMenus an", "replaces": { "ui.js": [[5726, 6133]] } },
     "beans/field/bean.js": { "why": "Schritt 2.2: meldet sich bei textInput an", "replaces": { "ui.js": [[370, 429], [432, 709], [3935, 3937]] } },
     "beans/keyboardlayoutguide/bean.js": { "why": "Schritt 2.2: benutzt eventLog und textInput statt measure und field", "replaces": { "ui.js": [[5391, 5725], [6507, 6511]] } },
-    "beans/scrollview/bean.js": { "why": "Schritt 2.2: schreibt ins Protokoll der Grundlage statt in measure", "replaces": { "ui.js": [[1131, 1624], [1658, 1659], [2022, 2023], [3933, 3934], [4121, 4122]] } },
-    "beans/splitview/bean.js": { "why": "Schritt 2.2: schreibt ins Protokoll der Grundlage statt in measure", "replaces": { "ui.js": [[4134, 4504], [5033, 5039]] } },
-    "beans/swipeactions/bean.js": { "why": "Schritt 2.2: schreibt ins Protokoll der Grundlage statt in measure", "replaces": { "ui.js": [[4505, 4817]] } }
+    "beans/scrollview/bean.js": { "why": "Schritt 2.2: schreibt ins Protokoll der Grundlage statt in measure, meldet jeden Aufbau, statt splitview zu rufen", "replaces": { "ui.js": [[1131, 1624], [1658, 1659], [2022, 2023], [3933, 3934], [4121, 4122]] } },
+    "beans/splitview/bean.js": { "why": "Schritt 2.2: schreibt ins Protokoll der Grundlage statt in measure, meldet seine Geste bei gesture an und hört auf den Aufbau von scrollview", "replaces": { "ui.js": [[4134, 4504], [5033, 5039]] } },
+    "beans/swipeactions/bean.js": { "why": "Schritt 2.2: schreibt ins Protokoll der Grundlage statt in measure, meldet Geste und Kacheln bei gesture an", "replaces": { "ui.js": [[4505, 4817]] } },
+    "base/gesture.js": { "why": "Schritt 2.2: Anmeldung der Gesten, gemeinsame Schwellen und klickVerschlucken aus menu", "replaces": { "ui.js": [[1633, 1640]] } },
+    "beans/longpress/bean.js": { "why": "Schritt 2.2: fragt gesture statt splitview und swipeactions", "replaces": { "ui.js": [[190, 259]] } },
+    "beans/largecontentviewer/bean.js": { "why": "Schritt 2.2: fragt gesture statt splitview und sheet", "replaces": { "ui.js": [[2130, 2221]] } },
+    "beans/expansiontooltip/bean.js": { "why": "Schritt 2.2: fragt gesture statt splitview und sheet", "replaces": { "ui.js": [[1948, 2021]] } },
+    "beans/sheet/bean.js": { "why": "Schritt 2.2: meldet das Ziehen des Fensters bei gesture an", "replaces": { "ui.js": [[119, 120], [188, 189], [1660, 1667], [3883, 3932], [3938, 3955], [3957, 3972], [3976, 3996], [5162, 5390]] } },
+    "beans/presentation/popover.js": { "why": "Schritt 2.2: Hier melden Beans an, was beim Grau der Sprechblase frei bleibt (schleierFrei aus swipeactions)", "replaces": { "ui.js": [[1856, 1947]] } }
   },
   "files": {
     "ui.js": [
@@ -27,6 +33,7 @@
       "base/page.js",
       "base/log.js",
       "base/textinput.js",
+      "base/gesture.js",
       "beans/sheet/bean.js",
       "base/html.js",
       "base/text.js",

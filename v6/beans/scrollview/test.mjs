@@ -19,6 +19,11 @@ const same = (a, b, d = 2) => a.top === b.top && near(a.offset, b.offset, d);
 // Tastatur nachgebildet: Der sichtbare Bereich wird niedriger, das Fenster nicht
 const keyboard = async (t, height) => { await t.page.evaluate(height => { const real = window.__vv ??= window.visualViewport; if (height) { const fake = { height, width: innerWidth, offsetTop: 0, offsetLeft: 0, pageTop: 0, pageLeft: 0, scale: 1, addEventListener() {}, removeEventListener() {} }; Object.defineProperty(window, 'visualViewport', { configurable: true, get: () => fake }); } else Object.defineProperty(window, 'visualViewport', { configurable: true, get: () => real }); real.dispatchEvent(new Event('resize')); }, height); await t.settle(); };
 const sheet = t => t.page.evaluate(() => { AD.presentation.present('sheet', `<form method="dialog">${AD.dlgHead('Zeile')}<div class="dlg-body"><button type="button">Oben</button>${'<p>Langer Text im Fenster.</p>'.repeat(60)}</div></form>`, {}); });
+// Finger auf den Titel, ziehen, antippen, abbrechen: [folgt etwas dem Finger, Rollstand]
+const dragTap = (t, title, [dx, dy], area) => t.page.evaluate(async ([title, dx, dy, area]) => {
+  const e = document.querySelector(title), b = document.querySelector(area), r = e.getBoundingClientRect(), send = (type, x = 0, y = 0) => e.dispatchEvent(new PointerEvent(type, { pointerId: 52, pointerType: 'touch', isPrimary: true, button: 0, clientX: r.x + r.width / 2 + x, clientY: r.y + r.height / 2 + y, bubbles: true, cancelable: true }));
+  send('pointerdown'); send('pointermove', dx / 2, dy / 2); send('pointermove', dx, dy); const follows = /nav-zieht|sheet-dragging/.test(document.documentElement.className); AD.highlight.click(e); await __idle(); const y = b.scrollTop; send('pointercancel', dx, dy); return [follows, y];
+}, [title, dx, dy, area]);
 
 export default {
   objects: () => ({ scrollview: AD.scrollview }),
@@ -68,6 +73,15 @@ export default {
         window.__turn.begin(); const real = window.requestAnimationFrame; let time = performance.now(); window.requestAnimationFrame = fn => real(() => fn(time += 16));   // 16 ms je Bild, sonst ist das Rollen unter Last in einem Bild vorbei
         send(title, 'pointerdown'); send(title, 'pointerup'); title.click(); while (s.y > 1900) await window.__frame();
         let clicks = 0; row.onclick = () => { clicks++; }; send(row, 'pointerdown'); const y = s.y; send(row, 'pointerup'); row.click(); for (let i = 0; i < 5; i++) await window.__frame(); const still = s.y === y; row.click(); row.onclick = null; window.requestAnimationFrame = real; await window.__turn.end(); return { moving: y > 0 && y < 1950, still, clicks }; }); t.is('APD-62/H-6 Tippen hält an und löst sonst nichts aus, das nächste wirkt', r, { moving: true, still: true, clicks: 1 }); await to(t, 2000);   // wo es anhält, hängt am Bildtakt
+    }, behaviour],
+    // Der Klick kommt mit AD.highlight.click, an den Klicksperren vorbei: Sonst hielten schon sie ihn auf
+    ['Titel, während die Seite dem Finger folgt', async t => {
+      const list = t.phone ? null : await t.page.evaluate(() => { const shown = AD.splitview.displayMode === 'twoBesideSecondary'; if (shown) AD.splitview.hide('primary'); return shown; }); await t.settle(); await to(t, 1200);
+      t.is('R-2.7 rollt nicht', await dragTap(t, TITLE, [20, 0], '#rolle'), [true, 1200]); await t.settle(); await tap(t, TITLE); await t.settle(); t.is('danach wieder', (await h(t).place()).y, 0); if (list) { await t.page.evaluate(() => AD.splitview.show('primary')); await t.settle(); } await to(t, 2000);
+    }, behaviour],
+    ['Titel, während das Fenster dem Finger folgt', async t => {
+      await sheet(t); await t.settle(); const body = t.page.locator('dialog[open] .dlg-body'), title = 'dialog[open] .dlg-head h3'; await body.evaluate(b => { b.scrollTop = 400; }); await t.settle(); t.is('R-2.7 rollt nicht', await dragTap(t, title, [0, 20], 'dialog[open] .dlg-body'), [true, 400]); await t.settle();
+      await tap(t, title); await t.settle(); t.is('danach wieder', await body.evaluate(b => b.scrollTop), 0); await t.page.locator('#dlgX').click(); await t.settle();
     }, behaviour],
     ['Titel der Seitenleiste', async t => { if (t.phone) return; const list = t.page.locator('#side .side-list'); await list.evaluate(l => { l.scrollTop = 500; }); await t.settle(); await tap(t, '#side .side-head h2'); await t.settle(); t.is('APD-62/H-2 nur ihre Liste', [await list.evaluate(l => l.scrollTop), (await h(t).place()).y > 0], [0, true]); }, behaviour],
 
@@ -134,6 +148,7 @@ export default {
     halted: { red: ['test'], both: true, file: 'beans/scrollview/bean.js', from: 'titelHaltKlick = !!titelRollt; titelRollHalt();', to: 'titelHaltKlick = !!titelRollt;', steps: ['60 Zeilen, Mitte', 'Rollen angehalten'] },
     rule: { red: ['test'], both: true, file: 'beans/scrollview/bean.js', from: '(e ? e.clientHeight : innerHeight) / 2, ende', to: '(e ? e.clientHeight : innerHeight) / 4, ende', steps: ['60 Zeilen, Mitte', 'Halbe Höhe vor dem Rand'] },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/scrollview/bean.js', from: 'unten.hidden = !(ende - bean.y > nah);', to: 'unten.hidden = false;', steps: ['60 Zeilen, Mitte', 'Am Ende'] },
+    dragged: { red: ['test'], file: 'beans/scrollview/bean.js', from: "if (gesture.active('column', 'window') || /(^|\\s)(nav-|sheet-gliding|sheet-dragging)/.test(document.documentElement.className)) return;", to: '', steps: ['60 Zeilen, Mitte', 'dem Finger folgt'] },   // Gesten und Klassen zusammen, denn wer zieht, trägt immer beides
     structure: { red: ['compare'], file: 'beans/scrollview/bean.js', from: "capsule.dataset.adBean = 'scrollview';", to: "capsule.dataset.adBean = 'scroll';", steps: ['geöffnet'] },
     appearance: { red: ['picture'], file: 'beans/scrollview/bean.css', from: 'background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--shadow-1); color: var(--accent); }', to: 'background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--shadow-1); color: var(--danger); }', steps: ['60 Zeilen, Mitte', 'Griff gehalten'] },
   },
