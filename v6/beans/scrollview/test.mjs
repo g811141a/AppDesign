@@ -90,7 +90,7 @@ export default {
     }, behaviour],
     ['Titel, während das Fenster dem Finger folgt', async t => {
       await sheet(t); await t.settle(); const body = t.page.locator('dialog[open] .dlg-body'), title = 'dialog[open] .dlg-head h3'; await body.evaluate(b => { b.scrollTop = 400; }); await t.settle(); t.is('R-2.7 rollt nicht', await dragTap(t, title, [0, 20], 'dialog[open] .dlg-body'), [true, 400]); await t.settle();
-      await tap(t, title); await t.settle(); t.is('danach wieder', await body.evaluate(b => b.scrollTop), 0); await t.page.locator('#dlgX').click(); await t.settle();
+      await tap(t, title); await t.settle(); t.is('danach wieder', await body.evaluate(b => b.scrollTop), 0); await t.page.locator('#dlgX').click(); await t.settle(); await t.page.evaluate(() => { dispatchEvent(new Event('wheel')); });   // beendet das Festhalten der Seite, sonst rollt sie 1,5 s nach dem Schließen auch bei open() zurück
     }, behaviour],
     ['Titel der Seitenleiste', async t => { if (t.phone) return; const list = t.page.locator('#side .side-list'); await list.evaluate(l => { l.scrollTop = 500; }); await t.settle(); await tap(t, '#side .side-head h2'); await t.settle(); t.is('APD-62/H-2 nur ihre Liste', [await list.evaluate(l => l.scrollTop), (await h(t).place()).y > 0], [0, true]); }, behaviour],
 
