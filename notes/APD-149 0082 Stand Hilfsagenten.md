@@ -5,9 +5,9 @@
 | Auftrag | Stand |
 |---|---|
 | 2.2 Erster Ring, Teil A: Seite, Messmodus, Aufräumen (`… 0082 Auftrag 2.2 Erster Ring.md`) | fertig, 68 → 47 Bezüge, nachgeprüft mit vier eigenen eingebauten Fehlern (`… 0082 Stand 2.2 Teil A.md`) |
-| Teil B: Gesten | umgebaut, 47 → 20 Bezüge, Code nachgeprüft. Zwei Prüflücken geschlossen, letzte Läufe und ein roter Prüffall (`scrollview`, WebKit, alt und neu) offen |
-| Teil C: Tastatur und Drehen | läuft seit 31.12.2026, 17:45 UTC |
-| Teil D: Fenster und Meldungen | offen |
+| Teil B: Gesten | fertig, 47 → 20 Bezüge, nachgeprüft mit drei eigenen eingebauten Fehlern, zwei Prüflücken geschlossen (`… 0082 Stand 2.2 Teil B.md`) |
+| Teil C: Tastatur und Drehen | fertig, 20 → 6 Bezüge, nachgeprüft mit vier eigenen eingebauten Fehlern, alle rot (`… 0082 Stand 2.2 Teil C.md`) |
+| Teil D: Fenster und Meldungen | läuft seit 31.12.2026, 19:37 UTC, eigener Klon |
 | Voller Lauf aller Beans | offen, nach Teil D |
 
 ## Entscheidungen des Nutzers (31.12.2026, Sitzung AppDesign 0082, im Fenster)
@@ -23,3 +23,8 @@ Vorlage mit Bild: `notes/APD-149 0082 Fragen aus 0081.html`
 
 - **Zweiter Finger beim Zurückwischen (`splitview`) und beim Ziehen eines Fensters (`sheet`):** Seite bzw. Fenster bleibt rund 80 px verschoben stehen. Gibt es schon in 5.27.0, nachgestellt in Chromium mit nachgebildeten Fingern. Lösung: Der zweite Finger bricht ab wie `pointercancel`. Dem Nutzer am 31.12.2026 im Chat genannt.
 - **`swipeactions`,** nur gelesen: Kommt das Ende einer Berührung nie an, bliebe langes Drücken gesperrt.
+- **`scrollview.open()`** kurz nach dem Schließen eines Fensters rollt sofort zurück, weil die Seite noch 1,5 s festgehalten wird. Nachgestellt mit 5.26.0.
+
+## Werkzeuge, offen
+
+- `assemble.mjs --check` merkt nicht, wenn ein umgebautes Stück in `order.json` an die falsche Stelle rutscht. Die Reihenfolge der Hörer prüft bisher nur `notes/APD-149/listener-order.mjs` von Hand. Empfehlung: als feste Prüfung nach `tests/`, am Ende von 2.2.
