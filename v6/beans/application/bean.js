@@ -51,16 +51,11 @@ function createApplication({ name, version, built = '', requires, serviceWorker 
     hoerer.update.forEach(fn => { try { fn({ version: v }); } catch (e) { console.error(e); } });
   }
   function watchUpdates() {
-    const sw = navigator.serviceWorker, ask = () => sw.controller?.postMessage({ version: '?' });
     const check = () => {
       if (document.visibilityState !== 'visible' || pathmonitor.status !== 'satisfied') return;
-      ask();
-      sw.getRegistration().then(r => r?.update()).catch(() => {});   // ohne Netz scheitert die Frage – keine Meldung
+      updatePort.check().catch(() => {});   // ohne Netz scheitert die Frage – keine Meldung
     };
-    sw.addEventListener('message', e => { if (typeof e.data?.version === 'string') offer(e.data.version); });
-    sw.addEventListener('controllerchange', ask);
-    sw.startMessages?.();
-    ask();
+    updatePort.onVersion(offer);
     document.addEventListener('visibilitychange', check);
     window.addEventListener('pageshow', e => { if (e.persisted) check(); });
     pathmonitor.on('change', check);
@@ -78,17 +73,16 @@ function createApplication({ name, version, built = '', requires, serviceWorker 
     get loaded() { return geladen(); },
     get outdated() { return anders(geladen()); },
     get update() { return update; },
-    reload() { if (busy()) return false; location.reload(); return true; },
+    reload() { if (busy()) return false; updatePort.reload(); return true; },
     versionItem() { return { note: `${name} · Version ${version}${built ? ` · erstellt am ${built}` : ''} · AppDesign ${AD_VERSION}`, longPress: true }; },
     launch() {
       appearance.refresh();
       // Beim Start immer am Anfang beginnen (den Sprung an eine Stelle macht die App, nicht Safari)
       if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
       // R-1.5: Service Worker ‚network first‘ – nur unter https (GitHub Pages); ein Fehler beim Anmelden hält die App nicht auf
-      if (serviceWorker && 'serviceWorker' in navigator && location.protocol === 'https:') {
-        try { navigator.serviceWorker.register(serviceWorker, { updateViaCache: 'none' }).catch(() => {}); } catch (e) { /* ohne Service Worker */ }
-      }
-      if (serviceWorker && 'serviceWorker' in navigator && !launched) { launched = true; watchUpdates(); }
+      if (!serviceWorker) return;
+      updatePort.register(serviceWorker).catch(() => {});
+      if (!launched) { launched = true; watchUpdates(); }
     },
     on(ereignis, fn) { const h = hoerer[ereignis]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
   };

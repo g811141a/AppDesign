@@ -1,6 +1,6 @@
 {
   "source": "fassung/5.26.0",
-  "code": "4f023cbf1731e5ea",
+  "code": "776c6fa844c87423",
   "rings": {
     "listed": [],
     "withoutBase": [],
@@ -24,6 +24,7 @@
       "liveregion": ["liveregion"],
       "notice": ["createNotice"],
       "pathmonitor": ["pathmonitor"],
+      "port:update": ["updatePort"],
       "presentation": ["presentation"]
     },
     "autosave": {
@@ -133,6 +134,9 @@
       "base": ["deviceName","esc","outputCss","recentlyDeletedDays","recentlyDeletedLeft"],
       "dateformatter": ["dateformatter"],
       "presentation": ["presentation"]
+    },
+    "port:update": {
+      "base": ["portError"]
     },
     "presentation": {
       "base": ["GLEIT_AUF_MS","GLEIT_FEDER","SCHICHT_WEG","bewegungRuhig","dlg","esc","focus","fokusZurueck","istAbbruch","klickVerschlucken","msg","sperreAusser","tastenStapel","verbrauchen","wiederFinden"],
