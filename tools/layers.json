@@ -20,7 +20,6 @@
     "beans/expansiontooltip/bean.js": {".ad-navigationbar-title":1},
     "beans/guidedform/bean.js": {".ad-field-clear":1},
     "beans/highlight/bean.css": {".ad-segmentedcontrol":7,".ad-segmentedcontrol-scroll":7,".ad-swipeactions-button":1},
-    "beans/keyboardlayoutguide/bean.js": {"localStorage":2},
     "beans/largecontentviewer/bean.js": {".ad-navigationbar":1,".ad-searchfield":1,".ad-scrollview-buttons":1},
     "beans/longpress/bean.css": {".ad-segmentedcontrol":2,".ad-segmentedcontrol-scroll":2},
     "beans/longpress/bean.js": {".ad-segmentedcontrol":1},
@@ -36,7 +35,6 @@
     "beans/sidebarlist/bean.css": {".ad-pathmonitor-line":3},
     "beans/splitview/bean.css": {".ad-scrollview-buttons":2,".ad-scrollview-fastscroll":2,".ad-navigationbar":1},
     "beans/splitview/bean.js": {".ad-segmentedcontrol":1,".ad-scrollview-buttons":3,".ad-scrollview-fastscroll":1,".ad-searchfield-box":1,".ad-navigationbar":1},
-    "beans/storage/bean.js": {"localStorage":7,"navigator.storage":3},
     "ports/share/port.js": {"MIME":2,"downloadFile":1},
     "ports/sync/port.js": {"dateformatter":4,"presentation":2}
   }

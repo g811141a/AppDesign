@@ -34,8 +34,9 @@
   "notes": [
     "Es gibt ein Exemplar je Seite, nach dem Anlegen heißt es AD.storage. Daraus lesen die Beans appearance (Darstellung und Glas) und backup.",
     "Zwei Fenster: Jedes Fenster hält alle Daten im Kopf. Hat ein anderes inzwischen gespeichert, führt save() beide Stände zusammen, je Feld gilt das Neuere (R-9.3). Das braucht sync. Den gemeinsamen Stand sieht man in diesem Fenster erst beim nächsten Start.",
-    "Unlesbarer Speicher: Die Kopie steht unter demselben Schlüssel mit der Endung .unreadable, geschrieben vor dem ersten Speichern. Eine frühere Kopie bleibt stehen. Beim Start sagt das Fenster ‚Daten nicht lesbar‘, dass etwas fehlt und dass das letzte Backup zu laden ist.",
+    "Unlesbarer Speicher: Die Kopie steht unter demselben Schlüssel mit der Endung .unreadable, geschrieben vor dem nächsten Speichern, auch wenn der Text erst unlesbar wird, während die App offen ist. Eine frühere Kopie bleibt stehen, dann bekommt die neue zusätzlich den Zeitpunkt. Denselben Text legt sie nicht zweimal ab. Beim Start sagt das Fenster ‚Daten nicht lesbar‘, dass etwas fehlt und dass das letzte Backup zu laden ist.",
     "Ist der Speicher voll, kommt ‚Speichern fehlgeschlagen‘ nur einmal, auch wenn weiter gespeichert wird.",
+    "Mit dem Gerät spricht nur der Anschluss v6/ports/storage/. Seine Datenbank ist gebaut und geprüft, benutzt wird sie ab Schritt 2.4. Bis dahin liegen die Daten im localStorage.",
     "Beim Laden wird nichts geschrieben, auch nicht aus einem früheren Schlüssel. Unter key steht es mit dem ersten save().",
     "Den dauerhaften Speicher fordert die Bean beim Anlegen selbst an, ohne Rückfrage. Ob Safari ihn gewährt, sagen persisted und der Satz im Mehr-Menü (noteItem()).",
     "createSync ist der Abgleich zwischen Geräten, im Code der Anschluss v6/ports/sync/. Sichern und Laden als Datei macht die Bean backup, dort steht auch der Rest von R-9.1.",

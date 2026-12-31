@@ -1,0 +1,38 @@
+// Anschluss storage im Arbeitsspeicher: hält denselben Vertrag wie port.js, nur für Prüfungen ohne Browser (Zentralkern-Architektur 10)
+import { readFileSync } from 'node:fs';
+
+const merge = new Function(`${readFileSync(new URL('../../base/merge.js', import.meta.url), 'utf8')}\nreturn merge;`)();
+const fail = (name, text = '') => { throw new DOMException(text, name); };
+
+export function create() {
+  const texts = new Map(), apps = new Map();
+  // Lage des Geräts, stellt test.mjs ein: full (voll), databaseFull, locked (gesperrt), persistent (dauerhafter Speicher)
+  const device = { full: false, databaseFull: false, locked: false, persistent: false };
+  const readNow = key => device.locked ? fail('NotAllowedError') : texts.get(key) ?? null;
+  const writeNow = (key, text) => { if (device.locked) fail('NotAllowedError'); if (device.full) fail('QuotaExceededError'); texts.set(key, String(text)); };
+  const isObject = v => !!v && typeof v === 'object' && !Array.isArray(v), isEntry = e => isObject(e?.values) && isObject(e.at) && Object.values(e.at).every(Number.isFinite);
+  const openStore = app => {
+    if (!apps.has(app)) apps.set(app, { entries: new Map(), deleted: new Map(), files: new Map(), copies: [] });
+    const data = apps.get(app);
+    return {
+      async write(changes) {
+        if (!isObject(changes) || !Object.values(changes).every(e => isEntry(e) || e?.deleted > 0)) throw new TypeError('storage: Eintrag braucht values und at oder deleted');
+        const copy = structuredClone(changes), entries = new Map(data.entries), deleted = new Map(data.deleted), copies = [...data.copies];
+        for (const [id, mine] of Object.entries(copy)) {
+          const found = entries.get(id), before = isEntry(found) ? found : null; if (found !== undefined && !before) copies.push({ id, value: found, at: Date.now() });
+          const end = Math.max(deleted.get(id) ?? 0, mine.deleted ?? 0), { values, at } = mine.deleted ? before ?? { at: {} } : before ? merge(mine, before) : mine;
+          if (end) deleted.set(id, end);
+          if (end && Math.max(0, ...Object.values(at)) <= end) entries.delete(id); else entries.set(id, { values, at });
+        }
+        if (device.databaseFull) fail('QuotaExceededError');
+        Object.assign(data, { entries, deleted, copies });
+      },
+      async recover() {},   // hier wird nie mittendrin beendet
+      async read(id) { const e = data.entries.get(id) ?? null; if (e !== null && !isEntry(e)) fail('NotReadableError'); return structuredClone(e); },
+      async writeFile(id, file) { if (device.databaseFull) fail('QuotaExceededError'); if (file === null) data.files.delete(id); else data.files.set(id, file); },
+      async readFile(id) { return data.files.get(id) ?? null; },
+      async copies() { return structuredClone(data.copies); },
+    };
+  };
+  return { read: async key => readNow(key), write: async (key, text) => writeNow(key, text), readNow, writeNow, persist: async () => device.persistent, openStore, device, spoil: (app, id, value) => { openStore(app); apps.get(app).entries.set(id, value); } };
+}

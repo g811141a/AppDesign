@@ -103,7 +103,7 @@ if (window.ResizeObserver) new ResizeObserver(() => { if (dlg.open) placeDialogs
 const SCHAETZUNG = { 'iPhone hoch text': 403, 'iPhone hoch ziffern': 376, 'iPhone quer text': 276, 'iPhone quer ziffern': 232,
   'iPad quer text': 428, 'iPad quer ziffern': 428, 'iPad hoch text': 340, 'iPad hoch ziffern': 340 };
 const KB_SPEICHER = 'appdesign.tastatur';
-let kbGemerkt = {}; try { kbGemerkt = JSON.parse(localStorage.getItem(KB_SPEICHER) || '{}') || {}; } catch {}
+let kbGemerkt = {}; try { kbGemerkt = JSON.parse(storagePort.readNow(KB_SPEICHER) || '{}') || {}; } catch {}
 const kbSchluessel = f => `${Math.min(screen.width, screen.height) < 500 ? 'iPhone' : 'iPad'} ${innerWidth > seitenHoehe() ? 'quer' : 'hoch'} ${
   /^(decimal|numeric)$/.test(f.getAttribute('inputmode') || '') ? 'ziffern' : 'text'}`;
 const kbHoehe = f => kbGemerkt[kbSchluessel(f)] ?? SCHAETZUNG[kbSchluessel(f)] ?? Math.round(seitenHoehe() / 2);
@@ -111,7 +111,7 @@ function kbMerken(f) {
   const k = kbSchluessel(f), h = Math.round(seitenHoehe() - visualViewport.height);
   if (kbGemerkt[k] === h) return;
   kbGemerkt[k] = h;
-  try { localStorage.setItem(KB_SPEICHER, JSON.stringify(kbGemerkt)); } catch {}
+  storagePort.write(KB_SPEICHER, JSON.stringify(kbGemerkt)).catch(() => {});   // kein Platz: Die Höhe gilt bis zum Schließen der App
 }
 const behaelter = f => f.closest('.dlg-body, #app > .rolle');
 // Platz unter dem Inhalt: --platz verlängert den Platzhalter am Ende (::after, design.css) – ein Innenabstand machte den Bereich selbst

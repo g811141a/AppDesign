@@ -1,5 +1,5 @@
 // Prüft den Code aus der Zentralkern-Architektur ohne Browser (läuft in tools/concept-code.mjs --check). Mit Browser: browser.mjs
-//   node notes/rebuild/code/check.mjs [--file merge.js]     mit --file nur, was diese Datei prüft (so ruft es tools/mutation.mjs auf); prüft sie nichts, ist es rot
+//   node notes/rebuild/code/check.mjs [--file task.js]     mit --file nur, was diese Datei prüft (so ruft es tools/mutation.mjs auf); prüft sie nichts, ist es rot
 // Ist ein Teil gebaut, zieht seine Prüfung zur Bean oder zum Werkzeug um und wird hier gelöscht. Teile, deren Datei weg ist, werden übersprungen.
 import { readFileSync, existsSync } from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert/strict'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const at = f => new URL(f, import.meta.url), read = f => readFileSync(at(f), 'utf8'), json = f => JSON.parse(read(f));
@@ -141,23 +141,6 @@ await part('Texte vollständig', ["check-texts.js"], async () => {
   is('fehlt in zwei Sprachen', c.checkTexts({ de: { a: 'x' }, en: {}, fr: {} }), ['‚a‘ fehlt in en, fr']);
 });
 
-await part('Zusammenführen', ["merge.js"], async () => {
-  const c = vm.createContext({ Intl, console, setTimeout, structuredClone, DOMException, AbortController }), T = { de: json('texts/de.json'), en: json('texts/en.json') };
-  for (const f of ["merge.js"]) vm.runInContext(read(f).replace(/^const /gm, 'var '), c);
-  const st = (values, at) => ({ values, at });
-  is('Zusammenführen ohne Server: neueres Feld gilt', c.merge(st({ a: 1, b: 1, c: 'x' }, { a: 5, b: 1, c: 1 }), st({ a: 2, b: 3, c: '', d: 4 }, { a: 2, b: 4, c: 0, d: 1 })), { values: { a: 1, b: 3, c: 'x', d: 4 }, at: { a: 5, b: 4, c: 1, d: 1 }, conflicts: [] });
-  is('absichtlich geleert gilt', c.merge(st({ a: 'x' }, { a: 1 }), st({ a: '' }, { a: 2 })).values, { a: '' });
-  is('ohne Zeitpunkte bleibt Vorhandenes, Fehlendes kommt dazu', c.merge(st({ a: 1 }, {}), st({ a: 2, b: 3 }, {})).values, { a: 1, b: 3 });
-  is('mit Server: Konflikt nur beim selben Feld', c.merge(st({ a: 2, b: 1, c: 2 }, { a: 5, c: 9 }), st({ a: 1, b: 3, c: 4 }, { b: 6, c: 8 }), st({ a: 1, b: 1, c: 1 }, {})), { values: { a: 2, b: 3, c: 2 }, at: { a: 5, b: 6, c: 9 }, conflicts: ['c'] });
-  is('mit Server: ältere Änderung geht nicht verloren', c.merge(st({ a: 1 }, { a: 9 }), st({ a: 2 }, { a: 3 }), st({ a: 1 }, {})).values, { a: 2 });
-  for (const [x, y, wins] of [['A', 'B', 'B'], ['', 'A', 'A'], [null, 'A', 'A'], [[], ['A'], ['A']], [9, 10, 9]])
-    is('gleicher Zeitpunkt: beide Geräte wählen dasselbe', [c.merge(st({ a: x }, { a: 5 }), st({ a: y }, { a: 5 })).values.a, c.merge(st({ a: y }, { a: 5 }), st({ a: x }, { a: 5 })).values.a], [wins, wins]);
-  is('Zeitpunkt ohne Wert gilt als leer', [c.merge(st({}, { a: 5 }), st({ a: 'A' }, { a: 5 })).values, c.merge(st({ a: 'A' }, { a: 5 }), st({}, { a: 5 })).values], [{ a: 'A' }, { a: 'A' }]);
-  const order = (a, b, base) => c.merge(st({ o: a }, { o: 5 }), st({ o: b }, { o: 6 }), st({ o: base }, {})).conflicts;
-  is('gleiche Werte in anderer Reihenfolge sind kein Konflikt', order({ a: 1, b: { c: 2, d: 3 } }, { b: { d: 3, c: 2 }, a: 1 }, { a: 0 }), []);
-  is('andere Werte und anders geordnete Listen sind einer', [order({ a: 1, b: 2 }, { b: 1, a: 2 }, {}), order([1, 2], [2, 1], [])], [['o'], ['o']]);
-});
-
 await part('Längere Vorgänge', ["task.js"], async () => {
   const c = vm.createContext({ Intl, console, setTimeout, structuredClone, DOMException, AbortController }), T = { de: json('texts/de.json'), en: json('texts/en.json') };
   for (const f of ["task.js"]) vm.runInContext(read(f).replace(/^const /gm, 'var '), c);
@@ -206,15 +189,6 @@ await part('Gemeinsame Wörter', ["words.js", "check-words.js"], async () => {
   p('kein Fehlalarm bei ‚Löschwasser‘', { id: 'a' }, { de: { a: 'Löschwasser prüfen' }, en: { a: 'Check water' } }, []);
 });
 
-await part('Speicher-Vertrag', ["storage.js"], async () => {
-  const { checkStorage, memoryStorage } = load('storage.js', '{ checkStorage, memoryStorage }');
-  is('Arbeitsspeicher', await checkStorage(memoryStorage()), []);
-  is('Gegenprobe', await checkStorage({ read: async () => undefined, write: async () => {} }), ['unbekannter Schlüssel: null erwartet', 'Text kommt nicht unverändert zurück', 'leerer Text geht verloren']);
-  const m = new Map(), area = { getItem: k => m.get(k) ?? null, setItem: (k, t) => { m.set(k, t); } }, port = load('storage.js', 'webStorage')(area);
-  is('Speicher des Browsers', await checkStorage(port), []);
-  port.write('b', 'x'); is('schreibt sofort, nicht erst nach dem Promise', m.get('b'), 'x');
-});
-
 await part('Fachregeln', ["run-rules.mjs", "rules.js", "rules.cases.json"], async () => {
   const run = spawnSync(process.execPath, [fileURLToPath(at('run-rules.mjs'))], { cwd: fileURLToPath(at('.')), encoding: 'utf8' });
   assert.equal(run.status, 0, run.stdout + run.stderr);
@@ -225,16 +199,6 @@ await part('Fachregeln', ["run-rules.mjs", "rules.js", "rules.cases.json"], asyn
   is('Höchstzahl', [{ max: 1 }, { perDay: 2 }, { perDay: 2, max: null }, { perDay: 2, max: 2 }, { perDay: 2, max: 0 }, { max: -1 }].map(rules.check), [[], [], [], [], low, low]);
   const list = [{ title: 'Zelt' }, { title: 'Ärmel', packed: true }, { title: 'Öl' }, { title: 'Anorak', packed: true }];
   is('Offene zuerst, dann nach Bezeichnung', rules.sorted(list, 'de').map(x => x.title), ['Öl', 'Zelt', 'Anorak', 'Ärmel']); is('die Liste selbst bleibt, wie sie ist', list[0].title, 'Zelt');
-});
-
-await part('Tag und Zeitpunkt', ['days.js'], async () => {
-  const code = `${read('days.js')}
-    const at = (...a) => new Date(...a);
-    console.log(JSON.stringify([today(at(2026, 2, 29, 0, 5)), today(at(2026, 11, 31, 23, 55)), addDays('2026-03-28', 1), addDays('2026-10-24', 2), addDays('2028-02-28', 1), addDays('2027-01-01', -1), changedAt(500, 100), changedAt(500, 900), clockIsOff(400000, 0), clockIsOff(200000, 0), clockIsOff(300000, 0), clockIsOff(1000000, 900000), clockIsOff(1000000, 600000)]))`;
-  for (const TZ of ['Europe/Vienna', 'America/Los_Angeles', 'Asia/Tokyo', 'Pacific/Kiritimati']) {
-    const run = spawnSync(process.execPath, ['-e', code], { env: { ...process.env, TZ }, encoding: 'utf8' });
-    is(TZ, JSON.parse(run.stdout), ['2026-03-29', '2026-12-31', '2026-03-29', '2026-10-26', '2028-02-29', '2026-12-31', 501, 900, true, false, false, false, true]);
-  }
 });
 
 if (only && !count && !red) { red++; console.log(`✗ ${only}: dafür gibt es keine Prüfung`); }

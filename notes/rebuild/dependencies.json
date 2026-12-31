@@ -1,6 +1,6 @@
 {
   "source": "fassung/5.26.0",
-  "code": "9f106915a8e17247",
+  "code": "ed392d9007a605a8",
   "rings": {
     "listed": [],
     "withoutBase": [],
@@ -78,7 +78,8 @@
       "base": ["LANG_WEG"]
     },
     "keyboardlayoutguide": {
-      "base": ["GLEIT_AUF_MS","dlg","eventLog","messId","randOben","seitenHoehe","textInput","viewport"]
+      "base": ["GLEIT_AUF_MS","dlg","eventLog","messId","randOben","seitenHoehe","textInput","viewport"],
+      "port:storage": ["storagePort"]
     },
     "largecontentviewer": {
       "base": ["LANG_WEG","esc","gesture","istAbbruch","verbrauchen"],
@@ -121,7 +122,9 @@
       "base": ["esc"],
       "port:files": ["MIME","downloadFile"]
     },
-    "port:storage": {},
+    "port:storage": {
+      "base": ["merge","portError"]
+    },
     "port:sync": {
       "base": ["deviceName","esc","outputCss","recentlyDeletedDays","recentlyDeletedLeft"],
       "dateformatter": ["dateformatter"],
@@ -195,7 +198,7 @@
       "scrollview": ["keepTurnReported","keepTurnedFrom","onUpdate","restoreTurn","scrollview","updateFab"]
     },
     "storage": {
-      "port:storage": ["storage"],
+      "port:storage": ["storage","storagePort"],
       "presentation": ["presentation"]
     },
     "swipeactions": {

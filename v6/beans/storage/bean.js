@@ -1,5 +1,6 @@
 /* ---------- AD-Bean storage: Speicher (seit 5.11.0, APD-142/J-10, J-11, R-1.13, R-9.1) ---------- */
 
+// Mit dem Gerät spricht nur der Anschluss storagePort (ports/storage/port.js). Die Daten liegen bis Schritt 2.4 im localStorage.
 // Seit 5.11.0 (APD-142 Schritt 4 mit APD-148, Möglichkeit a, Wortlaut arbeit/APD-142 0040 Wortlaut backup und storage.md, freigegeben APD-142/J-11): Laden
 // und Speichern der Daten der App im localStorage – bis Reiselogbuch 3.67.0 und zur Vorlage von 5.10.0 schrieb jede App load(), save(), db, lastSnap und die
 // Anforderung des dauerhaften Speichers selbst. Vorbild die Web-Plattform (Web Storage, navigator.storage; Bestandsaufnahme B-19). Ein Exemplar je Seite
@@ -42,10 +43,13 @@ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, 
     } catch (e) { /* kein lesbares JSON */ }
     return prepare({});
   };
+  // Unlesbares nie überschreiben: Es kommt vorher unter `${key}.unreadable`, eine frühere Kopie mit anderem Text bleibt stehen. Passt die Kopie nicht mehr in den
+  // Speicher, wird nicht gespeichert und es bleibt beim Alten – mit dem Hinweis wie bei vollem Speicher.
+  const setAside = text => { const copy = `${key}.unreadable`, earlier = storagePort.readNow(copy); if (earlier !== text) storagePort.writeNow(earlier === null ? copy : `${copy}.${Date.now()}`, text); };
   let raw = null;
   try {
-    raw = written = localStorage.getItem(key);
-    for (const k of formerKeys) { if (raw !== null) break; raw = localStorage.getItem(k); }
+    raw = written = storagePort.readNow(key);
+    for (const k of formerKeys) { if (raw !== null) break; raw = storagePort.readNow(k); }
     fill(prepare(raw ? JSON.parse(raw) : {}));
   } catch (e) { unreadable = raw; fill(rescue(raw)); }
   // seit 5.25.0 (APD-198): sagen, dass etwas fehlt – nach dem Aufbau der Seite, damit das Hinweisfenster über der App steht
@@ -62,20 +66,18 @@ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, 
     save({ overwrite = false } = {}) {
       if (sync) snap = sync.stamp(data, snap);
       try {
-        // Unlesbares nie überschreiben: Es kommt vorher unter `${key}.unreadable` (eine frühere Kopie bleibt stehen). Passt die Kopie nicht mehr in den
-        // Speicher, wird nicht gespeichert und es bleibt beim Alten – mit dem Hinweis wie bei vollem Speicher.
-        if (unreadable) {
-          const copy = `${key}.unreadable`;
-          localStorage.setItem(localStorage.getItem(copy) === null ? copy : `${copy}.${Date.now()}`, unreadable);
-          unreadable = null; written = localStorage.getItem(key);
-        }
+        if (unreadable) { setAside(unreadable); unreadable = null; }
         // Seit 5.25.0 (APD-196): Hat inzwischen ein anderes Fenster derselben App gespeichert, wird sein Stand dazugeführt (sync.merge, je Feld das Neuere) statt
         // überschrieben. Die Daten in diesem Fenster bleiben dieselben Objekte, offene Fenster der App halten sie fest; der gemeinsame Stand erscheint beim nächsten Start.
-        const now = localStorage.getItem(key);
+        // Ist der Text dort inzwischen unlesbar, gilt der Stand hier, und der Text kommt vorher beiseite. Das gilt auch ohne sync und beim Ersetzen (Schritt 2.3).
+        const now = storagePort.readNow(key);
         if (overwrite) foreign = null;
-        else if (sync && now && now !== written) { try { foreign = prepare(JSON.parse(now)); } catch (e) { /* unlesbar: der Stand hier gilt */ } }
+        if (now && now !== written) {
+          let theirs = null; try { theirs = prepare(JSON.parse(now)); } catch (e) { setAside(now); written = now; }
+          if (sync && theirs && !overwrite) foreign = theirs;
+        }
         const text = JSON.stringify(foreign ? sync.merge(data, foreign).data : data);
-        localStorage.setItem(key, text);
+        storagePort.writeNow(key, text);
         written = text;
         return true;
       } catch (e) {
@@ -95,9 +97,7 @@ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, 
     },
   };
   // Dauerhaften Speicher anfordern (einmalig, ohne Rückfrage), damit Safari die Daten nicht von selbst löscht
-  try {
-    if (navigator.storage?.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()).then(p => { persisted = Boolean(p); }).catch(() => {});
-  } catch (e) { /* ohne navigator.storage */ }
+  storagePort.persist().then(p => { persisted = p; }).catch(() => {});
   document.documentElement.dataset.adBean = 'storage';
   storage ||= bean;   // das erste Exemplar der Seite ist AD.storage – ein weiteres (z. B. im Bean-Katalog) bekommt die AD-Bean backup über ihre Eigenschaft storage
   return bean;

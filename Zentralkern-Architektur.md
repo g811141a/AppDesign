@@ -1382,23 +1382,7 @@ flowchart LR
 | `update` | neue Version melden, neu laden |
 | `identity` | Anmeldung, Rechte (18) |
 
-**Beispiel,** ein einfacher Speicher für Text in zwei Fassungen:
-
-```js storage.js
-// Vertrag des Anschlusses ‚storage‘: read und write geben immer ein Promise zurück.
-// Im Browser schreibt write sofort – beim Verlassen der App geht nichts verloren.
-const webStorage = area => ({ read: async key => area.getItem(key), write: async (key, text) => { area.setItem(key, text); } });
-// Für Prüfungen ohne Browser. Eine native Fassung (Datei, Datenbank) hält denselben Vertrag ein.
-const memoryStorage = () => { const m = new Map(); return { read: async key => m.get(key) ?? null, write: async (key, text) => { m.set(key, text); } }; };
-// Dieselbe Prüfung für jede Fassung des Anschlusses
-async function checkStorage(port) {
-  const errors = [];
-  if (await port.read('fehlt') !== null) errors.push('unbekannter Schlüssel: null erwartet');
-  await port.write('a', 'Grüße 👋'); if (await port.read('a') !== 'Grüße 👋') errors.push('Text kommt nicht unverändert zurück');
-  await port.write('a', ''); if (await port.read('a') !== '') errors.push('leerer Text geht verloren');
-  return errors;
-}
-```
+**Beispiel:** `storage` steht in `v6/ports/storage/port.js` für den Browser und in `v6/ports/storage/memory.mjs` für Prüfungen ohne Browser. Beide bestehen dieselbe Prüfung, `v6/ports/storage/test.mjs`.
 
 **Zwei Festlegungen, die viel ersparen:**
 - **Verträge sind immer asynchron** (Promise), auch wenn der Browser es nicht bräuchte. Datenbanken, native Speicher und Server antworten später.
@@ -1453,36 +1437,7 @@ Jeder Eintrag merkt sich je Feld, wann es zuletzt geändert wurde. Das ist die G
 
 Daten liegen in der Datenbank des Browsers (IndexedDB). Sie fasst deutlich mehr als `localStorage`, auch Fotos, und schreibt mehrere Einträge entweder alle oder keinen.
 
-```js store.js
-// Speicher für viele Daten: schreibt mehrere Einträge ganz oder gar nicht. db: IndexedDB mit den Bereichen ‚entries‘, ‚deleted‘ und ‚files‘
-// Lesen, Zusammenführen und Schreiben sind ein einziger Vorgang der Datenbank, deshalb überschreiben sich zwei Fenster nie
-// Ein Eintrag ist { values, at } wie in merge.js, endgültig gelöscht wird mit { deleted: Zeitpunkt }
-function createStore({ db, area, app, merge }) {
-  const prefix = `${app}.pending.`, last = entry => Math.max(0, ...Object.values(entry.at));
-  const change = (parts, work) => new Promise((done, failed) => {
-    const t = db.transaction(parts, 'readwrite'); work(...parts.map(p => t.objectStore(p)));
-    t.oncomplete = () => done(); t.onabort = () => failed(t.error);
-  });
-  const commit = changes => change(['entries', 'deleted'], (entries, deleted) => {
-    for (const [id, mine] of Object.entries(changes)) {
-      const gone = deleted.get(id), old = entries.get(id);
-      old.onsuccess = () => {                                                      // gone ist dann auch schon gelesen
-        const end = Math.max(gone.result ?? 0, mine.deleted ?? 0);
-        const { values, at } = mine.deleted ? old.result ?? { at: {} } : old.result ? merge(mine, old.result) : mine;
-        if (end) deleted.put(end, id);
-        if (end && last({ at }) <= end) entries.delete(id); else entries.put({ values, at }, id);   // gelöscht bleibt gelöscht, außer es wurde danach geändert
-      };
-    }
-  });
-  // Notiz für den Fall, dass die App mittendrin beendet wird. Passt sie nicht in localStorage, wird trotzdem gespeichert
-  const note = (key, changes) => { try { area.setItem(key, JSON.stringify(changes)); } catch { area.removeItem(key); } };
-  const write = async changes => { const key = prefix + crypto.randomUUID(); note(key, changes); await commit(changes); area.removeItem(key); };
-  const recover = async () => { for (const key of Object.keys(area).filter(k => k.startsWith(prefix))) { await commit(JSON.parse(area.getItem(key))); area.removeItem(key); } };
-  const writeFile = (id, file) => change(['files'], files => file === null ? files.delete(id) : files.put(file, id));   // Fotos: nie über die Notiz
-  const get = (part, id) => new Promise((done, failed) => { const r = db.transaction(part).objectStore(part).get(id); r.onsuccess = () => done(r.result ?? null); r.onerror = () => failed(r.error); });
-  return { write, recover, writeFile, read: id => get('entries', id), readFile: id => get('files', id) };
-}
-```
+Der Code steht in `v6/ports/storage/store.js`, geprüft mit `node tests/ports.mjs storage`.
 
 - **Beim Verlassen der App geht nichts verloren:** Jede Änderung schreibt zuerst eine eigene Notiz in `localStorage`, das sofort schreibt. Wird die App beendet, bevor die Datenbank fertig ist, holt der nächste Start sie nach.
 - **Zwei offene Fenster** derselben App überschreiben einander nie: Lesen, Zusammenführen (11.3) und Schreiben sind ein einziger Vorgang der Datenbank, das zweite Fenster wartet so lange.
@@ -1514,27 +1469,9 @@ flowchart LR
 
 Wechselt eine private App später auf einen Server, wird nur dieser Anschluss getauscht. Die App bleibt gleich.
 
-**Zusammenführen** geht immer Feld für Feld. Eine Backup-Datei kennt nur zwei Stände und den Zeitpunkt jedes Felds. Ein Server kennt zusätzlich den letzten gemeinsamen Stand und bemerkt dadurch echte Konflikte:
+**Zusammenführen** geht immer Feld für Feld. Eine Backup-Datei kennt nur zwei Stände und den Zeitpunkt jedes Felds. Ein Server kennt zusätzlich den letzten gemeinsamen Stand und bemerkt dadurch echte Konflikte.
 
-```js merge.js
-// Zwei Stände eines Eintrags Feld für Feld zusammenführen. Jeder Stand: { values, at } mit dem Zeitpunkt je Feld
-// Mit base (letzter gemeinsamer Stand, kennt nur der Server) fällt ein Konflikt auf, ohne base gilt die neuere Änderung
-function merge(mine, theirs, base) {
-  const sorted = (_, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]])) : v;
-  const text = v => v === undefined || v === null || v.length === 0 ? '' : JSON.stringify(v, sorted);   // Reihenfolge der Schlüssel zählt nicht
-  const same = (a, b) => JSON.stringify(a, sorted) === JSON.stringify(b, sorted), values = {}, at = {}, conflicts = [];
-  for (const field of new Set([...Object.keys(mine.values), ...Object.keys(theirs.values)])) {
-    const time = side => side.at[field] ?? 0, changed = side => !base || !same(side.values[field], base.values[field]);
-    let from = time(theirs) > time(mine) || !(field in mine.values) ? theirs : mine;
-    // gleicher Zeitpunkt: feste Regel, damit beide Geräte denselben Wert wählen, ein ausgefüllter gilt vor einem leeren
-    if (time(mine) && time(mine) === time(theirs) && text(theirs.values[field]) > text(mine.values[field])) from = theirs;
-    if (base && changed(mine) !== changed(theirs)) from = changed(mine) ? mine : theirs;
-    else if (base && changed(mine) && !same(mine.values[field], theirs.values[field])) conflicts.push(field);   // hier entscheidet der Benutzer
-    values[field] = from.values[field]; at[field] = time(from);
-  }
-  return { values, at, conflicts };
-}
-```
+Der Code steht in `v6/base/merge.js`, die festen Fälle in `v6/base/test.mjs`, ausgedachte Fälle in `tests/generated.mjs`.
 
 - **Verschiedene Felder:** Beide Änderungen gelten.
 - **Dasselbe Feld:** Bei der Backup-Datei gilt die neuere Änderung, der Bericht nennt sie. Beim Server steht das Feld in `conflicts`, und der Benutzer entscheidet.
@@ -1596,18 +1533,7 @@ Ein Kalendertag und ein Zeitpunkt sind zwei verschiedene Dinge und werden nie ve
 | **Gespeichert** | `2026-12-24`, ohne Uhrzeit und Zeitzone | Millisekunden, weltweit gleich |
 | **In einer anderen Zeitzone** | bleibt derselbe Tag | wird in der Ortszeit des Geräts angezeigt |
 
-```js days.js
-// Kalendertag als Text. Gerechnet wird in UTC, damit die Sommerzeit nichts verschiebt
-const pad = n => String(n).padStart(2, '0');
-// Heute ist der Tag am Ort des Geräts
-const today = (now = new Date()) => `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-const addDays = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
-
-// Eine Änderung ist nie älter als der Stand, auf dem sie beruht, auch wenn die Uhr nachgeht
-const changedAt = (previous = 0, now = Date.now()) => Math.max(now, previous + 1);
-// Ein Backup liegt mehr als fünf Minuten in der Zukunft: eine der beiden Uhren geht falsch
-const clockIsOff = (savedAt, now = Date.now()) => savedAt - now > 5 * 60_000;
-```
+Der Code steht in `v6/base/calendar.js` (Kalendertag) und `v6/base/days.js` (`changedAt`, `clockIsOff`), geprüft in `v6/base/test.mjs`.
 
 - **‚Heute‘** ist der Tag am Ort des Geräts. Auf Reisen stimmt er, sobald sich das Gerät umstellt.
 - **Uhrzeiten, die der Benutzer einträgt,** etwa eine Abfahrt, gelten am Ort des Geschehens und werden nie umgerechnet.
