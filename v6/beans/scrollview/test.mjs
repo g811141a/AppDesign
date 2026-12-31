@@ -83,8 +83,8 @@ export default {
     }, behaviour],
     // Der Klick kommt mit AD.highlight.click, an den Klicksperren vorbei: Sonst hielten schon sie ihn auf
     ['Titel, während die Seite dem Finger folgt', async t => {
-      const list = t.phone ? null : await t.page.evaluate(() => { const shown = AD.splitview.displayMode === 'twoBesideSecondary'; if (shown) AD.splitview.hide('primary'); return shown; }); await t.settle(); await to(t, 1200);
-      t.is('R-2.7 rollt nicht', await dragTap(t, TITLE, [20, 0], '#rolle'), [true, 1200]); await t.settle(); await tap(t, TITLE); await t.settle(); t.is('danach wieder', (await h(t).place()).y, 0); if (list) { await t.page.evaluate(() => AD.splitview.show('primary')); await t.settle(); } await to(t, 2000);
+      const list = t.phone ? null : await t.page.evaluate(() => { const shown = AD.splitview.displayMode === 'twoBesideSecondary'; if (shown) AD.splitview.hide('primary'); return shown; }); await t.settle(); await rows(t, 60); await to(t, 1200);   // die Bean zeichnet den Inhalt dabei neu, die Vorführung beginnt wieder mit wenigen Zeilen
+      t.is('R-2.7 rollt nicht', await dragTap(t, TITLE, [20, 0], '#rolle'), [true, 1200]); await t.settle(); await tap(t, TITLE); await t.settle(); t.is('danach wieder', (await h(t).place()).y, 0); if (list) { await t.page.evaluate(() => AD.splitview.show('primary')); await t.settle(); } await rows(t, 60); await to(t, 2000);
     }, behaviour],
     ['Titel, während das Fenster dem Finger folgt', async t => {
       await sheet(t); await t.settle(); const body = t.page.locator('dialog[open] .dlg-body'), title = 'dialog[open] .dlg-head h3'; await body.evaluate(b => { b.scrollTop = 400; }); await t.settle(); t.is('R-2.7 rollt nicht', await dragTap(t, title, [0, 20], 'dialog[open] .dlg-body'), [true, 400]); await t.settle();
