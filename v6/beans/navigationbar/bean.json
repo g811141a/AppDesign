@@ -46,7 +46,7 @@
     "‚Seitenkopf‘ ist die Kopfzeile im iPhone-Aufbau. Das ist jede Ansicht unter 700 px Breite oder unter 500 px Höhe, auch ein schmales Fenster am iPad.",
     "Die zweite Zeile zeichnet die Bean searchfield. Der Fensterkopf, der dieselben Höhen hat, gehört zur Bean sheet. Die Großanzeige bei großer Schrift macht die Bean largecontentviewer.",
     "R-4.5 verlangt, dass ein Feld mit Fokus immer über der Tastatur steht und die Leisten dabei stillstehen (Bean keyboardlayoutguide).",
-    "Abschnittsnummern in Klammern (z. B. 15.22) meinen die Designrichtlinie allgemein."
+    "Abschnittsnummern in Klammern (z. B. 15.22) meinen das Designmodell."
   ],
   "sources": [
     { "title": "HIG – Toolbars", "url": "https://developer.apple.com/design/human-interface-guidelines/toolbars", "checked": "2026-11-26", "text": "Eine Leiste hat höchstens drei Gruppen und höchstens eine hervorgehobene Hauptaktion, und die steht rechts. Bei uns stehen die wichtigsten Aktionen zusammen in einer Kapsel rechts." },

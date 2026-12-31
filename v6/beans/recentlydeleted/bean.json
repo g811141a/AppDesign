@@ -56,7 +56,7 @@
     "Die Restzeit ‚noch N Tage‘ und die Vorschau nur zum Lesen sind eigene Ergänzungen (RLB-126/J-3, J-4). Für die Restzeit ist bei Apple kein Vorbild belegt, und Freeform öffnet gelöschte Boards gar nicht. Die Vorschau zeigt vor dem Wiederherstellen, welcher Eintrag es ist.",
     "Solange die Liste der gelöschten Einträge zu sehen ist, behält die Seitenleiste ihre Breite (R-7.1).",
     "Ohne nouns heißen die Wörter ‚Eintrag‘, ‚Einträge‘ und ‚Dieser Eintrag‘. Aus dem dritten entsteht der Hinweis ‚… ist gelöscht‘ über der Vorschau.",
-    "Abschnittsnummern in Klammern (z. B. 15.4) meinen die Designrichtlinie allgemein."
+    "Abschnittsnummern in Klammern (z. B. 15.4) meinen das Designmodell."
   ],
   "sources": [
     { "title": "iPhone-Handbuch – Notizen löschen und wiederherstellen", "url": "https://support.apple.com/guide/iphone/delete-and-recover-notes-iph904eee369/ios", "checked": "2026-12-25", "text": "Gelöschte Notizen liegen 30 Tage im Ordner ‚Recently Deleted‘ und lassen sich dort zurückholen oder endgültig löschen. Ist nichts darin, fehlt der Ordner. Frist und Verhalten übernehmen wir." },

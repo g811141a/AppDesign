@@ -45,7 +45,7 @@
     { "id": "R-1.13", "see": "base" }
   ],
   "notes": [
-    "Zahlen in Klammern meinen Abschnitte der Designrichtlinie allgemein: 8. Eingaben, Pflichtfelder und Fehlermeldungen, 13 Safari und iPad, 15 Komponenten, 15.11 Eingabefeld mit Fehlermeldung, 16 HIG-Checkliste mit den bewussten Abweichungen.",
+    "Zahlen in Klammern meinen Abschnitte des Designmodells: 8. Eingaben, Pflichtfelder und Fehlermeldungen, 13 Safari und iPad, 15 Komponenten, 15.11 Eingabefeld mit Fehlermeldung, 16 HIG-Checkliste mit den bewussten Abweichungen.",
     "Genannte Regeln an anderer Stelle: R-1.3 (Eingabefelder mindestens 16 px, sonst vergrößert iOS beim Antippen), R-3.4 (kein Fokus-Rahmen) und R-6.5 (Bezeichnung im Kasten mit Feldern) stehen in der Grundlage. Wo ein Feld mit Fokus über der Tastatur steht, regelt R-4.5 in keyboardlayoutguide.",
     "Wann eine Meldung erscheint und was Pflicht ist, prüft validation (R-5.3), field zeigt sie nur an. ‚Häkchen‘ ist die Schaltfläche rechts in der Kopfzeile eines Fensters, sie übernimmt die Eingaben (sheet, R-4.4).",
     "‚Vorschlag‘ meint einen fertigen Text zum Antippen, den textview mit appendLine einsetzt. Die geführte Erfassung ist guidedform, das Suchfeld searchfield.",

@@ -27,9 +27,9 @@ const WEAKER = {
   owner: ['if (found.length === 1 && found[0] !== owner) errors.push(', 'if (false) errors.push('],
   stale: ['if (project.stale) errors.push(', 'if (false) errors.push('],
 };
-let code = read(`${root}werkzeug/beans.mjs`);
+let code = read(`${root}tools/beans.mjs`);
 if (broken) { const [from, to] = WEAKER[broken] ?? []; if (!from || !code.includes(from)) { console.error(`✗ beans: Gegenprobe ‚${broken}‘ gibt es nicht oder sie passt nicht mehr`); process.exit(2); } code = code.replace(from, () => to); }
-const tool = join(dir, 'beans.mjs'); writeFileSync(tool, code); cpSync(`${root}werkzeug/assemble.mjs`, join(dir, 'assemble.mjs'));
+const tool = join(dir, 'beans.mjs'); writeFileSync(tool, code); cpSync(`${root}tools/assemble.mjs`, join(dir, 'assemble.mjs'));
 const node = (...args) => { const r = spawnSync(process.execPath, args, { encoding: 'utf8', maxBuffer: 1 << 26 }); return { code: r.status, text: r.stdout + r.stderr }; }, run = base => node(tool, '--root', base, '--check');
 
 // B-1 der Stand im Repo
@@ -38,11 +38,11 @@ const now = run(root); check(now.code === 0, `APD-149/B-1 die Steckbriefe passen
 // B-2 bis B-9: ein Fehler in einer Kopie wird gemeldet
 let n = 0;
 function spoiled(change) {
-  const base = join(dir, `copy-${++n}`); mkdirSync(join(base, 'arbeit/umbau'), { recursive: true }); cpSync(`${root}v6`, join(base, 'v6'), { recursive: true });
-  mkdirSync(join(base, 'werkzeug')); cpSync(`${root}werkzeug/apps.json`, join(base, 'werkzeug/apps.json'));
-  for (const f of ['dependencies.json', 'known-cycles.json', 'distribution.json', 'eingefroren.json']) cpSync(`${root}arbeit/umbau/${f}`, join(base, 'arbeit/umbau', f));
+  const base = join(dir, `copy-${++n}`); mkdirSync(join(base, 'notes/rebuild'), { recursive: true }); cpSync(`${root}v6`, join(base, 'v6'), { recursive: true });
+  mkdirSync(join(base, 'tools')); cpSync(`${root}tools/apps.json`, join(base, 'tools/apps.json'));
+  for (const f of ['dependencies.json', 'known-cycles.json', 'distribution.json', 'eingefroren.json']) cpSync(`${root}notes/rebuild/${f}`, join(base, 'notes/rebuild', f));
   const edit = (f, fn) => { const t = read(join(base, f)), u = fn(t); if (t === u) throw new Error(`Die Prüfung ändert ${f} nicht`); writeFileSync(join(base, f), u); }, data = (f, fn) => edit(f, t => { const o = JSON.parse(t); fn(o); return JSON.stringify(o); });
-  change({ base, edit, brief: (id, fn) => data(`v6/beans/${id}/bean.json`, fn), sources: fn => data('v6/base/sources.json', fn), uses: fn => data('arbeit/umbau/dependencies.json', fn), known: fn => data('arbeit/umbau/known-cycles.json', fn) });
+  change({ base, edit, brief: (id, fn) => data(`v6/beans/${id}/bean.json`, fn), sources: fn => data('v6/base/sources.json', fn), uses: fn => data('notes/rebuild/dependencies.json', fn), known: fn => data('notes/rebuild/known-cycles.json', fn) });
   return run(base);
 }
 const red = (id, what, change, message) => { const r = spoiled(change); check(r.code === 1 && message.test(r.text), `APD-149/${id} ${what} wird nicht gemeldet (Rückgabewert ${r.code}): ${r.text.slice(0, 200)}`); };
@@ -93,13 +93,13 @@ red('B-16', 'eine Quelle am falschen Ort', ({ sources, brief }) => { let s; sour
 
 // B-11 brief.mjs läuft für jede Bean und nennt, was dazugehört
 if (!broken) {
-  const { collect, print } = await import('../werkzeug/brief.mjs');
+  const { collect, print } = await import('../tools/brief.mjs');
   for (const id of readdirSync(`${root}v6/beans`)) { let text = ''; try { text = print(collect(id)); } catch (e) { text = e.stack; } check(text.startsWith(`# ${id}: `) && ['## Regeln', '## Abhängigkeiten', '## Prüfungen'].every(h => text.includes(h)), `APD-149/B-11 brief.mjs ${id}: ${text.slice(0, 200)}`); }
-  const b = JSON.parse(node(`${root}werkzeug/brief.mjs`, 'expansiontooltip', '--json').text), facts = JSON.parse(read(`${root}tests/safari-facts.json`)).facts.filter(f => f.beans?.includes('expansiontooltip')).length;
+  const b = JSON.parse(node(`${root}tools/brief.mjs`, 'expansiontooltip', '--json').text), facts = JSON.parse(read(`${root}tests/safari-facts.json`)).facts.filter(f => f.beans?.includes('expansiontooltip')).length;
   check(b.rules[0].id === 'R-2.5' && b.rules[0].text[0].startsWith('Gekürzter Titel') && b.brief.sources.length && b.brief.deviations.length && b.needs.requires.includes('menu') && b.checks['AppDesign/tests/ablauf.mjs'] !== undefined && (!existsSync(`${root}../ReiseLogBuch/tests`) || b.checks['ReiseLogBuch/tests/ablauf-bausteine.mjs'] !== undefined) && b.facts.length === facts, 'APD-149/B-11 brief.mjs expansiontooltip: Regel, Quelle, Abweichung, Bezug, Prüfung oder Safari-Eigenheit fehlt');
-  check(node(`${root}werkzeug/brief.mjs`, 'nothing').code === 1, 'APD-149/B-11 brief.mjs meldet eine unbekannte Bean nicht');
+  check(node(`${root}tools/brief.mjs`, 'nothing').code === 1, 'APD-149/B-11 brief.mjs meldet eine unbekannte Bean nicht');
   // B-12 die Verteilung ist vollständig und passt zu ihrem Skript
-  const d = node(`${root}arbeit/umbau/distribute.mjs`, '--check'); check(d.code === 0, `APD-149/B-12 ${d.text.slice(0, 400)}`);
+  const d = node(`${root}notes/rebuild/distribute.mjs`, '--check'); check(d.code === 0, `APD-149/B-12 ${d.text.slice(0, 400)}`);
 }
 
 if (errors.length) { console.error(errors.map(e => `✗ beans: ${e}`).join('\n')); process.exit(1); }

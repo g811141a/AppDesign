@@ -47,7 +47,7 @@
     "‚Zurück‘ statt x ab der zweiten Seite kommt aus Apples HIG ‚Sheets‘ (Quelle bei der Bean sheet): nie Abbrechen, Fertig und Zurück zusammen. Die Frage ‚Änderungen verwerfen‘ zeigt dann auf ‚Zurück‘.",
     "Eingabetaste (R-5.5): in einzeiligen Feldern zum nächsten Feld der Seite, sonst zur nächsten Seite.",
     "Wenig Höhe (iPhone quer mit Tastatur, große Schrift): Fortschritt und ‚Weiter‘ stehen in einer Zeile, damit das Feld Platz behält.",
-    "Seit 5.23.0 (APD-139). Muster arbeit/APD-139 0063 Muster geführte Erfassung.html, Testfälle in arbeit/APD-139 0061 Entscheidungsvorlage.md. Einen Baustein dafür gibt es bei Apple nicht, der Name kommt von der Aufgabe."
+    "Seit 5.23.0 (APD-139). Muster notes/APD-139 0063 Muster geführte Erfassung.html, Testfälle in notes/APD-139 0061 Entscheidungsvorlage.md. Einen Baustein dafür gibt es bei Apple nicht, der Name kommt von der Aufgabe."
   ],
   "sources": [
     { "title": "HIG – Boxes", "url": "https://developer.apple.com/design/human-interface-guidelines/boxes", "checked": "2026-12-25", "text": "Ein Kasten fasst Zusammengehöriges mit Rand oder Hintergrund zusammen, dazu ein kurzer Titel, und bleibt klein im Verhältnis zum Fenster. Bei uns ist ein Kasten ein Schritt der Maske, die geführte Erfassung zeigt seine Felder einzeln." }

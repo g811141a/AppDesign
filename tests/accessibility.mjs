@@ -6,10 +6,10 @@
 //   view, theme, browser   nur dort                      step       ab diesem Schritt aus test.mjs zu sehen, sonst schon nach dem Öffnen
 //   colors     Schrift und Fläche, als Farbe oder CSS-Variable; atLeast: so viel Kontrast muss trotzdem sein
 //   kind       known (alter Fehler, noch zu beheben), deliberate (bewusste Abweichung), falseAlarm        why   Grund mit Nummer der Regel oder des Themas
-//   ‚Fund n‘ steht mit Messwert und Empfehlung in arbeit/APD-149 0079 Stand 1.3c axe.md
+//   ‚Fund n‘ steht mit Messwert und Empfehlung in notes/APD-149 0079 Stand 1.3c axe.md
 // Trifft eine Ausnahme nicht mehr zu, wird die Prüfung ebenfalls rot: mit bean in jeder Ansicht, für die sie gilt, ohne bean in einem Lauf über alle Beans und Ansichten.
 import { readFileSync } from 'node:fs';
-import { npmPackages } from '../werkzeug/external.mjs';
+import { npmPackages } from '../tools/external.mjs';
 
 const AXE = '4.14.1';
 // R-10.2: 4,5 : 1, ab 18 px (13,5 pt bei axe-core) oder fett 3 : 1. axe-core verlangt sonst 24 px oder fett ab 18,7 px. Der Rest sind seine eigenen Vorgaben

@@ -1,5 +1,5 @@
-// AppDesign · Prüfung von werkzeug/mutation.mjs, dem Lauf mit Stryker (Zentralkern-Architektur 15.11, Umsetzungsplan Schritt 1.3, APD-149/MU-1 bis APD-149/MU-6)
-// Geprüft wird an einem kleinen Beispiel in einem Ordner auf Zeit, nicht am echten Code: Der braucht rund eine Minute (node werkzeug/mutation.mjs).
+// AppDesign · Prüfung von tools/mutation.mjs, dem Lauf mit Stryker (Zentralkern-Architektur 15.11, Umsetzungsplan Schritt 1.3, APD-149/MU-1 bis APD-149/MU-6)
+// Geprüft wird an einem kleinen Beispiel in einem Ordner auf Zeit, nicht am echten Code: Der braucht rund eine Minute (node tools/mutation.mjs).
 // Aufruf: node tests/mutation.mjs (braucht kein Playwright, beim ersten Mal Netz für Stryker). Gegenproben, müssen rot werden:
 //   --gegenprobe survived   ein unbemerkter Fehler gilt als grün · --gegenprobe stale   veraltete Einträge in harmless fallen nicht auf
 //   --gegenprobe reach   eingebaute Fehler kommen in einem Kontext von node:vm nicht an · --gegenprobe files   nicht eingetragene Dateien fallen nicht auf
@@ -14,9 +14,9 @@ const root = fileURLToPath(new URL('../', import.meta.url)), dir = mkdtempSync(j
 process.on('exit', () => rmSync(dir, { recursive: true, force: true }));
 const WEAKER = { survived: ['for (const m of open) red.push(', 'for (const m of []) red.push('], stale: ['if (hits.length === 1) known.add(hits[0]);', 'if (hits.length < 2) hits.forEach(h => known.add(h));'],
   reach: ["Object.defineProperty(context, '__stryker__'", "Object.defineProperty({}, '__stryker__'"], files: ['if (!known.includes(f)) errors.push(', 'if (false) errors.push('] };
-let tool = readFileSync(`${root}werkzeug/mutation.mjs`, 'utf8');
+let tool = readFileSync(`${root}tools/mutation.mjs`, 'utf8');
 if (broken) { const [from, to] = WEAKER[broken] ?? []; if (!from || !tool.includes(from)) { console.error(`✗ mutation: Gegenprobe ‚${broken}‘ gibt es nicht oder sie passt nicht mehr`); process.exit(2); } tool = tool.replace(from, () => to); }
-writeFileSync(join(dir, 'mutation.mjs'), tool); writeFileSync(join(dir, 'external.mjs'), readFileSync(`${root}werkzeug/external.mjs`));
+writeFileSync(join(dir, 'mutation.mjs'), tool); writeFileSync(join(dir, 'external.mjs'), readFileSync(`${root}tools/external.mjs`));
 
 // Das Beispiel: höchstens max. Bei n gleich max ist es gleichgültig, welcher der beiden gilt, dieser eine Fehler ist also harmlos
 const CODE = '// Beispiel\nconst limit = (n, max) => n > max ? max : n;\n', EQUAL = { part: 'limit', old: 'n > max', new: 'n >= max', reason: 'bei Gleichstand sind beide Werte gleich' };

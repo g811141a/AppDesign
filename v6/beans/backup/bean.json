@@ -54,7 +54,7 @@
   ],
   "notes": [
     "Kachel heißt hier zweierlei: die gelbe Backup-Kachel im Fuß der Liste, und in der Abfrage beim Laden je ein Kasten für ‚Abgleichen‘ und ‚Ersetzen‘.",
-    "Der Abgleichbericht enthält von oben nach unten: Kopf, ‚Änderungen auf diesem iPhone‘, ‚Auf diesem iPhone neuer als im Backup – bleibt so‘ und Hinweise. ‚Dateiname 10‘ meint Abschnitt 10 der Designrichtlinie, das Muster steht bei der Bean quicklook.",
+    "Der Abgleichbericht enthält von oben nach unten: Kopf, ‚Änderungen auf diesem iPhone‘, ‚Auf diesem iPhone neuer als im Backup – bleibt so‘ und Hinweise. ‚Dateiname 10‘ meint Abschnitt 10 des Designmodells, das Muster steht bei der Bean quicklook.",
     "Sicherung über eine Backup-Datei (AD-Bean backup, 15.19). abgeglichen wird über das Backup (15.18).",
     "Apple: iCloud gleicht ohne Rückfrage ab; ohne Entwicklerkonto geht es bei uns über ein Backup in iCloud Drive – mit derselben Grundregel wie Apple: die neuere Änderung gilt, je Feld.",
     "Weg: auf dem einen Gerät ‚Backup erstellen‘ → ‚In Dateien sichern‘ → iCloud Drive; auf dem anderen ‚Backup laden‘ → Datei wählen → Abfrage (15.19) → ‚Abgleichen‘ → Ergebnis.",
@@ -68,9 +68,9 @@
     "Die Abfrage ist eine Sprechblase der Bean presentation, das Fenster ‚Backup‘ ein Hinweisfenster der Bean alert. ‚In einer Zeile unter dem Satz‘ steht der Dateiname, damit er nicht mitten im Satz umbricht (R-10.8).",
     "save, folder-open und eye sind Namen von Icons, --bg ist die Hintergrundfarbe der App. onDayChange() ist ein innerer Baustein, er meldet den Wechsel des Tages um 0:00 und bei der Rückkehr in die App.",
     "Prüfung: tests/backup.mjs bedient Menü, Backup erstellen, Backup laden (Abfrage, Abbrechen, unlesbare Datei) in jeder App und prüft Texte, Layout, Schriftgrößen und Ergebnis. Zum Abgleichen: das Prüfskript misst Fenster und Bericht (HIG).",
-    "Muster und Testfall-Liste: arbeit/APD-74 Testfall-Liste.md.",
+    "Muster und Testfall-Liste: notes/APD-74 Testfall-Liste.md.",
     "15.19 Backup erstellen und Backup laden. Apple: HIG – Activity views (Teilen-Menü) · HIG – File management (Dateien-App, iCloud Drive)",
-    "Abschnittsnummern in Klammern (z. B. 15.18) meinen die Designrichtlinie allgemein, Nummern wie R-1.5 ihren Regelkatalog."
+    "Abschnittsnummern in Klammern (z. B. 15.18) meinen das Designmodell, Nummern wie R-1.5 ihren Regelkatalog."
   ],
   "sources": [
     { "title": "HIG – File management", "url": "https://developer.apple.com/design/human-interface-guidelines/file-management", "checked": "2026-12-25", "text": "Auf iPad und iPhone verwalten Menschen ihre Dateien in der App Dateien, und eine Auswahl soll den ganzen Speicher zeigen, nicht nur einen Ordner. Unser Backup ist deshalb eine gewöhnliche Datei dort, z. B. in iCloud Drive, und geladen wird mit der Dateiauswahl des Systems." }

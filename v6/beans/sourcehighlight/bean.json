@@ -30,11 +30,11 @@
     { "id": "R-8.1", "see": "presentation" }
   ],
   "notes": [
-    "Zahlen in Klammern meinen Abschnitte der Designrichtlinie allgemein: 4 Schaltflächen, 15.6 Menü.",
+    "Zahlen in Klammern meinen Abschnitte des Designmodells: 4 Schaltflächen, 15.6 Menü.",
     "R-3.3 ist die Farbregel für die ganze App. Diese Bean macht davon den Satz ‚Gewähltes bleibt blau getönt‘. Blau gefüllt, Grün und Rot setzen die Beans, die das Element zeichnen.",
     "--sel-bg ist die Farbe der Auswahl, --accent das Blau der App. ‚stays‘ ist die Prüfung in hig.mjs, dass die Tönung bleibt.",
     "Technisch setOpener(selector). Das war der Weg vor 4.67.0: Die Bean ersetzt setOpener, hold, release, markHeld, markOpener und dlgOpener. Heute setzt sourceItem die Quelle des Fensters, für alles andere gibt es hold und release.",
     "Eine Quelle ist erst frei, wenn sie weder Quelle des Fensters noch gehalten ist. Hat die App das Element neu aufgebaut, findet refresh es über id, data-id oder data-day wieder (P-124/F-2).",
-    "Apple tönt die Quelle nach dem, was belegt ist, nicht: Die Tönung ist unser eigenes Merkmal (arbeit/APD-149 Recherche.md). Der Name kommt von sourceItem, die Quelle dazu steht in presentation."
+    "Apple tönt die Quelle nach dem, was belegt ist, nicht: Die Tönung ist unser eigenes Merkmal (notes/APD-149 Recherche.md). Der Name kommt von sourceItem, die Quelle dazu steht in presentation."
   ]
 }

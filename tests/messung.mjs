@@ -1,16 +1,16 @@
-// AppDesign 4.22.0 · Prüfung des Werkzeugs werkzeug/messung.mjs (APD-12, Testfall-Liste arbeit/APD-12 Testfall-Liste.md APD-12/M-1 bis APD-12/M-14;
-// APD-20, arbeit/APD-20 Testfall-Liste.md APD-20/H-1 bis APD-20/H-12; seit 4.59.2 APD-130/W-5 eingestelltes Modell)
+// AppDesign 4.22.0 · Prüfung des Werkzeugs tools/messung.mjs (APD-12, Testfall-Liste notes/APD-12 Testfall-Liste.md APD-12/M-1 bis APD-12/M-14;
+// APD-20, notes/APD-20 Testfall-Liste.md APD-20/H-1 bis APD-20/H-12; seit 4.59.2 APD-130/W-5 eingestelltes Modell)
 // mit künstlichen Sitzungsdaten in einem Ordner auf Zeit. Aufruf: node tests/messung.mjs (braucht kein Playwright).
 // Gegenprobe: node tests/messung.mjs --gegenprobe – zählt jede Zeile einzeln (Fund 2) und muss rot werden.
 // Seit 5.15.0 (APD-179, APD-149/T-17): Arbeitsgrenze = 90 % der Autocompact-Schwelle (Fenster × CLAUDE_AUTOCOMPACT_PCT_OVERRIDE / 100), höchstens 500.000;
 // ohne Angaben 500.000. Gegenprobe: node tests/messung.mjs --gegenprobe arbeitsgrenze – das Werkzeug bekommt die Umgebung nicht (fest 500.000) und APD-149/T-17
 // muss rot werden.
-// Seit 5.16.0 (APD-174/T-1 bis T-3, arbeit/APD-174 0054 Entscheidungsvorlage.md): Kennung ohne Ordner projects ‚in dieser Umgebung nicht messbar‘, Dateien nur
+// Seit 5.16.0 (APD-174/T-1 bis T-3, notes/APD-174 0054 Entscheidungsvorlage.md): Kennung ohne Ordner projects ‚in dieser Umgebung nicht messbar‘, Dateien nur
 // anderer Kennung mit ℹ. Gegenprobe: node tests/messung.mjs --gegenprobe umgebung – der fehlende Ordner ist da und leer (alte Meldung), APD-174/T-1 muss rot werden.
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, utimesSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { messe, zeile, dauer, zahl, sitzungsdatei, hauptprogramm, GRENZE, arbeitsgrenze, fensterAus } from '../werkzeug/messung.mjs';
+import { messe, zeile, dauer, zahl, sitzungsdatei, hauptprogramm, GRENZE, arbeitsgrenze, fensterAus } from '../tools/messung.mjs';
 
 const gpi = process.argv.indexOf('--gegenprobe'), gpFall = gpi >= 0 ? process.argv[gpi + 1] || '' : null;
 const gegenprobe = gpFall === '', gpGrenze = gpFall === 'arbeitsgrenze';   // seit 5.15.0 (APD-179): Fall arbeitsgrenze

@@ -32,7 +32,7 @@
   ],
   "notes": [
     "Technisch: Hinweis-Kasten über die AD-Bean notice (Ergebnis und Erinnerung, im Fenster und im Hinweisfenster; Liste in 15) – keine eigene Ausrichtung in der App.",
-    "Zahlen in Klammern meinen Abschnitte der Designrichtlinie allgemein: 4 Schaltflächen, 7 Fenster, 15 Komponenten mit der Liste der AD-Beans, 15.19 Backup erstellen und Backup laden, 15.23 Leerer Zustand.",
+    "Zahlen in Klammern meinen Abschnitte des Designmodells: 4 Schaltflächen, 7 Fenster, 15 Komponenten mit der Liste der AD-Beans, 15.19 Backup erstellen und Backup laden, 15.23 Leerer Zustand.",
     "R-3.10 gilt auch dort, wo kein Kasten dieser Bean steht: im Hinweisfenster (alert, Dateiname nach R-10.8), in der Backup-Kachel (backup) und im leeren Zustand. Hinweisleiste heißt style bar, schwebende Karte style floating. AX1 ist die erste der großen Textgrößen für Bedienungshilfen.",
     "Die schwebende Karte sperrt nichts und bleibt, bis man sie antippt oder schließt, zum Beispiel ‚Neue Version‘ (APD-195). Angesagt wird sie von dem, der sie zeigt (liveregion)."
   ],

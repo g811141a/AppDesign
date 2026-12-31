@@ -6,7 +6,7 @@
 //                           names: [...] in test.mjs = weitere Eigenschaften aus objects vergleichen, die nicht im Steckbrief stehen
 //     --jobs <n>            so viele Teile zugleich in dem einen Browser, sonst so viele wie Kerne
 //     --times               Dauer je Schritt
-//     --out <Ordner>        Bilder und lange Listen, sonst werkzeug/out/bean (nicht im Repo)
+//     --out <Ordner>        Bilder und lange Listen, sonst tools/out/bean (nicht im Repo)
 // alt = fassung/<source aus v6/order.json>, neu = v6/ zusammengesetzt. Beide öffnen denselben Katalog in demselben Browser, umgeleitet sind nur ui.js, design.css und serviceworker.js aus v5/.
 // Jeder Schritt läuft auf beiden mit denselben Eingaben. Vier Prüfungen, jede kann allein rot werden:
 //   Prüfung    die Zusicherungen aus test.mjs, auf alt und neu; dazu Fehler der Seite und jeder Netzaufruf
@@ -14,14 +14,14 @@
 //   Bild       nach jedem Schritt Bildpunkt für Bildpunkt; bei Abweichung alt, neu und Unterschied nebeneinander als PNG
 //   Bedienungshilfen  nach jedem Schritt auf neu: Namen für VoiceOver, Rollen und Kontrast mit axe-core, Ausnahmen mit Grund in tests/accessibility.json, Näheres in tests/accessibility.mjs
 // Die Uhr steht auf CLOCK, der Zufall ist fest. Gewartet wird auf einen Zustand: keine Bewegung, kein kurzer Zeitgeber offen, alles zweimal gleich.
-// Anleitung für die nächste Bean: arbeit/APD-149 0079 Anleitung Bean-Prüfungen.md
+// Anleitung für die nächste Bean: notes/APD-149 0079 Anleitung Bean-Prüfungen.md
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { availableParallelism } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
-import { assemble, readParts } from '../werkzeug/assemble.mjs';
+import { assemble, readParts } from '../tools/assemble.mjs';
 import { createAccessibility } from './accessibility.mjs';
 import { textGroesseSetzen } from './ablauf.mjs';
 import { pruefung, rotateTo } from './pruefe.mjs';
@@ -159,8 +159,8 @@ function compareStates(a, b) {
 const argv = process.argv.slice(2), option = n => { const i = argv.indexOf(`--${n}`); if (i < 0) return null; if (!argv[i + 1]) throw new Error(`--${n} braucht einen Wert`); return argv.splice(i, 2)[1]; };
 const pick = (name, value, all) => { if (value && !all.includes(value)) { console.error(`✗ bean: --${name} ${value} gibt es nicht (${all.join(', ')})`); process.exit(2); } return value ? [value] : all; };
 const times = argv.includes('--times') && !!argv.splice(argv.indexOf('--times'), 1);
-const browserName = pick('browser', option('browser') ?? 'chromium', ['chromium', 'webkit'])[0], views = pick('view', option('view'), Object.keys(VIEWS)), themes = pick('theme', option('theme'), Object.keys(THEMES)), only = option('step'), jobs = Number(option('jobs') ?? availableParallelism()), counter = option('countercheck'), out = resolve(option('out') ?? join(root, 'werkzeug/out/bean'));
-const withTest = readdirSync(join(root, 'v6/beans')).filter(b => existsSync(join(root, 'v6/beans', b, 'test.mjs'))), known = readdirSync(join(root, 'v6/beans')), shown = b => withTest.includes(b) || existsSync(join(root, 'katalog', `${b}.js`));
+const browserName = pick('browser', option('browser') ?? 'chromium', ['chromium', 'webkit'])[0], views = pick('view', option('view'), Object.keys(VIEWS)), themes = pick('theme', option('theme'), Object.keys(THEMES)), only = option('step'), jobs = Number(option('jobs') ?? availableParallelism()), counter = option('countercheck'), out = resolve(option('out') ?? join(root, 'tools/out/bean'));
+const withTest = readdirSync(join(root, 'v6/beans')).filter(b => existsSync(join(root, 'v6/beans', b, 'test.mjs'))), known = readdirSync(join(root, 'v6/beans')), shown = b => withTest.includes(b) || existsSync(join(root, 'catalog', `${b}.js`));
 const all = !argv.length, beans = all ? counter ? withTest : known.filter(shown) : argv, hidden = known.filter(b => !shown(b));
 for (const b of beans) if (!known.includes(b) || !shown(b) || counter && !withTest.includes(b)) { console.error(`✗ bean: ${known.includes(b) ? `${b} hat keine Prüfung v6/beans/${b}/test.mjs${counter ? '' : ' und keine Seite im Katalog'}` : `${b} gibt es nicht`}`); process.exit(2); }
 const loadTest = async bean => withTest.includes(bean) ? (await import(pathToFileURL(join(root, 'v6/beans', bean, 'test.mjs')).href)).default : { steps: [], counterchecks: {} };
@@ -180,7 +180,7 @@ async function open(bean, side, files, view, theme, test, card, fail, device = {
   page.on('request', r => { if (!r.url().startsWith(base) && !/^(data|blob|about):/.test(r.url())) fail('test', `Netzaufruf ${r.url()}`, side); });
   await page.addInitScript(prepare, CLOCK);
   await page.route(/\/v5\/[^/]+$/, r => { const f = new URL(r.request().url()).pathname.split('/').pop(); if (!files[f]) return r.continue(); served.add(f); return r.fulfill({ body: files[f], contentType: `${TYPE[f.split('.').pop()]}; charset=utf-8` }); });
-  await page.goto(new URL('katalog/index.html', base).href);
+  await page.goto(new URL('catalog/index.html', base).href);
   await page.waitForFunction(() => window.__katalog); await page.evaluate(record);
   // Die Vergleichsbilder gehören zum Katalog, nicht zur Bean: WebKit verkleinert sie nach dem Drehen nicht immer gleich. Platz und Namen bleiben
   await page.addStyleTag({ content: '.bk-picture img { opacity: 0; }' });

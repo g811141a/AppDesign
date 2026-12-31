@@ -9,7 +9,7 @@
 // Seit 5.4.0 (APD-142/G-1): --gegenprobe version – `version-regeln` je eingeschleustem Fehler der AD-Bean application (GEGENPROBEN_VERSION) einmal je Browser.
 // Seit 5.5.0 (APD-142/S-2, S-6): GEGENPROBEN_VERSION auch mit fassung (AD_FASSUNG in sw.js); --gegenprobe offline – `offline-regeln` je eingeschleustem Fehler der
 // sw.js (GEGENPROBEN_OFFLINE, AD-Bean serviceworker) einmal je Browser.
-// Seit 5.1.0 (APD-158/T-5): --gegenprobe backlog – `doku-regeln` einmal, im ersten Browser, mit einem Eintrag weniger in der Ausgabe von werkzeug/backlog.mjs (GEGENPROBEN_BACKLOG).
+// Seit 5.1.0 (APD-158/T-5): --gegenprobe backlog – `doku-regeln` einmal, im ersten Browser, mit einem Eintrag weniger in der Ausgabe von tools/backlog.mjs (GEGENPROBEN_BACKLOG).
 // Seit 5.0.0 (APD-145, R-1.14): --gegenprobe schnittstelle – `schnittstelle-regeln` je eingeschleustem Fehler (GEGENPROBEN_SCHNITTSTELLE) einmal, im ersten Browser.
 // Seit 5.12.0 (APD-135/T-9, R-1.13): --gegenprobe katalog – `bean-katalog` je eingeschleustem Fehler der Beans highlight, longpress und liveregion
 // (GEGENPROBEN_KATALOG, tests/katalog.mjs) einmal je Browser; der Katalog prüft dann nur diese 3 Beans in iPad quer.
@@ -36,8 +36,8 @@
 // (Neustart des Containers, Zeitgrenze), bleibt der Befund; allein grün → wackelt-…txt, bestätigt rot → rot-…txt bleibt.
 // Seit 5.9.0 (APD-147 B, Testfall-Liste APD-147/T-13 bis T-27): grüne Ergebnisse gelten innerhalb einer Version weiter – jeder Lauf lädt die Lesespur
 // tests/read-trace.mjs (Vorlademodul, zeichnet jede gelesene Datei auf); die Prüfsumme je Lauf (Name, Teil, Browser, Umgebung des Teils) geht über die Dateien
-// der Spur, die ausgelieferten Dateien der App, die ganze Fassung, katalog/ und vN/ von AppDesign, Playwright-Version und Browser-Revision; Ablage
-// tests/out/gruen.json (nur Läufe, die beim ersten Versuch grün waren, sofort nach jedem). --gruen-uebernehmen (setzt nur los in werkzeug/veroeffentlichen.mjs):
+// der Spur, die ausgelieferten Dateien der App, die ganze Fassung, catalog/ und vN/ von AppDesign, Playwright-Version und Browser-Revision; Ablage
+// tests/out/gruen.json (nur Läufe, die beim ersten Versuch grün waren, sofort nach jedem). --gruen-uebernehmen (setzt nur los in tools/veroeffentlichen.mjs):
 // ein Lauf mit gleicher Version und gleicher Prüfsumme startet nicht – ‚= übernommen: <Lauf> (grün am …)‘, Schlusszeile ‚davon N übernommen‘, Liste in
 // tests/out/uebernommen.json. Nie übernommen: Vorlauf, Gegenproben, Wackler, rote, andere Version.
 // Rückgabewert: 0 alles grün (auch mit Wacklern), 1 mindestens ein Test rot, 2 Browser fehlt (APD-5/B-8).
@@ -105,10 +105,10 @@ function hashEntries(h, root, entries) {
     h.update('\0');
   }
 }
-// Summe über alles, was jeder Lauf der App braucht: ausgelieferte Dateien, ganze Fassung, katalog/ und der Arbeitsstand vN/ von AppDesign (katalog/index.html
+// Summe über alles, was jeder Lauf der App braucht: ausgelieferte Dateien, ganze Fassung, catalog/ und der Arbeitsstand vN/ von AppDesign (catalog/index.html
 // lädt ../vN/ui.js und design.css im Browser – bean-katalog), Playwright-Version. Einmal je Aufruf von lauf (Stand beim Start).
 function baseSum(root, ctx) {
-  const rel = f => relative(root, f), dirs = [...(ctx.fassung ? [join(ctx.ad, 'fassung', ctx.fassung)] : []), join(ctx.ad, 'katalog'), ...(ctx.work ? [join(ctx.ad, ctx.work)] : [])];
+  const rel = f => relative(root, f), dirs = [...(ctx.fassung ? [join(ctx.ad, 'fassung', ctx.fassung)] : []), join(ctx.ad, 'catalog'), ...(ctx.work ? [join(ctx.ad, ctx.work)] : [])];
   const entries = [...appFiles(root).map(rel), ...dirs.flatMap(d => [rel(d) + '/', ...listFiles(d).map(rel)])];
   const h = createHash('sha256'); h.update(playwrightVersion(root) + '\0'); hashEntries(h, root, entries);
   return h.digest('hex');
@@ -173,12 +173,12 @@ export async function lauf({ dir, pw, tests, bedienung = 'ablauf-bedienung', tex
     for (const [fall, g] of Object.entries(GEGENPROBEN_SCHEMA)) if (!nur || nur.includes(fall))
       liste.push({ name: doku, teil: fall, br: browsers[0], env: { PRUEF_GEGENPROBE: 'schema:' + fall }, zeichen: g.zeichen, key: `${doku}:${fall}|${browsers[0]}`, label: `${doku} (${fall}: ${g.was}) · ${browsers[0]}` });
   } else if (gegenprobe === 'begriffe') {
-    // seit 4.67.2 (P-118/Z-3, R-10.9): je eingeschleustem Sperrwort (Kommentar in v5/ui.js, Mehrzahl in der Designrichtlinie, Zusammensetzung im
+    // seit 4.67.2 (P-118/Z-3, R-10.9): je eingeschleustem Sperrwort (Kommentar in v5/ui.js, Mehrzahl im Designmodell, Zusammensetzung im
     // Katalog) ein Lauf der Doku-Prüfung der App – genau die Meldung R-10.9 mit dieser Datei muss rot werden (ohne Browser – nur im ersten)
     for (const [fall, g] of Object.entries(GEGENPROBEN_BEGRIFFE)) if (!nur || nur.includes(fall))
       liste.push({ name: doku, teil: fall, br: browsers[0], env: { PRUEF_GEGENPROBE: 'begriffe:' + fall }, zeichen: g.zeichen, key: `${doku}:${fall}|${browsers[0]}`, label: `${doku} (${fall}: ${g.was}) · ${browsers[0]}` });
   } else if (gegenprobe === 'backlog') {
-    // seit 5.1.0 (APD-158/T-5): ein Eintrag fällt aus der Ausgabe von werkzeug/backlog.mjs – checkBacklogHeads (Doku-Prüfung der App) muss mit APD-158/T-1
+    // seit 5.1.0 (APD-158/T-5): ein Eintrag fällt aus der Ausgabe von tools/backlog.mjs – checkBacklogHeads (Doku-Prüfung der App) muss mit APD-158/T-1
     // rot werden (ohne Browser – nur im ersten)
     for (const [fall, g] of Object.entries(GEGENPROBEN_BACKLOG)) if (!nur || nur.includes(fall))
       liste.push({ name: doku, teil: fall, br: browsers[0], env: { PRUEF_GEGENPROBE: 'backlog:' + fall }, zeichen: g.zeichen, key: `${doku}:${fall}|${browsers[0]}`, label: `${doku} (${fall}: ${g.was}) · ${browsers[0]}` });
@@ -248,7 +248,7 @@ export async function lauf({ dir, pw, tests, bedienung = 'ablauf-bedienung', tex
   // (Name, Teil, Browser) die Prüfsumme, die Version (App, Fassung, AppDesign), die Zeit und die Dateien der Lesespur. Geschrieben in jedem Lauf ohne Gegenprobe,
   // sofort nach jedem Lauf, der beim ersten Versuch grün war (ein Abbruch verliert nichts, APD-147/T-27); ein roter Lauf unter Last fällt sofort heraus – auch wenn er
   // allein grün wird (Wackler, APD-147/T-21) –, Einträge einer anderen Version beim Start (T-20). Übernommen nur mit --gruen-uebernehmen (setzt nur
-  // werkzeug/veroeffentlichen.mjs in los, APD-147/T-24): ein Lauf startet nicht, wenn sein Eintrag dieselbe Version hat und die Prüfsumme über seine Dateien heute
+  // tools/veroeffentlichen.mjs in los, APD-147/T-24): ein Lauf startet nicht, wenn sein Eintrag dieselbe Version hat und die Prüfsumme über seine Dateien heute
   // gleich ist. Nie übernommen: Vorlauf (APD-147/T-23), Gegenproben (T-25, gruen.json bleibt unverändert), --abdeckung (die Abdeckung käme sonst nicht zustande).
   const total = vor.length + liste.length, reused = [], takeOver = argv.includes('--gruen-uebernehmen') && !gegenprobe && !abdeckung;
   const traceOn = !gegenprobe && process.env.PRUEF_LESESPUR_AUS !== '1', traceDir = join(root, 'tests', 'out', 'lesespur'), greenFile = new URL('gruen.json', out);

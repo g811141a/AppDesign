@@ -1,4 +1,4 @@
-// Prüfungen der Bean commands (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs commands. Die Vorführung steht in katalog/presentation.js, die Fälle S-14 bis S-30 und L-1 bis L-6 stammen aus tests/presentation.mjs.
+// Prüfungen der Bean commands (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs commands. Die Vorführung steht in catalog/presentation.js, die Fälle S-14 bis S-30 und L-1 bis L-6 stammen aus tests/presentation.mjs.
 // Regeln anderswo geprüft: R-4.1 Aussehen der Menüs menu, Fenster, Sprechblase und Stapel presentation, Wischen mit dem Finger swipeactions (R-7.8), langes Drücken longpress, R-1.13 tests/beans.mjs.
 // ‚Abbrechen‘ (R-3.8) steht in der Sprechblase der Bean presentation; R-4.11 und R-4.12 erfüllt die App in execute, hier an ihrer Vorführung.
 import { commandsHandle } from './handle.mjs';

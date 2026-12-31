@@ -38,7 +38,7 @@
     "Eine Fassung ist eine feste Version von AppDesign im Ordner fassung/X.Y.Z/. Jede App lädt genau ihre Fassung. AD_FASSUNG ist der Pfad dorthin.",
     "Die sw.js der App meldet die Bean application mit launch() an, mit updateViaCache none.",
     "Er läuft als eigene Datei serviceworker.js, weil es im Service Worker keine Seite gibt. Dort steht global nur AD mit createServiceWorker.",
-    "Abschnittsnummern in Klammern (z. B. 15.18) meinen die Designrichtlinie allgemein, Nummern wie R-1.5 ihren Regelkatalog."
+    "Abschnittsnummern in Klammern (z. B. 15.18) meinen das Designmodell, Nummern wie R-1.5 ihren Regelkatalog."
   ],
   "sources": [
     { "title": "MDN – updateViaCache", "url": "https://developer.mozilla.org/docs/Web/API/ServiceWorkerRegistration/updateViaCache", "checked": "2026-12-25", "text": "Legt fest, ob der Browser bei der Suche nach einer neuen Version seinen HTTP-Zwischenspeicher fragt. Mit none fragt er ihn nie, auch nicht für Dateien aus importScripts. So melden wir den Service Worker an." },

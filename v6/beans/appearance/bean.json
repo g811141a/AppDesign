@@ -34,7 +34,7 @@
     "settings.glas ist das Gegenteil von reducedTransparency: Glas aus heißt reducedTransparency ein.",
     "preferredColorScheme heißt wie bei SwiftUI, kennt aber 'auto' statt nil. So steht der Wert schon in den gespeicherten Daten (R-9.2).",
     "Was aus Glas ist, zeichnen die Beans scrollview, menu und searchfield und das gemeinsame Design. appearance schaltet es nur um. Lichtkante und Schatten (R-3.2) gehören zur Grundlage.",
-    "Zahlen in Klammern ohne R- sind Abschnitte der Designrichtlinie allgemein."
+    "Zahlen in Klammern ohne R- sind Abschnitte des Designmodells."
   ],
   "sources": [
     { "title": "WWDC19 – Implementing Dark Mode on iOS", "url": "https://developer.apple.com/videos/play/wwdc2019/214", "checked": "2026-12-25", "text": "Im dunklen Modus gibt es zwei Stufen: ‚base‘ für den Grund und das hellere ‚elevated‘ für das, was darüberliegt, z. B. ein Blatt. Wir trennen ebenso, die Farbwerte sind eigene (APD-80)." },

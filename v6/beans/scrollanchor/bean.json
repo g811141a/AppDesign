@@ -38,6 +38,6 @@
     "Die Liste ist die zentrale Liste der App: am iPad in der Seitenleiste, im iPhone-Aufbau als Startliste. Eine Kachel ist ein Eintrag. Kopf, Kacheln und Backup-Kachel (fest unten, wird mit insetBottom genannt) zeichnet die Bean sidebarlist.",
     "‚Zuletzt gelöscht‘ ist die Unterliste der Bean recentlydeleted. ‚Einstellen abgebrochen‘ meint das Fenster ‚Einstellungen‘ aus dem Kontextmenü eines Eintrags.",
     "Beim Drehen meldet Safari die neue Größe in mehreren Schritten und kürzt dazwischen Rollwege. Deshalb zählt ein Rollen der Liste bis 600 ms nach dem letzten resize eines Drehens nicht als deines (turning, 13).",
-    "Abschnittsnummern in Klammern (z. B. 15.4) meinen die Designrichtlinie allgemein."
+    "Abschnittsnummern in Klammern (z. B. 15.4) meinen das Designmodell."
   ]
 }

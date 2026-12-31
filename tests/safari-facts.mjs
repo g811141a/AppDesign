@@ -1,13 +1,13 @@
 // AppDesign · Prüfung der Safari-Erfahrungen tests/safari-facts.json (Umsetzungsplan Schritt 1.4, APD-149/SM-1 bis APD-149/SM-22; Zentralkern-Architektur 15.9).
-// In der Datei stehen alle Erfahrungen aus Designrichtlinie 13 mit Messwert, Gerät, Datum, Quelle, betroffenen Beans und Prüfung, dazu die Zahlen des
-// Safari-Modells (model – tests/safari.mjs liest sie dort) und die Messungen in tests/messungen/ mit der Prüfung, die sie nachspielt.
+// In der Datei stehen alle Erfahrungen aus Designmodell 13 mit Messwert, Gerät, Datum, Quelle, betroffenen Beans und Prüfung, dazu die Zahlen des
+// Safari-Modells (model – tests/safari.mjs liest sie dort) und die Messungen in tests/recordings/ mit der Prüfung, die sie nachspielt.
 // Aufruf: node tests/safari-facts.mjs                                    die Datei selbst, ohne Browser (AppDesign und ReiseLogBuch liegen nebeneinander)
 //         [PRUEF_BROWSER=webkit] node tests/safari-facts.mjs --browser   dazu, was der Prüfbrowser selbst zeigen kann (Playwright aus ReiseLogBuch/tests)
 //         … --gegenprobe <Fall>     baut einen Fehler ein, der Lauf muss rot werden (Fälle: COUNTERCHECKS und PROBES)
 //         … --gegenproben           alle Gegenproben nacheinander, jede muss mit ihrer Nummer rot werden (mit --browser auch die im Browser)
 // Felder der Datei:
 //   facts[]: id · title (eigener Titel) · behavior (was Safari tut) · measurements[] bzw. notMeasured · sources[] ({ file, text } – text steht so in der Datei;
-//     die erste ist der Punkt in Designrichtlinie 13) · beans[] (Kennung, auch die neuen von AppDesign 6, base = Grundlage, app = die App) · checks[] bzw. knowledgeOnly (Grund)
+//     die erste ist der Punkt in Designmodell 13) · beans[] (Kennung, auch die neuen von AppDesign 6, base = Grundlage, app = die App) · checks[] bzw. knowledgeOnly (Grund)
 //   measurements[]: what · value ([von, bis] = Spanne) · unit · model (Zahl des Modells; value fehlt, wenn sie gleich ist) · deviation (warum das Modell davon
 //     abweicht) · assumed (nicht gemessen, warum angenommen) · device · mode · system · date · source · evidence (Zeile der Messdatei, wird nachgelesen)
 //   evidence: file und line mit columns (Spalten), text oder keyboard (Höhe der Tastatur = ih + sy − vh), oder from und to (Zeit zwischen zwei Zeilen in ms)
@@ -22,10 +22,10 @@ import { lies } from './abspielen.mjs';
 
 const TESTS = dirname(fileURLToPath(import.meta.url)), FASSUNG = /[\\/]fassung[\\/][\d.]+[\\/]tests$/.test(TESTS);
 const AD = FASSUNG ? resolve(TESTS, '..', '..', '..') : resolve(TESTS, '..'), HOME = resolve(AD, '..'), APP = join(HOME, 'ReiseLogBuch');
-const UNKNOWN = 'nicht belegt', DR = 'README - Designrichtlinie allgemein.md', SELF = 'AppDesign/tests/safari-facts.mjs';
+const UNKNOWN = 'nicht belegt', DR = 'Designmodell.md', SELF = 'AppDesign/tests/safari-facts.mjs';
 const text = new Map(), read = f => { if (!text.has(f)) text.set(f, existsSync(f) ? readFileSync(f, 'utf8') : null); return text.get(f); };
 // Pfade in der Datei beginnen mit dem Repo; die Prüfungen von AppDesign gelten in der Fassung, in der diese Datei liegt
-const pathOf = f => f.startsWith('AppDesign/tests/') && !f.startsWith('AppDesign/tests/messungen/') ? join(TESTS, f.slice(16)) : join(HOME, f);
+const pathOf = f => f.startsWith('AppDesign/tests/') && !f.startsWith('AppDesign/tests/recordings/') ? join(TESTS, f.slice(16)) : join(HOME, f);
 const code = f => read(f)?.split('\n').map(l => l.replace(/(^|\s)\/\/.*$/, '')).join('\n') ?? null;   // ohne Kommentare: ein Fall zählt nur, wenn der Code ihn nennt
 const at = (o, p) => p.split('.').reduce((x, k) => x?.[k], o);
 const leaves = (o, p = '') => Object.entries(o).flatMap(([k, v]) => v && typeof v === 'object' ? leaves(v, `${p}${k}.`) : [[p + k, v]]);
@@ -86,16 +86,16 @@ const filled = s => typeof s === 'string' && s.trim().length > 0;
 export function checkFacts(data) {
   const errors = [], E = (nr, t) => errors.push(`APD-149/${nr} ${t}`), { facts, recordings } = data;
   const dr = read(FASSUNG ? join(TESTS, '..', DR) : join(AD, DR));
-  // SM-1: jeder Punkt aus Designrichtlinie 13 ist genau einmal da, in derselben Reihenfolge
+  // SM-1: jeder Punkt aus Designmodell 13 ist genau einmal da, in derselben Reihenfolge
   const points = [...dr.slice(dr.indexOf('## 13. Safari'), dr.indexOf('## 14. ')).matchAll(/^- .+$/gm)].map(m => m[0]);
-  if (!points.length) E('SM-1', 'in Designrichtlinie 13 keine Erfahrung gefunden – die Prüfung prüft nichts');
-  if (facts.length !== points.length) E('SM-1', `${facts.length} Erfahrungen statt ${points.length} wie in Designrichtlinie 13`);
+  if (!points.length) E('SM-1', 'in Designmodell 13 keine Erfahrung gefunden – die Prüfung prüft nichts');
+  if (facts.length !== points.length) E('SM-1', `${facts.length} Erfahrungen statt ${points.length} wie in Designmodell 13`);
   points.forEach((p, i) => { const f = facts[i], first = f?.sources?.[0];
     if (f?.id !== `Safari ${i + 1}`) E('SM-1', `an Stelle ${i + 1} steht ‚${f?.id ?? 'nichts'}‘ statt ‚Safari ${i + 1}‘`);
-    else if (first?.file !== DR || !p.startsWith(first.text)) E('SM-1', `${f.id}: die erste Quelle ist nicht der Punkt ‚${p.slice(2, 60)}…‘ in Designrichtlinie 13`); });
+    else if (first?.file !== DR || !p.startsWith(first.text)) E('SM-1', `${f.id}: die erste Quelle ist nicht der Punkt ‚${p.slice(2, 60)}…‘ in Designmodell 13`); });
   if (new Set(facts.map(f => f.title)).size !== facts.length) E('SM-1', 'zwei Erfahrungen haben denselben Titel');
   const beans = new Set(['base', 'app', ...[...dr.slice(dr.indexOf('**Liste der AD-Beans**'), dr.indexOf('### 15.1 ')).matchAll(/^\| `([a-z]+)` \|/gm)].map(m => m[1]),
-    ...[...read(join(AD, 'arbeit', 'umbau', 'bestand.json')).matchAll(/\bbean:([a-z]+)/g)].map(m => m[1])]);   // dazu die neuen Beans von AppDesign 6 (z. B. keyboardlayoutguide)
+    ...[...read(join(AD, 'notes', 'rebuild', 'bestand.json')).matchAll(/\bbean:([a-z]+)/g)].map(m => m[1])]);   // dazu die neuen Beans von AppDesign 6 (z. B. keyboardlayoutguide)
   for (const f of facts) {
     // SM-2: vollständig; was nicht belegt ist, steht ausdrücklich da
     for (const k of ['title', 'behavior']) if (!filled(f[k])) E('SM-2', `${f.id}: ${k} fehlt`);
@@ -141,7 +141,7 @@ export function checkFacts(data) {
   for (const [k, v] of Object.entries(data.model)) if (k in model && JSON.stringify(model[k]) !== JSON.stringify(v)) E('SM-5', `tests/safari.mjs rechnet bei ${k} mit ${JSON.stringify(model[k])} statt ${JSON.stringify(v)}`);
   const own = code(join(TESTS, 'safari.mjs')).match(/^export const [A-Z_]+ = [\d{[].*$/m)?.[0]; if (own) E('SM-5', `tests/safari.mjs legt wieder eine eigene Zahl fest: ${own.slice(0, 60)}`);
   // SM-8: jede Messung vom Gerät wird nachgespielt oder ist mit Grund gekennzeichnet
-  const folder = readdirSync(join(AD, 'tests', 'messungen')).filter(f => f.endsWith('.txt')).sort(), listed = recordings.map(r => r.file);
+  const folder = readdirSync(join(AD, 'tests', 'recordings')).filter(f => f.endsWith('.txt')).sort(), listed = recordings.map(r => r.file);
   for (const f of folder) if (listed.filter(x => x === f).length !== 1) E('SM-8', `Messung ‚${f}‘ steht ${listed.filter(x => x === f).length}-mal in der Liste`);
   for (const r of recordings) {
     if (!folder.includes(r.file)) { E('SM-8', `Messung ‚${r.file}‘ gibt es nicht`); continue; }
@@ -153,7 +153,7 @@ export function checkFacts(data) {
   }
   // SM-9: die gemessenen sicheren Ränder sind die, mit denen hig.mjs prüft (streng: mindestens so groß, hoch oben 62 statt 0)
   const safe = code(join(TESTS, 'hig.mjs')).match(/const SAFE = (\{.+\});/)?.[1], margins = data.margins ?? (safe && Function(`return ${safe}`)());   // data.margins nur für die Gegenprobe
-  for (const [f, view] of [['2026-10-22 iPhone hoch Ränder.txt', 'iPhone hoch'], ['2026-10-22 iPhone quer Ränder.txt', 'iPhone quer']]) { const r = lies(read(join(AD, 'tests', 'messungen', f))).raender, s = margins?.[view];
+  for (const [f, view] of [['2026-10-22 iPhone hoch Ränder.txt', 'iPhone hoch'], ['2026-10-22 iPhone quer Ränder.txt', 'iPhone quer']]) { const r = lies(read(join(AD, 'tests', 'recordings', f))).raender, s = margins?.[view];
     if (!r || !s || s.top < r.oben || s.bottom !== r.unten || s.left !== r.links || s.right !== r.rechts) E('SM-9', `${f}: gemessen ${JSON.stringify(r)}, hig.mjs prüft mit ${JSON.stringify(s)}`); }
   return errors;
 }
@@ -196,7 +196,7 @@ export const PROBES = {
       const y1 = a.scrollTop; await wait(1200); return a.scrollTop === y1 || (a.scrollTop - y1 < 2000 && a.scrollTop < 100000) ? 'steht' : 'rollt weiter'; }, broken); } },
   // SM-20: Messung vom 02.11.2026 nachgespielt – die Tipps auf den Titel an ihrer Stelle, mit Hörern am document (Messmodus) kommt jeder Klick an, ohne keiner
   'SM-20': { what: `Tipps auf den Titel aus ‚${TAPS}‘: Klicks mit Hörer am document, ohne (Safari 25)`, want: ['alle', 'keiner'], run: async (p, broken) => {
-    const rows = lies(read(join(AD, 'tests', 'messungen', TAPS))).zeilen, taps = [];
+    const rows = lies(read(join(AD, 'tests', 'recordings', TAPS))).zeilen, taps = [];
     rows.forEach((z, i) => { const d = z.ereignis.match(/^zeiger down (\d+) (\d+) touch span\.nb-title/); if (!d) return;
       const next = rows.slice(i + 1).findIndex(x => x.ereignis.startsWith('zeiger down')), part = rows.slice(i + 1, next < 0 ? undefined : i + 1 + next);
       if (part.some(x => x.ereignis === 'tippen -')) taps.push([+d[1], +d[2]]); });
@@ -233,7 +233,7 @@ export const COUNTERCHECKS = {
   device: ['SM-2', d => { delete firstMeasured(d, m => m.device).device; }],
   unmarked: ['SM-2', d => { delete d.facts.find(f => f.notMeasured).notMeasured; }],
   source: ['SM-3', d => { fact(d, 13).sources = []; }],
-  sourceText: ['SM-3', d => { fact(d, 23).sources.push({ file: 'arbeit/APD-67 Testfall-Liste.md', text: 'diesen Satz gibt es dort nicht' }); }],
+  sourceText: ['SM-3', d => { fact(d, 23).sources.push({ file: 'notes/APD-67 Testfall-Liste.md', text: 'diesen Satz gibt es dort nicht' }); }],
   value: ['SM-4', d => { firstMeasured(d, m => m.evidence?.columns).evidence.columns = { sy: 9999 }; }],
   system: ['SM-4', d => { firstMeasured(d, m => m.evidence).system = 'Safari 1.0'; }],
   twice: ['SM-5', d => { const m = firstMeasured(d, m => m.model && m.value === undefined && !m.assumed); m.value = at(d.model, m.model); }],

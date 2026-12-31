@@ -4,7 +4,7 @@ import { alertHandle } from './handle.mjs';
 const behaviour = { dark: false };
 const open = async (t, name) => { await t.events(); await t.page.getByRole('button', { name, exact: true }).click(); await t.settle(); return alertHandle(t.page); };
 const closed = async (t, h) => { await t.settle(); t.is('zu, close einmal gemeldet', [await h.isOpen(), await t.events()], [false, ['close']]); };
-// ‚Breites Fenster‘ am iPhone steht heute 4 px zu weit rechts (8 px Rand statt 12), Fund in arbeit/APD-149 0079 Stand 1.3b.md: dort nur alt gleich neu
+// ‚Breites Fenster‘ am iPhone steht heute 4 px zu weit rechts (8 px Rand statt 12), Fund in notes/APD-149 0079 Stand 1.3b.md: dort nur alt gleich neu
 // Öffnen und Schließen mit x als zwei Schritte, dazwischen Vergleich und Bild
 const shown = (name, title, text, more, options) => [
   [name, async t => { const h = await open(t, name), l = await h.layout(); t.is('Titel und Text', [await h.title(), (await h.text()).trim().replace(/\s+/g, ' ')], [title, text]); t.ok('Text mittig (R-3.10)', l.textCentred); if (!t.phone || name !== 'Breites Fenster') t.ok('mittig, 16 px Rand', l.centred && l.margin >= 16); more?.(t, l); }, options],

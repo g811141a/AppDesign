@@ -1,4 +1,4 @@
-// AppDesign · Prüfung von werkzeug/secrets.mjs, der Suche nach Passwörtern und Schlüsseln (Zentralkern-Architektur 15.11, Umsetzungsplan Schritt 1.3, APD-149/GL-1 bis APD-149/GL-6)
+// AppDesign · Prüfung von tools/secrets.mjs, der Suche nach Passwörtern und Schlüsseln (Zentralkern-Architektur 15.11, Umsetzungsplan Schritt 1.3, APD-149/GL-1 bis APD-149/GL-6)
 // Der Schlüssel ist erfunden und entsteht erst beim Lauf in einem Repo auf Zeit, damit er nirgends steht.
 // Aufruf: node tests/secrets.mjs (braucht kein Playwright, beim ersten Mal Netz und Go für Gitleaks). Gegenproben, müssen rot werden:
 //   --gegenprobe commits   Commits nicht geprüft · --gegenprobe files   offene Änderungen nicht geprüft · --gegenprobe allow   die Ausnahmeliste lässt alles durch · --gegenprobe push   hochgeladen wird trotz Fund
@@ -14,7 +14,7 @@ const root = fileURLToPath(new URL('../', import.meta.url)), dir = mkdtempSync(j
 process.on('exit', () => rmSync(dir, { recursive: true, force: true }));
 const WEAKER = { commits: ['secrets.mjs', "if (git(repo, 'rev-list'", "if (false && git(repo, 'rev-list'"], files: ['secrets.mjs', 'if (!history) {', 'if (false) {'], allow: ['gitleaks.toml', "'''^reise(", "'''.*|^reise("], push: ['secrets.mjs', 'if (found.length) throw', 'if (found.length && mode !== "--push") throw'] };
 for (const f of ['secrets.mjs', 'gitleaks.toml', 'external.mjs']) {
-  let text = readFileSync(`${root}werkzeug/${f}`, 'utf8'); const [file, from, to] = WEAKER[broken] ?? [];
+  let text = readFileSync(`${root}tools/${f}`, 'utf8'); const [file, from, to] = WEAKER[broken] ?? [];
   if (broken && (!file || file === f && !text.includes(from))) { console.error(`✗ secrets: Gegenprobe ‚${broken}‘ gibt es nicht oder sie passt nicht mehr`); process.exit(2); }
   if (file === f) text = text.replace(from, () => to); writeFileSync(join(dir, f), text);
 }

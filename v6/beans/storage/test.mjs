@@ -1,6 +1,6 @@
 // Prüfungen der Bean storage (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs storage. T-21, T-32 (APD-142), 0072, T-1 (APD-196) und T-1 (APD-198) stammen aus tests/katalog.mjs und tests/backup.mjs.
 // Nach jedem Schritt vergleicht tests/bean.mjs den ganzen localStorage wörtlich, alt gegen neu. Hier stehen dazu die erwarteten Texte.
-// Anderswo geprüft: welches Feld beim Zusammenführen gilt (R-9.3) in tests/abgleich.mjs; dass außer dieser Bean niemand den Speicher anfasst in werkzeug/layers.mjs; Darstellung und Glas aus dem Speicher in appearance; R-1.13 Steckbrief gegen Code in tests/beans.mjs; dieselben Fälle an einer ganzen App in tests/backup.mjs.
+// Anderswo geprüft: welches Feld beim Zusammenführen gilt (R-9.3) in tests/abgleich.mjs; dass außer dieser Bean niemand den Speicher anfasst in tools/layers.mjs; Darstellung und Glas aus dem Speicher in appearance; R-1.13 Steckbrief gegen Code in tests/beans.mjs; dieselben Fälle an einer ganzen App in tests/backup.mjs.
 import { inStorage, storageHandle } from './handle.mjs';
 
 const behaviour = { dark: false };

@@ -59,7 +59,7 @@
     "Der leere Zustand (R-7.7) zeigt ohne Einträge und ohne Treffer Symbol, Titel und einen Satz, in der Seitenleiste neben dem Inhalt nur Symbol und Titel.",
     "plus legt einen Eintrag an, ellipsis ist das Mehr-Menü, panel-left blendet die Seitenleiste aus. ‚Lange drücken‘ dauert 0,6 s (R-3.5).",
     "R-9.1 ist die Regel zur Backup-Kachel, R-2.3 die zur Suche (Bean searchfield). R-3.3 gibt jeder Farbe eine Bedeutung: Der gewählte Eintrag ist blau gefüllt, und Gewähltes bleibt blau getönt, solange sein Menü offen ist. R-5.5 regelt die Eingabetaste.",
-    "Abschnittsnummern in Klammern (z. B. 15.4) und Verweise wie ‚13‘ oder ‚16‘ meinen die Designrichtlinie allgemein."
+    "Abschnittsnummern in Klammern (z. B. 15.4) und Verweise wie ‚13‘ oder ‚16‘ meinen das Designmodell."
   ],
   "sources": [
     { "title": "HIG – Sidebars", "url": "https://developer.apple.com/design/human-interface-guidelines/sidebars", "checked": "2026-11-19", "text": "Gruppen bekommen kurze, sprechende Überschriften, es gibt höchstens zwei Ebenen, und die Seitenleiste ist nicht von vornherein ausgeblendet. Alles drei übernehmen wir. Symbole vor den Zeilen haben wir nicht." }

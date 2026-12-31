@@ -47,7 +47,7 @@
     "Angeboten wird nur eine höhere Nummer. Vollständig auf dem Gerät heißt: Der Service Worker hat alle Dateien der neuen Version geladen und nennt ihre Nummer. Die Rückfrage alle 10 min läuft nur, solange die App sichtbar ist, z. B. am iPad mit zwei Apps nebeneinander.",
     "Nach ‚Neu laden‘ beginnt die App wie nach jedem Neustart (R-7.2), die Stelle davor wird nicht wiederhergestellt.",
     "Das Fenster ‚Neue Version wird geladen‘ hat bei Apple kein Vorbild: Apps aus dem App Store kommen immer ganz, eine Web-App kann Teile aus verschiedenen Ständen laden.",
-    "‚Er‘ ist die sw.js der App (Bean serviceworker). Abschnittsnummern in Klammern (z. B. 15.18) meinen die Designrichtlinie allgemein, Nummern wie R-1.5 ihren Regelkatalog."
+    "‚Er‘ ist die sw.js der App (Bean serviceworker). Abschnittsnummern in Klammern (z. B. 15.18) meinen das Designmodell, Nummern wie R-1.5 ihren Regelkatalog."
   ],
   "sources": [
     { "title": "Apple – application(_:didFinishLaunchingWithOptions:)", "url": "https://developer.apple.com/documentation/uikit/uiapplicationdelegate/application(_:didfinishlaunchingwithoptions:)", "checked": "2026-12-25", "text": "Die Stelle, an der eine App ihren Start abschließt, bevor sie läuft. Daher kommen der Name der Bean und die Methode launch()." },

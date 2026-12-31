@@ -46,7 +46,7 @@
     "Die Daten gehören der App und stehen in ihrem Backup (R-9.2): Die Bean ändert nur den Inhalt von usage() und hidden() und meldet change, die App speichert.",
     "count() zeichnet nicht neu, sonst sprängen die Smileys unter dem Finger.",
     "Seit 5.19.0 eine Bean, vorher baute das Reiselogbuch die Leiste selbst.",
-    "Zahlen in Klammern ohne R- sind Abschnitte der Designrichtlinie allgemein."
+    "Zahlen in Klammern ohne R- sind Abschnitte des Designmodells."
   ],
   "sources": [
     { "title": "HIG – Collections", "url": "https://developer.apple.com/design/human-interface-guidelines/collections", "checked": "2026-12-25", "text": "Eine Sammlung zeigt Inhalte von Haus aus als waagrechte Reihe oder Raster. Tippen wählt, Halten bearbeitet, Wischen rollt. So bedient man auch die Smiley-Leiste." }

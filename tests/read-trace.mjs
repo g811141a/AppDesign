@@ -1,6 +1,6 @@
 // AppDesign 5.9.0 · Lesespur (APD-147 B, Möglichkeit 1 ‚Lesespur‘; Testfall-Liste APD-147/T-13 bis T-27). Vorlademodul für jeden Prüfprozess, den
 // tests/lauf.mjs startet: lauf.mjs setzt NODE_OPTIONS=--import=<dieses Modul> und PRUEF_LESESPUR=<Datei> – so lädt es auch jeder Node-Kindprozess der
-// Prüfung (z. B. werkzeug/backlog.mjs aus doku.mjs) und schreibt in dieselbe Datei. Je Pfad eine Zeile, sofort angehängt (ein Abbruch verliert nichts):
+// Prüfung (z. B. tools/backlog.mjs aus doku.mjs) und schreibt in dieselbe Datei. Je Pfad eine Zeile, sofort angehängt (ein Abbruch verliert nichts):
 //   r <Pfad>  gelesen – Modul-Importe (module.registerHooks: import, import(), require, auch über createRequire) und fs.readFileSync, fs.readFile,
 //             fs.promises.readFile (auch node:fs/promises), fs.createReadStream, fs.openSync/fs.promises.open nur zum Lesen
 //   d <Pfad>  Ordner gelistet (fs.readdirSync, fs.readdir, fs.promises.readdir) – die Namensliste kommt in die Prüfsumme
@@ -8,7 +8,7 @@
 //             nimmt solche Pfade aus der Prüfsumme (Ausgaben sind keine Eingaben)
 // Nicht aufgezeichnet: Pfade unter node_modules (Playwright-Version und Browser-Revision gehen getrennt in die Prüfsumme), /proc, /dev, /sys,
 // gelistete Ordner im Ordner für temporäre Dateien (Browser-Profile von Playwright);
-// Dateien, die der Browser selbst lädt (file://-Seiten – dafür nimmt lauf.mjs die ausgelieferten Dateien der App, die Fassung, katalog/ und den
+// Dateien, die der Browser selbst lädt (file://-Seiten – dafür nimmt lauf.mjs die ausgelieferten Dateien der App, die Fassung, catalog/ und den
 // Arbeitsstand vN/ immer in die Prüfsumme); bloße Abfragen wie existsSync/statSync; Datei-Handles aus fs.open mit Rückruf (openSync und
 // promises.open werden erfasst); Git-Befehle und andere Programme, die keine Node-Prozesse sind.
 import fs from 'node:fs';

@@ -62,8 +62,8 @@
     "In Safari selbst gehört das Wischen vom linken Rand dem Verlauf des Browsers. Sauber wirkt die Geste deshalb nur in der App vom Home-Bildschirm.",
     "‚Verhalten‘, ‚Gesten‘ sowie ‚Maße und Aussehen‘ beschreiben die Seitenleiste am iPad. Seitenwechsel, Zurückwischen und Vorrang gelten im iPhone-Aufbau, der Vorrang auch beim Hereinwischen der Seitenleiste.",
     "Startliste heißt die Seitenleiste im iPhone-Aufbau, dort füllt sie die ganze Seite. Der iPhone-Aufbau gilt auch in einem schmalen Fenster am iPad. R-1.1 verlangt gleiche Bausteine und gleiche Bedienung auf beiden Geräten.",
-    "Apple: HIG – Layout · HIG – Navigation · Vorbild Notizen auf dem iPhone (iOS 26, apple-referenz/iphone/notizen).",
-    "Abschnittsnummern in Klammern (z. B. 15.4) und Verweise wie ‚13‘ oder ‚16‘ meinen die Designrichtlinie allgemein."
+    "Apple: HIG – Layout · HIG – Navigation · Vorbild Notizen auf dem iPhone (iOS 26, references/iphone/notizen).",
+    "Abschnittsnummern in Klammern (z. B. 15.4) und Verweise wie ‚13‘ oder ‚16‘ meinen das Designmodell."
   ],
   "sources": [
     { "title": "HIG – Split views", "url": "https://developer.apple.com/design/human-interface-guidelines/split-views", "checked": "2026-11-19", "text": "In jeder Spalte, die zu einem Inhalt führt, bleibt die Auswahl dauerhaft hervorgehoben. Deshalb ist der offene Eintrag am iPad blau, solange sein Inhalt daneben steht." },

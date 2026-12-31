@@ -1,5 +1,5 @@
 {
- "about": "Alles, was über Safari auf iPhone und iPad bekannt ist: die Erfahrungen aus Designrichtlinie 13 mit Messwert, Gerät, Datum, Quelle, Beans und Prüfung (Umsetzungsplan Schritt 1.4). Die Zahlen unter model liest tests/safari.mjs, sie stehen nur hier. Aufbau der Felder und Prüfung: tests/safari-facts.mjs.",
+ "about": "Alles, was über Safari auf iPhone und iPad bekannt ist: die Erfahrungen aus Designmodell 13 mit Messwert, Gerät, Datum, Quelle, Beans und Prüfung (Umsetzungsplan Schritt 1.4). Die Zahlen unter model liest tests/safari.mjs, sie stehen nur hier. Aufbau der Felder und Prüfung: tests/safari-facts.mjs.",
  "model": {
   "SAFARI": {
    "iPhone hoch": {"tastatur": 403, "ziffern": 376, "fokusRollen": -120, "fokusSchub": 0, "zuVerzug": 400, "wechselVerzug": 88, "aufVerzug": 100},
@@ -24,15 +24,15 @@
    "title": "Statusleiste, Aussparung und Home-Leiste",
    "behavior": "Mit viewport-fit=cover reicht die Seite bis an den Rand, die sicheren Ränder nennt nur env(safe-area-inset-…). Vom Home-Bildschirm liegt die Statusleiste über dem Fenster: Es ist niedriger als der Bildschirm, der obere Rand ist 0. Die Prüfbrowser melden immer 0.",
    "measurements": [
-    {"what": "Fensterhöhe hoch, Bildschirm 874", "value": 812, "unit": "px", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.2", "date": "2026-10-20", "evidence": {"file": "tests/messungen/2026-10-20 iPhone hoch Fenster Ort.txt", "line": 3, "columns": {"ih": 812}}},
-    {"what": "Fensterhöhe quer, Bildschirm 834", "value": 802, "unit": "px", "device": "iPad (834 × 1194)", "mode": "Home-Bildschirm", "system": "Safari 26.6.2", "date": "2026-10-20", "evidence": {"file": "tests/messungen/2026-10-20 iPad quer Fenster Ort.txt", "line": 3, "columns": {"ih": 802}}},
-    {"what": "Ränder oben/unten/links/rechts hoch", "value": "0/34/0/0", "unit": "px", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.2", "date": "2026-10-22", "evidence": {"file": "tests/messungen/2026-10-22 iPhone hoch Ränder.txt", "line": 1, "text": "Ränder 0/34/0/0"}},
-    {"what": "Ränder oben/unten/links/rechts quer", "value": "0/20/62/62", "unit": "px", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.2", "date": "2026-10-22", "evidence": {"file": "tests/messungen/2026-10-22 iPhone quer Ränder.txt", "line": 1, "text": "Ränder 0/20/62/62"}},
-    {"what": "Ränder oben/unten/links/rechts quer", "value": "0/20/0/0", "unit": "px", "device": "iPad (834 × 1194)", "mode": "Home-Bildschirm", "system": "Safari 26.6.3", "date": "2026-11-02", "evidence": {"file": "tests/messungen/2026-11-02 iPad quer Titel antippen Messmodus.txt", "line": 1, "text": "Ränder 0/20/0/0"}}
+    {"what": "Fensterhöhe hoch, Bildschirm 874", "value": 812, "unit": "px", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.2", "date": "2026-10-20", "evidence": {"file": "tests/recordings/2026-10-20 iPhone hoch Fenster Ort.txt", "line": 3, "columns": {"ih": 812}}},
+    {"what": "Fensterhöhe quer, Bildschirm 834", "value": 802, "unit": "px", "device": "iPad (834 × 1194)", "mode": "Home-Bildschirm", "system": "Safari 26.6.2", "date": "2026-10-20", "evidence": {"file": "tests/recordings/2026-10-20 iPad quer Fenster Ort.txt", "line": 3, "columns": {"ih": 802}}},
+    {"what": "Ränder oben/unten/links/rechts hoch", "value": "0/34/0/0", "unit": "px", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.2", "date": "2026-10-22", "evidence": {"file": "tests/recordings/2026-10-22 iPhone hoch Ränder.txt", "line": 1, "text": "Ränder 0/34/0/0"}},
+    {"what": "Ränder oben/unten/links/rechts quer", "value": "0/20/62/62", "unit": "px", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.2", "date": "2026-10-22", "evidence": {"file": "tests/recordings/2026-10-22 iPhone quer Ränder.txt", "line": 1, "text": "Ränder 0/20/62/62"}},
+    {"what": "Ränder oben/unten/links/rechts quer", "value": "0/20/0/0", "unit": "px", "device": "iPad (834 × 1194)", "mode": "Home-Bildschirm", "system": "Safari 26.6.3", "date": "2026-11-02", "evidence": {"file": "tests/recordings/2026-11-02 iPad quer Titel antippen Messmodus.txt", "line": 1, "text": "Ränder 0/20/0/0"}}
    ],
    "sources": [
-    {"file": "README - Designrichtlinie allgemein.md", "text": "- Sichere Ränder (Dynamic Island, Ecken, Home-Leiste)"},
-    {"file": "arbeit/APD-63 Testfall-Liste.md", "text": "## 7. Ergebnis am Gerät (P-63, 22.10.2026)"}
+    {"file": "Designmodell.md", "text": "- Sichere Ränder (Dynamic Island, Ecken, Home-Leiste)"},
+    {"file": "notes/APD-63 Testfall-Liste.md", "text": "## 7. Ergebnis am Gerät (P-63, 22.10.2026)"}
    ],
    "beans": ["base"],
    "checks": [
@@ -50,7 +50,7 @@
     {"what": "Rollbreite bei 500 px Inhalt und 40 px Innenabstand (Chromium 540)", "value": 500, "unit": "px", "device": "WebKit der Prüfumgebung", "system": "WebKit 26.0", "date": "2026-12-25", "source": {"file": "tests/safari-facts.mjs", "text": "'SM-12'"}}
    ],
    "sources": [
-    {"file": "README - Designrichtlinie allgemein.md", "text": "- Rollt ein Bereich seitlich, zählt Safari (WebKit) seinen rechten Innenabstand"}
+    {"file": "Designmodell.md", "text": "- Rollt ein Bereich seitlich, zählt Safari (WebKit) seinen rechten Innenabstand"}
    ],
    "beans": ["base", "quicklook"],
    "checks": [
@@ -64,8 +64,8 @@
    "behavior": "Safari zeichnet input type=checkbox mit dem Attribut switch als Systemschalter, seit 17.4, mit Haptik seit 18. Mit appearance: none entfällt das Systemaussehen. Die Prüfbrowser kennen das Attribut nicht und zeigen unseren Ersatz.",
    "notMeasured": "nicht belegt: Haptik, Gleiten und Ziehen sind Auskünfte aus den Notizen zu WebKit, am Gerät gibt es dazu keine Messung",
    "sources": [
-    {"file": "README - Designrichtlinie allgemein.md", "text": "- Eingebauter Schalter `<input type=\"checkbox\" switch>`"},
-    {"file": "arbeit/APD-63 Testfall-Liste.md", "text": "### C4 Safaris Schalter (APD-38/T-26)"},
+    {"file": "Designmodell.md", "text": "- Eingebauter Schalter `<input type=\"checkbox\" switch>`"},
+    {"file": "notes/APD-63 Testfall-Liste.md", "text": "### C4 Safaris Schalter (APD-38/T-26)"},
     {"url": "https://webkit.org/blog/15865/webkit-features-in-safari-18-0/"}
    ],
    "beans": ["base"],
@@ -80,7 +80,7 @@
    "behavior": "Dateien gibt die App über navigator.share weiter. Ein Link zum Herunterladen wirkt in der App vom Home-Bildschirm nicht verlässlich und ist nur der Ersatz ohne Teilen-Menü.",
    "notMeasured": "nicht belegt: Zu den Links zum Herunterladen steht in den Arbeitsdateien weder Gerät noch Datum",
    "sources": [
-    {"file": "README - Designrichtlinie allgemein.md", "text": "- Speichern über `navigator.share` mit Dateien"}
+    {"file": "Designmodell.md", "text": "- Speichern über `navigator.share` mit Dateien"}
    ],
    "beans": ["quicklook", "backup"],
    "checks": [
@@ -92,11 +92,11 @@
    "title": "Langes Drücken wählt Text und zeigt Safaris Menü",
    "behavior": "Hält der Finger, wählt Safari das Wort darunter, zeigt die Lupe und an Links und Bildern sein eigenes Menü, solange user-select und -webkit-touch-callout es zulassen.",
    "measurements": [
-    {"what": "Textauswahl beginnt (selectstart)", "value": "ja", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.3", "date": "2026-11-01", "evidence": {"file": "arbeit/APD-106 Messungen/2026-11-01 iPhone hoch Muster.txt", "line": 358, "text": "selectstart"}}
+    {"what": "Textauswahl beginnt (selectstart)", "value": "ja", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.3", "date": "2026-11-01", "evidence": {"file": "notes/APD-106 Messungen/2026-11-01 iPhone hoch Muster.txt", "line": 358, "text": "selectstart"}}
    ],
    "sources": [
-    {"file": "README - Designrichtlinie allgemein.md", "text": "- Long-Press-Menü und Textauswahl"},
-    {"file": "arbeit/APD-106 Testfall-Liste.md", "text": "## H – Testfälle (automatisch)"}
+    {"file": "Designmodell.md", "text": "- Long-Press-Menü und Textauswahl"},
+    {"file": "notes/APD-106 Testfall-Liste.md", "text": "## H – Testfälle (automatisch)"}
    ],
    "beans": ["base", "longpress", "quicklook"],
    "checks": [
@@ -113,7 +113,7 @@
     {"what": "wirkt in der Web-App (Auskunft des Nutzers, kein Messwert)", "value": "ja", "device": "iPhone", "mode": "Home-Bildschirm", "system": "nicht belegt", "date": "2026-10-25", "source": {"file": "CHANGELOG.md", "text": "die Web-App vom Home-Bildschirm (deine Auskunft aus P-75/6)"}}
    ],
    "sources": [
-    {"file": "README - Designrichtlinie allgemein.md", "text": "- **Textgröße pro App:**"}
+    {"file": "Designmodell.md", "text": "- **Textgröße pro App:**"}
    ],
    "beans": ["base"],
    "knowledgeOnly": "Die Einstellung liegt im System, ein Prüfbrowser hat sie nicht. Wie die App auf jede Grundgröße reagiert, prüft hig.mjs mit checkText (R-1.10)."
@@ -126,8 +126,8 @@
     {"what": "Abfrage greift in der Web-App (Usertest P-97/10)", "value": "nein", "device": "iPad", "mode": "Home-Bildschirm", "system": "nicht belegt", "date": "2026-11-06", "source": {"file": "CHANGELOG.md", "text": "‚Transparenz reduzieren‘ kommt in der Web-App nicht an (P-97/10)"}}
    ],
    "sources": [
-    {"file": "README - Designrichtlinie allgemein.md", "text": "- **‚Transparenz reduzieren‘ kommt in der Web-App nicht an:**"},
-    {"file": "arbeit/APD-118 bis APD-120 Wortlaut Bau 4.54.0.md", "text": "Designrichtlinie 13, neuer Punkt nach ‚Textgröße pro App‘ (APD-119)"}
+    {"file": "Designmodell.md", "text": "- **‚Transparenz reduzieren‘ kommt in der Web-App nicht an:**"},
+    {"file": "notes/APD-118 bis APD-120 Wortlaut Bau 4.54.0.md", "text": "Designrichtlinie 13, neuer Punkt nach ‚Textgröße pro App‘ (APD-119)"}
    ],
    "beans": ["appearance"],
    "knowledgeOnly": "Ob das iPad die Einstellung an eine Web-App weitergibt, zeigt nur das Gerät. Was bei gemeldeter Einstellung gilt, prüft hig.mjs (R-3.9, APD-62/L-4); dass die Prüfbrowser die Abfrage kennen, APD-149/SM-21."
@@ -138,7 +138,7 @@
    "behavior": "Gedruckt wird, was zu sehen ist, samt Seitenleiste, Fenstern und deren Abständen. Ein Bereich, der auf Bildschirmhöhe begrenzt ist, druckt nur einen Bildschirm.",
    "notMeasured": "nicht belegt: kein Messwert und kein Gerät in den Arbeitsdateien",
    "sources": [
-    {"file": "README - Designrichtlinie allgemein.md", "text": "- Beim Drucken nur den Ausgabe-Inhalt zeigen"}
+    {"file": "Designmodell.md", "text": "- Beim Drucken nur den Ausgabe-Inhalt zeigen"}
    ],
    "beans": ["quicklook"],
    "checks": [
@@ -153,7 +153,7 @@
     {"what": "display von hidden mit eigener display-Regel", "value": "block", "device": "WebKit und Chromium der Prüfumgebung", "system": "WebKit 26.0", "date": "2026-12-25", "source": {"file": "tests/safari-facts.mjs", "text": "'SM-14'"}}
    ],
    "sources": [
-    {"file": "README - Designrichtlinie allgemein.md", "text": "- Elemente mit `display` im CSS brauchen eine eigene `[hidden]`-Regel"}
+    {"file": "Designmodell.md", "text": "- Elemente mit `display` im CSS brauchen eine eigene `[hidden]`-Regel"}
    ],
    "beans": ["base"],
    "checks": [
@@ -167,7 +167,7 @@
    "behavior": "Dasselbe Zeichen kommt mit und ohne das unsichtbare Zeichen U+FE0F an, je nach Tastatur und Herkunft. Beim Zählen und Vergleichen gelten beide als gleich.",
    "notMeasured": "nicht belegt: kein Gerät und kein Datum in den Arbeitsdateien",
    "sources": [
-    {"file": "README - Designrichtlinie allgemein.md", "text": "- Emojis mit und ohne Variantenzeichen"}
+    {"file": "Designmodell.md", "text": "- Emojis mit und ohne Variantenzeichen"}
    ],
    "beans": ["app"],
    "checks": [
@@ -182,7 +182,7 @@
     {"what": "Rollstand rückt nach, wenn darüber 400 px dazukommen (Chromium 400)", "value": 0, "unit": "px", "device": "WebKit der Prüfumgebung", "system": "WebKit 26.0", "date": "2026-12-25", "source": {"file": "tests/safari-facts.mjs", "text": "'SM-15'"}}
    ],
    "sources": [
-    {"file": "README - Designrichtlinie allgemein.md", "text": "- **Kein Scroll-Anker:**"}
+    {"file": "Designmodell.md", "text": "- **Kein Scroll-Anker:**"}
    ],
    "beans": ["scrollview", "scrollanchor"],
    "checks": [
@@ -196,11 +196,11 @@
    "title": "Neue Fenstergröße ist vor resize da",
    "behavior": "innerWidth und innerHeight zeigen die neue Größe schon, bevor resize ankommt. Ein Zeitgeber dazwischen sieht die neue Größe, die App hat aber noch nicht umgebaut.",
    "measurements": [
-    {"what": "Lücke zwischen neuer Größe und resize, unter Last (am Gerät nicht gemessen)", "value": 200, "unit": "ms", "device": "WebKit der Prüfumgebung", "system": "Fassung nicht belegt", "date": "2026-11-15", "source": {"file": "arbeit/APD-133 Befund Drehen.md", "text": "rund 200 ms"}}
+    {"what": "Lücke zwischen neuer Größe und resize, unter Last (am Gerät nicht gemessen)", "value": 200, "unit": "ms", "device": "WebKit der Prüfumgebung", "system": "Fassung nicht belegt", "date": "2026-11-15", "source": {"file": "notes/APD-133 Befund Drehen.md", "text": "rund 200 ms"}}
    ],
    "sources": [
-    {"file": "README - Designrichtlinie allgemein.md", "text": "- **Neue Fenstergröße vor `resize`**"},
-    {"file": "arbeit/APD-133 Befund Drehen.md", "text": "## Einordnung"}
+    {"file": "Designmodell.md", "text": "- **Neue Fenstergröße vor `resize`**"},
+    {"file": "notes/APD-133 Befund Drehen.md", "text": "## Einordnung"}
    ],
    "beans": ["scrollview"],
    "checks": [
@@ -212,13 +212,13 @@
    "title": "Ein Drehen meldet mehrere resize",
    "behavior": "Ein einziges Drehen kommt als mehrere resize an, verteilt über rund eine Drittelsekunde. Dazwischen kürzt der Browser Rollwege.",
    "measurements": [
-    {"what": "vom ersten bis zum letzten resize, zweites Drehen", "value": 326, "unit": "ms", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 27.2", "date": "2026-11-14", "evidence": {"file": "arbeit/APD-129/messung-2026-11-14-2137.txt", "from": 10, "to": 15}},
-    {"what": "vom ersten bis zum letzten resize, viertes Drehen", "value": 316, "unit": "ms", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 27.2", "date": "2026-11-14", "evidence": {"file": "arbeit/APD-129/messung-2026-11-14-2137.txt", "from": 208, "to": 214}},
-    {"what": "vom ersten bis zum letzten resize, Messung davor", "value": 302, "unit": "ms", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 27.2", "date": "2026-11-14", "evidence": {"file": "arbeit/APD-129/messung-2026-11-14-0948.txt", "from": 20, "to": 25}}
+    {"what": "vom ersten bis zum letzten resize, zweites Drehen", "value": 326, "unit": "ms", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 27.2", "date": "2026-11-14", "evidence": {"file": "notes/APD-129/messung-2026-11-14-2137.txt", "from": 10, "to": 15}},
+    {"what": "vom ersten bis zum letzten resize, viertes Drehen", "value": 316, "unit": "ms", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 27.2", "date": "2026-11-14", "evidence": {"file": "notes/APD-129/messung-2026-11-14-2137.txt", "from": 208, "to": 214}},
+    {"what": "vom ersten bis zum letzten resize, Messung davor", "value": 302, "unit": "ms", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 27.2", "date": "2026-11-14", "evidence": {"file": "notes/APD-129/messung-2026-11-14-0948.txt", "from": 20, "to": 25}}
    ],
    "sources": [
-    {"file": "README - Designrichtlinie allgemein.md", "text": "- **Ein Drehen meldet mehrere `resize`**"},
-    {"file": "arbeit/APD-129 Teil 2 Befund und Testfall-Liste.md", "text": "## Befund aus der Messung"}
+    {"file": "Designmodell.md", "text": "- **Ein Drehen meldet mehrere `resize`**"},
+    {"file": "notes/APD-129 Teil 2 Befund und Testfall-Liste.md", "text": "## Befund aus der Messung"}
    ],
    "beans": ["scrollview", "scrollanchor"],
    "checks": [
@@ -231,11 +231,11 @@
    "title": "Feste Elemente wachsen erst nach resize",
    "behavior": "Beim Drehen am iPad kommt resize mit der neuen Fenstergröße, während feste Elemente noch die alte Höhe haben. Ein Rollstand, den die App in diesem resize setzt, wird vom alten Rollweg gekürzt. Die Ursache ist eine Vermutung, das Modell bildet beide Messungen nach.",
    "measurements": [
-    {"what": "visualViewport meldet nach resize", "unit": "ms", "model": "FEST_NACH", "device": "iPad Pro 2024 (834 × 1194)", "mode": "Home-Bildschirm", "system": "Safari 27.2", "date": "2026-11-28", "evidence": {"file": "arbeit/RLB-130/messung-2026-11-28-0908 Auszug.txt", "from": 13, "to": 14}}
+    {"what": "visualViewport meldet nach resize", "unit": "ms", "model": "FEST_NACH", "device": "iPad Pro 2024 (834 × 1194)", "mode": "Home-Bildschirm", "system": "Safari 27.2", "date": "2026-11-28", "evidence": {"file": "notes/RLB-130/messung-2026-11-28-0908 Auszug.txt", "from": 13, "to": 14}}
    ],
    "sources": [
-    {"file": "README - Designrichtlinie allgemein.md", "text": "- **Feste Elemente bekommen ihre neue Größe erst nach `resize`"},
-    {"file": "arbeit/RLB-130 Auswertung und Testfall-Liste.md", "text": "## 2. Ursache und Modell"}
+    {"file": "Designmodell.md", "text": "- **Feste Elemente bekommen ihre neue Größe erst nach `resize`"},
+    {"file": "notes/RLB-130 Auswertung und Testfall-Liste.md", "text": "## 2. Ursache und Modell"}
    ],
    "beans": ["scrollanchor"],
    "checks": [
@@ -248,13 +248,13 @@
    "title": "Seite bleibt nach dem Drehen verschoben",
    "behavior": "Von quer nach hoch meldet Safari kurz die ganze Bildschirmhöhe, dann die Fensterhöhe, und lässt die Seite danach um die Statusleiste verschoben. Zu sehen ist das nicht, aber Antippen trifft daneben, bis die App scrollTo(0, 0) aufruft.",
    "measurements": [
-    {"what": "kurz gemeldete Höhe (Fenster 812)", "value": 874, "unit": "px", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 27.2", "date": "2026-11-14", "evidence": {"file": "arbeit/APD-129/messung-2026-11-14-0948.txt", "line": 20, "columns": {"ih": 874, "vh": 874}}},
-    {"what": "so lange gilt die ganze Bildschirmhöhe", "value": 27, "unit": "ms", "model": "DREH_PHASE", "deviation": "30 statt 27 ms: aufgerundet als Standard, Prüfungen setzen zusätzlich 100 ms (APD-168)", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 27.2", "date": "2026-11-14", "evidence": {"file": "arbeit/APD-129/messung-2026-11-14-0948.txt", "from": 20, "to": 23}},
-    {"what": "Verschiebung (scrollY und offsetTop) ohne Tastatur", "unit": "px", "model": "DREH_REST", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 27.2", "date": "2026-11-14", "evidence": {"file": "arbeit/APD-129/messung-2026-11-14-0948.txt", "line": 26, "columns": {"sy": 62, "vt": 62}}}
+    {"what": "kurz gemeldete Höhe (Fenster 812)", "value": 874, "unit": "px", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 27.2", "date": "2026-11-14", "evidence": {"file": "notes/APD-129/messung-2026-11-14-0948.txt", "line": 20, "columns": {"ih": 874, "vh": 874}}},
+    {"what": "so lange gilt die ganze Bildschirmhöhe", "value": 27, "unit": "ms", "model": "DREH_PHASE", "deviation": "30 statt 27 ms: aufgerundet als Standard, Prüfungen setzen zusätzlich 100 ms (APD-168)", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 27.2", "date": "2026-11-14", "evidence": {"file": "notes/APD-129/messung-2026-11-14-0948.txt", "from": 20, "to": 23}},
+    {"what": "Verschiebung (scrollY und offsetTop) ohne Tastatur", "unit": "px", "model": "DREH_REST", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 27.2", "date": "2026-11-14", "evidence": {"file": "notes/APD-129/messung-2026-11-14-0948.txt", "line": 26, "columns": {"sy": 62, "vt": 62}}}
    ],
    "sources": [
-    {"file": "README - Designrichtlinie allgemein.md", "text": "- **Verschiebung nach dem Drehen (iPhone, Home-Bildschirm):**"},
-    {"file": "arbeit/APD-129 Befund und Testfall-Liste.md", "text": "## Befund aus der Messung"}
+    {"file": "Designmodell.md", "text": "- **Verschiebung nach dem Drehen (iPhone, Home-Bildschirm):**"},
+    {"file": "notes/APD-129 Befund und Testfall-Liste.md", "text": "## Befund aus der Messung"}
    ],
    "beans": ["keyboardlayoutguide", "sheet", "navigationbar"],
    "checks": [
@@ -267,12 +267,12 @@
    "title": "Oberer Rand hinkt beim Drehen nach",
    "behavior": "Von quer nach hoch bleibt der obere sichere Rand nach der Meldung der Fensterhöhe noch rund eine Viertelsekunde auf der Höhe der Statusleiste. Alles, was daran hängt, steht so lange zu tief und springt dann.",
    "measurements": [
-    {"what": "Rand bleibt stehen nach der Meldung der Fensterhöhe", "value": [250, 301], "unit": "ms", "model": "RAND_NACH", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 27.2", "date": "2026-11-14", "evidence": {"file": "arbeit/APD-129/messung-2026-11-14-2137.txt", "from": 13, "to": 15}},
-    {"what": "Kopfzeile der Liste steht so viel zu tief", "value": 62, "unit": "px", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 27.2", "date": "2026-11-14", "evidence": {"file": "arbeit/APD-129/messung-2026-11-14-2137.txt", "line": 13, "columns": {"lkopf": 62, "vh": 812}}}
+    {"what": "Rand bleibt stehen nach der Meldung der Fensterhöhe", "value": [250, 301], "unit": "ms", "model": "RAND_NACH", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 27.2", "date": "2026-11-14", "evidence": {"file": "notes/APD-129/messung-2026-11-14-2137.txt", "from": 13, "to": 15}},
+    {"what": "Kopfzeile der Liste steht so viel zu tief", "value": 62, "unit": "px", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 27.2", "date": "2026-11-14", "evidence": {"file": "notes/APD-129/messung-2026-11-14-2137.txt", "line": 13, "columns": {"lkopf": 62, "vh": 812}}}
    ],
    "sources": [
-    {"file": "README - Designrichtlinie allgemein.md", "text": "- **Oberer Rand nach dem Drehen (iPhone, Home-Bildschirm):**"},
-    {"file": "arbeit/APD-129 Teil 2 Befund und Testfall-Liste.md", "text": "## Befund aus der Messung"}
+    {"file": "Designmodell.md", "text": "- **Oberer Rand nach dem Drehen (iPhone, Home-Bildschirm):**"},
+    {"file": "notes/APD-129 Teil 2 Befund und Testfall-Liste.md", "text": "## Befund aus der Messung"}
    ],
    "beans": ["base", "keyboardlayoutguide", "navigationbar", "sheet"],
    "checks": [
@@ -286,7 +286,7 @@
    "behavior": "Safari kennt keine haftenden Leisten: Ein Eintrag, zu dem die App rollt, läge unter der Kopfzeile oder dem Tabellenkopf. Die App rollt ihn deshalb selbst bis unter die Leiste, am Ende der Seite so weit es geht.",
    "notMeasured": "nicht belegt: Regel für die App, kein Messwert vom Gerät",
    "sources": [
-    {"file": "README - Designrichtlinie allgemein.md", "text": "- **Position beim Öffnen:**"}
+    {"file": "Designmodell.md", "text": "- **Position beim Öffnen:**"}
    ],
    "beans": ["scrollview"],
    "checks": [
@@ -298,15 +298,15 @@
    "title": "Tastatur verschiebt den sichtbaren Bereich",
    "behavior": "Am iPhone gibt es zwei Bereiche: An dem einen hängen feste Leisten, der andere ist zu sehen. Die Tastatur verkleinert nur den sichtbaren. Rollt das Fenster, wandert erst der sichtbare Bereich, die Meldung kommt später, und Leisten zittern. Was Safari wegen der Tastatur selbst verschiebt, meldet es sofort. Darum rollt nur der Inhalt.",
    "measurements": [
-    {"what": "Meldung nach dem Rollen (33 ms)", "unit": "Bilder", "model": "MELDE_BILDER", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "iOS 26.6.2", "date": "2026-10-19", "source": {"file": "arbeit/APD-27 Auswertung P-57.md", "text": "Safari meldet `vv scroll` (+33 ms)"}},
-    {"what": "Meldung, wenn Safari wegen der Tastatur verschiebt", "value": 0, "unit": "ms", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.2", "date": "2026-10-26", "evidence": {"file": "tests/messungen/2026-10-26 iPhone quer Blatt Ort Quartier.txt", "from": 539, "to": 540}},
-    {"what": "Rollen beim neuen Fokus hoch (230 → 110)", "unit": "px", "model": "SAFARI.iPhone hoch.fokusRollen", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "iOS 26.6.2", "date": "2026-10-19", "source": {"file": "arbeit/APD-27 Auswertung P-57.md", "text": "rollt Safari beim neuen Fokus die Seite von selbst auf 110"}},
-    {"what": "Schub beim neuen Fokus quer (im Modell Folge der Regel ‚bis zur Mitte‘)", "value": 21, "unit": "px", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "iOS 26.6.2", "date": "2026-10-19", "source": {"file": "arbeit/APD-27 Auswertung P-57.md", "text": "schon beim Öffnen der Suche um 21 px schiebt"}},
-    {"what": "innerHeight schrumpft quer je Fokus (nicht im Modell)", "value": 19, "unit": "px", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "iOS 26.6.2", "date": "2026-10-19", "source": {"file": "arbeit/APD-27 Auswertung P-57.md", "text": "jedem Fokus um 19 px kleiner"}}
+    {"what": "Meldung nach dem Rollen (33 ms)", "unit": "Bilder", "model": "MELDE_BILDER", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "iOS 26.6.2", "date": "2026-10-19", "source": {"file": "notes/APD-27 Auswertung P-57.md", "text": "Safari meldet `vv scroll` (+33 ms)"}},
+    {"what": "Meldung, wenn Safari wegen der Tastatur verschiebt", "value": 0, "unit": "ms", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.2", "date": "2026-10-26", "evidence": {"file": "tests/recordings/2026-10-26 iPhone quer Blatt Ort Quartier.txt", "from": 539, "to": 540}},
+    {"what": "Rollen beim neuen Fokus hoch (230 → 110)", "unit": "px", "model": "SAFARI.iPhone hoch.fokusRollen", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "iOS 26.6.2", "date": "2026-10-19", "source": {"file": "notes/APD-27 Auswertung P-57.md", "text": "rollt Safari beim neuen Fokus die Seite von selbst auf 110"}},
+    {"what": "Schub beim neuen Fokus quer (im Modell Folge der Regel ‚bis zur Mitte‘)", "value": 21, "unit": "px", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "iOS 26.6.2", "date": "2026-10-19", "source": {"file": "notes/APD-27 Auswertung P-57.md", "text": "schon beim Öffnen der Suche um 21 px schiebt"}},
+    {"what": "innerHeight schrumpft quer je Fokus (nicht im Modell)", "value": 19, "unit": "px", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "iOS 26.6.2", "date": "2026-10-19", "source": {"file": "notes/APD-27 Auswertung P-57.md", "text": "jedem Fokus um 19 px kleiner"}}
    ],
    "sources": [
-    {"file": "README - Designrichtlinie allgemein.md", "text": "- **Zwei Bereiche – nur der Inhalt rollt:**"},
-    {"file": "arbeit/APD-27 Auswertung P-57.md", "text": "## 2. Die Messwerte"},
+    {"file": "Designmodell.md", "text": "- **Zwei Bereiche – nur der Inhalt rollt:**"},
+    {"file": "notes/APD-27 Auswertung P-57.md", "text": "## 2. Die Messwerte"},
     {"url": "https://bugs.webkit.org/show_bug.cgi?id=300523"},
     {"url": "https://developer.apple.com/forums/thread/824765"}
    ],
@@ -321,12 +321,12 @@
    "title": "Feld unter der Tastatur antippen",
    "behavior": "Liegt das angetippte Feld dort, wo die Tastatur aufgeht, verschiebt Safari den sichtbaren Bereich um den ganzen Raum und rollt den Inhalt nicht. Die Tastatur mit Ziffern ist niedriger.",
    "measurements": [
-    {"what": "Verschiebung (offsetTop), Feld Gesamtausgaben quer", "value": 232, "unit": "px", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.2", "date": "2026-10-19", "evidence": {"file": "tests/messungen/2026-10-19 iPhone quer Suche Fenster Gesamtausgaben.txt", "line": 406, "columns": {"vt": 232, "vh": 170}}},
-    {"what": "Tastatur mit Ziffern quer", "unit": "px", "model": "SAFARI.iPhone quer.ziffern", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.2", "date": "2026-10-19", "evidence": {"file": "tests/messungen/2026-10-19 iPhone quer Suche Fenster Gesamtausgaben.txt", "line": 406, "keyboard": true}}
+    {"what": "Verschiebung (offsetTop), Feld Gesamtausgaben quer", "value": 232, "unit": "px", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.2", "date": "2026-10-19", "evidence": {"file": "tests/recordings/2026-10-19 iPhone quer Suche Fenster Gesamtausgaben.txt", "line": 406, "columns": {"vt": 232, "vh": 170}}},
+    {"what": "Tastatur mit Ziffern quer", "unit": "px", "model": "SAFARI.iPhone quer.ziffern", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.2", "date": "2026-10-19", "evidence": {"file": "tests/recordings/2026-10-19 iPhone quer Suche Fenster Gesamtausgaben.txt", "line": 406, "keyboard": true}}
    ],
    "sources": [
-    {"file": "README - Designrichtlinie allgemein.md", "text": "- **Feld unter der Tastatur antippen:**"},
-    {"file": "arbeit/APD-26 APD-31 APD-34 Testfall-Liste.md", "text": "## 10. Testfall-Liste APD-35"}
+    {"file": "Designmodell.md", "text": "- **Feld unter der Tastatur antippen:**"},
+    {"file": "notes/APD-26 APD-31 APD-34 Testfall-Liste.md", "text": "## 10. Testfall-Liste APD-35"}
    ],
    "beans": ["keyboardlayoutguide", "field", "scrollview"],
    "checks": [
@@ -339,32 +339,32 @@
    "title": "Tastatur öffnen, wechseln und schließen",
    "behavior": "Safari liest die Lage des Felds beim Fokus, bevor die App rollen kann, und stellt es sonst in die Mitte des sichtbaren Teils. Ein neuer Fokus noch in der Berührung lässt es neu lesen. Die Tastatur meldet sich in einem Schritt, Feldwechsel und Schließen kommen verzögert an, und Safari stellt den Rollbereich beim Öffnen einmal zurück. Abgefangene Berührungen verlieren oft den Fokus.",
    "measurements": [
-    {"what": "Tastatur hoch", "unit": "px", "model": "SAFARI.iPhone hoch.tastatur", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.2", "date": "2026-10-20", "evidence": {"file": "tests/messungen/2026-10-20 iPhone hoch Fenster Ort.txt", "line": 228, "keyboard": true}},
-    {"what": "Tastatur mit Ziffern hoch", "unit": "px", "model": "SAFARI.iPhone hoch.ziffern", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.2", "date": "2026-10-21", "evidence": {"file": "arbeit/APD-36 Messungen/2026-10-21 16-34 P-61 iPhone hoch.txt", "line": 276, "keyboard": true}},
-    {"what": "Tastatur quer", "unit": "px", "model": "SAFARI.iPhone quer.tastatur", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 27.2", "date": "2026-12-13", "evidence": {"file": "tests/messungen/2026-12-13 iPhone quer Tastatur Ort Programm.txt", "line": 226, "keyboard": true}},
-    {"what": "Tastatur quer im Herbst davor (seit Safari 27.2 höher, im Modell nicht mehr)", "value": 276, "unit": "px", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.2", "date": "2026-10-26", "evidence": {"file": "tests/messungen/2026-10-26 iPhone quer Blatt Ort Quartier.txt", "line": 525, "keyboard": true}},
-    {"what": "Tastatur quer", "unit": "px", "model": "SAFARI.iPad quer.tastatur", "device": "iPad (834 × 1194)", "mode": "Home-Bildschirm", "system": "Safari 26.6.2", "date": "2026-10-20", "evidence": {"file": "tests/messungen/2026-10-20 iPad quer Fenster Ort.txt", "line": 161, "keyboard": true}},
-    {"what": "Tastatur hoch (sichtbar 822 von 1162)", "unit": "px", "model": "SAFARI.iPad hoch.tastatur", "device": "iPad (834 × 1194)", "mode": "Home-Bildschirm", "system": "Safari 26.6.2", "date": "2026-10-20", "evidence": {"file": "arbeit/APD-36 Messungen/2026-10-20 16-01 Muster 2 iPad hoch Fenster Notiz Ort.txt", "line": 12, "text": "822 340 340 822 1162"}},
-    {"what": "Feld im Rollbereich bleibt stehen ab diesem Abstand über der Tastatur (20 px in der Suche wurden verschoben)", "value": [20, 24], "unit": "px", "model": "ABSTAND", "device": "iPhone und iPad", "mode": "Home-Bildschirm", "system": "iOS 26.6.2", "date": "2026-10-20", "source": {"file": "arbeit/APD-36 Testfall-Liste.md", "text": "341–385 (**24**)"}},
-    {"what": "Feld im Fenster knapp über der Tastatur: Verschiebung (im Modell ABSTAND_FENSTER 0)", "value": 0, "unit": "px", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.2", "date": "2026-10-26", "evidence": {"file": "tests/messungen/2026-10-26 iPhone quer Blatt Ort Quartier.txt", "line": 525, "columns": {"vt": 0, "sy": 0}}},
-    {"what": "Fokus bis zur Meldung der Tastatur hoch", "value": [95, 110], "unit": "ms", "model": "SAFARI.iPhone hoch.aufVerzug", "device": "iPhone (402 × 874)", "mode": "Safari-Tab", "system": "Safari 26.6.3", "date": "2026-11-08", "source": {"file": "arbeit/APD-127 Messung und Testfall-Liste.md", "text": "gemeldet 95–110 ms nach dem Fokus"}},
-    {"what": "Fokus bis zur Meldung der Tastatur quer", "value": [99, 128], "unit": "ms", "model": "SAFARI.iPhone quer.aufVerzug", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 27.2", "date": "2026-12-13", "evidence": {"file": "tests/messungen/2026-12-13 iPhone quer Tastatur Ort Programm.txt", "from": 223, "to": 226}},
-    {"what": "Fokus bis zur Meldung der Tastatur quer (das Modell öffnet im nächsten Bild)", "value": [103, 251], "unit": "ms", "device": "iPad (834 × 1194)", "mode": "Home-Bildschirm", "system": "Safari 26.6.3", "date": "2026-11-07", "evidence": {"file": "arbeit/APD-115 Messungen/2026-11-07 iPad quer W-3 dritte Messung.txt", "from": 158, "to": 160}},
-    {"what": "Wechsel des Felds bis zur Meldung hoch", "unit": "ms", "model": "SAFARI.iPhone hoch.wechselVerzug", "device": "iPhone (402 × 874)", "mode": "Safari-Tab", "system": "Safari 26.6.3", "date": "2026-11-07", "evidence": {"file": "arbeit/APD-115 Messungen/2026-11-07 iPhone hoch W-1 zweite Messung.txt", "from": 297, "to": 299}},
-    {"what": "Wechsel des Felds bis zur Meldung quer", "value": 90, "unit": "ms", "model": "SAFARI.iPhone quer.wechselVerzug", "deviation": "88 statt 90 ms: derselbe Wert wie hoch, beide aus je einer Messung", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.2", "date": "2026-10-26", "evidence": {"file": "tests/messungen/2026-10-26 iPhone quer Blatt Ort Quartier.txt", "from": 536, "to": 539}},
-    {"what": "Wechsel des Felds bis zur Meldung quer", "unit": "ms", "model": "SAFARI.iPad quer.wechselVerzug", "device": "iPad (834 × 1194)", "mode": "Home-Bildschirm", "system": "Safari 26.6.3", "date": "2026-11-07", "evidence": {"file": "arbeit/APD-115 Messungen/2026-11-07 iPad quer W-1 zweite Messung.txt", "from": 118, "to": 120}},
+    {"what": "Tastatur hoch", "unit": "px", "model": "SAFARI.iPhone hoch.tastatur", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.2", "date": "2026-10-20", "evidence": {"file": "tests/recordings/2026-10-20 iPhone hoch Fenster Ort.txt", "line": 228, "keyboard": true}},
+    {"what": "Tastatur mit Ziffern hoch", "unit": "px", "model": "SAFARI.iPhone hoch.ziffern", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.2", "date": "2026-10-21", "evidence": {"file": "notes/APD-36 Messungen/2026-10-21 16-34 P-61 iPhone hoch.txt", "line": 276, "keyboard": true}},
+    {"what": "Tastatur quer", "unit": "px", "model": "SAFARI.iPhone quer.tastatur", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 27.2", "date": "2026-12-13", "evidence": {"file": "tests/recordings/2026-12-13 iPhone quer Tastatur Ort Programm.txt", "line": 226, "keyboard": true}},
+    {"what": "Tastatur quer im Herbst davor (seit Safari 27.2 höher, im Modell nicht mehr)", "value": 276, "unit": "px", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.2", "date": "2026-10-26", "evidence": {"file": "tests/recordings/2026-10-26 iPhone quer Blatt Ort Quartier.txt", "line": 525, "keyboard": true}},
+    {"what": "Tastatur quer", "unit": "px", "model": "SAFARI.iPad quer.tastatur", "device": "iPad (834 × 1194)", "mode": "Home-Bildschirm", "system": "Safari 26.6.2", "date": "2026-10-20", "evidence": {"file": "tests/recordings/2026-10-20 iPad quer Fenster Ort.txt", "line": 161, "keyboard": true}},
+    {"what": "Tastatur hoch (sichtbar 822 von 1162)", "unit": "px", "model": "SAFARI.iPad hoch.tastatur", "device": "iPad (834 × 1194)", "mode": "Home-Bildschirm", "system": "Safari 26.6.2", "date": "2026-10-20", "evidence": {"file": "notes/APD-36 Messungen/2026-10-20 16-01 Muster 2 iPad hoch Fenster Notiz Ort.txt", "line": 12, "text": "822 340 340 822 1162"}},
+    {"what": "Feld im Rollbereich bleibt stehen ab diesem Abstand über der Tastatur (20 px in der Suche wurden verschoben)", "value": [20, 24], "unit": "px", "model": "ABSTAND", "device": "iPhone und iPad", "mode": "Home-Bildschirm", "system": "iOS 26.6.2", "date": "2026-10-20", "source": {"file": "notes/APD-36 Testfall-Liste.md", "text": "341–385 (**24**)"}},
+    {"what": "Feld im Fenster knapp über der Tastatur: Verschiebung (im Modell ABSTAND_FENSTER 0)", "value": 0, "unit": "px", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.2", "date": "2026-10-26", "evidence": {"file": "tests/recordings/2026-10-26 iPhone quer Blatt Ort Quartier.txt", "line": 525, "columns": {"vt": 0, "sy": 0}}},
+    {"what": "Fokus bis zur Meldung der Tastatur hoch", "value": [95, 110], "unit": "ms", "model": "SAFARI.iPhone hoch.aufVerzug", "device": "iPhone (402 × 874)", "mode": "Safari-Tab", "system": "Safari 26.6.3", "date": "2026-11-08", "source": {"file": "notes/APD-127 Messung und Testfall-Liste.md", "text": "gemeldet 95–110 ms nach dem Fokus"}},
+    {"what": "Fokus bis zur Meldung der Tastatur quer", "value": [99, 128], "unit": "ms", "model": "SAFARI.iPhone quer.aufVerzug", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 27.2", "date": "2026-12-13", "evidence": {"file": "tests/recordings/2026-12-13 iPhone quer Tastatur Ort Programm.txt", "from": 223, "to": 226}},
+    {"what": "Fokus bis zur Meldung der Tastatur quer (das Modell öffnet im nächsten Bild)", "value": [103, 251], "unit": "ms", "device": "iPad (834 × 1194)", "mode": "Home-Bildschirm", "system": "Safari 26.6.3", "date": "2026-11-07", "evidence": {"file": "notes/APD-115 Messungen/2026-11-07 iPad quer W-3 dritte Messung.txt", "from": 158, "to": 160}},
+    {"what": "Wechsel des Felds bis zur Meldung hoch", "unit": "ms", "model": "SAFARI.iPhone hoch.wechselVerzug", "device": "iPhone (402 × 874)", "mode": "Safari-Tab", "system": "Safari 26.6.3", "date": "2026-11-07", "evidence": {"file": "notes/APD-115 Messungen/2026-11-07 iPhone hoch W-1 zweite Messung.txt", "from": 297, "to": 299}},
+    {"what": "Wechsel des Felds bis zur Meldung quer", "value": 90, "unit": "ms", "model": "SAFARI.iPhone quer.wechselVerzug", "deviation": "88 statt 90 ms: derselbe Wert wie hoch, beide aus je einer Messung", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.2", "date": "2026-10-26", "evidence": {"file": "tests/recordings/2026-10-26 iPhone quer Blatt Ort Quartier.txt", "from": 536, "to": 539}},
+    {"what": "Wechsel des Felds bis zur Meldung quer", "unit": "ms", "model": "SAFARI.iPad quer.wechselVerzug", "device": "iPad (834 × 1194)", "mode": "Home-Bildschirm", "system": "Safari 26.6.3", "date": "2026-11-07", "evidence": {"file": "notes/APD-115 Messungen/2026-11-07 iPad quer W-1 zweite Messung.txt", "from": 118, "to": 120}},
     {"what": "Wechsel des Felds bis zur Meldung iPad hoch", "model": "SAFARI.iPad hoch.wechselVerzug", "assumed": "nicht gemessen, übernommen von iPad quer"},
-    {"what": "Schließen: Rollstand bis zur Meldung der Höhe hoch, nach einer Verschiebung", "unit": "ms", "model": "SAFARI.iPhone hoch.zuVerzug", "device": "iPhone (402 × 874)", "mode": "Safari-Tab", "system": "Safari 26.6.3", "date": "2026-11-07", "evidence": {"file": "arbeit/APD-115 Messungen/2026-11-07 iPhone hoch W-1 zweite Messung.txt", "from": 312, "to": 314}},
-    {"what": "Schließen: Fokus weg bis zur Meldung der Höhe hoch, nach einer Verschiebung (das Modell rechnet mit dem längeren Wert aus dem Tab)", "value": 39, "unit": "ms", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.2", "date": "2026-10-20", "evidence": {"file": "tests/messungen/2026-10-20 iPhone hoch Fenster Ort.txt", "from": 237, "to": 238}},
+    {"what": "Schließen: Rollstand bis zur Meldung der Höhe hoch, nach einer Verschiebung", "unit": "ms", "model": "SAFARI.iPhone hoch.zuVerzug", "device": "iPhone (402 × 874)", "mode": "Safari-Tab", "system": "Safari 26.6.3", "date": "2026-11-07", "evidence": {"file": "notes/APD-115 Messungen/2026-11-07 iPhone hoch W-1 zweite Messung.txt", "from": 312, "to": 314}},
+    {"what": "Schließen: Fokus weg bis zur Meldung der Höhe hoch, nach einer Verschiebung (das Modell rechnet mit dem längeren Wert aus dem Tab)", "value": 39, "unit": "ms", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.2", "date": "2026-10-20", "evidence": {"file": "tests/recordings/2026-10-20 iPhone hoch Fenster Ort.txt", "from": 237, "to": 238}},
     {"what": "Schließen: Rollstand bis zur Meldung der Höhe quer", "model": "SAFARI.iPhone quer.zuVerzug", "assumed": "nicht so gemessen, übernommen von hoch im Tab"},
-    {"what": "Inhalt springt beim Öffnen zurück iPhone", "value": 456, "unit": "px", "device": "iPhone", "mode": "Home-Bildschirm", "system": "iOS 26.6.2", "date": "2026-10-21", "source": {"file": "arbeit/APD-36 Testfall-Liste.md", "text": "iPhone 172 → 628, +456"}},
-    {"what": "abgefangene Berührung verliert den Fokus", "value": "12 bis 13 von rund 35 bis 40", "device": "iPhone und iPad", "mode": "Home-Bildschirm", "system": "iOS 26.6.2", "date": "2026-10-20", "source": {"file": "README - Designrichtlinie allgemein.md", "text": "12 bis 13 von rund"}}
+    {"what": "Inhalt springt beim Öffnen zurück iPhone", "value": 456, "unit": "px", "device": "iPhone", "mode": "Home-Bildschirm", "system": "iOS 26.6.2", "date": "2026-10-21", "source": {"file": "notes/APD-36 Testfall-Liste.md", "text": "iPhone 172 → 628, +456"}},
+    {"what": "abgefangene Berührung verliert den Fokus", "value": "12 bis 13 von rund 35 bis 40", "device": "iPhone und iPad", "mode": "Home-Bildschirm", "system": "iOS 26.6.2", "date": "2026-10-20", "source": {"file": "Designmodell.md", "text": "12 bis 13 von rund"}}
    ],
    "sources": [
-    {"file": "README - Designrichtlinie allgemein.md", "text": "- **Tastatur ohne Springen (R-4.5)**"},
-    {"file": "arbeit/APD-36 Testfall-Liste.md", "text": "## 6n. Neunter Versuch am Gerät (21.10.2026, Muster 9)"},
-    {"file": "arbeit/APD-115 Testfall-Liste.md", "text": "APD-115/N-16 Dritte Messung"},
-    {"file": "arbeit/APD-169 0041 Auswertung Messung quer.md", "text": "## Ergebnis: Zeit vom Antippen bis zur Tastatur"}
+    {"file": "Designmodell.md", "text": "- **Tastatur ohne Springen (R-4.5)**"},
+    {"file": "notes/APD-36 Testfall-Liste.md", "text": "## 6n. Neunter Versuch am Gerät (21.10.2026, Muster 9)"},
+    {"file": "notes/APD-115 Testfall-Liste.md", "text": "APD-115/N-16 Dritte Messung"},
+    {"file": "notes/APD-169 0041 Auswertung Messung quer.md", "text": "## Ergebnis: Zeit vom Antippen bis zur Tastatur"}
    ],
    "beans": ["keyboardlayoutguide", "field", "textview", "scrollview", "sheet"],
    "checks": [
@@ -378,11 +378,11 @@
    "title": "Fokus-Rahmen in jedem Textfeld",
    "behavior": "In Textfeldern gilt :focus-visible auch nach dem Antippen, bei Schaltflächen nicht. Safari zeichnet dann seinen blauen Rahmen. Die App unterscheidet deshalb selbst, ob mit der Tastatur bedient wird.",
    "measurements": [
-    {"what": "Rahmen von Safari (outline: auto)", "value": 5, "unit": "px", "device": "WebKit und Chromium der Prüfumgebung", "system": "Fassung nicht belegt", "date": "2026-10-24", "source": {"file": "README - Designrichtlinie allgemein.md", "text": "dann `outline: auto 5px` blau"}}
+    {"what": "Rahmen von Safari (outline: auto)", "value": 5, "unit": "px", "device": "WebKit und Chromium der Prüfumgebung", "system": "Fassung nicht belegt", "date": "2026-10-24", "source": {"file": "Designmodell.md", "text": "dann `outline: auto 5px` blau"}}
    ],
    "sources": [
-    {"file": "README - Designrichtlinie allgemein.md", "text": "- **Fokus-Rahmen in Textfeldern**"},
-    {"file": "arbeit/APD-43 Teil 1 Testfall-Liste.md", "text": "**K9** entschieden (Nutzer 24.10.2026"}
+    {"file": "Designmodell.md", "text": "- **Fokus-Rahmen in Textfeldern**"},
+    {"file": "notes/APD-43 Teil 1 Testfall-Liste.md", "text": "**K9** entschieden (Nutzer 24.10.2026"}
    ],
    "beans": ["base", "field"],
    "checks": [
@@ -395,12 +395,12 @@
    "title": "Leeren und Rückgängig",
    "behavior": "Leert die App den Wert direkt, kennt Safari kein Rückgängig mehr. Geleert über den Bearbeiten-Befehl holt die Undo-Taste oder das Wischen mit drei Fingern den ganzen Text zurück, auch wenn danach getippt wurde, in einem Schritt.",
    "measurements": [
-    {"what": "Rückgängig holt so viele Zeichen zurück", "value": 103, "unit": "Zeichen", "device": "iPad (834 × 1194)", "mode": "Safari-Tab", "system": "Safari 26.6.3", "date": "2026-10-29", "evidence": {"file": "arbeit/APD-81 Messung 2026-10-29 iPad hoch Safari.txt", "line": 20, "text": "historyUndo laenge 103"}},
+    {"what": "Rückgängig holt so viele Zeichen zurück", "value": 103, "unit": "Zeichen", "device": "iPad (834 × 1194)", "mode": "Safari-Tab", "system": "Safari 26.6.3", "date": "2026-10-29", "evidence": {"file": "notes/APD-81 Messung 2026-10-29 iPad hoch Safari.txt", "line": 20, "text": "historyUndo laenge 103"}},
     {"what": "Schritte nach Leeren und Tippen (Chromium 2)", "value": 1, "unit": "Schritt", "device": "WebKit der Prüfumgebung", "system": "WebKit 26.0", "date": "2026-12-25", "source": {"file": "tests/safari-facts.mjs", "text": "'SM-18'"}}
    ],
    "sources": [
-    {"file": "README - Designrichtlinie allgemein.md", "text": "- **Leeren und Rückgängig**"},
-    {"file": "arbeit/APD-81 Klärung.md", "text": "## Messung am iPad (Nutzer 29.10.2026, Sitzung 0053)"}
+    {"file": "Designmodell.md", "text": "- **Leeren und Rückgängig**"},
+    {"file": "notes/APD-81 Klärung.md", "text": "## Messung am iPad (Nutzer 29.10.2026, Sitzung 0053)"}
    ],
    "beans": ["field"],
    "checks": [
@@ -414,13 +414,13 @@
    "title": "Safari nimmt der Geste den Finger",
    "behavior": "Weicht der Finger senkrecht ab, beginnt Safari zu rollen und bricht die Berührung ab, auch mitten in einer waagrechten Geste. Nur ein verhindertes touchmove hält es auf. Ein waagrecht rollender Bereich meldet dagegen kein Ende, darum bricht langes Drücken selbst ab. Rollt Safari den Inhalt, kommen die Zeigerbewegungen weiter an. Beim Berühren legt es ein eigenes Grau über das Element.",
    "measurements": [
-    {"what": "senkrechte Abweichung bis zum Abbruch", "value": [10, 21], "unit": "px", "model": "WISCH_SCHWELLE", "device": "iPhone", "mode": "Home-Bildschirm", "system": "iOS 26.6.2", "date": "2026-10-23", "source": {"file": "arbeit/APD-67 Testfall-Liste.md", "text": "10–21 px"}},
-    {"what": "von Safari abgebrochene Züge", "value": "22 von 25", "device": "iPhone", "mode": "Home-Bildschirm", "system": "iOS 26.6.2", "date": "2026-10-23", "source": {"file": "arbeit/APD-67 Testfall-Liste.md", "text": "25 Zurückwisch-Versuche, **22 von Safari"}}
+    {"what": "senkrechte Abweichung bis zum Abbruch", "value": [10, 21], "unit": "px", "model": "WISCH_SCHWELLE", "device": "iPhone", "mode": "Home-Bildschirm", "system": "iOS 26.6.2", "date": "2026-10-23", "source": {"file": "notes/APD-67 Testfall-Liste.md", "text": "10–21 px"}},
+    {"what": "von Safari abgebrochene Züge", "value": "22 von 25", "device": "iPhone", "mode": "Home-Bildschirm", "system": "iOS 26.6.2", "date": "2026-10-23", "source": {"file": "notes/APD-67 Testfall-Liste.md", "text": "25 Zurückwisch-Versuche, **22 von Safari"}}
    ],
    "sources": [
-    {"file": "README - Designrichtlinie allgemein.md", "text": "- **Wischgesten** (R-7.5)"},
-    {"file": "arbeit/APD-67 Testfall-Liste.md", "text": "## 3. Ergebnis der Messung (P-65, Nutzer 23.10.2026)"},
-    {"file": "arbeit/APD-76 Testfall-Liste.md", "text": "Ziehen ist kein langes Drücken"},
+    {"file": "Designmodell.md", "text": "- **Wischgesten** (R-7.5)"},
+    {"file": "notes/APD-67 Testfall-Liste.md", "text": "## 3. Ergebnis der Messung (P-65, Nutzer 23.10.2026)"},
+    {"file": "notes/APD-76 Testfall-Liste.md", "text": "Ziehen ist kein langes Drücken"},
     {"url": "https://developer.apple.com/forums/thread/791605"}
    ],
    "beans": ["splitview", "swipeactions", "longpress", "sheet"],
@@ -440,7 +440,7 @@
     {"what": "beide Schritte der AD-Bean scrollview zusammen halten an", "value": "ja", "device": "WebKit der Prüfumgebung", "system": "WebKit 26.0", "date": "2026-12-25", "source": {"file": "tests/safari-facts.mjs", "text": "'SM-19'"}}
    ],
    "sources": [
-    {"file": "README - Designrichtlinie allgemein.md", "text": "- **Weiches Rollen anhalten:**"}
+    {"file": "Designmodell.md", "text": "- **Weiches Rollen anhalten:**"}
    ],
    "beans": ["scrollview"],
    "checks": [
@@ -453,12 +453,12 @@
    "title": "Klick nur, wenn jemand zuhört",
    "behavior": "Tippt man auf Text oder eine Überschrift, schickt Safari nur dann einen Klick, wenn das Element, eines darüber oder das document einen Hörer hat. Ein Hörer am window reicht nicht. pointerdown und pointerup kommen immer. Dass auch tabindex genügt, ist eine Vermutung.",
    "measurements": [
-    {"what": "Klick auf den Titel mit Hörern am document (Messmodus)", "value": "ja", "device": "iPad (834 × 1194)", "mode": "Home-Bildschirm", "system": "Safari 26.6.3", "date": "2026-11-02", "evidence": {"file": "tests/messungen/2026-11-02 iPad quer Titel antippen Messmodus.txt", "line": 139, "text": "tippen -"}},
-    {"what": "derselbe Klick ohne Messmodus (Auskunft des Nutzers)", "value": "nein", "device": "iPad", "mode": "Home-Bildschirm", "system": "Safari 26.6.3", "date": "2026-11-02", "source": {"file": "arbeit/APD-109 Testfall-Liste.md", "text": "rollt nichts (Nutzer)"}}
+    {"what": "Klick auf den Titel mit Hörern am document (Messmodus)", "value": "ja", "device": "iPad (834 × 1194)", "mode": "Home-Bildschirm", "system": "Safari 26.6.3", "date": "2026-11-02", "evidence": {"file": "tests/recordings/2026-11-02 iPad quer Titel antippen Messmodus.txt", "line": 139, "text": "tippen -"}},
+    {"what": "derselbe Klick ohne Messmodus (Auskunft des Nutzers)", "value": "nein", "device": "iPad", "mode": "Home-Bildschirm", "system": "Safari 26.6.3", "date": "2026-11-02", "source": {"file": "notes/APD-109 Testfall-Liste.md", "text": "rollt nichts (Nutzer)"}}
    ],
    "sources": [
-    {"file": "README - Designrichtlinie allgemein.md", "text": "- **Klick nur mit Hörer"},
-    {"file": "arbeit/APD-109 Testfall-Liste.md", "text": "## Befund"}
+    {"file": "Designmodell.md", "text": "- **Klick nur mit Hörer"},
+    {"file": "notes/APD-109 Testfall-Liste.md", "text": "## Befund"}
    ],
    "beans": ["navigationbar", "sidebarlist", "scrollview", "expansiontooltip"],
    "checks": [
@@ -472,12 +472,12 @@
    "title": "Klick nach dem Wischen",
    "behavior": "Auch nach weitem Weg schickt Safari beim Loslassen einen Klick an das Element, auf dem der Finger aufsetzte, solange nichts gerollt hat. Er kommt als eigene Aufgabe kurz nach pointerup. Fürs iPad ist das eine Vermutung.",
    "measurements": [
-    {"what": "Weg des Fingers, nach dem der Klick noch kam", "value": 154, "unit": "px", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.3", "date": "2026-11-01", "evidence": {"file": "arbeit/APD-106 Messungen/2026-11-01 iPhone hoch Muster.txt", "line": 78, "text": "weg 154"}},
-    {"what": "Klick nach pointerup", "value": [1, 4], "unit": "ms", "model": "KLICK_NACH", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.3", "date": "2026-11-01", "evidence": {"file": "arbeit/APD-106 Messungen/2026-11-01 iPhone hoch Muster.txt", "from": 78, "to": 80}}
+    {"what": "Weg des Fingers, nach dem der Klick noch kam", "value": 154, "unit": "px", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.3", "date": "2026-11-01", "evidence": {"file": "notes/APD-106 Messungen/2026-11-01 iPhone hoch Muster.txt", "line": 78, "text": "weg 154"}},
+    {"what": "Klick nach pointerup", "value": [1, 4], "unit": "ms", "model": "KLICK_NACH", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.3", "date": "2026-11-01", "evidence": {"file": "notes/APD-106 Messungen/2026-11-01 iPhone hoch Muster.txt", "from": 78, "to": 80}}
    ],
    "sources": [
-    {"file": "README - Designrichtlinie allgemein.md", "text": "- **Klick nach dem Wischen"},
-    {"file": "arbeit/APD-108 Testfall-Liste.md", "text": "## Befunde"}
+    {"file": "Designmodell.md", "text": "- **Klick nach dem Wischen"},
+    {"file": "notes/APD-108 Testfall-Liste.md", "text": "## Befunde"}
    ],
    "beans": ["highlight", "splitview", "sheet"],
    "checks": [
@@ -490,11 +490,11 @@
    "title": "Loslassen wird nicht gemeldet",
    "behavior": "In einem Zustand, dessen Auslöser unbekannt ist, meldet Safari das Ende einer Berührung von ⓧ und Pfeil im Textfeld nicht, das Aufsetzen aber schon. Nach einem Neustart der App ist es weg. Beide wirken deshalb auch ohne gemeldetes Loslassen.",
    "measurements": [
-    {"what": "Berührungen von ⓧ und Pfeil ohne gemeldetes Ende", "value": "36 von 36", "device": "iPad", "mode": "Home-Bildschirm", "system": "nicht belegt", "date": "2026-12-23", "source": {"file": "arbeit/APD-124 0067 Testfall-Liste.md", "text": "36 Berührungen von ⓧ und Pfeil: Das Aufsetzen kam jedes Mal an, das Loslassen nie"}}
+    {"what": "Berührungen von ⓧ und Pfeil ohne gemeldetes Ende", "value": "36 von 36", "device": "iPad", "mode": "Home-Bildschirm", "system": "nicht belegt", "date": "2026-12-23", "source": {"file": "notes/APD-124 0067 Testfall-Liste.md", "text": "36 Berührungen von ⓧ und Pfeil: Das Aufsetzen kam jedes Mal an, das Loslassen nie"}}
    ],
    "sources": [
-    {"file": "README - Designrichtlinie allgemein.md", "text": "- **Loslassen nicht gemeldet:**"},
-    {"file": "arbeit/0066 P-154-5 Ursache und Vorschlag.md", "text": "Nachtrag 3, 23.12.2026"}
+    {"file": "Designmodell.md", "text": "- **Loslassen nicht gemeldet:**"},
+    {"file": "notes/0066 P-154-5 Ursache und Vorschlag.md", "text": "Nachtrag 3, 23.12.2026"}
    ],
    "beans": ["field", "searchfield"],
    "checks": [
@@ -506,12 +506,12 @@
    "title": "Kein Klick am oberen Rand",
    "behavior": "Ganz oben am Rand liefert eine Berührung pointerdown und pointerup, aber keinen Klick. Was beim Antippen schließen soll, schließt darum schon beim Loslassen.",
    "measurements": [
-    {"what": "erste Höhe mit Klick", "unit": "px", "model": "KEIN_KLICK_OBEN", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.3", "date": "2026-11-07", "evidence": {"file": "tests/messungen/2026-11-07 iPhone quer Mehr-Knopf oben 2.txt", "line": 78, "text": "zeiger down 807 21 touch sideMore"}},
-    {"what": "letzte Höhe ohne Klick", "value": 20, "unit": "px", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.3", "date": "2026-11-06", "evidence": {"file": "tests/messungen/2026-11-06 iPhone quer Mehr-Menü oberer Rand.txt", "line": 29, "text": "zeiger down 790 20 touch div.layer"}}
+    {"what": "erste Höhe mit Klick", "unit": "px", "model": "KEIN_KLICK_OBEN", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.3", "date": "2026-11-07", "evidence": {"file": "tests/recordings/2026-11-07 iPhone quer Mehr-Knopf oben 2.txt", "line": 78, "text": "zeiger down 807 21 touch sideMore"}},
+    {"what": "letzte Höhe ohne Klick", "value": 20, "unit": "px", "device": "iPhone (402 × 874)", "mode": "Home-Bildschirm", "system": "Safari 26.6.3", "date": "2026-11-06", "evidence": {"file": "tests/recordings/2026-11-06 iPhone quer Mehr-Menü oberer Rand.txt", "line": 29, "text": "zeiger down 790 20 touch div.layer"}}
    ],
    "sources": [
-    {"file": "README - Designrichtlinie allgemein.md", "text": "- **Am oberen Rand kein Klick (iPhone quer, Home-Bildschirm):**"},
-    {"file": "arbeit/APD-121 Wortlaut und Testfall-Liste.md", "text": "APD-121/B-4 Folgerung"}
+    {"file": "Designmodell.md", "text": "- **Am oberen Rand kein Klick (iPhone quer, Home-Bildschirm):**"},
+    {"file": "notes/APD-121 Wortlaut und Testfall-Liste.md", "text": "APD-121/B-4 Folgerung"}
    ],
    "beans": ["presentation", "commands"],
    "checks": [
@@ -525,8 +525,8 @@
    "behavior": "Safari sagt nicht, warum eine Seite neu lädt: weggewischt, von iOS im Hintergrund beendet oder neue Version. Bleibt die Seite im Speicher, kommen nur visibilitychange und pageshow. Als Neustart gilt deshalb jedes Neuladen.",
    "notMeasured": "nicht belegt: Befund vom 15.10.2026 ohne Messwert und ohne Gerät",
    "sources": [
-    {"file": "README - Designrichtlinie allgemein.md", "text": "- **Neustart ist nicht erkennbar**"},
-    {"file": "arbeit/RLB-84 Testfall-Liste.md", "text": "## 3. Wichtiger Fund: ‚Neustart‘ ist in einer Web-App nicht eindeutig"}
+    {"file": "Designmodell.md", "text": "- **Neustart ist nicht erkennbar**"},
+    {"file": "notes/RLB-84 Testfall-Liste.md", "text": "## 3. Wichtiger Fund: ‚Neustart‘ ist in einer Web-App nicht eindeutig"}
    ],
    "beans": ["application", "splitview"],
    "checks": [

@@ -31,8 +31,8 @@
     "Technisch AD-Bean segmentedcontrol (15): .ad-segmentedcontrol > .ad-segmentedcontrol-scroll + .ad-segmentedcontrol-arrow. Technisch AD-Bean segmentedcontrol mit row: true (.ad-segmentedcontrol-row, refresh(root) nach dem Aufbau der Seite).",
     "Die Wischzeile ist eine Form derselben Bean (row: true), weil beide einen Mechanismus teilen.",
     "html() zeichnet nur. Was gewählt ist, führt control(): Die Schaltflächen nennen ihren Wert in data-<attribute>. Mehrere dürfen gewählt sein, mit allowsMultipleSelection: false genau eine. Seit 5.26.0 (APD-200).",
-    "Verlauf, Pfeile und ihre Maße: gewählt im Muster arbeit/APD-75 Muster.html, Testfälle in arbeit/APD-75 Testfall-Liste.md.",
-    "Zahlen in Klammern ohne R- sind Abschnitte der Designrichtlinie allgemein."
+    "Verlauf, Pfeile und ihre Maße: gewählt im Muster notes/APD-75 Muster.html, Testfälle in notes/APD-75 Testfall-Liste.md.",
+    "Zahlen in Klammern ohne R- sind Abschnitte des Designmodells."
   ],
   "sources": [
     { "title": "HIG – Segmented controls", "url": "https://developer.apple.com/design/human-interface-guidelines/segmented-controls", "checked": "2026-12-25", "text": "Eine Reihe aus zwei oder mehr Segmenten, jedes wirkt wie eine Schaltfläche. Am iPhone rät Apple zu höchstens etwa fünf gleich breiten Segmenten mit einer Auswahl, mehrere gibt es nur am Mac. Wir übernehmen Name und Grundform, erlauben aber mehrere Auswahlen und so viele Segmente, wie die Kapsel seitlich wischen kann." },

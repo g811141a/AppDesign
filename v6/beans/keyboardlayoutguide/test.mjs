@@ -1,6 +1,6 @@
 // Prüfungen der Bean keyboardlayoutguide (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs keyboardlayoutguide
 // Die Tastatur kommt aus dem Safari-Modell (tests/safari.mjs) mit den Messwerten vom Gerät. Nicht hier: Menü und Sprechblase ganz sichtbar in menu und presentation · Fenster in der Mitte, Kopf still beim Ziehen in sheet (R-4.6) ·
-// Suchzeile bei offener Tastatur in searchfield und tests/ablauf.mjs · nachgespielte Messungen vom Gerät (tests/messungen/) weiter in ablauf-tastatur-still vom Reiselogbuch
+// Suchzeile bei offener Tastatur in searchfield und tests/ablauf.mjs · nachgespielte Messungen vom Gerät (tests/recordings/) weiter in ablauf-tastatur-still vom Reiselogbuch
 import { checkFieldVisible, checkTastaturStill } from '../../../tests/ablauf.mjs';
 import { keyboardHandle } from './handle.mjs';
 

@@ -22,7 +22,7 @@
     { "id": "R-1.13", "see": "base" }
   ],
   "notes": [
-    "Die ‚Muster aus 10‘ stehen in Abschnitt 10 der Designrichtlinie allgemein. Die beiden Dateinamen oben sind zwei davon, das dritte ist der Name einer Ausgabe mit Zeitraum und Zähler, er gehört zu quicklook.",
+    "Die ‚Muster aus 10‘ stehen in Abschnitt 10 des Designmodells. Die beiden Dateinamen oben sind zwei davon, das dritte ist der Name einer Ausgabe mit Zeitraum und Zähler, er gehört zu quicklook.",
     "Beispiele: date 05.03.2026, dayMonth 05.03., weekday Do, 05.03., full Donnerstag, 05.03.2026, time 14:07, dateTime 05.03.2026 um 14:07, file 2026.03.05, fileTime 2026.03.05 14.07.",
     "Der Name der Messdatei folgt nicht diesem Muster, sondern R-1.6 (measure)."
   ],

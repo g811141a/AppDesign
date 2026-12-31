@@ -1,7 +1,7 @@
 # AppDesign – Versionsgeschichte
 
-Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version der Designrichtlinie
-allgemein. Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
+Versionsnummer **Hauptversion.Nebenversion.Korrektur** – gleich der Version des Designmodells.
+Hauptversion = neuer Ordner (`v5/`), Apps werden bewusst umgestellt.
 
 ## 5.27.0 – 25.12.2026
 

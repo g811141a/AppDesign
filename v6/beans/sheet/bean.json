@@ -31,7 +31,7 @@
     "Vorschaufenster (R-6.4): fast bildschirmbreit, Inhalt immer hell und genau wie die ausgegebene Datei, in voller Seitenbreite – ist das Fenster schmaler (iPad hoch, iPhone), wischt man seitlich; kein Inhalt ragt aus der Tabelle (R-6.3); Kopfzeile x · „Vorschau“ mit Dateiname als Zusatzzeile · Kapsel [PDF | share blau gefüllt]; nach Teilen bzw. PDF folgt darüber das Hinweisfenster mit dem Ergebnis und ggf. der Backup-Erinnerung (10)."
   ],
   "notes": [
-    "Zahlen in Klammern meinen Abschnitte der Designrichtlinie allgemein: 6 Begriffe, 7. Fenster (Dialoge), 8 Eingaben, 10 Ausgabe, Teilen und Meldungen, 15.8 Fenster-Kopfzeile, 15.9 Fenster, 15.17 iPhone-Ansicht, 15.23 Leerer Zustand, 16 HIG-Checkliste. Technik und Safari-Eigenheiten: 13.",
+    "Zahlen in Klammern meinen Abschnitte des Designmodells: 6 Begriffe, 7. Fenster (Dialoge), 8 Eingaben, 10 Ausgabe, Teilen und Meldungen, 15.8 Fenster-Kopfzeile, 15.9 Fenster, 15.17 iPhone-Ansicht, 15.23 Leerer Zustand, 16 HIG-Checkliste. Technik und Safari-Eigenheiten: 13.",
     "Typen: Bearbeiten (z. B. Neu, Einstellungen), Erfassung, Vorschau, Meldung – Aufbau und Verhalten siehe 7.",
     "Meldungen, die beim Tippen erscheinen (z. B. ‚Zeitraum überschneidet sich …‘), brechen in der vorhandenen Breite um – technisch dialog .warn { contain: inline-size; } (R-4.6).",
     "Technisch: ein Dialog, dessen Inhalt ausgetauscht wird (nicht schließen und neu öffnen).",

@@ -1,5 +1,5 @@
-// Bean-Katalog prüfen (seit 4.65.0, APD-140, R-1.13; Testfall-Liste arbeit/APD-140 Testfall-Liste.md Z-2 bis Z-4). Der Katalog (AppDesign katalog/)
-// zeigt immer den Arbeitsstand vN/ (seit 5.0.0 v5/, arbeitsOrdner in version.mjs) – darum öffnet diese Prüfung katalog/index.html im Arbeitsstand, auch wenn sie aus einer Fassung geladen wird.
+// Bean-Katalog prüfen (seit 4.65.0, APD-140, R-1.13; Testfall-Liste notes/APD-140 Testfall-Liste.md Z-2 bis Z-4). Der Katalog (AppDesign catalog/)
+// zeigt immer den Arbeitsstand vN/ (seit 5.0.0 v5/, arbeitsOrdner in version.mjs) – darum öffnet diese Prüfung catalog/index.html im Arbeitsstand, auch wenn sie aus einer Fassung geladen wird.
 //   Z-2: lädt in Chromium und WebKit, in allen 4 Ansichten, jede Bean geöffnet, ohne Konsolen- oder Skriptfehler; Titel = Name der Bean, Adresse
 //        #kennung, ‚Ausprobieren‘ zeigt die Bean (seit 5.5.0, APD-142/S-9: eine Bean ohne Ausprobieren – serviceworker – zeigt unter ‚Einbinden‘
 //        ihren Code mit AD.create…); iPhone: Startliste → Bean → Zurück
@@ -14,7 +14,7 @@
 //        einen an, ‚Neu anlegen‘ liest den Schlüssel wie beim Start (4 Einträge), der Satz zum Speicher (noteItem) steht da; AD.storage bleibt die des Katalogs
 //   APD-142/T-22 (seit 5.11.0): AD-Bean backup unter ‚Ausprobieren‘ (3 Einträge) – Kachel und Mehr-Menü (menuItems), ‚Backup erstellen‘ in der Kachel → Fenster
 //        ‚Backup‘ mit ✅, Kachel weg, Fokus auf ‚Mehr‘, change; ‚Backup laden‘ → Abfrage → Abgleichen → load – merge; ‚Kachel zurück‘; Erinnerung mit ‚Backup erstellen‘
-//   APD-135/T-2 bis APD-135/T-8, APD-135/T-16 (seit 5.12.0, APD-135/B-3.3 Schritt 3; Testfall-Liste arbeit/APD-135 0041 B-3.3 Schritt 3 Möglichkeiten.md und … Zuschnitt Beans.md):
+//   APD-135/T-2 bis APD-135/T-8, APD-135/T-16 (seit 5.12.0, APD-135/B-3.3 Schritt 3; Testfall-Liste notes/APD-135 0041 B-3.3 Schritt 3 Möglichkeiten.md und … Zuschnitt Beans.md):
 //        AD-Beans highlight, longpress und liveregion unter ‚Ausprobieren‘, iPad quer und iPhone hoch, nach jedem Schritt die Grundregeln (Z-3) –
 //        APD-135/T-2 Schaltfläche hebt sich sofort, Loslassen blendet aus (checkBeruehren knopf) · APD-135/T-3 Zeile im Rollbereich erst nach dem Verzug grau, Rollen bzw.
 //        20 px Wegziehen heben es auf (zeile, rollen) · APD-135/T-4 gesperrte Schaltfläche zeigt nichts · APD-135/T-5 langes Drücken auf eine Kachel: ab 0,15 s angehoben,
@@ -24,10 +24,10 @@
 //        (aria-live polite), derselbe Text wird geleert und neu gesetzt, delay wartet, eine neue Ansage ersetzt eine wartende, im Hinweisfenster dort.
 //        Gegenproben APD-135/T-9 (GEGENPROBEN_KATALOG, lauf.mjs --gegenprobe katalog): je ein eingeschleuster Fehler in ui.js für Berühren, Langes
 //        Drücken, Klicksperre und Ansage – genau sein Testfall wird rot; mit Gegenprobe prüft der Katalog nur diese 3 Beans in iPad quer.
-//        Seit 5.12.1 (APD-135/B-3.3 Möglichkeit b, Nachweis-Tabelle arbeit/APD-135 0043 Baustein-Anteil Nachweis-Tabelle.md): die App prüft Berühren hell nicht mehr
+//        Seit 5.12.1 (APD-135/B-3.3 Möglichkeit b, Nachweis-Tabelle notes/APD-135 0043 Baustein-Anteil Nachweis-Tabelle.md): die App prüft Berühren hell nicht mehr
 //        selbst – Gegenprobe gesperrt (APD-135/T-24: die gesperrte Schaltfläche zeigt eine Rückmeldung → APD-135/T-4 rot); beruehren muss APD-135/T-2 und
 //        APD-135/T-3 (Zeile im Rollbereich) rot machen (APD-135/T-23).
-//   APD-135/T-33 bis T-36, T-38 bis T-42 (seit 5.13.0, APD-135 Schritt 4; Testfall-Liste arbeit/APD-135 0045 Schritt 4 Zuschnitt Beans.md): AD-Beans appearance und
+//   APD-135/T-33 bis T-36, T-38 bis T-42 (seit 5.13.0, APD-135 Schritt 4; Testfall-Liste notes/APD-135 0045 Schritt 4 Zuschnitt Beans.md): AD-Beans appearance und
 //        segmentedcontrol unter ‚Ausprobieren‘, iPad quer und iPhone hoch, Grundregeln nach jedem Schritt (APD-135/T-33) – APD-135/T-34 Automatisch folgt dem Gerät, Hell und
 //        Dunkel übersteuern, genau eine Klasse an <html>, change im Protokoll · APD-135/T-35 Menüpunkt ‚Darstellung‘ (Wert grau rechts, Untermenü mit Häkchen, Schalter
 //        ‚Glas‘ im Mehr-Menü der Seitenleiste, iPad quer; checkGlas) · APD-135/T-36 Seite ohne App und ohne storage (iPad quer) · APD-135/T-38 bis T-41 checkKapsel an Kapsel, Kapsel die passt und Zeile, mit
@@ -38,7 +38,7 @@
 //   APD-149/S-57, APD-149/S-58 (seit 5.18.0, APD-149 Stufe 3): AD-Bean splitview, vier Ansichten – S-57 isCollapsed, topColumn, displayMode und opened passen zum
 //        Bild nach Öffnen, Zurück, Ausblenden, Drehen und Wechsel des Aufbaus · S-58 iPhone: Öffnen, Zurück und Zurückwischen melden je einmal willShow und
 //        willHide, abgebrochenes Wischen nichts. Gegenprobe wischabbruch (S-58, iPhone hoch).
-//   APD-149/S-35 bis APD-149/S-43 (seit 5.17.0, APD-149 Stufe 2; Vorlage arbeit/APD-149 Stufe 2 0057 Entscheidungsvorlage.md): AD-Bean quicklook unter ‚Ausprobieren‘ (Zeilen
+//   APD-149/S-35 bis APD-149/S-43 (seit 5.17.0, APD-149 Stufe 2; Vorlage notes/APD-149 Stufe 2 0057 Entscheidungsvorlage.md): AD-Bean quicklook unter ‚Ausprobieren‘ (Zeilen
 //        #bkQuHoch und #bkQuQuer), iPad quer und iPhone hoch, Teilen (navigator.share) und print() nachgebildet – APD-149/S-35 Vorschau hell und dunkel immer hell, Titel, Dateiname,
 //        Kapsel, volle Breite, wischbar · APD-149/S-36 (auch iPhone quer) ganz nach rechts gewischt endet der Inhalt vor der Aussparung (R-1.7) · APD-149/S-37 gesichert,
 //        abgebrochen, Fehler, ohne Teilen-Menü: Quelle getönt, bis die Meldung zu ist, complete · APD-149/S-38 zweites Teilen während eins läuft · APD-149/S-39 PDF · APD-149/S-40
@@ -63,20 +63,20 @@
 //        APD-136/Y-23 die sieben Prüfungen der Felder (checkClear, checkCursorEnde, checkFeldCursor, checkCapital, checkSpaces, checkEnterDone, checkFieldErrors) an der Vorführung ·
 //        APD-136/Y-24 später eingefügtes Feld: ⓧ, clear und undo je einmal mit dem richtigen Feld · APD-136/Y-25 clearButtonMode 'never' und zurück (Gegenprobe kreuzAus) ·
 //        APD-136/Y-26 setError mit zwei Feldern und einer Meldung, danach leer
-//   APD-149/S-83 und APD-149/S-84 (seit 5.19.0, APD-149 Stufe 4; Vorlage arbeit/APD-149 Stufe 4 0063 Textentwurf.md): AD-Bean textview unter ‚Ausprobieren‘, iPad quer und iPhone hoch –
+//   APD-149/S-83 und APD-149/S-84 (seit 5.19.0, APD-149 Stufe 4; Vorlage notes/APD-149 Stufe 4 0063 Textentwurf.md): AD-Bean textview unter ‚Ausprobieren‘, iPad quer und iPhone hoch –
 //        appendLine (leeres Feld, Text mit und ohne leere letzte Zeile, Cursor oben, Zeile im Bild, danach kein altes Rückgängig) · insertSymbol (leere Zeile, hinter Smiley,
 //        mitten im Text, ganz am Anfang vor einer leeren Zeile); Gegenprobe rollenVergessen
 //   APD-149/S-70 bis APD-149/S-74 (seit 5.19.0): AD-Bean decimal, Betrag und Kilometer – von leer getippt (S-70) · in der Mitte geändert mit Cursor (S-71, mit APD-142/T-41 bis T-50;
 //        Gegenprobe cursorEnde) · eingefügt (S-72) · ⓧ und Rückgängig (S-73) · verlassen (S-74); dazu die Breite: Zahl und ⓧ passen in das Feld, auch mit Text 33 und 53 (S-77)
 //   APD-149/S-80 (seit 5.19.0): AD-Bean dateformatter – acht Formen für drei Tage in Berlin und New York; Gegenprobe utcTag
 //   APD-149/S-78 (seit 5.19.0): AD-Bean datepicker – Datum wählen und leeren, change je einmal, Breite wie das Datum auch bei Textgröße 33, Abstand zum Icon
-//   APD-136/Y-7 (arbeit/APD-136 0060 Testfall-Liste.md): die Liste der AD-Beans steht still (AD-Bean scrollanchor, R-8.1) – die letzte Bean geöffnet: ihre Kachel ist ganz im Bild;
+//   APD-136/Y-7 (notes/APD-136 0060 Testfall-Liste.md): die Liste der AD-Beans steht still (AD-Bean scrollanchor, R-8.1) – die letzte Bean geöffnet: ihre Kachel ist ganz im Bild;
 //        eine andere gewählt: die Liste bleibt stehen; iPad quer → hoch → quer (Safari-Modell festNachResize): oben dieselbe Kachel; iPhone: nach ‚Zurück‘ steht die
 //        Startliste, wo sie stand
 //   APD-136/Y-8: Vorführungen mit Menü, Sprechblase und Meldung (backup, longpress, recentlydeleted, sourcehighlight, swipeactions) und das Mehr-Menü der Seitenleiste
 //        über commands bzw. presentation – gehen auf und zu, die Quelle ist getönt, solange sie offen sind, das Protokoll nennt die Wahl; iPad quer und iPhone hoch
 //   Z-4: lädt vN/ui.js und vN/design.css des Arbeitsstands; AD.AD_VERSION = --ad-version = AD_VERSION in vN/ui.js; Versionszeile im Mehr-Menü nennt AD_VERSION
-// Die Liste ↔ katalog/ (Z-1, Gegenprobe Z-5) prüft checkBeans (doku.mjs, checkKatalog).
+// Die Liste ↔ catalog/ (Z-1, Gegenprobe Z-5) prüft checkBeans (doku.mjs, checkKatalog).
 // Seit 5.0.0 (APD-149) mit Teilen: teil 'presentation' prüft die AD-Beans presentation und commands an ihrer Vorführung im Katalog (tests/presentation.mjs,
 // APD-149/S-1 bis S-18, L-1 bis L-4); ohne Teil der Katalog wie bisher.
 // Seit 5.20.0 (APD-136 Paket 3): der Katalog nach Gerät geteilt – teil 'iPad' bzw. 'iPhone' nur diese Ansichten, ohne Teil alle; mit allen Beans lief er in die
@@ -184,7 +184,7 @@ const beanDa = (p, kennung) => warteBis(p, `${NAV_FERTIG} && location.hash === $
   && (!!document.querySelector('#bkProbe')?.children.length || !!document.querySelector('#bkCode')?.textContent.trim())`, { max: 5000 });
 const startlisteDa = p => warteBis(p, `${NAV_FERTIG} && side.classList.contains('page') && !side.hidden`, { max: 5000 });
 
-// APD-135/T-2 bis T-4, T-7 (seit 5.12.0): ‚Ausprobieren‘ der AD-Bean highlight (katalog/highlight.js: #bkHlKnopf, #bkHlAus, #bkHlListe [data-z], #bkHlWisch, #bkHlEigen)
+// APD-135/T-2 bis T-4, T-7 (seit 5.12.0): ‚Ausprobieren‘ der AD-Bean highlight (catalog/highlight.js: #bkHlKnopf, #bkHlAus, #bkHlListe [data-z], #bkHlWisch, #bkHlEigen)
 async function highlightAusprobieren(t, p) {
   const E = (was, ist, soll, regel = 'R-3.6') => t.ist(was, ist, soll, regel);
   const mitte = async sel => { await p.evaluate(s => document.querySelector(s)?.scrollIntoView({ block: 'center' }), sel); await p.waitForTimeout(300); };
@@ -204,7 +204,7 @@ async function highlightAusprobieren(t, p) {
   E('APD-135/T-2 highlight: current ohne Finger', await p.evaluate(() => AD.highlight.current), null);
 }
 
-// APD-135/T-5, APD-135/T-6 (seit 5.12.0): ‚Ausprobieren‘ der AD-Bean longpress (katalog/longpress.js: Kacheln #bkLp1 bis #bkLp3, #bkLpAb)
+// APD-135/T-5, APD-135/T-6 (seit 5.12.0): ‚Ausprobieren‘ der AD-Bean longpress (catalog/longpress.js: Kacheln #bkLp1 bis #bkLp3, #bkLpAb)
 async function longpressAusprobieren(t, p) {
   const mitte = async sel => { await p.evaluate(s => document.querySelector(s)?.scrollIntoView({ block: 'center' }), sel); await p.waitForTimeout(300); };
   const where = 'APD-135/T-5 longpress';
@@ -221,7 +221,7 @@ async function longpressAusprobieren(t, p) {
   for (let i = 0; i < 2 && await p.locator('.menu').count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
 }
 
-// APD-135/T-8 (seit 5.12.0): ‚Ausprobieren‘ der AD-Bean liveregion (katalog/liveregion.js: #bkLrJetzt, #bkLrPause, #bkLrFenster)
+// APD-135/T-8 (seit 5.12.0): ‚Ausprobieren‘ der AD-Bean liveregion (catalog/liveregion.js: #bkLrJetzt, #bkLrPause, #bkLrFenster)
 async function liveregionAusprobieren(t, p) {
   const E = (was, ist, soll) => t.ist(`APD-135/T-8 liveregion: ${was}`, ist, soll, 'R-1.8');
   const tippe = (sel, was) => t.schritt(p, `liveregion: ${was}`, async () => { await p.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center' }), sel); await p.click(sel); });
@@ -251,7 +251,7 @@ async function liveregionAusprobieren(t, p) {
   await p.evaluate(() => window.__lrObs?.disconnect());
 }
 
-// APD-142/Q-10 (seit 5.6.0): ‚Ausprobieren‘ der AD-Bean searchfield (katalog/searchfield.js: ids mit prefix bk bzw. bkl)
+// APD-142/Q-10 (seit 5.6.0): ‚Ausprobieren‘ der AD-Bean searchfield (catalog/searchfield.js: ids mit prefix bk bzw. bkl)
 async function searchfieldAusprobieren(t, p) {
   const E = (was, ist, soll) => t.ist(`APD-142/Q-10 searchfield: ${was}`, ist, soll, 'R-2.3');
   const lage = () => p.evaluate(() => ({ feld: !!document.querySelector('#bksearch'), wert: document.querySelector('#bksearch')?.value ?? null,
@@ -285,7 +285,7 @@ async function searchfieldAusprobieren(t, p) {
   E('Listen-Form: x schließt die Suchzeile', (await lage()).liste, false);
 }
 
-// APD-149/S-44 bis APD-149/S-47 (seit 5.18.0): AD-Bean navigationbar – die echte Kopfzeile des Katalogs (bar) und ihre Vorführung (katalog/navigationbar.js: #bkNb…)
+// APD-149/S-44 bis APD-149/S-47 (seit 5.18.0): AD-Bean navigationbar – die echte Kopfzeile des Katalogs (bar) und ihre Vorführung (catalog/navigationbar.js: #bkNb…)
 // APD-149/S-57, APD-149/S-58 (seit 5.18.0): AD-Bean splitview – der Katalog selbst ist das Beispiel; am Ende steht die Seite wieder wie vorher
 async function splitviewAusprobieren(t, p, ansicht) {
   const phone = ansicht.startsWith('iPhone'), fertig = bedingung => warteBis(p, `${NAV_FERTIG} && ${bedingung}`, { max: 5000 });
@@ -376,7 +376,7 @@ async function navigationbarAusprobieren(t, p, ansicht) {
   await t.schritt(p, 'navigationbar: Schaltflächen aus', () => p.click('#bkNbKnoepfe'));
 }
 
-// APD-142/T-1 (seit 5.10.0): ‚Ausprobieren‘ der AD-Bean scrollanchor (katalog/scrollanchor.js: Liste #bkSaListe, Schaltflächen #bkSa…)
+// APD-142/T-1 (seit 5.10.0): ‚Ausprobieren‘ der AD-Bean scrollanchor (catalog/scrollanchor.js: Liste #bkSaListe, Schaltflächen #bkSa…)
 async function scrollanchorAusprobieren(t, p) {
   const E = (was, ist, soll) => t.ist(`APD-142/T-1 scrollanchor: ${was}`, ist, soll, 'R-8.1');
   // Lage der Liste im Endzustand: scrollTop über zwei Bilder gleich (höchstens 2 s); oberster sichtbarer Eintrag, ganz sichtbare Einträge
@@ -416,7 +416,7 @@ async function scrollanchorAusprobieren(t, p) {
   E('reveal – Eintrag 25 ganz sichtbar', l.ganz.includes('k25'), true);
 }
 
-// APD-142/T-21 (seit 5.11.0): ‚Ausprobieren‘ der AD-Bean storage (katalog/storage.js: Schaltflächen #bkSt…, Zeilen #bkStDaten, #bkStNote)
+// APD-142/T-21 (seit 5.11.0): ‚Ausprobieren‘ der AD-Bean storage (catalog/storage.js: Schaltflächen #bkSt…, Zeilen #bkStDaten, #bkStNote)
 async function storageAusprobieren(t, p) {
   const E = (was, ist, soll) => t.ist(`APD-142/T-21 storage: ${was}`, ist, soll, 'R-1.13');
   const lage = () => p.evaluate(() => ({ daten: document.querySelector('#bkStDaten small')?.textContent || '', note: document.querySelector('#bkStNote small')?.textContent || '',
@@ -436,7 +436,7 @@ async function storageAusprobieren(t, p) {
   E('AD.storage bleibt die des Katalogs (das erste Exemplar der Seite)', l.seite, 'adkatalog.v1');
 }
 
-// APD-142/T-22 (seit 5.11.0): ‚Ausprobieren‘ der AD-Bean backup (katalog/backup.js: #bkBuMehr, #bkBuErinnerung, #bkBuZurueck, Fuß #bkBuFuss; Schlüssel adkatalog.backup.v1)
+// APD-142/T-22 (seit 5.11.0): ‚Ausprobieren‘ der AD-Bean backup (catalog/backup.js: #bkBuMehr, #bkBuErinnerung, #bkBuZurueck, Fuß #bkBuFuss; Schlüssel adkatalog.backup.v1)
 async function backupAusprobieren(t, p) {
   const E = (was, ist, soll, regel = 'R-9.1') => t.ist(`APD-142/T-22 backup: ${was}`, ist, soll, regel);
   const lage = () => p.evaluate(() => ({ kachel: document.querySelectorAll('#bkBuFuss .bhint #hintBackup').length, offl: document.querySelectorAll('#bkBuFuss .ad-pathmonitor-line').length,
@@ -480,7 +480,7 @@ async function backupAusprobieren(t, p) {
   await zu();
 }
 
-// APD-135/T-34, APD-135/T-35 (seit 5.13.0, APD-135 Schritt 4): ‚Ausprobieren‘ der AD-Bean appearance (katalog/appearance.js: #bkApAuto, #bkApHell, #bkApDunkel,
+// APD-135/T-34, APD-135/T-35 (seit 5.13.0, APD-135 Schritt 4): ‚Ausprobieren‘ der AD-Bean appearance (catalog/appearance.js: #bkApAuto, #bkApHell, #bkApDunkel,
 // #bkApGlas, Werte #bkApWerte) – Automatisch folgt dem Gerät, Hell und Dunkel übersteuern, an <html> genau eine Klasse, change im Protokoll; am iPad (mit
 // Seitenleiste) im Mehr-Menü der Seitenleiste #sideMore (dort steht er in einer App, R-1.2) der Menüpunkt ‚Darstellung‘ mit dem Wert grau rechts, Untermenü
 // mit Häkchen und dem Schalter ‚Glas‘ (checkGlas: Menü bleibt offen, deckend, neu laden → Wahl bleibt).
@@ -565,7 +565,7 @@ async function appearanceOhneStorage(t, b, ansicht, out, route) {
   } finally { await p.close(); }
 }
 
-// APD-135/T-38 bis T-41 (seit 5.13.0): ‚Ausprobieren‘ der AD-Bean segmentedcontrol (katalog/segmentedcontrol.js: Rollflächen #bkScKapsel, #bkScPasst, #bkScZeile) –
+// APD-135/T-38 bis T-41 (seit 5.13.0): ‚Ausprobieren‘ der AD-Bean segmentedcontrol (catalog/segmentedcontrol.js: Rollflächen #bkScKapsel, #bkScPasst, #bkScZeile) –
 // checkKapsel (K1–K3 Pfeile, K12 Überblenden 0,2 s bzw. mit ‚Bewegung reduzieren‘ sofort, K9/K10 unter dem Pfeil wählen, K6 drehen bzw. K7 schmaler, K5 alles passt),
 // die Markierung als eigene Form innen (::before, inset 3px), die Zeile ohne Kapsel-Form; passt alles, weder Verlauf noch Pfeil.
 async function segmentedcontrolAusprobieren(t, p, ansicht) {
@@ -649,7 +649,7 @@ async function menusAusprobieren(t, p, kennung) {
   }
 }
 
-// APD-136/Y-23 bis APD-136/Y-26 (seit 5.18.0): ‚Ausprobieren‘ der AD-Bean field (katalog/field.js: #bkFiLine, #bkFiText, #bkFiMode, #bkFiInsert, #bkFiOpen)
+// APD-136/Y-23 bis APD-136/Y-26 (seit 5.18.0): ‚Ausprobieren‘ der AD-Bean field (catalog/field.js: #bkFiLine, #bkFiText, #bkFiMode, #bkFiInsert, #bkFiOpen)
 async function fieldAusprobieren(t, p, { nurSchalter = false, nurFinger = false } = {}) {
   if (nurFinger) return t.schritt(p, 'field: Finger auf ⓧ', async () => t.liste(await checkClear(p, { fields: [{ sel: '#bkFiLine' }], where: 'APD-136/Y-23 field Seite' })));
   const E = (nr, was, ist, soll, regel = 'R-5.6') => t.ist(`APD-136/Y-${nr} field: ${was}`, ist, soll, regel);
@@ -704,7 +704,7 @@ async function fieldAusprobieren(t, p, { nurSchalter = false, nurFinger = false 
   await run('Textfeld leer einzeilig, wächst mit', () => checkFeldCursor(p, { leer: '#bkFiText', drehen: false, where: where('Seite') }));
 }
 
-// APD-149/S-83, APD-149/S-84 (seit 5.19.0): ‚Ausprobieren‘ der AD-Bean textview (katalog/textview.js: #bkTvText, #bkTvLine, #bkTvEmpty, #bkTvSymbol, #bkTvOpen → #bkTw…)
+// APD-149/S-83, APD-149/S-84 (seit 5.19.0): ‚Ausprobieren‘ der AD-Bean textview (catalog/textview.js: #bkTvText, #bkTvLine, #bkTvEmpty, #bkTvSymbol, #bkTvOpen → #bkTw…)
 async function textviewAusprobieren(t, p, { nurFenster = false } = {}) {
   // Feld auf Text und Cursor setzen, Schaltfläche antippen, Ergebnis lesen: Text mit | am Cursor, Meldungen change
   const act = async (text, pos, button) => {
@@ -743,7 +743,7 @@ async function textviewAusprobieren(t, p, { nurFenster = false } = {}) {
     return [f.value.endsWith('\nFahrt nach Sydney'), f.getBoundingClientRect().bottom <= c.getBoundingClientRect().bottom + 1]; }), [true, true], 'R-4.5');
 }
 
-// APD-149/S-70 bis APD-149/S-74 (seit 5.19.0): ‚Ausprobieren‘ der AD-Bean decimal (katalog/decimal.js: #bkDcMoney, #bkDcKm). Erwartet: [Text, value]
+// APD-149/S-70 bis APD-149/S-74 (seit 5.19.0): ‚Ausprobieren‘ der AD-Bean decimal (catalog/decimal.js: #bkDcMoney, #bkDcKm). Erwartet: [Text, value]
 const M = '#bkDcMoney', K = '#bkDcKm';
 const DECIMAL_TYPED = [
   [M, '12', '12', 12], [M, '1500,5', '1.500,5', 1500.5], [M, '0,8', '0,8', 0.8], [M, ',5', '0,5', 0.5], [M, '007', '7', 7], [M, '0', '0', 0], [M, '00', '0', 0], [M, '1,25', '1,25', 1.25],
@@ -926,7 +926,7 @@ async function dateformatterPruefen(t, b, ansicht, url, route) {
   }
 }
 
-// APD-149/S-78 (seit 5.19.0): ‚Ausprobieren‘ der AD-Bean datepicker (katalog/datepicker.js: #bkDpDate)
+// APD-149/S-78 (seit 5.19.0): ‚Ausprobieren‘ der AD-Bean datepicker (catalog/datepicker.js: #bkDpDate)
 async function datepickerAusprobieren(t, p) {
   // Breite des Datums (gemessen mit der Schrift des Felds) gegen die Fläche links vom Icon; gap: Luft zwischen Datum und Icon
   const size = () => p.evaluate(() => { const f = document.querySelector('#bkDpDate'), cs = getComputedStyle(f), i = f.parentElement.querySelector('.ic').getBoundingClientRect(), r = f.getBoundingClientRect(), c = document.createElement('canvas').getContext('2d');
@@ -947,8 +947,8 @@ async function datepickerAusprobieren(t, p) {
   await textGroesseSetzen(p, null);
 }
 
-// APD-149/S-35 bis APD-149/S-43 (seit 5.17.0): ‚Ausprobieren‘ der AD-Bean quicklook (katalog/quicklook.js: #bkQuHoch mit output.…, #bkQuQuer mit wide.… und backup)
-// APD-199/T-1 bis APD-199/T-5 (seit 5.26.0): ‚Ausprobieren‘ der AD-Bean autosave (katalog/autosave.js) – nur ansehen speichert nichts · nach 10 s · App im Hintergrund · Verwerfen · Häkchen
+// APD-149/S-35 bis APD-149/S-43 (seit 5.17.0): ‚Ausprobieren‘ der AD-Bean quicklook (catalog/quicklook.js: #bkQuHoch mit output.…, #bkQuQuer mit wide.… und backup)
+// APD-199/T-1 bis APD-199/T-5 (seit 5.26.0): ‚Ausprobieren‘ der AD-Bean autosave (catalog/autosave.js) – nur ansehen speichert nichts · nach 10 s · App im Hintergrund · Verwerfen · Häkchen
 async function autosaveAusprobieren(t, p) {
   const E = (nr, was, ist, soll) => t.ist(`${nr} autosave: ${was}`, ist, soll, 'R-5.10'), ruhe = () => warteBis(p, () => !document.querySelector('.zu-geist') && !document.getAnimations().some(a => a.playState === 'running'), { max: 3000 });
   const stand = () => p.evaluate(() => document.querySelector('#bkAsStand').textContent.replace('Gespeichert: ', '')), kopf = () => p.evaluate(() => document.querySelector('#dlgSub')?.textContent || '');
@@ -969,7 +969,7 @@ async function autosaveAusprobieren(t, p) {
   await p.fill('#bkAsText', 'Fertig'); await zu('#dlgOk'); E('APD-199/T-5', 'Häkchen speichert', [await stand(), await p.evaluate(() => AD.dlg.open)], ['Fertig', false]);
   const m1 = await melde('save'); await p.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); dispatchEvent(new Event('pagehide')); }); E('APD-199/T-5', 'nach dem Schließen speichert nichts mehr', await melde('save') - m1, 0);
 }
-// APD-201/T-1 bis APD-201/T-4 (seit 5.26.0): ‚Ausprobieren‘ der AD-Bean sidebarlist (katalog/sidebarlist.js) – Aufbau mit Abschnitten · antippen und lange drücken · leer · dazu
+// APD-201/T-1 bis APD-201/T-4 (seit 5.26.0): ‚Ausprobieren‘ der AD-Bean sidebarlist (catalog/sidebarlist.js) – Aufbau mit Abschnitten · antippen und lange drücken · leer · dazu
 // AD.calendar, AD.graphemes, AD.emojis und AD.fieldTileHtml (reine Funktionen)
 async function sidebarlistAusprobieren(t, p) {
   const E = (nr, was, ist, soll) => t.ist(`${nr} sidebarlist: ${was}`, ist, soll, 'R-7.6'), protokoll = () => p.evaluate(() => [...document.querySelectorAll('#bkProt li')].map(l => l.textContent).join(' | '));
@@ -984,7 +984,7 @@ async function sidebarlistAusprobieren(t, p) {
   E('APD-201/T-4', 'Zeichen und Smileys', await p.evaluate(() => [AD.graphemes('a🤷🏻‍♂️b').length, AD.emojis('Tee ☕️ und 🤷🏻‍♂️ 3'), AD.graphemes(null)]), [3, ['☕️', '🤷🏻‍♂️'], []]);
   E('APD-201/T-4', 'Kachel mit Feldern: leere fehlen', await p.evaluate(() => { const d = document.createElement('div'); d.innerHTML = AD.fieldTileHtml({ headHtml: 'Mo', fields: [{ label: 'Verlauf', word: true, valueHtml: 'Hafen' }, { label: '🚶km', valueHtml: '' }, { label: '🚶km', valueHtml: '4' }], interactive: true }); const b = d.firstElementChild; return [b.getAttribute('role'), [...b.querySelectorAll('.kv')].map(k => k.innerText.replace(/\s+/g, ''))]; }), ['button', ['VerlaufHafen', '🚶km4']]);
 }
-// APD-200/T-1 bis APD-200/T-4 (seit 5.26.0): ‚Ausprobieren‘ der AD-Bean validation (katalog/validation.js) mit der Auswahl von segmentedcontrol – Meldung erst nach einer Eingabe · Häkchen
+// APD-200/T-1 bis APD-200/T-4 (seit 5.26.0): ‚Ausprobieren‘ der AD-Bean validation (catalog/validation.js) mit der Auswahl von segmentedcontrol – Meldung erst nach einer Eingabe · Häkchen
 // zeigt alles, Fokus auf dem ersten Feld bzw. der ersten Schaltfläche · alles ausgefüllt schließt
 async function validationAusprobieren(t, p) {
   const E = (nr, was, ist, soll) => t.ist(`${nr} validation: ${was}`, ist, soll, 'R-5.3'), ruhe = () => warteBis(p, () => !document.getAnimations().some(a => a.playState === 'running'), { max: 3000 });
@@ -1003,7 +1003,7 @@ async function validationAusprobieren(t, p) {
   await art('Stadt'); await p.click('#dlgOk'); await p.waitForTimeout(500); await ruhe();
   E('APD-200/T-4', 'alles ausgefüllt: das Häkchen schließt', [await p.evaluate(() => AD.dlg.open), await p.evaluate(() => [...document.querySelectorAll('#bkProt li')].some(l => l.textContent.includes('Hafen · Stadt')))], [false, true]);
 }
-// APD-149/S-90 bis APD-149/S-95 (seit 5.19.0): ‚Ausprobieren‘ der AD-Bean emojibar (katalog/emojibar.js: #bkEmoji, #bkEmojiText, #bkEmojiStand, #bkEmojiCount, #bkEmojiRefresh)
+// APD-149/S-90 bis APD-149/S-95 (seit 5.19.0): ‚Ausprobieren‘ der AD-Bean emojibar (catalog/emojibar.js: #bkEmoji, #bkEmojiText, #bkEmojiStand, #bkEmojiCount, #bkEmojiRefresh)
 async function emojibarAusprobieren(t, p) {
   const E = (nr, was, ist, soll, regel = 'R-3.5') => t.ist(`APD-149/${nr} emojibar: ${was}`, ist, soll, regel);
   const smiley = m => `#bkEmoji [data-m="${m}"]`, zu = () => warteBis(p, () => !document.querySelector('.pop, .zu-geist') && !document.getAnimations().some(a => a.playState === 'running'), { max: 3000 });
@@ -1016,7 +1016,7 @@ async function emojibarAusprobieren(t, p) {
   const druecke = (sel, ms, offen, was) => t.schritt(p, `emojibar: ${was}`, async () => { await p.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center', inline: 'center' }), sel); await p.waitForTimeout(150);
     const m = await langDruecken(p, sel, { ms, offen, mitte: true }); if (m) throw new Error(m); });
   const start = await leiste();
-  // S-90: Designrichtlinie 8 – neben Smileys in derselben Zeile, sonst in einer neuen
+  // S-90: Designmodell 8 – neben Smileys in derselben Zeile, sonst in einer neuen
   for (const [was, text, pos, soll] of [['leeres Feld', '', 0, '😊 '], ['hinter einem Smiley', '🙂 ', 3, '🙂😊 '], ['mitten im Text', 'gut heute', 4, 'gut \n😊 heute']]) {
     await schreibe(text, pos);
     const vorher = await melde('select');
@@ -1063,8 +1063,8 @@ async function emojibarAusprobieren(t, p) {
   E('S-95', 'Standardreihenfolge, Zähler leer', [await leiste(), await stand()], [start, 'Zähler: leer · entfernt: keine']);
 }
 
-// APD-139/T-1 bis APD-139/T-6 und APD-139/T-9 (seit 5.23.0): ‚Ausprobieren‘ der AD-Bean guidedform (katalog/guidedform.js: #bkGfOpen, #bkGfThird, Felder #bkGfName, #bkGfPlace,
-// #bkGfNote, #bkGfCode, Meldung #bkGfWarn) – Testfall-Liste arbeit/APD-139 0061 Entscheidungsvorlage.md
+// APD-139/T-1 bis APD-139/T-6 und APD-139/T-9 (seit 5.23.0): ‚Ausprobieren‘ der AD-Bean guidedform (catalog/guidedform.js: #bkGfOpen, #bkGfThird, Felder #bkGfName, #bkGfPlace,
+// #bkGfNote, #bkGfCode, Meldung #bkGfWarn) – Testfall-Liste notes/APD-139 0061 Entscheidungsvorlage.md
 async function guidedformAusprobieren(t, p) {
   const E = (nr, was, ist, soll, regel = 'R-1.13') => t.ist(`APD-139/T-${nr} guidedform: ${was}`, ist, soll, regel);
   const ruhig = () => warteBis(p, () => !document.getAnimations().some(a => a.playState === 'running'), { max: 3000 });
@@ -1146,8 +1146,8 @@ async function guidedformAusprobieren(t, p) {
   await zu();
 }
 
-// APD-149/S-98 (seit 5.19.0): die Hinweisleiste der AD-Bean notice (katalog/notice.js: #bkNotice, Fälle [data-n]). Farben und Maße wie der Hinweis ‚gesperrt‘ des
-// Reiselogbuchs bis dahin (gemessen am 22.12.2026, arbeit/APD-149 Stufe 5 0064 Stand.md).
+// APD-149/S-98 (seit 5.19.0): die Hinweisleiste der AD-Bean notice (catalog/notice.js: #bkNotice, Fälle [data-n]). Farben und Maße wie der Hinweis ‚gesperrt‘ des
+// Reiselogbuchs bis dahin (gemessen am 22.12.2026, notes/APD-149 Stufe 5 0064 Stand.md).
 async function noticeAusprobieren(t, p, phone) {
   const E = (was, ist, soll, regel = 'R-3.10') => t.ist(`APD-149/S-98 notice: ${was}`, ist, soll, regel);
   const fall = (k, was) => t.schritt(p, `notice: ${was} (APD-149/S-98)`, async () => { await p.evaluate(k => document.querySelector(`[data-n="${k}"]`).scrollIntoView({ block: 'center' }), k);
@@ -1191,7 +1191,7 @@ async function noticeAusprobieren(t, p, phone) {
     ['center', false, 'static', false]);
 }
 
-// APD-136/Y-34 bis Y-36 (seit 5.20.0, APD-136 Paket 3): ‚Ausprobieren‘ der AD-Bean scrollview (katalog/scrollview.js); sie rollt die Katalogseite selbst.
+// APD-136/Y-34 bis Y-36 (seit 5.20.0, APD-136 Paket 3): ‚Ausprobieren‘ der AD-Bean scrollview (catalog/scrollview.js); sie rollt die Katalogseite selbst.
 // Y-34 in allen vier Ansichten mit 5 und 60 Zeilen, Y-35 (die drei Schalter) iPad quer und iPhone hoch, Y-36 (Textgröße) iPad quer.
 const svZeilen = async (p, n) => { if (await p.locator('#bkSvList [data-keep]').count() !== n) { await p.evaluate(() => { AD.scrollview.to(0); document.querySelector('#bkSvRows').click(); }); await p.waitForTimeout(200); } };
 const svOben = p => p.evaluate(() => { const k = document.querySelector('.ad-navigationbar').getBoundingClientRect().bottom; return [...document.querySelectorAll('#bkSvList [data-keep]')].find(e => e.getBoundingClientRect().bottom > k + 1)?.dataset.keep || null; });
@@ -1276,7 +1276,7 @@ async function scrollviewText(t, p) {
   } finally { await textGroesse(p, 0); await p.evaluate(() => { window.__svOff(); AD.scrollview.to(0); }); }
 }
 
-// APD-136/Y-41 (seit 5.20.0): ‚Ausprobieren‘ der AD-Bean pathmonitor (katalog/pathmonitor.js: #bkPmAus, #bkPmAn, #bkPmStatus, #bkPmZeile)
+// APD-136/Y-41 (seit 5.20.0): ‚Ausprobieren‘ der AD-Bean pathmonitor (catalog/pathmonitor.js: #bkPmAus, #bkPmAn, #bkPmStatus, #bkPmZeile)
 async function pathmonitorAusprobieren(t, p) {
   const E = (was, ist, soll, regel = 'R-1.5') => t.ist(`APD-136/Y-41 pathmonitor: ${was}`, ist, soll, regel);
   const LINE = 'Offline – alles bleibt auf diesem Gerät', OFF = 'Du bist offline Die App arbeitet weiter; alles bleibt auf diesem Gerät.', ON = 'Wieder online';
@@ -1304,7 +1304,7 @@ async function pathmonitorAusprobieren(t, p) {
   await weg();
 }
 
-// APD-136/Y-42 (seit 5.20.0): ‚Ausprobieren‘ der AD-Bean expansiontooltip (katalog/expansiontooltip.js: #bkExLang, #bkExKurz)
+// APD-136/Y-42 (seit 5.20.0): ‚Ausprobieren‘ der AD-Bean expansiontooltip (catalog/expansiontooltip.js: #bkExLang, #bkExKurz)
 async function expansiontooltipAusprobieren(t, p) {
   const E = (was, ist, soll) => t.ist(`APD-136/Y-42 expansiontooltip: ${was}`, ist, soll, 'R-2.5');
   const current = () => p.evaluate(() => AD.expansiontooltip.current?.textContent.trim() ?? null);
@@ -1328,7 +1328,7 @@ async function expansiontooltipAusprobieren(t, p) {
 // Textgröße der Seite setzen (px, 0 = zurück) – wie noticeAusprobieren, seit 5.20.0 für APD-136/Y-43
 const textGroesse = async (p, px) => { await p.evaluate(px => { document.getElementById('pruef-text43')?.remove(); if (!px) return;
   const s = document.createElement('style'); s.id = 'pruef-text43'; s.textContent = `html { font-size: ${px}px !important; }`; document.documentElement.prepend(s); }, px); await p.waitForTimeout(400); };
-// APD-136/Y-43 (seit 5.20.0): ‚Ausprobieren‘ der AD-Bean largecontentviewer (katalog/largecontentviewer.js: #bkLcFenster)
+// APD-136/Y-43 (seit 5.20.0): ‚Ausprobieren‘ der AD-Bean largecontentviewer (catalog/largecontentviewer.js: #bkLcFenster)
 async function largecontentviewerAusprobieren(t, p) {
   const E = (was, ist, soll) => t.ist(`APD-136/Y-43 largecontentviewer: ${was}`, ist, soll, 'R-2.6');
   const auf = was => t.schritt(p, `largecontentviewer: Fenster öffnen, ${was} (APD-136/Y-43)`, async () => { await p.click('#bkLcFenster'); await warteBis(p, `!!document.querySelector('#dlg[open]')`, { max: 4000 }); await p.waitForTimeout(700); });
@@ -1577,9 +1577,9 @@ async function changesPage(t, p, phone, ver) {
   S3('Grundlagen: Konzept und Umsetzungsplan als PDF, darunter Änderungen', await p.evaluate(() => [...document.querySelectorAll('#side .side-list > *')].slice(0, 4).map(e => e.id || e.textContent)), ['Grundlagen', 'bkDoc-architecture', 'bkDoc-plan', 'bkChanges']);
   // APD-149/S-106 (seit 5.27.0): jeder Link nennt die Version des Texts und führt auf ein vorhandenes PDF
   const docs = await p.evaluate(() => [...document.querySelectorAll('#side a[id^="bkDoc-"]')].map(a => ({ href: a.getAttribute('href').split('?')[0], text: a.querySelector('small').textContent })));
-  const source = [['zentralkern-architektur.pdf', 'README - Zentralkern-Architektur.md'], ['umsetzungsplan.pdf', 'arbeit/umbau/Umsetzungsplan.md']].map(([href, f]) => { const [, v, state] = /^\*\*Version ([\d.]+)\*\* · Stand [\d.]+(?: · (.+))?$/m.exec(readFileSync(new URL(f, ORDNER), 'utf8')); return { href, text: `Version ${v}${/entwurf/i.test(state) ? ' · Entwurf' : ''} · PDF` }; });
+  const source = [['zentralkern-architektur.pdf', 'Zentralkern-Architektur.md'], ['umsetzungsplan.pdf', 'notes/rebuild/Umsetzungsplan.md']].map(([href, f]) => { const [, v, state] = /^\*\*Version ([\d.]+)\*\* · Stand [\d.]+(?: · (.+))?$/m.exec(readFileSync(new URL(f, ORDNER), 'utf8')); return { href, text: `Version ${v}${/entwurf/i.test(state) ? ' · Entwurf' : ''} · PDF` }; });
   t.ist('APD-149/S-106 Links nennen die letzte Version', docs, source, 'R-1.13');
-  t.ist('APD-149/S-106 PDF sind da', docs.map(d => existsSync(new URL(`katalog/${d.href}`, ORDNER))), [true, true], 'R-1.13');
+  t.ist('APD-149/S-106 PDF sind da', docs.map(d => existsSync(new URL(`catalog/${d.href}`, ORDNER))), [true, true], 'R-1.13');
   await t.schritt(p, 'APD-149/S-103 Änderungen öffnen', async () => { await p.click('#bkChanges'); await p.waitForFunction(() => document.querySelector('.bk-version')); await p.waitForTimeout(500); });
   const r = await p.evaluate(() => ({ title: document.querySelector('#bar .ad-navigationbar-title')?.textContent, first: document.querySelector('#rolle .bk-abschnitt')?.textContent.split(' · ')[0], count: document.querySelectorAll('.bk-version').length === BEAN_CHANGES.length,
     unknown: [...new Set([...document.querySelectorAll('[data-open]')].map(x => x.dataset.open))].filter(id => !window.__katalog.beans().includes(id)), blue: document.querySelector('#side .current')?.id || null,
@@ -1599,7 +1599,7 @@ async function changesPage(t, p, phone, ver) {
 //   K-8 Seite aus der Seitenleiste öffnen, ihre Daten lädt sie erst dann · K-9 jede Zeile steht einmal da, jeder Verweis hat ein Ziel, Links öffnen sich in einem neuen Fenster ·
 //   K-10 Suchen filtert und zählt, ohne Treffer der leere Zustand, x zeigt wieder alles · K-11 ein Tipp auf eine Bean öffnet ihre Seite · K-12 Bilder laden, mit Alternativtext ·
 //   K-13 ohne Verbindung steht ein Hinweis da, ‚Erneut laden‘ holt die Seite (iPad quer)
-// Einzeln: teil ‚pages‘ oder ‚pages iPhone hoch‘. Gegenproben PRUEF_GEGENPROBE=catalogpages:<Name> – ein Fehler in katalog/index.html, die genannte Prüfung wird rot:
+// Einzeln: teil ‚pages‘ oder ‚pages iPhone hoch‘. Gegenproben PRUEF_GEGENPROBE=catalogpages:<Name> – ein Fehler in catalog/index.html, die genannte Prüfung wird rot:
 const PAGE_FAULTS = {
   eager: ['K-8', '<script src="page-index.js"></script>', '<script src="page-index.js"></script><script>function catalogPage() {}</script><script src="page-rules.js"></script>'],
   target: ['K-9', "data-open=\"${id}\">${mark(beanName(id))}", "data-open=\"${id}x\">${mark(beanName(id))}"],
@@ -1672,10 +1672,10 @@ async function dataPageOffline(t, b, url, prepare) {
   finally { await p.close(); }
 }
 async function pagesOnly(pw, { out, only }) {
-  const t = pruefung('bean-katalog', pw, { hig: createCheck(), out }), url = new URL('katalog/index.html', ORDNER).href, b = await t.browser();
+  const t = pruefung('bean-katalog', pw, { hig: createCheck(), out }), url = new URL('catalog/index.html', ORDNER).href, b = await t.browser();
   const name = (process.env.PRUEF_GEGENPROBE || '').match(/^catalogpages:(\w+)$/)?.[1], fault = name && PAGE_FAULTS[name]; let body = null;
-  if (name) { const html = readFileSync(new URL(url), 'utf8'); if (!fault || html.split(fault[1]).length !== 2) t.fehler('R-1.13', `Gegenprobe catalogpages:${name}: Stelle nicht genau einmal in katalog/index.html`); else body = html.replace(fault[1], () => fault[2]); }
-  const prepare = async p => { if (body) await p.route(/katalog\/index\.html/, r => r.fulfill({ body, contentType: 'text/html' })); };
+  if (name) { const html = readFileSync(new URL(url), 'utf8'); if (!fault || html.split(fault[1]).length !== 2) t.fehler('R-1.13', `Gegenprobe catalogpages:${name}: Stelle nicht genau einmal in catalog/index.html`); else body = html.replace(fault[1], () => fault[2]); }
+  const prepare = async p => { if (body) await p.route(/catalog\/index\.html/, r => r.fulfill({ body, contentType: 'text/html' })); };
   for (const ansicht of ['iPad quer', 'iPad hoch', 'iPhone hoch', 'iPhone quer'].filter(a => name ? a === 'iPad quer' : a.startsWith(only))) {
     const p = await t.seite(b, ansicht); await prepare(p);
     p.on('console', m => { if (m.type() === 'error') t.fehler('R-1.13', `APD-149/K-8 Konsolenfehler: ${m.text().split('\n')[0]}`); });
@@ -1693,7 +1693,7 @@ export async function katalog(pw, { out, teil = '' } = {}) {
   if (/^tippen( iPad| iPhone| Text \d+)?$/.test(teil) || /^katalog:tippen/.test(process.env.PRUEF_GEGENPROBE || '')) return tippenKatalog(pw, { out, teil });   // seit 5.24.0 (0070)
   if (teil && !['iPad', 'iPhone'].includes(teil)) { console.log(`✗ R-1.13 bean-katalog: unbekannter Teil ‚${teil}‘ (iPad, iPhone, presentation, tippen iPad, tippen iPhone, tippen Text 53, pages, pages iPhone hoch oder ohne)`); process.exit(1); }
   const t = pruefung('bean-katalog', pw, { hig: createCheck({ skipTargets: ['.dlg-body.ad-quicklook a'] }), out });
-  const url = new URL('katalog/index.html', ORDNER).href;
+  const url = new URL('catalog/index.html', ORDNER).href;
   // Gegenprobe APD-135/T-9 (seit 5.12.0): vN/ui.js mit eingeschleustem Fehler; eine Stelle, die nicht genau einmal vorkommt, ist ein Fehler
   const gpName = gpKatalog(), gp = gpName ? GEGENPROBEN_KATALOG[gpName] : null;
   if (gpName && !gp) t.fehler('R-1.13', `unbekannte Gegenprobe ‚${gpName}‘`);

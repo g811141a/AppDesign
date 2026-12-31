@@ -1,4 +1,4 @@
-// AppDesign 4.12.0 · Ablauf-Prüfungen für Regeln, die eine Handlung brauchen (Designrichtlinie allgemein, Abschnitt 17):
+// AppDesign 4.12.0 · Ablauf-Prüfungen für Regeln, die eine Handlung brauchen (Designmodell, Abschnitt 17):
 // R-1.6 Messmodus (seit 4.26.0) · R-4.5 Feld über der Tastatur (seit 4.28.0), Tastatur ohne Springen (seit 4.28.1) · R-2.3 Suche (seit 4.23.0 auch in der zentralen Liste, seit 4.25.0 mehrere Wörter und „…“, seit 4.25.1 Suchfeld bleibt beim Tippen) · APD-91 Suche im Mehr-Menü, x ‚Suche beenden‘, ⌘F (seit 4.43.0; ersetzt APD-22 Lupe am Ende der Kapsel) · R-4.4 Fenster-Kopfzeile · R-4.6 Blatt auf dem iPhone (seit 4.32.0) · R-5.2 Texteingabe · R-5.3 Fehlermeldungen · R-5.5 Eingabetaste (seit 4.19.0) · R-5.6 ⓧ in Feldern (seit 4.29.0) · R-6.4 Ausgabe und Vorschau · R-7.3 Liste steht still (seit 4.18.0) · R-7.4 Position beim Öffnen und R-8.1 Seitenleiste ein/aus (seit 4.21.0) · R-3.2 Kapsel nur mit wirksamen Pfeilen und Schnellroll-Griff, R-7.5 Navigation und Gesten (seit 4.30.0).
 // Jede Funktion bekommt eine Playwright-Seite und gibt eine Liste von Fehlern zurück (leer = in Ordnung), je mit Regelnummer.
 // Einbinden im Prüfskript der App:  import { checkSearch, checkDialogHead } from '../../AppDesign/tests/ablauf.mjs';
@@ -369,15 +369,15 @@ export async function checkEnterDone(p, { open, fields = [], multi = '', where =
   return errors;
 }
 
-// R-5.6 ⓧ in Textfeldern (seit 4.29.0, APD-63 C3, Testfall-Liste arbeit/APD-63 Testfall-Liste.md APD-63/X-1 bis APD-63/X-8): open() öffnet Fenster
+// R-5.6 ⓧ in Textfeldern (seit 4.29.0, APD-63 C3, Testfall-Liste notes/APD-63 Testfall-Liste.md APD-63/X-1 bis APD-63/X-8): open() öffnet Fenster
 // bzw. Ansicht (optional); fields: [{ sel, text, warn }] – warn: Pflichtfeld, nach dem Leeren mit ⓧ steht die Fehlermeldung (APD-63/X-4).
 // Geprüft: leer bzw. ohne Fokus kein ⓧ; mit Text rechts im Feld, 44 × 44, Text läuft nicht darunter; Antippen leert, Fokus bleibt,
 // die App bekommt ein input-Ereignis; das ⓧ rollt mit (APD-63/X-7) und bleibt nach dem Drehen am Feld (APD-63/X-8).
-// Seit 4.41.0 (APD-81, Testfall-Liste arbeit/APD-81 Testfall-Liste.md APD-81/C1 bis C16): auch mehrzeilige Felder (textarea) – ⓧ mittig
+// Seit 4.41.0 (APD-81, Testfall-Liste notes/APD-81 Testfall-Liste.md APD-81/C1 bis C16): auch mehrzeilige Felder (textarea) – ⓧ mittig
 // auf der ersten Zeile (C1), auch wenn das Feld wächst (C9); Rückgängig (Bearbeiten-Befehl ‚undo‘ wie die Undo-Taste, M-2) holt den
 // ganzen Text zurück, input ‚historyUndo‘ (C6, einzeilig C7); in WebKit nach dem Leeren getippt mit einem Schritt (C8, M-4). Grau wie
 // im Suchfeld (C12), nicht fokussierbar mit Bezeichnung ‚Eingabe löschen‘ (C15). ohne: Felder ohne ⓧ (C14).
-// Seit 4.57.0 (APD-124, Testfall-Liste arbeit/4.57.0 Testfall-Liste.md APD-124/B-1 bis B-10, Muster arbeit/APD-124 Muster prüfen.mjs): ⓧ leert
+// Seit 4.57.0 (APD-124, Testfall-Liste notes/4.57.0 Testfall-Liste.md APD-124/B-1 bis B-10, Muster notes/APD-124 Muster prüfen.mjs): ⓧ leert
 // sofort, auch mehrzeilig – keine Sprechblase ‚Text löschen?‘ mehr (B-2, die Fälle APD-81/C3–C5 entfallen); danach an Stelle des ⓧ das
 // Rückgängig (Klasse undo, 44 × 44, im Feld, B-3), auch nach dem Drehen (B-10); die Zwischenablage bleibt, wie sie ist (seit 5.19.1, P-148/1; bis 5.19.0 lag der geleerte Text darin; Chromium, B-4);
 // Rückgängig holt den ganzen Text zurück, ganz zu sehen, Cursor am Ende, wieder das ⓧ (B-5); erste Eingabe → ⓧ, per Taste gelöscht → kein
@@ -389,7 +389,7 @@ export async function checkEnterDone(p, { open, fields = [], multi = '', where =
 // die AD-Bean highlight den Klick (eigener Code, echt nachgestellt). APD-124/B-14 die Undo-Taste holt den Text danach zurück (R-5.6).
 // Seit 5.19.1 (P-148): der Finger liegt 130 ms auf – tap() ist kürzer als die 80 ms, nach denen highlight die Schaltfläche hebt. APD-124/B-15 ⓧ → Pfeil → ⓧ: die
 // Schaltfläche bleibt beim Drücken unter dem Finger und danach an ihrer Stelle im Feld; APD-124/B-16 gleich nach dem ⓧ setzt die App einen Text (Vorschlag, P-148/4).
-// Seit 5.19.2 (P-154/5, Testfall-Liste arbeit/APD-124 0067 Testfall-Liste.md): APD-124/B-18 die Messung vom iPad nachgebildet – Safari meldet das Loslassen nicht. Das Ende einer
+// Seit 5.19.2 (P-154/5, Testfall-Liste notes/APD-124 0067 Testfall-Liste.md): APD-124/B-18 die Messung vom iPad nachgebildet – Safari meldet das Loslassen nicht. Das Ende einer
 // Berührung (touchend, danach der Klick, sofern beide nicht verhindert sind) kommt erst kurz vor dem nächsten Aufsetzen, das als zweiter Finger zählt; pointerup kommt nie.
 // Sechsmal abwechselnd ⓧ und Pfeil: jedes Tippen wirkt genau einmal, nichts bleibt hervorgehoben, der Fokus bleibt. next(): was vor jedem Tippen nötig ist (Suchfeld: neu füllen).
 export async function checkMissingEnd(p, sel, E, { button = '.ad-field-clear', values, times = 6, next = null, nr = 'APD-124/B-18' }) {
@@ -751,8 +751,8 @@ export async function checkClear(p, { open, fields = [], ohne = [], where = '' }
   return errors;
 }
 
-// R-5.11 Cursor am Ende (seit 4.57.0, APD-126/W-2, Testfall-Liste arbeit/4.57.0 Testfall-Liste.md APD-126/B-1 bis B-3, Muster
-// arbeit/APD-126 Muster prüfen.mjs): open() öffnet Fenster bzw. Ansicht (optional); felder: Felder mit Text (hat eins weniger als 8 Zeichen,
+// R-5.11 Cursor am Ende (seit 4.57.0, APD-126/W-2, Testfall-Liste notes/4.57.0 Testfall-Liste.md APD-126/B-1 bis B-3, Muster
+// notes/APD-126 Muster prüfen.mjs): open() öffnet Fenster bzw. Ansicht (optional); felder: Felder mit Text (hat eins weniger als 8 Zeichen,
 // setzt die Prüfung Text davor). B-1 vorn antippen → Cursor am Ende; B-2 im aktiven Feld nochmals vorn antippen → Cursor an der Stelle;
 // tab: [von, nach] – B-3 mit Tab ins nächste Feld → Cursor am Ende, nichts ausgewählt.
 export async function checkCursorEnde(p, { open = null, felder = [], tab = null, where = '' } = {}) {
@@ -783,7 +783,7 @@ export async function checkCursorEnde(p, { open = null, felder = [], tab = null,
   return errors;
 }
 
-// Eingabefelder (seit 4.57.0, APD-126, Testfall-Liste arbeit/4.57.0 Testfall-Liste.md APD-126/B-1 bis B-12): R-5.11 Cursor am Ende (checkCursorEnde,
+// Eingabefelder (seit 4.57.0, APD-126, Testfall-Liste notes/4.57.0 Testfall-Liste.md APD-126/B-1 bis B-12): R-5.11 Cursor am Ende (checkCursorEnde,
 // B-1 bis B-3) und R-5.2 ‚Textfelder leer einzeilig, wachsen mit‘ (APD-126/W-1). open() optional; felder, tab wie checkCursorEnde;
 // leer: ein leeres Textfeld – B-4 eine Zeile hoch (Höhe folgt der Textgröße, B-11), Platzhalter einzeilig; einzeilig: ein einzeiliges Feld zum
 // Vergleich (nur bei Textgröße bis 20 px); B-12 kein ⓧ ohne Text (R-5.6), mit Text das ⓧ, nach dem Leeren wieder einzeilig und Fokus im Feld;
@@ -965,7 +965,7 @@ export async function checkOpenAt(p, { open, want = null, markiert = want, mark 
 // R-8.1 Seitenleiste ein/aus (seit 4.21.0, APD-17): der oberste sichtbare Eintrag bleibt derselbe; nach einer geraden Zahl von
 // Umschaltungen steht er auf ± 2 px an derselben Stelle (kein Wandern); ganz oben bleibt ganz oben; ohne Eintrag oben (Ende der
 // Seite) bleibt der Abstand zum Ende gleich – kein Sprung nach oben oder ans Ende. at: Anteil des Scrollwegs.
-// Seit 4.48.1 (RLB-115, Testfall-Liste arbeit/APD-106 Testfall-Liste.md APD-106/H-10 bis APD-106/H-12): stand der oberste Eintrag vorher ganz zu sehen (unter der
+// Seit 4.48.1 (RLB-115, Testfall-Liste notes/APD-106 Testfall-Liste.md APD-106/H-10 bis APD-106/H-12): stand der oberste Eintrag vorher ganz zu sehen (unter der
 // Leiste und einem haftenden Tabellenkopf), steht er es nach jedem Umschalten auch – vorher wurde nur geprüft, welcher Eintrag oben steht.
 // at: null – nicht rollen (wie nach dem Öffnen, R-7.4).
 export async function checkSideToggle(p, { toggle = '[data-side-toggle]', at = 0.5, times = 5, where = '' } = {}) {
@@ -1157,7 +1157,7 @@ export async function checkListStill(p, { item, field, next = '', where = '', st
   return errors;
 }
 
-// R-2.3 (seit 4.25.0, APD-21; Testfall-Liste arbeit/APD-21 APD-22 Testfall-Liste.md) Suche mit mehreren Begriffen – die Bausteine aus ui.js
+// R-2.3 (seit 4.25.0, APD-21; Testfall-Liste notes/APD-21 APD-22 Testfall-Liste.md) Suche mit mehreren Begriffen – die Bausteine aus ui.js
 // (searchWords, findsAll, findsAny, markWords) in der Seite der App: Wörter zerlegen (Leerzeichen, „…“, doppelte, Ränder),
 // alle müssen vorkommen (Reihenfolge egal), Markierung aller Wörter (längere zuerst, Überlappung = eine Markierung),
 // Sonderzeichen, Umlaute und unsichtbare Umbruchstellen (R-6.3). Wie ein Eintrag zusammengesetzt ist, prüft die App selbst.
@@ -1213,7 +1213,7 @@ export async function checkSearchWords(p, { where = '' } = {}) {
   if (r.A7[0] !== 'Sonne <mark>☀️</mark> und A <mark>&amp;</mark> <mark>B</mark>' || !r.A7[1]) A('APD-63/A-7', `Emoji und Sonderzeichen: ${r.A7}`);
   if (r.A7b !== '<mark>Zu\u0308rich</mark>') A('APD-63/A-7', `Akzent als eigenes Zeichen: ${JSON.stringify(r.A7b)}`);
   if (r.A8[0] || r.A8[1] || !r.A8[2]) A('APD-63/A-8', `ß und ø sind eigene Buchstaben (${r.A8})`);
-  // APD-122/S-7 (seit 4.55.0, Designrichtlinie 15.2 ‚Smileys (Emoji)‘): ‚👍‘ findet ‚👍🏽‘ und markiert das ganze Zeichen, ‚👍🏽‘ nur ‚👍🏽‘, ‚☕‘ = ‚☕️‘
+  // APD-122/S-7 (seit 4.55.0, Designmodell 15.2 ‚Smileys (Emoji)‘): ‚👍‘ findet ‚👍🏽‘ und markiert das ganze Zeichen, ‚👍🏽‘ nur ‚👍🏽‘, ‚☕‘ = ‚☕️‘
   const S = (t) => E(`Smileys APD-122/S-7: ${t}`);
   if (!r.E1[0] || r.E1[1] !== '<mark>👍🏽</mark> gut' || r.E1[2] !== 'Daumen<mark>👍🏿</mark>') S(`‚👍‘ markiert den Hautton nicht mit (${r.E1.slice(1, 3)})`);
   if (r.E1[3] !== 'Familie <mark>👨‍👩‍👧</mark> da') S(`Folge mit Verbinder nicht ganz markiert (${r.E1[3]})`);
@@ -1223,7 +1223,7 @@ export async function checkSearchWords(p, { where = '' } = {}) {
   return errors;
 }
 
-// R-1.6 Messmodus (seit 4.26.0, APD-27, Testfall-Liste arbeit/APD-27 Testfall-Liste.md F1–F12): Start und Ende im Mehr-Menü der Seitenleiste
+// R-1.6 Messmodus (seit 4.26.0, APD-27, Testfall-Liste notes/APD-27 Testfall-Liste.md F1–F12): Start und Ende im Mehr-Menü der Seitenleiste
 // (seit 4.40.0, APD-77: ‚Messung starten‘ erst nach langem Drücken auf die graue Versionszeile, bis zum Neuladen),
 // eine Zeile je Bild nur bei Änderung, Ereignisse, keine Texte, Grenze, Datei, neu laden verwirft. menu: öffnet das Mehr-Menü;
 // search: öffnet die Suche und gibt den Selektor des Suchfelds zurück; secret: Texte, die nie in der Datei stehen dürfen.
@@ -1237,7 +1237,7 @@ export async function checkMessung(p, { menu, search, secret = [], where = '' } 
   if (await p.evaluate(() => AD.measurement !== null)) E('Messung läuft, ohne gestartet zu sein');
   const bar = () => p.evaluate(() => [...document.querySelectorAll('#bar, .side-head, .ad-searchfield')].filter(e => e.getClientRects().length).map(e => Math.round(e.getBoundingClientRect().top)).join(','));
   const vorher = await bar();
-  // APD-77 (seit 4.40.0, Testfall-Liste arbeit/APD-77 Testfall-Liste.md F-1 bis F-6, F-8, F-9): ‚Messung starten‘ ist versteckt, bis langes
+  // APD-77 (seit 4.40.0, Testfall-Liste notes/APD-77 Testfall-Liste.md F-1 bis F-6, F-8, F-9): ‚Messung starten‘ ist versteckt, bis langes
   // Drücken auf die graue Versionszeile ihn freischaltet – das Menü bleibt offen; kurz tippen bzw. dabei wegziehen schaltet nicht frei.
   if (await p.evaluate(() => AD.measureAllowed)) E('F-1: Messmodus ist schon freigeschaltet, ohne dass jemand lange gedrückt hat');
   await menu(); await wait(p, 200);
@@ -1402,7 +1402,7 @@ export async function checkSearchTop(p, { term, open = '#mainMore', close = '#sc
 // 16 px Abstand oben und unten, sonst ist sie ausgeblendet; die Schaltflächen der Leisten bleiben frei antippbar; nach dem Schließen
 // der Tastatur ist sie wieder da. sichtbar: Höhe des sichtbaren Bereichs bei offener Tastatur (gemessen APD-27: iPhone hoch 409,
 // quer 126 px; ohne Angabe innerHeight − 300); suche: Mehr-Schaltfläche mit ‚Suchen‘ (seit 4.43.0, sucheAuf) – dann auch mit offener Suche gemessen; sucheZu beendet sie.
-// Seit 4.30.0 (APD-37 B+C, Testfall-Liste arbeit/APD-37 Testfall-Liste.md): die Kapsel zeigt nur die Pfeile, die etwas bewirken – ganz oben nur
+// Seit 4.30.0 (APD-37 B+C, Testfall-Liste notes/APD-37 Testfall-Liste.md): die Kapsel zeigt nur die Pfeile, die etwas bewirken – ganz oben nur
 // ‚Ans Ende‘, am Ende nur ‚Nach oben‘, dazwischen beide, näher als eine halbe Höhe des Rollbereichs an einem Ende fehlt dessen Pfeil;
 // ihr unterer Rand bleibt (APD-37/F-3). Dazu der Schnellroll-Griff (checkGriff, ab drei Höhen des Rollbereichs), bei offener Tastatur und
 // offenem Fenster weder Kapsel noch Griff (APD-37/F-6, APD-37/F-9), beim Drucken ausgeblendet (APD-37/F-13). fenster: öffnet ein Fenster (danach wird es
@@ -1509,7 +1509,7 @@ export async function checkFab(p, { top = '.ad-scrollview-buttons button:first-c
   return errors;
 }
 
-// R-3.2 Schnellroll-Griff (seit 4.30.0, APD-37 C, Testfall-Liste arbeit/APD-37 Testfall-Liste.md APD-37/F-4, APD-37/F-5, APD-37/F-11, APD-37/F-14 bis APD-37/F-21): erscheint beim
+// R-3.2 Schnellroll-Griff (seit 4.30.0, APD-37 C, Testfall-Liste notes/APD-37 Testfall-Liste.md APD-37/F-4, APD-37/F-5, APD-37/F-11, APD-37/F-14 bis APD-37/F-21): erscheint beim
 // Rollen, blendet nach 1,5 s Ruhe aus (nur Deckkraft), erst ab drei Höhen des Rollbereichs; Bahn unter Kopf- bzw. Suchzeile bis über
 // die Kapsel in voller Höhe, im sicheren Bereich; Ziehen rollt verhältnisgleich, darüber hinaus = Anfang bzw. Ende, der Inhalt rollt
 // nicht zusätzlich und nichts darunter wird angetippt; die Blase links daneben zeigt die Marke des Abschnitts oben im Bild (data-marke),
@@ -1635,7 +1635,7 @@ export async function checkGriff(p, { zeit = 2000, where = '' } = {}) {
   return errors;
 }
 
-// R-4.5 (seit 4.28.0, APD-35, Testfall-Liste arbeit/APD-26 APD-31 APD-34 Testfall-Liste.md Abschnitt 10): ein Feld mit Fokus im Inhalt (Rollbereich)
+// R-4.5 (seit 4.28.0, APD-35, Testfall-Liste notes/APD-26 APD-31 APD-34 Testfall-Liste.md Abschnitt 10): ein Feld mit Fokus im Inhalt (Rollbereich)
 // steht bei offener Tastatur ganz sichtbar, die Unterkante mindestens 16 px über der Tastatur (APD-34/F-1, APD-34/F-2, APD-34/F-6) – reicht der Platz
 // dafür nicht, direkt unter Kopf- bzw. Suchzeile (APD-34/F-1a); Kopfzeile fest
 // (R-2.1); ist es schon sichtbar, rollt nichts (APD-34/F-3); nach dem Schließen der Tastatur bleibt es sichtbar und die Seite rollt nie
@@ -1687,7 +1687,7 @@ export async function checkFieldVisible(p, { field, vorher = null, where = '' } 
   return errors;
 }
 
-// R-4.5 Tastatur ohne Springen (seit 4.28.1, APD-36, Testfall-Liste arbeit/APD-36 Testfall-Liste.md APD-36/T-1 bis APD-36/T-7 und APD-36/B-1 bis APD-36/B-18): Feld antippen,
+// R-4.5 Tastatur ohne Springen (seit 4.28.1, APD-36, Testfall-Liste notes/APD-36 Testfall-Liste.md APD-36/T-1 bis APD-36/T-7 und APD-36/B-1 bis APD-36/B-18): Feld antippen,
 // Tastatur auf, Feld wechseln, Tastatur zu – in jedem Bild (Aufnahme des Safari-Modells) stehen Kopfzeile, Suchzeile, Seitenleiste und
 // der linke Rand eines Fensters still (± 1 px); der Fensterkopf darf sich nur auf seinen neuen Platz zu bewegen (iPad: gleitet in die
 // Mitte über der Tastatur), nie darüber hinaus; das Feld mit Fokus springt nie (> 60 px zwischen zwei Bildern, APD-36/B-4: Safari stellt den
@@ -1823,7 +1823,7 @@ export async function checkTastaturStill(p, { field, vorher = null, wechsel = nu
 // R-6.4 Drucken (seit 4.27.0, APD-28, APD-28/F-16): mit Rahmen und Rollbereich druckt die Seite trotzdem ganz, nicht nur einen Bildschirm –
 // im Druck ist nichts auf Bildschirmhöhe begrenzt. print(): startet das Drucken der App (window.print wird abgefangen);
 // mehr: Mindestzahl der Seiten (Chromium druckt ein PDF und zählt die Seiten; WebKit misst die Höhe in der Druckansicht).
-// Seit 5.17.0 (APD-149/T-21, Designrichtlinie 10): orientation 'portrait' | 'landscape' – jede Seite des PDFs hat A4 in dieser Lage (Chromium: /MediaBox; WebKit: @page im Druckbereich).
+// Seit 5.17.0 (APD-149/T-21, Designmodell 10): orientation 'portrait' | 'landscape' – jede Seite des PDFs hat A4 in dieser Lage (Chromium: /MediaBox; WebKit: @page im Druckbereich).
 export async function checkPrint(p, { print, mehr = 2, orientation = '', where = '' } = {}) {
   const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-6.4 Drucken: ${t}`);
   await p.evaluate(() => { window.__druck = 0; window.print = () => { window.__druck++; }; });
@@ -1863,7 +1863,7 @@ export const NAVIGATION_GEGENPROBEN = { ruhig: { was: 'ruhig wartet nicht auf da
 const navigationGegenprobe = () => { const m = /^navigation:(\w+)$/.exec(process.env.PRUEF_GEGENPROBE || '');
   if (m && !NAVIGATION_GEGENPROBEN[m[1]]) throw new Error(`unbekannte Gegenprobe navigation:${m[1]}`); return m?.[1] || ''; };
 
-// R-7.5 Navigation und Gesten (seit 4.30.0, APD-61 Teil 1, Variante ‚Überall‘, Testfall-Liste arbeit/APD-61 Teil 1 Testfall-Liste.md APD-61/F-1 bis APD-61/F-21).
+// R-7.5 Navigation und Gesten (seit 4.30.0, APD-61 Teil 1, Variante ‚Überall‘, Testfall-Liste notes/APD-61 Teil 1 Testfall-Liste.md APD-61/F-1 bis APD-61/F-21).
 // iPhone-Aufbau (Start in der Startliste): Öffnen schiebt den Inhalt herein (APD-61/F-1), Zurück-Schaltfläche hinaus, zuletzt geöffneter Eintrag blau,
 // Rollstand der Liste bleibt (APD-61/F-2); Zurückwischen vom Rand langsam über die halbe Breite (APD-61/F-3), halb ziehen folgt dem Finger und federt
 // zurück (APD-61/F-4), kurz und schnell (APD-61/F-5), aus der Mitte (APD-61/F-6); senkrecht und schräg (APD-61/F-7), im waagrecht rollenden Bereich (APD-61/F-8), nach
@@ -2187,7 +2187,7 @@ export async function checkNavigation(p, { eintrag, titel, zurueck = '#back', wa
   }
   // iPad – seit 4.45.0 (APD-97, R-7.5) hoch wie quer: die Seitenleiste steht fest neben dem Inhalt, keine Abdunkelung mehr
   {
-    // APD-68/Q-1 bis APD-68/Q-12 (seit 4.31.0, APD-68 Variante B ‚Mitschieben‘, Testfall-Liste arbeit/APD-68 Testfall-Liste.md): quer steht die Seitenleiste fest
+    // APD-68/Q-1 bis APD-68/Q-12 (seit 4.31.0, APD-68 Variante B ‚Mitschieben‘, Testfall-Liste notes/APD-68 Testfall-Liste.md): quer steht die Seitenleiste fest
     // links; ausgeblendet holt Wischen nach rechts von überall im Inhalt sie herein – der Inhalt rückt mit dem Finger nach rechts, fertig
     // nach halber Breite oder schnellem Wischen, dann rastet sie ein und der Inhalt wird schmaler (oberster Kasten bleibt); sonst federt
     // sie zurück. Ausblenden quer nur mit panel-left (gleitet); nach links wischen blendet sie nie aus – auf einer Kachel zeigt es die Wischaktionen
@@ -2294,9 +2294,9 @@ export async function checkNavigation(p, { eintrag, titel, zurueck = '#back', wa
   return errors;
 }
 
-// R-4.6 Fenster in der Mitte, nach unten ziehen – auf iPad und iPhone gleich (seit 5.0.0, APD-151; Testfall-Liste arbeit/APD-151 Testfall-Liste.md
-// APD-151/M-1 bis M-18, dazu arbeit/APD-149 0008 Testfall-Listen v5.md Abschnitt 5: M-17 bis M-20; davor iPad seit 4.38.0, Testfall-Liste
-// arbeit/APD-72 Testfall-Liste.md APD-72/D-1 bis APD-72/D-21). Eine Prüfung für iPad und iPhone, hoch und quer: open() öffnet ein Fenster,
+// R-4.6 Fenster in der Mitte, nach unten ziehen – auf iPad und iPhone gleich (seit 5.0.0, APD-151; Testfall-Liste notes/APD-151 Testfall-Liste.md
+// APD-151/M-1 bis M-18, dazu notes/APD-149 0008 Testfall-Listen v5.md Abschnitt 5: M-17 bis M-20; davor iPad seit 4.38.0, Testfall-Liste
+// notes/APD-72 Testfall-Liste.md APD-72/D-1 bis APD-72/D-21). Eine Prüfung für iPad und iPhone, hoch und quer: open() öffnet ein Fenster,
 // change() ändert darin etwas (fehlt es, ist das Fenster ohne Eingaben, z. B. die Vorschau), field = ein Feld darin (Tastatur mit dem Safari-Modell,
 // tests/safari.mjs, für diese Fälle eingesetzt und wieder herausgenommen), ok = Häkchen, das ohne Änderung schließt (APD-72/D-11; nur wo die App es
 // angibt), rebuild() baut die Seite bei offenem Fenster neu auf (APD-151/M-16, z. B. render() der App), replace() ersetzt das offene Fenster durch ein
@@ -2671,7 +2671,7 @@ export async function checkSheet(p, { open, change = null, field = null, ok = nu
         if (k.height > vor.height + 1 || Math.abs(k.width - vor.width) > 1 || Math.abs(k.left - (k.w - k.right)) > 2 || k.top < k.oben - 1) E45(`${nr('', 'M-8')} bei offener Tastatur wird das Fenster nicht nur niedriger bzw. steht nicht mittig darüber (${vor.height} → ${k.height} px hoch, ${text(k)})`);
         // APD-151/M-9, M-19: Tastatur schließen – das Fenster gleitet zurück in die Mitte, kein Sprung (je Bild höchstens 60 px), so hoch wie vorher
         // (±2 px), kein leerer Platz unter dem Inhalt (bis 4.71.1 im Safari-Modell iPad hoch 454 → 1160 px)
-        // APD-167 (seit 5.12.0, Möglichkeit 1 in arbeit/APD-167 0041 Ursachen Wackler.md; Testfall-Liste APD-167/T-1 bis T-6): je Bild auch der laufende
+        // APD-167 (seit 5.12.0, Möglichkeit 1 in notes/APD-167 0041 Ursachen Wackler.md; Testfall-Liste APD-167/T-1 bis T-6): je Bild auch der laufende
         // Übergang top am Fenster (Dauer, Verzögerung). WebKit zeichnet ihn unter Last mehrere Bilder lang nicht weiter (die Lage bleibt am Start, die Bilder
         // kommen pünktlich alle 16 ms) und holt dann mit einem großen Schritt auf. Ein Bild ist gestockt, wenn die Lage gleich bleibt, während der Übergang
         // läuft; der Schritt nach k gestockten Bildern zählt geteilt durch k + 1 (px je Bild), wenn der Übergang in diesem oder dem Bild davor läuft – eine
@@ -2782,7 +2782,7 @@ export async function fensterGegenprobe(p) {
   return true;
 }
 
-// R-3.5 (seit 4.33.0, APD-76; Testfall-Liste arbeit/APD-76 Testfall-Liste.md L1–L4, L8): langes Drücken gilt nur, solange der Finger still steht –
+// R-3.5 (seit 4.33.0, APD-76; Testfall-Liste notes/APD-76 Testfall-Liste.md L1–L4, L8): langes Drücken gilt nur, solange der Finger still steht –
 // wandert er mehr als 10 px oder rollt die Fläche um ihn herum, ist es abgebrochen (wie Apple: Tapback, Home-Bildschirm). Nachgebaut
 // ist der Ablauf vom Gerät (24.10.2026): auf einem Smiley aufsetzen und die Leiste seitlich ziehen – Safari meldet dabei kein
 // pointercancel (sonst wäre der Fehler nicht aufgetreten), die Leiste rollt mit dem Finger. Je Fall frisch aufgesetzt; die Ereignisse
@@ -2840,7 +2840,7 @@ export async function checkLangDruecken(p, { sel, frage = '.pop, .menu', dauer =
   return errors;
 }
 
-// R-5.4 (seit 4.33.0, APD-75; Testfall-Liste arbeit/APD-75 Testfall-Liste.md K1–K3, K6, K7, K9, K10, K12): Auswahl-Kapsel mit Pfeilen am Rand,
+// R-5.4 (seit 4.33.0, APD-75; Testfall-Liste notes/APD-75 Testfall-Liste.md K1–K3, K6, K7, K9, K10, K12): Auswahl-Kapsel mit Pfeilen am Rand,
 // seit 4.40.0 (APD-86) ebenso die Wischzeile (sel: ihre Rollfläche) – seit 5.13.0 AD-Bean segmentedcontrol (Pfeile .ad-segmentedcontrol-arrow mit .leading/.trailing,
 // sichtbar .visible; bis 5.12.1 .pf mit .l/.r und .an) –
 // am Anfang nur ›, in der Mitte beide, am Ende nur ‹ (und zurück am Anfang wieder nur ›); ein Pfeil blendet in 0,2 s aus (‚Bewegung
@@ -2903,7 +2903,7 @@ export async function checkKapsel(p, { sel, drehen = false, schmaler = null, whe
   return errors;
 }
 
-/* ---------- Bedienungshilfen (seit 4.35.0, APD-43 Teil 1: R-1.8, R-4.7, R-1.9, R-3.4; Testfall-Liste arbeit/APD-43 Teil 1 Testfall-Liste.md) ---------- */
+/* ---------- Bedienungshilfen (seit 4.35.0, APD-43 Teil 1: R-1.8, R-4.7, R-1.9, R-3.4; Testfall-Liste notes/APD-43 Teil 1 Testfall-Liste.md) ---------- */
 
 // Text im Ansage-Bereich (oberstes offenes Fenster, sonst Seite) – nach warten ms
 export async function ansage(p, warten = 0) {
@@ -3072,7 +3072,7 @@ export async function checkFokus(p, { menue = null, untermenue = null, fenster =
   return errors;
 }
 
-// R-1.8 (seit 4.50.1, APD-112 F-1 bis F-12; Testfall-Liste arbeit/APD-112 Testfall-Liste.md): nach dem Schließen eines Fensters, Blatts bzw.
+// R-1.8 (seit 4.50.1, APD-112 F-1 bis F-12; Testfall-Liste notes/APD-112 Testfall-Liste.md): nach dem Schließen eines Fensters, Blatts bzw.
 // einer Meldung liegt der Fokus wieder auf der Schaltfläche bzw. der Zeile, die es öffnete – auch wenn die App sie neu aufgebaut hat (gleiche
 // Kennung); gibt es sie nicht mehr: auf der Kopfzeile der Seite; ohne Rollen; mit der Tastatur mit Fokusring, nach dem Antippen ohne.
 // checkFokus sah die Lücke nicht: es prüfte beim Fenster Öffnen, Tab, Esc, ⌘. und die Sprechblase, aber nicht, wo der Fokus danach liegt.
@@ -3197,7 +3197,7 @@ export async function checkRuhig(p, { fab = true, mic = null, fenster = null, wh
   return errors;
 }
 
-// Seit 4.42.0 (APD-87, R-4.1; Testfall-Liste arbeit/APD-87 Testfall-Liste.md APD-87/E-1 bis APD-87/E-11): die Mehr-Schaltfläche zeigt bei offenem Menü drei
+// Seit 4.42.0 (APD-87, R-4.1; Testfall-Liste notes/APD-87 Testfall-Liste.md APD-87/E-1 bis APD-87/E-11): die Mehr-Schaltfläche zeigt bei offenem Menü drei
 // senkrechte Punkte und ist hervorgehoben, geschlossen wieder waagrecht – sofort, auch mit ‚Bewegung reduzieren‘; Untermenü öffnen und
 // schließen ändert nichts; Esc schließt (R-4.7); Name bleibt ‚Mehr‘, aria-expanded true/false. sel: die Mehr-Schaltfläche; untermenue: Text eines
 // Menüpunkts mit Untermenü (optional).
@@ -3262,13 +3262,13 @@ export async function checkMenuPosition(p, { sel, bar = null, barEnd = null, whe
   return errors;
 }
 
-// Seit 4.54.0 (APD-118, Usertest P-97/6, Testfall-Liste im BACKLOG unter APD-118, APD-118/X-1 bis X-8; Designrichtlinie 13 ‚Am
+// Seit 4.54.0 (APD-118, Usertest P-97/6, Testfall-Liste im BACKLOG unter APD-118, APD-118/X-1 bis X-8; Designmodell 13 ‚Am
 // oberen Rand kein Klick‘): die Sperrschicht hinter Menü, Untermenü, Kontextmenü und Sprechblase schließt beim Loslassen (bis 20 px Weg) und
 // verschluckt den Klick danach. Im iPhone quer (Safari-Modell obenOhneKlick: am oberen Rand kein click) mit der Maus bzw. dem Finger der Prüfung:
 // X-1 über der Mehr-Schaltfläche (mehr) ohne Klick → zu, waagrechte Punkte, Fokus auf Mehr · X-2 mit 14 px Weg → zu · X-3 Klick danach (unterhalb
 // KEIN_KLICK_OBEN, der click kommt) → bleibt zu, darunter nichts · X-4 daneben mit Klick → einmal zu · X-5 öffnen: weitere Öffner (Untermenü,
 // Kontextmenü, Sprechblase; je async p => …) · X-6 Wischen > 20 px → bleibt offen · X-8 messung: Zeilen einer Messdatei (lies) – die zeiger-Ereignisse
-// auf div.layer werden nachgespielt, nach dem ersten Tipp ist das Menü zu. Seit 4.55.0 (APD-121, arbeit/APD-121 Wortlaut und Testfall-Liste.md
+// auf div.layer werden nachgespielt, nach dem ersten Tipp ist das Menü zu. Seit 4.55.0 (APD-121, notes/APD-121 Wortlaut und Testfall-Liste.md
 // Y-1 bis Y-4): Grenze y 21 wie gemessen – Mehr ohne Menü öffnet bei y 21, bei y 20 nichts; X-1 tippt bei y 20. Gibt Fehler zurück.
 // oben: false (iPad, iPhone hoch) – nur X-4 bis X-6, der Tipp kommt mit Klick; ein freier Punkt der Schicht wird gesucht (frei).
 // Seit 5.16.1 other: eine andere Schaltfläche derselben Kopfzeile, die ein Menü öffnet (Durchlass, R-1.4) – X-10 bei offenem Mehr-Menü ein Tipp bei y 15
@@ -3418,7 +3418,7 @@ export async function checkSchichtOben(p, { mehr = '#mainMore', other = null, oe
   return errors;
 }
 
-// Seit 4.42.0 (APD-90, R-10.5; Testfall-Liste arbeit/APD-90 Testfall-Liste.md U-1 bis U-7): in einer Reihe aus Einträgen mit Icon und Text
+// Seit 4.42.0 (APD-90, R-10.5; Testfall-Liste notes/APD-90 Testfall-Liste.md U-1 bis U-7): in einer Reihe aus Einträgen mit Icon und Text
 // (sel, z. B. die Reisemittel) stehen Icon und erstes Wort jedes Eintrags auf derselben Zeile, und ein Eintrag, der in die Zeile passt,
 // bricht nicht in sich um (Umbruch nur zwischen den Einträgen). lang: zusätzlich ein zu langer Eintrag aus iconText in einer schmalen Spalte
 // (U-5) – er bricht im Text um, nie direkt nach dem Icon, und ragt nicht hinaus.
@@ -3493,12 +3493,12 @@ const zeilenVon = el => {   // Zeilen eines Elements: Text je Zeile (nach der La
   return z;
 };
 
-// Seit 4.57.0 (RLB-122, R-10.5; Muster arbeit/RLB-122 Muster prüfen.mjs, Testfälle RLB-122/B-1 bis B-5): Aufzählung mit Trennpunkt (listHtml in
+// Seit 4.57.0 (RLB-122, R-10.5; Muster notes/RLB-122 Muster prüfen.mjs, Testfälle RLB-122/B-1 bis B-5): Aufzählung mit Trennpunkt (listHtml in
 // ui.js, z. B. Wetter und Smileys der Statistik ‚8×☀️ · 6×🌧️‘) – sel: die Zellen mit der Aufzählung (dd, td). Je Textgröße (groessen; für Ausgabe
 // und Vorschau, die nicht mitwachsen, ['l']) und Zelle: keine Zeile endet mit der Anzahl (B-1), keine Folgezeile beginnt mit ‚·‘ – bei Anzahlen
 // beginnt sie mit der Anzahl (B-2), jede umgebrochene Zeile endet mit ‚·‘ (B-3); der Text ist unverändert (texte: erwartete Texte je Zelle, ‚ · ‘
 // getrennt) und ragt nicht hinaus (B-5). umbruch: es muss mindestens einen Umbruch geben (sonst prüft es nichts). Danach wieder die Grundschrift.
-// Seit 4.59.0 (RLB-121, R-10.5; Muster arbeit/RLB-121 Muster prüfen.mjs, Testfälle RLB-121/M-8 bis M-11): auch lange Einträge (‚Name (Preis)‘) –
+// Seit 4.59.0 (RLB-121, R-10.5; Muster notes/RLB-121 Muster prüfen.mjs, Testfälle RLB-121/M-8 bis M-11): auch lange Einträge (‚Name (Preis)‘) –
 // ein Eintrag, der allein in die Zeile passt, ist nicht getrennt (M-9); ein Eintrag, der allein nicht passt, darf im Text umbrechen (dort endet
 // die Zeile ohne ‚·‘); Klammern nie über zwei Zeilen (M-8); nichts ragt aus der Zelle oder dem Fenster (M-10; fenster: false für die wischbare
 // Vorschau, die breiter als das Fenster ist).
@@ -3546,7 +3546,7 @@ export async function checkAufzaehlung(p, { sel, groessen = ['l', 'xxxl', 'ax3']
   return errors;
 }
 
-// Seit 4.57.0 (APD-116, R-10.8; Muster arbeit/APD-116 Muster prüfen.mjs, Testfälle APD-116/B-1 bis B-6): Dateiname im Hinweisfenster (#msg). ausloesen(fall)
+// Seit 4.57.0 (APD-116, R-10.8; Muster notes/APD-116 Muster prüfen.mjs, Testfälle APD-116/B-1 bis B-6): Dateiname im Hinweisfenster (#msg). ausloesen(fall)
 // führt die Handlung aus, die das Fenster öffnet (Backup erstellen, Teilen der Ausgabe, PDF …); für die Fälle des Teilen-Menüs (shared, aborted,
 // error) bildet die Prüfung das Teilen-Menü nach (navigator.canShare/share), downloaded nutzt den Weg ohne Teilen-Menü, print ruft nur ausloesen.
 // Je Fall und Textgröße (l, xxxl, ax3): der Name (.fname) beginnt in einer neuen Zeile unter dem Satz (B-1), bricht nur nach einem Leerzeichen
@@ -3665,7 +3665,7 @@ export async function checkDateiname(p, { ausloesen, faelle = ['shared', 'aborte
   return errors;
 }
 
-// APD-138 (seit 4.64.0, R-10.8, AD-Bean alert, bis 4.66.0 hinweis; Testfall-Liste arbeit/APD-138 Testfall-Liste.md D-3 bis D-6, D-9, D-10): Breite nach Dateiname am iPad mit
+// APD-138 (seit 4.64.0, R-10.8, AD-Bean alert, bis 4.66.0 hinweis; Testfall-Liste notes/APD-138 Testfall-Liste.md D-3 bis D-6, D-9, D-10): Breite nach Dateiname am iPad mit
 // eigenen Namen über presentation (Art alert) – kurzer Name (Grundbreite), sehr langer Name (Höchstbreite, Umbruch nur nach Leerzeichen), Text 53, schmales Fenster
 // (geteilter Bildschirm), drehen bei offenem Hinweis; Gegenprobe (D-10, D-14): ohne fitFileName muss checkDateiname D-1 melden. Aufruf am iPad quer.
 export const DATEINAME_BEISPIEL = 'Ω Backup Reiselogbuch 2026.11.19 08.15.json';
@@ -3689,7 +3689,7 @@ export async function checkHinweisBreite(p, { where = '' } = {}) {
   return errors;
 }
 
-// R-2.5 (seit 4.47.0, APD-101; Testfall-Liste arbeit/APD-101 Testfall-Liste.md L-1 bis L-10): gekürzter Titel – ein mit ‚…‘ gekürzter Titel
+// R-2.5 (seit 4.47.0, APD-101; Testfall-Liste notes/APD-101 Testfall-Liste.md L-1 bis L-10): gekürzter Titel – ein mit ‚…‘ gekürzter Titel
 // (sel: .dlg-head h3 oder .ad-navigationbar-title) zeigt beim langen Drücken den ganzen Titel in einer Sprechblase (.ad-expansiontooltip) direkt unter
 // seiner Kopfzeile: genau der Text des Titels, nicht gekürzt, ganz auf dem Bildschirm (R-4.5), über keiner Schaltfläche der Leiste, Pfeil zur
 // Titelmitte, Schrift wie der Titel; sie bleibt nach dem Loslassen stehen. Kurzes Antippen, Wandern des Fingers (mehr als 10 px) und
@@ -3861,7 +3861,7 @@ export function finger(p, sel, schritte = [], { pointerType = 'touch', fangen = 
   }, { sel, schritte, pointerType, fangen, KLICK_NACH });
 }
 
-// R-2.6 (seit 4.48.0, APD-104, Testfall-Liste arbeit/APD-104 Testfall-Liste.md L-1 bis L-9): Großanzeige für Leisten-Schaltflächen. knoepfe: zwei
+// R-2.6 (seit 4.48.0, APD-104, Testfall-Liste notes/APD-104 Testfall-Liste.md L-1 bis L-9): Großanzeige für Leisten-Schaltflächen. knoepfe: zwei
 // benachbarte Schaltflächen derselben Leiste [a, b] (gleiten von a nach b); daneben: eine Stelle ohne Schaltfläche (Titel), zu der der Finger gleitet;
 // ax: die Seite steht auf einer Textgröße ab AX1 (sonst prüft die Funktion nur L-1 und L-2: nichts davon). Gibt Fehler zurück.
 export async function checkGrossanzeige(p, { knoepfe, daneben = null, ax = true, where = '' } = {}) {
@@ -3926,12 +3926,12 @@ export async function checkGrossanzeige(p, { knoepfe, daneben = null, ax = true,
   return errors;
 }
 
-// R-3.6 (seit 4.48.0, APD-105, Testfall-Liste arbeit/APD-105 Testfall-Liste.md B-1 bis B-4): Rückmeldung beim Berühren. knopf: Schaltfläche in einer
+// R-3.6 (seit 4.48.0, APD-105, Testfall-Liste notes/APD-105 Testfall-Liste.md B-1 bis B-4): Rückmeldung beim Berühren. knopf: Schaltfläche in einer
 // festen Leiste (sofort blass); zeile: Listen- oder Tabellenzeile in einem Rollbereich (nach 80 ms grau); rollen: deren Rollbereich (sel);
 // gesperrt: gesperrte Schaltfläche (zeigt nichts); kapsel: Schaltfläche einer Kapsel (Rollbereich, nach 80 ms blass). Gibt Fehler zurück.
 const durchsichtig = c => !c || /rgba\(0, 0, 0, 0\)|transparent/.test(c);
 //
-// Seit 4.48.2 (APD-107, Testfall-Liste arbeit/APD-107 Testfall-Liste.md S-1 bis S-13): eine Schaltfläche einer Leiste (LEISTE_SEL wie items der AD-Bean largecontentviewer) hebt
+// Seit 4.48.2 (APD-107, Testfall-Liste notes/APD-107 Testfall-Liste.md S-1 bis S-13): eine Schaltfläche einer Leiste (LEISTE_SEL wie items der AD-Bean largecontentviewer) hebt
 // sich als helle Fläche (--heben) mit Schatten auf das 1,3-Fache über seine Kapsel, zuoberst, das Icon bleibt kräftig (‚Bewegung reduzieren‘: ohne
 // Wachsen), und senkt sich beim Loslassen in 0,2 s; andere Schaltflächen werden blass wie bisher (S-11). Wegziehen und 1 s liegen lassen, dann
 // loslassen – wie Safari ohne pointercancel, mit Klick – löst nichts aus (S-1, S-2, S-4); danach löst Antippen genau einmal aus (S-5), nach einem
@@ -4033,7 +4033,7 @@ export async function checkBeruehren(p, { knopf = null, zeile = null, rollen = n
 // R-3.5 Anheben (seit 4.48.0, APD-105/B-5, B-6, B-8): ein Eintrag mit eigener Aktion für langes Drücken (AD-Bean longpress) hebt sich ab 0,15 s an,
 // senkt sich bei Abbruch wieder; nach 0,6 s die Frage, das Loslassen löst kein Antippen aus. sel: der Eintrag; frage: was langes Drücken zeigt;
 // feld: Feld, das Antippen ändern würde (bleibt nach dem langen Drücken gleich).
-// Seit 4.48.1 (APD-106 Variante C, Testfall-Liste arbeit/APD-106 Testfall-Liste.md APD-106/H-4 bis APD-106/H-6): entfernen – die Frage kommt erst nach 1 s
+// Seit 4.48.1 (APD-106 Variante C, Testfall-Liste notes/APD-106 Testfall-Liste.md APD-106/H-4 bis APD-106/H-6): entfernen – die Frage kommt erst nach 1 s
 // (nach 0,9 s noch nicht); in der Kapsel hebt sich das Zeichen auf einem hellen Kreis mit Schatten als eigene Ebene (.lift-layer) über die Leiste.
 export async function checkAnheben(p, { sel, frage = '.pop, .menu', feld = null, entfernen = false, where = '' } = {}) {
   const errors = [], E = t => errors.push(`${where ? where + ': ' : ''}R-3.5 ${t}`), E15 = t => errors.push(`${where ? where + ': ' : ''}R-1.15 ${t}`);   // Textauswahl seit 4.68.1 R-1.15
@@ -4079,13 +4079,13 @@ export async function checkAnheben(p, { sel, frage = '.pop, .menu', feld = null,
   return errors;
 }
 
-// R-2.7 (seit 4.49.0, APD-62 / APD-38/T-43; Testfall-Liste arbeit/APD-62 Titel antippen Testfall-Liste und Wortlaut.md H-1 bis H-8): Titel antippen =
+// R-2.7 (seit 4.49.0, APD-62 / APD-38/T-43; Testfall-Liste notes/APD-62 Titel antippen Testfall-Liste und Wortlaut.md H-1 bis H-8): Titel antippen =
 // nach oben. titel: der Titel (Kopfzeile, Seitenleiste oder Fenster-Kopfzeile); rolle: sein Rollbereich; still: Rollbereiche, die stehen bleiben
 // (Seite hinter dem Fenster R-7.3, Inhalt neben der Seitenleiste); ruhig: ‚Bewegung reduzieren‘ gilt (H-7: sofort oben, kein Zwischenstand).
 // H-1 bis H-3: gerollt, kurz antippen → sanft (mindestens ein Zwischenstand) ganz nach oben, Leisten stehen fest (R-2.1), still bleibt;
 // H-4: schon oben → nichts rollt; H-5: langes Drücken → kein Rollen; H-6: ein Tipp in den Inhalt während des Rollens hält es an und löst nichts aus;
 // H-8: während eines Seitenwechsels (Klasse nav-…) kein Rollen. Gibt die Fehler zurück (leer = in Ordnung).
-// Seit 4.50.0 (APD-108, Testfall-Liste arbeit/APD-108 Testfall-Liste.md W-2 bis W-4, W-6, W-7): wischen – über den Titel 40 px waagrecht
+// Seit 4.50.0 (APD-108, Testfall-Liste notes/APD-108 Testfall-Liste.md W-2 bis W-4, W-6, W-7): wischen – über den Titel 40 px waagrecht
 // (nach links: keine Geste der Seite) bzw. 38 px weg und zurück auf 6 px, loslassen, der Klick kommt wie in Safari KLICK_NACH ms später: nichts
 // rollt; gleich danach kurz antippen rollt nach oben (die Sperre gilt nur für den einen Klick).
 export async function checkTitelOben(p, { titel, rolle: rsel, still = [], ruhig = false, wischen = true, where = '' } = {}) {
@@ -4217,7 +4217,7 @@ export async function checkSafariWischKlick(p, { where = '' } = {}) {
   return errors;
 }
 
-// APD-109/C-1, C-2 (seit 4.49.1, Testfall-Liste arbeit/APD-109 Testfall-Liste.md): Selbsttest des Safari-Modells ‚Klick nur mit Hörer‘
+// APD-109/C-1, C-2 (seit 4.49.1, Testfall-Liste notes/APD-109 Testfall-Liste.md): Selbsttest des Safari-Modells ‚Klick nur mit Hörer‘
 // (safari.mjs, safariKlick). Ein echter Tipp auf einen Text ohne Hörer an ihm, darüber oder am document – nur am window – kommt nicht an
 // (C-1); mit Hörer am document, an einem Element darüber, mit tabindex, mit cursor: pointer oder auf einer Schaltfläche kommt er an (C-2).
 // Hört die App selbst am document (seit 4.49.1 R-2.7), ist dort jedes Element antippbar – wie am Gerät; der Selbsttest schaltet das document
@@ -4248,7 +4248,7 @@ export async function checkSafariKlick(p, { where = '' } = {}) {
   return errors;
 }
 
-// APD-40 Paket B und C (seit 4.52.0, Testfall-Liste arbeit/APD-40 Paket B.md B-5 und Paket C.md C-1 bis C-6): Abläufe, die bisher Sicht bzw. nur
+// APD-40 Paket B und C (seit 4.52.0, Testfall-Liste notes/APD-40 Paket B.md B-5 und Paket C.md C-1 bis C-6): Abläufe, die bisher Sicht bzw. nur
 // Abläufe der App waren (G-4, G-7, G-13). Allgemein für jede App – die App nennt ihre Menü-Schaltflächen, Erfassungsfenster und ihren Speicher.
 const speicher = (p, key) => p.evaluate(k => localStorage.getItem(k), key);
 const dlgOffen = p => p.evaluate(() => !!document.querySelector('dialog#dlg[open]'));
@@ -4376,7 +4376,7 @@ export async function checkErstFragen(p, { menues = [], zustaende = [], key, tra
   return errors;
 }
 
-// R-7.10 Zuletzt gelöscht (seit 4.71.0, RLB-126, Testfall-Liste AppDesign arbeit/0165 RLB-126 Muster.md, RLB-126/T-1 bis T-8 und T-15) – allgemein für jede App
+// R-7.10 Zuletzt gelöscht (seit 4.71.0, RLB-126, Testfall-Liste AppDesign notes/0165 RLB-126 Muster.md, RLB-126/T-1 bis T-8 und T-15) – allgemein für jede App
 // mit der AD-Bean recentlydeleted (Selektoren der Bean: .ad-recentlydeleted-entry, -back, -count, -note, -left, -notice; im Hinweis Text und Schaltfläche der AD-Bean notice). Die App nennt:
 //   key: Speicher (localStorage) · list: Feld der zentralen Liste in den Daten (z. B. 'trips') · field: Feld ‚Zuletzt gelöscht‘ (Standard 'recentlyDeleted')
 //   ids: [a, b] – zwei Einträge der Liste, die sich löschen lassen (nicht gesperrt); b wird zuletzt gelöscht
@@ -4597,8 +4597,8 @@ export async function checkRecentlyDeleted(p, { key, list, field = 'recentlyDele
   return errors;
 }
 
-// R-1.12 Gleitbewegungen wie die Seitenleiste in Notizen (seit 4.57.0, APD-127; Testfall-Liste arbeit/4.57.0 Testfall-Liste.md APD-127/B-1 bis B-8,
-// nach arbeit/APD-127 Muster R-1.12 prüfen.mjs, APD-127/M-9 bis M-14): jede Web-Animation wird mit Dauer, Kurve und Schlüsselbildern aufgezeichnet
+// R-1.12 Gleitbewegungen wie die Seitenleiste in Notizen (seit 4.57.0, APD-127; Testfall-Liste notes/4.57.0 Testfall-Liste.md APD-127/B-1 bis B-8,
+// nach notes/APD-127 Muster R-1.12 prüfen.mjs, APD-127/M-9 bis M-14): jede Web-Animation wird mit Dauer, Kurve und Schlüsselbildern aufgezeichnet
 // (beim iPad-Fenster mit der Tastatur der CSS-Übergang von top). Öffnen, hinein und nach oben: Feder ohne Nachschwingen, Antwortzeit 0,35 s
 // (linear() über 0,5 s, jede Stützstelle ± 0,01); schließen und hinaus: ease-in-out in 0,25 s; nach einer Geste der Rest anteilig, mindestens
 // 0,15 s; keine ganze Gleitbewegung kürzer als das Mehr-Menü (B-7); die Endlage nach jeder Bewegung ist dieselbe wie bei denselben Schritten ohne
@@ -4922,7 +4922,7 @@ export async function checkGleiten(p, { blatt = null, x = 'dialog[open] .dlg-hea
   return errors;
 }
 
-// R-4.13 (seit 4.53.0, APD-38/T-16, Testfall-Liste arbeit/APD-62 Bewegung Testfall-Liste.md APD-62/M-1 bis M-11): Menü, Untermenü, Kontextmenü und
+// R-4.13 (seit 4.53.0, APD-38/T-16, Testfall-Liste notes/APD-62 Bewegung Testfall-Liste.md APD-62/M-1 bis M-11): Menü, Untermenü, Kontextmenü und
 // Sprechblase wachsen in 0,35 s aus ihrer Schaltfläche (20 % → volle Größe, cubic-bezier(.32,.72,0,1)) und schrumpfen in 0,25 s dorthin zurück
 // (Abbild .zu-geist, der Baustein selbst ist sofort weg); Schließen mitten im Öffnen ab der aktuellen Größe; ‚Bewegung reduzieren‘: nur Überblenden
 // 0,2 s; Endlage wie ohne Bewegung. Geprüft wird die Animation selbst (Schlüsselbilder, Dauer, Kurve, Ursprung = Mitte der Schaltfläche) – unabhängig
@@ -5106,7 +5106,7 @@ export async function checkWachsen(p, { menue = null, untermenue = null, kontext
   return errors;
 }
 
-// R-7.8 Wischaktionen der Kacheln (seit 4.60.0, APD-30; Testfall-Liste arbeit/APD-30 Wischaktionen Testfall-Liste.md W-1 bis W-79, soweit automatisch und
+// R-7.8 Wischaktionen der Kacheln (seit 4.60.0, APD-30; Testfall-Liste notes/APD-30 Wischaktionen Testfall-Liste.md W-1 bis W-79, soweit automatisch und
 // ohne Daten der App) – die AD-Bean swipeactions (APD-136, R-1.13) samt eingegrauter, sperrender Sprechblase (R-1.4, APD-30/V-7, V-8). Optionen:
 //   bean: Ausdruck in der Seite, der die Bean der App liefert (z. B. 'swipe'); aktionen: Ausdruck der Aktionsfunktion (dieselbe wie für das Kontextmenü)
 //   liste: die Liste (#side); kacheln: Selektor der wischbaren Kacheln wie in der App; kachel, kachel2: zwei sichtbare Kacheln (Selektoren)
@@ -5347,7 +5347,7 @@ export async function checkWischen(p, { bean, aktionen, liste = '#side', kacheln
         if (ruhigMotion) for (const [wo, q] of [...auf, ...zur]) { const c = (q?.kapseln || []).find((c, i) => fin[i] && (Math.abs(c.sc - 1) > 0.01 || Math.abs(c.l - fin[i].l) > 1.5));
           if (c) { E(`W-85 ‚Bewegung reduzieren‘ ${wo}: ‚${c.label}‘ ${Math.round(c.sc * 100)} % groß, links ${Math.round(c.l)} px statt ${Math.round(fin.find(f => f.label === c.label)?.l)} px – rückt heraus oder wächst`); break; } }
         // W-83 entfällt seit 4.60.3 (P-109: beim Schließen vergehen alle Kapseln zugleich) – geprüft in W-102
-        // W-91 bis W-94 (seit 4.60.2, P-108/F-1 bis P-108/F-4, wie Notizen gemessen – Testfall-Liste arbeit/0129 P-108 Wortlaut.md P-108/M-1 bis P-108/M-5, P-108/M-8, P-108/M-9):
+        // W-91 bis W-94 (seit 4.60.2, P-108/F-1 bis P-108/F-4, wie Notizen gemessen – Testfall-Liste notes/0129 P-108 Wortlaut.md P-108/M-1 bis P-108/M-5, P-108/M-8, P-108/M-9):
         // W-91 (P-108/M-1, P-108/M-2, P-108/M-8): jede Kapsel unsichtbar, bis die Kachel die halbe Kapsel freigibt, voll, wenn auch der Abstand dahinter frei ist –
         // dazwischen gleichmäßig (Deckkraft und Größe), ihre Mitte bleibt stehen; zurück an denselben Stellen. Gemessen an der Lage der Einträge (Kapsel
         // samt Wort) in der offenen Kachel; der Weg ist der Weg der Kachel (tx).
@@ -5382,7 +5382,7 @@ export async function checkWischen(p, { bean, aktionen, liste = '#side', kacheln
         if (s94.pop) { await p.keyboard.press('Escape'); await ruhig(); }
         if (await alles() !== s93) E('W-94 Überwischen ändert den Speicher', 'R-4.12');
         await zu();
-        // W-100 bis W-102 (seit 4.60.3, P-109/F-1, P-109/F-2, wie Notizen gemessen – Testfall-Liste arbeit/0130 P-109 Wortlaut.md P-109/M-1 bis P-109/M-6,
+        // W-100 bis W-102 (seit 4.60.3, P-109/F-1, P-109/F-2, wie Notizen gemessen – Testfall-Liste notes/0130 P-109 Wortlaut.md P-109/M-1 bis P-109/M-6,
         // P-109/M-9): Feder ohne Nachschwingen mit 0,5 s Antwortzeit (halb nach ≈ 0,13 s, 82 % nach 0,25 s, 99 % nach 0,5 s), Kapsel mit eigener Zeit
         // (Deckkraft voll nach 0,1 s, Größe nach 0,25 s), beim Schließen alle zugleich in 0,23 s. Bild für Bild mit Zeitstempel.
         {

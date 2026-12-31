@@ -36,8 +36,8 @@
     "Die Ansage für VoiceOver läuft über die Bean liveregion: beim Wechsel derselbe Text wie auf der Karte. Die Karte selbst wird nicht vorgelesen.",
     "Apple: Vorbild Mail (Zustand klein und grau unten in der Liste) und Musik (‚Du bist offline‘); HIG *Feedback* und *Writing* – Zustand ruhig zeigen, sagen, was weiter geht.",
     "Prüfung: tests/offline.mjs (Fälle APD-6/F-1 bis F-17; F-17 = Gerät ohne Safari-Meldung).",
-    "Muster und Testfall-Liste: arbeit/APD-6 Muster und Testfall-Liste.md.",
-    "Ihr Abschnitt in der Designrichtlinie: 15.20 Offline (Start und Hinweis). Abschnittsnummern in Klammern (z. B. 15.18) meinen die Designrichtlinie allgemein, Nummern wie R-1.5 ihren Regelkatalog."
+    "Muster und Testfall-Liste: notes/APD-6 Muster und Testfall-Liste.md.",
+    "Ihr Abschnitt im Designmodell: 15.20 Offline (Start und Hinweis). Abschnittsnummern in Klammern (z. B. 15.18) meinen das Designmodell, Nummern wie R-1.5 ihren Regelkatalog."
   ],
   "sources": [
     { "title": "Apple – NWPathMonitor", "url": "https://developer.apple.com/documentation/network/nwpathmonitor", "checked": "2026-12-25", "text": "Beobachtet das Netz und meldet jede Änderung. Daher kommen der Name der Bean, status mit ‚satisfied‘ und ‚unsatisfied‘ und das Ereignis change." }

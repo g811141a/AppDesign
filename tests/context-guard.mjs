@@ -1,4 +1,4 @@
-// AppDesign · Prüfung der Bremse an der Arbeitsgrenze werkzeug/context-guard.mjs (Umsetzungsplan Schritt 0.6, APD-149/B-1 bis APD-149/B-10)
+// AppDesign · Prüfung der Bremse an der Arbeitsgrenze tools/context-guard.mjs (Umsetzungsplan Schritt 0.6, APD-149/B-1 bis APD-149/B-10)
 // mit künstlichen Sitzungsdateien in einem Ordner auf Zeit; das Werkzeug läuft dabei als eigener Prozess, so wie Claude Code es aufruft.
 // Aufruf: node tests/context-guard.mjs (braucht kein Playwright). Gegenproben, müssen rot werden:
 //   --gegenprobe limit   die Grenze gilt nicht · --gegenprobe agent   der Hilfsagent bekommt den Stand der Hauptsitzung · --gegenprobe shell   jeder Befehl gilt als erlaubt
@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const at = process.argv.indexOf('--gegenprobe'), broken = at >= 0 ? process.argv[at + 1] : null;
-const dir = mkdtempSync(join(tmpdir(), 'guard-')), source = fileURLToPath(new URL('../werkzeug/', import.meta.url)), tools = join(dir, 'werkzeug');
+const dir = mkdtempSync(join(tmpdir(), 'guard-')), source = fileURLToPath(new URL('../tools/', import.meta.url)), tools = join(dir, 'tools');
 const errors = [], check = (ok, text) => { if (!ok) errors.push(text); };
 mkdirSync(tools); for (const f of ['context-guard.mjs', 'messung.mjs']) cpSync(source + f, join(tools, f));
 const replace = (from, to) => { const f = join(tools, 'context-guard.mjs'), t = readFileSync(f, 'utf8'); if (!t.includes(from)) throw new Error(`Gegenprobe passt nicht mehr: ${from}`); writeFileSync(f, t.replace(from, to)); };
@@ -41,12 +41,12 @@ for (const [tool, input] of [['Agent'], ['Grep', { pattern: 'x' }], ['AskUserQue
   r = guard(tool, input); check(r.denied && /nur noch Sichern und Übergeben/.test(r.reason), `APD-149/B-3 an der Grenze gesperrt: ${tool} ${JSON.stringify(input ?? '')}`);
 }
 // B-4 Sichern und Übergeben geht weiter
-for (const [tool, input] of [['Read', { file_path: '/a/UEBERGABE.md' }], ['Write', { file_path: '/a/notes/stand.md' }], ['Edit', { file_path: '/a/BACKLOG.md' }], ['mcp__claude-code-remote__create_session'],
+for (const [tool, input] of [['Read', { file_path: '/a/UEBERGABE.md' }], ['Write', { file_path: '/a/notes/APD-n Stand.md' }], ['Edit', { file_path: '/a/BACKLOG.md' }], ['mcp__claude-code-remote__create_session'],
   ['mcp__claude-code-remote__get_session'], ['SendUserFile'], ['SubagentHandback']]) check(!guard(tool, input).denied, `APD-149/B-4 bleibt erlaubt: ${tool} ${JSON.stringify(input ?? '')}`);
 // B-5 Befehle: nur Sichern, auch verkettet; kein Umweg über Umleitung, Verschachtelung oder angehängte Befehle
-for (const c of ['git status -sb', 'cd /home/user/AppDesign && git add -A && git commit -q -m "Übergabe; fertig & gut\n\nZeile (zwei)" && git push origin bau 2>&1 | tail -1', 'node werkzeug/messung.mjs', 'node werkzeug/bestand.mjs --check',
-  'git merge --ff-only origin/bau', 'node werkzeug/veroeffentlichen.mjs fassung', "git commit -m 'mit `Code` darin'"]) check(!guard('Bash', { command: c }).denied, `APD-149/B-5 erlaubter Befehl: ${c}`);
-for (const c of ['cat v5/ui.js', 'git status && cat v5/ui.js', 'git log > v5/ui.js', 'git commit -m "$(cat v5/ui.js)"', 'node werkzeug/veroeffentlichen.mjs los', 'node tests/alle.mjs', 'git status; node -e 1', 'git status\nls -R', 'echo `ls`', ''])
+for (const c of ['git status -sb', 'cd /home/user/AppDesign && git add -A && git commit -q -m "Übergabe; fertig & gut\n\nZeile (zwei)" && git push origin bau 2>&1 | tail -1', 'node tools/messung.mjs', 'node tools/bestand.mjs --check',
+  'git merge --ff-only origin/bau', 'node tools/veroeffentlichen.mjs fassung', "git commit -m 'mit `Code` darin'"]) check(!guard('Bash', { command: c }).denied, `APD-149/B-5 erlaubter Befehl: ${c}`);
+for (const c of ['cat v5/ui.js', 'git status && cat v5/ui.js', 'git log > v5/ui.js', 'git commit -m "$(cat v5/ui.js)"', 'node tools/veroeffentlichen.mjs los', 'node tests/alle.mjs', 'git status; node -e 1', 'git status\nls -R', 'echo `ls`', ''])
   check(guard('Bash', { command: c }).denied, `APD-149/B-5 gesperrter Befehl: ${JSON.stringify(c)}`);
 // B-6 Hilfsagent: sein eigener Stand zählt, nicht der der Hauptsitzung
 write(session, 100000); write(join(agentDir, 'agent-x1.jsonl'), 510000);

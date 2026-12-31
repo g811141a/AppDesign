@@ -82,7 +82,7 @@
     "Die Pfeile stehen zusammen in einer Kapsel. Technisch .grp (die Treffer-Pfeile .ad-searchfield-navigator, 15.2).",
     "‚Suche wie am iPad‘ beschreibt den iPhone-Aufbau: Suche und Suchzeile sind dort gleich.",
     "Die Suchzeile steht in der Kopfzeile (Bean navigationbar) als zweite Zeile. Die blaue Tönung der Mehr-Schaltfläche gehört zur Bean sourcehighlight.",
-    "Abschnittsnummern in Klammern (z. B. 15.4) meinen die Designrichtlinie allgemein."
+    "Abschnittsnummern in Klammern (z. B. 15.4) meinen das Designmodell."
   ],
   "sources": [
     { "title": "HIG – Search fields", "url": "https://developer.apple.com/design/human-interface-guidelines/search-fields", "checked": "2026-12-05", "text": "Der Platzhalter sagt, was durchsucht wird, und die Suche darf schon beim Tippen beginnen. Beides übernehmen wir. Eine Leiste zum Eingrenzen gibt es nur bei Bedarf, wir haben keine." },

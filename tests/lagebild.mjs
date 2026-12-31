@@ -1,4 +1,4 @@
-// AppDesign 5.10.0 · Prüfung des Werkzeugs werkzeug/lagebild.mjs (APD-170/J-4, J-5; Zusammenarbeit 2.5 ‚Lagebild per Werkzeug‘) mit künstlichen
+// AppDesign 5.10.0 · Prüfung des Werkzeugs tools/lagebild.mjs (APD-170/J-4, J-5; Zusammenarbeit 2.5 ‚Lagebild per Werkzeug‘) mit künstlichen
 // Repos (AppDesign und eine App nebeneinander in einem Ordner unter tmp) und künstlicher Sitzungsdatei:
 //   APD-170/L-1 Versionen: App und Fassung der App, AppDesign (Arbeitsstand, neueste Fassung), Zusammenarbeit, beide CLAUDE.md
 //   APD-170/L-2 offener Usertest vollständig (ganze Zeile) mit ‚⚠‘ – auch unter ‚Auffälligkeiten‘
@@ -9,10 +9,10 @@
 //   APD-170/L-7 ohne Netz ‚⚠ Pages nicht lesbar‘ statt Abbruch
 //   APD-170/L-8 die Zeile ‚(aus get_session ergänzen)‘ für Nutzungsgrenze und Schwelle
 //   APD-170/L-9 alles in Ordnung: kein ‚⚠‘, ‚Auffälligkeiten: keine‘
-//   APD-170/L-10 hauptprogramm schreibt arbeit/Lagebild <Chatnummer>.md; ohne Chatnummer Rückgabewert 1
-//   seit 5.16.0 APD-174/T-4 (arbeit/APD-174 0054 Entscheidungsvorlage.md): Kennung ohne Ordner projects – ‚⚠ in dieser Umgebung nicht messbar …‘ unter
+//   APD-170/L-10 hauptprogramm schreibt notes/Lagebild <Chatnummer>.md; ohne Chatnummer Rückgabewert 1
+//   seit 5.16.0 APD-174/T-4 (notes/APD-174 0054 Entscheidungsvorlage.md): Kennung ohne Ordner projects – ‚⚠ in dieser Umgebung nicht messbar …‘ unter
 //   ‚Auffälligkeiten‘ statt ‚aus get_session ergänzen‘
-//   seit 5.16.0 APD-171/T-1 bis T-3 (arbeit/APD-171 0054 Entscheidungsvorlage.md) mit Wegwerf-Repos als origin (file://, ohne Netz; gh ist ein Ersatz, der scheitert):
+//   seit 5.16.0 APD-171/T-1 bis T-3 (notes/APD-171 0054 Entscheidungsvorlage.md) mit Wegwerf-Repos als origin (file://, ohne Netz; gh ist ein Ersatz, der scheitert):
 //   APD-171/T-1 der neuere Commit von main steht im Lagebild (flacher Klon; auch ein Klon, dessen Fetch-Refspec main nicht enthält); APD-171/T-2 origin nicht erreichbar –
 //   ‚⚠ main nicht geholt (Stand von …)‘, Rückgabewert 0; APD-171/T-3 --ohne-netz holt nicht und warnt nicht
 //   seit 5.16.0 APD-182/T-1 die Datei zur Kennung fehlt, eine andere ist da – ‚⚠ Datei zur Kennung fehlt – neueste genommen‘ unter ‚Auffälligkeiten‘;
@@ -26,8 +26,8 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { lagebild, sammle, hauptprogramm } from '../werkzeug/lagebild.mjs';
-import { GRENZE } from '../werkzeug/messung.mjs';
+import { lagebild, sammle, hauptprogramm } from '../tools/lagebild.mjs';
+import { GRENZE } from '../tools/messung.mjs';
 
 const gpi = process.argv.indexOf('--gegenprobe'), gpFall = gpi >= 0 ? process.argv[gpi + 1] || '' : null;
 const gegenprobe = gpFall === '', gpUmgebung = gpFall === 'umgebung', gpHolen = gpFall === 'holen', gpFremd = gpFall === 'fremd';   // Fälle seit 5.16.0 (APD-174, APD-171, APD-182)
@@ -42,11 +42,11 @@ const backlog = usertest => `# Backlog\n\n**Stand 11.12.2026 · Aktuelle Version
   `## 2. In Klärung\n\n| Nr. | Prio | Thema | Status |\n|---|---|---|---|\n| XY-3 | 1 | **Wichtiges Thema** (mit Zusatz) | offen |\n\n## 3. Später\n\n| Nr. | Prio | Thema | Status |\n|---|---|---|---|\n`;
 schreibe('AppDesign/v5/ui.js', "const AD_VERSION = '5.10.0';\n");
 mkdirSync(join(wurzel, 'AppDesign/fassung/5.9.0'), { recursive: true }); mkdirSync(join(wurzel, 'AppDesign/fassung/5.10.0'), { recursive: true });
-schreibe('AppDesign/werkzeug/apps.json', JSON.stringify([{ name: 'probeapp', titel: 'Probe-App', repo: 'ProbeApp', cache: 'probeapp' }]));
+schreibe('AppDesign/tools/apps.json', JSON.stringify([{ name: 'probeapp', titel: 'Probe-App', repo: 'ProbeApp', cache: 'probeapp' }]));
 schreibe('AppDesign/CLAUDE.md', '# AppDesign\n\n**Version 2.18.0** · Stand 10.12.2026\n');
-schreibe('AppDesign/README - Zusammenarbeit allgemein.md', '# Zusammenarbeit allgemein\n\n**Version 3.26.0** · Stand 11.12.2026\n');
+schreibe('AppDesign/Zusammenarbeitsmodell.md', '# Zusammenarbeit allgemein\n\n**Version 3.26.0** · Stand 11.12.2026\n');
 schreibe('AppDesign/BACKLOG.md', backlog(false));
-schreibe('AppDesign/arbeit/.leer', '');
+schreibe('AppDesign/notes/.leer', '');
 schreibe('ProbeApp/index.html', "<script>\nconst APP_VERSION = '3.67.0';\nconst AD_NEEDED = '5.10.0';\n</script>\n");
 schreibe('ProbeApp/CLAUDE.md', '# Probe-App\n\n**Version 3.11.0** · Stand 05.12.2026\n');
 const ad = pathToFileURL(join(wurzel, 'AppDesign') + '/');
@@ -86,7 +86,7 @@ pruefe(aus.includes('⚠ Hook `PreCompact` fehlt'), 'APD-170/L-6 fehlender Hook 
 pruefe(aus.includes('⚠ Automatisches Zusammenfassen aus (DISABLE_AUTO_COMPACT), aber ohne Bremse'), 'APD-170/L-6 Autocompact aus ohne Bremse mit ⚠');
 
 // Fall 2: alles in Ordnung – gekürzt wird nie, die Bremse ist eingerichtet (APD-149, Schritt 0.6)
-schreibe('AppDesign/.claude/settings.json', JSON.stringify({ autoCompactEnabled: false, hooks: { PreToolUse: [{ hooks: [{ type: 'command', command: 'node werkzeug/context-guard.mjs' }] }], PreCompact: [{ matcher: 'auto', hooks: [{ type: 'command', command: 'echo gesperrt >&2; exit 2' }] }] } }));
+schreibe('AppDesign/.claude/settings.json', JSON.stringify({ autoCompactEnabled: false, hooks: { PreToolUse: [{ hooks: [{ type: 'command', command: 'node tools/context-guard.mjs' }] }], PreCompact: [{ matcher: 'auto', hooks: [{ type: 'command', command: 'echo gesperrt >&2; exit 2' }] }] } }));
 schreibe('ProbeApp/BACKLOG.md', backlog(false));
 const d = sammle({ ad, datei: dateiMit('c.jsonl', sitzung(false)), env: { CLAUDE_EFFORT: 'high', CLAUDE_AUTOCOMPACT_PCT_OVERRIDE: '80', CLAUDE_CODE_AUTO_COMPACT_WINDOW: '980000' }, ohneNetz: true });
 d.ad.pages = { sha: 'abc1234', status: 'completed', conclusion: 'success' };
@@ -99,7 +99,7 @@ pruefe(gut.includes('Zusammenfassen:** aus (autoCompactEnabled), Bremse an der A
 const fe = console.error, fl = console.log; console.error = () => {}; console.log = () => {};
 const rc0 = hauptprogramm([], {}, ad), rc1 = hauptprogramm(['0003', '--datei', join(wurzel, 'c.jsonl'), '--ohne-netz'], {}, ad);
 console.error = fe; console.log = fl;
-const ziel = join(wurzel, 'AppDesign', 'arbeit', 'Lagebild 0003.md');
+const ziel = join(wurzel, 'AppDesign', 'notes', 'Lagebild 0003.md');
 pruefe(rc0 === 1 && rc1 === 0 && existsSync(ziel) && readFileSync(ziel, 'utf8').startsWith('# Lagebild – AppDesign 0003'), `APD-170/L-10 Datei geschrieben, ohne Chatnummer Rückgabewert 1 (rc ${rc0}/${rc1})`);
 
 // APD-174/T-4 (seit 5.16.0): Umgebung ohne Ordner projects
@@ -115,7 +115,7 @@ pruefe(leer.includes(HINWEIS) && !leer.includes('nicht messbar'), 'APD-174/T-4 O
 // hauptprogramm mit den Meldungen ins Leere; gibt Rückgabewert und das geschriebene Lagebild zurück
 const lauf = (chat, argv, env, ordnerAd, projekte) => {
   const f = console.error, l = console.log; console.error = console.log = () => {};
-  try { return [hauptprogramm([chat, ...argv], env, ordnerAd, projekte), readFileSync(new URL('arbeit/' + `Lagebild ${chat}.md`, ordnerAd), 'utf8')]; } finally { console.error = f; console.log = l; }
+  try { return [hauptprogramm([chat, ...argv], env, ordnerAd, projekte), readFileSync(new URL('notes/' + `Lagebild ${chat}.md`, ordnerAd), 'utf8')]; } finally { console.error = f; console.log = l; }
 };
 let [rc, bild] = lauf('0004', ['--ohne-netz'], { CLAUDE_CODE_SESSION_ID: 'abc' }, ad, join(wurzel, gpUmgebung ? 'leer' : 'fehlt'));
 pruefe(rc === 0 && auffaellig(bild).includes(NICHT), `APD-174/T-4 über hauptprogramm (Rückgabewert ${rc})`);
@@ -139,8 +139,8 @@ const git = (repo, ...a) => execFileSync('git', ['-C', join(wurzel, repo), '-c',
 const commit = (repo, text) => { git(repo, 'add', '-A'); git(repo, 'commit', '-q', '--allow-empty', '-m', text); return git(repo, 'rev-parse', '--short', 'HEAD'); };
 schreibe('bin/gh', '#!/bin/sh\nexit 1\n'); execFileSync('chmod', ['755', join(wurzel, 'bin/gh')]);
 process.env.PATH = `${join(wurzel, 'bin')}:${process.env.PATH}`;   // pagesLauf fragt sonst GitHub
-schreibe('origin/AppDesign/werkzeug/apps.json', JSON.stringify([{ name: 'probeapp', titel: 'Probe-App', repo: 'ProbeApp', cache: 'probeapp' }]));
-schreibe('origin/AppDesign/arbeit/.leer', '');
+schreibe('origin/AppDesign/tools/apps.json', JSON.stringify([{ name: 'probeapp', titel: 'Probe-App', repo: 'ProbeApp', cache: 'probeapp' }]));
+schreibe('origin/AppDesign/notes/.leer', '');
 schreibe('origin/ProbeApp/index.html', "<script>\nconst APP_VERSION = '3.67.0';\nconst AD_NEEDED = '5.10.0';\n</script>\n");
 mkdirSync(join(wurzel, 'klon'));
 const alt = {}, neu = {};

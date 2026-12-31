@@ -1,5 +1,5 @@
 // AppDesign 4.13.0 · HIG- und Regel-Prüfung: misst eine App-Ansicht gegen die HIG-Checkliste (Abschnitt 16)
-// und alle automatisch prüfbaren Regeln des Regelkatalogs (Abschnitt 17, R-1.1 …) der Designrichtlinie allgemein. Wird vom Prüfskript jeder App eingebunden:
+// und alle automatisch prüfbaren Regeln des Regelkatalogs (Abschnitt 17, R-1.1 …) des Designmodells. Wird vom Prüfskript jeder App eingebunden:
 //   import { createCheck } from '../../AppDesign/tests/hig.mjs';
 //   const hig = createCheck({ skipTargets: ['table.days .ln:not(.q) a'] });   // bewusste Abweichungen der App
 //   await hig.measure(page, 'Mehr-Menü (hell quer)');  await hig.stays(page, '#mainMore', 'Mehr-Menü');
@@ -70,7 +70,7 @@ export function kastenBezeichnung() {
   return out;
 }
 
-// R-6.1 (seit 4.57.0, RLB-120/B-4 bis B-6, B-8, B-9, B-11; Muster arbeit/RLB-120 Muster prüfen.mjs): Kopfverlauf (--kopf-verlauf, Designrichtlinie 2).
+// R-6.1 (seit 4.57.0, RLB-120/B-4 bis B-6, B-8, B-9, B-11; Muster notes/RLB-120 Muster prüfen.mjs): Kopfverlauf (--kopf-verlauf, Designmodell 2).
 // Kasten mit Feldern: die Bezeichnung (.box .kv > .k) trägt den Verlauf nur in ihrer Zelle – nebeneinander von links nach rechts, untereinander
 // (html.ts-um) von oben nach unten; er beginnt mit der Farbe des Kastens (auch markiert bzw. ausgewählt) und hat die Stufen 0 % und 25 % Fläche,
 // 50 % und 75 % mit 23 % bzw. 58 % --th-bg gemischt, 100 % --th-bg (je Farbkanal ±2; hell und dunkel); Linien vor dem ersten und nach dem letzten
@@ -132,7 +132,7 @@ export function kopfVerlauf() {
   return out;
 }
 
-// APD-40 Paket A (seit 4.51.0, Testfall-Liste arbeit/APD-40 Paket A.md, APD-40/A-1 bis APD-40/A-10): Maße und Stile, die bisher nur Sicht waren
+// APD-40 Paket A (seit 4.51.0, Testfall-Liste notes/APD-40 Paket A.md, APD-40/A-1 bis APD-40/A-10): Maße und Stile, die bisher nur Sicht waren
 // (G-1, G-2, G-5, G-17, Teile von G-10, G-15, G-18). Maße bei Textgröße Standard; mit größerer Textgröße wachsen sie (R-1.10) – die Sollwerte
 // rechnen mit den Faktoren der Textgröße bzw. mit der Höhe, die der Inhalt selbst braucht. Läuft in der Seite (p.evaluate(masseStile)) – nach
 // jedem Schritt in measure (auch Text 53 und nach dem Drehen, APD-40/A-9, APD-40/A-10), Gegenproben: lauf.mjs --gegenprobe masse (GEGENPROBEN_MASSE in pruefe.mjs). Jede Meldung beginnt mit der Regelnummer.
@@ -250,7 +250,7 @@ export function masseStile() {
 export const GLAS = '.ad-scrollview-buttons, .menu, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"])';
 // Einzelprüfung R-3.9 (seit 4.53.0, APD-62/L-1 bis L-4, L-10): öffnet das Menü (menue), prüft Glas schon während des Wachsens (L-10) und danach,
 // mit ‚Transparenz reduzieren‘ (nur Chromium kann es nachbilden – Emulation.setEmulatedMedia) deckend. Gibt Fehler zurück.
-// Seit 4.54.0 (APD-120, Testfall-Liste arbeit/APD-120 Testfall-Liste.md APD-120/J-1 bis J-3, J-5 bis J-7, J-12): schalter = Menüpunkt mit dem
+// Seit 4.54.0 (APD-120, Testfall-Liste notes/APD-120 Testfall-Liste.md APD-120/J-1 bis J-3, J-5 bis J-7, J-12): schalter = Menüpunkt mit dem
 // Untermenü (‚Darstellung‘) – darin der Schalter ‚Glas‘ (Rolle switch, Name, Zustand; Standard ein), aus → deckend (masseStile), das Menü bleibt offen,
 // die Leertaste schaltet, neu laden → Wahl bleibt, wieder ein → Glas.
 export async function checkGlas(p, { menue, schalter = null, where = '' } = {}) {
@@ -314,7 +314,7 @@ async function checkGlasSchalter(p, { menue, schalter, E }) {
   return [];
 }
 
-// APD-40 Paket B (seit 4.52.0, Testfall-Liste arbeit/APD-40 Paket B.md, APD-40/B-1 bis B-4, B-6 bis B-8): Texte, die bisher nur Sicht waren
+// APD-40 Paket B (seit 4.52.0, Testfall-Liste notes/APD-40 Paket B.md, APD-40/B-1 bis B-4, B-6 bis B-8): Texte, die bisher nur Sicht waren
 // (G-12, Teile von G-19). Läuft in der Seite (p.evaluate(texteMenues)) nach jedem Schritt in measure und in jedem Kontextmenü (kontextmenue.mjs);
 // Gegenproben: lauf.mjs --gegenprobe masse (GEGENPROBEN_MASSE in pruefe.mjs). Jede Meldung beginnt mit der Regelnummer. Geprüft werden nur Texte
 // der App – keine Feldinhalte und keine Reisetexte (Tabelle, Kästen, Ausgabe).
@@ -347,7 +347,7 @@ export function texteMenues() {
   document.querySelectorAll('[placeholder], [aria-label], [title]').forEach(e => { if (fremd(e)) return; for (const a of ['placeholder', 'aria-label', 'title']) if (e.hasAttribute(a)) texte.push(e.getAttribute(a)); });
   for (const t of texte) { const m = t.match(wort); if (m) { R('R-10.6', `Text mit ‚${m[2]}‘: ‚${kurz(t)}‘`); break; } }
   // R-10.7 Datum und Dateinamen: Datum in Texten TT.MM.JJJJ (kein JJJJ-MM-TT, keine einstellige Tages- oder Monatszahl mit Jahr), Uhrzeit hh:mm;
-  // jeder angezeigte ‚Dateiname: …‘ nach dem Muster der Ausgabe (Designrichtlinie 10)
+  // jeder angezeigte ‚Dateiname: …‘ nach dem Muster der Ausgabe (Designmodell 10)
   const sicht = document.body.innerText;
   const iso = sicht.match(/(^|[^\d.])(\d{4}-\d\d-\d\d)(?![\d])/), kurzDatum = sicht.match(/(^|[^\d.])(\d\.\d{1,2}\.\d{4}|\d{1,2}\.\d\.\d{4})(?![\d])/);
   const umfeld = m => kurz(sicht.slice(Math.max(0, m.index - 30), m.index + m[0].length + 10));
@@ -359,7 +359,7 @@ export function texteMenues() {
     for (const n of e.childNodes) if (n.nodeType === 3) for (const m of n.data.matchAll(/Dateiname: ([^\n]+)/g)) namen.add(m[1].trim()); });
   for (const n of namen) for (const f of dateinameFehler(n)) R('R-10.7', f);
   return out;
-  // Muster der Dateinamen (Designrichtlinie 10) – auch für Prüfungen außerhalb der Seite (dateinameFehler unten, gleicher Text)
+  // Muster der Dateinamen (Designmodell 10) – auch für Prüfungen außerhalb der Seite (dateinameFehler unten, gleicher Text)
   function dateinameFehler(n) {
     const f = [], ende = n.replace(/\.(html|pdf|json)$/, '');
     if (/ {2}/.test(n)) f.push(`Dateiname ‚${n}‘ mit zwei Leerzeichen`);
@@ -489,7 +489,7 @@ export function measurePage([skip, sources, frameCheck]) {
     const af = getComputedStyle(e, '::after');
     if (af.content !== 'none' && af.position === 'absolute') { wd = Math.max(wd, parseFloat(af.width) || 0); h = Math.max(h, parseFloat(af.height) || 0); }
     // seit 4.28.1 (R-2.4): das Suchfeld der niedrigen Leiste (iPhone quer, 32 px) ist eine Kapsel
-    // seit 4.50.0 (APD-85 Teil 4, Testfall-Liste arbeit/APD-85 Teil 4 Testfall-Liste.md V-1 bis V-4): ein Schalter ist, was [switch] oder
+    // seit 4.50.0 (APD-85 Teil 4, Testfall-Liste notes/APD-85 Teil 4 Testfall-Liste.md V-1 bis V-4): ein Schalter ist, was [switch] oder
     // role="switch" hat (bzw. die Klasse switch/toggle) – nicht mehr die Größe 51 × 31: gleitet ein Fenster herein, maß ein Schalter knapp darunter
     const schalter = e.type === 'checkbox' && (e.hasAttribute('switch') || e.getAttribute('role') === 'switch' || /switch|toggle/.test(e.className + e.parentElement.className));
     const inCap = e.closest('.ad-segmentedcontrol, .grp, .ad-searchfield-navigator') || e.closest('html.phone .ad-navigationbar .ad-searchfield-box') && matchMedia('(orientation: landscape) and (max-height: 500px)').matches || schalter;
@@ -553,7 +553,7 @@ export function measurePage([skip, sources, frameCheck]) {
     // Wie Apple: keine Linien zwischen einzelnen Punkten
     if ([...m.querySelectorAll('.mi, .sub')].some(x => parseFloat(getComputedStyle(x).borderBottomWidth) > 0)) res.menu.push('Linie zwischen einzelnen Menüpunkten');
   });
-  // Regelkatalog (Designrichtlinie allgemein, Abschnitt 17): alle automatisch prüfbaren Regeln
+  // Regelkatalog (Designmodell, Abschnitt 17): alle automatisch prüfbaren Regeln
   const R = (nr, t) => res.rules.push(`${nr} ${t}`);
   const cs = e => getComputedStyle(e);
   const phone = document.documentElement.classList.contains('phone');
@@ -793,7 +793,7 @@ export function measurePage([skip, sources, frameCheck]) {
       if (k.closest('button, a[href], [data-id]') || k.matches('[onclick], [tabindex]')) R('R-7.6', `Kopf ${n} ist antippbar`);
     });
   });
-  // R-7.7 (seit 4.50.0, APD-30, Designrichtlinie 15.23; Testfall-Liste arbeit/APD-30 Testfall-Liste.md): leerer Zustand – Symbol für VoiceOver
+  // R-7.7 (seit 4.50.0, APD-30, Designmodell 15.23; Testfall-Liste notes/APD-30 Testfall-Liste.md): leerer Zustand – Symbol für VoiceOver
   // verborgen, Titel als Überschrift, höchstens eine Schaltfläche, mittig in seinem Bereich; bei der Suche ‚Keine Treffer für ‚…‘‘ mit dem Begriff; in der
   // Seitenleiste neben dem Inhalt (iPad-Aufbau) nur Symbol und Titel (außer der Suche); kein Hinweis der alten Art mehr (.emptymain, .side-empty, .empty-note)
   document.querySelectorAll('.leer').forEach(l => {
@@ -846,7 +846,7 @@ export function measurePage([skip, sources, frameCheck]) {
   // R-5.4 (seit 4.12.0): Auswahl-Kapsel – wischbar mit Verlauf am Rand; die Markierung ändert die Breite nicht.
   // Seit 4.33.0 (APD-75 K1–K5, K8, K15): im freien Rand ein kleiner Pfeil (chevron, 14 px, --muted, 9 px vom Rand, nur Anzeige,
   // aria-hidden) genau dann, wenn es auf seiner Seite weitergeht – passt alles, weder Verlauf noch Pfeil.
-  // Seit 4.40.0 (APD-86, Testfall-Liste arbeit/APD-86 Testfall-Liste.md W10, W11): ebenso die Wischzeile (eine Zeile Text), und
+  // Seit 4.40.0 (APD-86, Testfall-Liste notes/APD-86 Testfall-Liste.md W10, W11): ebenso die Wischzeile (eine Zeile Text), und
   // jeder andere sichtbare Bereich bis etwa zwei Zeilen Höhe, der seitlich überläuft und wischt, ist ein Fehler – er zeigt nicht, wo es
   // weitergeht. Flächen (Vorschau, Tabellen) sind höher und bleiben frei; sie zeigen ihren Rand selbst.
   // Seit 5.13.0 (APD-135 Schritt 4): AD-Bean segmentedcontrol – Kapsel .ad-segmentedcontrol, Wischzeile .ad-segmentedcontrol-row (bis 5.12.1 .cap bzw. .weiter)

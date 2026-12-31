@@ -46,9 +46,9 @@
     { "id": "R-1.13", "see": "base" }
   ],
   "notes": [
-    "Zahlen in Klammern meinen Abschnitte der Designrichtlinie allgemein: 1 Grundprinzipien, 13 Safari und iPad, 15.4 Seitenleiste, 15.6 Menü, 15.7 Sprechblase (Abfrage), 15.9 Fenster.",
+    "Zahlen in Klammern meinen Abschnitte des Designmodells: 1 Grundprinzipien, 13 Safari und iPad, 15.4 Seitenleiste, 15.6 Menü, 15.7 Sprechblase (Abfrage), 15.9 Fenster.",
     "Zweck: jede Abfrage mit Entscheidung. Technisch: .pop (AD-Bean presentation, Art popover). Gezeichnet wird sie hier (popover.js), Lage und Wachsen kommen von menu. Fenster zeichnet sheet, Hinweisfenster alert.",
-    "So liegt es auf dem Stapel (H-1 bis H-9 aus arbeit/APD-149 Grobentwurf V-3.md): nur ein Menü oder eine Sprechblase zugleich, Untermenü nur eine Ebene, nur ein Fenster, Hinweisfenster warten in einer Reihe, das Menü schließt vor dem Fenster oder Hinweis daraus. H-6 ist der Durchlass, H-8 heißt: nur eine laufende Aktion (Teilen, Dateiauswahl) zur Zeit.",
+    "So liegt es auf dem Stapel (H-1 bis H-9 aus notes/APD-149 Grobentwurf V-3.md): nur ein Menü oder eine Sprechblase zugleich, Untermenü nur eine Ebene, nur ein Fenster, Hinweisfenster warten in einer Reihe, das Menü schließt vor dem Fenster oder Hinweis daraus. H-6 ist der Durchlass, H-8 heißt: nur eine laufende Aktion (Teilen, Dateiauswahl) zur Zeit.",
     "Durchlass heißt: Bei offenem Menü bleibt nur die Kopfzeile seiner Schaltfläche bedienbar. Mit ‚eingegraut‘ ist die Abdunkelung Schwarz 20 % gemeint, die der Fenster beträgt 35 % (sheet, R-4.6).",
     "Genannte Regeln an anderer Stelle: R-4.12 (erst fragen, dann zerstören) in commands, R-4.5 (passt immer auf den Bildschirm) in keyboardlayoutguide, der Teil von R-4.3 zur Meldung in alert. ⌘F aus R-4.7 setzt searchfield um. R-8.1 gilt für die ganze Ansicht: Seitenleiste und stehen bleibender Eintrag liegen bei splitview, scrollview und scrollanchor.",
     "ui.js legt die eine Bean der Seite an (AD.presentation). Auch die Dateiauswahl der Bean backup legt ihren Eintrag auf diesen Stapel, getönt und freigegeben wird nur hier (APD-149/J-10). Vor jedem Seitenwechsel in der Navigation wird der Stapel geleert (APD-149/J-7).",

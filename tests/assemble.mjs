@@ -1,4 +1,4 @@
-// AppDesign · Prüfung von werkzeug/assemble.mjs und der Ordner in v6/ (Umsetzungsplan Schritt 1.1, APD-149/O-1 bis APD-149/O-9)
+// AppDesign · Prüfung von tools/assemble.mjs und der Ordner in v6/ (Umsetzungsplan Schritt 1.1, APD-149/O-1 bis APD-149/O-9)
 // Zusammengesetzt sind ui.js, design.css und serviceworker.js Zeichen für Zeichen gleich wie die Fassung in v6/order.json; jede Abweichung in einer Kopie auf Zeit wird rot.
 // Aufruf: node tests/assemble.mjs (braucht kein Playwright). Gegenproben, müssen rot werden:
 //   --gegenprobe compare   das Werkzeug vergleicht nicht · --gegenprobe list   es meldet keine Datei, die in order.json fehlt · --gegenprobe rest   es meldet kein übriges Stück
@@ -15,7 +15,7 @@ const read = f => readFileSync(f, 'utf8'), MARK = '/* ===== part ===== */\n', OU
 process.on('exit', () => rmSync(dir, { recursive: true, force: true }));
 
 const tool = join(dir, 'assemble.mjs'), WEAKER = { compare: ['if (d) errors.push(d);', ''], list: ['errors.push(`${path} steht nicht in order.json`)', 'void 0'], rest: ['errors.push(`${path}: ${list.length} Stücke, in order.json nur ${n}`)', 'void 0'] };
-let code = read(`${root}werkzeug/assemble.mjs`);
+let code = read(`${root}tools/assemble.mjs`);
 if (broken) { const [from, to] = WEAKER[broken] ?? []; if (!from || !code.includes(from)) { console.error(`✗ assemble: Gegenprobe ‚${broken}‘ gibt es nicht oder sie passt nicht mehr`); process.exit(2); } code = code.replace(from, () => to); }
 writeFileSync(tool, code);
 const run = (base, ...args) => { const r = spawnSync(process.execPath, [tool, '--root', base, ...args], { encoding: 'utf8' }); return { code: r.status, text: r.stdout + r.stderr }; };
@@ -47,7 +47,7 @@ red('APD-149/O-6', 'ein doppelt genanntes Stück', ({ editOrder }) => editOrder(
 red('APD-149/O-7', 'eine Ergebnisdatei, die in order.json fehlt', ({ editOrder, v6 }) => { editOrder(o => { delete o['serviceworker.js']; }); rmSync(join(v6, 'beans/serviceworker/bean.js')); }, /serviceworker\.js fehlt in order\.json/);
 
 // O-8 jede Bean der Liste hat einen Ordner mit Code; ihr CSS liegt bei ihr, in base/ nur Regeln für mehrere (shared.css)
-const beans = [...read(`${root}README - Designrichtlinie allgemein.md`).split('**Liste der AD-Beans**')[1].split('### 15.1 ')[0].matchAll(/^\| `([a-z]+)` \|/gm)].map(m => m[1]);
+const beans = [...read(`${root}Designmodell.md`).split('**Liste der AD-Beans**')[1].split('### 15.1 ')[0].matchAll(/^\| `([a-z]+)` \|/gm)].map(m => m[1]);
 const css = read(join(root, order.source, 'design.css')), plain = t => t.replace(/\/\*[\s\S]*?\*\//g, '');
 check(beans.length >= 35, `APD-149/O-8 die Liste der AD-Beans hat nur ${beans.length} Einträge`);
 for (const b of beans) {

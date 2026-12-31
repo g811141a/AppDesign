@@ -33,7 +33,7 @@
     "Die 80 ms sind die Einstellung delay, die 10 px allowableMovement. Welche Zeilen grau werden, sagt rows.",
     "Die Auswahl-Kapsel ist die Bean segmentedcontrol. Die blaue Tönung bei offenem Menü oder Fenster gehört zur Bean sourcehighlight. Das Anheben beim langen Drücken (R-3.5) macht die Bean longpress.",
     "Zur Verzögerung in Rollbereichen gibt es Vergleichswerte anderer Frameworks: Framework7 wartet 80 ms, Ionic 100 ms (APD-38/T-33).",
-    "Abschnittsnummern in Klammern (z. B. 15.12) meinen die Designrichtlinie allgemein."
+    "Abschnittsnummern in Klammern (z. B. 15.12) meinen das Designmodell."
   ],
   "sources": [
     { "title": "Apple: isHighlighted", "url": "https://developer.apple.com/documentation/uikit/uicontrol/ishighlighted", "checked": "2026-12-26", "text": "Ein Bedienelement zeichnet sich hervorgehoben, solange der Finger es drückt; ohne Druck ist der Wert aus. Daher kommt der Name der Bean." },

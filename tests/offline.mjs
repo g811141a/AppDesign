@@ -5,7 +5,7 @@
 //   1. ohne Netz neu öffnen → App erscheint (Inhalt und AppDesign-Fassung geladen)
 //   2. ohne Netz unter anderer Adresse (index.html?…) → App erscheint
 //   3. Netz hängt → App erscheint nach höchstens 3 s aus dem Speicher (Grenze mit Spielraum: 4,5 s)
-// Seit 4.15.0 (APD-6, Testfall-Liste APD-6/F-1 bis APD-6/F-16 in arbeit/APD-6 Muster und Testfall-Liste.md) zusätzlich der Offline-Hinweis:
+// Seit 4.15.0 (APD-6, Testfall-Liste APD-6/F-1 bis APD-6/F-16 in notes/APD-6 Muster und Testfall-Liste.md) zusätzlich der Offline-Hinweis:
 //   in 1–3 erscheint die Meldung ‚Du bist offline‘ und – wo die Seitenleiste bzw. Startliste sichtbar ist – die graue Zeile;
 //   4. Wechsel (Safari meldet offline/online): Meldung, Zeile, Lage der Meldung (im Bild, neben der Seitenleiste, nicht über
 //      ‚Nach oben / Ans Ende‘ und der Zeile), Kontrast, verschwindet nach 4 s, ‚Wieder online‘, schnelles Hin und Her, Drehen,
@@ -21,7 +21,7 @@
 // unter https (Ursprung https://offline.test/, Dateien über p.route) genau eine Anmeldung von sw.js mit updateViaCache 'none', unter http (der eigene
 // Webserver) keine. Aufgezeichnet wird nur der Aufruf von register (kein echter Service Worker); die Ansichten melden ihn wie bisher selbst an,
 // weil der Webserver http spricht.
-// Seit 5.5.0 (APD-142, AD-Bean serviceworker; Testfall-Liste arbeit/APD-142 0025 Muster serviceworker.md Abschnitt 6): APD-6/F-1 bis F-17 laufen unverändert gegen
+// Seit 5.5.0 (APD-142, AD-Bean serviceworker; Testfall-Liste notes/APD-142 0025 Muster serviceworker.md Abschnitt 6): APD-6/F-1 bis F-17 laufen unverändert gegen
 // die sw.js mit 5 Zeilen (APD-142/S-3), dazu
 //   APD-142/S-4 je Ansicht: nach dem Einrichten liegt genau ein Speicher (CACHE) mit genau stored der Bean – die Dateien der App, ui.js und design.css der
 //       eigenen Fassung; stored liest die Prüfung aus der Bean selbst (sw.js und serviceworker.js der Fassung in node:vm), timeout 3000

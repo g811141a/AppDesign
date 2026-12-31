@@ -52,7 +52,7 @@
     { "id": "R-1.13", "see": "base" }
   ],
   "notes": [
-    "‚Auch der Abgleichbericht nutzt sie‘ meint diese Bean. ‚Fenster 7‘ meint Abschnitt 7 der Designrichtlinie, die Regeln für Fenster stehen bei der Bean sheet.",
+    "‚Auch der Abgleichbericht nutzt sie‘ meint diese Bean. ‚Fenster 7‘ meint Abschnitt 7 des Designmodells, die Regeln für Fenster stehen bei der Bean sheet.",
     "Ein Smiley als Zeichen steht am Zeilenanfang wie ein Aufzählungspunkt: Folgezeilen beginnen unter dem Text, nicht unter dem Smiley (R-6.3).",
     "Technisch: AD-Bean quicklook (Liste in 15) – Vorschau, HTML über das Teilen-Menü, PDF über das Drucken-Menü, Meldung und Backup-Erinnerung; die App gibt nur Inhalt und Dateinamen.",
     "Ausgabe ist die fertige Datei: HTML zum Teilen oder PDF zum Drucken und Sichern. Die Vorschau zeigt dieselbe Datei im Fenster der App. Die Kapsel [PDF · Teilen] steht dort oben rechts.",
@@ -62,9 +62,9 @@
     "‚Aus der Vorschau darüber‘ heißt: Wird aus der offenen Vorschau geteilt, liegt das Hinweisfenster über ihr. Die Erinnerung an ein Backup kommt von der Bean backup, nie nach Abbruch oder Fehler.",
     "outputCss(scope) ist der gemeinsame Stil für jede Ausgabe, scope die eigene CSS-Klasse. --kopf-verlauf, --th-line und --shadow-1 sind Variablen aus design.css. Der Abgleichbericht gehört zur Bean backup.",
     "Die gelbe Markierung beschreibt R-6.1. Zebra heißt: jede zweite Zeile leicht grau.",
-    "Seine Regeln in der Designrichtlinie stehen in: 9. Tabellen (App, HTML und PDF). 10. Ausgabe, Teilen und Meldungen. 15.13 Tabelle. Siehe 9; Regeln R-6.1 bis R-6.3.",
+    "Seine Regeln im Designmodell stehen in: 9. Tabellen (App, HTML und PDF). 10. Ausgabe, Teilen und Meldungen. 15.13 Tabelle. Siehe 9; Regeln R-6.1 bis R-6.3.",
     "Apple: HIG – Lists and tables",
-    "Abschnittsnummern in Klammern (z. B. 15.18) meinen die Designrichtlinie allgemein, Nummern wie R-1.5 ihren Regelkatalog."
+    "Abschnittsnummern in Klammern (z. B. 15.18) meinen das Designmodell, Nummern wie R-1.5 ihren Regelkatalog."
   ],
   "sources": [
     { "title": "HIG – Activity views", "url": "https://developer.apple.com/design/human-interface-guidelines/activity-views", "checked": "2026-12-25", "text": "Das Teilen-Menü öffnet man mit der Schaltfläche Teilen, es enthält auch Aktionen wie das Sichern in Dateien und das Drucken. Wir öffnen es für die HTML-Datei mit genau dieser Schaltfläche und bauen es nicht nach." },

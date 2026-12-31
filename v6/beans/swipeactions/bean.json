@@ -44,7 +44,7 @@
     "Löschen fragt nur, wenn es endgültig ist (R-4.12). Hat die App ‚Zuletzt gelöscht‘ (Bean recentlydeleted), verschiebt ‚Löschen‘ den Eintrag ohne Abfrage dorthin. Die Abfrage ist eine Sprechblase der Bean presentation, sie wächst aus der Kapsel (R-4.13).",
     "R-7.5 ist die Regel für Navigation und Gesten (Bean splitview): Nach 10 px entscheidet sich, ob gewischt oder gerollt wird. R-1.12 regelt sonst alle Gleitbewegungen mit 0,35 s Antwortzeit.",
     "Bei Apple steht die erste Aktion der Liste ganz außen. Bei uns ist es die letzte, denn Kontextmenü und Wischen bekommen dieselbe Liste, und dort steht ‚Löschen‘ unten.",
-    "Abschnittsnummern in Klammern (z. B. 15.4) meinen die Designrichtlinie allgemein."
+    "Abschnittsnummern in Klammern (z. B. 15.4) meinen das Designmodell."
   ],
   "sources": [
     { "title": "SwiftUI – swipeActions(edge:allowsFullSwipe:content:)", "url": "https://developer.apple.com/documentation/swiftui/view/swipeactions(edge:allowsfullswipe:content:)", "checked": "2026-11-17", "text": "Eine Zeile bekommt eigene Aktionen, von Haus aus am hinteren Rand. Zerstörende sind rot, und volles Durchwischen löst die erste aus. Wir übernehmen Namen, Rand und Rot, aber nicht das Durchwischen." },
