@@ -4,7 +4,7 @@ Hier entsteht AppDesign 6. Es ist die Fassung 5.26.0, in Dateien zerlegt: eine j
 
 | Ordner | Inhalt |
 |---|---|
-| `base/` | Grundlage: was mehrere brauchen. `shared.css` enthält Regeln, die für mehrere Beans zugleich gelten, `components.css` Bausteine ohne eigene Bean |
+| `base/` | Grundlage: was mehrere brauchen. `shared.js` enthält Hilfen, die mehrere Beans und Anschlüsse brauchen, `shared.css` enthält Regeln, die für mehrere Beans zugleich gelten, `components.css` Bausteine ohne eigene Bean |
 | `beans/<kennung>/` | eine Bean: Code in `bean.js`, Aussehen in `bean.css`, Steckbrief in `bean.json` |
 | `ports/<name>/` | Anschluss an das Gerät |
 | `order.json` | in welcher Reihenfolge die Stücke zusammengehören |
