@@ -18,7 +18,7 @@
 //   createLongpress(element, { minimumPressDuration, allowableMovement, liftDelay }) – je Element (AD.createLongpress)
 //   l.disconnect() – nimmt alle Hörer ab
 //   l.on('longpress', ({ element }) => …) – Frist erreicht · l.on('tap', ({ element }) => …) – kurz angetippt; on gibt eine Abmelde-Funktion zurück
-const LANG_WEG = 10, LANG_HEBEN = 150, LANG_DAUER = 600;
+const LANG_HEBEN = 150, LANG_DAUER = 600;
 function createLongpress(element, { minimumPressDuration = LANG_DAUER, allowableMovement = LANG_WEG, liftDelay = LANG_HEBEN } = {}) {
   const hoerer = { longpress: new Set(), tap: new Set() }, btn = element, weg = [];
   const melde = name => hoerer[name].forEach(fn => { try { fn({ element }); } catch (e) { console.error(e); } });
@@ -53,8 +53,8 @@ function createLongpress(element, { minimumPressDuration = LANG_DAUER, allowable
     stop();
     fired = false; x0 = e.clientX; y0 = e.clientY;
     addEventListener('scroll', rollt, { capture: true, passive: true });
-    heben = setTimeout(() => { heben = null; if (!navZug?.aktiv && !swipeZieht) anheben(); }, liftDelay);
-    timer = setTimeout(() => { stop(); if (navZug?.aktiv || swipeZieht) return; fired = true; highlight.clear(); melde('longpress'); }, minimumPressDuration);   // seit 4.30.0: nicht während einer Wischgeste (APD-61)
+    heben = setTimeout(() => { heben = null; if (!gesture.active('column', 'row')) anheben(); }, liftDelay);
+    timer = setTimeout(() => { stop(); if (gesture.active('column', 'row')) return; fired = true; highlight.clear(); melde('longpress'); }, minimumPressDuration);   // seit 4.30.0: nicht während einer Wischgeste (APD-61)
   });
   hoere('pointermove', e => { if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > allowableMovement) stop(); });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => hoere(ev, stop));

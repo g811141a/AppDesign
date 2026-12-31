@@ -1,10 +1,10 @@
 {
   "source": "fassung/5.26.0",
-  "code": "d27567a41f36d425",
+  "code": "10c03a0822ffa5cf",
   "rings": {
-    "listed": [["alert","highlight","largecontentviewer","longpress","presentation","scrollview","splitview","swipeactions"]],
-    "withoutBase": [["alert","field","highlight","keyboardlayoutguide","largecontentviewer","longpress","menu","presentation","scrollview","sheet","sourcehighlight","splitview","swipeactions"]],
-    "all": [["alert","base","field","highlight","keyboardlayoutguide","largecontentviewer","liveregion","longpress","menu","presentation","scrollview","segmentedcontrol","sheet","sourcehighlight","splitview","swipeactions"]]
+    "listed": [["alert","presentation"],["highlight","largecontentviewer"]],
+    "withoutBase": [["alert","keyboardlayoutguide","menu","presentation","scrollview","sheet","sourcehighlight"],["highlight","largecontentviewer"]],
+    "all": [["alert","base","field","highlight","keyboardlayoutguide","largecontentviewer","liveregion","longpress","menu","presentation","scrollview","segmentedcontrol","sheet","sourcehighlight"]]
   },
   "uses": {
     "alert": {
@@ -62,18 +62,14 @@
       "segmentedcontrol": ["segmentedcontrol"]
     },
     "expansiontooltip": {
-      "base": ["istAbbruch","tastenStapel","verbrauchen"],
-      "longpress": ["LANG_WEG"],
-      "menu": ["popoverMargins"],
-      "sheet": ["sheetDrag"],
-      "splitview": ["navZug"]
+      "base": ["LANG_WEG","gesture","istAbbruch","tastenStapel","verbrauchen"],
+      "menu": ["popoverMargins"]
     },
     "field": {
-      "base": ["bewegungRuhig","dlg","textInput"],
+      "base": ["bewegungRuhig","dlg","klickVerschlucken","textInput"],
       "highlight": ["highlight"],
       "largecontentviewer": ["BAR_ITEMS"],
-      "liveregion": ["liveregion"],
-      "menu": ["klickVerschlucken"]
+      "liveregion": ["liveregion"]
     },
     "guidedform": {
       "base": ["bewegungRuhig","esc","ic"],
@@ -83,8 +79,8 @@
       "sheet": ["refreshOk"]
     },
     "highlight": {
-      "largecontentviewer": ["largeContentClick"],
-      "longpress": ["LANG_WEG"]
+      "base": ["LANG_WEG"],
+      "largecontentviewer": ["largeContentClick"]
     },
     "keyboardlayoutguide": {
       "alert": ["alertLayouts"],
@@ -92,19 +88,15 @@
       "scrollview": ["keepTurning","scrollview"]
     },
     "largecontentviewer": {
-      "base": ["esc","istAbbruch","verbrauchen"],
-      "highlight": ["highlight","pressScale"],
-      "longpress": ["LANG_WEG"],
-      "sheet": ["sheetDrag"],
-      "splitview": ["navZug"]
+      "base": ["LANG_WEG","esc","gesture","istAbbruch","verbrauchen"],
+      "highlight": ["highlight","pressScale"]
     },
     "liveregion": {
       "base": ["dlg","msg"]
     },
     "longpress": {
-      "highlight": ["highlight"],
-      "splitview": ["navZug"],
-      "swipeactions": ["swipeZieht"]
+      "base": ["LANG_WEG","gesture"],
+      "highlight": ["highlight"]
     },
     "measure": {
       "base": ["AD_VERSION","bewegungRuhig","eventLog","messId"],
@@ -115,7 +107,7 @@
       "scrollview": ["SCROLLVIEW_PART","scrollview"]
     },
     "menu": {
-      "base": ["ICONS","bewegungRuhig","esc","ic","sideFootRect","wiederFinden"],
+      "base": ["ICONS","SCHICHT_WEG","bewegungRuhig","esc","ic","klickVerschlucken","sideFootRect","wiederFinden"],
       "keyboardlayoutguide": ["kbOffen","safeRand"],
       "sourcehighlight": ["sourcehighlight"]
     },
@@ -144,13 +136,12 @@
     },
     "presentation": {
       "alert": ["alert"],
-      "base": ["GLEIT_AUF_MS","GLEIT_FEDER","OHNE_STAPEL","bewegungRuhig","dlg","esc","focus","fokusZurueck","istAbbruch","msg","sperreAusser","tastenStapel","verbrauchen","wiederFinden"],
+      "base": ["GLEIT_AUF_MS","GLEIT_FEDER","OHNE_STAPEL","SCHICHT_WEG","bewegungRuhig","dlg","esc","focus","fokusZurueck","istAbbruch","klickVerschlucken","msg","sperreAusser","tastenStapel","verbrauchen","wiederFinden"],
       "longpress": ["createLongpress"],
-      "menu": ["SCHICHT_WEG","blockingLayer","floating","klickVerschlucken","liveAnchor","mehrKippen","menuHtml","placeAt","popoverMargins","replaceSoon","schrumpfen","wachsen"],
+      "menu": ["blockingLayer","floating","liveAnchor","mehrKippen","menuHtml","placeAt","popoverMargins","replaceSoon","schrumpfen","wachsen"],
       "scrollview": ["unlockPage"],
       "sheet": ["createSheetGhost","endReveal","openDialogInner","sheetClosedOffset","sheetDirty","sheetRevealSel"],
-      "sourcehighlight": ["sourcehighlight"],
-      "swipeactions": ["schleierFrei"]
+      "sourcehighlight": ["sourcehighlight"]
     },
     "quicklook": {
       "base": ["dlg","esc"],
@@ -173,10 +164,8 @@
       "sourcehighlight": ["sourcehighlight"]
     },
     "scrollview": {
-      "base": ["GLEIT_AUF_MS","bewegungRuhig","dlg","eventLog","gleitFeder","ic","msg"],
-      "keyboardlayoutguide": ["kbOffen","nachTastatur","platzVon"],
-      "sheet": ["sheetDrag"],
-      "splitview": ["navKlassen","navZug"]
+      "base": ["GLEIT_AUF_MS","bewegungRuhig","dlg","eventLog","gesture","gleitFeder","ic","msg"],
+      "keyboardlayoutguide": ["kbOffen","nachTastatur","platzVon"]
     },
     "searchfield": {
       "base": ["dlg","esc","focus","ic","isPhone","msg"],
@@ -189,7 +178,7 @@
     },
     "serviceworker": {},
     "sheet": {
-      "base": ["FOKUSBAR","GLEIT_AUF_MS","GLEIT_FEDER","GLEIT_MIN_MS","GLEIT_ZU","GLEIT_ZU_MS","bewegungRuhig","dlg","dlgVorher","focus","fokusNachFenster","ic","msg","tastenStapel","verbrauchen"],
+      "base": ["FOKUSBAR","GLEIT_AUF_MS","GLEIT_FEDER","GLEIT_MIN_MS","GLEIT_ZU","GLEIT_ZU_MS","bewegungRuhig","dlg","dlgVorher","focus","fokusNachFenster","gesture","ic","msg","tastenStapel","verbrauchen"],
       "field": ["field"],
       "highlight": ["highlight"],
       "keyboardlayoutguide": ["FELD","dlgFest","placeDialogs","seitenHoehe"],
@@ -208,22 +197,21 @@
       "sheet": ["endReveal"]
     },
     "splitview": {
-      "base": ["GLEIT_AUF_MS","GLEIT_FEDER","GLEIT_MIN_MS","GLEIT_ZU","GLEIT_ZU_MS","bewegungRuhig","compactWidth","dlg","eventLog","focus","isPhone","msg"],
+      "base": ["GLEIT_AUF_MS","GLEIT_FEDER","GLEIT_MIN_MS","GLEIT_ZU","GLEIT_ZU_MS","NAV_ENTSCHEID","NAV_HALTEN","NAV_WAAGRECHT","bewegungRuhig","compactWidth","dlg","eventLog","focus","gesture","isPhone","msg"],
       "highlight": ["highlight"],
       "keyboardlayoutguide": ["kbOffen","nachTastatur"],
       "presentation": ["dismissPresented"],
-      "scrollview": ["keepTurnReported","keepTurnedFrom","restoreTurn","scrollview","updateFab"],
-      "swipeactions": ["swipeFaengt"]
+      "scrollview": ["keepTurnReported","keepTurnedFrom","onUpdate","restoreTurn","scrollview","updateFab"]
     },
     "storage": {
       "port:storage": ["storage"],
       "presentation": ["presentation"]
     },
     "swipeactions": {
-      "base": ["bewegungRuhig","dlg","esc","eventLog","focus","ic","istAbbruch","msg","tastenStapel","verbrauchen"],
+      "base": ["NAV_ENTSCHEID","NAV_HALTEN","NAV_WAAGRECHT","bewegungRuhig","dlg","esc","eventLog","focus","gesture","ic","istAbbruch","msg","tastenStapel","verbrauchen"],
       "highlight": ["highlight"],
       "keyboardlayoutguide": ["kbOffen"],
-      "splitview": ["NAV_ENTSCHEID","NAV_HALTEN","NAV_WAAGRECHT"]
+      "presentation": ["schleierFrei"]
     },
     "textview": {
       "base": ["graphemes","isEmoji"],

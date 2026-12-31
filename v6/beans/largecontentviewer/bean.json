@@ -5,7 +5,7 @@
   "summary": "Ab der Textgröße AX1 zeigt langes Drücken auf eine Schaltfläche einer Leiste ihr Icon und ihren Namen groß in der Mitte; Gleiten wechselt, Loslassen über einer Schaltfläche löst sie aus.",
   "since": "5.20.0",
   "scope": "app",
-  "requires": ["highlight", "longpress", "sheet", "splitview"],
+  "requires": ["highlight"],
   "optional": [],
   "ports": [],
   "settings": {

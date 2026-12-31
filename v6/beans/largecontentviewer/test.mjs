@@ -1,5 +1,6 @@
 // Prüfungen der Bean largecontentviewer (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs largecontentviewer. Die Fälle L-1 bis L-9 (APD-104) stammen aus tests/ablauf.mjs (checkGrossanzeige), Y-43 aus tests/katalog.mjs.
 // Anderswo geprüft: R-1.10 Größe der Leisten navigationbar, sheet; R-1.13 tests/beans.mjs. createLargecontentviewer ist nicht öffentlich, darum nur die eine Bean der Seite mit der Voreinstellung von items. ‚Keine Lupe‘ ist nur am Gerät zu sehen.
+import { longpressHandle } from '../longpress/handle.mjs';
 import { largecontentviewerHandle } from './handle.mjs';
 
 const behaviour = { dark: false };
@@ -35,6 +36,10 @@ export default {
       await open(t); t.is('APD-104/L-6 über 10 px vor 0,6 s: nichts', await t.page.locator(X).evaluate(async b => { const r = b.getBoundingClientRect(), send = (type, dx) => b.dispatchEvent(new PointerEvent(type, { pointerId: 42, pointerType: 'touch', isPrimary: true, clientX: r.x + 9 + dx, clientY: r.y + 9, bubbles: true, cancelable: true })); send('pointerdown', 0); send('pointermove', 14); await new Promise(r => setTimeout(r, 750)); const c = AD.largecontentviewer.current; send('pointerup', 14); return c; }), null); await t.settle();
       const h = largecontentviewerHandle(t.page); await h.down(X); await t.page.evaluate(() => { document.querySelector('.dlg-body').dispatchEvent(new Event('scroll')); }); await t.settle(); t.is('vorher gerollt: nichts', await h.isOpen(), false); await release(t, h);
     }, behaviour],
+    ['Das Fenster folgt dem Finger', async t => {   // 9 px: weit genug zum Ziehen (8 px), nah genug für langes Drücken (10 px)
+      await open(t); const f = longpressHandle(t.page, X), current = () => largecontentviewerHandle(t.page).current(); await f.down(); await f.move(0, 9); await t.settle(); const during = [await t.page.locator('#dlg').evaluate(d => getComputedStyle(d).translate), await current()]; await f.cancel(); await t.settle();
+      await f.down(); await t.settle(); t.is('APD-104 beim Ziehen nichts, danach wieder', [...during, await current()], ['0px 9px', null, 'Abbrechen']); await f.cancel(); await t.settle(); await events(t);
+    }, behaviour],
     ['Esc (Y-43)', async t => {
       const h = largecontentviewerHandle(t.page); await open(t); await h.down(X); await t.settle(); t.is('offen', await h.isOpen(), true); await t.page.keyboard.press('Escape'); t.is('APD-136/Y-43 schließt nur die Anzeige', [await h.isOpen(), await h.current(), await sheetOpen(t.page)], [false, null, 1]); await h.up(); await t.settle(); t.is('auch das Loslassen danach löst nichts aus', await sheetOpen(t.page), 1);
     }, behaviour],
@@ -64,6 +69,7 @@ export default {
   counterchecks: {
     rule: { red: ['test'], both: true, file: 'beans/largecontentviewer/bean.js', from: "if (press.open) verbrauchen(e); hide(); clickLockUntil = performance.now() + 400;", to: 'if (press.open) verbrauchen(e); hide(); clickLockUntil = 0;', steps: ['Fenster mit AX1', 'Esc (Y-43)'] },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/largecontentviewer/bean.js', from: 'if (k && k !== press.button) show(k);', to: '', steps: ['Fenster mit AX1', 'Gehalten', 'geglitten'] },
+    dragged: { red: ['test'], file: 'beans/largecontentviewer/bean.js', from: "gesture.active('column', 'window') || ", to: '', steps: ['Fenster mit AX1', 'Das Fenster folgt'] },
     structure: { red: ['compare'], file: 'beans/largecontentviewer/bean.js', from: "view.className = 'ad-largecontentviewer';", to: "view.className = 'ad-largecontentviewer x';", steps: ['Fenster mit AX1', 'Gehalten'] },
     appearance: { red: ['picture'], file: 'beans/largecontentviewer/bean.css', from: 'text-align: center; color: var(--ink);', to: 'text-align: center; color: var(--danger);', steps: ['Fenster mit AX1', 'Gehalten'] },
   },

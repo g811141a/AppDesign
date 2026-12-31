@@ -146,6 +146,7 @@ sheetScrim.className = 'sheet-scrim';
 sheetScrim.setAttribute('aria-hidden', 'true');
 document.body.append(sheetScrim);
 let sheetOffset = 0, sheetDrag = null, sheetRun = null, sheetGhostElement = null;
+gesture.add('window', { get active() { return sheetDrag?.aktiv; } });
 const sheetClickLock = highlight.clickLock();   // seit 4.50.0 (APD-108) statt blattKlickWeg; seit 5.12.0 Sperre der AD-Bean highlight
 // Versatz, bei dem das Fenster unten ganz hinaus ist – vom Platz des Fensters in der Mitte aus (APD-72; seit 5.0.0 auch am iPhone, APD-151)
 const sheetClosedOffset = () => Math.max(innerHeight, seitenHoehe()) - Math.min(innerHeight - 1, parseFloat(dlg.style.top) || 0);

@@ -6,14 +6,6 @@
 // (pointerup), wenn der Finger bzw. die Maus auf ihr aufsetzte und höchstens SCHICHT_WEG px wanderte – am oberen Rand (iPhone quer, Home-Bildschirm)
 // schickt Safari keinen click. Den Klick danach verschluckt sie (sonst träfe er, was unter der Schicht lag, z. B. die Mehr-Schaltfläche: wieder offen);
 // ein Klick ohne pointerdown (el.click() aus dem Skript, Tastatur) schließt wie bisher.
-const SCHICHT_WEG = 20, SCHICHT_KLICK_MS = 700;
-function klickVerschlucken(x, y) {
-  const weg = e => { if (Math.hypot(e.clientX - x, e.clientY - y) > 40) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.type === 'click') aus(); };
-  const typen = ['mousedown', 'mouseup', 'click'];
-  const aus = () => { clearTimeout(t); for (const typ of typen) window.removeEventListener(typ, weg, true); };
-  for (const typ of typen) window.addEventListener(typ, weg, true);
-  const t = setTimeout(aus, SCHICHT_KLICK_MS);
-}
 function blockingLayer(schliessen = () => {}) {
   const layer = document.createElement('div');
   layer.className = 'layer';

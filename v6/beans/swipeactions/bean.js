@@ -27,10 +27,8 @@
 //   w.on('toggle', ({ row, newState: 'open' | 'closed' }) => …) → abmelden
 // Messmodus (15.21): ‚wisch kandidat‘, ‚wisch verworfen dx dy‘, ‚wisch offen|zurück gefedert|abgebrochen weg W‘ (Weg in px).
 let swipeZieht = false;                 // eine Kachel folgt gerade dem Finger – langes Drücken löst dann nicht aus (AD-Bean longpress)
-const swipeBeans = new Set();           // angemeldete Listen – die Gestenstelle (navCandidate) überlässt ihnen das Wischen auf ihren Kacheln
-const swipeFaengt = t => [...swipeBeans].some(f => f(t));
+gesture.add('row', { get active() { return swipeZieht; } });
 const SWIPE_BEDIENBAR = 'button, a[href], input, select, textarea, label, summary, [contenteditable], [role=button], [role=link], [role=menuitem], [role=switch]';
-const schleierFrei = new WeakMap();     // Kapsel → () => Rechteck der offenen Kachel samt Kapseln (bleibt beim Grau der Sprechblase frei, choosePopInner)
 function createSwipeactions(list, { rows, actions } = {}) {
   const liste = list, kacheln = rows, aktionen = actions;   // innere Namen bleiben (Zusammenarbeit 1: umbenannt wird nur die Schnittstelle)
   const masse = Object.freeze({ buttonWidth: 66, buttonHeight: 44, gap: 11, margin: 11, openAt: 0.5, overshootMax: 60, overshootGrow: 0.06,
@@ -283,7 +281,6 @@ function createSwipeactions(list, { rows, actions } = {}) {
     if (!ui.k.isConnected || fremd) { ziehenAus(); zumachen(true); }
   });
   const eigeneDrin = n => { for (let e = n; e && e !== liste; e = e.parentNode) if (eigene.has(e)) return true; return false; };
-  const faengt = t => !!kachelVon(t);
   addEventListener('pointerdown', druck, true);
   addEventListener('pointermove', zug, { capture: true, passive: false });
   addEventListener('pointerup', hoch, true);
@@ -294,7 +291,7 @@ function createSwipeactions(list, { rows, actions } = {}) {
   addEventListener('scroll', roll, { capture: true, passive: true });
   addEventListener('resize', groesse);
   mo.observe(liste, { childList: true, subtree: true });
-  swipeBeans.add(faengt);
+  const freigeben = gesture.claim(t => !!kachelVon(t));   // auf ihren Kacheln gehört das Wischen dieser Liste
   liste.classList.add('ad-swipeactions');
   liste.dataset.adBean = 'swipeactions';
   bean.close = () => { ziehenAus(); zumachen(); };
@@ -304,7 +301,7 @@ function createSwipeactions(list, { rows, actions } = {}) {
     removeEventListener('pointerup', hoch, true); removeEventListener('pointercancel', abbruch, true); removeEventListener('click', klick, true);
     removeEventListener('touchmove', touch, { capture: true }); document.removeEventListener('keydown', taste, true);
     removeEventListener('scroll', roll, { capture: true }); removeEventListener('resize', groesse);
-    mo.disconnect(); swipeBeans.delete(faengt);
+    mo.disconnect(); freigeben();
     liste.classList.remove('ad-swipeactions'); delete liste.dataset.adBean;
     bean.close = () => {}; bean.disconnect = () => {};
   };

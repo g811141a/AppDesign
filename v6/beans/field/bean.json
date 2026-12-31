@@ -5,7 +5,7 @@
   "summary": "Was jedes Textfeld von selbst macht, auch ein später eingefügtes: ⓧ zum Leeren und danach Rückgängig, Cursor am Ende, Mitwachsen, Großbuchstabe am Zeilenanfang (im Fenster), keine doppelten Leerzeichen, ‚Fertig‘ auf der Eingabetaste – dazu die Fehlermeldung unter dem Feld.",
   "since": "5.18.0",
   "scope": "app",
-  "requires": ["highlight", "largecontentviewer", "liveregion", "menu"],
+  "requires": ["highlight", "largecontentviewer", "liveregion"],
   "optional": [],
   "ports": [],
   "settings": {

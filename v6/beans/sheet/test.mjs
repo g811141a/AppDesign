@@ -92,10 +92,27 @@ export default {
       t.is('R-4.6 am Kopf: Tastatur zu, das Fenster folgt', await pull('.dlg-head h3', 5, 60, 100), [[true, 0], [false, 60], [false, 100]]); t.is('APD-71 auf dem Feld: ebenso', await pull('#ownA', 5, 100), [[true, 0], [false, 100]]); await h.scroll(400); await t.settle();
       t.is('im gerollten Inhalt daneben: Tastatur zu, das Fenster bleibt', await pull('.dlg-body p:nth-of-type(14)', 80), [[false, 0]]); t.is('APD-73 erst hinauf: sie bleibt, danach hinunter: sie geht zu', await pull('.dlg-body p:nth-of-type(14)', -60, -55, -20), [[true, 0], [true, 0], [false, 0]]); t.is('waagerecht: sie bleibt', await (async () => { await t.page.locator('#ownA').evaluate(e => e.focus({ preventScroll: true })); const f = longpressHandle(t.page, '#dlg .dlg-head h3'); await f.down(); await f.move(60, 10); await f.up(); return (await h.voice()).focus; })(), 'ownA'); await closeAll(t);
     }, behaviour],
+    // 9 px: weit genug, dass das Fenster folgt (8 px), und nah genug, dass langes Drücken noch gilt (10 px). Bliebe das Ziehen hängen, käme die Großanzeige nie wieder
+    ['Ziehen und Großanzeige (R-2.6)', async t => {
+      await closeAll(t); await t.textSize('ax1'); const { width, height } = t.page.viewportSize(), out = {}, body = '<p>Inhalt</p>', call = work => t.page.evaluate(work), shown = () => call(() => AD.largecontentviewer.current?.getAttribute('aria-label') ?? null), shut = () => call(() => AD.presentation.dismiss(AD.presentation.top));
+      let h = await present(t, 'Ziehen', body); const f = longpressHandle(t.page, '#dlgX');
+      const ends = {
+        losgelassen: () => f.up(), abgebrochen: () => f.cancel(), gedreht: async () => { await t.resize(height, width); await f.cancel(); await t.resize(width, height); }, geschlossen: async () => { await shut(); return longpressHandle(t.page, t.phone ? '#back' : '#sideMore'); },   // dann auf einer Schaltfläche der Seite
+        'zweiter Finger': async () => { await call(() => { for (const type of ['pointerdown', 'pointerup']) document.querySelector('#dlg').dispatchEvent(new PointerEvent(type, { pointerId: 48, isPrimary: false, bubbles: true, cancelable: true })); }); await t.settle(); await f.cancel(); },
+      };
+      for (const [name, end] of Object.entries(ends)) {
+        await f.down(); await f.move(0, 9); await t.settle(); const during = [(await h.layout()).shift, await shown()]; const next = await end() ?? f; await t.settle(); if (next === f && !await h.isOpen()) h = await present(t, 'Ziehen', body);
+        await next.down(); await t.settle(); out[name] = [...during, await shown()]; await next.cancel(); await t.settle(); if (next !== f) h = await present(t, 'Ziehen', body);
+      }
+      t.is('[so weit folgt das Fenster, dabei gezeigt, danach gezeigt]', out, { ...Object.fromEntries(Object.keys(ends).map(n => [n, [9, null, 'Abbrechen']])), geschlossen: [9, null, t.phone ? 'AD-Beans' : 'Mehr'] }); await closeAll(t); await t.textSize(null);
+    }, behaviour],
   ],
   counterchecks: {
     rule: { red: ['test'], both: true, file: 'beans/sheet/bean.js', from: "aria-label=\"${check ? 'Abbrechen' : 'Schließen'}\"", to: "aria-label=\"${check ? 'Schließen' : 'Abbrechen'}\"", steps: ['Fenster offen'] },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/sheet/bean.js', from: 'if (o > 0 && sheetDirty?.()) o *= SHEET_RESISTANCE;', to: '', steps: ['Fenster offen', 'Etwas geändert', 'Zäh gezogen'] },
+    unreported: { red: ['test'], file: 'beans/sheet/bean.js', from: "gesture.add('window', { get active() { return sheetDrag?.aktiv; } });", to: '', steps: ['Ziehen und Großanzeige'] },
+    stuck: { red: ['test'], file: 'beans/sheet/bean.js', from: 'get active() { return sheetDrag?.aktiv; }', to: 'get active() { return this.on ||= sheetDrag?.aktiv; }', steps: ['Ziehen und Großanzeige'] },   // das Ziehen bleibt hängen: die Großanzeige kommt nie wieder
+    closedStuck: { red: ['test'], both: true, file: 'beans/sheet/bean.js', from: "if (!H.classList.contains('sheet-open')) return;\n  sheetDrag = null;", to: "if (!H.classList.contains('sheet-open')) return;", steps: ['Ziehen und Großanzeige'] },
     structure: { red: ['compare'], file: 'beans/sheet/bean.js', from: "if (s) { s.id ||= d.id + 'Zusatz'; d.setAttribute('aria-describedby', s.id); } else d.removeAttribute('aria-describedby');", to: "d.setAttribute('aria-describedby', 'x');", steps: ['Ohne Häkchen'] },
     appearance: { red: ['picture'], file: 'beans/sheet/bean.css', from: 'dialog::backdrop { background: rgba(0,0,0,.35); }', to: 'dialog::backdrop { background: rgba(0,0,0,.35); } .dlg-head h3 { color: #060; }', steps: ['Fenster offen'] },
     contrast: { red: ['accessibility'], both: true, file: 'beans/sheet/bean.css', from: 'dialog::backdrop { background: rgba(0,0,0,.35); }', to: 'dialog::backdrop { background: rgba(0,0,0,.35); } .dlg-head h3 { color: #aaa; }', steps: ['Fenster offen'], theme: 'light' },   // im Fenster misst axe-core nicht, die eigene Rechnung schon

@@ -5,7 +5,7 @@
   "summary": "Ist der Titel einer Kopfzeile mit ‚…‘ gekürzt, zeigt langes Drücken ihn ganz in einer Sprechblase darunter – bis zum nächsten Tippen, Rollen, Esc oder Drehen.",
   "since": "5.20.0",
   "scope": "app",
-  "requires": ["longpress", "menu", "sheet", "splitview"],
+  "requires": ["menu"],
   "optional": [],
   "ports": [],
   "settings": {

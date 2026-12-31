@@ -128,7 +128,7 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
       const start = titelTipp; titelTipp = null;
       if (!scrollsToTop) return;
       if (start === null || performance.now() - start >= 600 || e.defaultPrevented) return;   // nur kurzes Antippen (R-2.5: lang = Blase)
-      if (navZug?.aktiv || sheetDrag?.aktiv || /(^|\s)(nav-|sheet-gliding|sheet-dragging)/.test(document.documentElement.className)) return;
+      if (gesture.active('column', 'window') || /(^|\s)(nav-|sheet-gliding|sheet-dragging)/.test(document.documentElement.className)) return;
       const treffer = TITEL_OBEN.find(([s]) => e.target.closest?.(s));
       const el = treffer && treffer[1](e.target.closest(treffer[0]));
       if (!el || el.scrollTop <= 0) return;   // H-4: schon oben
@@ -326,6 +326,8 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
   // bleibt, sie wird nur niedriger); gemessen wird mit ihrer vollen Höhe, damit sie nicht zwischen da und weg springt.
   let fabH = 0;
   const fabKnoepfe = f => [f.querySelector('button:first-of-type'), f.querySelector('button:last-of-type')];
+  // Wer nach jedem Aufbau der Seite etwas neu bestimmt, meldet sich mit onUpdate an. Es läuft sofort, am Ende von updateFab (Umsetzungsplan Schritt 2.2)
+  const updated = new Set(), onUpdate = fn => { updated.add(fn); };
   function updateFab() {
     const f = capsule;
     const [oben, unten] = fabKnoepfe(f), e = bean.element, vv = window.visualViewport;
@@ -340,7 +342,7 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
     const raum = e ? Math.min(e.getBoundingClientRect().bottom, vv ? vv.offsetTop + vv.height : innerHeight) - e.getBoundingClientRect().top : Infinity;
     f.classList.toggle('unavailable', bean.max <= 1 || (oben.hidden && unten.hidden) || raum < (fabH || 97) + 32);
     schnellZeigen(false);
-    navKlassen();   // nach jedem Aufbau: wo gewischt werden kann, hängt auch vom Inhalt ab (z. B. erst ein offener Eintrag)
+    updated.forEach(fn => fn());
   }
   // R-1.9 (seit 4.35.0, M2): mit ‚Bewegung reduzieren‘ springen ‚Nach oben / Ans Ende‘ direkt, der Inhalt blendet in 0,15 s über
   // (WCAG 2.3.3; Apple rollt beim Antippen der Statusleiste auch dann) – sonst rollen sie sanft
@@ -482,7 +484,7 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
     keepPlace,
     on(name, fn) { const l = listeners[name]; if (!l || typeof fn !== 'function') return () => {}; l.add(fn); return () => { l.delete(fn); }; },
     [SCROLLVIEW_PART]: {
-      onRoll, leisteHoehe, listenHold, listenTitle, listenButtons, listenTurn, updateFab, lockPage, unlockPage, holdAlign, restoreTop, restoreTurn, KEEP_SEL, keepTurnedFrom, keepTurning, keepTurnReported,
+      onRoll, onUpdate, leisteHoehe, listenHold, listenTitle, listenButtons, listenTurn, updateFab, lockPage, unlockPage, holdAlign, restoreTop, restoreTurn, KEEP_SEL, keepTurnedFrom, keepTurning, keepTurnReported,
       get textName() { return textName; }, get textPx() { return textPx(); },
     },
   };
@@ -490,7 +492,7 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
 }
 const scrollview = createScrollview(document.body);
 // Teile, die andere Bausteine von ui.js brauchen (Fenster, Kopfzeile, splitview, scrollanchor, Hervorheben); die Apps kennen sie nicht
-const { onRoll, lockPage, unlockPage, holdAlign, updateFab, restoreTop, restoreTurn, KEEP_SEL, keepTurnedFrom, keepTurning, keepTurnReported } = scrollview[SCROLLVIEW_PART];
+const { onRoll, onUpdate, lockPage, unlockPage, holdAlign, updateFab, restoreTop, restoreTurn, KEEP_SEL, keepTurnedFrom, keepTurning, keepTurnReported } = scrollview[SCROLLVIEW_PART];
 
 /* ===== part ===== */
 scrollview[SCROLLVIEW_PART].listenHold();   // Seite still: Hörer an dieser Stelle der Reihe
