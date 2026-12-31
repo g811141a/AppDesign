@@ -11,19 +11,9 @@
 - **Zusammenarbeitsmodell 3.36.0, Zentralkern-Architektur 1.1.0, Umsetzungsplan 1.2.0.** Die PDF im Bean-Katalog sind noch die alten.
 - 0079 ist beendet, kein Hilfsagent läuft mehr. 0080 ist die eine Hauptsitzung. Zwischen dem 26. und 31.12.2026 ruhte die Arbeit.
 
-## 2. Nächster Schritt (sofort beginnen)
+## 2. Nächster Schritt (Stand 31.12.2026, Sitzung 0080)
 
-1. **Einrichten:** ReiseLogBuch klonen, Playwright und Verweise für Chromium nach `CLAUDE.md`.
-2. **Zwei offene Fragen stellen.** Das Fenster dazu wurde am 26.12.2026 durch einen Neustart geschlossen, der Nutzer hat **nicht** geantwortet. Vorlage: `notes/APD-149 0079 Fragen Speichern und Drehen.md` (Datei zeigen, dann Fenster).
-   - Die zwei Fehler beim Speichern (`storage`, `backup`) beim Umbau beheben (Empfehlung) oder als eigene Korrekturversion?
-   - Menü und Sprechblase nach dem Drehen am iPhone ins Backlog, mit welcher Priorität (Empfehlung 2)?
-3. **Schritt 1.6, Namen,** mit einem Hilfsagenten, allein. Er kann schon vor der Antwort auf Punkt 2 beginnen. Hinweise in Abschnitt 3.
-4. **Danach, mit den neuen Namen:**
-   - PDF von Konzept und Plan neu bauen, `catalog-pages.mjs` laufen lassen
-   - voller Lauf aller Beans in Chromium und WebKit (nach Browser und Gerät geteilt), dabei die Dauer für `los` messen
-   - der Selbsttest des Veröffentlichens (18 min) und die ganze Dokumentprüfung
-   - Liste jeder geänderten Stelle in den Regeltexten, alt und neu, für den Nutzer
-5. **Abschluss der Etappe 1:** Bericht, die gesammelten offenen Fragen mit Wortlaut (Übersicht in `notes/APD-149 0078 Stand Hilfsagenten.md`), Stand in Kapitel 1 des Plans, dann die Frage nach einer Sicherung. Etappe 2 beginnt erst mit einem eigenen Ja.
+Etappe 1 ist gebaut und geprüft, der Bericht mit allen Fragen steht in `notes/APD-149 0080 Bericht Etappe 1.md`. Offen sind die Antworten des Nutzers auf vier Fragen: Namen in `CLAUDE.md` und `.claude/settings.json` (danach `node tools/rename-paths.mjs --write`), Punkte A bis E, Sicherung, Etappe 2. Die zwei Fragen aus 0079 sind beantwortet und eingetragen (APD-207).
 
 ## 3. Hinweise zu Schritt 1.6
 
