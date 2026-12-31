@@ -9,7 +9,7 @@
 | Teil C: Tastatur und Drehen | fertig, 20 → 6 Bezüge, nachgeprüft mit vier eigenen eingebauten Fehlern, alle rot (`… 0082 Stand 2.2 Teil C.md`) |
 | Teil D: Fenster und Meldungen | fertig, 6 → 0 Bezüge, nachgeprüft mit vier eigenen eingebauten Fehlern, alle rot (`… 0082 Stand 2.2 Teil D.md`) |
 | Voller Lauf aller Beans | 156 von 156 Teilen grün (39 Beans, beide Browser, iPad und iPhone, hell und dunkel, Stand 5e3515cb), auch `field`, das zuvor gewackelt hatte |
-| Reiselogbuch in einer Kopie mit `v6/`: 25 Prüfungen zu Gesten, Tastatur, Drehen und Fenstern | ERGEBNIS-RLB |
+| Reiselogbuch in einer Kopie mit `v6/`: 25 Prüfungen zu Gesten, Tastatur, Drehen und Fenstern | 25 Prüfungen je Browser, WebKit alle grün, Chromium 24 grün. `ablauf-drehen-luecke` in Chromium war mit `v6/` in 2 von 8 Läufen rot, mit 5.26.0 in 0 von 6, dieselbe Stelle und dieselben Werte wie der Wackler APD-203. Dass der Umbau ihn häufiger macht, ist nicht ausgeschlossen. `ablauf-tastatur-still` braucht in der Kopie einen Verweis `tests/messungen` → `recordings` (Umbenennung auf dem Arbeitszweig) |
 
 ## Entscheidungen des Nutzers (31.12.2026, Sitzung AppDesign 0082, im Fenster)
 
