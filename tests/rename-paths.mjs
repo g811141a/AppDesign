@@ -19,13 +19,13 @@ const same = (id, f, want) => { if (read(f) !== want) E(id, `${f}: ‚${read(f).
 
 // ---------- ein kleines AppDesign mit den alten Namen ----------
 mkdirSync(root); git('init', '-q', '-b', 'main');
-const OLD = 'siehe `arbeit/umbau/plan.md`, `werkzeug/a.mjs` und die Designrichtlinie allgemein\n';
+const OLD = 'siehe `arbeit/umbau/APD-n Plan.md`, `werkzeug/a.mjs` und die Designrichtlinie allgemein\n';
 for (const [old] of DOCUMENTS) write(old, `# ${old.slice(9, -3)}\n`);
 write('README.md', `Das Werkzeug für die Arbeit an der Vorlage und am Katalog, ${OLD}In der Designrichtlinie 14 und in [Regeln](README%20-%20Designrichtlinie%20allgemein.md), nicht in der Designrichtlinie Reiselogbuch.\nEine Fassung hat \`fassung/5.0.0/vorlage/index.html\`.\n`);
 write('CHANGELOG.md', `# Änderungen\n\nWerkzeuge in \`werkzeug/\`.\n\n## 5.0.0 – 01.01.2030\n\n${OLD}`);
 write('BACKLOG.md', `# Offen\n\n${OLD}\n## Erledigt\n\n${OLD}`);
 write('ZUORDNUNG.md', `# Zuordnung\n\n## 9. Ordner und Dokumente\n\n| alt | neu | |\n|---|---|---|\n${[...FOLDERS.map(([a, b]) => `| \`${a}/\` | \`${b}/\` | |`), ...DOCUMENTS.map(([a, b]) => `| \`${a}\` | \`${b}\` | |`)].join('\n')}\n`);
-write('arbeit/umbau/plan.md', 'Der Plan nennt `tests/messungen/a.txt`.\n'); write('arbeit/APD-1 Notiz.md', OLD); write('werkzeug/a.mjs', "const page = 'katalog/index.html', re = /^arbeit\\/umbau\\//;\n");
+write('arbeit/umbau/APD-n Plan.md', 'Der Plan nennt `tests/messungen/a.txt`.\n'); write('arbeit/APD-n Notiz.md', OLD); write('werkzeug/a.mjs', "const page = 'katalog/index.html', re = /^arbeit\\/umbau\\//;\n");
 write('katalog/index.html', '<p>Katalog</p>\n'); write('katalog/entwurf/x.js', '1;\n'); write('vorlage/index.html', '<p>Vorlage</p>\n'); write('apple-referenz/README.md', '# Bilder\n'); write('tests/messungen/a.txt', 'werkzeug/a.mjs\n');
 write('v6/base/x.js', '// werkzeug/a.mjs\n'); write('v6/base/x.json', '{ "file": "werkzeug/a.mjs" }\n'); write('v5/ui.js', '// werkzeug/a.mjs\n'); write('v4/ui.js', '// werkzeug/a.mjs\n'); write('fassung/5.0.0/README - Designrichtlinie allgemein.md', OLD);
 write('.gitignore', 'werkzeug/out/\n'); write('werkzeug/out/zahl.json', '{}\n');
@@ -35,14 +35,14 @@ git('add', '-A'); git('commit', '-qm', 'Anfang');
 const fixed = ['v6/base/x.js', 'v5/ui.js', 'v4/ui.js', 'fassung/5.0.0/README - Designrichtlinie allgemein.md'], before = Object.fromEntries(fixed.map(f => [f, read(f)]));
 const shown = run(); if (shown.code || !/ℹ würde umziehen: /.test(shown.text) || git('status', '--porcelain')) E('NA-1', `ohne --write soll nichts geschehen: ${shown.text.slice(-200)}`);
 const wrote = run('--write'); if (wrote.code) E('NA-1', `--write bricht ab: ${wrote.text.slice(-300)}`);
-for (const f of ['notes/rebuild/plan.md', 'notes/APD-1 Notiz.md', 'tools/a.mjs', 'tools/out/zahl.json', 'catalog/index.html', 'catalog/drafts/x.js', 'template/index.html', 'references/README.md', 'tests/recordings/a.txt', ...DOCUMENTS.map(d => d[1])]) if (!existsSync(join(root, f))) E('NA-1', `${f} fehlt nach dem Umzug`);
+for (const f of ['notes/rebuild/APD-n Plan.md', 'notes/APD-n Notiz.md', 'tools/a.mjs', 'tools/out/zahl.json', 'catalog/index.html', 'catalog/drafts/x.js', 'template/index.html', 'references/README.md', 'tests/recordings/a.txt', ...DOCUMENTS.map(d => d[1])]) if (!existsSync(join(root, f))) E('NA-1', `${f} fehlt nach dem Umzug`);
 for (const [old] of [...FOLDERS, ...DOCUMENTS]) if (existsSync(join(root, old))) E('NA-1', `${old} liegt noch am alten Ort`);
-const NEW = 'siehe `notes/rebuild/plan.md`, `tools/a.mjs` und das Designmodell\n';
+const NEW = 'siehe `notes/rebuild/APD-n Plan.md`, `tools/a.mjs` und das Designmodell\n';
 same('NA-1', 'README.md', `Das Werkzeug für die Arbeit an der Vorlage und am Katalog, ${NEW}Im Designmodell 14 und in [Regeln](Designmodell.md), nicht in der Designrichtlinie Reiselogbuch.\nEine Fassung hat \`fassung/5.0.0/vorlage/index.html\`.\n`);
-same('NA-1', 'tools/a.mjs', "const page = 'catalog/index.html', re = /^notes\\/rebuild\\//;\n"); same('NA-1', 'notes/rebuild/plan.md', 'Der Plan nennt `tests/recordings/a.txt`.\n'); same('NA-1', 'v6/base/x.json', '{ "file": "tools/a.mjs" }\n'); same('NA-1', '.gitignore', 'tools/out/\n');
+same('NA-1', 'tools/a.mjs', "const page = 'catalog/index.html', re = /^notes\\/rebuild\\//;\n"); same('NA-1', 'notes/rebuild/APD-n Plan.md', 'Der Plan nennt `tests/recordings/a.txt`.\n'); same('NA-1', 'v6/base/x.json', '{ "file": "tools/a.mjs" }\n'); same('NA-1', '.gitignore', 'tools/out/\n');
 for (const f of fixed) same('NA-2', f, before[f]);
 same('NA-2', 'CHANGELOG.md', `# Änderungen\n\nWerkzeuge in \`tools/\`.\n\n## 5.0.0 – 01.01.2030\n\n${OLD}`); same('NA-2', 'BACKLOG.md', `# Offen\n\n${NEW}\n## Erledigt\n\n${OLD}`);
-same('NA-2', 'notes/APD-1 Notiz.md', OLD); same('NA-2', 'tests/recordings/a.txt', 'werkzeug/a.mjs\n');
+same('NA-2', 'notes/APD-n Notiz.md', OLD); same('NA-2', 'tests/recordings/a.txt', 'werkzeug/a.mjs\n');
 git('add', '-A'); git('commit', '-qm', 'Umzug');
 for (const f of ['index.html', 'entwurf/index.html']) write(`katalog/${f}`, readFileSync(join(here, 'katalog', f), 'utf8').replace(/ Prüfung: \S+/, ''));   // die Seiten der alten Adresse bleiben dort liegen
 git('add', '-A'); git('commit', '-qm', 'Alte Adresse');
@@ -51,7 +51,7 @@ const clean = run('--check'); if (clean.code || !/^✓ Namen/m.test(clean.text))
 
 // ---------- NA-5 Gegenproben: [was, Datei, Änderung, Meldung oder null = bleibt grün] ----------
 const plus = t => s => s + t, CASES = [
-  ['alter Ordner im Satz', 'README.md', plus('Neu in `arbeit/plan.md`.\n'), /README\.md:\d+: alter Name ‚arbeit‘/],
+  ['alter Ordner im Satz', 'README.md', plus('Neu in `arbeit/APD-n Plan.md`.\n'), /README\.md:\d+: alter Name ‚arbeit‘/],
   ['alter Ordner, zusammengesetzt', 'README.md', plus('Neu in `tests/messungen`.\n'), /alter Name ‚tests\/messungen‘/],
   ['alter Name eines Dokuments', 'README.md', plus('Neu in `README - Zusammenarbeit allgemein.md`.\n'), /alter Name ‚README - Zusammenarbeit allgemein\.md‘/],
   ['alter Name im Satz', 'README.md', plus('Das steht in der Designrichtlinie 13.\n'), /alter Name ‚in der Designrichtlinie‘/],
@@ -61,16 +61,16 @@ const plus = t => s => s + t, CASES = [
   ['innerer Ordner allein', 'README.md', plus('Neu in `entwurf/x.js`.\n'), /alter Name ‚entwurf\/‘/],
   ['alter Name in einem Steckbrief', 'v6/base/x.json', () => '{ "file": "werkzeug/a.mjs" }\n', /v6\/base\/x\.json:1: alter Name ‚werkzeug‘/],
   ['Verweis auf eine Datei, die es nicht gibt', 'README.md', plus('Siehe `tools/fehlt.mjs`.\n'), /‚tools\/fehlt\.mjs‘ gibt es nicht/],
-  ['Verweis mit Leerzeichen ins Leere', 'README.md', plus('Siehe `notes/APD-9 Fehlt ganz.md`.\n'), /‚notes\/APD-9 Fehlt ganz\.md‘ gibt es nicht/],
+  ['Verweis mit Leerzeichen ins Leere', 'README.md', plus('Siehe `notes/APD-n Fehlt ganz.md`.\n'), /‚notes\/APD-n Fehlt ganz\.md‘ gibt es nicht/],
   ['Link ins Leere', 'README.md', plus('[Plan](Plan.md)\n'), /Link ‚Plan\.md‘ führt ins Leere/],
-  ['Datei am alten Ort', 'arbeit/neu.md', () => 'Text\n', /arbeit\/neu\.md liegt noch am alten Ort, neu notes\/neu\.md/],
+  ['Datei am alten Ort', 'arbeit/APD-n neu.md', () => 'Text\n', /arbeit\/APD-n neu\.md liegt noch am alten Ort, neu notes\/APD-n neu\.md/],
   ['weitere Seite an der alten Adresse', 'katalog/neu.html', () => '<p>Text</p>\n', /katalog\/neu\.html liegt noch am alten Ort/],
   ['Dokument fehlt', 'Designmodell.md', () => null, /Designmodell\.md fehlt/],
   ['Zeile fehlt in ZUORDNUNG.md', 'ZUORDNUNG.md', s => s.replace(/^\| `vorlage\/`.*\n/m, ''), /‚vorlage → template‘ fehlt/],
   ['unbekannte Zeile in ZUORDNUNG.md', 'ZUORDNUNG.md', plus('| `alt/` | `neu/` | |\n'), /‚alt → neu‘ kennt tools\/rename-paths\.mjs nicht/],
   ['alter Name in einem Eintrag des CHANGELOG', 'CHANGELOG.md', plus('Neu in `werkzeug/a.mjs`.\n'), null],
   ['alter Name unter ‚Erledigt‘', 'BACKLOG.md', plus('Neu in `werkzeug/a.mjs`.\n'), null],
-  ['alter Name in einem Arbeitsdokument', 'notes/APD-1 Notiz.md', plus('Neu in `werkzeug/a.mjs`.\n'), null],
+  ['alter Name in einem Arbeitsdokument', 'notes/APD-n Notiz.md', plus('Neu in `werkzeug/a.mjs`.\n'), null],
   ['gewöhnliche Wörter', 'README.md', plus('Werkzeug, Arbeit, Vorlage und Katalog; ein Entwurf vor dem Umbau.\n'), null],
 ];
 for (const [what, f, change, want] of CASES) {
