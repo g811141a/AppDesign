@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 1.2.2** · Stand 31.12.2026 · freigegeben
+**Version 1.2.3** · Stand 31.12.2026 · freigegeben
 
 ## 0. Wozu dieser Plan
 
@@ -211,7 +211,7 @@ Ab Schritt 2.5 können mehrere gleichzeitig arbeiten, Hilfsagenten oder weitere 
 |---|---|---|
 | 3.1 Stile | zwei Formen, zwei Farbkombinationen mit vollständigen Farbpaaren, alle in einer Datei mit Auswahl am Dokument (8.4), Abstände nur noch in zehn Stufen, neue Bean `badge` für Marken, Zahlen gleich breit (8.17) | die Vorgabe sieht aus wie vorher, jeder Stil besteht seine Prüfung, beim Start blitzt kein falscher Stil auf. 244 von 282 Abständen passen schon, die übrigen 38 siehst du vorher im Bean-Katalog |
 | 3.2 Sprachen | alle Texte der Beans auf Deutsch und Englisch, gemeinsame Aktionen mit festem Wort | kein Text im Code, nichts abgeschnitten, Gleiches heißt überall gleich |
-| 3.3 Werkzeuge | App anlegen, Paket und Testversion bauen, Fassung heben, Prüfauswahl | eine leere App entsteht mit einem Befehl und ist grün |
+| 3.3 Werkzeuge | App anlegen, Paket und Testversion bauen, Fassung heben, Prüfauswahl, Typen für Apps aus den Steckbriefen (Nucleus/E-56), fehlende Angaben dafür trägt jede Bean beim Umbau in Etappe 2 nach | eine leere App entsteht mit einem Befehl und ist grün |
 | 3.4 Mehrere Apps nebeneinander | eigene Namen, eigene Datenbank, eigene Offline-Dateien (APD-202) | zwei Apps stören einander in der Prüfung nicht |
 | 3.5 Packliste | zuerst ihr eigenes Repo `PackListe` auf GitHub anlegen, nur mit deinem Ja; dabei klären wir das Kürzel fürs Backlog und ob es öffentlich ist. Dann die erste App nach dem Zielbild | alle Punkte aus Zentralkern-Architektur 8.1 erfüllt |
 | 3.6 Rückweg proben | eine fehlerhafte Version zurücknehmen | Daten sind danach vollständig |
@@ -356,6 +356,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 1.2.3 | 31.12.2026 | Schritt 2.1 fertig, Entscheidungen dazu (Nutzer 31.12.2026, Sitzung AppDesign 0081, im Fenster): keine Web Components, Typen aus den Steckbriefen in Schritt 3.3 |
 | 1.2.2 | 31.12.2026 | Nur der Stand: Etappe 1 erledigt, Sicherung erstellt, Etappe 2 freigegeben (Nutzer 31.12.2026, Sitzung AppDesign 0080, im Fenster) |
 | 1.2.1 | 31.12.2026 | Nur der Stand: Etappe 1 bis auf die Antworten des Nutzers fertig; Ordner und Dokumente heißen wie in Schritt 1.6 |
 | 1.2.0 | 26.12.2026 | Stand der Etappen 0 und 1, Oxlint entschieden (1.3), Ringe berichtigt (5), Zusammenarbeit 0 Nr. 2 und 10 erst in Etappe 3 (7); alte Fehler werden beim Umbau ihrer Bean behoben (3); Nutzer 26.12.2026, Sitzung AppDesign 0079, im Fenster |

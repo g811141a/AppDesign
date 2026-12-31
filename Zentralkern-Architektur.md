@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 1.1.1** · Stand 31.12.2026 · freigegeben
+**Version 1.2.0** · Stand 31.12.2026 · freigegeben
 
 ## 0. Über dieses Dokument
 
@@ -2054,7 +2054,7 @@ console.log(red ? `${red} rot` : 'Fachregeln: alles in Ordnung'); process.exitCo
 5. **Keine Prüfung wird gelockert,** um grün zu werden.
 6. **Tippen wie ein Finger:** Berührungen dauern in der Prüfung so lange wie in Wirklichkeit (rund 130 ms). Zu kurze Tipps übersehen Fehler.
 7. **Auch das Unerwartete:** Gewürfelte Abläufe tippen, drehen, speichern und gleichen in zufälliger Folge ab. Der Startwert steht im Bericht, damit sich jeder Fund wiederholen lässt.
-8. **Fehler im Code vor dem ersten Test:** Unbekannte und doppelte Namen meldet das Werkzeug beim Bauen. Falsche Typen, etwa Text statt Zahl, findet der fertige Prüfer von TypeScript. Ob er für alle Beans kommt, entscheidet ein Versuch (15.11, 22.3).
+8. **Fehler im Code vor dem ersten Test:** Unbekannte und doppelte Namen meldet das Werkzeug beim Bauen. Falsche Einstellungen in einer App, etwa Text statt Zahl, findet der fertige Prüfer von TypeScript mit Typen aus den Steckbriefen (15.11).
 9. **Gespeichert heißt: nach einem Neustart der App noch da.**
 10. **Alles auf einmal:** Eine Prüfung nennt alle Abweichungen, nicht nur die erste.
 11. **Kein heimliches Netz:** Ein unerwarteter Netzaufruf ist rot.
@@ -2108,6 +2108,7 @@ Das Werkzeug `tools/layers.mjs` liest den Code und vergleicht ihn mit der Tabell
 | **Grundlage** | irgendeinen Teil darüber benutzt | dorthin verschieben, wo es gebraucht wird |
 
 - **Gerät** heißt: Speicher, Dateien, Teilen, Drucken, Zwischenablage und Netz. Das darf nur ein Anschluss.
+- **CSS-Klassen:** Eine Klasse `.ad-<name>` benutzt nur die Bean, die so heißt. Andere nehmen ihre Schnittstelle oder eine CSS-Variable (7.6).
 - **Ausnahmen** stehen mit Grund in einer kurzen Liste, z. B. die Notansicht (16.7). Sie muss auch laufen, wenn sonst nichts mehr geht.
 - **Gegenprobe:** Zu jeder Zeile der Tabelle gibt es einen eingebauten Verstoß, der rot werden muss.
 
@@ -2121,7 +2122,7 @@ Was es schon gut und kostenlos gibt, bauen wir nicht selbst. Diese quelloffenen 
 | **Stryker** | baut selbst Fehler in den Code ein und nennt jeden, den keine Prüfung bemerkt; automatische Gegenprobe (15.5) | Code, der ohne Browser geprüft wird, vor jeder Hauptversion und wenn er sich ändert |
 | **Gitleaks** | sucht Passwörter und Schlüssel, die nicht in ein öffentliches Repo gehören | vor jedem Hochladen und vor jeder Veröffentlichung |
 | **axe-core** | prüft Namen für VoiceOver, Rollen und Kontrast | jede Bean im Bean-Katalog, jede Ansicht der Vorlage |
-| **Prüfer von TypeScript** | findet falsche Typen | Versuch mit `decimal` (22.3) |
+| **Prüfer von TypeScript** | findet falsche Namen und Werte beim Einstellen von Beans | jede App, mit Typen aus den Steckbriefen |
 
 **Drei Grenzen gelten für alle:**
 1. **Nie ausgeliefert:** Keine App enthält etwas davon.
@@ -2612,6 +2613,8 @@ Alle am 24. und 25.12.2026 in der Sitzung AppDesign 0063, wenn nicht anders ange
 | **Nucleus/E-52** | Bei gleichem Zeitpunkt wählen alle Geräte nach einer festen Regel denselben Wert (11.3; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) | sonst behielten zwei Geräte auf Dauer verschiedene Werte |
 | **Nucleus/E-53** | Gitleaks kommt dazu, Oxlint ersetzt ESLint im Versuch, Sicherheitsprüfung für den Server vorgemerkt (15.11, 18.4; Nutzer 25.12.2026, Sitzung AppDesign 0076, im Fenster) | die Repos sind öffentlich; Oxlint findet dasselbe mit 2 statt 77 Paketen |
 | **Nucleus/E-54** | Die Schichten prüft ein eigenes kleines Werkzeug, nicht Oxlint (15.10; Nutzer 26.12.2026, Sitzung AppDesign 0079, im Fenster) | im Vergleich übersah es 1 statt 5 von 17 Schreibweisen, und Oxlint hätte kaum eigenen Code gespart |
+| **Nucleus/E-55** | Beans bleiben Funktionen mit `disconnect()`, keine Web Components. Die Prüfung der Schichten meldet CSS-Klassen anderer Beans (15.10; Nutzer 31.12.2026, Sitzung AppDesign 0081, im Fenster) | im Versuch mit `decimal` fielen mit Abschirmung ⓧ, ‚Fertig‘, Bezeichnung und Vorschau aus, ohne sie schützt es nichts |
+| **Nucleus/E-56** | Typprüfung nur für die Schnittstellen: Die Typen entstehen aus den Steckbriefen und prüfen die Apps, im Code der Beans stehen keine (15.11; Nutzer 31.12.2026, Sitzung AppDesign 0081, im Fenster) | in den Beans fand sie nichts, was unsere Prüfungen übersahen, in einer App alle 8 eingebauten Fehler |
 | **Nucleus/E-25** | Ist am Gerät keine der angebotenen Sprachen eingestellt, gilt Deutsch | Vorgabe des Nutzers |
 
 ### 22.2 Technische Festlegungen
@@ -2633,8 +2636,6 @@ Nucleus/E-6 (ein gemeinsames `ui.js` für alle Apps) ist verworfen. Nucleus/E-10
 
 | Frage | Wann entschieden |
 |---|---|
-| Beans zusätzlich als Web Components abschirmen? | nach einem Versuch mit einer einfachen Bean |
-| Typprüfung für alle Beans? Typen stehen als Kommentare (JSDoc) im Code, der fertige Prüfer von TypeScript vergleicht den Code damit. Es gelten die drei Grenzen aus 15.11, und der Code bleibt JavaScript (Nucleus/E-50) | nach dem Versuch mit `decimal` entscheidet der Nutzer; bringt er nichts oder macht er zu viel Arbeit, entfällt sie (Nutzer 24.12.2026) |
 | Zweck und Einsatzort der Kommerzanwendung | vor ihrem Beginn |
 | Technik des Hilfsprogramms für den Agenten | vor seinem Beginn |
 
@@ -2717,6 +2718,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 1.2.0 | 31.12.2026 | Keine Web Components, Typprüfung nur für die Schnittstellen (Nucleus/E-55, Nucleus/E-56), Prüfung fremder CSS-Klassen (15.10) |
 | 1.1.1 | 31.12.2026 | Gemeinsame Prüfung der Eingabefelder ist gebaut, 7.9 nennt ihre Datei (Umsetzungsplan 2.1) |
 | 1.1.0 | 26.12.2026 | Eigene Prüfung der Schichten statt Oxlint (15.10, 15.11, 22.3, Nucleus/E-54; Nutzer 26.12.2026, Sitzung AppDesign 0079, im Fenster); Nachträge aus Etappe 1: weitere Felder im Steckbrief (7.3), Vorbilder einer App (13.4) |
 | 1.0.0 | 25.12.2026 | Freigegeben, Inhalt wie 0.31.0 (Nutzer 25.12.2026, Sitzung AppDesign 0077, im Fenster) |
