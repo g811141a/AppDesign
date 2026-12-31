@@ -15,7 +15,8 @@
 | 1.3c axe-core je Bean | fertig, nachgeprüft (`… 0079 Stand 1.3c axe.md`) |
 | 1.4 Safari-Modell | fertig |
 | 1.2b Seiten ‚Regeln‘, ‚Dokumente‘, ‚Quellen‘ im Bean-Katalog | fertig, nachgeprüft (`… 0079 Stand 1.2b.md`), Bilder in `notes/APD-149 0079 Katalogseiten/` |
-| 1.6 Namen | in Arbeit: Skript und Klärung fertig, umbenannt noch nichts (`… 0080 Stand 1.6.md`) |
+| 1.6 Namen | umbenannt und geprüft (`… 0080 Stand 1.6.md`). Offen: `CLAUDE.md` und `.claude/settings.json`, sie warten auf das Ja des Nutzers in der Sitzung. Danach `node tools/rename-paths.mjs --write` |
+| Abschluss | PDF gebaut, Dokumentprüfung bis auf `CLAUDE.md` grün. Voller Lauf aller Beans und `veroeffentlichen-selbsttest.mjs` laufen seit 31.12.2026, 11:35 UTC, in einer Kopie außerhalb des Repos |
 
 ## Kleine Punkte für die Hauptsitzung
 
