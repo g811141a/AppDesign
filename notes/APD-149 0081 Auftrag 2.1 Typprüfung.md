@@ -22,4 +22,4 @@ Der Nutzer entscheidet danach, ob alle Beans Typen bekommen (Zentralkern-Archite
 ## Fertig, wenn
 
 - `notes/APD-149 0081 Versuch Typprüfung.md` steht, höchstens drei Seiten, vorn Empfehlung und Tabelle mit den wichtigsten Zahlen, hinten so viel, dass es jemand wiederholen kann
-- Stand-Datei `notes/APD-149 0081 Stand 2.1 Typprüfung.md` nur, falls du unterbrochen wirst
+- Eine Stand-Datei nur, falls du unterbrochen wirst (kam nicht vor, Ergebnis: `notes/APD-149 0081 Ergebnis Typprüfung.md`)
