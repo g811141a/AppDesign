@@ -1,6 +1,6 @@
 # Etappe 1: Stand der Hilfsagenten (Hauptsitzung führt diese Liste)
 
-**Stand 26.12.2026** · geführt von Sitzung AppDesign 0079
+**Stand 31.12.2026** · geführt von Sitzung AppDesign 0079
 
 | Auftrag | Stand |
 |---|---|
@@ -10,7 +10,7 @@
 | 1.2 und 1.5 Grundlage: `sources.json` und Abweichungen; die rund 1.000 Sätze bleiben bis 4.5 in der Designrichtlinie | fertig, nachgeprüft (`… 0079 Stand 1.2 Grundlage.md`) |
 | 1.3a Schichten, Oxlint, Gitleaks | fertig, nachgeprüft |
 | 1.3b Teil 1: Gerüst mit `decimal`, `segmentedcontrol`, `alert` | fertig, nachgeprüft mit eigenen eingebauten Fehlern (`… 0079 Stand 1.3b.md`) |
-| 1.3b Teil 2: übrige Beans in den Gruppen A bis F (`… 0079 Auftrag Bean-Prüfungen.md`) | A, B, D und E fertig, C in der Abnahme, F läuft |
+| 1.3b Teil 2: übrige Beans in den Gruppen A bis F (`… 0079 Auftrag Bean-Prüfungen.md`) | alle sechs fertig; ein Lauf über alle Beans zusammen steht aus |
 | 1.3c Stryker | fertig, nachgeprüft (`… 0079 Stand 1.3c Stryker.md`) |
 | 1.3c axe-core je Bean | fertig, nachgeprüft (`… 0079 Stand 1.3c axe.md`) |
 | 1.4 Safari-Modell | fertig |
@@ -56,4 +56,4 @@
 
 ## Übergabe
 
-0078 hat am 26.12.2026 an 0079 übergeben, als kein Hilfsagent mehr lief. Ab hier führt 0079 diese Liste.
+0079 hat am 31.12.2026 an 0080 übergeben, als kein Hilfsagent mehr lief. Gemeinsamer Auftrag für neue Hilfsagenten: `arbeit/APD-149 0078 Auftrag Hilfsagenten.md`. Ab hier führt 0080 diese Liste.

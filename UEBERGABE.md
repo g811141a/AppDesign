@@ -1,62 +1,59 @@
 # Übergabe an die nächste Sitzung
 
-**Stand 26.12.2026** · geschrieben in ‚AppDesign 0078‘ vor der Arbeitsgrenze, mitten in Etappe 1 (Zusammenarbeitsmodell 0 Nr. 13). Gilt auf dem Zweig `bau-0063-nacht`, auf `main` steht eine ältere. Nächste Chatnummer: **0079**, danach 0080. Sitzungsgröße 0078: rund 431.852 Token, nie zusammengefasst.
+**Stand 31.12.2026** · geschrieben in ‚AppDesign 0079‘ an der Arbeitsgrenze, kurz vor dem Ende von Etappe 1 (Zusammenarbeitsmodell 0 Nr. 13). Gilt auf dem Zweig `bau-0063-nacht`, auf `main` steht eine ältere. Nächste Chatnummer: **0080**, danach 0081. Sitzungsgröße 0079: rund 459.000 Token, nie zusammengefasst.
 
 ## 1. Lagebild
 
 - **Veröffentlicht (`main`):** AppDesign 5.27.0, Reiselogbuch 3.83.0 (lädt AppDesign 5.26.0), ReiseLogBuch-Import 1.6.0. Keine Version vorbereitet.
-- **Kein Usertest offen.** Das Lagebild meldet P-147, P-148, P-154, P-155 und P-158. Die ersten vier sind geprüft und stehen nur im falschen Abschnitt, P-158 ist ‚alles ok‘. Eingetragen wird das mit der nächsten Version des Reiselogbuchs.
+- **Kein Usertest offen.** Das Lagebild meldet P-147, P-148, P-154, P-155 und P-158, alle sind geprüft und stehen nur im falschen Abschnitt. Eingetragen wird das mit der nächsten Version des Reiselogbuchs.
 - **Reiselogbuch ruht** bis Etappe 4. Ausnahme: Fehler, die Daten verlieren oder verfälschen.
-- **Etappe 1 läuft, Ja des Nutzers vom 25.12.2026.** Er schläft und will, dass bis zum Morgen selbständig weitergearbeitet wird: `arbeit/APD-149 0078 Nacht 25.12.2026.md`.
-- **Sicherung des Projekts** vom 25.12.2026 ist übergeben, Wiederherstellung geprüft. In die Tabelle in Kapitel 1 des Plans eintragen.
-- **Zusammenarbeitsmodell 3.35.0:** Der Hook `PreCompact` ist die zweite Sicherung gegen das Zusammenfassen.
-- 0078 ist beendet. 0079 ist die eine Hauptsitzung.
+- **Etappe 1 läuft, Ja des Nutzers vom 25.12.2026.** Fertig ist alles bis auf Schritt 1.6 (Namen) und den Abschluss.
+- **Zusammenarbeitsmodell 3.36.0, Zentralkern-Architektur 1.1.0, Umsetzungsplan 1.2.0.** Die PDF im Bean-Katalog sind noch die alten.
+- 0079 ist beendet, kein Hilfsagent läuft mehr. 0080 ist die eine Hauptsitzung. Zwischen dem 26. und 31.12.2026 ruhte die Arbeit.
 
 ## 2. Nächster Schritt (sofort beginnen)
 
-1. **Kurz prüfen,** ob `~/.claude/settings.json` jetzt auch `PreCompact` enthält (Setup-Skript seit 25.12.2026 geändert, in einer frischen Sitzung noch unbewiesen).
-2. **Einrichten:** ReiseLogBuch klonen, Playwright und Verweise für Chromium nach `CLAUDE.md`.
-3. **Etappe 1 fortsetzen** mit Hilfsagenten, jeder mit `arbeit/APD-149 0078 Auftrag Hilfsagenten.md`. Übersicht, kleine Punkte und gesammelte Fragen: `arbeit/APD-149 0078 Stand Hilfsagenten.md`. Offen, in dieser Reihenfolge:
+1. **Einrichten:** ReiseLogBuch klonen, Playwright und Verweise für Chromium nach `CLAUDE.md`.
+2. **Zwei offene Fragen stellen.** Das Fenster dazu wurde am 26.12.2026 durch einen Neustart geschlossen, der Nutzer hat **nicht** geantwortet. Vorlage: `arbeit/APD-149 0079 Fragen Speichern und Drehen.md` (Datei zeigen, dann Fenster).
+   - Die zwei Fehler beim Speichern (`storage`, `backup`) beim Umbau beheben (Empfehlung) oder als eigene Korrekturversion?
+   - Menü und Sprechblase nach dem Drehen am iPhone ins Backlog, mit welcher Priorität (Empfehlung 2)?
+3. **Schritt 1.6, Namen,** mit einem Hilfsagenten, allein. Er kann schon vor der Antwort auf Punkt 2 beginnen. Hinweise in Abschnitt 3.
+4. **Danach, mit den neuen Namen:**
+   - PDF von Konzept und Plan neu bauen, `catalog-pages.mjs` laufen lassen
+   - voller Lauf aller Beans in Chromium und WebKit (nach Browser und Gerät geteilt), dabei die Dauer für `los` messen
+   - der Selbsttest des Veröffentlichens (18 min) und die ganze Dokumentprüfung
+   - Liste jeder geänderten Stelle in den Regeltexten, alt und neu, für den Nutzer
+5. **Abschluss der Etappe 1:** Bericht, die gesammelten offenen Fragen mit Wortlaut (Übersicht in `arbeit/APD-149 0078 Stand Hilfsagenten.md`), Stand in Kapitel 1 des Plans, dann die Frage nach einer Sicherung. Etappe 2 beginnt erst mit einem eigenen Ja.
 
-| Auftrag | Hinweise |
-|---|---|
-| **1.3b** Prüfung je Bean im Katalog, alt gegen neu, Bildvergleich, Meldung unbekannter und doppelter Namen | mit Browser, zuerst das Gerüst an einer Bean, dann der Rest. Ein eingebauter Unterschied muss in allen dreien rot werden |
-| **1.3c** axe-core je Bean, Stryker für Code ohne Browser | Konzept 15.11. Unsere Regeln gehen vor, Ausnahmen mit Grund |
-| **1.2 und 1.5, Grundlage** | Empfehlung: jetzt nur `sources.json` und die Abweichungen der Grundlage. Die rund 1.000 Sätze ohne Bean bleiben in der Designrichtlinie, denn das Zusammenspiel fasst erst Schritt 4.5 neu. So im Plan nachlesen, bevor es beauftragt wird |
-| **1.2b** Seiten ‚Regeln‘, ‚Dokumente‘ und ‚Quellen‘ im Bean-Katalog | aus den Steckbriefen erzeugt, 13 Vergleichsbilder auf die Katalogseiten (Konzept 13.1, 13.4) |
-| **1.6** Namen | ganz zuletzt und allein. Der Austausch in den Regeltexten ist freigegeben, nur die Namen. Danach eine Liste jeder Stelle, alt und neu. Pfade in `.claude/settings.json` und in den neuen Werkzeugen mitziehen |
+## 3. Hinweise zu Schritt 1.6
 
-4. **Danach vorbereiten, Etappe 2 nicht beginnen:** Wortlaut der Regeln aus Kapitel 7 des Plans für Etappe 1 (R-1.13, R-1.14, Designrichtlinie 14, Zusammenarbeit 0 Nr. 2 und 10, dazu Nr. 9 mit `secrets.mjs --push`), Vorarbeit zu Etappe 2.
-5. **Am Morgen der Bericht** mit allen gesammelten Fragen, erst dann ein Auswahlfenster. In der Nacht keines, denn die Arbeit würde darauf warten.
+- **Freigegeben ist nur der Austausch der Namen,** Tabelle in `arbeit/APD-149 0078 Nacht 25.12.2026.md`. Auch der neue Wortlaut vom 26.12.2026 nennt noch `werkzeug/`.
+- **Unverändert bleiben** `fassung/`, `v4/`, `v5/` und der Code in `v6/`, der Zeichen für Zeichen 5.26.0 entspricht, auch in seinen Kommentaren. Steckbriefe, `test.mjs` und `handle.mjs` in `v6/` gehören zu den lebenden Dateien.
+- **`katalog/`:** Die alte Adresse leitet bis Schritt 4.5 weiter. Ordner `fassung` behält seinen Namen.
+- **Pfade an einer Stelle:** `PATHS` und `DOCS` in `catalog-pages.mjs`. Der Hook in `~/.claude/settings.json` kennt `tools/` schon.
+- **Das Reiselogbuch liest noch die alten Namen** (Messungen, Katalog). Vor dem Umbenennen klären, was `los` und die Probe-Kopie der App dann finden, und das Ergebnis im Bericht nennen.
+- **Nachweise ziehen mit:** Bestandsliste, Satzliste, Verteilung, `ZUORDNUNG.md` (Tabelle alt und neu).
 
-## 3. In 0078 erledigt
+## 4. In 0079 erledigt
 
-- **1.1:** `v6/` ergibt zusammengesetzt Zeichen für Zeichen 5.26.0 (`werkzeug/assemble.mjs --check`).
-- **1.2 und 1.5 für alle 39 Beans:** Steckbriefe gefüllt, jeder zugeordnete Satz nachgewiesen (`werkzeug/beans.mjs`, `werkzeug/brief.mjs <bean>`).
-- **1.3a:** Prüfung der Schichten vorläufig mit eigenem Werkzeug (`werkzeug/layers.mjs`), Vorlage `arbeit/APD-149 0078 Oxlint oder eigene Prüfung.md`. Gitleaks in `los` und vor dem Hochladen: **`node werkzeug/secrets.mjs --push origin <Zweig>` statt `git push`**.
-- **1.4:** `tests/safari-facts.json` mit allen 29 Erfahrungen, das Modell liest seine Zahlen dort. App-Prüfungen mit dem Modell: Chromium 14 von 14 grün, WebKit 12 grün, zwei wackeln (`kapsel-iphone`, `ablauf-abspielen`), `kapsel-iphone` auch mit unverändertem 5.26.0.
-- **Selbsttest des Veröffentlichens:** Ursache der acht roten Fälle behoben, sie lag nur im Selbsttest.
-- **Geheimnisse in der ganzen Geschichte:** keine gefunden. Gitleaks lief über die vollständigen Kopien aller drei Repos mit allen Zweigen (AppDesign 2144, ReiseLogBuch 750, ReiseLogBuch-Import 24 geprüfte Commits).
-- Die Zweige `probe-0078-precompact`, `probe-0-6-ohne-sperre` und `probe-0-6-mit-sperre` sind erledigt und nicht zu übernehmen.
+- **1.2 und 1.5:** `v6/base/sources.json`, alle 184 Quellen und 17 Abweichungen haben einen Ort. Seiten ‚Regeln‘, ‚Quellen‘ und ‚Dokumente‘ im Bean-Katalog, 13 Vergleichsbilder, Bilder dazu in `arbeit/APD-149 0079 Katalogseiten/`.
+- **1.3b:** `tests/bean.mjs` prüft jede Bean alt gegen neu mit Zusicherungen, Vergleich, Bild und axe-core. **Alle 38 Beans** haben `test.mjs` und `handle.mjs`, laut Hilfsagenten je Browser zweimal voll grün, Gegenproben rot. `serviceworker` bleibt bei `tests/offline.mjs`. Ein Lauf über alle zusammen steht aus.
+- **1.3c:** Stryker (655 eingebaute Fehler, 0 unbemerkt) und axe-core, beide in `los`.
+- **Entschieden (Nutzer 26.12.2026, im Fenster):** eigene Prüfung der Schichten statt Oxlint, Wortlaut der Regeln eingesetzt, alte Fehler beim Umbau ihrer Bean beheben, zwei Wackler ins Backlog (APD-205, APD-206).
+- **Alte Fehler** aus den Prüfungen stehen in den Stand-Dateien `… 0079 Stand 1.3b Gruppe A` bis `F` und `… Stand 1.3c axe`. Neu und dem Nutzer noch nicht genannt: `scrollanchor` vergisst manchmal die Lage der Liste (Zurückwischen und gleich drehen), `longpress` startet auch mit einem zweiten Finger das Kontextmenü, ohne ‚Glas‘ hat das Menü einen zu kleinen Schatten.
 
-## 4. Zu beachten
+## 5. Zu beachten
 
-- **`v6/` darf erst auf `main`, wenn eine Version mit der Korrektur in `tests/version.mjs` veröffentlicht ist** und das Reiselogbuch sie lädt. Seine Prüfungen benutzen die Dateien der festen Fassung und suchen sonst `v6/ui.js`.
+- **`v6/` darf erst auf `main`, wenn eine Version mit der Korrektur in `tests/version.mjs` veröffentlicht ist** und das Reiselogbuch sie lädt.
 - **Dokumentprüfung bis dahin:** `node werkzeug/veroeffentlichen.mjs probe`, dann in `../.probe-reiselogbuch/tests/doku-regeln.mjs` den Pfad `AppDesign/fassung/<Version>/tests/` durch `AppDesign/tests/` ersetzen, laufen lassen, danach `… probe --loeschen`.
 - **`version-regeln` ist auf dem Arbeitszweig rot,** weil `tests/` von 5.27.0 abweicht. Löst sich mit der nächsten Version, nie mit `… fassung` für 5.27.0.
-- **Verbrauch der Hilfsagenten:** Die ersten Aufträge kamen auf 300.000 bis 430.000 Token, die Gruppen der Steckbriefe auf 200.000 bis 265.000. Aufträge klein schneiden, höchstens drei bis vier zugleich.
-- **Nutzungsgrenze:** Am 25.12.2026 um etwa 23:10 UTC erreicht, Rücksetzung 23:40 UTC, die nächste vermutlich gegen 04:40 UTC. Erinnerungen stellt 0079 für sich neu, die von 0078 sind gelöscht. Unterbrochene Agenten mit `SendMessage` fortsetzen.
-- **Notizordner:** Jeder Agent nimmt einen eigenen Unterordner. Höchstens drei Browser zugleich.
-- **Kette:** 0079 hat Tiefe 4 von 8.
-
-## 5. Danach
-
-1. **Regeln nicht neu aufrollen:** Das Zusammenarbeitsmodell gilt 1:1, Änderungen nur, wenn der Betrieb es zeigt (Nutzer 25.12.2026).
-2. **Laufender Auftrag:** weiter Wege suchen, wie kein Kontext verloren geht, erproben, melden, dann Wortlaut vorlegen (Nutzer 25.12.2026, Sitzung AppDesign 0077).
-3. **Etappe 2** erst nach den Antworten zu Etappe 1, der Frage zur Sicherung und einem eigenen Ja. Vorher Kapitel 5 des Plans berichtigen: Die Ringe sind größer als beschrieben (`… Stand 1.1.md`, `… Stand 1.2a.md`).
-4. Schritt 3.5 beginnt mit dem Repo `PackListe`, nur mit Ja. Davor bekommt der Nutzer ein Muster der Packliste.
-5. Vom Nutzer kommen später: Style Guide mit Farbkombinationen, Zweck und Einsatzort der Kommerzanwendung, eine echte Ausschreibung zum Testen des Imports.
-6. **Nicht erneut vorschlagen:** jscpd, Stylelint, Biome als Formatierer, Zod und Ähnliche in der App, Regel für neue Browser-Versionen (Grok, Vorschlag C).
+- **Hochladen** immer mit `node werkzeug/secrets.mjs --push origin <Zweig>`.
+- **Nutzungsgrenze:** Drei Hilfsagenten zugleich haben sie jedes Mal nach rund 2 Stunden erreicht. Erinnerungen stellt 0080 für sich neu, von 0079 läuft keine mehr. Unterbrochene Agenten mit `SendMessage` fortsetzen.
+- **Verbrauch der Hilfsagenten:** 180.000 bis 494.000 Token je Auftrag. Eine Gruppe mit sieben Beans war zu groß, vier bis fünf sind genug.
+- **Wackler kamen fast immer daher, dass eine Prüfung nach fester Zeit maß** statt in Ruhe. Ergebnisse von Agenten stichprobenartig selbst nachlaufen lassen, einzeln und nicht nur im vollen Lauf.
+- **Laufender Auftrag:** weiter Wege suchen, wie kein Kontext verloren geht (Nutzer 25.12.2026). Regeln nicht neu aufrollen.
+- **Kette:** 0080 hat Tiefe 5 von 8.
+- **Danach:** Schritt 3.5 beginnt mit dem Repo `PackListe`, nur mit Ja, davor bekommt der Nutzer ein Muster. Später vom Nutzer: Style Guide mit Farbkombinationen, Zweck der Kommerzanwendung, eine echte Ausschreibung zum Testen des Imports. **Nicht erneut vorschlagen:** jscpd, Stylelint, Biome als Formatierer, Zod und Ähnliche in der App, Regel für neue Browser-Versionen, Oxlint.
 
 ## 6. So wird an den Dokumenten gearbeitet
 
@@ -65,7 +62,7 @@
 - **Prüfen:** `node werkzeug/architektur.mjs --check`, `node werkzeug/bestand.mjs --check` und die Dokumentprüfung aus Abschnitt 4.
 - **Nummern der Entscheidungen immer mit Präfix** (`Nucleus/E-4`), sonst wird `doku-regeln` rot.
 - **Code des Konzepts:** nach Änderungen in `arbeit/umbau/code/` erst `node werkzeug/concept-code.mjs --write`, dann PDF.
-- **Nächste freie Nummern:** Nucleus/E-54, APD-205, RLB-143, P-159.
+- **Nächste freie Nummern:** Nucleus/E-55, APD-207, RLB-143, P-159.
 
 ## 7. Grenzen, die weiter gelten
 
@@ -77,7 +74,7 @@
 ## 8. Starttext
 
 ```
-AppDesign 0079 – Etappe 1 fertigstellen
+AppDesign 0080 – Etappe 1 abschließen
 
-Du bist die neue Hauptsitzung und übernimmst von AppDesign 0078, mitten in Etappe 1. Arbeite im Repo g811141a/AppDesign auf dem Zweig bau-0063-nacht. Hol ihn zuerst frisch (git fetch origin bau-0063-nacht, dann vorspulen), der lokale Stand kann veraltet sein. Lies dort zuerst UEBERGABE.md (auf main steht eine ältere), dann die ganze README - Zusammenarbeit allgemein.md, dann in arbeit/ die Dateien ‚APD-149 0078 Nacht 25.12.2026.md‘, ‚APD-149 0078 Auftrag Hilfsagenten.md‘ und ‚APD-149 0078 Stand Hilfsagenten.md‘, vom arbeit/umbau/Umsetzungsplan.md Kapitel 4, Etappe 1. Beginne sofort mit UEBERGABE.md, Abschnitt 2. Etappe 1 mit Hilfsagenten ist freigegeben. Der Nutzer schläft: Arbeite bis zum Morgen selbständig, öffne in der Nacht kein Auswahlfenster und sammle Fragen für den Bericht am Morgen. Stell dir Erinnerungen für die Nutzungsgrenze. Etappe 2 nicht beginnen, nichts veröffentlichen, nichts auf main ohne Ja des Nutzers. Antworte deutsch, per du, kurz und verständlich.
+Du bist die neue Hauptsitzung und übernimmst von AppDesign 0079, kurz vor dem Ende von Etappe 1. Arbeite im Repo g811141a/AppDesign auf dem Zweig bau-0063-nacht. Hol ihn zuerst frisch (git fetch origin bau-0063-nacht, dann vorspulen), der lokale Stand kann veraltet sein. Lies dort zuerst UEBERGABE.md (auf main steht eine ältere), dann die ganze README - Zusammenarbeit allgemein.md, dann die Übersicht der Hilfsagenten und den gemeinsamen Auftrag, beide in UEBERGABE.md bzw. deren Übersicht genannt, und vom Umsetzungsplan Kapitel 4, Etappe 1. Beginne sofort mit UEBERGABE.md, Abschnitt 2: Zwei Fragen an den Nutzer sind noch offen, stell sie im Fenster. Etappe 1 mit Hilfsagenten ist freigegeben, darin auch Schritt 1.6 (nur der Austausch der Namen). Stell dir Erinnerungen für die Nutzungsgrenze. Etappe 2 nicht beginnen, nichts veröffentlichen, nichts auf main ohne Ja des Nutzers. Antworte deutsch, per du, kurz und verständlich.
 ```
