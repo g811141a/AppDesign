@@ -7,8 +7,9 @@
 | 2.2 Erster Ring, Teil A: Seite, Messmodus, Aufräumen (`… 0082 Auftrag 2.2 Erster Ring.md`) | fertig, 68 → 47 Bezüge, nachgeprüft mit vier eigenen eingebauten Fehlern (`… 0082 Stand 2.2 Teil A.md`) |
 | Teil B: Gesten | fertig, 47 → 20 Bezüge, nachgeprüft mit drei eigenen eingebauten Fehlern, zwei Prüflücken geschlossen (`… 0082 Stand 2.2 Teil B.md`) |
 | Teil C: Tastatur und Drehen | fertig, 20 → 6 Bezüge, nachgeprüft mit vier eigenen eingebauten Fehlern, alle rot (`… 0082 Stand 2.2 Teil C.md`) |
-| Teil D: Fenster und Meldungen | läuft seit 31.12.2026, 19:37 UTC, eigener Klon |
-| Voller Lauf aller Beans | offen, nach Teil D |
+| Teil D: Fenster und Meldungen | fertig, 6 → 0 Bezüge, nachgeprüft mit vier eigenen eingebauten Fehlern, alle rot (`… 0082 Stand 2.2 Teil D.md`) |
+| Voller Lauf aller Beans | ERGEBNIS-VOLL |
+| Reiselogbuch in einer Kopie mit `v6/`: 25 Prüfungen zu Gesten, Tastatur, Drehen und Fenstern | ERGEBNIS-RLB |
 
 ## Entscheidungen des Nutzers (31.12.2026, Sitzung AppDesign 0082, im Fenster)
 
@@ -28,3 +29,5 @@ Vorlage mit Bild: `notes/APD-149 0082 Fragen aus 0081.html`
 ## Werkzeuge
 
 - `assemble.mjs --check` merkt nicht, wenn ein umgebautes Stück in `order.json` an die falsche Stelle rutscht. Dafür gibt es jetzt `tests/listener-order.mjs`, mit Gegenprobe. Es vergleicht die Reihenfolge der Hörer alt gegen neu und merkt es, sobald sich diese dadurch ändert. Läuft am Ende jedes Schritts mit, noch von Hand.
+- **Namen und Orte aus Teil D:** `OHNE_STAPEL` benutzt nur noch `alert`, steht aber in `base/focus.js`. `fokusZurueck`, `liveAnchor` und `messId` sind alte Namen.
+- **`field` wirkt noch auf 21 Beans,** weil `sheet` die Funktion `field.sizeToFit` benutzt (Umsetzungsplan, Kapitel 5).

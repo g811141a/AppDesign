@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 1.2.3** · Stand 31.12.2026 · freigegeben
+**Version 1.2.4** · Stand 31.12.2026 · freigegeben
 
 ## 0. Wozu dieser Plan
 
@@ -20,7 +20,7 @@ Der Plan beschreibt den Weg von AppDesign 5.26.0 zum Zielbild, der Zentralkern-A
 |---|---|---|---|
 | **0. Vorbereiten** | nichts kann verloren gehen | Freigaben (Kapitel 8) | erledigt 25.12.2026 |
 | **1. Ordnen** | Code liegt je Bean in einem Ordner, Verhalten unverändert | keiner | erledigt 31.12.2026 |
-| **2. Entkoppeln** | Beans sind unabhängig, Ablauf und Anschlüsse gebaut | Usertest der Gesten im Bean-Katalog | freigegeben 31.12.2026 |
+| **2. Entkoppeln** | Beans sind unabhängig, Ablauf und Anschlüsse gebaut | Usertest der Gesten im Bean-Katalog | freigegeben 31.12.2026, 2.1 und 2.2 gebaut |
 | **3. Beweisen** | Stile, Deutsch und Englisch, Packliste | Usertest der Packliste | offen |
 | **4. Umstellen** | Reiselogbuch läuft auf AppDesign 6 | Usertest des Reiselogbuchs | offen |
 
@@ -262,7 +262,19 @@ Neun Beans benutzen einander im Kreis: `alert`, `field`, `highlight`, `largecont
 - **Die Grundlage benutzt an 12 Stellen Beans,** das verbieten die Schichten.
 - **Vierte Ursache genauer:** Nicht `longpress` räumt Felder ab, sondern die gemeinsame Hilfe `setHtml`.
 
-**Wirkung,** gemessen an 5.26.0 ohne die Teile aus Kapitel 6: Ändert sich `field`, sind heute 24 Beans betroffen, danach 6. Bei `splitview` sind es 24 und danach 3.
+**Aufgelöst am 31.12.2026** in vier Teilen (`notes/APD-149 0082 Stand 2.2 Teil A.md` bis `D`), der zweite Ring in Sitzung 0081:
+
+| Teil | Bezüge im Ring danach | Gemeinsames in der Grundlage |
+|---|---|---|
+| Beginn | 68 | |
+| A Seite, Messmodus, Aufräumen | 47 | `page.js`, `log.js`, `textinput.js` |
+| B Gesten | 20 | `gesture.js` |
+| C Tastatur und Drehen | 6 | `viewport.js` |
+| D Fenster und Meldungen | 0 | – (Anmeldung bei `presentation`) |
+
+Die Grundlage benutzt keine Bean mehr. `tools/beans.mjs` lehnt jeden neuen Ring ab und nennt seinen Weg. Dass Drehen, Rollen und Tastatur in derselben Reihenfolge ablaufen wie vorher, prüft `tests/listener-order.mjs`.
+
+**Wirkung,** gemessen an 5.26.0 ohne die Teile aus Kapitel 6: Ändert sich `field`, sind heute 24 Beans betroffen, danach 6. Bei `splitview` sind es 24 und danach 3. **Gemessen am 31.12.2026** an den Steckbriefen, mit den Teilen aus Kapitel 6: vorher war bei jeder Bean im Ring dieselbe Zahl betroffen, 32. Jetzt sind es bei `splitview` 2, `alert` 5, `presentation` 14, `sheet` 16, `scrollview` 19 und `field` 21. `field` liegt über der Erwartung, weil `sheet` es für die Höhe mehrzeiliger Felder benutzt (`field.sizeToFit`) und viele Beans `sheet` benutzen. Das löst Schritt 2.5.
 
 ## 6. Wohin die Teile ohne Bean gehen
 
@@ -356,6 +368,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 1.2.4 | 31.12.2026 | Nur der Stand: Schritt 2.2, beide Ringe aufgelöst (5) |
 | 1.2.3 | 31.12.2026 | Schritt 2.1 fertig, Entscheidungen dazu (Nutzer 31.12.2026, Sitzung AppDesign 0081, im Fenster): keine Web Components, Typen aus den Steckbriefen in Schritt 3.3 |
 | 1.2.2 | 31.12.2026 | Nur der Stand: Etappe 1 erledigt, Sicherung erstellt, Etappe 2 freigegeben (Nutzer 31.12.2026, Sitzung AppDesign 0080, im Fenster) |
 | 1.2.1 | 31.12.2026 | Nur der Stand: Etappe 1 bis auf die Antworten des Nutzers fertig; Ordner und Dokumente heißen wie in Schritt 1.6 |
