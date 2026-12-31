@@ -4,9 +4,9 @@
 
 | Auftrag | Stand |
 |---|---|
-| 2.2 Erster Ring, Teil A: Seite, Messmodus, Aufräumen (`… 0082 Auftrag 2.2 Erster Ring.md`) | umgebaut und nachgeprüft (Code gelesen, eigene eingebaute Fehler), letzte Läufe der Benutzer-Beans offen |
-| Teil B: Gesten | läuft seit 31.12.2026, eigener Klon im Notizordner |
-| Teil C: Tastatur und Drehen | offen |
+| 2.2 Erster Ring, Teil A: Seite, Messmodus, Aufräumen (`… 0082 Auftrag 2.2 Erster Ring.md`) | fertig, 68 → 47 Bezüge, nachgeprüft mit vier eigenen eingebauten Fehlern (`… 0082 Stand 2.2 Teil A.md`) |
+| Teil B: Gesten | umgebaut, 47 → 20 Bezüge, Code nachgeprüft. Zwei Prüflücken geschlossen, letzte Läufe und ein roter Prüffall (`scrollview`, WebKit, alt und neu) offen |
+| Teil C: Tastatur und Drehen | läuft seit 31.12.2026, 17:45 UTC |
 | Teil D: Fenster und Meldungen | offen |
 | Voller Lauf aller Beans | offen, nach Teil D |
 
@@ -18,3 +18,8 @@ Vorlage mit Bild: `notes/APD-149 0082 Fragen aus 0081.html`
 - **Leeres Feld nur zum Lesen:** Strich ‚–‘ statt des hellgrauen Musters, ohne Einheit (Variante C).
 - **Gilt für alle Eingabefelder.** Gebaut wird es zusammen mit dem Aussehen ‚nur lesen‘ für alle Felder beim Umbau von `field` (2.5), `decimal` dabei nachziehen, mit einem Fall in `tests/fields.mjs`.
 - **Wortlaut noch offen,** wird mit den anderen Regeln der Etappe 2 vorgelegt. Entwurf für Designmodell 8: ‚Ein leeres Feld, das man nur lesen kann, zeigt einen Strich ‚–‘ ohne Einheit, kein hellgraues Muster. VoiceOver sagt ‚nicht eingetragen‘.‘ Der Satz zu VoiceOver ist ein Vorschlag, den der Nutzer noch nicht kennt.
+
+## Alte Fehler aus dem ersten Ring, für 2.5
+
+- **Zweiter Finger beim Zurückwischen (`splitview`) und beim Ziehen eines Fensters (`sheet`):** Seite bzw. Fenster bleibt rund 80 px verschoben stehen. Gibt es schon in 5.27.0, nachgestellt in Chromium mit nachgebildeten Fingern. Lösung: Der zweite Finger bricht ab wie `pointercancel`. Dem Nutzer am 31.12.2026 im Chat genannt.
+- **`swipeactions`,** nur gelesen: Kommt das Ende einer Berührung nie an, bliebe langes Drücken gesperrt.
