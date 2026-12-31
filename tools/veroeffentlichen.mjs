@@ -371,6 +371,7 @@ async function veroeffentliche(dir, name, branch, pruefe, zusatz = '') {
 
 // APD-135/Z-11 bis Z-13 (C-47): Selbsttest → die Werkzeuge, deren Änderung ihn nötig macht, dazu bei Bedarf Zusätze für den Aufruf
 const BEAN_SOURCES = ['v6', 'catalog', 'tests/bean.mjs', 'tests/accessibility.mjs', 'tests/accessibility.json', 'tools/assemble.mjs', 'tools/external.mjs'];
+const PORT_SOURCES = ['v6/ports', 'v6/base', 'v6/order.json', 'v6/beans/serviceworker', 'tests/ports.mjs', 'tests/portworker.mjs', 'tools/assemble.mjs'];
 const WERKZEUG_SELBSTTESTS = [['tests/lauf-selbsttest.mjs', ['tests/lauf.mjs', 'tests/offline.mjs']],   // offline.mjs seit 5.16.0 (APD-165/T-4: APD-181/T-1 bis T-3 liegen im Selbsttest)
  
   ['tools/veroeffentlichen-selbsttest.mjs', ['tools/veroeffentlichen.mjs', 'tools/veroeffentlichen-selbsttest.mjs', 'tools/pruefstufe.mjs']],
@@ -383,8 +384,10 @@ const WERKZEUG_SELBSTTESTS = [['tests/lauf-selbsttest.mjs', ['tests/lauf.mjs', '
   ['tests/secrets.mjs', ['tools/secrets.mjs', 'tools/gitleaks.toml', 'tools/external.mjs', 'tests/secrets.mjs']],
   ['tests/rename-paths.mjs', ['tools/rename-paths.mjs', 'tests/rename-paths.mjs', 'ZUORDNUNG.md', 'katalog/index.html', 'katalog/entwurf/index.html', '404.html']],   // Namen von Ordnern und Dokumenten (Schritt 1.6, APD-149)
   ['tests/mutation.mjs', ['tools/mutation.mjs', 'tools/external.mjs', 'tests/mutation.mjs']],   // Stryker an einem kleinen Beispiel (Schritt 1.3, APD-149); der Lauf am echten Code steht darunter
-  ['tools/mutation.mjs', ['tools/mutation.mjs', 'tools/mutation.json', 'notes/rebuild/code']],   // Stryker am Code ohne Browser, rund 1,5 min (Zentralkern-Architektur 15.11)
+  ['tools/mutation.mjs', ['tools/mutation.mjs', 'tools/mutation.json', 'notes/rebuild/code', 'v6/base']],   // Stryker am Code ohne Browser, rund 1,5 min (Zentralkern-Architektur 15.11)
   ['tests/bean.mjs', BEAN_SOURCES], ['tests/bean.mjs', BEAN_SOURCES, ['--browser', 'webkit']],   // jede Bean im Bean-Katalog, alt gegen neu, mit axe-core (Schritt 1.3, APD-149)
+  ['tests/ports.mjs', PORT_SOURCES], ['tests/ports.mjs', PORT_SOURCES, ['--browser', 'webkit']],   // Vertrag der Anschlüsse in beiden Browsern und im Arbeitsspeicher (Schritt 2.3, APD-149)
+  ['v6/base/test.mjs', ['v6/base']], ['tests/generated.mjs', ['v6/base', 'tests/generated.mjs', 'tools/external.mjs']],   // Zusammenführen und Zeitpunkte: feste und ausgedachte Fälle (Schritt 2.3, APD-149)
   ['tests/assemble.mjs', ['tools/assemble.mjs', 'tests/assemble.mjs', 'v6']],   // v6/ ergibt wieder die alten Dateien (Umsetzungsplan Schritt 1.1, APD-149)
   ['tests/lagebild.mjs', ['tools/lagebild.mjs', 'tests/lagebild.mjs', 'tools/backlog.mjs', 'tools/messung.mjs']]];   // seit 5.10.0 (APD-170/J-4)
 // geändert = der Arbeitsstand weicht von origin/main ab (auch noch nicht committet); ohne origin/main lieber prüfen

@@ -24,5 +24,5 @@
 ## Für die Hauptsitzung nach S2
 
 - Zentralkern-Architektur: neue Version mit PDF, dazu die Vorschläge zu Kapitel 10 (Teil G) und 11.2 (Teil S1). Bis dahin ist `architektur.mjs --check` rot.
-- `tools/veroeffentlichen.mjs`, `WERKZEUG_SELBSTTESTS`: `tests/ports.mjs`, `v6/base/test.mjs`, `tests/generated.mjs` eintragen, `mutation.mjs` auch bei Änderungen in `v6/base`.
+- Erledigt: `tools/veroeffentlichen.mjs` startet bei Änderungen auch `tests/ports.mjs` (beide Browser), `v6/base/test.mjs` und `tests/generated.mjs`, `mutation.mjs` auch bei Änderungen in `v6/base`. Selbsttest danach grün, 125 Fälle.
 - Voller Lauf aller Beans. Dabei auf `sheet` in WebKit achten, Schritt ‚Tastatur schließt zuerst‘: Bei S1 stand der Cursor einmal am Feldanfang, in 36 Wiederholungen nicht mehr.
