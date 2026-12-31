@@ -2,7 +2,7 @@
 
 Erzeugt von `node tools/bestand.mjs`, nicht von Hand ändern. Platz und Stand stehen in `bestand.json`.
 
-**1909 Einträge, 1324 nummerierte Prüffälle, 1158 Absätze, 4487 Sätze und 1085 Arbeitsdokumente: 1663 offen, 51 umgezogen, 178 bleibt, 17 erledigt, 0 gestrichen**
+**1909 Einträge, 1324 nummerierte Prüffälle, 1158 Absätze, 4487 Sätze und 1085 Arbeitsdokumente: 1660 offen, 54 umgezogen, 178 bleibt, 17 erledigt, 0 gestrichen**
 
 ## Querprüfung
 
@@ -22,7 +22,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | Regeln und Erkenntnisse der Konvertierung | 27 | – | – | 27 | – | – | 21.3 | 4.2 |
 | Beans | 35 | 34 | 1 | – | – | – | 7, 10 | 2.3, 2.5 |
 | Teile ohne Bean | 16 | 16 | – | – | – | – | 7, 10, 14, 14.1 | 1.1, 2.3, 2.5, 3.3 |
-| Öffentliche Namen | 92 | 86 | 6 | – | – | – | 6, 7, 10, 14, 14.1 | 1.1, 2.3, 2.4, 2.5, 3.3 |
+| Öffentliche Namen | 92 | 83 | 9 | – | – | – | 6, 7, 10, 14, 14.1 | 1.1, 2.3, 2.4, 2.5, 3.3 |
 | Farben und Maße | 89 | 89 | – | – | – | – | 7, 8.3, 14, 14.1 | 1.1, 2.5, 3.1, 3.3 |
 | Icons | 42 | 42 | – | – | – | – | 14.1 | 1.1 |
 | CSS-Klassen | 233 | 230 | 3 | – | – | – | 5, 6, 7, 14.1 | 1.1, 2.4, 2.5, 4.1 |
@@ -563,7 +563,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | AD.AD_VERSION |  | werkzeug | offen |  |
 | AD.ICONS |  | base | offen |  |
 | AD.MEASURE_MAX_MS |  | bean:measure | offen |  |
-| AD.SHARE_RESULT |  | port:files · port:share · bean:backup | offen |  |
+| AD.SHARE_RESULT |  | base | umgezogen (v6/base/shared.js, Schritt 2.3) |  |
 | AD.alert |  | bean:alert | offen |  |
 | AD.appearance |  | bean:appearance | offen |  |
 | AD.backupFileOf |  | bean:backup | offen |  |
@@ -643,8 +643,8 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | AD.searchWords |  | bean:searchfield | offen |  |
 | AD.segmentedcontrol |  | bean:segmentedcontrol | offen |  |
 | AD.setHtml |  | base | offen |  |
-| AD.shareFiles |  | port:share | offen |  |
-| AD.shareResultText |  | port:share | offen |  |
+| AD.shareFiles |  | port:share | umgezogen (v6/ports/share/port.js, Schritt 2.3) |  |
+| AD.shareResultText |  | base | umgezogen (v6/base/shared.js, Schritt 2.3) |  |
 | AD.sourcehighlight |  | bean:sourcehighlight | offen |  |
 | AD.splitview |  | bean:splitview | offen |  |
 | AD.storage |  | port:storage | offen |  |

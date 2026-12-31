@@ -6,7 +6,7 @@ Hier entsteht AppDesign 6. Es ist die Fassung 5.26.0, in Dateien zerlegt: eine j
 |---|---|
 | `base/` | Grundlage: was mehrere brauchen. `shared.js` enthält Hilfen, die mehrere Beans und Anschlüsse brauchen, `shared.css` enthält Regeln, die für mehrere Beans zugleich gelten, `components.css` Bausteine ohne eigene Bean |
 | `beans/<kennung>/` | eine Bean: Code in `bean.js`, Aussehen in `bean.css`, Steckbrief in `bean.json` |
-| `ports/<name>/` | Anschluss an das Gerät |
+| `ports/<name>/` | Anschluss an das Gerät: `port.js` für den Browser, `memory.mjs` ohne Browser nur für Prüfungen, `test.mjs` mit einer Prüfung für beide (`node tests/ports.mjs`) |
 | `order.json` | in welcher Reihenfolge die Stücke zusammengehören |
 
 **Stücke:** Der Code einer Bean steht in `ui.js` an mehreren Stellen, und die Reihenfolge zählt. Deshalb kann eine Datei aus mehreren Stücken bestehen, getrennt durch die Zeile `/* ===== part ===== */`. In `order.json` steht jede Datei so oft, wie sie Stücke hat: Die erste Nennung meint das erste Stück, die zweite das zweite. Eine umgebaute Bean hat je Datei nur noch ein Stück.

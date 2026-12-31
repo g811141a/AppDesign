@@ -479,7 +479,11 @@
   "AD.AD_VERSION": "werkzeug",
   "AD.ICONS": "base",
   "AD.MEASURE_MAX_MS": "bean:measure",
-  "AD.SHARE_RESULT": "port:files · port:share · bean:backup",
+  "AD.SHARE_RESULT": [
+   "base",
+   "umgezogen",
+   "v6/base/shared.js, Schritt 2.3"
+  ],
   "AD.alert": "bean:alert",
   "AD.appearance": "bean:appearance",
   "AD.backupFileOf": "bean:backup",
@@ -579,8 +583,16 @@
   "AD.searchWords": "bean:searchfield",
   "AD.segmentedcontrol": "bean:segmentedcontrol",
   "AD.setHtml": "base",
-  "AD.shareFiles": "port:share",
-  "AD.shareResultText": "port:share",
+  "AD.shareFiles": [
+   "port:share",
+   "umgezogen",
+   "v6/ports/share/port.js, Schritt 2.3"
+  ],
+  "AD.shareResultText": [
+   "base",
+   "umgezogen",
+   "v6/base/shared.js, Schritt 2.3"
+  ],
   "AD.sourcehighlight": "bean:sourcehighlight",
   "AD.splitview": "bean:splitview",
   "AD.storage": "port:storage",
