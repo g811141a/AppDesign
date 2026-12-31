@@ -1,25 +1,30 @@
-/* ---------- Backup erstellen und laden (R-9.1, R-9.2, seit 4.10.0) ---------- */
+/* ---------- Anschluss share: Datei teilen, sonst herunterladen (R-9.1, R-6.4, Zentralkern-Architektur 10) ---------- */
 
-// Ergebnis des Teilen-Menüs als Text für das kleine Fenster (✅ bzw. ⚠️ davor).
-// Seit 4.57.0 (APD-116, R-10.8): der Dateiname steht allein in einer eigenen Zeile unter dem Satz (.fname, fett, ohne Punkt danach); jedes
-// Wort am Stück (.fw), deshalb bricht er nur nach einem Leerzeichen – nie nach ‚-‘ oder ‚.‘.
-const fileNameHtml = name => `<b class="fname">${String(name).split(' ').map(w => `<span class="fw">${esc(w)}</span>`).join(' ')}</b>`;
-const SHARE_RESULT = {
-  shared: name => `Teilen-Menü abgeschlossen für${fileNameHtml(name)}<div class="hint">Wenn du ‚In Dateien sichern‘ gewählt hast, liegt die Datei im gewählten Ordner.</div>`,
-  downloaded: name => `Wird geladen:${fileNameHtml(name)}<div class="hint">Du findest die Datei in der Dateien-App unter ‚Downloads‘.</div>`,
-  aborted: name => `Teilen-Menü abgebrochen – nicht gespeichert:${fileNameHtml(name)}`,
-  error: name => `Konnte nicht übergeben werden:${fileNameHtml(name)}`,
-  print: name => `Drucken-Menü geöffnet für${fileNameHtml(name)}<div class="hint">Dort über ‚Teilen‘ → ‚In Dateien sichern‘ als PDF ablegen.</div>`,
-};
-const shareResultText = (result, name) => `${result === 'aborted' || result === 'error' ? '⚠️' : '✅'} ${SHARE_RESULT[result](name)}`;
-/* ===== part ===== */
-// Dateien über das Teilen-Menü (iOS) weitergeben, sonst herunterladen. Ergebnis: shared · downloaded · aborted · error.
-async function shareFiles(files) {
-  const list = files.map(f => new File([f.content], f.name, { type: MIME[f.type] || 'application/octet-stream' }));
-  if (navigator.canShare && navigator.canShare({ files: list })) {
+// sharePort.share([{ name, content, type }]) – type: 'json', 'html' oder 'txt'
+//   → 'shared' (Teilen-Menü abgeschlossen) oder 'downloaded' (kein Teilen-Menü für diese Dateien, der Browser lädt sie herunter)
+//   Fehler: AbortError (Benutzer bricht ab), NotAllowedError (nicht aus einem Tipp heraus, oder es ist schon ein Teilen-Menü offen)
+// Herunterladen gehört hierher und nicht zum Anschluss files: Es ist nur der Ersatz fürs Teilen, und ein Anschluss kennt keinen anderen.
+const MIME = { json: 'application/json', html: 'text/html', txt: 'text/plain' };
+function downloadFile({ name, content, type }) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], { type: MIME[type] }));
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+const sharePort = {
+  async share(files) {
+    const list = files.map(f => new File([f.content], f.name, { type: MIME[f.type] || 'application/octet-stream' }));
+    if (!navigator.canShare?.({ files: list })) { files.forEach(downloadFile); return 'downloaded'; }
+    // Safari öffnet das Teilen-Menü nur direkt aus einem Tipp heraus: Bis hierher steht kein await, auch nicht bei denen, die share() rufen
     try { await navigator.share({ files: list }); return 'shared'; }
-    catch (e) { return e.name === 'AbortError' ? 'aborted' : 'error'; }
-  }
-  files.forEach(f => downloadFile(f.name, f.content, MIME[f.type]));
-  return 'downloaded';
+    catch (e) { throw e.name === 'InvalidStateError' ? portError('NotAllowedError', e.message) : e; }
+  },
+};
+// Für Beans und Apps (AD.shareFiles), Ergebnis wie immer: shared · downloaded · aborted · error. Prüfungen ersetzen diese Funktion, deshalb rufen die Beans sie und nicht sharePort
+async function shareFiles(files) {
+  try { return await sharePort.share(files); }
+  catch (e) { return e.name === 'AbortError' ? 'aborted' : 'error'; }
 }
