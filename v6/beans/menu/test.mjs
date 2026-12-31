@@ -78,6 +78,13 @@ export default {
         e.addEventListener('click', count, true); const layer = document.querySelector('.layer'); for (const type of ['pointerdown', 'pointerup']) layer.dispatchEvent(new PointerEvent(type, o)); click(41); click(); click(); e.removeEventListener('click', count, true); return out;
       }), [1, 1, 2]); await t.settle(); t.is('zu', await menuHandle(t.page).count(), 0); await t.events();
     }, behaviour],
+    ['Später Klick nach dem Loslassen (APD-118)', async t => {   // Safari schickt ihn manchmal erst später. Gewartet wird in der Seite: Zeitgeber laufen dort auch unter Last in der Reihenfolge ihrer Frist, die Grenze liegt bei 700 ms
+      const late = async ms => { await open(t, '#ownMore'); const n = await t.page.evaluate(async ms => {
+        const e = document.querySelector('#ownLow'), r = e.getBoundingClientRect(), o = { pointerId: 6, pointerType: 'touch', isPrimary: true, clientX: r.x + 20, clientY: r.y + 20, bubbles: true, cancelable: true }, layer = document.querySelector('.layer'); let n = 0; const count = x => { x.stopImmediatePropagation(); n++; };
+        e.addEventListener('click', count, true); for (const type of ['pointerdown', 'pointerup']) layer.dispatchEvent(new PointerEvent(type, o)); await new Promise(r => setTimeout(r, ms)); e.dispatchEvent(new MouseEvent('click', o)); e.removeEventListener('click', count, true); return n;
+      }, ms); await t.settle(); return n; };
+      t.is('nach 300 ms verschluckt, nach 900 ms nicht mehr', [await late(300), await late(900)], [0, 1]); t.is('zu', await menuHandle(t.page).count(), 0); await t.events();
+    }, behaviour],
     ['Mehr-Schaltfläche (APD-87/E-1 bis E-11)', async t => { t.is('APD-87', await checkMehrKnopf(t.page, { sel: '#ownMore', untermenue: 'Ansicht' }), []); await t.settle(); }, behaviour],
     // wie checkMenuPosition in tests/ablauf.mjs, gemessen erst, wenn die Seite ganz ruht: Dort maß WebKit unter Last mitten im Wachsen
     ['Lage mit dem Finger (APD-187/T-2, T-3)', async t => {
@@ -126,6 +133,8 @@ export default {
     rule: { red: ['test'], both: true, file: 'beans/menu/bean.css', from: 'width: 100%; min-height: 46px;', to: 'width: 100%; min-height: 44px;', steps: ['Eigene Schaltflächen', 'Alle Arten'] },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/menu/bean.js', from: ': r.bottom + 8;\n    const below', to: ': r.bottom + 6;\n    const below', steps: ['Eigene Schaltflächen', 'Alle Arten'] },
     swallowed: { red: ['test'], both: true, file: 'base/gesture.js', from: 'function klickVerschlucken(x, y) {', to: 'function klickVerschlucken(x, y) { return;', steps: ['Eigene Schaltflächen', 'Klick nach dem Loslassen'] },
+    early: { red: ['test'], both: true, file: 'base/gesture.js', from: 'SCHICHT_KLICK_MS = 700', to: 'SCHICHT_KLICK_MS = 0', steps: ['Eigene Schaltflächen', 'Später Klick'] },
+    late: { red: ['test'], both: true, file: 'base/gesture.js', from: 'SCHICHT_KLICK_MS = 700', to: 'SCHICHT_KLICK_MS = 7000', steps: ['Eigene Schaltflächen', 'Später Klick'] },
     structure: { red: ['compare'], file: 'beans/menu/bean.js', from: '<div class="sep" role="separator"></div>', to: '<div class="sep"></div>', steps: ['Eigene Schaltflächen', 'Alle Arten'] },
     appearance: { red: ['picture'], file: 'beans/menu/bean.css', from: '.menu .mi.red { color: var(--danger); }', to: '.menu .mi.red { color: var(--ink); }', steps: ['Eigene Schaltflächen', 'Alle Arten'] },
   },
