@@ -1,14 +1,3 @@
-// Seit 4.34.0 (APD-74): fn läuft, sobald ein neuer Kalendertag beginnt – um 0:00 und bei der Rückkehr in die App (im Hintergrund
-// hält Safari Zeitgeber an). Die App zeichnet damit die Liste neu (Backup-Kachel kommt wieder).
-function onDayChange(fn) {
-  let tag = new Date().toDateString(), timer = null;
-  const plane = () => { clearTimeout(timer); const n = new Date(); n.setHours(24, 0, 1, 0); timer = setTimeout(pruefe, n - Date.now()); };
-  const pruefe = () => { const t = new Date().toDateString(); if (t !== tag) { tag = t; fn(); } plane(); };
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pruefe(); });
-  plane();
-}
-
-/* ===== part ===== */
 /* ---------- AD-Bean backup: Backup erstellen und Backup laden (seit 5.11.0, APD-142/J-10, J-11, APD-148, R-9.1, R-9.2, R-1.13) ---------- */
 
 // Seit 5.11.0 (APD-142 Schritt 4 mit APD-148, Wortlaut freigegeben APD-142/J-11): der ganze Ablauf von 15.19 – bis Reiselogbuch 3.67.0 und zur Vorlage von
@@ -40,7 +29,7 @@ function createBackup({ app, storage = null, sync, list, perDevice = [], focus =
   const last = () => data().settings?.lastBackup || 0;
   const empty = () => !(data()[list] || []).length;
   // seit 5.20.0 (APD-136 Paket 4) hier innen: ‚Letztes Backup erstellt am …‘ (je Gerät) und ob heute schon eins erstellt wurde (sonst steht die Kachel da)
-  const lastText = () => last() ? `Letztes Backup erstellt am ${whenText(last())}` : 'Noch kein Backup erstellt.';
+  const lastText = () => last() ? `Letztes Backup erstellt am ${dateformatter.string(last(), 'dateTime')}` : 'Noch kein Backup erstellt.';
   const today = () => Boolean(last()) && new Date(last()).toDateString() === new Date().toDateString();
   const element = a => typeof a === 'string' ? document.querySelector(a) : a instanceof Element ? a : null;
   // Dateiauswahl der Bean (bis 5.10.0 <input id="importFile"> der App)

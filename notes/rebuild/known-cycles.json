@@ -1,6 +1,6 @@
 {
  "about": "Bekannte Ringe zwischen Beans und Bezüge der Grundlage auf Beans, erlaubt bis Umsetzungsplan Schritt 2.2. Erzeugt von tools/beans.mjs --known, darf nur kürzer werden.",
- "count": 75,
+ "count": 68,
  "edges": [
   "alert → keyboardlayoutguide",
   "alert → presentation",
@@ -69,14 +69,7 @@
   "swipeactions → keyboardlayoutguide",
   "swipeactions → measure",
   "swipeactions → sheet",
-  "swipeactions → splitview",
-  "backup → port:sync",
-  "backup → storage",
-  "port:sync → quicklook",
-  "port:sync → recentlydeleted",
-  "quicklook → backup",
-  "recentlydeleted → backup",
-  "storage → port:sync"
+  "swipeactions → splitview"
  ],
  "baseCount": 12,
  "base": [

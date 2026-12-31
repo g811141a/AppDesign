@@ -555,8 +555,16 @@
   ],
   "AD.msg": "bean:alert",
   "AD.navCandidate": "bean:splitview",
-  "AD.onDayChange": "bean:backup",
-  "AD.outputCss": "bean:quicklook",
+  "AD.onDayChange": [
+   "base",
+   "umgezogen",
+   "v6/base/shared.js, Schritt 2.2"
+  ],
+  "AD.outputCss": [
+   "base",
+   "umgezogen",
+   "v6/base/shared.js, Schritt 2.2"
+  ],
   "AD.pathmonitor": "bean:pathmonitor",
   "AD.popoverMargins": "bean:menu",
   "AD.presentation": "bean:presentation",

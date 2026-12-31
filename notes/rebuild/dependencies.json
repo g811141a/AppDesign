@@ -1,10 +1,10 @@
 {
   "source": "fassung/5.26.0",
-  "code": "7dec1d91987f7c8f",
+  "code": "706d155ee59b7394",
   "rings": {
     "listed": [["alert","highlight","largecontentviewer","longpress","presentation","scrollview","splitview","swipeactions"]],
-    "withoutBase": [["alert","field","highlight","keyboardlayoutguide","largecontentviewer","liveregion","longpress","measure","menu","presentation","scrollview","sheet","sourcehighlight","splitview","swipeactions"],["backup","port:sync","recentlydeleted"]],
-    "all": [["alert","base","field","highlight","keyboardlayoutguide","largecontentviewer","liveregion","longpress","measure","menu","port:share","presentation","scrollview","segmentedcontrol","sheet","sourcehighlight","splitview","swipeactions"],["backup","port:sync","recentlydeleted"]]
+    "withoutBase": [["alert","field","highlight","keyboardlayoutguide","largecontentviewer","liveregion","longpress","measure","menu","presentation","scrollview","sheet","sourcehighlight","splitview","swipeactions"]],
+    "all": [["alert","base","field","highlight","keyboardlayoutguide","largecontentviewer","liveregion","longpress","measure","menu","port:share","presentation","scrollview","segmentedcontrol","sheet","sourcehighlight","splitview","swipeactions"]]
   },
   "uses": {
     "alert": {
@@ -37,7 +37,6 @@
       "pathmonitor": ["pathmonitor"],
       "port:share": ["shareFiles","shareResultText"],
       "port:storage": ["pageStorage"],
-      "port:sync": ["whenText"],
       "presentation": ["presentation"],
       "sheet": ["dlg"]
     },
@@ -148,12 +147,9 @@
     },
     "port:storage": {},
     "port:sync": {
-      "base": ["deviceName","esc"],
-      "commands": ["createCommands"],
+      "base": ["deviceName","esc","outputCss","recentlyDeletedDays","recentlyDeletedLeft"],
       "dateformatter": ["dateformatter"],
-      "presentation": ["presentation"],
-      "quicklook": ["PREVIEW_TITLE","createQuicklook","outputCss"],
-      "recentlydeleted": ["recentlyDeletedDays","recentlyDeletedLeft"]
+      "presentation": ["presentation"]
     },
     "presentation": {
       "alert": ["alert","msg"],
@@ -168,14 +164,15 @@
     },
     "quicklook": {
       "base": ["esc"],
+      "commands": ["createCommands"],
       "notice": ["createNotice"],
       "port:share": ["shareFiles","shareResultText"],
+      "port:sync": ["reportViewer"],
       "presentation": ["presentationEmit","presentationListen"],
       "sheet": ["dlg","dlgHead"]
     },
     "recentlydeleted": {
-      "backup": ["onDayChange"],
-      "base": ["deviceName","esc","ic","wiederFinden"],
+      "base": ["deviceName","esc","ic","onDayChange","recentlyDeletedDays","recentlyDeletedLeft","wiederFinden"],
       "dateformatter": ["dateformatter"],
       "liveregion": ["liveregion"],
       "notice": ["createNotice"],

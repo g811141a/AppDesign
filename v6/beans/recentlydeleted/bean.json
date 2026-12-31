@@ -5,7 +5,7 @@
   "summary": "Gelöschte Einträge bleiben 30 Tage (je App einstellbar) unter ‚Zuletzt gelöscht‘ und lassen sich wiederherstellen – wie in Notizen. Löschen fragt nicht, nur ‚Endgültig löschen‘.",
   "since": "4.71.0",
   "scope": "use",
-  "requires": ["backup", "dateformatter", "liveregion", "notice", "presentation"],
+  "requires": ["dateformatter", "liveregion", "notice", "presentation"],
   "optional": [],
   "ports": [],
   "settings": {

@@ -7,7 +7,7 @@
   "scope": "use",
   "requires": ["commands", "notice", "presentation", "sheet"],
   "optional": ["backup"],
-  "ports": ["share"],
+  "ports": ["share", "sync"],
   "settings": {
     "item": { "required": true, "text": "Funktion → { title, name, html, css }: Titel der Meldung, Dateiname ohne Endung, Inhalt und sein CSS (unter einer eigenen Klasse) – bei jedem Öffnen, Teilen und Drucken neu gefragt." },
     "commands": { "required": true, "text": "Die AD-Bean commands der App – dort meldet die Bean ihre Befehle an." },

@@ -3,7 +3,10 @@
 // Zeitpunkt als ‚12.10.2026 um 13:55‘.
 const whenText = ms => dateformatter.string(ms, 'dateTime');
 
-/* ===== part ===== */
+// Wer den Abgleichbericht zeigt: Die Bean quicklook meldet sich hier an, denn ein Anschluss ruft keine Bean (Zentralkern-Architektur 4.1).
+// reportViewer(item) → { preview() }; item: Funktion → { title, name, html, css }, der Bericht, den der Anschluss liefert
+let reportViewer = null;
+
 // Gemeinsamer Baustein für den Abgleich zwischen iPad und iPhone über ein Backup. Die App beschreibt ihre Daten:
 //   const sync = createSync({ list: 'trips', sub: 'days', subAt: 'dayAt', maxFields: ['outputCounter'],
 //                             nouns: ['Reiselogbuch', 'Reiselogbücher', 'Reiselogbüchern'] });
@@ -298,14 +301,14 @@ function createSync({ list, sub, subAt = `${sub}At`, maxFields = [], nouns = ['E
       <div class="created">Erstellt mit ${esc(app)} am ${whenText(now)}</div></div>`;
   }
   const reportName = (now = Date.now()) => `Abgleichbericht ${app} ${dateformatter.string(now, 'fileTime')}`;
-  // Bericht als Vorschau (wie die Ausgabe der App, immer hell) – seit 5.17.0 (APD-149 Stufe 2) über die AD-Bean quicklook mit eigenen Befehlen (report.…): Fenster,
-  // PDF, Teilen und Meldung wie bei der Ausgabe; das PDF ist hoch (Designrichtlinie 10). Angelegt beim ersten Bericht, danach dasselbe Exemplar.
-  let reportItem = null, reportQuicklook = null;
+  // Bericht als Vorschau (wie die Ausgabe der App, immer hell): Hier entstehen nur Inhalt und Dateiname, zeigen, teilen und drucken übernimmt reportViewer.
+  // Angelegt beim ersten Bericht, danach dasselbe Exemplar.
+  let reportItem = null, reportView = null;
   function openReport(stats, savedAt, savedOn) {
     const now = Date.now();
-    reportItem = { title: 'Abgleichbericht', name: reportName(now), html: reportHtml(stats, savedAt, savedOn, deviceName(), undefined, now), css: '', [PREVIEW_TITLE]: 'Abgleichbericht' };
-    reportQuicklook ||= createQuicklook({ item: () => reportItem, commands: createCommands(), prefix: 'report' });
-    reportQuicklook.preview();
+    reportItem = { title: 'Abgleichbericht', name: reportName(now), html: reportHtml(stats, savedAt, savedOn, deviceName(), undefined, now), css: '' };
+    reportView ||= reportViewer(() => reportItem);
+    reportView.preview();
   }
   // R-9.4: dritte Zeile der Kachel.
   const changedLine = e => e.changedAt ? `<small class="chg">geändert am ${whenText(e.changedAt)}${e.changedOn ? ' · ' + esc(e.changedOn) : ''}</small>` : '';
