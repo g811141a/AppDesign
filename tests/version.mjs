@@ -16,6 +16,7 @@
 // Einbinden im Prüfskript der App (Repo-Ordner der App, AppDesign daneben):
 //   import { checkVersions } from '../../AppDesign/fassung/4.14.0/tests/version.mjs';
 //   const fehler = await checkVersions(new URL('..', import.meta.url), browser);   // [] = alles richtig
+import { pathToFileURL } from 'node:url';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { ANSICHTEN } from './pruefe.mjs';
@@ -39,7 +40,9 @@ export const TEXTE = ['README - Designrichtlinie allgemein.md', 'README - Zusamm
 // Seit 5.0.0 (APD-145/T-9, T-12, Designrichtlinie 14): der Arbeitsstand ist der Ordner vN/ mit der höchsten Hauptversion (v5/);
 // ältere Ordner (v4/) bleiben auf der letzten Fassung ihrer Hauptversion stehen.
 // Ein Ordner ohne ui.js zählt nicht: v6/ entsteht im Umbau zerlegt (APD-149, Umsetzungsplan Schritt 1.1), Arbeitsstand bleibt solange v5/.
-const versionsOrdner = ad => readdirSync(ad).filter(d => /^v\d+$/.test(d) && existsSync(new URL(`${d}/ui.js`, ad)));
+// ad ist eine URL oder ein Pfad (tests/lauf.mjs übergibt einen Pfad).
+const versionsOrdner = ad => { const base = ad instanceof URL ? ad : /^file:/.test(ad) ? new URL(ad) : pathToFileURL(ad.replace(/\/?$/, '/'));
+  return readdirSync(base).filter(d => /^v\d+$/.test(d) && existsSync(new URL(`${d}/ui.js`, base))); };
 export const arbeitsOrdner = ad => `v${Math.max(...versionsOrdner(ad).map(d => +d.slice(1)))}`;
 export const alteOrdner = ad => versionsOrdner(ad).filter(d => d !== arbeitsOrdner(ad)).sort();
 export function fassungQuellen(ad) {

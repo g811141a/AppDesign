@@ -1,6 +1,6 @@
 # Etappe 1: Stand der Hilfsagenten (Hauptsitzung führt diese Liste)
 
-**Stand 31.12.2026** · geführt von Sitzung AppDesign 0079
+**Stand 31.12.2026** · geführt von Sitzung AppDesign 0080
 
 | Auftrag | Stand |
 |---|---|
@@ -15,7 +15,7 @@
 | 1.3c axe-core je Bean | fertig, nachgeprüft (`… 0079 Stand 1.3c axe.md`) |
 | 1.4 Safari-Modell | fertig |
 | 1.2b Seiten ‚Regeln‘, ‚Dokumente‘, ‚Quellen‘ im Bean-Katalog | fertig, nachgeprüft (`… 0079 Stand 1.2b.md`), Bilder in `arbeit/APD-149 0079 Katalogseiten/` |
-| 1.6 Namen | offen, ganz zuletzt |
+| 1.6 Namen | in Arbeit: Skript und Klärung fertig, umbenannt noch nichts (`… 0080 Stand 1.6.md`) |
 
 ## Kleine Punkte für die Hauptsitzung
 
@@ -36,10 +36,13 @@
 - **Alte Fehler** beim Umbau ihrer Bean beheben, Sichtbares vorher als Muster. Sie stehen in den Stand-Dateien zu 1.3b und 1.3c.
 - **Zwei Wackler** im Backlog: APD-205 und APD-206, Priorität 2.
 
+## Entschieden am 31.12.2026 (Nutzer, Sitzung AppDesign 0080, im Fenster)
+
+- **Zwei Fehler beim Speichern** (`storage`, `backup`): beim Umbau in Etappe 2 beheben, keine eigene Korrekturversion.
+- **Menü und Sprechblase nach dem Drehen am iPhone:** im Backlog als APD-207, Priorität 2.
+
 ## Noch offene Fragen (Wortlaut später gesammelt vorlegen)
 
-- **Alter Fehler, iPhone:** Liegt die Schaltfläche nach dem Drehen unter dem Bildschirmrand, liegen auch ihr Menü bzw. ihre Sprechblase dort. Bei der Sprechblase ist dann alles gesperrt, ohne dass man die Frage sieht. Ins Backlog mit Priorität?
-- **Zwei Fehler beim Speichern** (`storage`, `backup`, `… Stand 1.3b Gruppe E.md`): Korrekturversion vor dem Umbau?
 - Bereich, Zusammenfassung und `scope` für `menu`, `sheet`, `keyboardlayoutguide`, `measure`: Vorschläge in `… 0079 Stand 1.2 Grundlage.md`
 - Abweichung von der HIG aufnehmen: eigene Einstellung für Hell und Dunkel (R-1.2)
 - WebKit-Fehler 301994 (Streifen oben in der Home-Bildschirm-App) ist für iOS 27 wieder offen: am iPhone einmal ansehen

@@ -62,7 +62,7 @@
 - **Prüfen:** `node werkzeug/architektur.mjs --check`, `node werkzeug/bestand.mjs --check` und die Dokumentprüfung aus Abschnitt 4.
 - **Nummern der Entscheidungen immer mit Präfix** (`Nucleus/E-4`), sonst wird `doku-regeln` rot.
 - **Code des Konzepts:** nach Änderungen in `arbeit/umbau/code/` erst `node werkzeug/concept-code.mjs --write`, dann PDF.
-- **Nächste freie Nummern:** Nucleus/E-55, APD-207, RLB-143, P-159.
+- **Nächste freie Nummern:** Nucleus/E-55, APD-208, RLB-143, P-159.
 
 ## 7. Grenzen, die weiter gelten
 
