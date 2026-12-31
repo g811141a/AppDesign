@@ -8,7 +8,7 @@
 //   port       Name des Anschlusses im Code, z. B. 'sharePort'
 //   contract   async (port, t, device) => { … } – der Vertrag, läuft in beiden Fassungen. Die Funktion wandert als Text in die Seite: nichts von außerhalb benutzen.
 //                t.same(Name, ist, soll) · await t.fails(Name, () => Aufruf, Fehlername)
-//                await device('<Lage>') stellt eine Lage her, z. B. ‚Speicher voll‘
+//                await device('<Lage>') stellt eine Lage her, z. B. ‚Speicher voll‘, und gibt zurück, was sie zurückgibt, z. B. was beim Gerät ankam
 //   devices    { browser: { '<Lage>': () => { … } }, memory: { '<Lage>': port => { … } } } – je Lage, wie sie in dieser Fassung entsteht. Beide nennen dieselben Lagen
 //   browser    { '<Name>': async ({ page, context, url, t }) => { … } } – nur, was allein der Browser zeigt. page ist frisch geöffnet
 //   faults     { '<Name>': { file, find, replace, expect } } – file: Datei in v6/, expect: Text, der in einer Meldung vorkommen muss
@@ -68,7 +68,7 @@ async function runBrowser(test, fault) {
     const devices = Object.entries(test.devices?.browser ?? {}).map(([k, f]) => `${JSON.stringify(k)}: ${f}`).join(',\n');
     const r = await page.evaluate(`(async () => { ${inPage}
       const t = makeTools(__ports.ERROR_NAMES, (a, b) => plain(a) === plain(b)), devices = { ${devices} };
-      await (${test.contract})(__ports.port, t, async name => { if (!devices[name]) throw new Error('unbekannte Lage: ' + name); await devices[name](__ports.port); });
+      await (${test.contract})(__ports.port, t, async name => { if (!devices[name]) throw new Error('unbekannte Lage: ' + name); return devices[name](__ports.port); });
       return { found: t.found, count: t.count }; })()`);
     found.push(...r.found); count += r.count;
   });
@@ -77,7 +77,7 @@ async function runBrowser(test, fault) {
 }
 async function runMemory(test, dir) {
   const { create } = await import(pathToFileURL(join(dir, 'memory.mjs'))), port = create(), t = tools(NAMES, isDeepStrictEqual), devices = test.devices?.memory ?? {};
-  try { await test.contract(port, t, async name => { if (!devices[name]) throw new Error(`unbekannte Lage: ${name}`); await devices[name](port); }); } catch (e) { t.found.push(`Vertrag bricht ab: ${e.message}`); }
+  try { await test.contract(port, t, async name => { if (!devices[name]) throw new Error(`unbekannte Lage: ${name}`); return devices[name](port); }); } catch (e) { t.found.push(`Vertrag bricht ab: ${e.message}`); }
   return t;
 }
 
