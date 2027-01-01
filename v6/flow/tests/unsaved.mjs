@@ -38,6 +38,6 @@ export const faults = {
   'bleibt danach stehen': { file: U, find: "data.on('save', look);", replace: '', expect: 'die nächste Änderung räumt', step: 'bleibt, bis es gelungen ist' },
   'zwei Versuche zugleich': { file: U, find: 'saving ??= (async', replace: 'saving = (async', expect: 'erneut versucht', step: 'bleibt, bis es gelungen ist' },
   'Gefahr verschwiegen': { file: U, find: 'data.error?.kept !== false', replace: 'true', expect: 'weder Datenbank noch Notiz', step: 'übersteht keinen Neustart' },
-  'lädt neu und verliert': { file: U, find: "'VersionError' && keptNow()", replace: "'VersionError'", expect: 'bricht ab', step: 'die App ist anderswo schon neuer' },
-  'lädt nie neu': { file: U, find: 'location.reload();', replace: ';', expect: 'bricht ab', step: 'die App ist anderswo schon neuer' },
+  'lädt neu und verliert': { file: 'flow/navigation.js', find: ' || data.unsaved.length && data.error?.kept === false) return false;', replace: ') return false;', expect: 'bricht ab', step: 'die App ist anderswo schon neuer' },
+  'lädt nie neu': { file: U, find: 'await app.navigation?.reload();', replace: ';', expect: 'bricht ab', step: 'die App ist anderswo schon neuer' },
 };

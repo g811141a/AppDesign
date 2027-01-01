@@ -22,7 +22,7 @@ flowTasks.push({
       get state() { return state; }, get error() { return state && data.error; }, get kept() { return !state || keptNow(); },
       retry: ({ reload = true } = {}) => { mayReload ||= reload; return saving ??= (async () => {
         const run = data.save(); queueMicrotask(look); const done = await run;
-        if (!done && mayReload && data.error?.name === 'VersionError' && keptNow()) await app.navigation?.reload();
+        if (!done && mayReload && data.error?.name === 'VersionError') await app.navigation?.reload();
         return done;
       })().finally(() => { saving = null; mayReload = false; look(); }); },
       backup: description.uses.includes('backup') ? anchor => container.get('backup').create(anchor) : null,

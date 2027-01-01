@@ -58,7 +58,7 @@ async function openData({ store, model, useBin = false, device = () => '', check
   // Speichern. Jeder Eintrag geht immer ganz in die Datenbank, sie führt Feld für Feld zusammen. So fehlt auch dann nichts, wenn er dort inzwischen gelöscht oder unlesbar ist
   const writes = new Map(), running = new Set(); let count = 0, leftOver = false, outdated = false;
   const unsaved = () => [...writes].filter(([, w]) => w.failed > w.saved).map(([id]) => id);
-  const noticeNewer = e => { if (e?.name !== 'VersionError' || outdated) return; outdated = true; emit('outdated', {}); };
+  const noticeNewer = e => { if (e.name !== 'VersionError' || outdated) return; outdated = true; emit('outdated', {}); };
   const mark = (ids, what, number) => { for (const id of ids) writes.set(id, { saved: 0, failed: 0, ...writes.get(id), [what]: number }); };
   const send = ids => {
     const number = ++count, changes = Object.fromEntries(ids.map(id => [id, state.get(id)?.record ?? { deleted: deleted[id] }]));

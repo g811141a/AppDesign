@@ -127,7 +127,7 @@ export const faults = {
   'leere Datenbank scheitert': { file: DATA, find: 'deleted = stored.deleted;', replace: "if (!Object.keys(stored.entries).length) throw new Error('leer'); deleted = stored.deleted;", expect: 'bricht ab', step: 'leere Datenbank' },
   'Unlesbares verschwiegen': { file: DATA, find: 'get unreadable() { return [...unreadable]; }', replace: 'get unreadable() { return []; }', expect: 'er wird genannt', step: 'unlesbarer Eintrag' },
   'zurück nach einem Fehler': { file: DATA, find: "mark(ids, 'failed', number); error = e;", replace: "mark(ids, 'failed', number); error = e; for (const id of ids) state.delete(id); list = null;", expect: 'bricht ab', step: FAILED },
-  'Fehler verschwiegen': { file: DATA, find: "mark(ids, 'failed', number); error = e; return false;", replace: 'return true;', expect: 'als offen genannt', step: FAILED },
+  'Fehler verschwiegen': { file: DATA, find: "mark(ids, 'failed', number); error = e; noticeNewer(e); return false;", replace: 'return true;', expect: 'als offen genannt', step: FAILED },
   'beim Start nicht gezeigt': { file: STORE, find: 'pending.add(id);', replace: 'continue;', expect: 'der Speicher ist noch voll', step: FAILED },
   'Notizen bleiben liegen': { file: DATA, find: 'leftOver = false; await store.recover().catch(() => {});', replace: 'leftOver = false;', expect: 'die Notiz weg', step: FAILED },
   'kein Versuch beim Verlassen': { file: TASK, find: "document.addEventListener('visibilitychange', leave);", replace: '', expect: 'offene Änderung', step: 'Verlassen der App versucht es noch einmal' },
