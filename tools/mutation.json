@@ -40,11 +40,12 @@
     {
       "folder": "../v6/flow",
       "test": "test.mjs",
-      "parts": ["suggest", "settings", "container", "description"],
+      "parts": ["suggest", "settings", "container", "description", "entry", "data"],
       "without": {
         "briefs.js": "nur die Stelle, an der tools/assemble.mjs die Steckbriefe einsetzt, tests/flow.mjs prüft sie",
         "beans.js": "braucht die Beans der Seite, tests/flow.mjs prüft sie",
-        "launch.js": "braucht die Seite, tests/flow.mjs prüft sie"
+        "launch.js": "braucht die Seite, tests/flow.mjs prüft sie",
+        "persistence.js": "braucht Datenbank und Seite, tests/flow.mjs prüft sie"
       }
     }
   ],
@@ -59,6 +60,12 @@
     {"part": "description", "old": "[]", "new": "[\"Stryker was here\"]", "after": "ids = ", "reason": "so heißt kein Befehl"},
     {"part": "container", "old": "[]", "new": "[\"Stryker was here\"]", "after": "path = ", "reason": "der Anfang des Wegs erscheint in keiner Meldung"},
     {"part": "container", "old": "[]", "new": "[\"Stryker was here\"]", "after": "group = ", "reason": "beim Schließen hat der eingesetzte Text kein disconnect und wird übergangen"},
+    {"part": "entry", "old": "a < b", "new": "a <= b", "reason": "eine Kennung kommt nur einmal vor"},
+    {"part": "entry", "old": "item.id > before.id", "new": "item.id >= before.id", "reason": "eine Kennung kommt nur einmal vor"},
+    {"part": "data", "old": "() => false", "new": "() => undefined", "after": "waiting = ", "reason": "gefragt wird nur, ob ein Fenster offen ist"},
+    {"part": "data", "old": "a.id < b.id", "new": "a.id <= b.id", "reason": "eine Kennung kommt nur einmal vor"},
+    {"part": "data", "old": "w.failed > w.saved", "new": "w.failed >= w.saved", "reason": "jeder Schreibversuch hat eine eigene Nummer, gleich sind sie nie"},
+    {"part": "data", "old": "next.gone", "new": "true", "after": "if (", "reason": "0 heißt wie kein Eintrag: nie gelöscht"},
     {"part": "checkdata", "old": "[]", "new": "[\"Stryker was here\"]", "after": "maxFields = ", "reason": "der eingesetzte Name kommt in keinem Eintrag vor"},
     {"part": "texts", "old": "'auto'", "new": "\"\"", "reason": "beides ist keine Sprache, also gilt die des Geräts"},
     {"part": "texts", "old": "[]", "new": "[\"Stryker was here\"]", "after": "navigator.languages ?? ", "reason": "beides nennt keine angebotene Sprache, also gilt Deutsch"},

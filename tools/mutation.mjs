@@ -4,6 +4,7 @@
 //   dazu --list                           nur die Namen der Teile · --config <Datei>  andere Liste statt tools/mutation.json
 // mutation.json: groups nennt je Ordner die Prüfung, die Teile (Dateien ohne .js) und mit Grund die Dateien ohne Lauf (without). Jede .js-Datei des Ordners muss vorkommen.
 //   Die Prüfung läuft im Ordner als ‚node <test> --file <teil>.js‘ und muss rot sein, wenn sie zu dieser Datei nichts prüft.
+//   MUTATION_HOME nennt ihr den Ordner im Repo, falls sie Dateien von daneben liest.
 //   harmless: Änderungen, die nichts bewirken, mit Grund. after ist der Text direkt davor, nötig, wenn dieselbe Änderung im Teil mehrmals unbemerkt bleibt.
 // Rot: ein unbemerkter Fehler, der nicht in harmless steht, und ein Eintrag dort, den es nicht mehr gibt. Gearbeitet wird nur in einer Kopie im Ordner für Dateien auf Zeit.
 // Prüfung mit Gegenproben: node tests/mutation.mjs
@@ -53,7 +54,7 @@ async function run({ name, file, test, folder }) {
     reporters: ['json'], jsonReporter: { fileName: report }, tempDirName: join(dir, 'sandbox'), symlinkNodeModules: false, allowConsoleColors: false }));
   const NODE_OPTIONS = `${process.env.NODE_OPTIONS ?? ''} --import=${pathToFileURL(join(temp, 'preload.mjs'))}`.trim();   // gilt auch für Programme, die eine Prüfung startet
   const { code, text } = await new Promise(done => {
-    const p = spawn(process.execPath, [program, 'run', join(dir, 'stryker.json')], { cwd: copy, env: { ...process.env, NODE_OPTIONS } }); let text = ''; running.add(p);
+    const p = spawn(process.execPath, [program, 'run', join(dir, 'stryker.json')], { cwd: copy, env: { ...process.env, NODE_OPTIONS, MUTATION_HOME: folder } }); let text = ''; running.add(p);
     for (const s of [p.stdout, p.stderr]) s.on('data', d => { text += d; });
     p.on('error', e => { text += e.message; }); p.on('close', code => { running.delete(p); done({ code, text }); });
   });

@@ -1,16 +1,16 @@
 // Prüfungen des Ablaufs, die ohne Browser gehen (Zentralkern-Architektur 5.2, 5.6, 6.5 und 12.4, APD-149)
 //   node v6/flow/test.mjs [--file container.js]     mit --file nur, was diese Datei prüft (so ruft es tools/mutation.mjs auf); prüft sie nichts, ist es rot
 // Alles andere prüft tests/flow.mjs an der ganzen Seite. Es ruft auch diese Datei auf
-import { readFileSync } from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs'; import { fileURLToPath, pathToFileURL } from 'node:url'; import vm from 'node:vm'; import assert from 'node:assert/strict';
 const read = f => readFileSync(new URL(f, import.meta.url), 'utf8'), load = (files, n) => vm.runInThisContext(`(() => { ${files.map(read).join('\n')}\nreturn ${n}; })()`), is = (n, a, b) => assert.deepEqual(a, b, `${n}: ${JSON.stringify(a)} statt ${JSON.stringify(b)}`);
 const only = process.argv[2] === '--file' ? process.argv[3] : null; let red = 0, count = 0;
-function part(name, file, run) {
+async function part(name, file, run) {
   if (only && only !== file) return;
-  try { run(); count++; console.log(`✓ ${name}`); } catch (e) { red++; console.log(`✗ ${name}: ${e.message.replace(/\s*\n\s*/g, ' ').slice(0, 300)}`); }
+  try { await run(); count++; console.log(`✓ ${name}`); } catch (e) { red++; console.log(`✗ ${name}: ${e.message.replace(/\s*\n\s*/g, ' ').slice(0, 300)}`); }
 }
 const fails = (n, run, message) => { let e = null; try { run(); } catch (x) { e = x; } is(n, e?.message, message); };
 
-part('Ähnlichster Name', 'suggest.js', () => {
+await part('Ähnlichster Name', 'suggest.js', () => {
   const { nearest, notThere } = load(['suggest.js'], '{ nearest, notThere }'), names = ['datepicker', 'decimal', 'text', 'textview', 'toggle', 'id'];
   for (const [name, want] of [['decimall', 'decimal'], ['decmal', 'decimal'], ['dezimal', 'decimal'], ['dceimal', 'decimal'], ['Decimal', 'decimal'], ['TEXT', 'text'], ['textveiw', 'textview'], ['tetx', 'text'], ['di', 'id'], ['ix', 'id'],
     ['date', 'datepicker'], ['Dat', 'datepicker'], ['da', null], ['tog', 'toggle'], ['xyz', null], ['', null], ['dxxxmal', null], ['slider', null], [7, null]]) is(`nearest(${name})`, nearest(name, names), want);
@@ -23,7 +23,7 @@ part('Ähnlichster Name', 'suggest.js', () => {
   is('Meldung', [notThere('decimall', names), notThere('xyz', names)], ['‚decimall‘ gibt es nicht, gemeint ist ‚decimal‘?', '‚xyz‘ gibt es nicht']);
 });
 
-part('Einstellungen', 'settings.js', () => {
+await part('Einstellungen', 'settings.js', () => {
   const createSettings = load(['settings.js'], 'createSettings'), levels = { appdesign: { a: 1, b: 1, c: 1, d: false }, app: { b: 2, c: 2 }, user: { c: 3 }, device: { d: true } }, s = createSettings(levels);
   is('Rangfolge', [s.get('a'), s.get('b'), s.get('c'), s.get('d'), s.get('x')], [1, 2, 3, true, undefined]);
   is('Herkunft', [s.origin('a'), s.origin('b'), s.origin('c'), s.origin('d'), s.origin('x')], ['appdesign', 'app', 'user', 'device', undefined]);
@@ -34,7 +34,7 @@ part('Einstellungen', 'settings.js', () => {
 });
 
 const createContainer = (...args) => load(['suggest.js', 'container.js'], 'createContainer')(...args);
-part('Container', 'container.js', () => {
+await part('Container', 'container.js', () => {
   const log = [], b = (n, extra = {}) => ({ create: (use, o) => ({ n, use, o, value: o.value ?? null, disconnect: () => log.push(n), ...extra }) });
   const c = createContainer();
   c.define('storage', { scope: 'app', ...b('storage') });
@@ -55,7 +55,7 @@ part('Container', 'container.js', () => {
   const e = createContainer(); e.define('a', { scope: 'use', create: () => ({}) }); e.define('b', { scope: 'use', create: () => null }); e.start(); const view = e.open(); view.create('a'); view.create('b'); view.close();   // ohne disconnect und ohne Objekt
 });
 
-part('Container: unbekannte und fehlende Beans', 'container.js', () => {
+await part('Container: unbekannte und fehlende Beans', 'container.js', () => {
   const c = createContainer({ known: ['decimal', 'datepicker'] }); c.define('decimal', { scope: 'use', create: () => ({}) }); c.start(); const w = c.open();
   fails('unbekannte Bean mit Vorschlag', () => w.create('decimall'), '‚decimall‘ gibt es nicht, gemeint ist ‚decimal‘?'); fails('unbekannte Bean ohne Vorschlag', () => w.create('xyz'), '‚xyz‘ gibt es nicht');
   fails('bekannte Bean, die die App nicht nennt', () => w.create('datepicker'), '‚datepicker‘ fehlt in uses'); fails('ebenso get', () => c.get('datepicker'), '‚datepicker‘ fehlt in uses'); fails('get ohne Vorschlag', () => c.get('xyz'), '‚xyz‘ gibt es nicht');
@@ -66,7 +66,7 @@ part('Container: unbekannte und fehlende Beans', 'container.js', () => {
   fails('Ring mit seinem Weg', needs(['a', 'b'], ['b', 'c'], ['c', 'a']), 'Ring: a → b → c → a'); fails('Ring ohne den Weg dorthin', needs(['z', 'a'], ['a', 'b'], ['b', 'a']), 'Ring: a → b → a');
 });
 
-part('Container: gleiche Namen', 'container.js', () => {
+await part('Container: gleiche Namen', 'container.js', () => {
   const c = createContainer();
   c.define('storage', { scope: 'app', create: () => ({ name: 'web' }) });
   c.define('decimal', { scope: 'use', requires: ['field'], defaults: { unit: '' }, create: (use, o) => { let value = null; return { get value() { return value; }, set value(v) { value = v; }, type: v => { value = v; }, store: use.field().store, string: n => `${n} ${o.unit}` }; } });
@@ -85,7 +85,7 @@ part('Container: gleiche Namen', 'container.js', () => {
   const ended = [], both = createContainer(); both.define('n', { scope: 'use', create: () => ({ disconnect: () => ended.push('Original') }) }); both.define('n', { extends: true, create: () => ({ more: 1 }) }, 'app'); both.start(); const w = both.open(); w.create('n'); w.close(); is('beendet wird auch das Original', ended, ['Original']);
 });
 
-part('Container: Beans der Seite und Fehler', 'container.js', () => {
+await part('Container: Beans der Seite und Fehler', 'container.js', () => {
   const log = [], c = createContainer(), bean = n => ({ disconnect: () => { log.push(n); if (n === 'b') throw new Error('b klemmt'); } });
   c.define('p', { scope: 'app', page: true, create: () => bean('p') }); for (const n of ['a', 'b', 'd']) c.define(n, { scope: 'app', create: () => bean(n) }); c.start();
   is('die Seite gibt ihre Bean her', typeof c.get('p').disconnect, 'function');
@@ -98,7 +98,7 @@ const cards = { decimal: { requires: ['field'], settings: { unit: {}, maximumFra
   textview: { requires: ['field'], settings: { text: {} }, fixed: [] }, notice: { requires: [], settings: { style: { values: ['box', 'bar'] }, message: {} }, fixed: [] } };
 const good = () => ({ id: 'packliste', version: '1.0.0', requires: '6.0.0', uses: ['decimal', 'notice'], model: { entry: 'trip', format: 1, fields: { title: { type: 'text', required: true }, days: { type: 'decimal', unit: '€', value: 7 } }, items: { entry: 'item', check: () => [], fields: { packed: { type: 'toggle' } } } } });
 const full = () => ({ ...good(), languages: ['de', 'en'], appearance: { form: ['round'], color: ['apple', 'slate'] }, list: { detail: () => '' }, detail: { sections: () => [] }, output: () => '', commands: [{ id: 'trip.unpack', icon: 'trash', available: () => null, execute() {} }, { id: 'trip.delete', role: 'delete', execute() {} }], beans: { notice: { style: 'bar' }, field: { clearButtonMode: 'never' } } });
-part('Beschreibung prüfen', 'description.js', () => {
+await part('Beschreibung prüfen', 'description.js', () => {
   const checkDescription = load(['suggest.js', 'description.js'], 'checkDescription'), check = d => checkDescription(d, { cards, icons: ['trash', 'eye'] });
   is('richtig, klein und groß', [check(good()), check(full())], [[], []]);
   // je Fehler eine Änderung an der vollen Beschreibung und genau die Meldungen dazu
@@ -153,9 +153,197 @@ part('Beschreibung prüfen', 'description.js', () => {
   is('gar keine Beschreibung', [check(null), check([]), check('x')], Array(3).fill(['Beschreibung: muss ein Objekt sein']));
   is('alle Fehler auf einmal', check({ id: 'x', uses: ['xyz'], model: { entry: 'trip', format: 1, fields: { days: { type: 'decimall' } } } }), ['Beschreibung: ‚version‘ fehlt', 'Beschreibung: ‚requires‘ fehlt', 'uses: Bean ‚xyz‘ gibt es nicht', 'trip.days: Art ‚decimall‘ gibt es nicht, gemeint ist ‚decimal‘?']);
 });
-part('Genannte und gebrauchte Beans', 'description.js', () => {
+await part('Genannte und gebrauchte Beans', 'description.js', () => {
   const withRequired = load(['suggest.js', 'description.js'], 'withRequired');
   is('mit allem, was sie brauchen, jede einmal', [...withRequired(['decimal', 'field', 'xyz', 'toString'], cards)], ['decimal', 'field', 'highlight']); is('ein Ring hält nicht auf', [...withRequired(['a'], { a: { requires: ['b'] }, b: { requires: ['a'] } })], ['a', 'b']);
+});
+
+// Dateien neben diesem Ordner. tools/mutation.mjs arbeitet in einer Kopie und nennt den echten Ort
+const beside = f => readFileSync(new URL(f, process.env.MUTATION_HOME ? pathToFileURL(`${process.env.MUTATION_HOME}/`) : import.meta.url), 'utf8');
+const loadData = n => vm.runInThisContext(`(() => { ${[beside('../base/days.js'), beside('../base/merge.js'), read('entry.js'), read('data.js')].join('\n')}\nreturn ${n}; })()`);
+const throws = (n, run, text) => { let e = null; try { run(); } catch (x) { e = x; } assert.ok(e?.message.includes(text), `${n}: ${e?.message ?? 'kein Fehler'} statt ${text}`); };
+
+await part('Eintrag: was die App sieht', 'entry.js', () => {
+  const toEntry = loadData('toEntry'), at = { title: 5, 'items/b/': 9 };
+  const values = { '': true, title: 'Rom', days: 3, 'items/b/': true, 'items/b/#': 1, 'items/b/title': 'Hemd', 'items/a/': true, 'items/a/#': 2, 'items/a/title': 'Hut', 'items/weg/title': 'gelöscht', 'items/weg/#': 0 };
+  const e = toEntry('x', { values, at }, true); is('Felder, Untereinträge nach ihrem Platz, Gelöschte fehlen', e, { title: 'Rom', days: 3, id: 'x', changedAt: 9, items: [{ title: 'Hemd', id: 'b' }, { title: 'Hut', id: 'a' }] });
+  is('items nur, wenn es Untereinträge gibt oder geben kann', [toEntry('x', { values: {}, at: {} }, true), toEntry('x', { values: {}, at: {} }), toEntry('x', { values: { 'items/a/': true }, at: {} })], [{ id: 'x', changedAt: 0, items: [] }, { id: 'x', changedAt: 0 }, { id: 'x', changedAt: 0, items: [{ id: 'a' }] }]);
+  is('gleicher Platz: nach Kennung', toEntry('x', { values: { 'items/b/': true, 'items/b/#': 1, 'items/a/': true, 'items/a/#': 1, 'items/c/': true, 'items/c/#': 1 }, at: {} }).items.map(i => i.id), ['a', 'b', 'c']);
+  is('Schrägstrich und Zeilenumbruch in einer Kennung', toEntry('x', { values: { 'items/a/b\n/': true, 'items/a/b\n/title': 'T' }, at: {} }).items, [{ title: 'T', id: 'a/b\n' }]);
+  is('ein Feld, das nur so ähnlich heißt', toEntry('x', { values: { items: 1, 'my/items/a/': 2 }, at: {} }), { items: 1, 'my/items/a/': 2, id: 'x', changedAt: 0 });
+  is('ganz eingefroren', [e, e.items, e.items[0], toEntry('x', { values: { a: { b: [1, null] } }, at: {} }).a.b].map(Object.isFrozen), [true, true, true, true]);
+});
+await part('Eintrag: Kennung und Vorgaben', 'entry.js', () => {
+  const { newId, defaultsOf } = loadData('{ newId, defaultsOf }'), ids = [newId(1000), newId(1000), newId(500), newId(2 ** 41)];
+  is('UUID Version 7, aufsteigend', [ids.every(i => /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(i)), [...ids].sort(), ids[0].slice(0, 14), ids[1].slice(0, 14), ids[2].slice(0, 14)], [true, ids, '00000000-03e8-', '00000000-03e9-', '00000000-03ea-']);
+  const now = Date.now(); is('ohne Angabe gilt die Uhr', parseInt(newId().replace('-', '').slice(0, 12), 16) >= now, true);
+  is('Vorgaben', [defaultsOf({ a: { value: 0 }, b: {}, c: { value: '' } }), defaultsOf()], [{ a: 0, c: '' }, {}]);
+});
+await part('Eintrag: was sich geändert hat', 'entry.js', () => {
+  const { changeRecord, toEntry } = loadData('{ changeRecord, toEntry }'), rec = { values: { title: 'Rom', days: 3, 'items/a/': true, 'items/a/#': 1, 'items/a/title': 'Hemd', 'items/a/n': 1, 'items/b/': true, 'items/b/#': 2, 'items/b/title': 'Hut' }, at: { title: 5, days: 50, 'items/a/': 5, 'items/a/title': 5, 'items/b/': 5 } };
+  const change = (run, options = { now: 10 }, r = rec) => { const e = structuredClone(toEntry('x', r, true)); run(e); return changeRecord('x', r, e, options); };
+  const diff = r => r && { values: Object.fromEntries(Object.keys({ ...rec.values, ...r.values }).filter(k => JSON.stringify(rec.values[k]) !== JSON.stringify(r.values[k])).map(k => [k, r.values[k] ?? null])), at: Object.fromEntries(Object.entries(r.at).filter(([k, t]) => rec.at[k] !== t)) };
+  const shown = r => toEntry('x', r, true).items.map(i => i.id).join('');
+  is('nichts geändert', change(() => {}), null); is('dieselben Werte neu gesetzt', change(e => { e.title = 'Rom'; e.items = e.items.map(i => ({ ...i })); }), null);
+  is('nur das geänderte Feld bekommt einen Zeitpunkt', diff(change(e => { e.title = 'Wien'; })), { values: { title: 'Wien' }, at: { title: 10 } });
+  is('die Uhr geht nach: nie älter als der Stand davor', change(e => { e.days = 4; }).at.days, 51); is('nach dem Löschen geändert', change(e => { e.title = 'W'; }, { now: 10, gone: 80 }).at.title, 81);
+  is('ohne Angabe gilt die Uhr', change(e => { e.title = 'W'; }, {}).at.title > 1e12, true); is('ganz ohne Angaben', changeRecord('x', { values: {}, at: {} }, { id: 'x', a: 1 }).at.a > 1e12, true);
+  is('geleert: das Feld fehlt, der Zeitpunkt ist da', [change(e => { delete e.title; }), change(e => { e.title = undefined; })].map(r => ['title' in r.values, r.at.title]), [[false, 10], [false, 10]]);
+  is('neues und unbekanntes Feld', diff(change(e => { e.extra = { a: [1, { b: null }], c: undefined }; })), { values: { extra: { a: [1, { b: null }] } }, at: { extra: 10 } });
+  is('der alte Stand bleibt, wie er war', [rec.values.title, rec.at.title], ['Rom', 5]);
+  const mine = { a: 1 }, r = change(e => { e.extra = mine; }); mine.a = 2; is('eigene Kopie der Werte', r.values.extra, { a: 1 });
+  // Untereinträge
+  is('geändert: das Feld und dass es ihn gibt', diff(change(e => { e.items[0].title = 'Hose'; })), { values: { 'items/a/title': 'Hose' }, at: { 'items/a/title': 10, 'items/a/': 10 } });
+  is('ein Feld geleert', diff(change(e => { delete e.items[0].n; })), { values: { 'items/a/n': null }, at: { 'items/a/n': 10, 'items/a/': 10 } });
+  is('gelöscht: nur das Zeichen fehlt, die Felder bleiben liegen', diff(change(e => { e.items.shift(); })), { values: { 'items/a/': null }, at: { 'items/a/': 10 } });
+  is('alle gelöscht', [change(e => { e.items = []; }), change(e => { delete e.items; })].map(shown), ['', '']);
+  const gone = change(e => { e.items.shift(); }); is('gelöscht bleibt gelöscht', change(() => {}, { now: 20 }, gone), null);
+  is('mit derselben Kennung zurück', diff(change(e => { e.items.unshift({ id: 'a', title: 'Hemd' }); }, { now: 20 }, gone)), { values: { 'items/a/n': null }, at: { 'items/a/': 20, 'items/a/n': 20 } });
+  const added = change(e => { e.items.push({ title: 'Neu' }, { title: 'Neu 2', perDay: 7 }); }, { now: 10, itemFields: { perDay: { value: 1 } } }), list = toEntry('x', added).items;
+  is('neue bekommen Kennung, Vorgaben und einen Platz am Ende', list.slice(2).map(({ id, ...i }) => [id.length, i, added.values[`items/${id}/#`], added.values[`items/${id}/`], added.at[`items/${id}/`]]), [[36, { title: 'Neu', perDay: 1 }, 3, true, 10], [36, { title: 'Neu 2', perDay: 7 }, 4, true, 10]]);
+  is('mit eigener Kennung keine Vorgaben', toEntry('x', change(e => { e.items.push({ id: 'c' }); }, { now: 10, itemFields: { perDay: { value: 1 } } })).items[2], { id: 'c' });
+  is('ein leerer Untereintrag ist auch einer', shown(change(e => { e.items.push({ id: 'c' }); })), 'abc');
+  // Reihenfolge
+  const order = run => { const r = change(run); return [shown(r), Object.entries(r.values).filter(([k, v]) => k.endsWith('/#') && rec.values[k] !== v).map(([k, v]) => `${k.slice(6, -2)}${v}`).join()]; };
+  is('vorn, dazwischen, hinten, mehrere', [order(e => e.items.unshift({ id: 'n' })), order(e => e.items.splice(1, 0, { id: 'n' })), order(e => e.items.push({ id: 'n' })), order(e => e.items.unshift({ id: 'n' }, { id: 'm' }))], [['nab', 'n0'], ['anb', 'n1.5'], ['abn', 'n3'], ['nmab', 'n0,m0.5']]);
+  is('umgedreht: nur, was nicht mehr passt', order(e => e.items.reverse()), ['ba', 'a3']); is('der Platz allein macht nichts neu', Object.keys(diff(change(e => e.items.reverse())).at), ['items/a/#']);
+  const many = { values: { 'items/a/': true, 'items/a/#': 1, 'items/b/': true, 'items/b/#': 1, 'items/c/': true, 'items/c/#': 1 + Number.EPSILON }, at: {} };
+  is('gleicher Platz aus zwei Fenstern bleibt', change(() => {}, { now: 1 }, many), null); is('kein Platz mehr dazwischen', [shown(change(e => e.items.splice(1, 0, { id: 'n' }), { now: 1 }, many)), shown(change(e => e.items.splice(2, 0, { id: 'n' }), { now: 1 }, many)), shown(change(e => e.items.reverse(), { now: 1 }, many))], ['anbc', 'abnc', 'cba']);
+  const same = { values: { 'items/a/': true, 'items/a/#': 1, 'items/b/': true, 'items/b/#': 1, 'items/c/': true, 'items/c/#': 2 }, at: {} }, moved = run => { const r = change(run, { now: 1 }, same); return [shown(r), Object.keys(r.at).filter(k => k.endsWith('#')).map(k => k[6]).join('')]; };
+  is('gleicher Platz: umgestellt und dazwischen', [moved(e => e.items.splice(0, 2, e.items[1], e.items[0])), moved(e => e.items.splice(1, 0, { id: 'n' }))], [['bac', 'a'], ['anbc', 'nb']]);
+  is('nach dem Löschen geändert gilt auch für das Zeichen', change(e => { e.items[0].title = 'Hose'; }, { now: 10, gone: 80 }).at['items/a/'], 81);
+  const nested = { values: { 'items/a/': true, 'items/a/#': 1, 'items/a/b/': true, 'items/a/b/#': 2, 'items/a/b/title': 'T' }, at: {} };
+  is('Kennung mit Schrägstrich gehört nicht zum anderen', Object.keys(change(e => { e.items[0].title = 'neu'; }, { now: 1 }, nested).at), ['items/a/title', 'items/a/']);
+  // Was nicht geht, ändert nichts
+  for (const [what, v] of [['Funktion', () => {}], ['Datum', new Date()], ['NaN', NaN], ['unendlich', [1, -Infinity]], ['Map', new Map()], ['Lücke', [undefined]], ['Lücke in der Liste', new Array(1)], ['tief', { a: { b: [Symbol('x')] } }]]) throws(what, () => change(e => { e.extra = v; }), 'Eintrag ‚x‘: ‚extra‘ lässt sich nicht speichern');
+  is('was geht', [true, false, 0, -1.5, '', null, [], {}, [[1]]].map(v => change(e => { e.extra = v; }).values.extra), [true, false, 0, -1.5, '', null, [], {}, [[1]]]);
+  throws('im Untereintrag', () => change(e => { e.items[0].n = NaN; }), '‚items.n‘ lässt sich nicht speichern'); throws('andere Kennung', () => change(e => { e.id = 'y'; }), 'Kennung bleibt immer gleich');
+  for (const v of [null, [], 5]) throws('kein Eintrag', () => changeRecord('x', rec, v), 'muss ein Objekt sein');
+  throws('keine Liste', () => change(e => { e.items = {}; }), '‚items‘ muss eine Liste sein'); throws('kein Untereintrag', () => change(e => { e.items.push('Hut'); }), 'Untereintrag muss ein Objekt');
+  throws('doppelt, z. B. eine Kopie', () => change(e => { e.items.push({ ...e.items[0] }); }), 'Untereintrag ‚a‘ steht doppelt'); for (const id of [5, '', null]) throws('Kennung kein Text', () => change(e => { e.items.push({ id }); }), 'ist ein Text');
+  for (const name of ['a/b', '#', '', 'a#']) { throws('Name', () => change(e => { e[name] = 1; }), `‚${name}‘ geht nicht als Name`); throws('Name im Untereintrag', () => change(e => { e.items[0][name] = 1; }), `‚${name}‘ geht nicht als Name`); }
+});
+await part('Zwei Fenster ändern denselben Eintrag', 'entry.js', () => {
+  const { changeRecord, toEntry, mergeEntry } = loadData('{ changeRecord, toEntry, mergeEntry }'), start = { values: { title: 'Rom', 'items/a/': true, 'items/a/#': 1, 'items/a/title': 'Hemd', 'items/b/': true, 'items/b/#': 2, 'items/b/title': 'Hut' }, at: {} };
+  const change = (now, run) => { const e = structuredClone(toEntry('x', start)); run(e); return changeRecord('x', start, e, { now }); };
+  const both = (a, b) => { const x = mergeEntry(a, 0, b).entry, y = mergeEntry(b, 0, a).entry; is('in beiden Reihenfolgen gleich', toEntry('x', x), toEntry('x', y)); return toEntry('x', x).items; };
+  is('verschiedene Felder desselben Untereintrags', both(change(5, e => { e.items[0].packed = true; }), change(6, e => { e.items[0].title = 'Bluse'; }))[0], { title: 'Bluse', packed: true, id: 'a' });
+  is('hier gelöscht, dort danach geändert: ganz wieder da', both(change(5, e => { e.items.shift(); }), change(6, e => { e.items[0].packed = true; })), [{ title: 'Hemd', packed: true, id: 'a' }, { title: 'Hut', id: 'b' }]);
+  is('dort davor geändert: bleibt gelöscht', both(change(6, e => { e.items.shift(); }), change(5, e => { e.items[0].packed = true; })).map(i => i.id), ['b']);
+  is('beide hängen etwas an', both(change(5, e => { e.items.push({ id: 'n' }); }), change(6, e => { e.items.push({ id: 'm' }); })).map(i => i.id), ['a', 'b', 'm', 'n']);
+  is('hier umgestellt, dort geändert', both(change(5, e => { e.items.reverse(); }), change(6, e => { e.items[0].packed = true; })).map(i => i.id), ['b', 'a']);
+});
+
+// Daten mit dem Speicher aus memory.mjs. fail: nächste Schreibversuche scheitern, hold: sie warten bis go()
+const { create: memoryPort } = await import(new URL(pathToFileURL(`${process.env.MUTATION_HOME ?? fileURLToPath(new URL('.', import.meta.url))}/../ports/storage/memory.mjs`)));
+const TRIP = { entry: 'trip', fields: { title: {}, days: { value: 7 } }, items: { entry: 'item', fields: { title: {}, packed: { value: false } } } };
+async function setup({ entries = {}, deleted = {}, model = TRIP, port = memoryPort(), wrap = {}, ...more } = {}) {
+  const store = port.openStore('probe'); await store.write({ ...entries, ...Object.fromEntries(Object.entries(deleted).map(([id, t]) => [id, { deleted: t }])) });
+  const box = { port, store, log: [], writes: [], reports: [], time: 100, fail: () => false, ...wrap }; let wait = null, go = null;
+  box.hold = () => { wait = new Promise(ok => { go = ok; }); }; box.go = () => { wait = null; go(); }; box.recovered = 0;
+  const around = { ...store, async write(c) { box.writes.push(Object.keys(c).sort().join()); const copy = structuredClone(c), bad = box.fail(c); await wait; if (bad) throw new Error('voll'); return store.write(copy); }, async recover() { box.recovered++; return box.recover?.(); }, async readAll() { return { ...await store.readAll(), ...box.all }; } };
+  box.data = await loadData('openData')({ store: around, model, now: () => box.time, report: e => box.reports.push(e.message), ...more });
+  for (const n of ['change', 'save', 'error']) box.data.on(n, i => box.log.push(`${n} ${(i.ids ?? []).join()}${i.error ? ` ${i.error.message}` : ''}`.trim()));
+  box.saved = async id => (await store.read(id))?.values ?? null; return box;
+}
+const E = (values, t = 1) => ({ values, at: Object.fromEntries(Object.keys(values).map(k => [k, t])) }), soon = () => new Promise(ok => setTimeout(ok, 0));
+const two = () => ({ a: E({ title: 'A' }), b: E({ title: 'B' }) });
+
+await part('Daten: lesen', 'data.js', async () => {
+  const { data } = await setup({ entries: { b: E({ title: 'B' }), c: E({ title: 'C' }), a: E({ title: 'A' }) } });
+  is('alle Einträge, nach Kennung', data.entries.map(e => e.title), ['A', 'B', 'C']); is('einer, und einer, den es nicht gibt', [data.get('a'), data.get('x')], [{ title: 'A', id: 'a', changedAt: 1, items: [] }, null]);
+  is('dieselbe Liste und derselbe Eintrag für alle, eingefroren', [data.entries === data.entries, data.entries[0] === data.get('a'), Object.isFrozen(data.entries), Object.isFrozen(data.get('a'))], [true, true, true, true]);
+  is('nichts offen', [data.unsaved, data.error, data.unreadable, await data.save()], [[], null, [], true]);
+  const empty = await setup(); is('leere Datenbank', [empty.data.entries, await empty.data.save(), empty.writes], [[], true, []]);
+  const port = memoryPort(); port.spoil('probe', 'kaputt', { alt: 'Rom' }); const broken = await setup({ port, entries: two() });
+  is('unlesbarer Eintrag: die anderen sind da, er wird genannt und bleibt', [broken.data.entries.length, broken.data.unreadable, (await broken.store.readAll()).unreadable], [2, ['kaputt'], ['kaputt']]); broken.data.unreadable.push('x'); is('unveränderliche Auskunft', broken.data.unreadable, ['kaputt']);
+  is('ohne Untereinträge im Modell', Object.keys((await setup({ entries: two(), model: { fields: {} } })).data.get('a')), ['title', 'id', 'changedAt']);
+});
+await part('Daten: ändern', 'data.js', async () => {
+  const s = await setup({ entries: two() }), { data } = s, old = data.get('a'), list = data.entries, now = data.update(data.get('a'), e => { e.title = 'Neu'; });
+  is('gilt sofort, der alte Eintrag bleibt, wie er war', [now.title, data.get('a') === now, data.entries[0] === now, old.title, list[0] === old], ['Neu', true, true, 'A', true]);
+  is('gespeichert und gemeldet', [s.writes, await data.save(), await s.saved('a'), s.log], [['a'], true, { title: 'Neu' }, ['change a', 'save']]);
+  is('mit der Kennung, Zeitpunkt des Felds', [data.update('b', e => { e.days = 3; }).days, (await data.save(), (await s.store.read('b')).at)], [3, { title: 1, days: 100 }]);
+  s.writes.length = s.log.length = 0; is('ohne Unterschied geschieht nichts', [data.update('b', e => { e.days = 3; }) === data.get('b'), s.writes, s.log], [true, [], []]);
+  const added = data.add({ title: 'C', items: [{ title: 'Hut' }] }); is('neu, mit Vorgaben', [added.title, added.days, added.items[0].packed, data.entries.includes(added), added.id.length], ['C', 7, false, true, 36]);
+  const first = data.add(), second = data.add(); is('ganz leer, in der Reihenfolge des Anlegens', [first.days, data.entries.filter(e => e.id.length === 36).map(e => e.id)], [7, [added.id, first.id, second.id]]);
+  is('mit Kennung ohne Vorgaben', data.add({ id: 'z', title: 'Z' }), { title: 'Z', id: 'z', changedAt: 100, items: [] });
+  data.remove(added); data.remove('z'); await data.save(); is('gelöscht, auch gespeichert', [data.get(added.id), data.entries.some(e => e.id === 'z'), await s.saved('z'), (await s.store.readAll()).deleted.z], [null, false, null, 101]);
+  s.writes.length = 0; data.remove('z'); data.remove('nie'); data.remove(undefined); is('noch einmal löschen ist nichts', s.writes, []);
+  throws('doppelt', () => data.add({ id: 'a' }), 'Eintrag ‚a‘ gibt es schon'); for (const id of [5, '']) throws('Kennung', () => data.add({ id }), 'die Kennung ist ein Text');
+  throws('unbekannt', () => data.update('nie', () => {}), 'Eintrag ‚nie‘ gibt es nicht'); throws('nichts genannt', () => data.update(undefined, () => {}), 'gibt es nicht'); throws('asynchron', () => data.update('a', async e => { e.title = 'X'; }), 'nicht asynchron');
+  throws('Fehler in der Änderung', () => data.update('a', e => { e.title = 'X'; throw new Error('mittendrin'); }), 'mittendrin'); throws('nicht speicherbar', () => data.update('a', e => { e.title = 'X'; e.when = new Date(); }), 'lässt sich nicht speichern');
+  is('danach ist nichts geändert', [data.get('a').title, s.writes, await data.save(), (await s.saved('a')).title], ['Neu', [], true, 'Neu']);
+});
+await part('Daten: gelöscht und zurück', 'data.js', async () => {
+  const s = await setup({ entries: { a: E({ title: 'A', 'items/i/': true, 'items/i/#': 1, 'items/i/title': 'Hut' }, 500) }, deleted: { alt: 900 } }), { data } = s, a = data.get('a');
+  data.remove(a); await data.save(); is('die Uhr geht nach, trotzdem gelöscht', await s.saved('a'), null); const back = data.add(a); await data.save();
+  is('kommt genau so zurück, auch in der Datenbank', [back.title, back.items, (await s.saved('a')).title], ['A', [{ title: 'Hut', id: 'i' }], 'A']);
+  data.remove('a'); const again = data.update(back, e => { e.days = 2; }); await data.save(); is('ändern, was inzwischen gelöscht ist: ganz wieder da', [again.title, again.days, again.items.length, await s.saved('a')].slice(0, 3).concat((await s.saved('a')).title), ['A', 2, 1, 'A']);
+  data.add({ id: 'alt' }); await data.save(); is('ohne Inhalt, lange vorher gelöscht', [data.get('alt').id, await s.saved('alt')], ['alt', { '': true }]);
+  data.remove('a'); is('ohne Unterschied bleibt gelöscht', [data.update(again, () => {}) === again, data.get('a')], [true, null]);
+});
+await part('Daten: mehrere Änderungen zusammen', 'data.js', async () => {
+  const s = await setup({ entries: two() }), { data } = s, t = data.transaction(), before = data.entries; t.update('a', e => { e.title = 'A2'; }); t.update('a', e => { e.days = 1; }); const c = t.add({ title: 'C' }); t.remove('b'); t.add({ id: 'weg' }); t.remove('weg');
+  is('darin gilt es schon, außen noch nicht', [t.entries.map(e => e.title), t.get('a').days, t.get('b'), data.entries === before, data.get(c.id), s.writes], [['A2', 'C'].sort((x, y) => (x === 'A2' ? 'a' : c.id) < (y === 'A2' ? 'a' : c.id) ? -1 : 1), 1, null, true, null, []]);
+  s.time = 200; data.update('a', e => { e.extra = 'dazwischen'; }); t.commit(); is('mit dem, was inzwischen dazukam, in einem Vorgang', [data.get('a'), data.get('b'), data.get(c.id).title, s.writes, s.log], [{ title: 'A2', extra: 'dazwischen', days: 1, id: 'a', changedAt: 200, items: [] }, null, 'C', ['a', ['a', 'b', 'weg', c.id].sort().join()], ['change a', `change a,${c.id},b,weg`]]);
+  t.commit(); is('ist danach leer', s.writes.length, 2); t.remove('a'); is('zurück im selben Vorgang', [t.get('a'), t.add(data.get('a')).title], [null, 'A2']); t.abort(); t.commit(); is('verworfen', [s.writes.length, data.get('a').title, t.get('a').title], [2, 'A2', 'A2']);
+  t.remove('a'); t.update(data.get('a'), e => { e.days = 9; }); t.commit(); await data.save(); is('löschen und dann ändern', [data.get('a').title, data.get('a').days, (await s.saved('a')).days], ['A2', 9, 9]);
+});
+await part('Daten: speichern scheitert', 'data.js', async () => {
+  const s = await setup({ entries: two() }), { data } = s; s.fail = () => true; data.update('a', e => { e.title = 'A2'; });
+  is('die Änderung bleibt sichtbar', [await data.save(), data.get('a').title, data.unsaved, data.error.message, s.log, s.writes, s.recovered], [false, 'A2', ['a'], 'voll', ['change a', 'error a voll'], ['a'], 1]);
+  is('noch einmal, wieder nicht', [await data.save(), data.unsaved, s.writes], [false, ['a'], ['a', 'a']]); s.writes.length = 0; data.update('a', e => { e.days = 0; }); await data.save(); is('die nächste Änderung am selben Eintrag ist ein Versuch, nicht zwei', s.writes, ['a']); s.fail = () => false; is('dann doch', [await data.save(), data.unsaved, data.error, (await s.saved('a')).title, s.log.at(-1), s.recovered], [true, [], null, 'A2', 'save', 2]);
+  await data.save(); data.update('a', e => { e.days = 1; }); await data.save(); is('danach wird nicht mehr aufgeräumt und nichts doppelt geschrieben', [s.recovered, s.writes.length], [2, 3]);
+  // Die nächste Änderung nimmt mit, was offen ist
+  s.writes.length = 0; s.fail = () => true; data.remove('b'); await data.save(); s.fail = () => false; data.update('a', e => { e.days = 2; }); is('die nächste Änderung nimmt das Löschen mit', [await data.save(), s.writes, await s.saved('b')], [true, ['b', 'a,b'], null]);
+  // Nur ein Eintrag passt nicht
+  data.add({ id: 'big', title: 'zu groß' }); await data.save(); s.log.length = s.writes.length = 0; s.fail = c => 'big' in c; data.update('big', e => { e.title = 'noch größer'; }); await data.save(); data.update('a', e => { e.days = 3; });
+  is('ein Eintrag, der nicht passt, hält die anderen nicht auf', [await data.save(), data.unsaved, (await s.saved('a')).days, s.writes], [false, ['big'], 3, ['big', 'a,big', 'a']]); s.fail = () => false; data.update('big', e => { e.title = 'x'; }); is('bis er passt', [await data.save(), (await s.saved('big')).title], [true, 'x']);
+});
+await part('Daten: schnell hintereinander', 'data.js', async () => {
+  const s = await setup({ entries: two() }), { data } = s; s.hold(); data.update('a', e => { e.title = '1'; }); data.update('a', e => { e.title = '2'; }); data.update('b', e => { e.title = '3'; }); is('jede sofort auf dem Weg, keine wartet auf die vorige', s.writes, ['a', 'a', 'b']);
+  let done = false; const saving = data.save().then(r => { done = true; return r; }); await soon(); is('save wartet auf alle', done, false); s.go(); is('beide da, in der richtigen Reihenfolge', [await saving, (await s.saved('a')).title, (await s.store.read('a')).at.title, (await s.saved('b')).title], [true, '2', 101, '3']);
+  // Die erste scheitert, die zweite enthält alles
+  let n = 0; s.fail = () => ++n === 1; data.update('a', e => { e.days = 5; }); data.update('a', e => { e.title = '4'; }); is('scheitert die erste, steht alles in der zweiten', [await data.save(), data.unsaved, await s.saved('a')], [true, [], { title: '4', days: 5 }]);
+  n = 0; s.fail = () => ++n === 2; data.update('a', e => { e.days = 6; }); data.update('a', e => { e.title = '5'; }); is('scheitert die zweite, ist sie offen', [await data.save(), data.unsaved, (await s.saved('a')).title], [false, ['a'], '4']);
+  is('eine Änderung während des Speicherns kommt auch mit', [await (async () => { s.fail = () => false; s.hold(); const r = data.save(); data.update('b', e => { e.days = 8; }); s.go(); return r; })(), (await s.saved('a')).title, (await s.saved('b')).days], [true, '5', 8]);
+});
+await part('Daten: liegen geblieben beim letzten Mal', 'data.js', async () => {
+  const s = await setup({ entries: two(), wrap: { recover() { if (!this.ok) throw new Error('voll'); }, all: { pending: ['a', 'weg'], deleted: { weg: 9 } } } }), { data } = s;
+  is('sichtbar und als offen genannt', [data.entries.length, data.unsaved, data.error.message, s.recovered], [2, ['a', 'weg'], 'voll', 1]); s.ok = true; is('beim nächsten Speichern dabei, dann ist die Notiz weg', [await data.save(), s.writes, (await s.store.readAll()).deleted, s.recovered, data.error], [true, ['a,weg'], { weg: 9 }, 2, null]);
+  const other = await setup({ entries: two(), wrap: { all: { pending: ['a'] } } }); is('schreibt gerade ein anderes Fenster, ist hier nichts offen', [other.data.unsaved, other.data.error], [[], null]);
+  const rest = await setup({ entries: two(), wrap: { recover() { throw new Error('gesperrt'); } } }); is('scheitert nur das Aufräumen, startet die App trotzdem', [rest.data.entries.length, rest.data.unsaved, rest.data.error.message], [2, [], 'gesperrt']);
+  rest.data.update('a', e => { e.days = 1; }); await rest.data.save(); is('und räumt nicht dauernd auf', rest.recovered, 1); let e = null; try { await setup({ wrap: { all: null, get all() { throw new Error('weg'); } } }); } catch (x) { e = x; } is('ohne Lesen kein Start', e?.message, 'weg');
+  const late = await setup({ entries: two() }); late.fail = () => true; late.data.update('a', e => { e.days = 1; }); await late.data.save(); late.fail = () => false; late.recover = () => { throw new Error('nein'); }; is('scheitert das Aufräumen, ist trotzdem gespeichert', [await late.data.save(), late.log.at(-1)], [true, 'save']);
+});
+await part('Daten: neu zeichnen', 'data.js', async () => {
+  const s = await setup({ entries: two() }), { data } = s, drawn = [], list = data.view(() => { drawn.push(`Liste ${data.entries.map(e => e.title)}`); }), a = data.view(() => { drawn.push(`a ${data.get('a')?.title}`); }), still = data.view(() => { drawn.push('fest'); });
+  is('zuerst sofort', drawn.splice(0), ['Liste A,B', 'a A', 'fest']); data.update('b', e => { e.title = 'B2'; }); is('nicht mitten in der Änderung', drawn, []); await soon(); is('nur, wer b gelesen hat', drawn.splice(0), ['Liste A,B2']);
+  data.update('a', e => { e.title = '1'; }); data.update('a', e => { e.title = '2'; }); data.update('b', e => { e.title = '3'; }); await soon(); is('drei Änderungen, einmal gezeichnet', drawn.splice(0), ['Liste 2,3', 'a 2']);
+  data.update('a', e => { e.title = 'jetzt'; }); data.draw(); is('draw zeichnet sofort', drawn.splice(0), ['Liste jetzt,3', 'a jetzt']); await soon(); is('und danach nicht noch einmal', drawn, []); data.update('a', e => { e.title = 'jetzt'; }); await soon(); is('ohne Unterschied nichts', drawn, []);
+  data.remove('a'); await soon(); is('gelöscht', drawn.splice(0), ['Liste 3', 'a undefined']); data.add({ id: 'a', title: 'zurück' }); await soon(); is('wieder da, auch wer nur nach ihm fragt', drawn.splice(0), ['Liste zurück,3', 'a zurück']);
+  list.close(); data.update('a', e => { e.title = 'x'; }); await soon(); is('geschlossen zeichnet nicht mehr', drawn.splice(0), ['a x']); still.draw(); is('von Hand', drawn.splice(0), ['fest']);
+  const t = data.transaction(); t.update('a', e => { e.title = 'y'; }); t.update('b', e => { e.title = 'y'; }); await soon(); is('vor commit nichts', drawn, []); t.commit(); await soon(); is('danach einmal', drawn.splice(0), ['a y']); a.close();
+  // Was eine Ansicht zuletzt gelesen hat, zählt
+  let which = 'a'; const v = data.view(() => { drawn.push(data.get(which).title); }); which = 'b'; v.draw(); drawn.length = 0; data.update('a', e => { e.title = 'z'; }); await soon(); is('zeigt jetzt einen anderen Eintrag', drawn, []); v.close();
+  let inner = null; const outer = data.view(() => { inner?.close(); inner = data.view(() => { drawn.push('innen'); data.get('a'); }); drawn.push(`außen ${data.get('b').title}`); }); drawn.length = 0; data.update('a', e => { e.title = 'q'; }); await soon(); is('eine Ansicht in einer anderen', drawn.splice(0), ['innen']); data.update('b', e => { e.title = 'r'; }); await soon(); is('und die äußere', drawn.splice(0), ['innen', 'außen r']); outer.close(); inner.close();
+  // Eine Ansicht, die beim Zeichnen eine andere schließt
+  let second = null; const one = data.view(() => { data.get('a'); if (second) second.close(); drawn.push('eins'); }); second = data.view(() => { data.get('a'); drawn.push('zwei'); }); drawn.length = 0; data.update('a', e => { e.title = 's'; }); await soon(); is('geschlossen, bevor sie dran ist', drawn.splice(0), ['eins']); one.close();
+});
+await part('Daten: Fehler beim Zeichnen und Hörer', 'data.js', async () => {
+  const s = await setup({ entries: two() }), { data } = s, drawn = []; let broken = false; data.view(() => { if (broken) throw new Error('kaputt'); data.get('a'); drawn.push('erste'); }); data.view(() => { data.entries; drawn.push('zweite'); }); drawn.length = 0; broken = true;
+  data.update('a', e => { e.title = 'x'; }); await soon(); is('die anderen zeichnen weiter, gespeichert ist auch', [drawn.splice(0), s.reports.splice(0), await data.save(), (await s.saved('a')).title], [['zweite'], ['kaputt'], true, 'x']); broken = false; data.update('a', e => { e.title = 'y'; }); await soon(); is('sie versucht es wieder', drawn.splice(0), ['erste', 'zweite']);
+  const v = data.view(() => { data.update('a', e => { e.title = 'endlos'; }); }); is('beim Zeichnen nichts ändern', [s.reports.splice(0), data.get('a').title], [['Eine Ansicht darf beim Zeichnen nichts ändern'], 'y']); v.close(); data.update('a', e => { e.title = 'z'; }); is('danach geht es wieder', data.get('a').title, 'z');
+  const off = data.on('change', () => { throw new Error('Hörer'); }); let heard = 0; data.on('change', () => { heard++; }); data.update('a', e => { e.title = 'h'; }); is('ein Hörer stört die anderen nicht', [heard, s.reports.splice(0)], [1, ['Hörer']]); off(); data.update('a', e => { e.title = 'i'; }); is('abgemeldet', s.reports, []); data.on('gibt es nicht', () => {})();
+});
+await part('Daten: ein Fenster ist offen', 'data.js', async () => {
+  let open = false; const s = await setup({ entries: two(), waiting: () => open }), { data } = s, drawn = []; data.view(() => { drawn.push(data.get('a').title); }); drawn.length = 0; open = true;
+  data.update('a', e => { e.title = '1'; }); data.update('a', e => { e.title = '2'; }); await soon(); data.draw(); is('dahinter bewegt sich nichts, gespeichert wird', [drawn, await data.save(), (await s.saved('a')).title], [[], true, '2']); open = false; data.draw(); is('danach einmal', drawn.splice(0), ['2']); data.draw(); is('und nicht noch einmal', drawn, []);
+});
+await part('Daten: ohne Angaben', 'data.js', async () => {
+  const store = memoryPort().openStore('probe'), openData = loadData('openData'), error = console.error, said = []; console.error = e => said.push(e.message);
+  try { const data = await openData({ store, model: { fields: {} } }); data.view(() => { throw new Error('Konsole'); }); const e = data.add({ a: 1 }); is('Uhr des Geräts, Fehler in die Konsole, nichts wartet', [e.changedAt > 1e12, said, await data.save()], [true, ['Konsole'], true]); let n = 0; data.view(() => { data.entries; n++; }); data.update(e, x => { x.a = 2; }); await soon(); is('zeichnet', n, 2); } finally { console.error = error; }
 });
 
 if (!red && !count) { red++; console.log(`✗ ${only} prüft hier nichts`); }

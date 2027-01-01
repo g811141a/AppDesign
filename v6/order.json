@@ -31,6 +31,9 @@
     "flow/briefs.js": { "why": "Schritt 2.4: Steckbriefe zur Laufzeit, eingesetzt von tools/assemble.mjs, neu", "replaces": {"ui.js":[]} },
     "flow/beans.js": { "why": "Schritt 2.4: wie jede Bean für den Container entsteht, verbindet quicklook und backup, neu", "replaces": {"ui.js":[]} },
     "flow/description.js": { "why": "Schritt 2.4: Beschreibung einer App prüfen, neu", "replaces": {"ui.js":[]} },
+    "flow/entry.js": { "why": "Schritt 2.4: ein Eintrag für die App und für den Speicher, neu", "replaces": {"ui.js":[]} },
+    "flow/data.js": { "why": "Schritt 2.4: ein Stand für alle, speichern, neu zeichnen, neu", "replaces": {"ui.js":[]} },
+    "flow/persistence.js": { "why": "Schritt 2.4: Aufgabe data, verbindet Daten, Speicher, Fenster und Seite, neu", "replaces": {"ui.js":[]} },
     "flow/launch.js": { "why": "Schritt 2.4: aus der Beschreibung wird eine laufende App, neu", "replaces": {"ui.js":[]} },
     "base/namespace.js": { "why": "Schritt 2.4: AD.createApplication nimmt auch die Beschreibung einer App", "replaces": {"ui.js":[[1,28],[6512,6611]]} },
     "beans/application/bean.js": { "why": "Schritt 2.3: benutzt den Anschluss update statt navigator.serviceWorker", "replaces": { "ui.js": [[3392, 3498]] } },
@@ -169,6 +172,9 @@
       "flow/beans.js",
       "flow/description.js",
       "flow/launch.js",
+      "flow/entry.js",
+      "flow/data.js",
+      "flow/persistence.js",
       "base/namespace.js"
     ],
     "design.css": [
