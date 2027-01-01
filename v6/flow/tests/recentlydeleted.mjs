@@ -37,6 +37,9 @@ export const cases = {
     const own = await open({ app }); await own.evaluate(async () => { await boot({ beans: { recentlydeleted: { days: 7 } } }); await app.data.save(); }); t.same('die App stellt 7 Tage ein', await own.evaluate(async () => [bin.items.map(x => x.id), Object.keys(await gone())]), [['c'], ['a', 'b', 'd']]);
     await own.evaluate(async () => { app.data.set('recentlydeleted.days', 5); await app.data.save(); }); await own.reload(); await own.evaluate(async () => { await boot(); await app.data.save(); }); t.same('der Benutzer 5 Tage', await own.evaluate(async () => [bin.items, Object.keys(await gone()).length]), [[], 4]);
   } },
+  'ohne brauchbare Frist': { ...one, run: async ({ page, t }) => {
+    for (const days of [0, -5]) t.same(`${days} Tage: nichts wird weggeräumt`, await page.evaluate(async days => { await fill({ b: binned('B', 400), d: binned('D', 1) }); await boot({ beans: { recentlydeleted: { days } } }); app.recentlyDeleted.expire(); await app.data.save(); const r = [app.data.recentlyDeleted.length, Object.keys(await gone())]; app.stop?.(); return r; }, days), [2, []]);
+  } },
   'die Frist läuft ab, solange die App offen ist': { ...one, run: async ({ page, t }) => {
     await page.evaluate(async () => { await fill({ a: binned('A', 29) }); await boot(); const now = Date.now; Date = class extends Date { constructor(...a) { super(...a.length ? a : [now() + 2 * 86400000]); } static now() { return now() + 2 * 86400000; } }; });
     t.same('zu sehen ist er nicht mehr, auch bevor ihn jemand wegräumt', await page.evaluate(() => [bin.items, app.data.recentlyDeleted.length]), [[], 1]); t.same('die Uhr (Teil C) räumt mit app.recentlyDeleted.expire() auf', await page.evaluate(async () => { app.recentlyDeleted.expire(); await app.data.save(); return [app.data.recentlyDeleted, Object.keys(await gone())]; }), [[], ['a']]);
@@ -56,6 +59,7 @@ export const faults = {
   'löscht gleich endgültig': { file: 'flow/persistence.js', find: "useBin: description.uses.includes('recentlydeleted')", replace: 'useBin: false', expect: 'die Kachel zeigt 1', step: 'löschen, ansehen, wiederherstellen' },
   'Gerät fehlt': { file: 'flow/persistence.js', find: 'device: deviceName,', replace: '', expect: 'in der Datenbank bleibt er ganz', step: 'löschen, ansehen, wiederherstellen' },
   'beim Start nicht geprüft': { file: F, find: '<= 0); }; expire(); return', replace: '<= 0); }; return', expect: '30 Tage', step: 'die Frist' },
+  'Frist 0 räumt alles weg': { file: F, find: 'days > 0 ? recentlyDeletedLeft(at, days) : Infinity', replace: 'recentlyDeletedLeft(at, days)', expect: 'nichts wird weggeräumt', step: 'ohne brauchbare Frist' },
   'ein Tag zu früh': { file: F, find: 'left(at) <= 0', replace: 'left(at) <= 1', expect: '30 Tage', step: 'die Frist' },
   'feste Frist': { file: F, find: "flow.settings.get('recentlydeleted.days')", replace: '30', expect: 'die App stellt 7 Tage ein', step: 'die Frist' },
   'Abgelaufenes noch zu sehen': { file: B, find: '.filter(x => left(x.at) > 0)', replace: '.slice()', expect: 'auch bevor ihn jemand wegräumt', step: 'die Frist läuft ab, solange die App offen ist' },
