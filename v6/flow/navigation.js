@@ -101,6 +101,8 @@ flowTasks.push({
     // Der gewählte Eintrag, sein Untereintrag oder die Vorschau gibt es nicht mehr. Solange etwas offen ist, bleibt alles stehen: Was hier bearbeitet wird, speichert sich zuerst und bringt den Eintrag zurück
     function look() {
       if (asking || ended || windows?.stack.length) return;
+      // Bisher war nichts da, z. B. vor dem ersten Backup auf diesem Gerät: Jetzt gibt es einen aktuellen Eintrag, breit steht er gleich da
+      if (current === null && data.entries.length) { current = firstEntry(null); keepLast(current); if (!isSameView(settled(view), view)) { move(settled(view)); return; } }
       const gone = current !== null && !data.get(current), elsewhere = lost && (inContent() || !narrow()); lost = false; if (!gone && exists(view)) return;
       if (gone) { const bin = inBin(current); if (!view.deleted) { current = firstEntry(null); keepLast(current); move(settled(LIST_VIEW), { why: elsewhere ? { reason: bin ? 'deleted' : 'unknown' } : null }); return; } current = firstEntry(null); keepLast(current); }
       if (exists(view)) { redraw(); changed(); } else move(settled(view.deleted ? viewOf({ deleted: useBin }) : viewOf({ entry: view.entry })));

@@ -6,6 +6,7 @@
 //                                                               anderen Felder weiter die Datei gelten, und der Text stimmte nicht
 //   Tage, ein Tag oder ein Zähler unlesbar                      sie fehlen, samt ihren Zeitpunkten. Sonst gälten sie als geleert und verschwänden beim Abgleichen auch hier
 //   Vermerk über Gelöschtes unlesbar oder ohne Zeitpunkt        der Vermerk fehlt. Liegt der Eintrag in ‚Zuletzt gelöscht‘, entsteht er von dort neu, umgekehrt ebenso
+//   Feld eines Eintrags mit falscher Art (Apps mit Beschreibung)  das Feld fehlt, samt seinem Zeitpunkt. Ein Untereintrag fehlt dann ganz
 //   Einstellungen, Zeitpunkt des Backups, eine ganze Liste      fehlt, als Zeitpunkt des Backups gilt der der Datei
 // Apps mit Beschreibung nennen ihre Untereinträge mit eigenem Namen (subNouns in sync.config, siehe report.js), alle anderen sagen ‚Tag‘
 // leaveOut(data, problems, sync.config, local) → Text für die Abfrage (HTML). Ändert data, local ist der Stand auf diesem Gerät
@@ -36,7 +37,9 @@ function leaveOut(data, problems, config, local) {
     } else if ([subAt, 'metaAt', 'changedAt'].includes(field)) {
       const last = problems.some(p => p.reason === reason && p.path[0] === root && p.path[1] === i && p.path.at(-1) === 'changedAt');
       say(line, name, `Der Zeitpunkt ${last ? 'der letzten' : 'einer'} Änderung ${state}.`); untimed.set(entry, { short });
-    } else { say(`${line} ${field}`, name, `${labels[field] ? `‚${esc(labels[field])}‘` : 'Ein Zähler'} ${state}.`); delete entry[field]; counted.set(entry, { short }); }
+    } else { say(`${line} ${field}`, name, `${labels[field] ? `‚${esc(labels[field])}‘` : 'Ein Zähler'} ${state}.`); delete entry[field];
+      if (subNouns && isObject(entry.metaAt)) delete entry.metaAt[field];          // sonst gälte es als geleert
+      counted.set(entry, { short, fields: [...counted.get(entry)?.fields ?? [], `‚${esc(labels[field] ?? field)}‘`] }); }
   }
   for (const { path: [root, i, ...path], reason } of problems) {
     const state = STATE[reason];
@@ -76,7 +79,9 @@ function leaveOut(data, problems, config, local) {
     const some = those(days, e => !all(days.get(e).keys) && both === Boolean(kept(e))), keys = some.flatMap(([, d]) => d.keys), every = those(days, e => all(days.get(e).keys) && both === Boolean(kept(e)));
     if (some.length) part(missing(keys.length), at(some), only + (keys.length > 1 ? `${keys.length} ${subs}` : subNouns ? `‚${keyText(keys[0])}‘` : `der Tag ${keyText(keys[0])}`));
     if (every.length) part('fehlen', at(every), `${only}die ${subs}`);
-    const counters = those(counted, e => both === Boolean(here(e.id))); if (counters.length) part('fehlt', at(counters), `${only}der Zähler`);
+    const counters = those(counted, e => both === Boolean(here(e.id))); if (counters.length) {
+      const fields = counters.flatMap(([, c]) => c.fields); part(missing(subNouns ? fields.length : 1), at(counters), only + (!subNouns ? 'der Zähler' : fields.length > 1 ? `${fields.length} Angaben` : fields[0]));
+    }
   }
   const open = [...notes].filter(x => !noted.has(x?.id)), stays = open.map(x => title(here(x?.id))).filter(Boolean);
   if (stays.length) part(stays.length === 1 ? 'bleibt' : 'bleiben', join(stays, nouns[1]), 'beim Abgleichen hier stehen');

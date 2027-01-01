@@ -13,6 +13,8 @@
 //                       uiJs     anderer Text statt ui.js, z. B. ein Syntaxfehler, null: Die Datei fehlt
 //                       without  Beans, die im Paket fehlen, z. B. ['backup']
 //                       views    nur diese Ansichten, sonst iPad und iPhone
+//                       folder   Ordner einer App in AppDesign, z. B. 'template/v6': die ganze App statt der Prüfseite, zusammengesetzt von tools/assemble.mjs. Dazu
+//                                change: { file, find, replace } in einer ihrer Dateien, z. B. ein Fehler in app.js
 //              open(Angaben) öffnet eine weitere Seite im selben Browser-Profil, { old: true } mit ui.js der Fassung aus v6/order.json, für alt gegen neu
 //              t.same(Name, ist, soll) · t.errors() gibt die bisherigen Fehler der Seite und der Konsole zurück. Was niemand abholt, macht den Fall rot
 //   faults   { '<Name>': { file, find, replace, expect, step, view } }   file: Datei in v6/, expect: Text, der in einer Meldung vorkommen muss, step: Name des Falls, der es merkt, view: in welcher Ansicht, sonst die erste des Falls
@@ -26,14 +28,14 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { Script } from 'node:vm';
-import { assemble, readParts } from '../tools/assemble.mjs';
+import { assemble, assembleApp, readParts } from '../tools/assemble.mjs';
 
 const stop = text => { console.error(`✗ ${text}`); process.exit(1); };
 const argv = process.argv.slice(2), take = n => { const i = argv.indexOf(n); return i < 0 ? null : argv.splice(i, 2)[1]; }, flag = n => { const i = argv.indexOf(n); return i >= 0 && !!argv.splice(i, 1); };
 const root = resolve(take('--root') ?? fileURLToPath(new URL('../', import.meta.url))), browserName = take('--browser') ?? 'chromium', onlyView = take('--view'), theme = take('--theme') ?? 'light', step = take('--step');
 const jobs = Number(take('--jobs') ?? Math.max(1, cpus().length - 1)), counter = flag('--countercheck'), list = flag('--list'), times = flag('--times');
 const LIMIT_MS = 30000, FRAME = 'base/namespace.js', VIEWS = { iPad: { viewport: { width: 1180, height: 820 } }, iPhone: { viewport: { width: 390, height: 844 } } };
-const INNER = ['createFlow', 'createContainer', 'define', 'flowTasks', 'ownBeans', 'BRIEFS', 'PAGE_BEANS', 'ELEMENT_BEANS', 'OPTION_BEANS', 'LOADED_BEANS', 'FIELD_TYPES', 'storagePort'];
+const INNER = ['createFlow', 'createContainer', 'define', 'flowTasks', 'ownBeans', 'BRIEFS', 'PAGE_BEANS', 'ELEMENT_BEANS', 'OPTION_BEANS', 'LOADED_BEANS', 'FIELD_TYPES', 'storagePort', 'updatePort'];
 if (onlyView && !VIEWS[onlyView]) stop(`--view ${onlyView}: nur ${Object.keys(VIEWS).join(' oder ')}`);
 if (!['light', 'dark'].includes(theme)) stop(`--theme ${theme}: nur light oder dark`);
 const dir = join(root, 'v6/flow/tests'), all = readdirSync(dir).filter(f => f.endsWith('.mjs')).map(f => f.slice(0, -4)).sort(), names = argv.length ? argv : all;
@@ -47,8 +49,8 @@ function piecesOf(without = []) {
   const key = without.join(); if (!pieces.has(key)) { const { outputs, errors } = readParts(join(root, 'v6'), { without }); if (errors.length) throw new Error(errors.join('\n')); pieces.set(key, outputs); }
   return pieces.get(key);
 }
-function addressOf({ app, head = '', without, old = false, rescue, uiJs, fault }) {
-  const key = JSON.stringify([String(app), head, without, old, rescue, uiJs === undefined, uiJs, fault]), known = pages.findIndex(p => p.key === key); if (known >= 0) return `/${known}/`;
+function addressOf({ app, head = '', without, old = false, rescue, uiJs, folder, change, fault }) {
+  const key = JSON.stringify([String(app), head, without, old, rescue, uiJs === undefined, uiJs, folder, change, fault]), known = pages.findIndex(p => p.key === key); if (known >= 0) return `/${known}/`;
   const files = { '': `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Prüfapp</title>${head}${rescue ? '<!--rescue-->' : ''}<link rel="stylesheet" href="design.css"></head><body><div id="side"></div><div id="app"></div><dialog id="dlg"></dialog><dialog id="msg"></dialog><script src="ui.js"></script>${app ? '<script src="app.js"></script>' : ''}</body></html>` };
   if (old) for (const f of ['ui.js', 'design.css']) files[f] = readFileSync(join(root, source, f), 'utf8');
   else {
@@ -60,14 +62,19 @@ function addressOf({ app, head = '', without, old = false, rescue, uiJs, fault }
     files['ui.js'] = `${assemble(parts.slice(0, -1))}\nwindow.__flow = { ${INNER.join(', ')} };\n${last.text}`; files['design.css'] = assemble(outputs['design.css']);
     if (rescue) { const text = assemble(own); try { new Script(text); } catch (e) { throw new Error(`rescue.js ist kein gültiger Code: ${e.message}`); } files[''] = files[''].replace('<!--rescue-->', () => `<script>${text}\ncreateRescue(${JSON.stringify(rescue)});</script>`); }
     try { new Script(files['ui.js']); } catch (e) { throw new Error(`${fault ? `Gegenprobe in ${fault.file} ist` : 'ui.js ist'} kein gültiger Code: ${e.message}`); }   // sonst wäre alles rot, auch ohne dass eine Prüfung etwas merkt
+    if (folder) {
+      const whole = assembleApp(join(root, folder), { 'ui.js': [...parts.slice(0, -1), { text: `\nwindow.__flow = { ${INNER.join(', ')} };\n` }, last], 'design.css': outputs['design.css'], 'rescue.js': own }); if (whole.errors.length) throw new Error(whole.errors.join('\n'));
+      delete files['ui.js']; delete files['design.css']; Object.assign(files, whole.files, { '': whole.files['index.html'].replace('<head>', () => `<head>${head}`) });
+      if (change) { if (files[change.file].split(change.find).length !== 2) throw new Error(`Stelle fehlt oder ist nicht eindeutig: ${change.file}, ${change.find}`); files[change.file] = files[change.file].replace(change.find, () => change.replace); }
+    }
     if (uiJs === null) delete files['ui.js']; else if (uiJs !== undefined) files['ui.js'] = uiJs;
   }
   if (app) files['app.js'] = typeof app === 'function' ? `(${app})();` : app;
   return `/${pages.push({ key, files }) - 1}/`;
 }
-const TYPES = { '': 'text/html', js: 'text/javascript', css: 'text/css' };
+const TYPES = { '': 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json' };
 const server = createServer((q, r) => {
-  const [, n, file] = /^\/(\d+)\/([\w.]*)/.exec(q.url) ?? [], text = pages[n]?.files[file];
+  const [, n, file] = /^\/(\d+)\/([\w./]*)/.exec(q.url) ?? [], text = pages[n]?.files[file];
   r.writeHead(text === undefined ? 404 : 200, { 'content-type': `${TYPES[file?.split('.')[1] ?? '']}; charset=utf-8`, 'cache-control': 'no-store' }); r.end(text);
 });
 

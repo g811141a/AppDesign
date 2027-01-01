@@ -61,23 +61,40 @@ function fromBackup(data, { list }) {
   return { entries: Object.fromEntries(entries), deleted: Object.fromEntries(deleted) };
 }
 
-// Was nur eine App mit Beschreibung prüft, für checkData (more). Ohne richtige Angabe zu App und Format wird nichts übernommen
-const moreChecks = app => (data, wrong, latest) => {
+// Passt ein Wert zur Art seines Felds? Leer passt immer. Stünde in einem Text eine Liste, könnten Fachregeln und Ansichten der App daran scheitern
+const FIELD_VALUES = { text: v => typeof v === 'string', textview: v => typeof v === 'string', decimal: Number.isFinite, datepicker: v => /^\d{4}-\d\d-\d\d$/.test(v), toggle: v => typeof v === 'boolean' };
+const wrongFields = (fields, values) => Object.keys(fields).filter(name => values[name] !== undefined && values[name] !== null && !FIELD_VALUES[fields[name].type](values[name]));
+
+// Was nur eine App mit Beschreibung prüft, für checkData (more). Ohne richtige Angabe zu App und Format wird nichts übernommen.
+// Die Art der Werte nur im Format dieser App: In einem älteren können Felder anders heißen (withoutWrong), ein neueres kennt sie nicht
+const moreChecks = (app, model, list) => (data, wrong, latest) => {
   const isObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
   if (data.app !== app || !Number.isInteger(data.format) || data.format < 1) return 'app';
   const { settings, settingsAt, reserved } = data, times = Object.values(isObject(settingsAt) ? settingsAt : {});
   if (isObject(settings) && settingsAt !== undefined && (!isObject(settingsAt) || times.some(v => !isTime(v) || clockIsOff(v, latest)))) wrong(['settings'], 'type', null);
   // Davon versteht diese App nichts, also lässt sich dazu auch nichts sagen. Was nicht passt, bleibt weg
   if (reserved !== undefined) data.reserved = Array.isArray(reserved) ? reserved.filter(r => isObject(r) && /^#./.test(r.id) && ![SETTINGS_ID, EXPIRED_ID].includes(r.id) && isObject(r.metaAt ?? {}) && [r.items ?? {}, r.itemsAt ?? {}].every(side => isObject(side) && Object.values(side).every(isObject))) : [];
+  const check = (entry, path) => {
+    if (!isObject(entry)) return; const name = typeof entry.title === 'string' ? entry.title : null;
+    for (const field of wrongFields(model.fields, entry)) wrong([...path, field], 'type', name);
+    for (const [id, item] of Object.entries(isObject(entry.items) ? entry.items : {})) if (isObject(item)) for (const field of wrongFields(model.items?.fields ?? {}, item)) wrong([...path, 'items', id, field], 'type', name);
+  };
+  if (data.format === model.format) { data[list].forEach((entry, i) => check(entry, [list, i])); if (Array.isArray(data.recentlyDeleted)) data.recentlyDeleted.forEach((x, i) => check(x?.item, ['recentlyDeleted', i, 'item'])); }
   return null;
 };
+// Nach dem Anheben: Was dann nicht zur Art passt, bleibt mit seinem Zeitpunkt weg. So gilt beim Abgleichen, was hier steht
+function withoutWrong({ values, at }, model) {
+  const bad = new Set(wrongFields(model.fields, values));
+  for (const key of Object.keys(values)) { const [, id, field] = itemKey(key); if (field && wrongFields(model.items?.fields ?? {}, { [field]: values[key] }).length) bad.add(key); }
+  const keep = side => Object.fromEntries(Object.entries(side).filter(([key]) => !bad.has(key))); return bad.size ? { values: keep(values), at: keep(at) } : { values, at };
+}
 
 // Das Backup auf das Format anheben, in dem die Datenbank ist (stored, sonst das der App). Aus einem neueren Format bleibt es, wie es ist: Unbekanntes wird mitgeführt (11.4).
 // Ist die Datenbank schon neuer als diese App, kann sie ein älteres Backup nicht passend machen, dann ein Fehler
 function raiseBackup(state, from, stored, model) {
   if (from >= stored) return state;
   if (stored > model.format) throw portError('VersionError', `Format ${from}, die Daten sind schon in Format ${stored}`);
-  return { ...state, entries: Object.fromEntries(Object.entries(state.entries).map(([id, record]) => [id, raiseRecord(id, record, from, model)])) };
+  return { ...state, entries: Object.fromEntries(Object.entries(state.entries).map(([id, record]) => [id, id.startsWith('#') ? raiseRecord(id, record, from, model) : withoutWrong(raiseRecord(id, record, from, model), model)])) };
 }
 
 // Zusammenführen zweier Stände, hier und im Backup, → { changes, stats }. Es gilt allein merge.js, dieselbe Regel wie in der Datenbank und zwischen zwei Fenstern.

@@ -28,7 +28,7 @@ flowTasks.push({
     // flow.text ersetzt erst eine spätere Aufgabe, deshalb fragt jeder Zugriff neu. Einzahl, Mehrzahl und die Mehrzahl nach ‚mit‘
     const labels = Object.defineProperties({ '#': 'Reihenfolge' }, Object.fromEntries(Object.entries(fields).map(([name, key]) => [name, { enumerable: true, get: () => flow.text(key) }])));
     const nounsOf = key => Object.defineProperties([], Object.fromEntries(['one', 'other', 'dative'].map((form, i) => [i, { enumerable: true, get: () => flow.text(key, { form }) }]))), nouns = nounsOf(model.entry), subNouns = model.items ? nounsOf(model.items.entry) : [];
-    const base = syncPort.create({ list, sub: 'items', nouns, labels, recentlyDeleted: 'recentlyDeleted', app: document.title }), check = moreChecks(description.id);
+    const base = syncPort.create({ list, sub: 'items', nouns, labels, recentlyDeleted: 'recentlyDeleted', app: document.title }), check = moreChecks(description.id, model, list);
     const engine = { ...base, config: { ...base.config, subNouns, more(file, wrong, latest) { learnHere(); for (const row of file[list]) for (const [id, item] of Object.entries(row?.items ?? {})) learn(id, item); return check(file, wrong, latest); } },
       merge(_, { state }) { learnHere(); const { changes, stats } = mergeBackup(data().state(), state, { left: recentlyDeletedLeftNow(flow), now: Date.now, hasItems: Boolean(model.items) }); return { data: { changes }, stats }; } };
 
