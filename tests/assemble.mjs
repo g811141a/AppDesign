@@ -102,5 +102,12 @@ for (const f of new Set(Object.values(order.files).flat())) {
   }
 }
 
+// O-10 --app setzt eine ganze App zusammen und merkt, wenn Kennung, Version oder die Stelle der Notansicht nicht passen
+const app = run(root, '--app', join(root, 'template/v6'), '--out', join(dir, 'app')), page = f => read(join(dir, 'app', f));
+check(app.code === 0 && page('lib/ui.js') === read(join(dir, 'out', 'ui.js')) && page('index.html').includes('const createRescue') && page('app.js') === read(join(root, 'template/v6/app.js')) && existsSync(join(dir, 'app/texts/de.json')), `APD-149/O-10 --app schreibt nicht die ganze App: ${app.text}`);
+for (const [what, file, from, to, want] of [['andere Kennung', 'index.html', "app: 'neueapp'", "app: 'andere'", 'andere Kennung oder Version'], ['andere Version', 'app.js', "version: '0.1.0'", "version: '0.2.0'", 'andere Kennung oder Version'], ['Stelle fehlt', 'index.html', '/* rescue.js */', '', 'fehlt oder steht doppelt'], ['andere Fassung', 'app.js', "requires: '", "requires: '9", 'requires nennt']]) {
+  const copy = join(dir, `app-${what}`); cpSync(join(root, 'template/v6'), copy, { recursive: true }); writeFileSync(join(copy, file), read(join(copy, file)).replace(from, () => to)); const r = run(root, '--app', copy, '--out', join(dir, 'weg')); check(r.code === 1 && r.text.includes(want), `APD-149/O-10 ${what} wird nicht gemeldet: ${r.text}`);
+}
+
 if (errors.length) { console.error(errors.map(e => `✗ assemble: ${e}`).join('\n')); process.exit(1); }
 console.log(`✓ assemble: v6/ ergibt ${order.source} Zeichen für Zeichen${Object.keys(rebuilt).length ? ` bis auf ${Object.keys(rebuilt).length} umgebaute Dateien` : ''}, ${beans.length} Beans haben ihren Ordner, Abweichungen werden gemeldet (APD-149/O-1 bis O-12)`);

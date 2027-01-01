@@ -35,6 +35,10 @@ const FIELD = 'v6/beans/field/bean.js', APP = 'app/app.js', PORT = 'v6/ports/sha
 const red = (id, what, file, line, way, options) => { const r = tried(file, line, options), where = `${file.replace(/^(v6|app)\//, '')}:2 `; check(r.code === 1 && r.text.includes(where) && r.text.includes(way), `${id} ${what} wird nicht mit Datei, Zeile und Weg gemeldet: ${line} → ${r.text.trim().slice(0, 200)}`); };
 const green = (id, what, file, line, options) => { const r = tried(file, line, options); check(r.code === 0, `${id} Fehlalarm, ${what}: ${line} → ${r.text.trim().slice(0, 200)}`); };
 
+// LA-9 AD.createAlert kann innen anders heißen (openAlert im Ablauf): Es zählt, was dahinter steht
+TREE['v6/base/namespace.js'] = '(function () { return { get createAlert() { return createAlert; } }; })();'; red('APD-149/LA-9', 'App ruft eine Bean über AD', APP, 'AD.createAlert();', 'unter beans.alert');
+TREE['v6/base/namespace.js'] = '(function () { return { get createAlert() { return launch; } }; })();'; green('APD-149/LA-9', 'unter AD steht der Ablauf', APP, 'AD.createAlert();', { list: { exceptions: [{ file: 'base/namespace.js', to: ['flow'], why: 'setzt zusammen' }], known: {} } }); delete TREE['v6/base/namespace.js'];
+
 // LA-2 je Zeile der Tabelle ein Verstoß: [Teil, Datei, Code, als Modul oder null, richtiger Weg]
 for (const [what, file, line, module, way] of [
   ['App benutzt die Seite', APP, 'document.title;', null, 'eigene Ansicht liefert HTML (5.5)'], ['App benutzt window', APP, 'window.scrollTo(0, 0);', null, 'eigene Ansicht'], ['Fachregel benutzt die Seite', 'app/rules.js', 'document.title;', null, 'eigene Ansicht'], ['App benutzt das Gerät', APP, 'localStorage.a;', null, 'über den Ablauf'],
