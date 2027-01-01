@@ -25,6 +25,10 @@ export async function contract(port, t, device) {
   await device('gesperrt'); await t.fails('gesperrt, lesen', () => port.read('b'), 'NotAllowedError'); await t.fails('gesperrt, sofort lesen', async () => port.readNow('b'), 'NotAllowedError'); await t.fails('gesperrt, schreiben', () => port.write('b', 'z'), 'NotAllowedError'); await device('wieder frei');
   await port.write('reise.1', 'x'); await port.write('reise.2', 'y'); await port.write('reise-2.1', 'z'); t.same('Schlüssel mit einem Anfang', port.keysNow('reise.').sort(), ['reise.1', 'reise.2']); port.removeNow('reise.1'); port.removeNow('fehlt'); t.same('einer gelöscht, sofort', [port.keysNow('reise.'), port.readNow('reise-2.1')], [['reise.2'], 'z']);
   await device('gesperrt'); await t.fails('gesperrt, auflisten', async () => port.keysNow('r'), 'NotAllowedError'); await t.fails('gesperrt, löschen', async () => port.removeNow('reise.2'), 'NotAllowedError'); await device('wieder frei'); t.same('danach noch da', port.readNow('reise.2'), 'y');
+  // Nur dieses Fenster
+  port.sessionWriteNow('nur.hier', 'y'); port.writeNow('nur.hier', 'überall'); t.same('nur in diesem Fenster, getrennt vom Speicher für alle', [port.sessionReadNow('nur.hier'), port.sessionReadNow('reise.2')], ['y', null]); port.sessionRemoveNow('nur.hier'); port.sessionRemoveNow('fehlt'); t.same('dort gelöscht, sonst nicht', [port.sessionReadNow('nur.hier'), port.readNow('nur.hier')], [null, 'überall']);
+  port.sessionWriteNow('nur.hier', 'alt'); await device('voll'); await t.fails('voll, in diesem Fenster', async () => port.sessionWriteNow('nur.hier', 'neu'), 'QuotaExceededError'); await device('wieder frei'); await device('gesperrt');
+  for (const [what, run] of Object.entries({ lesen: () => port.sessionReadNow('nur.hier'), schreiben: () => port.sessionWriteNow('nur.hier', 'x'), löschen: () => port.sessionRemoveNow('nur.hier') })) await t.fails(`gesperrt, in diesem Fenster ${what}`, async () => run(), 'NotAllowedError'); await device('wieder frei'); t.same('in diesem Fenster noch da', port.sessionReadNow('nur.hier'), 'alt');
   const used = await port.usage(); t.same('belegter Speicher', used === null || used.usage >= 0 && (used.quota === null || used.quota > 0), true); t.same('offline bereit: Hier ist nichts abgelegt', await port.offlineReady(), false);
   // Dauerhafter Speicher
   await device('dauerhaft'); t.same('dauerhafter Speicher gewährt', await port.persist(), true); await device('nicht dauerhaft'); t.same('dauerhafter Speicher nicht gewährt', [await port.persist(), await port.persisted()], [false, false]);
@@ -89,11 +93,11 @@ export async function contract(port, t, device) {
 export const devices = {
   browser: {
     voll: () => { const p = Storage.prototype; window.__set ??= p.setItem; p.setItem = () => { throw new DOMException('voll', 'QuotaExceededError'); }; },
-    gesperrt: () => { window.__local ??= Object.getOwnPropertyDescriptor(window, 'localStorage'); Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new DOMException('gesperrt', 'SecurityError'); } }); },
+    gesperrt: () => { window.__local ??= Object.getOwnPropertyDescriptor(window, 'localStorage'); Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new DOMException('gesperrt', 'SecurityError'); } }); window.__session ??= Object.getOwnPropertyDescriptor(window, 'sessionStorage'); Object.defineProperty(window, 'sessionStorage', { configurable: true, get() { throw new DOMException('gesperrt', 'SecurityError'); } }); },
     // der zweite Eintrag scheitert, der erste ist dann schon geschrieben
     'Datenbank voll': () => { const p = IDBObjectStore.prototype, put = window.__put ??= p.put; let n = 0; p.put = function (...a) { if (++n > 1) throw new DOMException('voll', 'QuotaExceededError'); return put.apply(this, a); }; },
     'Datei voll': () => { const p = IDBObjectStore.prototype; window.__put ??= p.put; p.put = () => { throw new DOMException('voll', 'QuotaExceededError'); }; },
-    'wieder frei': () => { if (window.__set) Storage.prototype.setItem = window.__set; if (window.__put) IDBObjectStore.prototype.put = window.__put; if (window.__local) Object.defineProperty(window, 'localStorage', window.__local); },
+    'wieder frei': () => { if (window.__set) Storage.prototype.setItem = window.__set; if (window.__put) IDBObjectStore.prototype.put = window.__put; if (window.__local) Object.defineProperty(window, 'localStorage', window.__local); if (window.__session) Object.defineProperty(window, 'sessionStorage', window.__session); },
     dauerhaft: () => { Object.defineProperty(navigator, 'storage', { configurable: true, value: { persisted: async () => false, persist: async () => true } }); },
     'nicht dauerhaft': () => { Object.defineProperty(navigator, 'storage', { configurable: true, value: { persisted: async () => false, persist: async () => false } }); },
     'Eintrag unlesbar': new Function(`return (${spoil})('probe', 'kaputt', { alt: 'Rom' });`),
@@ -239,6 +243,9 @@ export const browser = {
 
 const PORT = 'ports/storage/port.js', STORE = 'ports/storage/store.js', MERGE = 'base/merge.js';
 export const faults = {
+  'das Fenster benutzt den Speicher für alle': { file: PORT, find: 'attempt(() => sessionStorage.getItem(key))', replace: 'readNow(key)', expect: 'nur in diesem Fenster' },
+  'im Fenster bleibt es liegen': { file: PORT, find: 'attempt(() => { sessionStorage.removeItem(key); })', replace: 'attempt(() => {})', expect: 'dort gelöscht' },
+  'im Fenster gesperrt, der Name fehlt': { file: PORT, find: 'attempt(() => { sessionStorage.setItem(key, text); })', replace: 'sessionStorage.setItem(key, text)', expect: 'gesperrt, in diesem Fenster schreiben' },
   'Schlüssel mit demselben Wort': { file: PORT, find: 'key.startsWith(prefix))), removeNow', replace: "key.startsWith(prefix.split('.')[0]))), removeNow", expect: 'Schlüssel mit einem Anfang' },
   'nicht gelöscht': { file: PORT, find: 'localStorage.removeItem(key);', replace: '', expect: 'einer gelöscht' },
   'Auflisten nennt den Fehler nicht': { file: PORT, find: 'keysNow: prefix => attempt(() => Object.keys(localStorage).filter(key => key.startsWith(prefix)))', replace: 'keysNow: prefix => Object.keys(localStorage).filter(key => key.startsWith(prefix))', expect: 'gesperrt, auflisten' },

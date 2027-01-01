@@ -22,7 +22,7 @@ function viewAt(address, model) {
   const view = viewOf({ entry: part(entry ?? ''), item: itemName === undefined ? null : part(item ?? '') }); return isView(view) ? view : null;
 }
 function levelsOf(view, { narrow, current }) {
-  const { entry, item, deleted } = view, below = narrow || current === null ? LIST_VIEW : viewOf({ entry: current });
+  const { entry, item, deleted } = view, below = narrow ? LIST_VIEW : viewOf({ entry: current });
   if (deleted) return narrow && entry !== null ? [below, viewOf({ deleted }), view] : [below, view];
   if (entry === null) return [view];
   const own = item === null ? [view] : [viewOf({ entry }), view]; return narrow ? [below, ...own] : own;

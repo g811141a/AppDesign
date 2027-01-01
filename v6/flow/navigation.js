@@ -89,7 +89,6 @@ flowTasks.push({
     const closeNotice = () => { if (!notice) return; notice = null; redraw(); changed(); };
     async function go(target, { slide = true } = {}) {
       if (ended) return false;
-      if (asking) { sync(); return false; }
       const same = () => { const { to, why } = resolve(target); return !why && isSameView(settled(to), view); };
       if (same()) { sync(); closeNotice(); return true; }
       let ok = true; if (windows) { try { ok = asksToLeave.get(windows)(); } catch (e) { ok = false; report(e); } }   // wer nicht antworten kann, verliert auch nichts
@@ -111,13 +110,12 @@ flowTasks.push({
     const linked = !places.isOwn && !['', '#', '#/'].includes(location.hash), want = resolve(place ? viewOf(place.view) : linked ? viewAt(location.hash, model) : LIST_VIEW);
     if (place || linked) trail.add(place ? 'reload' : 'link'); if ('scrollRestoration' in history) history.scrollRestoration = 'manual';   // sonst rollt der Browser bei Zurück selbst
     const last = readLast(); current = !want.to.deleted && want.to.entry || (data.get(place?.current ?? '') ? place.current : firstEntry(last)); view = settled(want.to); notice = want.why; if (want.to.entry !== null || place?.chosen) chosen = current;
-    const { item } = view; if (item !== null) view = parentView(view);              // zuerst der Eintrag, dann sein Fenster
     sync(); keepLast(null);                                                         // vor dem Zeichnen: Scheitert es an diesem Eintrag, kommt das nächste Laden nicht wieder hierher
     if (place?.sidebar === 'secondaryOnly' && !narrow()) navApp.sidebar.show(false);
     starting = 'first'; if (split && narrow() && inContent()) split.show('secondary', redraw, { animated: false }); else redraw();
     if (failure) throw failure; starting = false; keepLast(current);
     const restore = () => { restorePlace(side, place?.side); restorePlace(content, place?.content, document.scrollingElement); }; if (place) { restore(); requestAnimationFrame(restore); }
-    if (item !== null) { view = viewOf({ entry: view.entry, item }); openWindow(); sync(); }
+    if (view.item !== null) openWindow();
 
     const off = [data.on('change', ({ other }) => { lost ||= other; look(); }), windows?.on('change', ({ stack }) => { if (!stack.length) queueMicrotask(look); }),
       split?.on('willHide', ({ column }) => { if (column !== 'secondary' || !inContent()) return; leaveField(); view = view.deleted ? viewOf({ deleted: true }) : LIST_VIEW; notice = null; trail.add('back'); changed(); }),

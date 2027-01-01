@@ -38,7 +38,7 @@
     {
       "folder": "../v6/flow",
       "test": "test.mjs",
-      "parts": ["suggest", "settings", "container", "description", "entry", "format", "data", "backupfile", "windows", "command", "clock", "usedays", "task", "errorinfo", "trail", "journal", "rescuefile"],
+      "parts": ["suggest", "settings", "container", "description", "entry", "format", "data", "backupfile", "windows", "command", "clock", "usedays", "task", "errorinfo", "trail", "journal", "rescuefile", "address", "history", "place"],
       "without": {
         "briefs.js": "nur die Stelle, an der tools/assemble.mjs die Steckbriefe einsetzt, tests/flow.mjs prüft sie",
         "beans.js": "braucht die Beans der Seite, tests/flow.mjs prüft sie",
@@ -49,6 +49,8 @@
         "commands.js": "braucht die Bean commands und die Seite, tests/flow.mjs prüft sie",
         "persistence.js": "braucht Datenbank und Seite, tests/flow.mjs prüft sie",
         "recording.js": "braucht das Fenster und die anderen Aufgaben, tests/flow.mjs prüft sie",
+        "navigation.js": "braucht Daten, Beans und Seite, tests/flow.mjs prüft sie",
+        "scrollplace.js": "braucht die Seite, tests/flow.mjs prüft sie",
         "about.js": "braucht Daten, Beans und Seite, tests/flow.mjs prüft sie",
         "rescue.js": "braucht die Seite und die Datenbank, tests/flow.mjs prüft sie"
       }

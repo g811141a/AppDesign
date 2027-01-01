@@ -9,7 +9,7 @@
 function connectWindows({ app, store, data, Channel = globalThis.BroadcastChannel, page = document }) {
   let channel = null; try { channel = new Channel(`${app}.changes`); } catch { /* gibt es hier nicht */ }
   const off = data.on('write', ({ changes, replaced }) => { try { channel.postMessage({ format: store.format, changes, replaced }); } catch { /* ohne Kanal: die anderen lesen neu, wenn man zu ihnen zurückkehrt */ } });
-  if (channel) channel.onmessage = ({ data: message }) => { if (message.format !== store.format) { if (message.format > store.format) data.refresh(); return; } if (message.hello) return; if (message.replaced) data.refresh(); else data.receive(message.changes); };
+  if (channel) channel.onmessage = ({ data: message }) => { if (message.format > store.format) data.refresh(); if (message.format !== store.format || message.hello) return; if (message.replaced) data.refresh(); else data.receive(message.changes); };
   try { channel.postMessage({ format: store.format, hello: true }); } catch { /* wie oben */ }
   const back = () => { if (!page.hidden) data.refresh(); }, events = [[page, 'visibilitychange'], [page.defaultView, 'focus'], [page.defaultView, 'pageshow']];
   for (const [target, name] of events) target.addEventListener(name, back);

@@ -5,7 +5,7 @@ const mergeEntry = new Function(`${readFileSync(new URL('../../base/merge.js', i
 const fail = (name, text = '') => { throw new DOMException(text, name); };
 
 export function create() {
-  const texts = new Map(), apps = new Map();
+  const texts = new Map(), sessions = new Map(), apps = new Map();
   // Lage des Geräts, stellt test.mjs ein: full (voll), databaseFull, locked (gesperrt), persistent (dauerhafter Speicher)
   const device = { full: false, databaseFull: false, locked: false, persistent: false };
   const readNow = key => device.locked ? fail('NotAllowedError') : texts.get(key) ?? null;
@@ -60,6 +60,7 @@ export function create() {
     };
   };
   return { read: async key => readNow(key), write: async (key, text) => writeNow(key, text), readNow, writeNow,
+    sessionReadNow: key => device.locked ? fail('NotAllowedError') : sessions.get(key) ?? null, sessionWriteNow: (key, text) => { if (device.locked) fail('NotAllowedError'); if (device.full) fail('QuotaExceededError'); sessions.set(key, String(text)); }, sessionRemoveNow: key => { if (device.locked) fail('NotAllowedError'); sessions.delete(key); },
     keysNow: prefix => device.locked ? fail('NotAllowedError') : [...texts.keys()].filter(key => key.startsWith(prefix)), removeNow: key => { if (device.locked) fail('NotAllowedError'); texts.delete(key); },
     usage: async () => ({ usage: [...texts.values()].join('').length, quota: null }), offlineReady: async () => false, persisted: async () => device.persistent, persist: async () => device.persistent, openStore, device, spoil: (app, id, value) => { openStore(app); apps.get(app).entries.set(id, value); } };
 }

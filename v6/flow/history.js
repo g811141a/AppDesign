@@ -19,11 +19,11 @@ function createHistory({ app, model, onMove, single = false, page = window, wait
     const end = () => { clearTimeout(timer); moving = null; done(); }, timer = setTimeout(() => { here = [null]; end(); }, wait);   // geht es nicht, gilt der jetzige Platz als erster
     moving = end; history.go(by);
   });
-  // false: Der Browser lässt es gerade nicht zu, Safari nach 100 Änderungen in 30 Sekunden. Die Ansicht stimmt trotzdem, der nächste Wechsel holt es nach
-  const put = (way, levels) => { try { history[way]({ appdesign: { app, levels } }, '', addressOf(levels.at(-1), model)); here = levels; return true; } catch { return false; } };
+  // Lässt es der Browser gerade nicht zu, Safari z. B. nach 100 Änderungen in 30 Sekunden, bleibt die Adresse stehen. Die Ansicht stimmt trotzdem, der nächste Wechsel holt es nach
+  const put = (way, levels) => { try { history[way]({ appdesign: { app, levels } }, '', addressOf(levels.at(-1), model)); here = levels; return true; } catch { /* siehe oben */ } };
   async function settle() {
     running = true; try { for (;;) {
-      const want = single ? wanted.slice(-1) : wanted; let same = 0; while (same < here.length && same < want.length && here[same] && isSameView(here[same], want[same])) same++;
+      const want = single ? wanted.slice(-1) : wanted; let same = 0; while (same < want.length && here[same] && isSameView(here[same], want[same])) same++;
       if (same === here.length && same === want.length) return;
       if (same === here.length) { if (!put('pushState', want.slice(0, same + 1))) return; }
       else if (same === here.length - 1 && here.length <= want.length) { if (!put('replaceState', want.slice(0, same + 1))) return; }

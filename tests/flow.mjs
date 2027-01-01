@@ -15,7 +15,7 @@
 //                       views    nur diese Ansichten, sonst iPad und iPhone
 //              open(Angaben) öffnet eine weitere Seite im selben Browser-Profil, { old: true } mit ui.js der Fassung aus v6/order.json, für alt gegen neu
 //              t.same(Name, ist, soll) · t.errors() gibt die bisherigen Fehler der Seite und der Konsole zurück. Was niemand abholt, macht den Fall rot
-//   faults   { '<Name>': { file, find, replace, expect, step } }   file: Datei in v6/, expect: Text, der in einer Meldung vorkommen muss, step: Name des Falls, der es merkt
+//   faults   { '<Name>': { file, find, replace, expect, step, view } }   file: Datei in v6/, expect: Text, der in einer Meldung vorkommen muss, step: Name des Falls, der es merkt, view: in welcher Ansicht, sonst die erste des Falls
 // Das Innere des Ablaufs steht der Prüfung unter window.__flow offen (INNER unten), die ausgelieferte Datei hat das nicht
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -94,7 +94,7 @@ const work = [], tasks = {}; for (const n of names) tasks[n] = await import(path
 for (const [n, { cases = {}, faults = {} }] of Object.entries(tasks)) {
   if (counter) {
     if (!Object.keys(faults).length) report(false, `${n}: keine Gegenprobe`);
-    for (const [title, fault] of Object.entries(faults)) if (wanted(title)) { const spec = cases[fault.step]; if (spec) work.push({ n, title, fault, name: fault.step, spec, view: onlyView ?? spec.views?.[0] ?? 'iPad' }); else report(false, `${n} · Gegenprobe ‚${title}‘: den Fall ‚${fault.step}‘ gibt es nicht`); }
+    for (const [title, fault] of Object.entries(faults)) if (wanted(title)) { const spec = cases[fault.step]; if (spec) work.push({ n, title, fault, name: fault.step, spec, view: onlyView ?? fault.view ?? spec.views?.[0] ?? 'iPad' }); else report(false, `${n} · Gegenprobe ‚${title}‘: den Fall ‚${fault.step}‘ gibt es nicht`); }
   } else for (const [name, spec] of Object.entries(cases)) for (const view of spec.views ?? Object.keys(VIEWS)) if (wanted(name) && (!onlyView || view === onlyView)) work.push({ n, name, spec, view });
 }
 if (list) { console.log(work.map(w => `${w.n} · ${w.title ?? `${w.name} · ${w.view}`}`).join('\n')); process.exit(0); }

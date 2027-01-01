@@ -27,6 +27,7 @@ const go = async (page, hash = '', more) => { await page.evaluate(() => filled()
 const look = page => page.evaluate(async () => { await calm(); return look(); }), run = (page, code) => page.evaluate(async c => { const r = await (0, eval)(`(async () => (${c}))()`); await calm(); return r; }, code);
 const back = async page => { await page.evaluate(() => history.back()); return look(page); }, popover = (page, name) => page.getByRole('button', { name, exact: true }).click();
 const again = async (page, more) => { await page.reload(); await page.evaluate(m => boot(m), more); return look(page); };
+// CRASH: Das WebKit der Prüfumgebung stürzt ab, wenn eine Seite nach history.pushState zweimal neu geladen wird, auch ganz ohne AppDesign. Darum je Fall höchstens einmal
 const phone = { views: ['iPhone'], app }, wide = { views: ['iPad'], app }, both = { app };
 const WIDE = { width: 1180, height: 820 }, NARROW = { width: 390, height: 844 }, turn = async (page, size) => { await page.setViewportSize(size); await page.waitForTimeout(150); return look(page); };
 
@@ -88,7 +89,7 @@ export const cases = {
     await run(page, 'app.navigation.open("b", "i4")'); await page.fill('#field', 'x'); await page.evaluate(() => { window.result = app.navigation.open('c'); }); await popover(page, 'Änderungen verwerfen'); t.same('ein anderer Eintrag, erst nach der Zustimmung', [await page.evaluate(() => result), await look(page)], [true, phone ? ['#/trip/c', 'C', '', 2] : ['#/trip/c', 'Liste+C', '', 1]]);
   } },
   'die Frage kommt vom x': { ...wide, run: async ({ page, t }) => {
-    await go(page); await run(page, 'app.navigation.open("b", "i3")'); await page.fill('#field', 'x'); await page.click('#dlgX'); await page.locator('.pop').waitFor(); const here = ['#/trip/b/item/i3', 'Liste+B', 'Punkt 3', 2]; t.same('Zurück daneben: eine Frage, nichts bewegt sich', [await back(page), await page.locator('.pop').count()], [here, 1]);
+    await go(page); await run(page, 'app.navigation.open("b", "i3")'); await page.fill('#field', 'x'); await page.click('#dlgX'); await page.locator('.pop').waitFor(); await page.evaluate(() => { window.question = document.querySelector('.pop'); }); const here = ['#/trip/b/item/i3', 'Liste+B', 'Punkt 3', 2]; t.same('Zurück daneben: eine Frage, nichts bewegt sich', [await back(page), await page.evaluate(() => question.isConnected)], [here, true]);
     await popover(page, 'Änderungen verwerfen'); t.same('danach ist nur das Fenster zu', await look(page), ['#/trip/b', 'Liste+B', '', 1]);
   } },
   'die Frage scheitert': { ...wide, run: async ({ page, t }) => {
@@ -96,8 +97,8 @@ export const cases = {
     t.same('beide Fehler sind gemeldet', (await page.evaluate(() => app.journal.read().map(e => e.bean))).join(), 'navigation,navigation'); t.errors();
   } },
   'schnell hintereinander': { ...phone, run: async ({ page, t }) => {
-    await go(page); await run(page, 'app.navigation.open("b", "i3")'); await page.evaluate(() => { history.back(); history.back(); }); t.same('zweimal Zurück: zwei Ebenen, nicht weiter', await look(page), ['#/', 'Liste', '', 1]); t.same('noch einmal geöffnet', [await run(page, 'app.navigation.open("b", "i3")'), await look(page)], [true, ['#/trip/b/item/i3', 'B', 'Punkt 3', 3]]);
-    await page.fill('#field', 'Getippt'); await page.evaluate(() => { history.back(); history.back(); }); t.same('mit Eingabe: alles bleibt, eine Frage', [await look(page), await page.locator('.pop').count(), await page.inputValue('#field')], [['#/trip/b/item/i3', 'B', 'Punkt 3', 3], 1, 'Getippt']); await popover(page, 'Änderungen verwerfen'); t.same('danach eine Ebene', await look(page), ['#/trip/b', 'B', '', 2]);
+    await go(page); await run(page, 'app.navigation.open("b", "i3")'); await page.evaluate(() => { history.back(); setTimeout(() => history.back(), 20); }); t.same('zweimal Zurück: zwei Ebenen, nicht weiter', await look(page), ['#/', 'Liste', '', 1]); t.same('noch einmal geöffnet', [await run(page, 'app.navigation.open("b", "i3")'), await look(page)], [true, ['#/trip/b/item/i3', 'B', 'Punkt 3', 3]]);
+    await page.fill('#field', 'Getippt'); await page.evaluate(() => { history.back(); setTimeout(() => history.back(), 20); }); t.same('mit Eingabe: alles bleibt, eine Frage', [await look(page), await page.locator('.pop').count(), await page.inputValue('#field')], [['#/trip/b/item/i3', 'B', 'Punkt 3', 3], 1, 'Getippt']); await popover(page, 'Änderungen verwerfen'); t.same('danach eine Ebene', await look(page), ['#/trip/b', 'B', '', 2]);
     t.same('hin und her ohne zu warten', await page.evaluate(async () => { const n = app.navigation; n.back(); n.open('c'); n.back(); n.open('a', 'i1'); n.back(); n.back(); n.open('c'); await calm(); return look(); }), ['#/trip/c', 'C', '', 2]); t.same('und der Verlauf stimmt', await back(page), ['#/', 'Liste', '', 1]);
   } },
   'mit x geschlossen': { ...phone, run: async ({ page, t }) => {
@@ -105,15 +106,16 @@ export const cases = {
     t.same('neuer Inhalt im selben Fenster ist kein Schließen', await run(page, '(handle.replace("<form method=dialog>" + AD.dlgHead("Neu") + "</form>"), app.navigation.address)'), '#/trip/b/item/i4'); await page.click('#dlgX'); t.same('danach schon', await look(page), ['#/trip/b', 'B', '', 2]);
   } },
 
-  'neu laden, das die App selbst auslöst': { ...both, run: async ({ page, t, phone }) => {
+  'neu laden, das die App selbst auslöst': { ...both, run: async ({ page, t, phone, browser }) => {
     await go(page); await run(page, 'app.navigation.open("b")'); const top = () => page.evaluate(() => { const at = s => { const l = document.querySelector(s), t = l.getBoundingClientRect().top, r = [...l.querySelectorAll('.side-row')].find(x => x.getBoundingClientRect().bottom > t + 1); return [r.dataset.id, Math.round(r.getBoundingClientRect().top - t)]; }; return [at('#app .rolle'), document.querySelector('#side .side-list') && !document.getElementById('side').hidden ? at('#side .side-list') : null]; });
     await page.evaluate(() => { document.querySelector('#app .rolle').scrollTop = 1000; const l = document.querySelector('#side .side-list'); if (l) l.scrollTop = 1500; }); await page.waitForTimeout(100); const before = await top();
     const reload = async () => { const loaded = page.waitForEvent('load'); await page.evaluate(() => { app.navigation.reload(); }); await loaded; }; await reload(); await page.evaluate(() => { tall = 170; return boot(); }); t.same('dieselbe Ansicht, oben derselbe Eintrag, auch wenn jetzt alles höher ist', [await look(page), await top()], [phone ? ['#/trip/b', 'B', '', 2] : ['#/trip/b', 'Liste+B', '', 1], before]);
+    t.same('das gilt genau einmal', await page.evaluate(() => sessionStorage.getItem('probe.place')), null); if (browser === 'webkit' && phone) return;   // siehe CRASH
     t.same('danach ist es wieder ein Start', [(await again(page))[1], await page.evaluate(() => document.querySelector('.rolle')?.scrollTop ?? 0)], [phone ? 'Liste' : 'Liste+B', 0]);
     if (!phone) { await run(page, 'AD.splitview.hide("primary")'); await reload(); await page.evaluate(() => boot()); t.same('auch ohne Seitenleiste', await page.evaluate(() => [seen(), AD.splitview.displayMode]), ['B', 'secondaryOnly']); }
   } },
   'was das Neuladen aufhält': { ...wide, run: async ({ page, t }) => {
-    await go(page); await page.evaluate(() => { window.still = true; }); await run(page, 'app.navigation.open("b", "i3")'); t.same('ein offenes Fenster', await run(page, 'app.navigation.reload()'), false); await page.click('#dlgX');
+    await go(page); await page.evaluate(() => { window.still = true; }); await run(page, 'app.navigation.open("b", "i3")'); await page.focus('#field'); t.same('ein offenes Fenster, auch dessen Feld bleibt', await run(page, '[await app.navigation.reload(), document.activeElement.id]'), [false, 'field']); await page.click('#dlgX');
     await page.evaluate(() => { full(true); const s = Storage.prototype; window.set0 = s.setItem; s.setItem = () => { throw new DOMException('voll', 'QuotaExceededError'); }; app.data.update('b', e => { e.note = 'nur hier'; }); }); t.same('eine Änderung, die nirgends steht', await run(page, 'app.navigation.reload()'), false); await page.evaluate(() => { full(false); Storage.prototype.setItem = set0; });
     await page.focus('#note'); await page.keyboard.press('End'); await page.keyboard.type(' getippt'); const loaded = page.waitForEvent('load'); await page.evaluate(() => { app.navigation.reload(); }); await loaded; t.same('ein Feld mit Fokus wird vorher gespeichert', await page.evaluate(async () => { await boot(); return ['still' in window, app.data.get('b').note]; }), [false, 'nur hier getippt']);
   } },
@@ -123,7 +125,7 @@ export const cases = {
   'zurück aus dem Hintergrund': { ...both, run: async ({ page, t }) => {
     await go(page); await run(page, 'app.navigation.open("b", "i3")'); await page.fill('#field', 'Getippt'); await page.evaluate(() => { calls.length = 0; }); const before = await look(page);
     await page.evaluate(() => { for (const hidden of [true, false]) { Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden }); document.dispatchEvent(new Event('visibilitychange')); } dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })); dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); dispatchEvent(new Event('focus')); }); await page.waitForTimeout(200);
-    t.same('nichts hat sich bewegt', [await look(page), await page.inputValue('#field'), await page.evaluate(() => calls)], [before, 'Getippt', []]);
+    t.same('nichts hat sich bewegt', [await look(page), await page.inputValue('#field'), await page.evaluate(() => calls)], [before, 'Getippt', []]); await page.evaluate(() => { was = 'Getippt'; }); await page.click('#dlgX'); await look(page); await page.evaluate(() => { document.querySelector('#app .rolle').scrollTop = 500; calls.length = 0; dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); }); await page.waitForTimeout(200); t.same('auch ohne Fenster', await page.evaluate(() => [calls, document.querySelector('#app .rolle').scrollTop]), [[], 500]);
   } },
   'auf einer anderen Seite gewesen': { ...phone, run: async ({ page, url, t }) => {
     await go(page); await run(page, 'app.navigation.open("b")'); await page.goto(`${url}/0/design.css`); await page.goBack(); if (!await page.evaluate(() => Boolean(window.app?.navigation))) { await page.evaluate(() => boot()); t.same('neu geladen: ein Start, der Verlauf ist in Ordnung', await look(page), ['#/', 'Liste', '', 1]); } else t.same('aus dem Zwischenspeicher: unverändert', await look(page), ['#/trip/b', 'B', '', 2]);
@@ -133,7 +135,7 @@ export const cases = {
     await go(page); const other = await open({ app }); await other.evaluate(() => boot()); const del = id => other.evaluate(async i => { app.data.remove(i); await app.data.save(); }, id), wait = (p, id) => p.waitForFunction(i => !app.data.get(i), id);
     await run(page, 'app.navigation.open("b")'); await del('c'); await wait(page, 'c'); t.same('ein anderer: nichts geschieht', [await look(page), await page.evaluate(() => hint())], [phone ? ['#/trip/b', 'B', '', 2] : ['#/trip/b', 'Liste+B', '', 1], null]);
     await del('b'); await wait(page, 'b'); t.same('der offene: die Liste mit Hinweis', [await look(page), await page.evaluate(() => hint()), await page.evaluate(() => blue())], [phone ? ['#/', 'Liste', '', 1] : ['#/trip/a', 'Liste+A', '', 1], 'deleted', phone ? null : 'a']);
-    await run(page, 'app.navigation.open("a", "i3")'); await page.fill('#field', 'Getippt'); const here = await look(page); await del('a'); await page.waitForTimeout(200); t.same('solange hier ein Fenster offen ist, bleibt alles', [await look(page), await page.inputValue('#field')], [here, 'Getippt']);
+    await run(page, 'app.navigation.open("a", "i3")'); await page.fill('#field', 'Getippt'); await page.evaluate(() => document.activeElement.blur()); const here = await look(page); await del('a'); await page.waitForTimeout(200); t.same('solange hier ein Fenster offen ist, bleibt alles', [await look(page), await page.inputValue('#field')], [here, 'Getippt']);
     await page.evaluate(() => { app.data.update('a', e => { e.items[3].title = 'gerettet'; }); dirty = false; was = 'Getippt'; }); await page.click('#dlgX'); await page.waitForTimeout(200); t.same('gespeichert: Der Eintrag bleibt, in beiden', [(await look(page))[1], await page.evaluate(() => app.data.get('a').items[3].title), await other.waitForFunction(() => app.data.get('a')?.items[3].title === 'gerettet').then(() => true)], [phone ? 'A' : 'Liste+A', 'gerettet', true]);
     await page.focus('#note'); await page.keyboard.type('im Feld'); await del('a'); await page.waitForTimeout(200); await page.evaluate(() => document.activeElement.blur()); await page.waitForTimeout(200); t.same('dasselbe mit einem Feld', await page.evaluate(() => app.data.get('a')?.note), 'im Feld');
     await run(page, 'app.navigation.open("a", "i3")'); await del('a'); await page.waitForTimeout(200); await page.click('#dlgX'); await wait(page, 'a'); t.same('nichts geändert und geschlossen: Jetzt geht er', [(await look(page))[1], await page.evaluate(() => hint())], [phone ? 'Liste' : 'Liste+X0', 'deleted']);
@@ -154,7 +156,7 @@ export const cases = {
 
   'drehen': { ...both, run: async ({ page, t, phone }) => {
     await go(page); await run(page, 'app.navigation.open("b")'); const P = ['#/trip/b', 'B', '', 2], W = ['#/trip/b', 'Liste+B', '', 1]; if (phone) await turn(page, WIDE); t.same('breit', await look(page), W); t.same('schmal', await turn(page, NARROW), P); t.same('breit', await turn(page, WIDE), W); await turn(page, NARROW); t.same('schmal führt Zurück in die Liste', await back(page), ['#/', 'Liste', '', 1]);
-    t.same('breit steht der Eintrag daneben', await turn(page, WIDE), W); t.same('und schmal wieder die Liste', await turn(page, NARROW), ['#/', 'Liste', '', 1]); await turn(page, WIDE); await run(page, 'app.navigation.openDeleted()'); t.same('‚Zuletzt gelöscht‘ breit und schmal', [await look(page), await turn(page, NARROW), await turn(page, WIDE)], [['#/deleted', 'Papierkorb+B', '', 2], ['#/deleted', 'Papierkorb', '', 2], ['#/deleted', 'Papierkorb+B', '', 2]]);
+    t.same('breit steht der Eintrag daneben', await turn(page, WIDE), W); t.same('und schmal wieder die Liste', await turn(page, NARROW), ['#/', 'Liste', '', 1]); await turn(page, WIDE); await run(page, 'app.navigation.open("c")'); await run(page, 'app.navigation.openDeleted()'); t.same('‚Zuletzt gelöscht‘ breit und schmal', [await look(page), await turn(page, NARROW), await turn(page, WIDE)], [['#/deleted', 'Papierkorb+C', '', 2], ['#/deleted', 'Papierkorb', '', 2], ['#/deleted', 'Papierkorb+C', '', 2]]);
   } },
   'drehen mit offenem Fenster': { ...both, run: async ({ page, t, phone }) => {
     await go(page); await turn(page, NARROW); if (!phone) await back(page); await turn(page, WIDE); await run(page, 'app.navigation.open(app.navigation.current, "i3")'); await page.fill('#field', 'Getippt'); await page.focus('#field'); await page.evaluate(() => { window.f = document.activeElement; });
@@ -174,7 +176,7 @@ export const cases = {
     t.same('jede merkt sich ihren eigenen Eintrag', await page.evaluate(() => [localStorage.getItem('probe.current'), localStorage.getItem('probe-test.current')]), ['b', 'z']);
     // Beide im selben Fenster: Die Stelle der einen gilt nicht für die andere, und ihr Platz im Verlauf ist für die andere eine fremde Adresse
     await page.evaluate(() => { Object.defineProperty(window, 'was', { configurable: true, writable: true, value: '' }); sessionStorage.setItem('probe-test.place', JSON.stringify({ view: { entry: 'z', item: null, deleted: false }, at: Date.now() })); }); t.same('die Stelle der anderen bleibt liegen', [await again(page), await page.evaluate(() => Boolean(sessionStorage.getItem('probe-test.place')))], [['#/', 'Liste', '', 1], true]);
-    await run(page, 'app.navigation.open("b")'); await page.evaluate(() => sessionStorage.clear()); await page.reload(); await page.evaluate(m => boot(m), name); t.same('der Platz im Verlauf gehört der anderen: Für diese App ist es ein Link', (await look(page)).slice(0, 2), ['#/trip/b', 'anderes B']);
+    const both = await open({ app }); await both.evaluate(() => boot()); await run(both, 'app.navigation.open("b")'); await both.reload(); await both.evaluate(m => boot(m), name); t.same('der Platz im Verlauf gehört der anderen: Für diese App ist es ein Link', (await look(both)).slice(0, 2), ['#/trip/b', 'anderes B']);
   } },
   'am Home-Bildschirm': { ...phone, run: async ({ page, t }) => {
     await page.evaluate(() => Object.defineProperty(navigator, 'standalone', { value: true })); await go(page); const n = await page.evaluate(() => history.length); await run(page, 'app.navigation.open("b", "i3")'); await page.click('#dlgX'); await run(page, 'app.navigation.back()'); await run(page, 'app.navigation.open("c")');
@@ -210,4 +212,59 @@ export const cases = {
 async function swipe(page) {   // vom linken Teil nach rechts über mehr als die halbe Breite
   await page.evaluate(async () => { const e = document.querySelector('#app h1'), at = (type, x) => e.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, isPrimary: true, pointerType: 'touch', button: type === 'pointermove' ? -1 : 0, clientX: x, clientY: 30 })); at('pointerdown', 60); for (const x of [80, 140, 220, 300, 340]) { at('pointermove', x); await new Promise(ok => requestAnimationFrame(ok)); } at('pointerup', 340); });
 }
-export const faults = {};
+const N = 'flow/navigation.js', H = 'flow/history.js', P = 'flow/scrollplace.js', S = 'flow/place.js', ONE = 'ein Fenster stimmt nicht zu', START = 'Start und jedes andere Laden', OTHER = 'das andere Fenster löscht den offenen Eintrag', RELOAD = 'neu laden, das die App selbst auslöst', FIRST = 'das erste Zeichnen scheitert';
+export const faults = {
+  'stehengebliebene Adresse gilt als Link': { file: N, find: '!places.isOwn && ', replace: '', expect: 'neu geladen mit stehengebliebener Adresse', step: START, view: 'iPhone' },
+  'breit beginnt es mit der Liste': { file: N, find: '!narrow() && current !== null ? viewOf', replace: 'false ? viewOf', expect: 'breit der aktuelle Eintrag', step: START },
+  'zuletzt geöffnet vergessen': { file: N, find: 'current = chosen = to.entry; keepLast(current);', replace: 'current = chosen = to.entry;', expect: 'breit mit dem zuletzt geöffneten', step: START },
+  'nach dem Start ist einer blau': { file: N, find: 'narrow() && chosen !== current ? null', replace: 'false ? null', expect: 'kein Eintrag blau', step: START, view: 'iPhone' },
+  'die App fragt niemand': { file: N, find: 'views.start?.(data.entries, last), last,', replace: 'last,', expect: 'bricht ab', step: 'welcher Eintrag aktuell ist' },
+  'Links gelten nur beim Start': { file: H, find: 'else onMove(levels ? levels.at(-1) : viewAt(page.location.hash, model));', replace: 'else if (levels) onMove(levels.at(-1));', expect: 'auch ein Link in der laufenden App', step: 'ein Link führt direkt auf den Eintrag' },
+  'das Fenster eines Links geht nicht auf': { file: N, find: 'if (view.item !== null) openWindow();', replace: '', expect: 'Eintrag und Fenster', step: 'ein Link mit Fenster' },
+  'kein Hinweis': { file: N, find: 'view = settled(want.to); notice = want.why;', replace: 'view = settled(want.to);', expect: 'die Liste mit Hinweis', step: 'unbekannte und kaputte Adressen' },
+  'der Hinweis bleibt stehen': { file: N, find: 'view = to; notice = why;', replace: 'view = to; notice = why ?? notice;', expect: 'der nächste Wechsel nimmt den Hinweis weg', step: 'unbekannte und kaputte Adressen' },
+  'der Hinweis lässt sich nicht schließen': { file: N, find: 'notice = null; redraw(); changed(); };', replace: 'notice = null; changed(); };', expect: 'schließen lässt er sich auch', step: 'unbekannte und kaputte Adressen' },
+  'gelöscht oder unbekannt ist einerlei': { file: N, find: "!target.deleted && inBin(target.entry) ? 'deleted'", replace: "false ? 'deleted'", expect: 'weiß, wo er ist', step: 'ein gelöschter Eintrag' },
+  'eine Vorschau, die es nicht mehr gibt, bleibt': { file: N, find: '(entry === null || inBin(entry))', replace: '(true || inBin(entry))', expect: 'Die Vorschau geht zu', step: 'Zuletzt gelöscht' },
+  '‚Zuletzt gelöscht‘ ohne die Bean': { file: N, find: 'deleted ? useBin && (', replace: 'deleted ? (', expect: 'die Liste mit Hinweis', step: 'ohne ‚Zuletzt gelöscht‘ ist die Adresse unbekannt' },
+  'die Geste meldet sich nicht': { file: N, find: "split?.on('willHide'", replace: "split?.on('willShow'", expect: 'bricht ab', step: 'Zurück auf jedem Weg' },
+  'niemand wird gefragt': { file: N, find: 'ok = asksToLeave.get(windows)();', replace: 'ok = true;', expect: 'während der Frage stimmt schon alles', step: ONE },
+  'während der Frage steht der Verlauf falsch': { file: N, find: 'asking = true; sync(); try', replace: 'asking = true; try', expect: 'während der Frage stimmt schon alles', step: ONE },
+  'noch einmal Zurück während der Frage': { file: N, find: 'if (!ended) { sync(); look(); }', replace: 'if (!ended) look();', expect: 'bricht ab', step: ONE },
+  'eine zweite Frage neben der vom x': { file: 'beans/presentation/bean.js', find: 'if (h.asking) return false; if (!h.open) return askToLeave(rest);', replace: 'if (!h.open) return askToLeave(rest);', expect: 'eine Frage, nichts bewegt sich', step: 'die Frage kommt vom x' },
+  'eine gescheiterte Frage gilt als Zustimmung': { file: N, find: 'catch (e) { ok = false; report(e); } }   //', replace: 'catch (e) { ok = true; report(e); } }   //', expect: 'das Fenster bleibt', step: 'die Frage scheitert' },
+  'ein abgelehntes Versprechen gilt als Zustimmung': { file: N, find: 'catch (e) { ok = false; report(e); } finally', replace: 'catch (e) { ok = true; report(e); } finally', expect: 'das Fenster bleibt', step: 'die Frage scheitert' },
+  'eine laufende Bewegung endet in der neuen Ansicht': { file: N, find: 'if (split) navSofort();', replace: '', expect: 'hin und her ohne zu warten', step: 'schnell hintereinander' },
+  'mit x geschlossen, Adresse bleibt': { file: N, find: "opened?.on('dismiss', closed);", replace: '', expect: 'die Adresse folgt', step: 'mit x geschlossen' },
+  'neuer Inhalt gilt als geschlossen': { file: N, find: "if (opened.open) { opened.on('dismiss', closed); return; }", replace: '', expect: 'neuer Inhalt im selben Fenster', step: 'mit x geschlossen' },
+  'nach neuem Inhalt hört es nicht mehr zu': { file: N, find: "if (opened.open) { opened.on('dismiss', closed); return; }", replace: 'if (opened.open) return;', expect: 'danach schon', step: 'mit x geschlossen' },
+  'nur Pixel gemerkt': { file: P, find: 'if (row) e.scrollTop', replace: 'if (false) e.scrollTop', expect: 'auch wenn jetzt alles höher ist', step: RELOAD },
+  'die Stelle gilt immer wieder': { file: S, find: 'storage.sessionRemoveNow(key);', replace: '', expect: 'das gilt genau einmal', step: RELOAD },
+  'die Seitenleiste ist wieder da': { file: N, find: "place?.sidebar === 'secondaryOnly'", replace: 'false', expect: 'auch ohne Seitenleiste', step: RELOAD },
+  'lädt mit offenem Fenster neu': { file: N, find: 'if (windows?.stack.length) return false; const f', replace: 'const f', expect: 'ein offenes Fenster', step: 'was das Neuladen aufhält' },
+  'lädt neu und verliert': { file: N, find: ' || data.unsaved.length && data.error?.kept === false) return false;', replace: ') return false;', expect: 'bricht ab', step: 'was das Neuladen aufhält' },
+  'lädt neu, bevor das Feld gespeichert ist': { file: N, find: "const f = document.activeElement; if (f?.matches?.(TYPING_FIELD)) f.blur();\n", replace: '\n', expect: 'bricht ab', step: 'was das Neuladen aufhält' },
+  'die Karte lädt selbst neu': { file: N, find: "ownReloads.get(flow.container.get('application'))?.(reload);", replace: ';', expect: 'dieselbe Ansicht', step: 'die Karte ‚Neue Version‘ lädt auf demselben Weg' },
+  'Rückkehr zeichnet neu': { file: 'flow/windows.js', find: 'if (!page.hidden) data.refresh();', replace: 'data.redraw();', expect: 'auch ohne Fenster', step: 'zurück aus dem Hintergrund' },
+  'gelöscht im anderen Fenster, niemand sieht nach': { file: N, find: 'lost ||= other; look();', replace: 'lost ||= other;', expect: 'der offene: die Liste mit Hinweis', step: OTHER },
+  'ohne Hinweis': { file: N, find: 'lost ||= other; look();', replace: 'look();', expect: 'der offene: die Liste mit Hinweis', step: OTHER },
+  'das offene Fenster wird weggenommen': { file: 'flow/persistence.js', find: 'waiting: () => Boolean(windows?.stack.length)', replace: 'waiting: () => false', expect: 'solange hier ein Fenster offen ist', step: OTHER },
+  'der Untereintrag ist weg, die Ansicht nicht': { file: N, find: 'Boolean(data.get(entry).items?.some(i => i.id === item))', replace: 'true', expect: 'Vor führt nicht mehr dorthin', step: 'das andere Fenster löscht den Untereintrag' },
+  'hier gelöscht, mit Hinweis': { file: N, find: 'why: elsewhere ?', replace: 'why: true ?', expect: 'ohne Hinweis', step: 'hier gelöscht' },
+  'veraltet merkt es erst beim Speichern': { file: 'flow/windows.js', find: 'if (message.format > store.format) data.refresh();', replace: '', expect: 'bricht ab', step: 'die App ist anderswo schon neuer' },
+  'das neue Fenster stellt sich nicht vor': { file: 'flow/windows.js', find: 'channel.postMessage({ format: store.format, hello: true });', replace: ';', expect: 'bricht ab', step: 'die App ist anderswo schon neuer' },
+  'schmal bleibt der Verlauf breit': { file: N, find: "split?.on('collapse'", replace: "split?.on('fehlt'", expect: 'schmal', step: 'drehen' },
+  '‚Zuletzt gelöscht‘ verschwindet beim Drehen': { file: N, find: "split.show('primary', () => {}, { animated: false }); else if", replace: '; else if', expect: '‚Zuletzt gelöscht‘ breit und schmal', step: 'drehen' },
+  'unter dem Fenster steht die Liste': { file: N, find: "split.show('secondary', () => {}, { animated: false });", replace: ';', expect: 'Fenster, Text und Fokus bleiben', step: 'drehen mit offenem Fenster' },
+  'Getipptes geht beim Drehen verloren': { file: N, find: 'drawContent: () => { saveField();', replace: 'drawContent: () => {', expect: 'dasselbe Feld mit Text und Fokus', step: 'drehen mit Feld und Stelle' },
+  'die Liste springt beim Drehen': { file: N, find: "flow.beans.includes('scrollanchor') ?", replace: 'false ?', expect: 'breit', step: 'die Liste bleibt beim Drehen stehen' },
+  'der gemerkte Eintrag gilt für alle Apps': { file: N, find: 'const lastKey = `${app}.current`', replace: "const lastKey = 'current'", expect: 'jede merkt sich ihren eigenen', step: 'zwei Apps unter derselben Adresse' },
+  'der Verlauf gilt für alle Apps': { file: H, find: 'return by === app && ', replace: 'return ', expect: 'Für diese App ist es ein Link', step: 'zwei Apps unter derselben Adresse' },
+  'auch am Home-Bildschirm mehrere Plätze': { file: N, find: 'single: navigator.standalone === true,', replace: '', expect: 'kein weiterer Platz', step: 'am Home-Bildschirm' },
+  'ein Fehler beim ersten Zeichnen wird verschluckt': { file: N, find: 'if (failure) throw failure;', replace: '', expect: 'die Notansicht erscheint', step: FIRST },
+  'das nächste Laden scheitert wieder': { file: N, find: 'sync(); keepLast(null); ', replace: '', expect: 'bricht ab', step: FIRST },
+  'ein Fehler ohne Herkunft': { file: N, find: "blame(e, 'navigation'); if (starting", replace: 'if (starting', expect: 'die App läuft weiter', step: 'später scheitert eine Ansicht' },
+  'ein Fenster, das scheitert, reißt alles mit': { file: N, find: '?? null; } catch (e) { report(e); }\n      if (!opened', replace: '?? null; } catch (e) { throw e; }\n      if (!opened', expect: 'bricht ab', step: 'später scheitert eine Ansicht' },
+  'ohne presentation scheitert der Start': { file: N, find: 'windows = BRIEFS.presentation ? presentation : null, useBin', replace: 'windows = presentation, useBin', expect: 'bricht ab', step: 'ein Paket ohne presentation' },
+  'beendet hört es weiter': { file: N, find: 'nav.stop = () => { ended = true; off.forEach(end => end?.()); };', replace: 'nav.stop = () => {};', expect: 'hört es nichts mehr', step: 'beendet' },
+};
