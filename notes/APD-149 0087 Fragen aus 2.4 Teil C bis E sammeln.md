@@ -11,5 +11,6 @@
 | 5 | Unvollständiges Backup der Notansicht: vor ‚Ersetzen‘ darauf hinweisen | ja, Wortlaut fehlt noch | C2, Offen 2 |
 | 6 | ‚Über diese App‘, technische Auskunft, Hinweis nach drei gleichen Fehlern: Aufbau und Wortlaute | so übernehmen, mit den Fenstern von AppDesign | Muster Über diese App, C2 |
 | 7 | Fotos sind in keinem Backup | vor der ersten App mit Fotos entscheiden, jetzt nichts | C2, Offen 3 |
+| 8 | Hinweise der Navigation: Eintrag nicht da, Eintrag gelöscht, App in einem anderen Fenster schon neuer | so übernehmen. Der dritte überschneidet sich mit ‚Noch nicht gespeichert‘ (freigegeben, Nr. 1 aus A und B): nur einer von beiden zugleich | Muster Hinweise der Navigation, D |
 
-Wortlaute für die Zentralkern-Architektur stehen in den Stand-Dateien C1 und C2 unter ‚Vorschläge für die Zentralkern-Architektur‘.
+Wortlaute für die Zentralkern-Architektur stehen in den Stand-Dateien C1, C2 und D unter ‚Vorschläge für die Zentralkern-Architektur‘.
