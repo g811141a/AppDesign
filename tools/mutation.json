@@ -59,7 +59,6 @@
     {"part": "description", "old": "[]", "new": "[\"Stryker was here\"]", "after": "ids = ", "reason": "so heißt kein Befehl"},
     {"part": "container", "old": "[]", "new": "[\"Stryker was here\"]", "after": "path = ", "reason": "der Anfang des Wegs erscheint in keiner Meldung"},
     {"part": "container", "old": "[]", "new": "[\"Stryker was here\"]", "after": "group = ", "reason": "beim Schließen hat der eingesetzte Text kein disconnect und wird übergangen"},
-    {"part": "merge", "old": "text(theirs.values[field]) > text(mine.values[field])", "new": "text(theirs.values[field]) >= text(mine.values[field])", "reason": "bei Gleichstand sind beide Werte gleich oder beide leer"},
     {"part": "checkdata", "old": "[]", "new": "[\"Stryker was here\"]", "after": "maxFields = ", "reason": "der eingesetzte Name kommt in keinem Eintrag vor"},
     {"part": "texts", "old": "'auto'", "new": "\"\"", "reason": "beides ist keine Sprache, also gilt die des Geräts"},
     {"part": "texts", "old": "[]", "new": "[\"Stryker was here\"]", "after": "navigator.languages ?? ", "reason": "beides nennt keine angebotene Sprache, also gilt Deutsch"},

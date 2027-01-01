@@ -21,6 +21,20 @@ part('Zusammenführen', 'merge.js', () => {
   for (const [x, y, wins] of [['A', 'B', 'B'], ['', 'A', 'A'], [null, 'A', 'A'], [[], ['A'], ['A']], [9, 10, 9]])
     is('gleicher Zeitpunkt: beide Geräte wählen dasselbe', [merge(st({ a: x }, { a: 5 }), st({ a: y }, { a: 5 })).values.a, merge(st({ a: y }, { a: 5 }), st({ a: x }, { a: 5 })).values.a], [wins, wins]);
   is('Zeitpunkt ohne Wert gilt als leer', [merge(st({}, { a: 5 }), st({ a: 'A' }, { a: 5 })).values, merge(st({ a: 'A' }, { a: 5 }), st({}, { a: 5 })).values], [{ a: 'A' }, { a: 'A' }]);
+  // Geleert heißt: Der Zeitpunkt ist da, das Feld fehlt. So entsteht es beim Leeren, heute in sync und in der Datenbank
+  is('hier geleert bleibt leer, der Zeitpunkt bleibt', [merge(st({}, { a: 5 }), st({ a: 'alt' }, { a: 3 })), merge(st({}, { a: 5 }), st({ a: 'alt' }, {}))], Array(2).fill({ values: {}, at: { a: 5 }, conflicts: [] }));
+  is('ein geleertes Feld gibt es danach nicht mehr', ['a' in merge(st({}, { a: 5 }), st({ a: 'alt' }, { a: 3 })).values, 'a' in merge(st({ a: 'alt' }, { a: 3 }), st({}, { a: 5 })).values], [false, false]);
+  is('drüben geleert nimmt den älteren Wert weg', merge(st({ a: 'alt', b: 1 }, { a: 3, b: 1 }), st({}, { a: 5 })), { values: { b: 1 }, at: { a: 5, b: 1 }, conflicts: [] });
+  is('auf beiden geleert: der spätere Zeitpunkt bleibt', [merge(st({}, { a: 5 }), st({}, { a: 3 })), merge(st({}, { a: 3 }), st({}, { a: 5 }))], Array(2).fill({ values: {}, at: { a: 5 }, conflicts: [] }));
+  is('danach kommt auch aus einem alten Stand nichts zurück', merge(merge(st({}, { a: 5 }), st({}, { a: 3 })), st({ a: 'alt' }, { a: 4 })).values, {});
+  is('geleert und später wieder ausgefüllt gilt', merge(st({}, { a: 5 }), st({ a: 'neu' }, { a: 6 })).values, { a: 'neu' });
+  is('gleicher Zeitpunkt: false ist leer', [merge(st({ a: false }, { a: 5 }), st({ a: '!' }, { a: 5 })).values.a, merge(st({ a: '!' }, { a: 5 }), st({ a: false }, { a: 5 })).values.a], ['!', '!']);
+  is('false ist sonst ein Wert wie jeder andere', [merge(st({ a: true }, { a: 5 }), st({ a: false }, { a: 6 })).values.a, merge(st({ a: false }, { a: 6 }), st({ a: true }, { a: 5 })).values.a], [false, false]);
+  is('0 ist nicht leer', [merge(st({ a: 0 }, { a: 5 }), st({ a: '' }, { a: 5 })).values.a, merge(st({ a: '' }, { a: 5 }), st({ a: 0 }, { a: 5 })).values.a], [0, 0]);
+  for (const x of ['', null, [], false]) is('ohne Zeitpunkte, hier leer: der Wert von drüben gilt', [merge(st({ a: x }, {}), st({ a: 'drüben' }, {})).values.a, merge(st({ a: 'hier' }, {}), st({ a: x }, {})).values.a], ['drüben', 'hier']);
+  is('beide leer: nichts kommt dazu', merge(st({}, { a: 5 }), st({ a: '' }, { a: 5 })).values, {});
+  is('mit Server: hier geleert, drüben unverändert', merge(st({}, { a: 5 }), st({ a: 'alt' }, { a: 9 }), st({ a: 'alt' }, {})), { values: {}, at: { a: 5 }, conflicts: [] });
+  is('mit Server: hier geleert, drüben geändert ist ein Konflikt, auf beiden geleert keiner', [merge(st({}, { a: 5 }), st({ a: 'neu' }, { a: 9 }), st({ a: 'alt' }, {})).conflicts, merge(st({}, { a: 5 }), st({ a: '' }, { a: 9 }), st({ a: 'alt' }, {})).conflicts], [['a'], []]);
   const order = (a, b, base) => merge(st({ o: a }, { o: 5 }), st({ o: b }, { o: 6 }), st({ o: base }, {})).conflicts;
   is('gleiche Werte in anderer Reihenfolge sind kein Konflikt', order({ a: 1, b: { c: 2, d: 3 } }, { b: { d: 3, c: 2 }, a: 1 }, { a: 0 }), []);
   is('andere Werte und anders geordnete Listen sind einer', [order({ a: 1, b: 2 }, { b: 1, a: 2 }, {}), order([1, 2], [2, 1], [])], [['o'], ['o']]);
