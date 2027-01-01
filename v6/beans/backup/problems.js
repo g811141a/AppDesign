@@ -7,9 +7,10 @@
 //   Tage, ein Tag oder ein Zähler unlesbar                      sie fehlen, samt ihren Zeitpunkten. Sonst gälten sie als geleert und verschwänden beim Abgleichen auch hier
 //   Vermerk über Gelöschtes unlesbar oder ohne Zeitpunkt        der Vermerk fehlt. Liegt der Eintrag in ‚Zuletzt gelöscht‘, entsteht er von dort neu, umgekehrt ebenso
 //   Einstellungen, Zeitpunkt des Backups, eine ganze Liste      fehlt, als Zeitpunkt des Backups gilt der der Datei
+// Apps mit Beschreibung nennen ihre Untereinträge mit eigenem Namen (subNouns in sync.config, siehe report.js), alle anderen sagen ‚Tag‘
 // leaveOut(data, problems, sync.config, local) → Text für die Abfrage (HTML). Ändert data, local ist der Stand auf diesem Gerät
 function leaveOut(data, problems, config, local) {
-  const { list, sub, subAt, recentlyDeleted: bin, nouns, labels } = config, keyText = key => esc(keyTexts.get(config)?.(key) ?? key), BIN = '‚Zuletzt gelöscht‘';
+  const { list, sub, subAt, recentlyDeleted: bin, nouns, labels, subNouns = null } = config, subs = esc(subNouns?.[1] ?? 'Tage'), keyText = key => esc(keyTexts.get(config)?.(key) ?? key), BIN = '‚Zuletzt gelöscht‘';
   const rows = (d, key) => key && Array.isArray(d[key]) ? d[key] : [], isObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
   const here = id => rows(local, list).find(e => e?.id === id), binned = (d, id) => rows(d, bin).find(x => x?.id === id);
   const title = e => typeof e?.title === 'string' && e.title.trim() ? esc(e.title) : null, nameOf = (e, i) => title(e) ?? `${nouns[0]} ${i + 1}`;
@@ -30,7 +31,7 @@ function leaveOut(data, problems, config, local) {
       drop(row, entry, inList ? lost : binLost, short);
     } else if (!inList && !ofItem) { say(line, name, `Der Zeitpunkt des Löschens ${state}.`); row.at = null; }
     else if (field === sub) {
-      if (key === undefined) say(line, name, 'Die Tage sind unlesbar.'); else say(`${line} ${key}`, `${name}, ${keyText(key)}`, `Der Inhalt ${state}.`);
+      if (key === undefined) say(line, name, `Die ${subs} sind unlesbar.`); else say(`${line} ${key}`, `${name}, ${keyText(key)}`, `Der Inhalt ${state}.`);
       days.set(entry, { short, keys: [...days.get(entry)?.keys ?? [], key] });
     } else if ([subAt, 'metaAt', 'changedAt'].includes(field)) {
       const last = problems.some(p => p.reason === reason && p.path[0] === root && p.path[1] === i && p.path.at(-1) === 'changedAt');
@@ -73,8 +74,8 @@ function leaveOut(data, problems, config, local) {
   for (const both of [true, false]) {
     const only = both ? 'beim Ersetzen ' : '', all = keys => keys.includes(undefined), kept = e => days.get(e).keys.every(k => k === undefined ? here(e.id)?.[sub] : here(e.id)?.[sub]?.[k]);
     const some = those(days, e => !all(days.get(e).keys) && both === Boolean(kept(e))), keys = some.flatMap(([, d]) => d.keys), every = those(days, e => all(days.get(e).keys) && both === Boolean(kept(e)));
-    if (some.length) part(missing(keys.length), at(some), only + (keys.length === 1 ? `der Tag ${keyText(keys[0])}` : `${keys.length} Tage`));
-    if (every.length) part('fehlen', at(every), `${only}die Tage`);
+    if (some.length) part(missing(keys.length), at(some), only + (keys.length > 1 ? `${keys.length} ${subs}` : subNouns ? `‚${keyText(keys[0])}‘` : `der Tag ${keyText(keys[0])}`));
+    if (every.length) part('fehlen', at(every), `${only}die ${subs}`);
     const counters = those(counted, e => both === Boolean(here(e.id))); if (counters.length) part('fehlt', at(counters), `${only}der Zähler`);
   }
   const open = [...notes].filter(x => !noted.has(x?.id)), stays = open.map(x => title(here(x?.id))).filter(Boolean);

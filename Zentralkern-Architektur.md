@@ -1299,6 +1299,7 @@ flowchart LR
 | `NetworkError` | nicht erreichbar |
 | `TimeoutError` | keine Antwort in der Höchstwartezeit |
 | `AbortError` | vom Benutzer abgebrochen, keine Meldung |
+| `VersionError` | Die Daten sind inzwischen für eine neuere Fassung der App angehoben. |
 
 **Netz:** Jeder Aufruf hat eine Höchstwartezeit. Ohne sie wartet eine App im schlechten Netz endlos.
 

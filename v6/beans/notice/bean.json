@@ -14,7 +14,8 @@
     "buttons": { "default": [], "text": "Schaltflächen darunter, mittig – je { id, label, icon, primary }." },
     "style": { "default": "box", "values": ["box", "bar", "floating"], "text": "‚box‘ = Kasten, alles mittig; ‚bar‘ = Leiste mit Symbol links, steht beim Rollen unter der Kopfzeile fest; ‚floating‘ = schwebende Karte unten über der Seite." },
     "icon": { "default": "", "text": "Symbol der Leiste, z. B. lock oder trash." },
-    "closable": { "default": false, "text": "Ein = x ‚Hinweis ausblenden‘ in der Leiste." }
+    "closable": { "default": false, "text": "Ein = x ‚Hinweis ausblenden‘ in der Leiste." },
+    "sticky": { "default": true, "text": "Die Leiste steht beim Rollen unter der Kopfzeile fest; aus = sie rollt mit dem Inhalt weg." }
   },
   "readOnly": {},
   "methods": {

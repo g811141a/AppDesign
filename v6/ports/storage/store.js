@@ -42,7 +42,7 @@ function createStore(app, { format = 1, raise = (id, entry) => entry } = {}) {
   };
   const get = async (part, id) => { const database = await open(); return new Promise((done, failed) => { const r = database.transaction(part).objectStore(part).get(id); r.onsuccess = () => done(r.result ?? null); r.onerror = () => failed(r.error); }); };
   const setAside = (unreadable, id, value) => unreadable.add({ id, value, at: Date.now() });
-  const checkFormat = there => { if (there !== current) throw new DOMException(`Format ${there}`, 'VersionError'); };
+  const checkFormat = there => { if (there !== current) throw portError('VersionError', `Format ${there}`); };
   const commit = (changes, { replace = false, kept } = {}) => change(['entries', 'deleted', 'unreadable', 'info'], (attempt, entries, deleted, unreadable, info) => {
     const there = info.get('format');
     there.onsuccess = () => attempt(() => { if (there.result === undefined) info.put(current, 'format'); else checkFormat(there.result); });

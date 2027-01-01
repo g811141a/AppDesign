@@ -13,7 +13,9 @@ const keyTexts = new WeakMap();
 // Was createSync zusätzlich zum Rechnen kann (Anmeldung beim Anschluss sync): question, choices, ask, resultText, reportHtml, openReport, showResult, changedLine.
 // sync: der rechnende Teil, subLabel: wie ein Schlüssel der Unterdaten heißt
 syncViews = (sync, { subLabel = null } = {}) => {
-  const { list, nouns, labels, values, protect, app } = sync.config;
+  const { list, nouns, labels, values, protect, app, subNouns = null } = sync.config;
+  // subNouns gibt es nur in Apps mit Beschreibung (flow/backup.js): wie ein Untereintrag heißt, in der Form von nouns, leer ohne Untereinträge. Alle anderen sagen wie bisher ‚Tag‘
+  const unitNow = subNouns ?? ['Tag', 'Tage'], hasSubs = unitNow.length > 0;
   // Kommt das Backup aus der Zukunft, geht eine der beiden Uhren falsch (Zentralkern-Architektur 11.7, seit Schritt 2.3). Die Uhrzeit des Backups steht schon darüber
   const clockText = savedAt => !clockIsOff(savedAt) ? '' : `<br><br>⚠️ <b>Eine Uhr geht falsch:</b> Auf diesem ${deviceName()} zeigt sie ${whenText(Date.now())}. Beim Abgleichen kann deshalb eine ältere Änderung gelten. Stell die Uhr richtig und erstell das Backup neu.`;
   // R-9.2: Abfrage beim Laden eines Backups – Zeitpunkt und Gerät, neuer oder älter, kurze Erklärung der Wege.
@@ -30,7 +32,7 @@ syncViews = (sync, { subLabel = null } = {}) => {
     return !n ? '' : n === 1 ? ` Darunter 1 gesperrt${nouns[3] || 'er'} ${nouns[0]}.` : ` Darunter ${n} gesperrte ${nouns[1]}.`;
   };
   const choices = (unit = 'Tag', local = null) => [
-    { label: 'Abgleichen', cls: 'primary', value: 'merge', desc: `Je ${nouns[0]} und ${unit} gilt die neuere Fassung; gelöschte ${nouns[1]} werden auch hier gelöscht.` },
+    { label: 'Abgleichen', cls: 'primary', value: 'merge', desc: `${subNouns ? 'Bei jeder Angabe' : `Je ${nouns[0]} und ${unit}`} gilt die neuere Fassung; gelöschte ${nouns[1]} werden auch hier gelöscht.` },
     { label: 'Ersetzen', cls: 'danger-text', value: 'replace', desc: `Alle Daten auf diesem ${deviceName()} werden durch das Backup ersetzt.${lockedText(local)}` },
     { label: 'Abbrechen', value: null }];
   const ask = (anchor, local, remote, savedAt, savedOn) => presentation.present('popover',
@@ -77,16 +79,16 @@ syncViews = (sync, { subLabel = null } = {}) => {
     const body = groups.map((g, k) => {
       const lines = g.rows.flatMap(r => r.fields.map((f, i) => ({ r, f, first: !i })));
       return `<tbody data-kind="${g.kind}" data-title="${esc(g.title)}"${k % 2 ? ' class="z"' : ''}>${lines.map((x, i) => `<tr>${i ? '' : `<th scope="rowgroup" rowspan="${lines.length}">${esc(g.title)}</th>`}${
-        x.first ? `<td rowspan="${x.r.fields.length}">${x.r.key === null ? '–' : esc(keyText(x.r.key))}</td>` : ''}<td>${x.f.label}</td><td>${x.f.now}</td><td class="old">${x.f.before}</td>${
+        hasSubs && x.first ? `<td rowspan="${x.r.fields.length}">${x.r.key === null ? '–' : esc(keyText(x.r.key))}</td>` : ''}<td>${x.f.label}</td><td>${x.f.now}</td><td class="old">${x.f.before}</td>${
         x.first ? `<td rowspan="${x.r.fields.length}">${esc(x.r.on || '–')}</td><td rowspan="${x.r.fields.length}">${atText(x.r.at)}</td>` : ''}</tr>`).join('')}</tbody>`;
     }).join('');
-    return `<table class="grid"><colgroup>${[1, 2, 3, 4, 5, 6, 7].map(i => `<col class="c${i}">`).join('')}</colgroup><thead><tr><th>${esc(nouns[0])}</th><th>Tag</th><th>Feld</th><th>${cols[0]}</th><th>${cols[1]}</th><th>Vom Gerät</th><th>Geändert am</th></tr></thead>${body}</table>`;
+    return `<table class="grid"><colgroup>${[1, ...hasSubs ? [2] : [], 3, 4, 5, 6, 7].map(i => `<col class="c${i}">`).join('')}</colgroup><thead><tr><th>${esc(nouns[0])}</th>${hasSubs ? `<th>${esc(unitNow[0])}</th>` : ''}<th>Feld</th><th>${cols[0]}</th><th>${cols[1]}</th><th>Vom Gerät</th><th>Geändert am</th></tr></thead>${body}</table>`;
   }
 
   const fieldRows = (rows, dflt) => (rows || []).map(r => ({ key: r.key, on: r.on || dflt, at: r.at, fields: r.fields.map(f => ({
     label: esc(labels[f.k] || f.k), now: f.cleared ? '<i>geleert</i>' : esc(valueText(f.v, f.k)).replace(/\n/g, '<br>'), before: esc(valueText(f.old, f.k)).replace(/\n/g, '<br>') })) }));
-  const one = (now, n, unit) => [{ key: null, on: null, at: 0, fields: [{ label: '–', now: `${now}${n ? ` (${n} ${n === 1 ? unit[0] : unit[1]})` : ''}`, before: '–' }] }];
-  function reportHtml(stats, savedAt, savedOn, here = deviceName(), unit = ['Tag', 'Tage'], now = Date.now()) {
+  const one = (now, n, unit) => [{ key: null, on: null, at: 0, fields: [{ label: '–', now: `${now}${n ? ` (${n} ${esc(n === 1 ? unit[0] : unit[1])})` : ''}`, before: '–' }] }];
+  function reportHtml(stats, savedAt, savedOn, here = deviceName(), unit = unitNow, now = Date.now()) {
     const { updated, added, removed, keptDeleted, keptChanged, same } = stats, newer = stats.newer || [];
     const withBy = (rows, on, at) => rows.map(r => ({ ...r, on, at }));
     const groups = [

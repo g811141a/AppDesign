@@ -8,6 +8,10 @@
    Passt nicht alles in eine Zeile (große Schrift), bricht sie um statt hinauszuragen (R-6.3); am iPhone steht die Schaltfläche unter dem Text, bündig mit ihm. */
 .ad-notice.bar { position: sticky; top: 0; z-index: 3; background: var(--bg); padding-bottom: 12px; text-align: left; }
 html.ts-ax .ad-notice.bar { position: static; }   /* ab AX1 ist die Leiste höher als der Bildschirm: fest stehend verdeckte sie den Inhalt, ihre Schaltflächen wären nicht zu erreichen */
+.ad-notice.bar.rolling { position: static; }   /* sticky: false – sie rollt mit dem Inhalt weg, z. B. ‚Noch nicht gespeichert‘ */
+/* Der leere Zustand darunter steht weiter in der Mitte (contentunavailable) */
+:is(.rolle, .side-list):has(> .ad-notice.rolling + .leer:last-child) { display: flex; flex-direction: column; }
+.ad-notice.rolling + .leer:last-child:not(.klein) { flex: 1 0 auto; }
 .ad-notice-content { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; background: #fff7ea; border: 1px solid #f3d7a6; border-radius: 16px; padding: 12px 14px; margin: 0; }
 :root.ad-appearance-dark .ad-notice-content { background: #2b2112; border-color: #5e4519; }
 .ad-notice-icon { color: var(--warn); display: inline-flex; flex: none; }

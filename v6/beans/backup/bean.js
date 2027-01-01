@@ -78,7 +78,8 @@ function createBackup({ app, storage = null, sync, list, perDevice = [], focus =
       if (stats) await sync.showResult(stats, savedAt, savedOn);
       loadEnd();
     } catch (e) {
-      await presentation.present('alert', { title: 'Backup laden', message: '⚠️ ' + (errorText(e) ?? 'Die Datei konnte nicht gelesen werden. ' + esc(e.message)) }).result;
+      // userText: Der Ablauf weiß genauer, was zu tun ist (flow/backup.js)
+      await presentation.present('alert', { title: 'Backup laden', message: '⚠️ ' + (e.userText ?? errorText(e) ?? 'Die Datei konnte nicht gelesen werden. ' + esc(e.message)) }).result;
       loadEnd();
     }
   };

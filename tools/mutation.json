@@ -46,6 +46,7 @@
         "backup.js": "braucht die Beans und die Seite, tests/flow.mjs prüft sie",
         "schedule.js": "braucht Daten, Beans und Seite, tests/flow.mjs prüft sie",
         "unsaved.js": "braucht Daten und Seite, tests/flow.mjs prüft sie",
+        "feedback.js": "braucht Daten, Beans und Seite, tests/flow.mjs prüft sie",
         "commands.js": "braucht die Bean commands und die Seite, tests/flow.mjs prüft sie",
         "persistence.js": "braucht Datenbank und Seite, tests/flow.mjs prüft sie",
         "recording.js": "braucht das Fenster und die anderen Aufgaben, tests/flow.mjs prüft sie",

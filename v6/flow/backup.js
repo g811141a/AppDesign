@@ -24,28 +24,34 @@ flowTasks.push({
     const { description } = flow, { model } = description, list = backupList(flow), data = () => flow.app.data, options = () => ({ app: description.id, format: data().format, list });
     const names = new Map(), learn = (id, item) => { if (filled(item?.title)) names.set(id, String(item.title)); };   // wie ein Untereintrag im Bericht heißt
     const fields = { ...Object.fromEntries(Object.keys(model.fields).map(f => [f, `${model.entry}.${f}`])), ...Object.fromEntries(Object.keys(model.items?.fields ?? {}).map(f => [`items.${f}`, `${model.items.entry}.${f}`])) };
-    // flow.text ersetzt erst eine spätere Aufgabe, deshalb fragt jeder Zugriff neu
-    const labels = Object.defineProperties({}, Object.fromEntries(Object.entries(fields).map(([name, key]) => [name, { enumerable: true, get: () => flow.text(key) }]))), noun = () => flow.text(model.entry);
-    const nouns = Object.defineProperties([], Object.fromEntries([0, 1, 2].map(i => [i, { enumerable: true, get: noun }])));
+    // flow.text ersetzt erst eine spätere Aufgabe, deshalb fragt jeder Zugriff neu. Bis 3.2 sind Einzahl und Mehrzahl gleich
+    const labels = Object.defineProperties({ '#': 'Reihenfolge' }, Object.fromEntries(Object.entries(fields).map(([name, key]) => [name, { enumerable: true, get: () => flow.text(key) }])));
+    const nounsOf = key => Object.defineProperties([], Object.fromEntries([0, 1, 2].map(i => [i, { enumerable: true, get: () => flow.text(key) }]))), nouns = nounsOf(model.entry), subNouns = model.items ? nounsOf(model.items.entry) : [];
     const base = syncPort.create({ list, sub: 'items', nouns, labels, recentlyDeleted: 'recentlyDeleted', app: document.title }), check = moreChecks(description.id);
-    const engine = { ...base, config: { ...base.config, more(file, wrong, latest) { for (const row of file[list]) for (const [id, item] of Object.entries(row?.items ?? {})) learn(id, item); return check(file, wrong, latest); } },
+    const engine = { ...base, config: { ...base.config, subNouns, more(file, wrong, latest) { for (const row of file[list]) for (const [id, item] of Object.entries(row?.items ?? {})) learn(id, item); return check(file, wrong, latest); } },
       merge(_, { state }) { for (const e of data().entries) for (const item of e.items ?? []) learn(item.id, item); const { changes, stats } = mergeBackup(data().state(), state, { left: recentlyDeletedLeftNow(flow), now: Date.now, hasItems: Boolean(model.items) }); return { data: { changes }, stats }; } };
 
     // Die Einstellungen dieses Geräts hält die Bean storage. Fehlt sie, steht dasselbe an derselben Stelle
     const key = `${description.id}.device`, own = { settings: {} }; if (!description.uses.includes('storage')) try { own.settings = JSON.parse(storagePort.readNow(key))?.settings ?? {}; } catch { /* unlesbar oder gesperrt: noch kein Backup */ }
     const device = { get data() { return pageStorage()?.data ?? own; }, save: () => { if (pageStorage()) return pageStorage().save(); try { storagePort.writeNow(key, JSON.stringify(own)); return true; } catch { return false; } } };
     let file = null, from = null; const fileNow = () => { const { entries } = data(); if (from !== entries || !file) { file = toBackup(data().state(), options()); from = entries; } return file; };
+    const newerText = () => `Auf diesem ${deviceName()} ist schon eine neuere Fassung der App. Lade die App neu und versuch es noch einmal.`;
     const storage = {
       // So kennt ihn die Bean: die Liste, ‚Zuletzt gelöscht‘ und Vermerke wie in der Datei, aber die Einstellungen dieses Geräts
       get data() { return { ...fileNow(), settings: device.data.settings }; }, save: () => device.save(), contents: () => toBackup(data().state(), options()),
       normalize(read) {
-        let state; try { state = raiseBackup(fromBackup(read, options()), read.format, data().format, model); } catch (e) { reportFrom('backup')(e); throw new Error(''); }   // ein Fehler im Programm der App, dem Benutzer sagt der Text nichts
+        let state; try { state = raiseBackup(fromBackup(read, options()), read.format, data().format, model); } catch (e) {
+          if (e.name === 'VersionError') throw Object.assign(e, { userText: newerText() });
+          reportFrom('backup')(e); throw new Error('');                                // ein Fehler im Programm der App, dem Benutzer sagt der Text nichts
+        }
         return { ...toBackup(state, options()), state };
       },
       async replace({ state, changes = allChanges(state) }, { overwrite }) {
         try { await data().load(changes, { replace: overwrite }); return true; } catch (e) {
-          const full = e.name === 'QuotaExceededError'; if (!full) reportFrom('backup')(e);
-          await presentation.present('alert', { title: 'Nicht gespeichert', message: `${full ? 'Das Backup passt nicht in den Speicher. ' : ''}Deine bisherigen Daten sind unverändert.` }).result; return false;
+          // Ein anderes Fenster hat inzwischen angehoben: wie in normalize, und kein Fehler im Programm
+          const newer = e.name === 'VersionError', full = e.name === 'QuotaExceededError'; if (!full && !newer) reportFrom('backup')(e);
+          await presentation.present('alert', newer ? { title: 'Backup laden', message: `⚠️ ${newerText()}` }
+            : { title: 'Nicht gespeichert', message: `${full ? 'Das Backup passt nicht in den Speicher.' : 'Das Backup ließ sich nicht speichern.'} Deine bisherigen Daten sind unverändert.` }).result; return false;
         }
       },
     };

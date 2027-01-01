@@ -20,6 +20,7 @@
 //                                 in der Datenbank, unter ‚#settings‘, und gehen deshalb denselben Weg: Zeitpunkt je Einstellung, Notiz, andere Fenster. In entries stehen sie nicht
 //   save() → true, false          wartet, bis alles gespeichert ist, und versucht vorher noch einmal, was nicht geklappt hat. Wirft nie
 //   unsaved → [id] · error        was noch nicht gespeichert ist und warum. Beides bleibt sichtbar, und die nächste Änderung versucht es mit
+//   kept → true, false            false: Von dem, was nicht gespeichert ist, steht etwas auch in keiner Notiz. Es gibt es nur in diesem Fenster
 //   outdated → true, false        true: Ein anderes Fenster hat die Daten schon in ein neueres Format gebracht. Hier lässt sich nichts mehr speichern, bis neu geladen ist. on('outdated') meldet es einmal
 //   unreadable → [id]             Einträge, die nicht lesbar waren. Sie bleiben unverändert in der Datenbank
 //   view(draw) → { draw(), close() }   zeichnet sofort und merkt sich, was draw mit entries und get liest. Nur wenn sich davon etwas ändert, zeichnet es noch einmal,
@@ -28,7 +29,7 @@
 //                                 other: true kommt aus einem anderen Fenster. write: Das steht jetzt in der Datenbank, in der Form für receive
 //   receive(changes)              was ein anderes Fenster gespeichert hat. Es gilt hier erst, wenn weder Fenster noch Feld offen ist, und dann auf einmal. Bis dahin bleibt alles stehen,
 //                                 und was hier geändert wird, geht trotzdem nicht verloren: Die Datenbank führt beides zusammen · refresh() liest neu und nimmt so auf, was fehlt
-// useBin: gelöscht wird nach ‚Zuletzt gelöscht‘ · device(): Name dieses Geräts
+// useBin: gelöscht wird nach ‚Zuletzt gelöscht‘ · device(): Name dieses Geräts. Er steht danach bei jeder Änderung an einem Eintrag dabei (changedOn) und beim Gelöschten
 // waiting(): true, solange ein Fenster offen ist. Dann bewegt sich nichts dahinter, gezeichnet wird mit dem nächsten draw()
 // typing(): true, solange ein Feld den Fokus hat. Eigene Änderungen sind trotzdem gleich zu sehen, die aus anderen Fenstern mit dem ersten draw() danach
 // checkSetting(schlüssel, Wert) wirft einen Fehler, wenn es diese Einstellung nicht gibt
@@ -56,18 +57,19 @@ async function openData({ store, model, useBin = false, device = () => '', check
   const draw = () => { takeIn(); if (!waiting()) for (const view of [...views]) if (view.due && views.has(view)) drawView(view); };
 
   // Speichern. Jeder Eintrag geht immer ganz in die Datenbank, sie führt Feld für Feld zusammen. So fehlt auch dann nichts, wenn er dort inzwischen gelöscht oder unlesbar ist
-  const writes = new Map(), running = new Set(); let count = 0, leftOver = false, outdated = false;
+  const writes = new Map(), running = new Set(), lost = new Set(); let count = 0, leftOver = false, outdated = false;
   const unsaved = () => [...writes].filter(([, w]) => w.failed > w.saved).map(([id]) => id);
   const noticeNewer = e => { if (e.name !== 'VersionError' || outdated) return; outdated = true; emit('outdated', {}); };
   const mark = (ids, what, number) => { for (const id of ids) writes.set(id, { saved: 0, failed: 0, ...writes.get(id), [what]: number }); };
-  const send = ids => {
+  // fresh: was dabei neu ist. Nur davon gab es vorher noch keine Notiz
+  const send = (ids, fresh) => {
     const number = ++count, changes = Object.fromEntries(ids.map(id => [id, state.get(id)?.record ?? { deleted: deleted[id] }]));
-    return store.write(changes).then(() => { mark(ids, 'saved', number); emit('write', { changes }); return true; }, e => { mark(ids, 'failed', number); error = e; noticeNewer(e); return false; });
+    return store.write(changes).then(() => { mark(ids, 'saved', number); for (const id of ids) lost.delete(id); emit('write', { changes }); return true; }, e => { mark(ids, 'failed', number); error = e; if (e.kept === false) for (const id of fresh) lost.add(id); else for (const id of ids) lost.delete(id); noticeNewer(e); return false; });
   };
   const write = ids => {
     const before = unsaved().filter(id => !ids.includes(id));
-    const run = send([...ids, ...before]).then(async done => {
-      if (!done && ids.length && before.length) await send(ids);                     // vielleicht passt nur das Frühere nicht, die neue Änderung soll nicht daran hängen
+    const run = send([...ids, ...before], ids).then(async done => {
+      if (!done && ids.length && before.length) await send(ids, ids);                     // vielleicht passt nur das Frühere nicht, die neue Änderung soll nicht daran hängen
       const open = unsaved(); if (open.length) { leftOver = true; emit('error', { error, ids: open }); return; }
       error = null; if (leftOver) { leftOver = false; await store.recover().catch(() => {}); }   // räumt die Notizen der gescheiterten Versuche weg
       emit('save', {});
@@ -118,7 +120,7 @@ async function openData({ store, model, useBin = false, device = () => '', check
     const open = () => { if (ended) throw new Error('Diese Änderung ist schon beendet'); };
     const at = id => changes.get(id) ?? state.get(id), get = id => live(id, at(id));
     const goneAt = id => Math.max(changes.get(id)?.deleted ?? deleted[id] ?? 0, at(id)?.bin ? lastChange(at(id).record.at) : 0), after = (id, { record }) => changedAt(Math.max(lastChange(record.at), goneAt(id)), now());
-    const changed = (id, record, next) => changeRecord(id, record, next, { itemFields: model.items?.fields, now: now(), gone: goneAt(id) }), keep = (id, record) => { changes.set(id, put(id, record)); return get(id); };
+    const changed = (id, record, next) => changeRecord(id, record, next, { itemFields: model.items?.fields, now: now(), gone: goneAt(id) }), keep = (id, record) => { changes.set(id, put(id, record)); return get(id); }, sign = record => signed(record, device());
     const settings = () => settingsOf(at(SETTINGS_ID));
     return {
       get ids() { return [...changes.keys()]; }, get, get entries() { return [...new Set([...state.keys(), ...changes.keys()])].map(get).filter(Boolean).sort(byId); },
@@ -128,13 +130,13 @@ async function openData({ store, model, useBin = false, device = () => '', check
         if (get(id)) throw new Error(`Eintrag ‚${id}‘ gibt es schon`);
         // Liegt unter der Kennung noch einer in ‚Zuletzt gelöscht‘, wird er zu diesem: Was hier nicht genannt ist, gilt als geleert
         const there = at(id)?.record, empty = { values: { ...there?.values, '': true }, at: { ...there?.at, '': changedAt(goneAt(id), now()) } };
-        return keep(id, changed(id, empty, { ...values.id === undefined ? defaultsOf(model.fields) : {}, ...values, id }) ?? empty);
+        return keep(id, sign(changed(id, empty, { ...values.id === undefined ? defaultsOf(model.fields) : {}, ...values, id }) ?? empty));
       },
       update(target, run) {
         open(); const id = idOf(target), before = get(id) ? at(id) : known.has(target) ? { record: known.get(target), entry: target } : null;
         if (!before) throw new Error(`Eintrag ‚${id}‘ gibt es nicht`);
         const copy = structuredClone(before.entry); if (typeof run(copy)?.then === 'function') throw new TypeError('update: die Funktion darf nicht asynchron sein');
-        const record = changed(id, before.record, copy); return record ? keep(id, record) : before.entry;
+        const record = changed(id, before.record, copy); return record ? keep(id, sign(record)) : before.entry;
       },
       remove(target) {
         open(); const id = idOf(target), there = get(id) && at(id); if (!there) return;
@@ -143,7 +145,7 @@ async function openData({ store, model, useBin = false, device = () => '', check
       },
       restore(target) {
         open(); const id = idOf(target), there = at(id); if (!there?.bin) return null;
-        const { '#deleted': _, ...values } = there.record.values; return keep(id, { values, at: { ...there.record.at, '#deleted': after(id, there) } });
+        const { '#deleted': _, ...values } = there.record.values; return keep(id, sign({ values, at: { ...there.record.at, '#deleted': after(id, there) } }));
       },
       purge(target) { open(); const id = idOf(target), there = at(id); if (there?.record && !isOwn(id)) changes.set(id, { deleted: after(id, there) }); },
       get settings() { return settings(); },
@@ -184,7 +186,7 @@ async function openData({ store, model, useBin = false, device = () => '', check
     async load(changes, { replace = false } = {}) {
       await idle(); const number = ++count; await store.load(changes, { replace });
       let ids; if (replace) {
-        const of = Object.entries(changes); writes.clear(); error = null;
+        const of = Object.entries(changes); writes.clear(); lost.clear(); error = null;
         ids = assign({ entries: Object.fromEntries(of.filter(([, c]) => !c.deleted)), deleted: Object.fromEntries(of.filter(([, c]) => c.deleted).map(([id, c]) => [id, c.deleted])) });
       } else { ids = apply(changes); mark(Object.keys(changes), 'saved', number); }
       emit('write', replace ? { replaced: true } : { changes }); if (ids.length) emit('change', { ids, other: false });
@@ -193,7 +195,7 @@ async function openData({ store, model, useBin = false, device = () => '', check
     },
     get settings() { reading?.add(SETTINGS_ID); return settingsOf(state.get(SETTINGS_ID)); }, set: (key, value) => single(t => t.set(key, value)),
     async save() { if (unsaved().length && !running.size) write([]); await idle(); return !unsaved().length; },
-    get unsaved() { return unsaved(); }, get error() { return error; }, get outdated() { return outdated; }, get unreadable() { return [...unreadable]; },
+    get unsaved() { return unsaved(); }, get error() { return error; }, get kept() { return !lost.size; }, get outdated() { return outdated; }, get unreadable() { return [...unreadable]; },
     view(run) { const view = { run, reads: new Set() }; views.add(view); drawView(view); return { draw: () => drawView(view), close: () => { views.delete(view); } }; },
     receive(changes) { count++; incoming.push({ changes }); draw(); },
     refresh: () => again ??= (async () => {

@@ -44,6 +44,9 @@ part('Ein ganzer Eintrag', 'merge.js', () => {
   const mergeEntry = load('merge.js', 'mergeEntry'), E = (a, t) => ({ values: { a }, at: { a: t } }), run = (...args) => { const { entry, gone } = mergeEntry(...args); return [entry?.values ?? null, entry?.at ?? null, gone]; };
   is('neu, und Feld für Feld dazu', [run(null, 0, E(1, 5)), run({ values: { a: 1, b: 2 }, at: { a: 5, b: 5 } }, 0, E(3, 6))], [[{ a: 1 }, { a: 5 }, 0], [{ a: 3, b: 2 }, { a: 6, b: 5 }, 0]]);
   is('neu ohne Zeitpunkte', run(null, 0, { values: { a: 1 }, at: {} }), [{ a: 1 }, {}, 0]);
+  const on = (a, t, name, when) => ({ values: { a, '#on': name }, at: { a: t, '#on': when } }), merge = load('merge.js', 'merge');
+  is('das Gerät der letzten Änderung: das spätere bleibt, auf beiden Geräten dasselbe', [run(on(1, 5, 'iPad', 5), 0, on(2, 6, 'iPhone', 6)), run(on(2, 6, 'iPhone', 6), 0, on(1, 5, 'iPad', 5)), run(on(1, 5, 'iPad', 5), 0, on(1, 5, 'iPhone', 5))[0]['#on'], run(on(1, 5, 'iPhone', 5), 0, on(1, 5, 'iPad', 5))[0]['#on']], [...Array(2).fill([{ a: 2, '#on': 'iPhone' }, { a: 6, '#on': 6 }, 0]), 'iPhone', 'iPhone']);
+  is('es hält kein Löschen auf und ist mit Server kein Konflikt', [run(on(1, 5, 'iPad', 9), 0, { deleted: 7 }), merge(on(1, 5, 'iPad', 5), on(1, 6, 'iPhone', 6), on(1, 1, 'Mac', 1))], [[null, null, 7], { values: { a: 1, '#on': 'iPhone' }, at: { a: 6, '#on': 6 }, conflicts: [] }]);
   is('löschen', [run(E(1, 5), 0, { deleted: 5 }), run(null, 0, { deleted: 5 })], Array(2).fill([null, null, 5]));
   is('danach geändert gilt, in beiden Reihenfolgen', [run(E(1, 6), 0, { deleted: 5 }), run(null, 5, E(1, 6))], Array(2).fill([{ a: 1 }, { a: 6 }, 5]));
   is('gelöscht bleibt gelöscht, auch im selben Augenblick und ohne Zeitpunkte', [run(null, 5, E(1, 5)), run(null, 5, { values: { a: 1 }, at: {} })], Array(2).fill([null, null, 5]));

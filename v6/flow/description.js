@@ -3,7 +3,7 @@
 // Feldarten und die Bean, die das Feld zeigt. Eine neue Art kommt nur hier dazu
 const FIELD_TYPES = { text: 'field', textview: 'textview', decimal: 'decimal', datepicker: 'datepicker', toggle: null };
 // Namen, die jeder Eintrag schon hat (11.1)
-const ENTRY_NAMES = ['id', 'items', 'metaAt', 'changedAt'];
+const ENTRY_NAMES = ['id', 'items', 'metaAt', 'changedAt', 'changedOn'];
 // Die Kennung einer App. Sie steht in jedem Schlüssel, im Namen der Datenbank und in jedem Backup (16.1)
 const APP_ID = /^[a-z][a-z0-9-]*$/;
 // Die genannten Beans und alles, was sie brauchen. Was es nicht gibt, meldet checkDescription

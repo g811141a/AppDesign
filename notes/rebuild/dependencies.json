@@ -1,6 +1,6 @@
 {
   "source": "fassung/5.26.0",
-  "code": "91a9c05334726fc0",
+  "code": "6780b6fdbb82ccae",
   "rings": {
     "listed": [],
     "withoutBase": [],
@@ -76,7 +76,7 @@
       "application": ["createApplication","ownReloads"],
       "autosave": ["createAutosave"],
       "backup": ["connectReport","createBackup"],
-      "base": ["AD_VERSION","ICONS","calendar","changedAt","clockIsOff","deviceName","esc","lastChange","mergeEntry","recentlyDeletedLeft"],
+      "base": ["AD_VERSION","CHANGED_ON","ICONS","calendar","changedAt","clockIsOff","deviceName","esc","fokusZurueck","lastChange","mergeEntry","portError","recentlyDeletedLeft"],
       "commands": ["createCommands"],
       "dateformatter": ["dateformatter"],
       "datepicker": ["createDatepicker"],

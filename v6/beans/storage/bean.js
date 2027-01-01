@@ -18,7 +18,9 @@
 //   s.data · s.persisted (nur lesen) · s.save() → true, scheitert es: Hinweis ‚Nicht gespeichert‘ (bis 5.27.0 ‚Speichern fehlgeschlagen‘), → false · s.replace(data) (gespeichert, → wie save())
 //   s.noteItem() → { note } – der Satz zum Speicher fürs Mehr-Menü
 // Kein eigenes CSS.
-function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, title = 'die App' } = {}) {
+// deviceOnly (nur innen, vom Ablauf): Hier liegen nur Darstellung, Glas und das letzte Backup, die Daten der App sind in der Datenbank. Sind sie unlesbar, kommt die Kopie wie sonst beiseite,
+// aber ohne Hinweis: Der Rat, das letzte Backup zu laden, wäre falsch, verloren ist nur die Darstellung
+function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, title = 'die App' } = {}, deviceOnly = false) {
   const data = {};
   let snap = null, persisted = false, failed = null, said = '';   // failed: der letzte Hinweis ‚Nicht gespeichert‘, said: sein Text
   let unreadable = null;   // Speicher war beim Start nicht lesbar – wird vor dem ersten Speichern beiseitegelegt (0072)
@@ -54,7 +56,7 @@ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, 
     fill(prepare(raw ? JSON.parse(raw) : {}));
   } catch (e) { unreadable = raw; fill(rescue(raw)); }
   // seit 5.25.0 (APD-198): sagen, dass etwas fehlt – nach dem Aufbau der Seite, damit das Hinweisfenster über der App steht
-  if (unreadable) { const tell = () => setTimeout(() => presentation.present('alert', { title: 'Daten nicht lesbar',
+  if (unreadable && !deviceOnly) { const tell = () => setTimeout(() => presentation.present('alert', { title: 'Daten nicht lesbar',
     message: 'Ein Teil der gespeicherten Daten konnte nicht gelesen werden. Eine Kopie bleibt auf diesem Gerät erhalten. Bitte dein letztes Backup laden.' }), 0);
     if (document.readyState === 'complete') tell(); else addEventListener('load', tell, { once: true }); }
   if (sync) snap = sync.snapshot(data);
@@ -69,7 +71,7 @@ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, 
       const now = storagePort.readNow(key);
       if (overwrite) foreign = null;
       if (now && now !== written) {
-        let theirs = null; try { theirs = prepare(JSON.parse(now)); } catch (e) { setAside(now); written = now; late = true; }
+        let theirs = null; try { theirs = prepare(JSON.parse(now)); } catch (e) { setAside(now); written = now; late = !deviceOnly; }
         if (sync && theirs && !overwrite) foreign = theirs;
       }
       const text = JSON.stringify(foreign ? sync.merge(content, foreign).data : content);

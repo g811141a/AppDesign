@@ -9,6 +9,7 @@
 //   settings, settingsAt     was der Benutzer eingestellt hat, { <schlüssel>: Wert } und { <schlüssel>: Zeitpunkt }
 //   reserved                 andere Einträge mit # vorn, aus einer neueren App
 //   savedAt, savedOn         wann und auf welchem Gerät, schreibt die Bean backup
+// Das Gerät der letzten Änderung steht als ‚#on‘ beim Eintrag, sein Zeitpunkt in metaAt (entry.js). Ältere Dateien haben es nicht
 // Kürzer geht es auch, so schreibt die Notansicht: { id, ...values, metaAt: at }, alles nebeneinander, auch ‚items/<Kennung>/<feld>‘ und ‚#deleted‘. Gelesen wird beides gleich
 // Geleert heißt wie überall: Der Zeitpunkt ist da, das Feld fehlt. Namen, die oben schon vergeben sind, und solche mit / vorn bekommen ein / davor.
 // Was in der Datenbank steht ({ values, at }, entry.js), kommt genau so zurück. Nur ein Vermerk über Gelöschtes, den eine spätere Änderung überholt hat, steht nicht darin, er bewirkt nichts mehr
@@ -75,27 +76,34 @@ const moreChecks = app => (data, wrong, latest) => {
 // Ist die Datenbank schon neuer als diese App, kann sie ein älteres Backup nicht passend machen, dann ein Fehler
 function raiseBackup(state, from, stored, model) {
   if (from >= stored) return state;
-  if (stored > model.format) throw new Error(`Format ${from}, die Daten sind schon in Format ${stored}`);
+  if (stored > model.format) throw portError('VersionError', `Format ${from}, die Daten sind schon in Format ${stored}`);
   return { ...state, entries: Object.fromEntries(Object.entries(state.entries).map(([id, record]) => [id, raiseRecord(id, record, from, model)])) };
 }
 
 // Zusammenführen zweier Stände, hier und im Backup, → { changes, stats }. Es gilt allein merge.js, dieselbe Regel wie in der Datenbank und zwischen zwei Fenstern.
 //   changes   was danach anders ist, für data.load
 //   stats     für Ergebnis und Bericht der Bean backup, in der Form des Anschlusses sync (ports/sync/port.js). Sie entstehen aus dem, was wirklich herauskommt: ein Feld steht unter
-//             ‚Änderungen‘, wenn es hier danach anders ist, und unter ‚hier neuer‘, wenn es danach anders ist als im Backup. k ist bei Untereinträgen ‚items.<feld>‘
+//             ‚Änderungen‘, wenn es hier danach anders ist, und unter ‚hier neuer‘, wenn es danach anders ist als im Backup. k ist bei Untereinträgen ‚items.<feld>‘, bei einer anderen
+//             Reihenfolge ‚#‘. on ist das Gerät der letzten Änderung des Eintrags, nur wenn sie es war, und soweit bekannt
 // left(at): Tage bis zum Ende der Frist, hier · now(): die Uhr dieses Geräts · hasItems: Die Einträge dieser App haben Untereinträge
 function mergeBackup(mine, theirs, { left, now, hasItems }) {
   const changes = {}, stats = { updated: [], added: [], removed: [], keptDeleted: [], keptChanged: [], newer: [], same: 0, restored: [], keptProtected: [] };
   const view = (id, record) => record && !binOf(record) ? toEntry(id, record, hasItems) : null, itemsOf = entry => new Map((entry.items ?? []).map(i => [i.id, i]));
-  // Zeilen für alles, was in to anders ist als in from. at: die Zeitpunkte von to
-  const rowsOf = (from, to, at) => {
+  const latest = fields => Math.max(0, ...fields.map(f => f.at));
+  // Zeilen für alles, was in to anders ist als in from. record: der gespeicherte Stand von to
+  const rowsOf = (from, to, record) => {
+    const { at } = record;
     const row = (key, a, b, path, gone) => {
-      const fields = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(k => k !== 'id' && k !== 'changedAt' && k !== 'items' && (filled(a[k]) || filled(b[k])) && JSON.stringify(a[k]) !== JSON.stringify(b[k]))
+      const fields = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(k => k !== 'id' && k !== 'changedAt' && k !== 'changedOn' && k !== 'items' && (filled(a[k]) || filled(b[k])) && JSON.stringify(a[k]) !== JSON.stringify(b[k]))
         .map(k => ({ k: key === null ? k : `items.${k}`, v: b[k], old: a[k], at: gone ?? at[path + k] ?? 0, cleared: !filled(b[k]) }));
-      return { key, fields, at: Math.max(0, ...fields.map(f => f.at)), on: null };
+      return { key, fields };
     };
     const [a, b] = [itemsOf(from), itemsOf(to)];
-    return [row(null, from, to, ''), ...[...new Set([...a.keys(), ...b.keys()])].map(key => row(key, a.get(key) ?? {}, b.get(key) ?? {}, `items/${key}/`, b.has(key) ? undefined : at[`items/${key}/`] ?? 0))].filter(r => r.fields.length);
+    const keys = [...new Set([...a.keys(), ...b.keys()])], rows = [row(null, from, to, ''), ...keys.map(key => row(key, a.get(key) ?? {}, b.get(key) ?? {}, `items/${key}/`, b.has(key) ? undefined : at[`items/${key}/`] ?? 0))];
+    // Nur umgestellt: Auch das muss im Bericht stehen. Ebenso ein Untereintrag ohne Inhalt, der dazukam oder wegfiel, sonst stünde der Eintrag ohne Zeile da
+    const both = side => [...side.keys()].filter(key => a.has(key) && b.has(key)), moved = (name, some) => rows[0].fields.push({ k: '#', v: 'geändert', old: undefined, at: Math.max(0, ...some.map(key => at[`items/${key}/${name}`] ?? 0)), cleared: false });
+    if (both(b).some((key, i) => key !== both(a)[i])) moved('#', both(b)); else if (keys.length > both(a).length && !rows.some(r => r.fields.length)) moved('', keys);
+    return rows.filter(r => r.fields.length).map(r => { const time = latest(r.fields); return { ...r, at: time, on: time === lastChange(at) ? deviceOf(record) : null }; });
   };
   const expiredThere = id => theirs.entries[EXPIRED_ID]?.at[id] === theirs.deleted[id];
   for (const id of new Set([mine, theirs].flatMap(side => [...Object.keys(side.entries), ...Object.keys(side.deleted)]))) {
@@ -109,11 +117,11 @@ function mergeBackup(mine, theirs, { left, now, hasItems }) {
 
     const [before, after, other] = [view(id, old), view(id, next), view(id, there)], title = (after ?? before ?? other)?.title ?? id, subs = after?.items?.length ?? 0;
     if (before && after) {
-      const rows = rowsOf(before, after, next.at), newer = other ? rowsOf(other, after, next.at) : [], moved = JSON.stringify(before.items?.map(i => i.id)) !== JSON.stringify(after.items?.map(i => i.id));
-      if (rows.length || moved) stats.updated.push({ title, subs: rows.filter(r => r.key !== null).length, rows }); else stats.same++;
+      const rows = rowsOf(before, after, next), newer = other ? rowsOf(other, after, next) : [];
+      if (rows.length) stats.updated.push({ title, subs: rows.filter(r => r.key !== null).length, rows }); else stats.same++;
       if (newer.length) stats.newer.push({ title, rows: newer });
-      if (!other) { if (there || end) stats.keptChanged.push({ title, on: (there && binOf(there).on) ?? null }); else stats.newer.push({ title, rows: [], only: true, subs, at: before.changedAt, on: null }); }
-    } else if (after) stats.added.push({ title, subs, at: after.changedAt, on: null });
+      if (!other) { if (there || end) stats.keptChanged.push({ title, on: (there && binOf(there).on) ?? null }); else stats.newer.push({ title, rows: [], only: true, subs, at: before.changedAt, on: before.changedOn ?? null }); }
+    } else if (after) stats.added.push({ title, subs, at: after.changedAt, on: after.changedOn ?? null });
     else if (before) stats.removed.push({ title, at: (next ? lastChange(next.at) : end), on: (next && binOf(next).on) ?? null });
     else if (other) stats.keptDeleted.push({ id, title, at: old ? lastChange(old.at) : gone, on: (old && binOf(old).on) ?? null, ...next ? { left: left(binOf(next).at) } : {} });
   }

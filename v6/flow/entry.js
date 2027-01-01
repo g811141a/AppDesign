@@ -1,6 +1,6 @@
 /* ---------- Ein Eintrag für die App und für den Speicher (Zentralkern-Architektur 11.1) ---------- */
 
-// Die App bekommt { id, changedAt, feld: Wert, …, items: [{ id, feld: Wert, … }] }, eingefroren: Geändert wird nur über data (data.js).
+// Die App bekommt { id, changedAt, changedOn, feld: Wert, …, items: [{ id, feld: Wert, … }] }, eingefroren: Geändert wird nur über data (data.js).
 // Gespeichert wird flach, { values, at } mit dem Zeitpunkt je Feld. So ändern zwei Fenster oder Geräte denselben Eintrag, ohne einander etwas wegzunehmen:
 //   title                     ein Feld
 //   items/<Kennung>/<feld>    ein Feld eines Untereintrags
@@ -9,6 +9,8 @@
 //   items/<Kennung>/#         sein Platz in der Reihenfolge, eine Zahl
 //   #deleted                  { at, on }: in ‚Zuletzt gelöscht‘, wann und auf welchem Gerät. Sein Zeitpunkt gilt wie der einer Änderung: Wurde der Eintrag danach geändert, ist er wieder da.
 //                             Wiederhergestellt heißt, es ist geleert. So gehen Löschen und Wiederherstellen denselben Weg wie jede Änderung, und alle Felder behalten ihre Zeitpunkte
+//   #on                       Name des Geräts, auf dem der Eintrag zuletzt geändert wurde, mit dem Zeitpunkt dieser Änderung, für ‚geändert am … · iPhone‘. Es gehört zu jeder Änderung dazu und ist
+//                             selbst keine: Es entscheidet keinen Abgleich (merge.js), und zwei Stände, die sich nur darin unterscheiden, sind gleich. Fehlt es, z. B. in älteren Daten, fehlt changedOn
 //   (leerer Name)             true bei jedem neu angelegten Eintrag: So gilt auch einer ohne Inhalt als geändert
 const itemKey = key => /^items\/(.+)\/([^/]*)/s.exec(key) ?? [];   // → [, Kennung, feld], leer: kein Untereintrag
 const isName = key => /^[^/#]+$/.test(key);   // Alles andere kennt nur eine neuere App: Es bleibt gespeichert, zu sehen ist es nicht
@@ -17,6 +19,11 @@ const freezeAll = v => { if (v !== null && typeof v === 'object') { Object.value
 
 // { at, on }, solange der Eintrag in ‚Zuletzt gelöscht‘ liegt, sonst null
 const binOf = ({ values, at }) => { const bin = values['#deleted']; return Number.isFinite(bin?.at) && lastChange(at) === (at['#deleted'] ?? 0) ? bin : null; };
+
+// Gerät der letzten Änderung oder null. Ist danach etwas ohne Angabe geändert worden, z. B. gelöscht, sagt es nichts mehr
+const deviceOf = ({ values: { [CHANGED_ON]: on }, at }) => typeof on === 'string' && at[CHANGED_ON] >= lastChange(at) ? on : null;
+// Nach einer Änderung auf diesem Gerät. Ohne Namen bleibt es, wie es war
+const signed = ({ values, at }, on) => on ? { values: { ...values, [CHANGED_ON]: on }, at: { ...at, [CHANGED_ON]: lastChange(at) } } : { values, at };
 
 // Felder von Untereinträgen, die schon so lange gelöscht sind, dass isOver(Zeitpunkt) gilt, weglassen → der kleinere Stand oder null, wenn es nichts wegzuräumen gibt.
 // Ihr Zeitpunkt geht mit, sie sind danach unbekannt und nicht geleert: Hat ein anderes Gerät den Untereintrag nach dem Löschen noch geändert, kommt er von dort mit allen Feldern zurück.
@@ -27,8 +34,8 @@ function withoutGoneItems({ values, at }, isOver) {
   return isSameRecord(less, { values, at }) ? null : less;
 }
 
-// Zwei gespeicherte Stände desselben Eintrags sind gleich, mit allen Zeitpunkten. Ein fehlender Zeitpunkt ist dasselbe wie 0
-const isSameRecord = (a, b) => [[a, b], [b, a]].every(([x, y]) => Object.keys(x.values).every(k => JSON.stringify(x.values[k]) === JSON.stringify(y.values[k])) && Object.keys(x.at).every(k => x.at[k] === (y.at[k] ?? 0)));
+// Zwei gespeicherte Stände desselben Eintrags sind gleich, mit allen Zeitpunkten. Ein fehlender Zeitpunkt ist dasselbe wie 0, das Gerät zählt nicht
+const isSameRecord = (a, b) => [[a, b], [b, a]].every(([x, y]) => [...Object.keys(x.values), ...Object.keys(x.at)].every(k => k === CHANGED_ON || JSON.stringify(x.values[k]) === JSON.stringify(y.values[k]) && (x.at[k] ?? 0) === (y.at[k] ?? 0)));
 
 // Kennung, nach der Zeit sortierbar (UUID Version 7): Nach Kennung sortiert steht ein neuer Eintrag hinten, auch zwei aus derselben Millisekunde
 let lastId = 0;
@@ -48,7 +55,7 @@ function toEntry(id, { values, at }, hasItems = false) {
     const found = items.get(item); if (name === '') found.there = true; else if (name === '#') found.place = value; else if (isName(name)) found.fields[name] = value;
   }
   const there = [...items].filter(([, i]) => i.there).sort(([a, x], [b, y]) => x.place - y.place || (a < b ? -1 : 1));
-  return freezeAll({ ...fields, id, changedAt: lastChange(at), ...hasItems || there.length ? { items: there.map(([item, i]) => ({ ...i.fields, id: item })) } : {} });
+  const on = deviceOf({ values, at }); return freezeAll({ ...fields, id, changedAt: lastChange(at), ...on ? { changedOn: on } : {}, ...hasItems || there.length ? { items: there.map(([item, i]) => ({ ...i.fields, id: item })) } : {} });
 }
 
 // Was sich als Text und in der Datenbank genau gleich ablegen lässt. Alles andere (Datum, Funktion, NaN) käme nach einem Abbruch anders zurück als eingegeben, deshalb ein Fehler
@@ -68,7 +75,7 @@ function changeRecord(id, record, next, { itemFields, now = Date.now(), gone = 0
   if (!isRecord(next)) fail('muss ein Objekt sein');
   if (next.id !== id) fail('die Kennung bleibt immer gleich');
   const nameOf = name => isName(name) ? name : fail(`‚${name}‘ geht nicht als Name`);
-  const own = Object.keys(values), { id: _, changedAt: __, items = [], ...fields } = next;
+  const own = Object.keys(values), { id: _, changedAt: __, changedOn: ___, items = [], ...fields } = next;
   for (const name of new Set([...own.filter(isName), ...Object.keys(fields).map(nameOf)])) set(name, fields[name]);
 
   if (!Array.isArray(items)) fail('‚items‘ muss eine Liste sein');

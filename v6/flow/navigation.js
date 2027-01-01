@@ -51,11 +51,13 @@ flowTasks.push({
       });
       return { draw: () => { now = true; try { v.draw(); } finally { now = false; } }, close: v.close };
     };
+    // flow.framed setzt die Hinweisleiste ein (feedback.js), nach jedem Zeichnen wieder
+    const framed = (element, paint) => { const put = flow.framed?.(element); try { paint(element); } finally { put?.(); } };
     const paintList = element => view.deleted ? views.deleted?.({ element, current: view.entry }) : views.list?.({ element, current: narrow() && chosen !== current ? null : current, notice });
     const paintContent = element => view.deleted && view.entry !== null ? views.deletedEntry?.({ element, id: view.entry }) : views.entry?.({ element, entry: current === null ? null : data.get(current), notice });
     const inContent = () => view.entry !== null, parts = split
-      ? [drawing(() => paintList(side), () => split.render({ primary: true })), drawing(() => paintContent(content), () => split.render({ secondary: true }))]
-      : [drawing(() => (inContent() ? paintContent : paintList)(content), () => parts[0].draw())];
+      ? [drawing(() => framed(side, paintList), () => split.render({ primary: true })), drawing(() => framed(content, paintContent), () => split.render({ secondary: true }))]
+      : [drawing(() => framed(content, inContent() ? paintContent : paintList), () => parts[0].draw())];
     Object.assign(nav, { drawList: () => parts[0].draw(), drawContent: () => { saveField(); parts[1].draw(); }, hasContent: () => inContent() || current !== null });
     const redraw = () => { if (split) split.render({ keepWidth: view.deleted }); else parts[0].draw(); };
 
@@ -130,7 +132,7 @@ flowTasks.push({
     const open = () => Boolean(windows?.stack.length || document.activeElement?.matches?.(TYPING_FIELD));
     const reload = async () => {
       if (windows?.stack.length) return false; const f = document.activeElement; if (f?.matches?.(TYPING_FIELD)) f.blur();
-      await data.save(); if (open() || ended || data.unsaved.length && data.error?.kept === false) return false;
+      await data.save(); if (open() || ended || !data.kept) return false;
       trail.add('reload'); memory.note({ view, current, chosen: chosen === current, sidebar: split?.displayMode, side: readPlace(side), content: readPlace(content, document.scrollingElement) }); updatePort.reload(); return true;
     };
     if (description.uses.includes('application')) ownReloads.get(flow.container.get('application'))?.(reload);

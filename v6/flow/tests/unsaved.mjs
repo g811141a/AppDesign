@@ -21,7 +21,7 @@ export const cases = {
   } },
   'die App ist anderswo schon neuer': { ...one, run: async ({ page, t }) => {
     const raise = () => page.evaluate(async () => { await fill(); await boot(); await __flow.storagePort.openStore('probe', { format: 2, raise: (id, e) => e }).upgrade(); });
-    await raise(); await page.evaluate(() => { locked(true); window.still = true; return set('a', 'A2'); }); t.same('ohne Notiz lädt es nicht neu', await page.evaluate(async () => [await app.unsaved.retry(), await new Promise(ok => setTimeout(ok, 200, still)), look()]), [false, true, ['open', 'VersionError', false]]);
+    await raise(); await page.evaluate(() => { locked(true); window.still = true; return set('a', 'A2'); }); await page.click('#msg [data-x]'); t.same('ohne Notiz lädt es nicht neu', await page.evaluate(async () => [await app.unsaved.retry(), await new Promise(ok => setTimeout(ok, 200, still)), look()]), [false, true, ['open', 'VersionError', false]]);
     const loaded = page.waitForEvent('load'); await page.evaluate(() => { locked(false); app.unsaved.retry().catch(() => {}); }); await loaded; t.same('mit Notiz lädt es neu, und die neue Fassung hat die Änderung', await page.evaluate(async () => {
       window.app = make({ model: { entry: 'trip', format: 2, migrations: { 2: () => {} }, fields: { title: { type: 'toggle' } } } }); await app.launch(); return ['still' in window, app.data.get('a').title, look()[0]]; }), [false, 'A2', null]);
   } },

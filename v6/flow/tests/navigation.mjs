@@ -4,7 +4,7 @@ import { app as help } from './data.mjs';
 
 // Eine Probe-App mit Liste, Eintrag, ‚Zuletzt gelöscht‘ und Fenster eines Untereintrags. boot() startet sie, look() sagt alles auf einmal: [Adresse, was zu sehen ist, offenes Fenster, Länge des eigenen Verlaufs]
 // dirty: das Fenster fragt, bevor es schließt. tall: so hoch ist jede Zeile. calls: was gezeichnet wurde
-const app = `${help}
+export const app = `${help}
 window.dirty = false; window.tall = 120; window.calls = []; window.broken = localStorage.getItem('broken');
 const row = (id, text, on) => '<button type="button" class="side-row' + (on ? ' current' : '') + '" data-id="' + id + '" style="height:' + tall + 'px;display:block;width:100%">' + AD.esc(text) + '</button>', note = n => n ? '<p id="notice">' + n.reason + '</p>' : '';
 window.views = {
