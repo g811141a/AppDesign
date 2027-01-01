@@ -1,6 +1,6 @@
 {
   "source": "fassung/5.26.0",
-  "code": "c81200d368e41fb5",
+  "code": "f3a6d941301b986d",
   "rings": {
     "listed": [],
     "withoutBase": [],
@@ -76,7 +76,7 @@
       "application": ["createApplication","ownReloads"],
       "autosave": ["createAutosave"],
       "backup": ["connectReport","createBackup"],
-      "base": ["AD_VERSION","CHANGED_ON","ICONS","calendar","changedAt","clockIsOff","contentUnavailableHtml","deviceName","esc","fokusZurueck","ic","isPhone","lastChange","mergeEntry","outputCss","portError","recentlyDeletedLeft","searchUnavailableHtml","setHtml"],
+      "base": ["AD_VERSION","CHANGED_ON","ICONS","calendar","changedAt","clockIsOff","contentUnavailableHtml","deviceName","esc","fokusZurueck","ic","isPhone","lastChange","mergeEntry","outputCss","portError","recentlyDeletedLeft","searchUnavailableHtml","setHtml","shareResultText","wiederFinden"],
       "commands": ["createCommands"],
       "dateformatter": ["dateformatter"],
       "datepicker": ["createDatepicker"],
@@ -94,6 +94,7 @@
       "notice": ["createNotice"],
       "pathmonitor": ["ownTimers","pathmonitor"],
       "port:network": ["networkPort"],
+      "port:share": ["shareFiles"],
       "port:storage": ["pageStorage","storagePort"],
       "port:sync": ["filled","syncPort","syncViews"],
       "port:update": ["updatePort"],

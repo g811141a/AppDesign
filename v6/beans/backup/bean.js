@@ -40,20 +40,21 @@ function createBackup({ app, storage = null, sync, list, perDevice = [], focus =
   (document.body || document.documentElement).append(input);
   // Schaltfläche, von der ‚Backup laden‘ kommt – bleibt bis zum Ende blau: seit 5.14.0 (APD-149/J-10) eine laufende Aktion auf dem Stapel der Seite (AD-Bean
   // presentation, Art activity), die mit loadEnd endet (abgebrochen, keine Wahl, fertig); bis 5.13.0 hold/release hier
-  let loadAnchor = null, loadDone = null;
+  let loadAnchor = null, loadDone = null, loading = false;
   const loadEnd = () => { const f = loadDone; loadDone = null; f?.(); };
   input.addEventListener('cancel', loadEnd);
   input.onchange = async () => {
-    const file = input.files[0], anchor = loadAnchor;
+    const file = input.files[0], anchor = loadAnchor, fromSheet = dlg.open;
     input.value = '';
     if (!file) return loadEnd();
     try {
-      const s = store();
+      const s = store(); loading = Boolean(s.prepare);   // im Ablauf kann man dabei weiterarbeiten, aber nicht noch einmal laden
       const { data: d, problems, savedAt, savedOn } = await readBackup(file, list, { ...sync.config, now: Math.max(Date.now(), sync.latest(s.data)) });
       // Falsche Angaben zuerst (Zentralkern-Architektur 11.5, seit Schritt 2.3): ohne sie weiter oder abbrechen, dann ist nichts geschehen
       if (problems.length && !await presentation.present('popover', { message: leaveOut(d, problems, sync.config, s.data),
         buttons: [{ label: 'Ohne sie weiter', cls: 'primary', value: true }, { label: 'Abbrechen', value: false }] }, { sourceItem: element(anchor) }).result) return loadEnd();
-      const incoming = s.normalize(d) || d;
+      // Im Ablauf kann das Anheben länger dauern und sich abbrechen lassen (flow/backup.js). Dann ist nichts geschehen
+      const incoming = s.prepare ? await s.prepare(d, { sourceItem: anchor }) : s.normalize(d) || d; if (!incoming) return loadEnd();
       // Abfrage (R-9.2): Zeitpunkt und Gerät des Backups, neuer oder älter – Abgleichen · Ersetzen · Abbrechen
       const choice = await sync.ask(element(anchor), s.data, incoming, savedAt, savedOn);
       if (!choice) return loadEnd();
@@ -68,10 +69,10 @@ function createBackup({ app, storage = null, sync, list, perDevice = [], focus =
         if (typeof glas === 'boolean') settings.glas = glas; else if (typeof settings.glas !== 'boolean') delete settings.glas;
       };
       // Im Ablauf schreibt replace in die Datenbank und antwortet später (flow/backup.js), sonst sofort
-      let done = s.replace(next, { overwrite: choice !== 'merge', amend }); if (typeof done?.then === 'function') done = await done;
+      let done = s.replace(next, { overwrite: choice !== 'merge', amend, sourceItem: anchor }); if (typeof done?.then === 'function') done = await done;
       if (!done) return loadEnd();
       appearance.refresh();
-      if (dlg.open) dlg.close();
+      if (fromSheet && dlg.open) dlg.close();   // im Ablauf kann inzwischen ein anderes aufgegangen sein, das bleibt offen
       // die App baut ihre Ansicht neu: Abgleichen bleibt in der aktuellen Ansicht, Ersetzen beginnt wie beim Start (APD-142/W-26)
       melde('load', { choice });
       // R-9.4: Ergebnis mit Tabelle der Änderungen auf diesem Gerät (breites Fenster)
@@ -81,7 +82,7 @@ function createBackup({ app, storage = null, sync, list, perDevice = [], focus =
       // userText: Der Ablauf weiß genauer, was zu tun ist (flow/backup.js)
       await presentation.present('alert', { title: 'Backup laden', message: '⚠️ ' + (e.userText ?? errorText(e) ?? 'Die Datei konnte nicht gelesen werden. ' + esc(e.message)) }).result;
       loadEnd();
-    }
+    } finally { loading = false; }
   };
   const bean = {
     get last() { return last(); },
@@ -117,7 +118,7 @@ function createBackup({ app, storage = null, sync, list, perDevice = [], focus =
     },
     menuItems(anchor = focus) {
       return [{ icon: 'save', label: 'Backup erstellen', sub: lastText(), disabled: empty(), act: () => bean.create(anchor) },
-        { icon: 'folder-open', label: 'Backup laden', act: () => bean.open(anchor) }];
+        { icon: 'folder-open', label: 'Backup laden', disabled: loading, act: () => bean.open(anchor) }];
     },
     // Fuß der Seitenleiste bzw. Startliste. Seit 4.34.0 (R-9.1, APD-74): die gelbe Backup-Kachel steht nur, solange heute auf diesem
     // Gerät noch kein Backup erstellt wurde und es etwas zu sichern gibt (leer = keine Einträge); danach verschwindet sie (wie die

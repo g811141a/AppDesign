@@ -9,7 +9,8 @@
 //   view { entry, item, deleted } · current · address   was zu sehen ist, welcher Eintrag gewählt ist, und die Adresse dazu, z. B. für einen Link (address.js)
 //   open(entry, item) · openDeleted(id) · back()   → ein Versprechen: true, wenn es dazu kam. entry und item: Eintrag oder Kennung. back() geht eine Ebene hinauf
 //   draw()                     zeichnet neu, was die Daten nicht wissen, z. B. nach einer Eingabe in der Suche
-//   notice · closeNotice()     { reason: 'unknown' } Adresse unbekannt oder Eintrag nicht mehr da, 'deleted' er liegt in ‚Zuletzt gelöscht‘, sonst null. Sie verschwindet mit dem nächsten Wechsel
+//   notice · closeNotice()     { reason: 'unknown' } Adresse unbekannt oder Eintrag nicht mehr da, mit elsewhere: true hat ihn ein anderes Fenster gelöscht · { reason: 'deleted', id } er liegt in
+//                              ‚Zuletzt gelöscht‘ · sonst null. Die Leiste dazu zeigt feedback.js. Sie verschwindet mit dem nächsten Wechsel
 //   reload() → true, false     speichert, merkt sich Ansicht und Stelle und lädt neu. Nie, solange ein Fenster offen ist oder dabei etwas verloren ginge. Ein Feld mit Fokus wird vorher verlassen
 //   on('change', fn) → abmelden   view, current oder notice haben sich geändert
 // Jeder Wechsel geht durch go(): offene Fenster fragen, erst dann weiter. Auch Zurück und Vor des Browsers. Während einer Frage zählt kein zweiter Wechsel, und der Verlauf steht schon wieder auf dem, was zu sehen ist.
@@ -34,7 +35,7 @@ flowTasks.push({
     const exists = ({ entry, item, deleted }) => deleted ? useBin && (entry === null || inBin(entry)) : entry === null || Boolean(data.get(entry)) && (item === null || Boolean(data.get(entry).items?.some(i => i.id === item)));
     const settled = v => isSameView(v, LIST_VIEW) && !narrow() && current !== null ? viewOf({ entry: current }) : v;
     // Was verlangt war, oder die Liste mit Hinweis
-    const resolve = target => target && exists(target) ? { to: target, why: null } : { to: LIST_VIEW, why: { reason: target && !target.deleted && inBin(target.entry) ? 'deleted' : 'unknown' } };
+    const resolve = target => target && exists(target) ? { to: target, why: null } : { to: LIST_VIEW, why: target && !target.deleted && inBin(target.entry) ? { reason: 'deleted', id: target.entry } : { reason: 'unknown' } };
     const firstEntry = last => [views.start?.(data.entries, last), last, data.entries[0]?.id].map(idOf).find(id => id !== null && data.get(id)) ?? null;
     const lastKey = `${app}.current`, readLast = () => { try { return storagePort.readNow(lastKey); } catch { return null; } };
     const keepLast = id => { try { if (id === null) storagePort.removeNow(lastKey); else storagePort.writeNow(lastKey, id); } catch { /* voll oder gesperrt: dann beginnt sie mit dem ersten Eintrag */ } };
@@ -51,8 +52,8 @@ flowTasks.push({
       });
       return { draw: () => { now = true; try { v.draw(); } finally { now = false; } }, close: v.close };
     };
-    // flow.framed setzt die Hinweisleiste ein (feedback.js), nach jedem Zeichnen wieder
-    const framed = (element, paint) => { const put = flow.framed?.(element); try { paint(element); } finally { put?.(); } };
+    // flow.framed setzt die Hinweisleisten ein (feedback.js), nach jedem Zeichnen wieder, auch die zu notice
+    const framed = (element, paint) => { const put = flow.framed?.(element, notice); try { paint(element); } finally { put?.(); } };
     const paintList = element => view.deleted ? views.deleted?.({ element, current: view.entry }) : views.list?.({ element, current: narrow() && chosen !== current ? null : current, notice });
     const paintContent = element => view.deleted && view.entry !== null ? views.deletedEntry?.({ element, id: view.entry }) : views.entry?.({ element, entry: current === null ? null : data.get(current), notice });
     const inContent = () => view.entry !== null, parts = split
@@ -104,7 +105,7 @@ flowTasks.push({
       // Bisher war nichts da, z. B. vor dem ersten Backup auf diesem Gerät: Jetzt gibt es einen aktuellen Eintrag, breit steht er gleich da
       if (current === null && data.entries.length) { current = firstEntry(null); keepLast(current); if (!isSameView(settled(view), view)) { move(settled(view)); return; } }
       const gone = current !== null && !data.get(current), elsewhere = lost && (inContent() || !narrow()); lost = false; if (!gone && exists(view)) return;
-      if (gone) { const bin = inBin(current); if (!view.deleted) { current = firstEntry(null); keepLast(current); move(settled(LIST_VIEW), { why: elsewhere ? { reason: bin ? 'deleted' : 'unknown' } : null }); return; } current = firstEntry(null); keepLast(current); }
+      if (gone) { const was = current; if (!view.deleted) { current = firstEntry(null); keepLast(current); move(settled(LIST_VIEW), { why: !elsewhere ? null : inBin(was) ? { reason: 'deleted', id: was } : { reason: 'unknown', elsewhere: true } }); return; } current = firstEntry(null); keepLast(current); }
       if (exists(view)) { redraw(); changed(); } else move(settled(view.deleted ? viewOf({ deleted: useBin }) : viewOf({ entry: view.entry })));
     }
 

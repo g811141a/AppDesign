@@ -30,26 +30,29 @@ flowTasks.push({
     const nounsOf = key => Object.defineProperties([], Object.fromEntries(['one', 'other', 'dative'].map((form, i) => [i, { enumerable: true, get: () => flow.text(key, { form }) }]))), nouns = nounsOf(model.entry), subNouns = model.items ? nounsOf(model.items.entry) : [];
     const base = syncPort.create({ list, sub: 'items', nouns, labels, recentlyDeleted: 'recentlyDeleted', app: document.title }), check = moreChecks(description.id, model, list);
     const engine = { ...base, config: { ...base.config, subNouns, more(file, wrong, latest) { learnHere(); for (const row of file[list]) for (const [id, item] of Object.entries(row?.items ?? {})) learn(id, item); return check(file, wrong, latest); } },
-      merge(_, { state }) { learnHere(); const { changes, stats } = mergeBackup(data().state(), state, { left: recentlyDeletedLeftNow(flow), now: Date.now, hasItems: Boolean(model.items) }); return { data: { changes }, stats }; } };
+      merge(_, { state }) { learnHere(); const steps = [], { changes, stats } = mergeBackup(data().state(), state, { left: recentlyDeletedLeftNow(flow), now: Date.now, hasItems: Boolean(model.items), steps }); return { data: { changes, steps }, stats }; } };   // gerechnet wird erst in replace, mit Anzeige
 
     // Die Einstellungen dieses Geräts hält die Bean storage. Fehlt sie, steht dasselbe an derselben Stelle
     const key = `${description.id}.device`, own = { settings: {} }; if (!description.uses.includes('storage')) try { own.settings = JSON.parse(storagePort.readNow(key))?.settings ?? {}; } catch { /* unlesbar oder gesperrt: noch kein Backup */ }
     const device = { get data() { return pageStorage()?.data ?? own; }, save: () => { if (pageStorage()) return pageStorage().save(); try { storagePort.writeNow(key, JSON.stringify(own)); return true; } catch { return false; } } };
     let file = null, from = null; const fileNow = () => { const { entries } = data(); if (from !== entries || !file) { file = toBackup(data().state(), options()); from = entries; } return file; };
     const newerText = () => `Auf diesem ${deviceName()} ist schon eine neuere Fassung der App. Lade die App neu und versuch es noch einmal.`;
+    // Wie viel noch kommt, weiß man bei den Einträgen. Das Schreiben geschieht in einem Zug
+    const loading = (steps, options) => flow.app.progress.run(steps, { title: 'Backup wird geladen', done: 'Backup geladen', unit: nouns[steps.length === 1 ? 0 : 2], retries: 0, ...options });
     const storage = {
       // So kennt ihn die Bean: die Liste, ‚Zuletzt gelöscht‘ und Vermerke wie in der Datei, aber die Einstellungen dieses Geräts
       get data() { return { ...fileNow(), settings: device.data.settings }; }, save: () => device.save(), contents: () => toBackup(data().state(), options()),
-      normalize(read) {
-        let state; try { state = raiseBackup(fromBackup(read, options()), read.format, data().format, model); } catch (e) {
+      // null: abgebrochen
+      async prepare(read, { sourceItem }) {
+        let state; const steps = []; try { state = raiseBackup(fromBackup(read, options()), read.format, data().format, model, { steps }); if (!await loading(steps, { sourceItem, done: '' })) return null; } catch (e) {
           if (e.name === 'VersionError') throw Object.assign(e, { userText: newerText() });
           reportFrom('backup')(e); throw new Error('');                                // ein Fehler im Programm der App, dem Benutzer sagt der Text nichts
         }
         return { ...toBackup(state, options()), state };
       },
-      async replace({ state, changes = allChanges(state) }, { overwrite }) {
-        try { await data().load(changes, { replace: overwrite }); return true; } catch (e) {
-          // Ein anderes Fenster hat inzwischen angehoben: wie in normalize, und kein Fehler im Programm
+      async replace({ state, changes = allChanges(state), steps = [] }, { overwrite, sourceItem }) {
+        try { return await loading(steps, { sourceItem, last: () => data().load(changes, { replace: overwrite }) }); } catch (e) {
+          // Ein anderes Fenster hat inzwischen angehoben: wie in prepare, und kein Fehler im Programm
           const newer = e.name === 'VersionError', full = e.name === 'QuotaExceededError'; if (!full && !newer) reportFrom('backup')(e);
           await presentation.present('alert', newer ? { title: 'Backup laden', message: `⚠️ ${newerText()}` }
             : { title: 'Nicht gespeichert', message: `${full ? 'Das Backup passt nicht in den Speicher.' : 'Das Backup ließ sich nicht speichern.'} Deine bisherigen Daten sind unverändert.` }).result; return false;

@@ -3,7 +3,7 @@
 // Nennt die App sidebarlist in uses, zeichnet der Ablauf ihre Seiten selbst und gibt sie der Navigation (flow.views). Ohne sidebarlist zeichnet die App, was sie in einer eigenen Aufgabe angibt
 //   Liste     Titel, Anzahl, ‚plus‘ und Mehr, Zeilen nach Titel sortiert, mit list.detail der App · searchfield: Suche in allen · recentlydeleted: ‚Zuletzt gelöscht‘ · backup: Kachel
 //   Inhalt    Titel, list.detail und die Zeilen aus detail.sections der App, [{ items, row: Untereintrag → { title, value } }]. Antippen öffnet das Fenster (form.js)
-//   Mehr      Suchen, Anlegen, Bearbeiten, die Befehle der App, Löschen · quicklook mit output der App: Teilen. output(Eintrag, Hilfen) → { name, html }, html steht unter .rt
+//   Mehr      in der Liste auch ‚Über diese App‘ · Suchen, Anlegen, Bearbeiten, die Befehle der App, Löschen · quicklook mit output der App: Teilen. output(Eintrag, Hilfen) → { name, html }, html steht unter .rt
 // Hilfen für die Funktionen der App: { text, language, esc }. Was eine Zeile zeigt, ist Text, kein HTML.
 // Gesucht wird in Textfeldern der Untereinträge, soweit ihre Zeile sie zeigt, sonst in denen des Eintrags. So stimmt ‚1 von N‘ immer mit dem überein, was gelb ist.
 // Die Wörter hier gehören AppDesign, was vom Geschlecht eines Worts abhängt, kommt aus den Formen in texts/<Sprache>.json (texts.js)
@@ -56,7 +56,7 @@ flowTasks.push({
       .menu('output', [['output.preview', 'output.html', 'output.pdf'], [{ items: x => ['line', { note: [detailOf(x.entry), `Dateiname: ${outputOf(x.entry).name}`].filter(Boolean).join(' · ') }] }]], { label: 'Ausgabe', icon: 'share' })
       .menu('row', [['flow.edit'], others, [DELETE]])
       .menu('side.more', [[...listSearch ? [listSearch.command()] : [], { items: () => app.backup?.menuItems('#sideMore') ?? [] }], [{ items: () => BRIEFS.appearance ? [appearance.menuItem()] : [] }],
-        [{ items: () => [...BRIEFS.measure ? measureMenuItems({ app: `${name} ${description.version}`, elements: inMeasure, scrollers: { lroll: '.side-list' } }) : [], 'line', ...has('application') ? [flow.container.get('application').versionItem()] : [], ...has('storage') ? [flow.container.get('storage').noteItem()] : []] }]], { label: 'Mehr', icon: 'ellipsis' });
+        [{ items: () => [{ icon: 'info', label: 'Über diese App', act: () => { app.about.open('#sideMore'); } }, ...BRIEFS.measure ? measureMenuItems({ app: `${name} ${description.version}`, elements: inMeasure, scrollers: { lroll: '.side-list' } }) : [], 'line', ...has('application') ? [flow.container.get('application').versionItem()] : [], ...has('storage') ? [flow.container.get('storage').noteItem()] : []] }]], { label: 'Mehr', icon: 'ellipsis' });
 
     // Liste
     const bin = has('recentlydeleted') ? create('recentlydeleted', { element: side, nouns: [word('one'), word('other'), word('this')], label: title, detail: entry => esc(detailOf(entry)) }) : null;

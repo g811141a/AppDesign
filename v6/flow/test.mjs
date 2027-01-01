@@ -558,6 +558,13 @@ await part('Backup: anderes Format', 'backupfile.js', () => {
   let name = null; try { file.raiseBackup(state, 3, 4, model); } catch (e) { name = e.name; } is('mit festem Namen', name, 'VersionError');
   fails('die Datenbank ist neuer als die App', () => file.raiseBackup(state, 3, 4, model), 'Format 3, die Daten sind schon in Format 4');
 });
+await part('Backup: Schritt für Schritt', 'backupfile.js', () => {
+  // Was ein Schritt ist: ein Eintrag, den man auch sieht. Alles andere hängt an einem davon
+  const model = { format: 2, fields: {}, migrations: { 2: e => { e.n = e.n * 2; } } }, many = S({ x: binned({ n: 1 }, 9), a: E({ n: 1 }), '#settings': E({ k: 1 }), b: E({ n: 2 }), d: E({ n: 4 }), y: binned({ n: 3 }, 9) }, { c: 3 }), names = state => Object.keys(state.entries).sort();
+  const steps = [], raised = file.raiseBackup(many, 1, 2, model, { steps }); is('vorher leer, drei Schritte', [names(raised), raised.deleted, steps.length], [[], { c: 3 }, 3]); steps[0](); is('der erste mit dem, was vor ihm kommt', names(raised), ['a', 'x']); steps[1](); is('was nach dem letzten kommt, hängt an ihm', names(raised), ['#settings', 'a', 'b', 'x']); steps[2](); is('am Ende dasselbe wie in einem Zug', raised, file.raiseBackup(many, 1, 2, model));
+  const options = { left: () => 1, now: () => 50, hasItems: false }, mine = S({ m: E({ n: 9 }, 2), a: E({ n: 7 }, 2) }, { z: 4 }), one = [], merged = file.mergeBackup(mine, many, { ...options, steps: one }); is('auch beim Abgleichen', [merged.changes, one.length], [{}, 3]); one.forEach(run => run()); is('dasselbe Ergebnis', merged, file.mergeBackup(mine, many, options));
+  const none = []; file.mergeBackup(mine, S({ x: binned({ n: 1 }, 9) }, { c: 3 }), { ...options, steps: none }); is('ohne sichtbaren Eintrag ein einziger', none.length, 1); const empty = []; file.mergeBackup(S({}), S({}), { ...options, steps: empty }); is('ohne alles keiner', empty.length, 0);
+});
 await part('Backup: abgleichen', 'backupfile.js', () => {
   const options = { left: at => at - 2, now: () => 50, hasItems: false }, merge = (a, b, more) => file.mergeBackup(a, b, { ...options, ...more }), stats = (a, b, more) => Object.fromEntries(Object.entries(merge(a, b, more).stats).filter(([, v]) => Array.isArray(v) ? v.length : v)), f = (k, v, old, at, cleared = false) => ({ k, v, old, at, cleared }), row = (key, ...fields) => ({ key, fields, at: Math.max(...fields.map(x => x.at)), on: null });
   is('nichts Neues', merge(S({ a: E({ t: 1 }) }, { b: 3 }), S({ a: E({ t: 1 }) }, { b: 3 })), { changes: {}, stats: { updated: [], added: [], removed: [], keptDeleted: [], keptChanged: [], newer: [], same: 1, restored: [], keptProtected: [] } });

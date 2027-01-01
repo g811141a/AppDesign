@@ -54,16 +54,16 @@ function addressOf({ app, head = '', without, old = false, rescue, uiJs, folder,
   const files = { '': `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Prüfapp</title>${head}${rescue ? '<!--rescue-->' : ''}<link rel="stylesheet" href="design.css"></head><body><div id="side"></div><div id="app"></div><dialog id="dlg"></dialog><dialog id="msg"></dialog><script src="ui.js"></script>${app ? '<script src="app.js"></script>' : ''}</body></html>` };
   if (old) for (const f of ['ui.js', 'design.css']) files[f] = readFileSync(join(root, source, f), 'utf8');
   else {
-    const outputs = piecesOf(without), copy = f => outputs[f].map(p => ({ ...p })), parts = copy('ui.js'), own = copy('rescue.js'), last = parts.at(-1); if (last.path !== FRAME) throw new Error(`${FRAME} steht nicht am Ende von ui.js`);
+    const outputs = piecesOf(without), copy = f => outputs[f].map(p => ({ ...p })), parts = copy('ui.js'), own = copy('rescue.js'), css = copy('design.css'), last = parts.at(-1); if (last.path !== FRAME) throw new Error(`${FRAME} steht nicht am Ende von ui.js`);
     if (fault) {   // eine Datei kann in beiden stehen, z. B. base/merge.js
-      const hits = [parts, own].map(list => list.filter(p => p.path === fault.file && p.text.includes(fault.find))).filter(hit => hit.length); if (!hits.length || hits.some(hit => hit.length !== 1 || hit[0].text.split(fault.find).length !== 2)) throw new Error(`Stelle der Gegenprobe fehlt oder ist nicht eindeutig: ${fault.file}, ${fault.find}`);
+      const hits = [parts, own, css].map(list => list.filter(p => p.path === fault.file && p.text.includes(fault.find))).filter(hit => hit.length); if (!hits.length || hits.some(hit => hit.length !== 1 || hit[0].text.split(fault.find).length !== 2)) throw new Error(`Stelle der Gegenprobe fehlt oder ist nicht eindeutig: ${fault.file}, ${fault.find}`);
       for (const [hit] of hits) hit.text = hit.text.replace(fault.find, () => fault.replace);
     }
-    files['ui.js'] = `${assemble(parts.slice(0, -1))}\nwindow.__flow = { ${INNER.join(', ')} };\n${last.text}`; files['design.css'] = assemble(outputs['design.css']);
+    files['ui.js'] = `${assemble(parts.slice(0, -1))}\nwindow.__flow = { ${INNER.join(', ')} };\n${last.text}`; files['design.css'] = assemble(css);
     if (rescue) { const text = assemble(own); try { new Script(text); } catch (e) { throw new Error(`rescue.js ist kein gültiger Code: ${e.message}`); } files[''] = files[''].replace('<!--rescue-->', () => `<script>${text}\ncreateRescue(${JSON.stringify(rescue)});</script>`); }
     try { new Script(files['ui.js']); } catch (e) { throw new Error(`${fault ? `Gegenprobe in ${fault.file} ist` : 'ui.js ist'} kein gültiger Code: ${e.message}`); }   // sonst wäre alles rot, auch ohne dass eine Prüfung etwas merkt
     if (folder) {
-      const whole = assembleApp(join(root, folder), { 'ui.js': [...parts.slice(0, -1), { text: `\nwindow.__flow = { ${INNER.join(', ')} };\n` }, last], 'design.css': outputs['design.css'], 'rescue.js': own }); if (whole.errors.length) throw new Error(whole.errors.join('\n'));
+      const whole = assembleApp(join(root, folder), { 'ui.js': [...parts.slice(0, -1), { text: `\nwindow.__flow = { ${INNER.join(', ')} };\n` }, last], 'design.css': css, 'rescue.js': own }); if (whole.errors.length) throw new Error(whole.errors.join('\n'));
       delete files['ui.js']; delete files['design.css']; Object.assign(files, whole.files, { '': whole.files['index.html'].replace('<head>', () => `<head>${head}`) });
       if (change) { if (files[change.file].split(change.find).length !== 2) throw new Error(`Stelle fehlt oder ist nicht eindeutig: ${change.file}, ${change.find}`); files[change.file] = files[change.file].replace(change.find, () => change.replace); }
     }

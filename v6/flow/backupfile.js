@@ -89,12 +89,21 @@ function withoutWrong({ values, at }, model) {
   const keep = side => Object.fromEntries(Object.entries(side).filter(([key]) => !bad.has(key))); return bad.size ? { values: keep(values), at: keep(at) } : { values, at };
 }
 
+// Ruft run für jede Kennung, oder legt es in steps, ein Schritt je Eintrag aus entries, den man auch sieht. Was keiner ist, z. B. ein Vermerk über Gelöschtes, hängt am nächsten Schritt
+function perEntry(ids, entries, steps, run) {
+  if (!steps) { ids.forEach(run); return; }
+  const groups = [[]]; for (const id of ids) { groups.at(-1).push(id); if (entries[id] && !id.startsWith('#') && !binOf(entries[id])) groups.push([]); }
+  const rest = groups.pop(); if (groups.length) groups.at(-1).push(...rest); else if (rest.length) groups.push(rest); steps.push(...groups.map(group => () => group.forEach(run)));
+}
+
 // Das Backup auf das Format anheben, in dem die Datenbank ist (stored, sonst das der App). Aus einem neueren Format bleibt es, wie es ist: Unbekanntes wird mitgeführt (11.4).
 // Ist die Datenbank schon neuer als diese App, kann sie ein älteres Backup nicht passend machen, dann ein Fehler
-function raiseBackup(state, from, stored, model) {
+// steps: Liste, in die die Arbeit je Eintrag kommt, statt gleich zu geschehen. So lässt sie sich anzeigen und abbrechen (progress.js), fertig ist das Ergebnis danach
+function raiseBackup(state, from, stored, model, { steps } = {}) {
   if (from >= stored) return state;
   if (stored > model.format) throw portError('VersionError', `Format ${from}, die Daten sind schon in Format ${stored}`);
-  return { ...state, entries: Object.fromEntries(Object.entries(state.entries).map(([id, record]) => [id, id.startsWith('#') ? raiseRecord(id, record, from, model) : withoutWrong(raiseRecord(id, record, from, model), model)])) };
+  const entries = {}; perEntry(Object.keys(state.entries), state.entries, steps, id => { const raised = raiseRecord(id, state.entries[id], from, model); entries[id] = id.startsWith('#') ? raised : withoutWrong(raised, model); });
+  return { ...state, entries };
 }
 
 // Zusammenführen zweier Stände, hier und im Backup, → { changes, stats }. Es gilt allein merge.js, dieselbe Regel wie in der Datenbank und zwischen zwei Fenstern.
@@ -102,8 +111,9 @@ function raiseBackup(state, from, stored, model) {
 //   stats     für Ergebnis und Bericht der Bean backup, in der Form des Anschlusses sync (ports/sync/port.js). Sie entstehen aus dem, was wirklich herauskommt: ein Feld steht unter
 //             ‚Änderungen‘, wenn es hier danach anders ist, und unter ‚hier neuer‘, wenn es danach anders ist als im Backup. k ist bei Untereinträgen ‚items.<feld>‘, bei einer anderen
 //             Reihenfolge ‚#‘. on ist das Gerät der letzten Änderung des Eintrags, nur wenn sie es war, und soweit bekannt
+// steps: wie bei raiseBackup, changes und stats füllen sich dann Schritt für Schritt
 // left(at): Tage bis zum Ende der Frist, hier · now(): die Uhr dieses Geräts · hasItems: Die Einträge dieser App haben Untereinträge
-function mergeBackup(mine, theirs, { left, now, hasItems }) {
+function mergeBackup(mine, theirs, { left, now, hasItems, steps }) {
   const changes = {}, stats = { updated: [], added: [], removed: [], keptDeleted: [], keptChanged: [], newer: [], same: 0, restored: [], keptProtected: [] };
   const view = (id, record) => record && !binOf(record) ? toEntry(id, record, hasItems) : null, itemsOf = entry => new Map((entry.items ?? []).map(i => [i.id, i]));
   const latest = fields => Math.max(0, ...fields.map(f => f.at));
@@ -123,14 +133,14 @@ function mergeBackup(mine, theirs, { left, now, hasItems }) {
     return rows.filter(r => r.fields.length).map(r => { const time = latest(r.fields); return { ...r, at: time, on: time === lastChange(at) ? deviceOf(record) : null }; });
   };
   const expiredThere = id => theirs.entries[EXPIRED_ID]?.at[id] === theirs.deleted[id];
-  for (const id of new Set([mine, theirs].flatMap(side => [...Object.keys(side.entries), ...Object.keys(side.deleted)]))) {
+  const mergeOne = id => {
     const old = mine.entries[id] ?? null, gone = mine.deleted[id] ?? 0, there = theirs.entries[id] ?? null, end = theirs.deleted[id] ?? 0; let change = there ?? (end ? { deleted: end } : null);
     // Drüben war nur die Frist um, und hier wusste man vom Löschen noch nichts: Er kommt nach ‚Zuletzt gelöscht‘, statt sofort zu verschwinden (APD-197). Ist die Frist auch hier schon um,
     // beginnt sie neu. Der Zeitpunkt ist um 1 neuer, damit das andere Gerät ihn beim nächsten Mal ebenso bekommt. Liegt er hier schon dort, gilt die Frist hier
     if (end && old && lastChange(old.at) <= end && expiredThere(id)) change = binOf(old) ? null : { values: { '#deleted': { at: left(end) > 0 ? end : now() } }, at: { '#deleted': end + 1 } };
     const { entry: next } = change ? mergeEntry(old, gone, change) : { entry: old }, differs = old && next ? !isSameRecord(old, next) : Boolean(next || old) || end > gone;
     if (differs) changes[id] = change;
-    if (id.startsWith('#')) continue;
+    if (id.startsWith('#')) return;
 
     const [before, after, other] = [view(id, old), view(id, next), view(id, there)], title = (after ?? before ?? other)?.title ?? id, subs = after?.items?.length ?? 0;
     if (before && after) {
@@ -141,8 +151,8 @@ function mergeBackup(mine, theirs, { left, now, hasItems }) {
     } else if (after) stats.added.push({ title, subs, at: after.changedAt, on: after.changedOn ?? null });
     else if (before) stats.removed.push({ title, at: (next ? lastChange(next.at) : end), on: (next && binOf(next).on) ?? null });
     else if (other) stats.keptDeleted.push({ id, title, at: old ? lastChange(old.at) : gone, on: (old && binOf(old).on) ?? null, ...next ? { left: left(binOf(next).at) } : {} });
-  }
-  return { changes, stats };
+  };
+  perEntry([...new Set([mine, theirs].flatMap(side => [...Object.keys(side.entries), ...Object.keys(side.deleted)]))], theirs.entries, steps, mergeOne); return { changes, stats };
 }
 // Alles im Backup, für ‚Ersetzen‘ in der Form von data.load
 const allChanges = ({ entries, deleted }) => ({ ...entries, ...Object.fromEntries(Object.entries(deleted).map(([id, at]) => [id, { deleted: at }])) });

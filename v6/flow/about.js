@@ -7,6 +7,7 @@
 //   settings { '<bean.einstellung>': { value, from } }   was gilt und woher: appdesign, app, user oder device (settings.js)
 //   format, raised { from, at }, entries, recentlyDeleted, unsaved   Datenformat, letzte Umstellung, solange die Kopie davon noch da ist, und Anzahlen
 //   launch                                     Millisekunden vom Laden der Seite bis zur fertigen App · journal: die Einträge des Protokolls mit den Schritten davor
+// open(quelle) → Griff des Fensters ‚Über diese App‘ (aboutpage.js). Im Mehr-Menü der Liste steht es schon (views.js)
 // file(info) → Datei für shareFiles. Zuerst lesen, dann auf den Tipp hin sofort teilen: Safari erlaubt dazwischen kein Warten.
 // Nichts davon ist ein Inhalt. Eine Einstellung nennt ihren Wert nur, wenn er eine Zahl, ein Schalter oder einer der vorgesehenen Werte ist, sonst nur die Art
 const KIND_WORDS = { string: '(Text)', object: '(Liste oder Objekt)', function: '(Funktion)' };
@@ -19,7 +20,8 @@ flowTasks.push({
       const [bean, name] = key.split('.'), said = settings.get(key), now = PAGE_BEANS[bean] && name in PAGE_BEANS[bean]() ? PAGE_BEANS[bean]()[name] : said, from = now === said ? settings.origin(key) ?? 'appdesign' : 'device';   // hell oder dunkel kann seit dem Start umgestellt sein
       return [key, { value: shownValue(now, from, BRIEFS[bean]?.settings[name]?.values), from }];
     }));
-    return {
+    const about = {
+      open: async source => openAbout(flow, await about.read(), source),
       async read() {
         const [usage, persisted, offlineReady, raised, lastBackup] = await Promise.all([storagePort.usage, storagePort.persisted, storagePort.offlineReady, flow.raised, () => beans.includes('backup') && container.get('backup').last || null].map(quiet));
         return { app: description.id, version: description.version, appdesign: AD_VERSION, requires: description.requires, beans, storage: { usage: usage?.usage ?? null, quota: usage?.quota ?? null, persisted }, lastBackup: lastBackup && new Date(lastBackup).toISOString(), offlineReady,
@@ -27,5 +29,6 @@ flowTasks.push({
       },
       file: info => ({ name: `Protokoll ${description.id}.json`, type: 'json', content: JSON.stringify(info, null, 2) }),
     };
+    return about;
   },
 });

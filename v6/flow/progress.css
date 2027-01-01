@@ -1,0 +1,10 @@
+/* Längere Vorgänge (flow/progress.js, Zentralkern-Architektur 6.8): Kreis an der Schaltfläche anstelle ihres Symbols, und der Kreis der Karte unten. Die Karte selbst ist die AD-Bean notice.
+   ‚Bewegung reduzieren‘ hält ihn nicht an, sonst sähe er aus wie stehen geblieben, wie bei Apple */
+@keyframes ad-progress { to { transform: rotate(1turn); } }
+.ad-progress-busy > svg { display: none; }
+.ad-progress-busy::after { content: ''; order: -1; flex: none; box-sizing: border-box; width: var(--ad-progress-size, 1.2em); height: var(--ad-progress-size, 1.2em);
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: ad-progress 1s linear infinite; }
+.ad-progress-ring { flex: none; width: calc(26px * var(--fb)); height: calc(26px * var(--fb)); fill: none; stroke-width: 3; transform: rotate(-90deg); }
+.ad-progress-ring .track { stroke: var(--line); }
+.ad-progress-ring .arc { stroke: var(--accent); stroke-dasharray: var(--ad-progress-part, 0) 100; transition: stroke-dasharray .3s; }
+.ad-progress-ring.turning { animation: ad-progress 1s linear infinite; }
