@@ -1,7 +1,7 @@
 /* ---------- Daten: ein Stand für alle, speichern, neu zeichnen (Zentralkern-Architektur 6.1, 6.3 und 11.2) ---------- */
 
 // Alle lesen denselben Stand, und jede Änderung geht denselben Weg: gilt sofort, wird sofort gespeichert, zeichnet die betroffenen Ansichten einmal neu.
-// openData({ store, model, waiting, typing, report, now }) → nach dem Lesen, vorher gibt es nichts zu sehen:
+// openData({ store, model, checkSetting, waiting, typing, report, now }) → nach dem Lesen, vorher gibt es nichts zu sehen:
 //   entries                       alle Einträge, nach Kennung sortiert, neue stehen hinten · get(id) → Eintrag oder null. Beide sind eingefroren (entry.js)
 //   add(values) → Eintrag         ohne Kennung mit den Vorgaben der Beschreibung. Mit Kennung kommt er genau so, z. B. ein gelöschter Eintrag zurück
 //   update(entry, run) → Eintrag  run(kopie) ändert die Kopie, nicht asynchron. entry: Eintrag oder Kennung. Ist er inzwischen gelöscht, kommt er mit der Änderung zurück
@@ -9,6 +9,8 @@
 //   transaction()                 mehrere Änderungen zusammen: dieselben Namen, dazu commit() und abort(). Bis commit() sieht und speichert sie niemand, abort() verwirft sie.
 //                                 Wirft eine Änderung einen Fehler, bleibt auch sonst alles, wie es war: add, update und remove einzeln sind selbst eine transaction.
 //                                 ids: was sie betrifft. Ist sie beendet, ist jede weitere Änderung ein Fehler, sie ginge sonst verloren
+//   settings → { schlüssel: Wert } · set(schlüssel, Wert)   was der Benutzer eingestellt hat, für alle seine Geräte (5.6, Ebene 3). Ohne Wert gilt wieder die Vorgabe. Sie liegen wie ein Eintrag
+//                                 in der Datenbank, unter ‚#settings‘, und gehen deshalb denselben Weg: Zeitpunkt je Einstellung, Notiz, andere Fenster. In entries stehen sie nicht
 //   save() → true, false          wartet, bis alles gespeichert ist, und versucht vorher noch einmal, was nicht geklappt hat. Wirft nie
 //   unsaved → [id] · error        was noch nicht gespeichert ist und warum. Beides bleibt sichtbar, und die nächste Änderung versucht es mit
 //   unreadable → [id]             Einträge, die nicht lesbar waren. Sie bleiben unverändert in der Datenbank
@@ -20,9 +22,12 @@
 //                                 und was hier geändert wird, geht trotzdem nicht verloren: Die Datenbank führt beides zusammen · refresh() liest neu und nimmt so auf, was fehlt
 // waiting(): true, solange ein Fenster offen ist. Dann bewegt sich nichts dahinter, gezeichnet wird mit dem nächsten draw()
 // typing(): true, solange ein Feld den Fokus hat. Eigene Änderungen sind trotzdem gleich zu sehen, die aus anderen Fenstern mit dem ersten draw() danach
-async function openData({ store, model, waiting = () => false, typing = () => false, report = console.error, now = Date.now }) {
-  const state = new Map(), known = new WeakMap(), all = Symbol('alle'), byId = (a, b) => a.id < b.id ? -1 : 1; let deleted = {}, list = null;
-  const put = (id, record) => { const entry = toEntry(id, record, Boolean(model.items)); known.set(entry, record); return { record, entry }; };
+// checkSetting(schlüssel, Wert) wirft einen Fehler, wenn es diese Einstellung nicht gibt
+const SETTINGS_ID = '#settings';   // Kennungen mit # vorn vergibt nur AppDesign
+const settingsOf = state => { const { id, changedAt, ...settings } = state?.entry ?? {}; return Object.freeze(settings); };
+async function openData({ store, model, checkSetting = () => {}, waiting = () => false, typing = () => false, report = console.error, now = Date.now }) {
+  const state = new Map(), known = new WeakMap(), all = Symbol('alle'), byId = (a, b) => a.id < b.id ? -1 : 1, isOwn = id => id === SETTINGS_ID; let deleted = {}, list = null;
+  const put = (id, record) => { const entry = toEntry(id, record, Boolean(model.items) && id !== SETTINGS_ID); known.set(entry, record); return { record, entry }; };
 
   // Lesen: zuerst auf das Format der App anheben. Scheitert das, scheitert der Start, denn halb angehoben wäre schlimmer. Dann nachholen, was beim letzten Beenden nicht fertig wurde.
   // Scheitert dieses, ist es in stored trotzdem enthalten
@@ -73,7 +78,7 @@ async function openData({ store, model, waiting = () => false, typing = () => fa
     }
     if (!ids.length) return ids;
     list = null;
-    for (const view of views) view.due ||= view.reads.has(all) || ids.some(id => view.reads.has(id));
+    const entries = ids.some(id => !isOwn(id)); for (const view of views) view.due ||= entries && view.reads.has(all) || ids.some(id => view.reads.has(id));
     queueMicrotask(draw);                                                          // nach allem, was jetzt gerade noch geändert wird. Wer schon gezeichnet hat, ist nicht mehr dran
     return ids;
   };
@@ -85,12 +90,14 @@ async function openData({ store, model, waiting = () => false, typing = () => fa
   function transaction() {
     const changes = new Map(); let ended = false;   // id → { record, entry } oder { deleted }
     const open = () => { if (ended) throw new Error('Diese Änderung ist schon beendet'); };
-    const at = id => changes.get(id) ?? state.get(id), goneAt = id => changes.get(id)?.deleted ?? deleted[id] ?? 0, get = id => at(id)?.entry ?? null;
+    const at = id => changes.get(id) ?? state.get(id), goneAt = id => changes.get(id)?.deleted ?? deleted[id] ?? 0, get = id => isOwn(id) ? null : at(id)?.entry ?? null;
     const changed = (id, record, next) => changeRecord(id, record, next, { itemFields: model.items?.fields, now: now(), gone: goneAt(id) }), keep = (id, record) => { changes.set(id, put(id, record)); return get(id); };
+    const settings = () => settingsOf(at(SETTINGS_ID));
     return {
       get ids() { return [...changes.keys()]; }, get, get entries() { return [...new Set([...state.keys(), ...changes.keys()])].map(get).filter(Boolean).sort(byId); },
       add(values = {}) {
         open(); const { id = newId(now()) } = values; if (typeof id !== 'string' || !id) throw new TypeError('add: die Kennung ist ein Text');
+        if (id.startsWith('#')) throw new TypeError('add: # am Anfang einer Kennung ist AppDesign vorbehalten');
         if (get(id)) throw new Error(`Eintrag ‚${id}‘ gibt es schon`);
         const empty = { values: { '': true }, at: { '': changedAt(goneAt(id), now()) } };
         return keep(id, changed(id, empty, { ...values.id === undefined ? defaultsOf(model.fields) : {}, ...values, id }) ?? empty);
@@ -102,6 +109,11 @@ async function openData({ store, model, waiting = () => false, typing = () => fa
         const record = changed(id, before.record, copy); return record ? keep(id, record) : before.entry;
       },
       remove(target) { open(); const id = typeof target === 'string' ? target : target?.id, there = get(id) && at(id); if (there) changes.set(id, { deleted: changedAt(Math.max(lastChange(there.record.at), goneAt(id)), now()) }); },
+      get settings() { return settings(); },
+      set(key, value) {
+        open(); if (value !== undefined) checkSetting(key, value);
+        const record = changed(SETTINGS_ID, at(SETTINGS_ID)?.record ?? {}, { ...settings(), [key]: value, id: SETTINGS_ID }); if (record) keep(SETTINGS_ID, record);
+      },
       commit() {
         if (reading) throw new Error('Eine Ansicht darf beim Zeichnen nichts ändern');
         open(); ended = true; if (!changes.size) return;
@@ -112,10 +124,11 @@ async function openData({ store, model, waiting = () => false, typing = () => fa
     };
   }
   const single = run => { const t = transaction(), entry = run(t); t.commit(); return entry; };
-  const get = id => { reading?.add(id); return state.get(id)?.entry ?? null; };
+  const get = id => { reading?.add(id); return isOwn(id) ? null : state.get(id)?.entry ?? null; };
   return {
-    get entries() { reading?.add(all); return list ??= Object.freeze([...state.values()].map(s => s.entry).sort(byId)); }, get,
+    get entries() { reading?.add(all); return list ??= Object.freeze([...state.values()].map(s => s.entry).filter(e => !isOwn(e.id)).sort(byId)); }, get,
     add: values => { const { id } = single(t => t.add(values)); return get(id); }, update: (target, run) => { const entry = single(t => t.update(target, run)); return get(entry.id) ?? entry; }, remove: target => single(t => t.remove(target)), transaction,
+    get settings() { reading?.add(SETTINGS_ID); return settingsOf(state.get(SETTINGS_ID)); }, set: (key, value) => single(t => t.set(key, value)),
     async save() { if (unsaved().length && !running.size) write([]); while (running.size) await Promise.all(running); return !unsaved().length; },
     get unsaved() { return unsaved(); }, get error() { return error; }, get unreadable() { return [...unreadable]; },
     view(run) { const view = { run, reads: new Set() }; views.add(view); drawView(view); return { draw: () => drawView(view), close: () => { views.delete(view); } }; },

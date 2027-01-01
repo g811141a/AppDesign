@@ -8,6 +8,7 @@
 // raiseRecord(id, { values, at }, von, model) → der Stand im Format der App. Ein Zeitpunkt wird dabei nie jünger:
 //   umgerechnet: sein eigener · neu, weil andere Felder wegfallen: der jüngste von diesen · neu aus dem Nichts: 0, also gilt jede Änderung des Benutzers
 function raiseRecord(id, record, from, { format, migrations, items }) {
+  if (id.startsWith('#')) return record;                                           // kein Eintrag der App, z. B. die Einstellungen des Benutzers (data.js)
   let { values, at } = structuredClone(record);
   for (let n = from + 1; n <= format; n++) {
     const entry = structuredClone(toEntry(id, { values, at }, Boolean(items))), fail = text => { throw new Error(`Anheben auf Format ${n}, Eintrag ‚${id}‘: ${text}`); };

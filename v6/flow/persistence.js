@@ -22,7 +22,12 @@ flowTasks.push({
     const { description } = flow, { model } = description, windows = BRIEFS.presentation ? presentation : null;
     const store = storagePort.openStore(description.id, { format: model.format, raise: (id, record, from) => raiseRecord(id, record, from, model) });
     const fieldNow = () => { const f = document.activeElement; return f?.matches?.(TYPING_FIELD) ? f : null; }; let field = fieldNow();
-    const data = await openData({ store, model, waiting: () => Boolean(windows?.stack.length), typing: () => Boolean(field?.isConnected), report: reportError });
+    // Ebene 3: Was der Benutzer eingestellt hat, steht in den Daten. Was es hier nicht gibt, z. B. aus einer neueren App, bleibt gespeichert und gilt nicht
+    const { levels } = flow, valuesOf = key => { const [, bean, name] = /^([^.]+)\.(.+)$/.exec(key) ?? []; return BRIEFS[bean]?.settings[name]?.values; }, fits = (key, value) => Object.hasOwn(levels.appdesign, key) && (valuesOf(key)?.includes(value) ?? true);
+    const checkSetting = (key, value) => { if (!fits(key, value)) throw new Error(Object.hasOwn(levels.appdesign, key) ? `Einstellung ‚${key}‘: ${notThere(value, valuesOf(key))}` : `Einstellung ${notThere(key, Object.keys(levels.appdesign))}`); };
+    const data = await openData({ store, model, checkSetting, waiting: () => Boolean(windows?.stack.length), typing: () => Boolean(field?.isConnected), report: reportError });
+    // Gelesen wird bei jeder Frage neu. So gilt sofort, was hier oder in einem anderen Fenster eingestellt wird, und eine Ansicht, die danach fragt, zeichnet neu
+    Object.defineProperty(levels, 'user', { configurable: true, get: () => Object.fromEntries(Object.entries(data.settings).filter(([key, value]) => fits(key, value))) });
     const leave = () => { if (document.hidden && data.unsaved.length) data.save(); };   // beim Verlassen der App noch ein Versuch
     const entered = () => { field = fieldNow() ?? field; }, left = () => { setTimeout(() => { field = fieldNow(); data.draw(); }); };   // beim Wechsel von Feld zu Feld hat kurz keines den Fokus
     document.addEventListener('visibilitychange', leave); document.addEventListener('focusin', entered); document.addEventListener('focusout', left); const off = windows?.on('change', () => data.draw()), disconnect = connectWindows({ app: description.id, store, data });
