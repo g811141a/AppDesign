@@ -8,7 +8,7 @@
 - **Kein Usertest offen.** P-147, P-148, P-154, P-155 und P-158 sind geprüft und stehen im Backlog des Reiselogbuchs nur im falschen Abschnitt, `lagebild.mjs` meldet sie deshalb.
 - **Reiselogbuch ruht** bis Etappe 4. Ausnahme: Fehler, die Daten verlieren oder verfälschen.
 - **Etappe 2 ist freigegeben** (Nutzer 31.12.2026, Sitzung AppDesign 0080, im Fenster), mit höchstens zwei Hilfsagenten zugleich. Kein Hilfsagent läuft.
-- **Fertig in Etappe 2:** Schritt 2.1 bis 2.3. Keine Bean spricht mehr direkt mit dem Gerät, sieben Anschlüsse stehen in `v6/ports/`. Übersicht: `notes/APD-149 0083 Stand Hilfsagenten.md`. Der volle Lauf aller Beans läuft beim Schreiben noch, sein Ergebnis steht in der Übersicht.
+- **Fertig in Etappe 2:** Schritt 2.1 bis 2.3. Keine Bean spricht mehr direkt mit dem Gerät, sieben Anschlüsse stehen in `v6/ports/`. Übersicht: `notes/APD-149 0083 Stand Hilfsagenten.md`. Voller Lauf aller Beans am 01.01.2027: 156 von 156 Teilen grün. Reiselogbuch in einer Kopie mit `v6/`: die 24 Fälle des Abgleichs und 9 Abläufe zu Abgleich, Backup und Löschen je Browser grün. Die 25 Prüfungen zu Gesten, Tastatur, Drehen und Fenstern liefen zuletzt nach 2.2.
 - **Zusammenarbeitsmodell 3.36.0, Zentralkern-Architektur 1.2.1, Umsetzungsplan 1.2.5**.
 
 ## 2. Nächster Schritt (sofort beginnen)
