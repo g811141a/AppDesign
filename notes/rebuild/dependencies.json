@@ -1,6 +1,6 @@
 {
   "source": "fassung/5.26.0",
-  "code": "6780b6fdbb82ccae",
+  "code": "3b44851226b81d7f",
   "rings": {
     "listed": [],
     "withoutBase": [],
@@ -105,7 +105,7 @@
       "sidebarlist": ["createSidebarlist"],
       "sourcehighlight": ["sourcehighlight"],
       "splitview": ["createSplitview","navApp","navSofort"],
-      "storage": ["createStorage"],
+      "storage": ["createStorage","deviceStores"],
       "swipeactions": ["createSwipeactions"],
       "textview": ["createTextview"],
       "validation": ["createValidation"]

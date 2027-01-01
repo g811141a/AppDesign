@@ -32,7 +32,7 @@ export const cases = {
   'Daten aus einer neueren App': { ...one, run: async ({ page, open, t }) => {
     await page.evaluate(async () => { await fill(); await launch(3); app.data.update('a', e => { e.stars = 5; e.items.push({ title: 'Hut', color: 'rot' }); }); await app.data.save(); }); const old = await open({ app });
     t.same('die ältere App startet und ändert, was sie kennt', await old.evaluate(async () => { await launch(1); app.data.update('a', e => { e.title = 'alt'; e.items[0].title = 'Mütze'; }); return app.data.save(); }), true);
-    const next = await open({ app }); t.same('nichts ging verloren, und es wird nicht noch einmal angehoben', await next.evaluate(async () => { await launch(3); const { id, changedAt, items: [{ id: _, ...item }], ...a } = app.data.get('a'); return [a, item]; }), [{ name: 'A', stars: 5, title: 'alt' }, { title: 'Mütze', color: 'rot' }]);
+    const next = await open({ app }); t.same('nichts ging verloren, und es wird nicht noch einmal angehoben', await next.evaluate(async () => { await launch(3); const { id, changedAt, items: [{ id: _, ...item }], ...a } = app.data.get('a'); return [a, item]; }), [{ name: 'A', stars: 5, title: 'alt', changedOn: 'iPad' }, { title: 'Mütze', color: 'rot' }]);
   } },
 };
 

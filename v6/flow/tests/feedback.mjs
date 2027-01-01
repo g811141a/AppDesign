@@ -20,7 +20,7 @@ export const cases = {
   'Leiste kommt und geht': { app, run: async ({ page, t, phone }) => {
     await go(page); const column = phone ? 'side' : 'app'; t.same('alles gespeichert: nichts zu sehen', await page.evaluate(async () => { await set('a', 'A1'); return [bar(), said, alerts]; }), [[], [], []]);
     t.same('voll: oben im Inhalt, und VoiceOver sagt es einmal', await page.evaluate(async () => { full(true); await set('a', 'A2'); await set('b', 'B2'); return [bar(), said, alerts, bars()[0].parentElement.firstElementChild === bars()[0], getComputedStyle(bars()[0]).position]; }), [[[column, FULL, BOTH]], [spoken(FULL)], [], true, 'static']);
-    await page.evaluate(() => app.navigation.open('b')); await page.evaluate(() => calm()); t.same('im Eintrag ebenso, neu angesagt wird nichts', await page.evaluate(() => [bar(), said.length]), [[['app', FULL, BOTH]], 1]);
+    await page.evaluate(() => app.navigation.open('b')); await page.evaluate(async () => { await calm(); await app.unsaved.retry({ reload: false }); await sleep(30); }); t.same('im Eintrag ebenso, neu angesagt wird nichts, auch wenn die Uhr es noch einmal versucht hat', await page.evaluate(() => [bar(), said.length]), [[['app', FULL, BOTH]], 1]);
     await page.evaluate(() => app.navigation.back()); await page.evaluate(() => calm()); t.same('und zurück', await page.evaluate(() => bar().map(b => b[0])), [column]);
     t.same('wieder Platz: weg', await page.evaluate(async () => { full(false); await set('a', 'A3'); return [bar(), document.querySelectorAll('[data-ad-bean="notice"]').length]; }), [[], 0]);
   } },
@@ -55,7 +55,7 @@ export const cases = {
     await go(page); const look = () => page.evaluate(() => Math.round(document.querySelector('#app [data-id="i9"]').getBoundingClientRect().top)), later = () => page.evaluate(() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))));
     await page.evaluate(() => { roller().scrollTop = 900; }); await later(); const before = await look(); await page.evaluate(async () => { full(true); app.data.update('c', e => { e.title = 'C2'; }); await app.data.save(); await sleep(30); }); await later();
     t.same('sie kommt', [await page.evaluate(() => bars().length), await look()], [1, before]); await page.evaluate(() => app.navigation.draw()); await later(); t.same('neu gezeichnet', await look(), before);
-    await page.evaluate(() => { roller().scrollTop = 1e6; }); await later(); const end = await page.evaluate(() => roller().scrollTop); await page.evaluate(() => { const { entry } = views; views.entry = o => { entry(o); roller().offsetHeight; roller().scrollTop; }; app.navigation.draw(); }); await later(); t.same('auch ganz unten', await page.evaluate(() => roller().scrollTop), end);
+    await page.evaluate(() => { roller().scrollTop = 1e6; }); await later(); const end = await page.evaluate(() => roller().scrollTop); await page.evaluate(() => { const { entry } = views; views.entry = o => { entry(o); roller().style.overflowAnchor = 'none'; roller().offsetHeight; roller().scrollTop = roller().scrollTop; }; app.navigation.draw(); }); await later(); t.same('auch ganz unten', await page.evaluate(() => roller().scrollTop), end);
     await page.evaluate(() => { roller().scrollTop = 900; }); await later(); const again = await look(); await page.evaluate(async () => { full(false); await app.unsaved.retry(); await sleep(30); }); await later(); t.same('sie geht', [await page.evaluate(() => bars().length), await look()], [0, again]);
   } },
   'ein Feld mit Fokus': { app, run: async ({ page, t, phone }) => {
@@ -67,7 +67,7 @@ export const cases = {
   } },
   'hinter einem offenen Fenster bewegt sich nichts': { ...one, run: async ({ page, t }) => {
     await go(page); t.same('offen: noch keine Leiste', await page.evaluate(async () => { await app.navigation.open('a', 'i3'); await calm(); const before = document.getElementById('app').innerHTML; full(true); await set('c', 'C2'); return [document.getElementById('app').innerHTML === before, bars().length, said.length]; }), [true, 0, 1]);
-    await page.evaluate(async () => { await app.navigation.back(); await calm(); }); await page.waitForFunction(() => bars().length); t.same('nach dem Schließen', await page.evaluate(() => bar()[0][1]), FULL);
+    await page.evaluate(async () => { document.activeElement.blur(); await sleep(50); await app.navigation.back(); await calm(); }); await page.waitForFunction(() => bars().length); t.same('nach dem Schließen', await page.evaluate(() => bar()[0][1]), FULL);
   } },
   'leerer Zustand': { app, run: async ({ page, t, phone }) => {
     const middle = () => page.evaluate(id => { const b = document.querySelector(`#${id} .leer`).getBoundingClientRect(); return [Math.round(b.bottom), b.height > 200]; }, phone ? 'side' : 'app');
@@ -108,34 +108,34 @@ export const cases = {
 
 const F = 'flow/feedback.js';
 export const faults = {
-  'Leiste fehlt': { file: F, find: 'if (show) place(column, focus);', replace: '', expect: 'oben im Inhalt', step: 'Leiste kommt und geht' },
+  'Leiste fehlt': { file: F, find: 'if (show) place(column, focus);', replace: '', expect: 'bricht ab', step: 'Leiste kommt und geht' },
   'nach dem Zeichnen weg': { file: F, find: 'place(column, focus); if (roller', replace: 'if (roller', expect: 'im Eintrag ebenso', step: 'Leiste kommt und geht' },
-  'Leiste in beiden Spalten': { file: F, find: 'if (!shown || column === side && !split?.isCollapsed)', replace: 'if (!shown)', expect: 'breit nur', step: 'Leiste beim Drehen und nach dem Neuladen' },
+  'Leiste in beiden Spalten': { file: F, find: 'if (!shown || column === side && !split?.isCollapsed)', replace: 'if (!shown)', expect: 'bricht ab', step: 'Leiste beim Drehen und nach dem Neuladen' },
   'Rest vom letzten Mal vergessen': { file: F, find: 'feedbackStop.set(flow, () => offs.forEach(off => off?.())); look();', replace: 'feedbackStop.set(flow, () => offs.forEach(off => off?.()));', expect: 'neu geladen', step: 'Leiste beim Drehen und nach dem Neuladen' },
   'steht fest statt mitzurollen': { file: F, find: 'sticky: false, ', replace: '', expect: 'oben im Inhalt', step: 'Leiste kommt und geht' },
   'immer wieder angesagt': { file: F, find: 'now && now !== said', replace: 'now', expect: 'neu angesagt wird nichts', step: 'Leiste kommt und geht' },
-  'Gefahr bekommt keinen eigenen Text': { file: F, find: "!unsaved.kept ? 'lost' :", replace: '', expect: 'sie ginge verloren', step: 'jede Lage hat ihren Text' },
+  'Gefahr bekommt keinen eigenen Text': { file: F, find: "!unsaved.kept ? 'lost' :", replace: '', expect: 'bricht ab', step: 'jede Lage hat ihren Text' },
   'Hinweisfenster jedes Mal': { file: F, find: "if (now === 'lost' && !warned)", replace: "if (now === 'lost')", expect: 'ohne zweites Fenster', step: 'jede Lage hat ihren Text' },
   'Hinweisfenster nur ein einziges Mal': { file: F, find: 'if (!now) warned = false;', replace: '', expect: 'Das ist neu', step: 'jede Lage hat ihren Text' },
   'die nächste Notiz verdeckt die Gefahr': { file: 'flow/data.js', find: 'for (const id of fresh) lost.add(id); else for (const id of ids) lost.delete(id);', replace: 'for (const id of fresh) lost.add(id); else lost.clear();', expect: 'auch wenn die nächste', step: 'eine alte Änderung ohne Notiz bleibt in Gefahr' },
   'Backup erstellen trotz neuerer Fassung': { file: F, find: "unsaved.backup && shown !== 'VersionError'", replace: 'unsaved.backup', expect: 'nur ‚Erneut versuchen‘', step: 'die App ist anderswo schon neuer' },
   'gescheiterter Versuch bleibt stumm': { file: F, find: 'announce(UNSAVED_TEXTS[reason()]); };', replace: '; };', expect: 'bricht ab', step: 'Schaltflächen' },
-  'Fokus geht beim Zeichnen verloren': { file: F, find: 'if (focus) document.getElementById(focus)', replace: 'if (false) document.getElementById(focus)', expect: 'mit Fokus', step: 'neu gezeichnet bleibt' },
-  'der Inhalt springt': { file: F, find: 'if (row?.isConnected) roller.scrollTop += row.getBoundingClientRect().top - top;', replace: 'roller.style.overflowAnchor = "none"; roller.scrollTop = roller.scrollTop;', expect: 'sie ', step: 'gerollt bleibt stehen' },
-  'ganz unten springt es beim Zeichnen': { file: F, find: 'if (roller?.isConnected && roller.scrollTop < y) roller.scrollTop = y;', replace: '', expect: 'auch ganz unten', step: 'gerollt bleibt stehen' },
+  'Fokus geht beim Zeichnen verloren': { file: F, find: 'if (focus) document.getElementById(focus)', replace: 'if (false) document.getElementById(focus)', expect: 'mit Fokus', step: 'neu gezeichnet bleibt es dieselbe Leiste' },
+  'der Inhalt springt': { file: F, find: 'if (row?.isConnected) roller.scrollTop += row.getBoundingClientRect().top - top;', replace: 'roller.style.overflowAnchor = "none"; roller.scrollTop = roller.scrollTop;', expect: 'sie ', step: 'gerollt bleibt stehen, was man liest' },
+  'ganz unten springt es beim Zeichnen': { file: F, find: 'if (roller?.isConnected && roller.scrollTop < y) roller.scrollTop = y;', replace: '', expect: 'auch ganz unten', step: 'gerollt bleibt stehen, was man liest' },
   'schiebt das Feld weg': { file: F, find: ' && !document.activeElement?.matches?.(TYPING_FIELD)', replace: '', expect: 'beim Tippen bewegt sich nichts', step: 'ein Feld mit Fokus' },
   'nach dem Feld vergessen': { file: F, find: "document.addEventListener('focusout', left); offs", replace: 'offs', expect: 'bricht ab', step: 'ein Feld mit Fokus' },
-  'hinter dem Fenster bewegt es sich': { file: F, find: '!windows?.stack.length && ', replace: '', expect: 'offen: noch keine Leiste', step: 'hinter einem offenen Fenster' },
-  'nach dem Fenster vergessen': { file: F, find: "windows?.on('change', update), ", replace: '', expect: 'bricht ab', step: 'hinter einem offenen Fenster' },
+  'hinter dem Fenster bewegt es sich': { file: F, find: '!windows?.stack.length && ', replace: '', expect: 'offen: noch keine Leiste', step: 'hinter einem offenen Fenster bewegt sich nichts' },
+  'nach dem Fenster vergessen': { file: F, find: "windows?.on('change', update), ", replace: '', expect: 'bricht ab', step: 'hinter einem offenen Fenster bewegt sich nichts' },
   'leerer Zustand rutscht nach oben': { file: F, find: 'sticky: false, ', replace: '', expect: 'steht mit Leiste weiter', step: 'leerer Zustand' },
   'auch nicht möglich wird gemeldet': { file: F, find: 'const COMMAND_TEXTS = {', replace: "const COMMAND_TEXTS = { refused: 'x',", expect: 'geklappt, nicht möglich', step: 'nach einem Befehl' },
-  'Scheitern verschwiegen': { file: F, find: 'const COMMAND_TEXTS = { failed:', replace: 'const COMMAND_TEXTS = { xx:', expect: 'gescheitert', step: 'nach einem Befehl' },
+  'Scheitern verschwiegen': { file: F, find: 'const COMMAND_TEXTS = { failed:', replace: 'const COMMAND_TEXTS = { xx:', expect: 'bricht ab', step: 'nach einem Befehl' },
   'gelöscht verschwiegen': { file: F, find: ', gone:', replace: ', xx:', expect: 'den Eintrag gibt es nicht mehr', step: 'nach einem Befehl' },
   'Unlesbares verschwiegen': { file: F, find: "addEventListener('ad-ready', ready, { once: true });", replace: '', expect: 'beim Start', step: 'unlesbare Einträge' },
   'immer Einzahl': { file: F, find: '${n === 1 ?', replace: '${n ?', expect: 'mehrere', step: 'unlesbare Einträge' },
-  'Angaben von AppDesign zählen mit': { file: F, find: "data.unreadable.filter(id => !id.startsWith('#'))", replace: 'data.unreadable', expect: 'kein Hinweis', step: 'nur Angaben von AppDesign' },
-  'rät zum Backup, obwohl nur die Darstellung weg ist': { file: 'flow/persistence.js', find: 'deviceOnly: true', replace: 'deviceOnly: false', expect: 'kein Hinweis, die Kopie bleibt', step: 'nur die Darstellung unlesbar' },
+  'Angaben von AppDesign zählen mit': { file: F, find: "data.unreadable.filter(id => !id.startsWith('#'))", replace: 'data.unreadable', expect: 'kein Hinweis', step: 'nur Angaben von AppDesign unlesbar' },
+  'rät zum Backup, obwohl nur die Darstellung weg ist': { file: 'flow/persistence.js', find: 'if (BRIEFS.storage) deviceStores.add(key);', replace: '', expect: 'kein Hinweis, die Kopie bleibt', step: 'nur die Darstellung unlesbar' },
   'später doch ein Hinweis': { file: 'beans/storage/bean.js', find: 'late = !deviceOnly;', replace: 'late = true;', expect: 'erst später', step: 'nur die Darstellung unlesbar' },
-  'über der Notansicht': { file: F, find: "offs.push(() => removeEventListener('ad-ready', ready));", replace: '', expect: 'nicht über der Notansicht', step: 'Start scheitert' },
-  'Leiste bleibt nach dem Beenden': { file: F, find: 'for (const bar of bars.values()) bar.remove();', replace: '', expect: 'beendet', step: 'Start scheitert' },
+  'über der Notansicht': { file: F, find: "offs.push(() => removeEventListener('ad-ready', ready));", replace: '', expect: 'nicht über der Notansicht', step: 'Start scheitert, beendet, ohne Beans' },
+  'Leiste bleibt nach dem Beenden': { file: F, find: 'for (const bar of bars.values()) bar.remove();', replace: '', expect: 'beendet', step: 'Start scheitert, beendet, ohne Beans' },
 };

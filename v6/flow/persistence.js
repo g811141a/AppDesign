@@ -14,7 +14,7 @@ flowTasks.push({
     // Was der Benutzer hier gewählt hat, geht vor die Beschreibung der App
     if (BRIEFS.appearance && Object.hasOwn(APPEARANCES, saved.appearance ?? '')) levels.device['appearance.preferredColorScheme'] = saved.appearance;
     if (typeof saved.glas === 'boolean') levels.device['appearance.reducedTransparency'] = !saved.glas;
-    return { storage: { key, deviceOnly: true } };
+    if (BRIEFS.storage) deviceStores.add(key); return { storage: { key } };
   },
   async start(flow) {
     if (BRIEFS.appearance) appearance.refresh();                                   // vor dem ersten Warten, sonst blitzt beim Start der falsche Stil auf

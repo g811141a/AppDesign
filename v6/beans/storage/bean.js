@@ -18,10 +18,11 @@
 //   s.data · s.persisted (nur lesen) · s.save() → true, scheitert es: Hinweis ‚Nicht gespeichert‘ (bis 5.27.0 ‚Speichern fehlgeschlagen‘), → false · s.replace(data) (gespeichert, → wie save())
 //   s.noteItem() → { note } – der Satz zum Speicher fürs Mehr-Menü
 // Kein eigenes CSS.
-// deviceOnly (nur innen, vom Ablauf): Hier liegen nur Darstellung, Glas und das letzte Backup, die Daten der App sind in der Datenbank. Sind sie unlesbar, kommt die Kopie wie sonst beiseite,
-// aber ohne Hinweis: Der Rat, das letzte Backup zu laden, wäre falsch, verloren ist nur die Darstellung
-function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, title = 'die App' } = {}, deviceOnly = false) {
-  const data = {};
+// deviceStores (nur innen, füllt der Ablauf): Unter diesen Schlüsseln liegen nur Darstellung, Glas und das letzte Backup, die Daten der App sind in der Datenbank. Ist der Text unlesbar, kommt
+// er wie sonst beiseite, aber ohne Hinweis: Der Rat, das letzte Backup zu laden, wäre falsch, verloren ist nur die Darstellung
+const deviceStores = new Set();
+function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, title = 'die App' } = {}) {
+  const data = {}, deviceOnly = deviceStores.has(key);
   let snap = null, persisted = false, failed = null, said = '';   // failed: der letzte Hinweis ‚Nicht gespeichert‘, said: sein Text
   let unreadable = null;   // Speicher war beim Start nicht lesbar – wird vor dem ersten Speichern beiseitegelegt (0072)
   let written = null;      // was dieses Fenster zuletzt gelesen bzw. geschrieben hat (seit 5.25.0, APD-196)
