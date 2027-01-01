@@ -12,5 +12,7 @@
 | 6 | ‚Über diese App‘, technische Auskunft, Hinweis nach drei gleichen Fehlern: Aufbau und Wortlaute | so übernehmen, mit den Fenstern von AppDesign | Muster Über diese App, C2 |
 | 7 | Fotos sind in keinem Backup | vor der ersten App mit Fotos entscheiden, jetzt nichts | C2, Offen 3 |
 | 8 | Hinweise der Navigation: Eintrag nicht da, Eintrag gelöscht, App in einem anderen Fenster schon neuer | so übernehmen. Der dritte überschneidet sich mit ‚Noch nicht gespeichert‘ (freigegeben, Nr. 1 aus A und B): nur einer von beiden zugleich | Muster Hinweise der Navigation, D |
+| 9 | Ein langer Titel im Hinweisfenster ist am iPhone abgeschnitten, z. B. ‚Noch nicht gespei…‘ | in zwei Zeilen umbrechen. Das sieht man auch in den heutigen Apps, sobald sie auf 6.0.0 sind | Bild Antworten A und B, Offen 5 |
+| 10 | Ist auch `localStorage` voll, rät die Bean `storage` nach ‚Backup erstellen‘ noch einmal zum Backup | in Apps mit Beschreibung weglassen | Stand Antworten A und B, Offen 3 |
 
 Wortlaute für die Zentralkern-Architektur stehen in den Stand-Dateien C1, C2 und D unter ‚Vorschläge für die Zentralkern-Architektur‘.
