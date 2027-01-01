@@ -74,6 +74,7 @@
 - **Typprüfung: a, nur Schnittstellen** (Nutzer 31.12.2026, Sitzung AppDesign 0081, im Fenster). `notes/APD-149 0081 Ergebnis Typprüfung.md`. Nucleus/E-56, Konzept 1.2.0, gebaut in Schritt 3.3.
 - **Aussehen ‚nur lesen‘: B,** nur der Text ohne Rahmen; **gesperrtes Feld: E,** auch die Einheit ist blass (Nutzer 31.12.2026, Sitzung AppDesign 0081, im Fenster). `notes/APD-149 0081 Muster readOnly.png`
 - **VoiceOver nennt Pflichtfelder: ja, mit Wortlaut** für Designmodell 8 und R-5.3 (Nutzer 31.12.2026, Sitzung AppDesign 0081, im Fenster).
+- **Vier Fragen aus Schritt 2.3: alle Empfehlungen angenommen** (Nutzer 01.01.2027, Sitzung AppDesign 0084, im Fenster, Vorlage `notes/APD-149 0083 Fragen aus 2.3.html`): falsch gehende Uhr nur in `v6/` beheben, keine Korrekturversion der heutigen App · beim Laden eines Backups vor falscher Uhr und falschen Angaben warnen · alle vier Wortlaute zum Speicher · beide alten Fehler der Offline-Meldung beheben. Auftrag: `notes/APD-149 0084 Auftrag Antworten aus 2.3.md`.
 - **Eingearbeitet** in Konzept 0.10.0 und Umsetzungsplan 0.4.1; dabei die doppelte Aussage zu zwei offenen Fenstern entfernt.
 
 ## Beim Einarbeiten berichtigt

@@ -1,6 +1,6 @@
 # Übergabe an die nächste Sitzung
 
-**Stand 01.01.2027** · geschrieben in ‚AppDesign 0083‘ nach Schritt 2.3 (Zusammenarbeitsmodell 0 Nr. 13). Gilt auf dem Zweig `bau-0063-nacht`, auf `main` steht eine ältere. Nächste Chatnummer: **0084**, danach 0085. Sitzungsgröße 0083: rund 480.000 Token, nie zusammengefasst.
+**Stand 01.01.2027** · geschrieben in ‚AppDesign 0084‘ nach den vier Fragen aus Schritt 2.3 (Zusammenarbeitsmodell 0 Nr. 13). Gilt auf dem Zweig `bau-0063-nacht`, auf `main` steht eine ältere. Nächste Chatnummer: **0085**, danach 0086. Sitzungsgröße 0084: nicht messbar.
 
 ## 1. Lagebild
 
@@ -13,13 +13,9 @@
 
 ## 2. Nächster Schritt (sofort beginnen)
 
-1. **Einrichten:** ReiseLogBuch klonen (öffentlich, Lesen genügt), Playwright und Verweise für Chromium nach `CLAUDE.md`. Der Parser kommt beim ersten `node tools/layers.mjs --check` von selbst. Ist der lokale Zweig ein alter flacher Stand, erst `git fetch --deepen=300 origin bau-0063-nacht`, dann vorspulen.
-2. **Vier Fragen stellen,** der Nutzer hat sie noch nicht gesehen: `notes/APD-149 0083 Fragen aus 2.3.html` zeigen, dann ein Fenster mit vier Fragen. Was er freigibt, ist ein eigener kleiner Auftrag (`sync`, `storage`, `backup`, `pathmonitor`).
-   - Falsch gehende Uhr: `changedAt` in `stamp` jetzt in `v6/` (Empfehlung) oder auch als Korrekturversion der heutigen App? Der Fehler verliert dort Daten und steckt in 5.27.0.
-   - Hinweise beim Laden eines Backups (Uhr, Datei prüfen mit `checkData`)
-   - Meldungen zum Speicher, vier Wortlaute
-   - Offline-Meldung, zwei alte Fehler
-3. **Schritt 2.4, Ablauf** (Umsetzungsplan, Kapitel 4, und Zentralkern-Architektur 5, 6, 16.2, 16.7): zuerst den Auftrag schreiben, in mehrere Teile geteilt, ein Agent nach dem anderen. Was 2.4 aus 2.3 braucht, steht in `notes/APD-149 0083 Stand 2.3 Teil S1.md` (‚Was die Umstellung in 2.4 und 4.2 braucht‘) und `… Teil S2.md` (Vergleich mit `merge.js`: holt geleerte Felder zurück, vor der Umstellung beheben; `quicklook` nennt `backup` unter `requires`, das soll der Container lösen).
+1. **Umgebung prüfen, bevor etwas umgebaut wird.** In 0084 fehlten der Netzzugriff für Pakete und WebKit, deshalb liefen `tests/bean.mjs`, `tools/layers.mjs` und Gitleaks nicht. Nötig ist die Umgebung ‚Standard‘, deren Setup-Skript WebKit mitbringt. Einrichten nach `CLAUDE.md`: ReiseLogBuch klonen (öffentlich, Lesen genügt), Playwright 1.56.1 und Verweise für Chromium. Dann müssen gehen: `node tools/layers.mjs --check`, `node tests/bean.mjs decimal --view iPad --theme light`, dasselbe mit `--browser webkit`, `node tools/secrets.mjs --check`. Ist der lokale Zweig ein alter flacher Stand, erst `git fetch --deepen=300 origin bau-0063-nacht`, dann vorspulen.
+2. **Die vier Fragen sind beantwortet** (Nutzer 01.01.2027, im Fenster): alle Empfehlungen angenommen, die Uhr nur in `v6/`. Ein Hilfsagent baut sie ein: `notes/APD-149 0084 Auftrag Antworten aus 2.3.md`.
+3. **Schritt 2.4, Ablauf:** Der Auftrag ist geschrieben, fünf Teile A bis E, ein Agent nach dem anderen: `notes/APD-149 0084 Auftrag 2.4 Ablauf.md`. Nach jedem Teil mit eigenen eingebauten Fehlern nachprüfen. Die Muster aus den Teilen gesammelt vorlegen.
 4. **Vor 2.5** dem Nutzer die Zahlen aus 2.1 bis 2.4 zeigen und neu entscheiden lassen.
 
 **Noch vorzulegen:** Wortlaut zum leeren Feld nur zum Lesen (Strich ‚–‘), Entwurf in `notes/APD-149 0082 Stand Hilfsagenten.md`.
@@ -45,7 +41,7 @@
 - **Reparatur des Reiselogbuchs vor Etappe 4** nur mit dem Stand von AppDesign vor der Umbenennung (`e504689`).
 - **Hochladen** immer mit `node tools/secrets.mjs --push origin <Zweig>`.
 - **Nutzungsgrenze:** Erinnerungen auf die Rücksetzzeit plus 5 min und alle 2 h, solange ein Agent läuft. Unterbrochene Agenten mit `SendMessage` fortsetzen.
-- **Kette:** 0083 war die letzte, die Claude selbst starten konnte (Tiefe 8 von 8). 0084 öffnet der Nutzer, damit beginnt eine neue Kette. In 0083 waren auch Erinnerungen (`send_later`) gesperrt, in 0084 wieder stellen.
+- **Kette:** In 0084 gab es `create_session` und `get_session` nicht. 0085 öffnet der Nutzer, damit beginnt eine neue Kette. Erinnerungen (`send_later`) dort wieder stellen, sobald ein Agent läuft.
 
 ## 5. Entschieden und neu in 0081 und 0082
 
@@ -75,7 +71,7 @@
 ## 8. Starttext
 
 ```
-AppDesign 0084 – Etappe 2, Ablauf
+AppDesign 0085 – Etappe 2, Ablauf
 
-Du bist die neue Hauptsitzung und übernimmst von AppDesign 0083. Schritt 2.1 bis 2.3 sind fertig, Etappe 2 ist freigegeben. Arbeite im Repo g811141a/AppDesign auf dem Zweig bau-0063-nacht. Hol ihn zuerst frisch (git fetch --deepen=300 origin bau-0063-nacht, dann vorspulen). Lies dort zuerst UEBERGABE.md (auf main steht eine ältere), dann die ganze Zusammenarbeitsmodell.md, dann notes/APD-149 0083 Stand Hilfsagenten.md und notes/APD-149 0081 Auftrag Hilfsagenten.md, vom Umsetzungsplan (notes/rebuild/Umsetzungsplan.md) Kapitel 3 und Kapitel 4, Etappe 2, und von der Zentralkern-Architektur Kapitel 1, 5, 6 und 16. Beginne sofort mit UEBERGABE.md, Abschnitt 2: Zuerst die vier Fragen aus Schritt 2.3 im Fenster, dann Schritt 2.4. Höchstens zwei Hilfsagenten zugleich, keine weiteren Chats. Stell dir Erinnerungen für die Nutzungsgrenze. Nichts veröffentlichen, nichts auf main ohne Ja des Nutzers. Antworte deutsch, per du, kurz und verständlich.
+Du bist die neue Hauptsitzung und übernimmst von AppDesign 0084. Schritt 2.1 bis 2.3 sind fertig, Etappe 2 ist freigegeben. Arbeite im Repo g811141a/AppDesign auf dem Zweig bau-0063-nacht. Hol ihn zuerst frisch (git fetch --deepen=300 origin bau-0063-nacht, dann vorspulen). Lies dort zuerst UEBERGABE.md (auf main steht eine ältere), dann die ganze Zusammenarbeitsmodell.md, dann notes/APD-149 0083 Stand Hilfsagenten.md, notes/APD-149 0081 Auftrag Hilfsagenten.md und die beiden Aufträge aus 0084 (notes/APD-149 0084 …), vom Umsetzungsplan (notes/rebuild/Umsetzungsplan.md) Kapitel 3 und Kapitel 4, Etappe 2, und von der Zentralkern-Architektur Kapitel 1, 5, 6 und 16. Beginne sofort mit UEBERGABE.md, Abschnitt 2: Zuerst die Umgebung prüfen, dann die vier Antworten aus Schritt 2.3 einbauen lassen, dann Schritt 2.4. Höchstens zwei Hilfsagenten zugleich, keine weiteren Chats. Stell dir Erinnerungen für die Nutzungsgrenze. Nichts veröffentlichen, nichts auf main ohne Ja des Nutzers. Antworte deutsch, per du, kurz und verständlich.
 ```
