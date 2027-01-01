@@ -45,17 +45,6 @@ await part('Farbpaare', ["pairs.js"], async () => {
   PAIRS.push(['card', 'ink', contrast(hell.card, hell.ink)]); assert.deepEqual(same(hell), []);                       // genau der Mindestwert genügt
 });
 
-await part('Sprache und Mehrzahl', ["texts.js"], async () => {
-  const c = vm.createContext({ Intl, console, setTimeout, structuredClone, DOMException, AbortController }), T = { de: json('texts/de.json'), en: json('texts/en.json') };
-  for (const f of ["texts.js"]) vm.runInContext(read(f).replace(/^const /gm, 'var '), c);
-  const t = (chosen, device) => c.createTexts({ tables: T, chosen, device });
-  is('Sprache', [t('auto', ['de-AT', 'en']).language, t('auto', ['fr-FR', 'en-US']).language, t('auto', ['fr-FR']).language, t('auto', []).language, t('en', ['de-DE']).language, t('auto', ['fr', 'de']).language], ['de', 'en', 'de', 'de', 'en', 'de']);
-  is('Mehrzahl', [t('en', []).text('item.count', { n: 1 }), t('en', []).text('item.count', { n: 1200 }), t('de', []).text('item.count', { n: 1200 }), t('de', []).text('trip.progress', { done: 3, n: 12 })], ['1 piece', '1,200 pieces', '1.200 Stück', '3 von 12 gepackt']);
-  const own = { de: { hi: 'Hallo {name}, {n}!' }, en: { hi: 'Hi {name}, {n}!' } };
-  is('Text als Wert, fehlender Wert bleibt leer', [c.createTexts({ tables: own, device: [] }).text('hi', { name: 'Anna', n: 1200 }), c.createTexts({ tables: own, device: [] }).text('hi', { n: 0 })], ['Hallo Anna, 1.200!', 'Hallo , 0!']);
-  c.navigator = { languages: ['en-US'] }; is('ohne Angabe gilt die Sprache des Geräts', c.createTexts({ tables: own }).language, 'en');
-});
-
 await part('Texte vollständig', ["check-texts.js"], async () => {
   const c = vm.createContext({ Intl, console, setTimeout, structuredClone, DOMException, AbortController }), T = { de: json('texts/de.json'), en: json('texts/en.json') };
   for (const f of ["check-texts.js"]) vm.runInContext(read(f).replace(/^const /gm, 'var '), c);
@@ -72,9 +61,9 @@ await part('Offline-Dateien', ["own-cache.js"], async () => {
   is('Offline-Dateien', c.oldCaches(['reiselogbuch@3.83.0', 'packliste@1.0.0', 'packliste@1.1.0', 'packliste-pro@1.0.0'], 'packliste', '1.1.0'), ['packliste@1.0.0']);
 });
 
-await part('Beispiel Packliste', ["app.js", "rules.js", "texts.js"], async () => {
+await part('Beispiel Packliste', ["app.js", "rules.js", "../../../v6/flow/texts.js"], async () => {
   const c = vm.createContext({ Intl, console, setTimeout, structuredClone, DOMException, AbortController }), T = { de: json('texts/de.json'), en: json('texts/en.json') };
-  for (const f of ["texts.js"]) vm.runInContext(read(f).replace(/^const /gm, 'var '), c);
+  for (const f of ["../../../v6/flow/texts.js"]) vm.runInContext(read(f).replace(/^const /gm, 'var '), c);
   const t = (chosen, device) => c.createTexts({ tables: T, chosen, device });
   // Beispiel-App: Beschreibung läuft, jeder Schlüssel hat einen Text in beiden Sprachen
   let D; vm.runInContext(read('rules.js').replace('const rules', 'var rules'), c); c.AD = { createApplication: d => { D = d; return { launch() {} }; } }; vm.runInContext(read('app.js').replace('const app', 'var app'), c);

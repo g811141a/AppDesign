@@ -25,9 +25,9 @@ flowTasks.push({
     const names = new Map(), learn = (id, item) => { if (filled(item?.title)) names.set(id, String(item.title)); };   // wie ein Untereintrag im Bericht heißt
     const learnHere = () => { for (const e of data().entries) for (const item of e.items ?? []) learn(item.id, item); };   // ist er in der Datei unlesbar, steht sein Name nur noch hier
     const fields = { ...Object.fromEntries(Object.keys(model.fields).map(f => [f, `${model.entry}.${f}`])), ...Object.fromEntries(Object.keys(model.items?.fields ?? {}).map(f => [`items.${f}`, `${model.items.entry}.${f}`])) };
-    // flow.text ersetzt erst eine spätere Aufgabe, deshalb fragt jeder Zugriff neu. Bis 3.2 sind Einzahl und Mehrzahl gleich
+    // flow.text ersetzt erst eine spätere Aufgabe, deshalb fragt jeder Zugriff neu. Einzahl, Mehrzahl und die Mehrzahl nach ‚mit‘
     const labels = Object.defineProperties({ '#': 'Reihenfolge' }, Object.fromEntries(Object.entries(fields).map(([name, key]) => [name, { enumerable: true, get: () => flow.text(key) }])));
-    const nounsOf = key => Object.defineProperties([], Object.fromEntries([0, 1, 2].map(i => [i, { enumerable: true, get: () => flow.text(key) }]))), nouns = nounsOf(model.entry), subNouns = model.items ? nounsOf(model.items.entry) : [];
+    const nounsOf = key => Object.defineProperties([], Object.fromEntries(['one', 'other', 'dative'].map((form, i) => [i, { enumerable: true, get: () => flow.text(key, { form }) }]))), nouns = nounsOf(model.entry), subNouns = model.items ? nounsOf(model.items.entry) : [];
     const base = syncPort.create({ list, sub: 'items', nouns, labels, recentlyDeleted: 'recentlyDeleted', app: document.title }), check = moreChecks(description.id);
     const engine = { ...base, config: { ...base.config, subNouns, more(file, wrong, latest) { learnHere(); for (const row of file[list]) for (const [id, item] of Object.entries(row?.items ?? {})) learn(id, item); return check(file, wrong, latest); } },
       merge(_, { state }) { learnHere(); const { changes, stats } = mergeBackup(data().state(), state, { left: recentlyDeletedLeftNow(flow), now: Date.now, hasItems: Boolean(model.items) }); return { data: { changes }, stats }; } };

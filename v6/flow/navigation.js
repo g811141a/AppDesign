@@ -21,7 +21,7 @@ flowTasks.push({
   settings(flow) {
     const nav = {}; navigations.set(flow, nav); if (!flow.beans.includes('splitview')) return {};
     // Die Bean entsteht, bevor es Daten gibt. Gezeichnet wird erst mit start
-    return { splitview: { primary: () => nav.drawList?.(), secondary: () => nav.drawContent?.(), hasDetail: () => Boolean(nav.hasContent?.()), ...flow.beans.includes('scrollanchor') ? { scrollanchor: createScrollanchor('#side .side-list', { insetBottom: '.side-foot .bhint' }) } : {} } };
+    return { splitview: { primary: () => nav.drawList?.(), secondary: () => nav.drawContent?.(), hasDetail: () => Boolean(nav.hasContent?.()), ...flow.beans.includes('scrollanchor') ? { scrollanchor: flow.listAnchor = createScrollanchor('#side .side-list', { insetBottom: '.side-foot .bhint' }) } : {} } };
   },
   start(flow) {
     const { app: { data }, description, trail, views } = flow, { id: app, model } = description, nav = navigations.get(flow), report = reportFrom('navigation'), listeners = new Set();

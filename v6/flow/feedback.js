@@ -23,7 +23,7 @@ flowTasks.push({
     const { app: { data, unsaved, commands } } = flow, windows = BRIEFS.presentation ? presentation : null, split = flow.beans.includes('splitview') ? flow.container.get('splitview') : null, side = document.getElementById('side'), content = document.getElementById('app');
     // Das nächste Hinweisfenster wartet, bis das vorige zu ist (presentation)
     const tell = (title, message) => { if (BRIEFS.alert) windows.present('alert', { title, message }); }, announce = text => { if (BRIEFS.liveregion) liveregion.announce(`${UNSAVED_TITLE}. ${text}`); };
-    const offs = [commands.on('end', ({ id, outcome }) => { if (COMMAND_TEXTS[outcome]) tell(flow.text(id), COMMAND_TEXTS[outcome]); })];
+    const offs = [commands.on('end', ({ id, outcome }) => { if (COMMAND_TEXTS[outcome]) tell(commands.label(id), COMMAND_TEXTS[outcome]); })];
 
     // Erst wenn die App läuft: Scheitert der Start, erscheint die Notansicht. Mit # beginnt, was nur AppDesign ablegt, in der Liste fehlt davon nichts
     const unreadable = data.unreadable.filter(id => !id.startsWith('#')).length, ready = () => tell('Daten nicht lesbar', unreadableText(unreadable));

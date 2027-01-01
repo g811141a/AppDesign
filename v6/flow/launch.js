@@ -6,7 +6,7 @@
 //   start(flow)      danach, der Reihe nach, asynchron erlaubt. Was sie zurückgibt, steht der App unter app.<id> zur Verfügung
 //   stop(flow)       beim Beenden, in umgekehrter Reihenfolge, auch nach einem Fehler in start
 // Ist alles gestartet, meldet das Fenster ‚ad-ready‘. Darauf hört die Notansicht (rescue.js): Bleibt es nach einem Fehler aus, erscheint sie.
-// flow: { description, settings (get, origin), levels, container, app, beans, journal, trail, launchTime, text, useDays, raised, stop() }. beans: alle Beans dieser App, journal und trail: Fehlerprotokoll und Schritte (recording.js), launchTime: Dauer des Starts in ms. useDays (usedays.js) und raised(), die letzte Umstellung der Daten, gibt es ab der Aufgabe data. views: was die App zeichnet, setzt eine Aufgabe vor navigation (navigation.js). text(Schlüssel) → Text der App (9.2). Bis Schritt 3.2 ersetzt eine Aufgabe sie, sonst erscheint der Schlüssel
+// flow: { description, settings (get, origin), levels, container, app, beans, journal, trail, launchTime, text, useDays, raised, stop() }. beans: alle Beans dieser App, journal und trail: Fehlerprotokoll und Schritte (recording.js), launchTime: Dauer des Starts in ms. useDays (usedays.js) und raised(), die letzte Umstellung der Daten, gibt es ab der Aufgabe data. views: was die App zeichnet, setzt eine Aufgabe vor navigation (navigation.js). text(Schlüssel, Werte) → Text der App (texts.js), language: die Sprache dazu. Ohne languages erscheint bis Schritt 3.2 der Schlüssel. commands: Befehle, die der Ablauf selbst mitbringt (commands.js)
 const flowTasks = [];
 // Eigene Beans der App (12.4), gültig für jede danach angelegte App der Seite. Unter AD.define gibt es das erst, wenn AppDesign 6.0.0 den Namen in schnittstelle.json aufnimmt
 const ownBeans = [];
@@ -63,7 +63,7 @@ function createFlow(description, { tasks = flowTasks, own = ownBeans } = {}) {
     while (started.length) { const task = started.pop(); quiet(() => task.stop?.(flow)); delete app[task.id]; }
     quiet(() => container.stop());
   }
-  const app = { launch: () => launched ??= run() }, flow = { description, settings, levels, container, app, beans: [...used].sort(), journal, trail, text: key => key, views: {}, stop };
+  const app = { launch: () => launched ??= run() }, flow = { description, settings, levels, container, app, beans: [...used].sort(), journal, trail, text: (key, { form } = {}) => form ? formOf(key, key, form) : key, language: 'de', commands: [], views: {}, stop };
   return flow;
 }
 

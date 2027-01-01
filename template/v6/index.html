@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Neue App">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f2f2f7">
+<title>Neue App</title>
+<!-- Vorlage für eine neue App mit dem Ablauf aus v6/, nur der Rahmen (Zentralkern-Architektur 5.1). Bis 6.0.0 sie ablöst, gilt template/index.html.
+     lib/ und die Notansicht setzt node tools/assemble.mjs --app template/v6 --out <Ordner> ein. So steht nichts Erzeugtes im Repo. -->
+<script>
+/* rescue.js */
+createRescue({ app: 'neueapp', version: '0.1.0' });
+</script>
+<link rel="stylesheet" href="lib/design.css">
+</head>
+<body>
+<aside id="side" hidden></aside>
+<main id="app"></main>
+<dialog id="dlg"></dialog>
+<dialog id="msg"></dialog>
+
+<script src="lib/ui.js"></script>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 {
   "source": "fassung/5.26.0",
-  "code": "ce263e468cec8800",
+  "code": "cf35781cce09c15f",
   "rings": {
     "listed": [],
     "withoutBase": [],
@@ -76,7 +76,7 @@
       "application": ["createApplication","ownReloads"],
       "autosave": ["createAutosave"],
       "backup": ["connectReport","createBackup"],
-      "base": ["AD_VERSION","CHANGED_ON","ICONS","calendar","changedAt","clockIsOff","deviceName","esc","fokusZurueck","lastChange","mergeEntry","portError","recentlyDeletedLeft"],
+      "base": ["AD_VERSION","CHANGED_ON","ICONS","calendar","changedAt","clockIsOff","contentUnavailableHtml","deviceName","esc","fokusZurueck","ic","isPhone","lastChange","mergeEntry","outputCss","portError","recentlyDeletedLeft","searchUnavailableHtml","setHtml"],
       "commands": ["createCommands"],
       "dateformatter": ["dateformatter"],
       "datepicker": ["createDatepicker"],
@@ -89,9 +89,11 @@
       "largecontentviewer": ["largecontentviewer"],
       "liveregion": ["liveregion"],
       "longpress": ["createLongpress"],
+      "measure": ["measureMenuItems"],
       "navigationbar": ["createNavigationbar"],
       "notice": ["createNotice"],
       "pathmonitor": ["ownTimers","pathmonitor"],
+      "port:network": ["networkPort"],
       "port:storage": ["pageStorage","storagePort"],
       "port:sync": ["filled","syncPort","syncViews"],
       "port:update": ["updatePort"],
@@ -100,8 +102,9 @@
       "recentlydeleted": ["createRecentlydeleted"],
       "scrollanchor": ["createScrollanchor"],
       "scrollview": ["scrollview"],
-      "searchfield": ["createSearchfield"],
+      "searchfield": ["createSearchfield","markWords"],
       "segmentedcontrol": ["segmentedcontrol"],
+      "sheet": ["dlgHead"],
       "sidebarlist": ["createSidebarlist"],
       "sourcehighlight": ["sourcehighlight"],
       "splitview": ["createSplitview","navApp","navSofort"],
@@ -164,7 +167,9 @@
     "port:files": {
       "base": ["portError"]
     },
-    "port:network": {},
+    "port:network": {
+      "base": ["portError"]
+    },
     "port:print": {},
     "port:share": {
       "base": ["portError"]

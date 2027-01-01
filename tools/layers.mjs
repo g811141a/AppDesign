@@ -62,6 +62,8 @@ function readUses(files) {
     if (file !== SEPARATE && sourceType === 'script') for (const v of top.flatMap(s => s.variables)) if (v.defs.length) owner.set(v.name, file);
     read.push({ file, ast, free: new Set(globalScope.through.map(r => r.identifier)) });
   }
+  // Was hinter AD.<Name> steht, kann innen anders heißen: AD.createApplication ist openApplication aus flow/launch.js
+  const behindAD = new Map([...(files.get(FRAME) ?? '').matchAll(/get (\w+)\(\) \{ return (\w+); \}/g)].map(([, name, inner]) => [name, inner]));
   for (const { file, ast, free } of read) {
     const add = (node, name, to) => uses.push({ file, line: node.loc.start.line, name, to });
     for (const id of free) add(id, id.name, file !== SEPARATE && owner.get(id.name) || (platform.has(id.name) ? 'platform' : 'unknown'));
@@ -74,7 +76,7 @@ function readUses(files) {
     const visit = (n, up) => {
       if (n.type === 'MemberExpression') {
         if (path(n)) add(n.property, path(n), 'platform');
-        if (n.object.name === 'AD' && owner.has(key(n))) add(n.property, `AD.${key(n)}`, owner.get(key(n)));
+        const behind = behindAD.get(key(n)) ?? key(n); if (n.object.name === 'AD' && owner.has(behind)) add(n.property, `AD.${key(n)}`, owner.get(behind));
       } else if (n.type === 'VariableDeclarator' && n.id.type === 'ObjectPattern' && path(n.init) !== null) for (const p of n.id.properties) if (p.key) add(p, [path(n.init), p.key.name ?? p.key.value].filter(Boolean).join('.'), 'platform');
       // const n = navigator: ab hier wäre das Gerät nicht mehr zu erkennen
       if (n.name === 'navigator' && free.has(n) && !(up.type === 'MemberExpression' && up.object === n) && up.operator !== 'in' && up.id?.type !== 'ObjectPattern') add(n, 'navigator weitergegeben', 'alias');

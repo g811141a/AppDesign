@@ -948,5 +948,21 @@ await part('Daten: das Format ist anderswo schon neuer', 'data.js', async () => 
   const q = await setup({ entries: two() }); q.port.device.databaseFull = true; q.data.update('a', e => { e.title = 'x'; }); await q.data.save(); is('ein voller Speicher heißt nicht veraltet', q.data.outdated, false);
 });
 
+await part('Texte: Sprache, Mehrzahl und Formen', 'texts.js', () => {
+  const { createTexts, chooseLanguage, formOf } = load(['texts.js'], '{ createTexts, chooseLanguage, formOf }');
+  const T = { de: { item: { one: 'Ding', other: 'Dinge', dative: 'Dingen', new: 'Neues Ding' }, 'item.count': { one: '{n} Stück', other: '{n} Stücke' }, hi: 'Hallo {name}, {n}!' }, en: { item: { one: 'Thing', other: 'Things' }, 'item.count': { one: '{n} piece', other: '{n} pieces' }, hi: 'Hi {name}, {n}!' } };
+  const t = (chosen, device) => createTexts({ tables: T, chosen, device }), de = t('de', []), en = t('en', []);
+  is('Sprache', [t('auto', ['de-AT', 'en']).language, t('auto', ['fr-FR', 'en-US']).language, t('auto', ['fr-FR']).language, t('auto', []).language, t('en', ['de-DE']).language, t('auto', ['fr', 'de']).language, t('fr', ['en']).language], ['de', 'en', 'de', 'de', 'en', 'de', 'en']);
+  is('ohne Deutsch gilt die erste angebotene', [chooseLanguage(['en', 'fr'], 'auto', ['it']), chooseLanguage(['en', 'de'], 'auto', ['it'])], ['en', 'de']);
+  const own = Object.getOwnPropertyDescriptor(globalThis, 'navigator'); Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { languages: ['en-US'] } });
+  is('ohne Angabe gilt die Sprache des Geräts', createTexts({ tables: T }).language, 'en'); Object.defineProperty(globalThis, 'navigator', { configurable: true, value: {} }); is('nennt es keine, gilt Deutsch', createTexts({ tables: T }).language, 'de');
+  if (own) Object.defineProperty(globalThis, 'navigator', own); else delete globalThis.navigator;
+  is('Einzahl, Mehrzahl, Zahlen in der Schreibweise der Sprache', [en.text('item.count', { n: 1 }), en.text('item.count', { n: 1200 }), de.text('item.count', { n: 1200 }), de.text('item.count', { n: 0 }), de.text('item')], ['1 piece', '1,200 pieces', '1.200 Stücke', '0 Stücke', 'Ding']);
+  is('Text als Wert, fehlender Wert bleibt leer', [de.text('hi', { name: 'Anna', n: 1200 }), de.text('hi', { n: 0 })], ['Hallo Anna, 1.200!', 'Hallo , 0!']);
+  is('Formen', ['one', 'other', 'dative', 'new'].map(form => de.text('item', { form })), ['Ding', 'Dinge', 'Dingen', 'Neues Ding']); is('dativ ohne eigene Angabe', en.text('item', { form: 'dative' }), 'Things');
+  is('was fehlt, ist am Schlüssel zu erkennen', [de.text('weg'), de.text('constructor'), en.text('item', { form: 'new' }), de.text('weg', { form: 'this' }), de.text('weg', { form: 'dative' }), de.text('hi', { form: 'other', name: 'A', n: 2 })], ['weg', 'constructor', 'item.new', 'weg.this', 'weg', 'Hallo A, 2!']);
+  is('ohne Textdatei', [formOf('trip', 'trip', 'one'), formOf('trip', 'trip', 'new')], ['trip', 'trip.new']);
+});
+
 if (!red && !count) { red++; console.log(`✗ ${only} prüft hier nichts`); }
 process.exitCode = red ? 1 : 0;

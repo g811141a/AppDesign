@@ -3,7 +3,7 @@
     {
       "folder": "../notes/rebuild/code",
       "test": "check.mjs",
-      "parts": ["select", "rules", "texts", "words", "check-texts", "check-words", "pairs", "needed", "own-cache"],
+      "parts": ["select", "rules", "words", "check-texts", "check-words", "pairs", "needed", "own-cache"],
       "without": {
         "appearance.js": "braucht den Browser, browser.mjs prüft sie",
         "app.js": "Beispiel einer App, kein Teil von AppDesign",
@@ -38,7 +38,7 @@
     {
       "folder": "../v6/flow",
       "test": "test.mjs",
-      "parts": ["suggest", "settings", "container", "description", "entry", "format", "data", "backupfile", "windows", "command", "clock", "usedays", "task", "errorinfo", "trail", "journal", "rescuefile", "address", "history", "place"],
+      "parts": ["suggest", "settings", "container", "description", "entry", "format", "data", "backupfile", "windows", "command", "clock", "usedays", "task", "errorinfo", "trail", "journal", "rescuefile", "address", "history", "place", "texts"],
       "without": {
         "briefs.js": "nur die Stelle, an der tools/assemble.mjs die Steckbriefe einsetzt, tests/flow.mjs prüft sie",
         "beans.js": "braucht die Beans der Seite, tests/flow.mjs prüft sie",
@@ -47,6 +47,11 @@
         "schedule.js": "braucht Daten, Beans und Seite, tests/flow.mjs prüft sie",
         "unsaved.js": "braucht Daten und Seite, tests/flow.mjs prüft sie",
         "feedback.js": "braucht Daten, Beans und Seite, tests/flow.mjs prüft sie",
+        "language.js": "liest über den Anschluss network, tests/template.mjs prüft sie",
+        "fields.js": "braucht die Beans und die Seite, tests/flow.mjs prüft sie",
+        "form.js": "braucht die Beans und die Seite, tests/flow.mjs prüft sie",
+        "views.js": "braucht die Beans und die Seite, tests/template.mjs prüft sie",
+        "offline.js": "ein Aufruf, tests/flow.mjs prüft ihn",
         "commands.js": "braucht die Bean commands und die Seite, tests/flow.mjs prüft sie",
         "persistence.js": "braucht Datenbank und Seite, tests/flow.mjs prüft sie",
         "recording.js": "braucht das Fenster und die anderen Aufgaben, tests/flow.mjs prüft sie",

@@ -3,10 +3,12 @@
 //                                               ein Stück fehlt oder übrig ist oder eine Datei in v6/ nicht genannt wird. Umgebaute Dateien stehen in order.json unter rebuilt
 //   node tools/assemble.mjs --lines <Datei>  vor dem Umbau: welche Zeilen der Fassung diese Datei ersetzt, fertig für rebuilt
 //   node tools/assemble.mjs --out <Ordner>   schreibt die zusammengesetzten Dateien nach <Ordner>
+//   node tools/assemble.mjs --app <Ordner der App> --out <Ordner>   schreibt eine ganze App dorthin: ihre Dateien, ui.js und design.css nach lib/, rescue.js in index.html.
+//                                               Vorstufe zum Paket einer App (14.3, Schritt 3.3): Noch stehen alle Beans darin. So läuft template/v6, ohne dass Erzeugtes im Repo steht
 //   dazu --root <Ordner>                        anderes AppDesign statt dieses (für die Prüfung tests/assemble.mjs)
 // Prüfung: node tests/assemble.mjs (mit Gegenproben)
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // Marke zwischen zwei Stücken derselben Datei, gültig in JavaScript und CSS
@@ -45,6 +47,22 @@ export function readParts(v6, { without = [] } = {}) {
   return { source, rebuilt, outputs, errors };
 }
 export const assemble = parts => parts.map(p => p.text).join('');
+
+// Eine ganze App: { files: { '<Pfad>': Text }, errors }. app: ihr Ordner mit index.html, darin die Stelle RESCUE, an der rescue.js steht. outputs: aus readParts, auch geändert, z. B. für eine Gegenprobe
+// Kennung und Version stehen in index.html noch einmal, denn die Notansicht läuft auch ohne app.js. Hier fällt auf, wenn beides nicht zusammenpasst
+const RESCUE = '/* rescue.js */', APP_FILE = /^(index\.html|(app|rules|sw)\.js|manifest\.json|texts\/[a-z]+\.json)$/;
+export function assembleApp(app, outputs) {
+  const files = {}, errors = [], text = name => assemble(outputs[name]);
+  for (const f of readdirSync(app, { recursive: true }).map(f => f.replaceAll('\\', '/')).sort()) if (APP_FILE.test(f)) files[f] = readFileSync(join(app, f), 'utf8');
+  for (const f of ['index.html', 'app.js']) if (files[f] === undefined) errors.push(`${f} fehlt`);
+  if (errors.length) return { files, errors };
+  const given = (name, where) => new RegExp(`\\b${name}: '([^']+)'`).exec(files[where])?.[1], ui = text('ui.js'), version = /const AD_VERSION = '([^']+)'/.exec(ui)?.[1];
+  if (files['index.html'].split(RESCUE).length !== 2) errors.push(`index.html: die Stelle ${RESCUE} fehlt oder steht doppelt`);
+  if (given('app', 'index.html') !== given('id', 'app.js') || given('version', 'index.html') !== given('version', 'app.js')) errors.push('index.html: createRescue nennt eine andere Kennung oder Version als app.js');
+  if (given('requires', 'app.js') !== version) errors.push(`app.js: requires nennt ${given('requires', 'app.js')}, v6/ ist ${version}`);
+  files['index.html'] = files['index.html'].replace(RESCUE, () => text('rescue.js')); files['lib/ui.js'] = ui; files['lib/design.css'] = text('design.css');
+  return { files, errors };
+}
 
 // Umgebaute Dateien (rebuilt in order.json): { '<Datei>': { why, replaces: { 'ui.js': [[von, bis], …] } } }, Zeilen der Fassung, die es dafür nicht mehr gibt.
 // Verglichen wird die Fassung ohne diese Zeilen mit dem Ergebnis ohne diese Dateien. So bleibt jedes andere Stück Zeichen für Zeichen geprüft
@@ -94,6 +112,11 @@ function main() {
     for (const f of names) { const same = outputs[f].filter(p => !rebuilt[p.path]), gone = rangesOf(f, rebuilt), shift = n => { for (const [from, to] of gone) if (from <= n) n += to - from + 1; return n; };
       const list = same.flatMap((p, i) => p.path === path ? [[shift(startOf(same, i) + 1), shift(startOf(same, i + 1))]] : []); if (list.length) replaces[f] = list; }
     console.log(`${JSON.stringify(path)}: { "why": "", "replaces": ${JSON.stringify(replaces)} }`); return 0;
+  }
+  if (arg('--app')) {
+    const { files, errors: wrong } = assembleApp(resolve(arg('--app')), outputs); if (wrong.length || !out) { console.error((wrong.length ? wrong : ['--app braucht --out']).map(e => `✗ App zusammensetzen: ${e}`).join('\n')); return 1; }
+    for (const [f, text] of Object.entries(files)) { mkdirSync(dirname(join(out, f)), { recursive: true }); writeFileSync(join(out, f), text); }
+    console.log(`✓ App zusammengesetzt: ${Object.keys(files).join(', ')}`); return 0;
   }
   if (out) { mkdirSync(out, { recursive: true }); for (const f of names) writeFileSync(join(out, f), assemble(outputs[f])); }
   const count = names.reduce((n, f) => n + outputs[f].length, 0), paths = new Set(names.flatMap(f => outputs[f].map(p => p.path)));

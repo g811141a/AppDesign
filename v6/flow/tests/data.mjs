@@ -112,7 +112,7 @@ export const cases = {
   } },
   'die heutigen Apps merken nichts': { ...one, run: async ({ page, open, t }) => {
     const look = async p => p.evaluate(async () => { const s = AD.createStorage({ key: 'alt.v1' }); s.data.x = 1; const ok = s.save(); await new Promise(r => setTimeout(r, 50)); return [ok, localStorage.getItem('alt.v1'), Object.keys(localStorage), (await indexedDB.databases()).length]; }), old = await open({ app, old: true });
-    t.same('keine Datenbank, alles in localStorage wie bisher', await look(page), [true, '{"settings":{},"x":1}', ['alt.v1'], 0]); await page.evaluate(() => localStorage.clear()); t.same('alt gegen neu', await look(old), [true, '{"settings":{},"x":1}', ['alt.v1'], 0]);
+    t.same('keine Datenbank, alles in localStorage wie bisher', await look(page), [true, '{"settings":{},"x":1}', ['alt.v1'], 0]); await page.evaluate(() => localStorage.clear()); await old.waitForFunction(() => !localStorage.length); t.same('alt gegen neu', await look(old), [true, '{"settings":{},"x":1}', ['alt.v1'], 0]);
   } },
 };
 

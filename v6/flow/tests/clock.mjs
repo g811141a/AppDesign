@@ -35,11 +35,11 @@ export const cases = {
     }), [0, 'function']);
     await go(page, 9000); t.same('autosave nach 9 s noch nicht', await page.evaluate(() => saved), []); await go(page, 1500); t.same('nach 10 s', await page.evaluate(() => saved), ['b']); await go(page, 20000); t.same('ohne Änderung nicht noch einmal. pathmonitor fragt alle 10 s', await page.evaluate(() => [saved, asked]), [['b'], ['pruefe', 'pruefe', 'pruefe']]);
     t.same('mit dem Fenster endet autosave', await page.evaluate(() => { dismiss({ returnValue: 'ok' }); text = 'c'; return saved.length; }), 1); await go(page, 20000); t.same('und bleibt still', await page.evaluate(() => saved.length), 1);
-    await page.evaluate(() => { asked.length = 0; turn(true); timers = 0; }); await go(page, 3600000); t.same('im Hintergrund steht alles', await page.evaluate(() => [asked, timers]), [[], 0]); await page.evaluate(() => turn(false)); await go(page, 10); t.same('zurück: einmal nachgesehen, nicht für jede versäumte Runde', await page.evaluate(() => asked), ['pruefe']);
+    await page.evaluate(() => { asked.length = 0; turn(true); timers = 0; }); await go(page, 3600000); t.same('im Hintergrund steht alles', await page.evaluate(() => [asked, timers]), [[], 0]); await page.evaluate(() => turn(false)); await go(page, 10); t.same('zurück: einmal nachgesehen, nicht für jede versäumte Runde', await page.evaluate(() => asked), ['pruefe', 'Version']);
     t.same('beendet: kein Zeitgeber mehr', await page.evaluate(() => { asked.length = 0; flow.stop(); timers = 0; return intervals.size; }), 0); await go(page, 3600000); t.same('auch danach nicht', await page.evaluate(() => [timers, asked]), [0, []]);
   } },
-  'application fragt mit derselben Uhr': { ...one, run: async ({ page, t }) => {
-    await page.evaluate(async () => { __flow.flowTasks.push({ id: 'inner', start: flow => { window.launched = flow.container.get('application'); } }); await boot({ uses: ['application'] }); launched.launch(); });
+  'application fragt mit derselben Uhr, der Ablauf startet sie': { ...one, run: async ({ page, t }) => {
+    await page.evaluate(async () => { __flow.flowTasks.push({ id: 'inner', start: flow => { window.launched = flow.container.get('application'); } }); await boot({ uses: ['application'] }); });
     const versions = () => page.evaluate(() => asked.filter(a => a === 'Version').length); const first = await versions();
     await go(page, 599000); t.same('vor 10 Minuten nicht', [await versions() - first, await page.evaluate(() => intervals.size)], [0, 0]); await go(page, 2000); t.same('dann einmal', await versions() - first, 1);
     await page.evaluate(() => turn(true)); await go(page, 7200000); await page.evaluate(() => turn(false)); await go(page, 10); t.same('zurück nach zwei Stunden: einmal', await versions() - first, 2);
@@ -104,6 +104,7 @@ export const cases = {
 };
 const C = 'flow/clock.js', U = 'flow/usedays.js', T = 'flow/schedule.js';
 export const faults = {
+  'Der Ablauf startet application nicht': { file: 'flow/offline.js', find: "flow.container.get('application').launch();", replace: '', expect: 'dann einmal', step: 'application fragt mit derselben Uhr, der Ablauf startet sie' },
   'autosave mit eigenem Zeitgeber': { file: T, find: 'return { autosave: { repeat } };', replace: 'return {};', expect: 'im Ablauf keiner mehr', step: 'eine Uhr für alle Beans' },
   'repeat kommt bei der Bean nicht an': { file: 'flow/beans.js', find: 'make()(element, options, repeat)', replace: 'make()(element, options)', expect: 'im Ablauf keiner mehr', step: 'eine Uhr für alle Beans' },
   'pathmonitor behält seinen': { file: 'beans/pathmonitor/bean.js', find: 'timer.stop(); timer = repeat(check, 10000);', replace: 'timer = repeat(check, 10000);', expect: 'im Ablauf keiner mehr', step: 'eine Uhr für alle Beans' },
@@ -111,8 +112,8 @@ export const faults = {
   'autosave endet nicht': { file: 'beans/autosave/bean.js', find: 'running = false; timer.stop();', replace: '', expect: 'und bleibt still', step: 'eine Uhr für alle Beans' },
   'läuft im Hintergrund': { file: C, find: 'on && !page.hidden ?', replace: 'on ?', expect: 'im Hintergrund steht alles', step: 'eine Uhr für alle Beans' },
   'läuft nach dem Ende weiter': { file: T, find: 'stop(flow) { flowClocks.get(flow).stop(); }', replace: 'stop() {}', expect: 'auch danach nicht', step: 'eine Uhr für alle Beans' },
-  'application mit eigenem Zeitgeber': { file: T, find: "ownTimers.get(container.get('application'))?.(repeat);", replace: '{}', expect: 'vor 10 Minuten nicht', step: 'application fragt mit derselben Uhr' },
-  'application fragt bei der Rückkehr doppelt': { file: 'beans/application/bean.js', find: "addEventListener('visibilitychange', timer.run);", replace: "addEventListener('visibilitychange', check);", expect: 'zurück nach zwei Stunden', step: 'application fragt mit derselben Uhr' },
+  'application mit eigenem Zeitgeber': { file: T, find: "ownTimers.get(container.get('application'))?.(repeat);", replace: '{}', expect: 'vor 10 Minuten nicht', step: 'application fragt mit derselben Uhr, der Ablauf startet sie' },
+  'application fragt bei der Rückkehr doppelt': { file: 'beans/application/bean.js', find: "addEventListener('visibilitychange', timer.run);", replace: "addEventListener('visibilitychange', check);", expect: 'zurück nach zwei Stunden', step: 'application fragt mit derselben Uhr, der Ablauf startet sie' },
   'kein Tageswechsel': { file: C, find: 'if (next !== key)', replace: 'if (false)', expect: '‚heute‘ und die Fristen', step: 'über Mitternacht offen' },
   'Ansichten bleiben stehen': { file: T, find: 'onDayChange(data.redraw);', replace: '', expect: 'nach vier Tagen zurück', step: 'über Mitternacht offen' },
   'am neuen Tag nicht aufgeräumt': { file: T, find: 'recentlyDeleted?.expire();', replace: '', expect: '‚heute‘ und die Fristen', step: 'über Mitternacht offen' },
