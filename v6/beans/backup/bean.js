@@ -67,7 +67,9 @@ function createBackup({ app, storage = null, sync, list, perDevice = [], focus =
         for (const [k, v] of [['lastBackup', lastBackup], ...eigene]) if (v === undefined) delete settings[k]; else settings[k] = v;
         if (typeof glas === 'boolean') settings.glas = glas; else if (typeof settings.glas !== 'boolean') delete settings.glas;
       };
-      if (!s.replace(next, { overwrite: choice !== 'merge', amend })) return loadEnd();
+      // Im Ablauf schreibt replace in die Datenbank und antwortet später (flow/backup.js), sonst sofort
+      let done = s.replace(next, { overwrite: choice !== 'merge', amend }); if (typeof done?.then === 'function') done = await done;
+      if (!done) return loadEnd();
       appearance.refresh();
       if (dlg.open) dlg.close();
       // die App baut ihre Ansicht neu: Abgleichen bleibt in der aktuellen Ansicht, Ersetzen beginnt wie beim Start (APD-142/W-26)
@@ -84,7 +86,7 @@ function createBackup({ app, storage = null, sync, list, perDevice = [], focus =
     get last() { return last(); },
     get today() { return today(); },
     async create(anchor, { inBox = false } = {}) {
-      const file = backupFileOf(app, data());
+      const file = backupFileOf(app, store()?.contents?.() ?? data());   // contents: im Ablauf ist die Datei mehr als data
       const sharing = shareFiles([file]);   // direkt aus dem Antippen heraus, sonst blockiert Safari das Teilen-Menü
       const run = async () => {
         const result = await sharing;

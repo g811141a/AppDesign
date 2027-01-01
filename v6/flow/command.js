@@ -25,7 +25,7 @@ async function runCommand(command, target, { data, model, app = {}, allowed = ()
       data.draw(); no = refusal(); if (no) return no;                              // während der Frage kann sich etwas geändert haben
     }
     // Ohne await davor: Teilen und Drucken gehen am iPhone nur sofort nach dem Tippen
-    const { get, add, update, remove } = change; await command.execute(entry, { ...app, data: { get, add, update, remove, get entries() { return change.entries; } } });
+    const { get, add, update, remove, restore, purge } = change; await command.execute(entry, { ...app, data: { get, add, update, remove, restore, purge, get entries() { return change.entries; } } });
     // Was schon vorher nicht gestimmt hat, hält den Befehl nicht auf
     const errors = change.ids.flatMap(one => { const before = entryErrors(data.get(one), model).map(e => JSON.stringify(e)); return entryErrors(change.get(one), model).filter(e => !before.includes(JSON.stringify(e))).map(e => ({ id: one, ...e })); });
     if (errors.length) throw Object.assign(new Error(`Danach stimmt etwas nicht: ${errors.map(e => e.text).join(', ')}`), { errors });

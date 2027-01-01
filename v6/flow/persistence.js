@@ -25,7 +25,7 @@ flowTasks.push({
     // Ebene 3: Was der Benutzer eingestellt hat, steht in den Daten. Was es hier nicht gibt, z. B. aus einer neueren App, bleibt gespeichert und gilt nicht
     const { levels } = flow, valuesOf = key => { const [, bean, name] = /^([^.]+)\.(.+)$/.exec(key) ?? []; return BRIEFS[bean]?.settings[name]?.values; }, fits = (key, value) => Object.hasOwn(levels.appdesign, key) && (valuesOf(key)?.includes(value) ?? true);
     const checkSetting = (key, value) => { if (!fits(key, value)) throw new Error(Object.hasOwn(levels.appdesign, key) ? `Einstellung ‚${key}‘: ${notThere(value, valuesOf(key))}` : `Einstellung ${notThere(key, Object.keys(levels.appdesign))}`); };
-    const data = await openData({ store, model, checkSetting, waiting: () => Boolean(windows?.stack.length), typing: () => Boolean(field?.isConnected), report: reportError });
+    const data = await openData({ store, model, useBin: description.uses.includes('recentlydeleted'), device: deviceName, checkSetting, waiting: () => Boolean(windows?.stack.length), typing: () => Boolean(field?.isConnected), report: reportError });
     // Gelesen wird bei jeder Frage neu. So gilt sofort, was hier oder in einem anderen Fenster eingestellt wird, und eine Ansicht, die danach fragt, zeichnet neu
     Object.defineProperty(levels, 'user', { configurable: true, get: () => Object.fromEntries(Object.entries(data.settings).filter(([key, value]) => fits(key, value))) });
     const leave = () => { if (document.hidden && data.unsaved.length) data.save(); };   // beim Verlassen der App noch ein Versuch

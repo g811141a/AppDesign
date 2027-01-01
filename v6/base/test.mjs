@@ -69,6 +69,7 @@ part('Datei von außen', 'checkdata.js', () => {
   // Nichts übernehmen
   is('kein lesbarer Inhalt', ['', 'kein Backup', '{"items":[{"id":"a"'].map(x => run(x)), Array(3).fill({ error: 'content', data: null, problems: [], clockOff: false }));
   is('nicht von dieser App', ['null', '5', '"x"', '[]', '{}', '{"trips":[]}', '{"items":{}}', '{"items":null}'].map(x => run(x).error), Array(8).fill('app'));
+  const asked = []; is('was nur eine App prüft', [() => 'app', () => null, (data, wrong, latest) => { asked.push(data.x, latest); wrong(['x'], 'type', null); return null; }].map(more => { const { error, data, problems } = run({ items: [], x: 1, savedAt: NOW + 5 }, { more }); return [error, data?.x ?? null, problems]; }), [['app', null, []], [null, 1, []], [null, 1, [{ path: ['x'], reason: 'type', title: null }]]]); is('bekommt den Inhalt und bis wann ein Zeitpunkt gilt', asked, [1, NOW + 5]);
   const text = '{"items":[]}'; is('zu groß erst über der Grenze', [text.length, text.length - 1, undefined].map(largest => run(text, { largest }).error), [null, 'size', null]);
   is('die Grenze ohne Angabe', [5e7, 5e7 + 1].map(n => checkData({ length: n, toString: () => text }, about).error), [null, 'size']);
   // Ältere Dateien: Was fehlt, ist kein Fehler

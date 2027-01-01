@@ -2,13 +2,14 @@
 
 // Benutzt von ‚Backup laden‘ (readBackup in beans/backup/bean.js). Was ‚Ohne sie weiter‘ weglässt und was der Benutzer dazu liest, steht in beans/backup/problems.js
 // checkData(text, Beschreibung wie bei createSync) → { error, data, problems, clockOff }
+//   more(data, wrong, latest) → null oder ein error: was nur diese App prüft. wrong(path, reason, title) meldet einen falschen Wert, nach latest liegt ein Zeitpunkt in der Zukunft
 //   error     null oder der Grund, nichts zu übernehmen: 'size' (zu groß) · 'content' (kein lesbarer Inhalt) · 'app' (nicht von dieser App)
 //   data      der ganze Inhalt, auch mit falschen Werten. Unbekanntes ist kein Fehler und bleibt darin
 //   problems  alle falschen Werte auf einmal: [{ path, reason, title }], path z. B. ['trips', 2, 'metaAt', 'start'], title der Name des Eintrags
 //             reason: 'type' (falsche Art) · 'missing' (fehlt) · 'twice' (Kennung doppelt) · 'future' (Zeitpunkt nach dem Backup und nach jetzt)
 //   clockOff  das Backup selbst kommt aus der Zukunft, eine der beiden Uhren geht falsch (11.7)
 // largest: Zeichen, rund zehnmal so viel, wie der Speicher des Browsers fasst
-function checkData(text, { list, sub, subAt = `${sub}At`, maxFields = [], recentlyDeleted = null, largest = 50_000_000, now = Date.now() }) {
+function checkData(text, { list, sub, subAt = `${sub}At`, maxFields = [], recentlyDeleted = null, largest = 50_000_000, now = Date.now(), more = null }) {
   const none = error => ({ error, data: null, problems: [], clockOff: false });
   if (text.length > largest) return none('size');
   let data; try { data = JSON.parse(text); } catch { return none('content'); }
@@ -41,5 +42,6 @@ function checkData(text, { list, sub, subAt = `${sub}At`, maxFields = [], recent
   if (recentlyDeleted) each(recentlyDeleted, (x, path) => { if (gone(x, path)) entry(x.item, [...path, 'item']); });
   if (!absent(data.settings) && !isObject(data.settings)) wrong(['settings'], 'type', null);
   if (!absent(data.savedAt) && !isTime(data.savedAt)) wrong(['savedAt'], 'type', null);
+  const other = more?.(data, wrong, latest); if (other) return none(other);
   return { error: null, data, problems, clockOff: isTime(data.savedAt) && clockIsOff(data.savedAt, now) };
 }

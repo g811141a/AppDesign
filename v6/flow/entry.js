@@ -7,11 +7,19 @@
 //   items/<Kennung>/          true: Es gibt ihn. Gelöscht heißt, das fehlt, seine Felder bleiben liegen. Jede Änderung an einem Feld erneuert den Zeitpunkt,
 //                             deshalb gilt wie beim Eintrag: gelöscht bleibt gelöscht, außer er wurde danach geändert, und dann ist er ganz wieder da
 //   items/<Kennung>/#         sein Platz in der Reihenfolge, eine Zahl
+//   #deleted                  { at, on }: in ‚Zuletzt gelöscht‘, wann und auf welchem Gerät. Sein Zeitpunkt gilt wie der einer Änderung: Wurde der Eintrag danach geändert, ist er wieder da.
+//                             Wiederhergestellt heißt, es ist geleert. So gehen Löschen und Wiederherstellen denselben Weg wie jede Änderung, und alle Felder behalten ihre Zeitpunkte
 //   (leerer Name)             true bei jedem neu angelegten Eintrag: So gilt auch einer ohne Inhalt als geändert
 const itemKey = key => /^items\/(.+)\/([^/]*)/s.exec(key) ?? [];   // → [, Kennung, feld], leer: kein Untereintrag
 const isName = key => /^[^/#]+$/.test(key);   // Alles andere kennt nur eine neuere App: Es bleibt gespeichert, zu sehen ist es nicht
 const isRecord = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const freezeAll = v => { if (v !== null && typeof v === 'object') { Object.values(v).forEach(freezeAll); Object.freeze(v); } return v; };
+
+// { at, on }, solange der Eintrag in ‚Zuletzt gelöscht‘ liegt, sonst null
+const binOf = ({ values, at }) => { const bin = values['#deleted']; return Number.isFinite(bin?.at) && lastChange(at) === (at['#deleted'] ?? 0) ? bin : null; };
+
+// Zwei gespeicherte Stände desselben Eintrags sind gleich, mit allen Zeitpunkten. Ein fehlender Zeitpunkt ist dasselbe wie 0
+const isSameRecord = (a, b) => [[a, b], [b, a]].every(([x, y]) => Object.keys(x.values).every(k => JSON.stringify(x.values[k]) === JSON.stringify(y.values[k])) && Object.keys(x.at).every(k => x.at[k] === (y.at[k] ?? 0)));
 
 // Kennung, nach der Zeit sortierbar (UUID Version 7): Nach Kennung sortiert steht ein neuer Eintrag hinten, auch zwei aus derselben Millisekunde
 let lastId = 0;

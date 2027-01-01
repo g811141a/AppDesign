@@ -15,12 +15,14 @@
 //   r.items (nur lesen, zuletzt gelöscht oben, ohne Abgelaufenes) · r.remove(item) · r.restore(id) · r.purge(id) · r.purgeAll() · r.daysLeft(id)
 //   r.entryHtml() · r.listHtml({ current, end }) · r.noticeHtml(id) · r.actions(row)
 //   r.on('change' | 'restore' | 'purge' | 'open' | 'close', fn) → abmelden; restore meldet { id, item, origin: 'notice' | 'menu' }
+// Im Ablauf ist data keine Funktion, sondern was in flow.app.data liegt: { items, remove(item), restore(id) → Eintrag, purge(ids) } (flow/backup.js). Die Frist räumt dort der Ablauf auf
 // CSS nur unter .ad-recentlydeleted… (Kachel, Anzahl, Hinweis zur Frist, Zeile, Hinweis über der Vorschau).
 function createRecentlydeleted(root, { data, list, field = 'recentlyDeleted', days = 30, nouns = null, label = x => x.title || '',
   detail = () => '', question = null } = {}) {
   nouns ||= ['Eintrag', 'Einträge', 'Dieser Eintrag'];   // Einzahl, Mehrzahl, ‚Dieser …‘ (Hinweis über der Vorschau)
   const hoerer = { change: new Set(), restore: new Set(), purge: new Set(), open: new Set(), close: new Set() };
   const melde = (name, info) => hoerer[name].forEach(fn => { try { fn(info); } catch (e) { console.error(e); } });
+  // Wo ‚Zuletzt gelöscht‘ liegt. In einer App ohne Ablauf in ihren Daten, im Feld field
   const store = () => { const d = data?.(); if (!d) return null; if (!Array.isArray(d[field])) d[field] = []; return d; };
   // Restzeit in ganzen Kalendertagen (auch über die Zeitumstellung): am Tag des Löschens `days`, danach je Tag einer weniger, bei 0 endgültig weg
   const left = at => recentlyDeletedLeft(at, days);
@@ -28,45 +30,60 @@ function createRecentlydeleted(root, { data, list, field = 'recentlyDeleted', da
   const countText = n => `${n} ${n === 1 ? nouns[0] : nouns[1]}`;
   const leftText = n => n === 1 ? 'noch 1 Tag' : `noch ${n} Tage`;
   const inDays = n => n === 1 ? 'in 1 Tag' : `in ${n} Tagen`;
-  // Abgelaufenes fällt weg; true, wenn etwas wegfiel
-  function expire() {
-    const d = store(); if (!d) return false;
-    const vorher = d[field].length;
-    d[field] = d[field].filter(x => x && typeof x.id === 'string' && x.item && Number.isFinite(x.at) && left(x.at) > 0);
-    return d[field].length !== vorher;
-  }
-  const find = id => (store()?.[field] || []).find(x => x.id === id);
-  const sorted = () => { expire(); return [...(store()?.[field] || [])].sort((a, b) => b.at - a.at); };
+  const inData = {
+    // Abgelaufenes fällt weg; true, wenn etwas wegfiel
+    expire() {
+      const d = store(); if (!d) return false;
+      const vorher = d[field].length;
+      d[field] = d[field].filter(x => x && typeof x.id === 'string' && x.item && Number.isFinite(x.at) && left(x.at) > 0);
+      return d[field].length !== vorher;
+    },
+    get items() { return store()?.[field] || []; },
+    // den Eintrag in data.deleted schreibt createSync beim Speichern
+    remove(item) {
+      const d = store(); if (!d) return false;
+      d[list] = (d[list] || []).filter(e => e.id !== item.id);
+      d[field] = [{ id: item.id, item: structuredClone(item), at: Date.now(), on: deviceName() }, ...d[field].filter(x => x.id !== item.id)];
+    },
+    restore(id) {
+      const d = store(), { item } = find(id);
+      d[field] = d[field].filter(y => y.id !== id);
+      d.deleted = (d.deleted || []).filter(y => y.id !== id);
+      d[list] = [...(d[list] || []).filter(e => e.id !== id), item];
+      return item;
+    },
+    purge(ids) {
+      const d = store();
+      for (const id of ids) { const t = (d.deleted || []).find(y => y.id === id); if (t) t.purged = true; }
+      d[field] = d[field].filter(y => !ids.includes(y.id));
+    },
+  };
+  const source = typeof data === 'object' && data ? data : inData, expire = () => source.expire?.() ?? false;
+  const find = id => source.items.find(x => x.id === id);
+  const sorted = () => { expire(); return source.items.filter(x => left(x.at) > 0).sort((a, b) => b.at - a.at); };
   const bean = {
     get items() { return sorted(); },
     daysLeft(id) { const x = find(id); return x ? Math.max(0, left(x.at)) : 0; },
-    // verschiebt item aus der Liste der App nach ‚Zuletzt gelöscht‘ (ohne Abfrage); den Eintrag in data.deleted schreibt createSync beim Speichern
+    // verschiebt item aus der Liste der App nach ‚Zuletzt gelöscht‘ (ohne Abfrage)
     remove(item) {
-      const d = store(); if (!d || !item) return;
-      d[list] = (d[list] || []).filter(e => e.id !== item.id);
-      d[field] = [{ id: item.id, item: structuredClone(item), at: Date.now(), on: deviceName() }, ...d[field].filter(x => x.id !== item.id)];
+      if (!item || source.remove(item) === false) return;
       expire();
       liveregion.announce(`‚${label(item)}‘ nach ‚Zuletzt gelöscht‘ verschoben`);
       melde('change');
     },
     restore(id, origin = 'menu') {
-      const d = store(), x = find(id); if (!d || !x) return;
-      d[field] = d[field].filter(y => y.id !== id);
-      d.deleted = (d.deleted || []).filter(y => y.id !== id);
-      d[list] = [...(d[list] || []).filter(e => e.id !== id), x.item];
-      liveregion.announce(`‚${label(x.item)}‘ wiederhergestellt`);
-      melde('change'); melde('restore', { id, item: x.item, origin });
+      const item = find(id) && source.restore(id); if (!item) return;
+      liveregion.announce(`‚${label(item)}‘ wiederhergestellt`);
+      melde('change'); melde('restore', { id, item, origin });
     },
     purge(id) {
-      const d = store(); if (!d || !find(id)) return;
-      d[field] = d[field].filter(y => y.id !== id);
-      const t = (d.deleted || []).find(y => y.id === id); if (t) t.purged = true;
+      if (!find(id)) return;
+      source.purge([id]);
       melde('change'); melde('purge', { id });
     },
     purgeAll() {
-      const d = store(); if (!d || !d[field].length) return;
-      for (const x of d[field]) { const t = (d.deleted || []).find(y => y.id === x.id); if (t) t.purged = true; }
-      const ids = d[field].map(x => x.id); d[field] = [];
+      const ids = source.items.map(x => x.id); if (!ids.length) return;
+      source.purge(ids);
       melde('change'); ids.forEach(id => melde('purge', { id }));
     },
     entryHtml() {

@@ -14,7 +14,7 @@ export function create() {
   const openStore = (app, { format = 1, raise = (id, entry) => entry } = {}) => {
     if (!apps.has(app)) apps.set(app, { entries: new Map(), deleted: new Map(), files: new Map(), copies: [], format: null, previous: null });
     const data = apps.get(app); let current = format;
-    const check = () => { if (data.format !== null && data.format !== current) fail('VersionError'); };
+    const check = changes => { if (changes && !(isObject(changes) && Object.values(changes).every(e => isEntry(e) || e?.deleted > 0))) throw new TypeError('storage: Eintrag braucht values und at oder deleted'); if (data.format !== null && data.format !== current) fail('VersionError'); };
     return {
       get format() { return current; },
       async upgrade() {
@@ -23,9 +23,14 @@ export function create() {
         Object.assign(data, { entries, previous: { format: current, at: Date.now(), entries: Object.fromEntries(data.entries) }, format }); current = format;
       },
       async previous() { return structuredClone(data.previous); },
+      async load(changes, { replace = false } = {}) {
+        if (!replace) return this.write(changes);
+        check(changes); if (device.databaseFull) fail('QuotaExceededError');
+        const copy = Object.entries(structuredClone(changes)), copies = [...data.copies, ...[...data.entries].filter(([, e]) => !isEntry(e)).map(([id, value]) => ({ id, value, at: Date.now() }))];
+        Object.assign(data, { entries: new Map(copy.filter(([, e]) => !e.deleted)), deleted: new Map(copy.filter(([, e]) => e.deleted).map(([id, e]) => [id, e.deleted])), copies, format: current });
+      },
       async write(changes) {
-        if (!isObject(changes) || !Object.values(changes).every(e => isEntry(e) || e?.deleted > 0)) throw new TypeError('storage: Eintrag braucht values und at oder deleted');
-        check();
+        check(changes);
         const copy = structuredClone(changes), entries = new Map(data.entries), deleted = new Map(data.deleted), copies = [...data.copies];
         for (const [id, mine] of Object.entries(copy)) {
           const found = entries.get(id), before = isEntry(found) ? found : null; if (found !== undefined && !before) copies.push({ id, value: found, at: Date.now() });

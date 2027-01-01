@@ -1,6 +1,6 @@
 {
   "source": "fassung/5.26.0",
-  "code": "bbffcccd7a6431d0",
+  "code": "b62c2bc2db6d5a4c",
   "rings": {
     "listed": [],
     "withoutBase": [],
@@ -76,7 +76,7 @@
       "application": ["createApplication"],
       "autosave": ["createAutosave"],
       "backup": ["connectReport","createBackup"],
-      "base": ["ICONS","changedAt","esc","lastChange","mergeEntry"],
+      "base": ["ICONS","changedAt","clockIsOff","deviceName","esc","lastChange","mergeEntry","recentlyDeletedLeft"],
       "commands": ["createCommands"],
       "dateformatter": ["dateformatter"],
       "datepicker": ["createDatepicker"],
@@ -93,6 +93,7 @@
       "notice": ["createNotice"],
       "pathmonitor": ["pathmonitor"],
       "port:storage": ["pageStorage","storagePort"],
+      "port:sync": ["filled","syncPort","syncViews"],
       "presentation": ["presentation"],
       "quicklook": ["createQuicklook","reportPreview"],
       "recentlydeleted": ["createRecentlydeleted"],

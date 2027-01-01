@@ -58,6 +58,13 @@ export async function contract(port, t, device) {
   t.same('ein Fenster mit der alten Fassung schreibt nicht mehr dazwischen', [await nameOf(() => v1.write({ a: E({ t: 'alt' }, 9) })), (await v3.read('a')).values.t, await nameOf(() => v1.readAll()), v1.format, v3.format], ['VersionError', 'A<1', 'VersionError', 1, 3]);
   const v2 = port.openStore('format', { format: 2, raise: up }); await v2.upgrade(); await v2.write({ a: E({ n: 5 }, 9) }); await v3.upgrade(); t.same('eine ältere App liest und schreibt, ohne etwas umzubauen, und das Format bleibt das neuere', [(await v3.read('a')).values, (await v3.previous()).format, v2.format, await nameOf(() => v3.write({ b: E({ t: 'B2' }, 9) }))], [{ t: 'A<1', n: 5 }, 1, 3, 'kein Fehler']);
   const fresh = port.openStore('format-neu', { format: 3, raise: up }); await fresh.upgrade(); await fresh.write({ a: E({ t: 'A' }, 1) }); await port.openStore('format-neu', { format: 3, raise: up }).upgrade(); t.same('neu angelegt: schon im Format der App, auch nach dem nächsten Start', [(await fresh.read('a')).values.t, await fresh.previous()], ['A', null]);
+  // Ein Backup laden (load): dazu oder an die Stelle von allem, ganz oder gar nicht
+  const l = port.openStore('laden'), held = async () => { const { entries, deleted } = await l.readAll(); return [Object.fromEntries(Object.entries(entries).map(([id, e]) => [id, e.values.t])), deleted]; }; await l.write({ a: E({ t: 'A' }, 5), b: E({ t: 'B' }, 5), d: { deleted: 5 } });
+  await l.load({ a: E({ t: 'älter' }, 4), b: E({ t: 'neuer' }, 6), c: E({ t: 'C' }, 1), d: E({ t: 'vorher gelöscht' }, 5) }); t.same('dazu: je Feld gilt das Neuere, wie bei write', await held(), [{ a: 'A', b: 'neuer', c: 'C' }, { d: 5 }]);
+  t.same('falsche Form', await nameOf(() => l.load({ a: { t: 1 } }, { replace: true })), 'TypeError'); await device('Datenbank voll'); for (const replace of [false, true]) await t.fails(`voll, ${replace ? 'ersetzen' : 'dazu'}`, () => l.load({ a: E({ t: 'X' }, 9), neu: E({ t: 'N' }, 9) }, { replace }), 'QuotaExceededError'); await device('wieder frei');
+  await l.recover(); t.same('danach ist alles wie vorher, auch nach dem nächsten Start', [await held(), (await l.readAll()).pending], [[{ a: 'A', b: 'neuer', c: 'C' }, { d: 5 }], []]);
+  await l.load({ a: E({ t: 'alt' }, 1), e: { deleted: 2 } }, { replace: true }); t.same('ersetzt: auch Neueres ist weg, und was gelöscht war', await held(), [{ a: 'alt' }, { e: 2 }]); await l.load({}, { replace: true }); t.same('auch durch nichts', await held(), [{}, {}]);
+  await v1.load({}).then(() => 'ging', e => e.name).then(name => t.same('nicht in ein anderes Format', name, 'VersionError'));
   // Dateien
   await s.writeFile('f', new Blob([new Uint8Array([0, 200, 3])], { type: 'image/png' })); const f = await s.readFile('f'); t.same('Datei mit Art', [f.type, ...new Uint8Array(await f.arrayBuffer())], ['image/png', 0, 200, 3]); await device('Datei voll'); await t.fails('Datei passt nicht', () => s.writeFile('f', new Blob(['neu'])), 'QuotaExceededError'); await device('wieder frei'); t.same('Datei passt nicht: die alte bleibt', (await s.readFile('f')).size, 3); await s.writeFile('f', null); t.same('Datei gelöscht', await s.readFile('f'), null);
   // Unlesbares
@@ -65,6 +72,7 @@ export async function contract(port, t, device) {
   await t.fails('unlesbarer Eintrag', () => s.read('kaputt'), 'NotReadableError'); await s.write({ kaputt: E({ t: 1 }, 1) });
   t.same('Unlesbares bleibt als Kopie', [(await s.read('kaputt')).values, (await s.copies()).map(({ id, value }) => [id, value])], [{ t: 1 }, [['kaputt', { alt: 'Rom' }]]]);
   await device('Eintrag unlesbar'); await s.write({ kaputt: { deleted: 9 } }); t.same('auch beim Löschen', [await s.read('kaputt'), (await s.copies()).length], [null, 2]);
+  await device('Eintrag unlesbar'); await s.load({}, { replace: true }); t.same('und beim Ersetzen', [(await s.readAll()).unreadable, (await s.copies()).length], [[], 3]);
 }
 
 export const devices = {
@@ -169,6 +177,17 @@ export const browser = {
       const e = await s.recover().then(() => null, e => e.name), r = await s.readAll(); IDBObjectStore.prototype.put = put; return [e, Object.fromEntries(Object.entries(r.entries).map(([id, x]) => [id, x.values.t])), r.deleted, r.pending.sort(), notes().length];
     }), ['QuotaExceededError', { a: 10, b: 2, neu: 4 }, { c: 9, d: 5 }, ['a', 'c', 'd', 'neu'], 3]);
   },
+  'Backup laden': async ({ page, t }) => {
+    await ready(page); t.same('dazu: keine Notiz, auch nicht, wenn es scheitert', await page.evaluate(async () => { await s.write({ a: E({ t: 1 }, 1) }); const { put } = IDBObjectStore.prototype, seen = []; IDBObjectStore.prototype.put = function (...a) { seen.push(notes().length); return put.apply(this, a); };
+      await s.load({ a: E({ t: 2 }, 2) }); IDBObjectStore.prototype.put = () => { throw new DOMException('voll', 'QuotaExceededError'); }; const e = await s.load({ a: E({ t: 3 }, 3) }).then(() => null, e => e.name); IDBObjectStore.prototype.put = put; return [Math.max(...seen), e, notes().length, (await s.read('a')).values.t]; }), [0, 'QuotaExceededError', 0, 2]);
+    t.same('ersetzt: Eine liegen gebliebene Notiz bringt nichts zurück, auch wenn das Aufräumen nicht mehr dazu kam', await page.evaluate(async () => { localStorage.setItem('packliste.pending.1.alt', JSON.stringify({ a: E({ t: 9 }, 9), weg: E({ t: 9 }, 9) })); const { removeItem } = Storage.prototype; Storage.prototype.removeItem = () => { throw new Error('beendet'); };
+      await s.load({ a: E({ t: 1 }, 1) }, { replace: true }); Storage.prototype.removeItem = removeItem; const left = notes().length, read = await s.readAll(); await s.recover(); return [left, Object.keys(read.entries), read.pending, notes().length, (await s.read('a')).values.t, await s.read('weg')]; }), [1, ['a'], [], 0, 1, null]);
+    t.same('danach gilt eine neue Notiz wieder', await page.evaluate(async () => { localStorage.setItem('packliste.pending.1.neu', JSON.stringify({ a: E({ t: 5 }, 5) })); await s.recover(); return [(await s.read('a')).values.t, notes().length]; }), [5, 0]);
+    t.same('scheitert das Ersetzen mittendrin, bleibt auch die Notiz', await page.evaluate(async () => { localStorage.setItem('packliste.pending.1.neu', JSON.stringify({ a: E({ t: 6 }, 6) })); const { put } = IDBObjectStore.prototype; let n = 0; IDBObjectStore.prototype.put = function (...a) { if (++n === 3) throw new DOMException('voll', 'QuotaExceededError'); return put.apply(this, a); };
+      const e = await s.load({ x: E({ t: 1 }, 1), y: E({ t: 1 }, 1), z: E({ t: 1 }, 1) }, { replace: true }).then(() => null, e => e.name); IDBObjectStore.prototype.put = put; const { entries, pending } = await s.readAll(); return [e, Object.keys(entries), entries.a.values.t, pending]; }), ['QuotaExceededError', ['a'], 6, ['a']]);
+    t.same('was der Browser nicht hergibt, hält das Ersetzen nicht auf', await page.evaluate(async () => { await s.write({ b: E({ t: 1 }, 1) }); const p = IDBObjectStore.prototype, { get } = p; p.get = function (id) { const r = get.call(this, id); if (id !== 'b') return r; const bad = new EventTarget(); Object.defineProperty(bad, 'error', { value: new DOMException('kaputt', 'UnknownError') }); setTimeout(() => bad.onerror(new Event('error'))); return bad; };
+      const e = await s.load({ c: E({ t: 1 }, 1) }, { replace: true }).then(() => null, e => e.name); p.get = get; return [e, Object.keys((await s.readAll()).entries)]; }), [null, ['c']]);
+  },
   'Anheben, echte Fenster': async ({ page, context, url, t }) => {
     const start = async p => { await ready(p); await p.evaluate(() => { window.up = (id, e, from) => { e.values.t += `<${from}`; return e; }; window.v2 = __ports.port.openStore('packliste', { format: 2, raise: up }); }); return p; }; await start(page);
     await page.evaluate(() => s.write(Object.fromEntries(Array.from({ length: 300 }, (_, i) => [`e${1000 + i}`, E({ t: `${i}` }, 1)])))); const other = await start(await context.newPage().then(async p => { await p.goto(url); return p; }));
@@ -257,4 +276,9 @@ export const faults = {
   'neuere Notiz übernommen': { file: STORE, find: 'if (from > current || current !== format) return null;', replace: '', expect: 'neueren App bleibt' },
   'Format nicht gemerkt': { file: STORE, find: "info.put(current, 'format'); else checkFormat", replace: 'void 0; else checkFormat', expect: 'neu angelegt' },
   'Anheben blockiert': { file: STORE, find: 'db.onversionchange = db.onclose', replace: 'db.onclose', expect: 'Anheben' },
+  'Laden schreibt eine Notiz': { file: STORE, find: 'await commit(changes, { replace, kept });', replace: "note(`${prefix}${current}.x`, changes); await commit(changes, { replace, kept });", expect: 'keine Notiz' },
+  'Ersetzen räumt nicht auf': { file: STORE, find: 'entries.clear(); deleted.clear();', replace: '', expect: 'auch Neueres ist weg' },
+  'alte Notizen gelten weiter': { file: STORE, find: "info.put(kept, 'outdated');", replace: '', expect: 'bringt nichts zurück' },
+  'Unlesbares weg': { file: STORE, find: 'if (!isEntry(r.result)) setAside(unreadable, id, r.result); cleared();', replace: 'cleared();', expect: 'und beim Ersetzen' },
+  'falsche Form geladen': { file: STORE, find: 'check(changes); const kept', replace: 'const kept', expect: 'falsche Form' },
 };

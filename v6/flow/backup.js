@@ -1,0 +1,55 @@
+/* ---------- Aufgaben recentlyDeleted und backup: verbinden beide Beans mit den Daten (Zentralkern-Architektur 11.3 bis 11.6) ---------- */
+
+// recentlydeleted bekommt als data, was in flow.app.data liegt. Die Frist ist ihre Einstellung days. Was abgelaufen ist, räumt der Ablauf weg: beim Start und danach die Uhr (Teil C)
+// app.recentlyDeleted: expire() prüft die Frist. Bis es weggeräumt ist, zeigt die Bean Abgelaufenes trotzdem nicht
+const recentlyDeletedLeftNow = flow => { const days = flow.settings.get('recentlydeleted.days'); return at => days > 0 ? recentlyDeletedLeft(at, days) : Infinity; };   // ohne brauchbare Frist bleibt alles liegen
+flowTasks.push({
+  id: 'recentlyDeleted',
+  settings: flow => ({ recentlydeleted: { list: backupList(flow), data: {
+    get items() { return flow.app.data.recentlyDeleted; }, remove: entry => { flow.app.data.remove(entry); }, restore: id => flow.app.data.restore(id),
+    purge(ids) { const t = flow.app.data.transaction(); ids.forEach(id => t.purge(id)); t.commit(); },
+  } } }),
+  start(flow) {
+    if (!flow.description.uses.includes('recentlydeleted')) return undefined;
+    const expire = () => { const left = recentlyDeletedLeftNow(flow); flow.app.data.expire(at => left(at) <= 0); }; expire(); return { expire };
+  },
+});
+
+// app.backup ist die Bean backup. Sie bekommt hier app, sync, list und storage. Die Datei schreibt und liest backupfile.js, geladen wird ganz oder gar nicht (load in data.js)
+// Was nur dieses Gerät betrifft, steht nicht in der Datei: letztes Backup, Darstellung und Glas bleiben beim Laden, wie sie sind
+const backupList = flow => flow.settings.get('backup.list') ?? 'entries';   // Name der Liste in der Datei. Er bleibt für immer, denn so steht er in jedem Backup
+flowTasks.push({
+  id: 'backup',
+  settings(flow) {
+    const { description } = flow, { model } = description, list = backupList(flow), data = () => flow.app.data, options = () => ({ app: description.id, format: data().format, list });
+    const names = new Map(), learn = (id, item) => { if (filled(item?.title)) names.set(id, String(item.title)); };   // wie ein Untereintrag im Bericht heißt
+    const fields = { ...Object.fromEntries(Object.keys(model.fields).map(f => [f, `${model.entry}.${f}`])), ...Object.fromEntries(Object.keys(model.items?.fields ?? {}).map(f => [`items.${f}`, `${model.items.entry}.${f}`])) };
+    // flow.text ersetzt erst eine spätere Aufgabe, deshalb fragt jeder Zugriff neu
+    const labels = Object.defineProperties({}, Object.fromEntries(Object.entries(fields).map(([name, key]) => [name, { enumerable: true, get: () => flow.text(key) }]))), noun = () => flow.text(model.entry);
+    const nouns = Object.defineProperties([], Object.fromEntries([0, 1, 2].map(i => [i, { enumerable: true, get: noun }])));
+    const base = syncPort.create({ list, sub: 'items', nouns, labels, recentlyDeleted: 'recentlyDeleted', app: document.title }), check = moreChecks(description.id);
+    const engine = { ...base, config: { ...base.config, more(file, wrong, latest) { for (const row of file[list]) for (const [id, item] of Object.entries(row?.items ?? {})) learn(id, item); return check(file, wrong, latest); } },
+      merge(_, { state }) { for (const e of data().entries) for (const item of e.items ?? []) learn(item.id, item); const { changes, stats } = mergeBackup(data().state(), state, { left: recentlyDeletedLeftNow(flow), now: Date.now, hasItems: Boolean(model.items) }); return { data: { changes }, stats }; } };
+
+    // Die Einstellungen dieses Geräts hält die Bean storage. Fehlt sie, steht dasselbe an derselben Stelle
+    const key = `${description.id}.device`, own = { settings: {} }; if (!description.uses.includes('storage')) try { own.settings = JSON.parse(storagePort.readNow(key))?.settings ?? {}; } catch { /* unlesbar oder gesperrt: noch kein Backup */ }
+    const device = { get data() { return pageStorage()?.data ?? own; }, save: () => { if (pageStorage()) return pageStorage().save(); try { storagePort.writeNow(key, JSON.stringify(own)); return true; } catch { return false; } } };
+    let file = null, from = null; const fileNow = () => { const { entries } = data(); if (from !== entries || !file) { file = toBackup(data().state(), options()); from = entries; } return file; };
+    const storage = {
+      // So kennt ihn die Bean: die Liste, ‚Zuletzt gelöscht‘ und Vermerke wie in der Datei, aber die Einstellungen dieses Geräts
+      get data() { return { ...fileNow(), settings: device.data.settings }; }, save: () => device.save(), contents: () => toBackup(data().state(), options()),
+      normalize(read) {
+        const state = raiseBackup(fromBackup(read, options()), read.format, data().format, model);
+        return { ...toBackup(state, options()), state };
+      },
+      async replace({ state, changes = allChanges(state) }, { overwrite }) {
+        try { await data().load(changes, { replace: overwrite }); return true; } catch (e) {
+          const full = e.name === 'QuotaExceededError'; if (!full) reportError(e);
+          await presentation.present('alert', { title: 'Nicht gespeichert', message: `${full ? 'Das Backup passt nicht in den Speicher. ' : ''}Deine bisherigen Daten sind unverändert.` }).result; return false;
+        }
+      },
+    };
+    return { backup: { app: document.title, list, storage, sync: { ...engine, ...syncViews(engine, { subLabel: id => names.get(id) ?? id }) } } };
+  },
+  start: flow => flow.description.uses.includes('backup') ? flow.container.get('backup') : undefined,
+});
