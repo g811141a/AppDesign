@@ -37,6 +37,7 @@ export async function contract(port, t, device) {
   t.same('nicht speicherbarer Wert', [await nameOf(() => s.write({ a: E({ t: 9 }, 9), bad: { values: { f() {} }, at: { f: 9 } } })), (await s.read('a')).values.t, await s.read('bad')], ['DataCloneError', 1, null]);
   for (const [what, bad] of [['Zahl', 5], ['ohne at', { values: {} }], ['Zeitpunkt als Text', { values: { t: 9 }, at: { t: '9' } }], ['leeres Löschen', { deleted: 0 }], ['null', null]]) t.same(`unbrauchbarer Eintrag, ${what}`, [await nameOf(() => s.write({ a: E({ t: 9 }, 9), bad })), (await s.read('a')).values.t, await nameOf(() => s.read('bad'))], ['TypeError', 1, 'kein Fehler']);
   await device('Datenbank voll'); await t.fails('Datenbank voll', () => s.write({ a: E({ t: 9 }, 9), c: E({ t: 9 }, 9) }), 'QuotaExceededError'); await device('wieder frei'); t.same('Datenbank voll: kein Eintrag ist geändert', [(await s.read('a')).values.t, await s.read('c')], [1, null]);
+  const keptOf = async () => { try { await s.write({ rest: E({ t: 1 }, 1), rest2: E({ t: 1 }, 1) }); return 'gespeichert'; } catch (e) { return e.kept; } }; await device('Datenbank voll'); const noted = await keptOf(); await device('voll'); const lost = await keptOf(); await device('wieder frei'); t.same('scheitert es, sagt der Fehler, ob die Änderung als Notiz einen Neustart übersteht', [noted, lost], [true, false]);
   // Endgültig gelöscht
   await s.write({ b: { deleted: 5 } }); t.same('gelöscht', await s.read('b'), null); await s.write({ b: E({ t: 'alt' }, 5) }); t.same('gelöscht bleibt gelöscht', await s.read('b'), null); await s.write({ b: E({ t: 'neu' }, 6) }); t.same('danach geändert gilt', (await s.read('b'))?.values, { t: 'neu' });
   await s.write({ b: { deleted: 5 } }); t.same('älteres Löschen nimmt nichts weg', (await s.read('b'))?.values, { t: 'neu' }); await s.write({ nie: { deleted: 5 } }); await s.write({ nie: E({ t: 1 }, 4) }); t.same('vor dem Eintrag gelöscht', await s.read('nie'), null);
@@ -159,7 +160,7 @@ export const browser = {
       const open = IDBFactory.prototype.open; IDBFactory.prototype.open = () => { throw new DOMException('weg', 'UnknownError'); }; const f = await __ports.port.openStore('neu').readAll().then(() => null, e => e.name); IDBFactory.prototype.open = open; return [e, f];
     }), ['UnknownError', 'UnknownError']);
     t.same('dasselbe, wenn nur noch das Lesen der Einträge scheitert und danach die Verbindung weg ist', await page.evaluate(async () => {
-      const p = IDBObjectStore.prototype, { get, getAll } = p; p.get = () => { throw new DOMException('Verbindung weg', 'UnknownError'); }; p.getAll = function (...a) { return this.name === 'entries' ? p.get() : getAll.apply(this, a); };
+      const p = IDBObjectStore.prototype, { get, getAll } = p; p.get = function (...a) { if (this.name === 'info') return get.apply(this, a); throw new DOMException('Verbindung weg', 'UnknownError'); }; p.getAll = function (...a) { return this.name === 'entries' ? p.get() : getAll.apply(this, a); };
       const e = await s.readAll().then(() => null, e => e.name); Object.assign(p, { get, getAll }); return e;
     }), 'UnknownError');
     t.same('Notizen, die nicht in die Datenbank passen, gehören trotzdem dazu', await page.evaluate(async () => {
@@ -214,9 +215,10 @@ export const faults = {
   'Antwort nicht gelesen': { file: PORT, find: 'await navigator.storage.persist()', replace: 'navigator.storage.persist()', expect: 'nicht gewährt' },
   'zweimal gefragt': { file: PORT, find: 'await navigator.storage.persisted() || ', replace: '', expect: 'fragt nicht noch einmal' },
   'ohne Zusammenführen': { file: MERGE, find: 'before ? merge(mine, before) : mine', replace: 'mine', expect: 'Feld für Feld' },
-  'zwei Vorgänge statt einem': { file: STORE, find: 'note(key, copy); await commit(copy);', replace: "note(key, copy); for (const id in copy) { const e = copy[id].deleted ? null : await get('entries', id); if (isEntry(e)) { const { values, at } = merge(copy[id], e); await change(['entries'], (_, x) => { x.put({ values, at }, id); }); delete copy[id]; } } await commit(copy);", expect: 'Zwei Fenster' },
+  'zwei Vorgänge statt einem': { file: STORE, find: 'const kept = note(key, copy); try { await commit(copy); } catch (e) { e.kept = kept; throw e; }', replace: "note(key, copy); for (const id in copy) { const e = copy[id].deleted ? null : await get('entries', id); if (isEntry(e)) { const { values, at } = merge(copy[id], e); await change(['entries'], (_, x) => { x.put({ values, at }, id); }); delete copy[id]; } } await commit(copy);", expect: 'Zwei Fenster' },
   'halb geschrieben': { file: STORE, find: 'catch (e) { cause ??= e; t.abort(); }', replace: 'catch (e) { }', expect: 'Datenbank voll: kein' },
-  'Notiz statt Fehler': { file: STORE, find: 'await commit(copy); forget(key);', replace: 'await commit(copy).catch(() => {}); forget(key);', expect: 'der Fehler kommt an' },
+  'Notiz statt Fehler': { file: STORE, find: 'e.kept = kept; throw e;', replace: '', expect: 'der Fehler kommt an' },
+  'Notiz nicht gemeldet': { file: STORE, find: 'e.kept = kept; throw e;', replace: 'throw e;', expect: 'ob die Änderung als Notiz' },
   'Form nicht geprüft': { file: STORE, find: 'if (!isChange(changes)) throw', replace: 'if (false) throw', expect: 'unbrauchbarer Eintrag' },
   'keine eigene Kopie': { file: STORE, find: 'copy = structuredClone(changes)', replace: 'copy = changes', expect: 'gehört nicht dazu' },
   'eine Datenbank für alle': { file: STORE, find: 'indexedDB.open(app, 1)', replace: "indexedDB.open('alle', 1)", expect: 'Name der Datenbank' },
@@ -231,9 +233,9 @@ export const faults = {
   'Art fehlt': { file: STORE, find: 'new Blob([f.bytes], { type: f.type })', replace: 'new Blob([f.bytes])', expect: 'Datei mit Art' },
   'Foto in der Notiz': { file: STORE, find: 'async writeFile(id, file) {', replace: "async writeFile(id, file) { note(prefix, { file: 'x'.repeat(file?.size ?? 0) });", expect: 'ohne Notiz' },
   'Datei bleibt': { file: STORE, find: 'files.delete(id)', replace: 'void 0', expect: 'Datei gelöscht' },
-  'großer Eintrag scheitert': { file: STORE, find: 'catch { /* zu groß oder gesperrt */ }', replace: 'catch (e) { throw e; }', expect: 'Großer Eintrag' },
-  'keine Notiz': { file: STORE, find: 'note(key, copy); await', replace: 'await', expect: 'Abbruch mitten im Schreiben' },
-  'Notiz bleibt liegen': { file: STORE, find: 'await commit(copy); forget(key);', replace: 'await commit(copy);', expect: 'ohne Notiz' },
+  'großer Eintrag scheitert': { file: STORE, find: 'catch { return false; /* zu groß oder gesperrt */ }', replace: 'catch (e) { throw e; }', expect: 'Großer Eintrag' },
+  'keine Notiz': { file: STORE, find: 'const kept = note(key, copy);', replace: 'const kept = true;', expect: 'Abbruch mitten im Schreiben' },
+  'Notiz bleibt liegen': { file: STORE, find: 'throw e; } forget(key);', replace: 'throw e; }', expect: 'ohne Notiz' },
   'Unlesbares überschrieben': { file: STORE, find: 'if (found !== undefined && !before) setAside(unreadable, id, found);', replace: '', expect: 'Unlesbares bleibt als Kopie' },
   'Unlesbares gezeigt': { file: STORE, find: "if (e !== null && !isEntry(e)) throw portError('NotReadableError', `Eintrag ${id}`);", replace: '', expect: 'unlesbarer Eintrag' },
   'unlesbare Notiz weg': { file: STORE, find: '{ setAside(unreadable, key, text); }', replace: '{ }', expect: 'Unlesbare Notiz' },

@@ -37,6 +37,7 @@
     "flow/data.js": { "why": "Schritt 2.4: ein Stand für alle, speichern, neu zeichnen, neu", "replaces": {"ui.js":[]} },
     "flow/windows.js": { "why": "Schritt 2.4: mehrere Fenster derselben App, neu", "replaces": {"ui.js":[]} },
     "flow/persistence.js": { "why": "Schritt 2.4: Aufgabe data, verbindet Daten, Speicher, Fenster und Seite, neu", "replaces": {"ui.js":[]} },
+    "flow/unsaved.js": { "why": "Schritt 2.4: Aufgabe unsaved, ‚Noch nicht gespeichert‘ mit erneutem Versuch und Backup, neu", "replaces": {"ui.js":[]} },
     "flow/command.js": { "why": "Schritt 2.4: der feste Weg jedes Befehls aus dem Konzept, neu", "replaces": {"ui.js":[]} },
     "flow/commands.js": { "why": "Schritt 2.4: Aufgabe commands, verbindet die Befehle der App mit der Bean, neu", "replaces": {"ui.js":[]} },
     "flow/launch.js": { "why": "Schritt 2.4: aus der Beschreibung wird eine laufende App, neu", "replaces": {"ui.js":[]} },
@@ -182,6 +183,7 @@
       "flow/data.js",
       "flow/windows.js",
       "flow/persistence.js",
+      "flow/unsaved.js",
       "flow/command.js",
       "flow/commands.js",
       "base/namespace.js"

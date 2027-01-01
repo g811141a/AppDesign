@@ -33,7 +33,7 @@ export function create() {
           if (next.gone) deleted.set(id, next.gone);
           if (next.entry) entries.set(id, next.entry); else entries.delete(id);
         }
-        if (device.databaseFull) fail('QuotaExceededError');
+        if (device.databaseFull) throw Object.assign(new DOMException('', 'QuotaExceededError'), { kept: !device.full });
         Object.assign(data, { entries, deleted, copies, format: current });
       },
       async recover() {},   // hier wird nie mittendrin beendet

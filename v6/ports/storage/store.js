@@ -2,7 +2,7 @@
 
 // Schreibt mehrere Einträge ganz oder gar nicht. Name der Datenbank ist die Kennung der App (16.1).
 // Lesen, Zusammenführen (base/merge.js) und Schreiben sind ein einziger Vorgang der Datenbank, deshalb überschreiben sich zwei Fenster nie.
-//   write({ id: { values, at } | { deleted: Zeitpunkt } }) · read(id) → { values, at } oder null · writeFile(id, Blob | null) · readFile(id) → Blob oder null
+//   write({ id: { values, at } | { deleted: Zeitpunkt } }), scheitert es, sagt kept am Fehler, ob die Änderung wenigstens in einer Notiz steht und einen Neustart übersteht · read(id) → { values, at } oder null · writeFile(id, Blob | null) · readFile(id) → Blob oder null
 //   readAll() → { entries: { id: { values, at } }, deleted: { id: Zeitpunkt }, unreadable: [id], pending: [id] }. unreadable: nicht lesbar, bleibt unangetastet.
 //     pending: steht noch in einer Notiz, weil die Datenbank sie nicht angenommen hat, ist in entries und deleted aber schon enthalten
 //   recover() beim Start: holt nach, was beim Beenden der App noch nicht fertig war
@@ -53,7 +53,7 @@ function createStore(app, { format = 1, raise = (id, entry) => entry } = {}) {
   });
   // Notiz in localStorage, das sofort schreibt: für den Fall, dass die App mittendrin beendet wird. Passt sie nicht hinein, wird trotzdem gespeichert.
   // Scheitert die Datenbank, bleibt die Notiz liegen, und recover() versucht es beim nächsten Start noch einmal
-  const note = (key, changes) => { try { localStorage.setItem(key, JSON.stringify(changes)); } catch { /* zu groß oder gesperrt */ } };
+  const note = (key, changes) => { try { localStorage.setItem(key, JSON.stringify(changes)); return true; } catch { return false; /* zu groß oder gesperrt */ } };
   // Das Format steht im Namen: <App>.pending.<Format>.<Kennung>. Eine Notiz aus einem älteren wird angehoben, eine aus einem neueren bleibt für die neuere App liegen (null)
   const formatOf = key => Number(/^(\d+)\./.exec(key.slice(prefix.length))?.[1] ?? 1);
   const inFormat = (key, changes) => {
@@ -86,7 +86,7 @@ function createStore(app, { format = 1, raise = (id, entry) => entry } = {}) {
     async write(changes) {
       if (!isChange(changes)) throw new TypeError('storage: Eintrag braucht values und at oder deleted');
       const copy = structuredClone(changes), key = `${prefix}${current}.${crypto.randomUUID()}`;   // Kopie: Was der Aufrufer danach ändert, gehört zum nächsten Schreiben
-      note(key, copy); await commit(copy); forget(key);
+      const kept = note(key, copy); try { await commit(copy); } catch (e) { e.kept = kept; throw e; } forget(key);
     },
     async recover() {
       let error = null;
