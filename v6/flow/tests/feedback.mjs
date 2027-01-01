@@ -90,6 +90,10 @@ export const cases = {
     await page.getByRole('button', { name: 'Zuletzt gelöscht' }).click(); await page.evaluate(() => calm()); t.same('dorthin, breit gleich zu ihm', await page.evaluate(() => [look().slice(0, 2), bars().length]), [phone ? ['#/deleted', 'Papierkorb'] : ['#/deleted', 'Papierkorb+Vorschau b'], 0]);
     await page.evaluate(async () => { await app.navigation.open('c'); await calm(); }); await other('c', false); t.same('endgültig weg: kein Wort von einem Link', await page.evaluate(() => bar()), [[column, GONE_BAR, '']]);
   } },
+  'Link auf einen gelöschten Eintrag': { app, run: async ({ page, t, phone }) => {
+    await go(page); await page.evaluate(async () => { app.data.remove('c'); app.data.remove('b'); await app.data.save(); location.hash = '#/trip/c'; await calm(); }); t.same('Hinweis mit Schaltfläche', await page.evaluate(() => bar()), [[phone ? 'side' : 'app', DELETED, 'Zuletzt gelöscht,']]);
+    await page.getByRole('button', { name: 'Zuletzt gelöscht' }).click(); await page.evaluate(() => calm()); t.same('breit gleich zu dem aus dem Link, schmal in die Liste', await page.evaluate(() => look()[1].split('+')), ['Papierkorb', ...phone ? [] : ['Vorschau c']]);
+  } },
   'Hinweis und Drehen': { ...one, run: async ({ page, t }) => {
     await page.evaluate(() => { history.replaceState(null, '', '#/trip/weg'); }); await go(page); await page.setViewportSize({ width: 390, height: 844 }); await page.waitForFunction(() => AD.isPhone()); await page.evaluate(() => calm()); const where = await page.evaluate(() => bar().length); await page.keyboard.press('Escape'); await page.evaluate(() => calm()); t.same('schmal steht er noch da, und mit ‚Zurück‘ geht er überall weg', [where, await page.evaluate(() => document.querySelectorAll('[data-ad-bean="notice"]').length)], [1, 0]);
   } },
@@ -166,6 +170,7 @@ export const faults = {
   'bleibt nach dem Wechsel stehen': { file: F, find: 'next = show ? shown : []; for (const [kind, { why, bar }] of [...there]) if', replace: 'next = show ? shown : []; for (const [kind, { why, bar }] of [...there]) if (false) if', expect: 'wieder Platz', step: 'Leiste kommt und geht' },
   'Zuletzt gelöscht ohne den Eintrag': { file: F, find: 'split && !split.isCollapsed ? note?.id : null', replace: 'null', expect: 'breit gleich zu ihm', step: N2 },
   'spricht von einem Link': { file: 'flow/navigation.js', find: ", elsewhere: true }", replace: ' }', expect: 'kein Wort von einem Link', step: N2 },
+  'welcher gelöscht ist, geht verloren': { file: 'flow/navigation.js', find: "{ reason: 'deleted', id: target.entry }", replace: "{ reason: 'deleted' }", expect: 'dem aus dem Link', step: 'Link auf einen gelöschten Eintrag' },
   'nach Zurück bleibt ein Rest': { file: 'flow/navigation.js', find: "viewOf({ deleted: true }) : LIST_VIEW; notice = null;", replace: 'viewOf({ deleted: true }) : LIST_VIEW;', expect: 'mit ‚Zurück‘ geht er überall weg', step: 'Hinweis und Drehen' },
   'neuer: verschwiegen': { file: F, find: "data.on('outdated', lookNewer), ", replace: '', expect: 'Leiste, und VoiceOver', step: N3 },
   'neuer: neben Noch nicht gespeichert': { file: F, find: 'data.outdated && !reason() && !data.unsaved.length', replace: 'data.outdated', expect: 'kommt er nicht dazu', step: N3 },

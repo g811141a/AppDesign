@@ -34,6 +34,14 @@ export const cases = {
     await page.tap('#aboutShare'); await page.waitForFunction(() => files.length); t.same('Teilen', await page.evaluate(() => [files[0][1].journal.length, active]), [2, [true]]);
     await page.tap('#aboutBack'); await still(page); t.same('zurück', await page.evaluate(() => head()), 'Über diese App'); await hold(page); t.same('und noch einmal', await page.evaluate(() => head()), 'Technische Auskunft'); await page.keyboard.press('Escape'); await still(page); t.same('Escape schließt alles', await page.evaluate(() => [head(), AD.presentation.stack.length]), [null, 0]);
   } },
+  // Die Seite wurde vor 12 s geöffnet, ein Fenster mit Format 1 war vorher da
+  'was die technische Auskunft sonst nennt': { ...iPad, run: async ({ page, open: more, t }) => {
+    await ready(page); await page.evaluate(async () => { app.data.add({ id: 'a', title: 'A', items: [] }); await app.data.save(); }); await page.close();
+    const next = await more({ ...V, head: `${help}<script>{ const now = performance.now.bind(performance); performance.now = () => now() + 12000; }</script>`, change: { file: 'app.js', find: "entry: 'entry', format: 1,", replace: "entry: 'entry', format: 2, migrations: { 2: () => {} }," } });
+    await ready(next); await next.evaluate(() => fail(4)); t.errors(); await next.click('#msg [data-x]'); await open(next); await hold(next); const all = await next.evaluate(() => rows()), today = await next.evaluate(() => new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }));
+    t.same('Umstellung: wann, und von welchem Format', all[0].slice(0, 2), ['Datenformat | 2', `Letzte Umstellung | ${today}, von 1`]); t.same('Dauer des Starts in Sekunden', /^Dauer des Starts \| 1[2-9](,\d)? s$/.test(all[0][5]), true); t.same('wie oft derselbe Fehler kam', all.flat().filter(r => r.endsWith('-mal')).map(r => r.split(' | ')[1]), ['2-mal', '1-mal', '1-mal']);
+  } },
+  'App ohne Backup': { ...iPad, change: { file: 'app.js', find: "'backup', 'quicklook'", replace: "'quicklook'" }, run: async ({ page, t }) => { await ready(page); await open(page); t.same('nennt auch kein ‚Letztes Backup‘', await page.evaluate(() => rows()[0].map(r => r.split(' | ')[0])), ['Neue App', 'Version', 'AppDesign', 'Offline']); } },
   'wenn das Teilen nicht klappt': { ...iPad, run: async ({ page, t }) => {
     await ready(page); await open(page); const share = async how => { await page.evaluate(how => { window.how = how; alerts.length = 0; }, how); await page.tap('#aboutShare'); await page.waitForTimeout(150); const r = await page.evaluate(() => alerts.map(a => a.slice(0, 48))); if (r.length) { await page.click('#msg [data-x]'); await still(page); } return r; };
     await page.evaluate(() => { HTMLAnchorElement.prototype.click = () => {}; }); t.same('Fehler und Laden werden gesagt, Abbrechen nicht', [await share('error'), await share('none'), await share('aborted')], [['Protokoll teilen: ⚠️ Konnte nicht übergeben werden'.slice(0, 48)], ['Protokoll teilen: ✅ Wird geladen: Protokoll neueapp'.slice(0, 48)], []]); t.same('das Fenster ist noch offen', await page.evaluate(() => head()), 'Über diese App');
@@ -45,6 +53,9 @@ export const cases = {
     await page.evaluate(() => { alerts.length = 0; return fail(2); }); await page.evaluate(() => fail(3, RangeError)); t.errors(); t.same('am selben Tag kein zweiter, auch nicht für einen anderen Fehler', await page.evaluate(() => alerts), []);
     const next = await more(V); await ready(next); await next.evaluate(() => fail(3)); t.errors(); t.same('auch nach einem Neustart nicht', await next.evaluate(() => alerts), []);
   } },
+  'Fehler von gestern': { ...iPad, run: async ({ page, t }) => {
+    await ready(page); await page.evaluate(() => { for (let n = 1; n <= 3; n++) localStorage.setItem('neueapp.journal.g' + n, JSON.stringify({ n, at: new Date(Date.now() - 864e5).toISOString(), version: '0.1.0', type: 'RangeError', bean: '', where: [], count: 1, steps: [] })); return fail(3); }); t.errors(); t.same('zählen heute nicht mit: Der Hinweis kommt', await page.evaluate(() => [app.journal.count, alerts]), [6, [TEXT]]);
+  } },
   'Fehler beim Speichern': { ...iPad, run: async ({ page, t }) => {
     await ready(page); await page.evaluate(async () => { window.put = IDBObjectStore.prototype.put; IDBObjectStore.prototype.put = () => { throw new DOMException('voll', 'QuotaExceededError'); }; for (let i = 0; i < 4; i++) { app.data.add({ title: 'x', items: [] }); await app.data.save(); } await sleep(100); });
     t.same('sagt schon die Leiste, dazu kommt kein Fenster', await page.evaluate(() => [alerts, document.querySelectorAll('#app .ad-notice, #side .ad-notice').length, app.journal.count >= 4]), [[], 1, true]); await page.evaluate(() => fail(3)); t.errors(); t.same('ein anderer Fehler danach schon', await page.evaluate(() => alerts.length), 1);
@@ -54,7 +65,7 @@ export const cases = {
   } },
 };
 
-const A = 'flow/aboutpage.js', F = 'flow/feedback.js', ABOUT = 'Über diese App', TECH = 'technische Auskunft', THREE = 'drei gleiche Fehler';
+const A = 'flow/aboutpage.js', F = 'flow/feedback.js', ABOUT = 'Über diese App', TECH = 'technische Auskunft', THREE = 'drei gleiche Fehler', MORE = 'was die technische Auskunft sonst nennt';
 export const faults = {
   'kein Eintrag im Menü': { file: 'flow/views.js', find: "{ icon: 'info', label: 'Über diese App', act: () => { app.about.open('#sideMore'); } }, ", replace: '', expect: 'bricht ab', step: ABOUT },
   'Offline immer bereit': { file: A, find: "info.offlineReady ? 'bereit' : 'nicht bereit'", replace: "'bereit'", expect: 'Name, Versionen', step: ABOUT },
@@ -64,6 +75,11 @@ export const faults = {
   'kurzes Tippen öffnet sie': { file: A, find: ".on('longpress', showTechnical)", replace: ".on('tap', showTechnical)", expect: 'kurzes Tippen', step: TECH },
   'Herkunft fehlt': { file: A, find: ' · ${ORIGIN_WORDS[from]}', replace: '', expect: 'mit Herkunft', step: TECH },
   'ältester Fehler zuerst': { file: A, find: '[...info.journal].reverse()', replace: '[...info.journal]', expect: 'der neueste', step: TECH },
+  'neues statt altes Format': { file: A, find: 'von ${info.raised.from}', replace: 'von ${info.format}', expect: 'von welchem Format', step: MORE },
+  'Dauer des Starts zehnfach': { file: A, find: 'info.launch / 1000', replace: 'info.launch / 100', expect: 'Dauer des Starts', step: MORE },
+  'jeder Fehler nur einmal': { file: A, find: '${number(e.count)}-mal', replace: '1-mal', expect: 'wie oft derselbe', step: MORE },
+  '‚Letztes Backup‘ ohne Backup': { file: A, find: "...info.beans.includes('backup') ?", replace: '...true ?', expect: 'kein ‚Letztes Backup‘', step: 'App ohne Backup' },
+  'Fehler von gestern zählen mit': { file: F, find: 'new Date(e.at).toDateString() === today', replace: 'true', expect: 'zählen heute nicht mit', step: 'Fehler von gestern' },
   'zurück schließt': { file: A, find: 'back.onclick = () => { handle.replace(about(), options); connect(); };', replace: 'back.onclick = () => handle.dismiss();', expect: 'zurück', step: TECH },
   'nach dem Zurück geht langes Drücken nicht': { file: A, find: 'handle.replace(about(), options); connect(); };', replace: 'handle.replace(about(), options); };', expect: 'bricht ab', step: TECH },
   'Scheitern bleibt still': { file: A, find: "result === 'error' || ", replace: '', expect: 'Fehler und Laden', step: 'wenn das Teilen nicht klappt' },

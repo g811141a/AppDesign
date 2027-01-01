@@ -48,6 +48,11 @@ export const cases = {
     t.same('zwei dauern lange: eine Karte nach der anderen', await page.evaluate(async () => { await job(1); await job(1, { title: 'Zweiter' }); await elapse(10000); const first = card(); await step(1); const second = card(); await step(1); return [first, second, card()]; }), [[[LOADING, '0 von 1 Einträgen', CANCEL]], [['Zweiter', '0 von 1 Einträgen', CANCEL]], []]);
     t.same('‚Neue Version‘ wartet so lange', await page.evaluate(async () => { const other = document.createElement('div'); document.body.append(other); AD.createNotice(other, { style: 'floating', message: '<b>Neue Version</b>' }); const before = other.getClientRects().length; await job(1); await elapse(10000); const during = other.getClientRects().length; await step(1); return [before, during, other.getClientRects().length]; }), [1, 0, 1]);
   } },
+  'was am Ende zurückbleibt': { ...iPad, run: async ({ page, t }) => {
+    await ready(page); t.same('nach 2 s fertig: Der Kreis geht weg, ohne dass je eine Karte kam', await page.evaluate(async () => { await job(1); await elapse(2000); const was = Boolean(ring('#hintBackup')); await step(1); return [was, ring('#hintBackup'), result]; }), [true, null, true]);
+    t.same('fertig, bevor seine Karte an der Reihe war: Er bekommt keine mehr', await page.evaluate(async () => { await job(1); await job(1, { title: 'Zweiter' }); await elapse(10000); gates.pop().ok(); for (let i = 0; i < 3; i++) await pause(); const first = card().map(c => c[0]); await step(1); return [first, card()]; }), [[LOADING], []]);
+    t.same('hatte ‚Abbrechen‘ den Fokus, geht er in die Seite und nicht verloren', await page.evaluate(async () => { await job(1); await elapse(10000); document.querySelector('#progressCancel').focus(); const was = document.activeElement.id; await step(1); return [was, card(), document.activeElement.closest('#app') !== null]; }), ['progressCancel', [], true]);
+  } },
   'die Seite bleibt bedienbar': { folder: 'template/v6', views: ['iPad'], run: async ({ page, t }) => {
     await page.waitForFunction(() => document.querySelector('#side .side-head')); const ticks = await page.evaluate(async () => { let n = 0; const id = setInterval(() => { n++; }, 5), end = performance.now() + 600; await app.progress.run(Array.from({ length: 60 }, () => () => { const at = performance.now(); while (performance.now() < at + 10); }), {}); clearInterval(id); return n; }); t.same('auch wenn die Schritte nur rechnen', ticks >= 5, true);
   } },
@@ -68,7 +73,7 @@ export const cases = {
   } },
 };
 
-const P = 'flow/progress.js', FIRST = 'Kreis nach 1 s, Karte nach 10 s', LAST = 'der letzte Schritt geschieht ganz', MORE = 'Fehler, Abbruch von außen, zwei zugleich', RAISE = 'Backup laden: anheben', MERGE = 'Backup laden: abgleichen';
+const P = 'flow/progress.js', FIRST = 'Kreis nach 1 s, Karte nach 10 s', LAST = 'der letzte Schritt geschieht ganz', MORE = 'Fehler, Abbruch von außen, zwei zugleich', REST = 'was am Ende zurückbleibt', RAISE = 'Backup laden: anheben', MERGE = 'Backup laden: abgleichen';
 export const faults = {
   'Kreis zu früh': { file: P, find: 'RING_AFTER = 1000', replace: 'RING_AFTER = 900', expect: 'vorher nichts', step: FIRST },
   'Symbol bleibt neben dem Kreis': { file: P, find: "el.classList.add('ad-progress-busy'); marked", replace: 'marked', expect: 'der Kreis ersetzt', step: FIRST },
@@ -80,6 +85,9 @@ export const faults = {
   'Abbrechen ohne Rückmeldung': { file: P, find: "state === 'cancelling' ? 'Wird abgebrochen …' : countOf(shown)", replace: 'countOf(shown)', expect: 'nach dem laufenden Schritt', step: FIRST },
   'Karte bleibt stehen': { file: P, find: 'card.remove(); shown = card = null; if (end) say(end); next();', replace: 'shown = card = null; if (end) say(end); next();', expect: 'danach ist nichts mehr da', step: FIRST },
   'Zeitgeber laufen nach dem Ende weiter': { file: P, find: 'timers.forEach(clearTimeout); hideRing?.();', replace: 'hideRing?.();', expect: 'geht es schnell', step: FIRST },
+  'Kreis bleibt an der Schaltfläche': { file: P, find: 'timers.forEach(clearTimeout); hideRing?.();', replace: 'timers.forEach(clearTimeout);', expect: 'nach 2 s fertig', step: REST },
+  'Karte für etwas, das fertig ist': { file: P, find: 'running.delete(job); waiting.delete(job);', replace: 'running.delete(job);', expect: 'Er bekommt keine mehr', step: REST },
+  'Fokus geht mit der Karte verloren': { file: P, find: 'notice.remove(); if (had) fokusZurueck(null); },', replace: 'notice.remove(); },', expect: 'hatte ‚Abbrechen‘ den Fokus', step: REST },
   'das Schreiben scheint abbrechbar': { file: P, find: "job.state = 'last'; if (shown === job) draw();", replace: '', expect: 'nicht mehr abzubrechen', step: LAST },
   'das Ende bleibt still': { file: P, find: 'if (end) say(end);', replace: '', expect: 'am Ende sagt es VoiceOver', step: LAST },
   'nach Abbrechen trotzdem geschrieben': { file: P, find: 'await turn(); stop.signal.throwIfAborted(); job.state', replace: 'await turn(); job.state', expect: 'auch wenn es ganz schnell geht', step: LAST },
