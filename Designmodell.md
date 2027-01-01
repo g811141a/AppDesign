@@ -303,6 +303,7 @@ Body = Grundgröße der Stufe (14 … 53). Zeilenabstände und Werte wörtlich a
   Meldung, erst nach einer Eingabe: Textfeld leer verlassen oder geleert, Datum geändert, letzte Auswahl abgewählt. Das Häkchen
   ist grau, bis etwas geändert wurde, dann blau; **ein Tippen auf das Häkchen zeigt alle fehlenden Angaben** und rollt zur
   ersten (R-5.3).
+- Ein leeres Feld, das man nur lesen kann, zeigt einen Strich ‚–‘ ohne Einheit, kein hellgraues Muster. VoiceOver sagt ‚nicht eingetragen‘.
 - **Eingabetaste** (R-5.5): in einzeiligen Feldern heißt sie ‚Fertig‘ (`enterkeyhint="done"`), auch in Fenstern mit mehreren
   Feldern (kein ‚Weiter‘) – das Fenster bleibt offen, gespeichert wird erst mit dem Häkchen. Das Suchfeld behält ‚Suchen‘ (nächster
   Treffer). In mehrzeiligen Feldern macht sie einen Zeilenumbruch; die Tastatur schließt mit Häkchen bzw. x des Fensters oder

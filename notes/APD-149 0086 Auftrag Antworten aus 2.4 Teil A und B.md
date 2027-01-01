@@ -12,7 +12,7 @@
 | 2 c | Sind nur die Einstellungen des Geräts unlesbar, kein Hinweis, nur in Apps mit Beschreibung | Bean `storage` |
 | 2 d | Wortlaute beim Laden eines Backups | schon eingebaut |
 | 2 e | Wortlaute beim Laden in Apps mit eigenen Wörtern (`notes/APD-149 0084 Stand 2.4 Teil B3.md`, ‚Muster‘), nur für Apps mit Beschreibung | `backup`, `v6/flow/backup.js` |
-| 3 a | Regel im Designmodell 8, genau so: ‚Ein leeres Feld, das man nur lesen kann, zeigt einen Strich ‚–‘ ohne Einheit, kein hellgraues Muster. VoiceOver sagt ‚nicht eingetragen‘.‘ | Regeltext durch die Hauptsitzung, mit Nachweis (`sentences.mjs --add`, `catalog-pages.mjs`). Ob VoiceOver das schon sagt, zuerst prüfen |
+| 3 a | Regel im Designmodell 8, genau so: ‚Ein leeres Feld, das man nur lesen kann, zeigt einen Strich ‚–‘ ohne Einheit, kein hellgraues Muster. VoiceOver sagt ‚nicht eingetragen‘.‘ | Regeltext durch die Hauptsitzung, mit Nachweis (`sentences.mjs --add`, `catalog-pages.mjs`). **Eingetragen** in 0087 (Zweig). Weder der Strich noch ‚nicht eingetragen‘ sind gebaut (`v6/beans/decimal/bean.js` zeigt weiter das hellgraue Muster), beides gehört zu Schritt 2.5 mit dem Umbau von `field`, wie am 31.12.2026 entschieden |
 | 3 b | `AD.define` erst mit 6.0.0 freischalten | nichts, beim Bau von 6.0.0 |
 | 3 c | Ersetzte Beans gelten auch für andere Beans | Schritt 2.5, je Bean |
 | 3 d | `VersionError` in Kapitel 10 der Zentralkern-Architektur und in `v6/base/errors.js` | Wortlaut: ‚Die Daten sind inzwischen für eine neuere Fassung der App angehoben.‘ |

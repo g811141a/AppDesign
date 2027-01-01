@@ -4485,5 +4485,7 @@
 {"id":"bdc98dde8f","doc":"Designmodell.md","part":"16. HIG-Checkliste","text":"alle Möglichkeiten bleiben in einer Zeile sichtbar"},
 {"id":"4f037e3400","doc":"Designmodell.md","part":"16. HIG-Checkliste","text":"Fenster ‚Neue Version wird geladen‘ (bei Apple ohne Vorbild) · – · 31.12.2026"},
 {"id":"bff2e7b63f","doc":"Designmodell.md","part":"16. HIG-Checkliste","text":"Eine Web-App kann Teile aus verschiedenen Ständen laden, eine App aus dem App Store kommt immer ganz"},
-{"id":"fbc426d74d","doc":"Designmodell.md","part":"R-10.6","text":"Ausgenommen sind die Zusammenfassungen der Quellen im Bean-Katalog"}
+{"id":"fbc426d74d","doc":"Designmodell.md","part":"R-10.6","text":"Ausgenommen sind die Zusammenfassungen der Quellen im Bean-Katalog"},
+{"id":"b8bf3148bf","doc":"Designmodell.md","part":"8. Eingaben, Pflichtfelder und Fehlermeldungen","text":"Ein leeres Feld, das man nur lesen kann, zeigt einen Strich ‚–‘ ohne Einheit, kein hellgraues Muster."},
+{"id":"be9de38ce8","doc":"Designmodell.md","part":"8. Eingaben, Pflichtfelder und Fehlermeldungen","text":"VoiceOver sagt ‚nicht eingetragen‘."}
 ]
