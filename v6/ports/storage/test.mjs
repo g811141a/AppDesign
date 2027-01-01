@@ -40,6 +40,8 @@ export async function contract(port, t, device) {
   // Endgültig gelöscht
   await s.write({ b: { deleted: 5 } }); t.same('gelöscht', await s.read('b'), null); await s.write({ b: E({ t: 'alt' }, 5) }); t.same('gelöscht bleibt gelöscht', await s.read('b'), null); await s.write({ b: E({ t: 'neu' }, 6) }); t.same('danach geändert gilt', (await s.read('b'))?.values, { t: 'neu' });
   await s.write({ b: { deleted: 5 } }); t.same('älteres Löschen nimmt nichts weg', (await s.read('b'))?.values, { t: 'neu' }); await s.write({ nie: { deleted: 5 } }); await s.write({ nie: E({ t: 1 }, 4) }); t.same('vor dem Eintrag gelöscht', await s.read('nie'), null);
+  await s.write({ frist: { deleted: 9 } }); await s.write({ frist: { deleted: 5 } }); await s.write({ frist: E({ t: 1 }, 7) }); t.same('es gilt das späteste Löschen', await s.read('frist'), null);
+  await s.write({ ohne: { values: { t: 'alt' }, at: {} } }); await s.write({ ohne: { values: { t: 'neu' }, at: {} } }); t.same('ohne Zeitpunkte gilt, was zuletzt geschrieben wird', (await s.read('ohne')).values, { t: 'neu' });
   // Dateien
   await s.writeFile('f', new Blob([new Uint8Array([0, 200, 3])], { type: 'image/png' })); const f = await s.readFile('f'); t.same('Datei mit Art', [f.type, ...new Uint8Array(await f.arrayBuffer())], ['image/png', 0, 200, 3]); await device('Datei voll'); await t.fails('Datei passt nicht', () => s.writeFile('f', new Blob(['neu'])), 'QuotaExceededError'); await device('wieder frei'); t.same('Datei passt nicht: die alte bleibt', (await s.readFile('f')).size, 3); await s.writeFile('f', null); t.same('Datei gelöscht', await s.readFile('f'), null);
   // Unlesbares
@@ -108,6 +110,15 @@ export const browser = {
       return [(await s.copies()).map(c => [c.id, c.value, c.at > 0]).sort(), (await s.read('x')).values, notes().length];
     }), [[['packliste.pending.1', '{"x":{"val', true], ['packliste.pending.2', '{"x":{"alt":1}}', true]], { t: 1 }, 0]);
   },
+  'Eine Notiz scheitert': async ({ page, t }) => {
+    await ready(page); t.same('die anderen kommen trotzdem an, der Fehler auch', await page.evaluate(async () => {
+      const put = IDBObjectStore.prototype.put, keys = [1, 2, 3].map(i => `packliste.pending.${i}`); for (const [i, k] of keys.entries()) localStorage.setItem(k, JSON.stringify({ [`n${i}`]: E({ t: i }, 1) }));
+      const first = Object.keys(localStorage).find(k => keys.includes(k)), bad = `n${keys.indexOf(first)}`;   // die erste, die recover() nimmt
+      IDBObjectStore.prototype.put = function (value, id) { if (id === bad) throw new DOMException('voll', 'QuotaExceededError'); return put.call(this, value, id); };
+      const error = await s.recover().then(() => null, e => e.name); IDBObjectStore.prototype.put = put;
+      return [error, (await Promise.all([0, 1, 2].map(i => s.read(`n${i}`)))).filter(Boolean).length, notes().length];
+    }), ['QuotaExceededError', 2, 1]);
+  },
   'Datenbank gestört': async ({ page, t }) => {
     await ready(page); t.same('der Fehler kommt an, die Notiz bleibt, recover() holt die Änderung nach', await page.evaluate(async () => {
       await s.write({ a: E({ t: 1 }, 1) }); const put = IDBObjectStore.prototype.put, name = run => run().then(() => 'kein Fehler', e => e.name); IDBObjectStore.prototype.put = () => { throw new DOMException('voll', 'QuotaExceededError'); };
@@ -159,6 +170,9 @@ export const faults = {
   'Form nicht geprüft': { file: STORE, find: 'if (!isChange(changes)) throw', replace: 'if (false) throw', expect: 'unbrauchbarer Eintrag' },
   'keine eigene Kopie': { file: STORE, find: 'copy = structuredClone(changes)', replace: 'copy = changes', expect: 'gehört nicht dazu' },
   'eine Datenbank für alle': { file: STORE, find: 'indexedDB.open(app, 1)', replace: "indexedDB.open('alle', 1)", expect: 'Name der Datenbank' },
+  'früheres Löschen gilt': { file: STORE, find: 'Math.max(gone.result ?? 0, mine.deleted ?? 0)', replace: '(mine.deleted ?? gone.result ?? 0)', expect: 'es gilt das späteste Löschen' },
+  'verkehrt herum zusammengeführt': { file: STORE, find: 'merge(mine, before)', replace: 'merge(before, mine)', expect: 'ohne Zeitpunkte gilt' },
+  'eine Notiz hält die anderen auf': { file: STORE, find: 'catch (e) { error ??= e; }', replace: 'catch (e) { throw e; }', expect: 'Eine Notiz scheitert' },
   'Gelöschtes kommt wieder': { file: STORE, find: 'gone.result ?? 0', replace: '0', expect: 'gelöscht bleibt gelöscht' },
   'Löschen gewinnt immer': { file: STORE, find: 'if (end && last(at) <= end)', replace: 'if (end)', expect: 'danach geändert gilt' },
   'Notiz bringt Gelöschtes': { file: STORE, find: 'if (end) deleted.put(end, id);', replace: '', expect: 'bringen Gelöschtes nicht zurück' },
