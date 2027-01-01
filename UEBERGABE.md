@@ -8,15 +8,15 @@
 - **Kein Usertest offen.** P-147, P-148, P-154, P-155 und P-158 sind geprüft und stehen im Backlog des Reiselogbuchs nur im falschen Abschnitt, `lagebild.mjs` meldet sie deshalb.
 - **Reiselogbuch ruht** bis Etappe 4. Ausnahme: Fehler, die Daten verlieren oder verfälschen.
 - **Etappe 2 ist freigegeben** (Nutzer 31.12.2026, Sitzung AppDesign 0080, im Fenster), mit höchstens zwei Hilfsagenten zugleich. Kein Hilfsagent läuft.
-- **Fertig in Etappe 2:** Schritt 2.1 bis 2.3 mit allen vier Antworten (`notes/APD-149 0084 Stand Antworten aus 2.3.md`), von Schritt 2.4 die Teile A, B1, B2 und B3. Jeder Teil ist mit eigenen eingebauten Fehlern nachgeprüft, Ergebnisse am Ende der Stand-Dateien.
+- **Fertig in Etappe 2:** Schritt 2.1 bis 2.3 mit allen vier Antworten (`notes/APD-149 0084 Stand Antworten aus 2.3.md`), von Schritt 2.4 die Teile A, B1, B2 und B3. Jeder Teil ist mit eigenen eingebauten Fehlern nachgeprüft, Ergebnisse am Ende der Stand-Dateien. In einer Kopie des Reiselogbuchs mit `v6/` (Stand nach B3) sind Schnittstelle, Start, Backup-Kachel, ‚Zuletzt gelöscht‘ und Abgleich in beiden Browsern grün, der volle Lauf aller Beans steht aus.
 - **Zusammenarbeitsmodell 3.36.0, Zentralkern-Architektur 1.2.1, Umsetzungsplan 1.2.5.** Die Architektur ist auf dem Zweig schon geändert (5.6, 6.5, 6.9, 12.4), Version, Verlauf und PDF fehlen.
 
 ## 2. Nächster Schritt (sofort beginnen)
 
 1. **Umgebung prüfen:** WebKit in `/opt/pw-browsers`, `npm view playwright@1.56.1 version`. Dann ReiseLogBuch klonen, Playwright und Verweise nach `CLAUDE.md`, und: `node tools/layers.mjs --check`, `node tests/bean.mjs decimal --view iPad --theme light`, dasselbe mit `--browser webkit`, `node tools/secrets.mjs --check`. In 0086 ging alles.
-2. **Antworten des Nutzers:** ANTWORTEN
-3. **Schritt 2.4, Teil C,** geteilt in C1 und C2, dann D und E: `notes/APD-149 0084 Auftrag 2.4 Ablauf.md`, mit dem Abschnitt ‚Ergänzt am 01.01.2027‘. Ein Agent nach dem anderen.
-4. **Das Sichtbare einbauen** (eigener kleiner Auftrag, vor Teil E).
+2. **Antworten des Nutzers** (01.01.2027, im Fenster): alle Empfehlungen angenommen. Was davon wo eingebaut wird: `notes/APD-149 0086 Auftrag Antworten aus 2.4 Teil A und B.md`. Den Regeltext (Nr. 3 a) ändert die Hauptsitzung, der Wortlaut ist freigegeben.
+3. **Schritt 2.4, Teil C,** geteilt in C1 und C2, dann D, dann Nr. 4, dann E: `notes/APD-149 0084 Auftrag 2.4 Ablauf.md`, mit dem Abschnitt ‚Ergänzt am 01.01.2027‘. Ein Agent nach dem anderen.
+4. **Die Antworten einbauen,** vor Teil E: Auftrag wie in Nr. 2.
 5. **Ende von 2.4:** voller Lauf aller Beans, Reiselogbuch in einer Kopie mit `v6/`, Zentralkern-Architektur mit den Vorschlägen aus den vier Stand-Dateien (Wortlaute, keine Entscheidungen) und Umsetzungsplan mit PDF.
 6. **Vor 2.5** dem Nutzer die Zahlen aus 2.1 bis 2.4 zeigen und neu entscheiden lassen.
 
