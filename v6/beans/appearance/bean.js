@@ -37,14 +37,15 @@ function createAppearance(root, { preferredColorScheme = 'auto', reducedTranspar
   const melde = () => { const e = { colorScheme: bean.colorScheme, preferredColorScheme: bean.preferredColorScheme, reducedTransparency: bean.reducedTransparency };
     hoerer.change.forEach(fn => { try { fn(e); } catch (x) { console.error(x); } }); };
   const bean = {
-    get preferredColorScheme() { const s = einstellungen(), v = s ? s.appearance : eigen.preferredColorScheme; return v in APPEARANCES ? v : preferredColorScheme; },
+    // ohne gespeicherte Wahl des Benutzers gilt, was die App beim Start gesetzt hat (seit Schritt 2.4)
+    get preferredColorScheme() { const v = einstellungen()?.appearance; return Object.hasOwn(APPEARANCES, v ?? '') ? v : eigen.preferredColorScheme; },
     set preferredColorScheme(v) {
       if (!(v in APPEARANCES)) return;
       const s = einstellungen();
       if (s) { s.appearance = v; storage.save(); } else eigen.preferredColorScheme = v;
       anwenden(); melde();
     },
-    get reducedTransparency() { const s = einstellungen(); return s ? (typeof s.glas === 'boolean' ? !s.glas : reducedTransparency) : eigen.reducedTransparency; },
+    get reducedTransparency() { const glas = einstellungen()?.glas; return typeof glas === 'boolean' ? !glas : eigen.reducedTransparency; },
     set reducedTransparency(v) {
       const s = einstellungen();
       if (s) { s.glas = !v; storage.save(); } else eigen.reducedTransparency = !!v;

@@ -31,7 +31,7 @@ const argv = process.argv.slice(2), take = n => { const i = argv.indexOf(n); ret
 const root = resolve(take('--root') ?? fileURLToPath(new URL('../', import.meta.url))), browserName = take('--browser') ?? 'chromium', onlyView = take('--view'), theme = take('--theme') ?? 'light', step = take('--step');
 const jobs = Number(take('--jobs') ?? Math.max(1, cpus().length - 1)), counter = flag('--countercheck'), list = flag('--list'), times = flag('--times');
 const LIMIT_MS = 30000, FRAME = 'base/namespace.js', VIEWS = { iPad: { viewport: { width: 1180, height: 820 } }, iPhone: { viewport: { width: 390, height: 844 } } };
-const INNER = ['createFlow', 'createContainer', 'define', 'flowTasks', 'ownBeans', 'BRIEFS', 'PAGE_BEANS', 'ELEMENT_BEANS', 'OPTION_BEANS', 'LOADED_BEANS', 'FIELD_TYPES'];
+const INNER = ['createFlow', 'createContainer', 'define', 'flowTasks', 'ownBeans', 'BRIEFS', 'PAGE_BEANS', 'ELEMENT_BEANS', 'OPTION_BEANS', 'LOADED_BEANS', 'FIELD_TYPES', 'storagePort'];
 if (onlyView && !VIEWS[onlyView]) stop(`--view ${onlyView}: nur ${Object.keys(VIEWS).join(' oder ')}`);
 if (!['light', 'dark'].includes(theme)) stop(`--theme ${theme}: nur light oder dark`);
 const dir = join(root, 'v6/flow/tests'), all = readdirSync(dir).filter(f => f.endsWith('.mjs')).map(f => f.slice(0, -4)).sort(), names = argv.length ? argv : all;

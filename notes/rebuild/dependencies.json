@@ -1,6 +1,6 @@
 {
   "source": "fassung/5.26.0",
-  "code": "539999219a3f7996",
+  "code": "3f2fa756bece1a08",
   "rings": {
     "listed": [],
     "withoutBase": [],
@@ -72,11 +72,11 @@
     },
     "flow": {
       "alert": ["alert"],
-      "appearance": ["appearance"],
+      "appearance": ["APPEARANCES","appearance"],
       "application": ["createApplication"],
       "autosave": ["createAutosave"],
       "backup": ["connectReport","createBackup"],
-      "base": ["ICONS"],
+      "base": ["ICONS","changedAt","lastChange","mergeEntry"],
       "commands": ["createCommands"],
       "dateformatter": ["dateformatter"],
       "datepicker": ["createDatepicker"],
@@ -92,6 +92,7 @@
       "navigationbar": ["createNavigationbar"],
       "notice": ["createNotice"],
       "pathmonitor": ["pathmonitor"],
+      "port:storage": ["pageStorage","storagePort"],
       "presentation": ["presentation"],
       "quicklook": ["createQuicklook","reportPreview"],
       "recentlydeleted": ["createRecentlydeleted"],

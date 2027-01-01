@@ -1,6 +1,6 @@
 /* ---------- AD-Bean storage: Speicher (seit 5.11.0, APD-142/J-10, J-11, R-1.13, R-9.1) ---------- */
 
-// Mit dem Gerät spricht nur der Anschluss storagePort (ports/storage/port.js). Die Daten liegen bis Schritt 2.4 im localStorage.
+// Mit dem Gerät spricht nur der Anschluss storagePort (ports/storage/port.js). Die Datenbank benutzt nur der Ablauf (flow/data.js), hier bleibt alles im localStorage.
 // Seit 5.11.0 (APD-142 Schritt 4 mit APD-148, Möglichkeit a, Wortlaut arbeit/APD-142 0040 Wortlaut backup und storage.md, freigegeben APD-142/J-11): Laden
 // und Speichern der Daten der App im localStorage – bis Reiselogbuch 3.67.0 und zur Vorlage von 5.10.0 schrieb jede App load(), save(), db, lastSnap und die
 // Anforderung des dauerhaften Speichers selbst. Vorbild die Web-Plattform (Web Storage, navigator.storage; Bestandsaufnahme B-19). Ein Exemplar je Seite
