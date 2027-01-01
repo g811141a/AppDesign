@@ -84,3 +84,19 @@
 - Stand-Datei `notes/APD-149 0084 Stand 2.4 Teil <A bis E>.md`, Commit und Push fertig sind
 
 **Die Hauptsitzung danach:** eigene eingebaute Fehler je Teil, alle Muster ansehen und gesammelt vorlegen, voller Lauf aller Beans, Reiselogbuch in einer Kopie mit `v6/`, Zentralkern-Architektur und Umsetzungsplan mit PDF, dann vor 2.5 die Zahlen aus 2.1 bis 2.4 zeigen und neu entscheiden lassen.
+
+## Ergänzt am 01.01.2027 (Sitzung 0086): was A bis B3 für C bis E ergeben haben
+
+**Zuerst lesen:** in `notes/APD-149 0084 Stand 2.4 Teil A.md`, `… Teil B1.md`, `… Teil B2.md`, `… Teil B3.md` jeweils ‚Für Teil …‘. Teil B wurde in drei Aufträge geteilt (B1 Daten, B2 Befehle und Fenster, B3 ‚Zuletzt gelöscht‘ und Backup), sie brauchten 342.000, 370.000 und 456.000 Token.
+
+**Teil C, am besten geteilt:** C1 Uhr und Vorgänge (Punkte 1 und 2), C2 Protokoll, Auskunft und Notansicht (Punkte 3 bis 5). Dazu gehört:
+- Die Uhr ruft auf: `app.recentlyDeleted.expire()` beim Tageswechsel, `app.unsaved.retry()` alle paar Minuten, solange etwas offen ist, und löscht die Kopie `previous` nach 30 Tagen. Felder gelöschter Untereinträge räumt sie mit der Frist weg.
+- **Datenverlust verhindern:** Geht die Uhr weit vor, löscht `expire()` heute beim Start zu früh und endgültig. Springt die Uhr gegenüber dem letzten Start um mehr als die Frist, wird nichts weggeräumt.
+- Die Notansicht schreibt das Format aus `Stand 2.4 Teil B3` (‚Das Format der Datei‘, kurze Form), mit `app`, `format`, den Notizen `<App>.pending.…` und dem Bereich `info`. Ihr altes Format (`rescue`) liest `backup` nicht.
+- Fehler beim Start kommen als `unhandledrejection`, eine falsche Beschreibung als `error` am Fenster an.
+
+**Teil D:** `on('change', { ids, other })` sagt, ob ein anderes Fenster den offenen Eintrag gelöscht hat. Ein Fenster der alten Fassung merkt erst beim nächsten Speichern, dass die App anderswo neuer ist: zusammen mit dem Neuladen lösen.
+
+**Teil E:** `flow.text` setzt eine eigene Aufgabe vor `commands`. Das Fenster zum Erfassen benutzt `entryErrors`. Werte aus einem Backup gegen die Feldart prüfen. ‚geändert am … · Gerät‘ siehe Antworten des Nutzers. Ein Paket ohne `presentation` prüfen.
+
+**Nach den Antworten des Nutzers** (`notes/APD-149 0086 Fragen aus 2.4 Teil A und B.html`) baut ein eigener kleiner Auftrag das Sichtbare ein: ‚Noch nicht gespeichert‘, Hinweis nach einem Befehl, unlesbarer Eintrag, Wortlaute beim Laden. Am besten vor Teil E.
