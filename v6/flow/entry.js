@@ -9,6 +9,7 @@
 //   items/<Kennung>/#         sein Platz in der Reihenfolge, eine Zahl
 //   (leerer Name)             true bei jedem neu angelegten Eintrag: So gilt auch einer ohne Inhalt als geändert
 const itemKey = key => /^items\/(.+)\/([^/]*)/s.exec(key) ?? [];   // → [, Kennung, feld], leer: kein Untereintrag
+const isName = key => /^[^/#]+$/.test(key);   // Alles andere kennt nur eine neuere App: Es bleibt gespeichert, zu sehen ist es nicht
 const isRecord = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const freezeAll = v => { if (v !== null && typeof v === 'object') { Object.values(v).forEach(freezeAll); Object.freeze(v); } return v; };
 
@@ -25,9 +26,9 @@ const defaultsOf = (fields = {}) => Object.fromEntries(Object.entries(fields).fi
 function toEntry(id, { values, at }, hasItems = false) {
   const fields = {}, items = new Map();
   for (const [key, value] of Object.entries(values)) {
-    const [, item, name] = itemKey(key); if (item === undefined) { if (key) fields[key] = value; continue; }
+    const [, item, name] = itemKey(key); if (item === undefined) { if (isName(key)) fields[key] = value; continue; }
     if (!items.has(item)) items.set(item, { there: false, place: 0, fields: {} });
-    const found = items.get(item); if (name === '') found.there = true; else if (name === '#') found.place = value; else found.fields[name] = value;
+    const found = items.get(item); if (name === '') found.there = true; else if (name === '#') found.place = value; else if (isName(name)) found.fields[name] = value;
   }
   const there = [...items].filter(([, i]) => i.there).sort(([a, x], [b, y]) => x.place - y.place || (a < b ? -1 : 1));
   return freezeAll({ ...fields, id, changedAt: lastChange(at), ...hasItems || there.length ? { items: there.map(([item, i]) => ({ ...i.fields, id: item })) } : {} });
@@ -49,9 +50,9 @@ function changeRecord(id, record, next, { itemFields, now = Date.now(), gone = 0
   };
   if (!isRecord(next)) fail('muss ein Objekt sein');
   if (next.id !== id) fail('die Kennung bleibt immer gleich');
-  const nameOf = name => /^[^/#]+$/.test(name) ? name : fail(`‚${name}‘ geht nicht als Name`);
+  const nameOf = name => isName(name) ? name : fail(`‚${name}‘ geht nicht als Name`);
   const own = Object.keys(values), { id: _, changedAt: __, items = [], ...fields } = next;
-  for (const name of new Set([...own.filter(k => k && !itemKey(k).length), ...Object.keys(fields).map(nameOf)])) set(name, fields[name]);
+  for (const name of new Set([...own.filter(isName), ...Object.keys(fields).map(nameOf)])) set(name, fields[name]);
 
   if (!Array.isArray(items)) fail('‚items‘ muss eine Liste sein');
   const stays = new Set(), before = { place: -Infinity };
@@ -65,7 +66,7 @@ function changeRecord(id, record, next, { itemFields, now = Date.now(), gone = 0
   });
   for (const item of list) {
     const path = `items/${item.id}/`, { id: _, ...fields } = item; let touched = !values[path];
-    for (const name of new Set([...own.filter(k => k.startsWith(path) && itemKey(k)[1] === item.id).map(k => k.slice(path.length)).filter(n => n && n !== '#'), ...Object.keys(fields).map(nameOf)])) touched = set(path + name, fields[name], `items.${name}`) || touched;
+    for (const name of new Set([...own.filter(k => k.startsWith(path)).map(k => k.slice(path.length)).filter(isName), ...Object.keys(fields).map(nameOf)])) touched = set(path + name, fields[name], `items.${name}`) || touched;
     if (touched) { values[path] = true; at[path] = changedAt(Math.max(at[path] ?? 0, gone), now); changed = true; }
     // Wer schon hinter seinem Vorgänger steht, behält seinen Platz. Alle anderen kommen zwischen ihn und den Nächsten, so ändert ein neuer Untereintrag die übrigen nicht
     let place = placeOf(item);

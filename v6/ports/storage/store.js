@@ -7,15 +7,20 @@
 //     pending: steht noch in einer Notiz, weil die Datenbank sie nicht angenommen hat, ist in entries und deleted aber schon enthalten
 //   recover() beim Start: holt nach, was beim Beenden der App noch nicht fertig war
 //   copies() → [{ id, value, at }]: Unlesbares, das beiseitegelegt wurde. Überschrieben wird es nie
-//   Fehler: QuotaExceededError (voll), NotReadableError (Eintrag nicht lesbar), alles andere unverändert
-function createStore(app) {
+//   upgrade() beim Start, vor allem anderen: hebt Daten aus einem älteren Format an (11.4), alle oder keinen, und legt vorher den alten Bestand als Kopie ab.
+//     Starten zwei Fenster zugleich, hebt eines an. Scheitert es, bleibt alles, wie es war, und der nächste Start versucht es wieder. Daten aus einem neueren Format bleiben, wie sie sind
+//   previous() → { format, at, entries } oder null: der Bestand vor dem letzten Anheben
+//   Fehler: QuotaExceededError (voll), NotReadableError (Eintrag nicht lesbar), VersionError (ein anderes Fenster hat inzwischen angehoben), alles andere unverändert
+// format: Datenformat der App, eine Zahl ab 1. raise(id, { values, at }, von) → derselbe Eintrag im Format der App. Steht kein Format in der Datenbank, ist es 1
+function createStore(app, { format = 1, raise = (id, entry) => entry } = {}) {
+  let current = format;   // Format der Datenbank, wie dieses Fenster sie kennt. Nur darin darf es schreiben
   const prefix = `${app}.pending.`, isObject = v => !!v && typeof v === 'object' && !Array.isArray(v);
   const isEntry = e => isObject(e?.values) && isObject(e.at) && Object.values(e.at).every(Number.isFinite);
   const isChange = c => isObject(c) && Object.values(c).every(e => isEntry(e) || e?.deleted > 0 && Number.isFinite(e.deleted));
   let opening = null;
   const open = () => opening ??= new Promise((done, failed) => {
     const r = indexedDB.open(app, 1);
-    r.onupgradeneeded = () => { for (const part of ['entries', 'deleted', 'files']) r.result.createObjectStore(part); r.result.createObjectStore('unreadable', { autoIncrement: true }); };
+    r.onupgradeneeded = () => { for (const part of ['entries', 'deleted', 'files']) r.result.createObjectStore(part); r.result.createObjectStore('unreadable', { autoIncrement: true }); r.result.createObjectStore('info'); };
     // Will ein anderes Fenster eine neuere Fassung der Datenbank anlegen, macht dieses Platz. Der nächste Zugriff öffnet neu
     r.onsuccess = () => { const db = r.result; db.onversionchange = db.onclose = () => { db.close(); opening = null; }; done(db); };
     r.onerror = () => failed(r.error);
@@ -31,7 +36,9 @@ function createStore(app) {
   };
   const get = async (part, id) => { const db = await open(); return new Promise((done, failed) => { const r = db.transaction(part).objectStore(part).get(id); r.onsuccess = () => done(r.result ?? null); r.onerror = () => failed(r.error); }); };
   const setAside = (unreadable, id, value) => unreadable.add({ id, value, at: Date.now() });
-  const commit = changes => change(['entries', 'deleted', 'unreadable'], (attempt, entries, deleted, unreadable) => {
+  const commit = changes => change(['entries', 'deleted', 'unreadable', 'info'], (attempt, entries, deleted, unreadable, info) => {
+    const there = info.get('format');
+    there.onsuccess = () => attempt(() => { if (there.result === undefined) info.put(current, 'format'); else if (there.result !== current) throw new DOMException(`Format ${there.result}`, 'VersionError'); });
     for (const [id, mine] of Object.entries(changes)) {
       const gone = deleted.get(id), old = entries.get(id);
       old.onsuccess = () => attempt(() => {                                        // gone ist dann auch schon gelesen
@@ -45,20 +52,44 @@ function createStore(app) {
   // Notiz in localStorage, das sofort schreibt: für den Fall, dass die App mittendrin beendet wird. Passt sie nicht hinein, wird trotzdem gespeichert.
   // Scheitert die Datenbank, bleibt die Notiz liegen, und recover() versucht es beim nächsten Start noch einmal
   const note = (key, changes) => { try { localStorage.setItem(key, JSON.stringify(changes)); } catch { /* zu groß oder gesperrt */ } };
+  // Das Format steht im Namen: <App>.pending.<Format>.<Kennung>. Eine Notiz aus einem älteren wird angehoben, eine aus einem neueren bleibt für die neuere App liegen (null)
+  const formatOf = key => Number(/^(\d+)\./.exec(key.slice(prefix.length))?.[1] ?? 1);
+  const inFormat = (key, changes) => {
+    const from = formatOf(key); if (from === current) return changes; if (from > current || current !== format) return null;
+    return Object.fromEntries(Object.entries(changes).map(([id, e]) => [id, e.deleted ? e : raise(id, e, from)]));
+  };
   const notes = () => Object.keys(localStorage).filter(k => k.startsWith(prefix)).map(key => [key, localStorage.getItem(key)]).filter(([, text]) => text !== null);   // null: ein anderes Fenster war schneller
   const changesIn = text => { try { const changes = JSON.parse(text); return isChange(changes) ? changes : null; } catch { return null; } };
   const forget = key => { try { localStorage.removeItem(key); } catch { /* gesperrt */ } };
   return {
+    async upgrade() {
+      const db = await open(), count = await new Promise((done, failed) => { const r = db.transaction('entries').objectStore('entries').count(); r.onsuccess = () => done(r.result); r.onerror = () => failed(r.error); });
+      current = await get('info', 'format') ?? (count ? 1 : format); if (current >= format) return;
+      await change(['entries', 'info'], (attempt, entries, info) => {
+        const there = info.get('format'), ids = entries.getAllKeys(), old = {};
+        ids.onsuccess = () => attempt(() => {
+          const from = there.result ?? 1; if (from >= format) return;             // ein anderes Fenster war schneller
+          let left = ids.result.length; const done = () => { if (left-- > 0) return; info.put({ format: from, at: Date.now(), entries: old }, 'previous'); info.put(format, 'format'); };
+          for (const id of ids.result) {
+            const r = entries.get(id); r.onerror = e => { if (r.error?.name === 'AbortError') return; e.preventDefault(); e.stopPropagation(); attempt(done); };   // was der Browser nicht hergibt, bleibt liegen und hält die anderen nicht auf
+            r.onsuccess = () => attempt(() => { old[id] = r.result; if (isEntry(r.result)) entries.put(raise(id, structuredClone(r.result), from), id); done(); });
+          }
+          done();
+        });
+      });
+      current = await get('info', 'format');
+    },
+    previous: () => get('info', 'previous'),
     async write(changes) {
       if (!isChange(changes)) throw new TypeError('storage: Eintrag braucht values und at oder deleted');
-      const copy = structuredClone(changes), key = prefix + crypto.randomUUID();   // Kopie: Was der Aufrufer danach ändert, gehört zum nächsten Schreiben
+      const copy = structuredClone(changes), key = `${prefix}${current}.${crypto.randomUUID()}`;   // Kopie: Was der Aufrufer danach ändert, gehört zum nächsten Schreiben
       note(key, copy); await commit(copy); forget(key);
     },
     async recover() {
       let error = null;
       for (const [key, text] of notes()) {
         const changes = changesIn(text);
-        try { await (changes ? commit(changes) : change(['unreadable'], (_, unreadable) => { setAside(unreadable, key, text); })); forget(key); } catch (e) { error ??= e; }
+        try { const mine = changes && inFormat(key, changes); if (changes && !mine) continue; await (mine ? commit(mine) : change(['unreadable'], (_, unreadable) => { setAside(unreadable, key, text); })); forget(key); } catch (e) { error ??= e; }
       }
       if (error) throw error;                                                      // erst nach allen: Eine Notiz hält die anderen nicht auf
     },
@@ -72,7 +103,7 @@ function createStore(app) {
       const entries = {}, deleted = Object.fromEntries(goneIds.map((id, i) => [id, times[i]])), unreadable = [], pending = new Set();
       ids.forEach((id, i) => { if (isEntry(values[i])) entries[id] = values[i]; else unreadable.push(id); });
       if (unreadable.length) await get('deleted', '');                             // ist inzwischen die ganze Datenbank weg, ist das ein Fehler und kein unlesbarer Eintrag
-      for (const [, text] of notes()) for (const [id, mine] of Object.entries(changesIn(text) ?? {})) {
+      for (const [key, text] of notes()) for (const [id, mine] of Object.entries(inFormat(key, changesIn(text) ?? {}) ?? {})) {
         pending.add(id); const next = mergeEntry(entries[id] ?? null, deleted[id] ?? 0, mine);
         if (next.gone) deleted[id] = next.gone;
         if (next.entry) entries[id] = next.entry; else delete entries[id];

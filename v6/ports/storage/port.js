@@ -3,7 +3,7 @@
 // Vertrag, geprüft in test.mjs für diese Fassung und memory.mjs:
 //   read(key) → Text oder null · write(key, text) schreibt sofort, noch vor dem Ergebnis: Beim Verlassen der App geht nichts verloren
 //   persist() → bittet das Gerät um dauerhaften Speicher, true: gewährt
-//   openStore(app) → Datenbank der App (store.js). Sie benutzt nur der Ablauf (flow/data.js), die Bean storage bleibt bei localStorage
+//   openStore(app, { format, raise }) → Datenbank der App (store.js). Sie benutzt nur der Ablauf (flow/data.js), die Bean storage bleibt bei localStorage
 //   Fehler: QuotaExceededError (voll, der alte Text bleibt), NotAllowedError (Speicher gesperrt), alles andere unverändert
 const storagePort = (() => {
   const attempt = work => { try { return work(); } catch (e) { throw e?.name === 'SecurityError' ? portError('NotAllowedError', e.message) : e; } };
@@ -12,6 +12,6 @@ const storagePort = (() => {
   return {
     read: async key => readNow(key), write: async (key, text) => writeNow(key, text), readNow, writeNow,
     persist: async () => Boolean(navigator.storage?.persist && (await navigator.storage.persisted() || await navigator.storage.persist())),
-    openStore: app => createStore(app),
+    openStore: (app, options) => createStore(app, options),
   };
 })();

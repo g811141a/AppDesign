@@ -17,8 +17,8 @@ flowTasks.push({
   async start(flow) {
     if (BRIEFS.appearance) appearance.refresh();                                   // vor dem ersten Warten, sonst blitzt beim Start der falsche Stil auf
     if (!pageStorage()) storagePort.persist().catch(() => {});                     // sonst hat die Bean storage schon darum gebeten (11.6)
-    const { description } = flow, windows = BRIEFS.presentation ? presentation : null;
-    const data = await openData({ store: storagePort.openStore(description.id), model: description.model, waiting: () => Boolean(windows?.stack.length), report: reportError });
+    const { description } = flow, { model } = description, windows = BRIEFS.presentation ? presentation : null;
+    const data = await openData({ store: storagePort.openStore(description.id, { format: model.format, raise: (id, record, from) => raiseRecord(id, record, from, model) }), model, waiting: () => Boolean(windows?.stack.length), report: reportError });
     const leave = () => { if (document.hidden && data.unsaved.length) data.save(); };   // beim Verlassen der App noch ein Versuch
     document.addEventListener('visibilitychange', leave); const off = windows?.on('change', () => data.draw());
     dataLeave.set(flow, () => { document.removeEventListener('visibilitychange', leave); off?.(); });

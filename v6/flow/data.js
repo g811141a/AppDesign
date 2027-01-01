@@ -20,8 +20,9 @@ async function openData({ store, model, waiting = () => false, report = console.
   const state = new Map(), known = new WeakMap(), all = Symbol('alle'), byId = (a, b) => a.id < b.id ? -1 : 1; let deleted = {}, list = null;
   const put = (id, record) => { const entry = toEntry(id, record, Boolean(model.items)); known.set(entry, record); return { record, entry }; };
 
-  // Lesen: zuerst nachholen, was beim letzten Beenden nicht fertig wurde. Scheitert das, ist es in stored trotzdem enthalten
-  let error = null; try { await store.recover(); } catch (e) { error = e; }
+  // Lesen: zuerst auf das Format der App anheben. Scheitert das, scheitert der Start, denn halb angehoben wäre schlimmer. Dann nachholen, was beim letzten Beenden nicht fertig wurde.
+  // Scheitert dieses, ist es in stored trotzdem enthalten
+  await store.upgrade(); let error = null; try { await store.recover(); } catch (e) { error = e; }
   const stored = await store.readAll(), { unreadable } = stored;
   deleted = stored.deleted; for (const [id, record] of Object.entries(stored.entries)) state.set(id, put(id, record));
 

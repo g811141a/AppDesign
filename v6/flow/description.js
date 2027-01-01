@@ -68,7 +68,12 @@ function checkDescription(description, { cards, icons }) {
   };
   const keys = [];
   if (has('model')) {
-    const { model } = description, { ok, keys: own } = entry(model, 'model', { format: 'ganze Zahl ab 1', items: 'Objekt' }, ['format']); keys.push(...own);
+    const { model } = description, { ok, keys: own } = entry(model, 'model', { format: 'ganze Zahl ab 1', migrations: 'Objekt', items: 'Objekt' }, ['format']); keys.push(...own);
+    if (ok('format')) {                                                            // zu jedem Format nach 1 gehört genau ein Schritt (format.js)
+      const steps = model.migrations ?? {}, wanted = Array.from({ length: model.format - 1 }, (_, i) => String(i + 2));
+      for (const n of wanted) if (!Object.hasOwn(steps, n)) add('model.migrations', `der Schritt auf Format ${n} fehlt`); else is(steps[n], 'Funktion', `model.migrations.${n}`);
+      for (const n of Object.keys(steps)) if (!wanted.includes(n)) add('model.migrations', `‚${n}‘ passt nicht zu Format ${model.format}`);
+    }
     if (ok('items')) {
       const items = entry(model.items, 'model.items', {}, []); keys.push(...items.keys);
       if (ok('entry') && model.items.entry === model.entry) add('model.items.entry', `‚${model.entry}‘ heißt schon der Eintrag selbst`);
