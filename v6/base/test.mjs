@@ -1,4 +1,4 @@
-// Prüfungen der Grundlage, die ohne Browser gehen: merge, days und calendar (Zentralkern-Architektur 11.3 und 11.7, APD-149)
+// Prüfungen der Grundlage, die ohne Browser gehen: merge, days, checkdata und calendar (Zentralkern-Architektur 11.3 und 11.7, APD-149)
 //   node v6/base/test.mjs [--file merge.js]     mit --file nur, was diese Datei prüft (so ruft es tools/mutation.mjs auf); prüft sie nichts, ist es rot
 // Dazu 20.000 ausgedachte Fälle je Regel für merge: tests/generated.mjs. Das übrige prüfen tests/bean.mjs und tests/ports.mjs an der ganzen Seite
 import { readFileSync } from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert/strict'; import { spawnSync } from 'node:child_process';
@@ -32,6 +32,37 @@ part('Zeitpunkte und falsch gehende Uhren', 'days.js', () => {
   is('ohne Angaben gilt die Uhr des Geräts', [changedAt() >= now, changedAt(now + 6e4) === now + 60001], [true, true]);
   is('Backup aus der Zukunft, mehr als fünf Minuten', [[400000, 0], [200000, 0], [300000, 0], [300001, 0], [1000000, 900000], [1000000, 600000]].map(x => clockIsOff(...x)), [true, false, false, true, false, true]);
   is('ohne Angabe gilt die Uhr des Geräts', [clockIsOff(now + 36e5), clockIsOff(now)], [true, false]);
+});
+
+part('Datei von außen', 'checkdata.js', () => {
+  const checkData = vm.runInThisContext(`(() => { ${read('days.js')}\n${read('checkdata.js')}\nreturn checkData; })()`), NOW = 1_000_000_000, LATE = 5 * 60_000;
+  const about = { list: 'items', sub: 'days', maxFields: ['count'], recentlyDeleted: 'trash', now: NOW }, run = (data, more = {}) => checkData(typeof data === 'string' ? data : JSON.stringify(data), { ...about, ...more });
+  const found = (data, more) => run(data, more).problems.map(p => `${p.path.join('.')}: ${p.reason}`), one = (e, more) => found({ items: [{ id: 'a', ...e }] }, more);
+  const good = { items: [{ id: 'a', title: 'Rom', days: { '2026-08-24': { program: '' } }, daysAt: { '2026-08-24': { program: 5 } }, metaAt: { title: 5 }, changedAt: 5, changedOn: 'iPad', count: 2, future: [null] }], deleted: [{ id: 'z', at: 7, on: 'iPad' }], trash: [{ id: 'z', item: { id: 'z' }, at: 7 }], settings: {}, savedAt: 9, other: 1 };
+  is('alles in Ordnung, Unbekanntes bleibt', run(good), { error: null, data: good, problems: [], clockOff: false });
+  // Nichts übernehmen
+  is('kein lesbarer Inhalt', ['', 'kein Backup', '{"items":[{"id":"a"'].map(x => run(x)), Array(3).fill({ error: 'content', data: null, problems: [], clockOff: false }));
+  is('nicht von dieser App', ['null', '5', '"x"', '[]', '{}', '{"trips":[]}', '{"items":{}}', '{"items":null}'].map(x => run(x).error), Array(8).fill('app'));
+  const text = '{"items":[]}'; is('zu groß erst über der Grenze', [text.length, text.length - 1, undefined].map(largest => run(text, { largest }).error), [null, 'size', null]);
+  is('die Grenze ohne Angabe', [5e7, 5e7 + 1].map(n => checkData({ length: n, toString: () => text }, about).error), [null, 'size']);
+  // Ältere Dateien: Was fehlt, ist kein Fehler
+  is('ältere Datei', [found({ items: [] }), one({}), one({ metaAt: 5, daysAt: { k: 5 }, days: null, changedAt: null, count: null }), found({ items: [], deleted: null, trash: null, settings: null, savedAt: null })], [[], [], [], []]);
+  // Einzelne falsche Werte, alle auf einmal und mit Namen
+  is('alle auf einmal', run({ items: [{ id: 'a', title: 'Rom', changedAt: 'x', count: 'viel' }, null, { title: 5 }] }).problems, [{ path: ['items', 0, 'changedAt'], reason: 'type', title: 'Rom' }, { path: ['items', 0, 'count'], reason: 'type', title: 'Rom' }, { path: ['items', 1], reason: 'type', title: null }, { path: ['items', 2, 'id'], reason: 'missing', title: null }]);
+  is('kein Eintrag', found({ items: ['a', 5, [], null] }), ['items.0: type', 'items.1: type', 'items.2: type', 'items.3: type']);
+  is('Kennung', found({ items: [{ id: '' }, { id: null }, { id: {} }, { id: 0 }, { id: '0' }] }), ['items.0.id: missing', 'items.1.id: missing', 'items.2.id: type']);
+  is('Kennung doppelt, jede weitere', [run({ items: [{ id: 'a', title: 'eins' }, { id: 'b' }, { id: 'a', title: 'zwei' }, { id: 'a', title: 3 }] }).problems, found({ items: [{ id: '' }, { id: '' }, {}, {}] })], [[{ path: ['items', 2, 'id'], reason: 'twice', title: 'zwei' }, { path: ['items', 3, 'id'], reason: 'twice', title: null }], ['items.0.id: missing', 'items.1.id: missing', 'items.2.id: missing', 'items.3.id: missing']]);
+  is('Unterdaten', [one({ days: 'abc' }), one({ days: [] }), one({ days: { k: null, l: 5, m: {} } }), one({ daysAt: 5 })], [['items.0.days: type'], ['items.0.days: type'], ['items.0.days.k: type', 'items.0.days.l: type'], ['items.0.daysAt: type']]);
+  is('Zeitpunkte von falscher Art', [one({ metaAt: { a: '5', b: -1, c: 0, d: true, e: 5 } }), one({ metaAt: 'x' }), one({ metaAt: [] }), one({ daysAt: { k: { x: 'y' }, l: 'z' } })], [['items.0.metaAt.a: type', 'items.0.metaAt.b: type', 'items.0.metaAt.d: type'], ['items.0.metaAt: type'], ['items.0.metaAt: type'], ['items.0.daysAt.k.x: type', 'items.0.daysAt.l: type']]);
+  is('Zeitpunkt in der Zukunft: erst nach fünf Minuten', [one({ changedAt: NOW + LATE }), one({ changedAt: NOW + LATE + 1 }), one({ metaAt: { title: NOW + LATE + 1 } })], [[], ['items.0.changedAt: future'], ['items.0.metaAt.title: future']]);
+  const ahead = savedAt => { const r = run({ items: [{ id: 'a', changedAt: savedAt + LATE }, { id: 'b', changedAt: savedAt + LATE + 1 }], savedAt }); return [r.clockOff, r.problems.map(p => p.path[1])]; };
+  is('geht die Uhr des anderen Geräts vor, zählt seine Zeit', [ahead(NOW + LATE), ahead(NOW + LATE + 1)], [[false, [1]], [true, [1]]]);
+  is('Zähler', [one({ count: 0 }), one({ count: '2' }), one({ count: '2' }, { maxFields: undefined })], [[], ['items.0.count: type'], []]);
+  is('Gelöschtes', [found({ items: [], deleted: {} }), found({ items: [], deleted: [null, { at: 5 }, { id: 'a' }, { id: 'b', at: 'x' }, { id: 'c', at: 0 }] })], [['deleted: type'], ['deleted.0: type', 'deleted.1.id: missing', 'deleted.2.at: missing', 'deleted.3.at: type']]);
+  const trash = [5, { id: 'a', at: 5 }, { id: 'b', at: 5, item: { id: 'b', title: 'Rom', changedAt: 'x' } }]; is('‚Zuletzt gelöscht‘ mit Inhalt', [run({ items: [], trash }).problems, found({ items: [], trash, null: 5 }, { recentlyDeleted: undefined })], [[{ path: ['trash', 0], reason: 'type', title: null }, { path: ['trash', 1, 'item'], reason: 'type', title: null }, { path: ['trash', 2, 'item', 'changedAt'], reason: 'type', title: 'Rom' }], []]);
+  is('Kopf der Datei', [found({ items: [], settings: [] }), found({ items: [], settings: 'x' }), found({ items: [], savedAt: 'gestern' }), run({ items: [], savedAt: 'gestern' }).clockOff], [['settings: type'], ['settings: type'], ['savedAt: type'], false]);
+  is('Name des Felds für die Zeitpunkte: wie angegeben', one({ dayAt: 5 }, { subAt: 'dayAt' }), ['items.0.dayAt: type']);
+  const later = Date.now() + 36e5; is('ohne Angabe gilt die Uhr des Geräts', [run({ items: [], savedAt: later }, { now: undefined }).clockOff, run({ items: [], savedAt: Date.now() }, { now: undefined }).clockOff], [true, false]);
 });
 
 part('Kalendertage', 'calendar.js', () => {

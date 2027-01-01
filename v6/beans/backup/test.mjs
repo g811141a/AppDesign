@@ -85,8 +85,10 @@ export default {
     ['Danach wie vorher', async t => { await t.events(); }],
     ['Kaputte Dateien', async t => {
       const NO_BACKUP = 'Backup laden: ⚠️ Die Datei konnte nicht gelesen werden. Die Datei ist kein Backup (kein lesbarer Inhalt).', OTHER = 'Backup laden: ⚠️ Die Datei konnte nicht gelesen werden. Die Datei ist kein Backup dieser App.';
-      await table(t, 'R-9.2 Datei', async cases => { const text = '{"items":[{"id":"a"}],"settings":{}}', x = make(text), out = {}; for (const [name, file] of cases) { await x.choose(file); out[name] = message(); await close(); } out['nichts geändert, nichts gemeldet, nichts blau'] = [stored() === text, x.seen, held()]; return out; }, {
-        leer: NO_BACKUP, abgeschnitten: NO_BACKUP, null: OTHER, Zahl: OTHER, 'ohne Liste': OTHER, 'Liste kein Array': OTHER, 'leerer Eintrag': OTHER, 'Eintrag ist Text': OTHER, 'nichts geändert, nichts gemeldet, nichts blau': [true, [], 0],
+      await table(t, 'R-9.2 Datei', async cases => { const text = '{"items":[{"id":"a"}],"settings":{}}', x = make(text), out = {}; for (const [name, file] of cases) { await x.choose(file); out[name] = message(); await close(); }
+        // Die Datei ist nach dem Wählen weg, gesperrt oder geändert (Anschluss files). Der Text bleibt vorerst der alte, ein besserer steht in der Stand-Datei zu 2.3
+        const read = File.prototype.text; for (const name of ['NotReadableError', 'NotFoundError']) { File.prototype.text = async () => { throw new DOMException('', name); }; await x.choose(text); File.prototype.text = read; out[name] = message(); await close(); } out['nichts geändert, nichts gemeldet, nichts blau'] = [stored() === text, x.seen, held()]; return out; }, {
+        leer: NO_BACKUP, abgeschnitten: NO_BACKUP, null: OTHER, Zahl: OTHER, 'ohne Liste': OTHER, 'Liste kein Array': OTHER, 'leerer Eintrag': OTHER, 'Eintrag ist Text': OTHER, NotReadableError: NO_BACKUP, NotFoundError: NO_BACKUP, 'nichts geändert, nichts gemeldet, nichts blau': [true, [], 0],
       }, [['leer', ''], ['abgeschnitten', '{"items":[{"id":"a"'], ['null', 'null'], ['Zahl', '5'], ['ohne Liste', '{"trips":[]}'], ['Liste kein Array', '{"items":{}}'], ['leerer Eintrag', '{"items":[null]}'], ['Eintrag ist Text', '{"items":["a"]}']]);
     }, behaviour],
     ['Hin und zurück', async t => {
@@ -190,6 +192,7 @@ export default {
     otherWindow: { red: ['test'], file: 'beans/storage/bean.js', from: 'if (overwrite) foreign = known;', to: '', steps: ['Laden, der Speicher reicht nicht'] },
     noCopy: { red: ['test'], file: 'beans/storage/bean.js', from: 'prepare(JSON.parse(JSON.stringify(next)))', to: 'prepare({ ...next })', steps: ['Laden, der Speicher reicht nicht'] },
     stillBlue: { red: ['test', 'compare', 'picture'], file: 'beans/backup/bean.js', from: "amend })) return loadEnd();", to: "amend })) return;", steps: ['Laden, der Speicher reicht nicht'] },
+    unreadable: { red: ['test', 'compare'], file: 'beans/backup/bean.js', from: "throw new Error('Die Datei ist kein Backup (kein lesbarer Inhalt).')", to: 'throw e', steps: ['Kaputte Dateien'] },
     rule: { red: ['test'], both: true, file: 'beans/backup/bean.js', from: "if (result === 'shared' || result === 'downloaded') {", to: "if (result !== 'error') {", steps: ['Teilen-Menü offen', 'Backup erstellt', 'Fenster zu', 'Mehr-Menü danach', 'Aus dem Menü, abgebrochen'] },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/backup/bean.js', from: "empty() || today() ? ''", to: "empty() ? ''", steps: ['Teilen-Menü offen', 'Backup erstellt'] },
     structure: { red: ['compare'], file: 'beans/backup/bean.js', from: "hidden: true });", to: "hidden: true, multiple: true });", steps: ['Kachel'] },
