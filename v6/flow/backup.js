@@ -39,7 +39,7 @@ flowTasks.push({
       // So kennt ihn die Bean: die Liste, ‚Zuletzt gelöscht‘ und Vermerke wie in der Datei, aber die Einstellungen dieses Geräts
       get data() { return { ...fileNow(), settings: device.data.settings }; }, save: () => device.save(), contents: () => toBackup(data().state(), options()),
       normalize(read) {
-        const state = raiseBackup(fromBackup(read, options()), read.format, data().format, model);
+        let state; try { state = raiseBackup(fromBackup(read, options()), read.format, data().format, model); } catch (e) { reportError(e); throw new Error(''); }   // ein Fehler im Programm der App, dem Benutzer sagt der Text nichts
         return { ...toBackup(state, options()), state };
       },
       async replace({ state, changes = allChanges(state) }, { overwrite }) {

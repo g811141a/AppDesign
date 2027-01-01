@@ -5,6 +5,7 @@
     "beans/decimal/bean.css": { "why": "Schritt 2.1: ein Stück", "replaces": { "design.css": [[228, 234], [305, 306]] } },
     "beans/backup/report.js": { "why": "Schritt 2.3: Abfrage, Ergebnis und Bericht des Abgleichs aus dem Anschluss sync", "replaces": { "ui.js": [] } },
     "beans/backup/problems.js": { "why": "Schritt 2.3: falsche Angaben in der Datei weglassen und sagen, was danach fehlt, neu", "replaces": { "ui.js": [] } },
+    "beans/recentlydeleted/bean.js": { "why": "Schritt 2.4: arbeitet auch mit den Einträgen des Ablaufs", "replaces": { "ui.js": [[3757, 3882]] } },
     "beans/backup/bean.js": { "why": "Schritt 2.3: Reicht der Speicher beim Laden nicht, bleibt der alte Stand. Liest die Datei über den Anschluss files", "replaces": { "ui.js": [[3604, 3756]] } },
     "beans/quicklook/bean.js": { "why": "Schritt 2.3: zeigt den Abgleichbericht von backup, druckt über den Anschluss print", "replaces": { "ui.js": [[6267, 6389]] } },
     "ports/sync/port.js": { "why": "Schritt 2.3: nur noch Rechnen und Zeitpunkte, was der Benutzer sieht, meldet backup an", "replaces": { "ui.js": [[2477, 2481], [2490, 2806]] } },
