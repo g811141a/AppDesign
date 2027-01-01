@@ -32,7 +32,7 @@
     "flow/beans.js": { "why": "Schritt 2.4: wie jede Bean für den Container entsteht, verbindet quicklook und backup, neu", "replaces": {"ui.js":[]} },
     "flow/description.js": { "why": "Schritt 2.4: Beschreibung einer App prüfen, neu", "replaces": {"ui.js":[]} },
     "flow/launch.js": { "why": "Schritt 2.4: aus der Beschreibung wird eine laufende App, neu", "replaces": {"ui.js":[]} },
-    "base/namespace.js": { "why": "Schritt 2.4: AD.createApplication nimmt auch die Beschreibung einer App, AD.define meldet eine eigene Bean an", "replaces": {"ui.js":[[1,28],[6512,6611]]} },
+    "base/namespace.js": { "why": "Schritt 2.4: AD.createApplication nimmt auch die Beschreibung einer App", "replaces": {"ui.js":[[1,28],[6512,6611]]} },
     "beans/application/bean.js": { "why": "Schritt 2.3: benutzt den Anschluss update statt navigator.serviceWorker", "replaces": { "ui.js": [[3392, 3498]] } },
     "base/log.js": { "why": "Schritt 2.2: Protokoll in der Grundlage, measure meldet sich an", "replaces": { "ui.js": [[6401, 6401]] } },
     "base/textinput.js": { "why": "Schritt 2.2: field meldet sich in der Grundlage an", "replaces": { "ui.js": [[430, 431]] } },

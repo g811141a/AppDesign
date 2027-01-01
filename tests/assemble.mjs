@@ -1,4 +1,4 @@
-// AppDesign · Prüfung von tools/assemble.mjs und der Ordner in v6/ (Umsetzungsplan Schritt 1.1, APD-149/O-1 bis APD-149/O-10)
+// AppDesign · Prüfung von tools/assemble.mjs und der Ordner in v6/ (Umsetzungsplan Schritt 1.1, APD-149/O-1 bis APD-149/O-11)
 // Zusammengesetzt sind ui.js, design.css und serviceworker.js Zeichen für Zeichen gleich wie die Fassung in v6/order.json, bis auf die umgebauten Dateien, die dort unter rebuilt stehen; jede Abweichung in einer Kopie auf Zeit wird rot.
 // Aufruf: node tests/assemble.mjs (braucht kein Playwright). Gegenproben, müssen rot werden:
 //   --gegenprobe compare   das Werkzeug vergleicht nicht · --gegenprobe list   es meldet keine Datei, die in order.json fehlt · --gegenprobe rest   es meldet kein übriges Stück
@@ -30,7 +30,12 @@ const pieces = f => { const seen = {}; return order.files[f].map(path => ({ path
 const kept = f => { const gone = Object.values(rebuilt).flatMap(x => x.replaces[f] ?? []); return read(join(root, order.source, f)).split('\n').filter((l, i) => !gone.some(([from, to]) => i + 1 >= from && i + 1 <= to)).join('\n'); };
 for (const f of OUTPUTS) check(pieces(f).filter(x => !rebuilt[x.path]).map(x => x.text).join('') === kept(f), `APD-149/O-1 ${f}: ohne die umgebauten Dateien nicht gleich wie ${order.source}`);
 const written = run(root, '--out', join(dir, 'out'));
-check(written.code === 0 && OUTPUTS.every(f => read(join(dir, 'out', f)) === pieces(f).map(x => x.text).join('')), `APD-149/O-2 --out schreibt andere Zeichen: ${written.text}`);
+// O-11 in flow/briefs.js setzt das Werkzeug die Steckbriefe ein: Hier kommt die Stelle zurück, und der Inhalt wird mit jedem bean.json verglichen
+const BRIEFS = /(?<=^const BRIEFS = )\{\n.*?\n\}(?=;$)/ms, writtenText = f => read(join(dir, 'out', f)).replace(f === 'ui.js' ? BRIEFS : /$^/, '{/* Steckbriefe */}');
+check(written.code === 0 && OUTPUTS.every(f => writtenText(f) === pieces(f).map(x => x.text).join('')), `APD-149/O-2 --out schreibt andere Zeichen: ${written.text}`);
+const wanted = Object.fromEntries([...new Set(order.files['ui.js'].flatMap(f => /^beans\/(\w+)\//.exec(f)?.[1] ?? []))].sort().map(id => { const b = JSON.parse(read(join(root, `v6/beans/${id}/bean.json`))), pick = (o, names) => Object.fromEntries(names.filter(n => n in o).map(n => [n, o[n]]));
+  return [id, { ...pick(b, ['scope', 'requires', 'optional']), settings: Object.fromEntries(Object.entries(b.settings).map(([n, s]) => [n, pick(s, ['default', 'required', 'values'])])) }]; }));
+check(JSON.stringify(vm.runInNewContext(`(${BRIEFS.exec(read(join(dir, 'out', 'ui.js')))?.[0]})`)) === JSON.stringify(wanted), 'APD-149/O-11 die eingesetzten Steckbriefe sind andere als in bean.json');
 
 // O-3 bis O-7: ein Fehler in einer Kopie wird gemeldet
 let n = 0;
@@ -45,6 +50,8 @@ const red = (id, what, change, message) => { const r = spoiled(change); check(r.
 check(spoiled(() => {}).code === 0, 'APD-149/O-3 die unveränderte Kopie ist nicht grün');
 for (const f of ['beans/textview/bean.js', 'beans/menu/bean.css', 'beans/serviceworker/bean.js']) red('APD-149/O-3', `ein geändertes Zeichen in ${f}`, ({ edit }) => edit(f, t => t.replace('e', 'E')), new RegExp(`weicht ab Zeile \\d+ ab \\(Stück aus ${f}\\)`));
 red('APD-149/O-4', 'ein fehlendes Stück', ({ edit }) => edit('beans/sheet/bean.js', t => t.split(MARK).slice(0, -1).join(MARK)), /beans\/sheet\/bean\.js: Stück \d+ fehlt/);
+red('APD-149/O-11', 'ein unlesbarer Steckbrief', ({ edit }) => edit('beans/menu/bean.json', t => t.slice(1)), /flow\/briefs\.js: ein Steckbrief ist nicht lesbar/);
+red('APD-149/O-11', 'die fehlende Stelle für die Steckbriefe', ({ edit }) => edit('flow/briefs.js', t => t.replace('{/* Steckbriefe */}', '{}')), /flow\/briefs\.js: die Stelle .* fehlt oder steht doppelt/);
 red('APD-149/O-4', 'eine fehlende Datei', ({ v6 }) => rmSync(join(v6, 'beans/alert/bean.js')), /beans\/alert\/bean\.js steht in order\.json, fehlt aber/);
 red('APD-149/O-5', 'eine nicht genannte Datei', ({ v6 }) => writeFileSync(join(v6, 'base/new.js'), '// neu\n'), /base\/new\.js steht nicht in order\.json/);
 red('APD-149/O-5', 'ein übriges Stück', ({ edit }) => edit('base/text.js', t => `${t}${MARK}// übrig\n`), /base\/text\.js: 3 Stücke, in order\.json nur 2/);
@@ -64,7 +71,7 @@ red('APD-149/O-10', 'ein Umbau ohne Grund', ({ editOrder }) => editOrder((o, r) 
 red('APD-149/O-10', 'eine genannte Datei, die niemand umgebaut hat', ({ v6, editOrder }) => editOrder((o, r) => { r['beans/datepicker/bean.js'] = { why: 'Prüfung', replaces: linesOf('beans/datepicker/bean.js') }; }), /beans\/datepicker\/bean\.js steht unter rebuilt, ist aber unverändert/);
 // --lines nennt für jede noch nicht umgebaute Datei genau ihre Zeilen, auch hinter einer umgebauten
 function linesOf(path) { const r = run(root, '--lines', path); return r.code ? {} : JSON.parse(`{${r.text}}`)[path].replaces; }
-for (const path of ['base/text.js', 'beans/datepicker/bean.js', 'beans/searchfield/bean.css', 'beans/serviceworker/bean.js', 'base/namespace.js']) {
+for (const path of ['base/text.js', 'beans/datepicker/bean.js', 'beans/searchfield/bean.css', 'beans/serviceworker/bean.js', 'beans/searchfield/bean.js']) {
   const text = Object.entries(linesOf(path)).map(([f, list]) => list.map(([from, to]) => read(join(root, order.source, f)).split(/(?<=\n)/).slice(from - 1, to).join('')).join('')).join('');
   check(text === read(join(root, 'v6', path)).replaceAll(MARK, ''), `APD-149/O-10 --lines ${path} nennt andere Zeilen`);
 }
@@ -91,4 +98,4 @@ for (const f of new Set(Object.values(order.files).flat())) {
 }
 
 if (errors.length) { console.error(errors.map(e => `✗ assemble: ${e}`).join('\n')); process.exit(1); }
-console.log(`✓ assemble: v6/ ergibt ${order.source} Zeichen für Zeichen${Object.keys(rebuilt).length ? ` bis auf ${Object.keys(rebuilt).length} umgebaute Dateien` : ''}, ${beans.length} Beans haben ihren Ordner, Abweichungen werden gemeldet (APD-149/O-1 bis O-10)`);
+console.log(`✓ assemble: v6/ ergibt ${order.source} Zeichen für Zeichen${Object.keys(rebuilt).length ? ` bis auf ${Object.keys(rebuilt).length} umgebaute Dateien` : ''}, ${beans.length} Beans haben ihren Ordner, Abweichungen werden gemeldet (APD-149/O-1 bis O-11)`);

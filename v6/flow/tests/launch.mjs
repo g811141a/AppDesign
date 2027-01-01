@@ -17,9 +17,9 @@ export const cases = {
     const now = await page.evaluate(look), said = t.errors(), before = await open({ old: true }), old = await before.evaluate(look);
     t.same('alt gegen neu', now, old); t.same('dieselben Meldungen in der Konsole', said, t.errors()); t.same('es ist die Bean application', now['wie das Reiselogbuch'].slice(1, 5), ['N', '1.0.0', '1.1.2027', await page.evaluate(() => AD.AD_VERSION)]);
   },
-  'hinter AD. kommt nur define dazu': async ({ page, open, t }) => {
-    const names = () => Object.getOwnPropertyNames(AD).sort(), kinds = () => Object.fromEntries(Object.entries(Object.getOwnPropertyDescriptors(AD)).filter(([n]) => n !== 'define').map(([n, d]) => [n, [typeof AD[n], Boolean(d.set), d.enumerable]]));
-    const old = await open({ old: true }); t.same('Namen', await page.evaluate(names), [...await old.evaluate(names), 'define'].sort()); t.same('Art jedes Namens und ob man ihn setzen kann', await page.evaluate(kinds), await old.evaluate(kinds));
+  'hinter AD. bleibt alles gleich': async ({ page, open, t }) => {
+    const names = () => Object.getOwnPropertyNames(AD).sort(), kinds = () => Object.fromEntries(Object.entries(Object.getOwnPropertyDescriptors(AD)).map(([n, d]) => [n, [typeof AD[n], Boolean(d.set), d.enumerable]]));
+    const old = await open({ old: true }); t.same('Namen', await page.evaluate(names), await old.evaluate(names)); t.same('Art jedes Namens und ob man ihn setzen kann', await page.evaluate(kinds), await old.evaluate(kinds));
   },
   'das Beispiel aus dem Konzept': { views: ['iPad'], run: async ({ page, t, root }) => {
     await page.addScriptTag({ content: example(root, 'rules.js') }); await page.addScriptTag({ content: example(root, 'app.js').replace(/^app\.launch\(\);$/m, '') });
@@ -67,8 +67,8 @@ export const faults = {
   'der bisherige Aufruf geht an den Ablauf': { file, find: "'model' in options || !('name' in options) &&", replace: "'model' in options ||", expect: 'alt gegen neu', step: 'der bisherige Aufruf bleibt gleich' },
   'der bisherige Aufruf verliert eine Angabe': { file, find: 'createApplication(...args);', replace: 'createApplication({ ...args[0], built: undefined });', expect: 'alt gegen neu', step: 'der bisherige Aufruf bleibt gleich' },
   'createApplication lässt sich nicht ersetzen': { file: 'base/namespace.js', find: 'set createApplication(v) { openApplication = v; },', replace: 'set createApplication(v) {},', expect: 'alt gegen neu', step: 'der bisherige Aufruf bleibt gleich' },
-  'ein Name hinter AD. fehlt': { file: 'base/namespace.js', find: '  get esc() { return esc; }, set esc(v) { esc = v; },\n', replace: '', expect: 'Namen', step: 'hinter AD. kommt nur define dazu' },
-  'ein Name lässt sich nicht mehr setzen': { file: 'base/namespace.js', find: ' set esc(v) { esc = v; },', replace: '', expect: 'Art jedes Namens', step: 'hinter AD. kommt nur define dazu' },
+  'ein Name hinter AD. fehlt': { file: 'base/namespace.js', find: '  get esc() { return esc; }, set esc(v) { esc = v; },\n', replace: '', expect: 'Namen', step: 'hinter AD. bleibt alles gleich' },
+  'ein Name lässt sich nicht mehr setzen': { file: 'base/namespace.js', find: ' set esc(v) { esc = v; },', replace: '', expect: 'Art jedes Namens', step: 'hinter AD. bleibt alles gleich' },
   'ein vergessenes model fällt nicht auf': { file, find: "('id' in options || 'uses' in options)", replace: 'false', expect: 'model, id oder uses', step: 'woran man eine Beschreibung erkennt' },
   'die Beschreibung wird nicht geprüft': { file, find: 'if (problems.length) throw', replace: 'if (problems.length > 99) throw', expect: 'alle Fehler auf einmal', step: 'das Beispiel aus dem Konzept' },
   'eine Feldart fehlt': { file: 'flow/description.js', find: ", toggle: null", replace: '', expect: 'bricht ab', step: 'das Beispiel aus dem Konzept' },

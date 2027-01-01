@@ -76,13 +76,16 @@ export const cases = {
     }), ['‚decimall‘ gibt es nicht, gemeint ist ‚decimal‘?', '‚datepicker‘ fehlt in uses', '‚alert‘ gibt es nur einmal', '‚decimal‘ braucht ‚element‘', '‚quicklook‘ braucht ‚item‘, ‚commands‘', '‚autosave‘ braucht ‚element‘, ‚save‘', "‚sheet‘ öffnet man mit presentation.present('sheet', …)", '‚storage‘ braucht ‚key‘']);
   } },
   'eigene Bean mit gleichem Namen': { views: ['iPad'], app, run: async ({ page, t, root }) => {
-    await page.addScriptTag({ content: readFileSync(join(root, 'notes/rebuild/code/override.js'), 'utf8') });
+    await page.evaluate(text => { new Function('AD', text)({ define: __flow.define }); }, readFileSync(join(root, 'notes/rebuild/code/override.js'), 'utf8'));
     await page.evaluate(async () => { const flow = __flow.createFlow({ id: 'p', version: '1.0.0', requires: AD.AD_VERSION, uses: ['decimal'], model: { entry: 'e', format: 1, fields: {} } }, { tasks: [] }); await flow.app.launch(); const e = place(); window.price = flow.container.open().create('decimal', { element: e, unit: '€' }); });
     t.same('sie ändert nur, was sie nennt', await page.evaluate(() => [price.string(0), price.string(5), price.value]), ['kostenlos', '5,00', null]);
     const input = page.locator('#app input'); await input.click(); await page.keyboard.type('1234,5'); await page.keyboard.press('Tab');
     t.same('der Wert des Felds ist der getippte', await page.evaluate(() => price.value), 1234.5); await page.evaluate(() => { price.value = 3; }); t.same('setzen wirkt im Feld', await input.inputValue(), '3,00');
     t.same('AD.createDecimal bleibt, wie es ist', await page.evaluate(() => AD.createDecimal(place(), {}).string(0)), '0,00');
-    t.same('zweimal anmelden oder falsch anmelden', await page.evaluate(() => [() => AD.define('decimal', { create() {} }), () => AD.define('x', {}), () => AD.define('x', { create() {} }, 'appdesign')].map(fails)), ['‚decimal‘ gibt es in ‚app‘ schon', '‚x‘: create fehlt', '‚x‘: Herkunft ‚appdesign‘ gibt es nicht']);
+    t.same('eine ganz eigene Bean, mit settings wie im Steckbrief', await page.evaluate(async () => { __flow.define('sum', { scope: 'use', requires: ['decimal'], settings: { start: { default: 2 }, name: { required: true } }, create: (use, o) => ({ o, field: typeof use.decimal }) });
+      const d = beans => ({ id: 'p', version: '1.0.0', requires: AD.AD_VERSION, uses: ['sum'], model: { entry: 'e', format: 1, fields: { n: { type: 'decimal' } } }, beans }), flow = __flow.createFlow(d({ sum: { name: 'S' } }), { tasks: [] }); await flow.app.launch(); const b = flow.container.open().create('sum'); return [b, fails(() => __flow.createFlow(d({ sum: { nam: 1 } }))).split('\n')[1]]; }),
+      [{ o: { start: 2, name: 'S' }, field: 'function' }, 'beans.sum: Einstellung ‚nam‘ gibt es nicht, gemeint ist ‚name‘?']);
+    t.same('zweimal anmelden oder falsch anmelden', await page.evaluate(() => [() => __flow.define('decimal', { create() {} }), () => __flow.define('x', {}), () => __flow.define('x', { create() {} }, 'appdesign')].map(fails)), ['‚decimal‘ gibt es in ‚app‘ schon', '‚x‘: create fehlt', '‚x‘: Herkunft ‚appdesign‘ gibt es nicht']);
   } },
   'quicklook und backup zusammen': { app, run: async ({ page, t }) => {
     t.same('der Ablauf verbindet beide, die Meldung nach dem Teilen erinnert an das Backup', await reminder(page), true); t.same('der Bericht öffnet die Vorschau', await report(page), ['sheet', 'Abgleichbericht']);
@@ -124,6 +127,7 @@ export const faults = {
   'fehlende Pflichtangaben fallen nicht auf': { file, find: 'if (missing.length) throw', replace: 'if (missing.length > 9) throw', expect: 'Meldungen', step: 'klare Meldung statt eines Absturzes' },
   'fehlt in uses wird nicht gesagt': { file: 'flow/launch.js', find: 'createContainer({ known: Object.keys(cards) })', replace: 'createContainer()', expect: 'Meldungen', step: 'klare Meldung statt eines Absturzes' },
   'die eigene Bean bekommt eine Kopie statt des Originals': { file: 'flow/container.js', find: 'Object.create(original, Object.getOwnPropertyDescriptors(bean))', replace: '({ ...original, ...bean })', expect: 'der Wert des Felds', step: 'eigene Bean mit gleichem Namen' },
+  'settings einer eigenen Bean zählen nicht': { file: 'flow/launch.js', find: 'defaults: { ...fromSettings, ...part.defaults }', replace: 'defaults: { ...part.defaults }', expect: 'eine ganz eigene Bean', step: 'eigene Bean mit gleichem Namen' },
   'define nimmt alles an': { file: 'flow/launch.js', find: "if (typeof part?.create !== 'function')", replace: 'if (false)', expect: 'zweimal anmelden', step: 'eigene Bean mit gleichem Namen' },
   'der Bericht ist nicht verbunden': { file, find: 'if (BRIEFS.backup && BRIEFS.quicklook) connectReport(reportPreview);', replace: '', expect: 'der Bericht öffnet', step: wired },
   'quicklook kennt backup nicht': { file, find: "if (options[n] === undefined && use[n] && typeof use[n] !== 'function') options[n] = use[n];", replace: '{}', expect: 'erinnert an das Backup', step: wired },

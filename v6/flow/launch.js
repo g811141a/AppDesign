@@ -7,13 +7,15 @@
 //   stop(flow)       beim Beenden, in umgekehrter Reihenfolge, auch nach einem Fehler in start
 // flow: { description, settings (get, origin), levels, container, app, stop() }
 const flowTasks = [];
-// Eigene Beans der App (12.4), gültig für jede danach angelegte App der Seite
+// Eigene Beans der App (12.4), gültig für jede danach angelegte App der Seite. Unter AD.define gibt es das erst, wenn AppDesign 6.0.0 den Namen in schnittstelle.json aufnimmt
 const ownBeans = [];
 function define(id, part, source = 'app') {
   if (source !== 'app' && source !== 'draft') throw new Error(`‚${id}‘: Herkunft ${notThere(source, ['app', 'draft'])}`);
   if (ownBeans.some(b => b.id === id && b.source === source)) throw new Error(`‚${id}‘ gibt es in ‚${source}‘ schon`);
   if (typeof part?.create !== 'function') throw new Error(`‚${id}‘: create fehlt`);
-  ownBeans.push({ id, part, source });
+  // defaults wie im Container, oder settings wie im Steckbrief: { name: { default } }
+  const fromSettings = Object.fromEntries(Object.entries(part.settings ?? {}).filter(([, s]) => 'default' in s).map(([n, s]) => [n, s.default]));
+  ownBeans.push({ id, part: { ...part, defaults: { ...fromSettings, ...part.defaults } }, source });
 }
 
 function createFlow(description, { tasks = flowTasks, own = ownBeans } = {}) {
