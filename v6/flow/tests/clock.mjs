@@ -60,7 +60,12 @@ export const cases = {
     t.same('und nicht, wenn jemand expire() ruft', await page.evaluate(async () => { app.recentlyDeleted.expire(); await app.data.save(); return gone(); }), []);
     const other = await open({ app, head }); await other.evaluate(() => boot()); t.same('ein zweites Fenster mit derselben falschen Uhr auch nicht', await all(), [['b'], [], true]); await other.close();
     await jump(page, '2027-01-06T09:00:00+01:00'); t.same('zurückgestellt: Der Sprung ist vergessen', await page.evaluate(async () => [app.data.recentlyDeleted.map(x => x.id), await days()]), [['b'], ['2027-01-05', '2027-01-06']]);
-    for (const day of ['20', '25']) await jump(page, `2027-01-${day}T09:00:00+01:00`); await jump(page, '2027-02-01T09:00:00+01:00'); t.same('mit richtiger Uhr nach 29 Tagen noch da', (await all())[0], ['b']); await jump(page, '2027-02-02T09:00:00+01:00'); t.same('nach 30 Tagen weg, samt dem Rest des Untereintrags', await all(), [[], ['b'], false]);
+    for (const day of ['11', '16', '21', '27']) await jump(page, `2027-01-${day}T09:00:00+01:00`); await jump(page, '2027-02-01T09:00:00+01:00'); t.same('mit richtiger Uhr nach 29 Tagen noch da', (await all())[0], ['b']); await jump(page, '2027-02-02T09:00:00+01:00'); t.same('nach 30 Tagen weg, samt dem Rest des Untereintrags', await all(), [[], ['b'], false]);
+  } },
+  'die Uhr geht eine Woche vor': { ...one, run: async ({ page, t }) => {   // kürzer als die Frist: Von b ist bis dahin alles abgelaufen, endgültig weg ist es nur ohne Schutz
+    await page.evaluate(async () => { await fill({ a: E({ title: 'A' }, Date.now()), b: binned('B', 27) }); await boot(); });
+    await jump(page, '2027-01-12T09:00:00+01:00'); t.same('sieben Tage Abstand: nichts ist weg', await page.evaluate(() => gone()), []);
+    await jump(page, '2027-01-06T09:00:00+01:00'); await jump(page, '2027-01-12T09:00:00+01:00'); t.same('sechs Tage: weg', await page.evaluate(() => gone()), ['b']);
   } },
   'lange zu': { ...one, run: async ({ page, t }) => {
     await page.evaluate(async () => { await fill({ a: E({ title: 'A' }, Date.now()), b: binned('B', 1) }); await boot(); }); const start = async at => { await page.evaluate(at => setClock(at), at); await page.reload(); await page.evaluate(() => boot()); return page.evaluate(() => gone()); };
@@ -74,7 +79,7 @@ export const cases = {
     await page.evaluate(() => { app.data.expireItems = async () => { throw new Error('Absicht'); }; }); t.same('mit richtiger Uhr ist sie danach weg, auch wenn das Aufräumen davor scheitert', await at('2027-02-03'), false); t.same('der Fehler wird gemeldet', t.errors().some(e => e.includes('Absicht')), true);
   } },
   'Felder gelöschter Untereinträge': { ...one, run: async ({ page, open, t }) => {
-    await page.evaluate(async () => { await fill({ a: { values: { title: 'A', 'items/i/': true, 'items/i/#': 1, 'items/i/title': 'Hut', 'items/w/title': 'weg', 'items/w/#': 2, 'items/n/title': 'neulich' }, at: { title: 1, 'items/i/': 1, 'items/i/#': 1, 'items/i/title': 1, 'items/w/': ago(30), 'items/w/title': 1, 'items/w/#': 1, 'items/n/': ago(29), 'items/n/title': 1 } }, heute: E({ title: 'H' }, Date.now()) }); });
+    await page.evaluate(async () => { await fill({ a: { values: { title: 'A', 'items/i/': true, 'items/i/#': 1, 'items/i/title': 'Hut', 'items/w/title': 'weg', 'items/w/#': 2, 'items/n/title': 'neulich' }, at: { title: 1, 'items/i/': 1, 'items/i/#': 1, 'items/i/title': 1, 'items/w/': ago(30), 'items/w/title': 1, 'items/w/#': 1, 'items/n/': ago(29), 'items/n/title': 1 } }, gestern: E({ title: 'G' }, ago(1)) }); });
     // Das andere Fenster ging einen Tag früher auf und hat noch alles
     const other = await open({ app, head }); const held = await other.evaluate(async () => { setClock('2027-01-04T09:00:00+01:00'); window.app = make(); await app.launch(); await idle(); setClock('2027-01-05T09:00:00+01:00'); return 'items/w/title' in app.data.state().entries.a.values; });
     await page.evaluate(() => boot({ uses: [] })); const values = () => page.evaluate(async () => Object.keys((await store().read('a')).values).sort()), want = ['items/i/', 'items/i/#', 'items/i/title', 'items/n/title', 'title'];
@@ -117,7 +122,8 @@ export const faults = {
   'kein Tageswechsel': { file: C, find: 'if (next !== key)', replace: 'if (false)', expect: '‚heute‘ und die Fristen', step: 'über Mitternacht offen' },
   'Ansichten bleiben stehen': { file: T, find: 'onDayChange(data.redraw);', replace: '', expect: 'nach vier Tagen zurück', step: 'über Mitternacht offen' },
   'am neuen Tag nicht aufgeräumt': { file: T, find: 'recentlyDeleted?.expire();', replace: '', expect: '‚heute‘ und die Fristen', step: 'über Mitternacht offen' },
-  'jedem Sprung geglaubt': { file: U, find: 'return last.at(last.slice(1).findIndex((d, i) => calendar.days(last[i], d) > limit));', replace: 'return last.at(-1);', expect: 'nichts ist weg', step: 'die Uhr geht weit vor' },
+  'jedem Sprung geglaubt': { file: U, find: 'return last.at(last.slice(1).findIndex((d, i) => calendar.days(last[i], d) >= jump));', replace: 'return last.at(-1);', expect: 'nichts ist weg', step: 'die Uhr geht weit vor' },
+  'Schutz erst ab der Frist': { file: U, find: 'jump = Math.min(DAYS_SURE, limit + 1)', replace: 'jump = limit + 1', expect: 'sieben Tage Abstand', step: 'die Uhr geht eine Woche vor' },
   'nach dem Neustart vergessen': { file: 'ports/storage/store.js', find: "info.put(days, 'useDays');", replace: '', expect: 'nach dem nächsten Start', step: 'die Uhr geht weit vor' },
   'Zurückstellen hilft nicht': { file: U, find: 'days.filter(d => d < day)', replace: 'days.filter(d => d !== day)', expect: 'Der Sprung ist vergessen', step: 'die Uhr geht weit vor' },
   'räumt nie wieder auf': { file: U, find: 'DAYS_SURE = 7', replace: 'DAYS_SURE = 30', expect: 'erst am siebten Tag', step: 'lange zu' },

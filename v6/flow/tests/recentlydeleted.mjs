@@ -41,7 +41,7 @@ export const cases = {
     for (const days of [0, -5]) t.same(`${days} Tage: nichts wird weggeräumt`, await page.evaluate(async days => { await fill({ b: binned('B', 400), d: binned('D', 1) }); await boot({ beans: { recentlydeleted: { days } } }); app.recentlyDeleted.expire(); await app.data.save(); const r = [app.data.recentlyDeleted.length, Object.keys(await gone())]; app.stop?.(); return r; }, days), [2, []]);
   } },
   'die Frist läuft ab, solange die App offen ist': { ...one, run: async ({ page, t }) => {
-    await page.evaluate(async () => { await fill({ a: binned('A', 29) }); await boot(); const now = Date.now; Date = class extends Date { constructor(...a) { super(...a.length ? a : [now() + 2 * 86400000]); } static now() { return now() + 2 * 86400000; } }; });
+    await page.evaluate(async () => { await fill({ a: binned('A', 29), b: E({ title: 'B' }, Date.now()) }); await boot(); const now = Date.now; Date = class extends Date { constructor(...a) { super(...a.length ? a : [now() + 2 * 86400000]); } static now() { return now() + 2 * 86400000; } }; });
     t.same('zu sehen ist er nicht mehr, auch bevor ihn jemand wegräumt', await page.evaluate(() => [bin.items, app.data.recentlyDeleted.length]), [[], 1]); t.same('die Uhr (Teil C) räumt mit app.recentlyDeleted.expire() auf', await page.evaluate(async () => { app.recentlyDeleted.expire(); await app.data.save(); return [app.data.recentlyDeleted, Object.keys(await gone())]; }), [[], ['a']]);
   } },
   'Befehl mit der Rolle delete': { ...one, run: async ({ page, t }) => {
