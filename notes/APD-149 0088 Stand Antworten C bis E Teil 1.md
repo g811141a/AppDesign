@@ -1,6 +1,6 @@
 # Stand Antworten aus 2.4 Teil C bis E, Teil 1: was der Ablauf neu anzeigt
 
-**Stand 01.01.2027** · Sitzung AppDesign 0088, Hilfsagent · Auftrag: `notes/APD-149 0088 Auftrag Antworten aus 2.4 Teil C bis E.md`, Teil 1 (Fragen 1, 6 und 7). Teil 2 ist nicht angefangen.
+**Stand 02.01.2027** · Sitzung AppDesign 0088, Hilfsagent · Auftrag: `notes/APD-149 0088 Auftrag Antworten aus 2.4 Teil C bis E.md`, Teil 1 (Fragen 1, 6 und 7). Teil 2 ist nicht angefangen.
 
 ## Erledigt
 
@@ -45,7 +45,7 @@ Bild: `notes/APD-149 0088 Bild Antworten C bis E Teil 1.png`, neben den freigege
 
 2. **Der Titel ‚Etwas klappt gerade nicht‘ wird abgeschnitten,** am iPad und am iPhone. Das behebt Frage 8 in Teil 2.
 3. **Schreiben ohne Zahl:** Bei ‚Ersetzen‘ gibt es nach der Frage nur noch das Schreiben, dort steht keine Zahl, der Kreis dreht sich. Empfehlung: dabei belassen.
-4. **Die technische Auskunft zeigt alle Einstellungen,** auch die 70 und mehr unveränderten, und alle Fehler mit Schritten. Empfehlung: dabei belassen, sie ist versteckt.
+4. **Die technische Auskunft zeigt alle Einstellungen,** auch die unveränderten, und alle Fehler mit Schritten. Empfehlung: dabei belassen, sie ist versteckt.
 5. **Geladene Beans** nennt 16.2 für ‚Über diese App‘, das freigegebene Muster nicht. Sie stehen nur in der geteilten Datei. Empfehlung: 16.2 anpassen, siehe unten.
 6. **Eigenes Neuladen während eines langen Vorgangs** (‚Neu laden‘ in einer Leiste) bricht ihn ab. Verloren geht nichts, weil ganz oder gar nicht geschrieben wird. Empfehlung: dabei belassen.
 
@@ -61,4 +61,18 @@ Bild: `notes/APD-149 0088 Bild Antworten C bis E Teil 1.png`, neben den freigege
 
 ## Prüfungen
 
-PRUEFUNGEN
+Hell, iPad und iPhone, `--jobs 1`, nebenher der Lauf der Hauptsitzung:
+
+| Prüfung | Ergebnis |
+|---|---|
+| `tests/flow.mjs`, alle Aufgaben | je Browser 282 Fälle. Chromium 280, WebKit 277 grün. Die roten lagen an der Prüfung, nicht am Code, siehe unten. Berichtigt und wiederholt, in beiden Browsern grün |
+| Gegenproben zu `progress`, `about`, `feedback`, `navigation`, `backup` | je Browser 176, 175 rot. Eine nannte eine umgebaute Stelle, nachgezogen, in beiden Browsern rot |
+| Gegenproben zu `about` und `journal` nach der Berichtigung | je Browser 47, jede wird rot |
+| `tests/bean.mjs notice backup` (geändert) | in beiden Browsern grün, hell und dunkel, kein neuer Unterschied zu alt |
+| `tests/bean.mjs application quicklook recentlydeleted` (benutzen sie) | in beiden Browsern grün, hell und dunkel, kein Unterschied zu alt |
+| `tools/mutation.mjs backupfile` | 620 eingebaute Fehler, 0 unbemerkt, 1 bekannt harmlos |
+| `v6/flow/test.mjs`, `tests/layers.mjs`, `tests/beans.mjs`, `tests/generated.mjs` | grün |
+| `bestand`, `beans`, `layers` mit `--check` | grün |
+
+- **Was rot war:** `journal` zählte die Startschritte ohne die neue Aufgabe `progress`. `navigation` öffnete eine feste Adresse, die jetzt zu einer anderen Prüfseite gehört. `about` erwartete `navigator.storage`, das es in WebKit ohne https nicht gibt, und eine genaue Zahl von Meldungen der Konsole.
+- **Nicht geprüft:** nichts am Gerät, auch nicht VoiceOver und das echte Teilen-Menü. Der Ablauf nicht im dunklen Aussehen, nicht mit großer Schrift. Kein wirklich großes Backup, die Dauer ist nachgestellt. Gegenproben der übrigen Aufgaben nicht wiederholt, nur dass jede ihre Stelle im Code noch findet (444). Nicht das Reiselogbuch in einer Kopie mit `v6/`.
