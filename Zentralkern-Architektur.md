@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 1.2.1** · Stand 01.01.2027 · freigegeben
+**Version 1.3.0** · Stand 01.01.2027 · freigegeben
 
 ## 0. Über dieses Dokument
 
@@ -249,19 +249,21 @@ app.launch();
 
 **Texte stehen nie in der Beschreibung.** Ihr Schlüssel ergibt sich von selbst: Das Feld `days` von `trip` heißt laut `trip.days` in `texts/de.json` ‚Reisetage‘ (9.2).
 
+**Ändert sich das Datenformat,** steigt `format`, und `migrations` bekommt einen Schritt dazu. Der Schlüssel nennt das neue Format, z. B. `migrations: { 2: (entry, { rename }) => { rename(entry, 'length', 'days'); } }`. Regeln dazu stehen in `v6/flow/format.js`.
+
 **Mit den genannten Beans ohne weiteren Code dabei:** Liste mit Suche, Fenster zum Anlegen und Bearbeiten mit Pflichtfeldern, automatisches Speichern, Löschen mit ‚Zuletzt gelöscht‘, Backup und Abgleich, Stile, hell und dunkel, große Schrift, Deutsch und Englisch, Offline-Betrieb.
 
 | Teil | Inhalt | Pflicht |
 |---|---|---|
 | `id`, `version`, `requires` | Kennung und Version der App, benötigte Fassung von AppDesign | ja |
-| `uses` | die Beans, die die App braucht, sonst nichts (14.3) | ja |
-| `model` | Version des Datenformats, Felder mit Art, Vorgabe und Pflicht, Prüfung über mehrere Felder (11.5) | ja |
+| `uses` | die Beans, die die App braucht, sonst nichts (14.3). `sidebarlist` braucht dazu `splitview`, `navigationbar`, `commands`, `validation` und `autosave`, sonst scheitert der Start mit Meldung | ja |
+| `model` | Version des Datenformats, Felder mit Art, Vorgabe und Pflicht, Prüfung über mehrere Felder (11.5). `migrations` nennt je neuem Format den Schritt, der alte Einträge anhebt (11.4) | ja |
 | `languages` | angebotene Sprachen (9) | nein, sonst Deutsch und Englisch |
 | `appearance` | angebotene Formen und Farben, die erste ist die Vorgabe (8.4) | nein |
 | `list` | was in einer Zeile der Liste steht, Sortierung, Abschnitte | nein |
 | `detail` | Abschnitte des Inhalts | nein |
 | `commands` | Befehle, die AppDesign nicht mitbringt. Tun sie etwas Übliches wie Löschen, nennen sie nur dessen Rolle (9.7). `available` nennt den Grund, wenn einer gerade nicht geht (8.15) | nein |
-| `output` | Inhalt von Vorschau und PDF | nein |
+| `output` | Inhalt von Vorschau und PDF: Funktion `(eintrag, { text, language, esc }) → { name, html }` | nein |
 | `beans` | abweichende Einstellungen einzelner Beans | nein |
 
 ### 5.3 Fachregeln
@@ -322,6 +324,8 @@ Für jede Einstellung gibt es vier Ebenen. Die speziellere gewinnt:
 
 Der Code steht in `v6/flow/settings.js`: `createSettings(values)` liefert `get(key)` und `origin(key)`. Der Schlüssel nennt Bean und Einstellung, z. B. `recentlydeleted.days`.
 
+Was der Benutzer einstellt, liegt in den Daten unter `#settings`: `data.set('recentlydeleted.days', 30)`, geprüft mit `node tests/flow.mjs settings`.
+
 - **‚Automatisch‘** heißt: Das Gerät entscheidet, zum Beispiel bei Sprache und Darstellung.
 - **`origin`** sagt, woher ein Wert kommt. Das erspart langes Suchen, wenn sich etwas unerwartet verhält.
 - Ein unbekannter Name in der Beschreibung ist ein Fehler beim Start, mit Vorschlag.
@@ -343,7 +347,7 @@ Der Ablauf ist die gemeinsame Verdrahtung, die keine App selbst schreibt.
 | Zeitgesteuertes | eine Uhr für alles, was zu einer bestimmten Zeit geschieht (siehe unten) |
 | Fehler melden | verständlich für den Benutzer, genau für den Entwickler |
 
-**Zeitgesteuertes** wie die Erinnerung ans Backup, der Ablauf von ‚Zuletzt gelöscht‘, automatisches Speichern und der Tageswechsel meldet jede Bean beim Ablauf an. Nur er stellt die Uhr. Jede Aufgabe läuft höchstens einmal zur Zeit. War die App im Hintergrund, holt er Versäumtes bei der Rückkehr einmal nach, nicht mehrfach.
+**Zeitgesteuertes** wie die Erinnerung ans Backup, der Ablauf von ‚Zuletzt gelöscht‘, automatisches Speichern und der Tageswechsel meldet jede Bean beim Ablauf an. Nur er stellt die Uhr. Jede Aufgabe läuft höchstens einmal zur Zeit. War die App im Hintergrund, holt er Versäumtes bei der Rückkehr einmal nach, nicht mehrfach. Der Code steht in `v6/flow/clock.js`, was sie aufruft, in `v6/flow/schedule.js`.
 
 ### 6.2 Start
 
@@ -397,7 +401,9 @@ sequenceDiagram
 **Neu zeichnen, ohne zu stören:**
 - Ein Feld mit Fokus und der Rollbereich bleiben **dieselben Elemente**. Würden sie ersetzt, ginge am iPhone die Tastatur zu, und alles spränge.
 - Der oberste sichtbare Eintrag bleibt an seiner Stelle.
-- Solange ein Fenster offen ist, bewegt sich nichts dahinter.
+- Solange ein Fenster offen ist, bewegt sich nichts dahinter. Ändert sich etwas in einem anderen Fenster der App, erscheint es hier erst, wenn weder Fenster noch Feld offen ist.
+
+Der Code steht in `v6/flow/data.js` und `v6/flow/entry.js`, geprüft mit `node tests/flow.mjs data`.
 
 ### 6.4 Ein Fenster zum Erfassen
 
@@ -447,11 +453,11 @@ Der Code steht in `v6/flow/container.js`. Wie jede Bean entsteht, steht in `v6/f
 
 | Fall | Für den Benutzer | Für den Entwickler |
 |---|---|---|
-| Speichern scheitert | Änderung bleibt sichtbar, Hinweis ‚Noch nicht gespeichert‘ mit ‚Erneut versuchen‘ und ‚Backup erstellen‘ (6.9) | Ereignis `error` mit Ursache |
-| Daten nicht lesbar | Lesbares bleibt sichtbar, Kopie wird beiseitegelegt | Text unter `<app>.unreadable` |
+| Speichern scheitert | Änderung bleibt sichtbar, Hinweis ‚Noch nicht gespeichert‘ mit ‚Erneut versuchen‘ und ‚Backup erstellen‘ (6.9) | Ereignis `error` mit Ursache. Der Code steht in `v6/flow/unsaved.js`, gezeigt wird es in `v6/flow/feedback.js`, geprüft mit `node tests/flow.mjs feedback` |
+| Daten nicht lesbar | Lesbares bleibt sichtbar, Kopie wird beiseitegelegt, einmal bei jedem Start ein Hinweis | in der Datenbank im Bereich `unreadable`, in `localStorage` der Text unter `<app>.unreadable` |
 | Fehler beim Start | Notansicht (16.7) | Art und Stelle im Protokoll |
 | Falsche Beschreibung | App startet nicht, fällt schon in der Prüfung auf | Klartext mit Feld und Vorschlag |
-| Unerwarteter Fehler | übrige Bedienung läuft weiter | Eintrag im Fehlerprotokoll (16.2) |
+| Unerwarteter Fehler | übrige Bedienung läuft weiter | Eintrag im Fehlerprotokoll mit Bean oder Befehl und den letzten Schritten (16.2) |
 
 ### 6.7 Navigation
 
@@ -467,10 +473,12 @@ Jede Ansicht hat eine Adresse, auch in einer App ohne Server:
 - **Lädt die App sich selbst neu,** zum Beispiel für eine neue Version, merkt sie sich vorher Ansicht und Stelle und öffnet genau dort wieder.
 - **Jedes andere Laden ist ein Start:** in schmaler Anordnung mit der Liste, in breiter mit dem aktuellen Eintrag. Safari verrät nicht, ob der Benutzer die App neu geöffnet oder das Gerät sie im Hintergrund beendet hat.
 - **Rückkehr aus dem Hintergrund** ändert nichts.
-- **Ein Link** führt direkt auf einen Eintrag. Gibt es ihn nicht mehr, erscheint die Liste mit einem Hinweis.
+- **Ein Link** führt direkt auf einen Eintrag. Gibt es ihn nicht mehr, erscheint die Liste mit einem Hinweis. Ob eine Adresse ein Link ist oder nur stehengeblieben, erkennt die App am Verlauf des Browsers: Zu ihren eigenen Adressen legt sie dort ihre Kennung ab.
 - **Ungesicherte Eingaben:** Vor jedem Wechsel fragt der Ablauf offene Fenster. Erst wenn sie zustimmen, geht es weiter. Die Vorlage dafür ist `BeforeLeaveEvent` in Vaadin.
-- **Zurück** geht mit der Geste, der Schaltfläche und der Tastatur denselben Weg.
+- **Zurück** geht mit der Geste, der Schaltfläche, der Tastatur und der Zurück-Taste des Browsers denselben Weg. In breiter Anordnung ist ein anderer Eintrag keine neue Ebene.
 - In der Adresse stehen nur Kennungen, nie Inhalte.
+
+Der Code steht in `v6/flow/navigation.js`, geprüft mit `node tests/flow.mjs navigation`.
 
 ### 6.8 Längere Vorgänge
 
@@ -482,7 +490,7 @@ Der Code steht in `v6/flow/task.js`: `runTask(steps, { signal, onProgress })` l�
 |---|---|
 | bis 1 Sekunde | nichts, nur das Ergebnis |
 | bis 10 Sekunden | einen Kreis an der Schaltfläche |
-| länger | Fortschritt mit Zahl (‚12 von 40‘) und ‚Abbrechen‘ |
+| länger | eine Karte unten, der Kreis füllt sich, dazu die Zahl (‚12 von 40‘) und ‚Abbrechen‘ |
 
 Abbrechen hält nach dem laufenden Schritt an. Weil ein Schritt wiederholt werden kann, muss zweimaliges Ausführen dasselbe Ergebnis haben wie einmaliges.
 
@@ -491,7 +499,7 @@ Abbrechen hält nach dem laufenden Schritt an. Weil ein Schritt wiederholt werde
 Löschen, duplizieren, ‚Alles auspacken‘: Jeder Befehl geht denselben Weg. Eine App kann keinen Schritt vergessen oder überspringen.
 
 1. **Erlaubt und möglich?** Sonst nennt die App den Grund (8.15).
-2. **Nachfragen,** nur wenn etwas endgültig verloren ginge.
+2. **Nachfragen,** nur wenn etwas endgültig verloren ginge. Danach wird noch einmal geprüft, ob er noch möglich ist.
 3. **Ausführen und prüfen.** Stimmt danach etwas nicht, gilt wieder der Stand von vorher.
 4. **Speichern.**
 5. **Melden,** erst wenn wirklich gespeichert ist.
@@ -499,6 +507,7 @@ Löschen, duplizieren, ‚Alles auspacken‘: Jeder Befehl geht denselben Weg. E
 Der Code steht in `v6/flow/command.js`: `runCommand(command, target, flow)` liefert das Ergebnis, z. B. `done` oder `refused` mit dem Grund. Die Aufgabe `commands` (`v6/flow/commands.js`) verbindet die Befehle der App mit der Bean `commands`, geprüft mit `node tests/flow.mjs commands`.
 
 - **Scheitert das Speichern,** geht nichts verloren: Die Änderung bleibt sichtbar, und der Hinweis ‚Noch nicht gespeichert‘ bleibt stehen, bis es gelungen ist.
+- **Scheitert der Befehl** oder gibt es den Eintrag nicht mehr, sagt es ein Hinweisfenster mit dem Namen des Befehls. Klappt er, erscheint nichts.
 - **`final`** ergibt sich bei gemeinsamen Aktionen aus der Rolle (9.7), z. B. bei ‚Endgültig löschen‘.
 - **Kein Aspekt (AOP):** Der Weg steht an einer Stelle im Ablauf und ist dort zu lesen.
 
@@ -1117,7 +1126,7 @@ Kein sichtbarer Text steht im Code. Jede Sprache ist eine eigene Datei. AppDesig
 
 - **Der Schlüssel folgt der Beschreibung:** `trip.title` ist die Bezeichnung des Felds, `trip.title.required` die Meldung, wenn es leer ist, `trip.unpack` der Name des Befehls.
 - **Platzhalter** wie `{n}` füllt die App. Zahlen erscheinen in der Schreibweise der Sprache.
-- **Einzahl und Mehrzahl** stehen als `one` und `other` da.
+- **Einzahl und Mehrzahl** stehen als `one` und `other` da. Was vom Geschlecht des Worts abhängt, steht daneben: `new`, `this`, `none`, `add`, `dative`.
 - **Gemeinsame Texte** wie ‚Löschen‘ oder ‚Suchen‘ stehen nur in AppDesign. Eine App kann sie nicht ändern (9.7).
 - Alle Texte einer App stehen an einem Ort. Man kann sie in Ruhe durchlesen, und eine Textänderung berührt keinen Code.
 
@@ -1322,9 +1331,12 @@ erDiagram
 
 Jeder Eintrag merkt sich je Feld, wann es zuletzt geändert wurde. Das ist die Grundlage für den Abgleich.
 
+- **Wo es liegt:** `format` steht im Bereich `info` der Datenbank, die Einstellungen des Benutzers sind der Eintrag `#settings`. `savedAt` gibt es nur in der Backup-Datei.
+- **Ein Name mit `#`** gehört AppDesign, nicht der App. `#on` nennt das Gerät der letzten Änderung. Es entscheidet keinen Abgleich.
+
 ### 11.2 Speichern: ganz oder gar nicht
 
-Daten liegen in der Datenbank des Browsers (IndexedDB). Sie fasst deutlich mehr als `localStorage`, auch Fotos, und schreibt mehrere Einträge entweder alle oder keinen.
+Daten liegen in der Datenbank des Browsers (IndexedDB). Sie fasst deutlich mehr als `localStorage`, auch Fotos, und schreibt mehrere Einträge entweder alle oder keinen. Ein Eintrag wird immer ganz geschrieben, mit seinen Untereinträgen. Jedes Feld hat seinen eigenen Zeitpunkt, auch im Untereintrag.
 
 Der Code steht in `v6/ports/storage/store.js`, geprüft mit `node tests/ports.mjs storage`.
 
@@ -1333,10 +1345,11 @@ Der Code steht in `v6/ports/storage/store.js`, geprüft mit `node tests/ports.mj
 - **Große Einträge:** Passt die Notiz nicht in `localStorage`, wird trotzdem gespeichert. **Grenze:** Nur wenn die App genau in diesem Augenblick beendet wird, fehlt diese eine Änderung.
 - **Endgültig Gelöschtes kommt nicht wieder:** Die Datenbank merkt sich Kennung und Zeitpunkt. Eine ältere Notiz kann den Eintrag deshalb nicht zurückholen. Wurde er danach geändert, gilt die Änderung.
 - **Scheitert die Datenbank,** bleibt die Notiz liegen, und der nächste Start versucht es noch einmal.
-- **Unlesbare Daten** werden nie überschrieben, sondern als Kopie beiseitegelegt, auch wenn sie erst unlesbar werden, während die App offen ist.
+- **Unlesbare Daten** werden nie überschrieben, sondern als Kopie beiseitegelegt, auch wenn sie erst unlesbar werden, während die App offen ist. Ein unlesbarer Eintrag hält die anderen nicht auf. Er bleibt unverändert liegen, bis an seiner Stelle etwas Neues gespeichert wird.
 - **Große Bestände:** Die Liste lädt nur, was zu sehen ist. Suchen läuft über einen kleinen Auszug je Eintrag.
 - **Fotos** werden beim Hinzufügen verkleinert und getrennt vom Eintrag gespeichert, direkt in der Datenbank und ohne Notiz, denn `localStorage` nimmt nur Text. Abgelegt werden Art und Bytes, denn WebKit nimmt das Bild selbst im privaten Fenster nicht an. Zuerst kommt das Foto, dann der Eintrag, der es nennt. Ein Backup kann sie weglassen.
 - **Wird der Platz knapp,** meldet die App es, bevor etwas scheitert.
+- **Ein Backup** kommt ganz oder gar nicht herein, ohne Notiz. Beim Ersetzen liest jedes andere Fenster neu.
 
 ### 11.3 Zuerst auf dem Gerät, dann abgleichen
 
@@ -1361,13 +1374,13 @@ Wechselt eine private App später auf einen Server, wird nur dieser Anschluss ge
 
 **Zusammenführen** geht immer Feld für Feld. Eine Backup-Datei kennt nur zwei Stände und den Zeitpunkt jedes Felds. Ein Server kennt zusätzlich den letzten gemeinsamen Stand und bemerkt dadurch echte Konflikte.
 
-Der Code steht in `v6/base/merge.js`, die festen Fälle in `v6/base/test.mjs`, ausgedachte Fälle in `tests/generated.mjs`.
+Der Code steht in `v6/base/merge.js`, die festen Fälle in `v6/base/test.mjs`, ausgedachte Fälle in `tests/generated.mjs`. Für ein Backup gilt dieselbe Regel (`v6/flow/backupfile.js`). Der Bericht vergleicht, was vorher und nachher da ist.
 
 - **Verschiedene Felder:** Beide Änderungen gelten.
 - **Dasselbe Feld:** Bei der Backup-Datei gilt die neuere Änderung, der Bericht nennt sie. Beim Server steht das Feld in `conflicts`, und der Benutzer entscheidet.
 - **Gleicher Zeitpunkt, verschiedene Werte:** Alle Geräte wählen nach derselben festen Regel denselben Wert, ein ausgefüllter gilt vor einem leeren. Der Bericht nennt beide. Das kommt vor, wenn mehrere Uhren nachgehen (11.7).
 - **Gleich ist gleich:** Dieselben Werte in anderer Reihenfolge der Schlüssel sind kein Konflikt. In einer Liste zählt die Reihenfolge.
-- **Leere Felder** überschreiben nichts, außer der Benutzer hat das Feld geleert.
+- **Leere Felder** überschreiben nichts, außer der Benutzer hat das Feld geleert. Dann bleibt der Zeitpunkt erhalten, damit kein älterer Stand den Wert zurückbringt.
 - **Gelöscht** bleibt gelöscht, solange der Eintrag danach nicht geändert wurde.
 - **Gesperrte Einträge** werden durch einen Abgleich nie gelöscht.
 - **Zähler** nehmen den größeren Wert, damit keine Nummer zweimal vorkommt.
@@ -1391,6 +1404,11 @@ flowchart TD
 
 - Jede Anhebung ist eine Fachregel mit Prüffällen aus erfundenen Beständen im alten Format.
 - Unbekannte Felder werden nie gelöscht. So verliert ein älteres Gerät nichts, was ein neueres eingetragen hat.
+- Der alte Bestand bleibt als Kopie, bis zum nächsten Anheben oder bis 16.3 ihn freigibt. Alle Einträge werden angehoben oder keiner.
+- Umbenannte Felder behalten ihren Zeitpunkt.
+- Ein Fenster der alten Fassung schreibt danach nicht mehr.
+
+Der Code steht in `v6/flow/format.js`, geprüft mit `node tests/flow.mjs format`.
 
 ### 11.5 Daten prüfen
 
@@ -1402,14 +1420,15 @@ flowchart TD
 
 Hinter diesen Grenzen gelten Daten als gültig. Keine Bean prüft noch einmal.
 
-**Eine Datei von außen wird zuerst ganz geprüft:** Größe, Art, App und Format, dann alle Werte. Erst danach ändert sich etwas, und dann ganz oder gar nicht. Die Prüfung steht in `v6/base/checkdata.js`.
+**Eine Datei von außen wird zuerst ganz geprüft:** Größe, Art, App und Format, dann alle Werte. Erst danach ändert sich etwas, und dann ganz oder gar nicht. Die Datei nennt App und Format. Die Prüfung steht in `v6/base/checkdata.js`.
 
 - **Beschädigt oder von einer anderen App:** Nichts wird übernommen.
 - **Nur einzelne Werte falsch:** Die App nennt alle auf einmal. Der Benutzer entscheidet, ob er ohne sie lädt oder abbricht. Ein einziger falscher Wert sperrt nie ein ganzes Backup.
 
 ### 11.6 Löschen und Datenschutz
 
-- **Löschen** verschiebt nach ‚Zuletzt gelöscht‘. Erst nach Ablauf der Frist oder auf ausdrücklichen Wunsch ist etwas endgültig weg.
+- **Löschen** verschiebt nach ‚Zuletzt gelöscht‘. Erst nach Ablauf der Frist oder auf ausdrücklichen Wunsch ist etwas endgültig weg. Gelöscht ist ein Feld des Eintrags (`#deleted`). Ist nur die Frist um, verschwindet er auf einem anderen Gerät nicht sofort, sondern liegt dort zuerst in ‚Zuletzt gelöscht‘.
+- **Die Uhr geht vor:** Liegen zwischen zwei Tagen, an denen die App offen war, 7 Tage oder mehr, wird nichts weggeräumt, was davor noch nicht abgelaufen war, bis die App an 7 Tagen offen war (`v6/flow/usedays.js`).
 - **Datenschutz:** Ohne Server liegen Daten nur auf dem Gerät. In Repos, Prüfungen und Dokumenten stehen nur erfundene Beispiele.
 - **Dauerhafter Speicher:** Beim Start bittet die App das Gerät, ihre Daten nicht von selbst zu löschen.
 
@@ -1957,7 +1976,7 @@ Alle privaten Apps liegen unter derselben Internetadresse. Für den Browser geh�
 
 | Regel | Warum |
 |---|---|
-| Alles, was eine App ablegt, beginnt mit ihrer Kennung, z. B. `packliste.settings` | keine Verwechslung |
+| Alles, was eine App ablegt, beginnt mit ihrer Kennung, z. B. `packliste.settings`, auch die gemerkte Ansicht und der Platz im Verlauf des Browsers | keine Verwechslung |
 | Jede App hat eine eigene Datenbank mit ihrer Kennung | große Bestände stören die anderen nicht |
 | Eine App löscht nur eigene Offline-Dateien | die anderen bleiben ohne Netz nutzbar |
 | Die Kennung einer App ändert sich nie | sonst findet sie ihre Daten nicht mehr |
@@ -1979,7 +1998,7 @@ Der Code steht in `v6/flow/journal.js`, was das Protokoll hört, in `v6/flow/rec
 - **Festgehalten** werden Zeitpunkt, Version, Bean, Art des Fehlers und Stelle im Code. **Nie** Eingaben oder Meldungstexte, denn darin könnten Namen stehen.
 - **Einsehen und schicken:** ‚Über diese App‘ zeigt die Zahl der Fehler und ‚Protokoll teilen‘. Es verlässt das Gerät nur auf diesem Weg.
 - **Nach drei gleichen Fehlern** an einem Tag weist die App einmal darauf hin.
-- Die letzten 50 Einträge bleiben, ältere fallen weg.
+- Die letzten 50 Einträge bleiben, ältere fallen weg. Vom vierten gleichen Fehler an einem Tag an zählt der letzte Eintrag nur weiter.
 
 **‚Über diese App‘** nennt außerdem Version, Fassung, geladene Beans, belegten Speicher, letztes Backup und ob die App offline bereit ist. Damit ist eine Rückfrage meist mit einem Bild beantwortet.
 
@@ -2012,7 +2031,7 @@ flowchart TB
 
 - **Immer vorwärts:** Auch der Rückweg bekommt eine höhere Versionsnummer. So erreicht er jedes Gerät auf dem gewohnten Weg.
 - **Code:** Die vorige Fassung und das vorige Paket liegen unverändert bereit.
-- **Daten:** Vor jeder Anhebung des Datenformats legt die App eine Kopie des alten Bestands an und behält sie, bis der Benutzer 30 Tage mit der neuen Version gearbeitet hat.
+- **Daten:** Vor jeder Anhebung des Datenformats legt die App eine Kopie des alten Bestands an und behält sie, bis die App mit der neuen Version an 30 verschiedenen Tagen offen war.
 - **Ältere Versionen** führen unbekannte Felder unverändert mit (11.4). Neues geht durch den Rückweg nicht verloren, es ist nur vorübergehend nicht zu sehen.
 - **Geprüft:** Jede Version, die das Datenformat ändert, wird auch rückwärts geprüft.
 
@@ -2021,6 +2040,7 @@ flowchart TB
 - **Start:** Die App wartet höchstens 3 Sekunden auf das Netz, dann startet sie aus dem Offline-Speicher. Eine weiße Seite gibt es nie.
 - **Ohne Netz** steht unten in der Liste ein ruhiger Hinweis. Alles arbeitet weiter.
 - **Neue Version:** Liegt sie vollständig auf dem Gerät, erscheint unten eine Karte mit ‚Neu laden‘. Geladen wird nur auf Tipp und nie, solange ein Fenster oder Feld offen ist. Ohne Tipp gilt sie ab dem nächsten Start.
+- **Zwei Fenster, eines schon neuer:** Das alte erfährt es sofort und bietet ‚Neu laden‘ an. Was dort getippt ist, bleibt erhalten.
 - **Tageswechsel:** Bleibt die App über Mitternacht offen, stellen sich ‚heute‘, Fristen und die Erinnerung ans Backup von selbst um.
 - **Passen Teile nicht zusammen,** etwa weil eine Veröffentlichung noch läuft, sagt die App das beim Start, statt halb zu funktionieren.
 
@@ -2069,9 +2089,9 @@ Scheitert der Start, erscheint statt einer leeren Seite eine kleine Notansicht:
 >
 > ‚Neu laden‘ · ‚Backup sichern‘ · ‚Protokoll teilen‘
 
-- **Wann:** nur wenn vor der ersten Ansicht ein Fehler auftritt und die App zwei Sekunden später nicht läuft.
+- **Wann:** wenn vor der ersten Ansicht ein Fehler auftritt und die App zwei Sekunden später nicht läuft, ohne Fehler nach 15 Sekunden. Wird die App danach doch noch fertig, geht die Notansicht wieder weg.
 - **Allein lauffähig:** Sie steht direkt in `index.html`, braucht keine Bean und liest nur. Der Code steht in `v6/flow/rescue.js`, `tools/assemble.mjs` setzt daraus `rescue.js` zusammen.
-- **Ehrlich:** Der Satz über die Daten steht nur da, wenn wirklich welche gefunden wurden.
+- **Ehrlich:** Der Satz über die Daten steht nur da, wenn wirklich welche gefunden wurden. Fehlt im Backup ein Teil, sagt sie es. Gibt es nichts zu sichern, ist ‚Backup sichern‘ blass.
 - **Das Backup** kann jede gesunde Version der App laden. Geprüft wird das bei jeder Version mit eingebautem Fehler.
 
 ## 17. Der Weg zu nativen Apps
@@ -2524,6 +2544,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 1.3.0 | 01.01.2027 | Ablauf gebaut: Code und Prüfungen in `v6/flow/` genannt, genauer beschrieben sind Daten, Datenformat, Löschen, Fehler, Navigation, längere Vorgänge, Fehlerprotokoll und Notansicht (5.2, 5.6, 6, 9.2, 9.3, 10, 11, 12.4, 16; Umsetzungsplan 2.4). Schutz bei falscher Uhr schon ab 7 Tagen, Notansicht nach 15 Sekunden auch ohne Fehler, Karte mit Kreis bei längeren Vorgängen (Nutzer 01.01.2027, Sitzung AppDesign 0087, im Fenster) |
 | 1.2.1 | 01.01.2027 | Anschlüsse gebaut: Code von Speicher, Datenbank, Zusammenführen und Zeitpunkten steht in `v6/`, Verträge in 10 genauer, Nachträge zu 11.2 und 11.5 (Umsetzungsplan 2.3) |
 | 1.2.0 | 31.12.2026 | Keine Web Components, Typprüfung nur für die Schnittstellen (Nucleus/E-55, Nucleus/E-56), Prüfung fremder CSS-Klassen (15.10) |
 | 1.1.1 | 31.12.2026 | Gemeinsame Prüfung der Eingabefelder ist gebaut, 7.9 nennt ihre Datei (Umsetzungsplan 2.1) |
