@@ -33,6 +33,8 @@
     "Der Service Worker ist die Bean serviceworker. Dort steht, wann er aus dem Speicher liefert.",
     "Die Zeile kommt aus lineHtml(). Die Bean backup setzt sie mit tileHtml() in den Fuß der Liste, deshalb steht sie unter der gelben Backup-Kachel. Fehlt die Kachel, steht sie allein.",
     "wifi-off und wifi sind die Namen der Icons. Die weiße Karte ist eine Meldung über allem (oberste Ebene des Browsers, popover), kein Hinweisfenster der Bean alert. Liegt unten schon die Karte ‚Neue Version‘ der Bean application, steht die Meldung darüber.",
+    "Ein offenes Fenster sperrt alles außerhalb. Deshalb liegt die Meldung im obersten offenen Fenster und wechselt mit, wenn eines aufgeht, schließt oder neuen Inhalt bekommt. So schließt Antippen sie immer.",
+    "Neben ‚Nach oben / Ans Ende‘ bleiben 12 px frei, gemessen an den Schaltflächen, denn sie wachsen mit der Textgröße. Blieben daneben weniger als 200 px (größte Schrift, schmal geteilter Bildschirm, schmales iPhone), steht die Meldung 10 px darüber.",
     "Die Ansage für VoiceOver läuft über die Bean liveregion: beim Wechsel derselbe Text wie auf der Karte. Die Karte selbst wird nicht vorgelesen.",
     "Apple: Vorbild Mail (Zustand klein und grau unten in der Liste) und Musik (‚Du bist offline‘); HIG *Feedback* und *Writing* – Zustand ruhig zeigen, sagen, was weiter geht.",
     "Prüfung: tests/offline.mjs (Fälle APD-6/F-1 bis F-17; F-17 = Gerät ohne Safari-Meldung).",

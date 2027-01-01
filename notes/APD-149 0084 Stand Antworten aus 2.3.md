@@ -7,7 +7,7 @@
 | 1. Falsch gehende Uhr | fertig |
 | 2. Hinweise beim Laden eines Backups | fertig, neue Wortlaute zum Ansehen |
 | 3. Meldungen zum Speicher | fertig |
-| 4. Offline-Meldung | **nicht begonnen**, Arbeitsgrenze erreicht |
+| 4. Offline-Meldung | gebaut, Schlussläufe laufen |
 
 ## 1. Falsch gehende Uhr
 
@@ -75,6 +75,19 @@ Bild: `notes/APD-149 0084 Wortlaut Backup laden.png`. Der Aufbau ist der aus dem
 - **c)** neuer Titel in Code, Prüfungen, Steckbriefen und Katalog.
 - **d)** steht schon im Code, geprüft in `v6/ports/sync/test.mjs`.
 - **Titel am schmalsten iPhone, abweichend von den genannten Dateien:** Bei 320 px (größerer Bildschirmzoom) waren auch ‚Nicht gespeichert‘ und ‚Daten nicht lesbar‘ abgeschnitten, es fehlten 12 und 15 px. Unter 360 px Breite nimmt der Titel jetzt den freien Platz neben ✕, das steht in `v6/beans/alert/bean.css`. Er sitzt dort wenige Pixel rechts der Mitte. Ab 360 px ändert sich nichts. Fester Fall ‚Titel ganz zu lesen‘ mit Gegenprobe.
+
+## 4. Offline-Meldung
+
+Bild aus der fertigen Bean: `notes/APD-149 0084 Bild Offline-Meldung.png`, Muster: `notes/APD-149 0083 Muster Offline-Meldung.png`. Kein neuer Wortlaut.
+
+- **Antippen über einem Fenster** schließt sie. Die Meldung liegt jetzt im obersten offenen Fenster.
+- **Schließt das Fenster zuerst** (x, Häkchen, Escape oder durch die App), bleibt dieselbe Meldung auf der Seite stehen und lässt sich antippen, bis ihre 4 s um sind. Im Abbild, das hinausgleitet, steht sie nicht noch einmal.
+- **Mitgenommen:** Öffnet sich ein Fenster oder Hinweisfenster erst, während sie steht, oder bekommt es neuen Inhalt, wechselt sie mit. Ziehen an der Meldung zieht das Fenster nicht mit.
+- **Schaltflächen:** Die Meldung misst ‚Nach oben / Ans Ende‘, 12 px bleiben frei. Blieben daneben weniger als 200 px, steht sie 10 px darüber: bei 700 px mit Seitenleiste und am 320 px breiten iPhone, auch bei größter Schrift.
+- **Nicht im Muster:** Auch am iPad quer und hoch lag sie bei größter Schrift 1 bis 6 px auf ‚Ans Ende‘, das ist mit behoben. Bei normaler Schrift wird sie in Chromium 4 px schmaler, in WebKit 2 px, außer wo ihr Text ohnehin kürzer ist.
+- Die Karte ‚Neue Version‘ bleibt, wie sie war. Geprüft ist sie in jeder der zwölf Lagen zusammen mit der Meldung.
+
+Bis jetzt geprüft: `tests/bean.mjs pathmonitor` in beiden Browsern grün, 52 gewollte Unterschiede, `--countercheck all` in Chromium ganz rot. Offen: Gegenproben in WebKit, `application`, `notice`, `v6/base/test.mjs`.
 
 ## Prüfungen
 

@@ -1,6 +1,6 @@
 {
   "source": "fassung/5.26.0",
-  "code": "fe1234460226c055",
+  "code": "20356e6cf7558618",
   "rings": {
     "listed": [],
     "withoutBase": [],
@@ -117,7 +117,7 @@
       "base": ["esc","ic","keepPlaced"]
     },
     "pathmonitor": {
-      "base": ["ic","keepPlaced"],
+      "base": ["dlg","ic","keepPlaced","msg"],
       "liveregion": ["liveregion"],
       "port:network": ["networkPort"]
     },
