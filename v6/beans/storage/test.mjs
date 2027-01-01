@@ -133,6 +133,11 @@ export default {
       const h = storageHandle(t.page); t.is('APD-136/Y-12 der Hinweis kommt nur einmal', await inStorage(t.page, async () => { const s = AD.createStorage({ key: K }); full(); const r = [s.save(), s.save()]; await __idle(); await close(); const second = await message(); await close(); return [...r, second, await message()]; }), [false, false, FULL(t)[0], null]);
       await t.page.evaluate(() => { Storage.prototype.setItem = window.__set; }); await t.settle(); t.is('zu', await h.message(), null);
     }, { dark: true }],
+    // Zwei verschiedene Anlässe: erst passt ein Backup nicht, dann scheitert das Speichern von selbst. Beide Hinweise kommen, jeder einmal
+    ['Speicher voll, zwei Anlässe', async t => {
+      t.is('11.5 der zweite Hinweis geht nicht verloren', await inStorage(t.page, async () => { const s = AD.createStorage({ key: K }); full(); const r = [s.replace({ items: [] }, { amend: () => {} }), s.save(), s.save()]; return [...r, ...await messages()]; }),
+        [false, false, false, ...t.side === 'neu' ? ['Nicht gespeichert: Das Backup passt nicht in den Speicher. Deine bisherigen Daten sind unverändert.'] : [], FULL(t).join(': ')]);
+    }, behaviour],
     ['Speicher gesperrt', async t => {
       t.is('startet leer, save() → false mit Hinweis, danach geht es weiter und der alte Stand bleibt dabei', await inStorage(t.page, async () => {
         const text = '{"items":[{"id":"q","title":"Alt","days":{}}]}', own = Object.getOwnPropertyDescriptor(window, 'localStorage'), options = { key: K, sync: AD.createSync({ list: 'items', sub: 'days' }), normalize: d => ({ items: [], ...d }) }; real.call(localStorage, K, text);
@@ -188,10 +193,11 @@ export default {
     { text: 'Speicher: {"adkatalog.probe.v1":"{}","adkatalog.probe.v1.unreadable":"{\\"items\\":[{\\"id\\":\\"p9\\""} statt {"adkatalog.probe.v1":"{}"}', why: 'Schritt 2.3, Fall A: Wird der Text erst unlesbar, während die App offen ist, liegt er jetzt als Kopie daneben (R-9.1), alt überschreibt ihn', steps: ['Später unlesbar, gespeichert'] },
   ],
   counterchecks: {
-    // Meldungen (Schritt 2.3): keine · bei jedem Speichern wieder · Titel am schmalsten iPhone abgeschnitten
+    // Meldungen (Schritt 2.3): keine · bei jedem Speichern wieder · ein anderer Anlass verschwindet · Titel am schmalsten iPhone abgeschnitten
     lateSilent: { red: ['test'], file: 'beans/storage/bean.js', from: 'written = now; late = true;', to: 'written = now;', steps: ['Nach dem Start unlesbar'] },
     lateAgain: { red: ['test'], file: 'beans/storage/bean.js', from: 'if (late) { late = false;', to: 'if (late) {', steps: ['Nach dem Start unlesbar'] },
     title: { red: ['test'], file: 'beans/alert/bean.css', from: '.ad-alert-head .mid { max-width: none; flex: 0 1 auto; }', to: '.ad-alert-head .mid { }', view: 'iPhone', steps: ['Titel ganz zu lesen'] },
+    otherNotice: { red: ['test'], file: 'beans/storage/bean.js', from: 'if (said !== message) { failed = null; said = message; }', to: '', steps: ['Speicher voll, zwei Anlässe'] },
     lateCopy: { red: ['test', 'compare'], file: 'beans/storage/bean.js', from: 'catch (e) { setAside(now); written = now; late = true; }', to: 'catch (e) { written = now; }', steps: ['Nach dem Start unlesbar', 'Drei Einträge', 'Später unlesbar, gespeichert'] },
     lateWithoutSync: { red: ['test'], file: 'beans/storage/bean.js', from: 'if (now && now !== written) {', to: 'if (sync && now && now !== written) {', steps: ['Nach dem Start unlesbar'] },
     lateReplace: { red: ['test'], file: 'beans/storage/bean.js', from: 'if (now && now !== written) {', to: 'if (!overwrite && now && now !== written) {', steps: ['Nach dem Start unlesbar'] },
