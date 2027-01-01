@@ -134,7 +134,7 @@ export default {
         x.s.save(); const again = JSON.parse(stored()), kept = JSON.parse(x.text); out['danach gespeichert: Inhalt, Zeitpunkte, Einstellungen wie vorher'] = [again.items.map(i => [i.id, i.title, i.changedAt ?? 0, i.changedOn ?? '', i.metaAt?.title ?? 0]), JSON.stringify(again.deleted) === JSON.stringify(kept.deleted), JSON.stringify(again.settings) === JSON.stringify(kept.settings)];
         x = start(); await load(x, 0); const said = await load(x, Infinity); out['zweiter Versuch mit Platz'] = [said, stored() === loaded, x.seen.length];
         x = start(); out['ein Zeichen zu wenig'] = [await load(x, need - 1), state(x)];
-        x = start(); const fits = await load(x, need); out['genau genug Platz'] = [fits.filter(m => m.startsWith('Speichern')).length, stored() === loaded, JSON.stringify(x.s.data) === loaded, x.seen.length];
+        x = start(); const fits = await load(x, need); out['genau genug Platz'] = [fits.filter(m => m.startsWith('Speichern')).length, stored() === loaded, JSON.stringify(x.s.data) === loaded, x.seen.length]; x.s.save(); out['noch einmal gespeichert: kein neuer Zeitpunkt'] = stored() === loaded;
         // Der Stand aus der Datei passt gerade noch, erst mit den Werten dieses Geräts wird er zu lang
         const BARE = JSON.stringify({ ...JSON.parse(FILE), settings: {} }); x = start(); await load(x, Infinity, BARE); const more = stored().length; x = start(); out['nur die Werte je Gerät passen nicht'] = [await load(x, more - 1, BARE), state(x)];
         // Neues Gerät: vorher war nichts gespeichert
@@ -150,7 +150,7 @@ export default {
         // alt speichert erst ohne, dann mit den Werten dieses Geräts: Scheitert nur das zweite, steht im Speicher ein halber Stand
         const half = structuredClone(failed); if (old) half[1].Speicher = false;
         return { 'kein Platz': failed, 'danach gespeichert: Inhalt, Zeitpunkte, Einstellungen wie vorher': old ? AFTER[choice] : [[['a', 'hier', 5, 'iPad', 5], ['h', 'nur hier', 0, '', 0]], true, true], 'zweiter Versuch mit Platz': [merge ? [DONE] : [], !(old && merge), old ? 2 : 1],
-          'ein Zeichen zu wenig': failed, 'genau genug Platz': [old && merge ? 1 : 0, true, true, 1], 'nur die Werte je Gerät passen nicht': merge ? failed : half, 'neues Gerät': failed, 'anderes Fenster bleibt dabei': !old ? 'a,h,w' : merge ? 'a,d,h,w' : 'a,d', 'offenes Fenster bleibt': !old };
+          'ein Zeichen zu wenig': failed, 'genau genug Platz': [old && merge ? 1 : 0, true, true, 1], 'noch einmal gespeichert: kein neuer Zeitpunkt': true, 'nur die Werte je Gerät passen nicht': merge ? failed : half, 'neues Gerät': failed, 'anderes Fenster bleibt dabei': !old ? 'a,h,w' : merge ? 'a,d,h,w' : 'a,d', 'offenes Fenster bleibt': !old };
       })(), choice);
     }, behaviour],
     ['Speicher voll oder beschädigt', async t => {
@@ -185,11 +185,12 @@ export default {
   ],
   changes: [['Ersetzen', 'replace'], ['Abgleichen', 'merge']].map(([choice, name]) => ({ text: `Ereignisse: [] statt ["load – ${name} · 3 Einträge"]`, why: 'Schritt 2.3, Fall B: Reicht der Speicher beim Laden nicht, bleibt der alte Stand, und die App erfährt nichts von einem neuen. alt meldet load, obwohl nichts gespeichert ist', steps: [`${choice}, Speicher voll`] })),
   counterchecks: {
-    // Fall B: ohne Kopie zuerst · Werte je Gerät fehlen in der Kopie · Meldung und load trotzdem · Stand des anderen Fensters vergessen · alte Objekte verändert
+    // Fall B: ohne Kopie zuerst · Werte je Gerät fehlen in der Kopie · Meldung und load trotzdem · Stand des anderen Fensters vergessen · alles gilt als geändert · alte Objekte verändert
     lateCheck: { red: ['test'], file: 'beans/storage/bean.js', from: 'if (!write(trial, overwrite)) return false;', to: '', steps: ['Laden, der Speicher reicht nicht', 'Hin und zurück'] },
     halfCheck: { red: ['test'], file: 'beans/storage/bean.js', from: '        amend(trial);\n', to: '', steps: ['Laden, der Speicher reicht nicht'] },
     goesOn: { red: ['test'], file: 'beans/backup/bean.js', from: 'if (!s.replace(next, { overwrite: choice !== \'merge\', amend })) return loadEnd();', to: 's.replace(next, { overwrite: choice !== \'merge\', amend });', steps: ['Laden, der Speicher reicht nicht'] },
     otherWindow: { red: ['test'], file: 'beans/storage/bean.js', from: 'if (overwrite) foreign = known;', to: '', steps: ['Laden, der Speicher reicht nicht'] },
+    staleTimes: { red: ['test'], file: 'beans/storage/bean.js', from: 'if (sync) snap = sync.stamp(data, sync.snapshot(data));', to: 'if (sync) { sync.stamp(data, snap); snap = new Map(); }', steps: ['Laden, der Speicher reicht nicht'] },
     noCopy: { red: ['test'], file: 'beans/storage/bean.js', from: 'prepare(JSON.parse(JSON.stringify(next)))', to: 'prepare({ ...next })', steps: ['Laden, der Speicher reicht nicht'] },
     stillBlue: { red: ['test', 'compare', 'picture'], file: 'beans/backup/bean.js', from: "amend })) return loadEnd();", to: "amend })) return;", steps: ['Laden, der Speicher reicht nicht'] },
     unreadable: { red: ['test', 'compare'], file: 'beans/backup/bean.js', from: "throw new Error('Die Datei ist kein Backup (kein lesbarer Inhalt).')", to: 'throw e', steps: ['Kaputte Dateien'] },
