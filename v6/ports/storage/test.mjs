@@ -291,7 +291,7 @@ export const faults = {
   'Kopie ungefragt gelöscht': { file: STORE, find: 'if (r.result && run(r.result.at)) info', replace: 'if (r.result) info', expect: 'Vertrag: bricht ab' },
   'Kopie bleibt für immer': { file: STORE, find: "info.delete('previous');", replace: 'void 0;', expect: 'dann ist sie weg' },
   'Tage in zwei Vorgängen': { file: STORE, find: 'async useDays(run) { let days; await change', replace: "async useDays(run) { let days; const before = await get('info', 'useDays'), given = run; run = () => given(before); await change", expect: 'keiner geht verloren' },
-  'Tage nicht gespeichert': { file: STORE, find: "info.put(days, 'useDays');", replace: '', expect: 'was zuletzt galt' },
+  'Tage nicht gespeichert': { file: STORE, find: "info.put(days, 'useDays');", replace: '', expect: 'Vertrag: bricht ab' },
   'Wegräumen in falscher Fassung': { file: STORE, find: 'there.onsuccess = () => attempt(() => checkFormat(there.result ?? current));', replace: '', expect: 'hat angehoben' },
   'Wegräumen führt zusammen': { file: STORE, find: 'if (next) entries.put(next, id);', replace: 'if (next) entries.put(mergeEntry(r.result, 0, next).entry, id);', expect: 'weggeräumt ohne Spur' },
   'falsche Form geladen': { file: STORE, find: 'check(changes); const kept', replace: 'const kept', expect: 'falsche Form' },
