@@ -101,6 +101,7 @@ export const cases = {
   'eigene Wörter der App': { ...one, run: async ({ page, t }) => {
     const words = `app0.text = key => ({ trip: 'Packliste', item: 'Sache', 'trip.title': 'Titel', 'item.title': 'Name' })[key] ?? key;`, start = `__flow.flowTasks.push({ id: 'words', start(flow) { window.app0 = flow; } });`;
     await page.evaluate(async start => { await fill({ a: E({ title: 'Kreta', 'items/i/': true, 'items/i/#': 1, 'items/i/title': 'Hut', 'items/k/': true, 'items/k/#': 2, 'items/k/title': 'Schal' }), b: E({ title: 'Rom' }) }); (0, eval)(start); await boot({ uses: ['backup', 'quicklook'] }); }, start); await page.evaluate(w => (0, eval)(w), words);
+    t.same('unlesbar in der Datei: Sein Name kommt von hier', await page.evaluate(async () => { const d = JSON.parse(await save()); d.entries[0].items.i = 5; await load(JSON.stringify(d), 'Abbrechen').catch(() => {}); return /• (.*?) Ohne sie (.*?)\. Die Datei/.exec(pops[0]).slice(1); }), ['Kreta, Hut: Der Inhalt ist unlesbar.', 'fehlt bei Kreta beim Ersetzen ‚Hut‘']);
     t.same('die Abfrage', await page.evaluate(async () => { const d = JSON.parse(await save()); await load(JSON.stringify(d), 'Abbrechen').catch(() => {}); return pops[0].includes('Bei jeder Angabe gilt die neuere Fassung; gelöschte Packliste werden auch hier gelöscht. Abgleichen'); }), true);
     t.same('falsche Angaben nennen die Sache', await page.evaluate(async () => { const d = JSON.parse(await save()), out = [], lost = async change => { const e = JSON.parse(JSON.stringify(d)); change(e.entries); await load(JSON.stringify(e), 'Abbrechen').catch(() => {}); out.push(/Ohne sie (.*?)\. Die Datei/.exec(pops[0])[1], /(?:• (?:.*?): )(.*?\.)/.exec(pops[0])[1]); };
       await lost(([a]) => { a.items.i = 5; }); await lost(([a]) => { a.items.i = 5; a.items.k = 5; }); await lost(([, b]) => { b.items = { neu: 5 }; }); await lost(([a]) => { a.items = 5; }); return out; }), ['fehlt bei Kreta beim Ersetzen ‚Hut‘', 'Der Inhalt ist unlesbar.', 'fehlen bei Kreta beim Ersetzen 2 Sache', 'Der Inhalt ist unlesbar.', 'fehlt bei Rom ‚neu‘', 'Der Inhalt ist unlesbar.', 'fehlen bei Kreta beim Ersetzen die Sache', 'Die Sache sind unlesbar.']);
@@ -127,6 +128,7 @@ export const cases = {
 
 const F = 'flow/backup.js', G = 'flow/backupfile.js', D = 'flow/data.js', S = 'ports/storage/store.js', B = 'beans/backup/bean.js';
 export const faults = {
+  'nennt die Kennung statt des Namens': { file: F, find: 'more(file, wrong, latest) { learnHere(); ', replace: 'more(file, wrong, latest) { ', expect: 'Sein Name kommt von hier', step: 'eigene Wörter der App' },
   'sagt Tag statt Sache': { file: F, find: 'config: { ...base.config, subNouns, more(', replace: 'config: { ...base.config, more(', expect: 'die Abfrage', step: 'eigene Wörter der App' },
   'leere Spalte': { file: 'beans/backup/report.js', find: 'hasSubs = unitNow.length > 0;', replace: 'hasSubs = true;', expect: 'keine leere Spalte', step: 'App ohne Untereinträge' },
   'umgestellt ohne Zeile': { file: G, find: "moved('#', both(b)); else", replace: '; else', expect: 'umgestellt hat eine Zeile', step: 'eigene Wörter der App' },
@@ -140,7 +142,7 @@ export const faults = {
   'letztes Backup nicht gemerkt': { file: F, find: 'storagePort.writeNow(key, JSON.stringify(own));', replace: '', expect: 'übersteht den Neustart', step: 'letztes Backup gilt für dieses Gerät' },
   'Ersetzen führt zusammen': { file: F, find: '{ replace: overwrite }', replace: '{}', expect: 'wieder genau der Stand von damals', step: 'erstellen und ersetzen' },
   'Abgleichen ersetzt': { file: F, find: '{ replace: overwrite }', replace: '{ replace: true }', expect: 'beide haben alle Änderungen', step: 'zwei Geräte gleichen ab' },
-  'der Grund bleibt unbekannt': { file: 'flow/backup.js', find: "if (!full) reportFrom('backup')(e);", replace: '', expect: 'an das Fehlerprotokoll', step: 'Laden scheitert aus einem anderen Grund' },
+  'der Grund bleibt unbekannt': { file: 'flow/backup.js', find: "if (!full && !newer) reportFrom('backup')(e);", replace: '', expect: 'an das Fehlerprotokoll', step: 'Laden scheitert aus einem anderen Grund' },
   'gilt schon vor dem Speichern': { file: D, find: 'const number = ++count; await store.load(changes, { replace });', replace: 'const number = ++count; apply(changes); await store.load(changes, { replace });', expect: 'eine Meldung, und alles ist wie vorher', step: 'Speicher voll beim Laden' },
   'Scheitern lässt eine Notiz liegen': { file: S, find: 'await commit(changes, { replace, kept });', replace: 'if (!replace) { await this.write(changes); return; } await commit(changes, { replace, kept });', expect: 'eine Meldung, und alles ist wie vorher', step: 'Speicher voll beim Laden' },
   'Scheitern verschwiegen': { file: B, find: 'done = await done;', replace: 'await done.catch(() => {});', expect: 'eine Meldung, und alles ist wie vorher', step: 'Speicher voll beim Laden' },
@@ -152,7 +154,7 @@ export const faults = {
   'altes Fenster mischt seinen Stand dazu': { file: D, find: 'now ? assign(now) : apply(changes)', replace: 'now ? apply(now.entries) : apply(changes)', expect: 'danach der aus dem Backup', step: 'zweites Fenster offen beim Ersetzen' },
   'gelöscht gewinnt immer': { file: 'flow/entry.js', find: "lastChange(at) === (at['#deleted'] ?? 0)", replace: 'true', expect: 'danach geändert', step: 'gelöscht hier, geändert dort' },
   'Ablauf der Frist löscht dort sofort': { file: G, find: 'if (end && old &&', replace: 'if (false && old &&', expect: 'die Frist war dort um', step: 'wiederhergestellt, dann ein älteres Backup' },
-  'Wiederherstellen ohne Zeitpunkt': { file: D, find: "return keep(id, { values, at: { ...there.record.at, '#deleted': after(id, there) } });", replace: 'return keep(id, { values, at: there.record.at });', expect: 'bleibt wieder da', step: 'wiederhergestellt, dann ein älteres Backup' },
+  'Wiederherstellen ohne Zeitpunkt': { file: D, find: "return keep(id, sign({ values, at: { ...there.record.at, '#deleted': after(id, there) } }));", replace: 'return keep(id, sign({ values, at: there.record.at }));', expect: 'bleibt wieder da', step: 'wiederhergestellt, dann ein älteres Backup' },
   'Untereintrag ohne Namen': { file: F, find: 'names.get(id) ?? id', replace: 'id', expect: 'nennt Felder', step: 'Abgleichbericht' },
   'Felder ohne Namen': { file: F, find: 'nouns, labels, recentlyDeleted', replace: 'nouns, recentlyDeleted', expect: 'nennt Felder', step: 'Abgleichbericht' },
 };

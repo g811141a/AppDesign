@@ -23,13 +23,14 @@ flowTasks.push({
   settings(flow) {
     const { description } = flow, { model } = description, list = backupList(flow), data = () => flow.app.data, options = () => ({ app: description.id, format: data().format, list });
     const names = new Map(), learn = (id, item) => { if (filled(item?.title)) names.set(id, String(item.title)); };   // wie ein Untereintrag im Bericht heißt
+    const learnHere = () => { for (const e of data().entries) for (const item of e.items ?? []) learn(item.id, item); };   // ist er in der Datei unlesbar, steht sein Name nur noch hier
     const fields = { ...Object.fromEntries(Object.keys(model.fields).map(f => [f, `${model.entry}.${f}`])), ...Object.fromEntries(Object.keys(model.items?.fields ?? {}).map(f => [`items.${f}`, `${model.items.entry}.${f}`])) };
     // flow.text ersetzt erst eine spätere Aufgabe, deshalb fragt jeder Zugriff neu. Bis 3.2 sind Einzahl und Mehrzahl gleich
     const labels = Object.defineProperties({ '#': 'Reihenfolge' }, Object.fromEntries(Object.entries(fields).map(([name, key]) => [name, { enumerable: true, get: () => flow.text(key) }])));
     const nounsOf = key => Object.defineProperties([], Object.fromEntries([0, 1, 2].map(i => [i, { enumerable: true, get: () => flow.text(key) }]))), nouns = nounsOf(model.entry), subNouns = model.items ? nounsOf(model.items.entry) : [];
     const base = syncPort.create({ list, sub: 'items', nouns, labels, recentlyDeleted: 'recentlyDeleted', app: document.title }), check = moreChecks(description.id);
-    const engine = { ...base, config: { ...base.config, subNouns, more(file, wrong, latest) { for (const row of file[list]) for (const [id, item] of Object.entries(row?.items ?? {})) learn(id, item); return check(file, wrong, latest); } },
-      merge(_, { state }) { for (const e of data().entries) for (const item of e.items ?? []) learn(item.id, item); const { changes, stats } = mergeBackup(data().state(), state, { left: recentlyDeletedLeftNow(flow), now: Date.now, hasItems: Boolean(model.items) }); return { data: { changes }, stats }; } };
+    const engine = { ...base, config: { ...base.config, subNouns, more(file, wrong, latest) { learnHere(); for (const row of file[list]) for (const [id, item] of Object.entries(row?.items ?? {})) learn(id, item); return check(file, wrong, latest); } },
+      merge(_, { state }) { learnHere(); const { changes, stats } = mergeBackup(data().state(), state, { left: recentlyDeletedLeftNow(flow), now: Date.now, hasItems: Boolean(model.items) }); return { data: { changes }, stats }; } };
 
     // Die Einstellungen dieses Geräts hält die Bean storage. Fehlt sie, steht dasselbe an derselben Stelle
     const key = `${description.id}.device`, own = { settings: {} }; if (!description.uses.includes('storage')) try { own.settings = JSON.parse(storagePort.readNow(key))?.settings ?? {}; } catch { /* unlesbar oder gesperrt: noch kein Backup */ }
