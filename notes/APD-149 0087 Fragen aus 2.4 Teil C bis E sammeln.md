@@ -1,0 +1,15 @@
+# Fragen an den Nutzer aus Schritt 2.4, Teil C bis E (Sammlung)
+
+**Stand 01.01.2027** · Sitzung AppDesign 0087 · wird nach Teil E gesammelt vorgelegt, mit Bildern. Nichts davon ist entschieden.
+
+| Nr. | Frage | Empfehlung | Quelle |
+|---|---|---|---|
+| 1 | Anzeige bei Vorgängen über 10 Sekunden: A Karte unten, der Kreis füllt sich, B mit Balken, C Fenster in der Mitte | A, mit ‚12 von 40 Einträgen‘ und ‚Abbrechen‘ | Muster Längere Vorgänge, C1 |
+| 2 | Uhr geht um weniger als die Frist vor: Schutz vor zu frühem Löschen schon ab 7 Tagen Abstand | ja, es wird nur später aufgeräumt | C1, Offen 1 |
+| 3 | Notansicht: vier neue Sätze und die englischen Texte (**stehen schon im Code**) | so übernehmen | Muster Notansicht, C2 |
+| 4 | Start hängt ohne Fehler: Notansicht nach 15 Sekunden zeigen | ja, sie geht wieder weg, wenn die App doch noch fertig wird | C2, Offen 1 |
+| 5 | Unvollständiges Backup der Notansicht: vor ‚Ersetzen‘ darauf hinweisen | ja, Wortlaut fehlt noch | C2, Offen 2 |
+| 6 | ‚Über diese App‘, technische Auskunft, Hinweis nach drei gleichen Fehlern: Aufbau und Wortlaute | so übernehmen, mit den Fenstern von AppDesign | Muster Über diese App, C2 |
+| 7 | Fotos sind in keinem Backup | vor der ersten App mit Fotos entscheiden, jetzt nichts | C2, Offen 3 |
+
+Wortlaute für die Zentralkern-Architektur stehen in den Stand-Dateien C1 und C2 unter ‚Vorschläge für die Zentralkern-Architektur‘.

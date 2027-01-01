@@ -40,6 +40,14 @@ export const cases = {
       return [log()[0].steps.map(s => s.replace(/^\d+\.\d s /, '')), log()[0].steps.every(s => /^\d+\.\d s /.test(s)), await secret()]; }, trip), [['start data', 'start recentlyDeleted', 'start backup', 'start unsaved', 'start clock', 'start commands', 'start journal', 'start about', 'ready', 'run trip.fine', 'change trip', 'change settings', 'open alert', 'close alert', 'show'], true, false]); t.errors();
     t.same('ohne Fehler wird nichts aufgeschrieben', await page.evaluate(async () => { localStorage.clear(); await app.commands.run('trip.fine', 'b'); return Object.keys(localStorage).filter(k => k.includes('journal')); }), []);
   } },
+  'ein neuer Tag, und nach dem Beenden Ruhe': { ...one, run: async ({ page, t }) => {
+    const steps = () => page.evaluate(() => flow.trail.read().slice(base).map(s => s.replace(/^\d+\.\d s /, '')));
+    await page.evaluate(async trip => { await eval(trip); __flow.flowTasks.push({ id: 'mine', start: f => { window.flow = f; } }); await boot(); window.base = flow.trail.read().length;
+      const RealDate = Date; window.Date = class extends RealDate { constructor(...a) { if (a.length) super(...a); else super(Date.now()); } static now() { return RealDate.now() + 864e5; } }; dispatchEvent(new PageTransitionEvent('pageshow')); await pause(100); }, trip);
+    t.same('der Tageswechsel steht unter den Schritten', await steps(), ['day']);
+    await page.evaluate(async () => { const { data } = app; flow.stop(); window.base = flow.trail.read().length; document.dispatchEvent(new Event('visibilitychange')); data.update('a', e => { e.title = 'GEHEIM 2'; }); await pause(50); });
+    t.same('beendet: Nichts kommt mehr dazu', await steps(), []); t.errors();
+  } },
   'zwei Fenster und ein volles Protokoll': { ...one, run: async ({ page, open, t }) => {
     const other = await open({ app }), start = p => p.evaluate(() => boot()); await start(page); await start(other); const fail = (p, name) => p.evaluate(async name => { const e = new Error('GEHEIM'); e.name = name; setTimeout(() => { throw e; }); await pause(5); }, name);
     for (const [p, name] of [[page, 'TypeError'], [other, 'RangeError'], [page, 'URIError'], [other, 'EvalError']]) await fail(p, name); t.same('alle da, in beiden Fenstern', [await page.evaluate(() => app.journal.read().map(e => e.type)), await other.evaluate(() => app.journal.count)], [['TypeError', 'RangeError', 'URIError', 'EvalError'], 4]);
@@ -83,6 +91,8 @@ export const faults = {
   'Hinweise des Browsers zählen': { file: REC, find: '  if (isHarmless(event)) return;\n', replace: '', expect: 'zählt nicht', step: 'was später schiefgeht' },
   'Rest vom letzten Mal nicht gehört': { file: REC, find: 'if (data.error) failed(data.error);', replace: '', expect: 'vom letzten Mal', step: 'lag schon beim Start' },
   'Schritt nennt die Kennung': { file: REC, find: "trail.add(other ? 'receive' : 'change', what)", replace: "trail.add('change')", expect: 'nur Namen', step: 'die Schritte davor' },
+  'neuer Tag fehlt': { file: REC, find: "clock.onDayChange(() => trail.add('day')).stop", replace: '() => {}', expect: 'der Tageswechsel', step: 'ein neuer Tag, und nach dem Beenden Ruhe' },
+  'hört nach dem Ende weiter': { file: REC, find: 'ends.forEach(end => end())', replace: 'ends.length', expect: 'kommt mehr dazu', step: 'ein neuer Tag, und nach dem Beenden Ruhe' },
   'jeder Schritt wird geschrieben': { file: 'flow/trail.js', find: 'if (steps.length > limit) steps.shift();', replace: "localStorage.setItem('probe.journal.x', '{}');", expect: 'nichts aufgeschrieben', step: 'die Schritte davor' },
   'ein Schlüssel für alle': { file: JOURNAL, find: 'const key = prefix + crypto.randomUUID();', replace: "const key = prefix + 'x';", expect: 'in beiden Fenstern', step: 'zwei Fenster und ein volles Protokoll' },
   'nie etwas weggeworfen': { file: JOURNAL, find: 'for (const [old] of all().slice(0, -limit)) remove(old);', replace: '', expect: 'höchstens 50', step: 'zwei Fenster und ein volles Protokoll' },
