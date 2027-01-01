@@ -13,10 +13,10 @@ export function create() {
   const isObject = v => !!v && typeof v === 'object' && !Array.isArray(v), isEntry = e => isObject(e?.values) && isObject(e.at) && Object.values(e.at).every(Number.isFinite);
   const openStore = (app, { format = 1, raise = (id, entry) => entry } = {}) => {
     if (!apps.has(app)) apps.set(app, { entries: new Map(), deleted: new Map(), files: new Map(), copies: [], format: null, previous: null, useDays: null });
-    const data = apps.get(app); let current = format;
+    const data = apps.get(app); let current = format, days = null;
     const check = changes => { if (changes && !(isObject(changes) && Object.values(changes).every(e => isEntry(e) || e?.deleted > 0))) throw new TypeError('storage: Eintrag braucht values und at oder deleted'); if (data.format !== null && data.format !== current) fail('VersionError'); };
     return {
-      get format() { return current; },
+      get format() { return current; }, get knownDays() { return days; },
       async upgrade() {
         current = data.format ?? (data.entries.size ? 1 : format); if (current >= format) return;
         const entries = new Map([...data.entries].map(([id, e]) => [id, isEntry(e) ? raise(id, structuredClone(e), current) : e])); if (device.databaseFull) fail('QuotaExceededError');
@@ -50,7 +50,7 @@ export function create() {
       async recover() {},   // hier wird nie mittendrin beendet
       async read(id) { const e = data.entries.get(id) ?? null; if (e !== null && !isEntry(e)) fail('NotReadableError'); return structuredClone(e); },
       async readAll() {
-        check();
+        check(); days = structuredClone(data.useDays);
         const sorted = map => [...map].sort(([a], [b]) => a < b ? -1 : 1), good = sorted(data.entries).filter(([, e]) => isEntry(e));
         return structuredClone({ entries: Object.fromEntries(good), deleted: Object.fromEntries(sorted(data.deleted)), unreadable: sorted(data.entries).filter(([, e]) => !isEntry(e)).map(([id]) => id), pending: [] });
       },

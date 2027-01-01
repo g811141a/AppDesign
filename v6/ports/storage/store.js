@@ -13,13 +13,14 @@
 //   previous() → { format, at, entries } oder null: der Bestand vor dem letzten Anheben
 //     forgetPrevious(run) löscht ihn, wenn run(at) gilt, wann er entstand. Hat ein anderes Fenster inzwischen wieder angehoben, sieht run dessen Kopie
 //   useDays(run) → die Tage, an denen die App offen war, in einem Zug gelesen und geschrieben: run(bisherige oder null) → neue (flow/usedays.js)
+//     knownDays: dieselben Tage, wie readAll() sie zuletzt gelesen hat, sonst null. So wartet der Start dafür kein zweites Mal auf die Datenbank
 //   revise([id], run)   ändert Einträge, ohne sie zusammenzuführen: run({ values, at }) → neuer Stand, null lässt ihn, wie er ist. Nur zum Wegräumen, denn was danach fehlt, gilt als nie gewusst
 //   load({ id: wie bei write }, { replace }) → ein Backup laden, ganz oder gar nicht: Scheitert es, ist alles wie vorher, auch nach dem nächsten Start, denn es gibt dazu keine Notiz.
 //     Ohne replace kommt es dazu, Feld für Feld wie bei write. Mit replace steht es an der Stelle von allem, was da war, auch von Notizen, die noch liegen. Unlesbares kommt beiseite
 //   Fehler: QuotaExceededError (voll), NotReadableError (Eintrag nicht lesbar), VersionError (beim Schreiben und bei readAll: Ein anderes Fenster hat inzwischen angehoben), alles andere unverändert
 // format: Datenformat der App, eine Zahl ab 1. raise(id, { values, at }, von) → derselbe Eintrag im Format der App. Steht kein Format in der Datenbank, ist es 1
 function createStore(app, { format = 1, raise = (id, entry) => entry } = {}) {
-  let current = format;   // Format der Datenbank, wie dieses Fenster sie kennt. Nur darin darf es schreiben
+  let current = format, days = null;   // Format der Datenbank, wie dieses Fenster sie kennt. Nur darin darf es schreiben. days: siehe knownDays
   const prefix = `${app}.pending.`, isObject = v => !!v && typeof v === 'object' && !Array.isArray(v);
   const isEntry = e => isObject(e?.values) && isObject(e.at) && Object.values(e.at).every(Number.isFinite);
   const isChange = c => isObject(c) && Object.values(c).every(e => isEntry(e) || e?.deleted > 0 && Number.isFinite(e.deleted));
@@ -40,6 +41,7 @@ function createStore(app, { format = 1, raise = (id, entry) => entry } = {}) {
       attempt(() => work(attempt, ...parts.map(p => t.objectStore(p))));
     });
   };
+  const wait = r => new Promise((done, failed) => { r.onsuccess = () => done(r.result); r.onerror = e => { e.preventDefault(); failed(r.error); }; });   // eine Anfrage in einem Vorgang, der auch nach einem Fehler weitergeht
   const get = async (part, id) => { const database = await open(); return new Promise((done, failed) => { const r = database.transaction(part).objectStore(part).get(id); r.onsuccess = () => done(r.result ?? null); r.onerror = () => failed(r.error); }); };
   const setAside = (unreadable, id, value) => unreadable.add({ id, value, at: Date.now() });
   const checkFormat = there => { if (there !== current) throw portError('VersionError', `Format ${there}`); };
@@ -92,10 +94,10 @@ function createStore(app, { format = 1, raise = (id, entry) => entry } = {}) {
   });
   const forget = key => { try { localStorage.removeItem(key); } catch { /* gesperrt */ } };
   return {
-    get format() { return current; },
+    get format() { return current; }, get knownDays() { return days; },
     async upgrade() {
-      const database = await open(), count = await new Promise((done, failed) => { const r = database.transaction('entries').objectStore('entries').count(); r.onsuccess = () => done(r.result); r.onerror = () => failed(r.error); });
-      current = await get('info', 'format') ?? (count ? 1 : format); if (current >= format) return;
+      const t = (await open()).transaction(['entries', 'info']), [there, count] = await Promise.all([wait(t.objectStore('info').get('format')), wait(t.objectStore('entries').count())]);
+      current = there ?? (count ? 1 : format); if (current >= format) return;
       await change(['entries', 'info'], (attempt, entries, info) => {
         const there = info.get('format'), ids = entries.getAllKeys(), old = {};
         ids.onsuccess = () => attempt(() => {
@@ -142,10 +144,10 @@ function createStore(app, { format = 1, raise = (id, entry) => entry } = {}) {
     },
     async read(id) { const e = await get('entries', id); if (e !== null && !isEntry(e)) throw portError('NotReadableError', `Eintrag ${id}`); return e; },
     async readAll() {
-      const database = await open(), t = database.transaction(['entries', 'deleted', 'info']), wait = r => new Promise((done, failed) => { r.onsuccess = () => done(r.result); r.onerror = e => { e.preventDefault(); failed(r.error); }; });
+      const database = await open(), t = database.transaction(['entries', 'deleted', 'info']);
       const all = async (part, way) => wait(t.objectStore(part)[way]());
       // Gibt der Browser einen Eintrag nicht her, scheitert getAll ganz. Dann einzeln, und nur dieser fehlt
-      const info = key => wait(t.objectStore('info').get(key)), [there, outdated, ids, found, goneIds, times] = await Promise.all([info('format'), info('outdated'), all('entries', 'getAllKeys'), all('entries', 'getAll').catch(() => null), all('deleted', 'getAllKeys'), all('deleted', 'getAll')]); checkFormat(there ?? current);
+      const info = key => wait(t.objectStore('info').get(key)), [there, outdated, noted, ids, found, goneIds, times] = await Promise.all([info('format'), info('outdated'), info('useDays'), all('entries', 'getAllKeys'), all('entries', 'getAll').catch(() => null), all('deleted', 'getAllKeys'), all('deleted', 'getAll')]); checkFormat(there ?? current); days = noted ?? null;
       const values = found ?? await Promise.all(ids.map(id => get('entries', id).catch(() => null)));
       const entries = {}, deleted = Object.fromEntries(goneIds.map((id, i) => [id, times[i]])), unreadable = [], pending = new Set();
       ids.forEach((id, i) => { if (isEntry(values[i])) entries[id] = values[i]; else unreadable.push(id); });

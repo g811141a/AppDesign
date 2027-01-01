@@ -28,7 +28,7 @@ flowTasks.push({
     const data = await openData({ store, model, useBin: description.uses.includes('recentlydeleted'), device: deviceName, checkSetting, waiting: () => Boolean(windows?.stack.length), typing: () => Boolean(field?.isConnected), report: reportFrom('data') });
     flow.raised = async () => { const p = await store.previous(); return p && { from: p.format, at: new Date(p.at).toISOString() }; };
     const before = (max, t) => t > max && t <= Date.now() ? t : max, { entries, deleted } = data.state();   // ein Zeitpunkt in der Zukunft sagt nichts
-    flow.useDays = await openUseDays({ store, newest: () => [...Object.values(entries).map(({ at }) => at), deleted].flatMap(at => Object.values(at)).reduce(before, 0) });
+    flow.useDays = openUseDays({ store, newest: () => [...Object.values(entries).map(({ at }) => at), deleted].flatMap(at => Object.values(at)).reduce(before, 0) });
     // Gelesen wird bei jeder Frage neu. So gilt sofort, was hier oder in einem anderen Fenster eingestellt wird, und eine Ansicht, die danach fragt, zeichnet neu
     Object.defineProperty(levels, 'user', { configurable: true, get: () => Object.fromEntries(Object.entries(data.settings).filter(([key, value]) => fits(key, value))) });
     const leave = () => { if (document.hidden && data.unsaved.length) data.save(); };   // beim Verlassen der App noch ein Versuch
