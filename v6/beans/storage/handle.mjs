@@ -12,6 +12,8 @@ export const inStorage = (page, work, arg) => page.evaluate(`(async () => {
   const K = 'probe.v9', real = Storage.prototype.setItem, writes = [], stored = (k = K) => localStorage.getItem(k), keys = () => Object.keys(localStorage).filter(k => k.startsWith(K)).sort();
   const watch = () => { Storage.prototype.setItem = function (k, v) { writes.push([k, v]); return real.call(this, k, v); }; }, full = () => { Storage.prototype.setItem = function () { throw new DOMException('voll', 'QuotaExceededError'); }; }, normal = () => { Storage.prototype.setItem = real; };
   const clean = () => { normal(); writes.length = 0; Object.keys(localStorage).filter(k => k.startsWith(K) || k.startsWith('frueher')).forEach(k => localStorage.removeItem(k)); };
-  const message = async () => { await __idle(); const m = document.querySelector('#msg[open]'); return m ? m.querySelector('h3').textContent : null; }, close = async () => { await __idle(); document.querySelector('#msg[open] [data-x]')?.click(); await __idle(); await __idle(); };
-  clean(); try { return await (${work})(${JSON.stringify(arg) ?? ''}); } finally { clean(); }
+  const message = async () => { await __idle(); const m = document.querySelector('#msg[open]'); return m ? m.querySelector('h3').textContent : null; }, messages = async () => { const all = []; for (let m; (m = await message()) && all.length < 9; await close()) all.push(m + ': ' + document.querySelector('#msg[open] .ad-alert-message').textContent.trim()); return all; }, close = async () => { await __idle(); document.querySelector('#msg[open] [data-x]')?.click(); await __idle(); await __idle(); };
+  // Der letzte Text steht noch im geschlossenen Fenster. Zum Schluss auf beiden Seiten dieselbe Meldung, sonst unterscheiden sich alt und neu noch viele Schritte später
+  const end = async () => { AD.presentation.present('alert', { title: 'Fertig', message: 'Probe' }); await close(); };
+  clean(); try { return await (${work})(${JSON.stringify(arg) ?? ''}); } finally { clean(); await end(); }
 })()`);

@@ -2,7 +2,7 @@
   "id": "storage",
   "title": "Speicher",
   "area": "Dienste",
-  "summary": "Lädt und speichert die Daten der App im localStorage – mit Standardwerten der App, Zeitstempeln für den Abgleich und der Meldung ‚Speichern fehlgeschlagen‘; fordert dauerhaften Speicher an und liefert den Satz zum Speicher fürs Mehr-Menü. Darstellung und Glas liest ui.js daraus.",
+  "summary": "Lädt und speichert die Daten der App im localStorage – mit Standardwerten der App, Zeitstempeln für den Abgleich und der Meldung ‚Nicht gespeichert‘; fordert dauerhaften Speicher an und liefert den Satz zum Speicher fürs Mehr-Menü. Darstellung und Glas liest ui.js daraus.",
   "since": "5.11.0",
   "scope": "app",
   "requires": ["presentation"],
@@ -20,7 +20,7 @@
     "persisted": "Dauerhafter Speicher gewährt."
   },
   "methods": {
-    "save()": "Speichert (mit sync: stempelt jede Änderung) → true; scheitert es, Hinweis ‚Speichern fehlgeschlagen‘ → false.",
+    "save()": "Speichert (mit sync: stempelt jede Änderung) → true; scheitert es, Hinweis ‚Nicht gespeichert‘ → false.",
     "replace(data)": "Neuer Inhalt im selben Objekt, ohne neue Zeitstempel, gespeichert (nach ‚Backup laden‘).",
     "noteItem()": "Satz zum Speicher fürs Mehr-Menü – je nach persisted ‚Die Daten bleiben in Safari gespeichert …‘ bzw. ‚Safari kann die Daten … löschen …‘."
   },
@@ -34,8 +34,8 @@
   "notes": [
     "Es gibt ein Exemplar je Seite, nach dem Anlegen heißt es AD.storage. Daraus lesen die Beans appearance (Darstellung und Glas) und backup.",
     "Zwei Fenster: Jedes Fenster hält alle Daten im Kopf. Hat ein anderes inzwischen gespeichert, führt save() beide Stände zusammen, je Feld gilt das Neuere (R-9.3). Das braucht sync. Den gemeinsamen Stand sieht man in diesem Fenster erst beim nächsten Start.",
-    "Unlesbarer Speicher: Die Kopie steht unter demselben Schlüssel mit der Endung .unreadable, geschrieben vor dem nächsten Speichern, auch wenn der Text erst unlesbar wird, während die App offen ist. Eine frühere Kopie bleibt stehen, dann bekommt die neue zusätzlich den Zeitpunkt. Denselben Text legt sie nicht zweimal ab. Beim Start sagt das Fenster ‚Daten nicht lesbar‘, dass etwas fehlt und dass das letzte Backup zu laden ist.",
-    "Ist der Speicher voll, kommt ‚Speichern fehlgeschlagen‘ nur einmal, auch wenn weiter gespeichert wird.",
+    "Unlesbarer Speicher: Die Kopie steht unter demselben Schlüssel mit der Endung .unreadable, geschrieben vor dem nächsten Speichern, auch wenn der Text erst unlesbar wird, während die App offen ist. Eine frühere Kopie bleibt stehen, dann bekommt die neue zusätzlich den Zeitpunkt. Denselben Text legt sie nicht zweimal ab. Beim Start sagt das Fenster ‚Daten nicht lesbar‘, dass etwas fehlt und dass das letzte Backup zu laden ist. Wird der Text erst später unlesbar, sagt es dasselbe Fenster mit eigenem Text, einmal je Text und erst, wenn der Stand hier gespeichert ist.",
+    "Ist der Speicher voll, kommt ‚Nicht gespeichert‘ nur einmal, auch wenn weiter gespeichert wird.",
     "Mit dem Gerät spricht nur der Anschluss v6/ports/storage/. Seine Datenbank ist gebaut und geprüft, benutzt wird sie ab Schritt 2.4. Bis dahin liegen die Daten im localStorage.",
     "Beim Laden wird nichts geschrieben, auch nicht aus einem früheren Schlüssel. Unter key steht es mit dem ersten save().",
     "Den dauerhaften Speicher fordert die Bean beim Anlegen selbst an, ohne Rückfrage. Ob Safari ihn gewährt, sagen persisted und der Satz im Mehr-Menü (noteItem()).",

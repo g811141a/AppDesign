@@ -10,4 +10,6 @@
 .ad-alert-buttons .ad-alert-button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 999px; font-size: var(--t-body); }
 /* ===== part ===== */
 html.phone .ad-alert { width: min(360px, calc(100vw - 32px)); }
+/* Unter 360 px Breite (iPhone SE, größerer Bildschirmzoom) reichen 60 % für ‚Nicht gespeichert‘ und ‚Daten nicht lesbar‘ nicht: Der Titel nimmt, was neben ✕ frei ist (seit Schritt 2.3) */
+@media (max-width: 359px) { html.phone .ad-alert .ad-alert-head .mid { max-width: none; flex: 0 1 auto; } }
 html.phone .ad-alert.ad-alert-wide { width: min(600px, calc(100vw - 24px)); }

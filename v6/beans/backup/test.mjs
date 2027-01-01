@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs';
 import { quicklookHandle } from '../quicklook/handle.mjs';
 import { backupHandle, inBackup } from './handle.mjs';
 
-const FULL = 'Speichern fehlgeschlagen: Der Speicher ist voll oder nicht verfügbar', DONE = 'Abgleichen: ✅ Abgeglichen mit dem Backup vom iPhone (01';
+// Passt das Backup nicht, sagt es seit Schritt 2.3 (Nutzer 01.01.2027), dass hier nichts geändert ist
+const FULL = ({ side }) => side === 'alt' ? 'Speichern fehlgeschlagen: Der Speicher ist voll oder nicht verfügbar' : 'Nicht gespeichert: Das Backup passt nicht in den Speicher', DONE = 'Abgleichen: ✅ Abgeglichen mit dem Backup vom iPhone (01';
 // Fall B, so stand es bisher nach dem Scheitern in der App: der Stand aus der Datei
 const AFTER = { Ersetzen: [[['a', 'drüben', 9, 'iPhone', 9], ['d', 'nur drüben', 9, 'iPhone', 9]], false, false], Abgleichen: [[['a', 'drüben', 9, 'iPhone', 9], ['h', 'nur hier', 0, '', 0], ['d', 'nur drüben', 9, 'iPhone', 9]], false, false] };
 const behaviour = { dark: false }, YELLOW = { light: 'rgb(255, 241, 194)', dark: 'rgb(69, 57, 26)' };
@@ -107,7 +108,7 @@ export default {
     // Fall B an der Vorführung. Die Datei hat denselben Inhalt, am Ende lädt sie noch einmal mit genug Platz: So unterscheiden sich alt und neu nur im Ereignis (siehe changes)
     ...['Ersetzen', 'Abgleichen'].map(choice => [`${choice}, Speicher voll`, async t => {
       await t.events(); const again = FILE('{"glas":false}', 'iPhone', NOW - 60e3), h = await load(t, again), before = await h.stored(), said = []; await h.full(true); await h.answer(choice); await t.settle(); const { held } = await h.state(); for (let m; (m = await h.message()) && said.length < 5;) { said.push(m.text.split('.')[0]); await h.close(); await t.settle(); }
-      const old = t.side === 'alt', events = await t.events(); t.is('Fall B eine Meldung, der Speicher bleibt', [said, await h.stored()], [[FULL.split(': ')[1], ...old && choice === 'Abgleichen' ? ['✅ Abgeglichen mit dem Backup vom iPhone (19'] : []], before]); t.is('‚Mehr‘ ist frei, sobald nur noch storage meldet', held, old && choice === 'Abgleichen' ? ['bkBuMehr'] : []);
+      const old = t.side === 'alt', events = await t.events(); t.is('Fall B eine Meldung, der Speicher bleibt', [said, await h.stored()], [[FULL(t).split(': ')[1], ...old && choice === 'Abgleichen' ? ['✅ Abgeglichen mit dem Backup vom iPhone (19'] : []], before]); t.is('‚Mehr‘ ist frei, sobald nur noch storage meldet', held, old && choice === 'Abgleichen' ? ['bkBuMehr'] : []);
       await h.full(false); await load(t, again); await h.answer('Ersetzen'); await t.settle(); t.is('mit Platz klappt es', [await h.stored(), await h.message()], [before, null]); await h.reminder(); await t.settle(); await h.close(); await t.settle(); await t.page.evaluate(events => { for (let i = 0; i < 6; i++) protokoll('–'); __events.splice(0, Infinity, ...events); }, events);
     }, behaviour]),
     ['Danach wie vorher', async t => { await t.events(); }],
@@ -213,7 +214,7 @@ export default {
         x.s.save(); const again = JSON.parse(stored()), kept = JSON.parse(x.text); out['danach gespeichert: Inhalt, Zeitpunkte, Einstellungen wie vorher'] = [again.items.map(i => [i.id, i.title, i.changedAt ?? 0, i.changedOn ?? '', i.metaAt?.title ?? 0]), JSON.stringify(again.deleted) === JSON.stringify(kept.deleted), JSON.stringify(again.settings) === JSON.stringify(kept.settings)];
         x = start(); await load(x, 0); const said = await load(x, Infinity); out['zweiter Versuch mit Platz'] = [said, stored() === loaded, x.seen.length];
         x = start(); out['ein Zeichen zu wenig'] = [await load(x, need - 1), state(x)];
-        x = start(); const fits = await load(x, need); out['genau genug Platz'] = [fits.filter(m => m.startsWith('Speichern')).length, stored() === loaded, JSON.stringify(x.s.data) === loaded, x.seen.length]; x.s.save(); out['noch einmal gespeichert: kein neuer Zeitpunkt'] = stored() === loaded;
+        x = start(); const fits = await load(x, need); out['genau genug Platz'] = [fits.filter(m => /^(Speichern|Nicht)/.test(m)).length, stored() === loaded, JSON.stringify(x.s.data) === loaded, x.seen.length]; x.s.save(); out['noch einmal gespeichert: kein neuer Zeitpunkt'] = stored() === loaded;
         // Der Stand aus der Datei passt gerade noch, erst mit den Werten dieses Geräts wird er zu lang
         const BARE = JSON.stringify({ ...JSON.parse(FILE), settings: {} }); x = start(); await load(x, Infinity, BARE); const more = stored().length; x = start(); out['nur die Werte je Gerät passen nicht'] = [await load(x, more - 1, BARE), state(x)];
         // Neues Gerät: vorher war nichts gespeichert
@@ -227,12 +228,23 @@ export default {
         AD.presentation.present('alert', { title: 'Fertig', message: 'Probe' }); await wait(); await close(); document.querySelector('#bar').tabIndex = -1; document.querySelector('#bkBuMehr').focus({ preventScroll: true });   // alt und neu enden gleich
         return out;
       }, (() => {
-        const old = t.side === 'alt', merge = choice === 'Abgleichen', failed = [old && merge ? [FULL, DONE] : [FULL], { App: !old, 'dieselben Objekte': !old, Speicher: true, gemeldet: old ? [`load {"choice":"${merge ? 'merge' : 'replace'}"}`] : [], blau: 0 }];
+        const old = t.side === 'alt', merge = choice === 'Abgleichen', failed = [old && merge ? [FULL(t), DONE] : [FULL(t)], { App: !old, 'dieselben Objekte': !old, Speicher: true, gemeldet: old ? [`load {"choice":"${merge ? 'merge' : 'replace'}"}`] : [], blau: 0 }];
         // alt speichert erst ohne, dann mit den Werten dieses Geräts: Scheitert nur das zweite, steht im Speicher ein halber Stand
         const half = structuredClone(failed); if (old) half[1].Speicher = false;
         return { 'kein Platz': failed, 'danach gespeichert: Inhalt, Zeitpunkte, Einstellungen wie vorher': old ? AFTER[choice] : [[['a', 'hier', 5, 'iPad', 5], ['h', 'nur hier', 0, '', 0]], true, true], 'zweiter Versuch mit Platz': [merge ? [DONE] : [], !(old && merge), old ? 2 : 1],
           'ein Zeichen zu wenig': failed, 'genau genug Platz': [old && merge ? 1 : 0, true, true, 1], 'noch einmal gespeichert: kein neuer Zeitpunkt': true, 'nur die Werte je Gerät passen nicht': merge ? failed : half, 'neues Gerät': failed, 'anderes Fenster bleibt dabei': !old ? 'a,h,w' : merge ? 'a,d,h,w' : 'a,d', 'anderes Fenster, mit Platz': merge ? 'a,d,h,w' : 'a,d', 'offenes Fenster bleibt': !old };
       })(), choice);
+    }, behaviour],
+    // Der ganze Wortlaut. Ist der Speicher nicht voll, sondern gesperrt, passt der Satz mit dem Backup nicht, dann gilt der allgemeine
+    ['Backup passt nicht, Wortlaut', async t => {
+      const TITLE = t.side === 'alt' ? 'Speichern fehlgeschlagen' : 'Nicht gespeichert', ANY = `${TITLE}: Der Speicher ist voll oder nicht verfügbar. Bitte ein Backup erstellen.`;
+      await table(t, 'Wortlaut', async () => {
+        const out = {}, file = JSON.stringify({ items: [{ id: 'b', title: 'drüben' }], savedAt: 9, savedOn: 'iPhone' }); let x = make({ items: [{ id: 'a' }] }); await x.choose(file); room(0); await answer('Ersetzen'); room(Infinity); out.voll = await messages(); out['danach wieder'] = (room(0), x.s.save(), room(Infinity), await messages());
+        x = make({ items: [{ id: 'a' }] }); await x.choose(file); Storage.prototype.setItem = () => { throw new DOMException('gesperrt', 'SecurityError'); }; await answer('Ersetzen'); room(Infinity); out.gesperrt = await messages();
+        // Der Text wurde unlesbar, während die App offen ist: erst die Kopie, dann das Backup, dann der Hinweis
+        x = make({ items: [{ id: 'a' }] }); real.call(localStorage, K, '{kaputt'); await x.choose(file); await answer('Abgleichen'); out['hier unlesbar geworden'] = [(await messages()).map(m => m.split(/[.:]/).slice(0, 2).join(':')), JSON.parse(stored()).items.map(i => i.id).join(), localStorage.getItem('probe.v9.unreadable')]; return out;
+      }, { voll: [t.side === 'alt' ? ANY : 'Nicht gespeichert: Das Backup passt nicht in den Speicher. Deine bisherigen Daten sind unverändert.'], 'danach wieder': [ANY], gesperrt: [ANY],
+        'hier unlesbar geworden': t.side === 'alt' ? [['Abgleichen: ✅ Abgeglichen mit dem Backup vom iPhone (01'], 'a,b', null] : [['Daten nicht lesbar: Der gespeicherte Text konnte nicht gelesen werden', 'Abgleichen: ✅ Abgeglichen mit dem Backup vom iPhone (01'], 'a,b', '{kaputt'] });
     }, behaviour],
     ['Speicher voll oder beschädigt', async t => {
       await table(t, 'Speicher', async () => {
@@ -240,7 +252,7 @@ export default {
         let x = make(text); room(0); await x.b.create(null, { inBox: true }); room(Infinity); out['voll, Backup erstellen: die Datei ist da, der Speicher bleibt'] = [files.length, JSON.parse(files.at(-1)[2]).items, stored() === text, message()]; await close();
         // beschädigt: laden bringt die Daten zurück, der kaputte Text bleibt als Kopie
         x = make('{"items":[{"id":"a"'); await close(); out['beschädigt: leer, keine Kachel'] = [x.s.data.items.length, x.b.tileHtml().includes('bhint')]; await x.choose(file); await answer('Ersetzen'); out['Backup geladen'] = [JSON.parse(stored()).items, localStorage.getItem('probe.v9.unreadable')]; return out;
-      }, { 'voll, Backup erstellen: die Datei ist da, der Speicher bleibt': [1, [{ id: 'a', title: 'hier' }], true, 'Speichern fehlgeschlagen: Der Speicher ist voll oder nicht verfügbar. Bitte ein Backup erstellen.'],
+      }, { 'voll, Backup erstellen: die Datei ist da, der Speicher bleibt': [1, [{ id: 'a', title: 'hier' }], true, `${t.side === 'alt' ? 'Speichern fehlgeschlagen' : 'Nicht gespeichert'}: Der Speicher ist voll oder nicht verfügbar. Bitte ein Backup erstellen.`],
         'beschädigt: leer, keine Kachel': [0, false], 'Backup geladen': [[{ id: 'b', title: 'drüben' }], '{"items":[{"id":"a"'] });
     }, behaviour],
     ['Wann die Kachel steht', async t => {
@@ -267,7 +279,7 @@ export default {
   changes: [['Ersetzen', 'replace'], ['Abgleichen', 'merge']].map(([choice, name]) => ({ text: `Ereignisse: [] statt ["load – ${name} · 3 Einträge"]`, why: 'Schritt 2.3, Fall B: Reicht der Speicher beim Laden nicht, bleibt der alte Stand, und die App erfährt nichts von einem neuen. alt meldet load, obwohl nichts gespeichert ist', steps: [`${choice}, Speicher voll`] })),
   counterchecks: {
     // Fall B: ohne Kopie zuerst · Werte je Gerät fehlen in der Kopie · Meldung und load trotzdem · Stand des anderen Fensters vergessen · alles gilt als geändert · alte Objekte verändert
-    lateCheck: { red: ['test'], file: 'beans/storage/bean.js', from: 'if (!write(trial, overwrite)) return false;', to: '', steps: ['Laden, der Speicher reicht nicht', 'Hin und zurück'] },
+    lateCheck: { red: ['test'], file: 'beans/storage/bean.js', from: 'if (!write(trial, overwrite, true)) return false;', to: '', steps: ['Laden, der Speicher reicht nicht', 'Hin und zurück'] },
     halfCheck: { red: ['test'], file: 'beans/storage/bean.js', from: '        amend(trial);\n', to: '', steps: ['Laden, der Speicher reicht nicht'] },
     goesOn: { red: ['test'], file: 'beans/backup/bean.js', from: 'if (!s.replace(next, { overwrite: choice !== \'merge\', amend })) return loadEnd();', to: 's.replace(next, { overwrite: choice !== \'merge\', amend });', steps: ['Laden, der Speicher reicht nicht'] },
     otherWindow: { red: ['test'], file: 'beans/storage/bean.js', from: 'if (overwrite) foreign = known;', to: '', steps: ['Laden, der Speicher reicht nicht'] },

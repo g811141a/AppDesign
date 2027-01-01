@@ -13,6 +13,7 @@
     "base/merge.js": { "why": "Schritt 2.3: Zusammenführen Feld für Feld aus dem Konzept, für die Datenbank, neu", "replaces": { "ui.js": [] } },
     "base/days.js": { "why": "Schritt 2.3: Zeitpunkte und falsch gehende Uhren aus dem Konzept, neu", "replaces": { "ui.js": [] } },
     "base/checkdata.js": { "why": "Schritt 2.3: Datei von außen ganz prüfen, neu", "replaces": { "ui.js": [] } },
+    "beans/alert/bean.css": { "why": "Schritt 2.3: Der Titel eines Hinweisfensters ist auch am schmalsten iPhone ganz zu lesen", "replaces": { "design.css": [[624, 628], [675, 678], [908, 909]] } },
     "beans/storage/bean.js": { "why": "Schritt 2.3: spricht nur mit dem Anschluss storage, legt auch später unlesbar Gewordenes beiseite", "replaces": { "ui.js": [[3499, 3603]] } },
     "base/errors.js": { "why": "Schritt 2.3: feste Namen und Texte für die Fehler der Anschlüsse, neu", "replaces": { "ui.js": [] } },
     "base/shared.js": { "why": "Schritt 2.3: Text zum Ergebnis von Teilen und Drucken aus dem Anschluss share", "replaces": { "ui.js": [[2289, 2302], [2304, 2329], [2352, 2361], [2482, 2489]] } },

@@ -6,7 +6,10 @@ import { inStorage, storageHandle } from './handle.mjs';
 const behaviour = { dark: false };
 const THREE = '{"items":[{"id":"p1","title":"Sydney"},{"id":"p2","title":"Uluru"},{"id":"p3","title":"Cairns"}],"settings":{}}', KEY = 'adkatalog.probe.v1';
 const NOTE = { no: 'Safari kann die Daten bei Speichermangel löschen – bitte regelmäßig ein Backup erstellen.', yes: name => `Die Daten bleiben in Safari gespeichert, solange ${name} auf dem Home-Bildschirm nicht entfernt wird.` };
-const FULL = ['Speichern fehlgeschlagen', 'Der Speicher ist voll oder nicht verfügbar. Bitte ein Backup erstellen.'];
+// seit Schritt 2.3 (Nutzer 01.01.2027) ein kürzerer Titel, der am iPhone ganz zu lesen ist
+const FULL = ({ side }) => [side === 'alt' ? 'Speichern fehlgeschlagen' : 'Nicht gespeichert', 'Der Speicher ist voll oder nicht verfügbar. Bitte ein Backup erstellen.'];
+const TITLE = 'Schritt 2.3, Nutzer 01.01.2027: ‚Nicht gespeichert‘ statt ‚Speichern fehlgeschlagen‘, das war am iPhone abgeschnitten';
+const LATE = ['Daten nicht lesbar', 'Der gespeicherte Text konnte nicht gelesen werden. Dein Stand in diesem Fenster ist gespeichert, eine Kopie des alten Texts bleibt auf diesem Gerät.'];
 const UNREADABLE = ['Daten nicht lesbar', 'Ein Teil der gespeicherten Daten konnte nicht gelesen werden. Eine Kopie bleibt auf diesem Gerät erhalten. Bitte dein letztes Backup laden.'];
 const table = async (t, what, work, expected) => { const got = await inStorage(t.page, work); for (const k of new Set([...Object.keys(expected), ...Object.keys(got)])) t.is(`${what}: ${k}`, got[k], expected[k]); };
 
@@ -68,7 +71,7 @@ export default {
         real.call(localStorage, K, JSON.stringify({ items: [{ id: 'q', title: 'Fenster', days: {} }, { id: 'r', title: 'Zweite', days: {} }] })); const a = open(), b = open(), kept = a.data.items[0];
         write(a, '24', 'eins'); write(b, '25', 'zwei'); out['beide Änderungen bleiben'] = days(); write(a, '26', 'drei'); __timers.elapse(1000); b.data.items = b.data.items.filter(x => x.id !== 'r'); b.save(); write(a, '24'); write(b, '27', 'vier'); out['geleert und gelöscht'] = days();
         out['im Fenster bleibt der eigene Stand, dieselben Objekte'] = [Object.keys(a.data.items[0].days).join(), a.data.items.length, a.data.items[0] === kept]; out['beim nächsten Start der gemeinsame'] = Object.keys(open().data.items[0].days).join();
-        __timers.elapse(1000); real.call(localStorage, K, '{kaputt'); out['drüben unlesbar: der Stand hier gilt'] = [write(a, '28', 'fünf'), days()];
+        __timers.elapse(1000); real.call(localStorage, K, '{kaputt'); out['drüben unlesbar: der Stand hier gilt'] = [write(a, '28', 'fünf'), days()]; await close();
         const c = open(); __timers.elapse(1000); write(c, '29', 'sechs'); a.replace({ items: [{ id: 'q', title: 'Neu', days: {} }] }); out['replace gilt allein'] = days();
         const d = open(); write(d, '30', 'sieben'); a.replace({ items: [{ id: 'q', title: 'Neu', days: {} }] }, { overwrite: false }); out['replace nach dem Abgleichen führt zusammen'] = days(); return out;
       }, {
@@ -88,7 +91,7 @@ export default {
         clean(); real.call(localStorage, 'frueher1', BAD); s = AD.createStorage({ key: K, formerKeys: ['frueher1'], normalize }); await close(); s.save(); out['früherer Schlüssel unlesbar'] = [stored('frueher1') === BAD, stored(`${K}.unreadable`) === BAD, stored()];
         clean(); real.call(localStorage, K, '{"items":[]}'); s = AD.createStorage({ key: K, normalize }); s.save(); out['lesbar: keine Kopie, kein Hinweis'] = [keys(), await message()]; return out;
       }, {
-        'beim Start nicht überschrieben': [true, '{"items":[],"settings":{}}', ['probe.v9']], Hinweis: UNREADABLE[0], 'Speicher voll: es bleibt beim Alten': [false, true, ['probe.v9']], 'mit Hinweis': FULL[0], 'erst die Kopie, dann der neue Stand': [true, [['probe.v9.unreadable', 'der alte Text'], ['probe.v9', '{"items":[],"settings":{}}']]], 'nur eine Kopie': [['probe.v9', 'probe.v9.unreadable'], true],
+        'beim Start nicht überschrieben': [true, '{"items":[],"settings":{}}', ['probe.v9']], Hinweis: UNREADABLE[0], 'Speicher voll: es bleibt beim Alten': [false, true, ['probe.v9']], 'mit Hinweis': FULL(t)[0], 'erst die Kopie, dann der neue Stand': [true, [['probe.v9.unreadable', 'der alte Text'], ['probe.v9', '{"items":[],"settings":{}}']]], 'nur eine Kopie': [['probe.v9', 'probe.v9.unreadable'], true],
         'die frühere Kopie bleibt': [['probe.v9', 'probe.v9.unreadable', 'probe.v9.unreadable.ZEIT'], true, true], 'Lesbares bleibt sichtbar': '{"items":[{"id":"q"},{"id":"r"}],"settings":{"theme":"dark"},"neu":1}', 'auch dann der Hinweis': UNREADABLE[0], 'der ganze Text liegt beiseite': [true, ['q', 'r']],
         'ohne sync kennt sie die Liste nicht': '{"items":[],"settings":{}}', 'früherer Schlüssel unlesbar': [true, true, '{"items":[],"settings":{}}'], 'lesbar: keine Kopie, kein Hinweis': [['probe.v9'], null],
       });
@@ -99,18 +102,19 @@ export default {
         const out = {}, BAD = '{"items":[{"id":"q","days":{"25":{"program":"zwei"', sync = AD.createSync({ list: 'items', sub: 'days' }), normalize = d => ({ items: [], ...d }), strict = d => ({ ...d, items: (d.items || []).map(x => ({ ...x, id: x.id })) });
         const open = (options = {}) => AD.createStorage({ key: K, sync, normalize, ...options }), put = text => real.call(localStorage, K, text), start = options => { clean(); put('{"items":[{"id":"q","title":"Fenster","days":{}}]}'); const s = open(options); s.save(); return s; };
         const copies = () => keys().filter(k => k !== K).map(k => [k.slice(K.length).replace(String(Date.now()), 'ZEIT'), stored(k) === BAD ? 'der unlesbare Text' : stored(k)]), day = s => { s.data.items[0].days['26'] = { program: 'drei' }; }, saved = () => { try { return JSON.parse(stored()).items.map(x => `${x.id}: ${Object.keys(x.days || {})}`).join(); } catch { return 'unlesbar'; } };
-        let s = start(); put(BAD); day(s); out['mit sync'] = [s.save(), copies(), saved()]; s.save(); out['nur eine Kopie'] = copies(); put(`${BAD}#2`); s.save(); out['zum zweiten Mal unlesbar'] = copies(); out['ohne Hinweis'] = await message();
-        s = start({ sync: null }); put(BAD); day(s); out['ohne sync'] = [s.save(), copies(), saved()]; s = start(); put(BAD); out['beim Ersetzen'] = [s.replace({ items: [{ id: 'neu' }] }), copies(), saved()];
-        const mixed = '{"items":[null,{"id":"q"}]}'; s = start({ normalize: strict }); put(mixed); day(s); s.save(); out['JSON, das normalize nicht verträgt'] = [copies(), saved()];
-        s = start(); put(BAD); day(s); full(); out['kein Platz für die Kopie'] = [s.save(), copies(), saved()]; normal(); out['mit Hinweis'] = await message(); await close();
-        Storage.prototype.setItem = function (k, v) { if (k === K) throw new DOMException('voll', 'QuotaExceededError'); return real.call(this, k, v); }; out['Platz nur für die Kopie'] = [s.save(), copies(), saved()]; __timers.elapse(1000); s.save(); normal(); await close(); s.save(); out['danach ohne zweite Kopie'] = [copies(), saved()];
-        s = start(); put(BAD); s.save(); put(`${BAD}#2`); Storage.prototype.setItem = function (k, v) { if (k === K) throw new DOMException('voll', 'QuotaExceededError'); return real.call(this, k, v); }; s.save(); __timers.elapse(1000); s.save(); normal(); await close(); s.save(); out['zweiter Text, mehrmals gescheitert'] = keys().length;
-        s = start(); put('{"items":[{"id":"q","title":"Fenster","days":{"25":{"program":"zwei"}},"daysAt":{"25":{"program":9}}}]}'); day(s); s.save(); out['lesbar: keine Kopie'] = [copies(), saved()]; return out;
+        let s = start(); put(BAD); day(s); out['mit sync'] = [s.save(), copies(), saved()]; s.save(); out['nur eine Kopie'] = copies(); put(`${BAD}#2`); s.save(); out['zum zweiten Mal unlesbar'] = copies(); out['Hinweis je Text einmal'] = await messages(); s.save(); out['danach keiner mehr'] = await messages();
+        s = start({ sync: null }); put(BAD); day(s); out['ohne sync'] = [s.save(), copies(), saved(), await messages()]; s = start(); put(BAD); out['beim Ersetzen'] = [s.replace({ items: [{ id: 'neu' }] }), copies(), saved(), await messages()];
+        const mixed = '{"items":[null,{"id":"q"}]}'; s = start({ normalize: strict }); put(mixed); day(s); s.save(); out['JSON, das normalize nicht verträgt'] = [copies(), saved(), await messages()];
+        s = start(); put(BAD); day(s); full(); out['kein Platz für die Kopie'] = [s.save(), copies(), saved()]; normal(); out['mit Hinweis'] = await messages();
+        Storage.prototype.setItem = function (k, v) { if (k === K) throw new DOMException('voll', 'QuotaExceededError'); return real.call(this, k, v); }; out['Platz nur für die Kopie'] = [s.save(), copies(), saved(), await messages()]; __timers.elapse(1000); s.save(); normal(); await close(); s.save(); out['danach ohne zweite Kopie'] = [copies(), saved(), await messages()]; s.save(); out['und nur einmal gesagt'] = await messages();
+        s = start(); put(BAD); s.save(); put(`${BAD}#2`); Storage.prototype.setItem = function (k, v) { if (k === K) throw new DOMException('voll', 'QuotaExceededError'); return real.call(this, k, v); }; s.save(); __timers.elapse(1000); s.save(); normal(); await close(); s.save(); out['zweiter Text, mehrmals gescheitert'] = keys().length; await messages();
+        s = start(); put('{"items":[{"id":"q","title":"Fenster","days":{"25":{"program":"zwei"}},"daysAt":{"25":{"program":9}}}]}'); day(s); s.save(); out['lesbar: keine Kopie'] = [copies(), saved(), await messages()]; return out;
       }, {
-        'mit sync': [true, [['.unreadable', 'der unlesbare Text']], 'q: 26'], 'nur eine Kopie': [['.unreadable', 'der unlesbare Text']], 'zum zweiten Mal unlesbar': [['.unreadable', 'der unlesbare Text'], ['.unreadable.ZEIT', '{"items":[{"id":"q","days":{"25":{"program":"zwei"#2']], 'ohne Hinweis': null,
-        'ohne sync': [true, [['.unreadable', 'der unlesbare Text']], 'q: 26'], 'beim Ersetzen': [true, [['.unreadable', 'der unlesbare Text']], 'neu: '], 'JSON, das normalize nicht verträgt': [[['.unreadable', '{"items":[null,{"id":"q"}]}']], 'q: 26'],
-        'kein Platz für die Kopie': [false, [], 'unlesbar'], 'mit Hinweis': FULL[0], 'Platz nur für die Kopie': [false, [['.unreadable', 'der unlesbare Text']], 'unlesbar'], 'danach ohne zweite Kopie': [[['.unreadable', 'der unlesbare Text']], 'q: 26'], 'zweiter Text, mehrmals gescheitert': 3, 'lesbar: keine Kopie': [[], 'q: 25,26'],
-        ...t.side === 'alt' && { 'mit sync': [true, [], 'q: 26'], 'nur eine Kopie': [], 'zum zweiten Mal unlesbar': [], 'ohne sync': [true, [], 'q: 26'], 'beim Ersetzen': [true, [], 'neu: '], 'JSON, das normalize nicht verträgt': [[], 'q: 26'], 'Platz nur für die Kopie': [false, [], 'unlesbar'], 'danach ohne zweite Kopie': [[], 'q: 26'], 'zweiter Text, mehrmals gescheitert': 1 },
+        'mit sync': [true, [['.unreadable', 'der unlesbare Text']], 'q: 26'], 'nur eine Kopie': [['.unreadable', 'der unlesbare Text']], 'zum zweiten Mal unlesbar': [['.unreadable', 'der unlesbare Text'], ['.unreadable.ZEIT', '{"items":[{"id":"q","days":{"25":{"program":"zwei"#2']], 'Hinweis je Text einmal': [LATE.join(': '), LATE.join(': ')], 'danach keiner mehr': [],
+        'ohne sync': [true, [['.unreadable', 'der unlesbare Text']], 'q: 26', [LATE.join(': ')]], 'beim Ersetzen': [true, [['.unreadable', 'der unlesbare Text']], 'neu: ', [LATE.join(': ')]], 'JSON, das normalize nicht verträgt': [[['.unreadable', '{"items":[null,{"id":"q"}]}']], 'q: 26', [LATE.join(': ')]],
+        // ‚gespeichert‘ sagt er erst, wenn es stimmt: Liegt nur die Kopie, heißt es ‚Nicht gespeichert‘, und der Hinweis kommt mit dem Speichern, das gelingt
+        'kein Platz für die Kopie': [false, [], 'unlesbar'], 'mit Hinweis': [FULL(t).join(': ')], 'Platz nur für die Kopie': [false, [['.unreadable', 'der unlesbare Text']], 'unlesbar', [FULL(t).join(': ')]], 'danach ohne zweite Kopie': [[['.unreadable', 'der unlesbare Text']], 'q: 26', [LATE.join(': ')]], 'und nur einmal gesagt': [], 'zweiter Text, mehrmals gescheitert': 3, 'lesbar: keine Kopie': [[], 'q: 25,26', []],
+        ...t.side === 'alt' && { 'mit sync': [true, [], 'q: 26'], 'nur eine Kopie': [], 'zum zweiten Mal unlesbar': [], 'Hinweis je Text einmal': [], 'ohne sync': [true, [], 'q: 26', []], 'beim Ersetzen': [true, [], 'neu: ', []], 'JSON, das normalize nicht verträgt': [[], 'q: 26', []], 'Platz nur für die Kopie': [false, [], 'unlesbar', [FULL(t).join(': ')]], 'danach ohne zweite Kopie': [[], 'q: 26', []], 'zweiter Text, mehrmals gescheitert': 1 },
       });
     }, behaviour],
     // Beide Fenster starten mit demselben unlesbaren Text, B speichert zuerst: A muss dazuführen, nicht überschreiben. alt verliert den Eintrag aus B, behoben in Schritt 2.3
@@ -123,10 +127,10 @@ export default {
     }, behaviour],
     ['Speicher voll', async t => {
       const h = storageHandle(t.page), before = await h.stored(); await t.events(); await t.page.evaluate(() => { window.__set = Storage.prototype.setItem; Storage.prototype.setItem = function () { throw new DOMException('voll', 'QuotaExceededError'); }; });
-      await h.tap('Eintrag dazu'); await t.settle(); t.is('APD-142/T-32 save() → false, Hinweis, der Speicher bleibt', [await t.events(), await h.message(), await h.stored()], [['save – nicht gespeichert · 5 Einträge'], FULL, before]);
+      await h.tap('Eintrag dazu'); await t.settle(); t.is('APD-142/T-32 save() → false, Hinweis, der Speicher bleibt', [await t.events(), await h.message(), await h.stored()], [['save – nicht gespeichert · 5 Einträge'], FULL(t), before]);
     }],
     ['Speicher voll, noch einmal', async t => {
-      const h = storageHandle(t.page); t.is('APD-136/Y-12 der Hinweis kommt nur einmal', await inStorage(t.page, async () => { const s = AD.createStorage({ key: K }); full(); const r = [s.save(), s.save()]; await __idle(); await close(); const second = await message(); await close(); return [...r, second, await message()]; }), [false, false, FULL[0], null]);
+      const h = storageHandle(t.page); t.is('APD-136/Y-12 der Hinweis kommt nur einmal', await inStorage(t.page, async () => { const s = AD.createStorage({ key: K }); full(); const r = [s.save(), s.save()]; await __idle(); await close(); const second = await message(); await close(); return [...r, second, await message()]; }), [false, false, FULL(t)[0], null]);
       await t.page.evaluate(() => { Storage.prototype.setItem = window.__set; }); await t.settle(); t.is('zu', await h.message(), null);
     }, { dark: true }],
     ['Speicher gesperrt', async t => {
@@ -134,7 +138,7 @@ export default {
         const text = '{"items":[{"id":"q","title":"Alt","days":{}}]}', own = Object.getOwnPropertyDescriptor(window, 'localStorage'), options = { key: K, sync: AD.createSync({ list: 'items', sub: 'days' }), normalize: d => ({ items: [], ...d }) }; real.call(localStorage, K, text);
         Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new DOMException('gesperrt', 'SecurityError'); } }); let s, r; try { s = AD.createStorage(options); r = [JSON.stringify(s.data), s.save()]; } finally { Object.defineProperty(window, 'localStorage', own); }
         r.push(await message(), stored() === text); await close(); s.data.items.push({ id: 'neu', title: 'Neu', days: {} }); return [...r, s.save(), JSON.parse(stored()).items.map(x => x.id).sort(), keys().length];
-      }), ['{"items":[],"settings":{}}', false, FULL[0], true, true, ['neu', 'q'], 1]);
+      }), ['{"items":[],"settings":{}}', false, FULL(t)[0], true, true, ['neu', 'q'], 1]);
     }, behaviour],
     ['Wirklich voller Speicher', async t => {
       t.is('nicht nachgestellt: der Browser lehnt ab, der alte Stand bleibt', await inStorage(t.page, async () => {
@@ -142,11 +146,19 @@ export default {
         s.data.a = 'neu'.repeat(1000); const second = s.save(), same = stored() === old; await message(); await close(); keys().filter(k => k.includes('fill')).forEach(k => localStorage.removeItem(k)); return [first, second, same, s.save(), stored() === JSON.stringify(s.data)];
       }), [true, false, true, true, true]);
     }, behaviour],
+    // Die Titel aller Meldungen zum Speicher ganz zu lesen, auch am schmalsten iPhone. Der alte Titel war schon bei 402 px zu lang
+    ['Titel ganz zu lesen', async t => {
+      if (t.side === 'alt' || !t.phone) return;
+      for (const width of [320, 375, 402]) await t.onDevice({ viewport: { width, height: 568 }, screen: { width, height: 568 } }, async page => t.is(`${width} px: Titel, abgeschnitten`, await inStorage(page, async () => {
+        const out = [], see = async () => { const title = await message(), h = document.querySelector('#msg[open] h3'); out.push([title, h.scrollWidth > h.clientWidth]); await close(); };
+        const sync = AD.createSync({ list: 'items', sub: 'days' }), s = AD.createStorage({ key: K, sync, normalize: d => ({ items: [], ...d }) }); full(); s.save(); normal(); await see(); s.save(); real.call(localStorage, K, '{'); s.save(); await see(); return out;
+      }), [['Nicht gespeichert', false], ['Daten nicht lesbar', false]]));
+    }, behaviour],
     ['Daten nicht lesbar', async t => { const h = storageHandle(t.page); await t.page.evaluate(k => localStorage.setItem(k, '{"items":['), KEY); await t.events(); await h.tap('Neu anlegen'); await t.settle(); t.is('APD-198/T-1 der Hinweis sagt es, der Text bleibt stehen', [await h.message(), await h.stored(), await t.events()], [UNREADABLE, { [KEY]: '{"items":[' }, ['neu angelegt – 0 Einträge']]); }],
     ['Danach gespeichert', async t => { const h = storageHandle(t.page); await h.close(); await t.settle(); await h.tap('Drei Einträge'); await t.settle(); t.is('0072 die Kopie liegt daneben', await h.stored(), { [KEY]: THREE, [`${KEY}.unreadable`]: '{"items":[' }); }],
     ['Später unlesbar, gespeichert', async t => {
       const h = storageHandle(t.page); await t.page.evaluate(k => { localStorage.removeItem(`${k}.unreadable`); localStorage.setItem(k, '{"items":[{"id":"p9"'); }, KEY); await t.events(); await h.tap('Eintrag dazu'); await t.settle();
-      const { [KEY]: text, ...copies } = await h.stored(); t.is('Fall A die Kopie liegt daneben, ohne Hinweis', [JSON.parse(text).items.length, copies, await h.message()], [4, t.side === 'alt' ? {} : { [`${KEY}.unreadable`]: '{"items":[{"id":"p9"' }, null]);
+      const { [KEY]: text, ...copies } = await h.stored(); t.is('Fall A die Kopie liegt daneben, und der Hinweis sagt es', [JSON.parse(text).items.length, copies, await h.message()], [4, t.side === 'alt' ? {} : { [`${KEY}.unreadable`]: '{"items":[{"id":"p9"' }, t.side === 'alt' ? null : LATE]); if (t.side === 'neu') { await h.close(); await t.settle(); } await inStorage(t.page, () => {});
       await t.page.evaluate(k => { localStorage.setItem(k, '{}'); }, KEY);   // kurz, damit der gewollte Unterschied in changes ganz zu lesen ist
     }],
     ['Wieder ohne Kopie', async t => { await t.page.evaluate(k => localStorage.removeItem(`${k}.unreadable`), KEY); t.is('nur noch der Text', await storageHandle(t.page).stored(), { [KEY]: '{}' }); }],
@@ -167,9 +179,20 @@ export default {
       }, { lesbar: ['probe.v9', ['frueher1'], true, true, 'die Probe'], Standard: [[], { a: 1 }, null, 'die App', '{"settings":{}}'], 'ohne key': ['storage: key fehlt'] });
     }, behaviour],
   ],
-  changes: [{ text: 'Speicher: {"adkatalog.probe.v1":"{}","adkatalog.probe.v1.unreadable":"{\\"items\\":[{\\"id\\":\\"p9\\""} statt {"adkatalog.probe.v1":"{}"}', why: 'Schritt 2.3, Fall A: Wird der Text erst unlesbar, während die App offen ist, liegt er jetzt als Kopie daneben (R-9.1), alt überschreibt ihn', steps: ['Später unlesbar, gespeichert'] }],
+  // Der neue Titel, zu sehen in ‚Speicher voll‘. Er ist kürzer, deshalb rücken die Spalten daneben
+  changes: [
+    ...['form > div > div > h3#msgTitel: Text ‚Nicht gespeichert‘ statt ‚Speichern fehlgeschlagen‘', 'VoiceOver: - dialog "Speichern fehlgeschlagen": fehlt', 'VoiceOver: - dialog "Nicht gespeichert": ist neu', 'VoiceOver: - heading "Speichern fehlgeschlagen" [level=3] fehlt', 'VoiceOver: - heading "Nicht gespeichert" [level=3] ist neu',
+      'form > div > div > h3#msgTitel: Lage und Größe [0,0,165.91,28] statt [0,0,196.8,28]'].map(text => ({ text, why: TITLE, steps: ['Speicher voll'] })),
+    ...[['chromium', 53.59, 290.39], ['webkit', 53.61, 290.41]].flatMap(([browser, x, right]) => [`[16,12,69.05,44] statt [16,12,${x},44]`, `[97.05,20,165.91,28] statt [${x + 28},20,196.8,28]`, `[274.95,34,69.05,0] statt [${right},34,53.61,0]`].map(text => ({ text: `dialog#msg > form > div > div: Lage und Größe ${text}`, why: TITLE, steps: ['Speicher voll'], browser }))),
+    { picture: '#msgTitel', why: TITLE, steps: ['Speicher voll'] },
+    { text: 'Speicher: {"adkatalog.probe.v1":"{}","adkatalog.probe.v1.unreadable":"{\\"items\\":[{\\"id\\":\\"p9\\""} statt {"adkatalog.probe.v1":"{}"}', why: 'Schritt 2.3, Fall A: Wird der Text erst unlesbar, während die App offen ist, liegt er jetzt als Kopie daneben (R-9.1), alt überschreibt ihn', steps: ['Später unlesbar, gespeichert'] },
+  ],
   counterchecks: {
-    lateCopy: { red: ['test', 'compare'], file: 'beans/storage/bean.js', from: 'catch (e) { setAside(now); written = now; }', to: 'catch (e) { written = now; }', steps: ['Nach dem Start unlesbar', 'Drei Einträge', 'Später unlesbar, gespeichert'] },
+    // Meldungen (Schritt 2.3): keine · bei jedem Speichern wieder · Titel am schmalsten iPhone abgeschnitten
+    lateSilent: { red: ['test'], file: 'beans/storage/bean.js', from: 'written = now; late = true;', to: 'written = now;', steps: ['Nach dem Start unlesbar'] },
+    lateAgain: { red: ['test'], file: 'beans/storage/bean.js', from: 'if (late) { late = false;', to: 'if (late) {', steps: ['Nach dem Start unlesbar'] },
+    title: { red: ['test'], file: 'beans/alert/bean.css', from: '.ad-alert-head .mid { max-width: none; flex: 0 1 auto; }', to: '.ad-alert-head .mid { }', view: 'iPhone', steps: ['Titel ganz zu lesen'] },
+    lateCopy: { red: ['test', 'compare'], file: 'beans/storage/bean.js', from: 'catch (e) { setAside(now); written = now; late = true; }', to: 'catch (e) { written = now; }', steps: ['Nach dem Start unlesbar', 'Drei Einträge', 'Später unlesbar, gespeichert'] },
     lateWithoutSync: { red: ['test'], file: 'beans/storage/bean.js', from: 'if (now && now !== written) {', to: 'if (sync && now && now !== written) {', steps: ['Nach dem Start unlesbar'] },
     lateReplace: { red: ['test'], file: 'beans/storage/bean.js', from: 'if (now && now !== written) {', to: 'if (!overwrite && now && now !== written) {', steps: ['Nach dem Start unlesbar'] },
     lateTwice: { red: ['test'], file: 'beans/storage/bean.js', from: 'setAside(now); written = now;', to: 'setAside(now);', steps: ['Nach dem Start unlesbar'] },

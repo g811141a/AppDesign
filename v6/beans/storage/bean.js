@@ -15,14 +15,15 @@
 // Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
 //   createStorage({ key, formerKeys, normalize, sync, title }) – key Pflicht; formerKeys []; normalize d => d; sync null; title 'die App' (Name im Satz,
 //     mit Artikel) – ein Exemplar je Seite, danach AD.storage (das erste, das die Seite anlegt)
-//   s.data · s.persisted (nur lesen) · s.save() → true, scheitert es: Hinweis ‚Speichern fehlgeschlagen‘, → false · s.replace(data) (gespeichert, → wie save())
+//   s.data · s.persisted (nur lesen) · s.save() → true, scheitert es: Hinweis ‚Nicht gespeichert‘ (bis 5.27.0 ‚Speichern fehlgeschlagen‘), → false · s.replace(data) (gespeichert, → wie save())
 //   s.noteItem() → { note } – der Satz zum Speicher fürs Mehr-Menü
 // Kein eigenes CSS.
 function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, title = 'die App' } = {}) {
   const data = {};
-  let snap = null, persisted = false, failed = null;
+  let snap = null, persisted = false, failed = null, said = '';   // failed: der letzte Hinweis ‚Nicht gespeichert‘, said: sein Text
   let unreadable = null;   // Speicher war beim Start nicht lesbar – wird vor dem ersten Speichern beiseitegelegt (0072)
   let written = null;      // was dieses Fenster zuletzt gelesen bzw. geschrieben hat (seit 5.25.0, APD-196)
+  let late = false;        // der Text wurde unlesbar, während die App offen ist, und liegt beiseite – gesagt wird es, sobald wirklich gespeichert ist (Schritt 2.3)
   let foreign = null;      // Stand eines anderen Fensters derselben App, der hier noch nicht geladen ist
   if (!key) console.error('storage: key fehlt');
   // normalize der App; settings ist immer ein Objekt (Darstellung, Glas, letztes Backup)
@@ -57,8 +58,8 @@ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, 
     message: 'Ein Teil der gespeicherten Daten konnte nicht gelesen werden. Eine Kopie bleibt auf diesem Gerät erhalten. Bitte dein letztes Backup laden.' }), 0);
     if (document.readyState === 'complete') tell(); else addEventListener('load', tell, { once: true }); }
   if (sync) snap = sync.snapshot(data);
-  // Schreibt content unter key → true. Scheitert es: Hinweis ‚Speichern fehlgeschlagen‘ → false
-  const write = (content, overwrite) => {
+  // Schreibt content unter key → true. Scheitert es: Hinweis ‚Nicht gespeichert‘ → false. backup: content kommt aus ‚Backup laden‘
+  const write = (content, overwrite, backup = false) => {
     const known = foreign;
     try {
       if (unreadable) { setAside(unreadable); unreadable = null; }
@@ -68,17 +69,21 @@ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, 
       const now = storagePort.readNow(key);
       if (overwrite) foreign = null;
       if (now && now !== written) {
-        let theirs = null; try { theirs = prepare(JSON.parse(now)); } catch (e) { setAside(now); written = now; }
+        let theirs = null; try { theirs = prepare(JSON.parse(now)); } catch (e) { setAside(now); written = now; late = true; }
         if (sync && theirs && !overwrite) foreign = theirs;
       }
       const text = JSON.stringify(foreign ? sync.merge(content, foreign).data : content);
       storagePort.writeNow(key, text);
       written = text;
+      if (late) { late = false; presentation.present('alert', { title: 'Daten nicht lesbar',
+        message: 'Der gespeicherte Text konnte nicht gelesen werden. Dein Stand in diesem Fenster ist gespeichert, eine Kopie des alten Texts bleibt auf diesem Gerät.' }); }
       return true;
     } catch (e) {
       if (overwrite) foreign = known;   // nicht ersetzt, also gehört der Stand des anderen Fensters beim nächsten Speichern weiter dazu
-      // der Hinweis kommt einmal: jedes weitere Speichern, solange er offen ist oder hinter einem anderen wartet, stellt keinen zweiten an (seit 5.18.0, APD-136/Y-12)
-      if (!failed?.open && !failed?.queued) failed = presentation.present('alert', { title: 'Speichern fehlgeschlagen', message: 'Der Speicher ist voll oder nicht verfügbar. Bitte ein Backup erstellen.' });
+      const message = backup && e.name === 'QuotaExceededError' ? 'Das Backup passt nicht in den Speicher. Deine bisherigen Daten sind unverändert.' : ERROR_TEXTS.QuotaExceededError;
+      // derselbe Hinweis kommt einmal: jedes weitere Speichern, solange er offen ist oder hinter einem anderen wartet, stellt keinen zweiten an (seit 5.18.0, APD-136/Y-12)
+      if (said !== message) { failed = null; said = message; }
+      if (!failed?.open && !failed?.queued) failed = presentation.present('alert', { title: 'Nicht gespeichert', message });
       return false;
     }
   };
@@ -99,7 +104,7 @@ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, 
         const trial = prepare(JSON.parse(JSON.stringify(next)));
         amend(trial);
         if (sync) sync.stamp(trial, sync.snapshot(trial));
-        if (!write(trial, overwrite)) return false;
+        if (!write(trial, overwrite, true)) return false;
       }
       fill(prepare(next === data ? { ...data } : next));
       if (sync) snap = sync.snapshot(data);   // ohne neue Zeitstempel

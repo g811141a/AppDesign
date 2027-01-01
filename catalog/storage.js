@@ -7,7 +7,7 @@
 'use strict';
 catalogBean({
   id: 'storage', name: 'Speicher', area: 'Dienste', icon: 'save', since: '5.11.0', section: '1, 14, 15.4',
-  abstract: 'Lädt und speichert die Daten der App im localStorage – mit Standardwerten der App, Zeitstempeln für den Abgleich und der Meldung ‚Speichern fehlgeschlagen‘; fordert dauerhaften Speicher an und liefert den Satz zum Speicher fürs Mehr-Menü. Darstellung und Glas liest ui.js daraus.',
+  abstract: 'Lädt und speichert die Daten der App im localStorage – mit Standardwerten der App, Zeitstempeln für den Abgleich und der Meldung ‚Nicht gespeichert‘; fordert dauerhaften Speicher an und liefert den Satz zum Speicher fürs Mehr-Menü. Darstellung und Glas liest ui.js daraus.',
   create: "AD.createStorage({ key, formerKeys, normalize, sync, title })",
   properties: [
     ['key', 'Pflicht', 'Schlüssel im localStorage, z. B. reiselogbuch.v1.'],
@@ -17,7 +17,7 @@ catalogBean({
     ['title', "'die App'", 'Name im Satz zum Speicher, mit Artikel (‚solange das Reiselogbuch …‘).'],
   ],
   readOnly: [['data', 'Die Daten – immer dasselbe Objekt (die App hält es als const db = store.data).'], ['persisted', 'Dauerhafter Speicher gewährt.']],
-  methods: [['save()', 'Speichert (mit sync: stempelt jede Änderung) → true; scheitert es, Hinweis ‚Speichern fehlgeschlagen‘ → false.'],
+  methods: [['save()', 'Speichert (mit sync: stempelt jede Änderung) → true; scheitert es, Hinweis ‚Nicht gespeichert‘ → false.'],
     ['replace(data)', 'Neuer Inhalt im selben Objekt, ohne neue Zeitstempel, gespeichert (nach ‚Backup laden‘).'],
     ['noteItem()', 'Satz zum Speicher fürs Mehr-Menü – je nach persisted ‚Die Daten bleiben in Safari gespeichert …‘ bzw. ‚Safari kann die Daten … löschen …‘.']],
   events: [],

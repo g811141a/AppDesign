@@ -1,6 +1,6 @@
 {
   "source": "fassung/5.26.0",
-  "code": "5f5b6df396201826",
+  "code": "fe1234460226c055",
   "rings": {
     "listed": [],
     "withoutBase": [],
@@ -207,6 +207,7 @@
       "scrollview": ["keepTurnReported","keepTurnedFrom","onUpdate","restoreTurn","scrollview","updateFab"]
     },
     "storage": {
+      "base": ["ERROR_TEXTS"],
       "port:storage": ["storage","storagePort"],
       "presentation": ["presentation"]
     },

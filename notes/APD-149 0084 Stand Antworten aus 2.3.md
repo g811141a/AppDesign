@@ -6,8 +6,8 @@
 |---|---|
 | 1. Falsch gehende Uhr | fertig |
 | 2. Hinweise beim Laden eines Backups | fertig, neue Wortlaute zum Ansehen |
-| 3. Meldungen zum Speicher | gerade dran |
-| 4. Offline-Meldung | offen |
+| 3. Meldungen zum Speicher | fertig |
+| 4. Offline-Meldung | **nicht begonnen**, Arbeitsgrenze erreicht |
 
 ## 1. Falsch gehende Uhr
 
@@ -65,3 +65,37 @@ Bild: `notes/APD-149 0084 Wortlaut Backup laden.png`. Der Aufbau ist der aus dem
 | Ganze Teile | ‚Einstellungen: Der Inhalt ist unlesbar.‘ · ‚Backup: Der Zeitpunkt ist unlesbar.‘ | ‚… fehlen beim Ersetzen die Einstellungen‘ · ‚… gilt für das Backup der Zeitpunkt der Datei‘ |
 | Alles ließ sich ergänzen | – | ‚Ohne sie fehlt nichts.‘ |
 | Datei über 50 Millionen Zeichen | Fenster ‚Backup laden‘: ‚⚠️ Die Datei konnte nicht gelesen werden. Sie ist zu groß für diese App.‘ | – |
+
+## 3. Meldungen zum Speicher
+
+**Bild aus der fertigen Bean:** `notes/APD-149 0084 Bild Speicher Meldungen.png`, Muster `notes/APD-149 0083 Muster Speicher Meldungen.png`. Die Prüfung war am Stand davor rot.
+
+- **a)** kommt einmal je unlesbarem Text und erst, wenn wirklich gespeichert ist. Scheitert das Speichern zuerst, heißt es ‚Nicht gespeichert‘, und der Hinweis folgt mit dem Speichern, das gelingt.
+- **b)** nur, wenn der Speicher voll ist. Ist er gesperrt, gilt der allgemeine Text aus c).
+- **c)** neuer Titel in Code, Prüfungen, Steckbriefen und Katalog.
+- **d)** steht schon im Code, geprüft in `v6/ports/sync/test.mjs`.
+- **Titel am schmalsten iPhone, abweichend von den genannten Dateien:** Bei 320 px (größerer Bildschirmzoom) waren auch ‚Nicht gespeichert‘ und ‚Daten nicht lesbar‘ abgeschnitten, es fehlten 12 und 15 px. Unter 360 px Breite nimmt der Titel jetzt den freien Platz neben ✕, das steht in `v6/beans/alert/bean.css`. Er sitzt dort wenige Pixel rechts der Mitte. Ab 360 px ändert sich nichts. Fester Fall ‚Titel ganz zu lesen‘ mit Gegenprobe.
+
+## Prüfungen
+
+Mit Playwright 1.56.1 nachgestellt, nichts am Gerät.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `tests/ports.mjs sync`, beide Browser | grün, 68 Zusicherungen im Browser, 49 im Arbeitsspeicher (Stand nach Punkt 1) |
+| `tests/ports.mjs sync --countercheck` | Chromium ganz rot. WebKit: nur vor der letzten kleinen Änderung an `stamp` gelaufen, damals eine unbemerkt, danach behoben und nicht wiederholt |
+| `v6/base/test.mjs`, `tests/generated.mjs` | grün (nach Punkt 2), `generated` mit `--gegenprobe` nicht gelaufen |
+| `tests/bean.mjs storage`, beide Browser, hell und dunkel | grün, 11 gewollte Unterschiede |
+| `tests/bean.mjs storage --countercheck all` | Chromium ganz rot wie erwartet, WebKit offen |
+| `tests/bean.mjs backup` | nach Punkt 2 hell in beiden Browsern grün, nach Punkt 3 nur Chromium, iPad, hell |
+| Neue Gegenproben von `backup` (13) | rot wie erwartet, je einzeln in Chromium am iPad |
+| `tests/bean.mjs alert`, hell | Chromium grün |
+| `tests/bean.mjs quicklook`, hell | Chromium grün (nach Punkt 2) |
+| `tests/bean.mjs recentlydeleted` | Chromium hell und WebKit dunkel grün (nach Punkt 1) |
+| Kopie des Reiselogbuchs mit v6: `tests/abgleich.mjs` und 9 Abläufe (Abgleich, Backup, Sperre, Zuletzt gelöscht, Verwerfen) | grün nach Punkt 2, Gegenproben `abgleich:23` und `abgleich:24` rot |
+
+## Noch zu tun
+
+1. **Punkt 4 ganz.** Erst die Prüfung in `v6/beans/pathmonitor/test.mjs`, dann `showToast` in `pathmonitor/bean.js` und `placeFloatingNotice` in `v6/base/floatingnotice.js`. Die Karte ‚Neue Version‘ (`stays`) misst die Schaltflächen schon, die kurze Meldung rechnet noch mit 144 px. Wenn sich die Beans ändern, vorher `node tools/assemble.mjs --lines <Datei>` für `v6/order.json`.
+2. **Schlussläufe** nach dem Auftrag, ‚Fertig, wenn‘: `storage backup pathmonitor application notice quicklook`, dazu `alert` wegen der Änderung oben, in beiden Browsern ganz, `--countercheck all` der geänderten, `tests/ports.mjs sync storage` mit `--countercheck` in beiden Browsern, Kopie des Reiselogbuchs noch einmal.
+3. **Neue Wortlaute** aus Punkt 2 dem Nutzer zeigen.
