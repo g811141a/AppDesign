@@ -70,7 +70,8 @@ export const cases = {
     await page.evaluate(async () => { await fill(); const raised = { model: { entry: 'trip', format: 2, migrations: { 2: () => {} }, fields: { title: { type: 'toggle' } } } }; window.again = async () => { await boot(raised); return Boolean(await store({ format: 2 }).previous()); }; await again(); });
     t.same('29 Tage damit gearbeitet: noch da', await page.evaluate(async () => { await store().useDays(() => Array.from({ length: 29 }, (_, i) => '2027-01-' + String(i + 5).padStart(2, '0')).filter(d => d <= '2027-01-31').concat(['2027-02-01', '2027-02-02'])); return Boolean(await store({ format: 2 }).previous()); }), true);
     const at = async day => { await jump(page, `${day}T09:00:00+01:00`); return page.evaluate(async () => Boolean(await store({ format: 2 }).previous())); };
-    t.same('am dreißigsten Tag springt die Uhr: Sie bleibt', await at('2029-01-01'), true); t.same('mit richtiger Uhr ist sie danach weg', await at('2027-02-03'), false);
+    t.same('am dreißigsten Tag springt die Uhr: Sie bleibt', await at('2029-01-01'), true);
+    await page.evaluate(() => { app.data.expireItems = async () => { throw new Error('Absicht'); }; }); t.same('mit richtiger Uhr ist sie danach weg, auch wenn das Aufräumen davor scheitert', await at('2027-02-03'), false); t.same('der Fehler wird gemeldet', t.errors().some(e => e.includes('Absicht')), true);
   } },
   'Felder gelöschter Untereinträge': { ...one, run: async ({ page, open, t }) => {
     await page.evaluate(async () => { await fill({ a: { values: { title: 'A', 'items/i/': true, 'items/i/#': 1, 'items/i/title': 'Hut', 'items/w/title': 'weg', 'items/w/#': 2, 'items/n/title': 'neulich' }, at: { title: 1, 'items/i/': 1, 'items/i/#': 1, 'items/i/title': 1, 'items/w/': ago(30), 'items/w/title': 1, 'items/w/#': 1, 'items/n/': ago(29), 'items/n/title': 1 } }, heute: E({ title: 'H' }, Date.now()) }); });
@@ -81,6 +82,10 @@ export const cases = {
     await other.waitForFunction(() => !('items/w/title' in app.data.state().entries.a.values)); await other.evaluate(async () => { app.data.update('a', e => { e.title = 'A2'; }); await app.data.save(); }); t.same('ein anderes Fenster bringt sie nicht zurück', await values(), want);
     t.same('ein altes Backup holt den Untereintrag nicht zurück, und die Reste verschwinden wieder', await page.evaluate(async () => { const old = { values: { title: 'A', 'items/w/': true, 'items/w/#': 2, 'items/w/title': 'weg' }, at: { title: 1, 'items/w/': 1, 'items/w/#': 1, 'items/w/title': 1 } }; await app.data.load({ a: old }); return app.data.get('a').items.map(i => i.title); }), ['Hut']);
     await jump(page, '2027-01-06T09:00:00+01:00'); t.same('am nächsten Tag auch der andere', await values(), ['items/i/', 'items/i/#', 'items/i/title', 'title']);
+  } },
+  'eine eigene Frist gilt auch für Untereinträge': { ...one, run: async ({ page, t }) => {
+    await page.evaluate(async () => { await fill({ a: { values: { title: 'A', 'items/w/title': 'weg', 'items/n/title': 'neulich' }, at: { title: 1, 'items/w/': ago(10), 'items/w/title': 1, 'items/n/': ago(9), 'items/n/title': 1 } }, heute: E({ title: 'H' }, Date.now()) }); await boot({ beans: { recentlydeleted: { days: 10 } } }); });
+    t.same('nach 10 statt 30 Tagen weg', await page.evaluate(async () => Object.keys((await store().read('a')).values).sort()), ['items/n/title', 'title']);
   } },
   'noch nicht gespeichert: die Uhr versucht es weiter': { ...one, run: async ({ page, t }) => {
     await page.evaluate(async () => { await fill(); await boot(); window.tries = 0; const write = IDBObjectStore.prototype.put; window.open = on => { IDBObjectStore.prototype.put = on ? function (...a) { if (this.name !== 'entries') return write.apply(this, a); tries++; throw new DOMException('voll', 'QuotaExceededError'); } : write; }; open(true); app.data.update('a', e => { e.title = 'A2'; }); await app.data.save(); tries = 0; });
@@ -120,6 +125,8 @@ export const faults = {
   'Kopie trotz Sprung gelöscht': { file: U, find: ' && d <= trusted(DAYS_KEPT)', replace: '', expect: 'Sie bleibt', step: 'die Kopie vor dem Anheben' },
   'Reste bleiben liegen': { file: T, find: '() => data.expireItems(useDays.isOver(settings.get(\'recentlydeleted.days\') ?? 30)), ', replace: '', expect: 'nach 30 Tagen weg', step: 'Felder gelöschter Untereinträge' },
   'das andere Fenster liest nicht neu': { file: 'flow/windows.js', find: 'if (message.replaced) data.refresh(); else', replace: 'if (message.replaced) return; else', expect: 'bricht ab', step: 'Felder gelöschter Untereinträge' },
+  'immer 30 Tage': { file: T, find: "settings.get('recentlydeleted.days') ?? 30", replace: '30', expect: 'nach 10 statt 30 Tagen', step: 'eine eigene Frist gilt auch für Untereinträge' },
+  'ein Fehler beim Aufräumen hält den Rest auf': { file: T, find: 'await step().catch(reportError)', replace: 'await step()', expect: 'auch wenn das Aufräumen davor scheitert', step: 'die Kopie vor dem Anheben' },
   'kein neuer Versuch': { file: T, find: 'repeat(() => unsaved.state && unsaved.retry({ reload: false }), RETRY_EVERY);', replace: '', expect: 'alle 3 Minuten', step: 'noch nicht gespeichert: die Uhr versucht es weiter' },
   'versucht es auch ohne Grund': { file: T, find: 'unsaved.state && unsaved.retry', replace: 'unsaved.retry', expect: 'danach ist Ruhe', step: 'noch nicht gespeichert: die Uhr versucht es weiter' },
   'lädt von selbst neu': { file: T, find: 'unsaved.retry({ reload: false })', replace: 'unsaved.retry()', expect: 'bricht ab', step: 'die Uhr lädt nie neu' },
