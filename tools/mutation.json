@@ -55,6 +55,10 @@
     }
   ],
   "harmless": [
+    {"part": "errorinfo", "old": "''", "new": "\"Stryker was here!\"", "after": "let stack = ", "reason": "dieser Text enthält keine Stelle"},
+    {"part": "journal", "old": "[]", "new": "[\"Stryker was here\"]", "after": "storage.keysNow(prefix), ", "reason": "unter diesem Schlüssel steht nichts Lesbares"},
+    {"part": "journal", "old": "a < b", "new": "a <= b", "reason": "zwei Einträge haben nie denselben Schlüssel"},
+    {"part": "rescuefile", "old": "[]", "new": "[\"Stryker was here\"]", "after": "formats = ", "reason": "ein Text ist kein Format und fällt heraus"},
     {"part": "backupfile", "old": "[]", "new": "[\"Stryker was here\"]", "after": "of data.deleted ?? ", "reason": "ein Vermerk ohne Zeitpunkt zählt nicht"},
     {"part": "container", "old": "[]", "new": "[\"Stryker was here\"]", "after": "appBeans = ", "reason": "beim Beenden hat der eingesetzte Text kein disconnect und wird übergangen"},
     {"part": "container", "old": "[]", "new": "[\"Stryker was here\"]", "after": "optional: ", "reason": "needs lässt Namen weg, die es nicht gibt"},

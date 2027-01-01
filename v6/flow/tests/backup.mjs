@@ -4,7 +4,7 @@ import { app as help } from './data.mjs';
 
 // load.fails: auch nach ‚Ersetzen‘ kommt eine Meldung
 // boot() startet die Probe-App, save() gibt den Text der Backup-Datei, load(text, antwort) lädt sie und gibt { question, message } zurück, zurück ist erst alles zu. one steht für ein Gerät
-const app = `${help}
+export const app = `${help}
 window.MODEL = { entry: 'trip', format: 1, fields: { title: { type: 'toggle' }, note: { type: 'toggle' } }, items: { entry: 'item', fields: { title: { type: 'toggle' } } } };
 window.boot = async more => { show(); window.app = make({ uses: ['backup', 'recentlydeleted'], ...more }); await app.launch(); };
 window.titles = () => app.data.entries.map(e => e.title).join(); window.set = async (id, change) => { app.data.update(id, e => Object.assign(e, change)); await app.data.save(); };
@@ -20,7 +20,7 @@ window.db = async () => { const { entries, deleted } = await __flow.storagePort.
 window.binned = (title, days, more = {}) => ({ values: { title, ...more, '#deleted': { at: Date.now() - days * 86400000, on: 'iPad' } }, at: { title: 1, '#deleted': Date.now() - days * 86400000 } });`;
 const one = { views: ['iPad'], app };
 // ein zweites Gerät: eigenes Profil mit derselben App
-const device = async page => { const context = await page.context().browser().newContext({ locale: 'de-DE', timezoneId: 'Europe/Berlin' }), other = await context.newPage(); await other.goto(page.url()); return other; };
+export const device = async page => { const context = await page.context().browser().newContext({ locale: 'de-DE', timezoneId: 'Europe/Berlin' }), other = await context.newPage(); await other.goto(page.url()); return other; };
 const filled = `fill({ a: E({ title: 'A', note: 'alt', 'items/i/': true, 'items/i/#': 1, 'items/i/title': 'Hut' }), b: E({ title: 'B' }), c: binned('C', 2) })`;
 
 export const cases = {

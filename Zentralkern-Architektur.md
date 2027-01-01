@@ -1986,19 +1986,7 @@ Eine App nachträglich auf eine andere Adresse umzuziehen heißt, ihre Daten üb
 
 Unerwartete Fehler hält die App auf dem Gerät fest, auch wenn der Benutzer nichts bemerkt:
 
-```js journal.js
-// Fehlerprotokoll: hält unerwartete Fehler auf dem Gerät fest. Eingaben des Nutzers stehen nie darin
-function createJournal({ storage, app, version, limit = 50 }) {
-  const key = `${app}.journal`, read = () => JSON.parse(storage.getItem(key) ?? '[]');
-  const add = (error, bean = '') => {
-    const last = read(), entry = { at: new Date().toISOString(), version, bean, type: error?.name ?? 'Error', where: String(error?.stack ?? '').match(/[\w.-]+\.js:\d+:\d+/g)?.slice(0, 3) ?? [] };
-    storage.setItem(key, JSON.stringify([...last, entry].slice(-limit)));       // die ältesten fallen weg
-  };
-  addEventListener('error', e => add(e.error));
-  addEventListener('unhandledrejection', e => add(e.reason));
-  return { add, read };
-}
-```
+Der Code steht in `v6/flow/journal.js`, was das Protokoll hört, in `v6/flow/recording.js`.
 
 - **Festgehalten** werden Zeitpunkt, Version, Bean, Art des Fehlers und Stelle im Code. **Nie** Eingaben oder Meldungstexte, denn darin könnten Namen stehen.
 - **Einsehen und schicken:** ‚Über diese App‘ zeigt die Zahl der Fehler und ‚Protokoll teilen‘. Es verlässt das Gerät nur auf diesem Weg.
@@ -2018,6 +2006,8 @@ function createJournal({ storage, app, version, limit = 50 }) {
 
 - **Ein Schritt nennt nur Namen aus dem Code,** z. B. ‚open trip‘. Alles andere lehnt der Code ab, damit nie ein Inhalt hineingerät.
 - **Im Normalfall wird nichts aufgeschrieben:** Die Schritte stehen nur im Arbeitsspeicher. Erst ein Fehler schreibt sie ins Protokoll.
+
+Der Code steht in `v6/flow/about.js` (alle Angaben) und `v6/flow/trail.js` (Schritte).
 
 ### 16.3 Rückweg nach einer fehlerhaften Version
 
@@ -2092,7 +2082,7 @@ Scheitert der Start, erscheint statt einer leeren Seite eine kleine Notansicht:
 > ‚Neu laden‘ · ‚Backup sichern‘ · ‚Protokoll teilen‘
 
 - **Wann:** nur wenn vor der ersten Ansicht ein Fehler auftritt und die App zwei Sekunden später nicht läuft.
-- **Allein lauffähig:** Sie steht direkt in `index.html`, braucht keine Bean und liest nur.
+- **Allein lauffähig:** Sie steht direkt in `index.html`, braucht keine Bean und liest nur. Der Code steht in `v6/flow/rescue.js`, `tools/assemble.mjs` setzt daraus `rescue.js` zusammen.
 - **Ehrlich:** Der Satz über die Daten steht nur da, wenn wirklich welche gefunden wurden.
 - **Das Backup** kann jede gesunde Version der App laden. Geprüft wird das bei jeder Version mit eingebautem Fehler.
 

@@ -18,7 +18,7 @@
  { "file": "container.js", "chapter": "6.5", "step": "2.4", "sign": "function createContainer(", "built": "v6/flow/container.js" },
  { "file": "task.js", "chapter": "6.8", "step": "2.4", "sign": "function runTask(", "built": "v6/flow/task.js" },
  { "file": "command.js", "chapter": "6.9", "step": "2.4", "sign": "function runCommand(", "built": "v6/flow/command.js" },
- { "file": "journal.js", "chapter": "16.2", "step": "2.4", "sign": "function createJournal(" },
+ { "file": "journal.js", "chapter": "16.2", "step": "2.4", "sign": "function createJournal(", "built": "v6/flow/journal.js" },
  { "file": "appearance.js", "chapter": "8.4", "step": "3.1", "sign": "function createStyles(" },
  { "file": "head.html", "chapter": "8.4", "step": "3.1", "sign": "document.documentElement.dataset[kind] = names" },
  { "file": "pairs.js", "chapter": "8.17", "step": "3.1", "sign": "function checkPairs(" },
@@ -31,6 +31,6 @@
  { "file": "run-rules.mjs", "chapter": "15.4", "step": "3.3", "sign": "isDeepStrictEqual(got, expect)" },
  { "file": "own-cache.js", "chapter": "16.1", "step": "3.4", "sign": "const oldCaches" },
  { "file": "field.js", "chapter": "7.9", "step": "2.1", "sign": "function checkField(", "built": "tests/fields.mjs" },
- { "file": "rescue.js", "chapter": "16.7", "step": "2.4", "sign": "function createRescue(", "text": true },
- { "file": "trail.js", "chapter": "16.2", "step": "2.4", "sign": "function createTrail(", "text": true }
+ { "file": "rescue.js", "chapter": "16.7", "step": "2.4", "sign": "function createRescue(", "text": true, "built": "v6/flow/rescue.js" },
+ { "file": "trail.js", "chapter": "16.2", "step": "2.4", "sign": "function createTrail(", "text": true, "built": "v6/flow/trail.js" }
 ]

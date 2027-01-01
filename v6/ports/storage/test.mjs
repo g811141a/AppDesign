@@ -23,8 +23,11 @@ export async function contract(port, t, device) {
   t.same('gibt immer ein Promise zurück', [writing, port.read('a'), port.persist()].map(x => x instanceof Promise), [true, true, true]); await writing;
   await device('voll'); await t.fails('voll', () => port.write('b', 'z'), 'QuotaExceededError'); await t.fails('voll, sofort', async () => port.writeNow('b', 'z'), 'QuotaExceededError'); await device('wieder frei'); t.same('voll: der alte Text bleibt', await port.read('b'), 'y');
   await device('gesperrt'); await t.fails('gesperrt, lesen', () => port.read('b'), 'NotAllowedError'); await t.fails('gesperrt, sofort lesen', async () => port.readNow('b'), 'NotAllowedError'); await t.fails('gesperrt, schreiben', () => port.write('b', 'z'), 'NotAllowedError'); await device('wieder frei');
+  await port.write('reise.1', 'x'); await port.write('reise.2', 'y'); await port.write('reise-2.1', 'z'); t.same('Schlüssel mit einem Anfang', port.keysNow('reise.').sort(), ['reise.1', 'reise.2']); port.removeNow('reise.1'); port.removeNow('fehlt'); t.same('einer gelöscht, sofort', [port.keysNow('reise.'), port.readNow('reise-2.1')], [['reise.2'], 'z']);
+  await device('gesperrt'); await t.fails('gesperrt, auflisten', async () => port.keysNow('r'), 'NotAllowedError'); await t.fails('gesperrt, löschen', async () => port.removeNow('reise.2'), 'NotAllowedError'); await device('wieder frei'); t.same('danach noch da', port.readNow('reise.2'), 'y');
+  const used = await port.usage(); t.same('belegter Speicher', used === null || used.usage >= 0 && (used.quota === null || used.quota > 0), true); t.same('offline bereit: Hier ist nichts abgelegt', await port.offlineReady(), false);
   // Dauerhafter Speicher
-  await device('dauerhaft'); t.same('dauerhafter Speicher gewährt', await port.persist(), true); await device('nicht dauerhaft'); t.same('dauerhafter Speicher nicht gewährt', await port.persist(), false);
+  await device('dauerhaft'); t.same('dauerhafter Speicher gewährt', await port.persist(), true); await device('nicht dauerhaft'); t.same('dauerhafter Speicher nicht gewährt', [await port.persist(), await port.persisted()], [false, false]);
   // Datenbank
   const s = port.openStore('probe'); t.same('unbekannter Eintrag: null', [await s.read('fehlt'), await s.readFile('fehlt')], [null, null]);
   await s.write({ a: E({ t: 1 }, 1), b: E({ t: 'ä👋' }, 1) }); t.same('mehrere Einträge auf einmal', [await s.read('a'), await s.read('b')], [{ values: { t: 1 }, at: { t: 1 } }, { values: { t: 'ä👋' }, at: { t: 1 } }]);
@@ -107,6 +110,11 @@ export const browser = {
       const run = async value => { Object.defineProperty(navigator, 'storage', { configurable: true, value }); try { return await __ports.port.persist(); } catch (e) { return e.message; } finally { delete navigator.storage; } }; let asked = 0;
       return [await run({ persisted: async () => true, persist: async () => { asked++; return true; } }), asked, await run(undefined), await run({ persisted: async () => { throw new Error('nein'); }, persist: async () => true })];
     }), [true, 0, false, 'nein']);
+  },
+  'Belegter Speicher, offline bereit': async ({ page, t }) => {
+    t.same('nur, wenn der Browser es sagt', await page.evaluate(async () => { const run = async value => { Object.defineProperty(navigator, 'storage', { configurable: true, value }); try { return [await __ports.port.usage(), await __ports.port.persisted()]; } finally { delete navigator.storage; } }; return [await run({ estimate: async () => ({ usage: 5, quota: 9 }), persisted: async () => true }), await run({ estimate: async () => ({}) }), await run({ estimate: async () => ({ usage: 0 }) }), await run(undefined)]; }),
+      [[{ usage: 5, quota: 9 }, true], [null, false], [{ usage: 0, quota: null }, false], [null, false]]);
+    t.same('offline bereit, sobald die Seite abgelegt ist, unter einem der beiden Namen', await page.evaluate(async () => { const out = []; for (const name of ['anderes.html', './', 'index.html']) { const c = await caches.open('packliste@1'); await c.put(name, new Response('x')); out.push(await __ports.port.offlineReady()); await caches.delete('packliste@1'); } return out; }), [false, true, true]);
   },
   'Unbekannte Fehler': async ({ page, t }) => t.same('gehen unverändert weiter', await page.evaluate(async () => { const e = new RangeError('etwas anderes'); Storage.prototype.setItem = () => { throw e; }; return __ports.port.write('a', 'x').then(() => null, x => x === e); }), true),
   'Zwei Fenster': async ({ page, context, url, t }) => {
@@ -231,6 +239,11 @@ export const browser = {
 
 const PORT = 'ports/storage/port.js', STORE = 'ports/storage/store.js', MERGE = 'base/merge.js';
 export const faults = {
+  'Schlüssel mit demselben Wort': { file: PORT, find: 'key.startsWith(prefix))), removeNow', replace: "key.startsWith(prefix.split('.')[0]))), removeNow", expect: 'Schlüssel mit einem Anfang' },
+  'nicht gelöscht': { file: PORT, find: 'localStorage.removeItem(key);', replace: '', expect: 'einer gelöscht' },
+  'Auflisten nennt den Fehler nicht': { file: PORT, find: 'keysNow: prefix => attempt(() => Object.keys(localStorage).filter(key => key.startsWith(prefix)))', replace: 'keysNow: prefix => Object.keys(localStorage).filter(key => key.startsWith(prefix))', expect: 'gesperrt, auflisten' },
+  'belegten Speicher erfunden': { file: PORT, find: 'Number.isFinite(now?.usage) ?', replace: 'now ?', expect: 'wenn der Browser es sagt' },
+  'offline bereit behauptet': { file: PORT, find: "Boolean(globalThis.caches && (await caches.match('./') ?? await caches.match('index.html')))", replace: "(await caches.keys()).length > 0", expect: 'sobald die Seite abgelegt ist' },
   'null': { file: PORT, find: 'localStorage.getItem(key))', replace: "localStorage.getItem(key) ?? '')", expect: 'unbekannter Schlüssel' },
   'leerer Text': { file: PORT, find: 'localStorage.getItem(key))', replace: 'localStorage.getItem(key) || null)', expect: 'leerer Text' },
   'Text verändert': { file: PORT, find: 'localStorage.setItem(key, text);', replace: 'localStorage.setItem(key, text.trim().normalize("NFD"));', expect: 'unverändert' },

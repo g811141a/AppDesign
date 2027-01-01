@@ -45,16 +45,6 @@ await part('Farbpaare', ["pairs.js"], async () => {
   PAIRS.push(['card', 'ink', contrast(hell.card, hell.ink)]); assert.deepEqual(same(hell), []);                       // genau der Mindestwert genügt
 });
 
-await part('Letzte Schritte', ["trail.js"], async () => {
-  const a = assert;
-  const mk = load('trail.js', 'createTrail');
-  let t=0; const x=mk({names:new Set(['open','trip','search','trip.unpack']),limit:3,now:()=>t}); a.deepEqual(x.read(),[]);
-  x.add('open','trip'); t=1500; x.add('search'); t=2000; x.add('trip.unpack'); a.deepEqual(x.read(),['0.0 s open trip','1.5 s search','2.0 s trip.unpack']);
-  x.add('open','trip'); a.equal(x.read().length,3); a.equal(x.read()[0],'1.5 s search');
-  a.throws(()=>x.add('search','Hotel Müller'),{message:'trail: Schritt mit unbekanntem Namen'}); a.equal(x.read().length,3);
-  t=5000; const y=mk({names:new Set(['open']),now:()=>t}); t=6500; y.add('open'); a.deepEqual(y.read(),['1.5 s open']);   // gezählt ab dem Anlegen
-});
-
 await part('Sprache und Mehrzahl', ["texts.js"], async () => {
   const c = vm.createContext({ Intl, console, setTimeout, structuredClone, DOMException, AbortController }), T = { de: json('texts/de.json'), en: json('texts/en.json') };
   for (const f of ["texts.js"]) vm.runInContext(read(f).replace(/^const /gm, 'var '), c);

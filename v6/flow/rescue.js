@@ -17,12 +17,14 @@ const RESCUE_TEXTS = {
 // Die Datenbank der App, nur gelesen. Jeder Bereich und notfalls jeder Eintrag für sich: Was sich nicht lesen lässt, hält den Rest nicht auf → { database, missing }
 async function readDatabase(app) {
   const answer = r => new Promise((done, failed) => { r.onsuccess = () => done(r.result); r.onerror = e => { e.preventDefault(); e.stopPropagation(); failed(r.error); }; });
+  // Gibt es sie nicht, darf auch keine leere entstehen. Abbrechen allein genügt nicht, WebKit lässt dabei eine ohne Inhalt zurück
+  const names = await indexedDB.databases?.().catch(() => null); if (names && !names.some(({ name }) => name === app)) return { database: null, missing: false };
   const db = await new Promise((done, failed) => {
-    let empty = false; const r = indexedDB.open(app); r.onupgradeneeded = () => { empty = true; r.transaction.abort(); };   // es gibt sie nicht: abbrechen, damit auch keine leere entsteht
+    let empty = false; const r = indexedDB.open(app); r.onupgradeneeded = () => { empty = true; r.transaction.abort(); };
     r.onsuccess = () => done(r.result); r.onerror = e => { e.preventDefault(); if (empty) done(null); else failed(r.error); };
   });
   if (!db) return { database: null, missing: false };
-  db.onversionchange = () => db.close(); let missing = false;
+  let missing = false;
   const read = async (part, way, ...key) => answer(db.transaction(part).objectStore(part)[way](...key)), lost = () => { missing = true; };
   const all = async part => {
     if (!db.objectStoreNames.contains(part)) return {};
@@ -64,13 +66,14 @@ function createRescue({ app, version, list, wait = 2000, patience = 5000 }) {
     };
     const late = setTimeout(() => prepare({ database: null, missing: true }), patience);
     readDatabase(app).catch(() => ({ database: null, missing: true })).then(result => { clearTimeout(late); prepare(result); });
-    document.body?.style.setProperty('display', 'none', 'important'); document.documentElement.append(box);
+    // Ein offenes Fenster der App ließe sonst keinen Tipp durch, auch wenn es nicht zu sehen ist
+    for (const open of document.querySelectorAll('dialog[open]')) open.close(); document.body?.style.setProperty('display', 'none', 'important'); document.documentElement.append(box);
   }
   // Was im Protokoll der App schon steht, kommt mit: Dort sind auch Fehler von früher, mit den Schritten davor
   const logFile = () => fileOf(`Protokoll ${app}.json`, { app, version, errors, journal: Object.entries(own() ?? {}).filter(([key]) => key.startsWith(journalKey(app))).map(([, text]) => journalEntry(text)).filter(Boolean).sort((a, b) => a.n - b.n) });
 
   const failed = event => {
-    const { target } = event, script = target?.tagName === 'SCRIPT'; if (ready || !script && (target !== window || isHarmless(event))) return;   // ein fehlendes Bild hält den Start nicht auf
+    const { target } = event, script = target?.tagName === 'SCRIPT'; if (!script && (target !== window || isHarmless(event))) return;   // ein fehlendes Bild hält den Start nicht auf
     const error = event.type === 'error' ? event.error : event.reason; if (errors.length < 20) errors.push(script ? { type: 'Datei fehlt', where: [fileName(target.src)] } : { type: errorType(error), where: errorPlaces(error, { event }) });
     if (!waiting) { waiting = true; setTimeout(() => ready || show(), wait); }
   };

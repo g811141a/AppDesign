@@ -30,7 +30,7 @@ function createJournal({ storage, app, version = '', names = new Set(), steps = 
   }
   const read = () => all().slice(-limit).map(([, { n, ...entry }]) => entry);
   return {
-    add(error, { bean = '', event = null } = {}) { quiet(() => write(error, { bean, event })); }, read, get count() { return read().reduce((sum, e) => sum + e.count, 0); },
+    add(error, { bean, event } = {}) { quiet(() => write(error, { bean, event })); }, read, get count() { return read().reduce((sum, e) => sum + e.count, 0); },
     on(name, fn) { if (name !== 'repeat') return () => {}; listeners.add(fn); return () => { listeners.delete(fn); }; },
   };
 }

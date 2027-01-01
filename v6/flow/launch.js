@@ -20,7 +20,7 @@ function define(id, part, source = 'app') {
 }
 
 function createFlow(description, { tasks = flowTasks, own = ownBeans } = {}) {
-  const { journal, trail } = openRecording(description) ?? {};
+  const { journal, trail } = openRecording(description, { tasks, own }) ?? {};
   const parts = Object.entries(BRIEFS).map(([id, brief]) => ({ id, part: beanPart(id, brief), source: 'appdesign' }));
   for (const source of SOURCES) parts.push(...own.filter(b => b.source === source));
   // Was je Name gilt: Eine Bean mit extends kommt zur vorigen dazu, jede andere ersetzt sie

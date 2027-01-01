@@ -1,6 +1,6 @@
 /* ---------- Was das Fehlerprotokoll hört (Zentralkern-Architektur 6.6 und 16.2) ---------- */
 
-// openRecording(description) → { journal, trail }, gleich zu Beginn, noch bevor die Beschreibung geprüft ist: Auch eine falsche und ein gescheiterter Start stehen dann im Protokoll.
+// openRecording(description, { tasks, own }) → { journal, trail }, gleich zu Beginn, noch bevor die Beschreibung geprüft ist: Auch eine falsche und ein gescheiterter Start stehen dann im Protokoll.
 // Ohne brauchbare Kennung gibt es keines, es wüsste ja niemand, wem es gehört. Gehört wird bis zum Schließen der Seite, auch nach stop(): Dass der Start gescheitert ist, erfährt das Fenster erst danach.
 // Am Fenster kommen an: Fehler im Code der App, eine falsche Beschreibung, ein gescheiterter Start, Fehler aus Aufgaben der Uhr und was der Ablauf mit reportError meldet.
 // blame(error, id) merkt sich, wo ein Fehler herkommt, Bean, Aufgabe oder Befehl. Die innerste Stelle gilt. reportFrom(id) → Funktion, die ihn so meldet
@@ -8,17 +8,17 @@ const recordings = new Map(), blamed = new WeakMap(), canBlame = error => error 
 const blame = (error, id) => { if (canBlame(error) && !blamed.has(error)) blamed.set(error, id); return error; }, reportFrom = id => error => reportError(blame(error, id));
 // Was ein Schritt nennen darf: diese Wörter, Beans, Aufgaben, und aus der Beschreibung die Namen der Einträge und Befehle
 const STEP_ACTIONS = ['start', 'ready', 'stop', 'run', 'change', 'receive', 'settings', 'show', 'hide', 'day', 'open', 'close', 'alert', 'popover', 'sheet', 'menu', 'submenu', 'activity'];
-function namesOf({ model, commands }) {
-  return new Set([...STEP_ACTIONS, ...Object.keys(BRIEFS), ...ownBeans.map(b => b.id), ...flowTasks.map(t => t.id), model?.entry, model?.items?.entry, ...(Array.isArray(commands) ? commands : []).map(c => c?.id)].filter(isFileName));
+function namesOf({ model, commands }, tasks, own) {
+  return new Set([...STEP_ACTIONS, ...Object.keys(BRIEFS), ...own.map(b => b.id), ...tasks.map(t => t.id), model?.entry, model?.items?.entry, ...(Array.isArray(commands) ? commands : []).map(c => c?.id)].filter(isFileName));
 }
 function hear(event) {
   if (isHarmless(event)) return;
   const error = event.type === 'error' ? event.error : event.reason; for (const { journal } of recordings.values()) journal.add(error, { bean: canBlame(error) ? blamed.get(error) : '', event });
 }
-function openRecording(description) {
-  if (!APP_ID.test(description?.id)) return null;
+function openRecording(description, { tasks, own }) {
+  if (typeof description?.id !== 'string' || !APP_ID.test(description.id)) return null;
   if (!recordings.size) { addEventListener('error', hear); addEventListener('unhandledrejection', hear); }
-  const { id, version } = description, names = namesOf(description), trail = createTrail({ names }), recording = { trail, journal: createJournal({ storage: storagePort, app: id, version, names, steps: trail.read }) };
+  const { id, version } = description, names = namesOf(description, tasks, own), trail = createTrail({ names }), recording = { trail, journal: createJournal({ storage: storagePort, app: id, version, names, steps: trail.read }) };
   recordings.set(id, recording); return recording;
 }
 

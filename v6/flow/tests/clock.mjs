@@ -11,7 +11,7 @@ window.idle = async () => { for (let i = 0; i < 4; i++) { if (app.data && !app.d
 window.turn = hidden => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden }); Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => hidden ? 'hidden' : 'visible' }); document.dispatchEvent(new Event('visibilitychange')); };`;
 // Uhr und Zeitgeber in der Hand der Prüfung, vor ui.js: Die Zeit steht, bis elapse(ms) sie weiterstellt. Zeitgeber ab 50 ms warten darauf, kürzere laufen echt. Die Uhr des Geräts gilt für alle Fenster, auch nach dem
 // Neuladen, die Zeit seit dem Laden beginnt jedes Mal neu. intervals: alle setInterval, die gerade laufen. asked: was der Service Worker gefragt wird
-const head = `<script>{
+export const head = `<script>{
   const RealDate = Date, set = window.setTimeout, clear = window.clearTimeout, held = new Map(), wall = () => Number(localStorage.getItem('__wall') ?? RealDate.parse('2027-01-05T09:00:00+01:00')); let mono = 1000, next = 1e9;
   window.Date = class extends RealDate { constructor(...a) { if (a.length) super(...a); else super(wall()); } static now() { return wall(); } }; performance.now = () => mono; window.pause = () => new Promise(ok => set(ok, 0));
   window.setClock = at => localStorage.setItem('__wall', typeof at === 'number' ? at : RealDate.parse(at)); window.intervals = new Map(); window.timers = 0;

@@ -17,7 +17,7 @@ function rescueFile({ app, list = 'entries', now, device, database, texts = {}, 
   if (database && (Object.keys(database.entries).length || there !== undefined)) formats.push(there ?? 1);
 
   for (const [key, text] of Object.entries(texts)) {
-    if ([`${app}.device`, `${app}.journal`].includes(key) || key.startsWith(`${app}.journal.`) || key.startsWith(pending) && outdated?.includes?.(key)) continue;
+    if ([`${app}.device`, `${app}.journal`].includes(key) || key.startsWith(`${app}.journal.`) || key.startsWith(pending) && outdated?.includes(key)) continue;
     let value; try { value = JSON.parse(text); } catch { if (key.startsWith(pending) || /^[[{]/.test(text)) unreadable.push({ id: key, value: text }); continue; }   // ein einzelnes Wort ist keine beschädigte Liste
     if (key.startsWith(pending)) {
       if (!isObject(value) || !Object.values(value).every(c => isEntry(c) || isTime(c?.deleted))) { unreadable.push({ id: key, value: text }); continue; }
@@ -32,10 +32,10 @@ function rescueFile({ app, list = 'entries', now, device, database, texts = {}, 
     if (!entry) deleted.push({ id, at: gone, ...expired?.at[id] === gone ? {} : { purged: true } });
     else if (!['#settings', '#expired'].includes(id)) (id.startsWith('#') ? reserved : rows).push({ ...named(entry.values), id, metaAt: named(entry.at) });
   }
-  let more = {}; const fresh = part => own.flatMap(d => Array.isArray(d[part]) ? d[part] : []).filter((x, i, all) => !state.has(String(x?.id)) && all.findIndex(y => y?.id === x?.id) === i);
+  const known = formats.filter(n => Number.isInteger(n) && n > 0); let more = {}; const fresh = part => own.flatMap(d => Array.isArray(d[part]) ? d[part] : []).filter((x, i, all) => !state.has(String(x?.id)) && all.findIndex(y => y?.id === x?.id) === i);
   for (const value of own) more = { ...value, ...more };
   const { [list]: _, savedAt: __, savedOn: ___, ...rest } = more, all = [...rows, ...fresh(list)], bin = fresh('recentlyDeleted');
-  const file = { ...rest, app, format: Math.min(...formats.filter(n => Number.isInteger(n) && n > 0), formats.length ? Infinity : 1), [list]: all, recentlyDeleted: bin, deleted: [...deleted, ...fresh('deleted')], ...settings ? { settings: settings.values, settingsAt: settings.at } : {},
+  const file = { ...rest, app, format: Math.min(...known.length ? known : [1]), [list]: all, recentlyDeleted: bin, deleted: [...deleted, ...fresh('deleted')], ...settings ? { settings: settings.values, settingsAt: settings.at } : {},
     ...reserved.length ? { reserved } : {}, ...unreadable.length ? { unreadable } : {}, savedAt: now, savedOn: device };
   return { file, any: Boolean(all.length || bin.length || reserved.length || Object.keys(settings?.values ?? {}).length), partial: missing || unreadable.length > 0 };
 }
