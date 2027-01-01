@@ -141,6 +141,8 @@ export default {
         x = start(null); out['neues Gerät'] = [await load(x, 0), state(x, null)];
         // Fenster B hat gespeichert, und dieses Fenster weiß schon davon: Das darf nach dem Scheitern nicht verloren sein
         x = start(); { const other = JSON.parse(HERE); other.items.push(item('w', 'Fenster B', 20, 'iPad')); real.call(localStorage, K, JSON.stringify(other)); } x.s.save(); await load(x, 0); x.s.save(); out['anderes Fenster bleibt dabei'] = JSON.parse(stored()).items.map(i => i.id).sort().join();
+        // Dieses Fenster weiß noch nichts vom Stand aus Fenster B, und es ist Platz: Abgleichen nimmt ihn dazu, Ersetzen gilt allein
+        x = start(); { const other = JSON.parse(HERE); other.items.push(item('w', 'Fenster B', 20, 'iPad')); real.call(localStorage, K, JSON.stringify(other)); } await load(x, Infinity); out['anderes Fenster, mit Platz'] = JSON.parse(stored()).items.map(i => i.id).sort().join();
         // Ein offenes Fenster der App bleibt stehen, es hat sich ja nichts geändert
         AD.presentation.present('sheet', SHEET, {}); await wait(); x = start(); await load(x, 0); out['offenes Fenster bleibt'] = Boolean(document.querySelector('#dlg[open]')); document.querySelector('#dlg').close(); await wait(); await wait();
         AD.presentation.present('alert', { title: 'Fertig', message: 'Probe' }); await wait(); await close(); document.querySelector('#bar').tabIndex = -1; document.querySelector('#bkBuMehr').focus({ preventScroll: true });   // alt und neu enden gleich
@@ -150,7 +152,7 @@ export default {
         // alt speichert erst ohne, dann mit den Werten dieses Geräts: Scheitert nur das zweite, steht im Speicher ein halber Stand
         const half = structuredClone(failed); if (old) half[1].Speicher = false;
         return { 'kein Platz': failed, 'danach gespeichert: Inhalt, Zeitpunkte, Einstellungen wie vorher': old ? AFTER[choice] : [[['a', 'hier', 5, 'iPad', 5], ['h', 'nur hier', 0, '', 0]], true, true], 'zweiter Versuch mit Platz': [merge ? [DONE] : [], !(old && merge), old ? 2 : 1],
-          'ein Zeichen zu wenig': failed, 'genau genug Platz': [old && merge ? 1 : 0, true, true, 1], 'noch einmal gespeichert: kein neuer Zeitpunkt': true, 'nur die Werte je Gerät passen nicht': merge ? failed : half, 'neues Gerät': failed, 'anderes Fenster bleibt dabei': !old ? 'a,h,w' : merge ? 'a,d,h,w' : 'a,d', 'offenes Fenster bleibt': !old };
+          'ein Zeichen zu wenig': failed, 'genau genug Platz': [old && merge ? 1 : 0, true, true, 1], 'noch einmal gespeichert: kein neuer Zeitpunkt': true, 'nur die Werte je Gerät passen nicht': merge ? failed : half, 'neues Gerät': failed, 'anderes Fenster bleibt dabei': !old ? 'a,h,w' : merge ? 'a,d,h,w' : 'a,d', 'anderes Fenster, mit Platz': merge ? 'a,d,h,w' : 'a,d', 'offenes Fenster bleibt': !old };
       })(), choice);
     }, behaviour],
     ['Speicher voll oder beschädigt', async t => {
@@ -190,6 +192,7 @@ export default {
     halfCheck: { red: ['test'], file: 'beans/storage/bean.js', from: '        amend(trial);\n', to: '', steps: ['Laden, der Speicher reicht nicht'] },
     goesOn: { red: ['test'], file: 'beans/backup/bean.js', from: 'if (!s.replace(next, { overwrite: choice !== \'merge\', amend })) return loadEnd();', to: 's.replace(next, { overwrite: choice !== \'merge\', amend });', steps: ['Laden, der Speicher reicht nicht'] },
     otherWindow: { red: ['test'], file: 'beans/storage/bean.js', from: 'if (overwrite) foreign = known;', to: '', steps: ['Laden, der Speicher reicht nicht'] },
+    otherReplaced: { red: ['test'], both: true, file: 'beans/backup/bean.js', from: "overwrite: choice !== 'merge'", to: 'overwrite: true', steps: ['Laden, der Speicher reicht nicht'] },
     staleTimes: { red: ['test'], file: 'beans/storage/bean.js', from: 'if (sync) snap = sync.stamp(data, sync.snapshot(data));', to: 'if (sync) { sync.stamp(data, snap); snap = new Map(); }', steps: ['Laden, der Speicher reicht nicht'] },
     noCopy: { red: ['test'], file: 'beans/storage/bean.js', from: 'prepare(JSON.parse(JSON.stringify(next)))', to: 'prepare({ ...next })', steps: ['Laden, der Speicher reicht nicht'] },
     stillBlue: { red: ['test', 'compare', 'picture'], file: 'beans/backup/bean.js', from: "amend })) return loadEnd();", to: "amend })) return;", steps: ['Laden, der Speicher reicht nicht'] },
