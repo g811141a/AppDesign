@@ -104,7 +104,7 @@ export const cases = {
 };
 const C = 'flow/clock.js', U = 'flow/usedays.js', T = 'flow/schedule.js';
 export const faults = {
-  'Der Ablauf startet application nicht': { file: 'flow/offline.js', find: "flow.container.get('application').launch();", replace: '', expect: 'dann einmal', step: 'application fragt mit derselben Uhr, der Ablauf startet sie' },
+  'Der Ablauf startet application nicht': { file: 'flow/offline.js', find: "flow.container.get('application').launch();", replace: 'void 0;', expect: 'dann einmal', step: 'application fragt mit derselben Uhr, der Ablauf startet sie' },
   'autosave mit eigenem Zeitgeber': { file: T, find: 'return { autosave: { repeat } };', replace: 'return {};', expect: 'im Ablauf keiner mehr', step: 'eine Uhr für alle Beans' },
   'repeat kommt bei der Bean nicht an': { file: 'flow/beans.js', find: 'make()(element, options, repeat)', replace: 'make()(element, options)', expect: 'im Ablauf keiner mehr', step: 'eine Uhr für alle Beans' },
   'pathmonitor behält seinen': { file: 'beans/pathmonitor/bean.js', find: 'timer.stop(); timer = repeat(check, 10000);', replace: 'timer = repeat(check, 10000);', expect: 'im Ablauf keiner mehr', step: 'eine Uhr für alle Beans' },

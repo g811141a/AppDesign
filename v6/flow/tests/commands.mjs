@@ -66,7 +66,7 @@ export const faults = {
   'zweimal ausgeführt': { file: C, find: 'if (running.has(key))', replace: 'if (false)', expect: 'es entsteht nur einer', step: 'doppelt getippt' },
   'bleibt gesperrt': { file: C, find: 'finally { running.delete(key); }', replace: 'finally { }', expect: 'es entsteht nur einer', step: 'doppelt getippt' },
   'nicht gefragt': { file: C, find: "['delete', 'remove']", replace: "['delete', 'remove', 'reset']", expect: 'bricht ab', step: 'nachfragen' },
-  'Text nicht geschützt': { file: C, find: 'esc(flow.text(`${c.id}.confirm`))', replace: 'flow.text(`${c.id}.confirm`)', expect: 'bricht ab', step: 'nachfragen' },
+  'Text nicht geschützt': { file: C, find: 'esc(c.question?.(entry) ?? flow.text(`${c.id}.confirm`))', replace: 'flow.text(`${c.id}.confirm`)', expect: 'bricht ab', step: 'nachfragen' },
   'Menü geht nicht auf': { file: C, find: 'catch (e) { reportFrom(c.id)(e); } return { label', replace: 'catch (e) { throw e; } return { label', expect: 'bricht ab, page.evaluate: Error: kaputte Frage', step: 'Fehler in der Frage und beendet' },
   'hört weiter': { file: C, find: 'for (const end of connected) end();', replace: '', expect: 'einmal beendet', step: 'Fehler in der Frage und beendet' },
 };
