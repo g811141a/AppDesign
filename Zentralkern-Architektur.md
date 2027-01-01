@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 1.2.0** · Stand 31.12.2026 · freigegeben
+**Version 1.2.1** · Stand 01.01.2027 · freigegeben
 
 ## 0. Über dieses Dokument
 
@@ -1375,17 +1375,17 @@ flowchart LR
 | `storage` | Einträge lesen und schreiben, ganz oder gar nicht (11.2) |
 | `sync` | Änderungen mit anderen Geräten austauschen (11.3) |
 | `files` | Dateien wählen und lesen; am Mac auch Ordner lesen und Dateien verschieben (19) |
-| `share` | Datei teilen, Ergebnis melden |
+| `share` | Datei teilen, ohne Teilen-Menü herunterladen, Ergebnis melden |
 | `print` | drucken oder als PDF ausgeben |
-| `network` | online oder offline, Wechsel melden |
-| `clipboard` | Text kopieren |
+| `network` | online oder offline, Wechsel melden, Netz auf Nachfrage prüfen |
+| `clipboard` | Text kopieren, gebaut wird er, wenn eine App es braucht |
 | `update` | neue Version melden, neu laden |
 | `identity` | Anmeldung, Rechte (18) |
 
 **Beispiel:** `storage` steht in `v6/ports/storage/port.js` für den Browser und in `v6/ports/storage/memory.mjs` für Prüfungen ohne Browser. Beide bestehen dieselbe Prüfung, `v6/ports/storage/test.mjs`.
 
 **Zwei Festlegungen, die viel ersparen:**
-- **Verträge sind immer asynchron** (Promise), auch wenn der Browser es nicht bräuchte. Datenbanken, native Speicher und Server antworten später.
+- **Verträge sind immer asynchron** (Promise), auch wenn der Browser es nicht bräuchte. Datenbanken, native Speicher und Server antworten später. Was sich von selbst oder mehrmals meldet, ruft eine Funktion auf, die man wieder abmelden kann. Zwei Ausnahmen gelten bis Schritt 2.4 des Umsetzungsplans: Der Speicher hat eine sofortige Fassung für den Start und fürs Speichern, und `sync` rechnet sofort.
 - **Eine Prüfung für alle Fassungen.** Wer einen Anschluss neu schreibt, muss nur dieselbe Prüfung bestehen.
 
 **Fehler haben feste Namen,** die der Web-Plattform. Jeder Anschluss meldet nur diese, und der Text dazu steht einmal in AppDesign. Alles andere gilt als unerwartet und kommt ins Fehlerprotokoll:
@@ -1443,9 +1443,10 @@ Der Code steht in `v6/ports/storage/store.js`, geprüft mit `node tests/ports.mj
 - **Zwei offene Fenster** derselben App überschreiben einander nie: Lesen, Zusammenführen (11.3) und Schreiben sind ein einziger Vorgang der Datenbank, das zweite Fenster wartet so lange.
 - **Große Einträge:** Passt die Notiz nicht in `localStorage`, wird trotzdem gespeichert. **Grenze:** Nur wenn die App genau in diesem Augenblick beendet wird, fehlt diese eine Änderung.
 - **Endgültig Gelöschtes kommt nicht wieder:** Die Datenbank merkt sich Kennung und Zeitpunkt. Eine ältere Notiz kann den Eintrag deshalb nicht zurückholen. Wurde er danach geändert, gilt die Änderung.
-- **Unlesbare Daten** werden nie überschrieben, sondern als Kopie beiseitegelegt.
+- **Scheitert die Datenbank,** bleibt die Notiz liegen, und der nächste Start versucht es noch einmal.
+- **Unlesbare Daten** werden nie überschrieben, sondern als Kopie beiseitegelegt, auch wenn sie erst unlesbar werden, während die App offen ist.
 - **Große Bestände:** Die Liste lädt nur, was zu sehen ist. Suchen läuft über einen kleinen Auszug je Eintrag.
-- **Fotos** werden beim Hinzufügen verkleinert und getrennt vom Eintrag gespeichert, direkt in der Datenbank und ohne Notiz, denn `localStorage` nimmt nur Text. Zuerst kommt das Foto, dann der Eintrag, der es nennt. Ein Backup kann sie weglassen.
+- **Fotos** werden beim Hinzufügen verkleinert und getrennt vom Eintrag gespeichert, direkt in der Datenbank und ohne Notiz, denn `localStorage` nimmt nur Text. Abgelegt werden Art und Bytes, denn WebKit nimmt das Bild selbst im privaten Fenster nicht an. Zuerst kommt das Foto, dann der Eintrag, der es nennt. Ein Backup kann sie weglassen.
 - **Wird der Platz knapp,** meldet die App es, bevor etwas scheitert.
 
 ### 11.3 Zuerst auf dem Gerät, dann abgleichen
@@ -1512,7 +1513,7 @@ flowchart TD
 
 Hinter diesen Grenzen gelten Daten als gültig. Keine Bean prüft noch einmal.
 
-**Eine Datei von außen wird zuerst ganz geprüft:** Größe, Art, App und Format, dann alle Werte. Erst danach ändert sich etwas, und dann ganz oder gar nicht.
+**Eine Datei von außen wird zuerst ganz geprüft:** Größe, Art, App und Format, dann alle Werte. Erst danach ändert sich etwas, und dann ganz oder gar nicht. Die Prüfung steht in `v6/base/checkdata.js`.
 
 - **Beschädigt oder von einer anderen App:** Nichts wird übernommen.
 - **Nur einzelne Werte falsch:** Die App nennt alle auf einmal. Der Benutzer entscheidet, ob er ohne sie lädt oder abbricht. Ein einziger falscher Wert sperrt nie ein ganzes Backup.
@@ -2644,6 +2645,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 1.2.1 | 01.01.2027 | Anschlüsse gebaut: Code von Speicher, Datenbank, Zusammenführen und Zeitpunkten steht in `v6/`, Verträge in 10 genauer, Nachträge zu 11.2 und 11.5 (Umsetzungsplan 2.3) |
 | 1.2.0 | 31.12.2026 | Keine Web Components, Typprüfung nur für die Schnittstellen (Nucleus/E-55, Nucleus/E-56), Prüfung fremder CSS-Klassen (15.10) |
 | 1.1.1 | 31.12.2026 | Gemeinsame Prüfung der Eingabefelder ist gebaut, 7.9 nennt ihre Datei (Umsetzungsplan 2.1) |
 | 1.1.0 | 26.12.2026 | Eigene Prüfung der Schichten statt Oxlint (15.10, 15.11, 22.3, Nucleus/E-54; Nutzer 26.12.2026, Sitzung AppDesign 0079, im Fenster); Nachträge aus Etappe 1: weitere Felder im Steckbrief (7.3), Vorbilder einer App (13.4) |

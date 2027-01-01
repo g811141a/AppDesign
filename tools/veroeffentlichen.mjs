@@ -387,7 +387,7 @@ const WERKZEUG_SELBSTTESTS = [['tests/lauf-selbsttest.mjs', ['tests/lauf.mjs', '
   ['tools/mutation.mjs', ['tools/mutation.mjs', 'tools/mutation.json', 'notes/rebuild/code', 'v6/base']],   // Stryker am Code ohne Browser, rund 1,5 min (Zentralkern-Architektur 15.11)
   ['tests/bean.mjs', BEAN_SOURCES], ['tests/bean.mjs', BEAN_SOURCES, ['--browser', 'webkit']],   // jede Bean im Bean-Katalog, alt gegen neu, mit axe-core (Schritt 1.3, APD-149)
   ['tests/ports.mjs', PORT_SOURCES], ['tests/ports.mjs', PORT_SOURCES, ['--browser', 'webkit']],   // Vertrag der Anschlüsse in beiden Browsern und im Arbeitsspeicher (Schritt 2.3, APD-149)
-  ['v6/base/test.mjs', ['v6/base']], ['tests/generated.mjs', ['v6/base', 'tests/generated.mjs', 'tools/external.mjs']],   // Zusammenführen und Zeitpunkte: feste und ausgedachte Fälle (Schritt 2.3, APD-149)
+  ['v6/base/test.mjs', ['v6/base']], ['tests/generated.mjs', ['v6/base', 'v6/ports/sync', 'tests/generated.mjs', 'tools/external.mjs']],   // Zusammenführen und Zeitpunkte: feste und ausgedachte Fälle (Schritt 2.3, APD-149)
   ['tests/assemble.mjs', ['tools/assemble.mjs', 'tests/assemble.mjs', 'v6']],   // v6/ ergibt wieder die alten Dateien (Umsetzungsplan Schritt 1.1, APD-149)
   ['tests/lagebild.mjs', ['tools/lagebild.mjs', 'tests/lagebild.mjs', 'tools/backlog.mjs', 'tools/messung.mjs']]];   // seit 5.10.0 (APD-170/J-4)
 // geändert = der Arbeitsstand weicht von origin/main ab (auch noch nicht committet); ohne origin/main lieber prüfen
