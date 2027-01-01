@@ -24,6 +24,9 @@ export const cases = {
     await page.click('[data-command="trip.unpack"]'); await page.waitForFunction(() => ends.length); t.same('getippt: ausgeführt, gespeichert, wieder blass', [await page.evaluate(async () => [ends, (await raw('get', 'a')).values[Object.keys((await raw('get', 'a')).values).find(k => k.endsWith('/packed'))]]), (await look())[2]], [[['trip.unpack a done'], false], true]);
     t.same('auch direkt gerufen geht es nicht, und der Grund kommt mit', await page.evaluate(async () => [await app.commands.run('trip.unpack', 'a'), app.commands.reason('trip.unpack', 'a'), ends.at(-1)]), [{ outcome: 'refused', reason: 'trip.unpack.nothing' }, 'Es ist noch nichts eingepackt.', 'trip.unpack a refused trip.unpack.nothing']);
   } },
+  'Löschen steht rot im Menü': { ...one, run: async ({ page, t }) => {
+    t.same('Löschen und was nachfragt rot, alles andere nicht', await page.evaluate(async () => { await boot([unpack, { id: 'trip.delete', icon: 'trash', role: 'delete', execute() {} }, { id: 'trip.reset', icon: 'rotate-ccw', role: 'reset', execute() {} }, { id: 'trip.leave', icon: 'x', role: 'remove', execute() {} }]); return bar.items('more').map(i => Boolean(i.red)); }), [false, true, true, false]);
+  } },
   'mehrere Einträge, scheitert mittendrin': { ...one, run: async ({ page, open, t }) => {
     t.same('angelegt, gelöscht, geändert: nichts davon ist zu sehen oder gespeichert', await page.evaluate(async () => {
       await boot([{ id: 'trip.mix', icon: 'x', execute: async (e, { data }) => { data.add({ title: 'Neu' }); data.remove('b'); data.update(e, x => { x.title = 'A2'; x.items.push({ title: 'Hut' }); }); await soon(10); throw new Error('mittendrin'); } }]); const before = JSON.stringify(await raw('getAll'));
@@ -55,6 +58,7 @@ export const cases = {
 const C = 'flow/commands.js', W = 'flow/command.js';
 export const faults = {
   'Grund fehlt': { file: C, find: '{ enabled: false, subtitle: reason }', replace: '{ enabled: false }', expect: 'Menü blass mit Grund', step: 'geht gerade nicht' },
+  'Löschen ist nicht rot': { file: C, find: "...c.role === 'delete' || c.final ?", replace: '...c.final ?', expect: 'Löschen und was nachfragt rot', step: 'Löschen steht rot im Menü' },
   'nicht neu gefragt': { file: C, find: 'data.entries; commandsBean.revalidate();', replace: 'commandsBean.revalidate();', expect: 'nach der Änderung von selbst', step: 'geht gerade nicht' },
   'am Weg vorbei': { file: W, find: 'data: { get, add, update, remove, get entries() { return change.entries; } }', replace: 'data', expect: 'angelegt, gelöscht, geändert', step: 'mehrere Einträge, scheitert mittendrin' },
   'Fehler verschluckt': { file: C, find: 'if (result.error && !result.error.errors) reportError(result.error);', replace: '', expect: 'Code der App ist zu finden', step: 'mehrere Einträge, scheitert mittendrin' },
