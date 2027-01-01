@@ -40,6 +40,18 @@ part('Zusammenführen', 'merge.js', () => {
   is('andere Werte und anders geordnete Listen sind einer', [order({ a: 1, b: 2 }, { b: 1, a: 2 }, {}), order([1, 2], [2, 1], [])], [['o'], ['o']]);
 });
 
+part('Ein ganzer Eintrag', 'merge.js', () => {
+  const mergeEntry = load('merge.js', 'mergeEntry'), E = (a, t) => ({ values: { a }, at: { a: t } }), run = (...args) => { const { entry, gone } = mergeEntry(...args); return [entry?.values ?? null, entry?.at ?? null, gone]; };
+  is('neu, und Feld für Feld dazu', [run(null, 0, E(1, 5)), run({ values: { a: 1, b: 2 }, at: { a: 5, b: 5 } }, 0, E(3, 6))], [[{ a: 1 }, { a: 5 }, 0], [{ a: 3, b: 2 }, { a: 6, b: 5 }, 0]]);
+  is('neu ohne Zeitpunkte', run(null, 0, { values: { a: 1 }, at: {} }), [{ a: 1 }, {}, 0]);
+  is('löschen', [run(E(1, 5), 0, { deleted: 5 }), run(null, 0, { deleted: 5 })], Array(2).fill([null, null, 5]));
+  is('danach geändert gilt, in beiden Reihenfolgen', [run(E(1, 6), 0, { deleted: 5 }), run(null, 5, E(1, 6))], Array(2).fill([{ a: 1 }, { a: 6 }, 5]));
+  is('gelöscht bleibt gelöscht, auch im selben Augenblick und ohne Zeitpunkte', [run(null, 5, E(1, 5)), run(null, 5, { values: { a: 1 }, at: {} })], Array(2).fill([null, null, 5]));
+  is('es gilt das späteste Löschen', [run(null, 9, { deleted: 5 }), run(null, 5, { deleted: 9 })], Array(2).fill([null, null, 9]));
+  is('es zählt das zuletzt geänderte Feld', run({ values: { a: 1, b: 2 }, at: { a: 9, b: 1 } }, 0, { deleted: 5 }), [{ a: 1, b: 2 }, { a: 9, b: 1 }, 5]);
+  is('ohne Zeitpunkte gilt, was zuletzt geschrieben wird', run({ values: { a: 'alt' }, at: {} }, 0, { values: { a: 'neu' }, at: {} })[0], { a: 'neu' });
+});
+
 part('Zeitpunkte und falsch gehende Uhren', 'days.js', () => {
   const { changedAt, clockIsOff } = load('days.js', '{ changedAt, clockIsOff }'), now = Date.now();
   is('eine Änderung ist nie älter als der Stand davor', [changedAt(500, 100), changedAt(500, 500), changedAt(500, 900)], [501, 501, 900]);

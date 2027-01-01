@@ -19,3 +19,11 @@ function merge(mine, theirs, base) {
   }
   return { values, at, conflicts };
 }
+
+// Ein ganzer Eintrag nach einer Änderung, für die Datenbank und für den Stand im Speicher der Seite. before: { values, at } oder null · gone: wann er gelöscht wurde, sonst 0 ·
+// mine: { values, at } oder { deleted: Zeitpunkt } → { entry, gone }, entry null: gelöscht. Gelöscht bleibt gelöscht, außer er wurde danach geändert
+const lastChange = at => Math.max(0, ...Object.values(at));
+function mergeEntry(before, gone, mine) {
+  const end = Math.max(gone, mine.deleted ?? 0), { values, at } = mine.deleted ? before ?? { values: {}, at: {} } : before ? merge(mine, before) : mine;
+  return { entry: end && lastChange(at) <= end ? null : { values, at }, gone: end };
+}

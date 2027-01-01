@@ -1,7 +1,7 @@
 // Anschluss storage im Arbeitsspeicher: hält denselben Vertrag wie port.js, nur für Prüfungen ohne Browser (Zentralkern-Architektur 10)
 import { readFileSync } from 'node:fs';
 
-const merge = new Function(`${readFileSync(new URL('../../base/merge.js', import.meta.url), 'utf8')}\nreturn merge;`)();
+const mergeEntry = new Function(`${readFileSync(new URL('../../base/merge.js', import.meta.url), 'utf8')}\nreturn mergeEntry;`)();
 const fail = (name, text = '') => { throw new DOMException(text, name); };
 
 export function create() {
@@ -20,15 +20,19 @@ export function create() {
         const copy = structuredClone(changes), entries = new Map(data.entries), deleted = new Map(data.deleted), copies = [...data.copies];
         for (const [id, mine] of Object.entries(copy)) {
           const found = entries.get(id), before = isEntry(found) ? found : null; if (found !== undefined && !before) copies.push({ id, value: found, at: Date.now() });
-          const end = Math.max(deleted.get(id) ?? 0, mine.deleted ?? 0), { values, at } = mine.deleted ? before ?? { at: {} } : before ? merge(mine, before) : mine;
-          if (end) deleted.set(id, end);
-          if (end && Math.max(0, ...Object.values(at)) <= end) entries.delete(id); else entries.set(id, { values, at });
+          const next = mergeEntry(before, deleted.get(id) ?? 0, mine);
+          if (next.gone) deleted.set(id, next.gone);
+          if (next.entry) entries.set(id, next.entry); else entries.delete(id);
         }
         if (device.databaseFull) fail('QuotaExceededError');
         Object.assign(data, { entries, deleted, copies });
       },
       async recover() {},   // hier wird nie mittendrin beendet
       async read(id) { const e = data.entries.get(id) ?? null; if (e !== null && !isEntry(e)) fail('NotReadableError'); return structuredClone(e); },
+      async readAll() {
+        const sorted = map => [...map].sort(([a], [b]) => a < b ? -1 : 1), good = sorted(data.entries).filter(([, e]) => isEntry(e));
+        return structuredClone({ entries: Object.fromEntries(good), deleted: Object.fromEntries(sorted(data.deleted)), unreadable: sorted(data.entries).filter(([, e]) => !isEntry(e)).map(([id]) => id), pending: [] });
+      },
       async writeFile(id, file) { if (device.databaseFull) fail('QuotaExceededError'); if (file === null) data.files.delete(id); else data.files.set(id, file); },
       async readFile(id) { return data.files.get(id) ?? null; },
       async copies() { return structuredClone(data.copies); },

@@ -42,10 +42,16 @@ export async function contract(port, t, device) {
   await s.write({ b: { deleted: 5 } }); t.same('älteres Löschen nimmt nichts weg', (await s.read('b'))?.values, { t: 'neu' }); await s.write({ nie: { deleted: 5 } }); await s.write({ nie: E({ t: 1 }, 4) }); t.same('vor dem Eintrag gelöscht', await s.read('nie'), null);
   await s.write({ frist: { deleted: 9 } }); await s.write({ frist: { deleted: 5 } }); await s.write({ frist: E({ t: 1 }, 7) }); t.same('es gilt das späteste Löschen', await s.read('frist'), null);
   await s.write({ ohne: { values: { t: 'alt' }, at: {} } }); await s.write({ ohne: { values: { t: 'neu' }, at: {} } }); t.same('ohne Zeitpunkte gilt, was zuletzt geschrieben wird', (await s.read('ohne')).values, { t: 'neu' });
+  // Alles auf einmal
+  const w = port.openStore('alles'), nothing = { entries: {}, deleted: {}, unreadable: [], pending: [] }; t.same('leere Datenbank', await w.readAll(), nothing);
+  await w.write({ c: E({ t: 3 }, 1), a: E({ t: 1 }, 1), b: E({ t: 2 }, 1), d: { deleted: 7 } }); await w.write({ b: { deleted: 5 } });
+  const every = await w.readAll(); t.same('alle Einträge und was gelöscht ist, sortiert nach Kennung', [every, Object.keys(every.entries)], [{ entries: { a: E({ t: 1 }, 1), c: E({ t: 3 }, 1) }, deleted: { b: 5, d: 7 }, unreadable: [], pending: [] }, ['a', 'c']]);
+  every.entries.a.values.t = 99; t.same('jedes Lesen gibt eine eigene Kopie', (await w.readAll()).entries.a.values.t, 1);
   // Dateien
   await s.writeFile('f', new Blob([new Uint8Array([0, 200, 3])], { type: 'image/png' })); const f = await s.readFile('f'); t.same('Datei mit Art', [f.type, ...new Uint8Array(await f.arrayBuffer())], ['image/png', 0, 200, 3]); await device('Datei voll'); await t.fails('Datei passt nicht', () => s.writeFile('f', new Blob(['neu'])), 'QuotaExceededError'); await device('wieder frei'); t.same('Datei passt nicht: die alte bleibt', (await s.readFile('f')).size, 3); await s.writeFile('f', null); t.same('Datei gelöscht', await s.readFile('f'), null);
   // Unlesbares
-  t.same('keine Kopie ohne Anlass', await s.copies(), []); await device('Eintrag unlesbar'); await t.fails('unlesbarer Eintrag', () => s.read('kaputt'), 'NotReadableError'); await s.write({ kaputt: E({ t: 1 }, 1) });
+  t.same('keine Kopie ohne Anlass', await s.copies(), []); await device('Eintrag unlesbar'); const rest = await s.readAll(); t.same('alles lesen: Unlesbares hält die anderen nicht auf und wird genannt', [rest.unreadable, rest.entries.kaputt ?? null, rest.entries.e7.values.n], [['kaputt'], null, 7]);
+  await t.fails('unlesbarer Eintrag', () => s.read('kaputt'), 'NotReadableError'); await s.write({ kaputt: E({ t: 1 }, 1) });
   t.same('Unlesbares bleibt als Kopie', [(await s.read('kaputt')).values, (await s.copies()).map(({ id, value }) => [id, value])], [{ t: 1 }, [['kaputt', { alt: 'Rom' }]]]);
   await device('Eintrag unlesbar'); await s.write({ kaputt: { deleted: 9 } }); t.same('auch beim Löschen', [await s.read('kaputt'), (await s.copies()).length], [null, 2]);
 }
@@ -132,6 +138,26 @@ export const browser = {
       const w = __ports.port.openStore('neu'), open = IDBFactory.prototype.open; IDBFactory.prototype.open = () => { throw new DOMException('weg', 'UnknownError'); }; const e = await w.write({ a: E({ t: 1 }, 1) }).then(() => null, e => e.name); IDBFactory.prototype.open = open; return [e, await w.recover().then(async () => (await w.read('a')).values.t, e => e.name)];
     }), ['UnknownError', 1]);
   },
+  'Alles lesen': async ({ page, t }) => {
+    await ready(page); t.same('gibt der Browser einen Eintrag nicht her, kommen die anderen trotzdem', await page.evaluate(async () => {
+      await s.write({ a: E({ t: 1 }, 1), b: E({ t: 2 }, 1), c: E({ t: 3 }, 1) }); const p = IDBObjectStore.prototype, { get, getAll } = p, broken = () => { throw new DOMException('weg', 'DataError'); };
+      p.getAll = function (...a) { return this.name === 'entries' ? broken() : getAll.apply(this, a); }; p.get = function (id) { return this.name === 'entries' && id === 'b' ? broken() : get.call(this, id); };
+      const r = await s.readAll(); Object.assign(p, { get, getAll }); return [Object.keys(r.entries), r.unreadable, (await s.read('b')).values.t, (await s.copies()).length];
+    }), [['a', 'c'], ['b'], 2, 0]);
+    t.same('ist die ganze Datenbank weg, ist das ein Fehler und keine leere App', await page.evaluate(async () => {
+      const p = IDBObjectStore.prototype, { get, getAll } = p; p.get = p.getAll = () => { throw new DOMException('Verbindung weg', 'UnknownError'); }; const e = await s.readAll().then(() => null, e => e.name); Object.assign(p, { get, getAll });
+      const open = IDBFactory.prototype.open; IDBFactory.prototype.open = () => { throw new DOMException('weg', 'UnknownError'); }; const f = await __ports.port.openStore('neu').readAll().then(() => null, e => e.name); IDBFactory.prototype.open = open; return [e, f];
+    }), ['UnknownError', 'UnknownError']);
+    t.same('dasselbe, wenn nur noch das Lesen der Einträge scheitert und danach die Verbindung weg ist', await page.evaluate(async () => {
+      const p = IDBObjectStore.prototype, { get, getAll } = p; p.get = () => { throw new DOMException('Verbindung weg', 'UnknownError'); }; p.getAll = function (...a) { return this.name === 'entries' ? p.get() : getAll.apply(this, a); };
+      const e = await s.readAll().then(() => null, e => e.name); Object.assign(p, { get, getAll }); return e;
+    }), 'UnknownError');
+    t.same('Notizen, die nicht in die Datenbank passen, gehören trotzdem dazu', await page.evaluate(async () => {
+      const put = IDBObjectStore.prototype.put, note = (n, v) => localStorage.setItem(`packliste.pending.${n}`, JSON.stringify(v)); await s.write({ d: { deleted: 5 } });
+      note(1, { a: E({ t: 10 }, 2), neu: E({ t: 4 }, 2) }); note(2, { c: { deleted: 9 }, d: E({ t: 1 }, 4) }); localStorage.setItem('packliste.pending.3', '{"x'); IDBObjectStore.prototype.put = IDBObjectStore.prototype.add = () => { throw new DOMException('voll', 'QuotaExceededError'); };
+      const e = await s.recover().then(() => null, e => e.name), r = await s.readAll(); IDBObjectStore.prototype.put = put; return [e, Object.fromEntries(Object.entries(r.entries).map(([id, x]) => [id, x.values.t])), r.deleted, r.pending.sort(), notes().length];
+    }), ['QuotaExceededError', { a: 10, b: 2, neu: 4 }, { c: 9, d: 5 }, ['a', 'c', 'd', 'neu'], 3]);
+  },
   'Name der Datenbank': async ({ page, t }) => t.same('ist die Kennung der App', await page.evaluate(async () => { for (const app of ['packliste', 'packliste-test']) await __ports.port.openStore(app).copies(); return (await indexedDB.databases()).map(d => d.name).sort(); }), ['packliste', 'packliste-test']),
   'Neuere Fassung der Datenbank': async ({ page, t }) => {
     await ready(page); t.same('ein offenes Fenster hält das Anheben nicht auf', await page.evaluate(async () => {
@@ -149,7 +175,7 @@ export const browser = {
   },
 };
 
-const PORT = 'ports/storage/port.js', STORE = 'ports/storage/store.js';
+const PORT = 'ports/storage/port.js', STORE = 'ports/storage/store.js', MERGE = 'base/merge.js';
 export const faults = {
   'null': { file: PORT, find: 'localStorage.getItem(key))', replace: "localStorage.getItem(key) ?? '')", expect: 'unbekannter Schlüssel' },
   'leerer Text': { file: PORT, find: 'localStorage.getItem(key))', replace: 'localStorage.getItem(key) || null)', expect: 'leerer Text' },
@@ -163,19 +189,19 @@ export const faults = {
   'nicht gefragt': { file: PORT, find: ' || await navigator.storage.persist()', replace: '', expect: 'dauerhafter Speicher gewährt' },
   'Antwort nicht gelesen': { file: PORT, find: 'await navigator.storage.persist()', replace: 'navigator.storage.persist()', expect: 'nicht gewährt' },
   'zweimal gefragt': { file: PORT, find: 'await navigator.storage.persisted() || ', replace: '', expect: 'fragt nicht noch einmal' },
-  'ohne Zusammenführen': { file: STORE, find: 'before ? merge(mine, before) : mine', replace: 'mine', expect: 'Feld für Feld' },
+  'ohne Zusammenführen': { file: MERGE, find: 'before ? merge(mine, before) : mine', replace: 'mine', expect: 'Feld für Feld' },
   'zwei Vorgänge statt einem': { file: STORE, find: 'note(key, copy); await commit(copy);', replace: "note(key, copy); for (const id in copy) { const e = copy[id].deleted ? null : await get('entries', id); if (isEntry(e)) { const { values, at } = merge(copy[id], e); await change(['entries'], (_, x) => { x.put({ values, at }, id); }); delete copy[id]; } } await commit(copy);", expect: 'Zwei Fenster' },
   'halb geschrieben': { file: STORE, find: 'catch (e) { cause ??= e; t.abort(); }', replace: 'catch (e) { }', expect: 'Datenbank voll: kein' },
   'Notiz statt Fehler': { file: STORE, find: 'await commit(copy); forget(key);', replace: 'await commit(copy).catch(() => {}); forget(key);', expect: 'der Fehler kommt an' },
   'Form nicht geprüft': { file: STORE, find: 'if (!isChange(changes)) throw', replace: 'if (false) throw', expect: 'unbrauchbarer Eintrag' },
   'keine eigene Kopie': { file: STORE, find: 'copy = structuredClone(changes)', replace: 'copy = changes', expect: 'gehört nicht dazu' },
   'eine Datenbank für alle': { file: STORE, find: 'indexedDB.open(app, 1)', replace: "indexedDB.open('alle', 1)", expect: 'Name der Datenbank' },
-  'früheres Löschen gilt': { file: STORE, find: 'Math.max(gone.result ?? 0, mine.deleted ?? 0)', replace: '(mine.deleted ?? gone.result ?? 0)', expect: 'es gilt das späteste Löschen' },
-  'verkehrt herum zusammengeführt': { file: STORE, find: 'merge(mine, before)', replace: 'merge(before, mine)', expect: 'ohne Zeitpunkte gilt' },
+  'früheres Löschen gilt': { file: MERGE, find: 'Math.max(gone, mine.deleted ?? 0)', replace: '(mine.deleted ?? gone)', expect: 'es gilt das späteste Löschen' },
+  'verkehrt herum zusammengeführt': { file: MERGE, find: 'merge(mine, before)', replace: 'merge(before, mine)', expect: 'ohne Zeitpunkte gilt' },
   'eine Notiz hält die anderen auf': { file: STORE, find: 'catch (e) { error ??= e; }', replace: 'catch (e) { throw e; }', expect: 'Eine Notiz scheitert' },
   'Gelöschtes kommt wieder': { file: STORE, find: 'gone.result ?? 0', replace: '0', expect: 'gelöscht bleibt gelöscht' },
-  'Löschen gewinnt immer': { file: STORE, find: 'if (end && last(at) <= end)', replace: 'if (end)', expect: 'danach geändert gilt' },
-  'Notiz bringt Gelöschtes': { file: STORE, find: 'if (end) deleted.put(end, id);', replace: '', expect: 'bringen Gelöschtes nicht zurück' },
+  'Löschen gewinnt immer': { file: MERGE, find: 'end && lastChange(at) <= end', replace: 'end', expect: 'danach geändert gilt' },
+  'Notiz bringt Gelöschtes': { file: STORE, find: 'if (next.gone) deleted.put(next.gone, id);', replace: '', expect: 'bringen Gelöschtes nicht zurück' },
   'fremde Notiz': { file: STORE, find: 'const prefix = `${app}.pending.`', replace: 'const prefix = app', expect: 'fremde Notizen bleiben' },
   'Foto als Text': { file: STORE, find: 'bytes: await file.arrayBuffer()', replace: 'bytes: await file.text()', expect: 'Datei mit Art' },
   'Art fehlt': { file: STORE, find: 'new Blob([f.bytes], { type: f.type })', replace: 'new Blob([f.bytes])', expect: 'Datei mit Art' },
@@ -189,5 +215,10 @@ export const faults = {
   'unlesbare Notiz weg': { file: STORE, find: '{ setAside(unreadable, key, text); }', replace: '{ }', expect: 'Unlesbare Notiz' },
   'Abbruch als AbortError': { file: STORE, find: "t.error && t.error.name !== 'AbortError' ? t.error : new Error('Die Datenbank hat das Schreiben abgebrochen')", replace: "t.error ?? new DOMException('', 'AbortError')", expect: 'kein AbortError' },
   'nach einem Fehler tot': { file: STORE, find: '.catch(e => { opening = null; throw e; })', replace: '', expect: 'danach geht es wieder' },
+  'ein Eintrag hält alle auf': { file: STORE, find: "all('entries', 'getAll').catch(() => null)", replace: "all('entries', 'getAll')", expect: 'Alles lesen: bricht ab' },
+  'Unlesbares verschwiegen': { file: STORE, find: 'else unreadable.push(id);', replace: '', expect: 'hält die anderen nicht auf' },
+  'Gelöschtes nicht gelesen': { file: STORE, find: 'deleted = Object.fromEntries(goneIds.map((id, i) => [id, times[i]]))', replace: 'deleted = {}', expect: 'was gelöscht ist' },
+  'kaputte Datenbank sieht leer aus': { file: STORE, find: "if (unreadable.length) await get('deleted', '');", replace: '', expect: 'danach die Verbindung weg ist' },
+  'liegen gebliebene Notiz nicht gezeigt': { file: STORE, find: 'pending.add(id);', replace: 'continue;', expect: 'gehören trotzdem dazu' },
   'Anheben blockiert': { file: STORE, find: 'db.onversionchange = db.onclose', replace: 'db.onclose', expect: 'Anheben' },
 };

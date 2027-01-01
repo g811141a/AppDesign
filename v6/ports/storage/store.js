@@ -3,11 +3,13 @@
 // Schreibt mehrere Einträge ganz oder gar nicht. Name der Datenbank ist die Kennung der App (16.1).
 // Lesen, Zusammenführen (base/merge.js) und Schreiben sind ein einziger Vorgang der Datenbank, deshalb überschreiben sich zwei Fenster nie.
 //   write({ id: { values, at } | { deleted: Zeitpunkt } }) · read(id) → { values, at } oder null · writeFile(id, Blob | null) · readFile(id) → Blob oder null
+//   readAll() → { entries: { id: { values, at } }, deleted: { id: Zeitpunkt }, unreadable: [id], pending: [id] }. unreadable: nicht lesbar, bleibt unangetastet.
+//     pending: steht noch in einer Notiz, weil die Datenbank sie nicht angenommen hat, ist in entries und deleted aber schon enthalten
 //   recover() beim Start: holt nach, was beim Beenden der App noch nicht fertig war
 //   copies() → [{ id, value, at }]: Unlesbares, das beiseitegelegt wurde. Überschrieben wird es nie
 //   Fehler: QuotaExceededError (voll), NotReadableError (Eintrag nicht lesbar), alles andere unverändert
 function createStore(app) {
-  const prefix = `${app}.pending.`, isObject = v => !!v && typeof v === 'object' && !Array.isArray(v), last = at => Math.max(0, ...Object.values(at));
+  const prefix = `${app}.pending.`, isObject = v => !!v && typeof v === 'object' && !Array.isArray(v);
   const isEntry = e => isObject(e?.values) && isObject(e.at) && Object.values(e.at).every(Number.isFinite);
   const isChange = c => isObject(c) && Object.values(c).every(e => isEntry(e) || e?.deleted > 0 && Number.isFinite(e.deleted));
   let opening = null;
@@ -34,15 +36,17 @@ function createStore(app) {
       const gone = deleted.get(id), old = entries.get(id);
       old.onsuccess = () => attempt(() => {                                        // gone ist dann auch schon gelesen
         const found = old.result, before = isEntry(found) ? found : null; if (found !== undefined && !before) setAside(unreadable, id, found);
-        const end = Math.max(gone.result ?? 0, mine.deleted ?? 0), { values, at } = mine.deleted ? before ?? { at: {} } : before ? merge(mine, before) : mine;
-        if (end) deleted.put(end, id);
-        if (end && last(at) <= end) entries.delete(id); else entries.put({ values, at }, id);   // gelöscht bleibt gelöscht, außer es wurde danach geändert
+        const next = mergeEntry(before, gone.result ?? 0, mine);
+        if (next.gone) deleted.put(next.gone, id);
+        if (next.entry) entries.put(next.entry, id); else entries.delete(id);
       });
     }
   });
   // Notiz in localStorage, das sofort schreibt: für den Fall, dass die App mittendrin beendet wird. Passt sie nicht hinein, wird trotzdem gespeichert.
   // Scheitert die Datenbank, bleibt die Notiz liegen, und recover() versucht es beim nächsten Start noch einmal
   const note = (key, changes) => { try { localStorage.setItem(key, JSON.stringify(changes)); } catch { /* zu groß oder gesperrt */ } };
+  const notes = () => Object.keys(localStorage).filter(k => k.startsWith(prefix)).map(key => [key, localStorage.getItem(key)]).filter(([, text]) => text !== null);   // null: ein anderes Fenster war schneller
+  const changesIn = text => { try { const changes = JSON.parse(text); return isChange(changes) ? changes : null; } catch { return null; } };
   const forget = key => { try { localStorage.removeItem(key); } catch { /* gesperrt */ } };
   return {
     async write(changes) {
@@ -52,14 +56,29 @@ function createStore(app) {
     },
     async recover() {
       let error = null;
-      for (const key of Object.keys(localStorage).filter(k => k.startsWith(prefix))) {
-        const text = localStorage.getItem(key); if (text === null) continue;       // ein anderes Fenster war schneller
-        let changes = null; try { changes = JSON.parse(text); } catch { /* unlesbar */ }
-        try { await (isChange(changes) ? commit(changes) : change(['unreadable'], (_, unreadable) => { setAside(unreadable, key, text); })); forget(key); } catch (e) { error ??= e; }
+      for (const [key, text] of notes()) {
+        const changes = changesIn(text);
+        try { await (changes ? commit(changes) : change(['unreadable'], (_, unreadable) => { setAside(unreadable, key, text); })); forget(key); } catch (e) { error ??= e; }
       }
       if (error) throw error;                                                      // erst nach allen: Eine Notiz hält die anderen nicht auf
     },
     async read(id) { const e = await get('entries', id); if (e !== null && !isEntry(e)) throw portError('NotReadableError', `Eintrag ${id}`); return e; },
+    async readAll() {
+      const db = await open(), t = db.transaction(['entries', 'deleted']), wait = r => new Promise((done, failed) => { r.onsuccess = () => done(r.result); r.onerror = e => { e.preventDefault(); failed(r.error); }; });
+      const all = async (part, way) => wait(t.objectStore(part)[way]());
+      // Gibt der Browser einen Eintrag nicht her, scheitert getAll ganz. Dann einzeln, und nur dieser fehlt
+      const [ids, found, goneIds, times] = await Promise.all([all('entries', 'getAllKeys'), all('entries', 'getAll').catch(() => null), all('deleted', 'getAllKeys'), all('deleted', 'getAll')]);
+      const values = found ?? await Promise.all(ids.map(id => get('entries', id).catch(() => null)));
+      const entries = {}, deleted = Object.fromEntries(goneIds.map((id, i) => [id, times[i]])), unreadable = [], pending = new Set();
+      ids.forEach((id, i) => { if (isEntry(values[i])) entries[id] = values[i]; else unreadable.push(id); });
+      if (unreadable.length) await get('deleted', '');                             // ist inzwischen die ganze Datenbank weg, ist das ein Fehler und kein unlesbarer Eintrag
+      for (const [, text] of notes()) for (const [id, mine] of Object.entries(changesIn(text) ?? {})) {
+        pending.add(id); const next = mergeEntry(entries[id] ?? null, deleted[id] ?? 0, mine);
+        if (next.gone) deleted[id] = next.gone;
+        if (next.entry) entries[id] = next.entry; else delete entries[id];
+      }
+      return { entries, deleted, unreadable, pending: [...pending] };
+    },
     // Fotos: nie über die Notiz, sie nimmt nur Text. Abgelegt werden Art und Bytes, denn einen Blob selbst nimmt WebKit nicht überall in die Datenbank (privates Fenster: UnknownError)
     async writeFile(id, file) { const saved = file && { type: file.type, bytes: await file.arrayBuffer() }; await change(['files'], (_, files) => { if (saved) files.put(saved, id); else files.delete(id); }); },
     async readFile(id) { const f = await get('files', id); return f && new Blob([f.bytes], { type: f.type }); },

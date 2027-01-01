@@ -1,6 +1,6 @@
 {
   "source": "fassung/5.26.0",
-  "code": "ac26ea6af1f17d52",
+  "code": "539999219a3f7996",
   "rings": {
     "listed": [],
     "withoutBase": [],
@@ -167,7 +167,7 @@
       "base": ["portError"]
     },
     "port:storage": {
-      "base": ["merge","portError"]
+      "base": ["mergeEntry","portError"]
     },
     "port:sync": {
       "base": ["changedAt","deviceName","recentlyDeletedDays","recentlyDeletedLeft"]
