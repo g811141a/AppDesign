@@ -106,7 +106,7 @@ export const faults = {
   'letztes Backup nicht gemerkt': { file: F, find: 'storagePort.writeNow(key, JSON.stringify(own));', replace: '', expect: 'übersteht den Neustart', step: 'letztes Backup gilt für dieses Gerät' },
   'Ersetzen führt zusammen': { file: F, find: '{ replace: overwrite }', replace: '{}', expect: 'wieder genau der Stand von damals', step: 'erstellen und ersetzen' },
   'Abgleichen ersetzt': { file: F, find: '{ replace: overwrite }', replace: '{ replace: true }', expect: 'beide haben alle Änderungen', step: 'zwei Geräte gleichen ab' },
-  'der Grund bleibt unbekannt': { file: 'flow/backup.js', find: 'if (!full) reportError(e);', replace: '', expect: 'an das Fehlerprotokoll', step: 'Laden scheitert aus einem anderen Grund' },
+  'der Grund bleibt unbekannt': { file: 'flow/backup.js', find: "if (!full) reportFrom('backup')(e);", replace: '', expect: 'an das Fehlerprotokoll', step: 'Laden scheitert aus einem anderen Grund' },
   'gilt schon vor dem Speichern': { file: D, find: 'const number = ++count; await store.load(changes, { replace });', replace: 'const number = ++count; apply(changes); await store.load(changes, { replace });', expect: 'eine Meldung, und alles ist wie vorher', step: 'Speicher voll beim Laden' },
   'Scheitern lässt eine Notiz liegen': { file: S, find: 'await commit(changes, { replace, kept });', replace: 'if (!replace) { await this.write(changes); return; } await commit(changes, { replace, kept });', expect: 'eine Meldung, und alles ist wie vorher', step: 'Speicher voll beim Laden' },
   'Scheitern verschwiegen': { file: B, find: 'done = await done;', replace: 'await done.catch(() => {});', expect: 'eine Meldung, und alles ist wie vorher', step: 'Speicher voll beim Laden' },

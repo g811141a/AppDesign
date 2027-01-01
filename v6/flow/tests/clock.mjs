@@ -126,7 +126,7 @@ export const faults = {
   'Reste bleiben liegen': { file: T, find: '() => data.expireItems(useDays.isOver(settings.get(\'recentlydeleted.days\') ?? 30)), ', replace: '', expect: 'nach 30 Tagen weg', step: 'Felder gelöschter Untereinträge' },
   'das andere Fenster liest nicht neu': { file: 'flow/windows.js', find: 'if (message.replaced) data.refresh(); else', replace: 'if (message.replaced) return; else', expect: 'bricht ab', step: 'Felder gelöschter Untereinträge' },
   'immer 30 Tage': { file: T, find: "settings.get('recentlydeleted.days') ?? 30", replace: '30', expect: 'nach 10 statt 30 Tagen', step: 'eine eigene Frist gilt auch für Untereinträge' },
-  'ein Fehler beim Aufräumen hält den Rest auf': { file: T, find: 'await step().catch(reportError)', replace: 'await step()', expect: 'auch wenn das Aufräumen davor scheitert', step: 'die Kopie vor dem Anheben' },
+  'ein Fehler beim Aufräumen hält den Rest auf': { file: T, find: "await step().catch(reportFrom('clock'))", replace: 'await step()', expect: 'auch wenn das Aufräumen davor scheitert', step: 'die Kopie vor dem Anheben' },
   'kein neuer Versuch': { file: T, find: 'repeat(() => unsaved.state && unsaved.retry({ reload: false }), RETRY_EVERY);', replace: '', expect: 'alle 3 Minuten', step: 'noch nicht gespeichert: die Uhr versucht es weiter' },
   'versucht es auch ohne Grund': { file: T, find: 'unsaved.state && unsaved.retry', replace: 'unsaved.retry', expect: 'danach ist Ruhe', step: 'noch nicht gespeichert: die Uhr versucht es weiter' },
   'lädt von selbst neu': { file: T, find: 'unsaved.retry({ reload: false })', replace: 'unsaved.retry()', expect: 'bricht ab', step: 'die Uhr lädt nie neu' },
