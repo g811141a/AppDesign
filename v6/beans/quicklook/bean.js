@@ -112,7 +112,7 @@ ${styleOf(it)}</head>
     .add({ id: `${prefix}.share`, label: 'Teilen', icon: 'share', execute: () => bean.share() });
   return bean;
 }
-// Abgleichbericht (R-9.4): Der Anschluss sync liefert Inhalt und Dateinamen, hier wird daraus eine Vorschau mit eigenen Befehlen (report.…). Fenster, PDF, Teilen und Meldung sind
+// Abgleichbericht (R-9.4): Die Bean backup liefert Inhalt und Dateinamen, hier wird daraus eine Vorschau mit eigenen Befehlen (report.…). Fenster, PDF, Teilen und Meldung sind
 // wie bei der Ausgabe, das PDF ist hoch, der Titel des Fensters ist der des Berichts
 reportViewer = item => createQuicklook({ item: () => { const it = item(); return { ...it, [PREVIEW_TITLE]: it.title }; }, commands: createCommands(), prefix: 'report' });
 

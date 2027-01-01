@@ -3,7 +3,7 @@
 // Seit 5.11.0 (APD-142 Schritt 4 mit APD-148, Wortlaut freigegeben APD-142/J-11): der ganze Ablauf von 15.19 – bis Reiselogbuch 3.67.0 und zur Vorlage von
 // 5.10.0 schrieb jede App ihn selbst mit den Bausteinen backupFileOf, backupTileHtml, backupMenuEntries, readBackup und glassFromBackup. Kein direktes
 // Vorbild bei Apple, nach der Aufgabe benannt (Bestandsaufnahme B-84); Teilen-Menü und Dateien-App wie HIG ‚Activity views‘ und ‚File management‘.
-// Die Daten kommen aus der AD-Bean storage, Abfrage, Abgleich und Ergebnis aus createSync (15.18).
+// Die Daten kommen aus der AD-Bean storage, das Zusammenführen aus createSync (15.18). Abfrage, Ergebnis und Bericht dazu stehen in report.js.
 //   - Kachel und Mehr-Menü (R-9.1): tileHtml() setzt die App in den Fuß der Seitenleiste bzw. Startliste – die Kachel steht nur, solange heute auf diesem
 //     Gerät noch kein Backup erstellt wurde und die Liste list nicht leer ist; ihre Schaltfläche (#hintBackup) bindet die Bean selbst (APD-142/W-27).
 //     menuItems(anchor): ‚Backup erstellen‘ (darunter ‚Letztes Backup …‘, bei leerer Liste gesperrt) und ‚Backup laden‘.
@@ -146,7 +146,7 @@ function backupFileOf(app, data) {
 // Backup-Datei lesen und prüfen; Ergebnis { data, savedAt, savedOn } – Fehler mit verständlichem Grund.
 async function readBackup(file, list) {
   let data;
-  try { data = JSON.parse(await file.text()); } catch (e) { throw new Error('Die Datei ist kein Backup (kein lesbarer Inhalt).'); }
+  try { data = JSON.parse(await filesPort.read(file)); } catch (e) { throw new Error('Die Datei ist kein Backup (kein lesbarer Inhalt).'); }
   if (!data || !Array.isArray(data[list]) || data[list].some(e => !e || typeof e !== 'object')) throw new Error('Die Datei ist kein Backup dieser App.');
   const savedAt = data.savedAt || file.lastModified, savedOn = data.savedOn;
   delete data.savedAt; delete data.savedOn;

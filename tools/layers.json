@@ -31,7 +31,6 @@
     "beans/sheet/bean.js": {"onDialogOpen":2,".ad-guidedform-on":1},
     "beans/sidebarlist/bean.css": {".ad-pathmonitor-line":3},
     "beans/splitview/bean.css": {".ad-scrollview-buttons":2,".ad-scrollview-fastscroll":2,".ad-navigationbar":1},
-    "beans/splitview/bean.js": {".ad-segmentedcontrol":1,".ad-scrollview-buttons":3,".ad-scrollview-fastscroll":1,".ad-searchfield-box":1,".ad-navigationbar":1},
-    "ports/sync/port.js": {"dateformatter":4,"presentation":2}
+    "beans/splitview/bean.js": {".ad-segmentedcontrol":1,".ad-scrollview-buttons":3,".ad-scrollview-fastscroll":1,".ad-searchfield-box":1,".ad-navigationbar":1}
   }
 }

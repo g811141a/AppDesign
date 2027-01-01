@@ -1,6 +1,6 @@
 {
   "source": "fassung/5.26.0",
-  "code": "776c6fa844c87423",
+  "code": "ab81687cfabd3698",
   "rings": {
     "listed": [],
     "withoutBase": [],
@@ -32,12 +32,14 @@
     },
     "backup": {
       "appearance": ["appearance"],
-      "base": ["deviceName","dlg","esc","ic","shareResultText"],
+      "base": ["deviceName","dlg","esc","ic","outputCss","shareResultText"],
       "dateformatter": ["dateformatter"],
       "notice": ["createNotice"],
       "pathmonitor": ["pathmonitor"],
+      "port:files": ["filesPort"],
       "port:share": ["shareFiles"],
       "port:storage": ["pageStorage"],
+      "port:sync": ["filled","syncViews"],
       "presentation": ["presentation"]
     },
     "base": {},
@@ -131,9 +133,7 @@
       "base": ["merge","portError"]
     },
     "port:sync": {
-      "base": ["deviceName","esc","outputCss","recentlyDeletedDays","recentlyDeletedLeft"],
-      "dateformatter": ["dateformatter"],
-      "presentation": ["presentation"]
+      "base": ["deviceName","recentlyDeletedDays","recentlyDeletedLeft"]
     },
     "port:update": {
       "base": ["portError"]
@@ -147,12 +147,12 @@
       "sourcehighlight": ["sourcehighlight"]
     },
     "quicklook": {
+      "backup": ["reportViewer"],
       "base": ["dlg","esc","shareResultText"],
       "commands": ["createCommands"],
       "notice": ["createNotice"],
       "port:print": ["printPort"],
       "port:share": ["shareFiles"],
-      "port:sync": ["reportViewer"],
       "presentation": ["presentationEmit","presentationListen"],
       "sheet": ["dlgHead"]
     },
