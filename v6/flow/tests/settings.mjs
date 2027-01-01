@@ -26,5 +26,5 @@ export const faults = {
   'nicht nach jeder Änderung gelesen': { file: P, find: '{ configurable: true, get: () => Object.fromEntries(Object.entries(data.settings).filter(([key, value]) => fits(key, value))) }', replace: '{ configurable: true, value: Object.fromEntries(Object.entries(data.settings).filter(([key, value]) => fits(key, value))) }', expect: 'dann der Benutzer', step: 'eingestellt und wieder da' },
   'Unbekanntes gilt': { file: P, find: '.filter(([key, value]) => fits(key, value))', replace: '', expect: 'aus einer neueren App', step: 'falsch und unbekannt' },
   'nicht geprüft': { file: D, find: 'if (value !== undefined) checkSetting(key, value);', replace: '', expect: 'ein Fehler nennt den Vorschlag', step: 'falsch und unbekannt' },
-  'steht unter den Einträgen': { file: D, find: '.filter(e => !isOwn(e.id))', replace: '', expect: 'zuerst gilt die App', step: 'eingestellt und wieder da' },
+  'steht unter den Einträgen': { file: D, find: 'found?.entry && !found.bin && !isOwn(id)', replace: 'found?.entry && !found.bin', expect: 'zuerst gilt die App', step: 'eingestellt und wieder da' },
 };

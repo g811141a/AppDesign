@@ -60,7 +60,7 @@ export const faults = {
   'Grund fehlt': { file: C, find: '{ enabled: false, subtitle: reason }', replace: '{ enabled: false }', expect: 'Menü blass mit Grund', step: 'geht gerade nicht' },
   'Löschen ist nicht rot': { file: C, find: "...c.role === 'delete' || c.final ?", replace: '...c.final ?', expect: 'Löschen und was nachfragt rot', step: 'Löschen steht rot im Menü' },
   'nicht neu gefragt': { file: C, find: 'data.entries; commandsBean.revalidate();', replace: 'commandsBean.revalidate();', expect: 'nach der Änderung von selbst', step: 'geht gerade nicht' },
-  'am Weg vorbei': { file: W, find: 'data: { get, add, update, remove, get entries() { return change.entries; } }', replace: 'data', expect: 'angelegt, gelöscht, geändert', step: 'mehrere Einträge, scheitert mittendrin' },
+  'am Weg vorbei': { file: W, find: 'data: { get, add, update, remove, restore, purge, get entries() { return change.entries; } }', replace: 'data', expect: 'angelegt, gelöscht, geändert', step: 'mehrere Einträge, scheitert mittendrin' },
   'Fehler verschluckt': { file: C, find: 'if (result.error && !result.error.errors) reportError(result.error);', replace: '', expect: 'Code der App ist zu finden', step: 'mehrere Einträge, scheitert mittendrin' },
   'zu früh gemeldet': { file: W, find: "data.unsaved.some(one => ids.includes(one)) ? 'unsaved' : 'done'", replace: "'done'", expect: 'wird nicht gemeldet', step: 'speichern scheitert nach einem Befehl' },
   'zweimal ausgeführt': { file: C, find: 'if (running.has(key))', replace: 'if (false)', expect: 'es entsteht nur einer', step: 'doppelt getippt' },

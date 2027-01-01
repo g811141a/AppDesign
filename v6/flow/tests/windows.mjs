@@ -48,7 +48,7 @@ export const cases = {
 
 const W = 'flow/windows.js', D = 'flow/data.js', P = 'flow/persistence.js';
 export const faults = {
-  'nichts gesagt': { file: W, find: 'channel.postMessage({ format: store.format, changes });', replace: '', expect: 'geändert, gelöscht, angelegt', step: 'das andere Fenster zeigt es von selbst' },
+  'nichts gesagt': { file: W, find: 'channel.postMessage({ format: store.format, changes, replaced });', replace: '', expect: 'geändert, gelöscht, angelegt', step: 'das andere Fenster zeigt es von selbst' },
   'ein Kanal für alle': { file: W, find: '`${app}.changes`', replace: "'changes'", expect: 'hören einander nicht', step: 'zwei Apps unter derselben Adresse' },
   'hinter dem Fenster bewegt es sich': { file: D, find: 'if (!incoming.length || waiting() || typing()) return;', replace: 'if (!incoming.length || typing()) return;', expect: 'solange das Fenster offen ist', step: 'gelöscht, was im anderen gerade offen ist' },
   'beim Tippen bewegt es sich': { file: D, find: 'if (!incoming.length || waiting() || typing()) return;', replace: 'if (!incoming.length || waiting()) return;', expect: 'nichts bewegt sich, der Text', step: 'mit offenem Feld' },
@@ -58,7 +58,7 @@ export const faults = {
   'Schalter hält auf': { file: P, find: '[type=checkbox], ', replace: '', expect: 'ein Schalter mit Fokus', step: 'mit offenem Feld' },
   'ohne Kanal kein Start': { file: W, find: 'try { channel = new Channel(`${app}.changes`); } catch { /* gibt es hier nicht */ }', replace: 'channel = new Channel(`${app}.changes`);', expect: 'bricht ab', step: 'ohne Kanal' },
   'nie neu gelesen': { file: W, find: 'if (!page.hidden) data.refresh();', replace: '', expect: 'beim Zurückkehren', step: 'ohne Kanal' },
-  'immer neu gezeichnet': { file: D, find: 'if (old && next.entry ? isSame(old, next.entry) : old === next.entry) continue;', replace: '', expect: 'noch einmal zurück', step: 'ohne Kanal' },
+  'immer neu gezeichnet': { file: D, find: 'old && isSameRecord(old.record, record) ? old : put(id, record)', replace: 'put(id, record)', expect: 'noch einmal zurück', step: 'ohne Kanal' },
   'nach der Frage nicht geprüft': { file: 'flow/command.js', find: 'data.draw(); no = refusal(); if (no) return no;', replace: '', expect: 'der Befehl läuft nicht mehr', step: 'während der Rückfrage gelöscht' },
   'hört weiter': { file: P, find: 'off?.(); disconnect();', replace: 'off?.();', expect: 'weder Kanal', step: 'beendet hört es nichts mehr' },
 };
