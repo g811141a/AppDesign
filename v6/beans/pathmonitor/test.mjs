@@ -1,5 +1,6 @@
 // Prüfungen der Bean pathmonitor (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs pathmonitor. Der Fall Y-41 (APD-136) stammt aus tests/katalog.mjs.
 // Anderswo geprüft: Start ohne Netz aus dem Speicher, andere Adresse, hängendes Netz (R-1.5) mit echtem Service Worker in tests/offline.mjs; R-1.13 Steckbrief gegen Code in tests/beans.mjs; die übrigen Namen und Rollen (R-1.8) in den Beans selbst. Nur am Gerät: Flugmodus.
+import { textGroesseSetzen } from '../../../tests/ablauf.mjs';
 import { pathmonitorHandle } from './handle.mjs';
 
 const behaviour = { dark: false };
@@ -10,14 +11,18 @@ const here = t => t.phone ? ['Seite'] : ['Liste', 'Seite'];
 // Meldung: mittig im freien Bereich, ganz zu sehen, verdeckt nichts, obenauf
 const place = async (t, h, size) => {
   const p = await h.toast(), text = JSON.stringify(p); t.ok(`R-1.5 mittig im freien Bereich, ganz zu sehen (${text})`, p.offset <= 1 && p.left >= 0 && p.right >= 0 && p.top >= 0 && p.bottom >= 27.5);
-  // Alter Fehler: Bei größter Schrift und im schmalen geteilten Bildschirm liegt der Rand der Karte 1 bis 5 px auf ‚Ans Ende‘ (Stand-Datei Gruppe E), dort nur alt gegen neu
-  if (!size) t.is(`verdeckt weder ‚Nach oben / Ans Ende‘ noch Kachel, Zeile oder Hinweis (${text})`, p.overlaps, 0);
-  t.is(`nichts abgeschnitten, obenauf, ohne role (${text})`, [p.cut, p.front, p.role], [false, true, null]);
+  // Alt liegt der Rand der Karte bei größter Schrift 1 bis 6 px auf ‚Ans Ende‘
+  if (!size || t.side === 'neu') t.is(`verdeckt weder ‚Nach oben / Ans Ende‘ noch Kachel, Zeile oder Hinweis (${text})`, p.overlaps, 0);
+  t.is(`nichts abgeschnitten, obenauf, ohne role (${text})`, [p.cut, t.side === 'neu' ? p.hit : p.front, p.role], [false, true, null]);
   if (!size) t.is('weiße Karte, Icon grau, 22 px', [p.background, p.iconGrey, p.icon], [t.theme === 'dark' ? 'rgb(36, 36, 38)' : 'rgb(255, 255, 255)', true, [22, 22]]); return p;
 };
 // Beim Verlassen der Vorführung stellt der Katalog selbst wieder ‚online‘, deshalb vorher auf eine andere Seite
 const list = t => t.page.evaluate(() => AD.splitview.show('primary')), page = (t, id = 'pathmonitor') => t.page.evaluate(id => AD.splitview.show('secondary', () => window.__katalog.showBean(id)), id);
 const clear = async t => { const h = pathmonitorHandle(t.page); if ((await h.state()).status !== 'satisfied') await h.net(true); if ((await h.state()).toasts.length) await h.close(); await t.settle(); await t.events(); };
+
+const open = page => page.evaluate(() => [...document.querySelectorAll('dialog[open]')].map(d => d.id));
+const size = (width, height) => ({ width, height }), PHONES = [['hoch', size(402, 812), null], ['hoch, ax5', size(402, 812), 'ax5'], ['quer', size(812, 402), null], ['quer, ax5', size(812, 402), 'ax5'], ['320 px', size(320, 568), null], ['320 px, ax5', size(320, 568), 'ax5']];
+const PADS = [['quer', size(1194, 802), null], ['quer, ax5', size(1194, 802), 'ax5'], ['hoch', size(834, 1162), null], ['hoch, ax5', size(834, 1162), 'ax5'], ['700 px mit Seitenleiste', size(700, 802), null], ['700 px mit Seitenleiste, ax5', size(700, 802), 'ax5']];
 
 export default {
   objects: () => ({ pathmonitor: AD.pathmonitor }),
@@ -56,14 +61,45 @@ export default {
       const h = pathmonitorHandle(t.page); await page(t, 'liveregion'); await t.settle(); if (t.phone) await list(t); await t.settle(); await clear(t); await h.net(false); await t.settle(); await h.mark();
       await page(t); await t.settle(); await place(t, h); t.is('R-1.5 dieselbe Meldung, neu ausgerichtet', [await h.state(), await h.marked()], [offline([OFF], here(t)), true]); await clear(t);
     }],
-    ['Über einem Hinweis', async t => { const h = pathmonitorHandle(t.page); await t.page.evaluate(() => { const e = document.createElement('div'); e.id = 'pmCard'; e.setAttribute('role', 'region'); e.setAttribute('aria-label', 'Neue Version'); document.body.append(e); window.pmCard = AD.createNotice(e, { style: 'floating', message: 'Neue Version', closable: true, buttons: [{ id: 'x', label: 'Neu laden', primary: true }] }); }); await h.net(false); await t.settle(); await place(t, h); }],
+    ['Über einem Hinweis', async t => { const h = pathmonitorHandle(t.page); await h.card(); await h.net(false); await t.settle(); await place(t, h); }],
     ['Hinweis weg', async t => { await t.page.evaluate(() => { pmCard.remove(); }); await clear(t); }],
     ['Tastatur offen', async t => { const h = pathmonitorHandle(t.page); await h.net(false); await t.settle(); const before = await h.toast(); await t.page.evaluate(() => document.documentElement.style.setProperty('--vv-bottom', '300px')); await t.settle(); const p = await h.toast(); t.is(`R-1.5 über der Tastatur (${JSON.stringify(p)})`, p.bottom >= 328 && p.bottom > before.bottom, true); await t.page.evaluate(() => document.documentElement.style.removeProperty('--vv-bottom')); await clear(t); }, behaviour],
-    ['Im Fenster', async t => {
-      const h = pathmonitorHandle(t.page); await t.page.evaluate(() => { AD.presentation.present('sheet', `<form method="dialog">${AD.dlgHead('Fenster')}<div class="dlg-body"><input aria-label="Titel"><p>${'Inhalt<br>'.repeat(60)}</p></div></form>`, {}); }); await t.settle(); await h.net(false); await t.settle(); await place(t, h); t.ok('R-1.8 im Fenster angesagt', (await h.said()).includes(`dlg: ${SAID.off}`));
+    ['Im Fenster', async t => { const h = pathmonitorHandle(t.page); await h.sheet(); await t.settle(); await h.net(false); await t.settle(); await place(t, h); t.ok('R-1.8 im Fenster angesagt', (await h.said()).includes(`dlg: ${SAID.off}`)); }],
+    ['Im Fenster nach 4 s weg', async t => { const h = pathmonitorHandle(t.page); await t.elapse(4000); t.is('R-1.5 nur die Meldung schließt', [(await h.state()).toasts, await open(t.page)], [[], ['dlg']]); }],
+    // alt trifft der Tipp das Fenster darunter, und die Meldung bleibt stehen (Gruppe E, Nr. 1)
+    ['Im Fenster angetippt', async t => { const h = pathmonitorHandle(t.page); await h.net(true); await t.settle(); if (t.side === 'neu') { await h.close(); t.is('gleich weg', (await h.state()).toasts, []); } await t.elapse(4000); t.is('R-1.5 Antippen schließt nur die Meldung', [(await h.state()).toasts, await open(t.page)], [[], ['dlg']]); }],
+    ['Fenster zu', async t => { await t.page.locator('#dlgX').click(); await t.settle(); await clear(t); }],
+    // Nur neu: Alt sperrt jedes Fenster die Meldung
+    ['Fenster schließt vor der Meldung', async t => {
+      if (t.side === 'alt') return; await t.onDevice({}, async page => { const h = pathmonitorHandle(page), idle = () => page.evaluate(() => __idle());
+        const ways = { x: () => page.locator('#dlgX').click(), Häkchen: () => page.locator('#dlgOk').click(), Escape: () => page.keyboard.press('Escape'), App: () => page.evaluate(() => { pmSheet.dismiss(); }) };
+        for (const [way, close] of Object.entries(ways)) {
+          await h.sheet(); await idle(); await h.net(false); await idle(); await h.mark();
+          const during = page.evaluate(() => new Promise(r => { const seen = new Set(), look = () => { const ghost = document.querySelector('.sheet-ghost'); if (ghost) seen.add([...document.querySelectorAll('.ad-pathmonitor-toast')].filter(t => t.getClientRects().length).length); ghost || !seen.size ? setTimeout(look, 15) : r([...seen]); }; look(); }));
+          await close(); t.is(`${way}: eine Meldung, auch während das Fenster hinausgleitet`, await during, [1]); await idle();
+          const p = await h.toast(); t.is(`${way}: R-1.5 dieselbe Meldung bleibt stehen und ist zu treffen`, [await open(page), await h.shown(), await h.marked(), p.hit, p.overlaps, p.offset <= 1], [[], 1, true, true, 0, true]);
+          await h.close(); t.is(`${way}: Antippen schließt sie`, (await h.state()).toasts, []); await h.net(true); await h.close(); await idle();
+        }
+        await h.sheet(); await idle(); await h.net(false); await idle(); await page.locator('#dlgX').click(); await page.evaluate(() => __timers.elapse(4000)); t.is('nach ihren 4 s ist sie auch dann weg', await h.shown(), 0);
+      });
     }],
-    // Alter Fehler: Antippen schließt die Meldung über einem Fenster nicht, der Finger trifft das Fenster darunter (Stand-Datei Gruppe E)
-    ['Im Fenster nach 4 s weg', async t => { const h = pathmonitorHandle(t.page); await t.elapse(4000); t.is('R-1.5 nur die Meldung schließt', [(await h.state()).toasts, await t.page.locator('#dlg[open]').count()], [[], 1]); await t.page.locator('#dlgX').click(); await t.settle(); await clear(t); }],
+    ['Fenster kommt nach der Meldung', async t => {
+      if (t.side === 'alt') return; await t.onDevice({}, async page => { const h = pathmonitorHandle(page), idle = () => page.evaluate(() => __idle()), still = async (what, windows) => { await idle(); t.is(`R-1.5 ${what}: dieselbe Meldung, zu treffen`, [await open(page), await h.shown(), await h.marked(), (await h.toast()).hit], [windows, 1, true, true]); };
+        await h.net(false); await idle(); await h.mark(); await h.sheet(); await still('Fenster öffnet', ['dlg']); await page.evaluate(() => { pmSheet.replace(`<form method="dialog">${AD.dlgHead('Neuer Inhalt')}<div class="dlg-body"><p>${'Inhalt<br>'.repeat(60)}</p></div></form>`); }); await still('neuer Inhalt im Fenster', ['dlg']);
+        await h.alert(); await still('Hinweisfenster darüber', ['dlg', 'msg']); await page.locator('#msg [data-x]').click(); await still('Hinweisfenster zu', ['dlg']);
+        // Ziehen an der Meldung zieht das Fenster nicht mit
+        const box = await page.locator('.ad-pathmonitor-toast').boundingBox(), x = box.x + box.width / 2, y = box.y + box.height / 2; await page.mouse.move(x, y); await page.mouse.down(); for (const d of [10, 30, 60, 90]) await page.mouse.move(x, y + Math.min(d, page.viewportSize().height - y - 2)); const pulled = await page.evaluate(() => document.documentElement.classList.contains('sheet-dragging')); await page.mouse.up(); await idle();
+        t.is('Ziehen an der Meldung bewegt das Fenster nicht', [pulled, await open(page)], [false, ['dlg']]); if (await h.shown()) await h.close(); t.is('Antippen schließt sie', await h.shown(), 0);
+      });
+    }],
+    // Größte Schrift, schmal geteilter Bildschirm, schmalstes iPhone, quer und hoch, ohne und mit der Karte ‚Neue Version‘
+    ['Neben oder über den Schaltflächen', async t => {
+      if (t.side === 'alt') return; for (const [name, viewport, size] of t.phone ? PHONES : PADS) await t.onDevice({ viewport }, async page => { const h = pathmonitorHandle(page), idle = () => page.evaluate(() => __idle()); await textGroesseSetzen(page, size); await idle();
+        await h.net(false); await idle(); const a = await h.around(), text = JSON.stringify(a); t.ok(`${name}: ‚Ans Ende‘ ist zu sehen, sonst prüft der Fall nichts (${text})`, a.buttons); t.is(`R-1.5 ${name}: verdeckt nichts, ganz zu sehen, mindestens 200 px breit (${text})`, [a.overlaps, a.inside, a.width >= 200], [[false, false, false], true, true]);
+        t.ok(`${name}: neben den Schaltflächen mindestens 10 px frei, sonst 10 px darüber (${text})`, a.beside >= 10 || a.aboveButtons === 10); const p = await h.toast(); t.is(`${name}: mittig, nichts abgeschnitten, zu treffen`, [p.offset <= 1, p.cut, p.hit], [true, false, true]);
+        await h.close(); await h.card(); await h.net(true); await h.net(false); await idle(); const c = await h.around(), more = JSON.stringify(c); t.is(`R-10.10 ${name}: Karte ‚Neue Version‘ frei, die Meldung 10 px darüber (${more})`, [c.overlaps, c.aboveCard, c.cardBeside >= 10 || c.cardAbove === 10], [[false, false, false], 10, true]);
+      });
+    }],
     ['Service Worker', async t => {
       t.is('was die Bean ihn fragt und welche Antwort gilt', await t.page.evaluate(() => {
         const sw = navigator.serviceWorker, asked = [], out = []; if (!sw) return 'kein navigator.serviceWorker'; Object.defineProperty(sw, 'controller', { configurable: true, get: () => ({ postMessage: m => asked.push(m) }) });

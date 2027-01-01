@@ -10,14 +10,15 @@ function placeFloatingNotice(t, stays = false) {
   const side = document.getElementById('side'), phone = document.documentElement.classList.contains('phone');
   const r = side && !side.hidden && !phone ? side.getBoundingClientRect() : null;
   const left = r && r.width ? r.right : 0;
-  // Mittig im freien Bereich; seitlich Platz für ‚Nach oben / Ans Ende‘ (72 px je Seite)
+  const free = innerWidth - left;
+  // Mittig im freien Bereich, seitlich Platz für ‚Nach oben / Ans Ende‘
   t.style.setProperty('--toast-x', Math.round((left + innerWidth) / 2) + 'px');
-  const fab = document.querySelector('.ad-scrollview-buttons:not([hidden]):not(.unavailable):not(.off)');
-  // stays: neben den Schaltflächen, wenn dort genug Platz bleibt (sie wachsen mit der Textgröße), sonst über ihnen
-  const buttons = stays ? document.querySelector('.ad-scrollview-buttons')?.getBoundingClientRect() : null;
+  // Gemessen, weil die Schaltflächen mit der Textgröße wachsen: 16 px am Rand und 12 px Abstand, mindestens 72 px je Seite. Die kurze Meldung zählt nur, was zu sehen ist
+  const buttons = document.querySelector(stays ? '.ad-scrollview-buttons' : '.ad-scrollview-buttons:not([hidden]):not(.unavailable):not(.off)')?.getBoundingClientRect();
   const margin = Math.max(144, 2 * Math.round((buttons?.width || 0) + 28));
-  const beside = stays ? !phone && innerWidth - left - margin >= 300 * (buttons?.width || 44) / 44 : fab || left || innerWidth >= 700;
-  t.style.setProperty('--toast-w', Math.max(200, Math.round(innerWidth - left - (beside ? stays ? margin : 144 : 32))) + 'px');
+  // neben den Schaltflächen, wenn dort genug Platz bleibt, sonst über ihnen
+  const beside = stays ? !phone && free - margin >= 300 * (buttons?.width || 44) / 44 : (buttons || left || innerWidth >= 700) && free - margin >= 200;
+  t.style.setProperty('--toast-w', Math.max(200, Math.round(free - (beside ? margin : 32))) + 'px');
   // Über einer festen unteren Leiste (iPhone, .bbar), sonst am unteren Rand
   // iPhone-Startliste: über der Backup-Kachel bzw. (ohne Kachel, seit 4.34.0) über der Offline-Zeile – die Meldung verdeckt sie nicht
   const bar = document.querySelector('.bbar')?.getBoundingClientRect();

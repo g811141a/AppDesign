@@ -25,12 +25,21 @@ function createPathmonitor(root) {
     t.innerHTML = offline()
       ? `${ic('wifi-off')}<div><b>Du bist offline</b><small>Die App arbeitet weiter; alles bleibt auf diesem Gerät.</small></div>`
       : `${ic('wifi')}<div><b>Wieder online</b></div>`;
-    // Über einem offenen Fenster sichtbar (oberste Ebene), ohne etwas zu sperren
+    // Oberste Ebene des Browsers, ohne etwas zu sperren. Ein Fenster sperrt alles außerhalb, deshalb liegt die Meldung im obersten offenen Fenster und
+    // wechselt mit: Öffnet sich eines, schließt es oder bekommt es neuen Inhalt, bleibt sie stehen und lässt sich antippen
     if (t.showPopover) t.popover = 'manual';
-    root.appendChild(t);
-    try { t.showPopover?.(); } catch {}
+    const attach = () => {
+      const host = msg.open ? msg : dlg.open ? dlg : root;
+      if (t.parentNode === host) return;
+      t.toggleAttribute('data-eigene-geste', host !== root);   // Ziehen an der Meldung zieht das Fenster nicht mit
+      host.append(t);
+      try { t.showPopover?.(); } catch {}
+    };
+    attach();
+    const windows = new MutationObserver(attach);
+    windows.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['open'] });
     const stopPlacing = keepPlaced(t, root);
-    const close = toastClose = () => { stopPlacing(); t.remove(); toastClose = null; };
+    const close = toastClose = () => { windows.disconnect(); stopPlacing(); t.remove(); toastClose = null; };
     t.onclick = close;
     toastTimer = setTimeout(close, 4000);
     // R-1.8 (seit 4.35.0, V13): angesagt über den Ansage-Bereich (auch bei offenem Fenster), die Meldung selbst ohne role="status"
