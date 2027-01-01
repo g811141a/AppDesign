@@ -20,6 +20,9 @@ export const pathmonitorHandle = page => ({
   }),
   // zu sehende Meldungen, auch im Abbild eines Fensters, das gerade hinausgleitet
   shown: () => page.evaluate(TOAST => [...document.querySelectorAll(TOAST)].filter(t => t.getClientRects().length).length, TOAST),
+  // Fläche der Meldung samt Schatten für die gewollten Unterschiede im Bild: ein leeres <style>, das übergeht der Vergleich, zu sehen ist es nicht
+  area: () => page.evaluate(TOAST => { const r = document.querySelector(TOAST).getBoundingClientRect(), a = document.querySelector('#pmArea') ?? document.body.appendChild(Object.assign(document.createElement('style'), { id: 'pmArea' }));
+    a.style.cssText = `display:block;position:fixed;opacity:0;pointer-events:none;left:${r.left - 14}px;top:${r.top - 4}px;width:${r.width + 28}px;height:${r.height + 26}px`; }, TOAST),
   // ‚Nach oben / Ans Ende‘ und die Karte ‚Neue Version‘: Breite, was übereinander liegt, und wie weit die Meldung über ihnen steht
   around: () => page.evaluate(TOAST => { const box = s => { const e = document.querySelector(s); return e?.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' ? e.getBoundingClientRect() : null; }, cross = (a, b) => Boolean(a && b && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top);
     const t = box(TOAST), b = box('.ad-scrollview-buttons'), c = box('.ad-notice.floating'), gap = (a, b) => a && b ? Math.round(b.top - a.bottom) : null;
