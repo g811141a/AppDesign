@@ -59,6 +59,8 @@ flow.text(id)                         // ist auch der Titel des Hinweisfensters 
 2. **Ein unlesbarer Eintrag steht auch nicht im Backup.** Der freigegebene Text sagt das nicht. Empfehlung: so lassen, er rät schon zum letzten Backup.
 3. **Ist `localStorage` voll,** zeigt `storage` nach ‚Backup erstellen‘ noch ‚Nicht gespeichert … Bitte ein Backup erstellen.‘, denn die Zeit des letzten Backups passt nicht hinein. Empfehlung: in Apps mit Beschreibung weglassen, das braucht eine Freigabe.
 4. **‚Erneut versuchen‘ zeigt nicht, dass es wieder nicht geklappt hat,** nur VoiceOver sagt es. Empfehlung: so lassen, die Leiste bleibt ja stehen.
+5. **Der Titel ‚Noch nicht gespeichert‘ ist im Hinweisfenster am iPhone abgeschnitten** (‚Noch nicht gespei…‘, im Bild zu sehen), in der Leiste steht er ganz. Ein langer Befehlsname träfe das auch. Empfehlung: Der Titel der Bean `alert` bricht in zwei Zeilen um. Das sieht man auch in den heutigen Apps, deshalb nicht eingebaut.
+6. **Am iPhone stehen die Schaltflächen der Leiste bündig mit dem Text,** im Muster mit dem Zeichen davor. So regelt es die Bean `notice` für jede Leiste. Empfehlung: so lassen.
 
 ## Vorschläge für die Zentralkern-Architektur
 
@@ -67,3 +69,21 @@ flow.text(id)                         // ist auch der Titel des Hinweisfensters 
 - **6.9,** neu nach ‚Scheitert das Speichern‘: ‚**Scheitert der Befehl** oder gibt es den Eintrag nicht mehr, sagt es ein Hinweisfenster mit dem Namen des Befehls. Klappt er, erscheint nichts.‘
 - **11.1,** neu: ‚`#on` nennt das Gerät der letzten Änderung. Es entscheidet keinen Abgleich.‘
 
+## Prüfungen
+
+Schlussläufe am 01.01.2027:
+
+| Prüfung | Ergebnis |
+|---|---|
+| `tests/flow.mjs`, hell und dunkel, alle 15 Aufgaben | in Chromium und WebKit je 221 Fälle grün, 78 bis 92 s |
+| `tests/flow.mjs --countercheck` | in WebKit wird jede der 332 Gegenproben rot. In Chromium nannten 5 eine alte Stelle im Code, angepasst und einzeln nachgeprüft |
+| `tools/mutation.mjs` | 33 Teile, rund 3.900 eingebaute Fehler. 11 waren zuerst unbemerkt (`data`, `backupfile`), nach neuen Fällen dort 0 |
+| `tests/generated.mjs`, `--gegenprobe` | grün, jede Gegenprobe rot |
+| `tests/bean.mjs notice storage backup recentlydeleted quicklook application appearance emojibar keyboardlayoutguide alert commands`, alt gegen neu | in beiden Browsern grün. Neu ist nur ‚sticky‘ bei `notice` |
+| `tests/listener-order.mjs` | in beiden Browsern alle 47 Reihenfolgen gleich |
+| `tests/ports.mjs storage sync`, `storage --countercheck` | in beiden Browsern grün, jede Gegenprobe rot |
+| `tests/` zu `beans`, `layers`, `assemble`, `mutation`, alle `--check` | grün, in `tools/layers.json` keine neue Ausnahme |
+
+- **Zuerst rot:** Prüfung und Code entstanden zusammen, dort zeigen es die Gegenproben.
+- **Angepasste Prüfungen:** Wo `kept` `false` ist, steht jetzt ein Hinweisfenster offen. Drei Fälle schließen es, bevor sie weitermachen.
+- **Nicht geprüft:** das Reiselogbuch in einer Kopie mit `v6/`, der volle Lauf aller Beans, die Gegenproben der Beans außer der neuen bei `notice`, echtes VoiceOver, nichts am Gerät. Zwei Geräte sind ein nachgestelltes Backup mit anderem Namen.
