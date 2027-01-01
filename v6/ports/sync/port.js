@@ -41,36 +41,49 @@ const syncPort = {
     const metaTime = (e, k) => typeof e.metaAt === 'number' ? e.metaAt : e.metaAt?.[k] || 0;
     const subTime = (e, key, k) => { const a = e[subAt]?.[key]; return typeof a === 'number' ? a : a?.[k] || 0; };
     const fieldState = e => ({ meta: fieldsOf(metaObj(e)), subs: Object.fromEntries(Object.entries(e[sub] || {}).map(([key, d]) => [key, fieldsOf(d)])) });
+    // der späteste lesbare Zeitpunkt, und je Kennung der vom Löschen
+    const latestOf = (...times) => Math.max(0, ...times.filter(Number.isFinite)), goneAt = data => new Map((data.deleted || []).map(x => [x?.id, x?.at]));
     // Seit 5.0.0 (APD-152): mit recentlyDeleted auch die Einträge in ‚Zuletzt gelöscht‘, mit ihrem Stand beim Löschen (deleted: true)
     const snapshot = data => {
-      const states = new Map();
-      if (recentlyDeleted) for (const x of data[recentlyDeleted] || []) if (x?.id && x.item && typeof x.item === 'object') states.set(x.id, { ...fieldState(x.item), deleted: true });
-      for (const e of data[list]) states.set(e.id, fieldState(e));
+      const states = new Map(), gone = goneAt(data);
+      if (recentlyDeleted) for (const x of data[recentlyDeleted] || []) if (x?.id && x.item && typeof x.item === 'object') states.set(x.id, { ...fieldState(x.item), deleted: true, at: latestOf(x.item.changedAt, gone.get(x.id)) });
+      for (const e of data[list]) states.set(e.id, { ...fieldState(e), at: latestOf(e.changedAt) });
       return states;
     };
     // Vergleicht mit dem zuletzt gespeicherten Stand und stempelt jedes geänderte Feld; gibt den neuen Stand zurück.
+    // Geht die Uhr nach, bekommt auch die Änderung eines späteren Stands den späteren Zeitpunkt (changedAt in base/days.js, 11.7, seit Schritt 2.3): je Feld und Unterpunkt gegenüber
+    // dessen Zeitpunkt, je Eintrag und beim Löschen gegenüber allem, was hier über den Eintrag bekannt ist (at im Stand davor, Vermerk in deleted)
     function stamp(data, before, now = Date.now(), on = deviceName()) {
       data.deleted ||= [];
-      const next = snapshot(data);
+      const next = snapshot(data), gone = goneAt(data);
+      const later = previous => changedAt(previous, now);
       for (const e of data[list]) {
         const b = before.get(e.id), a = next.get(e.id);
+        // die Zeitpunkte vor dieser Änderung, auch ein einziger für den ganzen Eintrag oder Tag (ältere Daten)
+        const was = { metaAt: e.metaAt, [subAt]: { ...e[subAt] } };
+        let newest = 0;   // neu angelegt mit einer schon gelöschten Kennung: neuer als das Löschen
+        const give = previous => { const at = later(latestOf(previous, b ? 0 : gone.get(e.id))); newest = Math.max(newest, at); return at; };
         e[subAt] ||= {};
         if (typeof e.metaAt !== 'object' || !e.metaAt) e.metaAt = {};
         // APD-152: kommt aus ‚Zuletzt gelöscht‘ zurück – die Zeitpunkte der Felder bleiben, nur changedAt/changedOn sind neu
         let changed = !!b?.deleted;
         for (const k of new Set([...Object.keys(b?.meta || {}), ...Object.keys(a.meta)])) {
-          if (!b || b.meta[k] !== a.meta[k]) { e.metaAt[k] = now; changed = true; }
+          if (!b || b.meta[k] !== a.meta[k]) { e.metaAt[k] = give(metaTime(was, k)); changed = true; }
         }
         for (const key of new Set([...Object.keys(b?.subs || {}), ...Object.keys(a.subs)])) {
           const bs = b?.subs[key] || {}, as = a.subs[key] || {};
           for (const k of new Set([...Object.keys(bs), ...Object.keys(as)])) {
-            if (bs[k] !== as[k]) { if (typeof e[subAt][key] !== 'object' || !e[subAt][key]) e[subAt][key] = {}; e[subAt][key][k] = now; changed = true; }
+            if (bs[k] !== as[k]) { if (typeof e[subAt][key] !== 'object' || !e[subAt][key]) e[subAt][key] = {}; e[subAt][key][k] = give(subTime(was, key, k)); changed = true; }
           }
         }
-        if (changed) { e.changedAt = now; e.changedOn = on; }
+        if (changed) { e.changedAt = Math.max(later(latestOf(e.changedAt, b?.at)), newest); e.changedOn = on; a.at = e.changedAt; }
       }
       // gelöscht: vorher in der Liste, jetzt nicht mehr (auch nach ‚Zuletzt gelöscht‘ verschoben); endgültig löschen und Ablauf der Frist schreiben nichts
-      for (const [id, b] of before) if (!b.deleted && (!next.has(id) || next.get(id).deleted)) data.deleted = [...data.deleted.filter(x => x.id !== id), { id, at: now, on }];
+      for (const [id, b] of before) if (!b.deleted && (!next.has(id) || next.get(id).deleted)) {
+        const at = later(latestOf(b.at, gone.get(id)));
+        data.deleted = [...data.deleted.filter(x => x.id !== id), { id, at, on }];
+        if (next.has(id)) next.get(id).at = at;
+      }
       return next;
     }
     // Letzte Änderung eines Datenbestands (geändert oder gelöscht).

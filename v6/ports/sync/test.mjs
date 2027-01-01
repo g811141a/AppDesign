@@ -49,6 +49,29 @@ export async function contract(port, t, device) {
   data.items[0].g = ''; const third = sync.stamp(data, second, 30, 'iPhone'); t.same('geleert zählt als Änderung', [data.items[0].metaAt, data.items[0].changedOn], [{ f: 20, g: 30 }, 'iPhone']);
   data.items = []; sync.stamp(data, third, 40, 'iPhone'); t.same('gelöscht wird vermerkt', data.deleted, [{ id: 'a', at: 40, on: 'iPhone' }]);
   const back = { id: 'a', f: 'A', days: {}, metaAt: { f: 3 }, daysAt: {}, changedAt: 3, changedOn: 'iPad' }, kept = sync.stamps(back); back.metaAt.f = 9; back.changedAt = 9; sync.restoreStamps(back, kept); t.same('stamps merkt, restoreStamps stellt wieder her', [back.metaAt, back.changedAt], [{ f: 3 }, 3]);
+  // Die Uhr geht nach (11.7): Der Stand hier ist von 100, die Uhr zeigt erst 50. Was jetzt geschieht, ist trotzdem das Neuere, je Feld, je Unterpunkt und beim Löschen
+  const state = () => D([{ id: 'a', f: 'alt', g: 'G', metaAt: { f: 100, g: 90 }, days: { k: { x: 'alt' } }, daysAt: { k: { x: 100 } }, changedAt: 100, changedOn: 'iPhone', count: 0 }]);
+  const own = (d, name) => { let snap = sync.snapshot(d); return { d, act(now, fn) { fn(d); snap = sync.stamp(d, snap, now, name); return d.items.find(e => e.id === 'a'); }, load(other) { Object.assign(d, merge(d, other).data); snap = sync.snapshot(d); return d.items.find(e => e.id === 'a'); } }; };
+  const late = (fn, d = state()) => { const ipad = own(d, 'iPad'); ipad.act(50, fn); return ipad; }, e0 = d => d.items[0], x = d => e0(d).days.k;
+  t.same('Uhr geht nach: das Feld ist neuer als der Stand davor', (({ metaAt, daysAt, changedAt, changedOn }) => ({ metaAt, daysAt, changedAt, changedOn }))(e0(late(d => { e0(d).f = 'neu'; }).d)), { metaAt: { f: 101, g: 90 }, daysAt: { k: { x: 100 } }, changedAt: 101, changedOn: 'iPad' });
+  t.same('Uhr geht nach: der Unterpunkt ist neuer als der Stand davor', (({ metaAt, daysAt, changedAt }) => ({ metaAt, daysAt, changedAt }))(e0(late(d => { x(d).x = 'neu'; }).d)), { metaAt: { f: 100, g: 90 }, daysAt: { k: { x: 101 } }, changedAt: 101 });
+  t.same('Uhr geht nach: ein neues Feld bekommt die Uhrzeit, der Eintrag bleibt neuer als davor', (({ metaAt, changedAt }) => [metaAt.h, changedAt])(e0(late(d => { e0(d).h = 'neu'; }).d)), [50, 101]);
+  t.same('Uhr geht nach: geändert und geleert gilt auf beiden Geräten', [d => { e0(d).f = 'neu'; }, d => { e0(d).f = ''; }, d => { x(d).x = 'neu'; }, d => { x(d).x = ''; }].map(fn => both(late(fn).d, state()).map(r => [item(r).f || '', item(r).days.k?.x || ''])), [['neu', 'alt'], ['', 'alt'], ['alt', 'neu'], ['alt', '']].map(v => [v, v]));
+  const thrice = own(state(), 'iPad'); t.same('Uhr geht nach: dreimal geändert, jedes Mal neuer', [[50, 'eins'], [60, 'zwei'], [55, 'drei']].map(([now, v]) => thrice.act(now, d => { e0(d).f = v; }).metaAt.f), [101, 102, 103]);
+  t.same('Uhr geht nach: dreimal geändert, die letzte gilt auf beiden Geräten', both(thrice.d, state()).map(r => item(r).f), ['drei', 'drei']);
+  t.same('die Uhr stimmt wieder: es gilt die Uhrzeit', thrice.act(500, d => { e0(d).f = 'vier'; }).metaAt.f, 500);
+  const legacy = D([{ id: 'a', f: 'alt', metaAt: 100, days: { k: { x: 'alt' } }, daysAt: { k: 100 }, changedAt: 100 }]); t.same('Uhr geht nach, ältere Daten mit einem Zeitpunkt für alles', (e => [e.metaAt, e.daysAt])(e0(late(d => { e0(d).f = 'neu'; x(d).x = 'neu'; }, legacy).d)), [{ f: 101 }, { k: { x: 101 } }]);
+  const broken = D([{ id: 'a', f: 'alt', metaAt: { f: 'kaputt' }, days: {}, daysAt: {}, changedAt: null }]); t.same('unlesbarer Zeitpunkt davor: es gilt die Uhrzeit', (e => [e.metaAt.f, e.changedAt])(e0(late(d => { e0(d).f = 'neu'; }, broken).d)), [50, 50]);
+  // zurücknehmen wie die App: speichern, Zeitpunkte zurück, speichern. Danach gilt wieder der Stand von drüben, und die nächste Änderung ist wieder neuer
+  const undo = own(state(), 'iPad'), opened = sync.stamps(e0(undo.d)); undo.act(50, d => { e0(d).f = 'neu'; }); undo.act(51, d => { e0(d).f = 'alt'; }); sync.restoreStamps(e0(undo.d), opened);
+  t.same('Uhr geht nach: zurückgenommen ist wie nie geändert', undo.act(52, () => {}), e0(state())); t.same('Uhr geht nach: nach dem Zurücknehmen geändert', undo.act(53, d => { e0(d).f = 'neu'; }).metaAt.f, 101);
+  // löschen, wiederherstellen, endgültig löschen wie die Bean recentlydeleted: wiederherstellen nimmt den Vermerk in deleted weg
+  const drop = d => { const e = e0(d); d.items = []; d.trash = [{ id: 'a', item: copy(e), at: 50, on: 'iPad' }]; }, back2 = d => { d.items = [d.trash[0].item]; d.trash = []; d.deleted = []; };
+  const bin = late(drop); t.same('Uhr geht nach: gelöscht ist neuer als der Stand davor', bin.d.deleted, [{ id: 'a', at: 101, on: 'iPad' }]); t.same('Uhr geht nach: gelöscht gilt auf beiden Geräten', both(bin.d, state()).map(ids), [[], []]);
+  const bound = late(d => { d.items = []; }); t.same('Uhr geht nach: gelöscht ohne ‚Zuletzt gelöscht‘', both(bound.d, state()).map(ids), [[], []]);
+  const phone = own(state(), 'iPhone'); phone.load(bin.d); bin.act(51, back2); t.same('Uhr geht nach: wiederhergestellt ist neuer als das Löschen', [e0(bin.d).changedAt, e0(bin.d).metaAt], [102, { f: 100, g: 90 }]); t.same('Uhr geht nach: wiederhergestellt gilt auf beiden Geräten', both(bin.d, phone.d).map(ids), [['a'], ['a']]);
+  const edited = late(d => { e0(d).f = 'neu'; }); edited.act(51, drop); edited.act(52, d => { d.trash = []; if (d.deleted[0]) d.deleted[0].purged = true; }); t.same('Uhr geht nach: geändert und endgültig gelöscht', both(edited.d, state()).map(r => [ids(r), bins(r), r.data.deleted]), Array(2).fill([[], [], [{ id: 'a', at: 102, on: 'iPad', purged: true }]]));
+  const again = own(phone.d, 'iPhone'); again.load(edited.d); t.same('Uhr geht nach: neu angelegt mit derselben Kennung schlägt das Löschen', (e => [e.changedAt, e.metaAt])(again.act(40, d => { d.items = [{ id: 'a', f: 'wieder', days: {} }]; })), [103, { id: 103, f: 103 }]);
   t.same('letzte Änderung: geändert oder gelöscht', [sync.latest(D([{ id: 'a', changedAt: 5 }], [{ id: 'b', at: 7 }])), sync.latest(D([{ id: 'a', changedAt: 9 }], [{ id: 'b', at: 7 }])), sync.latest(D([]))], [7, 9, 0]);
   t.same('Beschreibung mit Standardwerten', (({ protect, ...c }) => c)(port.create({ list: 'x', sub: 'parts' }).config), { list: 'x', sub: 'parts', subAt: 'partsAt', maxFields: [], nouns: ['Eintrag', 'Einträge', 'Einträgen'], labels: {}, values: {}, recentlyDeleted: null, app: '' });
 }
@@ -88,9 +111,9 @@ export const browser = {
     t.same('eine Uhr geht vor, beide ohne voneinander zu wissen: die ältere Änderung gewinnt', await title(ahead, right), Array(2).fill('iPhone, 12:00 (Uhr 12:10)'));
     t.same('der Bericht nennt beide Werte', await page.evaluate(([a, b]) => { const s = AD.createSync({ list: 'items', sub: 'days' }), html = s.reportHtml(s.merge(a, b).stats, 0, 'iPhone', 'iPad'); return ['iPhone, 12:00 (Uhr 12:10)', 'iPad, 12:05'].map(x => html.includes(x)); }, [right, ahead]), [true, true]);
     t.same('verschiedene Felder gehen nie verloren, egal wie die Uhren gehen', JSON.parse(await page.evaluate(join, [await run(START, ['title'], 'iPad', noon, 'iPad'), await run(START, ['place'], 'iPhone', noon - 9e7, 'iPhone')])).items[0], { id: 'a', title: 'iPad', place: 'iPhone', metaAt: { title: noon, place: noon - 9e7 }, days: { '2026-10-25': { program: 'alt' } }, daysAt: {}, changedAt: noon, changedOn: 'iPad' });
-    // Uhr des iPads geht 10 Minuten nach: Es ändert den Stand, den es gerade vor sich hat, und verliert trotzdem. So ist es heute, changedAt in base/days.js behebt es (Stand-Datei, ‚Uhren‘)
+    // Uhr des iPads geht 10 Minuten nach: Es ändert den Stand, den es gerade vor sich hat. Das ist die neuere Änderung, egal was die Uhr sagt (changedAt in base/days.js)
     const other = await run(START, ['title'], 'iPhone, 12:00', noon, 'iPhone'), behind = await run(other, ['title'], 'iPad, 12:05 (Uhr 11:55)', noon - 3e5, 'iPad');
-    t.same('eine Uhr geht nach: heute verliert die neuere Änderung', await title(behind, other), Array(2).fill('iPhone, 12:00'));
+    t.same('eine Uhr geht nach: die neuere Änderung bleibt', await title(behind, other), Array(2).fill('iPad, 12:05 (Uhr 11:55)'));
   },
   'AD.createSync': async ({ page, t }) => {
     t.same('alle Methoden wie in 5.26.0', await page.evaluate(() => Object.keys(AD.createSync({ list: 'items', sub: 'days' })).sort()), ['ask', 'changedLine', 'choices', 'config', 'latest', 'merge', 'openReport', 'question', 'reportHtml', 'restoreStamps', 'resultText', 'showResult', 'snapshot', 'stamp', 'stamps'].sort());
@@ -148,7 +171,15 @@ export const faults = {
   'Frist in Stunden': { file: 'base/shared.js', find: 'Math.round((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000)', replace: 'Math.floor((n - d) / 86400000)', expect: 'Frist in Europe/Berlin' },
   'Bericht nennt nur einen Wert': { file: report, find: 'before: esc(valueText(f.old, f.k))', replace: "before: esc('')", expect: 'der Bericht nennt beide Werte' },
   'falsche Uhr kostet ein Feld': { file, find: 'const mergeItem = (l, r) => {', replace: 'const mergeItem = (l, r) => { if ((l.changedAt || 0) - (r.changedAt || 0) > 864e5) return { e: l, rows: [], newerRows: [], subs: 0 };', expect: 'verschiedene Felder gehen nie verloren' },
-  'Uhr behoben, Vertrag nicht nachgezogen': { file, find: 'if (!b || b.meta[k] !== a.meta[k]) { e.metaAt[k] = now;', replace: 'if (!b || b.meta[k] !== a.meta[k]) { e.metaAt[k] = changedAt(e.metaAt[k], now);', expect: 'eine Uhr geht nach' },
+  'Uhr geht nach: Feld': { file, find: 'e.metaAt[k] = give(metaTime(was, k));', replace: 'e.metaAt[k] = now;', expect: 'eine Uhr geht nach: die neuere Änderung bleibt' },
+  'Uhr geht nach: Unterpunkt': { file, find: 'e[subAt][key][k] = give(subTime(was, key, k));', replace: 'e[subAt][key][k] = now;', expect: 'der Unterpunkt ist neuer als der Stand davor' },
+  'Uhr geht nach: Eintrag': { file, find: 'e.changedAt = Math.max(later(latestOf(e.changedAt, b?.at)), newest);', replace: 'e.changedAt = now;', expect: 'der Eintrag bleibt neuer als davor' },
+  'Uhr geht nach: Zeitpunkt für den ganzen Eintrag': { file, find: 'const was = { metaAt: e.metaAt, [subAt]: { ...e[subAt] } };', replace: "const was = { metaAt: typeof e.metaAt === 'object' ? e.metaAt : {}, [subAt]: { ...e[subAt] } };", expect: 'ältere Daten mit einem Zeitpunkt für alles' },
+  'Uhr geht nach: Löschen': { file, find: 'const at = later(latestOf(b.at, gone.get(id)));', replace: 'const at = now;', expect: 'gelöscht ist neuer als der Stand davor' },
+  'Uhr geht nach: Löschen nicht gemerkt': { file, find: 'if (next.has(id)) next.get(id).at = at;', replace: '', expect: 'wiederhergestellt ist neuer als das Löschen' },
+  'Uhr geht nach: nur dreimal dieselbe': { file, find: 'const later = previous => changedAt(previous, now)', replace: 'const later = previous => Math.max(now, Math.min(previous + 1, 101))', expect: 'dreimal geändert, jedes Mal neuer' },
+  'Uhr geht nach: Vermerk in deleted vergessen': { file, find: 'latestOf(previous, b ? 0 : gone.get(e.id))', replace: 'latestOf(previous)', expect: 'neu angelegt mit derselben Kennung' },
+  'unlesbarer Zeitpunkt bleibt': { file, find: '...times.filter(Number.isFinite)', replace: '...times', expect: 'unlesbarer Zeitpunkt davor' },
   'Methoden von backup fehlen': { file: report, find: 'syncViews = (sync,', replace: 'const unused = (sync,', expect: 'AD.createSync' },
   'Name der App fehlt': { file, find: 'app = document.title, ...options', replace: "app = '', ...options", expect: 'Name der App' },
   'subLabel wirkt nicht': { file: report, find: 'const keyText = key => subLabel ?', replace: 'const keyText = key => false ?', expect: 'die Einstellungen wirken im Bericht' },

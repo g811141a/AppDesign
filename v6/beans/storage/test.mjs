@@ -49,14 +49,15 @@ export default {
     }, behaviour],
     ['Zeitstempel (sync)', async t => {
       await table(t, 'mit sync', async () => {
-        const out = {}, sync = AD.createSync({ list: 'items', sub: 'days' }), now = Date.now(), text = () => stored().replaceAll(String(now), 'JETZT').replaceAll(String(now + 5000), 'SPÄTER').replaceAll(document.documentElement.classList.contains('phone') ? '"iPhone"' : '"iPad"', 'GERÄT');
+        const out = {}, sync = AD.createSync({ list: 'items', sub: 'days' }), now = Date.now(), text = () => stored().replaceAll(String(now), 'JETZT').replaceAll(String(now + 5000), 'SPÄTER').replaceAll(String(now + 5001), 'DANACH').replaceAll(document.documentElement.classList.contains('phone') ? '"iPhone"' : '"iPad"', 'GERÄT');
         const s = AD.createStorage({ key: K, sync, normalize: d => ({ items: [], ...d }) }); s.data.items.push({ id: 'a', title: 'Rom', days: { '2026-08-24': { program: 'Forum' } } }); s.save(); out['neu angelegt'] = text();
         s.save(); out['ohne Änderung'] = text() === out['neu angelegt']; __timers.elapse(5000); s.data.items[0].days['2026-08-24'].program = 'Kolosseum'; s.save(); out['ein Feld geändert'] = text();
         s.data.items.length = 0; s.save(); out['gelöscht'] = text(); s.replace({ items: [{ id: 'b', title: 'Siena', changedAt: 5, changedOn: 'drüben' }] }); out['replace ohne neue Zeitstempel'] = text(); return out;
       }, {
         'neu angelegt': '{"items":[{"id":"a","title":"Rom","days":{"2026-08-24":{"program":"Forum"}},"daysAt":{"2026-08-24":{"program":JETZT}},"metaAt":{"id":JETZT,"title":JETZT},"changedAt":JETZT,"changedOn":GERÄT}],"settings":{},"deleted":[]}', 'ohne Änderung': true,
         'ein Feld geändert': '{"items":[{"id":"a","title":"Rom","days":{"2026-08-24":{"program":"Kolosseum"}},"daysAt":{"2026-08-24":{"program":SPÄTER}},"metaAt":{"id":JETZT,"title":JETZT},"changedAt":SPÄTER,"changedOn":GERÄT}],"settings":{},"deleted":[]}',
-        gelöscht: '{"items":[],"settings":{},"deleted":[{"id":"a","at":SPÄTER,"on":GERÄT}]}', 'replace ohne neue Zeitstempel': '{"items":[{"id":"b","title":"Siena","changedAt":5,"changedOn":"drüben","daysAt":{},"metaAt":{}}],"settings":{},"deleted":[]}',
+        // im selben Augenblick geändert und gelöscht: seit Schritt 2.3 ist das Löschen neuer als die Änderung (11.7), alt vergibt denselben Zeitpunkt
+        gelöscht: `{"items":[],"settings":{},"deleted":[{"id":"a","at":${t.side === 'alt' ? 'SPÄTER' : 'DANACH'},"on":GERÄT}]}`, 'replace ohne neue Zeitstempel': '{"items":[{"id":"b","title":"Siena","changedAt":5,"changedOn":"drüben","daysAt":{},"metaAt":{}}],"settings":{},"deleted":[]}',
       });
     }, behaviour],
     // Alter Fehler: Was erst nach dem Start unlesbar wird, überschreibt save() ohne Kopie (‚drüben unlesbar‘, Fund 3 in der Stand-Datei Gruppe E)
