@@ -1,6 +1,6 @@
 /* ---------- Ein Backup einer App mit Beschreibung: übersetzen und zusammenführen (Zentralkern-Architektur 11.3 bis 11.5) ---------- */
 
-// Die Datei hat dieselbe Form wie das Backup jeder anderen App, damit die Beans backup und sync sie kennen. Genau so schreibt sie auch die Notansicht:
+// Die Datei hat dieselbe Form wie das Backup jeder anderen App, damit die Beans backup und sync sie kennen. Auch die Notansicht schreibt sie so:
 //   app, format              Kennung der App und Format der Daten
 //   entries                  Liste der Einträge, je { id, <feld>: Wert, metaAt: { <feld>: Zeitpunkt }, changedAt,
 //                                                    items: { <Kennung>: { <feld>: Wert, '': true, '#': Platz } }, itemsAt: { <Kennung>: { <feld>: Zeitpunkt } } }
@@ -9,6 +9,7 @@
 //   settings, settingsAt     was der Benutzer eingestellt hat, { <schlüssel>: Wert } und { <schlüssel>: Zeitpunkt }
 //   reserved                 andere Einträge mit # vorn, aus einer neueren App
 //   savedAt, savedOn         wann und auf welchem Gerät, schreibt die Bean backup
+// Kürzer geht es auch, so schreibt die Notansicht: { id, ...values, metaAt: at }, alles nebeneinander, auch ‚items/<Kennung>/<feld>‘ und ‚#deleted‘. Gelesen wird beides gleich
 // Geleert heißt wie überall: Der Zeitpunkt ist da, das Feld fehlt. Namen, die oben schon vergeben sind, und solche mit / vorn bekommen ein / davor.
 // Was in der Datenbank steht ({ values, at }, entry.js), kommt genau so zurück. Nur ein Vermerk über Gelöschtes, den eine spätere Änderung überholt hat, steht nicht darin, er bewirkt nichts mehr
 const FILE_NAMES = ['id', 'metaAt', 'changedAt', 'changedOn', 'items', 'itemsAt'], inFile = key => FILE_NAMES.includes(key) || key.startsWith('/') ? `/${key}` : key, fromName = name => name.startsWith('/') ? name.slice(1) : name;

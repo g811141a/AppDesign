@@ -4,6 +4,7 @@
 //   format: 3, migrations: { 2: (entry, { rename }) => { rename(entry, 'length', 'days'); }, 3: entry => { entry.days = Number(entry.days); } }
 // Ein Schritt bekommt den Eintrag wie die App ihn sieht, mit items, und ändert ihn, nicht asynchron. Er läuft auf jedem Gerät für sich, deshalb:
 //   Aus demselben Eintrag macht er überall dasselbe, ohne Uhrzeit und Zufall. Neue Untereinträge bekommen eine feste Kennung
+//   Er verträgt auch einen Eintrag, der schon angehoben ist: Den kann das Backup eines neueren Geräts mitgebracht haben
 //   Umbenannt wird nur mit rename(Eintrag oder Untereintrag, alt, neu): Das Feld behält seinen Zeitpunkt, auch ein geleertes. Nur so gewinnt danach weiter die neuere Änderung
 // raiseRecord(id, { values, at }, von, model) → der Stand im Format der App. Ein Zeitpunkt wird dabei nie jünger:
 //   umgerechnet: sein eigener · neu, weil andere Felder wegfallen: der jüngste von diesen · neu aus dem Nichts: 0, also gilt jede Änderung des Benutzers

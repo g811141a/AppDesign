@@ -9,10 +9,10 @@
   "optional": ["storage"],
   "ports": ["files", "share", "storage", "sync"],
   "settings": {
-    "app": { "required": true, "text": "Name in der Datei ‚Ω Backup <App> JJJJ.MM.TT hh.mm.json‘." },
-    "storage": { "default": null, "text": "Die AD-Bean storage mit den Daten." },
-    "sync": { "required": true, "text": "Ein createSync – für Abfrage, Abgleich und Ergebnis." },
-    "list": { "required": true, "text": "Feld der Liste, z. B. 'trips'; leer = nichts zu sichern (keine Kachel, ‚Backup erstellen‘ gesperrt)." },
+    "app": { "required": true, "text": "Name in der Datei ‚Ω Backup <App> JJJJ.MM.TT hh.mm.json‘. Im Ablauf der Titel der Seite." },
+    "storage": { "default": null, "text": "Die AD-Bean storage mit den Daten. Im Ablauf die Daten der Datenbank (flow/backup.js)." },
+    "sync": { "required": true, "text": "Ein createSync – für Abfrage, Abgleich und Ergebnis. Im Ablauf gibt er ihn vor." },
+    "list": { "required": true, "text": "Feld der Liste, z. B. 'trips'; leer = nichts zu sichern (keine Kachel, ‚Backup erstellen‘ gesperrt). Im Ablauf ohne Angabe entries." },
     "perDevice": { "default": [], "text": "Weitere Felder in settings, die je Gerät gelten, z. B. ['lastTrip'] (lastBackup und Glas kennt die Bean selbst)." },
     "focus": { "default": "#sideMore", "text": "Fokus, wenn die Kachel nach dem Backup weg ist." }
   },

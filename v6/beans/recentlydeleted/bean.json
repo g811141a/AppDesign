@@ -9,8 +9,8 @@
   "optional": [],
   "ports": [],
   "settings": {
-    "data": { "required": true, "text": "Funktion, die die Daten der App liefert (z. B. () => db)." },
-    "list": { "required": true, "text": "Feld der zentralen Liste in den Daten (z. B. trips)." },
+    "data": { "required": true, "text": "Funktion, die die Daten der App liefert (z. B. () => db). Im Ablauf gibt er sie vor: die Einträge aus flow.app.data." },
+    "list": { "required": true, "text": "Feld der zentralen Liste in den Daten (z. B. trips). Im Ablauf ohne Bedeutung." },
     "field": { "default": "recentlyDeleted", "text": "Feld für ‚Zuletzt gelöscht‘ – je Eintrag { id, item, at, on }; kommt so ins Backup." },
     "days": { "default": 30, "text": "Frist in Kalendertagen; danach endgültig gelöscht (beim Start, um 0:00, beim Lesen)." },
     "nouns": { "default": null, "text": "Einzahl, Mehrzahl und ‚Dieser …‘ für Anzahl, Hinweis zur Frist und Hinweis über der Vorschau." },
