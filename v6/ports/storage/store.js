@@ -25,19 +25,19 @@ function createStore(app, { format = 1, raise = (id, entry) => entry } = {}) {
     const r = indexedDB.open(app, 1);
     r.onupgradeneeded = () => { for (const part of ['entries', 'deleted', 'files']) r.result.createObjectStore(part); r.result.createObjectStore('unreadable', { autoIncrement: true }); r.result.createObjectStore('info'); };
     // Will ein anderes Fenster eine neuere Fassung der Datenbank anlegen, macht dieses Platz. Der nächste Zugriff öffnet neu
-    r.onsuccess = () => { const db = r.result; db.onversionchange = db.onclose = () => { db.close(); opening = null; }; done(db); };
+    r.onsuccess = () => { const database = r.result; database.onversionchange = database.onclose = () => { database.close(); opening = null; }; done(database); };
     r.onerror = () => failed(r.error);
   }).catch(e => { opening = null; throw e; });
   // Ein Vorgang der Datenbank. attempt: Wirft das Schreiben selbst einen Fehler, bleibt alles, wie es war. AbortError darf nicht nach außen, er hieße ‚vom Benutzer abgebrochen‘
   const change = async (parts, work) => {
-    const db = await open();
+    const database = await open();
     return new Promise((done, failed) => {
-      const t = db.transaction(parts, 'readwrite'); let cause = null; const attempt = run => { try { run(); } catch (e) { cause ??= e; t.abort(); } };
+      const t = database.transaction(parts, 'readwrite'); let cause = null; const attempt = run => { try { run(); } catch (e) { cause ??= e; t.abort(); } };
       t.oncomplete = () => done(); t.onabort = () => failed(cause ?? (t.error && t.error.name !== 'AbortError' ? t.error : new Error('Die Datenbank hat das Schreiben abgebrochen')));
       attempt(() => work(attempt, ...parts.map(p => t.objectStore(p))));
     });
   };
-  const get = async (part, id) => { const db = await open(); return new Promise((done, failed) => { const r = db.transaction(part).objectStore(part).get(id); r.onsuccess = () => done(r.result ?? null); r.onerror = () => failed(r.error); }); };
+  const get = async (part, id) => { const database = await open(); return new Promise((done, failed) => { const r = database.transaction(part).objectStore(part).get(id); r.onsuccess = () => done(r.result ?? null); r.onerror = () => failed(r.error); }); };
   const setAside = (unreadable, id, value) => unreadable.add({ id, value, at: Date.now() });
   const checkFormat = there => { if (there !== current) throw new DOMException(`Format ${there}`, 'VersionError'); };
   const commit = (changes, { replace = false, kept } = {}) => change(['entries', 'deleted', 'unreadable', 'info'], (attempt, entries, deleted, unreadable, info) => {
@@ -85,7 +85,7 @@ function createStore(app, { format = 1, raise = (id, entry) => entry } = {}) {
   return {
     get format() { return current; },
     async upgrade() {
-      const db = await open(), count = await new Promise((done, failed) => { const r = db.transaction('entries').objectStore('entries').count(); r.onsuccess = () => done(r.result); r.onerror = () => failed(r.error); });
+      const database = await open(), count = await new Promise((done, failed) => { const r = database.transaction('entries').objectStore('entries').count(); r.onsuccess = () => done(r.result); r.onerror = () => failed(r.error); });
       current = await get('info', 'format') ?? (count ? 1 : format); if (current >= format) return;
       await change(['entries', 'info'], (attempt, entries, info) => {
         const there = info.get('format'), ids = entries.getAllKeys(), old = {};
@@ -121,7 +121,7 @@ function createStore(app, { format = 1, raise = (id, entry) => entry } = {}) {
     },
     async read(id) { const e = await get('entries', id); if (e !== null && !isEntry(e)) throw portError('NotReadableError', `Eintrag ${id}`); return e; },
     async readAll() {
-      const db = await open(), t = db.transaction(['entries', 'deleted', 'info']), wait = r => new Promise((done, failed) => { r.onsuccess = () => done(r.result); r.onerror = e => { e.preventDefault(); failed(r.error); }; });
+      const database = await open(), t = database.transaction(['entries', 'deleted', 'info']), wait = r => new Promise((done, failed) => { r.onsuccess = () => done(r.result); r.onerror = e => { e.preventDefault(); failed(r.error); }; });
       const all = async (part, way) => wait(t.objectStore(part)[way]());
       // Gibt der Browser einen Eintrag nicht her, scheitert getAll ganz. Dann einzeln, und nur dieser fehlt
       const info = key => wait(t.objectStore('info').get(key)), [there, outdated, ids, found, goneIds, times] = await Promise.all([info('format'), info('outdated'), all('entries', 'getAllKeys'), all('entries', 'getAll').catch(() => null), all('deleted', 'getAllKeys'), all('deleted', 'getAll')]); checkFormat(there ?? current);
@@ -139,6 +139,6 @@ function createStore(app, { format = 1, raise = (id, entry) => entry } = {}) {
     // Fotos: nie über die Notiz, sie nimmt nur Text. Abgelegt werden Art und Bytes, denn einen Blob selbst nimmt WebKit nicht überall in die Datenbank (privates Fenster: UnknownError)
     async writeFile(id, file) { const saved = file && { type: file.type, bytes: await file.arrayBuffer() }; await change(['files'], (_, files) => { if (saved) files.put(saved, id); else files.delete(id); }); },
     async readFile(id) { const f = await get('files', id); return f && new Blob([f.bytes], { type: f.type }); },
-    async copies() { const db = await open(); return new Promise((done, failed) => { const r = db.transaction('unreadable').objectStore('unreadable').getAll(); r.onsuccess = () => done(r.result); r.onerror = () => failed(r.error); }); },
+    async copies() { const database = await open(); return new Promise((done, failed) => { const r = database.transaction('unreadable').objectStore('unreadable').getAll(); r.onsuccess = () => done(r.result); r.onerror = () => failed(r.error); }); },
   };
 }

@@ -275,7 +275,7 @@ export const faults = {
   'alte Notiz nicht angehoben': { file: STORE, find: 'e.deleted ? e : raise(id, e, from)', replace: 'e', expect: 'sie gehört zum Bestand, angehoben' },
   'neuere Notiz übernommen': { file: STORE, find: 'if (from > current || current !== format) return null;', replace: '', expect: 'neueren App bleibt' },
   'Format nicht gemerkt': { file: STORE, find: "info.put(current, 'format'); else checkFormat", replace: 'void 0; else checkFormat', expect: 'neu angelegt' },
-  'Anheben blockiert': { file: STORE, find: 'db.onversionchange = db.onclose', replace: 'db.onclose', expect: 'Anheben' },
+  'Anheben blockiert': { file: STORE, find: 'database.onversionchange = database.onclose', replace: 'database.onclose', expect: 'Anheben' },
   'Laden schreibt eine Notiz': { file: STORE, find: 'await commit(changes, { replace, kept });', replace: "note(`${prefix}${current}.x`, changes); await commit(changes, { replace, kept });", expect: 'keine Notiz' },
   'Ersetzen räumt nicht auf': { file: STORE, find: 'entries.clear(); deleted.clear();', replace: '', expect: 'auch Neueres ist weg' },
   'alte Notizen gelten weiter': { file: STORE, find: "info.put(kept, 'outdated');", replace: '', expect: 'bringt nichts zurück' },
