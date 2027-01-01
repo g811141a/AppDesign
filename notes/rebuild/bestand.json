@@ -278,7 +278,11 @@
    "umgezogen",
    "v6/beans/storage/bean.js und v6/ports/storage/, Schritt 2.3"
   ],
-  "backup": "bean:backup",
+  "backup": [
+   "bean:backup",
+   "umgezogen",
+   "v6/beans/backup/bean.js und report.js, Schritt 2.3"
+  ],
   "searchfield": "bean:searchfield",
   "navigationbar": "bean:navigationbar",
   "scrollanchor": "bean:scrollanchor",
@@ -490,7 +494,11 @@
   ],
   "AD.alert": "bean:alert",
   "AD.appearance": "bean:appearance",
-  "AD.backupFileOf": "bean:backup",
+  "AD.backupFileOf": [
+   "bean:backup",
+   "umgezogen",
+   "v6/beans/backup/bean.js und report.js, Schritt 2.3"
+  ],
   "AD.blank": "bean:field",
   "AD.breakable": "base",
   "AD.calendar": "base",
@@ -498,7 +506,11 @@
   "AD.createAlert": "bean:alert",
   "AD.createApplication": "bean:application",
   "AD.createAutosave": "bean:autosave",
-  "AD.createBackup": "bean:backup",
+  "AD.createBackup": [
+   "bean:backup",
+   "umgezogen",
+   "v6/beans/backup/bean.js und report.js, Schritt 2.3"
+  ],
   "AD.createCommands": "bean:commands",
   "AD.createDatepicker": "bean:datepicker",
   "AD.createDecimal": [
@@ -526,7 +538,11 @@
    "v6/beans/storage/bean.js und v6/ports/storage/, Schritt 2.3"
   ],
   "AD.createSwipeactions": "bean:swipeactions",
-  "AD.createSync": "port:sync · bean:backup",
+  "AD.createSync": [
+   "port:sync · bean:backup",
+   "umgezogen",
+   "v6/ports/sync/port.js und v6/beans/backup/report.js, Schritt 2.3"
+  ],
   "AD.createTextview": "bean:textview",
   "AD.createValidation": "bean:validation",
   "AD.dateformatter": "bean:dateformatter",
@@ -580,7 +596,11 @@
   "AD.pathmonitor": "bean:pathmonitor",
   "AD.popoverMargins": "bean:menu",
   "AD.presentation": "bean:presentation",
-  "AD.readBackup": "bean:backup",
+  "AD.readBackup": [
+   "bean:backup",
+   "umgezogen",
+   "v6/beans/backup/bean.js und report.js, Schritt 2.3"
+  ],
   "AD.reserveSpace": "bean:keyboardlayoutguide",
   "AD.restoreTop": "bean:scrollview",
   "AD.scrollBy": "bean:keyboardlayoutguide",

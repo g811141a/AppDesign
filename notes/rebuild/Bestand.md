@@ -2,7 +2,7 @@
 
 Erzeugt von `node tools/bestand.mjs`, nicht von Hand ändern. Platz und Stand stehen in `bestand.json`.
 
-**1909 Einträge, 1324 nummerierte Prüffälle, 1158 Absätze, 4487 Sätze und 1085 Arbeitsdokumente: 1658 offen, 56 umgezogen, 178 bleibt, 17 erledigt, 0 gestrichen**
+**1909 Einträge, 1324 nummerierte Prüffälle, 1158 Absätze, 4487 Sätze und 1085 Arbeitsdokumente: 1653 offen, 61 umgezogen, 178 bleibt, 17 erledigt, 0 gestrichen**
 
 ## Querprüfung
 
@@ -20,9 +20,9 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | Funktionen des Reiselogbuchs | 79 | 79 | – | – | – | – | 5 | 4.1 |
 | Übrige Anleitungen | 48 | 23 | – | 25 | – | – | 0, 5, 13.4, 15, 21, 21.3 | 1.3, 1.5, 4.1, 4.2, 4.5 |
 | Regeln und Erkenntnisse der Konvertierung | 27 | – | – | 27 | – | – | 21.3 | 4.2 |
-| Beans | 35 | 33 | 2 | – | – | – | 7, 10 | 2.3, 2.5 |
+| Beans | 35 | 32 | 3 | – | – | – | 7, 10 | 2.3, 2.5 |
 | Teile ohne Bean | 16 | 16 | – | – | – | – | 7, 10, 14, 14.1 | 1.1, 2.3, 2.5, 3.3 |
-| Öffentliche Namen | 92 | 82 | 10 | – | – | – | 6, 7, 10, 14, 14.1 | 1.1, 2.3, 2.4, 2.5, 3.3 |
+| Öffentliche Namen | 92 | 78 | 14 | – | – | – | 6, 7, 10, 14, 14.1 | 1.1, 2.3, 2.4, 2.5, 3.3 |
 | Farben und Maße | 89 | 89 | – | – | – | – | 7, 8.3, 14, 14.1 | 1.1, 2.5, 3.1, 3.3 |
 | Icons | 42 | 42 | – | – | – | – | 14.1 | 1.1 |
 | CSS-Klassen | 233 | 230 | 3 | – | – | – | 5, 6, 7, 14.1 | 1.1, 2.4, 2.5, 4.1 |
@@ -509,7 +509,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | application | 107 Zeilen | bean:application | offen |  |
 | serviceworker | eigene Datei | bean:serviceworker | offen |  |
 | storage | 105 Zeilen | bean:storage · port:storage | umgezogen (v6/beans/storage/bean.js und v6/ports/storage/, Schritt 2.3) |  |
-| backup | 153 Zeilen | bean:backup | offen |  |
+| backup | 153 Zeilen | bean:backup | umgezogen (v6/beans/backup/bean.js und report.js, Schritt 2.3) |  |
 | searchfield | 158 Zeilen | bean:searchfield | offen |  |
 | navigationbar | 50 Zeilen | bean:navigationbar | offen |  |
 | scrollanchor | 122 Zeilen | bean:scrollanchor | offen |  |
@@ -566,7 +566,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | AD.SHARE_RESULT |  | base | umgezogen (v6/base/shared.js, Schritt 2.3) |  |
 | AD.alert |  | bean:alert | offen |  |
 | AD.appearance |  | bean:appearance | offen |  |
-| AD.backupFileOf |  | bean:backup | offen |  |
+| AD.backupFileOf |  | bean:backup | umgezogen (v6/beans/backup/bean.js und report.js, Schritt 2.3) |  |
 | AD.blank |  | bean:field | offen |  |
 | AD.breakable |  | base | offen |  |
 | AD.calendar |  | base | offen |  |
@@ -574,7 +574,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | AD.createAlert |  | bean:alert | offen |  |
 | AD.createApplication |  | bean:application | offen |  |
 | AD.createAutosave |  | bean:autosave | offen |  |
-| AD.createBackup |  | bean:backup | offen |  |
+| AD.createBackup |  | bean:backup | umgezogen (v6/beans/backup/bean.js und report.js, Schritt 2.3) |  |
 | AD.createCommands |  | bean:commands | offen |  |
 | AD.createDatepicker |  | bean:datepicker | offen |  |
 | AD.createDecimal |  | bean:decimal | umgezogen (v6/beans/decimal/bean.js, Schritt 2.1) |  |
@@ -594,7 +594,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | AD.createSplitview |  | bean:splitview | offen |  |
 | AD.createStorage |  | bean:storage | umgezogen (v6/beans/storage/bean.js und v6/ports/storage/, Schritt 2.3) |  |
 | AD.createSwipeactions |  | bean:swipeactions | offen |  |
-| AD.createSync |  | port:sync · bean:backup | offen |  |
+| AD.createSync |  | port:sync · bean:backup | umgezogen (v6/ports/sync/port.js und v6/beans/backup/report.js, Schritt 2.3) |  |
 | AD.createTextview |  | bean:textview | offen |  |
 | AD.createValidation |  | bean:validation | offen |  |
 | AD.dateformatter |  | bean:dateformatter | offen |  |
@@ -632,7 +632,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | AD.pathmonitor |  | bean:pathmonitor | offen |  |
 | AD.popoverMargins |  | bean:menu | offen |  |
 | AD.presentation |  | bean:presentation | offen |  |
-| AD.readBackup |  | bean:backup | offen |  |
+| AD.readBackup |  | bean:backup | umgezogen (v6/beans/backup/bean.js und report.js, Schritt 2.3) |  |
 | AD.reserveSpace |  | bean:keyboardlayoutguide | offen |  |
 | AD.restoreTop |  | bean:scrollview | offen |  |
 | AD.scrollBy |  | bean:keyboardlayoutguide | offen |  |
