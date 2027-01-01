@@ -87,3 +87,10 @@ Schlussläufe am 01.01.2027:
 - **Zuerst rot:** Prüfung und Code entstanden zusammen, dort zeigen es die Gegenproben.
 - **Angepasste Prüfungen:** Wo `kept` `false` ist, steht jetzt ein Hinweisfenster offen. Drei Fälle schließen es, bevor sie weitermachen.
 - **Nicht geprüft:** das Reiselogbuch in einer Kopie mit `v6/`, der volle Lauf aller Beans, die Gegenproben der Beans außer der neuen bei `notice`, echtes VoiceOver, nichts am Gerät. Zwei Geräte sind ein nachgestelltes Backup mit anderem Namen.
+
+## Nachprüfung der Hauptsitzung (0087)
+
+- **20 eigene eingebaute Fehler:** alle rot.
+- **Offen 1 behoben** (`v6/ports/storage/store.js`): Ein neuer Versuch ersetzt die früheren eigenen Notizen dieses Fensters, aber nur, wenn ihr Inhalt ganz in der neuen steckt. Ist für beide kein Platz, nimmt die neue den Platz der alten, passt sie auch dort nicht hinein, bleibt die alte. Notizen anderer Fenster bleiben unberührt. Sieben Zusicherungen, sechs Gegenproben, in beiden Browsern wie erwartet.
+- **Dabei nachgezogen:** zwei Gegenproben in `ports/storage/test.mjs` und eine in `flow/tests/data.mjs` nannten die umgebaute Stelle.
+- **Bilder angesehen:** Der fertige Stand entspricht den freigegebenen Mustern. Offen 5 (Titel am iPhone abgeschnitten) kommt zum Nutzer.

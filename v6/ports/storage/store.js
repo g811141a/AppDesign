@@ -84,6 +84,12 @@ function createStore(app, { format = 1, raise = (id, entry) => entry } = {}) {
   const notes = () => Object.keys(localStorage).filter(k => k.startsWith(prefix)).map(key => [key, localStorage.getItem(key)]).filter(([, text]) => text !== null);   // null: ein anderes Fenster war schneller
   const changesIn = text => { try { const changes = JSON.parse(text); return isChange(changes) ? changes : null; } catch { return null; } };
   const check = changes => { if (!isChange(changes)) throw new TypeError('storage: Eintrag braucht values und at oder deleted'); };
+  // Notizen dieses Fensters, deren Schreiben gescheitert ist. Ein neuer Versuch ersetzt sie, sonst käme mit jedem eine dazu und der Platz wäre bald voll. Nur, wenn darin wirklich alles steckt
+  const failed = new Map(), sorted = (_, v) => isObject(v) ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]])) : v;
+  const covers = (changes, before) => Object.entries(before).every(([id, old]) => {
+    if (!Object.hasOwn(changes, id)) return false; const own = mergeEntry(null, 0, changes[id]), after = change => JSON.stringify(mergeEntry(own.entry, own.gone, change), sorted);
+    return after(old) === after(changes[id]);                                      // ändert das Frühere daran nichts, steckt es schon darin
+  });
   const forget = key => { try { localStorage.removeItem(key); } catch { /* gesperrt */ } };
   return {
     get format() { return current; },
@@ -113,7 +119,13 @@ function createStore(app, { format = 1, raise = (id, entry) => entry } = {}) {
     }),
     async write(changes) {
       check(changes); const copy = structuredClone(changes), key = `${prefix}${current}.${crypto.randomUUID()}`;   // Kopie: Was der Aufrufer danach ändert, gehört zum nächsten Schreiben
-      const kept = note(key, copy); try { await commit(copy); } catch (e) { e.kept = kept; throw e; } forget(key);
+      const older = [...failed].filter(([, before]) => covers(copy, before)).map(([k]) => k); let kept = note(key, copy);
+      if (!kept && older.length) {                                                   // vielleicht ist an ihrer Stelle Platz. Sonst bleiben sie, das Ältere ist besser als nichts
+        const texts = older.map(k => localStorage.getItem(k)); older.forEach(forget); kept = note(key, copy);
+        if (!kept) for (const [i, k] of older.entries()) if (texts[i] !== null) try { localStorage.setItem(k, texts[i]); } catch { /* ein anderes Fenster war schneller */ }
+      }
+      const drop = () => { for (const k of older) { forget(k); failed.delete(k); } }; if (kept) drop();
+      try { await commit(copy); } catch (e) { if (kept) failed.set(key, copy); e.kept = kept; throw e; } forget(key); drop();
     },
     async load(changes, { replace = false } = {}) {
       check(changes); const kept = replace ? notes().map(([key]) => key) : [];

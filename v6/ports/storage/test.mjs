@@ -142,6 +142,20 @@ export const browser = {
     await page.evaluate(() => { busy = false; }); await page.reload(); await ready(page);
     t.same('der nächste Start holt alles nach', await page.evaluate(async () => { const all = async () => (await Promise.all([0, 1, 2, 3, 4].map(i => s.read(`c${i}`)))).filter(e => e?.values.t.length === 3e5).length, before = await all(); await s.recover(); return [before, await all(), notes().length]; }), [0, 5, 0]);
   },
+  'Neuer Versuch nach einem Fehler': async ({ page, t }) => {
+    await ready(page); await page.evaluate(() => {
+      window.putBefore = IDBObjectStore.prototype.put; window.broken = on => { IDBObjectStore.prototype.put = on ? () => { throw new DOMException('voll', 'QuotaExceededError'); } : putBefore; };
+      window.tryWrite = async c => s.write(c).then(() => null, e => e.kept); window.texts = () => notes().map(k => JSON.parse(localStorage.getItem(k))); window.ts = () => texts().map(c => Object.entries(c).map(([id, e]) => `${id}=${e.deleted ?? e.values.t}`).join()).sort();
+    });
+    t.same('fünfmal dasselbe und zuletzt etwas Neues: eine Notiz, die neueste', await page.evaluate(async () => { broken(true); const r = []; for (let i = 0; i < 5; i++) r.push(await tryWrite({ x: E({ t: 1 }, 1) })); r.push(await tryWrite({ x: { values: { n: 1, t: 2 }, at: { n: 2, t: 2 } } })); return [r, ts()]; }), [[true, true, true, true, true, true], ['x=2']]);
+    t.same('was in der neuen nicht steckt, bleibt: ein anderer Eintrag, ein anderes Feld, ein späteres Löschen', await page.evaluate(async () => {
+      await tryWrite({ y: E({ t: 1 }, 1) }); await tryWrite({ x: { values: { t: 3 }, at: { t: 3 } } }); await tryWrite({ z: { deleted: 9 } }); await tryWrite({ z: E({ t: 4 }, 4) }); return ts(); }), ['x=2', 'x=3', 'y=1', 'z=4', 'z=9']);
+    t.same('gelöscht ersetzt das Frühere', await page.evaluate(async () => { await tryWrite({ y: { deleted: 8 } }); return ts(); }), ['x=2', 'x=3', 'y=8', 'z=4', 'z=9']);
+    t.same('die Notiz eines anderen Fensters bleibt, auch wenn dasselbe darin steht', await page.evaluate(async () => { const other = JSON.stringify({ y: { deleted: 8 } }); localStorage.setItem('packliste.pending.1.fremd', other); await tryWrite({ y: { deleted: 8 } }); return [localStorage.getItem('packliste.pending.1.fremd') === other, ts().filter(x => x === 'y=8').length]; }), [true, 2]);
+    t.same('kein Platz für zwei: Die neue nimmt den Platz der alten', await page.evaluate(async () => { localStorage.clear(); const big = n => String(n).repeat(1e6); const a = await tryWrite({ x: E({ t: big(1) }, 1) }); let full = ''; for (let n = 2e6; n >= 1e5; n /= 2) for (;;) try { localStorage.setItem('voll', full + 'v'.repeat(n)); full += 'v'.repeat(n); } catch { break; } const b = await tryWrite({ x: E({ t: big(2) }, 2) }); return [a, b, texts().map(c => c.x.values.t[0])]; }), [true, true, ['2']]);
+    t.same('passt sie auch dort nicht hinein, bleibt die alte', await page.evaluate(async () => { const c = await tryWrite({ x: E({ t: '3'.repeat(6e6) }, 3) }); return [c, texts().map(c => c.x.values.t[0])]; }), [false, ['2']]);
+    t.same('gelungen: keine Notiz mehr, auch wenn für die neue kein Platz war', await page.evaluate(async () => { broken(false); return [await tryWrite({ x: E({ t: '4'.repeat(6e6) }, 4) }), notes().length, (await s.read('x')).values.t.length]; }), [null, 0, 6e6]);
+  },
   'Alte Notizen': async ({ page, t }) => {
     await ready(page); t.same('bringen Gelöschtes nicht zurück, spätere Änderungen gelten, fremde Notizen bleiben', await page.evaluate(async () => {
       await s.write({ x: E({ t: 1 }, 1), y: E({ t: 1 }, 1), z: E({ t: 1, n: 1 }, 1) }); await s.write({ x: { deleted: 5 }, y: { deleted: 5 } }); const put = (n, v) => localStorage.setItem(`packliste.pending.${n}`, JSON.stringify(v));
@@ -264,7 +278,7 @@ export const faults = {
   'Antwort nicht gelesen': { file: PORT, find: 'await navigator.storage.persist()', replace: 'navigator.storage.persist()', expect: 'nicht gewährt' },
   'zweimal gefragt': { file: PORT, find: 'await navigator.storage.persisted() || ', replace: '', expect: 'fragt nicht noch einmal' },
   'ohne Zusammenführen': { file: MERGE, find: 'before ? merge(mine, before) : mine', replace: 'mine', expect: 'Feld für Feld' },
-  'zwei Vorgänge statt einem': { file: STORE, find: 'const kept = note(key, copy); try { await commit(copy); } catch (e) { e.kept = kept; throw e; }', replace: "note(key, copy); for (const id in copy) { const e = copy[id].deleted ? null : await get('entries', id); if (isEntry(e)) { const { values, at } = merge(copy[id], e); await change(['entries'], (_, x) => { x.put({ values, at }, id); }); delete copy[id]; } } await commit(copy);", expect: 'Zwei Fenster' },
+  'zwei Vorgänge statt einem': { file: STORE, find: 'try { await commit(copy); } catch (e) { if (kept) failed.set(key, copy); e.kept = kept; throw e; }', replace: "for (const id in copy) { const e = copy[id].deleted ? null : await get('entries', id); if (isEntry(e)) { const { values, at } = merge(copy[id], e); await change(['entries'], (_, x) => { x.put({ values, at }, id); }); delete copy[id]; } } await commit(copy);", expect: 'Zwei Fenster' },
   'halb geschrieben': { file: STORE, find: 'catch (e) { cause ??= e; t.abort(); }', replace: 'catch (e) { }', expect: 'Datenbank voll: kein' },
   'Notiz statt Fehler': { file: STORE, find: 'e.kept = kept; throw e;', replace: '', expect: 'der Fehler kommt an' },
   'Notiz nicht gemeldet': { file: STORE, find: 'e.kept = kept; throw e;', replace: 'throw e;', expect: 'ob die Änderung als Notiz' },
@@ -274,6 +288,12 @@ export const faults = {
   'früheres Löschen gilt': { file: MERGE, find: 'Math.max(gone, mine.deleted ?? 0)', replace: '(mine.deleted ?? gone)', expect: 'es gilt das späteste Löschen' },
   'verkehrt herum zusammengeführt': { file: MERGE, find: 'merge(mine, before)', replace: 'merge(before, mine)', expect: 'ohne Zeitpunkte gilt' },
   'eine Notiz hält die anderen auf': { file: STORE, find: 'catch (e) { error ??= e; }', replace: 'catch (e) { throw e; }', expect: 'Eine Notiz scheitert' },
+  'jeder Versuch legt eine Notiz dazu': { file: STORE, find: '.filter(([, before]) => covers(copy, before))', replace: '.filter(() => false)', expect: 'eine Notiz, die neueste' },
+  'auch anderes wird ersetzt': { file: STORE, find: 'return after(old) === after(changes[id]);', replace: 'return true;', expect: 'was in der neuen nicht steckt' },
+  'anderer Eintrag wird ersetzt': { file: STORE, find: 'if (!Object.hasOwn(changes, id)) return false;', replace: 'if (!Object.hasOwn(changes, id)) return true;', expect: 'was in der neuen nicht steckt' },
+  'an Stelle der alten nicht versucht': { file: STORE, find: 'if (!kept && older.length) {', replace: 'if (false) {', expect: 'Die neue nimmt den Platz' },
+  'alte Notiz verloren': { file: STORE, find: 'try { localStorage.setItem(k, texts[i]); }', replace: 'try { }', expect: 'bleibt die alte' },
+  'alte Notiz bleibt nach dem Gelingen': { file: STORE, find: 'forget(key); drop();', replace: 'forget(key);', expect: 'gelungen: keine Notiz mehr' },
   'Gelöschtes kommt wieder': { file: STORE, find: 'gone.result ?? 0', replace: '0', expect: 'gelöscht bleibt gelöscht' },
   'Löschen gewinnt immer': { file: MERGE, find: 'end && lastChange(at) <= end', replace: 'end', expect: 'danach geändert gilt' },
   'Notiz bringt Gelöschtes': { file: STORE, find: 'if (next.gone) deleted.put(next.gone, id);', replace: '', expect: 'bringen Gelöschtes nicht zurück' },
@@ -283,7 +303,7 @@ export const faults = {
   'Foto in der Notiz': { file: STORE, find: 'async writeFile(id, file) {', replace: "async writeFile(id, file) { note(prefix, { file: 'x'.repeat(file?.size ?? 0) });", expect: 'ohne Notiz' },
   'Datei bleibt': { file: STORE, find: 'files.delete(id)', replace: 'void 0', expect: 'Datei gelöscht' },
   'großer Eintrag scheitert': { file: STORE, find: 'catch { return false; /* zu groß oder gesperrt */ }', replace: 'catch (e) { throw e; }', expect: 'Großer Eintrag' },
-  'keine Notiz': { file: STORE, find: 'const kept = note(key, copy);', replace: 'const kept = true;', expect: 'Abbruch mitten im Schreiben' },
+  'keine Notiz': { file: STORE, find: 'let kept = note(key, copy);', replace: 'let kept = true;', expect: 'Abbruch mitten im Schreiben' },
   'Notiz bleibt liegen': { file: STORE, find: 'throw e; } forget(key);', replace: 'throw e; }', expect: 'ohne Notiz' },
   'Unlesbares überschrieben': { file: STORE, find: 'if (found !== undefined && !before) setAside(unreadable, id, found);', replace: '', expect: 'Unlesbares bleibt als Kopie' },
   'Unlesbares gezeigt': { file: STORE, find: "if (e !== null && !isEntry(e)) throw portError('NotReadableError', `Eintrag ${id}`);", replace: '', expect: 'unlesbarer Eintrag' },
