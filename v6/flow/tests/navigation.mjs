@@ -144,6 +144,10 @@ export const cases = {
     await go(page); const other = await open({ app }); await other.evaluate(() => boot()); await run(page, 'app.navigation.open("b", "i3")'); await other.evaluate(async () => { app.data.update('b', e => { e.items.splice(3, 1); }); await app.data.save(); }); await page.waitForTimeout(200); t.same('das Fenster bleibt', (await look(page))[2], 'Punkt 3');
     await page.click('#dlgX'); t.same('danach steht der Eintrag da, ohne ihn', [await look(page), await page.evaluate(() => [hint(), app.data.get('b').items.length])], [['#/trip/b', 'B', '', 2], [null, 29]]); await page.evaluate(() => history.forward()); t.same('Vor führt nicht mehr dorthin', [await look(page), await page.evaluate(() => hint())], [['#/', 'Liste', '', 1], 'unknown']);
   } },
+  'hier gelöscht, während das Fenster offen ist': { ...both, run: async ({ page, t, phone }) => {
+    await go(page); await run(page, 'app.navigation.open("b", "i3")'); const here = await look(page); await run(page, 'app.data.remove("b")'); t.same('das Fenster bleibt, bis es selbst schließt', await look(page), here);
+    await page.click('#dlgX'); await page.waitForTimeout(200); t.same('dann geht auch die Ansicht', await look(page), phone ? ['#/', 'Liste', '', 1] : ['#/trip/a', 'Liste+A', '', 1]);
+  } },
   'hier gelöscht': { ...both, run: async ({ page, t, phone }) => {
     await go(page); await run(page, 'app.navigation.open("b")'); await run(page, 'app.data.remove("b")'); t.same('die Liste, ohne Hinweis und nichts ist blau, breit der nächste', [await look(page), await page.evaluate(() => [hint(), blue()])], phone ? [['#/', 'Liste', '', 1], [null, null]] : [['#/trip/a', 'Liste+A', '', 1], [null, 'a']]);
     await page.evaluate(() => { const t = app.data.transaction(); t.entries.forEach(e => t.remove(e)); t.commit(); }); t.same('alles gelöscht', [(await look(page)).slice(0, 2), await page.evaluate(() => Boolean(document.querySelector('#empty')))], [['#/', 'Liste'], !phone]); await run(page, 'app.data.add({ id: "neu", title: "Neu" })'); await run(page, 'app.navigation.open("neu")'); t.same('und wieder einer', (await look(page))[1], phone ? 'Neu' : 'Liste+Neu');
@@ -255,6 +259,7 @@ export const faults = {
   'Rückkehr zeichnet neu': { file: 'flow/windows.js', find: 'if (!page.hidden) data.refresh();', replace: 'data.redraw();', expect: 'auch ohne Fenster', step: 'zurück aus dem Hintergrund' },
   'gelöscht im anderen Fenster, niemand sieht nach': { file: N, find: 'lost ||= other; look();', replace: 'lost ||= other;', expect: 'der offene: die Liste mit Hinweis', step: OTHER },
   'ohne Hinweis': { file: N, find: 'lost ||= other; look();', replace: 'look();', expect: 'der offene: die Liste mit Hinweis', step: OTHER },
+  'selbst gelöscht nimmt das Fenster weg': { file: N, find: 'if (asking || ended || windows?.stack.length) return;', replace: 'if (asking || ended) return;', expect: 'bis es selbst schließt', step: 'hier gelöscht, während das Fenster offen ist' },
   'das offene Fenster wird weggenommen': { file: 'flow/persistence.js', find: 'waiting: () => Boolean(windows?.stack.length)', replace: 'waiting: () => false', expect: 'solange hier ein Fenster offen ist', step: OTHER },
   'der Untereintrag ist weg, die Ansicht nicht': { file: N, find: 'Boolean(data.get(entry).items?.some(i => i.id === item))', replace: 'true', expect: 'Vor führt nicht mehr dorthin', step: 'das andere Fenster löscht den Untereintrag' },
   'hier gelöscht, mit Hinweis': { file: N, find: 'why: elsewhere ?', replace: 'why: true ?', expect: 'ohne Hinweis', step: 'hier gelöscht' },
