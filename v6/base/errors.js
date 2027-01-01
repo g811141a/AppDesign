@@ -7,7 +7,7 @@ const portError = (name, message = '') => new DOMException(message, name);
 // Der Text zu einem Fehler steht nur hier. null: Es gibt keinen, z. B. bei AbortError, denn wer selbst abbricht, bekommt keine Meldung
 const ERROR_TEXTS = {
   QuotaExceededError: 'Der Speicher ist voll oder nicht verfügbar. Bitte ein Backup erstellen.',
-  NotReadableError: 'Die Datei konnte nicht gelesen werden.',
+  NotReadableError: 'Die Datei konnte nicht gelesen werden. Sie ist nicht mehr da oder wurde geändert. Wähl sie noch einmal.',
 };
 const errorText = e => ERROR_TEXTS[e?.name] ?? null;
 

@@ -16,7 +16,7 @@
 //     → storage.replace (ohne neue Zeitstempel, Werte je Gerät bleiben, APD-142/W-28: lastBackup, Glas aus der Datei nur, wenn hier noch nicht gewählt, perDevice), scheitert das,
 //     endet es hier, der alte Stand bleibt in App und Speicher
 //     → Darstellung, das offene Fenster dlg zu → load ({ choice }) → Ergebnis (sync.showResult). anchor bleibt blau bis zum Ende, bei Abbrechen wird er
-//     frei; unlesbare Datei: Fenster ‚Backup laden‘ mit ⚠️ und dem Grund.
+//     frei; unlesbare Datei: Fenster ‚Backup laden‘ mit ⚠️ und dem Grund; einzelne falsche Angaben: vor der Abfrage ‚Ohne sie weiter‘ (problems.js, seit Schritt 2.3).
 // Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
 //   createBackup({ app, storage, sync, list, perDevice, focus }) – app, sync, list Pflicht; storage AD.storage; perDevice []; focus '#sideMore'
 //   b.last · b.today (nur lesen) · b.create(anchor, { inBox }) · b.open(anchor) · b.menuItems(anchor) · b.tileHtml() · b.remind(box)
@@ -49,7 +49,10 @@ function createBackup({ app, storage = null, sync, list, perDevice = [], focus =
     if (!file) return loadEnd();
     try {
       const s = store();
-      const { data: d, savedAt, savedOn } = await readBackup(file, list);
+      const { data: d, problems, savedAt, savedOn } = await readBackup(file, list, { ...sync.config, now: Math.max(Date.now(), sync.latest(s.data)) });
+      // Falsche Angaben zuerst (Zentralkern-Architektur 11.5, seit Schritt 2.3): ohne sie weiter oder abbrechen, dann ist nichts geschehen
+      if (problems.length && !await presentation.present('popover', { message: leaveOut(d, problems, sync.config, s.data),
+        buttons: [{ label: 'Ohne sie weiter', cls: 'primary', value: true }, { label: 'Abbrechen', value: false }] }, { sourceItem: element(anchor) }).result) return loadEnd();
       const incoming = s.normalize(d) || d;
       // Abfrage (R-9.2): Zeitpunkt und Gerät des Backups, neuer oder älter – Abgleichen · Ersetzen · Abbrechen
       const choice = await sync.ask(element(anchor), s.data, incoming, savedAt, savedOn);
@@ -73,7 +76,7 @@ function createBackup({ app, storage = null, sync, list, perDevice = [], focus =
       if (stats) await sync.showResult(stats, savedAt, savedOn);
       loadEnd();
     } catch (e) {
-      await presentation.present('alert', { title: 'Backup laden', message: '⚠️ Die Datei konnte nicht gelesen werden. ' + esc(e.message) }).result;
+      await presentation.present('alert', { title: 'Backup laden', message: '⚠️ ' + (errorText(e) ?? 'Die Datei konnte nicht gelesen werden. ' + esc(e.message)) }).result;
       loadEnd();
     }
   };
@@ -143,13 +146,18 @@ function backupFileOf(app, data) {
   return { name: `Ω Backup ${app} ${dateformatter.string(Date.now(), 'fileTime')}.json`, type: 'json',
     content: JSON.stringify({ ...data, savedAt: Date.now(), savedOn: deviceName() }, null, 2) };
 }
-// Backup-Datei lesen und prüfen; Ergebnis { data, savedAt, savedOn } – Fehler mit verständlichem Grund.
-async function readBackup(file, list) {
-  let data;
-  try { data = JSON.parse(await filesPort.read(file)); } catch (e) { throw new Error('Die Datei ist kein Backup (kein lesbarer Inhalt).'); }
-  if (!data || !Array.isArray(data[list]) || data[list].some(e => !e || typeof e !== 'object')) throw new Error('Die Datei ist kein Backup dieser App.');
-  const savedAt = data.savedAt || file.lastModified, savedOn = data.savedOn;
+// Backup-Datei lesen und ganz prüfen (base/checkdata.js); Ergebnis { data, problems, savedAt, savedOn } – Fehler mit verständlichem Grund.
+// options: sub, subAt, maxFields und recentlyDeleted wie bei createSync, now: bis wann ein Zeitpunkt nicht aus der Zukunft ist
+async function readBackup(file, list, { now = Date.now(), ...options } = {}) {
+  let text;
+  try { text = await filesPort.read(file); } catch (e) { throw portError('NotReadableError', e.message); }
+  const { error, data, problems } = checkData(text, { ...options, list, now: Math.max(now, file.lastModified || 0) });
+  if (error === 'size') throw new Error('Sie ist zu groß für diese App.');
+  if (error === 'content') throw new Error('Die Datei ist kein Backup (kein lesbarer Inhalt).');
+  // Ist kein einziger Eintrag lesbar, gehört sie auch nicht zu dieser App: ‚Ersetzen‘ leerte sonst alles
+  if (error || data[list].length && !data[list].some(e => e && typeof e === 'object')) throw new Error('Die Datei ist kein Backup dieser App.');
+  const savedAt = problems.some(p => p.path[0] === 'savedAt') ? file.lastModified : data.savedAt || file.lastModified, savedOn = data.savedOn;
   delete data.savedAt; delete data.savedOn;
-  return { data, savedAt, savedOn };
+  return { data, problems, savedAt, savedOn };
 }
 

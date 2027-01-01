@@ -7,15 +7,20 @@ const whenText = ms => dateformatter.string(ms, 'dateTime');
 // reportViewer(item) → { preview() }; item: Funktion → { title, name, html, css }
 let reportViewer = null;
 
+// Wie ein Schlüssel der Unterdaten heißt, z. B. ‚Mo, 12.10.2026‘, je sync.config. Der Abgleichbericht und die Abfrage zu falschen Angaben (problems.js) nennen ihn gleich
+const keyTexts = new WeakMap();
+
 // Was createSync zusätzlich zum Rechnen kann (Anmeldung beim Anschluss sync): question, choices, ask, resultText, reportHtml, openReport, showResult, changedLine.
 // sync: der rechnende Teil, subLabel: wie ein Schlüssel der Unterdaten heißt
 syncViews = (sync, { subLabel = null } = {}) => {
   const { list, nouns, labels, values, protect, app } = sync.config;
+  // Kommt das Backup aus der Zukunft, geht eine der beiden Uhren falsch (Zentralkern-Architektur 11.7, seit Schritt 2.3). Die Uhrzeit des Backups steht schon darüber
+  const clockText = savedAt => !clockIsOff(savedAt) ? '' : `<br><br>⚠️ <b>Eine Uhr geht falsch:</b> Auf diesem ${deviceName()} zeigt sie ${whenText(Date.now())}. Beim Abgleichen kann deshalb eine ältere Änderung gelten. Stell die Uhr richtig und erstell das Backup neu.`;
   // R-9.2: Abfrage beim Laden eines Backups – Zeitpunkt und Gerät, neuer oder älter, kurze Erklärung der Wege.
   function question(local, remote, savedAt, savedOn, unit = 'Tag') {
     const n = remote[list].length, here = deviceName(), mine = sync.latest(local), theirs = sync.latest(remote) || savedAt;
     const cmp = !mine ? '' : `<br>Es ist <b>${theirs > mine ? 'neuer' : theirs < mine ? 'älter' : 'gleich alt'}</b> ${theirs === mine ? 'wie' : 'als'} die Daten auf diesem ${here} (zuletzt geändert am ${whenText(mine)}).`;
-    return `Backup vom <b>${whenText(savedAt)}</b>${savedOn ? ` (${esc(savedOn)})` : ''} mit ${n} ${n === 1 ? nouns[0] : nouns[2]}.${cmp}`;
+    return `Backup vom <b>${whenText(savedAt)}</b>${savedOn ? ` (${esc(savedOn)})` : ''} mit ${n} ${n === 1 ? nouns[0] : nouns[2]}.${cmp}${clockText(savedAt)}`;
   }
   // R-9.2: je Weg eine Kachel mit Erklärung und Schaltfläche; Abbrechen darunter.
   // Seit 4.68.0 (RLB-125/J-3): mit protect nennt ‚Ersetzen‘ die gesperrten Einträge auf diesem Gerät – ‚Darunter 2 gesperrte Reiselogbücher.‘;
@@ -36,6 +41,7 @@ syncViews = (sync, { subLabel = null } = {}) => {
   // ‚Alles war schon auf dem gleichen Stand.‘ ohne Schaltfläche. here: dieses Gerät; savedOn: Gerät des Backups.
   const keyText = key => subLabel ? subLabel(key) : /^\d{4}-\d{2}-\d{2}$/.test(key)
     ? dateformatter.string(key, 'weekday') + key.slice(0, 4) : key;
+  keyTexts.set(sync.config, keyText);
   const valueText = (v, k) => !filled(v) ? '–' : values[k] ? String(values[k](v)) : typeof v === 'boolean' ? (v ? 'ja' : 'nein') : Array.isArray(v) ? v.join(', ') : String(v);
   const anything = st => st.updated.length + st.added.length + st.removed.length > 0;
   const worthReport = st => anything(st) || (st.newer || []).length + st.keptDeleted.length + st.keptChanged.length + (st.keptProtected || []).length > 0;

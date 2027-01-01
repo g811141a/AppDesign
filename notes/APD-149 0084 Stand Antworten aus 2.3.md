@@ -5,16 +5,63 @@
 | Punkt | Stand |
 |---|---|
 | 1. Falsch gehende Uhr | fertig |
-| 2. Hinweise beim Laden eines Backups | gerade dran |
-| 3. Meldungen zum Speicher | offen |
+| 2. Hinweise beim Laden eines Backups | fertig, neue Wortlaute zum Ansehen |
+| 3. Meldungen zum Speicher | gerade dran |
 | 4. Offline-Meldung | offen |
 
 ## 1. Falsch gehende Uhr
 
-`stamp` in `v6/ports/sync/port.js` vergibt Zeitpunkte mit `changedAt`, zuerst rot (15 von 18 neuen Zusicherungen), dann behoben:
+`stamp` in `v6/ports/sync/port.js` vergibt Zeitpunkte mit `changedAt`, zuerst rot (14 von 18 neuen Zusicherungen und die umgedrehte aus S2), dann behoben:
 
 - **Feld und Unterpunkt:** neuer als der bisherige Zeitpunkt desselben Felds, auch wenn ältere Daten nur einen Zeitpunkt für alles haben.
 - **Eintrag und Löschen:** neuer als alles, was hier über den Eintrag bekannt ist. `snapshot` merkt sich dafür je Eintrag den letzten Zeitpunkt (nur im Arbeitsspeicher, das Format der Daten bleibt gleich).
 - **Wiederherstellen** ist neuer als das Löschen davor, **neu Angelegtes mit einer gelöschten Kennung** ebenso. Beides verlangte der Auftrag nicht, ginge aber mit nachgehender Uhr sonst verloren.
 - **Folge ohne falsche Uhr:** Wird ein Feld in derselben Millisekunde zweimal gespeichert, bekommt das zweite Mal einen um 1 ms späteren Zeitpunkt. Ebenso Löschen direkt nach dem Ändern, das steht in `v6/beans/storage/test.mjs`.
 - **Unlesbarer Zeitpunkt davor:** Es gilt die Uhrzeit.
+
+## 2. Hinweise beim Laden eines Backups
+
+**Bild aus der fertigen Bean:** `notes/APD-149 0084 Bild Backup laden.png` (Uhr, zwei Angaben, Datei nicht mehr lesbar, größte Schrift, iPad). Muster: `notes/APD-149 0083 Muster Uhr geht falsch.png`, `… Muster Datei prüfen.png`.
+
+Der Code steht in `v6/beans/backup/problems.js` (weglassen und Text), `bean.js` (`readBackup` mit `checkData`) und `report.js` (Uhr). Die Prüfung war am Stand davor rot, in jedem der vier Schritte.
+
+### Was ‚Ohne sie weiter‘ weglässt
+
+| Falsche Angabe | Grund in `checkData` | Danach |
+|---|---|---|
+| Inhalt eines Eintrags | `type` | Der Eintrag fehlt. |
+| Kennung | `missing`, `type` | Der Eintrag fehlt. |
+| Kennung | `twice` | Der erste mit dieser Kennung bleibt, die weiteren fehlen. |
+| Zeitpunkt einer Änderung | `type`, `future` | Der Eintrag verliert **alle** Zeitpunkte. Beim Abgleichen gilt dann der Stand hier. Nur den einen wegzulassen, ließe für die anderen Felder weiter die Datei gelten, und der Satz im Fenster stimmte nicht. Gibt es den Eintrag hier nicht, kommt er ohne Zeitpunkt dazu. |
+| Ein Tag oder alle Tage | `type` | Sie fehlen samt ihren Zeitpunkten, sonst gälten sie als geleert und verschwänden auch hier. Gibt es den Tag hier, bleibt er beim Abgleichen, er fehlt nur beim Ersetzen. |
+| Zähler (`maxFields`) | `type` | Er fehlt, hier bleibt der eigene. |
+| Vermerk über Gelöschtes | `type`, `missing`, `future` | Der Vermerk fehlt. Liegt der Eintrag in ‚Zuletzt gelöscht‘ der Datei, entsteht er von dort neu, und es fehlt nichts. |
+| Eintrag in ‚Zuletzt gelöscht‘ | `type`, `missing`, `future` | Er fehlt. Ist nur sein Zeitpunkt falsch und der Vermerk richtig, gilt der Zeitpunkt des Vermerks. |
+| Einstellungen | `type` | Sie fehlen beim Ersetzen. Beim Abgleichen gelten ohnehin die von hier. |
+| Zeitpunkt des Backups | `type` | Es gilt der Zeitpunkt der Datei. |
+
+- **Eine Angabe ist eine Zeile.** Sind zehn Zeitpunkte desselben Eintrags falsch, steht der Satz einmal da.
+- **Mehr als drei Namen** werden im letzten Absatz zur Zahl (‚fehlen 31 Einträge‘), oben stehen alle.
+- **Kein einziger Eintrag lesbar:** wie bisher ‚Die Datei ist kein Backup dieser App.‘, sonst leerte ‚Ersetzen‘ alles.
+- **Dieses Gerät kennt den Zeitpunkt schon:** Dann ist er keine falsche Angabe. Sonst ließe sich bei nachgehender Uhr das eigene Backup nicht ohne Warnung laden.
+- **Ungenau bleibt eines:** ‚gilt beim Abgleichen der Stand auf diesem iPhone‘. Ist ein Feld hier leer und ohne Zeitpunkt, kommt es trotzdem aus der Datei dazu. Verloren geht dabei nichts.
+- **Lange Liste:** Das ganze Fenster rollt, die Schaltflächen stehen am Ende.
+
+### Neue Wortlaute zum Ansehen
+
+Bild: `notes/APD-149 0084 Wortlaut Backup laden.png`. Der Aufbau ist der aus dem Muster.
+
+| Lage | Zeile | Danach (‚Ohne sie …‘) |
+|---|---|---|
+| Kennung fehlt, unlesbar | ‚Perth: Die Kennung fehlt.‘ · ‚… ist unlesbar.‘ | ‚… fehlt Perth‘ |
+| Eintrag ohne Titel, ganz unlesbar | ‚Eintrag 2 (ohne Titel): Die Kennung fehlt.‘ · ‚Eintrag 3: Der Inhalt ist unlesbar.‘ | ‚… fehlen Eintrag 2 und Eintrag 3‘ |
+| Zeitpunkt in der Zukunft | ‚Uluru: Der Zeitpunkt der letzten Änderung liegt in der Zukunft.‘ | wie im Muster |
+| Nur ein Feld betroffen | ‚Uluru: Der Zeitpunkt einer Änderung ist unlesbar.‘ | wie im Muster |
+| Zeitpunkt falsch, Eintrag hier neu | wie oben | ‚… fehlt bei Perth der Zeitpunkt der letzten Änderung‘ |
+| Tage | ‚Sydney, Mo, 24.08.2026: Der Inhalt ist unlesbar.‘ · ‚Perth: Die Tage sind unlesbar.‘ | ‚… fehlt bei Sydney der Tag Mo, 24.08.2026, und bei Perth fehlen die Tage‘, gibt es sie hier: ‚… beim Ersetzen …‘ |
+| Zähler | ‚Sydney: Ein Zähler ist unlesbar.‘, mit Namen aus `labels`: ‚Sydney: ‚Dateinummer‘ ist unlesbar.‘ | ‚… fehlt bei Sydney der Zähler‘ |
+| Gelöschtes | ‚Gelöschte Einträge, Nr. 1: Der Inhalt ist unlesbar.‘ · ‚Uluru (gelöscht): Der Zeitpunkt des Löschens fehlt.‘ | ‚… kann beim Abgleichen etwas stehen bleiben, das schon gelöscht war‘ · ‚… bleibt Uluru beim Abgleichen hier stehen‘ |
+| ‚Zuletzt gelöscht‘ | ‚Rom in ‚Zuletzt gelöscht‘: Der Zeitpunkt des Löschens fehlt.‘ | ‚… fehlt in ‚Zuletzt gelöscht‘ Rom‘ |
+| Ganze Teile | ‚Einstellungen: Der Inhalt ist unlesbar.‘ · ‚Backup: Der Zeitpunkt ist unlesbar.‘ | ‚… fehlen beim Ersetzen die Einstellungen‘ · ‚… gilt für das Backup der Zeitpunkt der Datei‘ |
+| Alles ließ sich ergänzen | – | ‚Ohne sie fehlt nichts.‘ |
+| Datei über 50 Millionen Zeichen | Fenster ‚Backup laden‘: ‚⚠️ Die Datei konnte nicht gelesen werden. Sie ist zu groß für diese App.‘ | – |

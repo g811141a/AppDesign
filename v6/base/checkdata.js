@@ -1,6 +1,6 @@
 /* ---------- Datei von außen ganz prüfen, bevor sich etwas ändert (Zentralkern-Architektur 11.5) ---------- */
 
-// Noch von nichts benutzt: Was der Benutzer davon sieht, entscheidet er zuerst am Muster (notes/APD-149 0083 Muster Datei prüfen.png). Bis dahin prüft readBackup wie bisher.
+// Benutzt von ‚Backup laden‘ (readBackup in beans/backup/bean.js). Was ‚Ohne sie weiter‘ weglässt und was der Benutzer dazu liest, steht in beans/backup/problems.js
 // checkData(text, Beschreibung wie bei createSync) → { error, data, problems, clockOff }
 //   error     null oder der Grund, nichts zu übernehmen: 'size' (zu groß) · 'content' (kein lesbarer Inhalt) · 'app' (nicht von dieser App)
 //   data      der ganze Inhalt, auch mit falschen Werten. Unbekanntes ist kein Fehler und bleibt darin

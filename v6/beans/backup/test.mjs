@@ -18,6 +18,34 @@ const table = async (t, what, work, expected, arg) => { const got = await inBack
 const load = async (t, text) => { const h = backupHandle(t.page, t.settle); await h.menu(); await t.settle(); await h.choose(text); await t.settle(); return h; };
 const EDITED = [{ id: 'b1', title: 'Sydney und Umgebung', sub: { '2026-08-24': { program: 'Oper' } }, metaAt: { title: NOW - 7200e3 }, subAt: { '2026-08-24': { program: NOW - 7200e3 } }, changedAt: NOW - 7200e3, changedOn: 'iPhone' }, { id: 'b2', title: 'Uluru', sub: {} }, { id: 'b4', title: 'Perth', sub: {}, changedAt: NOW - 7200e3, changedOn: 'iPhone' }];
 
+// Falsche Angaben in der Datei: Name, Inhalt, Zeilen im Fenster und was danach fehlt (‚GERÄT‘ = dieses), die Abfrage danach, der Stand nach ‚Abgleichen‘ und nach ‚Ersetzen‘.
+// 'H-3' ist ein Zeitpunkt vor drei Stunden. Stand: je Eintrag Kennung|Titel|Ort|Tage|Zähler, gelöschte Kennungen, ‚Zuletzt gelöscht‘, Einstellung. Ohne Zeilen: kein Fenster
+const S = 'b1|Sydney||2026-08-24|3', U = 'b2|Uluru|hier||0', KEPT = ['d1', 'd1|Rom', 'hier'], it = (id, title, more = {}) => ({ id, title, days: {}, ...more }), OK = it('k', 'Cairns'), C = 'k|Cairns|||0', WHEN = 'Der Zeitpunkt der letzten Änderung', DAY = '2026-08-24', MO = 'Mo, 24.08.2026', BIN = '‚Zuletzt gelöscht‘';
+const CASES = [
+  ['alles richtig', { items: [OK] }, []],
+  ['ältere Datei ohne Zeitpunkte', { items: [OK, { id: 7 }], deleted: null, settings: null, savedAt: null }, []],
+  ['Zeitpunkt unlesbar, hier bekannt', { items: [it('b2', 'Uluru', { place: 'dort', changedAt: 'x', metaAt: { place: 'H-2' } })] }, [`Uluru: ${WHEN} ist unlesbar.`, 'gilt bei Uluru beim Abgleichen der Stand auf diesem GERÄT'], '1 Eintrag.', [[S, U], ...KEPT], [['b2|Uluru|dort||0'], '', '', '']],
+  ['Zeitpunkt unlesbar, hier neu', { items: [it('k', 'Cairns', { metaAt: { title: 'x', place: [] } })] }, ['Cairns: Der Zeitpunkt einer Änderung ist unlesbar.', 'fehlt bei Cairns der Zeitpunkt der letzten Änderung'], '1 Eintrag.', [[S, U, C], ...KEPT], [[C], '', '', '']],
+  ['Zeitpunkt in der Zukunft', { items: [it('b2', 'Uluru', { place: 'dort', changedAt: 'H9', metaAt: { place: 'H9' } })] }, [`Uluru: ${WHEN} liegt in der Zukunft.`, 'gilt bei Uluru beim Abgleichen der Stand auf diesem GERÄT'], '1 Eintrag.', [[S, U], ...KEPT], [['b2|Uluru|dort||0'], '', '', '']],
+  ['Zeitpunkt eines Tages unlesbar', { items: [it('b2', 'Uluru', { place: 'dort', daysAt: { [DAY]: { a: 'x' } }, metaAt: { place: 'H-2' } })] }, ['Uluru: Der Zeitpunkt einer Änderung ist unlesbar.', 'gilt bei Uluru beim Abgleichen der Stand auf diesem GERÄT'], '1 Eintrag.', [[S, U], ...KEPT], [['b2|Uluru|dort||0'], '', '', '']],
+  ['Kennung doppelt und Zeitpunkt unlesbar', { items: [it('b2', 'Uluru', { changedAt: 'x' }), OK, it('k', 'Perth')] }, [`Uluru: ${WHEN} ist unlesbar.`, 'Perth: Die Kennung gibt es schon bei Cairns.', 'fehlt Perth, und bei Uluru gilt beim Abgleichen der Stand auf diesem GERÄT'], '2 Einträgen.', [[S, U, C], ...KEPT], [['b2|Uluru|||0', C], '', '', '']],
+  ['ohne Kennung, ohne Titel, unlesbar', { items: [OK, { title: ' ' }, null, { id: {}, title: 'A <b>' }] }, ['Eintrag 2 (ohne Titel): Die Kennung fehlt.', 'Eintrag 3: Der Inhalt ist unlesbar.', 'A <b>: Die Kennung ist unlesbar.', 'fehlen Eintrag 2, Eintrag 3 und A <b>'], '1 Eintrag.', [[S, U, C], ...KEPT], [[C], '', '', '']],
+  ['mehr als drei Einträge', { items: [OK, ...'1234'.split('').map(n => it(undefined, `O${n}`)), ...'5678'.split('').map(n => it(n, `O${n}`, { changedAt: -1 }))] }, [...'1234'.split('').map(n => `O${n}: Die Kennung fehlt.`), ...'5678'.split('').map(n => `O${n}: ${WHEN} ist unlesbar.`), 'fehlen 4 Einträge, und bei 4 Einträgen fehlt der Zeitpunkt der letzten Änderung'], '5 Einträgen.', [[S, U, C, ...'5678'.split('').map(n => `${n}|O${n}|||0`)], ...KEPT], [[C, ...'5678'.split('').map(n => `${n}|O${n}|||0`)], '', '', '']],
+  // Der Zeitpunkt des unlesbaren Tages fällt mit weg, sonst gälte der Tag als geleert und verschwände auch hier
+  ['ein Tag unlesbar, hier vorhanden', { items: [it('b1', 'Sydney', { days: { [DAY]: 5 }, daysAt: { [DAY]: { a: 'H-2' } } })] }, [`Sydney, ${MO}: Der Inhalt ist unlesbar.`, `fehlt bei Sydney beim Ersetzen der Tag ${MO}`], '1 Eintrag.', [[S, U], ...KEPT], [['b1|Sydney|||0'], '', '', '']],
+  ['Tage unlesbar, hier neu', { items: [it('k', 'Cairns', { days: { [DAY]: null, x: [] } }), { id: 'p', title: 'Perth', days: 'x' }] }, [`Cairns, ${MO}: Der Inhalt ist unlesbar.`, 'Cairns, x: Der Inhalt ist unlesbar.', 'Perth: Die Tage sind unlesbar.', 'fehlen bei Cairns 2 Tage, und bei Perth fehlen die Tage'], '2 Einträgen.', [[S, U, C, 'p|Perth|||0'], ...KEPT], [[C, 'p|Perth|||0'], '', '', '']],
+  ['alle Tage unlesbar, hier vorhanden', { items: [{ id: 'b1', title: 'Sydney', days: 7, daysAt: { [DAY]: { a: 'H-2' } } }] }, ['Sydney: Die Tage sind unlesbar.', 'fehlen bei Sydney beim Ersetzen die Tage'], '1 Eintrag.', [[S, U], ...KEPT], [['b1|Sydney|||0'], '', '', '']],
+  ['Zähler unlesbar', { items: [it('b1', 'Sydney', { count: 'x' }), it('k', 'Cairns', { count: [] })] }, ['Sydney: Ein Zähler ist unlesbar.', 'Cairns: Ein Zähler ist unlesbar.', 'fehlt bei Sydney beim Ersetzen der Zähler, und bei Cairns fehlt der Zähler'], '2 Einträgen.', [[S, U, C], ...KEPT], [['b1|Sydney|||0', C], '', '', '']],
+  ['Zähler mit Namen unlesbar', { items: [it('k', 'Cairns', { nr: 'x' })] }, ['Cairns: ‚Nummer‘ ist unlesbar.', 'fehlt bei Cairns der Zähler'], '1 Eintrag.', [[S, U, C], ...KEPT], [[C], '', '', '']],
+  ['null unter den Gelöschten', { items: [OK], deleted: [null, { id: 'w', at: 'H-2' }] }, ['Gelöschte Einträge, Nr. 1: Der Inhalt ist unlesbar.', 'kann beim Abgleichen etwas stehen bleiben, das schon gelöscht war'], '1 Eintrag.', [[S, U, C], 'd1,w', 'd1|Rom', 'hier'], [[C], 'w', '', '']],
+  ['gelöscht ohne Zeitpunkt, hier noch da', { items: [OK], deleted: [{ id: 'b2' }] }, ['Uluru (gelöscht): Der Zeitpunkt des Löschens fehlt.', 'bleibt Uluru beim Abgleichen hier stehen'], '1 Eintrag.', [[S, U, C], ...KEPT], [[C], '', '', '']],
+  ['gelöscht ohne Zeitpunkt, hier unbekannt', { items: [OK], deleted: [{ id: 'w', at: 'x' }, { at: 'H-2' }] }, ['Gelöschte Einträge, Nr. 1: Der Zeitpunkt des Löschens ist unlesbar.', 'Gelöschte Einträge, Nr. 2: Die Kennung fehlt.', 'kann beim Abgleichen etwas stehen bleiben, das schon gelöscht war'], '1 Eintrag.', [[S, U, C], ...KEPT], [[C], '', '', '']],
+  [`Löschen unlesbar, steht in ${BIN}`, { items: [OK], deleted: [{ id: 't1', at: 'x' }], trash: [{ id: 't1', at: 'H-2', on: 'iPad', item: it('t1', 'Oslo') }] }, ['Oslo (gelöscht): Der Zeitpunkt des Löschens ist unlesbar.', 'fehlt nichts'], '1 Eintrag.', [[S, U, C], 'd1,t1', 'd1|Rom,t1|Oslo', 'hier'], [[C], 't1', 't1|Oslo', '']],
+  [`${BIN} ohne Zeitpunkt, der Vermerk hat ihn`, { items: [OK], deleted: [{ id: 't1', at: 'H-2' }], trash: [{ id: 't1', item: it('t1', 'Oslo') }] }, [`Oslo in ${BIN}: Der Zeitpunkt des Löschens fehlt.`, 'fehlt nichts'], '1 Eintrag.', [[S, U, C], 'd1,t1', 'd1|Rom,t1|Oslo', 'hier'], [[C], 't1', 't1|Oslo', '']],
+  [`${BIN} unlesbar`, { items: [OK], deleted: [{ id: 't3', at: 'H-2' }], trash: [5, { id: 't2', item: it('t2', 'Oslo') }, { id: 't3', at: 'H-2', item: it('t3', 'Bonn', { changedAt: 'x' }) }, { id: 't4', at: 'H-2', item: null }] }, [`Eintrag 1 in ${BIN}: Der Inhalt ist unlesbar.`, `Oslo in ${BIN}: Der Zeitpunkt des Löschens fehlt.`, `Bonn in ${BIN}: ${WHEN} ist unlesbar.`, `Eintrag 4 in ${BIN}: Der Inhalt ist unlesbar.`, `fehlen in ${BIN} Eintrag 1, Eintrag 4 und Oslo, und bei Bonn fehlt der Zeitpunkt der letzten Änderung`], '1 Eintrag.', [[S, U, C], 'd1,t3', 'd1|Rom,t3|Bonn', 'hier'], [[C], 't3', 't3|Bonn', '']],
+  ['ganze Listen, Einstellungen und Zeitpunkt des Backups', { items: [OK], deleted: 5, trash: 'x', settings: [], savedAt: 'gestern' }, ['Gelöschte Einträge: Der Inhalt ist unlesbar.', `${BIN}: Der Inhalt ist unlesbar.`, 'Einstellungen: Der Inhalt ist unlesbar.', 'Backup: Der Zeitpunkt ist unlesbar.', `fehlt ${BIN}, beim Abgleichen kann etwas stehen bleiben, das schon gelöscht war, beim Ersetzen fehlen die Einstellungen, und für das Backup gilt der Zeitpunkt der Datei`], '1 Eintrag.', [[S, U, C], ...KEPT], [[C], '', '', '']],
+];
+
 export default {
   objects: () => ({ backup: katalogBackup.backup }),
   steps: [
@@ -84,13 +112,64 @@ export default {
     }, behaviour]),
     ['Danach wie vorher', async t => { await t.events(); }],
     ['Kaputte Dateien', async t => {
-      const NO_BACKUP = 'Backup laden: ⚠️ Die Datei konnte nicht gelesen werden. Die Datei ist kein Backup (kein lesbarer Inhalt).', OTHER = 'Backup laden: ⚠️ Die Datei konnte nicht gelesen werden. Die Datei ist kein Backup dieser App.';
-      await table(t, 'R-9.2 Datei', async cases => { const text = '{"items":[{"id":"a"}],"settings":{}}', x = make(text), out = {}; for (const [name, file] of cases) { await x.choose(file); out[name] = message(); await close(); }
-        // Die Datei ist nach dem Wählen weg, gesperrt oder geändert (Anschluss files). Der Text bleibt vorerst der alte, ein besserer steht in der Stand-Datei zu 2.3
-        const read = File.prototype.text; for (const name of ['NotReadableError', 'NotFoundError']) { File.prototype.text = async () => { throw new DOMException('', name); }; await x.choose(text); File.prototype.text = read; out[name] = message(); await close(); } out['nichts geändert, nichts gemeldet, nichts blau'] = [stored() === text, x.seen, held()]; return out; }, {
-        leer: NO_BACKUP, abgeschnitten: NO_BACKUP, null: OTHER, Zahl: OTHER, 'ohne Liste': OTHER, 'Liste kein Array': OTHER, 'leerer Eintrag': OTHER, 'Eintrag ist Text': OTHER, NotReadableError: NO_BACKUP, NotFoundError: NO_BACKUP, 'nichts geändert, nichts gemeldet, nichts blau': [true, [], 0],
+      const NO_BACKUP = 'Backup laden: ⚠️ Die Datei konnte nicht gelesen werden. Die Datei ist kein Backup (kein lesbarer Inhalt).', OTHER = 'Backup laden: ⚠️ Die Datei konnte nicht gelesen werden. Die Datei ist kein Backup dieser App.', GONE = t.side === 'alt' ? NO_BACKUP : 'Backup laden: ⚠️ Die Datei konnte nicht gelesen werden. Sie ist nicht mehr da oder wurde geändert. Wähl sie noch einmal.';
+      await table(t, 'R-9.2 Datei', async cases => { const text = '{"items":[{"id":"a"}],"settings":{}}', x = make(text), out = {}; 
+        // Die Datei ist nach dem Wählen weg, gesperrt oder geändert (Anschluss files)
+        const read = File.prototype.text; for (const name of ['NotReadableError', 'NotFoundError', 'UnknownError']) { File.prototype.text = async () => { throw new DOMException('', name); }; await x.choose(text); File.prototype.text = read; out[name] = message(); await close(); }
+        await x.choose('x'.repeat(5e7 + 1)); out['zu groß'] = message(); await close();
+        for (const [name, file] of cases) { await x.choose(file); out[name] = message(); await close(); } out['nichts geändert, nichts gemeldet, nichts blau'] = [stored() === text, x.seen, held()]; return out; }, {
+        leer: NO_BACKUP, abgeschnitten: NO_BACKUP, null: OTHER, Zahl: OTHER, 'ohne Liste': OTHER, 'Liste kein Array': OTHER, 'leerer Eintrag': OTHER, 'Eintrag ist Text': OTHER, NotReadableError: GONE, NotFoundError: GONE, UnknownError: GONE, 'zu groß': t.side === 'alt' ? NO_BACKUP : 'Backup laden: ⚠️ Die Datei konnte nicht gelesen werden. Sie ist zu groß für diese App.', 'nichts geändert, nichts gemeldet, nichts blau': [true, [], 0],
       }, [['leer', ''], ['abgeschnitten', '{"items":[{"id":"a"'], ['null', 'null'], ['Zahl', '5'], ['ohne Liste', '{"trips":[]}'], ['Liste kein Array', '{"items":{}}'], ['leerer Eintrag', '{"items":[null]}'], ['Eintrag ist Text', '{"items":["a"]}']]);
     }, behaviour],
+    // Zentralkern-Architektur 11.5 und 11.7, seit Schritt 2.3. alt kennt beides nicht, deshalb auf einer eigenen Seite nur mit neu
+    ['Uhr geht falsch', async t => {
+      const head = { alt: '', neu: ` ⚠️ Eine Uhr geht falsch: Auf diesem ${t.view} zeigt sie 19.11.2026 um 14:07. Beim Abgleichen kann deshalb eine ältere Änderung gelten. Stell die Uhr richtig und erstell das Backup neu.` }[t.side];
+      await table(t, '11.7 Abfrage', async () => {
+        const out = {}, now = Date.now(), x = make({ items: [] }), ask = async (name, file, options) => { await x.choose(JSON.stringify({ items: [{ id: 'a', title: 'x' }], savedOn: 'iPad', ...file }), options); out[name] = document.querySelector('.pop > p').innerText.replace(/\s+/g, ' ').trim(); await answer('Abbrechen'); };
+        await ask('genau fünf Minuten voraus', { savedAt: now + 3e5 }); await ask('eine Minute mehr', { savedAt: now + 36e4 }); await ask('eine Stunde alt', { savedAt: now - 36e5 }); await ask('ohne Zeitpunkt: der der Datei', {}, { at: now + 36e5 });
+        // Die Uhr dieses Geräts geht nach: Was es schon kennt, ist keine falsche Angabe, sonst ließe sich nicht einmal das eigene Backup laden
+        const late = make({ items: [{ id: 'a', title: 'x', changedAt: now + 72e5 }] }); await late.choose(JSON.stringify({ items: [{ id: 'a', title: 'x', changedAt: now + 72e5 }], savedAt: now - 36e5, savedOn: 'iPad' })); out['hier schon bekannter Zeitpunkt'] = document.querySelector('.pop > p').innerText.slice(0, 11); await answer('Abbrechen'); return out;
+      }, { 'genau fünf Minuten voraus': 'Backup vom 19.11.2026 um 14:12 (iPad) mit 1 Eintrag.', 'eine Minute mehr': `Backup vom 19.11.2026 um 14:13 (iPad) mit 1 Eintrag.${head}`, 'eine Stunde alt': 'Backup vom 19.11.2026 um 13:07 (iPad) mit 1 Eintrag.', 'ohne Zeitpunkt: der der Datei': `Backup vom 19.11.2026 um 15:07 (iPad) mit 1 Eintrag.${head}`, 'hier schon bekannter Zeitpunkt': 'Backup vom ' });
+      if (t.side === 'neu') await t.onDevice({}, async page => { const h = backupHandle(page, () => page.evaluate(() => __idle())); await h.menu(); await page.evaluate(() => __idle()); await h.choose(other(EDITED, { savedAt: NOW + 3600e3 })); await page.evaluate(() => __idle()); const q = await h.question(); t.is('ganz zu sehen, alle drei Wege bleiben', [q.head.endsWith(head), q.inside, q.tiles.length, q.rest], [true, true, 2, ['Abbrechen']]); });
+    }, behaviour],
+    ['Falsche Angaben', async t => {
+      if (t.side === 'alt' || t.phone) return;   // am iPhone dasselbe, das Fenster selbst prüft der nächste Schritt
+      // Vier Seiten zugleich, denn die meiste Zeit laufen nur Bewegungen ab
+      await Promise.all([0, 1, 2, 3].map(part => t.onDevice({ reducedMotion: 'reduce' }, async page => {
+        const mine = CASES.filter((_, i) => i % 4 === part), got = await inBackup(page, async cases => {
+          // hier: b1 mit Tag und Zähler, b2 mit Zeitpunkten, d1 gelöscht und in ‚Zuletzt gelöscht‘
+          const now = Date.now(), H = 36e5, day = { '2026-08-24': { a: 'hier' } }, HERE = { items: [{ id: 'b1', title: 'Sydney', count: 3, days: day, daysAt: {}, metaAt: {} }, { id: 'b2', title: 'Uluru', place: 'hier', days: {}, metaAt: { place: now - 9 * H }, changedAt: now - 9 * H }], deleted: [{ id: 'd1', at: now - 8 * H }], trash: [{ id: 'd1', at: now - 8 * H, item: { id: 'd1', title: 'Rom', days: {} } }], settings: { s: 'hier' } };
+          const setup = () => make(HERE, { stamped: true }, { maxFields: ['count', 'nr'], recentlyDeleted: 'trash', labels: { nr: 'Nummer' } }), time = v => typeof v === 'string' && v.startsWith('H') ? now + Number(v.slice(1)) * H : v, times = v => Array.isArray(v) ? v.map(times) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, times(x)])) : time(v);
+          const short = text => { const d = JSON.parse(text), e = i => [i.id, i.title, i.place ?? '', Object.keys(i.days ?? {}).join(), i.count || 0].join('|'); return [d.items.map(e), (d.deleted ?? []).map(x => x.id).join(), (d.trash ?? []).map(x => `${x.id}|${x.item.title}`).join(), d.settings.s ?? '']; }, out = {};
+          for (const [name, file] of cases) {
+            const text = JSON.stringify(times({ savedAt: 'H-1', savedOn: 'iPad', ...file })); let x = setup(); const before = stored(); await x.choose(text);
+            const p = document.querySelector('.pop > p'), lines = p ? p.innerText.split('\n').map(l => l.trim()).filter(Boolean) : [message()]; out[name] = { lines };
+            if (!p || document.querySelectorAll('.pop .tile').length) { await answer('Abbrechen'); continue; }
+            await answer('Abbrechen'); out[name].nothing = [stored() === before, x.seen.length, held(), document.querySelectorAll('.pop, #msg[open]').length];
+            for (const choice of ['Abgleichen', 'Ersetzen']) { x = setup(); await x.choose(text); await answer('Ohne sie weiter'); out[name].next = document.querySelector('.pop > p').innerText.replace(/\s+/g, ' ').replace(/ Es ist .*/, '').trim(); await answer(choice); await close(); out[name][choice] = short(stored()); }
+          }
+          return out;
+        }, mine.map(([name, file]) => [name, file]));
+        const s = t.view;
+        for (const [name, , lines, next, merged, replaced] of mine) {
+          const { length: n } = lines.slice(0, -1), g = got[name];
+          t.is(`11.5 ${name}: was das Fenster sagt`, g.lines, lines.length ? [`⚠️ In der Datei ${n === 1 ? 'stimmt 1 Angabe' : `stimmen ${n} Angaben`} nicht:`, ...lines.slice(0, -1).map(l => `• ${l}`), `Ohne sie ${lines.at(-1).replaceAll('GERÄT', s)}. Die Datei bleibt, wie sie ist.`] : g.lines);
+          if (!lines.length) { t.is(`11.5 ${name}: gleich die Abfrage`, g.lines[0].startsWith('Backup vom'), true); continue; }
+          t.is(`11.5 ${name}: Abbrechen ändert nichts`, g.nothing, [true, 0, 0, 0]); t.is(`11.5 ${name}: danach die Abfrage`, g.next.replace(/^.* mit /, ''), next);
+          t.is(`11.5 ${name}: abgeglichen`, g.Abgleichen, merged); t.is(`11.5 ${name}: ersetzt`, g.Ersetzen, replaced);
+        }
+      })));
+    }, behaviour],
+    ['Datei prüfen, Fenster', async t => {
+      if (t.side === 'alt') return;
+      const many = Array.from({ length: 40 }, (_, i) => ({ id: `x${i % 9}`, title: `Ort ${i + 1}`, sub: {}, ...i % 3 ? {} : { changedAt: 'x' } })), two = [...PLACES, ['b3', 'Perth']].map(([id, title]) => ({ id, title, sub: {}, ...title === 'Uluru' ? { changedAt: 'x' } : {} }));
+      for (const [name, items, size, font] of [['zwei Angaben', two], ['viele Angaben', many], ['viele Angaben, größte Schrift', many, null, 53], ...t.phone ? [['zwei Angaben, schmalstes iPhone', two, { width: 320, height: 568 }], ['viele Angaben, quer', many, { width: 812, height: 402 }]] : []]) await t.onDevice(size ? { viewport: size, screen: size } : {}, async page => {
+        const idle = () => page.evaluate(() => __idle()), h = backupHandle(page, idle); if (font) { await page.addStyleTag({ content: `html { font-size: ${font}px !important; }` }); await page.waitForFunction(() => document.documentElement.dataset.ts === 'ax5'); await idle(); }
+        const before = await h.stored(); await h.menu(); await idle(); await h.choose(other(items)); await idle(); const w = await h.warning();
+        t.is(`R-9.2 ${name}: zwei Schaltflächen, ganz auf dem Bildschirm, nur nach unten zu rollen (${JSON.stringify(w)})`, [w.buttons, w.inside, w.sideways, w.reachable], [[['Ohne sie weiter', 'primary'], ['Abbrechen', '']], true, false, [true, true]]);
+        t.is(`R-9.2 ${name}: ‚Mehr‘ bleibt blau`, (await h.state()).held, ['bkBuMehr']); await page.keyboard.press('Escape'); await idle(); t.is(`R-9.2 ${name}: Esc bricht ab`, [await h.stored(), (await h.state()).held, await h.message()], [before, [], null]);
+      });
+    }],
     ['Hin und zurück', async t => {
       await table(t, 'Backup und zurück', async () => {
         const text = JSON.stringify(JSON.parse('{"deleted":[{"id":"weg","at":7,"on":"iPad"}],"items":[{"id":"a","title":"ä„“ 🇦🇺 \\\\ \\"x\\" <b>\\n\\u2028Zeile","days":{"2026-08-24":{"program":""}},"unbekannt":{"tief":[1,null,true]},"daysAt":{},"metaAt":{}}],"settings":{"theme":"dark"},"neu":1}')), x = make(text), out = {};
@@ -196,7 +275,20 @@ export default {
     staleTimes: { red: ['test'], file: 'beans/storage/bean.js', from: 'if (sync) snap = sync.stamp(data, sync.snapshot(data));', to: 'if (sync) { sync.stamp(data, snap); snap = new Map(); }', steps: ['Laden, der Speicher reicht nicht'] },
     noCopy: { red: ['test'], file: 'beans/storage/bean.js', from: 'prepare(JSON.parse(JSON.stringify(next)))', to: 'prepare({ ...next })', steps: ['Laden, der Speicher reicht nicht'] },
     stillBlue: { red: ['test', 'compare', 'picture'], file: 'beans/backup/bean.js', from: "amend })) return loadEnd();", to: "amend })) return;", steps: ['Laden, der Speicher reicht nicht'] },
-    unreadable: { red: ['test', 'compare'], file: 'beans/backup/bean.js', from: "throw new Error('Die Datei ist kein Backup (kein lesbarer Inhalt).')", to: 'throw e', steps: ['Kaputte Dateien'] },
+    unreadable: { red: ['test'], file: 'beans/backup/bean.js', from: "if (error === 'content') throw new Error('Die Datei ist kein Backup (kein lesbarer Inhalt).');", to: '', steps: ['Kaputte Dateien'] },
+    tooBig: { red: ['test'], file: 'beans/backup/bean.js', from: "if (error === 'size') throw new Error('Sie ist zu groß für diese App.');", to: '', steps: ['Kaputte Dateien'] },
+    goneFile: { red: ['test'], file: 'beans/backup/bean.js', from: "throw portError('NotReadableError', e.message)", to: 'throw e', steps: ['Kaputte Dateien'] },
+    emptied: { red: ['test', 'compare', 'picture'], file: 'beans/backup/bean.js', from: " || data[list].length && !data[list].some(e => e && typeof e === 'object')", to: '', steps: ['Kaputte Dateien'] },
+    // Datei prüfen und Uhr (11.5, 11.7): kein Hinweis · keine Abfrage · Abbrechen lädt trotzdem · nur ein Zeitpunkt weg · Tag gilt als geleert · Vermerk und ‚Zuletzt gelöscht‘ ergänzen sich nicht · hier Bekanntes gilt als Zukunft · rollt nicht
+    clockSilent: { red: ['test'], file: 'beans/backup/report.js', from: '!clockIsOff(savedAt) ?', to: 'true ?', steps: ['Uhr geht falsch'] },
+    clockAlways: { red: ['test'], file: 'beans/backup/report.js', from: '!clockIsOff(savedAt) ?', to: 'savedAt <= Date.now() ?', steps: ['Uhr geht falsch'] },
+    notAsked: { red: ['test'], file: 'beans/backup/bean.js', from: 'if (problems.length && ', to: 'if (false && ', steps: ['Falsche Angaben'] },
+    notCancelled: { red: ['test'], file: 'beans/backup/bean.js', from: "label: 'Abbrechen', value: false", to: "label: 'Abbrechen', value: true", steps: ['Falsche Angaben'] },
+    oneTime: { red: ['test'], file: 'beans/backup/problems.js', from: "for (const k of [subAt, 'metaAt', 'changedAt', 'changedOn']) delete e[k];", to: 'delete e.changedAt;', steps: ['Falsche Angaben'] },
+    emptyDay: { red: ['test'], file: 'beans/backup/problems.js', from: 'if (isObject(e[subAt])) delete e[subAt][k];', to: '', steps: ['Falsche Angaben'] },
+    noteLost: { red: ['test'], file: 'beans/backup/problems.js', from: "if (notes.size || whole.has('deleted')) for", to: 'if (false) for', steps: ['Falsche Angaben'] },
+    binLost: { red: ['test'], file: 'beans/backup/problems.js', from: 'if (noted.has(x.id)) x.at =', to: 'if (false) x.at =', steps: ['Falsche Angaben'] },
+    knownTime: { red: ['test'], file: 'beans/backup/bean.js', from: 'now: Math.max(Date.now(), sync.latest(s.data))', to: 'now: Date.now()', steps: ['Uhr geht falsch'] },
     rule: { red: ['test'], both: true, file: 'beans/backup/bean.js', from: "if (result === 'shared' || result === 'downloaded') {", to: "if (result !== 'error') {", steps: ['Teilen-Menü offen', 'Backup erstellt', 'Fenster zu', 'Mehr-Menü danach', 'Aus dem Menü, abgebrochen'] },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/backup/bean.js', from: "empty() || today() ? ''", to: "empty() ? ''", steps: ['Teilen-Menü offen', 'Backup erstellt'] },
     structure: { red: ['compare'], file: 'beans/backup/bean.js', from: "hidden: true });", to: "hidden: true, multiple: true });", steps: ['Kachel'] },
