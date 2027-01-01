@@ -1,6 +1,6 @@
 {
   "source": "fassung/5.26.0",
-  "code": "58a8576fcc6bbb75",
+  "code": "fc1b3d35211ad80f",
   "rings": {
     "listed": [],
     "withoutBase": [],
@@ -73,7 +73,7 @@
     "flow": {
       "alert": ["alert"],
       "appearance": ["APPEARANCES","appearance"],
-      "application": ["createApplication"],
+      "application": ["createApplication","ownReloads"],
       "autosave": ["createAutosave"],
       "backup": ["connectReport","createBackup"],
       "base": ["AD_VERSION","ICONS","calendar","changedAt","clockIsOff","deviceName","esc","lastChange","mergeEntry","recentlyDeletedLeft"],
@@ -94,7 +94,8 @@
       "pathmonitor": ["ownTimers","pathmonitor"],
       "port:storage": ["pageStorage","storagePort"],
       "port:sync": ["filled","syncPort","syncViews"],
-      "presentation": ["presentation"],
+      "port:update": ["updatePort"],
+      "presentation": ["asksToLeave","dismissPresented","presentation"],
       "quicklook": ["createQuicklook","reportPreview"],
       "recentlydeleted": ["createRecentlydeleted"],
       "scrollanchor": ["createScrollanchor"],
@@ -103,7 +104,7 @@
       "segmentedcontrol": ["segmentedcontrol"],
       "sidebarlist": ["createSidebarlist"],
       "sourcehighlight": ["sourcehighlight"],
-      "splitview": ["createSplitview"],
+      "splitview": ["createSplitview","navApp","navSofort"],
       "storage": ["createStorage"],
       "swipeactions": ["createSwipeactions"],
       "textview": ["createTextview"],

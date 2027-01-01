@@ -52,6 +52,10 @@
     "flow/trail.js": { "why": "Schritt 2.4: die letzten Schritte aus dem Konzept, neu", "replaces": { "ui.js": [] } },
     "flow/journal.js": { "why": "Schritt 2.4: Fehlerprotokoll aus dem Konzept, neu", "replaces": { "ui.js": [] } },
     "flow/recording.js": { "why": "Schritt 2.4: was das Fehlerprotokoll hört, Aufgabe journal, neu", "replaces": { "ui.js": [] } },
+    "flow/address.js": { "why": "Schritt 2.4: Adressen der Ansichten, neu", "replaces": { "ui.js": [] } },
+    "flow/history.js": { "why": "Schritt 2.4: der Verlauf des Browsers folgt der Ansicht, neu", "replaces": { "ui.js": [] } },
+    "flow/place.js": { "why": "Schritt 2.4: Ansicht und Stelle über ein eigenes Neuladen hinweg, neu", "replaces": { "ui.js": [] } },
+    "flow/navigation.js": { "why": "Schritt 2.4: Aufgabe navigation, welche Ansicht zu sehen ist, neu", "replaces": { "ui.js": [] } },
     "flow/about.js": { "why": "Schritt 2.4: Aufgabe about, Angaben für ‚Über diese App‘ und die technische Auskunft, neu", "replaces": { "ui.js": [] } },
     "flow/rescue.js": { "why": "Schritt 2.4: Notansicht aus dem Konzept, neu", "replaces": { "rescue.js": [] } },
     "flow/rescuefile.js": { "why": "Schritt 2.4: Backup der Notansicht, neu", "replaces": { "rescue.js": [] } },
@@ -212,6 +216,10 @@
       "flow/commands.js",
       "flow/recording.js",
       "flow/about.js",
+      "flow/address.js",
+      "flow/history.js",
+      "flow/place.js",
+      "flow/navigation.js",
       "base/namespace.js"
     ],
     "design.css": [

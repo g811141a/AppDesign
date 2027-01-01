@@ -20,6 +20,7 @@
 //                                 in der Datenbank, unter ‚#settings‘, und gehen deshalb denselben Weg: Zeitpunkt je Einstellung, Notiz, andere Fenster. In entries stehen sie nicht
 //   save() → true, false          wartet, bis alles gespeichert ist, und versucht vorher noch einmal, was nicht geklappt hat. Wirft nie
 //   unsaved → [id] · error        was noch nicht gespeichert ist und warum. Beides bleibt sichtbar, und die nächste Änderung versucht es mit
+//   outdated → true, false        true: Ein anderes Fenster hat die Daten schon in ein neueres Format gebracht. Hier lässt sich nichts mehr speichern, bis neu geladen ist. on('outdated') meldet es einmal
 //   unreadable → [id]             Einträge, die nicht lesbar waren. Sie bleiben unverändert in der Datenbank
 //   view(draw) → { draw(), close() }   zeichnet sofort und merkt sich, was draw mit entries und get liest. Nur wenn sich davon etwas ändert, zeichnet es noch einmal,
 //                                 auch nach mehreren Änderungen nur einmal. draw ändert nichts und benutzt setHtml, damit Feld und Rollbereich dieselben Elemente bleiben
@@ -45,7 +46,7 @@ async function openData({ store, model, useBin = false, device = () => '', check
   deleted = stored.deleted; for (const [id, record] of Object.entries(stored.entries)) state.set(id, put(id, record));
 
   // Neu zeichnen
-  const views = new Set(), listeners = { change: new Set(), save: new Set(), error: new Set(), write: new Set() }, incoming = []; let reading = null, again = null;
+  const views = new Set(), listeners = { change: new Set(), save: new Set(), error: new Set(), write: new Set(), outdated: new Set() }, incoming = []; let reading = null, again = null;
   const emit = (name, info) => { for (const fn of [...listeners[name]]) try { fn(info); } catch (e) { report(e); } };
   const drawView = view => {
     const outer = reading, before = view.reads; reading = view.reads = new Set(); view.due = false;
@@ -55,12 +56,13 @@ async function openData({ store, model, useBin = false, device = () => '', check
   const draw = () => { takeIn(); if (!waiting()) for (const view of [...views]) if (view.due && views.has(view)) drawView(view); };
 
   // Speichern. Jeder Eintrag geht immer ganz in die Datenbank, sie führt Feld für Feld zusammen. So fehlt auch dann nichts, wenn er dort inzwischen gelöscht oder unlesbar ist
-  const writes = new Map(), running = new Set(); let count = 0, leftOver = false;
+  const writes = new Map(), running = new Set(); let count = 0, leftOver = false, outdated = false;
   const unsaved = () => [...writes].filter(([, w]) => w.failed > w.saved).map(([id]) => id);
+  const noticeNewer = e => { if (e?.name !== 'VersionError' || outdated) return; outdated = true; emit('outdated', {}); };
   const mark = (ids, what, number) => { for (const id of ids) writes.set(id, { saved: 0, failed: 0, ...writes.get(id), [what]: number }); };
   const send = ids => {
     const number = ++count, changes = Object.fromEntries(ids.map(id => [id, state.get(id)?.record ?? { deleted: deleted[id] }]));
-    return store.write(changes).then(() => { mark(ids, 'saved', number); emit('write', { changes }); return true; }, e => { mark(ids, 'failed', number); error = e; return false; });
+    return store.write(changes).then(() => { mark(ids, 'saved', number); emit('write', { changes }); return true; }, e => { mark(ids, 'failed', number); error = e; noticeNewer(e); return false; });
   };
   const write = ids => {
     const before = unsaved().filter(id => !ids.includes(id));
@@ -191,14 +193,14 @@ async function openData({ store, model, useBin = false, device = () => '', check
     },
     get settings() { reading?.add(SETTINGS_ID); return settingsOf(state.get(SETTINGS_ID)); }, set: (key, value) => single(t => t.set(key, value)),
     async save() { if (unsaved().length && !running.size) write([]); await idle(); return !unsaved().length; },
-    get unsaved() { return unsaved(); }, get error() { return error; }, get unreadable() { return [...unreadable]; },
+    get unsaved() { return unsaved(); }, get error() { return error; }, get outdated() { return outdated; }, get unreadable() { return [...unreadable]; },
     view(run) { const view = { run, reads: new Set() }; views.add(view); drawView(view); return { draw: () => drawView(view), close: () => { views.delete(view); } }; },
     receive(changes) { count++; incoming.push({ changes }); draw(); },
     refresh: () => again ??= (async () => {
       await idle(); const number = count; try {
         const now = await store.readAll(), kept = now.unreadable.filter(id => state.has(id)).map(id => [id, state.get(id).record]);   // erst jetzt unlesbar geworden: Hier ist er noch ganz
         incoming.push({ all: { ...now, entries: { ...now.entries, ...Object.fromEntries(kept) } }, number });
-      } catch { /* jetzt nicht lesbar: Es gilt weiter, was hier steht */ }
+      } catch (e) { noticeNewer(e); /* jetzt nicht lesbar: Es gilt weiter, was hier steht */ }
       again = null; draw();
     })(),
     draw, on(name, fn) { const s = listeners[name]; s?.add(fn); return () => { s?.delete(fn); }; },

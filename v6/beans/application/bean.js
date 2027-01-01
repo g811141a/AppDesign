@@ -19,15 +19,16 @@
 // verloren. Ohne Netz kommt keine Meldung; nach dem x kommt sie für diese Version nicht wieder.
 //   a.update (nur lesen: '' oder die Version, die bereitliegt) · a.reload() → false, solange etwas offen ist, sonst lädt die App neu
 //   a.on('update', ({ version }) => …) → abmelden – eine neue Version liegt bereit
-// Startet der Ablauf, gilt dessen Uhr statt eines eigenen Zeitgebers (ownTimers in pathmonitor).
+// Startet der Ablauf, gilt dessen Uhr statt eines eigenen Zeitgebers (ownTimers in pathmonitor). Ebenso lädt dann er neu und merkt sich vorher Ansicht und Stelle:
+// ownReloads.get(bean)(run), run() lädt neu (flow/navigation.js).
 // Kein eigenes CSS.
-const UPDATE_EVERY = 600000;
+const UPDATE_EVERY = 600000, ownReloads = new WeakMap();
 const newerVersion = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number);
   for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
   return false; };
 function createApplication({ name, version, built = '', requires, serviceWorker = 'sw.js' } = {}) {
   const hoerer = { mismatch: new Set(), update: new Set() };
-  let update = '', card = null, launched = false, repeat = ownTimer;
+  let update = '', card = null, launched = false, repeat = ownTimer, reloadPage = () => updatePort.reload();
   const busy = () => presentation.stack.length > 0 || Boolean(document.activeElement?.matches?.(FELD));
   function showCard() {
     if (!card) return;
@@ -74,7 +75,7 @@ function createApplication({ name, version, built = '', requires, serviceWorker 
     get loaded() { return geladen(); },
     get outdated() { return anders(geladen()); },
     get update() { return update; },
-    reload() { if (busy()) return false; updatePort.reload(); return true; },
+    reload() { if (busy()) return false; reloadPage(); return true; },
     versionItem() { return { note: `${name} · Version ${version}${built ? ` · erstellt am ${built}` : ''} · AppDesign ${AD_VERSION}`, longPress: true }; },
     launch() {
       appearance.refresh();
@@ -87,7 +88,7 @@ function createApplication({ name, version, built = '', requires, serviceWorker 
     },
     on(ereignis, fn) { const h = hoerer[ereignis]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
   };
-  ownTimers.set(bean, given => { repeat = given; });
+  ownTimers.set(bean, given => { repeat = given; }); ownReloads.set(bean, given => { reloadPage = given; });
   (document.body || document.documentElement).dataset.adBean = 'application';
   // R-10.3: Versionsprüfung beim Start – nach dem Skript der App, auch wenn es mit einem Fehler abbricht
   setTimeout(() => {

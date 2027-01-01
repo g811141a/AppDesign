@@ -24,6 +24,9 @@ const presentationListen = set => fn => { if (typeof fn !== 'function') return (
 //   hidden              true, solange ein versteckter Eintrag auf langes Drücken der grauen Zeile (.note.halten) wartet
 //   reveal(items)       gibt ihn frei und liefert die Einträge mit ihm
 let menuExtension = null;
+// Schritt 2.4: Vor einem Wechsel der Ansicht fragt der Ablauf, was offen ist. asksToLeave.get(presentation)() → true, false oder ein Versprechen darauf, wenn der Benutzer gefragt wird.
+// Gefragt wird dasselbe wie beim Schließen mit x (shouldDismiss), geschlossen wird hier noch nichts. Läuft gerade eine solche Frage, ist die Antwort false
+const asksToLeave = new WeakMap();
 function extendMenus(extension) { menuExtension = extension; }
 function createPresentation(root = document.body) {
   const stack = [], queue = [], listeners = { change: new Set(), reject: new Set() };
@@ -211,6 +214,11 @@ function createPresentation(root = document.body) {
     remove(h, 'user', { restoreFocus: true });
     return true;
   }
+  function askToLeave(asked = stack.filter(h => h.shouldDismiss).reverse()) {
+    const [h, ...rest] = asked; if (!h) return true; if (h.asking) return false; if (!h.open) return askToLeave(rest);
+    const answer = ok => Boolean(ok || !h.open) && askToLeave(rest), end = () => { h.asking = false; }; h.asking = true; let ok; try { ok = h.shouldDismiss(); } catch (e) { end(); throw e; }
+    if (typeof ok?.then === 'function') return Promise.resolve(ok).finally(end).then(answer); end(); return answer(ok);
+  }
   function remove(h, reason, { restoreFocus = false } = {}) {
     if (!h.open) { const q = queue.findIndex(x => x[0] === h); if (q >= 0) queue.splice(q, 1); return; }
     for (const o of stack.filter(o => o.parent === h)) remove(o, 'parent');
@@ -365,6 +373,7 @@ function createPresentation(root = document.body) {
     refresh() { derive(); },
     on(name, fn) { const s = listeners[name]; return s ? presentationListen(s)(fn) : () => {}; },
   };
+  asksToLeave.set(bean, () => askToLeave());
   new MutationObserver(() => { if (stack.length) derive(); }).observe(root, { childList: true, subtree: true });
   // seit 5.15.0 (APD-149/J-13, Designrichtlinie 13 ‚Am oberen Rand kein Klick‘, APD-118/X-1, X-2): im Loch der Ebene (Kopfzeile der Quelle, H-6) schließt
   // ein Tipp auf die Schaltfläche des Menüs bzw. auf eine freie Stelle der Kopfzeile wie auf der Ebene schon beim Loslassen – am oberen Rand schickt Safari

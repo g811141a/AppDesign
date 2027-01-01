@@ -7,7 +7,7 @@
 const recordings = new Map(), blamed = new WeakMap(), canBlame = error => error !== null && ['object', 'function'].includes(typeof error);
 const blame = (error, id) => { if (canBlame(error) && !blamed.has(error)) blamed.set(error, id); return error; }, reportFrom = id => error => reportError(blame(error, id));
 // Was ein Schritt nennen darf: diese Wörter, Beans, Aufgaben, und aus der Beschreibung die Namen der Einträge und Befehle
-const STEP_ACTIONS = ['start', 'ready', 'stop', 'run', 'change', 'receive', 'settings', 'show', 'hide', 'day', 'open', 'close', 'alert', 'popover', 'sheet', 'menu', 'submenu', 'activity'];
+const STEP_ACTIONS = ['start', 'ready', 'stop', 'run', 'change', 'receive', 'settings', 'show', 'hide', 'day', 'open', 'close', 'alert', 'popover', 'sheet', 'menu', 'submenu', 'activity', 'back', 'link', 'reload'];
 function namesOf({ model, commands }, tasks, own) {
   return new Set([...STEP_ACTIONS, ...Object.keys(BRIEFS), ...own.map(b => b.id), ...tasks.map(t => t.id), model?.entry, model?.items?.entry, ...(Array.isArray(commands) ? commands : []).map(c => c?.id)].filter(isFileName));
 }
