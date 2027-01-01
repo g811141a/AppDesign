@@ -24,7 +24,7 @@
 
 ## 2a. Antworten auf die Fragen aus 0087
 
-Noch keine. Kommt eine, steht sie hier mit Datum.
+**Alle 12 Empfehlungen angenommen** (Nutzer 01.01.2027, Sitzung AppDesign 0087, im Fenster), die Wortlaute in der Datei und ihren Mustern sind damit freigegeben. Nr. 1: Variante A. Nr. 10: vorher ein Muster. Nr. 12 kommt in Schritt 3.2, die übrigen mit dem kleinen Auftrag aus Abschnitt 2, Nr. 5. Der Start von 0088 ist ebenfalls mit Ja beantwortet.
 
 ## 3. Für Etappe 2
 
