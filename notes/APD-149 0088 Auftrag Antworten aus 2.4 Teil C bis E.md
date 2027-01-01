@@ -26,6 +26,22 @@
 
 ## Teil 2: kleinere Antworten
 
+**Zuerst: Lücken aus der Nachprüfung von Teil 1.** 16 eigene eingebaute Fehler, 9 blieben unbemerkt. Der Code ist nach dem Lesen richtig, es fehlen Fälle. Je einen Fall (oder eine Zusicherung in einem vorhandenen) und eine Gegenprobe ergänzen:
+
+| Eingebauter Fehler, den keine Prüfung bemerkt | Stelle |
+|---|---|
+| Endet ein Vorgang zwischen 1 und 10 Sekunden, bleibt der Kreis an der Schaltfläche stehen | `progress.js`, `hideRing?.()` in `finally` |
+| Ein fertiger Vorgang, der noch auf die Karte wartete, bekommt sie danach trotzdem | `progress.js`, `waiting.delete(job)` in `finally` |
+| Verschwindet die Karte, während ‚Abbrechen‘ den Fokus hat, ist der Fokus verloren | `progress.js`, `fokusZurueck` in `remove` |
+| Technische Auskunft: ‚Letzte Umstellung … von‘ nennt das neue statt das alte Format | `aboutpage.js`, `info.raised.from` |
+| Technische Auskunft: Dauer des Starts zehnfach | `aboutpage.js`, `info.launch / 1000` |
+| Technische Auskunft: Anzahl gleicher Fehler immer ‚1-mal‘ | `aboutpage.js`, `e.count` |
+| ‚Über diese App‘ nennt ‚Letztes Backup‘ auch in einer App ohne die Bean `backup` | `aboutpage.js` |
+| Fehler von gestern zählen für ‚heute schon ein Hinweis‘ mit | `feedback.js`, `often()` |
+| Ein Link auf einen gelöschten Eintrag verliert dessen Kennung, ‚Zuletzt gelöscht‘ öffnet ihn dann nicht | `navigation.js`, `resolve` |
+
+Danach die Punkte:
+
 1. **Start hängt ohne Fehler (Frage 4):** Die Notansicht erscheint nach 15 Sekunden auch ohne Fehler. Wird die App doch noch fertig, geht sie wieder weg. `v6/flow/rescue.js`.
 2. **Unvollständiges Backup (Frage 5):** Nennt die Datei unter `unreadable`, was fehlt, steht vor ‚Ersetzen‘: ‚In diesem Backup fehlt ein Teil deiner Daten, er war beim Sichern nicht lesbar. Mit ‚Ersetzen‘ ginge er auch hier verloren.‘
 3. **Langer Titel im Hinweisfenster (Frage 8):** Der Titel der Bean `alert` bricht in zwei Zeilen um. Das sieht man auch in den heutigen Apps, also als gewollter Unterschied mit Grund unter `changes`.
