@@ -7,7 +7,7 @@
 | 1. Falsch gehende Uhr | fertig |
 | 2. Hinweise beim Laden eines Backups | fertig, neue Wortlaute zum Ansehen |
 | 3. Meldungen zum Speicher | fertig |
-| 4. Offline-Meldung | gebaut, Schlussläufe laufen |
+| 4. Offline-Meldung | fertig |
 
 ## 1. Falsch gehende Uhr
 
@@ -87,7 +87,15 @@ Bild aus der fertigen Bean: `notes/APD-149 0084 Bild Offline-Meldung.png`, Muste
 - **Nicht im Muster:** Auch am iPad quer und hoch lag sie bei größter Schrift 1 bis 6 px auf ‚Ans Ende‘, das ist mit behoben. Bei normaler Schrift wird sie in Chromium 4 px schmaler, in WebKit 2 px, außer wo ihr Text ohnehin kürzer ist.
 - Die Karte ‚Neue Version‘ bleibt, wie sie war. Geprüft ist sie in jeder der zwölf Lagen zusammen mit der Meldung.
 
-Bis jetzt geprüft: `tests/bean.mjs pathmonitor` in beiden Browsern grün, 52 gewollte Unterschiede, `--countercheck all` in Chromium ganz rot. Offen: Gegenproben in WebKit, `application`, `notice`, `v6/base/test.mjs`.
+| Prüfung zu Punkt 4 | Ergebnis |
+|---|---|
+| Neue Fälle am Stand davor, Chromium hell | rot: Tipp trifft das Fenster, Meldung liegt auf ‚Ans Ende‘, Ziehen zieht das Fenster mit. ‚Fenster schließt vor der Meldung‘ war schon grün und sichert ab, dass es so bleibt |
+| `tests/bean.mjs pathmonitor`, beide Browser, hell und dunkel | grün, 52 gewollte Unterschiede |
+| `… pathmonitor --countercheck all`, beide Browser | alle 14 rot wie erwartet, 10 davon neu |
+| `tests/bean.mjs application notice`, beide Browser, hell und dunkel | grün, kein Unterschied |
+| `v6/base/test.mjs`, `bestand`, `beans`, `layers`, `assemble`, `catalog-pages` mit `--check` | grün |
+
+Nicht geprüft: am Gerät, auch nicht mit VoiceOver, und die Kopie des Reiselogbuchs (Schlussläufe der Hauptsitzung). Bei gewollten Unterschieden zählt im Bild die Fläche der Meldung samt Schatten nicht, den Schatten prüfen die Schritte ohne Unterschied.
 
 ## Prüfungen
 
