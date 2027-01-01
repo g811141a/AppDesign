@@ -65,7 +65,7 @@ function createRescue({ app, version, list, wait = 2000, patience = 5000 }) {
       able(any); found.textContent = any ? T.found : ''; shown = note.textContent = !partial ? '' : any ? T.partial : T.unread;
     };
     const late = setTimeout(() => prepare({ database: null, missing: true }), patience);
-    readDatabase(app).catch(() => ({ database: null, missing: true })).then(result => { clearTimeout(late); prepare(result); });
+    readDatabase(app).catch(() => ({ database: null, missing: true })).then(result => { clearTimeout(late); prepare(result); }).catch(() => { shown = note.textContent = T.unread; });
     // Ein offenes Fenster der App ließe sonst keinen Tipp durch, auch wenn es nicht zu sehen ist
     for (const open of document.querySelectorAll('dialog[open]')) open.close(); document.body?.style.setProperty('display', 'none', 'important'); document.documentElement.append(box);
   }

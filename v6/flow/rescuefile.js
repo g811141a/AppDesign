@@ -9,18 +9,19 @@
 // Liegen Daten noch als ein Text in localStorage, wie ihn die Bean storage schreibt, kommt daraus alles in die Datei, was die Datenbank nicht kennt. Was sie gelöscht hat, kommt so nicht zurück.
 // Was da ist, aber nicht zu verstehen, steht unter unreadable. Die Bean backup liest das nicht, verloren ist es trotzdem nicht
 function rescueFile({ app, list = 'entries', now, device, database, texts = {}, missing = false }) {
-  const isObject = v => v !== null && typeof v === 'object' && !Array.isArray(v), isTime = v => Number.isFinite(v) && v > 0, isEntry = e => isObject(e?.values) && isObject(e.at) && Object.values(e.at).every(Number.isFinite);
+  const isObject = v => v !== null && typeof v === 'object' && !Array.isArray(v), isTime = v => Number.isFinite(v) && v > 0, isText = v => { try { return JSON.stringify(v) !== undefined; } catch { return false; } };   // isText: passt in eine Datei, ein Ring oder BigInt z. B. nicht
+  const isEntry = e => isObject(e?.values) && isObject(e.at) && Object.values(e.at).every(Number.isFinite) && isText(e), lost = (id, value) => { unreadable.push(isText(value) ? { id, value } : { id }); };
   const pending = `${app}.pending.`, { outdated, format: there } = database?.info ?? {}, state = new Map(), unreadable = [], formats = [], own = [];
   const take = (id, change) => { const before = state.get(id) ?? { entry: null, gone: 0 }; state.set(id, mergeEntry(before.entry, before.gone, change)); };
-  for (const [id, at] of Object.entries(database?.deleted ?? {})) if (isTime(at)) take(id, { deleted: at }); else unreadable.push({ id, value: at });
-  for (const [id, value] of Object.entries(database?.entries ?? {})) if (isEntry(value)) take(id, value); else unreadable.push({ id, value });
+  for (const [id, at] of Object.entries(database?.deleted ?? {})) if (isTime(at)) take(id, { deleted: at }); else lost(id, at);
+  for (const [id, value] of Object.entries(database?.entries ?? {})) if (isEntry(value)) take(id, value); else lost(id, value);
   if (database && (Object.keys(database.entries).length || there !== undefined)) formats.push(there ?? 1);
 
   for (const [key, text] of Object.entries(texts)) {
     if ([`${app}.device`, `${app}.journal`].includes(key) || key.startsWith(`${app}.journal.`) || key.startsWith(pending) && outdated?.includes(key)) continue;
-    let value; try { value = JSON.parse(text); } catch { if (key.startsWith(pending) || /^[[{]/.test(text)) unreadable.push({ id: key, value: text }); continue; }   // ein einzelnes Wort ist keine beschädigte Liste
+    let value; try { value = JSON.parse(text); } catch { if (key.startsWith(pending) || /^[[{]/.test(text)) lost(key, text); continue; }   // ein einzelnes Wort ist keine beschädigte Liste
     if (key.startsWith(pending)) {
-      if (!isObject(value) || !Object.values(value).every(c => isEntry(c) || isTime(c?.deleted))) { unreadable.push({ id: key, value: text }); continue; }
+      if (!isObject(value) || !Object.values(value).every(c => isEntry(c) || isTime(c?.deleted))) { lost(key, text); continue; }
       if (Object.values(value).some(c => !c.deleted)) formats.push(Number(/^(\d+)\./.exec(key.slice(pending.length))?.[1] ?? 1));
       for (const [id, change] of Object.entries(value)) take(id, change);
     } else if (Array.isArray(value?.[list])) own.push(value);
