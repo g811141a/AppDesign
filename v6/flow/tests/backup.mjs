@@ -160,7 +160,7 @@ export const faults = {
   'Scheitern verschwiegen': { file: B, find: 'done = await done;', replace: 'await done.catch(() => {});', expect: 'eine Meldung, und alles ist wie vorher', step: 'Speicher voll beim Laden' },
   'andere App angenommen': { file: G, find: 'data.app !== app || ', replace: '', expect: 'nichts wird übernommen', step: 'falsche Dateien' },
   'Einstellungen ungeprüft': { file: G, find: "wrong(['settings'], 'type', null);", replace: ';', expect: 'ohne sie weiter', step: 'falsche Dateien' },
-  'nicht angehoben': { file: F, find: 'state = raiseBackup(fromBackup(read, options()), read.format, data().format, model);', replace: 'state = fromBackup(read, options());', expect: 'angehoben, auch in', step: 'älteres und neueres Format' },
+  'nicht angehoben': { file: F, find: 'state = raiseBackup(fromBackup(read, options()), read.format, data().format, model, { steps });', replace: 'state = fromBackup(read, options());', expect: 'angehoben, auch in', step: 'älteres und neueres Format' },
   'falsches Format in der Datei': { file: F, find: 'format: data().format, list })', replace: 'format: 1, list })', expect: 'die Datei nennt das Format', step: 'älteres und neueres Format' },
   'Fenster mit altem Stand': { file: 'flow/windows.js', find: 'if (message.replaced) data.refresh();', replace: 'if (message.replaced) return;', expect: 'danach der aus dem Backup', step: 'zweites Fenster offen beim Ersetzen' },
   'altes Fenster mischt seinen Stand dazu': { file: D, find: 'now ? assign(now) : apply(changes)', replace: 'now ? apply(now.entries) : apply(changes)', expect: 'danach der aus dem Backup', step: 'zweites Fenster offen beim Ersetzen' },

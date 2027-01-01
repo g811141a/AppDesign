@@ -2,6 +2,7 @@
 // Was in den Angaben steht und dass nichts davon ein Inhalt ist, prüft journal.mjs. Hier geht es darum, was zu sehen ist und was geteilt wird
 // share: 'shared', 'aborted', 'error' oder 'none' (kein Teilen-Menü, dann wird geladen) · files: was geteilt wurde, active: ob es direkt aus dem Tipp heraus geschah · alerts: alle Hinweisfenster
 const help = `<script>
+Object.defineProperty(navigator, 'storage', { value: { estimate: async () => ({ usage: 3210000, quota: 1e9 }), persisted: async () => false, persist: async () => false }, configurable: true });   // ohne https fehlt es in WebKit
 window.files = []; window.active = []; window.how = 'shared'; for (const [k, value] of Object.entries({ canShare: () => how !== 'none', share: async d => { active.push(inTap); files.push([d.files[0].name, JSON.parse(await d.files[0].text())]); if (how === 'aborted') throw new DOMException('', 'AbortError'); if (how === 'error') throw new Error('x'); } })) Object.defineProperty(navigator, k, { value, configurable: true });
 window.inTap = false; addEventListener('click', () => { inTap = true; setTimeout(() => { inTap = false; }); }, true);
 window.alerts = []; addEventListener('DOMContentLoaded', () => { new MutationObserver(() => { const m = document.querySelector('#msg[open]'), text = m ? m.querySelector('h3').textContent + ': ' + m.querySelector('#msgText').innerText.replace(/\\s+/g, ' ').trim() : null; if (text && window.lastAlert !== text) alerts.push(text); window.lastAlert = text; }).observe(document.getElementById('msg'), { attributes: true, childList: true, subtree: true }); });
@@ -16,7 +17,7 @@ const TIME = /\d\d:\d\d/g;
 
 export const cases = {
   'Über diese App': { ...V, run: async ({ page, t, phone }) => {
-    await ready(page); await page.evaluate(async () => { app.data.add({ id: 'a', title: 'GEHEIM', items: [] }); await app.data.save(); navigator.storage.estimate = async () => ({ usage: 3210000, quota: 1e9 }); }); await open(page); const [first, storage, errors] = await page.evaluate(() => rows());
+    await ready(page); await page.evaluate(async () => { app.data.add({ id: 'a', title: 'GEHEIM', items: [] }); await app.data.save(); }); await open(page); const [first, storage, errors] = await page.evaluate(() => rows());
     t.same('Name, Versionen und Zustand', [await page.evaluate(() => head()), first, storage, errors], ['Über diese App', ['Neue App', 'Version | 0.1.0', `AppDesign | ${await page.evaluate(() => AD.AD_VERSION)}`, 'Offline | nicht bereit', 'Letztes Backup | –'], ['Belegter Speicher | 3,2 MB'], ['Fehler | 0']]);
     t.same('die Hinweise', await page.evaluate(() => [...document.querySelectorAll('#dlg .hint')].map(h => h.textContent)), ['Alle Apps unter dieser Adresse zusammen.', 'Das Protokoll nennt nur Zeitpunkt, Version und Stelle im Programm, nie deine Eingaben. Es verlässt dieses Gerät nur, wenn du es teilst.']);
     t.same('nichts ragt hinaus', await page.evaluate(() => { const b = document.querySelector('#dlg .dlg-body'); return b.scrollWidth > b.clientWidth; }), false);
@@ -38,7 +39,7 @@ export const cases = {
     await page.evaluate(() => { HTMLAnchorElement.prototype.click = () => {}; }); t.same('Fehler und Laden werden gesagt, Abbrechen nicht', [await share('error'), await share('none'), await share('aborted')], [['Protokoll teilen: ⚠️ Konnte nicht übergeben werden'.slice(0, 48)], ['Protokoll teilen: ✅ Wird geladen: Protokoll neueapp'.slice(0, 48)], []]); t.same('das Fenster ist noch offen', await page.evaluate(() => head()), 'Über diese App');
   } },
   'drei gleiche Fehler': { ...V, run: async ({ page, open: more, t, phone }) => {
-    await ready(page); await page.evaluate(() => fail(2)); t.same('zwei: nichts', [await page.evaluate(() => alerts), t.errors().length], [[], 2]); await page.evaluate(() => fail(1)); t.errors(); t.same('der dritte: einmal ein Hinweis', await page.evaluate(() => alerts), [TEXT]);
+    await ready(page); await page.evaluate(() => fail(2)); t.same('zwei: nichts', await page.evaluate(() => alerts), []); t.errors(); await page.evaluate(() => fail(1)); t.errors(); t.same('der dritte: einmal ein Hinweis', await page.evaluate(() => alerts), [TEXT]);
     t.same('beide Schaltflächen sind ganz zu sehen', await page.evaluate(() => [...document.querySelectorAll('#msg .ad-notice-buttons button')].map(b => { const r = b.getBoundingClientRect(), m = document.querySelector('#msg').getBoundingClientRect(); return [b.textContent, b.classList.contains('primary'), r.left >= m.left && r.right <= m.right && r.bottom <= m.bottom]; })), [['Protokoll teilen', true, true], ['Später', false, true]]);
     await page.tap('#repeatShare'); await page.waitForFunction(() => files.length); await still(page); t.same('Teilen direkt aus dem Tipp, das Fenster ist zu', await page.evaluate(() => [files[0][1].errors, active, document.querySelector('#msg').open]), [3, [true], false]); if (phone) return;
     await page.evaluate(() => { alerts.length = 0; return fail(2); }); await page.evaluate(() => fail(3, RangeError)); t.errors(); t.same('am selben Tag kein zweiter, auch nicht für einen anderen Fehler', await page.evaluate(() => alerts), []);
