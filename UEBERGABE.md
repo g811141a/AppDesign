@@ -1,6 +1,6 @@
 # Übergabe an die nächste Sitzung
 
-**Stand 01.01.2027** · geschrieben in ‚AppDesign 0083‘ nach Schritt 2.3 (Zusammenarbeitsmodell 0 Nr. 13). Gilt auf dem Zweig `bau-0063-nacht`, auf `main` steht eine ältere. Nächste Chatnummer: **0084**, danach 0085. Sitzungsgröße 0083: rund 460.000 Token, nie zusammengefasst.
+**Stand 01.01.2027** · geschrieben in ‚AppDesign 0083‘ nach Schritt 2.3 (Zusammenarbeitsmodell 0 Nr. 13). Gilt auf dem Zweig `bau-0063-nacht`, auf `main` steht eine ältere. Nächste Chatnummer: **0084**, danach 0085. Sitzungsgröße 0083: rund 480.000 Token, nie zusammengefasst.
 
 ## 1. Lagebild
 

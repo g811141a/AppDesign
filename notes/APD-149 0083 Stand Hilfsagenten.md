@@ -8,7 +8,7 @@
 | Teil G: `files`, `share`, `print`, `network`, `update` | fertig (`… 0083 Stand 2.3 Teil G.md`), 296.000 Token, 56 min. Nachgeprüft mit zehn eigenen eingebauten Fehlern: neun rot, einer unbemerkt (letzte Frage vor ‚kein Netz‘ nicht gesperrt). Lücke geschlossen, danach alle 75 Gegenproben in beiden Browsern rot |
 | Teil S1: `storage`, Datenbank, `days`, Fall A | fertig (`… 0083 Stand 2.3 Teil S1.md`), 347.000 Token, 92 min. Nachgeprüft mit zwölf eigenen eingebauten Fehlern: neun rot, drei unbemerkt, alle in der Datenbank, die noch keine Bean benutzt. Drei Fälle dazu, danach alle 39 Gegenproben in beiden Browsern rot |
 | Teil S2: `sync`, `backup`, Fall B | fertig (`… 0083 Stand 2.3 Teil S2.md`), 398.000 Token, 58 min. Nachgeprüft mit 13 eigenen eingebauten Fehlern: zwölf rot, einer unbemerkt (‚Abgleichen‘ überschreibt den Stand eines zweiten Fensters). Fall und Gegenprobe ergänzt. Das Muster ‚Datei prüfen‘ war leer und ist neu erzeugt, ‚Speicher Meldungen‘ ist dazugekommen |
-| Voller Lauf aller Beans | 156 von 156 Teilen grün in 74 min (39 Beans, beide Browser, iPad und iPhone, hell und dunkel, Stand `1b268f0`), auch `sheet` in WebKit. Danach änderte sich in `v6/` nur die Prüfung von `backup` |
+| Voller Lauf aller Beans | 156 von 156 Teilen grün in 74 min (39 Beans, beide Browser, iPad und iPhone, hell und dunkel, Stand `1b268f0`), auch `sheet` in WebKit. Danach änderte sich in `v6/` nur die Prüfung von `backup`, mit ihr ist `backup` in beiden Browsern und Ansichten wieder grün |
 
 **Keine Erinnerungen in 0083:** Die Sitzung hat Tiefe 8 von 8, `send_later` ist dort gesperrt. Hält die Nutzungsgrenze die Agenten an, geht es erst mit einer Nachricht des Nutzers weiter. Nächste Rücksetzzeit bei Beginn: 01.01.2027, 00:30 UTC.
 
