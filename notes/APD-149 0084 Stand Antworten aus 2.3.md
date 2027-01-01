@@ -119,9 +119,11 @@ Mit Playwright 1.56.1 nachgestellt, nichts am Gerät.
 
 - **Schlussläufe, Stand `58ea0722`:** `backup`, `alert`, `quicklook` in beiden Browsern ganz grün. `--countercheck all` von `backup` und `alert` in beiden, von `storage` in WebKit ganz rot. `ports storage` in beiden grün, Gegenproben rot, `ports sync` Gegenproben in WebKit rot, `generated --gegenprobe` rot.
 - **20 eigene eingebaute Fehler:** 19 rot, einer unbemerkt: Ein Hinweis ‚Nicht gespeichert‘ mit anderem Anlass verschwand hinter dem ersten. Fall ‚Speicher voll, zwei Anlässe‘ und Gegenprobe `otherNotice` ergänzt, sie wird in beiden Browsern rot, `storage` danach in beiden ganz grün.
+- **Punkt 4, Stand `3799d68`:** acht eigene eingebaute Fehler, alle rot. `backup` danach in beiden Browsern hell grün.
+- **Kopie des Reiselogbuchs mit `v6/`:** nach Punkt 3 die Prüfungen zu Abgleich, Sperre, Verwerfen, ‚Zuletzt gelöscht‘ und Backup-Kachel grün, Gegenproben `abgleich:23` und `abgleich:24` rot. Nach Punkt 4 `offline-regeln`, `ablauf-fenster` und `ablauf-fenster-breite` in beiden Browsern grün.
+- **`backup-regeln` ist mit `v6/` rot,** nur weil `tests/backup.mjs` noch den alten Titel ‚Speichern fehlgeschlagen‘ erwartet. Mit dem neuen Titel in der Kopie ist sie in Chromium grün. Für Etappe 4: den Titel dort mitziehen.
 
-## Noch zu tun
+## Offen
 
-1. **Punkt 4 ganz.** Erst die Prüfung in `v6/beans/pathmonitor/test.mjs`, dann `showToast` in `pathmonitor/bean.js` und `placeFloatingNotice` in `v6/base/floatingnotice.js`. Die Karte ‚Neue Version‘ (`stays`) misst die Schaltflächen schon, die kurze Meldung rechnet noch mit 144 px. Wenn sich die Beans ändern, vorher `node tools/assemble.mjs --lines <Datei>` für `v6/order.json`.
-2. **Schlussläufe** nach dem Auftrag, ‚Fertig, wenn‘: `storage backup pathmonitor application notice quicklook`, dazu `alert` wegen der Änderung oben, in beiden Browsern ganz, `--countercheck all` der geänderten, `tests/ports.mjs sync storage` mit `--countercheck` in beiden Browsern, Kopie des Reiselogbuchs noch einmal.
-3. **Neue Wortlaute** aus Punkt 2 dem Nutzer zeigen.
+- **Neue Wortlaute** aus Punkt 2 dem Nutzer zeigen, gesammelt mit den Mustern aus 2.4.
+- Nicht am Gerät geprüft, kommt in den Usertest 2.6.

@@ -89,6 +89,10 @@ export const cases = {
   } },
   'quicklook und backup zusammen': { app, run: async ({ page, t }) => {
     t.same('der Ablauf verbindet beide, die Meldung nach dem Teilen erinnert an das Backup', await reminder(page), true); t.same('der Bericht öffnet die Vorschau', await report(page), ['sheet', 'Abgleichbericht']);
+    t.same('was der Aufruf nennt, geht vor', await page.evaluate(async () => {
+      const own = { today: true, remind() {} }, flow = await start({ uses: ['quicklook', 'backup', 'storage'], given: data() }), view = flow.container.open(), make = o => view.create('quicklook', { item: () => ({}), commands: AD.createCommands(), ...o }).backup;
+      return [make({ backup: own }) === own, make({}) === flow.container.get('backup')];
+    }), [true, true]);
   } },
   'quicklook ohne backup in uses': { views: ['iPad'], app, run: async ({ page, t }) => {
     t.same('keine Erinnerung', await reminder(page, ['quicklook']), false);
@@ -131,6 +135,7 @@ export const faults = {
   'define nimmt alles an': { file: 'flow/launch.js', find: "if (typeof part?.create !== 'function')", replace: 'if (false)', expect: 'zweimal anmelden', step: 'eigene Bean mit gleichem Namen' },
   'der Bericht ist nicht verbunden': { file, find: 'if (BRIEFS.backup && BRIEFS.quicklook) connectReport(reportPreview);', replace: '', expect: 'der Bericht öffnet', step: wired },
   'quicklook kennt backup nicht': { file, find: "if (options[n] === undefined && use[n] && typeof use[n] !== 'function') options[n] = use[n];", replace: '{}', expect: 'erinnert an das Backup', step: wired },
+  'der Ablauf übergeht, was der Aufruf nennt': { file, find: 'options[n] === undefined && use[n]', replace: 'use[n]', expect: 'was der Aufruf nennt', step: wired },
   'verbunden wird auch ohne backup': { file, find: 'if (BRIEFS.backup && BRIEFS.quicklook)', replace: 'if (BRIEFS.quicklook)', expect: 'connectReport', step: 'Paket ohne backup' },
   'verbunden wird auch ohne quicklook': { file, find: 'if (BRIEFS.backup && BRIEFS.quicklook)', replace: 'if (BRIEFS.backup)', expect: 'reportPreview', step: 'Paket ohne quicklook' },
   'eine Bean wird gleich beim Laden verlangt': { file, find: 'quicklook: () => createQuicklook', replace: 'quicklook: createQuicklook', expect: 'createQuicklook', step: 'Paket ohne beide' },
