@@ -96,7 +96,8 @@ export const cases = {
   'hinter einem offenen Fenster bewegt sich nichts': { app, run: async ({ page, t }) => {
     await page.evaluate(() => fill()); await start(page);
     t.same('offen: nicht gezeichnet, aber gespeichert', await page.evaluate(async () => { drawn.length = 0; window.h = AD.presentation.present('alert', { title: 'Frage', message: 'Text' }); app.data.update('a', e => { e.title = '1'; }); app.data.update('a', e => { e.title = '2'; }); const ok = await app.data.save(); await new Promise(r => setTimeout(r, 50)); return [drawn, ok, (await raw('get', 'a')).values.title]; }), [[], true, '2']);
-    await page.evaluate(() => h.dismiss()); await page.waitForFunction(() => drawn.length); await page.waitForTimeout(100); t.same('geschlossen: einmal', await page.evaluate(() => drawn), ['2,B']);
+    // ohne Fokus im Fenster: Sonst zeichnete schon das Verlassen des Felds
+    await page.evaluate(async () => { document.activeElement.blur(); await new Promise(r => setTimeout(r, 50)); h.dismiss(); }); await page.waitForFunction(() => drawn.length); await page.waitForTimeout(100); t.same('geschlossen: einmal', await page.evaluate(() => drawn), ['2,B']);
   } },
   'eine Ansicht scheitert': { ...one, run: async ({ page, t }) => {
     await page.evaluate(() => fill()); await start(page); t.same('die übrigen zeichnen, gespeichert ist auch', await page.evaluate(async () => { let bad = false; const view = app.data.view(() => { app.data.get('a'); if (bad) throw new Error('kaputte Ansicht'); }); const later = []; app.data.view(() => { later.push(app.data.get('a').title); }); bad = true; app.data.update('a', e => { e.title = 'A2'; }); const ok = await app.data.save(); view.close(); return [drawn.at(-1), later, ok]; }), ['A2,B', ['A', 'A2'], true]);
@@ -117,7 +118,7 @@ export const cases = {
 
 const DATA = 'flow/data.js', TASK = 'flow/persistence.js', ENTRY = 'flow/entry.js', LOOK = 'beans/appearance/bean.js', STORE = 'ports/storage/store.js', LEFT = 'Seite wird während des Speicherns verlassen', FAILED = 'Speichern scheitert', DEVICE = 'Einstellungen dieses Geräts';
 export const faults = {
-  'Ansicht vor dem Lesen': { file: DATA, find: 'await store.upgrade(); let error = null; try { await store.recover(); } catch (e) { error = e; }\n  const stored = await store.readAll(),', replace: 'let error = null; const late = async () => { await store.upgrade(); await store.recover(); return store.readAll(); };\n  const stored = await Promise.race([late(), new Promise(ok => setTimeout(ok, 50, { entries: {}, deleted: {}, unreadable: [], pending: [] }))]),', expect: 'auch keine leere Liste', step: 'zuerst lesen, dann die erste Ansicht' },
+  'Ansicht vor dem Lesen': { file: DATA, find: 'await store.upgrade(); let error = null; try { await store.recover(); } catch (e) { error = e; }\n  const stored = await store.readAll(),', replace: 'let error = null; const late = async () => { await store.upgrade(); await store.recover(); return store.readAll(); };\n  const stored = await Promise.race([late(), new Promise(ok => setTimeout(ok, 50, { entries: {}, deleted: {}, unreadable: [], pending: [] }))]),', expect: 'dann alles auf einmal', step: 'zuerst lesen, dann die erste Ansicht' },
   'nichts nachgeholt': { file: DATA, find: 'try { await store.recover(); } catch (e) { error = e; }', replace: '', expect: 'nicht fertig wurde', step: 'zuerst lesen, dann die erste Ansicht' },
   'ohne Notiz': { file: STORE, find: 'const kept = note(key, copy);', replace: 'const kept = true;', expect: 'nur als Notiz', step: LEFT },
   'Notizen nicht gelesen': { file: STORE, find: 'await (mine ? commit(mine)', replace: 'await (changes ? null', expect: 'der nächste Start hat alles', step: LEFT },
@@ -144,7 +145,7 @@ export const faults = {
   'jede Änderung einzeln gezeichnet': { file: DATA, find: 'queueMicrotask(draw);', replace: 'draw();', expect: 'mit Fokus', step: 'Feld mit Fokus und Rollbereich bleiben' },
   'setHtml ersetzt alles': { file: 'base/html.js', find: "if (!f?.matches?.('input, textarea') || !el.contains(f) || !f.id || !tpl.content.getElementById(f.id)) {", replace: 'if (true) { el.innerHTML = html; return;', expect: 'mit Fokus', step: 'Feld mit Fokus und Rollbereich bleiben' },
   'zeichnet hinter dem Fenster': { file: TASK, find: 'Boolean(windows?.stack.length)', replace: 'false', expect: 'offen: nicht gezeichnet', step: 'hinter einem offenen Fenster bewegt sich nichts' },
-  'nach dem Fenster vergessen': { file: TASK, find: "windows?.on('change', () => data.draw());", replace: 'null;', expect: 'bricht ab', step: 'hinter einem offenen Fenster bewegt sich nichts' },
+  'nach dem Fenster vergessen': { file: TASK, find: "windows?.on('change', () => data.draw()),", replace: 'null,', expect: 'bricht ab', step: 'hinter einem offenen Fenster bewegt sich nichts' },
   'ein Fehler hält die anderen auf': { file: DATA, find: 'report(e); } finally { reading = outer; }', replace: 'throw e; } finally { reading = outer; }', expect: 'die übrigen zeichnen', step: 'eine Ansicht scheitert' },
   'Hörer bleibt': { file: TASK, find: "document.removeEventListener('visibilitychange', leave);", replace: '', expect: 'weder Verlassen', step: 'beendet hört sie auf nichts mehr' },
   'Fenster bleibt verbunden': { file: TASK, find: 'off?.(); disconnect();', replace: 'disconnect();', expect: 'Fehler der Seite', step: 'beendet hört sie auf nichts mehr' },

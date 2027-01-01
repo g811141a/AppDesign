@@ -16,7 +16,7 @@
  { "file": "days.js", "chapter": "11.7", "step": "2.3", "sign": "const changedAt", "built": "v6/base/days.js" },
  { "file": "settings.js", "chapter": "5.6", "step": "2.4", "sign": "function createSettings(", "built": "v6/flow/settings.js" },
  { "file": "container.js", "chapter": "6.5", "step": "2.4", "sign": "function createContainer(", "built": "v6/flow/container.js" },
- { "file": "task.js", "chapter": "6.8", "step": "2.4", "sign": "function runTask(" },
+ { "file": "task.js", "chapter": "6.8", "step": "2.4", "sign": "function runTask(", "built": "v6/flow/task.js" },
  { "file": "command.js", "chapter": "6.9", "step": "2.4", "sign": "function runCommand(", "built": "v6/flow/command.js" },
  { "file": "journal.js", "chapter": "16.2", "step": "2.4", "sign": "function createJournal(" },
  { "file": "appearance.js", "chapter": "8.4", "step": "3.1", "sign": "function createStyles(" },

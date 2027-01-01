@@ -1,5 +1,5 @@
 // Prüft den Code aus der Zentralkern-Architektur ohne Browser (läuft in tools/concept-code.mjs --check). Mit Browser: browser.mjs
-//   node notes/rebuild/code/check.mjs [--file task.js]     mit --file nur, was diese Datei prüft (so ruft es tools/mutation.mjs auf); prüft sie nichts, ist es rot
+//   node notes/rebuild/code/check.mjs [--file select.js]     mit --file nur, was diese Datei prüft (so ruft es tools/mutation.mjs auf); prüft sie nichts, ist es rot
 // Ist ein Teil gebaut, zieht seine Prüfung zur Bean oder zum Werkzeug um und wird hier gelöscht. Teile, deren Datei weg ist, werden übersprungen.
 import { readFileSync, existsSync } from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert/strict'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const at = f => new URL(f, import.meta.url), read = f => readFileSync(at(f), 'utf8'), json = f => JSON.parse(read(f));
@@ -74,15 +74,6 @@ await part('Texte vollständig', ["check-texts.js"], async () => {
   is('andere Reihenfolge der Platzhalter ist erlaubt', c.checkTexts({ de: { a: '{done} von {all}' }, en: { a: 'of {all}, {done}' } }), []);
   is('gleich viele, aber andere Platzhalter', c.checkTexts({ de: { a: '{done}' }, en: { a: '{all}' } }), ['‚a‘ hat verschiedene Platzhalter']);
   is('fehlt in zwei Sprachen', c.checkTexts({ de: { a: 'x' }, en: {}, fr: {} }), ['‚a‘ fehlt in en, fr']);
-});
-
-await part('Längere Vorgänge', ["task.js"], async () => {
-  const c = vm.createContext({ Intl, console, setTimeout, structuredClone, DOMException, AbortController }), T = { de: json('texts/de.json'), en: json('texts/en.json') };
-  for (const f of ["task.js"]) vm.runInContext(read(f).replace(/^const /gm, 'var '), c);
-  const log = []; let n = 0; await c.runTask([async () => log.push('a'), async () => { if (n++ < 2) throw Error('Netz'); log.push('b'); }], { pause: async () => {}, onProgress: p => log.push(`${p.done}/${p.all}`) }); is('Wiederholen', log, ['a', '1/2', 'b', '2/2']);
-  const ac = new AbortController(), l2 = []; await c.runTask([async () => { l2.push(1); ac.abort(); }, async () => l2.push(2)], { signal: ac.signal, pause: async () => {} }).catch(e => l2.push(e.name)); is('Abbrechen', l2, [1, 'AbortError']);
-  let m = 0; await c.runTask([async () => { m++; throw Error('x'); }], { pause: async () => {} }).catch(() => {}); is('gibt nach 2 Wiederholungen auf', m, 3);
-  const waits = []; c.setTimeout = (go, ms) => { waits.push(ms); go(); }; await c.runTask([async () => { throw Error('x'); }], { retries: 3 }).catch(() => {}); is('wartet jedes Mal länger', waits, [1000, 2000, 4000]);
 });
 
 await part('Offline-Dateien', ["own-cache.js"], async () => {

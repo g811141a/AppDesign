@@ -19,6 +19,7 @@
 // verloren. Ohne Netz kommt keine Meldung; nach dem x kommt sie für diese Version nicht wieder.
 //   a.update (nur lesen: '' oder die Version, die bereitliegt) · a.reload() → false, solange etwas offen ist, sonst lädt die App neu
 //   a.on('update', ({ version }) => …) → abmelden – eine neue Version liegt bereit
+// Startet der Ablauf, gilt dessen Uhr statt eines eigenen Zeitgebers (ownTimers in pathmonitor).
 // Kein eigenes CSS.
 const UPDATE_EVERY = 600000;
 const newerVersion = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number);
@@ -26,7 +27,7 @@ const newerVersion = (a, b) => { const x = String(a).split('.').map(Number), y =
   return false; };
 function createApplication({ name, version, built = '', requires, serviceWorker = 'sw.js' } = {}) {
   const hoerer = { mismatch: new Set(), update: new Set() };
-  let update = '', card = null, launched = false;
+  let update = '', card = null, launched = false, repeat = ownTimer;
   const busy = () => presentation.stack.length > 0 || Boolean(document.activeElement?.matches?.(FELD));
   function showCard() {
     if (!card) return;
@@ -55,11 +56,11 @@ function createApplication({ name, version, built = '', requires, serviceWorker 
       if (document.visibilityState !== 'visible' || pathmonitor.status !== 'satisfied') return;
       updatePort.check().catch(() => {});   // ohne Netz scheitert die Frage – keine Meldung
     };
+    const timer = repeat(check, UPDATE_EVERY);
     updatePort.onVersion(offer);
-    document.addEventListener('visibilitychange', check);
-    window.addEventListener('pageshow', e => { if (e.persisted) check(); });
-    pathmonitor.on('change', check);
-    setInterval(check, UPDATE_EVERY);
+    document.addEventListener('visibilitychange', timer.run);
+    window.addEventListener('pageshow', e => { if (e.persisted) timer.run(); });
+    pathmonitor.on('change', timer.run);
     presentation.on('change', showCard);
     ['focusin', 'focusout'].forEach(ev => document.addEventListener(ev, () => requestAnimationFrame(showCard)));
   }
@@ -86,6 +87,7 @@ function createApplication({ name, version, built = '', requires, serviceWorker 
     },
     on(ereignis, fn) { const h = hoerer[ereignis]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
   };
+  ownTimers.set(bean, given => { repeat = given; });
   (document.body || document.documentElement).dataset.adBean = 'application';
   // R-10.3: Versionsprüfung beim Start – nach dem Skript der App, auch wenn es mit einem Fehler abbricht
   setTimeout(() => {

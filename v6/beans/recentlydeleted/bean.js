@@ -15,7 +15,7 @@
 //   r.items (nur lesen, zuletzt gelöscht oben, ohne Abgelaufenes) · r.remove(item) · r.restore(id) · r.purge(id) · r.purgeAll() · r.daysLeft(id)
 //   r.entryHtml() · r.listHtml({ current, end }) · r.noticeHtml(id) · r.actions(row)
 //   r.on('change' | 'restore' | 'purge' | 'open' | 'close', fn) → abmelden; restore meldet { id, item, origin: 'notice' | 'menu' }
-// Im Ablauf ist data keine Funktion, sondern was in flow.app.data liegt: { items, remove(item), restore(id) → Eintrag, purge(ids) } (flow/backup.js). Die Frist räumt dort der Ablauf auf
+// Im Ablauf ist data keine Funktion, sondern was in flow.app.data liegt: { items, remove(item), restore(id) → Eintrag, purge(ids) } (flow/backup.js). Die Frist räumt dort die Uhr des Ablaufs auf
 // CSS nur unter .ad-recentlydeleted… (Kachel, Anzahl, Hinweis zur Frist, Zeile, Hinweis über der Vorschau).
 function createRecentlydeleted(root, { data, list, field = 'recentlyDeleted', days = 30, nouns = null, label = x => x.title || '',
   detail = () => '', question = null } = {}) {
@@ -136,8 +136,10 @@ function createRecentlydeleted(root, { data, list, field = 'recentlyDeleted', da
     if (leiste) bean.restore(leiste.dataset.restore, 'notice');
     else melde(b.classList.contains('ad-recentlydeleted-entry') ? 'open' : 'close');
   });
-  if (expire()) setTimeout(() => melde('change'));
-  onDayChange(() => { if (expire()) melde('change'); });
+  if (source === inData) {   // im Ablauf räumt dessen Uhr auf
+    if (expire()) setTimeout(() => melde('change'));
+    onDayChange(() => { if (expire()) melde('change'); });
+  }
   return bean;
 }
 

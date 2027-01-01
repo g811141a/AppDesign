@@ -13,6 +13,8 @@
 //   m.lineHtml() – die graue Zeile für den Fuß der Liste (.side-foot), ausgeblendet, solange die App online ist; die Bean blendet sie beim Wechsel ein und aus
 //   m.on('change', ({ status }) => …) → abmelden – nur beim Wechsel
 // CSS nur unter .ad-pathmonitor-line und .ad-pathmonitor-toast. Prüfungen melden den Wechsel wie Safari (Ereignis offline bzw. online am window).
+// Die Bean entsteht beim Laden und stellt einen eigenen Zeitgeber. Startet danach der Ablauf, übernimmt dessen Uhr: ownTimers.get(bean)(repeat), repeat wie in flow/clock.js. application benutzt beides mit
+const ownTimer = (run, every) => { const id = setInterval(run, every); return { run, stop: () => clearInterval(id) }; }, ownTimers = new WeakMap();
 function createPathmonitor(root) {
   const hoerer = { change: new Set() };
   let status = 'satisfied', toastTimer = null, toastClose = null;
@@ -57,18 +59,20 @@ function createPathmonitor(root) {
   // sichtbar ist, alle 10 s den Service Worker; die Meldungen des Geräts beschleunigen nur.
   networkPort.onStatus(s => update(s === 'offline' ? 'unsatisfied' : 'satisfied'));
   const check = () => { if (document.visibilityState === 'visible') networkPort.check(); };
-  document.addEventListener('visibilitychange', check);
-  setInterval(check, 10000);
+  let timer = ownTimer(check, 10000);
+  document.addEventListener('visibilitychange', () => timer.run());
   // Beim Start: Safari meldet kein Netz → offline; sonst den Service Worker fragen (er weiß, ob die App aus dem Speicher kam).
   const start = () => { if (networkPort.offlineNow()) update('unsatisfied'); else networkPort.recall(); };
   // Nicht erst bei ‚load‘ – das wartet bei hängendem Netz zusätzlich auf Manifest und Icons.
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else setTimeout(start);
   if (root instanceof Element) root.dataset.adBean = 'pathmonitor';
-  return {
+  const bean = {
     get status() { return status; },
     lineHtml() { return `<div class="ad-pathmonitor-line"${offline() ? '' : ' hidden'}>${ic('wifi-off')}Offline – alles bleibt auf diesem Gerät</div>`; },
     on(name, fn) { const h = hoerer[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
   };
+  ownTimers.set(bean, repeat => { timer.stop(); timer = repeat(check, 10000); });
+  return bean;
 }
 const pathmonitor = createPathmonitor(document.body);
 

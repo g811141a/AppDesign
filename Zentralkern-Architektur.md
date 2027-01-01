@@ -476,19 +476,7 @@ Jede Ansicht hat eine Adresse, auch in einer App ohne Server:
 
 Was länger als eine Sekunde dauert, läuft als Vorgang: ein großes Backup laden, mit einem Server abgleichen, viele Dateien ordnen.
 
-```js task.js
-// Längerer Vorgang: Fortschritt, Abbrechen und Wiederholen. Jeder Schritt darf mehrfach laufen, ohne doppelt zu wirken
-async function runTask(steps, { signal, onProgress = () => {}, retries = 2, pause = n => new Promise(r => setTimeout(r, 1000 * 2 ** n)) } = {}) {
-  for (const [i, step] of steps.entries()) {
-    for (let attempt = 0; ; attempt++) {
-      signal?.throwIfAborted();
-      try { await step(signal); break; }
-      catch (error) { if (signal?.aborted || attempt >= retries) throw error; await pause(attempt); }
-    }
-    onProgress({ done: i + 1, all: steps.length });
-  }
-}
-```
+Der Code steht in `v6/flow/task.js`: `runTask(steps, { signal, onProgress })` läuft Schritt für Schritt, meldet den Fortschritt und wiederholt einen gescheiterten Schritt bis zu zweimal.
 
 | Dauer | Der Benutzer sieht |
 |---|---|

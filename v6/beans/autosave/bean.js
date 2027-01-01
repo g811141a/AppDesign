@@ -12,7 +12,8 @@
 //   a.save() – jetzt speichern, true, wenn gespeichert wurde (z. B. vor dem Blättern)
 //   a.on('save', ({ value }) => …) · a.on('revert', () => …) → abmelden
 // Endet von selbst mit dem Fenster (dismiss), auch wenn sein Inhalt ersetzt wird. Unter dem Titel steht ‚Automatisch gespeichert um …‘ (nie angesagt, R-1.8 V11).
-function createAutosave(sheet, { value, save, revert = null, interval = 10000 } = {}) {
+// Im Ablauf gibt dessen Uhr repeat als drittes (flow/clock.js), sonst stellt die Bean selbst einen Zeitgeber.
+function createAutosave(sheet, { value, save, revert = null, interval = 10000 } = {}, repeat = (run, every) => { const id = setInterval(run, every); return { stop: () => clearInterval(id) }; }) {
   const listeners = { save: new Set(), revert: new Set() };
   const emit = (name, info) => listeners[name].forEach(fn => { try { fn(info); } catch (e) { console.error(e); } });
   const read = () => { const v = value(); return [v, JSON.stringify(v ?? null)]; };
@@ -34,12 +35,12 @@ function createAutosave(sheet, { value, save, revert = null, interval = 10000 } 
   };
   if (!sheet?.on || typeof value !== 'function' || typeof save !== 'function') { console.error('autosave: sheet, value oder save fehlt'); return bean; }
   [, opened] = read(); saved = opened; running = true;
-  const timer = setInterval(bean.save, interval), hidden = () => { if (document.visibilityState === 'hidden') bean.save(); };
+  const timer = repeat(bean.save, interval), hidden = () => { if (document.visibilityState === 'hidden') bean.save(); };
   document.addEventListener('visibilitychange', hidden); addEventListener('pagehide', bean.save);
   sheet.on('dismiss', e => {
     if (!running) return;
     if (e.reason !== 'replaced' && e.returnValue === 'ok') bean.save();
-    running = false; clearInterval(timer); document.removeEventListener('visibilitychange', hidden); removeEventListener('pagehide', bean.save);
+    running = false; timer.stop(); document.removeEventListener('visibilitychange', hidden); removeEventListener('pagehide', bean.save);
     if (e.reason !== 'replaced' && e.returnValue !== 'ok') { revert?.(); emit('revert'); }
   });
   if (sheet.el) sheet.el.dataset.adBean = 'autosave';

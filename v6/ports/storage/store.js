@@ -11,6 +11,9 @@
 //     Starten zwei Fenster zugleich, hebt eines an. Scheitert es, bleibt alles, wie es war, und der nächste Start versucht es wieder. Daten aus einem neueren Format bleiben, wie sie sind
 //   format: das Format der Daten, wie dieses Fenster sie kennt, nach upgrade() also das, in dem sie wirklich sind
 //   previous() → { format, at, entries } oder null: der Bestand vor dem letzten Anheben
+//     forgetPrevious(run) löscht ihn, wenn run(at) gilt, wann er entstand. Hat ein anderes Fenster inzwischen wieder angehoben, sieht run dessen Kopie
+//   useDays(run) → die Tage, an denen die App offen war, in einem Zug gelesen und geschrieben: run(bisherige oder null) → neue (flow/usedays.js)
+//   revise([id], run)   ändert Einträge, ohne sie zusammenzuführen: run({ values, at }) → neuer Stand, null lässt ihn, wie er ist. Nur zum Wegräumen, denn was danach fehlt, gilt als nie gewusst
 //   load({ id: wie bei write }, { replace }) → ein Backup laden, ganz oder gar nicht: Scheitert es, ist alles wie vorher, auch nach dem nächsten Start, denn es gibt dazu keine Notiz.
 //     Ohne replace kommt es dazu, Feld für Feld wie bei write. Mit replace steht es an der Stelle von allem, was da war, auch von Notizen, die noch liegen. Unlesbares kommt beiseite
 //   Fehler: QuotaExceededError (voll), NotReadableError (Eintrag nicht lesbar), VersionError (beim Schreiben und bei readAll: Ein anderes Fenster hat inzwischen angehoben), alles andere unverändert
@@ -102,6 +105,12 @@ function createStore(app, { format = 1, raise = (id, entry) => entry } = {}) {
       current = await get('info', 'format');
     },
     previous: () => get('info', 'previous'),
+    forgetPrevious: run => change(['info'], (attempt, info) => { const r = info.get('previous'); r.onsuccess = () => attempt(() => { if (r.result && run(r.result.at)) info.delete('previous'); }); }),
+    async useDays(run) { let days; await change(['info'], (attempt, info) => { const r = info.get('useDays'); r.onsuccess = () => attempt(() => { days = run(r.result ?? null); info.put(days, 'useDays'); }); }); return days; },
+    revise: (ids, run) => change(['entries', 'info'], (attempt, entries, info) => {
+      const there = info.get('format'); there.onsuccess = () => attempt(() => checkFormat(there.result ?? current));
+      for (const id of ids) { const r = entries.get(id); r.onsuccess = () => attempt(() => { const next = isEntry(r.result) ? run(r.result) : null; if (next) entries.put(next, id); }); }
+    }),
     async write(changes) {
       check(changes); const copy = structuredClone(changes), key = `${prefix}${current}.${crypto.randomUUID()}`;   // Kopie: Was der Aufrufer danach ändert, gehört zum nächsten Schreiben
       const kept = note(key, copy); try { await commit(copy); } catch (e) { e.kept = kept; throw e; } forget(key);

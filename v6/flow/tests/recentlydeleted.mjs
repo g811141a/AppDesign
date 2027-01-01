@@ -33,7 +33,7 @@ export const cases = {
     t.same('alle auf einmal', await page.evaluate(async () => { log.length = 0; bin.purgeAll(); await app.data.save(); return [bin.items, log, Object.keys(await gone()), app.data.entries.length]; }), [[], ['change', 'purge c', 'purge d'], ['b', 'c', 'd'], 1]);
   } },
   'die Frist': { ...one, run: async ({ page, open, t }) => {
-    await page.evaluate(async () => { await fill({ a: binned('A', 29), b: binned('B', 30), c: binned('C', 6), d: binned('D', 8) }); await boot(); }); t.same('30 Tage: beim Start weggeräumt, was darüber ist', await page.evaluate(async () => { await app.data.save(); return [bin.items.map(x => [x.id, bin.daysLeft(x.id)]), Object.keys(await gone()), (await reading('#expired'))?.values ?? null]; }), [[['c', 24], ['d', 22], ['a', 1]], ['b'], { b: true }]);
+    await page.evaluate(async () => { await fill({ a: binned('A', 29), b: binned('B', 30), c: binned('C', 6), d: binned('D', 8), heute: E({ title: 'H' }, Date.now()) }); await boot(); }); t.same('30 Tage: beim Start weggeräumt, was darüber ist', await page.evaluate(async () => { await app.data.save(); return [bin.items.map(x => [x.id, bin.daysLeft(x.id)]), Object.keys(await gone()), (await reading('#expired'))?.values ?? null]; }), [[['c', 24], ['d', 22], ['a', 1]], ['b'], { b: true }]);
     const own = await open({ app }); await own.evaluate(async () => { await boot({ beans: { recentlydeleted: { days: 7 } } }); await app.data.save(); }); t.same('die App stellt 7 Tage ein', await own.evaluate(async () => [bin.items.map(x => x.id), Object.keys(await gone())]), [['c'], ['a', 'b', 'd']]);
     await own.evaluate(async () => { app.data.set('recentlydeleted.days', 5); await app.data.save(); }); await own.reload(); await own.evaluate(async () => { await boot(); await app.data.save(); }); t.same('der Benutzer 5 Tage', await own.evaluate(async () => [bin.items, Object.keys(await gone()).length]), [[], 4]);
   } },
@@ -58,10 +58,10 @@ const F = 'flow/backup.js', D = 'flow/data.js', B = 'beans/recentlydeleted/bean.
 export const faults = {
   'löscht gleich endgültig': { file: 'flow/persistence.js', find: "useBin: description.uses.includes('recentlydeleted')", replace: 'useBin: false', expect: 'die Kachel zeigt 1', step: 'löschen, ansehen, wiederherstellen' },
   'Gerät fehlt': { file: 'flow/persistence.js', find: 'device: deviceName,', replace: '', expect: 'in der Datenbank bleibt er ganz', step: 'löschen, ansehen, wiederherstellen' },
-  'beim Start nicht geprüft': { file: F, find: '<= 0); }; expire(); return', replace: '<= 0); }; return', expect: '30 Tage', step: 'die Frist' },
-  'Frist 0 räumt alles weg': { file: F, find: 'days > 0 ? recentlyDeletedLeft(at, days) : Infinity', replace: 'recentlyDeletedLeft(at, days)', expect: 'nichts wird weggeräumt', step: 'ohne brauchbare Frist' },
-  'ein Tag zu früh': { file: F, find: 'left(at) <= 0', replace: 'left(at) <= 1', expect: '30 Tage', step: 'die Frist' },
-  'feste Frist': { file: F, find: "flow.settings.get('recentlydeleted.days')", replace: '30', expect: 'die App stellt 7 Tage ein', step: 'die Frist' },
+  'beim Start nicht geprüft': { file: F, find: ')); expire(); return', replace: ')); return', expect: '30 Tage', step: 'die Frist' },
+  'Frist 0 räumt alles weg': { file: 'flow/usedays.js', find: 'limit > 0 ? trusted(limit) : null', replace: 'trusted(limit)', expect: 'nichts wird weggeräumt', step: 'ohne brauchbare Frist' },
+  'ein Tag zu früh': { file: 'flow/usedays.js', find: 'day) >= limit;', replace: 'day) >= limit - 1;', expect: '30 Tage', step: 'die Frist' },
+  'feste Frist': { file: F, find: "isOver(flow.settings.get('recentlydeleted.days'))", replace: 'isOver(30)', expect: 'die App stellt 7 Tage ein', step: 'die Frist' },
   'Abgelaufenes noch zu sehen': { file: B, find: '.filter(x => left(x.at) > 0)', replace: '.slice()', expect: 'auch bevor ihn jemand wegräumt', step: 'die Frist läuft ab, solange die App offen ist' },
   'nur der erste wird endgültig gelöscht': { file: F, find: 'ids.forEach(id => t.purge(id));', replace: 't.purge(ids[0]);', expect: 'alle auf einmal', step: 'endgültig löschen' },
   'Ablauf gilt als endgültig': { file: D, find: '[EXPIRED_ID]: { values:', replace: "['#x']: { values:", expect: '30 Tage', step: 'die Frist' },

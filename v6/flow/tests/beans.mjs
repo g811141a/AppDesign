@@ -123,7 +123,7 @@ export const faults = {
   'eine Bean fehlt in der Liste': { file, find: ', validation: () => createValidation', replace: '', expect: 'wie jede Bean entsteht', step: 'die Steckbriefe sind die einzige Quelle' },
   'eine Bean entsteht mit der falschen Funktion': { file, find: 'commands: () => createCommands', replace: 'commands: () => createQuicklook', expect: 'dieselbe Schnittstelle', step: 'jede Bean entsteht über den Container' },
   'eine Bean der Seite ist eine andere': { file, find: 'scrollview: () => scrollview', replace: 'scrollview: () => ({ ...scrollview })', expect: 'dieselbe Schnittstelle', step: 'jede Bean entsteht über den Container' },
-  'das Element kommt nicht an': { file, find: 'make()(element, options)', replace: 'make()(options)', expect: 'App und Gerät', step: 'Einstellungen kommen an' },
+  'das Element kommt nicht an': { file, find: 'make()(element, options, repeat)', replace: 'make()(options)', expect: 'App und Gerät', step: 'Einstellungen kommen an' },
   'Einstellungen einer Bean der Seite wirken nicht': { file, find: 'if (bean[n] !== v) bean[n] = v;', replace: '{}', expect: 'auch bei einer Bean der Seite', step: 'Einstellungen kommen an' },
   'die Vorgabe überschreibt die Wahl': { file, find: 'return { ...part, page: true, fixed:', replace: 'return { ...part, defaults: Object.fromEntries(names.map(n => [n, settings[n].default])), page: true, fixed:', expect: 'dunkel bleibt dunkel', step: 'Vorgaben überschreiben nicht, was der Benutzer gewählt hat' },
   'eine Einstellung ohne Wirkung fällt nicht auf': { file, find: 'fixed: names.filter(n => isFixed(bean, n)), ', replace: '', expect: 'ist ein Fehler', step: 'Vorgaben überschreiben nicht, was der Benutzer gewählt hat' },

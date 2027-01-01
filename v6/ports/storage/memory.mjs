@@ -12,7 +12,7 @@ export function create() {
   const writeNow = (key, text) => { if (device.locked) fail('NotAllowedError'); if (device.full) fail('QuotaExceededError'); texts.set(key, String(text)); };
   const isObject = v => !!v && typeof v === 'object' && !Array.isArray(v), isEntry = e => isObject(e?.values) && isObject(e.at) && Object.values(e.at).every(Number.isFinite);
   const openStore = (app, { format = 1, raise = (id, entry) => entry } = {}) => {
-    if (!apps.has(app)) apps.set(app, { entries: new Map(), deleted: new Map(), files: new Map(), copies: [], format: null, previous: null });
+    if (!apps.has(app)) apps.set(app, { entries: new Map(), deleted: new Map(), files: new Map(), copies: [], format: null, previous: null, useDays: null });
     const data = apps.get(app); let current = format;
     const check = changes => { if (changes && !(isObject(changes) && Object.values(changes).every(e => isEntry(e) || e?.deleted > 0))) throw new TypeError('storage: Eintrag braucht values und at oder deleted'); if (data.format !== null && data.format !== current) fail('VersionError'); };
     return {
@@ -23,6 +23,12 @@ export function create() {
         Object.assign(data, { entries, previous: { format: current, at: Date.now(), entries: Object.fromEntries(data.entries) }, format }); current = format;
       },
       async previous() { return structuredClone(data.previous); },
+      async forgetPrevious(run) { if (data.previous && run(data.previous.at)) data.previous = null; },
+      async useDays(run) { const days = run(structuredClone(data.useDays)); if (device.databaseFull) fail('QuotaExceededError'); data.useDays = structuredClone(days); return days; },
+      async revise(ids, run) {
+        check(); const changed = ids.map(id => [id, isEntry(data.entries.get(id)) ? run(structuredClone(data.entries.get(id))) : null]).filter(([, next]) => next); if (device.databaseFull) fail('QuotaExceededError');
+        for (const [id, next] of changed) data.entries.set(id, structuredClone(next));
+      },
       async load(changes, { replace = false } = {}) {
         if (!replace) return this.write(changes);
         check(changes); if (device.databaseFull) fail('QuotaExceededError');

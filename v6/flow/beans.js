@@ -25,14 +25,15 @@ function beanPart(id, { scope, requires, optional, settings }) {
   }
   if (id in LOADED_BEANS) return { ...part, page: true, create: () => { if (LOADED_BEANS[id] && scope === 'use') throw new Error(`‚${id}‘ öffnet man mit ${LOADED_BEANS[id]}`); return null; } };
   const needed = names.filter(n => settings[n].required), onElement = Boolean(ELEMENT_BEANS[id]), make = ELEMENT_BEANS[id] ?? OPTION_BEANS[id];
+  // repeat ist keine Einstellung: Damit gibt schedule.js einer Bean die Uhr des Ablaufs, sie bekommt es als letztes
   // Eine Einstellung, die heißt wie eine einmalige Bean im Steckbrief, bekommt genau diese Bean, z. B. backup bei quicklook. Was der Aufruf nennt, geht vor
   const partners = names.filter(n => [...requires, ...optional].includes(n));
   const defaults = Object.fromEntries(names.filter(n => 'default' in settings[n] && !partners.includes(n)).map(n => [n, settings[n].default]));
-  return { ...part, defaults, create: (use, { element, ...options }) => {
+  return { ...part, defaults, create: (use, { element, repeat, ...options }) => {
     for (const n of partners) if (options[n] === undefined && use[n] && typeof use[n] !== 'function') options[n] = use[n];
     const missing = [...onElement && !element ? ['element'] : [], ...needed.filter(n => options[n] === undefined)];
     if (missing.length) throw new Error(`‚${id}‘ braucht ${missing.map(n => `‚${n}‘`).join(', ')}`);
-    return onElement ? make()(element, options) : make()(options);
+    return onElement ? make()(element, options, repeat) : make()(options);
   } };
 }
 

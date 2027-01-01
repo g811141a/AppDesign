@@ -18,6 +18,15 @@ const freezeAll = v => { if (v !== null && typeof v === 'object') { Object.value
 // { at, on }, solange der Eintrag in ‚Zuletzt gelöscht‘ liegt, sonst null
 const binOf = ({ values, at }) => { const bin = values['#deleted']; return Number.isFinite(bin?.at) && lastChange(at) === (at['#deleted'] ?? 0) ? bin : null; };
 
+// Felder von Untereinträgen, die schon so lange gelöscht sind, dass isOver(Zeitpunkt) gilt, weglassen → der kleinere Stand oder null, wenn es nichts wegzuräumen gibt.
+// Ihr Zeitpunkt geht mit, sie sind danach unbekannt und nicht geleert: Hat ein anderes Gerät den Untereintrag nach dem Löschen noch geändert, kommt er von dort mit allen Feldern zurück.
+// Dass er gelöscht ist, bleibt für immer stehen, deshalb holt ihn auch ein altes Backup nicht zurück. Was jünger ist als das Löschen, bleibt, damit lastChange gleich bleibt
+function withoutGoneItems({ values, at }, isOver) {
+  const gone = key => { const [, item, name] = itemKey(key), path = `items/${item}/`; return Boolean(name) && !(path in values) && path in at && (at[key] ?? 0) <= at[path] && isOver(at[path]); };
+  const keep = side => Object.fromEntries(Object.entries(side).filter(([key]) => !gone(key))), less = { values: keep(values), at: keep(at) };
+  return isSameRecord(less, { values, at }) ? null : less;
+}
+
 // Zwei gespeicherte Stände desselben Eintrags sind gleich, mit allen Zeitpunkten. Ein fehlender Zeitpunkt ist dasselbe wie 0
 const isSameRecord = (a, b) => [[a, b], [b, a]].every(([x, y]) => Object.keys(x.values).every(k => JSON.stringify(x.values[k]) === JSON.stringify(y.values[k])) && Object.keys(x.at).every(k => x.at[k] === (y.at[k] ?? 0)));
 

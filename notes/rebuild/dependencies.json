@@ -1,6 +1,6 @@
 {
   "source": "fassung/5.26.0",
-  "code": "977d33182a2ab12d",
+  "code": "7c24c11a66ea527f",
   "rings": {
     "listed": [],
     "withoutBase": [],
@@ -23,7 +23,7 @@
       "keyboardlayoutguide": ["FELD"],
       "liveregion": ["liveregion"],
       "notice": ["createNotice"],
-      "pathmonitor": ["pathmonitor"],
+      "pathmonitor": ["ownTimer","ownTimers","pathmonitor"],
       "port:update": ["updatePort"],
       "presentation": ["presentation"]
     },
@@ -76,7 +76,7 @@
       "application": ["createApplication"],
       "autosave": ["createAutosave"],
       "backup": ["connectReport","createBackup"],
-      "base": ["ICONS","changedAt","clockIsOff","deviceName","esc","lastChange","mergeEntry","recentlyDeletedLeft"],
+      "base": ["ICONS","calendar","changedAt","clockIsOff","deviceName","esc","lastChange","mergeEntry","recentlyDeletedLeft"],
       "commands": ["createCommands"],
       "dateformatter": ["dateformatter"],
       "datepicker": ["createDatepicker"],
@@ -91,7 +91,7 @@
       "longpress": ["createLongpress"],
       "navigationbar": ["createNavigationbar"],
       "notice": ["createNotice"],
-      "pathmonitor": ["pathmonitor"],
+      "pathmonitor": ["ownTimers","pathmonitor"],
       "port:storage": ["pageStorage","storagePort"],
       "port:sync": ["filled","syncPort","syncViews"],
       "presentation": ["presentation"],

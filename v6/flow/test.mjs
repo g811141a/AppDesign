@@ -584,5 +584,132 @@ await part('Befehl: speichern scheitert', 'command.js', async () => {
   s.fail = c => 'z' in c; s.data.update('z', e => { e.days = 1; }); await s.data.save(); is('nur ein anderer Eintrag ist offen: dieser Befehl ist fertig', [await s.run({ execute: (e, { data: d }) => { d.update(e, x => { x.days = 2; }); } }, 'a'), s.data.unsaved], [{ outcome: 'done' }, ['z']]);
 });
 
+await part('Eintrag: Felder gelöschter Untereinträge', 'entry.js', () => {
+  const { withoutGoneItems, toEntry, mergeEntry } = loadData('{ withoutGoneItems, toEntry, mergeEntry }');
+  const record = { values: { title: 'A', 'items/i/': true, 'items/i/#': 1, 'items/i/title': 'Hut', 'items/w/#': 2, 'items/w/title': 'Weg' }, at: { title: 1, 'items/i/': 1, 'items/i/#': 1, 'items/i/title': 1, 'items/w/': 5, 'items/w/#': 1, 'items/w/title': 2, 'items/w/note': 5 } };
+  const less = withoutGoneItems(record, at => at <= 5); is('weg sind Werte und Zeitpunkte, auch von Geleertem. Dass er gelöscht ist, bleibt', less, { values: { title: 'A', 'items/i/': true, 'items/i/#': 1, 'items/i/title': 'Hut' }, at: { title: 1, 'items/i/': 1, 'items/i/#': 1, 'items/i/title': 1, 'items/w/': 5 } });
+  is('zu sehen ist dasselbe', toEntry('a', less, true), toEntry('a', record, true)); is('noch nicht so lange', withoutGoneItems(record, at => at < 5), null); is('nichts mehr wegzuräumen', withoutGoneItems(less, () => true), null);
+  is('was nie als gelöscht vermerkt ist, und was jünger ist als das Löschen, bleibt', [withoutGoneItems({ values: { 'items/x/title': 'X' }, at: { 'items/x/title': 1 } }, () => true), withoutGoneItems({ values: { 'items/x/#': 3 }, at: { 'items/x/#': 9, 'items/x/': 5 } }, () => true)], [null, null]);
+  is('ohne eigenen Zeitpunkt zählt es als alt, und eine Kennung mit / geht auch', withoutGoneItems({ values: { 'items/a/b/title': 'X' }, at: { 'items/a/b/': 5 } }, () => true), { values: {}, at: { 'items/a/b/': 5 } });
+  // ein altes Backup oder ein Gerät, das sie noch hat: gelöscht bleibt gelöscht. Dort nach dem Löschen geändert: ganz wieder da, mit allen Feldern
+  const old = { values: { ...record.values, 'items/w/': true }, at: { ...record.at, 'items/w/': 2 } }, later = { values: { ...old.values, 'items/w/note': 'neu' }, at: { ...old.at, 'items/w/': 9, 'items/w/note': 9 } }, seen = mine => toEntry('a', mergeEntry(less, 0, mine).entry, true).items.map(({ id, ...i }) => i);
+  is('ein altes Backup holt ihn nicht zurück', [seen(old), seen(record)], [[{ title: 'Hut' }], [{ title: 'Hut' }]]); is('danach noch geändert: ganz wieder da', seen(later), [{ title: 'Hut' }, { title: 'Weg', note: 'neu' }]);
+});
+await part('Daten: Felder gelöschter Untereinträge', 'data.js', async () => {
+  const weg = (more = {}) => ({ values: { title: 'A', 'items/w/title': 'Weg', ...more }, at: { title: 1, 'items/w/': 5, 'items/w/title': 1 } }), s = await setup({ entries: { a: weg(), b: E({ title: 'B' }) } }), { data } = s, drawn = [], says = []; data.view(() => drawn.push(data.entries.length)); data.on('write', w => says.push(w)); drawn.length = 0;
+  const before = data.get('a'); await data.expireItems(at => at > 5); is('noch nicht', [says, await s.saved('a')], [[], { title: 'A', 'items/w/title': 'Weg' }]);
+  await data.expireItems(at => at === 5); await soon(); is('weg, hier und in der Datenbank. Der Eintrag ist derselbe, gezeichnet wird nichts, andere Fenster lesen neu', [data.state().entries.a, await s.store.read('a'), data.get('a') === before, drawn, says, s.log], [{ values: { title: 'A' }, at: { title: 1, 'items/w/': 5 } }, { values: { title: 'A' }, at: { title: 1, 'items/w/': 5 } }, true, [], [{ replaced: true }], []]);
+  data.update(before, e => { e.title = 'A2'; }); await data.save(); is('auch die nächste Änderung bringt sie nicht zurück', await s.saved('a'), { title: 'A2' }); await s.store.write({ b: { deleted: 9 } }); data.update(data.get('b'), e => { e.title = 'B2'; }); await data.save();
+  const o = await setup({ entries: { a: weg() } }); o.fail = () => true; o.data.update('a', e => { e.title = 'offen'; }); await o.data.save(); await o.data.expireItems(() => true); is('solange etwas offen ist, bleibt alles', [Object.keys(o.data.state().entries.a.values), (await o.saved('a'))['items/w/title']], [['title', 'items/w/title'], 'Weg']);
+  const h = await setup({ entries: { a: weg() } }); h.hold(); h.data.update('a', e => { e.title = 'A2'; }); const run = h.data.expireItems(() => true); await soon(); is('wartet, bis gespeichert ist', Object.keys(h.data.state().entries.a.values), ['title', 'items/w/title']); h.go(); await run; is('dann', await h.saved('a'), { title: 'A2' });
+});
+await part('Daten: alles neu zeichnen', 'data.js', async () => {
+  let open = false; const s = await setup({ entries: two(), waiting: () => open }), drawn = []; s.data.view(() => drawn.push('eins')); s.data.view(() => { s.data.get('a'); drawn.push('zwei'); }); drawn.length = 0; s.data.redraw(); is('jede Ansicht einmal, sofort', drawn.splice(0), ['eins', 'zwei']); await soon(); is('und nicht noch einmal', drawn, []);
+  open = true; s.data.redraw(); is('hinter einem offenen Fenster nicht', drawn, []); open = false; s.data.draw(); is('sondern danach', drawn, ['eins', 'zwei']);
+});
+
+const withCalendar = (file, n) => vm.runInThisContext(`(() => { ${beside('../base/calendar.js')}\n${read(file)}\nreturn ${n}; })()`);
+// Tage der Benutzung. use(n, abstand): an n Tagen offen. go(tage): die Uhr springt
+const useDaysWorld = async ({ start = '2027-01-01', newest = () => 0, store = memoryPort().openStore('probe'), around = {} } = {}) => {
+  const openUseDays = withCalendar('usedays.js', 'openUseDays'), w = { day: start, store }, at = n => new Date(Date.parse(`${w.day}T12:00:00`) + n * 864e5), iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  w.open = async () => { w.days = await openUseDays({ store: { ...store, ...around }, newest, today: () => w.day }); return w; }; w.go = async n => { w.day = iso(at(n)); await w.days.note(); }; w.use = async (n, step = 1) => { for (let i = 0; i < n; i++) await w.go(step); }; w.ago = n => +at(-n);
+  w.list = async () => { let days; await store.useDays(d => days = d); return days; }; return w.open();
+};
+await part('Der Uhr trauen', 'usedays.js', async () => {
+  const w = await useDaysWorld(), over = limit => [29, 30, 31].map(n => w.days.isOver(limit)(w.ago(n))); is('der erste Tag', [await w.list(), w.days.trusted(30), over(30), over(31)], [['2027-01-01'], '2027-01-01', [false, true, true], [false, false, true]]);
+  await w.days.note(); await w.go(3); await w.go(30); is('jeden Tag einmal notiert. Genau die Frist zu ist noch kein Sprung', [await w.list(), w.days.trusted(30)], [['2027-01-01', '2027-01-04', '2027-02-03'], '2027-02-03']);
+  const before = w.day, [x, y] = [w.ago(29), w.ago(30)]; w.day = '2031-05-01'; is('die Uhr springt, noch bevor es jemand notiert: Es gilt der Tag davor', [w.days.trusted(30), [x, y].map(w.days.isOver(30))], [before, [false, true]]); await w.days.note(); is('auch danach', [w.days.trusted(30), [x, y].map(w.days.isOver(30)), w.days.isOver(5000)(x)], [before, [false, true], false]);
+  await w.open(); is('und nach einem Neustart', w.days.trusted(30), before); await w.use(5); is('an sechs Tagen offen: noch nicht', w.days.trusted(30), before); await w.go(1); is('am siebten gilt wieder heute', [w.days.trusted(30), w.days.isOver(30)(x)], ['2031-05-07', true]);
+  const back = await useDaysWorld(); await back.use(3); await back.go(900); const deleted = back.ago(0); await back.go(-899); is('zurückgestellt: der Sprung ist vergessen, es gilt sofort wieder heute', [await back.list(), back.days.trusted(30), back.days.isOver(30)(deleted)], [['2027-01-01', '2027-01-02', '2027-01-03', '2027-01-04', '2027-01-05'], '2027-01-05', false]);
+  const far = await useDaysWorld(); await far.use(3); await far.go(-4000); is('weit zurück: nichts ist abgelaufen', [await far.list(), far.days.isOver(30)(Date.parse('2026-01-01'))], [['2016-01-22'], false]); await far.go(4001); is('und wieder vor: wie ein Sprung', far.days.trusted(30), '2016-01-22');
+  const rare = await useDaysWorld(); await rare.use(5, 40); is('immer nur alle 40 Tage offen', rare.days.trusted(30), '2027-01-01'); await rare.use(2, 40); is('räumt später auf, aber doch', rare.days.trusted(30), '2027-02-10');
+  for (const limit of [0, -5, NaN, undefined, 'x']) is(`Frist ${limit}: nichts ist abgelaufen`, w.days.isOver(limit)(0), false); is('ein unbrauchbarer Zeitpunkt auch nicht', [NaN, 9e15, Infinity].map(w.days.isOver(30)), [false, false, false]);
+});
+await part('Der Uhr trauen: was vorher bekannt ist', 'usedays.js', async () => {
+  const noon = day => Date.parse(`${day}T12:00:00`), a = await useDaysWorld({ newest: () => noon('2026-12-20') }); is('ohne notierten Tag zählt die jüngste Änderung', [await a.list(), a.days.trusted(30)], [['2026-12-20', '2027-01-01'], '2027-01-01']);
+  const b = await useDaysWorld({ newest: () => noon('2026-01-05') }); is('liegt sie weit zurück, ist das ein Sprung', b.days.trusted(30), '2026-01-05'); await b.open(); is('später fragt niemand mehr danach', (await b.list()).length, 2);
+  const c = memoryPort().openStore('probe'); await c.useDays(() => ['kaputt', 7, null, '2026-13-01', '2026-12-31', '1']); is('Unlesbares fällt weg', await (await useDaysWorld({ store: c })).list(), ['2026-12-31', '2027-01-01']); const d = memoryPort().openStore('probe'); await d.useDays(() => 'kaputt'); is('auch ganz', await (await useDaysWorld({ store: d })).list(), ['2027-01-01']);
+  const bad = await useDaysWorld({ around: { useDays: async () => { throw new Error('weg'); } } }); is('die Datenbank gibt nichts her: nichts wird weggeräumt', [bad.days.trusted(30), bad.days.isOver(30)(0), await bad.days.forgetPrevious()], [null, false, undefined]);
+  const full = memoryPort(), f = await useDaysWorld({ store: full.openStore('probe') }); full.device.databaseFull = true; await f.go(5); is('voll: Hier gilt er trotzdem', f.days.trusted(30), '2027-01-06');
+});
+await part('Die Kopie vor dem Anheben', 'usedays.js', async () => {
+  const port = memoryPort(), v1 = port.openStore('probe'); await v1.write({ a: E({ t: 'A' }) }); const store = port.openStore('probe', { format: 2 }); await store.upgrade(); const raised = (await store.previous()).at, iso = ms => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  let reads = 0; const w = await useDaysWorld({ start: iso(raised - 20 * 864e5), store, around: { forgetPrevious: run => { reads++; return store.forgetPrevious(run); } } }), there = async () => { await w.days.forgetPrevious(); return Boolean(await store.previous()); };
+  await w.use(19); is('vorher offene Tage zählen nicht, gelesen wird sie dafür nicht', [await there(), reads], [true, 0]); await w.use(29); is('seit dem Anheben 29 Tage', [await there(), reads], [true, 1]); const day = w.day; await w.go(200); is('am dreißigsten springt die Uhr: sie bleibt', await there(), true); await w.go(-199); is('zurückgestellt, 30 Tage damit gearbeitet: weg', [await there(), w.day > day], [false, true]); is('danach nichts mehr', await there(), false);
+});
+
+// Eine Uhr in der Hand der Prüfung. pass(ms): die Zeit vergeht, Zeitgeber laufen. set(ms): Jemand verstellt die Uhr, oder das Gerät schläft, während die Zeit seit dem Laden steht. leave() und back(): Hintergrund
+const clockWorld = (begin = '2027-01-05T09:00:00') => {
+  const w = { mono: 5000, wall: +new Date(begin), zone: 'Europe/Berlin', errors: [], log: [], timers: new Map(), most: 0, count: 0, page: Object.assign(new EventTarget(), { hidden: false, defaultView: new EventTarget() }) };
+  w.heard = 0; for (const target of [w.page, w.page.defaultView]) { const { addEventListener: add, removeEventListener: remove } = target; target.addEventListener = (...a) => { w.heard++; add.apply(target, a); }; target.removeEventListener = (...a) => { if (['visibilitychange', 'pageshow'].includes(a[0])) w.heard--; remove.apply(target, a); }; }
+  w.clock = withCalendar('clock.js', 'createClock')({ page: w.page, elapsed: () => w.mono, time: () => w.wall, today: () => new Date(w.wall).toDateString(), zone: () => w.zone, setTimer: (go, ms) => { if (!(ms >= 0)) throw new Error(`Zeitgeber ${ms}`); w.timers.set(++w.count, { go, at: w.mono + ms }); w.most = Math.max(w.most, w.timers.size); return w.count; }, clearTimer: id => { w.timers.delete(id); }, report: e => w.errors.push(e.message) });
+  w.pass = ms => { const end = w.mono + ms, move = to => { w.wall += to - w.mono; w.mono = to; }; for (let n = 0, next; (next = [...w.timers].sort((a, b) => a[1].at - b[1].at)[0]) && next[1].at <= end;) { if (++n > 20000) throw new Error('die Uhr läuft heiß'); move(next[1].at); w.timers.delete(next[0]); next[1].go(); } move(end); return w.log.splice(0); };
+  w.set = ms => { w.wall += ms; }; w.turn = hidden => { w.page.hidden = hidden; w.page.dispatchEvent(new Event('visibilitychange')); }; w.leave = () => w.turn(true); w.back = () => { w.turn(false); w.page.defaultView.dispatchEvent(new Event('pageshow')); return w.pass(0); }; w.job = (name, every) => w.clock.repeat(() => { w.log.push(name); }, every); return w;
+};
+const SECOND = 1000, MINUTE = 60 * SECOND, HOUR = 60 * MINUTE, DAY = 24 * HOUR;
+await part('Uhr: jede Aufgabe in ihrem Abstand', 'clock.js', async () => {
+  const w = clockWorld(); w.job('a', 10 * SECOND); is('vor start() steht sie', [w.pass(MINUTE), w.timers.size], [[], 0]); w.clock.start(); w.job('b', 25 * SECOND); is('jede für sich', w.pass(50 * SECOND), ['a', 'a', 'b', 'a', 'a', 'a', 'b']); is('und dafür nur ein Zeitgeber', w.most, 1);
+  const c = w.job('c', 10 * SECOND); w.pass(5 * SECOND); c.run(); is('jetzt gleich', w.log.splice(0).slice(-1), ['c']); w.pass(9 * SECOND); is('danach beginnt der Abstand neu', w.pass(1 * SECOND).includes('c'), true); c.stop(); is('abgemeldet', w.pass(MINUTE).includes('c'), false);
+  const first = clockWorld(); first.job('a', 10 * SECOND); first.clock.start(); is('schon vorher angemeldet', first.pass(10 * SECOND), ['a']);
+  const o = clockWorld(); o.clock.start(); const wrong = [0, -5, NaN, undefined].map((every, i) => o.job(`x${i}`, every)); is('ohne brauchbaren Abstand läuft sie nicht heiß', o.pass(10).length, 40); wrong.forEach(x => x.stop()); o.job('nie', Infinity); is('nie', o.pass(DAY), []);
+  const early = clockWorld(); early.clock.start(); early.job('a', 10 * SECOND); early.mono += 9999.6; early.wall += 9999; [...early.timers.values()][0].go(); is('ein Zeitgeber kommt etwas zu früh: noch nicht, aber gleich danach', [early.log.splice(0), early.pass(1)], [[], ['a']]);
+});
+await part('Uhr: höchstens einmal zugleich', 'clock.js', async () => {
+  const w = clockWorld(); let done = null, n = 0; w.clock.start(); w.job('kurz', 10 * SECOND); const long = w.clock.repeat(() => { n++; return new Promise(ok => { done = ok; }); }, 10 * SECOND); is('die andere läuft weiter', w.pass(35 * SECOND), ['kurz', 'kurz', 'kurz']); long.run(); is('solange sie läuft, kein zweites Mal', n, 1);
+  done(); await soon(); w.pass(9 * SECOND); is('der Abstand zählt ab dem Ende', n, 1); w.pass(SECOND); is('dann wieder', n, 2); long.stop(); done(); await soon(); w.pass(MINUTE); is('abgemeldet, während sie lief', n, 2);
+  const alone = clockWorld(); let ready = null, runs = 0; alone.clock.start(); alone.clock.repeat(() => { runs++; return new Promise(ok => { ready = ok; }); }, 10 * SECOND); alone.pass(12 * SECOND); ready(); await soon(); alone.pass(10 * SECOND); is('auch wenn sonst nichts ansteht', runs, 2);
+  const self = w.clock.repeat(() => { n++; self.run(); }, 10 * SECOND); n = 0; w.pass(10 * SECOND); is('ruft sie sich selbst, bleibt es bei einmal', n, 1);
+  const order = clockWorld(); order.clock.start(); let second = null; order.clock.repeat(() => { order.log.push('erste'); second.stop(); }, SECOND); second = order.job('zweite', SECOND); is('meldet eine die andere ab, kommt die nicht mehr dran', order.pass(SECOND), ['erste']);
+});
+await part('Uhr: Fehler', 'clock.js', async () => {
+  const w = clockWorld(); w.clock.start(); w.clock.repeat(() => { throw new Error('sofort'); }, 10 * SECOND); w.clock.repeat(async () => { throw new Error('später'); }, 10 * SECOND); w.job('gut', 10 * SECOND); is('die anderen laufen', w.pass(10 * SECOND), ['gut']); await soon(); is('gemeldet', w.errors.splice(0), ['sofort', 'später']); w.pass(10 * SECOND); await soon(); is('und jede versucht es wieder', w.errors, ['sofort', 'später']);
+});
+await part('Uhr: Hintergrund', 'clock.js', async () => {
+  const w = clockWorld(); w.clock.start(); w.job('a', 10 * SECOND); w.job('b', 10 * MINUTE); w.pass(5 * SECOND); w.leave(); is('sie steht', [w.timers.size, w.pass(HOUR)], [0, []]); is('zurück: jede einmal, auch bei zwei Ereignissen', w.back(), ['a', 'b']); is('danach wie immer', w.pass(20 * SECOND), ['a', 'a']);
+  w.leave(); w.pass(3 * SECOND); is('kurz weg: nichts versäumt', w.back(), []); is('der Abstand bleibt', w.pass(7 * SECOND), ['a']);
+  w.leave(); w.set(HOUR); is('das Gerät schlief, die Zeit seit dem Laden stand: trotzdem nachgeholt', w.back(), ['a', 'b']);
+  const own = w.job('c', 10 * SECOND); w.page.addEventListener('visibilitychange', () => { if (!w.page.hidden) own.run(); }); w.leave(); w.pass(HOUR); is('sieht eine Bean bei der Rückkehr selbst nach, bleibt es bei einmal', w.back().filter(x => x === 'c'), ['c']);
+  const held = clockWorld(); held.clock.start(); held.job('a', 10 * SECOND); held.leave(); held.pass(HOUR); held.page.hidden = false; held.page.defaultView.dispatchEvent(new Event('pageshow')); is('aus dem Zwischenspeicher des Browsers kommt nur pageshow', held.pass(0), ['a']);
+  const away = clockWorld(); away.page.hidden = true; away.clock.start(); away.job('a', 10 * SECOND); is('im Hintergrund gestartet', [away.pass(MINUTE), away.back()], [[], ['a']]);
+});
+await part('Uhr: verstellt', 'clock.js', async () => {
+  const w = clockWorld(); w.clock.start(); w.job('a', 10 * SECOND); w.pass(5 * SECOND); w.set(-400 * DAY); is('zurück: nichts steht still', w.pass(25 * SECOND), ['a', 'a', 'a']); w.set(400 * DAY); is('vor: höchstens einmal zu früh', w.pass(20 * SECOND), ['a', 'a']);
+});
+await part('Uhr: Tageswechsel', 'clock.js', async () => {
+  const day = (begin, more) => { const w = clockWorld(begin); w.clock.start(); w.day = w.clock.onDayChange(() => { w.log.push(`neu ${new Date(w.wall).toTimeString().slice(0, 8)}`); }); return w; };
+  const w = day('2027-01-05T23:59:30'); is('genau um Mitternacht', [w.pass(29 * SECOND), w.pass(SECOND), w.pass(23 * HOUR)], [[], ['neu 00:00:00'], []]); is('jeden Tag einmal', w.pass(3 * DAY).length, 3); w.leave(); w.pass(5 * DAY); is('fünf Tage im Hintergrund: einmal', w.back().length, 1);
+  w.zone = 'Asia/Tokyo'; is('andere Zeitzone, spätestens nach einer Minute', w.pass(MINUTE).length, 1); w.set(-3 * DAY); is('Uhr zurückgestellt', w.pass(MINUTE).length, 1); w.set(3 * HOUR - 3 * HOUR); is('sonst nichts', w.pass(MINUTE), []); w.day.stop(); is('abgemeldet', w.pass(3 * DAY), []);
+  for (const begin of ['2027-03-28T00:30:00', '2027-10-31T00:30:00']) { const s = day(begin); is(`Zeitumstellung am ${begin.slice(0, 10)}: um Mitternacht, nicht eine Stunde daneben`, s.pass(26 * HOUR), ['neu 00:00:00']); }
+  let done = null, n = 0; const long = clockWorld('2027-01-05T23:00:00'); long.clock.start(); long.clock.onDayChange(() => { n++; return new Promise(ok => { done = ok; }); }); long.pass(HOUR); long.pass(2 * DAY); is('läuft es noch, kommt es nicht zweimal zugleich', n, 1); done(); await soon(); is('sondern danach einmal', n, 2); done(); await soon(); is('und nicht öfter', n, 2);
+  const late = long.clock.onDayChange(() => { n++; return new Promise(ok => { done = ok; }); }); n = 0; late.run(); late.run(); late.stop(); done(); await soon(); is('abgemeldet, während es lief', n, 1);
+  const order = clockWorld('2027-01-05T23:59:59'); order.clock.start(); let second = null; order.clock.onDayChange(() => { order.log.push('erste'); second.stop(); }); second = order.clock.onDayChange(() => { order.log.push('zweite'); }); order.job('Abstand', SECOND); is('der neue Tag gilt, bevor eine Aufgabe läuft. Abgemeldet ist abgemeldet', order.pass(SECOND), ['erste', 'Abstand']);
+});
+await part('Uhr: beendet', 'clock.js', async () => {
+  const w = clockWorld('2027-01-05T23:59:00'); w.clock.start(); w.job('a', 10 * SECOND); let n = 0, done = null; w.clock.onDayChange(() => { n++; return new Promise(ok => { done = ok; }); }); w.pass(MINUTE); w.pass(DAY); w.log.length = 0; const own = w.job('selbst', SECOND); w.clock.stop(); is('kein Zeitgeber mehr', [w.timers.size, w.pass(3 * DAY), w.back()], [0, [], []]); done(); await soon(); is('auch nicht, wenn danach etwas fertig wird', [w.timers.size, n], [0, 1]);
+  own.run(); is('selbst nachsehen geht noch', [w.log.splice(0), w.timers.size], [['selbst'], 0]); w.clock.start(); is('neu gestartet, ohne die alten Aufgaben', [w.pass(DAY), n], [[], 1]); w.clock.stop(); is('und kein Hörer bleibt', w.heard, 0);
+});
+await part('Uhr: ohne Angaben', 'clock.js', async () => {
+  const createClock = withCalendar('clock.js', 'createClock'), page = Object.assign(new EventTarget(), { hidden: false, defaultView: new EventTarget() }), clock = createClock({ page }); let n = 0; clock.start(); await new Promise(ok => clock.repeat(() => { if (++n === 3) ok(); }, 5)); clock.stop(); const was = n; await new Promise(ok => setTimeout(ok, 30)); is('mit den echten Zeitgebern', [n, was], [3, 3]);
+  const before = process.env.TZ, moved = createClock({ page, today: () => 'immer derselbe' }); let days = 0; process.env.TZ = 'Europe/Berlin'; moved.start(); moved.onDayChange(() => days++); moved.repeat(() => {}, 5); await new Promise(ok => setTimeout(ok, 30)); const still = days; process.env.TZ = 'Asia/Tokyo'; await new Promise(ok => setTimeout(ok, 30)); moved.stop(); if (before === undefined) delete process.env.TZ; else process.env.TZ = before; is('und mit der echten Zeitzone', [still, days], [0, 1]);
+});
+
+await part('Längere Vorgänge', 'task.js', async () => {
+  const waits = [], real = setTimeout, runTask = load(['task.js'], 'runTask'), now = { pause: async () => {} }, name = run => run.then(() => 'fertig', e => e.name === 'Error' ? e.message : e.name);
+  const log = []; let n = 0; is('ohne Ergebnis', await runTask([async () => { log.push('a'); }, () => { if (n++ < 2) throw Error('Netz'); log.push('b'); }], { ...now, onProgress: p => log.push(`${p.done}/${p.all}`) }), undefined); is('Wiederholen', log, ['a', '1/2', 'b', '2/2']);
+  const turns = []; let m = 0; is('gibt nach 2 Wiederholungen auf', [await name(runTask([async () => { m++; throw Error('x'); }], { pause: async t => { turns.push(t); } })), m, turns], ['x', 3, [0, 1]]); is('ohne Schritte', await name(runTask([])), 'fertig');
+  try { globalThis.setTimeout = (go, ms) => { waits.push(ms); go(); }; is('wartet jedes Mal länger', [await name(runTask([async () => { throw Error('x'); }], { retries: 3 })), waits], ['x', [1000, 2000, 4000]]); } finally { globalThis.setTimeout = real; }
+  const errors = []; is('ein Fehler in der Anzeige hält nichts auf', [await name(runTask([async () => {}, async () => { errors.push('zweiter'); }], { onProgress: () => { throw new Error('Anzeige'); }, report: e => errors.push(e.message) })), errors], ['fertig', ['Anzeige', 'zweiter', 'Anzeige']]);
+});
+await part('Längere Vorgänge: abbrechen', 'task.js', async () => {
+  const runTask = load(['task.js'], 'runTask'), name = run => run.then(() => 'fertig', e => e.name === 'Error' ? e.message : e.name), now = { pause: async () => {} };
+  const stop = new AbortController(), seen = []; is('nach dem laufenden Schritt ist Schluss, er zählt noch', [await name(runTask([async s => { stop.abort(); seen.push(s === stop.signal); }, async () => seen.push(2)], { signal: stop.signal, onProgress: p => seen.push(p.done) })), seen], ['AbortError', [true, 1]]);
+  is('schon vorher', [await name(runTask([async () => seen.push('nie')], { signal: stop.signal })), seen.length], ['AbortError', 2]); const own = new AbortController(); own.abort(new Error('eigener Grund')); is('mit eigenem Grund', await name(runTask([() => {}], { signal: own.signal })), 'eigener Grund');
+  const last = new AbortController(); is('beim letzten Schritt: alles erledigt', await name(runTask([async () => last.abort()], { signal: last.signal })), 'fertig');
+  const both = new AbortController(); let n = 0; is('scheitert der Schritt dabei, ist es trotzdem ein Abbruch und kein Fehler', [await name(runTask([async () => { n++; both.abort(); throw Error('Netz'); }], { ...now, signal: both.signal })), await name(runTask([async () => { throw Error('Netz'); }], { ...now, retries: 0, signal: new AbortController().signal })), n], ['AbortError', 'Netz', 1]);
+  const wait = new AbortController(), listeners = new Set(), { signal } = wait, add = signal.addEventListener, remove = signal.removeEventListener; signal.addEventListener = function (t, f) { listeners.add(f); add.call(this, t, f); }; signal.removeEventListener = function (t, f) { if (t === 'abort') listeners.delete(f); remove.call(this, t, f); }; n = 0;
+  let waits = 0; const run = name(runTask([async () => { n++; throw Error('Netz'); }], { signal, pause: t => { waits++; return t ? new Promise(() => {}) : Promise.resolve(); } })); await soon(); is('nach der ersten Pause hängt nichts mehr am Signal', [waits, listeners.size], [2, 1]); wait.abort(); is('auch das Warten endet sofort', [await run, n], ['AbortError', 2]);
+  is('scheitert das Warten selbst, kommt das an', await name(runTask([async () => { throw Error('Netz'); }], { signal: new AbortController().signal, pause: async () => { throw Error('Pause'); } })), 'Pause');
+});
+
 if (!red && !count) { red++; console.log(`✗ ${only} prüft hier nichts`); }
 process.exitCode = red ? 1 : 0;

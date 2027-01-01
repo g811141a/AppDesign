@@ -9,6 +9,8 @@
 //   restore(entry) → Eintrag      holt ihn aus ‚Zuletzt gelöscht‘ zurück, wie er war, null: Er liegt dort nicht mehr · purge(entry) löscht endgültig, auch auf den anderen Geräten
 //   recentlyDeleted → [{ id, item, at, on }]   was dort liegt, zuletzt Gelöschtes zuerst. item ist der Eintrag, on das Gerät. In entries und get kommt es nicht vor
 //   expire(isOver)                räumt weg, wofür isOver(at) gilt. Auf einem Gerät, das vom Löschen noch nichts weiß, liegt der Eintrag danach in ‚Zuletzt gelöscht‘ und verschwindet nicht sofort
+//   expireItems(isOver)           räumt die Felder gelöschter Untereinträge weg (withoutGoneItems in entry.js), hier und in der Datenbank. Zu sehen waren sie schon vorher nicht mehr
+//   redraw()                      zeichnet alle Ansichten neu, z. B. an einem neuen Tag: Was sie aus der Uhr errechnen, ist keine Änderung an den Daten
 //   state() → { entries: { id: { values, at } }, deleted: { id: Zeitpunkt } }   alles, wie es gespeichert ist, auch was noch nicht in der Datenbank steht. Für das Backup (backupfile.js)
 //   load(changes, { replace })    ein Backup übernehmen, ganz oder gar nicht: zuerst in die Datenbank, dann gilt es hier. Scheitert es, wirft es, und alles ist wie vorher (store.js)
 //   transaction()                 mehrere Änderungen zusammen: dieselben Namen, dazu commit() und abort(). Bis commit() sieht und speichert sie niemand, abort() verwirft sie.
@@ -169,6 +171,13 @@ async function openData({ store, model, useBin = false, device = () => '', check
       apply({ ...Object.fromEntries(over.map(([id, at]) => [id, { deleted: at }])), [EXPIRED_ID]: { values: { ...own?.values, ...Object.fromEntries(over.map(([id]) => [id, true])) }, at: { ...own?.at, ...Object.fromEntries(over) } } });
       write(ids); emit('change', { ids, other: false });
     },
+    async expireItems(isOver) {
+      await idle(); if (unsaved().length) return;                                  // zuerst muss alles in der Datenbank stehen
+      const less = [...state].map(([id, { record }]) => [id, withoutGoneItems(record, isOver)]).filter(([, record]) => record); if (!less.length) return;
+      for (const [id, record] of less) { const found = state.get(id); found.record = record; known.set(found.entry, record); }   // für die App derselbe Eintrag
+      await store.revise(less.map(([id]) => id), record => withoutGoneItems(record, isOver)); emit('write', { replaced: true });   // die anderen Fenster lesen neu, sonst schriebe eines die Felder wieder hinein
+    },
+    redraw() { for (const view of views) view.due = true; draw(); },
     state: () => ({ entries: Object.fromEntries([...state].map(([id, { record }]) => [id, record])), deleted: { ...deleted } }), get format() { return store.format; },
     async load(changes, { replace = false } = {}) {
       await idle(); const number = ++count; await store.load(changes, { replace });

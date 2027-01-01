@@ -1,7 +1,7 @@
 /* ---------- Aufgaben recentlyDeleted und backup: verbinden beide Beans mit den Daten (Zentralkern-Architektur 11.3 bis 11.6) ---------- */
 
-// recentlydeleted bekommt als data, was in flow.app.data liegt. Die Frist ist ihre Einstellung days. Was abgelaufen ist, räumt der Ablauf weg: beim Start und danach die Uhr (Teil C)
-// app.recentlyDeleted: expire() prüft die Frist. Bis es weggeräumt ist, zeigt die Bean Abgelaufenes trotzdem nicht
+// recentlydeleted bekommt als data, was in flow.app.data liegt. Die Frist ist ihre Einstellung days. Was abgelaufen ist, räumt der Ablauf weg: beim Start und danach die Uhr (schedule.js)
+// app.recentlyDeleted: expire() prüft die Frist, aber nur, soweit der Uhr zu trauen ist (usedays.js). Bis es weggeräumt ist, zeigt die Bean Abgelaufenes trotzdem nicht
 const recentlyDeletedLeftNow = flow => { const days = flow.settings.get('recentlydeleted.days'); return at => days > 0 ? recentlyDeletedLeft(at, days) : Infinity; };   // ohne brauchbare Frist bleibt alles liegen
 flowTasks.push({
   id: 'recentlyDeleted',
@@ -11,7 +11,7 @@ flowTasks.push({
   } } }),
   start(flow) {
     if (!flow.description.uses.includes('recentlydeleted')) return undefined;
-    const expire = () => { const left = recentlyDeletedLeftNow(flow); flow.app.data.expire(at => left(at) <= 0); }; expire(); return { expire };
+    const expire = () => flow.app.data.expire(flow.useDays.isOver(flow.settings.get('recentlydeleted.days'))); expire(); return { expire };
   },
 });
 
