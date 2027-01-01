@@ -107,6 +107,11 @@ Mit Playwright 1.56.1 nachgestellt, nichts am Gerät.
 | `tests/bean.mjs recentlydeleted` | Chromium hell und WebKit dunkel grün (nach Punkt 1) |
 | Kopie des Reiselogbuchs mit v6: `tests/abgleich.mjs` und 9 Abläufe (Abgleich, Backup, Sperre, Zuletzt gelöscht, Verwerfen) | grün nach Punkt 2, Gegenproben `abgleich:23` und `abgleich:24` rot |
 
+## Nachprüfung der Hauptsitzung (0086, Punkte 1 bis 3)
+
+- **Schlussläufe, Stand `58ea0722`:** `backup`, `alert`, `quicklook` in beiden Browsern ganz grün. `--countercheck all` von `backup` und `alert` in beiden, von `storage` in WebKit ganz rot. `ports storage` in beiden grün, Gegenproben rot, `ports sync` Gegenproben in WebKit rot, `generated --gegenprobe` rot.
+- **20 eigene eingebaute Fehler:** 19 rot, einer unbemerkt: Ein Hinweis ‚Nicht gespeichert‘ mit anderem Anlass verschwand hinter dem ersten. Fall ‚Speicher voll, zwei Anlässe‘ und Gegenprobe `otherNotice` ergänzt, sie wird in beiden Browsern rot, `storage` danach in beiden ganz grün.
+
 ## Noch zu tun
 
 1. **Punkt 4 ganz.** Erst die Prüfung in `v6/beans/pathmonitor/test.mjs`, dann `showToast` in `pathmonitor/bean.js` und `placeFloatingNotice` in `v6/base/floatingnotice.js`. Die Karte ‚Neue Version‘ (`stays`) misst die Schaltflächen schon, die kurze Meldung rechnet noch mit 144 px. Wenn sich die Beans ändern, vorher `node tools/assemble.mjs --lines <Datei>` für `v6/order.json`.
