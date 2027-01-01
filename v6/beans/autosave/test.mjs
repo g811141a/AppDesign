@@ -42,7 +42,7 @@ export default {
     }, behaviour],
   ],
   counterchecks: {
-    rule: { red: ['test'], both: true, file: 'beans/autosave/bean.js', from: "const timer = setInterval(bean.save, interval)", to: "const timer = setInterval(bean.save, interval * 2)", steps: ['Nur ansehen', 'Geschrieben', 'Nach 10 s'] },
+    rule: { red: ['test'], both: true, file: 'beans/autosave/bean.js', from: "(bean.save, interval), hidden =", to: "(bean.save, interval * 2), hidden =", steps: ['Nur ansehen', 'Geschrieben', 'Nach 10 s'] },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/autosave/bean.js', from: '{ revert?.(); emit(', to: '{ emit(', steps: ['Nur ansehen', 'Geschrieben', 'Nach 10 s', 'x fragt', 'Weiter bearbeiten', 'Verworfen'] },
     structure: { red: ['compare'], file: 'beans/autosave/bean.js', from: "if (sheet.el) sheet.el.dataset.adBean = 'autosave';", to: '', steps: ['Nur ansehen'] },
   },
