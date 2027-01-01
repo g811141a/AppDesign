@@ -14,7 +14,9 @@ export function create() {
   const openStore = (app, { format = 1, raise = (id, entry) => entry } = {}) => {
     if (!apps.has(app)) apps.set(app, { entries: new Map(), deleted: new Map(), files: new Map(), copies: [], format: null, previous: null });
     const data = apps.get(app); let current = format;
+    const check = () => { if (data.format !== null && data.format !== current) fail('VersionError'); };
     return {
+      get format() { return current; },
       async upgrade() {
         current = data.format ?? (data.entries.size ? 1 : format); if (current >= format) return;
         const entries = new Map([...data.entries].map(([id, e]) => [id, isEntry(e) ? raise(id, structuredClone(e), current) : e])); if (device.databaseFull) fail('QuotaExceededError');
@@ -23,7 +25,7 @@ export function create() {
       async previous() { return structuredClone(data.previous); },
       async write(changes) {
         if (!isObject(changes) || !Object.values(changes).every(e => isEntry(e) || e?.deleted > 0)) throw new TypeError('storage: Eintrag braucht values und at oder deleted');
-        if (data.format !== null && data.format !== current) fail('VersionError');
+        check();
         const copy = structuredClone(changes), entries = new Map(data.entries), deleted = new Map(data.deleted), copies = [...data.copies];
         for (const [id, mine] of Object.entries(copy)) {
           const found = entries.get(id), before = isEntry(found) ? found : null; if (found !== undefined && !before) copies.push({ id, value: found, at: Date.now() });
@@ -37,6 +39,7 @@ export function create() {
       async recover() {},   // hier wird nie mittendrin beendet
       async read(id) { const e = data.entries.get(id) ?? null; if (e !== null && !isEntry(e)) fail('NotReadableError'); return structuredClone(e); },
       async readAll() {
+        check();
         const sorted = map => [...map].sort(([a], [b]) => a < b ? -1 : 1), good = sorted(data.entries).filter(([, e]) => isEntry(e));
         return structuredClone({ entries: Object.fromEntries(good), deleted: Object.fromEntries(sorted(data.deleted)), unreadable: sorted(data.entries).filter(([, e]) => !isEntry(e)).map(([id]) => id), pending: [] });
       },

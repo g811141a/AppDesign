@@ -1,7 +1,7 @@
 /* ---------- Daten: ein Stand für alle, speichern, neu zeichnen (Zentralkern-Architektur 6.1, 6.3 und 11.2) ---------- */
 
 // Alle lesen denselben Stand, und jede Änderung geht denselben Weg: gilt sofort, wird sofort gespeichert, zeichnet die betroffenen Ansichten einmal neu.
-// openData({ store, model, waiting, report, now }) → nach dem Lesen, vorher gibt es nichts zu sehen:
+// openData({ store, model, waiting, typing, report, now }) → nach dem Lesen, vorher gibt es nichts zu sehen:
 //   entries                       alle Einträge, nach Kennung sortiert, neue stehen hinten · get(id) → Eintrag oder null. Beide sind eingefroren (entry.js)
 //   add(values) → Eintrag         ohne Kennung mit den Vorgaben der Beschreibung. Mit Kennung kommt er genau so, z. B. ein gelöschter Eintrag zurück
 //   update(entry, run) → Eintrag  run(kopie) ändert die Kopie, nicht asynchron. entry: Eintrag oder Kennung. Ist er inzwischen gelöscht, kommt er mit der Änderung zurück
@@ -14,9 +14,13 @@
 //   unreadable → [id]             Einträge, die nicht lesbar waren. Sie bleiben unverändert in der Datenbank
 //   view(draw) → { draw(), close() }   zeichnet sofort und merkt sich, was draw mit entries und get liest. Nur wenn sich davon etwas ändert, zeichnet es noch einmal,
 //                                 auch nach mehreren Änderungen nur einmal. draw ändert nichts und benutzt setHtml, damit Feld und Rollbereich dieselben Elemente bleiben
-//   draw()                        zeichnet sofort, was ansteht, statt gleich danach · on('change' { ids } | 'save' {} | 'error' { error, ids }, fn) → abmelden
+//   draw()                        zeichnet sofort, was ansteht, statt gleich danach. Zuerst gilt, was receive aufgehoben hat · on('change' { ids, other } | 'save' {} | 'error' { error, ids } | 'write' { changes }, fn) → abmelden
+//                                 other: true kommt aus einem anderen Fenster. write: Das steht jetzt in der Datenbank, in der Form für receive
+//   receive(changes)              was ein anderes Fenster gespeichert hat. Es gilt hier erst, wenn weder Fenster noch Feld offen ist, und dann auf einmal. Bis dahin bleibt alles stehen,
+//                                 und was hier geändert wird, geht trotzdem nicht verloren: Die Datenbank führt beides zusammen · refresh() liest neu und nimmt so auf, was fehlt
 // waiting(): true, solange ein Fenster offen ist. Dann bewegt sich nichts dahinter, gezeichnet wird mit dem nächsten draw()
-async function openData({ store, model, waiting = () => false, report = console.error, now = Date.now }) {
+// typing(): true, solange ein Feld den Fokus hat. Eigene Änderungen sind trotzdem gleich zu sehen, die aus anderen Fenstern mit dem ersten draw() danach
+async function openData({ store, model, waiting = () => false, typing = () => false, report = console.error, now = Date.now }) {
   const state = new Map(), known = new WeakMap(), all = Symbol('alle'), byId = (a, b) => a.id < b.id ? -1 : 1; let deleted = {}, list = null;
   const put = (id, record) => { const entry = toEntry(id, record, Boolean(model.items)); known.set(entry, record); return { record, entry }; };
 
@@ -27,22 +31,22 @@ async function openData({ store, model, waiting = () => false, report = console.
   deleted = stored.deleted; for (const [id, record] of Object.entries(stored.entries)) state.set(id, put(id, record));
 
   // Neu zeichnen
-  const views = new Set(), listeners = { change: new Set(), save: new Set(), error: new Set() }; let reading = null;
+  const views = new Set(), listeners = { change: new Set(), save: new Set(), error: new Set(), write: new Set() }, incoming = []; let reading = null, again = null;
   const emit = (name, info) => { for (const fn of [...listeners[name]]) try { fn(info); } catch (e) { report(e); } };
   const drawView = view => {
     const outer = reading, before = view.reads; reading = view.reads = new Set(); view.due = false;
     // Scheitert eine Ansicht, zeichnen die anderen weiter, und sie selbst versucht es bei der nächsten Änderung wieder
     try { view.run(); } catch (e) { view.reads = new Set([...before, ...view.reads]); report(e); } finally { reading = outer; }
   };
-  const draw = () => { if (!waiting()) for (const view of [...views]) if (view.due && views.has(view)) drawView(view); };
+  const draw = () => { takeIn(); if (!waiting()) for (const view of [...views]) if (view.due && views.has(view)) drawView(view); };
 
   // Speichern. Jeder Eintrag geht immer ganz in die Datenbank, sie führt Feld für Feld zusammen. So fehlt auch dann nichts, wenn er dort inzwischen gelöscht oder unlesbar ist
   const writes = new Map(), running = new Set(); let count = 0, leftOver = false;
   const unsaved = () => [...writes].filter(([, w]) => w.failed > w.saved).map(([id]) => id);
   const mark = (ids, what, number) => { for (const id of ids) writes.set(id, { saved: 0, failed: 0, ...writes.get(id), [what]: number }); };
   const send = ids => {
-    const number = ++count;
-    return store.write(Object.fromEntries(ids.map(id => [id, state.get(id)?.record ?? { deleted: deleted[id] }]))).then(() => { mark(ids, 'saved', number); return true; }, e => { mark(ids, 'failed', number); error = e; return false; });
+    const number = ++count, changes = Object.fromEntries(ids.map(id => [id, state.get(id)?.record ?? { deleted: deleted[id] }]));
+    return store.write(changes).then(() => { mark(ids, 'saved', number); emit('write', { changes }); return true; }, e => { mark(ids, 'failed', number); error = e; return false; });
   };
   const write = ids => {
     const before = unsaved().filter(id => !ids.includes(id));
@@ -56,18 +60,27 @@ async function openData({ store, model, waiting = () => false, report = console.
   };
   if (error && stored.pending.length) { mark(stored.pending, 'failed', ++count); leftOver = true; }
 
-  // Eine Regel für jede Änderung, dieselbe wie in der Datenbank (mergeEntry). Auch der Stand eines anderen Fensters kommt so herein, nur ohne write
+  // Eine Regel für jede Änderung, dieselbe wie in der Datenbank (mergeEntry). Auch der Stand eines anderen Fensters kommt so herein, nur ohne write.
+  // Ergebnis: die Kennungen, bei denen sich wirklich etwas geändert hat
+  const isSame = (a, b) => [[a, b], [b, a]].every(([x, y]) => ['at', 'values'].every(side => Object.keys(x[side]).every(k => x[side][k] === y[side][k] || JSON.stringify(x[side][k]) === JSON.stringify(y[side][k]))));
   const apply = changes => {
+    const ids = [];
     for (const [id, mine] of Object.entries(changes)) {
-      const next = mergeEntry(state.get(id)?.record ?? null, deleted[id] ?? 0, mine);
+      const old = state.get(id)?.record ?? null, next = mergeEntry(old, deleted[id] ?? 0, mine);
       if (next.gone) deleted[id] = next.gone;
-      if (next.entry) state.set(id, put(id, next.entry)); else state.delete(id);
+      if (old && next.entry ? isSame(old, next.entry) : old === next.entry) continue;
+      if (next.entry) state.set(id, put(id, next.entry)); else state.delete(id); ids.push(id);
     }
-    list = null; const ids = Object.keys(changes);
+    if (!ids.length) return ids;
+    list = null;
     for (const view of views) view.due ||= view.reads.has(all) || ids.some(id => view.reads.has(id));
     queueMicrotask(draw);                                                          // nach allem, was jetzt gerade noch geändert wird. Wer schon gezeichnet hat, ist nicht mehr dran
     return ids;
   };
+  function takeIn() {
+    if (!incoming.length || waiting() || typing()) return;
+    const ids = new Set(incoming.splice(0).flatMap(apply)); if (ids.size) emit('change', { ids: [...ids], other: true });
+  }
 
   function transaction() {
     const changes = new Map(); let ended = false;   // id → { record, entry } oder { deleted }
@@ -92,8 +105,8 @@ async function openData({ store, model, waiting = () => false, report = console.
       commit() {
         if (reading) throw new Error('Eine Ansicht darf beim Zeichnen nichts ändern');
         open(); ended = true; if (!changes.size) return;
-        const ids = apply(Object.fromEntries([...changes].map(([id, c]) => [id, c.record ?? { deleted: c.deleted }]))); changes.clear();
-        write(ids); emit('change', { ids });
+        const ids = [...changes.keys()]; apply(Object.fromEntries([...changes].map(([id, c]) => [id, c.record ?? { deleted: c.deleted }]))); changes.clear();
+        write(ids); emit('change', { ids, other: false });
       },
       abort() { ended = true; changes.clear(); },
     };
@@ -106,6 +119,9 @@ async function openData({ store, model, waiting = () => false, report = console.
     async save() { if (unsaved().length && !running.size) write([]); while (running.size) await Promise.all(running); return !unsaved().length; },
     get unsaved() { return unsaved(); }, get error() { return error; }, get unreadable() { return [...unreadable]; },
     view(run) { const view = { run, reads: new Set() }; views.add(view); drawView(view); return { draw: () => drawView(view), close: () => { views.delete(view); } }; },
+    receive(changes) { incoming.push(changes); draw(); },
+    refresh: () => again ??= store.readAll().then(now => { incoming.push(Object.fromEntries(Object.entries(now.deleted).map(([id, at]) => [id, { deleted: at }])), now.entries); draw(); },
+      () => { /* jetzt nicht lesbar: Es gilt weiter, was hier steht */ }).finally(() => { again = null; }),
     draw, on(name, fn) { const s = listeners[name]; s?.add(fn); return () => { s?.delete(fn); }; },
   };
 }

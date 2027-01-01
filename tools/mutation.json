@@ -40,7 +40,7 @@
     {
       "folder": "../v6/flow",
       "test": "test.mjs",
-      "parts": ["suggest", "settings", "container", "description", "entry", "format", "data", "command"],
+      "parts": ["suggest", "settings", "container", "description", "entry", "format", "data", "windows", "command"],
       "without": {
         "briefs.js": "nur die Stelle, an der tools/assemble.mjs die Steckbriefe einsetzt, tests/flow.mjs prüft sie",
         "beans.js": "braucht die Beans der Seite, tests/flow.mjs prüft sie",
@@ -65,6 +65,8 @@
     { "part": "entry", "old": "own.filter(k => k.startsWith(path))", "new": "own", "reason": "ein Name, den dieser Untereintrag nicht hat, ändert an ihm nichts" },
     {"part": "entry", "old": "a < b", "new": "a <= b", "reason": "eine Kennung kommt nur einmal vor"},
     {"part": "entry", "old": "item.id > before.id", "new": "item.id >= before.id", "reason": "eine Kennung kommt nur einmal vor"},
+    { "part": "data", "old": "() => false", "new": "() => undefined", "after": "typing = ", "reason": "gefragt wird nur, ob ein Feld den Fokus hat" },
+    { "part": "data", "old": "x[side][k] === y[side][k]", "new": "false", "reason": "spart nur Zeit, der Vergleich danach sagt dasselbe" },
     {"part": "data", "old": "() => false", "new": "() => undefined", "after": "waiting = ", "reason": "gefragt wird nur, ob ein Fenster offen ist"},
     {"part": "data", "old": "a.id < b.id", "new": "a.id <= b.id", "reason": "eine Kennung kommt nur einmal vor"},
     {"part": "data", "old": "w.failed > w.saved", "new": "w.failed >= w.saved", "reason": "jeder Schreibversuch hat eine eigene Nummer, gleich sind sie nie"},

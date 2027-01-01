@@ -41,7 +41,7 @@ export const faults = {
   'nicht angehoben': { file: D, find: 'await store.upgrade(); let error', replace: 'let error', expect: 'bricht ab', step: 'alte Daten, neue App' },
   'Abbruch verschwiegen': { file: D, find: 'await store.upgrade(); let error', replace: 'await store.upgrade().catch(() => {}); let error', expect: 'die App startet nicht', step: 'bricht mittendrin ab' },
   'ein Schritt ausgelassen': { file: F, find: 'let n = from + 1', replace: 'let n = from + 2', expect: 'bricht ab', step: 'alte Daten, neue App' },
-  'altes Fenster speichert dazwischen': { file: 'ports/storage/store.js', find: 'else if (there.result !== current)', replace: 'else if (false)', expect: 'bricht ab', step: 'zwei Fenster, eines mit der alten Fassung' },
+  'altes Fenster speichert dazwischen': { file: 'ports/storage/store.js', find: 'else checkFormat(there.result);', replace: '', expect: 'bricht ab', step: 'zwei Fenster, eines mit der alten Fassung' },
   'zweimal angehoben': { file: 'ports/storage/store.js', find: "info.put(format, 'format');", replace: '', expect: 'angehoben wird einmal', step: 'zwei Fenster starten zugleich' },
   'Unbekanntes gelöscht': { file: 'base/merge.js', find: 'if (field in from.values) values[field]', replace: "if (field in from.values && field !== 'name') values[field]", expect: 'nichts ging verloren', step: 'Daten aus einer neueren App' },
 };

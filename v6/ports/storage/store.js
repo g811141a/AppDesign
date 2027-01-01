@@ -9,8 +9,9 @@
 //   copies() → [{ id, value, at }]: Unlesbares, das beiseitegelegt wurde. Überschrieben wird es nie
 //   upgrade() beim Start, vor allem anderen: hebt Daten aus einem älteren Format an (11.4), alle oder keinen, und legt vorher den alten Bestand als Kopie ab.
 //     Starten zwei Fenster zugleich, hebt eines an. Scheitert es, bleibt alles, wie es war, und der nächste Start versucht es wieder. Daten aus einem neueren Format bleiben, wie sie sind
+//   format: das Format der Daten, wie dieses Fenster sie kennt, nach upgrade() also das, in dem sie wirklich sind
 //   previous() → { format, at, entries } oder null: der Bestand vor dem letzten Anheben
-//   Fehler: QuotaExceededError (voll), NotReadableError (Eintrag nicht lesbar), VersionError (ein anderes Fenster hat inzwischen angehoben), alles andere unverändert
+//   Fehler: QuotaExceededError (voll), NotReadableError (Eintrag nicht lesbar), VersionError (beim Schreiben und bei readAll: Ein anderes Fenster hat inzwischen angehoben), alles andere unverändert
 // format: Datenformat der App, eine Zahl ab 1. raise(id, { values, at }, von) → derselbe Eintrag im Format der App. Steht kein Format in der Datenbank, ist es 1
 function createStore(app, { format = 1, raise = (id, entry) => entry } = {}) {
   let current = format;   // Format der Datenbank, wie dieses Fenster sie kennt. Nur darin darf es schreiben
@@ -36,9 +37,10 @@ function createStore(app, { format = 1, raise = (id, entry) => entry } = {}) {
   };
   const get = async (part, id) => { const db = await open(); return new Promise((done, failed) => { const r = db.transaction(part).objectStore(part).get(id); r.onsuccess = () => done(r.result ?? null); r.onerror = () => failed(r.error); }); };
   const setAside = (unreadable, id, value) => unreadable.add({ id, value, at: Date.now() });
+  const checkFormat = there => { if (there !== current) throw new DOMException(`Format ${there}`, 'VersionError'); };
   const commit = changes => change(['entries', 'deleted', 'unreadable', 'info'], (attempt, entries, deleted, unreadable, info) => {
     const there = info.get('format');
-    there.onsuccess = () => attempt(() => { if (there.result === undefined) info.put(current, 'format'); else if (there.result !== current) throw new DOMException(`Format ${there.result}`, 'VersionError'); });
+    there.onsuccess = () => attempt(() => { if (there.result === undefined) info.put(current, 'format'); else checkFormat(there.result); });
     for (const [id, mine] of Object.entries(changes)) {
       const gone = deleted.get(id), old = entries.get(id);
       old.onsuccess = () => attempt(() => {                                        // gone ist dann auch schon gelesen
@@ -62,6 +64,7 @@ function createStore(app, { format = 1, raise = (id, entry) => entry } = {}) {
   const changesIn = text => { try { const changes = JSON.parse(text); return isChange(changes) ? changes : null; } catch { return null; } };
   const forget = key => { try { localStorage.removeItem(key); } catch { /* gesperrt */ } };
   return {
+    get format() { return current; },
     async upgrade() {
       const db = await open(), count = await new Promise((done, failed) => { const r = db.transaction('entries').objectStore('entries').count(); r.onsuccess = () => done(r.result); r.onerror = () => failed(r.error); });
       current = await get('info', 'format') ?? (count ? 1 : format); if (current >= format) return;
@@ -95,10 +98,10 @@ function createStore(app, { format = 1, raise = (id, entry) => entry } = {}) {
     },
     async read(id) { const e = await get('entries', id); if (e !== null && !isEntry(e)) throw portError('NotReadableError', `Eintrag ${id}`); return e; },
     async readAll() {
-      const db = await open(), t = db.transaction(['entries', 'deleted']), wait = r => new Promise((done, failed) => { r.onsuccess = () => done(r.result); r.onerror = e => { e.preventDefault(); failed(r.error); }; });
+      const db = await open(), t = db.transaction(['entries', 'deleted', 'info']), wait = r => new Promise((done, failed) => { r.onsuccess = () => done(r.result); r.onerror = e => { e.preventDefault(); failed(r.error); }; });
       const all = async (part, way) => wait(t.objectStore(part)[way]());
       // Gibt der Browser einen Eintrag nicht her, scheitert getAll ganz. Dann einzeln, und nur dieser fehlt
-      const [ids, found, goneIds, times] = await Promise.all([all('entries', 'getAllKeys'), all('entries', 'getAll').catch(() => null), all('deleted', 'getAllKeys'), all('deleted', 'getAll')]);
+      const [there, ids, found, goneIds, times] = await Promise.all([wait(t.objectStore('info').get('format')), all('entries', 'getAllKeys'), all('entries', 'getAll').catch(() => null), all('deleted', 'getAllKeys'), all('deleted', 'getAll')]); checkFormat(there ?? current);
       const values = found ?? await Promise.all(ids.map(id => get('entries', id).catch(() => null)));
       const entries = {}, deleted = Object.fromEntries(goneIds.map((id, i) => [id, times[i]])), unreadable = [], pending = new Set();
       ids.forEach((id, i) => { if (isEntry(values[i])) entries[id] = values[i]; else unreadable.push(id); });

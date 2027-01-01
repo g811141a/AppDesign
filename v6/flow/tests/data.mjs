@@ -57,8 +57,8 @@ export const cases = {
       IDBObjectStore.prototype.put = function (...a) { if (this.name === 'entries') tries++; return write.apply(this, a); }; hide(false); await new Promise(ok => setTimeout(ok, 50)); const shown = tries; hide(true); await new Promise(ok => setTimeout(ok, 100)); const left = tries; hide(true); await new Promise(ok => setTimeout(ok, 50)); return [shown, left > 0, tries === left, app.data.unsaved, (await raw('get', 'a')).values.title];
     }), [0, true, true, [], 'A2']);
   } },
-  'Zwei Fenster ändern denselben Untereintrag': { ...one, run: async ({ page, open, t }) => {
-    await page.evaluate(() => fill({ a: E({ title: 'A', 'items/i/': true, 'items/i/#': 1, 'items/i/title': 'Hut' }) })); const other = await open({ app }); await start(page); await start(other);
+  'Zwei Fenster ändern denselben Untereintrag': { ...one, app: `delete window.BroadcastChannel;${app}`, run: async ({ page, open, t }) => {
+    await page.evaluate(() => fill({ a: E({ title: 'A', 'items/i/': true, 'items/i/#': 1, 'items/i/title': 'Hut' }) })); const other = await open({ app: `delete window.BroadcastChannel;${app}` }); await start(page); await start(other);
     // das zweite Fenster kennt die Änderung des ersten nicht und speichert danach
     await other.evaluate(() => { app.data.update('a', e => { e.items[0].title = 'Mütze'; e.items.push({ title: 'neu' }); }); return app.data.save(); }); await page.waitForTimeout(10); await page.evaluate(() => { app.data.update('a', e => { e.items[0].packed = true; }); return app.data.save(); });
     const next = await open({ app }); await start(next); t.same('beide Änderungen bleiben', await next.evaluate(() => app.data.get('a').items.map(({ id, ...i }) => i)), [{ title: 'Mütze', packed: true }, { title: 'neu' }]);
@@ -117,10 +117,10 @@ export const cases = {
 
 const DATA = 'flow/data.js', TASK = 'flow/persistence.js', ENTRY = 'flow/entry.js', LOOK = 'beans/appearance/bean.js', STORE = 'ports/storage/store.js', LEFT = 'Seite wird während des Speicherns verlassen', FAILED = 'Speichern scheitert', DEVICE = 'Einstellungen dieses Geräts';
 export const faults = {
-  'Ansicht vor dem Lesen': { file: DATA, find: 'try { await store.recover(); } catch (e) { error = e; }\n  const stored = await store.readAll(),', replace: 'const late = async () => { await store.recover(); return store.readAll(); };\n  const stored = await Promise.race([late(), new Promise(ok => setTimeout(ok, 50, { entries: {}, deleted: {}, unreadable: [], pending: [] }))]),', expect: 'auch keine leere Liste', step: 'zuerst lesen, dann die erste Ansicht' },
+  'Ansicht vor dem Lesen': { file: DATA, find: 'await store.upgrade(); let error = null; try { await store.recover(); } catch (e) { error = e; }\n  const stored = await store.readAll(),', replace: 'let error = null; const late = async () => { await store.upgrade(); await store.recover(); return store.readAll(); };\n  const stored = await Promise.race([late(), new Promise(ok => setTimeout(ok, 50, { entries: {}, deleted: {}, unreadable: [], pending: [] }))]),', expect: 'auch keine leere Liste', step: 'zuerst lesen, dann die erste Ansicht' },
   'nichts nachgeholt': { file: DATA, find: 'try { await store.recover(); } catch (e) { error = e; }', replace: '', expect: 'nicht fertig wurde', step: 'zuerst lesen, dann die erste Ansicht' },
   'ohne Notiz': { file: STORE, find: 'note(key, copy); await commit(copy);', replace: 'await commit(copy);', expect: 'nur als Notiz', step: LEFT },
-  'Notizen nicht gelesen': { file: STORE, find: 'await (changes ? commit(changes)', replace: 'await (changes ? null', expect: 'der nächste Start hat alles', step: LEFT },
+  'Notizen nicht gelesen': { file: STORE, find: 'await (mine ? commit(mine)', replace: 'await (changes ? null', expect: 'der nächste Start hat alles', step: LEFT },
   'eine Änderung wartet auf die vorige': { file: DATA, find: 'const run = send([...ids, ...before])', replace: 'const run = Promise.all([...running]).then(() => send([...ids, ...before]))', expect: 'nur als Notiz', step: LEFT },
   'Lesefehler sieht aus wie leer': { file: DATA, find: 'const stored = await store.readAll(),', replace: 'const stored = await store.readAll().catch(() => ({ entries: {}, deleted: {}, unreadable: [], pending: [] })),', expect: 'kein Start mit leerer Liste', step: 'Datenbank lässt sich nicht lesen' },
   'leere Datenbank scheitert': { file: DATA, find: 'deleted = stored.deleted;', replace: "if (!Object.keys(stored.entries).length) throw new Error('leer'); deleted = stored.deleted;", expect: 'bricht ab', step: 'leere Datenbank' },
@@ -147,6 +147,6 @@ export const faults = {
   'nach dem Fenster vergessen': { file: TASK, find: "windows?.on('change', () => data.draw());", replace: 'null;', expect: 'bricht ab', step: 'hinter einem offenen Fenster bewegt sich nichts' },
   'ein Fehler hält die anderen auf': { file: DATA, find: 'report(e); } finally { reading = outer; }', replace: 'throw e; } finally { reading = outer; }', expect: 'die übrigen zeichnen', step: 'eine Ansicht scheitert' },
   'Hörer bleibt': { file: TASK, find: "document.removeEventListener('visibilitychange', leave);", replace: '', expect: 'weder Verlassen', step: 'beendet hört sie auf nichts mehr' },
-  'Fenster bleibt verbunden': { file: TASK, find: ' off?.(); });', replace: ' });', expect: 'Fehler der Seite', step: 'beendet hört sie auf nichts mehr' },
+  'Fenster bleibt verbunden': { file: TASK, find: 'off?.(); disconnect();', replace: 'disconnect();', expect: 'Fehler der Seite', step: 'beendet hört sie auf nichts mehr' },
   'heutige App bekommt eine Datenbank': { file: 'beans/storage/bean.js', find: "  storage ||= bean;", replace: "  storagePort.openStore('alt').copies(); storage ||= bean;", expect: 'keine Datenbank', step: 'die heutigen Apps merken nichts' },
 };
