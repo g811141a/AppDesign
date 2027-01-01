@@ -13,7 +13,8 @@
 //   - remind(box): Erinnerung nach einer Ausgabe im Kasten box (AD-Bean notice, Designrichtlinie 10) mit ‚Backup erstellen‘ (#backupNow); danach steht dort
 //     das Ergebnis statt der Erinnerung.
 //   - open(anchor): eigene Dateiauswahl (APD-142/W-25) → readBackup → normalize der AD-Bean storage → Abfrage (sync.ask) → Abgleichen (sync.merge) oder Ersetzen
-//     → storage.replace (ohne neue Zeitstempel) → Werte je Gerät zurück (APD-142/W-28: lastBackup, Glas aus der Datei nur, wenn hier noch nicht gewählt, perDevice)
+//     → storage.replace (ohne neue Zeitstempel, Werte je Gerät bleiben, APD-142/W-28: lastBackup, Glas aus der Datei nur, wenn hier noch nicht gewählt, perDevice), scheitert das,
+//     endet es hier, der alte Stand bleibt in App und Speicher
 //     → Darstellung, das offene Fenster dlg zu → load ({ choice }) → Ergebnis (sync.showResult). anchor bleibt blau bis zum Ende, bei Abbrechen wird er
 //     frei; unlesbare Datei: Fenster ‚Backup laden‘ mit ⚠️ und dem Grund.
 // Schnittstelle (R-1.13, Liste der AD-Beans in Designrichtlinie 15) – die App nutzt nur diese Namen:
@@ -58,11 +59,12 @@ function createBackup({ app, storage = null, sync, list, perDevice = [], focus =
       const vorher = s.data.settings || {}, lastBackup = vorher.lastBackup, glas = vorher.glas, eigene = perDevice.map(k => [k, vorher[k]]);
       let stats = null, next = incoming;
       if (choice === 'merge') ({ data: next, stats } = sync.merge(s.data, incoming));
-      s.replace(next, { overwrite: choice !== 'merge' });   // übernommene Änderungen behalten Zeitpunkt und Gerät von drüben
-      const jetzt = s.data.settings;
-      for (const [k, v] of [['lastBackup', lastBackup], ...eigene]) if (v === undefined) delete jetzt[k]; else jetzt[k] = v;
-      if (typeof glas === 'boolean') jetzt.glas = glas; else if (typeof jetzt.glas !== 'boolean') delete jetzt.glas;
-      s.save();
+      // übernommene Änderungen behalten Zeitpunkt und Gerät von drüben. Reicht der Speicher nicht, sagt es storage, und hier bleibt alles, wie es war (Schritt 2.3)
+      const amend = ({ settings }) => {
+        for (const [k, v] of [['lastBackup', lastBackup], ...eigene]) if (v === undefined) delete settings[k]; else settings[k] = v;
+        if (typeof glas === 'boolean') settings.glas = glas; else if (typeof settings.glas !== 'boolean') delete settings.glas;
+      };
+      if (!s.replace(next, { overwrite: choice !== 'merge', amend })) return loadEnd();
       appearance.refresh();
       if (dlg.open) dlg.close();
       // die App baut ihre Ansicht neu: Abgleichen bleibt in der aktuellen Ansicht, Ersetzen beginnt wie beim Start (APD-142/W-26)

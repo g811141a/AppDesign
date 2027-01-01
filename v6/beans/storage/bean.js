@@ -57,6 +57,31 @@ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, 
     message: 'Ein Teil der gespeicherten Daten konnte nicht gelesen werden. Eine Kopie bleibt auf diesem Gerät erhalten. Bitte dein letztes Backup laden.' }), 0);
     if (document.readyState === 'complete') tell(); else addEventListener('load', tell, { once: true }); }
   if (sync) snap = sync.snapshot(data);
+  // Schreibt content unter key → true. Scheitert es: Hinweis ‚Speichern fehlgeschlagen‘ → false
+  const write = (content, overwrite) => {
+    const known = foreign;
+    try {
+      if (unreadable) { setAside(unreadable); unreadable = null; }
+      // Seit 5.25.0 (APD-196): Hat inzwischen ein anderes Fenster derselben App gespeichert, wird sein Stand dazugeführt (sync.merge, je Feld das Neuere) statt
+      // überschrieben. Die Daten in diesem Fenster bleiben dieselben Objekte, offene Fenster der App halten sie fest; der gemeinsame Stand erscheint beim nächsten Start.
+      // Ist der Text dort inzwischen unlesbar, gilt der Stand hier, und der Text kommt vorher beiseite. Das gilt auch ohne sync und beim Ersetzen (Schritt 2.3).
+      const now = storagePort.readNow(key);
+      if (overwrite) foreign = null;
+      if (now && now !== written) {
+        let theirs = null; try { theirs = prepare(JSON.parse(now)); } catch (e) { setAside(now); written = now; }
+        if (sync && theirs && !overwrite) foreign = theirs;
+      }
+      const text = JSON.stringify(foreign ? sync.merge(content, foreign).data : content);
+      storagePort.writeNow(key, text);
+      written = text;
+      return true;
+    } catch (e) {
+      if (overwrite) foreign = known;   // nicht ersetzt, also gehört der Stand des anderen Fensters beim nächsten Speichern weiter dazu
+      // der Hinweis kommt einmal: jedes weitere Speichern, solange er offen ist oder hinter einem anderen wartet, stellt keinen zweiten an (seit 5.18.0, APD-136/Y-12)
+      if (!failed?.open && !failed?.queued) failed = presentation.present('alert', { title: 'Speichern fehlgeschlagen', message: 'Der Speicher ist voll oder nicht verfügbar. Bitte ein Backup erstellen.' });
+      return false;
+    }
+  };
   const bean = {
     get key() { return key; }, get formerKeys() { return [...formerKeys]; }, get normalize() { return normalize; }, get sync() { return sync; },
     get title() { return title; },
@@ -65,31 +90,23 @@ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, 
     // overwrite (nur innen): ‚Backup laden‘ mit ‚Ersetzen‘ hat den Stand gewählt, dann zählt kein anderer
     save({ overwrite = false } = {}) {
       if (sync) snap = sync.stamp(data, snap);
-      try {
-        if (unreadable) { setAside(unreadable); unreadable = null; }
-        // Seit 5.25.0 (APD-196): Hat inzwischen ein anderes Fenster derselben App gespeichert, wird sein Stand dazugeführt (sync.merge, je Feld das Neuere) statt
-        // überschrieben. Die Daten in diesem Fenster bleiben dieselben Objekte, offene Fenster der App halten sie fest; der gemeinsame Stand erscheint beim nächsten Start.
-        // Ist der Text dort inzwischen unlesbar, gilt der Stand hier, und der Text kommt vorher beiseite. Das gilt auch ohne sync und beim Ersetzen (Schritt 2.3).
-        const now = storagePort.readNow(key);
-        if (overwrite) foreign = null;
-        if (now && now !== written) {
-          let theirs = null; try { theirs = prepare(JSON.parse(now)); } catch (e) { setAside(now); written = now; }
-          if (sync && theirs && !overwrite) foreign = theirs;
-        }
-        const text = JSON.stringify(foreign ? sync.merge(data, foreign).data : data);
-        storagePort.writeNow(key, text);
-        written = text;
-        return true;
-      } catch (e) {
-        // der Hinweis kommt einmal: jedes weitere Speichern, solange er offen ist oder hinter einem anderen wartet, stellt keinen zweiten an (seit 5.18.0, APD-136/Y-12)
-        if (!failed?.open && !failed?.queued) failed = presentation.present('alert', { title: 'Speichern fehlgeschlagen', message: 'Der Speicher ist voll oder nicht verfügbar. Bitte ein Backup erstellen.' });
-        return false;
-      }
+      return write(data, overwrite);
     },
-    replace(next, { overwrite = true } = {}) {
+    // amend (nur innen, für ‚Backup laden‘): d => { … } ändert den neuen Stand noch, bevor er gilt. Damit gilt ganz oder gar nicht (seit Schritt 2.3): Zuerst wird der neue Stand
+    // als Kopie gespeichert. Scheitert das, kommt der Hinweis wie bei save(), und data, seine Objekte und der Speicher bleiben, wie sie waren
+    replace(next, { overwrite = true, amend = null } = {}) {
+      if (amend) {
+        const trial = prepare(JSON.parse(JSON.stringify(next)));
+        amend(trial);
+        if (sync) sync.stamp(trial, sync.snapshot(trial));
+        if (!write(trial, overwrite)) return false;
+      }
       fill(prepare(next === data ? { ...data } : next));
       if (sync) snap = sync.snapshot(data);   // ohne neue Zeitstempel
-      return bean.save({ overwrite });
+      if (!amend) return bean.save({ overwrite });
+      amend(data);
+      if (sync) snap = sync.stamp(data, sync.snapshot(data));   // gleicht data der gespeicherten Kopie an
+      return true;
     },
     noteItem() {
       return { note: persisted ? `Die Daten bleiben in Safari gespeichert, solange ${title} auf dem Home-Bildschirm nicht entfernt wird.`
