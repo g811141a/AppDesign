@@ -258,7 +258,7 @@ async function setup({ entries = {}, deleted = {}, model = TRIP, port = memoryPo
   const store = port.openStore('probe'); await store.write({ ...entries, ...Object.fromEntries(Object.entries(deleted).map(([id, t]) => [id, { deleted: t }])) });
   const box = { port, store, log: [], writes: [], reports: [], time: 100, fail: () => false, ...wrap }; let wait = null, go = null;
   box.hold = () => { wait = new Promise(ok => { go = ok; }); }; box.go = () => { wait = null; go(); }; box.recovered = 0;
-  const around = { ...store, async load(...a) { box.loads = (box.loads ?? 0) + 1; await box.beforeLoad?.(); await store.load(...a); await box.afterLoad?.(); }, async write(c) { box.writes.push(Object.keys(c).sort().join()); const copy = structuredClone(c), bad = box.fail(c); await wait; if (bad) throw new Error('voll'); return store.write(copy); }, async recover() { box.recovered++; return box.recover?.(); }, async readAll() { box.reads = (box.reads ?? 0) + 1; if (box.unread) throw new Error('weg'); return { ...await store.readAll(), ...box.all }; } };
+  const around = { ...store, async load(...a) { box.loads = (box.loads ?? 0) + 1; await box.beforeLoad?.(); await store.load(...a); await box.afterLoad?.(); }, async write(c) { box.writes.push(Object.keys(c).sort().join()); const copy = structuredClone(c), bad = box.fail(c); await wait; if (bad) throw Object.assign(new Error('voll'), box.kept ? { kept: box.kept(c) } : {}); return store.write(copy); }, async recover() { box.recovered++; return box.recover?.(); }, async readAll() { box.reads = (box.reads ?? 0) + 1; if (box.unread) throw new Error('weg'); return { ...await store.readAll(), ...box.all }; } };
   box.data = await loadData('openData')({ store: around, model, now: () => box.time, report: e => box.reports.push(e.message), ...more });
   for (const n of ['change', 'save', 'error']) box.data.on(n, i => box.log.push(`${n} ${(i.ids ?? []).join()}${i.error ? ` ${i.error.message}` : ''}`.trim()));
   box.saved = async id => (await store.read(id))?.values ?? null; return box;
@@ -337,6 +337,15 @@ await part('Daten: speichern scheitert', 'data.js', async () => {
   // Nur ein Eintrag passt nicht
   data.add({ id: 'big', title: 'zu groß' }); await data.save(); s.log.length = s.writes.length = 0; s.fail = c => 'big' in c; data.update('big', e => { e.title = 'noch größer'; }); await data.save(); data.update('a', e => { e.days = 3; });
   is('ein Eintrag, der nicht passt, hält die anderen nicht auf', [await data.save(), data.unsaved, (await s.saved('a')).days, s.writes], [false, ['big'], 3, ['big', 'a,big', 'a']]); s.fail = () => false; data.update('big', e => { e.title = 'x'; }); is('bis er passt', [await data.save(), (await s.saved('big')).title], [true, 'x']);
+});
+await part('Daten: übersteht es einen Neustart?', 'data.js', async () => {
+  const s = await setup({ entries: two() }), { data } = s, set = async (id, title) => { data.update(id, e => { e.title = title; }); await data.save(); return [data.kept, data.unsaved.length]; };
+  is('alles gespeichert', data.kept, true); s.fail = () => true; is('ohne Angabe gibt es eine Notiz', await set('a', '1'), [true, 1]);
+  s.kept = c => !('a' in c && 'b' in c); is('die Notiz für beides passt nicht, aber jede für sich', await set('b', '1'), [true, 2]);
+  s.kept = c => !('a' in c); is('die neue Änderung an A steht nirgends', await set('a', '2'), [false, 2]); is('auch nicht, wenn danach eine andere in eine Notiz passt', await set('b', '2'), [false, 2]);
+  s.kept = () => true; await data.save(); is('der nächste Versuch passt hinein', data.kept, true);
+  s.kept = () => false; is('wieder nirgends', await set('a', '3'), [false, 2]); s.fail = () => false; await data.save(); is('gespeichert', [data.kept, data.unsaved], [true, []]);
+  s.fail = () => true; await set('a', '4'); await data.load({ a: E({ title: 'B' }, 9) }, { replace: true }); is('durch ein Backup ersetzt', data.kept, true);
 });
 await part('Daten: Zuletzt gelöscht', 'data.js', async () => {
   const hut = { title: 'A', 'items/i/': true, 'items/i/#': 1, 'items/i/title': 'Hut', 'items/weg/title': 'früher gelöscht' }, s = await setup({ entries: { a: E(hut, 5), b: E({ title: 'B' }, 500), c: E({ title: 'C' }) }, useBin: true, device: () => 'iPad' }), { data } = s, drawn = []; data.view(() => drawn.push(`${data.entries.map(e => e.title)}|${data.recentlyDeleted.map(x => x.item.title)}`)); drawn.length = 0;
@@ -536,6 +545,7 @@ await part('Backup: Prüfung der Datei', 'backupfile.js', () => {
 await part('Backup: anderes Format', 'backupfile.js', () => {
   const model = { format: 3, migrations: { 2: (e, { rename }) => rename(e, 'length', 'days'), 3: e => { e.days = Number(e.days); } } }, state = S({ a: E({ length: '4' }, 5), b: binned({ length: '2' }, 9), '#settings': E({ length: 1 }) }, { c: 3 });
   is('älter: angehoben, auch in ‚Zuletzt gelöscht‘, Zeitpunkte bleiben', file.raiseBackup(state, 1, 3, model), S({ a: E({ days: 4 }, 5), b: binned({ days: 2 }, 9), '#settings': E({ length: 1 }) }, { c: 3 })); is('gleich und neuer bleiben, wie sie sind', [file.raiseBackup(state, 3, 3, model) === state, file.raiseBackup(state, 4, 3, model) === state, file.raiseBackup(state, 4, 4, model) === state], [true, true, true]);
+  let name = null; try { file.raiseBackup(state, 3, 4, model); } catch (e) { name = e.name; } is('mit festem Namen', name, 'VersionError');
   fails('die Datenbank ist neuer als die App', () => file.raiseBackup(state, 3, 4, model), 'Format 3, die Daten sind schon in Format 4');
 });
 await part('Backup: abgleichen', 'backupfile.js', () => {

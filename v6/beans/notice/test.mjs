@@ -65,8 +65,17 @@ export default {
         const error = console.error, said = []; console.error = x => said.push(x); const bad = AD.createNotice(null, { message: 'a' }); bad.message = 'b'; bad.remove(); console.error = error; r.said = said; return r;
       }), { start: ['', '', [], 'box', '', false, 'ad-notice', 'notice', ''], copy: 2, escaped: 'A & <b>', seen: [{ id: '' }, { id: 'b' }], none: [[], null], style: 'box', bar: 'ad-notice bar', floating: 'ad-notice floating', types: ['', true], rebuilt: true, gone: false, said: ['notice: element fehlt'] });
     }, behaviour],
+    // Nur neu: sticky gibt es seit Schritt 2.4
+    ['Leiste rollt mit', async t => {
+      if (t.side === 'alt') return; t.is('nur als Leiste, nur ohne sticky, auch nachträglich', await t.page.evaluate(() => {
+        const e = document.createElement('div'); document.querySelector('#bkProbe').append(e); const n = AD.createNotice(e, { style: 'bar', message: 'Text', sticky: false }), look = () => [n.sticky, e.className, getComputedStyle(e).position], all = [look()];
+        n.sticky = true; all.push(look()); n.sticky = 0; n.style = 'box'; all.push(look()); n.style = 'floating'; all.push(look()); n.remove(); return all;
+      }), [[false, 'ad-notice bar rolling', 'static'], [true, 'ad-notice bar', 'sticky'], [false, 'ad-notice', 'static'], [false, 'ad-notice floating', 'fixed']]);
+    }, behaviour],
   ],
+  changes: [{ text: 'own: Name ‚sticky‘ ist neu', why: 'Schritt 2.4: Die Leiste ‚Noch nicht gespeichert‘ rollt mit dem Inhalt mit', steps: ['Zwei Schaltflächen', 'Leiste ohne Symbol und Schaltfläche', 'Im Hinweisfenster'] }],
   counterchecks: {
+    rolling: { red: ['test'], file: 'beans/notice/bean.css', from: '.ad-notice.bar.rolling { position: static; }', to: '', steps: ['Leiste rollt mit'] },
     rule: { red: ['test'], both: true, file: 'beans/notice/bean.css', from: '.ad-notice { text-align: center; }', to: '.ad-notice { text-align: left; }', steps: ['Nur Text'] },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/notice/bean.js', from: "melde('close'); if (x.isConnected) bean.remove();", to: "melde('close');", steps: ['Leiste mit x', 'Leiste: x'] },
     structure: { red: ['compare'], file: 'beans/notice/bean.js', from: "karte ? '' : ' role=\"status\"'", to: "''", steps: ['Leiste ohne'] },
