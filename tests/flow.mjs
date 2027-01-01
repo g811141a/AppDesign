@@ -9,6 +9,8 @@
 //   cases    { '<Name>': Funktion oder { run, …Angaben } }   run({ page, open, url, t, view, phone, browser, root }), page ist frisch geöffnet
 //              Angaben: app      Code der App als Text oder Funktion, läuft nach ui.js wie app.js einer App
 //                       head     HTML im Kopf der Seite, vor allem anderen, z. B. die Notansicht
+//                       rescue   Angaben für createRescue: rescue.js steht im Kopf der Seite, wie in der index.html einer App
+//                       uiJs     anderer Text statt ui.js, z. B. ein Syntaxfehler, null: Die Datei fehlt
 //                       without  Beans, die im Paket fehlen, z. B. ['backup']
 //                       views    nur diese Ansichten, sonst iPad und iPhone
 //              open(Angaben) öffnet eine weitere Seite im selben Browser-Profil, { old: true } mit ui.js der Fassung aus v6/order.json, für alt gegen neu
@@ -45,15 +47,20 @@ function piecesOf(without = []) {
   const key = without.join(); if (!pieces.has(key)) { const { outputs, errors } = readParts(join(root, 'v6'), { without }); if (errors.length) throw new Error(errors.join('\n')); pieces.set(key, outputs); }
   return pieces.get(key);
 }
-function addressOf({ app, head = '', without, old = false, fault }) {
-  const key = JSON.stringify([String(app), head, without, old, fault]), known = pages.findIndex(p => p.key === key); if (known >= 0) return `/${known}/`;
-  const files = { '': `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Prüfapp</title>${head}<link rel="stylesheet" href="design.css"></head><body><div id="side"></div><div id="app"></div><dialog id="dlg"></dialog><dialog id="msg"></dialog><script src="ui.js"></script>${app ? '<script src="app.js"></script>' : ''}</body></html>` };
+function addressOf({ app, head = '', without, old = false, rescue, uiJs, fault }) {
+  const key = JSON.stringify([String(app), head, without, old, rescue, uiJs === undefined, uiJs, fault]), known = pages.findIndex(p => p.key === key); if (known >= 0) return `/${known}/`;
+  const files = { '': `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Prüfapp</title>${head}${rescue ? '<!--rescue-->' : ''}<link rel="stylesheet" href="design.css"></head><body><div id="side"></div><div id="app"></div><dialog id="dlg"></dialog><dialog id="msg"></dialog><script src="ui.js"></script>${app ? '<script src="app.js"></script>' : ''}</body></html>` };
   if (old) for (const f of ['ui.js', 'design.css']) files[f] = readFileSync(join(root, source, f), 'utf8');
   else {
-    const outputs = piecesOf(without), parts = outputs['ui.js'].map(p => ({ ...p })), last = parts.at(-1); if (last.path !== FRAME) throw new Error(`${FRAME} steht nicht am Ende von ui.js`);
-    if (fault) { const hit = parts.filter(p => p.path === fault.file && p.text.includes(fault.find)); if (hit.length !== 1 || hit[0].text.split(fault.find).length !== 2) throw new Error(`Stelle der Gegenprobe fehlt oder ist nicht eindeutig: ${fault.file}, ${fault.find}`); hit[0].text = hit[0].text.replace(fault.find, () => fault.replace); }
+    const outputs = piecesOf(without), copy = f => outputs[f].map(p => ({ ...p })), parts = copy('ui.js'), own = copy('rescue.js'), last = parts.at(-1); if (last.path !== FRAME) throw new Error(`${FRAME} steht nicht am Ende von ui.js`);
+    if (fault) {   // eine Datei kann in beiden stehen, z. B. base/merge.js
+      const hits = [parts, own].map(list => list.filter(p => p.path === fault.file && p.text.includes(fault.find))).filter(hit => hit.length); if (!hits.length || hits.some(hit => hit.length !== 1 || hit[0].text.split(fault.find).length !== 2)) throw new Error(`Stelle der Gegenprobe fehlt oder ist nicht eindeutig: ${fault.file}, ${fault.find}`);
+      for (const [hit] of hits) hit.text = hit.text.replace(fault.find, () => fault.replace);
+    }
     files['ui.js'] = `${assemble(parts.slice(0, -1))}\nwindow.__flow = { ${INNER.join(', ')} };\n${last.text}`; files['design.css'] = assemble(outputs['design.css']);
+    if (rescue) { const text = assemble(own); try { new Script(text); } catch (e) { throw new Error(`rescue.js ist kein gültiger Code: ${e.message}`); } files[''] = files[''].replace('<!--rescue-->', () => `<script>${text}\ncreateRescue(${JSON.stringify(rescue)});</script>`); }
     try { new Script(files['ui.js']); } catch (e) { throw new Error(`${fault ? `Gegenprobe in ${fault.file} ist` : 'ui.js ist'} kein gültiger Code: ${e.message}`); }   // sonst wäre alles rot, auch ohne dass eine Prüfung etwas merkt
+    if (uiJs === null) delete files['ui.js']; else if (uiJs !== undefined) files['ui.js'] = uiJs;
   }
   if (app) files['app.js'] = typeof app === 'function' ? `(${app})();` : app;
   return `/${pages.push({ key, files }) - 1}/`;

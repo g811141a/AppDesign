@@ -18,9 +18,9 @@ flowTasks.push({
     const bean = {
       async run(id, target, { sourceItem = null } = {}) {
         const c = command(id), key = JSON.stringify([id, target?.id ?? target ?? null]); if (running.has(key)) return { outcome: 'running' };
-        running.add(key); let result; try { result = await runCommand(c, target ?? undefined, { data, model, app, confirm: () => confirm(c, sourceItem) }); } finally { running.delete(key); }
-        if (result.error && !result.error.errors) reportError(result.error);       // ein Fehler im Programm der App. Die übrige Bedienung läuft weiter
-        for (const fn of [...listeners]) try { fn({ id, target: target ?? null, ...result }); } catch (e) { reportError(e); }
+        running.add(key); flow.trail.add('run', id); let result; try { result = await runCommand(c, target ?? undefined, { data, model, app, confirm: () => confirm(c, sourceItem) }); } finally { running.delete(key); }
+        if (result.error && !result.error.errors) reportFrom(id)(result.error);      // ein Fehler im Programm der App. Die übrige Bedienung läuft weiter
+        for (const fn of [...listeners]) try { fn({ id, target: target ?? null, ...result }); } catch (e) { reportFrom(id)(e); }
         return result;
       },
       reason(id, target) {
@@ -30,7 +30,7 @@ flowTasks.push({
       connect(commandsBean) {
         for (const c of list.values()) commandsBean.add({ id: c.id, label: flow.text(c.id), icon: c.icon, ...c.role === 'delete' || c.final ? { role: 'destructive' } : {},
           // Scheitert available, ist der Befehl blass, und das Menü geht trotzdem auf
-          validate: ctx => { let reason = ''; try { reason = bean.reason(c.id, ctx?.entry); } catch (e) { reportError(e); } return { label: flow.text(c.id), ...reason === null ? {} : { enabled: false, subtitle: reason } }; },
+          validate: ctx => { let reason = ''; try { reason = bean.reason(c.id, ctx?.entry); } catch (e) { reportFrom(c.id)(e); } return { label: flow.text(c.id), ...reason === null ? {} : { enabled: false, subtitle: reason } }; },
           execute: ctx => { bean.run(c.id, ctx?.entry, { sourceItem: ctx?.sourceView }); } });
         const view = data.view(() => { data.entries; commandsBean.revalidate(); }), end = () => { view.close(); connected.delete(end); }; connected.add(end); return end;
       },

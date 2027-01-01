@@ -48,6 +48,13 @@
     "flow/clock.js": { "why": "Schritt 2.4: eine Uhr für alles Zeitgesteuerte, neu", "replaces": { "ui.js": [] } },
     "flow/usedays.js": { "why": "Schritt 2.4: Tage, an denen die App offen war, damit eine falsche Uhr nichts löscht, neu", "replaces": { "ui.js": [] } },
     "flow/schedule.js": { "why": "Schritt 2.4: Aufgabe clock, was die Uhr aufruft, neu", "replaces": { "ui.js": [] } },
+    "flow/errorinfo.js": { "why": "Schritt 2.4: was von einem Fehler ins Protokoll darf, neu", "replaces": { "ui.js": [] } },
+    "flow/trail.js": { "why": "Schritt 2.4: die letzten Schritte aus dem Konzept, neu", "replaces": { "ui.js": [] } },
+    "flow/journal.js": { "why": "Schritt 2.4: Fehlerprotokoll aus dem Konzept, neu", "replaces": { "ui.js": [] } },
+    "flow/recording.js": { "why": "Schritt 2.4: was das Fehlerprotokoll hört, Aufgabe journal, neu", "replaces": { "ui.js": [] } },
+    "flow/about.js": { "why": "Schritt 2.4: Aufgabe about, Angaben für ‚Über diese App‘ und die technische Auskunft, neu", "replaces": { "ui.js": [] } },
+    "flow/rescue.js": { "why": "Schritt 2.4: Notansicht aus dem Konzept, neu", "replaces": { "rescue.js": [] } },
+    "flow/rescuefile.js": { "why": "Schritt 2.4: Backup der Notansicht, neu", "replaces": { "rescue.js": [] } },
     "flow/task.js": { "why": "Schritt 2.4: längere Vorgänge aus dem Konzept, neu", "replaces": { "ui.js": [] } },
     "beans/autosave/bean.js": { "why": "Schritt 2.4: meldet sich im Ablauf bei dessen Uhr an", "replaces": { "ui.js": [[3110, 3157]] } },
     "beans/application/bean.js": { "why": "Schritt 2.3: benutzt den Anschluss update statt navigator.serviceWorker", "replaces": { "ui.js": [[3392, 3498]] } },
@@ -185,6 +192,9 @@
       "flow/briefs.js",
       "flow/beans.js",
       "flow/description.js",
+      "flow/errorinfo.js",
+      "flow/trail.js",
+      "flow/journal.js",
       "flow/launch.js",
       "flow/entry.js",
       "flow/format.js",
@@ -200,6 +210,8 @@
       "flow/task.js",
       "flow/command.js",
       "flow/commands.js",
+      "flow/recording.js",
+      "flow/about.js",
       "base/namespace.js"
     ],
     "design.css": [
@@ -330,6 +342,13 @@
       "base/shared.css",
       "beans/menu/bean.css",
       "beans/swipeactions/bean.css"
+    ],
+    "rescue.js": [
+      "flow/rescue.js",
+      "base/merge.js",
+      "flow/errorinfo.js",
+      "flow/rescuefile.js",
+      "flow/rescue.js"
     ],
     "serviceworker.js": [
       "beans/serviceworker/bean.js"

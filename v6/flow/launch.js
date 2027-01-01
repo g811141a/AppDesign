@@ -5,7 +5,8 @@
 //                    Hier füllt sie auch flow.levels.device. Nicht asynchron
 //   start(flow)      danach, der Reihe nach, asynchron erlaubt. Was sie zurückgibt, steht der App unter app.<id> zur Verfügung
 //   stop(flow)       beim Beenden, in umgekehrter Reihenfolge, auch nach einem Fehler in start
-// flow: { description, settings (get, origin), levels, container, app, text, useDays, stop() }. useDays (usedays.js) gibt es ab der Aufgabe data. text(Schlüssel) → Text der App (9.2). Bis Schritt 3.2 ersetzt eine Aufgabe sie, sonst erscheint der Schlüssel
+// Ist alles gestartet, meldet das Fenster ‚ad-ready‘. Darauf hört die Notansicht (rescue.js): Bleibt es nach einem Fehler aus, erscheint sie.
+// flow: { description, settings (get, origin), levels, container, app, beans, journal, trail, launchTime, text, useDays, raised, stop() }. beans: alle Beans dieser App, journal und trail: Fehlerprotokoll und Schritte (recording.js), launchTime: Dauer des Starts in ms. useDays (usedays.js) und raised(), die letzte Umstellung der Daten, gibt es ab der Aufgabe data. text(Schlüssel) → Text der App (9.2). Bis Schritt 3.2 ersetzt eine Aufgabe sie, sonst erscheint der Schlüssel
 const flowTasks = [];
 // Eigene Beans der App (12.4), gültig für jede danach angelegte App der Seite. Unter AD.define gibt es das erst, wenn AppDesign 6.0.0 den Namen in schnittstelle.json aufnimmt
 const ownBeans = [];
@@ -19,6 +20,7 @@ function define(id, part, source = 'app') {
 }
 
 function createFlow(description, { tasks = flowTasks, own = ownBeans } = {}) {
+  const { journal, trail } = openRecording(description) ?? {};
   const parts = Object.entries(BRIEFS).map(([id, brief]) => ({ id, part: beanPart(id, brief), source: 'appdesign' }));
   for (const source of SOURCES) parts.push(...own.filter(b => b.source === source));
   // Was je Name gilt: Eine Bean mit extends kommt zur vorigen dazu, jede andere ersetzt sie
@@ -31,7 +33,7 @@ function createFlow(description, { tasks = flowTasks, own = ownBeans } = {}) {
   if (problems.length) throw Object.assign(new Error(`Die Beschreibung der App hat ${problems.length === 1 ? 'einen Fehler' : `${problems.length} Fehler`}:\n${problems.join('\n')}`), { name: 'DescriptionError', problems });
 
   const used = withRequired(description.uses, cards), container = createContainer({ known: Object.keys(cards) });
-  for (const { id, part, source } of parts) if (used.has(id)) container.define(id, part, source);
+  for (const { id, part, source } of parts) if (used.has(id)) container.define(id, { ...part, create: (...a) => { try { return part.create(...a); } catch (e) { throw blame(e, id); } } }, source);
   const flat = beans => Object.fromEntries(Object.entries(beans).flatMap(([id, values]) => Object.entries(values).map(([n, v]) => [`${id}.${n}`, v])));
   const levels = { appdesign: flat(Object.fromEntries(Object.entries(cards).map(([id, { settings }]) => [id, Object.fromEntries(Object.entries(settings).map(([n, s]) => [n, s.default]))]))),
     app: flat(description.beans ?? {}), user: {}, device: {} };
@@ -46,13 +48,14 @@ function createFlow(description, { tasks = flowTasks, own = ownBeans } = {}) {
   async function run() {
     try {
       give({ application: { name: document.title, version: description.version, requires: description.requires } });
-      for (const task of tasks) give(task.settings?.(flow));
+      for (const task of tasks) try { give(task.settings?.(flow)); } catch (e) { throw blame(e, task.id); }
       container.start(values);
       for (const task of tasks) {
         if (task.id in app) throw new Error(`Aufgabe ‚${task.id}‘: diesen Namen gibt es an der App schon`);
-        started.push(task); const result = await task.start?.(flow); if (result !== undefined) app[task.id] = result;
+        trail.add('start', task.id); started.push(task); let result; try { result = await task.start?.(flow); } catch (e) { throw blame(e, task.id); } if (result !== undefined) app[task.id] = result;
       }
     } catch (e) { stop(); throw e; }
+    flow.launchTime = Math.round(performance.now()); trail.add('ready'); dispatchEvent(new Event('ad-ready'));
   }
   // Beendet alles in umgekehrter Reihenfolge. Scheitert etwas dabei, ist der Rest trotzdem dran
   function stop() {
@@ -60,7 +63,7 @@ function createFlow(description, { tasks = flowTasks, own = ownBeans } = {}) {
     while (started.length) { const task = started.pop(); quiet(() => task.stop?.(flow)); delete app[task.id]; }
     quiet(() => container.stop());
   }
-  const app = { launch: () => launched ??= run() }, flow = { description, settings, levels, container, app, text: key => key, stop };
+  const app = { launch: () => launched ??= run() }, flow = { description, settings, levels, container, app, beans: [...used].sort(), journal, trail, text: key => key, stop };
   return flow;
 }
 

@@ -712,5 +712,125 @@ await part('Längere Vorgänge: abbrechen', 'task.js', async () => {
   is('scheitert das Warten selbst, kommt das an', await name(runTask([async () => { throw Error('Netz'); }], { signal: new AbortController().signal, pause: async () => { throw Error('Pause'); } })), 'Pause');
 });
 
+// ---- Fehlerprotokoll, letzte Schritte, Backup der Notansicht (16.2 und 16.7). GEHEIM steht überall dort, wo ein Inhalt hineingeraten könnte
+const mix = (files, n) => vm.runInThisContext(`(() => { ${files.map(f => f.startsWith('../') ? beside(f) : read(f)).join('\n')}\nreturn ${n}; })()`);   // aus der Grundlage kommt das Original, auch bei tools/mutation.mjs
+const info = load(['errorinfo.js'], '{ errorType, errorPlaces, isHarmless, journalKey, journalEntry, fileName }'), SCRIPTS = ['https://x.at/app/?suche=GEHEIM#GEHEIM', 'https://x.at/app/ui.js?v=1', '', 'https://x.at/app/app.js'];
+const fake = (name, message, stack) => ({ name, message, stack }), placesOf = (stack, message = '', event) => info.errorPlaces(fake('Error', message, stack), { event, scripts: SCRIPTS });
+await part('Fehler: Art', 'errorinfo.js', () => {
+  is('bekannte Arten', ['TypeError', 'DescriptionError', 'QuotaExceededError', 'VersionError'].map(name => info.errorType({ name })), ['TypeError', 'DescriptionError', 'QuotaExceededError', 'VersionError']);
+  is('alles andere ist ein Error', [{ name: 'GEHEIM' }, { name: 7 }, {}, null, undefined, 'GEHEIM', { get name() { throw Error('GEHEIM'); } }].map(info.errorType), Array(7).fill('Error'));
+  is('jede Art aus den Anschlüssen ist bekannt', mix(['../base/errors.js'], 'ERROR_NAMES').map(name => info.errorType({ name })), mix(['../base/errors.js'], 'ERROR_NAMES'));
+  for (const name of ['Error', 'RangeError', 'ReferenceError', 'SyntaxError', 'URIError', 'EvalError', 'AggregateError', 'UnknownError', 'InvalidStateError', 'DataError', 'DataCloneError', 'ConstraintError', 'TransactionInactiveError', 'ReadOnlyError', 'NotFoundError', 'NotSupportedError', 'SecurityError', 'OperationError', 'InvalidAccessError']) is('Art bleibt', info.errorType({ name }), name);
+  is('harmlos', [{ type: 'error', lineno: 0 }, { type: 'error', error: null, lineno: 0 }, { type: 'error', error: null, lineno: 3 }, { type: 'error', error: Error(), lineno: 0 }, { type: 'error', error: 0, lineno: 0 }, { type: 'unhandledrejection' }].map(info.isHarmless), [true, true, false, false, false, false]);
+});
+await part('Fehler: Stelle', 'errorinfo.js', () => {
+  is('Chrome', placesOf('TypeError: GEHEIM\n    at run (https://x.at/app/app.js:12:3)\n    at async https://x.at/app/ui.js?v=1:400:77\n    at new A (https://x.at/app/?suche=GEHEIM:9:1)\n    at b (https://x.at/app/app.js:1:1)', 'GEHEIM'), ['app.js:12:3', 'ui.js:400:77', 'index.html:9:1']);
+  is('Safari', placesOf('run@https://x.at/app/app.js:12:3\nglobal code@https://x.at/app/app.js:40:5'), ['app.js:12:3', 'app.js:40:5']);
+  is('fremde Datei, eval, Blob und Adresse mit Inhalt kommen nicht vor', placesOf('a@https://x.at/app/GEHEIM.js:1:1\nb@blob:https://x.at/GEHEIM:1:1\n    at eval (eval at c (https://x.at/app/app.js:1:1), <anonymous>:1:1)\nd@https://x.at/app/ui.js/GEHEIM:3:4'), []);
+  is('eine Meldung, die wie eine Stelle aussieht', placesOf('Error: https://x.at/app/app.js:1:1\n  (https://x.at/app/ui.js:664:1)\n    at https://x.at/app/app.js:2:2', 'https://x.at/app/app.js:1:1\n  (https://x.at/app/ui.js:664:1)'), ['app.js:2:2']);
+  is('eine lange Zahl ist keine Zeile', placesOf('a@https://x.at/app/app.js:66412345678:1\nb@https://x.at/app/app.js:1:66412345678\nc@https://x.at/app/app.js:1:1 GEHEIM'), []);
+  const event = { filename: 'https://x.at/app/ui.js?v=1', lineno: 7, colno: 2 };
+  is('kennt der Fehler keine, nennt sie das Ereignis', [placesOf('SyntaxError: GEHEIM', 'GEHEIM', event), placesOf('a@https://x.at/app/app.js:1:1', '', event), placesOf('', '', { ...event, filename: 'https://x.at/GEHEIM.js' }), placesOf('', '', { filename: '' })], [['ui.js:7:2'], ['app.js:1:1'], [], []]);
+  is('kein Fehler, sondern etwas anderes', [null, undefined, 'GEHEIM', 7, {}, { get stack() { throw Error(); } }].map(e => info.errorPlaces(e, { scripts: SCRIPTS })), Array(6).fill([]));
+  is('Dateiname', ['https://x.at/a/b.js?c/d#e', 'https://x.at/a/#x/y', 'https://x.at/a/'].map(info.fileName), ['b.js', 'index.html', 'index.html']);
+  is('ohne Angaben gelten die Skripte der Seite', vm.runInNewContext(`${read('errorinfo.js')}; JSON.stringify(errorPlaces({ stack: 'a@https://x.at/l.html:1:2\\nb@https://x.at/s.js:3:4\\nc@https://x.at/t.js:3:4' }))`, { location: { href: 'https://x.at/l.html?q' }, document: { scripts: [{ src: '' }, { src: 'https://x.at/s.js' }] } }), '["l.html:1:2","s.js:3:4"]');
+});
+await part('Fehler: gespeicherter Eintrag', 'errorinfo.js', () => {
+  const entry = { n: 3, at: '2027-01-01T10:00:00.000Z', version: '1.2.3', bean: 'trip.unpack', type: 'TypeError', where: ['app.js:1:2'], count: 2, steps: ['1.0 s open trip', '12.5 s ready'] }, of = more => info.journalEntry(JSON.stringify({ ...entry, ...more }));
+  is('bleibt', of({}), entry); is('Schlüssel', info.journalKey('packliste'), 'packliste.journal.');
+  is('unlesbar', ['', '{', 'null', '7', '[]', '{}', null, JSON.stringify({ ...entry, n: 'x' }), JSON.stringify({ ...entry, n: 1.5 }), JSON.stringify({ ...entry, at: 'GEHEIM' }), JSON.stringify({ ...entry, at: undefined })].map(info.journalEntry), Array(11).fill(null));
+  is('was nicht passt, bleibt weg', of({ version: 'GEHEIM 1.2.3', bean: 'GE HEIM', type: 'GEHEIM', where: ['GEHEIM', 'x app.js:1:2', 'app.js:1:2 GEHEIM', 'app.js:12345678:1', 'app.js:1:12345678', 7], count: -1, steps: ['GEHEIM', '1.0 s open trip GEHEIM', ' 1.0 s open', '1.0 s open trip '], title: 'GEHEIM' }), { ...entry, version: '', bean: '', type: 'Error', where: [], count: 1, steps: [] });
+  is('andere Arten von Angaben', of({ version: null, bean: null, where: 'GEHEIM', count: 1.5, steps: { a: 1 } }), { ...entry, version: '', bean: '', where: [], count: 1, steps: [] }); is('noch nie gezählt', of({ count: 0 }).count, 1); is('ohne Zahl', of({ count: undefined }).count, 1);
+  is('zu lang', [of({ bean: 'a'.repeat(80) }).bean.length, of({ bean: 'a'.repeat(81) }).bean], [80, '']); is('höchstens drei Stellen und 20 Schritte, die letzten', [of({ where: [1, 2, 3, 4].map(n => `a.js:${n}:1`) }).where, of({ steps: Array.from({ length: 25 }, (_, i) => `${i}.0 s run`) }).steps.length, of({ steps: Array.from({ length: 25 }, (_, i) => `${i}.0 s run`) }).steps[0]], [['a.js:2:1', 'a.js:3:1', 'a.js:4:1'], 20, '5.0 s run']);
+  is('der Zeitpunkt wird neu geschrieben', of({ at: 'Fri, 01 Jan 2027 10:00:00 GMT (GEHEIM)' }).at, '2027-01-01T10:00:00.000Z');
+});
+
+await part('Letzte Schritte', 'trail.js', () => {
+  let t = 0; const createTrail = load(['trail.js'], 'createTrail'), trail = createTrail({ names: new Set(['open', 'trip', 'close', '']), elapsed: () => t, limit: 3 });
+  trail.add('open', 'trip'); t = 12345; trail.add('close'); is('Zeit, was und woran', trail.read(), ['0.0 s open trip', '12.3 s close']);
+  const no = 'trail: Schritt mit unbekanntem Namen'; fails('ein Inhalt wird abgelehnt und auch nicht genannt', () => trail.add('open', 'GEHEIM'), no); fails('auch als Schritt', () => trail.add('GEHEIM'), no); fails('und was kein Text ist', () => trail.add('open', null), no); is('nichts davon steht da', trail.read().length, 2);
+  trail.add('open'); trail.add('close', 'trip'); is('die ältesten fallen weg', trail.read(), ['12.3 s close', '12.3 s open', '12.3 s close trip']); trail.read().push('x'); is('read gibt eine Kopie', trail.read().length, 3);
+  const many = createTrail({ names: new Set(['run']) }); for (let i = 0; i < 30; i++) many.add('run'); is('ohne Angaben 20, Zeit seit dem Laden', [many.read().length, /^\d+\.\d s run$/.test(many.read()[0])], [20, true]);
+});
+
+const NOON = new Date(2027, 0, 5, 12).getTime();
+function journalOf({ storage = memoryPort(), ...more } = {}) {
+  const clock = { now: NOON }, createJournal = load(['errorinfo.js', 'journal.js'], 'createJournal');
+  const open = extra => createJournal({ storage, app: 'packliste', version: '1.0.0', names: new Set(['data', 'trip.unpack']), steps: () => ['1.0 s open trip'], now: () => clock.now, places: e => [`app.js:${e?.line ?? 1}:1`], ...more, ...extra });
+  return { storage, clock, open, journal: open(), keys: () => storage.keysNow('packliste.journal.') };
+}
+const oops = (line, name = 'TypeError') => Object.assign(new Error('GEHEIM'), { name, line, stack: 'GEHEIM' });
+await part('Fehlerprotokoll: Eintrag', 'journal.js', () => {
+  const { journal, storage, keys } = journalOf(); journal.add(oops(1), { bean: 'data' }); journal.add(oops(2, 'GEHEIM'), { bean: 'GEHEIM' }); journal.add(oops(3));
+  const entry = (line, more) => ({ at: new Date(NOON).toISOString(), version: '1.0.0', bean: '', type: 'TypeError', where: [`app.js:${line}:1`], count: 1, steps: ['1.0 s open trip'], ...more });
+  is('was darin steht, der älteste zuerst', journal.read(), [entry(1, { bean: 'data' }), entry(2, { type: 'Error' }), entry(3)]); is('kein Inhalt', keys().map(k => storage.readNow(k)).join().includes('GEHEIM'), false); is('Zahl der Fehler', journal.count, 3);
+  for (const odd of [null, undefined, 'GEHEIM', 7]) journal.add(odd); is('auch was kein Fehler ist', [journal.read().length, journal.count], [6, 7]);
+  const same = oops(9), before = journal.count; journal.add(same, { bean: 'data' }); journal.add(same); is('derselbe Fehler zählt einmal', journal.count - before, 1);
+});
+await part('Fehlerprotokoll: stört nie', 'journal.js', () => {
+  const { journal, storage, keys } = journalOf(), { device } = storage; journal.add(oops(1)); journal.add(oops(2));
+  device.full = true; journal.add(oops(3)); is('voll: nichts wirft, und der Fehler ist hier bekannt', journal.read().map(e => e.where[0]), ['app.js:2:1', 'app.js:3:1'].slice(0)); device.full = false;
+  device.locked = true; journal.add(oops(4)); is('gesperrt', [journal.read().at(-1).where, typeof journal.count], [['app.js:4:1'], 'number']); device.locked = false;
+  storage.writeNow('packliste.journal.x', '{kaputt'); storage.writeNow('packliste.journal.y', '{"title":"GEHEIM"}'); is('unlesbar: der Rest bleibt', journal.read().length, 3); journal.add(oops(5)); is('und das nächste Eintragen räumt es weg', [journal.read().length, keys().filter(k => /[xy]$/.test(k))], [4, []]);
+  for (const bad of [{ steps: () => { throw oops(1); } }, { places: () => { throw oops(1); } }, { now: () => NaN }, { storage: {} }, { names: null }]) { const { journal } = journalOf(bad); journal.add(oops(6), { bean: 'data' }); is(`scheitert ${Object.keys(bad)}`, [Array.isArray(journal.read()), journal.count >= 0], [true, true]); }
+  const { journal: other } = journalOf({ steps: () => { throw oops(1); } }); other.add(oops(1)); is('ohne Schritte steht der Fehler trotzdem da', other.read().map(e => [e.where, e.steps]), [[['app.js:1:1'], []]]); const { journal: placeless } = journalOf({ places: () => { throw oops(1); } }); placeless.add(oops(1)); is('ohne Stelle auch', placeless.read().map(e => e.where), [[]]);
+});
+await part('Fehlerprotokoll: voller Speicher', 'journal.js', () => {
+  const inner = memoryPort(), texts = () => inner.keysNow('').length, storage = { ...inner, writeNow: (k, t) => { if (texts() >= 3 && inner.readNow(k) === null) throw new DOMException('', 'QuotaExceededError'); inner.writeNow(k, t); } }; inner.writeNow('packliste.daten', 'bleibt');
+  const { journal, open } = journalOf({ storage }); for (const n of [1, 2, 3]) journal.add(oops(n)); is('der älteste Eintrag macht Platz, sonst nichts', [open().read().map(e => e.where[0]), inner.readNow('packliste.daten')], [['app.js:2:1', 'app.js:3:1'], 'bleibt']);
+});
+await part('Fehlerprotokoll: höchstens 50, zwei Fenster, falsche Uhr', 'journal.js', () => {
+  const { journal, open, keys, clock, storage } = journalOf(); for (let i = 1; i <= 60; i++) journal.add(oops(i)); is('die ältesten fallen weg', [journal.read().length, keys().length, journal.read()[0].where, journal.read().at(-1).where], [50, 50, ['app.js:11:1'], ['app.js:60:1']]);
+  clock.now -= 400 * DAY; journal.add(oops(61)); is('geht die Uhr zurück, bleibt der neue trotzdem', journal.read().at(-1).where, ['app.js:61:1']);
+  storage.writeNow('packliste-test.journal.a', 'fremd'); storage.writeNow('packliste.journalx', 'auch'); const [a, b] = [open({ limit: 4 }), open({ limit: 4 })]; a.add(oops(71)); b.add(oops(72)); a.add(oops(73)); b.add(oops(74)); a.add(oops(75));
+  is('zwei Fenster abwechselnd: nichts geht verloren', [a, b, open({ limit: 4 })].map(j => j.read().map(e => e.where[0]).join()), Array(3).fill('app.js:72:1,app.js:73:1,app.js:74:1,app.js:75:1')); is('andere Apps bleiben unberührt', [storage.readNow('packliste-test.journal.a'), storage.readNow('packliste.journalx')], ['fremd', 'auch']);
+  // Beide lesen, bevor eines schreibt
+  const race = journalOf(), late = []; race.open({ steps: () => { late.splice(0).forEach(run => run()); return []; } }); let once = true; const first = race.open({ steps: () => { if (once) { once = false; race.open().add(oops(2)); } return []; } }); first.add(oops(1)); is('genau zugleich: beide stehen da', race.journal.read().map(e => e.where[0]).sort(), ['app.js:1:1', 'app.js:2:1']);
+});
+await part('Fehlerprotokoll: gleiche Fehler', 'journal.js', () => {
+  const { journal, open, clock, keys, storage } = journalOf(); let told = 0; journal.on('repeat', () => { told++; }); const writes = []; const write = storage.writeNow; storage.writeNow = (k, t) => { writes.push(k); write(k, t); };
+  journal.add(oops(1)); journal.add(oops(1)); is('zweimal: noch kein Hinweis', told, 0); journal.add(oops(2)); journal.add(oops(1), { bean: 'data' }); journal.add(oops(1, 'RangeError')); is('andere Stelle, Bean oder Art zählt nicht dazu', told, 0);
+  journal.add(oops(1)); is('der dritte', told, 1); is('jeder mit seinen Schritten', journal.read().filter(e => e.where[0] === 'app.js:1:1' && !e.bean && e.type === 'TypeError').map(e => e.steps.length), [1, 1, 1]);
+  writes.length = 0; for (let i = 0; i < 1000; i++) journal.add(oops(1)); is('danach zählt nur noch der letzte, geschrieben wird selten', [told, journal.read().length, journal.read().at(-1).count, journal.count, writes.length, new Set(writes).size], [1, 6, 1001, 1006, 9, 1]); is('das steht auch im Speicher', open().read().at(-1).count, 512);
+  const other = open(); other.on('repeat', () => { told += 10; }); other.add(oops(1)); is('ein anderes Fenster schreibt einen eigenen und weist nicht noch einmal darauf hin', [told, keys().length], [1, 7]); other.add(oops(1)); is('danach zählt es dort weiter', [keys().length, other.read().at(-1).count], [7, 2]);
+  clock.now = new Date(2027, 0, 6, 0, 1).getTime(); for (const n of [1, 2, 3]) journal.add(oops(1)); is('an einem neuen Tag wieder einmal', [told, journal.read().length], [2, 10]);
+  const off = journal.on('repeat', () => { told = 99; }); journal.on('repeat', () => { throw oops(1); }); off(); for (let i = 0; i < 3; i++) journal.add(oops(8)); is('abgemeldet, und wer hier scheitert, stört nicht', told, 3); is('unbekanntes Ereignis', journal.on('x', () => { told = 99; })(), undefined);
+  const next = journalOf(); next.journal.add(oops(1)); next.journal.add(oops(1)); let later = 0; const fresh = next.open({ version: '1.0.1' }); fresh.on('repeat', () => later++); fresh.add(oops(1)); is('eine neue Version beginnt von vorn', later, 0); const again = next.open(); again.on('repeat', () => later++); again.add(oops(1)); is('nach einem Neustart zählt es weiter', later, 1);
+});
+
+// Die Datei der Notansicht, und ob die Bean backup sie so versteht, wie es gespeichert war
+const rescueParts = ['../base/merge.js', 'errorinfo.js', 'rescuefile.js'], rescueFile = a => mix(rescueParts, 'rescueFile')({ app: 'packliste', now: 1000, device: 'iPhone', ...a }), rec = (values, t = 1) => ({ values, at: Object.fromEntries(Object.keys(values).map(k => [k, t])) });
+const fromFile = (file, list = 'entries') => mix(['../base/merge.js', 'suggest.js', 'entry.js', 'data.js', 'backupfile.js'], 'fromBackup')(JSON.parse(JSON.stringify(file)), { list });
+await part('Notansicht: Datenbank', 'rescuefile.js', () => {
+  const entries = { a: rec({ title: 'A', 'items/i/': true, 'items/i/#': 1, 'items/i/title': 'Hut' }), b: { values: { title: 'B' }, at: { title: 1, note: 7 } }, c: { values: { title: 'C', '#deleted': { at: 5, on: 'iPad' } }, at: { title: 1, '#deleted': 5 } }, d: rec({ id: 'x', metaAt: 1, changedAt: 2, changedOn: 3, items: 4, itemsAt: 5, '/a': 6 }),
+    '#settings': rec({ 'recentlydeleted.days': 20 }, 4), '#expired': rec({ g: true }, 9), '#neu': rec({ x: 1 }) }, deleted = { f: 8, g: 9, a: 0.5 };
+  const { file, any, partial } = rescueFile({ database: { entries, deleted, info: { format: 3 } } });
+  is('Kopf', [file.app, file.format, file.savedAt, file.savedOn, any, partial, 'unreadable' in file], ['packliste', 3, 1000, 'iPhone', true, false, false]); is('endgültig gelöscht und abgelaufen', file.deleted, [{ id: 'f', at: 8, purged: true }, { id: 'g', at: 9 }]);
+  const read = fromFile(file); is('die Bean versteht alles so, wie es war', read.entries, { ...entries, '#expired': { values: { g: true }, at: { g: 9 } } }); is('auch Gelöschtes', read.deleted, { f: 8, g: 9 });
+  is('ohne Einstellungen und Unbekanntes fehlen die Teile ganz', Object.keys(rescueFile({ database: { entries: { a: entries.a }, deleted: {}, info: {} } }).file), ['app', 'format', 'entries', 'recentlyDeleted', 'deleted', 'savedAt', 'savedOn']);
+  is('ohne Angabe ist es Format 1', rescueFile({ database: { entries: { a: entries.a }, deleted: {}, info: {} } }).file.format, 1); is('leer, aber Format bekannt', rescueFile({ database: { entries: {}, deleted: {}, info: { format: 4 } } }).file.format, 4);
+  const none = { entries: {}, deleted: {}, info: {} }; is('wann etwas zu sichern ist', [{}, { entries: { a: entries.a } }, { entries: { c: entries.c } }, { entries: { '#settings': entries['#settings'] } }, { entries: { '#settings': { values: {}, at: { x: 1 } } } }, { entries: { '#expired': entries['#expired'] } }, { entries: { '#neu': entries['#neu'] } }, { deleted: { f: 1 } }].map(d => rescueFile({ database: { ...none, ...d } }).any), [false, true, true, true, false, false, true, false]);
+  const odd = rescueFile({ database: { entries: { a: entries.a, k: { alt: 'Rom' }, l: null, m: { values: {}, at: { x: 'y' } } }, deleted: { n: 'x', o: 0 }, info: {} } }); is('Unlesbares hält den Rest nicht auf, steht daneben und wird gesagt', [odd.file.entries.length, odd.file.unreadable.map(u => u.id), odd.file.unreadable[0].value, odd.partial, odd.file.deleted], [1, ['n', 'o', 'k', 'l', 'm'], undefined, true, []].map((x, i) => i === 2 ? 'x' : x));
+  is('ein Teil fehlte schon beim Lesen', rescueFile({ database: { ...none, entries: { a: entries.a } }, missing: true }).partial, true); is('andere Liste', [rescueFile({ list: 'trips', database: { ...none, entries: { a: entries.a } } }).file].map(f => ['entries' in f, f.trips.length]), [[false, 1]]); is('unbrauchbares Format', rescueFile({ database: { ...none, info: { format: 'x' } } }).file.format, Infinity);
+});
+await part('Notansicht: Notizen', 'rescuefile.js', () => {
+  const pending = (n, changes, f = 2) => ({ [`packliste.pending.${f}.${n}`]: JSON.stringify(changes) }), database = { entries: { a: { values: { title: 'alt', note: 'neuer' }, at: { title: 1, note: 9 } }, b: rec({ title: 'B' }) }, deleted: { z: 3 }, info: { format: 2, outdated: ['packliste.pending.2.weg'] } }, of = (texts, more) => rescueFile({ database, texts, ...more });
+  const r = of({ ...pending(1, { a: { values: { title: 'Notiz', note: 'älter' }, at: { title: 5, note: 2 } }, n: rec({ title: 'Neu' }, 5) }), ...pending(2, { b: { deleted: 6 } }), ...pending(3, { z: rec({ title: 'Z' }, 4) }), ...pending('weg', { a: rec({ title: 'überholt' }, 99) }) });
+  is('Feld für Feld das Neuere, jede Kennung einmal', r.file.entries.map(e => [e.id, e.title, e.note]), [['z', 'Z', undefined], ['a', 'Notiz', 'neuer'], ['n', 'Neu', undefined]]); is('in der Notiz gelöscht', [r.file.deleted, r.partial, r.file.format], [[{ id: 'b', at: 6, purged: true }], false, 2]);
+  const both = { ...pending(1, { a: rec({ title: '1' }, 11) }), ...pending(2, { a: rec({ title: '2' }, 12) }), ...pending(3, { a: rec({ title: '3' }, 10) }) }; is('mehrere zu einem Eintrag, in jeder Reihenfolge', [both, Object.fromEntries(Object.entries(both).reverse())].map(t => of(t).file.entries[0].title), ['2', '2']);
+  is('das ältere Format gilt', [of(pending(1, { a: rec({ title: 'x' }, 9) }, 1)).file.format, of(pending(1, { a: rec({ title: 'x' }, 9) }, 3)).file.format, of({ 'packliste.pending.alt': JSON.stringify({ a: rec({ title: 'x' }, 9) }) }).file.format, of(pending(1, { a: { deleted: 9 } }, 1)).file.format], [1, 2, 1, 2]);
+  is('nur Notizen, keine Datenbank', [rescueFile({ database: null, texts: pending(1, { a: rec({ title: 'x' }) }, 3) })].map(r => [r.any, r.partial, r.file.format, r.file.entries[0].title]), [[true, false, 3, 'x']]);
+  const broken = of({ 'packliste.pending.2.a': '{"a":', 'packliste.pending.2.b': '{"a":{"title":"x"}}', 'packliste.pending.2.c': '[]x', 'packliste.pending.2.d': 'null', 'packliste.pending.2.e': '{"a":{"deleted":"x"}}', ...pending(1, { a: rec({ title: 'gut' }, 9) }) }); is('eine unlesbare hält die anderen nicht auf', [broken.file.entries[0].title, broken.file.unreadable.length, broken.file.unreadable[0], broken.partial], ['gut', 5, { id: 'packliste.pending.2.a', value: '{"a":' }, true]);
+});
+await part('Notansicht: Daten in localStorage', 'rescuefile.js', () => {
+  const E1 = { id: 'a', title: 'A', metaAt: { title: 3 }, changedAt: 3 }, old = { trips: [E1, { id: 'b', title: 'B' }, { id: 'c', title: 'C' }, { id: 7, title: '7' }], recentlyDeleted: [{ id: 'd', item: { id: 'd', title: 'D' }, at: 2, on: 'iPad' }], deleted: [{ id: 'd', at: 2 }, { id: 'e', at: 1 }], settings: { smileys: ['🎒'] }, savedAt: 1, savedOn: 'x', extra: 1 }, texts = { 'packliste.data': JSON.stringify(old) };
+  const r = rescueFile({ list: 'trips', database: null, texts }); is('nur dort: alles kommt mit, in der Form der Bean storage', [r.file, r.any, r.partial], [{ trips: old.trips, recentlyDeleted: old.recentlyDeleted, deleted: old.deleted, settings: old.settings, extra: 1, app: 'packliste', format: 1, savedAt: 1000, savedOn: 'iPhone' }, true, false]);
+  const both = rescueFile({ list: 'trips', database: { entries: { a: rec({ title: 'neu' }, 9), '#settings': rec({ x: 1 }) }, deleted: { b: 5, 7: 5 }, info: {} }, texts }); is('mit Datenbank: nur was sie nicht kennt, und nichts Gelöschtes kommt zurück', [both.file.trips.map(e => [e.id, e.title]), both.file.deleted.map(d => d.id), both.file.settings], [[['a', 'neu'], ['c', 'C']], ['7', 'b', 'd', 'e'], { x: 1 }]);
+  is('zweimal abgelegt: einmal in der Datei', rescueFile({ list: 'trips', database: null, texts: { ...texts, 'packliste.alt': texts['packliste.data'] } }).file.trips.length, 4);
+  const quiet = rescueFile({ database: null, texts: { 'packliste.device': '{kaputt', 'packliste.journal.1': '{kaputt', 'packliste.journal': '[kaputt', 'packliste.style': 'soft', 'packliste.zahl': '7', 'packliste.leer': 'null', 'packliste.andere': '{"trips":[1]}' } }); is('Darstellung, Protokoll und einzelne Werte sind keine Daten', [quiet.any, quiet.partial, quiet.file.entries], [false, false, []]);
+  is('nur ein Gerätewert', rescueFile({ database: null, texts: { 'packliste.daten': '{"entries":[],"settings":{"glas":true}}' } }).any, false); const broken = rescueFile({ database: null, texts: { 'packliste.data': '{"trips":[{"id":', 'packliste.liste': '[1,' } }); is('beschädigt: der Text bleibt erhalten', [broken.partial, broken.any, broken.file.unreadable], [true, false, [{ id: 'packliste.data', value: '{"trips":[{"id":' }, { id: 'packliste.liste', value: '[1,' }]]);
+  is('nur in ‚Zuletzt gelöscht‘', rescueFile({ database: null, texts: { 'packliste.data': JSON.stringify({ entries: [], recentlyDeleted: old.recentlyDeleted, deleted: 'x' }) } }).any, true);
+});
+
 if (!red && !count) { red++; console.log(`✗ ${only} prüft hier nichts`); }
 process.exitCode = red ? 1 : 0;

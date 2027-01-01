@@ -14,7 +14,7 @@ flowTasks.push({
     const listeners = new Set(); let state = null, saving = null, mayReload = false;
     const look = () => {
       const now = !data.unsaved.length ? null : saving ? 'saving' : 'open'; if (now === state) return;
-      state = now; for (const fn of [...listeners]) try { fn(); } catch (e) { reportError(e); }
+      state = now; for (const fn of [...listeners]) try { fn(); } catch (e) { reportFrom('unsaved')(e); }
     };
     const keptNow = () => data.error?.kept !== false;                              // ohne Angabe lag es schon beim Start als Notiz da
     data.on('error', look); data.on('save', look); look();

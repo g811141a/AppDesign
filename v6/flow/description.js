@@ -4,6 +4,8 @@
 const FIELD_TYPES = { text: 'field', textview: 'textview', decimal: 'decimal', datepicker: 'datepicker', toggle: null };
 // Namen, die jeder Eintrag schon hat (11.1)
 const ENTRY_NAMES = ['id', 'items', 'metaAt', 'changedAt'];
+// Die Kennung einer App. Sie steht in jedem Schlüssel, im Namen der Datenbank und in jedem Backup (16.1)
+const APP_ID = /^[a-z][a-z0-9-]*$/;
 // Die genannten Beans und alles, was sie brauchen. Was es nicht gibt, meldet checkDescription
 function withRequired(uses, cards) {
   const all = new Set(), visit = id => { if (all.has(id) || !Object.hasOwn(cards, id)) return; all.add(id); cards[id].requires.forEach(visit); };
@@ -38,7 +40,7 @@ function checkDescription(description, { cards, icons }) {
 
   const has = shape(description, '', { id: 'Text', version: 'Text', requires: 'Text', uses: 'Liste', model: 'Objekt', languages: 'Liste', appearance: 'Objekt', list: 'Objekt', detail: 'Objekt', commands: 'Liste', output: null, beans: 'Objekt' },
     ['id', 'version', 'requires', 'uses', 'model']);
-  if (has('id') && !/^[a-z][a-z0-9-]*$/.test(description.id)) add('id', `‚${description.id}‘ darf nur Kleinbuchstaben, Ziffern und Bindestriche haben, z. B. ‚packliste‘`);
+  if (has('id') && !APP_ID.test(description.id)) add('id', `‚${description.id}‘ darf nur Kleinbuchstaben, Ziffern und Bindestriche haben, z. B. ‚packliste‘`);
   for (const name of ['version', 'requires']) if (has(name) && !/^\d+\.\d+\.\d+$/.test(description[name])) add(name, `‚${description[name]}‘ ist keine Version wie ‚1.0.0‘`);
 
   const uses = has('uses') ? texts(description.uses, 'uses') : [], used = withRequired(uses, cards);

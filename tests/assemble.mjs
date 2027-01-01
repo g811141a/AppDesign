@@ -37,6 +37,9 @@ const wanted = Object.fromEntries([...new Set(order.files['ui.js'].flatMap(f => 
   return [id, { ...pick(b, ['scope', 'requires', 'optional']), settings: Object.fromEntries(Object.entries(b.settings).map(([n, s]) => [n, pick(s, ['default', 'required', 'values'])])) }]; }));
 check(JSON.stringify(vm.runInNewContext(`(${BRIEFS.exec(read(join(dir, 'out', 'ui.js')))?.[0]})`)) === JSON.stringify(wanted), 'APD-149/O-11 die eingesetzten Steckbriefe sind andere als in bean.json');
 
+// O-12 rescue.js ist neu, steht also in keiner Fassung, und teilt sich Dateien mit ui.js: geschrieben wie genannt, für sich gültiger Code
+{ const out = join(dir, 'out', 'rescue.js'), text = existsSync(out) ? read(out) : ''; check(text && text === pieces('rescue.js').map(x => x.text).join('') && order.files['rescue.js'].some(f => order.files['ui.js'].includes(f)), 'APD-149/O-12 rescue.js ist nicht, was in order.json steht'); try { new vm.Script(text); } catch (e) { errors.push(`APD-149/O-12 rescue.js: ${e.message}`); } }
+
 // O-3 bis O-7: ein Fehler in einer Kopie wird gemeldet
 let n = 0;
 function spoiled(change) {
@@ -50,6 +53,8 @@ const red = (id, what, change, message) => { const r = spoiled(change); check(r.
 check(spoiled(() => {}).code === 0, 'APD-149/O-3 die unveränderte Kopie ist nicht grün');
 for (const f of ['beans/textview/bean.js', 'beans/menu/bean.css', 'beans/serviceworker/bean.js']) red('APD-149/O-3', `ein geändertes Zeichen in ${f}`, ({ edit }) => edit(f, t => t.replace('e', 'E')), new RegExp(`weicht ab Zeile \\d+ ab \\(Stück aus ${f}\\)`));
 red('APD-149/O-4', 'ein fehlendes Stück', ({ edit }) => edit('beans/sheet/bean.js', t => t.split(MARK).slice(0, -1).join(MARK)), /beans\/sheet\/bean\.js: Stück \d+ fehlt/);
+red('APD-149/O-12', 'ein fehlendes Stück, das auch in ui.js steht', ({ editOrder }) => editOrder(o => o['rescue.js'].push('base/merge.js')), /base\/merge\.js: Stück 2 fehlt/);
+red('APD-149/O-12', 'ein Ergebnis, das die Fassung nicht hat, mit einem nicht umgebauten Stück', ({ editOrder }) => editOrder(o => o['rescue.js'].push('base/safearea.js')), /rescue\.js fehlt/);
 red('APD-149/O-11', 'ein unlesbarer Steckbrief', ({ edit }) => edit('beans/menu/bean.json', t => t.slice(1)), /flow\/briefs\.js: ein Steckbrief ist nicht lesbar/);
 red('APD-149/O-11', 'die fehlende Stelle für die Steckbriefe', ({ edit }) => edit('flow/briefs.js', t => t.replace('{/* Steckbriefe */}', '{}')), /flow\/briefs\.js: die Stelle .* fehlt oder steht doppelt/);
 red('APD-149/O-4', 'eine fehlende Datei', ({ v6 }) => rmSync(join(v6, 'beans/alert/bean.js')), /beans\/alert\/bean\.js steht in order\.json, fehlt aber/);
@@ -90,7 +95,7 @@ for (const b of beans) {
 // O-9 jede Datei ist für sich gültiger Code: nie mitten in einer Funktion oder Regel geschnitten
 for (const f of new Set(Object.values(order.files).flat())) {
   if (!existsSync(join(root, 'v6', f))) continue;
-  const parts = f === 'base/namespace.js' ? [read(join(root, 'v6', f))] : read(join(root, 'v6', f)).split(MARK);   // namespace.js umschließt alles: Anfang und Ende gehören zusammen
+  const parts = ['base/namespace.js', 'flow/rescue.js'].includes(f) ? [read(join(root, 'v6', f))] : read(join(root, 'v6', f)).split(MARK);   // beide umschließen alles: Anfang und Ende gehören zusammen
   for (const [i, t] of parts.entries()) {
     if (f.endsWith('.js')) { try { new vm.Script(t); } catch (e) { errors.push(`APD-149/O-9 ${f}, Stück ${i + 1}: ${e.message}`); } }
     else { let depth = 0, low = 0; for (const c of plain(t)) { if (c === '{') depth++; else if (c === '}') low = Math.min(low, --depth); } check(depth === 0 && low === 0 && !/\*\/|\/\*/.test(plain(t)), `APD-149/O-9 ${f}, Stück ${i + 1}: Klammern oder Kommentar offen`); }
@@ -98,4 +103,4 @@ for (const f of new Set(Object.values(order.files).flat())) {
 }
 
 if (errors.length) { console.error(errors.map(e => `✗ assemble: ${e}`).join('\n')); process.exit(1); }
-console.log(`✓ assemble: v6/ ergibt ${order.source} Zeichen für Zeichen${Object.keys(rebuilt).length ? ` bis auf ${Object.keys(rebuilt).length} umgebaute Dateien` : ''}, ${beans.length} Beans haben ihren Ordner, Abweichungen werden gemeldet (APD-149/O-1 bis O-11)`);
+console.log(`✓ assemble: v6/ ergibt ${order.source} Zeichen für Zeichen${Object.keys(rebuilt).length ? ` bis auf ${Object.keys(rebuilt).length} umgebaute Dateien` : ''}, ${beans.length} Beans haben ihren Ordner, Abweichungen werden gemeldet (APD-149/O-1 bis O-12)`);

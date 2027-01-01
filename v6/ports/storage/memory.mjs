@@ -59,5 +59,7 @@ export function create() {
       async copies() { return structuredClone(data.copies); },
     };
   };
-  return { read: async key => readNow(key), write: async (key, text) => writeNow(key, text), readNow, writeNow, persist: async () => device.persistent, openStore, device, spoil: (app, id, value) => { openStore(app); apps.get(app).entries.set(id, value); } };
+  return { read: async key => readNow(key), write: async (key, text) => writeNow(key, text), readNow, writeNow,
+    keysNow: prefix => device.locked ? fail('NotAllowedError') : [...texts.keys()].filter(key => key.startsWith(prefix)), removeNow: key => { if (device.locked) fail('NotAllowedError'); texts.delete(key); },
+    usage: async () => ({ usage: [...texts.values()].join('').length, quota: null }), offlineReady: async () => false, persisted: async () => device.persistent, persist: async () => device.persistent, openStore, device, spoil: (app, id, value) => { openStore(app); apps.get(app).entries.set(id, value); } };
 }

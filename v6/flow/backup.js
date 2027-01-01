@@ -39,12 +39,12 @@ flowTasks.push({
       // So kennt ihn die Bean: die Liste, ‚Zuletzt gelöscht‘ und Vermerke wie in der Datei, aber die Einstellungen dieses Geräts
       get data() { return { ...fileNow(), settings: device.data.settings }; }, save: () => device.save(), contents: () => toBackup(data().state(), options()),
       normalize(read) {
-        let state; try { state = raiseBackup(fromBackup(read, options()), read.format, data().format, model); } catch (e) { reportError(e); throw new Error(''); }   // ein Fehler im Programm der App, dem Benutzer sagt der Text nichts
+        let state; try { state = raiseBackup(fromBackup(read, options()), read.format, data().format, model); } catch (e) { reportFrom('backup')(e); throw new Error(''); }   // ein Fehler im Programm der App, dem Benutzer sagt der Text nichts
         return { ...toBackup(state, options()), state };
       },
       async replace({ state, changes = allChanges(state) }, { overwrite }) {
         try { await data().load(changes, { replace: overwrite }); return true; } catch (e) {
-          const full = e.name === 'QuotaExceededError'; if (!full) reportError(e);
+          const full = e.name === 'QuotaExceededError'; if (!full) reportFrom('backup')(e);
           await presentation.present('alert', { title: 'Nicht gespeichert', message: `${full ? 'Das Backup passt nicht in den Speicher. ' : ''}Deine bisherigen Daten sind unverändert.` }).result; return false;
         }
       },

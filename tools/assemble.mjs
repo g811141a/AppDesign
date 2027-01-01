@@ -1,4 +1,4 @@
-// AppDesign · tools/assemble.mjs – setzt ui.js, design.css und serviceworker.js aus den Stücken in v6/ zusammen (Umsetzungsplan Schritt 1.1, APD-149; Erklärung in v6/README.md).
+// AppDesign · tools/assemble.mjs – setzt ui.js, design.css, serviceworker.js und rescue.js aus den Stücken in v6/ zusammen (Umsetzungsplan Schritt 1.1, APD-149; Erklärung in v6/README.md).
 //   node tools/assemble.mjs --check          Rückgabewert 1, wenn das Ergebnis nicht Zeichen für Zeichen der Fassung in v6/order.json (source) gleicht,
 //                                               ein Stück fehlt oder übrig ist oder eine Datei in v6/ nicht genannt wird. Umgebaute Dateien stehen in order.json unter rebuilt
 //   node tools/assemble.mjs --lines <Datei>  vor dem Umbau: welche Zeilen der Fassung diese Datei ersetzt, fertig für rebuilt
@@ -27,9 +27,9 @@ export function readParts(v6, { without = [] } = {}) {
   const { source, files, rebuilt = {} } = JSON.parse(readFileSync(join(v6, 'order.json'), 'utf8')), errors = [], pieces = new Map(), used = new Map(), outputs = {};
   for (const f of readdirSync(v6, { recursive: true }).map(f => f.replaceAll('\\', '/')).sort()) if (statSync(join(v6, f)).isFile() && !OTHER(f)) pieces.set(f, readFileSync(join(v6, f), 'utf8').split(PART));
   for (const [name, order] of Object.entries(files)) {
-    outputs[name] = [];
+    outputs[name] = []; const here = new Map();   // eine Datei darf in mehreren Ergebnissen stehen, z. B. base/merge.js in ui.js und rescue.js, in jedem beginnt sie von vorn
     for (const path of order) {
-      const n = used.get(path) ?? 0, text = pieces.get(path)?.[n]; used.set(path, n + 1);
+      const n = here.get(path) ?? 0, text = pieces.get(path)?.[n]; here.set(path, n + 1); used.set(path, Math.max(used.get(path) ?? 0, n + 1));
       if (text === undefined) errors.push(pieces.has(path) ? `${path}: Stück ${n + 1} fehlt, die Datei hat nur ${pieces.get(path).length}` : `${path} steht in order.json, fehlt aber`);
       else outputs[name].push({ path, text });
     }
@@ -55,7 +55,7 @@ function checkRebuilt(rebuilt, outputs, old) {
   for (const [path, { why, replaces } = {}] of Object.entries(rebuilt)) {
     if (!paths.has(path)) errors.push(`${path} steht unter rebuilt, aber in keiner Reihenfolge`);
     if (!why || !Object.keys(replaces ?? {}).length) errors.push(`${path}: rebuilt braucht why und replaces`);
-    for (const name of Object.keys(replaces ?? {})) if (!old[name]) errors.push(`${path}: ${name} gibt es nicht`);
+    for (const name of Object.keys(replaces ?? {})) if (old[name] === undefined) errors.push(`${path}: ${name} gibt es nicht`);
     // Ist das Ergebnis auch ohne diesen Eintrag gleich, ist an der Datei nichts umgebaut
     const { [path]: _, ...others } = rebuilt; if (Object.keys(old).every(f => !difference(f, outputs[f], old[f], others))) errors.push(`${path} steht unter rebuilt, ist aber unverändert`);
   }
@@ -78,11 +78,13 @@ function main() {
   if (!argv.includes('--check') && !out && !arg('--lines')) { console.error('Aufruf: node tools/assemble.mjs --check | --lines <Datei> | --out <Ordner>'); return 1; }
   const { source, rebuilt, outputs, errors } = readParts(join(root, 'v6')), names = Object.keys(outputs), files = Object.keys(rebuilt);
   if (argv.includes('--check') || arg('--lines')) {
-    errors.push(...checkRebuilt(rebuilt, outputs, Object.fromEntries(names.filter(f => existsSync(join(root, source, f))).map(f => [f, readFileSync(join(root, source, f), 'utf8')]))));
+    // Ein Ergebnis, das die Fassung noch nicht hat, ist neu, wenn alles darin unter rebuilt steht, z. B. rescue.js
+    const old = Object.fromEntries(names.flatMap(f => existsSync(join(root, source, f)) ? [[f, readFileSync(join(root, source, f), 'utf8')]] : outputs[f].every(p => rebuilt[p.path]) ? [[f, '']] : []));
+    errors.push(...checkRebuilt(rebuilt, outputs, old));
     for (const f of ['ui.js', 'design.css', 'serviceworker.js']) if (!names.includes(f)) errors.push(`${f} fehlt in order.json`);
     for (const f of names) {
-      const file = join(root, source, f); if (!existsSync(file)) { errors.push(`${source}/${f} fehlt`); continue; }
-      const d = difference(f, outputs[f], readFileSync(file, 'utf8'), rebuilt); if (d) errors.push(d);
+      if (old[f] === undefined) { errors.push(`${source}/${f} fehlt`); continue; }
+      const d = difference(f, outputs[f], old[f], rebuilt); if (d) errors.push(d);
     }
   }
   if (errors.length) { console.error(errors.map(e => `✗ Zusammensetzen: ${e}`).join('\n')); return 1; }

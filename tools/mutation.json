@@ -3,10 +3,8 @@
     {
       "folder": "../notes/rebuild/code",
       "test": "check.mjs",
-      "parts": ["select", "rules", "texts", "trail", "words", "check-texts", "check-words", "pairs", "needed", "own-cache"],
+      "parts": ["select", "rules", "texts", "words", "check-texts", "check-words", "pairs", "needed", "own-cache"],
       "without": {
-        "journal.js": "braucht das Fenster des Browsers, browser.mjs prüft sie",
-        "rescue.js": "braucht den Browser, browser.mjs prüft sie",
         "appearance.js": "braucht den Browser, browser.mjs prüft sie",
         "app.js": "Beispiel einer App, kein Teil von AppDesign",
         "override.js": "Beispiel einer App, kein Teil von AppDesign",
@@ -40,7 +38,7 @@
     {
       "folder": "../v6/flow",
       "test": "test.mjs",
-      "parts": ["suggest", "settings", "container", "description", "entry", "format", "data", "backupfile", "windows", "command", "clock", "usedays", "task"],
+      "parts": ["suggest", "settings", "container", "description", "entry", "format", "data", "backupfile", "windows", "command", "clock", "usedays", "task", "errorinfo", "trail", "journal", "rescuefile"],
       "without": {
         "briefs.js": "nur die Stelle, an der tools/assemble.mjs die Steckbriefe einsetzt, tests/flow.mjs prüft sie",
         "beans.js": "braucht die Beans der Seite, tests/flow.mjs prüft sie",
@@ -49,7 +47,10 @@
         "schedule.js": "braucht Daten, Beans und Seite, tests/flow.mjs prüft sie",
         "unsaved.js": "braucht Daten und Seite, tests/flow.mjs prüft sie",
         "commands.js": "braucht die Bean commands und die Seite, tests/flow.mjs prüft sie",
-        "persistence.js": "braucht Datenbank und Seite, tests/flow.mjs prüft sie"
+        "persistence.js": "braucht Datenbank und Seite, tests/flow.mjs prüft sie",
+        "recording.js": "braucht das Fenster und die anderen Aufgaben, tests/flow.mjs prüft sie",
+        "about.js": "braucht Daten, Beans und Seite, tests/flow.mjs prüft sie",
+        "rescue.js": "braucht die Seite und die Datenbank, tests/flow.mjs prüft sie"
       }
     }
   ],
