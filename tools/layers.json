@@ -1,6 +1,6 @@
 {
   "exceptions": [
-    {"file":"base/namespace.js","to":["beans","ports"],"why":"setzt AppDesign zusammen: nennt alle Namen, die unter AD erreichbar sind"},
+    {"file":"base/namespace.js","to":["beans","ports","flow"],"why":"setzt AppDesign zusammen: nennt alle Namen, die unter AD erreichbar sind"},
     {"file":"beans/serviceworker/bean.js","names":["caches","fetch"],"why":"läuft getrennt von der Seite und ist selbst der Offline-Betrieb, ein Anschluss ist dort nicht erreichbar"}
   ],
   "known": {

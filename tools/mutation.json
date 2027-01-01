@@ -3,7 +3,7 @@
     {
       "folder": "../notes/rebuild/code",
       "test": "check.mjs",
-      "parts": ["select", "task", "container", "rules", "command", "settings", "texts", "trail", "words", "check-texts", "check-words", "pairs", "needed", "own-cache"],
+      "parts": ["select", "task", "rules", "command", "texts", "trail", "words", "check-texts", "check-words", "pairs", "needed", "own-cache"],
       "without": {
         "journal.js": "braucht das Fenster des Browsers, browser.mjs prüft sie",
         "rescue.js": "braucht den Browser, browser.mjs prüft sie",
@@ -36,12 +36,27 @@
         "textinput.js": "braucht die Seite, tests/bean.mjs und tests/ports.mjs prüfen sie",
         "viewport.js": "braucht die Seite, tests/bean.mjs und tests/ports.mjs prüfen sie"
       }
+    },
+    {
+      "folder": "../v6/flow",
+      "test": "test.mjs",
+      "parts": ["suggest", "settings", "container", "description"],
+      "without": {
+        "briefs.js": "nur die Stelle, an der tools/assemble.mjs die Steckbriefe einsetzt, tests/flow.mjs prüft sie",
+        "beans.js": "braucht die Beans der Seite, tests/flow.mjs prüft sie",
+        "launch.js": "braucht die Seite, tests/flow.mjs prüft sie"
+      }
     }
   ],
   "harmless": [
     {"part": "container", "old": "[]", "new": "[\"Stryker was here\"]", "after": "appBeans = ", "reason": "beim Beenden hat der eingesetzte Text kein disconnect und wird übergangen"},
     {"part": "container", "old": "[]", "new": "[\"Stryker was here\"]", "after": "optional: ", "reason": "needs lässt Namen weg, die es nicht gibt"},
-    {"part": "container", "old": "parts.get(id)?.[s]", "new": "parts.get(id)[s]", "reason": "trifft nur eine unbekannte Bean, und da folgt so oder so ein TypeError"},
+    {"part": "container", "old": "[]", "new": "[\"Stryker was here\"]", "after": "known = ", "reason": "known steht nur in Meldungen, und dieser Text ist keinem Namen einer Bean ähnlich"},
+    {"part": "description", "old": "[]", "new": "[\"Stryker was here\"]", "after": "good = ", "reason": "nach diesem Namen fragt niemand"},
+    {"part": "description", "old": "[]", "new": "[\"Stryker was here\"]", "after": "place) => {\n    const keys = ", "reason": "so heißt kein Befehl"},
+    {"part": "description", "old": "[]", "new": "[\"Stryker was here\"]", "after": "model.entry : place) : ", "reason": "so heißt kein Befehl"},
+    {"part": "description", "old": "[]", "new": "[\"Stryker was here\"]", "after": "};\n  const keys = ", "reason": "so heißt kein Befehl"},
+    {"part": "description", "old": "[]", "new": "[\"Stryker was here\"]", "after": "ids = ", "reason": "so heißt kein Befehl"},
     {"part": "container", "old": "[]", "new": "[\"Stryker was here\"]", "after": "path = ", "reason": "der Anfang des Wegs erscheint in keiner Meldung"},
     {"part": "container", "old": "[]", "new": "[\"Stryker was here\"]", "after": "group = ", "reason": "beim Schließen hat der eingesetzte Text kein disconnect und wird übergangen"},
     {"part": "merge", "old": "text(theirs.values[field]) > text(mine.values[field])", "new": "text(theirs.values[field]) >= text(mine.values[field])", "reason": "bei Gleichstand sind beide Werte gleich oder beide leer"},

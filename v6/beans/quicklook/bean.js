@@ -113,6 +113,6 @@ ${styleOf(it)}</head>
   return bean;
 }
 // Abgleichbericht (R-9.4): Die Bean backup liefert Inhalt und Dateinamen, hier wird daraus eine Vorschau mit eigenen Befehlen (report.…). Fenster, PDF, Teilen und Meldung sind
-// wie bei der Ausgabe, das PDF ist hoch, der Titel des Fensters ist der des Berichts
-reportViewer = item => createQuicklook({ item: () => { const it = item(); return { ...it, [PREVIEW_TITLE]: it.title }; }, commands: createCommands(), prefix: 'report' });
+// wie bei der Ausgabe, das PDF ist hoch, der Titel des Fensters ist der des Berichts. Verbunden werden beide im Ablauf (flow/beans.js)
+const reportPreview = item => createQuicklook({ item: () => { const it = item(); return { ...it, [PREVIEW_TITLE]: it.title }; }, commands: createCommands(), prefix: 'report' });
 

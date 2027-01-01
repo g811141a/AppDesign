@@ -106,9 +106,9 @@ export function cycles(g) {
   for (const n of sorted(all.keys())) if (!done.has(n) && all.get(n).has(n)) { const ring = sorted([...all.get(n)].filter(m => all.get(m)?.has(n))); ring.forEach(m => done.add(m)); rings.push(ring); for (const a of ring) for (const b of sorted(g[a])) if (ring.includes(b)) edges.push(`${a} → ${b}`); }
   return { rings, edges };
 }
-// Was Steckbrief und Code zusammen an Bezügen haben: Beans und Anschlüsse, ohne die Grundlage
+// Was Steckbrief und Code zusammen an Bezügen haben: Beans und Anschlüsse, ohne die Grundlage und ohne den Ablauf, der alle Beans benutzen darf
 export function graphOf(beans, uses) {
-  const g = {}; for (const id of new Set([...Object.keys(beans), ...Object.keys(uses)])) if (id !== 'base') g[id] = new Set([...(beans[id]?.requires ?? []), ...(beans[id]?.optional ?? []), ...(beans[id]?.ports ?? []).map(p => `port:${p}`), ...Object.keys(uses[id] ?? {})].filter(t => t !== 'base'));
+  const g = {}; for (const id of new Set([...Object.keys(beans), ...Object.keys(uses)])) if (id !== 'base' && id !== 'flow') g[id] = new Set([...(beans[id]?.requires ?? []), ...(beans[id]?.optional ?? []), ...(beans[id]?.ports ?? []).map(p => `port:${p}`), ...Object.keys(uses[id] ?? {})].filter(t => t !== 'base'));
   return g;
 }
 // Einstellungen, die nur so heißen wie ein Anschluss: serviceworker bekommt die Dateinamen der App

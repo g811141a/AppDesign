@@ -12,46 +12,6 @@ async function part(name, files, run) {
 }
 const is = (n, a, b) => assert.equal(JSON.stringify(a), JSON.stringify(b), n);
 
-await part('Container', ["container.js"], async () => {
-  const a = assert, mk = () => load('container.js', 'createContainer');
-  const log=[], b=(n,extra={})=>({create:(use,o)=>{const x={n,use,o,value:o.value??null,disconnect:()=>log.push(n),...extra};return x}});
-  const c=mk()();
-  c.define('storage',{scope:'app',...b('storage')});
-  c.define('presentation',{scope:'app',requires:['storage'],...b('presentation')});
-  c.define('clear',{scope:'use',...b('clear')});
-  c.define('decimal',{scope:'use',requires:['clear','presentation'],defaults:{digits:2},create:(use,o)=>{const k=use.clear({}); return {k,use,o,value:null,string:n=>String(n),disconnect:()=>log.push('decimal')}}});
-  c.define('decimal',{extends:true,create:({original})=>({...original,string:n=>n===0?'kostenlos':original.string(n)})},'app');
-  c.start({decimal:{unit:'€'}});
-  const w=c.open(), x=w.create('decimal'), y=w.create('decimal',{digits:0}); x.value=7;
-  a.equal(y.value,null); a.notEqual(x,y); a.deepEqual(y.o,{digits:0,unit:'€'}); a.equal(x.use.presentation,y.use.presentation); a.equal(x.string(0),'kostenlos'); a.equal(c.get('presentation').use.storage,c.get('storage'));
-  w.close(); a.deepEqual(log,['decimal','clear','decimal','clear']); w.close(); a.equal(log.length,4);
-  a.throws(()=>w.create('storage'),/nur einmal/); a.throws(()=>c.define('x',{create(){}}),/scope fehlt/);
-  log.length=0; c.stop(); a.deepEqual(log,['presentation','storage']);
-  const r=mk()(); r.define('a',{scope:'use',requires:['b'],create(){}}); r.define('b',{scope:'use',requires:['a'],create(){}}); a.throws(()=>r.start(),/Ring: a → b → a/);
-  const o=mk()(),v=mk()(); for(const k of [o,v]) k.define('textview',{scope:'use',optional:['emojibar'],create:use=>({bar:use.emojibar?.()??null})}); v.define('emojibar',{scope:'use',create:()=>'leiste'}); o.start(); v.start(); a.equal(o.open().create('textview').bar,null); a.equal(v.open().create('textview').bar,'leiste');
-});
-
-await part('Gleiche Namen', ["container.js", "override.js"], async () => {
-  const createContainer = load('container.js', 'createContainer');
-  const c = createContainer();
-  c.define('storage', { scope: 'app', create: () => ({ name: 'web' }) });
-  c.define('decimal', { scope: 'use', requires: ['field'], defaults: { unit: '', maximumFractionDigits: 2 }, create: (use, o) => ({ ...o, store: use.field().store, string: n => `${n} ${o.unit}` }) });
-  c.define('field', { scope: 'use', requires: ['storage'], create: use => ({ store: use.storage.name }) });
-  c.define('storage', { scope: 'app', create: () => ({ name: 'eigener' }) }, 'app');                         // gleicher Name, ersetzt
-  globalThis.AD = c; vm.runInThisContext(read('override.js'));                 // gleicher Name, erweitert
-  c.start({ decimal: { unit: '€' } });
-  assert.equal(c.open().create('decimal').store, 'eigener'); assert.equal(c.open().create('decimal').string(0), 'kostenlos'); assert.equal(c.open().create('decimal').string(5), '5 €');
-  assert.deepEqual(c.order(), ['storage', 'field', 'decimal']);
-  c.define('decimal', { scope: 'use', create: () => ({ string: () => 'Entwurf' }) }, 'draft'); c.start(); assert.equal(c.open().create('decimal').string(1), 'Entwurf');
-  assert.throws(() => c.define('field', { scope: 'use' }), /gibt es in ‚appdesign‘ schon/);
-  const r = createContainer(); r.define('a', { scope: 'use', requires: ['b'] }); r.define('b', { scope: 'use', requires: ['c'] }); r.define('c', { scope: 'use', requires: ['a'] }); assert.throws(() => r.order(), /Ring: a → b → c → a/);
-  const m = createContainer(); m.define('a', { scope: 'use', requires: ['x'] }); assert.throws(() => m.order(), /‚a‘ braucht ‚x‘/);
-  const e = createContainer(); e.define('a', { scope: 'use', requires: ['b', 'x'] }); e.define('b', { scope: 'use' }); assert.throws(() => e.order(), /‚a‘ braucht ‚x‘/);   // nennt die Bean, die es braucht, nicht die zuletzt besuchte
-  const w = createContainer(); w.define('z', { scope: 'use', requires: ['a'] }); w.define('a', { scope: 'use', requires: ['b'] }); w.define('b', { scope: 'use', requires: ['a'] }); assert.throws(() => w.order(), { message: 'Ring: a → b → a' });   // ohne den Weg dorthin
-  const v = createContainer(); v.define('a', { scope: 'use', requires: ['x'] }); v.define('a', { scope: 'use', create: () => ({}) }, 'app'); assert.deepEqual(v.order(), ['a']);   // ersetzt: was nur die alte brauchte, zählt nicht mehr
-  v.start(); const view = v.open(); view.create('a'); view.close();                                             // eine Bean ohne disconnect
-});
-
 await part('Paket einer App', ["needed.js", "cards.json", "app.js"], async () => {
   const neededBeans = load('needed.js', 'neededBeans');
   const cards = json('cards.json'), pack = eval('(' + /uses: (\[[^\]]*\])/.exec(read('app.js'))[1] + ')');
@@ -110,14 +70,6 @@ await part('Letzte Schritte', ["trail.js"], async () => {
   x.add('open','trip'); a.equal(x.read().length,3); a.equal(x.read()[0],'1.5 s search');
   a.throws(()=>x.add('search','Hotel Müller'),{message:'trail: Schritt mit unbekanntem Namen'}); a.equal(x.read().length,3);
   t=5000; const y=mk({names:new Set(['open']),now:()=>t}); t=6500; y.add('open'); a.deepEqual(y.read(),['1.5 s open']);   // gezählt ab dem Anlegen
-});
-
-await part('Einstellungen', ["settings.js"], async () => {
-  const c = vm.createContext({ Intl, console, setTimeout, structuredClone, DOMException, AbortController }), T = { de: json('texts/de.json'), en: json('texts/en.json') };
-  for (const f of ["settings.js"]) vm.runInContext(read(f).replace(/^const /gm, 'var '), c);
-  const s = c.createSettings({ appdesign: { a: 1, b: 1, c: 1, d: false }, app: { b: 2, c: 2 }, user: { c: 3 }, device: { d: true } });
-  is('Rangfolge', [s.get('a'), s.get('b'), s.get('c'), s.get('d'), s.get('x'), s.origin('c')], [1, 2, 3, true, undefined, 'user']);
-  is('Ebene fehlt ganz', c.createSettings({ appdesign: { a: 1 } }).get('a'), 1);
 });
 
 await part('Sprache und Mehrzahl', ["texts.js"], async () => {

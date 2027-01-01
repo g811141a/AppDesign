@@ -120,9 +120,9 @@ export const browser = {
     t.same('Name der App: aus dem Titel der Seite oder wie angegeben', await page.evaluate(() => [{}, { app: 'Probe' }].map(x => { const s = AD.createSync({ list: 'items', sub: 'days', ...x }); return [s.config.app, /Erstellt mit (\S*)/.exec(s.reportHtml(s.merge({ items: [] }, { items: [] }).stats, 0))[1]]; })), [['Anschlüsse', 'Anschlüsse'], ['Probe', 'Probe']]);
     t.same('die Einstellungen wirken im Bericht', await page.evaluate(() => { const s = AD.createSync({ list: 'items', sub: 'days', labels: { f: 'Feld F' }, values: { f: v => `Wert ${v}` }, subLabel: k => `Teil ${k}`, nouns: ['Ding', 'Dinge', 'Dingen'] }), html = s.reportHtml(s.merge({ items: [{ id: 'a', title: 'x', days: {} }] }, { items: [{ id: 'a', title: 'x', days: { k: { f: 1 } } }] }).stats, 0); return ['Feld F', 'Wert 1', 'Teil k', '(Dinge)'].map(x => html.includes(x)); }), [true, true, true, true]);
   },
-  // Eine App ohne Vorschau: ui.js ohne die Anmeldung von quicklook
+  // Eine App ohne Vorschau: ui.js ohne die Verbindung im Ablauf (flow/beans.js). Das Paket ganz ohne quicklook prüft tests/flow.mjs
   'Bericht ohne quicklook': async ({ page, url, t }) => {
-    const text = await page.evaluate(() => fetch('ui.js').then(r => r.text())), cut = text.replace(/^reportViewer = .*$/m, ''), broken = [], said = []; t.same('Anmeldung herausgenommen', text.length - cut.length > 100, true);
+    const text = await page.evaluate(() => fetch('ui.js').then(r => r.text())), cut = text.replace(/^if \(BRIEFS\.backup && BRIEFS\.quicklook\) connectReport.*$/m, ''), broken = [], said = []; t.same('Anmeldung herausgenommen', text.length - cut.length > 60, true);
     const p = await page.context().newPage(); p.on('pageerror', e => broken.push(e.message)); p.on('console', m => { if (m.type() === 'error' && m.text().startsWith('backup:')) said.push(m.text()); }); await p.route('**/ui.js', r => r.fulfill({ contentType: 'text/javascript; charset=utf-8', body: cut })); await p.goto(url);
     await p.evaluate(() => { const s = AD.createSync({ list: 'items', sub: 'days' }); s.showResult(s.merge({ items: [] }, { items: [{ id: 'a', title: 'x', days: {} }] }).stats, 0, 'iPhone'); });
     await p.locator('#msg[open] .ad-alert-button').click(); await p.waitForFunction(() => document.querySelector('#msg[open] h3')?.textContent === 'Abgleichbericht');

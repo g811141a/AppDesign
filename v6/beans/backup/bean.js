@@ -160,4 +160,5 @@ async function readBackup(file, list, { now = Date.now(), ...options } = {}) {
   delete data.savedAt; delete data.savedOn;
   return { data, problems, savedAt, savedOn };
 }
-
+// Für den Ablauf: wer den Abgleichbericht zeigt, siehe report.js
+function connectReport(viewer) { reportViewer = viewer; }

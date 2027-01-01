@@ -12,10 +12,18 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 // Marke zwischen zwei Stücken derselben Datei, gültig in JavaScript und CSS
 export const PART = '/* ===== part ===== */\n';
 // Dateien in v6/, die kein Stück sind
-const OTHER = f => ['README.md', 'order.json', 'base/sources.json', 'base/test.mjs'].includes(f) || /^beans\/[a-z]+\/(bean\.json|test\.mjs|handle\.mjs)$|^ports\/[a-z]+\/(test|memory)\.mjs$/.test(f);
+const OTHER = f => ['README.md', 'order.json', 'base/sources.json', 'base/test.mjs'].includes(f) || /^beans\/[a-z]+\/(bean\.json|test\.mjs|handle\.mjs)$|^ports\/[a-z]+\/(test|memory)\.mjs$|^flow\/(test|tests\/[a-z]+)\.mjs$/.test(f);
+// Stelle in flow/briefs.js, an der die Steckbriefe stehen sollen: nur, was der Ablauf zur Laufzeit braucht, aus bean.json jeder Bean in ui.js. So gibt es keine zweite Liste
+const BRIEFS = '{/* Steckbriefe */}';
+function briefs(v6, paths) {
+  const ids = [...new Set(paths.flatMap(p => /^beans\/([^/]+)\//.exec(p)?.[1] ?? []))].sort(), setting = ({ default: value, required, values }) => ({ default: value, required, values });
+  const line = id => { const { scope, requires, optional, settings } = JSON.parse(readFileSync(join(v6, `beans/${id}/bean.json`), 'utf8')); return `  ${id}: ${JSON.stringify({ scope, requires, optional, settings: Object.fromEntries(Object.entries(settings).map(([n, s]) => [n, setting(s)])) })},`; };
+  return `{\n${ids.map(line).join('\n')}\n}`;
+}
 
 // Liefert je Ergebnisdatei ihre Stücke in Reihenfolge: { source, outputs: { 'ui.js': [{ path, text }] }, errors }
-export function readParts(v6) {
+// without: Beans, die fehlen sollen, als wären sie nicht im Paket einer App (14.3), z. B. für tests/flow.mjs
+export function readParts(v6, { without = [] } = {}) {
   const { source, files, rebuilt = {} } = JSON.parse(readFileSync(join(v6, 'order.json'), 'utf8')), errors = [], pieces = new Map(), used = new Map(), outputs = {};
   for (const f of readdirSync(v6, { recursive: true }).map(f => f.replaceAll('\\', '/')).sort()) if (statSync(join(v6, f)).isFile() && !OTHER(f)) pieces.set(f, readFileSync(join(v6, f), 'utf8').split(PART));
   for (const [name, order] of Object.entries(files)) {
@@ -31,6 +39,9 @@ export function readParts(v6) {
     if (!n) errors.push(`${path} steht nicht in order.json`); else if (n < list.length) errors.push(`${path}: ${list.length} Stücke, in order.json nur ${n}`);
     if (list.some(t => !t)) errors.push(`${path}: ein Stück ist leer`);
   }
+  for (const id of without) if (!existsSync(join(v6, `beans/${id}`))) errors.push(`without: die Bean ${id} gibt es nicht`);
+  if (without.length) for (const name of Object.keys(outputs)) outputs[name] = outputs[name].filter(p => !without.some(id => p.path.startsWith(`beans/${id}/`)));
+  if (!errors.length) for (const p of outputs['ui.js'] ?? []) if (p.path === 'flow/briefs.js') { if (p.text.split(BRIEFS).length !== 2) errors.push(`${p.path}: die Stelle ${BRIEFS} fehlt oder steht doppelt`); else try { const text = briefs(v6, outputs['ui.js'].map(x => x.path)); p.text = p.text.replace(BRIEFS, () => text); } catch (e) { errors.push(`${p.path}: ein Steckbrief ist nicht lesbar, ${e.message}`); } }
   return { source, rebuilt, outputs, errors };
 }
 export const assemble = parts => parts.map(p => p.text).join('');

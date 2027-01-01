@@ -3,7 +3,7 @@
 // Zeitpunkt als ‚12.10.2026 um 13:55‘.
 const whenText = ms => dateformatter.string(ms, 'dateTime');
 
-// Wer den Abgleichbericht zeigt: Die Bean quicklook meldet sich hier an, denn sie kennt backup schon. Riefe backup sie, entstünde ein Ring.
+// Wer den Abgleichbericht zeigt: Hat die App auch die Bean quicklook, verbindet der Ablauf beide (connectReport in bean.js). Riefe backup sie, entstünde ein Ring.
 // reportViewer(item) → { preview() }; item: Funktion → { title, name, html, css }
 let reportViewer = null;
 

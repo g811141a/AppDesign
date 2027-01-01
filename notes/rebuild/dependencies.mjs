@@ -14,7 +14,7 @@ const load = createRequire(resolve(argv[at + 1], 'x.js')), espree = load('espree
 
 const { source, outputs, errors } = readParts(`${root}v6`); if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 const parts = outputs['ui.js'], text = assemble(parts), ends = []; parts.reduce((n, p) => (ends.push(n + p.text.length), n + p.text.length), 0);
-const fileAt = i => parts[ends.findIndex(e => i < e)].path, partOf = f => f.startsWith('base/') ? 'base' : f.split('/').slice(0, 2).join('/').replace('beans/', '').replace('ports/', 'port:');
+const fileAt = i => parts[ends.findIndex(e => i < e)].path, partOf = f => /^(base|flow)\//.test(f) ? f.split('/')[0] : f.split('/').slice(0, 2).join('/').replace('beans/', '').replace('ports/', 'port:');
 const ast = espree.parse(text, { ecmaVersion: 2024, range: true }), scopes = analyze(ast, { ecmaVersion: 2024 }), exported = ast.body.at(-1).declarations[0].init.callee.body.body.at(-1).range[0];
 const inner = scopes.scopes.find(s => s.type === 'function' && s.upper === scopes.globalScope), graph = {}, baseFiles = {};
 const add = (o, from, to, name) => { ((o[from] ??= {})[to] ??= new Set()).add(name); };

@@ -31,14 +31,14 @@ const AD_VERSION = '5.26.0';
 // Global steht nur AD; daran hängen genau die Namen aus schnittstelle.json (Teile app und pruefungen) – nicht mehr und nicht weniger
 // (tests/schnittstelle.mjs, checkSchnittstelle). Jeder Name liest die Bindung hier innen; Funktionen und let-Werte lassen sich auch setzen,
 // und das gilt dann auch innen: eine Prüfung ersetzt AD.shareFiles oder setzt AD.touchedAt.
-// Versiegelt: kein Name kommt dazu, keiner geht weg.
+// Versiegelt: kein Name kommt dazu, keiner geht weg. Seit Schritt 2.4 nimmt createApplication auch die Beschreibung einer App, und define ist neu (flow/launch.js).
 return Object.seal({
   get AD_VERSION() { return AD_VERSION; },
   get appearance() { return appearance; },
   get breakable() { return breakable; }, set breakable(v) { breakable = v; },
   get contentUnavailableHtml() { return contentUnavailableHtml; }, set contentUnavailableHtml(v) { contentUnavailableHtml = v; },
   get createAlert() { return createAlert; }, set createAlert(v) { createAlert = v; },
-  get createApplication() { return createApplication; }, set createApplication(v) { createApplication = v; },
+  get createApplication() { return openApplication; }, set createApplication(v) { openApplication = v; },
   get createAutosave() { return createAutosave; }, set createAutosave(v) { createAutosave = v; },
   get createValidation() { return createValidation; }, set createValidation(v) { createValidation = v; },
   get createBackup() { return createBackup; }, set createBackup(v) { createBackup = v; },
@@ -68,6 +68,7 @@ return Object.seal({
   get createSwipeactions() { return createSwipeactions; }, set createSwipeactions(v) { createSwipeactions = v; },
   get createSync() { return createSync; }, set createSync(v) { createSync = v; },
   get createTextview() { return createTextview; }, set createTextview(v) { createTextview = v; },
+  get define() { return define; },
   get dlg() { return dlg; },
   get dlgHead() { return dlgHead; }, set dlgHead(v) { dlgHead = v; },
   get esc() { return esc; }, set esc(v) { esc = v; },

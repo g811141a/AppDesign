@@ -1,0 +1,68 @@
+/* ---------- Der Ablauf: aus der Beschreibung wird eine laufende App (Zentralkern-Architektur 5.2 und 6.2) ---------- */
+
+// Aufgaben des Ablaufs, je Datei eine, in der Reihenfolge aus v6/order.json. Eine Aufgabe meldet sich beim Laden an: flowTasks.push({ id, settings, start, stop })
+//   settings(flow)   gleich zu Beginn, bevor es eine Bean gibt → { bean: { einstellung: Wert } }, was der Ablauf einer Bean vorgibt, z. B. Funktionen zum Zeichnen.
+//                    Hier füllt sie auch flow.levels.device. Nicht asynchron
+//   start(flow)      danach, der Reihe nach, asynchron erlaubt. Was sie zurückgibt, steht der App unter app.<id> zur Verfügung
+//   stop(flow)       beim Beenden, in umgekehrter Reihenfolge, auch nach einem Fehler in start
+// flow: { description, settings (get, origin), levels, container, app, stop() }
+const flowTasks = [];
+// Eigene Beans der App (12.4), gültig für jede danach angelegte App der Seite
+const ownBeans = [];
+function define(id, part, source = 'app') {
+  if (source !== 'app' && source !== 'draft') throw new Error(`‚${id}‘: Herkunft ${notThere(source, ['app', 'draft'])}`);
+  if (ownBeans.some(b => b.id === id && b.source === source)) throw new Error(`‚${id}‘ gibt es in ‚${source}‘ schon`);
+  if (typeof part?.create !== 'function') throw new Error(`‚${id}‘: create fehlt`);
+  ownBeans.push({ id, part, source });
+}
+
+function createFlow(description, { tasks = flowTasks, own = ownBeans } = {}) {
+  const parts = Object.entries(BRIEFS).map(([id, brief]) => ({ id, part: beanPart(id, brief), source: 'appdesign' }));
+  for (const source of SOURCES) parts.push(...own.filter(b => b.source === source));
+  // Was je Name gilt: Eine Bean mit extends kommt zur vorigen dazu, jede andere ersetzt sie
+  const cards = {};
+  for (const { id, part } of parts) {
+    const before = part.extends && cards[id] || { requires: [], settings: {}, fixed: [] };
+    cards[id] = { requires: [...before.requires, ...part.requires ?? []], settings: { ...before.settings, ...Object.fromEntries(Object.keys(part.defaults ?? {}).map(n => [n, { default: part.defaults[n] }])), ...part.settings }, fixed: [...before.fixed, ...part.fixed ?? []] };
+  }
+  const problems = checkDescription(description, { cards, icons: Object.keys(ICONS) });
+  if (problems.length) throw Object.assign(new Error(`Die Beschreibung der App hat ${problems.length === 1 ? 'einen Fehler' : `${problems.length} Fehler`}:\n${problems.join('\n')}`), { name: 'DescriptionError', problems });
+
+  const used = withRequired(description.uses, cards), container = createContainer({ known: Object.keys(cards) });
+  for (const { id, part, source } of parts) if (used.has(id)) container.define(id, part, source);
+  const flat = beans => Object.fromEntries(Object.entries(beans).flatMap(([id, values]) => Object.entries(values).map(([n, v]) => [`${id}.${n}`, v])));
+  const levels = { appdesign: flat(Object.fromEntries(Object.entries(cards).map(([id, { settings }]) => [id, Object.fromEntries(Object.entries(settings).map(([n, s]) => [n, s.default]))]))),
+    app: flat(description.beans ?? {}), user: {}, device: {} };
+  const settings = createSettings(levels), given = {}, give = values => { for (const [id, v] of Object.entries(values ?? {})) given[id] = { ...given[id], ...v }; };
+  // Was eine Bean beim Anlegen bekommt: Vorgaben des Ablaufs, darüber App, Benutzer und Gerät. Die Vorgaben aus dem Steckbrief kennt sie schon
+  const values = Object.defineProperties({}, Object.fromEntries(Object.entries(cards).map(([id, card]) => [id, { get: () => {
+    const chosen = Object.keys(card.settings).filter(n => !['appdesign', undefined].includes(settings.origin(`${id}.${n}`)));
+    return { ...given[id], ...Object.fromEntries(chosen.map(n => [n, settings.get(`${id}.${n}`)])) };
+  } }])));
+
+  let launched = null; const started = [];
+  async function run() {
+    try {
+      give({ application: { name: document.title, version: description.version, requires: description.requires } });
+      for (const task of tasks) give(task.settings?.(flow));
+      container.start(values);
+      for (const task of tasks) {
+        if (task.id in app) throw new Error(`Aufgabe ‚${task.id}‘: diesen Namen gibt es an der App schon`);
+        started.push(task); const result = await task.start?.(flow); if (result !== undefined) app[task.id] = result;
+      }
+    } catch (e) { stop(); throw e; }
+  }
+  // Beendet alles in umgekehrter Reihenfolge. Scheitert etwas dabei, ist der Rest trotzdem dran
+  function stop() {
+    const quiet = end => { try { end(); } catch (e) { console.error(e); } };
+    while (started.length) { const task = started.pop(); quiet(() => task.stop?.(flow)); delete app[task.id]; }
+    quiet(() => container.stop());
+  }
+  const app = { launch: () => launched ??= run() }, flow = { description, settings, levels, container, app, stop };
+  return flow;
+}
+
+// AD.createApplication kennt zwei Aufrufe: die Beschreibung einer App und wie bisher die Bean application mit name, version, requires, serviceWorker.
+// Eine Beschreibung erkennt man an model. Fehlt es, an id oder uses, solange kein name dabei ist: So wird auch ein vergessenes model gemeldet
+const isDescription = options => options !== null && typeof options === 'object' && ('model' in options || !('name' in options) && ('id' in options || 'uses' in options));
+let openApplication = (...args) => isDescription(args[0]) ? createFlow(args[0]).app : createApplication(...args);
