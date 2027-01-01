@@ -99,7 +99,8 @@ await new Promise(ok => server.listen(0, ok)); const url = `http://localhost:${s
 try {
   await Promise.all(Array.from({ length: jobs }, async () => {
     for (let w; (w = queue.shift());) {
-      const at = Date.now(); let r; try { r = await runCase(browser, url, w.name, w.spec, w.view, w.fault); } catch (e) { r = { found: [e.message], broken: true }; }
+      const at = Date.now(); let r; try { if (w.fault) addressOf({ ...w.spec, fault: w.fault }); r = await runCase(browser, url, w.name, w.spec, w.view, w.fault); }   // zuerst die Stelle: Fehlt sie, ist die Gegenprobe veraltet und nicht rot
+       catch (e) { r = { found: [e.message], broken: true }; }
       const time = times ? ` (${((Date.now() - at) / 1000).toFixed(1)} s)` : '';
       if (!w.fault) report(!r.found.length, `${w.n} · ${w.name} · ${w.view}: ${r.count ?? 0} Zusicherungen${time}`, r.found);
       else { const hit = !r.broken && r.found.some(f => f.includes(w.fault.expect)); report(hit, `${w.n} · Gegenprobe ‚${w.title}‘ ${hit ? 'wird rot' : 'bleibt unbemerkt'}${time}`, hit ? [] : r.found); }

@@ -1,7 +1,7 @@
 {
 "about": "Erzeugt von notes/rebuild/distribute.mjs, nicht von Hand ändern. owner = Hauptort, genau einer (base = Grundlage), refs = weitere Beans. load = Zeichen der Sätze und Zuschlag je Quelle, Abweichung und Bild.",
 "groups": [
-  {"group":1,"beans":["field","textview","decimal","datepicker","dateformatter","validation","autosave","keyboardlayoutguide"],"load":27500,"sentences":184,"sources":23},
+  {"group":1,"beans":["field","textview","decimal","datepicker","dateformatter","validation","autosave","keyboardlayoutguide"],"load":27636,"sentences":186,"sources":23},
   {"group":2,"beans":["searchfield","navigationbar","commands","expansiontooltip","largecontentviewer","highlight","longpress"],"load":30891,"sentences":227,"sources":21},
   {"group":3,"beans":["sidebarlist","splitview","scrollanchor","swipeactions","recentlydeleted"],"load":34042,"sentences":246,"sources":23},
   {"group":4,"beans":["menu","presentation","alert","sheet","sourcehighlight","notice","liveregion"],"load":42543,"sentences":287,"sources":42},
@@ -2476,7 +2476,9 @@
   "bdc98dde8f": {"owner":"segmentedcontrol","by":"name","refs":[]},
   "4f037e3400": {"owner":"application","by":"name","refs":["sheet"]},
   "bff2e7b63f": {"owner":"application","by":"name","refs":[]},
-  "fbc426d74d": {"owner":"base","by":"place","place":"texts","refs":[]}
+  "fbc426d74d": {"owner":"base","by":"place","place":"texts","refs":[]},
+  "b8bf3148bf": {"owner":"field","by":"place","refs":[]},
+  "be9de38ce8": {"owner":"field","by":"place","refs":["liveregion"]}
 },
 "rules": {
   "R-1.1": {"owner":"base","refs":[]},
