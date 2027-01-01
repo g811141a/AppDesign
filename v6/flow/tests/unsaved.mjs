@@ -37,7 +37,7 @@ export const faults = {
   'verschwindet beim Versuch': { file: U, find: "saving ? 'saving' : 'open'", replace: "saving ? null : 'open'", expect: 'erneut versucht', step: 'bleibt, bis es gelungen ist' },
   'bleibt danach stehen': { file: U, find: "data.on('save', look);", replace: '', expect: 'die nächste Änderung räumt', step: 'bleibt, bis es gelungen ist' },
   'zwei Versuche zugleich': { file: U, find: 'saving ??= (async', replace: 'saving = (async', expect: 'erneut versucht', step: 'bleibt, bis es gelungen ist' },
-  'Gefahr verschwiegen': { file: U, find: 'data.error?.kept !== false', replace: 'true', expect: 'weder Datenbank noch Notiz', step: 'übersteht keinen Neustart' },
-  'lädt neu und verliert': { file: 'flow/navigation.js', find: ' || data.unsaved.length && data.error?.kept === false) return false;', replace: ') return false;', expect: 'bricht ab', step: 'die App ist anderswo schon neuer' },
+  'Gefahr verschwiegen': { file: U, find: 'get kept() { return data.kept; }', replace: 'get kept() { return true; }', expect: 'weder Datenbank noch Notiz', step: 'übersteht keinen Neustart' },
+  'lädt neu und verliert': { file: 'flow/navigation.js', find: ' || !data.kept) return false;', replace: ') return false;', expect: 'bricht ab', step: 'die App ist anderswo schon neuer' },
   'lädt nie neu': { file: U, find: 'await app.navigation?.reload();', replace: ';', expect: 'bricht ab', step: 'die App ist anderswo schon neuer' },
 };

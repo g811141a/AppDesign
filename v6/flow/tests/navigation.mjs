@@ -116,7 +116,7 @@ export const cases = {
   } },
   'was das Neuladen aufhält': { ...wide, run: async ({ page, t }) => {
     await go(page); await page.evaluate(() => { window.still = true; }); await run(page, 'app.navigation.open("b", "i3")'); await page.focus('#field'); t.same('ein offenes Fenster, auch dessen Feld bleibt', await run(page, '[await app.navigation.reload(), document.activeElement.id]'), [false, 'field']); await page.click('#dlgX');
-    await page.evaluate(() => { full(true); const s = Storage.prototype; window.set0 = s.setItem; s.setItem = () => { throw new DOMException('voll', 'QuotaExceededError'); }; app.data.update('b', e => { e.note = 'nur hier'; }); }); t.same('eine Änderung, die nirgends steht', await run(page, 'app.navigation.reload()'), false); await page.click('#msg [data-x]'); await page.evaluate(() => { full(false); Storage.prototype.setItem = set0; });
+    await page.evaluate(() => { full(true); const s = Storage.prototype; window.set0 = s.setItem; s.setItem = () => { throw new DOMException('voll', 'QuotaExceededError'); }; app.data.update('b', e => { e.note = 'nur hier'; }); }); await page.click('#msg [data-x]'); t.same('eine Änderung, die nirgends steht', await run(page, 'app.navigation.reload()'), false); await page.evaluate(() => { full(false); Storage.prototype.setItem = set0; });
     await page.focus('#note'); await page.keyboard.press('End'); await page.keyboard.type(' getippt'); const loaded = page.waitForEvent('load'); await page.evaluate(() => { app.navigation.reload(); }); await loaded; t.same('ein Feld mit Fokus wird vorher gespeichert', await page.evaluate(async () => { await boot(); return ['still' in window, app.data.get('b').note]; }), [false, 'nur hier getippt']);
   } },
   'die Karte ‚Neue Version‘ lädt auf demselben Weg': { ...phone, run: async ({ page, t }) => {
@@ -253,7 +253,7 @@ export const faults = {
   'die Stelle gilt immer wieder': { file: S, find: 'storage.sessionRemoveNow(key);', replace: '', expect: 'das gilt genau einmal', step: RELOAD },
   'die Seitenleiste ist wieder da': { file: N, find: "place?.sidebar === 'secondaryOnly'", replace: 'false', expect: 'auch ohne Seitenleiste', step: RELOAD },
   'lädt mit offenem Fenster neu': { file: N, find: 'if (windows?.stack.length) return false; const f', replace: 'const f', expect: 'ein offenes Fenster', step: 'was das Neuladen aufhält' },
-  'lädt neu und verliert': { file: N, find: ' || data.unsaved.length && data.error?.kept === false) return false;', replace: ') return false;', expect: 'bricht ab', step: 'was das Neuladen aufhält' },
+  'lädt neu und verliert': { file: N, find: ' || !data.kept) return false;', replace: ') return false;', expect: 'bricht ab', step: 'was das Neuladen aufhält' },
   'lädt neu, bevor das Feld gespeichert ist': { file: N, find: "const f = document.activeElement; if (f?.matches?.(TYPING_FIELD)) f.blur();\n", replace: '\n', expect: 'bricht ab', step: 'was das Neuladen aufhält' },
   'die Karte lädt selbst neu': { file: N, find: "ownReloads.get(flow.container.get('application'))?.(reload);", replace: ';', expect: 'dieselbe Ansicht', step: 'die Karte ‚Neue Version‘ lädt auf demselben Weg' },
   'Rückkehr zeichnet neu': { file: 'flow/windows.js', find: 'if (!page.hidden) data.refresh();', replace: 'data.redraw();', expect: 'auch ohne Fenster', step: 'zurück aus dem Hintergrund' },
