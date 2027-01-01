@@ -37,7 +37,7 @@ export const cases = {
   'die Schritte davor': { ...one, run: async ({ page, t }) => {
     t.same('nur Namen aus dem Code', await page.evaluate(async trip => {
       await eval(trip); await boot(); await app.commands.run('trip.fine', 'a'); app.data.set('recentlydeleted.days', 9); const note = AD.presentation.present('alert', { title: 'GEHEIM', message: 'GEHEIM' }); await pause(50); note.dismiss?.(); document.querySelector('#msg [data-x]')?.click(); await pause(400); document.dispatchEvent(new Event('visibilitychange')); setTimeout(() => { throw new Error('GEHEIM'); }); await pause(20);
-      return [log()[0].steps.map(s => s.replace(/^\d+\.\d s /, '')), log()[0].steps.every(s => /^\d+\.\d s /.test(s)), await secret()]; }, trip), [['start data', 'start recentlyDeleted', 'start backup', 'start unsaved', 'start clock', 'start commands', 'start journal', 'start about', 'ready', 'run trip.fine', 'change trip', 'change settings', 'open alert', 'close alert', 'show'], true, false]); t.errors();
+      return [log()[0].steps.map(s => s.replace(/^\d+\.\d s /, '')), log()[0].steps.every(s => /^\d+\.\d s /.test(s)), await secret()]; }, trip), [['start data', 'start recentlyDeleted', 'start backup', 'start unsaved', 'start clock', 'start commands', 'start journal', 'start about', 'start navigation', 'ready', 'run trip.fine', 'change trip', 'change settings', 'open alert', 'close alert', 'show'], true, false]); t.errors();
     t.same('ohne Fehler wird nichts aufgeschrieben', await page.evaluate(async () => { localStorage.clear(); await app.commands.run('trip.fine', 'b'); return Object.keys(localStorage).filter(k => k.includes('journal')); }), []);
   } },
   'ein neuer Tag, und nach dem Beenden Ruhe': { ...one, run: async ({ page, t }) => {

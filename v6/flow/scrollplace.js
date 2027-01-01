@@ -9,7 +9,7 @@ function placeScroller(column, fallback = null) {
 }
 // Nicht nur der Rollstand in Pixeln: In der neuen Version können die Einträge darüber höher sein, oder es ist einer dazugekommen
 function readPlace(column, fallback) {
-  const e = placeScroller(column, fallback); if (!e || e.scrollTop < 1) return null;
+  const e = placeScroller(column, fallback); if (!e || !column || e.scrollTop < 1) return null;
   const top = e === fallback ? 0 : e.getBoundingClientRect().top, row = [...column.querySelectorAll(PLACE_ROWS)].find(r => r.getClientRects().length && r.getBoundingClientRect().bottom > top + 1);
   return { y: e.scrollTop, ...row ? { id: placeId(row), offset: row.getBoundingClientRect().top - top } : {} };
 }
