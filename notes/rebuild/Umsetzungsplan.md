@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 1.2.5** · Stand 01.01.2027 · freigegeben
+**Version 1.2.6** · Stand 02.01.2027 · freigegeben
 
 ## 0. Wozu dieser Plan
 
@@ -20,7 +20,7 @@ Der Plan beschreibt den Weg von AppDesign 5.26.0 zum Zielbild, der Zentralkern-A
 |---|---|---|---|
 | **0. Vorbereiten** | nichts kann verloren gehen | Freigaben (Kapitel 8) | erledigt 25.12.2026 |
 | **1. Ordnen** | Code liegt je Bean in einem Ordner, Verhalten unverändert | keiner | erledigt 31.12.2026 |
-| **2. Entkoppeln** | Beans sind unabhängig, Ablauf und Anschlüsse gebaut | Usertest der Gesten im Bean-Katalog | freigegeben 31.12.2026, 2.1 bis 2.3 gebaut |
+| **2. Entkoppeln** | Beans sind unabhängig, Ablauf und Anschlüsse gebaut | Usertest der Gesten im Bean-Katalog | freigegeben 31.12.2026, 2.1 bis 2.4 gebaut |
 | **3. Beweisen** | Stile, Deutsch und Englisch, Packliste | Usertest der Packliste | offen |
 | **4. Umstellen** | Reiselogbuch läuft auf AppDesign 6 | Usertest des Reiselogbuchs | offen |
 
@@ -368,6 +368,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 1.2.6 | 02.01.2027 | Nur der Stand: Schritt 2.4, Ablauf gebaut, die neue Vorlage läuft ohne eigene Verdrahtung (`notes/APD-149 0084 Stand 2.4 Teil A` bis `E`, `notes/APD-149 0088 Stand Abschluss 2.4.md`) |
 | 1.2.5 | 01.01.2027 | Nur der Stand: Schritt 2.3, alle Anschlüsse gebaut (`notes/APD-149 0083 Stand Hilfsagenten.md`) |
 | 1.2.4 | 31.12.2026 | Nur der Stand: Schritt 2.2, beide Ringe aufgelöst (5) |
 | 1.2.3 | 31.12.2026 | Schritt 2.1 fertig, Entscheidungen dazu (Nutzer 31.12.2026, Sitzung AppDesign 0081, im Fenster): keine Web Components, Typen aus den Steckbriefen in Schritt 3.3 |
