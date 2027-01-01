@@ -35,6 +35,8 @@
     "flow/entry.js": { "why": "Schritt 2.4: ein Eintrag für die App und für den Speicher, neu", "replaces": {"ui.js":[]} },
     "flow/data.js": { "why": "Schritt 2.4: ein Stand für alle, speichern, neu zeichnen, neu", "replaces": {"ui.js":[]} },
     "flow/persistence.js": { "why": "Schritt 2.4: Aufgabe data, verbindet Daten, Speicher, Fenster und Seite, neu", "replaces": {"ui.js":[]} },
+    "flow/command.js": { "why": "Schritt 2.4: der feste Weg jedes Befehls aus dem Konzept, neu", "replaces": {"ui.js":[]} },
+    "flow/commands.js": { "why": "Schritt 2.4: Aufgabe commands, verbindet die Befehle der App mit der Bean, neu", "replaces": {"ui.js":[]} },
     "flow/launch.js": { "why": "Schritt 2.4: aus der Beschreibung wird eine laufende App, neu", "replaces": {"ui.js":[]} },
     "base/namespace.js": { "why": "Schritt 2.4: AD.createApplication nimmt auch die Beschreibung einer App", "replaces": {"ui.js":[[1,28],[6512,6611]]} },
     "beans/application/bean.js": { "why": "Schritt 2.3: benutzt den Anschluss update statt navigator.serviceWorker", "replaces": { "ui.js": [[3392, 3498]] } },
@@ -176,6 +178,8 @@
       "flow/entry.js",
       "flow/data.js",
       "flow/persistence.js",
+      "flow/command.js",
+      "flow/commands.js",
       "base/namespace.js"
     ],
     "design.css": [

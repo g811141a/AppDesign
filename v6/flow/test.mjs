@@ -284,11 +284,13 @@ await part('Daten: gelöscht und zurück', 'data.js', async () => {
   data.remove('a'); is('ohne Unterschied bleibt gelöscht', [data.update(again, () => {}) === again, data.get('a')], [true, null]);
 });
 await part('Daten: mehrere Änderungen zusammen', 'data.js', async () => {
-  const s = await setup({ entries: two() }), { data } = s, t = data.transaction(), before = data.entries; t.update('a', e => { e.title = 'A2'; }); t.update('a', e => { e.days = 1; }); const c = t.add({ title: 'C' }); t.remove('b'); t.add({ id: 'weg' }); t.remove('weg');
+  const s = await setup({ entries: two() }), { data } = s, before = data.entries; let t = data.transaction(); t.update('a', e => { e.title = 'A2'; }); t.update('a', e => { e.days = 1; }); const c = t.add({ title: 'C' }); t.remove('b'); t.add({ id: 'weg' }); t.remove('weg');
   is('darin gilt es schon, außen noch nicht', [t.entries.map(e => e.title), t.get('a').days, t.get('b'), data.entries === before, data.get(c.id), s.writes], [['A2', 'C'].sort((x, y) => (x === 'A2' ? 'a' : c.id) < (y === 'A2' ? 'a' : c.id) ? -1 : 1), 1, null, true, null, []]);
   s.time = 200; data.update('a', e => { e.extra = 'dazwischen'; }); t.commit(); is('mit dem, was inzwischen dazukam, in einem Vorgang', [data.get('a'), data.get('b'), data.get(c.id).title, s.writes, s.log], [{ title: 'A2', extra: 'dazwischen', days: 1, id: 'a', changedAt: 200, items: [] }, null, 'C', ['a', ['a', 'b', 'weg', c.id].sort().join()], ['change a', `change a,${c.id},b,weg`]]);
-  t.commit(); is('ist danach leer', s.writes.length, 2); t.remove('a'); is('zurück im selben Vorgang', [t.get('a'), t.add(data.get('a')).title], [null, 'A2']); t.abort(); t.commit(); is('verworfen', [s.writes.length, data.get('a').title, t.get('a').title], [2, 'A2', 'A2']);
-  t.remove('a'); t.update(data.get('a'), e => { e.days = 9; }); t.commit(); await data.save(); is('löschen und dann ändern', [data.get('a').title, data.get('a').days, (await s.saved('a')).days], ['A2', 9, 9]);
+  for (const late of [() => t.update('a', () => {}), () => t.add(), () => t.remove('a'), () => t.commit()]) throws('beendet: eine späte Änderung ginge sonst still verloren', late, 'schon beendet'); is('nichts davon ist gespeichert, zu lesen ist der Stand aller', [s.writes.length, t.ids, t.get('a') === data.get('a')], [2, [], true]);
+  t = data.transaction(); t.remove('a'); is('zurück im selben Vorgang, ids nennt ihn einmal', [t.get('a'), t.add(data.get('a')).title, t.ids], [null, 'A2', ['a']]); t.abort(); throws('verworfen ist auch beendet', () => t.update('a', () => {}), 'schon beendet'); is('verworfen', [s.writes.length, data.get('a').title, t.get('a').title, t.ids], [2, 'A2', 'A2', []]);
+  const none = data.transaction(); none.commit(); is('ohne Änderung wird nichts geschrieben', s.writes.length, 2);
+  t = data.transaction(); t.remove('a'); t.update(data.get('a'), e => { e.days = 9; }); t.commit(); await data.save(); is('löschen und dann ändern', [data.get('a').title, data.get('a').days, (await s.saved('a')).days], ['A2', 9, 9]);
 });
 await part('Daten: speichern scheitert', 'data.js', async () => {
   const s = await setup({ entries: two() }), { data } = s; s.fail = () => true; data.update('a', e => { e.title = 'A2'; });
@@ -344,6 +346,64 @@ await part('Daten: ein Fenster ist offen', 'data.js', async () => {
 await part('Daten: ohne Angaben', 'data.js', async () => {
   const store = memoryPort().openStore('probe'), openData = loadData('openData'), error = console.error, said = []; console.error = e => said.push(e.message);
   try { const data = await openData({ store, model: { fields: {} } }); data.view(() => { throw new Error('Konsole'); }); const e = data.add({ a: 1 }); is('Uhr des Geräts, Fehler in die Konsole, nichts wartet', [e.changedAt > 1e12, said, await data.save()], [true, ['Konsole'], true]); let n = 0; data.view(() => { data.entries; n++; }); data.update(e, x => { x.a = 2; }); await soon(); is('zeichnet', n, 2); } finally { console.error = error; }
+});
+
+await part('Eintrag: was nicht stimmt', 'entry.js', () => {
+  const entryErrors = loadData('entryErrors'), model = { entry: 'trip', check: e => e.days > 9 ? [{ field: 'days', text: 'trip.days.many' }] : undefined, fields: { title: { required: true }, days: {} }, items: { entry: 'item', fields: { title: { required: true }, n: { required: true } }, check: i => i.n < 0 ? [{ field: 'n', text: 'item.n.low' }] : [] } };
+  is('richtig, 0 und false sind ausgefüllt', entryErrors({ id: 'a', title: 'Rom', days: 9, items: [{ id: 'i', title: false, n: 0 }] }, model), []);
+  is('leere Pflichtfelder und Fachregeln, auch im Untereintrag', entryErrors({ id: 'a', title: ' ', days: 10, items: [{ id: 'i', n: -1 }, { id: 'j', title: null, n: 1 }] }, model), [{ field: 'title', text: 'trip.title.required' }, { field: 'days', text: 'trip.days.many' }, { item: 'i', field: 'title', text: 'item.title.required' }, { item: 'i', field: 'n', text: 'item.n.low' }, { item: 'j', field: 'title', text: 'item.title.required' }]);
+  is('kein Eintrag, keine Untereinträge, keine Fachregel', [entryErrors(null, model), entryErrors({ title: 'A' }, model), entryErrors({}, { entry: 'x', fields: { a: { required: true }, b: {} } })], [[], [], [{ field: 'a', text: 'x.a.required' }]]);
+});
+
+const CHECKED = { entry: 'trip', fields: { title: { required: true }, days: { value: 7 } }, items: { entry: 'item', fields: { title: {} } }, check: e => e.days > 9 ? [{ field: 'days', text: 'trip.days.many' }] : [] };
+const command = vm.runInThisContext(`((loaded) => { const { entryErrors } = loaded; ${read('command.js')}\nreturn runCommand; })`)({ entryErrors: loadData('entryErrors') });
+// Ein Befehl mit eigenen Daten: run(Befehl, Ziel) → Ergebnis, asked: wonach gefragt wurde, all(): was zu sehen ist
+async function commands(more = {}, over = {}) {
+  const s = await setup({ model: CHECKED, entries: two(), ...more }), asked = []; s.writes.length = 0;
+  const run = (c, target) => command({ id: 'trip.x', ...c }, target, { data: s.data, model: CHECKED, app: { extra: 5 }, confirm: async (c, e) => { asked.push(`${c.id} ${e?.title}`); return true; }, ...over });
+  return Object.assign(s, { asked, run, all: () => s.data.entries.map(e => `${e.title}${e.days ?? ''}`).sort() });
+}
+await part('Befehl: der ganze Weg', 'command.js', async () => {
+  const s = await commands(), { data } = s; let got = null;
+  is('ausgeführt und gespeichert', [await s.run({ execute: (e, app) => { got = [e, app.extra, app.data.get('b').title, app.data.entries.length]; app.data.update(e, x => { x.title = 'A2'; }); } }, 'a'), got.slice(1), got[0].title, (await s.saved('a')).title, s.writes, s.asked], [{ outcome: 'done' }, [5, 'B', 2], 'A', 'A2', ['a'], []]);
+  const [x, c] = [data.get('a'), null]; is('mit dem Eintrag statt der Kennung, mehrere Einträge in einem Vorgang', [await s.run({ execute: async (e, { data: d }) => { await soon(); d.remove('b'); d.add({ title: 'C' }); d.update(e, y => { y.days = 3; }); } }, x), s.all(), s.writes.length], [{ outcome: 'done' }, ['A23', 'C7'], 2]);
+  is('ohne Eintrag', [await s.run({ available: e => e === null ? null : 'x', execute: (e, { data: d }) => { d.add({ title: `D${e}` }); } }), s.all().length], [{ outcome: 'done' }, 3]);
+  is('ohne Änderung wird nichts geschrieben', [await s.run({ execute() {} }, 'a'), s.writes.length], [{ outcome: 'done' }, 3]);
+  let now = false; const wait = s.run({ execute: () => { now = true; } }, 'a'); is('läuft noch im selben Tippen: Teilen geht am iPhone nur sofort', now, true); await wait;
+  s.hold(); let done = null; const slow = s.run({ execute: (e, { data: d }) => { d.remove(e); } }, 'a').then(r => { done = r; }); await soon(); is('zu sehen, aber noch nicht fertig, solange nicht gespeichert ist', [data.get('a'), done], [null, null]); s.go(); await slow; is('danach', done, { outcome: 'done' });
+});
+await part('Befehl: geht gerade nicht', 'command.js', async () => {
+  const s = await commands(); let ran = 0; const execute = () => { ran++; };
+  is('mit dem Grund der App, gefragt wird nicht', [await s.run({ available: e => `${e.title}.nothing`, final: true, execute }, 'a'), ran, s.asked], [{ outcome: 'refused', reason: 'A.nothing' }, 0, []]);
+  is('den Eintrag gibt es nicht mehr', [await s.run({ available: () => 'x', execute }, 'weg'), await s.run({ execute }, { id: 'weg', title: 'alt' }), ran], [{ outcome: 'gone' }, { outcome: 'gone' }, 0]);
+  const locked = await commands({}, { allowed: c => c.id !== 'trip.x' }); is('ohne Erlaubnis, vor allem anderen', [await locked.run({ available: () => 'x', execute }, 'a'), ran], [{ outcome: 'refused', reason: 'right' }, 0]);
+  const broken = await s.run({ available: () => { throw new Error('kaputt'); }, execute }, 'a'); is('die Frage selbst scheitert', [broken.outcome, broken.error.message, ran], ['failed', 'kaputt', 0]);
+});
+await part('Befehl: nachfragen', 'command.js', async () => {
+  const s = await commands(), erase = { final: true, execute: (e, { data: d }) => { d.remove(e); } };
+  is('erst nach dem Ja', [await s.run(erase, 'a'), s.asked, s.all()], [{ outcome: 'done' }, ['trip.x A'], ['B']]);
+  const no = await commands({}, { confirm: async () => false }); is('Nein ändert nichts', [await no.run(erase, 'a'), no.all(), no.writes], [{ outcome: 'cancelled' }, ['A', 'B'], []]);
+  const other = await commands({}, { confirm: async () => { other.data.remove('a'); return true; } }); is('während der Frage woanders gelöscht', [await other.run(erase, 'a'), other.all()], [{ outcome: 'gone' }, ['B']]);
+  const late = await commands({}, { confirm: async () => { late.data.update('a', e => { e.days = 1; }); return true; } }); let seen = null; is('es gilt der Stand nach der Frage', [await late.run({ ...erase, available: e => e.days ? 'busy' : null }, 'a'), await late.run({ ...erase, execute: e => { seen = e.days; } }, 'a'), seen], [{ outcome: 'refused', reason: 'busy' }, { outcome: 'done' }, 1]);
+  let drawn = 0; const view = await commands({}, { confirm: async () => { view.data.update('b', e => { e.days = 1; }); view.data.view(() => { view.data.get('b'); drawn++; }); return true; } }); await view.run({ final: true, execute: () => { drawn = `vorher ${drawn}`; } }, 'a'); is('was während der Frage wartete, ist zuerst dran', drawn.toString().startsWith('vorher'), true);
+  const without = await commands({}, { confirm: undefined }), r = await without.run(erase, 'a'); is('niemand kann fragen: dann geschieht nichts', [r.outcome, without.all()], ['failed', ['A', 'B']]);
+});
+await part('Befehl: scheitert und geht ganz zurück', 'command.js', async () => {
+  const s = await commands(), before = [s.all(), await s.store.readAll()]; const many = d => { d.add({ title: 'Neu' }); d.remove('b'); d.update('a', e => { e.title = 'A2'; e.items.push({ title: 'Hut' }); }); };
+  const same = async () => [s.all(), await s.store.readAll()];
+  const broken = await s.run({ execute: (e, { data: d }) => { many(d); throw new Error('mittendrin'); } }, 'a'); is('angelegt, gelöscht, geändert: nichts davon bleibt', [broken.outcome, broken.error.message, await same(), s.writes, s.log], ['failed', 'mittendrin', before, [], []]);
+  const later = await s.run({ execute: async (e, { data: d }) => { many(d); await soon(); throw new Error('später'); } }, 'a'); is('auch nach dem Warten', [later.error.message, await same()], ['später', before]);
+  let left = null; await s.run({ execute: (e, { data: d }) => { left = d; throw new Error('weg'); } }, 'a'); throws('auch nach dem Scheitern ändert er nichts mehr', () => left.add({}), 'schon beendet');
+  const wrong = await s.run({ execute: (e, { data: d }) => { many(d); d.update('a', x => { x.days = 10; }); d.add({ title: ' ' }); } }, 'a'); is('stimmt danach etwas nicht, ebenso, und es wird genannt', [wrong.outcome, wrong.error.message, wrong.error.errors.map(({ id, ...e }) => [id === 'a', e]), await same()],
+    ['failed', 'Danach stimmt etwas nicht: trip.days.many, trip.title.required', [[true, { field: 'days', text: 'trip.days.many' }], [false, { field: 'title', text: 'trip.title.required' }]], before]);
+  let held = null; await s.run({ execute: (e, { data: d }) => { held = d; } }, 'a'); throws('was ein Befehl danach noch ändert, ist ein Fehler und geht nicht still verloren', () => held.add({}), 'schon beendet'); is('speichern und beenden kann nur der Weg selbst', Object.keys(held).sort(), ['add', 'entries', 'get', 'remove', 'update']);
+  const old = await commands({ entries: { a: E({ title: '', days: 10 }), b: E({ title: 'B' }) } }); is('was schon vorher nicht stimmte, hält nichts auf', [await old.run({ execute: (e, { data: d }) => { d.update(e, x => { x.extra = 1; }); } }, 'a'), old.data.get('a').extra], [{ outcome: 'done' }, 1]);
+});
+await part('Befehl: speichern scheitert', 'command.js', async () => {
+  const s = await commands(), two = { execute: (e, { data: d }) => { d.update('a', x => { x.title = 'A2'; }); d.remove('b'); } }; s.fail = () => true;
+  s.data.add({ id: 'z', title: 'Z' }); await s.data.save(); is('die Änderung bleibt sichtbar, gemeldet wird nicht ‚fertig‘', [await s.run(two, 'a'), s.all(), (await s.saved('a')).title, s.data.unsaved.sort()], [{ outcome: 'unsaved' }, ['A2', 'Z'], 'A', ['a', 'b', 'z']]);
+  s.fail = () => false; is('danach geht es wieder', [await s.data.save(), (await s.saved('a')).title, await s.saved('b')], [true, 'A2', null]);
+  s.fail = c => 'z' in c; s.data.update('z', e => { e.days = 1; }); await s.data.save(); is('nur ein anderer Eintrag ist offen: dieser Befehl ist fertig', [await s.run({ execute: (e, { data: d }) => { d.update(e, x => { x.days = 2; }); } }, 'a'), s.data.unsaved], [{ outcome: 'done' }, ['z']]);
 });
 
 if (!red && !count) { red++; console.log(`✗ ${only} prüft hier nichts`); }

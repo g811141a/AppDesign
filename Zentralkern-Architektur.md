@@ -508,29 +508,7 @@ Löschen, duplizieren, ‚Alles auspacken‘: Jeder Befehl geht denselben Weg. E
 4. **Speichern.**
 5. **Melden,** erst wenn wirklich gespeichert ist.
 
-```js command.js
-// Der feste Weg jedes Befehls. Was gefragt, gezeichnet, gespeichert und gemeldet wird, stellt der Ablauf bereit (flow)
-async function runCommand(command, entry, flow) {
-  if (!flow.allowed(command)) return flow.tell(command, 'right');
-  const reason = command.available?.(entry);
-  if (reason) return flow.tell(command, reason);
-  if (command.final && !await flow.confirm(command)) return 'cancelled';           // nur, wenn etwas endgültig weg wäre
-  const before = structuredClone(entry);
-  try {
-    await command.execute(entry);
-    const errors = flow.check(entry);
-    if (errors.length) throw Object.assign(new Error('check'), { errors });
-  } catch (error) {                                                                // nichts halb Geändertes bleibt stehen
-    for (const key of Object.keys(entry)) delete entry[key];
-    Object.assign(entry, before);
-    flow.draw(entry);
-    return flow.fail(command, error);
-  }
-  flow.draw(entry);
-  if (!await flow.save(entry)) return flow.unsaved(command);                       // Änderung bleibt sichtbar, Hinweis bleibt bis gespeichert ist
-  return flow.report(command);
-}
-```
+Der Code steht in `v6/flow/command.js`: `runCommand(command, target, flow)` liefert das Ergebnis, z. B. `done` oder `refused` mit dem Grund. Die Aufgabe `commands` (`v6/flow/commands.js`) verbindet die Befehle der App mit der Bean `commands`, geprüft mit `node tests/flow.mjs commands`.
 
 - **Scheitert das Speichern,** geht nichts verloren: Die Änderung bleibt sichtbar, und der Hinweis ‚Noch nicht gespeichert‘ bleibt stehen, bis es gelungen ist.
 - **`final`** ergibt sich bei gemeinsamen Aktionen aus der Rolle (9.7), z. B. bei ‚Endgültig löschen‘.

@@ -3,7 +3,7 @@
     {
       "folder": "../notes/rebuild/code",
       "test": "check.mjs",
-      "parts": ["select", "task", "rules", "command", "texts", "trail", "words", "check-texts", "check-words", "pairs", "needed", "own-cache"],
+      "parts": ["select", "task", "rules", "texts", "trail", "words", "check-texts", "check-words", "pairs", "needed", "own-cache"],
       "without": {
         "journal.js": "braucht das Fenster des Browsers, browser.mjs prüft sie",
         "rescue.js": "braucht den Browser, browser.mjs prüft sie",
@@ -40,12 +40,13 @@
     {
       "folder": "../v6/flow",
       "test": "test.mjs",
-      "parts": ["suggest", "settings", "container", "description", "entry", "data"],
+      "parts": ["suggest", "settings", "container", "description", "entry", "data", "command"],
       "without": {
         "briefs.js": "nur die Stelle, an der tools/assemble.mjs die Steckbriefe einsetzt, tests/flow.mjs prüft sie",
         "beans.js": "braucht die Beans der Seite, tests/flow.mjs prüft sie",
         "launch.js": "braucht die Seite, tests/flow.mjs prüft sie",
-        "persistence.js": "braucht Datenbank und Seite, tests/flow.mjs prüft sie"
+        "commands.js": "braucht die Bean commands und die Seite, tests/flow.mjs prüft sie",
+"persistence.js": "braucht Datenbank und Seite, tests/flow.mjs prüft sie"
       }
     }
   ],

@@ -7,7 +7,8 @@
 //   update(entry, run) → Eintrag  run(kopie) ändert die Kopie, nicht asynchron. entry: Eintrag oder Kennung. Ist er inzwischen gelöscht, kommt er mit der Änderung zurück
 //   remove(entry)                 endgültig löschen
 //   transaction()                 mehrere Änderungen zusammen: dieselben Namen, dazu commit() und abort(). Bis commit() sieht und speichert sie niemand, abort() verwirft sie.
-//                                 Wirft eine Änderung einen Fehler, bleibt auch sonst alles, wie es war: add, update und remove einzeln sind selbst eine transaction
+//                                 Wirft eine Änderung einen Fehler, bleibt auch sonst alles, wie es war: add, update und remove einzeln sind selbst eine transaction.
+//                                 ids: was sie betrifft. Ist sie beendet, ist jede weitere Änderung ein Fehler, sie ginge sonst verloren
 //   save() → true, false          wartet, bis alles gespeichert ist, und versucht vorher noch einmal, was nicht geklappt hat. Wirft nie
 //   unsaved → [id] · error        was noch nicht gespeichert ist und warum. Beides bleibt sichtbar, und die nächste Änderung versucht es mit
 //   unreadable → [id]             Einträge, die nicht lesbar waren. Sie bleiben unverändert in der Datenbank
@@ -68,31 +69,32 @@ async function openData({ store, model, waiting = () => false, report = console.
   };
 
   function transaction() {
-    const changes = new Map();   // id → { record, entry } oder { deleted }
+    const changes = new Map(); let ended = false;   // id → { record, entry } oder { deleted }
+    const open = () => { if (ended) throw new Error('Diese Änderung ist schon beendet'); };
     const at = id => changes.get(id) ?? state.get(id), goneAt = id => changes.get(id)?.deleted ?? deleted[id] ?? 0, get = id => at(id)?.entry ?? null;
     const changed = (id, record, next) => changeRecord(id, record, next, { itemFields: model.items?.fields, now: now(), gone: goneAt(id) }), keep = (id, record) => { changes.set(id, put(id, record)); return get(id); };
     return {
-      get, get entries() { return [...new Set([...state.keys(), ...changes.keys()])].map(get).filter(Boolean).sort(byId); },
+      get ids() { return [...changes.keys()]; }, get, get entries() { return [...new Set([...state.keys(), ...changes.keys()])].map(get).filter(Boolean).sort(byId); },
       add(values = {}) {
-        const { id = newId(now()) } = values; if (typeof id !== 'string' || !id) throw new TypeError('add: die Kennung ist ein Text');
+        open(); const { id = newId(now()) } = values; if (typeof id !== 'string' || !id) throw new TypeError('add: die Kennung ist ein Text');
         if (get(id)) throw new Error(`Eintrag ‚${id}‘ gibt es schon`);
         const empty = { values: { '': true }, at: { '': changedAt(goneAt(id), now()) } };
         return keep(id, changed(id, empty, { ...values.id === undefined ? defaultsOf(model.fields) : {}, ...values, id }) ?? empty);
       },
       update(target, run) {
-        const id = typeof target === 'string' ? target : target?.id, before = get(id) ? at(id) : known.has(target) ? { record: known.get(target), entry: target } : null;
+        open(); const id = typeof target === 'string' ? target : target?.id, before = get(id) ? at(id) : known.has(target) ? { record: known.get(target), entry: target } : null;
         if (!before) throw new Error(`Eintrag ‚${id}‘ gibt es nicht`);
         const copy = structuredClone(before.entry); if (typeof run(copy)?.then === 'function') throw new TypeError('update: die Funktion darf nicht asynchron sein');
         const record = changed(id, before.record, copy); return record ? keep(id, record) : before.entry;
       },
-      remove(target) { const id = typeof target === 'string' ? target : target?.id, there = get(id) && at(id); if (there) changes.set(id, { deleted: changedAt(Math.max(lastChange(there.record.at), goneAt(id)), now()) }); },
+      remove(target) { open(); const id = typeof target === 'string' ? target : target?.id, there = get(id) && at(id); if (there) changes.set(id, { deleted: changedAt(Math.max(lastChange(there.record.at), goneAt(id)), now()) }); },
       commit() {
         if (reading) throw new Error('Eine Ansicht darf beim Zeichnen nichts ändern');
-        if (!changes.size) return;
+        open(); ended = true; if (!changes.size) return;
         const ids = apply(Object.fromEntries([...changes].map(([id, c]) => [id, c.record ?? { deleted: c.deleted }]))); changes.clear();
         write(ids); emit('change', { ids });
       },
-      abort() { changes.clear(); },
+      abort() { ended = true; changes.clear(); },
     };
   }
   const single = run => { const t = transaction(), entry = run(t); t.commit(); return entry; };

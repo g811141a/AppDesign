@@ -2,7 +2,7 @@
 // Jeder Weg, auf dem etwas verloren gehen könnte, ist ein Fall. Ohne Browser prüft v6/flow/test.mjs data.js und entry.js einzeln
 
 // make() legt die App an und merkt sich, was ihre Ansicht zeigt. fill() schreibt an der App vorbei, wie es die App beim letzten Mal getan hätte
-const app = `
+export const app = `
 window.make = (more = {}) => AD.createApplication({ id: 'probe', version: '1.0.0', requires: AD.AD_VERSION, uses: [], model: { entry: 'trip', format: 1, fields: { title: { type: 'toggle' } }, items: { entry: 'item', fields: { title: { type: 'toggle' } } } }, ...more });
 window.drawn = []; window.show = () => __flow.flowTasks.push({ id: 'view', start: ({ app }) => { app.data.view(() => { drawn.push(app.data.entries.map(e => e.title).join()); }); } });
 window.E = (values, t = 1) => ({ values, at: Object.fromEntries(Object.keys(values).map(k => [k, t])) });

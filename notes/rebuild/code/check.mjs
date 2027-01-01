@@ -45,23 +45,6 @@ await part('Farbpaare', ["pairs.js"], async () => {
   PAIRS.push(['card', 'ink', contrast(hell.card, hell.ink)]); assert.deepEqual(same(hell), []);                       // genau der Mindestwert genügt
 });
 
-await part('Weg eines Befehls', ["command.js"], async () => {
-  const a = assert, run = load('command.js', 'runCommand');
-  let result; const lauf=async(cmd,over={})=>{const log=[],e={n:1,items:[1]};const l=x=>(...p)=>{log.push(x);return x};
-   const flow={allowed:()=>true,tell:(c,r)=>{log.push('tell:'+r);return 'tell'},confirm:async()=>{log.push('confirm');return true},check:()=>[],draw:l('draw'),save:async()=>{log.push('save');return true},unsaved:l('unsaved'),report:l('report'),fail:l('fail'),...over};
-   result=await run({execute:x=>{log.push('execute');x.n=2;x.items.push(2);x.neu=1},...cmd},e,flow);return[log.join(' '),e]};
-  const neu={n:2,items:[1,2],neu:1}, alt={n:1,items:[1]};
-  a.deepEqual(await lauf({}),['execute draw save report',neu]);
-  a.deepEqual(await lauf({final:true}),['confirm execute draw save report',neu]);
-  a.deepEqual((await lauf({final:true},{confirm:async()=>false}))[1],alt); a.equal(result,'cancelled');
-  a.deepEqual(await lauf({},{allowed:()=>false}),['tell:right',alt]);
-  a.deepEqual(await lauf({available:()=>'x.nothing'}),['tell:x.nothing',alt]);
-  a.deepEqual(await lauf({},{check:()=>['zu viel']}),['execute draw fail',alt]);
-  let failure; await lauf({},{check:()=>['zu viel'],fail:(c,error)=>{failure=error}}); a.equal(failure.message,'check'); a.deepEqual(failure.errors,['zu viel']);   // die Meldung nennt, was nicht stimmt
-  a.deepEqual(await lauf({execute:x=>{x.n=9;throw new Error('kaputt')}}),['draw fail',alt]);
-  a.deepEqual(await lauf({},{save:async()=>false}),['execute draw unsaved',neu]);
-});
-
 await part('Letzte Schritte', ["trail.js"], async () => {
   const a = assert;
   const mk = load('trail.js', 'createTrail');

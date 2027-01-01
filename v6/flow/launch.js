@@ -5,7 +5,7 @@
 //                    Hier füllt sie auch flow.levels.device. Nicht asynchron
 //   start(flow)      danach, der Reihe nach, asynchron erlaubt. Was sie zurückgibt, steht der App unter app.<id> zur Verfügung
 //   stop(flow)       beim Beenden, in umgekehrter Reihenfolge, auch nach einem Fehler in start
-// flow: { description, settings (get, origin), levels, container, app, stop() }
+// flow: { description, settings (get, origin), levels, container, app, text, stop() }. text(Schlüssel) → Text der App (9.2). Bis Schritt 3.2 ersetzt eine Aufgabe sie, sonst erscheint der Schlüssel
 const flowTasks = [];
 // Eigene Beans der App (12.4), gültig für jede danach angelegte App der Seite. Unter AD.define gibt es das erst, wenn AppDesign 6.0.0 den Namen in schnittstelle.json aufnimmt
 const ownBeans = [];
@@ -60,7 +60,7 @@ function createFlow(description, { tasks = flowTasks, own = ownBeans } = {}) {
     while (started.length) { const task = started.pop(); quiet(() => task.stop?.(flow)); delete app[task.id]; }
     quiet(() => container.stop());
   }
-  const app = { launch: () => launched ??= run() }, flow = { description, settings, levels, container, app, stop };
+  const app = { launch: () => launched ??= run() }, flow = { description, settings, levels, container, app, text: key => key, stop };
   return flow;
 }
 

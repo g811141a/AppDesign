@@ -1,6 +1,6 @@
 {
   "source": "fassung/5.26.0",
-  "code": "3f2fa756bece1a08",
+  "code": "faf2112cbdd7ea01",
   "rings": {
     "listed": [],
     "withoutBase": [],
@@ -76,7 +76,7 @@
       "application": ["createApplication"],
       "autosave": ["createAutosave"],
       "backup": ["connectReport","createBackup"],
-      "base": ["ICONS","changedAt","lastChange","mergeEntry"],
+      "base": ["ICONS","changedAt","esc","lastChange","mergeEntry"],
       "commands": ["createCommands"],
       "dateformatter": ["dateformatter"],
       "datepicker": ["createDatepicker"],

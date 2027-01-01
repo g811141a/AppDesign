@@ -80,3 +80,12 @@ function changeRecord(id, record, next, { itemFields, now = Date.now(), gone = 0
   for (const key of own) { const [, item, name] = itemKey(key); if (name === '' && !stays.has(item)) set(key, undefined); }
   return changed ? { values, at } : null;
 }
+
+// Was an einem Eintrag nicht stimmt: leere Pflichtfelder und was die Fachregel check nennt (5.3) → [{ item, field, text }], leer heißt richtig. item: Kennung des Untereintrags
+// text ist der Schlüssel des Texts. Leer ist ein Feld ohne Wert, auch nur mit Leerzeichen. Aus und 0 sind ausgefüllt
+function entryErrors(entry, model) {
+  if (!entry) return [];
+  const isEmpty = v => v === undefined || v === null || typeof v === 'string' && !v.trim();
+  const errorsOf = (part, { entry: name, fields, check }, more) => [...Object.keys(fields).filter(f => fields[f].required && isEmpty(part[f])).map(field => ({ ...more, field, text: `${name}.${field}.required` })), ...(check?.(part) ?? []).map(e => ({ ...more, ...e }))];
+  return [...errorsOf(entry, model), ...model.items ? (entry.items ?? []).flatMap(item => errorsOf(item, model.items, { item: item.id })) : []];
+}
