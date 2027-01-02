@@ -147,16 +147,16 @@ export default {
         ['an der Kachel', 'ownRow3', { align: 'beside' }], ['an der Kachel, langes Menü', 'ownRow3', { align: 'beside', items: 'long' }], ['Kachel unter dem Bildschirm', 'ownRow13', { align: 'beside', items: 'all' }]]) is(name, await shifted(page, id, options), []);
     }), behaviour],
     // Wer schnell tippt, öffnet das Untermenü, solange das Menü noch wächst: Es steht dort, wo es auch in Ruhe stünde, auch in einem gerollten Menü
-    ['Untermenü, solange das Menü wächst', ({ is, ok, onDevice }) => onDevice({}, async page => {
+    ['Untermenü, solange das Menü wächst', ({ side, is, ok, onDevice }) => onDevice({}, async page => {
       await page.evaluate(extra);
-      for (const count of [0, 24]) {
-        const [growing, early, rest] = await page.evaluate(async count => {
+      for (const count of side === 'neu' ? [0, 24] : [0]) {   // in 5.26.0 springt ein gerolltes Menü an den Anfang
+        const [growing, early, rest, kept, off] = await page.evaluate(async count => {
           ownItems.sub = () => [...ownItems.long().slice(0, count), ...ownItems.all().slice(0, 4), ...ownItems.long().slice(0, count / 2)]; ownOpen('ownMore', 'sub');
           const menu = document.querySelector('.menu'), item = [...menu.querySelectorAll('.mi')].find(e => e.textContent.startsWith('Ansicht')), place = () => { const s = document.querySelector('.submenu').style; return [s.left, s.top].map(n => Math.round(parseFloat(n))); };
-          menu.scrollTop = count * 20; const before = menu.getAnimations().length > 0; item.click(); const first = place();
-          menu.getAnimations().forEach(a => a.finish()); item.click(); await __idle(); item.click(); const second = place(); while (AD.presentation.top) AD.presentation.dismiss(); await __idle(); return [before, first, second];
+          menu.scrollTop = count && item.offsetTop - 60; const at = menu.scrollTop, before = menu.getAnimations().length > 0; item.click(); const first = place();
+          menu.getAnimations().forEach(a => a.finish()); item.click(); await __idle(); item.click(); const second = place(), kept = [menu.scrollTop, at], off = Math.round(second[1] - item.getBoundingClientRect().top); while (AD.presentation.top) AD.presentation.dismiss(); await __idle(); return [before, first, second, kept, off];
         }, count);
-        ok('das Menü wächst noch', growing); is(`${count ? 'gerolltes' : 'kurzes'} Menü: gleiche Lage wie in Ruhe`, early.map((n, i) => near(n, rest[i])), [true, true]);
+        ok('das Menü wächst noch', growing); is(`${count ? 'gerolltes' : 'kurzes'} Menü: gleiche Lage wie in Ruhe`, early.map((n, i) => near(n, rest[i])), [true, true]); is('R-4.5 bleibt gerollt, das Untermenü steht auf der Höhe seines Punkts', [near(...kept), near(off, 0), !count || kept[1] > 300], [true, true, true]);
       }
     }), behaviour],
     ['Große Schrift', async t => { await t.textSize('ax1'); const h = await open(t, '#ownMore'), m = await h.box(); await inside(t, m); t.ok('R-1.10 der Wert steht unter dem Text', await t.page.locator('.menu .mi .val').evaluate(v => { const i = v.closest('.mi').querySelector('svg').getBoundingClientRect(); return v.getBoundingClientRect().top >= i.bottom - 1; })); }],
@@ -170,6 +170,7 @@ export default {
     clamp: { red: ['test'], file: 'beans/menu/bean.js', from: 'Math.max(T, Math.min(top, end - fullHeight(el)))', to: 'Math.max(T, top)', steps: ['Nie über'] },
     noRoom: { red: ['test'], file: 'beans/menu/bean.js', from: 'if (Math.max(below, above) < Math.min(MENU_LEAST, height))', to: 'if (false)', steps: ['Nie über'] },
     growing: { red: ['test'], file: 'beans/menu/bean.js', from: 'growing = menu.getAnimations?.().length, x', to: 'growing = 0, x', steps: ['Untermenü, solange'] },
+    jumps: { red: ['test'], file: 'beans/menu/bean.js', from: '  el.scrollTop = menuScroll.get(el) || 0;\n', to: '', steps: ['Untermenü, solange'] },
     scrolled: { red: ['test'], file: 'beans/menu/bean.js', from: 'item.offsetTop - menu.scrollTop', to: 'item.offsetTop', steps: ['Untermenü, solange'] },
     rule: { red: ['test'], both: true, file: 'beans/menu/bean.css', from: 'width: 100%; min-height: 46px;', to: 'width: 100%; min-height: 44px;', steps: ['Eigene Schaltflächen', 'Alle Arten'] },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/menu/bean.js', from: ' : r.bottom + 8);', to: ' : r.bottom + 6);', steps: ['Eigene Schaltflächen', 'Alle Arten'] },

@@ -71,7 +71,9 @@ export default {
     }, behaviour],
   ],
   // ‚Neue Version wird geladen‘ steht in zwei Zeilen
-  changes: [...['iPhone', 'iPad'].flatMap(view => [['chromium', 278.48, 267, 262], ['webkit', 274, 269, 264]].flatMap(([browser, high, phone, pad]) => wrappedTitle({ view, browser, high, top: view === 'iPad' ? pad : phone, steps: WRONG, after: AFTER }))),
+  changes: [...['iPhone', 'iPad'].flatMap(view => [['chromium', 278.48, 267, 262], ['webkit', 274, 269, 264]].flatMap(([browser, high, phone, pad]) => wrappedTitle({ view, browser, high, top: view === 'iPad' ? pad : phone, steps: WRONG, after: AFTER })))
+    // dunkel fehlt ‚Meldung offen‘, dort steht es bis ‚Weggetippt‘ mit dieser Lage im Dokument
+    .flatMap(c => c.steps.length > 1 ? [c, { ...c, theme: 'dark', steps: ['Weggetippt'] }] : [c]),
     { picture: 'body', why: `${WRAPPED}. Der Schatten ändert sich rundum mit`, steps: WRONG }],
   counterchecks: {
     rule: { red: ['test'], both: true, file: 'beans/application/bean.js', from: 'const UPDATE_EVERY = 600000;', to: 'const UPDATE_EVERY = 900000;', steps: ['Start', 'Wann gefragt'] },

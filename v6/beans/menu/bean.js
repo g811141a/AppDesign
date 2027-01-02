@@ -58,8 +58,12 @@ const fullHeight = el => Math.round(parseFloat(getComputedStyle(el).height) * 64
 function fit(el, room) {
   if (fullHeight(el) <= room) return;
   el.style.maxHeight = room + 'px'; el.style.overflowY = 'auto'; el.style.overscrollBehavior = 'contain';
+  el.scrollTop = menuScroll.get(el) || 0;
 }
-const unfit = el => { el.style.maxHeight = ''; el.style.overflowY = ''; };   // nach dem Drehen neu messen
+// Vor jedem Stellen wird neu gemessen, ohne Begrenzung. Dabei fällt ein gerolltes Menü an den Anfang, fit stellt es zurück: Bis 5.26.0 sprang es, sobald
+// ein Untermenü aufging, und der angetippte Punkt war weg
+const menuScroll = new WeakMap();
+const unfit = el => { menuScroll.set(el, el.style.maxHeight ? el.scrollTop : 0); el.style.maxHeight = ''; el.style.overflowY = ''; };
 // Unter MENU_BELOW px Platz darunter öffnet es nach oben, unter MENU_LEAST px (und weniger als seine Höhe) rückt es über die Schaltfläche bzw. Kachel
 const MENU_BELOW = 200, MENU_LEAST = 120;
 function placeAt(el, anchor, align) {
