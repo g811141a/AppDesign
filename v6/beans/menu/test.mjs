@@ -154,7 +154,7 @@ export default {
   counterchecks: {
     border: { red: ['test'], file: 'beans/menu/bean.js', from: 'if (fullHeight(el) <= room) return;', to: 'if (el.scrollHeight <= room) return;', steps: ['Nie über'] },
     outside: { red: ['test'], file: 'beans/menu/bean.js', from: 'const end = Math.min(r.top - 8, bottom), below', to: 'const end = r.top - 8, below', steps: ['Nie über'] },
-    outsideRow: { red: ['test'], file: 'beans/menu/bean.js', from: 'over = Math.min(rect.top - 8, limit) - h', to: 'over = rect.top - 8 - h', steps: ['Nie über'] },
+    clamp: { red: ['test'], file: 'beans/menu/bean.js', from: 'Math.max(T, Math.min(top, end - fullHeight(el)))', to: 'Math.max(T, top)', steps: ['Nie über'] },
     noRoom: { red: ['test'], file: 'beans/menu/bean.js', from: 'if (Math.max(below, above) < Math.min(MENU_LEAST, height))', to: 'if (false)', steps: ['Nie über'] },
     rule: { red: ['test'], both: true, file: 'beans/menu/bean.css', from: 'width: 100%; min-height: 46px;', to: 'width: 100%; min-height: 44px;', steps: ['Eigene Schaltflächen', 'Alle Arten'] },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/menu/bean.js', from: ' : r.bottom + 8);', to: ' : r.bottom + 6);', steps: ['Eigene Schaltflächen', 'Alle Arten'] },
