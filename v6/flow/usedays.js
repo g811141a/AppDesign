@@ -13,7 +13,7 @@
 //   forgetPrevious()       löscht die Kopie vor dem letzten Anheben (previous in store.js), wenn die App seitdem an 30 Tagen offen war
 // newest() → jüngster Zeitpunkt in den Daten. Er zählt als letzter bekannter Tag, solange noch keiner notiert ist
 const DAYS_KEPT = 30, DAYS_SURE = 7;
-const dayOf = ms => { const d = new Date(ms), two = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
+const dayOf = ms => { const d = new Date(ms); return String(new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toJSON()).slice(0, 10); };   // toJSON gibt bei einem unbrauchbaren Zeitpunkt null, statt zu werfen
 const addDay = (days, day) => [...days.filter(d => d < day), day].slice(-DAYS_KEPT);
 function openUseDays({ store, newest, today = calendar.today }) {
   const withToday = known => addDay(Array.isArray(known) ? known.filter(calendar.isDate) : newest() ? [dayOf(newest())] : [], today());

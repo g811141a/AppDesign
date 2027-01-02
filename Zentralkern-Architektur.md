@@ -484,15 +484,15 @@ Der Code steht in `v6/flow/navigation.js`, geprüft mit `node tests/flow.mjs nav
 
 Was länger als eine Sekunde dauert, läuft als Vorgang: ein großes Backup laden, mit einem Server abgleichen, viele Dateien ordnen.
 
-Der Code steht in `v6/flow/task.js`: `runTask(steps, { signal, onProgress })` läuft Schritt für Schritt, meldet den Fortschritt und wiederholt einen gescheiterten Schritt bis zu zweimal.
+Der Code steht in `v6/flow/task.js`: `runTask(steps, { signal, onProgress })` läuft Schritt für Schritt, meldet den Fortschritt und wiederholt einen gescheiterten Schritt bis zu zweimal. Eine App ruft `app.progress.run(steps, { title, done, unit, last, sourceItem })` aus `v6/flow/progress.js`, das zeigt auch an, was die Tabelle nennt.
 
 | Dauer | Der Benutzer sieht |
 |---|---|
 | bis 1 Sekunde | nichts, nur das Ergebnis |
-| bis 10 Sekunden | einen Kreis an der Schaltfläche |
-| länger | eine Karte unten, der Kreis füllt sich, dazu die Zahl (‚12 von 40‘) und ‚Abbrechen‘ |
+| bis 10 Sekunden | einen Kreis an der Schaltfläche, anstelle ihres Symbols |
+| länger | eine Karte unten, der Kreis füllt sich, dazu die Zahl (‚12 von 40 Einträgen‘) und ‚Abbrechen‘. Man kann weiterarbeiten |
 
-Abbrechen hält nach dem laufenden Schritt an. Weil ein Schritt wiederholt werden kann, muss zweimaliges Ausführen dasselbe Ergebnis haben wie einmaliges.
+Abbrechen hält nach dem laufenden Schritt an. Weil ein Schritt wiederholt werden kann, muss zweimaliges Ausführen dasselbe Ergebnis haben wie einmaliges. Was nur ganz oder gar nicht geht, z. B. das Schreiben in die Datenbank, kommt zuletzt (`last`) und lässt sich nicht abbrechen.
 
 ### 6.9 Der feste Weg jedes Befehls
 
@@ -1997,12 +1997,12 @@ Der Code steht in `v6/flow/journal.js`, was das Protokoll hört, in `v6/flow/rec
 
 - **Festgehalten** werden Zeitpunkt, Version, Bean, Art des Fehlers und Stelle im Code. **Nie** Eingaben oder Meldungstexte, denn darin könnten Namen stehen.
 - **Einsehen und schicken:** ‚Über diese App‘ zeigt die Zahl der Fehler und ‚Protokoll teilen‘. Es verlässt das Gerät nur auf diesem Weg.
-- **Nach drei gleichen Fehlern** an einem Tag weist die App einmal darauf hin.
+- **Nach drei gleichen Fehlern** an einem Tag weist die App einmal darauf hin, höchstens einmal am Tag. Fehler beim Speichern zählen nicht, die sagt schon ‚Noch nicht gespeichert‘.
 - Die letzten 50 Einträge bleiben, ältere fallen weg. Vom vierten gleichen Fehler an einem Tag an zählt der letzte Eintrag nur weiter.
 
-**‚Über diese App‘** nennt außerdem Version, Fassung, geladene Beans, belegten Speicher, letztes Backup und ob die App offline bereit ist. Damit ist eine Rückfrage meist mit einem Bild beantwortet.
+**‚Über diese App‘** nennt außerdem Version, Fassung, belegten Speicher, letztes Backup und ob die App offline bereit ist. Damit ist eine Rückfrage meist mit einem Bild beantwortet.
 
-**Technische Auskunft:** Langes Drücken auf die Versionsnummer in ‚Über diese App‘ öffnet eine versteckte Seite. ‚Teilen‘ schickt alles zusammen:
+**Technische Auskunft:** Langes Drücken auf die Versionsnummer in ‚Über diese App‘ öffnet eine versteckte Seite. ‚Teilen‘ schickt alles zusammen, auch die geladenen Beans:
 
 | Auskunft | Beantwortet |
 |---|---|
@@ -2014,7 +2014,7 @@ Der Code steht in `v6/flow/journal.js`, was das Protokoll hört, in `v6/flow/rec
 - **Ein Schritt nennt nur Namen aus dem Code,** z. B. ‚open trip‘. Alles andere lehnt der Code ab, damit nie ein Inhalt hineingerät.
 - **Im Normalfall wird nichts aufgeschrieben:** Die Schritte stehen nur im Arbeitsspeicher. Erst ein Fehler schreibt sie ins Protokoll.
 
-Der Code steht in `v6/flow/about.js` (alle Angaben) und `v6/flow/trail.js` (Schritte).
+Der Code steht in `v6/flow/about.js` (alle Angaben), `v6/flow/aboutpage.js` (beide Seiten) und `v6/flow/trail.js` (Schritte).
 
 ### 16.3 Rückweg nach einer fehlerhaften Version
 
