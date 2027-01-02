@@ -146,6 +146,23 @@ export default {
         ['Schaltfläche unter dem Bildschirm', 'ownLow', { at: OUT }], ['langes Menü, Schaltfläche unter dem Bildschirm', 'ownLow', { at: OUT, items: 'long' }], ['Schaltfläche über dem Bildschirm', 'ownLeft', { at: ABOVE, items: 'long' }], ['Schaltfläche fast so hoch wie der Bildschirm', 'ownLeft', { at: TALL, items: 'all' }],
         ['an der Kachel', 'ownRow3', { align: 'beside' }], ['an der Kachel, langes Menü', 'ownRow3', { align: 'beside', items: 'long' }], ['Kachel unter dem Bildschirm', 'ownRow13', { align: 'beside', items: 'all' }]]) is(name, await shifted(page, id, options), []);
     }), behaviour],
+    ['Abstand unten: Tastatur und Backup-Kachel', ({ is, ok, phone, onDevice }) => onDevice({}, async page => {
+      await page.evaluate(extra);
+      is('R-1.7 langes Menü: am sicheren Rand, bei offener Tastatur 12 px', await page.evaluate(() => {
+        const real = window.visualViewport, gap = () => { ownOpen('ownLeft', 'long', 'left'); const m = document.querySelector('.menu'), g = innerHeight - parseFloat(m.style.top) - parseFloat(getComputedStyle(m).height); AD.presentation.dismiss(); return Math.round(g); };
+        document.documentElement.style.setProperty('--safe-bottom', '34px'); const closed = gap(); Object.defineProperty(window, 'visualViewport', { configurable: true, get: () => ({ height: innerHeight - 300, width: innerWidth, offsetTop: 0, offsetLeft: 0, scale: 1, addEventListener() {}, removeEventListener() {} }) });
+        const open = gap(); Object.defineProperty(window, 'visualViewport', { configurable: true, get: () => real }); document.documentElement.style.removeProperty('--safe-bottom'); return [closed, open];
+      }), [34, 12]);
+      if (!phone) return;
+      await page.evaluate(() => { document.querySelector('#own').style.display = 'none'; document.querySelector('#back').click(); }); await page.evaluate(() => window.__idle());
+      const gaps = await page.evaluate(() => {   // die Kachel Stück für Stück höher, das Menü daneben nie näher als 12 px an der Backup-Kachel
+        const foot = document.querySelector('#side .side-foot'), hint = document.createElement('div'), list = document.querySelector('#side .side-list'), row = list.querySelector('.side-row[data-bean="validation"]'), out = [];
+        hint.className = 'bhint'; hint.style.cssText = 'height: 90px'; hint.textContent = 'Backup'; foot.prepend(hint); list.style.paddingBottom = '600px';
+        for (let up = 60; up <= 260; up += 4) { list.scrollTop += row.getBoundingClientRect().bottom - (hint.getBoundingClientRect().top - up); AD.presentation.present('menu', ownItems.few(), { sourceItem: row, align: 'beside' }); const m = document.querySelector('.menu'), b = parseFloat(m.style.top) + parseFloat(getComputedStyle(m).height); out.push([Math.round(hint.getBoundingClientRect().top - b), parseFloat(m.style.top) > row.getBoundingClientRect().top]); AD.presentation.dismiss(); }
+        return out;
+      });
+      ok(`R-4.2 nie näher als 12 px an der Backup-Kachel (${JSON.stringify(gaps.filter(g => g[0] < 12))})`, gaps.every(g => g[0] >= 12)); ok('darüber und darunter kam beides vor', new Set(gaps.map(g => g[1])).size === 2);
+    }), behaviour],
     // Wer schnell tippt, öffnet das Untermenü, solange das Menü noch wächst: Es steht dort, wo es auch in Ruhe stünde, auch in einem gerollten Menü
     ['Untermenü, solange das Menü wächst', ({ side, is, ok, onDevice }) => onDevice({}, async page => {
       await page.evaluate(extra);
@@ -169,6 +186,8 @@ export default {
     outside: { red: ['test'], file: 'beans/menu/bean.js', from: 'const end = Math.min(r.top - 8, bottom), below', to: 'const end = r.top - 8, below', steps: ['Nie über'] },
     clamp: { red: ['test'], file: 'beans/menu/bean.js', from: 'Math.max(T, Math.min(top, end - fullHeight(el)))', to: 'Math.max(T, top)', steps: ['Nie über'] },
     noRoom: { red: ['test'], file: 'beans/menu/bean.js', from: 'if (Math.max(below, above) < Math.min(MENU_LEAST, height))', to: 'if (false)', steps: ['Nie über'] },
+    keyboard: { red: ['test'], file: 'beans/menu/bean.js', from: 'kbOffen() ? 0 : g.bottom', to: 'g.bottom', steps: ['Abstand unten'] },
+    footGap: { red: ['test'], file: 'beans/menu/bean.js', from: 'Math.min(bottom, foot.top - 12)', to: 'Math.min(bottom, foot.top)', steps: ['Abstand unten'], view: 'iPhone' },
     growing: { red: ['test'], file: 'beans/menu/bean.js', from: 'growing = menu.getAnimations?.().length, x', to: 'growing = 0, x', steps: ['Untermenü, solange'] },
     jumps: { red: ['test'], file: 'beans/menu/bean.js', from: '  el.scrollTop = menuScroll.get(el) || 0;\n', to: '', steps: ['Untermenü, solange'] },
     scrolled: { red: ['test'], file: 'beans/menu/bean.js', from: 'item.offsetTop - menu.scrollTop', to: 'item.offsetTop', steps: ['Untermenü, solange'] },
