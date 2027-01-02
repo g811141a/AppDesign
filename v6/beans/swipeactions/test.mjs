@@ -103,6 +103,15 @@ export default {
       await f.drag('#ownRow', [0, 0]); await t.page.evaluate(() => new Promise(r => setTimeout(r, 700))); await f.move(-60); const held = await moved(); await f.cancel(); await t.settle(); await f.drag('#ownRow', [-60, 0]); t.is('nach 700 ms folgt die Kachel nicht, sofort gezogen schon', [held, await moved()], [[0, 0], [-60, 1]]);
       await f.cancel(); await t.settle(); await t.page.evaluate(() => document.querySelector('#ownList').remove()); await t.settle(); await h(t).show(); await t.settle(); await t.events();
     }, behaviour],
+    // W-22: Die Liste baut neu auf, während die Abfrage offen ist. Ohne Kachel gibt es nichts freizulassen, das Grau muss wieder ganz zu sein, sobald die Blase neu gestellt wird
+    ['Kachel weg bei offener Abfrage', async t => {
+      const f = swipeactionsHandle(t.page, '#ownList'), hole = () => t.page.evaluate(() => [document.querySelectorAll('.layer').length, document.querySelectorAll('.layer.mit-loch').length, document.querySelectorAll('.schleier-loch').length]);
+      await t.page.evaluate(ownRows); await t.page.evaluate(() => { ownSwipe.disconnect(); window.ownSwipe = AD.createSwipeactions(document.querySelector('#ownList'), { rows: '#ownRow', actions: () => [{ label: 'Weg', shortTitle: 'Weg', act: ({ sourceView }) => AD.presentation.present('popover', { message: 'Weg?', buttons: [{ label: 'Abbrechen', value: false }] }, { sourceItem: sourceView }).result }] }); });
+      await f.show(); await t.settle(); await f.drag('#ownRow', [-90, 0]); await f.release(); await t.settle(); await t.page.evaluate(() => document.querySelector('#ownList .ad-swipeactions-button').click()); await t.settle(); const before = await hole();
+      await t.page.evaluate(() => { document.querySelector('#ownRow').remove(); }); await t.settle(); await t.page.evaluate(() => { dispatchEvent(new Event('resize')); }); await t.settle();
+      t.is('[Ebenen, mit Loch, Löcher] vorher und danach, die Abfrage bleibt', [before, await hole(), await popText(t.page)], [[1, 1, 1], [1, 0, 0], ['Weg?']]);
+      await t.page.locator('.pop button').evaluate(b => b.click()); await t.settle(); await t.page.evaluate(() => { ownSwipe.disconnect(); document.querySelector('#ownList').remove(); }); await t.settle(); await h(t).show(); await t.settle(); await t.events();
+    }, behaviour],
     ['Wem das Wischen gehört', async t => {   // R-7.8: auf einer wischbaren Kachel nie der Seite, auch nicht nach rechts, wo die Kachel steht
       const list = t.phone ? null : await t.page.evaluate(() => { const shown = AD.splitview.displayMode === 'twoBesideSecondary'; if (shown) AD.splitview.hide('primary'); return shown; }); await t.settle();
       const f = swipeactionsHandle(t.page, '#ownList'), follows = async () => { await f.show(); await t.settle(); await f.drag('#ownRow', [60, 0]); const r = await t.page.evaluate(() => document.documentElement.classList.contains('nav-zieht')); await f.cancel(); await t.settle(); return r; };
@@ -158,6 +167,7 @@ export default {
     claimStuck: { red: ['test'], file: 'beans/swipeactions/bean.js', from: 'mo.disconnect(); freigeben();', to: 'mo.disconnect();', steps: ['Wem das Wischen gehört'] },
     lost: { red: ['test'], file: 'beans/swipeactions/bean.js', from: 'if (z) los(e, true, true);', to: 'z = null;', steps: ['Wischen und langes Drücken'] },
     hole: { red: ['test', 'compare', 'picture'], file: 'beans/presentation/popover.js', from: 'const hole = (anchor && popoverHoles.get(anchor)) || null;', to: 'const hole = null;', steps: ['Ansehen', 'Löschen fragt'] },
+    gone: { red: ['test'], file: 'beans/menu/bean.js', from: "if (!r) { layer.classList.remove('mit-loch'); gap.remove(); return; }", to: 'if (!r) return;', steps: ['Kachel weg bei offener Abfrage'] },
     structure: { red: ['compare'], file: 'beans/swipeactions/bean.js', from: 'box.inert = true;   // erst offen erreichbar (D-7)', to: "box.inert = true; box.title = 'x';", steps: ['100 px gezogen'] },
     appearance: { red: ['picture'], file: 'beans/swipeactions/bean.css', from: 'background: var(--danger-fill); color: #fff;', to: 'background: #a00; color: #fff;', steps: ['100 px gezogen'] },
   },

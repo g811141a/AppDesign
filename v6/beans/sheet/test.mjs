@@ -126,7 +126,8 @@ export default {
       if (t.side === 'neu') await t.onDevice({}, async page => {
         const h = sheetHandle(page), idle = () => page.evaluate(() => window.__idle()), seen = []; await page.locator(ADD).evaluate(b => b.click()); await page.locator(FIELD).click(); await page.keyboard.type('Rom'); await page.evaluate(() => { window.native = 0; AD.dlg.addEventListener('cancel', e => { if (e.isTrusted) window.native++; }); });
         for (let i = 0; i < 8; i++) { await page.keyboard.press('Escape'); await idle(); seen.push([await h.isOpen(), (await h.question()).length]); } t.is('[offen, Schaltflächen der Frage]', seen, Array.from({ length: 8 }, (_, i) => [true, i % 2 ? 0 : 2])); t.is('der Browser schließt nie selbst', await page.evaluate(() => window.native), 0);
-        await page.locator(FIELD).evaluate(f => { f.focus(); f.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', isComposing: true, bubbles: true, cancelable: true })); }); await idle(); t.is('mitten in einer Eingabe mit Vorschlägen gehört Escape der Tastatur', await h.question(), []);
+        // geprüft wird nur, ob die Bean die Taste durchlässt: WebKit öffnet die Frage auf ein nachgebildetes Escape von selbst
+        t.is('mitten in einer Eingabe mit Vorschlägen gehört Escape der Tastatur, sonst der Bean', await page.locator(FIELD).evaluate(f => { f.focus(); return [true, false].map(isComposing => f.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', isComposing, bubbles: true, cancelable: true }))); }), [true, false]);
       });
     }, behaviour],
     ['Haken der App', async t => {
