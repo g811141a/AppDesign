@@ -1,6 +1,6 @@
 # Stand: Abschluss von Schritt 2.4 (Hauptsitzung 0088)
 
-**Stand 02.01.2027** · noch offen: Teil 2 der Antworten, Reiselogbuch in einer Kopie mit `v6/`, PDFs
+**Stand 02.01.2027** · noch offen: Nachprüfung von Teil 2, Rest des Reiselogbuchs mit `v6/`, PDFs
 
 ## Voller Lauf, Stand `1b0e122`
 
@@ -30,6 +30,13 @@ Gemessen vom Aufruf der Seite bis zur ersten Zeile, 30 Einträge zu je 10 Unterp
 - Neuer Fall ‚die Uhr geht eine Woche vor‘ mit Gegenprobe. Drei Fälle hatten Daten mit 7 oder mehr Tagen Abstand, sie sind an die neue Regel angepasst.
 - **Geprüft:** `clock`, `data`, `format`, `recentlydeleted`, `template`, `rescue` in beiden Browsern, `ports storage` in beiden, Gegenproben zu `clock` und `ports storage` in Chromium ganz, in WebKit acht ausgewählte.
 
+## Reiselogbuch in einer Kopie mit `v6/` (Stand `208f256` und `49a85a1`, noch ohne Teil 2)
+
+- **Chromium:** 67 Prüfdateien, ohne `doku-regeln`, `version-regeln`, `backup-regeln`. Was lief, ist grün, mit zwei Ausnahmen:
+  - `schnittstelle-regeln` (R-1.13): `usedays.js` schrieb ein Datum selbst zusammen. Behoben, danach grün.
+  - `hig` (hell, dunkel) am iPhone: gewollter Unterschied. Die Prüfdaten liegen 15 min in der Zukunft, und der Hinweis ‚Der Zeitpunkt der letzten Änderung liegt in der Zukunft‘ aus Schritt 2.3 erscheint. Mit 5.26.0 grün, rot seit `967cac5`.
+- **Nicht gelaufen oder beim Schreiben noch nicht fertig:** `hig` mit Textgrößen und Bedienungshilfen, `ablauf-wischen`, `bausteine-pruefseite`, `bean-katalog`, WebKit ganz, alles nach Teil 2.
+
 ## Nachprüfung von Teil 1 der Antworten
 
-16 eigene eingebaute Fehler: 7 rot, 9 unbemerkt. Der Code war nach dem Lesen richtig, die fehlenden Fälle stehen als Tabelle im Auftrag und kommen mit Teil 2.
+16 eigene eingebaute Fehler: 7 rot, 9 unbemerkt. Der Code war nach dem Lesen richtig, die fehlenden Fälle kamen mit Teil 2, laut Hilfsagent werden alle neun jetzt rot. **Teil 2 ist noch nicht nachgeprüft.**

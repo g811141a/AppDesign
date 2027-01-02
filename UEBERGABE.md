@@ -1,6 +1,6 @@
 # Übergabe an die nächste Sitzung
 
-**Stand 01.01.2027, abends** · geschrieben in ‚AppDesign 0087‘ nach Teil E von Schritt 2.4 (Zusammenarbeitsmodell 0 Nr. 13). Gilt auf dem Zweig `bau-0063-nacht`, auf `main` steht eine ältere. Nächste Chatnummer: **0088**. Sitzungsgröße 0087: rund 480.000 von 500.000.
+**Stand 02.01.2027, nachts** · geschrieben in ‚AppDesign 0088‘ kurz vor dem Ende von Schritt 2.4 (Zusammenarbeitsmodell 0 Nr. 13). Gilt auf dem Zweig `bau-0063-nacht`, auf `main` steht eine ältere. Nächste Chatnummer: **0089**. Sitzungsgröße 0088: rund 475.000 von 500.000.
 
 ## 1. Lagebild
 
@@ -8,23 +8,23 @@
 - **Kein Usertest offen.** P-147, P-148, P-154, P-155 und P-158 sind geprüft und stehen im Backlog des Reiselogbuchs nur im falschen Abschnitt, `lagebild.mjs` meldet sie deshalb.
 - **Reiselogbuch ruht** bis Etappe 4. Ausnahme: Fehler, die Daten verlieren oder verfälschen.
 - **Etappe 2 ist freigegeben** (Nutzer 31.12.2026, Sitzung AppDesign 0080, im Fenster), mit höchstens zwei Hilfsagenten zugleich. Kein Hilfsagent läuft.
-- **Fertig in Etappe 2:** Schritt 2.1 bis 2.3, von Schritt 2.4 alle Teile A bis E und die Antworten aus A und B. Jeder Teil ist mit eigenen eingebauten Fehlern nachgeprüft, Ergebnisse am Ende der Stand-Dateien `notes/APD-149 0084 Stand …`. Die Bedingung für 2.4 (Vorlage ohne eigene Verdrahtung, Notansicht mit ladbarem Backup) ist erfüllt.
-- **Noch nicht geprüft:** voller Lauf aller Beans, Reiselogbuch in einer Kopie mit `v6/` nach C bis E, Gegenproben des Ablaufs in WebKit nach E, `tools/mutation.mjs` ganz nach E, nichts am Gerät.
-- **Zusammenarbeitsmodell 3.36.0, Zentralkern-Architektur 1.2.1, Umsetzungsplan 1.2.5.** Die Architektur ist auf dem Zweig schon geändert (5.6, 6.5, 6.8, 6.9, 9.3, 10, 12.4, 16.2, 16.7), Version, Verlauf und PDF fehlen. Designmodell 8 hat die freigegebene Regel zum leeren Lesefeld, gebaut wird sie in 2.5.
+- **Fertig:** Schritt 2.1 bis 2.3, von 2.4 alle Teile, der volle Lauf (127 Aufgaben grün, Stand `1b0e122`) und die Antworten auf alle 12 Fragen aus 0087, außer Nr. 12 (kommt in 3.2) und Nr. 10 (Muster liegt vor). Einzelheiten und Messwerte: `notes/APD-149 0088 Stand Abschluss 2.4.md`.
+- **Offen in 2.4:** die Nachprüfung von Teil 2, der Rest des Reiselogbuchs mit `v6/` (WebKit ganz), die PDFs.
+- **Zentralkern-Architektur 1.3.0** (Text fertig bis auf drei Wortlaute aus Teil 2, PDF fehlt, `architektur --check` ist deshalb rot), **Umsetzungsplan 1.2.6** (PDF fehlt), Zusammenarbeitsmodell 3.36.0. Designmodell 8 hat die freigegebene Regel zum leeren Lesefeld, gebaut wird sie in 2.5.
 
 ## 2. Nächster Schritt (sofort beginnen)
 
-1. **Umgebung prüfen:** WebKit in `/opt/pw-browsers`, `npm view playwright@1.56.1 version`. Dann ReiseLogBuch klonen, Playwright und Verweise nach `CLAUDE.md`, und: `node tools/layers.mjs --check`, `node tests/bean.mjs decimal --view iPad --theme light`, dasselbe mit `--browser webkit`, `node tools/secrets.mjs --check`. In 0087 ging alles, das Klonen auch ohne Anhängen (`add_repo` mit Zugriff read).
-2. **Antworten des Nutzers** zu `notes/APD-149 0087 Fragen aus 2.4 Teil C bis E.html` (12 Fragen): **siehe Abschnitt 2a.**
-3. **Ende von 2.4:** voller Lauf aller Beans (Abschnitt 3, ‚Prüfen‘), `tests/beans.mjs`, `tests/flow.mjs --countercheck` in WebKit, `tools/mutation.mjs` ganz, Reiselogbuch in einer Kopie mit `v6/`.
-4. **Den langsameren Start untersuchen:** Chromium 76 → 128 ms, WebKit 112 → 214 ms (Messwerte in `Stand 2.4 Teil E`). Zuerst messen, wo die Zeit hingeht (Laden von `ui.js`, Datenbank, Texte, Zeichnen), dann beheben, was einfach geht.
-5. **Kleiner Auftrag:** die Antworten aus Nr. 2 einbauen, dazu der fehlende Fall zu `group.close()` in `form.js`. Danach wie jeden Teil nachprüfen.
-6. **Dokumente:** Zentralkern-Architektur mit den Vorschlägen aus allen Stand-Dateien zu 2.4 (Wortlaute, keine Entscheidungen) und Umsetzungsplan, mit Version, Verlauf und PDF.
-7. **Vor 2.5** dem Nutzer die Zahlen aus 2.1 bis 2.4 zeigen und neu entscheiden lassen.
-
-## 2a. Antworten auf die Fragen aus 0087
-
-**Alle 12 Empfehlungen angenommen** (Nutzer 01.01.2027, Sitzung AppDesign 0087, im Fenster), die Wortlaute in der Datei und ihren Mustern sind damit freigegeben. Nr. 1: Variante A. Nr. 10: vorher ein Muster. Nr. 12 kommt in Schritt 3.2, die übrigen mit dem kleinen Auftrag aus Abschnitt 2, Nr. 5. Der Start von 0088 ist ebenfalls mit Ja beantwortet.
+1. **Umgebung prüfen** und einrichten wie in `CLAUDE.md`: WebKit, `npm view playwright@1.56.1 version`, ReiseLogBuch klonen (`git clone`, ohne Anhängen), Playwright und Verweise, dann `node tools/layers.mjs --check` und `node tests/bean.mjs decimal --view iPad --theme light` in beiden Browsern.
+2. **Erledigt, nur zur Kenntnis:** `hig` ist mit `v6/` am iPhone rot, das ist gewollt. Seine Prüfdaten liegen 15 min in der Zukunft, darauf weist ‚Backup laden‘ seit 2.3 hin (`967cac5`, freigegeben), und `hig` kennt das Fenster nicht. In Etappe 4 mitziehen, wie den Titel in `backup-regeln`. Der Teil nach dieser Stelle ist damit am iPhone nicht geprüft: In der Kopie in `hig.mjs` `Date.now() + 9e5` auf die Vergangenheit stellen, dann läuft er.
+3. **Teil 2 nachprüfen** wie jeden Teil: eigene eingebaute Fehler, Bild und Muster ansehen. Stand: `notes/APD-149 0088 Stand Antworten C bis E Teil 2.md`. Bei Teil 1 blieben 9 von 16 unbemerkt, alle werden jetzt rot.
+4. **Reiselogbuch in einer Kopie mit `v6/` fertig prüfen** (Abschnitt 3a): `hig` mit Textgrößen und Bedienungshilfen in Chromium, danach alles in WebKit, `alert` bricht jetzt lange Titel um.
+5. **Dokumente:** die drei Wortlaute aus Teil 2 (5.2, 16.7), dann PDFs von Zentralkern-Architektur und Umsetzungsplan (Abschnitt 6).
+6. **Dem Nutzer vorlegen,** eine Datei, dann ein Fenster:
+   - die Zahlen aus 2.1 bis 2.4 und die neue Entscheidung zu 2.5
+   - Muster ‚Unterpunkt löschen‘ (`notes/APD-149 0088 Muster Unterpunkt löschen.png`)
+   - Wortlaute, die in Teil 1 nötig waren und nicht im Muster standen (Stand-Datei Teil 1, ‚Offen‘ Nr. 1)
+   - die offenen Punkte aus Teil 2 mit Empfehlung
+   - der Start: 104 statt 59 ms in Chromium, 156 statt 82 ms in WebKit, keine einzelne Ursache. Empfehlung: im Usertest 2.6 am Gerät messen
 
 ## 3. Für Etappe 2
 
@@ -42,6 +42,14 @@
 - **Kopie des Reiselogbuchs mit `v6/`:** `backup-regeln` ist rot, weil `tests/backup.mjs` den alten Titel ‚Speichern fehlgeschlagen‘ erwartet, mit dem neuen ist sie grün. In Etappe 4 mitziehen.
 - **Reihenfolge der Hörer:** `tests/listener-order.mjs` nach jedem Umbau, der Hörer anmeldet oder Stücke verschiebt, in beiden Browsern, je rund 1,5 min.
 
+## 3a. Neu aus 0088
+
+- **Voller Lauf in rund 2 h:** je Bean und Browser eine Aufgabe, zwei zugleich mit `--jobs 1`, große zuerst. Hintergrundbefehle enden nach 2 h, also Fertiges merken und fortsetzen. Die Kontrolle ‚Ausnahme trifft nirgends mehr zu‘ läuft nur ohne Namen einer Bean.
+- **Reiselogbuch in einer Kopie:** ReiseLogBuch und AppDesign nebeneinander kopieren, `node tools/assemble.mjs --out <Ordner>` und daraus `ui.js`, `design.css` und `serviceworker.js` nach `fassung/5.26.0/` **und** nach `v6/`, dazu `ln -s recordings tests/messungen`. Ohne die letzten beiden sind `bean-katalog`, `ablauf-abspielen` und `ablauf-tastatur-still` rot, auch mit 5.26.0. Aufruf `node tests/alle.mjs --nur <Namen> --alle --browser chromium --jobs 1`, ohne `--alle` bricht er nach drei roten ab. Nicht mitnehmen: `doku-regeln`, `version-regeln`, `backup-regeln`.
+- **`schnittstelle-regeln` nach jedem Teil in dieser Kopie laufen lassen** (3 s): Sie fand ein selbst geschriebenes Datum in `usedays.js` (R-1.13), das keine Prüfung in AppDesign sah.
+- **Ein Messpunkt braucht die Gegenprobe mit 5.26.0,** bevor etwas als Fehler gilt: Einer schlug auch dort an und kostete eine Suche.
+- **Aufwand:** Teil 1 441.000 Token.
+
 ## 4. Zu beachten
 
 - **`v6/` darf erst auf `main`, wenn eine Version mit der Korrektur in `tests/version.mjs` veröffentlicht ist** und das Reiselogbuch sie lädt.
@@ -52,7 +60,7 @@
 - **Reparatur des Reiselogbuchs vor Etappe 4** nur mit dem Stand von AppDesign vor der Umbenennung (`e504689`).
 - **Hochladen** immer mit `node tools/secrets.mjs --push origin <Zweig>`.
 - **Nutzungsgrenze:** Erinnerungen auf die Rücksetzzeit plus 5 min und alle 2 h, solange ein Agent läuft. Unterbrochene Agenten mit `SendMessage` fortsetzen.
-- **Kette:** 0087 hat Tiefe 1 von 8. Erinnerungen (`send_later`) gehen und gehören zur Sitzung, die neue stellt ihre eigenen.
+- **Kette:** 0088 hat Tiefe 2 von 8. Erinnerungen (`send_later`) gehen und gehören zur Sitzung, die neue stellt ihre eigenen.
 
 ## 5. Entschieden und neu in 0081 und 0082
 
@@ -82,9 +90,9 @@
 ## 8. Starttext
 
 ```
-AppDesign 0088 – Etappe 2, Abschluss von Schritt 2.4
+AppDesign 0089 – Etappe 2, Ende von Schritt 2.4
 
 Prüfe als Allererstes die Umgebung: Liegt WebKit in /opt/pw-browsers, und geht "npm view playwright@1.56.1 version"? Wenn nicht, sag es sofort und hör auf, ohne etwas zu lesen.
 
-Du bist die neue Hauptsitzung und übernimmst von AppDesign 0087. Schritt 2.1 bis 2.3 und alle Teile von Schritt 2.4 sind gebaut und einzeln nachgeprüft, Etappe 2 ist freigegeben. Arbeite im Repo g811141a/AppDesign auf dem Zweig bau-0063-nacht. Hol ihn zuerst frisch (git fetch --deepen=300 origin bau-0063-nacht, dann vorspulen). Lies dort zuerst UEBERGABE.md (auf main steht eine ältere), dann die ganze Zusammenarbeitsmodell.md, dann notes/APD-149 0081 Auftrag Hilfsagenten.md, in den Dateien notes/APD-149 0084 Stand … zu Schritt 2.4 die Abschnitte ‚Offen, mit Empfehlung‘, ‚Vorschläge für die Zentralkern-Architektur‘ und ‚Nachprüfung‘, und vom Umsetzungsplan (notes/rebuild/Umsetzungsplan.md) Kapitel 3 und Kapitel 4, Etappe 2. Beginne sofort mit UEBERGABE.md, Abschnitt 2. Höchstens zwei Hilfsagenten zugleich, keine weiteren Chats. Stell dir Erinnerungen für die Nutzungsgrenze. Nichts veröffentlichen, nichts auf main ohne Ja des Nutzers. Antworte deutsch, per du, kurz und verständlich.
+Du bist die neue Hauptsitzung und übernimmst von AppDesign 0088. Schritt 2.1 bis 2.3 und alle Teile von Schritt 2.4 sind gebaut, der volle Lauf ist grün, Etappe 2 ist freigegeben. Arbeite im Repo g811141a/AppDesign auf dem Zweig bau-0063-nacht. Hol ihn zuerst frisch (git fetch --deepen=300 origin bau-0063-nacht, dann vorspulen). Lies dort zuerst UEBERGABE.md (auf main steht eine ältere), dann die ganze Zusammenarbeitsmodell.md, dann notes/APD-149 0081 Auftrag Hilfsagenten.md, notes/APD-149 0088 Stand Abschluss 2.4.md, in notes/APD-149 0088 Stand Antworten C bis E Teil 1.md und Teil 2.md die Abschnitte ‚Entscheidungen‘ und ‚Offen‘, und vom Umsetzungsplan (notes/rebuild/Umsetzungsplan.md) Kapitel 3 und Kapitel 4, Etappe 2. Beginne sofort mit UEBERGABE.md, Abschnitt 2. Höchstens zwei Hilfsagenten zugleich, keine weiteren Chats. Stell dir Erinnerungen für die Nutzungsgrenze. Nichts veröffentlichen, nichts auf main ohne Ja des Nutzers. Antworte deutsch, per du, kurz und verständlich.
 ```
