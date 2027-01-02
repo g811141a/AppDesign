@@ -22,7 +22,7 @@
 //   unsaved → [id] · error        was noch nicht gespeichert ist und warum. Beides bleibt sichtbar, und die nächste Änderung versucht es mit
 //   kept → true, false            false: Von dem, was nicht gespeichert ist, steht etwas auch in keiner Notiz. Es gibt es nur in diesem Fenster
 //   outdated → true, false        true: Ein anderes Fenster hat die Daten schon in ein neueres Format gebracht. Hier lässt sich nichts mehr speichern, bis neu geladen ist. on('outdated') meldet es einmal
-//   unreadable → [id]             Einträge, die nicht lesbar waren. Sie bleiben unverändert in der Datenbank
+//   unreadable → [id]             Einträge, die nicht lesbar sind und deshalb hier fehlen. Sie bleiben unverändert in der Datenbank, bis unter ihrer Kennung etwas Neues gespeichert wird
 //   view(draw) → { draw(), close() }   zeichnet sofort und merkt sich, was draw mit entries und get liest. Nur wenn sich davon etwas ändert, zeichnet es noch einmal,
 //                                 auch nach mehreren Änderungen nur einmal. draw ändert nichts und benutzt setHtml, damit Feld und Rollbereich dieselben Elemente bleiben
 //   draw()                        zeichnet sofort, was ansteht, statt gleich danach. Zuerst gilt, was receive aufgehoben hat · on('change' { ids, other } | 'save' {} | 'error' { error, ids } | 'write' { changes } oder { replaced: true }, fn) → abmelden
@@ -43,7 +43,7 @@ async function openData({ store, model, useBin = false, device = () => '', check
   // Lesen: zuerst auf das Format der App anheben. Scheitert das, scheitert der Start, denn halb angehoben wäre schlimmer. Dann nachholen, was beim letzten Beenden nicht fertig wurde.
   // Scheitert dieses, ist es in stored trotzdem enthalten
   await store.upgrade(); let error = null; try { await store.recover(); } catch (e) { error = e; }
-  const stored = await store.readAll(), { unreadable } = stored;
+  const stored = await store.readAll(); let unreadable = new Set(stored.unreadable);
   deleted = stored.deleted; for (const [id, record] of Object.entries(stored.entries)) state.set(id, put(id, record));
 
   // Neu zeichnen
@@ -84,7 +84,7 @@ async function openData({ store, model, useBin = false, device = () => '', check
     const ids = [];
     for (const [id, mine] of Object.entries(changes)) {
       const old = state.get(id)?.record ?? null, next = mergeEntry(old, deleted[id] ?? 0, mine);
-      if (next.gone) deleted[id] = next.gone;
+      unreadable.delete(id); if (next.gone) deleted[id] = next.gone;
       if (old && next.entry ? isSameRecord(old, next.entry) : old === next.entry) continue;
       if (next.entry) state.set(id, put(id, next.entry)); else state.delete(id); ids.push(id);
     }
@@ -98,7 +98,8 @@ async function openData({ store, model, useBin = false, device = () => '', check
     return ids;
   };
   // Der Stand aus der Datenbank gilt ganz, denn ein anderes Fenster kann alles durch ein Backup ersetzt haben. Dazu kommt, was hier noch nicht gespeichert ist
-  const assign = ({ entries, deleted: gone }) => {
+  const assign = ({ entries, deleted: gone, unreadable: missing = [] }) => {
+    unreadable = new Set(missing.filter(id => !entries[id]));
     const open = Object.fromEntries(unsaved().map(id => [id, state.get(id)?.record ?? { deleted: deleted[id] }])), before = new Map(state), after = new Map(Object.entries(entries));
     state.clear(); deleted = { ...gone }; for (const [id, record] of after) { const old = before.get(id); state.set(id, old && isSameRecord(old.record, record) ? old : put(id, record)); }
     return [...touch([...new Set([...before.keys(), ...after.keys()])].filter(id => before.get(id) !== state.get(id))), ...apply(open)];

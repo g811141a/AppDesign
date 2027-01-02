@@ -8,6 +8,7 @@
 //   deleted                  je { id, at: Zeitpunkt, purged: true }. Ohne purged liegt er noch in recentlyDeleted, oder nur die Frist war um
 //   settings, settingsAt     was der Benutzer eingestellt hat, { <schlüssel>: Wert } und { <schlüssel>: Zeitpunkt }
 //   reserved                 andere Einträge mit # vorn, aus einer neueren App
+//   unreadable               nur wenn etwas fehlt: je { id } eines Eintrags, der beim Sichern nicht lesbar war, die Notansicht schreibt dazu, was da war (rescuefile.js). Geladen wird daraus nichts
 //   savedAt, savedOn         wann und auf welchem Gerät, schreibt die Bean backup
 // Das Gerät der letzten Änderung steht als ‚#on‘ beim Eintrag, sein Zeitpunkt in metaAt (entry.js). Ältere Dateien haben es nicht
 // Kürzer geht es auch, so schreibt die Notansicht: { id, ...values, metaAt: at }, alles nebeneinander, auch ‚items/<Kennung>/<feld>‘ und ‚#deleted‘. Gelesen wird beides gleich
@@ -34,7 +35,7 @@ function fromRow({ id: _, metaAt, changedAt: __, changedOn: ___, items, itemsAt,
 }
 
 // state: { entries: { id: { values, at } }, deleted: { id: Zeitpunkt } } wie data.state()
-function toBackup({ entries, deleted }, { app, format, list }) {
+function toBackup({ entries, deleted }, { app, format, list, unreadable = [] }) {
   const rows = [], bin = [], gone = [], reserved = [], { [SETTINGS_ID]: settings, [EXPIRED_ID]: expired } = entries;
   for (const [id, record] of Object.entries(entries)) {
     const binned = binOf(record);
@@ -42,7 +43,7 @@ function toBackup({ entries, deleted }, { app, format, list }) {
     else { bin.push({ id, item: toRow(id, { values: withoutBin(record.values), at: withoutBin(record.at) }), ...binned }); gone.push({ id, at: record.at['#deleted'] ?? 0, ...'on' in binned ? { on: binned.on } : {} }); }
   }
   for (const [id, at] of Object.entries(deleted)) if (!entries[id]) gone.push({ id, at, ...expired?.at[id] === at ? {} : { purged: true } });
-  return { app, format, [list]: rows, recentlyDeleted: bin, deleted: gone, ...settings ? { settings: settings.values, settingsAt: settings.at } : {}, ...reserved.length ? { reserved } : {} };
+  return { app, format, [list]: rows, recentlyDeleted: bin, deleted: gone, ...settings ? { settings: settings.values, settingsAt: settings.at } : {}, ...reserved.length ? { reserved } : {}, ...unreadable.length ? { unreadable: unreadable.map(id => ({ id })) } : {} };
 }
 // Nach checkData (base/checkdata.js) und moreChecks → { entries, deleted } wie oben
 function fromBackup(data, { list }) {

@@ -34,11 +34,12 @@ export const cases = {
   'zwei Sekunden': { views: ['iPad'], head: clock + share, rescue: { app: 'probe', version: '1.0.0' }, app: broken, run: async ({ page, t }) => {
     await page.waitForFunction(() => Object.keys(localStorage).some(k => k.startsWith('probe.journal.'))); const at = ms => page.evaluate(async ms => { await elapse(ms); return Boolean(box()); }, ms);
     t.same('vorher nicht, dann schon', [await at(1900), await at(200)], [false, true]); t.errors();
+    await at(15000); t.same('wegen eines Fehlers erschienen: Im Protokoll steht nur der Fehler', await page.evaluate(async () => { tap('Protokoll teilen'); return JSON.parse(await sent.at(-1).file.text()).errors.map(e => e.type); }), ['TypeError']);
   } },
   // Der Start wartet auf die Texte, wie bei einem sehr langsamen Netz. look(): was die App danach zeigt, mit Lage und Größe
   'fünfzehn Sekunden ohne Fehler': { folder: 'template/v6', head: `${clock}${share}<script>{ const load = window.fetch; window.fetch = (...a) => new Promise(ok => { window.go = () => ok(load(...a)); }); }</script>`, run: async ({ page, open, t }) => {
     await page.waitForFunction(() => window.go); const at = (p, ms) => p.evaluate(async ms => { await elapse(ms); return Boolean(box()); }, ms); t.same('vorher nicht, dann schon', [await at(page, 14900), await at(page, 200)], [false, true]);
-    t.same('zu lesen ist dasselbe', await shown(page, l => l.length === 4), [TITLE, ...NONE]); await page.evaluate(() => setTimeout(() => { throw new Error('x'); })); await at(page, 2100); t.errors(); t.same('ein Fehler danach bringt keine zweite', await page.evaluate(() => document.querySelectorAll('[data-rescue]').length), 1);
+    const log = () => page.evaluate(async () => { tap('Protokoll teilen'); return JSON.parse(await sent.at(-1).file.text()).errors; }); t.same('zu lesen ist dasselbe', await shown(page, l => l.length === 4), [TITLE, ...NONE]); t.same('im Protokoll steht, warum', await log(), [{ type: 'Start hängt', where: [] }]); await page.evaluate(() => setTimeout(() => { throw new Error('x'); })); await at(page, 2100); t.errors(); t.same('ein Fehler danach bringt keine zweite', await page.evaluate(() => document.querySelectorAll('[data-rescue]').length), 1); t.same('im Protokoll stehen dann beide', (await log()).map(e => e.type), ['Start hängt', 'Error']);
     const look = p => p.evaluate(async () => { go(); while (!document.querySelector('#side .side-head')) await pause(); await elapse(1000); await new Promise(requestAnimationFrame); return [box(), ...[...document.querySelectorAll('#side, #app, #side :is(h2, button, .side-list), #app :is(.ad-navigationbar, .rolle, button)')].map(e => { const r = e.getBoundingClientRect(); return [e.id || e.className, r.left, r.top, r.width, r.height].join(' '); })]; });
     const late = await look(page), other = await open({ folder: 'template/v6', head: `${clock}${share}<script>{ const load = window.fetch; window.fetch = (...a) => new Promise(ok => { window.go = () => ok(load(...a)); }); }</script>` }); await other.waitForFunction(() => window.go);
     t.same('die App wird doch noch fertig: Sie ist weg, und die App sieht aus wie sonst', late, await look(other)); t.same('und kommt nicht wieder, auch nach einem schnellen Start nicht', [await at(page, 20000), await at(other, 20000)], [false, false]);
@@ -137,7 +138,9 @@ export const faults = {
   'jedes fehlende Bild': { file: VIEW, find: '!script && (target !== window || isHarmless(event))', replace: 'false', expect: 'halten nichts auf', step: 'wann sie erscheint' },
   'bleibt über der laufenden App': { file: VIEW, find: "if (box) { box.remove(); box = null; document.body?.style.removeProperty('display'); dispatchEvent(new Event('resize')); }", replace: '', expect: 'geht sie wieder weg', step: 'wann sie erscheint' },
   'eine Sekunde': { file: VIEW, find: 'wait = 2000', replace: 'wait = 1000', expect: 'vorher nicht', step: 'zwei Sekunden' },
-  'hängt ohne Fehler: nie': { file: VIEW, find: 'setTimeout(showLate, hang);', replace: '', expect: 'vorher nicht, dann schon', step: HANG },
+  'hängt ohne Fehler: nie': { file: VIEW, find: '}, hang);', replace: '}, 1e9);', expect: 'vorher nicht, dann schon', step: HANG },
+  'Protokoll schweigt dazu': { file: VIEW, find: "errors.push({ type: 'Start hängt', where: [] }); ", replace: '; ', expect: 'im Protokoll steht, warum', step: HANG },
+  'hängt auch bei einem Fehler': { file: VIEW, find: '!ready && !errors.length', replace: '!ready', expect: 'nur der Fehler', step: 'zwei Sekunden' },
   'schon nach zehn Sekunden': { file: VIEW, find: 'hang = 15000', replace: 'hang = 10000', expect: 'vorher nicht, dann schon', step: HANG },
   'eine zweite darüber': { file: VIEW, find: 'if (!ready && !box) show();', replace: 'if (!ready) show();', expect: 'bringt keine zweite', step: HANG },
   'App bleibt ohne Maße': { file: VIEW, find: " dispatchEvent(new Event('resize'));", replace: '', expect: 'sieht aus wie sonst', step: HANG },

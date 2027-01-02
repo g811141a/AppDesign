@@ -43,6 +43,15 @@ export const cases = {
       window.told = async () => { const seen = []; await until(message).catch(() => {}); for (; message(); await sleep(60)) { seen.push(message().split(':')[0]); await shut(); } return seen; }; });
     t.same('‚Backup erstellen‘ rät danach nicht noch einmal dazu', await page.evaluate(async () => { app.backup.create(null); return [await told(), app.backup.today]; }), [['Backup'], true]); t.same('scheitert etwas anderes, steht es weiter da', await page.evaluate(async () => { AD.appearance.preferredColorScheme = 'dark'; return told(); }), ['Nicht gespeichert']);
   } },
+  // Denselben Satz zeigt auch die Datei der Notansicht (rescue.mjs)
+  'unlesbarer Eintrag': { ...one, run: async ({ page, t }) => {
+    const missing = `(${/(In diesem Backup fehlt .*? verloren\.)/}.exec(pops[0])?.[1] ?? null)`, parse = text => { const { savedAt, ...file } = JSON.parse(text); return file; };
+    const whole = await page.evaluate(async () => { await fill(); await boot(); return save(); }); await page.reload(); const text = await page.evaluate(async () => { await raw('put', { alt: 'Rom' }, 'kaputt'); await boot(); await sleep(50); if (message()) await shut(); return save(); });
+    t.same('die Datei nennt ihn, sonst ist sie gleich', [parse(text), Object.keys(JSON.parse(text)).slice(-3), 'unreadable' in parse(whole)], [{ ...parse(whole), unreadable: [{ id: 'kaputt' }] }, ['unreadable', 'savedAt', 'savedOn'], false]);
+    const other = await device(page); await other.evaluate(() => boot()); t.same('beim Laden steht es vor ‚Ersetzen‘', await other.evaluate(async ([text, missing]) => { await load(text, 'Abgleichen'); return [titles(), eval(missing)]; }, [text, missing]), ['A,B', 'In diesem Backup fehlt ein Teil deiner Daten, er war beim Sichern nicht lesbar. Mit ‚Ersetzen‘ ginge er auch hier verloren.']);
+    t.same('ohne Unlesbares steht es nicht da', await other.evaluate(async ([text, missing]) => { await load(text, 'Abgleichen'); return eval(missing); }, [whole, missing]), null); await other.context().close();
+    t.same('hier durch ein ganzes Backup ersetzt: Das nächste nennt nichts mehr', await page.evaluate(async whole => { await load(whole, 'Ersetzen'); return 'unreadable' in JSON.parse(await save()); }, whole), false);
+  } },
   'noch nicht gespeichert ist im Backup': { ...one, run: async ({ page, t }) => {
     t.same('der Stand zu sehen, nicht der aus der Datenbank', await page.evaluate(async () => { await fill(); await boot(); full(true); await set('a', { title: 'nur hier' }); const run = app.unsaved.backup(null); await until(message); await shut(); await run; full(false); return [JSON.parse(files[0]).entries.map(e => e.title), (await raw('get', 'a')).values.title, app.unsaved.state]; }), [['nur hier', 'B'], 'A', 'open']);
   } },
@@ -157,7 +166,9 @@ export const faults = {
   'Gerät nicht gemerkt': { file: D, find: 'sign = record => signed(record, device());', replace: 'sign = record => record;', expect: 'hier und im anderen Fenster', step: 'Gerät der letzten Änderung' },
   'Gerät gilt als Änderung': { file: G, find: "k !== 'changedOn' && ", replace: '', expect: 'der Bericht nennt es', step: 'Gerät der letzten Änderung' },
   'Bericht ohne Gerät': { file: G, find: 'on: time === lastChange(at) ? deviceOf(record) : null', replace: 'on: null', expect: 'der Bericht nennt es', step: 'Gerät der letzten Änderung' },
-  'Datei aus der Datenbank statt von hier': { file: F, find: 'contents: () => toBackup(data().state(), options())', replace: 'contents: () => ({ ...fileNow(), entries: [] })', expect: 'der Stand zu sehen', step: 'noch nicht gespeichert ist im Backup' },
+  'Datei aus der Datenbank statt von hier': { file: F, find: 'contents: () => toBackup(data().state(), { ...options(), unreadable: data().unreadable })', replace: 'contents: () => ({ ...fileNow(), entries: [] })', expect: 'der Stand zu sehen', step: 'noch nicht gespeichert ist im Backup' },
+  'Unlesbares verschwiegen': { file: F, find: '{ ...options(), unreadable: data().unreadable }', replace: 'options()', expect: 'die Datei nennt ihn', step: 'unlesbarer Eintrag' },
+  'Unlesbares bleibt für immer genannt': { file: 'flow/data.js', find: 'unreadable = new Set(missing.filter(id => !entries[id]));', replace: '', expect: 'nennt nichts mehr', step: 'unlesbarer Eintrag' },
   'Einstellungen dieses Geräts in der Datei': { file: B, find: 'store()?.contents?.() ?? data()', replace: 'data()', expect: 'vorher die Kachel', step: 'letztes Backup gilt für dieses Gerät' },
   'letztes Backup nicht gemerkt': { file: F, find: 'storagePort.writeNow(key, JSON.stringify(own));', replace: '', expect: 'übersteht den Neustart', step: 'letztes Backup gilt für dieses Gerät' },
   'Ersetzen führt zusammen': { file: F, find: '{ replace: overwrite }', replace: '{}', expect: 'wieder genau der Stand von damals', step: 'erstellen und ersetzen' },

@@ -18,7 +18,7 @@ syncViews = (sync, { subLabel = null } = {}) => {
   const unitNow = subNouns ?? ['Tag', 'Tage'], hasSubs = unitNow.length > 0;
   // Kommt das Backup aus der Zukunft, geht eine der beiden Uhren falsch (Zentralkern-Architektur 11.7, seit Schritt 2.3). Die Uhrzeit des Backups steht schon darüber
   const clockText = savedAt => !clockIsOff(savedAt) ? '' : `<br><br>⚠️ <b>Eine Uhr geht falsch:</b> Auf diesem ${deviceName()} zeigt sie ${whenText(Date.now())}. Beim Abgleichen kann deshalb eine ältere Änderung gelten. Stell die Uhr richtig und erstell das Backup neu.`;
-  // incomplete setzt nur der Ablauf (flow/backup.js): Die Notansicht konnte beim Sichern nicht alles lesen
+  // incomplete setzt nur der Ablauf (flow/backup.js): Die App oder ihre Notansicht konnte beim Sichern nicht alles lesen
   const INCOMPLETE = '<br><br>In diesem Backup fehlt ein Teil deiner Daten, er war beim Sichern nicht lesbar. Mit ‚Ersetzen‘ ginge er auch hier verloren.';
   // R-9.2: Abfrage beim Laden eines Backups – Zeitpunkt und Gerät, neuer oder älter, kurze Erklärung der Wege.
   function question(local, remote, savedAt, savedOn, unit = 'Tag') {

@@ -41,14 +41,14 @@ flowTasks.push({
     const loading = (steps, options) => flow.app.progress.run(steps, { title: 'Backup wird geladen', done: 'Backup geladen', unit: nouns[steps.length === 1 ? 0 : 2], retries: 0, ...options });
     const storage = {
       // So kennt ihn die Bean: die Liste, ‚Zuletzt gelöscht‘ und Vermerke wie in der Datei, aber die Einstellungen dieses Geräts
-      get data() { return { ...fileNow(), settings: device.data.settings }; }, save: () => device.save(), contents: () => toBackup(data().state(), options()),
+      get data() { return { ...fileNow(), settings: device.data.settings }; }, save: () => device.save(), contents: () => toBackup(data().state(), { ...options(), unreadable: data().unreadable }),
       // null: abgebrochen
       async prepare(read, { sourceItem }) {
         let state; const steps = []; try { state = raiseBackup(fromBackup(read, options()), read.format, data().format, model, { steps }); if (!await loading(steps, { sourceItem, done: '' })) return null; } catch (e) {
           if (e.name === 'VersionError') throw Object.assign(e, { userText: newerText() });
           reportFrom('backup')(e); throw new Error('');                                // ein Fehler im Programm der App, dem Benutzer sagt der Text nichts
         }
-        return { ...toBackup(state, options()), state, incomplete: Array.isArray(read.unreadable) };   // rescuefile.js nennt dort, was fehlt
+        return { ...toBackup(state, options()), state, incomplete: Array.isArray(read.unreadable) };   // dort steht, was beim Sichern nicht lesbar war (backupfile.js)
       },
       async replace({ state, changes = allChanges(state), steps = [] }, { overwrite, sourceItem }) {
         try { return await loading(steps, { sourceItem, last: () => data().load(changes, { replace: overwrite }) }); } catch (e) {
