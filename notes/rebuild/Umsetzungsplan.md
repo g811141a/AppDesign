@@ -1,6 +1,6 @@
 # Umsetzungsplan AppDesign 6
 
-**Version 1.2.6** · Stand 02.01.2027 · freigegeben
+**Version 1.3.0** · Stand 02.01.2027 · freigegeben
 
 ## 0. Wozu dieser Plan
 
@@ -200,8 +200,8 @@ Alle anderen Dokumente behalten ihren Namen. `README - Designrichtlinie Reiselog
 | 2.2 Ring auflösen | neun Beans, vier Ursachen (Kapitel 5) | kein Ring mehr, Gesten verhalten sich wie vorher |
 | 2.3 Anschlüsse | Gerätezugriffe nach `ports/`, Speicher in der Datenbank des Browsers (11.2, mit den festen Fällen aus `browser.mjs`: zwei Fenster, großer Eintrag, Foto, Abbruch, Gelöschtes), Abgleich mit den 24 Fällen und ausgedachten Fällen von fast-check (`generated.mjs`), dazu Zeitzonen und falsch gehende Uhren (Zentralkern-Architektur 11.7), feste Fehlernamen (10), Dateien zuerst ganz prüfen (11.5) | keine Bean spricht direkt mit dem Gerät, belegt durch die Prüfung der Schichten |
 | 2.4 Ablauf | Container, Beschreibung, Einstellungen, Navigation, Vorgänge, fester Weg jedes Befehls (6.9), eine Uhr für Zeitgesteuertes (6.1), Fehlerprotokoll mit technischer Auskunft (16.2), Notansicht (16.7) | die Vorlage läuft ohne eigene Verdrahtung; mit eingebautem Startfehler erscheint die Notansicht, und ihr Backup lässt sich laden |
-| 2.5 Übrige Beans | Teile ohne Bean (Kapitel 6) und die restlichen Beans umbauen, dabei alle Meldungen nach den vier Regeln (APD-204) und die gemeinsamen Regeln aus Zentralkern-Architektur 8.12 bis 8.16; alle Eingabefelder bekommen dieselben Namen (7.9), z. B. wird `text` bei `textview` zu `value` | jede Bean lädt allein mit dem, was ihr Steckbrief nennt; kein Verstoß gegen die Schichten ist übrig |
-| 2.6 **Usertest im Bean-Katalog** | Wischen, langes Drücken, Ziehen, Tastatur, Drehen auf iPhone und iPad, falls vorhanden auch mit angeschlossener Tastatur | du meldest ok |
+| 2.5 Übrige Beans | Teile ohne Bean (Kapitel 6) und die restlichen Beans umbauen, dabei alle Meldungen nach den vier Regeln (APD-204) und die gemeinsamen Regeln aus Zentralkern-Architektur 8.12 bis 8.16; alle Eingabefelder bekommen dieselben Namen (7.9), z. B. wird `text` bei `textview` zu `value`. **In zwei Hälften:** zuerst alles, was man mit dem Finger bedient (Gesten, Fenster, Menüs, Felder, Meldungen), dann Schritt 2.6, danach die übrigen | jede Bean lädt allein mit dem, was ihr Steckbrief nennt; kein Verstoß gegen die Schichten ist übrig |
+| 2.6 **Usertest im Bean-Katalog** | Wischen, langes Drücken, Ziehen, Tastatur, Drehen auf iPhone und iPad, falls vorhanden auch mit angeschlossener Tastatur. Kommt nach der ersten Hälfte von 2.5, dabei wird die Dauer des Starts am Gerät gemessen | du meldest ok |
 
 Ab Schritt 2.5 können mehrere gleichzeitig arbeiten, Hilfsagenten oder weitere Sitzungen (Zusammenarbeitsmodell 0 Nr. 30 und 35). Weitere Sitzungen gibt es nur mit deinem Ja.
 
@@ -368,6 +368,7 @@ Die übrigen offenen Themen gehen im Umbau auf: APD-149, APD-136 und APD-142 (Sc
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 1.3.0 | 02.01.2027 | Schritt 2.5 in zwei Hälften, der Usertest 2.6 dazwischen, mit Messung des Starts am Gerät (Nutzer 02.01.2027, Sitzung AppDesign 0089, im Fenster) |
 | 1.2.6 | 02.01.2027 | Nur der Stand: Schritt 2.4, Ablauf gebaut, die neue Vorlage läuft ohne eigene Verdrahtung (`notes/APD-149 0084 Stand 2.4 Teil A` bis `E`, `notes/APD-149 0088 Stand Abschluss 2.4.md`) |
 | 1.2.5 | 01.01.2027 | Nur der Stand: Schritt 2.3, alle Anschlüsse gebaut (`notes/APD-149 0083 Stand Hilfsagenten.md`) |
 | 1.2.4 | 31.12.2026 | Nur der Stand: Schritt 2.2, beide Ringe aufgelöst (5) |

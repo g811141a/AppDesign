@@ -12,19 +12,14 @@
 - **Offen in 2.4:** die Nachprüfung von Teil 2, der Rest des Reiselogbuchs mit `v6/` (WebKit ganz), die PDFs.
 - **Zentralkern-Architektur 1.3.0** (Text fertig bis auf drei Wortlaute aus Teil 2, PDF fehlt, `architektur --check` ist deshalb rot), **Umsetzungsplan 1.2.6** (PDF fehlt), Zusammenarbeitsmodell 3.36.0. Designmodell 8 hat die freigegebene Regel zum leeren Lesefeld, gebaut wird sie in 2.5.
 
-## 2. Nächster Schritt (sofort beginnen)
+## 2. Nächster Schritt (Stand 0089, 02.01.2027 früh)
 
-1. **Umgebung prüfen** und einrichten wie in `CLAUDE.md`: WebKit, `npm view playwright@1.56.1 version`, ReiseLogBuch klonen (`git clone`, ohne Anhängen), Playwright und Verweise, dann `node tools/layers.mjs --check` und `node tests/bean.mjs decimal --view iPad --theme light` in beiden Browsern.
-2. **Erledigt, nur zur Kenntnis:** `hig` ist mit `v6/` am iPhone rot, das ist gewollt. Seine Prüfdaten liegen 15 min in der Zukunft, darauf weist ‚Backup laden‘ seit 2.3 hin (`967cac5`, freigegeben), und `hig` kennt das Fenster nicht. In Etappe 4 mitziehen, wie den Titel in `backup-regeln`. Der Teil nach dieser Stelle ist damit am iPhone nicht geprüft: In der Kopie in `hig.mjs` `Date.now() + 9e5` auf die Vergangenheit stellen, dann läuft er.
-3. **Teil 2 nachprüfen** wie jeden Teil: eigene eingebaute Fehler, Bild und Muster ansehen. Stand: `notes/APD-149 0088 Stand Antworten C bis E Teil 2.md`. Bei Teil 1 blieben 9 von 16 unbemerkt, alle werden jetzt rot.
-4. **Reiselogbuch in einer Kopie mit `v6/` fertig prüfen** (Abschnitt 3a): `hig` mit Textgrößen und Bedienungshilfen in Chromium, danach alles in WebKit, `alert` bricht jetzt lange Titel um.
-5. **Dokumente:** die drei Wortlaute aus Teil 2 (5.2, 16.7), dann PDFs von Zentralkern-Architektur und Umsetzungsplan (Abschnitt 6).
-6. **Dem Nutzer vorlegen,** eine Datei, dann ein Fenster:
-   - die Zahlen aus 2.1 bis 2.4 und die neue Entscheidung zu 2.5
-   - Muster ‚Unterpunkt löschen‘ (`notes/APD-149 0088 Muster Unterpunkt löschen.png`)
-   - Wortlaute, die in Teil 1 nötig waren und nicht im Muster standen (Stand-Datei Teil 1, ‚Offen‘ Nr. 1)
-   - die offenen Punkte aus Teil 2 mit Empfehlung
-   - der Start: 104 statt 59 ms in Chromium, 156 statt 82 ms in WebKit, keine einzelne Ursache. Empfehlung: im Usertest 2.6 am Gerät messen
+**Schritt 2.4 ist abgeschlossen,** Einzelheiten und Entscheidungen: `notes/APD-149 0089 Stand Abschluss 2.4.md`. Schritt 2.5 läuft in zwei Hälften, der Usertest 2.6 kommt dazwischen (Nutzer 02.01.2027). Aufträge: `notes/APD-149 0089 Auftrag 2.5 Erste Hälfte.md`.
+
+1. **Teil 1 und 2** laufen bei zwei Hilfsagenten. Stand in `notes/APD-149 0089 Stand 2.5 Teil 1.md` und `Teil 2.md`. Jeden Teil mit eigenen eingebauten Fehlern nachprüfen.
+2. **Teil 3 bis 5** danach, höchstens zwei zugleich, Aufträge vorher ergänzen.
+3. **Reiselogbuch in einer Kopie** (Abschnitt 3a) nach Teil 2 und am Ende der Hälfte. Bekannt rot: `bean-katalog` iPad und iPhone (auch mit `main`), `backup-regeln` und `bausteine-pruefseite` Werte (alter Titel). `hig` Text 14 in WebKit muss nach Teil 2 grün sein.
+4. **Dann fragen,** ob `v6/` für den Usertest veröffentlicht wird (Abschnitt 4, erster Punkt beachten).
 
 ## 3. Für Etappe 2
 

@@ -27,6 +27,17 @@ Läuft. In `hig.mjs` der Kopie stehen die Prüfdaten in der Vergangenheit statt 
 
 - **`bean-katalog` (iPad, iPhone) ist rot, aber nicht wegen `v6/`:** Mit dem veröffentlichten `main` bricht es an derselben Stelle ab. Die Prüfung aus 5.26.0 sucht `#bkArchitecture`, seit 5.27.0 heißt das Element anders. Löst sich, sobald das Reiselogbuch eine neuere Fassung lädt. Der Katalog lädt außerdem `v5/`, über `v6/` sagt er hier nichts.
 
-## Vorgelegt
+- **Gewollt, nur ein anderer Titel:** `bausteine-pruefseite` (Werte) erwartet ‚Speichern fehlgeschlagen‘, gesehen ‚Nicht gespeichert‘. Wie `backup-regeln`, in Etappe 4 mitziehen.
+- **`hig` Text 14 in WebKit, iPhone quer: alter Fehler in `menu`, `placeAt`.** Die Sprechblase ‚Backup laden‘ ragt 1 px über den unteren sicheren Rand. `fit` vergleicht den Platz mit `scrollHeight`, darin fehlt der Rahmen (je 1 px). Liegt die Höhe höchstens 2 px unter dem Platz, wird nicht begrenzt. Nachgestellt mit 5.26.0 und mit `v6/`: unterer Rand 74 und 75 px, Text 14. Mit `v6/` trifft es in `hig` zufällig genau diese Höhe, weil die Datei dort aus der Zukunft kommt und der Absatz zur Uhr dazukommt. Kein Datenverlust. Behebung mit `menu` in Schritt 2.5, zusammen mit APD-207.
+- **Bis 05:55 UTC fertig:** WebKit ganz, alles andere grün. Chromium läuft noch (rund 20 Prüfdateien).
 
-`notes/APD-149 0089 Fragen Abschluss 2.4.html`, vier Fragen: Schritt 2.5, Muster ‚Unterpunkt löschen‘, Wortlaute aus Teil 1, kleine offene Punkte.
+## Entschieden (Nutzer 02.01.2027, Sitzung AppDesign 0089, im Fenster)
+
+`notes/APD-149 0089 Fragen Abschluss 2.4.html`, alle vier Empfehlungen angenommen:
+
+1. **Schritt 2.5 in zwei Hälften:** zuerst die Bedienung, dann der Usertest 2.6 mit Messung des Starts am Gerät, danach die übrigen Beans. Für den Usertest muss `v6/` veröffentlicht sein, dafür gibt es eine eigene Frage.
+2. **Muster ‚Unterpunkt löschen‘** wird so gebaut.
+3. **Wortlaute aus Teil 1** gelten alle.
+4. **Kleine Punkte:** a (normales Backup nennt Unlesbares) und b (Protokoll nennt ‚Start hängt‘) werden gebaut, c bis f bleiben.
+
+Aufträge: `notes/APD-149 0089 Auftrag 2.5 Erste Hälfte.md`.
