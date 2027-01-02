@@ -295,7 +295,7 @@ await part('Daten: lesen', 'data.js', async () => {
   // Was danach unter derselben Kennung steht, ist wieder lesbar
   const bad = async () => { const port = memoryPort(); port.spoil('probe', 'x', 5); port.spoil('probe', 'y', 5); return setup({ port, entries: two() }); }, all = async run => { const s = await bad(); await run(s); return s.data.unreadable; };
   is('bleibt so lange genannt, bis dort etwas Neues steht', [await all(({ data }) => data.update('a', e => { e.title = 'A2'; })), await all(({ data }) => data.add({ id: 'x', title: 'X' })), await all(({ data }) => data.receive({ x: E({ title: 'X' }), y: { deleted: 9 } })), await all(({ data }) => data.load({ y: E({ title: 'Y' }) })), await all(({ data }) => data.refresh())], [['x', 'y'], ['y'], [], ['x'], ['x', 'y']]);
-  is('ein Backup ersetzt alles: nichts mehr unlesbar', await all(({ data }) => data.load({ a: E({ title: 'A' }) }, { replace: true })), []);
+  const now = []; is('ein Backup ersetzt alles: nichts mehr unlesbar, schon bevor noch einmal gelesen ist', [await all(({ data }) => { data.on('write', () => now.push(data.unreadable)); return data.load({ a: E({ title: 'A' }) }, { replace: true }); }), now], [[], [[]]]);
   const later = await bad(); later.port.spoil('probe', 'a', 5); await later.data.refresh(); is('erst jetzt unlesbar geworden, aber hier noch ganz: fehlt nicht', [later.data.unreadable, later.data.get('a').title], [['x', 'y'], 'A']);
   is('ohne Untereinträge im Modell', Object.keys((await setup({ entries: two(), model: { fields: {} } })).data.get('a')), ['title', 'id', 'changedAt']);
 });
@@ -639,6 +639,7 @@ await part('Befehl: ein Untereintrag', 'command.js', async () => {
   is('es gibt ihn oder seinen Eintrag nicht mehr', [await s.run(erase, { entry: 'a', item: 'i' }), await s.run(erase, { entry: 'weg', item: 'i' }), await s.run(erase, { entry: 'b', item: 'i' }), s.writes.length], [{ outcome: 'gone' }, { outcome: 'gone' }, { outcome: 'gone' }, 1]);
   const late = await commands(two(), { confirm: async () => { late.data.update('a', e => { e.items = e.items.filter(i => i.id !== 'i'); }); return true; } }); is('während der Frage woanders gelöscht', [await late.run(erase, { entry: 'a', item: 'i' }), list(late)], [{ outcome: 'gone' }, 'Schal']);
   const own = await commands({ entries: { a: E({ title: 'A', item: 'x', entry: 'y' }) } }); let got; is('ein Eintrag mit Feldern dieses Namens ist ein Eintrag', [await own.run({ execute: (e, _, i) => { got = [e.id, i]; } }, own.data.get('a')), got], [{ outcome: 'done' }, ['a', undefined]]);
+  const flat = await commands({ model: { entry: 'trip', fields: { title: {} } } }); is('eine App ohne Untereinträge', [await flat.run({ execute() {} }, 'a'), await flat.run({ execute() {} }, { entry: 'a', item: 'i' })], [{ outcome: 'done' }, { outcome: 'gone' }]);
 });
 await part('Befehl: scheitert und geht ganz zurück', 'command.js', async () => {
   const s = await commands(), before = [s.all(), await s.store.readAll()]; const many = d => { d.add({ title: 'Neu' }); d.remove('b'); d.update('a', e => { e.title = 'A2'; e.items.push({ title: 'Hut' }); }); };

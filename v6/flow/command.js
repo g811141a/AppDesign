@@ -17,7 +17,7 @@ async function runCommand(command, target, { data, model, app = {}, allowed = ()
   const { id, item: itemId } = targetOf(target), change = data.transaction(); let entry = null, item;
   const refusal = () => {
     entry = data.get(id);
-    item = itemId === undefined ? undefined : entry?.items?.find(i => i.id === itemId);
+    item = entry?.items?.find(i => i.id === itemId);
     if (id !== undefined && !entry || itemId !== undefined && !item) return { outcome: 'gone' };
     const reason = allowed(command) ? command.available?.(entry, item) : 'right';
     return reason ? { outcome: 'refused', reason } : null;
