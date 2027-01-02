@@ -2,7 +2,7 @@
 
 // Nennt die App sidebarlist in uses, zeichnet der Ablauf ihre Seiten selbst und gibt sie der Navigation (flow.views). Ohne sidebarlist zeichnet die App, was sie in einer eigenen Aufgabe angibt
 //   Liste     Titel, Anzahl, ‚plus‘ und Mehr, Zeilen nach Titel sortiert, mit list.detail der App · searchfield: Suche in allen · recentlydeleted: ‚Zuletzt gelöscht‘ · backup: Kachel
-//   Inhalt    Titel, list.detail und die Zeilen aus detail.sections der App, [{ items, row: Untereintrag → { title, value } }]. Antippen öffnet das Fenster (form.js)
+//   Inhalt    Titel, list.detail und die Zeilen aus detail.sections der App, [{ items, row: Untereintrag → { title, value } }]. Antippen öffnet das Fenster (form.js), langes Drücken oder Rechtsklick ein Menü: bearbeiten und löschen
 //   Mehr      in der Liste auch ‚Über diese App‘ · Suchen, Anlegen, Bearbeiten, die Befehle der App, Löschen · quicklook mit output der App: Teilen. output(Eintrag, Hilfen) → { name, html }, html steht unter .rt
 // Hilfen für die Funktionen der App: { text, language, esc }. Was eine Zeile zeigt, ist Text, kein HTML.
 // Gesucht wird im Titel und in Textfeldern der Untereinträge, soweit ihre Zeile sie zeigt, ohne Untereinträge in den Textfeldern des Eintrags. So stimmt ‚1 von N‘ mit dem überein, was gelb ist.
@@ -10,6 +10,14 @@
 // Die Wörter hier gehören AppDesign, was vom Geschlecht eines Worts abhängt, kommt aus den Formen in texts/<Sprache>.json (texts.js)
 const VIEW_BEANS = ['splitview', 'navigationbar', 'commands', 'validation', 'autosave'], ROW_NAMES = ['title', 'value'];
 const viewsStop = new WeakMap();
+// Die Zeilen eines Eintrags, [{ item, title, value }]. Ohne detail zeigt jede den Namen des Untereintrags
+function rowsOfEntry({ text, language, description }, entry) {
+  const { model: { items: sub } } = description, rowOf = (row, item) => { const r = row(item), wrong = Object.keys(r).find(k => !ROW_NAMES.includes(k)); if (wrong) throw new Error(`detail.sections, row: ${notThere(wrong, ROW_NAMES)}`); return { title: String(r.title ?? ''), value: 'value' in r ? String(r.value ?? '') : null }; };
+  const sections = description.detail?.sections?.(entry, { text, language, esc }) ?? (sub ? [{ items: entry.items, row: item => ({ title: titleOf(item, sub) }) }] : []);
+  return sections.flatMap(({ items, row }) => items.map(item => ({ item, ...rowOf(row, item) })));
+}
+// So heißt ein Untereintrag in seinem Fenster und in der Frage vor dem Löschen: wie in seiner Zeile, ohne Titel sein Wort
+const itemTitle = (flow, entry, item) => rowsOfEntry(flow, entry).find(r => r.item.id === item.id)?.title || flow.text(flow.description.model.items.entry, { form: 'one' });
 // Der Name eines Eintrags: das Feld title, sonst das erste. Was ein altes Backup als Zahl mitbringt, ist hier Text
 const titleField = ({ fields }) => Object.hasOwn(fields, 'title') ? 'title' : Object.keys(fields)[0], titleOf = (part, model) => String(part?.[titleField(model)] ?? '');
 flowTasks.push({
@@ -22,10 +30,7 @@ flowTasks.push({
     const detailOf = entry => description.list?.detail?.(entry, tools) ?? '', title = entry => titleOf(entry, model), sorted = () => [...data.entries].sort((a, b) => title(a).localeCompare(title(b), flow.language));
     const current = () => data.get(nav()?.current ?? '') ?? null, inList = () => split.isCollapsed && split.topColumn === 'primary', redraw = () => nav()?.draw();
 
-    // Zeilen des Inhalts. Ohne detail zeigt jede den Namen des Untereintrags
-    const sectionsOf = entry => description.detail?.sections?.(entry, tools) ?? (sub ? [{ items: entry.items, row: item => ({ title: titleOf(item, sub) }) }] : []);
-    const rowOf = (row, item) => { const r = row(item), wrong = Object.keys(r).find(k => !ROW_NAMES.includes(k)); if (wrong) throw new Error(`detail.sections, row: ${notThere(wrong, ROW_NAMES)}`); return { title: String(r.title ?? ''), value: 'value' in r ? String(r.value ?? '') : null }; };
-    const rowsOf = entry => sectionsOf(entry).flatMap(({ items, row }) => items.map(item => ({ item, ...rowOf(row, item) })));
+    const rowsOf = entry => rowsOfEntry(flow, entry);
     const textFields = ({ fields }) => Object.keys(fields).filter(f => ['text', 'textview'].includes(fields[f].type)), isSearched = (shown, item) => Boolean(shown) && textFields(sub).some(f => item[f] === shown);
 
     // Suche: im Eintrag mit Pfeilen, in der Liste ohne. Ein Begriff gilt für beide, sind beide offen (15.4)
@@ -42,14 +47,14 @@ flowTasks.push({
     const addEntry = source => openForm(flow, { title: word('new'), source, done: id => nav().open(id) });
     const editEntry = (entry, source) => openForm(flow, { entry, title: `${word('one')} bearbeiten`, source });
     const addItem = (entry, source) => openForm(flow, { entry, isItem: true, title: word('new', sub), sub: title(entry), source });
-    const editItem = (entry, item) => openForm(flow, { entry, item, isItem: true, title: rowsOf(entry).find(r => r.item.id === item.id)?.title || word('one', sub), sub: title(entry), source: itemSource(item.id) });
+    const editItem = (entry, item) => openForm(flow, { entry, item, isItem: true, title: itemTitle(flow, entry, item), sub: title(entry), source: itemSource(item.id) });
 
     // Befehle und Menüs. Löschen geht den festen Weg (command.js). Ohne ‚Zuletzt gelöscht‘ wäre es endgültig, dann wird gefragt
-    const bean = create('commands', { context: { get entry() { return current(); } } }), own = (description.commands ?? []).map(c => c.id), DELETE = `${model.entry}.delete`, more = { command: 'more' };
+    const bean = create('commands', { context: { get entry() { return current(); } } }), own = (description.commands ?? []).map(c => c.id), DELETE = `${model.entry}.delete`, DELETE_ITEM = sub && `${sub.entry}.delete`, more = { command: 'more' };
     const sourceOf = x => x.row ? rowSource(x.entry.id) : more;
     bean.add({ id: 'flow.add', label: word('new'), icon: 'plus', execute: () => addEntry({ command: 'flow.add' }) }).add({ id: 'flow.edit', label: `${word('one')} bearbeiten`, icon: 'pencil', execute: x => editEntry(x.entry, sourceOf(x)) });
-    if (sub) bean.add({ id: 'flow.addItem', label: word('new', sub), icon: 'plus', execute: x => addItem(x.entry, more) });
-    offs.push(app.commands.connect(bean)); const others = own.filter(id => id !== DELETE);
+    if (sub) bean.add({ id: 'flow.addItem', label: word('new', sub), icon: 'plus', execute: x => addItem(x.entry, more) }).add({ id: 'flow.editItem', label: `${word('one', sub)} bearbeiten`, icon: 'pencil', execute: x => { nav().open(x.entry, x.item); } }).menu('item', [['flow.editItem'], [DELETE_ITEM]]);
+    offs.push(app.commands.connect(bean)); const others = own.filter(id => id !== DELETE && id !== DELETE_ITEM);
     const outputOf = entry => { const { name: file, html } = description.output(entry, tools); return { title: 'Ausgabe', name: file || name, css: outputCss('.rt'), html: `<div class="rt">${html}\n<p class="created">${esc(name)} ${esc(description.version)}</p></div>` }; };
     const hasOutput = Boolean(description.output) && has('quicklook'); if (hasOutput) create('quicklook', { item: () => current() && outputOf(current()), commands: bean, ...app.backup ? { backup: app.backup } : {} });
     const inMeasure = { kopf: '#bar', such: '#app [data-ad-bean=searchfield]', tag: '#app .irow', lkopf: '.side-head', lsuch: '#side [data-ad-bean=searchfield]' };
@@ -84,8 +89,9 @@ flowTasks.push({
       bin.on('restore', ({ id, origin }) => { if (origin === 'notice') nav().open(id); else if (!bin.items.length) nav().open(null); }), bin.on('purge', () => { if (!bin.items.length) nav().open(null); }));
 
     // Inhalt
+    let presses = null;                                                            // langes Drücken auf die Zeilen, die gerade dastehen
     const bar = create('navigationbar', { element: content, ...itemSearch ? { searchfield: itemSearch } : {}, commands: bean });
-    const page = (html, more) => { Object.assign(bar, { title: '', trailingItems: [], backTitle: word('other'), ...more }); setHtml(content, `${bar.html()}<div class="rolle" id="rolle">${html()}</div>`); bar.refresh(); presentation.refresh(); };
+    const page = (html, more) => { presses?.close(); presses = null; Object.assign(bar, { title: '', trailingItems: [], backTitle: word('other'), ...more }); setHtml(content, `${bar.html()}<div class="rolle" id="rolle">${html()}</div>`); bar.refresh(); presentation.refresh(); };
     const headHtml = (entry, words = []) => `<h1>${markWords(esc(title(entry)), words)}</h1>${detailOf(entry) ? `<p class="hint">${esc(detailOf(entry))}</p>` : ''}`;
     const rowsHtml = (rows, words, readOnly = false) => {
       const mark = (shown, item) => words.length && isSearched(shown, item) ? markWords(esc(shown), words) : esc(shown), tag = readOnly ? 'div' : 'button';
@@ -100,7 +106,16 @@ flowTasks.push({
       page(() => headHtml(entry, words) + (rows.length ? rowsHtml(rows, words) : found && !found.length ? searchUnavailableHtml(itemSearch.text.trim()) : sub ? emptyItems() : ''),
         { title: title(entry), trailingItems: [[...hasOutput ? [{ command: 'output', id: 'shareBtn' }] : [], { command: 'more', id: 'mainMore' }]] });
       const empty = content.querySelector('#leerPunkt'); if (empty) empty.onclick = () => addItem(entry, { sourceItem: '#leerPunkt' });
-      for (const row of content.querySelectorAll('.irow')) row.onclick = () => { nav().open(entry, row.dataset.id); };
+      // Beim Tippen in der Suche bleiben die Elemente stehen und bekommen einen anderen Untereintrag (setHtml), deshalb zählt data-id erst beim Drücken
+      const openMenu = row => {
+        const now = data.get(entry.id), item = now?.items.find(i => i.id === row.dataset.id);
+        if (item) presentation.present('menu', bean.items('item', { place: 'context', ctx: { entry: now, item, sourceView: row } }), { sourceItem: row, align: 'beside' });
+      };
+      presses = flow.container.open();
+      for (const row of content.querySelectorAll('.irow')) {
+        const press = presses.create('longpress', { element: row }); press.on('tap', () => { nav().open(entry, row.dataset.id); }); press.on('longpress', () => openMenu(row));
+        row.oncontextmenu = () => openMenu(row);                                   // Maus und Menütaste. Die Ebene des Menüs nimmt der Zeile den Zeiger weg, das beendet das Drücken
+      }
     };
     const drawDeleted = ({ id }) => {
       if (itemSearch) { itemSearch.active = false; itemSearch.text = ''; } last = null; const { item } = data.recentlyDeleted.find(x => x.id === id) ?? {}; if (!item) return;
@@ -109,13 +124,16 @@ flowTasks.push({
     if (app.backup) offs.push(app.backup.on('change', redraw)); if (BRIEFS.appearance) offs.push(appearance.on('change', redraw));
     flow.views = { list: ({ current: id }) => drawList(false, id), deleted: ({ current: id }) => drawList(true, id), entry: drawEntry, deletedEntry: drawDeleted,
       window: ({ entry, item }) => editItem(entry, item), start: (entries, before) => entries.some(e => e.id === before) ? before : sorted()[0]?.id };
-    viewsStop.set(flow, () => { offs.forEach(off => off?.()); toolbarOff?.(); group.close(); });
+    viewsStop.set(flow, () => { offs.forEach(off => off?.()); toolbarOff?.(); presses?.close(); group.close(); });
   },
-  // Löschen bringt der Ablauf mit, auch ohne eigene Seiten: app.commands.run('trip.delete', eintrag)
+  // Löschen bringt der Ablauf mit, auch ohne eigene Seiten: app.commands.run('trip.delete', eintrag) und app.commands.run('item.delete', { entry, item }).
+  // In ‚Zuletzt gelöscht‘ kommen nur ganze Einträge, deshalb wird vor dem Löschen eines Untereintrags immer gefragt
   settings(flow) {
     const { description: { model, uses } } = flow, word = (form, { entry } = model) => flow.text(entry, { form });
     flow.commands.push({ id: `${model.entry}.delete`, role: 'delete', icon: 'trash', final: !uses.includes('recentlydeleted'), label: () => `${word('one')} löschen`,
       question: entry => `‚${titleOf(entry, model)}‘${model.items ? ` mit allen ${word('dative', model.items)}` : ''} löschen? Das kann nicht rückgängig gemacht werden.`, execute: (entry, app) => { app.data.remove(entry); } });
+    if (model.items) flow.commands.push({ id: `${model.items.entry}.delete`, role: 'delete', icon: 'trash', final: true, label: () => `${word('one', model.items)} löschen`,
+      question: (entry, item) => `‚${itemTitle(flow, entry, item)}‘ löschen? Das kann nicht rückgängig gemacht werden.`, execute: (entry, app, item) => { app.data.update(entry, e => { e.items = e.items.filter(i => i.id !== item.id); }); } });
     return {};
   },
   stop(flow) { viewsStop.get(flow)?.(); viewsStop.delete(flow); },

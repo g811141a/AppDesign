@@ -624,6 +624,16 @@ await part('Befehl: nachfragen', 'command.js', async () => {
   let open = false; const held = await commands({ waiting: () => open }, { confirm: async () => { open = true; held.data.receive({ a: { deleted: 1e6 } }); open = false; return true; } }); is('was ein anderes Fenster währenddessen gelöscht hat, ist zuerst dran', [await held.run(erase, 'a'), held.all()], [{ outcome: 'gone' }, ['B']]);
   const without = await commands({}, { confirm: undefined }), r = await without.run(erase, 'a'); is('niemand kann fragen: dann geschieht nichts', [r.outcome, without.all()], ['failed', ['A', 'B']]);
 });
+await part('Befehl: ein Untereintrag', 'command.js', async () => {
+  const two = () => ({ entries: { a: E({ title: 'A', 'items/i/': true, 'items/i/title': 'Hut', 'items/j/': true, 'items/j/title': 'Schal' }), b: E({ title: 'B' }) } }), list = s => s.data.get('a').items.map(i => i.title).join(), seen = [];
+  const erase = { final: true, available: (e, i) => { seen.push(`${e.title} ${i.title}`); return i.title === 'Schal' ? 'fest' : null; }, execute: (e, app, i) => { app.data.update(e, x => { x.items = x.items.filter(y => y.id !== i.id); }); } };
+  const s = await commands(two(), { confirm: async (c, e, i) => { seen.push(`? ${i.title}`); return true; } });
+  is('verfügbar, Frage und Ausführen kennen ihn, und nur er ist weg', [await s.run(erase, { entry: 'a', item: 'i' }), seen, list(s), (await s.saved('a'))['items/j/']], [{ outcome: 'done' }, ['A Hut', '? Hut', 'A Hut'], 'Schal', true]);
+  is('mit dem Untereintrag selbst, der Grund gilt für ihn', await s.run(erase, { entry: s.data.get('a'), item: s.data.get('a').items[0] }), { outcome: 'refused', reason: 'fest' });
+  is('es gibt ihn oder seinen Eintrag nicht mehr', [await s.run(erase, { entry: 'a', item: 'i' }), await s.run(erase, { entry: 'weg', item: 'i' }), await s.run(erase, { entry: 'b', item: 'i' }), s.writes.length], [{ outcome: 'gone' }, { outcome: 'gone' }, { outcome: 'gone' }, 1]);
+  const late = await commands(two(), { confirm: async () => { late.data.update('a', e => { e.items = e.items.filter(i => i.id !== 'i'); }); return true; } }); is('während der Frage woanders gelöscht', [await late.run(erase, { entry: 'a', item: 'i' }), list(late)], [{ outcome: 'gone' }, 'Schal']);
+  const own = await commands({ entries: { a: E({ title: 'A', item: 'x', entry: 'y' }) } }); let got; is('ein Eintrag mit Feldern dieses Namens ist ein Eintrag', [await own.run({ execute: (e, _, i) => { got = [e.id, i]; } }, own.data.get('a')), got], [{ outcome: 'done' }, ['a', undefined]]);
+});
 await part('Befehl: scheitert und geht ganz zurück', 'command.js', async () => {
   const s = await commands(), before = [s.all(), await s.store.readAll()]; const many = d => { d.add({ title: 'Neu' }); d.remove('b'); d.update('a', e => { e.title = 'A2'; e.items.push({ title: 'Hut' }); }); };
   const same = async () => [s.all(), await s.store.readAll()];

@@ -9,7 +9,7 @@ const blame = (error, id) => { if (canBlame(error) && !blamed.has(error)) blamed
 // Was ein Schritt nennen darf: diese Wörter, Beans, Aufgaben, und aus der Beschreibung die Namen der Einträge und Befehle
 const STEP_ACTIONS = ['start', 'ready', 'stop', 'run', 'change', 'receive', 'settings', 'show', 'hide', 'day', 'open', 'close', 'alert', 'popover', 'sheet', 'menu', 'submenu', 'activity', 'back', 'link', 'reload'];
 function namesOf({ model, commands }, tasks, own) {
-  return new Set([...STEP_ACTIONS, ...Object.keys(BRIEFS), ...own.map(b => b.id), ...tasks.map(t => t.id), model?.entry, model?.items?.entry, `${model?.entry}.delete`, ...(Array.isArray(commands) ? commands : []).map(c => c?.id)].filter(isFileName));
+  return new Set([...STEP_ACTIONS, ...Object.keys(BRIEFS), ...own.map(b => b.id), ...tasks.map(t => t.id), model?.entry, model?.items?.entry, `${model?.entry}.delete`, `${model?.items?.entry}.delete`, ...(Array.isArray(commands) ? commands : []).map(c => c?.id)].filter(isFileName));
 }
 function hear(event) {
   if (isHarmless(event)) return;

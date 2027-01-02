@@ -47,6 +47,18 @@ export const cases = {
     await button('Abbrechen').click(); await page.waitForFunction(() => ends.length); t.same('Nein ändert nichts', await page.evaluate(() => [titles(), ends]), ['A,B', ['trip.reset a cancelled']]);
     await ask(); await page.getByText('gehen verloren').last().waitFor(); await button('Zurücksetzen').click(); await page.waitForFunction(() => ends.length > 1); t.same('Ja führt aus', await page.evaluate(() => [titles(), ends.at(-1), bar.items('more')[0].red]), ['leer,B', 'trip.reset a done', true]);
   } },
+  'Befehl für einen Untereintrag': { ...one, run: async ({ page, t }) => {
+    t.same('Menü, Ausführen und Grund gehören zu ihm', await page.evaluate(async () => {
+      await boot([{ id: 'item.pack', icon: 'check', available: (e, i) => i ? i.packed ? 'item.pack.done' : null : 'x', execute: (e, app, i) => { app.data.update(e, x => { x.items.find(y => y.id === i.id).packed = true; }); } }]); app.data.update('a', e => { e.items.push({ id: 'i', title: 'Hut' }, { id: 'j', title: 'Schal' }); });
+      const entry = app.data.get('a'), ctx = id => ({ entry: app.data.get('a'), item: app.data.get('a').items.find(i => i.id === id) }), menu = id => bar.items('more', { ctx: ctx(id) }).map(i => i.disabled ?? false); bar.items('more', { ctx: ctx('j') })[0].act(); const second = app.commands.run('item.pack', { entry: 'a', item: 'i' }), third = await app.commands.run('item.pack', { entry, item: 'j' }); await second; await soon();
+      return [app.data.get('a').items.map(i => Boolean(i.packed)), third.outcome, menu('i'), app.commands.reason('item.pack', { entry: 'a', item: 'j' }), app.commands.reason('item.pack', { entry: 'a', item: 'weg' }), ends.length]; }), [[true, true], 'running', [true], 'item.pack.done', '', 2]);
+  } },
+  'Löschen eines Untereintrags ohne eigene Seiten': { ...one, run: async ({ page, t }) => {
+    const button = name => page.getByRole('button', { name, exact: true }).last(); await page.evaluate(async () => { await boot([unpack]); app.data.update('a', e => { e.items.push({ id: 'i', title: 'Hut <1>' }, { id: 'j', title: '' }); }); app.commands.run('item.delete', { entry: 'a', item: 'i' }); });
+    t.same('gefragt mit seinem Namen, als Text', await page.textContent('.pop p'), '‚Hut <1>‘ löschen? Das kann nicht rückgängig gemacht werden.'); await button('item löschen').click(); await page.waitForFunction(() => ends.length); t.same('nur er ist weg', await page.evaluate(() => [app.data.get('a').items.map(i => i.id), ends]), [['j'], ['item.delete [object Object] done']]);
+    await page.evaluate(() => { app.commands.run('item.delete', { entry: 'a', item: 'j' }); }); t.same('ohne Namen steht dort sein Wort', await page.textContent('.pop:last-of-type p'), '‚item‘ löschen? Das kann nicht rückgängig gemacht werden.'); await button('Abbrechen').click();
+    await page.waitForFunction(() => ends.length > 1); t.same('ohne Angabe, welcher, geschieht nichts, und der Fehler ist zu finden', [await page.evaluate(async () => [(await app.commands.run('item.delete', 'a')).outcome, app.data.get('a').items.length]), t.errors().length > 0], [['failed', 1], true]);
+  } },
   'Fehler in der Frage und beendet': { ...one, run: async ({ page, t }) => {
     t.same('blass, das Menü geht trotzdem auf', await page.evaluate(async () => { let bad = true; await boot([{ id: 'trip.bad', icon: 'x', available: () => { if (bad) throw new Error('kaputte Frage'); }, execute() {} }]); const before = bar.items('more')[0].disabled; bad = false; return [before, bar.items('more')[0].disabled ?? false]; }), [true, false]);
     t.same('der Fehler ist zu finden', t.errors().some(e => e.includes('kaputte Frage')), true);
@@ -66,7 +78,10 @@ export const faults = {
   'zweimal ausgeführt': { file: C, find: 'if (running.has(key))', replace: 'if (false)', expect: 'es entsteht nur einer', step: 'doppelt getippt' },
   'bleibt gesperrt': { file: C, find: 'finally { running.delete(key); }', replace: 'finally { }', expect: 'es entsteht nur einer', step: 'doppelt getippt' },
   'nicht gefragt': { file: C, find: "['delete', 'remove']", replace: "['delete', 'remove', 'reset']", expect: 'bricht ab', step: 'nachfragen' },
-  'Text nicht geschützt': { file: C, find: 'esc(c.question?.(entry) ?? flow.text(`${c.id}.confirm`))', replace: 'flow.text(`${c.id}.confirm`)', expect: 'bricht ab', step: 'nachfragen' },
+  'Text nicht geschützt': { file: C, find: 'esc(c.question?.(entry, item) ?? flow.text(`${c.id}.confirm`))', replace: 'flow.text(`${c.id}.confirm`)', expect: 'bricht ab', step: 'nachfragen' },
   'Menü geht nicht auf': { file: C, find: 'catch (e) { reportFrom(c.id)(e); } return { label', replace: 'catch (e) { throw e; } return { label', expect: 'bricht ab, page.evaluate: Error: kaputte Frage', step: 'Fehler in der Frage und beendet' },
+  'Untereintrag fehlt dem Menü': { file: C, find: 'ctx?.item ? { entry: ctx.entry, item: ctx.item } : ctx?.entry', replace: 'ctx?.entry', expect: 'gehören zu ihm', step: 'Befehl für einen Untereintrag' },
+  'zwei Untereinträge gelten als einer': { file: C, find: 'JSON.stringify([id, targetOf(target)])', replace: 'JSON.stringify([id, targetOf(target).id])', expect: 'gehören zu ihm', step: 'Befehl für einen Untereintrag' },
+  'gelöschter Untereintrag bekommt einen Grund': { file: C, find: ' || at.item !== undefined && !item', replace: '', expect: 'gehören zu ihm', step: 'Befehl für einen Untereintrag' },
   'hört weiter': { file: C, find: 'for (const end of connected) end();', replace: '', expect: 'einmal beendet', step: 'Fehler in der Frage und beendet' },
 };
