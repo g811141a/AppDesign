@@ -18,11 +18,13 @@ syncViews = (sync, { subLabel = null } = {}) => {
   const unitNow = subNouns ?? ['Tag', 'Tage'], hasSubs = unitNow.length > 0;
   // Kommt das Backup aus der Zukunft, geht eine der beiden Uhren falsch (Zentralkern-Architektur 11.7, seit Schritt 2.3). Die Uhrzeit des Backups steht schon darüber
   const clockText = savedAt => !clockIsOff(savedAt) ? '' : `<br><br>⚠️ <b>Eine Uhr geht falsch:</b> Auf diesem ${deviceName()} zeigt sie ${whenText(Date.now())}. Beim Abgleichen kann deshalb eine ältere Änderung gelten. Stell die Uhr richtig und erstell das Backup neu.`;
+  // incomplete setzt nur der Ablauf (flow/backup.js): Die Notansicht konnte beim Sichern nicht alles lesen
+  const INCOMPLETE = '<br><br>In diesem Backup fehlt ein Teil deiner Daten, er war beim Sichern nicht lesbar. Mit ‚Ersetzen‘ ginge er auch hier verloren.';
   // R-9.2: Abfrage beim Laden eines Backups – Zeitpunkt und Gerät, neuer oder älter, kurze Erklärung der Wege.
   function question(local, remote, savedAt, savedOn, unit = 'Tag') {
     const n = remote[list].length, here = deviceName(), mine = sync.latest(local), theirs = sync.latest(remote) || savedAt;
     const cmp = !mine ? '' : `<br>Es ist <b>${theirs > mine ? 'neuer' : theirs < mine ? 'älter' : 'gleich alt'}</b> ${theirs === mine ? 'wie' : 'als'} die Daten auf diesem ${here} (zuletzt geändert am ${whenText(mine)}).`;
-    return `Backup vom <b>${whenText(savedAt)}</b>${savedOn ? ` (${esc(savedOn)})` : ''} mit ${n} ${n === 1 ? nouns[0] : nouns[2]}.${cmp}${clockText(savedAt)}`;
+    return `Backup vom <b>${whenText(savedAt)}</b>${savedOn ? ` (${esc(savedOn)})` : ''} mit ${n} ${n === 1 ? nouns[0] : nouns[2]}.${cmp}${clockText(savedAt)}${remote.incomplete ? INCOMPLETE : ''}`;
   }
   // R-9.2: je Weg eine Kachel mit Erklärung und Schaltfläche; Abbrechen darunter.
   // Seit 4.68.0 (RLB-125/J-3): mit protect nennt ‚Ersetzen‘ die gesperrten Einträge auf diesem Gerät – ‚Darunter 2 gesperrte Reiselogbücher.‘;

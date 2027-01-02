@@ -70,6 +70,13 @@ export const cases = {
     await tap(page, row('rom')); t.same('derselbe Eintrag ohne Begriff', await page.locator('#search').count(), 0);
     if (!phone) { await tap(page, '#mainMore'); await pick(page, 'Suchen'); await page.fill('#search', 'hut'); await still(page); await tap(page, row('wien')); t.same('ein anderer Eintrag beginnt ohne Suche', [await text(page, '#rolle h1'), await page.locator('#search').count()], [['Wien'], 0]); }
   } },
+  'suchen im Titel': { ...V, run: async ({ page, t, phone }) => {
+    await fill(page, ['Schweiz', 'Hut', 'Schal'], ['Wien', 'Karte der Schweiz', 'Schirm'], ['Die Schweiz im Winter', 'Ski', 'Schweizer Messer'], ['Schweizer Jura'], ['Oslo', 'Mütze']); await toList(page, phone); await tap(page, '#sideMore'); await pick(page, 'Suchen'); await page.fill('#lsearch', 'schweiz'); await still(page);
+    t.same('gefunden auch ohne Unterpunkt mit dem Wort', [await text(page, TITLES), await text(page, '#side .hits')], [['Die Schweiz im Winter', 'Schweiz', 'Schweizer Jura', 'Wien'], ['2 Treffer', '1 Treffer', '1 Treffer', '1 Treffer']]);
+    const shown = async id => { await openEntry(page, phone, id); return [await text(page, '#rolle mark'), await text(page, '.irow small'), await text(page, '#scount')]; };
+    t.same('nur im Titel: gelb und gezählt, alle Zeilen bleiben stehen', await shown('schweiz'), [['Schweiz'], ['Hut', 'Schal'], ['1 von 1']]); t.same('im Titel und in einer Zeile: nur diese Zeile', await shown('die schweiz im winter'), [['Schweiz', 'Schweiz'], ['Schweizer Messer'], ['1 von 2']]); t.same('nur in einer Zeile', await shown('wien'), [['Schweiz'], ['Karte der Schweiz'], ['1 von 1']]);
+    t.same('ohne Unterpunkte steht da, wie es weitergeht, und nicht ‚Keine Treffer‘', [await shown('schweizer jura'), (await text(page, '#rolle'))[0].includes('Noch keine Unterpunkte')], [[['Schweiz'], [], ['1 von 1']], true]);
+  } },
   'drehen': { ...V, views: ['iPad'], run: async ({ page, t }) => {
     await fill(page, ['Rom', ...Array.from({ length: 40 }, (_, i) => `Text ${i + 1}`)], ['Wien', 'Schal']); await tap(page, row('rom')); await tap(page, '.irow[data-id="i2"]'); await page.fill('#f-text', 'Halb getippt');
     await page.setViewportSize({ width: 390, height: 844 }); await still(page); t.same('Fenster bleibt mit seinem Text', [await sheet(page), await page.inputValue('#f-text')], ['Unterpunkt 2', 'Halb getippt']); await tap(page, '#dlgOk'); t.same('schmal steht der Eintrag da', [await text(page, '#rolle h1'), await page.locator('#back').isVisible(), (await text(page, '.irow small'))[1]], [['Rom'], true, 'Halb getippt']);
@@ -180,10 +187,15 @@ export const faults = {
   'leeres Zuletzt gelöscht bleibt stehen': { file: VIEW, find: "bin.on('purge', () => { if (!bin.items.length) nav().open(null); })", replace: "bin.on('purge', () => {})", expect: 'der letzte ist weg', step: BIN },
   'ebenso nach Wiederherstellen': { file: VIEW, find: 'else if (!bin.items.length) nav().open(null);', replace: '', expect: 'aus dem Kontextmenü zurück', step: BIN },
   'Liste filtert nicht': { file: VIEW, find: '.filter(x => !listWords().length || x.hits)', replace: '', expect: 'nur Treffer', step: 'suchen' },
+  'Titel wird nicht durchsucht': { file: VIEW, find: '[{ item: null, title: title(entry) }, ...rowsOf(entry)]', replace: 'rowsOf(entry)', expect: 'gefunden auch ohne', step: 'suchen im Titel' },
+  'Titel nicht gelb': { file: VIEW, find: 'markWords(esc(title(entry)), words)', replace: 'esc(title(entry))', expect: 'gelb und gezählt', step: 'suchen im Titel' },
+  'Treffer im Titel blendet alle Zeilen aus': { file: VIEW, find: 'hits.has(r.item.id) : found.length)', replace: 'hits.has(r.item.id) : false)', expect: 'alle Zeilen bleiben stehen', step: 'suchen im Titel' },
+  'Treffer im Titel zeigt auch fremde Zeilen': { file: VIEW, find: 'hits.size ? hits.has(r.item.id) : found.length', replace: 'found.length', expect: 'nur diese Zeile', step: 'suchen im Titel' },
+  '‚Keine Treffer‘ trotz Titel': { file: VIEW, find: 'found && !found.length ? searchUn', replace: 'words.length ? searchUn', expect: 'wie es weitergeht, und nicht', step: 'suchen im Titel' },
   'Mehrzahl falsch gebeugt': { file: VIEW, find: "word('dative'))}`", replace: "word('other'))}`", expect: 'nur Treffer', step: 'suchen' },
   'Begriff geht verloren': { file: VIEW, find: "wanted = listWords().length ? listSearch.text : '';", replace: "wanted = '';", expect: 'bricht ab', step: 'suchen' },
   'Treffer nicht gelb': { file: VIEW, find: 'markWords(esc(shown), words)', replace: 'esc(shown)', expect: 'geht mit dem Begriff auf', step: 'suchen' },
-  'Inhalt filtert nicht': { file: VIEW, find: 'const words = itemSearch?.active ? itemSearch.words : [], shown = words.length && sub ?', replace: 'const words = itemSearch?.active ? itemSearch.words : [], shown = false ?', expect: 'geht mit dem Begriff auf', step: 'suchen' },
+  'Inhalt filtert nicht': { file: VIEW, find: 'found = words.length ? itemSearch.visibleEntries(entry) : null', replace: 'found = null', expect: 'geht mit dem Begriff auf', step: 'suchen' },
   'Suche bleibt beim nächsten Eintrag': { file: VIEW, find: "if (itemSearch && (wanted !== null || (entry?.id ?? null) !== last))", replace: 'if (itemSearch && wanted)', expect: 'ohne', step: 'suchen' },
   'Erinnerung bleibt nach dem Backup': { file: VIEW, find: "app.backup.on('change', redraw)", replace: "app.backup.on('change', () => {})", expect: 'danach ist die Erinnerung weg', step: COPY },
   'nach dem ersten Backup bleibt der Inhalt leer': { file: NAV, find: 'if (current === null && data.entries.length) {', replace: 'if (false) {', expect: 'leeres Gerät', step: COPY },

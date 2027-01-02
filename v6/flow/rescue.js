@@ -2,8 +2,8 @@
 
 // Eigene Datei rescue.js neben ui.js. Sie steht ganz in index.html, vor allem anderen, und läuft auch, wenn ui.js oder app.js fehlt oder fehlerhaft ist. tools/assemble.mjs setzt sie zusammen, mit
 // base/merge.js, errorinfo.js und rescuefile.js, damit dieselben Regeln gelten wie in der App. In der Seite danach: createRescue({ app: 'packliste', version: '1.0.0' })
-//   list       Name der Liste im Backup, wenn die App beans.backup.list nennt · wait, patience: für Prüfungen
-// Sie erscheint nur, wenn vor ‚ad-ready‘ (launch.js) ein Fehler auftritt und die App 2 Sekunden später nicht läuft. Wird die App danach doch noch fertig, geht sie wieder weg.
+//   list       Name der Liste im Backup, wenn die App beans.backup.list nennt · wait, patience, hang: Zeiten in ms, für Prüfungen
+// Sie erscheint, wenn vor ‚ad-ready‘ (launch.js) ein Fehler auftritt und die App 2 Sekunden später nicht läuft, ohne Fehler nach 15 Sekunden. Wird die App danach doch noch fertig, geht sie wieder weg.
 // Sie liest nur, und nur Schlüssel und Datenbank der eigenen App, und zeigt nichts an, was aus den Daten kommt. Gelesen wird, bevor jemand tippt: Safari öffnet das Teilen-Menü nur sofort nach dem Tipp.
 // Antwortet die Datenbank nicht, z. B. weil ein anderes Fenster sie hält, gibt es nach 5 Sekunden ein Backup ohne sie, mit Hinweis, und ein ganzes, sobald sie antwortet
 const createRescue = (() => {
@@ -36,7 +36,7 @@ async function readDatabase(app) {
   try { return { database: { entries: await all('entries'), deleted: await all('deleted'), info: { format: await info('format'), outdated: await info('outdated') } }, missing }; } finally { db.close(); }
 }
 
-function createRescue({ app, version, list, wait = 2000, patience = 5000 }) {
+function createRescue({ app, version, list, wait = 2000, patience = 5000, hang = 15000 }) {
   const T = RESCUE_TEXTS[navigator.language.startsWith('en') ? 'en' : 'de'], errors = []; let ready = false, box = null, waiting = false, shown = '';
   const device = /iPhone|iPad/.exec(navigator.userAgent)?.[0] ?? (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 ? 'iPad' : 'Browser');
   const own = () => { try { return Object.fromEntries(Object.keys(localStorage).filter(key => key.startsWith(`${app}.`)).map(key => [key, localStorage.getItem(key)]).filter(([, text]) => text !== null)); } catch { return null; } };   // null: gesperrt
@@ -75,9 +75,10 @@ function createRescue({ app, version, list, wait = 2000, patience = 5000 }) {
   const failed = event => {
     const { target } = event, script = target?.tagName === 'SCRIPT'; if (!script && (target !== window || isHarmless(event))) return;   // ein fehlendes Bild hält den Start nicht auf
     const error = event.type === 'error' ? event.error : event.reason; if (errors.length < 20) errors.push(script ? { type: 'Datei fehlt', where: [fileName(target.src)] } : { type: errorType(error), where: errorPlaces(error, { event }) });
-    if (!waiting) { waiting = true; setTimeout(() => ready || show(), wait); }
+    if (!waiting) { waiting = true; setTimeout(showLate, wait); }
   };
+  const showLate = () => { if (!ready && !box) show(); }; setTimeout(showLate, hang);
   addEventListener('error', failed, true); addEventListener('unhandledrejection', failed);
-  addEventListener('ad-ready', () => { ready = true; if (box) { box.remove(); box = null; document.body?.style.removeProperty('display'); } }, { once: true });
+  addEventListener('ad-ready', () => { ready = true; if (box) { box.remove(); box = null; document.body?.style.removeProperty('display'); dispatchEvent(new Event('resize')); } }, { once: true });   // gemessen hat die App bisher nichts, z. B. die Breite der Seitenleiste
 }
 return createRescue; })();

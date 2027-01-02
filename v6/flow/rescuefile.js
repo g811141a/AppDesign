@@ -7,7 +7,7 @@
 // Notizen (ports/storage/store.js) können neuer sein als die Datenbank und kommen Feld für Feld dazu, außer ein Backup hat sie mit ‚Ersetzen‘ überholt (outdated).
 // Sind sie in einem anderen Format, nennt die Datei das ältere: Beim Laden wird angehoben, und jeder Schritt verträgt auch einen Eintrag, der es schon ist (flow/format.js).
 // Liegen Daten noch als ein Text in localStorage, wie ihn die Bean storage schreibt, kommt daraus alles in die Datei, was die Datenbank nicht kennt. Was sie gelöscht hat, kommt so nicht zurück.
-// Was da ist, aber nicht zu verstehen, steht unter unreadable. Die Bean backup liest das nicht, verloren ist es trotzdem nicht
+// Fehlt etwas, hat die Datei die Liste unreadable, mit allem, was da, aber nicht zu verstehen ist. Ließ es sich gar nicht lesen, ist sie leer. Geladen wird daraus nichts, aber die Abfrage weist vor ‚Ersetzen‘ darauf hin (flow/backup.js)
 function rescueFile({ app, list = 'entries', now, device, database, texts = {}, missing = false }) {
   const isObject = v => v !== null && typeof v === 'object' && !Array.isArray(v), isTime = v => Number.isFinite(v) && v > 0, isText = v => { try { return JSON.stringify(v) !== undefined; } catch { return false; } };   // isText: passt in eine Datei, ein Ring oder BigInt z. B. nicht
   const isEntry = e => isObject(e?.values) && isObject(e.at) && Object.values(e.at).every(Number.isFinite) && isText(e), lost = (id, value) => { unreadable.push(isText(value) ? { id, value } : { id }); };
@@ -33,10 +33,10 @@ function rescueFile({ app, list = 'entries', now, device, database, texts = {}, 
     if (!entry) deleted.push({ id, at: gone, ...expired?.at[id] === gone ? {} : { purged: true } });
     else if (!['#settings', '#expired'].includes(id)) (id.startsWith('#') ? reserved : rows).push({ ...named(entry.values), id, metaAt: named(entry.at) });
   }
-  const known = formats.filter(n => Number.isInteger(n) && n > 0); let more = {}; const fresh = part => own.flatMap(d => Array.isArray(d[part]) ? d[part] : []).filter((x, i, all) => !state.has(String(x?.id)) && all.findIndex(y => y?.id === x?.id) === i);
+  const partial = missing || unreadable.length > 0, known = formats.filter(n => Number.isInteger(n) && n > 0); let more = {}; const fresh = part => own.flatMap(d => Array.isArray(d[part]) ? d[part] : []).filter((x, i, all) => !state.has(String(x?.id)) && all.findIndex(y => y?.id === x?.id) === i);
   for (const value of own) more = { ...value, ...more };
   const { [list]: _, savedAt: __, savedOn: ___, ...rest } = more, all = [...rows, ...fresh(list)], bin = fresh('recentlyDeleted');
   const file = { ...rest, app, format: Math.min(...known.length ? known : [1]), [list]: all, recentlyDeleted: bin, deleted: [...deleted, ...fresh('deleted')], ...settings ? { settings: settings.values, settingsAt: settings.at } : {},
-    ...reserved.length ? { reserved } : {}, ...unreadable.length ? { unreadable } : {}, savedAt: now, savedOn: device };
-  return { file, any: Boolean(all.length || bin.length || reserved.length || Object.keys(settings?.values ?? {}).length), partial: missing || unreadable.length > 0 };
+    ...reserved.length ? { reserved } : {}, ...partial ? { unreadable } : {}, savedAt: now, savedOn: device };
+  return { file, any: Boolean(all.length || bin.length || reserved.length || Object.keys(settings?.values ?? {}).length), partial };
 }

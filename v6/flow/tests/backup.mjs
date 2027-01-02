@@ -37,6 +37,12 @@ export const cases = {
       await page.reload(); t.same('übersteht den Neustart und das Ersetzen', await page.evaluate(async uses => { await boot({ uses }); const { last } = app.backup; await load(files.at(-1) ?? await save(), 'Ersetzen'); return [last > 0, app.backup.last >= last, app.backup.today]; }, uses), [true, true, true]); await page.evaluate(() => localStorage.clear()); await page.reload(); }
     t.same('leere Liste: nichts zu sichern', await page.evaluate(async () => { await boot({ uses: ['backup'] }); app.data.entries.forEach(e => app.data.remove(e)); return [app.backup.menuItems()[0].disabled, app.backup.tileHtml().includes('hintBackup')]; }), [true, false]);
   } },
+  // Was auf das Gerät gehört, passt nicht mehr in localStorage. told(): alle Hinweisfenster der Reihe nach
+  'kleiner Speicher voll': { ...one, run: async ({ page, t }) => {
+    await page.evaluate(async () => { await fill(); await boot({ uses: ['backup', 'storage'] }); const { setItem } = Storage.prototype; Storage.prototype.setItem = function (k, v) { if (k === 'probe.device') throw new DOMException('voll', 'QuotaExceededError'); return setItem.call(this, k, v); };
+      window.told = async () => { const seen = []; await until(message).catch(() => {}); for (; message(); await sleep(60)) { seen.push(message().split(':')[0]); await shut(); } return seen; }; });
+    t.same('‚Backup erstellen‘ rät danach nicht noch einmal dazu', await page.evaluate(async () => { app.backup.create(null); return [await told(), app.backup.today]; }), [['Backup'], true]); t.same('scheitert etwas anderes, steht es weiter da', await page.evaluate(async () => { AD.appearance.preferredColorScheme = 'dark'; return told(); }), ['Nicht gespeichert']);
+  } },
   'noch nicht gespeichert ist im Backup': { ...one, run: async ({ page, t }) => {
     t.same('der Stand zu sehen, nicht der aus der Datenbank', await page.evaluate(async () => { await fill(); await boot(); full(true); await set('a', { title: 'nur hier' }); const run = app.unsaved.backup(null); await until(message); await shut(); await run; full(false); return [JSON.parse(files[0]).entries.map(e => e.title), (await raw('get', 'a')).values.title, app.unsaved.state]; }), [['nur hier', 'B'], 'A', 'open']);
   } },
@@ -138,6 +144,8 @@ export const cases = {
 const F = 'flow/backup.js', G = 'flow/backupfile.js', D = 'flow/data.js', S = 'ports/storage/store.js', B = 'beans/backup/bean.js';
 export const faults = {
   'Art der Felder nicht geprüft': { file: 'flow/backupfile.js', find: 'if (data.format === model.format) {', replace: 'if (false) {', expect: 'ein Feld: genannt', step: 'falsche Art eines Felds' },
+  'doppelter Rat zum Backup': { file: 'flow/backup.js', find: 'pageStorage().save({ quiet: true })', replace: 'pageStorage().save()', expect: 'rät danach nicht noch einmal', step: 'kleiner Speicher voll' },
+  'das Gerät bleibt immer still': { file: 'beans/storage/bean.js', find: 'if (quiet) return false;', replace: 'return false;', expect: 'steht es weiter da', step: 'kleiner Speicher voll' },
   'falsches Feld gilt als geleert': { file: 'beans/backup/problems.js', find: 'if (subNouns && isObject(entry.metaAt)) delete entry.metaAt[field];', replace: '', expect: 'beim Abgleichen bleibt', step: 'falsche Art eines Felds' },
   'falsches Feld heißt Zähler': { file: 'beans/backup/problems.js', find: "!subNouns ? 'der Zähler' :", replace: "true ? 'der Zähler' :", expect: 'ein Feld: genannt', step: 'falsche Art eines Felds' },
   'nennt die Kennung statt des Namens': { file: F, find: 'more(file, wrong, latest) { learnHere(); ', replace: 'more(file, wrong, latest) { ', expect: 'Sein Name kommt von hier', step: 'eigene Wörter der App' },

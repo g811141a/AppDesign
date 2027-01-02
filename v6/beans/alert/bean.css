@@ -2,6 +2,7 @@
 .ad-alert { width: min(max(360px, calc(360px * var(--f-body))), calc(100vw - 32px)); min-width: 0; }   /* Grundbreite vor layout() (AD-Bean alert); am iPad rechnet layout() Breite, Höhe und Lage (seit 4.70.2, P-124/F-1) */
 .ad-alert, .ad-alert .ad-alert-form { max-height: var(--msg-max, calc(100vh - 40px)); }
 .ad-alert .ad-alert-head { border: none; }
+.ad-alert .ad-alert-head h3 { white-space: normal; overflow-wrap: break-word; text-wrap: balance; }   /* ein langer Titel bricht um, statt mit … zu enden (Schritt 2.4, Nutzer 01.01.2027) */
 .ad-alert .ad-alert-message { text-align: center; padding: 0 4px 10px; overflow-wrap: anywhere; }
 /* ===== part ===== */
 /* Seit 4.11.0 (R-9.4): kleines Fenster mit einer blauen Schaltfläche unter dem Text (z. B. ‚Abgleichbericht anzeigen‘) */

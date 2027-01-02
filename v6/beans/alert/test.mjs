@@ -2,6 +2,16 @@
 import { alertHandle } from './handle.mjs';
 
 const behaviour = { dark: false };
+// Gewollt anders als alt: ‚Etwas klappt gerade nicht‘ steht in zwei Zeilen. Der Kopf ist dadurch 12 px höher, das Fenster beginnt 6 px weiter oben, das x rückt mit in die Mitte
+const TITLE = 'Schritt 2.4, Frage 8 (Nutzer 01.01.2027): Ein langer Titel im Hinweisfenster bricht um, statt mit … zu enden', TWO = ['Langer Titel bricht um'];
+const longTitle = [['chromium', 155.28, 87.28, 53.59, 290.39, 328, 323], ['webkit', 154, 86, 53.61, 290.41, 329, 324]].flatMap(([browser, high, text, x, right, phone, pad]) => {
+  const size = (path, now, was) => ({ text: `${path}: Lage und Größe [${now}] statt [${was}]`, steps: TWO }), FORM = 'body > dialog#msg > form', HEAD = 'dialog#msg > form > div > div', more = n => Math.round((n + 12) * 100) / 100, mid = Math.round((x + 28) * 100) / 100;
+  const style = (top, rest) => `‚--msg-max: ${rest[0]}px; inset: ${top}px auto auto ${rest[1]}px; margin: 0px${rest[2]}‘`, lies = (view, top, left, rest) => [{ ...size('html > body > dialog#msg', [left, top - 6, 360, more(high)], [left, top, 360, high]), view },
+    { text: `html > body > dialog#msg: style ${style(top - 6, rest)} statt ${style(top, rest)}`, steps: [...TWO, 'Langer Titel zu'], view }];
+  return [size(`html > ${FORM}`, [0, 0, 360, more(high)], [0, 0, 360, high]), size(`${FORM} > div`, [0, 0, 360, 80], [0, 0, 360, 68]), size(`${FORM} > div`, [0, 80, 360, text], [0, 68, 360, text]),
+    size(HEAD, [16, 18, x, 44], [16, 12, x, 44]), size(HEAD, [mid, 12, 196.8, 56], [mid, 20, 196.8, 28]), size(HEAD, [right, 40, 53.61, 0], [right, 34, 53.61, 0]), size('form > div > div > h3#msgTitel', [0, 0, 196.8, 56], [0, 0, 196.8, 28]),
+    ...lies('iPhone', phone, 21, [780, 21, '']), ...lies('iPad', pad, 417, [770, 417, '; max-width: none; width: 360px'])].map(c => ({ ...c, why: TITLE, browser }));
+});
 const open = async (t, name) => { await t.events(); await t.page.getByRole('button', { name, exact: true }).click(); await t.settle(); return alertHandle(t.page); };
 const closed = async (t, h) => { await t.settle(); t.is('zu, close einmal gemeldet', [await h.isOpen(), await t.events()], [false, ['close']]); };
 // ‚Breites Fenster‘ am iPhone steht heute 4 px zu weit rechts (8 px Rand statt 12), Fund in notes/APD-149 0079 Stand 1.3b.md: dort nur alt gleich neu
@@ -27,6 +37,10 @@ export default {
     ['Zurückgedreht und zu', async t => { const s = t.page.viewportSize(), h = alertHandle(t.page); await t.resize(s.height, s.width); await h.close(); await closed(t, h); }, behaviour],
     ['Langer Text rollt', async t => { await t.page.evaluate(() => { AD.alert.showModal('Lang', '<p>Absatz</p>'.repeat(60)); }); await t.settle(); const l = await alertHandle(t.page).layout(); t.ok('höchstens so hoch wie der sichtbare Bereich, der Text rollt', l.margin >= 16 && l.scrolls); }, behaviour],
     ['Langer Text zu', async t => { const h = alertHandle(t.page); await t.events(); await h.close(); await closed(t, h); }, behaviour],
+    ['Langer Titel bricht um', async t => {
+      await t.page.evaluate(() => { AD.alert.showModal('Etwas klappt gerade nicht', 'Derselbe Fehler ist heute dreimal aufgetreten.'); }); await t.settle(); const l = await alertHandle(t.page).layout(); t.is('zwei Zeilen und nichts abgeschnitten, alt eine mit …', [l.titleLines, l.titleCut], t.side === 'alt' ? [1, true] : [2, false]); t.ok('mittig', l.centred);
+    }, behaviour],
+    ['Langer Titel zu', async t => { const h = alertHandle(t.page); await t.events(); await h.close(); await closed(t, h); }, behaviour],
     ['Element statt Text, mit Quelle', async t => {
       await t.page.evaluate(() => { const e = document.createElement('i'), source = document.querySelector('[data-fall="0"]'); e.textContent = '<b>kein HTML</b>'; window.__done = false; AD.alert.showModal('A & <B>', e, { sourceItem: source }).then(() => { window.__done = true; }); }); await t.settle();
       const h = alertHandle(t.page); t.is('Titel als Text, das Element selbst, Quelle getönt, Versprechen offen', [await h.title(), await h.text(), await t.page.locator('[data-fall="0"]').evaluate(e => e.classList.contains('on')), await t.page.evaluate(() => window.__done)], ['A & <B>', '<b>kein HTML</b>', true, false]);
@@ -44,7 +58,9 @@ export default {
     ['Alles zu', async t => { const h = alertHandle(t.page); await t.page.evaluate(() => AD.alert.close()); await t.settle(); if (await h.isOpen()) await h.close(); await t.settle(); t.is('kein Fenster mehr offen', [await h.isOpen(), await t.page.evaluate(() => AD.alert.open)], [false, false]); }],
     ...['ax2', 'ax5'].map(size => [`Schrift ${size}`, async t => { await t.textSize(size); await t.page.evaluate(() => { AD.alert.showModal('Backup', 'Das Backup wurde gesichert.', { action: { label: 'Abgleichbericht anzeigen', icon: 'file-text', run() {} } }); }); await t.settle(); const h = alertHandle(t.page), l = await h.layout(); t.ok(`R-1.10 im Rand (${l.width} × ${l.height})`, l.centred && l.margin >= 16); }, behaviour]).flatMap((s, i) => [s, [`${s[0]} zu`, async t => { await alertHandle(t.page).close(); await t.textSize(null); }, behaviour]]),
   ],
+  changes: [...longTitle, { picture: 'body', why: `${TITLE}. Der Schatten ändert sich rundum mit`, steps: TWO }],
   counterchecks: {
+    cutTitle: { red: ['test', 'compare', 'picture'], file: 'beans/alert/bean.css', from: '.ad-alert .ad-alert-head h3 {', to: '.ad-alert .ad-alert-head h3.none {', steps: ['Langer Titel bricht um'] },
     rule: { red: ['test'], both: true, file: 'beans/alert/bean.js', from: 'if (action) dialog.querySelector(\'[data-act]\').onclick = () => { done(); action.run(); };', to: 'if (action) dialog.querySelector(\'[data-act]\').onclick = () => { action.run(); done(); };', steps: ['Mit Schaltfläche', 'Schaltfläche angetippt'] },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/alert/bean.js', from: 'const n = fitFileName && dialog', to: 'const n = !fitFileName && dialog', steps: ['Langer Dateiname'], view: 'iPad' },
     placed: { red: ['test'], file: 'beans/keyboardlayoutguide/bean.js', from: "viewport.emit('dialogs');", to: '', steps: ['während sie offen'] },

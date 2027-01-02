@@ -61,8 +61,8 @@ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, 
     message: 'Ein Teil der gespeicherten Daten konnte nicht gelesen werden. Eine Kopie bleibt auf diesem Gerät erhalten. Bitte dein letztes Backup laden.' }), 0);
     if (document.readyState === 'complete') tell(); else addEventListener('load', tell, { once: true }); }
   if (sync) snap = sync.snapshot(data);
-  // Schreibt content unter key → true. Scheitert es: Hinweis ‚Nicht gespeichert‘ → false. backup: content kommt aus ‚Backup laden‘
-  const write = (content, overwrite, backup = false) => {
+  // Schreibt content unter key → true. Scheitert es: Hinweis ‚Nicht gespeichert‘ → false, mit quiet ohne Hinweis. backup: content kommt aus ‚Backup laden‘
+  const write = (content, overwrite, backup = false, quiet = false) => {
     const known = foreign;
     try {
       if (unreadable) { setAside(unreadable); unreadable = null; }
@@ -82,6 +82,7 @@ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, 
         message: 'Der gespeicherte Text konnte nicht gelesen werden. Dein Stand in diesem Fenster ist gespeichert, eine Kopie des alten Texts bleibt auf diesem Gerät.' }); }
       return true;
     } catch (e) {
+      if (quiet) return false;
       if (overwrite) foreign = known;   // nicht ersetzt, also gehört der Stand des anderen Fensters beim nächsten Speichern weiter dazu
       const message = backup && e.name === 'QuotaExceededError' ? 'Das Backup passt nicht in den Speicher. Deine bisherigen Daten sind unverändert.' : ERROR_TEXTS.QuotaExceededError;
       // derselbe Hinweis kommt einmal: jedes weitere Speichern, solange er offen ist oder hinter einem anderen wartet, stellt keinen zweiten an (seit 5.18.0, APD-136/Y-12)
@@ -96,9 +97,10 @@ function createStorage({ key, formerKeys = [], normalize = d => d, sync = null, 
     get data() { return data; },
     get persisted() { return persisted; },
     // overwrite (nur innen): ‚Backup laden‘ mit ‚Ersetzen‘ hat den Stand gewählt, dann zählt kein anderer
-    save({ overwrite = false } = {}) {
+    // quiet (nur innen): Im Ablauf merkt sich ‚Backup erstellen‘ hier nur den Zeitpunkt (flow/backup.js). ‚Bitte ein Backup erstellen‘ wäre gleich danach falsch
+    save({ overwrite = false, quiet = false } = {}) {
       if (sync) snap = sync.stamp(data, snap);
-      return write(data, overwrite);
+      return write(data, overwrite, false, quiet);
     },
     // amend (nur innen, für ‚Backup laden‘): d => { … } ändert den neuen Stand noch, bevor er gilt. Damit gilt ganz oder gar nicht (seit Schritt 2.3): Zuerst wird der neue Stand
     // als Kopie gespeichert. Scheitert das, kommt der Hinweis wie bei save(), und data, seine Objekte und der Speicher bleiben, wie sie waren

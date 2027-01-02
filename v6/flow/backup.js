@@ -34,7 +34,7 @@ flowTasks.push({
 
     // Die Einstellungen dieses Geräts hält die Bean storage. Fehlt sie, steht dasselbe an derselben Stelle
     const key = `${description.id}.device`, own = { settings: {} }; if (!description.uses.includes('storage')) try { own.settings = JSON.parse(storagePort.readNow(key))?.settings ?? {}; } catch { /* unlesbar oder gesperrt: noch kein Backup */ }
-    const device = { get data() { return pageStorage()?.data ?? own; }, save: () => { if (pageStorage()) return pageStorage().save(); try { storagePort.writeNow(key, JSON.stringify(own)); return true; } catch { return false; } } };
+    const device = { get data() { return pageStorage()?.data ?? own; }, save: () => { if (pageStorage()) return pageStorage().save({ quiet: true }); try { storagePort.writeNow(key, JSON.stringify(own)); return true; } catch { return false; } } };
     let file = null, from = null; const fileNow = () => { const { entries } = data(); if (from !== entries || !file) { file = toBackup(data().state(), options()); from = entries; } return file; };
     const newerText = () => `Auf diesem ${deviceName()} ist schon eine neuere Fassung der App. Lade die App neu und versuch es noch einmal.`;
     // Wie viel noch kommt, weiß man bei den Einträgen. Das Schreiben geschieht in einem Zug
@@ -48,7 +48,7 @@ flowTasks.push({
           if (e.name === 'VersionError') throw Object.assign(e, { userText: newerText() });
           reportFrom('backup')(e); throw new Error('');                                // ein Fehler im Programm der App, dem Benutzer sagt der Text nichts
         }
-        return { ...toBackup(state, options()), state };
+        return { ...toBackup(state, options()), state, incomplete: Array.isArray(read.unreadable) };   // rescuefile.js nennt dort, was fehlt
       },
       async replace({ state, changes = allChanges(state), steps = [] }, { overwrite, sourceItem }) {
         try { return await loading(steps, { sourceItem, last: () => data().load(changes, { replace: overwrite }) }); } catch (e) {

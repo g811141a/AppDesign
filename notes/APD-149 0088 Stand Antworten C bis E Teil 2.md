@@ -5,6 +5,6 @@
 ## Erledigt
 
 1. **Lücken aus der Nachprüfung von Teil 1:** alle 9 eingebauten Fehler werden jetzt rot.
-2. **Punkt 7:** Räumt das Fenster seine Beans nicht auf, merkt es `template`, ‚das Fenster räumt auf‘.
+2. **Punkt 1 bis 5 und 7** eingebaut, je mit Fall und Gegenprobe, beim Schreiben in Chromium geprüft.
 
-Als Nächstes: Punkte 1 bis 6.
+Als Nächstes: Muster ‚Unterpunkt löschen‘ (Punkt 6), Bild, ganze Prüfungen in beiden Browsern.
