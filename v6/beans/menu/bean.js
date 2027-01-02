@@ -52,7 +52,8 @@ function restRect(el) {
 const fixedBar = el => el.closest('.ad-navigationbar, .side-head, .dlg-head');
 // Ganze Höhe mit Rahmen, auch Bruchteile eines Bildpunkts, mitten im Wachsen dieselbe. scrollHeight zählt den Rahmen nicht mit: Bis 5.26.0 ragte
 // eine Blase, die genau in den Platz passte, 1 bis 2 px über den Rand.
-const fullHeight = el => parseFloat(getComputedStyle(el).height) || el.offsetHeight;
+// Der Browser rechnet in 1/64 Bildpunkt, nennt hier aber nur drei Stellen: ohne das Runden stünde die Blase manchmal 1/64 zu hoch.
+const fullHeight = el => Math.round(parseFloat(getComputedStyle(el).height) * 64) / 64 || el.offsetHeight;
 // Reicht der Platz nicht, rollt der Inhalt darin (R-4.5)
 function fit(el, room) {
   if (fullHeight(el) <= room) return;
