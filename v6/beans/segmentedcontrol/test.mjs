@@ -64,7 +64,7 @@ export default {
   ],
   counterchecks: {
     ending: { red: ['test'], file: 'beans/segmentedcontrol/bean.js', from: 'disconnect() { ended.abort();', to: 'disconnect() {', steps: ['Ende der Auswahl'] },
-    keyboard: { red: ['test'], file: 'beans/segmentedcontrol/bean.js', from: 'strip.tabIndex = 0; else', to: '; else', view: 'iPhone', steps: ['Wischzeile mit der Tastatur'] },
+    keyboard: { red: ['test', 'compare'], file: 'beans/segmentedcontrol/bean.js', from: 'strip.tabIndex = 0; else', to: '; else', view: 'iPhone', steps: ['Wischzeile mit der Tastatur'] },
     resized: { red: ['test'], both: true, file: 'beans/segmentedcontrol/bean.js', from: 'new ResizeObserver(fade).observe(strip);', to: '', view: 'iPhone', steps: ['wie im Katalog'] },   // ohne neue Pfeile nach dem Drehen
     rule: { red: ['test'], both: true, file: 'beans/segmentedcontrol/bean.js', from: 'if (chosen.has(value)) return; chosen.clear();', to: 'chosen.clear();', steps: ['Genau einer'] },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/segmentedcontrol/bean.js', from: 'strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 2', to: 'true', steps: ['Kapsel Ende'] },

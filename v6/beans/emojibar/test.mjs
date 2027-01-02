@@ -66,7 +66,7 @@ export default {
       const r = [seen, empty, box.querySelectorAll('[data-m]').length, document.querySelectorAll('.pop').length]; box.remove(); return r; }), [['🙂'], [0, 1], 2, 0]))(), behaviour],
   ],
   counterchecks: {
-    ending: { red: ['test'], file: 'beans/emojibar/bean.js', from: 'if (reset) reset.onclick = null;', to: '', steps: ['Ende und leere'] },
+    ending: { red: ['test', 'compare', 'picture'], file: 'beans/emojibar/bean.js', from: 'if (reset) reset.onclick = null;', to: '', steps: ['Ende und leere'] },
     rule: { red: ['test'], both: true, file: 'beans/emojibar/bean.js', from: 'press = createLongpress(b, { minimumPressDuration: 1000 })', to: 'press = createLongpress(b, { minimumPressDuration: 600 })', steps: ['Kurz gedrückt'] },   // smileyfrist aus tests/katalog.mjs
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/emojibar/bean.js', from: 'if (items.length) strip().scrollLeft = left;', to: '', steps: ['Lage bleibt'] },
     structure: { red: ['compare'], file: 'beans/emojibar/bean.js', from: "element.dataset.adBean = 'emojibar';", to: "element.dataset.adBean = 'emojibar'; element.title = 'x';", steps: ['Ansehen'] },
