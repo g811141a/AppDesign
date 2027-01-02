@@ -154,10 +154,10 @@ export default {
     // Die Titel aller Meldungen zum Speicher ganz zu lesen, auch am schmalsten iPhone. Der alte Titel war schon bei 402 px zu lang
     ['Titel ganz zu lesen', async t => {
       if (t.side === 'alt' || !t.phone) return;
-      for (const width of [320, 375, 402]) await t.onDevice({ viewport: { width, height: 568 }, screen: { width, height: 568 } }, async page => t.is(`${width} px: Titel, abgeschnitten`, await inStorage(page, async () => {
-        const out = [], see = async () => { const title = await message(), h = document.querySelector('#msg[open] h3'); out.push([title, h.scrollWidth > h.clientWidth]); await close(); };
+      for (const width of [320, 375, 402]) await t.onDevice({ viewport: { width, height: 568 }, screen: { width, height: 568 } }, async page => t.is(`${width} px: Titel, abgeschnitten, Zeilen`, await inStorage(page, async () => {
+        const out = [], see = async () => { const title = await message(), h = document.querySelector('#msg[open] h3'); out.push([title, h.scrollWidth > h.clientWidth, Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight))]); await close(); };
         const sync = AD.createSync({ list: 'items', sub: 'days' }), s = AD.createStorage({ key: K, sync, normalize: d => ({ items: [], ...d }) }); full(); s.save(); normal(); await see(); s.save(); real.call(localStorage, K, '{'); s.save(); await see(); return out;
-      }), [['Nicht gespeichert', false], ['Daten nicht lesbar', false]]));
+      }), [['Nicht gespeichert', false, 1], ['Daten nicht lesbar', false, 1]]));
     }, behaviour],
     ['Daten nicht lesbar', async t => { const h = storageHandle(t.page); await t.page.evaluate(k => localStorage.setItem(k, '{"items":['), KEY); await t.events(); await h.tap('Neu anlegen'); await t.settle(); t.is('APD-198/T-1 der Hinweis sagt es, der Text bleibt stehen', [await h.message(), await h.stored(), await t.events()], [UNREADABLE, { [KEY]: '{"items":[' }, ['neu angelegt – 0 Einträge']]); }],
     ['Danach gespeichert', async t => { const h = storageHandle(t.page); await h.close(); await t.settle(); await h.tap('Drei Einträge'); await t.settle(); t.is('0072 die Kopie liegt daneben', await h.stored(), { [KEY]: THREE, [`${KEY}.unreadable`]: '{"items":[' }); }],
@@ -194,11 +194,11 @@ export default {
   ],
   counterchecks: {
     // Meldungen (Schritt 2.3): keine · bei jedem Speichern wieder · ein anderer Anlass verschwindet · Titel am schmalsten iPhone abgeschnitten
-    lateSilent: { red: ['test'], file: 'beans/storage/bean.js', from: 'written = now; late = true;', to: 'written = now;', steps: ['Nach dem Start unlesbar'] },
+    lateSilent: { red: ['test'], file: 'beans/storage/bean.js', from: 'written = now; late = !deviceOnly;', to: 'written = now;', steps: ['Nach dem Start unlesbar'] },
     lateAgain: { red: ['test'], file: 'beans/storage/bean.js', from: 'if (late) { late = false;', to: 'if (late) {', steps: ['Nach dem Start unlesbar'] },
     title: { red: ['test'], file: 'beans/alert/bean.css', from: '.ad-alert-head .mid { max-width: none; flex: 0 1 auto; }', to: '.ad-alert-head .mid { }', view: 'iPhone', steps: ['Titel ganz zu lesen'] },
     otherNotice: { red: ['test'], file: 'beans/storage/bean.js', from: 'if (said !== message) { failed = null; said = message; }', to: '', steps: ['Speicher voll, zwei Anlässe'] },
-    lateCopy: { red: ['test', 'compare'], file: 'beans/storage/bean.js', from: 'catch (e) { setAside(now); written = now; late = true; }', to: 'catch (e) { written = now; }', steps: ['Nach dem Start unlesbar', 'Drei Einträge', 'Später unlesbar, gespeichert'] },
+    lateCopy: { red: ['test', 'compare'], file: 'beans/storage/bean.js', from: 'catch (e) { setAside(now); written = now; late = !deviceOnly; }', to: 'catch (e) { written = now; }', steps: ['Nach dem Start unlesbar', 'Drei Einträge', 'Später unlesbar, gespeichert'] },
     lateWithoutSync: { red: ['test'], file: 'beans/storage/bean.js', from: 'if (now && now !== written) {', to: 'if (sync && now && now !== written) {', steps: ['Nach dem Start unlesbar'] },
     lateReplace: { red: ['test'], file: 'beans/storage/bean.js', from: 'if (now && now !== written) {', to: 'if (!overwrite && now && now !== written) {', steps: ['Nach dem Start unlesbar'] },
     lateTwice: { red: ['test'], file: 'beans/storage/bean.js', from: 'setAside(now); written = now;', to: 'setAside(now);', steps: ['Nach dem Start unlesbar'] },
