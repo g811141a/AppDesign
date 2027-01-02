@@ -1,6 +1,6 @@
 # Zentralkern-Architektur (Nucleus-Modell)
 
-**Version 1.3.0** · Stand 01.01.2027 · freigegeben
+**Version 1.3.0** · Stand 02.01.2027 · freigegeben
 
 ## 0. Über dieses Dokument
 
@@ -251,7 +251,7 @@ app.launch();
 
 **Ändert sich das Datenformat,** steigt `format`, und `migrations` bekommt einen Schritt dazu. Der Schlüssel nennt das neue Format, z. B. `migrations: { 2: (entry, { rename }) => { rename(entry, 'length', 'days'); } }`. Regeln dazu stehen in `v6/flow/format.js`.
 
-**Mit den genannten Beans ohne weiteren Code dabei:** Liste mit Suche, Fenster zum Anlegen und Bearbeiten mit Pflichtfeldern, automatisches Speichern, Löschen mit ‚Zuletzt gelöscht‘, Backup und Abgleich, Stile, hell und dunkel, große Schrift, Deutsch und Englisch, Offline-Betrieb.
+**Mit den genannten Beans ohne weiteren Code dabei:** Liste mit Suche im Titel und in den Untereinträgen, Fenster zum Anlegen und Bearbeiten mit Pflichtfeldern, automatisches Speichern, Löschen mit ‚Zuletzt gelöscht‘, Backup und Abgleich, Stile, hell und dunkel, große Schrift, Deutsch und Englisch, Offline-Betrieb.
 
 | Teil | Inhalt | Pflicht |
 |---|---|---|
@@ -2089,10 +2089,10 @@ Scheitert der Start, erscheint statt einer leeren Seite eine kleine Notansicht:
 >
 > ‚Neu laden‘ · ‚Backup sichern‘ · ‚Protokoll teilen‘
 
-- **Wann:** wenn vor der ersten Ansicht ein Fehler auftritt und die App zwei Sekunden später nicht läuft, ohne Fehler nach 15 Sekunden. Wird die App danach doch noch fertig, geht die Notansicht wieder weg.
+- **Wann:** wenn vor der ersten Ansicht ein Fehler auftritt und die App zwei Sekunden später nicht läuft, ohne Fehler nach 15 Sekunden. Wird die App danach doch noch fertig, geht die Notansicht wieder weg, und die App misst ihre Ansicht neu.
 - **Allein lauffähig:** Sie steht direkt in `index.html`, braucht keine Bean und liest nur. Der Code steht in `v6/flow/rescue.js`, `tools/assemble.mjs` setzt daraus `rescue.js` zusammen.
 - **Ehrlich:** Der Satz über die Daten steht nur da, wenn wirklich welche gefunden wurden. Fehlt im Backup ein Teil, sagt sie es. Gibt es nichts zu sichern, ist ‚Backup sichern‘ blass.
-- **Das Backup** kann jede gesunde Version der App laden. Geprüft wird das bei jeder Version mit eingebautem Fehler.
+- **Das Backup** kann jede gesunde Version der App laden. Geprüft wird das bei jeder Version mit eingebautem Fehler. Fehlt darin etwas, steht in der Datei `unreadable`. Beim Laden sagt die App das vor ‚Ersetzen‘.
 
 ## 17. Der Weg zu nativen Apps
 
@@ -2544,7 +2544,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 
 | Version | Datum | Änderung |
 |---|---|---|
-| 1.3.0 | 01.01.2027 | Ablauf gebaut: Code und Prüfungen in `v6/flow/` genannt, genauer beschrieben sind Daten, Datenformat, Löschen, Fehler, Navigation, längere Vorgänge, Fehlerprotokoll und Notansicht (5.2, 5.6, 6, 9.2, 9.3, 10, 11, 12.4, 16; Umsetzungsplan 2.4). Schutz bei falscher Uhr schon ab 7 Tagen, Notansicht nach 15 Sekunden auch ohne Fehler, Karte mit Kreis bei längeren Vorgängen (Nutzer 01.01.2027, Sitzung AppDesign 0087, im Fenster) |
+| 1.3.0 | 02.01.2027 | Ablauf gebaut: Code und Prüfungen in `v6/flow/` genannt, genauer beschrieben sind Daten, Datenformat, Löschen, Fehler, Navigation, längere Vorgänge, Fehlerprotokoll und Notansicht (5.2, 5.6, 6, 9.2, 9.3, 10, 11, 12.4, 16; Umsetzungsplan 2.4). Schutz bei falscher Uhr schon ab 7 Tagen, Notansicht nach 15 Sekunden auch ohne Fehler, Karte mit Kreis bei längeren Vorgängen (Nutzer 01.01.2027, Sitzung AppDesign 0087, im Fenster) |
 | 1.2.1 | 01.01.2027 | Anschlüsse gebaut: Code von Speicher, Datenbank, Zusammenführen und Zeitpunkten steht in `v6/`, Verträge in 10 genauer, Nachträge zu 11.2 und 11.5 (Umsetzungsplan 2.3) |
 | 1.2.0 | 31.12.2026 | Keine Web Components, Typprüfung nur für die Schnittstellen (Nucleus/E-55, Nucleus/E-56), Prüfung fremder CSS-Klassen (15.10) |
 | 1.1.1 | 31.12.2026 | Gemeinsame Prüfung der Eingabefelder ist gebaut, 7.9 nennt ihre Datei (Umsetzungsplan 2.1) |
