@@ -107,14 +107,14 @@ flowTasks.push({
         { title: title(entry), trailingItems: [[...hasOutput ? [{ command: 'output', id: 'shareBtn' }] : [], { command: 'more', id: 'mainMore' }]] });
       const empty = content.querySelector('#leerPunkt'); if (empty) empty.onclick = () => addItem(entry, { sourceItem: '#leerPunkt' });
       // Beim Tippen in der Suche bleiben die Elemente stehen und bekommen einen anderen Untereintrag (setHtml), deshalb zählt data-id erst beim Drücken
-      const openMenu = row => {
+      const showMenu = row => {
         const now = data.get(entry.id), item = now?.items.find(i => i.id === row.dataset.id);
         if (item) presentation.present('menu', bean.items('item', { place: 'context', ctx: { entry: now, item, sourceView: row } }), { sourceItem: row, align: 'beside' });
       };
       presses = flow.container.open();
       for (const row of content.querySelectorAll('.irow')) {
-        const press = presses.create('longpress', { element: row }); press.on('tap', () => { nav().open(entry, row.dataset.id); }); press.on('longpress', () => openMenu(row));
-        row.oncontextmenu = () => openMenu(row);                                   // Maus und Menütaste. Die Ebene des Menüs nimmt der Zeile den Zeiger weg, das beendet das Drücken
+        const press = presses.create('longpress', { element: row }); press.on('tap', () => { nav().open(entry, row.dataset.id); }); press.on('longpress', () => showMenu(row));
+        row.oncontextmenu = () => showMenu(row);                                   // Maus und Menütaste. Die Ebene des Menüs nimmt der Zeile den Zeiger weg, das beendet das Drücken
       }
     };
     const drawDeleted = ({ id }) => {

@@ -97,12 +97,13 @@ export default {
       for (const [name, ...options] of [['unter der Schaltfläche', 80], ['zwei Wege', 80, '', true], ['Schaltfläche unten', 600], ['Schaltfläche danach unter dem Bildschirm', 80, 'below'], ['Schaltfläche weg', 80, 'gone'], ['ohne Schaltfläche', 80, 'none'], ['ohne Schaltfläche, zwei Wege', 80, 'none', true]]) is(name, await bubbleEdges(page, ...options), []);
     }), behaviour],
     ['Abfrage an einer Kachel, danach ausgeblendet', ({ is, phone, onDevice }) => onDevice({}, async page => {
-      const { beside, hidden } = await page.evaluate(async () => {
+      const { beside, hidden, free } = await page.evaluate(async () => {
         const own = document.createElement('button'), box = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); }; own.className = 'side-row'; own.id = 'ownTile'; own.style.cssText = 'position: fixed; left: 12px; top: 200px; width: 300px; height: 60px'; document.body.append(own);
         const handle = AD.presentation.present('popover', { message: 'Löschen?' }, { sourceItem: '#ownTile' }), pop = document.querySelector('.pop'); pop.getAnimations().forEach(a => a.finish()); const r = box(own), p = box(pop), beside = [p[0] - r[0], p[1] - r[1]];
-        own.style.display = 'none'; visualViewport.dispatchEvent(new Event('resize')); for (let i = 0; i < 3; i++) await new Promise(ok => requestAnimationFrame(ok)); const q = box(pop), hidden = [q[0] + q[2] - innerWidth, q[1] + q[3] - innerHeight].map(n => Math.abs(n) <= 2); handle.dismiss(); own.remove(); await __idle(); return { beside, hidden };
+        own.style.display = 'none'; visualViewport.dispatchEvent(new Event('resize')); for (let i = 0; i < 3; i++) await new Promise(ok => requestAnimationFrame(ok)); const q = box(pop), hidden = [q[0] + q[2] - innerWidth, q[1] + q[3] - innerHeight].map(n => Math.abs(n) <= 2); handle.dismiss(); own.remove(); await __idle();
+        const alone = AD.presentation.present('popover', { message: 'Löschen?' }, {}), free = parseFloat(document.querySelector('.pop').style.top); alone.dismiss(); await __idle(); return { beside, hidden, free };
       });
-      is('R-4.2 iPad: daneben, oben bündig, iPhone: darunter', beside, phone ? [0, 68] : [260, 0]); is('nicht mehr zu sehen: in der Mitte', hidden, [true, true]);
+      is('R-4.2 iPad: daneben, oben bündig, iPhone: darunter', beside, phone ? [0, 68] : [260, 0]); is('nicht mehr zu sehen: in der Mitte', hidden, [true, true]); is('nie eine Schaltfläche: 120 px unter dem oberen Rand', free, 120);
     }), behaviour],
     ['Abfrage am Feld (APD-81)', async t => { await start(t); const h = await act(t, h => h.command('entry.add')); await t.page.locator(FIELD).focus(); await t.page.evaluate(() => { const f = document.querySelector('#adTitel'); AD.presentation.present('popover', { message: 'Text löschen?', buttons: [{ label: 'Löschen', cls: 'danger', value: true }, { label: 'Abbrechen', value: false }], feld: f }, { sourceItem: f }); }); await t.settle(); t.is('der Fokus bleibt im Feld, nichts ist gesperrt', [(await h.look()).focus, await h.locked('#dlg .dlg-body')], ['adTitel', false]); if (t.side === 'neu') t.is('R-1.8 ein Textfeld sagt nicht ‚geöffnet‘', await t.page.locator(FIELD).getAttribute('aria-expanded'), null); }],
     ['Abfrage am Feld zu', async t => { const h = await act(t, h => h.answer('Abbrechen')); t.is('Fokus noch im Feld', (await h.look()).focus, 'adTitel'); await closed(t); }, behaviour],
@@ -188,6 +189,7 @@ export default {
   ],
   counterchecks: {
     besideTile: { red: ['test'], file: 'beans/menu/bean.js', from: "anchor.classList.contains('side-row') ? 'beside' : ", to: '', steps: ['Abfrage an einer Kachel'] },
+    noSource: { red: ['test'], file: 'beans/menu/bean.js', from: 'placeCentered(el, anchor ? null : 120)', to: 'placeCentered(el)', steps: ['Abfrage an einer Kachel'] },
     hiddenSource: { red: ['test'], file: 'beans/menu/bean.js', from: 'if (anchor.isConnected) return anchor.getClientRects().length ? anchor : null;', to: 'if (anchor.isConnected) return anchor;', steps: ['Abfrage an einer Kachel'] },
     centered: { red: ['test'], file: 'beans/menu/bean.js', from: 'Math.min(top ?? (innerHeight - el.offsetHeight) / 2, innerHeight - B - fullHeight(el))', to: 'top ?? (innerHeight - el.offsetHeight) / 2', steps: ['Nie über'] },
     border: { red: ['test'], file: 'beans/menu/bean.js', from: 'if (fullHeight(el) <= room) return;', to: 'if (el.scrollHeight <= room) return;', steps: ['Nie über'] },
