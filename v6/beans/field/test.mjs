@@ -131,10 +131,10 @@ export default {
       await h.insert('Eins\nzwei'); await t.idle(); t.ok('R-5.2 eingefügt: so hoch wie der Inhalt', (await h.look()).all); await h.select(4, 9); await h.press('Backspace'); await t.idle(); t.ok('R-5.2 wieder niedriger', (await h.look()).one); await h.fill(''); await h.leave();
     }, behaviour],
     ['Schrift ax5 (B-11)', async t => {
-      await t.textSize('ax5'); const h = await start(t, LINE, 'Uluru'); await h.show(); await t.settle(); await inPlace(t, h, 'R-1.10 große Schrift'); const l = await h.buttonLayout(); t.ok(`R-1.10 das ⓧ wächst mit (${l.size}, Zeichen ${l.icon})`, l.size > 60 && l.icon > 40);
+      await t.textSize('ax5'); await refit(t); const h = await start(t, LINE, 'Uluru'); await h.show(); await t.settle(); await inPlace(t, h, 'R-1.10 große Schrift'); const l = await h.buttonLayout(); t.ok(`R-1.10 das ⓧ wächst mit (${l.size}, Zeichen ${l.icon})`, l.size > 60 && l.icon > 40);
     }],
     ['Schrift ax5, mehrzeilig', async t => { const h = await start(t, TEXT, 'Eins\nzwei'); await h.show(); await t.settle(); t.ok('R-5.2 alles zu sehen', (await h.look()).all); await inPlace(t, h, 'R-1.10 große Schrift, mehrzeilig'); await h.clear(); await t.settle(); t.ok('APD-126/B-11 leer eine Zeile hoch', (await h.look()).one); await inPlace(t, h, 'R-1.10 Rückgängig in großer Schrift', 'Löschen widerrufen'); }],
-    ['Schrift zurück', async t => { await t.textSize(null); await fieldHandle(t.page, TEXT).leave(); }],
+    ['Schrift zurück', async t => { await t.textSize(null); await refit(t); await fieldHandle(t.page, TEXT).leave(); }],
     ['Kontrast erhöhen', async t => { await t.page.emulateMedia({ contrast: 'more' }); const h = await start(t, LINE, SYDNEY); await t.settle(); t.is('R-1.9 ⓧ in der dunkleren Farbe', (await h.buttonLayout()).colour, t.theme === 'dark' ? 'rgb(199, 199, 204)' : 'rgb(60, 60, 67)'); }],
     ['Kontrast normal', async t => { await t.page.emulateMedia({ contrast: 'no-preference' }); await t.settle(); t.is('APD-81/C12 grau wie im Suchfeld', (await fieldHandle(t.page, LINE).buttonLayout()).colour, 'rgb(161, 161, 166)'); }],
     ['Rollt mit (X-7)', async t => {
