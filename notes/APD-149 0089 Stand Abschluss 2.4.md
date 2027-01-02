@@ -29,7 +29,7 @@ Läuft. In `hig.mjs` der Kopie stehen die Prüfdaten in der Vergangenheit statt 
 
 - **Gewollt, nur ein anderer Titel:** `bausteine-pruefseite` (Werte) erwartet ‚Speichern fehlgeschlagen‘, gesehen ‚Nicht gespeichert‘. Wie `backup-regeln`, in Etappe 4 mitziehen.
 - **`hig` Text 14 in WebKit, iPhone quer: alter Fehler in `menu`, `placeAt`.** Die Sprechblase ‚Backup laden‘ ragt 1 px über den unteren sicheren Rand. `fit` vergleicht den Platz mit `scrollHeight`, darin fehlt der Rahmen (je 1 px). Liegt die Höhe höchstens 2 px unter dem Platz, wird nicht begrenzt. Nachgestellt mit 5.26.0 und mit `v6/`: unterer Rand 74 und 75 px, Text 14. Mit `v6/` trifft es in `hig` zufällig genau diese Höhe, weil die Datei dort aus der Zukunft kommt und der Absatz zur Uhr dazukommt. Kein Datenverlust. Behebung mit `menu` in Schritt 2.5, zusammen mit APD-207.
-- **Bis 05:55 UTC fertig:** WebKit ganz, alles andere grün. Chromium läuft noch (rund 20 Prüfdateien).
+- **Fertig am 02.01.2027, 07:02 UTC:** alle 67 Prüfdateien in Chromium und WebKit, ohne `doku-regeln`, `version-regeln` und `backup-regeln`, Stand `v6/` vor Schritt 2.5. Außer den drei genannten alles grün, kein Wackler.
 
 ## Entschieden (Nutzer 02.01.2027, Sitzung AppDesign 0089, im Fenster)
 
