@@ -8,6 +8,9 @@ export const alertHandle = page => {
     close: () => box.getByRole('button', { name: 'Schließen' }).click(),
     escape: () => page.keyboard.press('Escape'),
     action: () => box.locator('.ad-alert-button').click(),
+    // even: beide Zeilen des Titels etwa gleich lang · cut: word als Titel ragt hinaus. Danach steht wieder der alte da
+    titleShape: word => box.evaluate((d, word) => { const h3 = d.querySelector('h3'), range = document.createRange(), old = h3.textContent; range.selectNodeContents(h3); const widths = [...range.getClientRects()].map(r => r.width);
+      h3.textContent = word; const cut = h3.scrollWidth > h3.clientWidth; h3.textContent = old; return { even: widths.length === 2 && Math.min(...widths) > Math.max(...widths) * .6, cut }; }, word),
     // Lage im Fenster, Zeilen des Dateinamens, ob der Text rollt
     layout: () => box.evaluate(d => { const r = d.getBoundingClientRect(), n = d.querySelector('.fname'), body = d.querySelector('.dlg-body'), h3 = d.querySelector('h3'), tops = [...n?.querySelectorAll('.fw') ?? []].map(w => w.getBoundingClientRect().top).sort((a, b) => a - b);
       return { width: r.width, height: r.height, centred: Math.abs(r.left + r.right - innerWidth) <= 2 && Math.abs(r.top + r.bottom - innerHeight) <= 2, margin: Math.min(r.left, r.top, innerWidth - r.right, innerHeight - r.bottom),

@@ -39,6 +39,8 @@ export default {
     ['Langer Text zu', async t => { const h = alertHandle(t.page); await t.events(); await h.close(); await closed(t, h); }, behaviour],
     ['Langer Titel bricht um', async t => {
       await t.page.evaluate(() => { AD.alert.showModal('Etwas klappt gerade nicht', 'Derselbe Fehler ist heute dreimal aufgetreten.'); }); await t.settle(); const l = await alertHandle(t.page).layout(); t.is('zwei Zeilen und nichts abgeschnitten, alt eine mit …', [l.titleLines, l.titleCut], t.side === 'alt' ? [1, true] : [2, false]); t.ok('mittig', l.centred);
+      // Der Titel wird nur kurz ersetzt, im Vergleich alt gegen neu steht wieder der erste
+      if (t.side !== 'alt') { const title = await alertHandle(t.page).titleShape('Donaudampfschifffahrtsgesellschaftskapitän'); t.ok('beide Zeilen etwa gleich lang', title.even); t.is('auch ein sehr langes Wort bricht um', title.cut, false); }
     }, behaviour],
     ['Langer Titel zu', async t => { const h = alertHandle(t.page); await t.events(); await h.close(); await closed(t, h); }, behaviour],
     ['Element statt Text, mit Quelle', async t => {
@@ -60,6 +62,8 @@ export default {
   ],
   changes: [...longTitle, { picture: 'body', why: `${TITLE}. Der Schatten ändert sich rundum mit`, steps: TWO }],
   counterchecks: {
+    unevenTitle: { red: ['test'], file: 'beans/alert/bean.css', from: ' text-wrap: balance;', to: '', steps: ['Langer Titel bricht um'] },
+    longWord: { red: ['test'], file: 'beans/alert/bean.css', from: ' overflow-wrap: break-word; text-wrap', to: ' text-wrap', steps: ['Langer Titel bricht um'] },
     cutTitle: { red: ['test', 'compare', 'picture'], file: 'beans/alert/bean.css', from: '.ad-alert .ad-alert-head h3 {', to: '.ad-alert .ad-alert-head h3.none {', steps: ['Langer Titel bricht um'] },
     rule: { red: ['test'], both: true, file: 'beans/alert/bean.js', from: 'if (action) dialog.querySelector(\'[data-act]\').onclick = () => { done(); action.run(); };', to: 'if (action) dialog.querySelector(\'[data-act]\').onclick = () => { action.run(); done(); };', steps: ['Mit Schaltfläche', 'Schaltfläche angetippt'] },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/alert/bean.js', from: 'const n = fitFileName && dialog', to: 'const n = !fitFileName && dialog', steps: ['Langer Dateiname'], view: 'iPad' },
