@@ -8,7 +8,7 @@ const DOCUMENTS = [
   "date": "02.01.2027",
   "state": "freigegeben",
   "href": "zentralkern-architektur.pdf",
-  "sum": "25707d05c13777977c6a3aa7005e5bd828f4343869ccf45cec2aeae318237353"
+  "sum": "738fa86c649fc618d06a62da91e3760078cca233dae1a2014b721a45f7d24773"
  },
  {
   "id": "plan",

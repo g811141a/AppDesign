@@ -2528,7 +2528,7 @@ Hier stehen nur die Quellen dieses Dokuments. Alle Quellen zu Aussehen und Bedie
 |---|---|
 | Container, gleiche Namen, Bedarf, Prüfauswahl | alle Fälle richtig, ein Ring wird mit seinem Weg gemeldet; zwei Felder behalten je ihren Wert, beim Schließen wird in umgekehrter Reihenfolge beendet (25.12.2026) |
 | Weg eines Befehls, Eingabefelder, Farbpaare, letzte Schritte (25.12.2026) | alle Fälle richtig, eingebaute Fehler werden rot |
-| Notansicht (25.12.2026) | ohne sie zeigt das Reiselogbuch bei einem Startfehler eine leere Seite; das Muster zeigt sie in beiden Browsern und sichert die Daten. Code: `notes/rebuild/code/rescue.js` |
+| Notansicht (25.12.2026) | ohne sie zeigt das Reiselogbuch bei einem Startfehler eine leere Seite; das Muster zeigt sie in beiden Browsern und sichert die Daten. Code heute: `v6/flow/rescue.js` |
 | Beispiel Packliste | läuft in beiden Sprachen, jeder Schlüssel hat einen Text |
 | Texte und Wörter | ein fehlender Text, ein falscher Platzhalter und ein gemeinsames Wort ohne Rolle werden rot |
 | Stile am Reiselogbuch | Schaltflächen bleiben in jedem Stil gleich hoch |
