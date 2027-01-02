@@ -9,7 +9,7 @@
 const decimalInputs = new WeakMap();   // Eingabefeld → seine Bean: Nimmt eine neue dasselbe Feld, endet die alte
 function createDecimal(element, { maximumFractionDigits = 2, maximumIntegerDigits = 9, usesGroupingSeparator = true, allowsZero = true, unit = '', placeholder = '', minimumWidth = '',
   id = '', label = '', value = null, required = false, disabled = false, readOnly = false, error = '' } = {}) {
-  const listeners = { change: new Set() }, ended = new AbortController(), state = { required: false, disabled: false, readOnly: false, error: '' };
+  const listeners = { change: new Set() }, ended = new AbortController();
   const group = int => usesGroupingSeparator ? int.replace(/\B(?=(\d{3})+$)/g, '.') : int;
   const strip = text => text.replace(/\./g, '');   // unsere Tausenderpunkte
   const string = n => {
@@ -31,42 +31,25 @@ function createDecimal(element, { maximumFractionDigits = 2, maximumIntegerDigit
     if (/[.,]/.test(int) && !/^\d+([.,])\d{3}(\1\d{3})*$/.test(int)) return null;
     return int.replace(/[.,]/g, '') + (at < 0 ? '' : ',' + s.slice(at + 1));
   };
-  let input = null, last = '', number = null, message = null;   // last: der Text, wie ihn die Bean zuletzt gesetzt hat · message: Zeile der Fehlermeldung, erst beim ersten Fehler
+  let input = null, last = '', number = null, states = null;   // last: der Text, wie ihn die Bean zuletzt gesetzt hat · states: Zustände aus field (7.9)
   // Breite in Ziffern (Punkt und Komma zählen halb): der breitere aus Text und Mindestbreite, bean.css rechnet den Platz für das ⓧ dazu. Nur lesen: genau so breit wie der Text
-  const fit = () => input.style.setProperty('--ad-decimal-digits', Math.max(...(state.readOnly ? [last || input.placeholder] : [last, minimumWidth, input.placeholder]).map(t => t.replace(/[.,]/g, '').length + (t.match(/[.,]/g) || []).length / 2)));
-  const show = text => { last = input.value = text; fit(); };
-  // Gesperrt oder nur lesen: ein Feld mit Cursor vorher verlassen. So ist die Zahl fertig, und das ⓧ ist weg
-  const block = (name, on) => { state[name] = Boolean(on); if (state[name] && input && document.activeElement === input) input.blur(); if (input) input[name] = state[name]; };
+  const fit = () => input.style.setProperty('--ad-decimal-digits', Math.max(...(bean.readOnly ? [last || input.placeholder] : [last, minimumWidth, input.placeholder]).map(t => t.replace(/[.,]/g, '').length + (t.match(/[.,]/g) || []).length / 2)));
+  const show = text => { last = input.value = text; fit(); states.refresh(); };
   const bean = {
     get value() { return number; },
     set value(v) { const text = string(v); number = text ? Number(strip(text).replace(',', '.')) : null; if (input) show(text); },
-    // Zustände, bei jedem Eingabefeld gleich (Zentralkern-Architektur 7.9)
-    get required() { return state.required; },
-    set required(on) { state.required = Boolean(on); if (state.required) input?.setAttribute('aria-required', 'true'); else input?.removeAttribute('aria-required'); },
-    get disabled() { return state.disabled; },
-    set disabled(on) { block('disabled', on); },
-    get readOnly() { return state.readOnly; },
-    set readOnly(on) { block('readOnly', on); if (input) fit(); },
-    get error() { return state.error; },
-    // Meldung unter dem Platz, roter Rand, Verbindung und Ansage für VoiceOver wie bei jedem Feld (setError)
-    set error(text) {
-      state.error = String(text || ''); if (!input || !message && !state.error) return;
-      if (!message) { message = document.createElement('div'); message.className = 'warn'; message.hidden = true; }
-      if (element.nextSibling !== message) element.after(message);
-      field.setError(input, message, state.error);
-    },
     get element() { return input; },
     focus() { input?.focus(); },
     string,
     // Ende (7.4): alles abgemeldet. Feld und Text bleiben stehen, das Feld ist frei für eine neue Bean
-    disconnect() { ended.abort(); listeners.change.clear(); if (!input) return; bean.error = ''; message?.remove(); decimalInputs.delete(input); input = null; },
+    disconnect() { ended.abort(); listeners.change.clear(); states?.disconnect(); if (!input) return; decimalInputs.delete(input); input = null; },
     on(name, fn) { const h = listeners[name]; if (!h || typeof fn !== 'function') return () => {}; h.add(fn); return () => { h.delete(fn); }; },
   };
   const start = () => Object.assign(bean, { value, required, disabled, readOnly, error });
-  if (element === null) return start();
-  if (!(element instanceof Element)) { console.error('decimal: element fehlt'); return bean; }
+  if (!(element instanceof Element)) { states = addFieldStates(bean); if (element === null) return start(); console.error('decimal: element fehlt'); return bean; }
   input = element.querySelector('input') || document.createElement('input');
   decimalInputs.get(input)?.disconnect(); decimalInputs.set(input, bean);
+  states = addFieldStates(bean, { input, place: element, onReadOnly: fit });
   for (const [k, v] of Object.entries({ type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: placeholder || (maximumFractionDigits ? '0,' + '0'.repeat(maximumFractionDigits) : '0'), id, 'aria-label': label }))
     if (v) input.setAttribute(k, v); else input.removeAttribute(k);
   input.classList.add('ad-decimal-field');
@@ -77,7 +60,6 @@ function createDecimal(element, { maximumFractionDigits = 2, maximumIntegerDigit
   let selected = null;   // Text und Auswahl vor der Eingabe
   const select = () => { selected = { text: input.value, start: input.selectionStart ?? 0, end: input.selectionEnd ?? 0 }; };
   const typed = ({ data, inputType } = {}) => {
-    if (state.readOnly) { show(last); return; }   // eingefügter Text mit Leerzeichen: field schreibt ihn selbst ins Feld, auch wenn es nur zum Lesen ist
     // was wurde eingefügt? Auswahl vor der Eingabe (beforeinput) bzw. eingefügter Text (data) sagen es genau. Raten allein genügt nicht: ersetzt ‚12.50‘ den Betrag
     // ‚12.000,00‘, ist ‚12.‘ gleich, aber neu (seit 5.19.1, P-148/1). Fehlt beides (Löschen, Undo-Taste): davor und hinter dem Cursor steht der alte Text
     const now = input.value, caret = input.selectionStart ?? now.length, s = selected;

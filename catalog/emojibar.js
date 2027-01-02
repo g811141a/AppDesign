@@ -25,6 +25,7 @@ catalogBean({
       <div class="hint" id="bkEmojiStand"></div></div>
       <div class="bk-knoepfe bk-liste"><button type="button" id="bkEmojiCount">Zählen (count)</button><button type="button" id="bkEmojiRefresh">Neu zeichnen (refresh)</button></div>`;
     const ta = el.querySelector('#bkEmojiText'), textview = AD.createTextview(ta);
+    AD.field.sizeToFit(ta);   // nur für v5/, siehe catalog/field.js
     const bar = AD.createEmojibar(el.querySelector('#bkEmoji'), { textview, label: 'Smileys Kommentar', usage: () => data.usage, hidden: () => data.hidden,
       defaults: ['🙂', '😊', '😉', '👍', '😋', '😌', '😏', '😳', '🤪', '🥶', '🤷🏻‍♂️', '☹️', '🤮', '🕗', '🍕', '🍔', '🥩', '🍷', '🍺', '☕️', '⭐️', '👎', '👌', '😕', '🚗', '🚆', '🚲', '🚢'] });
     let last = '';

@@ -4,8 +4,9 @@ import { fingerTipp } from '../../../tests/tippen.mjs';
 export const fieldHandle = (page, id) => {
   const input = page.locator(`#${id}`), button = page.locator(`#${id} + .ad-field-clear`), at = { position: { x: 30, y: 18 } };
   return {
-    // Erst ganz nach oben, dann das Feld mit seiner Bezeichnung oben in den Bereich: Dort läge es auch mit offener Tastatur frei, die Bean keyboardlayoutguide rollt also nie voraus
-    show: () => input.evaluate(async f => { const frame = () => new Promise(requestAnimationFrame); let c = f.parentElement; while (c && !/auto|scroll/.test(getComputedStyle(c).overflowY)) c = c.parentElement; if (c) c.scrollTop = 0; await frame(); await frame(); (f.labels[0] ?? f).scrollIntoView({ block: 'start' }); await frame(); }),
+    // Erst ganz nach oben, dann das Feld mit seiner Bezeichnung oben in den Bereich: Dort läge es auch mit offener Tastatur frei, die Bean keyboardlayoutguide rollt also nie voraus.
+    // Solange ohne Roll-Verankerung: Das Ziel liegt zwischen zwei Bildpunkten, und Chromium schob es im nächsten Bild manchmal 1 px weiter, ohne dass etwas rollte (APD-210, gemessen: 342, dann 343)
+    show: () => input.evaluate(async f => { const frame = () => new Promise(requestAnimationFrame); let c = f.parentElement; while (c && !/auto|scroll/.test(getComputedStyle(c).overflowY)) c = c.parentElement; if (c) { c.style.overflowAnchor = 'none'; c.scrollTop = 0; } await frame(); await frame(); (f.labels[0] ?? f).scrollIntoView({ block: 'start' }); await frame(); if (c) c.style.overflowAnchor = ''; await frame(); }),
     tap: () => input.click(),
     tapFront: () => input.click(at),   // vorn im Text, nicht am Ende
     focus: () => input.focus(),

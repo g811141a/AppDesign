@@ -1,5 +1,12 @@
 /* AD-Bean datepicker (seit 5.19.0, bis dahin .datebox): Datumsfeld so breit wie das Datum (--ad-datepicker-text, setzt die Bean) mit Kalender-Icon (R-5.1) */
-.ad-datepicker { position: relative; display: inline-flex; align-items: center; flex: none; }
-input.ad-datepicker-field[type=date] { width: calc(var(--ad-datepicker-text, 5.5em) + 12px + 20px + 20px * var(--k) + 14px); padding-right: calc(20px + 20px * var(--k)); }
+.ad-datepicker { position: relative; display: inline-flex; align-items: center; flex: none; max-width: 100%; }
+input.ad-datepicker-field[type=date] { width: calc(var(--ad-datepicker-text, 5.5em) + 12px + 20px + 20px * var(--k) + 14px); max-width: 100%; padding-right: calc(20px + 20px * var(--k)); }
 .ad-datepicker > .ad-datepicker-icon { position: absolute; right: 12px; pointer-events: none; }
 .ad-datepicker-field::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: auto; height: auto; opacity: 0; cursor: pointer; }
+/* Bei sehr großer Schrift hat das Datum neben dem Icon keinen Platz mehr: nur das Datum */
+input.ad-datepicker-field.narrow[type=date] { padding-left: 5px; padding-right: 5px; }
+.ad-datepicker-field.narrow ~ .ad-datepicker-icon { visibility: hidden; }
+/* Nur lesen (Aussehen in field): so breit wie das Datum, ohne Icon. Gesperrt: Das Icon ist so blass wie das Feld (input:disabled in base/elements.css) */
+input.ad-datepicker-field[readonly][type=text] { width: calc(var(--ad-datepicker-text, 5.5em) + 2px); }
+.ad-datepicker-field[readonly] ~ .ad-datepicker-icon { display: none; }
+.ad-datepicker-field:disabled ~ .ad-datepicker-icon { opacity: .6; }

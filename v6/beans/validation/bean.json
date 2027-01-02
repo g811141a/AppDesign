@@ -9,7 +9,7 @@
   "optional": [],
   "ports": [],
   "settings": {
-    "rules": { "required": true, "text": "Pflicht: { Name: { fields, message, text, after } } – text ist eine Funktion → Meldung, leer = in Ordnung; after nennt eine Regel, deren Eingabe genügt." },
+    "rules": { "required": true, "text": "Pflicht: { Name: { fields, message, text, after } } – fields sind Eingabefelder oder Beans wie decimal, message die Zeile der Meldung (bei einer Bean unnötig, sie zeigt sie selbst), text ist eine Funktion → Meldung, leer = in Ordnung; after nennt eine Regel, deren Eingabe genügt." },
     "unchanged": { "default": null, "text": "Funktion, true = nichts geändert, das Häkchen schließt ohne Prüfung." }
   },
   "readOnly": {
@@ -17,7 +17,8 @@
   },
   "methods": {
     "validate()": "Prüfen und Meldungen zeichnen; true = alles in Ordnung.",
-    "touch(name)": "Die Angabe wurde geändert, ihre Meldung darf erscheinen."
+    "touch(name)": "Die Angabe wurde geändert, ihre Meldung darf erscheinen.",
+    "disconnect()": "Beendet die Bean: alles abgemeldet, Meldungen weg."
   },
   "events": {},
   "rules": [
@@ -33,6 +34,7 @@
   "notes": [
     "‚Häkchen‘ ist die Schaltfläche rechts in der Kopfzeile eines Fensters, sie übernimmt die Eingaben (sheet, R-4.4).",
     "Meldung, roter Rand, Ansage und der Sprung zum ersten fehlerhaften Feld kommen aus field (setError, focusFirstInvalid). In der geführten Erfassung bleibt die Seite mit einem Fehler stehen (guidedform, R-5.3).",
+    "Eine Bean als Feld kennt validation nur über value, error und change, die jedes Eingabefeld hat (Zentralkern-Architektur 7.9). Jede Feldart, die tests/fields.mjs besteht, geht also ohne Änderung hier.",
     "Mit ‚Bewegung reduzieren‘ (R-1.9) springt die Seite zur ersten fehlenden Angabe, statt zu rollen."
   ],
   "sources": [

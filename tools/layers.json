@@ -14,8 +14,6 @@
     "base/tokens.css": {".ad-appearance-dark":2},
     "beans/appearance/bean.css": {".ad-scrollview-buttons":2},
     "beans/commands/bean.css": {".ad-navigationbar":1},
-    "beans/decimal/bean.css": {".ad-field-clearable":1},
-    "beans/emojibar/bean.js": {".ad-segmentedcontrol-scroll":1},
     "beans/expansiontooltip/bean.css": {".ad-appearance-dark":1,".ad-navigationbar-title":1},
     "beans/expansiontooltip/bean.js": {".ad-navigationbar-title":1},
     "beans/guidedform/bean.js": {".ad-field-clear":1},

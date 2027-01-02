@@ -20,7 +20,8 @@
   },
   "methods": {
     "count(before, after)": "Zähler nach einer Textänderung anpassen; zeichnet nicht neu.",
-    "refresh()": "Neu zeichnen, die Lage der Leiste bleibt."
+    "refresh()": "Neu zeichnen, die Lage der Leiste bleibt.",
+    "disconnect()": "Beendet die Bean und meldet alles ab. Die Leiste bleibt zu sehen."
   },
   "events": {
     "select": "Smiley angetippt – { symbol }.",

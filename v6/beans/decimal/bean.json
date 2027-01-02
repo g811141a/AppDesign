@@ -48,9 +48,9 @@
     "ⓧ und Rückgängig (R-5.6), Cursor am Ende (R-5.11), Eingabetaste (R-5.5) und Aussehen des Felds kommen aus field. Die Mindestbreite legt minimumWidth fest, zum Beispiel ‚100.000,00‘ für Beträge und ‚99,9‘ für Kilometer.",
     "Alle Eingabefelder haben dieselben Namen (Zentralkern-Architektur 7.9): value, required, disabled, readOnly, error, focus() und change. tests/fields.mjs prüft das bei jeder Feldart gleich.",
     "Gesperrt oder nur lesen: Hat das Feld gerade den Cursor, verlässt die Bean es vorher. So ist die Zahl fertig, und das ⓧ von field ist weg.",
-    "Nur lesen sieht nicht aus wie ein Feld zum Eingeben (Nutzer 31.12.2026, notes/APD-149 0081 Muster readOnly.png, B und E): kein Rahmen, keine Fläche, kein Schatten, so breit wie die Zahl. Die Höhe bleibt, damit beim Umschalten nichts springt.",
+    "Nur lesen sieht nicht aus wie ein Feld zum Eingeben (Nutzer 31.12.2026, notes/APD-149 0081 Muster readOnly.png, B und E): kein Rahmen, keine Fläche, kein Schatten, so breit wie die Zahl. Leer steht nur ein Strich da, ohne Einheit (Designmodell 8). Die Höhe bleibt, damit beim Umschalten nichts springt.",
     "Pflichtfeld mit aria-required statt required: Mit required gilt ein leeres Feld für den Browser sofort als fehlerhaft, noch bevor jemand etwas eingegeben hat.",
-    "Die Fehlermeldung steht als eigene Zeile gleich hinter dem Platz, wie bisher in den Fenstern der App. Text, roter Rand und Ansage macht setError von field.",
+    "Die Fehlermeldung steht als eigene Zeile gleich hinter dem Platz, wie bisher in den Fenstern der App. Text, roter Rand und Ansage macht setError von field. Alle Zustände kommen aus field (field/state.js).",
     "Beträge zum Anzeigen (AD.money, AD.formatEuro, AD.thousands) stehen seit Schritt 2.1 in der Grundlage, base/text.js: Kein Feld braucht sie, nur die App.",
     "Einfügen (Bau-Vorlage APD-149 Stufe 4): Leerzeichen, ‚€‘ und ‚km‘ fallen weg. Stehen Punkt und Komma im Text, trennt das letzte der beiden Zeichen die Nachkommastellen. Ein einzelner Punkt mit genau drei Ziffern dahinter ist ein Tausenderpunkt, sonst ein Komma.",
     "Anders als TextField von SwiftUI, das eine Zahl erst nach der Eingabe übernimmt, setzt die Bean Tausenderpunkte schon beim Tippen und führt den Cursor mit."

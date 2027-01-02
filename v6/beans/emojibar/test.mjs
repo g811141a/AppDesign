@@ -1,4 +1,4 @@
-// Prüfungen der Bean emojibar (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs emojibar. Die Fälle S-90 bis S-95 stammen aus tests/katalog.mjs.
+// Prüfungen der Bean emojibar (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs emojibar. Die Fälle S-90 bis S-95 stammen aus tests/katalog.mjs, die Leiste selbst aus APD-142/F-15.
 // Anderswo geprüft: Anheben und Ziehen mit echter Dauer (R-3.5) longpress, Verlauf und Pfeile beim Drehen (R-5.4) segmentedcontrol, wohin der Smiley im Text kommt (S-84) textview, Sprechblase presentation,
 // R-9.2 Zähler im Backup der App tests/ablauf-smiley-leiste.mjs im Reiselogbuch, R-1.13 tests/beans.mjs und tests/doku.mjs. Nur am Gerät: die Leiste mit dem Finger ziehen
 import { emojibarHandle } from './handle.mjs';
@@ -8,6 +8,7 @@ const START = ['🙂', '😊', '😉', '👍', '😋', '😌', '😏', '😳', '
 const without = (...gone) => START.filter(m => !gone.includes(m)), EMPTY = 'Zähler: leer · entfernt: keine';
 const askRemove = m => ({ text: `${m} aus der Schnellauswahl entfernen?`, buttons: ['Entfernen', 'Abbrechen'], red: true, source: m });
 const ASK_RESET = { text: 'Standard-Smileys wiederherstellen und alle Zähler auf null setzen?', buttons: ['Zurücksetzen', 'Abbrechen'], red: true, source: '' };
+const refit = t => t.page.evaluate(id => { AD.field.sizeToFit(document.getElementById(id)); return window.__idle(); }, `${ID}Text`);
 // Finger liegen lassen, bis die Seite ruht: Nach 1 s steht die Frage da
 const holdOn = async (t, m) => { const h = bar(t); await h.reveal(m); await t.settle(); await h.hold(m).down(); await t.settle(); await h.hold(m).up(); };
 
@@ -44,8 +45,9 @@ export default {
     ['Zurückgesetzt (S-95)', async t => { const h = bar(t); await h.reset(); await t.settle(); await h.answer('Zurücksetzen'); await t.settle(); t.is('APD-149/S-95 Standardreihenfolge, Zähler leer, change einmal', [await h.smileys(), await h.stand(), await t.events()], [START, EMPTY, ['change · reset']]); }],
     ['Gedreht', async t => { const s = t.page.viewportSize(); await (t.phone ? t.resize(s.height, s.width) : t.resize(700, s.height)); const h = bar(t); await h.show(); await t.settle(); const l = await h.layout(); t.is('G-9 bleibt eine Zeile, ↺ am Rand', [l.rows, l.resetAtEnd, (await h.look()).swipes], [1, true, true]); }],
     ['Größe zurück', async t => { await (t.phone ? t.resize(402, 812) : t.resize(1194, 802)); }],
-    ['Schrift ax5', async t => { await t.textSize('ax5'); const h = bar(t); await h.show(); await t.settle(); const l = await h.layout(); t.is('G-9 bleibt eine Zeile, ↺ am Rand', [l.rows, l.resetAtEnd, l.centred], [1, true, true]); t.ok(`R-1.10 Schaltflächen wachsen mit (${l.smallest})`, l.smallest > 60); }, behaviour],
-    ['Schrift zurück', async t => { await t.textSize(null); }, behaviour],
+    // Bei alt passt sich das Textfeld einer neuen Schriftgröße nicht an, dort geschieht es von Hand
+    ['Schrift ax5', async t => { await t.textSize('ax5'); await refit(t); const h = bar(t); await h.show(); await t.settle(); const l = await h.layout(); t.is('G-9 bleibt eine Zeile, ↺ am Rand', [l.rows, l.resetAtEnd, l.centred], [1, true, true]); t.ok(`R-1.10 Schaltflächen wachsen mit (${l.smallest})`, l.smallest > 60); }, behaviour],
+    ['Schrift zurück', async t => { await t.textSize(null); await refit(t); }, behaviour],
     ['Schnittstelle', async t => {
       t.is('Einstellungen, items, count, Ereignisse', await t.page.evaluate(() => {
         const box = document.createElement('div'); document.querySelector('#bkProbe').append(box); const used = { '🦘': 2, '🐨': 0, '😋': 1 }, gone = ['😌'], seen = [], r = {};
@@ -58,10 +60,15 @@ export default {
       }), { first: [['🦘', '😋', '🙂'], ['🙂', '😋', '😌'], true, true, null, 'Smileys', 'Smileys', 'emojibar'], copies: [3, 3], seen: ['🦘'], said: ['kaputt'], label: ['Laune', 'Laune'], noLabel: 'Smileys', text: '🙂 ', same: ['🙂 ', null],
         counted: [{ '🐨': 0, '😋': 1, '😌': 1 }, []], stale: ['🦘', '😋', '🙂'], fresh: ['😋', '😌', '🙂'], none: [[], ['emojibar: element, defaults, usage oder hidden fehlt']] });
     }, behaviour],
+    ['Ende und leere Leiste (7.4)', ({ side, is, page }) => side === 'neu' && (async () => is('disconnect(): nichts wirkt mehr, die Leiste bleibt; ohne Smileys bleibt ↺', await page.evaluate(() => {
+      const box = document.createElement('div'); document.querySelector('#bkProbe').append(box); const gone = [], seen = [], b = AD.createEmojibar(box, { defaults: ['🙂', '😋'], usage: () => ({}), hidden: () => gone }); b.on('select', e => seen.push(e.symbol)); const first = box.querySelector('[data-m]');
+      b.refresh(); box.querySelector('[data-m]').click(); gone.push('🙂', '😋'); b.refresh(); const empty = [b.items.length, box.querySelectorAll('.reset').length]; gone.length = 0; b.refresh(); b.disconnect(); b.disconnect(); box.querySelector('[data-m]').click(); box.querySelector('.reset').click(); first.click();
+      const r = [seen, empty, box.querySelectorAll('[data-m]').length, document.querySelectorAll('.pop').length]; box.remove(); return r; }), [['🙂'], [0, 1], 2, 0]))(), behaviour],
   ],
   counterchecks: {
+    ending: { red: ['test'], file: 'beans/emojibar/bean.js', from: 'if (reset) reset.onclick = null;', to: '', steps: ['Ende und leere'] },
     rule: { red: ['test'], both: true, file: 'beans/emojibar/bean.js', from: 'press = createLongpress(b, { minimumPressDuration: 1000 })', to: 'press = createLongpress(b, { minimumPressDuration: 600 })', steps: ['Kurz gedrückt'] },   // smileyfrist aus tests/katalog.mjs
-    behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/emojibar/bean.js', from: 'scroller().scrollLeft = left;', to: '', steps: ['Lage bleibt'] },
+    behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/emojibar/bean.js', from: 'if (items.length) strip().scrollLeft = left;', to: '', steps: ['Lage bleibt'] },
     structure: { red: ['compare'], file: 'beans/emojibar/bean.js', from: "element.dataset.adBean = 'emojibar';", to: "element.dataset.adBean = 'emojibar'; element.title = 'x';", steps: ['Ansehen'] },
     appearance: { red: ['picture'], file: 'beans/emojibar/bean.css', from: 'color: var(--muted); flex: none;', to: 'color: var(--text); flex: none;', steps: ['Ansehen'] },
   },

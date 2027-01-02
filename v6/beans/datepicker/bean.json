@@ -5,20 +5,28 @@
   "summary": "Safaris Datumsfeld mit unserem Kalender-Icon. Es ist so breit wie das Datum, auch nach einer Änderung und mit größerer Schrift.",
   "since": "5.19.0",
   "scope": "use",
-  "requires": [],
+  "requires": ["dateformatter", "field"],
   "optional": [],
   "ports": [],
   "settings": {
-    "value": { "default": "", "text": "Das Datum als JJJJ-MM-TT; setzen meldet nichts." },
+    "value": { "default": null, "text": "Das Datum als JJJJ-MM-TT, leer null. Setzen meldet nichts." },
     "minimumDate": { "default": "", "text": "Frühestes Datum." },
     "maximumDate": { "default": "", "text": "Spätestes Datum." },
     "id": { "default": "", "text": "Kennung des Eingabefelds." },
-    "label": { "default": "", "text": "Name für VoiceOver." }
+    "label": { "default": "", "text": "Name für VoiceOver." },
+    "emptyValue": { "default": null, "text": "Was value und change für ‚leer‘ liefern. AD.createDatepicker gibt '' vor, wie bis 5.26.0." },
+    "required": { "default": false, "text": "Pflichtfeld, nur VoiceOver sagt es an." },
+    "disabled": { "default": false, "text": "Gesperrt: Feld und Icon blass, nicht erreichbar." },
+    "readOnly": { "default": false, "text": "Nur lesen: nur das Datum als Text, ohne Rahmen und Icon. Es lässt sich auswählen, aber nicht ändern." },
+    "error": { "default": "", "text": "Fehlertext unter dem Platz, leer heißt kein Fehler." }
   },
   "readOnly": {
     "element": "Das Eingabefeld."
   },
-  "methods": {},
+  "methods": {
+    "focus()": "Setzt den Cursor in das Feld.",
+    "disconnect()": "Beendet die Bean und meldet alles ab. Das Feld bleibt stehen."
+  },
   "events": {
     "change": "Das Datum hat sich geändert oder ist leer – { value }."
   },
@@ -29,7 +37,10 @@
   "notes": [
     "Reicht der Platz für ‚Von‘ und ‚Bis‘ nicht, bricht die Zeile vor der Bezeichnung um (R-5.1 in field).",
     "Datumsfelder haben kein ⓧ (R-5.6), und der Cursor am Ende (R-5.11) gilt für sie nicht. Beides regelt field.",
-    "Das Datum als Text schreibt dateformatter. Die Bean arbeitet mit JJJJ-MM-TT."
+    "Das Datum als Text schreibt dateformatter. Die Bean arbeitet mit JJJJ-MM-TT.",
+    "Alle Eingabefelder haben dieselben Namen (Zentralkern-Architektur 7.9): value, required, disabled, readOnly, error, focus() und change. tests/fields.mjs prüft das bei jeder Feldart gleich. Die Zustände kommen aus field.",
+    "Nur lesen: Ein Datumsfeld lässt sein Datum nicht auswählen, und leer zeigt es sein eigenes Muster. Deshalb ist dasselbe Eingabefeld so lange ein Textfeld mit dem Datum als TT.MM.JJJJ (R-10.7).",
+    "Die Breite ist auf den Platz begrenzt: Bei der größten Schrift ragte das Feld am iPhone 28 px aus der Seite. Passt das Datum dann nicht neben das Icon, weicht das Icon, angetippt wird ohnehin das ganze Feld."
   ],
   "sources": [
     { "title": "HIG – Pickers", "url": "https://developer.apple.com/design/human-interface-guidelines/pickers", "checked": "2026-10-19", "text": "Bei wenig Platz passt die kompakte Form: eine Schaltfläche zeigt das Datum und öffnet darüber einen Kalender, geschlossen wird mit Tippen daneben. Die Auswahl soll nahe beim Feld stehen. Wir nehmen dafür Safaris Datumsfeld." },

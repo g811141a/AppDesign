@@ -13,7 +13,7 @@
   "methods": {
     "html(buttons, { id, row })": "Kapsel mit den Schaltflächen (HTML); id an der Rollfläche; row: true = Wischzeile ohne Kapsel-Form, z. B. Reisemittel im Kopf am iPhone.",
     "refresh(root)": "Verlauf und Pfeile für neue Kapseln und Zeilen in root, nach dem Aufbau; Rollen, Drehen und Größenänderung stellen beides von selbst neu (ein Fenster stellt ui.js selbst).",
-    "control(element, { attribute, selection, allowsMultipleSelection })": "Die Schaltflächen in element als Auswahl; Ergebnis mit selection (lesen und setzen) und on('change', ({ value, selected }))."
+    "control(element, { attribute, selection, allowsMultipleSelection })": "Die Schaltflächen in element als Auswahl; Ergebnis mit selection (lesen und setzen), on('change', ({ value, selected })) und disconnect()."
   },
   "events": {},
   "rules": [

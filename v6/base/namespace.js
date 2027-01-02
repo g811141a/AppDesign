@@ -50,7 +50,7 @@ return Object.seal({
   get fieldTileHtml() { return fieldTileHtml; },
   get graphemes() { return graphemes; },
   get dateformatter() { return dateformatter; },
-  get createDatepicker() { return createDatepicker; }, set createDatepicker(v) { createDatepicker = v; },
+  get createDatepicker() { return createDatepickerForApps; }, set createDatepicker(v) { createDatepicker = v; },
   get createDecimal() { return createDecimal; }, set createDecimal(v) { createDecimal = v; },
   get createEmojibar() { return createEmojibar; }, set createEmojibar(v) { createEmojibar = v; },
   get createGuidedform() { return createGuidedform; }, set createGuidedform(v) { createGuidedform = v; },

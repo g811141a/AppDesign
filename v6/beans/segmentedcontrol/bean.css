@@ -12,13 +12,12 @@
 .emoji-row .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button[aria-pressed="true"]::before { inset: 50% auto auto 50%; width: max(36px, calc(36px * var(--f-body))); height: max(36px, calc(36px * var(--f-body))); transform: translate(-50%, -50%); }
 .emoji-row .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button { width: max(48px, calc(48px * var(--f-body))); min-width: max(48px, calc(48px * var(--f-body))); }
 .chips .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button { padding: 0 14px; white-space: nowrap; }
-/* ===== part ===== */
 /* Verlauf am Rand, wo es weitergeht (R-5.4): --fade lang, die äußeren 28 px ganz frei – dort steht der Pfeil (seit 4.33.0, APD-75);
-   seit 4.40.0 (APD-86) ebenso in der Wischzeile – eine Zeile Text, die seitlich wischt; seit 5.13.0 AD-Bean segmentedcontrol (.ad-segmentedcontrol, Wischzeile
-   .ad-segmentedcontrol-row mit row: true; bis 5.12.1 .cap bzw. .weiter, .scroll, .pf mit .l/.r, Verlauf .fl/.fr, Pfeil sichtbar .an) */
+   seit 4.40.0 (APD-86) ebenso in der Wischzeile – eine Zeile Text, die seitlich wischt (.ad-segmentedcontrol-row) */
 .ad-segmentedcontrol, .ad-segmentedcontrol-row { position: relative; --fade: 48px; }
 .ad-segmentedcontrol-row > .ad-segmentedcontrol-scroll { overflow-x: auto; overflow-y: hidden; white-space: nowrap; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .ad-segmentedcontrol-row > .ad-segmentedcontrol-scroll::-webkit-scrollbar { display: none; }
+.ad-segmentedcontrol-row > .ad-segmentedcontrol-scroll:focus { outline: none; }   /* R-3.4 */
 .ad-segmentedcontrol-row > .ad-segmentedcontrol-scroll.fade-trailing, .ad-segmentedcontrol > .ad-segmentedcontrol-scroll.fade-trailing { -webkit-mask-image: linear-gradient(to left, transparent 28px, #000 var(--fade)); mask-image: linear-gradient(to left, transparent 28px, #000 var(--fade)); }
 .ad-segmentedcontrol-row > .ad-segmentedcontrol-scroll.fade-leading, .ad-segmentedcontrol > .ad-segmentedcontrol-scroll.fade-leading { -webkit-mask-image: linear-gradient(to right, transparent 28px, #000 var(--fade)); mask-image: linear-gradient(to right, transparent 28px, #000 var(--fade)); }
 .ad-segmentedcontrol-row > .ad-segmentedcontrol-scroll.fade-leading.fade-trailing, .ad-segmentedcontrol > .ad-segmentedcontrol-scroll.fade-leading.fade-trailing { -webkit-mask-image: linear-gradient(to right, transparent 28px, #000 var(--fade), #000 calc(100% - var(--fade)), transparent calc(100% - 28px)); mask-image: linear-gradient(to right, transparent 28px, #000 var(--fade), #000 calc(100% - var(--fade)), transparent calc(100% - 28px)); }

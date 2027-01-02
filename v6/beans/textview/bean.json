@@ -9,15 +9,27 @@
   "optional": [],
   "ports": [],
   "settings": {
-    "text": { "default": null, "text": "Der Text; setzen lässt das Feld mitwachsen und meldet nichts." }
+    "value": { "default": null, "text": "Der Text, leer null. Setzen lässt das Feld mitwachsen und meldet nichts. Ohne Angabe bleibt, was im Feld steht." },
+    "text": { "default": null, "text": "Der alte Name von value, leer ''." },
+    "id": { "default": "", "text": "Kennung des Textfelds." },
+    "label": { "default": "", "text": "Name für VoiceOver, wenn keine Bezeichnung daneben steht." },
+    "placeholder": { "default": "", "text": "Grauer Hinweis im leeren Feld." },
+    "required": { "default": null, "text": "Pflichtfeld, nur VoiceOver sagt es an. null: wie am Textfeld angegeben." },
+    "disabled": { "default": null, "text": "Gesperrt: blass, nicht erreichbar. null: wie am Textfeld angegeben." },
+    "readOnly": { "default": null, "text": "Nur lesen: nur der Text, ohne Rahmen. Er lässt sich auswählen, aber nicht ändern. null: wie am Textfeld angegeben." },
+    "error": { "default": "", "text": "Fehlertext unter dem Feld, leer heißt kein Fehler." }
   },
-  "readOnly": {},
+  "readOnly": {
+    "element": "Das Textfeld."
+  },
   "methods": {
-    "appendLine(text)": "Vorschlag als neue Zeile nach der letzten, auch wenn der Cursor woanders steht; leerer Text hängt eine leere Zeile an, nie zwei.",
-    "insertSymbol(symbol)": "Smiley an der Stelle des Cursors: in einer leeren Zeile und hinter Smileys daneben, sonst in einer neuen Zeile."
+    "focus()": "Setzt den Cursor in das Feld.",
+    "disconnect()": "Beendet die Bean und meldet alles ab. Das Feld bleibt stehen, eine neue Bean kann es übernehmen.",
+    "appendLine(text)": "Vorschlag als neue Zeile nach der letzten, auch wenn der Cursor woanders steht; leerer Text hängt eine leere Zeile an, nie zwei. Gesperrt oder nur lesen: nichts.",
+    "insertSymbol(symbol)": "Smiley an der Stelle des Cursors: in einer leeren Zeile und hinter Smileys daneben, sonst in einer neuen Zeile. Gesperrt oder nur lesen: nichts."
   },
   "events": {
-    "change": "Der Text hat sich geändert, auch nach den beiden Methoden – { text }."
+    "change": "Der Text hat sich geändert, auch nach den beiden Methoden – { value, text }."
   },
   "rules": [
     { "id": "R-5.2", "text": "nach einem Vorschlag klein weiter; Ein angetippter Smiley wird angehängt, wenn der Cursor in einer leeren Zeile oder hinter Smileys steht, sonst beginnt eine neue Zeile.", "check": "katalog.mjs (Bean-Katalog textview), im Reiselogbuch verlauf-vorschlaege.mjs" },
@@ -27,7 +39,9 @@
   "notes": [
     "Die übrigen Sätze von R-5.2 (Großbuchstabe am Zeilenanfang, keine doppelten Leerzeichen, leer einzeilig und wächst mit) stehen in field und gelten auch hier. Von dort kommen auch ⓧ und Rückgängig (R-5.6) und der Zeilenumbruch mit der Eingabetaste (R-5.5).",
     "‚Klein weiter‘ heißt: Nach einem eingesetzten Vorschlag schreibt man mit einem Kleinbuchstaben weiter. ‚Vorschlag‘ meint einen fertigen Text zum Antippen, den appendLine als neue Zeile ans Ende setzt.",
-    "Die Smileys zum Antippen zeigt emojibar, eingesetzt werden sie hier mit insertSymbol."
+    "Die Smileys zum Antippen zeigt emojibar, eingesetzt werden sie hier mit insertSymbol.",
+    "Alle Eingabefelder haben dieselben Namen (Zentralkern-Architektur 7.9): value, required, disabled, readOnly, error, focus() und change. tests/fields.mjs prüft das bei jeder Feldart gleich. Die Zustände kommen aus field.",
+    "element ist das Textfeld selbst oder ein leerer Platz, dann legt die Bean das Textfeld an."
   ],
   "sources": [
     { "title": "UITextView", "url": "https://developer.apple.com/documentation/uikit/uitextview", "checked": "2026-12-25", "text": "Das mehrzeilige Textfeld von UIKit für längeren Text, es rollt in sich. Verdeckt die Tastatur einen Teil, soll die App das Feld verschieben. Wir übernehmen Namen und Aufgabe, unser Feld wächst aber mit dem Text, statt in sich zu rollen." }

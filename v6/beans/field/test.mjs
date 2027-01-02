@@ -1,7 +1,7 @@
 // Prüfungen der Bean field (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs field. Die Fälle Y-23 bis Y-26 und alles zum ⓧ stammen aus tests/katalog.mjs.
 // Nicht hier: R-5.1 (Bezeichnung und Feld bleiben zusammen, .pair) ist Sache von base/shared.css, geprüft in tests/hig.mjs · R-5.2 ‚nach einem Vorschlag klein weiter‘ in textview · R-5.5 Suchfeld in
 // searchfield, geführte Erfassung in guidedform · R-5.6 Safari-Tastatur in tests/ablauf.mjs · ‚Formatierung erst in Anzeige und Ausgabe‘ ist Sache der App · R-1.13 in tests/beans.mjs und tests/doku.mjs
-import { checkClearPaste, checkClearTouch, checkTouchDuration } from '../../../tests/ablauf.mjs';
+import { checkClearPaste, checkClearTouch, checkTouchDuration, textGroesseSetzen } from '../../../tests/ablauf.mjs';
 import { fieldHandle } from './handle.mjs';
 
 const LINE = 'bkFiLine', TEXT = 'bkFiText', NEW = 'bkFiNew', TITLE = 'bkFiTitle', NOTE = 'bkFiNote', SYDNEY = 'Sydney und Umgebung', LINES = 'Eins\nzwei\ndrei\nvier\nfünf', LONG = 'Ein langer Satz, der in dieser Zeile sicher umbricht, weil er breiter ist als das Feld selbst. '.repeat(3).trim();
@@ -15,7 +15,7 @@ const calm = async (t, id) => { const h = fieldHandle(t.page, id); await h.leave
 // Schaltfläche am richtigen Platz (R-5.6)
 const inPlace = async (t, h, what, name = 'Eingabe löschen') => { const l = await h.buttonLayout(); t.is(`R-5.6 ${what}: Lage, Platz im Text, Name`, { right: l.right, middle: l.middle, room: l.room, name: l.name, tab: l.tab }, { right: true, middle: true, room: true, name, tab: false }); t.ok(`R-5.6 ${what}: mindestens 44 × 44 (${l.size})`, l.size >= 44); };
 
-// Alter Fehler: hier nur alt gegen neu. Der Wert kommt zu den Ereignissen, die vergleicht tests/bean.mjs
+// Nur alt gegen neu. Der Wert kommt zu den Ereignissen, die vergleicht tests/bean.mjs
 const note = (t, what, value) => t.page.evaluate(x => { window.__events.push(x); }, `${what}: ${JSON.stringify(value)}`);
 
 // Großbuchstaben (R-5.2): [Was, Text vorher, Auswahl von, bis, Tasten, Text danach]
@@ -29,10 +29,12 @@ const CAPITALS = [
 const SPACES = [
   ['zwei hintereinander', '', 0, 0, 'Eins  zwei   drei', 'Eins zwei drei'], ['vor einem Leerzeichen', 'Eins zwei', 4, 4, ' ', 'Eins zwei'], ['hinter einem Leerzeichen', 'Eins zwei', 5, 5, ' ', 'Eins zwei'], ['am Anfang bleibt eins', '', 0, 0, '  eins', ' eins'],
   ['Auswahl ersetzt', 'Eins-zwei', 4, 5, ' ', 'Eins zwei'], ['hinter einem Tab', 'Eins\tzwei', 5, 5, ' ', 'Eins\tzwei'], ['am Ende', 'Eins', 4, 4, '  ', 'Eins '],
+  ['neben einem geschützten (nur neu)', 'Eins\u00a0zwei', 5, 5, ' ', 'Eins\u00a0zwei'],
 ];
 // Leerzeichen eingefügt (R-5.2): [Text vorher, Auswahl von, bis, eingefügt, einzeilig, mehrzeilig], null: die Bean lässt den Browser einfügen
 const PASTED = [
   ['Vier', 4, 4, ' fünf  \t sechs\nsieben', 'Vier fünf sechs sieben', 'Vier fünf sechs\nsieben'], ['Eins ', 5, 5, '  zwei', 'Eins zwei', 'Eins zwei'], ['Eins zwei', 4, 4, ' und  ', 'Eins und zwei', 'Eins und zwei'], ['', 0, 0, '  zwei', ' zwei', ' zwei'], ['Eins zwei', 0, 9, 'a\t\tb', 'a b', 'a b'],
+  ['Eins', 4, 4, ' \u00a0 zwei', 'Eins zwei', 'Eins zwei'], ['Eins', 4, 4, '\u00a0zwei', null, null],
   ['Eins', 4, 4, '\r\nzwei', 'Eins zwei', null], ['Eins', 4, 4, ' zwei', null, null], ['Eins ', 5, 5, ' ', 'Eins ', 'Eins '],
 ];
 // [Feld, ⓧ mit Text, Eingabetaste, steht der Cursor am Ende, null: gleichgültig oder nicht lesbar]
@@ -51,7 +53,7 @@ export default {
         t.is(`${id}: Radius 10, Schatten, kein Fokus-Rahmen`, [l.radius, l.shadow, l.outline], ['10px', true, 'kein Rahmen']); t.ok(`R-1.3 ${id}: Schrift mindestens 16 px (${l.font}), mindestens 44 px hoch (${l.height})`, l.font >= 16 && l.height >= 44);
         t.is(`R-5.8 ${id}: Bezeichnung in normaler Schrift, so groß wie der Text der Seite`, [label.weight, label.size], ['400', 17]); t.is(`APD-63/X-3 ${id}: ohne Fokus keine Schaltfläche`, await h.button(), null);
       }
-      t.ok('eine Zeile hoch', (await fieldHandle(t.page, LINE).look()).one);   // Alter Fehler: Das leere mehrzeilige Feld ist auf der Seite zwei Zeilen hoch, bis zum ersten Mal getippt wird. Hier nur alt gegen neu
+      for (const id of [LINE, TEXT]) t.ok(`R-5.2 ${id}: eine Zeile hoch`, (await fieldHandle(t.page, id).look()).one);   // bei alt passt es erst der Katalog ein, siehe ‚Mehrzeilig, ohne dass jemand tippt‘
     }],
     ['Vorn angetippt (B-1)', async t => { const h = fieldHandle(t.page, LINE); await h.show(); await h.tapFront(); await t.settle(); t.is('APD-126/B-1 Cursor am Ende, APD-63/X-1 ⓧ', [await h.textWithCursor(), await h.button(), (await h.look()).outline], [`${SYDNEY}|`, 'ⓧ', 'kein Rahmen']); await inPlace(t, h, 'APD-63/X-1 mit Text'); }],
     ['Noch einmal vorn angetippt (B-2)', async t => { const h = fieldHandle(t.page, LINE); await t.settle(); await h.tapFront(); await t.settle(); const at = (await h.textWithCursor()).indexOf('|'); t.ok(`APD-126/B-2 im aktiven Feld steht der Cursor an der Stelle (${at})`, at > 0 && at < 5); }],
@@ -97,6 +99,20 @@ export default {
       await h.clear(); await t.settle(); await h.undo(); await t.settle(); t.is('APD-136/Y-24 clear und undo je einmal mit dem richtigen Feld', await t.events(), ['Feld eingefügt', 'clear · Später eingefügt', 'undo · Später eingefügt']);
     }],
     // ---------- mehrzeilig ----------
+    // Nur neu (R-5.2): bei 5.26.0 ist ein Feld auf der Seite zwei Zeilen hoch, bis jemand tippt, und passt nach dem Drehen nicht mehr
+    ['Mehrzeilig, ohne dass jemand tippt', ({ side, is, onDevice }) => side === 'neu' && onDevice({}, async page => {
+      const run = fn => page.evaluate(`(${fn})(window.__grow ??= {})`), sized = id => fieldHandle(page, id).look().then(l => [l.one, l.all]);
+      await run(`async o => { const box = o.box = document.createElement('div'); document.querySelector('#bkProbe').append(box); const html = '<textarea id="grE" placeholder="leer"></textarea><textarea id="grF">' + 'Ein langer Satz, der umbricht. '.repeat(12) + '</textarea>';
+        AD.setHtml(box, html + '<div hidden><textarea id="grH">eins\\nzwei\\ndrei</textarea></div>'); await null; o.soon = ['grE', 'grF'].map(id => document.getElementById(id).style.height !== ''); await window.__idle(); }`);
+      is('eingefügt: schon eingepasst, bevor es zu sehen ist', await run('o => o.soon'), [true, true]); is('leer eine Zeile, voll ganz zu sehen', [await sized('grE'), await sized('grF')], [[true, true], [false, true]]);
+      await run("async o => { o.box.style.width = '60%'; await window.__idle(); await window.__idle(); }"); is('schmaler: wieder ganz zu sehen, leer eine Zeile', [await sized('grE'), await sized('grF')], [[true, true], [false, true]]);
+      await run("async o => { o.box.style.width = ''; await window.__idle(); await window.__idle(); }"); is('wieder breit: so niedrig wie sein Inhalt', await run("o => { const f = document.getElementById('grF'), h = f.offsetHeight; AD.field.sizeToFit(f); return f.offsetHeight === h; }"), true);
+      await run("async o => { o.box.querySelector('[hidden]').hidden = false; await window.__idle(); await window.__idle(); }"); is('erst jetzt eingeblendet: ganz zu sehen', await sized('grH'), [false, true]);
+      await textGroesseSetzen(page, 'ax3'); await page.evaluate(async () => { for (let i = 0; i < 4; i++) await window.__idle(); }); is('größere Schrift: ganz zu sehen, leer eine Zeile', [await sized('grE'), await sized('grF'), await sized('grH')], [[true, true], [false, true], [false, true]]);
+      await run('o => o.box.remove()');
+    }), behaviour],
+    ['Nur lesen, gesperrt: Eingefügtes bleibt draußen', ({ side, is, page }) => side === 'neu' && (async () => is('field räumt Leerzeichen nur in Feldern auf, in die man schreiben kann', await page.evaluate(() => ['readOnly', 'disabled'].map(name => { const f = document.createElement('input'); f.type = 'text'; f.value = 'alt'; f[name] = true; document.querySelector('#bkProbe').append(f);
+      const d = new DataTransfer(); d.setData('text/plain', '  neu  '); f.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); f.remove(); return f.value; })), ['alt', 'alt']))(), behaviour],
     ['Mehrzeilig leer angetippt (B-12)', async t => { const h = fieldHandle(t.page, TEXT); await h.tap(); await t.settle(); const l = await h.look(); t.is('APD-126/B-12 leer mit Fokus: keine Schaltfläche', [l.focus, await h.button()], [true, null]); }],
     ['Eine Zeile (B-4)', async t => { const h = fieldHandle(t.page, TEXT); await h.type('Schön'); await t.settle(); t.is('APD-126/B-4 eine Zeile hoch, ⓧ', [(await h.look()).one, await h.button()], [true, 'ⓧ']); await inPlace(t, h, 'APD-81/C1 mehrzeilig, eine Zeile'); }],
     ['Fünf Zeilen (B-5)', async t => {
@@ -139,7 +155,7 @@ export default {
     }, behaviour],
     ['Jede Feldart', async t => {
       const seen = await t.page.evaluate(async ([list, webkit]) => {
-        const box = document.createElement('div'); document.querySelector('#bkProbe').append(box); box.innerHTML = list.map(x => `<div>${x}</div>`).join(''); await window.__idle(); const out = [];
+        const box = document.createElement('div'); document.querySelector('#bkProbe').append(box); box.innerHTML = list.map(x => `<div>${x}</div>`).join(''); box.querySelectorAll('textarea').forEach(f => AD.field.sizeToFit(f)); await window.__idle(); const out = [];
         for (const f of box.querySelectorAll('input, textarea')) { f.value = f.type === 'date' ? '2026-11-19' : f.type === 'number' ? '12' : 'abc'; if (!webkit) try { f.setSelectionRange(1, 1); } catch {} f.focus(); await window.__idle(); let end = null; try { if (f.selectionStart !== null) end = f.selectionStart === f.value.length; } catch {}
           out.push([!!document.querySelector('.ad-field-clear')?.getClientRects().length, f.getAttribute('enterkeyhint'), end, (AD.field.active === f)]); f.blur(); await window.__idle(); }
         box.remove(); return out;
@@ -182,13 +198,13 @@ export default {
       for (const id of [LINE, TEXT]) {
         const h = fieldHandle(t.page, id);
         for (const [what, text, from, to, keys, after] of SPACES) { await h.put(text, from, to); await h.type(keys);
-          // Alter Fehler in Safari: Im leeren mehrzeiligen Feld (white-space: nowrap) wird das erste Leerzeichen ein geschütztes (U+00A0), das zweite kommt durch
-          if (t.browser === 'webkit' && id === TEXT && !text && keys[0] === ' ') await note(t, what, await h.text()); else t.is(`APD-64 ${id} ${what}`, await h.text(), after); }
+          // Bei alt wird in Safari das erste Leerzeichen im leeren mehrzeiligen Feld (white-space: nowrap) ein geschütztes (U+00A0), das zweite kommt durch
+          if (t.side === 'neu' || !what.includes('nur neu') && (t.browser !== 'webkit' || id !== TEXT || text || keys[0] !== ' ')) t.is(`APD-64 ${id} ${what}`, await h.text(), after); }
         await h.put('Eins ', 4, 5); await h.insert('. '); t.is(`R-5.2 ${id} Kurzbefehl ‚.‘ von iOS`, await h.text(), 'Eins. ');
       }
       const pasted = await t.page.evaluate(([ids, list]) => ids.map(id => { const f = document.getElementById(id); return list.map(([text, from, to, paste]) => { const told = [], h = e => told.push(e.inputType, e.data); f.focus(); f.value = text; f.setSelectionRange(from, to); f.addEventListener('input', h); const d = new DataTransfer(); d.setData('text/plain', paste);
         const own = !f.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); f.removeEventListener('input', h); return own ? [f.value, told[0], f.selectionStart === f.selectionEnd] : null; }); }), [[LINE, TEXT], PASTED]);
-      PASTED.forEach(([text, from, to, paste, ...after], i) => after.forEach((x, k) => t.is(`APD-64 ${[LINE, TEXT][k]} ‚${text}‘ ${from}–${to} eingefügt ‚${paste}‘`, pasted[k][i], x === null ? null : [x, 'insertFromPaste', true])));
+      PASTED.forEach(([text, from, to, paste, ...after], i) => after.forEach((x, k) => (t.side === 'neu' || !(x && paste.includes('\u00a0'))) && t.is(`APD-64 ${[LINE, TEXT][k]} ‚${text}‘ ${from}–${to} eingefügt ‚${paste}‘`, pasted[k][i], x === null ? null : [x, 'insertFromPaste', true])));
       t.is('R-5.2 Suchfeld auch, E-Mail nicht', await t.page.evaluate(() => ['search', 'email'].map(type => { const f = document.createElement('input'); f.type = type; document.querySelector('#bkProbe').append(f); f.value = 'a '; f.focus(); if (type === 'search') f.setSelectionRange(2, 2); const e = new InputEvent('beforeinput', { bubbles: true, cancelable: true, inputType: 'insertText', data: ' ' }); f.dispatchEvent(e); f.remove(); return e.defaultPrevented; })), [true, false]);
       for (const [id, text] of [[LINE, SYDNEY], [TEXT, '']]) { await fieldHandle(t.page, id).fill(text); await fieldHandle(t.page, id).leave(); } await fieldHandle(t.page, LINE).show();
     }, behaviour],
@@ -224,11 +240,16 @@ export default {
   ],
   counterchecks: {
     rule: { red: ['test'], both: true, file: 'beans/field/bean.js', from: "return !/[\\p{L}\\p{N}]/u.test(before) || /[.!?]\\s+$/.test(before);", to: "return !/[\\p{L}\\p{N}]/u.test(before);", steps: ['Fenster offen', 'Großbuchstaben (Y-23)'] },
-    behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/field/bean.js', from: "if (f.value === '') fxRueck = { feld: f, text };", to: '', steps: ['Vorn angetippt', 'Geleert mit ⓧ (Y-24)'] },
+    behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/field/bean.js', from: "if (f.value === '') undone = { field: f, text };", to: '', steps: ['Vorn angetippt', 'Geleert mit ⓧ (Y-24)'] },
     rebuilt: { red: ['test'], file: 'base/html.js', from: 'textInput.detach(el);', to: '', steps: ['Seite neu aufgebaut'] },
     connected: { red: ['test'], file: 'beans/field/bean.js', from: 'textInput.connect(field[FIELD_INPUT]);', to: '', steps: ['Seite neu aufgebaut'] },   // nicht bei der Grundlage angemeldet
+    grown: { red: ['test'], file: 'beans/field/bean.js', from: "inside(n, 'textarea').forEach(fitNew);", to: '', steps: ['ohne dass jemand tippt'] },   // der alte Fehler: zwei Zeilen hoch
+    wider: { red: ['test'], file: 'beans/field/bean.js', from: 'sizes.observe(ta); };', to: '};', steps: ['ohne dass jemand tippt'] },
+    larger: { red: ['test'], file: 'beans/field/bean.js', from: "attributeFilter: ['data-ts', 'class'] }", to: "attributeFilter: ['data-nie'] }", view: 'iPhone', steps: ['ohne dass jemand tippt'] },
+    readOnlyPaste: { red: ['test'], file: 'beans/field/bean.js', from: "input:not([type])):not([readonly], [disabled])';", to: "input:not([type]))';", steps: ['Eingefügtes bleibt draußen'] },
+    spaceKept: { red: ['test'], file: 'beans/field/bean.js', from: "|| c === NO_BREAK_SPACE;", to: ';', steps: ['Leerzeichen (Y-23)'] },   // ein geschütztes Leerzeichen zählt nicht mit
     swallowed: { red: ['test'], both: true, file: 'base/gesture.js', from: 'function klickVerschlucken(x, y) {', to: 'function klickVerschlucken(x, y) { return;', steps: ['nachrückt'] },
-    structure: { red: ['compare'], file: 'beans/field/bean.js', from: "fxBtn.dataset.adBean = 'field';", to: '', steps: ['Vorn angetippt'] },
+    structure: { red: ['compare'], file: 'beans/field/bean.js', from: "clearButton.dataset.adBean = 'field';", to: '', steps: ['Vorn angetippt'] },
     appearance: { red: ['picture'], file: 'beans/field/bean.css', from: 'background: none; color: #a1a1a6; border-radius: 50%;', to: 'background: none; color: #b1b1b6; border-radius: 50%;', steps: ['Vorn angetippt'] },
   },
 };

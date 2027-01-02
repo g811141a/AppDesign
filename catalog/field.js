@@ -26,6 +26,7 @@ catalogBean({
     el.innerHTML = `<div class="bk-felder">${row('bkFiLine', 'Einzeilig', line('bkFiLine', 'Sydney und Umgebung'))}${row('bkFiText', 'Mehrzeilig', text('bkFiText'))}<div id="bkFiPlace"></div></div>
       <div class="bk-knoepfe"><button type="button" id="bkFiMode" aria-pressed="true">ⓧ in Textfeldern</button> <button type="button" id="bkFiInsert">Feld einfügen</button>
       <button type="button" id="bkFiOpen">Im Fenster öffnen</button></div>`;
+    f.sizeToFit(el.querySelector('#bkFiText'));   // nur für v5/: dort ist das leere Feld sonst zwei Zeilen hoch. Fällt weg, sobald der Katalog v6/ lädt
     const mode = el.querySelector('#bkFiMode');
     mode.onclick = () => { f.clearButtonMode = f.clearButtonMode === 'never' ? 'whileEditing' : 'never';
       mode.setAttribute('aria-pressed', String(f.clearButtonMode !== 'never')); log('clearButtonMode', f.clearButtonMode); };

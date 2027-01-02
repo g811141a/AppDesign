@@ -169,6 +169,7 @@ export default {
       const l = await look('nur lesen'); if (l) t.is('beim Umschalten springt nichts: gleich hoch', l.height, before.height);
       await h.tap(); await idle(); await h.selectAll(); t.is('der Text lässt sich auswählen', await h.selection(), '4.850,00'); await h.type('7'); t.is('aber nicht ändern', await h.readPlain(), ['4.850,00', 4850]); await h.leave();
       for (const value of [1, 123456789.99]) { await h.set(value); await idle(); await look(`nur lesen, ${value}`); }
+      await h.set(null); await idle(); if (t.side === 'neu') t.is('leer: nur ein Strich, keine Einheit, kein Muster (Designmodell 8)', await page.evaluate(() => { const f = document.querySelector('#bkDcMoney'), c = getComputedStyle(f, '::placeholder'); return [f.value, f.matches(':placeholder-shown'), f.placeholder, c.color === getComputedStyle(f).color, f.parentElement.querySelector('.ad-decimal-unit').getClientRects().length]; }), ['', true, '–', true, 0]);
       await h.set(4850); for (const size of ['ax2', 'ax5']) { await textGroesseSetzen(page, size); await idle(); await look(`nur lesen, Schrift ${size}`); }
       await textGroesseSetzen(page, null); await press(); t.is('danach wieder wie vorher', await h.look(), before); await h.start(null); await h.type('5'); t.is('Eingaben wirken wieder', await h.readPlain(), ['5', 5]);
     })],
@@ -197,15 +198,16 @@ export default {
     role: { red: ['accessibility'], both: true, file: 'beans/decimal/bean.js', from: "inputmode: 'decimal', autocomplete", to: "role: 'zahlenfeld', inputmode: 'decimal', autocomplete", steps: ['geöffnet'] },
     contrast: { red: ['accessibility'], both: true, file: 'beans/decimal/bean.css', from: '.ad-decimal-unit { flex: none;', to: '.ad-decimal-unit { color: #999; flex: none;', steps: ['geöffnet'] },
     // Lebenslauf und Zustände: nur in neu
-    finish: { red: ['test'], file: 'beans/decimal/bean.js', from: 'document.activeElement === input) input.blur();', to: 'false) input.blur();', steps: ['Zustände und Ende'] },
+    finish: { red: ['test'], file: 'beans/field/state.js', from: 'if (input && document.activeElement === input) input.blur();', to: '', steps: ['Zustände und Ende'] },
     ending: { red: ['test'], file: 'beans/decimal/bean.js', from: 'decimalInputs.get(input)?.disconnect();', to: '', steps: ['Zustände und Ende'] },
-    readOnlyPaste: { red: ['field'], file: 'beans/decimal/bean.js', from: 'if (state.readOnly) { show(last); return; }', to: '' },
+    readOnlyPaste: { red: ['field'], file: 'beans/field/bean.js', from: "input:not([type])):not([readonly], [disabled])';", to: "input:not([type]))';" },
     // Aussehen der Zustände (Nutzer 31.12.2026)
     paleUnit: { red: ['test'], file: 'beans/decimal/bean.css', from: '.ad-decimal-unit { opacity: .6; }', to: '.ad-decimal-unit { opacity: .4; }', steps: ['Pflichtfeld', 'Gesperrt'] },
     paleGone: { red: ['test', 'picture'], file: 'beans/decimal/bean.css', from: '.ad-decimal-unit { opacity: .6; }', to: '.ad-decimal-unit { }', steps: ['Pflichtfeld', 'Gesperrt'] },
-    readOnlyFrame: { red: ['test'], file: 'beans/decimal/bean.css', from: 'border-color: transparent; background: none; box-shadow: none;', to: '', steps: ['Nur lesen'] },
-    readOnlyRight: { red: ['test'], file: 'beans/decimal/bean.css', from: 'padding-left: 0; padding-right: 0; text-align: left;', to: '', steps: ['Nur lesen'] },
-    readOnlyWide: { red: ['test'], file: 'beans/decimal/bean.js', from: 'if (input) fit(); },', to: '},', steps: ['Nur lesen'] },
+    readOnlyFrame: { red: ['test'], file: 'beans/field/bean.css', from: 'border-color: transparent; background: none; box-shadow: none;', to: '', steps: ['Nur lesen'] },
+    readOnlyUnit: { red: ['test'], file: 'beans/decimal/bean.css', from: '~ .ad-decimal-unit { display: none; }', to: '~ .ad-decimal-unit { }', steps: ['Nur lesen'] },
+    readOnlyRight: { red: ['test'], file: 'beans/decimal/bean.css', from: '+ 2px); text-align: left;', to: '', steps: ['Nur lesen'] },
+    readOnlyWide: { red: ['test'], file: 'beans/decimal/bean.js', from: 'onReadOnly: fit }', to: '}', steps: ['Nur lesen'] },
     // gewollte Unterschiede: ein überholter Eintrag für Vergleich und Bild wird rot, einer, der zutrifft, nimmt nur seine Stelle aus
     staleText: { red: ['compare'], changes: [{ text: 'bkDcMoney: Name ‚gone‘ ist neu', why: 'Gegenprobe' }], steps: ['geöffnet'] },
     stalePicture: { red: ['picture'], changes: [{ picture: '#bkDcMoney', why: 'Gegenprobe' }], steps: ['geöffnet'] },

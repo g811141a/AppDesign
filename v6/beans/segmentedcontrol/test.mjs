@@ -11,6 +11,7 @@ const waits = t => ({ settle: () => t.settle(), resize: s => t.resize(s.width, s
 
 export default {
   objects: () => ({ segmentedcontrol: AD.segmentedcontrol }),
+  changes: [{ text: 'div#bkProbe > div > div > div#bkScZeile: tabindex ‚0‘ statt nichts', why: 'Schritt 2.5: die Wischzeile aus reinem Text ist mit Tab erreichbar, solange sie rollt (Fund 2 in 1.3c axe)', view: 'iPhone' }],
   steps: [
     ['Ansehen', async t => {
       const days = segmentedcontrolHandle(t.page, DAYS), fits = segmentedcontrolHandle(t.page, FITS), row = segmentedcontrolHandle(t.page, ROW);
@@ -52,8 +53,18 @@ export default {
         const r = { id: box.querySelector('.ad-segmentedcontrol > #x') !== null, first, second, seen, last: c.selection, row: /^<div class="ad-segmentedcontrol-row">/.test(s.html('', { row: true })) }; box.remove(); return r;
       }), { id: true, first: [['b', 'neu'], 'false,true'], second: [['a'], 'true,false', 0], seen: [{ value: 'b', selected: true }], last: ['b'], row: true });
     }, behaviour],
+    ['Ende der Auswahl (7.4)', ({ side, is, page }) => side === 'neu' && (async () => is('disconnect(): Antippen ändert nichts mehr, die Auswahl bleibt', await page.evaluate(() => { const box = document.createElement('div'), seen = []; box.innerHTML = '<button data-value="a">A</button>'; document.querySelector('#bkProbe').append(box);
+      const c = AD.segmentedcontrol.control(box); c.on('change', e => seen.push(e.value)); box.firstChild.click(); c.disconnect(); c.disconnect(); box.firstChild.click(); const r = [seen, c.selection, box.firstChild.getAttribute('aria-pressed')]; box.remove(); return r; }), [['a'], ['a'], 'true']))(), behaviour],
+    // Nur neu: Eine Wischzeile aus reinem Text ließ sich bei 5.26.0 mit der Tastatur nicht rollen. Die Kapsel hat ihre Schaltflächen
+    ['Wischzeile mit der Tastatur', ({ side, is, phone, onDevice }) => side === 'neu' && onDevice({}, async page => {
+      const tab = () => page.evaluate(ids => ids.map(id => document.getElementById(id).tabIndex), [DAYS, ROW]); is('mit Tab erreichbar, nur solange sie rollt', await tab(), [-1, phone ? 0 : -1]);
+      if (!phone) return; const left = () => page.evaluate(id => document.getElementById(id).scrollLeft, ROW); await page.locator(`#${ROW}`).focus(); for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight'); await page.waitForFunction(id => document.getElementById(id).scrollLeft > 20, ROW, { timeout: 3000 }).catch(() => {}); is('mit → rollt sie', await left() > 20, true);
+      is('kein Fokus-Rahmen (R-3.4)', await page.locator(`#${ROW}`).evaluate(s => { const c = getComputedStyle(s); return c.outlineStyle === 'none' || c.outlineWidth === '0px'; }), true);
+    }), behaviour],
   ],
   counterchecks: {
+    ending: { red: ['test'], file: 'beans/segmentedcontrol/bean.js', from: 'disconnect() { ended.abort();', to: 'disconnect() {', steps: ['Ende der Auswahl'] },
+    keyboard: { red: ['test'], file: 'beans/segmentedcontrol/bean.js', from: 'strip.tabIndex = 0; else', to: '; else', view: 'iPhone', steps: ['Wischzeile mit der Tastatur'] },
     resized: { red: ['test'], both: true, file: 'beans/segmentedcontrol/bean.js', from: 'new ResizeObserver(fade).observe(strip);', to: '', view: 'iPhone', steps: ['wie im Katalog'] },   // ohne neue Pfeile nach dem Drehen
     rule: { red: ['test'], both: true, file: 'beans/segmentedcontrol/bean.js', from: 'if (chosen.has(value)) return; chosen.clear();', to: 'chosen.clear();', steps: ['Genau einer'] },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/segmentedcontrol/bean.js', from: 'strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 2', to: 'true', steps: ['Kapsel Ende'] },
