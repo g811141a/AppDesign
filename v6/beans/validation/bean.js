@@ -34,7 +34,7 @@ function createValidation(root, { rules, unchanged = null } = {}) {
   }
   for (const [name, r] of state) for (const b of r.beans) {
     r.filled ||= b.value !== null;
-    offs.push(b.on('change', () => { if (b.value !== null) r.filled = true; else if (r.filled) r.touched = true; bean.validate(); }));
+    offs.push(b.on('change', () => { const empty = b.value === null; r.touched ||= empty && r.filled; r.filled ||= !empty; bean.validate(); }));
     b.element?.addEventListener('blur', () => bean.touch(name), { signal });
   }
   root.querySelector('#dlgOk')?.addEventListener('click', e => {

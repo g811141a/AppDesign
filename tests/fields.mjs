@@ -1,7 +1,7 @@
 // AppDesign · tests/fields.mjs – eine Prüfung für alle Eingabefelder (Zentralkern-Architektur 7.9, APD-149). Wer sie besteht, arbeitet mit validation, autosave und guidedform
 // zusammen, ohne dass diese ihn kennen. tests/bean.mjs führt sie bei jeder Bean aus, deren test.mjs einen Eintrag field hat, in der Seite des Bean-Katalogs mit v6/:
 //   field: { value: 4850.5, typed: '4850,5', shown: '4.850,50' }   ein gültiger Wert, was der Nutzer dafür eingibt und was danach im Feld steht
-//     dazu auf Wunsch enter: async (page, selector) => { … }        Eingabe wie vom Nutzer, wenn sie kein Text ist; sonst wird typed in einem Zug eingesetzt
+//     dazu auf Wunsch enter: async (page, selector) => { … }        Eingabe wie vom Nutzer, wenn sie kein Text ist; sonst ersetzt typed in einem Zug, was im Feld steht
 //     options: Einstellungen, die das Feld immer bekommt
 //     readOnlyShown: was bei ‚nur lesen‘ im Feld steht, wenn es etwas anderes ist als shown
 // Gegenproben: FAULTS legt um das echte Feld je einen Fehler und nennt genau die Zusicherungen, die davon rot werden müssen. Jede Zusicherung braucht mindestens eine.
@@ -14,7 +14,7 @@ export const TEXTS = {
   off: 'meldet nach der Abmeldung weiter', options: 'Zustand beim Anlegen wirkt nicht', name: 'label ist nicht der Name für VoiceOver',
   required: 'required lässt sich nicht lesen und setzen', requiredShown: 'required: VoiceOver erfährt es nicht oder auch danach noch',
   disabled: 'disabled lässt sich nicht lesen und setzen', disabledFocus: 'disabled: Feld ist erreichbar', disabledEnter: 'disabled: Eingabe wirkt trotzdem', disabledValue: 'disabled: die App kann keinen Wert setzen', disabledActive: 'disabled: Feld mit Cursor bleibt aktiv oder behält das ⓧ', disabledEnd: 'disabled: Feld ist danach nicht wieder frei',
-  readOnly: 'readOnly lässt sich nicht lesen und setzen', readOnlyFocus: 'readOnly: Text lässt sich nicht auswählen', readOnlyEnter: 'readOnly: Eingabe wirkt trotzdem', readOnlyActive: 'readOnly: Feld mit Cursor behält das ⓧ', readOnlyEnd: 'readOnly: Feld ist danach nicht wieder frei',
+  readOnly: 'readOnly lässt sich nicht lesen und setzen', readOnlyFocus: 'readOnly: Text lässt sich nicht auswählen', readOnlyEnter: 'readOnly: Eingabe wirkt trotzdem', readOnlyActive: 'readOnly: Feld mit Cursor bleibt aktiv oder behält das ⓧ', readOnlyEnd: 'readOnly: Feld ist danach nicht wieder frei',
   readOnlyLook: 'readOnly: sieht aus wie ein Feld zum Eingeben', readOnlyEmpty: 'readOnly: leer steht kein Strich da, oder VoiceOver sagt nicht ‚nicht eingetragen‘', readOnlyEmptyEnd: 'readOnly: Strich oder ‚nicht eingetragen‘ steht noch da, obwohl es nicht mehr stimmt',
   error: 'error lässt sich nicht lesen und setzen', errorShown: 'error: Meldung ist nicht zu sehen oder nicht mit dem Feld verbunden', errorEnd: 'error: Meldung bleibt stehen, obwohl kein Fehler mehr da ist',
   listeners: 'disconnect() lässt Ereignisse angemeldet', disconnect: 'nach disconnect() meldet das Feld weiter oder zeigt noch einen Fehler', again: 'eine neue Bean am selben Platz arbeitet nicht wie die erste',
@@ -45,7 +45,7 @@ function setUp({ factory, fault, INPUT }) {
 }
 
 // Ein Feld prüfen: Liste der Zusicherungen, die nicht stimmen. page: Seite aus tests/bean.mjs, create: Name der Fabrik-Funktion, fault: eingebauter Fehler
-export async function checkField(page, { create, value, typed, shown, readOnlyShown = shown, options: always = {}, enter = (page, selector) => page.keyboard.insertText(typed) }, fault) {
+export async function checkField(page, { create, value, typed, shown, readOnlyShown = shown, options: always = {}, enter = async page => { await page.evaluate(() => document.activeElement.select?.()); await page.keyboard.insertText(typed); } }, fault) {
   const red = new Set(), expect = (name, ok) => { if (!ok) red.add(name); }, run = (fn, arg) => page.evaluate(fn, arg), idle = () => run(() => window.__idle());
   await run(setUp, { factory: create, fault: fault ? String(fault) : null, INPUT });
   const open = (options, keep) => run(([o, k]) => window.__test.open(o, k), [{ ...always, ...options }, keep]), set = (name, v) => run(([n, v]) => { window.__test.field[n] = v; return window.__idle(); }, [name, v]), get = name => run(n => window.__test.field[n], name);
@@ -77,11 +77,11 @@ export async function checkField(page, { create, value, typed, shown, readOnlySh
   await idle(); await set('disabled', true); expect('disabledActive', !await read('active') && !await read('clearButton'));
 
   await open(); await set('value', value); await set('readOnly', true); await run(() => window.__test.input().focus());
-  expect('readOnlyFocus', await run(() => { const f = window.__test.input(); f.select?.(); return document.activeElement === f && (f.selectionStart === undefined || f.value.slice(f.selectionStart, f.selectionEnd) === f.value); }));
+  expect('readOnlyFocus', await run(() => { const f = window.__test.input(); f.select?.(); return f.readOnly && document.activeElement === f && (f.selectionStart === undefined || f.value.slice(f.selectionStart, f.selectionEnd) === f.value); }));
   await input(); await run(typed => { const data = new DataTransfer(); data.setData('text/plain', `  ${typed}  `); window.__test.input().dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true })); }, typed ?? shown);   // field räumt eingefügte Leerzeichen auf
   expect('readOnlyEnter', same(await get('value'), value) && await read('shownText') === readOnlyShown && !(await events()).length);
   await set('readOnly', false); await run(() => { document.activeElement.blur(); window.__test.input().focus(); return window.__idle(); }); await set('value', null); await events(); await input(); expect('readOnlyEnd', (await events()).length > 0);
-  await set('readOnly', true); expect('readOnlyActive', !await read('clearButton'));
+  await set('readOnly', true); expect('readOnlyActive', !await read('active') && !await read('clearButton'));
   await open(); const pattern = await run(() => window.__test.input().getAttribute('placeholder')), framed = await read('framed'); await set('readOnly', true); expect('readOnlyLook', framed && !await read('framed')); expect('readOnlyEmpty', await read('dash') && await read('spoken'));
   await set('value', value); const filled = !await read('dash') && !await read('spoken'); await set('readOnly', false); expect('readOnlyEmptyEnd', filled && !await read('spoken') && await run(() => window.__test.input().getAttribute('placeholder')) === pattern);
 
@@ -100,7 +100,7 @@ export const FAULTS = {
   zero: { red: ['empty', 'clear', 'disabledEnter'], fault: f => Object.create(f, { value: { get: () => f.value ?? 0, set: v => { f.value = v; } } }) },
   born: { red: ['plain'], fault: f => { f.required = true; return f; } },
   other: { red: ['value', 'entered', 'disabledValue', 'readOnlyEnter'], fault: f => Object.create(f, { value: { get: () => f.value === null ? null : [f.value], set: v => { f.value = v; } } }) },
-  hidden: { red: ['shown', 'disabledValue'], fault: (f, test) => Object.create(f, { value: { get: () => f.value, set: v => { f.value = v; if (v !== null) test.input().value = '?'; } } }) },
+  hidden: { red: ['shown', 'disabledValue', 'readOnlyEnter'], fault: (f, test) => { let own = null, seen; return Object.create(f, { value: { get: () => own !== null && test.input().value === seen ? own : f.value, set: v => { f.value = own = v; if (v !== null) test.input().value = '?'; seen = test.input().value; } } }); } },
   loud: { red: ['quiet', 'off', 'disabledEnter', 'readOnlyEnter', 'again'], fault: f => { const all = new Set(); return Object.create(f, { on: { value: (name, fn) => { const off = f.on(name, fn); all.add(fn); return () => { all.delete(fn); off(); }; } }, value: { get: () => f.value, set: v => { f.value = v; all.forEach(fn => fn({ value: v })); } } }); } },
   full: { red: ['clear', 'disabledEnter'], fault: f => Object.create(f, { value: { get: () => f.value, set: v => { if (v !== null) f.value = v; } } }) },
   lost: { red: ['focus'], fault: f => Object.create(f, { focus: { value: () => {} } }) },
@@ -110,7 +110,7 @@ export const FAULTS = {
   options: { red: ['options'], fault: (f, test, options) => { for (const n of ['required', 'disabled', 'readOnly']) if (options[n]) f[n] = false; if (options.error) f.error = ''; return f; } },
   nameless: { red: ['name'], fault: (f, test) => { test.input().removeAttribute('aria-label'); return f; } },
   // Zustand fehlt ganz
-  ...Object.fromEntries(Object.entries({ required: ['requiredShown'], disabled: ['disabledFocus', 'disabledEnter', 'disabledActive'], readOnly: ['readOnlyEnter', 'readOnlyActive', 'readOnlyLook', 'readOnlyEmpty'], error: ['errorShown'] })
+  ...Object.fromEntries(Object.entries({ required: ['requiredShown'], disabled: ['disabledFocus', 'disabledEnter', 'disabledActive'], readOnly: ['readOnlyFocus', 'readOnlyEnter', 'readOnlyActive', 'readOnlyLook', 'readOnlyEmpty'], error: ['errorShown'] })
     .map(([name, red]) => [`${name}Missing`, { red: ['plain', name, 'options', ...red], fault: `f => Object.create(f, { ${name}: { get: () => undefined, set: () => {} } })` }])),
   // Zustand lässt sich setzen, aber nicht zurücknehmen; der Name sagt etwas anderes
   ...Object.fromEntries(Object.entries({ required: ['requiredShown'], disabled: ['disabledEnd'], readOnly: ['readOnlyEnd', 'readOnlyEmptyEnd'], error: ['errorEnd'] })

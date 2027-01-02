@@ -2,7 +2,7 @@
 
 Erzeugt von `node tools/bestand.mjs`, nicht von Hand ändern. Platz und Stand stehen in `bestand.json`.
 
-**1909 Einträge, 1324 nummerierte Prüffälle, 1158 Absätze, 4489 Sätze und 1085 Arbeitsdokumente: 1574 offen, 140 umgezogen, 178 bleibt, 17 erledigt, 0 gestrichen**
+**1909 Einträge, 1324 nummerierte Prüffälle, 1158 Absätze, 4489 Sätze und 1085 Arbeitsdokumente: 1528 offen, 186 umgezogen, 178 bleibt, 17 erledigt, 0 gestrichen**
 
 ## Querprüfung
 
@@ -10,7 +10,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 
 | Gruppe | Einträge | offen | umgezogen | bleibt | erledigt | gestrichen | Zentralkern-Architektur | Umsetzungsplan |
 |---|---|---|---|---|---|---|---|---|
-| Regeln | 98 | 98 | – | – | – | – | 0, 5, 6, 7, 8.3, 9, 10, 14, 14.1 | 1.1, 2.3, 2.4, 2.5, 3.1, 3.2, 3.3, 4.1, 4.5 |
+| Regeln | 98 | 91 | 7 | – | – | – | 0, 5, 6, 7, 8.3, 9, 10, 14, 14.1 | 1.1, 2.3, 2.4, 2.5, 3.1, 3.2, 3.3, 4.1, 4.5 |
 | Bauteile | 24 | 24 | – | – | – | – | 6, 7, 10, 14.1 | 1.1, 2.3, 2.4, 2.5 |
 | Abschnitte | 17 | 17 | – | – | – | – | 0, 6, 7, 8.3, 9, 13, 14, 14.1, 15.9 | 1.1, 1.2, 1.4, 2.4, 2.5, 3.1, 3.2, 3.3, 4.5 |
 | Safari-Erfahrungen | 29 | – | 29 | – | – | – | 15.9 | 1.4 |
@@ -20,16 +20,16 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | Funktionen des Reiselogbuchs | 79 | 79 | – | – | – | – | 5 | 4.1 |
 | Übrige Anleitungen | 48 | 23 | – | 25 | – | – | 0, 5, 13.4, 15, 21, 21.3 | 1.3, 1.5, 4.1, 4.2, 4.5 |
 | Regeln und Erkenntnisse der Konvertierung | 27 | – | – | 27 | – | – | 21.3 | 4.2 |
-| Beans | 35 | 27 | 8 | – | – | – | 7, 10 | 2.3, 2.5 |
+| Beans | 35 | 21 | 14 | – | – | – | 7, 10 | 2.3, 2.5 |
 | Teile ohne Bean | 16 | 12 | 4 | – | – | – | 7, 10, 14, 14.1 | 1.1, 2.3, 2.5, 3.3 |
-| Öffentliche Namen | 92 | 67 | 25 | – | – | – | 6, 7, 10, 14, 14.1 | 1.1, 2.3, 2.4, 2.5, 3.3 |
+| Öffentliche Namen | 92 | 58 | 34 | – | – | – | 6, 7, 10, 14, 14.1 | 1.1, 2.3, 2.4, 2.5, 3.3 |
 | Farben und Maße | 89 | 89 | – | – | – | – | 7, 8.3, 14, 14.1 | 1.1, 2.5, 3.1, 3.3 |
 | Icons | 42 | 42 | – | – | – | – | 14.1 | 1.1 |
-| CSS-Klassen | 233 | 171 | 62 | – | – | – | 5, 6, 7, 14.1 | 1.1, 2.4, 2.5, 4.1 |
+| CSS-Klassen | 233 | 148 | 85 | – | – | – | 5, 6, 7, 14.1 | 1.1, 2.4, 2.5, 4.1 |
 | Sichtbare Texte | 395 | 395 | – | – | – | – | 9 | 3.2 |
 | Datenfelder des Reiselogbuchs | 45 | 45 | – | – | – | – | 11 | 4.2 |
 | Prüfungen von AppDesign | 25 | 25 | – | – | – | – | 7, 10, 14, 15, 15.9 | 1.3, 1.4, 2.3, 2.5, 3.3 |
-| Prüfungen des Reiselogbuchs | 72 | 72 | – | – | – | – | 5, 6, 7, 10, 14, 14.1, 15, 15.9 | 1.1, 1.3, 1.4, 2.3, 2.4, 2.5, 3.3, 4.1 |
+| Prüfungen des Reiselogbuchs | 72 | 71 | 1 | – | – | – | 5, 6, 7, 10, 14, 14.1, 15, 15.9 | 1.1, 1.3, 1.4, 2.3, 2.4, 2.5, 3.3, 4.1 |
 | Messungen vom Gerät | 12 | – | 12 | – | – | – | 15.9 | 1.4 |
 | Quellen | 184 | 184 | – | – | – | – | 13.4 | 1.5 |
 | Vergleichsbilder | 13 | 13 | – | – | – | – | 13.4 | 1.5 |
@@ -111,16 +111,16 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | R-4.13 | Menüs und Sprechblasen wachsen aus der Schaltfläche | bean:menu | offen |  |
 | R-4.14 | Nicht verfügbare Menüpunkte | bean:commands | offen |  |
 | R-5.1 | Felder | bean:decimal · bean:datepicker · bean:field | offen | ändert sich: Schreibweise der Zahlen nach der Sprache |
-| R-5.2 | Texteingabe | bean:textview | offen |  |
+| R-5.2 | Texteingabe | bean:textview | umgezogen (v6/beans/textview/bean.js, Schritt 2.5) |  |
 | R-5.3 | Fehlermeldungen | bean:validation · bean:field | offen |  |
-| R-5.4 | Auswahl-Kapsel und Wischzeile | bean:segmentedcontrol | offen |  |
-| R-5.5 | Eingabetaste | bean:field | offen |  |
-| R-5.6 | ⓧ in Textfeldern | bean:field | offen |  |
+| R-5.4 | Auswahl-Kapsel und Wischzeile | bean:segmentedcontrol | umgezogen (v6/beans/segmentedcontrol/bean.js, Schritt 2.5) |  |
+| R-5.5 | Eingabetaste | bean:field | umgezogen (v6/beans/field/bean.js, Schritt 2.5) |  |
+| R-5.6 | ⓧ in Textfeldern | bean:field | umgezogen (v6/beans/field/bean.js, Schritt 2.5) |  |
 | R-5.7 | Schalter | base | offen |  |
-| R-5.8 | Bezeichnungen | bean:field | offen |  |
+| R-5.8 | Bezeichnungen | bean:field | umgezogen (v6/beans/field/bean.js, Schritt 2.5) |  |
 | R-5.9 | Schalterzeilen und Options-Kapsel | base | offen |  |
 | R-5.10 | Automatisch speichern | bean:autosave | offen |  |
-| R-5.11 | Cursor am Ende | bean:field | offen |  |
+| R-5.11 | Cursor am Ende | bean:field | umgezogen (v6/beans/field/bean.js, Schritt 2.5) |  |
 | R-6.1 | Kachel mit Feldern | flow | offen |  |
 | R-6.2 | Mustertabelle der Ausgabe | bean:quicklook | offen |  |
 | R-6.3 | Kein Text ragt hinaus | base | offen |  |
@@ -155,7 +155,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | R-10.10 | Neue Version anbieten | bean:application · port:update | offen |  |
 | G-3 | Icon-Zuordnung der Tabelle | base | offen |  |
 | G-6 | ‚Neues …‘ öffnet einmal von selbst, wenn es noch keinen Eintrag gibt | flow | offen |  |
-| G-9 | Smiley-Leiste | bean:emojibar | offen |  |
+| G-9 | Smiley-Leiste | bean:emojibar | umgezogen (v6/beans/emojibar/bean.js, Schritt 2.5) |  |
 | G-10 | Statistik als schlichte Liste | app | offen |  |
 | G-11 | Speichern über das Teilen-Menü, ehrliche Meldung über Teilen- und Druc | bean:quicklook · port:share | offen |  |
 | G-14 | Service Worker ‚network first‘; Versionsnummer, Erstellungszeitpunkt u | bean:serviceworker · werkzeug | offen |  |
@@ -524,15 +524,15 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | liveregion | 89 Zeilen | bean:liveregion | offen |  |
 | appearance | 67 Zeilen | bean:appearance | offen |  |
 | decimal | 129 Zeilen | bean:decimal | umgezogen (v6/beans/decimal/bean.js, Schritt 2.1) |  |
-| datepicker | 39 Zeilen | bean:datepicker | offen |  |
+| datepicker | 39 Zeilen | bean:datepicker | umgezogen (v6/beans/datepicker/bean.js, Schritt 2.5) |  |
 | dateformatter | 36 Zeilen | bean:dateformatter | offen |  |
-| textview | 52 Zeilen | bean:textview | offen |  |
-| emojibar | 82 Zeilen | bean:emojibar | offen |  |
+| textview | 52 Zeilen | bean:textview | umgezogen (v6/beans/textview/bean.js, Schritt 2.5) |  |
+| emojibar | 82 Zeilen | bean:emojibar | umgezogen (v6/beans/emojibar/bean.js, Schritt 2.5) |  |
 | guidedform | 188 Zeilen | bean:guidedform | offen |  |
-| field | 340 Zeilen | bean:field | offen |  |
+| field | 340 Zeilen | bean:field | umgezogen (v6/beans/field/bean.js, Schritt 2.5) |  |
 | autosave | 48 Zeilen | bean:autosave | offen |  |
-| validation | 46 Zeilen | bean:validation | offen |  |
-| segmentedcontrol | 65 Zeilen | bean:segmentedcontrol | offen |  |
+| validation | 46 Zeilen | bean:validation | umgezogen (v6/beans/validation/bean.js, Schritt 2.5) |  |
+| segmentedcontrol | 65 Zeilen | bean:segmentedcontrol | umgezogen (v6/beans/segmentedcontrol/bean.js, Schritt 2.5) |  |
 | quicklook | 123 Zeilen | bean:quicklook | offen |  |
 
 ## Teile ohne Bean
@@ -567,7 +567,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | AD.alert |  | bean:alert | offen |  |
 | AD.appearance |  | bean:appearance | offen |  |
 | AD.backupFileOf |  | bean:backup | umgezogen (v6/beans/backup/bean.js und report.js, Schritt 2.3) |  |
-| AD.blank |  | bean:field | offen |  |
+| AD.blank |  | bean:field | umgezogen (v6/beans/field/bean.js, Schritt 2.5) |  |
 | AD.breakable |  | base | offen |  |
 | AD.calendar |  | base | offen |  |
 | AD.contentUnavailableHtml |  | flow | offen |  |
@@ -576,10 +576,10 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | AD.createAutosave |  | bean:autosave | offen |  |
 | AD.createBackup |  | bean:backup | umgezogen (v6/beans/backup/bean.js und report.js, Schritt 2.3) |  |
 | AD.createCommands |  | bean:commands | offen |  |
-| AD.createDatepicker |  | bean:datepicker | offen |  |
+| AD.createDatepicker |  | bean:datepicker | umgezogen (v6/beans/datepicker/bean.js, Schritt 2.5) |  |
 | AD.createDecimal |  | bean:decimal | umgezogen (v6/beans/decimal/bean.js, Schritt 2.1) |  |
-| AD.createEmojibar |  | bean:emojibar | offen |  |
-| AD.createField |  | bean:field | offen |  |
+| AD.createEmojibar |  | bean:emojibar | umgezogen (v6/beans/emojibar/bean.js, Schritt 2.5) |  |
+| AD.createField |  | bean:field | umgezogen (v6/beans/field/bean.js, Schritt 2.5) |  |
 | AD.createGuidedform |  | bean:guidedform | offen |  |
 | AD.createLongpress |  | bean:longpress | umgezogen (v6/beans/longpress/bean.js, Schritt 2.5) |  |
 | AD.createNavigationbar |  | bean:navigationbar | offen |  |
@@ -595,15 +595,15 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | AD.createStorage |  | bean:storage | umgezogen (v6/beans/storage/bean.js und v6/ports/storage/, Schritt 2.3) |  |
 | AD.createSwipeactions |  | bean:swipeactions | umgezogen (v6/beans/swipeactions/bean.js, Schritt 2.5) |  |
 | AD.createSync |  | port:sync · bean:backup | umgezogen (v6/ports/sync/port.js und v6/beans/backup/report.js, Schritt 2.3) |  |
-| AD.createTextview |  | bean:textview | offen |  |
-| AD.createValidation |  | bean:validation | offen |  |
+| AD.createTextview |  | bean:textview | umgezogen (v6/beans/textview/bean.js, Schritt 2.5) |  |
+| AD.createValidation |  | bean:validation | umgezogen (v6/beans/validation/bean.js, Schritt 2.5) |  |
 | AD.dateformatter |  | bean:dateformatter | offen |  |
 | AD.dlg |  | bean:sheet | offen |  |
 | AD.dlgHead |  | bean:sheet | umgezogen (v6/beans/sheet/bean.js, Schritt 2.5) |  |
-| AD.emojis |  | bean:emojibar | offen |  |
+| AD.emojis |  | bean:emojibar | umgezogen (v6/beans/emojibar/bean.js, Schritt 2.5) |  |
 | AD.esc |  | base | offen |  |
 | AD.expansiontooltip |  | bean:expansiontooltip | offen |  |
-| AD.field |  | bean:field | offen |  |
+| AD.field |  | bean:field | umgezogen (v6/beans/field/bean.js, Schritt 2.5) |  |
 | AD.fieldTileHtml |  | flow | offen |  |
 | AD.findsAll |  | bean:searchfield | offen |  |
 | AD.findsAny |  | bean:searchfield | offen |  |
@@ -641,7 +641,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | AD.searchCancelHtml |  | bean:searchfield | offen |  |
 | AD.searchUnavailableHtml |  | flow | offen |  |
 | AD.searchWords |  | bean:searchfield | offen |  |
-| AD.segmentedcontrol |  | bean:segmentedcontrol | offen |  |
+| AD.segmentedcontrol |  | bean:segmentedcontrol | umgezogen (v6/beans/segmentedcontrol/bean.js, Schritt 2.5) |  |
 | AD.setHtml |  | base | offen |  |
 | AD.shareFiles |  | port:share | umgezogen (v6/ports/share/port.js, Schritt 2.3) |  |
 | AD.shareResultText |  | base | umgezogen (v6/base/shared.js, Schritt 2.3) |  |
@@ -808,16 +808,16 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | .ad-appearance-dark |  | bean:appearance | offen |  |
 | .ad-appearance-reduced-transparency |  | bean:appearance | offen |  |
 | .ad-commands-toolbar |  | bean:commands | offen |  |
-| .ad-datepicker |  | bean:datepicker | offen |  |
-| .ad-datepicker-field |  | bean:datepicker | offen |  |
-| .ad-datepicker-icon |  | bean:datepicker | offen |  |
+| .ad-datepicker |  | bean:datepicker | umgezogen (v6/beans/datepicker/bean.css, Schritt 2.5) |  |
+| .ad-datepicker-field |  | bean:datepicker | umgezogen (v6/beans/datepicker/bean.css, Schritt 2.5) |  |
+| .ad-datepicker-icon |  | bean:datepicker | umgezogen (v6/beans/datepicker/bean.css, Schritt 2.5) |  |
 | .ad-decimal |  | bean:decimal | umgezogen (v6/beans/decimal/bean.css, Schritt 2.1) |  |
 | .ad-decimal-field |  | bean:decimal | umgezogen (v6/beans/decimal/bean.css, Schritt 2.1) |  |
 | .ad-decimal-unit |  | bean:decimal | umgezogen (v6/beans/decimal/bean.css, Schritt 2.1) |  |
 | .ad-expansiontooltip |  | bean:expansiontooltip | offen |  |
-| .ad-field-clear |  | bean:field | offen |  |
-| .ad-field-clearable |  | bean:field | offen |  |
-| .ad-field-invalid |  | bean:field | offen |  |
+| .ad-field-clear |  | bean:field | umgezogen (v6/beans/field/bean.css, Schritt 2.5) |  |
+| .ad-field-clearable |  | bean:field | umgezogen (v6/beans/field/bean.css, Schritt 2.5) |  |
+| .ad-field-invalid |  | bean:field | umgezogen (v6/beans/field/bean.css, Schritt 2.5) |  |
 | .ad-guidedform-bar |  | bean:guidedform | offen |  |
 | .ad-guidedform-body |  | bean:guidedform | offen |  |
 | .ad-guidedform-checks |  | bean:guidedform | offen |  |
@@ -872,10 +872,10 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | .ad-searchfield-navigator |  | bean:searchfield | offen |  |
 | .ad-searchfield-status |  | bean:searchfield | offen |  |
 | .ad-searchfield-step |  | bean:searchfield | offen |  |
-| .ad-segmentedcontrol |  | bean:segmentedcontrol | offen |  |
-| .ad-segmentedcontrol-arrow |  | bean:segmentedcontrol | offen |  |
-| .ad-segmentedcontrol-row |  | bean:segmentedcontrol | offen |  |
-| .ad-segmentedcontrol-scroll |  | bean:segmentedcontrol | offen |  |
+| .ad-segmentedcontrol |  | bean:segmentedcontrol | umgezogen (v6/beans/segmentedcontrol/bean.css, Schritt 2.5) |  |
+| .ad-segmentedcontrol-arrow |  | bean:segmentedcontrol | umgezogen (v6/beans/segmentedcontrol/bean.css, Schritt 2.5) |  |
+| .ad-segmentedcontrol-row |  | bean:segmentedcontrol | umgezogen (v6/beans/segmentedcontrol/bean.css, Schritt 2.5) |  |
+| .ad-segmentedcontrol-scroll |  | bean:segmentedcontrol | umgezogen (v6/beans/segmentedcontrol/bean.css, Schritt 2.5) |  |
 | .ad-sidebarlist |  | bean:sidebarlist | offen |  |
 | .ad-swipeactions |  | bean:swipeactions | umgezogen (v6/beans/swipeactions/bean.css, Schritt 2.5) |  |
 | .ad-swipeactions-action |  | bean:swipeactions | umgezogen (v6/beans/swipeactions/bean.css, Schritt 2.5) |  |
@@ -894,12 +894,12 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | .check |  | base | offen |  |
 | .chev |  | base | offen |  |
 | .chg |  | bean:backup | offen |  |
-| .chip |  | bean:segmentedcontrol | offen |  |
-| .chips |  | bean:segmentedcontrol | offen |  |
+| .chip |  | bean:segmentedcontrol | umgezogen (v6/beans/segmentedcontrol/bean.css, Schritt 2.5) |  |
+| .chips |  | bean:segmentedcontrol | umgezogen (v6/beans/segmentedcontrol/bean.css, Schritt 2.5) |  |
 | .current |  | bean:menu | offen |  |
 | .danger |  | bean:commands | offen |  |
 | .danger-text |  | bean:menu | offen |  |
-| .dates |  | bean:datepicker | offen |  |
+| .dates |  | bean:datepicker | umgezogen (v6/beans/datepicker/bean.css, Schritt 2.5) |  |
 | .destructive |  | bean:commands | offen |  |
 | .dl |  | base | offen |  |
 | .dlg-body |  | bean:sheet | umgezogen (v6/beans/sheet/bean.css, Schritt 2.5) |  |
@@ -907,16 +907,16 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | .dlg-head |  | bean:sheet | umgezogen (v6/beans/sheet/bean.css, Schritt 2.5) |  |
 | .docked |  | bean:splitview | umgezogen (v6/beans/splitview/bean.css, Schritt 2.5) |  |
 | .dragging |  | bean:scrollview | umgezogen (v6/beans/scrollview/bean.css, Schritt 2.5) |  |
-| .emoji-row |  | bean:emojibar | offen |  |
-| .fade-leading |  | bean:segmentedcontrol | offen |  |
-| .fade-trailing |  | bean:segmentedcontrol | offen |  |
+| .emoji-row |  | bean:emojibar | umgezogen (v6/beans/emojibar/bean.css, Schritt 2.5) |  |
+| .fade-leading |  | bean:segmentedcontrol | umgezogen (v6/beans/segmentedcontrol/bean.css, Schritt 2.5) |  |
+| .fade-trailing |  | bean:segmentedcontrol | umgezogen (v6/beans/segmentedcontrol/bean.css, Schritt 2.5) |  |
 | .fazit-box |  | app | offen |  |
-| .fill |  | bean:field | offen |  |
+| .fill |  | bean:field | umgezogen (v6/beans/field/bean.css, Schritt 2.5) |  |
 | .floating |  | bean:scrollview | offen |  |
 | .fname |  | bean:sheet | offen |  |
 | .fw |  | bean:sheet | offen |  |
 | .gleitet |  | bean:scrollview | offen |  |
-| .gone |  | bean:emojibar | offen |  |
+| .gone |  | bean:emojibar | umgezogen (v6/beans/emojibar/bean.css, Schritt 2.5) |  |
 | .grp |  | bean:commands | offen |  |
 | .h |  | base | offen |  |
 | .halten |  | base | offen |  |
@@ -939,8 +939,8 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | .l |  | base | offen |  |
 | .layer |  | bean:menu | umgezogen (v6/beans/menu/bean.css, Schritt 2.5) |  |
 | .lcount |  | bean:sidebarlist | offen |  |
-| .leading |  | bean:segmentedcontrol | offen |  |
-| .leer |  | bean:field | offen |  |
+| .leading |  | bean:segmentedcontrol | umgezogen (v6/beans/segmentedcontrol/bean.css, Schritt 2.5) |  |
+| .leer |  | bean:field | umgezogen (v6/beans/field/bean.css, Schritt 2.5) |  |
 | .leer-knopf |  | flow | offen |  |
 | .lift-layer |  | bean:longpress | umgezogen (v6/beans/longpress/bean.css, Schritt 2.5) |  |
 | .lifted |  | bean:longpress | umgezogen (v6/beans/longpress/bean.css, Schritt 2.5) |  |
@@ -998,7 +998,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | .step |  | bean:guidedform | offen |  |
 | .step-head |  | bean:guidedform | offen |  |
 | .step-num |  | bean:guidedform | offen |  |
-| .strip |  | bean:segmentedcontrol | offen |  |
+| .strip |  | bean:segmentedcontrol | umgezogen (v6/beans/segmentedcontrol/bean.css, Schritt 2.5) |  |
 | .sub |  | bean:menu | umgezogen (v6/beans/menu/bean.css, Schritt 2.5) |  |
 | .submenu |  | bean:menu | umgezogen (v6/beans/menu/bean.css, Schritt 2.5) |  |
 | .suche |  | bean:searchfield | offen |  |
@@ -1013,7 +1013,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | .tile |  | bean:presentation | umgezogen (v6/beans/presentation/bean.css, Schritt 2.5) |  |
 | .tiles |  | bean:presentation | umgezogen (v6/beans/presentation/bean.css, Schritt 2.5) |  |
 | .titled |  | bean:sidebarlist | offen |  |
-| .trailing |  | bean:segmentedcontrol | offen |  |
+| .trailing |  | bean:segmentedcontrol | umgezogen (v6/beans/segmentedcontrol/bean.css, Schritt 2.5) |  |
 | .ts-ax |  | bean:scrollview | umgezogen (v6/beans/scrollview/bean.js, Schritt 2.5) |  |
 | .ts-gross |  | bean:scrollview | umgezogen (v6/beans/scrollview/bean.js, Schritt 2.5) |  |
 | .ts-um |  | bean:scrollview | umgezogen (v6/beans/scrollview/bean.js, Schritt 2.5) |  |
@@ -1027,7 +1027,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | .w |  | base | offen |  |
 | .warn |  | base | offen |  |
 | .wide |  | bean:sheet | umgezogen (v6/beans/sheet/bean.css, Schritt 2.5) |  |
-| .wischt |  | bean:segmentedcontrol | offen |  |
+| .wischt |  | bean:segmentedcontrol | umgezogen (v6/beans/segmentedcontrol/bean.css, Schritt 2.5) |  |
 | .word |  | app | offen |  |
 | .wrap |  | bean:swipeactions | umgezogen (v6/beans/swipeactions/bean.css, Schritt 2.5) |  |
 | .zu-geist |  | bean:menu | umgezogen (v6/beans/menu/bean.css, Schritt 2.5) |  |
@@ -1544,7 +1544,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | Reiselogbuch ablauf-glas.mjs | 1 Nummern | bean:appearance | offen |  |
 | Reiselogbuch ablauf-iphone.mjs | 2 Nummern | bean:splitview | offen |  |
 | Reiselogbuch ablauf-jahre.mjs | 11 Nummern | bean:sidebarlist | offen |  |
-| Reiselogbuch ablauf-kapsel-pfeile.mjs | 0 Nummern | bean:segmentedcontrol | offen |  |
+| Reiselogbuch ablauf-kapsel-pfeile.mjs | 0 Nummern | bean:segmentedcontrol | umgezogen (v6/beans/segmentedcontrol/bean.js, Schritt 2.5) |  |
 | Reiselogbuch ablauf-leer.mjs | 5 Nummern | flow | offen |  |
 | Reiselogbuch ablauf-liste-still.mjs | 2 Nummern | bean:scrollview | offen |  |
 | Reiselogbuch ablauf-markierung-menues.mjs | 36 Nummern | bean:sourcehighlight · bean:menu | offen |  |

@@ -17,7 +17,6 @@
 .ad-segmentedcontrol, .ad-segmentedcontrol-row { position: relative; --fade: 48px; }
 .ad-segmentedcontrol-row > .ad-segmentedcontrol-scroll { overflow-x: auto; overflow-y: hidden; white-space: nowrap; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .ad-segmentedcontrol-row > .ad-segmentedcontrol-scroll::-webkit-scrollbar { display: none; }
-.ad-segmentedcontrol-row > .ad-segmentedcontrol-scroll:focus { outline: none; }   /* R-3.4 */
 .ad-segmentedcontrol-row > .ad-segmentedcontrol-scroll.fade-trailing, .ad-segmentedcontrol > .ad-segmentedcontrol-scroll.fade-trailing { -webkit-mask-image: linear-gradient(to left, transparent 28px, #000 var(--fade)); mask-image: linear-gradient(to left, transparent 28px, #000 var(--fade)); }
 .ad-segmentedcontrol-row > .ad-segmentedcontrol-scroll.fade-leading, .ad-segmentedcontrol > .ad-segmentedcontrol-scroll.fade-leading { -webkit-mask-image: linear-gradient(to right, transparent 28px, #000 var(--fade)); mask-image: linear-gradient(to right, transparent 28px, #000 var(--fade)); }
 .ad-segmentedcontrol-row > .ad-segmentedcontrol-scroll.fade-leading.fade-trailing, .ad-segmentedcontrol > .ad-segmentedcontrol-scroll.fade-leading.fade-trailing { -webkit-mask-image: linear-gradient(to right, transparent 28px, #000 var(--fade), #000 calc(100% - var(--fade)), transparent calc(100% - 28px)); mask-image: linear-gradient(to right, transparent 28px, #000 var(--fade), #000 calc(100% - var(--fade)), transparent calc(100% - 28px)); }

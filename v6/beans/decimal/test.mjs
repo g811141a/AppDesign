@@ -206,7 +206,7 @@ export default {
     paleGone: { red: ['test', 'picture'], file: 'beans/decimal/bean.css', from: '.ad-decimal-unit { opacity: .6; }', to: '.ad-decimal-unit { }', steps: ['Pflichtfeld', 'Gesperrt'] },
     readOnlyFrame: { red: ['test'], file: 'beans/field/bean.css', from: 'border-color: transparent; background: none; box-shadow: none;', to: '', steps: ['Nur lesen'] },
     readOnlyUnit: { red: ['test'], file: 'beans/decimal/bean.css', from: '~ .ad-decimal-unit { display: none; }', to: '~ .ad-decimal-unit { }', steps: ['Nur lesen'] },
-    readOnlyRight: { red: ['test'], file: 'beans/decimal/bean.css', from: '+ 2px); text-align: left;', to: '', steps: ['Nur lesen'] },
+    readOnlyRight: { red: ['test'], file: 'beans/decimal/bean.css', from: 'width: calc(var(--ad-decimal-digits, 4) * 1ch + 2px); text-align: left;', to: '', steps: ['Nur lesen'] },
     readOnlyWide: { red: ['test'], file: 'beans/decimal/bean.js', from: 'onReadOnly: fit }', to: '}', steps: ['Nur lesen'] },
     // gewollte Unterschiede: ein überholter Eintrag für Vergleich und Bild wird rot, einer, der zutrifft, nimmt nur seine Stelle aus
     staleText: { red: ['compare'], changes: [{ text: 'bkDcMoney: Name ‚gone‘ ist neu', why: 'Gegenprobe' }], steps: ['geöffnet'] },

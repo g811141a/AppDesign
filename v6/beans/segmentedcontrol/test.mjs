@@ -11,7 +11,7 @@ const waits = t => ({ settle: () => t.settle(), resize: s => t.resize(s.width, s
 
 export default {
   objects: () => ({ segmentedcontrol: AD.segmentedcontrol }),
-  changes: [{ text: 'div#bkProbe > div > div > div#bkScZeile: tabindex ‚0‘ statt nichts', why: 'Schritt 2.5: die Wischzeile aus reinem Text ist mit Tab erreichbar, solange sie rollt (Fund 2 in 1.3c axe)', view: 'iPhone' }],
+  changes: [{ text: 'div#bkProbe > div > div > div#bkScZeile: tabindex ‚0‘ statt nichts', why: 'Schritt 2.5: die Wischzeile aus reinem Text ist mit Tab erreichbar, solange sie rollt (Fund 2 in 1.3c axe)' }],
   steps: [
     ['Ansehen', async t => {
       const days = segmentedcontrolHandle(t.page, DAYS), fits = segmentedcontrolHandle(t.page, FITS), row = segmentedcontrolHandle(t.page, ROW);
@@ -56,10 +56,10 @@ export default {
     ['Ende der Auswahl (7.4)', ({ side, is, page }) => side === 'neu' && (async () => is('disconnect(): Antippen ändert nichts mehr, die Auswahl bleibt', await page.evaluate(() => { const box = document.createElement('div'), seen = []; box.innerHTML = '<button data-value="a">A</button>'; document.querySelector('#bkProbe').append(box);
       const c = AD.segmentedcontrol.control(box); c.on('change', e => seen.push(e.value)); box.firstChild.click(); c.disconnect(); c.disconnect(); box.firstChild.click(); const r = [seen, c.selection, box.firstChild.getAttribute('aria-pressed')]; box.remove(); return r; }), [['a'], ['a'], 'true']))(), behaviour],
     // Nur neu: Eine Wischzeile aus reinem Text ließ sich bei 5.26.0 mit der Tastatur nicht rollen. Die Kapsel hat ihre Schaltflächen
-    ['Wischzeile mit der Tastatur', ({ side, is, phone, onDevice }) => side === 'neu' && onDevice({}, async page => {
-      const tab = () => page.evaluate(ids => ids.map(id => document.getElementById(id).tabIndex), [DAYS, ROW]); is('mit Tab erreichbar, nur solange sie rollt', await tab(), [-1, phone ? 0 : -1]);
-      if (!phone) return; const left = () => page.evaluate(id => document.getElementById(id).scrollLeft, ROW); await page.locator(`#${ROW}`).focus(); for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight'); await page.waitForFunction(id => document.getElementById(id).scrollLeft > 20, ROW, { timeout: 3000 }).catch(() => {}); is('mit → rollt sie', await left() > 20, true);
-      is('kein Fokus-Rahmen (R-3.4)', await page.locator(`#${ROW}`).evaluate(s => { const c = getComputedStyle(s); return c.outlineStyle === 'none' || c.outlineWidth === '0px'; }), true);
+    ['Wischzeile mit der Tastatur', ({ side, is, onDevice }) => side === 'neu' && onDevice({}, async page => {
+      const tab = () => page.evaluate(ids => ids.map(id => document.getElementById(id).tabIndex), [DAYS, ROW]); is('mit Tab erreichbar, nur solange sie rollt', await tab(), [-1, (await segmentedcontrolHandle(page, ROW).look()).swipes ? 0 : -1]); await page.evaluate(id => { document.getElementById(id).parentElement.style.width = '9999px'; return window.__idle(); }, ROW); is('passt alles: nicht mehr', (await tab())[1], -1);
+      await page.evaluate(id => { document.getElementById(id).parentElement.style.width = '200px'; return window.__idle(); }, ROW); const left = () => page.evaluate(id => document.getElementById(id).scrollLeft, ROW); await page.locator(`#${FITS} button`).last().focus(); await page.keyboard.press('Tab'); is('mit Tab dorthin', await page.evaluate(() => document.activeElement.id), ROW); for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight'); await page.waitForFunction(id => document.getElementById(id).scrollLeft > 20, ROW, { timeout: 3000 }).catch(() => {}); is('mit → rollt sie', await left() > 20, true);
+      is('mit der Tastatur der eigene Ring (R-3.4)', await page.locator(`#${ROW}`).evaluate(s => { const c = getComputedStyle(s); return [c.outlineStyle, c.outlineWidth]; }), ['solid', '2px']);
     }), behaviour],
   ],
   counterchecks: {
