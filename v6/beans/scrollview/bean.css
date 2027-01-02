@@ -22,8 +22,9 @@ body.docked .rolle { padding-left: 16px; }
 }
 
 /* ===== part ===== */
-/* Seit 4.3.0: Nach oben / Ans Ende in einer senkrechten Kapsel */
-.ad-scrollview-buttons { position: fixed; right: max(16px, var(--safe-right)); bottom: calc(16px + max(var(--vv-bottom), var(--safe-bottom))); display: flex; flex-direction: column; z-index: 4;
+/* Seit 4.3.0: Nach oben / Ans Ende in einer senkrechten Kapsel. Während eines Seitenwechsels setzt splitview --ad-scrollview-layer (ihre Ebene), --ad-scrollview-moves (will-change)
+   und --ad-scrollview-fastscroll (none: ohne Griff) an <html> */
+.ad-scrollview-buttons { position: fixed; right: max(16px, var(--safe-right)); bottom: calc(16px + max(var(--vv-bottom), var(--safe-bottom))); display: flex; flex-direction: column; z-index: var(--ad-scrollview-layer, 4); will-change: var(--ad-scrollview-moves, auto);
   border-radius: 22px; background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--shadow-1); }
 .ad-scrollview-buttons button { padding: 0; font-size: calc(20px * var(--fb)); background: none; border: none; box-shadow: none; }
 .ad-scrollview-buttons[hidden] { display: none; }
@@ -33,7 +34,7 @@ body.docked .rolle { padding-left: 16px; }
 html.locked .ad-scrollview-buttons, html.locked .ad-scrollview-fastscroll { visibility: hidden; }
 /* Seit 4.30.0 (APD-37 C, R-3.2, 15.1): Schnellroll-Griff rechts über der Kapsel (ui.js setzt Bahn und Lage), Blase links daneben.
    Ein- und Ausblenden nur über die Deckkraft (auch bei ‚Bewegung reduzieren‘). */
-.ad-scrollview-fastscroll { position: fixed; right: max(2px, var(--safe-right)); width: 44px; z-index: 4; pointer-events: none; }
+.ad-scrollview-fastscroll { display: var(--ad-scrollview-fastscroll, block); position: fixed; right: max(2px, var(--safe-right)); width: 44px; z-index: 4; pointer-events: none; }
 .ad-scrollview-fastscroll[hidden] { display: none; }
 .ad-scrollview-fastscroll .ad-scrollview-handle { position: absolute; top: 0; right: 0; width: 44px; height: 48px; display: grid; justify-items: end; align-items: center;
   padding-right: 2px; box-sizing: border-box; pointer-events: auto; touch-action: none; transition: opacity .25s; outline: none;

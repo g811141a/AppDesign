@@ -21,16 +21,14 @@
     "beans/guidedform/bean.js": {".ad-field-clear":1},
     "beans/highlight/bean.css": {".ad-segmentedcontrol":7,".ad-segmentedcontrol-scroll":7,".ad-swipeactions-button":1},
     "beans/largecontentviewer/bean.js": {".ad-navigationbar":1,".ad-searchfield":1,".ad-scrollview-buttons":1},
-    "beans/longpress/bean.css": {".ad-segmentedcontrol":2,".ad-segmentedcontrol-scroll":2},
-    "beans/longpress/bean.js": {".ad-segmentedcontrol":1},
     "beans/menu/bean.js": {".ad-navigationbar":1},
     "beans/notice/bean.css": {".ad-appearance-dark":1},
     "beans/recentlydeleted/bean.js": {".ad-notice-buttons":1},
     "beans/scrollview/bean.js": {".ad-navigationbar-title":1,".ad-navigationbar":1,".ad-notice":1},
     "beans/sheet/bean.css": {".ad-navigationbar":9,".ad-searchfield":1,".ad-searchfield-navigator":2,".ad-searchfield-step":1,".ad-searchfield-box":1,".ad-searchfield-input":1},
-    "beans/sheet/bean.js": {"onDialogOpen":2,".ad-guidedform-on":1},
+    "beans/sheet/bean.js": {".ad-guidedform-on":1},
     "beans/sidebarlist/bean.css": {".ad-pathmonitor-line":3},
-    "beans/splitview/bean.css": {".ad-scrollview-buttons":2,".ad-scrollview-fastscroll":2,".ad-navigationbar":1},
-    "beans/splitview/bean.js": {".ad-segmentedcontrol":1,".ad-scrollview-buttons":3,".ad-scrollview-fastscroll":1,".ad-searchfield-box":1,".ad-navigationbar":1}
+    "beans/splitview/bean.css": {".ad-navigationbar":1},
+    "beans/splitview/bean.js": {".ad-segmentedcontrol":1,".ad-searchfield-box":1,".ad-navigationbar":1}
   }
 }

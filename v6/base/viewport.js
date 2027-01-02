@@ -5,12 +5,13 @@
 //   viewport.element           Rollbereich der Seite, ohne ihn null
 //   viewport.y                 wie weit die Seite gerollt ist
 //   viewport.turning           dreht sich das Gerät gerade?
-// Zwei Augenblicke werden gemeldet. Wer zuhört, läuft sofort, mitten im Ablauf, in der Reihenfolge der Anmeldung:
+// Drei Augenblicke werden gemeldet. Wer zuhört, läuft sofort, mitten im Ablauf, in der Reihenfolge der Anmeldung:
 //   viewport.on('bar', fn)     die Kopfzeile ist neu eingestellt (nach jedem Aufbau, beim Rollen, bei neuer Größe)
 //   viewport.on('dialogs', fn) die Fenster stehen neu im sichtbaren Bereich (Drehen, Tastatur auf und zu)
+//   viewport.on('content', fn) ein Fenster bekommt gleich neuen Inhalt, beim Öffnen und beim Ersetzen
 //   viewport.emit(name)        meldet, wer eingestellt hat
 let viewportOwner = null;
-const viewportListeners = { bar: new Set(), dialogs: new Set() };
+const viewportListeners = { bar: new Set(), dialogs: new Set(), content: new Set() };
 const viewport = {
   connect(owner) { viewportOwner = owner; },
   get element() { return viewportOwner?.element ?? null; },

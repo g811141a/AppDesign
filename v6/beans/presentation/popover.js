@@ -1,4 +1,4 @@
-const schleierFrei = new WeakMap();     // Kapsel → () => Rechteck der offenen Kachel samt Kapseln (bleibt beim Grau der Sprechblase frei, choosePopInner)
+const popoverHoles = new WeakMap();   // Schaltfläche → () => Rechteck, das beim Grau der Sprechblase frei bleibt. swipeactions trägt hier die offene Kachel samt Kapseln ein
 // Abfrage als Sprechblase an der angetippten Schaltfläche. Seit 4.60.0 (APD-30/V-7, V-8, R-1.4): alles daneben ist eingegraut (Schwarz 20 %)
 // und gesperrt – daneben tippen ändert nichts; Esc bzw. ⌘. = ‚Abbrechen‘.
 // Schaltflächen ohne Icons wie in Apple-Abfragen: die Aktion rot gefüllt, darunter der Weg zurück in normaler Schrift.
@@ -6,7 +6,7 @@ const schleierFrei = new WeakMap();     // Kapsel → () => Rechteck der offenen
 // gefüllt (cls 'primary'), eine zerstörende in roter Schrift (cls 'danger-text'), zuletzt der Weg zurück.
 // Ergebnis: value der gewählten Schaltfläche; Esc bzw. ⌘. ergibt null. Seit 4.60.0 (APD-30/V-7, V-8, R-1.4) graut die Ebene dahinter alles daneben ein
 // (Schwarz 20 %, .layer.schleier) und daneben tippen ändert nichts (bis 4.59.x: ergab null). Gehört der Anker zu einer offenen Kachel der
-// Wischaktionen (schleierFrei), bleiben Kachel und Kapseln frei (ein Loch im Grau, APD-30/W-22).
+// Wischaktionen (popoverHoles), bleiben Kachel und Kapseln frei (ein Loch im Grau, APD-30/W-22).
 // Seit 4.41.0 (APD-81/F-2): feld – die Abfrage gehört zu diesem Textfeld (ⓧ); Fokus und Tastatur bleiben darin, solange sie offen ist
 // (nichts wird gesperrt oder fokussiert, Antippen der Blase und daneben nimmt dem Feld den Fokus nicht).
 // Seit 5.14.0 (APD-149/J-10): die Sprechblase liegt auf dem Stapel der Seite (Art popover); der Stapel tönt die Schaltfläche, solange sie offen ist.
@@ -15,8 +15,8 @@ function choosePopInner(anchor, html, buttons, { feld = null } = {}) {
   let close = null;
   const r = new Promise(resolve => {
     const host = (anchor?.isConnected && anchor.getClientRects().length && anchor.closest('dialog')) || (dlg.open ? dlg : document.body);
-    const loch = (anchor && schleierFrei.get(anchor)) || null;
-    const bubble = createBubble(host, anchor, loch), pop = bubble.el;
+    const hole = (anchor && popoverHoles.get(anchor)) || null;
+    const bubble = createBubble(host, anchor, hole), pop = bubble.el;
     // Seit 4.10.0 (R-9.2): Wege mit Erklärung (desc) stehen je in einer eigenen Kachel – Erklärung, darunter die Schaltfläche;
     // Wege ohne Erklärung (z. B. Abbrechen) darunter wie bisher.
     const btn = (b, i) => `<button type="button" class="${b.cls || ''}" data-i="${i}">${esc(b.label)}</button>`;

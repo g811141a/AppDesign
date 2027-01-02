@@ -1,56 +1,46 @@
-dialog input[type=date] { flex: none; }
-/* ===== part ===== */
-/* Seit 4.28.1 (APD-36, R-4.5): --platz (setzt ui.js) = Platz unter dem Inhalt, damit ein Feld beim Antippen in die obere Hälfte rollen kann */
-.dlg-body::after { content: ''; display: block; height: var(--platz, 0px); }
-/* ===== part ===== */
-/* Dialoge */
+/* AD-Bean sheet (R-4.4, R-4.6, R-4.8): Fenster in der Mitte. Was nur für das eine Fenster der Seite gilt, nennt #dlg, alles andere gilt auch für Meldungen und das Abbild beim Schließen (.sheet-ghost) */
 dialog {
   border: none; border-radius: 18px; padding: 0;
-  width: fit-content; min-width: min(max(480px, calc(480px * var(--f-body))), 90vw); max-width: 90vw;   /* B4 */
+  width: fit-content; min-width: min(max(480px, calc(480px * var(--f-body))), 90vw); max-width: 90vw;
   max-height: var(--dlg-max, calc(100vh - 40px)); background: var(--dlg-bg); color: var(--ink);
   box-shadow: var(--shadow-3);
 }
 dialog.wide { width: min(1100px, 100vw - 24px); max-width: none; }
 dialog::backdrop { background: rgba(0,0,0,.35); }
 dialog form { display: flex; flex-direction: column; max-height: var(--dlg-max, calc(100vh - 40px)); }
-.dlg-head { flex: none; }
-.dlg-head { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: .5px solid var(--line); }
+
+/* Kopfzeile: rundes x links, Titel einzeilig mit … und grauer Zusatzzeile in der Mitte (VoiceOver liest den ganzen), rechts weitere Schaltflächen und das runde Häkchen */
+.dlg-head { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: .5px solid var(--line); }
 .dlg-head h3 { margin: 0; flex: 1; text-align: center; font-size: calc(19px * var(--fb)); min-height: calc(28px * var(--fb)); line-height: calc(28px * var(--fb));
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* L3: einzeilig mit … (VoiceOver liest den ganzen Titel) */
-/* Fenster-Kopfzeile: rundes x links, Titel (mit Zusatzzeile) in der Mitte, rechts weitere Schaltflächen und rundes Häkchen.
-   Das Häkchen ist grau, bis etwas geändert wurde; dann blau. */
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dlg-head .hl, .dlg-head .hr { flex: 1 1 0; display: flex; align-items: center; gap: 12px; }
 .dlg-head .hr { justify-content: flex-end; }
 .dlg-head .mid { flex: none; max-width: 60%; min-width: 0; text-align: center; }
 .dlg-head .mid .sub { display: block; font-size: var(--tb-footnote); color: var(--muted); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dlg-head .mid .sub:empty { display: none; }
-/* ===== part ===== */
+
+/* Inhalt rollt, der Kopf steht still. --platz (setzt keyboardlayoutguide): Platz darunter, damit ein Feld beim Antippen in die obere Hälfte rollen kann (R-4.5) */
 .dlg-body { padding: 8px 16px 20px; overflow-y: auto; flex: 1; }
+.dlg-body::after { content: ''; display: block; height: var(--platz, 0px); }
 .dlg-foot { display: flex; gap: 12px; align-items: center; padding: 14px 16px 16px; border-top: .5px solid var(--line); }
-/* ===== part ===== */
+dialog input[type=date] { flex: none; }
 dialog input[type=text], dialog input[type=date], dialog textarea { background: var(--dlg-field); }
-/* ===== part ===== */
-/* R-4.6 (seit 4.39.0, APD-83): ein offenes Fenster ändert Breite und Lage nicht – eine Meldung, die beim Tippen erscheint, trägt nicht
-   zur Breite bei (width: fit-content) und bricht in der vorhandenen Breite um */
+/* Ein offenes Fenster behält seine Breite: Eine Meldung, die beim Tippen erscheint, bricht in der vorhandenen um (APD-83) */
 dialog .warn { contain: inline-size; }
-/* ===== part ===== */
-/* R-4.6 (seit 5.0.0, APD-151): das Fenster steht auf iPad und iPhone in der Mitte, so hoch wie sein Inhalt, Maße wie dialog oben (R-4.8, Ecken
-   18 px rundum); abgedunkelt wird mit .sheet-scrim statt ::backdrop (damit Ziehen und Abdunkeln zusammen laufen, APD-72), die Seite dahinter
-   bleibt groß. .sheet-ghost = Abbild beim Schließen. Bis 4.71.1 war das Fenster am iPhone ein Blatt (APD-61 Teil 2): bildschirmbreit von knapp unter
-   der Statusleiste bis unten, oben 26 px rund, die Seite wich verkleinert zurück (html.blatt-zurueck). Am iPhone bleibt die Kopfzeile kompakt (15.17). */
+
+/* Abgedunkelt wird mit .sheet-scrim statt ::backdrop, damit Ziehen und Abdunkeln zusammen laufen. Die Seite dahinter bleibt groß */
 html.sheet-open #dlg::backdrop { background: transparent; }
-/* R-1.7 (seit 5.0.0, APD-151): am iPhone bleibt das Fenster außerhalb der Aussparung und der sicheren Ränder (quer 62 px) – höchstens so breit, dass links
-   und rechts gleich viel Rand bleibt, mindestens 12 px (R-4.8: schmaler nur, wenn der Bildschirm es verlangt) */
-html.phone dialog#dlg { --dlg-frei: calc(100vw - 2 * max(12px, var(--safe-left), var(--safe-right)));
-  min-width: min(max(480px, calc(480px * var(--f-body))), 90vw, var(--dlg-frei)); max-width: min(90vw, var(--dlg-frei)); }
-html.phone dialog#dlg.wide { width: min(1100px, var(--dlg-frei)); max-width: none; }
 .sheet-scrim { position: fixed; inset: 0; z-index: 45; background: #000; opacity: 0; pointer-events: none; display: none; }
 html.sheet-open .sheet-scrim { display: block; }
 .sheet-ghost { z-index: 46; pointer-events: none; overflow: hidden; }
 html.sheet-dragging, html.sheet-dragging * { -webkit-user-select: none; user-select: none; }
 #dlg .dlg-head { touch-action: none; }
 #dlg .dlg-body { overscroll-behavior: none; }
-/* ===== part ===== */
+
+/* iPhone: neben der Aussparung, links und rechts gleich viel Rand, mindestens 12 px (R-1.7). Die Kopfzeile ist kompakt */
+html.phone dialog#dlg { --dlg-frei: calc(100vw - 2 * max(12px, var(--safe-left), var(--safe-right)));
+  min-width: min(max(480px, calc(480px * var(--f-body))), 90vw, var(--dlg-frei)); max-width: min(90vw, var(--dlg-frei)); }
+html.phone dialog#dlg.wide { width: min(1100px, var(--dlg-frei)); max-width: none; }
 html.phone :is(#dlg, .sheet-ghost) .dlg-head { gap: 8px; padding: 10px 12px 8px; }
 html.phone :is(#dlg, .sheet-ghost) .dlg-head .hl, html.phone :is(#dlg, .sheet-ghost) .dlg-head .hr { flex: none; gap: 8px; }
 html.phone :is(#dlg, .sheet-ghost) .dlg-head .mid { flex: 1; max-width: none; min-width: 0; }

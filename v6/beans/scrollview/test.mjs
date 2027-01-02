@@ -151,6 +151,19 @@ export default {
       }), { last: 155, twice: 0, after: 0, said: ['App'], atOnce: 0, stopped: [true, true] }); await t.settle();
     }, behaviour],
     ['Startliste', async t => { if (!t.phone) return; await t.page.locator('#back').click(); await t.settle(); t.is('ohne Rollbereich gilt das Fenster, keine Kapsel', [await t.page.evaluate(() => [AD.scrollview.element, AD.scrollview.y]), (await h(t).look()).arrows], [[null, 0], []]); }, behaviour],
+    // Bis 5.26.0 rollte die Seite in den ersten 1,5 s nach dem Schließen eines Fensters sofort zurück, wenn die App selbst rollte. Deshalb nur am neuen
+    ['App rollt gleich nach einem Fenster (Schritt 2.5)', async t => {
+      if (t.side === 'neu') await t.onDevice({}, async page => {
+        t.is('to, by, end und open bleiben stehen, ohne eigenes Rollen steht die Liste still', await page.evaluate(async () => {
+          const s = AD.scrollview, box = document.createElement('div'), out = {}; box.innerHTML = Array.from({ length: 80 }, (_, n) => `<p data-keep="own${n}" style="height:50px;margin:0">${n}</p>`).join(''); s.element.prepend(box);
+          const acts = { to: () => s.to(1500), by: () => s.by(300), end: () => s.end(), open: () => s.open(box.children[30]), nichts: () => {} };
+          for (const [name, act] of Object.entries(acts)) {
+            s.to(2000); await __idle(); AD.presentation.present('sheet', `<form method="dialog">${AD.dlgHead('Fenster')}<div class="dlg-body"><p>Inhalt</p></div></form>`).dismiss(); await __idle(); act(); const wanted = s.y; await __idle(); dispatchEvent(new Event('resize')); s.element.dispatchEvent(new Event('scroll')); await __idle(); out[name] = [Math.abs(s.y - wanted) <= 1, wanted !== 2000];
+          }
+          box.remove(); return out;
+        }), { to: [true, true], by: [true, true], end: [true, true], open: [true, true], nichts: [true, false] });
+      });
+    }, behaviour],
   ],
   counterchecks: {
     stopped: { red: ['test'], both: true, file: 'beans/scrollview/bean.js', from: 'stop() { const e = bean.element; if (!e) return;', to: 'stop() { const e = null; if (!e) return;', steps: ['60 Zeilen, Mitte', 'Ereignis scroll'] },   // weiches Rollen läuft weiter
@@ -162,6 +175,7 @@ export default {
     page: { red: ['test'], file: 'base/viewport.js', from: 'if (e.target === document || e.target === viewport.element) fn(e);', to: 'if (e.target === viewport.element) fn(e);', steps: ['Anderes Rollen'] },
     rebuilt: { red: ['test', 'compare', 'picture'], file: 'base/layout.js', from: "viewport.emit('bar');", to: '', steps: ['60 Zeilen, Mitte', 'Kapsel nach jedem'] },
     later: { red: ['test'], file: 'base/layout.js', from: "viewport.emit('bar');", to: "queueMicrotask(() => viewport.emit('bar'));", steps: ['60 Zeilen, Mitte', 'Kapsel nach jedem'] },   // nicht sofort
+    held: { red: ['test'], file: 'beans/scrollview/bean.js', from: 'to(y, smooth = false) { holdTop = null; rollTo(y, smooth); }', to: 'to(y, smooth = false) { rollTo(y, smooth); }', steps: ['App rollt gleich'] },
     structure: { red: ['compare'], file: 'beans/scrollview/bean.js', from: "capsule.dataset.adBean = 'scrollview';", to: "capsule.dataset.adBean = 'scroll';", steps: ['geöffnet'] },
     appearance: { red: ['picture'], file: 'beans/scrollview/bean.css', from: 'background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--shadow-1); color: var(--accent); }', to: 'background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--shadow-1); color: var(--danger); }', steps: ['60 Zeilen, Mitte', 'Griff gehalten'] },
   },

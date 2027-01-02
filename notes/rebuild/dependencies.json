@@ -1,6 +1,6 @@
 {
   "source": "fassung/5.26.0",
-  "code": "31e3ef99ed37641b",
+  "code": "ceb5d75470f45a8e",
   "rings": {
     "listed": [],
     "withoutBase": [],
@@ -136,7 +136,7 @@
       "base": ["dlg","msg"]
     },
     "longpress": {
-      "base": ["LANG_WEG","gesture"],
+      "base": ["LANG_WEG","SCHICHT_KLICK_MS","gesture"],
       "highlight": ["highlight"]
     },
     "measure": {
@@ -227,7 +227,7 @@
     },
     "serviceworker": {},
     "sheet": {
-      "base": ["FOKUSBAR","GLEIT_AUF_MS","GLEIT_FEDER","GLEIT_MIN_MS","GLEIT_ZU","GLEIT_ZU_MS","bewegungRuhig","dlg","dlgVorher","focus","fokusNachFenster","gesture","ic","msg","seitenHoehe","tastenStapel","verbrauchen"],
+      "base": ["FOKUSBAR","GLEIT_AUF_MS","GLEIT_FEDER","GLEIT_MIN_MS","GLEIT_ZU","GLEIT_ZU_MS","bewegungRuhig","dlg","dlgVorher","focus","fokusNachFenster","gesture","ic","msg","seitenHoehe","tastenStapel","verbrauchen","viewport"],
       "field": ["field"],
       "highlight": ["highlight"],
       "keyboardlayoutguide": ["FELD","dlgFest","placeDialogs"],
@@ -249,7 +249,7 @@
       "highlight": ["highlight"],
       "keyboardlayoutguide": ["kbOffen","nachTastatur"],
       "presentation": ["dismissPresented"],
-      "scrollview": ["keepTurnReported","keepTurnedFrom","onUpdate","restoreTurn","scrollview","updateFab"]
+      "scrollview": ["keepTurnReported","keepTurnedFrom","onUpdate","restoreTurn","scrollButtons","scrollview","updateFab"]
     },
     "storage": {
       "base": ["ERROR_TEXTS"],
@@ -260,7 +260,7 @@
       "base": ["NAV_ENTSCHEID","NAV_HALTEN","NAV_WAAGRECHT","bewegungRuhig","dlg","esc","eventLog","focus","gesture","ic","istAbbruch","msg","tastenStapel","verbrauchen"],
       "highlight": ["highlight"],
       "keyboardlayoutguide": ["kbOffen"],
-      "presentation": ["schleierFrei"]
+      "presentation": ["popoverHoles"]
     },
     "textview": {
       "base": ["graphemes","isEmoji"],

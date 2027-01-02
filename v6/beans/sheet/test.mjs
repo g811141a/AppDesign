@@ -104,6 +104,37 @@ export default {
       t.is('R-4.6 am Kopf: Tastatur zu, das Fenster folgt', await pull('.dlg-head h3', 5, 60, 100), [[true, 0], [false, 60], [false, 100]]); t.is('APD-71 auf dem Feld: ebenso', await pull('#ownA', 5, 100), [[true, 0], [false, 100]]); await h.scroll(400); await t.settle();
       t.is('im gerollten Inhalt daneben: Tastatur zu, das Fenster bleibt', await pull('.dlg-body p:nth-of-type(14)', 80), [[false, 0]]); t.is('APD-73 erst hinauf: sie bleibt, danach hinunter: sie geht zu', await pull('.dlg-body p:nth-of-type(14)', -60, -55, -20), [[true, 0], [true, 0], [false, 0]]); t.is('waagerecht: sie bleibt', await (async () => { await t.page.locator('#ownA').evaluate(e => e.focus({ preventScroll: true })); const f = longpressHandle(t.page, '#dlg .dlg-head h3'); await f.down(); await f.move(60, 10); await f.up(); return (await h.voice()).focus; })(), 'ownA'); await closeAll(t);
     }, behaviour],
+    // Bis 5.26.0 blieb das Fenster dann tiefer stehen, auch wenn beide Finger weg waren. Deshalb nur am neuen, auf einer eigenen Seite
+    ['Zweiter Finger bricht ab (Schritt 2.5)', async t => {
+      if (t.side === 'neu') await t.onDevice({}, async page => {
+        const h = sheetHandle(page), idle = () => page.evaluate(() => window.__idle()); await h.present('Zwei Finger', '<p>Inhalt</p>'); await idle(); await page.waitForFunction(() => !document.documentElement.classList.contains('sheet-gliding'));
+        t.is('[gezogen, gleich danach abgebrochen, zurück, folgt dem ersten Finger nicht mehr, nächster Zug folgt]', await page.evaluate(async () => {
+          const d = document.querySelector('#dlg'), title = d.querySelector('h3'), r = title.getBoundingClientRect(), H = document.documentElement.classList, out = {};
+          const shift = () => Math.round(parseFloat((getComputedStyle(d).translate.split(' ')[1]) ?? 0) || 0), still = async () => { do await window.__frame(); while (H.contains('sheet-gliding')); return [shift(), H.contains('sheet-dragging')]; };
+          const send = (on, type, dy, id = 71, isPrimary = id === 71) => on.dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: 'touch', isPrimary, clientX: r.x + 20, clientY: r.y + 10 + dy, buttons: type === 'pointerup' ? 0 : 1, bubbles: true, cancelable: true }));
+          const ends = { 'im Fenster': () => send(d.querySelector('.dlg-body p'), 'pointerdown', 40, 72), 'auf der Abdunkelung': () => send(d, 'pointerdown', -900, 72), 'das Ende des ersten kam nie an': () => send(title, 'pointerdown', 0, 73, true), abgebrochen: () => send(title, 'pointercancel', 80) };
+          for (const [name, end] of Object.entries(ends)) {
+            send(title, 'pointerdown', 0); send(title, 'pointermove', 40); send(title, 'pointermove', 80); const pulled = shift(); end(); const gliding = H.contains('sheet-gliding') && !H.contains('sheet-dragging'); send(title, 'pointermove', 120); const back = await still();
+            for (const id of [71, 72, 73]) send(title, 'pointerup', 120, id, id !== 72); const after = await still(); send(title, 'pointerdown', 0); send(title, 'pointermove', 60); out[name] = [pulled, gliding, ...back, ...after, shift(), d.open]; send(title, 'pointercancel', 60); await still();
+          }
+          return out;
+        }), Object.fromEntries(['im Fenster', 'auf der Abdunkelung', 'das Ende des ersten kam nie an', 'abgebrochen'].map(n => [n, [80, true, 0, false, 0, false, 60, true]])));
+      });
+    }, behaviour],
+    // Chromium lässt ein zweites cancel ohne Bedienung dazwischen nicht aufhalten: Bis 5.26.0 schloss das fünfte Escape das Fenster mit den Änderungen, ohne zu fragen
+    ['Escape fragt jedes Mal (Schritt 2.5)', async t => {
+      if (t.side === 'neu') await t.onDevice({}, async page => {
+        const h = sheetHandle(page), idle = () => page.evaluate(() => window.__idle()), seen = []; await page.locator(ADD).evaluate(b => b.click()); await page.locator(FIELD).click(); await page.keyboard.type('Rom'); await page.evaluate(() => { window.native = 0; AD.dlg.addEventListener('cancel', e => { if (e.isTrusted) window.native++; }); });
+        for (let i = 0; i < 8; i++) { await page.keyboard.press('Escape'); await idle(); seen.push([await h.isOpen(), (await h.question()).length]); } t.is('[offen, Schaltflächen der Frage]', seen, Array.from({ length: 8 }, (_, i) => [true, i % 2 ? 0 : 2])); t.is('der Browser schließt nie selbst', await page.evaluate(() => window.native), 0);
+        await page.locator(FIELD).evaluate(f => { f.focus(); f.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', isComposing: true, bubbles: true, cancelable: true })); }); await idle(); t.is('mitten in einer Eingabe mit Vorschlägen gehört Escape der Tastatur', await h.question(), []);
+      });
+    }, behaviour],
+    ['Haken der App', async t => {
+      await closeAll(t); t.is('onDialogOpen läuft vor jedem neuen Inhalt, auch beim Ersetzen im offenen Fenster', await t.page.evaluate(async () => {
+        const seen = [], title = () => document.querySelector('#dlg h3')?.textContent, content = name => `<form method="dialog">${AD.dlgHead(name)}<div class="dlg-body"><p>Inhalt</p></div></form>`; window.onDialogOpen = () => seen.push([AD.dlg.open, title() === 'Eins']);
+        const sheet = AD.presentation.present('sheet', content('Eins')); await __idle(); sheet.replace(content('Zwei')); await __idle(); delete window.onDialogOpen; sheet.dismiss(); await __idle(); return seen;
+      }), [[false, false], [true, true]]); await closeAll(t);
+    }, behaviour],
     // 9 px: weit genug, dass das Fenster folgt (8 px), und nah genug, dass langes Drücken noch gilt (10 px). Bliebe das Ziehen hängen, käme die Großanzeige nie wieder
     ['Ziehen und Großanzeige (R-2.6)', async t => {
       await closeAll(t); await t.textSize('ax1'); const { width, height } = t.page.viewportSize(), out = {}, body = '<p>Inhalt</p>', call = work => t.page.evaluate(work), shown = () => call(() => AD.largecontentviewer.current?.getAttribute('aria-label') ?? null), shut = () => call(() => AD.presentation.dismiss(AD.presentation.top));
@@ -122,13 +153,17 @@ export default {
   counterchecks: {
     rule: { red: ['test'], both: true, file: 'beans/sheet/bean.js', from: "aria-label=\"${check ? 'Abbrechen' : 'Schließen'}\"", to: "aria-label=\"${check ? 'Schließen' : 'Abbrechen'}\"", steps: ['Fenster offen'] },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/sheet/bean.js', from: 'if (o > 0 && sheetDirty?.()) o *= SHEET_RESISTANCE;', to: '', steps: ['Fenster offen', 'Etwas geändert', 'Zäh gezogen'] },
-    unreported: { red: ['test'], file: 'beans/sheet/bean.js', from: "gesture.add('window', { get active() { return sheetDrag?.aktiv; } });", to: '', steps: ['Ziehen und Großanzeige'] },
-    stuck: { red: ['test'], file: 'beans/sheet/bean.js', from: 'get active() { return sheetDrag?.aktiv; }', to: 'get active() { return this.on ||= sheetDrag?.aktiv; }', steps: ['Ziehen und Großanzeige'] },   // das Ziehen bleibt hängen: die Großanzeige kommt nie wieder
+    unreported: { red: ['test'], file: 'beans/sheet/bean.js', from: "gesture.add('window', { get active() { return sheetDrag?.active; } });", to: '', steps: ['Ziehen und Großanzeige'] },
+    stuck: { red: ['test'], file: 'beans/sheet/bean.js', from: 'get active() { return sheetDrag?.active; }', to: 'get active() { return this.on ||= sheetDrag?.active; }', steps: ['Ziehen und Großanzeige'] },   // das Ziehen bleibt hängen: die Großanzeige kommt nie wieder
     closedStuck: { red: ['test'], both: true, file: 'beans/sheet/bean.js', from: "if (!H.classList.contains('sheet-open')) return;\n  sheetDrag = null;", to: "if (!H.classList.contains('sheet-open')) return;", steps: ['Ziehen und Großanzeige'] },
     unheard: { red: ['test'], file: 'beans/sheet/bean.js', from: 'onNextSource(endReveal);', to: '', steps: ['Hervorhebung endet'] },
     later: { red: ['test'], file: 'beans/sourcehighlight/bean.js', from: 'if (v) nextSourceListeners.forEach(fn => fn());', to: 'if (v) queueMicrotask(() => nextSourceListeners.forEach(fn => fn()));', steps: ['Hervorhebung endet'] },   // nicht sofort
     same: { red: ['test'], file: 'beans/sourcehighlight/bean.js', from: 'if (v) nextSourceListeners', to: 'if (v && v !== quelle) nextSourceListeners', steps: ['Hervorhebung endet'] },   // dieselbe Quelle noch einmal zählt auch
     freed: { red: ['test'], file: 'beans/sourcehighlight/bean.js', from: 'if (v) nextSourceListeners', to: 'nextSourceListeners', steps: ['Hervorhebung endet'] },   // beim Freigeben läuft sie weiter
+    second: { red: ['test'], file: 'beans/sheet/bean.js', from: 'if (sheetDrag) releaseSheet({ pointerId: sheetDrag.id, timeStamp: e.timeStamp }, true);', to: 'sheetDrag = null;', steps: ['Zweiter Finger bricht ab'] },
+    escape: { red: ['test'], file: 'beans/sheet/bean.js', from: "if (d === dlg && e.key === 'Escape' && !e.isComposing) {", to: "if (d === dlg && e.key === 'Escape') {", steps: ['Escape fragt jedes Mal'] },
+    escapeAsked: { red: ['test'], file: 'beans/sheet/bean.js', from: "verbrauchen(e); dlg.dispatchEvent(new Event('cancel', { cancelable: true })); return; }", to: '}', steps: ['Escape fragt jedes Mal'] },
+    hook: { red: ['test'], file: 'base/namespace.js', from: "viewport.on('content', () => window.onDialogOpen?.());", to: '', steps: ['Haken der App'] },
     structure: { red: ['compare'], file: 'beans/sheet/bean.js', from: "if (s) { s.id ||= d.id + 'Zusatz'; d.setAttribute('aria-describedby', s.id); } else d.removeAttribute('aria-describedby');", to: "d.setAttribute('aria-describedby', 'x');", steps: ['Ohne Häkchen'] },
     appearance: { red: ['picture'], file: 'beans/sheet/bean.css', from: 'dialog::backdrop { background: rgba(0,0,0,.35); }', to: 'dialog::backdrop { background: rgba(0,0,0,.35); } .dlg-head h3 { color: #060; }', steps: ['Fenster offen'] },
     contrast: { red: ['accessibility'], both: true, file: 'beans/sheet/bean.css', from: 'dialog::backdrop { background: rgba(0,0,0,.35); }', to: 'dialog::backdrop { background: rgba(0,0,0,.35); } .dlg-head h3 { color: #aaa; }', steps: ['Fenster offen'], theme: 'light' },   // im Fenster misst axe-core nicht, die eigene Rechnung schon

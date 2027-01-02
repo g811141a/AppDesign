@@ -90,11 +90,13 @@ export default {
         'zweiter Finger': async () => { await call(() => { for (const type of ['pointerdown', 'pointerup']) document.body.dispatchEvent(new PointerEvent(type, { pointerId: 48, isPrimary: false, bubbles: true, cancelable: true })); }); await t.settle(); await f.cancel(); },
         'neu gebaut': async () => { await call(() => { document.querySelector('#ownList').append(document.createElement('p')); }); await t.settle(); await f.cancel(); }, 'disconnect()': async () => { await call(() => ownSwipe.disconnect()); await f.cancel(); },
       };
-      for (const [name, end] of Object.entries(ends)) {
+      // Kommt das Ende der ersten Berührung nie an, blieb langes Drücken bis 5.26.0 gesperrt. Vor ‚disconnect()‘, das die Liste abmeldet
+      const lost = async () => { await call(() => { for (const type of ['pointerdown', 'pointerup']) document.body.dispatchEvent(new PointerEvent(type, { pointerId: 49, isPrimary: true, bubbles: true, cancelable: true })); }); }, { 'disconnect()': last, ...first } = ends, all = { ...first, ...t.side === 'neu' && { 'das Ende kam nie an': lost }, 'disconnect()': last };
+      for (const [name, end] of Object.entries(all)) {
         await f.show(); await t.settle(); await f.drag(ROW, [-30, 0]); await t.settle(); const moved = await call(() => new DOMMatrixReadOnly(getComputedStyle(document.querySelector('#ownRow')).transform).e), during = await seen(); await end(); await t.settle(); await seen();
         await f.show(); await t.settle(); await f.drag(ROW, [0, 0]); await t.settle(); out[name] = [moved, during, await seen()]; await f.cancel(); await t.settle();
       }
-      t.is('[Weg der Kachel, dabei gedrückt und angehoben, danach]', out, Object.fromEntries(Object.keys(ends).map(n => [n, [-30, [0, false], [1, true]]]))); await call(() => document.querySelector('#ownList').remove()); await t.settle(); await t.events();
+      t.is('[Weg der Kachel, dabei gedrückt und angehoben, danach]', out, Object.fromEntries(Object.keys(all).map(n => [n, [-30, [0, false], [1, true]]]))); await call(() => document.querySelector('#ownList').remove()); await t.settle(); await t.events();
     }, behaviour],
     ['Erst gehalten, dann gezogen', async t => {   // R-7.8: wer 500 ms hält, wischt nicht mehr. Eigene Kachel, denn an den anderen öffnete sich nach 0,6 s das Kontextmenü und hielte das Wischen schon auf
       const f = swipeactionsHandle(t.page, '#ownList'), moved = () => t.page.evaluate(() => [new DOMMatrixReadOnly(getComputedStyle(document.querySelector('#ownRow')).transform).e, document.querySelectorAll('.ad-swipeactions-actions').length]); await t.page.evaluate(ownRows); await f.show(); await t.settle();
@@ -144,7 +146,7 @@ export default {
   counterchecks: {
     rule: { red: ['test'], both: true, file: 'beans/swipeactions/bean.js', from: 'overshootMax: 60,', to: 'overshootMax: 200,', steps: ['100 px gezogen', 'Ganz aufgezogen', 'Weit gezogen'] },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/swipeactions/bean.js', from: 'if (r > u.breite * masse.openAt)', to: 'if (r > u.breite * 3)', steps: ['100 px gezogen', 'Ganz aufgezogen', 'Weit gezogen', 'Losgelassen, offen'] },
-    unreported: { red: ['test'], file: 'beans/swipeactions/bean.js', from: "gesture.add('row', { get active() { return swipeZieht; } });", to: '', steps: ['Wischen und langes Drücken'] },
+    unreported: { red: ['test'], file: 'beans/swipeactions/bean.js', from: "gesture.add('row', { get active() { return swipeDragging; } });", to: '', steps: ['Wischen und langes Drücken'] },
     // je Weg, auf dem das Wischen endet: Bleibt es angemeldet, löst langes Drücken nie wieder aus
     releasedStuck: { red: ['test'], both: true, file: 'beans/swipeactions/bean.js', from: 'const a = z;\n    ziehenAus();', to: 'const a = z;\n    z = null;', steps: ['Wischen und langes Drücken'] },   // losgelassen, abgebrochen, zweiter Finger
     turnedStuck: { red: ['test'], both: true, file: 'beans/swipeactions/bean.js', from: 'ziehenAus(); zumachen(true); return; }', to: 'z = null; zumachen(true); return; }', steps: ['Wischen und langes Drücken'] },
@@ -154,7 +156,8 @@ export default {
     held: { red: ['test'], both: true, file: 'base/gesture.js', from: 'NAV_HALTEN = 500', to: 'NAV_HALTEN = 5000', steps: ['Erst gehalten'] },
     claimed: { red: ['test'], file: 'beans/swipeactions/bean.js', from: 'const freigeben = gesture.claim(t => !!kachelVon(t));', to: 'const freigeben = () => {};', steps: ['Wem das Wischen gehört'] },
     claimStuck: { red: ['test'], file: 'beans/swipeactions/bean.js', from: 'mo.disconnect(); freigeben();', to: 'mo.disconnect();', steps: ['Wem das Wischen gehört'] },
-    hole: { red: ['test'], both: true, file: 'beans/presentation/popover.js', from: 'const loch = (anchor && schleierFrei.get(anchor)) || null;', to: 'const loch = null;', steps: ['Ansehen', 'Löschen fragt'] },
+    lost: { red: ['test'], file: 'beans/swipeactions/bean.js', from: 'if (z) los(e, true, true);', to: 'z = null;', steps: ['Wischen und langes Drücken'] },
+    hole: { red: ['test', 'compare', 'picture'], file: 'beans/presentation/popover.js', from: 'const hole = (anchor && popoverHoles.get(anchor)) || null;', to: 'const hole = null;', steps: ['Ansehen', 'Löschen fragt'] },
     structure: { red: ['compare'], file: 'beans/swipeactions/bean.js', from: 'box.inert = true;   // erst offen erreichbar (D-7)', to: "box.inert = true; box.title = 'x';", steps: ['100 px gezogen'] },
     appearance: { red: ['picture'], file: 'beans/swipeactions/bean.css', from: 'background: var(--danger-fill); color: #fff;', to: 'background: #a00; color: #fff;', steps: ['100 px gezogen'] },
   },

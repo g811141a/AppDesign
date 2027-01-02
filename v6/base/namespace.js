@@ -27,6 +27,8 @@ const AD = (() => {
 // Version der Bausteine (R-10.3): die App vergleicht sie beim Start mit der benötigten Fassung.
 const AD_VERSION = '5.26.0';
 /* ===== part ===== */
+// Alter Haken der App, siehe oben: optional function onDialogOpen()
+viewport.on('content', () => window.onDialogOpen?.());
 /* ---------- Namensraum AD (seit 5.0.0, APD-145, R-1.14) ---------- */
 // Global steht nur AD; daran hängen genau die Namen aus schnittstelle.json (Teile app und pruefungen) – nicht mehr und nicht weniger
 // (tests/schnittstelle.mjs, checkSchnittstelle). Jeder Name liest die Bindung hier innen; Funktionen und let-Werte lassen sich auch setzen,

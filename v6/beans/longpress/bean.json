@@ -29,6 +29,7 @@
   "notes": [
     "So nutzt es die Smiley-Leiste (Bean emojibar), wo langes Drücken ein Emoji entfernt; beim Halten hebt sich das Emoji auf einem hellen Kreis mit Schatten über die Leiste – Ziehen ist kein langes Drücken: wandert der Finger mehr als 10 px oder rollt die Leiste, ist es abgebrochen und er senkt sich wieder (AD-Bean longpress mit minimumPressDuration: 1000).",
     "Langes Drücken in einem waagrechten Rollbereich (R-3.5): zieht der Finger die Smiley-Leiste seitlich, meldet Safari der Seite kein pointercancel – ein Zeitgeber für langes Drücken lief weiter und fragte nach 0,6 s (Fehler am Gerät, 24.10.2026, APD-76). Die AD-Bean longpress bricht deshalb selbst ab: bei mehr Weg als allowableMovement (10 px, pointermove) und beim scroll einer Fläche, die die Schaltfläche enthält (Hörer in der Einfangphase, nur solange der Zeitgeber läuft).",
+    "Es zählt genau ein Finger. Setzt ein zweiter auf, auf demselben Element oder anderswo, ist es abgebrochen, und der zweite drückt selbst nicht lange. Den Klick, der nach dem Loslassen kommt, verschluckt die Bean. Landet er woanders, z. B. auf der Ebene des geöffneten Menüs, zählt danach trotzdem schon die erste Eingabetaste und das erste Antippen mit VoiceOver.",
     "Die Frist weicht von Apple ab: bei uns 600 ms, bei Apple 0,5 s. Der erlaubte Weg von 10 px entspricht Apples Vorgabe. Die 1000 ms für ‚Entfernen‘ hat der Nutzer am 01.11.2026 festgelegt.",
     "Was der Finger kurz nach dem Aufsetzen zeigt, regelt R-3.6 (Bean highlight). Dass langes Drücken keinen Text auswählt, regelt R-1.15."
   ],

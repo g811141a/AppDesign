@@ -41,6 +41,8 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
   // zugeht, die Seite noch einmal bzw. ändert die Fensterhöhe; jede solche Bewegung wird sofort zurückgenommen. Ein Tippen
   // oder Wischen des Nutzers beendet das Festhalten. Auch nach ‹ › im Fenster steht die Liste wie beim Öffnen (Wunsch des Nutzers).
   let lockY = null, lockTop = null, holdTop = null, holdUntil = 0;
+  // Innen rollen alle hiermit, das Festhalten bleibt davon unberührt
+  const rollTo = (y, smooth = false) => { (bean.element || window).scrollTo({ top: Math.max(0, Math.round(y)), behavior: smooth ? 'smooth' : 'instant' }); }, rollBy = d => { if (Math.round(d)) rollTo(bean.y + d); };
   function lockAnchor() {
     if (bean.y < 4) return null;
     const edge = keepEdge();
@@ -51,7 +53,7 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
     if (!a) return;
     const e = [...document.querySelectorAll(KEEP_SEL.split(', ').map(s => `${s.split(' ')[0]} ${a.sel}`).join(', '))].find(x => x.getClientRects().length);
     const d = e ? Math.round(e.getBoundingClientRect().top - keepEdge() - a.top) : 0;
-    bean.by(d);
+    rollBy(d);
   }
   function lockPage() {
     if (lockY === null) { lockY = bean.y; lockTop = lockAnchor(); holdTop = null; }
@@ -66,7 +68,7 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
     // gedreht, während das Fenster offen war (R-8.1) – nur eine neue Breite zählt: die Tastatur ändert die Höhe
     if (innerWidth !== keepWidth) return restoreTop();
     keepHeight = innerHeight;
-    if (Math.round(bean.y) !== Math.round(y)) bean.to(y);
+    if (Math.round(bean.y) !== Math.round(y)) rollTo(y);
     holdTop = a; holdUntil = performance.now() + 1500; alignTop(a);
   }
   // Festhalten nach dem Schließen: bei jeder Bewegung (Neuaufbau, Safari, Tastatur) die Zeile zurück an ihren Platz.
@@ -192,7 +194,7 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
     if (!keepTop) return;
     if ('rest' in keepTop) {
       keepBusy = true;
-      bean.to(bean.y + scrollRest() - keepTop.rest);
+      rollTo(bean.y + scrollRest() - keepTop.rest);
       keepFrei();
       return;
     }
@@ -203,7 +205,7 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
     // Seit 4.45.0 (APD-97): ändert die App die Breite (keepPlace) und steht der erste Eintrag ganz unter der Kante (darüber der Kopf des
     // Inhalts), bleibt sein Abstand in px – als Anteil seiner Höhe rückte er mit, wenn er schmaler bzw. breiter anders hoch wird (große
     // Schrift, Seitenleiste am iPad hoch). Liegt ein Eintrag darüber, bleibt es beim Anteil – sonst schaute dessen Unterkante hervor.
-    bean.by(r.top - keepKante(e) - (keepTop.app && keepTop.erstes && keepTop.part > 0 ? keepTop.ab : keepTop.part * r.height));
+    rollBy(r.top - keepKante(e) - (keepTop.app && keepTop.erstes && keepTop.part > 0 ? keepTop.ab : keepTop.part * r.height));
     keepFrei();
   }
   // Seit 5.20.0 (APD-193, R-8.1): bekommt der Inhalt seine neue Breite erst nach dem letzten restoreTop des Drehens (WebKit unter Last), stellt die AD-Bean
@@ -230,7 +232,7 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
     keepTop = anchor;
     if (anchor) { restoreTop(); delete anchor.app; return; }   // beim nächsten Drehen wieder als Anteil
     keepBusy = true;
-    if (bean.y) bean.to(0);
+    if (bean.y) rollTo(0);
     keepFrei();
   }
 
@@ -460,8 +462,9 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
     get max() { const e = bean.element; return Math.max(0, e ? e.scrollHeight - e.clientHeight : document.documentElement.scrollHeight - innerHeight); },
     get remaining() { return bean.max - bean.y; },
     get contentSizeCategory() { const px = textPx(); return px >= 28 ? 'ax' : px >= 21 ? 'xxl' : 'normal'; },
-    to(y, smooth = false) { (bean.element || window).scrollTo({ top: Math.max(0, Math.round(y)), behavior: smooth ? 'smooth' : 'instant' }); },
-    by(d) { if (Math.round(d)) bean.to(bean.y + d); },
+    // Rollt die App selbst, endet das Festhalten nach einem Fenster (R-7.3), wie bei einem Wischen. Bis 5.26.0 sprang die Seite sofort zurück
+    to(y, smooth = false) { holdTop = null; rollTo(y, smooth); },
+    by(d) { holdTop = null; rollBy(d); },
     // seit 4.28.1 (APD-36): bis zum Ende des Inhalts – Platz, der nach dem Schließen der Tastatur noch darunter steht, zählt nicht
     end(smooth = false) { bean.to(bean.max - platzVon(bean.element), smooth); },
     // seit 4.30.0 (7 APD-37/F-5, 1 APD-61/F-10): ein weiches Rollen (‚Nach oben / Ans Ende‘) sofort anhalten – WebKit hält es bei scrollTo
@@ -482,15 +485,16 @@ function createScrollview(root, { scrollsToTop = true, scrollButtons = true, fas
     keepPlace,
     on(name, fn) { const l = listeners[name]; if (!l || typeof fn !== 'function') return () => {}; l.add(fn); return () => { l.delete(fn); }; },
     [SCROLLVIEW_PART]: {
-      onUpdate, leisteHoehe, listenHold, listenTitle, listenButtons, listenTurn, updateFab, lockPage, unlockPage, holdAlign, restoreTop, restoreTurn, KEEP_SEL, keepTurnedFrom, keepTurning, keepTurnReported,
+      scrollButtons: capsule, onUpdate, leisteHoehe, listenHold, listenTitle, listenButtons, listenTurn, updateFab, lockPage, unlockPage, holdAlign, restoreTop, restoreTurn, KEEP_SEL, keepTurnedFrom, keepTurning, keepTurnReported,
       get textName() { return textName; }, get textPx() { return textPx(); },
     },
   };
   return bean;
 }
 const scrollview = createScrollview(document.body);
-// Teile, die andere Bausteine von ui.js brauchen (Fenster, Kopfzeile, splitview, scrollanchor, Hervorheben); die Apps kennen sie nicht
-const { onUpdate, lockPage, unlockPage, holdAlign, updateFab, restoreTop, restoreTurn, KEEP_SEL, keepTurnedFrom, keepTurning, keepTurnReported } = scrollview[SCROLLVIEW_PART];
+// Teile, die andere Bausteine von ui.js brauchen (Fenster, Kopfzeile, splitview, scrollanchor, Hervorheben); die Apps kennen sie nicht.
+// scrollButtons: die Kapsel, splitview bewegt sie beim Seitenwechsel mit
+const { scrollButtons, onUpdate, lockPage, unlockPage, holdAlign, updateFab, restoreTop, restoreTurn, KEEP_SEL, keepTurnedFrom, keepTurning, keepTurnReported } = scrollview[SCROLLVIEW_PART];
 // Rollbereich, Lage und Drehen erfragen Grundlage und Tastatur in viewport. Nach jedem Einstellen der Kopfzeile folgt die Kapsel (Umsetzungsplan Schritt 2.2)
 viewport.connect({ get element() { return scrollview.element; }, get y() { return scrollview.y; }, get turning() { return keepTurning(); } });
 viewport.on('bar', updateFab);

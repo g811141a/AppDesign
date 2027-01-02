@@ -26,8 +26,8 @@
 //   w.openRow (offene Kachel oder null) · w.metrics (Maße bei Textgröße ‚groß‘ und Schwellen, nur lesen) · w.close() · w.disconnect() ·
 //   w.on('toggle', ({ row, newState: 'open' | 'closed' }) => …) → abmelden
 // Messmodus (15.21): ‚wisch kandidat‘, ‚wisch verworfen dx dy‘, ‚wisch offen|zurück gefedert|abgebrochen weg W‘ (Weg in px).
-let swipeZieht = false;                 // eine Kachel folgt gerade dem Finger – langes Drücken löst dann nicht aus (AD-Bean longpress)
-gesture.add('row', { get active() { return swipeZieht; } });
+let swipeDragging = false;   // eine Kachel folgt gerade dem Finger
+gesture.add('row', { get active() { return swipeDragging; } });
 const SWIPE_BEDIENBAR = 'button, a[href], input, select, textarea, label, summary, [contenteditable], [role=button], [role=link], [role=menuitem], [role=switch]';
 function createSwipeactions(list, { rows, actions } = {}) {
   const liste = list, kacheln = rows, aktionen = actions;   // innere Namen bleiben (Zusammenarbeit 1: umbenannt wird nur die Schnittstelle)
@@ -183,12 +183,12 @@ function createSwipeactions(list, { rows, actions } = {}) {
     if (u) { u.box.inert = true; if (sofort || !u.k.isConnected) abbauen(); else { u.alleAus = alle; fahre(u, u.r, 0, abbauen); } }
     if (war) melde('closed', war);
   }
-  function ziehenAus() { if (z?.aktiv) { swipeZieht = false; sperre.end(); } z = null; }
+  function ziehenAus() { if (z?.aktiv) { swipeDragging = false; sperre.end(); } z = null; }
   // Aktion: act bekommt die Kapsel als sourceView (die Sprechblase wächst aus ihr, D-6); ein Promise hält die Kachel offen, bis es erfüllt ist
   function ausloesen(u, i) {
     const d = u.ein[i];
     if (!d || ui !== u || offen !== u.k || warten) return;
-    schleierFrei.set(d.kapsel, () => { if (ui !== u || !u.k.isConnected) return null;
+    popoverHoles.set(d.kapsel, () => { if (ui !== u || !u.k.isConnected) return null;
       // sichtbarer Teil: die Kachel läuft links unter den Rand der Liste
       const a = u.k.getBoundingClientRect(), b = u.box.getBoundingClientRect(), t = u.traeger.getBoundingClientRect(), l = Math.max(a.left, t.left);
       return { left: l, top: a.top, width: Math.min(b.right, t.right) - l, height: a.height }; });
@@ -208,7 +208,8 @@ function createSwipeactions(list, { rows, actions } = {}) {
   // Gesten. Aufsetzen: Tippen daneben in der Liste schließt die offene Kachel und löst nichts aus, eine Schaltfläche außerhalb schließt sie und wirkt
   // (W-42, W-43); auf die offene Kachel entscheidet das Loslassen
   const druck = e => {
-    if (!e.isPrimary) { if (z?.aktiv) los(e, true, true); return; }   // zweiter Finger = Abbruch (W-39)
+    if (z) los(e, true, true);   // zweiter Finger (W-39), oder das Ende des ersten kam nie an: wie pointercancel. Der alte Zug ist damit abgemeldet
+    if (!e.isPrimary) return;
     sperre.release();
     const k = kachelVon(e.target), inBox = !!ui?.box.contains(e.target);
     if (offen && !warten && !inBox && k !== offen) { zumachen(); if (nurSchliessen(e.target, k)) sperre.begin(); }
@@ -228,7 +229,7 @@ function createSwipeactions(list, { rows, actions } = {}) {
       if (!eintr.length) { wm(`verworfen ${Math.round(dx)} ${Math.round(dy)}`); z = null; return; }
       if (offen && offen !== z.k) zumachen(true);
       if (ui?.k !== z.k) aufbauen(z.k, eintr);
-      z.aktiv = true; swipeZieht = true; sperre.begin();
+      z.aktiv = true; swipeDragging = true; sperre.begin();
       if (kbOffen()) document.activeElement?.blur?.();   // wie R-7.5: die Tastatur schließt zuerst
       try { e.target.setPointerCapture?.(e.pointerId); } catch {}
     }

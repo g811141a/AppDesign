@@ -45,7 +45,7 @@ const priority = async (t, h) => {
   await t.page.evaluate(() => { document.querySelector('#ownBox').remove(); AD.scrollview.to(0); }); await t.settle();
 };
 // Langes Drücken auf einem eigenen Element, solange und nachdem die Seite dem Finger folgt (R-3.5, APD-61). allowableMovement ist groß, sonst bräche schon der Weg des Fingers es ab
-const pressed = async (t, h) => {
+const pressed = async (t, h, second = false) => {
   await t.page.evaluate(() => {
     const e = document.createElement('div'); e.id = 'ownPress'; e.textContent = 'lange drücken'; e.style.cssText = 'height:60px'; document.querySelector('.bk-kopf').after(e); window.ownPresses = 0; window.ownLifted = false;
     AD.createLongpress(e, { minimumPressDuration: 120, allowableMovement: 1000, liftDelay: 40 }).on('longpress', () => { ownPresses++; }); new MutationObserver(() => { if (e.classList.contains('lifted')) ownLifted = true; }).observe(e, { attributes: true });
@@ -55,13 +55,32 @@ const pressed = async (t, h) => {
     'zweiter Finger': async () => { await t.page.evaluate(() => { for (const type of ['pointerdown', 'pointerup']) document.body.dispatchEvent(new PointerEvent(type, { pointerId: 48, isPrimary: false, bubbles: true, cancelable: true })); }); await t.settle(); await h.cancel(); },
     losgelassen: () => h.release(), abgebrochen: () => h.cancel(), gedreht: async () => { await t.resize(height, width); await h.cancel(); await t.resize(width, height); },
   };
+  // Der zweite Finger auf einer eigenen Seite: Am alten Stand bleibt danach die halb gezogene Seite stehen, und das Aufräumen meldet dort mehr als am neuen
+  for (const name of Object.keys(ends)) if ((name === 'zweiter Finger') !== second) delete ends[name];
   for (const [name, end] of Object.entries(ends)) {
     const follows = await h.drag(await h.pointIn('#ownPress'), 60); await t.settle(); const during = await seen(); await end(); await t.settle(); await seen();
     await h.drag(await h.pointIn('#ownPress'), 0); await t.settle(); out[name] = [follows, during, await seen()]; await h.release(); await t.settle();
-    // Alter Fehler (Stand 2.2 Teil B): Nach dem zweiten Finger bleibt die Seite halb gezogen stehen. Hier räumt die nächste Bewegung auf
+    // Alter Fehler (Stand 2.2 Teil B), in v6 behoben: Nach dem zweiten Finger blieb die Seite halb gezogen stehen. Hier räumt am alten Stand die nächste Bewegung auf
     if (name === 'zweiter Finger') { if (t.phone) { await h.drag(await h.pointIn('#ownPress'), 60); await h.cancel(); } else await t.page.evaluate(() => AD.splitview.hide('primary')); await t.settle(); }
   }
   t.is('[folgt, dabei gedrückt und angehoben, danach]', out, Object.fromEntries(Object.keys(ends).map(n => [n, [true, [0, false], [1, true]]]))); await t.page.evaluate(() => document.querySelector('#ownPress').remove()); await t.settle(); await t.events();
+  if (!second) await t.onDevice({}, async page => {
+    const settle = async () => { await page.waitForFunction(() => !document.documentElement.classList.contains('nav-faehrt')); await page.evaluate(() => window.__idle()); }, events = async () => []; if (!t.phone) { await page.evaluate(() => AD.splitview.hide('primary')); await settle(); }
+    await pressed({ ...t, page, settle, events }, splitviewHandle(page), true);
+  });
+};
+// Ein zweiter Finger bricht das Ziehen ab wie pointercancel, ebenso ein neuer Finger, wenn das Ende des ersten nie ankam. Der alte Stand ließ die Seite stehen, deshalb nur am neuen und auf einer eigenen Seite
+const secondFinger = async t => {
+  if (t.side === 'neu') await t.onDevice({}, async page => {
+    const h = splitviewHandle(page), idle = () => page.evaluate(() => window.__idle()), still = async () => { await page.waitForFunction(() => !/nav-(schiebt|seite|faehrt)/.test(document.documentElement.className)); await idle(); }, x = async () => Math.round((await h.layout()).appMoved.x), out = {};
+    if (!t.phone) { await page.evaluate(() => AD.splitview.hide('primary')); await still(); } const before = await h.state(), from = await h.pointIn(INTRO); await page.evaluate(() => window.__events.splice(0));
+    for (const [name, primary, where] of [['zweiter Finger im Inhalt', false, INTRO], ['zweiter Finger daneben', false, 'body'], ['das Ende des ersten kam nie an', true, INTRO]]) {
+      const follows = await h.drag(from, 160), pulled = await x(); await page.evaluate(([where, isPrimary]) => { const e = document.querySelector(where), o = { pointerId: 49, pointerType: 'touch', isPrimary, clientX: 200, clientY: 300, bubbles: true, cancelable: true }; for (const type of ['pointerdown', 'pointerup']) e.dispatchEvent(new PointerEvent(type, o)); }, [where, primary]);
+      const back = await page.evaluate(() => !document.documentElement.classList.contains('nav-zieht')); await still(); const after = await x(); await page.evaluate(() => { const f = window.__finger; f.on.dispatchEvent(new PointerEvent('pointermove', { pointerId: 47, isPrimary: true, clientX: f.x + 220, clientY: f.y, buttons: 1, bubbles: true, cancelable: true })); }); await idle();
+      out[name] = [follows, pulled > 100, back, after, await x(), (await h.state()).mode === before.mode && (await h.state()).top === before.top]; await h.cancel(); await idle(); const again = await h.drag(from, 160); await h.cancel(); await still(); out[name].push(again);
+    }
+    t.is('[folgt, ist weit gezogen, sofort abgebrochen, Lage danach, der erste zieht nicht weiter, Zustand wie vorher, nächster Zug folgt]', out, Object.fromEntries(Object.keys(out).map(n => [n, [true, true, true, 0, 0, true, true]]))); t.is('nichts gemeldet', (await page.evaluate(() => window.__events.splice(0))).filter(e => /^will/.test(e)), []);
+  });
 };
 // Wo gewischt werden kann (html.wischt, daran hängt touch-action), bestimmt jeder Aufbau der Seite neu, hier ausgelöst über fastScroll
 const updated = t => t.page.evaluate(() => { const c = document.documentElement.classList, r = [c.contains('wischt')]; c.remove('wischt'); r.push(c.contains('wischt')); AD.scrollview.fastScroll = AD.scrollview.fastScroll; r.push(c.contains('wischt')); c.add('wischt'); return r; });
@@ -88,6 +107,7 @@ export default {
     }), behaviour],
     ['iPhone: Vorrang', iPhone(priority), behaviour],
     ['iPhone: Wischen und langes Drücken', iPhone(pressed), behaviour],
+    ['iPhone: Zweiter Finger bricht ab (Schritt 2.5)', iPhone(secondFinger), behaviour],
     ['iPhone: Wischbar nach jedem Aufbau', iPhone(async t => { t.is('sofort, nicht erst im nächsten Bild', await updated(t), [true, false, true]); }), behaviour],
     ['iPhone: gedreht beim Ziehen', iPhone(async (t, h) => { await t.events(); await h.drag(await h.pointIn(INTRO), 160); await t.settle(); await t.resize(812, 402); t.is('APD-61/F-14 Zustand wie vorher', [await h.state(), await t.events(), (await h.layout()).appMoved.x], [OPEN, [], 0]); await h.cancel(); await t.resize(402, 812); t.is('auch zurück', await h.state(), OPEN); }), behaviour],
     ['iPhone: Bewegung reduzieren', iPhone(async (t, h) => {
@@ -115,6 +135,7 @@ export default {
       await t.page.evaluate(() => AD.splitview.hide('primary')); await t.page.evaluate(() => document.getAnimations().forEach(a => { if (a.id === 'nav') a.pause(); })); t.is('beim Ausblenden bleibt er', await h.topRow(), top); await t.page.evaluate(() => document.getAnimations().forEach(a => { if (a.id === 'nav') a.finish(); })); await t.settle(); await t.events(); await t.page.evaluate(() => document.querySelector('#ownRows')?.remove());
     }), behaviour],
     ['iPad: Vorrang', iPad(async (t, h) => { await t.page.evaluate(() => AD.scrollview.to(0)); await t.settle(); await priority(t, h); }), behaviour],
+    ['iPad: Zweiter Finger bricht ab (Schritt 2.5)', iPad(secondFinger), behaviour],
     ['iPad: Wischen und langes Drücken', iPad(async (t, h) => { await alone(t, h); await pressed(t, h); }), behaviour],
     ['iPad: Wischbar nach jedem Aufbau', iPad(async t => { t.is('sofort, nicht erst im nächsten Bild', await updated(t), [true, false, true]); }), behaviour],
     ['iPad: gedreht beim Ziehen', iPad(async (t, h) => { const s = t.page.viewportSize(); await alone(t, h); await h.drag(await h.pointIn(INTRO), 160); await t.settle(); await t.resize(s.height, s.width); t.is('APD-61/F-14 Zustand wie vorher', [await h.state(), await t.events()], [ALONE, []]); await h.cancel(); await t.settle(); })],
@@ -147,10 +168,12 @@ export default {
   counterchecks: {
     rule: { red: ['test'], both: true, file: 'base/gesture.js', from: 'NAV_WAAGRECHT = 1.2', to: 'NAV_WAAGRECHT = 0.1', steps: ['iPhone: Eintrag offen', 'iPhone: Vorrang'], view: 'iPhone' },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/splitview/bean.js', from: 'weg > 0.5 ||', to: 'weg > 0.2 ||', steps: ['iPhone: Eintrag offen', 'iPhone: halb gezogen', 'iPhone: zurückgefedert'], view: 'iPhone' },
-    unreported: { red: ['test'], file: 'beans/splitview/bean.js', from: "gesture.add('column', { get active() { return navZug?.aktiv; } });", to: '', steps: ['iPhone: Eintrag offen', 'iPhone: Wischen und langes Drücken'], view: 'iPhone' },
-    stuck: { red: ['test'], file: 'beans/splitview/bean.js', from: 'get active() { return navZug?.aktiv; }', to: 'get active() { return this.on ||= navZug?.aktiv; }', steps: ['iPhone: Eintrag offen', 'iPhone: Wischen und langes Drücken'], view: 'iPhone' },   // eine Geste bleibt hängen: langes Drücken löst nie wieder aus
+    unreported: { red: ['test'], file: 'beans/splitview/bean.js', from: "gesture.add('column', { get active() { return navDrag?.active; } });", to: '', steps: ['iPhone: Eintrag offen', 'iPhone: Wischen und langes Drücken'], view: 'iPhone' },
+    stuck: { red: ['test'], file: 'beans/splitview/bean.js', from: 'get active() { return navDrag?.active; }', to: 'get active() { return this.on ||= navDrag?.active; }', steps: ['iPhone: Eintrag offen', 'iPhone: Wischen und langes Drücken'], view: 'iPhone' },   // eine Geste bleibt hängen: langes Drücken löst nie wieder aus
     pressed: { red: ['test'], file: 'beans/longpress/bean.js', from: "if (gesture.active('column', 'row')) return;", to: '', steps: ['iPhone: Eintrag offen', 'iPhone: Wischen und langes Drücken'], view: 'iPhone' },
-    lifted: { red: ['test'], file: 'beans/longpress/bean.js', from: "if (!gesture.active('column', 'row')) anheben();", to: 'anheben();', steps: ['iPhone: Eintrag offen', 'iPhone: Wischen und langes Drücken'], view: 'iPhone' },
+    lifted: { red: ['test'], file: 'beans/longpress/bean.js', from: "if (!gesture.active('column', 'row')) lift();", to: 'lift();', steps: ['iPhone: Eintrag offen', 'iPhone: Wischen und langes Drücken'], view: 'iPhone' },
+    second: { red: ['test'], file: 'beans/splitview/bean.js', from: 'if (navDrag) navRelease({ pointerId: navDrag.id, timeStamp: e.timeStamp }, true);', to: '', steps: ['iPhone: Eintrag offen', 'iPhone: Zweiter Finger'], view: 'iPhone' },
+    secondPad: { red: ['test'], file: 'beans/splitview/bean.js', from: 'if (navDrag) navRelease({ pointerId: navDrag.id, timeStamp: e.timeStamp }, true);', to: '', steps: ['iPad: Seitenleiste daneben', 'iPad: Zweiter Finger'], view: 'iPad' },
     updated: { red: ['test'], file: 'beans/scrollview/bean.js', from: 'updated.forEach(fn => fn());', to: '', steps: ['iPhone: Eintrag offen', 'iPhone: Wischbar'], view: 'iPhone' },
     later: { red: ['test'], file: 'beans/scrollview/bean.js', from: 'updated.forEach(fn => fn());', to: 'updated.forEach(fn => queueMicrotask(fn));', steps: ['iPhone: Eintrag offen', 'iPhone: Wischbar'], view: 'iPhone' },   // nicht sofort
     structure: { red: ['compare'], file: 'beans/splitview/bean.css', from: 'z-index: 6; background: #000;', to: 'z-index: 8; background: #000;', steps: ['geöffnet'] },

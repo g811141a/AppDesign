@@ -44,6 +44,31 @@ export default {
     // mit echter Dauer, Finger und Maus: seitlich ziehen, erst still und dann ziehen, höchstens 10 px wackeln
     ['Ziehen ist kein langes Drücken (APD-135/T-5)', async t => { await show(t, FIRST); t.is('APD-76/L-1 bis APD-76/L-4', await checkLangDruecken(t.page, { sel: FIRST, frage: '.menu' }), []); await t.settle(); }, behaviour],
     ['Anheben wie im Katalog geprüft (APD-135/T-5)', async t => { await show(t, FIRST); t.is('APD-105/B-5 bis APD-105/B-8', await checkAnheben(t.page, { sel: FIRST, frage: '.menu' }), []); await t.settle(); }, behaviour],
+    // Am alten Stand öffnete der zweite Finger das Menü, und nach Esc verschluckte die Bean die erste Eingabetaste. Deshalb nur am neuen, auf eigenen Seiten
+    ['Zweiter Finger (Schritt 2.5)', async t => {
+      if (t.side === 'neu') await t.onDevice({}, async page => {
+        t.is('er drückt selbst nicht lange und bricht den ersten ab, auch neben dem Element; der nächste einzelne gilt wieder', await page.evaluate(async ([first, second]) => {
+          const a = document.querySelector(first), b = document.querySelector(second), wait = ms => new Promise(r => setTimeout(r, ms)), state = async () => { const s = [document.querySelectorAll('.lifted').length, document.querySelectorAll('.menu').length]; AD.presentation.top?.dismiss(); await wait(400); return s; };
+          const send = (e, type, isPrimary) => { const r = e.getBoundingClientRect(); e.dispatchEvent(new PointerEvent(type, { pointerId: isPrimary ? 61 : 62, pointerType: 'touch', isPrimary, clientX: r.x + 40, clientY: r.y + 20, buttons: 1, bubbles: true, cancelable: true })); }, r = {};
+          const both = type => { send(a, type, true); send(b, type, false); };
+          a.scrollIntoView({ block: 'center' }); await wait(50); send(b, 'pointerdown', false); await wait(300); r.allein = document.querySelectorAll('.lifted').length; await wait(400); r.zweiter = await state(); send(b, 'pointerup', false);
+          for (const [name, on] of [['daneben', document.querySelector('#head h1, h1')], ['auf demselben', a], ['auf einem anderen', b]]) { send(a, 'pointerdown', true); await wait(300); const before = a.classList.contains('lifted'); send(on, 'pointerdown', false); const after = a.classList.contains('lifted'); await wait(500); r[name] = [before, after, ...await state()]; send(on, 'pointerup', false); send(a, 'pointerup', true); }
+          send(a, 'pointerdown', true); await wait(700); r['ein Finger'] = await state(); both('pointerup'); return r;
+        }, [FIRST, SECOND]), { allein: 0, zweiter: [0, 0], daneben: [true, false, 0, 0], 'auf demselben': [true, false, 0, 0], 'auf einem anderen': [true, false, 0, 0], 'ein Finger': [0, 1] });
+      });
+    }, behaviour],
+    ['Nach dem Menü wieder antippen (Schritt 2.5)', async t => {
+      if (t.side === 'neu') await t.onDevice({}, async page => {
+        const at = page.locator(SECOND), idle = () => page.evaluate(() => window.__idle()), said = () => page.evaluate(() => window.__events.splice(0).filter(e => !e.startsWith('Stapel'))); await at.scrollIntoViewIfNeeded(); await idle();
+        // mit der Maus: Der Klick beim Loslassen fällt auf die Ebene des Menüs, nicht auf die Kachel
+        const hold = async () => { await at.hover(); await page.mouse.down(); await page.locator('.menu').waitFor(); await page.mouse.up(); await idle(); const open = await page.locator('.menu').count(); await page.keyboard.press('Escape'); await page.locator('.menu').waitFor({ state: 'detached' }); return [open, await said()]; };
+        t.is('langes Drücken öffnet das Menü, das Loslassen tippt nicht an', await hold(), [1, ['longpress · Kachel 2']]);
+        await at.focus(); await page.keyboard.press('Enter'); t.is('schon die erste Eingabetaste zählt', await said(), ['tap · Kachel 2']);
+        t.is('noch einmal', await hold(), [1, ['longpress · Kachel 2']]); await idle(); await at.evaluate(e => e.click()); t.is('später ebenso ein Klick ohne Taste und Finger, wie von VoiceOver', await said(), ['tap · Kachel 2']);
+        t.is('gleich nach dem Loslassen: ohne Taste verschluckt, mit Taste nicht', await at.evaluate(async e => { const r = [];
+          for (const key of [false, true]) { for (const [type, ms] of [['pointerdown', 650], ['pointerup', 0]]) { e.dispatchEvent(new PointerEvent(type, { pointerId: 61, isPrimary: true, bubbles: true })); await new Promise(r => setTimeout(r, ms)); } AD.presentation.top?.dismiss(); while (document.querySelector('.menu')) await window.__frame(); window.__events.length = 0; if (key) e.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); e.click(); r.push(window.__events.join()); } return r; }), ['', 'tap · Kachel 2']);
+      });
+    }, behaviour],
     ['Abgemeldet', async t => { await t.page.locator('#bkLpAb').click(); await t.settle(); await t.events(); const h = await show(t, THIRD); await h.down(); await t.settle(); t.is('APD-135/T-5 nach disconnect() kein Anheben, kein Menü', [(await h.look()).lifted, await menus(t.page)], [false, 0]); await h.up(); await h.click(); t.is('kein Antippen', await t.events(), []); }, behaviour],
     ['Schnittstelle', async t => {
       t.is('Einstellungen, Ereignisse, abmelden', await t.page.evaluate(async () => {
@@ -57,10 +82,15 @@ export default {
       }), { lifted: true, long: [['longpress', true]], released: 1, moved: 1, tap: ['tap', true], off: 2, contextmenu: true, mark: 'longpress', disconnected: [false, null], end: 2, said: ['longpress: element fehlt'] });
     }, behaviour],
   ],
+  changes: [{ text: 'div > div > div#ownStrip > button#ownSmiley: class ‚highlighted lifted lift-origin‘ statt ‚highlighted lifted‘', why: 'Schritt 2.5: Die Bean nennt ihren Zustand selbst, statt eine Klasse der Auswahl-Kapsel zu kennen (7.6)', steps: ['Smiley angehoben'] }],
   counterchecks: {
     rule: { red: ['test'], both: true, file: 'beans/longpress/bean.js', from: 'if (fired) { fired = false; return; }', to: 'fired = false;', steps: ['Eigene Elemente', 'Frist'] },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/longpress/bean.js', from: 'if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > allowableMovement) stop();', to: '', steps: ['Eigene Elemente', 'Angehoben', 'Weggezogen'] },
-    structure: { red: ['compare'], file: 'beans/longpress/bean.js', from: "ebene.className = 'lift-layer'; ebene.setAttribute('aria-hidden', 'true');", to: "ebene.className = 'lift-layer'; ebene.setAttribute('aria-hidden', 'true'); ebene.title = 'x';", steps: ['Eigene Elemente', 'Smiley angehoben'] },
+    second: { red: ['test'], file: 'beans/longpress/bean.js', from: 'if (!e.isPrimary) return;', to: '', steps: ['Zweiter Finger'] },
+    aborted: { red: ['test'], file: 'beans/longpress/bean.js', from: "addEventListener('pointerdown', e => { if (!e.isPrimary) stop(); }, during);", to: '', steps: ['Zweiter Finger'] },
+    enter: { red: ['test'], file: 'beans/longpress/bean.js', from: "listen('keydown', () => { fired = false; });", to: '', steps: ['Nach dem Menü wieder antippen'] },
+    later: { red: ['test'], file: 'beans/longpress/bean.js', from: 'forget = setTimeout(() => { fired = false; }, SCHICHT_KLICK_MS);', to: '', steps: ['Nach dem Menü wieder antippen'] },
+    structure: { red: ['compare'], file: 'beans/longpress/bean.js', from: "layer.className = 'lift-layer';", to: "layer.className = 'lift-layer'; layer.title = 'x';", steps: ['Eigene Elemente', 'Smiley angehoben'] },
     appearance: { red: ['picture'], file: 'beans/longpress/bean.css', from: 'transform: scale(1.03); box-shadow: var(--shadow-2) !important;', to: 'transform: scale(1.03); box-shadow: var(--shadow-1) !important;', steps: ['Eigene Elemente', 'Angehoben'] },
   },
 };

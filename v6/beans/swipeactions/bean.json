@@ -39,6 +39,7 @@
   ],
   "notes": [
     "Technisch: AD-Bean swipeactions (R-1.13, Liste in 15), die App übergibt dieselbe Aktionsliste wie dem Kontextmenü.",
+    "Jedes neue Aufsetzen beendet den alten Zug, auch wenn das Ende der ersten Berührung nie ankam. Ein zweiter Finger bricht ab, die Kachel steht wie vorher.",
     "Vorbild Notizen (iOS 26, gemessen 18.11.2026); anders als Apples Standard ohne Durchwischen (16).",
     "Eine Kachel ist ein Eintrag der zentralen Liste (Bean sidebarlist): am iPad in der Seitenleiste, im iPhone-Aufbau in der Startliste. Das Kontextmenü öffnet langes Drücken auf die Kachel (R-4.2, Bean menu).",
     "Löschen fragt nur, wenn es endgültig ist (R-4.12). Hat die App ‚Zuletzt gelöscht‘ (Bean recentlydeleted), verschiebt ‚Löschen‘ den Eintrag ohne Abfrage dorthin. Die Abfrage ist eine Sprechblase der Bean presentation, sie wächst aus der Kapsel (R-4.13).",
