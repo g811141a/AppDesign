@@ -1,6 +1,7 @@
 // Prüfungen der Bean application (Zentralkern-Architektur 7.2 und 15, APD-149). Aufruf: node tests/bean.mjs application. APD-195/T-9 bis T-12 stammen aus tests/offline.mjs.
 // Anderswo geprüft: Anmeldung des Service Workers (nur unter https, updateViaCache 'none', R-1.5) und das Neuladen mit einer wirklich neuen Version (R-10.10) in tests/offline.mjs, im Katalog läuft keiner; die Karte selbst in notice; ‚Du bist offline‘ über der Karte in pathmonitor; langes Drücken auf die Versionszeile in menu; Versionskopplung (R-10.3) App gegen AppDesign in tests/doku.mjs; R-1.13 in tests/beans.mjs. Nur am Gerät: Rückkehr in die App.
 import { readFileSync } from 'node:fs';
+import { wrappedTitle, WRAPPED } from '../alert/handle.mjs';
 import { applicationHandle } from './handle.mjs';
 
 const behaviour = { dark: false };
@@ -9,6 +10,8 @@ const CLOSE = 'Bitte die App ganz schließen (vom unteren Rand nach oben wischen
 const CARD = v => ({ text: `Neue Version Probe ${v} Neu laden`, shown: true }), HIDDEN = v => ({ ...CARD(v), shown: false });
 const hides = (what, open, close) => async t => { const h = applicationHandle(t.page), before = await h.card(); await open(t); await t.settle(); t.is(`APD-195 R-10.10 ausgeblendet, solange ${what} offen ist`, [(await h.card()).shown, await t.page.evaluate(() => probe.reload())], [false, false]); await close(t); await t.settle(); t.is('danach wieder da', await h.card(), before); };
 const place = async (t, big) => { const p = await applicationHandle(t.page).place(); t.ok(`APD-195/T-10 T-11 mittig im freien Bereich, ganz zu sehen (${JSON.stringify(p)})`, p.offset <= 1 && p.left >= 0 && p.right >= 0 && p.top >= 0 && p.bottom >= (big ? 0 : 20)); };
+
+const WRONG = ['Andere Fassung'], AFTER = ['Andere Fassung, zu', 'Versionsprüfung', 'Start', 'Welche Version zählt', 'Neue Version', 'Dieselbe noch einmal', 'Größe gewechselt', 'Größe zurück', 'Schrift ax5', 'Schrift zurück', 'Startliste', 'Zurück auf die Seite', 'Fenster offen', 'Neuere Version bei offenem Fenster', 'Fenster zu', 'Menü offen'];
 
 export default {
   invisible: 'die Bean hat kein eigenes CSS, das Fenster zeichnet alert, die Karte notice',
@@ -67,6 +70,9 @@ export default {
       }), { a: ['N', '1', '1.2.2026', 'V', 'sw.js', '', { note: 'N · Version 1 · erstellt am 1.2.2026 · AppDesign V', longPress: true }], b: ['', '', 'N · Version 1 · AppDesign V'], none: 0, seen: ['4.0.0'], said: ['Fehler der App'], bean: 'application', cards: 1 });
     }, behaviour],
   ],
+  // ‚Neue Version wird geladen‘ steht in zwei Zeilen
+  changes: [...['iPhone', 'iPad'].flatMap(view => [['chromium', 278.48, 267, 262], ['webkit', 274, 269, 264]].flatMap(([browser, high, phone, pad]) => wrappedTitle({ view, browser, high, top: view === 'iPad' ? pad : phone, steps: WRONG, after: AFTER }))),
+    { picture: 'body', why: `${WRAPPED}. Der Schatten ändert sich rundum mit`, steps: WRONG }],
   counterchecks: {
     rule: { red: ['test'], both: true, file: 'beans/application/bean.js', from: 'const UPDATE_EVERY = 600000;', to: 'const UPDATE_EVERY = 900000;', steps: ['Start', 'Wann gefragt'] },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/application/bean.js', from: 'const off = busy();', to: 'const off = false;', steps: ['Start', 'Neue Version', 'Fenster offen'] },

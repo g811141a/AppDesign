@@ -146,6 +146,19 @@ export default {
         ['Schaltfläche unter dem Bildschirm', 'ownLow', { at: OUT }], ['langes Menü, Schaltfläche unter dem Bildschirm', 'ownLow', { at: OUT, items: 'long' }], ['Schaltfläche über dem Bildschirm', 'ownLeft', { at: ABOVE, items: 'long' }], ['Schaltfläche fast so hoch wie der Bildschirm', 'ownLeft', { at: TALL, items: 'all' }],
         ['an der Kachel', 'ownRow3', { align: 'beside' }], ['an der Kachel, langes Menü', 'ownRow3', { align: 'beside', items: 'long' }], ['Kachel unter dem Bildschirm', 'ownRow13', { align: 'beside', items: 'all' }]]) is(name, await shifted(page, id, options), []);
     }), behaviour],
+    // Wer schnell tippt, öffnet das Untermenü, solange das Menü noch wächst: Es steht dort, wo es auch in Ruhe stünde, auch in einem gerollten Menü
+    ['Untermenü, solange das Menü wächst', ({ is, ok, onDevice }) => onDevice({}, async page => {
+      await page.evaluate(extra);
+      for (const count of [0, 24]) {
+        const [growing, early, rest] = await page.evaluate(async count => {
+          ownItems.sub = () => [...ownItems.long().slice(0, count), ...ownItems.all().slice(0, 4), ...ownItems.long().slice(0, count / 2)]; ownOpen('ownMore', 'sub');
+          const menu = document.querySelector('.menu'), item = [...menu.querySelectorAll('.mi')].find(e => e.textContent.startsWith('Ansicht')), place = () => { const s = document.querySelector('.submenu').style; return [s.left, s.top].map(n => Math.round(parseFloat(n))); };
+          menu.scrollTop = count * 20; const before = menu.getAnimations().length > 0; item.click(); const first = place();
+          menu.getAnimations().forEach(a => a.finish()); item.click(); await __idle(); item.click(); const second = place(); while (AD.presentation.top) AD.presentation.dismiss(); await __idle(); return [before, first, second];
+        }, count);
+        ok('das Menü wächst noch', growing); is(`${count ? 'gerolltes' : 'kurzes'} Menü: gleiche Lage wie in Ruhe`, early.map((n, i) => near(n, rest[i])), [true, true]);
+      }
+    }), behaviour],
     ['Große Schrift', async t => { await t.textSize('ax1'); const h = await open(t, '#ownMore'), m = await h.box(); await inside(t, m); t.ok('R-1.10 der Wert steht unter dem Text', await t.page.locator('.menu .mi .val').evaluate(v => { const i = v.closest('.mi').querySelector('svg').getBoundingClientRect(); return v.getBoundingClientRect().top >= i.bottom - 1; })); }],
     ['Große Schrift, Untermenü', async t => { const h = menuHandle(t.page); await h.choose('Ansicht'); await t.settle(); await inside(t, await h.subBox()); }, behaviour],
     ['Größte Schrift', async t => { await shut(t); await t.textSize('ax5'); const h = await open(t, '#ownMore'); t.ok('rollt in sich', (await h.look()).scrolls); await inside(t, await h.box()); await shut(t); await t.page.evaluate(() => { document.querySelector('#ownList').hidden = false; }); const { m } = await beside(t, '#ownRow4'); await inside(t, m); }, behaviour],
@@ -156,6 +169,8 @@ export default {
     outside: { red: ['test'], file: 'beans/menu/bean.js', from: 'const end = Math.min(r.top - 8, bottom), below', to: 'const end = r.top - 8, below', steps: ['Nie über'] },
     clamp: { red: ['test'], file: 'beans/menu/bean.js', from: 'Math.max(T, Math.min(top, end - fullHeight(el)))', to: 'Math.max(T, top)', steps: ['Nie über'] },
     noRoom: { red: ['test'], file: 'beans/menu/bean.js', from: 'if (Math.max(below, above) < Math.min(MENU_LEAST, height))', to: 'if (false)', steps: ['Nie über'] },
+    growing: { red: ['test'], file: 'beans/menu/bean.js', from: 'growing = menu.getAnimations?.().length, x', to: 'growing = 0, x', steps: ['Untermenü, solange'] },
+    scrolled: { red: ['test'], file: 'beans/menu/bean.js', from: 'item.offsetTop - menu.scrollTop', to: 'item.offsetTop', steps: ['Untermenü, solange'] },
     rule: { red: ['test'], both: true, file: 'beans/menu/bean.css', from: 'width: 100%; min-height: 46px;', to: 'width: 100%; min-height: 44px;', steps: ['Eigene Schaltflächen', 'Alle Arten'] },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/menu/bean.js', from: ' : r.bottom + 8);', to: ' : r.bottom + 6);', steps: ['Eigene Schaltflächen', 'Alle Arten'] },
     swallowed: { red: ['test'], both: true, file: 'base/gesture.js', from: 'function klickVerschlucken(x, y) {', to: 'function klickVerschlucken(x, y) { return;', steps: ['Eigene Schaltflächen', 'Klick nach dem Loslassen'] },

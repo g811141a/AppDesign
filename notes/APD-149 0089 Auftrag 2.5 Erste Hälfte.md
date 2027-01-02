@@ -38,12 +38,53 @@ Dateien: `v6/flow/`, `v6/beans/backup/`, ihre Prüfungen. `v6/beans/menu/`, `pre
 
 Dateien: `v6/beans/menu/`, `v6/beans/presentation/`, `v6/base/` nur, soweit nötig, `v6/order.json`, ihre Katalogseiten. `v6/flow/` und `v6/beans/backup/` gehören Teil 1.
 
-## Teil 3 bis 5, danach
+## Teil 3: Gesten und Fenster (`longpress`, `scrollview`, `sheet`, `splitview`, `swipeactions`)
 
-| Teil | Beans | Besonders |
-|---|---|---|
-| 3 Gesten und Fenster | `sheet`, `splitview`, `swipeactions`, `longpress`, `scrollview` | zweiter Finger bricht ab wie `pointercancel`, `scrollview.open()` kurz nach dem Schließen, Dialoge aus Kapitel 6 nach `sheet`, `onDialogOpen` (die 2 bekannten Verstöße) |
-| 4 Felder | `field`, `textview`, `decimal`, `datepicker`, `segmentedcontrol`, `emojibar`, `validation` | Namen nach 7.9, leeres Lesefeld nach Designmodell 8, `field.sizeToFit`, Aussehen ‚nur lesen‘ für alle, Wackler APD-210 |
-| 5 Leisten und Meldungen | `navigationbar`, `searchfield`, `sidebarlist`, `commands`, `alert`, `notice`, `liveregion`, `guidedform` | alle Meldungen nach 8.11 (APD-204) |
+Reihenfolge: `longpress`, `sheet`, `splitview`, `swipeactions`, `scrollview`. Nach jeder Bean sichern.
 
-Die Aufträge dazu ergänzt die Hauptsitzung, wenn Teil 1 und 2 nachgeprüft sind.
+- **Zweiter Finger bricht ab wie `pointercancel`** (`notes/APD-149 0082 Stand 2.2 Teil B.md`, Zeile 61 bis 65): in `splitview` bleibt die Seite halb gezogen stehen, in `sheet` das Fenster 80 px tiefer. In `swipeactions` verwirft ein neues Aufsetzen den alten Zug, ohne ihn abzumelden. Alle drei gleich lösen.
+- **`longpress`:**
+  - Ein zweiter Finger öffnet beim Wischen das Kontextmenü (`… 0079 Stand 1.3b Gruppe C.md`, Zeile 33), weil `isPrimary` nicht geprüft wird.
+  - Nach langem Drücken und Esc wirkt erst die zweite Eingabetaste: `fired` bleibt stehen, weil der Klick auf der Ebene des Menüs landet.
+  - Graue Zeile unter dem Finger (Kontrast) und abgeschnittener Schatten in `.ilist` (`… Gruppe B.md`, Zeile 28 und 29): nur als Muster.
+- **`scrollview`:** `open()` in den ersten 1,5 s nach dem Schließen eines Fensters rollt sofort zurück (`… 0082 Stand 2.2 Teil C.md`, Zeile 87). Eigenes Rollen der App beendet das Festhalten, so wie ein Wischen.
+- **`sheet`:**
+  - Dialoge und Fenster in der Mitte mit Ziehen nach unten gehören hierher (Umsetzungsplan Kapitel 6), der Rahmen und der Rollbereich nach `scrollview`.
+  - `onDialogOpen` in `sheet/bean.js` sind die zwei bekannten Verstöße gegen die Schichten, danach ist die Liste dort leer.
+  - `closedby="none"` ansehen: Kann ein zweites `cancel` ohne Bedienung dazwischen `shouldDismiss` umgehen? Erst nachmessen, dann entscheiden.
+- **`schleierFrei`** (`presentation/popover.js`, benutzt von `swipeactions`) bekommt einen englischen Namen.
+- **Wer fragt was** (`… 0082 Stand 2.2 Teil B.md`, Zeile 30): nur als Vorschlag in die Stand-Datei, nicht ändern.
+- **Langer Titel und `application`** macht die Hauptsitzung.
+
+Dateien: die fünf Bean-Ordner, `v6/beans/presentation/popover.js` nur für `schleierFrei`, `v6/base/gesture.js` und `v6/base/` nur, soweit nötig, `v6/order.json`, `tools/layers.json`, ihre Katalogseiten. Die Beans aus Teil 4 gehören dem zweiten Agenten.
+
+## Teil 4: Felder (`field`, `textview`, `decimal`, `datepicker`, `segmentedcontrol`, `emojibar`, `validation`)
+
+Reihenfolge: `field`, `textview`, `decimal`, `datepicker`, `validation`, `segmentedcontrol`, `emojibar`. Nach jeder Bean sichern.
+
+- **Namen nach Zentralkern-Architektur 7.9,** z. B. `text` bei `textview` wird zu `value`. Der alte Name bleibt daneben bestehen.
+- **Leeres Lesefeld** nach Designmodell 8 (freigegebene Regel) und das Aussehen ‚nur lesen‘ für alle Felder, wie bei `decimal` gebaut. Das ist schon entschieden, kein neues Muster nötig. Jede Feldart hat eine Zeile für `tests/fields.mjs` in ihrer `test.mjs`.
+- **`field`** (`… 0079 Stand 1.3b Gruppe A.md`, Zeile 43 bis 46):
+  - Leeres mehrzeiliges Feld ist auf der Seite zwei Zeilen hoch, R-5.2 verlangt eine. `field.sizeToFit` beim Einfügen.
+  - Doppeltes Leerzeichen in WebKit: U+00A0 mitzählen und beim Eingeben ersetzen.
+  - Cursor am Ende in WebKit: Das soll erst am Gerät angesehen werden, also nicht ändern, als Punkt für den Usertest in die Stand-Datei.
+  - Roter Rand am mehrzeiligen Feld: sichtbar, nur als Muster.
+- **`datepicker`,** größte Schrift am iPhone: Das Feld ragt 28 px aus der Seite (`… Gruppe`-Dateien, mit `grep` nach `datepicker`). Breite auf den Platz begrenzen, mit Bild alt und neu.
+- **Wackler APD-210** (`node tools/backlog.mjs APD-210`): Ursache suchen. Vermutet ist ein Ziel des Rollens zwischen zwei Bildpunkten in `handle.mjs`. Nichts lockern.
+- **Bekannte CSS-Klassen anderer Beans** in `decimal`, `emojibar` und `segmentedcontrol` (`tools/layers.json`), soweit sie an diesen Beans liegen.
+
+Dateien: die sieben Bean-Ordner, `tests/fields.mjs`, ihre Katalogseiten. `v6/order.json` und `tools/layers.json` ändert auch Teil 3: vor jedem Commit `git pull --no-rebase`, nur die eigenen Zeilen anfassen. `v6/base/` nur nach einem Blick in `git log -3 -- <Datei>`, sonst in die Stand-Datei.
+
+## Teil 5: Leisten und Meldungen, erst nach Teil 3 und 4
+
+`navigationbar`, `searchfield`, `sidebarlist`, `commands`, `alert`, `notice`, `liveregion`, `guidedform`.
+
+- **Alle Meldungen nach 8.11** (APD-204): neuer Wortlaut nur als Vorschlag.
+- **`sidebarlist`:**
+  - Nach dem Tippen in der Suche öffnet ein Tipp zuerst den Eintrag, der vorher in der Zeile stand (`… 0089 Stand 2.5 Teil 1.md`, ‚Alte Fehler‘ 2).
+  - Rechtsklick in der Liste und Fokus nach dem Löschen (ebenda, ‚Offen‘ 3 und 4) nur nach dem Ja des Nutzers.
+  - Abschnittsköpfe außerhalb von `#side` (`… Gruppe`-Dateien).
+- **Aus Teil 2** (`… 0089 Stand 2.5 Teil 2.md`, ‚Offen‘ 4 und 5): `data-ad-fixed-bar` statt `.ad-navigationbar` in `menu`, `OHNE_STAPEL` nach `alert/bean.js` mit englischem Namen.
+- **`notice`:** Rolle `region` für die schwebende Karte. **`searchfield`:** Tastatur beim Blättern, Punkt für den Usertest.
+
+Die Hauptsitzung ergänzt Teil 5, wenn der Nutzer die offenen Punkte beantwortet hat.
