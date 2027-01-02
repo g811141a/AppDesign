@@ -41,6 +41,8 @@ function createPresentation(root = document.body) {
   const isShown = el => !!el?.isConnected && el.getClientRects().length > 0;
   const notifyChange = () => presentationEmit(listeners.change, { stack: stack.map(h => h.kind) });
   const expands = h => PRESENTATION_EXPANDS.has(h.kind);
+  // Ein Textfeld kennt aria-expanded nicht (die Abfrage am ⓧ hängt am Feld, APD-81)
+  const canExpand = el => !el.matches('input, textarea, select');
 
   // Folgen aus dem Stapel: Tönung, aria-expanded, Mehr-Icon, Sperre und Lage – nach jeder Änderung und jedem Neuaufbau, beim Drehen,
   // bei neuer Größe und Tastatur
@@ -63,7 +65,7 @@ function createPresentation(root = document.body) {
     sourcehighlight.hold(el);
     el.dataset.adPresentationSource = '';
     if (PRESENTATION_MENUS.has(h.kind)) el.setAttribute('aria-haspopup', 'menu');   // R-1.8: auch eine Kachel mit Kontextmenü sagt ‚öffnet Menü‘
-    if (expands(h)) el.setAttribute('aria-expanded', 'true');
+    if (expands(h) && canExpand(el)) el.setAttribute('aria-expanded', 'true');
     if (h.kind === 'menu') toggleMore(el, true);
   }
   function releaseSource(h) {
@@ -71,7 +73,7 @@ function createPresentation(root = document.body) {
     // seit 5.14.0 (APD-149/J-10): hält ein anderer Eintrag dieselbe Quelle (z. B. die Abfrage beim Backup laden über der laufenden Aktion), bleibt sie getönt
     if (stack.some(o => o !== h && o.source === el)) return;
     sourcehighlight.release(el);
-    if (expands(h)) el.setAttribute('aria-expanded', 'false');
+    if (expands(h) && canExpand(el)) el.setAttribute('aria-expanded', 'false');
     if (h.kind === 'menu') toggleMore(el, false);
   }
   // Mehr-Icon (R-4.1) nur bei Wechsel setzen – sonst meldet der MutationObserver den eigenen Tausch immer wieder
@@ -91,11 +93,11 @@ function createPresentation(root = document.body) {
     path.forEach(e => { if (free.includes(e)) return; for (const c of e.children) if (!path.has(c) && !c.inert && !/^(SCRIPT|STYLE)$/.test(c.tagName)) { c.inert = true; locked.push(c); } });
     unlock = () => locked.forEach(c => { c.inert = false; });
   }
-  // Lage: eine layout() für alle Arten im Stapel; Fenster und Hinweisfenster legt ui.js selbst (placeDialogs, alert), die Sprechblase legt choosePopInner
+  // Lage: eine layout() für alle Arten im Stapel; Fenster und Hinweisfenster legt ui.js selbst (placeDialogs, alert), die Sprechblase stellt sich selbst (createBubble in menu)
   function layout() {
     for (const h of stack) {
       if (h.kind === 'menu' && h.source) { placeAt(h.el, h.source, h.align); menuExtension?.placed(h.el, h.source); cutOut(h); }
-      if (h.kind === 'submenu' && h.source) placeSubmenu(h);
+      if (h.kind === 'submenu' && h.source) placeSubmenu(h.el, h.parent.el, h.source);
     }
   }
   // Die Ebene deckt die Kopfzeile der Quelle nicht ab (H-6): ein Loch über ihr (clip-path wirkt auch auf das Antippen). Außerhalb schluckt die
@@ -106,36 +108,19 @@ function createPresentation(root = document.body) {
     const r = bar.getBoundingClientRect(), W = innerWidth, H = innerHeight;
     h.layer.style.clipPath = `polygon(evenodd, 0 0, ${W}px 0, ${W}px ${H}px, 0 ${H}px, 0 0, ${r.left}px ${r.top}px, ${r.left}px ${r.bottom}px, ${r.right}px ${r.bottom}px, ${r.right}px ${r.top}px, ${r.left}px ${r.top}px)`;
   }
-  // Untermenü neben dem Menü, oben bündig mit seinem Eintrag
-  function placeSubmenu(h) {
-    const s = h.el, m = h.parent.el, b = h.source;
-    s.style.maxHeight = ''; s.style.overflowY = '';
-    const { L, R, T, B } = popoverMargins(), room = innerHeight - T - B;
-    if (s.scrollHeight > room) { s.style.maxHeight = room + 'px'; s.style.overflowY = 'auto'; }
-    const growing = m.getAnimations?.().length, ml = parseFloat(m.style.left), w = s.offsetWidth;
-    const mr = growing ? { left: ml, right: ml + m.offsetWidth } : m.getBoundingClientRect();
-    const top = growing ? parseFloat(m.style.top) + m.clientTop + b.offsetTop - m.scrollTop : b.getBoundingClientRect().top;
-    s.style.left = Math.max(L, mr.left - w - 8 >= L ? mr.left - w - 8 : Math.min(mr.right + 8, innerWidth - w - R)) + 'px';
-    s.style.top = Math.max(T, Math.min(top, innerHeight - s.offsetHeight - B)) + 'px';
-  }
-
   // Menü bzw. Untermenü aus Einträgen (Befehle über commands.items bzw. fertige Einträge)
   function renderMenu(h, items) {
     const host = h.host;
     h.items = items;
     const el = h.el || document.createElement('div');
-    el.className = h.kind === 'submenu' ? 'menu submenu' : 'menu' + (h.align === 'beside' ? ' kontext' : '');
-    el.setAttribute('role', 'menu');
-    const name = h.kind === 'submenu' ? h.label : h.source?.getAttribute('aria-label') || h.source?.textContent.trim();
-    if (name) el.setAttribute('aria-label', name);
-    el.innerHTML = menuHtml(items);
-    el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => choose(h, items[b.dataset.i], b));
+    const submenu = h.kind === 'submenu';
+    fillMenu(el, items, { submenu, beside: h.align === 'beside', name: submenu ? h.label : h.source?.getAttribute('aria-label') || h.source?.textContent.trim(), choose: (it, b) => choose(h, it, b) });
     // R-1.6 (seit 4.40.0, APD-77; im Stapel seit 5.14.0, APD-149/J-10): langes Drücken auf die graue Zeile mit der Version schaltet den Messmodus
     // bis zum Neustart frei – das Menü bleibt offen und zeigt ‚Messung starten‘ an seinem Platz; kurzes Tippen tut nichts
     if (menuExtension?.hidden) el.querySelectorAll('.note.halten').forEach(n => createLongpress(n).on('longpress', () => {   // AD-Bean longpress (APD-135/B-3.3)
       if (!menuExtension.hidden || !h.open) return;
       renderMenu(h, menuExtension.reveal(h.items));
-      if (h.source) layout(o => o === h || o.parent === h);
+      if (h.source) layout();
     }));
     if (!h.el) {
       h.el = el;
@@ -170,12 +155,12 @@ function createPresentation(root = document.body) {
     // seit 5.15.0 (APD-149/J-13): während act ist die Seite frei, damit der Befehl den Fokus setzen kann (z. B. ‚Suchen‘ ins Suchfeld, fertige Einträge
     // anderer Beans); der Fokus geht danach nur zurück auf die Schaltfläche, wenn act ihn nicht woandershin gesetzt hat
     unlock?.(); unlock = null; acting = true;
-    const vorher = document.activeElement;
+    const before = document.activeElement;
     try { it.act(); } finally {
       acting = false;
-      const m = stack.find(o => o.kind === 'menu'), jetzt = document.activeElement;
-      const woanders = jetzt !== vorher && jetzt !== document.body && !stack.some(o => PRESENTATION_MENUS.has(o.kind) && o.el?.contains(jetzt));
-      if (m) remove(m, 'user', { restoreFocus: !woanders }); else lockOthers();
+      const m = stack.find(o => o.kind === 'menu'), now = document.activeElement;
+      const moved = now !== before && now !== document.body && !stack.some(o => PRESENTATION_MENUS.has(o.kind) && o.el?.contains(now));
+      if (m) remove(m, 'user', { restoreFocus: !moved }); else lockOthers();
     }
   }
   // R-4.7: Tasten für das oberste Menü (über den Tastenstapel von ui.js)
@@ -225,7 +210,7 @@ function createPresentation(root = document.body) {
     h.open = false;
     stack.splice(stack.indexOf(h), 1);
     if (PRESENTATION_MENUS.has(h.kind)) {
-      if (h.el.isConnected) schrumpfen(h.el, h.source);
+      if (h.el.isConnected) shrink(h.el, h.source);
       h.el.remove(); h.layer?.remove();
       tastenStapel.splice(tastenStapel.indexOf(keys) >>> 0, stack.some(o => PRESENTATION_MENUS.has(o.kind)) ? 0 : 1);
       document.querySelectorAll('.side-list[data-padded]').forEach(l => { l.style.paddingBottom = ''; delete l.dataset.padded; });
@@ -244,7 +229,7 @@ function createPresentation(root = document.body) {
     lockOthers();
     // seit 5.15.0 (L-11): beim Fenster auch returnValue ('ok' beim Häkchen, 'cancel' bei x, Escape und dismiss der App, '' beim Ersetzen)
     presentationEmit(h.listeners.dismiss, h.kind === 'sheet' ? { reason, kind: h.kind, returnValue: dlg.returnValue } : { reason, kind: h.kind });
-    if (restoreFocus && PRESENTATION_MENUS.has(h.kind)) fokusZurueck(h.source && liveAnchor(h.source), h.host);
+    if (restoreFocus && PRESENTATION_MENUS.has(h.kind)) returnFocus(h.source && liveAnchor(h.source), h.host);
     if (h.kind === 'alert' && queue.length) { const [q, content, opts] = queue.shift(); show(q, content, opts); }
     notifyChange();
   }
@@ -306,8 +291,8 @@ function createPresentation(root = document.body) {
       if (typeof content === 'string' && !cmds) console.error(`presentation: Menü ‚${content}‘ ohne commands`);
       if (typeof content === 'string' && cmds) { h.commands = cmds; h.rerender = () => rerenderMenu(h, cmds.items(content, { place })); }
       renderMenu(h, typeof content === 'string' ? (cmds ? cmds.items(content, { place }) : []) : content);
-      if (a && h.kind === 'menu') { placeAt(h.el, a, h.align); menuExtension?.placed(h.el, a); wachsen(h.el, a); }   // R-4.13: wächst aus der Schaltfläche bzw. der Kachel (Kontextmenü)
-      if (a && h.kind === 'submenu') { placeSubmenu(h); wachsen(h.el, a); }   // R-4.13: wächst aus seinem Menüpunkt
+      if (a && h.kind === 'menu') { placeAt(h.el, a, h.align); menuExtension?.placed(h.el, a); grow(h.el, a); }   // R-4.13: wächst aus der Schaltfläche bzw. der Kachel (Kontextmenü)
+      if (a && h.kind === 'submenu') { placeSubmenu(h.el, h.parent.el, a); grow(h.el, a); }   // R-4.13: wächst aus seinem Menüpunkt
       if (!tastenStapel.includes(keys)) tastenStapel.push(keys);
       focus(h.el.querySelector('.mi:not(:disabled)'));   // V5: Fokus auf den ersten wählbaren Eintrag
       // R-4.2 (seit 4.11.0, im Stapel seit 5.14.0, APD-149/J-10): Kontextmenü (lange drücken) – nach dem Loslassen noch einmal ausrichten; erst
@@ -320,7 +305,7 @@ function createPresentation(root = document.body) {
     } else if (h.kind === 'popover') {
       // ohne Quelle bzw. mit einer, die nicht zu sehen ist, steht sie mittig
       const r = choosePopInner(h.find(), content.message, content.buttons || [{ label: 'Ok', value: true }], { feld: content.feld || null });
-      h.closePop = r.zu;
+      h.closePop = r.close;
       h.result = r.then(v => { if (h.open) remove(h, 'user'); return v; });
       h.pop = [...document.querySelectorAll('.pop')].at(-1);
     } else if (h.kind === 'sheet') {
@@ -386,18 +371,18 @@ function createPresentation(root = document.body) {
     const a = document.activeElement;
     remove(h, 'user', { restoreFocus: !a || a === document.body || a === h.source || h.el.contains(a) });
   };
-  let lochTipp = null;
+  let holeTap = null;
   addEventListener('pointerdown', e => {
-    lochTipp = null;
+    holeTap = null;
     const h = stack.find(o => o.kind === 'menu' && o.layer);
     const bar = h?.source?.closest('[data-ad-toolbar]');
     if (!bar || !e.isPrimary || e.button > 0 || !bar.contains(e.target)) return;
     const k = e.target.closest('button, a, input');
-    lochTipp = { h, id: e.pointerId, x: e.clientX, y: e.clientY, other: !!k && k !== h.source };
+    holeTap = { h, id: e.pointerId, x: e.clientX, y: e.clientY, other: !!k && k !== h.source };
   }, true);
-  addEventListener('pointercancel', () => { lochTipp = null; }, true);
+  addEventListener('pointercancel', () => { holeTap = null; }, true);
   addEventListener('pointerup', e => {
-    const t = lochTipp; lochTipp = null;
+    const t = holeTap; holeTap = null;
     if (!t || t.id !== e.pointerId || !t.h.open || Math.hypot(e.clientX - t.x, e.clientY - t.y) > SCHICHT_WEG) return;
     if (t.other) { setTimeout(closeWithoutClick, BAR_CLICK_WAIT_MS, t.h); return; }
     klickVerschlucken(e.clientX, e.clientY);

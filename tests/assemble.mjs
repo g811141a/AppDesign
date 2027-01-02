@@ -51,7 +51,7 @@ function spoiled(change) {
 }
 const red = (id, what, change, message) => { const r = spoiled(change); check(r.code === 1 && message.test(r.text), `${id} ${what} wird nicht gemeldet (Rückgabewert ${r.code}): ${r.text.slice(0, 200)}`); };
 check(spoiled(() => {}).code === 0, 'APD-149/O-3 die unveränderte Kopie ist nicht grün');
-for (const f of ['beans/textview/bean.js', 'beans/menu/bean.css', 'beans/serviceworker/bean.js']) red('APD-149/O-3', `ein geändertes Zeichen in ${f}`, ({ edit }) => edit(f, t => t.replace('e', 'E')), new RegExp(`weicht ab Zeile \\d+ ab \\(Stück aus ${f}\\)`));
+for (const f of ['beans/textview/bean.js', 'beans/sheet/bean.css', 'beans/serviceworker/bean.js']) red('APD-149/O-3', `ein geändertes Zeichen in ${f}`, ({ edit }) => edit(f, t => t.replace('e', 'E')), new RegExp(`weicht ab Zeile \\d+ ab \\(Stück aus ${f}\\)`));
 red('APD-149/O-4', 'ein fehlendes Stück', ({ edit }) => edit('beans/sheet/bean.js', t => t.split(MARK).slice(0, -1).join(MARK)), /beans\/sheet\/bean\.js: Stück \d+ fehlt/);
 red('APD-149/O-12', 'ein fehlendes Stück, das auch in ui.js steht', ({ editOrder }) => editOrder(o => o['rescue.js'].push('base/merge.js')), /base\/merge\.js: Stück 2 fehlt/);
 red('APD-149/O-12', 'ein Ergebnis, das die Fassung nicht hat, mit einem nicht umgebauten Stück', ({ editOrder }) => editOrder(o => o['rescue.js'].push('base/safearea.js')), /rescue\.js fehlt/);

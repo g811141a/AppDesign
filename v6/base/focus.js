@@ -38,18 +38,19 @@ function fokusNachFenster(sel, vorher) {
   else focus(document.querySelector('#app .ad-navigationbar, .ad-navigationbar'));
 }
 // anchor: die Schaltfläche, wie sie jetzt auf der Seite steht. Wer sie nach einem Neuaufbau wiederfinden muss, tut das vorher (liveAnchor in menu)
-function fokusZurueck(anchor, host) {
+function returnFocus(anchor, host) {
   if (anchor && focus(anchor)) return;
   if (host?.matches?.('dialog[open]')) focus(host.querySelector('.dlg-head h3') || host);
   else focus(document.querySelector('#app .ad-navigationbar, .ad-navigationbar'));
 }
 // R-1.4 (V7): bei offenem Menü und offener Sprechblase ist alles außerhalb für VoiceOver und Tastatur gesperrt (inert) – die übrigen
 // Teile des Fensters bzw. der Seite; frei bleiben genau die übergebenen Teile und alles, was danach dazukommt (Untermenü).
-function sperreAusser(host, frei) {
-  const gesperrt = [...host.children].filter(c => !frei.includes(c) && !c.inert && c.tagName !== 'SCRIPT' && c.tagName !== 'STYLE');
-  gesperrt.forEach(c => { c.inert = true; });
-  return () => gesperrt.forEach(c => { c.inert = false; });
+function lockAround(host, free) {
+  const locked = [...host.children].filter(c => !free.includes(c) && !c.inert && c.tagName !== 'SCRIPT' && c.tagName !== 'STYLE');
+  locked.forEach(c => { c.inert = true; });
+  return () => locked.forEach(c => { c.inert = false; });
 }
+const fokusZurueck = returnFocus;   // alter Name, nur noch in flow/feedback.js und flow/progress.js
 // R-4.7: Tasten für das oberste Menü bzw. die oberste Sprechblase – solange eins offen ist, bekommt es jede Taste zuerst
 const tastenStapel = [];
 // der Stapel zeigt das Hinweisfenster der Seite selbst (AD-Bean alert, showModal ohne Eintrag auf dem Stapel) – nur innen, nicht in der Schnittstelle

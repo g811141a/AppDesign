@@ -1,6 +1,6 @@
 {
   "source": "fassung/5.26.0",
-  "code": "994ea45651d6da48",
+  "code": "1b0043aa32e03f1d",
   "rings": {
     "listed": [],
     "withoutBase": [],
@@ -185,9 +185,9 @@
       "base": ["portError"]
     },
     "presentation": {
-      "base": ["GLEIT_AUF_MS","GLEIT_FEDER","SCHICHT_WEG","bewegungRuhig","dlg","esc","focus","fokusZurueck","istAbbruch","klickVerschlucken","msg","sperreAusser","tastenStapel","verbrauchen","wiederFinden"],
+      "base": ["GLEIT_AUF_MS","GLEIT_FEDER","SCHICHT_WEG","bewegungRuhig","dlg","esc","focus","istAbbruch","klickVerschlucken","lockAround","msg","returnFocus","tastenStapel","verbrauchen","wiederFinden"],
       "longpress": ["createLongpress"],
-      "menu": ["blockingLayer","floating","liveAnchor","mehrKippen","menuHtml","placeAt","popoverMargins","replaceSoon","schrumpfen","wachsen"],
+      "menu": ["blockingLayer","createBubble","fillMenu","floating","grow","liveAnchor","mehrKippen","placeAt","placeSubmenu","replaceSoon","shrink"],
       "scrollview": ["unlockPage"],
       "sheet": ["createSheetGhost","endReveal","openDialogInner","sheetClosedOffset","sheetDirty","sheetRevealSel"],
       "sourcehighlight": ["sourcehighlight"]

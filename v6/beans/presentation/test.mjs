@@ -17,6 +17,24 @@ const partly = (o, ...keys) => Object.fromEntries(keys.map(k => [k, o[k]]));
 const inside = (t, r) => { const { width, height } = t.page.viewportSize(); t.ok(`R-1.7 ganz im Bild (${JSON.stringify(r)})`, r.left >= 11.5 && r.right <= width - 11.5 && r.top >= 11.5 && r.bottom <= height - 11.5); };
 const turn = t => { const { width, height } = t.page.viewportSize(); return t.resize(height, width); }, turnBack = t => t.phone ? t.resize(402, 812) : t.resize(1194, 802);
 // Anfang eines Ablaufs: Dunkel fehlen die Schritte ohne Bild, dort räumt er auf, was davor offen blieb. Hell muss schon alles zu sein
+// Öffnet eine Sprechblase an einer eigenen Schaltfläche und schiebt den unteren sicheren Rand, Bildpunkt für Bildpunkt um die Stelle, an der ihr Platz gerade noch reicht.
+// source: 'none' ohne Schaltfläche, 'gone' verschwindet, 'below' liegt nach dem Öffnen unter dem Bildschirm. Gemeldet wird, wo sie über einen Rand ragt
+const bubbleEdges = (page, top, source = '', ways = false) => page.evaluate(async ([top, source, ways]) => {
+  const own = document.createElement('button'), root = document.documentElement.style, out = [], frame = () => new Promise(ok => requestAnimationFrame(ok));
+  own.id = 'ownEdge'; own.style.cssText = `position: fixed; left: 12px; top: ${top}px; width: 44px; height: 44px`; document.body.append(own);
+  const text = ways ? ['Ersetzen', 'Abgleichen'].map(label => ({ label, value: label, desc: 'Was dabei geschieht, in einem ganzen Satz erklärt.' })) : [{ label: 'Löschen', cls: 'danger', value: 1 }];
+  const handle = AD.presentation.present('popover', { message: 'Diesen Eintrag löschen?', buttons: [...text, { label: 'Abbrechen', value: null }] }, source === 'none' ? {} : { sourceItem: '#ownEdge' });
+  const pop = document.querySelector('.pop'), height = parseFloat(getComputedStyle(pop).height), first = parseFloat(pop.style.top);
+  if (source === 'gone') own.remove(); if (source === 'below') own.style.top = `${innerHeight + 200}px`;
+  const fits = [innerHeight - first - height, innerHeight - 12 - height].map(Math.round), edges = new Set([0, 20, ...fits.flatMap(f => Array.from({ length: 13 }, (_, i) => f + i - 6))]);
+  for (const bottom of [...edges].filter(b => b >= 0 && b <= innerHeight - 150)) {
+    root.setProperty('--safe-bottom', `${bottom}px`); visualViewport.dispatchEvent(new Event('resize')); for (let i = 0; i < 3; i++) await frame();
+    const y = parseFloat(pop.style.top), h = parseFloat(getComputedStyle(pop).height), over = y + h - innerHeight + Math.max(12, bottom);
+    if (over > .05 || y < 11.95 || !(h > 40)) out.push(`Rand ${bottom}: ${Math.round(over * 100) / 100} px zu tief, oben ${y}, ${h} px hoch`);
+  }
+  root.removeProperty('--safe-bottom'); handle.dismiss(); own.remove(); await frame();
+  return out.slice(0, 3);
+}, [top, source, ways]);
 const start = async t => { const h = presentationHandle(t.page); if (t.theme === 'light') return t.is('vorher ist nichts offen', await h.stack(), ''); await h.closeAll(); await t.settle(); await turnBack(t); await t.events(); };
 const present = (page, ...args) => page.evaluate(([kind, content, options]) => { const h = window.own = AD.presentation.present(kind, content, options); if (!h) return protokoll('abgelehnt', kind); h.on('dismiss', e => protokoll('own zu', `${e.kind} · ${e.reason}`)); if (kind !== 'sheet') h.result?.then(v => protokoll('own Ergebnis', JSON.stringify(v ?? null))); }, args);
 
@@ -74,10 +92,14 @@ export default {
       await t.page.evaluate(() => { const b = document.createElement('button'); b.id = 'ownGone'; b.textContent = 'Weg'; document.querySelector('#adLeiste2').prepend(b); }); await present(t.page, 'popover', { message: 'Bleibt die Frage?' }, { sourceItem: '#ownGone' }); await t.settle(); await t.page.evaluate(() => { document.querySelector('#ownGone').remove(); }); const { width, height } = t.page.viewportSize(); await t.resize(width, height - 40);
       const h = presentationHandle(t.page), b = await h.bubble(); t.is('R-8.1 eine offene Entscheidung bleibt', await h.stack(), 'popover'); t.ok(`und steht mittig (${JSON.stringify(b)})`, near(b.left + b.right, width, 2) && near(b.top + b.bottom, height - 40, 2)); await t.resize(width, height); await closed(t);
     }, behaviour],
-    ['Abfrage am Feld (APD-81)', async t => { await start(t); const h = await act(t, h => h.command('entry.add')); await t.page.locator(FIELD).focus(); await t.page.evaluate(() => { const f = document.querySelector('#adTitel'); AD.presentation.present('popover', { message: 'Text löschen?', buttons: [{ label: 'Löschen', cls: 'danger', value: true }, { label: 'Abbrechen', value: false }], feld: f }, { sourceItem: f }); }); await t.settle(); t.is('der Fokus bleibt im Feld, nichts ist gesperrt', [(await h.look()).focus, await h.locked('#dlg .dlg-body')], ['adTitel', false]); }],
+    ['Abfrage am Feld (APD-81)', async t => { await start(t); const h = await act(t, h => h.command('entry.add')); await t.page.locator(FIELD).focus(); await t.page.evaluate(() => { const f = document.querySelector('#adTitel'); AD.presentation.present('popover', { message: 'Text löschen?', buttons: [{ label: 'Löschen', cls: 'danger', value: true }, { label: 'Abbrechen', value: false }], feld: f }, { sourceItem: f }); }); await t.settle(); t.is('der Fokus bleibt im Feld, nichts ist gesperrt', [(await h.look()).focus, await h.locked('#dlg .dlg-body')], ['adTitel', false]); if (t.side === 'neu') t.is('R-1.8 ein Textfeld sagt nicht ‚geöffnet‘', await t.page.locator(FIELD).getAttribute('aria-expanded'), null); }],
     ['Abfrage am Feld zu', async t => { const h = await act(t, h => h.answer('Abbrechen')); t.is('Fokus noch im Feld', (await h.look()).focus, 'adTitel'); await closed(t); }, behaviour],
     // Alter Fehler (Fund 4 in notes/APD-149 0079 Stand 1.3b Gruppe D.md): Liegt die Schaltfläche nach dem Drehen unter dem Rand, liegt auch die Abfrage dort. Hier nur alt gegen neu
-    ['Schaltfläche nach dem Drehen nicht zu sehen', async t => { if (!t.phone) return; await t.page.evaluate(() => { document.querySelector('#rolle').scrollTop += document.querySelector('#adListe [data-id="z2"]').getBoundingClientRect().bottom - innerHeight + 40; }); await present(t.page, 'popover', { message: 'Löschen?' }, { sourceItem: '#adListe [data-id="z2"]' }); await t.settle(); await turn(t); t.is('bleibt offen', await presentationHandle(t.page).stack(), 'popover'); }, behaviour],
+    // APD-207 und der fehlende Rahmen in der Höhe (APD-149 0089 Stand Abschluss 2.4.md): in 5.26.0 ragt die Blase 1 bis 2 px bzw. ganz hinaus
+    ['Nie über einen Rand (APD-207)', ({ side, is, onDevice }) => side === 'neu' && onDevice({}, async page => {
+      for (const [name, ...options] of [['unter der Schaltfläche', 80], ['zwei Wege', 80, '', true], ['Schaltfläche unten', 600], ['Schaltfläche danach unter dem Bildschirm', 80, 'below'], ['Schaltfläche weg', 80, 'gone'], ['ohne Schaltfläche', 80, 'none'], ['ohne Schaltfläche, zwei Wege', 80, 'none', true]]) is(name, await bubbleEdges(page, ...options), []);
+    }), behaviour],
+    ['Schaltfläche nach dem Drehen nicht zu sehen', async t => { if (!t.phone) return; await t.page.evaluate(() => { document.querySelector('#rolle').scrollTop += document.querySelector('#adListe [data-id="z2"]').getBoundingClientRect().bottom - innerHeight + 40; }); await present(t.page, 'popover', { message: 'Löschen?' }, { sourceItem: '#adListe [data-id="z2"]' }); await t.settle(); await turn(t); const h = presentationHandle(t.page); t.is('bleibt offen', await h.stack(), 'popover'); if (t.side === 'neu') inside(t, await h.bubble()); }, behaviour],
     ['Wieder zu sehen', async t => { if (!t.phone) return; await turnBack(t); await closed(t); }, behaviour],
     ['Teilen läuft (S-11)', async t => { await start(t);
       await t.page.evaluate(() => { navigator.canShare = () => true; navigator.share = () => new Promise(r => { window.__shared = r; }); }); await t.events(); const h = await act(t, h => h.command('output'), h => h.choose('Teilen')); t.is('die Ausgabe bleibt getönt', [await h.stack(), await h.source(OUTPUT)], ['activity', [true, 'false']]);
@@ -151,7 +173,14 @@ export default {
       if (t.phone) { await act(t, more('Eintrag löschen')); await t.page.evaluate(() => AD.splitview.show('primary')); await t.settle(); t.is('zurück zur Startliste: auch die Sprechblase ist weg', [await h.leftovers(), await t.page.locator('.pop').count()], [QUIET, 0]); }
     }],
   ],
+  changes: [
+    ...['true', 'false'].map(v => ({ text: `form > div > div > input#adTitel: aria-expanded nichts statt ‚${v}‘`, steps: v === 'true' ? ['Abfrage am Feld (APD-81)'] : ['Abfrage am Feld zu', 'Nie über einen Rand (APD-207)', 'Schaltfläche nach dem Drehen nicht zu sehen', 'Wieder zu sehen', 'Teilen läuft (S-11)', 'Teilen fertig (S-12)', 'Teilen zu (S-12)'], why: 'R-1.8: An einem Textfeld ist aria-expanded nicht erlaubt (Fund 3 in notes/APD-149 0079 Stand 1.3b Gruppe D.md)' })),
+    ...[{ text: 'html > body > div: Lage und Größe [16,276,640,113.75] statt [16,606.33,640,113.75]' }, { text: 'html > body > div: style ‚left: 16px; top: 276px; transform-origin: 185px 157px‘ statt ‚left: 16px; top: 606.328px; transform-origin: 185px 157px‘' }, { picture: 'body' }].map(c => ({ ...c, view: 'iPhone', steps: ['Schaltfläche nach dem Drehen nicht zu sehen'], why: 'APD-207: Die Sprechblase steht ganz im Bild' })),
+  ],
   counterchecks: {
+    centered: { red: ['test'], file: 'beans/menu/bean.js', from: 'Math.min(top ?? (innerHeight - el.offsetHeight) / 2, innerHeight - B - fullHeight(el))', to: 'top ?? (innerHeight - el.offsetHeight) / 2', steps: ['Nie über'] },
+    border: { red: ['test'], file: 'beans/menu/bean.js', from: 'if (fullHeight(el) <= room) return;', to: 'if (el.scrollHeight <= room) return;', steps: ['Nie über'] },
+    textField: { red: ['test'], file: 'beans/presentation/bean.js', from: "!el.matches('input, textarea, select')", to: 'true', steps: ['Abfrage am Feld'] },
     rule: { red: ['test'], both: true, file: 'beans/presentation/popover.js', from: "pop.setAttribute('aria-modal', 'true');", to: '', steps: ['Standardfrage'] },
     behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/presentation/bean.js', from: '      highlightSource(h, el);\n', to: '', steps: ['Menü (S-1)'] },   // S-15 ‚ableitung‘
     release: { red: ['test', 'compare', 'picture'], file: 'beans/presentation/bean.js', from: 'function releaseSource(h) {\n    const el = h.source; if (!el) return;', to: 'function releaseSource(h) {\n    const el = h.source; return;', steps: ['Menü (S-1)', 'Andere Schaltfläche'] },   // S-15 ‚freigabe‘
@@ -160,8 +189,8 @@ export default {
     closedLater: { red: ['test'], file: 'beans/presentation/bean.js', from: "presenters.get('alert').close();", to: "queueMicrotask(() => presenters.get('alert').close());", steps: ['der Reihe nach'] },   // nicht sofort
     result: { red: ['test'], file: 'beans/presentation/bean.js', from: "presenters.get('alert').show(content)\n", to: "(presenters.get('alert').show(content), Promise.resolve())\n", steps: ['der Reihe nach'] },   // erfüllt, bevor es zu ist
     unregistered: { red: ['test'], file: 'beans/presentation/bean.js', from: "if (kind === 'alert' && !presenters.has(kind)) {", to: 'if (false) {', steps: ['nicht angemeldet'] },
-    refound: { red: ['test'], file: 'beans/presentation/popover.js', from: 'fokusZurueck(visible ? liveAnchor(anchor) : null, host)', to: 'fokusZurueck(visible ? anchor : null, host)', steps: ['neu gebaute Schaltfläche'] },
-    refoundMenu: { red: ['test'], file: 'beans/presentation/bean.js', from: 'fokusZurueck(h.source && liveAnchor(h.source), h.host)', to: 'fokusZurueck(h.source, h.host)', steps: ['neu gebaute Schaltfläche'] },
+    refound: { red: ['test'], file: 'beans/menu/bean.js', from: 'return anchor && liveAnchor(anchor); },', to: 'return anchor; },', steps: ['neu gebaute Schaltfläche'] },
+    refoundMenu: { red: ['test'], file: 'beans/presentation/bean.js', from: 'returnFocus(h.source && liveAnchor(h.source), h.host)', to: 'returnFocus(h.source, h.host)', steps: ['neu gebaute Schaltfläche'] },
     structure: { red: ['compare'], file: 'beans/presentation/popover.js', from: "pop.tabIndex = -1;", to: "pop.tabIndex = -1; pop.title = 'x';", steps: ['Standardfrage'] },
     appearance: { red: ['picture'], file: 'beans/presentation/bean.css', from: '.pop p { margin: 0 0 14px; font-size: var(--t-subhead); color: var(--muted); }', to: '.pop p { margin: 0 0 14px; font-size: var(--t-subhead); color: var(--ink); }', steps: ['Standardfrage'] },
   },

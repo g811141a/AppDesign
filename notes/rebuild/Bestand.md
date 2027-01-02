@@ -2,7 +2,7 @@
 
 Erzeugt von `node tools/bestand.mjs`, nicht von Hand ändern. Platz und Stand stehen in `bestand.json`.
 
-**1909 Einträge, 1324 nummerierte Prüffälle, 1158 Absätze, 4487 Sätze und 1085 Arbeitsdokumente: 1653 offen, 61 umgezogen, 178 bleibt, 17 erledigt, 0 gestrichen**
+**1909 Einträge, 1324 nummerierte Prüffälle, 1158 Absätze, 4489 Sätze und 1085 Arbeitsdokumente: 1631 offen, 83 umgezogen, 178 bleibt, 17 erledigt, 0 gestrichen**
 
 ## Querprüfung
 
@@ -20,12 +20,12 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | Funktionen des Reiselogbuchs | 79 | 79 | – | – | – | – | 5 | 4.1 |
 | Übrige Anleitungen | 48 | 23 | – | 25 | – | – | 0, 5, 13.4, 15, 21, 21.3 | 1.3, 1.5, 4.1, 4.2, 4.5 |
 | Regeln und Erkenntnisse der Konvertierung | 27 | – | – | 27 | – | – | 21.3 | 4.2 |
-| Beans | 35 | 32 | 3 | – | – | – | 7, 10 | 2.3, 2.5 |
-| Teile ohne Bean | 16 | 16 | – | – | – | – | 7, 10, 14, 14.1 | 1.1, 2.3, 2.5, 3.3 |
-| Öffentliche Namen | 92 | 78 | 14 | – | – | – | 6, 7, 10, 14, 14.1 | 1.1, 2.3, 2.4, 2.5, 3.3 |
+| Beans | 35 | 31 | 4 | – | – | – | 7, 10 | 2.3, 2.5 |
+| Teile ohne Bean | 16 | 15 | 1 | – | – | – | 7, 10, 14, 14.1 | 1.1, 2.3, 2.5, 3.3 |
+| Öffentliche Namen | 92 | 75 | 17 | – | – | – | 6, 7, 10, 14, 14.1 | 1.1, 2.3, 2.4, 2.5, 3.3 |
 | Farben und Maße | 89 | 89 | – | – | – | – | 7, 8.3, 14, 14.1 | 1.1, 2.5, 3.1, 3.3 |
 | Icons | 42 | 42 | – | – | – | – | 14.1 | 1.1 |
-| CSS-Klassen | 233 | 230 | 3 | – | – | – | 5, 6, 7, 14.1 | 1.1, 2.4, 2.5, 4.1 |
+| CSS-Klassen | 233 | 213 | 20 | – | – | – | 5, 6, 7, 14.1 | 1.1, 2.4, 2.5, 4.1 |
 | Sichtbare Texte | 395 | 395 | – | – | – | – | 9 | 3.2 |
 | Datenfelder des Reiselogbuchs | 45 | 45 | – | – | – | – | 11 | 4.2 |
 | Prüfungen von AppDesign | 25 | 25 | – | – | – | – | 7, 10, 14, 15, 15.9 | 1.3, 1.4, 2.3, 2.5, 3.3 |
@@ -504,7 +504,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | sourcehighlight | 67 Zeilen | bean:sourcehighlight | offen |  |
 | notice | 55 Zeilen | bean:notice | offen |  |
 | recentlydeleted | 126 Zeilen | bean:recentlydeleted | offen |  |
-| presentation | 408 Zeilen | bean:presentation | offen |  |
+| presentation | 408 Zeilen | bean:presentation | umgezogen (v6/beans/presentation/bean.js, Schritt 2.5) |  |
 | commands | 133 Zeilen | bean:commands | offen |  |
 | application | 107 Zeilen | bean:application | offen |  |
 | serviceworker | eigene Datei | bean:serviceworker | offen |  |
@@ -545,7 +545,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | Bedienungshilfen | 2 Zeilen | base | offen |  |
 | Speicher der Seite | 7 Zeilen | port:storage | offen |  |
 | Rahmen und Rollbereich | 9 Zeilen | bean:scrollview | offen |  |
-| Menüs und Sprechblasen | 323 Zeilen | bean:menu | offen |  |
+| Menüs und Sprechblasen | 323 Zeilen | bean:menu | umgezogen (v6/beans/menu/bean.js, Schritt 2.5) |  |
 | Backup erstellen und laden | 112 Zeilen | port:files · port:share · bean:backup | offen |  |
 | Abgleich zwischen Geräten | 330 Zeilen | port:sync · bean:backup | offen |  |
 | Meldungen und Sicherheitsabfragen | 5 Zeilen | bean:alert | offen |  |
@@ -584,7 +584,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | AD.createLongpress |  | bean:longpress | offen |  |
 | AD.createNavigationbar |  | bean:navigationbar | offen |  |
 | AD.createNotice |  | bean:notice | offen |  |
-| AD.createPresentation |  | bean:presentation | offen |  |
+| AD.createPresentation |  | bean:presentation | umgezogen (v6/beans/presentation/bean.js, Schritt 2.5) |  |
 | AD.createQuicklook |  | bean:quicklook | offen |  |
 | AD.createRecentlydeleted |  | bean:recentlydeleted | offen |  |
 | AD.createScrollanchor |  | bean:scrollanchor | offen |  |
@@ -630,8 +630,8 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | AD.onDayChange |  | base | umgezogen (v6/base/shared.js, Schritt 2.2) |  |
 | AD.outputCss |  | base | umgezogen (v6/base/shared.js, Schritt 2.2) |  |
 | AD.pathmonitor |  | bean:pathmonitor | offen |  |
-| AD.popoverMargins |  | bean:menu | offen |  |
-| AD.presentation |  | bean:presentation | offen |  |
+| AD.popoverMargins |  | bean:menu | umgezogen (v6/beans/menu/bean.js, Schritt 2.5) |  |
+| AD.presentation |  | bean:presentation | umgezogen (v6/beans/presentation/bean.js, Schritt 2.5) |  |
 | AD.readBackup |  | bean:backup | umgezogen (v6/beans/backup/bean.js und report.js, Schritt 2.3) |  |
 | AD.reserveSpace |  | bean:keyboardlayoutguide | offen |  |
 | AD.restoreTop |  | bean:scrollview | offen |  |
@@ -890,7 +890,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | .bhint |  | flow | offen |  |
 | .bnote |  | flow | offen |  |
 | .box |  | flow | offen |  |
-| .btns |  | bean:menu | offen |  |
+| .btns |  | bean:presentation | umgezogen (v6/beans/presentation/bean.css, Schritt 2.5) |  |
 | .check |  | base | offen |  |
 | .chev |  | base | offen |  |
 | .chg |  | bean:backup | offen |  |
@@ -920,7 +920,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | .grp |  | bean:commands | offen |  |
 | .h |  | base | offen |  |
 | .halten |  | base | offen |  |
-| .has-sub |  | bean:menu | offen |  |
+| .has-sub |  | bean:menu | umgezogen (v6/beans/menu/bean.css, Schritt 2.5) |  |
 | .head-check |  | bean:sheet | offen |  |
 | .head-checks |  | bean:guidedform | offen |  |
 | .highlight-fade |  | bean:highlight | offen |  |
@@ -937,7 +937,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | .klein |  | base | offen |  |
 | .kv |  | app | offen |  |
 | .l |  | base | offen |  |
-| .layer |  | bean:menu | offen |  |
+| .layer |  | bean:menu | umgezogen (v6/beans/menu/bean.css, Schritt 2.5) |  |
 | .lcount |  | bean:sidebarlist | offen |  |
 | .leading |  | bean:segmentedcontrol | offen |  |
 | .leer |  | bean:field | offen |  |
@@ -950,11 +950,11 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | .ln |  | app | offen |  |
 | .locked |  | bean:scrollview | offen |  |
 | .ltitle |  | bean:sidebarlist | offen |  |
-| .menu |  | bean:menu | offen |  |
-| .mi |  | bean:menu | offen |  |
+| .menu |  | bean:menu | umgezogen (v6/beans/menu/bean.css, Schritt 2.5) |  |
+| .mi |  | bean:menu | umgezogen (v6/beans/menu/bean.css, Schritt 2.5) |  |
 | .mic |  | base | offen |  |
 | .mid |  | bean:sheet | offen |  |
-| .mit-loch |  | bean:menu | offen |  |
+| .mit-loch |  | bean:menu | umgezogen (v6/beans/menu/bean.css, Schritt 2.5) |  |
 | .muted |  | base | offen |  |
 | .natsw |  | bean:sidebarlist | offen |  |
 | .nav-faehrt |  | bean:splitview | offen |  |
@@ -971,7 +971,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | .pair |  | base | offen |  |
 | .phone |  | bean:splitview | offen |  |
 | .pnav-head |  | bean:splitview | offen |  |
-| .pop |  | bean:menu | offen |  |
+| .pop |  | bean:menu | umgezogen (v6/beans/menu/bean.css, Schritt 2.5) |  |
 | .primary |  | bean:commands | offen |  |
 | .red |  | bean:commands | offen |  |
 | .reset |  | bean:scrollview | offen |  |
@@ -980,11 +980,11 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | .rt |  | base | offen |  |
 | .runter |  | bean:keyboardlayoutguide | offen |  |
 | .saved |  | bean:guidedform | offen |  |
-| .schalter |  | bean:menu | offen |  |
+| .schalter |  | bean:menu | umgezogen (v6/beans/menu/bean.css, Schritt 2.5) |  |
 | .schleier |  | bean:sheet | offen |  |
-| .schleier-loch |  | bean:menu | offen |  |
+| .schleier-loch |  | bean:menu | umgezogen (v6/beans/menu/bean.css, Schritt 2.5) |  |
 | .searchbox |  | bean:searchfield | offen |  |
-| .sep |  | bean:menu | offen |  |
+| .sep |  | bean:menu | umgezogen (v6/beans/menu/bean.css, Schritt 2.5) |  |
 | .sheet-dragging |  | bean:sheet | offen |  |
 | .sheet-ghost |  | bean:sheet | offen |  |
 | .sheet-open |  | bean:sheet | offen |  |
@@ -999,8 +999,8 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | .step-head |  | bean:guidedform | offen |  |
 | .step-num |  | bean:guidedform | offen |  |
 | .strip |  | bean:segmentedcontrol | offen |  |
-| .sub |  | bean:menu | offen |  |
-| .submenu |  | bean:menu | offen |  |
+| .sub |  | bean:menu | umgezogen (v6/beans/menu/bean.css, Schritt 2.5) |  |
+| .submenu |  | bean:menu | umgezogen (v6/beans/menu/bean.css, Schritt 2.5) |  |
 | .suche |  | bean:searchfield | offen |  |
 | .sw |  | base | offen |  |
 | .swlist |  | base | offen |  |
@@ -1009,9 +1009,9 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | .table-wrap |  | bean:quicklook | offen |  |
 | .tap-target |  | bean:highlight | offen |  |
 | .tastatur |  | bean:keyboardlayoutguide | offen |  |
-| .tick |  | bean:menu | offen |  |
-| .tile |  | bean:menu | offen |  |
-| .tiles |  | bean:menu | offen |  |
+| .tick |  | bean:menu | umgezogen (v6/beans/menu/bean.css, Schritt 2.5) |  |
+| .tile |  | bean:presentation | umgezogen (v6/beans/presentation/bean.css, Schritt 2.5) |  |
+| .tiles |  | bean:presentation | umgezogen (v6/beans/presentation/bean.css, Schritt 2.5) |  |
 | .titled |  | bean:sidebarlist | offen |  |
 | .trailing |  | bean:segmentedcontrol | offen |  |
 | .ts-ax |  | bean:scrollview | offen |  |
@@ -1022,7 +1022,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | .unavailable |  | flow | offen |  |
 | .up |  | base | offen |  |
 | .v |  | base | offen |  |
-| .val |  | bean:menu | offen |  |
+| .val |  | bean:menu | umgezogen (v6/beans/menu/bean.css, Schritt 2.5) |  |
 | .visible |  | base | offen |  |
 | .w |  | base | offen |  |
 | .warn |  | base | offen |  |
@@ -1030,7 +1030,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | .wischt |  | bean:segmentedcontrol | offen |  |
 | .word |  | app | offen |  |
 | .wrap |  | bean:swipeactions | offen |  |
-| .zu-geist |  | bean:menu | offen |  |
+| .zu-geist |  | bean:menu | umgezogen (v6/beans/menu/bean.css, Schritt 2.5) |  |
 
 ## Sichtbare Texte
 

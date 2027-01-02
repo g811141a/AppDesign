@@ -32,7 +32,7 @@ button:is(.on, [aria-pressed="true"]), .ad-swipeactions-button.destructive.on { 
 /* ===== part ===== */
 .side-head small, .pnav-head small { display: block; font-size: var(--tb-footnote); font-weight: 400; color: var(--muted); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* ===== part ===== */
-:root.ad-appearance-dark .menu, :root.ad-appearance-dark .pop { background: var(--menu-bg); }
+:root.ad-appearance-dark .pop { background: var(--menu-bg); }
 /* ===== part ===== */
 :is(.side-row, .irow, .menu .mi, #app [data-day], .tap-target, .ad-segmentedcontrol, .emoji-row, .chips, .ad-segmentedcontrol-row) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 /* ===== part ===== */

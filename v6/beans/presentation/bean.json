@@ -35,7 +35,7 @@
     "Bestätigungen immer mit dem Verb der Aktion: „Löschen“, „Entfernen“, „Zurücksetzen“, „Ersetzen“, „Änderungen verwerfen“ (R-4.3).",
     "Verhalten: an der angetippten Schaltfläche (diese ist gedrückt), wächst aus ihr (R-4.13). Solange sie offen ist, ist alles daneben leicht eingegraut (Schwarz 20 %) und gesperrt – daneben tippen ändert nichts; man entscheidet sich für eine Schaltfläche der Sprechblase (Esc bzw. ⌘. = ‚Abbrechen‘, R-4.7).",
     "Gehört die Abfrage zu einem Textfeld (ⓧ), bleiben Fokus und Tastatur im Feld.",
-    "Passt immer auf den Bildschirm (R-4.5): auf dem iPhone quer ist die Sprechblase breiter (bis 600 px) und die Schaltflächen stehen nebeneinander; reicht der Platz trotzdem nicht, rollt der Inhalt in ihr. Gilt ebenso für Menüs und Fenster.",
+    "Passt immer auf den Bildschirm (R-4.5): auf dem iPhone quer ist die Sprechblase breiter (bis 640 px) und die Schaltflächen stehen nebeneinander; reicht der Platz trotzdem nicht, rollt der Inhalt in ihr. Gilt ebenso für Menüs und Fenster.",
     "Abfragen wie auf dem iPad als Sprechblase an der angetippten Schaltfläche (iOS 26 zeigt Abfragen ebenfalls an der Schaltfläche).",
     { "id": "R-1.8", "see": "liveregion" },
     { "id": "R-3.3", "see": "sourcehighlight" },
@@ -47,7 +47,7 @@
   ],
   "notes": [
     "Zahlen in Klammern meinen Abschnitte des Designmodells: 1 Grundprinzipien, 13 Safari und iPad, 15.4 Seitenleiste, 15.6 Menü, 15.7 Sprechblase (Abfrage), 15.9 Fenster.",
-    "Zweck: jede Abfrage mit Entscheidung. Technisch: .pop (AD-Bean presentation, Art popover). Gezeichnet wird sie hier (popover.js), Lage und Wachsen kommen von menu. Fenster zeichnet sheet, Hinweisfenster alert.",
+    "Zweck: jede Abfrage mit Entscheidung. Technisch: .pop (AD-Bean presentation, Art popover). Was darin steht, zeichnet popover.js, Karte, Lage, Wachsen und das Grau dahinter kommen von menu. Hängt sie an einem Textfeld, bekommt das Feld kein aria-expanded, denn dort ist es nicht erlaubt. Fenster zeichnet sheet, Hinweisfenster alert.",
     "So liegt es auf dem Stapel (H-1 bis H-9 aus notes/APD-149 Grobentwurf V-3.md): nur ein Menü oder eine Sprechblase zugleich, Untermenü nur eine Ebene, nur ein Fenster, Hinweisfenster warten in einer Reihe, das Menü schließt vor dem Fenster oder Hinweis daraus. H-6 ist der Durchlass, H-8 heißt: nur eine laufende Aktion (Teilen, Dateiauswahl) zur Zeit.",
     "Durchlass heißt: Bei offenem Menü bleibt nur die Kopfzeile seiner Schaltfläche bedienbar. Mit ‚eingegraut‘ ist die Abdunkelung Schwarz 20 % gemeint, die der Fenster beträgt 35 % (sheet, R-4.6).",
     "Genannte Regeln an anderer Stelle: R-4.12 (erst fragen, dann zerstören) in commands, R-4.5 (passt immer auf den Bildschirm) in keyboardlayoutguide, der Teil von R-4.3 zur Meldung in alert. ⌘F aus R-4.7 setzt searchfield um. R-8.1 gilt für die ganze Ansicht: Seitenleiste und stehen bleibender Eintrag liegen bei splitview, scrollview und scrollanchor.",

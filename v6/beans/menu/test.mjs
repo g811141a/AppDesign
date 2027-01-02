@@ -23,6 +23,21 @@ const extra = () => {
   window.ownOpen = (id, items, align = 'right') => AD.presentation.present('menu', ownItems[items](), { sourceItem: `#${id}`, align });
   for (const [id, items, align] of [['ownLeft', 'few', 'left'], ['ownMore', 'all', 'right'], ['ownLow', 'long', 'left'], ['ownBottom', 'few', 'right']]) document.querySelector(`#${id}`).onclick = () => ownOpen(id, items, align);
 };
+// Schiebt den unteren sicheren Rand Bildpunkt für Bildpunkt nach oben und stellt jedes Mal neu. Gemeldet wird, wo das Menü über einen Rand ragt
+const shifted = (page, id, { items = 'few', align = 'left', at = '', submenu = '' } = {}) => page.evaluate(([id, items, align, at, submenu]) => {
+  const anchor = document.querySelector(`#${id}`), before = anchor.style.cssText, root = document.documentElement.style, out = [];
+  document.querySelector('#ownList').hidden = !id.startsWith('ownRow'); anchor.style.cssText = before + at; ownOpen(id, items, align);
+  if (submenu) [...document.querySelectorAll('.menu .mi')].find(e => e.textContent.startsWith(submenu)).click();
+  for (let bottom = 0; bottom <= innerHeight - 150; bottom++) {
+    root.setProperty('--safe-bottom', `${bottom}px`); AD.presentation.refresh();
+    for (const m of document.querySelectorAll('.menu')) {
+      const top = parseFloat(m.style.top), height = parseFloat(getComputedStyle(m).height), over = top + height - innerHeight + Math.max(12, bottom);
+      if (over > .05 || top < 11.95 || !(height > 40)) out.push(`Rand ${bottom}: ${Math.round(over * 100) / 100} px zu tief, oben ${top}, ${height} px hoch`);
+    }
+  }
+  root.removeProperty('--safe-bottom'); while (AD.presentation.top) AD.presentation.dismiss(); anchor.style.cssText = before;
+  return out.slice(0, 3);
+}, [id, items, align, at, submenu]);
 const start = async t => { await t.page.evaluate(extra); await t.settle(); await t.events(); return menuHandle(t.page); };
 const open = async (t, target) => { const h = menuHandle(t.page); await h.click(target); await t.settle(); return h; };
 const shut = async t => { const h = menuHandle(t.page); for (let i = 0; i < 3 && await h.count(); i++) { await h.escape(); await t.settle(); } return h; };
@@ -124,14 +139,25 @@ export default {
     }],
     ['Fenster zu', async t => { await shut(t); await t.page.evaluate(() => AD.presentation.dismiss()); await t.settle(); }],
     ['Aufgeräumt', async t => { await shut(t); await (t.phone ? t.resize(402, 812) : t.resize(1194, 802)); await t.page.evaluate(() => { document.querySelector('#own').hidden = false; document.querySelector('#own').style.display = ''; document.querySelector('#ownList').hidden = true; }); await t.settle(); }],
+    // APD-207 und der fehlende Rahmen in der Höhe: in 5.26.0 ragt das Menü 1 bis 2 px bzw. ganz hinaus
+    ['Nie über einen Rand (APD-207)', ({ side, is, onDevice }) => side === 'neu' && onDevice({}, async page => {
+      await page.evaluate(extra); const OUT = ';top:110vh;bottom:auto', ABOVE = ';top:-200px;bottom:auto', TALL = ';top:40px;bottom:auto;height:calc(100vh - 80px)';
+      for (const [name, id, options] of [['unter der Schaltfläche', 'ownLeft'], ['langes Menü', 'ownLeft', { items: 'long' }], ['über der Schaltfläche', 'ownBottom', { align: 'right' }], ['Untermenü', 'ownMore', { items: 'all', align: 'right', submenu: 'Ansicht' }],
+        ['Schaltfläche unter dem Bildschirm', 'ownLow', { at: OUT }], ['langes Menü, Schaltfläche unter dem Bildschirm', 'ownLow', { at: OUT, items: 'long' }], ['Schaltfläche über dem Bildschirm', 'ownLeft', { at: ABOVE, items: 'long' }], ['Schaltfläche fast so hoch wie der Bildschirm', 'ownLeft', { at: TALL, items: 'all' }],
+        ['an der Kachel', 'ownRow3', { align: 'beside' }], ['an der Kachel, langes Menü', 'ownRow3', { align: 'beside', items: 'long' }], ['Kachel unter dem Bildschirm', 'ownRow13', { align: 'beside', items: 'all' }]]) is(name, await shifted(page, id, options), []);
+    }), behaviour],
     ['Große Schrift', async t => { await t.textSize('ax1'); const h = await open(t, '#ownMore'), m = await h.box(); await inside(t, m); t.ok('R-1.10 der Wert steht unter dem Text', await t.page.locator('.menu .mi .val').evaluate(v => { const i = v.closest('.mi').querySelector('svg').getBoundingClientRect(); return v.getBoundingClientRect().top >= i.bottom - 1; })); }],
     ['Große Schrift, Untermenü', async t => { const h = menuHandle(t.page); await h.choose('Ansicht'); await t.settle(); await inside(t, await h.subBox()); }, behaviour],
     ['Größte Schrift', async t => { await shut(t); await t.textSize('ax5'); const h = await open(t, '#ownMore'); t.ok('rollt in sich', (await h.look()).scrolls); await inside(t, await h.box()); await shut(t); await t.page.evaluate(() => { document.querySelector('#ownList').hidden = false; }); const { m } = await beside(t, '#ownRow4'); await inside(t, m); }, behaviour],
     ['Schrift zurück', async t => { await shut(t); await t.textSize(null); }],
   ],
   counterchecks: {
+    border: { red: ['test'], file: 'beans/menu/bean.js', from: 'if (fullHeight(el) <= room) return;', to: 'if (el.scrollHeight <= room) return;', steps: ['Nie über'] },
+    outside: { red: ['test'], file: 'beans/menu/bean.js', from: 'const end = Math.min(r.top - 8, bottom), below', to: 'const end = r.top - 8, below', steps: ['Nie über'] },
+    outsideRow: { red: ['test'], file: 'beans/menu/bean.js', from: 'over = Math.min(rect.top - 8, limit) - h', to: 'over = rect.top - 8 - h', steps: ['Nie über'] },
+    noRoom: { red: ['test'], file: 'beans/menu/bean.js', from: 'if (Math.max(below, above) < Math.min(MENU_LEAST, height))', to: 'if (false)', steps: ['Nie über'] },
     rule: { red: ['test'], both: true, file: 'beans/menu/bean.css', from: 'width: 100%; min-height: 46px;', to: 'width: 100%; min-height: 44px;', steps: ['Eigene Schaltflächen', 'Alle Arten'] },
-    behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/menu/bean.js', from: ': r.bottom + 8;\n    const below', to: ': r.bottom + 6;\n    const below', steps: ['Eigene Schaltflächen', 'Alle Arten'] },
+    behaviour: { red: ['test', 'compare', 'picture'], file: 'beans/menu/bean.js', from: ' : r.bottom + 8);', to: ' : r.bottom + 6);', steps: ['Eigene Schaltflächen', 'Alle Arten'] },
     swallowed: { red: ['test'], both: true, file: 'base/gesture.js', from: 'function klickVerschlucken(x, y) {', to: 'function klickVerschlucken(x, y) { return;', steps: ['Eigene Schaltflächen', 'Klick nach dem Loslassen'] },
     early: { red: ['test'], both: true, file: 'base/gesture.js', from: 'SCHICHT_KLICK_MS = 700', to: 'SCHICHT_KLICK_MS = 0', steps: ['Eigene Schaltflächen', 'Später Klick'] },
     late: { red: ['test'], both: true, file: 'base/gesture.js', from: 'SCHICHT_KLICK_MS = 700', to: 'SCHICHT_KLICK_MS = 7000', steps: ['Eigene Schaltflächen', 'Später Klick'] },
