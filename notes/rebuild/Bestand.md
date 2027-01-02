@@ -2,7 +2,7 @@
 
 Erzeugt von `node tools/bestand.mjs`, nicht von Hand ändern. Platz und Stand stehen in `bestand.json`.
 
-**1909 Einträge, 1324 nummerierte Prüffälle, 1158 Absätze, 4489 Sätze und 1085 Arbeitsdokumente: 1613 offen, 101 umgezogen, 178 bleibt, 17 erledigt, 0 gestrichen**
+**1909 Einträge, 1324 nummerierte Prüffälle, 1158 Absätze, 4489 Sätze und 1085 Arbeitsdokumente: 1574 offen, 140 umgezogen, 178 bleibt, 17 erledigt, 0 gestrichen**
 
 ## Querprüfung
 
@@ -20,12 +20,12 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | Funktionen des Reiselogbuchs | 79 | 79 | – | – | – | – | 5 | 4.1 |
 | Übrige Anleitungen | 48 | 23 | – | 25 | – | – | 0, 5, 13.4, 15, 21, 21.3 | 1.3, 1.5, 4.1, 4.2, 4.5 |
 | Regeln und Erkenntnisse der Konvertierung | 27 | – | – | 27 | – | – | 21.3 | 4.2 |
-| Beans | 35 | 30 | 5 | – | – | – | 7, 10 | 2.3, 2.5 |
-| Teile ohne Bean | 16 | 13 | 3 | – | – | – | 7, 10, 14, 14.1 | 1.1, 2.3, 2.5, 3.3 |
-| Öffentliche Namen | 92 | 73 | 19 | – | – | – | 6, 7, 10, 14, 14.1 | 1.1, 2.3, 2.4, 2.5, 3.3 |
+| Beans | 35 | 27 | 8 | – | – | – | 7, 10 | 2.3, 2.5 |
+| Teile ohne Bean | 16 | 12 | 4 | – | – | – | 7, 10, 14, 14.1 | 1.1, 2.3, 2.5, 3.3 |
+| Öffentliche Namen | 92 | 67 | 25 | – | – | – | 6, 7, 10, 14, 14.1 | 1.1, 2.3, 2.4, 2.5, 3.3 |
 | Farben und Maße | 89 | 89 | – | – | – | – | 7, 8.3, 14, 14.1 | 1.1, 2.5, 3.1, 3.3 |
 | Icons | 42 | 42 | – | – | – | – | 14.1 | 1.1 |
-| CSS-Klassen | 233 | 200 | 33 | – | – | – | 5, 6, 7, 14.1 | 1.1, 2.4, 2.5, 4.1 |
+| CSS-Klassen | 233 | 171 | 62 | – | – | – | 5, 6, 7, 14.1 | 1.1, 2.4, 2.5, 4.1 |
 | Sichtbare Texte | 395 | 395 | – | – | – | – | 9 | 3.2 |
 | Datenfelder des Reiselogbuchs | 45 | 45 | – | – | – | – | 11 | 4.2 |
 | Prüfungen von AppDesign | 25 | 25 | – | – | – | – | 7, 10, 14, 15, 15.9 | 1.3, 1.4, 2.3, 2.5, 3.3 |
@@ -499,7 +499,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 
 | | Titel | Neuer Platz | Stand | Wortlaut |
 |---|---|---|---|---|
-| swipeactions | 327 Zeilen | bean:swipeactions | offen |  |
+| swipeactions | 327 Zeilen | bean:swipeactions | umgezogen (v6/beans/swipeactions/bean.js, Schritt 2.5) |  |
 | alert | 108 Zeilen | bean:alert | offen |  |
 | sourcehighlight | 67 Zeilen | bean:sourcehighlight | offen |  |
 | notice | 55 Zeilen | bean:notice | offen |  |
@@ -513,9 +513,9 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | searchfield | 158 Zeilen | bean:searchfield | offen |  |
 | navigationbar | 50 Zeilen | bean:navigationbar | offen |  |
 | scrollanchor | 122 Zeilen | bean:scrollanchor | offen |  |
-| scrollview | 485 Zeilen | bean:scrollview | offen |  |
+| scrollview | 485 Zeilen | bean:scrollview | umgezogen (v6/beans/scrollview/bean.js, Schritt 2.5) |  |
 | sidebarlist | 53 Zeilen | bean:sidebarlist | offen |  |
-| splitview | 371 Zeilen | bean:splitview | offen |  |
+| splitview | 371 Zeilen | bean:splitview | umgezogen (v6/beans/splitview/bean.js, Schritt 2.5) |  |
 | pathmonitor | 76 Zeilen | bean:pathmonitor | offen |  |
 | largecontentviewer | 92 Zeilen | bean:largecontentviewer | offen |  |
 | expansiontooltip | 76 Zeilen | bean:expansiontooltip | offen |  |
@@ -544,7 +544,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | Hilfen | 69 Zeilen | base | offen |  |
 | Bedienungshilfen | 2 Zeilen | base | offen |  |
 | Speicher der Seite | 7 Zeilen | port:storage | offen |  |
-| Rahmen und Rollbereich | 9 Zeilen | bean:scrollview | offen |  |
+| Rahmen und Rollbereich | 9 Zeilen | bean:scrollview | umgezogen (v6/beans/scrollview/bean.js, Schritt 2.5) |  |
 | Menüs und Sprechblasen | 323 Zeilen | bean:menu | umgezogen (v6/beans/menu/bean.js, Schritt 2.5) |  |
 | Backup erstellen und laden | 112 Zeilen | port:files · port:share · bean:backup | offen |  |
 | Abgleich zwischen Geräten | 330 Zeilen | port:sync · bean:backup | offen |  |
@@ -591,9 +591,9 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | AD.createSearchfield |  | bean:searchfield | offen |  |
 | AD.createSidebarlist |  | bean:sidebarlist | offen |  |
 | AD.createSourcehighlight |  | bean:sourcehighlight | offen |  |
-| AD.createSplitview |  | bean:splitview | offen |  |
+| AD.createSplitview |  | bean:splitview | umgezogen (v6/beans/splitview/bean.js, Schritt 2.5) |  |
 | AD.createStorage |  | bean:storage | umgezogen (v6/beans/storage/bean.js und v6/ports/storage/, Schritt 2.3) |  |
-| AD.createSwipeactions |  | bean:swipeactions | offen |  |
+| AD.createSwipeactions |  | bean:swipeactions | umgezogen (v6/beans/swipeactions/bean.js, Schritt 2.5) |  |
 | AD.createSync |  | port:sync · bean:backup | umgezogen (v6/ports/sync/port.js und v6/beans/backup/report.js, Schritt 2.3) |  |
 | AD.createTextview |  | bean:textview | offen |  |
 | AD.createValidation |  | bean:validation | offen |  |
@@ -626,7 +626,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | AD.measurement |  | bean:measure | offen |  |
 | AD.money |  | base | umgezogen (v6/base/text.js, Schritt 2.1) |  |
 | AD.msg |  | bean:alert | offen |  |
-| AD.navCandidate |  | bean:splitview | offen |  |
+| AD.navCandidate |  | bean:splitview | umgezogen (v6/beans/splitview/bean.js, Schritt 2.5) |  |
 | AD.onDayChange |  | base | umgezogen (v6/base/shared.js, Schritt 2.2) |  |
 | AD.outputCss |  | base | umgezogen (v6/base/shared.js, Schritt 2.2) |  |
 | AD.pathmonitor |  | bean:pathmonitor | offen |  |
@@ -634,10 +634,10 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | AD.presentation |  | bean:presentation | umgezogen (v6/beans/presentation/bean.js, Schritt 2.5) |  |
 | AD.readBackup |  | bean:backup | umgezogen (v6/beans/backup/bean.js und report.js, Schritt 2.3) |  |
 | AD.reserveSpace |  | bean:keyboardlayoutguide | offen |  |
-| AD.restoreTop |  | bean:scrollview | offen |  |
+| AD.restoreTop |  | bean:scrollview | umgezogen (v6/beans/scrollview/bean.js, Schritt 2.5) |  |
 | AD.scrollBy |  | bean:keyboardlayoutguide | offen |  |
 | AD.scrolled |  | bean:scrollview | offen |  |
-| AD.scrollview |  | bean:scrollview | offen |  |
+| AD.scrollview |  | bean:scrollview | umgezogen (v6/beans/scrollview/bean.js, Schritt 2.5) |  |
 | AD.searchCancelHtml |  | bean:searchfield | offen |  |
 | AD.searchUnavailableHtml |  | flow | offen |  |
 | AD.searchWords |  | bean:searchfield | offen |  |
@@ -646,7 +646,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | AD.shareFiles |  | port:share | umgezogen (v6/ports/share/port.js, Schritt 2.3) |  |
 | AD.shareResultText |  | base | umgezogen (v6/base/shared.js, Schritt 2.3) |  |
 | AD.sourcehighlight |  | bean:sourcehighlight | offen |  |
-| AD.splitview |  | bean:splitview | offen |  |
+| AD.splitview |  | bean:splitview | umgezogen (v6/beans/splitview/bean.js, Schritt 2.5) |  |
 | AD.storage |  | port:storage | offen |  |
 | AD.tap |  | bean:keyboardlayoutguide | offen |  |
 | AD.thousands |  | base | umgezogen (v6/base/text.js, Schritt 2.1) |  |
@@ -855,11 +855,11 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | .ad-recentlydeleted-entry |  | bean:recentlydeleted | offen |  |
 | .ad-recentlydeleted-icon |  | bean:recentlydeleted | offen |  |
 | .ad-recentlydeleted-note |  | bean:recentlydeleted | offen |  |
-| .ad-scrollview-buttons |  | bean:scrollview | offen |  |
-| .ad-scrollview-fastscroll |  | bean:scrollview | offen |  |
-| .ad-scrollview-handle |  | bean:scrollview | offen |  |
-| .ad-scrollview-icon |  | bean:scrollview | offen |  |
-| .ad-scrollview-label |  | bean:scrollview | offen |  |
+| .ad-scrollview-buttons |  | bean:scrollview | umgezogen (v6/beans/scrollview/bean.css, Schritt 2.5) |  |
+| .ad-scrollview-fastscroll |  | bean:scrollview | umgezogen (v6/beans/scrollview/bean.css, Schritt 2.5) |  |
+| .ad-scrollview-handle |  | bean:scrollview | umgezogen (v6/beans/scrollview/bean.css, Schritt 2.5) |  |
+| .ad-scrollview-icon |  | bean:scrollview | umgezogen (v6/beans/scrollview/bean.css, Schritt 2.5) |  |
+| .ad-scrollview-label |  | bean:scrollview | umgezogen (v6/beans/scrollview/bean.css, Schritt 2.5) |  |
 | .ad-searchfield |  | bean:searchfield | offen |  |
 | .ad-searchfield-box |  | bean:searchfield | offen |  |
 | .ad-searchfield-cancel |  | bean:searchfield | offen |  |
@@ -877,13 +877,13 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | .ad-segmentedcontrol-row |  | bean:segmentedcontrol | offen |  |
 | .ad-segmentedcontrol-scroll |  | bean:segmentedcontrol | offen |  |
 | .ad-sidebarlist |  | bean:sidebarlist | offen |  |
-| .ad-swipeactions |  | bean:swipeactions | offen |  |
-| .ad-swipeactions-action |  | bean:swipeactions | offen |  |
-| .ad-swipeactions-actions |  | bean:swipeactions | offen |  |
-| .ad-swipeactions-button |  | bean:swipeactions | offen |  |
-| .ad-swipeactions-host |  | bean:swipeactions | offen |  |
-| .ad-swipeactions-row |  | bean:swipeactions | offen |  |
-| .ad-swipeactions-title |  | bean:swipeactions | offen |  |
+| .ad-swipeactions |  | bean:swipeactions | umgezogen (v6/beans/swipeactions/bean.css, Schritt 2.5) |  |
+| .ad-swipeactions-action |  | bean:swipeactions | umgezogen (v6/beans/swipeactions/bean.css, Schritt 2.5) |  |
+| .ad-swipeactions-actions |  | bean:swipeactions | umgezogen (v6/beans/swipeactions/bean.css, Schritt 2.5) |  |
+| .ad-swipeactions-button |  | bean:swipeactions | umgezogen (v6/beans/swipeactions/bean.css, Schritt 2.5) |  |
+| .ad-swipeactions-host |  | bean:swipeactions | umgezogen (v6/beans/swipeactions/bean.css, Schritt 2.5) |  |
+| .ad-swipeactions-row |  | bean:swipeactions | umgezogen (v6/beans/swipeactions/bean.css, Schritt 2.5) |  |
+| .ad-swipeactions-title |  | bean:swipeactions | umgezogen (v6/beans/swipeactions/bean.css, Schritt 2.5) |  |
 | .az-n |  | app | offen |  |
 | .bar |  | base | offen |  |
 | .bbar |  | base | offen |  |
@@ -905,8 +905,8 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | .dlg-body |  | bean:sheet | umgezogen (v6/beans/sheet/bean.css, Schritt 2.5) |  |
 | .dlg-foot |  | bean:sheet | umgezogen (v6/beans/sheet/bean.css, Schritt 2.5) |  |
 | .dlg-head |  | bean:sheet | umgezogen (v6/beans/sheet/bean.css, Schritt 2.5) |  |
-| .docked |  | bean:splitview | offen |  |
-| .dragging |  | bean:scrollview | offen |  |
+| .docked |  | bean:splitview | umgezogen (v6/beans/splitview/bean.css, Schritt 2.5) |  |
+| .dragging |  | bean:scrollview | umgezogen (v6/beans/scrollview/bean.css, Schritt 2.5) |  |
 | .emoji-row |  | bean:emojibar | offen |  |
 | .fade-leading |  | bean:segmentedcontrol | offen |  |
 | .fade-trailing |  | bean:segmentedcontrol | offen |  |
@@ -930,7 +930,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | .hr |  | bean:sheet | umgezogen (v6/beans/sheet/bean.css, Schritt 2.5) |  |
 | .ic |  | base | offen |  |
 | .ict |  | base | offen |  |
-| .idle |  | bean:scrollview | offen |  |
+| .idle |  | bean:scrollview | umgezogen (v6/beans/scrollview/bean.css, Schritt 2.5) |  |
 | .ilist |  | flow | offen |  |
 | .irow |  | flow | offen |  |
 | .k |  | base | offen |  |
@@ -948,7 +948,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | .link |  | bean:swipeactions | offen |  |
 | .live-region |  | bean:liveregion | offen |  |
 | .ln |  | app | offen |  |
-| .locked |  | bean:scrollview | offen |  |
+| .locked |  | bean:scrollview | umgezogen (v6/beans/scrollview/bean.css, Schritt 2.5) |  |
 | .ltitle |  | bean:sidebarlist | offen |  |
 | .menu |  | bean:menu | umgezogen (v6/beans/menu/bean.css, Schritt 2.5) |  |
 | .mi |  | bean:menu | umgezogen (v6/beans/menu/bean.css, Schritt 2.5) |  |
@@ -957,25 +957,25 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | .mit-loch |  | bean:menu | umgezogen (v6/beans/menu/bean.css, Schritt 2.5) |  |
 | .muted |  | base | offen |  |
 | .natsw |  | bean:sidebarlist | offen |  |
-| .nav-faehrt |  | bean:splitview | offen |  |
-| .nav-fest |  | bean:splitview | offen |  |
-| .nav-schiebt |  | bean:splitview | offen |  |
-| .nav-schleier |  | bean:splitview | offen |  |
-| .nav-seite |  | bean:splitview | offen |  |
-| .nav-zieht |  | bean:splitview | offen |  |
+| .nav-faehrt |  | bean:splitview | umgezogen (v6/beans/splitview/bean.css, Schritt 2.5) |  |
+| .nav-fest |  | bean:splitview | umgezogen (v6/beans/splitview/bean.css, Schritt 2.5) |  |
+| .nav-schiebt |  | bean:splitview | umgezogen (v6/beans/splitview/bean.css, Schritt 2.5) |  |
+| .nav-schleier |  | bean:splitview | umgezogen (v6/beans/splitview/bean.css, Schritt 2.5) |  |
+| .nav-seite |  | bean:splitview | umgezogen (v6/beans/splitview/bean.css, Schritt 2.5) |  |
+| .nav-zieht |  | bean:splitview | umgezogen (v6/beans/splitview/bean.css, Schritt 2.5) |  |
 | .note |  | base | offen |  |
 | .off |  | base | offen |  |
 | .ok |  | base | offen |  |
 | .on |  | base | offen |  |
 | .page |  | bean:quicklook | offen |  |
 | .pair |  | base | offen |  |
-| .phone |  | bean:splitview | offen |  |
-| .pnav-head |  | bean:splitview | offen |  |
+| .phone |  | bean:splitview | umgezogen (v6/beans/splitview/bean.css, Schritt 2.5) |  |
+| .pnav-head |  | bean:splitview | umgezogen (v6/beans/splitview/bean.css, Schritt 2.5) |  |
 | .pop |  | bean:menu | umgezogen (v6/beans/menu/bean.css, Schritt 2.5) |  |
 | .primary |  | bean:commands | offen |  |
 | .red |  | bean:commands | offen |  |
 | .reset |  | bean:scrollview | offen |  |
-| .rolle |  | bean:scrollview | offen |  |
+| .rolle |  | bean:scrollview | umgezogen (v6/beans/scrollview/bean.css, Schritt 2.5) |  |
 | .round |  | bean:commands | offen |  |
 | .rt |  | base | offen |  |
 | .runter |  | bean:keyboardlayoutguide | offen |  |
@@ -1014,9 +1014,9 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | .tiles |  | bean:presentation | umgezogen (v6/beans/presentation/bean.css, Schritt 2.5) |  |
 | .titled |  | bean:sidebarlist | offen |  |
 | .trailing |  | bean:segmentedcontrol | offen |  |
-| .ts-ax |  | bean:scrollview | offen |  |
-| .ts-gross |  | bean:scrollview | offen |  |
-| .ts-um |  | bean:scrollview | offen |  |
+| .ts-ax |  | bean:scrollview | umgezogen (v6/beans/scrollview/bean.js, Schritt 2.5) |  |
+| .ts-gross |  | bean:scrollview | umgezogen (v6/beans/scrollview/bean.js, Schritt 2.5) |  |
+| .ts-um |  | bean:scrollview | umgezogen (v6/beans/scrollview/bean.js, Schritt 2.5) |  |
 | .ttl |  | base | offen |  |
 | .txt |  | base | offen |  |
 | .unavailable |  | flow | offen |  |
@@ -1029,7 +1029,7 @@ Jede Gruppe mit den Kapiteln der Zentralkern-Architektur und den Schritten des U
 | .wide |  | bean:sheet | umgezogen (v6/beans/sheet/bean.css, Schritt 2.5) |  |
 | .wischt |  | bean:segmentedcontrol | offen |  |
 | .word |  | app | offen |  |
-| .wrap |  | bean:swipeactions | offen |  |
+| .wrap |  | bean:swipeactions | umgezogen (v6/beans/swipeactions/bean.css, Schritt 2.5) |  |
 | .zu-geist |  | bean:menu | umgezogen (v6/beans/menu/bean.css, Schritt 2.5) |  |
 
 ## Sichtbare Texte

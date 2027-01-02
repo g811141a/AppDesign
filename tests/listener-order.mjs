@@ -20,7 +20,7 @@ function spy() {
   const log = window.__order = { added: [], runs: [] }, add = EventTarget.prototype.addEventListener, remove = EventTarget.prototype.removeEventListener, map = new WeakMap(); let current = null;
   const target = t => t === window ? 'window' : t === document ? 'document' : t === window.visualViewport ? 'visualViewport' : null;
   // Namen, die im Umbau andere wurden, zählen gleich
-  const label = fn => (fn.name && fn.name !== 'handler' ? fn.name : String(fn).replace(/\s+/g, ' ').replace(/scrollview\.element|bean\.element|viewport\.element/g, 'ELEMENT').replace(/keepTurning\(\)|viewport\.turning/g, 'TURNING').replace(/measurement\?\.an|eventLog\.active/g, 'LOG')).slice(0, 110);
+  const label = fn => (fn.name && fn.name !== 'handler' ? fn.name : String(fn).replace(/\s+/g, ' ').replace(/scrollview\.element|bean\.element|viewport\.element/g, 'ELEMENT').replace(/keepTurning\(\)|viewport\.turning/g, 'TURNING').replace(/navZug|navDrag/g, 'DRAG').replace(/z\?\.(aktiv|active)\b/g, 'z?.ACTIVE').replace(/measurement\?\.an|eventLog\.active/g, 'LOG')).slice(0, 110);
   EventTarget.prototype.addEventListener = function (type, fn, o) {
     const where = target(this ?? window); if (!where || !['resize', 'scroll'].includes(type) || typeof fn !== 'function') return add.call(this ?? window, type, fn, o);
     const capture = !!(typeof o === 'object' ? o?.capture : o), name = `${where} ${type}${capture ? ' (Einfangphase)' : ''}: ${label(fn)}`; log.added.push(name);
