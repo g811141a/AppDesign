@@ -1,0 +1,7 @@
+/* Farben ‚Schiefer‘: hell, dunkel und ‚Kontrast erhöhen‘ gehören immer zusammen */
+:root[data-color="slate"] { --bg: #eef1f4; --card: #ffffff; --ink: #14202b; --muted: #55636f; --accent: #0b6b78; --accent-fill: #0b6b78; --accent-ink: #ffffff; }
+:root[data-color="slate"].ad-appearance-dark { --bg: #000000; --card: #1d2429; --ink: #ffffff; --muted: #a9b6c0; --accent: #5cc4d3; }
+@media (prefers-contrast: more) {
+  :root[data-color="slate"] { --muted: #36424c; --accent: #074b55; --accent-fill: #074b55; }
+  :root[data-color="slate"].ad-appearance-dark { --muted: #d3dce2; --accent: #8fe0ec; }
+}

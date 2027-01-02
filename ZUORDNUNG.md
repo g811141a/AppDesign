@@ -579,3 +579,27 @@ nicht nachträglich vergeben (G2); die Schema-Prüfung meldet jede andere Lücke
 | A-08 | APD-8 | nie vergeben |
 | T-22 | RLB-22 | nie vergeben |
 | T-61 | RLB-61 | nie vergeben |
+
+## 9. Ordner und Dokumente
+
+Seit dem 31.12.2026 heißen Ordner und Dokumente von AppDesign anders (APD-149, Umsetzungsplan Schritt 1.6). Umbenannt hat sie
+`tools/rename-paths.mjs`, mit allen Verweisen in lebenden Dateien. **Unverändert bleiben** die festen Fassungen in `fassung/`,
+`v4/`, `v5/`, der Code in `v6/`, CHANGELOG, Versionsgeschichten, ‚Erledigt‘ im Backlog, `VERLAUF.md` und die Arbeitsdokumente
+früherer Sitzungen. Nennen sie einen alten Namen, gilt diese Tabelle: Der Rest des Pfads ist gleich geblieben. Der Ordner
+`fassung` behält seinen Namen bis `releases/` (ab 6.0.0).
+
+| alt | neu | Erklärung |
+|---|---|---|
+| `arbeit/umbau/` | `notes/rebuild/` | Plan, Bestandsliste und Skripte des Umbaus |
+| `arbeit/` | `notes/` | Arbeitsdokumente |
+| `werkzeug/` | `tools/` | Werkzeuge |
+| `katalog/entwurf/` | `catalog/drafts/` | Beans im Entwurf |
+| `katalog/` | `catalog/` | Bean-Katalog, die alte Adresse leitet weiter |
+| `vorlage/` | `template/` | App-Vorlage, in den festen Fassungen weiter `vorlage/` |
+| `apple-referenz/` | `references/` | Vergleichsbilder |
+| `tests/messungen/` | `tests/recordings/` | Messungen vom Gerät |
+| `README - Zentralkern-Architektur.md` | `Zentralkern-Architektur.md` | das Zielbild |
+| `README - Zusammenarbeit allgemein.md` | `Zusammenarbeitsmodell.md` | in den festen Fassungen weiter unter dem alten Namen |
+| `README - Zusammenarbeit Versionsgeschichte.md` | `Zusammenarbeitsmodell Versionsgeschichte.md` | |
+| `README - Designrichtlinie allgemein.md` | `Designmodell.md` | in den festen Fassungen weiter unter dem alten Namen |
+| `README - Designrichtlinie allgemein Versionsgeschichte.md` | `Designmodell Versionsgeschichte.md` | |

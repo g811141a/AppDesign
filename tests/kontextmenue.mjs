@@ -1,9 +1,9 @@
-// AppDesign 4.34.0 (zuletzt 4.68.0) · Prüfung der Kontextmenüs in der Seitenleiste bzw. Startliste (Regel R-4.2, Designrichtlinie allgemein 15.4).
+// AppDesign 4.34.0 (zuletzt 4.68.0) · Prüfung der Kontextmenüs in der Seitenleiste bzw. Startliste (Regel R-4.2, Designmodell 15.4).
 // Drückt lange auf jede sichtbare Kachel und prüft: Menü ganz sichtbar und nicht abgeschnitten, nicht über bzw. hinter der
 // Backup-Kachel (ohne Kachel, seit 4.34.0: nicht über der Offline-Zeile), die Kachel bleibt sichtbar; ohne Platz daneben (iPhone)
-// linksbündig unter der Kachel, reicht der Platz darunter nicht, darüber. Seit 4.67.0 (APD-143/L-1, L-3, L-4, L-6; arbeit/APD-143 Wortlaut und
+// linksbündig unter der Kachel, reicht der Platz darunter nicht, darüber. Seit 4.67.0 (APD-143/L-1, L-3, L-4, L-6; notes/APD-143 Wortlaut und
 // Testfall-Liste.md): die Liste bleibt beim Öffnen und Schließen stehen (Rollstand und Lage der Kachel wie vorher) – nur wenn das Menü weder unter
-// noch über der Kachel ganz passt (z. B. große Schrift), darf sie rücken (Rückfall). Seit 4.68.0 (RLB-125, arbeit/0153 RLB-125 Kontextmenue iPhone quer.md):
+// noch über der Kachel ganz passt (z. B. große Schrift), darf sie rücken (Rückfall). Seit 4.68.0 (RLB-125, notes/0153 RLB-125 Kontextmenue iPhone quer.md):
 // passt es weder darunter noch darüber und ist die Kachel mindestens doppelt so breit wie das Menü (iPhone quer), steht es rechtsbündig auf der Kachel,
 // oben bündig mit ihr bzw. ganz über der Backup-Kachel – die Liste bleibt stehen; nur dann ist diese Lage erlaubt.
 // Einbinden im Prüfskript der App (Seite mit sichtbarer Seitenleiste bzw. Startliste):

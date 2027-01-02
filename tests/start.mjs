@@ -73,7 +73,7 @@ export async function checkSpeicherAlt(p, { vorlage, schluessel, where = '' }) {
   if (kanonisch(JSON.parse(r.wert || 'null')) !== kanonisch(v.speicher)) E(`Speicher ‚${schluessel}‘ nach dem Start anders als mit ${v.app} (AppDesign ${v.appdesign})`);
   return errors;
 }
-// APD-142/T-34 (seit 5.11.0, AD-Bean storage, Designrichtlinie 1 und 15.4): beim Start fordert die App den dauerhaften Speicher an – genau einmal
+// APD-142/T-34 (seit 5.11.0, AD-Bean storage, Designmodell 1 und 15.4): beim Start fordert die App den dauerhaften Speicher an – genau einmal
 // (navigator.storage.persist()), nicht, wenn er schon gewährt ist (persisted); der Satz zum Speicher im Mehr-Menü (menu) folgt dem Ergebnis. navigator.storage
 // ist nachgebildet (addInitScript), je Fall eine neue Seite in einem eigenen Kontext (gleiche Größe) mit der Adresse und dem localStorage von p.
 //   t.liste(await checkPersist(p, { where: 'iPad quer' }));

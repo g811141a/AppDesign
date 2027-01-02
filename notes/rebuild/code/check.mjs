@@ -1,0 +1,110 @@
+// Prüft den Code aus der Zentralkern-Architektur ohne Browser (läuft in tools/concept-code.mjs --check). Mit Browser: browser.mjs
+//   node notes/rebuild/code/check.mjs [--file select.js]     mit --file nur, was diese Datei prüft (so ruft es tools/mutation.mjs auf); prüft sie nichts, ist es rot
+// Ist ein Teil gebaut, zieht seine Prüfung zur Bean oder zum Werkzeug um und wird hier gelöscht. Teile, deren Datei weg ist, werden übersprungen.
+import { readFileSync, existsSync } from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert/strict'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
+const at = f => new URL(f, import.meta.url), read = f => readFileSync(at(f), 'utf8'), json = f => JSON.parse(read(f));
+const load = (f, n) => vm.runInThisContext(`(() => { ${read(f)}\nreturn ${n}; })()`);
+const only = process.argv[2] === '--file' ? process.argv[3] : null; let red = 0, count = 0;
+async function part(name, files, run) {
+  if (only && !files.includes(only)) return;
+  if (files.some(f => !existsSync(at(f)))) return console.log(`– ${name}: übersprungen, umgezogen`);
+  try { await run(); count++; console.log(`✓ ${name}`); } catch (e) { red++; console.log(`✗ ${name}: ${e.message.replace(/\s*\n\s*/g, ' ').slice(0, 300)}`); }
+}
+const is = (n, a, b) => assert.equal(JSON.stringify(a), JSON.stringify(b), n);
+
+await part('Paket einer App', ["needed.js", "cards.json", "app.js"], async () => {
+  const neededBeans = load('needed.js', 'neededBeans');
+  const cards = json('cards.json'), pack = eval('(' + /uses: (\[[^\]]*\])/.exec(read('app.js'))[1] + ')');
+  const n = neededBeans(cards, pack); for (const id of n) for (const q of cards[id].requires) assert.ok(n.indexOf(q) < n.indexOf(id));
+  assert.deepEqual(neededBeans({ form: { requires: ['decimal', 'field'] }, decimal: { requires: ['field'] }, field: { requires: [] }, backup: { requires: [] } }, ['form', 'decimal']), ['field', 'decimal', 'form']);   // jede einmal, sonst nichts
+  assert.throws(() => neededBeans(cards, ['decimall']), /app.js nennt ‚decimall‘/);
+});
+
+await part('Prüfauswahl', ["select.js"], async () => {
+  const selectTests = load('select.js', 'selectTests');
+  const s = { field: { requires: [] }, decimal: { requires: ['field'] }, form: { requires: ['decimal'] }, backup: { requires: [] } };
+  assert.deepEqual(selectTests(s, ['decimal']).run, ['decimal', 'form']); assert.equal(selectTests(s, ['fremd']).run.length, 4);
+  for (const [why, reason] of [[{ sharedChanged: true }, /Grundlage/], [{ browserChanged: true }, /Prüf-Browser/], [{ sinceFull: 5 }, /fünf Versionen/]]) { const r = selectTests(s, ['decimal'], why); assert.equal(r.run.length, 4); assert.match(r.reason, reason); }
+  assert.equal(selectTests(s, ['decimal'], { sinceFull: 4 }).run.length, 2);
+  assert.equal(selectTests(s, ['decimal']).reason, 'geändert oder abhängig'); assert.equal(selectTests(s, ['fremd']).reason, 'Änderung nicht zuzuordnen');
+  assert.equal(selectTests(s, ['decimal', 'fremd']).run.length, 4);                                            // eine unbekannte genügt
+  assert.deepEqual(selectTests({ c: { requires: ['b'] }, b: { requires: ['a'] }, a: { requires: [] } }, ['a']).run, ['a', 'b', 'c']);   // über Umwege, egal in welcher Reihenfolge
+});
+
+await part('Farbpaare', ["pairs.js"], async () => {
+  const checkPairs = load('pairs.js', 'checkPairs');
+  const hell = { bg: '#f2f2f7', card: '#ffffff', ink: '#1c1c1e', muted: '#6e6e73', 'accent-fill': '#007aff', 'accent-ink': '#ffffff', 'danger-fill': '#d70015', 'danger-ink': '#ffffff', done: '#e1f4e6', 'done-ink': '#1b6e30', warning: '#fdecd8', 'warning-ink': '#8f4500', error: '#fde6e4', 'error-ink': '#a8221b', info: '#e8e8ed', 'info-ink': '#4c4c52' };
+  const dunkel = { bg: '#000000', card: '#242426', ink: '#ffffff', muted: '#aeaeb2', 'accent-fill': '#0a84ff', 'accent-ink': '#ffffff', 'danger-fill': '#d70015', 'danger-ink': '#ffffff', done: '#17361f', 'done-ink': '#6fdc88', warning: '#3f2b0e', 'warning-ink': '#ffb957', error: '#47211f', 'error-ink': '#ff958e', info: '#3e3e42', 'info-ink': '#d0d0d5' };
+  assert.deepEqual(checkPairs(hell), []); assert.deepEqual(checkPairs(dunkel), []);
+  assert.equal(checkPairs(hell, true).length, 1); assert.deepEqual(checkPairs({ ...hell, 'accent-fill': '#0040dd' }, true), []);
+  assert.match(checkPairs({ ...hell, 'done-ink': '#6fdc88' }).join(), /done-ink auf done: 1\.\d : 1, nötig 4.5 : 1/);
+  const { info, ...ohne } = hell; assert.deepEqual(checkPairs(ohne), ['info fehlt']);
+  const { 'info-ink': ink, ...ganz } = ohne; assert.deepEqual(checkPairs(ganz), ['info und info-ink fehlt']);
+  const { contrast, PAIRS, checkPairs: same } = load('pairs.js', '{ contrast, PAIRS, checkPairs }'), k = (x, y) => Number(contrast(x, y).toFixed(3));   // nach der Formel der WCAG gerechnet
+  assert.deepEqual([k('#000000', '#ffffff'), k('#ffffff', '#777777'), k('#0000ff', '#ff0000'), k('#00ff00', '#00ff00')], [21, 4.478, 2.149, 1]);
+  PAIRS.push(['card', 'ink', contrast(hell.card, hell.ink)]); assert.deepEqual(same(hell), []);                       // genau der Mindestwert genügt
+});
+
+await part('Texte vollständig', ["check-texts.js"], async () => {
+  const c = vm.createContext({ Intl, console, setTimeout, structuredClone, DOMException, AbortController }), T = { de: json('texts/de.json'), en: json('texts/en.json') };
+  for (const f of ["check-texts.js"]) vm.runInContext(read(f).replace(/^const /gm, 'var '), c);
+  is('Texte vollständig', c.checkTexts(T), []);
+  const k = structuredClone(T); delete k.en['trip.title']; k.en['trip.progress'] = '{done} packed'; is('Gegenprobe Texte', c.checkTexts(k), ['‚trip.title‘ fehlt in en', '‚trip.progress‘ hat verschiedene Platzhalter']);
+  is('andere Reihenfolge der Platzhalter ist erlaubt', c.checkTexts({ de: { a: '{done} von {all}' }, en: { a: 'of {all}, {done}' } }), []);
+  is('gleich viele, aber andere Platzhalter', c.checkTexts({ de: { a: '{done}' }, en: { a: '{all}' } }), ['‚a‘ hat verschiedene Platzhalter']);
+  is('fehlt in zwei Sprachen', c.checkTexts({ de: { a: 'x' }, en: {}, fr: {} }), ['‚a‘ fehlt in en, fr']);
+});
+
+await part('Offline-Dateien', ["own-cache.js"], async () => {
+  const c = vm.createContext({ Intl, console, setTimeout, structuredClone, DOMException, AbortController }), T = { de: json('texts/de.json'), en: json('texts/en.json') };
+  for (const f of ["own-cache.js"]) vm.runInContext(read(f).replace(/^const /gm, 'var '), c);
+  is('Offline-Dateien', c.oldCaches(['reiselogbuch@3.83.0', 'packliste@1.0.0', 'packliste@1.1.0', 'packliste-pro@1.0.0'], 'packliste', '1.1.0'), ['packliste@1.0.0']);
+});
+
+await part('Beispiel Packliste', ["app.js", "rules.js", "../../../v6/flow/texts.js"], async () => {
+  const c = vm.createContext({ Intl, console, setTimeout, structuredClone, DOMException, AbortController }), T = { de: json('texts/de.json'), en: json('texts/en.json') };
+  for (const f of ["../../../v6/flow/texts.js"]) vm.runInContext(read(f).replace(/^const /gm, 'var '), c);
+  const t = (chosen, device) => c.createTexts({ tables: T, chosen, device });
+  // Beispiel-App: Beschreibung läuft, jeder Schlüssel hat einen Text in beiden Sprachen
+  let D; vm.runInContext(read('rules.js').replace('const rules', 'var rules'), c); c.AD = { createApplication: d => { D = d; return { launch() {} }; } }; vm.runInContext(read('app.js').replace('const app', 'var app'), c);
+  const keys = []; for (const m of [D.model, D.model.items]) { keys.push(m.entry); for (const [f, o] of Object.entries(m.fields)) { keys.push(`${m.entry}.${f}`); if (o.required) keys.push(`${m.entry}.${f}.required`); } } keys.push(...D.commands.map(x => x.id));
+  is('App: alle Texte da', keys.filter(k => !T.de[k] || !T.en[k]), []);
+  const en = t('en', []), trip = { days: 10, items: [{ title: 'Socks', perDay: 1, max: 7, packed: true }, { title: 'Pass' }] };
+  is('App: Zeile und Inhalt', [D.list.detail(trip, en), D.detail.sections(trip, en)[0].items.map(D.detail.sections(trip, en)[0].row)], ['1 of 2 packed', [{ title: 'Pass', value: '1 piece' }, { title: 'Socks', value: '7 pieces', checked: true }]]);
+  D.commands[0].execute(trip, { data: { update: (x, f) => f(x) } }); is('App: Befehl', trip.items.map(x => x.packed), [false, false]);
+});
+
+await part('Gemeinsame Wörter', ["words.js", "check-words.js"], async () => {
+  const c = vm.createContext({}); vm.runInContext((read('words.js') + read('check-words.js')).replace(/^const /gm, 'var '), c);
+  const texts = { de: { 'trip.unpack': 'Alles auspacken' }, en: { 'trip.unpack': 'Unpack all' } };
+  const L = (co, l, e) => c.commandLabel(co, l, texts, e);
+  is('gleiches Wort in jeder App', [L({ id: 'trip.delete', role: 'delete' }, 'de'), L({ id: 'trip.delete', role: 'delete' }, 'de', 'Reiselogbuch'), L({ id: 'x', role: 'delete' }, 'de', 'Packliste'), L({ id: 'x', role: 'delete' }, 'en', 'packing list')], ['Löschen', 'Reiselogbuch löschen', 'Packliste löschen', 'Delete packing list']);
+  is('eigenes Wort der App', [L({ id: 'trip.unpack' }, 'de'), L({ id: 'trip.unpack' }, 'en')], ['Alles auspacken', 'Unpack all']);
+  is('richtig', c.checkWords({ app: 'packliste', commands: [{ id: 'trip.unpack', icon: 'rotate-ccw' }, { id: 'trip.delete', role: 'delete' }], texts }), []);
+  // Jede gemeinsame Aktion ist vollständig: Icon, Wort in beiden Sprachen, und mit Eintrag steht dasselbe Wort dabei
+  const actions = Object.entries(vm.runInContext('ACTIONS', c)); is('Aktionen', actions.map(([n]) => n), ['delete', 'remove', 'discard', 'reset']);
+  for (const [n, x] of actions) { assert.match(x.icon, /^[a-z-]+$/, `Icon von ${n}`); for (const l of ['de', 'en']) { assert.match(x[l], /^\p{Lu}\p{L}+$/u, `Wort von ${n}, ${l}`); const long = L({ id: 'x', role: n }, l, 'Reise 7'); assert.ok(long.includes('Reise 7') && long.toLowerCase().includes(x[l].toLowerCase()), `${n}, ${l}: ${long}`); } }
+  is('Rolle und Papierkorb', c.checkWords({ app: 'packliste', commands: [{ id: 'trip.delete', role: 'delete', icon: 'trash' }], texts }), []);
+  const p = (n, cmd, t, e) => is(n, c.checkWords({ app: 'packliste', commands: [cmd], texts: t }), e);
+  p('Gegenprobe: ‚Liste löschen‘ ohne Rolle', { id: 'a' }, { de: { a: 'Liste löschen' }, en: { a: 'Clear' } }, ['packliste: ‚Liste löschen‘ ist die Aktion ‚delete‘, Rolle angeben oder anderes Wort wählen']);
+  p('Gegenprobe: nur im Englischen falsch', { id: 'a' }, { de: { a: 'Leeren' }, en: { a: 'Remove all' } }, ['packliste: ‚Remove all‘ ist die Aktion ‚remove‘, Rolle angeben oder anderes Wort wählen']);
+  p('Gegenprobe: Papierkorb ohne Rolle', { id: 'a', icon: 'trash' }, { de: { a: 'Weg damit' }, en: { a: 'Away' } }, ['packliste: ‚a‘ zeigt den Papierkorb ohne Rolle']);
+  p('Gegenprobe: eigenes Wort trotz Rolle', { id: 'a', role: 'delete' }, { de: { a: 'Tilgen' }, en: {} }, ['packliste: ‚a‘ hat eine Rolle, das Wort kommt aus AppDesign']);
+  p('Gegenprobe: unbekannte Rolle', { id: 'a', role: 'erase' }, { de: {}, en: {} }, ['packliste: Rolle ‚erase‘ gibt es nicht']);
+  p('kein Fehlalarm bei ‚Löschwasser‘', { id: 'a' }, { de: { a: 'Löschwasser prüfen' }, en: { a: 'Check water' } }, []);
+});
+
+await part('Fachregeln', ["run-rules.mjs", "rules.js", "rules.cases.json"], async () => {
+  const run = spawnSync(process.execPath, [fileURLToPath(at('run-rules.mjs'))], { cwd: fileURLToPath(at('.')), encoding: 'utf8' });
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  // Grenzfälle, die in den Beispielen nicht stehen
+  const rules = load('rules.js', 'rules'), low = [{ field: 'max', text: 'item.max.low' }];
+  is('Fortschritt', [[], [{ packed: true }], [{ packed: true }, {}]].map(x => rules.progress(x).complete), [false, true, false]);
+  is('Stückzahl', [rules.quantity({ count: 4 }, 5), rules.quantity({ perDay: 1, max: 0 }, 5)], [4, 0]);
+  is('Höchstzahl', [{ max: 1 }, { perDay: 2 }, { perDay: 2, max: null }, { perDay: 2, max: 2 }, { perDay: 2, max: 0 }, { max: -1 }].map(rules.check), [[], [], [], [], low, low]);
+  const list = [{ title: 'Zelt' }, { title: 'Ärmel', packed: true }, { title: 'Öl' }, { title: 'Anorak', packed: true }];
+  is('Offene zuerst, dann nach Bezeichnung', rules.sorted(list, 'de').map(x => x.title), ['Öl', 'Zelt', 'Anorak', 'Ärmel']); is('die Liste selbst bleibt, wie sie ist', list[0].title, 'Zelt');
+});
+
+if (only && !count && !red) { red++; console.log(`✗ ${only}: dafür gibt es keine Prüfung`); }
+console.log(red ? `${red} rot` : `Code des Konzepts: ${count} Teile in Ordnung`); process.exitCode = red ? 1 : 0;

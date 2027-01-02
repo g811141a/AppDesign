@@ -1,0 +1,9 @@
+/* ‚Über diese App‘ und technische Auskunft (flow/aboutpage.js, Zentralkern-Architektur 16.2): Zeilen mit Name und Wert in der Liste .ilist, über die ganze Breite des Fensters */
+.ilist.ad-about { width: auto; margin: 0 0 16px; }
+.ad-about .irow { min-height: calc(44px * var(--fb)); padding-block: 8px; justify-content: space-between; }
+.ad-about :is(dt, dd) { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.ad-about dd { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.ad-about dd:empty { display: none; }
+.ad-about-title { margin: 20px 16px 6px; font-size: var(--t-subhead); font-weight: 400; color: var(--muted); }
+.ad-about-hint { margin: -8px 16px 16px; }
+.ad-about-action { display: flex; margin: 0 0 16px; }

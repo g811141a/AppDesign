@@ -1,0 +1,59 @@
+{
+  "id": "commands",
+  "title": "Befehle",
+  "area": "Aktionen und Menüs",
+  "summary": "Die App beschreibt Befehle – was es gibt und wann es möglich ist –, nicht die Schaltflächen. Derselbe Befehl erscheint je Ort anders: im Menü gedimmt, im Kontextmenü und beim Wischen fehlt er, zerstörend steht er rot zuletzt.",
+  "since": "5.0.0",
+  "scope": "use",
+  "requires": ["presentation"],
+  "optional": [],
+  "ports": [],
+  "settings": {
+    "presentation": { "default": null, "text": "Der Stapel, über den die Menüs der Kopfzeile erscheinen." },
+    "context": { "default": {  }, "text": "Zustand der App, den validate und execute bekommen (z. B. { selection })." }
+  },
+  "readOnly": {
+    "ids": "Die Kennungen aller Befehle."
+  },
+  "methods": {
+    "add(command)": "{ id, label, icon, subtitle, shortTitle, role, validate(ctx) → { enabled, hidden, state, label, subtitle }, execute(ctx) }; subtitle steht grau unter dem Namen, nur im Menü.",
+    "menu(id, children, { label, icon })": "Menü aus Befehlen; Gruppen durch Abstand getrennt, { title, children, singleSelection } ist ein Untermenü; ein Eintrag einer Gruppe auch { items: (ctx, place) => [...] } – fertige Einträge anderer Beans oder eine graue Zeile.",
+    "execute(id, ctx)": "Führt den Befehl aus, wenn er möglich ist.",
+    "validate(id, ctx)": "Fragt { enabled, hidden, state, label }.",
+    "revalidate(id)": "Fragt neu und zeichnet Kopfzeilen und offene Menüs neu.",
+    "items(id, { place, ctx })": "Einträge eines Menüs für menu, context oder swipe (Darstellung je Ort, H-7).",
+    "toolbar(element, entries, { label })": "Kopfzeile aus Befehlen und Menüs; Eintrag: Kennung, Feld = Gruppe in einer Kapsel, oder { command, id, title, prominent, align }; bei offenem Menü wirkt jede andere Schaltfläche beim ersten Tipp (Durchlass, R-1.4)."
+  },
+  "events": {
+    "change": "Nach revalidate – { id }.",
+    "execute": "Ein Befehl läuft – { id }."
+  },
+  "rules": [
+    { "id": "R-3.8", "title": "Gesperrt und Abbrechen", "text": "Gesperrt und Abbrechen: gesperrte Schaltflächen, Schalter und Options-Kapseln 40 % Deckkraft; ‚Abbrechen‘ ohne Icon, normale Schrift", "check": "hig.mjs – masseStile (jede Ansicht, jedes Fenster, nach jedem Schritt)" },
+    { "id": "R-4.1", "see": "menu" },
+    { "id": "R-4.10", "title": "Menütexte", "text": "Menütexte: kein ‚…‘ am Ende eines Menüpunkts; in einer Gruppe haben alle Punkte ein Icon oder keiner; ein Kontextmenü hat höchstens 3 Gruppen und zeigt keine gesperrten Punkte (ausblenden statt grau)", "check": "hig.mjs – texteMenues (jedes offene Menü und Untermenü nach jedem Schritt; jedes Kontextmenü in kontextmenue.mjs)" },
+    { "id": "R-4.11", "title": "Menüpunkt und Fenster heißen gleich", "text": "Menüpunkt und Fenster heißen gleich: öffnet ein Menüpunkt ein Fenster, ist der Fenstertitel der Text des Menüpunkts; Systembeschriftungen bleiben", "check": "ablauf.mjs – checkMenueFenster (jeden Menüpunkt mit Fenster antippen)" },
+    { "id": "R-4.12", "title": "Erst fragen, dann zerstören", "text": "Erst fragen, dann zerstören: jede Lösch-, Ersetz- oder Rücksetz-Aktion (roter Menüpunkt, Schaltfläche mit ‚Löschen‘, ‚Entfernen‘, ‚Ersetzen‘, ‚Zurücksetzen‘) zeigt zuerst die Sprechblase (R-4.3); bis zur Bestätigung ändert sich nichts, ‚Abbrechen‘ lässt alles, wie es war. Ausgenommen ist das Löschen nach ‚Zuletzt gelöscht‘ (R-7.10): es lässt sich rückgängig machen und fragt nicht", "check": "ablauf.mjs – checkErstFragen (jede solche Aktion in jeder Ansicht antippen, Speicher vorher und nachher vergleichen; Menüpunkte an red, Schaltflächen an ihrem Text bzw. aria-label; eine Aktion nach ‚Zuletzt gelöscht‘ fragt nicht, der Eintrag liegt danach dort)" },
+    { "id": "R-4.14", "title": "Nicht verfügbare Menüpunkte", "text": "Nicht verfügbare Menüpunkte: In einem Menü (z. B. Mehr, Ausgabe) bleibt ein Menüpunkt, der gerade nicht ausführbar ist, an seiner Stelle sichtbar: blass, nicht antippbar (disabled), mit dem Grund als grauer Unterzeile (z. B. ‚Gesperrt‘). Er wird nicht weggelassen. Kontextmenüs (R-4.10) und Wischaktionen zeigen nur ausführbare Aktionen.", "check": "pruefseite.mjs – Teil menue (neuer Fall: blasser Eintrag mit disabled und Unterzeile, Antippen und Eingabetaste lösen nichts aus; Gegenprobe ohne disabled → rot)" },
+    { "id": "R-7.8", "see": "swipeactions" },
+    { "id": "R-1.13", "see": "base" }
+  ],
+  "notes": [
+    "Den Grund, warum ein Befehl gerade nicht geht (R-4.14), gibt validate als subtitle zurück. Liefert validate enabled: false, zeigt das Menü den Punkt blass, im Kontextmenü und beim Wischen fehlt er.",
+    "Rot wird ein Menüpunkt mit role: 'destructive'. Die Bean fragt nicht selbst nach: Die Rückfrage (R-4.12) öffnet execute über die Bean presentation. Die Sprechblase aus R-4.3 ist deren Abfrage.",
+    "Das Fenster aus R-4.11 öffnet ebenfalls execute. Den Titel setzt die App, er muss gleich lauten wie der label des Befehls.",
+    "H-7 ist die Kennung aus der Vorarbeit (APD-149) für: derselbe Befehl, je Ort eine andere Darstellung.",
+    "R-3.8 gilt auch für gesperrte Schaltflächen außerhalb der Kopfzeile. ‚Abbrechen‘ steht in Sprechblasen und Meldungen, nicht in dieser Bean.",
+    "Die Menüs selbst zeichnet die Bean menu, ‚Zuletzt gelöscht‘ (R-7.10) ist die Bean recentlydeleted."
+  ],
+  "sources": [
+    { "title": "UIAction", "url": "https://developer.apple.com/documentation/uikit/uiaction", "checked": "2026-11-26", "text": "Ein Befehl trägt selbst, ob er gesperrt oder eingeschaltet ist, nicht die Schaltfläche, die ihn zeigt. Darauf baut die ganze Bean auf." },
+    { "title": "Build a desktop-class iPad app (WWDC22)", "url": "https://developer.apple.com/videos/play/wwdc2022/10070", "checked": "2026-12-19", "text": "Schaltflächen einer Leiste lassen sich zu Gruppen zusammenfassen. Bei uns wird aus einem Feld von Kennungen in toolbar eine Kapsel." },
+    { "title": "canPerformAction", "url": "https://developer.apple.com/documentation/uikit/uiresponder/canperformaction(_:withsender:)", "checked": "2026-11-26", "text": "Ob ein Befehl möglich ist, wird bei Bedarf erfragt; sagt niemand ja, ist er gesperrt. Ebenso fragt die Bean validate, statt einen gesetzten Zustand zu speichern." },
+    { "title": "validate", "url": "https://developer.apple.com/documentation/uikit/uiresponder/validate(_:)", "checked": "2026-11-26", "text": "Name, Zustand und Merkmale eines Befehls werden unmittelbar vor dem Zeichnen angepasst. Unser validate liefert ebenso label, subtitle, state, enabled und hidden." },
+    { "title": "primaryAction", "url": "https://developer.apple.com/documentation/uikit/uibarbuttonitem/primaryaction", "checked": "2026-11-26", "text": "Eine Schaltfläche der Leiste übernimmt Titel und Bild von ihrem Befehl. In toolbar genügt deshalb die Kennung." },
+    { "title": "ButtonRole", "url": "https://developer.apple.com/documentation/swiftui/buttonrole", "checked": "2026-11-26", "text": "Eine Schaltfläche hat eine Rolle, etwa Abbrechen, Zerstören, Schließen oder Bestätigen. Wir übernehmen role für zerstörende Befehle: Sie stehen rot." },
+    { "title": "The menu bar", "url": "https://developer.apple.com/design/human-interface-guidelines/the-menu-bar", "checked": "2026-11-26", "text": "In der Menüleiste und im Menü bleibt ein nicht möglicher Befehl gedimmt stehen, im Kontextmenü fehlt er. So machen es auch R-4.10 und R-4.14." }
+  ],
+  "deviations": []
+}

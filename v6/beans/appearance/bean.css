@@ -1,0 +1,5 @@
+/* Seit 4.54.0 (APD-120): Schalter ‚Glas‘ aus (seit 5.13.0 html.ad-appearance-reduced-transparency, setzt die AD-Bean appearance; bis 5.12.1 ohne-glas) – deckend wie ‚Transparenz reduzieren‘ */
+:root.ad-appearance-reduced-transparency :is(.ad-scrollview-buttons, .menu, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"], .on)) { -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--shadow-1); }
+:root.ad-appearance-reduced-transparency :is(.ad-scrollview-buttons, .bbar .searchbox input[type=search], .bbar > button:not([aria-pressed="true"], .on)) { background: var(--btn); }
+:root.ad-appearance-reduced-transparency .menu { background: var(--card); box-shadow: var(--shadow-2); }
+:root.ad-appearance-reduced-transparency.ad-appearance-dark .menu { background: var(--menu-bg); }

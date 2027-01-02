@@ -1,12 +1,12 @@
 // AppDesign 5.0.0 · tests/presentation.mjs – AD-Beans presentation (Stapel) und commands (Befehle), R-1.13, R-1.4, R-1.8, R-3.3, R-4.1, R-4.13, R-8.1
-// (seit 5.0.0, APD-149). Testfall-Liste APD-149/S-1 bis S-18 und L-1 bis L-4 (arbeit/APD-149 Grobentwurf V-3.md 5, Ergänzung arbeit/APD-149 0008
-// Testfall-Listen v5.md 4) – bis 5.0.0 das Prüfskript des Musters arbeit/APD-149/muster-pruefen.mjs. Geprüft wird an der Vorführung im Bean-Katalog
-// (katalog/index.html#presentation, Arbeitsstand vN/), nach jedem Schritt die Grundregeln (pruefe.mjs schritt, dieselben Prüfungen wie hig.mjs).
+// (seit 5.0.0, APD-149). Testfall-Liste APD-149/S-1 bis S-18 und L-1 bis L-4 (notes/APD-149 Grobentwurf V-3.md 5, Ergänzung notes/APD-149 0008
+// Testfall-Listen v5.md 4) – bis 5.0.0 das Prüfskript des Musters notes/APD-149/muster-pruefen.mjs. Geprüft wird an der Vorführung im Bean-Katalog
+// (catalog/index.html#presentation, Arbeitsstand vN/), nach jedem Schritt die Grundregeln (pruefe.mjs schritt, dieselben Prüfungen wie hig.mjs).
 //   iPad quer: S-1 bis S-16 (S-10 nach H-9: Escape fragt, Antippen der Abdunkelung tut nichts), L-1 bis L-4, S-17 (navPush leert vorher den Stapel)
 //   iPhone hoch: #presentation öffnet die Startliste; S-17 mit navPush (Menü auf dem Stapel) und navPop (Sprechblase bzw. Menü), Fokus auf dem Seitentitel
 //   iPhone hoch, seit 5.0.0 (APD-151/M-1 bis M-15): das Fenster des Stapels steht wie am iPad in der Mitte – checkSheet (ablauf.mjs) mit ‚Bearbeiten‘,
 //   dazu Fenster ersetzen (M-13, H-3: das alte gleitet als Abbild hinaus, das neue herein)
-//   S-18: commands und presentation stehen im Katalog (gebaut, kein Entwurf) – die Liste der AD-Beans ↔ katalog/ prüft checkBeans (doku.mjs)
+//   S-18: commands und presentation stehen im Katalog (gebaut, kein Entwurf) – die Liste der AD-Beans ↔ catalog/ prüft checkBeans (doku.mjs)
 // Der Katalog kommt über einen eigenen Ursprung (http://katalog.test/, p.route liefert die Dateien aus AppDesign) – so lässt sich für die Gegenproben
 // ui.js per Textersetzung ändern (wie pruefseite.mjs). Gegenproben: PRUEF_GEGENPROBE=presentation:<fall> (lauf.mjs --gegenprobe presentation):
 //   ableitung (S-15: die Ableitung tönt nicht und setzt kein aria-expanded → S-1, S-3 rot), freigabe (S-15: beim Schließen keine Freigabe → S-2, S-3 rot),
@@ -14,7 +14,7 @@
 //   seit 5.18.0 warten (APD-136/Y-17: ein wartender Hinweis geht verloren → S-8 rot; bis 5.17.0 alte-wege, APD-149/S-25). Seit 5.14.0 (APD-149/J-10) S-19: jede Art legt
 //   genau einen Eintrag auf den Stapel, danach ist die Quelle frei (seit 5.18.0 nur über present – die alten Wege sind weg, APD-136 Paket 1); S-24: ein langes Menü des
 //   Stapels rollt mit (R-4.7). Seit 5.18.0 APD-136/Y-17: zwei Hinweise kurz nacheinander, auch bei navPush – der zweite kommt danach, keiner geht verloren.
-// Seit 5.15.0 (APD-149/J-13, Stufe 1; Testfall-Liste arbeit/APD-149 0052 Stufe 1 Schnittstelle Testfall-Liste Bau-Frage.md 3) S-26 bis S-34: Untertitel
+// Seit 5.15.0 (APD-149/J-13, Stufe 1; Testfall-Liste notes/APD-149 0052 Stufe 1 Schnittstelle Testfall-Liste Bau-Frage.md 3) S-26 bis S-34: Untertitel
 // (subtitle, nur im Menü), Lieferanten { items } (Darstellung, Schalter, Versionszeile), Kopfzeile mit Kapsel, title, prominent, id und align (toolbar),
 // Durchlass in der Kapsel, Griff replace und el, dirty ohne shouldDismiss (Standardfrage am x), dismiss mit returnValue, wide auf dem neuen Weg.
 // Einbinden in der App über die Hülle des Katalogs (tests/bean-katalog.mjs, Teil ‚presentation‘):  katalog(pw, { out, teil: process.env.PRUEF_TEIL })
@@ -86,7 +86,7 @@ export async function presentation(pw, { out } = {}) {
     return p;
   };
   const fall = (nr, was, ok) => { if (!ok) t.fehler('APD-149', `${nr} ${was}`); return ok; };
-  const url = ORIGIN + 'katalog/index.html#presentation';
+  const url = ORIGIN + 'catalog/index.html#presentation';
 
   /* ---------- iPad quer: S-1 bis S-16, L-1 bis L-4 ---------- */
   const p = await seite('iPad quer');

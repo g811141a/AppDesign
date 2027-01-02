@@ -1,6 +1,6 @@
 // AppDesign · Safari-Modell (Zusammenarbeit 0 Nr. 20, APD-27): das eine Modell, nach dem alle Prüfungen Safari am iPhone
 // nachbilden. Jede Abweichung vom Gerät wird hier korrigiert, nie nur in einer Prüfung. Grundlage ist die Messung P-57
-// (arbeit/APD-27 Auswertung P-57.md, iOS 26.6.2, Home-Bildschirm); jede Eigenheit steht mit Abschnitt dabei.
+// (notes/APD-27 Auswertung P-57.md, iOS 26.6.2, Home-Bildschirm); jede Eigenheit steht mit Abschnitt dabei.
 // Einbinden im Prüfskript der App (nach dem Laden der Seite; neu laden entfernt das Modell):
 //   import { safariModell } from '../../AppDesign/tests/safari.mjs';
 //   await safariModell(p, 'iPhone hoch');                  // Modell in die Seite setzen (Tastatur zu)
@@ -25,13 +25,13 @@
 // - Nicht nachgebildet: die versetzte Lage fester Leisten in der Zeile eines scroll-Ereignisses (Messartefakt, APD-27 5);
 //   innerHeight schrumpft quer je Fokus um 19 px (APD-27 3, Chromium kann innerHeight nicht ohne neue Seitengröße ändern);
 //   iPad (offsetTop bleibt immer 0, APD-27 4 – dort das Modell nicht einsetzen).
-// Seit 4.28.0 (APD-35, Messung tests/messungen/2026-10-19 iPhone quer Suche Fenster Gesamtausgaben.txt, Zeilen 404–408):
+// Seit 4.28.0 (APD-35, Messung tests/recordings/2026-10-19 iPhone quer Suche Fenster Gesamtausgaben.txt, Zeilen 404–408):
 // - Feld mit Ziffern (inputmode decimal/numeric) quer: die Zifferntastatur lässt 170 statt 126 px sichtbar (Tastatur 232 px).
 // - Antippen eines Felds im Rollbereich, das unter der Tastatur läge: Safari verschiebt den sichtbaren Bereich um den ganzen Raum
 //   (offsetTop 232 = 402 − 170, die Seite selbst rollt nicht) – das Feld bleibt dabei, wo es im Rahmen steht, also unter der
 //   Tastatur, bis die App den Inhalt rollt. Felder in Fenstern: nicht nachgebildet (gemessen 225 bei 276 px Raum, Regel unklar).
 // - spieleAb (tests/abspielen.mjs, APD-31) setzt sichtbare Höhe und offsetTop aus einer Messdatei: __safari.setze({ h, top }).
-// Seit 4.28.1 (APD-36, Testfall-Liste arbeit/APD-36 Testfall-Liste.md APD-36/S-1 bis APD-36/S-4; Messungen 2026-10-20 iPhone hoch und iPad quer, Fenster ‚Ort‘):
+// Seit 4.28.1 (APD-36, Testfall-Liste notes/APD-36 Testfall-Liste.md APD-36/S-1 bis APD-36/S-4; Messungen 2026-10-20 iPhone hoch und iPad quer, Fenster ‚Ort‘):
 // - APD-36/S-1 Jedes Feld mit Fokus unter der künftigen Tastatur – im Inhalt und in Fenstern – verschiebt den sichtbaren Bereich, bis das
 //   Feld in seiner Mitte steht, höchstens um den ganzen Raum (gemessen 403 hoch, 428 iPad quer, 232 quer im Inhalt, 225 von 276 quer
 //   im Fenster; ‚bis zur Mitte‘ passt zu allen vier, ‚so weit wie nötig‘ ergäbe hoch nur 291). Ein Feld darüber verschiebt nichts.
@@ -44,12 +44,12 @@
 // - APD-36/S-5 (Muster APD-36, 20.10.2026): Safari verschiebt nur, wenn das Feld weniger als ABSTAND über der Tastatur endet, dann bis zur
 //   Mitte. Der Schub quer (APD-27 3, 21 px) folgt aus derselben Regel (Suche 62–106 px, sichtbar 126 → Mitte 20 px) und ist kein
 //   eigener Wert mehr. iPad hoch: Tastatur 340 px (gemessen, Muster V3).
-//   ABSTAND gemessen (Muster 2. Fassung, 20.10.2026, arbeit/APD-36 Messungen/): Felder im Fenster 15 px (iPhone quer), 24 px (iPhone
+//   ABSTAND gemessen (Muster 2. Fassung, 20.10.2026, notes/APD-36 Messungen/): Felder im Fenster 15 px (iPhone quer), 24 px (iPhone
 //   hoch, iPad quer) und 40–80 px darüber → nichts; nur die Suche der Kopfzeile quer (0019) bei 20 px → verschoben. 24 = sichere
 //   Seite, bis die Suche im Muster gemessen ist. Felder in Fenstern (dialog): ABSTAND_FENSTER 15 – dort am Gerät gemessen (V1 quer
 //   Ort 67–111 bei sichtbar 126 → nichts); darunter nicht gemessen. Mitte bestätigt: 218 (iPhone hoch), 212 (quer), 362 (iPad quer);
 //   340 iPad hoch = ganzer Raum (Mitte wäre 399).
-// - APD-36/S-6 (Muster 3. Fassung, 20.10.2026 abends, arbeit/APD-36 Testfall-Liste.md 6c): die Grenze ABSTAND gilt nur beim ersten Öffnen der
+// - APD-36/S-6 (Muster 3. Fassung, 20.10.2026 abends, notes/APD-36 Testfall-Liste.md 6c): die Grenze ABSTAND gilt nur beim ersten Öffnen der
 //   Tastatur für ein Feld in einem Rollbereich (Inhalt, Fenster). Sonst stellt Safari das Feld in die Mitte, sobald seine Mitte
 //   unter der Mitte des sichtbaren Bereichs liegt (sichere Seite – darunter nicht gemessen):
 //   (a) Feld außerhalb eines Rollbereichs (Suche der Kopfzeile): quer 50–94 bei sichtbar 126 → 9 px (0019: 62–106 → 20 px);
@@ -71,41 +71,39 @@
 //   456 / 477, Muster 5: 477, dort von Safaris Verschiebung verdeckt: 618 − 428 = 190). Felder im Fenster nie (Ort, 7 von 7).
 // Seit 4.32.1 (APD-71): __safari.aus() nimmt das Modell wieder heraus (echte Werte, keine Tastatur) – für Prüfungen, die es nur für einen
 // Fall brauchen und danach in derselben Seite weiterprüfen (checkSheet B10, B19).
-// Seit 4.38.0 (RLB-103, Messung tests/messungen/2026-10-26 iPhone quer Blatt Ort Quartier.txt, Testfall-Liste arbeit/APD-77 Testfall-Liste.md
+// Seit 4.38.0 (RLB-103, Messung tests/recordings/2026-10-26 iPhone quer Blatt Ort Quartier.txt, Testfall-Liste notes/APD-77 Testfall-Liste.md
 // APD-77/F-17, APD-77/F-18):
 // - Feld in einem Fenster bzw. Blatt, das beim ersten Öffnen der Tastatur ganz über ihr endet: Safari verschiebt nichts (Zeile 520 ff.:
 //   ‚Ort‘ nach dem Rollen der App knapp über der Tastatur, offsetTop bleibt 0) – ABSTAND_FENSTER 0 statt 15.
 // - Was Safari wegen der Tastatur verschiebt (Öffnen, Feld wechseln, Schließen), meldet es im selben Augenblick (Zeile 532 ff.: ‚scroll‘
 //   und ‚vv scroll‘ bei 31711 ms, 167 px; Zeile 541 ff.: Schließen; ebenso die Messung vom 20.10. iPhone hoch, Zeilen 228–244). ‚2 Bilder
 //   später‘ (APD-27 2) gilt nur noch für das Rollen.
-// Seit 4.57.0 (APD-127/W-3, W-7, Messung 08.11.2026 iPhone hoch im Safari-Tab, arbeit/APD-127 Messung und Testfall-Liste.md; Designrichtlinie 13):
+// Seit 4.57.0 (APD-127/W-3, W-7, Messung 08.11.2026 iPhone hoch im Safari-Tab, notes/APD-127 Messung und Testfall-Liste.md; Designmodell 13):
 // - APD-127/W-3 Option auto: iPhone hoch öffnet sich die Tastatur nach dem Fokus erst nach aufVerzug (100 ms; gemessen meldet visualViewport sie
 //   in einem Schritt 95–110 ms nach dem Fokus) statt im nächsten Bild; die Lage beim Fokus (APD-36/S-7) bleibt die beim Fokus.
 // - Nicht nachgebildet: APD-127/W-7 – rollt die App im focusin, zeichnet Safari das erste Bild erst 88–91 ms nach dem Fokus (ohne Rollen nach 3 ms).
-// Seit 4.71.1 (RLB-130, Messung 28.11.2026 iPad Pro 2024, Safari 27.2, Home-Bildschirm, AppDesign arbeit/RLB-130/ und arbeit/RLB-130 Auswertung und
-// Testfall-Liste.md; Designrichtlinie 13 ‚Feste Elemente bekommen ihre neue Größe erst nach resize‘):
+// Seit 4.71.1 (RLB-130, Messung 28.11.2026 iPad Pro 2024, Safari 27.2, Home-Bildschirm, AppDesign notes/RLB-130/ und notes/RLB-130 Auswertung und
+// Testfall-Liste.md; Designmodell 13 ‚Feste Elemente bekommen ihre neue Größe erst nach resize‘):
 // - festNachResize(p, groesse): iPad drehen – Safari meldet resize mit der neuen Fenstergröße, während feste Elemente (position: fixed, z. B. die
 //   Seitenleiste #side) noch die alte Höhe haben; die neue bekommen sie FEST_NACH ms danach (visualViewport meldet 4 ms nach resize). Ein Rollstand,
 //   den die App im resize setzt, wird vom alten Rollweg gekürzt (gemessen: zurück quer 231 → 0, 339 → 0, 303 → 135 = Rollweg hoch). Ohne
 //   safariModell nutzbar (iPad, offsetTop 0). Die Ursache ist eine Vermutung: das Modell ergibt beide Messungen genau.
-// Seit 5.12.0 (APD-169, Messung 13.12.2026 iPhone quer, Home-Bildschirm, arbeit/APD-169/messung-2026-12-13-0007.txt, Auswertung arbeit/APD-169 0041 Auswertung
+// Seit 5.12.0 (APD-169, Messung 13.12.2026 iPhone quer, Home-Bildschirm, notes/APD-169/messung-2026-12-13-0007.txt, Auswertung notes/APD-169 0041 Auswertung
 // Messung quer.md; Testfall-Liste APD-169/T-1 bis T-7):
 // - iPhone quer öffnet sich die Tastatur nach dem Fokus wie hoch erst nach aufVerzug 100 ms (gemessen 99–128 ms, Zeilen 223/226, 240/243, 257/260, 596/599,
 //   693/696) – bis 5.11.0 im nächsten Bild; dann rollte WebKit das Feld im Fenster über den oberen Rand (APD-169, nur im Modell).
 // - Tastatur quer 292 px (innerHeight 402, sichtbar 110, alle fünf Male) statt 276 (APD-27 3, iOS 26.6.2).
 // - Safaris Verschiebung bei offener Tastatur quer (scrollY und offsetTop 37 px bei ‚Ort‘, 26 px bei ‚Programm‘, innerHeight 365 bzw. 376) folgt aus der Regel
 //   ‚bis zur Mitte‘ (APD-36/S-1, S-5, S-8: das Feld nach dem Rollen der App beim neuen Fokus, sichtbar 110) – kein eigener Wert (fokusSchub bleibt 0).
-export const ABSTAND = 24, ABSTAND_FENSTER = 0;
-export const SAFARI = {
-  'iPhone hoch': { tastatur: 403, ziffern: 376, fokusRollen: -120, fokusSchub: 0, zuVerzug: 400, wechselVerzug: 88, aufVerzug: 100 },
-  'iPhone quer': { tastatur: 292, ziffern: 232, fokusRollen: 0, fokusSchub: 0, zuVerzug: 400, wechselVerzug: 88, aufVerzug: 100 },
-  'iPad quer': { tastatur: 428, fokusRollen: 0, fokusSchub: 0, wechselVerzug: 135 },
-  'iPad hoch': { tastatur: 340, fokusRollen: 0, fokusSchub: 0, wechselVerzug: 135 },
-};
+// Seit Umsetzungsplan Schritt 1.4 (APD-149/SM-5): alle Zahlen des Modells stehen in tests/safari-facts.json (model), je mit Messwert, Gerät, Datum und Quelle;
+// neue Werte nur dort eintragen, geprüft in tests/safari-facts.mjs. Zahlen in den Kommentaren hier beschreiben, wann was gemessen wurde – gerechnet wird mit der Datei.
+import { readFileSync } from 'node:fs';
+const { model: MODEL } = JSON.parse(readFileSync(new URL('./safari-facts.json', import.meta.url), 'utf8'));
+export const { SAFARI, ABSTAND, ABSTAND_FENSTER } = MODEL;
 
 export async function safariModell(p, ansicht, { leisten = { bar: '.ad-navigationbar', box: '.ad-searchfield-box' }, links = {}, auto = false, abstand = ABSTAND, abstandFenster = ABSTAND_FENSTER, apd115 = true, fokusSelbst = true } = {}) {   // seit 4.56.0 (APD-115) apd115 Standard; apd115: false = Modell bis 4.55.0 (Gegenprobe)
   const werte = { abstand, abstandFenster, ...SAFARI[ansicht], apd115, fokusSelbst: apd115 && fokusSelbst, zuVerzug: apd115 ? (SAFARI[ansicht]?.zuVerzug ?? 0) : 0,
-    wechselVerzug: apd115 ? (SAFARI[ansicht]?.wechselVerzug ?? 0) : 0, aufVerzug: apd115 ? (SAFARI[ansicht]?.aufVerzug ?? 0) : 0 };   // aufVerzug seit 4.57.0 (APD-127/W-3)
+    wechselVerzug: apd115 ? (SAFARI[ansicht]?.wechselVerzug ?? 0) : 0, aufVerzug: apd115 ? (SAFARI[ansicht]?.aufVerzug ?? 0) : 0, meldeBilder: MODEL.MELDE_BILDER };   // aufVerzug seit 4.57.0 (APD-127/W-3)
   if (!werte) throw new Error(`Safari-Modell: keine Werte für ${ansicht}`);
   await p.evaluate(({ werte, leisten, links, auto }) => {
     const vv = window.visualViewport;
@@ -147,7 +145,7 @@ export async function safariModell(p, ansicht, { leisten = { bar: '.ad-navigatio
         if (s.wechselT && !sofort) return;   // APD-115/N-13: ebenso bis zur Meldung der Verschiebung beim Wechsel
         if (sofort && s.warte) { cancelAnimationFrame(s.warte); s.warte = null; }
         if (s.warte) return;
-        let n = sofort ? 0 : 2;
+        let n = sofort ? 0 : werte.meldeBilder;
         const go = () => { if (--n > 0) return requestAnimationFrame(go);
           s.warte = null;
           if (s.fest) return;
@@ -203,7 +201,7 @@ export async function safariModell(p, ansicht, { leisten = { bar: '.ad-navigatio
         if (h !== alt.h) vv.dispatchEvent(new Event('resize'));
         if (top !== alt.top || h !== alt.h) vv.dispatchEvent(new Event('scroll'));
       },
-      // APD-129 (Messung 14.11.2026 arbeit/APD-129/messung-2026-11-14-0948.txt, Zeilen 20–27 und 28–59): iPhone vom Home-Bildschirm quer → hoch – Safari
+      // APD-129 (Messung 14.11.2026 notes/APD-129/messung-2026-11-14-0948.txt, Zeilen 20–27 und 28–59): iPhone vom Home-Bildschirm quer → hoch – Safari
       // lässt die Seite um die Statusleiste verschoben (scrollY und offsetTop 62, innerHeight bleibt), ohne Tastatur. Das Bild zeigt die Seite
       // dabei unverschoben: getBoundingClientRect liegt um rest zu hoch, Antippen trifft, was im Bild rest tiefer liegt (trifft). Weg erst mit
       // scrollTo(0, 0) der App (Zeilen 226–231: nach scrollY 0 meldet Safari offsetTop 0, Antippen trifft wieder).
@@ -257,7 +255,7 @@ export async function safariModell(p, ansicht, { leisten = { bar: '.ad-navigatio
     }
     // jede Bewegung (App oder Safari) zeigt sich sofort und wird 2 Bilder später gemeldet
     addEventListener('scroll', () => { if (!s.weg) { s.top(); s.melde(); } }, { capture: true, passive: true });
-    // APD-129 Teil 2 (seit 4.59.2, Messung 14.11.2026 arbeit/APD-129/messung-2026-11-14-2137.txt, Zeilen 266–271): beim Drehen ohne Tastatur meldet Safari
+    // APD-129 Teil 2 (seit 4.59.2, Messung 14.11.2026 notes/APD-129/messung-2026-11-14-2137.txt, Zeilen 266–271): beim Drehen ohne Tastatur meldet Safari
     // die sichtbare Höhe schon im ‚resize‘ des Fensters (vh = ih), ‚vv resize‘ folgt danach. Als Hörer mit capture läuft das vor den Hörern der App
     addEventListener('resize', () => {
       if (s.weg || s.fest || s.offen || s.zuT) return;
@@ -331,22 +329,21 @@ export async function safariModell(p, ansicht, { leisten = { bar: '.ad-navigatio
 // APD-129 (Messung 14.11.2026, Zeilen 14–27): iPhone vom Home-Bildschirm quer → hoch – Safari meldet kurz die ganze Bildschirmhöhe (874 statt 812,
 // + Statusleiste), dann wieder die Fensterhöhe, und lässt danach die Seite um die Statusleiste verschoben (DREH_REST, drehRest).
 // safariDrehenHoch(p): von hoch nach quer und zurück, wie gemessen; das Modell muss gesetzt sein.
-// APD-129 Teil 2 (seit 4.59.2, Messung 14.11.2026 arbeit/APD-129/messung-2026-11-14-2137.txt, Zeilen 9–17, 207–216, 263–272): dazu der obere sichere
+// APD-129 Teil 2 (seit 4.59.2, Messung 14.11.2026 notes/APD-129/messung-2026-11-14-2137.txt, Zeilen 9–17, 207–216, 263–272): dazu der obere sichere
 // Rand, der nachhinkt (safeOben) – bei der ganzen Höhe (Statusleiste über dem Fenster) 62, nach der Meldung der Fensterhöhe noch RAND_NACH ms 62,
 // erst mit der Verschiebung 0. Die Prüfumgebung kennt keine sicheren Ränder (env(…) ist 0): safeOben setzt --safe-top über eine Stilregel, die
 // jede Angabe der App am Element (style) überstimmt. Dazu wie gemessen Home-Bildschirm (navigator.standalone) und Bildschirmhöhe = Fensterhöhe +
 // Statusleiste. Mit { rand: false } ohne den Rand (wie bis 4.59.1). Ergebnis: die Bilder ab der Meldung der Fensterhöhe (bilder, falls an).
-// Seit 5.12.0 (APD-168, Testfall-Liste APD-168/T-1 bis T-6 in arbeit/APD-167 0041 Ursachen Wackler.md): { phase } – Dauer der Zwischenphase mit der ganzen
-// Bildschirmhöhe in ms, Standard 30 (am Gerät 27 ms, arbeit/APD-129/messung-2026-11-14-0948.txt Zeilen 22–25); eine lange Phase (100 ms) deckt ein Gleiten
+// Seit 5.12.0 (APD-168, Testfall-Liste APD-168/T-1 bis T-6 in notes/APD-167 0041 Ursachen Wackler.md): { phase } – Dauer der Zwischenphase mit der ganzen
+// Bildschirmhöhe in ms, Standard 30 (am Gerät 27 ms, notes/APD-129/messung-2026-11-14-0948.txt Zeilen 22–25); eine lange Phase (100 ms) deckt ein Gleiten
 // des Fensters beim Drehen sicher auf (gegen 5.11.0 bei 80 ms 4 von 5 rot).
-export const DREH_REST = 62;
-export const RAND_NACH = 280;
+export const { DREH_REST, RAND_NACH } = MODEL;
 export async function safeOben(p, px) {
   await p.evaluate(px => { let st = document.getElementById('__safeOben');
     if (!st) { st = document.createElement('style'); st.id = '__safeOben'; document.head.append(st); }
     st.textContent = px ? `html:root { --safe-top: ${px}px; }` : ''; }, px);
 }
-export async function safariDrehenHoch(p, { rand = true, bilder = null, phase = 30 } = {}) {
+export async function safariDrehenHoch(p, { rand = true, bilder = null, phase = MODEL.DREH_PHASE } = {}) {
   const hoch = p.viewportSize();
   await p.evaluate(([w, h]) => { Object.defineProperty(navigator, 'standalone', { configurable: true, get: () => true });
     Object.defineProperty(screen, 'width', { configurable: true, get: () => w }); Object.defineProperty(screen, 'height', { configurable: true, get: () => h }); },
@@ -366,7 +363,7 @@ export async function safariDrehenHoch(p, { rand = true, bilder = null, phase = 
 
 // RLB-130 (seit 4.71.1, Kopf oben): festNachResize(p, groesse) – Fenster auf die neue Größe; die festen Elemente (sel) behalten über eine Stilregel
 // ihre alte Höhe (oben fest, bottom auto), bis FEST_NACH ms nach dem ersten resize; kommt kein resize, nach 1 s. Danach wie die App es setzt.
-export const FEST_NACH = 4;
+export const { FEST_NACH } = MODEL;
 export async function festNachResize(p, groesse, { sel = '#side', ms = FEST_NACH } = {}) {
   await p.evaluate(([sel, ms]) => {
     const el = document.querySelector(sel);
@@ -382,13 +379,13 @@ export async function festNachResize(p, groesse, { sel = '#side', ms = FEST_NACH
   await p.setViewportSize(groesse);
 }
 
-export const WISCH_SCHWELLE = 10;
-// Seit 4.50.0 (APD-108/W-A, Messung arbeit/APD-106 Messungen/2026-11-01 iPhone hoch Muster.txt, Fall 3, Zeilen 73–80; Designrichtlinie 13
+export const { WISCH_SCHWELLE } = MODEL;
+// Seit 4.50.0 (APD-108/W-A, Messung notes/APD-106 Messungen/2026-11-01 iPhone hoch Muster.txt, Fall 3, Zeilen 73–80; Designmodell 13
 // ‚Klick nach dem Wischen‘): Safari schickt nach dem Loslassen einen click an das Element unter dem Aufsetzen, auch nach weitem Weg (gemessen
 // bis 154 px), solange nichts gerollt hat (kein pointercancel) – als eigene Aufgabe 1–4 ms nach pointerup, also nach einem setTimeout 0 der
 // Seite. Nur, wenn das Element antippbar ist (‚Klick nur mit Hörer‘, safariKlick). iPad: Vermutung (APD-108/W-E). Es gilt für safariWischen,
 // finger() (tests/ablauf.mjs) und den Mauszug wie mit dem Finger (mausKlickSpaet).
-export const KLICK_NACH = 4;
+export const { KLICK_NACH } = MODEL;
 export async function safariWischen(p, x, y, schritte, { schwelle = WISCH_SCHWELLE } = {}) {
   return p.evaluate(async ({ x, y, schritte, schwelle, KLICK_NACH }) => {
     const warte = ms => new Promise(r => setTimeout(r, ms));
@@ -435,19 +432,19 @@ export const mausWieFinger = p => p.evaluate(() => { if (window.__mausWieFinger)
   addEventListener('dragstart', e => e.preventDefault(), true); });
 // Seit 4.50.0 (APD-108): Mauszug wie mit dem Finger auch beim Klick – solange an, nimmt das Modell (safariKlick) den Klick des Browsers nach
 // dem Loslassen weg und schickt ihn wie Safari KLICK_NACH ms nach pointerup an das Element unter dem Aufsetzen (nicht nach pointercancel).
-// Seit 4.54.0 (APD-118, Messung tests/messungen/2026-11-06 iPhone quer Mehr-Menü oberer Rand.txt, Usertest P-97/6; Designrichtlinie 13 ‚Am oberen
+// Seit 4.54.0 (APD-118, Messung tests/recordings/2026-11-06 iPhone quer Mehr-Menü oberer Rand.txt, Usertest P-97/6; Designmodell 13 ‚Am oberen
 // Rand kein Klick‘): iPhone quer vom Home-Bildschirm – eine Berührung bei y ≈ 20 px (und darüber) liefert pointerdown/pointerup, aber keinen click
 // (gemessen: 790/20, 792/20 → 804/13 ohne click; 782/26 mit click). obenOhneKlick(p) nimmt im Querformat jeden Klick mit clientY < KEIN_KLICK_OBEN
 // weg (window.__safariKlick.obenWeg zählt sie). Nur in den Prüfungen zum oberen Rand eingeschaltet (checkSchichtOben): die Mehr-Schaltfläche steht im
 // iPhone quer bei y 1–31, Playwright tippt seine Mitte (y 16) – überall an, fiele der Tipp in allen Prüfungen weg.
-// Seit 4.55.0 (APD-121, Messungen tests/messungen/2026-11-07 iPhone quer Mehr-Knopf oben 1.txt und … 2.txt, iOS 18.7): Grenze 21 statt 23 – bis
+// Seit 4.55.0 (APD-121, Messungen tests/recordings/2026-11-07 iPhone quer Mehr-Knopf oben 1.txt und … 2.txt, iOS 18.7): Grenze 21 statt 23 – bis
 // y 20 kein click (790/20 am 06.11.2026), ab y 21 schon (Mehr-Schaltfläche bei y 21 viermal geöffnet, bei 23, 26, 27–36 jedes Mal); höher als y 21 kam
 // der Finger am Gerät nicht.
-export const KEIN_KLICK_OBEN = 21;
+export const { KEIN_KLICK_OBEN } = MODEL;
 export const obenOhneKlick = (p, an = true) => p.evaluate(y => { if (window.__safariKlick) window.__safariKlick.oben = y; }, an ? KEIN_KLICK_OBEN : 0);
 export const mausKlickSpaet = (p, an = true) => p.evaluate(ms => { if (window.__safariKlick) window.__safariKlick.spaet = ms; }, an ? KLICK_NACH : 0);
 
-// Seit 4.48.1 (APD-106, Messung 01.11.2026 mit arbeit/APD-106 Messung.html, iPhone iOS 18.7, Fälle 3–8; Designrichtlinie 13):
+// Seit 4.48.1 (APD-106, Messung 01.11.2026 mit notes/APD-106 Messung.html, iPhone iOS 18.7, Fälle 3–8; Designmodell 13):
 // - Antipp-Markierung: Safari legt beim Berühren ein eigenes Grau über das berührte antippbare Element, solange
 //   -webkit-tap-highlight-color (vererbt) nicht durchsichtig ist (Variante A grau, B mit transparent nicht). Chromium und WebKit der
 //   Prüfumgebung zeichnen es nicht – das Modell meldet es aus dem berechneten Stil.
@@ -463,8 +460,8 @@ export const safariHalten = (p, sel) => p.evaluate(sel => {
   return { grau: !!tap && !/rgba\(0, 0, 0, 0\)|transparent/.test(tap), markiert: wahl !== 'none', callout: (c.webkitTouchCallout ?? 'none') !== 'none' };
 }, sel);
 
-// Seit 4.49.1 (APD-109, Messung tests/messungen/2026-11-02 iPad quer Titel antippen Messmodus.txt, Usertest P-90; Testfall-Liste
-// arbeit/APD-109 Testfall-Liste.md APD-109/C-1, C-2; Designrichtlinie 13): Klick nur mit Hörer. Safari auf iPad und iPhone schickt nach einem
+// Seit 4.49.1 (APD-109, Messung tests/recordings/2026-11-02 iPad quer Titel antippen Messmodus.txt, Usertest P-90; Testfall-Liste
+// notes/APD-109 Testfall-Liste.md APD-109/C-1, C-2; Designmodell 13): Klick nur mit Hörer. Safari auf iPad und iPhone schickt nach einem
 // Tipp auf ein nicht antippbares Element (Text, Überschrift) weder mousedown/mouseup noch click, wenn weder das Element noch eines darüber
 // noch das document einen Hörer dafür hat (click, mousedown, mouseup bzw. onclick …) – ein Hörer am window genügt nicht. Antippbar sind
 // Links, Formular-Elemente, label, summary, fokussierbare Elemente (tabindex – Vermutung: iPhone-Kopfzeile nach dem Fokus R-1.8) und

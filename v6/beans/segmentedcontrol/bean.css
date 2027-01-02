@@ -1,0 +1,30 @@
+.ad-segmentedcontrol { flex: 0 1 auto; min-width: 0; display: flex; height: max(44px, calc(44px * var(--f-body))); border-radius: 999px; overflow: hidden;
+  background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--shadow-1); }
+.ad-segmentedcontrol > .ad-segmentedcontrol-scroll { display: flex; min-width: 0; height: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.ad-segmentedcontrol > .ad-segmentedcontrol-scroll::-webkit-scrollbar { display: none; }
+/* Schaltflächen füllen genau den Innenraum der Kapsel (44 px minus Rand), damit nichts abgeschnitten wird */
+.ad-segmentedcontrol > .ad-segmentedcontrol-scroll button { flex: none; background: none; border: none; box-shadow: none; border-radius: 999px; min-height: 0; height: 100%; }
+/* Markierung wie bei Apple (Tapback): eigene Form innerhalb der Schaltfläche, mit Luft rundherum –
+   bei Emojis ein Kreis (36 px), bei Text eine Kapsel; markierte Nachbarn stoßen nie aneinander. */
+.ad-segmentedcontrol > .ad-segmentedcontrol-scroll button { position: relative; isolation: isolate; }
+.ad-segmentedcontrol > .ad-segmentedcontrol-scroll button[aria-pressed="true"]::before { content: ''; position: absolute; z-index: -1; inset: 3px; border-radius: 999px;
+  background: var(--sel-bg); box-shadow: inset 0 0 0 .5px var(--accent); }
+.emoji-row .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button[aria-pressed="true"]::before { inset: 50% auto auto 50%; width: max(36px, calc(36px * var(--f-body))); height: max(36px, calc(36px * var(--f-body))); transform: translate(-50%, -50%); }
+.emoji-row .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button { width: max(48px, calc(48px * var(--f-body))); min-width: max(48px, calc(48px * var(--f-body))); }
+.chips .ad-segmentedcontrol > .ad-segmentedcontrol-scroll button { padding: 0 14px; white-space: nowrap; }
+/* ===== part ===== */
+/* Verlauf am Rand, wo es weitergeht (R-5.4): --fade lang, die äußeren 28 px ganz frei – dort steht der Pfeil (seit 4.33.0, APD-75);
+   seit 4.40.0 (APD-86) ebenso in der Wischzeile – eine Zeile Text, die seitlich wischt; seit 5.13.0 AD-Bean segmentedcontrol (.ad-segmentedcontrol, Wischzeile
+   .ad-segmentedcontrol-row mit row: true; bis 5.12.1 .cap bzw. .weiter, .scroll, .pf mit .l/.r, Verlauf .fl/.fr, Pfeil sichtbar .an) */
+.ad-segmentedcontrol, .ad-segmentedcontrol-row { position: relative; --fade: 48px; }
+.ad-segmentedcontrol-row > .ad-segmentedcontrol-scroll { overflow-x: auto; overflow-y: hidden; white-space: nowrap; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.ad-segmentedcontrol-row > .ad-segmentedcontrol-scroll::-webkit-scrollbar { display: none; }
+.ad-segmentedcontrol-row > .ad-segmentedcontrol-scroll.fade-trailing, .ad-segmentedcontrol > .ad-segmentedcontrol-scroll.fade-trailing { -webkit-mask-image: linear-gradient(to left, transparent 28px, #000 var(--fade)); mask-image: linear-gradient(to left, transparent 28px, #000 var(--fade)); }
+.ad-segmentedcontrol-row > .ad-segmentedcontrol-scroll.fade-leading, .ad-segmentedcontrol > .ad-segmentedcontrol-scroll.fade-leading { -webkit-mask-image: linear-gradient(to right, transparent 28px, #000 var(--fade)); mask-image: linear-gradient(to right, transparent 28px, #000 var(--fade)); }
+.ad-segmentedcontrol-row > .ad-segmentedcontrol-scroll.fade-leading.fade-trailing, .ad-segmentedcontrol > .ad-segmentedcontrol-scroll.fade-leading.fade-trailing { -webkit-mask-image: linear-gradient(to right, transparent 28px, #000 var(--fade), #000 calc(100% - var(--fade)), transparent calc(100% - 28px)); mask-image: linear-gradient(to right, transparent 28px, #000 var(--fade), #000 calc(100% - var(--fade)), transparent calc(100% - 28px)); }
+/* Pfeil im freien Rand: nur Anzeige (fängt nichts ab), blendet am Ende in 0,2 s aus; ‚Bewegung reduzieren‘ ohne Überblenden */
+.ad-segmentedcontrol > .ad-segmentedcontrol-arrow, .ad-segmentedcontrol-row > .ad-segmentedcontrol-arrow { position: absolute; top: 50%; width: 14px; height: 14px; margin-top: -7px; color: var(--muted); stroke-width: 2.5; pointer-events: none;
+  opacity: 0; transition: opacity .2s; }
+.ad-segmentedcontrol > .ad-segmentedcontrol-arrow.leading, .ad-segmentedcontrol-row > .ad-segmentedcontrol-arrow.leading { left: 9px; } .ad-segmentedcontrol > .ad-segmentedcontrol-arrow.trailing, .ad-segmentedcontrol-row > .ad-segmentedcontrol-arrow.trailing { right: 9px; }
+.ad-segmentedcontrol > .ad-segmentedcontrol-arrow.visible, .ad-segmentedcontrol-row > .ad-segmentedcontrol-arrow.visible { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .ad-segmentedcontrol > .ad-segmentedcontrol-arrow, .ad-segmentedcontrol-row > .ad-segmentedcontrol-arrow { transition: none; } }

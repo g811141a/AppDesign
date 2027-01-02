@@ -5,11 +5,11 @@
 ## Zuerst lesen (gezielt, Zusammenarbeit 0 Nr. 15)
 
 1. `UEBERGABE.md` – Stand der letzten Sitzung, nächster Schritt, Chatnummer
-2. `README - Zusammenarbeit allgemein.md` – die ganze Datei; der Kasten ‚Immer‘ und ‚Jede Antwort‘ oben in Abschnitt 0 gilt ab
+2. `Zusammenarbeitsmodell.md` – die ganze Datei; der Kasten ‚Immer‘ und ‚Jede Antwort‘ oben in Abschnitt 0 gilt ab
    der ersten Antwort
-3. `README - Designrichtlinie allgemein.md` – nur die Überschriften (`grep -n '^##'`); einzelne Abschnitte, `README.md`,
+3. `Designmodell.md` – nur die Überschriften (`grep -n '^##'`); einzelne Abschnitte, `README.md`,
    `CHANGELOG.md` und `BACKLOG.md` erst, wenn die Aufgabe sie braucht
-4. `README - Zentralkern-Architektur.md` und `arbeit/umbau/Umsetzungsplan.md` (AppDesign) – Kapitel 1 und das Kapitel zur
+4. `Zentralkern-Architektur.md` und `notes/rebuild/Umsetzungsplan.md` (AppDesign) – Kapitel 1 und das Kapitel zur
    Aufgabe, wenn am Framework oder an einer neuen App gearbeitet wird
 
 ## Verpflichtend
@@ -19,11 +19,11 @@ Wiederholung.
 
 ## Technisch
 
-- **Feste Fassung** (R-10.3, Designrichtlinie 14): jede Version liegt unveränderlich in `fassung/X.Y.Z/`; jede App lädt genau
+- **Feste Fassung** (R-10.3, Designmodell 14): jede Version liegt unveränderlich in `fassung/X.Y.Z/`; jede App lädt genau
   ihre Fassung (`../AppDesign/fassung/X.Y.Z/…`) und wird nur nach Rückfrage gehoben. `v5/` ist der Arbeitsstand (= neueste
   Fassung), `v4/` bleibt auf 4.71.1; eine Hauptversion bekommt `v6/`. `AD_VERSION` (ui.js) und `--ad-version` (design.css) steigen mit jeder
   AppDesign-Version (setzt das Skript).
-- **Prüfungen** in `tests/` (Designrichtlinie 17); sie laufen über die Prüfskripte der Apps (AppDesign liegt neben dem App-Repo),
+- **Prüfungen** in `tests/` (Designmodell 17); sie laufen über die Prüfskripte der Apps (AppDesign liegt neben dem App-Repo),
   z. B. im Reiselogbuch `sh tests/alle.sh`. Während der Arbeit nur die betroffenen, genau ein Lauf in `… los` – Stufe Text, Werkzeug oder voll (Zusammenarbeit 0 Nr. 2).
 - **GitHub Pages:** Branch `main`, Hauptordner.
 
@@ -58,13 +58,13 @@ Wiederholung.
   Nach einem Neustart des Arbeitsprozesses kann der Notizordner einen neuen Pfad bekommen. AppDesign ist nach dem Klonen ohne Zweig
   (HEAD lose): committen und mit `git push origin HEAD:main` hochladen.
 - **Veröffentlichen** (Zusammenarbeit 0 Nr. 9): Vorbereitungs-Zweige `vorbereitung-X.Y.Z` in beiden Repos;
-  `node werkzeug/veroeffentlichen.mjs vorbereiten --ad X.Y.Z --app reiselogbuch=X.Y.Z` (ohne `--ad`, wenn nur die App; die App auf eine schon veröffentlichte Fassung heben: `--app reiselogbuch=X.Y.Z --fassung A.B.C`, APD-164); Texte
-  schreiben (CHANGELOG mit Testfällen, Backlog, Versionsgeschichten); nach Änderungen an `v5/` oder `tests/` bzw. an Designrichtlinie
-  oder Zusammenarbeit nach `vorbereiten`: `node werkzeug/veroeffentlichen.mjs fassung`; committen; vor der Bau-Frage
-  `node werkzeug/veroeffentlichen.mjs stufe --app reiselogbuch` (schlägt die Stufe vor und nennt die Prüfungen); dann
-  `node werkzeug/veroeffentlichen.mjs los --app reiselogbuch [--stufe text | werkzeug]` im Hintergrund (prüft, führt eine neuere `main` vorher in die
+  `node tools/veroeffentlichen.mjs vorbereiten --ad X.Y.Z --app reiselogbuch=X.Y.Z` (ohne `--ad`, wenn nur die App; die App auf eine schon veröffentlichte Fassung heben: `--app reiselogbuch=X.Y.Z --fassung A.B.C`, APD-164); Texte
+  schreiben (CHANGELOG mit Testfällen, Backlog, Versionsgeschichten); nach Änderungen an `v5/` oder `tests/` bzw. an Designmodell
+  oder Zusammenarbeit nach `vorbereiten`: `node tools/veroeffentlichen.mjs fassung`; committen; vor der Bau-Frage
+  `node tools/veroeffentlichen.mjs stufe --app reiselogbuch` (schlägt die Stufe vor und nennt die Prüfungen); dann
+  `node tools/veroeffentlichen.mjs los --app reiselogbuch [--stufe text | werkzeug]` im Hintergrund (prüft, führt eine neuere `main` vorher in die
   Vorbereitungs-Zweige zusammen – bei Konflikt Abbruch vor dem Prüflauf –, Prüflauf in der Stufe – `--stufe text` bzw. `--stufe werkzeug` nur, wenn das Skript
-  sie bestätigt, sonst Abbruch vor dem Prüflauf –, erst AppDesign, dann die App, wartet auf Pages; voll rund 130 min mit dem Standard `--jobs` = Kerne − 1, Text deutlich kürzer). **Ohne vorbereitete App** (`los` ohne `--app`) prüft `los` AppDesign X voll in einer Kopie jeder App aus `werkzeug/apps.json` mit `fassung/X/` (Probe-Prüflauf, APD-162): rot → nichts veröffentlicht; die Kopie wird danach gelöscht, das App-Repo bleibt unverändert. **Nie `… fassung` für eine schon veröffentlichte Version** – erst `vorbereiten` (neue Version),
+  sie bestätigt, sonst Abbruch vor dem Prüflauf –, erst AppDesign, dann die App, wartet auf Pages; voll rund 130 min mit dem Standard `--jobs` = Kerne − 1, Text deutlich kürzer). **Ohne vorbereitete App** (`los` ohne `--app`) prüft `los` AppDesign X voll in einer Kopie jeder App aus `tools/apps.json` mit `fassung/X/` (Probe-Prüflauf, APD-162): rot → nichts veröffentlicht; die Kopie wird danach gelöscht, das App-Repo bleibt unverändert. **Nie `… fassung` für eine schon veröffentlichte Version** – erst `vorbereiten` (neue Version),
   dann ändern. Danach die lokalen Vorbereitungs-Zweige löschen (sonst meldet der Stop-Hook ‚unpushed‘). Zweige auf GitHub löschen
   geht aus der Cloud nicht (403) – alte Vorbereitungs-Zweige dort schaden nicht.
 

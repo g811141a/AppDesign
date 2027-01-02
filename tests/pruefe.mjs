@@ -269,7 +269,7 @@ function gegenprobeText(fall) {
   if (!f) throw new Error('Unbekannter Fall der Gegenprobe: ' + fall);
   f();
 }
-// Gegenprobe der Maße und Stile (seit 4.51.0, APD-40 Paket A, Testfall-Liste arbeit/APD-40 Paket A.md, APD-40/A-1 bis APD-40/A-8): je Fall
+// Gegenprobe der Maße und Stile (seit 4.51.0, APD-40 Paket A, Testfall-Liste notes/APD-40 Paket A.md, APD-40/A-1 bis APD-40/A-8): je Fall
 // ein eingeschleuster Fehler, die passende Meldung von masseStile (hig.mjs) muss rot werden (lauf.mjs --gegenprobe masse, Prüfung ‚hig‘ der App).
 export const GEGENPROBEN_MASSE = {
   verborgen: { zeichen: /R-1\.11 verborgenes Element/, was: '[hidden] mit display: flex (APD-40/A-1)' },
@@ -284,7 +284,7 @@ export const GEGENPROBEN_MASSE = {
   kapsel: { zeichen: /R-5\.9 Options-Kapsel .*Schrift 16 px/, was: 'Options-Kapsel Schrift 16 px (APD-40/A-7)' },
   tabelle: { zeichen: /R-6\.6 Tabelle im Inhalt/, was: 'Tabelle im Inhalt der App (RLB-141, seit 5.24.0; bis 5.23.0 kopf: Tabellenkopf ohne sticky, APD-40/A-8)' },
   link: { zeichen: /R-6\.7 .*unterstrichen/, was: 'Link in der Tabelle unterstrichen (APD-40/A-8)' },
-  // seit 4.52.0 (APD-40 Pakete B und C, arbeit/APD-40 Paket B.md und Paket C.md); test: die Prüfung der App, die den Fehler melden muss (sonst hig)
+  // seit 4.52.0 (APD-40 Pakete B und C, notes/APD-40 Paket B.md und Paket C.md); test: die Prüfung der App, die den Fehler melden muss (sonst hig)
   punkte: { zeichen: /R-4\.10 .*endet auf ‚…‘/, was: 'Menüpunkt ‚Umbenennen …‘ (APD-40/B-1)' },
   icongruppe: { zeichen: /R-4\.10 .*mit Icon \(alle oder keiner\)/, was: 'einem Punkt der Gruppe fehlt das Icon (APD-40/B-2)' },
   gruppen: { zeichen: /R-4\.10 Kontextmenü mit 4 Gruppen/, was: 'Kontextmenü mit 4 Gruppen (APD-40/B-3)', test: 'kontextmenue-regeln' },

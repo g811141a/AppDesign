@@ -1,21 +1,22 @@
-// AppDesign 4.14.1 · Prüfung der Versionskopplung App ↔ AppDesign (Regel R-10.3, Designrichtlinie allgemein 11, 14).
+// AppDesign 4.14.1 · Prüfung der Versionskopplung App ↔ AppDesign (Regel R-10.3, Designmodell 11, 14).
 // Seit 4.14.0 (APD-5 Version B, feste Fassung): Jede AppDesign-Version liegt unveränderlich in fassung/X.Y.Z/ (design.css,
 // ui.js, tests/); die App lädt genau ihre Fassung: ../AppDesign/fassung/X.Y.Z/ui.js und …/design.css in index.html und in der
 // Dateiliste von sw.js (ohne ?v=, der Pfad enthält die Version), AD_NEEDED = X.Y.Z = AD_VERSION (ui.js) = --ad-version
 // (design.css) der Fassung; Cache-Name in sw.js mit der App-Version. checkFassungen: Prüfsummen (fassung/PRUEFSUMMEN) –
 // keine Datei geändert, keine fehlt, keine dazu; der Arbeitsstand vN/ und tests/ = neueste Fassung (APD-5/D-5). Seit 4.14.1 mit dem Richtlinien-Text.
 // Mit einer Seite (page) zusätzlich: Hinweis beim Start bei einer älteren ui.js; kein Abruf aus dem Arbeitsstand vN/ (APD-5/D-3).
-// Seit 5.4.0 (APD-142 Schritt 1, AD-Bean application; Testfall-Liste arbeit/APD-142 0023 Klärung application.md Abschnitt 5): die App legt die Bean
-// direkt nach AD_NEEDED an (ganz oben im Skript, Designrichtlinie 11); APD-142/A-1 passende Fassung: kein Hinweis, application.outdated falsch ·
+// Seit 5.4.0 (APD-142 Schritt 1, AD-Bean application; Testfall-Liste notes/APD-142 0023 Klärung application.md Abschnitt 5): die App legt die Bean
+// direkt nach AD_NEEDED an (ganz oben im Skript, Designmodell 11); APD-142/A-1 passende Fassung: kein Hinweis, application.outdated falsch ·
 // APD-142/A-2 ältere ui.js (0.0.0), iPad quer und iPhone hoch: Fenster ‚Neue Version wird geladen‘, Text wörtlich (App, Version, benötigt, geladen) ·
 // APD-142/A-3 nur design.css anders: ‚geladen ist <Fassung> / 0.0.0‘ · APD-142/A-4 ältere ui.js und ein Fehler später im Skript der App: der Hinweis
 // erscheint trotzdem. Gegenprobe APD-142/G-1 (lauf.mjs --gegenprobe version, PRUEF_GEGENPROBE=version:<fall>): die Bean prüft nicht → APD-142/A-2 rot.
-// Seit 5.5.0 (APD-142/S-1, AD-Bean serviceworker; Testfall-Liste arbeit/APD-142 0025 Muster serviceworker.md Abschnitt 6): sw.js nennt die Fassung genau einmal in
+// Seit 5.5.0 (APD-142/S-1, AD-Bean serviceworker; Testfall-Liste notes/APD-142 0025 Muster serviceworker.md Abschnitt 6): sw.js nennt die Fassung genau einmal in
 // AD_FASSUNG = ../AppDesign/fassung/<AD_NEEDED>/, bindet AD_FASSUNG + 'serviceworker.js' ein (fassung: AD_FASSUNG) und nennt ui.js/design.css nicht mehr;
 // serviceworker.js der Fassung hat AD_VERSION = AD_NEEDED. Gegenprobe APD-142/S-2 (lauf.mjs --gegenprobe version, PRUEF_GEGENPROBE=version:fassung).
 // Einbinden im Prüfskript der App (Repo-Ordner der App, AppDesign daneben):
 //   import { checkVersions } from '../../AppDesign/fassung/4.14.0/tests/version.mjs';
 //   const fehler = await checkVersions(new URL('..', import.meta.url), browser);   // [] = alles richtig
+import { pathToFileURL } from 'node:url';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { ANSICHTEN } from './pruefe.mjs';
@@ -34,21 +35,30 @@ const dateien = (dir, pre = '') => readdirSync(dir).flatMap(f => statSync(new UR
   dateien(new URL(f + '/', dir), pre + f + '/') : [pre + f]).sort();
 
 // Die Dateien einer Fassung: Ziel in fassung/X.Y.Z/ → Quelle im Arbeitsstand von AppDesign. Seit 4.14.1 auch der Text von
-// Designrichtlinie und Zusammenarbeit dieser Version (statt einer Git-Markierung, die aus der Cloud nicht angelegt werden kann).
-export const TEXTE = ['README - Designrichtlinie allgemein.md', 'README - Zusammenarbeit allgemein.md'];
-// Seit 5.0.0 (APD-145/T-9, T-12, Designrichtlinie 14): der Arbeitsstand ist der Ordner vN/ mit der höchsten Hauptversion (v5/);
+// Designmodell und Zusammenarbeit dieser Version (statt einer Git-Markierung, die aus der Cloud nicht angelegt werden kann).
+// Der Aufbau einer Fassung bleibt, wie er ist, auch seit im Arbeitsstand Ordner und Dokumente neue Namen haben (APD-149, Umsetzungsplan Schritt 1.6):
+// Name in der Fassung → Name im Arbeitsstand. releaseName nennt zum Namen im Arbeitsstand den in der Fassung.
+export const RELEASE_NAMES = { 'vorlage/index.html': 'template/index.html',
+  'README - Designrichtlinie allgemein.md': 'Designmodell.md', 'README - Zusammenarbeit allgemein.md': 'Zusammenarbeitsmodell.md' };
+export const releaseName = f => Object.keys(RELEASE_NAMES).find(name => RELEASE_NAMES[name] === f) ?? f;
+export const TEXTE = Object.keys(RELEASE_NAMES).filter(f => f.endsWith('.md'));
+// Seit 5.0.0 (APD-145/T-9, T-12, Designmodell 14): der Arbeitsstand ist der Ordner vN/ mit der höchsten Hauptversion (v5/);
 // ältere Ordner (v4/) bleiben auf der letzten Fassung ihrer Hauptversion stehen.
-export const arbeitsOrdner = ad => `v${Math.max(...readdirSync(ad).filter(d => /^v\d+$/.test(d)).map(d => +d.slice(1)))}`;
-export const alteOrdner = ad => readdirSync(ad).filter(d => /^v\d+$/.test(d) && d !== arbeitsOrdner(ad)).sort();
+// Ein Ordner ohne ui.js zählt nicht: v6/ entsteht im Umbau zerlegt (APD-149, Umsetzungsplan Schritt 1.1), Arbeitsstand bleibt solange v5/.
+// ad ist eine URL oder ein Pfad (tests/lauf.mjs übergibt einen Pfad).
+const versionsOrdner = ad => { const base = ad instanceof URL ? ad : /^file:/.test(ad) ? new URL(ad) : pathToFileURL(ad.replace(/\/?$/, '/'));
+  return readdirSync(base).filter(d => /^v\d+$/.test(d) && existsSync(new URL(`${d}/ui.js`, base))); };
+export const arbeitsOrdner = ad => `v${Math.max(...versionsOrdner(ad).map(d => +d.slice(1)))}`;
+export const alteOrdner = ad => versionsOrdner(ad).filter(d => d !== arbeitsOrdner(ad)).sort();
 export function fassungQuellen(ad) {
   const V = arbeitsOrdner(ad);
-  const q = { 'design.css': `${V}/design.css`, 'ui.js': `${V}/ui.js`, ...Object.fromEntries(TEXTE.map(f => [f, f])) };
+  const q = { 'design.css': `${V}/design.css`, 'ui.js': `${V}/ui.js`, ...Object.fromEntries(TEXTE.map(f => [f, RELEASE_NAMES[f]])) };
   // seit 4.64.0 (APD-135/B-4.1, R-1.14): die Schnittstellenliste gehört zur Fassung – tests/schnittstelle.mjs liest sie neben ui.js
   if (existsSync(new URL(`${V}/schnittstelle.json`, ad))) q['schnittstelle.json'] = `${V}/schnittstelle.json`;
-  // seit 5.5.0 (APD-142, Designrichtlinie 14): der gemeinsame Teil des Service Workers (AD-Bean serviceworker) – sw.js der App bindet ihn aus derselben Fassung ein
+  // seit 5.5.0 (APD-142, Designmodell 14): der gemeinsame Teil des Service Workers (AD-Bean serviceworker) – sw.js der App bindet ihn aus derselben Fassung ein
   if (existsSync(new URL(`${V}/serviceworker.js`, ad))) q['serviceworker.js'] = `${V}/serviceworker.js`;
   // seit 4.64.0 (APD-135/B-3.1, APD-135/U-32): die Vorlage ist die Prüfseite der Bausteine – tests/pruefseite.mjs öffnet sie aus derselben Fassung
-  if (existsSync(new URL('vorlage/index.html', ad))) q['vorlage/index.html'] = 'vorlage/index.html';
+  const template = releaseName('template/index.html'); if (existsSync(new URL(RELEASE_NAMES[template], ad))) q[template] = RELEASE_NAMES[template];
   for (const f of readdirSync(new URL('tests/', ad))) if (statSync(new URL('tests/' + f, ad)).isFile()) q['tests/' + f] = 'tests/' + f;
   return q;
 }
@@ -91,7 +101,7 @@ export function checkFassungen(ad) {
     if (!F) { E(`${A}/: keine Fassung ${A.slice(1)}.x`); continue; }
     const ab = ['ui.js', 'design.css', 'schnittstelle.json'].filter(f => existsSync(new URL(`${A}/${f}`, ad)) &&
       !readFileSync(new URL(`${A}/${f}`, ad)).equals(readFileSync(new URL(`fassung/${F}/${f}`, ad))));
-    if (ab.length) E(`${A}/ weicht von fassung/${F} ab: ${ab.join(', ')} – ${A}/ bleibt auf der letzten Fassung ${A.slice(1)}.x stehen (Designrichtlinie 14)`);
+    if (ab.length) E(`${A}/ weicht von fassung/${F} ab: ${ab.join(', ')} – ${A}/ bleibt auf der letzten Fassung ${A.slice(1)}.x stehen (Designmodell 14)`);
   }
   if (liste.includes(neu)) {
     const q = fassungQuellen(ad), inFassung = dateien(new URL(`fassung/${neu}/`, ad));
@@ -99,7 +109,7 @@ export function checkFassungen(ad) {
     const ab = Object.entries(q).filter(([z]) => !TEXTE.includes(z)).filter(([z, s]) => !existsSync(new URL(`fassung/${neu}/${z}`, ad)) ||
       !readFileSync(new URL(s, ad)).equals(readFileSync(new URL(`fassung/${neu}/${z}`, ad)))).map(([, s]) => s);
     ab.push(...inFassung.filter(z => !(z in q)).map(z => `fassung/${neu}/${z} (ohne Quelle)`));
-    if (ab.length) E(`${V}/ bzw. tests/ weicht von fassung/${neu} ab: ${ab.join(', ')} – vor dem Veröffentlichen ‚node werkzeug/veroeffentlichen.mjs fassung‘, danach nur mit neuer Version`);
+    if (ab.length) E(`${V}/ bzw. tests/ weicht von fassung/${neu} ab: ${ab.join(', ')} – vor dem Veröffentlichen ‚node tools/veroeffentlichen.mjs fassung‘, danach nur mit neuer Version`);
   }
   return errors;
 }
@@ -124,14 +134,14 @@ export async function checkVersions(appDir, browser = null) {
     if (!inHtml.length) E(`${f} nicht in index.html eingebunden`);
     if (inHtml.some(r => r !== soll)) E(`${f} in index.html nicht aus der eigenen Fassung ${soll} (${inHtml.join(', ')})`);
   }
-  // APD-142/S-1 (seit 5.5.0, AD-Bean serviceworker, Designrichtlinie 11): sw.js nennt die Fassung genau einmal in AD_FASSUNG, bindet serviceworker.js derselben
+  // APD-142/S-1 (seit 5.5.0, AD-Bean serviceworker, Designmodell 11): sw.js nennt die Fassung genau einmal in AD_FASSUNG, bindet serviceworker.js derselben
   // Fassung ein, übergibt sie der Bean und nennt ui.js und design.css nicht mehr (die nimmt serviceworker.js in den Speicher); serviceworker.js der Fassung hat
   // AD_VERSION = AD_NEEDED. Gegenprobe APD-142/S-2: PRUEF_GEGENPROBE=version:fassung.
   const swCode = sw.replace(/^\s*\/\/.*$/gm, ''), swFassungen = [...swCode.matchAll(/const AD_FASSUNG = '([^']*)';/g)].map(m => m[1]), sollF = `../AppDesign/fassung/${needed}/`;
-  if (swFassungen.length !== 1 || swFassungen[0] !== sollF) E(`APD-142/S-1 sw.js: AD_FASSUNG ${swFassungen.length ? swFassungen.map(f => `‚${f}‘`).join(', ') : 'fehlt'} statt genau einmal ‚${sollF}‘ (Designrichtlinie 11)`);
-  if (!/^importScripts\(AD_FASSUNG \+ 'serviceworker\.js'\);$/m.test(swCode)) E("APD-142/S-1 sw.js bindet serviceworker.js nicht mit importScripts(AD_FASSUNG + 'serviceworker.js') ein (AD-Bean serviceworker, Designrichtlinie 11)");
+  if (swFassungen.length !== 1 || swFassungen[0] !== sollF) E(`APD-142/S-1 sw.js: AD_FASSUNG ${swFassungen.length ? swFassungen.map(f => `‚${f}‘`).join(', ') : 'fehlt'} statt genau einmal ‚${sollF}‘ (Designmodell 11)`);
+  if (!/^importScripts\(AD_FASSUNG \+ 'serviceworker\.js'\);$/m.test(swCode)) E("APD-142/S-1 sw.js bindet serviceworker.js nicht mit importScripts(AD_FASSUNG + 'serviceworker.js') ein (AD-Bean serviceworker, Designmodell 11)");
   if (!/\bAD\.createServiceWorker\(\{[^}]*\bfassung: AD_FASSUNG\b/.test(swCode)) E('APD-142/S-1 sw.js legt die AD-Bean serviceworker nicht mit fassung: AD_FASSUNG an (AD.createServiceWorker({ cache, fassung: AD_FASSUNG, files }))');
-  if (/\b(?:ui\.js|design\.css)\b/.test(swCode)) E('APD-142/S-1 sw.js nennt ui.js bzw. design.css – beide nimmt serviceworker.js derselben Fassung in den Speicher (Designrichtlinie 11)');
+  if (/\b(?:ui\.js|design\.css)\b/.test(swCode)) E('APD-142/S-1 sw.js nennt ui.js bzw. design.css – beide nimmt serviceworker.js derselben Fassung in den Speicher (Designmodell 11)');
   if (needed) {
     const swAd = (() => { try { return readFileSync(new URL(`fassung/${needed}/serviceworker.js`, ad), 'utf8'); } catch { return null; } })();
     const swVer = swAd?.match(/const AD_VERSION = '([\d.]+)'/)?.[1];
@@ -149,10 +159,10 @@ export async function checkVersions(appDir, browser = null) {
   }
   if (app && !sw.includes(`-${app}'`)) E(`Cache-Name in sw.js passt nicht zur App-Version ${app}`);
   errors.push(...checkFassungen(ad));
-  // APD-142 (seit 5.4.0): die AD-Bean application steht direkt nach AD_NEEDED – nur Kommentare dazwischen (ganz oben im Skript, Designrichtlinie 11)
+  // APD-142 (seit 5.4.0): die AD-Bean application steht direkt nach AD_NEEDED – nur Kommentare dazwischen (ganz oben im Skript, Designmodell 11)
   const nach = html.split(/^const AD_NEEDED = '[\d.]+';[^\n]*\n/m)[1] ?? '';
   const anlegen = nach.match(/^(?:\s*\/\/[^\n]*\n|\s*\n)*\s*const (\w+) = AD\.createApplication\(\{\s*name:\s*(?:'([^']*)'|(\w+))/);
-  if (!anlegen) E('APD-142 index.html legt die AD-Bean application nicht direkt nach AD_NEEDED an (const … = AD.createApplication({ name: … }), ganz oben im Skript – Designrichtlinie 11)');
+  if (!anlegen) E('APD-142 index.html legt die AD-Bean application nicht direkt nach AD_NEEDED an (const … = AD.createApplication({ name: … }), ganz oben im Skript – Designmodell 11)');
   const appName = anlegen?.[2] ?? html.match(new RegExp(`const ${anlegen?.[3] || 'APP_NAME'} = '([^']*)'`))?.[1], beanName = anlegen?.[1] || 'application';
   if (browser && needed && existsSync(fdir)) {
     let ui = readFileSync(new URL('ui.js', fdir), 'utf8');

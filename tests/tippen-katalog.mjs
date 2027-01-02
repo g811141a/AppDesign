@@ -25,7 +25,7 @@ export const GEGENPROBEN_TIPPEN = {
 
 // Seiten gleichzeitig: ein Tippen besteht fast nur aus Warten (Dauer des Fingers, bis nichts mehr läuft)
 const SEITEN = 3;
-const BEANS = readdirSync(new URL('katalog/', ORDNER)).filter(f => /^[a-z]+\.js$/.test(f)).map(f => f.slice(0, -3)).filter(k => k !== 'serviceworker');
+const BEANS = readdirSync(new URL('catalog/', ORDNER)).filter(f => /^[a-z]+\.js$/.test(f)).map(f => f.slice(0, -3)).filter(k => k !== 'serviceworker');
 // Teil ‚tippen Text 53‘ (iPhone hoch, PRUEF_TEXT=53): ab AX1 gehört langes Drücken in einer Leiste der Großanzeige (R-2.6), und ⓧ und Pfeil gehen einen eigenen Weg – beim Zusammenführen
 // von 5.19.2 in 5.20.0 warf er einen Skriptfehler, das ⓧ leerte mit dem Finger nicht mehr (kein p.click() zeigte es: Maus)
 const GROSS = ['field', 'searchfield', 'textview', 'decimal', 'navigationbar', 'presentation', 'segmentedcontrol', 'notice', 'guidedform', 'largecontentviewer'];
@@ -87,7 +87,7 @@ export async function tippenKatalog(pw, { out, teil = '' } = {}) {
       let fokus = -1e9; addEventListener('focusin', e => { if (e.target.matches?.('input, textarea')) fokus = performance.now(); }, true);
       window.__fokusFrei = async () => { while (performance.now() - fokus < 1020) await new Promise(r => setTimeout(r, 20)); }; });
     if (gp) await p.route(new RegExp(`/${V}/ui\\.js(\\?.*)?$`), r => r.fulfill({ body: ui, contentType: 'text/javascript' }));
-    const lade = async bean => { await p.goto('about:blank'); await p.goto(new URL(`katalog/index.html#${bean}`, ORDNER).href); await p.waitForFunction(() => window.__katalog);
+    const lade = async bean => { await p.goto('about:blank'); await p.goto(new URL(`catalog/index.html#${bean}`, ORDNER).href); await p.waitForFunction(() => window.__katalog);
       await p.evaluate(b => { if (AD.isPhone() && b !== 'splitview') AD.splitview.show('secondary', () => __katalog.showBean(b)); else if (AD.isPhone()) AD.splitview.show('secondary'); }, bean); return steht(p, 150); };
     // Ausgangslage: zuerst nur schließen und neu zeichnen; steht die Bean dann nicht wie frisch geladen da, neu laden
     const start = async (bean, frisch, schritte) => {

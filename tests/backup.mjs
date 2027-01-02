@@ -1,4 +1,4 @@
-// AppDesign 4.34.0 · Prüfung von ‚Backup erstellen‘ und ‚Backup laden‘ (Regeln R-9.1, R-9.2; Designrichtlinie allgemein 15.19).
+// AppDesign 4.34.0 · Prüfung von ‚Backup erstellen‘ und ‚Backup laden‘ (Regeln R-9.1, R-9.2; Designmodell 15.19).
 // Bedient die App wie ein Mensch: Mehr-Menü der Seitenleiste → Backup erstellen → Meldung; Backup laden → Abfrage mit Kacheln →
 // Abbrechen; unlesbare Datei → Meldung. Seit 4.34.0 (APD-74): die Backup-Kachel steht nur, solange heute kein Backup erstellt wurde –
 // nach dem Backup ist sie weg, ‚Letztes Backup …‘ steht mit heutigem Datum im Mehr-Menü. Einbinden im Prüfskript der App:
@@ -121,7 +121,7 @@ export async function checkBackupAlt(page, { menu = '#sideMore', list, schluesse
   if (kanon(jetzt?.[list]) !== kanon(v.speicher[list])) E(`Backup aus ${v.app} (AppDesign ${v.appdesign}) lädt mit ‚Ersetzen‘ nicht mit denselben Daten (${list})`);
   return errors;
 }
-// Seit 5.11.0 (APD-142 Schritt 4, AD-Beans storage und backup; Testfall-Liste arbeit/APD-142 0040 Möglichkeiten backup und storage.md Abschnitt 3):
+// Seit 5.11.0 (APD-142 Schritt 4, AD-Beans storage und backup; Testfall-Liste notes/APD-142 0040 Möglichkeiten backup und storage.md Abschnitt 3):
 // backupLaden – lädt content (Text der Datei) über das Mehr-Menü mit ‚Abgleichen‘ bzw. ‚Ersetzen‘ und schließt das Ergebnis; → false, wenn keine Abfrage kam.
 export async function backupLaden(page, { menu = '#sideMore', content, wahl = 'Abgleichen', name = 'Ω Backup Probe.json' }) {
   await page.click(menu); await page.waitForTimeout(200);

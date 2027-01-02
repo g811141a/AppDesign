@@ -1,0 +1,8 @@
+/* R-2.6 (seit 4.48.0, APD-104 Variante A): Großanzeige ab AX1 (seit 5.20.0 AD-Bean largecontentviewer) – Icon und Name der Leisten-Schaltfläche groß in der Mitte (setzt ui.js), wächst
+   mit der Textgröße, bleibt ganz auf dem Bildschirm; nur zu sehen (aria-hidden) */
+.ad-largecontentviewer { position: fixed; z-index: 50; box-sizing: border-box; min-width: min(180px, calc(100vw - 48px)); max-width: calc(100vw - 48px);
+  max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); padding: .75em 1em .6em; border-radius: 22px; display: flex; flex-direction: column;
+  align-items: center; gap: .35em; text-align: center; color: var(--ink); background: var(--gross-bg); -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px); box-shadow: var(--shadow-3); pointer-events: none; font-size: 1rem; font-weight: 600; line-height: 1.2;
+  overflow-wrap: anywhere; -webkit-user-select: none; user-select: none; }
+.ad-largecontentviewer svg { flex: none; width: min(2.6em, 30vh); height: min(2.6em, 30vh); stroke-width: 1.6; color: var(--ink); }

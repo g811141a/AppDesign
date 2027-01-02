@@ -1,6 +1,6 @@
-// AppDesign 4.64.0 · tests/pruefseite.mjs – Bausteine auf der Prüfseite (APD-135 Paket 6 Schritt 2, APD-135/B-3.1, APD-135/U-32; Designrichtlinie 14 ‚Prüfen‘;
-// Testfall-Liste arbeit/APD-135 Paket 6 Schritt 2 Vorschlag.md APD-135/E-2 bis E-12). Bausteine, die ohne den Inhalt einer App gleich laufen,
-// prüft AppDesign auf der Prüfseite – der Vorlage (vorlage/index.html) derselben Fassung mit neutralen Daten –, ihre Werte auf der daraus
+// AppDesign 4.64.0 · tests/pruefseite.mjs – Bausteine auf der Prüfseite (APD-135 Paket 6 Schritt 2, APD-135/B-3.1, APD-135/U-32; Designmodell 14 ‚Prüfen‘;
+// Testfall-Liste notes/APD-135 Paket 6 Schritt 2 Vorschlag.md APD-135/E-2 bis E-12). Bausteine, die ohne den Inhalt einer App gleich laufen,
+// prüft AppDesign auf der Prüfseite – der Vorlage (template/index.html) derselben Fassung mit neutralen Daten –, ihre Werte auf der daraus
 // abgeleiteten Mindestseite. Kein Playwright hier: die Hülle der App (tests/bausteine-pruefseite.mjs) übergibt es (pw) und den Ausgabeordner.
 //   oeffneVorlage(p, { daten, fehler })  – Vorlage mit neutralen Daten (localStorage neueapp.v1); ui.js und design.css der Fassung, in der diese
 //                                           Datei liegt (Arbeitsstand: v5/), über p.route – so passen die Pfade in Arbeitsstand und Fassung
@@ -9,9 +9,9 @@
 //   pruefseite(pw, { out, teil })         – ein Teil mit Ergebnis und Rückgabewert (pruefe.mjs): ‚werte‘ und seit B-3.2 (APD-135/E-7 bis E-11) die Abläufe
 //                                           ‚messung‘ (ablaufMessung), ‚titel-blase‘ (ablaufTitelBlase), ‚titel-oben‘ (ablaufTitelOben), ‚schicht-oben‘
 //                                           (ablaufSchichtOben) und ‚grossanzeige‘ (ablaufGrossanzeige) – bis Reiselogbuch 3.57.6 eigene Prüfdateien der App;
-//                                           seit 4.65.0 (APD-135/B-3.3 Schritt 1, Testfall-Liste arbeit/APD-135 Paket 7 Schritt 1 Vorschlag.md APD-135/Q-1
+//                                           seit 4.65.0 (APD-135/B-3.3 Schritt 1, Testfall-Liste notes/APD-135 Paket 7 Schritt 1 Vorschlag.md APD-135/Q-1
 //                                           bis Q-10) ‚menue‘ (ablaufMenue), ‚sprechblase‘ (ablaufSprechblase) und ‚fenster‘ (ablaufFenster);
-//                                           seit 4.69.0 (APD-135/B-3.3 Schritt 2, Testfall-Liste arbeit/0149 APD-135 B-3.3 Schritt 2 Vorschlag.md
+//                                           seit 4.69.0 (APD-135/B-3.3 Schritt 2, Testfall-Liste notes/0149 APD-135 B-3.3 Schritt 2 Vorschlag.md
 //                                           APD-135/F-1 bis F-10) ‚felder‘ (ablaufFelder);
 //                                           seit 5.6.0 (APD-142/Q-9, AD-Bean searchfield) ‚suche‘ (ablaufSuche, seit 5.18.0 ablaufListeTreffer, APD-166/T-1 bis T-3);
 //                                           seit 5.10.0 (APD-142/T-10, AD-Bean scrollanchor) im Teil ‚werte‘ zusätzlich die Vorlage am iPad drehen (vorlageDrehen)
@@ -23,7 +23,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { pruefung, navFertig, warteBis, ruhe } from './pruefe.mjs';
-import { arbeitsOrdner } from './version.mjs';
+import { arbeitsOrdner, releaseName } from './version.mjs';
 import { createCheck, sideListState, sideStands } from './hig.mjs';
 import { checkSync } from './abgleich.mjs';
 import { checkSearchWords, langDruecken, checkMessung, sucheAuf, checkTitelBlase, titelLang, titelBlaseOffen, checkTitelOben, checkSafariKlick,
@@ -39,10 +39,10 @@ const hier = path.dirname(fileURLToPath(import.meta.url));
 // in der festen Fassung liegen ui.js und vorlage/ neben tests/, im Arbeitsstand ui.js unter vN/ (seit 5.0.0 v5/, arbeitsOrdner)
 const inFassung = existsSync(path.join(hier, '..', 'ui.js'));
 const basis = inFassung ? path.join(hier, '..') : path.join(hier, '..', arbeitsOrdner(pathToFileURL(path.join(hier, '..') + '/')));
-const VORLAGE = path.join(hier, '..', 'vorlage', 'index.html');
-// Messdateien (Designrichtlinie 15.21) gehören nicht zur Fassung (nur Dateien direkt in tests/) – aus der Fassung liest der Ablauf sie aus
-// AppDesign/tests/messungen/ (wie bisher die Prüfdatei der App)
-const MESSUNGEN = inFassung ? path.join(hier, '..', '..', '..', 'tests', 'messungen') : path.join(hier, 'messungen');
+const VORLAGE = path.join(hier, '..', inFassung ? releaseName('template/index.html') : 'template/index.html');
+// Messdateien (Designmodell 15.21) gehören nicht zur Fassung (nur Dateien direkt in tests/) – aus der Fassung liest der Ablauf sie aus
+// AppDesign/tests/recordings/ (wie bisher die Prüfdatei der App)
+const MESSUNGEN = inFassung ? path.join(hier, '..', '..', '..', 'tests', 'recordings') : path.join(hier, 'recordings');
 const lies = f => readFileSync(f, 'utf8');
 // Fassung, aus der geprüft wird: Ordnername (fassung/X.Y.Z) bzw. im Arbeitsstand die Version von vN/design.css
 export const FASSUNG = inFassung ? path.basename(path.join(hier, '..')) : lies(path.join(basis, 'design.css')).match(/--ad-version:\s*"([\d.]+)"/)?.[1];
@@ -239,8 +239,8 @@ export function mindestseiteHtml(vorlage = lies(VORLAGE)) {
 async function bereite(p, fehler, seite) {
   await p.route(u => u.href.startsWith(URSPRUNG), r => {
     const u = new URL(r.request().url());
-    if (u.pathname === '/vorlage/index.html') return r.fulfill({ contentType: 'text/html; charset=utf-8', body: vorlageText(fehler) });
-    if (u.pathname === '/vorlage/mindestseite.html') return r.fulfill({ contentType: 'text/html; charset=utf-8', body: seite });
+    if (u.pathname === '/template/index.html') return r.fulfill({ contentType: 'text/html; charset=utf-8', body: vorlageText(fehler) });
+    if (u.pathname === '/template/mindestseite.html') return r.fulfill({ contentType: 'text/html; charset=utf-8', body: seite });
     if (u.pathname.endsWith('/ui.js')) return r.fulfill({ contentType: 'text/javascript; charset=utf-8', body: uiText(fehler) });
     if (u.pathname.endsWith('/design.css')) return r.fulfill({ contentType: 'text/css; charset=utf-8', body: lies(path.join(basis, 'design.css')) });
     return r.fulfill({ status: 404, body: '' });
@@ -251,13 +251,13 @@ export async function oeffneVorlage(p, { daten = datenNeutral(), fehler = gpFall
   // die Daten nur beim ersten Laden setzen – ein Neuladen behält, was die Seite gespeichert hat
   await p.addInitScript(([k, d]) => { if (!sessionStorage.getItem('__pruefDaten')) { localStorage.setItem(k, d); sessionStorage.setItem('__pruefDaten', '1'); } },
     [SPEICHER, JSON.stringify(daten)]);
-  await p.goto(URSPRUNG + 'vorlage/index.html');
+  await p.goto(URSPRUNG + 'template/index.html');
   await p.waitForFunction(() => document.querySelector('#side:not([hidden]), #app #bar'), null, { timeout: 5000 }).catch(() => {});
   return p;
 }
 export async function oeffneMindestseite(p, { fehler = gpFall() } = {}) {
   await bereite(p, fehler, mindestseiteHtml());
-  await p.goto(URSPRUNG + 'vorlage/mindestseite.html');
+  await p.goto(URSPRUNG + 'template/mindestseite.html');
   return p;
 }
 
@@ -394,7 +394,7 @@ async function vorlageAnsichten(t, b) {
   }
 }
 
-// APD-142/T-10 (seit 5.10.0, R-8.1, AD-Bean scrollanchor; Testfall-Liste arbeit/APD-142 0037 Möglichkeiten scrollanchor.md Abschnitt 3): die Liste der Vorlage
+// APD-142/T-10 (seit 5.10.0, R-8.1, AD-Bean scrollanchor; Testfall-Liste notes/APD-142 0037 Möglichkeiten scrollanchor.md Abschnitt 3): die Liste der Vorlage
 // (30 Einträge) gerollt, am iPad drehen – quer → hoch → quer und hoch → quer → hoch, Fenster wie am iPad gemessen und die Seitenleiste mit ihrer neuen
 // Höhe erst nach resize (Safari-Modell festNachResize, wie Reiselogbuch ablauf-seitenleiste-drehen): oben steht derselbe Eintrag im selben Abstand (±2 px)
 // wie vor dem ersten Drehen (sideStands, hig.mjs; in der anderen Lage genügt bei zu kurzem Rollweg: Liste am Ende, der Eintrag ganz sichtbar). Gemessen
@@ -442,10 +442,10 @@ async function vorlageDrehen(t, b) {
   }
 }
 
-// APD-142/T-35 (seit 5.11.0, AD-Beans storage und backup; Testfall-Liste arbeit/APD-142 0040 Möglichkeiten backup und storage.md Abschnitt 3): die Vorlage
+// APD-142/T-35 (seit 5.11.0, AD-Beans storage und backup; Testfall-Liste notes/APD-142 0040 Möglichkeiten backup und storage.md Abschnitt 3): die Vorlage
 // mit 3 Einträgen – Backup erstellen und laden wie im Reiselogbuch (checkBackup: Mehr-Menü, Fenster ‚Backup‘, Kachel weg, Abfrage, Abbrechen, unlesbare Datei;
 // Dateiname im Fenster am iPad quer), iPad quer und iPhone hoch. Am iPad quer vorher: der Satz zum Speicher im Mehr-Menü (noteItem, 15.4) und nach der Ausgabe
-// ‚HTML‘ die Erinnerung an ein Backup (Designrichtlinie 10, backup.remind) mit ‚Backup erstellen‘ – danach das Ergebnis im Kasten; nachher ‚Letztes Backup‘
+// ‚HTML‘ die Erinnerung an ein Backup (Designmodell 10, backup.remind) mit ‚Backup erstellen‘ – danach das Ergebnis im Kasten; nachher ‚Letztes Backup‘
 // bleibt beim Laden (APD-142/T-27) und Speicher voll (APD-142/T-32). Gegenproben werte:geraet und werte:speicher.
 async function vorlageBackup(t, b) {
   for (const ansicht of ['iPad quer', 'iPhone hoch']) {
@@ -464,7 +464,7 @@ async function vorlageBackup(t, b) {
           await p.waitForSelector('#msg[open]'); await p.waitForTimeout(300); });
         const vor = await p.evaluate(() => ({ ergebnis: document.querySelector('#msg #result')?.textContent.trim() || '', erinnerung: document.querySelector('#msg #reminder')?.textContent.trim() || '',
           knopf: !!document.querySelector('#msg #reminder #backupNow') }));
-        t.ist(`${wo}: nach ‚HTML‘ Ergebnis und Erinnerung an ein Backup mit ‚Backup erstellen‘ (Designrichtlinie 10)`, vor,
+        t.ist(`${wo}: nach ‚HTML‘ Ergebnis und Erinnerung an ein Backup mit ‚Backup erstellen‘ (Designmodell 10)`, vor,
           x => x.ergebnis.startsWith('✅') && x.erinnerung.startsWith('💾 Denk daran, auch ein Backup zu erstellen.') && x.knopf, 'R-9.1');
         if (vor.knopf) {
           await t.schritt(p, `${wo}: ‚Backup erstellen‘ in der Erinnerung`, async () => { await p.click('#msg #backupNow'); await p.waitForTimeout(500); });
@@ -687,7 +687,7 @@ export async function ablaufTitelOben(t, b) {
   }
 }
 
-// APD-118/X-1 bis X-8 (Designrichtlinie 13 ‚Am oberen Rand kein Klick‘, checkSchichtOben): die Sperrschicht hinter Menü, Untermenü, Kontextmenü und
+// APD-118/X-1 bis X-8 (Designmodell 13 ‚Am oberen Rand kein Klick‘, checkSchichtOben): die Sperrschicht hinter Menü, Untermenü, Kontextmenü und
 // Sprechblase schließt beim Loslassen (bis 20 px Weg) und verschluckt den Klick danach. iPhone quer hell und dunkel (am Rand), iPhone hoch, iPad quer
 // und hoch (X-4 bis X-6 mit Untermenü ‚Darstellung‘, Kontextmenü und Sprechblase ‚Eintrag löschen‘); danach neutral ‚nichts gelöscht‘ (gespeicherte
 // Einträge). X-8: Messung 2026-11-06 nachgespielt; APD-121/Y-5: die Tipps auf die Mehr-Schaltfläche der Liste aus den Messungen vom 07.11.2026.
@@ -972,7 +972,7 @@ async function checkUnavailableItem(p, where) {
 // Menü bzw. Untermenü offen ist; Q-1 checkWachsen: jedes Menü wächst aus seiner Schaltfläche (iPad mit Drehen beim Wachsen; ‚Bewegung reduzieren‘ nur
 // Überblenden; nach der Großanzeige bei Text 28 – für Mehr der Kopfzeile im Teil grossanzeige, hier Mehr der Liste); Q-3 checkFokus: Fokus im Menü,
 // Pfeile, Esc schließt (auch erst das Untermenü), Fokus zurück auf die Schaltfläche. 4 Ansichten (iPad hoch dunkel), dazu iPad quer mit ‚Bewegung reduzieren‘.
-// P-124/F-2 (seit 4.70.2, AD-Bean sourcehighlight; Testfall-Liste arbeit/0162 P-124 Nachbau und Vorschlag.md F-2.4): Neuaufbau bei offenem Menü, Untermenü bzw.
+// P-124/F-2 (seit 4.70.2, AD-Bean sourcehighlight; Testfall-Liste notes/0162 P-124 Nachbau und Vorschlag.md F-2.4): Neuaufbau bei offenem Menü, Untermenü bzw.
 // offener Sprechblase – refresh tauscht die gehaltene Schaltfläche gegen die neu aufgebaute; beim Schließen gibt release(alt) auch die neue frei (bis 4.70.1
 // blieb sie gehalten und blau, bis das Menü wieder aufging). auf: öffnet; knopf: die gehaltene Schaltfläche (wird von render() neu aufgebaut). Gegenprobe
 // pruefseite:tauschVergessen (Teil fenster, Bean allein in checkSourcehighlight).
@@ -1138,7 +1138,7 @@ export async function ablaufFenster(t, b) {
     await p.close();
   }
 }
-// APD-136/S-9, S-10 (seit 4.67.0; R-3.3, R-8.1, R-1.13 – arbeit/0145 APD-136 Bean sourcehighlight Vorschlag.md): die AD-Bean sourcehighlight auf der
+// APD-136/S-9, S-10 (seit 4.67.0; R-3.3, R-8.1, R-1.13 – notes/0145 APD-136 Bean sourcehighlight Vorschlag.md): die AD-Bean sourcehighlight auf der
 // Vorlage. S-9: sourceItem einer zweiten Schaltfläche setzen, während der erste gilt – der erste frei, der zweite blau, sourceItem = zweiter, change je einmal;
 // S-10: hold, die Schaltflächen neu aufbauen, refresh – bleibt blau; release – frei; change je einmal. Gegenproben pruefseite:quelleNichtGetoent (S-9) und
 // pruefseite:releaseGibtNichtFrei (S-10).
@@ -1209,7 +1209,7 @@ export async function ablaufFelder(t, b) {
     await p.close();
   }
 }
-// APD-142/Q-9 (seit 5.6.0, R-2.3, R-4.7, Testfall-Liste arbeit/APD-142 0029 Muster searchfield.md Abschnitt 8): die Suche der Vorlage – AD-Bean searchfield, zwei
+// APD-142/Q-9 (seit 5.6.0, R-2.3, R-4.7, Testfall-Liste notes/APD-142 0029 Muster searchfield.md Abschnitt 8): die Suche der Vorlage – AD-Bean searchfield, zwei
 // Exemplare – mit denselben Prüfungen wie in den Apps (checkSucheBeenden für Liste und Eintrag, checkCmdF, checkListSearch, checkSearch), iPad quer und iPhone
 // quer – wie im Reiselogbuch mit ‚N Treffer‘ je Kachel und ‚beide Suchfelder offen = 1:1‘ (15.4; in der Vorlage seit 5.6.0).
 export async function ablaufSuche(t, b) {

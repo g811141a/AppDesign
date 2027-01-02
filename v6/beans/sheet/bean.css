@@ -1,0 +1,86 @@
+dialog input[type=date] { flex: none; }
+/* ===== part ===== */
+/* Seit 4.28.1 (APD-36, R-4.5): --platz (setzt ui.js) = Platz unter dem Inhalt, damit ein Feld beim Antippen in die obere Hälfte rollen kann */
+.dlg-body::after { content: ''; display: block; height: var(--platz, 0px); }
+/* ===== part ===== */
+/* Dialoge */
+dialog {
+  border: none; border-radius: 18px; padding: 0;
+  width: fit-content; min-width: min(max(480px, calc(480px * var(--f-body))), 90vw); max-width: 90vw;   /* B4 */
+  max-height: var(--dlg-max, calc(100vh - 40px)); background: var(--dlg-bg); color: var(--ink);
+  box-shadow: var(--shadow-3);
+}
+dialog.wide { width: min(1100px, 100vw - 24px); max-width: none; }
+dialog::backdrop { background: rgba(0,0,0,.35); }
+dialog form { display: flex; flex-direction: column; max-height: var(--dlg-max, calc(100vh - 40px)); }
+.dlg-head { flex: none; }
+.dlg-head { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: .5px solid var(--line); }
+.dlg-head h3 { margin: 0; flex: 1; text-align: center; font-size: calc(19px * var(--fb)); min-height: calc(28px * var(--fb)); line-height: calc(28px * var(--fb));
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* L3: einzeilig mit … (VoiceOver liest den ganzen Titel) */
+/* Fenster-Kopfzeile: rundes x links, Titel (mit Zusatzzeile) in der Mitte, rechts weitere Schaltflächen und rundes Häkchen.
+   Das Häkchen ist grau, bis etwas geändert wurde; dann blau. */
+.dlg-head .hl, .dlg-head .hr { flex: 1 1 0; display: flex; align-items: center; gap: 12px; }
+.dlg-head .hr { justify-content: flex-end; }
+.dlg-head .mid { flex: none; max-width: 60%; min-width: 0; text-align: center; }
+.dlg-head .mid .sub { display: block; font-size: var(--tb-footnote); color: var(--muted); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dlg-head .mid .sub:empty { display: none; }
+/* ===== part ===== */
+.dlg-body { padding: 8px 16px 20px; overflow-y: auto; flex: 1; }
+.dlg-foot { display: flex; gap: 12px; align-items: center; padding: 14px 16px 16px; border-top: .5px solid var(--line); }
+/* ===== part ===== */
+dialog input[type=text], dialog input[type=date], dialog textarea { background: var(--dlg-field); }
+/* ===== part ===== */
+/* R-4.6 (seit 4.39.0, APD-83): ein offenes Fenster ändert Breite und Lage nicht – eine Meldung, die beim Tippen erscheint, trägt nicht
+   zur Breite bei (width: fit-content) und bricht in der vorhandenen Breite um */
+dialog .warn { contain: inline-size; }
+/* ===== part ===== */
+/* R-4.6 (seit 5.0.0, APD-151): das Fenster steht auf iPad und iPhone in der Mitte, so hoch wie sein Inhalt, Maße wie dialog oben (R-4.8, Ecken
+   18 px rundum); abgedunkelt wird mit .sheet-scrim statt ::backdrop (damit Ziehen und Abdunkeln zusammen laufen, APD-72), die Seite dahinter
+   bleibt groß. .sheet-ghost = Abbild beim Schließen. Bis 4.71.1 war das Fenster am iPhone ein Blatt (APD-61 Teil 2): bildschirmbreit von knapp unter
+   der Statusleiste bis unten, oben 26 px rund, die Seite wich verkleinert zurück (html.blatt-zurueck). Am iPhone bleibt die Kopfzeile kompakt (15.17). */
+html.sheet-open #dlg::backdrop { background: transparent; }
+/* R-1.7 (seit 5.0.0, APD-151): am iPhone bleibt das Fenster außerhalb der Aussparung und der sicheren Ränder (quer 62 px) – höchstens so breit, dass links
+   und rechts gleich viel Rand bleibt, mindestens 12 px (R-4.8: schmaler nur, wenn der Bildschirm es verlangt) */
+html.phone dialog#dlg { --dlg-frei: calc(100vw - 2 * max(12px, var(--safe-left), var(--safe-right)));
+  min-width: min(max(480px, calc(480px * var(--f-body))), 90vw, var(--dlg-frei)); max-width: min(90vw, var(--dlg-frei)); }
+html.phone dialog#dlg.wide { width: min(1100px, var(--dlg-frei)); max-width: none; }
+.sheet-scrim { position: fixed; inset: 0; z-index: 45; background: #000; opacity: 0; pointer-events: none; display: none; }
+html.sheet-open .sheet-scrim { display: block; }
+.sheet-ghost { z-index: 46; pointer-events: none; overflow: hidden; }
+html.sheet-dragging, html.sheet-dragging * { -webkit-user-select: none; user-select: none; }
+#dlg .dlg-head { touch-action: none; }
+#dlg .dlg-body { overscroll-behavior: none; }
+/* ===== part ===== */
+html.phone :is(#dlg, .sheet-ghost) .dlg-head { gap: 8px; padding: 10px 12px 8px; }
+html.phone :is(#dlg, .sheet-ghost) .dlg-head .hl, html.phone :is(#dlg, .sheet-ghost) .dlg-head .hr { flex: none; gap: 8px; }
+html.phone :is(#dlg, .sheet-ghost) .dlg-head .mid { flex: 1; max-width: none; min-width: 0; }
+html.phone :is(#dlg, .sheet-ghost) .dlg-head h3 { font-size: var(--tb-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.phone :is(#dlg, .sheet-ghost) .dlg-head .grp button:not(.txt) { width: 44px; min-width: 44px; }
+html.phone :is(#dlg, .sheet-ghost) .dlg-body { padding: 8px 16px 20px; }
+/* ===== part ===== */
+/* R-2.4 (seit 4.28.1, APD-36): iPhone quer – niedrige Leisten wie iOS quer. Kopfzeile, Suchzeile und Fensterkopf 32 statt 44 px
+   hoch, damit Felder darunter und die Suche bei offener Tastatur in der oberen Hälfte des sichtbaren Bereichs liegen – dann verschiebt
+   Safari nichts (R-4.5). Schaltflächen in Kapseln 31 px (R-3.1: ab 28), Markierung 25 × 25; runde Schaltflächen 32 × 32 mit einer unsichtbaren
+   Antippfläche von 44 × 44, das Suchfeld als Kapsel 32 px (R-3.1: Kapseln ab 28). */
+@media (orientation: landscape) and (max-height: 500px) {
+  /* L2 (R-1.10): iPhone quer wachsen die Leisten nicht – Titel 17, Icons 20, Höhe 32 wie bei Standard; der Inhalt wächst */
+  html.phone :is(.ad-navigationbar, #dlg .dlg-head, .sheet-ghost .dlg-head) { --fb: 1; --k: 1; --tb-body: 17px; --tb-title3: 20px; --tb-subhead: 15px; --tb-footnote: 13px; }
+  html.phone .ad-navigationbar { min-height: 32px; padding-top: var(--safe-top); padding-bottom: 0; }
+  html.phone #bar .ad-searchfield { margin: 0 0 3px; }
+  html.phone :is(#dlg, .sheet-ghost) .dlg-head { padding-top: 0; padding-bottom: 0; min-height: 32px; }
+  html.phone :is(.ad-navigationbar, :is(#dlg, .sheet-ghost) .dlg-head) .grp { height: 32px; border-radius: 16px; }
+  html.phone :is(.ad-navigationbar, :is(#dlg, .sheet-ghost) .dlg-head) .grp button { border-radius: 16px; }
+  html.phone :is(.ad-navigationbar, :is(#dlg, .sheet-ghost) .dlg-head) .grp button:not(.txt):is(.on, .fill)::before { width: 25px; height: 25px; }
+  html.phone #bar .ad-searchfield-navigator { height: 32px; border-radius: 16px; }
+  html.phone #bar .ad-searchfield-navigator .ad-searchfield-step { border-radius: 16px; }
+  html.phone :is(.ad-navigationbar, :is(#dlg, .sheet-ghost) .dlg-head) .round, html.phone :is(#dlg, .sheet-ghost) .dlg-head .grp button:not(.txt) { min-height: 0; }
+  html.phone :is(.ad-navigationbar, :is(#dlg, .sheet-ghost) .dlg-head) .round { width: 32px; min-width: 32px; height: 32px; position: relative; }
+  html.phone :is(.ad-navigationbar, :is(#dlg, .sheet-ghost) .dlg-head) .round::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
+  html.phone #bar .ad-searchfield-box .ad-searchfield-input { height: 32px; min-height: 0; border-radius: 16px; }
+  html.phone .ad-navigationbar { row-gap: 0; }
+  html.phone :is(#dlg, .sheet-ghost) .dlg-head h3 { min-height: 0; }
+  /* seit 5.24.0 (APD-194): die Zusatzzeile (‚Automatisch gespeichert um …‘) steht neben dem Titel – darunter machte sie den Kopf 12 px höher,
+     und der Inhalt sprang beim Eintragen unter dem Finger weg */
+  html.phone :is(#dlg, .sheet-ghost) .dlg-head .mid { display: flex; align-items: baseline; justify-content: center; gap: 8px; }
+  html.phone :is(#dlg, .sheet-ghost) .dlg-head .mid :is(h3, .sub) { flex: 0 1 auto; min-width: 0; }
+}

@@ -1,31 +1,31 @@
 // AppDesign · tests/schnittstelle.mjs – R-1.14 Schnittstelle von ui.js (APD-135/B-4.1, seit 4.64.0; Namensraum AD seit 5.0.0, APD-145).
-// checkSchnittstelle(appDir, { browser, … }) liefert Fehlertexte (Testfall-Liste APD-145/T-1 bis APD-145/T-7, arbeit/APD-149 0008 Testfall-Listen v5.md 2.3):
+// checkSchnittstelle(appDir, { browser, … }) liefert Fehlertexte (Testfall-Liste APD-145/T-1 bis APD-145/T-7, notes/APD-149 0008 Testfall-Listen v5.md 2.3):
 //   APD-145/T-1 ui.js stellt global nur AD bereit – die globalen Namen vor und nach dem Laden von ui.js (Eigenschaften von window und globale
 //       Bindungen const/let/class), im Browser (ohne browser: nur der Teil ohne Browser)
 //   APD-145/T-2 AD hat genau die Namen aus schnittstelle.json (Teile app und pruefungen), nicht mehr und nicht weniger; jeder Name steht in ui.js
 //   APD-145/T-3 die App (index.html mit Skripten und on…-Attributen, sw.js) nutzt nur AD.<Name aus app>: kein Name von ui.js ohne AD., kein Name aus
 //       pruefungen, keine Deklaration AD; seit 5.5.0 (APD-142/S-7) nutzt sw.js nur AD.createServiceWorker (serviceworker.js derselben Fassung, SW_NAMEN)
-//   APD-145/T-4 ebenso die Vorlage derselben Fassung (vorlage/index.html, Prüfseite) und der Bean-Katalog (katalog/index.html und katalog/*.js)
+//   APD-145/T-4 ebenso die Vorlage derselben Fassung (template/index.html, Prüfseite) und der Bean-Katalog (catalog/index.html und catalog/*.js)
 //   APD-145/T-5 die Prüfdateien (App und AppDesign) nutzen nur AD.<Name> aus app und pruefungen
 //   APD-145/T-6 alle Namen der Liste englisch: kein Umlaut, kein ß, kein Wort der Sperrliste deutscher Namen (checkBeans, doku.mjs) – auch als Teil
 //       (camelCase, _) eines Namens
 //   APD-145/T-7 kein alter Name (ALTE_NAMEN) in ui.js, App, Vorlage, Katalog, Prüfungen und Richtlinien – im Code als Name (AD.<alt> oder ohne
 //       eigene Deklaration), unverwechselbare alte Namen (camelCase, _ oder ae/oe/ue) auch in Kommentaren; in den Richtlinien als Name im Code
-//       (zwischen Backticks). Ausgenommen: Versionsgeschichten, CHANGELOG.md, die festen Fassungen, v4/, der Ordner ‚arbeit‘ und ZUORDNUNG
+//       (zwischen Backticks). Ausgenommen: Versionsgeschichten, CHANGELOG.md, die festen Fassungen, v4/, der Ordner ‚notes‘ und ZUORDNUNG
 //   APD-142/Q-11 (seit 5.6.0, R-1.13, AD-Bean searchfield) App und Vorlage bauen keine eigene Suchzeile: kein input type="search", keine Klassen der Suchzeile bis
 //       5.5.0 (.searchbox, .nb2, .navgrp, .smeta, .scount, .sclear, .sclose, .side-search, mark.cur), kein eigenes CSS für mark (steht in design.css); wer
 //       markWords bzw. searchWords nutzt, nutzt AD.createSearchfield
 //   APD-142/T-9 (seit 5.10.0, R-1.13, AD-Bean scrollanchor) App und Vorlage halten die Lage der Liste nur über die Bean: kein Name des alten Blocks des
 //       Reiselogbuchs bis 3.66.0 (keepSideScroll, sideHold, sideTop, sideKept, sideFollow, sideTurning, sideRestore … – SCROLLANCHOR_ALT) im Code, kein
 //       ResizeObserver auf #side, wer eine Liste .side-list baut, nutzt AD.createScrollanchor
-//   APD-142/T-11 (seit 5.10.0, Designrichtlinie 13, W-3) eine Erkennung des Drehens: die Grenze 150 px (Math.abs(innerHeight - …) > 150) steht genau einmal
+//   APD-142/T-11 (seit 5.10.0, Designmodell 13, W-3) eine Erkennung des Drehens: die Grenze 150 px (Math.abs(innerHeight - …) > 150) steht genau einmal
 //       in ui.js (keepTurnedFrom) und nie in App und Vorlage; der Abschnitt der AD-Bean scrollanchor nutzt keepTurning() und hat keine eigene Grenze bzw. Zeit
 //   APD-142/T-36 (seit 5.11.0, R-1.13, AD-Beans storage und backup) App und Vorlage speichern und sichern nur über die Beans: kein localStorage, readBackup,
 //       importFile, SYNC_STAMPS im Code (backupNurBean); ui.js liest kein globales db und ruft kein globales save() mehr (keinGlobalesDb, APD-142/W-21)
-//   APD-135/T-14 (seit 5.12.1, Nachtrag des Nutzers 17.12.2026, arbeit/0043 Vorschlag 2 Prüfung alte CSS-Klassen.md) keine alte CSS-Klasse der AD-Beans highlight,
+//   APD-135/T-14 (seit 5.12.1, Nachtrag des Nutzers 17.12.2026, notes/0043 Vorschlag 2 Prüfung alte CSS-Klassen.md) keine alte CSS-Klasse der AD-Beans highlight,
 //       longpress und liveregion bis 5.11.0 (ALTE_KLASSEN: .beruehrt, .beruehrt-aus, .tippziel, .hebt, .schwebt, .ansage) in ui.js, design.css, App, Vorlage,
 //       Katalog und Prüfdateien – in Selektoren (CSS, Zeichenketten im Code), class-Attributen und classList; Kommentare ausgenommen (alteKlassen)
-//   APD-135/T-44 (seit 5.13.0, APD-135 Schritt 4, Wortlaut arbeit/APD-135 0045 Schritt 4 Wortlaut Beans.md) in schnittstelle.json stehen AD.appearance und
+//   APD-135/T-44 (seit 5.13.0, APD-135 Schritt 4, Wortlaut notes/APD-135 0045 Schritt 4 Wortlaut Beans.md) in schnittstelle.json stehen AD.appearance und
 //       AD.segmentedcontrol, die abgelösten Namen (appearanceMenuItem, applyTheme, capHtml, scrollRowHtml, mountCap – BEAN_UMBAU) sind weg; wer einen davon nutzt,
 //       bekommt den Hinweis auf die AD-Bean
 //   APD-135/T-45 (seit 5.13.0) ALTE_KLASSEN mit den alten Klassen der AD-Beans appearance und segmentedcontrol (ohne-glas, .cap, .weiter, .pf) und kein
@@ -37,7 +37,7 @@
 //       und navSidebar (BEAN_UMBAU) und ohne .side-shade (ALTE_KLASSEN)
 //   APD-136/Y-45 (seit 5.20.0, APD-136 Paket 4) die abgelösten Namen backupTileHtml, isOffline, largeContent, netState, setNet und showNetToast sind weg – in
 //       schnittstelle.json und am Ende von ui.js (ohnePaket4Namen)
-//   APD-136/Y-1, Y-2 (Testfall-Liste arbeit/APD-136 0060 Testfall-Liste.md, R-1.13, AD-Beans commands und presentation) Vorlage und Bean-Katalog zeigen Menüs, Fenster,
+//   APD-136/Y-1, Y-2 (Testfall-Liste notes/APD-136 0060 Testfall-Liste.md, R-1.13, AD-Beans commands und presentation) Vorlage und Bean-Katalog zeigen Menüs, Fenster,
 //       Sprechblasen und Meldungen nur über die Beans: keine alten Wege (OLD_WAYS: openMenu, openDialog, confirmPop, choosePop, inform, dlgDirty) und kein
 //       sourceItem der Bean sourcehighlight im Code, die Vorlage auch kein sourcehighlight und kein dlg; Ausnahmen je Datei in OLD_WAYS_SHOWN. Der Katalog baut
 //       seine Liste mit AD.createScrollanchor (APD-142/T-9)
@@ -64,15 +64,15 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { woerter, deklarationen } from './schnittstelle-zerleger.mjs';
 import { SPERRLISTE } from './doku.mjs';
-import { arbeitsOrdner } from './version.mjs';
+import { arbeitsOrdner, releaseName } from './version.mjs';
 
 const hier = path.dirname(fileURLToPath(import.meta.url));
 // in der festen Fassung liegt ui.js neben tests/, im Arbeitsstand AppDesign/tests unter vN/ (seit 5.0.0 v5/)
 const inFassung = fs.existsSync(path.join(hier, '..', 'ui.js'));
 const basis = inFassung ? path.join(hier, '..') : path.join(hier, '..', arbeitsOrdner(pathToFileURL(path.join(hier, '..') + '/')));
-const VORLAGE = path.join(hier, '..', 'vorlage', 'index.html');
+const VORLAGE = path.join(hier, '..', inFassung ? releaseName('template/index.html') : 'template/index.html');
 
-// Namen alt → neu (APD-145/J-4, arbeit/APD-145 0011 Namen.md): die deutschen Namen der Schnittstelle bis 4.71.1, dazu die Bean-Exemplare ohne ad
+// Namen alt → neu (APD-145/J-4, notes/APD-145 0011 Namen.md): die deutschen Namen der Schnittstelle bis 4.71.1, dazu die Bean-Exemplare ohne ad
 // (R-1.14 ‚Bean-Exemplare wie AD.alert‘) und rand12 (seit 5.0.0 im Teil pruefungen)
 // seit 5.15.0 (APD-178, APD-149/T-16): die Ziele von darstellungMenuItem und wischHtml sind die AD-Beans appearance (menuItem) bzw. segmentedcontrol (html mit
 // row) – bis 5.14.0 standen hier die Namen bis 5.12.x (appearanceMenuItem, scrollRowHtml)
@@ -110,11 +110,11 @@ export const GEGENPROBEN_SCHNITTSTELLE = {
   oldCapsule: { zeichen: /R-1\.13 APD-136\/Y-39 index\.html: id="toTop"/, was: 'das Markup der Kapsel in der App (APD-136/Y-39)' },   // seit 5.20.0
   dataTheme: { zeichen: /R-1\.14 APD-135\/T-45 index\.html Z\. \d+: data-theme/, was: 'eine Regel :root[data-theme="dark"] im Stil der App (APD-135/T-45)' },   // seit 5.13.0
   ownShadow: { zeichen: /R-3\.2 APD-186\/T-1 index\.html Z\. \d+: eigener Schatten/, was: 'ein eigener Schattenwert im Stil der App (APD-186/T-1)' },   // seit 5.21.0
-  unknownIcon: { zeichen: /R-1\.8 APD-200\/T-5 katalog\/longpress\.js Z\. \d+: Symbol ‚gibt-es-nicht‘/, was: 'ein unbekanntes Symbol in einer Katalogdatei (APD-200/T-5)' },   // seit 5.26.0
+  unknownIcon: { zeichen: /R-1\.8 APD-200\/T-5 catalog\/longpress\.js Z\. \d+: Symbol ‚gibt-es-nicht‘/, was: 'ein unbekanntes Symbol in einer Katalogdatei (APD-200/T-5)' },   // seit 5.26.0
   // APD-136/Y-9: ein alter Weg kommt in die Vorlage bzw. in eine Katalogdatei zurück
-  oldWayTemplate: { zeichen: /R-1\.13 APD-136\/Y-1 vorlage\/index\.html Z\. \d+: .*openMenu/, was: 'ein Aufruf AD.openMenu in der Vorlage (APD-136/Y-1)' },
+  oldWayTemplate: { zeichen: /R-1\.13 APD-136\/Y-1 template\/index\.html Z\. \d+: .*openMenu/, was: 'ein Aufruf AD.openMenu in der Vorlage (APD-136/Y-1)' },
   oldWayBack: { zeichen: /R-1\.13 APD-136\/Y-16 ui\.js: ‚openMenu‘/, was: 'openMenu kommt in ui.js zurück (APD-136/Y-16)' },   // seit 5.18.0
-  oldWayCatalog: { zeichen: /R-1\.13 APD-136\/Y-2 katalog\/longpress\.js Z\. \d+: .*confirmPop/, was: 'ein Aufruf AD.confirmPop in einer Katalogdatei (APD-136/Y-2)' },
+  oldWayCatalog: { zeichen: /R-1\.13 APD-136\/Y-2 catalog\/longpress\.js Z\. \d+: .*confirmPop/, was: 'ein Aufruf AD.confirmPop in einer Katalogdatei (APD-136/Y-2)' },
 };
 const gpFall = () => (process.env.PRUEF_GEGENPROBE || '').match(/^schnittstelle:(\w+)$/)?.[1] || '';
 // Namen, die sw.js der App von AD nutzen darf (seit 5.5.0, APD-142/S-7): nur Anlegen der AD-Bean serviceworker
@@ -198,13 +198,13 @@ export function eineDrehErkennung(uiSrc) {
   return fehler;
 }
 
-// APD-136/Y-1, APD-136/Y-2 (arbeit/APD-136 0060 Testfall-Liste.md): Menüs, Fenster, Sprechblasen, Meldungen und Quellen nur über die AD-Beans commands und
+// APD-136/Y-1, APD-136/Y-2 (notes/APD-136 0060 Testfall-Liste.md): Menüs, Fenster, Sprechblasen, Meldungen und Quellen nur über die AD-Beans commands und
 // presentation – die Vorlage (Vorbild jeder neuen App) und der Bean-Katalog nutzen die alten Wege nicht mehr. Gesucht wird im Code (Kommentare und Zeichenketten
 // wie der Verlauf einer Bean zählen nicht). Die Vorlage nennt auch sourcehighlight und dlg nicht: Quellen kennt der Stapel, das Fenster nennt sein Griff (el).
 // Der Bean-Katalog führt sourcehighlight selbst vor – nur dort steht sourceItem; eine Ausnahme, die nichts mehr deckt, ist ein Fehler.
 export const OLD_WAYS = ['openMenu', 'openDialog', 'confirmPop', 'choosePop', 'inform', 'dlgDirty'];
 export const OLD_WAYS_TEMPLATE = [...OLD_WAYS, 'sourcehighlight', 'dlg'];
-export const OLD_WAYS_SHOWN = { 'katalog/sourcehighlight.js': ['sourceItem'] };
+export const OLD_WAYS_SHOWN = { 'catalog/sourcehighlight.js': ['sourceItem'] };
 // APD-136/Y-16 (seit 5.18.0): die alten Wege gibt es in ui.js nicht mehr – keiner der sechs Namen und keine Sonderfälle des Stapels dafür (ALTER_WEG, legacy).
 // Kommentare zählen nicht (der Verlauf nennt die Namen)
 export function noOldWays(uiSrc) {
@@ -263,7 +263,7 @@ export function formatNurBean(name, src) {
 }
 
 // APD-135/T-14 (seit 5.12.1): die deutschen CSS-Klassen der AD-Beans highlight, longpress und liveregion bis 5.11.0, alt → neu (APD-135/B-3.3 Schritt 3,
-// arbeit/APD-135 0041 B-3.3 Schritt 3 Wortlaut Beans.md); .hoch und .weg (an .schwebt) sind zu allgemein und fehlen hier
+// notes/APD-135 0041 B-3.3 Schritt 3 Wortlaut Beans.md); .hoch und .weg (an .schwebt) sind zu allgemein und fehlen hier
 export const ALTE_KLASSEN = { fab: 'ad-scrollview-buttons', schnell: 'ad-scrollview-fastscroll', griff: 'ad-scrollview-handle', blase: 'ad-scrollview-label',   // seit 5.20.0 (APD-136/Y-39)
   beruehrt: 'highlighted', 'beruehrt-aus': 'highlight-fade', tippziel: 'tap-target', hebt: 'lifted', schwebt: 'lift-layer', ansage: 'live-region',
   // seit 5.13.0 (APD-135/T-45, AD-Beans appearance und segmentedcontrol, APD-135 Schritt 4): nur die eindeutigen alten Namen – .scroll, .an, .l, .r, .fl, .fr stehen
@@ -443,7 +443,7 @@ export async function checkSchnittstelle(appDir, {
   html = path.join(appDir, 'index.html'),
   sw = path.join(appDir, 'sw.js'),
   vorlage = fs.existsSync(VORLAGE) ? VORLAGE : null,
-  katalog = path.join(appDir, '..', 'AppDesign', 'katalog'),
+  katalog = path.join(appDir, '..', 'AppDesign', 'catalog'),
   pruefdateien = fs.readdirSync(path.join(appDir, 'tests')).filter(f => f.endsWith('.mjs')).map(f => path.join(appDir, 'tests', f)),
   adPruefdateien = fs.readdirSync(hier).filter(f => f.endsWith('.mjs')).map(f => path.join(hier, f)),
   richtlinien = null,
@@ -528,14 +528,14 @@ export async function checkSchnittstelle(appDir, {
   if (swSrc) fehler.push(...nutzer('sw.js', [{ code: swSrc, start: 0 }], { erlaubt: SW_NAMEN, uiN, eigene: new Set(deklarationen(swSrc).map(d => d.name)), tc: 'APD-142/S-7', app: true,
     wo: 'gibt es im Service Worker nicht – sw.js nutzt nur AD.createServiceWorker (AD-Bean serviceworker, serviceworker.js derselben Fassung)' }), ...alteImText('sw.js', swSrc));
   if (swSrc && swBean) for (const n of SW_NAMEN) if (!new RegExp(`\\bget ${n}\\(\\)`).test(swBean)) fehler.push(`R-1.14 APD-142/S-7 serviceworker.js der Fassung stellt AD.${n} nicht bereit`);
-  fehler.push(...knownIcons(uiSrc, [[path.basename(html), htmlSrc], ...(vorlage ? [['vorlage/index.html', fs.readFileSync(vorlage, 'utf8')]] : [])]));   // APD-200/T-5 (seit 5.26.0)
+  fehler.push(...knownIcons(uiSrc, [[path.basename(html), htmlSrc], ...(vorlage ? [['template/index.html', fs.readFileSync(vorlage, 'utf8')]] : [])]));   // APD-200/T-5 (seit 5.26.0)
   // APD-145/T-4: Vorlage (Prüfseite) und Bean-Katalog
   if (vorlage) {
     let v = fs.readFileSync(vorlage, 'utf8');
     if (gp === 'oldWayTemplate') v = v.replace(/<\/script>(?![\s\S]*<\/script>)/, 'AD.openMenu(document.body, []);\n</script>');   // APD-136/Y-9
-    fehler.push(...onlyPresentation('vorlage/index.html', seitenCode(v), { names: OLD_WAYS_TEMPLATE, tc: 'APD-136/Y-1' }));
-    fehler.push(...seite(v, 'vorlage/index.html', 'APD-145/T-4'), ...sucheNurBean('vorlage/index.html', v), ...formatNurBean('vorlage/index.html', v), ...scrollanchorNurBean('vorlage/index.html', v),
-      ...backupNurBean('vorlage/index.html', v), ...alteKlassen('vorlage/index.html', v), ...keinDataTheme('vorlage/index.html', v), ...keineLeistenhoehe('vorlage/index.html', v), ...columnsOnlyBean('vorlage/index.html', v), ...capsuleOnlyBean('vorlage/index.html', v), ...shadowValues('vorlage/index.html', v));
+    fehler.push(...onlyPresentation('template/index.html', seitenCode(v), { names: OLD_WAYS_TEMPLATE, tc: 'APD-136/Y-1' }));
+    fehler.push(...seite(v, 'template/index.html', 'APD-145/T-4'), ...sucheNurBean('template/index.html', v), ...formatNurBean('template/index.html', v), ...scrollanchorNurBean('template/index.html', v),
+      ...backupNurBean('template/index.html', v), ...alteKlassen('template/index.html', v), ...keinDataTheme('template/index.html', v), ...keineLeistenhoehe('template/index.html', v), ...columnsOnlyBean('template/index.html', v), ...capsuleOnlyBean('template/index.html', v), ...shadowValues('template/index.html', v));
     // Gegenprobe (APD-135/E-1): dieselbe Prüfung muss einen inneren Namen in der Vorlage finden
     const kopie = v.replace(/(<script(?![^>]*\bsrc=)[^>]*>)/, '$1pageStorage();');
     if (!seite(kopie, 'Kopie', 'APD-145/T-4').some(f => /^R-1\.14 APD-145\/T-4 Kopie Z\. \d+: ‚pageStorage‘ ohne AD\./.test(f)))
@@ -546,15 +546,15 @@ export async function checkSchnittstelle(appDir, {
     const js = fs.readdirSync(katalog).filter(f => f.endsWith('.js')).map(f => ({ f, code: fs.readFileSync(path.join(katalog, f), 'utf8') }));
     if (gp === 'oldWayCatalog') js.find(x => x.f === 'longpress.js').code += "\nAD.confirmPop(document.body, 'Gegenprobe', { label: 'Ok' });\n";   // APD-136/Y-9
     if (gp === 'unknownIcon') js.find(x => x.f === 'longpress.js').code += "\n({ icon: 'gibt-es-nicht' });\n";   // APD-200/T-5
-    fehler.push(...knownIcons(uiSrc, js.map(({ f, code }) => [`katalog/${f}`, code])));
-    fehler.push(...columnsOnlyBean('katalog/index.html', idx), ...capsuleOnlyBean('katalog/index.html', idx), ...onlyPresentation('katalog/index.html', seitenCode(idx), { tc: 'APD-136/Y-2' }), ...scrollanchorNurBean('katalog/index.html', idx), ...js.flatMap(({ f, code }) => onlyPresentation(`katalog/${f}`, [{ code, start: 0 }], { tc: 'APD-136/Y-2' })));
+    fehler.push(...knownIcons(uiSrc, js.map(({ f, code }) => [`catalog/${f}`, code])));
+    fehler.push(...columnsOnlyBean('catalog/index.html', idx), ...capsuleOnlyBean('catalog/index.html', idx), ...onlyPresentation('catalog/index.html', seitenCode(idx), { tc: 'APD-136/Y-2' }), ...scrollanchorNurBean('catalog/index.html', idx), ...js.flatMap(({ f, code }) => onlyPresentation(`catalog/${f}`, [{ code, start: 0 }], { tc: 'APD-136/Y-2' })));
     const eigene = new Set([...seitenCode(idx), ...js].flatMap(t => deklarationen(t.code).map(d => d.name)));
     // der Katalog führt die Beans vor – auch ihre Exemplare aus dem Teil pruefungen (AD.alert)
-    fehler.push(...nutzer('katalog/index.html', seitenCode(idx), { erlaubt: alle, uiN, eigene, tc: 'APD-145/T-4', app: true }), ...alteImText('katalog/index.html', idx), ...alteKlassen('katalog/index.html', idx), ...keinDataTheme('katalog/index.html', idx), ...keineLeistenhoehe('katalog/index.html', idx), ...shadowValues('katalog/index.html', idx));
-    for (const { f, code } of js) fehler.push(...nutzer(`katalog/${f}`, [{ code, start: 0 }], { erlaubt: alle, uiN, eigene, tc: 'APD-145/T-4', app: true }), ...alteImText(`katalog/${f}`, code), ...alteKlassen(`katalog/${f}`, code), ...keinDataTheme(`katalog/${f}`, code), ...keineLeistenhoehe(`katalog/${f}`, code), ...shadowValues(`katalog/${f}`, code));
-    // Entwurf (Designrichtlinie 14, APD-149/J-1): Code, der nach ui.js wandert – nur ohne alte Namen
-    const ent = path.join(katalog, 'entwurf');
-    if (fs.existsSync(ent)) for (const f of fs.readdirSync(ent).filter(f => f.endsWith('.js'))) fehler.push(...alteImText(`katalog/entwurf/${f}`, fs.readFileSync(path.join(ent, f), 'utf8')));
+    fehler.push(...nutzer('catalog/index.html', seitenCode(idx), { erlaubt: alle, uiN, eigene, tc: 'APD-145/T-4', app: true }), ...alteImText('catalog/index.html', idx), ...alteKlassen('catalog/index.html', idx), ...keinDataTheme('catalog/index.html', idx), ...keineLeistenhoehe('catalog/index.html', idx), ...shadowValues('catalog/index.html', idx));
+    for (const { f, code } of js) fehler.push(...nutzer(`catalog/${f}`, [{ code, start: 0 }], { erlaubt: alle, uiN, eigene, tc: 'APD-145/T-4', app: true }), ...alteImText(`catalog/${f}`, code), ...alteKlassen(`catalog/${f}`, code), ...keinDataTheme(`catalog/${f}`, code), ...keineLeistenhoehe(`catalog/${f}`, code), ...shadowValues(`catalog/${f}`, code));
+    // Entwurf (Designmodell 14, APD-149/J-1): Code, der nach ui.js wandert – nur ohne alte Namen
+    const ent = path.join(katalog, 'drafts');
+    if (fs.existsSync(ent)) for (const f of fs.readdirSync(ent).filter(f => f.endsWith('.js'))) fehler.push(...alteImText(`catalog/drafts/${f}`, fs.readFileSync(path.join(ent, f), 'utf8')));
   }
   // APD-145/T-5: Prüfdateien der App und von AppDesign (aus derselben Fassung)
   for (const f of [...pruefdateien, ...adPruefdateien]) {
@@ -562,11 +562,11 @@ export async function checkSchnittstelle(appDir, {
     if (path.basename(f) === 'schnittstelle.mjs') continue;   // diese Datei nennt die alten Namen
     fehler.push(...nutzer(name, [{ code: s, start: 0 }], { erlaubt: alle, uiN, eigene: new Set(), tc: 'APD-145/T-5' }), ...alteImText(name, s), ...alteKlassen(name, s), ...keinDataTheme(name, s));
   }
-  // APD-145/T-7: Richtlinien und Doku (ohne Versionsgeschichte); Designrichtlinie und Zusammenarbeit aus derselben Fassung
+  // APD-145/T-7: Richtlinien und Doku (ohne Versionsgeschichte); Designmodell und Zusammenarbeit aus derselben Fassung
   const ad = path.join(appDir, '..', 'AppDesign');
-  const fassungText = f => inFassung && fs.existsSync(path.join(hier, '..', f)) ? path.join(hier, '..', f) : path.join(ad, f);
+  const fassungText = f => inFassung && fs.existsSync(path.join(hier, '..', releaseName(f))) ? path.join(hier, '..', releaseName(f)) : path.join(ad, f);
   const docs = richtlinien || [
-    ['README - Designrichtlinie allgemein.md', fassungText('README - Designrichtlinie allgemein.md')], ['README - Zusammenarbeit allgemein.md', fassungText('README - Zusammenarbeit allgemein.md')],
+    ['Designmodell.md', fassungText('Designmodell.md')], ['Zusammenarbeitsmodell.md', fassungText('Zusammenarbeitsmodell.md')],
     ['AppDesign README.md', path.join(ad, 'README.md')], ['AppDesign CLAUDE.md', path.join(ad, 'CLAUDE.md')], ['AppDesign tests/README.md', path.join(ad, 'tests', 'README.md')],
     ...fs.readdirSync(appDir).filter(f => /^README - Designrichtlinie (?!allgemein)|^(README|CLAUDE|PROMPT)\.md$/.test(f)).map(f => [f, path.join(appDir, f)]),
     ['tests/README.md', path.join(appDir, 'tests', 'README.md')]];

@@ -1,0 +1,3 @@
+/* AD-Bean commands (seit 5.0.0, APD-149, R-1.13): Kopfzeile aus Befehlen und Menüs (toolbar) – Schaltflächen rechts, umbrechend */
+/* seit 5.15.0 (APD-149/J-13): in einer Kopfzeile (.ad-navigationbar, .side-head, Fensterkopf) behält die Kopfzeile ihr Aussehen – nur eine eigene Leiste (Katalog) ist so gestaltet */
+.ad-commands-toolbar:not(:is(.ad-navigationbar, .side-head, .dlg-head) *) { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; padding: 4px 16px 12px; }

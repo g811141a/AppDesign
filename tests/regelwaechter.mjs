@@ -1,4 +1,4 @@
-// AppDesign 4.54.0 · Prüfung des Regelwächters werkzeug/regelwaechter.mjs (APD-84/M-3, Testfall-Liste arbeit/APD-84 APD-83 Testfall-Liste.md
+// AppDesign 4.54.0 · Prüfung des Regelwächters tools/regelwaechter.mjs (APD-84/M-3, Testfall-Liste notes/APD-84 APD-83 Testfall-Liste.md
 // APD-84/W-1 bis W-13) mit künstlichen Sitzungsdaten in einem Ordner auf Zeit und den echten Antworten aus 0050 und 0051
 // (tests/regelwaechter-faelle.json). Aufruf: node tests/regelwaechter.mjs (braucht kein Playwright).
 // Gegenprobe: node tests/regelwaechter.mjs --gegenprobe – je W-1 bis W-7 und W-14 wird genau diese Prüfung im Wächter abgeschaltet
@@ -8,21 +8,21 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { fuehreAus, uhrzeitzeile, uhr, setupText, SOLL_MODELL } from '../werkzeug/regelwaechter.mjs';
-// seit 4.45.0: W-14 Kontextstand vor jedem Fenster (APD-99, Testfall-Liste arbeit/APD-99 Testfall-Liste.md C-1 bis C-13)
-// seit 4.48.0: W-14 Rückfall, wenn der Satz nicht prüfbar ist (APD-103, Testfall-Liste arbeit/APD-103 Testfall-Liste.md D-1 bis D-9)
-// seit 4.50.0: W-15 Link und Schritte im Chat vor einem Fenster mit Link (APD-110, Testfall-Liste arbeit/APD-110 Testfall-Liste.md L-1 bis L-13;
+import { fuehreAus, uhrzeitzeile, uhr, setupText, SOLL_MODELL } from '../tools/regelwaechter.mjs';
+// seit 4.45.0: W-14 Kontextstand vor jedem Fenster (APD-99, Testfall-Liste notes/APD-99 Testfall-Liste.md C-1 bis C-13)
+// seit 4.48.0: W-14 Rückfall, wenn der Satz nicht prüfbar ist (APD-103, Testfall-Liste notes/APD-103 Testfall-Liste.md D-1 bis D-9)
+// seit 4.50.0: W-15 Link und Schritte im Chat vor einem Fenster mit Link (APD-110, Testfall-Liste notes/APD-110 Testfall-Liste.md L-1 bis L-13;
 // L-1 nach der Antwort aus Sitzung 0076, 17:14, nachgebaut – die Sitzungsdatei liegt nicht im Repo)
-// seit 4.51.0: W-16 Kontext in der Bau-Frage, W-17 ein Fenster je Antwort (APD-114, Testfall-Liste arbeit/APD-114 Testfall-Liste.md B-1 bis B-12;
-// B-11 und B-12 nach der Antwort aus Sitzung 0080, 12:12 bis 12:15, nachgebaut); seit 4.53.0 (APD-113, Testfall-Liste arbeit/APD-113 Push und Kontext
+// seit 4.51.0: W-16 Kontext in der Bau-Frage, W-17 ein Fenster je Antwort (APD-114, Testfall-Liste notes/APD-114 Testfall-Liste.md B-1 bis B-12;
+// B-11 und B-12 nach der Antwort aus Sitzung 0080, 12:12 bis 12:15, nachgebaut); seit 4.53.0 (APD-113, Testfall-Liste notes/APD-113 Push und Kontext
 // Wortlaut und Testfall-Liste.md H-1 bis H-9): W-16 für jede Frage, W-17 erlaubt ein weiteres Fenster nach einem Werkzeug (messung.mjs zählt nicht)
-// seit 4.54.0 (APD-113 Teil (6), Testfall-Liste arbeit/APD-113 Teil 6 Testfall-Liste.md M-1 bis M-17; ersetzt APD-110/L-1 bis L-13 und APD-114/B-9):
+// seit 4.54.0 (APD-113 Teil (6), Testfall-Liste notes/APD-113 Teil 6 Testfall-Liste.md M-1 bis M-17; ersetzt APD-110/L-1 bis L-13 und APD-114/B-9):
 // W-15 lehnt jedes Fenster mit Link ab und prüft die letzte Ausgabe nach ‚… anzeigen?‘, W-4 ohne Grenze und ab der letzten Meldung bzw.
 // Zurückweisung, W-17 zählt einen Aufruf mit messung.mjs und etwas anderem sowie eine Zurückweisung als Werkzeug. Nachgebaut nach den Antworten
 // aus 0086 (00:30, 00:31, 19:00, 19:22, 19:27) und 0087 (00:42) – die Sitzungsdateien liegen nicht im Repo. Gegenprobe M-12: je Teil abgeschaltet.
 
 const ordner = mkdtempSync(join(tmpdir(), 'regelwaechter-'));
-const WAECHTER = fileURLToPath(new URL('../werkzeug/regelwaechter.mjs', import.meta.url));
+const WAECHTER = fileURLToPath(new URL('../tools/regelwaechter.mjs', import.meta.url));
 const T0 = Date.parse('2026-10-26T13:00:00Z');                       // 14:00 deutscher Zeit
 const iso = s => new Date(T0 + s * 1000).toISOString();
 let n = 0, datei = 0;
@@ -46,11 +46,11 @@ function antwort({ erste, zwischen, fenster = frage(GUT), ohneFenster = false, s
     werkzeug(5, 'b1', 'Bash', { command: 'TZ=Europe/Berlin date +%H:%M' }), ergebnis(6, 'b1', '14:00'),
     ausgabe(10, erste ?? `${UZ('14:00', null)}\n\nIch prüfe jetzt den Stand.`),
     werkzeug(70, 'b2', 'Bash', { command: 'node tests/alle.mjs' }), ergebnis(130, 'b2', 'ok'),
-    ...(ohneMessungDavor ? [] : [werkzeug(131, 'mk', 'Bash', { command: 'node werkzeug/messung.mjs' }), ergebnis(132, 'mk', `ℹ messung: ab …\n${messungDavor}`)]),
+    ...(ohneMessungDavor ? [] : [werkzeug(131, 'mk', 'Bash', { command: 'node tools/messung.mjs' }), ergebnis(132, 'mk', `ℹ messung: ab …\n${messungDavor}`)]),
     ausgabe(135, (zwischen ?? `${UZ('14:02', '14:00')}\n\nDie Prüfungen sind grün, jetzt die Frage.`) + (ohneKontext ? '' : `\n\n${KS}`)),
-    ...(messungVorFenster ? [werkzeug(138, 'm0', 'Bash', { command: 'node werkzeug/messung.mjs' }), ergebnis(139, 'm0', `ℹ messung: ab …\n${messung}`)] : []),
+    ...(messungVorFenster ? [werkzeug(138, 'm0', 'Bash', { command: 'node tools/messung.mjs' }), ergebnis(139, 'm0', `ℹ messung: ab …\n${messung}`)] : []),
     ...(ohneFenster ? [] : [werkzeug(140, 'f1', 'AskUserQuestion', fenster), ergebnis(400, 'f1', 'Ja (Empfohlen)')]),
-    ...(messungVorFenster ? [] : [werkzeug(405, 'm1', 'Bash', { command: 'node werkzeug/messung.mjs' }), ergebnis(406, 'm1', `ℹ messung: ab der Nachricht vom …\n${messung}`)]),
+    ...(messungVorFenster ? [] : [werkzeug(405, 'm1', 'Bash', { command: 'node tools/messung.mjs' }), ergebnis(406, 'm1', `ℹ messung: ab der Nachricht vom …\n${messung}`)]),
     ausgabe(410, schluss ?? `${UZ('14:06', '14:02')}\n\nDu hast Ja gewählt – ich baue.\n\n${Z}`),
   ];
 }
@@ -158,8 +158,8 @@ function lauf(env = {}) {
   pruefe(abgelehnt(vorher(d7, 'gibt-es-noch-nicht')), 'W-14 D-7 Ablauf aus 0065 (nach Neustart, unsicher, ohne messung.mjs) – wird vor dem Zeigen nicht abgelehnt');
   pruefe(abgelehnt(vorher([...d7, werkzeug(545, 'f9', 'AskUserQuestion', frage(GUT))], 'f9')), 'W-14 D-7 Ablauf aus 0065, Fenster schon gespeichert – wird nicht abgelehnt');
 
-  // W-15, W-4 und W-17 nach APD-113 Teil (6) (seit 4.54.0, Testfall-Liste arbeit/APD-113 Teil 6 Testfall-Liste.md M-1 bis M-17)
-  { const M = 'https://g811141a.github.io/AppDesign/arbeit/APD-30%20Muster.html';
+  // W-15, W-4 und W-17 nach APD-113 Teil (6) (seit 4.54.0, Testfall-Liste notes/APD-113 Teil 6 Testfall-Liste.md M-1 bis M-17)
+  { const M = 'https://g811141a.github.io/AppDesign/notes/APD-30%20Muster.html';
     const zeige = (zeilen, fenster, id = 'f1') => hook('fenster', zeilen, { env, eingabe: { tool_name: 'AskUserQuestion', tool_use_id: id, tool_input: fenster } });
     const grund = (r, nr) => r?.hookSpecificOutput?.permissionDecision === 'deny' && new RegExp(nr).test(r.hookSpecificOutput.permissionDecisionReason) ? r.hookSpecificOutput.permissionDecisionReason : '';
     const nur = (m, nr) => m.filter(x => x.startsWith(nr));
@@ -193,7 +193,7 @@ function lauf(env = {}) {
         `W-4 APD-113/M-5 Antwort ohne Fenster nach der zweiten Zurückweisung durchgelassen (${r.map(x => x?.decision || 'durch').join(', ')})`); }
     // M-6: wie 0086, 19:00 – Neustart des Arbeitsprozesses mitten in der Antwort (Meldung als Systemanstoß), danach ‚No response requested‘ ohne Fenster
     const nachMeldung = (meldung, text) => [...antwort(), { type: 'system', subtype: 'restart', timestamp: iso(500), content: 'Arbeitsprozess neu gestartet' }, meldung,
-      werkzeug(605, 'k6m', 'Bash', { command: 'node werkzeug/messung.mjs' }), ergebnis(606, 'k6m', Z), ausgabe(610, `${UZ('14:10', '14:06')}\n\n${text}\n\n${Z}`)];
+      werkzeug(605, 'k6m', 'Bash', { command: 'node tools/messung.mjs' }), ergebnis(606, 'k6m', Z), ausgabe(610, `${UZ('14:10', '14:06')}\n\n${text}\n\n${Z}`)];
     const anstoss = (s, t) => ({ type: 'user', uuid: `an${++n}`, timestamp: iso(s), origin: { kind: 'task-notification' }, promptSource: 'system', turnOrigin: 'task_notification', message: { role: 'user', content: t } });
     genau(stop(nachMeldung(anstoss(520, '[SYSTEM NOTIFICATION - NOT USER INPUT] Der Arbeitsprozess wurde neu gestartet.'), 'No response requested.')), 'W-4', 'APD-113/M-6 nach einem Neustart Antwort ohne Fenster');
     // M-7: wie 0086, 19:22 – Meldung einer Hintergrundaufgabe bzw. einer anderen Sitzung, danach Antwort ohne Fenster
@@ -209,22 +209,22 @@ function lauf(env = {}) {
     const zwischen = befehl => [...antwort({ schluss: `${UZ('14:06', '14:02')}\n\nDu hast Ja gewählt – ich trage es ein.` }),
       werkzeug(411, 'c13', 'Bash', { command: befehl }), ergebnis(412, 'c13', `[main abc1234] Eintrag\n${Z}`), ausgabe(418, `${UZ('14:07', '14:06')}\n\nEingetragen, jetzt die Priorität.\n\n${KS}`)];
     const f13 = frage(GUT, 'Mit welcher Priorität? (Kontext 120.000)');
-    pruefe(!grund(zeige(zwischen('cd /home/user/AppDesign && git commit -qam "Eintrag" && git push -q && node werkzeug/messung.mjs'), f13, 'gibt-es-noch-nicht'), 'W-17'),
+    pruefe(!grund(zeige(zwischen('cd /home/user/AppDesign && git commit -qam "Eintrag" && git push -q && node tools/messung.mjs'), f13, 'gibt-es-noch-nicht'), 'W-17'),
       'W-17 APD-113/M-13 zweites Fenster nach Commit und messung.mjs in einem Aufruf wird abgelehnt');
-    pruefe(/seitdem lief kein Werkzeug/.test(grund(zeige(zwischen('cd /home/user/AppDesign && node werkzeug/messung.mjs | tail -1'), f13, 'gibt-es-noch-nicht'), 'W-17')),
+    pruefe(/seitdem lief kein Werkzeug/.test(grund(zeige(zwischen('cd /home/user/AppDesign && node tools/messung.mjs | tail -1'), f13, 'gibt-es-noch-nicht'), 'W-17')),
       'W-17 APD-113/M-14 zweites Fenster, dazwischen nur messung.mjs (mit cd), wird nicht abgelehnt');
     // M-16 und M-17: Zurückweisung des Stop-Hooks nach einem beantworteten Fenster (0086, 00:30; 0087, 00:42)
     const zurueck = s => ({ type: 'user', uuid: `sh${++n}`, timestamp: iso(s), isMeta: true, message: { role: 'user', content: 'Stop hook feedback:\nRegelwächter (Zusammenarbeit 0, Kasten ‚Jede Antwort‘) – Zurückweisung 1 von 2, die Antwort ist noch nicht fertig:\n- W-1 Ausgabe ohne Uhrzeitzeile …' } });
-    const nachZurueck = [...antwort(), zurueck(412), werkzeug(415, 'k16', 'Bash', { command: 'node werkzeug/messung.mjs' }), ergebnis(416, 'k16', Z)];
+    const nachZurueck = [...antwort(), zurueck(412), werkzeug(415, 'k16', 'Bash', { command: 'node tools/messung.mjs' }), ergebnis(416, 'k16', Z)];
     genau(stop([...nachZurueck, ausgabe(418, `${UZ('14:07', '14:06')}\n\nRegelbruch W-1: die Zwischenmeldung hatte keine Uhrzeitzeile.\n\n${Z}`)]), 'W-4', 'APD-113/M-16 Nachholen nach einer Zurückweisung ohne neues Fenster');
     pruefe(!grund(zeige([...nachZurueck, ausgabe(418, `${UZ('14:07', '14:06')}\n\nRegelbruch W-1 nachgeholt. ${KS}`)], frage(GUT, 'Hinweis bereit – anzeigen? (Kontext 120.000)'), 'gibt-es-noch-nicht'), 'W-17'),
       'W-17 APD-113/M-17 Fenster nach einer Zurückweisung (seitdem nur messung.mjs) wird abgelehnt');
     // eine Zurückweisung eines anderen Stop-Hooks (z. B. Git ‚unpushed‘) zählt nicht als Zurückweisung des Regelwächters
     { const fremd = [...antwort(), { type: 'user', uuid: 'shg', timestamp: iso(412), isMeta: true, message: { role: 'user', content: 'Stop hook feedback:\nThere are unpushed commits.' } },
-        werkzeug(414, 'gp', 'Bash', { command: 'git push' }), ergebnis(415, 'gp', 'ok'), werkzeug(416, 'k17', 'Bash', { command: 'node werkzeug/messung.mjs' }), ergebnis(417, 'k17', Z), ausgabe(418, `${UZ('14:07', '14:06')}\n\nGepusht.\n\n${Z}`)];
+        werkzeug(414, 'gp', 'Bash', { command: 'git push' }), ergebnis(415, 'gp', 'ok'), werkzeug(416, 'k17', 'Bash', { command: 'node tools/messung.mjs' }), ergebnis(417, 'k17', Z), ausgabe(418, `${UZ('14:07', '14:06')}\n\nGepusht.\n\n${Z}`)];
       const m = stop(fremd); pruefe(!m.length, `W-4 APD-113/M-16 Zurückweisung eines anderen Stop-Hooks verlangt ein Fenster: ${m.join(' | ')}`); } }
 
-  // W-16 Kontext in der Bau-Frage, W-17 ein Fenster je Antwort (seit 4.51.0, APD-114, Testfall-Liste arbeit/APD-114 Testfall-Liste.md)
+  // W-16 Kontext in der Bau-Frage, W-17 ein Fenster je Antwort (seit 4.51.0, APD-114, Testfall-Liste notes/APD-114 Testfall-Liste.md)
   { const BF = 'Soll ich Version 4.51.0 mit APD-40 erstellen?';
     const zeige = (zeilen, fenster, id = 'f1') => hook('fenster', zeilen, { env, eingabe: { tool_name: 'AskUserQuestion', tool_use_id: id, tool_input: fenster } });
     const grund = (r, nr) => r?.hookSpecificOutput?.permissionDecision === 'deny' && new RegExp(nr).test(r.hookSpecificOutput.permissionDecisionReason) ? r.hookSpecificOutput.permissionDecisionReason : '';
@@ -260,10 +260,10 @@ function lauf(env = {}) {
     pruefe(!zeige(antwort({ fenster: h4 }), h4) && !stop(antwort({ fenster: h4 })).length, 'W-16 APD-113/H-4 jede Frage mit abgelesenem Kontext wird abgelehnt');
     // B-6: erstes Fenster nach einer Nachricht; danach eine neue Nachricht und wieder ein Fenster
     pruefe(!grund(zeige(antwort(), frage(GUT)), 'W-17'), 'W-17 B-6 erstes Fenster der Antwort wird abgelehnt');
-    const neueAntwort = [...antwort(), nachricht(500, 'weiter'), werkzeug(505, 'k6', 'Bash', { command: 'node werkzeug/messung.mjs' }), ergebnis(506, 'k6', Z), ausgabe(510, `${UZ('14:08', '14:06')}\n\n${KS}`)];
+    const neueAntwort = [...antwort(), nachricht(500, 'weiter'), werkzeug(505, 'k6', 'Bash', { command: 'node tools/messung.mjs' }), ergebnis(506, 'k6', Z), ausgabe(510, `${UZ('14:08', '14:06')}\n\n${KS}`)];
     pruefe(!zeige(neueAntwort, frage(GUT), 'gibt-es-noch-nicht'), 'W-17 B-6 erstes Fenster nach einer neuen Nachricht wird abgelehnt');
     // B-7: zweites Fenster, nachdem in derselben Antwort schon eines beantwortet wurde
-    const zweites = (vor = []) => [...antwort(), ...vor, werkzeug(415, 'k7', 'Bash', { command: 'node werkzeug/messung.mjs' }), ergebnis(416, 'k7', Z),
+    const zweites = (vor = []) => [...antwort(), ...vor, werkzeug(415, 'k7', 'Bash', { command: 'node tools/messung.mjs' }), ergebnis(416, 'k7', Z),
       ausgabe(418, `${UZ('14:07', '14:06')}\n\nNoch eine Frage.\n\n${KS}`)];
     const b7 = zweites();
     // APD-113/H-5: zweites Fenster direkt nach dem ersten – dazwischen nur messung.mjs (liest nur ab), kein Werkzeug
@@ -271,21 +271,21 @@ function lauf(env = {}) {
     // APD-113/H-6: das erste ist beantwortet, danach lief ein Werkzeug (Eintrag ins Backlog), neue Ausgabe mit ‚Kontext N‘ – zugelassen; H-7 Stop danach ohne Zurückweisung
     // die Antwort auf das erste Fenster ohne Zeitzeile – sie steht nur ganz am Ende, nach dem letzten Fenster (W-6)
     const h6 = [...antwort({ schluss: `${UZ('14:06', '14:02')}\n\nDu hast Ja gewählt – ich trage es ein.` }), werkzeug(411, 'bl6', 'Edit', { file_path: '/home/user/AppDesign/BACKLOG.md', old_string: 'a', new_string: 'b' }), ergebnis(412, 'bl6', 'ok'),
-      werkzeug(415, 'k6b', 'Bash', { command: 'node werkzeug/messung.mjs' }), ergebnis(416, 'k6b', Z), ausgabe(418, `${UZ('14:07', '14:06')}\n\nEingetragen, jetzt die Priorität.\n\n${KS}`)];
+      werkzeug(415, 'k6b', 'Bash', { command: 'node tools/messung.mjs' }), ergebnis(416, 'k6b', Z), ausgabe(418, `${UZ('14:07', '14:06')}\n\nEingetragen, jetzt die Priorität.\n\n${KS}`)];
     pruefe(!zeige(h6, frage(GUT, 'Ins Backlog übernehmen? (Kontext 120.000)'), 'gibt-es-noch-nicht'), 'W-17 APD-113/H-6 zweites Fenster nach einem Werkzeug wird abgelehnt');
     const h7 = [...h6, werkzeug(420, 'f2', 'AskUserQuestion', frage(GUT, 'Ins Backlog übernehmen? (Kontext 120.000)')), ergebnis(430, 'f2', 'Ja (Empfohlen)'),
-      werkzeug(432, 'm2', 'Bash', { command: 'node werkzeug/messung.mjs' }), ergebnis(433, 'm2', Z), ausgabe(435, `${UZ('14:07', '14:07')}\n\nZusammenfassung.\n\n${Z}`)];
+      werkzeug(432, 'm2', 'Bash', { command: 'node tools/messung.mjs' }), ergebnis(433, 'm2', Z), ausgabe(435, `${UZ('14:07', '14:07')}\n\nZusammenfassung.\n\n${Z}`)];
     pruefe(!stop(h7).length, `APD-113/H-7 Stop nach H-6 (Zeitzeile nach dem letzten Fenster) wird zurückgewiesen: ${stop(h7).join(' | ')}`);
     // H-6 ohne neue Ausgabe mit ‚Kontext N‘ davor: W-14 lehnt ab
     const h6f = frage(GUT, 'Ins Backlog übernehmen? (Kontext 120.000)');
     const h6o = [...antwort({ schluss: `${UZ('14:06', '14:02')}\n\nDu hast Ja gewählt.` }), werkzeug(411, 'bl7', 'Edit', { file_path: 'BACKLOG.md' }), ergebnis(412, 'bl7', 'ok'), werkzeug(420, 'f7', 'AskUserQuestion', h6f)];
     pruefe(grund(zeige(h6o, h6f, 'f7'), 'W-14'), 'W-14 APD-113/H-6 zweites Fenster nach einem Werkzeug ohne Ausgabe mit Kontext davor wird nicht abgelehnt');
-    const b7s = [...b7, werkzeug(420, 'f2', 'AskUserQuestion', frage(GUT)), ergebnis(430, 'f2', 'Ja (Empfohlen)'), werkzeug(432, 'm2', 'Bash', { command: 'node werkzeug/messung.mjs' }), ergebnis(433, 'm2', Z), ausgabe(435, `${UZ('14:07', '14:07')}\n\nZusammenfassung.\n\n${Z}`)];
+    const b7s = [...b7, werkzeug(420, 'f2', 'AskUserQuestion', frage(GUT)), ergebnis(430, 'f2', 'Ja (Empfohlen)'), werkzeug(432, 'm2', 'Bash', { command: 'node tools/messung.mjs' }), ergebnis(433, 'm2', Z), ausgabe(435, `${UZ('14:07', '14:07')}\n\nZusammenfassung.\n\n${Z}`)];
     pruefe(nur(stop(b7s), 'W-17').length === 1, `W-17 B-7 zweites gezeigtes Fenster wird beim Stop nicht genau einmal gemeldet: ${stop(b7s).join(' | ')}`);
     // B-8: das vorige Fenster hat der Wächter abgelehnt (nie gezeigt) – das neu gestellte zählt nicht als zweites
     const b8 = antwort(); const j = b8.findIndex(z => z.message?.content?.[0]?.tool_use_id === 'f1');
     b8[j].message.content[0].content = 'PreToolUse:AskUserQuestion hook error: Regelwächter (Zusammenarbeit 0 Nr. 7, Nr. 28, 2.1) – Fenster so nicht zeigen:\n- W-15 …';
-    const b8n = [...b8.slice(0, j + 1), werkzeug(150, 'k8', 'Bash', { command: 'node werkzeug/messung.mjs' }), ergebnis(151, 'k8', Z), ausgabe(152, `${UZ('14:02', '14:02')}\n\nNeu gestellt.\n\n${KS}`)];
+    const b8n = [...b8.slice(0, j + 1), werkzeug(150, 'k8', 'Bash', { command: 'node tools/messung.mjs' }), ergebnis(151, 'k8', Z), ausgabe(152, `${UZ('14:02', '14:02')}\n\nNeu gestellt.\n\n${KS}`)];
     pruefe(!zeige(b8n, frage(GUT), 'gibt-es-noch-nicht'), 'W-17 B-8 neu gestelltes Fenster nach einer Ablehnung durch den Wächter wird abgelehnt');
     // B-9 (seit 4.54.0 umgekehrt, APD-113/M-17): Nachholen nach einer Zurückweisung des Stop-Hooks gehört zur selben Antwort, die Zurückweisung zählt
     // für W-17 wie ein Werkzeug – das Fenster, das APD-113/N-6 verlangt, ist erlaubt
@@ -293,18 +293,18 @@ function lauf(env = {}) {
     pruefe(!grund(zeige(b9, frage(GUT), 'gibt-es-noch-nicht'), 'W-17'), 'W-17 B-9/APD-113/M-17 Fenster beim Nachholen nach dem Stop-Hook wird abgelehnt');
     // B-14: wie Sitzung 0080, 14:15 – nach dem Fenster kam die Meldung einer Hintergrundaufgabe (neuer Zug ohne Nachricht des Nutzers)
     const b14 = [...antwort(), { type: 'user', uuid: 'tn14', timestamp: iso(600), origin: { kind: 'task-notification' }, message: { role: 'user', content: '<task-notification>fertig</task-notification>' } },
-      werkzeug(605, 'k14', 'Bash', { command: 'node werkzeug/messung.mjs' }), ergebnis(606, 'k14', Z), ausgabe(610, `${UZ('14:10', '14:06')}\n\nDer Nebenstrang ist fertig.\n\n${KS}`)];
+      werkzeug(605, 'k14', 'Bash', { command: 'node tools/messung.mjs' }), ergebnis(606, 'k14', Z), ausgabe(610, `${UZ('14:10', '14:06')}\n\nDer Nebenstrang ist fertig.\n\n${KS}`)];
     pruefe(!grund(zeige(b14, frage(GUT), 'gibt-es-noch-nicht'), 'W-17'), 'W-17 B-14 Fenster nach der Meldung einer Hintergrundaufgabe wird abgelehnt');
     // B-10: Übergabe ohne Fenster bleibt erlaubt
     pruefe(!stop(antwort({ ohneFenster: true, schluss: `${UZ('14:06', '14:02')}\n\nÜbergabe.\n\n**Die Sitzung (Chat) ist damit beendet!**\n\n${Z}` })).length, 'W-17 B-10 Übergabe ohne Fenster wird zurückgewiesen');
     // B-11: wie Sitzung 0080, 12:12 bis 12:15 – vier Fenster in einer Antwort (Backlog, Backlog, Bau-Frage, Nächstes)
     const vier = [nachricht(0, 'alles ok')];
     for (const [k, q] of [['Wackler ins Backlog übernehmen?', 0], ['Fund zum Regelwächter ins Backlog übernehmen?', 1], [`${BF} (Kontext 120.000)`, 2], ['Was soll ich als Nächstes klären?', 3]].map(([q], k) => [k, q])) {
-      vier.push(werkzeug(10 + k * 100, `mv${k}`, 'Bash', { command: 'node werkzeug/messung.mjs' }), ergebnis(11 + k * 100, `mv${k}`, Z),
+      vier.push(werkzeug(10 + k * 100, `mv${k}`, 'Bash', { command: 'node tools/messung.mjs' }), ergebnis(11 + k * 100, `mv${k}`, Z),
         ausgabe(12 + k * 100, `${UZ(uhr(T0 + (12 + k * 100) * 1000), k ? uhr(T0 + (12 + (k - 1) * 100) * 1000) : null)}\n\nFrage ${k + 1}.\n\n${KS}`),
         werkzeug(14 + k * 100, `fv${k}`, 'AskUserQuestion', frage(GUT, q)), ergebnis(60 + k * 100, `fv${k}`, 'Ja (Empfohlen)'));
     }
-    vier.push(werkzeug(470, 'mz', 'Bash', { command: 'node werkzeug/messung.mjs' }), ergebnis(471, 'mz', Z), ausgabe(472, `${UZ(uhr(T0 + 472000), uhr(T0 + 312000))}\n\nZusammenfassung.\n\n${Z}`));
+    vier.push(werkzeug(470, 'mz', 'Bash', { command: 'node tools/messung.mjs' }), ergebnis(471, 'mz', Z), ausgabe(472, `${UZ(uhr(T0 + 472000), uhr(T0 + 312000))}\n\nZusammenfassung.\n\n${Z}`));
     pruefe(nur(stop(vier), 'W-17').length === 3, `W-17 B-11 vier Fenster in einer Antwort – nicht das zweite bis vierte gemeldet: ${stop(vier).join(' | ') || 'durchgelassen'}`);
     // B-12: wie Sitzung 0080, 12:14 – Bau-Frage ohne Kontext in der Frage (der Satz stand davor)
     const b12 = frage(['Ja (Empfohlen)', 'Nein, erst weitere Punkte sammeln', 'Ich schreibe im Chat'], 'Soll ich Version 4.51.0 / Reiselogbuch 3.49.0 mit APD-40 Paket A erstellen (Reiselogbuch auf Fassung 4.51.0 heben)?');
@@ -331,9 +331,9 @@ function lauf(env = {}) {
   w9b.splice(w9b.findIndex(z => z.message?.content?.[0]?.name === 'AskUserQuestion'), 2);   // altes Fenster weg
   const sb = { env, eingabe: { session_id: 'w9b' } };
   const ra = meldungen(hook('stop', w9b, { ...sb, jetzt: T0 + 420000 }));
-  const nachgeholt = [...w9b, werkzeug(421, 'k9', 'Bash', { command: 'node werkzeug/messung.mjs' }), ergebnis(422, 'k9', Z), ausgabe(424, `${UZ('14:07', '14:06')}\n\n${KS}`),
+  const nachgeholt = [...w9b, werkzeug(421, 'k9', 'Bash', { command: 'node tools/messung.mjs' }), ergebnis(422, 'k9', Z), ausgabe(424, `${UZ('14:07', '14:06')}\n\n${KS}`),
     werkzeug(425, 'f9', 'AskUserQuestion', frage(GUT)), ergebnis(430, 'f9', 'Ja (Empfohlen)'),
-    werkzeug(432, 'm9', 'Bash', { command: 'node werkzeug/messung.mjs' }), ergebnis(433, 'm9', Z), ausgabe(435, `${UZ('14:07', '14:07')}\n\nNachgeholt.\n\n${Z}`)];
+    werkzeug(432, 'm9', 'Bash', { command: 'node tools/messung.mjs' }), ergebnis(433, 'm9', Z), ausgabe(435, `${UZ('14:07', '14:07')}\n\nNachgeholt.\n\n${Z}`)];
   const rb = meldungen(hook('stop', nachgeholt, { ...sb, jetzt: T0 + 440000 }));
   pruefe(ra.some(x => x.startsWith('W-1')) && !rb.length, `W-9 nach der Zurückweisung werden ältere Ausgaben erneut gemeldet: ${rb.join(' | ')}`);
 
@@ -378,7 +378,7 @@ if (!gegenprobe) {
   else {
     const r = spawnSync('sh', ['-c', cmd('UserPromptSubmit').replace('~', home)], { input: JSON.stringify({ hook_event_name: 'UserPromptSubmit', transcript_path: schreibe([nachricht(0)]) }), encoding: 'utf8', env: { ...process.env, HOME: home, REGELWAECHTER_ORDNER: ordner } });
     // Der Starter sucht AppDesign unter /home/user – liegt es woanders (z. B. in der Prüfung), läuft er leer durch (Rückgabewert 0)
-    const da = ['/home/user/appdesign', '/home/user/AppDesign', '/home/user/g811141a/appdesign'].some(d => existsSync(join(d, 'werkzeug/regelwaechter.mjs')));
+    const da = ['/home/user/appdesign', '/home/user/AppDesign', '/home/user/g811141a/appdesign'].some(d => existsSync(join(d, 'tools/regelwaechter.mjs')));
     if (r.status !== 0 || (da && !/Regelwächter: erste Zeile/.test(r.stdout)) || (!da && r.stdout.trim())) fehler.push(`W-13 Starter: Rückgabewert ${r.status}, Ausgabe ‚${r.stdout.slice(0, 100)}‘`);
   }
 } else {

@@ -1,0 +1,43 @@
+/* Komponente Seitenleiste: quer fest links neben dem Inhalt, im Hochformat über den Inhalt gelegt */
+/* Schwebend wie in Safari: runde Ecken, Lichtkante und Schatten wie die Schaltflächen, Abstand zum Rand */
+body.docked { padding-left: calc(var(--side-w) + max(10px, var(--safe-left)) + 20px); }
+#side { position: fixed; z-index: 7; top: calc(var(--safe-top) + 10px); bottom: calc(var(--safe-bottom) + 4px); left: max(10px, var(--safe-left));
+  width: max-content; min-width: 340px; max-width: max(420px, min(calc(420px * var(--f-body)), 40vw)); overflow: hidden;   /* B3 */
+  background: var(--bg); border: .5px solid var(--btn-rim); border-radius: 22px; box-shadow: var(--shadow-1);
+  display: flex; flex-direction: column; padding: 10px 12px 14px; }
+/* Seit 4.12.1 (R-2.1): Bei offener Tastatur verschiebt Safari den sichtbaren Bereich – die Seitenleiste wandert wie die
+   Kopfzeile mit (--vv-top), sonst rückt sie auf dem Bildschirm nach oben. */
+#side { transform: translateY(var(--vv-top)); }
+#side[hidden] { display: none; }
+/* Seit 4.7.0: Auf dem iPhone ist die Seitenleiste die Startliste – derselbe Baustein, nur bildschirmfüllend (R-1.1) */
+#side.page { inset: 0; width: auto; min-width: 0; max-width: none; border: none; border-radius: 0; box-shadow: none; z-index: 5;
+  padding: calc(var(--safe-top) + 8px) max(16px, var(--safe-right)) 0 max(16px, var(--safe-left)); }
+/* ===== part ===== */
+/* Seit 4.30.0 (APD-61 Teil 1, R-7.5, 15.4, 15.17): Navigation und Gesten. Wo gewischt werden kann (html.wischt: iPhone-Aufbau,
+   iPad hoch, seit 4.31.0 iPad quer), rollt der Browser nur senkrecht – waagrecht gehört das Wischen der Gestenstelle in ui.js; Bereiche mit eigenem
+   waagrechtem Rollen behalten ihr Wischen (sie sind selbst Rollbereiche). Während des Seitenwechsels liegt der Inhalt über der
+   Startliste (Schatten an seiner linken Kante, die Liste dunkelt leicht ab); bewegt werden nur transform und opacity. */
+html.wischt #app, html.wischt #app > .rolle, html.wischt #side:not(.page), html.wischt #side:not(.page) .side-list { touch-action: pan-y pinch-zoom; }
+.nav-schleier { position: fixed; inset: 0; z-index: 6; background: #000; opacity: 0; pointer-events: none; display: none; }
+html.nav-schiebt .nav-schleier { display: block; }
+html.nav-schiebt, html.nav-schiebt body { overflow: hidden; }
+html.nav-schiebt #side.page { z-index: 5; }
+html.nav-schiebt #app { z-index: 7; background: var(--bg); box-shadow: var(--shadow-push); will-change: transform, opacity; }
+html.nav-schiebt .ad-scrollview-buttons { z-index: 8; }
+html.nav-schiebt .ad-scrollview-fastscroll, html.nav-seite .ad-scrollview-fastscroll { display: none; }
+html.nav-seite #side { will-change: transform, opacity; }
+/* Seit 4.31.0 (APD-68, Variante B): iPad quer – beim Hereinwischen und Gleiten behält der Inhalt seine volle Breite und rückt mit
+   (transform, ui.js navBild); erst beim Einrasten wird er schmaler (body.docked ohne html.nav-fest) */
+html.nav-fest, html.nav-fest body { overflow: hidden; }
+html.nav-fest body.docked { padding-left: 0; }
+html.nav-fest body.docked .ad-navigationbar { padding-left: max(16px, var(--safe-left)); }
+html.nav-fest body.docked #app:has(> .rolle) { left: 0; }
+html.nav-fest body.docked .rolle { padding-left: max(16px, var(--safe-left)); }
+html.nav-fest #app, html.nav-fest .ad-scrollview-buttons { will-change: transform; }
+html.nav-zieht, html.nav-zieht * { -webkit-user-select: none; user-select: none; }
+html.nav-faehrt #app, html.nav-faehrt #side { pointer-events: none; }
+/* ===== part ===== */
+html.phone #side:not(.page) { display: none !important; }
+/* ===== part ===== */
+/* Startliste (iPhone) wie die Seitenleiste: Titel links in der Leiste, 20 pt fett */
+.pnav-head { margin: 0; font-size: var(--tb-title3); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; padding-left: 4px; line-height: 1.25; }

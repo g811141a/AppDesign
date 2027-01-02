@@ -1,0 +1,30 @@
+{
+  "id": "decimal",
+  "title": "Zahlenfeld",
+  "area": "Eingabe",
+  "summary": "Ein Feld für Beträge und andere Zahlen mit Komma.",
+  "since": "5.19.0",
+  "scope": "use",
+  "requires": [],
+  "optional": [],
+  "ports": [],
+  "settings": {
+    "maximumFractionDigits": { "default": 2, "text": "Höchstzahl der Nachkommastellen" },
+    "usesGroupingSeparator": { "default": true, "text": "Tausenderpunkte" },
+    "unit": { "default": "", "text": "Einheit rechts daneben, z. B. €" },
+    "value": { "default": null, "text": "Die Zahl oder null" }
+  },
+  "methods": { "string(number)": "Text wie nach dem Verlassen, ohne Einheit" },
+  "events": { "change": "bei jeder gültigen Eingabe, { value }" },
+  "rules": [
+    "Betrag rechtsbündig, Tausenderpunkt schon beim Tippen",
+    "Beim Antippen steht der Cursor am Ende, im aktiven Feld an der angetippten Stelle"
+  ],
+  "sources": [
+    { "title": "HIG – Text fields", "url": "https://developer.apple.com/design/human-interface-guidelines/text-fields",
+      "checked": "2026-10-09", "text": "Passende Tastatur je Inhalt, Text zum Leeren mit einem Tipp" }
+  ],
+  "deviations": [
+    { "text": "Cursor steht beim Antippen am Ende, bei Apple an der angetippten Stelle", "why": "Man schreibt am Ende weiter", "decided": "2026-11-08" }
+  ]
+}

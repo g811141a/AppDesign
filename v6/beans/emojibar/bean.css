@@ -1,0 +1,12 @@
+.emoji-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; }
+.emoji-row button {
+  font-size: calc(24px * var(--f-body)); line-height: 1; padding: 0; width: max(44px, calc(44px * var(--f-body))); min-width: max(44px, calc(44px * var(--f-body))); height: max(44px, calc(44px * var(--f-body)));
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation;
+}
+.emoji-row button.reset { font-size: calc(20px * var(--f-body)); color: var(--muted); flex: none; }
+/* ===== part ===== */
+.emoji-row button { border-radius: 50%; }
+/* Komponente Auswahl-Kapsel: Smileys, Wetter, Reisemittel in einer Kapsel; bei knappem Platz wischbar */
+.emoji-row.strip { flex-wrap: nowrap; align-items: center; }
+/* ===== part ===== */
+.strip > .reset { margin-left: auto; }

@@ -1,0 +1,99 @@
+{
+  "groups": [
+    {
+      "folder": "../notes/rebuild/code",
+      "test": "check.mjs",
+      "parts": ["select", "rules", "words", "check-texts", "check-words", "pairs", "needed", "own-cache"],
+      "without": {
+        "appearance.js": "braucht den Browser, browser.mjs prüft sie",
+        "app.js": "Beispiel einer App, kein Teil von AppDesign",
+        "override.js": "Beispiel einer App, kein Teil von AppDesign",
+        "available.js": "Ausschnitt eines Beispiels, allein kein gültiger Code"
+      }
+    },
+    {
+      "folder": "../v6/base",
+      "test": "test.mjs",
+      "parts": ["merge", "days", "checkdata", "calendar"],
+      "without": {
+        "contentunavailable.js": "braucht die Seite, tests/bean.mjs und tests/ports.mjs prüfen sie",
+        "errors.js": "nur Namen und Texte, tests/ports.mjs prüft sie",
+        "floatingnotice.js": "braucht die Seite, tests/bean.mjs und tests/ports.mjs prüfen sie",
+        "focus.js": "braucht die Seite, tests/bean.mjs und tests/ports.mjs prüfen sie",
+        "gesture.js": "braucht die Seite, tests/bean.mjs und tests/ports.mjs prüfen sie",
+        "html.js": "braucht die Seite, tests/bean.mjs und tests/ports.mjs prüfen sie",
+        "icons.js": "braucht die Seite, tests/bean.mjs und tests/ports.mjs prüfen sie",
+        "layout.js": "braucht die Seite, tests/bean.mjs und tests/ports.mjs prüfen sie",
+        "log.js": "braucht die Seite, tests/bean.mjs und tests/ports.mjs prüfen sie",
+        "motion.js": "braucht die Seite, tests/bean.mjs und tests/ports.mjs prüfen sie",
+        "namespace.js": "umschließt alle anderen, allein kein gültiger Code",
+        "page.js": "braucht die Seite, tests/bean.mjs und tests/ports.mjs prüfen sie",
+        "safearea.js": "braucht die Seite, tests/bean.mjs und tests/ports.mjs prüfen sie",
+        "shared.js": "braucht die Seite, tests/bean.mjs und tests/ports.mjs prüfen sie",
+        "text.js": "braucht die Seite, tests/bean.mjs und tests/ports.mjs prüfen sie",
+        "textinput.js": "braucht die Seite, tests/bean.mjs und tests/ports.mjs prüfen sie",
+        "viewport.js": "braucht die Seite, tests/bean.mjs und tests/ports.mjs prüfen sie"
+      }
+    },
+    {
+      "folder": "../v6/flow",
+      "test": "test.mjs",
+      "parts": ["suggest", "settings", "container", "description", "entry", "format", "data", "backupfile", "windows", "command", "clock", "usedays", "task", "errorinfo", "trail", "journal", "rescuefile", "address", "history", "place", "texts"],
+      "without": {
+        "briefs.js": "nur die Stelle, an der tools/assemble.mjs die Steckbriefe einsetzt, tests/flow.mjs prüft sie",
+        "beans.js": "braucht die Beans der Seite, tests/flow.mjs prüft sie",
+        "launch.js": "braucht die Seite, tests/flow.mjs prüft sie",
+        "backup.js": "braucht die Beans und die Seite, tests/flow.mjs prüft sie",
+        "schedule.js": "braucht Daten, Beans und Seite, tests/flow.mjs prüft sie",
+        "unsaved.js": "braucht Daten und Seite, tests/flow.mjs prüft sie",
+        "feedback.js": "braucht Daten, Beans und Seite, tests/flow.mjs prüft sie",
+        "progress.js": "braucht die Seite, tests/flow.mjs prüft sie",
+        "aboutpage.js": "braucht Daten, Beans und Seite, tests/flow.mjs prüft sie",
+        "language.js": "liest über den Anschluss network, tests/flow.mjs prüft sie",
+        "fields.js": "braucht die Beans und die Seite, tests/flow.mjs prüft sie",
+        "form.js": "braucht die Beans und die Seite, tests/flow.mjs prüft sie",
+        "views.js": "braucht die Beans und die Seite, tests/flow.mjs prüft sie",
+        "offline.js": "ein Aufruf, tests/flow.mjs prüft ihn",
+        "commands.js": "braucht die Bean commands und die Seite, tests/flow.mjs prüft sie",
+        "persistence.js": "braucht Datenbank und Seite, tests/flow.mjs prüft sie",
+        "recording.js": "braucht das Fenster und die anderen Aufgaben, tests/flow.mjs prüft sie",
+        "navigation.js": "braucht Daten, Beans und Seite, tests/flow.mjs prüft sie",
+        "scrollplace.js": "braucht die Seite, tests/flow.mjs prüft sie",
+        "about.js": "braucht Daten, Beans und Seite, tests/flow.mjs prüft sie",
+        "rescue.js": "braucht die Seite und die Datenbank, tests/flow.mjs prüft sie"
+      }
+    }
+  ],
+  "harmless": [
+    {"part": "errorinfo", "old": "''", "new": "\"Stryker was here!\"", "after": "let stack = ", "reason": "dieser Text enthält keine Stelle"},
+    {"part": "journal", "old": "[]", "new": "[\"Stryker was here\"]", "after": "storage.keysNow(prefix), ", "reason": "unter diesem Schlüssel steht nichts Lesbares"},
+    {"part": "journal", "old": "a < b", "new": "a <= b", "reason": "zwei Einträge haben nie denselben Schlüssel"},
+    {"part": "rescuefile", "old": "{ return false; }", "new": "{}", "after": "} catch ", "reason": "ohne Ergebnis gilt es ebenso als Nein"},
+    {"part": "rescuefile", "old": "[]", "new": "[\"Stryker was here\"]", "after": "formats = ", "reason": "ein Text ist kein Format und fällt heraus"},
+    {"part": "backupfile", "old": "[]", "new": "[\"Stryker was here\"]", "after": "of data.deleted ?? ", "reason": "ein Vermerk ohne Zeitpunkt zählt nicht"},
+    {"part": "container", "old": "[]", "new": "[\"Stryker was here\"]", "after": "appBeans = ", "reason": "beim Beenden hat der eingesetzte Text kein disconnect und wird übergangen"},
+    {"part": "container", "old": "[]", "new": "[\"Stryker was here\"]", "after": "optional: ", "reason": "needs lässt Namen weg, die es nicht gibt"},
+    {"part": "container", "old": "[]", "new": "[\"Stryker was here\"]", "after": "known = ", "reason": "known steht nur in Meldungen, und dieser Text ist keinem Namen einer Bean ähnlich"},
+    {"part": "description", "old": "[]", "new": "[\"Stryker was here\"]", "after": "good = ", "reason": "nach diesem Namen fragt niemand"},
+    {"part": "description", "old": "[]", "new": "[\"Stryker was here\"]", "after": "place) => {\n    const keys = ", "reason": "so heißt kein Befehl"},
+    {"part": "description", "old": "[]", "new": "[\"Stryker was here\"]", "after": "model.entry : place) : ", "reason": "so heißt kein Befehl"},
+    {"part": "description", "old": "[]", "new": "[\"Stryker was here\"]", "after": "};\n  const keys = ", "reason": "so heißt kein Befehl"},
+    {"part": "description", "old": "[]", "new": "[\"Stryker was here\"]", "after": "ids = ", "reason": "so heißt kein Befehl"},
+    {"part": "container", "old": "[]", "new": "[\"Stryker was here\"]", "after": "path = ", "reason": "der Anfang des Wegs erscheint in keiner Meldung"},
+    {"part": "container", "old": "[]", "new": "[\"Stryker was here\"]", "after": "group = ", "reason": "beim Schließen hat der eingesetzte Text kein disconnect und wird übergangen"},
+    { "part": "entry", "old": "[]", "new": "[\"Stryker was here\"]", "after": "exec(key) ?? ", "reason": "gelesen werden nur die zweite und dritte Stelle" },
+    { "part": "entry", "old": "own.filter(k => k.startsWith(path))", "new": "own", "reason": "ein Name, den dieser Untereintrag nicht hat, ändert an ihm nichts" },
+    {"part": "entry", "old": "a < b", "new": "a <= b", "reason": "eine Kennung kommt nur einmal vor"},
+    {"part": "entry", "old": "item.id > before.id", "new": "item.id >= before.id", "reason": "eine Kennung kommt nur einmal vor"},
+    { "part": "data", "old": "() => false", "new": "() => undefined", "after": "typing = ", "reason": "gefragt wird nur, ob ein Feld den Fokus hat" },
+    {"part": "data", "old": "() => false", "new": "() => undefined", "after": "waiting = ", "reason": "gefragt wird nur, ob ein Fenster offen ist"},
+    {"part": "data", "old": "a.id < b.id", "new": "a.id <= b.id", "reason": "eine Kennung kommt nur einmal vor"},
+    {"part": "data", "old": "w.failed > w.saved", "new": "w.failed >= w.saved", "reason": "jeder Schreibversuch hat eine eigene Nummer, gleich sind sie nie"},
+    {"part": "checkdata", "old": "[]", "new": "[\"Stryker was here\"]", "after": "maxFields = ", "reason": "der eingesetzte Name kommt in keinem Eintrag vor"},
+    {"part": "texts", "old": "'auto'", "new": "\"\"", "reason": "beides ist keine Sprache, also gilt die des Geräts"},
+    {"part": "texts", "old": "[]", "new": "[\"Stryker was here\"]", "after": "navigator.languages ?? ", "reason": "beides nennt keine angebotene Sprache, also gilt Deutsch"},
+    {"part": "check-words", "old": "''", "new": "\"Stryker was here!\"", "after": "t[id] ?? ", "reason": "der eingesetzte Text enthält kein Wort einer Aktion"},
+    {"part": "usedays", "old": "[]", "new": "[\"Stryker was here\"]", "after": "[dayOf(newest())] : ", "reason": "addDay lässt weg, was nicht vor heute liegt, und dieser Text liegt danach"},
+    {"part": "pairs", "old": "v <= 0.03928", "new": "v < 0.03928", "reason": "kein Farbwert von 0 bis 255 ergibt genau 0,03928"}
+  ]
+}

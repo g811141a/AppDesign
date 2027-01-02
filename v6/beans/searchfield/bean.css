@@ -1,0 +1,42 @@
+#side .ad-searchfield { --k: var(--fb); font-size: var(--tb-body); }   /* Suchzeile der Liste wie die Leisten (AD-Bean searchfield, seit 5.6.0) */
+/* ===== part ===== */
+/* Komponente Suchfeld – AD-Bean searchfield (seit 5.6.0, APD-142/J-7, R-2.3, R-1.13; bis 5.5.0 .searchbox, .smeta, .scount, .sclear in jeder App): schwebende
+   Kapsel mit Lupe, Trefferanzeige "3 von 57" und x; daneben Treffer-Navigation – CSS nur unter .ad-searchfield…, Werte wie bis 5.5.0 */
+.ad-searchfield-box { position: relative; display: inline-flex; align-items: center; flex: 0 1 200px; }
+.ad-searchfield-box > .ad-searchfield-icon { position: absolute; left: 12px; color: var(--muted); pointer-events: none; }
+.ad-searchfield-box .ad-searchfield-input { width: 100%; height: calc(44px * var(--fb)); border-radius: 999px; padding: 0 14px 0 calc(18px + 20px * var(--k)); font-size: max(16px, var(--tb-body));
+  background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--shadow-1); -webkit-appearance: none; appearance: none; }
+.ad-searchfield-box .ad-searchfield-input::-webkit-search-cancel-button { display: none; }
+/* Wie Apple: kein blauer Fokus-Rahmen – der Cursor zeigt, dass man tippen kann */
+.ad-searchfield-box .ad-searchfield-input:focus, .ad-searchfield-box .ad-searchfield-input:focus-visible { outline: none; }
+.ad-searchfield-box .ad-searchfield-status { position: absolute; right: 6px; display: flex; align-items: center; gap: 4px; }
+.ad-searchfield-box .ad-searchfield-count { font-size: var(--tb-subhead); color: var(--muted); font-variant-numeric: tabular-nums; pointer-events: none; }
+/* Antippfläche 44 px (unsichtbar), das Zeichen bleibt so groß und am selben Platz wie bisher */
+.ad-searchfield-box .ad-searchfield-clear { width: calc(44px * var(--fb)); height: calc(44px * var(--fb)); margin: -6px; min-height: 0; min-width: 0; padding: 0; border: none; box-shadow: none; background: none; color: #a1a1a6; border-radius: 50%; }
+.ad-searchfield-clear .ad-searchfield-clear-icon { width: calc(20px * var(--k)); height: calc(20px * var(--k)); }
+/* ===== part ===== */
+mark.ad-searchfield-current { background: var(--mark-cur); color: var(--mark-cur-ink); }
+/* Der aktuelle Treffer in grauer Schrift (small, z. B. die Unterpunkte der Vorlage) schwarz (R-10.2, seit 5.6.0) */
+small mark.ad-searchfield-current { color: #000; }
+/* ===== part ===== */
+.ad-searchfield-navigator { display: inline-flex; flex: none; height: calc(44px * var(--fb)); border-radius: 999px; background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--shadow-1); }   /* Treffer-Pfeile wie die Kapsel (15.5) */
+/* ===== part ===== */
+.ad-searchfield-navigator .ad-searchfield-step { background: none; border: none; box-shadow: none; width: calc(48px * var(--fb)); min-width: calc(48px * var(--fb)); padding: 0; border-radius: 999px;
+  height: 100%; min-height: 0; position: relative; isolation: isolate; }
+/* ===== part ===== */
+.ad-searchfield-navigator .ad-searchfield-step:disabled { opacity: .4; }   /* R-3.8 (seit 4.51.0, APD-40 Paket A): gesperrt 40 % wie jede Schaltfläche */
+/* ===== part ===== */
+#bar .ad-searchfield { grid-column: 1 / -1; }
+/* Suchzeile (AD-Bean searchfield, bis 5.5.0 .nb2): zweite Zeile der Kopfzeile, das Feld über die volle Breite */
+.ad-searchfield { display: flex; gap: 12px; align-items: center; margin-top: 10px; }
+.ad-searchfield .ad-searchfield-box { flex: 1 1 auto; }
+/* ===== part ===== */
+/* Seit 4.23.0 (APD-19, R-2.3): Suchzeile der zentralen Liste unter dem Kopf (wie 15.2, ohne Pfeile); bleibt stehen wie der Kopf */
+#side .ad-searchfield { flex: none; margin: 0 0 8px; }
+
+/* ===== part ===== */
+.ad-searchfield-clear, .ad-searchfield-step, .ad-searchfield-cancel { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
+
+/* ===== part ===== */
+html.phone #bar .ad-searchfield { margin-top: 2px; }

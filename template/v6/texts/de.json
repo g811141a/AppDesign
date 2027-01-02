@@ -1,0 +1,11 @@
+{
+  "entry": { "one": "Eintrag", "other": "Einträge", "dative": "Einträgen", "new": "Neuer Eintrag", "this": "Dieser Eintrag", "none": "Noch kein Eintrag", "add": "Einen neuen" },
+  "entry.title": "Titel",
+  "entry.title.placeholder": "z. B. Erster Eintrag",
+  "entry.title.required": "Bitte einen Titel eingeben.",
+  "entry.items": { "one": "{n} Unterpunkt", "other": "{n} Unterpunkte" },
+  "item": { "one": "Unterpunkt", "other": "Unterpunkte", "dative": "Unterpunkten", "new": "Neuer Unterpunkt", "none": "Noch keine Unterpunkte", "add": "Einen Unterpunkt" },
+  "item.number": "Unterpunkt {n}",
+  "item.text": "Text",
+  "item.text.placeholder": "Etwas eingeben"
+}

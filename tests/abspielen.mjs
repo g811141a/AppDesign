@@ -1,4 +1,4 @@
-// AppDesign 4.28.1 · Messung abspielen (APD-31, Testfall-Liste arbeit/APD-26 APD-31 APD-34 Testfall-Liste.md Abschnitt 2.3, APD-34/M-1 bis APD-34/M-6):
+// AppDesign 4.28.1 · Messung abspielen (APD-31, Testfall-Liste notes/APD-26 APD-31 APD-34 Testfall-Liste.md Abschnitt 2.3, APD-34/M-1 bis APD-34/M-6):
 // eine Messdatei des Messmodus (R-1.6, 15.21) wird in einer Prüfung nachgespielt – die Prüfung macht, was am Gerät geschah, und
 // Safari meldet dabei sichtbare Höhe und offsetTop genau wie gemessen (Safari-Modell tests/safari.mjs, __safari.setze).
 // Einbinden im Prüfskript der App:
@@ -16,12 +16,12 @@
 // Optionen: ziele = { name: Selektor | [Selektoren, der Reihe nach] | async p => … } für Ziele ohne id (‚button‘, ‚-‘);
 // woerter = { feld-id: Prüfwort }; bis = Zeit (ms) – Handlungen danach nicht mehr (das Beenden der Messung fällt von selbst weg); nachSchritt(s) = zusätzliche Prüfung je Schritt
 // ({ ereignis, zeile } → Liste von Fehlern); verschiebe = { such: 20 } verschiebt die Messung (Gegenprobe APD-34/M-5, muss rot werden).
-// Seit 4.28.1 (APD-36, Testfall-Liste arbeit/APD-36 Testfall-Liste.md APD-36/T-8) modell: true – Safari wird nicht aus der Datei gesetzt, sondern
+// Seit 4.28.1 (APD-36, Testfall-Liste notes/APD-36 Testfall-Liste.md APD-36/T-8) modell: true – Safari wird nicht aus der Datei gesetzt, sondern
 // entscheidet nach dem Modell (safariModell mit auto: true): die Datei liefert nur die Handlungen und die Höhe der Tastatur (ih − vh der
 // Meldung), Felder werden angetippt (p.tap). Jedes Bild eines Schritts mit Tastatur (auf, zu, Feld wechseln) wird aufgenommen: Kopf-
 // und Suchzeile liegen in jedem Bild zwischen ihrer Lage vor und nach dem Schritt (± toleranz) – so wird ein Springen sichtbar,
 // das der Vergleich des Endzustands nicht sieht (P-60). Gegen 4.28.0 rot (−403, −428, −232).
-// Seit 4.38.0 (RLB-103, Testfall-Liste arbeit/APD-77 Testfall-Liste.md APD-77/F-11 bis APD-77/F-15): das Beenden der Messung im Mehr-Menü wird nicht
+// Seit 4.38.0 (RLB-103, Testfall-Liste notes/APD-77 Testfall-Liste.md APD-77/F-11 bis APD-77/F-15): das Beenden der Messung im Mehr-Menü wird nicht
 // nachgespielt – die letzten beiden Handlungen ‚tippen <Mehr-Schaltfläche>‘ und ‚tippen button‘ (die Zeile ‚Messung beenden und teilen‘), bei
 // neueren Messungen vor der Zeile ‚! messung beendet‘ (ui.js messTeilen). Option ende: false spielt sie mit (Gegenprobe APD-77/F-15).
 import { fingerTipp } from './tippen.mjs';

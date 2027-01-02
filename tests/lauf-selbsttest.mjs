@@ -88,7 +88,7 @@ merkWeg();
 { const z = out.split('\n'), w = z.findIndex(l => l.startsWith('⚠ wackelt: wackel · chromium')), ende = ['mittel', 'schnell'].map(n => z.findIndex(l => l.startsWith(`✓ ${n} `)));
   pruefe(rc === 0 && w > 0 && ende.every(i => i > w) && /Alle 4 Läufe grün in .* – davon 1 wackelt: wackel · chromium/.test(out), `APD-147/T-1 ‚⚠ wackelt‘ vor dem Ende der übrigen: Rückgabewert ${rc}\n${out}`); }
 // APD-147/T-3: drei Wackler und weitere Läufe – kein Abbruch, alle grün, ‚davon 3 wackelt‘, Rückgabewert 0 (Gegenprobe mit der alten Grenze, Abbruch ab dem
-// dritten roten unter Last: rot – Ergebnis in arbeit/APD-147 0034 Stand Hilfsagenten.md)
+// dritten roten unter Last: rot – Ergebnis in notes/APD-147 0034 Stand Hilfsagenten.md)
 merkWeg();
 [rc, out] = await mitschreiben(() => lauf({ dir: url, pw, tests: ['wackel', 'wackel2', 'wackel3', 'langsam', 'schnell'], argv: ['--browser', 'chromium', '--jobs', '4'] }));
 pruefe(rc === 0 && !/Abbruch ab dem 3|nicht mehr gestartet/.test(out) && /✓ langsam/.test(out) && /✓ schnell/.test(out) && (out.match(/^⚠ wackelt: /gm) || []).length === 3 &&
@@ -126,7 +126,7 @@ const neuesProtokoll = () => { rmSync(PROTO, { force: true }); merkWeg(); };
 const alleinGeprueft = (iv, wer) => { const w = iv.filter(x => x.wer === wer); if (w.length !== 2 || w.some(x => x.e === undefined)) return { ok: false, grund: `${w.length} Läufe von ${wer}` };
   const [rot, wdh] = w, stoert = iv.filter(x => x !== wdh && (x.s < wdh.s ? !(x.e <= wdh.s) : x.s < wdh.e));
   return { ok: !stoert.length, gewartet: iv.some(x => x !== rot && x.s < rot.e && x.e > rot.e), weiter: iv.some(x => x.s >= wdh.e), wdh, grund: stoert.map(x => x.wer).join(', ') }; };
-// APD-147/T-5: wirklich allein (Gegenprobe ohne Anhalten – neue Läufe starten trotz Rot: rot, Ergebnis in arbeit/APD-147 0034 Stand Hilfsagenten.md)
+// APD-147/T-5: wirklich allein (Gegenprobe ohne Anhalten – neue Läufe starten trotz Rot: rot, Ergebnis in notes/APD-147 0034 Stand Hilfsagenten.md)
 neuesProtokoll();
 [rc, out] = await mitschreiben(() => lauf({ dir: url, pw, tests: ['p-lang', 'p-wackel', 'p-mittel', 'p-kurz1', 'p-kurz2'], argv: ['--browser', 'chromium', '--jobs', '3'] }));
 { const iv = intervalle(), a = alleinGeprueft(iv, 'p-wackel|chromium');
@@ -278,7 +278,7 @@ const f5g = await ruhe(ruhigeSeite);
 pruefe(f5g === null, `APD-85/F-5 Gegenprobe: ruhige Seite, Rückgabe ${f5g}`);
 
 // ——— APD-147 B (seit 5.9.0, Testfall-Liste APD-147/T-13 bis T-27): grüne Ergebnisse innerhalb einer Version wiederverwenden. Ordner auf Zeit mit einer
-// Schein-App (index.html mit APP_VERSION und AD_NEEDED, sw.js, manifest.json, Doku) und AppDesign daneben (fassung/9.9.9/, katalog/, Arbeitsstand v9/);
+// Schein-App (index.html mit APP_VERSION und AD_NEEDED, sw.js, manifest.json, Doku) und AppDesign daneben (fassung/9.9.9/, catalog/, Arbeitsstand v9/);
 // Schein-Prüfungen schreiben beim Start ‚Name|Teil|Browser‘ in ein Protokoll (gestartet = läuft neu), rot mit PRUEF_ROT im Teil. Erster Lauf ohne Schalter
 // (schreibt tests/out/gruen.json), dann die Änderung, dann der zweite Lauf mit --gruen-uebernehmen.
 {
@@ -287,7 +287,7 @@ pruefe(f5g === null, `APD-85/F-5 Gegenprobe: ruhige Seite, Rückgabe ${f5g}`);
   const add = (f, t) => writeFileSync(f, readFileSync(f, 'utf8') + t);
   put(join(app, 'index.html'), "<script>const APP_VERSION = '1.0.0';\nconst AD_NEEDED = '9.9.9';</script>\n"); put(join(app, 'sw.js'), '// sw\n');
   put(join(app, 'manifest.json'), '{}\n'); put(join(app, 'README.md'), 'Doku\n');
-  put(join(adw, 'fassung/9.9.9/ui.js'), "const AD_VERSION = '9.9.9';\n"); put(join(adw, 'katalog/index.html'), 'Katalog\n'); put(join(adw, 'v9/ui.js'), "const AD_VERSION = '9.9.9';\n");
+  put(join(adw, 'fassung/9.9.9/ui.js'), "const AD_VERSION = '9.9.9';\n"); put(join(adw, 'catalog/index.html'), 'Katalog\n'); put(join(adw, 'v9/ui.js'), "const AD_VERSION = '9.9.9';\n");
   put(join(app, 'tests/hilfe.mjs'), 'export const wert = 1;\n'); put(join(app, 'tests/daten.txt'), 'eins\n');
   const gTest = (name, body = '') => put(join(app, 'tests', `${name}.mjs`), `import { appendFileSync } from 'node:fs';
 appendFileSync(${JSON.stringify(START)}, '${name}|' + (process.env.PRUEF_TEIL || '') + '|' + process.env.PRUEF_BROWSER + '\\n');
@@ -345,11 +345,11 @@ if (process.env.PRUEF_ROT) { console.log('✗ Schein-Fehler'); process.exit(1); 
   pruefe(g.rc === 0 && lief('g-einfach') && lief('g-liest') && !/übernommen/.test(g.out), `APD-147/T-17 index.html geändert: alle laufen neu\n${g.out}`);
   g = await zweimal(['g-einfach'], () => add(join(app, 'README.md'), 'mehr Doku\n'));
   pruefe(g.rc === 0 && !lief('g-einfach') && ueb(g.out, E), `APD-147/T-17 Gegenstück: README.md (Doku, nicht ausgeliefert) geändert → übernommen\n${g.out}`);
-  // APD-147/T-18: Datei in fassung/9.9.9/ bzw. katalog/ geändert → läuft neu
+  // APD-147/T-18: Datei in fassung/9.9.9/ bzw. catalog/ geändert → läuft neu
   g = await zweimal(['g-einfach'], () => add(join(adw, 'fassung/9.9.9/ui.js'), '// geändert\n'));
   const t18a = g.rc === 0 && lief('g-einfach') && !ueb(g.out, E);
-  g = await zweimal(['g-einfach'], () => put(join(adw, 'katalog/neu.js'), '// neu\n'));
-  pruefe(t18a && g.rc === 0 && lief('g-einfach') && !ueb(g.out, E), `APD-147/T-18 Datei in fassung/9.9.9/ bzw. neue Datei in katalog/: läuft neu\n${g.out}`);
+  g = await zweimal(['g-einfach'], () => put(join(adw, 'catalog/neu.js'), '// neu\n'));
+  pruefe(t18a && g.rc === 0 && lief('g-einfach') && !ueb(g.out, E), `APD-147/T-18 Datei in fassung/9.9.9/ bzw. neue Datei in catalog/: läuft neu\n${g.out}`);
   // APD-147/T-19: Playwright-Version (tests/node_modules/playwright/package.json) bzw. Browser-Revision (Pfad des Browsers) anders → läuft neu
   put(join(app, 'tests/node_modules/playwright/package.json'), '{"version":"1.0.0"}');
   g = await zweimal(['g-einfach'], () => put(join(app, 'tests/node_modules/playwright/package.json'), '{"version":"1.0.1"}'));

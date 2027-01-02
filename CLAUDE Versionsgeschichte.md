@@ -1,6 +1,6 @@
 # AppDesign-`CLAUDE.md` – Versionsgeschichte
 
-Versionsgeschichte von `CLAUDE.md`, neueste oben; ausgelagert, weil die `CLAUDE.md` in jeder Sitzung geladen wird (Designrichtlinie 11).
+Versionsgeschichte von `CLAUDE.md`, neueste oben; ausgelagert, weil die `CLAUDE.md` in jeder Sitzung geladen wird (Designmodell 11).
 Jede neue Version bekommt hier eine Zeile.
 
 | Version | Datum | Inhalt |

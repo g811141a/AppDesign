@@ -1,0 +1,5 @@
+.bhint { margin-top: auto; padding: 16px 12px 0; font-size: var(--tb-footnote); color: var(--muted); display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center; }   /* R-3.10 (P-122/F-2): Hinweis-Kachel mittig */
+.bhint button { color: var(--ink); font-size: var(--tb-body); }
+#side .bhint { margin: 0; padding: 12px 16px; border-radius: 22px; background: var(--focus); color: var(--ink);
+  box-shadow: var(--shadow-1); }
+

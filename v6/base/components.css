@@ -1,0 +1,173 @@
+html.ts-um .box .kv { flex-direction: column; gap: 2px; }
+/* seit 4.57.0 (RLB-120): die Bezeichnung als Streifen über dem Wert, Kopfverlauf von oben nach unten (nur in ihrer Zelle) */
+html.ts-um .box .kv .k { width: auto; margin: calc(-7px * var(--f-body)) 0 2px; padding: 4px 8px; border-right: none; background: linear-gradient(to bottom, var(--kopf-verlauf)); }
+html.ts-um .box .kv .k > .l { height: auto; }
+html.ts-um .step-head { flex-wrap: wrap; row-gap: 8px; }
+html.ts-um .step-head > label:first-child { flex: 1 0 100%; }
+html.ts-um .step-head :is(.head-check, .head-checks) { order: 3; margin-left: 0; justify-content: flex-start; }
+/* ===== part ===== */
+html.tastatur .check.chip:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* ===== part ===== */
+.ic { width: calc(20px * var(--k)); height: calc(20px * var(--k)); flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ic.red { color: var(--danger); }
+button.primary .ic.red { color: inherit; }
+/* ===== part ===== */
+/* Komponente Kapsel: mehrere Schaltflächen in einer schwebenden Kapsel */
+.grp { display: inline-flex; flex: none; height: calc(44px * var(--fb)); border-radius: 999px; background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--shadow-1); }
+/* ===== part ===== */
+/* Alle Kapseln gleich gebaut: Schaltflächen genau so hoch wie der Innenraum (44 px minus Rand); die Markierung
+   „gedrückt“ ist eine eigene Kapsel mit 3 px Luft und liegt damit immer innerhalb des Randes. */
+.grp button { background: none; border: none; box-shadow: none; width: calc(48px * var(--fb)); min-width: calc(48px * var(--fb)); padding: 0; border-radius: 999px;
+  height: 100%; min-height: 0; position: relative; isolation: isolate; }
+/* ===== part ===== */
+.grp button.txt { width: auto; padding: 0 14px; }
+.grp button.fill { background: none; color: var(--accent-ink); }
+.grp button.fill::before { content: ''; position: absolute; z-index: -1; inset: 3px; border-radius: 999px; background: var(--accent-fill); }
+.grp button:disabled { opacity: .4; }
+/* ===== part ===== */
+.grp button.on { background: none; box-shadow: none; }
+.grp button.on::before { content: ''; position: absolute; z-index: -1; inset: 3px; border-radius: 999px;
+  background: var(--sel-bg); box-shadow: inset 0 0 0 .5px var(--accent); }
+/* Seit 4.25.1 (APD-25): bei Icons ist die Markierung ein Kreis 36 × 36 wie bei Wetter und Smileys (Tapback), bei Text eine Kapsel –
+   vorher 42 × 36 (eiförmig). */
+.grp button:not(.txt).on::before, .grp button:not(.txt).fill::before {
+  inset: 50% auto auto 50%; width: calc(36px * var(--fb)); height: calc(36px * var(--fb)); transform: translate(-50%, -50%); }
+.round { width: calc(44px * var(--fb)); min-width: calc(44px * var(--fb)); height: calc(44px * var(--fb)); padding: 0; border-radius: 50%; flex: none; }
+/* ===== part ===== */
+button.danger .ic.red { color: inherit; }
+/* ===== part ===== */
+.step.off .hint { opacity: .5; }
+/* ===== part ===== */
+.dates { display: flex; align-items: center; gap: 10px 24px; flex-wrap: wrap; }
+.dates .dl { color: var(--muted); min-width: 2.2em; }
+/* Seit 4.42.0 (APD-90, R-10.5): Icon und Text eines Eintrags bleiben zusammen – Umbruch nur zwischen den Einträgen (iconText) */
+.ict { display: inline-block; max-width: 100%; }
+/* seit 4.59.0 (RLB-121, R-10.5): Eintrag einer Aufzählung mit Trennpunkt (aufzaehlung) – ein Block wie .ict; der ‚·‘ und ein Zusatz in
+   Klammern stehen mit geschütztem Leerzeichen im Block des Eintrags davor und bleiben beim letzten Wort (nowrap) */
+.ict .az-n { white-space: nowrap; }
+/* Seit 4.3.0: Bezeichnung und Feld gehören zusammen (.pair) – reicht der Platz nicht, bricht die Zeile vor der Bezeichnung um */
+.dates .pair { display: inline-flex; align-items: center; gap: 10px; flex: none; }
+/* ===== part ===== */
+.step-head label, .step > label { font-weight: 600; }
+/* ===== part ===== */
+.muted { color: var(--muted); }
+.spacer { flex: 1; }
+
+/* ===== part ===== */
+/* Seit 4.34.0 (R-9.1, APD-74): die Backup-Kachel steht nur, solange heute noch kein Backup erstellt wurde – der weiße Zustand entfällt */
+.bbar .bnote.ok { background: var(--card); color: var(--muted); }
+.bbar .bnote.ok button { background: var(--btn); color: var(--ink); border-color: var(--btn-rim); box-shadow: var(--shadow-1); --shadow-pressed: var(--shadow-2); }
+/* ===== part ===== */
+/* seit 4.57.0 (APD-116, R-10.8): Dateiname allein in einer eigenen Zeile unter dem Satz (fett, zentriert wie der Text); jedes Wort am Stück
+   (.fw), deshalb Umbruch nur nach einem Leerzeichen – nur ein Wort, das länger ist als die Zeile, bricht in sich (R-6.3) */
+.fname { display: block; margin-top: 2px; text-align: center; }
+.fname .fw { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+/* ===== part ===== */
+.step { background: var(--dlg-card); border-radius: 14px; padding: calc(14px * var(--f-body)) 14px; margin-top: 12px; }
+/* ===== part ===== */
+.step-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.step-head label { margin: 0; flex: 1; }
+.step-num {
+  display: inline-flex; width: calc(26px * var(--f-subhead)); height: calc(26px * var(--f-subhead)); flex: none; border-radius: 50%; background: var(--accent-fill); color: var(--accent-ink);
+  align-items: center; justify-content: center; font-size: calc(14px * var(--f-subhead)); margin-right: 8px;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; }
+.chips button { font-size: var(--t-subhead); padding: 6px 10px; min-height: 44px; }
+/* ===== part ===== */
+.mic { font-size: calc(18px * var(--k)); padding: 0; min-height: 44px; }
+.mic[aria-pressed="true"] { animation: pulse 1s infinite; }
+@keyframes pulse { 50% { opacity: .5; } }
+/* R-1.9 (seit 4.35.0, M4): ‚Bewegung reduzieren‘ – das Mikrofon pulsiert nicht, es bleibt ruhig gedrückt */
+@media (prefers-reduced-motion: reduce) { .mic[aria-pressed="true"] { animation: none; } }
+.hint { font-size: calc(14px * var(--f-subhead)); color: var(--muted); margin-top: 6px; }
+.warn { font-size: var(--t-subhead); color: var(--danger); margin-top: 10px; }
+/* ===== part ===== */
+.check { display: flex; align-items: center; gap: 10px; font-weight: 400; margin: 0 0 10px; min-height: 44px; cursor: pointer; }
+.check input { width: max(24px, calc(24px * var(--f-body))); height: max(24px, calc(24px * var(--f-body))); accent-color: var(--accent-fill); }
+/* Komponente Schalter (Einstellungen): Zeile mit Text links, Apple-Schalter rechts, Haarlinie dazwischen */
+.swlist { margin: 4px 0 10px; }
+.swlist .check { justify-content: space-between; gap: 12px; min-height: 52px; margin: 0; border-bottom: .5px solid var(--line); }
+.swlist .check:last-child { border-bottom: none; }
+.check.sw input { order: 2; -webkit-appearance: none; appearance: none; flex: none; width: 51px; height: 31px; margin: 0; border-radius: 16px; cursor: pointer;
+  background: radial-gradient(circle at 15.5px 50%, #fff 13.5px, transparent 14px), var(--sw-off); transition: background .2s; }
+.check.sw input:checked { background: radial-gradient(circle at calc(100% - 15.5px) 50%, #fff 13.5px, transparent 14px), var(--sw-on); }
+.check.sw:has(input:disabled) { opacity: .4; cursor: default; }
+/* Seit 4.29.0 (APD-63 C4): Safaris eingebauter Schalter (html.natsw, setzt ui.js) – Safari zeichnet ihn selbst, Grün über accent-color */
+html.natsw .check.sw input[switch] { -webkit-appearance: auto; appearance: auto; width: auto; height: auto; border-radius: 0; background: none;
+  accent-color: var(--sw-on); transition: none; }
+/* Komponente Options-Kapsel (Optionen beim Erfassen): wie eine Auswahl-Schaltfläche, eingeschaltet mit Häkchen */
+.check.chip { display: inline-flex; gap: 8px; min-height: max(44px, calc(44px * var(--f-body))); margin: 0; padding: calc(6px * var(--f-body)) 16px; border-radius: 22px; font-size: var(--t-subhead);
+  background: var(--btn); border: .5px solid var(--btn-rim); box-shadow: var(--shadow-1); -webkit-user-select: none; user-select: none; }
+.check.chip input { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
+.check.chip:has(input:checked) { background: var(--sel-bg); border-color: var(--accent); box-shadow: none; }
+.check.chip:has(input:checked)::before { content: ''; width: calc(16px * var(--f-subhead)); height: calc(16px * var(--f-subhead)); flex: none; background: var(--accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat; }
+.check.chip:has(input:disabled) { opacity: .4; cursor: default; }
+.step-head .head-check { flex: none; margin: 0 0 0 4px; }
+/* Seit 4.14.2 (R-5.1, P-37/2): Schaltflächen eines Schrittkopfs als Gruppe – passt alles in eine Zeile, stehen sie neben der
+   Überschrift, sonst rückt die ganze Gruppe darunter (nie eine allein). */
+.step-head .head-checks { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 12px; flex: none; max-width: 100%; margin-left: 4px; }
+.step-head .head-checks .head-check { margin: 0; }
+.saved { font-size: var(--t-footnote); color: var(--muted); }
+
+/* ===== part ===== */
+/* Großer Titel mit grauer Zeile darunter (z. B. Anzahl) */
+.ltitle { font-size: var(--t-large); font-weight: 700; line-height: 1.15; margin: 4px 0 2px; overflow-wrap: anywhere; }
+.lcount { color: var(--muted); font-size: var(--t-body); margin: 0 0 16px; }
+/* Komponente Liste (iPhone): weiße Karte mit runden Ecken, Zeilen mit eingerückter Haarlinie und › */
+.ilist { background: var(--card); border-radius: 22px; overflow: hidden; box-shadow: var(--shadow-1); }
+/* seit 5.21.0 (RLB-134): nur so breit wie die breiteste Zeile, höchstens ganz breit; Linien links und rechts 16 px eingerückt wie in der Tageskachel */
+.ilist:not(.tiles) { width: fit-content; max-width: 100%; }
+.irow { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 60px; padding: calc(12px * var(--f-body)) 16px; position: relative; text-align: left;
+  border: none; border-radius: 0; background: none; box-shadow: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.irow + .irow::before { content: ''; position: absolute; top: 0; left: 16px; right: 16px; border-top: .5px solid var(--line); }
+.irow .t { flex: 1; min-width: 0; }
+.irow b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.irow small { display: block; color: var(--muted); font-size: var(--t-subhead); }
+.irow > .ic { color: var(--th-line); }
+.irow.on { background: var(--sel-bg); }
+.irow a { text-decoration: none; }
+/* Seit 4.2.0: Liste als einzelne Kacheln (.ilist.tiles) – jeder Eintrag eine eigene Karte; der aktuelle blau gefüllt */
+.ilist.tiles { background: none; border-radius: 0; overflow: visible; box-shadow: none; }
+.tiles .irow { background: var(--card); border-radius: 22px; box-shadow: var(--shadow-1); margin-top: 10px; }
+.tiles .irow:first-child { margin-top: 0; }
+.tiles .irow + .irow::before { display: none; }
+.irow.current { background: var(--accent-fill); color: var(--accent-ink); box-shadow: none; }
+.irow.current small, .irow.current > .ic { color: rgba(255,255,255,.85); }
+/* Komponente Kasten (iPhone): ein Eintrag als Karte; Zeilen mit grauer Bezeichnung links */
+.box { background: var(--card); border-radius: 22px; padding: calc(12px * var(--f-body)) 16px; margin-top: 10px; box-shadow: var(--shadow-1); }
+.box .kv { display: flex; gap: 10px; padding: calc(7px * var(--f-body)) 0; }
+.box .h + .kv { margin-top: calc(8px * var(--f-body)); }
+/* Seit 4.2.0: Felder im Kasten durch dünne Linien getrennt (wie die Trennlinie im Menü) – waagrecht zwischen
+   den Feldern, senkrecht zwischen Bezeichnung und Inhalt; seit 4.57.0 (RLB-120, R-6.1) auch vor dem ersten und nach dem letzten Feld */
+.box .kv { border-top: 1px solid var(--line); }
+.box .kv:last-child { border-bottom: 1px solid var(--line); }
+/* seit 4.57.0 (RLB-120, R-6.5): Emojis der Bezeichnung in Textgröße wie im Wert, in einer Zeile – Spalte 1 dafür 98 px (mit der Schrift) mit
+   8 px Innenabstand; die Fläche trägt den Kopfverlauf nur in ihrer Zelle, nebeneinander von links nach rechts (untereinander: html.ts-um oben) */
+.box .kv .k { flex: none; display: flex; align-items: flex-start; width: calc(98px * var(--f-body)); font-size: var(--t-body); font-weight: 600; color: var(--muted);
+  margin: calc(-7px * var(--f-body)) 0; padding: calc(7px * var(--f-body)) 8px; border-right: 1px solid var(--line); background: linear-gradient(to right, var(--kopf-verlauf)); }
+.box .kv .v { flex: 1; min-width: 0; }
+/* Seit 4.44.1 (APD-98, R-6.5): Bezeichnung (.l, Text .w bzw. ganz .k.word) mittig zur ersten Zeile des Werts; Text in Textgröße und
+   Textfarbe wie der Wert (R-5.8), seit 4.57.0 (RLB-120) halbfett (600) wie die Kopfzeile der Tabelle */
+.box .kv .k > .l { display: flex; align-items: center; gap: 2px; height: calc(var(--t-body) * var(--lh, 1.45)); }
+.box .kv .k.word, .box .kv .k .w { font-size: var(--t-body); font-weight: 600; color: var(--ink); }
+.box.on { background: var(--sel-bg); --kachel-bg: var(--sel-bg); }
+/* Komponente untere Leiste (iPhone): Suchfeld und runde Schaltflächen unten; wandert mit der Tastatur nach oben */
+.bbar { position: fixed; z-index: 8; left: max(16px, var(--safe-left)); right: max(16px, var(--safe-right));
+  bottom: calc(max(var(--vv-bottom), var(--safe-bottom)) + 10px); display: flex; gap: 10px; align-items: center; justify-content: flex-end; }
+.bbar::before { content: ''; position: fixed; left: 0; right: 0; bottom: 0; height: calc(max(var(--vv-bottom), var(--safe-bottom)) + 90px * var(--fb)); z-index: -1;
+  background: linear-gradient(to bottom, transparent, var(--bg) 55%); pointer-events: none; }
+.bbar .searchbox { flex: 1 1 auto; }
+/* Seit 4.2.0: fester Hinweis unten (z. B. Backup) als Karte in der unteren Leiste */
+.bbar .bnote { flex: 1; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border-radius: 22px;
+  background: var(--focus); box-shadow: var(--shadow-1); font-size: var(--tb-footnote); color: var(--ink); }
+.bbar .bnote > div { flex: 1 1 160px; }
+.bbar .bnote button { font-size: var(--tb-body); }
+/* ===== part ===== */
+html.phone .step-head { flex-wrap: wrap; row-gap: 8px; }
+/* Kasten-Kopf: Titel und Mikrofon in der ersten Zeile, Options-Kapseln darunter */
+html.phone .step-head > label:first-child { flex: 1 0 60%; }   /* U5: der Titel bricht um, statt hinauszuragen */
+html.phone .step-head .head-check { order: 3; margin-left: 0; }
+html.phone .step-head:has(.head-checks) > label:first-child { flex: 1 0 auto; }
+html.phone .step-head .head-checks { order: 3; margin-left: 0; justify-content: flex-start; }
