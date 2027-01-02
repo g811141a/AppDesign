@@ -24,3 +24,9 @@ Zentralkern-Architektur 1.3.0 mit den drei Wortlauten aus Teil 2, Umsetzungsplan
 ## Reiselogbuch in einer Kopie mit `v6/`, Stand nach Teil 2
 
 Läuft. In `hig.mjs` der Kopie stehen die Prüfdaten in der Vergangenheit statt 15 min in der Zukunft, damit auch der Teil danach am iPhone läuft.
+
+- **`bean-katalog` (iPad, iPhone) ist rot, aber nicht wegen `v6/`:** Mit dem veröffentlichten `main` bricht es an derselben Stelle ab. Die Prüfung aus 5.26.0 sucht `#bkArchitecture`, seit 5.27.0 heißt das Element anders. Löst sich, sobald das Reiselogbuch eine neuere Fassung lädt. Der Katalog lädt außerdem `v5/`, über `v6/` sagt er hier nichts.
+
+## Vorgelegt
+
+`notes/APD-149 0089 Fragen Abschluss 2.4.html`, vier Fragen: Schritt 2.5, Muster ‚Unterpunkt löschen‘, Wortlaute aus Teil 1, kleine offene Punkte.
